@@ -1892,6 +1892,7 @@ typedef struct tab_s
 	struct tab_s	*next;
 	struct tab_s	*prev;
 	int			count;
+	int			rank;
 } tab_t;
 tab_t	*tablist;
 
@@ -1914,6 +1915,28 @@ typedef struct cmdalias_s
 } cmdalias_t;
 extern	cmdalias_t	*cmd_alias;
 
+int Con_CompareTabEntry (int rank, const char* name, const tab_t* t)
+{
+	if (rank != t->rank) {
+		return rank - t->rank;
+	}
+	return q_strnaturalcmp (name, t->name);
+}
+
+int Con_MatchRank (const char *name, const char *partial)
+{
+	if (q_strcasestr (name, partial) != name) {
+		return 2; // partial not at start of string
+	}
+	else if (name[strlen(partial)])
+	{
+		return 1; // partial prefixes whole string
+	}
+	else {
+		return 0; // partial matches string exactly
+	}
+}
+
 /*
 ============
 Con_AddToTabList -- johnfitz
@@ -1932,10 +1955,12 @@ void Con_AddToTabList (const char *name, const char *partial, const char *type)
 	tab_t	*t; // QVR: the tab matches kept as found (Con_FinishTabList sorts)
 	char	*i_bash, *i_bash2;
 	const char *i_name, *i_name2;
-	int		namelen, typelen; // QVR: the tab matches kept as found
+	int		namelen, typelen, rank; // QVR: the tab matches kept as found
 
 	if (!Con_Match (name, partial))
 		return;
+
+	rank = Con_MatchRank (name, partial);
 
 	if (!*bash_partial && bash_singlematch)
 	{
@@ -1983,6 +2008,7 @@ void Con_AddToTabList (const char *name, const char *partial, const char *type)
 		memcpy ((char *) t->type, type, typelen);
 	}
 	t->count = 1;
+	t->rank = rank;
 
 	// QVR BEGIN: the tab matches sorted only when the list is wanted (Con_FinishTabList); was the insertion into tablist
 	VEC_PUSH (con_tab_found, t); // QVR: kept in the order found, sorted only when the list is wanted (Con_FinishTabList)
@@ -2026,7 +2052,7 @@ static void Con_FinishTabList (void)
 			b = mid;
 			k = lo;
 			while (a < mid && b < hi)
-				dst[k++] = q_strnaturalcmp (src[b]->name, src[a]->name) < 0 ? src[b++] : src[a++];
+				dst[k++] = Con_CompareTabEntry (src[b]->rank, src[b]->name, src[a]) < 0 ? src[b++] : src[a++];
 			while (a < mid)
 				dst[k++] = src[a++];
 			while (b < hi)
@@ -2042,7 +2068,7 @@ static void Con_FinishTabList (void)
 	for (i = 0; i < n; )
 	{
 		first = kept;
-		for (j = i; j < n && (j == i || !q_strnaturalcmp (src[j]->name, src[i]->name)); j++)
+		for (j = i; j < n && (j == i || !Con_CompareTabEntry (src[j]->rank, src[j]->name, src[i])); j++)
 		{
 			for (k = first; k < kept; k++)
 			{
