@@ -4143,3 +4143,9 @@ map loads, a VR player's moves. Every "overflow" a client could cause, and the f
   voice, weaponwheel, rejoin, lockstep, campaign, prefs, lagcomp: all pass. No protocol change (QVR_NET_VERSION kept).
 - **Open**: which buffer the player hit is not pinned (ask him for the whole line, Quest or PC console, and when: headset
   off, a level change, Wi-Fi); no headset run (the Quest's real move sizes untested).
+
+## promote1127b (agent/promote1127b)
+
+His words 2026-11-27: "promote my new values". Checked: `ironwail.cfg` (22:38), `tunables.cfg`, proposal `2026-11-27_22-38-29.cfg` against the 20:00 one, `pose_defaults.py` (no --write) against his cfg, data files vs origin/next.
+**Promoted: nothing new.** `pose_defaults.py`: 0 pose keys, 0 grips, 0 IK stretch rows differ from the shipped ones; weapons/props/armour/beastarmour.txt equal origin/next (armour.txt only in line endings); tunables.cfg is the fist-guard trio (already shipped); his att2 `vr_wofs` rows are flatbayonet's converted values (-0.743 vs -0.74 etc.: float noise).
+**New since promote1127 and skipped:** `vr_agrunt_grip_x/y/z/pitch/yaw/roll` (Grip Editor slider state, not archived, no `vr_agrunt_grips` entry in his cfg: nothing stored to promote), `vr_armourstudio_*` (studio state), `campaign`, `host_maxfps` 120, `vid_width/height`, `vr_toolgun_*`, `vr_menu_*`, `vr_blood_tally*`, `vr_run_seed`. No code change, so no build or tests.
