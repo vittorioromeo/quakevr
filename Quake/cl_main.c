@@ -269,10 +269,15 @@ apply to it); it leaves without touching the game (CL_Disconnect would end the s
 */
 void CL_SeatName (int seat, char *out, size_t size)
 {
+	// QVR: splitmenu: a seat's own name once its player set one (vr_seatlook.cpp), else seat 1's with its number;
+	// seat 1's whichever seat is current (a seat's own is in cl_name while it is)
+	const char *own = seat > 0 ? VR_SeatLookName (seat) : NULL;
 	if (seat <= 0)
-		q_strlcpy (out, cl_name.string, size);
+		q_strlcpy (out, VR_SeatLookName1 (), size);
+	else if (own)
+		q_strlcpy (out, own, size);
 	else
-		q_snprintf (out, size, "%s %d", cl_name.string, seat + 1);
+		q_snprintf (out, size, "%s %d", VR_SeatLookName1 (), seat + 1);
 }
 
 void CL_SeatConnectLocal (void)

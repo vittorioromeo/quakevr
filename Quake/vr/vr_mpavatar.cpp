@@ -1509,15 +1509,21 @@ struct CalState
 {
     Calibration of[MAX_SCOREBOARD + 1]; // the client's: by player entity
     bool has[MAX_SCOREBOARD + 1]{};
-    Calibration lastSent;               // the client's own, as last sent up
-    bool sent{false};
-    double nextSend{0.0};
     Calibration slot[MAX_SCOREBOARD]; // the server's: by client slot
     bool slotHas[MAX_SCOREBOARD]{};
     Calibration own; // this client's own, as its settings are now (addEntities: your dead body drawn as yours)
 };
 // seat-shared: other players' copies, by player (the effects: phase 7)
 CalState cal;
+// The client's own as last sent up, each seat's client its own (splitmenu: seat 2's look went up as seat 1's had, and
+// so never: one shared copy said it was sent already).
+struct CalSend
+{
+    Calibration lastSent;
+    bool sent{false};
+    double nextSend{0.0};
+};
+CalSend calSend[seat::maxSeats]; // seat-shared: each seat's own, by its index
 
 // Player entity `e`'s calibration as this client has it: yours your own settings', another's as he sent it (null: none).
 [[nodiscard]] const Calibration* calOf(int e)
@@ -2131,7 +2137,8 @@ void sendCalibration()
         return;
     }
     const Calibration c = ownCalibration();
-    if(cal.sent && (c == cal.lastSent || realtime < cal.nextSend))
+    CalSend& sendState = calSend[seat::current().index]; // (splitmenu: each seat's client sends its own)
+    if(sendState.sent && (c == sendState.lastSent || realtime < sendState.nextSend))
     {
         return;
     }
@@ -2147,9 +2154,9 @@ void sendCalibration()
     }
     MSG_WriteByte(&cls.message, clc_stringcmd);
     MSG_WriteString(&cls.message, text);
-    cal.lastSent = c;
-    cal.sent = true;
-    cal.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
+    sendState.lastSent = c;
+    sendState.sent = true;
+    sendState.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
 }
 
 void parseCalibration()
@@ -3057,7 +3064,7 @@ void clear()
     {
         h = false; // (the server sends them all at the spawn)
     }
-    cal.sent = false; // (this client's own goes up again)
+    calSend[seat::current().index].sent = false; // (this client's own goes up again: the current seat's)
 }
 
 namespace

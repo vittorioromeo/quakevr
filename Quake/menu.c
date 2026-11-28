@@ -7985,6 +7985,30 @@ void M_RefreshBounds (void)
 		M_UpdateBounds ();
 }
 
+/*
+================
+M_BeginMenuLook, M_EndMenuLook
+
+QVR: the menus' look, one for every menu drawn: seat 1's full menu (M_DrawPanel) and, splitscreen, seats 2-4's own
+menus in their tiles (vr_seatmenu.cpp; splitmenu, item 8). The browns turned red (vr_menu_recolor: Quake VR:
+UNLEASHED's colours), and over a see-through background (scr_menubgalpha below about a half) the text gets a dark
+outline, the stronger the fainter the background, to stay readable over the game. Begin returns whether the red was
+on before it, for End to put back.
+================
+*/
+qboolean M_BeginMenuLook (void)
+{
+	qboolean was = Draw_SetMenuRecolor (true);
+	draw_textoutline = CLAMP (0.f, (0.55f - scr_menubgalpha.value) / 0.45f, 1.f);
+	return was;
+}
+
+void M_EndMenuLook (qboolean was)
+{
+	draw_textoutline = 0.f;
+	Draw_SetMenuRecolor (was);
+}
+
 void M_DrawPanel (void)
 {
 	qboolean recolor; // QVR
@@ -7993,11 +8017,7 @@ void M_DrawPanel (void)
 		return;
 
 	M_UpdateBounds ();
-	recolor = Draw_SetMenuRecolor (true); // QVR: the menus' browns turned red (vr_menu_recolor)
-
-	// QVR: over a see-through background (scr_menubgalpha below about a half), the text gets a dark
-	// outline, the stronger the fainter the background, to stay readable over the game.
-	draw_textoutline = CLAMP (0.f, (0.55f - scr_menubgalpha.value) / 0.45f, 1.f);
+	recolor = M_BeginMenuLook (); // QVR
 
 	if (!m_recursiveDraw)
 	{
@@ -8127,8 +8147,7 @@ void M_DrawPanel (void)
 
 	VR_MenuDrawOverlay (); // QVR: the "Back to game" button
 	VR_MenuDrawStatus (); // QVR: the status box (vr_menu_status)
-	draw_textoutline = 0.f; // QVR
-	Draw_SetMenuRecolor (recolor); // QVR
+	M_EndMenuLook (recolor); // QVR
 
 	if (m_entersound)
 	{
