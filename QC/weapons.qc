@@ -109,6 +109,7 @@ void(float xHand, float xAid) updateAmmoCounter =
 }
 
 float(entity p, float xHand) VR_FlatReload_Busy; // (vr_flatreload.qc)
+float(entity p, float xHand) VR_FlatDual_TripWithGun; // (vr_flatdualreload.qc)
 float(entity p, float xHand) VR_FlatThrow_WindsUpWeapon; // (vr_flatgrenade.qc)
 float vr_flatthrow_refused; // (vr_flatgrenade.qc: frames of the fire button refused while the weapon was wound up)
 void() VR_FlatReload_Key;
@@ -4753,6 +4754,8 @@ void(float xHand) VR_Impulse_WeaponButton =
 };
 void(entity ent) VR_FlatSwapHands; // (vr_wpnholster.qc: flatscreen play's Q)
 float() VR_FlatHolster_Impulses; // (vr_flatholster.qc: flatscreen play's holster menu, the weapon keys swallowed)
+void(float hs, float wid, float wfl, entity inst) VR_FlatHolster_Set; // (vr_flatholster.qc)
+float(float i) VR_FlatHolster_Hotspot;
 
 // Flatscreen play's F7 (vr_flat_key_toolgun; impulse 49): the toolgun in the main (right) hand at once, and pressed
 // again what that hand held before (its weapon, flags and record: the magazine as it was). What it held is kept here
@@ -4875,6 +4878,17 @@ void() ImpulseCommands =
         if(hs == 4) { self.holsterweapon4 = WID_SHOTGUN; self.holsterweaponflags4 = 0; self.holsterweaponinst4 = hsInst; self.holsterweaponmodel4 = hsModel; }
         if(hs == 5) { self.holsterweapon5 = WID_SHOTGUN; self.holsterweaponflags5 = 0; self.holsterweaponinst5 = hsInst; self.holsterweaponmodel5 = hsModel; }
         dprint(sprintf("holster give: %s holster %g a shotgun\n", self.netname, hs));
+        return;
+    }
+    // (dualreload's tests: impulse 96 empties every holster, nothing dropped: a known start.)
+    if(!deathmatch && self.impulse == 96)
+    {
+        self.impulse = 0;
+        for(float hsc = 0; hsc < 6; hsc++)
+        {
+            VR_FlatHolster_Set(VR_FlatHolster_Hotspot(hsc), WID_FIST, 0, world);
+        }
+        dprint(sprintf("holster give: %s every holster emptied\n", self.netname));
         return;
     }
 #endif
@@ -5359,9 +5373,9 @@ void(float xHand, float xProp) W_HandFireFrame =
         W_TriggerFrame(xHand, pressed);
         return;
     }
-    if(VR_Forcegrab_IsHandBusy(self, xHand) || VR_FlatReload_Busy(self, xHand))
+    if(VR_Forcegrab_IsHandBusy(self, xHand) || VR_FlatReload_Busy(self, xHand) || VR_FlatDual_TripWithGun(self, xHand))
     {
-        pressed = FALSE;
+        pressed = FALSE; // (dualreload: a gun on its way to or from a holster doesn't fire; the press ends the dual reload)
     }
     if(pressed && VR_FlatThrow_WindsUpWeapon(self, xHand))
     {

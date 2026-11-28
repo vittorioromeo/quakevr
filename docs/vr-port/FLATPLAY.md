@@ -168,7 +168,20 @@ A shot, a shove
 or bash, the weapon changing, the free hand taking something else cancel it; a round in the hand goes back in the reserve
 (`VR_FlatReload_ProcPutBack`). Failsafes: the client cancels (impulse 106) when a round at the port isn't seated within
 `vr_flat_prl_failsafe` or the pouch gives nothing; the server when nothing is taken or loaded for `vr_flat_prl_giveup`.
-Dual wielding and every other gun: the timed trip. Timings, eases, angles: the keyframes (the Reload Studio).
+Every other gun: the timed trip. Timings, eases, angles: the keyframes (the Reload Studio).
+**The dual reload** (dualreload, his words 2026-11-28 and his decision that day: reloading needs a free hand, dual wielding
+holsters by itself; Desktop Screen Play > Dual Reload, `vr_flat_dual_reload 1`, a rule; `QC/vr_flatdualreload.qc`). A gun
+in each hand (the holsters on), R or an empty clip: the off hand puts its gun in a free holster (its own side's hip first,
+`VR_FlatHolster_FreeFor`), the free off hand reloads the main gun by the procedural reload, then both hands at once go to
+their own hips (the main gun put away, the off gun drawn), the free main hand reloads the off gun, and the main hand draws
+its gun back: each gun ends in the hand it started in; a full gun is skipped (one put, one reload, one draw). The main gun
+first: its keys as tuned (not mirrored), and it is ready first. The trips are `vr_flatreload.cpp`'s hip trips
+(`STAT_QVR_FLATRELOAD` 128 / 256, the holster * 512 / * 4096; `vr_flat_dual_reload_down` / `_up`, `_pause` after each
+reload for its end keys; all / `vr_reload_speed`). No free holster: refused (a word, the pouch's empty knock), nothing
+moves. A shot or a dry click, the reload cancelled (a punch, a melee, its failsafe), a gun moved (a hand swap, the holster
+menu, a pick-up): the holstered gun is drawn back into its hand if that hand is free, else it stays holstered. A level's
+end draws it back at once; death drops the plan. Test: `Misc/quakevr/dualreload_test.sh` (`matrix`, `cuts`); the strip:
+`dualreload_strip.sh`.
 On the move (prlmove): the round is aimed at the port in the game's frame and the move sends that same port
 (`flatprocreload::portNow`); the server's carry keeps the round in the hand through the body and the gun
 (`VR_FlatReload_ProcHolds`), so running, jumping and sliding don't matter. The drawn free hand rides the drawn gun from the
@@ -227,8 +240,8 @@ the game code, impulses 1..8, the cycle's 10, 12, 15, 16 and Quake's 225, 226 (`
 stays where it lies (`weapon_touch`'s headset rule: a hand must be free). Off: the weapon keys and the wheel cycle as
 before.
 
-**The holster menu** (`Quake/vr/vr_flatholster.cpp`): held open by the wheel's button (`vr_flat_key_holster_menu`, default
-`mouse3`; `+flatholsters` / `-flatholsters` from the console; not while the toolgun is in the right hand, whose panel the
+**The holster menu** (`Quake/vr/vr_flatholster.cpp`): held open by its key (`vr_flat_key_holster_menu`, default
+`TAB LTHUMB`; MMB until flatmenu4, which gave the middle button to the quick punch, `vr_flat_key_punch` "v mouse3 RTHUMB"; `+flatholsters` / `-flatholsters` from the console; not while the toolgun is in the right hand, whose panel the
 same button opens). While it is open time runs at `vr_flat_holster_menu_timescale` (0.3: bullet time's slow-motion path,
 `timescale::wanted`, eased by `vr_timescale_ramp`), the view is blurred by the visor glass's own blur
 (`vr_flat_holster_menu_blur`, 6 px at 1080p; `visor::menuBlur`), the crosshair fades (`vr_flat_holster_menu_xhair_fade`),

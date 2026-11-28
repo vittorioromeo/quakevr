@@ -278,6 +278,7 @@ struct ArmSeen
     glm::vec3 hand[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 elbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};    // (model space, as solved: vr_agholds_report's agarm lines)
     glm::vec3 shoulder[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::quat handRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // (each hand's grip frame's turn, model space)
     rigpose::Rigid weapon;
 };
 

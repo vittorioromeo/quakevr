@@ -5542,6 +5542,52 @@ def mpsync_hands(s, a, eb):
     return [got["hand0"], got["hand1"]] if got and "hand0" in got and "hand1" in got else None
 
 
+def dualreload(s):
+    """(dualreload, 2026-11-28) The dual reload as a remote flat-screen client: a listen host A, B (flat-screen) remote
+    through the proxy, every holster of B emptied (impulse 96), a shotgun in each hand fired empty, R: the server holsters
+    one, reloads the other by the procedural reload, trades them, reloads the second and draws the first back (`flat dual
+    reload: end (done ...)`: each gun in its own hand, full, the rounds the same), and B's own client drew the trips to the
+    holsters from the server's bits (`flatreload: off hand at the hip`)."""
+    srv, a, b, ea, eb = join(s, listen=True, flat="B")
+    a.cmd("name A")
+    b.cmd("name B")
+    slot = eb - 1
+    srv.cmd("developer 1; vr_flat_proc_reload 1; vr_flat_dual_reload 1; vr_flat_autoreload 0")
+    b.cmd("vr_flat_autoreload 0; vr_flat_holsters 1; vr_flat_reload_debug 1")
+    put_at(srv, b, eb, OPEN_SPOT, 90)
+    b.cmd("impulse 96")
+    server_time_past(srv, server_time(srv) + 0.1)
+    b.cmd("impulse 174")
+    server_time_past(srv, server_time(srv) + 0.1)
+    b.cmd("impulse 154")
+    held = weapon_until(s, srv, eb, 4)
+    b.cmd("give s 100")
+    b.cmd("+attack; +offhandattack")
+    inv, _ = inventories_until(srv, lambda i, m: i.get(slot, {}).get("clip", 1) == 0)
+    server_time_past(srv, server_time(srv) + 0.6)  # (the off hand's last shot: both fired together, 0.5 s apart)
+    b.cmd("-attack; -offhandattack")
+    s.check("dual: B holds two shotguns fired empty (the server's main clip 0)", held[-1] == 4 and inv.get(slot, {}).get("clip") == 0,
+            "main weapon by report %s; B on the server %s" % (held, inv.get(slot, {})))
+    since = srv.mark()
+    since_b = b.mark()
+    b.cmd("vr_mock_key r down")
+    server_time_past(srv, server_time(srv) + 0.05)
+    b.cmd("vr_mock_key r up")
+    end = wait_quietly(srv, r"flat dual reload: (end|refused)", 40, since, "B's dual reload")
+    text = " ".join(l.strip() for l in srv.lines[since:])
+    m = re.search(r"flat dual reload: end \(([^;]*);.*?main: weapon (\d+) clip (\d+) (hand|other hand|holster \d|gone); off: weapon "
+                  r"(\d+) clip (\d+) (hand|other hand|holster \d|gone); rounds (\d+) of (\d+)", text)
+    s.check("dual: B's R runs the dual reload on the server, each shotgun full and back in its own hand, no round lost",
+            end is not None and m is not None and m.group(1) == "done" and m.group(4) == "hand" and m.group(7) == "hand" and
+            m.group(3) == "8" and m.group(6) == "8" and m.group(8) == m.group(9),
+            m.group(0) if m else (end[1].strip() if end else "no end line"))
+    puts = len([l for l in srv.lines[since:] if re.match(r"flat dual reload: (main|off) hand put its gun", l)])
+    s.check("dual: two guns holstered in turn on the server (the off gun, then the main gun)", puts == 2, "%d puts" % puts)
+    trip = wait_quietly(b, r"flatreload: off hand at the hip", 5, since_b, "B's own trip to the holster")
+    s.check("dual: B's client draws the trip to the holster from the server's bits", trip is not None,
+            trip[1].strip() if trip else "no trip line at B")
+
+
 def mpsync(s):
     """(mpsync, 2026-11-28) The features of 11-27/28 a remote client uses: a listen host A (VR; the test's bprints reach
     its console), B (flat-screen) remote through the proxy. (1) Procedural reload (vr_flat_proc_reload 1, the host's
@@ -11484,6 +11530,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             holstersync(s)
         elif test == "mp_attach":
             attach(s)
+        elif test == "mp_dualreload":
+            dualreload(s)
         elif test == "mp_mpsync":
             mpsync(s)
         elif test == "mp_botrevolver":
@@ -11595,6 +11643,7 @@ SUITE = [
     ("mp_botgear", ()),
     ("mp_holstersync", ()),
     ("mp_attach", ()),
+    ("mp_dualreload", ()),
     ("mp_mpsync", ()),
     ("mp_variantowned", ()),
     ("mp_botrevolver", ()),
@@ -11631,7 +11680,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "overflow", "overflow_coop"])
+    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -11700,7 +11749,7 @@ def main_run(args):
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "overflow", "overflow_coop"):
+                       "campaign", "campaign_listen", "campfollow", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)

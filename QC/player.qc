@@ -931,11 +931,14 @@ void() GibPlayer =
 };
 
 void(entity p) VR_DeathDrops; // (vr_wpnholster.qc)
+void() VR_FlatDual_Die; // (vr_flatdualreload.qc)
 
 void() PlayerDie =
 {
     if(MGH_Active()) self.MGH_killspree=0;
     float i;
+
+    VR_FlatDual_Die(); // QVR: a flat-screen dual reload under way dropped (its guns where they are: a hand or a holster)
 
     VR_ItemUtil_EntDelItem(self, IID_INVISIBILITY);
     VR_ItemUtil_EntDelItem(self, IID_INVULNERABILITY);

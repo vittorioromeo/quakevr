@@ -4,6 +4,11 @@
 # "flatmisc3"). Headless flat run on vrtesthall, fast mode: four walks forward (0.8 s each), one per pair of values
 # (1 1, 0 0, 1 0, 0 1), with vr_flat_holster_bob_report every 3 frames while walking (how far the legs carry each, across
 # and up and down, world units). 1 1: they sway both ways; 0 0: still; 1 0: across only; 0 1: up and down only.
+# flatfix4 (his words 2026-11-28 item 1: at 0 "the ammo pouch still goes up and down a lot"): the pouch as drawn off the drawn
+# eye (holsterbob: pouchcam fwd right up): the drawn body rides the view's bob, the gear now by the share the sliders leave out
+# (body::drawnGearRide): its range over each walk: 0 0: still up and down and across (<= 0.05), forward and back only with the
+# drawn body's own forward bob (vr_flat_bob_fwd, which the body, arms and gun ride; a fifth walk at 0 0 with it 0: still on the
+# screen each way); 1 0: still up and down; 0 1 and 1 1: up and down against the view by the view's bob, as before (> 1).
 # Ends on its own last line (-QuitOn); prints "flatholsterbob: N passed, M failed".
 AGENT=${1:?agent}
 QT_NAME=flatholsterbob
@@ -12,9 +17,9 @@ S=$TREE/scratch/flatholsterbob
 mkdir -p "$S"
 L="$S/run.log"
 reports() { local r=""; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do r="$r; wait3; vr_flat_holster_bob_report"; done; echo "$r"; }
-walk() { echo "tune vr_flat_holster_bob_h $1; tune vr_flat_holster_bob_v $2; setpos 0 100 25 0 90 0; noclip 0; wait10; echo hb: case $1 $2; +forward; wait20 $(reports); -forward; wait10"; }
+walk() { echo "tune vr_flat_holster_bob_h $1; tune vr_flat_holster_bob_v $2; setpos 0 100 25 0 90 0; noclip 0; wait10; echo hb: case $1 $2$3; +forward; wait20 $(reports); -forward; wait10"; }
 SC="map vrtesthall; god; notarget; wait10"
-SC="$SC; $(walk 1 1); $(walk 0 0); $(walk 1 0); $(walk 0 1); tune_reset vr_flat_holster_bob_h; tune_reset vr_flat_holster_bob_v"
+SC="$SC; $(walk 1 1); $(walk 0 0); $(walk 1 0); $(walk 0 1); tune vr_flat_bob_fwd 0; $(walk 0 0 " nofwd"); tune_reset vr_flat_bob_fwd; tune_reset vr_flat_holster_bob_h; tune_reset vr_flat_holster_bob_v"
 SC="$SC; echo hb: done; toggleconsole; quit"
 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -Script "$SC" -QuitOn "^hb: done" -Timeout 180 \
     -Filter '^hb:|^holsterbob:|ERROR|CRASH' > "$L" 2>&1
@@ -34,6 +39,19 @@ for c in "1 1" "0 0" "1 0" "0 1"; do
     if [ "$2" = 1 ]; then vc="$v > 0.02"; else vc="$v <= 0.001"; fi
     check $(ok "$hc && $vc") "bob_h $1 bob_v $2: $part sways across at most $h, up and down $v (want across $([ "$1" = 1 ] && echo '> 0.05' || echo 0), up and down $([ "$2" = 1 ] && echo '> 0.02' || echo 0))"
   done
+done
+# The pouch on the screen: each axis' range (most - least) of pouchcam over a case's walk.
+range() { block "$1" | grep -a "^holsterbob: pouchcam" | awk -v c="$2" '{ v = $(c + 2) + 0; if(NR == 1 || v < lo) lo = v; if(NR == 1 || v > hi) hi = v } END { printf "%.3f", hi - lo }'; }
+for c in "0 0" "0 0 nofwd" "1 0" "0 1" "1 1"; do
+  set -- $c
+  f=$(range "$c" 1); r=$(range "$c" 2); u=$(range "$c" 3)
+  case "$c" in
+    "0 0") want="$f <= 0.8 && $r <= 0.05 && $u <= 0.05"; say="still on the drawn belt: not up and down nor across (<= 0.05); forward and back only with the drawn body's own forward bob (vr_flat_bob_fwd, <= 0.8)" ;;
+    "0 0 nofwd") want="$f <= 0.05 && $r <= 0.05 && $u <= 0.05"; say="with vr_flat_bob_fwd 0: still on the screen (<= 0.05 each way)" ;;
+    "1 0") want="$u <= 0.05"; say="still up and down (<= 0.05)" ;;
+    *) want="$u > 1"; say="up and down against the view by its bob, as before (> 1)" ;;
+  esac
+  check $(ok "$want") "bob_h $1 bob_v $2: the pouch as drawn off the eye ranges forward $f, right $r, up $u over the walk: $say"
 done
 verdict
 exit $fail

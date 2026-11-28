@@ -23,4 +23,11 @@ namespace qvr::sights
 
 void init(); // vr_sight_front_test: the front post table against the models' skins and the colours they upload with
 
+// The sight indices of the skin of `name` (a model's path, or a skin texture's name "progs/x.mdl:frame0"): the fire
+// palette (224..239, 252, 253), or on a lava-sighted skin (the nail pistol's lava look: its lava glows in the fire
+// palette, as the lava nailguns' does) only its sight inserts' own indices, 234..236 (nplava2). vr_sightalign.cpp finds
+// the sight line by the same texels.
+[[nodiscard]] bool lavaSighted(const char* name);
+[[nodiscard]] bool isSightIndex(int i, bool lava);
+
 } // namespace qvr::sights

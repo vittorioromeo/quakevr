@@ -375,11 +375,16 @@ bool ragdollFlail(edict_t* ent, bool on);
 bool ragdollGuard(edict_t* ent, const glm::vec3& at, float hold);
 // A living armed monster's ragdoll (of the active classes) aiming its gun arm (the hand nearest `grip`, units) at `at`
 // (units) for `hold` s at `strength` 0..1 (vr_agrunt_ragfire's prototype; QC VR_AG_RagFire); `barrel` (a direction, zero
-// none): its gun's line as drawn on the hand, its wrist turned to bring it onto `at` (ragfire2). False: it can't.
-bool ragdollAim(edict_t* ent, const glm::vec3& at, const glm::vec3& grip, float hold, float strength, const glm::vec3& barrel);
+// none): its gun's line as drawn on the hand, its wrist turned to bring it onto `at` (ragfire2); `look` (units, zero
+// none: `at`): what its torso and head turn to while it lies (ragfire3). False: it can't.
+bool ragdollAim(edict_t* ent, const glm::vec3& at, const glm::vec3& grip, float hold, float strength, const glm::vec3& barrel,
+    const glm::vec3& look);
 // `farther`: its travel's limit (4 m) times this (at least 1; a two-hand shove's hands, a running shove: QC VR_Bash_Hit).
 bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balance, float reach, float recoverAt = -1.f,
     bool sure = false, float farther = 1.f);
+// `ent`'s living ragdoll paced (an elite's, QC ragdollpace): its staggers `stagger` times quicker (StaggerInfo::pace),
+// its get-up's rise `rise` times. False: no ragdoll.
+bool ragdollPace(edict_t* ent, float stagger, float rise);
 // A shove over a ledge (QC VR_Knockdown_LedgeBackpedal): a stagger that backpedals `carry` units along `dir`, at `speed`
 // u/s at first and slowing evenly, on its feet until the floor is gone from under its pelvis; it never goes over before
 // that. False: it can't.

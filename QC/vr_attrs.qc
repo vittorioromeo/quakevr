@@ -39,6 +39,9 @@ float(float bit, float stat) VR_Attr_StatOf =
     if(stat == VR_ATTR_ST_AIMLAG) { return max(0, cvar_hget(cvarh_vr_elite_aimlag)); }
     if(stat == VR_ATTR_ST_TURN) { return max(0.1, cvar_hget(cvarh_vr_elite_turn)); }
     if(stat == VR_ATTR_ST_HEALTH) { return max(0.1, cvar_hget(cvarh_vr_elite_health)); }
+    if(stat == VR_ATTR_ST_RECOVER) { return min(4, max(0.25, cvar_hget(cvarh_vr_elite_recover))); }
+    if(stat == VR_ATTR_ST_GETUP) { return min(4, max(0.25, cvar_hget(cvarh_vr_elite_getup))); }
+    if(stat == VR_ATTR_ST_STEADY) { return min(10, max(0.1, cvar_hget(cvarh_vr_elite_steady))); }
     return 1;
 };
 

@@ -1019,10 +1019,11 @@ QVR_SLIDER(vr_agrunt_flaregun, "Flare Gun First", 0.f, 1.f, 0.05f, "%.2f", noExt
     "The chance one from the pool (or a replacement) holding one weapon carries a flare gun too: it fires "
     "its two flares first (setting you on fire), throws it away and takes its own weapon "
     "(vr_agrunt_flaregun).")
-QVR_TOGGLE(vr_agrunt_ragfire, "Fire While Down (Experimental)",
+QVR_TOGGLE(vr_agrunt_ragfire, "Fire While Down",
     "One holding a one-handed gun (a shotgun, a nailgun, the nail pistol, the revolver, a grunt's or an "
     "enforcer's own gun) keeps firing it while it staggers, lies knocked down or is held by you: its gun "
-    "arm reaches towards you and it fires when its muzzle points near you, slower and less accurate. Never "
+    "arm reaches towards you, lying it lifts its torso and turns its head to you, and it fires when its muzzle "
+    "points near you, slower and less accurate. Never "
     "a big, explosive or melee weapon. Grab its gun to take it (vr_agrunt_ragfire).")
 QVR_TOGGLE(vr_agrunt_parry, "They Parry",
     "One holding a weapon defends against a melee blow as you do: seeing it coming it raises and angles its "
@@ -6720,9 +6721,15 @@ QVR_TOGGLE(vr_flat_proc_reload, "Procedural Reload",
     "Playing on the desktop screen: the shotgun or the super shotgun held in one hand, the other empty, reloads as in a "
     "headset: the free hand takes taped pairs of shells from the ammo pouch on your belt (shown) and pushes them into the "
     "shotgun's port (the super shotgun broken open first, its chambers), the gun tilted to meet it, until it is full. "
-    "Firing or a quick melee stops it (a pair in the hand goes back in the pouch). Dual wielding and the other guns "
-    "reload at the hip as before. Off: these too. The host's setting holds in multiplayer (vr_flat_proc_reload; its "
+    "Firing or a quick melee stops it (a pair in the hand goes back in the pouch). Dual wielding: Dual Reload below. "
+    "Off: every gun reloads at the hip as before. The host's setting holds in multiplayer (vr_flat_proc_reload; its "
     "keyframes: the Reload Studio, Debug > Tools).")
+QVR_TOGGLE(vr_flat_dual_reload, "Dual Reload",
+    "Playing on the desktop screen with Procedural Reload and the holsters on: R with a gun in each hand puts one gun in a "
+    "free holster, the free hand reloads the other from the pouch, then the guns trade places and the second is reloaded "
+    "the same way; each gun ends in the hand it started in (a full gun is skipped). Needs one free holster: with none, R "
+    "only says so. Firing stops it and the holstered gun is drawn back. Off: both guns reload at the hip as before "
+    "(vr_flat_dual_reload; the host's setting holds in multiplayer).")
 QVR_TOGGLE(vr_flat_proc_reload_debug, "Flatscreen Procedural Reload Print",
     "vr_flat_proc_reload_debug: the flat-screen procedural reload's hand printed step by step (to the pouch, the take, "
     "the carry, the round seated, back; a cancel and why).")
@@ -6733,6 +6740,10 @@ QVR_SLIDER(vr_flat_prl_hold, "Procedural Reload: Hold Real Reload at Key", 0.f, 
     "vr_flat_prl_hold: a test aid: a real procedural reload (R) stops at the end of key N of its gun's reload and stays there "
     "(no failsafe) until this is set back to 0, the item kept in the hand: compare it with the Reload Studio's lock on the "
     "same key (Procedural Reload: Pose Print). 0: off.")
+QVR_TOGGLE(vr_flat_prl_path, "Procedural Reload: Print Hand Path",
+    "vr_flat_prl_path: a test aid: every frame of a procedural reload (R) the free hand's place off the eyes in the body's "
+    "facing, its distance to the gun's two-handed grip and whether it holds it (fprl_path: ... in the console), on until "
+    "the hand holds the grip again: a hand that goes back to the body's side before the grip shows there.")
 QVR_SLIDER(vr_flat_prl_lock, "Procedural Reload: Lock Pose", -1.f, 24.f, 1.f, "%.0f", noExt,
     "vr_flat_prl_lock: to tune the procedural reload's poses, holds it at one keyframe's pose (a gun with a procedural "
     "reload in one hand, the other empty; no R needed): N the end of key N of its reload (the Reload Studio lists them), "

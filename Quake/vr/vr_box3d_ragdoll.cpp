@@ -1798,9 +1798,14 @@ namespace
 
 // Bone `b` one of an armed one's aimed gun arm (vr_agrunt_ragfire: its upper arm, forearm or hand): the aim's, never
 // the stirring's (ragfire2: a stirred hand went limp under the wrist's drive, a stirred arm pulled the aim 45 degrees off).
+// Its torso, neck and head turned to its target as it lies too (ragfire3, aimBody: a stirred head turn would undo it).
 [[nodiscard]] bool aimedArm(const RagdollBodies& r, int b)
 {
     const ragactive::Aim& a = r.active.aim;
+    if(r.active.on && b >= 0 && b < 32 && ((a.on && (a.bodyBones & (1u << b)) != 0u) || (r.active.goals.owned & (1u << b)) != 0u))
+    {
+        return true;
+    }
     if(!r.active.on || !a.on || a.arm < 0 || a.arm > 1)
     {
         return false;
@@ -2634,9 +2639,11 @@ void driveActive(Slot& s, float dt)
     }
     // Its forces this frame, kept for the step's later pieces (liftAgain).
     r.driveForce = {};
+    r.driveTorque = {};
     r.driveForceAt = qcvm->time;
     ragactive::Parts driven = parts;
     driven.force = r.driveForce.data();
+    driven.torque = r.driveTorque.data();
     ragactive::drive(r.active, driven, c);
     // A hand holding a stump: its palm bloodied (a light melee wound on the model where the hand is: vr_wounds.cpp).
     glm::vec3 at{0.f}, dir{0.f};
