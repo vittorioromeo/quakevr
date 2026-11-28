@@ -64,6 +64,7 @@ float() VR_AG_Idle;                                                        // ai
 float() VR_AG_Dying;                                                       // army_die: its weapon falls (TRUE: an armed grunt)
 void(entity attacker, entity targ) VR_AG_Parried;                          // VR_Parry: its blow parried (a chance to disarm)
 float(entity e) VR_AG_Striking;                                            // VR_Parry_MeleeMonster: its melee blow under way
+float VR_AGP_THRUST = 6; // its act (.vr_ag_act) a bayonet's thrust (agbayonet; vr_armedgrunt_pose.qc VR_AGP_Thrust)
 
 // Debug > Show Disarm Volumes (vr_disarmviz.qc): the disarm tests mark their hits (guarded by vr_dv_on: nothing built
 // while it is off).

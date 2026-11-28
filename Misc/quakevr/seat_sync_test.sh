@@ -1,5 +1,5 @@
 #!/bin/bash
-# seat_sync_test.sh <agent> [parts...] -- splitsync (docs/vr-port/SPLITSCREEN.md section 35; Quake/vr/vr_seatsync.cpp
+# seat_sync_test.sh <agent> [parts...] -- splitsync (docs/vr-port/SPLITSCREEN.md section 36; Quake/vr/vr_seatsync.cpp
 # vr_seat_sync_test): the other players' state as every seat sees it, headless, fast mode, flatscreen, seat 2 joined by a
 # mock pad, maxplayers 4. Parts (default all):
 #   wounds  coop e1m1: the two players hurt each other and a grunt: every seat draws every player's wounds and the grunt's

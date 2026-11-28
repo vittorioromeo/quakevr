@@ -1,4 +1,4 @@
-// vr_seatsync.cpp -- splitsync (docs/vr-port/SPLITSCREEN.md section 35): vr_seat_sync_test, the other players' state as
+// vr_seatsync.cpp -- splitsync (docs/vr-port/SPLITSCREEN.md section 36): vr_seat_sync_test, the other players' state as
 // every seat sees it (Misc/quakevr/seat_sync_test.sh). Flatscreen, a local game with seat 2 joined by a mock pad:
 //   wounds  (his items 9, 10) seat 1 and seat 2 hurt each other (a player's blow, PvP) and a grunt between them is hurt:
 //           every seat draws every player's wounds (its own body's, its copies of the others') and the grunt's

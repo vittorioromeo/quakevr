@@ -285,8 +285,8 @@ void printGuns(int e, const Avatar& a, const Drawn& d)
     const VrDrawnLamp& lamp = a.lamp;
     const glm::vec3 at = d.placedAt + lamp.origin;
     const glm::vec3 dir = lamp.rot * glm::vec3{1.f, 0.f, 0.f};
-    Con_Printf("mp_lamp: ent=%d flags=%d shown=%d lit=%d lights=%d range=%.0f at=%.1f %.1f %.1f dir=%.3f %.3f %.3f\n", e,
-        lamp.flags, vis(d.lamp), (lamp.flags & VrDrawnLamp::litBit) ? 1 : 0, flashlight::otherLights(e),
+    Con_Printf("mp_lamp: ent=%d flags=%d shown=%d lit=%d lights=%d beam=%d range=%.0f at=%.1f %.1f %.1f dir=%.3f %.3f %.3f\n", e,
+        lamp.flags, vis(d.lamp), (lamp.flags & VrDrawnLamp::litBit) ? 1 : 0, flashlight::otherLights(e), flashlight::otherBeam(e),
         static_cast<double>(lamp.range), static_cast<double>(at.x), static_cast<double>(at.y), static_cast<double>(at.z),
         static_cast<double>(dir.x), static_cast<double>(dir.y), static_cast<double>(dir.z));
 }

@@ -101,6 +101,49 @@ vector(entity e, float kind) VR_AGR_SeedOf =
     return s;
 };
 
+// agbayonet (his words 2026-11-29: "Make armed humanoids who spawn with a bayonet-eligible weapon sometimes spawn with a
+// bayonet fitted, more often on higher skills"): one holding a single gun a bayonet fits (weapons.txt att1_ok: its model's
+// mount) gets one on it at spawn by the skill's chance (vr_agrunt_bayonet_chance_easy, _normal, _hard, _nm), rolled from
+// this file's seeded rolls (VR_AGR_SeedOf: the map, its spawn point; the run's seed as the loadouts'), so the game's own
+// random() sequence is untouched and the same map gives the same bayonets. It goes on its record (.wi_attach): drawn on its
+// gun (the engine's world guns' attachments, vr_view.cpp setupAttachments), kept by saves and the network, carried by the
+// gun it drops; it thrusts with it up close (vr_armedgrunt_pose.qc VR_AGP_Thrust). VR_AM_ArmAll calls it, every kind.
+float vr_agr_bayonets; // the tests: bayonets fitted at spawn
+void(entity g) VR_AGR_MaybeBayonet =
+{
+    entity p = g.vr_ag_prop;
+    if(!p || g.vr_ag_prop2 || !p.weaponinst || p.weaponinst.wi_attach || VR_AG_Class(p.weapon) == VR_AG_CLASS_MELEE)
+    {
+        return;
+    }
+    float chance = cvar_hget(skill < 1 ? cvarh_vr_agrunt_bayonet_chance_easy : skill < 2 ? cvarh_vr_agrunt_bayonet_chance_normal :
+                             skill < 3 ? cvarh_vr_agrunt_bayonet_chance_hard : cvarh_vr_agrunt_bayonet_chance_nm);
+    if(chance <= 0)
+    {
+        return;
+    }
+    vector fits = attachinfo(AD_WeaponModel(p.weapon, p.weaponflags, p.weaponinst), VR_ATT_BAYONET, 0);
+    if(fits_x <= 0)
+    {
+        return; // (a gun no bayonet fits: the flare gun, the chainsaw, a pistol with no mount)
+    }
+    float k1 = vr_agr_s1; // (the replacements' own sequence kept as it was)
+    float k2 = vr_agr_s2;
+    float k3 = vr_agr_s3;
+    VR_AGR_SeedSet(VR_AGR_SeedOf(g, 900 + g.vr_ag_kind));
+    float r = VR_AGR_Rand();
+    vr_agr_s1 = k1;
+    vr_agr_s2 = k2;
+    vr_agr_s3 = k3;
+    if(r >= chance)
+    {
+        return;
+    }
+    p.weaponinst.wi_attach = VR_ATT_BAYONET;
+    vr_agr_bayonets = vr_agr_bayonets + 1;
+    VR_AG_Log(sprintf("spawned with a bayonet on its %s (chance %.2f at skill %g)", p.netname, chance, skill));
+};
+
 // ----------------------------------------------------------------------------
 // Where, what, who may hold it
 // ----------------------------------------------------------------------------

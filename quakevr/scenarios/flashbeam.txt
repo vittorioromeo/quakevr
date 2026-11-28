@@ -1,0 +1,9 @@
+# flashbeam: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Visible flashlight beams: e1m1's first dark corridor, your torch lit
+map e1m1
+god
+cmd vr_flashlight 1
+cmd vr_flashlight_beams 2
+cmd setpos 480 -352 88 0 90 0
+cmd vr_flashlight_toggle
+hint Your torch is lit (flat-screen: on your head; VR: take it from the belt and point it about). A faint soft cone of light shows in the air from the lens, fading along it and where it meets the walls; it is subtle from your own eyes. Flashlight > Visible Beams: Off removes it, Yours Only and Everyone's show it. With a second player (splitscreen, or online), his lit torch shows the same cone from his torch, brighter seen from the side, so you can tell whose torch is on and where its light comes from.
