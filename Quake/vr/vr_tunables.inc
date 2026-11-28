@@ -1015,6 +1015,7 @@ QVR_TUNABLE(vr_agrunt_melee_dmg_sword, "22") // ... its sword's (times vr_sword_
 QVR_TUNABLE(vr_agrunt_melee_dmg_hammer, "26") // ... its hammer's (Mjolnir as a hammer)
 QVR_TUNABLE(vr_agrunt_melee_dmg_chainsaw, "18") // ... its chainsaw's swing
 QVR_TUNABLE(vr_agrunt_melee_dmg_gunbutt, "18") // ... a gun's butt
+QVR_TUNABLE(vr_agrunt_melee_dmg_bayonet, "24") // ... a bayonet's thrust (agbayonet: a gun with a bayonet on it, up close)
 QVR_TUNABLE(vr_agrunt_aim_exposed_hold, "0.5") // seconds it keeps aiming at the part it picked while that part stays reachable (then the best reachable one again: the chest first)
 QVR_TUNABLE(vr_agrunt_range_scale, "1") // armed humanoids' fighting distances (vr_agrunt_range) times this
 QVR_TUNABLE(vr_agrunt_range_walkfire, "50") // units/s: with vr_agrunt_range, an armed humanoid walks while it fires (on, back or round you, by its fighting distance); 0: it stands to fire, as before

@@ -3018,6 +3018,10 @@ QVR_CVAR(vr_agrunt_repl_seed, "0", CVAR_ARCHIVE | QVR_RULE)       // shuffles ev
 QVR_CVAR(vr_fresh_map_seeds, "1", CVAR_ARCHIVE | QVR_RULE)        // 1: crates and barrels, rocks, armed replacements and their armour rolled from the run's seed (vr_run_seed: a new run, a new layout; a level change, a restart, a loaded save keep the run's), or anew at each map start outside a run; 0: the same every time (the map's name). Off in a test session (vr_backend mock). vr_map_seed_info
 QVR_CVAR(vr_map_seed, "0", CVAR_NONE)                  // tests, repro: > 0 every map load's content seed (vr_map_seed_info prints the one in play); -1 a fresh one even in a test session; 0 vr_fresh_map_seeds'
 QVR_CVAR(vr_agrunt_dual_chance, "0.1", CVAR_ARCHIVE | QVR_RULE)  // 0..1: one from the pool with a weapon that pairs (a one-handed blade or club, a gun not too big) gets a second in its left hand
+QVR_CVAR(vr_agrunt_bayonet_chance_easy, "0.1", CVAR_ARCHIVE | QVR_RULE)   // agbayonet: 0..1, on Easy: an armed humanoid holding one gun a bayonet fits spawns with one on it (it thrusts with it up close; its dropped gun keeps it)
+QVR_CVAR(vr_agrunt_bayonet_chance_normal, "0.2", CVAR_ARCHIVE | QVR_RULE) // ... on Normal
+QVR_CVAR(vr_agrunt_bayonet_chance_hard, "0.3", CVAR_ARCHIVE | QVR_RULE)   // ... on Hard
+QVR_CVAR(vr_agrunt_bayonet_chance_nm, "0.4", CVAR_ARCHIVE | QVR_RULE)     // ... on Nightmare
 QVR_CVAR(vr_agrunt_dual_penalty, "1", CVAR_ARCHIVE | QVR_RULE)    // dual-wielded guns' penalties times this (1: yours: no two-hand spread reduction, heavy recoil kicks)
 QVR_CVAR(vr_agrunt_dual_pickup, "1", CVAR_ARCHIVE | QVR_RULE)     // 1: one holding a weapon that pairs picks up a second for its left hand
 QVR_CVAR(vr_agrunt_aim_error, "3", CVAR_ARCHIVE | QVR_RULE)       // degrees its aim is off at most (each shot, besides the weapon's own spread)

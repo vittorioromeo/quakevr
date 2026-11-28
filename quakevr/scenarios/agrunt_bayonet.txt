@@ -1,0 +1,7 @@
+# agrunt_bayonet: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Bayonet grunts: one with a bayonet on its shotgun hunts you (god)
+map vrtesthall
+god
+cmd setpos 0 300 25 0 0 0
+cmd vr_agrunt_test 241
+hint A shotgun grunt with a bayonet under its barrel is 160 units ahead, hunting you. Let it come close: instead of shoving you it draws its gun back and drives the bayonet at you (harder than a punch). Hold your weapon across in front to parry the thrust. Kill it and take its shotgun: the bayonet is still on it; take it off (the Attach key J, or your empty hand's grip and B/Y on the mount in VR) and put it on another gun. Combat > Armed Grunts > Loadout sets the chance per skill.

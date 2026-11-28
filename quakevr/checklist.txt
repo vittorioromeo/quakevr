@@ -45,6 +45,9 @@
 Flat-screen or VR: switch your torch on in a dark corridor: a faint soft cone of light shows in the air from the lens, fading along it and where it meets walls, subtle from your own eyes; Flashlight > Visible Beams Off removes it, Yours Only keeps only yours. {test:flashbeam}
 Flat-screen or VR: in splitscreen, the second player switches his torch on (d-pad right) and looks about: your tile shows a soft cone of light from his torch, so you see whose torch is on and where its light comes from; then yours on too, and his tile shows your beam. {test:flashbeam}
 Flat-screen or VR: online coop, the other player lights his torch and sweeps it about: you see its beam in the air from his torch (head, hand or gun), and it vanishes when he switches it off. {test:mp_coop_passive}
+A grunt with a bayonet on its shotgun comes close and thrusts it at you instead of shoving you: the gun drawn back, then driven at you; it hurts more than a punch, never sticks in you; does the thrust look right, and does your weapon held across in front parry it? {test:agrunt_bayonet}
+Kill the bayonet grunt and pick up its shotgun: the bayonet is still on it; take it off (empty hand's grip and B/Y on the mount) and put it on another gun, and check the bayonet is drawn on the grunt's gun while it holds it. {test:agrunt_bayonet}
+Flat-screen: the bayonet grunt's thrust at you, parried with your block; its dropped shotgun keeps the bayonet, J takes it off and J puts it on another gun. {test:agrunt_bayonet}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
