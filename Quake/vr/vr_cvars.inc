@@ -3045,8 +3045,9 @@ QVR_CVAR(vr_agrunt_tug_downed_scale, "0.5", CVAR_ARCHIVE | QVR_RULE) // a stagge
 QVR_CVAR(vr_agrunt_tug_second_grab, "0", CVAR_ARCHIVE | QVR_RULE)  // your other hand grabbing its weapon in a tug: 0 joins it (both pulls count, it gives sooner), 1 tears it free at once
 QVR_CVAR(vr_agrunt_tug_strike, "1", CVAR_ARCHIVE | QVR_RULE)       // 1: in a tug, your other fist striking its weapon (vr_agrunt_tug_strike_swing of the disarm swing) tears it free into your holding hand
 QVR_CVAR(vr_agrunt_parry_disarm, "0.3", CVAR_ARCHIVE | QVR_RULE) // the chance your weapon's parry of its melee weapon knocks the weapon out of its hand (a well-timed one 1.5x)
-// Armed ones firing as ragdolls (a prototype, off by default: QC vr_armedgrunt_ragfire.qc; docs/vr-port/RAGFIRE.md).
-QVR_CVAR(vr_agrunt_ragfire, "0", CVAR_ARCHIVE | QVR_RULE) // 1: an armed humanoid staggering, knocked down or held as a ragdoll keeps firing a one-handed gun (shotgun, nailgun, nail pistol, revolver, burst rifle, laser rifle) at its target, its gun arm reaching towards it, slower and less accurate; 0 never (before)
+// Armed ones firing as ragdolls (on by default since ragfire3, his words 2026-11-28: QC vr_armedgrunt_ragfire.qc;
+// docs/vr-port/RAGFIRE.md).
+QVR_CVAR(vr_agrunt_ragfire, "1", CVAR_ARCHIVE | QVR_RULE) // 1: an armed humanoid staggering, knocked down or held as a ragdoll keeps firing a one-handed gun (shotgun, nailgun, nail pistol, revolver, burst rifle, laser rifle) at its target, its gun arm reaching towards it, slower and less accurate; 0 never (before)
 // Armed ones parrying melee blows with their weapon (QC vr_armedgrunt_parry.qc; ROUND22.md "Armed grunts parry").
 QVR_CVAR(vr_agrunt_parry, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: an armed grunt or enforcer holding a weapon parries a melee blow (yours, a monster's) that meets its weapon first
 QVR_CVAR(vr_agrunt_parry_strikes_only, "1", CVAR_ARCHIVE | QVR_RULE) // 1: it raises its parry only for a real strike (a weapon swung at it, a closed fist punching past vr_melee_speed), never for hands near it or reaching; 0: any hand within 30 units
@@ -3102,6 +3103,7 @@ QVR_CVAR(vr_agrunt_rearm, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: disarmed
 QVR_CVAR(vr_agrunt_rearm_range, "384", CVAR_ARCHIVE | QVR_RULE)   // how far (units) it looks for one
 QVR_CVAR(vr_agrunt_test, "0", CVAR_NONE)                       // the QC's armed grunt tests (vr_armedgrunt_test.qc): 1 every weapon, 2 ammo/death/disarm/re-arm, 3 the yank, 4 save/load
 QVR_CVAR(vr_agrunt_test_kind, "0", CVAR_NONE)                  // the armed monster the vr_agrunt_test tests spawn (QC vr_armedmon.qc: 0 grunt, 1 enforcer)
+QVR_CVAR(vr_agrunt_test_from, "0", CVAR_NONE)                  // the case a vr_agrunt_test that reads it starts at (0 the first; test 237's: to look at one pose)
 // Survival Arena (QC/vr_arena.qc): the wave director's knobs.
 QVR_CVAR(vr_arena, "0", CVAR_NONE)                             // 1: its waves run in this map too (an arena map runs them on its own: arenawaves::isArenaMap)
 QVR_CVAR(vr_arena_wave_rest, "5", CVAR_ARCHIVE | QVR_RULE)               // s of rest from a wave clear to the next wave's countdown (by the difficulty)

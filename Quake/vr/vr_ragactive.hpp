@@ -516,6 +516,14 @@ struct Aim
     glm::vec3 barrel{0.f}, local{0.f};
     int hand{-1};      // the aimed arm's hand bone this frame (-1 none: no wrist in the rig, or cut)
     float weight{0.f}; // the aim's ease this frame (aimFrame's)
+    // Its torso and head (ragfire3, aimBody): turned towards `look` (world, metres: its target's eyes; zero: `target`)
+    // while it lies, its torso lifted or twisted a little, its neck and head the rest; their weight this frame (the
+    // aim's ease times how flat it lies) and the bones they drive (bits: the knockdown's stirring leaves them; of
+    // those, `neckBones` the neck's and the head's, vr_agrunt_ragfire_head's strength, the rest the torso's).
+    glm::vec3 look{0.f};
+    float bodyWeight{0.f};
+    float torsoWeight{0.f}; // (its torso's: less on its front, none face down)
+    uint32_t bodyBones{0u}, neckBones{0u};
 };
 
 // ---- Struggling in the hands (vr_struggle; vr_ragstruggle.cpp; docs/vr-port/STRUGGLE.md) ----
@@ -850,8 +858,9 @@ void guard(State& s, const glm::vec3& threat, double now, float hold);
 // A living armed one (its drive begun) aims the arm whose hand is nearest `grip` at `target` (world, metres) for `hold`
 // s at `strength` (0..1; vr_agrunt_ragfire's prototype): that arm's reach over whatever leads it, under a guard.
 // `barrel` (world, unit; zero: none): the gun's line as drawn on the hand now; its wrist turns the hand so it meets `target`.
+// `look` (world, metres; zero: `target`): what its head and torso turn to while it lies (ragfire3, aimBody).
 void aim(State& s, const glm::vec3& target, const glm::vec3& grip, double now, float hold, float strength,
-    const glm::vec3& barrel);
+    const glm::vec3& barrel, const glm::vec3& look);
 
 // A mark of blood due on the hand holding a stump (Dismember::bloodDue, one taken): the hand's end (world, metres) and
 // the way to the stump. False: none due.

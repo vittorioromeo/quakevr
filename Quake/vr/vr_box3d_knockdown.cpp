@@ -794,7 +794,8 @@ bool ragdollGuard(edict_t* ent, const glm::vec3& at, float hold)
     return true;
 }
 
-bool ragdollAim(edict_t* ent, const glm::vec3& at, const glm::vec3& grip, float hold, float strength, const glm::vec3& barrel)
+bool ragdollAim(edict_t* ent, const glm::vec3& at, const glm::vec3& grip, float hold, float strength, const glm::vec3& barrel,
+    const glm::vec3& look)
 {
     RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
     if(!rp || !rp->rig || !activeLiving(ent))
@@ -811,7 +812,9 @@ bool ragdollAim(edict_t* ent, const glm::vec3& at, const glm::vec3& grip, float 
     {
         beginLiving(r, ent); // (lying: its arms alone, by their reaches, as the guard's)
     }
-    ragactive::aim(a, glmv(world->toM(at)), glmv(world->toM(grip)), qcvm->time, hold, strength, barrel);
+    const bool looks = glm::length(look) > 1e-3f;
+    ragactive::aim(a, glmv(world->toM(at)), glmv(world->toM(grip)), qcvm->time, hold, strength, barrel,
+        looks ? glmv(world->toM(look)) : glm::vec3{0.f});
     return true;
 }
 

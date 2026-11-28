@@ -6679,3 +6679,82 @@ a tunable for how much.
 - Files: vr_attrs*.qc, vr_knockdown.qc, vr_kdtrig.qc, vr_hitstagger.qc, combat.qc, builtins.qc; vr_ragactive.*,
   vr_box3d_knockdown.cpp, vr_box3d*.hpp, vr_builtins_ragdoll.inc; vr_humlook.*, vr_render.cpp, vr_glsl_alias.h,
   vr_engine.hpp (gl_overbright_models), vr_tunables*.inc, vr_cvars.inc.
+## dazzlestudio2: the Dazzle Studio turns both hands (one weapon and two) and edits its kind's IK stretch (branch agent/dazzlestudio2, 2026-11-28)
+
+His words 2026-11-28 evening (item 5): the orientation of the gun hand and the off hand, single and dual wielding; the IK
+stretch per humanoid type there. Follows "dazzlestudio".
+- **Data** (dazzle.txt, vr_dazzledata): `hand_turn` now applies to both sets (one weapon: the bare shielding hand turned at
+  the wrist; two: the left weapon in that hand, as before); new `gun_turn` (the gun hand's weapon turned about its grip
+  while it shields, both sets; two weapons the right one). Pitch yaw roll in its body's frame, times the shield's share.
+  All zero = the pose as before (the test: positions and both hands' turns as with no tweaks). `dazzletweak` fields 5
+  (gun_turn) and 6 (hand_turn as a rotation vector, `dazzledata::turnVector`).
+- **The bare hand's turn on the wire** (no new bytes, no QVR_NET_VERSION bump): QC `VR_AGP_Shield` puts it in the new global
+  `vr_agp_shturn`; `VR_AGP_Pose`'s end (and the native agpose's, vr_builtins_agpose.inc) sends it in the existing off-hand
+  block as the free hand's turn (bit 8, place zero) when the left hand is on its own target (VR_AGP_LEFT): that block was
+  only sent without VR_AGP_LEFT before, and old clients ignore it there (vr_hitreact_skin skips the block with apLeft), so
+  an old client parses the same bytes and draws no turn. New clients: `agarms::Targets::pointTurn`, laid on the solved
+  Point-goal hand about its grip (the pose keys' free-turn path, vr_agarms.cpp) and re-solved as a Frame goal. A remote
+  client draws exactly what the host's own client draws (both from the message).
+- **The gun hand's turn** needs nothing new on the wire: the weapon frame (vr_agp_fw/up) is turned (`VR_AG_ShieldGunTurn`)
+  before the aim's torso turn, so it turns in the chest's frame (the test: its size within 1 deg, its axis within the
+  chest's twist: 2.3 deg one weapon, 6.5 deg two revolvers). With fists (no weapon) there is no gun turn.
+- **Studio**: E (Turn) now works on the Hand dot (both sets) and the Gun Arm dot; rows Hand Turn (Shielding Hand) and Gun
+  Turn (Gun Arm). **IK Stretch (this kind, every pose)**: the arm IK's stretch of the subject's kind and its weapon's pose
+  class (QC `VR_AGK_Class` on the subject: Rifle for the shotgun grunt, Two Guns for two revolvers), with Every Class
+  (that value for every class of the kind) and Shipped. It is the existing per kind and class `vr_agrunt_ik_stretch`
+  (agpose::stretch; the Pose Studio's and Combat > Armed Grunts > IK Stretch's value, archived in the config), not a
+  dazzle-only value: it applies to every pose of that kind and class (aim, swings, reloads, the tug's on top, the shield).
+  AD's Death Guard and Crossbow Knight share one (pose kind AD Knight). Not in dazzle.txt (one value, one home).
+- **Test** `vr_dazzlestudio test` (flat screen): 25/0 (was 18): zero data: both hands' drawn turns as before (0.000 deg);
+  one weapon hand_turn 10 25 0: the bare hand turned by it (0.08 deg off); gun_turn 0 -15 20: the gun hand 25.0 deg (size
+  0.00 off); the grunt's Rifle stretch set to 1.37: its pose message carries x1.370; save/load of both turns; two
+  revolvers: the left and right hands turned by their tweaks (size within 1 deg). Same with `vr_agpose_native 0;
+  vr_agposesend 0` (QuakeC's pose and writer). `vr_agrunt_test 232` 23/0 with `vr_agpose_native 2`.
+  New: `hitreact::drawnHandTurn`, `hitreact::poseStretch`.
+- **Open**: no two-process MP scenario (the listen client's drawn hands come only from the parsed message; a remote one
+  parses the same bytes). The single bare hand's turn is clamped by the wrist's limits like any hand.
+
+## ragfire3: Fire While Down on by default; lying, armed humanoids lift the torso and look at you (branch agent/ragfire3, 2026-11-28)
+
+His words (fb1127n): on by default; on its back raise the torso a bit and look at the player; on its sides turn the torso
+and neck to face him; every armed humanoid. Full notes and table: `RAGFIRE.md` section 4c.
+- `vr_agrunt_ragfire` 1 by default; row "Fire While Down" (no "(Experimental)").
+- New `ragactive::aimBody` (vr_ragactive.cpp): lying and aiming, its spine/chest bend and twist towards your eyes
+  (`vr_agrunt_ragfire_lift` 35 deg, `_torso` 0.6), its neck and head the rest (`_head` 0.8); not on its front (the head
+  alone), not staggering, held or swimming; eased with the aim. `ragdollaim` takes an optional `look` (QC: the target's
+  eyes). Its joints' motors are driven towards their (range-clamped) targets: left at rest the motors braked the springs
+  and the chest never rose. The stirring leaves those bones.
+- Measured (test 237, median): face off you on its back 122 -> 40 deg, sides 58-74 -> 14-20, front 142 -> 112; gun on
+  its back 8 -> 4, right side 28 -> 14, left side 26 -> 40 (its gun arm under it), all 28 -> 22; shots per 10 s down
+  5.46 -> 5.58. Test 237 extended: face per pose, checked within 45 deg on back and sides (33/0); its shots' median
+  limit 15 -> 18 (10-16 over this branch's builds, 14 with the turn off: 3-degree bins). `vr_agrunt_test_from N` starts
+  test 237 at a case. Strip: kit `scratch/fb1127n/ragfire3_strip.png`.
+- Balance: combat48 3 seeds, damage taken +1% (noise; no shoves there), arena no change; the knockdowns' own 3-8 shots
+  per 6 s down are the change.
+## qc2cpp: our QuakeC compiled to C++ and built into the engine, proven identical (branch agent/qc2cpp, 2026-11-28)
+
+QuakeC stays the source (the switch waits for splitscreen: docs/vr-port/QC_TO_CPP.md section 5). FTEQCC's C++ backend
+(`-cppout <dir>`, Tools/fteqcc/qcc_cpp.c + cpp.patch, the repo's fteqcc64.exe rebuilt: progs.dat byte-identical with
+and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` per QuakeC file, `qc_funcs.h`,
+`qc_table.cpp` with the progs hash and the function and field tables, `qc_sources.txt`). `QVR_QC_CPP=1 bash build.sh
+<tree>` (or `/p:QvrQcCpp=1`) generates it into build/qccpp (a build output, never committed) and links it in;
+`vr_qc_cpp 1` then runs every server QuakeC call as C++ on the VM's own memory (0, the default: the interpreter;
+`vr_qc_cpp_info`, Debug > Profiling). Normal builds are unchanged (vr_qccpp.cpp is a stub).
+- Binding: the C++ runs only for the progs it came from (sizes, the statements' and functions' hash, field and
+  function names). Fixed here: the engine's own fields come after the progs' (PR_MergeEngineFieldDefs) and builtins
+  are renumbered by name at load, so builtins' numbers are out of the hash.
+- Build: the generated files were added once per existing ClCompile metadata batch (a `%(...)` in the target's
+  ItemGroup: each file 9 times, all recompiled every build, ~15 min); now added once and extended in place, from the
+  generator's list (no stale file compiled), with stable names: a QuakeC edit recompiles its own file(s).
+- `QVR_QC_CPP_RUN=<0|1>` in the environment sets vr_qc_cpp at start (a whole test suite in C++).
+- Proof: Misc/quakevr/qc_cpp_compare.py (every QuakeC field's hash over all edicts at 3-4 checkpoints, the `profile`
+  total; real-clock fields vr_posetime and the hands' motion history mh_* left out: they differ between two
+  interpreter runs too, `--control`): e1m1, combat_48, hip1m1 (69 woken, skill 2), arena_wave6, bots_dm4, saveload
+  equal before and after merging origin/next, except saveload in C++ after the merge: 1 run of 3 equal, the other
+  two differ only in stl_light after the load (the client's light reading, clientlight; same profile total; the
+  interpreter against itself 3 of 3 equal): open, suspected client reconnect timing (QC_TO_CPP.md section 4). The run_baseline suite in C++ against 0 was not run (budget):
+  next step, e.g. `QVR_QC_CPP_RUN=1 python <kit>/scratch/refactor/run_baseline.py <tree> --groups agrunt,console,scripts
+  --jobs 2` and the same with 0.
+- Speed (PC, no LTO, low-impact runs beside his game; before next's combined instructions): QuakeC's time a frame with
+  builtins, 0/1 interleaved: hip1m1 fight 2.00 -> 1.76 ms (x1.13), combat_48 2.13 -> 1.86 ms (x1.15). Quest not
+  measured. The readable pass (QC_TO_CPP.md section 5) is where more comes from.
