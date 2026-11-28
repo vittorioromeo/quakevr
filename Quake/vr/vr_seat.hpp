@@ -261,6 +261,8 @@ void joinTestFrame();
 
 // Phase 7 (vr_seatrender.cpp): vr_seat_render_test (each seat drawn in its tile), its per-frame step (CL_SeatFrame's).
 void registerRenderCommands();
+void registerViewCommands(); // splitview: vr_seat_view_test (vr_seatview.cpp)
+void viewTestFrame();
 void renderTestFrame();
 // split13: vr_seat_render_test's probe of one entity's pose as each seat's pass draws it (R_DrawAliasModel's standard
 // draws, through VR_DebugAliasPose): its two poses, the blend, its matrix and its bones (a ragdoll's, a rig's).
@@ -283,7 +285,7 @@ void split21TestFrame(); // split21 (vr_seatmenu.cpp): vr_seat_split21_test's pe
 void padLabelsTestFrame(); // split21 labels (vr_seatmenu.cpp): vr_seat_padlabels_test's per-frame step
 void lookTestFrame(); // splitmenu (vr_seatmenu.cpp): vr_seat_look_test's per-frame step
 
-// splitmenu (vr_seatlook.cpp; SPLITSCREEN.md section 36): each seat's own look -- its name, colours and every Player
+// splitmenu (vr_seatlook.cpp; SPLITSCREEN.md section 37): each seat's own look -- its name, colours and every Player
 // Appearance setting -- kept per seat 2-4 and in the cvars while that seat is current (seat 1's are the cvars, as ever:
 // his config unchanged). A seat follows seat 1's value of a setting until its player changes it (then its own, saved as
 // `seat_look <2-4> <cvar> <value>` lines after the seat's bindings). Its client sends them as any player's (name and

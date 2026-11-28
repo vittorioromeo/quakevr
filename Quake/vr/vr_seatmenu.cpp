@@ -1734,7 +1734,7 @@ void padLabelsTestFrame()
 }
 
 // ---- splitmenu: vr_seat_look_test (Misc/quakevr/seat_look_test.sh) --------------------------------------------------
-// His items 4, 7, 8 and 11 (2026-11-28; SPLITSCREEN.md section 36), coop e1m1, seat 2 joined by mock pad 1:
+// His items 4, 7, 8 and 11 (2026-11-28; SPLITSCREEN.md section 37), coop e1m1, seat 2 joined by mock pad 1:
 //   4  a print the server sends seat 2's player shows in seat 2's tile only, seat 1's in his only, a broadcast in both,
 //      a centre print sent to seat 2 is seat 2's alone;
 //   7  seat 2's menu open: its d-pad moves its menu's cursor and reaches none of its game keys (the flashlight's d-pad up

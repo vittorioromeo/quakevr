@@ -490,6 +490,7 @@ int VR_SeatMenuIsOpen (int seat);			// seat 1..3's menu open
 void VR_SeatMenuToggle (void);				// the current seat's (1-3) menu opened or shut (its Start)
 void VR_SeatMenuKey (int key, int down);	// a key of the current seat (1-3) while its menu is open
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
+void VR_SeatSeparators (void);			// splitview: the visor-styled lines between the seats' tiles (scr_splitlines; gl_screen.c, the window's 2D)
 int VR_SeatMenusPause (void);				// scr_splitpause: a menu open (seat 1's full one or a seat menu) holds the local game
 float VR_SeatLookScale (void);				// the current seat's stick look sensitivity (seat 0: exactly 1)
 int VR_SeatInvertLook (void);				// the current seat's own look invert (seat 0: 0)

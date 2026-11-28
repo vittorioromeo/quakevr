@@ -1,5 +1,5 @@
 #!/bin/bash
-# seat_look_test.sh <agent> [shots folder] [prefix] -- splitmenu (docs/vr-port/SPLITSCREEN.md section 36;
+# seat_look_test.sh <agent> [shots folder] [prefix] -- splitmenu (docs/vr-port/SPLITSCREEN.md section 37;
 # Quake/vr/vr_seatmenu.cpp vr_seat_look_test, vr_seatlook.cpp): his splitscreen items 4, 7, 8 and 11 of 2026-11-28,
 # headless, in fast mode, flatscreen, coop e1m1 with maxplayers 4, seat 2 joined by a mock pad: each seat's prints in its
 # own tile; seat 2's open menu swallows its d-pad; its menu in the menus' look; its own name, colours and body build

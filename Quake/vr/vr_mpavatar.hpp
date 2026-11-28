@@ -174,6 +174,12 @@ struct Calibration
 [[nodiscard]] const ragdoll::Rig* clientDollRig(const ragdoll::Rig* rig, const entity_t* e, float scale);
 // VR_WriteMoveExtras: this client's calibration up, when changed (multiplayer only).
 void sendCalibration();
+// splitview (vr_seat_view_test): what the current seat's client has of player `ent`: its worn gear piece `piece`
+// (VrDrawnGear's) received (1) and drawn on its copy last frame (2); its copy's posed eye height in units (0: no body
+// posed); whether a calibration is this seat's own as its settings are now.
+[[nodiscard]] int gearSeen(int ent, int piece);
+[[nodiscard]] float copyEyeUnits(int ent);
+[[nodiscard]] bool ownCalibrationIs(const Calibration& c);
 // vr_client.cpp's dispatch: QVR_SVC_AVATARCAL's body.
 void parseCalibration();
 // The server's side: a client slot reset (connect, drop): its calibration gone, and the clients told.

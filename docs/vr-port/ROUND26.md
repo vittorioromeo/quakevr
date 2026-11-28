@@ -7153,6 +7153,16 @@ there too (ragdoll_stagger, ragdoll_ragtest, arena_11). Found on the way: arena_
 humanoid sometimes dies before the check, ~20-50%); the first reload run took 1573 s instead of ~70 s (run_batch.sh's
 agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN.md section 34.
 
+## Splitscreen: teleporters, heights, pouches and lines per seat (branch agent/splitview, 2026-11-29)
+
+His splitscreen round's items 2, 5, 6 and 12 (SPLITSCREEN.md section 36 has the causes). Teleporters: the view through a
+gate is drawn at its targets' origin and read there (vr_stereo.cpp renderPortal, vr_water.cpp PortalUV), its targets at
+the scene targets' size: every seat's tile shows it (seat 2's was smeared stripes). Heights: each seat sends its own
+calibration (vr_mpavatar.cpp: the "last sent" state was seat-shared, seat 2's never went up). Pouches: a local game's
+moves carry the worn gear (vr_move.cpp writeVrMove/readVrMove): the seats' pouches, and the listen host's in network
+multiplayer. Lines: `VR_SeatSeparators` (vr_seatview.cpp) draws a visor-coloured line with a dark band and glow on every
+shared tile edge, sized from the window; `scr_splitlines` (archived, 1). Test: `vr_seat_view_test`
+(Misc/quakevr/seat_view_test.sh) 28/0; its gate checks fail on the old code.
 ## flashbeam: the other players' lit torches' visible beams, in splitscreen, online and alone (branch agent/flashbeam, 2026-11-29)
 
 His item 13 (words 2026-11-28 night): a volumetric flashlight beam so others see whose torch is on and where its light
@@ -7187,7 +7197,7 @@ expensive.
 
 ## splitmenu: splitscreen players' own messages, menu input, menu look and character (branch agent/splitmenu, 2026-11-29)
 
-His items 4, 7, 8 and 11 of 2026-11-28 (SPLITSCREEN.md section 36 has the details and "How to try it").
+His items 4, 7, 8 and 11 of 2026-11-28 (SPLITSCREEN.md section 37 has the details and "How to try it").
 
 - **4, pickup messages in every tile**: cause: one console, its notify lines (and the flat visor's log, which reads them)
   shown in every tile whoever's client printed them. Fix: each line remembers its seats (console.c `con_seats`): a
@@ -7201,7 +7211,7 @@ His items 4, 7, 8 and 11 of 2026-11-28 (SPLITSCREEN.md section 36 has the detail
 - **11, customization shared**: fix: each seat's own look (vr/vr_seatlook.cpp): name, colours and every Player
   Appearance row (Ranger Head's too; not the voice), in the cvars while the seat is current, kept and saved per seat
   (`seat_look` lines), set from the seat menu's new Customize page or `seat N <command>`; seat 1's cvars and config
-  unchanged. Also fixed: a seat 2-4 never sent its avatar calibration (one shared "sent" copy); `vr_player_plates` is a
+  unchanged. (A seat 2-4 never sent its avatar calibration: splitview's fix, the same, kept at the merge.) `vr_player_plates` is a
   per-player preference (QVR_NET_VERSION 51).
 - Tests (Release, after merging next af7961494): `vr_seat_look_test` (Misc/quakevr/seat_look_test.sh, new) 20/0;
   seat_menu_test coop+dm 62/0; seat_bind_test 14/0; split_join_test 113/0 (its 2-coop run once had no verdict: UDP

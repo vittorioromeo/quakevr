@@ -166,6 +166,12 @@ struct Copies
     Avatar previousAvatars[MAX_SCOREBOARD + 1];
     AvatarHistory avatarHistories[MAX_SCOREBOARD + 1];
     DrawnAll drawn;
+    // splitview (his item 5, 2026-11-28): this seat's own calibration as last sent up (sendCalibration): each seat's client
+    // sends its own. Seat-shared, seat 1's sending stopped seat 2's: the server never had his, and the others drew him at
+    // the defaults (no flat body height: another height, his feet off the floor).
+    Calibration lastSent;
+    bool sent{false};
+    double nextSend{0.0};
 };
 [[nodiscard]] Copies& copies()
 {
@@ -1515,15 +1521,6 @@ struct CalState
 };
 // seat-shared: other players' copies, by player (the effects: phase 7)
 CalState cal;
-// The client's own as last sent up, each seat's client its own (splitmenu: seat 2's look went up as seat 1's had, and
-// so never: one shared copy said it was sent already).
-struct CalSend
-{
-    Calibration lastSent;
-    bool sent{false};
-    double nextSend{0.0};
-};
-CalSend calSend[seat::maxSeats]; // seat-shared: each seat's own, by its index
 
 // Player entity `e`'s calibration as this client has it: yours your own settings', another's as he sent it (null: none).
 [[nodiscard]] const Calibration* calOf(int e)
@@ -2137,8 +2134,8 @@ void sendCalibration()
         return;
     }
     const Calibration c = ownCalibration();
-    CalSend& sendState = calSend[seat::current().index]; // (splitmenu: each seat's client sends its own)
-    if(sendState.sent && (c == sendState.lastSent || realtime < sendState.nextSend))
+    Copies& mine = copies(); // (the seat's own: each seat's client sends its player's)
+    if(mine.sent && (c == mine.lastSent || realtime < mine.nextSend))
     {
         return;
     }
@@ -2154,9 +2151,9 @@ void sendCalibration()
     }
     MSG_WriteByte(&cls.message, clc_stringcmd);
     MSG_WriteString(&cls.message, text);
-    sendState.lastSent = c;
-    sendState.sent = true;
-    sendState.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
+    mine.lastSent = c;
+    mine.sent = true;
+    mine.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
 }
 
 void parseCalibration()
@@ -3064,7 +3061,7 @@ void clear()
     {
         h = false; // (the server sends them all at the spawn)
     }
-    calSend[seat::current().index].sent = false; // (this client's own goes up again: the current seat's)
+    copies().sent = false; // (this seat's client's own goes up again)
 }
 
 namespace
@@ -3081,6 +3078,33 @@ void init()
     Cmd_AddCommand("vr_mp_holster_defaults", holsterDefaults_f); // (holstersync)
     Cmd_AddCommand("vr_mp_holster_check", holsterCheck_f); // (holsterbake)
     Cmd_AddCommand_ClientCommand("vr_avatarcal", avatarcal_f);
+}
+
+int gearSeen(int ent, int piece)
+{
+    if(ent <= 0 || ent > MAX_SCOREBOARD || piece < 0 || piece >= VrDrawnGear::count)
+    {
+        return 0;
+    }
+    const Avatar& a = copies().avatars[ent];
+    const Drawn& d = copies().drawn.of[ent];
+    const bool drawn = d.frame >= host_framecount - 1 && d.gear[piece].visible && d.gear[piece].ent.model;
+    return ((a.gear.shown & (1 << piece)) ? 1 : 0) | (drawn ? 2 : 0);
+}
+
+float copyEyeUnits(int ent)
+{
+    if(ent <= 0 || ent > MAX_SCOREBOARD)
+    {
+        return 0.f;
+    }
+    const Drawn& d = copies().drawn.of[ent];
+    return d.bodyPosed && d.frame >= host_framecount - 1 ? d.eyeUnits : 0.f;
+}
+
+bool ownCalibrationIs(const Calibration& c)
+{
+    return ownCalibration() == c;
 }
 
 } // namespace qvr::mpavatar

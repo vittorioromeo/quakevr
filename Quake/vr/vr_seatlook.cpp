@@ -1,4 +1,4 @@
-// vr_seatlook.cpp -- splitscreen (splitmenu, item 11; SPLITSCREEN.md section 36): each seat's own look.
+// vr_seatlook.cpp -- splitscreen (splitmenu, item 11; SPLITSCREEN.md section 37): each seat's own look.
 //
 // His words (2026-11-28): "Player customization settings are shared, it would be nice if each player could customize
 // their own character." The look is the player's name and colours and every setting of VR Settings > Player Appearance
