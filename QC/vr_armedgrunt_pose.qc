@@ -1347,6 +1347,7 @@ vector vr_agp_waist; // the waist the torso was turned about, as sent (agposesen
 vector vr_agp_elr;   // the elbows' poles (its body's space; their length the share: 0 the animation's)
 vector vr_agp_ell;
 vector vr_agp_shpole; // the shielding elbow's pole (its body's space; its length the share): VR_AGP_Shield's, laid on vr_agp_ell
+vector vr_agp_shturn; // the shielding bare hand's turn (a rotation vector, degrees, its body's space): VR_AGP_Shield's, sent in the off-hand block
 vector VR_AGP_WAIST = '-4.7 0.9 4.8'; // the grunt's waist (its rig's pelvis's end: the chest's turn's pivot)
 
 // The shares at `g`'s attack's time now (its strike's parameter as its pose's: a swing's smoothed, a punch's not).
@@ -2732,6 +2733,8 @@ void(entity g, entity p) VR_AGP_PoseQC =
         }
     }
     vr_agk_on = FALSE; // (another's blow, later, unmoved)
+    vector shturn = vr_agp_shturn;
+    vr_agp_shturn = '0 0 0'; // (VR_AGP_Shield's, this pose's only)
     if(vr_agp_quiet)
     {
         return;
@@ -2756,6 +2759,14 @@ void(entity g, entity p) VR_AGP_PoseQC =
             // Holds' cup leaves free, vr_agarms_arm_clear)
             offFl = offFl | 32;
         }
+    }
+    else if(!reaching && (vr_agp_flags & VR_AGP_LEFT) && !(vr_agp_flags & VR_AGP_LEFTWPN) && vlen(shturn) > 0.01)
+    {
+        // (the dazzle shield's bare hand turned at the wrist, VR_AGP_Shield: the free hand's turn in the block, nothing
+        // moved; the client lays it on its solved hand about its grip, vr_agarms. Old clients skip it: the same bytes)
+        vr_agk_lp = '0 0 0';
+        vr_agk_lr = shturn;
+        offFl = offFl | 8;
     }
     // (the IK stretch of its kind and class, over 1: in the block too, 16 [byte: (factor - 1) x 500])
     float stretchB = rint(min(255, max(0, (vr_agk_stretch - 1) * 500)));

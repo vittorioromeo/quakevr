@@ -68,6 +68,10 @@ bool drawnWeapon(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up);
 // its hand's grip point. QC weapondrawnpose(g, side, 57 / 58 / 59): the dazzle test's shielding forearm. False: not drawn
 // lately.
 bool drawnArm(int ent, int side, glm::vec3& shoulder, glm::vec3& elbow, glm::vec3& hand);
+// ... and that hand's grip frame's turn as solved (its model's space: the Dazzle Studio's test of the hands' turns).
+bool drawnHandTurn(int ent, int side, glm::quat& rot);
+// ... the IK stretch its last pose message carried (its kind and pose class's, agpose::stretch; 1 none). False: none seen.
+bool poseStretch(int ent, float& by);
 
 // An armed humanoid's held weapon (entity `prop`) as the arms drew it lately (this listen server's own view, within
 // the last 0.15 s): `turn` the rotation (world; its axis times degrees) from the server's forward to the drawn one, `off`
