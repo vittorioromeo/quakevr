@@ -1439,16 +1439,21 @@ conflict, and any new client file-scope state it adds fails the seat_state check
 (held for this branch) can go.
 
 
-## 32. Splitrender (2026-11-28): the seats' clocks made one, next merged (e73c183b6)
+## 32. Splitrender (2026-11-28): the seats' clocks made one, next merged (711adfb34)
 
 His words: "Please research and fix this" (seat_render_test's ragdoll failure).
 
 ### How to try it (for him)
 
-1. As in section 31 (`play_splitscreen.ps1`; this tree's Release exe, next e73c183b6 in it). Section 31's list stands.
+1. As in section 31 (`play_splitscreen.ps1`; this tree's Release exe, next 711adfb34 in it; next's `progs.dat` is fine:
+   the branch's only QuakeC change is still split12's obituary line). Section 31's list stands.
 2. **Bodies falling in both tiles**: kill a grunt both players can see; it falls the same in both tiles. (The bug was a
    float step, under a thousandth of a unit: nothing you could see. It showed only in the test's pose hashes.)
 3. **Next's think spread** (questframe, `vr_think_spread`): a crowd of monsters with two players: they move as with one.
+4. **Flat procedural reload, both players at once** (reloadstudio2, where the merge conflicted): both reload a shotgun
+   with R together: each free hand takes and seats its own pairs, the hand closing on them as reloadstudio2 made it.
+5. **The nail pistol's lava nails** (nplava): Player 2 switches to lava ammo; Player 1's pistol stays on normal nails.
+6. **Monsters chasing both players** (navsteer's faster path search): they path to whichever player they chase.
 
 ### What changed
 
@@ -1464,12 +1469,23 @@ His words: "Please research and fix this" (seat_render_test's ragdoll failure).
   as seat 1's did (the same messages). One seat: nothing changes (seat 1's code path untouched).
 - **seat_render_test**: the anim run checks the seats' clocks agree in every frame both drew the grunt, and prints a
   frame the ragdoll drew unlike (each seat's frame, bones, place and clock).
-- **The merge** (next e73c183b6, 5 commits: questframe's think spread and sound paint): clean; vr_physics.cpp's
-  `thinkspread::state` marked seat-shared (the server's).
-- **Tests**: seat_render_test.sh 369/0 five times running (before: 367/1 every run), seat_play 63/0, seat_split21 6/0,
-  seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0, flatpad 4/0.
+- **The merge**, two goes. Next e73c183b6 (questframe): clean; vr_physics.cpp's `thinkspread::state` marked seat-shared
+  (the server's). Next 711adfb34 (reloadstudio2, nplava, qcconv, qcbuiltins2, navsteer): conflicts in
+  vr_flatprocreload.cpp, vr_flatsight.cpp and vr_view.cpp resolved with next's lines through the seat accessors (`ps()`,
+  `lk()`, `item()`, `itemMem()`, `st()`, `entities()`); next's other new lines on the old globals too (vr_held.cpp
+  `followHand`, vr_view_diag.cpp `drawnHandDiag`, vr_view_hands.cpp's lock item). **Made each seat's**: vr_view.cpp's
+  `prlItemFrame` (the frame the lock's item was placed on its hand) is kept by seat: seat 1's placing would have kept
+  seat 2's stale item shown. vr_nav.cpp's new path bench named a field `cls` (the client macro): `klass`, as the file's
+  other uses. **Marked seat-shared**: vr_nav.cpp's `pathCheck` / `pathBench` (the server's), vr_qcexec.c's `qcstats` and
+  `qcexec_fusemap` (the VM's), vr_reloadstudio.cpp's pose test `pt` (a test's).
+- **Tests** (after the second merge): seat_render_test.sh 369/0 five times running (before: 367/1 every run), seat_play
+  63/0, seat_split21 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0, flatpad 4/0 (each twice:
+  after each merge); flatprocreload base 67/0 (its matrix, `all`, outran a 25-minute timeout: not run whole), flatsight
+  12/0, flatreload 54/0; reloadstudio_pose 9/5 (the grasp and super nailgun cases reloadstudio2's notes leave open, the
+  same guns); flatkeys 35/1 (next's: the test greps "flatplay: 3: swap hands", the swap key's default is now
+  "3 YBUTTON_ALT" on next too; the swap itself works).
 
 ### Merging into next
 
-agent/split holds next e73c183b6 whole: while next stays there the merge is clean (section 31's notes on later next
+agent/split holds next 711adfb34 whole: while next stays there the merge is clean (section 31's notes on later next
 commits stand).

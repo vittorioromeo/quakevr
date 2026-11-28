@@ -6541,9 +6541,13 @@ then frames added), so seat 2's ran ~3e-8 s off seat 1's; a moving entity's lerp
 apart in the two tiles, and the falling ragdoll's matrix crossed the test's hash rounding. Fix: cl_main.c
 `CL_ReadFromServer`: a seat 2-4 client against the local server takes seat 1's time and old time each frame (seat 1 reads
 first); one seat unchanged. The anim run now also checks the seats' clocks agree and prints an unlike frame's details.
-Merged next e73c183b6 (questframe; vr_physics.cpp `thinkspread::state` marked seat-shared). Tests: seat_render_test.sh
-369/0 x5, seat_play 63/0, seat_split21 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0,
-flatpad 4/0. SPLITSCREEN.md section 32.
+Merged next e73c183b6 (questframe; vr_physics.cpp `thinkspread::state` marked seat-shared), then next 711adfb34
+(reloadstudio2, nplava, qcconv, qcbuiltins2, navsteer): conflicts in vr_flatprocreload/vr_flatsight/vr_view through the
+seat accessors, vr_view's `prlItemFrame` kept by seat, vr_nav's `cls` field renamed `klass` (the client macro), next's
+server/VM/test state marked seat-shared. Tests after both: seat_render_test.sh 369/0 x5, seat_play 63/0, seat_split21
+6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0, flatpad 4/0, flatprocreload base 67/0,
+flatsight 12/0, flatreload 54/0; reloadstudio_pose 9/5 (reloadstudio2's open grasp cases); flatkeys 35/1 (next's stale
+"flatplay: 3: swap hands" grep vs the "3 YBUTTON_ALT" default). SPLITSCREEN.md section 32.
 ## reloadstudio2: the Reload Studio shows what the game does; orbit camera, gun gizmo, gun pose paste; straight back to the 2H grip; reload speed (branch agent/reloadstudio2, 2026-11-28)
 
 His notes 2026-11-28 (kit `scratch/fb1127n/words_1128b.md` items 9-12) and his later ask (a global and a per-gun reload
