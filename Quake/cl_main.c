@@ -969,6 +969,19 @@ int CL_ReadFromServer (void)
 	VR_RagdollRestore (); // QVR: the ragdolls' and authored-rig grunts' own models back (vr/vr_ragdoll.cpp): each seat's own
 						  // (split18: seats 2-4's were never put back, drawn in their rest pose every other frame)
 	CL_AdvanceTime ();
+	if (CL_SeatIndex () > 0 && sv.active && !cls.demoplayback) // QVR (splitrender): a splitscreen seat's clock is seat 1's
+	{
+		// Every local seat reads the one server's messages in the same host frame, but each clock was set on its own (its
+		// signon's CL_LerpPoint snapped it to a server time sent as a float, then frames added): seat 2's ran some 3e-8 s
+		// off seat 1's, so a moving entity's lerp (R_MoveLerpBlend) put it a float step apart in the two tiles (the
+		// seat_render test's ragdoll hashed apart in 1-3 frames of 16). Seat 1 read first this frame (host.c's seat loop).
+		const clientseat_t *lead = CL_SeatNetOf (0);
+		if (lead->cstatic.state == ca_connected && !lead->cstatic.demoplayback)
+		{
+			cl.oldtime = lead->cstate.oldtime;
+			cl.time = lead->cstate.time;
+		}
+	}
 
 	if (!VR_LockstepReadHeld ()) // QVR: a lockstep client's moving frame reads nothing (its waiting frames: CL_ReadLockstep)
 	do

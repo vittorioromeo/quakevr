@@ -110,6 +110,8 @@ struct RenderTest
         int frame = -1;
         za::U32 hash = 0;
         int bones = 0;
+        glm::vec3 at{0.f}; // splitrender: where it was drawn, at the seat's client time (a failing frame's print)
+        double time = 0.0;
     } probe[maxSeats];
     int animRead = 0;    // frames read in the step
     int animSame = 0;    // both seats drew it, the same pose
@@ -120,6 +122,7 @@ struct RenderTest
     za::U32 animLast = 0;
     float yaw1 = 0.f;    // seat 1's yaw (seat 2 turned so for the anim steps)
     int animFlicker = 0;           // split18: a seat's pose back to the one two frames before (readAnim)
+    int animClockOff = 0;          // splitrender: frames both drew it with the seats' client clocks apart (live and dead)
     za::U32 animPrev[2][2] = {};   // each seat's last two poses' hashes
     // split18 (vr_seat_render_test 2 guns): each seat's held guns as its pass drew them last (poseProbe: the frame, the
     // pose's hash, the model matrix's origin), and the guns steps' tallies by seat
@@ -914,6 +917,16 @@ void readAnim()
     const bool both = a.frame == last && b.frame == last;
     t.animSame += both && a.hash == b.hash ? 1 : 0;
     t.animBones += both && a.hash == b.hash && a.bones > 0 && b.bones > 0 ? 1 : 0;
+    t.animClockOff += both && a.time != b.time ? 1 : 0;
+    if(t.step == Step::AnimDead && !(both && a.hash == b.hash && a.bones > 0 && b.bones > 0))
+    {
+        // splitrender: a frame not alike: what each seat drew (its clock: the seats' clocks once ran 3e-8 s apart)
+        Con_Printf("seat_render_test: ragdoll frame %d unlike: seat 1 drew %d (%d bones, at %.5f %.5f %.5f, time %.9f), seat 2 "
+                   "%d (%d bones, at %.5f %.5f %.5f, time %.9f)\n",
+            host_framecount, a.frame, a.bones, static_cast<double>(a.at.x), static_cast<double>(a.at.y),
+            static_cast<double>(a.at.z), a.time, b.frame, b.bones, static_cast<double>(b.at.x), static_cast<double>(b.at.y),
+            static_cast<double>(b.at.z), b.time);
+    }
     t.animChanged += t.animRead > 1 && a.hash != t.animLast ? 1 : 0;
     t.animLast = a.hash;
     t.animNear += a.frame == last && a.bones > 0 ? 1 : 0;
@@ -1197,6 +1210,8 @@ void testFrame()
             check(t.animBones == t.animRead && t.animFlicker == 0,
                 va("its ragdoll: both seats' passes draw it, the same pose, each frame (%d of %d; one pose %d), no flicker (%d)",
                     t.animBones, t.animRead, t.animSame, t.animFlicker));
+            check(t.animClockOff == 0,
+                va("splitrender: seat 2's client clock is seat 1's in every frame both drew it (%d apart)", t.animClockOff));
             for(int s = 1; s < t.seats; s++)
             {
                 const Scope in(at(s));
@@ -1507,6 +1522,8 @@ void poseProbe(const entity_t* e, const int pose1, const int pose2, const float 
     }
     p.frame = host_framecount;
     p.hash = h;
+    p.at = glm::vec3{matrix[12], matrix[13], matrix[14]};
+    p.time = cl.time;
 }
 
 void renderTestFrame()
