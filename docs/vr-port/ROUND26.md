@@ -6838,6 +6838,35 @@ and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` p
 - Speed (PC, no LTO, low-impact runs beside his game; before next's combined instructions): QuakeC's time a frame with
   builtins, 0/1 interleaved: hip1m1 fight 2.00 -> 1.76 ms (x1.13), combat_48 2.13 -> 1.86 ms (x1.15). Quest not
   measured. The readable pass (QC_TO_CPP.md section 5) is where more comes from.
+## nplava2: the nail pistol's lava look reworked: glowing cracks instead of red marks, smooth glowing vents (branch agent/nplava2, 2026-11-28)
+
+His words (kit `scratch/fb1127n/words_1128c.md` item 9): the first take's rust marks read as blood, its side vents had a
+pixellated pattern, and they should glow like the lava nailgun's and super nailgun's. Follow-up to "nplava" above.
+- **The skin** (`Misc/quakevr/make_nailpistol_lava.py`, then `make_gun_variants.py build`): in the lava nailguns' style
+  (their own metal, molten windows in the fire palette with a smooth gradient from a deep red rim to a hot core). The
+  wear marks on the metal (row 10 components smaller than a panel) turn charred; one of `VEIN_MIN` (14) texels or more gets
+  a glowing crack along its long axis (fullbright 229-233, hottest in the middle, cooler at the ends) with a warm halo
+  (not fullbright). The tan paint panels (`PANEL_MIN` 150 texels filling `PANEL_FILL` 0.6 of their box; mostly on hidden
+  faces and the magazine) turn to a dark lava crust split by a Voronoi crack network (`CELL` 10 texels). The vents: each
+  texel's point on its slot is read from its triangle; the floors take a gradient across the slot (hot along its middle,
+  cooler towards its ends, a slow swell along it), the walls fade from the floor's heat to a dark red at the rim. No
+  dither or checker anywhere. The crust, halo and char colours come from the greys, browns and tan-greys only (the
+  nearest-colour search had picked greens). The magazines (loose skin 1, the seated one) take the same crust and char
+  on their part of the layout; their window's nails glow (230-233, 237).
+- **Glow** (the same mechanism as the lava nailguns': fullbright texels, the weapon glow boost, `emissive::isLavaGun`'s
+  light): the vents now glow in the fire palette as the nailguns' windows do. The gun's skin is a sighted one, so
+  `vr_sights.cpp` gains `lavaSightedModels` (`progs/v_nailpistol_lava.mdl`): there only the sight inserts' own indices
+  (234-236) are sights (recoloured by the sight hue, the front post's shift, the sight line found by them in
+  `vr_sightalign.cpp`); its lava uses 224-233 and 237-239 and keeps its colour whatever the sight hue.
+  `sights::lavaSighted`, `sights::isSightIndex(i, lava)` (vr_sights.hpp) are shared by both files. The script fails if a
+  texel moves into or out of 234-236.
+- **Tests**: `vr_np_test 8` headset and flat, `vr_sight_front_test`, `vr_sight_check` on the plain and lava pistol (the
+  same sight line). Screenshots for his review (worktree `scratch/`): `nplava2_sides.png` (inner side, outer side, vents
+  close, grip close, outer and inner dimmed with `vr_exposure 0.3`), `nplava2_compare.png` (left the pistol, right the lava
+  nailgun: lit, dim; the pistol's vents close against the nailgun from above), `nplava2_skin_old_new.png` (the first take's
+  skin against this one).
+- **Open**: his review of the look. Knobs at the top of the script: `VEIN_MIN` (fewer or more cracks on the body),
+  `CELL`, `CRACK_W`/`HALO_W`, the ramps.
 ## raggoals: goal-driven active ragdolls; fire-while-down as his three goals (branch agent/raggoals, 2026-11-28)
 
 His words (fb1127n): a system that applies the forces from goals ("the gun ... at this position with this orientation,
