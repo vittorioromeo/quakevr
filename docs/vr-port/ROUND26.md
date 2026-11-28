@@ -6685,3 +6685,30 @@ and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` p
 - Speed (PC, no LTO, low-impact runs beside his game; before next's combined instructions): QuakeC's time a frame with
   builtins, 0/1 interleaved: hip1m1 fight 2.00 -> 1.76 ms (x1.13), combat_48 2.13 -> 1.86 ms (x1.15). Quest not
   measured. The readable pass (QC_TO_CPP.md section 5) is where more comes from.
+## raggoals: goal-driven active ragdolls; fire-while-down as his three goals (branch agent/raggoals, 2026-11-28)
+
+His words (fb1127n): a system that applies the forces from goals ("the gun ... at this position with this orientation,
+roughly in 0.75s"), fire-while-down as three simultaneous goals (gun above shoulder height at the player in ~0.75 s,
+torso ~45 deg in ~1 s, head continuously facing the player turning in ~0.1 s). Full notes, research, table, plan:
+`RAGDOLL_GOALS.md`.
+- Research: delirium-physics (his pick) read in depth (nmrs.rs's effectors, ragdoll.rs's drive, pointArm, headLook):
+  GPL-3.0-only, so ideas only (CREDITS.md): owned body-part masks, range-shared chains, no overshoot in a frame,
+  per-effector gravity compensation. Plus PhysicsControl/PuppetMaster/Euphoria/B&S (ideas), min-jerk (Flash & Hogan).
+- Engine `vr_raggoals.cpp`: `Goal` (effector Torso/Gun/Hand/Head, key, priority, target pos/look, angle, duration,
+  strength, drive, gravity, motor, once/continuous, tolerance, hold) set by `setGoal`; per frame (where aimBody ran) the
+  goals take their chains' bones in priority order (one owner a bone: overlaps never fight), follow a min-jerk path from
+  where the effector was to the target by the deadline (held in the chain root's axes), solved by the torso's range-
+  shared bend/twist, the arm's two-bone reach plus wrist, the neck/head split by ranges; driven by the springs and
+  motors (feed-forward + feedback, no overshoot) at the goal's strength, with the weight below each joint carried
+  (torque pairs, `Parts::torque`, re-applied per step piece). Reports: error, path error, best, reached, blocked.
+- `vr_raggoals` 1 (new cvar, archived): the aim as his three goals (`aimGoals`); 0 the old ragfire2/3 drives. Tunables
+  "Ragfire Goals: ..." (gun/torso/head times, torso angle 45, gun lift 0.12 m, weight carried 0.8, drive 2, gun motor 0
+  and gun weight 0: measured, a driven, carried arm overshot on its back). Debug menu: Ragdoll Goals On/Off, Measures
+  (`vr_raggoals_stats`), Reset.
+- Measured (test 237, 3 seeds each, medians): all poses' gun 22 -> 21 deg, shots' 15 -> 13, back 4 -> 10 (p90 21 -> 17),
+  left side 34 -> 19, faces equal or better (right side 21 -> 11; its back's face check now passes every seed, the old
+  drives failed it in 2 of 3); shots per 10 s 6.10 -> 6.04; arm jitter halved, head -20%, torso +50% (it lifts now);
+  cost 3.9 -> 6.7 us a frame per aiming ragdoll (PC); the Quest not measured (estimate ~20-35 us).
+- Tests: 237 33/0 (it now ends with `vr_raggoals_stats`: -QuitOn "raggoals stats: end"); new 238 (gun 0 on its back and
+  sides, then with overlapping goals that must lose; `vr_raggoals_check`: min-jerk, assignment by priority, the losers
+  never drove, no extra shaking, the head reaches as often): 7/0, agtest 6/0. Strip: `scratch/raggoals_strip.png`.

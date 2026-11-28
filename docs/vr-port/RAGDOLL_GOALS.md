@@ -57,8 +57,9 @@ A Rust re-implementation of NaturalMotion's Euphoria as it runs in GTA IV (21 ca
 - **No-overshoot clamp** on the motor speed: never faster than the error closes within one frame.
 - **Gravity compensation per goal** (`oppose_gravity`): a goal's joints carry the weight of what hangs below them as a
   joint torque pair (child +, parent -: internal, no hand of god), at a share of the goal's strength, capped.
-- **Look target led by its motion** for the head (`damping/strength` lead: a turning target is not trailed).
 - Stiffness as (frequency, damping ratio), which is what Box3D's joint springs take already.
+- Considered, not built: the head look **led by its target's motion** (`damping/strength` lead): the player's eyes move
+  slowly against a 0.1 s turn; a candidate if a fast-moving look target ever trails.
 
 **Not borrowed:** the articulated solver (Box3D's joints and soft springs already give an implicit, stable spring;
 its motor is a velocity constraint, mass-aware by construction), the Euphoria message API, balance and stepping
@@ -101,10 +102,15 @@ Engine: `Quake/vr/vr_raggoals.cpp` / `.hpp` (namespace `qvr::ragactive`), driven
   - Head: the look direction from the chest, slerped; the neck and head share the turn by their ranges, each from its
     parent as it is now.
 - **Actuation**: the joint targets go to Box3D's springs (driveJoints, as before), clamped to the joints' ranges; the
-  motors are driven at the trajectory's own joint speed (the change of the target this frame, feed-forward) plus a
-  feedback term (rate 4/duration, 2..12 per s) clamped so they never overshoot in a frame; strengths and motor caps from
-  the goal (strength x weight, drive); gravity compensation torque pairs for the goal's joints (the weight of everything
-  below each, times the gravity share and strength, capped at the joint's motor cap), re-applied on every step piece.
+  motors are driven at the trajectory's own joint speed (the change of the target this frame, smoothed over 0.05 s:
+  feed-forward) plus a feedback term (rate 4/duration, 2..12 per s, never more than closes the error in a frame), at
+  most 12 rad/s, times the goal's `motor` share (0: the motor brakes at its cap and the spring alone pulls, as the old
+  drives did); strengths and motor caps from the goal (strength x weight, drive); gravity compensation torque pairs
+  for the goal's joints (the weight of everything below each, times the goal's gravity share and strength, capped at
+  the joint's motor cap), kept in `Parts::torque` and re-applied on every step piece (`RagdollBodies::driveTorque`).
+- **API** (vr_ragactive.hpp): `setGoal(State&, const Goal&, now, hold)` (refresh by effector and key), `clearGoals`,
+  `goalOf`; reports in the `Goal`. Debug: `vr_debug_ragdoll 2` prints each goal's line a frame (`raggoal:`);
+  `vr_raggoals_stats [reset]` the measures (Debug menu: "Ragdoll Goals: ..."); `vr_raggoals_check` test 238's checks.
 - **Reports** (`goalReport`): error now to the target (m or deg), error to the trajectory point, the best error, reached
   (within tolerance), the time it got there, blocked (past its deadline by 0.3 s, outside tolerance, and no better by 5%
   for 0.3 s: something is in the way or it cannot get there).
@@ -113,14 +119,73 @@ Engine: `Quake/vr/vr_raggoals.cpp` / `.hpp` (namespace `qvr::ragactive`), driven
 
 The QC's `ragdollaim` is unchanged; the engine turns the aim into his three goals each frame:
 1. **Gun** (priority 1): the hand at arm's length from the shoulder towards the player, lifted a bit above the shoulder
-   (`vr_raggoals_gun_lift`), the gun's line at the player, in `vr_raggoals_gun_time` 0.75 s, strength
-   `vr_agrunt_ragfire_aim`.
+   (`vr_raggoals_gun_lift` 0.12 m), the gun's line at the player, in `vr_raggoals_gun_time` 0.75 s, strength the aim's
+   (`vr_agrunt_ragfire_aim`); its arm brakes (`vr_raggoals_gun_motor` 0) and carries no weight
+   (`vr_raggoals_gun_gravity` 0): measured, driven and carried the arm overshot its aim on its back (21 deg median
+   against the old 4, over 3 seeds), braking it is 10.
 2. **Torso** (priority 0, lying only, as ragfire3: fades out on its front): bend/twist towards the player, at most
    `vr_raggoals_torso_angle` 45 deg, in `vr_raggoals_torso_time` 1 s, strength `vr_agrunt_ragfire_torso`.
 3. **Head** (priority 2, lying only, continuous): faces the player's eyes, turning in `vr_raggoals_head_time` 0.1 s,
    strength `vr_agrunt_ragfire_head`.
-`vr_raggoals 0` keeps ragfire2/3's own drives (aimFrame's reach, aimWrist, aimBody).
+Their drive is `vr_raggoals_drive` 2 (ragfire2's arm), the torso's and head's weight carried `vr_raggoals_gravity`
+0.8. `vr_raggoals` is a cvar (archived, default 1); `vr_raggoals 0` keeps ragfire2/3's own drives (aimFrame's reach,
+aimWrist, aimBody), unchanged. The tunables: Debug > Tunables, "Ragfire Goals".
 
-## 4. Results
+## 4. Results (test 237, headless, vrtesthall; each column the mean of 3 seeds)
 
-(Filled in below as measured.)
+Seeds: a negligible tweak (`vr_agrunt_ragfire_lift` 35.01/35.02, `vr_raggoals_torso_angle` 45.01/45.02) changes the
+chaotic falls; single cases swing by 20 degrees between seeds, so no single case is a measure. Angles: the drawn gun's
+and the face's off the player, median / 90th %. Jitter: the change of each joint's turning speed a frame (RMS), by
+group, while it aims (eased in). Cost: aimFrame plus the aim's drives (old) or aimGoals plus goalsSolve (goals), per
+aiming ragdoll per frame, PC Release (no LTO), headless.
+
+| Pose | Old drives (vr_raggoals 0) | Goals, first try (arm driven, weight carried) | Goals as shipped (arm brakes) |
+| --- | --- | --- | --- |
+| On its back | gun 4 / 21, face 44 / 65 | gun 21 / 33, face 41 / 49 | gun 10 / 17, face 43 / 50 |
+| On its left side | gun 34 / 57, face 14 / 32 | gun 14 / 47, face 13 / 23 | gun 19 / 37, face 16 / 23 |
+| On its right side | gun 14 / 50, face 21 / 89 | gun 33 / 53, face 18 / 94 | gun 15 / 52, face 11 / 91 |
+| On its front (head alone) | gun 81 / 163, face 113 / 151 | gun 111 / 155, face 105 / 164 | gun 127 / 154, face 90 / 147 |
+| Staggering (3 cases) | gun 32 / 75, face 107 / 138 | gun 35 / 107, face 80 / 101 | gun 65 / 91, face 103 / 130 |
+| All poses, gun | 22 / 129 | 27 / 121 | 21 / 128 |
+| The shots' own drawn gun | 15 / 27 | 15 / 32 | 13 / 22 |
+| Shots per 10 s down | 6.10 | 5.98 | 6.04 |
+| Jitter torso / arm / head (deg/s^2) | 23015 / 20340 / 7682 | 28608 / 10165 / 7321 | 34676 / 9785 / 6271 |
+| Cost (us a frame, PC) | 3.9 | 7.9 | 6.7 |
+| Goals reached / blocked (share of frames), time to reach | - | torso 5/58% 2.4 s, gun 5/70% 1.2 s, head 18/72% 0.7 s | torso 4/61% 2.0 s, gun 1/72% 1.6 s, head 18/71% 0.5 s |
+| Test 237 | 32/1, 33/0, 32/1 (its back's face check at 46) | 33/0 x3 | 33/0 x3 |
+
+- **Aim**: as good overall (all poses 21 vs 22, shots 13 vs 15), better on its left side (19 vs 34) and its face on its
+  right side (11 vs 21), its back's face check passes in every seed (the old drives fail it in 2 of 3 at 46), a little
+  worse on its back's gun median (10 vs 4; p90 17 vs 21). Staggering is 3 cases a seed: noise.
+- **Stability**: the arm's jitter halved (9785 vs 20340), the head's down a fifth; the torso's up half (34676 vs 23015):
+  its motors now lift it (the old torso's motors braked at their cap and it barely moved), and a body lifting on a
+  floor shakes more. The overlap test (238) shows no extra shaking from goals that lose.
+- **Reachability is honest**: most frames are "blocked" (past their time, outside tolerance, no better): on its back
+  the 45-degree torso and the look need more than the rig's joints and motor caps give (the grunt's chest stays near its
+  cap: RAGFIRE.md 4c); the reports say so rather than hide it. His "might not be possible to fully get there".
+- **Cost**: about 3 us more a frame per aiming ragdoll on PC (6.7 vs 3.9, aimFrame included). The Quest was not measured
+  (budget; brief_questhead.md): its cores run this kind of scalar code about 3-5x slower, so ~20-35 us per aiming
+  ragdoll, under 0.3% of a 72 Hz frame; at most a few lie aiming at once.
+
+Strip (his review): `scratch/raggoals_strip.png`, a grunt revolver on its back, then on its left side, old drives then
+goals, each at 1.5, 2.5, 3.5 and 4.5 s after the knock.
+
+## 5. Plan: moving the other drives onto goals
+
+One at a time, each against its own test and his VR eye (the flinch's lesson), `vr_raggoals`-style switch until it
+compares.
+1. **Guard** (`guardFrame`, arms before the face): two Hand goals (priority over the gun's: the guard leads; today the gun
+   goal simply waits while a guard is on), target the points before the face, a short time (0.15 s), released with its
+   hold. Needs: a Hand goal per arm at once (keys 0/1 per arm: the slot key is there).
+2. **Dazzle while ragdolled** (the flash's hands to the eyes): the same two Hand goals at the eyes plus a Head goal turning
+   away from the flash (continuous, 0.1 s); a priority above the gun's while it lasts.
+3. **Stir** (the concussed stirring on the floor, vr_box3d_ragdoll.cpp `stirFrame`): small once goals at random poses
+   (a head turn, a hand twitch, an arm) with long times (0.6-1.2 s) and low strength; the `yield` bits become goal
+   ownership (the exclusion of the aimed bones falls out of the priorities).
+4. **Struggle** (vr_ragstruggle.cpp): its behaviours already produce reaches, a torso bend and a head look with
+   strengths: each becomes a goal set (Hand goals for Swat/Pry, Torso for Crunch/Thrash, Head for the look), blended by
+   the behaviours' weights as goal strengths; its own per-arm drive stays the goals' `drive`.
+5. **Getting up** (riseFrame, a clip played backwards with a pelvis pin): stays clip-led; goals only for the head (look
+   where it goes) and a hand bracing on the floor (Hand goal at the floor point) on the way up.
+Needs before 3-5: Pelvis/Foot effectors (the pin is a force today), a Hand goal's own orientation (palm down on the
+floor), and a Torso goal relative to the world (up) rather than to a look point.
