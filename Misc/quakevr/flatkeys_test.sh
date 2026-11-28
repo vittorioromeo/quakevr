@@ -250,6 +250,13 @@ check $([ "$(grep -ac '^flat swap:' "$S/swapkey.log")" = 1 ] && grep -qa "^flatp
 run swapvr vr "$P; impulse 154; wait10; impulse 48; wait10; $(KEY 3)" "^flat swap:"
 check $(! grep -qa "^flat swap:" "$S/swapvr.log" && echo 1 || echo 0) "swap in the headset: impulse 48 and Q do nothing"
 
+# 9b. (flatmenu4, his words 2026-11-28: "Now that TAB opens the inventory, consider a better default use for the MMB button")
+# MMB is the quick punch's (vr_flat_key_punch "v mouse3 RTHUMB"); the holster menu keeps TAB and the pad's (not MMB).
+run mmb flat "$P; vr_flat_holsters 1; vr_flatplay_debug 1; vr_flat_key_punch; vr_flat_key_holster_menu; $(KEY mouse3 4); wait20" "^(flatplay: (main|off) punch|\"vr_flat_key_(punch|holster_menu)\"|flat holsters: the menu opens)"
+check $(grep -qa '"vr_flat_key_punch" is "v mouse3 RTHUMB"' "$S/mmb.log" && grep -qa '"vr_flat_key_holster_menu" is "TAB LTHUMB"' "$S/mmb.log" \
+        && grep -qaE "^flatplay: (main|off) punch \(V\)" "$S/mmb.log" && ! grep -qa "the menu opens" "$S/mmb.log" && echo 1 || echo 0) \
+    "MMB: the defaults (punch \"v mouse3 RTHUMB\", holster menu \"TAB LTHUMB\"); MMB punches, the menu stays shut ($(grep -a '^flatplay: .*punch' "$S/mmb.log" | head -1))"
+
 # 10. Z: bullet time as the gadget's tap starts it (vr_bullettime.cpp keyPress: its bounce guard, the meter, the
 # cooldown). A second press 3 frames on is the bounce (ignored); one past vr_bullettime_trigger_cooldown stops it.
 run timekey flat "$P; vr_debug_bullettime 1; vr_bullettime_enabled 1; $(KEY z); vr_flathud_report; wait2; $(KEY z); wait60; $(KEY z); vr_flathud_report" "^(bullet time|flathud: pools)"
