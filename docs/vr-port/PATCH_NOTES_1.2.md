@@ -66,7 +66,7 @@ bodies and voices. It is a **beta**: tested on every build, but with little play
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs this version (network
-  version 48).
+  version 50).
 - **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
@@ -90,7 +90,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Proximity voice chat** (Opus, RNNoise noise suppression): push-to-talk or voice activation, heard at the talker's
   head; per-player mute and volume (VR Settings > HUD, Haptics and Sound > Sound > Voice Chat).
 - **Server Browser** with favourites, recent and LAN servers (maps, players, pings); a server whose version differs shows
-  "v48" instead of a ping and refuses cleanly. Map Library maps you lack install on joining; a joining player switches to
+  "v50" instead of a ping and refuses cleanly. Map Library maps you lack install on joining; a joining player switches to
   the server's campaign (or is told why not).
 - **Coming and going**: friends join a coop game in progress; a player who leaves or crashes and comes back by the same
   name gets his slot and things back. A vanished server is reported after 3 seconds and ends after 30.

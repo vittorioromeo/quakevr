@@ -114,5 +114,5 @@ gained nothing safe, the QuakeC JIT: research only). Quake 64: unsupported, igno
    tuning on the 1.1 skins.
 10. **Controller Bindings screen**: described from ROUND26 ctrlbind (phase 1 and 2); confirm the VR path (VR Settings >
     Controls) and the Steam Frame / PlayStation glyphs work as listed.
-11. **Network version 48**: confirm it is still 48 at the final build (splitscreen or later net changes may bump it).
+11. **Network version 50**: confirm it is still 48 at the final build (splitscreen or later net changes may bump it).
 12. **Mutators**: the 1.1 mutator list plus All Elites; confirm nothing else was added or removed.
