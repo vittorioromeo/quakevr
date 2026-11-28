@@ -3104,6 +3104,7 @@ struct SeatDrawn
     int count = 0;
     int num[maxWorn]{};
     int pieces[maxWorn]{};
+    char model[maxWorn][MAX_QPATH]{}; // (the wearer's model as drawn: a dead body's its ragdoll's)
 };
 SeatDrawn seatDrawn[MAX_SPLITSEATS]; // seat-shared: a test report, one a seat (each seat's relink writes its own)
 float wornBones[maxWorn][maxSlots * 12]{};
@@ -3904,6 +3905,7 @@ void relink()
             if(sd.count < maxWorn)
             {
                 sd.num[sd.count] = num;
+                q_strlcpy(sd.model[sd.count], e->model->name, sizeof(sd.model[sd.count]));
                 sd.pieces[sd.count++] = byWear[level];
             }
         }
@@ -4010,9 +4012,13 @@ const entity_t* sourceOf(const entity_t* e)
     return &cl_entities[wornSource[e - &worn[0]]];
 }
 
-int drawnPieces(int seat, int num)
+int drawnPieces(int seat, int num, const char** model)
 {
     const SeatDrawn& sd = seatDrawn[za::clamp(seat, 0, MAX_SPLITSEATS - 1)];
+    if(model)
+    {
+        *model = "";
+    }
     if(sd.frame < host_framecount - 2)
     {
         return -1;
@@ -4021,6 +4027,10 @@ int drawnPieces(int seat, int num)
     for(int i = 0; i < sd.count; i++)
     {
         pieces |= sd.num[i] == num ? sd.pieces[i] : 0;
+        if(model && sd.num[i] == num)
+        {
+            *model = sd.model[i];
+        }
     }
     return pieces;
 }

@@ -18,7 +18,7 @@ for PART in $PARTS; do
     MAP=e1m1
     if [ "$PART" = rope ]; then MAP=vrropes; fi
     LOG=$S/seat_sync_test_$PART.log
-    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_sync_test: [0-9]+ passed" -Timeout 300 \
+    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_sync_test: [0-9]+ passed" -Timeout 300 -Out "$S/splitsync_$PART.png" \
         -Filter "^seat_sync_test|seat_join|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
         -Script "volume 0; bgmvolume 0; deathmatch 0; coop 1; skill 1; maxplayers 4; vr_seat_sync_test $PART; map $MAP" > "$LOG" 2>&1
     echo "== $PART"

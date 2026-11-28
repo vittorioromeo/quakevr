@@ -21,6 +21,7 @@
 #include "vr_wounds.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -54,8 +55,8 @@ struct SyncTest
     Mode mode = Mode::Wounds;
     int stage = 0;
     int frames = 0;
-    int grunt[3] = {0, 0, 0}; // the grunts spawned (entity numbers)
-    int pieces[3] = {0, 0, 0};
+    int grunt[4] = {0, 0, 0, 0}; // the grunts spawned (entity numbers)
+    int pieces[4] = {0, 0, 0, 0};
     // the rope: the samples of the climb (seat 2's copy of seat 1's body, the server's seat 1, seat 1's own body)
     int samples = 0;
     float copyZ[ropeSamples]{};
@@ -174,6 +175,30 @@ void damage(edict_t* target, edict_t* attacker, const float amount)
     server::commandBroadcastBegin();
     PR_ExecuteProgram(fn);
     server::commandBroadcastEnd();
+}
+
+// QC's VR_Decap_Arm on `num`: this frame's blow at its head beheads it (a sword's swing).
+void armDecap(const int num)
+{
+    const progs::ServerVm vm;
+    edict_t* e = num > 0 && sv.active && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
+    const func_t fn = progs::findFunction("VR_Decap_Arm");
+    edict_t* by = playerOf(0);
+    if(!fn || !e || !by)
+    {
+        return;
+    }
+    pr_global_struct->time = qcvm->time;
+    pr_global_struct->self = EDICT_TO_PROG(by);
+    G_INT(OFS_PARM0) = EDICT_TO_PROG(e);
+    G_INT(OFS_PARM1) = EDICT_TO_PROG(by);
+    for(int k = 0; k < 3; k++)
+    {
+        G_VECTOR(OFS_PARM2)[k] = e->v.origin[k] + (k == 2 ? e->v.maxs[2] - 4.f : 0.f);
+        G_VECTOR(OFS_PARM3)[k] = k == 0 ? 300.f : 0.f;
+    }
+    G_FLOAT(OFS_PARM4) = 1.f; // (QVR_DECAP_SWING)
+    PR_ExecuteProgram(fn);
 }
 
 // A grunt spawned `ahead` units in front of seat 1's player, `side` units to his right, facing him.
@@ -329,10 +354,11 @@ void armourStage()
             const float yaw = glm::radians(p->v.angles[1]); // (seat 2 behind seat 1, looking the same way: both see them)
             Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f 0 %.1f 0; seat 2 noclip\n", p->v.origin[0] - za::cos(yaw) * 48.f,
                 p->v.origin[1] - za::sin(yaw) * 48.f, p->v.origin[2], p->v.angles[1]));
-            for(int i = 0; i < 3; i++)
+            for(int i = 0; i < 4; i++)
             {
-                t.grunt[i] = spawnGrunt(160.f, -64.f + 64.f * static_cast<float>(i));
-                Cbuf_AddText(va("vr_agarmor_set %d 3 1023\n", t.grunt[i]));
+                t.grunt[i] = spawnGrunt(i < 3 ? 160.f : 220.f, i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f);
+                // (the beheaded one with no helmet: a helmet stops the head's cut, vr_agarmor_helmet_head)
+                Cbuf_AddText(va("vr_agarmor_set %d 3 %d\n", t.grunt[i], i == 3 ? 1021 : 1023));
             }
             next();
             return;
@@ -341,7 +367,7 @@ void armourStage()
         {
             // every grunt's plates drawn by both seats
             bool all = true;
-            for(int i = 0; i < 3; i++)
+            for(int i = 0; i < 4; i++)
             {
                 for(int s = 0; s < 2; s++)
                 {
@@ -353,16 +379,17 @@ void armourStage()
             {
                 return;
             }
-            check(true, "both seats draw the three armoured grunts' plates");
+            check(true, "both seats draw the four armoured grunts' plates");
             next();
             return;
         }
         case 5:
         {
             // (blows a frame until done: the plates stop or soften each, vr_agarmor_rule) the first gibbed alive, the
-            // others killed (corpses)
-            const bool done0 = gibbed(t.grunt[0]), dead1 = !alive(t.grunt[1]), dead2 = !alive(t.grunt[2]);
-            if(done0 && dead1 && dead2)
+            // next two killed (corpses), the last killed by a beheading blow (his item 1: popped, dismembered)
+            const bool done0 = gibbed(t.grunt[0]), dead1 = !alive(t.grunt[1]), dead2 = !alive(t.grunt[2]),
+                       dead3 = !alive(t.grunt[3]);
+            if(done0 && dead1 && dead2 && dead3)
             {
                 next();
                 return;
@@ -370,6 +397,11 @@ void armourStage()
             damage(done0 ? nullptr : serverEnt(t.grunt[0]), playerOf(0), 300.f);
             damage(dead1 ? nullptr : serverEnt(t.grunt[1]), playerOf(0), 30.f);
             damage(dead2 ? nullptr : serverEnt(t.grunt[2]), playerOf(0), 30.f);
+            if(!dead3)
+            {
+                armDecap(t.grunt[3]);
+                damage(serverEnt(t.grunt[3]), playerOf(0), 30.f);
+            }
             return;
         }
         case 6:
@@ -409,10 +441,29 @@ void armourStage()
                     }
                 }
             }
-            for(int s = 0; s < 2; s++)
+            for(int i = 2; i < 4; i++)
             {
-                const int left = agarmor::drawnPieces(s, t.grunt[2]);
-                check(left > 0, va("seat %d draws the corpse's plates still on it (%d)", s + 1, left));
+                for(int s = 0; s < 2; s++)
+                {
+                    // (a dead body keeps the plates it had; drawn on its body as the body is: the authored rig's model)
+                    const char* model = "";
+                    const int left = agarmor::drawnPieces(s, t.grunt[i], &model);
+                    check(left > 0 && ZA_STRSTR(model, "#rig2"),
+                        va("seat %d draws grunt %d's plates left on its dead body (%s): pieces %d on its body's model (%d chars)", s + 1,
+                            i + 1, i == 2 ? "killed" : "beheaded", left, static_cast<int>(ZA_STRLEN(model))));
+                }
+            }
+            {
+                const char* model = "";
+                check(agarmor::drawnPieces(0, t.grunt[2], &model) > 0, "the killed grunt's corpse keeps its plates");
+            }
+            Cbuf_AddText("screenshot\n"); // (both tiles, the dead bodies' plates: scratch/splitsync_armour.png)
+            next();
+            return;
+        case 8:
+            if(t.frames < 6)
+            {
+                return;
             }
             finish();
             return;
@@ -565,7 +616,11 @@ void syncTestFrame()
     }
     if(++t.frames > giveUpFrames)
     {
-        check(false, va("timed out (stage %d)", t.stage));
+        check(false, va("timed out (stage %d; the grunts %d %d %d %d, seat 1 draws pieces %d %d %d %d, seat 2 %d %d %d %d)", t.stage,
+                         t.grunt[0], t.grunt[1], t.grunt[2], t.grunt[3], agarmor::drawnPieces(0, t.grunt[0]),
+                         agarmor::drawnPieces(0, t.grunt[1]), agarmor::drawnPieces(0, t.grunt[2]), agarmor::drawnPieces(0, t.grunt[3]),
+                         agarmor::drawnPieces(1, t.grunt[0]), agarmor::drawnPieces(1, t.grunt[1]), agarmor::drawnPieces(1, t.grunt[2]),
+                         agarmor::drawnPieces(1, t.grunt[3])));
         finish();
         return;
     }
