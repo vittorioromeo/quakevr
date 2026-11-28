@@ -51,6 +51,7 @@ struct Trip
     int hip{body::RightHip}; // the hip holster it goes to (chosen at the start)
     bool chooseHip{false}; // choose it at the next pose (the hand's place as the trip starts)
     bool arrived{false};   // printed its arrival (vr_flat_reload_debug)
+    bool dual{false};      // a dual reload's trip (to the server's holster, its own times) until back in its pose
     float hipGap{0.f};     // the game hand's distance from its holster at its last pose, and its pitch
     float pitch{0.f};
 };
@@ -98,6 +99,28 @@ struct ReloadState
 {
     return za::max(0.05f, vr_flat_reload_up.value);
 }
+
+// The dual reload's trips (dualreload; QC vr_flatdualreload.qc): the server's times, / the reload speed.
+[[nodiscard]] float dualSpeed()
+{
+    return za::clamp(vr_reload_speed.value, 0.5f, 3.f);
+}
+
+[[nodiscard]] float dualDownTime()
+{
+    return za::max(0.05f, vr_flat_dual_reload_down.value) / dualSpeed();
+}
+
+[[nodiscard]] float dualUpTime()
+{
+    return za::max(0.05f, vr_flat_dual_reload_up.value) / dualSpeed();
+}
+
+// STAT_QVR_FLATRELOAD's dual reload bits: 128 the off hand on a trip, 256 the main; the holster * 512 the off hand's, * 4096
+// the main hand's (0 .. 5: body::Holster).
+constexpr int dualTripBit = 128;
+constexpr int dualHolsterShiftOff = 9;
+constexpr int dualHolsterShiftMain = 12;
 
 [[nodiscard]] float share(int h)
 {
@@ -213,7 +236,9 @@ void frame(bool on)
     for(int h : {HAND_OFF, HAND_MAIN})
     {
         Trip& t = rs().trip[h];
-        const bool bit = ((bits >> h) & 1) != 0 && ((bits >> (h + 2)) & 1) == 0; // (bits 2, 3: in place, no trip)
+        const bool timed = ((bits >> h) & 1) != 0 && ((bits >> (h + 2)) & 1) == 0; // (bits 2, 3: in place, no trip)
+        const bool dual = (bits & (dualTripBit << h)) != 0; // (dualreload: to a holster, the gun put in or drawn there)
+        const bool bit = timed || dual;
         if(bit && !t.bit)
         {
             t.startAt = vr_gametime;
@@ -232,17 +257,29 @@ void frame(bool on)
             Con_Printf("flatreload: %s hand: the server's trip ends (%.2f s)\n", handName(h), vr_gametime - t.startAt);
         }
         t.bit = bit;
+        if(dual)
+        {
+            t.dual = true;
+            t.chooseHip = false;
+            t.hip = za::clamp((bits >> (h == HAND_MAIN ? dualHolsterShiftMain : dualHolsterShiftOff)) & 7, 0,
+                static_cast<int>(body::HolsterCount) - 1);
+        }
         if(h == HAND_MAIN && vr_flat_reload_pose.value > 0.f && t.amount <= 0.f)
         {
             t.chooseHip = true; // (the tests' hand held at the holster: its hip chosen as a trip's would be)
         }
         const double since = vr_gametime - t.startAt;
-        const bool toHip = bit && since < static_cast<double>(downTime() + holdTime()) - 1e-4;
+        const bool toHip = dual || (bit && since < static_cast<double>(downTime() + holdTime()) - 1e-4);
         const float before = t.amount;
         if(dt > 0.0)
         {
             const float step = static_cast<float>(dt);
-            t.amount = toHip ? za::min(1.f, t.amount + step / downTime()) : za::max(0.f, t.amount - step / upTime());
+            t.amount = toHip ? za::min(1.f, t.amount + step / (t.dual ? dualDownTime() : downTime()))
+                             : za::max(0.f, t.amount - step / (t.dual ? dualUpTime() : upTime()));
+        }
+        if(!bit && t.amount <= 0.f)
+        {
+            t.dual = false;
         }
         if(vr_flat_reload_debug.value)
         {

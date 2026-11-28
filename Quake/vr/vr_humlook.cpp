@@ -794,6 +794,14 @@ void glowTest_f()
     int bodies[2] = {}, plates[2] = {}; // (ordinary, elite)
     float shareSum = 0.f, levelSum = 0.f; // (the elite bodies' marker as last drawn: its share by their light)
     int shared = 0;
+    // Undrawn frames (vr_mock_fast 2, the test lanes: VR_SkipScreen) light no model, so no marker was drawn with its
+    // light and the share would stay unknown: reckon each elite body's light here as a drawn frame does (the light styles
+    // as of now, then R_SetupAliasLighting) and its marker with it (elitefix, 2026-11-28).
+    const bool undrawn = VR_SkipScreen() != 0;
+    if(undrawn)
+    {
+        R_AnimateLight();
+    }
     for(int v = 0; v < cl_numvisedicts && cl_entities; v++)
     {
         const entity_t* e = cl_visedicts[v];
@@ -811,6 +819,12 @@ void glowTest_f()
         const bool lit = g[3] > 0.f;
         const bool wanted = elite != 0 && vr_elite_glow.value > 0.f && vr_elite_glow_on.value != 0.f;
         (own ? bodies : plates)[elite]++;
+        if(own && elite && undrawn)
+        {
+            R_SetupAliasLighting(&cl_entities[num]);
+            float drawnGlow[4];
+            eliteGlow(&cl_entities[num], drawnGlow, lightcolor); // (records its drawnMarkers entry, as VR_AliasInstance would)
+        }
         if(own && elite && num < static_cast<int>(drawnMarkers.size()) && drawnMarkers[static_cast<za::SizeT>(num)].level >= 0.f)
         {
             const DrawnMarker& dm = drawnMarkers[static_cast<za::SizeT>(num)];
@@ -833,8 +847,8 @@ void glowTest_f()
                "vr_elite_glow %g\n", bodies[1], bodies[0], plates[1], plates[0], vr_elite_glow.value);
     const float share = shared > 0 ? shareSum / static_cast<float>(shared) : -1.f;
     Con_Printf("humlook glowtest: the elites' marker drawn at x%.2f of its strength by their light (mean light %.2f, %d drawn; "
-               "vr_elite_glow_light_adapt %g, floor %g)\n", share, shared > 0 ? levelSum / static_cast<float>(shared) : -1.f, shared,
-        vr_elite_glow_light_adapt.value, vr_elite_glow_light_floor.value);
+               "vr_elite_glow_light_adapt %g, floor %g%s)\n", share, shared > 0 ? levelSum / static_cast<float>(shared) : -1.f, shared,
+        vr_elite_glow_light_adapt.value, vr_elite_glow_light_floor.value, undrawn ? "; undrawn: its light reckoned here" : "");
     Cvar_SetValueQuick(&vr_test_humlook_glow_share, share);
     tally.check(bodies[1] >= want, "humlook glowtest", "fewer elites drawn than wanted");
     tally.check(plates[1] >= wantPlates, "humlook glowtest", "fewer plates drawn on elites than wanted");

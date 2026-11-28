@@ -18,10 +18,15 @@
 //   front against the way to your eyes, by pose): on its back and sides within VR_AGRF_FACE_MEDIAN (median; checked
 //   while vr_agrunt_ragfire_head is on: 0 prints the before's numbers).
 // vr_agrunt_test_from N starts at case N (one pose to look at: the frame strip, debugging; the summary then partial).
-// The test's last line is agtest's `agtest: test 237 over: N passed, M failed` (run.sh -QuitOn on it).
+// The test's last line is agtest's `agtest: test 237 over: N passed, M failed`, then the engine's measures of the aim
+// (vr_raggoals_stats: jitter, goals reached, the solve's cost; run.sh -QuitOn "raggoals stats: end").
+// Test 239 (raggoals, RAGDOLL_GOALS.md): gun 0's cases on its back, left and right side, then the same with overlapping
+// goals (vr_raggoals_overlap 1: goals that must lose), then vr_raggoals_check (min-jerk, the bones' assignment, the
+// losers never drove, the winners shook no more and reached as often; -QuitOn "raggoals check: .* passed").
 // ----------------------------------------------------------------------------
 
 float vr_agrf_case;
+// vr_agrf_mode (declared in vr_armedgrunt_test.qc, set by its dispatch): 0 test 237; 1 test 239 (raggoals: its goals' checks, the gun 0 cases on its back and sides, without then with overlapping goals)
 float vr_agrf_t0;
 float vr_agrf_down;
 float vr_agrf_on0;      // vr_agrunt_ragfire as it was
@@ -50,7 +55,17 @@ float vr_agrf_hist[780];
 float vr_agrf_face;       // the last frame's face angle off you (degrees; -1 none: headless, no rig)
 
 float() VR_AGRF_Firing = { return VR_AGRF_GUNS * (VR_AGRF_POSES - 1) * VR_AGRF_ROUNDS + VR_AGRF_GUNS; };
-float() VR_AGRF_Count = { return VR_AGRF_Firing() + 2; };
+float() VR_AGRF_Count = { return vr_agrf_mode ? 6 : VR_AGRF_Firing() + 2; };
+// The case as test 237 numbers it (239's: gun 0 on its back, left and right side; then the same with the overlap).
+float() VR_AGRF_C =
+{
+    if(!vr_agrf_mode)
+    {
+        return vr_agrf_case;
+    }
+    float k = vr_agrf_case - 3 * floor(vr_agrf_case / 3);
+    return k == 0 ? 0 : (k == 1 ? 6 : 9);
+};
 // The case's gun (0 grunt revolver, 1 enforcer nail pistol, 2 grunt nail pistol, 3 grunt rocket launcher, 4 grunt
 // revolver with the setting off), pose (0 back, 1 front, 2 left side, 3 right side, 4 staggering) and round.
 float(float c) VR_AGRF_Gun =
@@ -245,11 +260,23 @@ void() VR_AGRF_Frame =
             }
             vr_agrf_downtime = 0;
             vr_agrf_shots = 0;
-            vr_agrf_case = max(0, floor(cvar_hget(cvarh_vr_agrunt_test_from))); // (one pose to look at: the strip, debugging)
+            vr_agrf_case = vr_agrf_mode ? 0 : max(0, floor(cvar_hget(cvarh_vr_agrunt_test_from))); // (one pose to look at: the strip, debugging)
+            localcmd("vr_raggoals_stats reset\n"); // (the goals' and the old drives' measures: RAGDOLL_GOALS.md)
         }
         if(vr_agrf_case >= VR_AGRF_Count())
         {
-            VR_AGRF_Summary();
+            // (237: the summary, then the measures (run.sh -QuitOn "raggoals stats: end"); 239: the goals' checks
+            // (-QuitOn "raggoals check: .* passed").)
+            if(vr_agrf_mode)
+            {
+                localcmd("vr_raggoals_stats\nvr_raggoals_check\n");
+            }
+            else
+            {
+                VR_AGRF_Summary();
+                localcmd("vr_raggoals_stats\n");
+            }
+            localcmd("tune vr_raggoals_overlap 0\n");
             cvar_set("vr_agrunt_ragfire", ftos(vr_agrf_on0));
             cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrf_keep0));
             cvar_set("vr_knockdown_time_min", ftos(vr_agrf_tmin0));
@@ -260,12 +287,13 @@ void() VR_AGRF_Frame =
             cvar_set("vr_agrunt_test", "0");
             return;
         }
-        cvar_set("vr_agrunt_ragfire", VR_AGRF_Gun(vr_agrf_case) == 4 ? "0" : "1");
-        cvar_set("vr_agrunt_test_kind", ftos(VR_AGRF_Kind(vr_agrf_case)));
+        localcmd((vr_agrf_mode && vr_agrf_case >= 3) ? "tune vr_raggoals_overlap 1\n" : "tune vr_raggoals_overlap 0\n"); // (a tunable: set by `tune`)
+        cvar_set("vr_agrunt_ragfire", VR_AGRF_Gun(VR_AGRF_C()) == 4 ? "0" : "1");
+        cvar_set("vr_agrunt_test_kind", ftos(VR_AGRF_Kind(VR_AGRF_C())));
         p.flags = p.flags | FL_NOTARGET;
         setorigin(p, vr_agrf_home);
         p.velocity = '0 0 0';
-        vr_agt_grunt = g = VR_AGT_Spawn(VR_AGRF_Wid(vr_agrf_case), VR_AGRF_Round(vr_agrf_case) ? 120 : 80);
+        vr_agt_grunt = g = VR_AGT_Spawn(VR_AGRF_Wid(VR_AGRF_C()), VR_AGRF_Round(VR_AGRF_C()) ? 120 : 80);
         g.health = 400; // (a landing's impact damage never kills it)
         VR_AGRF_Clear(0);
         VR_AGRF_Clear(VR_AGRF_BINS * VR_AGRF_FACE);
@@ -274,9 +302,9 @@ void() VR_AGRF_Frame =
         vr_agt_step = 1;
         return;
     }
-    string name = VR_AGRF_Name(vr_agrf_case);
-    float pose = VR_AGRF_Pose(vr_agrf_case);
-    float fires = VR_AGRF_Fires(vr_agrf_case);
+    string name = VR_AGRF_Name(VR_AGRF_C());
+    float pose = VR_AGRF_Pose(VR_AGRF_C());
+    float fires = VR_AGRF_Fires(VR_AGRF_C());
     if(vr_agt_step == 1)
     {
         if(!g.takedamage || time < vr_agrf_t0 + 0.3)
@@ -285,7 +313,7 @@ void() VR_AGRF_Frame =
         }
         // Its fall's way: back (away from you), front, its left, its right; the second round's turned 25 degrees.
         float yaw = g.angles_y + (pose == 0 ? 180 : pose == 2 ? 90 : pose == 3 ? -90 : 0);
-        yaw = yaw + (VR_AGRF_Round(vr_agrf_case) ? 25 : 0);
+        yaw = yaw + (VR_AGRF_Round(VR_AGRF_C()) ? 25 : 0);
         makevectors('0 1 0' * yaw);
         if(pose == 4)
         {

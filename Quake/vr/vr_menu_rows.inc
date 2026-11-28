@@ -6721,9 +6721,15 @@ QVR_TOGGLE(vr_flat_proc_reload, "Procedural Reload",
     "Playing on the desktop screen: the shotgun or the super shotgun held in one hand, the other empty, reloads as in a "
     "headset: the free hand takes taped pairs of shells from the ammo pouch on your belt (shown) and pushes them into the "
     "shotgun's port (the super shotgun broken open first, its chambers), the gun tilted to meet it, until it is full. "
-    "Firing or a quick melee stops it (a pair in the hand goes back in the pouch). Dual wielding and the other guns "
-    "reload at the hip as before. Off: these too. The host's setting holds in multiplayer (vr_flat_proc_reload; its "
+    "Firing or a quick melee stops it (a pair in the hand goes back in the pouch). Dual wielding: Dual Reload below. "
+    "Off: every gun reloads at the hip as before. The host's setting holds in multiplayer (vr_flat_proc_reload; its "
     "keyframes: the Reload Studio, Debug > Tools).")
+QVR_TOGGLE(vr_flat_dual_reload, "Dual Reload",
+    "Playing on the desktop screen with Procedural Reload and the holsters on: R with a gun in each hand puts one gun in a "
+    "free holster, the free hand reloads the other from the pouch, then the guns trade places and the second is reloaded "
+    "the same way; each gun ends in the hand it started in (a full gun is skipped). Needs one free holster: with none, R "
+    "only says so. Firing stops it and the holstered gun is drawn back. Off: both guns reload at the hip as before "
+    "(vr_flat_dual_reload; the host's setting holds in multiplayer).")
 QVR_TOGGLE(vr_flat_proc_reload_debug, "Flatscreen Procedural Reload Print",
     "vr_flat_proc_reload_debug: the flat-screen procedural reload's hand printed step by step (to the pouch, the take, "
     "the carry, the round seated, back; a cancel and why).")

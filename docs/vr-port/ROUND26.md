@@ -6956,3 +6956,141 @@ seat_render 369/0 x2, seat_play 63/0, seat_split21 6/0, seat_bind 14/0, seat_men
 113/0, flatpad 4/0, flatholster 73/0, flatholsterbob 19/0, flatreloadpath 37/0, flatprocreload base 67/0, flatsight
 12/0, flatkeys 37/0; vr_agrunt_test 238 8/0. vr_agrunt_test 234 4/1 (elite3's dim check: no marker share recorded,
 x-1.00): the same on origin/next 02eb66c35 built alone, so next's, not this branch's. SPLITSCREEN.md section 33.
+## qc2cpp3: the C++ QuakeC proven over saveload and the suite, timed against the fused VM, built for the Quest (branch agent/qc2cpp3, 2026-11-28)
+
+Follows "qc2cpp" (docs/vr-port/QC_TO_CPP.md section 4 holds the state).
+- **saveload / stl_light:** the client's own light reading (stealth.lightAt, sent in the VR move for `clientlight`)
+  was taken 0.1 s after the previous one, so the first reading after a load (on whichever frame the signon ends) set
+  the phase of every later one. Traced per reading (cl.time, server time, render frame, value) in 26 runs, 13 per mode,
+  8 as low-impact runs (below-normal priority, 2 CPUs, small mock eyes): all identical frame for frame, so the earlier
+  2-of-3 failures did not come back; the phase was the one frame-timing dependency found. Readings are now on cl.time's
+  tenth-second grid (the light styles' steps), so a signon a frame later changes at most the first one. stl_light stays
+  in the hash. qc_cpp_compare: e1m1, combat_48, hip1m1, arena_wave6, bots_dm4, saveload all equal (6/6), saveload 4/4
+  since, `--control` 2/2. The stealth suite (stealth_tests.sh, 81 checks) passes in both modes.
+- **Suite in C++** (`QVR_QC_CPP_RUN`, run_baseline, 2 lanes): the 45 cases the 39-minute run reached (suite, scripts,
+  console, agrunt, incl. stealth 81/0) give the same verdicts and counts with vr_qc_cpp 0 and 1; the failures are the
+  same in both (ragdoll_stagger 53/4, reload_front 31/3, reload_pouchgren 11/4, scenario_check 0/1: not the C++'s).
+  The other ~296 cases were not run (the whole set is hours at 2 lanes).
+- **vr_qcexec_stats** under vr_qc_cpp 1 counted nothing (the C++ ran instead of the counting loop): while it counts,
+  the server's QuakeC now runs in the interpreter's counting loop ("start" says so). vr_qcexec_time, vr_qcprofile /
+  profile_qc and `profile` already measure the C++ itself (it calls the interpreter's entry, exit and builtin hooks).
+- **vr_qc_cpp_info** crashed when it made the first binding check (straight after `vr_qc_cpp 1`, before any QuakeC
+  ran: no VM current for PR_GetString); the check now makes the server's VM current (progs::ServerVm).
+- **The Quest:** CMake option QVR_QC_CPP (Quake/vr/vr.cmake) compiles build/qccpp's files (qc_sources.txt) into
+  libquakevr.so; `QVR_QC_CPP=1 Android/release_apk.sh build` after a PC `QVR_QC_CPP=1` build (same progs.dat).
+- **Speed** against next's fused VM (`vr_qcexec_fuse 1`), QuakeC's time a frame with builtins, ABBA medians: PC ThinLTO
+  `--exclusive`: hip1m1 fight 0.694 -> 0.590 ms (x1.18), combat_48 0.963 -> 0.847 ms (x1.14). Quest 3 (release APK,
+  test progs, unworn, `-unattended`, hip1m1 fight, 3 launches x 6 rounds of 432 frames): x0.99 a frame, x0.98 a
+  statement over 18 round pairs: no gain; CPU busy/period/late equal within noise. (Every other block on the unworn
+  headset had only ~120 of 432 frames recorded and ~30 ms a frame of wall time: idle stretches; the paired ratios
+  cancel the order.) `prox_close` was tried and brought up the Guardian dialog: undone at once with
+  `automation_disable`, the runs went without it.
+- Headset: beta6 (1.2.0-beta6, progs a0bfe11a) put back, his 31 autosaves and 3 saves restored (35 sums match); the 3
+  model/sound files next added that beta6 lacked (pushed for the test progs) moved to /data/local/tmp/qq_parked.
+  Scripts (worktree scratch, not committed): qq_q.sh, qq_mkcfg.py, qq_parse.py, qq_pairs.py, qc2cpp3_speed.py,
+  qc2cpp3_stl*.sh, qc2cpp_suite.sh.
+## nplava2: the nail pistol's lava look reworked: glowing cracks instead of red marks, smooth glowing vents (branch agent/nplava2, 2026-11-28)
+
+His words (kit `scratch/fb1127n/words_1128c.md` item 9): the first take's rust marks read as blood, its side vents had a
+pixellated pattern, and they should glow like the lava nailgun's and super nailgun's. Follow-up to "nplava" above.
+- **The skin** (`Misc/quakevr/make_nailpistol_lava.py`, then `make_gun_variants.py build`): in the lava nailguns' style
+  (their own metal, molten windows in the fire palette with a smooth gradient from a deep red rim to a hot core). The
+  wear marks on the metal (row 10 components smaller than a panel) turn charred; one of `VEIN_MIN` (14) texels or more gets
+  a glowing crack along its long axis (fullbright 229-233, hottest in the middle, cooler at the ends) with a warm halo
+  (not fullbright). The tan paint panels (`PANEL_MIN` 150 texels filling `PANEL_FILL` 0.6 of their box; mostly on hidden
+  faces and the magazine) turn to a dark lava crust split by a Voronoi crack network (`CELL` 10 texels). The vents: each
+  texel's point on its slot is read from its triangle; the floors take a gradient across the slot (hot along its middle,
+  cooler towards its ends, a slow swell along it), the walls fade from the floor's heat to a dark red at the rim. No
+  dither or checker anywhere. The crust, halo and char colours come from the greys, browns and tan-greys only (the
+  nearest-colour search had picked greens). The magazines (loose skin 1, the seated one) take the same crust and char
+  on their part of the layout; their window's nails glow (230-233, 237).
+- **Glow** (the same mechanism as the lava nailguns': fullbright texels, the weapon glow boost, `emissive::isLavaGun`'s
+  light): the vents now glow in the fire palette as the nailguns' windows do. The gun's skin is a sighted one, so
+  `vr_sights.cpp` gains `lavaSightedModels` (`progs/v_nailpistol_lava.mdl`): there only the sight inserts' own indices
+  (234-236) are sights (recoloured by the sight hue, the front post's shift, the sight line found by them in
+  `vr_sightalign.cpp`); its lava uses 224-233 and 237-239 and keeps its colour whatever the sight hue.
+  `sights::lavaSighted`, `sights::isSightIndex(i, lava)` (vr_sights.hpp) are shared by both files. The script fails if a
+  texel moves into or out of 234-236.
+- **Tests**: `vr_np_test 8` headset and flat, `vr_sight_front_test`, `vr_sight_check` on the plain and lava pistol (the
+  same sight line). Screenshots for his review (worktree `scratch/`): `nplava2_sides.png` (inner side, outer side, vents
+  close, grip close, outer and inner dimmed with `vr_exposure 0.3`), `nplava2_compare.png` (left the pistol, right the lava
+  nailgun: lit, dim; the pistol's vents close against the nailgun from above), `nplava2_skin_old_new.png` (the first take's
+  skin against this one).
+- **Open**: his review of the look. Knobs at the top of the script: `VEIN_MIN` (fewer or more cracks on the body),
+  `CELL`, `CRACK_W`/`HALO_W`, the ramps.
+## raggoals: goal-driven active ragdolls; fire-while-down as his three goals (branch agent/raggoals, 2026-11-28)
+
+His words (fb1127n): a system that applies the forces from goals ("the gun ... at this position with this orientation,
+roughly in 0.75s"), fire-while-down as three simultaneous goals (gun above shoulder height at the player in ~0.75 s,
+torso ~45 deg in ~1 s, head continuously facing the player turning in ~0.1 s). Full notes, research, table, plan:
+`RAGDOLL_GOALS.md`.
+- Research: delirium-physics (his pick) read in depth (nmrs.rs's effectors, ragdoll.rs's drive, pointArm, headLook):
+  GPL-3.0-only, so ideas only (CREDITS.md): owned body-part masks, range-shared chains, no overshoot in a frame,
+  per-effector gravity compensation. Plus PhysicsControl/PuppetMaster/Euphoria/B&S (ideas), min-jerk (Flash & Hogan).
+- Engine `vr_raggoals.cpp`: `Goal` (effector Torso/Gun/Hand/Head, key, priority, target pos/look, angle, duration,
+  strength, drive, gravity, motor, once/continuous, tolerance, hold) set by `setGoal`; per frame (where aimBody ran) the
+  goals take their chains' bones in priority order (one owner a bone: overlaps never fight), follow a min-jerk path from
+  where the effector was to the target by the deadline (held in the chain root's axes), solved by the torso's range-
+  shared bend/twist, the arm's two-bone reach plus wrist, the neck/head split by ranges; driven by the springs and
+  motors (feed-forward + feedback, no overshoot) at the goal's strength, with the weight below each joint carried
+  (torque pairs, `Parts::torque`, re-applied per step piece). Reports: error, path error, best, reached, blocked.
+- `vr_raggoals` 1 (new cvar, archived): the aim as his three goals (`aimGoals`); 0 the old ragfire2/3 drives. Tunables
+  "Ragfire Goals: ..." (gun/torso/head times, torso angle 45, gun lift 0.12 m, weight carried 0.8, drive 2, gun motor 0
+  and gun weight 0: measured, a driven, carried arm overshot on its back). Debug menu: Ragdoll Goals On/Off, Measures
+  (`vr_raggoals_stats`), Reset.
+- Measured (test 237, 3 seeds each, medians): all poses' gun 22 -> 21 deg, shots' 15 -> 13, back 4 -> 10 (p90 21 -> 17),
+  left side 34 -> 19, faces equal or better (right side 21 -> 11; its back's face check now passes every seed, the old
+  drives failed it in 2 of 3); shots per 10 s 6.10 -> 6.04; arm jitter halved, head -20%, torso +50% (it lifts now);
+  cost 3.9 -> 6.7 us a frame per aiming ragdoll (PC); the Quest not measured (estimate ~20-35 us).
+- Tests: 237 33/0 (it now ends with `vr_raggoals_stats`: -QuitOn "raggoals stats: end"); new 239 (gun 0 on its back and
+  sides, then with overlapping goals that must lose; `vr_raggoals_check`: min-jerk, assignment by priority, the losers
+  never drove, no extra shaking, the head reaches as often): 7/0, agtest 6/0. Strip: `scratch/raggoals_strip.png`.
+
+## dualreload: flat dual wielding reloads: one gun holstered, the free hand reloads the other, each gun back in its own hand (branch agent/dualreload, 2026-11-28)
+
+His words (2026-11-28, item 13): holster one gun at a time, reload both with the new reload system, re-equip both, the hands
+preserved, always one free holster; his decision the same day: reloading needs a free hand, dual wielding holsters by itself.
+- **The sequence** (`QC/vr_flatdualreload.qc`, server-side, per player): A in the main hand, B in the off hand, both empty:
+  (1) the off hand takes B to a free holster (its own side's hip first, `VR_FlatHolster_FreeFor`); (2) the free off hand
+  reloads A by the procedural reload (unchanged: pouch, port, keys); (3) a pause for its end keys; (4) both hands at once,
+  each to its own hip: A put away, B drawn; (5) the free main hand reloads B; (6) pause; (7) the main hand draws A back.
+  One gun empty: put the other, reload, draw it back. Why this one: one trip with both hands instead of two one-handed
+  trips (shorter), each hand always works its own side (no hand crosses the body), and the main gun goes first: its keys
+  as he tuned them (not mirrored) and it is ready first if the reload is cut short. ~5.25 s for two empty shotguns.
+- **Settings**: Desktop Screen Play > Dual Reload (`vr_flat_dual_reload 1`, a rule); Tunables > Flatscreen > Procedural
+  Reload: Dual Reload: Holster Trip (`vr_flat_dual_reload_down` 0.25 s), Back Time (`_up` 0.25), Pause (`_pause` 0.3); all
+  / Reload Speed. Needs the procedural reload and the flat holsters on; a gun with no procedural reload, or the holsters
+  off: the old timed trips. A gun + any holsterable weapon (an axe) counts too (the free-hand rule).
+- **The trips**: vr_flatreload.cpp's hip trip, now also driven by `STAT_QVR_FLATRELOAD` 128 / 256 (off / main on a dual
+  trip) with the holster * 512 / * 4096 (0-5, body::Holster); no new stat or protocol change. The gun on its way doesn't
+  fire (weapons.qc); the press ends the plan.
+- **Edge cases**: no free holster (or the gun to holster too big): refused, a word and the pouch's empty knock, nothing
+  moves (an empty clip's auto start says it at most every 5 s). Interrupted (a shot or dry click before the last draw, the
+  procedural reload cancelled: punch, melee, its failsafe, a gun moved by a swap / the holster menu / a pick-up): the
+  holstered gun is drawn back into its hand if that hand is free, else stays holstered; an empty clip doesn't restart it
+  for 1.5 s or while a trigger is held. Level end: drawn back at once (SetChangeParms). Death (PlayerDie, ClientKill):
+  dropped, guns where they are. Save/load: the fields save; it goes on. While a hand holds a round the swap, the holster
+  menu and the test pick-up are refused by their own rules ("carries something").
+- **Test aids**: `vr_flat_dual_reload_test_cut N` (the step interrupted once), test impulse 96 (every holster emptied).
+- **Tests**: `Misc/quakevr/dualreload_test.sh` (check: dualreload_check.py) 32/0: matrix (shotguns, nailguns, nail pistols,
+  shotgun + nailgun; stand, run, crouch; one gun full either side) 14/0, cuts 18/0 (fire in the put, fire in the first
+  reload, cut at steps 3-7, swap, pick-up, holster menu draw / busy / drop, main menu, level change, death, save+load, no
+  free holster, setting off); every end line: each gun in a hand or a holster, the rounds the same. `mp_test.py dualreload`
+  9/0 (B remote flat: done, both full in their hands, 2 puts, B's client drew the trip). Strip: `dualreload_strip.sh`
+  (scratch/dualreload_strip.png).
+- **Open**: at the default level view the hips are below the screen (the trips read as hands dipping out of view; the strip
+  shows the reloads); VR is unchanged (a headset player holsters by hand; the reload system drives only flat hands);
+  splitscreen seats untested (state is per player entity, the client's trip state is vr_flatreload.cpp's single one, as
+  the timed trips' already is).
+## elitefix: the elite marker's dark-against-lit check works undrawn (branch agent/elitefix, 2026-11-28)
+
+- **Cause**: `vr_agrunt_test 234`'s dim check (elite3) read the marker's light share that only a drawn frame records
+  (VR_AliasInstance passes R_AliasLightFinish's light to eliteGlow). The test lanes run undrawn (`vr_mock_fast 2`,
+  run_baseline.py `--jobs`): no model is ever lit, no light style animated, so the share stayed -1 lit and dim and the
+  check failed 4/1. Drawn (run.sh alone) it passed 5/0. The game was right (x1.00 lit at light 1.58, x0.33 dim at 0.02,
+  the floor 0.3 holding); the glow itself was untouched.
+- **Fix**: `vr_humlook_glowtest` (vr_humlook.cpp), on an undrawn frame (VR_SkipScreen), animates the light styles
+  (R_AnimateLight) and lights each elite body as a drawn frame does (R_SetupAliasLighting, now declared in vr_engine.hpp)
+  before taking its marker with that light; its share line says "undrawn: its light reckoned here". Test 234 unchanged.
+- **Tests**: `vr_agrunt_test 234` drawn and undrawn (vr_mock_fast 2) 5/0, x0.33 dim against x1.00 lit both ways;
+  238 and mp_elite as before.

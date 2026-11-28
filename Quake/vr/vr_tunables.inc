@@ -2014,6 +2014,9 @@ QVR_TUNABLE(vr_flat_rv_open_out_time, "0.2") // flat-screen play: the revolver's
 // reloadsys, 2026-11-28): quakevr/data/reloads.txt (vr_reloadsys.hpp), edited by the Reload Studio.
 QVR_TUNABLE(vr_flat_prl_failsafe, "0.6") // seconds after the round reaches the port without going in (a wall, a blocked hand) before the reload is cancelled (its round back in the pouch)
 QVR_TUNABLE(vr_flat_prl_giveup, "1.5") // the server's failsafe (QC): seconds with nothing taken or loaded before it cancels the reload
+QVR_TUNABLE(vr_flat_dual_reload_down, "0.25") // dualreload (vr_flat_dual_reload): seconds a hand takes down to a holster to put its gun in or draw it (the gun goes in or comes out as it gets there; / vr_reload_speed)
+QVR_TUNABLE(vr_flat_dual_reload_up, "0.25") // and back to its pose (/ vr_reload_speed)
+QVR_TUNABLE(vr_flat_dual_reload_pause, "0.3") // seconds after a gun's reload before the hands go to the holsters (its end keys play out; / vr_reload_speed)
 QVR_TUNABLE(vr_reload_speed, "1") // reloadstudio2 (his ask 2026-11-28): every procedural reload played this much faster (x its gun's own speed in reloads.txt; 0.5..3); never slows movement
 QVR_TUNABLE(vr_flat_ammo_pouch_x, "-1") // flat-screen play's ammo pouch (shown with vr_flat_proc_reload): units it sits forward of the headset's place
 QVR_TUNABLE(vr_flat_ammo_pouch_y, "0") // and to the right
@@ -3038,6 +3041,16 @@ QVR_TUNABLE(vr_agrunt_ragfire_held, "1") // 1: it fires held in your hands too (
 QVR_TUNABLE(vr_agrunt_ragfire_wrist, "1") // 1: its gun hand's wrist turns the gun onto its target too, at the arm's strength (ragfire2; the rigs with a hand bone); 0 the arm's reach alone (before)
 QVR_TUNABLE(vr_agrunt_ragfire_torso, "0.6") // its torso's strength turning it towards its target while it aims lying (0..1; ragfire3: on its back a crunch, its chest off the floor; on its side a twist; on its front an arch); 0 none
 QVR_TUNABLE(vr_agrunt_ragfire_lift, "35") // degrees: ... its torso bends or twists towards its target by at most this (shared over its spine's bones; their ranges clamp it)
+QVR_TUNABLE(vr_raggoals_gun_time, "0.75") // s: the gun goal's time (its hand and line on their min-jerk path to you)
+QVR_TUNABLE(vr_raggoals_gun_lift, "0.12") // m: the gun goal's hand this far above its shoulder's line to you (his "a bit above shoulder length")
+QVR_TUNABLE(vr_raggoals_torso_time, "1") // s: the torso goal's time
+QVR_TUNABLE(vr_raggoals_torso_angle, "45") // degrees: the torso goal's most bend and twist towards you (lying; its joints' ranges clamp it)
+QVR_TUNABLE(vr_raggoals_head_time, "0.1") // s: the head goal's time (continuous: it follows you)
+QVR_TUNABLE(vr_raggoals_gravity, "0.8") // 0..1: the torso's and head's goals' share of the weight below each of their joints they carry (times its strength; capped at the joint's motor cap)
+QVR_TUNABLE(vr_raggoals_drive, "2") // the aim's goals' springs' rate and motor caps times this (ragfire2's aimed arm's 2)
+QVR_TUNABLE(vr_raggoals_gun_gravity, "0") // 0..1: the gun goal's share of the weight below its joints carried (vr_raggoals_gravity is the torso's and head's; measured: carried, the arm overshot its aim on its back)
+QVR_TUNABLE(vr_raggoals_gun_motor, "0") // 0..1: the gun goal's joints' motors driven along its path and towards their targets at this share; 0 they brake (speed 0, the springs alone pull: the old drives' arm). The torso's and head's are driven fully
+QVR_TUNABLE(vr_raggoals_overlap, "0") // test aid (test 239): 1 adds overlapping goals (a lower-priority head goal looking away, an equal-priority torso goal turned away); they must not drive
 QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength turning to look at its target while it aims lying (0..1, within their ranges; ragfire3); 0 none
 QVR_TUNABLE(vr_elite_glow, "0.55") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)
 QVR_TUNABLE(vr_elite_trim, "1") // an elite's armour plates drawn with a gold trim round their edges (make_agarmor.py's elite skins; the faces keep the tier's colour). 0: the tier's own trim

@@ -63,6 +63,7 @@ extern za::SizeT gl_bmodel_vbo_size;					// r_brush.c: its size in bytes (glvert
 extern int gl_bmodel_litcmd_first;					// r_brush.c: the world's lit commands (C4v; -1 none)
 extern gltexture_t* lightmap_texture;				// r_brush.c: the map's lightmaps
 extern vec3_t lightcolor;							// gl_rlight.c: R_LightPoint's light (vr_coil.cpp)
+void R_SetupAliasLighting (entity_t *e);			// r_alias.c: a model's light into lightcolor (vr_humlook.cpp's glowtest, undrawn)
 extern gltexture_t* lux_texture;					// r_brush.c: the map's light directions (deluxemaps), or NULL
 extern gltexture_t* char_texture;					// gl_draw.c
 extern char com_gamenames[];						// common.c

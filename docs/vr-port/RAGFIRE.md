@@ -201,3 +201,10 @@ Files: QC `vr_armedgrunt_ragfire.qc` (the rules), `vr_armedgrunt_ragfire_test.qc
 (`EnemyFireBullets`), `builtins.qc` (`ragdollaim`: `ragdollguard`'s optional grip and strength, the table being full);
 engine `vr_ragactive.cpp` (`Aim`, `aimFrame`, `aim`; envFrame leaves the aimed arm), `vr_ragstruggle.cpp`
 (`shoulderReach`), `vr_box3d_knockdown.cpp` (`ragdollAim`), `vr_builtins_ragdoll.inc`.
+
+## 4d. raggoals: the aim as goals (vr_raggoals 1, 2026-11-28)
+
+The gun, torso and head of a ragdoll firing while down are now three goals of the ragdoll goal system (his words: the gun
+at the player above its shoulder in ~0.75 s, the torso ~45 deg in ~1 s, the head facing the player in ~0.1 s):
+`RAGDOLL_GOALS.md` (design, measures against 4b/4c's drives, the plan for the other drives). `vr_raggoals 0` keeps
+4b/4c's drives as they were.

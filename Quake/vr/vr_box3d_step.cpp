@@ -486,6 +486,10 @@ void liftAgain()
             {
                 b3Body_ApplyForceToCenter(body, b3v(r.driveForce[i]), false); // (awake: drive() woke it)
             }
+            if(driven && r.driveTorque[i] != glm::vec3{0.f})
+            {
+                b3Body_ApplyTorque(body, b3v(r.driveTorque[i]), false);
+            }
         }
     }
 }

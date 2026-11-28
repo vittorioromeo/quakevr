@@ -39,7 +39,7 @@ constexpr const char* sightedModels[] = {
     // The nail pistol (2026-11-07): its modelled sights (two rear ears, a front post) painted to glow. It is its own
     // pickup (QC impl_weapon_item); the art preview carries the same skin's colours. Its magazines' skins have no sights.
     "progs/v_nailpistol.mdl",
-    "progs/v_nailpistol_lava.mdl", // its lava nails' look (nplava): the same sights (its lava glows in other fullbrights)
+    "progs/v_nailpistol_lava.mdl", // its lava nails' look (nplava): the same sights (lavaSightedModels: its lava's apart)
     "progs/vr_nailpistol_preview.mdl",
     // The guns' parts drawn in their place, made from their skins (the sights recoloured, as on the gun: the author saw
     // them change colour as the shotgun pumped and the super shotgun broke open).
@@ -54,10 +54,39 @@ constexpr const char* sightedModels[] = {
 // parts carry the colour one sees (and the glow): the chosen hue is theirs.
 constexpr float ownHue = 30.f;
 
-[[nodiscard]] bool isSightIndex(int i)
+// The sighted models whose lava glows in the fire palette too (nplava2, his words 2026-11-28 item 9: the nail pistol's
+// lava vents glowing like the lava nailguns'): their sights are only the inserts' own indices, the lava the rest.
+constexpr const char* lavaSightedModels[] = {
+    "progs/v_nailpistol_lava.mdl",
+};
+constexpr int lavaSightFirst = 234, lavaSightLast = 236; // the nail pistol's inserts (Misc/quakevr/make_nailpistol_lava.py)
+
+} // namespace
+
+bool qvr::sights::lavaSighted(const char* name)
 {
+    for(const char* m : lavaSightedModels)
+    {
+        const za::SizeT n = ZA_STRLEN(m);
+        if(name && !q_strncasecmp(name, m, static_cast<int>(n)) && (name[n] == ':' || name[n] == '\0'))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool qvr::sights::isSightIndex(int i, bool lava)
+{
+    if(lava)
+    {
+        return i >= lavaSightFirst && i <= lavaSightLast;
+    }
     return (i >= 224 && i <= 239) || i == 252 || i == 253;
 }
+
+namespace
+{
 
 // The model a skin texture belongs to: its name up to the ':' ("progs/v_shot.mdl:frame0",
 // "progs/v_shot.mdl:frame0_glow", "progs/v_shot.mdl:frame0_1" for a skin group's).
@@ -227,13 +256,14 @@ struct SightPalette
 };
 SightPalette sightPalette;
 
-// `palette` with the sight entries recoloured: turned `shift` degrees, saturation times `sat`.
-void recolorPalette(unsigned int (&out)[256], const unsigned int* palette, float shift, float sat)
+// `palette` with the sight entries recoloured: turned `shift` degrees, saturation times `sat` (a lava-sighted skin's:
+// only its inserts' indices).
+void recolorPalette(unsigned int (&out)[256], const unsigned int* palette, float shift, float sat, bool lava)
 {
     ZA_MEMCPY(out, palette, sizeof(out));
     for(int i = 0; i < 256; ++i)
     {
-        if(isSightIndex(i))
+        if(sights::isSightIndex(i, lava))
         {
             recolor(reinterpret_cast<za::U8*>(&out[i]), shift, sat); // alpha (the byte after) kept
         }
@@ -264,6 +294,7 @@ extern "C" unsigned int* VR_SightPalette(const char* texname, unsigned int* pale
     const float hue = sightHue();
     const float sat = sightSaturation();
     const float shift = frontShift();
+    const bool lava = sights::lavaSighted(texname);
     appliedHue = hue;
     appliedSaturation = sat;
     appliedShift = shift;
@@ -274,14 +305,14 @@ extern "C" unsigned int* VR_SightPalette(const char* texname, unsigned int* pale
         sightPalette.post = frontPostOf(texname);
         if(sightPalette.post)
         {
-            recolorPalette(sightPalette.front, palette, hue - ownHue + shift, sat);
+            recolorPalette(sightPalette.front, palette, hue - ownHue + shift, sat, lava);
         }
     }
     if(za::fabs(hue - ownHue) < 0.01f && za::fabs(sat - 1.f) < 0.001f)
     {
         return palette; // as painted: nothing changes
     }
-    recolorPalette(sightPalette.recolored, palette, hue - ownHue, sat);
+    recolorPalette(sightPalette.recolored, palette, hue - ownHue, sat, lava);
     return sightPalette.recolored;
 }
 
@@ -297,12 +328,13 @@ extern "C" void VR_SightFront(const char* texname, const unsigned char* data8, u
     }
     const int x0 = za::max(post->x0 - frontMargin, 0), x1 = za::min(post->x1 + frontMargin, post->skinWidth - 1);
     const int y0 = za::max(post->y0 - frontMargin, 0), y1 = za::min(post->y1 + frontMargin, post->skinHeight - 1);
+    const bool lava = sights::lavaSighted(texname);
     for(int y = y0; y <= y1; ++y)
     {
         for(int x = x0; x <= x1; ++x)
         {
             const int i = y * width + x;
-            if(isSightIndex(data8[i]))
+            if(sights::isSightIndex(data8[i], lava))
             {
                 data32[i] = sightPalette.front[data8[i]];
             }
@@ -376,7 +408,7 @@ void frontTest_f()
                 for(int x = 0; x < w; ++x)
                 {
                     const int i = y * w + x;
-                    if(!isSightIndex(skin[i]))
+                    if(!sights::isSightIndex(skin[i], sights::lavaSighted(p.model)))
                     {
                         continue;
                     }

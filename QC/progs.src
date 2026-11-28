@@ -148,6 +148,8 @@ vr_dmloose.qc
 vr_flatreload.qc
 // Flat-screen play's holsters (the holster menu's impulses): after vr_wpnholster.qc and vr_wpnforcegrab.qc.
 vr_flatholster.qc
+// Flat-screen play's dual reload (dualreload): after vr_flatreload.qc's procedural reload and vr_flatholster.qc's holster steps.
+vr_flatdualreload.qc
 // A holstered gun keeps its rounds, every path (vr_reload_test 49): after vr_flatholster.qc's keys and wheel pick.
 vr_holsterammo_test.qc
 vr_ammomags_test.qc // the ammo follows the rounds loaded (vr_reload_test 51-54; ammomags)
