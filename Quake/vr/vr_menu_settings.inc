@@ -544,6 +544,8 @@ void resetBodyEquipment()
     return {
         row(opt::vr_hud_mode),
         row(opt::vr_crosshair),
+        row(opt::vr_coop_markers),
+        row(opt::vr_coop_markers_hidden),
         open("Doom on the Wrist Gadget", pageIndex(pageDoom))
             .help("Play Doom on the gadget's screen while you play Quake: touch it with your fingertip."),
     };
