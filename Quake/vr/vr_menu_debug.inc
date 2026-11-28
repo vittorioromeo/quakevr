@@ -516,6 +516,12 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_perf_record),
         row(opt::vr_alias_prepass_world),
         row(opt::vr_alias_batch_posed),
+        command("QuakeC as Built-in C++", "vr_qc_cpp 1;vr_qc_cpp_info")
+            .help("vr_qc_cpp 1: every server QuakeC call runs as the C++ FTEQCC wrote from the same QuakeC (an engine built "
+                  "with QvrQcCpp=1; docs/vr-port/QC_TO_CPP.md): the same results, faster. Ignored, with a console note, "
+                  "when the engine lacks it or progs.dat is not the one it came from."),
+        command("QuakeC in the Interpreter (Default)", "vr_qc_cpp 0;vr_qc_cpp_info")
+            .help("vr_qc_cpp 0: QuakeC runs in the interpreter (progs.dat), the default."),
         command("Add 3 Big Test Lights", "vr_test_dlights 3")
             .help("vr_test_dlights 3: three lasting dynamic lights as big as an explosion's (radius 350), in a row 160 units "
                   "ahead: the cost of big lights on a still scene (vr_test_dlights <count> <radius> <distance>; 0 removes "
@@ -1164,6 +1170,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flatprocreload_pose: the free hand and the item in it as drawn now (a real reload's or the Reload Studio's "
                   "lock), in the gun hand's frame: the hand placed and drawn, the item, the grasp's palm move and the fingers' "
                   "curls (fprl_pose: ...)."),
+        command("Procedural Reload: Studio vs Game Strip", "vr_reloadstudio strip")
+            .help("vr_reloadstudio strip: with a gun in one hand and the other empty, a screenshot from the Reload Studio's orbit "
+                  "camera of its lock on each key, then of a real reload held at each key's end: the same keys side by side "
+                  "(Misc/quakevr/reloadstudio_strip.sh lays them out). Ends on reloadstudio_strip: N passed, M failed."),
         command("Reload Studio", "vr_reloadstudio")
             .help("vr_reloadstudio: the procedural reloads' keyframes in an ImGui window over play (flat screen): pick a gun, "
                   "play, pause, step or scrub its keys, edit each key's times, ease, the gun's tilt, the free hand's offset and "

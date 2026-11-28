@@ -306,6 +306,13 @@ inline mem::Cache<MagShapeCache> magShapeCache{"magazine shapes", mem::GameDirCh
 // reloading (the server's mode as it applies, STAT_QVR_RELOADMODE 3), or flat-screen play whatever its reload (his words
 // 2026-11-10: "Gun magazines should always be shown in flatscreen mode"; vr_flatreload.qc ejects them, empty).
 [[nodiscard]] bool magazinesShown();
+// ammomags (QC vr_reload.qc VR_Reload_AmmoByMag): whether this client's settings make the gun `model` (the nailguns, the
+// launchers, the thunderbolt, the nail pistol, either look) fire the kind of round loaded in it: immersive reloading for
+// it in the headset (its vr_reload_mode_<gun>, else vr_reload_mode, 3; the launchers with vr_reload_front), or flat-screen
+// play's procedural reload. Its ammo button is then not drawn (ammoButtonHidden: `look` another player's gun's, by his
+// look's VrGunLook::ammoByMagBit; null, by this client's).
+[[nodiscard]] bool ammoFollowsRoundsHere(const qmodel_t* model);
+[[nodiscard]] bool ammoButtonHidden(const qmodel_t* model, const VrGunLook* look);
 [[nodiscard]] glm::vec3 magShapeCentre(const MagMount& mount); // its box's middle (the round's origin as it comes out)
 constexpr int weaponFlagNoMag = 16; // QC's QVR_WPNFLAG_NOMAG (vr_defs.qc)
 constexpr int weaponFlagRevGrip = 8192; // QC's QVR_WPNFLAG_REVGRIP (vr_defs.qc): held reversed, blade down
@@ -339,7 +346,8 @@ float revolverStep(RevolverDrawn& st, const qmodel_t* gun, int hand);
 float revolverStep(RevolverDrawn& st, const qmodel_t* gun, int bits, float turn);
 // A point of v_revolver.mdl (its Body's frame) on its crane, the crane swung out `swing` degrees.
 [[nodiscard]] glm::vec3 revolverCraneTurn(const glm::vec3& p, float swing);
-float ssgStep(SsgDrawn& st, const qmodel_t* gun, int flags);
+// (Yours, in hand `hand`: its flags from the server; the Reload Studio's lock may draw it open, flatprocreload::lockOpens.)
+float ssgHandStep(SsgDrawn& st, const qmodel_t* gun, int hand);
 // Any super shotgun's, `breaks`: whether it breaks open (yours: ssgBreaks; another's: his look).
 float ssgStep(SsgDrawn& st, const qmodel_t* gun, int flags, bool breaks);
 [[nodiscard]] glm::vec3 ssgTurnWorld(const view::ViewEntity& gun, const glm::vec3& w, float deg);
@@ -834,6 +842,24 @@ struct Grasp
     float other[handrig::FingerCount * handrig::jointsPerFinger]{}; // a cup's: the other hand's joints it was solved for
     glm::mat4 otherInRig{1.f};                                      // and where that hand was
     unsigned rig{0};                                                // handrig::generation() it was solved with
+    // reloadstudio3: the grips a held prop (not a weapon, not a cup) was last solved afresh for at rest, with the place in
+    // the hand, the fingers' moves and the settings they were found for. A prop coming to rest within vr_hand_fit_resolve
+    // of one takes that grip again: a taped shell pair or a magazine lay in reach of two grips (the palm turned 0 or 20
+    // degrees) a few thousandths of a unit apart, so the Reload Studio's lock and the game's real reload, resting it a
+    // hair apart, drew two hands.
+    struct RestGrip
+    {
+        const qmodel_t* model{nullptr};
+        int frame{-1};
+        glm::mat4 inRig{1.f};
+        glm::vec3 shift[handrig::FingerCount]{};
+        grasp::Settings settings;
+        grasp::Solution solution;
+    };
+    static constexpr int restGripCount = 8;
+    RestGrip restGrips[restGripCount];
+    int restGripsUsed{0};
+    int restGripNext{0};
 };
 
 struct RigHand
@@ -1111,7 +1137,8 @@ void pressWeaponButtons(const hands::State& s);
 void setupButton(int hand);
 void setupFrontButton(int hand);
 // (view::posePouchItems: yours and another player's, syncfix2)
-int posePouchItemsIn(const view::ViewEntity& pouch, bool placed, int kind, int count, view::ViewEntity (&out)[pouchitems::most]);
+int posePouchItemsIn(const view::ViewEntity& pouch, bool placed, int kind, int count, int kind2, int count2,
+    view::ViewEntity (&out)[pouchitems::most]);
 } // namespace view_detail
 
 using namespace ::view_detail;
