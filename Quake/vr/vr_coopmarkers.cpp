@@ -87,13 +87,24 @@ Drawn drawn[MAX_SPLITSEATS]; // seat-shared: by seat (each seat's entry written 
 
 double sentAt[MAX_SCOREBOARD]{}; // seat-shared: the server's (when each client was last sent the places)
 
+// A server slot's player in the game: a client spawned, or a bot (no connection: in the game once made).
+[[nodiscard]] bool inGame(const client_t& c)
+{
+    return c.active && c.edict && !c.edict->free && (c.spawned || !c.netconnection);
+}
+
 [[nodiscard]] bool enabled()
 {
     return vr_coop_markers.value != 0.f && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
            cl.maxclients > 1 && cl.gametype != GAME_DEATHMATCH && !cl.intermission;
 }
 
-// His shirt's colour, as bright as it goes (a dark one readable); grey ones white.
+// A grey (or black) shirt's marker colour, by slot: players who never chose a colour (splitscreen seats, all colour 0)
+// still told apart.
+const glm::vec3 slotColours[8]{{1.f, 0.45f, 0.4f}, {0.45f, 1.f, 0.45f}, {0.5f, 0.7f, 1.f}, {1.f, 0.95f, 0.4f},
+    {0.4f, 1.f, 1.f}, {1.f, 0.5f, 1.f}, {1.f, 0.7f, 0.35f}, {0.85f, 0.85f, 0.85f}};
+
+// His shirt's colour, as bright as it goes (a dark one readable); a grey one his slot's (slotColours).
 [[nodiscard]] glm::vec3 rgbOf(const int slot)
 {
     const int index = (cl.scores[slot].colors & 0xf0) + 8; // (sbar.c's Sbar_ColorForMap)
@@ -102,7 +113,7 @@ double sentAt[MAX_SCOREBOARD]{}; // seat-shared: the server's (when each client 
     const float most = za::max(c.r, za::max(c.g, c.b));
     if(most < 0.08f || (za::abs(c.r - c.g) < 0.06f && za::abs(c.g - c.b) < 0.06f))
     {
-        return glm::vec3{1.f};
+        return slotColours[slot & 7];
     }
     return glm::mix(c / most, glm::vec3{1.f}, 0.15f);
 }
@@ -477,7 +488,7 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
     int others = 0;
     for(int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
     {
-        others += (i != slot && svs.clients[i].active && svs.clients[i].spawned && svs.clients[i].edict) ? 1 : 0;
+        others += (i != slot && inGame(svs.clients[i])) ? 1 : 0;
     }
     constexpr int recBytes = 1 + 3 * 4; // a slot and its coordinates (of 4 bytes at most)
     if(others == 0 || msg->maxsize - msg->cursize < 3 + others * recBytes)
@@ -491,7 +502,7 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
     for(int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
     {
         const client_t& c = svs.clients[i];
-        if(i == slot || !c.active || !c.spawned || !c.edict)
+        if(i == slot || !inGame(c))
         {
             continue;
         }

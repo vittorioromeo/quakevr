@@ -5,7 +5,7 @@
 #   flat  -flatscreenmode: seat 2 joins by a mock pad; seat 1's marker for him seen, behind a wall (dimmed; an edge arrow
 #         with vr_coop_markers_hidden 0), behind seat 1 (an edge arrow); the server's places; vr_coop_markers 0 and the
 #         deathmatch gates (client and server); seats 3 and 4 join: every tile draws 3 markers.
-#   vr    the mock headset: a co-op bot is the other player: seen, hidden, edge over the eye's image; the gates.
+#   vr    the mock headset: seat 2 joins headless, the other player: seen, hidden, edge over the eye's image; the gates.
 # Pictures: <shots folder>/coopmarkers_flat.png, coopmarkers_vr.png (default: scratch), each state's screenshot composed.
 # Prints the PASS/FAIL lines and "coop_markers_test: N passed, M failed" per run, then "coopmarkers_test.sh: N passed,
 # M failed" over the runs; exits 1 on a failure.
@@ -21,8 +21,9 @@ MODES="flat vr"
 [ "$WHICH" != both ] && MODES=$WHICH
 for MODE in $MODES; do
     LOG=$S/coopmarkers_test_$MODE.log
-    if [ $MODE = flat ]; then EXTRA="-ExtraArgs -flatscreenmode"; ARG=""; else EXTRA=""; ARG=" vr"; fi
-    bash $KIT/run.sh $AGENT $EXTRA -QuitOn "coop_markers_test: [0-9]+ passed" -Timeout 300 -Clean \
+    # (-noudp: maxplayers 4 opens no network port, so a parallel run's game holding 26000 doesn't stop this one)
+    if [ $MODE = flat ]; then EXTRA="-flatscreenmode -noudp"; ARG=""; else EXTRA="-noudp"; ARG=" vr"; fi
+    bash $KIT/run.sh $AGENT -ExtraArgs "$EXTRA" -QuitOn "coop_markers_test: [0-9]+ passed" -Timeout 300 -Clean \
         -Out $SHOTS/coopmarkers_$MODE.png -Filter "^coop_markers_test|^coopmarkers:|seat_join|Host_Error|SV_Error|Sys_Error" \
         -Script "deathmatch 0; coop 1; maxplayers 4; vr_coop_markers_test$ARG; map e1m1" > "$LOG" 2>&1
     echo "== $MODE"

@@ -7,7 +7,7 @@
 // (QVR_SVC_PLAYERPOS, the place sent where he is); vr_coop_markers 0 none; the client's deathmatch gate none; the
 // server's deathmatch gate sends none. Then seats 3 and 4 join: in a 4-seat grid every seat draws 3 markers. A screenshot
 // at each state (seen, hidden, edge, the grid).
-// `vr_coop_markers_test vr` (a headset, the mock): a co-op bot (impulse 100) is the other player: seen, hidden, edge
+// `vr_coop_markers_test vr` (a headset, the mock): seat 2 joins headless, the other player: seen, hidden, edge
 // over the eye's image, a screenshot each. Verdict "coop_markers_test: N passed, M failed".
 
 // seat-shared: vr_coop_markers_test's own state machine
@@ -283,15 +283,10 @@ void testStep()
         case 0: // the game up, seat 1 drawn
             if(sv.active && seatSignedOn(0) && drawn[0].frame >= 0 && (!t.vr || hands::current().valid))
             {
-                if(t.vr)
-                {
-                    Cbuf_AddText("impulse 100\n"); // a co-op bot
-                }
-                else
-                {
-                    IN_MockPad(0, true);
-                    Cbuf_AddText("seat_join 0\n");
-                }
+                // (in a headset too: seat 2 then plays headless, a player in the server's game; a co-op bot is no
+                // client, so no player)
+                IN_MockPad(0, true);
+                Cbuf_AddText("seat_join 0\n");
                 tnext();
             }
             else if(t.frames > 2000)
@@ -303,7 +298,7 @@ void testStep()
         case 1: // the other player in the game
             for(int i = 1; i < svs.maxclients && t.other < 0; i++)
             {
-                if(svs.clients[i].active && svs.clients[i].spawned && (t.vr || seatSignedOn(1)))
+                if(inGame(svs.clients[i]) && seatSignedOn(1))
                 {
                     t.other = i;
                 }
@@ -316,7 +311,7 @@ void testStep()
             }
             else if(t.frames > 1000)
             {
-                tcheck(false, t.vr ? "the co-op bot joined: timed out" : "seat 2 joined: timed out");
+                tcheck(false, "seat 2 joined: timed out");
                 tfinish();
             }
             break;
@@ -435,7 +430,7 @@ void testStep()
                 int found = 0;
                 for(int i = 1; i < svs.maxclients && found < 2; i++)
                 {
-                    if(i != t.other && svs.clients[i].active && svs.clients[i].spawned)
+                    if(i != t.other && inGame(svs.clients[i]))
                     {
                         t.extra[found++] = i;
                     }
@@ -470,6 +465,12 @@ void testStep()
                     seen += drawn[0].entries[i].kind == Kind::Seen ? 1 : 0;
                 }
                 tcheck(seen == 3, va("the grid: seat 1 sees the three (%d seen)", seen));
+                bool apart = drawn[0].count == 3;
+                for(int i = 0; apart && i < 3; i++)
+                {
+                    apart = glm::length(drawn[0].entries[i].rgb - drawn[0].entries[(i + 1) % 3].rgb) > 0.1f;
+                }
+                tcheck(apart, "the grid: the three in colours of their own (grey shirts: by slot)");
                 shot();
                 tnext(3);
             }
