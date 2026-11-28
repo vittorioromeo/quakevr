@@ -7177,7 +7177,7 @@ Tests updated, the game unchanged:
 - **arena_11**: run_baseline.py (kit) runs it with `sv_random_seed 1` (a humanoid sometimes died before the guns check).
   Still listed in test_flaky.txt (the coordinator may drop it after a few clean suites).
 - Runs (Release, 3 rounds): np_1 39/0 x3, arena_11 25/0 x3, reload_front 34/0 x3, reload_pouchgren 15/0 x3, reload
-  116/0 x2 and 115/1 x2 (a 4th run): the failure both times "the super shotgun's sights keep their colour" on its
+  116/0 x2 and 115/1 x3 (a 4th run, and once after merging next fc196d559): the failure both times "the super shotgun's sights keep their colour" on its
   first screenshot (sights 0 and 14 pixels, want 15: a drawn picture check this branch does not touch; flaky under
   load?). ammomags_test.sh PASS, vr_reload_test 50 36/0, vr_np_test 8 15/0, dualreload_test.sh 32/0.
 ## Splitscreen: teleporters, heights, pouches and lines per seat (branch agent/splitview, 2026-11-29)
