@@ -10,6 +10,7 @@ reload shotgun
     dest port
     item_rot -38.17 -43.74 51.87
     loop 2 5
+    speed 1
     key "reach"
     {
         time 0.2
@@ -32,8 +33,8 @@ reload shotgun
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 90 27 5
+        hand_ofs 1.83196 0.5 3.22718
+        hand_rot 56.1375 -2.04057e-06 -22
         arc 0
         approach 0
         gun_rot -20 60 69
@@ -49,7 +50,7 @@ reload shotgun
         ease smooth
         hand mouth
         hand_ofs 0 0 0
-        hand_rot -37.5 46.5 -92.5
+        hand_rot -37.5 84.069 -92.5
         arc 3
         approach 0.5
         gun_rot -20 60 69
@@ -65,7 +66,7 @@ reload shotgun
         ease smooth
         hand dest
         hand_ofs 0 0 0
-        hand_rot -37.5 46 -97.5
+        hand_rot -40.0441 89.7491 -89.8475
         arc 0
         approach 0
         gun_rot -20 60 69
@@ -80,8 +81,8 @@ reload shotgun
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 75.5 26.5 0.5
+        hand_ofs 1.15628 -0.187382 2.16801
+        hand_rot 58.7819 12.4478 -14.5764
         arc 3
         approach 0
         gun_rot -20 60 69
@@ -114,6 +115,7 @@ reload supershotgun
     dest chamber
     item_rot -38.17 -43.74 51.87
     loop 4 7
+    speed 1
     key "present"
     {
         time 0.17
@@ -124,8 +126,8 @@ reload supershotgun
         hand_rot 0 0 0
         arc 0
         approach 0
-        gun_rot 25 16.5 -30
-        gun_ofs 2 -1 -1
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
         action none
         if always
         finish 0
@@ -140,8 +142,8 @@ reload supershotgun
         hand_rot 0 0 0
         arc 0
         approach 0
-        gun_rot 25 16.5 -30
-        gun_ofs 2 -1 -1
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
         action open
         if closed
         finish 0
@@ -156,8 +158,8 @@ reload supershotgun
         hand_rot 67.6479 3.39843 -21.9407
         arc 0
         approach 0
-        gun_rot 25 16.5 -30
-        gun_ofs 2 -1 -1
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
         action none
         if always
         finish 0
@@ -168,12 +170,12 @@ reload supershotgun
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 90 27 5
+        hand_ofs 1.86232 0.922882 2.91224
+        hand_rot 50.4947 26.5349 8.65287
         arc 0
         approach 0
-        gun_rot 25 16.5 -30
-        gun_ofs 2 -1 -1
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
         action take
         if always
         finish 0
@@ -184,12 +186,12 @@ reload supershotgun
         gun_time 0
         ease smooth
         hand mouth
-        hand_ofs 0.206828 -0.123914 0.0754469
-        hand_rot 24.7514 24.7767 177.277
+        hand_ofs 0.552987 0.288089 -0.0346673
+        hand_rot 34.2648 -97.1076 -178.692
         arc 3
         approach 0.8
-        gun_rot 25 16.5 -30
-        gun_ofs 2 -1 -1
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
         action none
         if always
         finish 0
@@ -201,11 +203,11 @@ reload supershotgun
         ease smooth
         hand dest
         hand_ofs 0 0 0
-        hand_rot 26.4483 38.7644 -175.898
+        hand_rot 35.2949 -82.7343 -174.896
         arc 0
         approach 0
-        gun_rot 25 16.5 -30
-        gun_ofs 2 -1 -1
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
         action insert
         if always
         finish 0
@@ -216,12 +218,12 @@ reload supershotgun
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 58.4369 -2.1722e-06 -22
+        hand_ofs 1.43958 0.5 1
+        hand_rot 55.5512 13.4988 -5.76929
         arc 3
         approach 0
-        gun_rot 25 16.5 -30
-        gun_ofs 2 -1 -1
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
         action none
         if always
         finish 0
@@ -266,6 +268,7 @@ reload nailgun
     dest receiver
     item_rot 0 0 0
     loop 0 0
+    speed 1
     key "present"
     {
         time 0.15
@@ -386,6 +389,7 @@ reload supernailgun
     dest receiver
     item_rot 0 0 0
     loop 0 0
+    speed 1
     key "present"
     {
         time 0.15
@@ -506,6 +510,7 @@ reload thunderbolt
     dest receiver
     item_rot 0 0 0
     loop 0 0
+    speed 1
     key "present"
     {
         time 0.15
@@ -626,6 +631,7 @@ reload nailpistol
     dest receiver
     item_rot 0 0 0
     loop 0 0
+    speed 1
     key "present"
     {
         time 0.15
@@ -746,6 +752,7 @@ reload grenadelauncher
     dest muzzle
     item_rot 0 0 0
     loop 2 5
+    speed 1
     key "reach"
     {
         time 0.3
@@ -850,6 +857,7 @@ reload proxlauncher
     dest muzzle
     item_rot 0 0 0
     loop 2 5
+    speed 1
     key "reach"
     {
         time 0.3
@@ -954,6 +962,7 @@ reload rocketlauncher
     dest muzzle
     item_rot 0 0 0
     loop 2 5
+    speed 1
     key "reach"
     {
         time 0.3
@@ -1058,6 +1067,7 @@ reload revolver
     dest cylinder
     item_rot 0 0 0
     loop 4 7
+    speed 1
     key "open"
     {
         time 0.14
