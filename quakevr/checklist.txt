@@ -72,6 +72,8 @@ Flat-screen: with a grenade in each hand (or one grenade and a gun), the TAB men
 Flat-screen: in the TAB menu the [L][GRENADE][R] and [L][CLUSTER][R] rows are exactly as wide as the LEFT HAND and RIGHT HAND panels under them. {test:flat_tab_grenades}
 Flat-screen: carry a small prop (the health box, a brick, a rock) and hold TAB: its hand's panel shows its picture and name, and SWAP moves it to the other hand. {test:flat_tab_grenades}
 Flat-screen: MMB now throws a quick punch (like V); TAB alone opens the holster menu; with the toolgun in hand MMB still opens its panel and does not punch. {test:flat_tab_grenades}
+Flat-screen: set Tunables > Flatscreen > Looks > Holster Bob Horizontal and Vertical to 0 and walk and run looking down at the ammo pouch and the hip holsters: they stay still on the screen and on the drawn belt (at 1 they move against the view's bob as before; what is left at 0 is only the body's own forward bob, Bob Forward). {test:flat_holster_bob}
+Flat-screen: reload the shotgun, nailgun, super nailgun and rocket launcher with R (procedural reload): after the last shell or magazine goes in, the free hand goes straight from the gun to its two-handed grip, never back down to the side of the body first. {test:flat_proc_reload}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

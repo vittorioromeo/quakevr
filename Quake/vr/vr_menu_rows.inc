@@ -6740,6 +6740,10 @@ QVR_SLIDER(vr_flat_prl_hold, "Procedural Reload: Hold Real Reload at Key", 0.f, 
     "vr_flat_prl_hold: a test aid: a real procedural reload (R) stops at the end of key N of its gun's reload and stays there "
     "(no failsafe) until this is set back to 0, the item kept in the hand: compare it with the Reload Studio's lock on the "
     "same key (Procedural Reload: Pose Print). 0: off.")
+QVR_TOGGLE(vr_flat_prl_path, "Procedural Reload: Print Hand Path",
+    "vr_flat_prl_path: a test aid: every frame of a procedural reload (R) the free hand's place off the eyes in the body's "
+    "facing, its distance to the gun's two-handed grip and whether it holds it (fprl_path: ... in the console), on until "
+    "the hand holds the grip again: a hand that goes back to the body's side before the grip shows there.")
 QVR_SLIDER(vr_flat_prl_lock, "Procedural Reload: Lock Pose", -1.f, 24.f, 1.f, "%.0f", noExt,
     "vr_flat_prl_lock: to tune the procedural reload's poses, holds it at one keyframe's pose (a gun with a procedural "
     "reload in one hand, the other empty; no R needed): N the end of key N of its reload (the Reload Studio lists them), "
