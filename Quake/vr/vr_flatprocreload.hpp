@@ -46,6 +46,12 @@ void attachDrawn(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot
 // so that key's own pose is the grip and the hand goes there straight, not to the body's side first. One-handed guns: no grip,
 // as before.
 [[nodiscard]] bool freesForGrip(int h);
+// flatfix4 (his words 2026-11-28 item 8: it still went down to the body's side first): the share (0..1, before its ease) of
+// such a key a real trip's free hand `h` has played, -1 for none. A gun whose free hand the stance draws on its hotspot (the
+// look: drawn only, flatsight::lookShare; the nailguns, the shotgun) can't use the grip's pin: the hand's own pose stays at the
+// body's side. So the look goes on in step with the key (flatsight frame) while the key holds the hand where it set off
+// (lookHolds): drawn, straight from there onto the hotspot.
+[[nodiscard]] float returnShare(int h);
 // The gun in hand `h` posed by a procedural reload (a trip's or the lock's): flat play's open pose of a broken-open super
 // shotgun or a swung-out revolver (vr_flatreload.cpp openFrame) eases out for it, the keys' tilt alone, as the studio shows.
 [[nodiscard]] bool posesGun(int h);

@@ -9,6 +9,7 @@
 #include "vr_cvars.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
+#include "vr_flycam.hpp"
 #include "vr_tunables.hpp"
 #include "vr_holsterzones.hpp"
 #include "vr_lines.hpp"
@@ -705,6 +706,18 @@ glm::vec3 ammoPouchPosition(const hands::State& s, HolsterPlate* plate)
     return now + crouched + flatprocreload::pouchOffset(standing.bodyYaw); // (flat-screen play's own nudge: 0 otherwise)
 }
 
+glm::vec3 drawnGearRide(const hands::State& s)
+{
+    if(!flatplay::active())
+    {
+        return glm::vec3{0.f};
+    }
+    const glm::vec3 ride = flatplay::bodyRide(s);
+    const float h = 1.f - CLAMP(0.f, vr_flat_holster_bob_h.value, 1.f);
+    const float v = 1.f - CLAMP(0.f, vr_flat_holster_bob_v.value, 1.f);
+    return {ride.x * h, ride.y * h, ride.z * v};
+}
+
 glm::vec3 chestAnchor(const hands::State& s, const glm::vec3& offsets)
 {
     if(!vr_body_anchors.value)
@@ -864,6 +877,12 @@ void flatHolsterBobReport_f()
                "speed %.0f)\n",
         l.x, l.y, r.x, r.y, p.x, p.y, flatplay::active() ? 1 : 0, vr_flat_holster_bob_h.value,
         vr_flat_holster_bob_v.value, glm::length(glm::vec2{cl.velocity[0], cl.velocity[1]}));
+    // The pouch as drawn off the drawn eye (flatfix4, his words 2026-11-28 item 1: what he sees move on the screen), in the
+    // body's facing: forward, right, up (world units). A test takes each one's range over a walk.
+    glm::vec3 fwd, right, up;
+    hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
+    const glm::vec3 d = movedPouch + drawnGearRide(s) - flycam::eyeOrg();
+    Con_Printf("holsterbob: pouchcam %.3f %.3f %.3f\n", glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up));
 }
 
 void crouchReport_f()

@@ -1160,6 +1160,7 @@ za::Vector<Item> pageDebugReports()
         row(opt::vr_flat_proc_reload_debug),
         row(opt::vr_flat_prl_test_miss),
         row(opt::vr_flat_prl_hold),
+        row(opt::vr_flat_prl_path),
         command("Procedural Reload: Pose Print", "vr_flatprocreload_pose")
             .help("vr_flatprocreload_pose: the free hand and the item in it as drawn now (a real reload's or the Reload Studio's "
                   "lock), in the gun hand's frame: the hand placed and drawn, the item, the grasp's palm move and the fingers' "
