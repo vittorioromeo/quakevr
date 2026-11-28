@@ -786,7 +786,7 @@ void(entity m, entity body, float xMass, vector xVel) VR_KdTrig_BodyHit =
     float speed = vlen(xVel);
     VR_KdTrig_Class(m, xMass); // (its weight)
     float strike = xMass * speed / (vr_kdt_tweight * max(1, cvar_hget(cvarh_vr_kdtrig_thrown_speed)));
-    float stance = cvar_hget(cvarh_vr_ragknock) ? VR_RagKnock_Stance(m) : 1;
+    float stance = (cvar_hget(cvarh_vr_ragknock) ? VR_RagKnock_Stance(m) : 1) * VR_Attr_Mult(m, VR_ATTR_ST_STEADY); // (an elite's: vr_elite_steady)
     strike = strike / stance;
     VR_KdTrig_Bump(VR_KDT_THROWN, m, body, xMass, dir, strike, sprintf("a %s at %.0f u/s%s", body.classname, speed,
         stance != 1 ? sprintf(", its stance %.2fx", stance) : ""));

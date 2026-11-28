@@ -65,6 +65,8 @@ Flat-screen: in the Dazzle Studio pick the Hand dot, press E and drag a ring: wi
 Flat-screen: in the Dazzle Studio pick the Gun Arm dot, press E and drag a ring: the gun hand and its weapon turn about the grip while it shields; switch to Two Weapons: both revolvers turn by their own rows (Hand Turn the left, Gun Turn the right) {test:dazzlestudio}
 Flat-screen: in the Dazzle Studio drag the IK Stretch slider (it names the subject's weapon class): its arms reach further or less in the shield pose and in its other poses after closing; Shipped puts it back, Every Class sets every weapon of that kind {test:dazzlestudio}
 Flat-screen or VR: in a multiplayer game, a grunt your host has tuned a hand turn for in the Dazzle Studio shields its eyes from your flashlight with that turned hand on your screen too {test:mp_coop_passive}
+Flat-screen or VR: shove an elite armed grunt and an ordinary one: the elite steps back less far and is back on its feet sooner; knocked down, it gets up noticeably sooner, and thrown bodies and shoves floor it a little less often. {test:elite_marker}
+Flat-screen or VR: walk an elite from a lit room into a dark corner: its gold marker dims with the light but stays readable; Debug > Tunables > Armed Humanoids > Elite has the marker's on/off, colour, rim width and Marker Light Adapt (0 keeps it as strong in any light). {test:elite_marker}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

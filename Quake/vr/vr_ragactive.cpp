@@ -1132,10 +1132,14 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         // anchor easing out: the last of it a glide), not mid-step, steady and slow (vr_ragdoll_active_stagger_settle),
         // or vr_ragdoll_active_stagger_settle_time past its carry however it moves: handed back then, no wait for it to
         // stand still (it froze, floating, a moment at its end).)
-        const float settle = za::max(vr_ragdoll_active_stagger_settle.value, 0.f);
-        const float settleMost = za::clamp(vr_ragdoll_active_stagger_settle_time.value, 0.f, staggerMost);
-        const bool settled = staggerShare(g, t) >= staggerSettleShare && g.stepLeg < 0 && g.lean < staggerSteady &&
-                             speed < settle;
+        // (An elite's pace (over 1): it catches itself sooner, less settled: its lean and speed allowed that much more,
+        // not waiting for its step to end (the hand-back's blend takes it), its settle time that much shorter. Measured:
+        // its shorter carry stopped leaves it leaning 15-20 degrees, stepping on, past an ordinary one's settle.)
+        const bool quick = g.pace > 1.f;
+        const float settle = za::max(vr_ragdoll_active_stagger_settle.value, 0.f) * g.pace;
+        const float settleMost = za::clamp(vr_ragdoll_active_stagger_settle_time.value, 0.f, staggerMost) / g.pace;
+        const bool settled = staggerShare(g, t) >= staggerSettleShare && (g.stepLeg < 0 || quick) &&
+                             g.lean < staggerSteady * g.pace && speed < settle;
         const bool due = g.recoverAt > 0.f ? t >= g.recoverAt : settled || t > g.time + settleMost;
         if(due)
         {
@@ -3572,6 +3576,12 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     // (Its travel slowing to none over its backpedal: 1 m over 0.7 s, 3.5 m (a grunt's slide) over 1.45 s, its first
     // speed 4.8 m/s.)
     g.time = info.time > 0.f ? info.time : za::clamp(0.4f + 0.3f * g.travel, 0.3f, 1.6f);
+    // (An elite's pace: its time divided by it, its first speed too (the shove takes less of it), so it slows as hard as
+    // any and is caught that much sooner, its carry shorter by the square: the same speed with a shorter carry stopped it
+    // harder, leaning back and stepping on past its settle. Not a backpedal over a ledge: that goes on to the edge.)
+    g.pace = info.ledge ? 1.f : za::clamp(info.pace, 0.25f, 4.f);
+    g.travel /= g.pace * g.pace;
+    g.time /= g.pace;
     g.ledge = info.ledge;
     g.stepsMost = info.ledge ? 10 : za::clamp(static_cast<int>(vr_ragdoll_active_stagger_steps.value + 0.5f), 1, 10);
     // Beaten (its roll under its chance): it backpedals 3 or 4 steps (4 nearer the edge), then gives way.
@@ -3629,7 +3639,8 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     g.height = footZ < 1e29f ? za::max(pelvis.z - footZ, 0.1f) : 0.5f;
     // The shove: its pelvis on at the pin's first speed, its top pushed harder (by its height: the feet none).
     const float v0 = 2.f * g.travel / g.time;
-    const float extra = za::max(info.push, 0.f) * za::max(vr_ragdoll_active_stagger_push.value, 0.f);
+    // (An elite's top pushed less by its pace too, as its pelvis: else it leans back over its shorter carry, stepping.)
+    const float extra = za::max(info.push, 0.f) * za::max(vr_ragdoll_active_stagger_push.value, 0.f) / g.pace;
     for(int b = 0; b < p.count; b++)
     {
         if(cut(p, b))

@@ -535,6 +535,13 @@ float(entity e, vector at, float hold, vector grip, float strength, vector barre
 float(entity e, vector dir, float push, float balance, float reach, optional float recover, optional float sure,
       optional float far) ragdollstagger = #0;
 float(entity e, vector mins, vector maxs) ragdollstaggered = #0;
+// e's living ragdoll (just made: VR_Knockdown_Start) paced (an elite's, vr_attrs.qc): its staggers `stagger` times
+// quicker (as far in its time, its carry as much shorter: it catches itself sooner), its get-up's rise `rise` times
+// quicker; 1 1 as ever. (ragdollstagger's `sure` 4: the builtins' table is full.) 0: no ragdoll.
+float(entity e, float stagger, float rise) ragdollpace =
+{
+    return ragdollstagger(e, '0 0 0', stagger, rise, 0, 0, 4);
+};
 void(entity player, float hand, vector vel) ragdollrelease = #0;
 // e's ragdoll thrown now, every part set going at vel (units/s; '0 0 0': as it goes): the ragdoll triggers' Thrown
 // Body watches it strike living monsters (VR_KdTrig_BodyHit). 0: no ragdoll.
