@@ -410,6 +410,7 @@ struct RagdollBodies
     // Its active drive's forces this frame (N, world; ragactive::Parts::force), given again for the step's later pieces
     // (liftAgain), only in the frame they were set (`driveForceAt`, the server's time).
     za::Array<glm::vec3, ragdoll::maxBones> driveForce{};
+    za::Array<glm::vec3, ragdoll::maxBones> driveTorque{}; // (... and torques: N m, world; ragactive::Parts::torque)
     double driveForceAt{-1.0};
     // A shove's knockdown (ragdollShove; ROUND21.md, "A shove's knockdown: travel and a quarter turn"): driven each frame
     // (driveShove) while `on`, its travel apart from its turn.

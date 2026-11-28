@@ -439,6 +439,15 @@ commit `fcb502b3fa0a`), under the
 - **NVIDIA:** the `GL_NV_shading_rate_image` extension specification (Khronos registry), used by `vr_foveated.cpp`.
 - **Khronos:** the OpenXR specification.
 
+### Ragdoll goals (RAGDOLL_GOALS.md; ideas only, no code)
+- **delirium-physics** (PVCPC, [github.com/PVCPC/delirium-physics](https://github.com/PVCPC/delirium-physics), GPL-3.0):
+  a Rust re-implementation of NaturalMotion's Euphoria. Ideas taken: behaviours writing joint targets and stiffness into
+  owned body-part masks, range-proportional sharing of a turn over a chain, the no-overshoot clamp on a joint's drive,
+  per-effector gravity compensation, a head look led by its target's motion. No code copied or translated (GPLv3-only).
+- **Tamar Flash, Neville Hogan:** "The coordination of arm movements", J. Neuroscience, 1985: the minimum-jerk profile.
+- **Jie Tan, Karen Liu, Greg Turk:** "Stable Proportional-Derivative Controllers", IEEE CG&A, 2011.
+- Epic's UE5 PhysicsControl, RootMotion's PuppetMaster, Blade & Sorcery's SDK, NaturalMotion's Euphoria: design ideas.
+
 ## Development
 
 - This port's rebuild on Ironwail was done with Claude (Anthropic), working with Vittorio Romeo.
