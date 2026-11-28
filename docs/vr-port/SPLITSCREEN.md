@@ -1437,3 +1437,39 @@ the client (keys.c, in_sdl.c, menu.c, vr_bindsetup.cpp, vr_flat*.cpp, vr_view*.c
 conflict, and any new client file-scope state it adds fails the seat_state check until it is a seat's or marked
 `// seat-shared: <why>`. Once merged, every worker's build runs that check, and BACKLOG section 9.1's clang-format pass
 (held for this branch) can go.
+
+
+## 32. Splitrender (2026-11-28): the seats' clocks made one, next merged (e73c183b6)
+
+His words: "Please research and fix this" (seat_render_test's ragdoll failure).
+
+### How to try it (for him)
+
+1. As in section 31 (`play_splitscreen.ps1`; this tree's Release exe, next e73c183b6 in it). Section 31's list stands.
+2. **Bodies falling in both tiles**: kill a grunt both players can see; it falls the same in both tiles. (The bug was a
+   float step, under a thousandth of a unit: nothing you could see. It showed only in the test's pose hashes.)
+3. **Next's think spread** (questframe, `vr_think_spread`): a crowd of monsters with two players: they move as with one.
+
+### What changed
+
+- **The cause**: each seat's client keeps its own clock (`cl.time`). They all read the one server's messages in the
+  same host frame, but each clock was set on its own: its signon's `CL_LerpPoint` snapped it to a server time sent as a
+  float (`svc_time`), then each frame added the frame time. Seat 2's clock ran about 3e-8 s off seat 1's for the whole
+  game. A moving entity's drawn place (`R_MoveLerpBlend`: `cl.time` against its move's start) then came out a float step
+  apart in the two tiles (-129.124985 against -129.125015). A standing grunt drew alike; a falling ragdoll moves every
+  frame, so its model matrix crossed the test's 0.01 rounding in 1-3 frames of 16. Not a shared cache, not a
+  once-a-frame step: the ragdoll's pose itself (`ragdoll::drawnPose`, once a frame) was the same in both.
+- **The fix** (cl_main.c `CL_ReadFromServer`): a seat 2-4 client against the local server takes seat 1's clock (time
+  and old time) after advancing its own, seat 1 having read first in host.c's seat loop. Its `CL_LerpPoint` then clamps
+  as seat 1's did (the same messages). One seat: nothing changes (seat 1's code path untouched).
+- **seat_render_test**: the anim run checks the seats' clocks agree in every frame both drew the grunt, and prints a
+  frame the ragdoll drew unlike (each seat's frame, bones, place and clock).
+- **The merge** (next e73c183b6, 5 commits: questframe's think spread and sound paint): clean; vr_physics.cpp's
+  `thinkspread::state` marked seat-shared (the server's).
+- **Tests**: seat_render_test.sh 369/0 five times running (before: 367/1 every run), seat_play 63/0, seat_split21 6/0,
+  seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0, flatpad 4/0.
+
+### Merging into next
+
+agent/split holds next e73c183b6 whole: while next stays there the merge is clean (section 31's notes on later next
+commits stand).

@@ -6435,3 +6435,15 @@ Counts: closed 1 (a sub-item), trimmed 5, kept the rest (about 73), added 3.
   in yet ("Ammo type follows the loaded magazine" stays).
 - **Added (section 11):** mixed ammo loads in launchers (placeholder for the ammomags worker), `vr_menu_pad_test` hang on agent/split,
   the unused scenes `agrunt_dual_guns` and `armour_beasts`.
+
+## splitrender: splitscreen: the seats' clocks made one (seat_render's ragdoll), next merged (branch agent/split, 2026-11-28)
+
+seat_render_test's anim run failed every run (367/1: the ragdoll drawn alike by both seats in 13-15 of 16 frames). Cause:
+each seat's client clock (`cl.time`) was set on its own at its signon (snapped by `CL_LerpPoint` to a float server time,
+then frames added), so seat 2's ran ~3e-8 s off seat 1's; a moving entity's lerp (`R_MoveLerpBlend`) drew it a float step
+apart in the two tiles, and the falling ragdoll's matrix crossed the test's hash rounding. Fix: cl_main.c
+`CL_ReadFromServer`: a seat 2-4 client against the local server takes seat 1's time and old time each frame (seat 1 reads
+first); one seat unchanged. The anim run now also checks the seats' clocks agree and prints an unlike frame's details.
+Merged next e73c183b6 (questframe; vr_physics.cpp `thinkspread::state` marked seat-shared). Tests: seat_render_test.sh
+369/0 x5, seat_play 63/0, seat_split21 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0,
+flatpad 4/0. SPLITSCREEN.md section 32.
