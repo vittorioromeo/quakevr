@@ -6641,6 +6641,23 @@ His words (kit `scratch/fb1127n/words_1128b.md` item 18; his decision 11-28: mix
   opening mid-chase) to time the reach on/off; exactness of the end polygon could be had by choosing the island's
   polygon by its true distance (closestPointOnPoly over the island: ~0.3 ms an island, not done).
 
+## ragfire3: Fire While Down on by default; lying, armed humanoids lift the torso and look at you (branch agent/ragfire3, 2026-11-28)
+
+His words (fb1127n): on by default; on its back raise the torso a bit and look at the player; on its sides turn the torso
+and neck to face him; every armed humanoid. Full notes and table: `RAGFIRE.md` section 4c.
+- `vr_agrunt_ragfire` 1 by default; row "Fire While Down" (no "(Experimental)").
+- New `ragactive::aimBody` (vr_ragactive.cpp): lying and aiming, its spine/chest bend and twist towards your eyes
+  (`vr_agrunt_ragfire_lift` 35 deg, `_torso` 0.6), its neck and head the rest (`_head` 0.8); not on its front (the head
+  alone), not staggering, held or swimming; eased with the aim. `ragdollaim` takes an optional `look` (QC: the target's
+  eyes). Its joints' motors are driven towards their (range-clamped) targets: left at rest the motors braked the springs
+  and the chest never rose. The stirring leaves those bones.
+- Measured (test 237, median): face off you on its back 122 -> 40 deg, sides 58-74 -> 14-20, front 142 -> 112; gun on
+  its back 8 -> 4, right side 28 -> 14, left side 26 -> 40 (its gun arm under it), all 28 -> 22; shots per 10 s down
+  5.46 -> 5.58. Test 237 extended: face per pose, checked within 45 deg on back and sides (33/0); its shots' median
+  limit 15 -> 18 (10-16 over this branch's builds, 14 with the turn off: 3-degree bins). `vr_agrunt_test_from N` starts
+  test 237 at a case. Strip: kit `scratch/fb1127n/ragfire3_strip.png`.
+- Balance: combat48 3 seeds, damage taken +1% (noise; no shoves there), arena no change; the knockdowns' own 3-8 shots
+  per 6 s down are the change.
 ## qc2cpp: our QuakeC compiled to C++ and built into the engine, proven identical (branch agent/qc2cpp, 2026-11-28)
 
 QuakeC stays the source (the switch waits for splitscreen: docs/vr-port/QC_TO_CPP.md section 5). FTEQCC's C++ backend

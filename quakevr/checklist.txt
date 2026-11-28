@@ -59,6 +59,8 @@ Flat-screen: with the procedural reload on, the nailgun shows no ammo button; N 
 Flat-screen: in the Reload Studio lock the super shotgun's and the revolver's keys after the break open / open: the gun is drawn broken open / swung out (the revolver's spent shells gone), as in a real reload. {test:flat_proc_reload}
 Flat-screen: in the Reload Studio lock the super nailgun's keys after the eject: the magazine is drawn out and the gun sits where a real reload holds it, the free hand at the pouch in the same place. {test:flat_proc_reload}
 Flat-screen: reload the super shotgun, the revolver, the thunderbolt and the nail pistol, then lock their take and carry keys in the Reload Studio: the hand holds the shells or magazine with the same wrist turn and fingers in both. {test:flat_proc_reload}
+Fire While Down is now on by default (VR Settings > Armed Grunts > Loadout, no longer "Experimental"): shove the revolver and nail pistol holders onto their backs; lying there they should lift the torso a little (a crunch) and turn their head to look at you while they aim and fire, then relax as they get up. Judge whether the lift is enough and whether it still looks like a struggling body. {test:agrunt_ragfire}
+Fire While Down on their sides and front: shove them sideways; on a side the torso should twist and the neck turn so the chest and face come round to you, the gun arm helped when it is on top. On their front only the head lifts to look (no roll onto the back). Tune with Debug > Tunables "Ragfire: Torso", "Ragfire: Torso Turn" and "Ragfire: Head". {test:agrunt_ragfire}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
