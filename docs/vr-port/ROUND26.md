@@ -4715,3 +4715,16 @@ match the connected controller type." Phase 2 of ctrlbind.
   menu: keyboard, then an Xbox pad).
 - **Open**: the VR panel is not interactive (no Setup Bindings in it); a gamepad's panel in a headset is not used (a headset
   shows its controllers). Splitscreen per-seat bindings stay in BACKLOG section 3.
+## questnext: next c75bf37c0 on his Quest for a test session (branch agent/questnext, 2026-11-28)
+
+- **Installed** (two rounds: ec9024430, then c75bf37c0 with the weapon wheel's bindings panel and bayonet mounts): the release
+  APK (`Android/release_apk.sh build`, check_apk 29/0), `install -r`; version code 1020006 unchanged (VERSION still 1.2.0-beta6;
+  `install -r` accepts an equal code, no bump). The engine says "1.2.0-beta6 build 15876 (c75bf37)". next's later 1c0ab9b3c
+  (the wheel's grenade entry) is not on the headset.
+- **Data synced** as Setup does (questinst2's sync, size then MD5, push to /data/local/tmp + mv, replaced files backed up
+  first): 205 files then 7 (the release-flavour progs.dat (-DQVR_NO_TESTS), gfx/vr/controllers and glyphs, the beast armour
+  and bayonet mount models, data/*.txt, rigs, scenarios); stamp quakevr/data_version.txt 1.2.0-beta5 -> 1.2.0-beta6.
+- **Saves**: 436 files (37 .sav plus configs) backed up with their headset MD5 before each round (the quest tree's
+  `scratch/qn_backup/`, `scratch/qn2_backup/`); after each launch all equal (bar the stamp, by design): nothing to restore.
+  `-unattended -noconfigwrite` launch: vrstart's first frame in 8.8 s, "game data: version 1.2.0-beta6, the app's", no
+  errors; force-stopped, Home in front, lock released. Scripts: the quest tree's `scratch/qn_*`, `scratch/qn2_*`.
