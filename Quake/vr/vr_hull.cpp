@@ -2567,7 +2567,7 @@ struct LoadTrees
     za::Atomic<int> count{0}; // (stored with release once an entry is filled)
 };
 
-LoadTrees loadTrees;
+LoadTrees loadTrees; // seat-shared: the map's hull trees (one map)
 
 // t's entry, if the load waits for it (any thread).
 LoadTree* loadTreeOf(const Tree* t)
@@ -3445,7 +3445,7 @@ float crouchSlowShare[crouchSlots]{};
 // low ceiling after he lets go.
 bool crouchFlat[crouchSlots]{};
 bool crouchFlatHeld[crouchSlots]{};
-bool crouchFlatProne[crouchSlots]{};
+bool crouchFlatProne[crouchSlots]{}; // seat-shared: the server's, by client slot
 // Lying down (vr_prone; ROUND24.md, "Lying down and crawling"): per client, whether he lies -- the lying box's own
 // slot: his box is then proneHeight tall (crouchTopNum, so every box above follows), and crouchBox keeps the crouched
 // box he gets up into -- and the crawl's slowing share (eased like the crouch's); cleared at each map's load.
@@ -3748,9 +3748,9 @@ namespace
 } // namespace
 namespace detail
 {
-float classWidth(int cls, float size, float quake)
+float classWidth(int klass, float size, float quake)
 {
-    const float v = monsterClasses[cls].width->value;
+    const float v = monsterClasses[klass].width->value;
     const float w = v < 0.f ? size : v; // -1: its own box's
     if(w <= 0.f)
     {
@@ -3778,14 +3778,14 @@ bool monsterWidth(const edict_t* ent, float& width, float& height, bool loading 
     {
         return false;
     }
-    const int cls = monsterClassOf(ent);
-    if(cls < 0)
+    const int klass = monsterClassOf(ent);
+    if(klass < 0)
     {
         return false;
     }
     float quake = 0.f;
     quakeHull(size, quake, height);
-    width = classWidth(cls, size, quake);
+    width = classWidth(klass, size, quake);
     return width > 0.f;
 }
 
@@ -3989,7 +3989,7 @@ void reportTree(const Tree& t, int rebounded)
 constexpr char diskMagic[4] = {'Q', 'V', 'R', 'H'};
 constexpr za::U32 diskVersion = 1;
 constexpr double diskMinMs = 25.0; // (was 250, the PC's: e1m1's small trees took 600 ms on a Quest 3 at every load; loadprof)
-bool writeEveryTree = false;       // setWriteEveryTree: every tree written however quick (set before the jobs are posted)
+bool writeEveryTree = false;       // seat-shared: the shipped cache's writer (one game folder); setWriteEveryTree: every tree written however quick (set before the jobs are posted)
 
 // The trees' compile version: BUMP IT whenever a change to the compile (growing, the units, speculate, merging, the
 // rebounding, their constants) could change the tree compiled for the same brushes and box. The disk folder is this,

@@ -179,13 +179,15 @@ double hintUntil = 0.0;     // realtime the hint shows until
 bool runAll = false;        // vr_scenario runall in progress
 bool runAllQuit = false;    // and the game quit after it
 int runAllFrames = 0;       // its frames since the current one was placed
+// seat-shared: the scenario runner's counts (a test's own, one at a time)
 int runAllCount = 0, runAllFailed = 0, runAllSkipped = 0;
-bool startNotInstalled = false; // the last start() failed only on an add-on not installed (runall: SKIP, not FAIL)
+bool startNotInstalled = false; // the last start() failed only on an add-on not installed (runall: SKIP, not FAIL) // seat-shared: the game install's notice
 float givenWeapon[2] = {-1.f, -1.f}; // per QC hand (0 off, 1 main): the weapon its give left there (-1: none given)
 double placedAt = 0.0;      // the server's time when the current one was placed
 // runall: each scene runs this long in game time; a hand given a weapon must still hold it then (it stays until let go).
 static constexpr double runAllHoldSeconds = 3.0;
 bool swapped = false;       // the config's write: the saved values swapped in (VR_ScenarioConfigWrite)
+// seat-shared: the test scenes' harness
 int slotsBefore = 0;        // an `mp` scene changed the client slots: how many there were before (0: not changed)
 
 [[nodiscard]] za::String dirPath()

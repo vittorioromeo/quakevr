@@ -141,6 +141,7 @@
 #include "vr_fontstyle.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_setup.hpp"
+#include "vr_seat.hpp"
 #include "vr_seated.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_ao.hpp"
@@ -2536,6 +2537,11 @@ extern "C" void VR_Init()
     bodytrack::registerCommands(); // vr_bodytrack_status, vr_bodytrack_stats
     dlightmap::registerCommands(); // vr_gl_world_dlmap_info
     seated::registerCommands();    // vr_seated_status, vr_crouch_toggle, vr_seated_height_now
+    seat::registerCommands();      // vr_seat_test (splitscreen seats: two seats' state kept apart)
+    seat::registerPlayCommands();  // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
+    seat::registerRenderCommands(); // vr_seat_render_test (each seat drawn in its tile)
+    seat::registerMenuCommands();   // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
+    seat::registerJoinCommands();   // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
     Cmd_AddCommand("vr_holster_zones_report", zones::report_f);
@@ -2805,6 +2811,14 @@ extern "C" void VR_BeginFrame()
         gearlights::frame(); // the gear lights eased (the side button: the view's, as the gadget is drawn)
         flashlight::flicks(); // the held torch turned over by a flick of the wrist (likewise)
         flatplay::frame(); // -flatscreenmode: its keys, and the settings the mode stands in for (before the hands are posed)
+        for(int s = 1; s < seat::maxSeats; s++) // splitscreen (split11): each controller seat's own flat-play keys and commands
+        {
+            if(seat::plays(s))
+            {
+                const seat::Scope in(seat::at(s));
+                flatplay::seatFrame();
+            }
+        }
         ragtool::clientFrame(); // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)

@@ -25,8 +25,8 @@ static struct { // QVR: R_WorldLitTextures' last inputs (questperf: the second e
 	int			checkcap;
 	int			hits, misses, checked, bad;
 	double		spheres_n, visleaves, touched, surftests; // the walks' sums (vr_gl_world_lit_stats)
-} r_litreuse;
-static int r_world_littexcap;
+} r_litreuse; // seat-shared: the renderer's lit-world reuse stats
+static int r_world_littexcap; // seat-shared: the renderer's lit texture's size
 #define LITGRID_DIM		32	// QVR: the lit walk's grid: cells an axis at most
 #define LITGRID_SPAN	64	// a leaf whose box covers more cells: tested by every walk (big)
 #define LITGRID_CELL	64.f	// the smallest cell's side
@@ -44,7 +44,7 @@ static struct { // QVR: R_WorldLitGridWalk's grid of the leaves' boxes (questper
 	int			*stamp;			// a leaf's last walk (each leaf tested once a walk)
 	int			stampcap;
 	int			walk;
-} r_litgrid;
+} r_litgrid; // seat-shared: the renderer's leaf grid (scratch)
 static float (*r_litleafbox)[6];	// each leaf's (leafs[i + 1]) box round its surfaces' (mins, maxs; empty: mins > maxs)
 static int r_litleafcount, r_litleafcap;
 static int *r_litsurftex;			// each world surface's lit command (its texture's index; -1: not split)

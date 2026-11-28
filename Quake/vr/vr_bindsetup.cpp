@@ -7,6 +7,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_main.hpp"
 #include "vr_menuui.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
@@ -22,9 +23,6 @@
 
 extern "C" {
 extern float m_mousex, m_mousey;   // menu.c: the mouse (the laser) in menu coordinates
-extern qboolean keydown[MAX_KEYS]; // keys.c
-extern char* keybindings[MAX_KEYS]; // keys.c
-extern qboolean joy_altmodifier_pressed; // in_sdl.c: a gamepad's alt layer button held (+altmodifier)
 int Key_StringToKeynum(const char* str);
 void M_Menu_Keys_f(void);
 }
@@ -205,8 +203,8 @@ struct ImagePic
 };
 
 constexpr int maxPics = 192;
-ImagePic pics[maxPics]; // (fixed: the texture manager keeps each pic's address)
-int picCount = 0;
+ImagePic pics[maxPics]; // (fixed: the texture manager keeps each pic's address) // seat-shared: the pictures loaded (a texture cache)
+int picCount = 0; // seat-shared: the pictures loaded
 
 [[nodiscard]] qpic_t* imagePic(const char* path, float* aspect = nullptr)
 {
@@ -298,12 +296,12 @@ struct Action
             }
         }
     }
-    return keybindings[key] ? keybindings[key] : "";
+    return Key_Seat()->bindings[key] ? Key_Seat()->bindings[key] : "";
 }
 
 [[nodiscard]] const char* bindingOf(int key)
 {
-    return bindingOf(key, shownModel());
+    return bindingOf(key, shownModel()); // (split21: the current seat's binds and flat keys: the seat whose screen it is)
 }
 
 void setKey(int key, const char* command)
@@ -312,6 +310,7 @@ void setKey(int key, const char* command)
     {
         return;
     }
+    seat::bindsEdited(); // (split20: a seat 2-4's are then its own, saved; split21: its flat keys too)
     if(flatPad(shownModel()))
     {
         if(cvar_t* flat = flatKeyNamed(command))
@@ -328,6 +327,7 @@ void setKey(int key, const char* command)
         }
     }
     Key_SetBinding(key, command && command[0] ? command : nullptr);
+    seat::bindsEdited();
 }
 
 void swapKeys(int a, int b)
@@ -461,16 +461,35 @@ struct Screen
     int listRows{0};
     // the buttons
     Rect resetButton, backButton, prevModel, nextModel;
+    // split20: opened from a seat 2-4's own menu (openInSeat): drawn in its tile, driven by its pad, Back returns there
+    bool inSeat{false};
 };
 
-Screen screen;
+// split20: each seat's (seat::Part::BindSetup): the seat that opens the screen edits its own bindings (Key_Seat), its
+// own pad's picture; seat 1's is the full menu's (m_bindsetup), a seat 2-4's its seat menu's page.
+[[nodiscard]] Screen& scr()
+{
+    return seat::part<Screen>(seat::current(), seat::Part::BindSetup);
+}
+
+// The mouse (the laser) points only on seat 1's screen: seats 2-4 have a pad alone.
+[[nodiscard]] bool pointerOn()
+{
+    return seat::current().index == 0 && menuui::pointerOn(true); // (menuui's: unqualified, this one called itself forever)
+}
+
+// The mouse's buttons and Shift are seat 1's keys.
+[[nodiscard]] bool hostDown(int key)
+{
+    return Key_SeatOf(0)->down[key] != 0;
+}
 
 // (panelButtons' model while it reads a panel's buttons: their binds in its context, not the screen's)
-Model panelModel{Model::Count};
+Model panelModel{Model::Count}; // seat-shared: set and cleared within one panelButtons call
 
 Model shownModel()
 {
-    return panelModel != Model::Count ? panelModel : screen.shown;
+    return panelModel != Model::Count ? panelModel : scr().shown;
 }
 
 constexpr float rowHeight = 10.f; // the action list's rows (menu y)
@@ -478,41 +497,47 @@ constexpr float labelHeight = 19.f; // two lines: the button's name, its action
 
 void buildSlots()
 {
-    screen.slots.clear();
-    const Art art = info(screen.shown).art;
+    scr().slots.clear();
+    const Art art = info(scr().shown).art;
     for(const ArtButton& a : artButtons)
     {
         if(a.art == art)
         {
-            screen.slots.pushBack({&a, keyFor(a.pic, a.btn)});
+            scr().slots.pushBack({&a, keyFor(a.pic, a.btn)});
         }
     }
-    screen.cursor = 0;
-    screen.picked = screen.pressed = -1;
-    screen.listOpen = false;
+    scr().cursor = 0;
+    scr().picked = scr().pressed = -1;
+    scr().listOpen = false;
 }
 
 void addAction(const char* command, const char* name)
 {
-    for(const Action& a : screen.actions)
+    for(const Action& a : scr().actions)
     {
         if(a.command == command)
         {
             return;
         }
     }
-    screen.actions.pushBack({za::String{command}, za::String{name && name[0] ? name : command}});
+    scr().actions.pushBack({za::String{command}, za::String{name && name[0] ? name : command}});
 }
 
 void buildActions()
 {
-    screen.actions.clear();
-    screen.actions.pushBack({za::String{}, za::String{"(nothing)"}});
+    scr().actions.clear();
+    scr().actions.pushBack({za::String{}, za::String{"(nothing)"}});
     M_Keys_EachAction(addAction);
     // A gamepad's flat-screen actions (padflat): the flat keys, listed with a gamepad shown (refilter).
     for(int i = 0; i < VR_FlatKeyCount(); i++)
     {
         addAction(VR_FlatKeyCvarName(i), VR_FlatKeyLabel(i));
+    }
+    int padCount = 0; // split20: a controller seat's flat-play layout's actions by their names (seat::padLayout)
+    const seat::PadAction* layout = seat::padLayout(padCount);
+    for(int i = 0; i < padCount; i++)
+    {
+        addAction(layout[i].command, layout[i].label);
     }
 }
 
@@ -522,7 +547,7 @@ void buildActions()
     {
         return "(nothing)";
     }
-    for(const Action& a : screen.actions)
+    for(const Action& a : scr().actions)
     {
         if(a.command == binding)
         {
@@ -534,21 +559,21 @@ void buildActions()
 
 void swapSlots(int a, int b)
 {
-    if(a < 0 || b < 0 || a >= static_cast<int>(screen.slots.size()) || b >= static_cast<int>(screen.slots.size()) ||
-        a == b || screen.slots[a].key < 0 || screen.slots[b].key < 0)
+    if(a < 0 || b < 0 || a >= static_cast<int>(scr().slots.size()) || b >= static_cast<int>(scr().slots.size()) ||
+        a == b || scr().slots[a].key < 0 || scr().slots[b].key < 0)
     {
         menuui::uiSound(menuui::UiSound::Deny);
         return;
     }
-    swapKeys(screen.slots[a].key, screen.slots[b].key);
-    Con_DPrintf("bindsetup: %s and %s swapped\n", Key_KeynumToString(screen.slots[a].key),
-        Key_KeynumToString(screen.slots[b].key));
+    swapKeys(scr().slots[a].key, scr().slots[b].key);
+    Con_DPrintf("bindsetup: %s and %s swapped\n", Key_KeynumToString(scr().slots[a].key),
+        Key_KeynumToString(scr().slots[b].key));
     menuui::uiSound(menuui::UiSound::Adjust);
 }
 
 void resetSlots()
 {
-    for(const Slot& s : screen.slots)
+    for(const Slot& s : scr().slots)
     {
         if(s.key >= 0)
         {
@@ -556,7 +581,7 @@ void resetSlots()
             Key_SetBinding(s.key, d.empty() ? nullptr : d.cStr());
         }
     }
-    if(flatPad(screen.shown))
+    if(flatPad(scr().shown))
     {
         flatplay::resetPadKeys(); // (and every flat key's gamepad button its default's: padflat)
     }
@@ -564,72 +589,77 @@ void resetSlots()
 
 void refilter()
 {
-    screen.filtered.clear();
-    const bool pad = flatPad(screen.shown);
-    for(int i = 0; i < static_cast<int>(screen.actions.size()); i++)
+    scr().filtered.clear();
+    const bool pad = flatPad(scr().shown);
+    for(int i = 0; i < static_cast<int>(scr().actions.size()); i++)
     {
-        if(!pad && flatKeyNamed(screen.actions[i].command.cStr()))
+        if(!pad && flatKeyNamed(scr().actions[i].command.cStr()))
         {
             continue; // (the flat keys: a gamepad's in flat play only)
         }
-        if(!screen.search[0] || q_strcasestr(screen.actions[i].name.cStr(), screen.search) ||
-            q_strcasestr(screen.actions[i].command.cStr(), screen.search))
+        if(!scr().search[0] || q_strcasestr(scr().actions[i].name.cStr(), scr().search) ||
+            q_strcasestr(scr().actions[i].command.cStr(), scr().search))
         {
-            screen.filtered.pushBack(i);
+            scr().filtered.pushBack(i);
         }
     }
-    screen.listCursor = za::min(screen.listCursor, za::max(0, static_cast<int>(screen.filtered.size()) - 1));
+    scr().listCursor = za::min(scr().listCursor, za::max(0, static_cast<int>(scr().filtered.size()) - 1));
 }
 
 void openList(int slot)
 {
-    if(slot < 0 || slot >= static_cast<int>(screen.slots.size()) || screen.slots[slot].key < 0)
+    if(slot < 0 || slot >= static_cast<int>(scr().slots.size()) || scr().slots[slot].key < 0)
     {
         menuui::uiSound(menuui::UiSound::Deny);
         return;
     }
-    screen.listOpen = true;
-    screen.listSlot = slot;
-    screen.search[0] = 0;
-    screen.listCursor = 0;
+    scr().listOpen = true;
+    scr().listSlot = slot;
+    scr().search[0] = 0;
+    scr().listCursor = 0;
     refilter();
-    const char* b = bindingOf(screen.slots[slot].key);
-    for(int i = 0; i < static_cast<int>(screen.filtered.size()); i++)
+    const char* b = bindingOf(scr().slots[slot].key);
+    for(int i = 0; i < static_cast<int>(scr().filtered.size()); i++)
     {
-        if(screen.actions[screen.filtered[i]].command == b)
+        if(scr().actions[scr().filtered[i]].command == b)
         {
-            screen.listCursor = i;
+            scr().listCursor = i;
         }
     }
-    screen.listScroll = za::max(0, screen.listCursor - 4);
+    scr().listScroll = za::max(0, scr().listCursor - 4);
     menuui::uiSound(menuui::UiSound::Select);
 }
 
 void pickAction(int filteredIndex)
 {
-    if(filteredIndex >= 0 && filteredIndex < static_cast<int>(screen.filtered.size()) && screen.listSlot >= 0)
+    if(filteredIndex >= 0 && filteredIndex < static_cast<int>(scr().filtered.size()) && scr().listSlot >= 0)
     {
-        setKey(screen.slots[screen.listSlot].key, screen.actions[screen.filtered[filteredIndex]].command.cStr());
+        setKey(scr().slots[scr().listSlot].key, scr().actions[scr().filtered[filteredIndex]].command.cStr());
         menuui::uiSound(menuui::UiSound::Adjust);
     }
-    screen.listOpen = false;
+    scr().listOpen = false;
 }
 
 void leave()
 {
-    screen.listOpen = false;
-    menuui::openMenu(screen.from);
+    scr().listOpen = false;
+    if(scr().inSeat)
+    {
+        scr().inSeat = false; // (the seat menu sees it shut: seatKey's false)
+        return;
+    }
+    menuui::openMenu(scr().from);
 }
 
 void stepModel(int dir)
 {
-    int m = static_cast<int>(screen.shown);
+    int m = static_cast<int>(scr().shown);
     do
     {
         m = (m + dir + static_cast<int>(Model::Count)) % static_cast<int>(Model::Count);
     } while(m == static_cast<int>(Model::Keyboard));
-    screen.shown = static_cast<Model>(m);
-    screen.forced = true;
+    scr().shown = static_cast<Model>(m);
+    scr().forced = true;
     buildSlots();
     menuui::uiSound(menuui::UiSound::Move);
 }
@@ -638,29 +668,29 @@ void stepModel(int dir)
 // (a click): a drag swaps the two buttons' bindings, a click opens the action list.
 void release(int target)
 {
-    const int from = screen.pressed;
-    const bool drag = screen.dragging;
-    screen.pressed = -1;
-    screen.dragging = false;
+    const int from = scr().pressed;
+    const bool drag = scr().dragging;
+    scr().pressed = -1;
+    scr().dragging = false;
     if(from < 0)
     {
         return;
     }
     if(!drag)
     {
-        screen.cursor = from;
+        scr().cursor = from;
         openList(from);
     }
     else if(target >= 0 && target != from)
     {
-        screen.cursor = target;
+        scr().cursor = target;
         swapSlots(from, target);
     }
 }
 
 [[nodiscard]] int labelAt(float x, float y)
 {
-    for(const Label& l : screen.labels)
+    for(const Label& l : scr().labels)
     {
         if(x >= l.x0 && x < l.x1 && y >= l.y0 && y < l.y1)
         {
@@ -774,9 +804,9 @@ void placeColumn(za::Vector<Label>& column, float top, float bottom)
 
 void layoutAndDrawPictures(float left, float top, float width, float bottom, float k)
 {
-    screen.labels.clear();
-    const bool vr = info(screen.shown).vr;
-    const char* file = artFiles[static_cast<int>(info(screen.shown).art)];
+    scr().labels.clear();
+    const bool vr = info(scr().shown).vr;
+    const char* file = artFiles[static_cast<int>(info(scr().shown).art)];
     const float areaH = bottom - top;
     za::Vector<Label> columns[2];
 
@@ -804,9 +834,9 @@ void layoutAndDrawPictures(float left, float top, float width, float bottom, flo
         {
             fill(picX[p], y, picW, h, 0.2f, 0.2f, 0.2f, 0.5f);
         }
-        for(int i = 0; i < static_cast<int>(screen.slots.size()); i++)
+        for(int i = 0; i < static_cast<int>(scr().slots.size()); i++)
         {
-            const ArtButton& a = *screen.slots[i].art;
+            const ArtButton& a = *scr().slots[i].art;
             if(vr && (a.pic == Pic::Left) != (p == 0))
             {
                 continue;
@@ -826,28 +856,28 @@ void layoutAndDrawPictures(float left, float top, float width, float bottom, flo
         {
             l.x0 = c == 0 ? left : left + width - colW;
             l.x1 = l.x0 + colW;
-            screen.labels.pushBack(l);
+            scr().labels.pushBack(l);
         }
     }
 }
 
 void drawLabels()
 {
-    const bool pointer = menuui::pointerOn(true);
+    const bool pointer = pointerOn();
     const int hover = pointer ? labelAt(m_mousex, m_mousey) : -1;
-    for(const Label& l : screen.labels)
+    for(const Label& l : scr().labels)
     {
-        const Slot& s = screen.slots[l.slot];
-        const bool selected = l.slot == screen.cursor && !pointer;
-        const bool hot = l.slot == hover || selected || l.slot == screen.picked;
-        const bool target = screen.dragging && l.slot == hover && l.slot != screen.pressed;
+        const Slot& s = scr().slots[l.slot];
+        const bool selected = l.slot == scr().cursor && !pointer;
+        const bool hot = l.slot == hover || selected || l.slot == scr().picked;
+        const bool target = scr().dragging && l.slot == hover && l.slot != scr().pressed;
         // the leader line, from the box's inner edge to the button
         const float ex = l.leftSide ? l.x1 : l.x0, ey = (l.y0 + l.y1) * 0.5f;
         line(ex, ey, l.ax, l.ay, 0.85f, 0.55f, 0.3f, hot ? 0.95f : 0.55f);
         fill(l.ax - 1.5f, l.ay - 1.5f, 3.f, 3.f, 1.f, 0.7f, 0.35f, 1.f);
         // the box
         fill(l.x0, l.y0, l.x1 - l.x0, l.y1 - l.y0, 0.05f, 0.04f, 0.04f, 0.82f);
-        if(target || l.slot == screen.picked)
+        if(target || l.slot == scr().picked)
         {
             fill(l.x0, l.y0, l.x1 - l.x0, l.y1 - l.y0, 0.9f, 0.5f, 0.15f, 0.35f);
         }
@@ -868,9 +898,9 @@ void drawLabels()
         M_PrintWhiteEx(static_cast<int>(tx), static_cast<int>(l.y0 + 10.f), 7, buf);
     }
     // a label being dragged follows the pointer
-    if(screen.dragging && screen.pressed >= 0)
+    if(scr().dragging && scr().pressed >= 0)
     {
-        const Slot& s = screen.slots[screen.pressed];
+        const Slot& s = scr().slots[scr().pressed];
         const char* action = actionName(bindingOf(s.key));
         const float w = static_cast<float>(ZA_STRLEN(action)) * 7.f + 8.f;
         fill(m_mousex + 6.f, m_mousey + 4.f, w, 11.f, 0.9f, 0.5f, 0.15f, 0.85f);
@@ -880,41 +910,41 @@ void drawLabels()
 
 void drawList(float left, float top, float width, float bottom)
 {
-    if(!screen.listOpen || screen.listSlot < 0)
+    if(!scr().listOpen || scr().listSlot < 0)
     {
         return;
     }
-    const Slot& s = screen.slots[screen.listSlot];
+    const Slot& s = scr().slots[scr().listSlot];
     const float w = za::min(width - 40.f, 300.f);
     const float x0 = left + (width - w) * 0.5f;
-    screen.listRows = za::max(4, static_cast<int>((bottom - top - 60.f) / rowHeight));
-    screen.listRows = za::min(screen.listRows, 16);
-    const float h = 34.f + screen.listRows * rowHeight;
+    scr().listRows = za::max(4, static_cast<int>((bottom - top - 60.f) / rowHeight));
+    scr().listRows = za::min(scr().listRows, 16);
+    const float h = 34.f + scr().listRows * rowHeight;
     const float y0 = top + (bottom - top - h) * 0.5f;
-    screen.listBox = {x0, y0, x0 + w, y0 + h};
+    scr().listBox = {x0, y0, x0 + w, y0 + h};
     fill(x0, y0, w, h, 0.04f, 0.03f, 0.03f, 0.95f);
-    frame(screen.listBox, 1.f, 0.65f, 0.3f, 1.f);
+    frame(scr().listBox, 1.f, 0.65f, 0.3f, 1.f);
     char buf[96];
     q_snprintf(buf, sizeof(buf), "%s: pick an action", s.art->name);
     printCentred(x0 + w * 0.5f, y0 + 4.f, buf, true);
-    q_snprintf(buf, sizeof(buf), "Search: %s%s", screen.search, (static_cast<int>(realtime * 4.0) & 1) ? "_" : " ");
+    q_snprintf(buf, sizeof(buf), "Search: %s%s", scr().search, (static_cast<int>(realtime * 4.0) & 1) ? "_" : " ");
     M_Print(static_cast<int>(x0 + 6.f), static_cast<int>(y0 + 16.f), buf);
-    screen.listRowsTop = y0 + 28.f;
-    const int n = static_cast<int>(screen.filtered.size());
-    screen.listScroll = za::max(0, za::min(screen.listScroll, n - screen.listRows));
-    const bool pointer = menuui::pointerOn(true);
+    scr().listRowsTop = y0 + 28.f;
+    const int n = static_cast<int>(scr().filtered.size());
+    scr().listScroll = za::max(0, za::min(scr().listScroll, n - scr().listRows));
+    const bool pointer = pointerOn();
     const char* current = bindingOf(s.key);
-    for(int r = 0; r < screen.listRows && screen.listScroll + r < n; r++)
+    for(int r = 0; r < scr().listRows && scr().listScroll + r < n; r++)
     {
-        const int i = screen.listScroll + r;
-        const Action& a = screen.actions[screen.filtered[i]];
-        const float y = screen.listRowsTop + r * rowHeight;
+        const int i = scr().listScroll + r;
+        const Action& a = scr().actions[scr().filtered[i]];
+        const float y = scr().listRowsTop + r * rowHeight;
         const bool hovered = pointer && m_mousex >= x0 && m_mousex < x0 + w && m_mousey >= y && m_mousey < y + rowHeight;
         if(hovered)
         {
-            screen.listCursor = i;
+            scr().listCursor = i;
         }
-        if(i == screen.listCursor)
+        if(i == scr().listCursor)
         {
             menuui::drawListHighlight(x0 + 2.f, x0 + w - 2.f, static_cast<int>(y + 1.f));
         }
@@ -927,16 +957,16 @@ void drawList(float left, float top, float width, float bottom)
     }
     if(n == 0)
     {
-        M_Print(static_cast<int>(x0 + 18.f), static_cast<int>(screen.listRowsTop + 1.f), "No action matches");
+        M_Print(static_cast<int>(x0 + 18.f), static_cast<int>(scr().listRowsTop + 1.f), "No action matches");
     }
 }
 
 // The labels in the keys' order: a column top to bottom, then the other.
 [[nodiscard]] int labelIndex(int slot)
 {
-    for(int i = 0; i < static_cast<int>(screen.labels.size()); i++)
+    for(int i = 0; i < static_cast<int>(scr().labels.size()); i++)
     {
-        if(screen.labels[i].slot == slot)
+        if(scr().labels[i].slot == slot)
         {
             return i;
         }
@@ -946,17 +976,17 @@ void drawList(float left, float top, float width, float bottom)
 
 void moveCursor(int key)
 {
-    const int n = static_cast<int>(screen.labels.size());
+    const int n = static_cast<int>(scr().labels.size());
     if(n == 0)
     {
         return;
     }
-    const Label& at = screen.labels[labelIndex(screen.cursor)];
+    const Label& at = scr().labels[labelIndex(scr().cursor)];
     int best = -1;
     float bestScore = 1e9f;
     for(int i = 0; i < n; i++)
     {
-        const Label& l = screen.labels[i];
+        const Label& l = scr().labels[i];
         if(l.slot == at.slot)
         {
             continue;
@@ -974,7 +1004,7 @@ void moveCursor(int key)
     }
     if(best >= 0)
     {
-        screen.cursor = best;
+        scr().cursor = best;
         menuui::uiSound(menuui::UiSound::Move);
     }
 }
@@ -1007,27 +1037,27 @@ void menu_f()
 
 void print_f()
 {
-    Model m = screen.shown;
+    Model m = scr().shown;
     if(Cmd_Argc() > 1 && !modelFromArgs(1, m))
     {
         Con_Printf("vr_bindsetup_print [model]: unknown model\n");
         return;
     }
-    const Model keep = screen.shown;
-    screen.shown = m;
+    const Model keep = scr().shown;
+    scr().shown = m;
     buildSlots();
-    if(screen.actions.empty())
+    if(scr().actions.empty())
     {
         buildActions();
     }
     Con_Printf("bindsetup: %s (%s), detected %s\n", info(m).name, info(m).id, info(detect()).id);
-    for(const Slot& s : screen.slots)
+    for(const Slot& s : scr().slots)
     {
         const char* side = s.art->pic == Pic::Left ? "left " : s.art->pic == Pic::Right ? "right " : "";
         Con_Printf("  %s%s: %s = \"%s\" (%s)\n", side, s.art->name, s.key >= 0 ? Key_KeynumToString(s.key) : "-",
             bindingOf(s.key), s.key >= 0 ? actionName(bindingOf(s.key)) : "the menu");
     }
-    screen.shown = keep;
+    scr().shown = keep;
     buildSlots();
 }
 
@@ -1189,17 +1219,17 @@ void padTest_f()
     check(flatplay::active() && VR_FlatKeyOwned(K_BBUTTON) && VR_FlatKeyOwned(K_XBUTTON_ALT) && !VR_FlatKeyOwned(K_ABUTTON),
         "flat play owns B and X (alt), not A (jump's bind)");
     check(!ZA_STRCMP(defaultBinding(K_BACK).cStr(), "+altmodifier"), "Back's shipped bind: +altmodifier");
-    joy_altmodifier_pressed = true; // (Back held: its bind's +altmodifier)
+    Key_Seat()->altmodifier = true; // (Back held: its bind's +altmodifier)
     Key_Event(K_XBUTTON, true);
-    const bool altDown = keydown[K_XBUTTON_ALT] && !keydown[K_XBUTTON] && flatplay::keyHeld(vr_flat_key_ammo) &&
+    const bool altDown = Key_Seat()->down[K_XBUTTON_ALT] && !Key_Seat()->down[K_XBUTTON] && flatplay::keyHeld(vr_flat_key_ammo) &&
                          !flatplay::keyHeld(vr_flat_key_reload);
-    joy_altmodifier_pressed = false; // (Back let go first)
+    Key_Seat()->altmodifier = false; // (Back let go first)
     Key_Event(K_XBUTTON, false);
-    check(altDown && !keydown[K_XBUTTON_ALT] && !keydown[K_XBUTTON], "Back held: X is next ammo (X alt), let go after Back: released");
+    check(altDown && !Key_Seat()->down[K_XBUTTON_ALT] && !Key_Seat()->down[K_XBUTTON], "Back held: X is next ammo (X alt), let go after Back: released");
     Key_Event(K_XBUTTON, true);
-    const bool plain = keydown[K_XBUTTON] && flatplay::keyHeld(vr_flat_key_reload);
+    const bool plain = Key_Seat()->down[K_XBUTTON] && flatplay::keyHeld(vr_flat_key_reload);
     Key_Event(K_XBUTTON, false);
-    check(plain && !keydown[K_XBUTTON], "X alone: reload");
+    check(plain && !Key_Seat()->down[K_XBUTTON], "X alone: reload");
     // 4. An older config: a flat key of its own without a button gets its default's; one whose button another has not.
     Cvar_SetQuick(&vr_flat_key_reload, "r t");
     Cvar_SetQuick(&vr_flat_key_grenade, "g");
@@ -1222,7 +1252,7 @@ void padTest_f()
         Cvar_SetQuick(c, c->default_string);
     }
     // 5. The Controller Bindings screen and the pad's reminder panel name the flat actions.
-    if(screen.actions.empty())
+    if(scr().actions.empty())
     {
         buildActions();
     }
@@ -1237,7 +1267,7 @@ void padTest_f()
         jump = jump || !ZA_STRCMP(buttons[i].action, "Jump / swim up");
     }
     check(crouch && wheel && jump, va("xboxone panel: Crouch / slide %d, Cycle right hand %d, Jump %d", crouch, wheel, jump));
-    check(!ZA_STRCMP(bindingOf(K_BBUTTON, Model::Quest3), keybindings[K_BBUTTON] ? keybindings[K_BBUTTON] : ""),
+    check(!ZA_STRCMP(bindingOf(K_BBUTTON, Model::Quest3), Key_Seat()->bindings[K_BBUTTON] ? Key_Seat()->bindings[K_BBUTTON] : ""),
         "quest3: B shows its bind (a headset's)");
     flatSaved.restore();
     t.verdict("flat_pad_test");
@@ -1255,7 +1285,7 @@ struct MenuPadTest
     int target{-1}; // B's slot
     int cursorWas{-1};
 };
-MenuPadTest menuPadTest;
+MenuPadTest menuPadTest; // seat-shared: a test's own state
 
 void menuPadCheck(bool ok, const char* what)
 {
@@ -1306,9 +1336,9 @@ void menuPadStep()
             {
                 menuPadCheck(menuui::padCursor(px, py) && m_mousex > t.startX + 4.f,
                     va("the stick moved it right: menu x %.0f -> %.0f, shown %d", t.startX, m_mousex, menuui::padCursor(px, py)));
-                for(int i = 0; i < static_cast<int>(screen.slots.size()); i++)
+                for(int i = 0; i < static_cast<int>(scr().slots.size()); i++)
                 {
-                    t.target = screen.slots[i].art->btn == Btn::B ? i : t.target;
+                    t.target = scr().slots[i].art->btn == Btn::B ? i : t.target;
                 }
                 t.stage = 3;
                 t.frames = 0;
@@ -1317,7 +1347,7 @@ void menuPadStep()
         case 3: // steered onto B's label
         {
             const Label* goal = nullptr;
-            for(const Label& l : screen.labels)
+            for(const Label& l : scr().labels)
             {
                 goal = l.slot == t.target ? &l : goal;
             }
@@ -1361,10 +1391,10 @@ void menuPadStep()
             break;
         }
         case 6:
-            menuPadCheck(screen.listOpen && screen.listSlot == t.target && !keydown[K_MOUSE1],
-                va("A clicked B's label: its action list opens (open %d, slot %d)", screen.listOpen, screen.listSlot));
-            screen.listOpen = false;
-            t.cursorWas = screen.cursor;
+            menuPadCheck(scr().listOpen && scr().listSlot == t.target && !Key_Seat()->down[K_MOUSE1],
+                va("A clicked B's label: its action list opens (open %d, slot %d)", scr().listOpen, scr().listSlot));
+            scr().listOpen = false;
+            t.cursorWas = scr().cursor;
             {
                 const int k = VR_MenuPadKey(K_DPAD_DOWN, 1); // (the d-pad: discrete, as in_sdl.c sends it)
                 Key_Event(k, true);
@@ -1373,8 +1403,8 @@ void menuPadStep()
             t.stage = 7;
             break;
         case 7:
-            menuPadCheck(screen.cursor != t.cursorWas && !menuui::padCursor(px, py),
-                va("the d-pad steps the labels (%d -> %d) and hides the cursor", t.cursorWas, screen.cursor));
+            menuPadCheck(scr().cursor != t.cursorWas && !menuui::padCursor(px, py),
+                va("the d-pad steps the labels (%d -> %d) and hides the cursor", t.cursorWas, scr().cursor));
             t.stage = 99;
             break;
         default:
@@ -1397,18 +1427,18 @@ void bindTest_f()
     za::String saved[sizeof(keys) / sizeof(keys[0])];
     for(int i = 0; i < static_cast<int>(sizeof(keys) / sizeof(keys[0])); i++)
     {
-        saved[i] = keybindings[keys[i]] ? keybindings[keys[i]] : "";
+        saved[i] = Key_Seat()->bindings[keys[i]] ? Key_Seat()->bindings[keys[i]] : "";
     }
     const FlatKeysSaved flatSaved;
     const float swapWas = vr_button_swap.value;
     Cvar_SetValueQuick(&vr_button_swap, 0.f);
-    const Model keep = screen.shown;
+    const Model keep = scr().shown;
     buildActions();
 
     auto slotOf = [&](Pic pic, Btn b) {
-        for(int i = 0; i < static_cast<int>(screen.slots.size()); i++)
+        for(int i = 0; i < static_cast<int>(scr().slots.size()); i++)
         {
-            if(screen.slots[i].art->pic == pic && screen.slots[i].art->btn == b)
+            if(scr().slots[i].art->pic == pic && scr().slots[i].art->btn == b)
             {
                 return i;
             }
@@ -1416,35 +1446,35 @@ void bindTest_f()
         return -1;
     };
     // the Quest 3: the right trigger dragged onto A swaps their bindings
-    screen.shown = Model::Quest3;
+    scr().shown = Model::Quest3;
     buildSlots();
     Key_SetBinding(K_RTRIGGER, "+attack");
     Key_SetBinding(K_ABUTTON, "+jump");
     const int trig = slotOf(Pic::Right, Btn::Trigger), a = slotOf(Pic::Right, Btn::Primary);
-    check(trig >= 0 && a >= 0 && screen.slots[trig].key == K_RTRIGGER && screen.slots[a].key == K_ABUTTON,
+    check(trig >= 0 && a >= 0 && scr().slots[trig].key == K_RTRIGGER && scr().slots[a].key == K_ABUTTON,
         "quest3: right trigger and A are RTRIGGER and ABUTTON");
-    screen.pressed = trig;
-    screen.dragging = true;
+    scr().pressed = trig;
+    scr().dragging = true;
     release(a);
     check(!ZA_STRCMP(bindingOf(K_RTRIGGER), "+jump") && !ZA_STRCMP(bindingOf(K_ABUTTON), "+attack"),
         "drag trigger onto A: swapped");
     // a click opens the list; picking an action binds it
     const int stick = slotOf(Pic::Right, Btn::Stick);
-    screen.pressed = stick;
-    screen.dragging = false;
+    scr().pressed = stick;
+    scr().dragging = false;
     release(stick);
-    check(screen.listOpen && screen.listSlot == stick, "click: the action list opens");
-    q_strlcpy(screen.search, "Next weapon", sizeof(screen.search));
+    check(scr().listOpen && scr().listSlot == stick, "click: the action list opens");
+    q_strlcpy(scr().search, "Next weapon", sizeof(scr().search));
     refilter();
-    check(!screen.filtered.empty(), "search: Next weapon found");
-    if(!screen.filtered.empty())
+    check(!scr().filtered.empty(), "search: Next weapon found");
+    if(!scr().filtered.empty())
     {
         pickAction(0);
     }
-    check(!ZA_STRCMP(bindingOf(K_RTHUMB), "impulse 10") && !screen.listOpen, "list pick: RTHUMB is impulse 10");
+    check(!ZA_STRCMP(bindingOf(K_RTHUMB), "impulse 10") && !scr().listOpen, "list pick: RTHUMB is impulse 10");
     // the list has the VR actions (bindlist.lst) and Quake's
     bool grab = false, attack = false;
-    for(const Action& act : screen.actions)
+    for(const Action& act : scr().actions)
     {
         grab = grab || act.command == "+grabmain";
         attack = attack || act.command == "+attack";
@@ -1452,7 +1482,7 @@ void bindTest_f()
     check(grab && attack, "the actions list has +grabmain and +attack");
     // the menu button is fixed
     const int menu = slotOf(Pic::Left, Btn::Menu);
-    check(menu >= 0 && screen.slots[menu].key < 0, "the left menu button is fixed");
+    check(menu >= 0 && scr().slots[menu].key < 0, "the left menu button is fixed");
     // Reset to Defaults: vr_bindings.cfg's
     resetSlots();
     check(!ZA_STRCMP(bindingOf(K_RTRIGGER), "+attack") && !ZA_STRCMP(bindingOf(K_ABUTTON), "+jump") &&
@@ -1461,10 +1491,10 @@ void bindTest_f()
     // Swap Face Buttons: A sends XBUTTON
     Cvar_SetValueQuick(&vr_button_swap, 1.f);
     buildSlots();
-    check(screen.slots[slotOf(Pic::Right, Btn::Primary)].key == K_XBUTTON, "button swap: A's key is XBUTTON");
+    check(scr().slots[slotOf(Pic::Right, Btn::Primary)].key == K_XBUTTON, "button swap: A's key is XBUTTON");
     Cvar_SetValueQuick(&vr_button_swap, 0.f);
     // a gamepad (padflat): its buttons' flat actions (the flat keys' gamepad buttons): X onto B swaps them, then reset
-    screen.shown = Model::XboxOne;
+    scr().shown = Model::XboxOne;
     buildSlots();
     resetSlots();
     check(!ZA_STRCMP(bindingOf(K_XBUTTON), "vr_flat_key_reload") && !ZA_STRCMP(bindingOf(K_BBUTTON), "vr_flat_key_crouch"),
@@ -1473,7 +1503,7 @@ void bindTest_f()
     check(!ZA_STRCMP(bindingOf(K_XBUTTON), "vr_flat_key_crouch") && !ZA_STRCMP(bindingOf(K_BBUTTON), "vr_flat_key_reload") &&
               !ZA_STRCMP(vr_flat_key_reload.string, "r BBUTTON") && !ZA_STRCMP(vr_flat_key_crouch.string, "c CTRL XBUTTON"),
         "xboxone: X and B swapped (the flat keys' buttons, their keyboard keys kept)");
-    check(slotOf(Pic::Pad, Btn::Start) >= 0 && screen.slots[slotOf(Pic::Pad, Btn::Start)].key < 0, "xboxone: Start fixed");
+    check(slotOf(Pic::Pad, Btn::Start) >= 0 && scr().slots[slotOf(Pic::Pad, Btn::Start)].key < 0, "xboxone: Start fixed");
     // a bind onto a flat key's button: A (jump, a bind) onto Y (shove, a flat key)
     swapSlots(slotOf(Pic::Pad, Btn::A), slotOf(Pic::Pad, Btn::Y));
     check(!ZA_STRCMP(bindingOf(K_ABUTTON), "vr_flat_key_shove") && !ZA_STRCMP(bindingOf(K_YBUTTON), "+jump"),
@@ -1481,18 +1511,18 @@ void bindTest_f()
     resetSlots();
     check(!ZA_STRCMP(bindingOf(K_XBUTTON), "vr_flat_key_reload") && !ZA_STRCMP(bindingOf(K_BBUTTON), "vr_flat_key_crouch") &&
               !ZA_STRCMP(bindingOf(K_DPAD_LEFT), "vr_flat_key_throw") && !ZA_STRCMP(bindingOf(K_ABUTTON), "+jump") &&
-              !ZA_STRCMP(bindingOf(K_YBUTTON), "vr_flat_key_shove") && !ZA_STRCMP(keybindings[K_BACK] ? keybindings[K_BACK] : "", "+altmodifier"),
+              !ZA_STRCMP(bindingOf(K_YBUTTON), "vr_flat_key_shove") && !ZA_STRCMP(Key_Seat()->bindings[K_BACK] ? Key_Seat()->bindings[K_BACK] : "", "+altmodifier"),
         "xboxone reset: the shipped flat pad layout (D-pad left throws, Back the alt layer)");
     check(!ZA_STRCMP(vr_flat_key_reload.string, "r XBUTTON") && !ZA_STRCMP(vr_flat_key_crouch.string, "c CTRL BBUTTON"),
         "xboxone reset: the flat keys' keyboard keys kept");
     // the list: a gamepad's has the flat actions, a headset's not
-    q_strlcpy(screen.search, "Quick grenade", sizeof(screen.search));
+    q_strlcpy(scr().search, "Quick grenade", sizeof(scr().search));
     refilter();
-    check(!screen.filtered.empty(), "xboxone list: Quick grenade (a flat key) listed");
-    screen.shown = Model::Quest3;
+    check(!scr().filtered.empty(), "xboxone list: Quick grenade (a flat key) listed");
+    scr().shown = Model::Quest3;
     refilter();
-    check(screen.filtered.empty(), "quest3 list: no flat keys");
-    screen.search[0] = 0;
+    check(scr().filtered.empty(), "quest3 list: no flat keys");
+    scr().search[0] = 0;
 
     for(int i = 0; i < static_cast<int>(sizeof(keys) / sizeof(keys[0])); i++)
     {
@@ -1500,13 +1530,39 @@ void bindTest_f()
     }
     flatSaved.restore();
     Cvar_SetValueQuick(&vr_button_swap, swapWas);
-    screen.shown = keep;
+    scr().shown = keep;
     buildSlots();
-    screen.listOpen = false;
+    scr().listOpen = false;
     t.verdict("bindsetup_test");
 }
 
 } // namespace
+
+const char* padButtonAction(int key, const char* bind)
+{
+    if(scr().actions.empty())
+    {
+        buildActions(); // (the actions' names, as panelButtons)
+    }
+    const char* b = bindingOf(key, Model::GenericPad); // (a gamepad's view: its flat key first)
+    if(bind && !flatKeyNamed(b))
+    {
+        b = bind;
+    }
+    return b[0] ? actionName(b) : "";
+}
+
+void bindButton(int key, const char* command)
+{
+    if(flatKeyNamed(command))
+    {
+        // (the screen's pick with a gamepad shown: the button moved to that flat key)
+        seat::bindsEdited();
+        flatplay::setPadKey(*flatKeyNamed(command), key);
+        return;
+    }
+    setKey(key, command);
+}
 
 const char* modelId(Model m)
 {
@@ -1626,11 +1682,11 @@ bool open(Model model)
     {
         return false; // (the caller opens the keyboard's bindings)
     }
-    screen.forced = model != Model::Count;
-    screen.shown = shown;
+    scr().forced = model != Model::Count;
+    scr().shown = shown;
     if(m_state != m_bindsetup)
     {
-        screen.from = m_state == m_none ? m_none : static_cast<int>(m_state);
+        scr().from = m_state == m_none ? m_none : static_cast<int>(m_state);
     }
     buildActions();
     buildSlots();
@@ -1641,6 +1697,73 @@ bool open(Model model)
     return true;
 }
 
+void drawScreen(); // (below)
+
+bool openInSeat()
+{
+    if(seat::current().index <= 0)
+    {
+        return false;
+    }
+    Screen& s = scr();
+    s.shown = modelForPad(IN_GetGamepadSdlType()); // (the seat's own pad's picture)
+    s.shown = s.shown == Model::Keyboard ? Model::GenericPad : s.shown;
+    s.forced = false;
+    s.inSeat = true;
+    s.picked = s.pressed = -1;
+    s.dragging = false;
+    buildActions();
+    buildSlots();
+    Con_DPrintf("bindsetup: seat %d's screen (%s)\n", seat::current().index + 1, info(s.shown).id);
+    return true;
+}
+
+int cursorKey()
+{
+    const Screen& s = scr();
+    return s.cursor >= 0 && s.cursor < static_cast<int>(s.slots.size()) ? s.slots[s.cursor].key : -1;
+}
+
+bool seatScreenOpen()
+{
+    return scr().inSeat;
+}
+
+void seatDraw()
+{
+    if(scr().inSeat)
+    {
+        drawScreen();
+    }
+}
+
+bool seatKey(int key)
+{
+    if(!scr().inSeat)
+    {
+        return false;
+    }
+    switch(key) // (a pad's d-pad as the arrows; Start as Back; the shoulders step the picture)
+    {
+        case K_DPAD_UP: key = K_UPARROW; break;
+        case K_DPAD_DOWN: key = K_DOWNARROW; break;
+        case K_DPAD_LEFT: key = K_LEFTARROW; break;
+        case K_DPAD_RIGHT: key = K_RIGHTARROW; break;
+        case K_LSHOULDER:
+        case K_RSHOULDER:
+            if(!scr().listOpen)
+            {
+                stepModel(key == K_LSHOULDER ? -1 : 1);
+                return true;
+            }
+            key = key == K_LSHOULDER ? K_PGUP : K_PGDN;
+            break;
+        default: break;
+    }
+    VR_BindSetup_Key(key);
+    return scr().inSeat;
+}
+
 int panelButtons(Model m, PanelPictures& pictures, PanelButton* out, int max)
 {
     pictures = PanelPictures{};
@@ -1648,7 +1771,7 @@ int panelButtons(Model m, PanelPictures& pictures, PanelButton* out, int max)
     {
         return 0;
     }
-    if(screen.actions.empty())
+    if(scr().actions.empty())
     {
         buildActions(); // (the actions' names; open() builds them again)
     }
@@ -1706,38 +1829,50 @@ extern "C" void VR_BindSetup_Open()
     }
 }
 
-extern "C" void VR_BindSetup_Draw()
+namespace qvr::bindsetup
+{
+void drawScreen()
 {
     // The whole canvas's width (the pictures and their labels need it), clear of the corner's buttons, the status box and
-    // the version label; the menus' bounds' height.
-    int left, top, width, height;
-    M_GetBounds(&left, &top, &width, &height);
+    // the version label; the menus' bounds' height. (split20: in a seat's tile, its canvas: the full menu's toolbar and
+    // labels are seat 1's.)
     drawtransform_t transform;
     Draw_GetCanvasTransform(CANVAS_MENU, &transform);
-    float cl, ct, cr, cb;
-    Draw_GetTransformBounds(&transform, &cl, &ct, &cr, &cb);
+    float canvL, canvT, canvR, canvB;
+    Draw_GetTransformBounds(&transform, &canvL, &canvT, &canvR, &canvB);
     const float k = Draw_MenuStretch();
-    float l = cl + 8.f, r = cr - 8.f;
-    float t = static_cast<float>(top), b = static_cast<float>(top + height);
-    if(menuui::toolbarRow())
+    float l = canvL + 8.f, r = canvR - 8.f;
+    float t = canvT + 4.f, b = canvB - 4.f;
+    if(!scr().inSeat)
     {
-        t = za::max(t, menuui::toolbarBottom() + 4.f);
-    }
-    else
-    {
-        l = za::max(l, menuui::toolbarRight() + 10.f);
-    }
-    float vx, vy;
-    if(menuui::versionLabelClearance(vx, vy))
-    {
-        if(vy > t + 160.f)
+        int left, top, width, height;
+        M_GetBounds(&left, &top, &width, &height);
+        t = static_cast<float>(top);
+        b = static_cast<float>(top + height);
+        if(menuui::toolbarRow())
         {
-            b = za::min(b, vy - 2.f);
+            t = za::max(t, menuui::toolbarBottom() + 4.f);
         }
         else
         {
-            r = za::min(r, vx - 4.f);
+            l = za::max(l, menuui::toolbarRight() + 10.f);
         }
+        float vx, vy;
+        if(menuui::versionLabelClearance(vx, vy))
+        {
+            if(vy > t + 160.f)
+            {
+                b = za::min(b, vy - 2.f);
+            }
+            else
+            {
+                r = za::min(r, vx - 4.f);
+            }
+        }
+    }
+    else
+    {
+        fill(canvL, canvT, canvR - canvL, canvB - canvT, 0.f, 0.f, 0.f, 0.7f); // (over the seat's game, as the full menu's backdrop)
     }
     const float widest = (b - t) * 2.6f; // (no wider than that: on a wide screen the labels stay near their pictures)
     if(r - l > widest)
@@ -1746,95 +1881,114 @@ extern "C" void VR_BindSetup_Draw()
         r = l + widest;
     }
     const float w = r - l;
-    const float picturesTop = za::max(t + 30.f, menuui::statusBottom(r) + 4.f);
+    const float picturesTop = scr().inSeat ? t + 30.f : za::max(t + 30.f, menuui::statusBottom(r) + 4.f);
     const float cx = l + w * 0.5f;
-    const bool pointer = menuui::pointerOn(true);
+    const bool pointer = pointerOn();
 
-    printCentred(cx, t + 4.f, "Controller Bindings", true);
     char buf[128];
-    q_snprintf(buf, sizeof(buf), "%s%s", modelName(screen.shown), screen.forced ? "" : " (detected)");
+    // split20: whose bindings, while more than one plays (each seat's are its own)
+    if(seat::inPlay() > 1)
+    {
+        q_snprintf(buf, sizeof(buf), "Controller Bindings - Player %d", seat::current().index + 1);
+        printCentred(cx, t + 4.f, buf, true);
+    }
+    else
+    {
+        printCentred(cx, t + 4.f, "Controller Bindings", true);
+    }
+    q_snprintf(buf, sizeof(buf), "%s%s", modelName(scr().shown), scr().forced ? "" : " (detected)");
     printCentred(cx, t + 16.f, buf, false);
     const float half = static_cast<float>(ZA_STRLEN(buf)) * 4.f + 14.f;
-    screen.prevModel = {cx - half - 8.f, t + 14.f, cx - half + 8.f, t + 26.f};
-    screen.nextModel = {cx + half - 8.f, t + 14.f, cx + half + 8.f, t + 26.f};
+    scr().prevModel = {cx - half - 8.f, t + 14.f, cx - half + 8.f, t + 26.f};
+    scr().nextModel = {cx + half - 8.f, t + 14.f, cx + half + 8.f, t + 26.f};
     M_PrintWhite(static_cast<int>(cx - half - 4.f), static_cast<int>(t + 16.f), "\x10"); // (Quake's [ ] brackets)
     M_PrintWhite(static_cast<int>(cx + half - 4.f), static_cast<int>(t + 16.f), "\x11");
 
     layoutAndDrawPictures(l + 4.f, picturesTop, w - 8.f, b - 38.f, k);
 
     // the mouse's (the laser's) press: a drag once it moved a few pixels; its release swaps or opens the list
-    if(screen.pressed >= 0)
+    if(scr().pressed >= 0)
     {
-        if(za::fabs(m_mousex - screen.pressX) + za::fabs(m_mousey - screen.pressY) > 4.f)
+        if(za::fabs(m_mousex - scr().pressX) + za::fabs(m_mousey - scr().pressY) > 4.f)
         {
-            screen.dragging = true;
+            scr().dragging = true;
         }
-        if(!keydown[K_MOUSE1])
+        if(!hostDown(K_MOUSE1))
         {
             release(labelAt(m_mousex, m_mousey));
         }
     }
     drawLabels();
 
-    const char* hint = screen.picked >= 0 ? "Pick the button to swap with (X / Space), or Back"
-                       : info(screen.shown).vr
+    const char* hint = scr().picked >= 0 ? "Pick the button to swap with (X / Space), or Back"
+                       : scr().inSeat ? "A: pick its action. X: swap with another. Shoulders: picture. B: back"
+                       : info(scr().shown).vr
                            ? "Drag a label onto another to swap. Click (or A): pick its action. X: swap by stick"
                            : "Drag a label onto another to swap. Click (or Enter): pick its action";
     printCentred(cx, b - 34.f, hint, false, 6);
-    drawButton(screen.resetButton, cx - 70.f, b - 22.f, "Reset to Defaults", pointer && screen.resetButton.has(m_mousex, m_mousey));
-    drawButton(screen.backButton, cx + 70.f, b - 22.f, "Back", pointer && screen.backButton.has(m_mousex, m_mousey));
+    if(!scr().inSeat) // (a seat's pad: B is Back; the defaults are seat 1's controllers')
+    {
+        drawButton(scr().resetButton, cx - 70.f, b - 22.f, "Reset to Defaults", pointer && scr().resetButton.has(m_mousex, m_mousey));
+        drawButton(scr().backButton, cx + 70.f, b - 22.f, "Back", pointer && scr().backButton.has(m_mousex, m_mousey));
+    }
 
     drawList(l, t, w, b);
     menuPadStep(); // (vr_menu_pad_test, a stage a frame)
 }
+} // namespace qvr::bindsetup
+
+extern "C" void VR_BindSetup_Draw()
+{
+    drawScreen();
+}
 
 extern "C" void VR_BindSetup_Key(int key)
 {
-    if(screen.listOpen)
+    if(scr().listOpen)
     {
-        const int n = static_cast<int>(screen.filtered.size());
+        const int n = static_cast<int>(scr().filtered.size());
         switch(key)
         {
             case K_ESCAPE:
             case K_BBUTTON:
-            case K_YBUTTON: screen.listOpen = false; return;
+            case K_YBUTTON: scr().listOpen = false; return;
             case K_UPARROW:
-            case K_MWHEELUP: screen.listCursor = za::max(0, screen.listCursor - 1); break;
+            case K_MWHEELUP: scr().listCursor = za::max(0, scr().listCursor - 1); break;
             case K_DOWNARROW:
-            case K_MWHEELDOWN: screen.listCursor = za::min(n - 1, screen.listCursor + 1); break;
-            case K_PGUP: screen.listCursor = za::max(0, screen.listCursor - screen.listRows); break;
-            case K_PGDN: screen.listCursor = za::min(n - 1, screen.listCursor + screen.listRows); break;
+            case K_MWHEELDOWN: scr().listCursor = za::min(n - 1, scr().listCursor + 1); break;
+            case K_PGUP: scr().listCursor = za::max(0, scr().listCursor - scr().listRows); break;
+            case K_PGDN: scr().listCursor = za::min(n - 1, scr().listCursor + scr().listRows); break;
             case K_ENTER:
             case K_KP_ENTER:
-            case K_ABUTTON: pickAction(screen.listCursor); return;
+            case K_ABUTTON: pickAction(scr().listCursor); return;
             case K_BACKSPACE:
             {
-                const int len = static_cast<int>(ZA_STRLEN(screen.search));
+                const int len = static_cast<int>(ZA_STRLEN(scr().search));
                 if(len > 0)
                 {
-                    screen.search[len - 1] = 0;
+                    scr().search[len - 1] = 0;
                     refilter();
                 }
                 return;
             }
             case K_MOUSE1:
-                if(!screen.listBox.has(m_mousex, m_mousey))
+                if(!scr().listBox.has(m_mousex, m_mousey))
                 {
-                    screen.listOpen = false;
+                    scr().listOpen = false;
                 }
-                else if(m_mousey >= screen.listRowsTop)
+                else if(m_mousey >= scr().listRowsTop)
                 {
-                    const int row = static_cast<int>((m_mousey - screen.listRowsTop) / rowHeight);
-                    if(row < screen.listRows && screen.listScroll + row < n)
+                    const int row = static_cast<int>((m_mousey - scr().listRowsTop) / rowHeight);
+                    if(row < scr().listRows && scr().listScroll + row < n)
                     {
-                        pickAction(screen.listScroll + row);
+                        pickAction(scr().listScroll + row);
                     }
                 }
                 return;
             default: return;
         }
-        screen.listCursor = za::max(0, screen.listCursor);
-        screen.listScroll = za::max(screen.listCursor - screen.listRows + 1, za::min(screen.listScroll, screen.listCursor));
+        scr().listCursor = za::max(0, scr().listCursor);
+        scr().listScroll = za::max(scr().listCursor - scr().listRows + 1, za::min(scr().listScroll, scr().listCursor));
         menuui::uiSound(menuui::UiSound::Move);
         return;
     }
@@ -1843,9 +1997,9 @@ extern "C" void VR_BindSetup_Key(int key)
         case K_ESCAPE:
         case K_BBUTTON:
         case K_YBUTTON:
-            if(screen.picked >= 0)
+            if(scr().picked >= 0)
             {
-                screen.picked = -1;
+                scr().picked = -1;
                 return;
             }
             leave();
@@ -1854,57 +2008,57 @@ extern "C" void VR_BindSetup_Key(int key)
         case K_DOWNARROW:
         case K_LEFTARROW:
         case K_RIGHTARROW: moveCursor(key); return;
-        case K_TAB: stepModel(keydown[K_SHIFT] ? -1 : 1); return;
+        case K_TAB: stepModel(hostDown(K_SHIFT) ? -1 : 1); return;
         case K_ENTER:
         case K_KP_ENTER:
         case K_ABUTTON:
-            if(screen.picked >= 0)
+            if(scr().picked >= 0)
             {
-                swapSlots(screen.picked, screen.cursor);
-                screen.picked = -1;
+                swapSlots(scr().picked, scr().cursor);
+                scr().picked = -1;
                 return;
             }
-            openList(screen.cursor);
+            openList(scr().cursor);
             return;
         case K_SPACE:
         case K_XBUTTON:
-            if(screen.picked >= 0)
+            if(scr().picked >= 0)
             {
-                swapSlots(screen.picked, screen.cursor);
-                screen.picked = -1;
+                swapSlots(scr().picked, scr().cursor);
+                scr().picked = -1;
             }
-            else if(screen.cursor < static_cast<int>(screen.slots.size()) && screen.slots[screen.cursor].key >= 0)
+            else if(scr().cursor < static_cast<int>(scr().slots.size()) && scr().slots[scr().cursor].key >= 0)
             {
-                screen.picked = screen.cursor;
+                scr().picked = scr().cursor;
                 menuui::uiSound(menuui::UiSound::Select);
             }
             return;
         case K_MOUSE1:
         {
-            if(screen.resetButton.has(m_mousex, m_mousey))
+            if(scr().resetButton.has(m_mousex, m_mousey))
             {
                 resetSlots();
                 menuui::uiSound(menuui::UiSound::Adjust);
                 return;
             }
-            if(screen.backButton.has(m_mousex, m_mousey))
+            if(scr().backButton.has(m_mousex, m_mousey))
             {
                 leave();
                 return;
             }
-            if(screen.prevModel.has(m_mousex, m_mousey) || screen.nextModel.has(m_mousex, m_mousey))
+            if(scr().prevModel.has(m_mousex, m_mousey) || scr().nextModel.has(m_mousex, m_mousey))
             {
-                stepModel(screen.prevModel.has(m_mousex, m_mousey) ? -1 : 1);
+                stepModel(scr().prevModel.has(m_mousex, m_mousey) ? -1 : 1);
                 return;
             }
             const int at = labelAt(m_mousex, m_mousey);
             if(at >= 0)
             {
-                screen.pressed = at;
-                screen.pressX = m_mousex;
-                screen.pressY = m_mousey;
-                screen.dragging = false;
-                screen.cursor = at;
+                scr().pressed = at;
+                scr().pressX = m_mousex;
+                scr().pressY = m_mousey;
+                scr().dragging = false;
+                scr().cursor = at;
             }
             return;
         }
@@ -1914,22 +2068,22 @@ extern "C" void VR_BindSetup_Key(int key)
 
 extern "C" void VR_BindSetup_Char(int key)
 {
-    if(!screen.listOpen || key < 32 || key > 126)
+    if(!scr().listOpen || key < 32 || key > 126)
     {
         return;
     }
-    const int len = static_cast<int>(ZA_STRLEN(screen.search));
-    if(len < static_cast<int>(sizeof(screen.search)) - 1)
+    const int len = static_cast<int>(ZA_STRLEN(scr().search));
+    if(len < static_cast<int>(sizeof(scr().search)) - 1)
     {
-        screen.search[len] = static_cast<char>(key);
-        screen.search[len + 1] = 0;
-        screen.listCursor = 0;
-        screen.listScroll = 0;
+        scr().search[len] = static_cast<char>(key);
+        scr().search[len + 1] = 0;
+        scr().listCursor = 0;
+        scr().listScroll = 0;
         refilter();
     }
 }
 
 extern "C" int VR_BindSetup_TextEntry()
 {
-    return screen.listOpen ? 1 : 0;
+    return scr().listOpen ? 1 : 0;
 }

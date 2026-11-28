@@ -387,6 +387,9 @@ za::Vector<Item> pageDebugViews()
         command("Flashlight Cord Info", "vr_flashlight_cord_info")
             .help("vr_flashlight_cord_info: in the console, the cord's last frame (Body > Flashlight > Cord): its "
                   "length, its rings and triangles, a chain's links."),
+        command("Flashlight Beam Cost", "vr_flashlight_beam_cost")
+            .help("vr_flashlight_beam_cost: in the console, what shaping the visible beams in the air cost since the last "
+                  "time (yours and the other players', Flashlight > Visible Beams): how many, microseconds and traces each."),
         command("Cell Cord Info", "vr_cellcord_info")
             .help("vr_cellcord_info: in the console, the cell cords (Weapons > Reloading > Cell Cords): each one's weapon, "
                   "its ends (the weapon's bottom, the pouch's cell), loose or plugged in, its length and rings."),
@@ -1091,6 +1094,10 @@ za::Vector<Item> pageDebugReports()
 {
     return {
         header("Flatscreen Play"),
+        command("Splitscreen: Gamepads and Seats", "in_pads")
+            .help("in_pads: the game controllers open (up to four) and the seat each drives, to the console. Seat 1 is the "
+                  "keyboard and mouse; controllers join as seats 2-4 once splitscreen plays more seats. One seat (today): "
+                  "pad 1 drives seat 1 as always, the others nothing."),
         command("Flatscreen Play Status", "vr_flatplay_status")
             .help("-flatscreenmode: the VR gameplay on the desktop screen. Whether the mode is on, its keys, and what it "
                   "stands in for (R reloading at the hips, the flashlight worn, 1 and 2 cycling the weapons collected)."),
@@ -1451,6 +1458,23 @@ za::Vector<Item> pageDebugReports()
         command("Network: Players Seen", "vr_mp_status")
             .help("vr_mp_status: the players this client sees (entity, name, where, whether the last message carried them) "
                   "and, hosting, the server's clients. The multiplayer harness (Misc/quakevr/mp) reads the same lines."),
+        command("Splitscreen: Join Screen", "menu_splitscreen")
+            .help("menu_splitscreen: the join screen (Multiplayer > Splitscreen, flatscreen): controllers join with A or "
+                  "Start, leave with B; a joined controller's Start starts the game (or goes back to it). "
+                  "Without a controller: seat_mockpad <pad> 1, then seat_join <pad> (a pretend one, the console's)."),
+        command("Splitscreen: Join a Seat (Pad 1)", "seat_join 0")
+            .help("seat_join <pad>: that controller's player joins this local coop or deathmatch game (maxplayers 2 or "
+                  "more) as the next free seat, in a server slot of its own. Seats 2-4 play headless until the per-seat "
+                  "views (SPLITSCREEN.md, phase 7): seen by the others, not drawn yet."),
+        command("Splitscreen: Leave the Last Seat", "seat_leave")
+            .help("seat_leave [n]: seat n (or the last one that plays) leaves the game, the game running on; in coop his "
+                  "things are kept for his return by name."),
+        command("Splitscreen: Seats Status", "seat_status")
+            .help("seat_status: each seat, its pad, its connection, signon and server slot."),
+        command("Splitscreen: Seat 2's Menu", "seat_menu 2")
+            .help("seat_menu <n>: opens or shuts seat n's own menu in its tile, as its pad's Start does (Resume, Look "
+                  "Sensitivity, Invert Look, Controls, Leave Seat; driven by its pad). scr_splitmenu 1 gives every seat "
+                  "the full menu instead; scr_splitpause: 0 a menu never pauses, 1 in coop (default), 2 also deathmatch."),
         command("Network: Drawn Near Me", "vr_mp_near 0")
             .help("vr_mp_near <ent> [radius] [seconds]: the models this client draws, the lights and the sounds of the last "
                   "seconds round a player (0: you). Run it here and on another player's game with your entity number to "

@@ -114,9 +114,9 @@ static int		sharedQueueDrops;	// datagrams dropped from a full queue (net_stats)
 // QVR: (review O2) the queued datagrams' nodes, each of NET_DATAGRAMSIZE, kept for the next once popped (at most
 // DGRM_POOL_MOST kept: ~0.7 MB) instead of a malloc and a free per datagram (72 a second for each player)
 #define DGRM_POOL_MOST	512
-static dgrmpacket_t	*packetPool;
-static int		packetPoolCount;
-static int		packetPoolAllocs;	// nodes malloc'ed (net_stats)
+static dgrmpacket_t	*packetPool; // seat-shared: the datagram driver's packet pool
+static int		packetPoolCount; // seat-shared: the packet pool
+static int		packetPoolAllocs;	// nodes malloc'ed (net_stats) // seat-shared: the packet pool
 
 static dgrmpacket_t *PacketGet (void)
 {
@@ -418,6 +418,7 @@ int NET_PortCheck (void)
 	return room.probeState == NET_PORTCHECK_OFF ? NET_PORTCHECK_WAITING : room.probeState;
 }
 
+// seat-shared: NET_PortCheckText's scratch
 static char portCheckText[160]; // (NET_PortCheckText's)
 static const char *const portCheckBriefs[] = {"unknown", "checking", "reachable", "NOT REACHABLE", "unknown", "unknown"};
 
@@ -688,8 +689,8 @@ static void RoomHostTick (sys_socket_t acceptsock)
 // _Datagram_CheckNewConnections
 #define DGRM_SHARED_READS	1024
 #define DGRM_SHARED_IDLE	0.001
-static double	sharedEmptyAt[MAX_NET_DRIVERS];	// (review O1) when each driver's listening socket was last read empty
-static int		sharedReads;	// its reads (net_stats)
+static double	sharedEmptyAt[MAX_NET_DRIVERS];	// (review O1) when each driver's listening socket was last read empty // seat-shared: the listening sockets (the server's)
+static int		sharedReads;	// its reads (net_stats) // seat-shared: the listening sockets' reads
 static void ReadShared (int landriver, sys_socket_t acceptsock)
 {
 	struct qsockaddr	from;
@@ -1518,7 +1519,7 @@ static void NET_Stats_f (void)
 // recognize ip:port (based on ProQuake)
 // QVR: (review A8) the port goes to *port (0: none given) for that one address (GetAddrWithPort), no longer into
 // net_hostport for the rest of the session (a favourite without a port was then asked at the last one joined)
-static char	strip_port_noport[MAX_QPATH]; /* array size as in Host_Connect_f() */
+static char	strip_port_noport[MAX_QPATH]; /* array size as in Host_Connect_f() */ // seat-shared: an address parse's scratch
 static const char *Strip_Port (const char *host, int *port)
 {
 	char		*p;
@@ -2024,8 +2025,8 @@ typedef struct
 	float			bytes;
 	double			time;
 } ctlbudget_t;
-static ctlbudget_t	ctl_budget[CTL_REPLY_SLOTS];
-static int			ctl_budget_refused; // replies not sent (vr_net_ctlbudget)
+static ctlbudget_t	ctl_budget[CTL_REPLY_SLOTS]; // seat-shared: the server's control replies
+static int			ctl_budget_refused; // replies not sent (vr_net_ctlbudget) // seat-shared: the server's control replies
 
 static qboolean ControlReplyAllowed (const struct qsockaddr *to, int bytes)
 {

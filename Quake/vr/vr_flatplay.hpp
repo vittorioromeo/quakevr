@@ -202,6 +202,8 @@ void init();
 // own fire state: with a weapon a swing strikes with it, that button starts that hand's punch), the cvars the mode
 // stands in for (reloading off, the flashlight worn with F switching it, body interactions on), vr_flatplay itself.
 void frame();
+// Splitscreen (split11): a controller seat's (2-4) own part of frame(), run in its Scope after seat 1's frame().
+void seatFrame();
 
 // The crouch Left Ctrl / +flatcrouch holds, eased 0 standing .. 1 crouched, and how far it puts his head down (units):
 // vr_hands.cpp's flat branch lowers his head and his height with it, view.c's VR_FlatViewDrop the drawn view. 0 standing,
@@ -210,6 +212,8 @@ void frame();
 // Whether the crouch key (Left Ctrl, +flatcrouch) is held now (not prone, and not while crouch only swims down under
 // water): the move's word for the server (protocol::moveFlatCrouchBit), which also gates sliding. False outside the mode.
 [[nodiscard]] bool crouchHeld();
+// vr_seat_test: the current seat's +flatcrouch held (the command alone, in or out of the mode).
+[[nodiscard]] bool crouchCommand();
 // Whether the prone toggle (vr_flat_key_prone, vr_prone_toggle) is active now (protocol::moveFlatProneBit). Separate from
 // crouchHeld so lying down at speed never starts a slide. False outside the mode or under water.
 [[nodiscard]] bool proneHeld();
@@ -397,6 +401,13 @@ void setPadKey(cvar_t& c, int key);
 // Every flat key's gamepad button back to its default's (padflat; the keyboard's keys kept): the Controller Bindings
 // screen's Reset for a gamepad.
 void resetPadKeys();
+// split21 (vr_flatmove.cpp): a seat 2-4's own gamepad buttons for the flat keys (its Controller Bindings screen sets them
+// through setPadKey / resetPadKeys while it is current; the cvars stay seat 1's): cleared (seat_unbindall), whether it has
+// them, written to the config (seat_flatkey lines, Key_SeatWriteBindings), the config's command.
+void seatPadKeysClear(int s);
+[[nodiscard]] bool seatPadKeysOwn(int s);
+void writeSeatPadKeys(FILE* f, int s);
+void seatFlatKey_f();
 // Once (vr_flat_pad_defaults_version): a config whose flat key has keys of its own but no gamepad button gets its
 // default's button where no other flat key has it; a gamepad's alt layer and scoreboard binds where unbound.
 void fillPadDefaults();

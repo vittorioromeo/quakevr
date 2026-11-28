@@ -42,10 +42,18 @@ int		history_line = 0;
 
 keydest_t	key_dest;
 
-char		*keybindings[MAX_KEYS];
-qboolean	consolekeys[MAX_KEYS];	// if true, can't be rebound while in console
-qboolean	menubound[MAX_KEYS];	// if true, can't be rebound while in menu
-qboolean	keydown[MAX_KEYS];
+// QVR: splitscreen phase 9 (keys.h): where the current seat's keys go
+keydest_t Key_SeatDest (void)
+{
+	int seat = CL_SeatIndex ();
+	if (seat == 0 || !VR_SeatMenusOn ())
+		return key_dest;
+	return VR_SeatMenuIsOpen (seat) ? key_menu : key_game;
+}
+
+qboolean	consolekeys[MAX_KEYS];	// if true, can't be rebound while in console -- seat-shared: a table set once (Key_Init)
+qboolean	menubound[MAX_KEYS];	// if true, can't be rebound while in menu -- seat-shared: a table set once (Key_Init)
+// QVR: splitscreen: keydown[] and keybindings[] are a seat's (seatkeys_t, keys.h; Key_Seat)
 int		key_lastpress = -1; // QVR: the last key pressed (Key_EventWithKeycode)
 
 typedef struct
@@ -346,7 +354,7 @@ void Key_Console (int key)
 		key_tabpartial[0] = 0;
 		if (key_linepos > 1)
 		{
-			int numchars = keydown[K_CTRL] ? key_linepos - Key_FindWordBoundary (-1) : 1;
+			int numchars = Key_Seat ()->down[K_CTRL] ? key_linepos - Key_FindWordBoundary (-1) : 1;
 			SDL_assert (numchars > 0);
 			workline += key_linepos - numchars;
 			len = strlen (workline);
@@ -362,7 +370,7 @@ void Key_Console (int key)
 		workline += key_linepos;
 		if (*workline)
 		{
-			int numchars = keydown[K_CTRL] ? Key_FindWordBoundary (1) - key_linepos : 1;
+			int numchars = Key_Seat ()->down[K_CTRL] ? Key_FindWordBoundary (1) - key_linepos : 1;
 			SDL_assert (numchars > 0);
 			len = strlen (workline);
 			SDL_assert ((int)len >= numchars);
@@ -372,7 +380,7 @@ void Key_Console (int key)
 		return;
 
 	case K_HOME:
-		if (keydown[K_CTRL])
+		if (Key_Seat ()->down[K_CTRL])
 		{
 			//skip initial empty lines
 			int i, x;
@@ -397,7 +405,7 @@ void Key_Console (int key)
 		return;
 
 	case K_END:
-		if (keydown[K_CTRL])
+		if (Key_Seat ()->down[K_CTRL])
 			con_backscroll = 0;
 		else	key_linepos = strlen(workline);
 		Con_TabComplete (TABCOMPLETE_AUTOHINT);
@@ -406,19 +414,19 @@ void Key_Console (int key)
 
 	case K_PGUP:
 	case K_MWHEELUP:
-		Con_Scroll (keydown[K_CTRL] ? ((con_vislines>>3) - 4) : 2);
+		Con_Scroll (Key_Seat ()->down[K_CTRL] ? ((con_vislines>>3) - 4) : 2);
 		return;
 
 	case K_PGDN:
 	case K_MWHEELDOWN:
-		Con_Scroll (keydown[K_CTRL] ? -((con_vislines>>3) - 4) : -2);
+		Con_Scroll (Key_Seat ()->down[K_CTRL] ? -((con_vislines>>3) - 4) : -2);
 		return;
 
 	case K_LEFTARROW:
 	case K_DPAD_LEFT:
 		if (key_linepos > 1)
 		{
-			if (keydown[K_CTRL])
+			if (Key_Seat ()->down[K_CTRL])
 				key_linepos = Key_FindWordBoundary (-1);
 			else
 				key_linepos--;
@@ -442,7 +450,7 @@ void Key_Console (int key)
 		}
 		else
 		{
-			if (keydown[K_CTRL])
+			if (Key_Seat ()->down[K_CTRL])
 				key_linepos = Key_FindWordBoundary (1);
 			else
 				key_linepos++;
@@ -502,9 +510,9 @@ void Key_Console (int key)
 		return;
 
 	case K_INS:
-		if (keydown[K_SHIFT])		/* Shift-Ins paste */
+		if (Key_Seat ()->down[K_SHIFT])		/* Shift-Ins paste */
 			PasteToConsole();
-		else if (keydown[K_CTRL])
+		else if (Key_Seat ()->down[K_CTRL])
 		{
 			Con_CopySelectionToClipboard ();
 			return;
@@ -516,13 +524,13 @@ void Key_Console (int key)
 	case 'v':
 	case 'V':
 #if defined(PLATFORM_OSX) || defined(PLATFORM_MAC)
-		if (keydown[K_COMMAND]) {	/* Cmd+v paste (Mac-only) */
+		if (Key_Seat ()->down[K_COMMAND]) {	/* Cmd+v paste (Mac-only) */
 			PasteToConsole();
 			Con_TabComplete (TABCOMPLETE_AUTOHINT);
 			return;
 		}
 #endif
-		if (keydown[K_CTRL]) {		/* Ctrl+v paste */
+		if (Key_Seat ()->down[K_CTRL]) {		/* Ctrl+v paste */
 			PasteToConsole();
 			Con_TabComplete (TABCOMPLETE_AUTOHINT);
 			return;
@@ -531,7 +539,7 @@ void Key_Console (int key)
 
 	case 'a':
 	case 'A':
-		if (keydown[K_CTRL]) {		/* Ctrl+A: select whole buffer */
+		if (Key_Seat ()->down[K_CTRL]) {		/* Ctrl+A: select whole buffer */
 			Con_SelectAll();
 			return;
 		}
@@ -539,7 +547,7 @@ void Key_Console (int key)
 
 	case 'c':
 	case 'C':
-		if (keydown[K_CTRL]) {		/* Ctrl+C: abort the line -- S.A */
+		if (Key_Seat ()->down[K_CTRL]) {		/* Ctrl+C: abort the line -- S.A */
 			if (Con_CopySelectionToClipboard ())
 				return;
 			Con_Printf ("%s\n", workline);
@@ -659,7 +667,7 @@ void Char_Message (int key)
 ===================
 Key_StringToKeynum
 
-Returns a key number to be used to index keybindings[] by looking at
+Returns a key number to be used to index Key_Seat ()->bindings[] by looking at
 the given string.  Single ascii characters return themselves, while
 the K_* names are matched up.
 ===================
@@ -758,15 +766,15 @@ void Key_SetBinding (int keynum, const char *binding)
 	key_bindgeneration++;
 
 // free old bindings
-	if (keybindings[keynum])
+	if (Key_Seat ()->bindings[keynum])
 	{
-		Z_Free (keybindings[keynum]);
-		keybindings[keynum] = NULL;
+		Z_Free (Key_Seat ()->bindings[keynum]);
+		Key_Seat ()->bindings[keynum] = NULL;
 	}
 
 // allocate memory for new binding
 	if (binding)
-		keybindings[keynum] = Z_Strdup(binding);
+		Key_Seat ()->bindings[keynum] = Z_Strdup(binding);
 }
 
 /*
@@ -814,7 +822,7 @@ int Key_GetKeysForCommand (const char *command, int *keys, int maxkeys, keydevic
 
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (keybindings[i] && !strcmp (keybindings[i], command))
+		if (Key_Seat ()->bindings[i] && !strcmp (Key_Seat ()->bindings[i], command))
 		{
 			if ((Key_GetDeviceMaskForKeynum (i) & devmask) == 0)
 				continue;
@@ -834,7 +842,7 @@ Key_IsKeyGamepadAltModifier
 */
 qboolean Key_IsKeyGamepadAltModifier (int keynum)
 {
-	return Cmd_IsGamepadAltModifier( keybindings[keynum] );
+	return Cmd_IsGamepadAltModifier( Key_Seat ()->bindings[keynum] );
 }
 
 /*
@@ -846,7 +854,7 @@ qboolean Key_GetGamepadAltModifierState (void)
 {
 	int keynum;
 	for (keynum = 0; keynum < MAX_KEYS; keynum++)
-		if (keydown[keynum] && Key_IsKeyGamepadAltModifier (keynum))
+		if (Key_Seat ()->down[keynum] && Key_IsKeyGamepadAltModifier (keynum))
 			return true;
 	return false;
 }
@@ -882,7 +890,7 @@ void Key_Unbindall_f (void)
 
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (keybindings[i])
+		if (Key_Seat ()->bindings[i])
 			Key_SetBinding (i, NULL);
 	}
 }
@@ -899,9 +907,9 @@ void Key_Bindlist_f (void)
 	count = 0;
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (keybindings[i] && *keybindings[i])
+		if (Key_Seat ()->bindings[i] && *Key_Seat ()->bindings[i])
 		{
-			Con_SafePrintf ("   %s \"%s\"\n", Key_KeynumToString(i), keybindings[i]);
+			Con_SafePrintf ("   %s \"%s\"\n", Key_KeynumToString(i), Key_Seat ()->bindings[i]);
 			count++;
 		}
 	}
@@ -934,8 +942,8 @@ void Key_Bind_f (void)
 
 	if (c == 2)
 	{
-		if (keybindings[b])
-			Con_Printf ("\"%s\" = \"%s\"\n", Cmd_Argv(1), keybindings[b] );
+		if (Key_Seat ()->bindings[b])
+			Con_Printf ("\"%s\" = \"%s\"\n", Cmd_Argv(1), Key_Seat ()->bindings[b] );
 		else
 			Con_Printf ("\"%s\" is not bound\n", Cmd_Argv(1) );
 		return;
@@ -963,15 +971,17 @@ Writes lines containing "bind key value"
 void Key_WriteBindings (FILE *f)
 {
 	int	i;
+	char **bindings = Key_SeatOf (0)->bindings; // QVR: seat 0's, the config's (the other seats': the profiles' phase)
 
 	// unbindall before loading stored bindings:
 	if (cfg_unbindall.value)
 		fprintf (f, "unbindall\n");
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (keybindings[i] && *keybindings[i])
-			fprintf (f, "bind \"%s\" \"%s\"\n", Key_KeynumToString(i), keybindings[i]);
+		if (bindings[i] && *bindings[i])
+			fprintf (f, "bind \"%s\" \"%s\"\n", Key_KeynumToString(i), bindings[i]);
 	}
+	Key_SeatWriteBindings (f); // QVR: split20: seats 2-4's own controller bindings, once their players changed them
 }
 
 
@@ -1201,12 +1211,17 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 	char	*kb;
 	char	cmd[1024];
 	qboolean wasdown;
+	// QVR: splitscreen phase 9: the current seat's own destination (seat 1's: key_dest; a seat 2-4's: its seat menu or
+	// the game, Key_SeatDest), and the console forced up only for seat 1
+	const qboolean seatmenu = CL_SeatIndex () != 0 && VR_SeatMenusOn ();
+	const keydest_t dest = Key_SeatDest ();
+	const qboolean forcedup = con_forcedup && !seatmenu;
 
 	if (key < 0 || key >= MAX_KEYS)
 		return;
 
 // handle fullscreen toggle
-	if (down && (key == K_ENTER || key == K_KP_ENTER) && keydown[K_ALT])
+	if (down && (key == K_ENTER || key == K_KP_ENTER) && Key_Seat ()->down[K_ALT])
 	{
 		VID_Toggle();
 		return;
@@ -1218,13 +1233,13 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 		int altkey = key + (K_LTHUMB_ALT - K_LTHUMB);
 		// QVR: a button let go as its _ALT key went down lets go of that key (the alt button let go first: no _ALT key
 		// left held, its next press no "autorepeat"); flatscreen play's actions on _ALT keys count as bound (padflat)
-		if (!down && keydown[altkey])
+		if (!down && Key_Seat ()->down[altkey]) // (split21: the seat's keys and alt button)
 			key = altkey;
-		else if (down && joy_altmodifier_pressed)
+		else if (down && Key_Seat ()->altmodifier)
 		{
 			// make sure key is not the altmodifier itself (which we won't turn into *_ALT)
 			// allow fallback to binding with non-alt key
-			if (keybindings[altkey] != NULL || VR_FlatKeyOwned (altkey) || (keybindings[key] == NULL && !VR_FlatKeyOwned (key)))
+			if (Key_Seat ()->bindings[altkey] != NULL || VR_FlatKeyOwned (altkey) || (Key_Seat ()->bindings[key] == NULL && !VR_FlatKeyOwned (key)))
 				key = altkey;
 		}
 	}
@@ -1232,12 +1247,12 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 // handle autorepeats and stray key up events
 	if (down)
 	{
-		if (keydown[key])
+		if (Key_Seat ()->down[key])
 		{
-			if (key_dest == key_game && !con_forcedup)
+			if (dest == key_game && !forcedup)
 				return; // ignore autorepeats in game mode
 		}
-		else if (key >= 200 && !keybindings[key] && key_dest == key_game && !cls.demoplayback && !VR_FlatKeyOwned (key)) // QVR: a flat key's button is not unbound (padflat)
+		else if (key >= 200 && !Key_Seat ()->bindings[key] && dest == key_game && !cls.demoplayback && !VR_FlatKeyOwned (key)) // QVR: a flat key's button is not unbound (padflat)
 		{
 			int optkey;
 			if (Key_GetKeysForCommand ("menu_options", &optkey, 1, KDM_ANY))
@@ -1246,17 +1261,17 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 				Con_Printf ("%s is unbound, use Options menu to set.\n", Key_KeynumToFriendlyString (key));
 		}
 	}
-	else if (!keydown[key])
+	else if (!Key_Seat ()->down[key])
 		return; // ignore stray key up events
 
-	wasdown = keydown[key];
-	keydown[key] = down;
-	if (down && key_dest == key_menu && key < K_MOUSE_BEGIN) // QVR: the keyboard in a menu hides the gamepad's cursor (padflat)
+	wasdown = Key_Seat ()->down[key];
+	Key_Seat ()->down[key] = down;
+	if (down && key_dest == key_menu && !seatmenu && key < K_MOUSE_BEGIN) // QVR: the keyboard in a menu hides the gamepad's cursor (padflat; seat 1's full menu)
 		VR_MenuPadHide ();
 	if (down)
 		key_lastpress = key; // QVR: the last key pressed (menu.c: what opened the main menu, its VR Hub line)
 
-	if (key_inputgrab.active)
+	if (key_inputgrab.active && !seatmenu) // QVR: (the full menu's grab is seat 1's)
 	{
 		if (down)
 		{
@@ -1270,8 +1285,22 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 // generate char events if we want text input without popping up an on-screen keyboard
 // when a physical one isn't present, e.g. when using a searchable menu on the Steam Deck.
 // Note: shift modifier is currently not supported for emulated char events.
-	if (down && !keydown[K_SHIFT] && IN_EmulatedCharEvents ())
+	if (down && !Key_Seat ()->down[K_SHIFT] && IN_EmulatedCharEvents ())
 		Char_Event (keycode);
+
+// QVR: splitscreen phase 9: a seat 2-4's own menu has its keys while open (each pad drives its own seat's menu), and
+// its Start (escape) opens or shuts it: never the full menu or the console (seat 1's)
+	if (seatmenu && (dest == key_menu || key == K_ESCAPE))
+	{
+		if (key == K_ESCAPE && dest != key_menu)
+		{
+			if (down)
+				VR_SeatMenuToggle ();
+		}
+		else
+			VR_SeatMenuKey (key, down);
+		return;
+	}
 
 // handle escape specialy, so the user can never unbind it
 	if (key == K_ESCAPE)
@@ -1279,16 +1308,16 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 		if (!down)
 			return;
 
-		if (keydown[K_SHIFT])
+		if (Key_Seat ()->down[K_SHIFT])
 		{
 			Con_ToggleConsole_f();
 			return;
 		}
 
-		if (key_dest == key_game && VR_FlatToolgunEscape ()) // QVR: closes flatscreen play's toolgun panel, no menu
+		if (dest == key_game && VR_FlatToolgunEscape ()) // QVR: closes flatscreen play's toolgun panel, no menu
 			return;
 
-		switch (key_dest)
+		switch (dest)
 		{
 		case key_message:
 			Key_Message (key);
@@ -1301,14 +1330,14 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 			M_ToggleMenu_f ();
 			break;
 		default:
-			Sys_Error ("Bad key_dest");
+			Sys_Error ("Bad dest");
 		}
 
 		return;
 	}
 
 // if Print Screen isn't bound, take a screenshot
-	if (key == K_PRINTSCREEN && !keybindings[key])
+	if (key == K_PRINTSCREEN && !Key_Seat ()->bindings[key])
 	{
 		if (down && !wasdown)
 			Cbuf_AddText ("screenshot\n");
@@ -1316,15 +1345,15 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 	}
 
 // QVR: the ragdoll tool's keys in the game (vr_ragtool.cpp)
-	if (key_dest == key_game && VR_RagtoolKey (key, down))
+	if (dest == key_game && VR_RagtoolKey (key, down))
 		return;
 
 // QVR: the Survival Arena's perk cards: their number keys while they are shown (vr_arenacards.cpp)
-	if (key_dest == key_game && VR_ArenaCardsKey (key, down))
+	if (dest == key_game && VR_ArenaCardsKey (key, down))
 		return;
 
 // demo controls
-	if (cls.demoplayback && key_dest == key_game)
+	if (cls.demoplayback && dest == key_game)
 	{
 		switch (key)
 		{
@@ -1383,7 +1412,7 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 // downs can be matched with ups
 	if (!down)
 	{
-		kb = keybindings[key];
+		kb = Key_Seat ()->bindings[key];
 		if (kb && kb[0] == '+')
 		{
 			q_snprintf (cmd, sizeof (cmd), "-%s %i\n", kb+1, key);
@@ -1393,20 +1422,20 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 	}
 
 // during demo playback, most keys bring up the main menu
-	if (cls.demoplayback && down && consolekeys[key] && key_dest == key_game && key != K_TAB)
+	if (cls.demoplayback && down && consolekeys[key] && dest == key_game && key != K_TAB)
 	{
 		M_ToggleMenu_f ();
 		return;
 	}
 
 // if not a consolekey, send to the interpreter no matter what mode is
-	if ((key_dest == key_menu && menubound[key] && !M_WaitingForKeyBinding ()) ||
-	    (key_dest == key_console && !consolekeys[key]) ||
-	    (key_dest == key_game && (!con_forcedup || !consolekeys[key])))
+	if ((dest == key_menu && menubound[key] && !M_WaitingForKeyBinding ()) ||
+	    (dest == key_console && !consolekeys[key]) ||
+	    (dest == key_game && (!forcedup || !consolekeys[key])))
 	{
-		if (key_dest == key_game && VR_FlatKeyOwned (key)) // QVR: flatscreen play reads this key itself (VR_FlatKeyOwned)
+		if (dest == key_game && VR_FlatKeyOwned (key)) // QVR: flatscreen play reads this key itself (VR_FlatKeyOwned)
 			return;
-		kb = keybindings[key];
+		kb = Key_Seat ()->bindings[key];
 		if (kb)
 		{
 			if (kb[0] == '+')
@@ -1426,7 +1455,7 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 	if (!down)
 		return;		// other systems only care about key down events
 
-	switch (key_dest)
+	switch (dest)
 	{
 	case key_message:
 		Key_Message (key);
@@ -1440,7 +1469,7 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 		Key_Console (key);
 		break;
 	default:
-		Sys_Error ("Bad key_dest");
+		Sys_Error ("Bad dest");
 	}
 }
 
@@ -1457,10 +1486,10 @@ void Char_Event (int key)
 		return;
 
 #if defined(PLATFORM_OSX) || defined(PLATFORM_MAC)
-	if (keydown[K_COMMAND])
+	if (Key_Seat ()->down[K_COMMAND])
 		return;
 #endif
-	if (keydown[K_CTRL])
+	if (Key_Seat ()->down[K_CTRL])
 		return;
 
 	if (key_inputgrab.active)
@@ -1532,12 +1561,19 @@ Key_ClearStates
 */
 void Key_ClearStates (void)
 {
-	int	i;
+	int	i, s, prev;
 
-	for (i = 0; i < MAX_KEYS; i++)
+	// QVR: every seat's keys let go (the window's focus, the input grab: all players' at once), each as its own seat so
+	// its +command binds release its own buttons. One seat in play: seat 0's, as before; the others hold nothing.
+	for (s = 0; s < CL_SeatCount (); s++)
 	{
-		if (keydown[i])
-			Key_Event (i, false);
+		prev = CL_SeatSet (s);
+		for (i = 0; i < MAX_KEYS; i++)
+		{
+			if (Key_Seat ()->down[i])
+				Key_Event (i, false);
+		}
+		CL_SeatSet (prev);
 	}
 }
 

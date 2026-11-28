@@ -1130,6 +1130,7 @@ struct State
     long long forcedTotal{0};
     int longestWait{0};
 };
+// seat-shared: the server's think spread (one server, its monsters' thinks), not a player's
 State state;
 
 void closeFrame()

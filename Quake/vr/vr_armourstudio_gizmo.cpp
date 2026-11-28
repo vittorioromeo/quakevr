@@ -103,7 +103,7 @@ struct Gizmo
     za::Vector<MockStep> mock;
     int mockNext{0};
 };
-Gizmo gz;
+Gizmo gz; // seat-shared: the Armour Studio's gizmo (seat 1's editor tool)
 
 [[nodiscard]] glm::vec3 cvars3(cvar_t* const* c)
 {
@@ -360,7 +360,7 @@ struct Test
     glm::vec3 lastCentre{0.f}, lastFwd{0.f};
     int stillFrames{0}; // (frames the handle has not moved: a subject just put down settles first)
 };
-Test test;
+Test test; // seat-shared: the Armour Studio's gizmo (seat 1's editor tool)
 
 [[nodiscard]] bool mockDone()
 {

@@ -28,7 +28,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "steam.h"
 #include "vr/vr_api.h"
 
-const char *svc_strings[] =
+const char *svc_strings[] = // seat-shared: the messages' names
 {
 	"svc_bad",
 	"svc_nop",
@@ -101,9 +101,8 @@ const char *svc_strings[] =
 };
 #define NUM_SVC_STRINGS Q_COUNTOF(svc_strings)
 
-qboolean warn_about_nehahra_protocol; //johnfitz
+#define warn_about_nehahra_protocol (cl_seat->warn_nehahra) // QVR: the current seat's connection's (client.h)
 
-extern vec3_t	v_punchangles[2]; //johnfitz
 
 //=============================================================================
 
@@ -232,7 +231,7 @@ When the client is taking a long time to load stuff, send keepalive messages
 so the server doesn't disconnect.
 ==================
 */
-static byte	net_olddata[NET_MAXMESSAGE];
+static byte	net_olddata[NET_MAXMESSAGE]; // seat-shared: scratch, within one call
 void CL_KeepaliveMessage (void)
 {
 	float	time;
@@ -460,7 +459,8 @@ static void CL_ParseServerInfoRun (void)
 	cl_entities[0].model = cl.worldmodel = cl.model_precache[1];
 
 	VR_StepBegin ("client: R_NewMap"); // QVR
-	R_NewMap ();
+	if (!CL_SeatHeadless ()) // QVR: splitscreen: the shared renderer's map is seat 0's to set up (phase 7: each seat's view)
+		R_NewMap ();
 	VR_TimeMark ("client: R_NewMap"); // QVR
 
 	//johnfitz -- clear out string; we don't consider identical
@@ -489,7 +489,6 @@ If an entities model or origin changes from frame to frame, it must be
 relinked.  Other attributes can change without relinking.
 ==================
 */
-unsigned int cl_entityupdates; // QVR (client.h)
 
 void CL_ParseUpdate (int bits)
 {
@@ -798,11 +797,11 @@ void CL_ParseClientdata (void)
 			cl.mvelocity[0][i] = 0;
 	}
 
-	//johnfitz -- update v_punchangles
-	if (v_punchangles[0][0] != cl.punchangle[0] || v_punchangles[0][1] != cl.punchangle[1] || v_punchangles[0][2] != cl.punchangle[2])
+	//johnfitz -- update V_SeatView ()->punchangles
+	if (V_SeatView ()->punchangles[0][0] != cl.punchangle[0] || V_SeatView ()->punchangles[0][1] != cl.punchangle[1] || V_SeatView ()->punchangles[0][2] != cl.punchangle[2])
 	{
-		VectorCopy (v_punchangles[0], v_punchangles[1]);
-		VectorCopy (cl.punchangle, v_punchangles[0]);
+		VectorCopy (V_SeatView ()->punchangles[0], V_SeatView ()->punchangles[1]);
+		VectorCopy (cl.punchangle, V_SeatView ()->punchangles[0]);
 		cl.punchtime = cl.time;
 	}
 	//johnfitz
@@ -1011,7 +1010,8 @@ void CL_ParseStatic (int version) //johnfitz -- added a parameter
 	ent->scale = ent->baseline.scale;
 	VectorCopy (ent->baseline.origin, ent->origin);
 	VectorCopy (ent->baseline.angles, ent->angles);
-	R_AddEfrags (ent);
+	if (!CL_SeatHeadless ()) // QVR: (the world's leaves are shared: a headless seat links nothing into them)
+		R_AddEfrags (ent);
 }
 
 /*
@@ -1214,6 +1214,11 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_disconnect:
+			if (CL_SeatIndex () > 0) // QVR: splitscreen: a seat 1-3 is out of the game (it joins the next local one)
+			{
+				CL_SeatDisconnect ();
+				return;
+			}
 			Host_EndGame ("Server disconnected\n");
 
 		case svc_print:
@@ -1318,11 +1323,18 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_temp_entity:
+		{
+			seatfxmark_t fxmark; // QVR: splitscreen: a later seat's same event: its effects taken back (CL_SeatFxEnd)
+			CL_SeatFxBegin (&fxmark, msg_readcount);
 			CL_ParseTEnt ();
+			CL_SeatFxEnd (&fxmark);
 			break;
+		}
 
 		case svc_setpause:
 			cl.paused = MSG_ReadByte ();
+			if (CL_SeatHeadless ()) // QVR: (the music is seat 0's)
+				break;
 			if (cl.paused)
 			{
 				CDAudio_Pause ();
@@ -1345,7 +1357,8 @@ void CL_ParseServerMessage (void)
 			{
 				if (cl.num_statics > 128)
 					Con_DWarning ("%i static entities exceeds standard limit of 128 (max = %d).\n", cl.num_statics, MAX_STATIC_ENTITIES);
-				R_CheckEfrags ();
+				if (!CL_SeatHeadless ()) // QVR
+					R_CheckEfrags ();
 			}
 			//johnfitz
 			CL_SignonReply ();
@@ -1383,6 +1396,8 @@ void CL_ParseServerMessage (void)
 			cl.cdtrack = MSG_ReadByte ();
 			cl.looptrack = MSG_ReadByte ();
 			Con_DPrintf ("svc_cdtrack: track %d (at %.1f)\n", cl.cdtrack, cl.time); // QVR (the tests)
+			if (CL_SeatHeadless ()) // QVR: (the music is seat 0's)
+				break;
 			if ( (cls.demoplayback || cls.demorecording) && (cls.forcetrack != -1) )
 				BGM_PlayCDtrack ((byte)cls.forcetrack, true);
 			else
@@ -1426,7 +1441,9 @@ void CL_ParseServerMessage (void)
 
 		//johnfitz -- new svc types
 		case svc_skybox:
-			Sky_LoadSkyBox (MSG_ReadString());
+			str = MSG_ReadString (); // QVR: (a headless seat reads it, loads nothing: the sky is seat 0's)
+			if (!CL_SeatHeadless ())
+				Sky_LoadSkyBox (str);
 			break;
 
 		case svc_bf:

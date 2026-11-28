@@ -99,21 +99,21 @@ bool frameActive = false; // this frame's lights are in the lightmap (the views 
 int frameStamp = 0;       // counts the builds (surfStamp's values)
 const gltexture_t* madeFor = nullptr; // the lightmap texture the blocks were written into
 double lastMs = 0.0;      // the last build's CPU time (vr_gl_world_dlmap_info)
-bool keepValid = false;   // this frame may keep last frame's blocks (the atlas, when batching, mirrors the texture)
+bool keepValid = false; // seat-shared: the renderer's lit-world cache (this frame may keep last frame's blocks (the atlas, when batching, mirrors the texture))
 // vr_gl_world_dlmap_keep's counts (vr_gl_world_dlmap_info; 2: the check, the kept blocks made again and compared)
 struct KeepStats
 {
     int kept = 0, lit = 0, added = 0; // the last build's surfaces kept / summed / of those, given light
     long long checked = 0, differed = 0;
 };
-KeepStats keepStats;
+KeepStats keepStats; // seat-shared: the renderer's lit-world cache's stats
 // vr_gl_world_dlmap_reach's counts since the map began (vr_gl_world_dlmap_info): (surface, light) pairs, those kept
 struct ReachStats
 {
     long long pairs = 0, kept = 0;
     long long checked = 0, differed = 0; // 2: surfaces it would skip, and those of them that took light
 };
-ReachStats reachStats;
+ReachStats reachStats; // seat-shared: the renderer's lit-world cache's stats
 
 void forgetKept()
 {
@@ -784,7 +784,7 @@ void info_f()
 // added at a point on the world's faces, read from the texture's copy (vr_gl_world_dlmap_batch 1), and whether the face
 // has baked light of its own; with `min`, a check that it is at least that (in Quake's full light: 1); `end`: the verdict
 // line "dlmap_probe: N passed, M failed".
-testkit::Tally probeTally;
+testkit::Tally probeTally; // seat-shared: a test's tally
 
 void probe_f()
 {

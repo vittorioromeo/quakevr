@@ -315,6 +315,9 @@ QVR_CYCLE(vr_bodycal_preview, "Body in Front",
     {0.f, "Off"}, {1.f, "Facing You"}, {2.f, "From the Side"})
 
 // vr_menu_body.inc: pageFlashlight
+QVR_CYCLE(vr_flashlight_beams, "Visible Beams",
+    "Soft cones of light in the air from lit torches. Everyone's: the other players' torches too (online and splitscreen), so you see whose torch is on and where its light comes from. Yours Only: your own torch's beam (faint from your own eyes). Off: none (a little faster).",
+    {0.f, "Off"}, {1.f, "Yours Only"}, {2.f, "Everyone's"})
 QVR_CYCLE(vr_flashlight_beam_quality, "Beam Quality",
     "How closely the visible beam fades where walls cut it. Higher looks for them more often, costing more time each frame.",
     {0.f, "Low"}, {1.f, "Medium"}, {2.f, "High"})

@@ -2,6 +2,7 @@
 // from armour.txt and the leather junctions between them).
 
 #include "vr_beastarmour.hpp"
+#include "vr_seat.hpp"
 
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
@@ -161,7 +162,7 @@ struct Placed
     glm::vec3 restT{0.f};
 };
 
-za::Vector<Kind> kinds; // (reserved once, when read: the models' names handed to QC stay where they are)
+za::Vector<Kind> kinds; // seat-shared: the data file's (reserved once, when read: the models' names handed to QC stay where they are)
 // The shaped pieces' debris models' names handed to QC (pieceModel): each kept for good, never rewritten.
 constexpr int maxDebrisNames = 128;
 struct DebrisNames
@@ -169,21 +170,30 @@ struct DebrisNames
     char name[maxDebrisNames][MAX_QPATH]{};
     int count{0};
 };
-DebrisNames debrisNames;
-bool loaded = false;
-entity_t ents[maxEnts];
-int numEnts = 0;
-int numPiecesDrawn = 0; // (of numEnts: the slots' pieces, not their parts)
-entity_t leatherEnts[maxLeather];
-int leatherBoneCount[maxLeather]{};
-float leatherBones[maxLeather][maxLeatherBones * 12]{};
-int numLeather = 0;
+DebrisNames debrisNames; // seat-shared: the data's names handed to QC
+bool loaded = false; // seat-shared: the data file read
+// split19/split20: each seat's (seat::Part::BeastArmour): the armour pieces and the junctions' leather its relink added to
+// its client's visible entities (its pass draws them, the leather with its bones).
+struct BeastArmourSeat
+{
+    entity_t ents[maxEnts];
+    int numEnts = 0;
+    int numPiecesDrawn = 0; // (of numEnts: the slots' pieces, not their parts)
+    entity_t leatherEnts[maxLeather];
+    int leatherBoneCount[maxLeather]{};
+    float leatherBones[maxLeather][maxLeatherBones * 12]{};
+    int numLeather = 0;
+};
+[[nodiscard]] BeastArmourSeat& armourSeat()
+{
+    return seat::part<BeastArmourSeat>(seat::current(), seat::Part::BeastArmour);
+}
 // The Armour Studio's subject (studioView): its body drawn this see-through, the plates whole.
-int studioEnt = 0;
-float studioAlpha = 1.f;
+int studioEnt = 0; // seat-shared: the Armour Studio's subject (seat 1's editor tool)
+float studioAlpha = 1.f; // seat-shared: the Armour Studio's
 
-int studioPartSel = -1; // (the Armour Studio's part: outline draws its pieces alone; -1 every piece of the slots asked)
-int studioAloneSel = -1; // (... worn alone: its subject draws that part's pieces alone, not the rest of their slot; -1 off)
+int studioPartSel = -1; // (the Armour Studio's part: outline draws its pieces alone; -1 every piece of the slots asked) // seat-shared: the Armour Studio's
+int studioAloneSel = -1; // (... worn alone: its subject draws that part's pieces alone, not the rest of their slot; -1 off) // seat-shared: the Armour Studio's
 
 [[nodiscard]] bool has(const Override& o, int field)
 {
@@ -1072,7 +1082,7 @@ struct ClientRagScratch
     za::Vector<glm::vec3> pos;
     auto members() { return mem::list(pos); }
 };
-mem::Scratch<ClientRagScratch> clientRagScratch{"beast armour client ragdolls"};
+mem::Scratch<ClientRagScratch> clientRagScratch{"beast armour client ragdolls"}; // seat-shared: a scratch buffer (filled and used in one call)
 
 [[nodiscard]] ClientBody clientBody(entity_t* e, int num)
 {
@@ -1795,7 +1805,7 @@ struct HitCheck
     float offMost{0.f};
     int offCount{0};
 };
-HitCheck hitCheck;
+HitCheck hitCheck; // seat-shared: vr_drawnhits_check's probe (a test)
 constexpr float hitCheckReach = 64.f; // units: the shot from this far out, to as far in
 // The share struck to pass: the drawn shape 98.5-100% a case, its roll 97.3% (the client's clock a fraction of a frame
 // behind the server's; a lerp begun out of turn); the stored frames 85-96% (ROUND26.md "drawnhits")
@@ -1924,7 +1934,7 @@ struct DrawnLog
     bool compare{false};
     bool comparing{false}; // (this frame's relink)
 };
-DrawnLog drawnLog;
+DrawnLog drawnLog; // seat-shared: a test report (the last relinked seat's beasts)
 
 void relinkBody(entity_t* e, int num, int type, int pieces, int wear, edict_t* ent);
 
@@ -1946,7 +1956,7 @@ void drawnReport_f()
         const entity_t* v = cl_visedicts[i];
         debris += v && v->model && v >= cl_entities && v < cl_entities + cl_max_edicts && !strncmp(v->model->name, "progs/vrbarmor_", 15) ? 1 : 0;
     }
-    Con_Printf("beastarmour drawn: %d beasts, %d pieces, %d leather, %d debris (%s)\n", drawnLog.count, total, numLeather, debris,
+    Con_Printf("beastarmour drawn: %d beasts, %d pieces, %d leather, %d debris (%s)\n", drawnLog.count, total, armourSeat().numLeather, debris,
         sv.active ? "a listen host" : "a remote client");
     for(int i = 0; i < drawnLog.count; i++)
     {
@@ -1963,9 +1973,11 @@ void drawnReport_f()
 
 void beginRelink()
 {
-    numEnts = 0;
-    numPiecesDrawn = 0;
-    numLeather = 0;
+    BeastArmourSeat& bs = armourSeat();
+    bs.numEnts = 0;
+    bs.numPiecesDrawn = 0;
+    bs.numLeather = 0;
+    // (the drawn log, a test's report: the last relinked seat's)
     drawnLog.count = 0;
     drawnLog.comparing = drawnLog.compare;
     drawnLog.compare = false;
@@ -2000,6 +2012,7 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, edict_t* e
     {
         return;
     }
+    BeastArmourSeat& bs = armourSeat();
     const bool studio = studioEnt > 0 && num == studioEnt;
     // The body as it is drawn this frame (its frame lerp and step lerp, the renderer's), not the hit model's own lerp of
     // the server's frames: the pieces move with the drawn body, in slow motion too (ROUND26.md, "doglerp").
@@ -2048,7 +2061,7 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, edict_t* e
         hitCheck.lastTime = cl.time;
         hitCheck.frames++;
     }
-    for(int i = 0; i < k->numParts && numEnts < maxEnts && cl_numvisedicts < MAX_VISEDICTS; i++)
+    for(int i = 0; i < k->numParts && bs.numEnts < maxEnts && cl_numvisedicts < MAX_VISEDICTS; i++)
     {
         Slot& s = k->slot[i];
         Placed pl;
@@ -2086,14 +2099,14 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, edict_t* e
         const qmodel_t* skinned = s.shaped ? Mod_ForName(s.model, false) : m;
         const int numSkins = skinned && skinned->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(skinned)))->numskins : 1;
         const int level = (wear >> agarmor::NumMaskBits) & (1 << bitOf(s)) ? 2 : (wear & (1 << bitOf(s))) ? 1 : 0;
-        numPiecesDrawn += i < numSlots ? 1 : 0;
+        bs.numPiecesDrawn += i < numSlots ? 1 : 0;
         if(log)
         {
             log->drawn++;
             log->levels[level]++;
             log->at += log->turn * (pl.origin - log->place);
         }
-        entity_t& a = ents[numEnts++];
+        entity_t& a = bs.ents[bs.numEnts++];
         a = *e;
         a.model = m;
         a.frame = 0;
@@ -2117,7 +2130,7 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, edict_t* e
             static_cast<double>(turnMost), body.rag ? "ragdoll" : body.animated ? "animated" : "standing");
     }
     // Its junctions' leather: an entity at the body's place, its bones the pieces' (junctionBones).
-    if(k->numJunctions > 0 && !k->lp.empty() && vr_beastarmour_leather.value != 0.f && numLeather < maxLeather && cl_numvisedicts < MAX_VISEDICTS)
+    if(k->numJunctions > 0 && !k->lp.empty() && vr_beastarmour_leather.value != 0.f && bs.numLeather < maxLeather && cl_numvisedicts < MAX_VISEDICTS)
     {
         if(!k->leather || ZA_STRCMP(k->leather->name, k->leatherName) != 0)
         {
@@ -2125,16 +2138,16 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, edict_t* e
             k->leather = Mod_ForName(k->leatherName, false);
         }
         QVR_PROFILE("beast armour leather");
-        const int n = numLeather;
-        if(k->leather && junctionBonesBy(*k, pieces, geom::vec(e->origin), leatherBones[n], placeFn) > 0)
+        const int n = bs.numLeather;
+        if(k->leather && junctionBonesBy(*k, pieces, geom::vec(e->origin), bs.leatherBones[n], placeFn) > 0)
         {
-            numLeather++;
+            bs.numLeather++;
             if(log)
             {
                 log->leather = 1;
             }
-            leatherBoneCount[n] = 2 * k->numJunctions;
-            entity_t& a = leatherEnts[n];
+            bs.leatherBoneCount[n] = 2 * k->numJunctions;
+            entity_t& a = bs.leatherEnts[n];
             a = *e;
             a.model = k->leather;
             a.frame = 0;
@@ -2156,26 +2169,33 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, edict_t* e
 
 int drawnCount(bool parts)
 {
-    return parts ? numEnts : numPiecesDrawn;
+    const BeastArmourSeat& bs = armourSeat();
+    return parts ? bs.numEnts : bs.numPiecesDrawn;
 }
 
 int leatherDrawn()
 {
-    return numLeather;
+    return armourSeat().numLeather;
 }
 
 int bonePoses(const entity_t* e, const float** matrices)
 {
-    if(numLeather <= 0 || e < &leatherEnts[0] || e >= &leatherEnts[numLeather])
+    // (split20: the leather entity is in the seat whose relink added it: any seat's pass, shadows included, finds it)
+    for(int i = 0; i < seat::maxSeats; i++)
     {
-        return 0;
+        const BeastArmourSeat& bs = seat::part<BeastArmourSeat>(seat::at(i), seat::Part::BeastArmour);
+        if(bs.numLeather <= 0 || e < &bs.leatherEnts[0] || e >= &bs.leatherEnts[bs.numLeather])
+        {
+            continue;
+        }
+        const int k = static_cast<int>(e - &bs.leatherEnts[0]);
+        if(matrices)
+        {
+            *matrices = bs.leatherBones[k];
+        }
+        return bs.leatherBoneCount[k];
     }
-    const int k = static_cast<int>(e - &leatherEnts[0]);
-    if(matrices)
-    {
-        *matrices = leatherBones[k];
-    }
-    return leatherBoneCount[k];
+    return 0;
 }
 
 bool makeModel(qmodel_t* mod)

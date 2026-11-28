@@ -352,7 +352,7 @@ void print_f()
 
 // AD's two knights (KindAdKnight).
 constexpr const char* adModels[2] = {"progs/vrdguard.mdl", "progs/vrdcrossbow.mdl"};
-int adSharedKnown = -1; // (adShared: -1 not looked yet, read again with the file)
+int adSharedKnown = -1; // (adShared: -1 not looked yet, read again with the file) // seat-shared: the armour data (one set for the game)
 
 // Part `part`, side `side` laid over `out` from `first`, then `second` (either may be null): the most specific wins value by
 // value (each entry's side, then its both-sides value, mirrored on the right). Whether anything is set.

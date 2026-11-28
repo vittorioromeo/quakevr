@@ -955,4 +955,28 @@ void graspSweep_f();
 // the jointed hand, or before it has been drawn.
 [[nodiscard]] bool previewGripMove(const hands::State& s, int hand, glm::vec3& worldMove);
 
+// Splitscreen (split11): the view entities (hands, weapons, body) seat `seat` added to its view the last time it was
+// drawn, and that frame (vr_seat_render_test: every seat draws its own first-person hands, weapons and body).
+[[nodiscard]] int ownEntitiesAdded(int seat, int& frame);
+
+// Splitscreen (split13; vr_seat_render_test): the current seat's first-person hands and held guns as its last pass drew
+// them, and what its visible list holds: its own hands and guns (each once), any other seat's first-person entity
+// (`foreign`: none), and another entity drawn with its gun's model within 8 units of its gun (`ghosts`: the other seat's
+// avatar holding this seat's gun, split12's item 2).
+struct SeatPass
+{
+    bool hand[2]{};
+    glm::vec3 handAt[2]{};
+    bool gun[2]{};
+    glm::vec3 gunAt[2]{};
+    int ownHands = 0;
+    int ownGuns = 0;
+    int foreign = 0;
+    int ghosts = 0;
+};
+[[nodiscard]] SeatPass seatPass();
+// Splitscreen (split18; vr_seat_render_test's guns run): the hand whose held gun `e` is in the current seat's view (-1:
+// not one of its guns).
+[[nodiscard]] int ownGunHand(const entity_t* e);
+
 } // namespace qvr::view

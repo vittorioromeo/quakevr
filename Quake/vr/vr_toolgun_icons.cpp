@@ -63,6 +63,7 @@ struct IconSet
     double seconds{0.0}; // making them, all told
     int made{0};
 };
+// seat-shared: the icons' textures (one set)
 IconSet iconSet;
 
 // A triangle in model space, its texture coordinates in texels of texture `texture`.
@@ -96,6 +97,7 @@ struct IconScratch
     za::Vector<uint32_t> out; // the picture
     auto members() { return mem::list(triangles, textures, color, depth, out); }
 };
+// seat-shared: scratch, used within one call
 mem::Scratch<IconScratch> scratch{"toolgun icons"};
 
 // A file's bytes read at an offset, bounds-checked (false: past its end).
@@ -618,7 +620,7 @@ const gfx::Picture* get(const char* model, int skin, bool side, int attach)
     return nullptr;
 }
 
-MeshStats drawStats; // the last drawMesh's (lastMeshStats)
+MeshStats drawStats; // seat-shared: the last mesh drawn's debug stats (the last drawMesh's (lastMeshStats))
 
 MeshStats lastMeshStats()
 {

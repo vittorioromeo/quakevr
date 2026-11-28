@@ -200,7 +200,7 @@ static struct
 	unsigned long long ops[QX_NOPS], pairs[QX_NOPS][QX_NOPS], builtins[MAX_BUILTINS], qccalls, bcalls, argc[9], entries, locals[4], saved;
 	int prevfused; // the last statement ran as a combined instruction's first (vr_qcexec_fuse 1 would have)
 	unsigned long long *triples; // QX_NOPS^3 (malloc'd by "start")
-} qcstats;
+} qcstats; // seat-shared: the QC VM's statistics (vr_qcexec_stats; one VM)
 
 static void QCExec_Stat (int idx, unsigned op)
 {
@@ -242,6 +242,7 @@ static void QCExec_StatCall (dfunction_t *newf, int argc)
 // vr_qcexec_fuse 1 (the default): vr_qcexec 1 runs the combined instructions (QX_FUSED); 0 without them (the A/B).
 cvar_t vr_qcexec_fuse = {"vr_qcexec_fuse", "1", CVAR_ARCHIVE};
 
+// seat-shared: the QC VM's combined instructions table (one VM)
 static unsigned short qcexec_fusemap[QX_NOPS][QX_NOPS]; // [first][second] (by group): the pair's opcode, 0 none
 
 // An opcode's group: the loads, stores and pointer stores of one int each run the same code.
@@ -372,7 +373,7 @@ static struct
 	unsigned long long ticks, tsc0;
 	double time0, instr0;
 	int frame0;
-} qcexec_time;
+} qcexec_time; // seat-shared: the QuakeC VM's clock (vr_qcexec_time, one process)
 
 static void QCExec_TimeReset (void)
 {

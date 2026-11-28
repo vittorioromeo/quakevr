@@ -4,7 +4,9 @@
 // click picks the button's action from a list of every action. One screen for VR (the laser) and flat (the mouse, the
 // pad), drawn by the menus' 2D pass (m_bindsetup, menu.c). It edits Quake's binds (the gamepad keys the controllers send:
 // vr_input.cpp, in_sdl.c), so configs keep working. Pictures and anchors: Misc/quakevr/make_controller_art.py.
-// TODO(splitscreen): per-seat bindings (BACKLOG.md section 3): with true seats each seat's controller gets its own page.
+// Splitscreen (split20, docs/vr-port/SPLITSCREEN.md): each seat's screen is its own and edits its own bindings (Key_Seat:
+// a seat 2-4's pad has its own bind table, saved per seat by vr_seat.cpp's seat_bind lines); seat 1 opens it from the
+// full menu, a seat 2-4 from its own seat menu (openInSeat: drawn in its tile, its pad's picture, "Player N").
 
 #pragma once
 
@@ -54,6 +56,22 @@ enum class Model : unsigned char
 // vr_bindpanel.cpp): `model` shown instead of the detected one when not Count. False when it did not open (keyboard and
 // mouse: no controller in use): the caller opens the keyboard's page instead (VR_BindSetup_Open: Options > Controls).
 [[nodiscard]] bool open(Model model = Model::Count);
+
+// split20: a seat 2-4's own screen (the current seat's), opened from its seat menu (vr_seatmenu.cpp): drawn in its tile
+// over the seat menu (seatDraw, the seat's pass) and driven by its pad (seatKey: false once Back shut it). False for seat 1.
+[[nodiscard]] bool openInSeat();
+[[nodiscard]] bool seatScreenOpen();
+void seatDraw();
+[[nodiscard]] bool seatKey(int key);
+[[nodiscard]] int cursorKey(); // the current seat's screen: the selected button's key (-1: none; vr_seat_bind_test)
+
+// split21 labels: what gamepad button `key` does for the current seat, named as this screen names it with a gamepad shown
+// (flat play's flat key on it if one has it, the seat's own buttons included, else its bind; `bind` non-null: that bind
+// in place of the seat's, a joining seat's): the action's name, "" nothing. seat::padRows (the join screen's layout, the
+// seat menu's Controls page).
+[[nodiscard]] const char* padButtonAction(int key, const char* bind = nullptr);
+void bindButton(int key, const char* command); // the current seat's screen's pick of `command` for `key` (a flat key's
+                                               // name: its button moved; vr_seat_padlabels_test)
 
 // The reminder panels' data (vr_bindpanel.cpp; ROUND26 "bindpanel2"): a controller's small pictures (a VR pair, the left
 // hand first, or a gamepad) and each of its buttons as this screen labels it, from the same tables and binds, so the

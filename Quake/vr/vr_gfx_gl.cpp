@@ -1244,8 +1244,8 @@ constexpr const char* ownMotionFs = "#version 430\n" QVR_OWN_MOTION_BLOCK
                                     "    Motion = vec4(PrevClip.xy / PrevClip.w * 0.5 + 0.5 - (gl_FragCoord.xy * TemporalSize.xy - "
                                     "TemporalJitter.xy), gl_FragCoord.z, TemporalJitter.z);\n"
                                     "}\n";
-GLuint ownMotionProgram = 0;
-bool ownMotionFailed = false;
+GLuint ownMotionProgram = 0; // seat-shared: a GL program
+bool ownMotionFailed = false; // seat-shared: a GL program's build result
 
 // After a draw with State::prevFromNow: its vertices again, writing their own motion where they were drawn (the same
 // depth: the engine's test, pulled a little towards the eye so the second program's rounding never loses a pixel).

@@ -14,6 +14,7 @@
 #include "vr_mpavatar.hpp"
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
+#include "vr_seat.hpp"
 #include "vr_tunables.hpp"
 #include "vr_weapons.hpp"
 
@@ -73,13 +74,21 @@ struct Tip
     int vertex{-1};
 };
 
-struct State
+// The sound and the models' tips: the same for every seat.
+struct Shared
 {
     sfx_t* hum{nullptr};
-    Charge of[MAX_SCOREBOARD + 1][2];
-    za::U32 seed{0x1a2b3c4du};
     Tip tips[2]; // (the gun's and the spear's)
     za::Vector<glm::vec3> rest, now; // (tipVertex's)
+};
+// seat-shared: the hum's sound, the models' tips and tipVertex's scratch
+Shared shared;
+
+// split15: the charges as each seat's client read them (seat::Part::LanceCharge).
+struct State
+{
+    Charge of[MAX_SCOREBOARD + 1][2];
+    za::U32 seed{0x1a2b3c4du};
     bool boltLog[MAX_SCOREBOARD + 1][2]{}; // a new bolt's start to print (vr_debug_gunfx: beamLife, then boltStart)
     float shakeMost{0.f}; // yours: the most shake given (kicks) since the last vr_debug_gunfx event print (lance3)
     int buzzes{0};        // yours: the charge's and the shot's buzzes started (printed with it)
@@ -87,7 +96,10 @@ struct State
     bool propBoltLog{false};   // a prop's new bolt's start to print (vr_debug_gunfx: beamLife, then boltStart)
 };
 
-State st;
+[[nodiscard]] State& st()
+{
+    return seat::part<State>(seat::current(), seat::Part::LanceCharge);
+}
 
 [[nodiscard]] bool isLance(const qmodel_t* m)
 {
@@ -103,7 +115,7 @@ State st;
     {
         return nullptr;
     }
-    view::ViewEntity& w = st.stuck[hand];
+    view::ViewEntity& w = st().stuck[hand];
     w = view::ViewEntity{};
     w.ent = cl_entities[e];
     w.visible = true;
@@ -145,7 +157,7 @@ State st;
 [[nodiscard]] int tipVertex(const view::ViewEntity& w, int slot, glm::vec3 muzzle)
 {
     const qmodel_t* m = w.ent.model;
-    for(const Tip& t : st.tips)
+    for(const Tip& t : shared.tips)
     {
         if(t.model == m)
         {
@@ -165,11 +177,11 @@ State st;
     }
     const float perUnit = glm::length(view::modelPoint(w, glm::vec3{1.f, 0.f, 0.f}) - view::modelPoint(w, glm::vec3{0.f}));
     const float len = glm::length(muzzle - hand);
-    if(len > 1e-3f && anchor::posedVertices(w.ent, w.zeroBlend, st.rest, st.now))
+    if(len > 1e-3f && anchor::posedVertices(w.ent, w.zeroBlend, shared.rest, shared.now))
     {
         const glm::vec3 dir = (muzzle - hand) / len;
         float bestAlong = -1e30f;
-        for(int v = 0; v < static_cast<int>(st.now.size()); v++)
+        for(int v = 0; v < static_cast<int>(shared.now.size()); v++)
         {
             const glm::vec3 d = view::vertexPosition(w, v) - hand;
             const float along = glm::dot(d, dir);
@@ -180,7 +192,7 @@ State st;
             }
         }
     }
-    Tip& t = st.tips[st.tips[0].model ? 1 : 0];
+    Tip& t = shared.tips[shared.tips[0].model ? 1 : 0];
     t.model = m;
     t.vertex = best;
     return best;
@@ -201,7 +213,7 @@ State st;
 [[nodiscard]] channel_t* playing(const Charge& c, int ent, int hand)
 {
     channel_t* ch = c.ch;
-    return ch && st.hum && ch->sfx == st.hum && ch->entnum == ent && ch->entchannel == humChannel + hand ? ch : nullptr;
+    return ch && shared.hum && ch->sfx == shared.hum && ch->entnum == ent && ch->entchannel == humChannel + hand ? ch : nullptr;
 }
 
 void stopHum(Charge& c, int ent, int hand)
@@ -221,7 +233,7 @@ void stopHum(Charge& c, int ent, int hand)
 void hum(Charge& c, int ent, int hand, const glm::vec3& at, float k)
 {
     const float volume = humVolume * za::sqrt(za::clamp(k, 0.f, 1.f));
-    if(!st.hum || volume < 0.01f)
+    if(!shared.hum || volume < 0.01f)
     {
         stopHum(c, ent, hand);
         return;
@@ -232,12 +244,12 @@ void hum(Charge& c, int ent, int hand, const glm::vec3& at, float k)
     if(!ch)
     {
         vec3_t o{at.x, at.y, at.z};
-        S_StartSoundPitch(ent, humChannel + hand, st.hum, o, volume, 1.f, pitch);
+        S_StartSoundPitch(ent, humChannel + hand, shared.hum, o, volume, 1.f, pitch);
         c.ch = nullptr;
         for(int i = 0; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
         {
             channel_t& s = snd_channels[i];
-            if(s.sfx == st.hum && s.entnum == ent && s.entchannel == humChannel + hand)
+            if(s.sfx == shared.hum && s.entnum == ent && s.entchannel == humChannel + hand)
             {
                 c.ch = &s;
                 break;
@@ -270,17 +282,17 @@ void look(Charge& c, int p, int hand, const glm::vec3& at, float k, bool full, f
     for(int i = 0; i < n; i++)
     {
         // A point round the tip (closer as it charges), drawn in to it over its life.
-        glm::vec3 d{vrand::lcgRange(st.seed, -1.f, 1.f), vrand::lcgRange(st.seed, -1.f, 1.f), vrand::lcgRange(st.seed, -1.f, 1.f)};
+        glm::vec3 d{vrand::lcgRange(st().seed, -1.f, 1.f), vrand::lcgRange(st().seed, -1.f, 1.f), vrand::lcgRange(st().seed, -1.f, 1.f)};
         const float len = glm::length(d);
         d = len > 1e-3f ? d / len : glm::vec3{0.f, 0.f, 1.f};
-        const float r = vrand::lcgRange(st.seed, 7.f, 15.f) * (1.15f - 0.4f * k);
+        const float r = vrand::lcgRange(st().seed, 7.f, 15.f) * (1.15f - 0.4f * k);
         particles::GunParticle g;
         g.kind = particles::GunParticle::Spark;
-        g.life = vrand::lcgRange(st.seed, 0.16f, 0.26f);
+        g.life = vrand::lcgRange(st().seed, 0.16f, 0.26f);
         g.org = at + d * r;
         g.vel = -d * (r / g.life);
-        g.color = glm::vec4{glm::mix(violet, paleViolet, vrand::lcg01(st.seed)), 0.6f + 0.4f * k};
-        g.scale = vrand::lcgRange(st.seed, 0.35f, 0.6f) * (0.8f + 0.5f * k);
+        g.color = glm::vec4{glm::mix(violet, paleViolet, vrand::lcg01(st().seed)), 0.6f + 0.4f * k};
+        g.scale = vrand::lcgRange(st().seed, 0.35f, 0.6f) * (0.8f + 0.5f * k);
         g.streak = 0.03f;
         g.fadeIn = 0.05f;
         (void)particles::gunParticle(g);
@@ -300,12 +312,13 @@ void debugPrint(const char* what, int p, int hand, const Charge& c)
     if(vr_debug_gunfx.value)
     {
         Con_Printf("lancecharge: %s ent %d hand %d level %.2f (%.2f s); shake most %.3f, buzzes %d\n", what, p, hand, c.level,
-            c.seconds, st.shakeMost, st.buzzes);
-        st.shakeMost = 0.f;
-        st.buzzes = 0;
+            c.seconds, st().shakeMost, st().buzzes);
+        st().shakeMost = 0.f;
+        st().buzzes = 0;
     }
 }
 
+// seat-shared: the reset's registration (clear: the current seat's)
 mem::Reset clientStateReset{"lancecharge", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 
 } // namespace
@@ -320,7 +333,7 @@ void parse()
     {
         return;
     }
-    Charge& c = st.of[p][hand];
+    Charge& c = st().of[p][hand];
     c.seconds = za::max(seconds, 0.02f);
     if(state == 1)
     {
@@ -340,7 +353,7 @@ void parse()
         if(p == cl.viewentity && vr_dw_lance_haptic_fire.value > 0.f)
         {
             haptics::pulse(hand, za::max(vr_dw_lance_shake_time.value, 0.05f), za::min(vr_dw_lance_haptic_fire.value, 1.f), 70.f);
-            st.buzzes++;
+            st().buzzes++;
         }
     }
 }
@@ -351,7 +364,7 @@ void shake(int hand, float& kick, float& sideways)
     {
         return;
     }
-    const Charge& c = st.of[cl.viewentity][hand];
+    const Charge& c = st().of[cl.viewentity][hand];
     const float t = static_cast<float>(cl.time);
     constexpr float tau = 6.2831853f;
     // (Three waves of the clock, as a stream's tremble: the same each run.)
@@ -375,7 +388,7 @@ void shake(int hand, float& kick, float& sideways)
     }
     kick += amount * (0.6f + 0.4f * up); // (always back and up some, trembling)
     sideways += amount * 0.5f * side;
-    st.shakeMost = za::max(st.shakeMost, amount);
+    st().shakeMost = za::max(st().shakeMost, amount);
 }
 
 void frame(const view::ViewEntity (&own)[2])
@@ -385,7 +398,7 @@ void frame(const view::ViewEntity (&own)[2])
     {
         for(int hand = 0; hand < 2; hand++)
         {
-            Charge& c = st.of[p][hand];
+            Charge& c = st().of[p][hand];
             if(!c.charging && c.level <= 0.f && !c.ch)
             {
                 c.last = -1.0;
@@ -425,10 +438,10 @@ void frame(const view::ViewEntity (&own)[2])
             // Drawn from the middle crystal's tip as drawn (Tip).
             const glm::vec3 muzzle = m.at;
             const int tip = tipAt(*w, m.at);
-            if(vr_debug_gunfx.value && c.charging && was <= 0.f && c.level > 0.f && tip >= 0 && tip < static_cast<int>(st.rest.size()))
+            if(vr_debug_gunfx.value && c.charging && was <= 0.f && c.level > 0.f && tip >= 0 && tip < static_cast<int>(shared.rest.size()))
             {
                 const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(w->ent.model)));
-                const glm::vec3 r = st.rest[tip] * glm::vec3{hdr->scale[0], hdr->scale[1], hdr->scale[2]} +
+                const glm::vec3 r = shared.rest[tip] * glm::vec3{hdr->scale[0], hdr->scale[1], hdr->scale[2]} +
                                     glm::vec3{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]};
                 Con_Printf("lancecharge: origin at the middle crystal's tip (%s vertex %d, at rest %.2f %.2f %.2f); the muzzle "
                            "anchor %.3f from it\n",
@@ -454,7 +467,7 @@ void frame(const view::ViewEntity (&own)[2])
             {
                 c.buzzNext = cl.time + 0.05;
                 haptics::pulse(hand, 0.06f, za::min(vr_dw_lance_haptic_charge.value, 1.f) * (0.25f + 0.75f * k), 140.f);
-                st.buzzes++;
+                st().buzzes++;
             }
             look(c, p, hand, m.at, k, c.charging && c.level >= 1.f, dt);
             hum(c, p, hand, m.at, k);
@@ -493,11 +506,11 @@ float beamLife(int ent)
         Con_Printf("lancecharge: bolt ent %d hand %d lingers %.2f s\n", e, id, life);
         if(e <= MAX_SCOREBOARD)
         {
-            st.boltLog[e][id] = true;
+            st().boltLog[e][id] = true;
         }
         else
         {
-            st.propBoltLog = true;
+            st().propBoltLog = true;
         }
     }
     return life;
@@ -522,9 +535,9 @@ bool boltStart(int ent, int hand, const glm::vec3& muzzle, glm::vec3& out)
                 return false;
             }
             out = m.at;
-            if(st.propBoltLog)
+            if(st().propBoltLog)
             {
-                st.propBoltLog = false;
+                st().propBoltLog = false;
                 Con_Printf("lancecharge: bolt from the stuck Lance (ent %d, your hand %d) at its tip %.2f %.2f %.2f, %.2f off "
                            "the server's muzzle\n", ent, h, out.x, out.y, out.z, glm::distance(out, muzzle));
             }
@@ -548,9 +561,9 @@ bool boltStart(int ent, int hand, const glm::vec3& muzzle, glm::vec3& out)
         return false;
     }
     out = m.at;
-    if(st.boltLog[ent][hand])
+    if(st().boltLog[ent][hand])
     {
-        st.boltLog[ent][hand] = false;
+        st().boltLog[ent][hand] = false;
         Con_Printf("lancecharge: bolt ent %d hand %d from the tip (%s vertex %d) %.2f %.2f %.2f, %.2f off the muzzle\n",
             ent, hand, w->ent.model->name, tip, out.x, out.y, out.z, glm::distance(out, muzzle));
     }
@@ -559,7 +572,7 @@ bool boltStart(int ent, int hand, const glm::vec3& muzzle, glm::vec3& out)
 
 void prepare()
 {
-    st.hum = S_PrecacheSound(humName);
+    shared.hum = S_PrecacheSound(humName);
 }
 
 void clear()
@@ -568,9 +581,9 @@ void clear()
     {
         for(int hand = 0; hand < 2; hand++)
         {
-            stopHum(st.of[p][hand], p, hand);
-            st.of[p][hand] = Charge{};
-            st.boltLog[p][hand] = false;
+            stopHum(st().of[p][hand], p, hand);
+            st().of[p][hand] = Charge{};
+            st().boltLog[p][hand] = false;
         }
     }
 }

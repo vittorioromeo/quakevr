@@ -79,7 +79,7 @@ struct FoeShows
     int drawnFrames = 0;   // the frames draw drew any (foeDrawnFrames)
     int drawnSegments = 0; // ... the trail's segments (foeDrawnSegments)
 };
-FoeShows foeShows;
+FoeShows foeShows; // seat-shared: a debug overlay's swings by edict (the server's foes)
 
 // Multiplayer (mparcs): the server's addFoe records of this frame, for the remote clients drawing them (VR_WriteMeleeArcs),
 // and the slots whose player draws them ("vr_meleearcs_want 1").
@@ -98,8 +98,8 @@ struct FoeSend
     int count = 0; // this server frame's (serverFrameBegin empties them)
     bool wanted[MAX_SCOREBOARD]{};
 };
-FoeSend foeSend;
-bool foeAsked = false; // the client: "vr_meleearcs_want 1" sent this connection
+FoeSend foeSend; // seat-shared: the server's record of who wants the arcs
+bool foeAsked = false; // the client: "vr_meleearcs_want 1" sent this connection // seat-shared: the melee arcs overlay (a debug view; seat 1's client asks)
 
 // The time the shows are stamped and drawn by: the server's on the host; a remote client's, the server time of the last
 // message read (the records came with it: none in its future).

@@ -190,6 +190,7 @@
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_zancle.hpp"
 #include "vr_geom.hpp"
+#include "vr_seat.hpp"
 #include "vr_api.h"
 
 
@@ -5269,7 +5270,15 @@ struct Pin
         return glm::mix(from, to, eased());
     }
 };
-Pin pins[2];
+// Splitscreen (phase 7): each seat's hands drawn on their holds.
+struct Pins
+{
+    Pin hand[2];
+};
+[[nodiscard]] Pin* pins()
+{
+    return seat::part<Pins>(seat::current(), seat::Part::ClimbPins).hand;
+}
 
 constexpr float pinInTime = 0.06f;  // seconds the drawn hand takes to settle on its hold (or glide to a new one),
 constexpr float pinInMax = 0.2f;    // at most, for a hold further than
@@ -5398,7 +5407,7 @@ constexpr float supportBack = 0.05f; // (ropes14) m: monkeySupport's turn back u
 // Flatscreen play (and vr_rope_grip_keep 0): the view's way each frame (monkeyRopeUp; its keys move him).
 [[nodiscard]] glm::vec3 monkeyGrip(int hand, const glm::mat3& drawn, bool fresh, const glm::vec3& palmOut, const glm::vec3& up)
 {
-    Pin& pin = pins[hand];
+    Pin& pin = pins()[hand];
     const glm::vec3 byView = monkeyRopeUp(hand, palmOut, up);
     if(flatplay::active() || vr_rope_grip_keep.value == 0.f)
     {
@@ -5426,7 +5435,7 @@ constexpr float supportBack = 0.05f; // (ropes14) m: monkeySupport's turn back u
 void monkeySupport(const hands::State& s, int hand, float dt, const glm::vec3& axis, const glm::vec3& up, glm::vec3& hold,
     glm::vec3& palmOut)
 {
-    Pin& pin = pins[hand];
+    Pin& pin = pins()[hand];
     const float rise = (s.head.z - axis.z) / units::metresToUnits();
     const bool was = pin.supportOn;
     pin.supportOn = rise > vr_rope_support_rise.value - (pin.supportOn ? supportBack : 0.f);
@@ -5961,11 +5970,11 @@ constexpr float rungProbe = 1.f / 6.f; // (tutorial) of its thickness: under its
 
 bool qvr::climb::rungHeld(int hand, glm::vec3& axis, glm::vec3& along, float& thickness, float& weight)
 {
-    if(hand < 0 || hand > 1 || pins[hand].weight <= 0.f || !pins[hand].toRung || pins[hand].thickness <= 0.f)
+    if(hand < 0 || hand > 1 || pins()[hand].weight <= 0.f || !pins()[hand].toRung || pins()[hand].thickness <= 0.f)
     {
         return false;
     }
-    const Pin& pin = pins[hand];
+    const Pin& pin = pins()[hand];
     axis = pin.hold() + pin.axis;
     along = glm::normalize(pin.toUp);
     thickness = pin.thickness;
@@ -5982,7 +5991,7 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
     {
         return 0.f;
     }
-    Pin& pin = pins[hand];
+    Pin& pin = pins()[hand];
     const float dt = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
     pin.last = vr_gametime;
     const int bits = cl.stats[STAT_QVR_CLIMB];
@@ -6214,16 +6223,16 @@ int qvr::climb::heldProp(edict_t* ent, int hand)
 bool qvr::climb::ropeLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness, float& weight)
 {
     // (a round rung's grip is no rope's: rungHeld, gripLine)
-    return hand >= 0 && hand <= 1 && !pins[hand].toRung && gripLine(hand, at, up, thickness, weight);
+    return hand >= 0 && hand <= 1 && !pins()[hand].toRung && gripLine(hand, at, up, thickness, weight);
 }
 
 bool qvr::climb::gripLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness, float& weight)
 {
-    if(hand < 0 || hand > 1 || pins[hand].weight <= 0.f || pins[hand].thickness <= 0.f || glm::length(pins[hand].toUp) < 0.5f)
+    if(hand < 0 || hand > 1 || pins()[hand].weight <= 0.f || pins()[hand].thickness <= 0.f || glm::length(pins()[hand].toUp) < 0.5f)
     {
         return false;
     }
-    const Pin& pin = pins[hand];
+    const Pin& pin = pins()[hand];
     at = pin.hold() + pin.axis;
     up = glm::normalize(pin.toUp);
     thickness = pin.thickness;
@@ -6233,32 +6242,32 @@ bool qvr::climb::gripLine(int hand, glm::vec3& at, glm::vec3& up, float& thickne
 
 float qvr::climb::drawnShare(int hand)
 {
-    if(hand < 0 || hand > 1 || pins[hand].weight <= 0.f)
+    if(hand < 0 || hand > 1 || pins()[hand].weight <= 0.f)
     {
         return 0.f;
     }
-    const float w = pins[hand].weight;
+    const float w = pins()[hand].weight;
     return w * w * (3.f - 2.f * w);
 }
 
 bool qvr::climb::drawnPalm(int hand, glm::vec3& palm)
 {
-    if(hand < 0 || hand > 1 || pins[hand].weight <= 0.f)
+    if(hand < 0 || hand > 1 || pins()[hand].weight <= 0.f)
     {
         return false;
     }
-    palm = pins[hand].hold();
+    palm = pins()[hand].hold();
     return true;
 }
 
 bool qvr::climb::drawnBack(int hand, glm::vec3& back, glm::vec3* front)
 {
-    if(hand < 0 || hand > 1 || pins[hand].weight <= 0.f)
+    if(hand < 0 || hand > 1 || pins()[hand].weight <= 0.f)
     {
         return false;
     }
     // (The hand model's left is a right hand's palm side; the off hand's mirrored model has it the other way.)
-    const glm::mat3 m = turnOn(pins[hand].toOut, pins[hand].toUp, hand == 0, pins[hand].toRung);
+    const glm::mat3 m = turnOn(pins()[hand].toOut, pins()[hand].toUp, hand == 0, pins()[hand].toRung);
     back = hand == 0 ? m[1] : -m[1];
     if(front)
     {
