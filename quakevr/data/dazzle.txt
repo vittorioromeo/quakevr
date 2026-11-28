@@ -6,3 +6,24 @@
 // yaw roll degrees: one weapon its bare hand at the wrist, two the left weapon in that hand), elbow (added to its
 // elbow's way '0.3 1 -0.45'), twist (degrees: the elbow turned about the shoulder-to-hand line), gun (the gun hand
 // moved away while it shields: forward, left, up), gun_turn (the gun hand turned about its grip, pitch yaw roll).
+grunt single hand 0.164195 -6.02792 2.40096
+grunt single elbow 0 0 0.849365
+grunt single gun 1.00386 8.01585 0
+grunt dual hand 3.33268 -7.50966 7.03761
+grunt dual hand_turn 67.2461 -175.13 -88.0364
+grunt dual elbow -0.00688053 0.0786448 0.971697
+enforcer single hand 2.05273 -5.68588 1.14073
+enforcer single elbow -0.000603771 0.00690113 0.519608
+enforcer single gun 0.0164218 4.51607 -2.53525
+enforcer dual hand 0.25826 -2.95192 10.8852
+enforcer dual hand_turn 48.8725 -17.8632 66.8361
+knight single hand 0.228333 -3.8196 3.07586
+knight single elbow -0.301762 -0.0295805 0.533377
+knight dual hand 2.84576 -9.66589 26.4466
+knight dual hand_turn 65.6951 -25.5594 82.8476
+knight dual elbow 0 0 0.30616
+deathknight single hand 4.82794 -7.48683 10.2665
+deathknight single elbow 0 0 0.546023
+deathknight dual hand 0.057887 -7.59566 9.57041
+deathknight dual hand_turn 73.4525 -79.3848 22.8324
+deathknight dual elbow 0 0 0.618217
