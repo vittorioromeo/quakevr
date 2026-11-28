@@ -2014,6 +2014,9 @@ QVR_TUNABLE(vr_flat_rv_open_out_time, "0.2") // flat-screen play: the revolver's
 // reloadsys, 2026-11-28): quakevr/data/reloads.txt (vr_reloadsys.hpp), edited by the Reload Studio.
 QVR_TUNABLE(vr_flat_prl_failsafe, "0.6") // seconds after the round reaches the port without going in (a wall, a blocked hand) before the reload is cancelled (its round back in the pouch)
 QVR_TUNABLE(vr_flat_prl_giveup, "1.5") // the server's failsafe (QC): seconds with nothing taken or loaded before it cancels the reload
+QVR_TUNABLE(vr_flat_dual_reload_down, "0.25") // dualreload (vr_flat_dual_reload): seconds a hand takes down to a holster to put its gun in or draw it (the gun goes in or comes out as it gets there; / vr_reload_speed)
+QVR_TUNABLE(vr_flat_dual_reload_up, "0.25") // and back to its pose (/ vr_reload_speed)
+QVR_TUNABLE(vr_flat_dual_reload_pause, "0.3") // seconds after a gun's reload before the hands go to the holsters (its end keys play out; / vr_reload_speed)
 QVR_TUNABLE(vr_reload_speed, "1") // reloadstudio2 (his ask 2026-11-28): every procedural reload played this much faster (x its gun's own speed in reloads.txt; 0.5..3); never slows movement
 QVR_TUNABLE(vr_flat_ammo_pouch_x, "-1") // flat-screen play's ammo pouch (shown with vr_flat_proc_reload): units it sits forward of the headset's place
 QVR_TUNABLE(vr_flat_ammo_pouch_y, "0") // and to the right
@@ -2643,7 +2646,7 @@ QVR_TUNABLE(vr_flat_ads_sway_up, "0.3") // and their up and down sway and the tu
 QVR_TUNABLE(vr_flat_ads_bob, "0.15") // and this share of the walk's bob (0..1); no breathing sighted, so at rest the sights stay exact
 QVR_TUNABLE(vr_flat_bob_fwd, "1") // the drawn body, arms and gun bob forward and back on a walk, in step with it, along the view's forward, pitch included (0..3; 1: 0.6 units each way at a run); 0 none. Separate from vr_flat_bob
 QVR_TUNABLE(vr_flat_ads_bob_fwd, "0.15") // sighted, this share of it (0..1)
-QVR_TUNABLE(vr_flat_holster_bob_h, "1") // the hip holsters and the ammo pouch keep this share of the legs' move across (walking: their sway with the thighs, vr_holster_leg_follow / vr_ammo_pouch_leg_follow) (0..1; 1: all, as with a headset; 0: none)
+QVR_TUNABLE(vr_flat_holster_bob_h, "1") // the hip holsters and the ammo pouch keep this share of the legs' move across (walking: their sway with the thighs, vr_holster_leg_follow / vr_ammo_pouch_leg_follow) and of their stillness in the world as the view bobs (0: they ride the drawn body on the bob, body::drawnGearRide) (0..1; 1: all, as before; 0: none, still on the screen)
 QVR_TUNABLE(vr_flat_holster_bob_v, "1") // and this share of it up and down (0..1)
 QVR_TUNABLE(vr_flat_ads_recoil, "0.1") // aiming down the sights, a shot's drawn recoil (back, rise, turn) is kept at this share (0..1; 1: as hipfire)
 QVR_TUNABLE(vr_flat_turnlag, "2") // the drawn hands trail a turn and catch up (-10..10, at most vr_flat_turnlag_cap degrees each): "weapon inertia"; 0 the hands locked to the view; negative they lead the turn instead (GoldenEye's "turn with the camera")
@@ -3019,6 +3022,9 @@ QVR_TUNABLE(vr_elite_pain, "0.35") // ... the share of its pains it takes (the r
 QVR_TUNABLE(vr_elite_aimlag, "0") // ... its aim's lag behind a moving target times this (0: where you are now)
 QVR_TUNABLE(vr_elite_turn, "1.5") // ... its turning speed times this
 QVR_TUNABLE(vr_elite_health, "1.5") // ... its health times this
+QVR_TUNABLE(vr_elite_recover, "1.4") // ... it recovers from a stagger this much sooner (a ragdoll's stagger paced: as far in its time, carried less; a parry's or a hit's stagger shorter)
+QVR_TUNABLE(vr_elite_getup, "1.4") // ... it gets up from a knockdown this much sooner (its time down divided, its get-up's rise quicker)
+QVR_TUNABLE(vr_elite_steady, "1.3") // ... this much harder to make an active ragdoll (every knockdown chance and a thrown body's strike divided by it)
 QVR_TUNABLE(vr_elite_spawn_chance, "0.15") // with Elites in Hard and Nightmare (vr_elite_spawn): each armed humanoid the map spawns an elite with this chance
 QVR_TUNABLE(vr_elite_arena_wave, "4") // the Survival Arena's waves from this one on may send elites (0: never)
 QVR_TUNABLE(vr_elite_arena_chance, "0.2") // ... each armed humanoid in them an elite with this chance
@@ -3035,7 +3041,25 @@ QVR_TUNABLE(vr_agrunt_ragfire_held, "1") // 1: it fires held in your hands too (
 QVR_TUNABLE(vr_agrunt_ragfire_wrist, "1") // 1: its gun hand's wrist turns the gun onto its target too, at the arm's strength (ragfire2; the rigs with a hand bone); 0 the arm's reach alone (before)
 QVR_TUNABLE(vr_agrunt_ragfire_torso, "0.6") // its torso's strength turning it towards its target while it aims lying (0..1; ragfire3: on its back a crunch, its chest off the floor; on its side a twist; on its front an arch); 0 none
 QVR_TUNABLE(vr_agrunt_ragfire_lift, "35") // degrees: ... its torso bends or twists towards its target by at most this (shared over its spine's bones; their ranges clamp it)
+QVR_TUNABLE(vr_raggoals_gun_time, "0.75") // s: the gun goal's time (its hand and line on their min-jerk path to you)
+QVR_TUNABLE(vr_raggoals_gun_lift, "0.12") // m: the gun goal's hand this far above its shoulder's line to you (his "a bit above shoulder length")
+QVR_TUNABLE(vr_raggoals_torso_time, "1") // s: the torso goal's time
+QVR_TUNABLE(vr_raggoals_torso_angle, "45") // degrees: the torso goal's most bend and twist towards you (lying; its joints' ranges clamp it)
+QVR_TUNABLE(vr_raggoals_head_time, "0.1") // s: the head goal's time (continuous: it follows you)
+QVR_TUNABLE(vr_raggoals_gravity, "0.8") // 0..1: the torso's and head's goals' share of the weight below each of their joints they carry (times its strength; capped at the joint's motor cap)
+QVR_TUNABLE(vr_raggoals_drive, "2") // the aim's goals' springs' rate and motor caps times this (ragfire2's aimed arm's 2)
+QVR_TUNABLE(vr_raggoals_gun_gravity, "0") // 0..1: the gun goal's share of the weight below its joints carried (vr_raggoals_gravity is the torso's and head's; measured: carried, the arm overshot its aim on its back)
+QVR_TUNABLE(vr_raggoals_gun_motor, "0") // 0..1: the gun goal's joints' motors driven along its path and towards their targets at this share; 0 they brake (speed 0, the springs alone pull: the old drives' arm). The torso's and head's are driven fully
+QVR_TUNABLE(vr_raggoals_overlap, "0") // test aid (test 239): 1 adds overlapping goals (a lower-priority head goal looking away, an equal-priority torso goal turned away); they must not drive
 QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength turning to look at its target while it aims lying (0..1, within their ranges; ragfire3); 0 none
 QVR_TUNABLE(vr_elite_glow, "0.55") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)
 QVR_TUNABLE(vr_elite_trim, "1") // an elite's armour plates drawn with a gold trim round their edges (make_agarmor.py's elite skins; the faces keep the tier's colour). 0: the tier's own trim
 QVR_TUNABLE(vr_elite_glow_fill, "0.12") // ... and this share of it over the whole body facing you, not its armour's plates (0: the outline alone)
+QVR_TUNABLE(vr_elite_glow_on, "1") // the elite marker on (0: off, its strength kept)
+QVR_TUNABLE(vr_elite_glow_r, "1") // ... its colour: red,
+QVR_TUNABLE(vr_elite_glow_g, "0.72") // ... green,
+QVR_TUNABLE(vr_elite_glow_b, "0.25") // ... blue (gold)
+QVR_TUNABLE(vr_elite_glow_width, "1") // ... its rim's width: 1 as made (fresnel squared), wider over 1, a thinner outline under (0.25 .. 4)
+QVR_TUNABLE(vr_elite_glow_light_adapt, "0.7") // ... weaker in the dark: 0 as strong in any light, 1 fully by the light the elite is lit with (the light the model is drawn in, its dynamic lights too)
+QVR_TUNABLE(vr_elite_glow_light_ref, "0.6") // ... the light (1: a lightmap's full 128) from which the marker is at full strength; darker, weaker by its share
+QVR_TUNABLE(vr_elite_glow_light_floor, "0.3") // ... but never under this share of its strength (still read in the dark)

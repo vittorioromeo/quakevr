@@ -46,12 +46,14 @@
 #include "vr_cvars.hpp"
 #include "vr_engine.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatsight.hpp"
 #include "vr_geom.hpp"
 #include "vr_held.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_protocol.hpp"
 #include "vr_reloadsys.hpp"
 #include "vr_tunables.hpp"
+#include "vr_twohand.hpp"
 #include "vr_view.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
@@ -111,6 +113,14 @@ struct Trip
     double atPortAt{-1e9};
     int clipAtCarry{0};          // the gun's clip as the item was taken (a round seated: it rose)
     bool ending{false};          // playing the finish keys
+    bool holdKnown{false};       // flatfix4: a return the look carries holds the hand on the gun hand (target, Rest) ...
+    glm::vec3 holdIn{0.f};       // ... here off the gun hand, in the body's frame (forward, right, up)
+    glm::vec3 holdTurn{0.f};     // ... turned so (its yaw off the body's)
+    struct Placed                // the hands as the keys placed them last (apply; world)
+    {
+        glm::vec3 freePos{0.f}, freeRot{0.f}, gunPos{0.f}, gunRot{0.f};
+        bool valid{false};
+    } placed;
 };
 
 struct ProcState
@@ -390,6 +400,36 @@ void bodyAxes(float bodyYaw, glm::vec3& fwd, glm::vec3& right)
     return fwd * v.x + right * v.y + glm::vec3{0.f, 0.f, v.z};
 }
 
+// flatfix4: a real trip's return key the stance's look carries for the free hand `f` (returnShare, flatsight::lookTakes): it
+// holds the hand where the last key left it (target, Rest; playKey) while the look draws it onto the gun's hotspot.
+[[nodiscard]] bool lookHolds(int f)
+{
+    return returnShare(f) >= 0.f && flatsight::lookTakes(f);
+}
+
+// And one the grip's pin takes (flatsight::pinTakes): straight to the grip's point.
+[[nodiscard]] bool pinHolds(int f)
+{
+    return returnShare(f) >= 0.f && flatsight::pinTakes(f);
+}
+
+// Such a return's start: where the last frame left the free hand off the gun hand, in the body's frame (taken on its first
+// frame; `startPos` / `startRot`, the key's start, before any): carried with the gun hand, not on the gun's turn, which the key
+// eases back (10 units out at the well it swung the hand down 7 units). May alias.
+void holdPlace(const hands::State& s, int g, const glm::vec3& startPos, const glm::vec3& startRot, glm::vec3& pos, glm::vec3& rot)
+{
+    Trip& t = ps.trip;
+    if(!t.holdKnown)
+    {
+        t.holdKnown = true;
+        const Trip::Placed& p = t.placed;
+        t.holdIn = toBody(p.valid ? p.freePos - p.gunPos : startPos - s.pos[g], s.bodyYaw);
+        t.holdTurn = (p.valid ? p.freeRot : startRot) - glm::vec3{0.f, s.bodyYaw, 0.f};
+    }
+    pos = s.pos[g] + fromBody(t.holdIn, s.bodyYaw);
+    rot = t.holdTurn + glm::vec3{0.f, s.bodyYaw, 0.f};
+}
+
 // A turn's (pitch, yaw, roll) mirrored by `side` (yaw and roll).
 [[nodiscard]] glm::vec3 mirrorRot(const glm::vec3& r, float side)
 {
@@ -432,6 +472,7 @@ void startKey(int key, const char* why)
     t.takeSent = false;
     t.actionSent = false;
     t.atPort = false;
+    t.holdKnown = false;
 }
 
 // The trip over: the hands at their own (the gun's tail eased out by the last key).
@@ -663,6 +704,83 @@ void traceGun()
         glm::dot(b, f), glm::dot(b, r), glm::dot(b, u));
 }
 
+// vr_flat_prl_path (flatfix4, his words 2026-11-28 item 8): the free hand's path, every frame from the trip's start until
+// it holds the gun's 2H grip again (a second after the trip at most: a gun with none). As placed last frame (the game's
+// hand, hands::current) and as drawn, off the eyes in the body's facing (forward, right, up); its distance to the gun's
+// grip; held: vr_twohand holds it. Misc/quakevr/flatreloadpath_test.sh reads it.
+struct PathTrace
+{
+    bool on{false};
+    int free{HAND_OFF};
+    int gun{HAND_MAIN};
+    double until{-1.0}; // after the trip: the last frame traced (vr_gametime)
+    int frames{0};      // frames traced from the reload's end on (2: the strip's shots)
+    int shots{0};
+};
+PathTrace pathTrace;
+
+void tracePath()
+{
+    PathTrace& pt = pathTrace;
+    const Trip& t = ps.trip;
+    if(!vr_flat_prl_path.value)
+    {
+        pt.on = false;
+        return;
+    }
+    if(t.on)
+    {
+        if(!pt.on)
+        {
+            pt.frames = pt.shots = 0;
+        }
+        pt.on = true;
+        pt.free = t.free;
+        pt.gun = t.gun;
+        pt.until = -1.0;
+    }
+    else if(pt.on && pt.until < 0.0)
+    {
+        pt.until = vr_gametime + 1.0;
+    }
+    if(!pt.on)
+    {
+        return;
+    }
+    const hands::State& s = hands::current();
+    const bool held = twohand::helping(pt.free);
+    glm::vec3 f, r, u;
+    hands::angleVectors({0.f, s.bodyYaw, 0.f}, f, r, u);
+    const auto inBody = [&](const glm::vec3& p) { return glm::vec3{glm::dot(p - s.head, f), glm::dot(p - s.head, r), glm::dot(p - s.head, u)}; };
+    const glm::vec3 a = inBody(s.pos[pt.free]);
+    glm::vec3 dp{0.f}, dr{0.f};
+    const glm::vec3 d = view::drawnHandPose(pt.free, dp, dr) ? inBody(dp) : glm::vec3{0.f};
+    const float toGrip = s.grip2HValid[pt.gun] ? glm::distance(s.pos[pt.free], s.grip2H[pt.gun]) : -1.f;
+    const Reload* rl = reloadOf(t.weapon);
+    Con_Printf("fprl_path: %.4f %s %s %.3f at %.2f %.2f %.2f drawn %.2f %.2f %.2f grip %.2f held %d seated %d look %d %.2f\n",
+        vr_gametime, t.on ? (t.ending ? "end" : "trip") : "after", t.on ? keyName(rl, t.key) : "-", t.t, a.x, a.y, a.z, d.x, d.y, d.z,
+        toGrip, held ? 1 : 0, ps.seated, flatsight::lookTakes(pt.free) ? 1 : flatsight::pinTakes(pt.free) ? 2 : 0,
+        flatsight::lookShare(pt.free));
+    if(t.on)
+    {
+        const glm::vec3 k = inBody(t.placed.freePos);
+        const glm::vec3 gk = inBody(t.placed.gunPos);
+        Con_Printf("fprl_path: key %.2f %.2f %.2f gun %.2f %.2f %.2f\n", k.x, k.y, k.z, gk.x, gk.y, gk.z);
+    }
+    // (2: a screenshot every 4th frame from the reload's end on, for a frame strip: flatreloadpath_test.sh strip.)
+    if(vr_flat_prl_path.value >= 2.f && (!t.on || t.ending) && pt.shots < 16 && pt.frames++ % 4 == 0)
+    {
+        Con_Printf("fprl_path: shot %d %s %.2f\n", pt.shots, t.on ? keyName(rl, t.key) : "after", t.on ? t.t : 1.f);
+        Cbuf_InsertText("screenshot\n"); // (ahead of a test script's waits, as the trip's impulses)
+        pt.shots++;
+    }
+    if(!t.on && (held || vr_gametime >= pt.until) && (vr_flat_prl_path.value < 2.f || pt.shots >= 16))
+    {
+        Con_Printf("fprl_path: done (%s)\n", held ? "the grip held" : "no grip within a second");
+        pt.on = false;
+    }
+}
+
 void report_f()
 {
     const Trip& t = ps.trip;
@@ -837,6 +955,20 @@ void target(const hands::State& s, int f, int g, const Reload& r, const Key& k, 
     switch(k.target)
     {
         case Target::Rest:
+            // (flatfix4: a return the stance's look carries onto the gun's hotspot holds the hand where it set off: the look
+            // goes on in step, so it is drawn straight from there onto the gun, never by the body's side, its own pose, first.
+            // A grip the pin takes: straight to the grip's point, the pin coming on in step. Both from the held start: playKey.)
+            if(lookHolds(f))
+            {
+                holdPlace(s, g, heldPos, heldRot, pos, rot);
+                return;
+            }
+            if(glm::vec3 grip; pinHolds(f) && flatsight::pinPoint(f, grip))
+            {
+                pos = grip;
+                rot = s.rot[f];
+                return;
+            }
             pos = s.pos[f] + fromBody({k.handOfs.x, side * k.handOfs.y, k.handOfs.z}, s.bodyYaw);
             rot = s.rot[f] + mirrorRot(k.handRot, side);
             return;
@@ -897,6 +1029,12 @@ void playKey(hands::State& s, int f, int g, const Reload& r, int k, const Offset
     glm::vec3 fromPos, fromRot, toPos, toRot, port;
     placeOf(s, f, from, fromPos, fromRot);
     target(s, f, g, r, key, fromPos, fromRot, toPos, toRot, &port);
+    if(key.target == Target::Rest && (lookHolds(f) || pinHolds(f)))
+    {
+        // (flatfix4: from the held start: the key's start is off the hand's own pose, which eases on its own from where the hand
+        // was towards the body's side: measured, held off it, the hand still went down 20 units.)
+        holdPlace(s, g, fromPos, fromRot, fromPos, fromRot);
+    }
     const float e = reloadsys::ease(key.ease, t);
     glm::vec3 pos = fromPos + (toPos - fromPos) * e;
     if(key.arc > 0.f)
@@ -1061,6 +1199,10 @@ void frame(bool on)
     ps.lastTime = vr_gametime;
     dt = za::clamp(dt, 0.0, 0.1);
     Trip& t = ps.trip;
+    if(dt > 0.0)
+    {
+        tracePath(); // (vr_flat_prl_path: as placed last frame)
+    }
     if(!on)
     {
         ps = ProcState{};
@@ -1344,6 +1486,7 @@ void apply(hands::State& s)
         t.from = t.last;
     }
     playKey(s, t.free, t.gun, *r, t.key, t.from, t.t, t.gt, t.last);
+    t.placed = {s.pos[t.free], s.rot[t.free], s.pos[t.gun], s.rot[t.gun], true};
     if(carriedEnt(t.free) <= 0)
     {
         ps.portGap = -1.f;
@@ -1467,6 +1610,11 @@ bool freesForGrip(int h)
     const Reload* r = reloadOf(lock ? lk.weapon : ps.trip.weapon);
     const int k = lock ? lk.key : ps.trip.key;
     return r && k >= 0 && k < r->keyCount && r->keys[k].finish && r->keys[k].target == Target::Rest;
+}
+
+float returnShare(int h)
+{
+    return !lk.on && ps.trip.on && ps.trip.ending && h == ps.trip.free && freesForGrip(h) ? za::clamp(ps.trip.t, 0.f, 1.f) : -1.f;
 }
 
 bool busy(int h)

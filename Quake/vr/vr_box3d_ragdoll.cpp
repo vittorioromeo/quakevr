@@ -1802,7 +1802,7 @@ namespace
 [[nodiscard]] bool aimedArm(const RagdollBodies& r, int b)
 {
     const ragactive::Aim& a = r.active.aim;
-    if(r.active.on && a.on && b >= 0 && b < 32 && (a.bodyBones & (1u << b)) != 0u)
+    if(r.active.on && b >= 0 && b < 32 && ((a.on && (a.bodyBones & (1u << b)) != 0u) || (r.active.goals.owned & (1u << b)) != 0u))
     {
         return true;
     }
@@ -2639,9 +2639,11 @@ void driveActive(Slot& s, float dt)
     }
     // Its forces this frame, kept for the step's later pieces (liftAgain).
     r.driveForce = {};
+    r.driveTorque = {};
     r.driveForceAt = qcvm->time;
     ragactive::Parts driven = parts;
     driven.force = r.driveForce.data();
+    driven.torque = r.driveTorque.data();
     ragactive::drive(r.active, driven, c);
     // A hand holding a stump: its palm bloodied (a light melee wound on the model where the hand is: vr_wounds.cpp).
     glm::vec3 at{0.f}, dir{0.f};

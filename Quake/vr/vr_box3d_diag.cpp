@@ -722,6 +722,8 @@ void startup()
     Cmd_AddCommand("vr_drawn_motion_test", ragdoll::motionTest_f);
     Cmd_AddCommand("vr_ragdoll_blast_test", ragdollBlastTest_f);
     Cmd_AddCommand("vr_ragdoll_active_list", ragdollActiveList_f);
+    Cmd_AddCommand("vr_raggoals_stats", ragactive::goalsStats_f);
+    Cmd_AddCommand("vr_raggoals_check", ragactive::goalsCheck_f);
 
     Cmd_AddCommand("vr_ragdoll_env_hit", ragdollEnvHit_f);
 }

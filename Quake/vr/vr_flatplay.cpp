@@ -2804,7 +2804,8 @@ void pollKeys()
     // The force grab's key (vr_flat_key_grab, mouse 4: the side button the shove leaves; R reloads, vr_flatreload.cpp).
     const auto down = [inGame](const cvar_t& c) { return inGame && keyHeld(c); };
     const bool grab = down(vr_flat_key_grab);
-    const bool v = down(vr_flat_key_punch);
+    // (flatmenu4: MMB punches too; with the toolgun in hand MMB is its panel's key, vr_flat_key_toolgun_menu: no punch then.)
+    const bool v = down(vr_flat_key_punch) && !(toolgun::heldHand() >= 0 && keyHeld(vr_flat_key_toolgun_menu));
     bool fire[2];
     fire[HAND_OFF] = client::attacking(HAND_OFF);
     fire[HAND_MAIN] = client::attacking(HAND_MAIN);

@@ -111,6 +111,21 @@ void climbFrame(State& s, const Parts& p, const Context& c, float L);
 // vr_ragactive_cut.cpp
 void dismemberFrame(State& s, const Parts& p, const Context& c, float t);
 
+// (vr_ragactive.cpp, shared with the goals) A limb's reach (two-bone IK) to its Reach's goal as its bones' targets; a way
+// in a bone's rest axes as {bend, twist} and back; a bone's turn kept within its joint's range.
+void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat, ragdoll::maxBones>& target);
+[[nodiscard]] glm::vec2 bendTwistTo(const glm::vec3& d, bool prone);
+[[nodiscard]] glm::quat bendTwist(float bend, float twist);
+[[nodiscard]] glm::quat withinJoint(const State& s, const Parts& p, int b, const glm::quat& q);
+
+// Ragdoll goals (vr_raggoals.cpp; docs/vr-port/RAGDOLL_GOALS.md): the aim turned into goals (vr_raggoals 1; drive's
+// frames, after aimFrame), the goals solved into joint targets, motor speeds and strengths (where aimBody runs), and
+// the aim's measures (each drive: its joints' jitter, the goals' errors, the solve's cost).
+void aimGoals(State& s, const Parts& p, const Context& c);
+void goalsSolve(State& s, const Parts& p, const Context& c, za::Array<glm::quat, ragdoll::maxBones>& target,
+    za::Array<glm::vec3, ragdoll::maxBones>& spin);
+void aimMeasure(State& s,const Parts& p, const Context& c, double solveSeconds);
+
 } // namespace detail
 
 using namespace detail;
