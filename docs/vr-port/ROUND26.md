@@ -6902,3 +6902,15 @@ preserved, always one free holster; his decision the same day: reloading needs a
   shows the reloads); VR is unchanged (a headset player holsters by hand; the reload system drives only flat hands);
   splitscreen seats untested (state is per player entity, the client's trip state is vr_flatreload.cpp's single one, as
   the timed trips' already is).
+## elitefix: the elite marker's dark-against-lit check works undrawn (branch agent/elitefix, 2026-11-28)
+
+- **Cause**: `vr_agrunt_test 234`'s dim check (elite3) read the marker's light share that only a drawn frame records
+  (VR_AliasInstance passes R_AliasLightFinish's light to eliteGlow). The test lanes run undrawn (`vr_mock_fast 2`,
+  run_baseline.py `--jobs`): no model is ever lit, no light style animated, so the share stayed -1 lit and dim and the
+  check failed 4/1. Drawn (run.sh alone) it passed 5/0. The game was right (x1.00 lit at light 1.58, x0.33 dim at 0.02,
+  the floor 0.3 holding); the glow itself was untouched.
+- **Fix**: `vr_humlook_glowtest` (vr_humlook.cpp), on an undrawn frame (VR_SkipScreen), animates the light styles
+  (R_AnimateLight) and lights each elite body as a drawn frame does (R_SetupAliasLighting, now declared in vr_engine.hpp)
+  before taking its marker with that light; its share line says "undrawn: its light reckoned here". Test 234 unchanged.
+- **Tests**: `vr_agrunt_test 234` drawn and undrawn (vr_mock_fast 2) 5/0, x0.33 dim against x1.00 lit both ways;
+  238 and mp_elite as before.
