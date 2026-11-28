@@ -227,8 +227,8 @@ the game code, impulses 1..8, the cycle's 10, 12, 15, 16 and Quake's 225, 226 (`
 stays where it lies (`weapon_touch`'s headset rule: a hand must be free). Off: the weapon keys and the wheel cycle as
 before.
 
-**The holster menu** (`Quake/vr/vr_flatholster.cpp`): held open by the wheel's button (`vr_flat_key_holster_menu`, default
-`mouse3`; `+flatholsters` / `-flatholsters` from the console; not while the toolgun is in the right hand, whose panel the
+**The holster menu** (`Quake/vr/vr_flatholster.cpp`): held open by its key (`vr_flat_key_holster_menu`, default
+`TAB LTHUMB`; MMB until flatmenu4, which gave the middle button to the quick punch, `vr_flat_key_punch` "v mouse3 RTHUMB"; `+flatholsters` / `-flatholsters` from the console; not while the toolgun is in the right hand, whose panel the
 same button opens). While it is open time runs at `vr_flat_holster_menu_timescale` (0.3: bullet time's slow-motion path,
 `timescale::wanted`, eased by `vr_timescale_ramp`), the view is blurred by the visor glass's own blur
 (`vr_flat_holster_menu_blur`, 6 px at 1080p; `visor::menuBlur`), the crosshair fades (`vr_flat_holster_menu_xhair_fade`),
