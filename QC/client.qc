@@ -26,6 +26,7 @@ void() VR_MagHolster_DecodeParms;
 void(entity p) VR_Embed_LevelEnd; // (vr_embedhold.qc)
 void() VR_FlatDual_LevelEnd; // (vr_flatdualreload.qc)
 void() VR_FlatDual_Clear;
+void() VR_FlatDual_Die;
 
 void() SetChangeParms =
 {
@@ -953,6 +954,7 @@ void() ClientKill =
     if(MGH_Active()) { self.health=0; PlayerDie(); return; }
     if((intermission_running)&&((coop)||(deathmatch)))  // not allowed during intermission
         return;
+    VR_FlatDual_Die(); // QVR: a flat-screen dual reload under way dropped (set_suicide_frame never calls PlayerDie)
 
     entity vSphere;
 

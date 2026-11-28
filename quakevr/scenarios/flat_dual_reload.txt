@@ -1,0 +1,16 @@
+# flat_dual_reload: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode) dual reload: a gun in each hand, one holstered while the free hand reloads the other (docs/vr-port/FLATPLAY.md, "The dual reload"; dualreload).
+title Flat-screen dual reload: a shotgun in each hand, nailguns and nail pistols to try in pairs, grunts to shoot at
+hint Play with -flatscreenmode (Desktop Screen Play > Procedural Reload and Dual Reload on, the defaults). Fire both guns, then R: the left hand puts its gun in the left hip holster, reloads the right gun from the pouch, both hands go to their hips (the right gun put away, the left drawn), the right hand reloads the left gun, then draws its own back. Each gun ends in the hand it started in; a full gun is skipped. Fire mid-way: it stops and the holstered gun comes back. Fill every holster (TAB) and press R: it says no holster is free and moves nothing. Trip times: Tunables > Flatscreen > Procedural Reload (Dual Reload rows).
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+give "Shotgun" off
+spawn "Nailgun" 40 140
+spawn "Nailgun" 40 100
+spawn "Nail Pistol" 80 -140
+spawn "Nail Pistol" 80 -100
+spawn "Grunt" 260 30
+spawn "Grunt" 260 -30
+cmd give s 50
+cmd give n 100

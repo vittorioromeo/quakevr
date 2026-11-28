@@ -32,6 +32,7 @@
 
 .float vr_fdrl_step;    // 0 none; VR_FDRL_*
 .float vr_fdrl_at;      // the step's start (time)
+.float vr_fdrl_t0;      // and the whole plan's
 .float vr_fdrl_first;   // the hand whose gun is reloaded first
 .float vr_fdrl_trip;    // the hands on a holster trip now: 1 off, 2 main
 .float vr_fdrl_hs0;     // the off hand's gun's holster (1 + 0 .. 5; 0 none chosen)
@@ -169,6 +170,15 @@ string(float xHand) VR_FlatDual_Where =
     {
         at = sprintf("holster %g", VR_FlatDual_Hs(xHand) - 1);
     }
+    else
+    {
+        float o = VRGetOtherHand(xHand);
+        if(!VRIsHandWeaponless(self, o) && VRGetEntWeapon(self, o) == VR_FlatDual_Wid(xHand) &&
+           VRGetEntWeaponInst(self, o) == VR_FlatDual_Inst(xHand))
+        {
+            at = "other hand";
+        }
+    }
     return sprintf("%s: weapon %g clip %g %s", VR_FlatReload_HandName(xHand), VR_FlatDual_Wid(xHand), VR_FlatDual_ClipOf(xHand), at);
 };
 
@@ -176,7 +186,7 @@ string(float xHand) VR_FlatDual_Where =
 void(string xWhy) VR_FlatDual_End =
 {
     vr_fdrl_ends++;
-    dprint(sprintf("flat dual reload: end (%s; %.2f s): %s; %s; rounds %g of %g", xWhy, time - self.vr_fdrl_at,
+    dprint(sprintf("flat dual reload: end (%s; %.2f s in all): %s; %s; rounds %g of %g", xWhy, time - self.vr_fdrl_t0,
         VR_FlatDual_Where(cVR_MainHand), VR_FlatDual_Where(cVR_OffHand), VR_FlatDual_Total(), self.vr_fdrl_total));
     dprint(sprintf(" (starts %g, refused %g, interrupted %g, ends %g)\n", vr_fdrl_starts, vr_fdrl_refused, vr_fdrl_interrupts,
         vr_fdrl_ends));
@@ -188,10 +198,28 @@ void(string xWhy) VR_FlatDual_End =
 // Every trace of it dropped, nothing moved (death, a new life, flat-screen play left).
 void() VR_FlatDual_Clear =
 {
+    if(self.vr_fdrl_step != 0)
+    {
+        dprint("flat dual reload: dropped (a new life)\n");
+    }
     self.vr_fdrl_step = 0;
     self.vr_fdrl_trip = 0;
     self.vr_fdrl_hs0 = self.vr_fdrl_hs1 = 0;
     self.vr_flatrl = self.vr_flatrl - (self.vr_flatrl & VR_FDRL_BITS);
+};
+
+// Death (PlayerDie): a round in the free hand back in the reserve, the plan dropped; each gun where it is (a hand or a
+// holster), as the death's own drops then find it.
+void() VR_FlatDual_Die =
+{
+    if(!VR_FlatDual_On(self))
+    {
+        return;
+    }
+    VR_FlatReload_ProcCancelAll("dual reload: death");
+    dprint(sprintf("flat dual reload: dropped (death): %s; %s\n", VR_FlatDual_Where(cVR_MainHand), VR_FlatDual_Where(cVR_OffHand)));
+    self.vr_fdrl_step = 0; // (said above)
+    VR_FlatDual_Clear();
 };
 
 // `xHand`'s gun put in its holster (chosen at the trip's start), as the holster keys put one (VRHolsterHandWeapon): what it
@@ -361,6 +389,7 @@ float(float xAuto, string xWhy) VR_FlatDual_Try =
     }
     self.vr_fdrl_hs0 = self.vr_fdrl_hs1 = 0;
     self.vr_fdrl_first = first;
+    self.vr_fdrl_t0 = time;
     self.vr_fdrl_total = VR_FlatDual_Total();
     VR_FlatDual_ChooseHs(other, -1);
     vr_fdrl_starts++;
@@ -396,6 +425,7 @@ void() VR_FlatDual_Frame =
     if(!VR_FlatPlay(self) || self.health <= 0)
     {
         dprint("flat dual reload: dropped (dead or not on the screen)\n");
+        self.vr_fdrl_step = 0; // (said above)
         VR_FlatDual_Clear();
         return;
     }

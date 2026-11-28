@@ -443,7 +443,8 @@ void(float xHand, float xDone) VR_FlatReload_Stop =
 // Cancelled by a shot of the gun (or a dry click), a quick melee (the shove and bash impulses), impulse 106 (the client's:
 // a punch, its failsafe when a round isn't seated in time), the weapon changing, the free hand taking something else:
 // a round in the free hand goes back into the reserve (nothing lost). The server's own failsafe: no progress (a take, a
-// round in) for vr_flat_prl_giveup seconds. Dual wielding and every other gun: the timed trip above.
+// round in) for vr_flat_prl_giveup seconds. Dual wielding: the dual reload (vr_flatdualreload.qc: one gun holstered, the
+// free hand reloads the other by this) with the holsters on; else, and every other gun: the timed trip above.
 //
 // developer 1 prints each step ("flat proc reload: ...").
 
