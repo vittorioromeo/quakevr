@@ -2414,10 +2414,11 @@ void solveCore(SolveJob& j)
         // as solved, about its grip point, and held so: no change at none)
         const bool cupTurn = t.offKeyed && gl == Goal::Point && cupping && out.on[0] && za::abs(t.gripOff.rot.w) < 0.9999999f;
         const bool freeTurn = t.offKeyed && gl == Goal::None && za::abs(t.freeOff.rot.w) < 0.9999999f;
-        if(cupTurn || freeTurn)
+        const bool pointTurn = !cupping && gl == Goal::Point && za::abs(t.pointTurn.w) < 0.9999999f; // (the dazzle shield's hand)
+        if(cupTurn || freeTurn || pointTurn)
         {
             const glm::quat axes = cupTurn ? out.weapon[0].rot : glm::quat{1.f, 0.f, 0.f, 0.f};
-            const rigpose::Rigid by{cupTurn ? t.gripOff.rot : t.freeOff.rot, glm::vec3{0.f}};
+            const rigpose::Rigid by{cupTurn ? t.gripOff.rot : pointTurn ? t.pointTurn : t.freeOff.rot, glm::vec3{0.f}};
             arms[1] = solveSide(1, gripMoved(arms[1].H, m->side[1].grip, axes, by), Goal::Frame);
         }
     }
