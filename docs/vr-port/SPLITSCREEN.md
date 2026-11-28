@@ -1576,3 +1576,16 @@ items come after the merge, not here.
 agent/split holds next 44890bb4d whole and builds clean with the seat_state check; the coordinator ships it. From here
 new client file-scope state on next is per seat or marked `// seat-shared: <why>` (the check runs in every build), and
 the seat accessors (`ps()`, `lk()`, `item()`, `itemMem()`, `st()`, `rs()`, `entities()` ...) are next's own.
+
+## 35. Flashbeam (2026-11-29): the other seats' torches' visible beams (his item 13)
+
+Each seat's view now shows the other seats' lit torches' cones of light in the air, as network play does (ROUND26.md,
+"flashbeam"): `flashlight::drawOther` shapes them per seat (`SeatLamp::others`, seat::Part::Flashlight) and
+`drawTranslucent` draws them with the seat's own. Flashlight > Visible Beams (`vr_flashlight_beams`, default
+Everyone's). Checked by seat_render_test's torch steps (2 seats, guns mode): seat 2 lit, seat 1's view shows its beam;
+both lit, each shows the other's.
+
+### How to try it (for him)
+
+1. Splitscreen as before; seat 2 presses d-pad right (torch on) and looks about: your tile shows its beam from his head.
+2. F in seat 1: his tile shows yours. Flashlight > Visible Beams: Yours Only hides the other's.

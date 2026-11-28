@@ -526,6 +526,7 @@ void flashlightFingers(za::Vector<Item>& list, const FlashlightFingerCvars& c, i
         open("On a Gun or Head", pageIndex(pageFlashlightMounts)).help("Where the torch clips on a gun or on your head, and the zones that clip it on."),
         header("Flashlight"),
         open("Chest Flashlight and Side: Body and Display", pageIndex(pageBodyDisplay)).help("The chest flashlight on or off and its side are on Body and Display."),
+        row(opt::vr_flashlight_beams),
         row(opt::vr_flashlight_beam_quality),
         row(opt::vr_flashlight_shadows),
         row(opt::vr_flashlight_cord),
