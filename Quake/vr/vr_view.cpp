@@ -2149,7 +2149,9 @@ void setupHolsters(const hands::State& s, bool queueTexts)
     {
         const bool shoulder = h == LeftShoulder || h == RightShoulder;
         const bool mirrored = h == LeftHip || h == LeftUpper || h == LeftShoulder;
-        const glm::vec3 pos = positions[static_cast<za::SizeT>(bodyHolster[h])];
+        // (Flat-screen play: the hips' on the drawn belt by the holster bob sliders, body::drawnGearRide.)
+        const glm::vec3 pos = positions[static_cast<za::SizeT>(bodyHolster[h])] +
+                              (h == LeftHip || h == RightHip ? body::drawnGearRide(s) : glm::vec3{0.f});
         const bool posedHere = h == posedHolster;
         const bool hover = hovered(s, bodyHolster[h]) && !posedHere;
 
@@ -2304,7 +2306,7 @@ void setupPouch(const hands::State& s)
     glm::vec3 out = plate.out != glm::vec3{0.f} ? plate.out : -fwd;
     glm::vec3 surfaceUp = plate.out != glm::vec3{0.f} ? plate.up : up;
     glm::vec3 outwards = right;
-    glm::vec3 at = pos;
+    glm::vec3 at = pos + body::drawnGearRide(s); // (flat-screen play: on the drawn belt by the holster bob sliders)
     if(vr_body_debug.value >= 2.f)
     {
         const glm::mat3 turn = bodyPreviewTurn();
@@ -3390,7 +3392,7 @@ void setupAmmoPouch(const hands::State& s)
     glm::vec3 out = plate.out != glm::vec3{0.f} ? plate.out : fwd;
     glm::vec3 surfaceUp = plate.out != glm::vec3{0.f} ? plate.up : up;
     glm::vec3 outwards = right;
-    glm::vec3 at = pos;
+    glm::vec3 at = pos + body::drawnGearRide(s); // (flat-screen play: on the drawn belt by the holster bob sliders)
     if(vr_body_debug.value >= 2.f)
     {
         const glm::mat3 turn = bodyPreviewTurn();
@@ -3424,7 +3426,9 @@ void setupAmmoPouch(const hands::State& s)
         const glm::vec3 ax = modelPoint(ve, glm::vec3{1.f, 0.f, 0.f}) - o;
         const glm::vec3 ay = modelPoint(ve, glm::vec3{0.f, 1.f, 0.f}) - o;
         const glm::vec3 az = modelPoint(ve, glm::vec3{0.f, 0.f, 1.f}) - o;
-        pouchitems::wobbleStep(o, glm::mat3{glm::normalize(ax), glm::normalize(ay), glm::normalize(az)}, glm::length(az));
+        // (Flat-screen play: driven as the pouch moves in the world, its ride on the drawn view's bob left out: with the
+        // holster bob sliders at 0 the rounds don't shake with the bob either. body::drawnGearRide)
+        pouchitems::wobbleStep(o - body::drawnGearRide(s), glm::mat3{glm::normalize(ax), glm::normalize(ay), glm::normalize(az)}, glm::length(az));
     }
     const bool shown = vr_ammo_pouch_show.value != 0.f;
     if(shown)

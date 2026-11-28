@@ -116,6 +116,9 @@ struct Sight
 
     double lastTime{-1e9};      // the eases below step once a frame (the pose is made several times a frame)
     bool gripWanted{false};     // what apply found last frame: a grip to hold, a weapon to centre
+    bool carryToGrip{false};    // ... a grip a pose carries the free hand to (flatfix4: pinTakes), whatever holds it off now
+    glm::vec3 pinPoint{0.f};    // the grip's point the pin takes the free hand to, this frame's pose (pinToGrip; pinPoint)
+    bool pinPointOk{false};
     bool adsWanted{false};
     float gripT{0.f};           // how far the empty hand has gone onto the grip (0: flatplay's own support pose)
     bool heldOffPose{false};    // last frame: vr_twohand held the free hand on a grip no pose carries it to (keptGrip)
@@ -1670,6 +1673,11 @@ void pinToGrip(hands::State& s, const glm::vec3& reach, bool carry)
     // (At a wall the free hand lets go, and takes the grip again as the gun comes off it: wallLetGo.)
     const float share = st().holding >= 0 ? st().gripT * (1.f - wallLetGo(st().holding)) : 0.f;
     st().pinShare = share;
+    st().pinPointOk = carry && st().holding >= 0 && st().helping >= 0;
+    if(st().pinPointOk && share <= 0.f)
+    {
+        st().pinPoint = s.grip2H[st().holding] + (s.pos[st().holding] - s.placedFrom[st().holding]); // (pinPoint: as below, unpulled)
+    }
     if(!carry || st().holding < 0 || share <= 0.f)
     {
         return;
@@ -1686,6 +1694,7 @@ void pinToGrip(hands::State& s, const glm::vec3& reach, bool carry)
     // back after it); the view places it again with the weapon it draws, which is the same point moved the same way.
     s.grip2H[st().holding] = grip;
     st().pinned = true;
+    st().pinPoint = grip;
 }
 
 // The held weapon brought to the sight's place, over the travel: the hand where the solve has it (sighted), in the frame
@@ -1995,10 +2004,23 @@ void frame()
     // (A grip vr_twohand holds with no pose carrying the hand there, a melee weapon's up its handle: all the way on while
     // held, so its let-go eases the hand off it from there, as a gun's pinned grip does: keptGrip in apply.)
     st().gripT = st().heldOffPose ? 1.f : za::clamp(st().gripT + (st().gripWanted ? 1.f : -1.f) * ease(gripEase, dt), 0.f, 1.f);
+    // (flatfix4: a procedural reload's return to a grip the pin takes: the pin, and the gun's pull in with it, on in step with
+    // the key, all on at its end as the hand reaches the grip's point; flatprocreload::returnShare.)
+    if(const float back = st().helping >= 0 ? flatprocreload::returnShare(st().helping) : -1.f; back >= 0.f && pinTakes(st().helping))
+    {
+        st().gripT = za::max(st().gripT, back);
+    }
     {
         const float to = st().lookWanted ? st().lookTarget : 0.f;
         const float step = ease(st().lookFast || st().lookSwap ? gripEase : lookEase, dt);
         st().lookT = za::clamp(st().lookT + za::clamp(to - st().lookT, -step, step), 0.f, 1.f);
+        // (flatfix4: a procedural reload's return the look carries: on in step with the key, which holds the hand where it set
+        // off, so the hand is drawn straight onto the hotspot; flatprocreload::returnShare.)
+        if(const float back = st().helping >= 0 ? flatprocreload::returnShare(st().helping) : -1.f; back >= 0.f && lookTakes(st().helping))
+        {
+            st().lookHand = st().helping;
+            st().lookT = za::max(st().lookT, back);
+        }
     }
     st().stanceT = za::clamp(st().stanceT + (st().stanceWanted ? 1.f : -1.f) * ease(stanceEase, dt), 0.f, 1.f);
     // The ironsight's travel is spent at a steady rate, so it is over in the cvar's own seconds; 0 asks for the whole
@@ -2149,6 +2171,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
                              !flatplay::oneHandOnly(st().holding) &&
                              (!s.grip2HCup[st().holding] || meleeCup) && !s.grip2HPalm[st().holding] &&
                              (st().gripFwd > vr_2h_angle_threshold.value * st().gripReach || meleeStance || poleGrip);
+    st().carryToGrip = carryToGrip;
     // A punch of the free hand takes it off the grip, as fast as it came (gripEase: done before the throw), and it goes back
     // when the punch is over; twohand lets go of the hold for as long (flatplay::punching there).
     // The gun's reload trip takes it off the grip the same way (vr_flatreload.cpp), and it goes back when the gun is back.
@@ -2520,6 +2543,27 @@ float drawnShare(int h)
 float lookShare(int h)
 {
     return flatplay::active() && h == st().lookHand ? geom::smooth01(st().lookT) : 0.f;
+}
+
+bool lookTakes(int h)
+{
+    // (Not lookWanted itself: a frame late, still off from the trip's reach as the return starts.)
+    return flatplay::active() && h >= 0 && h == st().helping && st().stanceGun && !st().lookFar && !st().carryToGrip;
+}
+
+bool pinTakes(int h)
+{
+    return flatplay::active() && h >= 0 && h == st().helping && st().carryToGrip;
+}
+
+bool pinPoint(int h, glm::vec3& out)
+{
+    if(!flatplay::active() || h < 0 || h != st().helping || !st().pinPointOk)
+    {
+        return false;
+    }
+    out = st().pinPoint;
+    return true;
 }
 
 float pinShare(int h)

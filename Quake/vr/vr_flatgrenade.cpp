@@ -89,6 +89,9 @@ struct GrenadeState
     Shares hand[2];
     int phase{0};        // the server's, this frame
     int hand0{-1};       // its hand (kept after the phase ends, while the hand eases back)
+    // Each hand's own phase (flatmenu4: a grenade in each hand; QC's slot A in the stat's bits 0-3, slot B in 11-14).
+    // `phase` / `hand0` stay slot A's: the throw key's (B) grenade.
+    int ph[2]{0, 0};
     bool keyDown{false}; // G, last frame
     int printed{0};      // (vr_flat_grenade_debug) the places whose arrival was printed this grenade: bit per place
     int presses{0};
@@ -399,6 +402,15 @@ void frame(bool on)
     {
         gs().printed = 0;
     }
+    gs().ph[HAND_OFF] = gs().ph[HAND_MAIN] = 0;
+    for(const int slot : {stat & 15, (stat >> 11) & 15})
+    {
+        if((slot & 7) != 0)
+        {
+            gs().ph[(slot & 8) ? HAND_MAIN : HAND_OFF] = slot & 7;
+        }
+    }
+    const bool grenWinds = gs().ph[HAND_OFF] == phaseWind || gs().ph[HAND_MAIN] == phaseWind;
     const int rawThrowPhase = (stat >> 4) & 3;
     const int throwPhase = rawThrowPhase == throwPending ? 0 : rawThrowPhase; // (pending: no wind-up shown on tap)
     if(throwPhase != gs().throwPhase && vr_flat_grenade_debug.value)
@@ -417,7 +429,7 @@ void frame(bool on)
         gs().throwBoth = (stat & 128) != 0;
     }
     // The wind-up's charge (shown: the server's own is its time held, QC VR_FlatThrow_Throw, VR_FlatGrenade_Throw).
-    const bool winding = throwPhase == throwWind || phase == phaseWind;
+    const bool winding = throwPhase == throwWind || grenWinds;
     if(winding && gs().windStart < 0.0)
     {
         gs().windStart = vr_gametime;
@@ -432,11 +444,14 @@ void frame(bool on)
         return;
     }
     const float chargeFull =
-        phase == phaseWind ? za::clamp(vr_flat_grenade_wind_full.value, 0.1f, 5.f) : za::clamp(vr_flat_throw_charge_time.value, 0.05f, 5.f);
+        grenWinds ? za::clamp(vr_flat_grenade_wind_full.value, 0.1f, 5.f) : za::clamp(vr_flat_throw_charge_time.value, 0.05f, 5.f);
     const float charge = winding ? za::clamp(static_cast<float>(vr_gametime - gs().windStart) / chargeFull, 0.f, 1.f) : 0.f;
     // The other hand guides the wind-up when it is free (nothing in it, not busy: his words 2026-11-23), props, guns and
     // grenades alike; it eases back as the throw follows through.
-    const int thrower = throwPhase == throwWind ? gs().throwHand : phase == phaseWind ? gs().hand0 : -1;
+    const int thrower = throwPhase == throwWind            ? gs().throwHand
+                        : gs().ph[HAND_MAIN] == phaseWind ? HAND_MAIN
+                        : gs().ph[HAND_OFF] == phaseWind  ? HAND_OFF
+                                                        : -1;
     const int guider = thrower >= 0 ? 1 - thrower : -1;
     const bool guides = guider >= 0 && vr_flat_throw_guide.value != 0.f && flatsight::handEmpty(guider) && !busy(guider);
     const bool holdMode = vr_flat_grab_hold.value != 0.f;
@@ -456,16 +471,16 @@ void frame(bool on)
         step(a.grabReach, wantReach, grabUp, grabDown, t);
         step(a.grabHold, wantHold, grabUp, grabDown, t);
         step(a.guide, guides && h == guider, secs(vr_flat_throw_wind_time), secs(vr_flat_throw_back_time), t);
-        const bool mine = phase != 0 && h == gs().hand0;
+        const int mine = gs().ph[h]; // (this hand's own grenade phase, 0 none)
         const bool throws = throwPhase != 0 && h == gs().throwHand; // (the other hand of a thing held in both goes with it: apply)
         const float back = secs(vr_flat_throw_back_time);
         const float follow = secs(vr_flat_throw_follow_time);
-        step(a.away, mine && phase == phaseFetch, secs(vr_flat_grenade_fetch_time), secs(vr_flat_grenade_up_time), t);
-        step(a.hold, mine, secs(vr_flat_grenade_fetch_time), back, t);
+        step(a.away, mine == phaseFetch, secs(vr_flat_grenade_fetch_time), secs(vr_flat_grenade_up_time), t);
+        step(a.hold, mine != 0, secs(vr_flat_grenade_fetch_time), back, t);
         // The throw's motion, the grenade's and the throw key's alike: the wind-up, the follow-through.
-        step(a.wind, (mine && phase == phaseWind) || (throws && throwPhase == throwWind), secs(vr_flat_throw_wind_time), follow, t);
-        step(a.follow, (mine && phase == phaseThrown) || (throws && throwPhase == throwThrown), follow, back, t);
-        if((mine && phase == phaseWind) || (throws && throwPhase == throwWind))
+        step(a.wind, mine == phaseWind || (throws && throwPhase == throwWind), secs(vr_flat_throw_wind_time), follow, t);
+        step(a.follow, mine == phaseThrown || (throws && throwPhase == throwThrown), follow, back, t);
+        if(mine == phaseWind || (throws && throwPhase == throwWind))
         {
             a.charge = charge;
         }
@@ -551,14 +566,14 @@ void apply(hands::State& s)
         // The release's arc (flatthrow3): on the way from the wind-up into the follow-through (the thing still in the hand
         // for vr_flat_throw_release_time of it, QC VR_FlatThrow_Release), the hand raised vr_flat_throw_release_arc (a share
         // of the reach) at its middle, where the wind-up's share and the follow-through's cross.
-        const bool following = (gs().phase == phaseThrown && gs().hand0 == h) || (gs().throwPhase == throwThrown && gs().throwHand == h);
+        const bool following = gs().ph[h] == phaseThrown || (gs().throwPhase == throwThrown && gs().throwHand == h);
         if(const float arc = za::clamp(vr_flat_throw_release_arc.value, -0.5f, 0.5f); following && arc != 0.f)
         {
             s.pos[h] += vu * (arc * span * 4.f * geom::smooth01(a.wind) * geom::smooth01(a.follow));
         }
         // (xhairmiss) Wound up: where the same places put the hand vr_flat_throw_release_time into the follow-through,
         // where the thing leaves it (QC VR_FlatThrow_Release; its shares step linearly, as `step` above), off where it is.
-        if((gs().phase == phaseWind && gs().hand0 == h) || (gs().throwPhase == throwWind && gs().throwHand == h))
+        if(gs().ph[h] == phaseWind || (gs().throwPhase == throwWind && gs().throwHand == h))
         {
             const float follow = secs(vr_flat_throw_follow_time);
             const float rt = za::clamp(vr_flat_throw_release_time.value, 0.f, 0.5f) / follow;
@@ -613,7 +628,9 @@ void apply(hands::State& s)
 
 int heldHand()
 {
-    return gs().phase >= phaseHeld && gs().phase <= phaseWind ? gs().hand0 : -1;
+    // (Either hand's: with one in each, slot A's hand first, then the main hand's.)
+    const auto holds = [](int h) { return gs().ph[h] >= phaseHeld && gs().ph[h] <= phaseWind; };
+    return gs().phase >= phaseHeld && gs().phase <= phaseWind ? gs().hand0 : holds(HAND_MAIN) ? HAND_MAIN : holds(HAND_OFF) ? HAND_OFF : -1;
 }
 
 bool busy(int h)
@@ -623,7 +640,7 @@ bool busy(int h)
     // The throw key's hand too (the other hand of a thing held in both lets go of it: letsGo), and Grab / Pull (H)
     // reaching or holding.
     return h >= 0 && h < 2 &&
-           ((gs().phase != 0 && gs().hand0 == h) || (gs().throwPhase != 0 && gs().throwHand == h) || gs().grabHeld[h] ||
+           (gs().ph[h] != 0 || (gs().throwPhase != 0 && gs().throwHand == h) || gs().grabHeld[h] ||
                gs().hand[h].grabPulse > 0.f || gs().hand[h].grabReach > 0.1f);
 }
 

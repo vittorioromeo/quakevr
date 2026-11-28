@@ -85,6 +85,13 @@ struct StandingHolsters
 [[nodiscard]] glm::vec3 ammoPouchPosition(const hands::State& s, HolsterPlate* plate = nullptr);
 [[nodiscard]] float ammoPouchReach(); // world units (vr_ammo_pouch_thresh)
 
+// Flat-screen play: what the drawn belt gear (the hip holsters, the ammo pouch, the grenade pouch) is moved by, on top of
+// where the hands find it, to ride the drawn body on the view's bob (flatplay::bodyRide, which the drawn body and hands ride
+// too) by the share vr_flat_holster_bob_h / _v leave out: 1 each, none (the gear holds still in the world as the view bobs,
+// as before); 0, all of it (still on the drawn belt, so still on the screen). Zero with a headset (flatfix4, his words
+// 2026-11-28 item 1: "the ammo pouch still goes up and down a lot" at 0).
+[[nodiscard]] glm::vec3 drawnGearRide(const hands::State& s);
+
 // The gear hidden while the player is dead (vr_dead_hide_gear, on; the author's note vrfiringrange_2026-10-08_00-02-05):
 // the holsters and their guns, the ammo pouch, the grenade pouch and the wrist gadget (the flashlight and its cord hide
 // while dead whatever this is: vr_flashlight.cpp setupView); the HUD is then the status bar on a hand, as with HUD:

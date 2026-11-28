@@ -22,6 +22,7 @@
 #include "vr_testkit.hpp"
 #include "vr_timescale.hpp"
 #include "vr_toolgun.hpp"
+#include "vr_tunables.hpp" // vr_flat_swap_things
 #include "vr_view.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weaponwheel.hpp"
@@ -102,11 +103,15 @@ enum class Act : int
 // wheels"): over the hands, GRENADE on the left and CLUSTER on the right, each its compact slot between its L and R
 // buttons, "BACK POUCH" over them. Shown while the pouch is on (vr_handgrenade); both kinds always there (greyed with
 // none left), so nothing moves with the ammo.
+// (flatmenu4, his words 2026-11-28: "the combined width of the '[L][GRENADE][R]' set of widgets matched the width of the
+// 'left hand' and 'right hand' panels") Each kind's row over a hand's panel, as wide: GRENADE over LEFT HAND, CLUSTER over
+// RIGHT HAND.
 constexpr float pouchY = 11.f;
 constexpr float pouchH = 26.f;
-constexpr float pouchX[2] = {262.f, 369.f}; // each kind's left edge (its L button's)
-constexpr float pouchButtonW = 16.f;
-constexpr float pouchSlotW = 69.f;
+constexpr float pouchX[2] = {handRect[0].x, handRect[1].x}; // each kind's left edge (its L button's)
+constexpr float pouchButtonW = 12.f;
+constexpr float pouchSlotW = handRect[0].z - 2.f * pouchButtonW - 2.f; // (1 between each button and the slot)
+static_assert(handRect[0].z == handRect[1].z, "the pouch's rows are as wide as the hands' panels");
 [[nodiscard]] glm::vec4 pouchSlotRect(int kind)
 {
     return {pouchX[kind] + pouchButtonW + 1.f, pouchY, pouchSlotW, pouchH};
@@ -159,10 +164,19 @@ struct State
 
 // The slots a weapon is dragged between (his words 2026-11-13: "drag and drop as well as the existing buttons"): the
 // holsters 0 .. 5 (their stat order), then the left hand's and the right hand's.
-constexpr int slotCount = holsterCount + 2;
+// Then the back pouch's two kinds (flatmenu4: GRENADE, CLUSTER dragged onto a hand; a hand's grenade dragged back).
+constexpr int slotCount = holsterCount + 4;
 [[nodiscard]] constexpr int handSlot(int h)
 {
     return holsterCount + h;
+}
+[[nodiscard]] constexpr int pouchSlot(int kind)
+{
+    return holsterCount + 2 + kind;
+}
+[[nodiscard]] constexpr bool isPouchSlot(int s)
+{
+    return s >= pouchSlot(0) && s < slotCount;
 }
 
 // What the menu shows (the server's stats) this frame.
@@ -473,6 +487,70 @@ void layOut()
     return p.x >= r.x && p.y >= r.y && p.x < r.x + r.z && p.y < r.y + r.w;
 }
 
+// SWAP (and a drag from hand to hand) does something: a weapon or a carried thing in either hand (his words 2026-11-28:
+// held grenades and small props, "the 'swap hands' button should work"; QC VR_FlatSwapHands passes carried things with
+// vr_flat_swap_things 1, else weapons only), not one thing held in both hands.
+[[nodiscard]] bool swapOk(const Contents& c)
+{
+    const bool things = vr_flat_swap_things.value != 0.f;
+    const bool carries = c.carry[0] != 0 || c.carry[1] != 0;
+    const bool any = c.hand[0] != WID_FIST || c.hand[1] != WID_FIST || (things && carries);
+    return any && (things ? !(c.carry[0] != 0 && c.carry[0] == c.carry[1]) : !carries);
+}
+
+// What a hand's panel shows for the thing it carries (flatmenu4, his words 2026-11-28: "If I hold a small prop in my hand
+// (e.g. brick, rock, health kit, etc.) the TAB menu should display a preview"): its model's thumbnail (an .mdl, or a .bsp
+// file: the health kits, the rocks; a map's own brush model, "*N", has no file: none) and a short name from the file
+// (b_bh25 "health", vr_brick2 "brick"; a hand grenade by its kind).
+char carriedNames[2][24]{}; // seat-shared: filled and read within one panel's draw, in one seat's pass
+void carriedLook(const Contents& c, int h, const char*& name, const char*& model)
+{
+    name = "carried";
+    model = "";
+    if(c.gren[h] != 0)
+    {
+        name = c.gren[h] == 3 ? "armed" : c.gren[h] == 2 ? "cluster" : "grenade";
+        model = c.gren[h] == 2 ? "progs/mervup.mdl" : "progs/grenade.mdl";
+        return;
+    }
+    if(c.carry[h] <= 0 || c.carry[h] >= cl.num_entities)
+    {
+        return;
+    }
+    const qmodel_t* m = cl_entities[c.carry[h]].model;
+    if(!m || m->name[0] == '*' || (m->type != mod_alias && m->type != mod_brush))
+    {
+        return;
+    }
+    model = m->name;
+    // The file's own name: no folder, no extension, no "b_" / "vr_", no number at its end.
+    const char* base = strrchr(m->name, '/');
+    base = base ? base + 1 : m->name;
+    if(!q_strncasecmp(base, "b_", 2))
+    {
+        base += 2;
+    }
+    else if(!q_strncasecmp(base, "vr_", 3))
+    {
+        base += 3;
+    }
+    char* out = carriedNames[h];
+    q_strlcpy(out, base, sizeof(carriedNames[h]));
+    if(char* dot = strrchr(out, '.'))
+    {
+        *dot = 0;
+    }
+    for(size_t n = strlen(out); n > 0 && out[n - 1] >= '0' && out[n - 1] <= '9'; n--)
+    {
+        out[n - 1] = 0;
+    }
+    if(!q_strncasecmp(out, "bh", 2) && out[2] == 0)
+    {
+        q_strlcpy(out, "health", sizeof(carriedNames[h])); // (the health boxes: b_bh10, b_bh25, b_bh100)
+    }
+    name = out[0] ? out : "carried";
+}
+
 // Whether the button does something now (else drawn dim, and a click on it does nothing).
 [[nodiscard]] bool enabled(const Button& b, const Contents& c)
 {
@@ -488,8 +566,9 @@ void layOut()
     case Act::HolsterDrop: return c.holster[b.index] != WID_FIST;
     case Act::HandDrop: return handHas(b.index);
     case Act::DropBoth: return handHas(0) || handHas(1);
-    case Act::Swap: return (c.hand[0] != WID_FIST || c.hand[1] != WID_FIST) && !c.carry[0] && !c.carry[1];
-    case Act::Unload: return c.unloadable[b.index];
+    case Act::Swap: return swapOk(c);
+    // (A hand grenade: UNLOAD puts it back in the pouch, flatmenu4; armed, the server's refusal says why.)
+    case Act::Unload: return c.unloadable[b.index] || c.gren[b.index] != 0;
     case Act::FlipGrip: return c.flippable[b.index];
     case Act::PouchLeft: return weaponwheel::pouchKind(HAND_OFF, b.index != 0).usable;
     case Act::PouchRight: return weaponwheel::pouchKind(HAND_MAIN, b.index != 0).usable;
@@ -570,14 +649,17 @@ void click()
 // Only's, a carried prop's), and a holster to holster drop QC's VR_FlatHolster_SwapHolsters (impulse 24 + the pair).
 [[nodiscard]] glm::vec4 slotRect(int s)
 {
-    return s >= holsterCount ? handRect[s - holsterCount] : glm::vec4{places[s].x, places[s].y, slotW, slotH};
+    return isPouchSlot(s)        ? pouchSlotRect(s - pouchSlot(0))
+           : s >= holsterCount ? handRect[s - holsterCount]
+                               : glm::vec4{places[s].x, places[s].y, slotW, slotH};
 }
 
 [[nodiscard]] int slotAt(const glm::vec2& p)
 {
+    const bool pouch = pouchOn();
     for(int s = 0; s < slotCount; s++)
     {
-        if(inside(slotRect(s), p))
+        if((pouch || !isPouchSlot(s)) && inside(slotRect(s), p))
         {
             return s;
         }
@@ -585,17 +667,22 @@ void click()
     return -1;
 }
 
-// Slot `s` holds a weapon that can be picked up and dragged (a hand's carried box or prop is not: DROP it).
+// Slot `s` holds something that can be picked up and dragged: a weapon; a hand grenade (flatmenu4: back onto the pouch, or
+// to the other hand, SWAP's); a back pouch kind with some left (onto a hand: its L or R).
 [[nodiscard]] bool draggable(int s, const Contents& c)
 {
     if(s < 0 || s >= slotCount)
     {
         return false;
     }
+    if(isPouchSlot(s))
+    {
+        return pouchOn() && weaponwheel::pouchKind(HAND_OFF, s != pouchSlot(0)).left > 0;
+    }
     if(s >= holsterCount)
     {
         const int h = s - holsterCount;
-        return c.hand[h] != WID_FIST && !c.carry[h];
+        return (c.hand[h] != WID_FIST && !c.carry[h]) || c.gren[h] != 0; // (a carried box or prop is not: DROP or SWAP it)
     }
     return c.holster[s] != WID_FIST;
 }
@@ -608,18 +695,28 @@ void click()
     {
         return false;
     }
+    if(isPouchSlot(from)) // (onto a hand: the pouch's L or R, weaponwheel::pickPouch's rules)
+    {
+        return to >= holsterCount && !isPouchSlot(to) &&
+               weaponwheel::pouchKind(to == handSlot(0) ? HAND_OFF : HAND_MAIN, from != pouchSlot(0)).usable;
+    }
+    if(isPouchSlot(to)) // (a hand's grenade back: UNLOAD's; armed, the server's refusal)
+    {
+        return from >= holsterCount && c.gren[from - holsterCount] != 0;
+    }
     const bool fromHand = from >= holsterCount, toHand = to >= holsterCount;
     if(fromHand && toHand)
     {
-        return !c.carry[0] && !c.carry[1]; // (SWAP's)
+        return swapOk(c); // (SWAP's)
     }
     if(fromHand)
     {
-        return !c.tooBig[from - holsterCount]; // (the holster's L or R: a trade)
+        const int h = from - holsterCount;
+        return c.hand[h] != WID_FIST && !c.carry[h] && !c.tooBig[h]; // (the holster's L or R: a trade)
     }
     if(toHand)
     {
-        return !c.carry[to - holsterCount];
+        return !c.carry[to - holsterCount] || c.gren[to - holsterCount]; // (the holster's L or R: a grenade goes back first)
     }
     return true; // (holster to holster: a trade, any weapon fits any holster)
 }
@@ -662,9 +759,17 @@ void endDrag()
         Con_DPrintf("flat holsters: drag from slot %d let go on %d: cancelled\n", from, to);
         return;
     }
-    const bool fromHand = from >= holsterCount, toHand = to >= holsterCount;
+    const bool fromHand = from >= holsterCount && !isPouchSlot(from), toHand = to >= holsterCount && !isPouchSlot(to);
     int impulse = 0;
-    if(fromHand && toHand)
+    if(isPouchSlot(from))
+    {
+        weaponwheel::pickPouch(to == handSlot(0) ? HAND_OFF : HAND_MAIN, from != pouchSlot(0)); // (the pouch's L or R)
+    }
+    else if(isPouchSlot(to))
+    {
+        impulse = from == handSlot(0) ? 82 : 83; // (UNLOAD's: the grenade back in the pouch)
+    }
+    else if(fromHand && toHand)
     {
         flatplay::swapHands("the holster menu's drag"); // (SWAP's: the hands meet first)
     }
@@ -1104,11 +1209,9 @@ void draw()
         {
             toMenuSlot(s, flatholster::handSlot(h));
         }
-        else if(c.carry[h] > 0 && c.carry[h] < cl.num_entities)
+        else if(c.carry[h] != 0)
         {
-            const qmodel_t* m = cl_entities[c.carry[h]].model;
-            s.name = "carried";
-            s.model = m && m->type == mod_alias ? m->name : "";
+            carriedLook(c, h, s.name, s.model);
         }
         s.hovered = inside(s.rect, st().cursor);
     }
@@ -1164,7 +1267,7 @@ void draw()
     if(pouch)
     {
         v.caption = "BACK POUCH";
-        v.captionAt = {(pouchX[0] + pouchX[1] + 2.f * pouchButtonW + pouchSlotW + 1.f) * 0.5f, pouchY - 4.f};
+        v.captionAt = {(pouchX[0] + pouchX[1] + handRect[1].z) * 0.5f, pouchY - 4.f};
     }
     v.lines = lines.data();
     v.lineCount = nl;
@@ -1309,7 +1412,7 @@ struct Test
     int frames{0};
     testkit::Tally tally;
     int holster{0};
-    int clicks{0};     // st.clicks before a step
+    int clicks{0};     // st().clicks before a step
     float mode{0.f};   // vr_flat_holster_menu_mode before the test (put back at its end)
     int shells{0};     // the shells before the right hand's UNLOAD
     int clip{0};       // ... and the shotgun's clip
@@ -1317,9 +1420,10 @@ struct Test
     int daggerSlot{-1};       // the holster a dagger was put in (its stat slot), and what it held before
     float slotWas[2]{};       // (its weapon id and flags)
     int dphase{0};            // a drag's stage (dragged())
-    int dragSeen{-1};         // the slot the drag picked up (st.dragFrom after the press)
+    int dragSeen{-1};         // the slot the drag picked up (st().dragFrom after the press)
     bool hoverValid{false};   // the slot under the cursor before letting go lit (a place the weapon may go)
-    int dropsWas{0};          // st.drops before a drag
+    int dropsWas{0};          // st().drops before a drag
+    int propHand{0};          // (flatmenu4) the hand the health box was in before SWAP
 };
 Test test; // seat-shared: a test's own (one at a time)
 constexpr int giveUp = 400;
@@ -1398,6 +1502,21 @@ void pointAt(const glm::vec2& p)
         test.dphase = 0;
         return true;
     }
+}
+
+// (flatmenu4) Hand `h`'s quick grenade phase as the server sends it: either slot of STAT_QVR_FLATGREN (QC
+// VR_FlatGrenade_SlotBits: slot A bits 0-3, slot B 11-14, each the phase + 8 for the main hand).
+[[nodiscard]] int grenPhase(int h)
+{
+    const int stat = cl.stats[protocol::STAT_QVR_FLATGREN];
+    for(const int slot : {stat & 15, (stat >> 11) & 15})
+    {
+        if((slot & 7) != 0 && ((slot & 8) != 0) == (h == HAND_MAIN))
+        {
+            return slot & 7;
+        }
+    }
+    return 0;
 }
 
 void next()
@@ -2080,6 +2199,186 @@ void testStep()
         if(wait(!st().open, "TAB let go: the menu closed"))
         {
             result(!Sbar_ShowingScores(), "TAB let go: the menu closed, no scoreboard");
+            next();
+        }
+        break;
+    // flatmenu4 (his words 2026-11-28): the pouch's rows as wide as the hands' panels; a grenade in each hand; SWAP and
+    // UNLOAD with held grenades; GRENADE / CLUSTER dragged onto a hand and a held one dragged back; each hand's fire button
+    // throwing its own; a carried health box's preview and SWAP.
+    case 35:
+        if(test.frames == 2)
+        {
+            st().cmdHeld = true;
+        }
+        if(wait(st().open && test.frames > 4, "the menu open again"))
+        {
+            bool fits = true;
+            for(int kind = 0; kind < 2; kind++)
+            {
+                const Button* l = nullptr;
+                const Button* r = nullptr;
+                for(const Button& x : st().buttons)
+                {
+                    l = x.act == Act::PouchLeft && x.index == kind ? &x : l;
+                    r = x.act == Act::PouchRight && x.index == kind ? &x : r;
+                }
+                const glm::vec4 s = pouchSlotRect(kind), hr = handRect[kind];
+                fits = fits && l && r && l->rect.x == hr.x && r->rect.x + r->rect.z == hr.x + hr.z && s.x > l->rect.x + l->rect.z &&
+                       s.x + s.z < r->rect.x;
+            }
+            result(fits, va("the pouch's [L][GRENADE][R] and [L][CLUSTER][R] as wide as LEFT HAND and RIGHT HAND (%.0f, slot %.0f)",
+                             handRect[0].z, pouchSlotW));
+            press("pouch g l");
+            next();
+        }
+        break;
+    case 36:
+        if(wait(c.gren[0] == 1, "the left hand's GRENADE: a grenade in the left hand"))
+        {
+            press("pouch c r");
+            next();
+        }
+        break;
+    case 37:
+        if(wait(c.gren[0] == 1 && c.gren[1] == 2 && grenPhase(HAND_OFF) == 2 && grenPhase(HAND_MAIN) == 2,
+               "the right hand's CLUSTER while the left holds a grenade: one in each hand"))
+        {
+            test.sub++; // (frames since: the drawn image lags a frame or two)
+            if(test.sub == 4)
+            {
+                Cbuf_AddText("screenshot\n"); // (his review: the pouch's rows, a grenade in each hand)
+            }
+            if(test.sub >= 10)
+            {
+                result(cl.stats[STAT_ROCKETS] == 2 && cl.stats[protocol::STAT_QVR_AMMOMULTI] == 1,
+                    va("a grenade in the left hand and a cluster in the right, each held (%d rockets, %d multi-rockets left)",
+                        cl.stats[STAT_ROCKETS], cl.stats[protocol::STAT_QVR_AMMOMULTI]));
+                result(enabled(Button{Act::Swap, 0, {}, {}}, c) && enabled(Button{Act::Unload, 0, {}, {}}, c),
+                    "SWAP and the left hand's UNLOAD lit with the grenades held");
+                press("swap");
+                next();
+            }
+        }
+        break;
+    case 38:
+        if(wait(c.gren[0] == 2 && c.gren[1] == 1 && grenPhase(HAND_OFF) == 2 && grenPhase(HAND_MAIN) == 2,
+               "SWAP: the cluster to the left hand, the grenade to the right"))
+        {
+            result(true, "SWAP with a grenade in each hand: the cluster now left, the grenade right, both still held");
+            press("left unload");
+            next();
+        }
+        break;
+    case 39:
+        if(wait(c.gren[0] == 0 && cl.stats[protocol::STAT_QVR_AMMOMULTI] == 2, "UNLOAD: the left hand's cluster back in the pouch"))
+        {
+            result(c.gren[1] == 1, "UNLOAD with a held cluster puts it back (2 multi-rockets), the right hand's grenade kept");
+            next();
+        }
+        break;
+    case 40:
+        if(dragged(pouchSlot(1), slotMid(handSlot(0))))
+        {
+            result(test.dragSeen == pouchSlot(1) && test.hoverValid, "CLUSTER picked up, LEFT HAND lit under it");
+            next();
+        }
+        break;
+    case 41:
+        if(wait(c.gren[0] == 2 && cl.stats[protocol::STAT_QVR_AMMOMULTI] == 1, "CLUSTER dragged onto LEFT HAND: a cluster in it"))
+        {
+            result(true, "CLUSTER dragged onto LEFT HAND: a cluster in it (1 multi-rocket left)");
+            next();
+        }
+        break;
+    case 42:
+        if(dragged(handSlot(0), slotMid(pouchSlot(1))))
+        {
+            result(test.dragSeen == handSlot(0) && test.hoverValid, "the left hand's cluster picked up, the pouch lit under it");
+            next();
+        }
+        break;
+    case 43:
+        if(wait(c.gren[0] == 0 && cl.stats[protocol::STAT_QVR_AMMOMULTI] == 2, "the held cluster dragged onto the pouch: put back"))
+        {
+            result(true, "the held cluster dragged back onto the pouch: put back (2 multi-rockets)");
+            press("pouch g l");
+            next();
+        }
+        break;
+    case 44:
+        if(wait(c.gren[0] == 1 && c.gren[1] == 1 && grenPhase(HAND_OFF) == 2, "a grenade in each hand again"))
+        {
+            test.shells = cl.stats[STAT_ROCKETS];
+            pointAt({256.f, 30.f}); // (off the buttons: letting go clicks nothing)
+            st().cmdHeld = false;
+            next();
+        }
+        break;
+    case 45: // each hand's fire button: a press arms its grenade, the next held winds it up, let go throws it
+        if(test.frames == 6)
+        {
+            Cbuf_AddText("+attack; +offhandattack\n");
+        }
+        else if(test.frames == 10)
+        {
+            Cbuf_AddText("-attack; -offhandattack\n");
+        }
+        else if(test.frames == 16)
+        {
+            Cbuf_AddText("+attack; +offhandattack\n");
+        }
+        else if(test.frames == 50)
+        {
+            Cbuf_AddText("-attack; -offhandattack\n");
+        }
+        if(test.frames > 50 && wait(c.gren[0] == 0 && c.gren[1] == 0 && grenPhase(HAND_OFF) == 0 && grenPhase(HAND_MAIN) == 0,
+                                    "each hand's fire button: both grenades armed and thrown"))
+        {
+            result(cl.stats[STAT_ROCKETS] == test.shells,
+                va("LMB threw the right hand's grenade and RMB the left's (both hands empty, %d rockets: none back)",
+                    cl.stats[STAT_ROCKETS]));
+            // (A health box put into the empty main hand: QC vr_impulse_test.qc's spawn, kind 100.)
+            Cbuf_AddText("vr_test_spawn 100; vr_test_spawn_hold 1; impulse 241; wait; vr_test_spawn_hold 0\n");
+            next();
+        }
+        break;
+    case 46: // a carried health box (a .bsp model): its preview in the hand's panel, and SWAP
+        if(test.frames > 2 && wait((c.carry[0] != 0) != (c.carry[1] != 0), "the health box force-grabbed into a hand"))
+        {
+            st().cmdHeld = true;
+            next();
+        }
+        break;
+    case 47:
+        if(wait(st().open && test.frames > 6, "the menu open with the health box"))
+        {
+            const int h = c.carry[1] ? 1 : 0;
+            const char* name = "";
+            const char* model = "";
+            carriedLook(c, h, name, model);
+            test.sub++;
+            if(test.sub == 4)
+            {
+                Cbuf_AddText("screenshot\n"); // (his review: the health box's preview)
+            }
+            if(test.sub < 10)
+            {
+                break;
+            }
+            result(!q_strcasecmp(name, "health") && model[0] && toolgun::icons::get(model, 0, true),
+                va("the %s hand's panel: \"%s\" with its preview (%s)", h ? "right" : "left", name, model));
+            test.propHand = h;
+            press("swap");
+            next();
+        }
+        break;
+    case 48:
+        if(wait(c.carry[1 - test.propHand] != 0 && c.carry[test.propHand] == 0, "SWAP: the health box to the other hand"))
+        {
+            result(true, va("SWAP: the health box from the %s hand to the %s", test.propHand ? "right" : "left",
+                             test.propHand ? "left" : "right"));
+            pointAt({256.f, 30.f});
+            st().cmdHeld = false;
             next();
         }
         break;
