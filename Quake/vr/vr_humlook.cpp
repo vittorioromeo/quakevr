@@ -56,6 +56,7 @@ struct Table
     bool loaded{false};
     int rows{0};
 };
+// seat-shared: the looks' table, loaded once
 Table table;
 
 struct MaskSet
@@ -103,15 +104,23 @@ void markNearFlesh(Skin& s, const MaskSet& m)
         }
     }
 }
+// seat-shared: the masks' file, loaded once
 MaskSet maskSet;
+// seat-shared: the masks known (assets)
 za::Vector<Skin> skins; // the masks known: read from the masks' file, or made for a drawn skin
 
+// seat-shared: the GPU's copy of the masks
 GLuint buffer = 0;
+// seat-shared: with buffer
 int bufferUsed = 0;
+// seat-shared: scratch text
 char pathText[MAX_OSPATH];
 
+// seat-shared: the server's, per entity
 za::Vector<unsigned short> sent;  // the server's: per entity, what the clients were last told
+// seat-shared: the looks drawn, by entity: the client world's effects (phase 7)
 za::Vector<unsigned short> looks; // the client's: per entity, its look from the server
+// seat-shared: with looks (phase 7)
 int numLooks = 0;
 // The client's: per entity, its elite marker as last drawn (eliteGlow with its light): the light it was drawn in and
 // its strength's share by it (vr_humlook_info prints them; the tests' dark-against-lit check).
@@ -120,7 +129,7 @@ struct DrawnMarker
     float level{-1.f}; // (-1: not drawn with a light yet)
     float share{1.f};
 };
-za::Vector<DrawnMarker> drawnMarkers;
+za::Vector<DrawnMarker> drawnMarkers; // seat-shared: per entity, the world's light it is drawn in (as looks)
 
 [[nodiscard]] int nameIndex(const char* name, const char* const* names, int n)
 {
@@ -204,8 +213,8 @@ void loadTable()
     Con_DPrintf("humlook: %d rows from %s\n", table.rows, tableName());
 }
 
-// "a-b" or "a": texel ranges into `paint` as `cls`.
-void readRanges(const char* text, Skin& s, unsigned char cls)
+// "a-b" or "a": texel ranges into `paint` as `klass`.
+void readRanges(const char* text, Skin& s, unsigned char klass)
 {
     const int n = s.w * s.h;
     const char* p = text;
@@ -227,7 +236,7 @@ void readRanges(const char* text, Skin& s, unsigned char cls)
         }
         for(long t = za::max(a, 0L); t <= b && t < n; t++)
         {
-            s.paint[static_cast<za::SizeT>(t)] = cls;
+            s.paint[static_cast<za::SizeT>(t)] = klass;
         }
     }
 }
@@ -288,8 +297,8 @@ void loadMasks()
         if(!q_strcasecmp(what, "rows")) // rows <key> <class> <row>...: a key's palette rows of that class
         {
             const int key = nameIndex(a, keyNames, numKeys);
-            const int cls = nameIndex(b, classNames, 3);
-            if(key < 0 || key >= numKeys || cls < 0)
+            const int klass = nameIndex(b, classNames, 3);
+            if(key < 0 || key >= numKeys || klass < 0)
             {
                 Con_Warning("%s:%d: rows <grunt|enforcer|knight|dknight|pack> <none|clothes|pack> <row>...\n", masksName(), lineNo);
                 continue;
@@ -305,7 +314,7 @@ void loadMasks()
                 p = end;
                 if(r >= 0 && r < 16)
                 {
-                    maskSet.rows[key][r] = static_cast<unsigned char>(cls);
+                    maskSet.rows[key][r] = static_cast<unsigned char>(klass);
                 }
             }
             continue;
@@ -315,8 +324,8 @@ void loadMasks()
         if(!q_strcasecmp(what, "skinrows") && sscanf(line + used, "%31s %31s%n", c, d, &used2) == 2)
         {
             const int key = nameIndex(c, keyNames, numKeys);
-            const int cls = nameIndex(d, classNames, 3);
-            if(key < 0 || key >= numKeys || cls < 0)
+            const int klass = nameIndex(d, classNames, 3);
+            if(key < 0 || key >= numKeys || klass < 0)
             {
                 Con_Warning("%s:%d: skinrows <model> <skin> <key> <class> <row>...\n", masksName(), lineNo);
                 continue;
@@ -338,18 +347,18 @@ void loadMasks()
                 p = end;
                 if(r >= 0 && r < 16)
                 {
-                    s.rows[r] = static_cast<unsigned char>(cls);
+                    s.rows[r] = static_cast<unsigned char>(klass);
                 }
             }
             continue;
         }
-        char cl[32];
+        char klassName[32];
         int w = 0, h = 0;
-        if(!q_strcasecmp(what, "paint") && sscanf(line + used, "%31s %d %d %31s%n", c, &w, &h, cl, &used2) == 4)
+        if(!q_strcasecmp(what, "paint") && sscanf(line + used, "%31s %d %d %31s%n", c, &w, &h, klassName, &used2) == 4)
         {
             const int key = nameIndex(c, keyNames, numKeys);
-            const int cls = nameIndex(cl, classNames, 4);
-            if(key < 0 || key >= numKeys || cls <= 0 || w <= 0 || h <= 0 || w * h > bufferWords * 8)
+            const int klass = nameIndex(klassName, classNames, 4);
+            if(key < 0 || key >= numKeys || klass <= 0 || w <= 0 || h <= 0 || w * h > bufferWords * 8)
             {
                 Con_Warning("%s:%d: paint <model> <skin> <key> <w> <h> <clothes|pack|never> <texel ranges>...\n", masksName(), lineNo);
                 continue;
@@ -362,7 +371,7 @@ void loadMasks()
                 s.paint.clear();
                 s.paint.resize(static_cast<za::SizeT>(w * h), 0);
             }
-            readRanges(line + used + used2, s, static_cast<unsigned char>(cls));
+            readRanges(line + used + used2, s, static_cast<unsigned char>(klass));
             continue;
         }
         if(!q_strcasecmp(what, "flesh")) // flesh <row>...: the flesh's rows
@@ -483,8 +492,8 @@ void build(Skin& s, za::Vector<za::U32>& words)
     words.resize(static_cast<za::SizeT>((n + 15) / 16), 0u);
     for(int t = 0; t < n; t++)
     {
-        const unsigned cls = classAt(s, t);
-        words[static_cast<za::SizeT>(t >> 4)] |= cls << ((t & 15) * 2);
+        const unsigned klass = classAt(s, t);
+        words[static_cast<za::SizeT>(t >> 4)] |= klass << ((t & 15) * 2);
     }
     for(const int t : s.cursor)
     {
@@ -678,11 +687,11 @@ void humDye(const float c[3], const float col[4], const float lt[2], float out[3
 {
     const auto lum = [](const float* v) { return v[0] * 0.299f + v[1] * 0.587f + v[2] * 0.114f; };
     const float l = lum(c) * lt[0];
-    const float cl = za::max(lum(col), 0.02f);
+    const float colLum = za::max(lum(col), 0.02f);
     const float cm = za::max(za::max(col[0], col[1]), za::max(col[2], 0.02f));
     for(int i = 0; i < 3; i++)
     {
-        const float dyed = za::min(col[i] * (l / cl), 1.f);
+        const float dyed = za::min(col[i] * (l / colLum), 1.f);
         const float tinted = za::min(c[i] * lt[0] * col[i] / cm, 1.f);
         const float d = dyed + (tinted - dyed) * lt[1];
         out[i] = c[i] + (d - c[i]) * col[3];
@@ -1041,13 +1050,13 @@ bool saveMasks()
     out += va("\nfleshnear %g %d\n", maskSet.nearShare, maskSet.nearRadius);
     for(int key = 0; key < numKeys; key++)
     {
-        for(int cls = ClassClothes; cls <= ClassPack; cls++)
+        for(int klass = ClassClothes; klass <= ClassPack; klass++)
         {
-            q_snprintf(line, sizeof(line), "rows %-8s %-7s", keyNames[key], classNames[cls]);
+            q_snprintf(line, sizeof(line), "rows %-8s %-7s", keyNames[key], classNames[klass]);
             bool any = false;
             for(int r = 0; r < 16; r++)
             {
-                if(maskSet.rows[key][r] == cls)
+                if(maskSet.rows[key][r] == klass)
                 {
                     q_strlcat(line, va(" %d", r), sizeof(line));
                     any = true;
@@ -1066,12 +1075,12 @@ bool saveMasks()
         {
             q_snprintf(line, sizeof(line), "skinrows %s %d %s none\n", s.model.cStr(), s.skin, keyNames[s.key]);
             out += line;
-            for(int cls = ClassClothes; cls <= ClassPack; cls++)
+            for(int klass = ClassClothes; klass <= ClassPack; klass++)
             {
-                q_snprintf(line, sizeof(line), "skinrows %s %d %s %s", s.model.cStr(), s.skin, keyNames[s.key], classNames[cls]);
+                q_snprintf(line, sizeof(line), "skinrows %s %d %s %s", s.model.cStr(), s.skin, keyNames[s.key], classNames[klass]);
                 for(int r = 0; r < 16; r++)
                 {
-                    if(s.rows[r] == cls)
+                    if(s.rows[r] == klass)
                     {
                         q_strlcat(line, va(" %d", r), sizeof(line));
                     }
@@ -1080,27 +1089,27 @@ bool saveMasks()
                 out += "\n";
             }
         }
-        for(int cls = ClassClothes; cls <= ClassNever; cls++)
+        for(int klass = ClassClothes; klass <= ClassNever; klass++)
         {
             // (the texels in runs, a line every 24 runs)
             int runs = 0;
             const int n = static_cast<int>(s.paint.size());
             for(int t = 0; t < n;)
             {
-                if(s.paint[static_cast<za::SizeT>(t)] != cls)
+                if(s.paint[static_cast<za::SizeT>(t)] != klass)
                 {
                     t++;
                     continue;
                 }
                 int e = t;
-                while(e + 1 < n && s.paint[static_cast<za::SizeT>(e + 1)] == cls)
+                while(e + 1 < n && s.paint[static_cast<za::SizeT>(e + 1)] == klass)
                 {
                     e++;
                 }
                 if(runs % 24 == 0)
                 {
                     q_snprintf(line, sizeof(line), "%spaint %s %d %s %d %d %s", runs ? "\n" : "", s.model.cStr(), s.skin,
-                        keyNames[s.key], s.w, s.h, classNames[cls]);
+                        keyNames[s.key], s.w, s.h, classNames[klass]);
                     out += line;
                 }
                 out += e > t ? va(" %d-%d", t, e) : va(" %d", t);

@@ -31,6 +31,7 @@
 #include "vr_geom.hpp"
 #include "vr_held.hpp"
 #include "vr_protocol.hpp"
+#include "vr_seat.hpp"
 #include "vr_tunables.hpp"
 #include "vr_view.hpp"
 
@@ -90,7 +91,11 @@ struct AttachState
     const char* lastCancel{"-"};
 };
 
-AttachState as;
+// split20: each seat's (seat::Part::FlatAttach)
+[[nodiscard]] AttachState& as()
+{
+    return seat::part<AttachState>(seat::current(), seat::Part::FlatAttach);
+}
 
 constexpr int foregripCarried = 2; // QC QVR_WPNFLAG_FOREGRIP_CARRIED
 constexpr float approachUnits = 3.f; // the reach's aim ahead of its place, early on: this many slides further along (apply)
@@ -300,9 +305,9 @@ void sendImpulse(const char* why)
 
 void cancel(const char* why)
 {
-    Trip& t = as.trip;
-    as.cancels++;
-    as.lastCancel = why;
+    Trip& t = as().trip;
+    as().cancels++;
+    as().lastCancel = why;
     t.phase = Phase::Return;
     if(vr_flat_attach_debug.value)
     {
@@ -312,12 +317,12 @@ void cancel(const char* why)
 
 void report_f()
 {
-    const Trip& t = as.trip;
+    const Trip& t = as().trip;
     Con_Printf("flatattach: phase %s action %s gun %s free %s kind %s share %.2f slide %.2f sent %d; presses %d trips %d "
                "instant %d sent %d cancels %d last delay %.3f last cancel %s\n",
         phaseName(t.phase), t.action == Action::Attach ? "attach" : "detach", handName(t.gun), handName(t.free), kindName(t.kind),
-        geom::smooth01(t.amount), t.slide, t.sent ? 1 : 0, as.presses, as.trips, as.instant, as.sent, as.cancels, as.sendDelay,
-        as.lastCancel);
+        geom::smooth01(t.amount), t.slide, t.sent ? 1 : 0, as().presses, as().trips, as().instant, as().sent, as().cancels, as().sendDelay,
+        as().lastCancel);
 }
 
 } // namespace
@@ -329,8 +334,8 @@ void init()
 
 void press(const char* what)
 {
-    as.presses++;
-    Trip& t = as.trip;
+    as().presses++;
+    Trip& t = as().trip;
     if(t.phase != Phase::None)
     {
         if(vr_flat_attach_debug.value)
@@ -343,7 +348,7 @@ void press(const char* what)
     const bool known = reachTime() > 0.f && foresee(n.action, n.gun, n.free, n.kind) && measure(n);
     if(!known)
     {
-        as.instant++;
+        as().instant++;
         sendImpulse("at once: nothing foreseen");
         return;
     }
@@ -352,7 +357,7 @@ void press(const char* what)
     n.startAt = vr_gametime;
     n.at = arrival(n);
     t = n;
-    as.trips++;
+    as().trips++;
     if(vr_flat_attach_debug.value)
     {
         Con_Printf("flatattach: %s: %s the %s, the %s hand to the %s hand's gun (mount %.1f %.1f %.1f, held %.1f %.1f %.1f)\n", what,
@@ -363,10 +368,10 @@ void press(const char* what)
 
 void frame(bool on)
 {
-    double dt = as.lastTime > -1e8 ? vr_gametime - as.lastTime : 0.0;
-    as.lastTime = vr_gametime;
+    double dt = as().lastTime > -1e8 ? vr_gametime - as().lastTime : 0.0;
+    as().lastTime = vr_gametime;
     dt = za::clamp(dt, 0.0, 0.1);
-    Trip& t = as.trip;
+    Trip& t = as().trip;
     if(!on)
     {
         t = Trip{};
@@ -396,7 +401,7 @@ void frame(bool on)
             {
                 Con_Printf("flatattach: on already (snapped on the way, %.2f s after J): no impulse\n", vr_gametime - t.startAt);
             }
-            as.sendDelay = static_cast<float>(vr_gametime - t.startAt);
+            as().sendDelay = static_cast<float>(vr_gametime - t.startAt);
             t.sent = true;
             t.phase = Phase::Slide;
             t.slide = 0.f;
@@ -412,8 +417,8 @@ void frame(bool on)
         if(t.amount >= 1.f)
         {
             sendImpulse("the hand at the gun");
-            as.sent++;
-            as.sendDelay = static_cast<float>(vr_gametime - t.startAt);
+            as().sent++;
+            as().sendDelay = static_cast<float>(vr_gametime - t.startAt);
             t.sent = true;
             t.phase = Phase::Slide;
             t.slide = 0.f;
@@ -449,7 +454,7 @@ void frame(bool on)
 
 void apply(hands::State& s)
 {
-    const Trip& t = as.trip;
+    const Trip& t = as().trip;
     if(t.phase == Phase::None || t.amount <= 0.f)
     {
         return;
@@ -471,12 +476,12 @@ void apply(hands::State& s)
 
 bool busy(int h)
 {
-    return as.trip.phase != Phase::None && h == as.trip.free;
+    return as().trip.phase != Phase::None && h == as().trip.free;
 }
 
 float slideAlong(int hand)
 {
-    const Trip& t = as.trip;
+    const Trip& t = as().trip;
     if(t.phase != Phase::Slide || t.action != Action::Attach || hand != t.gun)
     {
         return 0.f;

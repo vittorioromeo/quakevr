@@ -159,7 +159,7 @@ struct ServerRows
     za::Vector<glm::vec4> rows;
     auto members() { return mem::list(rows); }
 };
-mem::Scratch<ServerRows> serverRows{"anim smooth server rows"};
+mem::Scratch<ServerRows> serverRows{"anim smooth server rows"}; // seat-shared: the server's rows, rebuilt before each use
 // The rig data's rebuild (rigData) on the pool: its places by vertex, its refits by pose (vr_jobs_sites).
 jobs::Site placesSite{"anim smooth rebuild places"};
 jobs::Site refitSite{"anim smooth rebuild refits"};
@@ -1527,7 +1527,7 @@ struct PointBonesCheck
     int compared{0};
     int differed{0};
 };
-PointBonesCheck pointBonesCheck;
+PointBonesCheck pointBonesCheck; // seat-shared: the server's points' debug tally (vr_qc_builtin_fast 2)
 constexpr int maxCheckedPoints = 16;
 } // namespace
 

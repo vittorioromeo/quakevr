@@ -510,9 +510,9 @@ Material materialOf(edict_t* ent, const qmodel_t* model)
     {
         return Material::Flesh;
     }
-    const char* cls = ent ? PR_GetString(ent->v.classname) : "";
+    const char* klass = ent ? PR_GetString(ent->v.classname) : "";
     const bool gib = ent && (static_cast<int>(ent->v.flags) & physics::FL_FORCEGRABBABLE) && !(static_cast<int>(ent->v.flags) & FL_ITEM);
-    const bool weapon = !ZA_STRCMP(cls, "thrown_weapon") || !ZA_STRNCMP(cls, "weapon_", 7) || !ZA_STRNCMP(cls, "item_key", 8) ||
+    const bool weapon = !ZA_STRCMP(klass, "thrown_weapon") || !ZA_STRNCMP(klass, "weapon_", 7) || !ZA_STRNCMP(klass, "item_key", 8) ||
                         info.has(modelmeta::Trait::WorldWeapon) || info.has(modelmeta::Trait::WeaponItem) || info.has(modelmeta::Trait::ViewWeapon);
     if(weapon || !gib)
     {

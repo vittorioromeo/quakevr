@@ -86,7 +86,6 @@ extern "C" void M_Main_RowsExtent(float* left, float* right); // menu.c: the mai
 
 extern "C" {
 extern float m_mousex, m_mousey; // menu.c: the menus' mouse, in menu coordinates
-extern qboolean keydown[MAX_KEYS]; // keys.c: the left button still held (the flat panel's corner dragged)
 extern cvar_t ui_mouse;           // menu.c: the desktop mouse in the menus
 int Key_StringToKeynum(const char* str); // keys.c: a key's number from its name (vr_mock_key)
 void Char_Event(int key);                // keys.c: a letter typed (vr_mock_key text)
@@ -1310,7 +1309,7 @@ struct BindPanelMenu
     int cornerHits{0};   // the hover's hit test, as last drawn (drawBindPanel)
     float bottom{0.f}, cornerTop{0.f}; // the canvas's bottom, the bottom corner's rows' top (menu y; the report's)
 };
-BindPanelMenu bindPanelMenu;
+BindPanelMenu bindPanelMenu; // seat-shared: the main menu's bindings panel (seat 1's full menu)
 
 [[nodiscard]] bool recordingAt(float x, float y); // (below: the Recording button)
 
@@ -3010,7 +3009,7 @@ extern "C" int VR_MenuFlatMouse(int screenx, int screeny)
 {
     FlatPanel& f = flatPanelState;
     f.mouse = {static_cast<float>(screenx - glx), static_cast<float>(screeny - gly)};
-    if(f.dragging && (!keydown[K_MOUSE1] || !menuui::flatPanel()))
+    if(f.dragging && (!Key_Seat()->down[K_MOUSE1] || !menuui::flatPanel()))
     {
         f.dragging = false; // (let go: VR_MenuDrawFlatPanel notices it too, without a move)
     }
@@ -3034,7 +3033,7 @@ extern "C" int VR_MenuFlatMouse(int screenx, int screeny)
 extern "C" void VR_MenuDrawFlatPanel()
 {
     FlatPanel& f = flatPanelState;
-    if(f.dragging && (!keydown[K_MOUSE1] || !menuui::flatPanel()))
+    if(f.dragging && (!Key_Seat()->down[K_MOUSE1] || !menuui::flatPanel()))
     {
         f.dragging = false;
         f.corner = flatCornerAt(f.mouse);
@@ -4294,7 +4293,7 @@ struct MenuPad
     bool aMouse{false};   // A's press went out as the left mouse button: its release does too
     int moves{0}, clicks{0}, hides{0};
 };
-MenuPad menuPad;
+MenuPad menuPad; // seat-shared: the full menu's gamepad cursor (seat 1's menus; seats 2-4 step their seat menus)
 
 [[nodiscard]] bool menuPadOn()
 {

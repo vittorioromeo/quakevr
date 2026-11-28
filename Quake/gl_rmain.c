@@ -1030,6 +1030,16 @@ void R_Clear (void)
 	GL_SetState (glstate & ~GLS_NO_ZWRITE); // make sure depth writes are enabled
 	GL_SampleShading (true); // QVR: (vr_gl_sample_shading changed: by the scene's start)
 	glStencilMask (~0u);
+	if (SCR_SeatsDrawn () > 1) // QVR: splitscreen: the view's own tile cleared, the other seats' drawn tiles kept
+	{
+		int viewport[4];
+		R_SceneViewport (viewport);
+		glEnable (GL_SCISSOR_TEST);
+		glScissor (viewport[0], viewport[1], viewport[2], viewport[3]);
+		glClear (clearbits);
+		glDisable (GL_SCISSOR_TEST);
+		return;
+	}
 	glClear (clearbits);
 }
 
@@ -2267,7 +2277,7 @@ void R_WarpScaleView (void)
 	srcw = r_refdef.vrect.width / r_refdef.scale;
 	srch = r_refdef.vrect.height / r_refdef.scale;
 
-	needwarpscale = r_refdef.scale != 1 || water_warp || VR_BloodActive () || (v_blend[3] && gl_polyblend.value && !softemu)
+	needwarpscale = r_refdef.scale != 1 || water_warp || VR_BloodActive () || (V_SeatView ()->blend[3] && gl_polyblend.value && !softemu)
 		|| VR_FlatTaaActive (); // QVR: flat TAA's scene in its own target: copied to the window here (vr/vr_temporal.cpp)
 	fbodest = GL_NeedsPostprocess () ? framebufs.composite.fbo : 0;
 
@@ -2298,8 +2308,12 @@ void R_WarpScaleView (void)
 
 	GL_BeginGroup ("Warp/scale view");
 
-	smax = srcw/(float)vid.width;
-	tmax = srch/(float)vid.height;
+	{
+		int targetw, targeth; // QVR: splitscreen (split11): the targets' size, not a seat's tile's (gl_screen.c)
+		SCR_SceneTargetSize (&targetw, &targeth);
+		smax = srcw/(float)targetw;
+		tmax = srch/(float)targeth;
+	}
 
 	GL_UseProgram (glprogs.warpscale[water_warp]);
 	GL_SetState (GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
@@ -2307,8 +2321,8 @@ void R_WarpScaleView (void)
 	t = M_ForcedUnderwater () ? realtime : cl.time;
 	GL_Uniform4fFunc (0, smax, tmax, water_warp ? 1.f/256.f : 0.f, (float)t);
 	VR_BloodBind (); // QVR: before the existing color shift (black fades stay black)
-	if (v_blend[3] && gl_polyblend.value && !softemu)
-		GL_Uniform4fvFunc (1, 1, v_blend);
+	if (V_SeatView ()->blend[3] && gl_polyblend.value && !softemu)
+		GL_Uniform4fvFunc (1, 1, V_SeatView ()->blend);
 	else
 		GL_Uniform4fFunc (1, 0.f, 0.f, 0.f, 0.f);
 	GL_BindNative (GL_TEXTURE0, GL_TEXTURE_2D, msaa ? framebufs.resolved_scene.color_tex : framebufs.scene.color_tex);

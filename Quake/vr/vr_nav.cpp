@@ -265,7 +265,7 @@ struct NavClass
 // A monster's path (by edict number).
 struct Agent
 {
-    int cls = -1;
+    int klass = -1;
     int goal = 0;
     double repathAt = 0.0;
     // navshare's backoff: while its foe stays unreachable (the same foe polygon, the class's gen unchanged) each repath
@@ -399,13 +399,13 @@ jobs::Site tileSite{"nav tiles"};
 // ---------------------------------------------------------------------------------------------------------------------
 // The geometry.
 
-bool isMover(const char* cls)
+bool isMover(const char* klass)
 {
     static constexpr const char* prefixes[] = {"func_door", "func_plat", "func_train", "func_button", "func_rotat",
         "func_bob", "func_elvtr", "func_movewall", "func_new_plat", "rotate_object", "door", "plat", "train"};
     for(const char* p : prefixes)
     {
-        if(!ZA_STRNCMP(cls, p, ZA_STRLEN(p)))
+        if(!ZA_STRNCMP(klass, p, ZA_STRLEN(p)))
         {
             return true;
         }
@@ -439,8 +439,8 @@ void gatherSolids(BrushSet& set, za::Vector<int>& movers, Geometry& g)
         {
             return;
         }
-        const char* cls = e->v.classname ? PR_GetString(e->v.classname) : "";
-        if(isMover(cls))
+        const char* klass = e->v.classname ? PR_GetString(e->v.classname) : "";
+        if(isMover(klass))
         {
             movers.pushBack(NUM_FOR_EDICT(e));
             return;
@@ -488,10 +488,10 @@ void gatherRides(const za::Vector<int>& movers, Geometry& g)
         {
             continue;
         }
-        const char* cls = e->v.classname ? PR_GetString(e->v.classname) : "";
+        const char* klass = e->v.classname ? PR_GetString(e->v.classname) : "";
         const glm::vec3 mins = geom::vec(e->v.mins), maxs = geom::vec(e->v.maxs);
         // (Quake's spawn functions rename them "plat" and "train".)
-        if((!ZA_STRCMP(cls, "plat") || !ZA_STRCMP(cls, "func_plat")) && pos1 >= 0 && pos2 >= 0)
+        if((!ZA_STRCMP(klass, "plat") || !ZA_STRCMP(klass, "func_plat")) && pos1 >= 0 && pos2 >= 0)
         {
             const glm::vec3 top = progs::fieldVec(e, pos1), bottom = progs::fieldVec(e, pos2);
             if(top.z - bottom.z > 1.f)
@@ -499,7 +499,7 @@ void gatherRides(const za::Vector<int>& movers, Geometry& g)
                 g.rides.pushBack(Ride{num, bottom, top, mins, maxs, true});
             }
         }
-        else if((!ZA_STRCMP(cls, "train") || !ZA_STRCMP(cls, "func_train")) && e->v.target && wait >= 0)
+        else if((!ZA_STRCMP(klass, "train") || !ZA_STRCMP(klass, "func_train")) && e->v.target && wait >= 0)
         {
             za::Vector<glm::vec3> stops;
             const char* name = PR_GetString(e->v.target);
@@ -533,8 +533,8 @@ void gatherGates(Geometry& g)
 {
     g.gates.clear();
     progs::forEachEdict(1, [&](edict_t* e) {
-        const char* cls = e->v.classname ? PR_GetString(e->v.classname) : "";
-        if(ZA_STRNCMP(cls, "trigger_teleport", 16) != 0 || static_cast<int>(e->v.solid) != SOLID_TRIGGER || !e->v.target ||
+        const char* klass = e->v.classname ? PR_GetString(e->v.classname) : "";
+        if(ZA_STRNCMP(klass, "trigger_teleport", 16) != 0 || static_cast<int>(e->v.solid) != SOLID_TRIGGER || !e->v.target ||
             (static_cast<int>(e->v.spawnflags) & 1)) // (PLAYER_ONLY)
         {
             return;
@@ -1251,17 +1251,17 @@ void findDrops(const Geometry& g, const Settings& s, const NavClass& c, const Br
                 {
                     const dtMeshTile* lt = nullptr;
                     const dtPoly* lp = nullptr;
-                    float cl[3];
+                    float closestPt[3];
                     bool over = false;
                     if(dtStatusFailed(mesh.getTileAndPolyByRef(found[i], &lt, &lp)) || lp->getArea() == areaLava ||
-                        lp->getArea() == areaSlime || dtStatusFailed(query.closestPointOnPoly(found[i], probe, cl, &over)) || !over)
+                        lp->getArea() == areaSlime || dtStatusFailed(query.closestPointOnPoly(found[i], probe, closestPt, &over)) || !over)
                     {
                         continue;
                     }
-                    const float drop = top - cl[1];
-                    if(drop > s.climb + 2.f && drop <= maxDrop && cl[1] > best)
+                    const float drop = top - closestPt[1];
+                    if(drop > s.climb + 2.f && drop <= maxDrop && closestPt[1] > best)
                     {
-                        best = cl[1];
+                        best = closestPt[1];
                     }
                 }
                 if(best < -1e29f || !sweepClear(bg, beyond, beyond, best, s.climb * 0.5f, r, top - best + h))
@@ -2443,7 +2443,7 @@ void afterTilesChanged(const NavClass& c, int ci)
 {
     for(Agent& a : state.agents)
     {
-        if(a.cls != ci)
+        if(a.klass != ci)
         {
             continue;
         }
@@ -2789,7 +2789,7 @@ void hash_f()
     for(za::SizeT n = 0; n < state.agents.size(); n++)
     {
         const Agent& a = state.agents[n];
-        if(a.cls < 0)
+        if(a.klass < 0)
         {
             continue;
         }
@@ -3724,17 +3724,17 @@ void dumpPolys()
 {
     za::Vector<int> seen;
     progs::forEachEdict(1, [&](edict_t* e) {
-        const int cls = walker(e) ? classFor(e, false) : -1;
-        NavClass* c = readyClass(cls);
+        const int klass = walker(e) ? classFor(e, false) : -1;
+        NavClass* c = readyClass(klass);
         for(const int k : seen)
         {
-            c = k == cls ? nullptr : c;
+            c = k == klass ? nullptr : c;
         }
         if(!c)
         {
             return;
         }
-        seen.pushBack(cls);
+        seen.pushBack(klass);
         for(int i = 0; i < c->mesh->getMaxTiles(); ++i)
         {
             const dtMeshTile* tile = static_cast<const dtNavMesh*>(c->mesh)->getTile(i);
@@ -3746,7 +3746,7 @@ void dumpPolys()
                     continue;
                 }
                 char line[512];
-                int len = q_snprintf(line, sizeof(line), "navpoly|%d|%.0f", cls, static_cast<double>(c->radius));
+                int len = q_snprintf(line, sizeof(line), "navpoly|%d|%.0f", klass, static_cast<double>(c->radius));
                 for(int v = 0; v < poly.vertCount && len < 440; ++v)
                 {
                     const glm::vec3 q = fromRc(&tile->verts[poly.verts[v] * 3]);
@@ -4497,12 +4497,13 @@ struct PathCheck
 {
     int compared = 0, differed = 0;
 };
+// seat-shared: the server's navigation (one path search A/B for every monster)
 PathCheck pathCheck;
 
 // vr_nav_pathbench: the last searches' inputs, replayed by both ways (a ring).
 struct PathAsk
 {
-    int cls = -1;
+    int klass = -1;
     bool noLinks = false;
     dtPolyRef start = 0, end = 0;
     float startPt[3]{}, endPt[3]{};
@@ -4513,13 +4514,14 @@ struct PathBench
     PathAsk asks[pathAsks];
     int next = 0, count = 0;
 };
+// seat-shared: the server's navigation (vr_nav_pathbench's recorded searches)
 PathBench pathBench;
 
-dtStatus searchPath(const NavClass& c, int cls, dtPolyRef startRef, dtPolyRef endRef, const float* startPt,
+dtStatus searchPath(const NavClass& c, int klass, dtPolyRef startRef, dtPolyRef endRef, const float* startPt,
     const float* endPt, const dtQueryFilter& filt, dtPolyRef* out, int* n)
 {
     PathAsk& ask = pathBench.asks[pathBench.next];
-    ask.cls = cls;
+    ask.klass = klass;
     ask.noLinks = &filt == &filterNoLinks;
     ask.start = startRef;
     ask.end = endRef;
@@ -4575,7 +4577,7 @@ struct ShareStats
     int backedOff = 0; // repaths whose interval was lengthened
     int frame0 = 0;
 };
-ShareStats shareStats;
+ShareStats shareStats; // seat-shared: the server's navigation (vr_nav_sharestats)
 
 // A chaser's search (steer's repath), vr_nav_share 1: an unreachable foe's search (partial: it went through the whole
 // island) is kept as its island and the island's polygon nearest the foe (ShareIsland); a chaser after it starting on
@@ -4586,7 +4588,7 @@ ShareStats shareStats;
 // edge it was first reached by, so near-equal polygons can swap) and in the way to it between equal-cost corridors
 // (vr_nav_share 2 compares both). If that polygon can't be reached from its start (a one-way drop between), its own
 // full search runs. 0: every chaser's own full search (as before).
-dtStatus chaseSearch(NavClass& c, int cls, dtPolyRef startRef, dtPolyRef endRef, const float* startPt, const float* endPt,
+dtStatus chaseSearch(NavClass& c, int klass, dtPolyRef startRef, dtPolyRef endRef, const float* startPt, const float* endPt,
     const dtQueryFilter& filt, dtPolyRef* out, int* n)
 {
     const float mode = vr_nav_share.value;
@@ -4620,7 +4622,7 @@ dtStatus chaseSearch(NavClass& c, int cls, dtPolyRef startRef, dtPolyRef endRef,
                 // leads straight there, so the search stays near the way.)
                 float bestPt[3];
                 (void)c.query->closestPointOnPoly(s.best, endPt, bestPt, nullptr);
-                status = searchPath(c, cls, startRef, s.best, startPt, bestPt, filt, out, n);
+                status = searchPath(c, klass, startRef, s.best, startPt, bestPt, filt, out, n);
             }
             if(*n > 0 && out[*n - 1] == s.best)
             {
@@ -4630,7 +4632,7 @@ dtStatus chaseSearch(NavClass& c, int cls, dtPolyRef startRef, dtPolyRef endRef,
                 {
                     dtPolyRef ref[maxPath];
                     int rn = 0;
-                    (void)searchPath(c, cls, startRef, endRef, startPt, endPt, filt, ref, &rn);
+                    (void)searchPath(c, klass, startRef, endRef, startPt, endPt, filt, ref, &rn);
                     ++shareStats.compared;
                     const bool sameEnd = rn > 0 && ref[rn - 1] == out[*n - 1];
                     shareStats.sameEnd += sameEnd ? 1 : 0;
@@ -4659,7 +4661,7 @@ dtStatus chaseSearch(NavClass& c, int cls, dtPolyRef startRef, dtPolyRef endRef,
             break;
         }
     }
-    const dtStatus status = searchPath(c, cls, startRef, endRef, startPt, endPt, filt, out, n);
+    const dtStatus status = searchPath(c, klass, startRef, endRef, startPt, endPt, filt, out, n);
     const bool partial = dtStatusDetail(status, DT_PARTIAL_RESULT) && *n > 0;
     shareStats.partial += partial ? 1 : 0;
     // Exhaustive (partial, the pool not run out): every node the search made is a polygon of the island.
@@ -4752,7 +4754,7 @@ void pathbench_f()
     for(int k = 0; k < pathBench.count; ++k)
     {
         const PathAsk& ask = pathBench.asks[k];
-        NavClass* c = readyClass(ask.cls);
+        NavClass* c = readyClass(ask.klass);
         if(!c || !c->mesh->isValidPolyRef(ask.start) || !c->mesh->isValidPolyRef(ask.end))
         {
             continue;
@@ -4807,7 +4809,7 @@ float steer(edict_t* ent, edict_t* goal)
         state.agents.resize(static_cast<za::SizeT>(num) + 1);
     }
     Agent& a = state.agents[static_cast<za::SizeT>(num)];
-    const int cls = static_cast<int>(c - state.classes.data());
+    const int klass = static_cast<int>(c - state.classes.data());
     const glm::vec3 pos = feet(ent), goalPos = feet(goal);
     const double now = sv.qcvm.time;
     a.action = 0;
@@ -4817,7 +4819,7 @@ float steer(edict_t* ent, edict_t* goal)
     stuckLog(ent, a, pos, now);
     if(a.link)
     {
-        if(a.cls == cls)
+        if(a.klass == klass)
         {
             a.why = whyLink;
             a.drawUntil = now + 1.0; // (its plan still drawn while it follows the link)
@@ -4840,7 +4842,7 @@ float steer(edict_t* ent, edict_t* goal)
         ++state.fallbacks;
         return -1.f;
     }
-    int why = a.cls != cls || a.goal != goalNum || a.path.empty() || a.slot != slotBefore ? repathNew
+    int why = a.klass != klass || a.goal != goalNum || a.path.empty() || a.slot != slotBefore ? repathNew
               : glm::length(goalPos - a.goalAt) > vr_nav_repath_move.value             ? repathMoved
               : now >= a.repathAt                                                      ? repathTimer
                                                                                        : -1;
@@ -4907,7 +4909,7 @@ float steer(edict_t* ent, edict_t* goal)
         }
         dtPolyRef buf[maxPath];
         int n = 0;
-        (void)chaseSearch(*c, cls, startRef, endRef, startPt, endPt, filt, buf, &n);
+        (void)chaseSearch(*c, klass, startRef, endRef, startPt, endPt, filt, buf, &n);
         a.path.clear();
         a.path.emplaceBackRange(buf, static_cast<za::SizeT>(n));
         a.partial = n > 0 && buf[n - 1] != endRef;
@@ -4916,7 +4918,7 @@ float steer(edict_t* ent, edict_t* goal)
             (void)c->query->closestPointOnPoly(buf[n - 1], endPt, endPt, nullptr); // (partial: as near as it gets)
         }
         ZA_MEMCPY(a.endRc, endPt, sizeof(a.endRc));
-        a.cls = cls;
+        a.klass = klass;
         a.goal = goalNum;
         a.goalAt = goalPos;
         // Staggered: each monster's interval a little longer or shorter by its number.
@@ -4989,7 +4991,7 @@ float steer(edict_t* ent, edict_t* goal)
         const dtPoly* poly = nullptr;
         if(dtStatusSucceed(c->mesh->getTileAndPolyByRef(refs[next], &tile, &poly)) && poly->getArea() == areaTele)
         {
-            a.cls = cls;
+            a.klass = klass;
             a.why = whyLink;
             return beginLink(ent, a, *c, pos, now, refs[next], next);
         }
@@ -4999,7 +5001,7 @@ float steer(edict_t* ent, edict_t* goal)
     {
         if((flags[i] & DT_STRAIGHTPATH_OFFMESH_CONNECTION) && i + 1 < nc)
         {
-            a.cls = cls;
+            a.klass = klass;
             a.why = whyLink;
             return beginLink(ent, a, *c, pos, now, refs[i], i);
         }
@@ -5320,7 +5322,7 @@ bool teleTrialStart()
     edict_t* e = EDICT_NUM(t.walkers[static_cast<za::SizeT>(t.trial / perWalker)]);
     const Gate& gate = state.geo.gates[static_cast<za::SizeT>(t.gates[static_cast<za::SizeT>((t.trial / t.angles) % static_cast<int>(t.gates.size()))])];
     const int k = t.trial % t.angles;
-    const char* cls = PR_GetString(e->v.classname);
+    const char* klass = PR_GetString(e->v.classname);
     NavClass* c = readyClass(classFor(e, true));
     if(!c)
     {
@@ -5338,7 +5340,7 @@ bool teleTrialStart()
     const int why = c ? teleEnds(settingsNow(), *c, *c->query, gate, in, out) : 9;
     if(why != 0 || e->v.health <= 0.f)
     {
-        Con_Printf("navtt|%s|gate %d|skipped (%s %d)\n", cls, static_cast<int>(&gate - state.geo.gates.data()) + 1,
+        Con_Printf("navtt|%s|gate %d|skipped (%s %d)\n", klass, static_cast<int>(&gate - state.geo.gates.data()) + 1,
             why == 9 ? "no mesh" : why != 0 ? "no link for it: vr_nav_links reason" : "dead", why);
         ++t.skipped;
         return false;
@@ -5384,7 +5386,7 @@ bool teleTrialStart()
     }
     if(!placed)
     {
-        Con_Printf("navtt|%s|gate %d|angle %.0f|skipped (no floor in sight of the entry)\n", cls,
+        Con_Printf("navtt|%s|gate %d|angle %.0f|skipped (no floor in sight of the entry)\n", klass,
             static_cast<int>(&gate - state.geo.gates.data()) + 1, t.angle);
         ++t.skipped;
         return false;
@@ -5593,11 +5595,11 @@ void debugDraw(const glm::vec3& view)
     }
     const progs::ServerVm vm; // (the view's draws run with the client's VM current)
     // Which class: the setting's, else the nearest walker's.
-    int cls = static_cast<int>(vr_nav_debug_class.value);
-    if(cls < 0)
+    int klass = static_cast<int>(vr_nav_debug_class.value);
+    if(klass < 0)
     {
         float best = 1e30f;
-        cls = 0;
+        klass = 0;
         progs::forEachEdict(1, [&](edict_t* e) {
             if(walker(e))
             {
@@ -5606,12 +5608,12 @@ void debugDraw(const glm::vec3& view)
                 if(k >= 0 && d < best)
                 {
                     best = d;
-                    cls = k;
+                    klass = k;
                 }
             }
         });
     }
-    NavClass* c = readyClass(cls);
+    NavClass* c = readyClass(klass);
     if(!c)
     {
         return;

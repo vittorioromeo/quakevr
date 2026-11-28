@@ -17,6 +17,7 @@
 #include "vr_api.h"
 #include "vr_cvars.hpp"
 #include "vr_engine.hpp"
+#include "vr_seat.hpp"
 #include "vr_netmove.hpp"
 #include "vr_predict.hpp"
 
@@ -56,7 +57,11 @@ struct State
     char noticeLine[lineLength]{};
     char reason[128]{};
 };
-State state;
+// splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::NetHud)
+[[nodiscard]] State& state()
+{
+    return seat::part<State>(seat::current(), seat::Part::NetHud);
+}
 
 constexpr double noticeSeconds = 3.0; // (B16) the server silent this long: "not responding" (a game in play hears it every frame)
 constexpr double joiningFactor = 3.0; // ... while joining (cls.signon < SIGNONS: the server may be loading its level) the timeout's this times
@@ -86,53 +91,53 @@ void update()
 {
     if(!remote())
     {
-        state.sock = nullptr;
-        state.haveWindow = false;
+        state().sock = nullptr;
+        state().haveWindow = false;
         return;
     }
-    if(state.sock != cls.netcon || realtime < state.last.time)
+    if(state().sock != cls.netcon || realtime < state().last.time)
     {
-        state.sock = cls.netcon;
-        state.haveWindow = false;
-        take(state.last);
+        state().sock = cls.netcon;
+        state().haveWindow = false;
+        take(state().last);
     }
 
     // (the ping at every frame: the newest smoothed)
     double newest = 0.0;
     double rtt = netmove::clientRoundTrip(&newest);
-    state.predicts = rtt > 0.0;
+    state().predicts = rtt > 0.0;
     if(rtt <= 0.0)
     {
         unsigned int counts[5];
         NET_QvrLinkCounts(cls.netcon, counts, &rtt);
         newest = rtt;
     }
-    state.pingMs = static_cast<int>(rtt * 1000.0 + 0.5);
-    state.pingLastMs = static_cast<int>(newest * 1000.0 + 0.5);
+    state().pingMs = static_cast<int>(rtt * 1000.0 + 0.5);
+    state().pingLastMs = static_cast<int>(newest * 1000.0 + 0.5);
 
-    if(realtime - state.last.time >= windowSeconds)
+    if(realtime - state().last.time >= windowSeconds)
     {
         Sample now;
         take(now);
-        const double dt = now.time - state.last.time;
-        const unsigned int read = now.counts[0] - state.last.counts[0];
-        const unsigned int skipped = now.counts[1] - state.last.counts[1];
-        const za::U64 fixes = now.corrN - state.last.corrN;
-        state.lossPct = read + skipped > 0 ? 100.f * static_cast<float>(skipped) / static_cast<float>(read + skipped) : 0.f;
-        state.fixRate = static_cast<float>(static_cast<double>(fixes) / dt);
-        state.fixMean = fixes > 0 ? static_cast<float>((now.corrSum - state.last.corrSum) / static_cast<double>(fixes)) : 0.f;
-        state.inKBs = static_cast<float>((now.counts[3] - state.last.counts[3]) / dt / 1024.0);
-        state.outKBs = static_cast<float>((now.counts[4] - state.last.counts[4]) / dt / 1024.0);
-        state.resentRate = static_cast<float>((now.counts[2] - state.last.counts[2]) / dt);
-        state.last = now;
-        state.haveWindow = true;
+        const double dt = now.time - state().last.time;
+        const unsigned int read = now.counts[0] - state().last.counts[0];
+        const unsigned int skipped = now.counts[1] - state().last.counts[1];
+        const za::U64 fixes = now.corrN - state().last.corrN;
+        state().lossPct = read + skipped > 0 ? 100.f * static_cast<float>(skipped) / static_cast<float>(read + skipped) : 0.f;
+        state().fixRate = static_cast<float>(static_cast<double>(fixes) / dt);
+        state().fixMean = fixes > 0 ? static_cast<float>((now.corrSum - state().last.corrSum) / static_cast<double>(fixes)) : 0.f;
+        state().inKBs = static_cast<float>((now.counts[3] - state().last.counts[3]) / dt / 1024.0);
+        state().outKBs = static_cast<float>((now.counts[4] - state().last.counts[4]) / dt / 1024.0);
+        state().resentRate = static_cast<float>((now.counts[2] - state().last.counts[2]) / dt);
+        state().last = now;
+        state().haveWindow = true;
     }
 
-    q_snprintf(state.lines[0], lineLength, "ping %3d  loss %4.1f%%  fix %4.1f/s", state.pingMs, state.lossPct,
-        state.fixRate);
-    q_snprintf(state.lines[1], lineLength, "in %5.1f out %4.1f KB/s  re %3.1f/s", state.inKBs, state.outKBs,
-        state.resentRate);
-    if(state.reportAfter > 0 && state.last.time == realtime && --state.reportAfter == 0)
+    q_snprintf(state().lines[0], lineLength, "ping %3d  loss %4.1f%%  fix %4.1f/s", state().pingMs, state().lossPct,
+        state().fixRate);
+    q_snprintf(state().lines[1], lineLength, "in %5.1f out %4.1f KB/s  re %3.1f/s", state().inKBs, state().outKBs,
+        state().resentRate);
+    if(state().reportAfter > 0 && state().last.time == realtime && --state().reportAfter == 0)
     {
         printReport(); // (the window just ended)
     }
@@ -144,10 +149,10 @@ void report_f()
 {
     if(Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) > 0 && remote())
     {
-        state.sock = cls.netcon;
-        take(state.last);
-        state.haveWindow = false;
-        state.reportAfter = Q_atoi(Cmd_Argv(1));
+        state().sock = cls.netcon;
+        take(state().last);
+        state().haveWindow = false;
+        state().reportAfter = Q_atoi(Cmd_Argv(1));
         return;
     }
     update();
@@ -159,9 +164,9 @@ void printReport()
     Con_Printf("mp_nethud: on=%d remote=%d window=%d ping=%d ping_last=%d predicts=%d loss=%.2f fix_rate=%.2f "
                "fix_mean=%.3f in=%.2f out=%.2f resent=%.2f silence=%.1f notice=%d line0=\"%s\" line1=\"%s\" "
                "notice_line=\"%s\" host_line=\"%s\"\n",
-        static_cast<int>(vr_net_hud.value), remote() ? 1 : 0, state.haveWindow ? 1 : 0, state.pingMs, state.pingLastMs,
-        state.predicts ? 1 : 0, state.lossPct, state.fixRate, state.fixMean, state.inKBs, state.outKBs, state.resentRate,
-        state.silence, state.notice ? 1 : 0, state.lines[0], state.lines[1], state.notice ? state.noticeLine : "",
+        static_cast<int>(vr_net_hud.value), remote() ? 1 : 0, state().haveWindow ? 1 : 0, state().pingMs, state().pingLastMs,
+        state().predicts ? 1 : 0, state().lossPct, state().fixRate, state().fixMean, state().inKBs, state().outKBs, state().resentRate,
+        state().silence, state().notice ? 1 : 0, state().lines[0], state().lines[1], state().notice ? state().noticeLine : "",
         hosting() ? NET_PortCheckText(true) : "");
 }
 
@@ -172,28 +177,28 @@ int silenceCheck()
 {
     if(!remote())
     {
-        state.silence = 0.0;
-        state.notice = false;
+        state().silence = 0.0;
+        state().notice = false;
         return 0;
     }
     const double game = realtime - static_cast<double>(cl.last_received_message);
-    state.silence = za::max(0.0, za::min(game, NET_QvrSilence(cls.netcon)));
+    state().silence = za::max(0.0, za::min(game, NET_QvrSilence(cls.netcon)));
     const bool joined = cls.signon == SIGNONS;
     const double timeout = static_cast<double>(vr_mp_client_timeout.value) * (joined ? 1.0 : joiningFactor);
-    if(timeout > 0.0 && state.silence >= timeout)
+    if(timeout > 0.0 && state().silence >= timeout)
     {
-        q_snprintf(state.reason, sizeof(state.reason), "Server not responding for %.0f s: disconnected (%s)",
-            state.silence, joined ? "in the game" : "while joining");
-        state.notice = false;
+        q_snprintf(state().reason, sizeof(state().reason), "Server not responding for %.0f s: disconnected (%s)",
+            state().silence, joined ? "in the game" : "while joining");
+        state().notice = false;
         return 2;
     }
-    const bool silent = joined && state.silence >= noticeSeconds;
-    if(silent != state.notice)
+    const bool silent = joined && state().silence >= noticeSeconds;
+    if(silent != state().notice)
     {
-        state.notice = silent;
+        state().notice = silent;
         if(silent)
         {
-            Con_Printf("Server not responding (%.0f s)%s\n", state.silence,
+            Con_Printf("Server not responding (%.0f s)%s\n", state().silence,
                 timeout > 0.0 ? va(": waiting up to %.0f s", timeout) : "");
             SCR_CenterPrintFor("Server not responding", 4.f);
         }
@@ -204,7 +209,7 @@ int silenceCheck()
     }
     if(silent)
     {
-        q_snprintf(state.noticeLine, lineLength, "SERVER NOT RESPONDING %3.0f s", state.silence);
+        q_snprintf(state().noticeLine, lineLength, "SERVER NOT RESPONDING %3.0f s", state().silence);
     }
     return silent ? 1 : 0;
 }
@@ -232,18 +237,18 @@ extern "C" const char* VR_NetHudLine(int line)
         return line == 0 && vr_net_hud.value > 0.f ? NET_PortCheckText(true) : nullptr;
     }
     // (B16) the server's silence first, whether or not the HUD is on
-    const int notice = nethud::state.notice && nethud::state.sock ? 1 : 0;
+    const int notice = nethud::state().notice && nethud::state().sock ? 1 : 0;
     if(line == 0 && notice)
     {
-        return nethud::state.noticeLine;
+        return nethud::state().noticeLine;
     }
     line -= notice;
     const int lines = vr_net_hud.value >= 2.f ? 2 : vr_net_hud.value > 0.f ? 1 : 0;
-    if(line < 0 || line >= lines || !nethud::state.sock)
+    if(line < 0 || line >= lines || !nethud::state().sock)
     {
         return nullptr;
     }
-    return nethud::state.lines[line];
+    return nethud::state().lines[line];
 }
 
 extern "C" int VR_ServerSilence()
@@ -253,5 +258,5 @@ extern "C" int VR_ServerSilence()
 
 extern "C" const char* VR_ServerSilenceReason()
 {
-    return nethud::state.reason;
+    return nethud::state().reason;
 }

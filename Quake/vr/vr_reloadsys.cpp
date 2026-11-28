@@ -49,8 +49,8 @@ struct Table
     int revision{1};
     int saved{1};
 };
-Table table;
-char pathText[MAX_OSPATH];
+Table table; // seat-shared: reloads.txt's keys (shared tuning)
+char pathText[MAX_OSPATH]; // seat-shared: reloads.txt's path
 
 Key makeKey(const char* name, float time, Target target)
 {

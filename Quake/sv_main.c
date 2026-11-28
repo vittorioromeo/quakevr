@@ -602,8 +602,8 @@ void SV_ConnectClient (int clientnum)
 			client->spawn_parms[i] = (&pr_global_struct->parm1)[i];
 		VR_StoreSpawnParms (clientnum); // QVR
 		// QVR: (B15) a player back in a coop game he left, by his name: his level-start parms (vr/vr_coopsave.cpp)
-		VR_CoopRejoinParms (clientnum, NET_QSocketIsLocal (netconnection) ? cl_name.string
-			: NET_QSocketGetQvrName (netconnection), NET_QSocketGetQvrKey (netconnection));
+		VR_CoopRejoinParms (clientnum, NET_QSocketLocalSeat (netconnection) == 0 ? cl_name.string
+			: NET_QSocketGetQvrName (netconnection), NET_QSocketGetQvrKey (netconnection)); // (a seat 1-3: its name)
 	}
 
 	SV_SendServerinfo (client);
@@ -636,7 +636,7 @@ void SV_CheckForNewClients (void)
 	//
 		// QVR: in a loaded coop game, the saved player's slot of his name (vr/vr_coopsave.cpp): a remote player's from
 		// his connect request, the host's own client's from his settings; the host's own client always slot 0
-		islocal = NET_QSocketIsLocal (ret);
+		islocal = NET_QSocketLocalSeat (ret) == 0; // (splitscreen seats 1-3 take free slots, as network players)
 		i = VR_CoopPickSlot (islocal ? cl_name.string : NET_QSocketGetQvrName (ret), NET_QSocketGetQvrKey (ret), islocal);
 		if (i < 0)
 			for (i=0 ; i<svs.maxclients ; i++)
@@ -2112,7 +2112,7 @@ SV_SpawnServer
 This is called at the start of each level
 ================
 */
-extern float		scr_centertime_off;
+
 static void SV_SpawnServerRun (const char *server);
 
 // QVR: a map's load, a scope of its own for the profiler (its hitch log).
@@ -2138,7 +2138,8 @@ static void SV_SpawnServerRun (const char *server)
 	// let's not have any servers with no name
 	if (hostname.string[0] == 0)
 		Cvar_Set ("hostname", "UNNAMED");
-	scr_centertime_off = 0;
+	for (i = 0; i < 4; i++) // QVR: splitscreen: every local seat's centre print (the seat's HUD)
+		SCR_SeatHudOf (i)->centertime_off = 0;
 
 	Con_DPrintf ("SpawnServer: %s\n",server);
 	svs.changelevel_issued = false;		// now safe to issue another

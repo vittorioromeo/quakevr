@@ -818,9 +818,9 @@ void syncPropRopes()
         {
             continue;
         }
-        const char* cls = PR_GetString(t->v.classname);
-        const bool tank = !ZA_STRCMP(cls, "vr_fueltank");
-        if(!tank && ZA_STRCMP(cls, "vr_flailhead"))
+        const char* klass = PR_GetString(t->v.classname);
+        const bool tank = !ZA_STRCMP(klass, "vr_fueltank");
+        if(!tank && ZA_STRCMP(klass, "vr_flailhead"))
         {
             continue;
         }

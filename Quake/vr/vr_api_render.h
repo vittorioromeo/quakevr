@@ -126,6 +126,7 @@ float VR_SoftSpriteFade (float radius);				// ... how close in front of the scen
 // The 2D layer (gl_screen.c, gl_vidsdl.c): drawn to a canvas shown in the headset.
 void VR_Begin2D (void);									// SCR_UpdateScreen, before GL_Set2D
 void VR_End2D (void (*windowHud) (void));				// SCR_UpdateScreen, after Draw_Flush: windowHud draws the HUD on the window, under the canvas
+void VR_FlatSeatPanels (void);								// flatscreen play: the current seat's toolgun panel and holster menu over the window (VR_End2D; a seat's tile pass)
 int VR_SbarInCanvas (void);								// SCR_DrawSbar: 1 to draw the HUD as usual, 0 to leave it to VR_End2D's windowHud, 2 both (the canvas's a classic status bar, for a hand)
 int VR_CanvasBlend (void);								// GL_SetStateEx, alpha blending: nonzero if it set the blend
 int VR_CanvasPixels (int *width, int *height);			// GL_Set2D, Draw_SetClipRect: nonzero while the 2D pass draws into the headset's canvas, its size in pixels (vr_menu_resolution: not the window's)
@@ -455,6 +456,7 @@ unsigned VR_SceneDepthFormat (unsigned format);	// GL_CreateFrameBuffers: the sc
 int VR_FlatBulletTimeLook (void);	// flatscreen play, bullet time's look on the window: the post-process pass is needed (vr_tonemap.cpp)
 int VR_FlatLook (void);	// flatscreen play's look (glow, grade, vignette) on: the post-process's target is needed (vr_flatlook.cpp)
 void VR_FlatLookApply (void);	// R_RenderView, after R_WarpScaleView: flatscreen play's look over the window's view, before the HUD (vr_flatlook.cpp)
+void VR_VisorSeatPanels (void);	// splitscreen, seats in tiles: the current seat's visor panels' images, in its pass before its view (vr_visor.cpp)
 void VR_DrawVisor (unsigned framebuffer, int x, int y, int w, int h);	// R_RenderView, after VR_FlatLookApply: flatscreen play's visor HUD over the window's view, into `framebuffer` at the view's rectangle (vr_visor.cpp)
 void VR_DrawFlatCrosshair (unsigned framebuffer, int x, int y, int w, int h);	// R_RenderView, after VR_DrawVisor: flatscreen play's visor crosshair (vr_flat_xhair) over the window's view, outside the visor's lens (vr_flatxhair.cpp)
 float VR_FlatNearPlane (void);	// flatscreen play's near plane, on the window's targets with float depth (vr_stereo.cpp); 0: the desktop's is kept

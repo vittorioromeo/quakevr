@@ -48,7 +48,6 @@ typedef struct
 	float	percent;		// 0-256
 } cshift_t;
 
-extern cshift_t		cshift_empty;
 
 #define	CSHIFT_CONTENTS	0
 #define	CSHIFT_DAMAGE	1
@@ -148,7 +147,7 @@ typedef struct
 
 } client_static_t;
 
-extern client_static_t	cls;
+// cls: the current seat's (#define below, with cl's)
 
 //
 // the client_state_t structure is wiped completely at every
@@ -307,20 +306,53 @@ extern	cvar_t	cl_confirmquit;
 #define	MAX_STATIC_ENTITIES	4096	//ericw -- was 512	//johnfitz -- was 128
 #define	MAX_VISEDICTS		16384	// larger, now we support BSP2
 
-extern	client_state_t	cl;
+// QVR (splitscreen phase 5, docs/vr-port/SPLITSCREEN.md): a seat's client, its connection and its client world: Ironwail's
+// cls, cl and the entity tables (once cl_main.c's, cl_tent.c's and cl_parse.c's globals), one a seat (vr_seat.hpp's
+// Seat::net). The names below are the current seat's (cl_seat: seat::Scope and CL_SeatSet move it), so the code's
+// thousands of `cl.` and `cls.` read as before. With one seat cl_seat is seat 0's, always. Because `cl` and `cls` are
+// macros, nothing else may be named so (a local or a member named so fails to compile: rename it).
+typedef struct clientseat_s
+{
+	client_static_t	cstatic;	// cls
+	client_state_t	cstate;		// cl
+	entity_t		static_entities[MAX_STATIC_ENTITIES];
+	lightstyle_t	lightstyle[MAX_LIGHTSTYLES];
+	dlight_t		dlights[MAX_DLIGHTS];
+	entity_t		temp_entities[MAX_TEMP_ENTITIES];
+	int				num_temp_entities;
+	beam_t			beams[MAX_BEAMS];
+	entity_t		*visedicts[MAX_VISEDICTS];
+	int				numvisedicts;
+	unsigned int	entityupdates;	// CL_ParseUpdate calls so far (worldtrace::world's brush entity list)
+	entity_t		*entities;		//johnfitz -- was a static array, now on hunk
+	int				max_edicts;		//johnfitz -- only changes when new map loads
+	qboolean		warn_nehahra;	// cl_parse.c's warning, once a connection
+	qboolean		ready;			// seats 1-3: made ready on first use (CL_SeatNetReady)
+	byte			messagebuf[4096];	// seats 1-3's cls.message (seat 0's is CL_Init's, on the hunk as before)
+	// the seat's loopback pair (net_loop.c; phase 6): its client side (cls.netcon once connected), the server's side,
+	// and a connect waiting for the server to take it
+	struct qsocket_s	*loopclient;
+	struct qsocket_s	*loopserver;
+	qboolean		loopconnect;
+} clientseat_t;
 
-// FIXME, allocate dynamically
-extern	entity_t		cl_static_entities[MAX_STATIC_ENTITIES];
-extern	lightstyle_t	cl_lightstyle[MAX_LIGHTSTYLES];
-extern	dlight_t		cl_dlights[MAX_DLIGHTS];
-extern	entity_t		cl_temp_entities[MAX_TEMP_ENTITIES];
-extern	beam_t			cl_beams[MAX_BEAMS];
-extern	entity_t		*cl_visedicts[MAX_VISEDICTS];
-extern	int				cl_numvisedicts;
-extern	unsigned int	cl_entityupdates; // QVR: CL_ParseUpdate calls so far (worldtrace::world's brush entity list)
+extern	clientseat_t	*cl_seat;	// the current seat's (vr_seat.cpp)
+clientseat_t *CL_SeatNetOf (int seat);	// seat 0..3's, made ready (vr_seat.cpp)
+void CL_SeatNetReady (clientseat_t *net);	// a fresh seat's: disconnected, its message buffer (cl_main.c)
 
-extern	entity_t		*cl_entities; //johnfitz -- was a static array, now on hunk
-extern	int				cl_max_edicts; //johnfitz -- only changes when new map loads
+#define	cls					(cl_seat->cstatic)
+#define	cl					(cl_seat->cstate)
+#define	cl_static_entities	(cl_seat->static_entities)
+#define	cl_lightstyle		(cl_seat->lightstyle)
+#define	cl_dlights			(cl_seat->dlights)
+#define	cl_temp_entities	(cl_seat->temp_entities)
+#define	num_temp_entities	(cl_seat->num_temp_entities)
+#define	cl_beams			(cl_seat->beams)
+#define	cl_visedicts		(cl_seat->visedicts)
+#define	cl_numvisedicts		(cl_seat->numvisedicts)
+#define	cl_entityupdates	(cl_seat->entityupdates)
+#define	cl_entities			(cl_seat->entities)
+#define	cl_max_edicts		(cl_seat->max_edicts)
 
 //=============================================================================
 
@@ -348,9 +380,118 @@ typedef struct
 	int		state;			// low bit is down state
 } kbutton_t;
 
-extern	kbutton_t	in_mlook, in_klook;
-extern 	kbutton_t 	in_strafe;
-extern 	kbutton_t 	in_speed;
+// QVR: splitscreen (docs/vr-port/SPLITSCREEN.md): the command buttons and the impulse are a seat's own (Ironwail's
+// in_forward, in_attack... globals). Their +commands and the move act on the current seat's (CL_SeatInput); C++
+// reaches them as seat::current().input (vr_seat.hpp).
+typedef struct seatinput_s
+{
+	kbutton_t	mlook, klook;
+	kbutton_t	left, right, forward, back;
+	kbutton_t	lookup, lookdown, moveleft, moveright;
+	kbutton_t	strafe, speed, use, jump, attack;
+	kbutton_t	up, down;
+	int			impulse;
+} seatinput_t;
+
+seatinput_t *CL_SeatInput (void);			// the current seat's (vr_seat.cpp)
+seatinput_t *CL_SeatInputOf (int seat);	// seat 0..3's (seat 0's: the config's +mlook line)
+// QVR: splitscreen phase 3: a seat's view (view.c's globals and statics) and the window area it is drawn in. The view's
+// and HUD's draws take the seat's (V_RenderView, SCR_UpdateScreen's 2D pass: the current seat's, passed down); a
+// message or command that changes them (a hit's kick, v_cshift, a centre print, +showscores) the current seat's.
+#define SEAT_PROBEGRID 8 // split11: seatview_t's probegrid, blocks a side
+typedef struct seatview_s
+{
+	vec3_t		punchangles[2];		// cl.punchangle as the view saw it: 0 now, 1 before (johnfitz's v_punchangles)
+	float		dmg_time, dmg_roll, dmg_pitch;	// a hit's kick (V_ParseDamage)
+	float		blend[4];			// the screen's tint, rgba 0..1 (v_blend)
+	cshift_t	contents;			// v_cshift's empty contents' tint (cshift_empty; the demo rewind keeps it)
+	float		gunyaw, gunpitch;	// CalcGunAngle's smoothing (its old statics)
+	float		stepz;				// V_CalcRefdef's stair smoothing (its old static oldz)
+	float		liftz;				// the view entity's height last frame (a lift's rise followed: VR_ViewLiftRise)
+	vrect_t		rect;				// the window area this seat's view and HUD are drawn in: the whole window until
+									// the layouts (SPLITSCREEN.md phases 7, 11: SCR_SeatRect)
+	vrect_t		viewrect;			// the 3D view's part of it (scr_vrect: viewsize, the status bar's room)
+	// phase 7: the seat's last drawn view (gl_screen.c SCR_DrawSeats; vr_seat_render_test reads them)
+	int			drawnframes;		// its tile drawn this many times
+	vrect_t		drawnrect;			// the tile it was drawn in
+	vec3_t		drawnorg;			// the view's origin then (r_refdef.vieworg)
+	vec3_t		drawnright;			// ... and its right (vright): the seat's sound listener (snd_dma.c)
+	byte		probe[4];			// scr_seatmarkers 2: its marker's pixel read back after the frame (rgb)
+	unsigned	probesum;			// ... and a checksum of the tile's middle (each tile a picture of its own)
+	byte		probegrid[SEAT_PROBEGRID * SEAT_PROBEGRID]; // split11: its view's picture in blocks (mean luminance; the flash test)
+} seatview_t;
+
+// QVR: splitscreen phase 3: a seat's HUD state (gl_screen.c's centre print, sbar.c's scores shown).
+typedef struct seathud_s
+{
+	char		centerstring[1024];	// the centre print (scr_centerstring...)
+	float		centertime_start;	// cl.time it began: the finale's slow printing
+	float		centertime_off;		// seconds it has left
+	int			center_lines, center_maxcols, erase_lines, erase_center;
+	qboolean	showscores;			// +showscores held (sb_showscores)
+} seathud_t;
+
+seatview_t *V_SeatView (void);				// the current seat's (vr_seat.cpp)
+seatview_t *V_SeatViewOf (int seat);
+seathud_t *SCR_SeatHud (void);				// the current seat's
+seathud_t *SCR_SeatHudOf (int seat);
+
+int CL_SeatIndex (void);					// the current seat (0 outside a seat loop)
+int CL_SeatSet (int seat);					// makes a seat current, returns the one that was (C's seat::Scope: set it back)
+#define MAX_SPLITSEATS 4					// QVR: the seats there are (seat::maxSeats)
+int CL_SeatCount (void);					// the seats there are (seat::maxSeats)
+int CL_SeatsInPlay (void);					// the seats playing (seat::inPlay; seat 0 always)
+// Phase 6 (docs/vr-port/SPLITSCREEN.md): seats 1-3 join the local game and leave it (vr/vr_seatplay.cpp), each over its
+// own loopback connection (net_loop.c) into a server slot of its own; the host frame runs each playing seat's client
+// frame with that seat current (host.c). Until phase 7's per-seat render they run headless: no view, sound, music,
+// particles or links into the shared world (CL_SeatHeadless).
+int CL_SeatPlays (int seat);				// seat 0..3 in play
+int CL_SeatPad (int seat);					// the pad that joined seat 1..3 (-1: none)
+qboolean CL_SeatHeadless (void);			// the current seat is one of seats 1-3: no sound, music, particles or links into
+											// the shared world (seat 0's world has them; phases 7-8 for the rest)
+qboolean CL_SeatDrawn (void);				// the current seat's view is drawn (seat 0, or any seat in a tile: phase 7):
+											// its entities relinked each frame
+// Phase 7 part 2: the shared effects (one particle pool, drawn in every tile; the world's sounds) fed once per event. Each
+// seat's client reads the same event (an explosion, a puff, a sound) when it is in that seat's sight: the first seat
+// this frame to feed it does, the others skip it (kind, key and the place rounded to a unit; key: an entity's number for
+// its trail, or 0). A seat not drawn feeds nothing; one seat drawn: always true, as before.
+enum { SEATFX_EXPLOSION, SEATFX_EXPLOSION2, SEATFX_BLOB, SEATFX_EFFECT, SEATFX_LAVA, SEATFX_TELEPORT, SEATFX_TRAIL,
+	SEATFX_BRIGHTFIELD, SEATFX_DEBRIS, SEATFX_SOUND, SEATFX_VR };
+qboolean CL_SeatEffectFirst (int kind, int key, const float *org);
+// Phase 7 part 3: the drawn seats' listeners for the sounds (snd_dma.c; seatview_t's drawnorg and drawnright, the seat's
+// player's entity): their count, 0 unless seats are drawn in tiles (the one listener, as before).
+int CL_SeatListeners (vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPLITSEATS], int ent[MAX_SPLITSEATS]);
+// Phase 7 part 3: a server event's effects fed once (Quake VR's spawners: gore, impacts, the gun effects, ...). Around a
+// temporary entity's or a Quake VR message's parse (cl_parse.c, vr_client.cpp): the bytes read are the event (the same in
+// every seat's client that reads it); a later seat's identical one this frame has the particles it spawned (both pools)
+// taken back. Seats in tiles only (else nothing: one seat as before).
+// Phase 8: known as the parse begins (repeat: the length of an identical event another drawn seat fed this frame, found
+// by looking ahead in the message; 0: a first), so the parsers whose memories are all shared (gore, wounds, hit reactions,
+// gore sounds) skip a repeat's bytes, and others (tracers, shocks, casings) keep only their seat's own part of it.
+typedef struct { int readcount, vrparticles, particles, on, repeat, prevrepeat; } seatfxmark_t;
+void CL_SeatFxBegin (seatfxmark_t *mark, int readcount);
+void CL_SeatFxEnd (const seatfxmark_t *mark);
+int CL_SeatFxRepeat (void);					// inside a parse (CL_SeatFxBegin/End): the repeat's length, 0 if none
+int R_ParticleCount (void);
+void R_ParticleTruncate (int n);
+clientseat_t *CL_SeatNetIfMade (int seat);	// seat 0..3's client if ever made (NULL: never used)
+void CL_SeatName (int seat, char *out, size_t size);	// the player's name for seat n: cl_name, then "<cl_name> <n+1>"
+void CL_SeatFrame (void);					// once a host frame: seats joining (connecting) or gone (vr_seatplay.cpp)
+void VR_SeatDropIn (int pad);				// split11: a free pad's Start or A in a running local game: it joins as the next free seat
+// Splitscreen phase 9 (vr_seatmenu.cpp): seats 2-4's own menus, drawn in their tiles; seat 1 has the full menu and the
+// console. scr_splitmenu 0 (default): a seat 2-4's Start opens its seat menu; 1: the full menu, as before phase 9.
+int VR_SeatMenusOn (void);					// scr_splitmenu 0 with more than one seat in play: seats 2-4 have their own menus
+int VR_SeatMenuIsOpen (int seat);			// seat 1..3's menu open
+void VR_SeatMenuToggle (void);				// the current seat's (1-3) menu opened or shut (its Start)
+void VR_SeatMenuKey (int key, int down);	// a key of the current seat (1-3) while its menu is open
+void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
+int VR_SeatMenusPause (void);				// scr_splitpause: a menu open (seat 1's full one or a seat menu) holds the local game
+float VR_SeatLookScale (void);				// the current seat's stick look sensitivity (seat 0: exactly 1)
+int VR_SeatInvertLook (void);				// the current seat's own look invert (seat 0: 0)
+void CL_SeatConnectLocal (void);			// the current seat (1-3) connects to the local server (cl_main.c)
+void CL_SeatDisconnect (void);				// the current seat (1-3) leaves its server, the game running on (cl_main.c)
+qboolean Host_SeatsMaySave (const char *name);	// more than one seat: the level-start coop autosave only (host_cmd.c)
+float CL_KeyState (kbutton_t *key);			// a button's share of the frame held (clears its edges)
 
 void CL_InitInput (void);
 void CL_AccumulateCmd (void);

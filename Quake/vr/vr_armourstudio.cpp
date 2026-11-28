@@ -1007,7 +1007,7 @@ struct BeastTest
     uint32_t kneeHash{0};
     int kneeStep{0};
 };
-BeastTest bt;
+BeastTest bt; // seat-shared: the Armour Studio's (seat 1's editor tool)
 
 constexpr const char* beastTestOgre = "progs/ogre.mdl";
 constexpr int ogreKneeL = agarmor::NumPieces; // (his parts: the shins, left then right, beastarmour.txt's order)

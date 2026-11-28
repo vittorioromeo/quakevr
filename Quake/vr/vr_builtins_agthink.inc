@@ -41,7 +41,7 @@ struct AgtBind
 #undef AGT_DECL_FUNC
 #undef AGT_DECL_CVAR
 };
-AgtBind agt; // (the server's VM: the main thread)
+AgtBind agt; // seat-shared: the server VM's bindings ((the server's VM: the main thread))
 
 // Since the last vr_agthink_compare (the main thread).
 struct AgtStats
@@ -49,7 +49,7 @@ struct AgtStats
     long long struckAsked{0}, struckNative{0}, struckCompared{0}, struckDiffered{0};
     long long parryAsked{0}, parryNative{0}, parryCompared{0}, parryDiffered{0};
 };
-AgtStats agtStats;
+AgtStats agtStats; // seat-shared: the server's native think counts
 
 [[nodiscard]] bool agtBound()
 {

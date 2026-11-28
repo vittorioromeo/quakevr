@@ -31,6 +31,7 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_engine.hpp"
+#include "vr_seat.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
@@ -43,8 +44,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_zancle.hpp"
-
-extern "C" qboolean keydown[MAX_KEYS]; // keys.c
 extern "C" int Key_StringToKeynum(const char* str); // keys.c
 
 namespace qvr::flatgrenade
@@ -123,7 +122,11 @@ struct GrenadeState
     glm::vec3 releaseShift[2]{glm::vec3{0.f}, glm::vec3{0.f}};
 };
 
-GrenadeState gs;
+// splitscreen (SPLITSCREEN.md, phase 4a): the current seat's (seat::Part::FlatGrenade)
+[[nodiscard]] GrenadeState& gs()
+{
+    return seat::part<GrenadeState>(seat::current(), seat::Part::FlatGrenade);
+}
 
 [[nodiscard]] float secs(const Tunable& t)
 {
@@ -150,16 +153,16 @@ void report_f()
 {
     Con_Printf("flatgren: phase %d, hand %s; off: away %.2f hold %.2f wind %.2f follow %.2f; main: away %.2f hold %.2f wind %.2f "
                "follow %.2f; G presses %d\n",
-        gs.phase, gs.hand0 < 0 ? "none" : handName(gs.hand0), gs.hand[HAND_OFF].away, gs.hand[HAND_OFF].hold,
-        gs.hand[HAND_OFF].wind, gs.hand[HAND_OFF].follow, gs.hand[HAND_MAIN].away, gs.hand[HAND_MAIN].hold,
-        gs.hand[HAND_MAIN].wind, gs.hand[HAND_MAIN].follow, gs.presses);
-    Con_Printf("flatthrow: phase %d, hand %s%s; charge off %.2f main %.2f; B presses %d; cancels %d, swallowed buttons %d\n", gs.throwPhase,
-        gs.throwHand < 0 ? "none" : handName(gs.throwHand), gs.throwBoth ? " (was in both hands: the other let go)" : "", gs.hand[HAND_OFF].charge,
-        gs.hand[HAND_MAIN].charge, gs.throwPresses, gs.cancels, gs.swallow);
+        gs().phase, gs().hand0 < 0 ? "none" : handName(gs().hand0), gs().hand[HAND_OFF].away, gs().hand[HAND_OFF].hold,
+        gs().hand[HAND_OFF].wind, gs().hand[HAND_OFF].follow, gs().hand[HAND_MAIN].away, gs().hand[HAND_MAIN].hold,
+        gs().hand[HAND_MAIN].wind, gs().hand[HAND_MAIN].follow, gs().presses);
+    Con_Printf("flatthrow: phase %d, hand %s%s; charge off %.2f main %.2f; B presses %d; cancels %d, swallowed buttons %d\n", gs().throwPhase,
+        gs().throwHand < 0 ? "none" : handName(gs().throwHand), gs().throwBoth ? " (was in both hands: the other let go)" : "", gs().hand[HAND_OFF].charge,
+        gs().hand[HAND_MAIN].charge, gs().throwPresses, gs().cancels, gs().swallow);
     Con_Printf("flatgrab: mode %s, held off %d main %d (holdPose %d); reach off %.2f main %.2f; hold off %.2f main %.2f; H presses %d\n",
-        vr_flat_grab_hold.value != 0.f ? "hold" : "toggle", gs.grabHeld[HAND_OFF] ? 1 : 0, gs.grabHeld[HAND_MAIN] ? 1 : 0,
-        gs.grabHoldPose ? 1 : 0, gs.hand[HAND_OFF].grabReach, gs.hand[HAND_MAIN].grabReach, gs.hand[HAND_OFF].grabHold,
-        gs.hand[HAND_MAIN].grabHold, gs.pullPresses);
+        vr_flat_grab_hold.value != 0.f ? "hold" : "toggle", gs().grabHeld[HAND_OFF] ? 1 : 0, gs().grabHeld[HAND_MAIN] ? 1 : 0,
+        gs().grabHoldPose ? 1 : 0, gs().hand[HAND_OFF].grabReach, gs().hand[HAND_MAIN].grabReach, gs().hand[HAND_OFF].grabHold,
+        gs().hand[HAND_MAIN].grabHold, gs().pullPresses);
     // (A big prop dragged by its surface, a listen server's: each hand's prop and how far its held point is from the hand.)
     box3d::PropDragHold d[2];
     const bool dragOff = sv.active && box3d::propDragHold(cl.viewentity, HAND_OFF, d[HAND_OFF]);
@@ -184,7 +187,7 @@ void report_f()
     {
         return (stat & 64) ? HAND_MAIN : HAND_OFF;
     }
-    if(gs.throwKeyWound && (stat & 7) == phaseWind)
+    if(gs().throwKeyWound && (stat & 7) == phaseWind)
     {
         return (stat & 8) ? HAND_MAIN : HAND_OFF;
     }
@@ -198,53 +201,53 @@ void throwKey(int stat)
     const bool down = key_dest == key_game && flatplay::keyHeld(vr_flat_key_throw);
     const int grenPhase = stat & 7;
     const int tPhase = (stat >> 4) & 3;
-    const bool serverWinds = tPhase == throwWind || tPhase == throwPending || (gs.throwKeyWound && grenPhase == phaseWind);
-    if(down && !gs.throwKeyDown)
+    const bool serverWinds = tPhase == throwWind || tPhase == throwPending || (gs().throwKeyWound && grenPhase == phaseWind);
+    if(down && !gs().throwKeyDown)
     {
-        gs.throwPresses++;
-        gs.throwKeyWound = grenPhase == phaseHeld || grenPhase == phaseArmed;
+        gs().throwPresses++;
+        gs().throwKeyWound = grenPhase == phaseHeld || grenPhase == phaseArmed;
         Cbuf_InsertText("impulse 39\n");
         if(vr_flat_grenade_debug.value)
         {
             Con_Printf("flatthrow: %s down: pending/wind up\n", vr_flat_key_throw.string);
         }
     }
-    else if(!down && gs.throwKeyDown)
+    else if(!down && gs().throwKeyDown)
     {
         Cbuf_InsertText("impulse 40\n");
-        gs.throwResend = throwResendFrames;
+        gs().throwResend = throwResendFrames;
         if(vr_flat_grenade_debug.value)
         {
             Con_Printf("flatthrow: %s up: drop/throw\n", vr_flat_key_throw.string);
         }
     }
-    else if(!down && serverWinds && --gs.throwResend <= 0)
+    else if(!down && serverWinds && --gs().throwResend <= 0)
     {
         Cbuf_InsertText("impulse 40\n");
-        gs.throwResend = throwResendFrames;
+        gs().throwResend = throwResendFrames;
     }
     if(!serverWinds && !down && grenPhase != phaseWind)
     {
-        gs.throwKeyWound = false;
+        gs().throwKeyWound = false;
     }
-    gs.throwKeyDown = down;
+    gs().throwKeyDown = down;
 
     // The cancel (flatthrow2, his words 2026-11-26: "cancel a throw by pressing the throwing hand's corresponding attack
     // button while the throw key is being pressed"): a fresh press of that hand's button (flatplay::attackButtons) while B
     // is held sends 41 (QC VR_FlatThrow_Cancel: back to the hold, nothing thrown); the button does nothing till it is let
     // go (swallowedButtons: flatplay::routeFire), and 41 again while the server still winds up (an impulse lost).
     const int buttons = (client::mainButton() ? 1 : 0) | (client::offhandButton() ? 2 : 0);
-    const int fresh = buttons & ~gs.buttonsWas;
-    gs.buttonsWas = buttons;
-    gs.swallow &= buttons;
+    const int fresh = buttons & ~gs().buttonsWas;
+    gs().buttonsWas = buttons;
+    gs().swallow &= buttons;
     const int aimer = aimHand(stat);
     const int cancelBy = aimer >= 0 ? fresh & flatplay::attackButtons(aimer) : 0;
     if(cancelBy != 0)
     {
-        gs.swallow |= cancelBy;
-        gs.cancels++;
-        gs.cancelSent = true;
-        gs.cancelResend = throwResendFrames;
+        gs().swallow |= cancelBy;
+        gs().cancels++;
+        gs().cancelSent = true;
+        gs().cancelResend = throwResendFrames;
         Cbuf_InsertText("impulse 41\n");
         if(vr_flat_grenade_debug.value)
         {
@@ -254,12 +257,12 @@ void throwKey(int stat)
     }
     else if(aimer < 0)
     {
-        gs.cancelSent = false;
+        gs().cancelSent = false;
     }
-    else if(gs.cancelSent && --gs.cancelResend <= 0)
+    else if(gs().cancelSent && --gs().cancelResend <= 0)
     {
         Cbuf_InsertText("impulse 41\n");
-        gs.cancelResend = throwResendFrames;
+        gs().cancelResend = throwResendFrames;
     }
 }
 
@@ -273,14 +276,14 @@ void pullKey(int stat)
     const bool grabOff = (stat & 256) != 0;
     const bool grabMain = (stat & 512) != 0;
     const bool serverHeld = grabOff || grabMain;
-    gs.grabHeld[HAND_OFF] = grabOff;
-    gs.grabHeld[HAND_MAIN] = grabMain;
-    gs.grabHoldPose = (stat & 1024) != 0;
+    gs().grabHeld[HAND_OFF] = grabOff;
+    gs().grabHeld[HAND_MAIN] = grabMain;
+    gs().grabHoldPose = (stat & 1024) != 0;
 
-    if(down && !gs.pullKeyDown)
+    if(down && !gs().pullKeyDown)
     {
-        gs.pullPresses++;
-        gs.pullRetry = pullRetryFrames;
+        gs().pullPresses++;
+        gs().pullRetry = pullRetryFrames;
         if(holdMode || !serverHeld)
         {
             const float pulse = secs(vr_flat_grab_reach_time);
@@ -288,7 +291,7 @@ void pullKey(int stat)
             {
                 if(held::handEmpty(h) && !flashlight::holds(h))
                 {
-                    gs.hand[h].grabPulse = pulse;
+                    gs().hand[h].grabPulse = pulse;
                 }
             }
         }
@@ -298,29 +301,29 @@ void pullKey(int stat)
             Con_Printf("flatgrab: %s down (%s)\n", vr_flat_key_pull.string, holdMode ? "hold grab" : (serverHeld ? "toggle release" : "toggle grab"));
         }
     }
-    else if(down && holdMode && !serverHeld && --gs.pullRetry <= 0)
+    else if(down && holdMode && !serverHeld && --gs().pullRetry <= 0)
     {
         Cbuf_InsertText("impulse 97\n");
-        gs.pullRetry = pullRetryFrames;
+        gs().pullRetry = pullRetryFrames;
     }
-    else if(!down && gs.pullKeyDown)
+    else if(!down && gs().pullKeyDown)
     {
         if(holdMode)
         {
             Cbuf_InsertText("impulse 98\n");
-            gs.pullResend = throwResendFrames;
+            gs().pullResend = throwResendFrames;
             if(vr_flat_grenade_debug.value || vr_flatplay_debug.value)
             {
                 Con_Printf("flatgrab: %s up (hold release)\n", vr_flat_key_pull.string);
             }
         }
     }
-    else if(!down && holdMode && serverHeld && --gs.pullResend <= 0)
+    else if(!down && holdMode && serverHeld && --gs().pullResend <= 0)
     {
         Cbuf_InsertText("impulse 98\n");
-        gs.pullResend = throwResendFrames;
+        gs().pullResend = throwResendFrames;
     }
-    gs.pullKeyDown = down;
+    gs().pullKeyDown = down;
 }
 
 // A place off the shoulder `sh`: `fwd` along `f`, `out` along the hand's own side of `r`, `up` along `u`, in shares of the
@@ -352,88 +355,88 @@ void init()
 
 void frame(bool on)
 {
-    double dt = gs.lastTime > -1e8 ? vr_gametime - gs.lastTime : 0.0;
-    gs.lastTime = vr_gametime;
+    double dt = gs().lastTime > -1e8 ? vr_gametime - gs().lastTime : 0.0;
+    gs().lastTime = vr_gametime;
     dt = za::clamp(dt, 0.0, 0.1);
     if(!on)
     {
-        const int presses = gs.presses;
-        const int throwPresses = gs.throwPresses;
-        const int pullPresses = gs.pullPresses;
-        const int cancels = gs.cancels;
-        gs = GrenadeState{};
-        gs.presses = presses;
-        gs.throwPresses = throwPresses;
-        gs.pullPresses = pullPresses;
-        gs.cancels = cancels;
+        const int presses = gs().presses;
+        const int throwPresses = gs().throwPresses;
+        const int pullPresses = gs().pullPresses;
+        const int cancels = gs().cancels;
+        gs() = GrenadeState{};
+        gs().presses = presses;
+        gs().throwPresses = throwPresses;
+        gs().pullPresses = pullPresses;
+        gs().cancels = cancels;
         return;
     }
 
     // G: the game picks the hand and runs it (QC VR_FlatGrenade_Key).
     const bool down = key_dest == key_game && flatplay::keyHeld(vr_flat_key_grenade);
-    if(down && !gs.keyDown)
+    if(down && !gs().keyDown)
     {
-        gs.presses++;
+        gs().presses++;
         Cbuf_InsertText("impulse 57\n"); // (InsertText: now, not after what is queued)
         if(vr_flat_grenade_debug.value)
         {
             Con_Printf("flatgren: %s: quick grenade\n", vr_flat_key_grenade.string);
         }
     }
-    gs.keyDown = down;
+    gs().keyDown = down;
 
     const int stat = cl.stats[protocol::STAT_QVR_FLATGREN];
     throwKey(stat); // B: unified throw / drop key
     pullKey(stat);  // H: Grab / Pull key
     const int phase = stat & 7;
-    if(phase != gs.phase && vr_flat_grenade_debug.value)
+    if(phase != gs().phase && vr_flat_grenade_debug.value)
     {
-        Con_Printf("flatgren: phase %d -> %d (%s hand)\n", gs.phase, phase, (stat & 8) ? "main" : "off");
+        Con_Printf("flatgren: phase %d -> %d (%s hand)\n", gs().phase, phase, (stat & 8) ? "main" : "off");
     }
-    gs.phase = phase;
+    gs().phase = phase;
     if(phase != 0)
     {
-        gs.hand0 = (stat & 8) ? HAND_MAIN : HAND_OFF;
+        gs().hand0 = (stat & 8) ? HAND_MAIN : HAND_OFF;
     }
     if(phase == phaseFetch)
     {
-        gs.printed = 0;
+        gs().printed = 0;
     }
-    gs.ph[HAND_OFF] = gs.ph[HAND_MAIN] = 0;
+    gs().ph[HAND_OFF] = gs().ph[HAND_MAIN] = 0;
     for(const int slot : {stat & 15, (stat >> 11) & 15})
     {
         if((slot & 7) != 0)
         {
-            gs.ph[(slot & 8) ? HAND_MAIN : HAND_OFF] = slot & 7;
+            gs().ph[(slot & 8) ? HAND_MAIN : HAND_OFF] = slot & 7;
         }
     }
-    const bool grenWinds = gs.ph[HAND_OFF] == phaseWind || gs.ph[HAND_MAIN] == phaseWind;
+    const bool grenWinds = gs().ph[HAND_OFF] == phaseWind || gs().ph[HAND_MAIN] == phaseWind;
     const int rawThrowPhase = (stat >> 4) & 3;
     const int throwPhase = rawThrowPhase == throwPending ? 0 : rawThrowPhase; // (pending: no wind-up shown on tap)
-    if(throwPhase != gs.throwPhase && vr_flat_grenade_debug.value)
+    if(throwPhase != gs().throwPhase && vr_flat_grenade_debug.value)
     {
-        Con_Printf("flatthrow: phase %d -> %d (%s hand%s)\n", gs.throwPhase, throwPhase, (stat & 64) ? "main" : "off",
+        Con_Printf("flatthrow: phase %d -> %d (%s hand%s)\n", gs().throwPhase, throwPhase, (stat & 64) ? "main" : "off",
             (stat & 128) ? ", both hands" : "");
     }
-    if(throwPhase == throwWind && gs.throwPhase != throwWind)
+    if(throwPhase == throwWind && gs().throwPhase != throwWind)
     {
-        gs.printed = 0;
+        gs().printed = 0;
     }
-    gs.throwPhase = throwPhase;
+    gs().throwPhase = throwPhase;
     if(throwPhase != 0)
     {
-        gs.throwHand = (stat & 64) ? HAND_MAIN : HAND_OFF;
-        gs.throwBoth = (stat & 128) != 0;
+        gs().throwHand = (stat & 64) ? HAND_MAIN : HAND_OFF;
+        gs().throwBoth = (stat & 128) != 0;
     }
     // The wind-up's charge (shown: the server's own is its time held, QC VR_FlatThrow_Throw, VR_FlatGrenade_Throw).
     const bool winding = throwPhase == throwWind || grenWinds;
-    if(winding && gs.windStart < 0.0)
+    if(winding && gs().windStart < 0.0)
     {
-        gs.windStart = vr_gametime;
+        gs().windStart = vr_gametime;
     }
     else if(!winding)
     {
-        gs.windStart = -1.0;
+        gs().windStart = -1.0;
     }
     const float t = static_cast<float>(dt);
     if(t <= 0.f)
@@ -442,34 +445,34 @@ void frame(bool on)
     }
     const float chargeFull =
         grenWinds ? za::clamp(vr_flat_grenade_wind_full.value, 0.1f, 5.f) : za::clamp(vr_flat_throw_charge_time.value, 0.05f, 5.f);
-    const float charge = winding ? za::clamp(static_cast<float>(vr_gametime - gs.windStart) / chargeFull, 0.f, 1.f) : 0.f;
+    const float charge = winding ? za::clamp(static_cast<float>(vr_gametime - gs().windStart) / chargeFull, 0.f, 1.f) : 0.f;
     // The other hand guides the wind-up when it is free (nothing in it, not busy: his words 2026-11-23), props, guns and
     // grenades alike; it eases back as the throw follows through.
-    const int thrower = throwPhase == throwWind            ? gs.throwHand
-                        : gs.ph[HAND_MAIN] == phaseWind ? HAND_MAIN
-                        : gs.ph[HAND_OFF] == phaseWind  ? HAND_OFF
+    const int thrower = throwPhase == throwWind            ? gs().throwHand
+                        : gs().ph[HAND_MAIN] == phaseWind ? HAND_MAIN
+                        : gs().ph[HAND_OFF] == phaseWind  ? HAND_OFF
                                                         : -1;
     const int guider = thrower >= 0 ? 1 - thrower : -1;
     const bool guides = guider >= 0 && vr_flat_throw_guide.value != 0.f && flatsight::handEmpty(guider) && !busy(guider);
     const bool holdMode = vr_flat_grab_hold.value != 0.f;
-    const bool anyGrabHeld = gs.grabHeld[HAND_OFF] || gs.grabHeld[HAND_MAIN];
+    const bool anyGrabHeld = gs().grabHeld[HAND_OFF] || gs().grabHeld[HAND_MAIN];
     const float grabUp = secs(vr_flat_grab_reach_time);
     const float grabDown = secs(vr_flat_grab_back_time);
     for(int h : {HAND_OFF, HAND_MAIN})
     {
-        Shares& a = gs.hand[h];
+        Shares& a = gs().hand[h];
         if(a.grabPulse > 0.f)
         {
             a.grabPulse = za::max(0.f, a.grabPulse - t);
         }
-        const bool searching = holdMode && gs.pullKeyDown && !anyGrabHeld && held::handEmpty(h) && !flashlight::holds(h);
-        const bool wantReach = (a.grabPulse > 0.f || searching) && !gs.grabHeld[h];
-        const bool wantHold = gs.grabHeld[h] && gs.grabHoldPose;
+        const bool searching = holdMode && gs().pullKeyDown && !anyGrabHeld && held::handEmpty(h) && !flashlight::holds(h);
+        const bool wantReach = (a.grabPulse > 0.f || searching) && !gs().grabHeld[h];
+        const bool wantHold = gs().grabHeld[h] && gs().grabHoldPose;
         step(a.grabReach, wantReach, grabUp, grabDown, t);
         step(a.grabHold, wantHold, grabUp, grabDown, t);
         step(a.guide, guides && h == guider, secs(vr_flat_throw_wind_time), secs(vr_flat_throw_back_time), t);
-        const int mine = gs.ph[h]; // (this hand's own grenade phase, 0 none)
-        const bool throws = throwPhase != 0 && h == gs.throwHand; // (the other hand of a thing held in both goes with it: apply)
+        const int mine = gs().ph[h]; // (this hand's own grenade phase, 0 none)
+        const bool throws = throwPhase != 0 && h == gs().throwHand; // (the other hand of a thing held in both goes with it: apply)
         const float back = secs(vr_flat_throw_back_time);
         const float follow = secs(vr_flat_throw_follow_time);
         step(a.away, mine == phaseFetch, secs(vr_flat_grenade_fetch_time), secs(vr_flat_grenade_up_time), t);
@@ -492,8 +495,8 @@ void apply(hands::State& s)
 {
     for(int h : {HAND_OFF, HAND_MAIN})
     {
-        const Shares& a = gs.hand[h];
-        gs.releaseShift[h] = glm::vec3{0.f};
+        const Shares& a = gs().hand[h];
+        gs().releaseShift[h] = glm::vec3{0.f};
         if(!anyShare(a))
         {
             continue;
@@ -563,14 +566,14 @@ void apply(hands::State& s)
         // The release's arc (flatthrow3): on the way from the wind-up into the follow-through (the thing still in the hand
         // for vr_flat_throw_release_time of it, QC VR_FlatThrow_Release), the hand raised vr_flat_throw_release_arc (a share
         // of the reach) at its middle, where the wind-up's share and the follow-through's cross.
-        const bool following = gs.ph[h] == phaseThrown || (gs.throwPhase == throwThrown && gs.throwHand == h);
+        const bool following = gs().ph[h] == phaseThrown || (gs().throwPhase == throwThrown && gs().throwHand == h);
         if(const float arc = za::clamp(vr_flat_throw_release_arc.value, -0.5f, 0.5f); following && arc != 0.f)
         {
             s.pos[h] += vu * (arc * span * 4.f * geom::smooth01(a.wind) * geom::smooth01(a.follow));
         }
         // (xhairmiss) Wound up: where the same places put the hand vr_flat_throw_release_time into the follow-through,
         // where the thing leaves it (QC VR_FlatThrow_Release; its shares step linearly, as `step` above), off where it is.
-        if(gs.ph[h] == phaseWind || (gs.throwPhase == throwWind && gs.throwHand == h))
+        if(gs().ph[h] == phaseWind || (gs().throwPhase == throwWind && gs().throwHand == h))
         {
             const float follow = secs(vr_flat_throw_follow_time);
             const float rt = za::clamp(vr_flat_throw_release_time.value, 0.f, 0.5f) / follow;
@@ -581,7 +584,7 @@ void apply(hands::State& s)
                   (w * flatplay::flipShare(h));
             at += (followAt - at) * f;
             at += vu * (za::clamp(vr_flat_throw_release_arc.value, -0.5f, 0.5f) * span * 4.f * w * f);
-            gs.releaseShift[h] = at - s.pos[h];
+            gs().releaseShift[h] = at - s.pos[h];
         }
         blend(s, h, fetchAt, {pitch(vr_flat_grenade_fetch_pitch), look.y, 0.f}, geom::smooth01(a.away));
         if(a.guide > 0.f)
@@ -611,9 +614,9 @@ void apply(hands::State& s)
             for(int i = 0; i < 4; i++)
             {
                 const int bit = 1 << i;
-                if(full[i] >= 1.f && !(gs.printed & bit))
+                if(full[i] >= 1.f && !(gs().printed & bit))
                 {
-                    gs.printed |= bit;
+                    gs().printed |= bit;
                     const glm::vec3 d = s.pos[h] - s.head;
                     Con_Printf("flatgren: %s hand at %s: %.1f forward, %.1f right, %.1f up of the eye, pitch %.0f\n", handName(h),
                         names[i], glm::dot(d, vf), glm::dot(d, vr), glm::dot(d, vu), s.rot[h].x);
@@ -626,8 +629,8 @@ void apply(hands::State& s)
 int heldHand()
 {
     // (Either hand's: with one in each, slot A's hand first, then the main hand's.)
-    const auto holds = [](int h) { return gs.ph[h] >= phaseHeld && gs.ph[h] <= phaseWind; };
-    return gs.phase >= phaseHeld && gs.phase <= phaseWind ? gs.hand0 : holds(HAND_MAIN) ? HAND_MAIN : holds(HAND_OFF) ? HAND_OFF : -1;
+    const auto holds = [](int h) { return gs().ph[h] >= phaseHeld && gs().ph[h] <= phaseWind; };
+    return gs().phase >= phaseHeld && gs().phase <= phaseWind ? gs().hand0 : holds(HAND_MAIN) ? HAND_MAIN : holds(HAND_OFF) ? HAND_OFF : -1;
 }
 
 bool busy(int h)
@@ -637,8 +640,8 @@ bool busy(int h)
     // The throw key's hand too (the other hand of a thing held in both lets go of it: letsGo), and Grab / Pull (H)
     // reaching or holding.
     return h >= 0 && h < 2 &&
-           (gs.ph[h] != 0 || (gs.throwPhase != 0 && gs.throwHand == h) || gs.grabHeld[h] ||
-               gs.hand[h].grabPulse > 0.f || gs.hand[h].grabReach > 0.1f);
+           (gs().ph[h] != 0 || (gs().throwPhase != 0 && gs().throwHand == h) || gs().grabHeld[h] ||
+               gs().hand[h].grabPulse > 0.f || gs().hand[h].grabReach > 0.1f);
 }
 
 bool letsGo(int holding, int helping)
@@ -648,7 +651,7 @@ bool letsGo(int holding, int helping)
 
 bool throwsWith(int h)
 {
-    return h >= 0 && h < 2 && gs.throwPhase != 0 && gs.throwHand == h;
+    return h >= 0 && h < 2 && gs().throwPhase != 0 && gs().throwHand == h;
 }
 
 bool aimsWith(int h)
@@ -658,22 +661,22 @@ bool aimsWith(int h)
 
 int swallowedButtons()
 {
-    return gs.swallow;
+    return gs().swallow;
 }
 
 float guideShare(int h)
 {
-    return h >= 0 && h < 2 ? geom::smooth01(gs.hand[h].guide) : 0.f;
+    return h >= 0 && h < 2 ? geom::smooth01(gs().hand[h].guide) : 0.f;
 }
 
 float grabOpenShare(int h)
 {
-    return h >= 0 && h < 2 && !gs.grabHeld[h] ? geom::smooth01(gs.hand[h].grabReach) : 0.f;
+    return h >= 0 && h < 2 && !gs().grabHeld[h] ? geom::smooth01(gs().hand[h].grabReach) : 0.f;
 }
 
 glm::vec3 releaseShift(int h)
 {
-    return h >= 0 && h < 2 ? gs.releaseShift[h] : glm::vec3{0.f};
+    return h >= 0 && h < 2 ? gs().releaseShift[h] : glm::vec3{0.f};
 }
 
 } // namespace qvr::flatgrenade

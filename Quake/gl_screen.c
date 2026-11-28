@@ -76,6 +76,7 @@ console is:
 */
 
 
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 int			glx, gly, glwidth, glheight;
 
 float		scr_con_current;
@@ -105,6 +106,11 @@ cvar_t		cl_screenshotname = {"cl_screenshotname", "screenshots/%map%_%date%_%tim
 cvar_t		scr_demobar_timeout = {"scr_demobar_timeout", "1", CVAR_ARCHIVE};
 
 cvar_t		scr_viewsize = {"viewsize","100", CVAR_ARCHIVE};
+// QVR: splitscreen phase 7 (docs/vr-port/SPLITSCREEN.md section 15): the seats' tiles. 0: from the window's aspect (an
+// ultrawide, 2:1 or wider: side by side; else 2 seats stacked, 3 one wide on top and two below, 4 a grid); 1 side by
+// side, 2 stacked, 3 one wide on top and the others below, 4 a 2x2 grid.
+cvar_t		scr_splitlayout = {"scr_splitlayout", "0", CVAR_ARCHIVE};
+cvar_t		scr_seatmarkers = {"scr_seatmarkers", "0", CVAR_NONE}; // QVR: each tile marked with its seat's colour (1); 2 also read back after the frame (vr_seat_render_test)
 cvar_t		scr_fov = {"fov","90",CVAR_ARCHIVE};	// 10 - 170
 cvar_t		scr_fov_adapt = {"fov_adapt","1",CVAR_ARCHIVE};
 cvar_t		scr_zoomfov = {"zoom_fov","30",CVAR_ARCHIVE};	// 10 - 170
@@ -130,22 +136,29 @@ extern	edict_t	**bbox_linked;
 extern	cvar_t	r_showfields;
 extern	cvar_t	r_showfields_align;
 
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 qboolean	scr_initialized;		// ready to draw
 
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 qpic_t		*scr_net;
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 qpic_t		*scr_turtle;
 
 int			clearconsole;
 int			clearnotify;
 
-vrect_t		scr_vrect;
 
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 qboolean	scr_disabled_for_loading;
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 qboolean	scr_drawloading;
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 float		scr_disabled_time;
 
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 int	scr_tileclear_updates = 0; //johnfitz
 
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 hudstyle_t	hudstyle;
 
 static void SCR_ScreenShot_f (void);
@@ -158,13 +171,8 @@ CENTER PRINTING
 ===============================================================================
 */
 
-char		scr_centerstring[1024];
-float		scr_centertime_start;	// for slow victory printing
-float		scr_centertime_off;
-int			scr_center_lines;
-int			scr_center_maxcols;
-int			scr_erase_lines;
-int			scr_erase_center;
+// QVR: splitscreen phase 3: the centre print (scr_centerstring, its times and sizes) is the seat's HUD (seathud_t,
+// client.h); scr_vrect the seat's view (seatview_t's viewrect).
 
 /*
 ==============
@@ -200,55 +208,56 @@ for a few moments
 */
 void SCR_CenterPrint (const char *str) //update centerprint data
 {
+	seathud_t *hud = SCR_SeatHud (); // QVR: splitscreen: the current seat's
 	int cols;
 
 	str = VR_ExpandMessageTokens (str); // QVR: its flat-screen wording and the player's keys (vr_msgtokens.cpp)
 	VR_GameCenterPrint (str); // QVR: the wrist gadget's hologram shows the game's
 
 	cols = scr_usekfont.value ? SCR_GetCenterPrintWrapLimit () : 0;
-	COM_WordWrap (scr_centerstring, str, sizeof (scr_centerstring), cols);
+	COM_WordWrap (hud->centerstring, str, sizeof (hud->centerstring), cols);
 
-	if (!scr_centerstring[0])
+	if (!hud->centerstring[0])
 	{
-		scr_center_lines = 0;
-		scr_center_maxcols = 0;
+		hud->center_lines = 0;
+		hud->center_maxcols = 0;
 		return;
 	}
 
-	scr_centertime_off = scr_centertime.value;
-	scr_centertime_start = cl.time;
+	hud->centertime_off = scr_centertime.value;
+	hud->centertime_start = cl.time;
 	if (!cl.intermission)
-		scr_centertime_off += q_max (0.f, con_notifyfade.value * con_notifyfadetime.value);
+		hud->centertime_off += q_max (0.f, con_notifyfade.value * con_notifyfadetime.value);
 
 // count the number of lines for centering
-	scr_center_lines = 1;
-	scr_center_maxcols = 0;
-	str = scr_centerstring;
+	hud->center_lines = 1;
+	hud->center_maxcols = 0;
+	str = hud->centerstring;
 	cols = 0;
 	while (*str)
 	{
 		if (*str == '\n')
 		{
-			scr_center_lines++;
-			scr_center_maxcols = q_max (scr_center_maxcols, cols);
+			hud->center_lines++;
+			hud->center_maxcols = q_max (hud->center_maxcols, cols);
 			cols = -1; // compensate the following ++
 		}
 		str++;
 		cols++;
 	}
-	scr_center_maxcols = q_max (scr_center_maxcols, cols);
+	hud->center_maxcols = q_max (hud->center_maxcols, cols);
 }
 
-static void SCR_DrawCenterStringBG (int y, float alpha)
+static void SCR_DrawCenterStringBG (seathud_t *hud, int y, float alpha)
 {
 	const char *str;
 	int i, len, lines, x;
 
-	if (cl.intermission || q_min (scr_center_lines, scr_center_maxcols) <= 0 || alpha <= 0.f)
+	if (cl.intermission || q_min (hud->center_lines, hud->center_maxcols) <= 0 || alpha <= 0.f)
 		return;
 
 	// skip leading empty lines (might be there just to reposition the text)
-	str = scr_centerstring;
+	str = hud->centerstring;
 	while (*str == '\n')
 	{
 		str++;
@@ -269,7 +278,7 @@ static void SCR_DrawCenterStringBG (int y, float alpha)
 	switch ((int)scr_centerprintbg.value)
 	{
 	case 1:
-		len = (scr_center_maxcols + 3) & ~1;
+		len = (hud->center_maxcols + 3) & ~1;
 		x = (320 - len * 8) / 2;
 		GL_PushCanvasColor (1.f, 1.f, 1.f, alpha * scr_menubgalpha.value);
 		M_DrawTextBox (x - 8, y - 12, len, lines + 1);
@@ -277,7 +286,7 @@ static void SCR_DrawCenterStringBG (int y, float alpha)
 		break;
 
 	case 2:
-		len = scr_center_maxcols + 2;
+		len = hud->center_maxcols + 2;
 		x = (320 - len* 8) / 2;
 		Draw_PartialFadeScreen (x, x + len * 8, y - 4, y + lines * 8 + 4, alpha);
 		break;
@@ -292,13 +301,13 @@ static void SCR_DrawCenterStringBG (int y, float alpha)
 }
 
 // QVR: the centre print's fade out at the end of its time (con_notifyfade; shared with the visor's popup)
-static float SCR_CenterPrintFade (void)
+static float SCR_CenterPrintFade (seathud_t *hud)
 {
 	float fade = q_max (con_notifyfade.value * con_notifyfadetime.value, 0.f);
-	return fade ? q_min (scr_centertime_off / fade, 1.f) : 1.f;
+	return fade ? q_min (hud->centertime_off / fade, 1.f) : 1.f;
 }
 
-void SCR_DrawCenterString (void) //actually do the drawing
+static void SCR_DrawCenterString (seathud_t *hud) //actually do the drawing
 {
 	char	*start;
 	int		l;
@@ -312,13 +321,13 @@ void SCR_DrawCenterString (void) //actually do the drawing
 // the finale prints the characters one at a time
 	if (cl.intermission)
 	{
-		remaining = scr_printspeed.value * (cl.time - scr_centertime_start);
+		remaining = scr_printspeed.value * (cl.time - hud->centertime_start);
 		alpha = 1.f;
 	}
 	else
 	{
 		remaining = 9999;
-		alpha = SCR_CenterPrintFade ();
+		alpha = SCR_CenterPrintFade (hud);
 	}
 
 	if (M_ForcedCenterPrint (&forcedalpha))
@@ -326,17 +335,17 @@ void SCR_DrawCenterString (void) //actually do the drawing
 
 	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
 
-	scr_erase_center = 0;
-	start = scr_centerstring;
+	hud->erase_center = 0;
+	start = hud->centerstring;
 
-	if (scr_center_lines <= 4)
+	if (hud->center_lines <= 4)
 		y = 200*0.35;	//johnfitz -- 320x200 coordinate system
 	else
 		y = 48;
 	if (crosshair.value && scr_viewsize.value < 130)
 		y -= 8;
 
-	SCR_DrawCenterStringBG (y, alpha);
+	SCR_DrawCenterStringBG (hud, y, alpha);
 
 	do
 	{
@@ -366,46 +375,49 @@ void SCR_DrawCenterString (void) //actually do the drawing
 // QVR: a centre print shown `seconds` at least (QC viewmessage without a headset: vr_worldtext.cpp).
 void SCR_CenterPrintFor (const char *str, float seconds)
 {
+	seathud_t *hud = SCR_SeatHud (); // QVR: splitscreen: the current seat's
 	SCR_CenterPrint (str);
-	if (scr_center_lines > 0)
-		scr_centertime_off = q_max (scr_centertime_off, seconds);
+	if (hud->center_lines > 0)
+		hud->centertime_off = q_max (hud->centertime_off, seconds);
 }
 
-void SCR_CheckDrawCenterString (void)
+static void SCR_CheckDrawCenterString (seathud_t *hud)
 {
-	if (scr_center_lines > scr_erase_lines)
-		scr_erase_lines = scr_center_lines;
+	if (hud->center_lines > hud->erase_lines)
+		hud->erase_lines = hud->center_lines;
 
-	scr_centertime_off -= host_frametime;
+	hud->centertime_off -= host_frametime;
 
-	if (scr_centertime_off <= 0 && !cl.intermission)
+	if (hud->centertime_off <= 0 && !cl.intermission)
 		return;
 	if (!M_ForcedCenterPrint (NULL))
 	{
-		if (key_dest != key_game)
+		if (Key_SeatDest () != key_game) // QVR: splitscreen phase 9: the seat's own (its seat menu, or seat 1's menus)
 			return;
 		if (cl.paused) //johnfitz -- don't show centerprint during a pause
 			return;
 		if (VR_CenterPrintOnWrist ()) // QVR: the wrist gadget's hologram shows it
 			return;
-		if (VR_CenterPrintOnVisor (scr_centerstring, SCR_CenterPrintFade ())) // QVR: flatscreen play's visor's popup shows it
+		if (VR_CenterPrintOnVisor (hud->centerstring, SCR_CenterPrintFade (hud))) // QVR: flatscreen play's visor's popup shows it
 			return;
-		if (VR_CenterPrintInView (scr_centerstring, SCR_CenterPrintFade ())) // QVR: the headset's panel, in the flat visor popup's style (vr_panel.cpp)
+		if (VR_CenterPrintInView (hud->centerstring, SCR_CenterPrintFade (hud))) // QVR: the headset's panel, in the flat visor popup's style (vr_panel.cpp)
 			return;
 	}
 
-	SCR_DrawCenterString ();
+	SCR_DrawCenterString (hud);
 }
 
 // QVR: a centre print is up (in view or in the wrist's hologram): new tips wait until it is gone (vr_tips.cpp).
 qboolean SCR_CenterPrintShowing (void)
 {
-	return scr_center_lines > 0 && scr_centertime_off > 0.f && !cl.intermission;
+	seathud_t *hud = SCR_SeatHud (); // QVR: splitscreen: the current seat's
+	return hud->center_lines > 0 && hud->centertime_off > 0.f && !cl.intermission;
 }
 
 void SCR_ClearCenterString (void)
 {
-	scr_centertime_off = 0;
+	seathud_t *hud = SCR_SeatHud (); // QVR: splitscreen: the current seat's
+	hud->centertime_off = 0;
 }
 
 //=============================================================================
@@ -517,10 +529,247 @@ Must be called whenever vid changes
 Internal use only
 =================
 */
+/*
+==================
+SCR_SeatRect and the tiles -- QVR
+
+Splitscreen phase 7 (docs/vr-port/SPLITSCREEN.md section 15): in flatscreen play (no headset) each seat in play is drawn
+in its tile of the window, laid out by scr_splitlayout (its default from the window's aspect: his answer, 2026-11-21).
+While seats are drawn in tiles, each seat's pass makes its tile the window (SCR_SeatPassBegin: glx, gly, glwidth,
+glheight, vid's sizes): the view, the refdef, the status bar and the crosshair are laid out in it by the code that lays
+them out in the window. One seat: the whole window, the frame drawn as it always was.
+==================
+*/
+static vrect_t scr_window; // seat-shared: the window this frame (GL_BeginRendering's; the tiles' parent while a seat's pass shrinks glwidth)
+
+void SCR_SeatWindow (vrect_t *out)
+{
+	out->x = 0;
+	out->y = 0;
+	out->width = scr_window.width > 0 ? scr_window.width : glwidth;
+	out->height = scr_window.height > 0 ? scr_window.height : glheight;
+}
+
+int SCR_SeatsDrawn (void)
+{
+	if (VR_IsActive ()) // (a headset's view is seat 0's: a VR host with flat seats is phase 14's)
+		return 1;
+	return q_max (1, CL_SeatsInPlay ());
+}
+
+int SCR_SplitLayout (void)
+{
+	return SCR_SplitLayoutFor (SCR_SeatsDrawn ());
+}
+
+int SCR_SplitLayoutFor (int n)
+{
+	vrect_t win;
+	int layout = (int) scr_splitlayout.value;
+	if (layout >= 1 && layout <= 4)
+		return layout;
+	SCR_SeatWindow (&win);
+	if (win.width >= 2 * win.height) // an ultrawide: side by side, always
+		return 1;
+	return n <= 2 ? 2 : n == 3 ? 3 : 4;
+}
+
+// Tile i of n in a w x h window, layout 1-4 (SCR_SplitLayout's).
+static void SCR_LayoutTile (int layout, int n, int i, int w, int h, vrect_t *out)
+{
+	int cols = 1, rows = 1, col = 0, row = 0;
+	if (layout == 3 && n >= 3) // one wide on top, the others side by side below
+	{
+		if (i == 0)
+		{
+			out->x = 0;
+			out->y = 0;
+			out->width = w;
+			out->height = h / 2;
+			return;
+		}
+		out->x = (i - 1) * w / (n - 1);
+		out->width = i * w / (n - 1) - out->x;
+		out->y = h / 2;
+		out->height = h - h / 2;
+		return;
+	}
+	if (layout == 1)
+	{
+		cols = n;
+		col = i;
+	}
+	else if (layout == 4 && n > 2)
+	{
+		cols = 2;
+		rows = 2;
+		col = i % 2;
+		row = i / 2;
+	}
+	else if (layout == 4)
+	{
+		cols = n;
+		col = i;
+	}
+	else // 2, and 3 with two seats: stacked
+	{
+		rows = n;
+		row = i;
+	}
+	out->x = col * w / cols;
+	out->width = (col + 1) * w / cols - out->x;
+	out->y = row * h / rows;
+	out->height = (row + 1) * h / rows - out->y;
+}
+
+void SCR_LayoutTileOf (int n, int i, int w, int h, vrect_t *out)
+{
+	out->x = 0;
+	out->y = 0;
+	out->width = w;
+	out->height = h;
+	if (n > 1)
+		SCR_LayoutTile (SCR_SplitLayoutFor (n), n, i, w, h, out);
+}
+
+void SCR_SeatRect (int seat, vrect_t *out)
+{
+	vrect_t win;
+	int n = SCR_SeatsDrawn (), i = 0, s;
+	SCR_SeatWindow (&win);
+	*out = win;
+	if (n <= 1 || seat < 0 || seat >= MAX_SPLITSEATS || !CL_SeatPlays (seat))
+		return;
+	for (s = 0; s < seat; s++) // (its place among the seats in play: seat 3 is the second tile when seat 2 is out)
+		i += CL_SeatPlays (s) ? 1 : 0;
+	SCR_LayoutTile (SCR_SplitLayout (), n, i, win.width, win.height, out);
+}
+
+// A seat's pass: its tile made the window, and back.
+typedef struct
+{
+	int		glx, gly, glwidth, glheight;
+	int		width, height, guiwidth, guiheight;
+} scrwindow_t;
+
+// split11: the window's vid sizes while a seat's pass has made its tile the window (null outside a pass). The scene
+// targets keep the window's size: a view rendered into their corner is warped into its tile from there, so the warp's
+// texture scale is the view's part of the targets (SCR_SceneTargetSize), not of the tile; a damage or burn flash, water
+// or the blood (needwarpscale) drew the whole target squashed into the tile, its stale rest in the other part.
+static const scrwindow_t *scr_passwindow; // seat-shared: set only inside SCR_DrawSeats' pass, never across frames
+
+void SCR_SceneTargetSize (int *w, int *h)
+{
+	*w = scr_passwindow ? scr_passwindow->width : vid.width;
+	*h = scr_passwindow ? scr_passwindow->height : vid.height;
+}
+
+static void SCR_SeatPassBegin (const vrect_t *tile, scrwindow_t *saved)
+{
+	scr_passwindow = saved;
+	saved->glx = glx;
+	saved->gly = gly;
+	saved->glwidth = glwidth;
+	saved->glheight = glheight;
+	saved->width = vid.width;
+	saved->height = vid.height;
+	saved->guiwidth = vid.guiwidth;
+	saved->guiheight = vid.guiheight;
+	glx = saved->glx + tile->x;
+	gly = saved->gly + saved->glheight - tile->y - tile->height;
+	glwidth = tile->width;
+	glheight = tile->height;
+	vid.width = q_max (1, saved->width * tile->width / q_max (1, saved->glwidth));
+	vid.height = q_max (1, saved->height * tile->height / q_max (1, saved->glheight));
+	vid.guiwidth = q_max (1, saved->guiwidth * tile->width / q_max (1, saved->glwidth));
+	vid.guiheight = q_max (1, saved->guiheight * tile->height / q_max (1, saved->glheight));
+	vid.recalc_refdef = 1;
+}
+
+static void SCR_SeatPassEnd (const scrwindow_t *saved)
+{
+	scr_passwindow = NULL;
+	glx = saved->glx;
+	gly = saved->gly;
+	glwidth = saved->glwidth;
+	glheight = saved->glheight;
+	vid.width = saved->width;
+	vid.height = saved->height;
+	vid.guiwidth = saved->guiwidth;
+	vid.guiheight = saved->guiheight;
+	vid.recalc_refdef = 1;
+}
+
+// The markers' colours: seat 1 red, 2 green, 3 blue, 4 yellow (vr_seat_render_test checks them).
+static const float scr_seatcolors[MAX_SPLITSEATS][3] = {{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}, {1.f, 1.f, 0.f}};
+static const int scr_markerat = 20; // the marker's middle, in the tile's canvas units from its top left (its read-back)
+
+static void SCR_DrawSeatMarker (int seat)
+{
+	GL_SetCanvas (CANVAS_DEFAULT);
+	Draw_FillEx (scr_markerat - 12, scr_markerat - 12, 24, 24, scr_seatcolors[seat], 1.f);
+	Draw_String (scr_markerat + 18, scr_markerat - 4, va ("seat %d", seat + 1));
+}
+
+// scr_seatmarkers 2 (vr_seat_render_test), in the seat's pass (its tile the window) once its view, HUD and marker are
+// drawn, before the shared 2D: its marker's pixel and a checksum of its middle read back (a test's stall, never else).
+static void SCR_SeatProbe (seatview_t *sv)
+{
+	byte block[32 * 32 * 3];
+	unsigned hash = 2166136261u;
+	int i;
+	glPixelStorei (GL_PACK_ALIGNMENT, 1);
+	glReadPixels (glx + scr_markerat * glwidth / q_max (1, vid.guiwidth),
+		gly + glheight - 1 - scr_markerat * glheight / q_max (1, vid.guiheight), 1, 1, GL_RGB, GL_UNSIGNED_BYTE, sv->probe);
+	glReadPixels (glx + glwidth / 2 - 16, gly + glheight / 2 - 16, 32, 32, GL_RGB, GL_UNSIGNED_BYTE, block);
+	glPixelStorei (GL_PACK_ALIGNMENT, 4);
+	for (i = 0; i < (int) sizeof (block); i++)
+		hash = (hash ^ block[i]) * 16777619u;
+	sv->probesum = hash;
+	// split11: the view's picture in SEAT_PROBEGRID^2 blocks, its mean luminance each (the view's upper part: 5% to 65% of
+	// its height, 5% to 95% of its width, clear of the status bar), for vr_seat_render_test's flash checks.
+	{
+		const vrect_t *v = &r_refdef.vrect;
+		int x0 = glx + v->x + v->width / 20, w = v->width * 9 / 10;
+		int top = v->y + v->height / 20, h = v->height * 3 / 5;
+		int y0 = gly + glheight - top - h, bx, by, x, y;
+		byte *px;
+		if (w < SEAT_PROBEGRID || h < SEAT_PROBEGRID)
+			return;
+		px = (byte *) malloc ((size_t) w * h * 3);
+		if (!px)
+			return;
+		glPixelStorei (GL_PACK_ALIGNMENT, 1);
+		glReadPixels (x0, y0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px);
+		glPixelStorei (GL_PACK_ALIGNMENT, 4);
+		for (by = 0; by < SEAT_PROBEGRID; by++)
+			for (bx = 0; bx < SEAT_PROBEGRID; bx++)
+			{
+				double sum = 0.0;
+				int n = 0;
+				for (y = by * h / SEAT_PROBEGRID; y < (by + 1) * h / SEAT_PROBEGRID; y++)
+					for (x = bx * w / SEAT_PROBEGRID; x < (bx + 1) * w / SEAT_PROBEGRID; x++)
+					{
+						const byte *p = px + ((size_t) y * w + x) * 3;
+						sum += 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2];
+						n++;
+					}
+				// (rows read bottom up: the grid's first row the top)
+				sv->probegrid[(SEAT_PROBEGRID - 1 - by) * SEAT_PROBEGRID + bx] = (byte) (n ? sum / n + 0.5 : 0);
+			}
+		free (px);
+	}
+}
+
 static void SCR_CalcRefdef (void)
 {
 	float		size, scale; //johnfitz -- scale
 	float		zoom;
+	seatview_t	*sv = V_SeatView (); // QVR: splitscreen: the seat's view, drawn in its window area
+	vrect_t		area = {0, 0, glwidth, glheight}; // QVR: the window, or the seat's tile while its pass makes it the window
+	vrect_t		*rect = &area;
+
+	SCR_SeatRect (CL_SeatIndex (), &sv->rect); // QVR: (its tile in the window)
 
 // force the status bar to redraw
 	Sbar_Changed ();
@@ -547,7 +796,7 @@ static void SCR_CalcRefdef (void)
 
 	//johnfitz -- rewrote this section
 	size = scr_viewsize.value;
-	scale = CLAMP (1.0f, scr_sbarscale.value, (float)glwidth / 320.0f);
+	scale = CLAMP (1.0f, scr_sbarscale.value, (float)rect->width / 320.0f); // QVR: the seat's area (was glwidth)
 	scale *= (float) vid.height / vid.guiheight;
 
 	if (size >= 120 || cl.intermission || scr_sbaralpha.value < 1 || hudstyle != HUD_CLASSIC || cl.qcvm.extfuncs.CSQC_DrawHud //johnfitz -- scr_sbaralpha.value
@@ -562,10 +811,11 @@ static void SCR_CalcRefdef (void)
 	//johnfitz
 
 	//johnfitz -- rewrote this section
-	r_refdef.vrect.width = q_max(glwidth * size, 96.0f); //no smaller than 96, for icons
-	r_refdef.vrect.height = q_min((int)(glheight * size), glheight - sb_lines); //make room for sbar
-	r_refdef.vrect.x = (glwidth - r_refdef.vrect.width)/2;
-	r_refdef.vrect.y = (glheight - sb_lines - r_refdef.vrect.height)/2;
+	// QVR: in the seat's window area (the whole window with one seat: glwidth, glheight as before)
+	r_refdef.vrect.width = q_max(rect->width * size, 96.0f); //no smaller than 96, for icons
+	r_refdef.vrect.height = q_min((int)(rect->height * size), rect->height - sb_lines); //make room for sbar
+	r_refdef.vrect.x = rect->x + (rect->width - r_refdef.vrect.width)/2;
+	r_refdef.vrect.y = rect->y + (rect->height - sb_lines - r_refdef.vrect.height)/2;
 	//johnfitz
 
 	zoom = cl.zoom;
@@ -577,7 +827,7 @@ static void SCR_CalcRefdef (void)
 	r_refdef.fov_x = AdaptFovx (r_refdef.basefov, vid.width, vid.height);
 	r_refdef.fov_y = CalcFovy (r_refdef.fov_x, r_refdef.vrect.width, r_refdef.vrect.height);
 
-	scr_vrect = r_refdef.vrect;
+	sv->viewrect = r_refdef.vrect; // QVR: the seat's (scr_vrect)
 }
 
 
@@ -717,6 +967,8 @@ void SCR_Init (void)
 	Cvar_RegisterVariable (&scr_zoomfov);
 	Cvar_RegisterVariable (&scr_zoomspeed);
 	Cvar_RegisterVariable (&scr_viewsize);
+	Cvar_RegisterVariable (&scr_splitlayout); // QVR
+	Cvar_RegisterVariable (&scr_seatmarkers); // QVR
 	Cvar_RegisterVariable (&scr_conspeed);
 	Cvar_RegisterVariable (&scr_showturtle);
 	Cvar_RegisterVariable (&scr_showpause);
@@ -1153,7 +1405,7 @@ static void SCR_DrawTurtle (void)
 
 	GL_SetCanvas (CANVAS_DEFAULT); //johnfitz
 
-	Draw_Pic (scr_vrect.x, scr_vrect.y, scr_turtle);
+	Draw_Pic (V_SeatView ()->viewrect.x, V_SeatView ()->viewrect.y, scr_turtle); // QVR: the seat's view
 }
 
 /*
@@ -1170,7 +1422,7 @@ static void SCR_DrawNet (void)
 
 	GL_SetCanvas (CANVAS_DEFAULT); //johnfitz
 
-	Draw_Pic (scr_vrect.x+64, scr_vrect.y, scr_net);
+	Draw_Pic (V_SeatView ()->viewrect.x+64, V_SeatView ()->viewrect.y, scr_net); // QVR: the seat's view
 }
 
 /*
@@ -2065,6 +2317,8 @@ SCR_BeginLoadingPlaque
 */
 void SCR_BeginLoadingPlaque (void)
 {
+	int i; // QVR
+
 	S_StopAllSounds (true);
 
 	if (cls.state != ca_connected)
@@ -2082,7 +2336,8 @@ void SCR_BeginLoadingPlaque (void)
 		scr_drawloading = true;
 	}
 
-	scr_centertime_off = 0;
+	for (i = 0; i < 4; i++) // QVR: splitscreen: every seat's centre print
+		SCR_SeatHudOf (i)->centertime_off = 0;
 	Sbar_Changed ();
 	SCR_UpdateScreen ();
 	scr_drawloading = false;
@@ -2105,7 +2360,9 @@ void SCR_EndLoadingPlaque (void)
 
 //=============================================================================
 
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 const char	*scr_notifystring;
+// seat-shared: the window's (its size, the loading plaque, the dialog, the pics, the HUD style cvar's)
 qboolean	scr_drawdialog;
 
 static void SCR_DrawNotifyString (void)
@@ -2283,6 +2540,85 @@ static void SCR_DrawWindowHud (void)
 
 /*
 ==================
+SCR_DrawSeats -- QVR
+
+Splitscreen phase 7: each seat in play drawn in its tile, as that seat (its client world, view, hands, HUD): its view
+(the flat render, the refdef laid out in the tile), then its HUD (the crosshair, the hit marks, its centre print, its
+status bar, its intermission's). The shared 2D (console, menus, notices) is drawn after, over the whole window. A seat
+joining (not signed on yet) shows its tile dark with a line.
+==================
+*/
+static void SCR_DrawSeatHud (seathud_t *hud)
+{
+	if (cl.intermission == 1 && Key_SeatDest () == key_game) // (phase 9: the seat's own menu or the game)
+		Sbar_IntermissionOverlay ();
+	else if (cl.intermission == 2 && Key_SeatDest () == key_game)
+	{
+		Sbar_FinaleOverlay ();
+		SCR_CheckDrawCenterString (hud);
+	}
+	else
+	{
+		VR_FlatHitDraw ();
+		SCR_DrawCrosshair ();
+		SCR_CheckDrawCenterString (hud);
+		SCR_DrawSbar ();
+		VR_FlatSeatPanels (); // the seat's toolgun panel and holster menu, in its tile (one seat: VR_End2D's)
+	}
+}
+
+static void SCR_DrawSeats (void)
+{
+	int was = CL_SeatIndex (), s;
+	for (s = 0; s < MAX_SPLITSEATS; s++)
+	{
+		vrect_t tile;
+		scrwindow_t saved;
+		seatview_t *sv;
+		if (!CL_SeatPlays (s))
+			continue;
+		SCR_SeatRect (s, &tile);
+		CL_SeatSet (s);
+		sv = V_SeatView ();
+		SCR_SeatPassBegin (&tile, &saved);
+		SCR_CalcRefdef ();
+		r_refdef.scale = CLAMP (1, (int)r_scale.value, vid.maxscale);
+		if (cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel)
+		{
+			if (s != was)
+				V_UpdateBlend (); // (the caller's seat's is done)
+			VR_VisorSeatPanels (); // its visor's panels (drawn over its view; rendered at its last HUD's)
+			VR_WindowViewBegin ();
+			VR_FlatRenderView ();
+			VR_WindowViewEnd ();
+			VectorCopy (r_refdef.vieworg, sv->drawnorg);
+			VectorCopy (vright, sv->drawnright); // (its sound listener's)
+			GL_Set2D ();
+			SCR_DrawSeatHud (SCR_SeatHud ());
+			VR_SeatMenuDraw (); // (phase 9: a seat 2-4's own menu in its tile, or the pause's note)
+		}
+		else
+		{
+			const char *line = va ("seat %d: joining", s + 1);
+			GL_Set2D ();
+			GL_SetCanvas (CANVAS_MENU);
+			Draw_String (160 - 4 * (int) strlen (line), 96, line);
+		}
+		if (scr_seatmarkers.value)
+			SCR_DrawSeatMarker (s);
+		Draw_Flush ();
+		if (scr_seatmarkers.value >= 2)
+			SCR_SeatProbe (sv);
+		sv->drawnrect = tile;
+		sv->drawnframes++;
+		SCR_SeatPassEnd (&saved);
+	}
+	CL_SeatSet (was);
+}
+
+
+/*
+==================
 SCR_UpdateScreen
 
 This is called every frame, and can also be called explicitly to flush
@@ -2294,6 +2630,8 @@ needs almost the entire 256k of stack space!
 */
 void SCR_UpdateScreen (void)
 {
+	seathud_t *hud = SCR_SeatHud (); // QVR: splitscreen: the seat's HUD, passed to its draws
+	qboolean split; // QVR: splitscreen: the seats in tiles (SCR_DrawSeats), each its view and HUD
 	vid.numpages = (gl_triplebuffer.value) ? 3 : 2;
 
 	if (scr_disabled_for_loading)
@@ -2337,6 +2675,9 @@ void SCR_UpdateScreen (void)
 	}
 
 	GL_BeginRendering (&glx, &gly, &glwidth, &glheight);
+	scr_window.width = glwidth; // QVR: splitscreen: the tiles' window (a seat's pass shrinks glwidth to its tile)
+	scr_window.height = glheight;
+	split = SCR_SeatsDrawn () > 1; // QVR
 
 	//
 	// determine size of refresh window
@@ -2353,11 +2694,20 @@ void SCR_UpdateScreen (void)
 	V_UpdateBlend (); //johnfitz -- V_UpdatePalette cleaned up and renamed
 
 	VR_ProfileBeginGPU ("3D"); // QVR: profile
-	if (!VR_RenderView ()) // QVR: renders both eyes and mirrors one
+	if (split) // QVR: splitscreen: each seat's view and HUD in its tile (flatscreen play)
+		SCR_DrawSeats ();
+	else if (!VR_RenderView ()) // QVR: renders both eyes and mirrors one
 	{
 		VR_WindowViewBegin (); // QVR: as the eyes' first (the shadow pass's set-ups shared)
 		VR_FlatRenderView (); // QVR: V_RenderView, with flat-screen play's TAA (vr/vr_temporal.cpp)
 		VR_WindowViewEnd (); // QVR
+	}
+	if (!split) // QVR: splitscreen: the one seat's drawn view, the whole window (SCR_DrawSeats records each tile's)
+	{
+		seatview_t *sv = V_SeatView ();
+		SCR_SeatWindow (&sv->drawnrect);
+		VectorCopy (r_refdef.vieworg, sv->drawnorg);
+		sv->drawnframes++;
 	}
 	VR_ProfileEnd (); // QVR
 
@@ -2368,7 +2718,8 @@ void SCR_UpdateScreen (void)
 	GL_Set2D ();
 
 	//FIXME: only call this when needed
-	SCR_TileClear ();
+	if (!split) // QVR: (the tiles are the seats')
+		SCR_TileClear ();
 
 	if (scr_drawdialog) //new game confirm
 	{
@@ -2389,26 +2740,32 @@ void SCR_UpdateScreen (void)
 		SCR_DrawSbar (); // QVR
 		M_Draw ();
 	}
-	else if (cl.intermission == 1 && key_dest == key_game) //end of level
+	else if (!split && cl.intermission == 1 && key_dest == key_game) //end of level (QVR: a seat's in its tile with splitscreen)
 	{
 		Sbar_IntermissionOverlay ();
 		SCR_DrawDemoControls ();
 	}
-	else if (cl.intermission == 2 && key_dest == key_game) //end of episode
+	else if (!split && cl.intermission == 2 && key_dest == key_game) //end of episode
 	{
 		Sbar_FinaleOverlay ();
-		SCR_CheckDrawCenterString ();
+		SCR_CheckDrawCenterString (hud);
 		SCR_DrawDemoControls ();
 	}
 	else
 	{
-		VR_FlatHitDraw (); // QVR: flatscreen play's marks of where hits came from (vr_flathit.cpp)
-		SCR_DrawCrosshair (); //johnfitz
+		if (!split) // QVR: (splitscreen: each seat's in its tile, SCR_DrawSeatHud)
+		{
+			VR_FlatHitDraw (); // QVR: flatscreen play's marks of where hits came from (vr_flathit.cpp)
+			SCR_DrawCrosshair (); //johnfitz
+		}
 		SCR_DrawNet ();
 		SCR_DrawTurtle ();
 		SCR_DrawPause ();
-		SCR_CheckDrawCenterString ();
-		SCR_DrawSbar (); // QVR
+		if (!split) // QVR
+		{
+			SCR_CheckDrawCenterString (hud);
+			SCR_DrawSbar (); // QVR
+		}
 		SCR_DrawDevStats (); //johnfitz
 		SCR_DrawClock (); //johnfitz
 		SCR_DrawDemoControls ();

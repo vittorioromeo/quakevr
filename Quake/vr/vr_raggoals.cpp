@@ -448,7 +448,7 @@ struct AimStatsAll
 {
     za::Array<za::Array<AimStats, 2>, 2> of{};
 };
-AimStatsAll aimStats;
+AimStatsAll aimStats; // seat-shared: the ragdolls' aim measures (the world's ragdolls, test 238's numbers)
 
 [[nodiscard]] const char* effectorName(int e)
 {

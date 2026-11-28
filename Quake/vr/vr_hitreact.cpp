@@ -1903,7 +1903,7 @@ struct AdGripTest
     char saved[1024]{};
     bool started{false};
 };
-AdGripTest adGrip;
+AdGripTest adGrip; // seat-shared: a test's state
 constexpr float adGripShift = 3.f;
 
 [[nodiscard]] glm::vec3 handInWeapon(const ArmSeen& as)
@@ -2069,8 +2069,8 @@ struct HoldPoseRef
     bool set{false};
     glm::vec3 p[4]{};
 };
-HoldPoseRef holdPoseRef;
-testkit::Tally holdPoseTally;
+HoldPoseRef holdPoseRef; // seat-shared: a test's probe
+testkit::Tally holdPoseTally; // seat-shared: a test's tally
 
 // The arm points of the armed humanoid in slot `s` (left hand, left elbow, right hand, right elbow) if it was seen
 // lately holding a weapon whose model's name ends in `model`.

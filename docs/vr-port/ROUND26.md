@@ -836,6 +836,27 @@ His items 3, 5, 12 (2026-11-25).
   skipped), each as its own commit ("tunables: promote his values", "checklist: retire N ticked lines"). A build that
   fails with them in ships again without them (warning). Flags: `--no-promote`, `--no-retire`, `--wait-game` (releases).
 
+## split16: splitscreen brought up to date with next again (branch agent/split, 2026-11-26)
+
+- agent/split merged origin/next (212 commits; 18 conflicting files, 69 hunks). Every hunk kept next's side, written
+  through the seats' accessors. Next's new per-player state lives in structs that are already each seat's, so no new
+  `seat::Part` was needed. 11 new globals are marked `seat-shared` (probes, the one map's data, server-side slots).
+- How to try it, and the details: SPLITSCREEN.md section 25 (launcher `qvr-kit/scratch/play_splitscreen.ps1`,
+  Multiplayer > Splitscreen).
+- Tests: split_join_test.sh, seat_play/seat_menu/seat_render_test.sh, plus flatplay/flatgrabthrow/weaponwheel/flatkeybind
+  (results in section 25). Not merged into next: agent/split is a feature branch.
+## split17: splitscreen brought up to date with next again (branch agent/split, 2026-11-27)
+
+- agent/split merged origin/next (310 commits; 10 conflicting files, 33 hunks). Every hunk kept next's side, written
+  through the seats' accessors. About 80 lines of next's code outside the hunks were moved onto the accessors too.
+- New `seat::Part`s: `AttachKnown` (which weapon has which attachment, as each seat's client was told) and `AttachDrawn`
+  (each seat's drawn bayonet, which the two-handed grip reads). next's two-fisted blow flag and four per-hand drawing
+  states in vr_view_hands.cpp moved into existing seat parts. 29 new globals are marked `seat-shared`.
+- How to try it, and the details: SPLITSCREEN.md section 26.
+- Tests: split_join 113/0, seat_play 63/0, seat_menu 62/0, seat_render 255/0, attach 6/6 runs, flatgrabthrow 53/0,
+  flatplay 31/0, flatreload 54/0, flatmelee6 9/0. Two failures are next's own: flatxhair_melee 21/1 (`flip24`) and
+  flatthrow 51/3, because flatthrow_check.py's "landed ... stuck" regex predates flatxhair2's ` at <origin>`. Not
+  merged into next.
 ## vrstartgeo: the hub's geometry measured for cheaper collision; no safe simplification gains anything (branch agent/vrstartgeo, 2026-11-26)
 
 His question: could vrstart be made cheaper (fewer brushes, smaller hull trees) by merging brushes or slightly
@@ -2683,6 +2704,14 @@ but not with the attack button"), folded into flatxhair2's throw aim:
 
 The checklist file gained "## Name" sub-headings (parser: vr_checklist.cpp `subheading`, drawn as "> Name" headers by pageChecklist); every section is split into categories and [New] sorted. Details in CHECKLIST_REORG.md, ninth pass.
 
+## split18: splitscreen fixes from his test: own flashlights, no monster pose flicker, the same gun in both seats (branch agent/split, 2026-11-27)
+
+Four bugs from his flat splitscreen test, all client state shared between seats: each seat's flashlight
+(`seat::Part::Flashlight`); seat 2's ragdolls and authored-rig grunts flickering to their rest pose every other frame at
+high refresh rates (each seat now restores its own model swaps; each swap restores the last one first); the nail
+pistol's slide by hand and the weapon draw eases (`Part::NailSlide`, `Part::DrawBlend`): one seat's shot animated the
+other's gun, and a gun in different hands was drawn at the other player. Tests: seat_render_test.sh gains the `anim`
+and `guns` runs at 144 frames a second. Details, how to try it and what's left: SPLITSCREEN.md section 27.
 
 ## beta6: 1.2.0-beta6 stopped before building: two release-test regressions fixed (branch agent/beta6, 2026-11-27)
 
@@ -2891,6 +2920,13 @@ His words: "Performance is OK but still not smooth enough ... I think it's time 
 - Open (not this branch's): `-game quakevr -game <mod>` with an empty mod folder fails e1m1 on next too
   ("Host_Error: Mod_LoadModel: progs/vrgrunt.mdl#plate0 not found", vr_agarmor.cpp derivedFile). The runtime `game <mod>`
   command and the Mods menu still switch to id1;<mod> without quakevr (unchanged).
+## split19: splitscreen: the rest of the hands' state each seat's, next merged (branch agent/split, 2026-11-27)
+
+The hands' shot effects and poses were one set for every seat: a shot in one seat kicked, heated and smoked the other
+seat's gun in the same hand, and seat 2's hands' weights never moved (its frame had the same clock as seat 1's). Ten new
+`seat::Part`s: HandPose, GunFx, WeaponFx, Weight, WeightEase, AutoPump, AdCrossbow, AdSpins, AdMotor, GunSfx. The
+monsters already saw each seat's torch (each seat's client sends its own beam); seat_render's `guns` run now checks
+that on the server, and checks each seat's kick and heat. Next merged (4 conflicts). Details: SPLITSCREEN.md section 28.
 
 ## questfovmusic: Quest Foveation High (Top) and a vertical shift; the expansions' own soundtracks on the Quest (branch agent/questfovmusic, 2026-11-27)
 
@@ -4710,6 +4746,25 @@ with each button labelled by its binding, drag to swap, click for a list of ever
 - **Open**: phase 2 not done (the reminder panels: BACKLOG section 3 has the VR weapon wheel's; the menu's goes on wheelui's
   vr_bindpanel.cpp); splitscreen per-seat bindings (TODO in vr_bindsetup.hpp, BACKLOG section 3).
 
+## split20: splitscreen: next merged again (353 commits), each player rebinds his own controller (branch agent/split, 2026-11-28)
+
+- **What**: his words "bring the splitscreen branch up to speed with next, and ensure that there is an easy way for each
+  player to rebind their own controller binds with the newly added screens". The Controller Bindings screen (ctrlbind)
+  edits the current seat's bind table; seats 2-4 open it from their own seat menu (new row "Controller Bindings"), in
+  their tile, driven by their pad, titled "Controller Bindings - Player N" with their pad's picture. A seat's edited
+  binds are saved per seat (`seat_unbindall N`, `seat_bind N KEY "command"` in the config, laid over its next join's
+  copy of seat 1's). The bindings reminder panels (wheelui) of a pad seat list its pad layout's actions with its own
+  buttons. Keyboard and mouse stay seat 1's (Options > Controls).
+- **Decision**: per seat, not per controller GUID (two pads of one model share SDL's GUID; the screens say "Player N").
+  Only a seat whose player changed its binds saves them; others keep the old join copy (seat 1's plus the pad layout).
+- **Files**: vr_bindsetup.cpp/.hpp (per-seat screen `seat::Part::BindSetup`, `openInSeat`, `seatDraw`, `seatKey`,
+  `cursorKey`), vr_seatmenu.cpp (the row, `vr_seat_bind_test`), vr_seat.cpp (`seat_bind`, `seat_unbindall`,
+  `Key_SeatWriteBindings`, `bindsEdited`), keys.c (writes them), vr_bindpanel.cpp (per-seat rows and image, pad rows),
+  in_sdl.c (`IN_GetGamepadSdlType`: the current seat's pad). Merge details and what became per-seat: SPLITSCREEN.md
+  section 29. The TODO in vr_bindsetup.hpp and BACKLOG section 3's line are gone.
+- **Tests**: new `Misc/quakevr/seat_bind_test.sh` (test 'vr_seat_bind_test', two runs: edit + restart) 14/0, vr_bindsetup_test 12/0, seat_menu_test.sh 62/0, split_join_test.sh 113/0; then after merging next twice more (bindpanel2, flat procedural reload, iwextract): seat_bind 14/0, seat_play
+  63/0 (the seat's loopback key for next's rejoin records), seat_menu 62/0, split_join 113/0, seat_render 368/0,
+  weaponwheel 26/0, bindpanel 18/0. SPLITSCREEN.md section 29.
 ## armourstyle: the armour skins muted and grittier, the types still told apart (branch agent/armourstyle, 2026-11-28)
 
 His words (2026-11-28): an image generator's "after" of the armoured grunts that "fit the artstyle better and look less
@@ -5911,6 +5966,22 @@ Brush").
 - Headset: beta6 put back (APK 9261565a, progs a0bfe11a), his 31 autosaves and 3 saves restored (35 sums match). Scripts:
   worktree `scratch/qn_*` (not committed).
 
+## split21: splitscreen: next merged again (178 commits), the features of 11-27/28 each player's own (branch agent/split, 2026-11-28)
+
+On agent/split only (never into next). Next e0a95f557 merged: 11 files in conflict (36 hunks), next's side kept through the
+seats' accessors. Made each seat's: the flat procedural reload's whole client state (trip, port, items' places, drawn
+gun, key-pose lock: `seat::Part::FlatProcReload`), the attachment report (`seat::Part::AttachSeen`), the holster menu's
+body cache, the pad's holster cursor, and a seat 2-4's own gamepad buttons for the flat keys (`seat_flatkey N <cvar>
+<button>`, saved; its Controller Bindings screen no longer changes Player 1's pad). Fixed: seats 2-4 never ran the
+procedural reload's or the J key's trip (`flatplay::seatFrame`). Shared on purpose: reloads.txt and the Reload Studio's
+window, the menu's pad cursor (seat 1's menus), attachment offsets, elites' looks, the mixer. Left: split11's pad layout
+labels (join screen) still show the old d-pad holster menu. Details, how to try it: SPLITSCREEN.md section 30.
+Tests: new `Misc/quakevr/seat_split21_test.sh` 6/0 (two seats reloading at once, seat 2's grenade, seat 2's visor boot);
+seat_bind_test.sh 14/0, seat_play_test.sh 63/0, split_join_test.sh 113/0, seat_menu_test.sh 62/0, seat_render_test.sh
+367/1 (the anim ragdoll's 15 of 16 frames: split20's known one-off).
+Labels (splitlabels, same branch): the join screen's layout and the seat menu's Controls page show each button's real
+action for the seat (its flat key, else its bind; Back the alt layer, its buttons on the Controls page), `padDefaults` cut
+to RT/LT/A; new `seat_padlabels_test.sh` 4/0, seat_bind 14/0, seat_menu 62/0, split_join 113/0, seat_split21 6/0.
 ## aglod: far, unseen armed humanoids' weapon think runs less often, the game the same (branch agent/aglod, 2026-11-28)
 
 - **What**: an armed humanoid no player can see runs its weapon's whole think (the shot, throw and strike scans
@@ -6319,6 +6390,19 @@ His words 2026-11-28, items 2, 7, 8.
   bases/pcbase, 6 scenes, 2150 old (>2 days) screenshots/logs/dumps from the kit and quest scratch (0.19 GB). Their link dirs were
   renamed (not followed) into qvr-kit/scratch/dc_links. C: free 35.6 -> 38.4 GB.
 
+## split22: splitscreen: next merged again (66 commits), the Controller Bindings freeze fixed (branch agent/split, 2026-11-28)
+
+Next merged four times (118c6d6a2, 705fcf179, 5ce1a1542 clean; 22927c839 with conflicts in vr_flatholster.cpp and vr_flatplay.cpp: flatmenu3's
+pouch buttons and level bar and flatmisc3's wall probe through the seat's `st()` / `fs()`, next's other new uses of
+`st` and the wheel's `ws` too). aglod's unseen test already counts every seat (each seat is a server client). Made each
+seat's: the holster menu's level bar text (remade per seat: seat 2's bar showed seat 1's stats). Marked seat-shared:
+the movers, qcexec_time, pointBonesCheck, dazzle.txt's table, the Dazzle Studio, the level bar's target, legsMoveOff, elitesTally.
+The branch's own bug: split20's `bindsetup::pointerOn()` called itself (clang made it a loop), so the Controller
+Bindings screen froze the game on its first frame: the `vr_menu_pad_test` hang; now `menuui::pointerOn(true)`.
+Tests: flatpad_test.sh 4/0, seat_bind 14/0, seat_menu 62/0, seat_play 63/0, seat_padlabels 4/0, seat_split21 6/0,
+split_join 113/0, flatholster 61/0, flatpunchfloor 6/0, weaponwheel 26/0, flatholsterbob 14/0, aglod_test 18/0,
+seat_render 367/1 (the anim ragdoll in both seats 13-14 of 16 frames: recurring, open). How to try it and what a merge
+into next needs: SPLITSCREEN.md section 31.
 ## qcconv: the QuakeC <-> C boundary measured, the fight's opcode mix, combined instructions; builtins called straight from the loop (branch agent/qcconv, 2026-11-28)
 
 - **Scope** (his update): QuakeC is to be converted to C++ (qc2cpp); the measurements are written up for that design,
@@ -6449,6 +6533,21 @@ Counts: closed 1 (a sub-item), trimmed 5, kept the rest (about 73), added 3.
 - **Added (section 11):** mixed ammo loads in launchers (placeholder for the ammomags worker), `vr_menu_pad_test` hang on agent/split,
   the unused scenes `agrunt_dual_guns` and `armour_beasts`.
 
+## splitrender: splitscreen: the seats' clocks made one (seat_render's ragdoll), next merged (branch agent/split, 2026-11-28)
+
+seat_render_test's anim run failed every run (367/1: the ragdoll drawn alike by both seats in 13-15 of 16 frames). Cause:
+each seat's client clock (`cl.time`) was set on its own at its signon (snapped by `CL_LerpPoint` to a float server time,
+then frames added), so seat 2's ran ~3e-8 s off seat 1's; a moving entity's lerp (`R_MoveLerpBlend`) drew it a float step
+apart in the two tiles, and the falling ragdoll's matrix crossed the test's hash rounding. Fix: cl_main.c
+`CL_ReadFromServer`: a seat 2-4 client against the local server takes seat 1's time and old time each frame (seat 1 reads
+first); one seat unchanged. The anim run now also checks the seats' clocks agree and prints an unlike frame's details.
+Merged next e73c183b6 (questframe; vr_physics.cpp `thinkspread::state` marked seat-shared), then next 711adfb34
+(reloadstudio2, nplava, qcconv, qcbuiltins2, navsteer): conflicts in vr_flatprocreload/vr_flatsight/vr_view through the
+seat accessors, vr_view's `prlItemFrame` kept by seat, vr_nav's `cls` field renamed `klass` (the client macro), next's
+server/VM/test state marked seat-shared. Tests after both: seat_render_test.sh 369/0 x5, seat_play 63/0, seat_split21
+6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0, flatpad 4/0, flatprocreload base 67/0,
+flatsight 12/0, flatreload 54/0; reloadstudio_pose 9/5 (reloadstudio2's open grasp cases); flatkeys 35/1 (next's stale
+"flatplay: 3: swap hands" grep vs the "3 YBUTTON_ALT" default). SPLITSCREEN.md section 32.
 ## Ragfire: the downed gun hand's wrist aims the gun (branch agent/ragfire2, 2026-11-28)
 
 His words: "Can you make that fix?" (steer the hand bone, then the shot's turn back to ~10 degrees). Full notes and the
@@ -6839,6 +6938,24 @@ and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` p
   builtins, 0/1 interleaved: hip1m1 fight 2.00 -> 1.76 ms (x1.13), combat_48 2.13 -> 1.86 ms (x1.15). Quest not
   measured. The readable pass (QC_TO_CPP.md section 5) is where more comes from.
 
+## split23: splitscreen: next merged again (0f94b5bd2) for his test round (branch agent/split, 2026-11-28)
+
+Merged next 711adfb34..d66bd14f6 (ragfire2, navshare, ammomags, scenefix, reloadstudio3, qc2cpp, ragfire3). Conflicts in
+vr_nav.cpp, vr_view.cpp, vr_view_internal.hpp and vr_view_weapon.cpp resolved with next's lines through the seat accessors
+(`entities()`, `rvHands()`, `ssgHands()`, `ammoPouchItems()`); navshare's `cls` named `klass` (the client macro); next's
+other new lines on the old globals too (vr_flatprocreload `lockGunState`'s `lk`, vr_view's ammo-by-mag look bit).
+Marked seat-shared: vr_nav `shareStats`, vr_qccpp `qccpp`, vr_reloadstudio `sp`, vr_view `idleLook`. Nothing new made a
+seat's (ammomags' pouch halves read the seat's `cl.stats`; reloadstudio3's rest grips are in the seat's `rigHands()`).
+Tests (Release): seat_render_test.sh 369/0 x5, seat_play 63/0, seat_split21 6/0, seat_bind 14/0, seat_menu 62/0,
+seat_padlabels 4/0, split_join 113/0, flatpad 4/0; merge-touched: ammomags_test.sh 28/0, flatprocreload base 67/0,
+arenapath 16/0, teleporters chase 6/0 (frames 45-345, as navshare's). Then next a80dba9a1 (dazzlestudio2, elite3:
+vr_engine.hpp keeps the move buttons each seat's; dazzlestudio's local `cls` -> `klass`; humlook `drawnMarkers`
+seat-shared) and next 0f94b5bd2 (flatmenu4, flatfix4: conflicts in vr_flatgrenade/vr_flatprocreload/vr_flatsight
+through gs()/ps()/lk()/st(); flatholster's new test lines too; `carriedNames`, `pathTrace` seat-shared). After the third:
+seat_render 369/0 x2, seat_play 63/0, seat_split21 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join
+113/0, flatpad 4/0, flatholster 73/0, flatholsterbob 19/0, flatreloadpath 37/0, flatprocreload base 67/0, flatsight
+12/0, flatkeys 37/0; vr_agrunt_test 238 8/0. vr_agrunt_test 234 4/1 (elite3's dim check: no marker share recorded,
+x-1.00): the same on origin/next 02eb66c35 built alone, so next's, not this branch's. SPLITSCREEN.md section 33.
 ## qc2cpp3: the C++ QuakeC proven over saveload and the suite, timed against the fused VM, built for the Quest (branch agent/qc2cpp3, 2026-11-28)
 
 Follows "qc2cpp" (docs/vr-port/QC_TO_CPP.md section 4 holds the state).
@@ -6981,3 +7098,17 @@ preserved, always one free holster; his decision the same day: reloading needs a
 ## notes12: the 1.2 patch notes draft and the devlog picks (branch agent/notes12, 2026-11-28)
 
 His ask: a devlog showcase list and a comprehensive 1.1 to 1.2 patch notes draft. New docs/vr-port/PATCH_NOTES_1.2.md (built from PATCH_NOTES_1.1.1.md, RELEASE_NOTES_1.2.md, ROUND26.md, the checklist and agent/split SPLITSCREEN.md; replaces 1.1.1 at the release) and docs/vr-port/DEVLOG_1_2.md (ten ranked picks with scenes, QoL list, post outline, what was left out, a verify list). Docs only, nothing built.
+
+## split24: splitscreen ready to merge into next: next merged (44890bb4d), single player checked against next (branch agent/split, 2026-11-29)
+
+His words: "Splitscreen branch seems to be in a decent state, I think we can merge." Merged next 0f94b5bd2..e37b5571f
+(dualreload, raggoals, nplava2, elitefix, qc2cpp3, cltidy3) and then 44890bb4d (notes12 docs, dazzle.txt; clean). One
+conflict: vr_flatreload.cpp, dualreload's holster-trip bits, next's lines through the seat's `rs()`. vr_raggoals.cpp
+`aimStats` marked seat-shared (the seat_state check). Tests (Release): seat_render 369/0 x3, seat_play 63/0 (again after
+the second merge), seat_split21 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0, flatpad 4/0;
+merge-touched dualreload 32/0, flatreload 54/0. Full run_baseline (suite, console, scripts, agrunt; 3 lanes, no bench):
+every non-pass rerun on origin/next e37b5571f built in this tree: equal there (reload 111/5, reload_front 31/3,
+reload_pouchgren 11/4, np_1 30/9, scenario_check 0/1, arena_5 490/1, agrunt_20/71/92/202, agrunt_231 timeout) or flaky
+there too (ragdoll_stagger, ragdoll_ragtest, arena_11). Found on the way: arena_11's command has no sv_random_seed (a
+humanoid sometimes dies before the check, ~20-50%); the first reload run took 1573 s instead of ~70 s (run_batch.sh's
+agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN.md section 34.

@@ -38,7 +38,9 @@ read from the demo file.
 */
 
 // from ProQuake: space to fill out the demo header for record at any time
+// seat-shared: one demo recorded or played (seat 0's: the demo's phase)
 static byte		*demo_head;
+// seat-shared: one demo recorded or played (seat 0's: the demo's phase)
 static int		*demo_head_sizes;
 
 // Demo rewinding
@@ -79,7 +81,7 @@ static struct
 		cshift_t	cshift;
 		char		lightstyles[MAX_LIGHTSTYLES][MAX_STYLESTRING];
 	}				prev;
-}					demo_rewind;
+}					demo_rewind; // seat-shared: one demo recorded or played (seat 0's: the demo's phase)
 
 /*
 ==============
@@ -88,8 +90,11 @@ CL_ClearSignons
 */
 void CL_ClearSignons (void)
 {
-	VEC_CLEAR (demo_head);
-	VEC_CLEAR (demo_head_sizes);
+	if (CL_SeatIndex () == 0) // QVR: splitscreen: the demo is seat 0's (a seat 1-3's signons leave its head alone)
+	{
+		VEC_CLEAR (demo_head);
+		VEC_CLEAR (demo_head_sizes);
+	}
 	cls.signon = 0;
 }
 
@@ -179,7 +184,6 @@ CL_UpdateDemoSpeed
 */
 static void CL_UpdateDemoSpeed (void)
 {
-	extern qboolean keydown[256];
 	int adjust;
 
 	if (key_dest != key_game)
@@ -188,8 +192,8 @@ static void CL_UpdateDemoSpeed (void)
 		return;
 	}
 
-	adjust = (keydown[K_RIGHTARROW] - keydown[K_LEFTARROW] +
-			  keydown[K_DPAD_RIGHT] - keydown[K_DPAD_LEFT]);
+	adjust = (Key_Seat ()->down[K_RIGHTARROW] - Key_Seat ()->down[K_LEFTARROW] +
+			  Key_Seat ()->down[K_DPAD_RIGHT] - Key_Seat ()->down[K_DPAD_LEFT]);
 
 	if (adjust)
 	{
@@ -202,7 +206,7 @@ static void CL_UpdateDemoSpeed (void)
 		cls.demospeed = cls.basedemospeed * !cls.demopaused;
 	}
 
-	if (keydown[K_SHIFT] || keydown[K_CTRL])
+	if (Key_Seat ()->down[K_SHIFT] || Key_Seat ()->down[K_CTRL])
 		cls.demospeed *= 0.25f;
 
 	if (cls.demospeed > 0.f)
@@ -266,7 +270,7 @@ static qboolean CL_NextDemoFrame (void)
 			// Take a snapshot of the tracked data at the beginning of this frame
 			for (i = 0; i < MAX_LIGHTSTYLES; i++)
 				q_strlcpy (demo_rewind.prev.lightstyles[i], cl_lightstyle[i].map, MAX_STYLESTRING);
-			memcpy (&demo_rewind.prev.cshift, &cshift_empty, sizeof (cshift_empty));
+			memcpy (&demo_rewind.prev.cshift, &V_SeatView ()->contents, sizeof (V_SeatView ()->contents));
 		}
 		return true;
 	}
@@ -315,7 +319,7 @@ void CL_FinishDemoFrame (void)
 		SDL_assert (lastframe->datasize == 0);
 
 		// Save the previous cshift value if it changed this frame
-		if (memcmp (&demo_rewind.prev.cshift, &cshift_empty, sizeof (cshift_t)) != 0)
+		if (memcmp (&demo_rewind.prev.cshift, &V_SeatView ()->contents, sizeof (cshift_t)) != 0)
 		{
 			VEC_PUSH (demo_rewind.frame_events, DFE_CSHIFT);
 			Vec_Append ((void**)&demo_rewind.frame_events, 1, &demo_rewind.prev.cshift, sizeof (cshift_t));
@@ -378,8 +382,8 @@ void CL_FinishDemoFrame (void)
 
 				case DFE_CSHIFT:
 					{
-						memcpy (&cshift_empty, data, sizeof (cshift_empty));
-						begin += sizeof (cshift_empty);
+						memcpy (&V_SeatView ()->contents, data, sizeof (V_SeatView ()->contents));
+						begin += sizeof (V_SeatView ()->contents);
 					}
 					break;
 

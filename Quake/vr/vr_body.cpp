@@ -410,7 +410,7 @@ constexpr float THIGH_STRAP = 0.2f; // metres of the body
 
 // vr_flat_holster_bob_report: true while it works out where the hip holsters and the ammo pouch would be without the legs'
 // move (onTheThigh, onBothThighs add nothing), to print the move they add.
-bool legsMoveOff = false;
+bool legsMoveOff = false; // seat-shared: set and cleared within one vr_flat_holster_bob_report call
 
 // Flat-screen play only (his words 2026-11-28, item 2): the share of the legs' move of the hip holsters and the ammo pouch
 // kept, across (vr_flat_holster_bob_h) and up and down (vr_flat_holster_bob_v) apart; 1 each: all of it, as before.

@@ -355,7 +355,7 @@ struct LerpWatch
     za::Vector<float> hitMeans;
     float hitMost{0.f};
 };
-LerpWatch lerpWatch;
+LerpWatch lerpWatch; // seat-shared: a diagnostic's watch
 
 constexpr float lerpJumpRatio = 3.f;    // a step over this times both its neighbours' (and lerpJumpSlack more): a jump
 constexpr float lerpJumpSlack = 0.25f;  // units

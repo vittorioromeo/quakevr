@@ -34,9 +34,9 @@ int NET_QvrOwnVersion (void)
 	return test ? test : QVR_NET_VERSION;
 }
 
-static char net_ownrelease[40];		// NET_QvrRelease's
-static char net_refusaltext[400];	// NET_ConnectRefusal's
-char net_connectrefusal[256];
+static char net_ownrelease[40];		// NET_QvrRelease's // seat-shared: the release string
+static char net_refusaltext[400];	// NET_ConnectRefusal's // seat-shared: the last refusal's text
+char net_connectrefusal[256]; // seat-shared: the last connect refusal (the process's)
 
 const char *NET_QvrRelease (void)
 {

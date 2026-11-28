@@ -52,6 +52,7 @@ struct CopyPose
     bool drawn{false};
     selfshot::Capsules caps;
 };
+// seat-shared: scratch for other players' copies
 CopyPose copyPose;
 
 // Your last four wounds' spots (the drips').
@@ -70,6 +71,7 @@ struct Other
     double until{0.0};
     float pending{0.f};
 };
+// seat-shared: other players' copies, by player (the effects: phase 7)
 Other others[MAX_SCOREBOARD + 1];
 
 struct Counters

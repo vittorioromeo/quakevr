@@ -115,7 +115,7 @@ struct Window
     char fileWas[64]{};
     testkit::Tally tally;
 };
-Window win;
+Window win; // seat-shared: the Reload Studio window, one debug tool (as the Armour Studio) editing the shared reloads.txt
 
 [[nodiscard]] Reload& cur()
 {
@@ -1067,6 +1067,7 @@ struct PoseTest
     flatprocreload::PoseSample lock1, lock2, trip1, trip2;
     testkit::Tally tally;
 };
+// seat-shared: a test's state (one test at a time)
 PoseTest pt;
 
 [[nodiscard]] float angleGap(const glm::vec3& a, const glm::vec3& b)
@@ -1272,7 +1273,7 @@ struct Strip
     float portWas{0.f};
     testkit::Tally tally;
 };
-Strip sp;
+Strip sp; // seat-shared: a test's state (one test at a time)
 
 // The gun's port radius cvar (QC VR_Reload_PortRadius: the stock guns').
 [[nodiscard]] cvar_t* portRadiusVar(int weapon)

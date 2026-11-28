@@ -29,7 +29,7 @@ struct
 {
 	const QCppProgs *progs; // the generated progs when it matches the loaded one, else nullptr
 	bool checked;			// the match was checked since the last progs load
-} qccpp;
+} qccpp; // seat-shared: the QC VM's generated progs (one VM)
 
 #ifdef QVR_QC_CPP
 unsigned fnv (unsigned h, const void *p, za::SizeT n)

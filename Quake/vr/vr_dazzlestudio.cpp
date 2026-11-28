@@ -134,7 +134,7 @@ struct Window
     int stretchClass{-1}; // (the test's IK stretch change, put back by testVerdict; -1 none)
     testkit::Tally tally;
 };
-Window win;
+Window win; // seat-shared: one debug tool's window (as the Armour Studio)
 
 [[nodiscard]] int kindNow()
 {
@@ -362,8 +362,8 @@ void edited()
     G_INT(OFS_PARM0) = EDICT_TO_PROG(e);
     G_INT(OFS_PARM1) = progs::fieldInt(e, propOfs);
     PR_ExecuteProgram(fn);
-    const int cls = static_cast<int>(G_FLOAT(OFS_RETURN));
-    return agpose::isClass(cls) ? cls : fallback;
+    const int klass = static_cast<int>(G_FLOAT(OFS_RETURN));
+    return agpose::isClass(klass) ? klass : fallback;
 }
 
 void placeGizmo(const Pose& p)
@@ -681,19 +681,19 @@ void drawWindow(const Pose& p)
         // The arm IK's stretch of this kind and its weapon's pose class: every pose of it, not only the shield's.
         ImGui::SeparatorText("IK Stretch (this kind, every pose)");
         const int pk = poseKindOf(kindNow());
-        const int cls = classNow();
-        float by = agpose::stretch(pk, cls);
+        const int klass = classNow();
+        float by = agpose::stretch(pk, klass);
         ImGui::SetNextItemWidth(160.f);
-        if(ImGui::SliderFloat(va("%s##stretch", agpose::classTitle(cls)), &by, 1.f, agpose::stretchMost, "x%.2f"))
+        if(ImGui::SliderFloat(va("%s##stretch", agpose::classTitle(klass)), &by, 1.f, agpose::stretchMost, "x%.2f"))
         {
-            agpose::setStretch(pk, cls, by);
+            agpose::setStretch(pk, klass, by);
         }
         if(ImGui::IsItemHovered())
         {
             ImGui::SetTooltip("How far its arms may lengthen to put a hand on its goal (1: none), for this kind holding this "
                               "class of weapon, in every pose (aiming, swinging, reloading, shielding). Kept in "
                               "vr_agrunt_ik_stretch (your config), the same value as the Pose Studio's and Combat > Armed "
-                              "Grunts > IK Stretch. Shipped x%.2f.", static_cast<double>(agpose::shippedStretch(pk, cls)));
+                              "Grunts > IK Stretch. Shipped x%.2f.", static_cast<double>(agpose::shippedStretch(pk, klass)));
         }
         ImGui::SameLine();
         if(ImGui::Button("Every Class"))
@@ -710,7 +710,7 @@ void drawWindow(const Pose& p)
         ImGui::SameLine();
         if(ImGui::Button("Shipped"))
         {
-            agpose::setStretch(pk, cls, agpose::shippedStretch(pk, cls));
+            agpose::setStretch(pk, klass, agpose::shippedStretch(pk, klass));
         }
         if(pk != kindNow())
         {

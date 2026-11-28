@@ -31,6 +31,7 @@ struct FitScratch
     za::Vector<glm::vec3> rest;
     za::Vector<glm::vec3> now;
 };
+// seat-shared: a debug dump's scratch
 FitScratch fitScratch;
 
 constexpr Key spineKeys[spinePoints][2] = {{Key::BladeSpine1Off, Key::BladeSpine1Side},

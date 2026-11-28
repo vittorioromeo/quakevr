@@ -87,6 +87,7 @@ Settings readSettings()
     return s;
 }
 
+// seat-shared: the world's hole blockers, built with the map
 Settings cfg; // the last build's (addHoles; the census and the mark read it too)
 
 // One side of a gap: a brush (its planes in Brushes) or a box (a door's or a lift's travel).
@@ -316,6 +317,7 @@ void cells(PairWork& w, double u0, double u1, double v0, double v1)
 
 // (The search shared out on the pool: chunks of the near sides, each with its own output, merged in the chunks' order:
 // the same blockers in the same order as on one thread.)
+// seat-shared: the worker pool's site
 jobs::Site holesSite{"hull holes"}; // (its parallelFor: vr_jobs_sites)
 constexpr za::SizeT holeChunk = 256;
 constexpr double gridCell = 64.0;      // the solids' grid over x and y: a near side looks only in the cells beside it
@@ -1408,6 +1410,7 @@ void crossCorners(const Brushes& b, const za::Vector<Solid>& solids, Found& foun
 } // namespace
 
 // (the last build's phases, ms: set up, search, dedupe and merge, checks and emit: vr_hull_holes_census)
+// seat-shared: the server's map build's timings
 double holePhases[4] = {};
 
 za::U64 holesKey(const qmodel_t* world)

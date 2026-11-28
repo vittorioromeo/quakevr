@@ -57,7 +57,6 @@
 extern "C" cvar_t scr_fov; // gl_screen.c (Aim Sensitivity's help)
 extern "C" int Key_StringToKeynum(const char* str);   // keys.c: a key's number from its bind name
 extern "C" const char* Key_KeynumToString(int keynum); // keys.c: and its name
-extern "C" char* keybindings[MAX_KEYS];                // keys.c: what each key is bound to (a key row's conflicts)
 extern "C" void M_VRKeyCapture(qboolean on);           // menu.c: a key row waits for a key
 
 namespace menu_detail
@@ -1085,7 +1084,7 @@ za::Vector<Item> pageMonsterHitbox()
         return c;
     };
     const za::Vector<Choice> small = widths(32.f), big = widths(64.f);
-    auto cls = [&](const char* label, cvar_t& cvar, bool hull2)
+    auto klass = [&](const char* label, cvar_t& cvar, bool hull2)
     {
         return cycle(label, &cvar, hull2 ? big : small)
             .help(hull2 ? "This class's width against walls (Its Box: its own box's, in brackets). Quake moves it with a "
@@ -1100,19 +1099,19 @@ za::Vector<Item> pageMonsterHitbox()
         row(opt::vr_mhull_ledges),
         command("All Match Their Boxes", "vr_mhull_reset").help("Every class back to its own box's width (the defaults)."),
         header("By Class (Its Box)"),
-        cls("Grunt (24)", vr_mhull_army, false),
-        cls("Enforcer (28)", vr_mhull_enforcer, false),
-        cls("Knight (24)", vr_mhull_knight, false),
-        cls("Death Knight (24)", vr_mhull_hknight, false),
-        cls("Rottweiler (24)", vr_mhull_dog, false),
-        cls("Scrag (24)", vr_mhull_wizard, false),
-        cls("Spawn (24)", vr_mhull_tarbaby, false),
-        cls("Zombie (32)", vr_mhull_zombie, false),
-        cls("Fiend (32)", vr_mhull_demon, false),
-        cls("Rotfish (32)", vr_mhull_fish, false),
-        cls("Ogre (40)", vr_mhull_ogre, true),
-        cls("Vore (64)", vr_mhull_shalrath, true),
-        cls("Shambler (64)", vr_mhull_shambler, true),
+        klass("Grunt (24)", vr_mhull_army, false),
+        klass("Enforcer (28)", vr_mhull_enforcer, false),
+        klass("Knight (24)", vr_mhull_knight, false),
+        klass("Death Knight (24)", vr_mhull_hknight, false),
+        klass("Rottweiler (24)", vr_mhull_dog, false),
+        klass("Scrag (24)", vr_mhull_wizard, false),
+        klass("Spawn (24)", vr_mhull_tarbaby, false),
+        klass("Zombie (32)", vr_mhull_zombie, false),
+        klass("Fiend (32)", vr_mhull_demon, false),
+        klass("Rotfish (32)", vr_mhull_fish, false),
+        klass("Ogre (40)", vr_mhull_ogre, true),
+        klass("Vore (64)", vr_mhull_shalrath, true),
+        klass("Shambler (64)", vr_mhull_shambler, true),
         header("Tests"),
         command("Hitbox Stats", "vr_hull_stats").help("Prints the compiled hulls, the monsters' too: sizes, memory, build times."),
         command("Monster Walk (60 s)", "god; notarget; vr_mhull_walktest 60")
@@ -2594,9 +2593,9 @@ constexpr int helpMaxWrapped = 64;  // lines wrapped at most (the longest help i
 {
     drawtransform_t t;
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
-    float cl, ct, cr, cb;
-    Draw_GetTransformBounds(&t, &cl, &ct, &cr, &cb);
-    return CLAMP(38, static_cast<int>((cr - cl - 16.f) / 8.f), 50);
+    float cLeft, ct, cr, cb;
+    Draw_GetTransformBounds(&t, &cLeft, &ct, &cr, &cb);
+    return CLAMP(38, static_cast<int>((cr - cLeft - 16.f) / 8.f), 50);
 }
 
 // `text` word-wrapped to `columns`: the lines' count, and each line's start and length in `starts` and `lengths`
@@ -3520,7 +3519,7 @@ bool fineForced = false; // (vr_menu_slider_step's "fine": the modifier as if he
 
 [[nodiscard]] bool fineHeld()
 {
-    return fineForced || keydown[K_SHIFT] || keydown[K_LSHOULDER] || keydown[K_RSHOULDER];
+    return fineForced || Key_Seat()->down[K_SHIFT] || Key_Seat()->down[K_LSHOULDER] || Key_Seat()->down[K_RSHOULDER];
 }
 
 [[nodiscard]] float sliderStep(const Item& item)
@@ -3661,9 +3660,9 @@ cvar_t* keyCapture{nullptr};
             return true;
         }
     }
-    if(keybindings[key] && keybindings[key][0])
+    if(Key_Seat()->bindings[key] && Key_Seat()->bindings[key][0])
     {
-        q_snprintf(out, size, "Quake: %s", keybindings[key]);
+        q_snprintf(out, size, "Quake: %s", Key_Seat()->bindings[key]);
         return true;
     }
     return false;
@@ -4329,7 +4328,7 @@ bool dropDownMousemove(float cx, float cy)
     DropDown& d = ui().dropDown;
     if(d.scrollGrab)
     {
-        if(keydown[K_MOUSE1])
+        if(Key_Seat()->down[K_MOUSE1])
         {
             dropDownScrollTo(cy);
             return true;
@@ -6426,7 +6425,7 @@ extern "C" void VR_Menu_Draw()
     }
     stepFolds(ui().page, list);
 
-    if(!keydown[K_MOUSE1])
+    if(!Key_Seat()->down[K_MOUSE1])
     {
         ui().sliderGrab = ui().scrollGrab = false;
     }
@@ -6570,7 +6569,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
 
     if(ui().sliderGrab || ui().scrollGrab)
     {
-        if(!keydown[K_MOUSE1] || key == K_ESCAPE || key == K_BBUTTON || key == K_MOUSE2)
+        if(!Key_Seat()->down[K_MOUSE1] || key == K_ESCAPE || key == K_BBUTTON || key == K_MOUSE2)
         {
             ui().sliderGrab = ui().scrollGrab = false;
         }
@@ -6802,7 +6801,7 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
 
     if(ui().sliderGrab || ui().scrollGrab)
     {
-        if(!keydown[K_MOUSE1])
+        if(!Key_Seat()->down[K_MOUSE1])
         {
             ui().sliderGrab = ui().scrollGrab = false;
             return;
