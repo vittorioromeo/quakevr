@@ -6548,6 +6548,23 @@ server/VM/test state marked seat-shared. Tests after both: seat_render_test.sh 3
 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0, flatpad 4/0, flatprocreload base 67/0,
 flatsight 12/0, flatreload 54/0; reloadstudio_pose 9/5 (reloadstudio2's open grasp cases); flatkeys 35/1 (next's stale
 "flatplay: 3: swap hands" grep vs the "3 YBUTTON_ALT" default). SPLITSCREEN.md section 32.
+## Ragfire: the downed gun hand's wrist aims the gun (branch agent/ragfire2, 2026-11-28)
+
+His words: "Can you make that fix?" (steer the hand bone, then the shot's turn back to ~10 degrees). Full notes and the
+before/after table: `RAGFIRE.md` section 4b. Still behind `vr_agrunt_ragfire` 0 (experimental).
+- **Wrist**: `ragdollaim` (ragdollguard's optional `barrel`) takes the gun's drawn line; `aimWrist` (vr_ragactive.cpp) turns
+  the hand bone's target so it meets the target, within the rig's 30-degree wrist, at the aim's strength. Tunable
+  `vr_agrunt_ragfire_wrist` 1 (Debug > Tunables "Ragfire: Wrist"; 0 the arm alone, as before).
+- **The arm lifts now**: the aimed arm's shoulder cone clamped to Box3D's 90 (`b3SphericalJoint_SetConeLimit` skipped the
+  struggle's 150, leaving the rig's 40); its bones never stirred by the knockdown's stirring (it zeroed the wrist);
+  `aimArmDrive` 2 on its springs and motors. A struggle's own 150-degree cone has the same skip: not touched (BACKLOG).
+- **Defaults**: `vr_agrunt_ragfire_cone` 60 -> 35, `vr_agrunt_ragfire_steer` ("Shot Turn") 30 -> 10.
+- **Measured** (test 237, drawn gun's angle off the player, median/90th %): on its back 44/50 -> 8/20 deg, sides 56-74 ->
+  38-44, all poses 64/128 -> 32/122; the shots' own 40/50 -> 8/20; shots per 10 s down 3.8 -> 5.0.
+- **Test 237** rewritten: 3 guns x back/front/left/right x 2 rounds, then staggering, plus the launcher and setting-off
+  never cases, then `ragfire summary:` lines (by pose) and a check that the shots' drawn gun angle median is within 15:
+  30/0. Frame strip for review: kit `scratch/fb1127n/ragfire2_strip.png`.
+- Open: on its front it can't bring the gun round (needs a roll); the held case is not in the test (same code path).
 ## reloadstudio2: the Reload Studio shows what the game does; orbit camera, gun gizmo, gun pose paste; straight back to the 2H grip; reload speed (branch agent/reloadstudio2, 2026-11-28)
 
 His notes 2026-11-28 (kit `scratch/fb1127n/words_1128b.md` items 9-12) and his later ask (a global and a per-gun reload
@@ -6592,3 +6609,161 @@ speed). His reloads.txt values are untouched (no frame change forced a conversio
   hand's input curls settle (vr_view_hands.cpp updateGrasp). The super nailgun's take differs 4.5 units (the gun posed
   differently at the take: not found). The lock draws the super shotgun shut and the revolver's cylinder in (the real reload
   opens them), so their carry isn't compared. No frame strips were made (budget).
+
+## reloadstudio3: every gun's studio lock matches the game's real reload; the lock draws the gun open / magazine out; frame strips (branch agent/reloadstudio3, 2026-11-28)
+
+Follow-up to "reloadstudio2" (his notes 2026-11-28, kit `scratch/fb1127n/words_1128b.md` items 9-12). His reloads.txt values
+are untouched. `reloadstudio_pose_test.sh` now passes for all 10 guns (it was 5 of 10).
+- **Two grips for one place** (the super shotgun's and the revolver's taped pairs, the thunderbolt's and nail pistol's
+  magazines): the grasp solve is not continuous there: two solves afresh at rest a few thousandths of a unit apart gave the
+  palm turned 20 or 0 degrees (or moved 1.0 / 0.5 units). The finger input was not the cause (the solve never reads the curls).
+  Now a held prop (not a weapon, not a cup) keeps the grips it was solved afresh for at rest (`Grasp::restGrips`, 8 per hand,
+  by model, frame, settings, finger moves and place): coming to rest within vr_hand_fit_resolve of one, it takes that grip
+  again (vr_view_hands.cpp updateGrasp, restGripFor). The same threshold already kept a grip while the prop moved.
+- **The lock draws the gun as the real reload has it on the locked key** (`flatprocreload::lockWeaponFlags`,
+  `lockRevolverBits`, `lockOpens`: from the server's state, the keys played to the locked one): the super shotgun broken open
+  and the revolver swung out from an Open key to a Close key (its spent shells out, as flat play's swing-out throws them), a
+  magazine gun's magazine out from an Eject key to an Insert key. Used where the gun is drawn and measured (vr_view.cpp
+  ssgHandStep, revolverStep, setupRevolverParts, the gun look; vr_view_weapon.cpp magazineBox) and for the revolver's chamber
+  (measureDest). The pose test now compares the super shotgun's and the revolver's carry too.
+- **The super nailgun's 4.5 units at the take**: with its magazine out the magazine's cup grip is gone, its foregrip takes
+  over, so flat play's stance gives way to the carry to the grip (flatsight carryToGrip) and the gun hand stands 4 units
+  further out; the lock kept the magazine in. The lock's magazine out (above) fixed it.
+- **Frame strips** (his review): `vr_reloadstudio strip` (Debug > Flatscreen: Procedural Reload: Studio vs Game Strip) shoots
+  the lock on each key, then a real reload held at each key's end, from the orbit camera (in front of him to his left, the
+  window's controls hidden). From the take to the insert the game's port is blocked (the gun's vr_reload_port_<gun>_radius at
+  -1000, put back after the insert's shot): the round otherwise goes in on the way (the shotgun's and super shotgun's carry and
+  insert never reach their ends in play), so the game's carry and insert are shot at their ends as the studio shows them.
+  `vr_flat_prl_hold` now holds an ending's key too (the return). `Misc/quakevr/reloadstudio_strip.sh <tree> [guns]` (default
+  ng sg ssg rv) lays them out a row a key, studio left, game right: `<tree>/scratch/reloadstudio3_<gun>.png`; a key the game
+  skips is noted (the super shotgun's "break open": already open; "reach again": full after one pair). Studio and game differ
+  by 0.3-2.3 grey levels a pixel on every shot key (scratch/rs3_diff.py).
+- **Diag**: the pose test also prints the gun hand and the free hand off the player's origin (PoseSample gunAt / freeAt).
+- **Tests**: `reloadstudio_pose_test.sh` 14/0 (10 guns 18/0 each; speed 0.82 / 0.44 / 1.60 s); `flatprocreload_test.sh
+  matrix-<gun>` all 100% (sg ssg gl px rl rv 10/0, ng sng lg np 40/0); `reloadstudio_strip.sh` 4/0; `vr_reloadstudio test`
+  15/0; held_over_props_test PASS.
+- **Open**: the rest-grip memo keeps the first grip found at a place: in play without the studio the grip at a two-grip place is
+  still whichever the first rest solve found (now the same every time after). Shotgun-style rounds go in on the way in play:
+  the carry's and insert's ends are never drawn there; that is the game as tuned (port radius), not a studio mismatch.
+## ammomags: with immersive reloading the magazine or round loaded sets the ammo; the pouch in two halves; no mixed loads (branch agent/ammomags, 2026-11-28)
+
+His words (kit `scratch/fb1127n/words_1128b.md` item 18; his decision 11-28: mixed loads stay blocked, research in BACKLOG).
+- **What the player sees** (headset, immersive reloading for that gun): the nailgun, super nailgun, thunderbolt, nail pistol
+  and the launchers loaded at the muzzle (vr_reload_front) fire the kind of magazine or round loaded in them. Their ammo
+  buttons are not drawn (VR and flat-screen play's procedural reload); the button press and N are refused in the headset
+  (QC `ToggleSecondaryAmmo`: "ammo switch: refused, the rounds loaded set the ammo"). Holding such a gun, the ammo pouch is
+  split: the basic kind on its right half, the other (lava nails, plasma, multi-rockets, multi-grenades) on its left; the
+  hand's half picks what it takes, and a gun dipped into the pouch to reload takes the half its well is over. Up to two a
+  half (magazines in the six-layout's outer columns, grenades in the five-layout's outer slots, rockets standing nose up);
+  the counter shows "left | right". Seating a magazine of the other kind (or loading the other kind into an empty
+  launcher) switches the gun: its flag, model and HUD ammo (`VR_Reload_TakeKind`). Box magazines swap whole (the old one
+  must be out first, as before); a launcher's tube with rounds in refuses the other kind: a dull tap and "refused: no mixed
+  loads" (`VR_Reload_GunTakesAid`, `vr_reload_mixed`). The simple and off reload modes keep the buttons and the switch as
+  before; flat play keeps N (its switch ejects/refunds, the next reload loads the new kind: unchanged).
+- **Code:** QC `vr_reload.qc` (`VR_Reload_AmmoByMag`, `_KindAid`, `_GunTakesAid`, `_TakeKind`, `_PouchLeftHalf`; the
+  pouch's kind by the hand's half in `VR_Reload_PouchKind` and `VR_Reload_PouchFrame`; `VR_Reload_PlayerFrame` writes
+  `.vr_pouch_kind2/.vr_pouch_count2` (the left half; 0 none) and `.vr_ammomag` (hands whose guns follow their rounds));
+  `weapons.qc` `ToggleSecondaryAmmo`. Engine: stats `STAT_QVR_POUCHKIND2/_POUCHCOUNT2`, fields in vr_fields.inc; the
+  avatar's gear carries the left half (2 bytes) and the gun look a bit `VrGunLook::ammoByMagBit` (64) from `.vr_ammomag`
+  (QVR_NET_VERSION 50); `vr_pouchitems.cpp` `layoutSplit`/`layoutRocketsStanding`, `posed(..., kind2, variant2, left2)`;
+  `vr_view.cpp` `ammoFollowsRoundsHere` (this client's settings: the gun's `vr_reload_mode_<gun>` else `vr_reload_mode`
+  3, `vr_holster_mode` 0, the launchers with `vr_reload_front`; flat play: STAT_QVR_FLATRELOAD's 64) and
+  `ammoButtonHidden` (another player's gun by his look's bit), used by `setupButton`, `idleAttachments` (holstered and
+  lying guns: this client's settings) and `drawGunParts`. Mock: `vr_mock_hand_to <hand> ammopouch [<left units>]`.
+- **Tests:** `vr_reload_test 51` (QC/vr_ammomags_test.qc; Debug > Tests > Reloading "Ammo Follows the Magazine Test"):
+  24/0. `Misc/quakevr/ammomags_test.sh` (51 plus the mock's end to end 52-55: left half's lava magazine taken and seated,
+  its trigger held: lava nails fly; right half: a plain magazine): PASS (5 parts). `vr_reload_test 50` (ammoswitch: its
+  headset leg now expects the refusal) 36/0; `vr_np_test 8` (nplava: its immersive leg the refusal and the halves) 15/0;
+  `mp_test.py suite --only mp_wpnsync` 18/0 (A draws B's nail pistol without its button under his immersive reloading,
+  with it at `vr_reload_mode_npistol 0`). Scenario `ammomags`. Pictures for his review: worktree
+  `scratch/ammomags_pouch_nail.png`, `_rl.png`, `_gl.png` (from in front: the image's left is the player's right).
+- **Open:** a split pouch has no per-magazine reach (`vr_reload_pouch_mag_slots` off for it: the rounds' row and the
+  well's side), and the debug ports' magazine dots and the mock's `pouchmag` follow the whole pouch's layout. Holstered
+  and lying guns hide their buttons by this client's settings (another player's holstered guns draw no buttons anyway).
+  Mixed loads: BACKLOG section 11 (bookkeeping, LIFO firing, refunds, HUD, MP; about 1-2 days).
+
+## navshare: chasers of an unreachable foe share one search; their repaths back off (branch agent/navshare, 2026-11-28)
+
+- **His ask**: monsters grouped together share the path search instead of each doing its own; for paths that can't reach
+  the player a backoff up to a maximum; monsters must not learn to open doors (they don't).
+- **Approach picked: (a), the island's nearest polygon, shared.** A partial search (foe unreachable) goes through the
+  walker's whole island and ends at the island's polygon nearest the foe. `chaseSearch` (vr_nav.cpp) keeps it (32 a
+  class): the island's polygons (sorted), that polygon, the foe's polygon and point, the class's `gen`. A chaser after it
+  starting on that island, same foe polygon, the foe's point within `vr_nav_repath_move` (64) and gen unchanged (4 x
+  `vr_nav_repath` at most) searches only to that polygon, aimed at its point nearest the foe: an A* that ends there
+  (~25 us) instead of exhausting the island (~170-200 us on this busy PC). Not reached (a one-way drop between): its own
+  full search (0 times in hip1m1). Why not (b) a flow field from the target: Detour has no reverse links (drops are one
+  way, costs are per polygon left), so it means a second search engine and other paths; (a) already took searches from
+  0.36 to 0.07 ms a frame. (c) corridor reuse would add little: the short search to a near polygon is a few nodes.
+- **gen** (a class's, new): bumped when refreshMovers' blocked polygons or a teleporter's open state differ from its last
+  pass (a sum), an obstacle tile is rebuilt or restored, or the mesh is made again. hip1m1's fight: ~15 bumps in 14 s.
+- **Paths: how they differ** (`vr_nav_share 2`, both searches each repath, hip1m1, 954 compared): 72% end on the same
+  polygon (684 the same path too). The rest end along the same edge: their end points 61 units apart on average
+  (max 261), the shared end nearer the foe 127 times, farther 88 (by 12 units), the same distance 48. Cause: a polygon's
+  place in a search is the middle of the edge it was first reached by, so among near-equal polygons the nearest swaps
+  with the start; every chaser of one shared island now picks the same one. They still head to the spot nearest him.
+- **Backoff** (`vr_nav_unreach_backoff_max`, cvar, 2.4 s; 0 off): the same unreachable foe polygon again, gen unchanged:
+  each wait twice the last (0.6, 1.2, 2.4 s). Ends at once (back on the plain 0.6 s interval, so never more searches
+  than without it) when gen changes, the walker is hurt, or once past the plain interval it can't see the foe (one
+  trace). A first version repathed at once on those: it searched 5% more; fixed. Gain in hip1m1: ~4% of the searches
+  (timer+mesh+sight 678 vs timer 704 in 720 frames): most chasers there can't see him, and most other repaths are
+  "off path" (pushed off their corridor: 500 of 1,230), which the shared search makes cheap instead. **Decision**: the
+  brief's ~0.5 s max is under the plain interval already (vr_nav_repath 0.6 x 0.75-1.25), so it would do nothing: 2.4 s.
+- **Gain** (PC Release, no LTO, hip1m1 fight: seed 1, 69 woken, 300 settle frames, 720 measured; profile_qc on; 3 runs
+  each interleaved; the PC was shared with other workers, so the absolute us are high and noisy):
+
+| config | searches/frame | full searches | shared | full us | shared us | search ms/frame | navsteer ms/frame | QuakeC ms/frame |
+|---|---|---|---|---|---|---|---|---|
+| off (`vr_nav_share 0`, backoff 0) | 1.71 | 1,230 | 0 | 209 | - | 0.357 (0.42/0.33/0.32) | 0.522 (0.66/0.46/0.44) | 4.26 |
+| share (backoff 0) | 1.76 | 150 | 1,117 | 172 | 27.5 | 0.078 (0.08/0.10/0.06) | 0.189 (0.19/0.23/0.15) | 3.41 |
+| share + backoff 2.4 (first version) | 1.84 | 139 | 1,189 | 148 | 22.3 | 0.065 | 0.240 (0.39/0.16/0.17) | 4.53 |
+| share + backoff 2.4 (final, 1 run) | 1.72 | 126 | 1,114 | 79 | 14.1 | 0.036 | | |
+
+  Search time a frame -78% (shared), navsteer -64%. combat_48: no partial searches (he is reachable there): 344
+  searches, 1.9-2.4 us each either way, the same fight (below). The Quest was not used (no headset run here).
+- **Balance** (`scratch/navshare_balance.py`: aglod_balance's census, vr_agrunt_test 235, 30 s, off vs on):
+
+| scene, seed | damage off/on | hits | shots | kills | game hash |
+|---|---|---|---|---|---|
+| hip1m1 7, 11, 23 | 0/0 each | 0/0 | 0/0 | 0/0 | differs (paths differ; no one reaches him in 30 s either way, as questopt2 found) |
+| combat48 7 | 2679/2679 | 323/323 | 9/9 | 13/13 | the same |
+| arena 7 | 218/218 | 30/30 | 0/0 | 0/0 | the same |
+
+  Time to reach: teleporters_test.sh chase 6/0 with the same frames on and off (45-345); arenapath_test.sh 16/0.
+- Debug: `vr_nav_sharestats [reset]` (Debug > Navmesh: "Print Chasers' Shared Searches"): searches a frame, full or
+  shared, their time, the repaths' causes (new, timer, moved, off path, mesh, hurt, sight), backed-off intervals, the
+  classes' gen; with `vr_nav_share 2` the shared-vs-own match counts. NAVMESH.md section 25.
+- Files: vr_nav.cpp (ShareIsland, NavClass gen/flagSum/share, Agent backoff fields, chaseSearch, sharestats_f, steer's
+  repath causes and backoff, refreshMovers' sum), vr_cvars.inc (vr_nav_share, vr_nav_unreach_backoff_max),
+  vr_menu_debug.inc, NAVMESH.md.
+- Open: the Quest A/B (vr_qcexec_time, both cvars); a scene where chasers of an unreachable foe later reach him (a door
+  opening mid-chase) to time the reach on/off; exactness of the end polygon could be had by choosing the island's
+  polygon by its true distance (closestPointOnPoly over the island: ~0.3 ms an island, not done).
+
+## qc2cpp: our QuakeC compiled to C++ and built into the engine, proven identical (branch agent/qc2cpp, 2026-11-28)
+
+QuakeC stays the source (the switch waits for splitscreen: docs/vr-port/QC_TO_CPP.md section 5). FTEQCC's C++ backend
+(`-cppout <dir>`, Tools/fteqcc/qcc_cpp.c + cpp.patch, the repo's fteqcc64.exe rebuilt: progs.dat byte-identical with
+and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` per QuakeC file, `qc_funcs.h`,
+`qc_table.cpp` with the progs hash and the function and field tables, `qc_sources.txt`). `QVR_QC_CPP=1 bash build.sh
+<tree>` (or `/p:QvrQcCpp=1`) generates it into build/qccpp (a build output, never committed) and links it in;
+`vr_qc_cpp 1` then runs every server QuakeC call as C++ on the VM's own memory (0, the default: the interpreter;
+`vr_qc_cpp_info`, Debug > Profiling). Normal builds are unchanged (vr_qccpp.cpp is a stub).
+- Binding: the C++ runs only for the progs it came from (sizes, the statements' and functions' hash, field and
+  function names). Fixed here: the engine's own fields come after the progs' (PR_MergeEngineFieldDefs) and builtins
+  are renumbered by name at load, so builtins' numbers are out of the hash.
+- Build: the generated files were added once per existing ClCompile metadata batch (a `%(...)` in the target's
+  ItemGroup: each file 9 times, all recompiled every build, ~15 min); now added once and extended in place, from the
+  generator's list (no stale file compiled), with stable names: a QuakeC edit recompiles its own file(s).
+- `QVR_QC_CPP_RUN=<0|1>` in the environment sets vr_qc_cpp at start (a whole test suite in C++).
+- Proof: Misc/quakevr/qc_cpp_compare.py (every QuakeC field's hash over all edicts at 3-4 checkpoints, the `profile`
+  total; real-clock fields vr_posetime and the hands' motion history mh_* left out: they differ between two
+  interpreter runs too, `--control`): e1m1, combat_48, hip1m1 (69 woken, skill 2), arena_wave6, bots_dm4, saveload
+  equal before and after merging origin/next, except saveload in C++ after the merge: 1 run of 3 equal, the other
+  two differ only in stl_light after the load (the client's light reading, clientlight; same profile total; the
+  interpreter against itself 3 of 3 equal): open, suspected client reconnect timing (QC_TO_CPP.md section 4). The run_baseline suite in C++ against 0 was not run (budget):
+  next step, e.g. `QVR_QC_CPP_RUN=1 python <kit>/scratch/refactor/run_baseline.py <tree> --groups agrunt,console,scripts
+  --jobs 2` and the same with 0.
+- Speed (PC, no LTO, low-impact runs beside his game; before next's combined instructions): QuakeC's time a frame with
+  builtins, 0/1 interleaved: hip1m1 fight 2.00 -> 1.76 ms (x1.13), combat_48 2.13 -> 1.86 ms (x1.15). Quest not
+  measured. The readable pass (QC_TO_CPP.md section 5) is where more comes from.
