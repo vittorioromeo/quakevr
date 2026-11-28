@@ -6719,3 +6719,40 @@ and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` p
 - Speed (PC, no LTO, low-impact runs beside his game; before next's combined instructions): QuakeC's time a frame with
   builtins, 0/1 interleaved: hip1m1 fight 2.00 -> 1.76 ms (x1.13), combat_48 2.13 -> 1.86 ms (x1.15). Quest not
   measured. The readable pass (QC_TO_CPP.md section 5) is where more comes from.
+
+## dualreload: flat dual wielding reloads: one gun holstered, the free hand reloads the other, each gun back in its own hand (branch agent/dualreload, 2026-11-28)
+
+His words (2026-11-28, item 13): holster one gun at a time, reload both with the new reload system, re-equip both, the hands
+preserved, always one free holster; his decision the same day: reloading needs a free hand, dual wielding holsters by itself.
+- **The sequence** (`QC/vr_flatdualreload.qc`, server-side, per player): A in the main hand, B in the off hand, both empty:
+  (1) the off hand takes B to a free holster (its own side's hip first, `VR_FlatHolster_FreeFor`); (2) the free off hand
+  reloads A by the procedural reload (unchanged: pouch, port, keys); (3) a pause for its end keys; (4) both hands at once,
+  each to its own hip: A put away, B drawn; (5) the free main hand reloads B; (6) pause; (7) the main hand draws A back.
+  One gun empty: put the other, reload, draw it back. Why this one: one trip with both hands instead of two one-handed
+  trips (shorter), each hand always works its own side (no hand crosses the body), and the main gun goes first: its keys
+  as he tuned them (not mirrored) and it is ready first if the reload is cut short. ~5.25 s for two empty shotguns.
+- **Settings**: Desktop Screen Play > Dual Reload (`vr_flat_dual_reload 1`, a rule); Tunables > Flatscreen > Procedural
+  Reload: Dual Reload: Holster Trip (`vr_flat_dual_reload_down` 0.25 s), Back Time (`_up` 0.25), Pause (`_pause` 0.3); all
+  / Reload Speed. Needs the procedural reload and the flat holsters on; a gun with no procedural reload, or the holsters
+  off: the old timed trips. A gun + any holsterable weapon (an axe) counts too (the free-hand rule).
+- **The trips**: vr_flatreload.cpp's hip trip, now also driven by `STAT_QVR_FLATRELOAD` 128 / 256 (off / main on a dual
+  trip) with the holster * 512 / * 4096 (0-5, body::Holster); no new stat or protocol change. The gun on its way doesn't
+  fire (weapons.qc); the press ends the plan.
+- **Edge cases**: no free holster (or the gun to holster too big): refused, a word and the pouch's empty knock, nothing
+  moves (an empty clip's auto start says it at most every 5 s). Interrupted (a shot or dry click before the last draw, the
+  procedural reload cancelled: punch, melee, its failsafe, a gun moved by a swap / the holster menu / a pick-up): the
+  holstered gun is drawn back into its hand if that hand is free, else stays holstered; an empty clip doesn't restart it
+  for 1.5 s or while a trigger is held. Level end: drawn back at once (SetChangeParms). Death (PlayerDie, ClientKill):
+  dropped, guns where they are. Save/load: the fields save; it goes on. While a hand holds a round the swap, the holster
+  menu and the test pick-up are refused by their own rules ("carries something").
+- **Test aids**: `vr_flat_dual_reload_test_cut N` (the step interrupted once), test impulse 96 (every holster emptied).
+- **Tests**: `Misc/quakevr/dualreload_test.sh` (check: dualreload_check.py) 32/0: matrix (shotguns, nailguns, nail pistols,
+  shotgun + nailgun; stand, run, crouch; one gun full either side) 14/0, cuts 18/0 (fire in the put, fire in the first
+  reload, cut at steps 3-7, swap, pick-up, holster menu draw / busy / drop, main menu, level change, death, save+load, no
+  free holster, setting off); every end line: each gun in a hand or a holster, the rounds the same. `mp_test.py dualreload`
+  9/0 (B remote flat: done, both full in their hands, 2 puts, B's client drew the trip). Strip: `dualreload_strip.sh`
+  (scratch/dualreload_strip.png).
+- **Open**: at the default level view the hips are below the screen (the trips read as hands dipping out of view; the strip
+  shows the reloads); VR is unchanged (a headset player holsters by hand; the reload system drives only flat hands);
+  splitscreen seats untested (state is per player entity, the client's trip state is vr_flatreload.cpp's single one, as
+  the timed trips' already is).
