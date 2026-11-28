@@ -481,7 +481,12 @@ int CL_SeatFxRepeat (void);					// inside a parse (CL_SeatFxBegin/End): the repe
 int R_ParticleCount (void);
 void R_ParticleTruncate (int n);
 clientseat_t *CL_SeatNetIfMade (int seat);	// seat 0..3's client if ever made (NULL: never used)
-void CL_SeatName (int seat, char *out, size_t size);	// the player's name for seat n: cl_name, then "<cl_name> <n+1>"
+void CL_SeatName (int seat, char *out, size_t size);	// the player's name for seat n: cl_name, then its own or "<cl_name> <n+1>"
+// splitmenu (vr/vr_seatlook.cpp): each seat's own look (name, colours, Player Appearance), in the cvars while it is current
+const char *VR_SeatLookName (int seat);		// seat 1..3's own name (NULL: none, it is "<seat 1's> <n+1>")
+const char *VR_SeatLookName1 (void);		// seat 0's name (cl_name as seat 0 has it, whichever seat is current)
+void VR_SeatLookWrite (FILE *f);			// the config's seat_look lines (Key_WriteBindings)
+void VR_SeatLookSetting (struct cvar_s *var);	// Cvar_SetQuick, a seat 1..3 current: a look setting becomes that seat's own
 void CL_SeatFrame (void);					// once a host frame: seats joining (connecting) or gone (vr_seatplay.cpp)
 void VR_SeatDropIn (int pad);				// split11: a free pad's Start or A in a running local game: it joins as the next free seat
 // Splitscreen phase 9 (vr_seatmenu.cpp): seats 2-4's own menus, drawn in their tiles; seat 1 has the full menu and the

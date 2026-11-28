@@ -7165,7 +7165,7 @@ climb in steps): his copy's move onto the server's holds is eased over 0.15 s (v
 `ropeShiftEase`), network and seats alike. Item 1 (armour left standing after a dismembering kill) was not reproduced:
 gibbed alive, corpse gibbed, killed and beheaded armoured grunts all leave no plates (or keep them on the dead body)
 in both seats and single player's path. Test: `Misc/quakevr/seat_sync_test.sh` (wounds 8/0, armour 10/0, rope 2/0).
-SPLITSCREEN.md section 38.
+SPLITSCREEN.md section 39.
 ## pouchfix: the reload suites' ammo-pouch failures were stale expectations of ammomags; arena_11 seeded (branch agent/pouchfix, 2026-11-29)
 
 Found by split24: on next reload 111/5, reload_front 31/3, reload_pouchgren 11/4, np_1 30/9. **Bisected** (built and run
@@ -7251,3 +7251,29 @@ expensive.
   `mp_test.py wpnsync` 19/0 and `wpnsync_flat` 19/0 (new: A draws B's beam; dark again when B switches off). Scenario
   `flashbeam`. Screenshots (flat seats, his review): `scratch/flashbeam_others_onoff.png` (seat 1's tile, others'
   beams on over off), `scratch/flashbeam_probe.png`.
+
+## splitmenu: splitscreen players' own messages, menu input, menu look and character (branch agent/splitmenu, 2026-11-29)
+
+His items 4, 7, 8 and 11 of 2026-11-28 (SPLITSCREEN.md section 38 has the details and "How to try it").
+
+- **4, pickup messages in every tile**: cause: one console, its notify lines (and the flat visor's log, which reads them)
+  shown in every tile whoever's client printed them. Fix: each line remembers its seats (console.c `con_seats`): a
+  seat's server print is its own; the server's broadcasts, sent to one local seat, go marked `[allseats]` (host.c) and
+  show in every tile. 16 lines kept, each tile its newest 4. Centre prints and stuffcmds were already per seat.
+- **7, the seat menu not swallowing the d-pad**: cause: flat play's keys (flashlight, quick grenade, holster menu...)
+  are polled from the seat's held keys behind `key_dest == key_game`, seat 1's. Fix: `flatplay::keyHeld` answers
+  nothing for a seat 2-4 whose menu is open (`Key_SeatDest`).
+- **8, the seat menu in Quake's brown**: cause: only M_Draw's pass turned the menus red. Fix: one look for every menu
+  (menu.c `M_BeginMenuLook`/`M_EndMenuLook`), used by seat 1's menus and the seat menus.
+- **11, customization shared**: fix: each seat's own look (vr/vr_seatlook.cpp): name, colours and every Player
+  Appearance row (Ranger Head's too; not the voice), in the cvars while the seat is current, kept and saved per seat
+  (`seat_look` lines), set from the seat menu's new Customize page or `seat N <command>`; seat 1's cvars and config
+  unchanged. (A seat 2-4 never sent its avatar calibration: splitview's fix, the same, kept at the merge.) `vr_player_plates` is a
+  per-player preference (QVR_NET_VERSION 51).
+- Tests (Release, after merging next af7961494): `vr_seat_look_test` (Misc/quakevr/seat_look_test.sh, new) 20/0;
+  seat_menu_test coop+dm 62/0; seat_bind_test 14/0; split_join_test 113/0 (its 2-coop run once had no verdict: UDP
+  port 26000 taken by another game on the machine, Sys_Error at bind; rerun clean; the new test runs with `-noudp`);
+  mp_test mp_prefs 12/0 (the preferences list grew by one).
+- Debug > Network: Splitscreen: Seat 2's Look, Seat 2 Same As Seat 1, Look Test. Checklist scene `split_coop`.
+- Open: the voice stays seat 1's (its sounds are made once); a seat's name is spelled with the d-pad (no on-screen
+  keyboard); the seat menu's Customize page draws in the stock text box (red), not the VR page's panel.

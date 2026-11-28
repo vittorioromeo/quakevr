@@ -97,6 +97,8 @@ void M_Keydown (int key, qboolean repeat);
 void M_Charinput (int key);
 void M_Mousemove (int x, int y);
 void M_DrawPanel (void);		// QVR: the current menu drawn as M_Draw does, into a menu panel's own canvas (MULTI_MENU.md)
+qboolean M_BeginMenuLook (void);	// QVR: the menus' look (the red, the text's outline) on: every menu, seat 1's and splitscreen's seat menus
+void M_EndMenuLook (qboolean was);	// QVR: ... off again (Begin's return)
 void M_RefreshBounds (void);	// QVR: the current menu's bounds laid out again (after another panel's menu was drawn)
 enum textmode_t M_TextEntry (void);
 qboolean M_WaitingForKeyBinding (void);

@@ -350,7 +350,19 @@ Writes key bindings and archived cvars to specified file
 QVR: true when written (false: not written, the old file kept)
 ===============
 */
+static qboolean Host_WriteConfigurationAsSeat1 (const char *name);
+
+// QVR: splitscreen (splitmenu, item 11): written as seat 1 always, whose cvars the config's are (a seat 2-4's own look,
+// vr_seatlook.cpp, is in the cvars only while that seat is current; its own lines follow its seat_bind lines)
 qboolean Host_WriteConfigurationToFile (const char *name)
+{
+	const int was = CL_SeatSet (0);
+	const qboolean ok = Host_WriteConfigurationAsSeat1 (name);
+	CL_SeatSet (was);
+	return ok;
+}
+
+static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
 {
 	FILE	*f;
 
@@ -550,23 +562,32 @@ void SV_BroadcastPrintf (const char *fmt, ...)
 	char		string[1024];
 	int			i;
 	qboolean	localsent = false; // QVR
+	int			localseats = 0; // QVR
 
 	va_start (argptr,fmt);
 	q_vsnprintf (string, sizeof(string), fmt, argptr);
 	va_end (argptr);
 
+	// QVR: splitscreen: the local seats share one console, so one of them is sent it; with more than one, marked as
+	// every seat's ("[allseats]": each tile shows it, Con_ServerPrint; a seat's own prints show in its tile alone)
+	for (i = 0; i < svs.maxclients; i++)
+		if (svs.clients[i].active && svs.clients[i].spawned && svs.clients[i].netconnection &&
+			NET_QSocketLocalSeat (svs.clients[i].netconnection) >= 0)
+			localseats++;
+
 	for (i = 0; i < svs.maxclients; i++)
 	{
 		if (svs.clients[i].active && svs.clients[i].spawned)
 		{
-			if (svs.clients[i].netconnection && NET_QSocketLocalSeat (svs.clients[i].netconnection) >= 0) // QVR
+			qboolean local = svs.clients[i].netconnection && NET_QSocketLocalSeat (svs.clients[i].netconnection) >= 0; // QVR
+			if (local)
 			{
 				if (localsent)
 					continue;
 				localsent = true;
 			}
 			MSG_WriteByte (&svs.clients[i].message, svc_print);
-			MSG_WriteString (&svs.clients[i].message, string);
+			MSG_WriteString (&svs.clients[i].message, local && localseats > 1 ? va ("[allseats]%s", string) : string);
 		}
 	}
 }

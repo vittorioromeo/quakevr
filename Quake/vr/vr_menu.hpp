@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "Zancle/Base/SizeT.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
@@ -147,6 +148,14 @@ void jumpToRecording();
 void openSearch();
 void search_f(); // vr_menu_search <text>
 void randomAppearance_f(); // vr_appearance_random: a random skin tone, gloves and nails (Player Appearance > Randomize)
+// Splitscreen (splitmenu, item 11): the Player Appearance page's settings (and its Ranger Head page's) for a seat's own
+// Customize page (vr_seatmenu.cpp): their count, each one's cvar, label, value as the page shows it, and a step left
+// (dir -1) or right (1) as the page's keys do. Not the voice, the ghost hands or the menu's own aids.
+[[nodiscard]] int seatLookCount();
+[[nodiscard]] struct cvar_s* seatLookCvar(int i);
+[[nodiscard]] const char* seatLookLabel(int i);
+void seatLookText(int i, char* buf, za::SizeT size);
+void seatLookChange(int i, int dir);
 void sliderStep_f(); // vr_menu_slider_step <cvar> <steps> [fine]: steps a slider as the menu's keys do (tests)
 
 // Console (the corner's button): Quake's console with a keyboard, from any menu (vr_menu_console.inc).
