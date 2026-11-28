@@ -185,7 +185,7 @@ c1 = find(g1, r"flat throw: cancelled: the main hand keeps weapon 6 \(ammo (\d+)
 check(bool(w1) and bool(c1) and w1[0].group(1) == c1[0].group(1) and not find(g1, THROWN),
       "cancel: B held, LMB: the nail gun's throw cancelled, nothing thrown, no nail (ammo %s at the wind-up, %s cancelled)" %
       (w1[0].group(1) if w1 else "?", c1[0].group(1) if c1 else "?"))
-check(bool(find(g1, r"flatthrow: the main hand's attack button \(left\) with \S+ held: throw cancelled")),
+check(bool(find(g1, r"flatthrow: the main hand's attack button \(left\) with .+ held: throw cancelled")),
       "cancel: the client sent the cancel for the main hand's left button")
 t2 = find(g2, THROWN)
 check(bool(w1) and bool(w2) and w2[0].group(1) == w1[0].group(1) and bool(t2) and t2[0].group(1) == "thrown_weapon",

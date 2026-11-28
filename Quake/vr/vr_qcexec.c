@@ -171,6 +171,22 @@ static inline int QCExec_Leave (qcvm_t *vm)
 }
 #undef QX_FAST_OK
 
+// The C++ QuakeC's calls and returns (vr_qccpp.cpp, qccpp/qccpp_rt.h): the same entry, exit and builtin call.
+void QCCpp_EnterFn (qcvm_t *vm, int fnum)
+{
+	QCExec_Enter (vm, vm->functions + fnum);
+}
+
+void QCCpp_LeaveFn (qcvm_t *vm)
+{
+	QCExec_Leave (vm);
+}
+
+void QCCpp_BuiltinFn (dfunction_t *f)
+{
+	QCExec_Builtin (f);
+}
+
 // vr_qcexec_stats (qcconv 2026-11-28): the server VM's dynamic opcode counts, the counts of each pair and triple of
 // opcodes run one after the other at consecutive statements (the candidates for a combined instruction: a fused pair
 // runs only when control falls through), and the calls (QuakeC, builtins by number, by argument count). While on, the
@@ -312,6 +328,10 @@ static void QCExec_Fuse (qcvm_t *vm)
 static qboolean QCExec_Run (func_t fnum)
 {
 	const int mode = qcexec_force >= 0 ? qcexec_force : (int)vr_qcexec.value;
+	// vr_qc_cpp 1: the C++ QuakeC ran it (vr_qccpp.cpp); not while vr_qcexec_stats counts (the C++ has no opcodes
+	// to count: the stats loop below runs the same QuakeC, statement for statement, qc_cpp_compare.py)
+	if (qcexec_force < 0 && !(qcstats.on && qcvm == &sv.qcvm) && VR_QCCpp_Run (fnum))
+		return true;
 	if (mode <= 0)
 		return false;
 	if (qcstats.on && qcvm == &sv.qcvm)
@@ -610,6 +630,9 @@ static void QCExec_Stats_f (void)
 		if (sv.active && !sv.qcvm.qx_fused)
 			QCExec_Fuse (&sv.qcvm);
 		qcstats.on = 1;
+		if (vr_qc_cpp.value >= 1.f)
+			Con_Printf ("vr_qcexec_stats: the interpreter runs the server QuakeC until \"stop\" (the C++ QuakeC has no "
+				"opcodes; its own measures: vr_qcexec_time, vr_qcprofile/profile_qc, profile)\n");
 	}
 	else if (!strcmp (what, "stop"))
 		qcstats.on = 0;
@@ -639,6 +662,7 @@ void VR_QCExec_Init (void)
 	Cvar_RegisterVariable (&vr_qcexec_fuse);
 	QCExec_FuseInit ();
 	Cvar_RegisterVariable (&vr_qcexec);
+	VR_QCCpp_Init (); // vr_qc_cpp
 	Cmd_AddCommand ("vr_qcexec_bench", QCExec_Bench_f);
 	Cmd_AddCommand ("vr_qcexec_run", QCExec_Run_f);
 	Cmd_AddCommand ("vr_qcexec_time", QCExec_Time_f);

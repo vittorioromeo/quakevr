@@ -2811,7 +2811,7 @@ void(entity m, entity p, float xStagger) VR_Parry_InterruptFor =
     {
         return;
     }
-    float stagger = xStagger;
+    float stagger = xStagger / VR_Attr_Mult(m, VR_ATTR_ST_RECOVER); // (an elite back sooner: vr_elite_recover)
     float ragdollOk = !vr_parry_noragdoll; // (parry balance's flinch: VR_Parry_Interrupt)
     m.vr_parry_stagger_until = time + stagger;
     vr_parry_last_stagger = stagger;

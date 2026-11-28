@@ -229,7 +229,7 @@ check $([ "${1%%:*}" -gt "${2%%:*}" ] && [ "${2%%:*}" = "${3%%:*}" ] \
 run mouseleft flat "$P; vr_flat_reload 0; vr_flatplay_debug 1; impulse 154; wait10; $(KEY 3); vr_flathud_report; wait2; $REP; $(KEY mouse1 30); $REP; $(KEY mouse2 10); $REP" "^(flathud: (pools|left hand|right hand)|flatsight: ironsight|flat swap:|flatplay: 3)"
 ml=$(pools mouseleft); set -- $ml
 check $(grep -qa "^flat swap: main hand 4 -> 0, off hand 0 -> 4" "$S/mouseleft.log" && grep -qa "^flathud: left hand: weapon 4 shown 1" "$S/mouseleft.log" \
-        && grep -qa "^flatplay: 3: swap hands" "$S/mouseleft.log" && echo 1 || echo 0) \
+        && grep -qaE "^flatplay: 3( [A-Z_]+)?: swap hands" "$S/mouseleft.log" && echo 1 || echo 0) \
     "Q swaps the hands: the shotgun from the right hand to the left ($(grep -a '^flat swap:' "$S/mouseleft.log" | head -1))"
 check $([ "${2%%:*}" -gt "${3%%:*}" ] && [ "${3%%:*}" = "${4%%:*}" ] && grep -qa "ironsight on (right mouse button (held))" "$S/mouseleft.log" && echo 1 || echo 0) \
     "mouse, one weapon in the left hand: LMB still fires it, RMB still aims (shells:nails $ml)"
@@ -245,10 +245,17 @@ check $([ "$(grep -a '^flatsight: ironsight' "$S/mousetoggle.log" | sed 's/ (.*/
 
 # 9. 3's key is vr_flat_key_swap's: set to x, 3 does nothing and X swaps. In the headset the impulse is refused.
 run swapkey flat "$P; vr_flatplay_debug 1; vr_flat_key_swap x; impulse 154; wait10; $(KEY 3); wait10; $(KEY x); wait10; vr_flat_key_swap 3" "^(flat swap:|flatplay: [3x]:)"
-check $([ "$(grep -ac '^flat swap:' "$S/swapkey.log")" = 1 ] && grep -qa "^flatplay: x: swap hands" "$S/swapkey.log" && ! grep -qa "^flatplay: 3:" "$S/swapkey.log" && echo 1 || echo 0) \
+check $([ "$(grep -ac '^flat swap:' "$S/swapkey.log")" = 1 ] && grep -qa "^flatplay: x: swap hands" "$S/swapkey.log" && ! grep -qa "^flatplay: 3[ :]" "$S/swapkey.log" && echo 1 || echo 0) \
     "swap key: vr_flat_key_swap x -- 3 does nothing, X swaps ($(grep -a '^flat swap:\|^flatplay: [3x]:' "$S/swapkey.log" | tr '\n' ';'))"
 run swapvr vr "$P; impulse 154; wait10; impulse 48; wait10; $(KEY 3)" "^flat swap:"
 check $(! grep -qa "^flat swap:" "$S/swapvr.log" && echo 1 || echo 0) "swap in the headset: impulse 48 and Q do nothing"
+
+# 9b. (flatmenu4, his words 2026-11-28: "Now that TAB opens the inventory, consider a better default use for the MMB button")
+# MMB is the quick punch's (vr_flat_key_punch "v mouse3 RTHUMB"); the holster menu keeps TAB and the pad's (not MMB).
+run mmb flat "$P; vr_flat_holsters 1; vr_flatplay_debug 1; vr_flat_key_punch; vr_flat_key_holster_menu; $(KEY mouse3 4); wait20" "^(flatplay: (main|off) punch|\"vr_flat_key_(punch|holster_menu)\"|flat holsters: the menu opens)"
+check $(grep -qa '"vr_flat_key_punch" is "v mouse3 RTHUMB"' "$S/mmb.log" && grep -qa '"vr_flat_key_holster_menu" is "TAB LTHUMB"' "$S/mmb.log" \
+        && grep -qaE "^flatplay: (main|off) punch \(V\)" "$S/mmb.log" && ! grep -qa "the menu opens" "$S/mmb.log" && echo 1 || echo 0) \
+    "MMB: the defaults (punch \"v mouse3 RTHUMB\", holster menu \"TAB LTHUMB\"); MMB punches, the menu stays shut ($(grep -a '^flatplay: .*punch' "$S/mmb.log" | head -1))"
 
 # 10. Z: bullet time as the gadget's tap starts it (vr_bullettime.cpp keyPress: its bounce guard, the meter, the
 # cooldown). A second press 3 frames on is the bounce (ignored); one past vr_bullettime_trigger_cooldown stops it.

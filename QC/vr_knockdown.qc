@@ -42,13 +42,15 @@
 // time, or xFor after the last if that has passed. Not once its get-up began, nor a staggering one, nor a corpse.
 // Its monster group's toughness (Combat > Monster Groups, "Toughness"; the Mini Bosses' and Elite Knights' below 1):
 // every chance to knock `m` down times this (a sure knockdown too: by this chance), and its time down times this.
+// An elite (vr_attrs.qc; Tunables > Armed Humanoids > Elite): every chance divided by its steadiness (vr_elite_steady),
+// its time down by its get-up (vr_elite_getup). Exactly the group's without an attribute.
 float(entity m) VR_KD_Scale =
 {
-    return max(0, monstergroupget(m, MGP_KDSCALE));
+    return max(0, monstergroupget(m, MGP_KDSCALE)) / VR_Attr_Mult(m, VR_ATTR_ST_STEADY);
 };
 float(entity m) VR_KD_DownScale =
 {
-    return max(0.05, monstergroupget(m, MGP_DOWNTIME));
+    return max(0.05, monstergroupget(m, MGP_DOWNTIME)) / VR_Attr_Mult(m, VR_ATTR_ST_GETUP);
 };
 // A sure knockdown (over a ledge, unaware, from behind) of `m` still is: by its group's Knockdown Chance below 1.
 float(entity m) VR_KD_SureRoll =
@@ -118,8 +120,9 @@ void(float xChanceH, float xLastA, float xFirstA, float xLastB, float xFirstB) V
 
 float() VR_Knockdown_Interval =
 {
-    // (self the monster getting up: times its monster group's Get-Up Speed.)
-    return 0.1 / min(10, max(0.1, cvar_hget(cvarh_vr_knockdown_getup_speed) * max(0.1, monstergroupget(self, MGP_GETUP))));
+    // (self the monster getting up: times its monster group's Get-Up Speed, and an elite's vr_elite_getup.)
+    return 0.1 / min(10, max(0.1, cvar_hget(cvarh_vr_knockdown_getup_speed) * max(0.1, monstergroupget(self, MGP_GETUP)) *
+                                      VR_Attr_Mult(self, VR_ATTR_ST_GETUP)));
 };
 
 // Its body gone (a dead one's, or one killed to make room): as a corpse is removed.
@@ -598,6 +601,13 @@ float(entity e) VR_Knockdown_Start =
         e.vr_knockdown = 0;
         e.solid = oldSolid;
         return FALSE;
+    }
+    // (An elite's ragdoll: its staggers paced by vr_elite_recover, its get-up's rise by vr_elite_getup. None: as before.)
+    float pace = VR_Attr_Mult(e, VR_ATTR_ST_RECOVER);
+    float rise = VR_Attr_Mult(e, VR_ATTR_ST_GETUP);
+    if(pace != 1 || rise != 1)
+    {
+        ragdollpace(e, pace, rise);
     }
     float lo = max(0, cvar_hget(cvarh_vr_knockdown_time_min)) * VR_KD_DownScale(e);
     float hi = max(lo, cvar_hget(cvarh_vr_knockdown_time_max) * VR_KD_DownScale(e));

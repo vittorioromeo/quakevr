@@ -24,9 +24,13 @@ void() VR_MagHolster_EncodeParms;
 void() VR_MagHolster_DecodeParms;
 
 void(entity p) VR_Embed_LevelEnd; // (vr_embedhold.qc)
+void() VR_FlatDual_LevelEnd; // (vr_flatdualreload.qc)
+void() VR_FlatDual_Clear;
+void() VR_FlatDual_Die;
 
 void() SetChangeParms =
 {
+    VR_FlatDual_LevelEnd(); // (flat-screen play's dual reload under way: the holstered gun back in its hand first)
     if(AD_SetChangeParms()) return; // AD support: AD's level state (parm57..72), an exit's inventory reset (vr_ad_bridge.qc)
     VR_Embed_LevelEnd(self); // (a blade held in a body: back in the hand, vr_embedhold.qc)
     MG3_EncodeParms(); // (Dawn of the Machine's upgrades: kept even by the SetNewParms below, vr_mg3_defs.qc)
@@ -950,6 +954,7 @@ void() ClientKill =
     if(MGH_Active()) { self.health=0; PlayerDie(); return; }
     if((intermission_running)&&((coop)||(deathmatch)))  // not allowed during intermission
         return;
+    VR_FlatDual_Die(); // QVR: a flat-screen dual reload under way dropped (set_suicide_frame never calls PlayerDie)
 
     entity vSphere;
 
@@ -1379,6 +1384,7 @@ void() PutClientInServer =
     VR_Head_StopFlies(self); // QVR: flies round a gibbed player's head don't follow it back to life
     self.vr_deathdoll_body = world; // QVR: alive again, his ragdoll body only a body (vr_deathdoll.qc); the others see him
     self.vr_spawn_wait = 0; // QVR: (B13) no deathmatch respawn waiting
+    VR_FlatDual_Clear(); // QVR: a dual reload cut short by death dropped (vr_flatdualreload.qc)
 
     self.classname = "player";
     self.health = 100;

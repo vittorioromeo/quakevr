@@ -154,6 +154,14 @@ void keepRecoil(glm::vec3& pos, glm::vec3& angles);
 // The stance (vr_flat_stance). How far the free hand `h` is drawn on the held long gun's two-handed hotspot, 0..1: the view
 // draws it there with the pose a helping hand has there (no grip: twohand::drawnTransition). 0 in a headset.
 [[nodiscard]] float lookShare(int h);
+// flatfix4: the stance's look will draw the free hand `h` on the gun's hotspot (wanted for it, no grip's pin taking it): a
+// procedural reload's return then holds the hand and lets the look carry it (flatprocreload::returnShare).
+[[nodiscard]] bool lookTakes(int h);
+// flatfix4: a grip a pose carries the free hand `h` to (the launchers', vr_flatsight.cpp carryToGrip), whatever holds it off
+// for now (a round still in the hand): a procedural reload's return goes straight to the pinned grip (the pin all on).
+[[nodiscard]] bool pinTakes(int h);
+// The grip's point that pin takes the free hand `h` to, as this frame's pose has it; false for none.
+[[nodiscard]] bool pinPoint(int h, glm::vec3& out);
 
 // How far the free hand `h` is pinned on the held weapon's two-handed grip (pinToGrip: its pose put there), 0..1. 0 in a
 // headset.

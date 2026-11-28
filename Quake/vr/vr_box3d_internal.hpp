@@ -410,6 +410,7 @@ struct RagdollBodies
     // Its active drive's forces this frame (N, world; ragactive::Parts::force), given again for the step's later pieces
     // (liftAgain), only in the frame they were set (`driveForceAt`, the server's time).
     za::Array<glm::vec3, ragdoll::maxBones> driveForce{};
+    za::Array<glm::vec3, ragdoll::maxBones> driveTorque{}; // (... and torques: N m, world; ragactive::Parts::torque)
     double driveForceAt{-1.0};
     // A shove's knockdown (ragdollShove; ROUND21.md, "A shove's knockdown: travel and a quarter turn"): driven each frame
     // (driveShove) while `on`, its travel apart from its turn.
@@ -444,6 +445,8 @@ struct RagdollBodies
     za::Array<b3JointId, ragdoll::maxBones> joints{};
     float jointFriction{0.f}, jointStiffness{0.f};
     double staggerStuck{-1.0}; // a recovered stagger with no room to stand since (it falls after a while)
+    float staggerPace{1.f};    // an elite's (QC ragdollpace): its staggers this much quicker (StaggerInfo::pace)
+    float risePace{1.f};       // ... and its get-up's rise
     // Its get-up as its body rises (ragdollGetUp): the frame the QC chose (1, 2), where it will stand, its yaw (rad).
     int riseWhich{0};
     glm::vec3 riseSpot{0.f};

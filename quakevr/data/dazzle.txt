@@ -2,9 +2,10 @@
 // written by the Dazzle Studio, vr_dazzlestudio). Laid on the base pose (QC VR_AGP_Shield); a field left out is zero,
 // all zero is the base pose exactly. `<kind> <single|dual> <field> <values>`: kinds grunt enforcer knight deathknight
 // deathguard crossbowknight; single: one weapon (or none), dual: two (vr_agrunt_dazzle_dual's shield). Fields:
-// hand (the shielding hand moved: forward, left, up in its body, units), hand_turn (two weapons: the left one turned
-// in that hand, pitch yaw roll degrees), elbow (added to its elbow's way '0.3 1 -0.45'), twist (degrees: the elbow
-// turned about the shoulder-to-hand line), gun (the gun hand moved away while it shields: forward, left, up).
+// hand (the shielding hand moved: forward, left, up in its body, units), hand_turn (the shielding hand turned, pitch
+// yaw roll degrees: one weapon its bare hand at the wrist, two the left weapon in that hand), elbow (added to its
+// elbow's way '0.3 1 -0.45'), twist (degrees: the elbow turned about the shoulder-to-hand line), gun (the gun hand
+// moved away while it shields: forward, left, up), gun_turn (the gun hand turned about its grip, pitch yaw roll).
 grunt single hand 0.164195 -6.02792 2.40096
 grunt single elbow 0 0 0.849365
 grunt single gun 1.00386 8.01585 0

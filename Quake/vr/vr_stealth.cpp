@@ -191,7 +191,10 @@ float lightAt(const glm::vec3& point)
         ownLight = {lightNow(point), cl.time, cl.worldmodel};
         return ownLight.light;
     }
-    if(ownLight.world != cl.worldmodel || cl.time >= ownLight.at + 0.1 || cl.time < ownLight.at)
+    // At each tenth of a second of cl.time (the light styles' own steps, R_AnimateLight), not a tenth after the last
+    // reading: the first reading after a connect or a load falls on whichever frame the signon ends, and with "a
+    // tenth after the last" every reading after it kept that frame's phase (qc2cpp3: saveload's .stl_light apart).
+    if(ownLight.world != cl.worldmodel || cl.time < ownLight.at || glm::floor(cl.time * 10.0) != glm::floor(ownLight.at * 10.0))
     {
         ownLight = {lightNow(point), cl.time, cl.worldmodel};
     }

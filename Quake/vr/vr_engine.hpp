@@ -26,6 +26,7 @@ extern cvar_t sv_gravity;							// sv_phys.c
 extern cvar_t sv_maxvelocity;						// sv_phys.c
 extern cvar_t sv_friction, sv_stopspeed, sv_nostep;	// sv_phys.c (vr_predict.cpp: the walk's rules)
 extern cvar_t sv_edgefriction, sv_accelerate, sv_maxspeed; // sv_user.c
+extern cvar_t gl_overbright_models; // gl_rmain.c (vr_humlook.cpp: the light a model is drawn in, the shader doubling it)
 extern kbutton_t in_forward, in_back, in_moveright, in_moveleft, in_up, in_down; // cl_input.c: the move buttons, so a tool reads the same +forward a hand presses (vr_weaponstudio.cpp's flown camera)
 extern kbutton_t in_jump, in_left, in_right, in_lookdown; // cl_input.c: the jump and the keyboard turn and look (vr_flycam.cpp: the fly camera's up, its test's turn)
 int ED_FindFieldOffset (const char *name);			// pr_edict.c
@@ -64,6 +65,7 @@ extern za::SizeT gl_bmodel_vbo_size;					// r_brush.c: its size in bytes (glvert
 extern int gl_bmodel_litcmd_first;					// r_brush.c: the world's lit commands (C4v; -1 none)
 extern gltexture_t* lightmap_texture;				// r_brush.c: the map's lightmaps
 extern vec3_t lightcolor;							// gl_rlight.c: R_LightPoint's light (vr_coil.cpp)
+void R_SetupAliasLighting (entity_t *e);			// r_alias.c: a model's light into lightcolor (vr_humlook.cpp's glowtest, undrawn)
 extern gltexture_t* lux_texture;					// r_brush.c: the map's light directions (deluxemaps), or NULL
 extern gltexture_t* char_texture;					// gl_draw.c
 extern char com_gamenames[];						// common.c
