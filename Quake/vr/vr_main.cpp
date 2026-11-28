@@ -157,6 +157,7 @@
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
 #include "vr_voicechat.hpp"
+#include "vr_coopmarkers.hpp"
 #include "vr_detail.hpp"
 #include "vr_worldarrays.hpp"
 #include "vr_extmaps.hpp"
@@ -2761,6 +2762,7 @@ extern "C" void VR_BeginFrame()
             QVR_TRACY_SCOPE(zoneNotesTips, "texts: notes, tips, highlights");
             voicenotes::frame(); // after the clear: its indicator is queued anew each frame
             voicechat::frame();  // (multiplayer: capture, play-out, the talking indicators, B10v)
+            coopmarkers::frame(); // the other players' markers in a headset (vr_coop_markers); its test
             msgtokens::frame();  // vr_msgtokens_test's run (before the tips queue their texts)
             tips::frame();       // a tip due, the one showing (vr_tips)
             highlights::frame(); // the game's clock against realtime, a multi-kill's end

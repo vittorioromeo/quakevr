@@ -4813,6 +4813,14 @@ QVR_CYCLE(vr_hud_mode, "HUD",
 QVR_CYCLE(vr_crosshair, "Crosshair",
     "A mark where your gun aims: a dot, or a laser beam from the muzzle.",
     {0.f, "Off"}, {1.f, "Dot"}, {2.f, "Laser"}, {3.f, "Soft laser"})
+QVR_CYCLE(vr_coop_markers, "Player Markers",
+    "Co-op (splitscreen or online; never deathmatch): each other player's name and distance in his colour over him, "
+    "and an arrow at the edge of your view toward a player out of view.",
+    {1.f, "On"}, {0.f, "Off"})
+QVR_CYCLE(vr_coop_markers_hidden, "Players Behind Walls",
+    "A player in front of you but behind a wall: his marker dimmed where he is, or an arrow at the edge of your view "
+    "as for a player out of view.",
+    {1.f, "Dimmed Marker"}, {0.f, "Edge Arrow"})
 
 // vr_menu_settings.inc: pageVrsSound
 QVR_SLIDER_BYNAME(volume, "Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The game's sounds.")
