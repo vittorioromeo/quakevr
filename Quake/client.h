@@ -257,6 +257,12 @@ typedef struct
 	float		zoomdir;
 
 	qboolean	forceunderwater;	// force underwater warping/sound distortion even when camera is not submerged (e.g. alk1.2 liquidbrush)
+
+	// QVR: the other players' places as the server last sent them (QVR_SVC_PLAYERPOS: vr/vr_coopmarkers.cpp), for the
+	// player markers of players out of this client's sight; qvr_playerpos_time: cl.mtime[0] when read (0: none)
+	vec3_t		qvr_playerpos[MAX_SCOREBOARD];
+	double		qvr_playerpos_time[MAX_SCOREBOARD];
+	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
 } client_state_t;
 
 

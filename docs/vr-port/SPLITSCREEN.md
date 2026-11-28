@@ -1636,3 +1636,41 @@ rendered". "12. A visor-styled line separating the various sub-screens in the la
   difference) and not smeared (the rows' detail: 3.9 against seat 1's 3.8; the old code 0.6); the four layouts: their
   shared edges lined (1, 1, 2, 4) and the line's pixel read back in the visor's line colour; screenshots of the gate
   from each seat and of each layout (scratch/splitview_shots.png). 28/0; on the original code the gate checks fail.
+
+## 37. Coopmarkers (2026-11-29): the other players' markers (his item 14)
+
+His words (words_1128d.md, item 14): "Coloured indicators with a small arrow, the player's name, and the distance in units,
+appearing in screen-space on top of other players if they are currently visible, or pointing at the edge towards the
+location of the player if they are not in current vision would be great to help players see each other. Make it an
+option, enabled by default in coop, also multiplayer coop."
+
+### How to try it (for him)
+
+1. Splitscreen: start a coop game (Multiplayer > Splitscreen), join with a second pad. In each tile, over the other
+   player: a small arrow down to him, his name and his distance ("201u") in his colour (a grey shirt, as every seat's
+   by default: a colour by slot, red, green, blue, yellow...). Walk behind a wall: his marker dimmed where he is. Turn
+   away: an arrow at the tile's edge pointing toward him, his name and distance beside it. Four pads: each tile three.
+2. Online coop: the same for the other players, in a headset too: the marker over the eye's image (never in a wall), at
+   most 2.5 m away and as large at any distance; out of a 28 degree cone round where you look, the arrow on that cone's
+   edge.
+3. VR Settings > HUD, Haptics and Sound: Player Markers (On/Off, `vr_coop_markers`, on), Players Behind Walls (Dimmed
+   Marker / Edge Arrow, `vr_coop_markers_hidden`, dimmed). Never in deathmatch (the server sends no places there and the
+   client draws none). Size and the headset's cone and distance: Debug > Tunables > HUD and Menus > Player Markers.
+   Debug > Network: Player Markers Report (`vr_coop_markers_report`).
+
+### What changed
+
+- `Quake/vr/vr_coopmarkers.cpp` (new): one placement for both modes (`place`: the view's frame and field, flat's fov or
+  the headset's cone), `collect` (each other player in `cl.scores`: his entity while the server sends it, else his place
+  as the server last sent it; the line of sight through the world's hull 0 to his eyes or his middle), the flat 2D pass
+  (`VR_CoopMarkersDraw`, in `SCR_DrawSeatHud` per tile and in the one-view HUD; not in a headset), the headset's
+  (`frame`, over the eye's image: text3d's overlay, which got a text tint and `queueOverlayShape` for the arrows).
+- The places: new `QVR_SVC_PLAYERPOS` (60), written in `SV_SendClientDatagram` (`VR_WritePlayerPositions`) to every
+  client (the seats' loopback ones too) `vr_coop_markers_sendhz` (10) a second, never in deathmatch; read into
+  `cl.qvr_playerpos` (client_state_t: each seat's own, cleared with each map).
+- Seat state: `drawn[]` (each seat's last markers, by seat) and the server's `sentAt[]` marked seat-shared.
+- Test: `Misc/quakevr/coopmarkers_test.sh` (`vr_coop_markers_test [vr]`): flat 26/0 (seen, behind a wall, hidden 0's
+  edge arrow, behind him, the server's places, off, the client's and the server's deathmatch gates, the 4-seat grid
+  with three colours), headset 18/0 (seat 2 joined headless). Pictures `scratch/coopmarkers_flat.png`, `_vr.png`.
+  seat_render_test.sh 369/0 (it now runs with `-noudp`, as coopmarkers_test.sh: a parallel game holding port 26000
+  ended its runs with "Unable to bind").

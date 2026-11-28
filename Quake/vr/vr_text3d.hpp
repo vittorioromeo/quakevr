@@ -81,8 +81,14 @@ struct OverlayBar
 // white on a dark backing), centred: a notice that nothing in the scene may hide (the motion recorder's).
 // Each line is centred: lines of one length line up as a table. `bars` are drawn over the backing (of opacity
 // `backing`), under the text.
+// `tint`: the text in this colour (0..1) instead of white (the player markers' names: vr_coopmarkers.cpp).
 void queueOverlay(za::StringView text, const glm::vec3& pos, const glm::vec3& angles, float scale,
-    za::Span<const OverlayBar> bars = {}, float backing = 0.55f);
+    za::Span<const OverlayBar> bars = {}, float backing = 0.55f, const glm::vec3* tint = nullptr);
+
+// A filled four-cornered shape (corners in order round it; a triangle repeats one) over the eye's image with the
+// overlay texts (drawOverlay: not depth tested, blended by color's alpha): the player markers' arrows.
+void queueOverlayShape(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& d,
+    const glm::vec4& color);
 
 // A tip's screen over the eye's image (vr_tips.cpp; drawOverlay: not depth tested): `text` on a CRT screen as the map
 // boards' (vr_worldtext_crt: its own image, the phosphor colour, the face, the bezel and the soft glow), centred on
