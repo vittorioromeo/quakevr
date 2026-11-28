@@ -6640,3 +6640,42 @@ His words (kit `scratch/fb1127n/words_1128b.md` item 18; his decision 11-28: mix
 - Open: the Quest A/B (vr_qcexec_time, both cvars); a scene where chasers of an unreachable foe later reach him (a door
   opening mid-chase) to time the reach on/off; exactness of the end polygon could be had by choosing the island's
   polygon by its true distance (closestPointOnPoly over the island: ~0.3 ms an island, not done).
+
+## elite3: elites recover faster, get up faster, resist the active ragdoll; the elite marker configurable and lighting-aware (branch agent/elite3, 2026-11-28)
+
+His words (words_1128c items 6, 7): elites should recover faster from a stagger, get up faster from the active ragdoll,
+resist becoming one a little more; the elite glow configurable, too strong in dark areas: dynamic by the lighting, with
+a tunable for how much.
+- **Three new elite factors** (`VR_ATTR_ST_RECOVER`, `_GETUP`, `_STEADY` in vr_attrs_defs.qc; Tunables > Armed Humanoids >
+  Elite; server-side QC, so MP and splitscreen as the host runs them; exactly 1 without an attribute):
+  - `vr_elite_recover` 1.4 "Stagger Recovery": a ragdoll stagger paced (engine `StaggerInfo::pace` through QC
+    `ragdollpace`, `ragdollstagger`'s `sure` 4 since the builtins' table is full; set in VR_Knockdown_Start for every
+    stagger of that ragdoll): its time / pace, its first speed and its top's push / pace (carry / pace^2), its settle
+    time / pace, and it may settle mid-step with lean up to 12 x pace deg and speed under 1 x pace m/s (measured: a
+    shorter carry left it leaning 15-20 deg, stepping on past its settle otherwise). A parry's stagger time and a hit
+    stagger's no-ragdoll pain pause divided by it. Not a backpedal over a ledge.
+  - `vr_elite_getup` 1.4 "Get-Up Speed": VR_KD_DownScale / it (time down, kept-down times), VR_Knockdown_Interval x it
+    (old-style get-up frames), the engine rise's fps x it and its prep / it (`RagdollBodies::risePace`).
+  - `vr_elite_steady` 1.3 "Knockdown Resistance": VR_KD_Scale / it (every knockdown chance: shoves, hit staggers,
+    ledges, the surprise roll, the ragdoll triggers) and a thrown body's strike / it (VR_KdTrig_BodyHit: so it needs a
+    harder hit to reach the ragknock stagger tier at all).
+- **The marker** (vr_humlook.cpp eliteGlow): `vr_elite_glow_on` 1, colour `vr_elite_glow_r/_g/_b` 1 0.72 0.25 (gold, as
+  before), `vr_elite_glow_width` 1 (rim power 2 / width: 1 the old fresnel squared), strength and fill as before. The
+  instance's `Elite.w` now packs the rim's power in halves (whole part 1..16, small for a half float) and half the fill
+  (fraction); the shader decodes it (ModelRimReflect: one floor and a pow per elite fragment more), lit when w > 0.
+- **Light-aware**: `vr_elite_glow_light_adapt` 0.7, `_light_ref` 0.6, `_light_floor` 0.3: per instance on the CPU
+  (VR_AliasInstance passes R_AliasLightFinish's `lightcolor`; with per-pixel dynamic lights those are summed at its
+  origin too, the frame's few lights): level = its light's luminance (overbright doubled; 1 = a lightmap's 128), share =
+  min(1, level / ref), strength x max(1 - adapt x (1 - share), floor). No extra pass; the frame cache keeps it as before.
+- **Debug**: `vr_humlook_info` prints each client elite's marker rim, fill and "drawn xS in light L"; `vr_humlook_glowtest`
+  prints the drawn elites' mean share and sets `vr_test_humlook_glow_share`; `vr_knockdown_debug 1` prints
+  `ragdoll N paced`.
+- **Tests**: `vr_agrunt_test 238` (QC/vr_elite3_test.qc, vrtesthall) 8/0: chances x0.769, time down x0.714, a thrown body
+  at strike 0.40 staggers the ordinary grunt and not the elite, a parry's 1 s stagger 0.714 s; stagger to back on its feet
+  ordinary 1.51 s, elite 1.01 s (x0.67); get-up due 1.55 / 1.11 s (time down fixed 1.5 s), get-up to standing 1.85 /
+  1.37 s (x0.74), down to standing 3.39 / 2.48 s. `vr_agrunt_test 234` 5/0 with a new dim check: the marker x1.00 lit
+  (light 1.58), x0.33 in the dimmed hall (light 0.02), x1.00 both at adapt 0; screenshots scratch/elite3_before.png
+  (adapt 0) and scratch/elite3_after.png (plain lit, armoured lit, dim). mp_test suite --only mp_elite 10/0.
+- Files: vr_attrs*.qc, vr_knockdown.qc, vr_kdtrig.qc, vr_hitstagger.qc, combat.qc, builtins.qc; vr_ragactive.*,
+  vr_box3d_knockdown.cpp, vr_box3d*.hpp, vr_builtins_ragdoll.inc; vr_humlook.*, vr_render.cpp, vr_glsl_alias.h,
+  vr_engine.hpp (gl_overbright_models), vr_tunables*.inc, vr_cvars.inc.
