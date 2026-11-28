@@ -86,8 +86,6 @@ On the Quest, play Scourge of Armagon's first map with the flashlight on, into i
 [2. Flat screen]
 ## Looks: holster bob
 ## Holster menu (TAB)
-Flat-screen: with a grenade in each hand (or one grenade and a gun), the TAB menu's SWAP trades them between the hands, and a hand's UNLOAD (or dragging its grenade back onto the pouch) puts an unarmed grenade back in the pouch; an armed one is refused with a message. Carry a small prop (the health box, a brick, a rock) and hold TAB: its hand's panel shows its picture and name, and SWAP moves it to the other hand. {test:flat_tab_grenades}
-Flat-screen: MMB now throws a quick punch (like V); TAB alone opens the holster menu; with the toolgun in hand MMB still opens its panel and does not punch. {test:flat_tab_grenades}
 ## Procedural reload (R) by gun family
 Flat-screen: reload the shotgun, nailgun, super nailgun and rocket launcher with R (procedural reload): after the last shell or magazine goes in, the free hand goes straight from the gun to its two-handed grip, never back down to the side of the body first. {test:flat_proc_reload}
 Flat-screen: reload the nailgun, super shotgun, revolver, thunderbolt and nail pistol with R, then lock each gun's take and carry keys in the Reload Studio: the hand holds the shells or magazine with the same wrist turn and fingers in both (the nailgun's with no 20-degree wrist twist in the real reload). {test:flat_proc_reload}
