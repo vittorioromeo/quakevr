@@ -3035,6 +3035,15 @@ QVR_TUNABLE(vr_agrunt_ragfire_held, "1") // 1: it fires held in your hands too (
 QVR_TUNABLE(vr_agrunt_ragfire_wrist, "1") // 1: its gun hand's wrist turns the gun onto its target too, at the arm's strength (ragfire2; the rigs with a hand bone); 0 the arm's reach alone (before)
 QVR_TUNABLE(vr_agrunt_ragfire_torso, "0.6") // its torso's strength turning it towards its target while it aims lying (0..1; ragfire3: on its back a crunch, its chest off the floor; on its side a twist; on its front an arch); 0 none
 QVR_TUNABLE(vr_agrunt_ragfire_lift, "35") // degrees: ... its torso bends or twists towards its target by at most this (shared over its spine's bones; their ranges clamp it)
+QVR_TUNABLE(vr_raggoals, "1") // 1: an aiming ragdoll's gun, torso and head are goals (raggoals, RAGDOLL_GOALS.md: the gun at you above its shoulder in vr_raggoals_gun_time, its torso turned vr_raggoals_torso_angle in vr_raggoals_torso_time, its head facing you in vr_raggoals_head_time); 0 ragfire2/3's own drives
+QVR_TUNABLE(vr_raggoals_gun_time, "0.75") // s: the gun goal's time (its hand and line on their min-jerk path to you)
+QVR_TUNABLE(vr_raggoals_gun_lift, "0.12") // m: the gun goal's hand this far above its shoulder's line to you (his "a bit above shoulder length")
+QVR_TUNABLE(vr_raggoals_torso_time, "1") // s: the torso goal's time
+QVR_TUNABLE(vr_raggoals_torso_angle, "45") // degrees: the torso goal's most bend and twist towards you (lying; its joints' ranges clamp it)
+QVR_TUNABLE(vr_raggoals_head_time, "0.1") // s: the head goal's time (continuous: it follows you)
+QVR_TUNABLE(vr_raggoals_gravity, "0.8") // 0..1: the share of the weight below each goal joint it carries (times its strength; capped at the joint's motor cap)
+QVR_TUNABLE(vr_raggoals_drive, "2") // the aim's goals' springs' rate and motor caps times this (ragfire2's aimed arm's 2)
+QVR_TUNABLE(vr_raggoals_overlap, "0") // test aid (test 238): 1 adds overlapping goals (a lower-priority head goal looking away, an equal-priority torso goal turned away); they must not drive
 QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength turning to look at its target while it aims lying (0..1, within their ranges; ragfire3); 0 none
 QVR_TUNABLE(vr_elite_glow, "0.55") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)
 QVR_TUNABLE(vr_elite_trim, "1") // an elite's armour plates drawn with a gold trim round their edges (make_agarmor.py's elite skins; the faces keep the tier's colour). 0: the tier's own trim

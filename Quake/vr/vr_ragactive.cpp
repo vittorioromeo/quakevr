@@ -287,11 +287,6 @@ void dropPin(Pin& pin)
     pin.force = 0.f;
 }
 
-} // namespace detail
-
-namespace
-{
-
 // A limb's reach (two-bone IK) as its bones' targets: each their child's turn in its parent's rest space, from the
 // parts as they are now (the upper bone turned the least way from where it is).
 void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat, ragdoll::maxBones>& target)
@@ -328,10 +323,6 @@ void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat,
     target[static_cast<za::SizeT>(lo)] = glm::slerp(target[static_cast<za::SizeT>(lo)], ragpose::nearTo(relL, target[static_cast<za::SizeT>(lo)]), w);
 }
 
-} // namespace
-
-namespace detail
-{
 
 // The end of a limb's lower bone (a hand, a foot) in the world now (metres).
 [[nodiscard]] glm::vec3 limbEnd(const State& s, const Parts& p, int limb)
@@ -2258,6 +2249,7 @@ void aimFrame(State& s, const Parts& p, const Context& c)
         a.arm = -1;
         a.hand = -1;
         a.weight = 0.f;
+        a.viaGoals = false;
     };
     if(c.now > a.until + aimOut || s.mode == Mode::Dying || s.mode == Mode::Climbing)
     {
@@ -2300,9 +2292,13 @@ void aimFrame(State& s, const Parts& p, const Context& c)
     const float w = smooth01(static_cast<float>(c.now - a.from) / aimIn) *
                     (1.f - smooth01(static_cast<float>(c.now - a.until) / aimOut));
     Reach& r = s.reach[static_cast<za::SizeT>(arm)];
-    r.goal = shoulder + to * (0.95f * limbLength(s, p, arm));
-    r.weight = za::max(r.weight * (1.f - w), w);
-    r.strength = za::max(r.strength, za::clamp(a.strength, 0.f, 1.f));
+    a.viaGoals = vr_raggoals.value > 0.f; // (raggoals: the arm, wrist, torso and head as goals: aimGoals, goalsSolve)
+    if(!a.viaGoals)
+    {
+        r.goal = shoulder + to * (0.95f * limbLength(s, p, arm));
+        r.weight = za::max(r.weight * (1.f - w), w);
+        r.strength = za::max(r.strength, za::clamp(a.strength, 0.f, 1.f));
+    }
     a.weight = w;
     // Its wrist: the hand bone on the forearm (a ball: the soldier's, the enforcer's hand_l/_r), given the gun's line.
     a.hand = -1;
@@ -2391,6 +2387,11 @@ constexpr float bodySpinRate = 4.f;  // 1/s: its joints' motors' speed towards t
 constexpr float bodySpinMost = 3.f;  // rad/s: ... at most
 constexpr int bodyChainMost = 8;
 
+} // namespace
+
+namespace detail
+{
+
 // A way `d` (in a bone's rest axes: x its front, y its left, z up its spine) as the turn that brings its front onto it:
 // {bend (rad, about y: + forward, - back), twist (rad, about z: + to its left)}, the turn angleAxis(bend, y) *
 // angleAxis(twist, z). What is behind its front: less than a right angle's bend, none straight behind it (softened by
@@ -2430,6 +2431,11 @@ constexpr float bendSoft = 0.3f;
     const glm::quat j = ragpose::clampSwingTwist(ragpose::toJoint(bone, q), s.lower[i] * 0.95f, s.upper[i] * 0.95f);
     return glm::normalize(ragpose::jointFrameA(bone) * j * glm::inverse(ragpose::jointFrameB(bone)));
 }
+
+} // namespace detail
+
+namespace
+{
 
 void aimBody(State& s, const Parts& p, za::Array<glm::quat, ragdoll::maxBones>& target,
     za::Array<glm::vec3, ragdoll::maxBones>& spin)
@@ -3871,6 +3877,7 @@ struct DriveWork
     bool wideArms{};
     float global{};
     bool any{};
+    double aimSeconds{}; // (the aim's and the goals' solve this frame: aimMeasure)
 };
 
 // The clip's pose: each joint's target its turn there (none: as it is now).
@@ -3953,7 +3960,13 @@ void driveFrames(DriveWork& w, State& s, const Parts& p, const Context& c)
     }
     if(s.aim.on && s.mode != Mode::Swimming)
     {
+        const double a0 = Sys_DoubleTime();
         aimFrame(s, p, c); // (its gun arm at its target, vr_agrunt_ragfire: under the guard)
+        if(s.aim.viaGoals)
+        {
+            aimGoals(s, p, c); // (... as goals: raggoals, vr_raggoals 1)
+        }
+        w.aimSeconds += Sys_DoubleTime() - a0;
     }
     if(s.guard.on && s.mode != Mode::Swimming)
     {
@@ -3988,7 +4001,12 @@ void driveReaches(DriveWork& w, State& s, const Parts& p, const Context& c)
             }
         }
     }
-    aimWrist(s, p, s.target, spin); // (an armed one's aimed gun: its hand turned onto the target, ragfire2)
+    if(!s.aim.viaGoals)
+    {
+        const double a0 = Sys_DoubleTime();
+        aimWrist(s, p, s.target, spin); // (an armed one's aimed gun: its hand turned onto the target, ragfire2)
+        w.aimSeconds += Sys_DoubleTime() - a0;
+    }
     if(!envLeads && s.mode == Mode::Falling)
     {
         fallEnv(s, p, c); // (a living fall: a hand may grab another; its other holds let go)
@@ -4010,8 +4028,20 @@ void driveReaches(DriveWork& w, State& s, const Parts& p, const Context& c)
     }
     // Its shoulders' reach (a struggle's hands over its head), before the targets are clamped to the joints' ranges.
     w.wideArms = shoulderReach(s, p, c.dt);
-    // An armed one aiming lying: its torso and head turned to its target, over whatever leads them (ragfire3).
-    aimBody(s, p, s.target, spin);
+    // An armed one aiming lying: its torso and head turned to its target, over whatever leads them (ragfire3); or, as
+    // goals (raggoals, vr_raggoals 1), its gun, torso and head, and any other goals, over the same.
+    const double a0 = Sys_DoubleTime();
+    if(s.aim.viaGoals)
+    {
+        s.aim.bodyWeight = s.aim.torsoWeight = 0.f;
+        s.aim.bodyBones = s.aim.neckBones = 0u;
+    }
+    else
+    {
+        aimBody(s, p, s.target, spin);
+    }
+    goalsSolve(s, p, c, s.target, spin);
+    w.aimSeconds += Sys_DoubleTime() - a0;
 }
 
 // The strengths, and the joints set.
@@ -4048,7 +4078,12 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
                 k = za::max(k, r.strength * za::min(1.f, r.weight * 2.f));
             }
         }
-        if(s.aim.on && s.aim.hand == b)
+        const bool goalBone = (s.goals.owned & (1u << b)) != 0u; // (a goal's: raggoals, its strength and drive)
+        if(goalBone)
+        {
+            k = za::max(k, s.goals.k[i]);
+        }
+        if(s.aim.on && s.aim.hand == b && !s.aim.viaGoals)
         {
             k = za::max(k, za::clamp(s.aim.strength, 0.f, 1.f) * za::min(1.f, s.aim.weight * 2.f)); // (its wrist, aimWrist)
         }
@@ -4078,7 +4113,7 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
         float armDrive = s.struggle.on && channelOf(bone) == Channel::Arms ? s.struggle.arms : 1.f;
         // (An armed one's aimed gun arm and wrist, a struggle's arm drive too: lying, its arm lifts off the floor (ragfire2,
         // measured: at 1 its shoulder's motor held at its most, 15 degrees short of its goal); its motor's cap too.)
-        const bool aimed = s.aim.on && s.aim.arm >= 0 &&
+        const bool aimed = s.aim.on && !s.aim.viaGoals && s.aim.arm >= 0 &&
                            (b == s.chain[static_cast<za::SizeT>(s.aim.arm)][0] ||
                                b == s.chain[static_cast<za::SizeT>(s.aim.arm)][1] || b == s.aim.hand);
         armDrive = aimed ? za::max(armDrive, aimArmDrive) : armDrive;
@@ -4089,8 +4124,11 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
         const float bodyW = (s.aim.neckBones & (1u << b)) != 0u ? s.aim.bodyWeight : s.aim.torsoWeight;
         const float liftDrive = lifts ? 1.f + (aimBodyDrive - 1.f) * za::clamp(bodyW, 0.f, 1.f) : 1.f;
         armDrive = za::max(armDrive, liftDrive);
+        const float goalDrive = goalBone ? za::max(s.goals.drive[i], 1.f) : 1.f;
+        armDrive = za::max(armDrive, goalDrive);
+        const float most =
+            s.friction + k * s.cap[i] * torque * gg.torque * za::max(aimed ? aimArmDrive : liftDrive, goalDrive);
         const float hertz = za::min(hertzAt1 * gg.hertz * za::sqrt(k) * armDrive, maxHertz * armDrive);
-        const float most = s.friction + k * s.cap[i] * torque * gg.torque * (aimed ? aimArmDrive : liftDrive);
         const float jointDamping = damping * gg.damping;
         if(bone.joint == ragdoll::Joint::Ball)
         {
@@ -4330,6 +4368,7 @@ void drive(State& s, const Parts& p, const Context& c)
     driveJoints(w, s, p, c);
     drivePin(w, s, p, c);
     driveWeight(w, s, p, c);
+    aimMeasure(s, p, c, w.aimSeconds); // (raggoals: the aim's jitter, errors and cost, both ways)
 }
 
 const char* modeName(Mode m)

@@ -91,6 +91,8 @@ struct Parts
     // living one's support), kept for the step's later pieces (Box3D clears forces after each: a slow frame's split step
     // gave them only its first piece). drive() adds to it; the caller clears it each frame.
     glm::vec3* force{nullptr};
+    glm::vec3* torque{nullptr}; // [count] or null: ... its torques (N m, world: the goals' weight carried), the same way
+
 };
 
 // A strength over time: `from` until `t0` (s since the drive began), eased (smoothstep) to `to` at `t1`.
@@ -523,7 +525,76 @@ struct Aim
     float bodyWeight{0.f};
     float torsoWeight{0.f}; // (its torso's: less on its front, none face down)
     uint32_t bodyBones{0u}, neckBones{0u};
+    bool viaGoals{false}; // (raggoals: this frame the aim is carried out as goals, vr_raggoals 1; its own drives idle)
 };
+
+// ---- Ragdoll goals (vr_raggoals.cpp; docs/vr-port/RAGDOLL_GOALS.md; his words 2026-11-28) ----
+// "I want the gun to be at this position with this orientation, roughly in 0.75s": a goal names an effector, its target
+// and a time; each frame the goals (in priority order, each owning the bones of its chain no earlier goal took) follow a
+// minimum-jerk path from where the effector was when the goal took its bones to the (moving) target by its deadline,
+// solved into joint targets (the torso shared over the spine, the arm's reach and wrist, the neck and head), driven by
+// the joints' springs and motors at the goal's strength, with the weight below each joint carried (gravity share).
+enum class Effector : uint8_t
+{
+    Torso, // its chest's bend and twist from its pelvis towards `look` (at most `angle`)
+    Gun,   // a hand at `pos` (world) and the gun's line in it (`local`, the hand's axes) at `look`
+    Hand,  // a hand at `pos` alone
+    Head   // its head facing `look`
+};
+inline constexpr int effectorCount = 4;
+inline constexpr int goalMost = 6;
+struct Goal
+{
+    bool on{false};
+    Effector what{Effector::Gun};
+    uint8_t key{0};         // two goals on one effector with different keys coexist (priority decides who drives)
+    uint8_t priority{0};    // lower first: it takes its bones before the others
+    bool continuous{true};  // its target follows each refresh; false: frozen when it starts
+    int arm{-1};            // Gun, Hand: the limb (0 left arm, 1 right arm)
+    glm::vec3 pos{0.f};     // world, metres (Gun, Hand)
+    glm::vec3 look{0.f};    // world, metres (Torso, Gun, Head)
+    glm::vec3 grip{0.f};    // Gun: where its line starts (world; zero: the hand's middle)
+    glm::vec3 local{0.f};   // Gun: its line in the hand bone's axes (unit; zero: none, a Hand)
+    float angle{0.f};       // Torso: its most bend and twist (rad)
+    float duration{0.5f};   // s: the min-jerk path's time
+    float strength{0.5f};   // 0..1: its joints' strength (their springs and motor caps)
+    float drive{1.f};       // its joints' springs' rate and motor caps times this
+    float gravity{0.f};     // 0..1: the share of the weight below each of its joints it carries (times its strength)
+    float tolerance{0.1f};  // m (Hand) or rad (Torso, Gun's line, Head): reached within this
+    double until{0.0};      // it lasts until then (each refresh sets it), then fades out over goalFadeOut
+    // (Its path: when it took its bones and where the effector was then, in its chain root's axes.)
+    double from{-1.0};
+    glm::vec3 startDir{0.f}, startAim{0.f};
+    float startLen{0.f};
+    glm::vec2 startBT{0.f};
+    float weight{0.f}; // its ease this frame (in, then out once past `until`)
+    float path{0.f};   // its path's progress this frame (0..1, min-jerk)
+    uint32_t bones{0u}; // the bones it drives this frame
+    // Its report (goalReport): its error now to its target (m: Hand; rad: the rest; -1 not yet), to its path's point,
+    // the best, when it got within tolerance (-1 not), blocked (past its time, outside tolerance, no better lately).
+    float err{-1.f}, pathErr{-1.f}, best{1e30f};
+    double bestAt{0.0}, reachedAt{-1.0};
+    bool reached{false}, blocked{false};
+};
+struct Goals
+{
+    za::Array<Goal, goalMost> g{};
+    uint32_t owned{0u}; // the bones the goals drive this frame
+    za::Array<float, ragdoll::maxBones> k{}, drive{};       // their strength and drive this frame (driveJoints)
+    za::Array<glm::quat, ragdoll::maxBones> last{};        // each owned joint's target last frame (the motor's feed-forward)
+    za::Array<glm::vec3, ragdoll::maxBones> ff{};          // ... its speed, smoothed (rad/s, the parent's axes)
+    uint32_t lastValid{0u};
+    // (aimMeasure's: each joint's turning speed last frame (world, rad/s), and which have one.)
+    za::Array<glm::vec3, ragdoll::maxBones> lastSpin{};
+    uint32_t measured{0u};
+};
+struct State;
+// Set or refresh a goal (by effector and key): its target and parameters; it lasts `hold` s past now.
+void setGoal(State& s, const Goal& g, double now, float hold);
+void clearGoals(State& s);
+[[nodiscard]] const Goal* goalOf(const State& s, Effector what, uint8_t key = 0);
+void goalsStats_f(); // vr_raggoals_stats [reset]
+void goalsCheck_f(); // vr_raggoals_check (test 238)
 
 // ---- Struggling in the hands (vr_struggle; vr_ragstruggle.cpp; docs/vr-port/STRUGGLE.md) ----
 // A living knockdown a player's hand holds (lifted, dragged, held by the head, the legs or an arm) fights the hold: a
@@ -696,6 +767,8 @@ struct State
     Guard guard;
     // Its gun arm aimed (vr_agrunt_ragfire).
     Aim aim;
+    // Its goals (vr_raggoals.cpp: the aim's, vr_raggoals 1).
+    Goals goals;
     // Struggling in a player's hands (vr_struggle).
     Struggle struggle;
     // Its shoulders' cones widened while it struggles (vr_struggle_arm_reach: its hands over its head; the rig's 85
