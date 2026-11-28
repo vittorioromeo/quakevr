@@ -31,7 +31,7 @@
 #      magazine both hold it (each gun); the pull's four ways (gentle stays; hard, snap, apart out); Pull Reach 0 on the
 #      magazine's box; a hit at its far end; a gun carried by the off hand, its magazine out and in again.
 #   9. The ammo button: front, behind, side at cone 50, behind at 180; 20 approaches from the front (95% pressed) and 20
-#      from behind (none).
+#      from behind (none). (The nailgun at vr_reload_mode_nail 2: since ammomags an immersive gun draws no ammo button.)
 #  11. The night notes of 10-07/08: the super nailgun's well flush, the super shotgun's firing animation's speed, a held
 #      prop hitting its barrels and the nailgun's magazine, spent lava nail magazines smoking, spent magazines not
 #      pouched, spent enemy guns' smoke and crackle, the pouch's shells.
@@ -107,14 +107,17 @@ check $moved "the pouch rides the legs walking (follow 0: $p0; 1: $p1)"
 # A load point moved by its offset; Collision Leniency lets a held shell reach the port; an ammo box at the pouch goes in
 # (with vr_carry_take 1, where a holster wouldn't take it); the pouch's frame by what it gives and how much.
 SG="vr_reload_shell_pairs 0;map e1m1;wait60;developer 1;vr_reload_debug 1;vr_weapon_grip_mode 1;impulse 9;wait2;impulse 154;wait3;vr_test_weaponinst 7;impulse 120;wait3;vr_mock_hand off -0.15 1.25 -0.40 50 0 0;vr_mock_hand main 0.25 1.1 -0.3 0 0 0;wait10"
-log=$(tb_run_sh -Script "$SG;vr_mock_hand_to main lport;wait10;vr_reload_port_shot_z -3;wait10;vr_mock_hand_to main lport;wait5;vr_reload_port_shot_z 0;$POUCH;$GRIP;vr_reload_port_shot_radius 0.1;vr_reload_collide_leniency 0;vr_mock_hand_to main lport 1;wait5;vr_mock_hand_to main lport 1;wait10;echo PHASE_A;vr_debug_carry 1;wait3;vr_debug_carry 0;vr_reload_collide_leniency 12;wait10;echo PHASE_B;vr_debug_carry 1;wait3;vr_debug_carry 0;echo PHASE_C;vr_mock_hand_to main ammopouch;wait5;$LETGO;vr_carry_take 1;give n 0;vr_rigid_place item_spikes main 0 3 0;+grabright;vr_mock_button main grip 1;wait20;$POUCH;vr_mock_button main grip 0;-grabright;wait10;$REP;impulse 156;wait10;vr_dumpview;toggleconsole;quit" -Filter "^held:.*meet .*deep|PHASE|loading port|^reload: (an ammo|mode)|^ammo pouch: frame" 2>&1)
+log=$(tb_run_sh -Script "$SG;vr_mock_hand_to main lport;wait10;vr_reload_port_shot_z -3;wait10;vr_mock_hand_to main lport;wait5;vr_reload_port_shot_z 0;$POUCH;$GRIP;vr_reload_port_shot_radius 0.1;vr_reload_collide_leniency 0;vr_mock_hand_to main lport 1;wait5;vr_mock_hand_to main lport 1;wait10;echo PHASE_A;vr_debug_carry 1;wait3;vr_debug_carry 0;vr_reload_collide_leniency 12;wait10;echo PHASE_B;vr_debug_carry 1;wait3;vr_debug_carry 0;echo PHASE_C;vr_mock_hand_to main ammopouch;wait5;$LETGO;vr_carry_take 1;give n 0;vr_rigid_place item_spikes main 0 3 0;+grabright;vr_mock_button main grip 1;wait20;$POUCH;vr_mock_button main grip 0;-grabright;wait10;$REP;impulse 156;wait10;vr_dumpview;toggleconsole;quit" -Filter "^held:.*meet .*deep|PHASE|loading port|^reload: (an ammo|mode)|^ammo pouch( items)?:" 2>&1)
 z0=$(echo "$log" | grep -m1 "loading port" | awk '{print $NF}'); z1=$(echo "$log" | grep "loading port" | sed -n 2p | awk '{print $NF}')
 check $(awk -v a="$z0" -v b="$z1" 'BEGIN { print (a - b > 0.5) ? 1 : 0 }') "the shotgun's port moved down by Load Points Z (z $z0 to $z1)"
 pushedA=$(echo "$log" | sed -n '/PHASE_A/,/PHASE_B/p' | grep -c "^held:")
 pushedB=$(echo "$log" | sed -n '/PHASE_B/,/PHASE_C/p' | grep -c "^held:")
 check $([ "$pushedA" -gt 0 ] && [ "$pushedB" = 0 ] && echo 1 || echo 0) "Collision Leniency: a shell at the port kept off the gun with 0 ($pushedA frames), not with 12 ($pushedB)"
 check $(echo "$log" | grep -q "an ammo box into the pouch" && echo "$log" | grep "^reload: mode" | tail -1 | grep -q "nails 50 " && echo 1 || echo 0) "an ammo box let go of at the pouch goes in (50 nails)"
-check $(echo "$log" | grep "^ammo pouch: frame" | tail -1 | grep -q "frame 2 rounds 3 " && echo 1 || echo 0) "the pouch shows 3 nailgun magazines for 50 nails, the third part-filled (frame 2, 3 rounds)"
+# (ammomags, QVR_NET_VERSION 50: the nailgun's pouch in two halves, up to two magazines a half: the right half the nails'
+# (skin 0: 50 nails, two full), the left the lava nails' (skin 1: impulse 9's, two full); "ammo pouch items" frame/skin.)
+items=$(echo "$log" | grep "^ammo pouch items:" | tail -1 | tr -d '\r')
+check $(echo "$log" | grep "^ammo pouch: frame" | tail -1 | grep -q "frame 2 rounds 4 " && [ "$items" = "ammo pouch items: 0/0 0/0 0/1 0/1" ] && echo 1 || echo 0) "the pouch's halves for 50 nails and the lava nails: two full nail magazines on the right, two lava on the left (${items#ammo pouch items: }; want 0/0 0/0 0/1 0/1, frame 2)"
 
 # 6. The author's rounds 2 and 3 (ROUND21.md, "Immersive reloading: rounds 2 and 3").
 # The full shotgun's "can't" click: once as a shell comes within the port's range, again only after it left and came back.
@@ -391,20 +394,25 @@ echo "$log" | grep "FAIL"
 check $(echo "$log" | grep -q "reload magnails: 24 passed, 0 failed" && echo 1 || echo 0) "the nail magazines' top nails by their rounds: in the hand, let go of, ejected ($(echo "$log" | grep -o "[0-9]* passed, [0-9]* failed"))"
 log=$(tb_run_sh -Script "map e1m1;wait60;vr_reload_mode 3;vr_reload_test 41;impulse 125;wait10;save magfill_t;wait3;load magfill_t;wait30;vr_reload_test 42;impulse 125;wait3;toggleconsole;quit" -Filter "reload magnails lying" -QuitOn "reload magnails lying:" 2>&1)
 check $(echo "$log" | grep -q "reload magnails lying: 9 magazines, 0 wrong" && echo 1 || echo 0) "the nail magazines lying about keep their top nails across a save and load ($(echo "$log" | grep -o "[0-9]* magazines, [0-9]* wrong"))"
-log=$(tb_run_sh -Script "$MPRE;vr_dumpview;vr_reload_test 5;impulse 125;wait3;give n 25;wait5;vr_dumpview;echo magnails done;toggleconsole;quit" -Filter "^magazine frames|magnails done" 2>&1)
-check $(echo "$log" | grep -q "seated main -1 (-) off 0 (progs/vr_mag_on_v_nail.mdl)" && echo "$log" | grep -q "pouch first 0 last 1, seated main -1 (-) off 2 " && echo 1 || echo 0) "the seated nailgun magazine's top nails (full 0, empty 2) and the pouch's (25 nails: frames 0 and 1)"
+# (ammomags: the pouch split, the nails' magazines its right half, skin 0, the lava nails' after them: "ammo pouch items".)
+log=$(tb_run_sh -Script "$MPRE;vr_dumpview;vr_reload_test 5;impulse 125;wait3;give n 25;wait5;vr_dumpview;echo magnails done;toggleconsole;quit" -Filter "^magazine frames|^ammo pouch items|magnails done" 2>&1)
+items=$(echo "$log" | grep "^ammo pouch items:" | tail -1 | tr -d '\r')
+check $(echo "$log" | grep -q "seated main -1 (-) off 0 (progs/vr_mag_on_v_nail.mdl)" && echo "$log" | grep -q "seated main -1 (-) off 2 " && [ "${items:0:25}" = "ammo pouch items: 0/0 1/0" ] && echo 1 || echo 0) "the seated nailgun magazine's top nails (full 0, empty 2) and the pouch's (25 nails: frames 0 and 1 on its right half: ${items#ammo pouch items: })"
 
 # 9. The ammo button: from its front pressed, from behind never, at cone 80 (the default was; 50 now) and depth 0.5;
 #    from the side refused at cone 50 depth 0, from behind pressed at 180. Then approaches as a finger makes them (a
 #    straight line in to the button, a quarter unit a frame), 0-60 degrees off its face and 120-180 (behind), four ways round.
+#    (ammomags, QVR_NET_VERSION 50: under immersive reloading the nailgun's ammo follows its magazine and its button is
+#    not drawn: the button's checks with the nailgun's Simple reload, BMPRE.)
+BMPRE="vr_reload_mode_nail 2;$MPRE"
 BTN() { echo "vr_mock_hand_to main wbutton $1 6;wait10;vr_mock_hand_to main wbutton $1 6;wait10;vr_mock_hand_to main wbutton $1 1;wait10;vr_mock_hand_to main wbutton $1 1;wait15"; }
-log=$(tb_run_sh -Script "$MPRE;vr_weapon_button_cone 80;$(BTN front);$(BTN back);vr_weapon_button_cone 50;vr_weapon_button_depth 0;$(BTN side);vr_weapon_button_cone 180;$(BTN back);toggleconsole;quit" -Filter "^weapon button" 2>&1 | grep "^weapon button")
+log=$(tb_run_sh -Script "$BMPRE;vr_weapon_button_cone 80;$(BTN front);$(BTN back);vr_weapon_button_cone 50;vr_weapon_button_depth 0;$(BTN side);vr_weapon_button_cone 180;$(BTN back);toggleconsole;quit" -Filter "^weapon button" 2>&1 | grep "^weapon button")
 check $(echo "$log" | sed -n 1p | grep -q "pressed, the fingertip came 0 deg" && [ $(echo "$log" | grep -c "^weapon button 0: pressed") = 2 ] && echo "$log" | grep -q "not pressed, the fingertip came 180 deg off its face (cone 80)" && echo "$log" | grep -q "not pressed, the fingertip came 90 deg off its face (cone 50)" && echo "$log" | tail -1 | grep -q "^weapon button 0: pressed, the fingertip came 180" && echo 1 || echo 0) "the ammo button: from its front pressed, from behind not; from the side not at cone 50; at 180 from behind too"
 approach() { local s="vr_mock_hand_to main wbutton $1 8 $2;wait5;"; for u in $(seq 8 -0.25 0.25); do s+="vr_mock_hand_to main wbutton $1 $u $2;wait1;"; done; echo "$s vr_mock_hand_to main wbutton $1 9 $2;wait10;"; }
 for set in "front|0 15 30 45 60" "behind|120 135 150 165 180"; do
     S=""; n=0
     for a in ${set#*|}; do for z in 0 90 180 270; do S+="$(approach $a $z)"; n=$((n + 1)); done; done
-    p=$(tb_run_sh -Script "$MPRE;vr_weapon_button_cone 80;$S;toggleconsole;quit" -Filter "^weapon button" -Timeout 300 2>&1 | grep -c "^weapon button 0: pressed")
+    p=$(tb_run_sh -Script "$BMPRE;vr_weapon_button_cone 80;$S;toggleconsole;quit" -Filter "^weapon button" -Timeout 300 2>&1 | grep -c "^weapon button 0: pressed")
     if [ "${set%%|*}" = front ]; then
         check $([ $((p * 100)) -ge $((n * 95)) ] && echo 1 || echo 0) "the ammo button from the front: $p of $n approaches pressed (95% or more)"
     else
@@ -438,8 +446,9 @@ log=$(tb_run_sh -Script "$SSG;$BY;$DROP;toggleconsole;quit" -Filter "^ssg: a sup
 log2=$(tb_run_sh -Script "$SSG;$DROP;toggleconsole;quit" -Filter "^ssg: a super" 2>&1)
 check $(echo "$log" | grep -q "^ssg: a super shotgun lying open (entity [0-9]*), 0 loaded, drawn in its parts" && ! echo "$log2" | grep -q "^ssg: a super shotgun lying open" && echo 1 || echo 0) "dropped open, the super shotgun lies drawn open (its parts); dropped shut, whole"
 # The super nailgun's magazine on its left, its ammo button on its right (22-10-39): in the off hand (drawn mirrored) at
-# x -0.15, both inward of it the magazine, outward the button.
-log=$(tb_run_sh -Script "${MPRE/impulse 156/impulse 157};vr_reload_bump_speed 100;vr_mock_hand_to main mag 0;wait5;vr_mock_hand_to main mag 0;wait5;vr_mock_hand_to main wbutton front;wait5;vr_mock_hand_to main wbutton front;wait5;toggleconsole;quit" -Filter "vr_mock_hand_to: main hand at" 2>&1)
+# x -0.15, both inward of it the magazine, outward the button. (The button measured at vr_reload_mode_snail 2: an
+# immersive gun draws none since ammomags.)
+log=$(tb_run_sh -Script "${MPRE/impulse 156/impulse 157};vr_reload_bump_speed 100;vr_mock_hand_to main mag 0;wait5;vr_mock_hand_to main mag 0;wait5;vr_reload_mode_snail 2;wait5;vr_mock_hand_to main wbutton front;wait5;vr_mock_hand_to main wbutton front;wait5;toggleconsole;quit" -Filter "vr_mock_hand_to: main hand at" 2>&1)
 mx=$(echo "$log" | grep "main hand at" | sed -n 2p | awk '{print $5}'); bx=$(echo "$log" | grep "main hand at" | sed -n 4p | awk '{print $5}')
 check $(awk -v m="$mx" -v b="$bx" 'BEGIN { print (m != "" && b != "" && m > -0.1 && b < -0.2) ? 1 : 0 }') "the super nailgun in the off hand (x -0.15): its magazine inward (x $mx), its ammo button outward (x $bx)"
 # The thunderbolt's cell sparks as it is taken out and seated (22-14-04); taken out spent, it smokes for
