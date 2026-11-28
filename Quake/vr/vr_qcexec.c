@@ -328,7 +328,9 @@ static void QCExec_Fuse (qcvm_t *vm)
 static qboolean QCExec_Run (func_t fnum)
 {
 	const int mode = qcexec_force >= 0 ? qcexec_force : (int)vr_qcexec.value;
-	if (qcexec_force < 0 && VR_QCCpp_Run (fnum)) // vr_qc_cpp 1: the C++ QuakeC ran it (vr_qccpp.cpp)
+	// vr_qc_cpp 1: the C++ QuakeC ran it (vr_qccpp.cpp); not while vr_qcexec_stats counts (the C++ has no opcodes
+	// to count: the stats loop below runs the same QuakeC, statement for statement, qc_cpp_compare.py)
+	if (qcexec_force < 0 && !(qcstats.on && qcvm == &sv.qcvm) && VR_QCCpp_Run (fnum))
 		return true;
 	if (mode <= 0)
 		return false;
@@ -628,6 +630,9 @@ static void QCExec_Stats_f (void)
 		if (sv.active && !sv.qcvm.qx_fused)
 			QCExec_Fuse (&sv.qcvm);
 		qcstats.on = 1;
+		if (vr_qc_cpp.value >= 1.f)
+			Con_Printf ("vr_qcexec_stats: the interpreter runs the server QuakeC until \"stop\" (the C++ QuakeC has no "
+				"opcodes; its own measures: vr_qcexec_time, vr_qcprofile/profile_qc, profile)\n");
 	}
 	else if (!strcmp (what, "stop"))
 		qcstats.on = 0;

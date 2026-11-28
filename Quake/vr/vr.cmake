@@ -138,6 +138,26 @@ endif()
 # differs ("Inlining differs in precompiled file").
 set_source_files_properties(${QVR_MENU_SRC} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
+# The C++ QuakeC (docs/vr-port/QC_TO_CPP.md; the Visual Studio build's /p:QvrQcCpp=1): -DQVR_QC_CPP=ON compiles the
+# generated files in <repo>/build/qccpp (qc_sources.txt's list), which the Windows build with QVR_QC_CPP=1 writes from
+# the same compile as the progs.dat they run (the Quest's: QVR_QC_CPP=1 Android/build_native.sh). vr_qc_cpp 1 runs
+# them; the binding checks the loaded progs.dat is theirs. (Android adds -ffp-contract=off to every file: android.cmake.)
+option(QVR_QC_CPP "Quake VR: link the C++ QuakeC generated into build/qccpp (FTEQCC -cppout)" OFF)
+set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/vr_qccpp.cpp" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+if (QVR_QC_CPP)
+	set(QVR_QCCPP_DIR "${CMAKE_CURRENT_LIST_DIR}/../../build/qccpp")
+	if (NOT EXISTS "${QVR_QCCPP_DIR}/qc_sources.txt")
+		message(FATAL_ERROR "QVR_QC_CPP: no ${QVR_QCCPP_DIR}/qc_sources.txt (build the PC engine with QVR_QC_CPP=1 first)")
+	endif()
+	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QVR_QCCPP_DIR}/qc_sources.txt")
+	file(STRINGS "${QVR_QCCPP_DIR}/qc_sources.txt" QVR_QCCPP_NAMES)
+	list(TRANSFORM QVR_QCCPP_NAMES PREPEND "${QVR_QCCPP_DIR}/")
+	target_sources(ironwail PRIVATE ${QVR_QCCPP_NAMES})
+	target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/qccpp")
+	set_source_files_properties(${QVR_QCCPP_NAMES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+	set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/vr_qccpp.cpp" PROPERTIES COMPILE_DEFINITIONS QVR_QC_CPP)
+endif()
+
 # Dear ImGui v1.92.8 (Quake/thirdparty/imgui, MIT: its LICENSE.txt): the flat-screen tools' UI (vr_imgui.cpp, the Rig
 # Studio), the core and the SDL2 and OpenGL3 backends, a static library of its own (its own warnings, no precompiled
 # header). The VR files include it as "thirdparty/imgui/imgui.h" (the Quake folder is on their path).

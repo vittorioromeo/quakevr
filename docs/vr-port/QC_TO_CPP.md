@@ -109,11 +109,18 @@ readable rewrite (section 5) must keep by hand.
   arena_wave6, bots_dm4 (3 bots), saveload: every QuakeC field's hash over every edict at 3-4 checkpoints 300 frames
   apart, and the `profile` total (up to 122 M statements), equal between `vr_qc_cpp 0` and `1`. Left out: fields fed
   from the real clock (`vr_posetime`, the hands' motion history `mh_*`), which differ between two interpreter runs
-  too (`--control`). **Open:** saveload in C++ matched 1 run of 3; the other two differed in one field only,
-  `stl_light` after the load (the stealth light, read from the client's own measurement, `clientlight`, which the
-  client takes every 0.1 s of `cl.time`), with the same profile total; the interpreter against itself matched 3 of 3.
-  Suspect: the client's reconnect after the load lands on another frame relative to the server (timing), not a
-  QuakeC difference; to check: print `clientlight` per frame after the load in both modes.
+  too (`--control`). saveload (qc2cpp3): 2 runs of 3 had differed in `stl_light` alone after the load (the client's
+  own light reading, `clientlight`). Traced per reading after the load (cl.time, server time, render frame, value):
+  26 runs (13 per mode, 8 of them as low-impact runs: below-normal priority, 2 CPUs, small mock eyes) gave the same
+  readings frame for frame, and none differed again; the one frame-timing dependency in that chain was the reading's
+  phase: every 0.1 s after the previous reading, so the first reading after a load (on whichever frame the signon
+  ends) set the phase of all the later ones. Readings are now on cl.time's tenth-second grid (the light styles' own
+  steps; stealth.lightAt), so a signon a frame later changes at most that first reading. `stl_light` stays in the
+  hash; saveload passed 4 of 4 since, the interpreter against itself 2 of 2.
+- **Profilers under `vr_qc_cpp 1`:** `vr_qcexec_time`, `vr_qcprofile` / `profile_qc` (per-function time: the C++ calls
+  the interpreter's entry, exit and builtin hooks) and `profile` (statement counts per function, block-counted) measure
+  the C++ itself. `vr_qcexec_stats` counts opcodes, pairs and triples, which the C++ doesn't have: while it counts, the
+  server's QuakeC runs in the interpreter's counting loop (the same statements: the compare), and "start" says so.
 - **Whole suites in C++:** `QVR_QC_CPP_RUN=1` in the environment starts the game with `vr_qc_cpp 1` (every test
   launcher passes its environment on), e.g. `QVR_QC_CPP_RUN=1 python <kit>/scratch/refactor/run_baseline.py ...`.
 - **Speed** (PC, Release without LTO, low-impact runs beside his game, so rough): `vr_qcexec_time` (QuakeC's time a
@@ -121,6 +128,16 @@ readable rewrite (section 5) must keep by hand.
   2.13 -> 1.86 ms (x1.15), against the interpreter before origin/next's combined instructions. Builtins (traces,
   findradius, the VR code) are much of that time and are the same code either way (not measured apart). The readable
   pass (section 5: locals in registers, no per-block counting) is where the larger gain is.
+- **Speed against next's fused VM** (qc2cpp3, 2026-11-28; `vr_qcexec_fuse 1`, the default; 6 rounds ABBA of 240
+  frames in one run, medians): PC, ThinLTO, `run.sh --exclusive`: hip1m1's fight 0.694 -> 0.590 ms a frame (x1.18;
+  7.65 -> 6.53 ns a statement with builtins), combat_48 0.963 -> 0.847 ms (x1.14). **Quest 3** (release APK with
+  QvrQcCpp=1, the test progs, unworn, `-unattended`; hip1m1's fight, 69 woken; 3 launches x 6 ABBA rounds of 432
+  frames, `vr_qcexec_time` and perf marks): no gain: each round's pair x0.99 a frame (median x1.02), x0.98 a
+  statement (18 pairs); CPU busy, period and late frames the same within the blocks' noise. The Quest build:
+  `QVR_QC_CPP=1 Android/release_apk.sh build` after a PC build with QVR_QC_CPP=1 (CMake option QVR_QC_CPP in
+  Quake/vr/vr.cmake: the files in build/qccpp; libquakevr.so 358 MB unstripped, the APK 41 MB). So the mechanical
+  C++ is worth ~15% of QuakeC's time on the PC and nothing on the Quest against the fused VM; the readable pass is the
+  step that could change that.
 
 ## 5. The switch (after splitscreen merges)
 
