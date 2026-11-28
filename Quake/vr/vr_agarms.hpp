@@ -69,6 +69,9 @@ struct Targets
     bool offKeyed{false};
     rigpose::Rigid gripOff;
     rigpose::Rigid freeOff;
+    // The off hand reaching a Point goal (its own target) turned at the wrist, about its grip point (model space; laid on as
+    // solved): the dazzle shield's bare hand (QC VR_AGP_Shield, the free hand's turn in the off-hand block). Identity: none.
+    glm::quat pointTurn{1.f, 0.f, 0.f, 0.f};
     // The pose key's Off Hand On the Gun (agpose::OffGun, chosen; QC's off-hand block): with the second grip out of reach
     // (a take's lowest, a gun pushed out) the off hand cups the right hand instead of letting go.
     bool keyGun{false};

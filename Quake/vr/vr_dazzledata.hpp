@@ -7,6 +7,7 @@
 // (vr_dazzlestudio.hpp), read by QC through dazzletweak (the server's pose: every client draws it from the pose message).
 
 #include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 namespace qvr::dazzledata
 {
@@ -17,13 +18,20 @@ inline constexpr int setCount = 2;  // 0 one weapon (or none), 1 two weapons (vr
 struct Tweak
 {
     glm::vec3 hand{0.f};     // the shielding hand's grip moved (its body's space: forward, left, up; units)
-    glm::vec3 handTurn{0.f}; // the left weapon turned in that hand (two weapons; pitch, yaw, roll; degrees)
+    glm::vec3 handTurn{0.f}; // the shielding hand turned (pitch, yaw, roll; degrees, its body's frame): one weapon its bare
+                             // hand at the wrist, two weapons the left weapon in that hand
     glm::vec3 elbow{0.f};    // added to the elbow's way (VR_AG_SHIELD_POLE '0.3 1 -0.45', normalized after)
     float twist{0.f};        // the elbow turned about the shoulder-to-hand line (degrees: its forearm rolled)
     glm::vec3 gun{0.f};      // the gun hand moved away while it shields (its body's space; units, times the shield's share)
+    glm::vec3 gunTurn{0.f};  // the gun hand (its weapon) turned about its grip while it shields (pitch, yaw, roll; its body's frame)
 
     [[nodiscard]] bool zero() const;
 };
+
+// A turn's pitch, yaw, roll (QC makevectors' reading; held::axesFromAngles(.., true)) as a rotation of its body's frame.
+[[nodiscard]] glm::quat turnQuat(const glm::vec3& pyr);
+// ... as a rotation vector (its axis times its degrees): the pose message's free-hand turn (QC dazzletweak field 6).
+[[nodiscard]] glm::vec3 turnVector(const glm::vec3& pyr);
 
 [[nodiscard]] const char* kindName(int kind); // "grunt" .. (the file's words)
 [[nodiscard]] const char* kindLabel(int kind); // "Grunt" .. (the studio's)

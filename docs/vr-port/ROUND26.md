@@ -6640,3 +6640,37 @@ His words (kit `scratch/fb1127n/words_1128b.md` item 18; his decision 11-28: mix
 - Open: the Quest A/B (vr_qcexec_time, both cvars); a scene where chasers of an unreachable foe later reach him (a door
   opening mid-chase) to time the reach on/off; exactness of the end polygon could be had by choosing the island's
   polygon by its true distance (closestPointOnPoly over the island: ~0.3 ms an island, not done).
+## dazzlestudio2: the Dazzle Studio turns both hands (one weapon and two) and edits its kind's IK stretch (branch agent/dazzlestudio2, 2026-11-28)
+
+His words 2026-11-28 evening (item 5): the orientation of the gun hand and the off hand, single and dual wielding; the IK
+stretch per humanoid type there. Follows "dazzlestudio".
+- **Data** (dazzle.txt, vr_dazzledata): `hand_turn` now applies to both sets (one weapon: the bare shielding hand turned at
+  the wrist; two: the left weapon in that hand, as before); new `gun_turn` (the gun hand's weapon turned about its grip
+  while it shields, both sets; two weapons the right one). Pitch yaw roll in its body's frame, times the shield's share.
+  All zero = the pose as before (the test: positions and both hands' turns as with no tweaks). `dazzletweak` fields 5
+  (gun_turn) and 6 (hand_turn as a rotation vector, `dazzledata::turnVector`).
+- **The bare hand's turn on the wire** (no new bytes, no QVR_NET_VERSION bump): QC `VR_AGP_Shield` puts it in the new global
+  `vr_agp_shturn`; `VR_AGP_Pose`'s end (and the native agpose's, vr_builtins_agpose.inc) sends it in the existing off-hand
+  block as the free hand's turn (bit 8, place zero) when the left hand is on its own target (VR_AGP_LEFT): that block was
+  only sent without VR_AGP_LEFT before, and old clients ignore it there (vr_hitreact_skin skips the block with apLeft), so
+  an old client parses the same bytes and draws no turn. New clients: `agarms::Targets::pointTurn`, laid on the solved
+  Point-goal hand about its grip (the pose keys' free-turn path, vr_agarms.cpp) and re-solved as a Frame goal. A remote
+  client draws exactly what the host's own client draws (both from the message).
+- **The gun hand's turn** needs nothing new on the wire: the weapon frame (vr_agp_fw/up) is turned (`VR_AG_ShieldGunTurn`)
+  before the aim's torso turn, so it turns in the chest's frame (the test: its size within 1 deg, its axis within the
+  chest's twist: 2.3 deg one weapon, 6.5 deg two revolvers). With fists (no weapon) there is no gun turn.
+- **Studio**: E (Turn) now works on the Hand dot (both sets) and the Gun Arm dot; rows Hand Turn (Shielding Hand) and Gun
+  Turn (Gun Arm). **IK Stretch (this kind, every pose)**: the arm IK's stretch of the subject's kind and its weapon's pose
+  class (QC `VR_AGK_Class` on the subject: Rifle for the shotgun grunt, Two Guns for two revolvers), with Every Class
+  (that value for every class of the kind) and Shipped. It is the existing per kind and class `vr_agrunt_ik_stretch`
+  (agpose::stretch; the Pose Studio's and Combat > Armed Grunts > IK Stretch's value, archived in the config), not a
+  dazzle-only value: it applies to every pose of that kind and class (aim, swings, reloads, the tug's on top, the shield).
+  AD's Death Guard and Crossbow Knight share one (pose kind AD Knight). Not in dazzle.txt (one value, one home).
+- **Test** `vr_dazzlestudio test` (flat screen): 25/0 (was 18): zero data: both hands' drawn turns as before (0.000 deg);
+  one weapon hand_turn 10 25 0: the bare hand turned by it (0.08 deg off); gun_turn 0 -15 20: the gun hand 25.0 deg (size
+  0.00 off); the grunt's Rifle stretch set to 1.37: its pose message carries x1.370; save/load of both turns; two
+  revolvers: the left and right hands turned by their tweaks (size within 1 deg). Same with `vr_agpose_native 0;
+  vr_agposesend 0` (QuakeC's pose and writer). `vr_agrunt_test 232` 23/0 with `vr_agpose_native 2`.
+  New: `hitreact::drawnHandTurn`, `hitreact::poseStretch`.
+- **Open**: no two-process MP scenario (the listen client's drawn hands come only from the parsed message; a remote one
+  parses the same bytes). The single bare hand's turn is clamped by the wrist's limits like any hand.

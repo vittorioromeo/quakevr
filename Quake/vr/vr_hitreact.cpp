@@ -1258,6 +1258,29 @@ bool drawnArm(int ent, int side, glm::vec3& shoulder, glm::vec3& elbow, glm::vec
     return true;
 }
 
+bool drawnHandTurn(int ent, int side, glm::quat& rot)
+{
+    const ArmPose* s = armPoseOf(ent, false);
+    if(!s || side < 0 || side > 1 || ent <= 0 || ent >= cl.num_entities || s->seenFrame < 0 ||
+        host_framecount - s->seenFrame > 36)
+    {
+        return false;
+    }
+    rot = armSeen[s - armPoses.slots].handRot[side];
+    return true;
+}
+
+bool poseStretch(int ent, float& by)
+{
+    const ArmPose* s = armPoseOf(ent, false);
+    if(!s || ent <= 0 || ent >= cl.num_entities)
+    {
+        return false;
+    }
+    by = s->cur.stretch;
+    return true;
+}
+
 void parseArmPose()
 {
     ArmPoseMsg m;
