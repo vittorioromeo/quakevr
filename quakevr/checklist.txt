@@ -67,6 +67,11 @@ Flat-screen: in the Dazzle Studio drag the IK Stretch slider (it names the subje
 Flat-screen or VR: in a multiplayer game, a grunt your host has tuned a hand turn for in the Dazzle Studio shields its eyes from your flashlight with that turned hand on your screen too {test:mp_coop_passive}
 Flat-screen or VR: shove an elite armed grunt and an ordinary one: the elite steps back less far and is back on its feet sooner; knocked down, it gets up noticeably sooner, and thrown bodies and shoves floor it a little less often. {test:elite_marker}
 Flat-screen or VR: walk an elite from a lit room into a dark corner: its gold marker dims with the light but stays readable; Debug > Tunables > Armed Humanoids > Elite has the marker's on/off, colour, rim width and Marker Light Adapt (0 keeps it as strong in any light). {test:elite_marker}
+Flat-screen: hold TAB and press L GRENADE then R CLUSTER (or drag the GRENADE / CLUSTER icons onto the hand panels): a grenade sits in each hand; close the menu and RMB arms then throws the left one, LMB the right one. {test:flat_tab_grenades}
+Flat-screen: with a grenade in each hand (or one grenade and a gun), the TAB menu's SWAP trades them between the hands, and a hand's UNLOAD (or dragging its grenade back onto the pouch) puts an unarmed grenade back in the pouch; an armed one is refused with a message. {test:flat_tab_grenades}
+Flat-screen: in the TAB menu the [L][GRENADE][R] and [L][CLUSTER][R] rows are exactly as wide as the LEFT HAND and RIGHT HAND panels under them. {test:flat_tab_grenades}
+Flat-screen: carry a small prop (the health box, a brick, a rock) and hold TAB: its hand's panel shows its picture and name, and SWAP moves it to the other hand. {test:flat_tab_grenades}
+Flat-screen: MMB now throws a quick punch (like V); TAB alone opens the holster menu; with the toolgun in hand MMB still opens its panel and does not punch. {test:flat_tab_grenades}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
