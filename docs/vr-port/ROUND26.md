@@ -7112,3 +7112,17 @@ reload_pouchgren 11/4, np_1 30/9, scenario_check 0/1, arena_5 490/1, agrunt_20/7
 there too (ragdoll_stagger, ragdoll_ragtest, arena_11). Found on the way: arena_11's command has no sv_random_seed (a
 humanoid sometimes dies before the check, ~20-50%); the first reload run took 1573 s instead of ~70 s (run_batch.sh's
 agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN.md section 34.
+
+
+## Splitscreen: the other players' wounds and rope climb in every seat (branch agent/splitsync, 2026-11-29)
+
+His test round's items 9 and 10 (wounds and burns not shown on the players across seats; PvP hits made blood but no
+wounds) had one cause: wound events were painted once a frame in seat 1's pass, onto seat 1's client's entities only, so
+seats 2-4 (whose tiles draw their own client's entities) showed no wounds on anyone, monsters included. Each event is now
+painted on every drawn seat's own entities too (vr_wounds.cpp `otherSeats`; a seat 2-4's own body in pooled masks, as a
+copy is; gore and healing stay seat 1's). Network multiplayer already did this per client. Item 3 (another player's rope
+climb in steps): his copy's move onto the server's holds is eased over 0.15 s (vr_mpavatar.cpp `ropeShift`,
+`ropeShiftEase`), network and seats alike. Item 1 (armour left standing after a dismembering kill) was not reproduced:
+gibbed alive, corpse gibbed, killed and beheaded armoured grunts all leave no plates (or keep them on the dead body)
+in both seats and single player's path. Test: `Misc/quakevr/seat_sync_test.sh` (wounds 8/0, armour 10/0, rope 2/0).
+SPLITSCREEN.md section 35.
