@@ -3040,9 +3040,10 @@ QVR_TUNABLE(vr_raggoals_gun_lift, "0.12") // m: the gun goal's hand this far abo
 QVR_TUNABLE(vr_raggoals_torso_time, "1") // s: the torso goal's time
 QVR_TUNABLE(vr_raggoals_torso_angle, "45") // degrees: the torso goal's most bend and twist towards you (lying; its joints' ranges clamp it)
 QVR_TUNABLE(vr_raggoals_head_time, "0.1") // s: the head goal's time (continuous: it follows you)
-QVR_TUNABLE(vr_raggoals_gravity, "0.8") // 0..1: the share of the weight below each goal joint it carries (times its strength; capped at the joint's motor cap)
+QVR_TUNABLE(vr_raggoals_gravity, "0.8") // 0..1: the torso's and head's goals' share of the weight below each of their joints they carry (times its strength; capped at the joint's motor cap)
 QVR_TUNABLE(vr_raggoals_drive, "2") // the aim's goals' springs' rate and motor caps times this (ragfire2's aimed arm's 2)
-QVR_TUNABLE(vr_raggoals_gun_motor, "1") // 0..1: the gun goal's joints' motors driven along its path and towards their targets at this share; 0 they brake (speed 0, the springs alone pull: the old drives' arm). The torso's and head's are driven fully
+QVR_TUNABLE(vr_raggoals_gun_gravity, "0") // 0..1: the gun goal's share of the weight below its joints carried (vr_raggoals_gravity is the torso's and head's; measured: carried, the arm overshot its aim on its back)
+QVR_TUNABLE(vr_raggoals_gun_motor, "0") // 0..1: the gun goal's joints' motors driven along its path and towards their targets at this share; 0 they brake (speed 0, the springs alone pull: the old drives' arm). The torso's and head's are driven fully
 QVR_TUNABLE(vr_raggoals_overlap, "0") // test aid (test 238): 1 adds overlapping goals (a lower-priority head goal looking away, an equal-priority torso goal turned away); they must not drive
 QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength turning to look at its target while it aims lying (0..1, within their ranges; ragfire3); 0 none
 QVR_TUNABLE(vr_elite_glow, "0.55") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)

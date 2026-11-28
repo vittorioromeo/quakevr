@@ -570,7 +570,7 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         g.duration = za::clamp(vr_raggoals_gun_time.value, 0.05f, 5.f);
         g.strength = za::clamp(a.strength, 0.f, 1.f);
         g.drive = drive;
-        g.gravity = gravity;
+        g.gravity = za::clamp(vr_raggoals_gun_gravity.value, 0.f, 1.f);
         g.tolerance = g.what == Effector::Gun ? glm::radians(10.f) : 0.1f;
         g.motor = za::clamp(vr_raggoals_gun_motor.value, 0.f, 1.f);
         setGoal(s, g, c.now, static_cast<float>(a.until - c.now));
