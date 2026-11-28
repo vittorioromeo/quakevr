@@ -52,6 +52,9 @@ Flat-screen: Splitscreen with two pads, both players look at a teleporter: each 
 Flat-screen: Splitscreen, the two players face each other: the other's body is as tall as yours, his feet on the floor, and his ammo pouch hangs on his belly. {test:hub_start}
 Flat-screen: Splitscreen in every layout (side by side, stacked, one wide on top, grid): a thin visor-green line with a dark band and soft glow separates the tiles. {test:hub_start}
 Flat-screen or VR: Network coop, as the guest look at the host: his ammo pouch, wrist gadget and sheaths show on him. {test:mp_coop_passive}
+Flat-screen or VR: In a coop game, the other player has his name, distance and a small arrow in his colour over him; behind a wall his marker is dimmed; out of view an arrow at the edge of your view points to him. {test:mp_coop_markers}
+Flat-screen: Splitscreen coop with four pads: every tile shows the three other players' markers, each in its own colour. {test:mp_coop_markers}
+Flat-screen or VR: VR Settings > HUD > Player Markers Off removes them; in deathmatch there are none. {test:mp_coop_markers}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
