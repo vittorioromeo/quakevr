@@ -41,6 +41,11 @@
 ## Takes
 ## Studios and debug tools
 
+[New: not yet sorted]
+Flat-screen or VR: switch your torch on in a dark corridor: a faint soft cone of light shows in the air from the lens, fading along it and where it meets walls, subtle from your own eyes; Flashlight > Visible Beams Off removes it, Yours Only keeps only yours. {test:flashbeam}
+Flat-screen or VR: in splitscreen, the second player switches his torch on (d-pad right) and looks about: your tile shows a soft cone of light from his torch, so you see whose torch is on and where its light comes from; then yours on too, and his tile shows your beam. {test:flashbeam}
+Flat-screen or VR: online coop, the other player lights his torch and sweeps it about: you see its beam in the air from his torch (head, hand or gun), and it vanishes when he switches it off. {test:mp_coop_passive}
+
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
 Run QuakeVR-Setup.exe from the latest pre-release with Meta Quest (standalone) ticked and no APK beside it: it downloads QuakeVR.apk and installs it and the files; the game starts from Library > Unknown Sources and its console names that version; the update notice still treats 1.1.0 as the latest stable. {test:hub_start}
