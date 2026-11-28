@@ -358,7 +358,8 @@ void actuate(Goals& G, const Goal& g, const State& s, const Parts& p, const Cont
     G.last[bi] = q;
     G.lastValid |= 1u << b;
     const float rate = za::min(za::clamp(4.f / za::max(g.duration, 0.01f), 2.f, 12.f), 1.f / dt);
-    glm::vec3 v = G.ff[bi] + ragpose::rotationVector(q * glm::inverse(rel)) * rate;
+    const float motor = za::clamp(g.motor, 0.f, 1.f);
+    glm::vec3 v = (G.ff[bi] + ragpose::rotationVector(q * glm::inverse(rel)) * rate) * motor;
     const float speed = glm::length(v);
     v = speed > spinMost ? v * (spinMost / speed) : v;
     spin[bi] = glm::mix(spin[bi], v, za::clamp(g.weight, 0.f, 1.f));
@@ -571,6 +572,7 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         g.drive = drive;
         g.gravity = gravity;
         g.tolerance = g.what == Effector::Gun ? glm::radians(10.f) : 0.1f;
+        g.motor = za::clamp(vr_raggoals_gun_motor.value, 0.f, 1.f);
         setGoal(s, g, c.now, static_cast<float>(a.until - c.now));
     }
     // The torso and head, lying (limp on the floor or its fall's: not a stagger's, a get-up's, a struggle in your hands).

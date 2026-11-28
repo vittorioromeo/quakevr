@@ -560,6 +560,7 @@ struct Goal
     float strength{0.5f};   // 0..1: its joints' strength (their springs and motor caps)
     float drive{1.f};       // its joints' springs' rate and motor caps times this
     float gravity{0.f};     // 0..1: the share of the weight below each of its joints it carries (times its strength)
+    float motor{1.f};       // 0..1: its joints' motors driven along its path at this share (0: they brake, springs alone)
     float tolerance{0.1f};  // m (Hand) or rad (Torso, Gun's line, Head): reached within this
     double until{0.0};      // it lasts until then (each refresh sets it), then fades out over goalFadeOut
     // (Its path: when it took its bones and where the effector was then, in its chain root's axes.)

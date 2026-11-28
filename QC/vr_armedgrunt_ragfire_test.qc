@@ -276,7 +276,7 @@ void() VR_AGRF_Frame =
                 VR_AGRF_Summary();
                 localcmd("vr_raggoals_stats\n");
             }
-            cvar_set("vr_raggoals_overlap", "0");
+            localcmd("tune vr_raggoals_overlap 0\n");
             cvar_set("vr_agrunt_ragfire", ftos(vr_agrf_on0));
             cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrf_keep0));
             cvar_set("vr_knockdown_time_min", ftos(vr_agrf_tmin0));
@@ -287,7 +287,7 @@ void() VR_AGRF_Frame =
             cvar_set("vr_agrunt_test", "0");
             return;
         }
-        cvar_set("vr_raggoals_overlap", (vr_agrf_mode && vr_agrf_case >= 3) ? "1" : "0");
+        localcmd((vr_agrf_mode && vr_agrf_case >= 3) ? "tune vr_raggoals_overlap 1\n" : "tune vr_raggoals_overlap 0\n"); // (a tunable: set by `tune`)
         cvar_set("vr_agrunt_ragfire", VR_AGRF_Gun(VR_AGRF_C()) == 4 ? "0" : "1");
         cvar_set("vr_agrunt_test_kind", ftos(VR_AGRF_Kind(VR_AGRF_C())));
         p.flags = p.flags | FL_NOTARGET;
