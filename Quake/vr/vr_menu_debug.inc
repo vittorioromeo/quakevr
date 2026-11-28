@@ -387,6 +387,9 @@ za::Vector<Item> pageDebugViews()
         command("Flashlight Cord Info", "vr_flashlight_cord_info")
             .help("vr_flashlight_cord_info: in the console, the cord's last frame (Body > Flashlight > Cord): its "
                   "length, its rings and triangles, a chain's links."),
+        command("Flashlight Beam Cost", "vr_flashlight_beam_cost")
+            .help("vr_flashlight_beam_cost: in the console, what shaping the visible beams in the air cost since the last "
+                  "time (yours and the other players', Flashlight > Visible Beams): how many, microseconds and traces each."),
         command("Cell Cord Info", "vr_cellcord_info")
             .help("vr_cellcord_info: in the console, the cell cords (Weapons > Reloading > Cell Cords): each one's weapon, "
                   "its ends (the weapon's bottom, the pouch's cell), loose or plugged in, its length and rings."),

@@ -1031,6 +1031,13 @@ za::Vector<Item> pageDebugTests()
             .help("vr_agrunt_test 233 (vrtesthall, god): each armed kind ordinary beside elite: the elite's factors, 1.25x "
                   "steps, health, look, quicker swings, shrugged pains; infected too; the Hard/Nightmare roll and the "
                   "arena's wave rule (agtest: test 233 over: N passed, M failed)."),
+        command("Test: Bayonet Grunts", "vr_agrunt_test 240")
+            .help("vr_agrunt_test 240 (vrtesthall, god; agbayonet): bayonets fitted at spawn by the chance, a bayonet grunt's "
+                  "thrust at you, the thrust parried by your guard, its dropped gun with the bayonet picked up, the "
+                  "bayonet taken off and put on a nailgun (agtest: test 240 over: N passed, M failed)."),
+        command("Spawn a Bayonet Grunt", "vr_agrunt_test 241")
+            .help("vr_agrunt_test 241: a shotgun grunt with a bayonet on its gun, 160 units ahead, hunting you: see its "
+                  "bayonet, its thrust up close, parry it, take its gun when it dies."),
         command("Elite Lineup (Screenshot)", "vr_agrunt_freeze 1; vr_agrunt_test 234")
             .help("vr_agrunt_test 234: an ordinary and an elite grunt, enforcer, knight and death knight in a row ahead, "
                   "unarmoured, held still, a screenshot and each elite's dye checked (vr_humlook_dyetest) (Hold Still stays "

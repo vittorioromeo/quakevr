@@ -1,5 +1,5 @@
 // vr_coopmarkers.hpp -- the other players' markers (vr_coop_markers; his item 14 of 2026-11-28, docs/vr-port/SPLITSCREEN.md
-// section 35): in co-op (splitscreen seats or online; never in deathmatch) each other player seen in view gets a marker in
+// section 37): in co-op (splitscreen seats or online; never in deathmatch) each other player seen in view gets a marker in
 // his colour over his head: a small arrow down to him, his name and his distance in units. A player in the view's field
 // but behind a wall (a line of sight through the world's hull) gets the same marker dimmed (vr_coop_markers_hidden 1, the
 // default) or an edge arrow (0); one out of view an arrow at the view's edge pointing toward him, with his name and

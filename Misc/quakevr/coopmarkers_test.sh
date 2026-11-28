@@ -1,6 +1,6 @@
 #!/bin/bash
 # coopmarkers_test.sh <agent> [flat|vr|both] [shots folder] -- the other players' markers (vr_coop_markers; Quake/vr/
-# vr_coopmarkers.cpp, vr_coopmarkers_test.inc; docs/vr-port/SPLITSCREEN.md section 35), headless, fast mode, coop e1m1
+# vr_coopmarkers.cpp, vr_coopmarkers_test.inc; docs/vr-port/SPLITSCREEN.md section 37), headless, fast mode, coop e1m1
 # with maxplayers 4.
 #   flat  -flatscreenmode: seat 2 joins by a mock pad; seat 1's marker for him seen, behind a wall (dimmed; an edge arrow
 #         with vr_coop_markers_hidden 0), behind seat 1 (an edge arrow); the server's places; vr_coop_markers 0 and the

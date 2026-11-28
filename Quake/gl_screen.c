@@ -110,6 +110,7 @@ cvar_t		scr_viewsize = {"viewsize","100", CVAR_ARCHIVE};
 // ultrawide, 2:1 or wider: side by side; else 2 seats stacked, 3 one wide on top and two below, 4 a grid); 1 side by
 // side, 2 stacked, 3 one wide on top and the others below, 4 a 2x2 grid.
 cvar_t		scr_splitlayout = {"scr_splitlayout", "0", CVAR_ARCHIVE};
+cvar_t		scr_splitlines = {"scr_splitlines", "1", CVAR_ARCHIVE}; // QVR: splitview: the visor-styled lines between the seats' tiles (VR_SeatSeparators)
 cvar_t		scr_seatmarkers = {"scr_seatmarkers", "0", CVAR_NONE}; // QVR: each tile marked with its seat's colour (1); 2 also read back after the frame (vr_seat_render_test)
 cvar_t		scr_fov = {"fov","90",CVAR_ARCHIVE};	// 10 - 170
 cvar_t		scr_fov_adapt = {"fov_adapt","1",CVAR_ARCHIVE};
@@ -968,6 +969,7 @@ void SCR_Init (void)
 	Cvar_RegisterVariable (&scr_zoomspeed);
 	Cvar_RegisterVariable (&scr_viewsize);
 	Cvar_RegisterVariable (&scr_splitlayout); // QVR
+	Cvar_RegisterVariable (&scr_splitlines); // QVR: splitview
 	Cvar_RegisterVariable (&scr_seatmarkers); // QVR
 	Cvar_RegisterVariable (&scr_conspeed);
 	Cvar_RegisterVariable (&scr_showturtle);
@@ -2721,6 +2723,8 @@ void SCR_UpdateScreen (void)
 	//FIXME: only call this when needed
 	if (!split) // QVR: (the tiles are the seats')
 		SCR_TileClear ();
+	if (split) // QVR: splitview: the lines between the tiles (vr/vr_seatview.cpp), under the shared 2D
+		VR_SeatSeparators ();
 
 	if (scr_drawdialog) //new game confirm
 	{
