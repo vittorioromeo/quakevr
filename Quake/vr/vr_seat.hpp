@@ -261,6 +261,8 @@ void joinTestFrame();
 
 // Phase 7 (vr_seatrender.cpp): vr_seat_render_test (each seat drawn in its tile), its per-frame step (CL_SeatFrame's).
 void registerRenderCommands();
+void registerViewCommands(); // splitview: vr_seat_view_test (vr_seatview.cpp)
+void viewTestFrame();
 void renderTestFrame();
 // split13: vr_seat_render_test's probe of one entity's pose as each seat's pass draws it (R_DrawAliasModel's standard
 // draws, through VR_DebugAliasPose): its two poses, the blend, its matrix and its bones (a ragdoll's, a rig's).

@@ -2430,8 +2430,9 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     }
     r_framedata.portaluv[2] = static_cast<float>(r_refdef.vrect.width) / za::max(viewport[2], 1);
     r_framedata.portaluv[3] = static_cast<float>(r_refdef.vrect.height) / za::max(viewport[3], 1);
-    r_framedata.portaluv[0] = glx + r_refdef.vrect.x - viewport[0] * r_framedata.portaluv[2];
-    r_framedata.portaluv[1] = gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height - viewport[1] * r_framedata.portaluv[3];
+    // (the views through the gates are drawn at their targets' origin, never at glx, gly: vr_stereo.cpp renderPortal)
+    r_framedata.portaluv[0] = r_refdef.vrect.x - viewport[0] * r_framedata.portaluv[2];
+    r_framedata.portaluv[1] = glheight - r_refdef.vrect.y - r_refdef.vrect.height - viewport[1] * r_framedata.portaluv[3];
     if(portals::viewing())
     {
         // Through a teleporter the depth is oblique (vr_portals.cpp: VR_PortalClip): the scene's distances can't be
