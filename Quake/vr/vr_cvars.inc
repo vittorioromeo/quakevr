@@ -391,6 +391,8 @@ QVR_CVAR(vr_voicechat_volume, "1", CVAR_ARCHIVE)  // voice chat: the others' voi
 QVR_CVAR(vr_voicechat_attenuation, "0.5", CVAR_ARCHIVE) // voice chat: how fast a voice fades with distance (Quake's attenuation: 1 a gunshot's, silent at 1000 units; 0.5 at 2000)
 QVR_CVAR(vr_voicechat_radio, "0", CVAR_ARCHIVE)   // voice chat: 1 every voice at full volume wherever its player is (a radio); 0 at his head, fading with distance
 QVR_CVAR(vr_voicechat_indicator, "1", CVAR_ARCHIVE) // voice chat: ((o)) over a talking player's head, TALKING low in your view while you send
+QVR_CVAR(vr_coop_markers, "1", CVAR_ARCHIVE | QVR_OWN) // the other players' markers (vr_coopmarkers.cpp): in co-op (never in deathmatch) a marker in his colour over each other player in view, his name and distance; an arrow at the view's edge toward one out of view
+QVR_CVAR(vr_coop_markers_hidden, "1", CVAR_ARCHIVE | QVR_OWN) // ... a player in the view's field but behind a wall: 1 his marker dimmed where he is; 0 an arrow at the edge, as one out of view
 QVR_CVAR(vr_voicechat_test_tone, "0", CVAR_NONE)  // test: a tone of this many Hz in place of the microphone (0: the microphone; the multiplayer harness's mp_voice)
 QVR_CVAR(vr_voicechat_test_level, "0.25", CVAR_NONE) // test: vr_voicechat_test_tone's amplitude (0..1; 0 silence)
 QVR_CVAR(vr_net_cullposes, "1", CVAR_NONE)        // 1: a remote client gets the armed humanoids' poses (QVR_SVC_ARMPOSE) only of those in its sight (its PVS), after the broadcast; 0: every pose to every client in the broadcast (before: ~1.2 KB of each datagram). The loopback client gets them all either way (vr_server.cpp ScopedRoom)

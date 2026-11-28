@@ -2648,8 +2648,8 @@ QVR_TUNABLE(vr_flat_ads_sway_up, "0.3") // and their up and down sway and the tu
 QVR_TUNABLE(vr_flat_ads_bob, "0.15") // and this share of the walk's bob (0..1); no breathing sighted, so at rest the sights stay exact
 QVR_TUNABLE(vr_flat_bob_fwd, "1") // the drawn body, arms and gun bob forward and back on a walk, in step with it, along the view's forward, pitch included (0..3; 1: 0.6 units each way at a run); 0 none. Separate from vr_flat_bob
 QVR_TUNABLE(vr_flat_ads_bob_fwd, "0.15") // sighted, this share of it (0..1)
-QVR_TUNABLE(vr_flat_holster_bob_h, "1") // the hip holsters and the ammo pouch keep this share of the legs' move across (walking: their sway with the thighs, vr_holster_leg_follow / vr_ammo_pouch_leg_follow) and of their stillness in the world as the view bobs (0: they ride the drawn body on the bob, body::drawnGearRide) (0..1; 1: all, as before; 0: none, still on the screen)
-QVR_TUNABLE(vr_flat_holster_bob_v, "1") // and this share of it up and down (0..1)
+QVR_TUNABLE(vr_flat_holster_bob_h, "0.75") // the hip holsters and the ammo pouch keep this share of the legs' move across (walking: their sway with the thighs, vr_holster_leg_follow / vr_ammo_pouch_leg_follow) and of their stillness in the world as the view bobs (0: they ride the drawn body on the bob, body::drawnGearRide) (0..1; 1: all, as before; 0: none, still on the screen)
+QVR_TUNABLE(vr_flat_holster_bob_v, "0.15") // and this share of it up and down (0..1)
 QVR_TUNABLE(vr_flat_ads_recoil, "0.1") // aiming down the sights, a shot's drawn recoil (back, rise, turn) is kept at this share (0..1; 1: as hipfire)
 QVR_TUNABLE(vr_flat_turnlag, "2") // the drawn hands trail a turn and catch up (-10..10, at most vr_flat_turnlag_cap degrees each): "weapon inertia"; 0 the hands locked to the view; negative they lead the turn instead (GoldenEye's "turn with the camera")
 QVR_TUNABLE(vr_flat_turnlag_speed, "1") // how fast they catch up (0.1..5, times a critically damped spring's 18/s)
@@ -3065,3 +3065,8 @@ QVR_TUNABLE(vr_elite_glow_width, "1") // ... its rim's width: 1 as made (fresnel
 QVR_TUNABLE(vr_elite_glow_light_adapt, "0.7") // ... weaker in the dark: 0 as strong in any light, 1 fully by the light the elite is lit with (the light the model is drawn in, its dynamic lights too)
 QVR_TUNABLE(vr_elite_glow_light_ref, "0.6") // ... the light (1: a lightmap's full 128) from which the marker is at full strength; darker, weaker by its share
 QVR_TUNABLE(vr_elite_glow_light_floor, "0.3") // ... but never under this share of its strength (still read in the dark)
+// HUD and Menus > Player Markers
+QVR_TUNABLE(vr_coop_markers_size, "1") // the player markers' size (vr_coop_markers): their text and arrows times this
+QVR_TUNABLE(vr_coop_markers_vr_cone, "28") // in a headset: degrees off the head's forward a player counts as in view; the edge arrows stand this far out
+QVR_TUNABLE(vr_coop_markers_vr_dist, "2.5") // in a headset: a marker drawn at most this many metres away (over the scene, never in a wall: farther players' nearer, as large on screen)
+QVR_TUNABLE(vr_coop_markers_sendhz, "10") // the server: the other players' places sent each client this many times a second (QVR_SVC_PLAYERPOS; never in deathmatch)

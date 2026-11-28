@@ -7153,6 +7153,23 @@ there too (ragdoll_stagger, ragdoll_ragtest, arena_11). Found on the way: arena_
 humanoid sometimes dies before the check, ~20-50%); the first reload run took 1573 s instead of ~70 s (run_batch.sh's
 agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN.md section 34.
 
+## coopmarkers: the other players' markers in coop, splitscreen and online, flat and headset (branch agent/coopmarkers, 2026-11-29)
+
+- **What:** his item 14 (words_1128d.md). In coop (never deathmatch) each other player in view gets a small arrow down to
+  him, his name and his distance in units, in his shirt's colour (grey shirts: a colour by slot). In the view's field
+  behind a wall (hull 0 line of sight to his eyes or middle): dimmed where he is (`vr_coop_markers_hidden 1`, default) or
+  an edge arrow (0). Out of view: an arrow at the view's edge toward him, with his name and distance. Flat: each seat's
+  tile (2D pass). Headset: over the eye's image (text3d overlay, not depth tested: never in a wall), at most
+  `vr_coop_markers_vr_dist` 2.5 m away and as large at any distance; the view is a `vr_coop_markers_vr_cone` 28 degree cone.
+- **Settings:** `vr_coop_markers` 1 and `vr_coop_markers_hidden` 1 (VR Settings > HUD, Haptics and Sound; QVR_OWN);
+  tunables `vr_coop_markers_size`, `_vr_cone`, `_vr_dist`, `_sendhz` (HUD and Menus > Player Markers).
+- **Net:** `QVR_SVC_PLAYERPOS` (60): the other players' origins to every client 10 times a second (not in deathmatch);
+  a player out of a client's PVS still has his marker. Bots added by impulse 100 are QC entities, not clients: no marker.
+- **Files:** vr_coopmarkers.cpp/.hpp, vr_coopmarkers_test.inc, vr_text3d (overlay tint, queueOverlayShape), client.h
+  (`cl.qvr_playerpos*`), sv_main.c, gl_screen.c, vr_client.cpp, vr_main.cpp, vr_server.cpp, menu rows, Debug > Network's
+  Player Markers Report, scenario `mp_coop_markers`.
+- **Tests:** coopmarkers_test.sh flat 26/0, vr 18/0; seat_render_test.sh 369/0 (now `-noudp`); tunables_test 13/0.
+  SPLITSCREEN.md section 37.
 ## Splitscreen: teleporters, heights, pouches and lines per seat (branch agent/splitview, 2026-11-29)
 
 His splitscreen round's items 2, 5, 6 and 12 (SPLITSCREEN.md section 36 has the causes). Teleporters: the view through a

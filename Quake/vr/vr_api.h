@@ -566,6 +566,7 @@ void VR_WriteVoice (struct sizebuf_s *buf);			// CL_SendMove: voice chat's frame
 int VR_ReadVoice (struct client_s *client);			// SV_ReadClientMessage's QVR_CLC_VOICE: 0 a malformed one
 void VR_WriteVoiceTo (struct sizebuf_s *msg, struct client_s *client); // SV_SendClientDatagram: the other players' voices
 void VR_WriteMeleeArcs (struct sizebuf_s *msg, struct client_s *client); // SV_SendClientDatagram: Show Melee Arcs' armed swings this frame, to a remote client drawing them (vr_meleeshow.cpp)
+void VR_WritePlayerPositions (struct sizebuf_s *msg, struct client_s *client); // SV_SendClientDatagram: the other players' places for the player markers (never in deathmatch; vr_coopmarkers.cpp)
 unsigned char *VR_VoicechatSound (const char *name, int *size); // S_LoadSound: a speaker's looping ring (VR_SndMemory)
 int VR_ReadQvrMoves (struct client_s *client);			// SV_ReadClientMessage's QVR_CLC_MOVES: 0 a malformed one (vr_netmove.cpp)
 int VR_AcceptsStaleMoves (struct client_s *client);		// (B20) a remote client sending QVR_CLC_MOVES under the move buffer: his overtaken datagrams read
@@ -846,6 +847,7 @@ int VR_BloodActive (void); // peripheral feedback; independent of screen tints
 void VR_BloodBind (void); // uniforms 2..4 in viewblend/warpscale
 void VR_OnDamage (int armor, int blood, const float *from);	// V_ParseDamage: a hit knocks the drawn hands, the controllers buzz (vr_painknock.cpp)
 void VR_FlatHitDraw (void);							// SCR_UpdateScreen: flatscreen play's marks round the crosshair toward where hits came from (vr_flathit.cpp)
+void VR_CoopMarkersDraw (void);						// the seat's 2D pass, flatscreen: the other players' markers over its view (vr_coopmarkers.cpp)
 
 // Console (console.c).
 int VR_NotifyOnWrist (void);							// Con_DrawNotify: nonzero to leave the notify lines to the wrist gadget's log
