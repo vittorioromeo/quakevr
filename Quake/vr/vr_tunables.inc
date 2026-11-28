@@ -3022,6 +3022,9 @@ QVR_TUNABLE(vr_elite_pain, "0.35") // ... the share of its pains it takes (the r
 QVR_TUNABLE(vr_elite_aimlag, "0") // ... its aim's lag behind a moving target times this (0: where you are now)
 QVR_TUNABLE(vr_elite_turn, "1.5") // ... its turning speed times this
 QVR_TUNABLE(vr_elite_health, "1.5") // ... its health times this
+QVR_TUNABLE(vr_elite_recover, "1.4") // ... it recovers from a stagger this much sooner (a ragdoll's stagger paced: as far in its time, carried less; a parry's or a hit's stagger shorter)
+QVR_TUNABLE(vr_elite_getup, "1.4") // ... it gets up from a knockdown this much sooner (its time down divided, its get-up's rise quicker)
+QVR_TUNABLE(vr_elite_steady, "1.3") // ... this much harder to make an active ragdoll (every knockdown chance and a thrown body's strike divided by it)
 QVR_TUNABLE(vr_elite_spawn_chance, "0.15") // with Elites in Hard and Nightmare (vr_elite_spawn): each armed humanoid the map spawns an elite with this chance
 QVR_TUNABLE(vr_elite_arena_wave, "4") // the Survival Arena's waves from this one on may send elites (0: never)
 QVR_TUNABLE(vr_elite_arena_chance, "0.2") // ... each armed humanoid in them an elite with this chance
@@ -3042,3 +3045,11 @@ QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength tur
 QVR_TUNABLE(vr_elite_glow, "0.55") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)
 QVR_TUNABLE(vr_elite_trim, "1") // an elite's armour plates drawn with a gold trim round their edges (make_agarmor.py's elite skins; the faces keep the tier's colour). 0: the tier's own trim
 QVR_TUNABLE(vr_elite_glow_fill, "0.12") // ... and this share of it over the whole body facing you, not its armour's plates (0: the outline alone)
+QVR_TUNABLE(vr_elite_glow_on, "1") // the elite marker on (0: off, its strength kept)
+QVR_TUNABLE(vr_elite_glow_r, "1") // ... its colour: red,
+QVR_TUNABLE(vr_elite_glow_g, "0.72") // ... green,
+QVR_TUNABLE(vr_elite_glow_b, "0.25") // ... blue (gold)
+QVR_TUNABLE(vr_elite_glow_width, "1") // ... its rim's width: 1 as made (fresnel squared), wider over 1, a thinner outline under (0.25 .. 4)
+QVR_TUNABLE(vr_elite_glow_light_adapt, "0.7") // ... weaker in the dark: 0 as strong in any light, 1 fully by the light the elite is lit with (the light the model is drawn in, its dynamic lights too)
+QVR_TUNABLE(vr_elite_glow_light_ref, "0.6") // ... the light (1: a lightmap's full 128) from which the marker is at full strength; darker, weaker by its share
+QVR_TUNABLE(vr_elite_glow_light_floor, "0.3") // ... but never under this share of its strength (still read in the dark)

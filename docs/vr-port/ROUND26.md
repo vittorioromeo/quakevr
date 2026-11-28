@@ -6640,6 +6640,89 @@ His words (kit `scratch/fb1127n/words_1128b.md` item 18; his decision 11-28: mix
 - Open: the Quest A/B (vr_qcexec_time, both cvars); a scene where chasers of an unreachable foe later reach him (a door
   opening mid-chase) to time the reach on/off; exactness of the end polygon could be had by choosing the island's
   polygon by its true distance (closestPointOnPoly over the island: ~0.3 ms an island, not done).
+
+## flatmenu4: TAB menu grenades (one in each hand, drag, swap, unload, row widths), small props' preview and swap, MMB punches (branch agent/flatmenu4, 2026-11-28)
+
+His words 2026-11-28 evening, items 2, 3, 4.
+- **A grenade in each hand** (2): flat play's quick grenade had one state (.vr_flatgren_*). QC vr_flatgrenade.qc now has a
+  second slot (.vr_flatgren2_*) for the other hand; every step still runs on slot A and slot B takes its turn swapped in
+  (`VR_FlatGrenade_SwapSlots`): the frame runs A, then B, then swaps back and, if A is empty and B not, makes B the A (the
+  throw key B and G keep working on the first grenade). A pick for a hand (`VR_Wheel_Grenade`, `VR_HandGrenade_Stow`)
+  swaps that hand's slot, or a free one, in first (`VR_FlatGrenade_SlotIn` / `_SlotOut`). `VR_FlatGrenade_Adopt` leaves a
+  hand the other slot has. STAT_QVR_FLATGREN: slot A in bits 0-3 as before, slot B the same * 2048 (bits 11-14);
+  vr_flatgrenade.cpp reads each hand's phase from either (`gs.ph[h]`), so each hand's fetch, hold, wind-up and
+  follow-through are drawn; `heldHand` (LMB the main hand, RMB the off hand) and `busy` per hand. Each hand's fire button
+  arms and throws its own. G is unchanged (G again puts back the held one): the second grenade comes from the TAB menu's
+  or the wheel's BACK POUCH for the other hand.
+- **TAB menu** (vr_flatholster.cpp): the pouch's rows are as wide as the hands' panels (`pouchX` = the panels' x, L/R
+  buttons 12, slot 62: 12 + 1 + 62 + 1 + 12 = 88), GRENADE over LEFT HAND, CLUSTER over RIGHT HAND. The two kinds are
+  drag sources (`pouchSlot`, slots 8 and 9): dropped on a hand, the pouch's L/R pick (`weaponwheel::pickPouch`); a held
+  grenade dragged onto the pouch goes back (UNLOAD's impulse); a held grenade dragged to the other hand swaps. SWAP is lit
+  with carried things (`swapOk`: a weapon or carried thing in either hand, not one thing in both; vr_flat_swap_things 0:
+  weapons only). UNLOAD is lit with a held grenade and puts it back (QC `VR_FlatHolster_Unload` -> `VR_HandGrenade_Stow`;
+  armed or pouch full: the grenhold refusal); the weapon wheel's UNLOAD shares it (`canUnload`).
+- **Swap with grenades** (QC vr_wpnholster.qc): an unarmed pouch grenade is a launcher's round to the hand (VR_HOLD_ROUND),
+  which `VR_FlatSwap_Passable` refused ("a hand is busy (main 4, off 4)"): a round that is a hand grenade passes now.
+  `VR_FlatGrenade_HandsSwapped` moves each slot's hand after its grenade (its fire button read as it is: no press seen);
+  no swap while a grenade is on its way (fetch, wind-up, thrown: `VR_FlatGrenade_SwapBusy`).
+- **Props** (3): the hand's panel showed a carried thing's thumbnail only for an .mdl; the health boxes and rocks are
+  .bsp files (b_bh25, b_rock0). `carriedLook` takes an .mdl or a .bsp file (a map's own "*N" brush has no file: name
+  only) and names it from the file (b_bh* "health", vr_brick2 "brick", rock01 "rock"); a hand grenade by its kind
+  (grenade, cluster, armed). SWAP moves it (above).
+- **MMB** (4): `vr_flat_key_punch` "v mouse3 RTHUMB", `vr_flat_key_holster_menu` "TAB LTHUMB". Chosen: the quick punch.
+  It is the action most often wanted at once in a fight (close fiends, dogs, zombies, a quick melee with a gun in the
+  other hand) and V is the most awkward of the frequent keys to hit while strafing; MMB is under the aiming hand, so the
+  punch comes without leaving WASD or the mouse. Rejected: the quick grenade (G sits beside WASD and a grenade needs the
+  fire button after anyway), the weapon wheel (held 1 / 2 with the cursor: a mouse button can't open the hand-specific
+  wheels), the flashlight (rare, F is fine), grab (already mouse 4), shove (mouse 5). With the toolgun in hand MMB stays
+  its panel's key (vr_flat_key_toolgun_menu) and does not punch. Migration: neither key existed in a full (pre-218)
+  config, and sparse configs only hold a player's own value, so a player who never changed the menu key gets TAB alone
+  and MMB punches; a player's own menu key is kept.
+- **Tests**: flatholster_test 73/0 (new 35-48: the rows' widths; GRENADE left + CLUSTER right, both held, the stat's two
+  slots; SWAP trades them; UNLOAD puts the cluster back; CLUSTER dragged onto LEFT HAND and back onto the pouch; LMB and
+  RMB arm and throw each hand's; a health box in the right hand: "health" with its maps/b_bh25.bsp preview; SWAP moves
+  it). flatkeys_test: the swap key line now "3 YBUTTON_ALT" (padflat), new mmb check (the defaults, MMB punches, no menu).
+  Scene `flat_tab_grenades`.
+- Screenshots for his review (worktree scratch): flatmenu4_grenades.png (the rows over the hands, a grenade and a cluster
+  held), flatmenu4_prop.png (the health box's preview).
+## elite3: elites recover faster, get up faster, resist the active ragdoll; the elite marker configurable and lighting-aware (branch agent/elite3, 2026-11-28)
+
+His words (words_1128c items 6, 7): elites should recover faster from a stagger, get up faster from the active ragdoll,
+resist becoming one a little more; the elite glow configurable, too strong in dark areas: dynamic by the lighting, with
+a tunable for how much.
+- **Three new elite factors** (`VR_ATTR_ST_RECOVER`, `_GETUP`, `_STEADY` in vr_attrs_defs.qc; Tunables > Armed Humanoids >
+  Elite; server-side QC, so MP and splitscreen as the host runs them; exactly 1 without an attribute):
+  - `vr_elite_recover` 1.4 "Stagger Recovery": a ragdoll stagger paced (engine `StaggerInfo::pace` through QC
+    `ragdollpace`, `ragdollstagger`'s `sure` 4 since the builtins' table is full; set in VR_Knockdown_Start for every
+    stagger of that ragdoll): its time / pace, its first speed and its top's push / pace (carry / pace^2), its settle
+    time / pace, and it may settle mid-step with lean up to 12 x pace deg and speed under 1 x pace m/s (measured: a
+    shorter carry left it leaning 15-20 deg, stepping on past its settle otherwise). A parry's stagger time and a hit
+    stagger's no-ragdoll pain pause divided by it. Not a backpedal over a ledge.
+  - `vr_elite_getup` 1.4 "Get-Up Speed": VR_KD_DownScale / it (time down, kept-down times), VR_Knockdown_Interval x it
+    (old-style get-up frames), the engine rise's fps x it and its prep / it (`RagdollBodies::risePace`).
+  - `vr_elite_steady` 1.3 "Knockdown Resistance": VR_KD_Scale / it (every knockdown chance: shoves, hit staggers,
+    ledges, the surprise roll, the ragdoll triggers) and a thrown body's strike / it (VR_KdTrig_BodyHit: so it needs a
+    harder hit to reach the ragknock stagger tier at all).
+- **The marker** (vr_humlook.cpp eliteGlow): `vr_elite_glow_on` 1, colour `vr_elite_glow_r/_g/_b` 1 0.72 0.25 (gold, as
+  before), `vr_elite_glow_width` 1 (rim power 2 / width: 1 the old fresnel squared), strength and fill as before. The
+  instance's `Elite.w` now packs the rim's power in halves (whole part 1..16, small for a half float) and half the fill
+  (fraction); the shader decodes it (ModelRimReflect: one floor and a pow per elite fragment more), lit when w > 0.
+- **Light-aware**: `vr_elite_glow_light_adapt` 0.7, `_light_ref` 0.6, `_light_floor` 0.3: per instance on the CPU
+  (VR_AliasInstance passes R_AliasLightFinish's `lightcolor`; with per-pixel dynamic lights those are summed at its
+  origin too, the frame's few lights): level = its light's luminance (overbright doubled; 1 = a lightmap's 128), share =
+  min(1, level / ref), strength x max(1 - adapt x (1 - share), floor). No extra pass; the frame cache keeps it as before.
+- **Debug**: `vr_humlook_info` prints each client elite's marker rim, fill and "drawn xS in light L"; `vr_humlook_glowtest`
+  prints the drawn elites' mean share and sets `vr_test_humlook_glow_share`; `vr_knockdown_debug 1` prints
+  `ragdoll N paced`.
+- **Tests**: `vr_agrunt_test 238` (QC/vr_elite3_test.qc, vrtesthall) 8/0: chances x0.769, time down x0.714, a thrown body
+  at strike 0.40 staggers the ordinary grunt and not the elite, a parry's 1 s stagger 0.714 s; stagger to back on its feet
+  ordinary 1.51 s, elite 1.01 s (x0.67); get-up due 1.55 / 1.11 s (time down fixed 1.5 s), get-up to standing 1.85 /
+  1.37 s (x0.74), down to standing 3.39 / 2.48 s. `vr_agrunt_test 234` 5/0 with a new dim check: the marker x1.00 lit
+  (light 1.58), x0.33 in the dimmed hall (light 0.02), x1.00 both at adapt 0; screenshots scratch/elite3_before.png
+  (adapt 0) and scratch/elite3_after.png (plain lit, armoured lit, dim). mp_test suite --only mp_elite 10/0.
+- Files: vr_attrs*.qc, vr_knockdown.qc, vr_kdtrig.qc, vr_hitstagger.qc, combat.qc, builtins.qc; vr_ragactive.*,
+  vr_box3d_knockdown.cpp, vr_box3d*.hpp, vr_builtins_ragdoll.inc; vr_humlook.*, vr_render.cpp, vr_glsl_alias.h,
+  vr_engine.hpp (gl_overbright_models), vr_tunables*.inc, vr_cvars.inc.
 ## dazzlestudio2: the Dazzle Studio turns both hands (one weapon and two) and edits its kind's IK stretch (branch agent/dazzlestudio2, 2026-11-28)
 
 His words 2026-11-28 evening (item 5): the orientation of the gun hand and the off hand, single and dual wielding; the IK

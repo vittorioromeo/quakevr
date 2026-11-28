@@ -19,6 +19,9 @@ float VR_ATTR_ST_PAIN = 6;       // the share of its pains it takes (the rest sh
 float VR_ATTR_ST_AIMLAG = 7;     // its aim's lag behind a moving target (VR_AG_AimPoint; 0 where you are now)
 float VR_ATTR_ST_TURN = 8;       // its turning speed (yaw_speed, on gaining it)
 float VR_ATTR_ST_HEALTH = 9;     // its health (on gaining it)
+float VR_ATTR_ST_RECOVER = 10;   // how much sooner it recovers from a stagger (a ragdoll's: its pace; a parry's: its time divided)
+float VR_ATTR_ST_GETUP = 11;     // how much sooner it gets up from a knockdown (its time down divided, its get-up quicker)
+float VR_ATTR_ST_STEADY = 12;    // how much harder it is to make an active ragdoll (every knockdown chance and a body's strike divided)
 
 float VR_HUM_LOOK_ELITE = 8192; // .vr_hum_look's elite bit (the engine's humlook::eliteBit: the elite dye)
 

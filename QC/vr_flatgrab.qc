@@ -77,8 +77,7 @@ float() VR_FlatGrab_Bits =
 // Syncs STAT_QVR_FLATGREN with the current grenade, throw and grab bits.
 void() VR_FlatGrab_SyncStat =
 {
-    self.vr_flatgren = (self.vr_flatgren_phase ? self.vr_flatgren_phase + (self.vr_flatgren_hand == cVR_MainHand ? 8 : 0) : 0) +
-                       VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
+    self.vr_flatgren = VR_FlatGrenade_SlotBits() + VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
 };
 
 // Notify Grab / Pull that `e` was just thrown or dropped by B so Hold mode does not immediately re-grab it.
@@ -99,7 +98,7 @@ float(float xHand) VR_FlatGrab_CanHandGrab =
     {
         return FALSE;
     }
-    if(self.vr_flatgren_phase && self.vr_flatgren_hand == xHand)
+    if(VR_FlatGrenade_HandBusy(xHand)) // (either hand's quick grenade: flatmenu4)
     {
         return FALSE;
     }

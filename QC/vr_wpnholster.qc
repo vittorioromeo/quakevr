@@ -1574,7 +1574,9 @@ void(entity ent, float xHand) VRSwitchWeaponHands =
 float(entity ent, float xHand) VR_FlatSwap_Passable =
 {
     float k = VR_Hand_Kind(ent, xHand);
-    return k == VR_HOLD_NONE || k == VR_HOLD_PROP || k == VR_HOLD_TORCH || k == VR_HOLD_GRENADE || k == VR_HOLD_RAGDOLL;
+    // (A pouch grenade not yet armed is a launcher's round to the hand, VR_HOLD_ROUND: it passes too, flatmenu4.)
+    return k == VR_HOLD_NONE || k == VR_HOLD_PROP || k == VR_HOLD_TORCH || k == VR_HOLD_GRENADE || k == VR_HOLD_RAGDOLL ||
+           (k == VR_HOLD_ROUND && VR_Carry_Held(ent, xHand).vr_hgren);
 };
 
 // `xBox`, let go of by `xFrom` (VR_Hand_Release already done), taken by `xHand` of `ent`: a carried thing fitted to that
@@ -1607,8 +1609,16 @@ float(entity ent, float xHand, float xFrom, entity xBox) VR_FlatSwap_Give =
     return FALSE;
 };
 
+float(entity ent) VR_FlatGrenade_SwapBusy;     // (vr_flatgrenade.qc)
+void(entity ent) VR_FlatGrenade_HandsSwapped; // (vr_flatgrenade.qc)
+
 void(entity ent) VR_FlatSwapHands =
 {
+    if(VR_FlatGrenade_SwapBusy(ent))
+    {
+        dprint("flat swap: a quick grenade on its way (to the pouch, wound up, thrown): nothing swapped\n");
+        return;
+    }
     entity tm = VR_Carry_Held(ent, cVR_MainHand);
     entity to = VR_Carry_Held(ent, cVR_OffHand);
     if(!cvar_hget(cvarh_vr_flat_swap_things) && (tm != world || to != world))
@@ -1661,6 +1671,7 @@ void(entity ent) VR_FlatSwapHands =
     }
     if(tm != world || to != world)
     {
+        VR_FlatGrenade_HandsSwapped(ent); // (a held quick grenade's state goes with it: flatmenu4)
         dprint(sprintf("flat swap: carried main %s -> %s, off %s -> %s\n", tm.classname,
             VR_Carry_Held(ent, cVR_MainHand).classname, to.classname, VR_Carry_Held(ent, cVR_OffHand).classname));
     }
