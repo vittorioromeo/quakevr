@@ -20,13 +20,13 @@
 // vr_agrunt_test_from N starts at case N (one pose to look at: the frame strip, debugging; the summary then partial).
 // The test's last line is agtest's `agtest: test 237 over: N passed, M failed`, then the engine's measures of the aim
 // (vr_raggoals_stats: jitter, goals reached, the solve's cost; run.sh -QuitOn "raggoals stats: end").
-// Test 238 (raggoals, RAGDOLL_GOALS.md): gun 0's cases on its back, left and right side, then the same with overlapping
+// Test 239 (raggoals, RAGDOLL_GOALS.md): gun 0's cases on its back, left and right side, then the same with overlapping
 // goals (vr_raggoals_overlap 1: goals that must lose), then vr_raggoals_check (min-jerk, the bones' assignment, the
 // losers never drove, the winners shook no more and reached as often; -QuitOn "raggoals check: .* passed").
 // ----------------------------------------------------------------------------
 
 float vr_agrf_case;
-// vr_agrf_mode (declared in vr_armedgrunt_test.qc, set by its dispatch): 0 test 237; 1 test 238 (raggoals: its goals' checks, the gun 0 cases on its back and sides, without then with overlapping goals)
+// vr_agrf_mode (declared in vr_armedgrunt_test.qc, set by its dispatch): 0 test 237; 1 test 239 (raggoals: its goals' checks, the gun 0 cases on its back and sides, without then with overlapping goals)
 float vr_agrf_t0;
 float vr_agrf_down;
 float vr_agrf_on0;      // vr_agrunt_ragfire as it was
@@ -56,7 +56,7 @@ float vr_agrf_face;       // the last frame's face angle off you (degrees; -1 no
 
 float() VR_AGRF_Firing = { return VR_AGRF_GUNS * (VR_AGRF_POSES - 1) * VR_AGRF_ROUNDS + VR_AGRF_GUNS; };
 float() VR_AGRF_Count = { return vr_agrf_mode ? 6 : VR_AGRF_Firing() + 2; };
-// The case as test 237 numbers it (238's: gun 0 on its back, left and right side; then the same with the overlap).
+// The case as test 237 numbers it (239's: gun 0 on its back, left and right side; then the same with the overlap).
 float() VR_AGRF_C =
 {
     if(!vr_agrf_mode)

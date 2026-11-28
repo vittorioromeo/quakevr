@@ -110,7 +110,7 @@ Engine: `Quake/vr/vr_raggoals.cpp` / `.hpp` (namespace `qvr::ragactive`), driven
   the joint's motor cap), kept in `Parts::torque` and re-applied on every step piece (`RagdollBodies::driveTorque`).
 - **API** (vr_ragactive.hpp): `setGoal(State&, const Goal&, now, hold)` (refresh by effector and key), `clearGoals`,
   `goalOf`; reports in the `Goal`. Debug: `vr_debug_ragdoll 2` prints each goal's line a frame (`raggoal:`);
-  `vr_raggoals_stats [reset]` the measures (Debug menu: "Ragdoll Goals: ..."); `vr_raggoals_check` test 238's checks.
+  `vr_raggoals_stats [reset]` the measures (Debug menu: "Ragdoll Goals: ..."); `vr_raggoals_check` test 239's checks.
 - **Reports** (`goalReport`): error now to the target (m or deg), error to the trajectory point, the best error, reached
   (within tolerance), the time it got there, blocked (past its deadline by 0.3 s, outside tolerance, and no better by 5%
   for 0.3 s: something is in the way or it cannot get there).
@@ -159,7 +159,7 @@ aiming ragdoll per frame, PC Release (no LTO), headless.
   worse on its back's gun median (10 vs 4; p90 17 vs 21). Staggering is 3 cases a seed: noise.
 - **Stability**: the arm's jitter halved (9785 vs 20340), the head's down a fifth; the torso's up half (34676 vs 23015):
   its motors now lift it (the old torso's motors braked at their cap and it barely moved), and a body lifting on a
-  floor shakes more. The overlap test (238) shows no extra shaking from goals that lose.
+  floor shakes more. The overlap test (239) shows no extra shaking from goals that lose.
 - **Reachability is honest**: most frames are "blocked" (past their time, outside tolerance, no better): on its back
   the 45-degree torso and the look need more than the rig's joints and motor caps give (the grunt's chest stays near its
   cap: RAGFIRE.md 4c); the reports say so rather than hide it. His "might not be possible to fully get there".

@@ -6862,7 +6862,7 @@ torso ~45 deg in ~1 s, head continuously facing the player turning in ~0.1 s). F
   left side 34 -> 19, faces equal or better (right side 21 -> 11; its back's face check now passes every seed, the old
   drives failed it in 2 of 3); shots per 10 s 6.10 -> 6.04; arm jitter halved, head -20%, torso +50% (it lifts now);
   cost 3.9 -> 6.7 us a frame per aiming ragdoll (PC); the Quest not measured (estimate ~20-35 us).
-- Tests: 237 33/0 (it now ends with `vr_raggoals_stats`: -QuitOn "raggoals stats: end"); new 238 (gun 0 on its back and
+- Tests: 237 33/0 (it now ends with `vr_raggoals_stats`: -QuitOn "raggoals stats: end"); new 239 (gun 0 on its back and
   sides, then with overlapping goals that must lose; `vr_raggoals_check`: min-jerk, assignment by priority, the losers
   never drove, no extra shaking, the head reaches as often): 7/0, agtest 6/0. Strip: `scratch/raggoals_strip.png`.
 

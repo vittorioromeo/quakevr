@@ -596,7 +596,7 @@ void setGoal(State& s, const Goal& g, double now, float hold);
 void clearGoals(State& s);
 [[nodiscard]] const Goal* goalOf(const State& s, Effector what, uint8_t key = 0);
 void goalsStats_f(); // vr_raggoals_stats [reset]
-void goalsCheck_f(); // vr_raggoals_check (test 238)
+void goalsCheck_f(); // vr_raggoals_check (test 239)
 
 // ---- Struggling in the hands (vr_struggle; vr_ragstruggle.cpp; docs/vr-port/STRUGGLE.md) ----
 // A living knockdown a player's hand holds (lifted, dragged, held by the head, the legs or an arm) fights the hold: a

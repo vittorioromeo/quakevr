@@ -154,7 +154,7 @@ Chain chainOf(const State& s, const Parts& p, const Goal& g)
 }
 
 // The bones each goal takes: in priority order (ties: the earlier slot), each those of its chain no earlier goal took.
-// (Pure: test 238's checks call it.)
+// (Pure: test 239's checks call it.)
 void assignBones(const za::Array<uint32_t, goalMost>& want, const za::Array<int, goalMost>& priority,
     za::Array<uint32_t, goalMost>& got)
 {
@@ -619,7 +619,7 @@ void aimGoals(State& s, const Parts& p, const Context& c)
     {
         setGoal(s, h, c.now, 0.f);
     }
-    // (Test 238: goals that must lose: a lower-priority head goal looking off to its side, an equal-priority torso goal,
+    // (Test 239: goals that must lose: a lower-priority head goal looking off to its side, an equal-priority torso goal,
     // set after the first, turned away.)
     if(vr_raggoals_overlap.value > 0.f)
     {
@@ -883,7 +883,7 @@ void goalsStats_f()
     Con_Printf("raggoals stats: end\n");
 }
 
-// vr_raggoals_check: test 238's checks: the goal system's pieces (min-jerk, the way's turn, the bones' assignment) and,
+// vr_raggoals_check: test 239's checks: the goal system's pieces (min-jerk, the way's turn, the bones' assignment) and,
 // from the measures (goals, without then with the overlapping goals), that the losing goals never drove and the
 // winners neither shook more nor reached less.
 void goalsCheck_f()
@@ -946,7 +946,7 @@ void goalsCheck_f()
     }
     else
     {
-        check(false, "measures of the goals without and with the overlap (run test 238)");
+        check(false, "measures of the goals without and with the overlap (run test 239)");
     }
     tally.verdict("raggoals check");
 }
