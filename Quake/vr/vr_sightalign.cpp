@@ -2,6 +2,7 @@
 // vr_sightalign.cpp -- see vr_sightalign.hpp.
 
 #include "vr_sightalign.hpp"
+#include "vr_sights.hpp"
 #include "vr_still.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
@@ -98,10 +99,6 @@ constexpr const char* melee[] = {
     "progs/v_dagger.mdl", "progs/v_spear.mdl",
 };
 
-[[nodiscard]] bool isSightIndex(int i)
-{
-    return (i >= 224 && i <= 239) || i == 252 || i == 253; // as vr_sights.cpp
-}
 
 // A sight texel: its point on the first frame (model space, as the frames' vertices), and the top of the triangle it is
 // painted on (the iron's top: a glowing insert sits a little under the top of the face it is painted on, 2026-11).
@@ -115,6 +112,7 @@ struct SightTexel
 [[nodiscard]] za::Vector<SightTexel> sightTexels(const char* modelName)
 {
     za::Vector<SightTexel> pts;
+    const bool lava = sights::lavaSighted(modelName);
     byte* data = COM_LoadMallocFile(modelName, nullptr);
     if(!data)
     {
@@ -225,7 +223,7 @@ struct SightTexel
         {
             for(int tx = x0; tx <= x1; tx++)
             {
-                if(!isSightIndex(skin[ty * sw + tx]))
+                if(!sights::isSightIndex(skin[ty * sw + tx], lava)) // (vr_sights.cpp's: a lava-sighted skin's inserts)
                 {
                     continue;
                 }
