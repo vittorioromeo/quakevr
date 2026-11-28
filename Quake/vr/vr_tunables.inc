@@ -2648,8 +2648,8 @@ QVR_TUNABLE(vr_flat_ads_sway_up, "0.3") // and their up and down sway and the tu
 QVR_TUNABLE(vr_flat_ads_bob, "0.15") // and this share of the walk's bob (0..1); no breathing sighted, so at rest the sights stay exact
 QVR_TUNABLE(vr_flat_bob_fwd, "1") // the drawn body, arms and gun bob forward and back on a walk, in step with it, along the view's forward, pitch included (0..3; 1: 0.6 units each way at a run); 0 none. Separate from vr_flat_bob
 QVR_TUNABLE(vr_flat_ads_bob_fwd, "0.15") // sighted, this share of it (0..1)
-QVR_TUNABLE(vr_flat_holster_bob_h, "1") // the hip holsters and the ammo pouch keep this share of the legs' move across (walking: their sway with the thighs, vr_holster_leg_follow / vr_ammo_pouch_leg_follow) and of their stillness in the world as the view bobs (0: they ride the drawn body on the bob, body::drawnGearRide) (0..1; 1: all, as before; 0: none, still on the screen)
-QVR_TUNABLE(vr_flat_holster_bob_v, "1") // and this share of it up and down (0..1)
+QVR_TUNABLE(vr_flat_holster_bob_h, "0.75") // the hip holsters and the ammo pouch keep this share of the legs' move across (walking: their sway with the thighs, vr_holster_leg_follow / vr_ammo_pouch_leg_follow) and of their stillness in the world as the view bobs (0: they ride the drawn body on the bob, body::drawnGearRide) (0..1; 1: all, as before; 0: none, still on the screen)
+QVR_TUNABLE(vr_flat_holster_bob_v, "0.15") // and this share of it up and down (0..1)
 QVR_TUNABLE(vr_flat_ads_recoil, "0.1") // aiming down the sights, a shot's drawn recoil (back, rise, turn) is kept at this share (0..1; 1: as hipfire)
 QVR_TUNABLE(vr_flat_turnlag, "2") // the drawn hands trail a turn and catch up (-10..10, at most vr_flat_turnlag_cap degrees each): "weapon inertia"; 0 the hands locked to the view; negative they lead the turn instead (GoldenEye's "turn with the camera")
 QVR_TUNABLE(vr_flat_turnlag_speed, "1") // how fast they catch up (0.1..5, times a critically damped spring's 18/s)
