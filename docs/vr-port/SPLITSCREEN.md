@@ -1590,7 +1590,92 @@ both lit, each shows the other's.
 1. Splitscreen as before; seat 2 presses d-pad right (torch on) and looks about: your tile shows its beam from his head.
 2. F in seat 1: his tile shows yours. Flashlight > Visible Beams: Yours Only hides the other's.
 
-## 36. Splitsync (2026-11-29): the other players' wounds and rope climb in every seat; armour after a gibbing
+## 36. Splitview (2026-11-29): his test round's drawing items 2, 5, 6 and 12
+
+His words (2026-11-28, items of his splitscreen round): "2. Teleporters are only correctly rendered for the first player,
+the other player sees a blank or corrupted texture." "5. The second player's height seems to not match the first
+player's, and their feet are slightly floating above the ground." "6. Only the ammo pouch of the current player is
+rendered". "12. A visor-styled line separating the various sub-screens in the layout would be nice".
+
+### How to try it (for him)
+
+1. Two pads, Multiplayer > Splitscreen, coop, start on `vrteleporters` (or any map with teleporters: e1m1's exit).
+2. **Teleporters**: both players look at a gate: each tile shows the room beyond it (seat 2's was smeared stripes).
+3. **Heights and pouches**: stand side by side and look at each other: the other player's body is as tall as you see
+   your own copy in his tile, feet on the floor; his ammo pouch hangs on his belly. In network multiplayer the host's
+   pouch (and his gadget and sheaths) now shows to the guests too (it never did).
+4. **The lines**: a thin visor-green line with a dark band and a soft glow between the tiles, in every layout
+   (side by side, stacked, one wide on top, grid). `scr_splitlines 0` hides them.
+
+### What changed
+
+- **Item 2, cause**: a teleporter's view (vr_stereo.cpp `renderPortal`) was rendered with the camera's `glx`/`gly`, a seat
+  tile's place in the window, into targets made at the tile's size: seat 2's view landed off its target (its right or
+  lower part), and the gate's pixels (`PortalUV`, vr_water.cpp) read the clamped edge: stripes. **Fix**: the view is
+  drawn at its targets' origin (`glx = gly = 0` around its `R_RenderView`), `PortalUV` no longer adds `glx`/`gly`, and
+  the targets are made at the scene targets' size (`SCR_SceneTargetSize`: the window's during a seat's pass, as
+  `R_WarpScaleView` reads them; tiles of other sizes share them). In a headset nothing changes (glx is 0) except
+  `vr_eye_rect_place`'s direct form, which had the same mismatch.
+- **Item 5, cause**: the calibration's "last sent" state (vr_mpavatar.cpp `CalState`) was seat-shared: seat 1's send
+  stopped seat 2's, so the server never had seat 2's calibration and every client drew him at the defaults (another
+  height and world scale: his feet off the floor). **Fix**: the sent state is the seat's own (`Copies::lastSent`,
+  `sent`, `nextSend`, the `MpAvatars` part).
+- **Item 6, cause**: a local game's moves (`writeVrMove` / `readVrMove`, the loopback's format) never carried the worn
+  gear (`VrDrawnGear`: the ammo pouch, gadget, straps, sheaths); only remote clients' netmove did. So in splitscreen no
+  seat's pouch reached the others, and in network multiplayer the listen host's never did. **Fix**: the local move
+  writes and reads the gear (`writeDrawnGear` / `readDrawnGear`, as the server's avatar message does).
+- **Item 12**: `VR_SeatSeparators` (new vr_seatview.cpp), from `SCR_UpdateScreen` after the tiles, before the shared
+  2D: every edge two tiles share (each tile's right and bottom edges inside the window) gets the visor's colours
+  (`gadget::visorColors`: the line on the face colour, a two-step glow of the line's colour), its core
+  `max(2, window height / 360)` pixels. `scr_splitlines` (archived, 1). Not on the join screen (its rows are the
+  split_join test's): console only for now.
+- **Test**: `vr_seat_view_test` (`Misc/quakevr/seat_view_test.sh`; coop on vrteleporters): seat 2 joins; each seat's
+  client has the other's calibration (his own settings'), draws the other at one eye height, receives and draws his
+  ammo pouch (and the server's moves carry both players' gear); seat 1 before a gate, then seat 2 in the same place
+  while seat 1 stands before another gate: both see a gate, seat 2's picture is seat 1's (correlation, block
+  difference) and not smeared (the rows' detail: 3.9 against seat 1's 3.8; the old code 0.6); the four layouts: their
+  shared edges lined (1, 1, 2, 4) and the line's pixel read back in the visor's line colour; screenshots of the gate
+  from each seat and of each layout (scratch/splitview_shots.png). 28/0; on the original code the gate checks fail.
+
+## 37. Coopmarkers (2026-11-29): the other players' markers (his item 14)
+
+His words (words_1128d.md, item 14): "Coloured indicators with a small arrow, the player's name, and the distance in units,
+appearing in screen-space on top of other players if they are currently visible, or pointing at the edge towards the
+location of the player if they are not in current vision would be great to help players see each other. Make it an
+option, enabled by default in coop, also multiplayer coop."
+
+### How to try it (for him)
+
+1. Splitscreen: start a coop game (Multiplayer > Splitscreen), join with a second pad. In each tile, over the other
+   player: a small arrow down to him, his name and his distance ("201u") in his colour (a grey shirt, as every seat's
+   by default: a colour by slot, red, green, blue, yellow...). Walk behind a wall: his marker dimmed where he is. Turn
+   away: an arrow at the tile's edge pointing toward him, his name and distance beside it. Four pads: each tile three.
+2. Online coop: the same for the other players, in a headset too: the marker over the eye's image (never in a wall), at
+   most 2.5 m away and as large at any distance; out of a 28 degree cone round where you look, the arrow on that cone's
+   edge.
+3. VR Settings > HUD, Haptics and Sound: Player Markers (On/Off, `vr_coop_markers`, on), Players Behind Walls (Dimmed
+   Marker / Edge Arrow, `vr_coop_markers_hidden`, dimmed). Never in deathmatch (the server sends no places there and the
+   client draws none). Size and the headset's cone and distance: Debug > Tunables > HUD and Menus > Player Markers.
+   Debug > Network: Player Markers Report (`vr_coop_markers_report`).
+
+### What changed
+
+- `Quake/vr/vr_coopmarkers.cpp` (new): one placement for both modes (`place`: the view's frame and field, flat's fov or
+  the headset's cone), `collect` (each other player in `cl.scores`: his entity while the server sends it, else his place
+  as the server last sent it; the line of sight through the world's hull 0 to his eyes or his middle), the flat 2D pass
+  (`VR_CoopMarkersDraw`, in `SCR_DrawSeatHud` per tile and in the one-view HUD; not in a headset), the headset's
+  (`frame`, over the eye's image: text3d's overlay, which got a text tint and `queueOverlayShape` for the arrows).
+- The places: new `QVR_SVC_PLAYERPOS` (60), written in `SV_SendClientDatagram` (`VR_WritePlayerPositions`) to every
+  client (the seats' loopback ones too) `vr_coop_markers_sendhz` (10) a second, never in deathmatch; read into
+  `cl.qvr_playerpos` (client_state_t: each seat's own, cleared with each map).
+- Seat state: `drawn[]` (each seat's last markers, by seat) and the server's `sentAt[]` marked seat-shared.
+- Test: `Misc/quakevr/coopmarkers_test.sh` (`vr_coop_markers_test [vr]`): flat 26/0 (seen, behind a wall, hidden 0's
+  edge arrow, behind him, the server's places, off, the client's and the server's deathmatch gates, the 4-seat grid
+  with three colours), headset 18/0 (seat 2 joined headless). Pictures `scratch/coopmarkers_flat.png`, `_vr.png`.
+  seat_render_test.sh 369/0 (it now runs with `-noudp`, as coopmarkers_test.sh: a parallel game holding port 26000
+  ended its runs with "Unable to bind").
+
+## 38. Splitsync (2026-11-29): the other players' wounds and rope climb in every seat; armour after a gibbing
 
 His words (2026-11-28, his splitscreen test round, items 1, 3, 9, 10): "Armoured enemies killed by dismemberment, gibbing,
 or popping a limb have their armour remain frozen and floating in the place they originally died." "Watching other

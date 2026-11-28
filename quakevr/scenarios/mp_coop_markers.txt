@@ -1,0 +1,4 @@
+# mp_coop_markers: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title A coop game on E1M1 for the player markers: join with a second pad (Start), or a second player online
+mp coop
+map e1m1

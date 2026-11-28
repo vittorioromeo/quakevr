@@ -48,6 +48,13 @@ Flat-screen or VR: online coop, the other player lights his torch and sweeps it 
 A grunt with a bayonet on its shotgun comes close and thrusts it at you instead of shoving you: the gun drawn back, then driven at you; it hurts more than a punch, never sticks in you; does the thrust look right, and does your weapon held across in front parry it? {test:agrunt_bayonet}
 Kill the bayonet grunt and pick up its shotgun: the bayonet is still on it; take it off (empty hand's grip and B/Y on the mount) and put it on another gun, and check the bayonet is drawn on the grunt's gun while it holds it. {test:agrunt_bayonet}
 Flat-screen: the bayonet grunt's thrust at you, parried with your block; its dropped shotgun keeps the bayonet, J takes it off and J puts it on another gun. {test:agrunt_bayonet}
+Flat-screen: Splitscreen with two pads, both players look at a teleporter: each tile shows the room beyond the gate, none blank or striped. {test:hub_start}
+Flat-screen: Splitscreen, the two players face each other: the other's body is as tall as yours, his feet on the floor, and his ammo pouch hangs on his belly. {test:hub_start}
+Flat-screen: Splitscreen in every layout (side by side, stacked, one wide on top, grid): a thin visor-green line with a dark band and soft glow separates the tiles. {test:hub_start}
+Flat-screen or VR: Network coop, as the guest look at the host: his ammo pouch, wrist gadget and sheaths show on him. {test:mp_coop_passive}
+Flat-screen or VR: In a coop game, the other player has his name, distance and a small arrow in his colour over him; behind a wall his marker is dimmed; out of view an arrow at the edge of your view points to him. {test:mp_coop_markers}
+Flat-screen: Splitscreen coop with four pads: every tile shows the three other players' markers, each in its own colour. {test:mp_coop_markers}
+Flat-screen or VR: VR Settings > HUD > Player Markers Off removes them; in deathmatch there are none. {test:mp_coop_markers}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -81,11 +88,7 @@ On the Quest, play Scourge of Armagon's first map with the flashlight on, into i
 
 [2. Flat screen]
 ## Looks: holster bob
-Flat-screen: holster both guns and walk and run looking down at your belt: the hip holsters and the ammo pouch bob with the legs as before; Tunables > Flatscreen > Looks, Holster Bob Horizontal and Holster Bob Vertical at 0 keep them still on the screen and on the drawn belt, each way on its own (what is left at 0 is only the body's own forward bob, Bob Forward). {test:flat_holster_bob}
 ## Holster menu (TAB)
-Flat-screen: hold TAB and press L GRENADE then R CLUSTER (or drag the GRENADE / CLUSTER icons onto the hand panels): a grenade sits in each hand; close the menu and RMB arms then throws the left one, LMB the right one. The [L][GRENADE] and [L][CLUSTER] rows are exactly as wide as the LEFT HAND and RIGHT HAND panels under them. {test:flat_tab_grenades}
-Flat-screen: with a grenade in each hand (or one grenade and a gun), the TAB menu's SWAP trades them between the hands, and a hand's UNLOAD (or dragging its grenade back onto the pouch) puts an unarmed grenade back in the pouch; an armed one is refused with a message. Carry a small prop (the health box, a brick, a rock) and hold TAB: its hand's panel shows its picture and name, and SWAP moves it to the other hand. {test:flat_tab_grenades}
-Flat-screen: MMB now throws a quick punch (like V); TAB alone opens the holster menu; with the toolgun in hand MMB still opens its panel and does not punch. {test:flat_tab_grenades}
 ## Procedural reload (R) by gun family
 Flat-screen: reload the shotgun, nailgun, super nailgun and rocket launcher with R (procedural reload): after the last shell or magazine goes in, the free hand goes straight from the gun to its two-handed grip, never back down to the side of the body first. {test:flat_proc_reload}
 Flat-screen: reload the nailgun, super shotgun, revolver, thunderbolt and nail pistol with R, then lock each gun's take and carry keys in the Reload Studio: the hand holds the shells or magazine with the same wrist turn and fingers in both (the nailgun's with no 20-degree wrist twist in the real reload). {test:flat_proc_reload}

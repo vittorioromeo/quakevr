@@ -7165,7 +7165,61 @@ climb in steps): his copy's move onto the server's holds is eased over 0.15 s (v
 `ropeShiftEase`), network and seats alike. Item 1 (armour left standing after a dismembering kill) was not reproduced:
 gibbed alive, corpse gibbed, killed and beheaded armoured grunts all leave no plates (or keep them on the dead body)
 in both seats and single player's path. Test: `Misc/quakevr/seat_sync_test.sh` (wounds 8/0, armour 10/0, rope 2/0).
-SPLITSCREEN.md section 36.
+SPLITSCREEN.md section 38.
+## pouchfix: the reload suites' ammo-pouch failures were stale expectations of ammomags; arena_11 seeded (branch agent/pouchfix, 2026-11-29)
+
+Found by split24: on next reload 111/5, reload_front 31/3, reload_pouchgren 11/4, np_1 30/9. **Bisected** (built and run
+in qfov): 8fc0cf9e0 (next before ammomags) np_1 39/0, pouchgren 15/0; 8ab108b4a ("ammomags: with immersive reloading the
+loaded rounds set the ammo; the pouch splits basic/other...") np_1 30/9, pouchgren 11/4. **No game bug**: every failing
+check expected the pre-ammomags pouch, ammo switch or ammo button, which ammomags changed by design (his decision 11-28).
+Tests updated, the game unchanged:
+- **np_1** (`vr_nailpistol_test.qc` step 5): `VR_Reload_Take` called with the off hand wherever the test left it, which
+  was over the pouch's left half (lava nails, none: no magazine), and the eight later checks hung on it. The hand is now
+  put on the right half first (`ammopouchpos - ammopouchy * 0.5`, as vr_ammomags_test.qc does). 39/0.
+- **reload_pouchgren**: the rocket and grenade launchers' pouch shows two halves, up to two a half (left multi-rockets
+  always 2 with impulse 9's, right rockets 0, 1, 2, 2): want `6/2/1 6/3/0 6/4/0 6/4/0`, `4/2/1 4/3/1 4/4/1 4/4/1`
+  (the proximity launcher has no other kind: unchanged). The multi-grenade display (impulse 42 refused in the headset):
+  the left half alone (`give r 0`): `4/2/1 progs/mervup.mdl`. The back pouch's multi-grenade: B/Y held as the hand grips
+  (`VR_HandGrenade_WantsMulti`), into the empty launcher. 15/0.
+- **reload_front**: the other kind from the pouch's left half (`vr_mock_hand_to main ammopouch 2`) instead of impulse 42,
+  for the "other ammo" loads and the nose-up hold of the multi-grenade and multi-rocket. 34/0.
+- **reload**: the nailgun's split pouch (50 nails: two full on the right, two lava on the left; 25: frames 0 and 1 on the
+  right) read from a new `vr_dumpview` line "ammo pouch items: frame/skin ..." (vr_view_diag.cpp, each round in the
+  pouch; the halves by skin). The ammo button's checks (press cone, 40 approaches) at `vr_reload_mode_nail 2` and the
+  super nailgun's button side at `vr_reload_mode_snail 2`: an immersive gun draws no ammo button since ammomags. 116/0.
+- **arena_11**: run_baseline.py (kit) runs it with `sv_random_seed 1` (a humanoid sometimes died before the guns check).
+  Still listed in test_flaky.txt (the coordinator may drop it after a few clean suites).
+- Runs (Release, 3 rounds): np_1 39/0 x3, arena_11 25/0 x3, reload_front 34/0 x3, reload_pouchgren 15/0 x3, reload
+  116/0 x2 and 115/1 x3 (a 4th run, and once after merging next fc196d559): the failure both times "the super shotgun's sights keep their colour" on its
+  first screenshot (sights 0 and 14 pixels, want 15: a drawn picture check this branch does not touch; flaky under
+  load?). ammomags_test.sh PASS, vr_reload_test 50 36/0, vr_np_test 8 15/0, dualreload_test.sh 32/0.
+## coopmarkers: the other players' markers in coop, splitscreen and online, flat and headset (branch agent/coopmarkers, 2026-11-29)
+
+- **What:** his item 14 (words_1128d.md). In coop (never deathmatch) each other player in view gets a small arrow down to
+  him, his name and his distance in units, in his shirt's colour (grey shirts: a colour by slot). In the view's field
+  behind a wall (hull 0 line of sight to his eyes or middle): dimmed where he is (`vr_coop_markers_hidden 1`, default) or
+  an edge arrow (0). Out of view: an arrow at the view's edge toward him, with his name and distance. Flat: each seat's
+  tile (2D pass). Headset: over the eye's image (text3d overlay, not depth tested: never in a wall), at most
+  `vr_coop_markers_vr_dist` 2.5 m away and as large at any distance; the view is a `vr_coop_markers_vr_cone` 28 degree cone.
+- **Settings:** `vr_coop_markers` 1 and `vr_coop_markers_hidden` 1 (VR Settings > HUD, Haptics and Sound; QVR_OWN);
+  tunables `vr_coop_markers_size`, `_vr_cone`, `_vr_dist`, `_sendhz` (HUD and Menus > Player Markers).
+- **Net:** `QVR_SVC_PLAYERPOS` (60): the other players' origins to every client 10 times a second (not in deathmatch);
+  a player out of a client's PVS still has his marker. Bots added by impulse 100 are QC entities, not clients: no marker.
+- **Files:** vr_coopmarkers.cpp/.hpp, vr_coopmarkers_test.inc, vr_text3d (overlay tint, queueOverlayShape), client.h
+  (`cl.qvr_playerpos*`), sv_main.c, gl_screen.c, vr_client.cpp, vr_main.cpp, vr_server.cpp, menu rows, Debug > Network's
+  Player Markers Report, scenario `mp_coop_markers`.
+- **Tests:** coopmarkers_test.sh flat 26/0, vr 18/0; seat_render_test.sh 369/0 (now `-noudp`); tunables_test 13/0.
+  SPLITSCREEN.md section 37.
+## Splitscreen: teleporters, heights, pouches and lines per seat (branch agent/splitview, 2026-11-29)
+
+His splitscreen round's items 2, 5, 6 and 12 (SPLITSCREEN.md section 36 has the causes). Teleporters: the view through a
+gate is drawn at its targets' origin and read there (vr_stereo.cpp renderPortal, vr_water.cpp PortalUV), its targets at
+the scene targets' size: every seat's tile shows it (seat 2's was smeared stripes). Heights: each seat sends its own
+calibration (vr_mpavatar.cpp: the "last sent" state was seat-shared, seat 2's never went up). Pouches: a local game's
+moves carry the worn gear (vr_move.cpp writeVrMove/readVrMove): the seats' pouches, and the listen host's in network
+multiplayer. Lines: `VR_SeatSeparators` (vr_seatview.cpp) draws a visor-coloured line with a dark band and glow on every
+shared tile edge, sized from the window; `scr_splitlines` (archived, 1). Test: `vr_seat_view_test`
+(Misc/quakevr/seat_view_test.sh) 28/0; its gate checks fail on the old code.
 ## flashbeam: the other players' lit torches' visible beams, in splitscreen, online and alone (branch agent/flashbeam, 2026-11-29)
 
 His item 13 (words 2026-11-28 night): a volumetric flashlight beam so others see whose torch is on and where its light

@@ -532,6 +532,10 @@ void writeVrMove(sizebuf_t* buf, const VrMove& move)
     writeBodyPose(buf, move.body);
     writeDrawnHolsters(buf, move.holsters, move.origin, true);
     writeDrawnLamp(buf, move.lamp, move.origin);
+    // splitview (his item 6, 2026-11-28): his worn gear (the ammo pouch, the gadget, the sheaths) as drawn, as the remote
+    // moves carry it (vr_netmove.cpp): the local game's players (the host, splitscreen's seats) sent none, so no other
+    // player drew their pouches
+    writeDrawnGear(buf, move.gear, move.origin, move.body.valid ? move.body.yaw : 0.f, move.drawn);
 }
 
 za::Optional<VrMove> readVrMove()
@@ -609,6 +613,7 @@ za::Optional<VrMove> readVrMove()
     move.body = readBodyPose();
     move.holsters = readDrawnHolsters(in.finite ? move.origin : glm::vec3{0.f}, true);
     move.lamp = readDrawnLamp(in.finite ? move.origin : glm::vec3{0.f});
+    move.gear = readDrawnGear(in.finite ? move.origin : glm::vec3{0.f}, move.body.valid ? move.body.yaw : 0.f, move.drawn); // (splitview)
 
     if(!in.finite)
     {

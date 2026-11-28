@@ -257,6 +257,12 @@ typedef struct
 	float		zoomdir;
 
 	qboolean	forceunderwater;	// force underwater warping/sound distortion even when camera is not submerged (e.g. alk1.2 liquidbrush)
+
+	// QVR: the other players' places as the server last sent them (QVR_SVC_PLAYERPOS: vr/vr_coopmarkers.cpp), for the
+	// player markers of players out of this client's sight; qvr_playerpos_time: cl.mtime[0] when read (0: none)
+	vec3_t		qvr_playerpos[MAX_SCOREBOARD];
+	double		qvr_playerpos_time[MAX_SCOREBOARD];
+	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
 } client_state_t;
 
 
@@ -485,6 +491,7 @@ int VR_SeatMenuIsOpen (int seat);			// seat 1..3's menu open
 void VR_SeatMenuToggle (void);				// the current seat's (1-3) menu opened or shut (its Start)
 void VR_SeatMenuKey (int key, int down);	// a key of the current seat (1-3) while its menu is open
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
+void VR_SeatSeparators (void);			// splitview: the visor-styled lines between the seats' tiles (scr_splitlines; gl_screen.c, the window's 2D)
 int VR_SeatMenusPause (void);				// scr_splitpause: a menu open (seat 1's full one or a seat menu) holds the local game
 float VR_SeatLookScale (void);				// the current seat's stick look sensitivity (seat 0: exactly 1)
 int VR_SeatInvertLook (void);				// the current seat's own look invert (seat 0: 0)
