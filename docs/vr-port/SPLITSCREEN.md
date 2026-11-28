@@ -1734,3 +1734,62 @@ His items 4, 7, 8 and 11 of 2026-11-28 (the test round after the merge; seats nu
   seat 1's cvars and slot unchanged; the config's `seat_look` lines, seat 1's name as his; `seat_look_reset` and a
   `seat_look` line read back.
 - The seat tests touched (`seat_menu_test` coop and dm, `seat_bind_test`, `split_join_test`): ROUND26.md "splitmenu".
+
+## 39. Splitsync (2026-11-29): the other players' wounds and rope climb in every seat; armour after a gibbing
+
+His words (2026-11-28, his splitscreen test round, items 1, 3, 9, 10): "Armoured enemies killed by dismemberment, gibbing,
+or popping a limb have their armour remain frozen and floating in the place they originally died." "Watching other
+players climb ropes looks jittery and seems to happen in discrete steps rather than smoothly animated." "Wounds/burns on
+the players do not seem to be synchronized, check if this is also true in multiplayer." "PvP damage doesn't seem to
+inflict wounds on the target player's texture, but does cause bleeding and other gore effects."
+
+### How to try it (for him)
+
+1. **Wounds (items 9, 10)**: two players, coop. Player 1 shoots Player 2 with the shotgun, Player 2 punches or shoots
+   Player 1: in both tiles both players show the wounds (each his own body looking down, and the other's), and any
+   monster hit shows its wounds in both tiles.
+2. **Rope (item 3)**: vrropes (or any map with a rope): Player 1 climbs a rope (walk into it, look up, forward) while
+   Player 2 watches: his body rises smoothly, his hands still on the rope.
+3. **Armour (item 1)**: armoured grunts (Armored Foes, or the toolgun's armour): gib one, kill one and gib the corpse,
+   behead one. Tell me the exact kill if a suit still stands where one died (see "Item 1" below).
+
+### What changed
+
+- **Wounds in every seat (vr_wounds.cpp `otherSeats`)**. The cause: a wound event (QVR_SVC_WOUND) is read by every
+  seat's client but fed once (phase 8's repeat skip) and painted once a frame in seat 1's pass, onto seat 1's client's
+  entities only: its own body and hands, its copies of the other players, its monsters. Seats 2-4 draw their own
+  client's entities (their own body, their copies of the others, their own copy of each monster), which had no masks:
+  in Player 2's tile no player and no monster ever showed a wound. Item 10 is the same cause: the target seen from the
+  other tile (or his own body from his) showed nothing, while the blood (streams, drips, particles: shared memories) came.
+  Now each event is painted, after seat 1's, on each other drawn seat's own entities in masks of their own, with the
+  same random draws (the same wound): a seat 2-4's own body and hands as a copy is (pooled masks: the four fine masks are
+  seat 1's body's), its copies of the others, its monsters (current in its client). Only the paint: the gore, the blood
+  thrown onto you, healing and re-opening stay seat 1's. A removal (its clear) frees each seat's mask of that entity; a
+  head flying off is bloodied in the seat whose entity it is. `copyWounds` is now by seat (`copyOf`); a seat 2-4's own
+  body's wounds go when its player lives again (`seatHealth`), as a copy's do. Network multiplayer already painted
+  each client's own body and its copies of the others (syncfix5, mp_test `syncaudit`'s hurt probe); nothing changed there.
+  Left: a seat 2-4's own body doesn't heal its wounds as health comes back (a copy doesn't either); its wounds are
+  chunky (the pool's), not the fine ones of seat 1's body.
+- **Rope climb smooth (vr_mpavatar.cpp `ropeShift`)**. Another player's copy on a rope is moved by his held palms' mean
+  way to the server's holds. That way changed every frame with his hands' own climbing motion (1-3 units a frame either
+  way), so the whole copy stepped up the rope: watched frame by frame, the copy's rise per frame went 0.7 to 3.1 units
+  round a 1.4 mean (the server's: within 0.27 of it). The move is now eased over 0.15 s (`ropeShiftEase`); each held
+  hand is still pinned on its hold every frame (`ropePinHands`). After: within 0.62 of the mean (his own body as he
+  draws it: 0.54). The same code draws a network player's copy (mp_test `ropeclimb`).
+- **Item 1, armour: not reproduced.** Armoured grunts (red, all ten plates) spawned in front of both seats: one gibbed
+  alive, one killed and its corpse gibbed, one killed, one beheaded (no helmet: a helmet stops the cut): after the gibbings
+  neither seat draws any of their plates (seat 1's path is single player's), and the dead bodies' plates are drawn on
+  their body's own model (`progs/vrgrunt.mdl#rig2`, the bones it is drawn with). The server sheds the plates on every
+  path his words name (VR_AgArmor_Shed from ThrowHead and VR_Corpse_Gib, CutPrepare/CutDone from VR_Limb_Cut and
+  VR_Decap_Cut). Not tried: a limb popped by a shot on a live grunt and a dismembering blade blow with a real hit point,
+  a ragdoll knocked down then killed; the headless test pictures are too small to judge a pose. His screenshot shows a
+  whole suit standing with a lying body: the plates' bones then come from a live pose while the body is a ragdoll. The
+  test reports what each seat drew (`agarmor::drawnPieces`, by seat) for the next try.
+
+### Tests
+
+New `Misc/quakevr/seat_sync_test.sh` (`vr_seat_sync_test wounds|armour|rope`, Quake/vr/vr_seatsync.cpp; flatscreen,
+seat 2 joined by a mock pad, `-noudp`): wounds (coop e1m1: seat 1's shotgun hits seat 2, seat 2's blow on seat 1, a
+grunt struck: each seat draws both players and the grunt wounded) 8/0, before the fix 4/3 (seat 2 drew none); armour
+(4 armoured grunts) 10/0; rope (vrropes: seat 1 climbs, seat 2 watches 160 frames) 2/0, before 1/1 (1.84 off the
+mean). seat_render, seat_play and mp_test `ropeclimb` as smoke (ROUND26 "splitsync").

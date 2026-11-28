@@ -297,5 +297,8 @@ void lookOwn(cvar_t* var);                            // the current seat 2-4 ta
 void lookReset(int s);                                // seat s follows seat 1's look again (seat_look_reset)
 [[nodiscard]] bool lookVar(const cvar_t* var);        // `var` is one of the look's (name, colours, Player Appearance)
 void registerLookCommands();
+// splitsync (vr_seatsync.cpp): vr_seat_sync_test (the other players' wounds, armour and rope climb in every seat)
+void registerSyncCommands();
+void syncTestFrame();
 
 } // namespace qvr::seat
