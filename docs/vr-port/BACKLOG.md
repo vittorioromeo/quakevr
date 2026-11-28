@@ -122,6 +122,38 @@ Open on 2026-11-28 (notes in ROUND26.md; the named ROUND25.md sections for older
   until this is done. 2026-11-22 (disarmfix, ROUND25): PvE now by jolts (no dice, a warning before the drop, fists and
   heavy blows count); left: his try in VR, then his OK to turn `vr_player_disarm` on.
 
+### Enemy behaviour ideas (his words 2026-11-29, agbayonet; fb1127n/words_1129a.md items 2 and 5)
+
+- **Enemy blades embedding in the player: player active ragdolls** (low priority, exploration; his item 2): an armed
+  humanoid's bayonet thrust is a normal parryable blow and never sticks in you (ROUND26 "agbayonet"). Sticking it in
+  needs a player body that takes a blade: an active ragdoll of the avatar (vr_avatar.cpp's body, Box3D ragdolls,
+  vr_raggoals.cpp's goals to keep it up), the axestick attach (vr_axestick.cpp attachBlade) on it, and a way out (the
+  other hand pulls it out: the attach pull-off). Explore first: cost and comfort.
+- **Lunges** (his item 5): a run-up thrust from further off (a bayonet's, a spear's, a sword's); reuses VR_AGP_Frame's
+  step in, the thrust poses (VR_AGP_ThrustPose, the pole thrust), the melee arc's reach (VR_MeleeBlow).
+- **Charges**: shoulder down, running at you, knocking you back if it lands (a side-step dodges it); reuses the enemy
+  shove's push (vr_enemyshove.qc), the lunge line of the directional parry (VR_DRP_Lunge), the navmesh path.
+- **Thrown melee weapons parried or deflected mid-air**: an axe, a dagger, the spear thrown at you, knocked away by your
+  weapon swung across its flight; reuses the thrown-weapon props (CreateThrownWeapon), the axestick embeds,
+  VR_Parry_LineBlocks against a swept line, the armed humanoids' rearm.
+- **Grenades thrown as you throw them**: an arc from its hand with a cook time; reuses the player's grenade props and
+  fuse, the throw physics (vr_throw_*), a Pose Studio throw key, VR_AG_FriendHold for friends in the arc.
+- **Rolling or dodging explosives**: a roll or dive from a grenade or rocket landing near; reuses VR_AG_MinRange's
+  backing off and the dodge step (VR_AG_Walk), the ragdoll get-up for a dive, aglegs' kneel.
+- **Throwing your grenades back**: one landing near it taken up and thrown back while its fuse allows; reuses the
+  weapon take-up (VR_AG_TakeBegin: reach, grab, lift) on the grenade prop, then the throw above.
+- **Leading moving targets with projectiles**: rockets, grenades, nails and plasma aimed where you will be (your velocity
+  over the flight time), less on easy; reuses VR_AGAI_Accuracy's skill scale, the AG aim (VR_AG_Expose), the
+  projectile speeds in the weapons' data.
+- Ours: **flanking in pairs** (one pins you, the other circles: the navmesh, VR_AG_FriendHold, the aware meters);
+  **suppressing fire on your cover** when you duck (VR_Lean_Clear, vr_agrunt_aim_exposed); **your dropped gun picked
+  up and used** (the rearm, weighted to yours: VR_AG_PickWeapon); **feints** (a wind-up broken off to bait your parry:
+  VR_AGP_Times' phases, VR_DRP_Timing); **bayonet charges in a line** (bayonet grunts closing together: the thrust and
+  VR_AG_ShoveCloseIn's step in); **a torch in your eyes** (the dazzle, vr_armedgrunt_dazzle.qc, turned onto your
+  view; the flashlight mount idea in ATTACHMENTS.md); **kicking a grenade away** (the shove's push on a prop,
+  VR_EnemyShove_Push); **calling for help** (a hurt one's shout waking others in earshot: the stealth AI's noise);
+  **blind fire round a corner** (the lean aim, VR_Lean_*, used by them: the gun out, poor accuracy).
+
 ## 7. Combat and feel
 
 - **Crossed-sword parry** (2026-10-18): two blades crossed in front of the body count as a parry. After the AD melee work.
