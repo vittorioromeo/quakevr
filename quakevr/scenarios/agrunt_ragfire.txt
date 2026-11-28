@@ -1,5 +1,5 @@
 # agrunt_ragfire: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
-title Armed humanoids firing while down (the Fire While Down prototype; god)
+title Armed humanoids firing while down (Fire While Down: lying, torso and head turn to you; god)
 map vrtesthall
 god
 cvar vr_agrunt_ragfire 1
