@@ -1489,3 +1489,45 @@ His words: "Please research and fix this" (seat_render_test's ragdoll failure).
 
 agent/split holds next 711adfb34 whole: while next stays there the merge is clean (section 31's notes on later next
 commits stand).
+
+
+## 33. Split23 (2026-11-28): next merged (d66bd14f6) for his test round
+
+His words: "Once the splitscreen bug is resolved, please bring the branch up to speed with next, and when it's ready I'll
+prioritize testing it."
+
+### How to try it (for him)
+
+1. As in section 31 (`play_splitscreen.ps1`; this tree's Release exe, next d66bd14f6 in it; next's `progs.dat` is fine:
+   the branch's only QuakeC change is still split12's obituary line). Sections 31's and 32's lists stand.
+2. **Ammo follows the rounds, both players** (ammomags, where the merge conflicted): each holding a nailgun with immersive
+   reloading: each one's ammo pouch splits into halves (lava left, plain right) with its own "left | right" counter;
+   Player 2 seats a lava magazine and fires lava while Player 1's gun stays on plain nails. In flat play each player's
+   procedural reload hides his own gun's ammo button.
+3. **The Reload Studio's lock opens the gun** (reloadstudio3, where the merge conflicted): Debug > Reload Studio, lock a
+   super shotgun or revolver key: the gun draws broken open / swung out as in a real reload, in that player's tile.
+4. **Monsters chasing an unreachable player** (navshare): one player on a ledge they cannot reach, the other on the floor:
+   they keep chasing whichever player they are after.
+
+### What changed
+
+- **The merge** (next 711adfb34 to d66bd14f6: ragfire2, navshare, ammomags, scenefix, reloadstudio3, qc2cpp, ragfire3).
+  Conflicts in vr_nav.cpp (navshare's repath reasons and `chaseSearch`), vr_view.cpp (reloadstudio3's lock revolver bits,
+  ammomags' second pouch kind), vr_view_internal.hpp (`posePouchItemsIn`'s two kinds, beside the seat's view state) and
+  vr_view_weapon.cpp (`ssgHandStep`): next's lines through the seat accessors (`entities()`, `rvHands()`, `ssgHands()`,
+  `ammoPouchItems()`). navshare named its class `cls` again (the seat's client macro): `klass`, as the file's other uses.
+  Next's other new lines on the old globals too: vr_flatprocreload.cpp `lockGunState`'s `lk`, vr_view.cpp's ammo-by-mag
+  look bit's `entities`.
+- **Marked seat-shared** (the seat_state check stopped the build): vr_nav.cpp `shareStats` (the server's navigation),
+  vr_qccpp.cpp `qccpp` (the VM's generated progs), vr_reloadstudio.cpp's strip test `sp` (a test's), vr_view.cpp
+  `idleLook` (set and cleared around one call inside one seat's pass). Nothing made a seat's: ammomags' pouch halves read
+  the seat's `cl.stats` (STAT_QVR_POUCHKIND2 / COUNT2); reloadstudio3's rest grips live in the hands' `Grasp`, inside the
+  seat's `rigHands()`.
+- **qc2cpp** (QuakeC as C++, off by default): its notes hold the switch until this branch is in (QC_TO_CPP.md section 5);
+  it runs server QuakeC only, the same for every seat.
+- **Tests**: ROUND26 "split23".
+
+### Merging into next
+
+agent/split holds next d66bd14f6 whole: while next stays there the merge is clean (section 31's notes on later next
+commits stand).

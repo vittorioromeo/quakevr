@@ -6767,3 +6767,15 @@ and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` p
 - Speed (PC, no LTO, low-impact runs beside his game; before next's combined instructions): QuakeC's time a frame with
   builtins, 0/1 interleaved: hip1m1 fight 2.00 -> 1.76 ms (x1.13), combat_48 2.13 -> 1.86 ms (x1.15). Quest not
   measured. The readable pass (QC_TO_CPP.md section 5) is where more comes from.
+
+## split23: splitscreen: next merged again (d66bd14f6) for his test round (branch agent/split, 2026-11-28)
+
+Merged next 711adfb34..d66bd14f6 (ragfire2, navshare, ammomags, scenefix, reloadstudio3, qc2cpp, ragfire3). Conflicts in
+vr_nav.cpp, vr_view.cpp, vr_view_internal.hpp and vr_view_weapon.cpp resolved with next's lines through the seat accessors
+(`entities()`, `rvHands()`, `ssgHands()`, `ammoPouchItems()`); navshare's `cls` named `klass` (the client macro); next's
+other new lines on the old globals too (vr_flatprocreload `lockGunState`'s `lk`, vr_view's ammo-by-mag look bit).
+Marked seat-shared: vr_nav `shareStats`, vr_qccpp `qccpp`, vr_reloadstudio `sp`, vr_view `idleLook`. Nothing new made a
+seat's (ammomags' pouch halves read the seat's `cl.stats`; reloadstudio3's rest grips are in the seat's `rigHands()`).
+Tests (Release): seat_render_test.sh 369/0 x5, seat_play 63/0, seat_split21 6/0, seat_bind 14/0, seat_menu 62/0,
+seat_padlabels 4/0, split_join 113/0, flatpad 4/0; merge-touched: ammomags_test.sh 28/0, flatprocreload base 67/0,
+arenapath 16/0, teleporters chase 6/0 (frames 45-345, as navshare's). SPLITSCREEN.md section 33.
