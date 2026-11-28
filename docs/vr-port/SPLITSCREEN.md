@@ -1491,14 +1491,14 @@ agent/split holds next 711adfb34 whole: while next stays there the merge is clea
 commits stand).
 
 
-## 33. Split23 (2026-11-28): next merged (d66bd14f6) for his test round
+## 33. Split23 (2026-11-28): next merged (0f94b5bd2) for his test round
 
 His words: "Once the splitscreen bug is resolved, please bring the branch up to speed with next, and when it's ready I'll
 prioritize testing it."
 
 ### How to try it (for him)
 
-1. As in section 31 (`play_splitscreen.ps1`; this tree's Release exe, next d66bd14f6 in it; next's `progs.dat` is fine:
+1. As in section 31 (`play_splitscreen.ps1`; this tree's Release exe, next 0f94b5bd2 in it; next's `progs.dat` is fine:
    the branch's only QuakeC change is still split12's obituary line). Sections 31's and 32's lists stand.
 2. **Ammo follows the rounds, both players** (ammomags, where the merge conflicted): each holding a nailgun with immersive
    reloading: each one's ammo pouch splits into halves (lava left, plain right) with its own "left | right" counter;
@@ -1508,6 +1508,12 @@ prioritize testing it."
    super shotgun or revolver key: the gun draws broken open / swung out as in a real reload, in that player's tile.
 4. **Monsters chasing an unreachable player** (navshare): one player on a ledge they cannot reach, the other on the floor:
    they keep chasing whichever player they are after.
+5. **Two grenades and a carried prop in the TAB menu, both players** (flatmenu4, flatfix4; where the third merge
+   conflicted): each player holds a grenade in each hand (GRENADE left, CLUSTER right), winds up and throws each with
+   LMB / RMB; each one's TAB menu shows his own hands' grenades and SWAP / UNLOAD act on his only. Each picks up a
+   health box: his own panel says "health" with its preview.
+6. **Flat procedural reload back to the 2H grip** (flatfix4): both reload a two-handed gun with R: each free hand goes
+   straight back to its own gun's grip at the end.
 
 ### What changed
 
@@ -1518,6 +1524,15 @@ prioritize testing it."
   `ammoPouchItems()`). navshare named its class `cls` again (the seat's client macro): `klass`, as the file's other uses.
   Next's other new lines on the old globals too: vr_flatprocreload.cpp `lockGunState`'s `lk`, vr_view.cpp's ammo-by-mag
   look bit's `entities`.
+- **The second and third merges** (next a80dba9a1: dazzlestudio2, elite3; next 0f94b5bd2: flatmenu4, flatfix4).
+  vr_engine.hpp: next's `gl_overbright_models` kept, its move-button externs left out (on this branch the buttons are
+  each seat's, `seatinput_t`; next's new code uses none). dazzlestudio2's local `cls`: `klass`. Conflicts in
+  vr_flatgrenade.cpp (flatfix4's per-hand grenade phases, `gs.ph[]`), vr_flatprocreload.cpp and vr_flatsight.cpp
+  (flatfix4's return to the grip, the pin point): next's lines through `gs()`, `ps()`, `lk()`, `st()`; next's other new
+  lines on the old globals too (vr_flatgrenade.cpp's grenade slots, vr_flatsight.cpp's pin queries, vr_flatholster.cpp's
+  flatmenu4 test). **Marked seat-shared**: vr_humlook.cpp `drawnMarkers` (per entity, the world's light it is drawn in:
+  the same in every tile, as `looks`), vr_flatholster.cpp `carriedNames` (filled and read within one panel's draw),
+  vr_flatprocreload.cpp `pathTrace` (a debug trace).
 - **Marked seat-shared** (the seat_state check stopped the build): vr_nav.cpp `shareStats` (the server's navigation),
   vr_qccpp.cpp `qccpp` (the VM's generated progs), vr_reloadstudio.cpp's strip test `sp` (a test's), vr_view.cpp
   `idleLook` (set and cleared around one call inside one seat's pass). Nothing made a seat's: ammomags' pouch halves read
@@ -1525,9 +1540,13 @@ prioritize testing it."
   seat's `rigHands()`.
 - **qc2cpp** (QuakeC as C++, off by default): its notes hold the switch until this branch is in (QC_TO_CPP.md section 5);
   it runs server QuakeC only, the same for every seat.
-- **Tests**: ROUND26 "split23".
+- **Tests** (Release): after the first merge seat_render 369/0 five times running; after the third seat_render 369/0
+  twice, seat_play 63/0, seat_split21 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0,
+  flatpad 4/0, and the merges' own: ammomags 28/0, flatprocreload base 67/0, arenapath 16/0, teleporters chase 6/0,
+  flatholster 73/0, flatholsterbob 19/0, flatreloadpath 37/0, flatsight 12/0, flatkeys 37/0, vr_agrunt_test 238 8/0.
+  vr_agrunt_test 234 fails its new dim check (4/1) on origin/next too (next's, not the branch's). ROUND26 "split23".
 
 ### Merging into next
 
-agent/split holds next d66bd14f6 whole: while next stays there the merge is clean (section 31's notes on later next
+agent/split holds next 0f94b5bd2 whole: while next stays there the merge is clean (section 31's notes on later next
 commits stand).
