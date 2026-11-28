@@ -23,6 +23,8 @@
 #include "vr_gadget.hpp"
 #include "vr_move.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_portals.hpp"
+#include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
 #include "vr_visor.hpp"
@@ -156,7 +158,9 @@ enum class Step
 
 // The places (vrteleporters: Misc/quakevr/teleporters' tests): before a gate facing it, and two away from it.
 constexpr const char* gateSpot = "-256 600 24 0 90 0";
-constexpr const char* awaySpot[2] = {"-1560 560 24 0 180 0", "760 120 24 0 0 0"};
+// (PortalB: seat 1 before another gate meanwhile, its own view through it drawn first each frame into the targets the
+// seats share: a seat 2 view through the gate drawn or read in the wrong place shows seat 1's, not a stale copy of its own)
+constexpr const char* awaySpot[2] = {"-1560 560 24 0 180 0", "0 590 24 0 90 0"};
 
 constexpr int stepFrames = 1440;    // a step's give-up (20 s of game time): FAIL "timed out"
 constexpr int settleMost = 720;     // Settle's wait for the calibrations and pouches (then checked as they are)
@@ -296,6 +300,18 @@ void finish()
 // Items 5 and 6: each seat's client against the other's player.
 void checkOthers()
 {
+    {
+        // (the server's side: what each seat's moves said it wears)
+        PR_SwitchQCVM(&sv.qcvm);
+        for(int i = 0; i < 2 && i < svs.maxclients; i++)
+        {
+            const client_t& c = svs.clients[i];
+            const VrMove* m = c.active && c.spawned && c.edict ? server::clientMove(c.edict) : nullptr;
+            Con_Printf("seat_view_test: the server's move of player %d: %s, its gear %04x\n", i + 1, m ? "got" : "none",
+                m ? m->gear.shown : 0);
+        }
+        PR_SwitchQCVM(nullptr);
+    }
     float eye[2] = {};
     for(int s = 0; s < 2; s++)
     {
@@ -395,6 +411,20 @@ void testFrame()
                     return;
                 }
                 const seatview_t* v = V_SeatViewOf(a ? 0 : 1);
+                {
+                    // (a gate in this seat's view there: the views through gates its camera would draw)
+                    const Scope in(at(a ? 0 : 1));
+                    portals::update(r_refdef.vieworg, r_refdef.viewangles, 0);
+                    check(portals::viewCount(0) > 0, va("seat %d before the gate sees it (%d views through gates)", a ? 1 : 2,
+                        portals::viewCount(0)));
+                }
+                if(!a)
+                {
+                    const Scope in(at(0));
+                    portals::update(r_refdef.vieworg, r_refdef.viewangles, 0);
+                    check(portals::viewCount(0) > 0, va("seat 1 meanwhile before another gate (%d views through gates)",
+                        portals::viewCount(0)));
+                }
                 if(a)
                 {
                     for(int i = 0; i < SEAT_PROBEGRID * SEAT_PROBEGRID; i++)
@@ -463,7 +493,7 @@ void testFrame()
                 const bool near = za::abs(p.px[0] - static_cast<int>(p.want.r + 0.5f)) <= lineTolerance &&
                                   za::abs(p.px[1] - static_cast<int>(p.want.g + 0.5f)) <= lineTolerance &&
                                   za::abs(p.px[2] - static_cast<int>(p.want.b + 0.5f)) <= lineTolerance;
-                const int edgesWanted = lc.layout == 4 ? 4 : lc.seats == 3 ? 3 : 1;
+                const int edgesWanted = lc.layout == 4 ? 4 : lc.seats == 3 ? 2 : 1; // (the grid: two halves of each middle line)
                 check(SCR_SplitLayout() == lc.layout && SCR_SeatsDrawn() == lc.seats,
                     va("%d seats %s (layout %d)", lc.seats, lc.name, SCR_SplitLayout()));
                 check(p.edges == edgesWanted, va("%s: %d shared edges lined (%d wanted)", lc.name, p.edges, edgesWanted));
