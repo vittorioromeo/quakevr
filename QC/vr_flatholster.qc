@@ -202,6 +202,15 @@ float(float k) VR_FlatHolster_Pair =
 float vr_flatholster_unloads; // (the tests: rounds unloaded so far)
 void(float xHand) VR_FlatHolster_Unload =
 {
+    // (flatmenu4, his words 2026-11-28: "the 'unload' button should be usable when a grenade is held, which would make it
+    // go back to the pouch") A hand grenade held: back in the pouch (VR_HandGrenade_Stow: armed, or the pouch full, refused).
+    entity g = VR_Carry_Held(self, xHand);
+    if(g != world && g.vr_hgren)
+    {
+        dprint(sprintf("flat holsters: UNLOAD hand %g: its grenade %s\n", xHand,
+            VR_HandGrenade_Stow(xHand) ? "put back in the pouch" : "not put back"));
+        return;
+    }
     float clip = VR_FlatReload_Unloadable(xHand);
     if(clip <= 0 || VR_FlatReload_Busy(self, xHand))
     {

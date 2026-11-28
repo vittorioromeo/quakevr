@@ -6677,6 +6677,50 @@ His words 2026-11-28 (kit `scratch/fb1127n/words_1128c.md`) items 1 and 8.
   matrix-ng / -sg / -rl` (see the report).
 - **Open**: the super shotgun's return dips 3.6 units with its own tilted key (the hand on the gun); the forward bob still
   moves the pouch 0.56 at slider 0 (it's the body's own: Bob Forward 0 stops it).
+## flatmenu4: TAB menu grenades (one in each hand, drag, swap, unload, row widths), small props' preview and swap, MMB punches (branch agent/flatmenu4, 2026-11-28)
+
+His words 2026-11-28 evening, items 2, 3, 4.
+- **A grenade in each hand** (2): flat play's quick grenade had one state (.vr_flatgren_*). QC vr_flatgrenade.qc now has a
+  second slot (.vr_flatgren2_*) for the other hand; every step still runs on slot A and slot B takes its turn swapped in
+  (`VR_FlatGrenade_SwapSlots`): the frame runs A, then B, then swaps back and, if A is empty and B not, makes B the A (the
+  throw key B and G keep working on the first grenade). A pick for a hand (`VR_Wheel_Grenade`, `VR_HandGrenade_Stow`)
+  swaps that hand's slot, or a free one, in first (`VR_FlatGrenade_SlotIn` / `_SlotOut`). `VR_FlatGrenade_Adopt` leaves a
+  hand the other slot has. STAT_QVR_FLATGREN: slot A in bits 0-3 as before, slot B the same * 2048 (bits 11-14);
+  vr_flatgrenade.cpp reads each hand's phase from either (`gs.ph[h]`), so each hand's fetch, hold, wind-up and
+  follow-through are drawn; `heldHand` (LMB the main hand, RMB the off hand) and `busy` per hand. Each hand's fire button
+  arms and throws its own. G is unchanged (G again puts back the held one): the second grenade comes from the TAB menu's
+  or the wheel's BACK POUCH for the other hand.
+- **TAB menu** (vr_flatholster.cpp): the pouch's rows are as wide as the hands' panels (`pouchX` = the panels' x, L/R
+  buttons 12, slot 62: 12 + 1 + 62 + 1 + 12 = 88), GRENADE over LEFT HAND, CLUSTER over RIGHT HAND. The two kinds are
+  drag sources (`pouchSlot`, slots 8 and 9): dropped on a hand, the pouch's L/R pick (`weaponwheel::pickPouch`); a held
+  grenade dragged onto the pouch goes back (UNLOAD's impulse); a held grenade dragged to the other hand swaps. SWAP is lit
+  with carried things (`swapOk`: a weapon or carried thing in either hand, not one thing in both; vr_flat_swap_things 0:
+  weapons only). UNLOAD is lit with a held grenade and puts it back (QC `VR_FlatHolster_Unload` -> `VR_HandGrenade_Stow`;
+  armed or pouch full: the grenhold refusal); the weapon wheel's UNLOAD shares it (`canUnload`).
+- **Swap with grenades** (QC vr_wpnholster.qc): an unarmed pouch grenade is a launcher's round to the hand (VR_HOLD_ROUND),
+  which `VR_FlatSwap_Passable` refused ("a hand is busy (main 4, off 4)"): a round that is a hand grenade passes now.
+  `VR_FlatGrenade_HandsSwapped` moves each slot's hand after its grenade (its fire button read as it is: no press seen);
+  no swap while a grenade is on its way (fetch, wind-up, thrown: `VR_FlatGrenade_SwapBusy`).
+- **Props** (3): the hand's panel showed a carried thing's thumbnail only for an .mdl; the health boxes and rocks are
+  .bsp files (b_bh25, b_rock0). `carriedLook` takes an .mdl or a .bsp file (a map's own "*N" brush has no file: name
+  only) and names it from the file (b_bh* "health", vr_brick2 "brick", rock01 "rock"); a hand grenade by its kind
+  (grenade, cluster, armed). SWAP moves it (above).
+- **MMB** (4): `vr_flat_key_punch` "v mouse3 RTHUMB", `vr_flat_key_holster_menu` "TAB LTHUMB". Chosen: the quick punch.
+  It is the action most often wanted at once in a fight (close fiends, dogs, zombies, a quick melee with a gun in the
+  other hand) and V is the most awkward of the frequent keys to hit while strafing; MMB is under the aiming hand, so the
+  punch comes without leaving WASD or the mouse. Rejected: the quick grenade (G sits beside WASD and a grenade needs the
+  fire button after anyway), the weapon wheel (held 1 / 2 with the cursor: a mouse button can't open the hand-specific
+  wheels), the flashlight (rare, F is fine), grab (already mouse 4), shove (mouse 5). With the toolgun in hand MMB stays
+  its panel's key (vr_flat_key_toolgun_menu) and does not punch. Migration: neither key existed in a full (pre-218)
+  config, and sparse configs only hold a player's own value, so a player who never changed the menu key gets TAB alone
+  and MMB punches; a player's own menu key is kept.
+- **Tests**: flatholster_test 73/0 (new 35-48: the rows' widths; GRENADE left + CLUSTER right, both held, the stat's two
+  slots; SWAP trades them; UNLOAD puts the cluster back; CLUSTER dragged onto LEFT HAND and back onto the pouch; LMB and
+  RMB arm and throw each hand's; a health box in the right hand: "health" with its maps/b_bh25.bsp preview; SWAP moves
+  it). flatkeys_test: the swap key line now "3 YBUTTON_ALT" (padflat), new mmb check (the defaults, MMB punches, no menu).
+  Scene `flat_tab_grenades`.
+- Screenshots for his review (worktree scratch): flatmenu4_grenades.png (the rows over the hands, a grenade and a cluster
+  held), flatmenu4_prop.png (the health box's preview).
 ## elite3: elites recover faster, get up faster, resist the active ragdoll; the elite marker configurable and lighting-aware (branch agent/elite3, 2026-11-28)
 
 His words (words_1128c items 6, 7): elites should recover faster from a stagger, get up faster from the active ragdoll,
