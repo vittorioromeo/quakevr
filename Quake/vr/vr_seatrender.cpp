@@ -1296,6 +1296,17 @@ void testFrame()
                 va("%s: seat 1's torch %s, seat 2's lit, each at its own player (%d %d; %.0f %.0f units)",
                     both ? "seat 1 switched on too" : "seat 2 switched its flashlight on", both ? "lit" : "still off",
                     lit[0] ? 1 : 0, lit[1] ? 1 : 0, static_cast<double>(off[0]), static_cast<double>(off[1])));
+            // flashbeam (his item 13): each seat's view shows the other seat's lit torch's visible beam in the air
+            // (vr_flashlight_beams 2, the default): seat 1's view seat 2's beam; seat 2's view seat 1's once lit too.
+            int beams[2] = {};
+            for(int s = 0; s < 2; s++)
+            {
+                const Scope in(at(s));
+                beams[s] = flashlight::otherBeams();
+            }
+            check(beams[0] == 1 && beams[1] == (both ? 1 : 0),
+                va("%s: seat 1's view shows %d other beam(s), seat 2's %d (want 1 and %d)", both ? "both lit" : "seat 2's lit",
+                    beams[0], beams[1], both ? 1 : 0));
             // split19: the monsters' eyes (QC VR_Stealth_Beam reads flashlightbeam(player): the move his client sent) see
             // each seat's torch on its own player, as its client lit it.
             bool sees[2] = {};

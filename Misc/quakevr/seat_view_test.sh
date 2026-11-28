@@ -1,5 +1,5 @@
 #!/bin/bash
-# seat_view_test.sh <agent> [shots folder] -- splitview (docs/vr-port/SPLITSCREEN.md section 35; Quake/vr/vr_seatview.cpp):
+# seat_view_test.sh <agent> [shots folder] -- splitview (docs/vr-port/SPLITSCREEN.md section 36; Quake/vr/vr_seatview.cpp):
 # a coop game on vrteleporters (maxplayers 4, flatscreen, fast mode): each seat's client has the other's calibration and
 # draws him at one eye height (item 5), draws the other's ammo pouch (item 6), seat 2 sees a teleporter's view as seat 1
 # does from the same place (item 2), and the visor-styled lines between the tiles in every layout (item 12). The

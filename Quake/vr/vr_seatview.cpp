@@ -1,4 +1,4 @@
-// vr_seatview.cpp -- splitview (his splitscreen test round, 2026-11-28; docs/vr-port/SPLITSCREEN.md section 35): the lines
+// vr_seatview.cpp -- splitview (his splitscreen test round, 2026-11-28; docs/vr-port/SPLITSCREEN.md section 36): the lines
 // between the seats' tiles, and the test of what each seat draws of the others.
 //
 // The lines (his item 12: "A visor-styled line separating the various sub-screens in the layout would be nice"): while
