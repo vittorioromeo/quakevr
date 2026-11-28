@@ -6977,3 +6977,7 @@ preserved, always one free holster; his decision the same day: reloading needs a
   before taking its marker with that light; its share line says "undrawn: its light reckoned here". Test 234 unchanged.
 - **Tests**: `vr_agrunt_test 234` drawn and undrawn (vr_mock_fast 2) 5/0, x0.33 dim against x1.00 lit both ways;
   238 and mp_elite as before.
+
+## notes12: the 1.2 patch notes draft and the devlog picks (branch agent/notes12, 2026-11-28)
+
+His ask: a devlog showcase list and a comprehensive 1.1 to 1.2 patch notes draft. New docs/vr-port/PATCH_NOTES_1.2.md (built from PATCH_NOTES_1.1.1.md, RELEASE_NOTES_1.2.md, ROUND26.md, the checklist and agent/split SPLITSCREEN.md; replaces 1.1.1 at the release) and docs/vr-port/DEVLOG_1_2.md (ten ranked picks with scenes, QoL list, post outline, what was left out, a verify list). Docs only, nothing built.
