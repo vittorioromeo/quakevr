@@ -7099,6 +7099,46 @@ preserved, always one free holster; his decision the same day: reloading needs a
 
 His ask: a devlog showcase list and a comprehensive 1.1 to 1.2 patch notes draft. New docs/vr-port/PATCH_NOTES_1.2.md (built from PATCH_NOTES_1.1.1.md, RELEASE_NOTES_1.2.md, ROUND26.md, the checklist and agent/split SPLITSCREEN.md; replaces 1.1.1 at the release) and docs/vr-port/DEVLOG_1_2.md (ten ranked picks with scenes, QoL list, post outline, what was left out, a verify list). Docs only, nothing built.
 
+
+## agbayonet: armed humanoids spawn with bayonets, thrust with them up close, drop the gun with it on (branch agent/agbayonet, 2026-11-29)
+
+His words (2026-11-29, fb1127n/words_1129a.md): bayonet-eligible armed humanoids sometimes spawn with a bayonet, more on
+higher skills; up close they thrust (more than a punch), a normal parryable blow that never embeds in you; the dropped
+gun keeps the bayonet; a procedural thrust if it looks good; backlog items.
+
+- **Spawn** (QC vr_armedrepl.qc `VR_AGR_MaybeBayonet`, called by vr_armedgrunt.qc `VR_AM_ArmAll`: every kind, map
+  spawns, replacements, the toolgun, waves): one gun held, a bayonet mount on its model (`attachinfo` kind 1), the skill's
+  chance: `vr_agrunt_bayonet_chance_easy` 0.1, `_normal` 0.2, `_hard` 0.3, `_nm` 0.4 (QVR_CVAR, rule; Combat > Armed
+  Grunts > Loadout). The roll is the armed replacements' seeded one (the map, the spawn point, the run's seed), its state
+  saved and put back, so the game's random() sequence is unchanged (no test shifts) and a map gives the same bayonets.
+  The bayonet is the record's `.wi_attach`: drawn on its held gun by the world guns' attachments (`setupAttachments`'
+  lying list takes any networked weapon prop, a monster's too), saved, networked, carried by `VR_AG_DropHeld`.
+- **The thrust** (vr_armedgrunt_pose.qc): `VR_AGP_THRUST` (6, vr_armedgrunt_defs.qc) begun by `VR_AGP_Thrust` from the
+  shove (`VR_AGP_Shove`, the close-in step `VR_AG_ShoveCloseIn` included) and from th_melee's gun-butt branch
+  (`VR_AGP_Attack`) when `VR_AGP_Thrusts` (one gun with a bayonet or a dagger put on as one). Times (`VR_AGP_Times`):
+  draw 0.32 s, drive 0.12, hold 0.08, back 0.3 (an elite's quicker as its swings: `VR_AGP_Speed`). Pose
+  (`VR_AGP_ThrustPose`, after `VR_AGP_ArmsGun`: one function for every rig and gun): the aimed hold's grip moved along the
+  way to the target, 7 back (a little up) then 15 out, the gun turned onto that way; the arms' reach clamp straightens
+  the arms; the torso (`VR_AGP_TorsoNow`): wind-up '-10 -5 -2', follow '12 12 3'. Step in as a punch's, no nearer than
+  34 units (`VR_AGP_THRUST_KEEP`). The engine's native pose (vr_builtins_agpose.inc `agPose`) leaves this act to QuakeC
+  (as the spear's), so the native compare mode is untouched.
+- **Its blow** (`VR_AGP_BayonetStab`, from `VR_AGP_Strike` 60% into the drive): the hand-and-muzzle trace with the muzzle
+  moved to the blade's tip (6.5), `vr_agrunt_melee_dmg_bayonet` 24 (tunable; punch 14, butt 18), times
+  vr_agrunt_damage_scale on players (12 at the default 0.5); blood and the sword's hit sound; a wall's stab mark. The reach
+  rule (`VR_AG_BlowBase`) counts the gun and blade with a bayonet on. Parried: a monster's melee blow under way
+  (`VR_Parry_MeleeMonster` via `VR_AG_Striking`), read by your guard (no line: as the punch and butt); never stuck in you.
+- **Death**: the dropped gun keeps its record and the bayonet; picked up, J or the VR pull takes it off, J or the snap
+  puts it on another gun (the existing attach flows).
+- **Tests**: `vr_agrunt_test 240` (Misc/quakevr/agbayonet_test.sh): 12/0 (spawn by chance x3, the thrust seen, its stab
+  on you at 24 > 14, hurts, not stuck, parryable, the dropped gun's bayonet, taken up by the hand, J off into the off
+  hand, J onto a nailgun). The mock's guard pose did not turn the held weapon (vr_mock_hand's angles had no effect on the
+  weapon line in this test: impulse 249's probe shows the rest pose's way), so a real parry is printed, not asserted;
+  his checklist line covers it. 241: one bayonet grunt to fight (Debug > Tests > Spawn a Bayonet Grunt; scene
+  agrunt_bayonet). 242: the frame strip (Misc/quakevr/agbayonet_strip.sh: scratch/agbayonet_k0_side.png, _k0_view,
+  _k1_side, _k1_view: the grunt and the enforcer, side on and at you, eight phases).
+- **Open**: his look at the strips and in VR (procedural kept: the drive reads well side on; if not, keyframed thrusts
+  in the rig editor per kind); dual wielders never thrust (their own blows); BACKLOG.md section 6 "Enemy behaviour ideas"
+  holds the active-ragdoll embedding and his item 5 list.
 ## split24: splitscreen ready to merge into next: next merged (44890bb4d), single player checked against next (branch agent/split, 2026-11-29)
 
 His words: "Splitscreen branch seems to be in a decent state, I think we can merge." Merged next 0f94b5bd2..e37b5571f
@@ -7112,3 +7152,35 @@ reload_pouchgren 11/4, np_1 30/9, scenario_check 0/1, arena_5 490/1, agrunt_20/7
 there too (ragdoll_stagger, ragdoll_ragtest, arena_11). Found on the way: arena_11's command has no sv_random_seed (a
 humanoid sometimes dies before the check, ~20-50%); the first reload run took 1573 s instead of ~70 s (run_batch.sh's
 agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN.md section 34.
+
+## flashbeam: the other players' lit torches' visible beams, in splitscreen, online and alone (branch agent/flashbeam, 2026-11-29)
+
+His item 13 (words 2026-11-28 night): a volumetric flashlight beam so others see whose torch is on and where its light
+comes from; splitscreen, network play and single player; an option, on by default; off in the Standalone presets if
+expensive.
+
+- **What it does:** your own torch already had a visible beam (round 21: two soft additive cones from the lens, rings
+  traced out to where walls cut them and faded there, faded along the axis and by the angle each eye sees them, none
+  within 0.4 m of the eye: faint from your own eyes). Now every other player's lit torch gets the same cone, from its
+  real place (his head, hand or gun: the move's `VrDrawnLamp`), in its light's colour and cone (innerAngle/outerAngle,
+  the light's own), cut at walls the same way and ended where the beam lands (eased, `easeBeamLength`). Splitscreen
+  seats see each other's (each seat's view draws the other seats' players as other players, `flashlight::drawOther`);
+  network play the same.
+- **Settings:** Flashlight > **Visible Beams** (`vr_flashlight_beams`, archived): 0 Off, 1 Yours Only, **2 Everyone's**
+  (default). Tunable `vr_flashlight_beam_others` (1.5): others' beams times `vr_flashlight_beam` (0.5), capped at full
+  strength (seen from the side they read clearly; yours stays faint). Others' beams always shape at the Low beam quality
+  (8 sides of 5 rings traced, kept while still); at most 8 at once (`maxOtherBeams`).
+- **Cost (PC, RTX 4090, Release, 2 flat seats on e1m1, both lit):** shaping a beam: yours 2.4 us still / 8.6 us moving
+  (71 traces), another's 1.7 us still / 5.0 us moving (40 traces); the beams' draw (one draw for every beam) 0.010 ms
+  CPU, ~0.001 ms GPU; 576 triangles a beam. Debug > `vr_flashlight_beam_cost` prints it. The Quest was not measured (the
+  per-beam GPU cost is your own beam's, which the Quest has always drawn): **not** added to the Standalone preset rows
+  (the presets leave it alone; Everyone's everywhere). His call if the Quest wants Yours Only.
+- **Not done:** depth-soft blending against the scene's depth (no shader reads it there): the CPU wall fade stands in,
+  as the brief allowed. Dust/noise: none. Others' beams take your own torch colour (the lights drawn for his torch did
+  already; the move carries no colour).
+- **Files:** `vr_flashlight.cpp/.hpp` (OtherBeam slots per seat, `shapeOther`, `addBeam`, `easeBeamLength`, cost tally),
+  `vr_mpavatar.cpp` (`mp_lamp` beam=), `vr_seatrender.cpp` (torch steps), cvars/tunables/menu rows, Debug menu.
+- **Tests:** `vr_seat_render_test 2 guns` 63/0 (new: each seat's view shows the other seat's lit beam: 1/0, then 1/1);
+  `mp_test.py wpnsync` 19/0 and `wpnsync_flat` 19/0 (new: A draws B's beam; dark again when B switches off). Scenario
+  `flashbeam`. Screenshots (flat seats, his review): `scratch/flashbeam_others_onoff.png` (seat 1's tile, others'
+  beams on over off), `scratch/flashbeam_probe.png`.
