@@ -7098,3 +7098,17 @@ preserved, always one free holster; his decision the same day: reloading needs a
 ## notes12: the 1.2 patch notes draft and the devlog picks (branch agent/notes12, 2026-11-28)
 
 His ask: a devlog showcase list and a comprehensive 1.1 to 1.2 patch notes draft. New docs/vr-port/PATCH_NOTES_1.2.md (built from PATCH_NOTES_1.1.1.md, RELEASE_NOTES_1.2.md, ROUND26.md, the checklist and agent/split SPLITSCREEN.md; replaces 1.1.1 at the release) and docs/vr-port/DEVLOG_1_2.md (ten ranked picks with scenes, QoL list, post outline, what was left out, a verify list). Docs only, nothing built.
+
+## split24: splitscreen ready to merge into next: next merged (44890bb4d), single player checked against next (branch agent/split, 2026-11-29)
+
+His words: "Splitscreen branch seems to be in a decent state, I think we can merge." Merged next 0f94b5bd2..e37b5571f
+(dualreload, raggoals, nplava2, elitefix, qc2cpp3, cltidy3) and then 44890bb4d (notes12 docs, dazzle.txt; clean). One
+conflict: vr_flatreload.cpp, dualreload's holster-trip bits, next's lines through the seat's `rs()`. vr_raggoals.cpp
+`aimStats` marked seat-shared (the seat_state check). Tests (Release): seat_render 369/0 x3, seat_play 63/0 (again after
+the second merge), seat_split21 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0, flatpad 4/0;
+merge-touched dualreload 32/0, flatreload 54/0. Full run_baseline (suite, console, scripts, agrunt; 3 lanes, no bench):
+every non-pass rerun on origin/next e37b5571f built in this tree: equal there (reload 111/5, reload_front 31/3,
+reload_pouchgren 11/4, np_1 30/9, scenario_check 0/1, arena_5 490/1, agrunt_20/71/92/202, agrunt_231 timeout) or flaky
+there too (ragdoll_stagger, ragdoll_ragtest, arena_11). Found on the way: arena_11's command has no sv_random_seed (a
+humanoid sometimes dies before the check, ~20-50%); the first reload run took 1573 s instead of ~70 s (run_batch.sh's
+agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN.md section 34.

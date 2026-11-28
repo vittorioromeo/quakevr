@@ -1550,3 +1550,29 @@ prioritize testing it."
 
 agent/split holds next 0f94b5bd2 whole: while next stays there the merge is clean (section 31's notes on later next
 commits stand).
+
+## 34. Split24 (2026-11-29): merged into next
+
+His words (2026-11-28 night): "Splitscreen branch seems to be in a decent state, I think we can merge." His 14 follow-up
+items come after the merge, not here.
+
+### What changed
+
+- **The last catch-up** (next 0f94b5bd2 to e37b5571f: dualreload, raggoals, nplava2, elitefix, qc2cpp3, cltidy3; then
+  44890bb4d: notes12's docs and his dazzle.txt, merged cleanly). One conflict, vr_flatreload.cpp (dualreload's holster
+  trip bits in the per-hand trip loop): next's lines through the seat's `rs()`. **Marked seat-shared** (the seat_state
+  check stopped the build): vr_raggoals.cpp `aimStats` (the world's ragdolls' aim measures, test 238's numbers). Nothing
+  made a seat's: dualreload's trip state (`Trip::dual`, `Trip::hip`) is already in the seat's `ReloadState`.
+- **Single player / VR checked against next** (Release, 3 lanes): the seat tests as before, then the whole
+  run_baseline set (suite, console, scripts, agrunt: 321 cases) on the merged branch. Every case that did not pass was
+  run on origin/next e37b5571f built in the same tree: the same verdicts and counts there (reload 111/5, reload_front
+  31/3, reload_pouchgren 11/4, np_1 30/9: ammo-pouch checks that fail on next since ammomags; scenario_check 0/1: test
+  bases; arena_5 490/1; agrunt_20 2/1, agrunt_71 8/2, agrunt_92 21/1, agrunt_202 12/1, agrunt_231 timeout) or flaky on
+  next too: ragdoll_stagger 53/4 (as qc2cpp3 recorded on next), ragdoll_ragtest (next 29/2 one run of 3), arena_11
+  (unseeded: one armed humanoid dead before the check, 4 of 5 guns; next 2 of 8 runs, the branch 5 of 10).
+
+### Merging into next
+
+agent/split holds next 44890bb4d whole and builds clean with the seat_state check; the coordinator ships it. From here
+new client file-scope state on next is per seat or marked `// seat-shared: <why>` (the check runs in every build), and
+the seat accessors (`ps()`, `lk()`, `item()`, `itemMem()`, `st()`, `rs()`, `entities()` ...) are next's own.
