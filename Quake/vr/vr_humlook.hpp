@@ -78,9 +78,14 @@ void registerCommands();
 void instanceRows(const struct entity_s* e, float rows[4][4]);
 // VR_AliasInstance: the elite marker (vr_elite_glow; the shaders' Elite): an elite's body (its look's eliteBit) and the
 // armour plates and joints' leather drawn on it (agarmor::sourceOf) glow gold round their outline, unlit, pulsing with
-// the dye (vr_elite_pulse). `out`: rgb the glow times its strength, w its share over the whole body (all zero: none).
-// The client's own looks: a remote client draws it as the host does.
-void eliteGlow(const struct entity_s* e, float out[4]);
+// the dye (vr_elite_pulse); its colour, rim and fill from Tunables > Armed Humanoids > Elite (vr_elite_glow_*). `out`:
+// rgb the glow times its strength, w its rim's power and fill packed (eliteGlowRim, eliteGlowFill; all zero: none).
+// `light` (R_AliasLightFinish's lightcolor, the model's light as drawn): weaker the darker it is (vr_elite_glow_light_*);
+// nullptr: at full strength (a test's read). The client's own looks: a remote client draws it as the host does.
+void eliteGlow(const struct entity_s* e, float out[4], const float* light = nullptr);
+// An eliteGlow's fill (0 .. 1) and its rim's power (fresnel to it: 2 as made).
+[[nodiscard]] float eliteGlowFill(const float glow[4]);
+[[nodiscard]] float eliteGlowRim(const float glow[4]);
 // The client's entity `num` an elite (its look's eliteBit): its armour drawn with the gold trim (vr_agarmor.cpp relink).
 [[nodiscard]] bool isElite(int num);
 

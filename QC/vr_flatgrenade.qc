@@ -105,6 +105,73 @@ string(float xHand) VR_FlatGrenade_HandName =
     return xHand == cVR_MainHand ? "main" : "off";
 };
 
+// A grenade in each hand (flatmenu4, his words 2026-11-28: "I cannot seem to dual-wield grenades -- that should be
+// possible"): a second quick grenade state, slot B (.vr_flatgren2_*), for the other hand. Every step above and below works
+// on slot A (.vr_flatgren_*); slot B's turn is taken by swapping it in (VR_FlatGrenade_SwapSlots): the frame runs A, then
+// B swapped in, then swaps back (VR_FlatGrenade_Frame), and a pick for a hand (the wheel's or the holster menu's BACK
+// POUCH, a put back) swaps in that hand's slot, or a free one, first (VR_FlatGrenade_SlotIn / _SlotOut). A, emptied while B
+// goes on, takes B's (the frame's end): the throw key and G work on A, the grenade taken first. Each hand's fire button
+// arms, winds up and throws its own (flatplay::routeButtons: LMB the main hand, RMB the off hand).
+.float vr_flatgren2_phase;
+.float vr_flatgren2_hand;
+.float vr_flatgren2_at;
+.entity vr_flatgren2_ent;
+.float vr_flatgren2_btn;
+.float vr_flatgren2_bykey;
+.float vr_flatgren2_launch;
+.float vr_flatgren2_held;
+.float vr_flatgren2_want; // (its .vr_hgren_want: the kind the wheel asked for, taken at the trip's end)
+
+void() VR_FlatGrenade_SwapSlots =
+{
+    float f = self.vr_flatgren_phase; self.vr_flatgren_phase = self.vr_flatgren2_phase; self.vr_flatgren2_phase = f;
+    f = self.vr_flatgren_hand; self.vr_flatgren_hand = self.vr_flatgren2_hand; self.vr_flatgren2_hand = f;
+    f = self.vr_flatgren_at; self.vr_flatgren_at = self.vr_flatgren2_at; self.vr_flatgren2_at = f;
+    f = self.vr_flatgren_btn; self.vr_flatgren_btn = self.vr_flatgren2_btn; self.vr_flatgren2_btn = f;
+    f = self.vr_flatgren_bykey; self.vr_flatgren_bykey = self.vr_flatgren2_bykey; self.vr_flatgren2_bykey = f;
+    f = self.vr_flatgren_launch; self.vr_flatgren_launch = self.vr_flatgren2_launch; self.vr_flatgren2_launch = f;
+    f = self.vr_flatgren_held; self.vr_flatgren_held = self.vr_flatgren2_held; self.vr_flatgren2_held = f;
+    f = self.vr_hgren_want; self.vr_hgren_want = self.vr_flatgren2_want; self.vr_flatgren2_want = f;
+    entity e = self.vr_flatgren_ent; self.vr_flatgren_ent = self.vr_flatgren2_ent; self.vr_flatgren2_ent = e;
+};
+
+// STAT_QVR_FLATGREN's grenade part: slot A's phase + 8 for the main hand (bits 0-3), slot B's the same * 2048 (bits 11-14;
+// vr_flatgrenade.cpp reads each hand's from either).
+float() VR_FlatGrenade_SlotBits =
+{
+    float a = self.vr_flatgren_phase ? self.vr_flatgren_phase + (self.vr_flatgren_hand == cVR_MainHand ? 8 : 0) : 0;
+    float b = self.vr_flatgren2_phase ? self.vr_flatgren2_phase + (self.vr_flatgren2_hand == cVR_MainHand ? 8 : 0) : 0;
+    return a + b * 2048;
+};
+
+// Slot A made `xHand`'s, or a free one: A busy with the other hand, B is swapped in (B is then that hand's or free).
+// TRUE: swapped (VR_FlatGrenade_SlotOut swaps back).
+float(float xHand) VR_FlatGrenade_SlotIn =
+{
+    if(self.vr_flatgren_phase && self.vr_flatgren_hand != xHand)
+    {
+        VR_FlatGrenade_SwapSlots();
+        return TRUE;
+    }
+    return FALSE;
+};
+
+void(float xSwapped) VR_FlatGrenade_SlotOut =
+{
+    if(xSwapped)
+    {
+        VR_FlatGrenade_SwapSlots();
+    }
+    self.vr_flatgren = VR_FlatGrenade_SlotBits() + VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
+};
+
+// Whether either slot's grenade (a trip to the pouch, held, wound up, thrown) is `xHand`'s.
+float(float xHand) VR_FlatGrenade_HandBusy =
+{
+    return (self.vr_flatgren_phase && self.vr_flatgren_hand == xHand) ||
+           (self.vr_flatgren2_phase && self.vr_flatgren2_hand == xHand);
+};
+
 void(float xPhase) VR_FlatGrenade_Set =
 {
     self.vr_flatgren_phase = xPhase;
@@ -114,8 +181,7 @@ void(float xPhase) VR_FlatGrenade_Set =
     {
         self.vr_flatgren_launch = 0;
     }
-    self.vr_flatgren = (xPhase ? xPhase + (self.vr_flatgren_hand == cVR_MainHand ? 8 : 0) : 0) + VR_FlatThrow_Bits() +
-                       VR_FlatGrab_Bits();
+    self.vr_flatgren = VR_FlatGrenade_SlotBits() + VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
 };
 
 void(string xWhy) VR_FlatGrenade_Cancel =
@@ -195,7 +261,7 @@ void() VR_FlatGrenade_PutBack =
 // (throw it or drop it: the wheel's DROP still drops it), and FALSE (the pick does nothing). No hand grenade: TRUE.
 float vr_hgren_stowed;         // (the tests) grenades the wheel, the holster menu or a key put back
 float vr_hgren_stow_refused;   // (the tests) put-backs refused: armed, or the pouch full
-float(float xHand) VR_HandGrenade_Stow =
+float(float xHand) VR_HandGrenade_StowSlot =
 {
     if(self.vr_flatgren_phase == VR_FLATGREN_FETCH && self.vr_flatgren_hand == xHand)
     {
@@ -249,6 +315,15 @@ float(float xHand) VR_HandGrenade_Stow =
     return TRUE;
 };
 
+// (flatmenu4) The put back with that hand's quick grenade slot in front (VR_FlatGrenade_SlotIn).
+float(float xHand) VR_HandGrenade_Stow =
+{
+    float sw = VR_FlatGrenade_SlotIn(xHand);
+    float ok = VR_HandGrenade_StowSlot(xHand);
+    VR_FlatGrenade_SlotOut(sw);
+    return ok;
+};
+
 // G (impulse 57): a grenade into a free hand, or the one held unarmed back.
 void() VR_FlatGrenade_Key =
 {
@@ -294,7 +369,7 @@ void() VR_FlatGrenade_Key =
 // happens). Flat-screen play: the quick grenade's trip to the pouch with that hand (VR_FLATGREN_FETCH: armed, wound up,
 // thrown and put back with G as ever); a headset: taken at once (VR_HandGrenade_Take), held without the grip until it is
 // pressed (VR_Carry_HoldGiven), then the grip holds it, its trigger arms it, and letting go throws it.
-void(float xHand, float xMulti) VR_Wheel_Grenade =
+void(float xHand, float xMulti) VR_Wheel_GrenadeSlot =
 {
     string kind = xMulti ? "CLUSTER" : "GRENADE";
     if(!self.ishuman || !cvar_hget(cvarh_vr_handgrenade))
@@ -380,6 +455,15 @@ void(float xHand, float xMulti) VR_Wheel_Grenade =
     dprint(sprintf("weapon wheel: hand %g, %s: %s\n", xHand, kind, g != world ? "taken from the pouch" : "nothing came out"));
 };
 
+// (flatmenu4) The pick with that hand's quick grenade slot in front: a grenade in the other hand already, this hand takes
+// its own (slot B), so each hand holds one.
+void(float xHand, float xMulti) VR_Wheel_Grenade =
+{
+    float sw = VR_FlatGrenade_SlotIn(xHand);
+    VR_Wheel_GrenadeSlot(xHand, xMulti);
+    VR_FlatGrenade_SlotOut(sw);
+};
+
 // (vr_weaponwheel_test grenade: what the first player's `xHand` holds, from the pouch: 0 nothing, 1 a grenade, 2 a
 // multi-grenade, 3 a proximity grenade; + 10 armed; + 100 times the quick grenade's phase when that hand is its.)
 float(float xHand) VR_Wheel_TestHeld =
@@ -398,6 +482,10 @@ float(float xHand) VR_Wheel_TestHeld =
     if(p.vr_flatgren_phase && p.vr_flatgren_hand == xHand)
     {
         r = r + 100 * p.vr_flatgren_phase;
+    }
+    else if(p.vr_flatgren2_phase && p.vr_flatgren2_hand == xHand) // (flatmenu4: the other slot's)
+    {
+        r = r + 100 * p.vr_flatgren2_phase;
     }
     return r;
 };
@@ -536,12 +624,17 @@ void() VR_FlatGrenade_Adopt =
     {
         return;
     }
+    // (flatmenu4) A hand the other slot has (.vr_flatgren2_*: slot B, or A while B's turn runs) is left to it.
     float h = cVR_MainHand;
     entity g = VR_Carry_Held(self, h);
-    if(g == world || !g.vr_grenade)
+    if(g == world || !g.vr_grenade || (self.vr_flatgren2_phase && self.vr_flatgren2_hand == h))
     {
         h = cVR_OffHand;
         g = VR_Carry_Held(self, h);
+    }
+    if(self.vr_flatgren2_phase && self.vr_flatgren2_hand == h)
+    {
+        return;
     }
     if(g == world || !g.vr_grenade || VR_Carry_Held(self, VRGetOtherHand(h)) == g)
     {
@@ -563,13 +656,61 @@ void() VR_FlatGrenade_Adopt =
 // Whether the fire button of the hand holding `g` is the quick grenade's (VR_HandGrenade_Trigger: not the carry's take).
 float(entity g) VR_FlatGrenade_Owns =
 {
-    return g != world && self.vr_flatgren_ent == g && self.vr_flatgren_phase >= VR_FLATGREN_HELD &&
-           self.vr_flatgren_phase <= VR_FLATGREN_WIND;
+    return g != world && ((self.vr_flatgren_ent == g && self.vr_flatgren_phase >= VR_FLATGREN_HELD &&
+           self.vr_flatgren_phase <= VR_FLATGREN_WIND) || (self.vr_flatgren2_ent == g &&
+           self.vr_flatgren2_phase >= VR_FLATGREN_HELD && self.vr_flatgren2_phase <= VR_FLATGREN_WIND));
 };
 
-// Each server frame (W_Frame, after the carry's hands): the trip's end, the fire button's arming, wind-up and throw; a
-// grenade taken some other way adopted.
+// The hand swap (VR_FlatSwapHands, flatmenu4: "the swap hands button ... should be possible to swap hands" with held
+// grenades): whether a quick grenade of `ent` is on the move (the trip to the pouch, wound up, thrown: nothing swapped
+// then), and, the things having changed hands, each slot's hand after its grenade (its fire button as it is now: no
+// press seen, so nothing arms or throws by the swap).
+float(entity ent) VR_FlatGrenade_SwapBusy =
+{
+    float a = ent.vr_flatgren_phase, b = ent.vr_flatgren2_phase;
+    return a == VR_FLATGREN_FETCH || a == VR_FLATGREN_WIND || a == VR_FLATGREN_THROWN || ent.vr_flatgren_launch ||
+           b == VR_FLATGREN_FETCH || b == VR_FLATGREN_WIND || b == VR_FLATGREN_THROWN || ent.vr_flatgren2_launch;
+};
+
+void(entity ent) VR_FlatGrenade_HandsSwapped =
+{
+    entity oself = self;
+    self = ent;
+    for(float slot = 0; slot < 2; slot++)
+    {
+        if(self.vr_flatgren_phase && self.vr_flatgren_ent != world &&
+           VR_Carry_Held(self, VRGetOtherHand(self.vr_flatgren_hand)) == self.vr_flatgren_ent)
+        {
+            self.vr_flatgren_hand = VRGetOtherHand(self.vr_flatgren_hand);
+            self.vr_flatgren_btn = VRGetFireButtonPressed(self.vr_flatgren_hand);
+            dprint(sprintf("flat swap: the quick grenade now the %s hand's\n", VR_FlatGrenade_HandName(self.vr_flatgren_hand)));
+        }
+        VR_FlatGrenade_SwapSlots();
+    }
+    self.vr_flatgren = VR_FlatGrenade_SlotBits() + VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
+    self = oself;
+};
+
+void() VR_FlatGrenade_FrameSlot;
+
+// Each server frame (W_Frame, after the carry's hands): each slot's turn (flatmenu4: A, then B swapped in), then A, if
+// emptied, takes B's (the throw key and G work on A).
 void() VR_FlatGrenade_Frame =
+{
+    VR_FlatGrenade_FrameSlot();
+    VR_FlatGrenade_SwapSlots();
+    VR_FlatGrenade_FrameSlot();
+    VR_FlatGrenade_SwapSlots();
+    if(!self.vr_flatgren_phase && self.vr_flatgren2_phase)
+    {
+        VR_FlatGrenade_SwapSlots();
+    }
+    self.vr_flatgren = VR_FlatGrenade_SlotBits() + VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
+};
+
+// One slot's turn (slot A's fields): the trip's end, the fire button's arming, wind-up and throw; a grenade taken some
+// other way adopted.
+void() VR_FlatGrenade_FrameSlot =
 {
     float ph = self.vr_flatgren_phase;
     if(!ph)
@@ -721,8 +862,7 @@ void(float xPhase) VR_FlatThrow_Set =
     {
         self.vr_flatthrow_launch = 0;
     }
-    self.vr_flatgren = (self.vr_flatgren_phase ? self.vr_flatgren_phase + (self.vr_flatgren_hand == cVR_MainHand ? 8 : 0) : 0) +
-                       VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
+    self.vr_flatgren = VR_FlatGrenade_SlotBits() + VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
 };
 
 // Whether self winds up `xBox` with the throw key (one-handed: vr_carry.qc's second hand doesn't take it meanwhile).

@@ -428,6 +428,7 @@ struct Stagger
     int giveAfter{-1};      // its balance lost (below 0.5): it gives way after this many steps (-1: it means to recover)
     float recoverAt{-1.f};  // s: recovered then, however it stands (a parry's stagger: its time); -1 by its own steadiness
     bool sure{false};       // never goes over by itself (a parry's on level ground): only no room to stand takes it down
+    float pace{1.f};        // its StaggerInfo's (an elite's): its settle time divided by it too
     bool ledge{false};      // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
     float stopShare{-1.f};  // a wall stopped its carry: its pin's anchor goes no further than this share of travel (-1 none)
     // A tug-of-war over its weapon (box3d ragdollTug; QC vr_armedgrunt_play.qc): standing its ground, the arm `tugArm`
@@ -856,6 +857,7 @@ struct StaggerInfo
     bool sure{false};
     float time{-1.f};      // s: its carry slows to none over this (a ledge's: from its first speed); else by its travel
     bool ledge{false};     // a backpedal over a ledge (ragdollBackpedal): its steps as many as its way takes
+    float pace{1.f};       // an elite's (QC ragdollpace): its carry and its time divided by this, its settle too (not a ledge's)
     // Where its box stood as its ragdoll was made (m: its box's floor; -1e30 unknown) and the floor's height below a point
     // (activeFloorBelow): a monster held on a lip by its box's edge, both feet over a floor up to a stair lower, is set
     // down onto it first (staggerSetDown).

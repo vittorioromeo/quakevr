@@ -200,10 +200,12 @@ vector(entity g) VR_AGP_ShieldAt =
 // The Dazzle Studio's tweaks (quakevr/data/dazzle.txt, vr_dazzledata.cpp; his words 2026-11-28 item 14), laid on the pose
 // above per kind, a set for one weapon and one for two: all zero (the default) is that pose exactly.
 float VR_AG_DZT_HAND = 0;  // the shielding hand's grip moved (its body's space: forward, left, up; units)
-float VR_AG_DZT_TURN = 1;  // the left weapon turned in that hand (two weapons; pitch, yaw, roll in its body's frame)
+float VR_AG_DZT_TURN = 1;  // the shielding hand turned (pitch, yaw, roll in its body's frame): two weapons the left one in it
 float VR_AG_DZT_ELBOW = 2; // added to the elbow's way (VR_AG_SHIELD_POLE's space)
 float VR_AG_DZT_TWIST = 3; // x: the elbow turned about the shoulder-to-hand line (degrees; its forearm rolled)
 float VR_AG_DZT_GUN = 4;   // the gun hand moved while it shields (its body's space; times the shield's share)
+float VR_AG_DZT_GUNTURN = 5; // the gun hand's weapon turned about its grip (pitch, yaw, roll in its body's frame)
+float VR_AG_DZT_TURNVEC = 6; // field 1 as a rotation vector (its axis times degrees): one weapon's bare hand, sent to the clients
 
 vector(entity g, float f) VR_AG_DazzleTweak =
 {
@@ -252,9 +254,24 @@ vector(entity g, vector face) VR_AG_ShieldPole =
 // two-handed gun taken into the gun hand alone (its one-handed hold blended in). With two weapons held only with
 // vr_agrunt_dazzle_dual (its left weapon raised, still held, pointing up and away). Not while that hand punches, swings a
 // two-handed weapon, casts or reaches for a weapon.
+// The gun hand's weapon turned about its grip by its kind's gun_turn (times the shield's share `w`): vr_agp_fw, vr_agp_up.
+void(entity g, float w) VR_AG_ShieldGunTurn =
+{
+    vector turn = VR_AG_DazzleTweak(g, VR_AG_DZT_GUNTURN) * w;
+    if(turn == '0 0 0')
+    {
+        return;
+    }
+    vector fw = VR_AG_DazzleTurn(VR_AGP_ToLocal(vr_agp_fw), turn);
+    vector up = VR_AG_DazzleTurn(VR_AGP_ToLocal(vr_agp_up), turn);
+    vr_agp_fw = normalize(VR_AGP_ToWorld(fw));
+    vr_agp_up = normalize(VR_AGP_ToWorld(up));
+};
+
 void(entity g, entity p) VR_AGP_Shield =
 {
     vr_agp_shpole = '0 0 0';
+    vr_agp_shturn = '0 0 0';
     float target = 0;
     float c = p ? VR_AG_Class(p.weapon) : VR_AG_CLASS_FISTS;
     float keepSet = vr_agh_set;
@@ -292,6 +309,7 @@ void(entity g, entity p) VR_AGP_Shield =
         vector upFw = normalize(VR_AGP_ToWorld(VR_AG_DazzleTurn('0.15 0.45 1', turn)));
         vector upUp = VR_AGP_ToWorld(VR_AG_DazzleTurn('-1 0 0', turn));
         vr_agp_v = vr_agp_v + gunOff; // (its right weapon's hand moved away by the tweak)
+        VR_AG_ShieldGunTurn(g, w);
         upUp = normalize(upUp - upFw * (upUp * upFw));
         vr_agp_fwl = VR_AGP_Nlerp(vr_agp_fwl, upFw, w);
         vr_agp_upl = VR_AGP_Nlerp(vr_agp_upl, upUp, w);
@@ -341,6 +359,13 @@ void(entity g, entity p) VR_AGP_Shield =
         VR_AGP_Body(g);
     }
     vr_agp_v = vr_agp_v + gunOff; // (the gun hand moved away by the tweak)
+    if(p)
+    {
+        VR_AG_ShieldGunTurn(g, w);
+    }
+    // (its bare hand turned at the wrist by its kind's hand_turn: sent in the pose's off-hand block as the free hand's turn,
+    // laid on the client's solved hand about its grip, vr_agarms; VR_AGP_Pose's end)
+    vr_agp_shturn = VR_AG_DazzleTweak(g, VR_AG_DZT_TURNVEC) * w;
     VR_AM_Row(g.vr_ag_kind);
     vr_agp_flags =(vr_agp_flags - (vr_agp_flags & (VR_AGP_TWO | VR_AGP_LEFTWPN))) | VR_AGP_LEFT;
     vr_agp_wl = 1;

@@ -1,0 +1,13 @@
+# flat_tab_grenades: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode) TAB
+# menu with the back pouch (flatmenu4: Quake/vr/vr_flatholster.cpp, QC/vr_flatgrenade.qc's second quick grenade slot): a
+# grenade in each hand, GRENADE / CLUSTER dragged onto a hand, SWAP and UNLOAD with held grenades, a health box's preview.
+title Flat-screen TAB menu: grenades in both hands, drag, swap, unload, prop preview
+hint Play with -flatscreenmode. Hold TAB: L GRENADE then R CLUSTER (or drag the icons onto the hands): one in each hand; SWAP trades them, UNLOAD puts one back. Close the menu: RMB arms and throws the left one, LMB the right. Pick up the health box ahead and hold TAB: its preview in the hand's panel, SWAP moves it. MMB punches.
+map vrtesthall
+god
+notarget
+cvar developer 1
+cvar vr_flat_holsters 1
+cmd give r 20
+cmd give m 10
+cmd vr_physics_spawn item_health 64
