@@ -166,6 +166,8 @@ constexpr int stepFrames = 1440;    // a step's give-up (20 s of game time): FAI
 constexpr int settleMost = 720;     // Settle's wait for the calibrations and pouches (then checked as they are)
 constexpr int drawsWanted = 24;     // each seat drawn this many times after a move before its picture is read
 constexpr float alikeMin = 0.9f;    // two pictures of one view (the probe grids' correlation)
+constexpr float offMost = 6.f;      // ... their blocks' mean luminance difference at most (the smear: 0.976, ~20 apart)
+constexpr float acrossMin = 0.6f;   // seat 2's rows' detail at least this share of seat 1's (the smear: 0.976, ~20 apart)
 constexpr float eyeTolerance = 0.5f; // units: the two copies' eye heights
 constexpr int lineTolerance = 24;   // the line's pixel from its colour (0..255)
 
@@ -252,6 +254,38 @@ void restart()
 }
 
 // How alike two probe grids are (vr_seatrender.cpp's pictureCorrelation: the inner blocks' luminance, -1..1).
+// The inner blocks' mean luminance difference (0..255).
+[[nodiscard]] float meanDifference(const byte* a, const byte* b)
+{
+    constexpr int g = SEAT_PROBEGRID;
+    int sum = 0, n = 0;
+    for(int y = 1; y < g - 1; y++)
+    {
+        for(int x = 1; x < g - 1; x++)
+        {
+            sum += za::abs(static_cast<int>(a[y * g + x]) - static_cast<int>(b[y * g + x]));
+            n++;
+        }
+    }
+    return static_cast<float>(sum) / static_cast<float>(n);
+}
+
+// The detail along the inner rows: the mean luminance step from a block to the next in its row.
+[[nodiscard]] float acrossRows(const byte* a)
+{
+    constexpr int g = SEAT_PROBEGRID;
+    int sum = 0, n = 0;
+    for(int y = 1; y < g - 1; y++)
+    {
+        for(int x = 1; x < g - 2; x++)
+        {
+            sum += za::abs(static_cast<int>(a[y * g + x + 1]) - static_cast<int>(a[y * g + x]));
+            n++;
+        }
+    }
+    return static_cast<float>(sum) / static_cast<float>(n);
+}
+
 [[nodiscard]] float correlation(const byte* a, const byte* b)
 {
     constexpr int g = SEAT_PROBEGRID;
@@ -437,10 +471,17 @@ void testFrame()
                 else
                 {
                     const float alike = correlation(t.picture, v->probegrid);
-                    check(alike >= alikeMin, va("seat 2 before the gate sees seat 1's picture there (the view through it "
-                                                "drawn in its tile: %.3f alike, at %.0f %.0f %.0f)",
-                                                 static_cast<double>(alike), static_cast<double>(v->drawnorg[0]),
-                                                 static_cast<double>(v->drawnorg[1]), static_cast<double>(v->drawnorg[2])));
+                    const float off = meanDifference(t.picture, v->probegrid);
+                    const float across1 = acrossRows(t.picture), across2 = acrossRows(v->probegrid);
+                    check(alike >= alikeMin && off <= offMost,
+                        va("seat 2 before the gate sees seat 1's picture there (the view through it drawn in its tile: "
+                           "%.3f alike, %.1f apart, at %.0f %.0f %.0f)",
+                            static_cast<double>(alike), static_cast<double>(off), static_cast<double>(v->drawnorg[0]),
+                            static_cast<double>(v->drawnorg[1]), static_cast<double>(v->drawnorg[2])));
+                    // (the bug's smear: each row of the gate one colour, its picture's rows alike still)
+                    check(across2 >= acrossMin * across1, va("seat 2's view through the gate not smeared (the rows' detail "
+                                                             "%.1f, seat 1's %.1f)",
+                                                              static_cast<double>(across2), static_cast<double>(across1)));
                 }
                 Cbuf_AddText("screenshot\n");
                 t.phase = 2;
