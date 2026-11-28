@@ -1589,3 +1589,207 @@ both lit, each shows the other's.
 
 1. Splitscreen as before; seat 2 presses d-pad right (torch on) and looks about: your tile shows its beam from his head.
 2. F in seat 1: his tile shows yours. Flashlight > Visible Beams: Yours Only hides the other's.
+
+## 36. Splitview (2026-11-29): his test round's drawing items 2, 5, 6 and 12
+
+His words (2026-11-28, items of his splitscreen round): "2. Teleporters are only correctly rendered for the first player,
+the other player sees a blank or corrupted texture." "5. The second player's height seems to not match the first
+player's, and their feet are slightly floating above the ground." "6. Only the ammo pouch of the current player is
+rendered". "12. A visor-styled line separating the various sub-screens in the layout would be nice".
+
+### How to try it (for him)
+
+1. Two pads, Multiplayer > Splitscreen, coop, start on `vrteleporters` (or any map with teleporters: e1m1's exit).
+2. **Teleporters**: both players look at a gate: each tile shows the room beyond it (seat 2's was smeared stripes).
+3. **Heights and pouches**: stand side by side and look at each other: the other player's body is as tall as you see
+   your own copy in his tile, feet on the floor; his ammo pouch hangs on his belly. In network multiplayer the host's
+   pouch (and his gadget and sheaths) now shows to the guests too (it never did).
+4. **The lines**: a thin visor-green line with a dark band and a soft glow between the tiles, in every layout
+   (side by side, stacked, one wide on top, grid). `scr_splitlines 0` hides them.
+
+### What changed
+
+- **Item 2, cause**: a teleporter's view (vr_stereo.cpp `renderPortal`) was rendered with the camera's `glx`/`gly`, a seat
+  tile's place in the window, into targets made at the tile's size: seat 2's view landed off its target (its right or
+  lower part), and the gate's pixels (`PortalUV`, vr_water.cpp) read the clamped edge: stripes. **Fix**: the view is
+  drawn at its targets' origin (`glx = gly = 0` around its `R_RenderView`), `PortalUV` no longer adds `glx`/`gly`, and
+  the targets are made at the scene targets' size (`SCR_SceneTargetSize`: the window's during a seat's pass, as
+  `R_WarpScaleView` reads them; tiles of other sizes share them). In a headset nothing changes (glx is 0) except
+  `vr_eye_rect_place`'s direct form, which had the same mismatch.
+- **Item 5, cause**: the calibration's "last sent" state (vr_mpavatar.cpp `CalState`) was seat-shared: seat 1's send
+  stopped seat 2's, so the server never had seat 2's calibration and every client drew him at the defaults (another
+  height and world scale: his feet off the floor). **Fix**: the sent state is the seat's own (`Copies::lastSent`,
+  `sent`, `nextSend`, the `MpAvatars` part).
+- **Item 6, cause**: a local game's moves (`writeVrMove` / `readVrMove`, the loopback's format) never carried the worn
+  gear (`VrDrawnGear`: the ammo pouch, gadget, straps, sheaths); only remote clients' netmove did. So in splitscreen no
+  seat's pouch reached the others, and in network multiplayer the listen host's never did. **Fix**: the local move
+  writes and reads the gear (`writeDrawnGear` / `readDrawnGear`, as the server's avatar message does).
+- **Item 12**: `VR_SeatSeparators` (new vr_seatview.cpp), from `SCR_UpdateScreen` after the tiles, before the shared
+  2D: every edge two tiles share (each tile's right and bottom edges inside the window) gets the visor's colours
+  (`gadget::visorColors`: the line on the face colour, a two-step glow of the line's colour), its core
+  `max(2, window height / 360)` pixels. `scr_splitlines` (archived, 1). Not on the join screen (its rows are the
+  split_join test's): console only for now.
+- **Test**: `vr_seat_view_test` (`Misc/quakevr/seat_view_test.sh`; coop on vrteleporters): seat 2 joins; each seat's
+  client has the other's calibration (his own settings'), draws the other at one eye height, receives and draws his
+  ammo pouch (and the server's moves carry both players' gear); seat 1 before a gate, then seat 2 in the same place
+  while seat 1 stands before another gate: both see a gate, seat 2's picture is seat 1's (correlation, block
+  difference) and not smeared (the rows' detail: 3.9 against seat 1's 3.8; the old code 0.6); the four layouts: their
+  shared edges lined (1, 1, 2, 4) and the line's pixel read back in the visor's line colour; screenshots of the gate
+  from each seat and of each layout (scratch/splitview_shots.png). 28/0; on the original code the gate checks fail.
+
+## 37. Coopmarkers (2026-11-29): the other players' markers (his item 14)
+
+His words (words_1128d.md, item 14): "Coloured indicators with a small arrow, the player's name, and the distance in units,
+appearing in screen-space on top of other players if they are currently visible, or pointing at the edge towards the
+location of the player if they are not in current vision would be great to help players see each other. Make it an
+option, enabled by default in coop, also multiplayer coop."
+
+### How to try it (for him)
+
+1. Splitscreen: start a coop game (Multiplayer > Splitscreen), join with a second pad. In each tile, over the other
+   player: a small arrow down to him, his name and his distance ("201u") in his colour (a grey shirt, as every seat's
+   by default: a colour by slot, red, green, blue, yellow...). Walk behind a wall: his marker dimmed where he is. Turn
+   away: an arrow at the tile's edge pointing toward him, his name and distance beside it. Four pads: each tile three.
+2. Online coop: the same for the other players, in a headset too: the marker over the eye's image (never in a wall), at
+   most 2.5 m away and as large at any distance; out of a 28 degree cone round where you look, the arrow on that cone's
+   edge.
+3. VR Settings > HUD, Haptics and Sound: Player Markers (On/Off, `vr_coop_markers`, on), Players Behind Walls (Dimmed
+   Marker / Edge Arrow, `vr_coop_markers_hidden`, dimmed). Never in deathmatch (the server sends no places there and the
+   client draws none). Size and the headset's cone and distance: Debug > Tunables > HUD and Menus > Player Markers.
+   Debug > Network: Player Markers Report (`vr_coop_markers_report`).
+
+### What changed
+
+- `Quake/vr/vr_coopmarkers.cpp` (new): one placement for both modes (`place`: the view's frame and field, flat's fov or
+  the headset's cone), `collect` (each other player in `cl.scores`: his entity while the server sends it, else his place
+  as the server last sent it; the line of sight through the world's hull 0 to his eyes or his middle), the flat 2D pass
+  (`VR_CoopMarkersDraw`, in `SCR_DrawSeatHud` per tile and in the one-view HUD; not in a headset), the headset's
+  (`frame`, over the eye's image: text3d's overlay, which got a text tint and `queueOverlayShape` for the arrows).
+- The places: new `QVR_SVC_PLAYERPOS` (60), written in `SV_SendClientDatagram` (`VR_WritePlayerPositions`) to every
+  client (the seats' loopback ones too) `vr_coop_markers_sendhz` (10) a second, never in deathmatch; read into
+  `cl.qvr_playerpos` (client_state_t: each seat's own, cleared with each map).
+- Seat state: `drawn[]` (each seat's last markers, by seat) and the server's `sentAt[]` marked seat-shared.
+- Test: `Misc/quakevr/coopmarkers_test.sh` (`vr_coop_markers_test [vr]`): flat 26/0 (seen, behind a wall, hidden 0's
+  edge arrow, behind him, the server's places, off, the client's and the server's deathmatch gates, the 4-seat grid
+  with three colours), headset 18/0 (seat 2 joined headless). Pictures `scratch/coopmarkers_flat.png`, `_vr.png`.
+  seat_render_test.sh 369/0 (it now runs with `-noudp`, as coopmarkers_test.sh: a parallel game holding port 26000
+  ended its runs with "Unable to bind").
+
+## 38. Splitmenu (2026-11-29): each player's own messages, menu input, menu look and character
+
+His items 4, 7, 8 and 11 of 2026-11-28 (the test round after the merge; seats numbered 1-4 as he does).
+
+### How to try it (for him)
+
+1. Flat-screen, two controllers: Multiplayer > Splitscreen, A on the second pad, Start (or the checklist's `split_coop`
+   test: a coop e1m1 the second pad's A drops into).
+2. **Messages** (item 4): player 2 picks up shells or a health box: "You got the shells" shows in player 2's tile only;
+   a death or a join message (the server's broadcasts) shows in both.
+3. **His menu takes his pad** (item 7): player 2's Start; the d-pad moves his menu's cursor and nothing else (no
+   flashlight, no quick grenade, no walking); B shuts it and the d-pad is the game's again.
+4. **His menu's look** (item 8): player 2's menu is drawn in the menus' red, as player 1's.
+5. **His own character** (item 11): player 2's Start > **Customize**: Name (A, then the d-pad spells: up/down the last
+   letter, right one more, left one less, A done), Shirt and Pants Colour, then every row of VR Settings > Player
+   Appearance (Body Build, Skin Tone, Bracers, Hand Shape, Gloves and their colours, Nails, Armour Plates, Pauldrons, the
+   Ranger Head page's rows): player 1 sees player 2 change; player 1's settings stay his. **Same As Seat 1** puts player
+   2 back on player 1's look. Quit and restart: player 2's choices are his again when he joins.
+
+### What changed
+
+- **Messages per tile** (console.c): each notify line remembers the seats it is for (`con_seats`, a bit a seat): a
+  server's print (`svc_print`: `sprint`, pickups) parsed by a seat's client is that seat's alone; the server's
+  broadcasts (`bprint`: deaths, joins, chat), sent to one of the local seats since the shared console needs them once
+  (host.c `SV_BroadcastPrintf`), go marked `[allseats]` while more than one local seat plays and show in every tile;
+  everything else (local prints) every tile's. The flat visor's log and the old notify lines (`Con_NotifyLine`,
+  `Con_DrawNotify`) show the current seat's: 16 lines kept (was 4), each tile the newest 4 of its own. Centre prints
+  were already the seat's (`seathud_t`), and a `stuffcmd` runs in the seat that parsed it. One seat: as before.
+- **The seat menu swallows the pad** (vr_flatmove.cpp `flatplay::keyHeld`): a seat 2-4 whose own menu is open has no
+  flat keys (the flashlight, quick grenade, holster menu, reload, crouch: every flat key's poll), as seat 1's game has
+  none under his menu (`key_dest`); its bound keys, sticks and gyro already went to the menu (phase 9).
+- **One menu look** (menu.c `M_BeginMenuLook`, `M_EndMenuLook`): the red (`vr_menu_recolor`) and the text's outline,
+  for seat 1's full menu (`M_DrawPanel`) and the seat menus in their tiles (`VR_SeatMenuDraw`: its Controls, Controller
+  Bindings and Customize pages, the pause's note).
+- **Each seat's own look** (vr/vr_seatlook.cpp, new): the look is `_cl_name`, `_cl_color` and the Player Appearance
+  page's settings (and its Ranger Head page's: `menu::seatLook*`, the page's own rows; not the voice, whose sounds are
+  the window's, the ghost hands or the menu's mirror aids). Seat 1's are the cvars, as ever. A seat 2-4 keeps its own
+  value of a setting once its player sets it while it is current (cvar.c `Cvar_SetQuick` asks `VR_SeatLookSetting`: its
+  Customize page, `seat 2 name ...`, `seat 2 color ...`), and follows seat 1's for the rest. While the seat is current
+  (`seat::makeCurrent`, `lookSwitched`) its own values are in the cvars, seat 1's aside (an exchange of the string and
+  value, no callback): its body in its tile, its avatar calibration and preferences sent by its client, its name and
+  colour at sign-on and in the commands it forwards are its own. Its name until it sets one: seat 1's with its number
+  (`CL_SeatName`). The config is written as seat 1 (host.c), then `seat_look <2-4> <cvar> "<value>"` lines after the
+  seats' bindings; `seat_look_reset <2-4>` forgets a seat's look.
+- **Each seat's calibration goes up**: the last-sent copy was one for every seat, so a seat 2-4 never sent its own;
+  splitview (section 36) made it the seat's (`Copies`) too, and its fix is the one kept at the merge.
+- **Armour Plates a per-player preference** (`vr_player_plates` QVR_PREF, vr_clientprefs.cpp; QVR_NET_VERSION 51): the
+  server's QC (`VR_PP_Frame`) reads each player's own, so each splitscreen player (and each network player) chooses.
+
+### Tests
+
+- **`vr_seat_look_test`** (`Misc/quakevr/seat_look_test.sh <agent>`: coop e1m1, flatscreen, `-noudp`; verdict
+  `seat_look_test: N passed, M failed`; a picture of seat 2's Customize page): a print to seat 2's client shows only in
+  seat 2's tile and seat 1's only in his, a broadcast in both, a centre print is seat 2's alone; seat 2's open menu: its
+  d-pad up held is no game key and moves its cursor, shut it is the game's; its menu drawn in the menus' look; `seat 2
+  name`, `seat 2 color` and its Customize page's Body Build reach its server slot and seat 1's client (its calibration),
+  seat 1's cvars and slot unchanged; the config's `seat_look` lines, seat 1's name as his; `seat_look_reset` and a
+  `seat_look` line read back.
+- The seat tests touched (`seat_menu_test` coop and dm, `seat_bind_test`, `split_join_test`): ROUND26.md "splitmenu".
+
+## 39. Splitsync (2026-11-29): the other players' wounds and rope climb in every seat; armour after a gibbing
+
+His words (2026-11-28, his splitscreen test round, items 1, 3, 9, 10): "Armoured enemies killed by dismemberment, gibbing,
+or popping a limb have their armour remain frozen and floating in the place they originally died." "Watching other
+players climb ropes looks jittery and seems to happen in discrete steps rather than smoothly animated." "Wounds/burns on
+the players do not seem to be synchronized, check if this is also true in multiplayer." "PvP damage doesn't seem to
+inflict wounds on the target player's texture, but does cause bleeding and other gore effects."
+
+### How to try it (for him)
+
+1. **Wounds (items 9, 10)**: two players, coop. Player 1 shoots Player 2 with the shotgun, Player 2 punches or shoots
+   Player 1: in both tiles both players show the wounds (each his own body looking down, and the other's), and any
+   monster hit shows its wounds in both tiles.
+2. **Rope (item 3)**: vrropes (or any map with a rope): Player 1 climbs a rope (walk into it, look up, forward) while
+   Player 2 watches: his body rises smoothly, his hands still on the rope.
+3. **Armour (item 1)**: armoured grunts (Armored Foes, or the toolgun's armour): gib one, kill one and gib the corpse,
+   behead one. Tell me the exact kill if a suit still stands where one died (see "Item 1" below).
+
+### What changed
+
+- **Wounds in every seat (vr_wounds.cpp `otherSeats`)**. The cause: a wound event (QVR_SVC_WOUND) is read by every
+  seat's client but fed once (phase 8's repeat skip) and painted once a frame in seat 1's pass, onto seat 1's client's
+  entities only: its own body and hands, its copies of the other players, its monsters. Seats 2-4 draw their own
+  client's entities (their own body, their copies of the others, their own copy of each monster), which had no masks:
+  in Player 2's tile no player and no monster ever showed a wound. Item 10 is the same cause: the target seen from the
+  other tile (or his own body from his) showed nothing, while the blood (streams, drips, particles: shared memories) came.
+  Now each event is painted, after seat 1's, on each other drawn seat's own entities in masks of their own, with the
+  same random draws (the same wound): a seat 2-4's own body and hands as a copy is (pooled masks: the four fine masks are
+  seat 1's body's), its copies of the others, its monsters (current in its client). Only the paint: the gore, the blood
+  thrown onto you, healing and re-opening stay seat 1's. A removal (its clear) frees each seat's mask of that entity; a
+  head flying off is bloodied in the seat whose entity it is. `copyWounds` is now by seat (`copyOf`); a seat 2-4's own
+  body's wounds go when its player lives again (`seatHealth`), as a copy's do. Network multiplayer already painted
+  each client's own body and its copies of the others (syncfix5, mp_test `syncaudit`'s hurt probe); nothing changed there.
+  Left: a seat 2-4's own body doesn't heal its wounds as health comes back (a copy doesn't either); its wounds are
+  chunky (the pool's), not the fine ones of seat 1's body.
+- **Rope climb smooth (vr_mpavatar.cpp `ropeShift`)**. Another player's copy on a rope is moved by his held palms' mean
+  way to the server's holds. That way changed every frame with his hands' own climbing motion (1-3 units a frame either
+  way), so the whole copy stepped up the rope: watched frame by frame, the copy's rise per frame went 0.7 to 3.1 units
+  round a 1.4 mean (the server's: within 0.27 of it). The move is now eased over 0.15 s (`ropeShiftEase`); each held
+  hand is still pinned on its hold every frame (`ropePinHands`). After: within 0.62 of the mean (his own body as he
+  draws it: 0.54). The same code draws a network player's copy (mp_test `ropeclimb`).
+- **Item 1, armour: not reproduced.** Armoured grunts (red, all ten plates) spawned in front of both seats: one gibbed
+  alive, one killed and its corpse gibbed, one killed, one beheaded (no helmet: a helmet stops the cut): after the gibbings
+  neither seat draws any of their plates (seat 1's path is single player's), and the dead bodies' plates are drawn on
+  their body's own model (`progs/vrgrunt.mdl#rig2`, the bones it is drawn with). The server sheds the plates on every
+  path his words name (VR_AgArmor_Shed from ThrowHead and VR_Corpse_Gib, CutPrepare/CutDone from VR_Limb_Cut and
+  VR_Decap_Cut). Not tried: a limb popped by a shot on a live grunt and a dismembering blade blow with a real hit point,
+  a ragdoll knocked down then killed; the headless test pictures are too small to judge a pose. His screenshot shows a
+  whole suit standing with a lying body: the plates' bones then come from a live pose while the body is a ragdoll. The
+  test reports what each seat drew (`agarmor::drawnPieces`, by seat) for the next try.
+
+### Tests
+
+New `Misc/quakevr/seat_sync_test.sh` (`vr_seat_sync_test wounds|armour|rope`, Quake/vr/vr_seatsync.cpp; flatscreen,
+seat 2 joined by a mock pad, `-noudp`): wounds (coop e1m1: seat 1's shotgun hits seat 2, seat 2's blow on seat 1, a
+grunt struck: each seat draws both players and the grunt wounded) 8/0, before the fix 4/3 (seat 2 drew none); armour
+(4 armoured grunts) 10/0; rope (vrropes: seat 1 climbs, seat 2 watches 160 frames) 2/0, before 1/1 (1.84 off the
+mean). seat_render, seat_play and mp_test `ropeclimb` as smoke (ROUND26 "splitsync").

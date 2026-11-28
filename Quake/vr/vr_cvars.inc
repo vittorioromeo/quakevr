@@ -391,6 +391,8 @@ QVR_CVAR(vr_voicechat_volume, "1", CVAR_ARCHIVE)  // voice chat: the others' voi
 QVR_CVAR(vr_voicechat_attenuation, "0.5", CVAR_ARCHIVE) // voice chat: how fast a voice fades with distance (Quake's attenuation: 1 a gunshot's, silent at 1000 units; 0.5 at 2000)
 QVR_CVAR(vr_voicechat_radio, "0", CVAR_ARCHIVE)   // voice chat: 1 every voice at full volume wherever its player is (a radio); 0 at his head, fading with distance
 QVR_CVAR(vr_voicechat_indicator, "1", CVAR_ARCHIVE) // voice chat: ((o)) over a talking player's head, TALKING low in your view while you send
+QVR_CVAR(vr_coop_markers, "1", CVAR_ARCHIVE | QVR_OWN) // the other players' markers (vr_coopmarkers.cpp): in co-op (never in deathmatch) a marker in his colour over each other player in view, his name and distance; an arrow at the view's edge toward one out of view
+QVR_CVAR(vr_coop_markers_hidden, "1", CVAR_ARCHIVE | QVR_OWN) // ... a player in the view's field but behind a wall: 1 his marker dimmed where he is; 0 an arrow at the edge, as one out of view
 QVR_CVAR(vr_voicechat_test_tone, "0", CVAR_NONE)  // test: a tone of this many Hz in place of the microphone (0: the microphone; the multiplayer harness's mp_voice)
 QVR_CVAR(vr_voicechat_test_level, "0.25", CVAR_NONE) // test: vr_voicechat_test_tone's amplitude (0..1; 0 silence)
 QVR_CVAR(vr_net_cullposes, "1", CVAR_NONE)        // 1: a remote client gets the armed humanoids' poses (QVR_SVC_ARMPOSE) only of those in its sight (its PVS), after the broadcast; 0: every pose to every client in the broadcast (before: ~1.2 KB of each datagram). The loopback client gets them all either way (vr_server.cpp ScopedRoom)
@@ -2020,7 +2022,7 @@ QVR_CVAR(vr_body_legs_back, "0.3", CVAR_ARCHIVE)        // metres the feet stand
 QVR_CVAR(vr_body_leg_fit, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_gear_fit, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_belt_up, "0", CVAR_ARCHIVE)
-QVR_CVAR(vr_player_plates, "1", CVAR_ARCHIVE)         // the armour you wear drawn as plates on your body, shed as it wears down and put back by pickups (a look alone: damage as ever; QC vr_playerplates.qc, vr_view_body.cpp); 0 off
+QVR_CVAR(vr_player_plates, "1", CVAR_ARCHIVE | QVR_PREF)       // the armour you wear drawn as plates on your body, shed as it wears down and put back by pickups (a look alone: damage as ever; QC vr_playerplates.qc, vr_view_body.cpp); 0 off
 QVR_CVAR(vr_player_plates_morph_time, "0.6", CVAR_ARCHIVE) // a plate gained comes in over this many seconds, as a gun's other ammo's model does (vr_weapon_morph_time's dissolve; 0 at once)
 QVR_CVAR(vr_pp_test, "0", CVAR_NONE)                  // the player's plates' test (QC/vr_playerplates_test.qc): 1 counts, hits, morphs, damage, helmet; 2 and 3 a save and a level change kept; 5-7 full, half and torso only, for the eyes
 QVR_CVAR(vr_body_pauldrons, "1", CVAR_ARCHIVE)        // pauldrons on the body's shoulders, after the Quake ranger's (make_pauldron.py)
@@ -3018,6 +3020,10 @@ QVR_CVAR(vr_agrunt_repl_seed, "0", CVAR_ARCHIVE | QVR_RULE)       // shuffles ev
 QVR_CVAR(vr_fresh_map_seeds, "1", CVAR_ARCHIVE | QVR_RULE)        // 1: crates and barrels, rocks, armed replacements and their armour rolled from the run's seed (vr_run_seed: a new run, a new layout; a level change, a restart, a loaded save keep the run's), or anew at each map start outside a run; 0: the same every time (the map's name). Off in a test session (vr_backend mock). vr_map_seed_info
 QVR_CVAR(vr_map_seed, "0", CVAR_NONE)                  // tests, repro: > 0 every map load's content seed (vr_map_seed_info prints the one in play); -1 a fresh one even in a test session; 0 vr_fresh_map_seeds'
 QVR_CVAR(vr_agrunt_dual_chance, "0.1", CVAR_ARCHIVE | QVR_RULE)  // 0..1: one from the pool with a weapon that pairs (a one-handed blade or club, a gun not too big) gets a second in its left hand
+QVR_CVAR(vr_agrunt_bayonet_chance_easy, "0.1", CVAR_ARCHIVE | QVR_RULE)   // agbayonet: 0..1, on Easy: an armed humanoid holding one gun a bayonet fits spawns with one on it (it thrusts with it up close; its dropped gun keeps it)
+QVR_CVAR(vr_agrunt_bayonet_chance_normal, "0.2", CVAR_ARCHIVE | QVR_RULE) // ... on Normal
+QVR_CVAR(vr_agrunt_bayonet_chance_hard, "0.3", CVAR_ARCHIVE | QVR_RULE)   // ... on Hard
+QVR_CVAR(vr_agrunt_bayonet_chance_nm, "0.4", CVAR_ARCHIVE | QVR_RULE)     // ... on Nightmare
 QVR_CVAR(vr_agrunt_dual_penalty, "1", CVAR_ARCHIVE | QVR_RULE)    // dual-wielded guns' penalties times this (1: yours: no two-hand spread reduction, heavy recoil kicks)
 QVR_CVAR(vr_agrunt_dual_pickup, "1", CVAR_ARCHIVE | QVR_RULE)     // 1: one holding a weapon that pairs picks up a second for its left hand
 QVR_CVAR(vr_agrunt_aim_error, "3", CVAR_ARCHIVE | QVR_RULE)       // degrees its aim is off at most (each shot, besides the weapon's own spread)

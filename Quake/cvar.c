@@ -520,6 +520,8 @@ void Cvar_SetQuick (cvar_t *var, const char *value)
 {
 	if (var->flags & (CVAR_ROM|CVAR_LOCKED))
 		return;
+	if (CL_SeatIndex () > 0)
+		VR_SeatLookSetting (var); // QVR: splitmenu: a seat 2-4's player's look set while it is current becomes its own
 	if (!(var->flags & CVAR_REGISTERED))
 	{
 		// QVR: a tuning constant's stand-in (the Tunables page) sets the constant; a data table's (a weapon's value:

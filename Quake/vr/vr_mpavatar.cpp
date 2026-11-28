@@ -17,6 +17,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Lround.hpp"
@@ -135,6 +136,7 @@ struct Drawn
     // palm from its place as last drawn, what is left of its way to its hold and how far on (ropePinHands); cl.time then.
     glm::vec3 shift{0.f};
     float shiftWeight{0.f};
+    glm::vec3 shiftRaw{0.f}; // (splitsync: the palms' mean way this frame; `shift` eases to it over ropeShiftEase)
     bool palmKnown[2]{false, false};
     glm::vec3 palmFromHand[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 handPin[2]{glm::vec3{0.f}, glm::vec3{0.f}};
@@ -166,6 +168,12 @@ struct Copies
     Avatar previousAvatars[MAX_SCOREBOARD + 1];
     AvatarHistory avatarHistories[MAX_SCOREBOARD + 1];
     DrawnAll drawn;
+    // splitview (his item 5, 2026-11-28): this seat's own calibration as last sent up (sendCalibration): each seat's client
+    // sends its own. Seat-shared, seat 1's sending stopped seat 2's: the server never had his, and the others drew him at
+    // the defaults (no flat body height: another height, his feet off the floor).
+    Calibration lastSent;
+    bool sent{false};
+    double nextSend{0.0};
 };
 [[nodiscard]] Copies& copies()
 {
@@ -178,6 +186,7 @@ constexpr double staleAfter = 1.0;
 constexpr int freshAfterFrames = 36;
 constexpr float ropePinTime = 0.15f;  // s: his copy eased onto the server's rope holds and off (ropeShift, ropePinHands)
 constexpr float ropeShiftMost = 48.f; // units: ropeShift moves his copy at most
+constexpr float ropeShiftEase = 0.15f; // s: ropeShift's move eased to its frame's (splitsync: the climb smooth)
 constexpr float ropeRegrab = 8.f;     // units: a hand's hold (from his origin) moved this far in a frame went hand over hand
 
 glm::vec3 readEighths()
@@ -1234,11 +1243,16 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
     }
     if(n > 0)
     {
-        d.shift = sum / static_cast<float>(n);
-        if(const float l = glm::length(d.shift); l > ropeShiftMost)
+        d.shiftRaw = sum / static_cast<float>(n);
+        if(const float l = glm::length(d.shiftRaw); l > ropeShiftMost)
         {
-            d.shift *= ropeShiftMost / l;
+            d.shiftRaw *= ropeShiftMost / l;
         }
+        // (splitsync, his item 3: the palms' way changes a frame with his hands' own climbing motion, 1-3 units a frame
+        // either way; the whole copy moved by it each frame stepped up the rope. Eased over ropeShiftEase, the body rises
+        // as the server moves him; the held hands are still pinned on their holds each frame: ropePinHands.)
+        const float k = d.shiftWeight <= 0.f ? 1.f : 1.f - za::exp(-dt / ropeShiftEase);
+        d.shift += (d.shiftRaw - d.shift) * k;
         d.shiftWeight = za::min(1.f, d.shiftWeight + dt / ropePinTime);
     }
     else
@@ -1509,9 +1523,6 @@ struct CalState
 {
     Calibration of[MAX_SCOREBOARD + 1]; // the client's: by player entity
     bool has[MAX_SCOREBOARD + 1]{};
-    Calibration lastSent;               // the client's own, as last sent up
-    bool sent{false};
-    double nextSend{0.0};
     Calibration slot[MAX_SCOREBOARD]; // the server's: by client slot
     bool slotHas[MAX_SCOREBOARD]{};
     Calibration own; // this client's own, as its settings are now (addEntities: your dead body drawn as yours)
@@ -2131,7 +2142,8 @@ void sendCalibration()
         return;
     }
     const Calibration c = ownCalibration();
-    if(cal.sent && (c == cal.lastSent || realtime < cal.nextSend))
+    Copies& mine = copies(); // (the seat's own: each seat's client sends its player's)
+    if(mine.sent && (c == mine.lastSent || realtime < mine.nextSend))
     {
         return;
     }
@@ -2147,9 +2159,9 @@ void sendCalibration()
     }
     MSG_WriteByte(&cls.message, clc_stringcmd);
     MSG_WriteString(&cls.message, text);
-    cal.lastSent = c;
-    cal.sent = true;
-    cal.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
+    mine.lastSent = c;
+    mine.sent = true;
+    mine.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
 }
 
 void parseCalibration()
@@ -3057,7 +3069,7 @@ void clear()
     {
         h = false; // (the server sends them all at the spawn)
     }
-    cal.sent = false; // (this client's own goes up again)
+    copies().sent = false; // (this seat's client's own goes up again)
 }
 
 namespace
@@ -3074,6 +3086,33 @@ void init()
     Cmd_AddCommand("vr_mp_holster_defaults", holsterDefaults_f); // (holstersync)
     Cmd_AddCommand("vr_mp_holster_check", holsterCheck_f); // (holsterbake)
     Cmd_AddCommand_ClientCommand("vr_avatarcal", avatarcal_f);
+}
+
+int gearSeen(int ent, int piece)
+{
+    if(ent <= 0 || ent > MAX_SCOREBOARD || piece < 0 || piece >= VrDrawnGear::count)
+    {
+        return 0;
+    }
+    const Avatar& a = copies().avatars[ent];
+    const Drawn& d = copies().drawn.of[ent];
+    const bool drawn = d.frame >= host_framecount - 1 && d.gear[piece].visible && d.gear[piece].ent.model;
+    return ((a.gear.shown & (1 << piece)) ? 1 : 0) | (drawn ? 2 : 0);
+}
+
+float copyEyeUnits(int ent)
+{
+    if(ent <= 0 || ent > MAX_SCOREBOARD)
+    {
+        return 0.f;
+    }
+    const Drawn& d = copies().drawn.of[ent];
+    return d.bodyPosed && d.frame >= host_framecount - 1 ? d.eyeUnits : 0.f;
+}
+
+bool ownCalibrationIs(const Calibration& c)
+{
+    return ownCalibration() == c;
 }
 
 } // namespace qvr::mpavatar

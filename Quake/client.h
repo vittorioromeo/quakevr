@@ -257,6 +257,12 @@ typedef struct
 	float		zoomdir;
 
 	qboolean	forceunderwater;	// force underwater warping/sound distortion even when camera is not submerged (e.g. alk1.2 liquidbrush)
+
+	// QVR: the other players' places as the server last sent them (QVR_SVC_PLAYERPOS: vr/vr_coopmarkers.cpp), for the
+	// player markers of players out of this client's sight; qvr_playerpos_time: cl.mtime[0] when read (0: none)
+	vec3_t		qvr_playerpos[MAX_SCOREBOARD];
+	double		qvr_playerpos_time[MAX_SCOREBOARD];
+	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
 } client_state_t;
 
 
@@ -475,7 +481,12 @@ int CL_SeatFxRepeat (void);					// inside a parse (CL_SeatFxBegin/End): the repe
 int R_ParticleCount (void);
 void R_ParticleTruncate (int n);
 clientseat_t *CL_SeatNetIfMade (int seat);	// seat 0..3's client if ever made (NULL: never used)
-void CL_SeatName (int seat, char *out, size_t size);	// the player's name for seat n: cl_name, then "<cl_name> <n+1>"
+void CL_SeatName (int seat, char *out, size_t size);	// the player's name for seat n: cl_name, then its own or "<cl_name> <n+1>"
+// splitmenu (vr/vr_seatlook.cpp): each seat's own look (name, colours, Player Appearance), in the cvars while it is current
+const char *VR_SeatLookName (int seat);		// seat 1..3's own name (NULL: none, it is "<seat 1's> <n+1>")
+const char *VR_SeatLookName1 (void);		// seat 0's name (cl_name as seat 0 has it, whichever seat is current)
+void VR_SeatLookWrite (FILE *f);			// the config's seat_look lines (Key_WriteBindings)
+void VR_SeatLookSetting (struct cvar_s *var);	// Cvar_SetQuick, a seat 1..3 current: a look setting becomes that seat's own
 void CL_SeatFrame (void);					// once a host frame: seats joining (connecting) or gone (vr_seatplay.cpp)
 void VR_SeatDropIn (int pad);				// split11: a free pad's Start or A in a running local game: it joins as the next free seat
 // Splitscreen phase 9 (vr_seatmenu.cpp): seats 2-4's own menus, drawn in their tiles; seat 1 has the full menu and the
@@ -485,6 +496,7 @@ int VR_SeatMenuIsOpen (int seat);			// seat 1..3's menu open
 void VR_SeatMenuToggle (void);				// the current seat's (1-3) menu opened or shut (its Start)
 void VR_SeatMenuKey (int key, int down);	// a key of the current seat (1-3) while its menu is open
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
+void VR_SeatSeparators (void);			// splitview: the visor-styled lines between the seats' tiles (scr_splitlines; gl_screen.c, the window's 2D)
 int VR_SeatMenusPause (void);				// scr_splitpause: a menu open (seat 1's full one or a seat menu) holds the local game
 float VR_SeatLookScale (void);				// the current seat's stick look sensitivity (seat 0: exactly 1)
 int VR_SeatInvertLook (void);				// the current seat's own look invert (seat 0: 0)

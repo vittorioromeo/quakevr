@@ -283,6 +283,9 @@ vr_agrunt_test   234      vr_attrs_test.qc                 elite lineup: an ordi
 vr_agrunt_test   238      vr_elite3_test.qc                elite3: an ordinary and an elite grunt: knockdown chances and time down divided, a thrown body staggers only the ordinary, a parry's stagger shorter; staggers recovered sooner; get-ups due and risen sooner
 vr_agrunt_test   231      vr_armedgrunt_adpose_test.qc    adposekind: AD's knights' own pose kind (AD Knight, seeded from the knight's keys): both rows through ten weapon sets and every key their class has, held as the Pose Studio holds it: the hands within 2.5 units of their grips on the weapon (the take 4) (weapondrawnpose 54; needs AD)
 vr_agrunt_test   230      vr_armedgrunt_spear_test.qc      an armed grunt with the spear: two-handed, its head at you, both hands on the shaft (agpole), its thrust hurts you
+vr_agrunt_test   240      vr_armedgrunt_bayonet_test.qc    agbayonet: bayonets fitted at spawn by the chance (shotgun yes, axe no, chance 0 no), the thrust up close (its stab's damage, never stuck), parried by your guard, the dropped gun keeps it, taken up, the Attach key off and onto a nailgun (agbayonet_test.sh)
+vr_agrunt_test   241      vr_armedgrunt_bayonet_test.qc    agbayonet: a bayonet grunt 160 units ahead hunting you (Debug > Tests), one-shot
+vr_agrunt_test   242      vr_armedgrunt_bayonet_test.qc    agbayonet: the thrust's frame strip (scratch1 0 side on, 1 your view; agbayonet_strip.sh)
 vr_agrunt_test   203      vr_armedgrunt_dualdisarm_test.qc a dual wielder disarmed of its off hand, then its main: slots, each weapon drawn on its hand, its pick-up
 vr_agrunt_test   204      vr_ogre_friends_test.qc          ogres (and MG3 rocket ogres) behind a friend: friendly hits careless, careful, its attack rate, one always in the way
 vr_agrunt_test   205      vr_armedgrunt_gunlag_test.qc     a held gun stays with its body as it walks

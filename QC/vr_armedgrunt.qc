@@ -409,11 +409,16 @@ float(entity g) VR_AG_MeleeStart =
 // front (12), and vr_enemy_melee_ag_reach more (the blow's lean and step in); never less than a swing's start (62).
 float vr_ag_blow_arm; // (the last VR_AG_BlowBase's arm and length: the debug print)
 float vr_ag_blow_len;
+float(entity p) VR_AGP_Bayonet; // (vr_armedgrunt_pose.qc: a gun with a blade on it)
 float(entity g, entity p) VR_AG_BlowBase =
 {
     VR_AM_Row(g.vr_ag_kind);
     vr_ag_blow_arm = max(12, vr_am_sh_r_x + vr_am_arm);
     vr_ag_blow_len = (p && VR_AG_Class(p.weapon) == VR_AG_CLASS_MELEE) ? VR_AG_MeleeLen(p) : 0;
+    if(VR_AGP_Bayonet(p))
+    {
+        vr_ag_blow_len = VR_AG_MeleeLen(p) + 6.5; // (a bayonet's thrust: the gun and its blade reach, agbayonet)
+    }
     return max(VR_AG_GRIP_REACH + 10, 12 + vr_ag_blow_arm + vr_ag_blow_len + cvar_hget(cvarh_vr_enemy_melee_ag_reach));
 };
 
@@ -3644,6 +3649,8 @@ void(float kind) VR_AM_Spawn =
     VR_Attr_Spawned(self);  // (a map's attributes; Hard and Nightmare's elites: vr_attrs.qc)
 };
 
+void(entity g) VR_AGR_MaybeBayonet; // (vr_armedrepl.qc)
+
 // Its weapons from its keys (as VR_AM_Spawn's: "weapon" decoded to `want`, `flags`, `inst`; "weapon2" `want2`,
 // `flags2`), their reserves; a replacement's loadout too (vr_armedrepl.qc VR_AGR_Apply: its props gone first).
 void(float want, float flags, entity inst, float want2, float flags2) VR_AM_ArmAll =
@@ -3673,6 +3680,7 @@ void(float want, float flags, entity inst, float want2, float flags2) VR_AM_ArmA
         }
     }
     VR_AGP_Spawn(self); // (its fists' pose sender)
+    VR_AGR_MaybeBayonet(self); // (a bayonet on its gun by the skill's chance: vr_armedrepl.qc, agbayonet)
     self.vr_ag_reserve = self.vr_ag_prop ? VR_AG_SpawnReserve(self.vr_ag_wid, self.vr_ag_prop.weaponinst) : 0;
     self.vr_ag_reserve2 = 0;
     if(self.vr_ag_prop2)

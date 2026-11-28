@@ -157,6 +157,7 @@
 #include "vr_muzzlewisps.hpp"
 #include "vr_voicenotes.hpp"
 #include "vr_voicechat.hpp"
+#include "vr_coopmarkers.hpp"
 #include "vr_detail.hpp"
 #include "vr_worldarrays.hpp"
 #include "vr_extmaps.hpp"
@@ -2540,7 +2541,9 @@ extern "C" void VR_Init()
     seat::registerCommands();      // vr_seat_test (splitscreen seats: two seats' state kept apart)
     seat::registerPlayCommands();  // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
     seat::registerRenderCommands(); // vr_seat_render_test (each seat drawn in its tile)
+    seat::registerViewCommands(); // vr_seat_view_test (splitview: what each seat draws of the others)
     seat::registerMenuCommands();   // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
+    seat::registerSyncCommands();   // vr_seat_sync_test (splitsync)
     seat::registerJoinCommands();   // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
@@ -2761,6 +2764,7 @@ extern "C" void VR_BeginFrame()
             QVR_TRACY_SCOPE(zoneNotesTips, "texts: notes, tips, highlights");
             voicenotes::frame(); // after the clear: its indicator is queued anew each frame
             voicechat::frame();  // (multiplayer: capture, play-out, the talking indicators, B10v)
+            coopmarkers::frame(); // the other players' markers in a headset (vr_coop_markers); its test
             msgtokens::frame();  // vr_msgtokens_test's run (before the tips queue their texts)
             tips::frame();       // a tip due, the one showing (vr_tips)
             highlights::frame(); // the game's clock against realtime, a multi-kill's end

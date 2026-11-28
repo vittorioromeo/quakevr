@@ -1,0 +1,32 @@
+#!/bin/bash
+# seat_sync_test.sh <agent> [parts...] -- splitsync (docs/vr-port/SPLITSCREEN.md section 39; Quake/vr/vr_seatsync.cpp
+# vr_seat_sync_test): the other players' state as every seat sees it, headless, fast mode, flatscreen, seat 2 joined by a
+# mock pad, maxplayers 4. Parts (default all):
+#   wounds  coop e1m1: the two players hurt each other and a grunt: every seat draws every player's wounds and the grunt's
+#   armour  coop e1m1: armoured grunts gibbed alive, killed and gibbed as corpses: no seat draws their plates after
+#   rope    coop vrropes: seat 1 climbs a rope while seat 2 watches: seat 2's copy of him rises as smoothly as the server's
+# Prints the PASS/FAIL lines and "seat_sync_test: N passed, M failed" per part, then "seat_sync_test.sh: N passed, M
+# failed" over them; exits 1 on a failure.
+AGENT=${1:?agent}
+shift
+PARTS=${*:-wounds armour rope}
+KIT=C:/OHWorkspace/qvr-kit
+S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
+mkdir -p "$S"
+P=0; F=0
+for PART in $PARTS; do
+    MAP=e1m1
+    if [ "$PART" = rope ]; then MAP=vrropes; fi
+    LOG=$S/seat_sync_test_$PART.log
+    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_sync_test: [0-9]+ passed" -Timeout 300 -Out "$S/splitsync_$PART.png" \
+        -Filter "^seat_sync_test|seat_join|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
+        -Script "volume 0; bgmvolume 0; deathmatch 0; coop 1; skill 1; maxplayers 4; vr_seat_sync_test $PART; map $MAP" > "$LOG" 2>&1
+    echo "== $PART"
+    grep -a "seat_sync_test\|Host_Error\|SV_Error\|Sys_Error\|ENGINE CRASH" "$LOG"
+    V=$(grep -a "seat_sync_test: [0-9]* passed" "$LOG" | tail -1)
+    if [ -z "$V" ]; then F=$((F + 1)); echo "seat_sync_test: FAIL $PART: no verdict (see $LOG)"; continue; fi
+    P=$((P + $(echo "$V" | sed 's/.*: \([0-9]*\) passed.*/\1/')))
+    F=$((F + $(echo "$V" | sed 's/.* \([0-9]*\) failed.*/\1/')))
+done
+echo "seat_sync_test.sh: $P passed, $F failed"
+[ $F -eq 0 ]

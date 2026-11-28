@@ -1561,6 +1561,13 @@ void dumpView_f()
             seated[HAND_MAIN].visible ? seated[HAND_MAIN].ent.model->name : "-",
             seated[HAND_OFF].visible ? seated[HAND_OFF].ent.frame : -1,
             seated[HAND_OFF].visible ? seated[HAND_OFF].ent.model->name : "-");
+        // Each round in the pouch, frame/skin (a split pouch's halves told apart by their skins: ammomags).
+        Con_Printf("ammo pouch items:");
+        for(int i = 0; i < rounds; ++i)
+        {
+            Con_Printf(" %d/%d", entities().ammoPouchItem[i].ent.frame, entities().ammoPouchItem[i].ent.skinnum);
+        }
+        Con_Printf("\n");
         glm::vec3 centre;
         if(ammoPouchCentre(centre))
         {

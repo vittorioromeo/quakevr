@@ -712,9 +712,12 @@ extern "C" void CL_SeatFrame()
         testFrame();
     }
     renderTestFrame();
+    viewTestFrame(); // splitview
     menuTestFrame();
     bindTestFrame(); // split20
     split21TestFrame(); // split21
     padLabelsTestFrame(); // split21 labels
+    lookTestFrame(); // splitmenu
+    syncTestFrame(); // splitsync
     joinTestFrame();
 }

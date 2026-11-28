@@ -1,0 +1,6 @@
+# split_coop: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen splitscreen coop: a local game of 4 slots on e1m1 a second controller drops into (A or Start), its player in his own tile (Misc/quakevr/seat_look_test.sh, seat_menu_test.sh).
+title Flat-screen splitscreen: two players in coop
+hint Play with -flatscreenmode. Press A (or Start) on a second controller: player 2 joins in his own tile. His Start opens his own menu (Resume, Controls, Controller Bindings, Customize, Leave Seat).
+map e1m1
+mp coop
+god

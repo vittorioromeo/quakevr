@@ -1559,6 +1559,9 @@ void() VR_MRT_Frame; // (vr_meleerules_test.qc)
 void() VR_MRT_ParryFrame;
 void() VR_MRT_SwingFrame;
 void() VR_AGSP_Frame; // (vr_armedgrunt_spear_test.qc)
+void() VR_AGBY_Frame; // (vr_armedgrunt_bayonet_test.qc)
+void() VR_AGBY_SpawnOne;
+void() VR_AGBY_StripFrame;
 void() VR_AGXT_Frame; // (vr_armedgrunt_extent_test.qc)
 void() VR_AGDZ_Frame; // (vr_armedgrunt_dazzle_test.qc)
 void() VR_ATT_Frame; // (vr_attrs_test.qc)
@@ -1685,6 +1688,9 @@ void() VR_AGTest_Frame =
     else if(t == 235) { VR_AGLOD_CensusFrame(); } // (a fight's census, the think LOD on against off: vr_armedgrunt_lod_test.qc)
     else if(t == 231) { VR_AGAP_Frame(); } // (AD's knights' own pose kind: hands on the weapon in every key: vr_armedgrunt_adpose_test.qc)
     else if(t == 230) { VR_AGSP_Frame(); } // (an armed grunt with the spear: vr_armedgrunt_spear_test.qc)
+    else if(t == 240) { VR_AGBY_Frame(); } // (bayonet grunts: vr_armedgrunt_bayonet_test.qc)
+    else if(t == 241) { VR_AGBY_SpawnOne(); } // (... one to fight)
+    else if(t == 242) { VR_AGBY_StripFrame(); } // (... the thrust's frame strip)
     else if(t == 229) { VR_AGLOD_PackFrame(); } // (a worn pack's LOD as its wearer leaves his PVS: vr_armedgrunt_lod_test.qc)
     else if(t == 210) { VR_LST_Frame(); } // (humanoids shoved off a ledge: vr_ledgeshove_test.qc)
     else if(t == 225) { VR_RTH_Frame(); } // (living ragdolls' thuds: vr_ragthud_test.qc)

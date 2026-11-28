@@ -3095,6 +3095,18 @@ entity_t worn[maxWorn];
 int wornSource[maxWorn]{}, wornPieces[maxWorn]{}, wornSlots[maxWorn]{};
 int wornShell[maxWorn]{}; // (shells' index: a shell made meanwhile moves them)
 int numWorn = 0;
+
+// splitsync: what each seat's last relink drew (its wearers and their pieces, all wear levels together; the
+// splitscreen test's report: vr_seat_sync_test, drawnPieces).
+struct SeatDrawn
+{
+    int frame = -1;
+    int count = 0;
+    int num[maxWorn]{};
+    int pieces[maxWorn]{};
+    char model[maxWorn][MAX_QPATH]{}; // (the wearer's model as drawn: a dead body's its ragdoll's)
+};
+SeatDrawn seatDrawn[MAX_SPLITSEATS]; // seat-shared: a test report, one a seat (each seat's relink writes its own)
 float wornBones[maxWorn][maxSlots * 12]{};
 
 struct Kind
@@ -3802,6 +3814,11 @@ void relink()
 {
     numWorn = 0;
     numBridges = 0;
+    {
+        SeatDrawn& sd = seatDrawn[za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1)];
+        sd.frame = host_framecount;
+        sd.count = 0;
+    }
     // (the joints' leather's settings changed: every shell made again, as vr_agarmor_rebuild)
     const float key[5] = {vr_agarmor_folds.value, vr_agarmor_fold_depth.value, vr_agarmor_details.value, vr_agarmor_emblem.value, vr_agarmor_hero.value};
     if(!bridgeKeyed || ZA_MEMCMP(key, bridgeKey, sizeof(key)))
@@ -3884,6 +3901,13 @@ void relink()
             wornShell[k] = shell;
             wornSlots[k] = at(shells, shell).numSlots;
             cl_visedicts[cl_numvisedicts++] = &a;
+            SeatDrawn& sd = seatDrawn[za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1)];
+            if(sd.count < maxWorn)
+            {
+                sd.num[sd.count] = num;
+                q_strlcpy(sd.model[sd.count], e->model->name, sizeof(sd.model[sd.count]));
+                sd.pieces[sd.count++] = byWear[level];
+            }
         }
         // The joints' leather: an entity of its own over every piece worn (its bones made when first drawn: bonePoses).
         const Shell& sh = at(shells, shell);
@@ -3986,6 +4010,29 @@ const entity_t* sourceOf(const entity_t* e)
         return nullptr;
     }
     return &cl_entities[wornSource[e - &worn[0]]];
+}
+
+int drawnPieces(int seat, int num, const char** model)
+{
+    const SeatDrawn& sd = seatDrawn[za::clamp(seat, 0, MAX_SPLITSEATS - 1)];
+    if(model)
+    {
+        *model = "";
+    }
+    if(sd.frame < host_framecount - 2)
+    {
+        return -1;
+    }
+    int pieces = 0;
+    for(int i = 0; i < sd.count; i++)
+    {
+        pieces |= sd.num[i] == num ? sd.pieces[i] : 0;
+        if(model && sd.num[i] == num)
+        {
+            *model = sd.model[i];
+        }
+    }
+    return pieces;
 }
 
 // ---- P1: the server's armour (QC's .vr_ar_type, .vr_ar_mask) sent to the clients ----

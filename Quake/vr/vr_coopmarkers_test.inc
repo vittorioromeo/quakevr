@@ -1,0 +1,494 @@
+// vr_coopmarkers_test.inc -- vr_coop_markers_test (included by vr_coopmarkers.cpp, in its anonymous namespace).
+//
+// Flatscreen (Misc/quakevr/coopmarkers_test.sh, -flatscreenmode, coop e1m1, maxplayers 4): seat 2 joins by mock pad 0;
+// the test puts seat 2's player in front of seat 1's view in sight (seat 1's marker for him: seen, in the view's upper
+// middle, his distance), behind a wall in the view's field (hidden: dimmed where he is; with vr_coop_markers_hidden 0 an
+// edge arrow), and behind seat 1 (an edge arrow on the view's border); seat 1's client has his places from the server
+// (QVR_SVC_PLAYERPOS, the place sent where he is); vr_coop_markers 0 none; the client's deathmatch gate none; the
+// server's deathmatch gate sends none. Then seats 3 and 4 join: in a 4-seat grid every seat draws 3 markers. A screenshot
+// at each state (seen, hidden, edge, the grid).
+// `vr_coop_markers_test vr` (a headset, the mock): seat 2 joins headless, the other player: seen, hidden, edge
+// over the eye's image, a screenshot each. Verdict "coop_markers_test: N passed, M failed".
+
+// seat-shared: vr_coop_markers_test's own state machine
+struct CoopTest
+{
+    testkit::Tally tally;
+    bool on = false;
+    bool vr = false;
+    int stage = 0;
+    int frames = 0;   // in this stage
+    int wait = 0;     // frames left before the stage's next step
+    int other = -1;   // the other player's server slot (0-based)
+    bool pinned = false;
+    glm::vec3 spot{0.f};
+    int extra[2]{-1, -1}; // seats 3 and 4's slots (the grid)
+    glm::vec3 extraSpot[2]{};
+    int placeCount = 0;   // seat 1's place messages at the deathmatch gate
+    float eyeDist = 0.f;
+} coopTest;
+
+constexpr const char* testName = "coop_markers_test";
+constexpr int testGiveUp = 240; // frames a state may take to show (a FAIL "timed out" after)
+
+bool tcheck(const bool ok, const char* what)
+{
+    if(coopTest.tally.check(ok, testName, what))
+    {
+        Con_Printf("%s: PASS %s\n", testName, what);
+    }
+    return ok;
+}
+
+void tnext(const int wait = 0)
+{
+    coopTest.stage++;
+    coopTest.frames = 0;
+    coopTest.wait = wait;
+}
+
+void tfinish()
+{
+    coopTest.on = false;
+    Cvar_SetQuick(&vr_coop_markers_hidden, "1");
+    Cvar_SetQuick(&vr_coop_markers, "1");
+    coopTest.tally.verdict(testName);
+}
+
+[[nodiscard]] bool seatSignedOn(const int s)
+{
+    const clientseat_t* n = CL_SeatNetIfMade(s);
+    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
+}
+
+[[nodiscard]] edict_t* slotEdict(const int slot)
+{
+    if(!sv.active || slot < 0 || slot >= svs.maxclients || !svs.clients[slot].active)
+    {
+        return nullptr;
+    }
+    return svs.clients[slot].edict;
+}
+
+[[nodiscard]] glm::vec3 vecOf(const float* v)
+{
+    return glm::vec3{v[0], v[1], v[2]};
+}
+
+// A player's box fits at p (the server's world).
+[[nodiscard]] bool fits(const glm::vec3& p)
+{
+    vec3_t a{p.x, p.y, p.z}, mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
+    const trace_t t = SV_Move(a, mins, maxs, a, MOVE_NOMONSTERS, nullptr);
+    return !t.startsolid && !t.allsolid;
+}
+
+// The server's world's line of sight (hull 0), and how far along a..b it is clear.
+[[nodiscard]] float sightFraction(const glm::vec3& a, const glm::vec3& b)
+{
+    trace_t trace;
+    ZA_MEMSET(&trace, 0, sizeof trace);
+    trace.fraction = 1.f;
+    vec3_t from{a.x, a.y, a.z};
+    vec3_t to{b.x, b.y, b.z};
+    SV_RecursiveHullCheck(sv.worldmodel->hulls, 0, 0.f, 1.f, from, to, &trace);
+    return trace.allsolid ? 0.f : trace.fraction;
+}
+
+[[nodiscard]] glm::vec3 yawDir(const glm::vec3& fwd, const float degrees)
+{
+    const glm::vec3 flat = glm::length(glm::vec2{fwd.x, fwd.y}) > 1e-3f ? glm::normalize(glm::vec3{fwd.x, fwd.y, 0.f})
+                                                                       : glm::vec3{1.f, 0.f, 0.f};
+    return hands::rotateYaw(flat, degrees);
+}
+
+// Seat 1's view as last drawn, and its player's origin.
+[[nodiscard]] const View& seat1View()
+{
+    return drawn[0].view;
+}
+
+// A spot in sight in front of seat 1's view, `yawOff` degrees round (0 straight ahead).
+[[nodiscard]] bool seenSpot(const float yawOff, glm::vec3& out)
+{
+    const edict_t* me = slotEdict(0);
+    if(!me)
+    {
+        return false;
+    }
+    const View& v = seat1View();
+    const glm::vec3 org = vecOf(me->v.origin);
+    const float dists[]{200.f, 160.f, 256.f, 128.f, 300.f, 96.f};
+    const float turns[]{0.f, 6.f, -6.f, 12.f, -12.f};
+    for(const float turn : turns)
+    {
+        const glm::vec3 dir = yawDir(v.fwd, yawOff + turn);
+        for(const float d : dists)
+        {
+            const glm::vec3 p = org + dir * d;
+            if(fits(p) && sightFraction(v.org, p + glm::vec3{0.f, 0.f, eyeHeight}) >= 1.f &&
+                sightFraction(v.org, p + glm::vec3{0.f, 0.f, overHead}) >= 1.f)
+            {
+                out = p;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// A spot behind a wall in seat 1's view's field: past the first wall straight on (a little round), the lines of sight
+// to his eyes and his middle blocked.
+[[nodiscard]] bool hiddenSpot(const float spread, glm::vec3& out)
+{
+    const View& v = seat1View();
+    const float turns[]{0.f, 0.25f, -0.25f, 0.5f, -0.5f, 0.75f, -0.75f, 1.f, -1.f};
+    const float heights[]{0.f, 32.f, -32.f, 64.f};
+    for(const float turn : turns)
+    {
+        const glm::vec3 dir = yawDir(v.fwd, turn * spread);
+        const glm::vec3 far = v.org + dir * 2000.f;
+        const float wall = sightFraction(v.org, far) * 2000.f;
+        if(wall >= 1990.f)
+        {
+            continue;
+        }
+        for(int k = 1; k <= 20; k++)
+        {
+            for(const float h : heights)
+            {
+                const glm::vec3 p = v.org + dir * (wall + 8.f + 24.f * static_cast<float>(k)) +
+                                    glm::vec3{0.f, 0.f, h - eyeHeight};
+                if(fits(p) && sightFraction(v.org, p + glm::vec3{0.f, 0.f, eyeHeight}) < 1.f && sightFraction(v.org, p) < 1.f)
+                {
+                    out = p;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// A spot behind seat 1 (any place a player fits).
+[[nodiscard]] bool behindSpot(glm::vec3& out)
+{
+    const edict_t* me = slotEdict(0);
+    if(!me)
+    {
+        return false;
+    }
+    const glm::vec3 org = vecOf(me->v.origin);
+    const float turns[]{180.f, 165.f, 195.f, 150.f, 210.f, 135.f, 225.f};
+    const float dists[]{160.f, 128.f, 200.f, 96.f, 64.f};
+    for(const float turn : turns)
+    {
+        for(const float d : dists)
+        {
+            const glm::vec3 p = org + yawDir(seat1View().fwd, turn) * d;
+            if(fits(p))
+            {
+                out = p;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void pin(const int slot, const glm::vec3& p)
+{
+    edict_t* e = slotEdict(slot);
+    if(!e)
+    {
+        return;
+    }
+    VectorCopy(&p.x, e->v.origin);
+    e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
+    SV_LinkEdict(e, false);
+}
+
+// Seat s's record's entry for a slot (null: none drawn).
+[[nodiscard]] const Drawn::Entry* entryOf(const int s, const int slot)
+{
+    const Drawn& d = drawn[s];
+    for(int i = 0; i < d.count; i++)
+    {
+        if(d.entries[i].slot == slot)
+        {
+            return &d.entries[i];
+        }
+    }
+    return nullptr;
+}
+
+// The stage's state shown in seat 1's markers (or given up: FAIL "timed out").
+[[nodiscard]] bool shows(const Kind kind, const char* what)
+{
+    const Drawn::Entry* e = entryOf(0, coopTest.other);
+    if(coopTest.frames > 6 && e && e->kind == kind)
+    {
+        return true;
+    }
+    if(coopTest.frames > testGiveUp)
+    {
+        tcheck(false, va("%s: timed out (seat 1's marker for him: %s)", what, e ? kindNames[static_cast<int>(e->kind)] : "none"));
+        report_f();
+        tfinish();
+    }
+    return false;
+}
+
+void shot()
+{
+    Cbuf_AddText("screenshot\n");
+}
+
+void testStep();
+
+// The step with the server's VM current (its traces and links run outside the server's frame).
+void testFrame()
+{
+    if(!coopTest.on || !sv.active)
+    {
+        return;
+    }
+    progs::ServerVm vm;
+    testStep();
+}
+
+void testStep()
+{
+    CoopTest& t = coopTest;
+    if(t.pinned)
+    {
+        pin(t.other, t.spot);
+    }
+    for(int i = 0; i < 2; i++)
+    {
+        if(t.extra[i] >= 0)
+        {
+            pin(t.extra[i], t.extraSpot[i]);
+        }
+    }
+    if(t.wait > 0)
+    {
+        t.wait--;
+        return;
+    }
+    t.frames++;
+    const int was = CL_SeatSet(0);
+    switch(t.stage)
+    {
+        case 0: // the game up, seat 1 drawn
+            if(sv.active && seatSignedOn(0) && drawn[0].frame >= 0 && (!t.vr || hands::current().valid))
+            {
+                // (in a headset too: seat 2 then plays headless, a player in the server's game; a co-op bot is no
+                // client, so no player)
+                IN_MockPad(0, true);
+                Cbuf_AddText("seat_join 0\n");
+                tnext();
+            }
+            else if(t.frames > 2000)
+            {
+                tcheck(false, "the game started: timed out");
+                tfinish();
+            }
+            break;
+        case 1: // the other player in the game
+            for(int i = 1; i < svs.maxclients && t.other < 0; i++)
+            {
+                if(inGame(svs.clients[i]) && seatSignedOn(1))
+                {
+                    t.other = i;
+                }
+            }
+            if(t.other >= 0)
+            {
+                tcheck(cl.maxclients > 1 && cl.scores[t.other].name[0] != 0,
+                    va("the other player in seat 1's scores (slot %d \"%s\")", t.other + 1, cl.scores[t.other].name));
+                tnext(36); // (his spawn settles)
+            }
+            else if(t.frames > 1000)
+            {
+                tcheck(false, "seat 2 joined: timed out");
+                tfinish();
+            }
+            break;
+        case 2: // in sight in front of seat 1
+            if(t.frames == 1)
+            {
+                if(!tcheck(seenSpot(0.f, t.spot), "a spot in sight in front of seat 1"))
+                {
+                    tfinish();
+                    break;
+                }
+                t.pinned = true;
+                t.eyeDist = glm::length(t.spot - seat1View().org);
+            }
+            if(shows(Kind::Seen, "seen"))
+            {
+                const Drawn::Entry& e = *entryOf(0, t.other);
+                tcheck(true, "seen: his marker over him");
+                tcheck(e.screen.x > 0.3f && e.screen.x < 0.7f && e.screen.y > 0.05f && e.screen.y < 0.62f,
+                    va("seen: in the view's upper middle (%.2f %.2f)", e.screen.x, e.screen.y));
+                tcheck(za::abs(e.dist - t.eyeDist) < 48.f, va("seen: his distance %.0f (placed %.0f)", e.dist, t.eyeDist));
+                tcheck(e.rgb.r + e.rgb.g + e.rgb.b > 0.5f, "seen: in his colour");
+                shot();
+                tnext(3);
+            }
+            break;
+        case 3: // behind a wall in the view's field
+            if(t.frames == 1)
+            {
+                Cvar_SetQuick(&vr_coop_markers_hidden, "1");
+                if(!tcheck(hiddenSpot(t.vr ? 12.f : 24.f, t.spot), "a spot behind a wall in seat 1's view"))
+                {
+                    tfinish();
+                    break;
+                }
+            }
+            if(shows(Kind::Hidden, "behind a wall"))
+            {
+                const Drawn::Entry& e = *entryOf(0, t.other);
+                tcheck(true, "behind a wall: his marker dimmed where he is");
+                tcheck(e.screen.x > 0.f && e.screen.x < 1.f && e.screen.y > 0.f && e.screen.y < 1.f,
+                    va("behind a wall: in the view (%.2f %.2f)", e.screen.x, e.screen.y));
+                shot();
+                tnext(3);
+            }
+            break;
+        case 4: // the same with vr_coop_markers_hidden 0: an edge arrow
+            if(t.frames == 1)
+            {
+                Cvar_SetQuick(&vr_coop_markers_hidden, "0");
+            }
+            if(shows(Kind::Edge, "behind a wall, hidden 0"))
+            {
+                tcheck(true, "behind a wall with vr_coop_markers_hidden 0: an edge arrow");
+                Cvar_SetQuick(&vr_coop_markers_hidden, "1");
+                tnext();
+            }
+            break;
+        case 5: // behind seat 1: out of view
+            if(t.frames == 1 && !tcheck(behindSpot(t.spot), "a spot behind seat 1"))
+            {
+                tfinish();
+                break;
+            }
+            if(shows(Kind::Edge, "behind him"))
+            {
+                const Drawn::Entry& e = *entryOf(0, t.other);
+                tcheck(true, "out of view: an edge arrow");
+                const float border = za::min(za::min(e.screen.x, 1.f - e.screen.x), za::min(e.screen.y, 1.f - e.screen.y));
+                tcheck(border < 0.2f, va("out of view: on the view's edge (%.2f %.2f)", e.screen.x, e.screen.y));
+                shot();
+                tnext(12);
+            }
+            break;
+        case 6: // the server's places
+        {
+            const edict_t* o = slotEdict(t.other);
+            tcheck(cl.qvr_playerpos_count > 0, va("seat 1 read the server's places (%d messages)", cl.qvr_playerpos_count));
+            const glm::vec3 sent = vecOf(cl.qvr_playerpos[t.other]);
+            tcheck(o && glm::length(sent - vecOf(o->v.origin)) < 4.f,
+                va("the place sent is where he is (%.0f %.0f %.0f)", sent.x, sent.y, sent.z));
+            Cvar_SetQuick(&vr_coop_markers, "0");
+            tnext(4);
+            break;
+        }
+        case 7: // vr_coop_markers 0
+            tcheck(drawn[0].count == 0, "vr_coop_markers 0: none drawn");
+            Cvar_SetQuick(&vr_coop_markers, "1");
+            cl.gametype = GAME_DEATHMATCH; // (the client's gate; the server's below)
+            tnext(4);
+            break;
+        case 8:
+            tcheck(drawn[0].count == 0, "a deathmatch game: none drawn");
+            cl.gametype = GAME_COOP;
+            Cvar_SetQuick(&deathmatch, "1");
+            t.placeCount = cl.qvr_playerpos_count;
+            tnext(36);
+            break;
+        case 9:
+            tcheck(cl.qvr_playerpos_count == t.placeCount,
+                va("deathmatch: the server sends no places (%d new)", cl.qvr_playerpos_count - t.placeCount));
+            Cvar_SetQuick(&deathmatch, "0");
+            if(t.vr)
+            {
+                tfinish();
+                break;
+            }
+            IN_MockPad(1, true);
+            IN_MockPad(2, true);
+            Cbuf_AddText("seat_join 1\nseat_join 2\n");
+            tnext();
+            break;
+        case 10: // the 4-seat grid
+            if(seatSignedOn(2) && seatSignedOn(3))
+            {
+                int found = 0;
+                for(int i = 1; i < svs.maxclients && found < 2; i++)
+                {
+                    if(i != t.other && inGame(svs.clients[i]))
+                    {
+                        t.extra[found++] = i;
+                    }
+                }
+                tcheck(found == 2, "seats 3 and 4 joined");
+                const bool a = seenSpot(0.f, t.spot), b = seenSpot(-15.f, t.extraSpot[0]), c = seenSpot(15.f, t.extraSpot[1]);
+                tcheck(a && b && c, "spots in front of seat 1 for the three");
+                tnext(36);
+            }
+            else if(t.frames > 1000)
+            {
+                tcheck(false, "seats 3 and 4 joined: timed out");
+                tfinish();
+            }
+            break;
+        case 11:
+        {
+            bool all = true;
+            for(int s = 0; s < MAX_SPLITSEATS; s++)
+            {
+                all = all && drawn[s].count == 3;
+            }
+            if(all || t.frames > testGiveUp)
+            {
+                for(int s = 0; s < MAX_SPLITSEATS; s++)
+                {
+                    tcheck(drawn[s].count == 3, va("the grid: seat %d draws 3 markers (%d)", s + 1, drawn[s].count));
+                }
+                int seen = 0;
+                for(int i = 0; i < drawn[0].count; i++)
+                {
+                    seen += drawn[0].entries[i].kind == Kind::Seen ? 1 : 0;
+                }
+                tcheck(seen == 3, va("the grid: seat 1 sees the three (%d seen)", seen));
+                bool apart = drawn[0].count == 3;
+                for(int i = 0; apart && i < 3; i++)
+                {
+                    apart = glm::length(drawn[0].entries[i].rgb - drawn[0].entries[(i + 1) % 3].rgb) > 0.1f;
+                }
+                tcheck(apart, "the grid: the three in colours of their own (grey shirts: by slot)");
+                shot();
+                tnext(3);
+            }
+            break;
+        }
+        default:
+            tfinish();
+            break;
+    }
+    CL_SeatSet(was);
+}
+
+void test_f()
+{
+    coopTest = CoopTest{};
+    coopTest.on = true;
+    coopTest.vr = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "vr");
+    Cvar_SetQuick(&vr_coop_markers, "1");
+    Cvar_SetQuick(&vr_coop_markers_hidden, "1");
+    Con_Printf("%s: started (%s)\n", testName, coopTest.vr ? "headset" : "flatscreen");
+}

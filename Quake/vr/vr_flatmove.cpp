@@ -3193,6 +3193,12 @@ bool qvr::flatplay::keyIs(const cvar_t& c, int key)
 
 bool qvr::flatplay::keyHeld(const cvar_t& c)
 {
+    // splitmenu (item 7): a seat 2-4 whose own menu is open has no game keys, as seat 1 in his menu (every flat key's
+    // caller asks key_dest, seat 1's): its pad's d-pad, buttons and stick drive the menu alone
+    if(CL_SeatIndex() != 0 && Key_SeatDest() != key_game)
+    {
+        return false;
+    }
     int keys[keySlots];
     const int n = flatKeyNums(c, keys);
     for(int i = 0; i < n; i++)

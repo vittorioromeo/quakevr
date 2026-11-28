@@ -5,7 +5,7 @@
 // vr_builtins_held.inc and vr_builtins_hitmodel.inc (their builtins are called here as QuakeC calls them).
 // Left to QuakeC (agpose answers FALSE before doing anything): the toolgun's ghost (vr_agp_quiet), the debug prints
 // (vr_agrunt_debug 2), the Pose Studio's holds and Live mode, the Grip Editor's freeze, test 90's hold, a pole weapon
-// (the spear's two-handed hold and thrust: VR_AGP_Pole).
+// (the spear's two-handed hold and thrust: VR_AGP_Pole), a bayonet's thrust (VR_AGP_THRUST).
 
 // QuakeC's float arithmetic (pr_exec.c's ops, pr_cmds.c's builtins): float steps, -ffp-contract=off (quakevr.props).
 struct AgV
@@ -465,7 +465,7 @@ void agBody(edict_t* g) // VR_AGP_Body
     return h != 0.f ? (h == 2.f) : agHeavy(p);
 }
 
-constexpr float agPunch = 1.f, agSwing = 2.f, agSaw = 3.f, agShove = 4.f, agCast = 5.f; // VR_AGP_PUNCH...
+constexpr float agPunch = 1.f, agSwing = 2.f, agSaw = 3.f, agShove = 4.f, agCast = 5.f, agThrust = 6.f; // VR_AGP_PUNCH...
 constexpr float agfLeft = 2.f, agfLeftWpn = 8.f, agfFree = 4.f, agfTwo = 16.f, agfBody = 32.f, agfFixed = 1.f;
 constexpr float agfAnchor = 64.f, agfReach = 128.f;
 
@@ -1673,6 +1673,12 @@ AgpCoverage agpCov; // (the server's VM: the main thread)
     // A pole weapon (the spear: its slot's Other Hand Anywhere 3; QC VR_AGP_Pole): its two-handed hold and thrust are
     // QuakeC's alone (spearfix: rare, one copy of the pose).
     if(p && p != qcvm->edicts && twohand::poleWeapon(weapons::slotForName(PR_GetString(p->v.model))))
+    {
+        return false;
+    }
+    // A bayonet's thrust (agbayonet; QC VR_AGP_THRUST, VR_AGP_ThrustPose): QuakeC's alone too (short and rare; its gun's
+    // pose is the aimed one under it, the same as the engine's).
+    if(AF(g, vr_ag_act) == agThrust)
     {
         return false;
     }

@@ -1018,6 +1018,16 @@ QVR_SLIDER(vr_agrunt_dual_chance, "Dual Wielding", 0.f, 1.f, 0.05f, "%.2f", noEx
     "blades and clubs (a sword, the crowbar, the axe) swung in turn or both at once; guns one in each "
     "hand (not the rocket launcher, the Laser Cannon, the chainsaw, the hammers). Each can be knocked or "
     "pulled out of its hand, and it goes for another (vr_agrunt_dual_chance).")
+QVR_SLIDER(vr_agrunt_bayonet_chance_easy, "Bayonet Chance (Easy)", 0.f, 1.f, 0.05f, "%.2f", noExt,
+    "On Easy, the chance one holding a single gun a bayonet fits spawns with one on it: up close it thrusts "
+    "with it (harder than a punch, parried as any blow), and the gun it drops keeps it "
+    "(vr_agrunt_bayonet_chance_easy).")
+QVR_SLIDER(vr_agrunt_bayonet_chance_normal, "Bayonet Chance (Normal)", 0.f, 1.f, 0.05f, "%.2f", noExt,
+    "The same on Normal (vr_agrunt_bayonet_chance_normal).")
+QVR_SLIDER(vr_agrunt_bayonet_chance_hard, "Bayonet Chance (Hard)", 0.f, 1.f, 0.05f, "%.2f", noExt,
+    "The same on Hard (vr_agrunt_bayonet_chance_hard).")
+QVR_SLIDER(vr_agrunt_bayonet_chance_nm, "Bayonet Chance (Nightmare)", 0.f, 1.f, 0.05f, "%.2f", noExt,
+    "The same on Nightmare (vr_agrunt_bayonet_chance_nm).")
 QVR_SLIDER(vr_agrunt_flaregun, "Flare Gun First", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "The chance one from the pool (or a replacement) holding one weapon carries a flare gun too: it fires "
     "its two flares first (setting you on fire), throws it away and takes its own weapon "
@@ -4816,6 +4826,14 @@ QVR_CYCLE(vr_hud_mode, "HUD",
 QVR_CYCLE(vr_crosshair, "Crosshair",
     "A mark where your gun aims: a dot, or a laser beam from the muzzle.",
     {0.f, "Off"}, {1.f, "Dot"}, {2.f, "Laser"}, {3.f, "Soft laser"})
+QVR_CYCLE(vr_coop_markers, "Player Markers",
+    "Co-op (splitscreen or online; never deathmatch): each other player's name and distance in his colour over him, "
+    "and an arrow at the edge of your view toward a player out of view.",
+    {1.f, "On"}, {0.f, "Off"})
+QVR_CYCLE(vr_coop_markers_hidden, "Players Behind Walls",
+    "A player in front of you but behind a wall: his marker dimmed where he is, or an arrow at the edge of your view "
+    "as for a player out of view.",
+    {1.f, "Dimmed Marker"}, {0.f, "Edge Arrow"})
 
 // vr_menu_settings.inc: pageVrsSound
 QVR_SLIDER_BYNAME(volume, "Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The game's sounds.")
