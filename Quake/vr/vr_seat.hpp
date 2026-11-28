@@ -281,5 +281,8 @@ void bindsEdited();
 void bindTestFrame();
 void split21TestFrame(); // split21 (vr_seatmenu.cpp): vr_seat_split21_test's per-frame step
 void padLabelsTestFrame(); // split21 labels (vr_seatmenu.cpp): vr_seat_padlabels_test's per-frame step
+// splitsync (vr_seatsync.cpp): vr_seat_sync_test (the other players' wounds, armour and rope climb in every seat)
+void registerSyncCommands();
+void syncTestFrame();
 
 } // namespace qvr::seat

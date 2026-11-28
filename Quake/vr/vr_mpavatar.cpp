@@ -17,6 +17,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Lround.hpp"
@@ -135,6 +136,7 @@ struct Drawn
     // palm from its place as last drawn, what is left of its way to its hold and how far on (ropePinHands); cl.time then.
     glm::vec3 shift{0.f};
     float shiftWeight{0.f};
+    glm::vec3 shiftRaw{0.f}; // (splitsync: the palms' mean way this frame; `shift` eases to it over ropeShiftEase)
     bool palmKnown[2]{false, false};
     glm::vec3 palmFromHand[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 handPin[2]{glm::vec3{0.f}, glm::vec3{0.f}};
@@ -178,6 +180,7 @@ constexpr double staleAfter = 1.0;
 constexpr int freshAfterFrames = 36;
 constexpr float ropePinTime = 0.15f;  // s: his copy eased onto the server's rope holds and off (ropeShift, ropePinHands)
 constexpr float ropeShiftMost = 48.f; // units: ropeShift moves his copy at most
+constexpr float ropeShiftEase = 0.15f; // s: ropeShift's move eased to its frame's (splitsync: the climb smooth)
 constexpr float ropeRegrab = 8.f;     // units: a hand's hold (from his origin) moved this far in a frame went hand over hand
 
 glm::vec3 readEighths()
@@ -1234,11 +1237,16 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
     }
     if(n > 0)
     {
-        d.shift = sum / static_cast<float>(n);
-        if(const float l = glm::length(d.shift); l > ropeShiftMost)
+        d.shiftRaw = sum / static_cast<float>(n);
+        if(const float l = glm::length(d.shiftRaw); l > ropeShiftMost)
         {
-            d.shift *= ropeShiftMost / l;
+            d.shiftRaw *= ropeShiftMost / l;
         }
+        // (splitsync, his item 3: the palms' way changes a frame with his hands' own climbing motion, 1-3 units a frame
+        // either way; the whole copy moved by it each frame stepped up the rope. Eased over ropeShiftEase, the body rises
+        // as the server moves him; the held hands are still pinned on their holds each frame: ropePinHands.)
+        const float k = d.shiftWeight <= 0.f ? 1.f : 1.f - za::exp(-dt / ropeShiftEase);
+        d.shift += (d.shiftRaw - d.shift) * k;
         d.shiftWeight = za::min(1.f, d.shiftWeight + dt / ropePinTime);
     }
     else

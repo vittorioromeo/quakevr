@@ -65,6 +65,8 @@ void clear();
 
 // Whether `e` has blood painted on it (a mask: hit, cut, bled on), for the bloody footprints (vr_bloodprints.cpp).
 [[nodiscard]] bool bloody(const entity_s* e);
+// splitsync: the mask `e` is drawn with as the current seat draws it (-1 none): vr_seat_sync_test.
+[[nodiscard]] int shownMask(const entity_s* e);
 
 // Bloody handprints on things (vr_bloodprints.cpp; vr_handprint_props): the thing a palm at `from` pressing along `dir`
 // (unit) meets within `reach` units, and where (`at`, its outward `normal`): a prop, a box, an item lying about (not a

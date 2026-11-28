@@ -154,4 +154,7 @@ void studioView(int ent, float bodyAlpha, int pieces, bool sleeve);
 
 void init(); // the commands (vr_agarmor_info, _check, _rebuild, _set)
 
+// splitsync: the pieces seat `seat`'s last relink drew on entity `num` (0 none; -1 that seat drew nothing lately).
+[[nodiscard]] int drawnPieces(int seat, int num);
+
 } // namespace qvr::agarmor

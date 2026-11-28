@@ -2,6 +2,7 @@
 
 #include "vr_random.hpp"
 #include "vr_attach.hpp"
+#include "vr_seat.hpp"
 #include "vr_drips.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace.hpp"
@@ -1179,7 +1180,21 @@ struct CopyWounds
     bool painted{false};
     bool doll{false};
 };
-CopyWounds copyWounds[MAX_SCOREBOARD + 1]; // seat-shared: other players' copies, by player (the effects: phase 7)
+// (splitsync: by seat, each seat's copies of the others and, seats 2-4, its own body and hands: copyOf)
+CopyWounds copyWounds[MAX_SPLITSEATS][MAX_SCOREBOARD + 1]; // seat-shared: every seat's, indexed by seat (the effects: phase 7)
+int seatHealth[MAX_SPLITSEATS]{}; // seat-shared: by seat, seats 2-4's player's health last frame (its own wounds gone on respawn)
+
+[[nodiscard]] CopyWounds& copyOf(const int player)
+{
+    return copyWounds[za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1)][za::clamp(player, 0, MAX_SCOREBOARD)];
+}
+
+// Seat `s` (1-3) in play, its client in the game (splitsync: the seats whose own entities take the wounds too).
+[[nodiscard]] bool seatDrawn(const int s)
+{
+    const clientseat_t* n = s > 0 && seat::plays(s) ? CL_SeatNetIfMade(s) : nullptr;
+    return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
+}
 
 using geom::closestOnSegment;
 
@@ -1550,8 +1565,95 @@ void hurtSpread(const Event& ev);
 namespace detail
 {
 
+// splitsync (his items 9, 10): seats 2-4 draw their own client's entities (their copies of the other players, their own
+// body and hands, the monsters as each has them), so each event is painted on those too, in masks of their own, with the
+// draws seat 1's take (`rng` as it is now: the same wound). The paint alone: the gore, the blood thrown onto you, healing
+// and re-opening stay seat 1's (shared memories, or its own body's); a seat 2-4's own body takes its wounds as a copy
+// does (a pooled mask: the fine masks are seat 1's body's), forgotten when its player lives again (copyLives).
+void otherSeats(const Event& ev)
+{
+    if(bloodOnly || ev.kind == KindWeaponGone)
+    {
+        return;
+    }
+    const za::U32 seed = rng;
+    const OwnStruck keep = ownStruck;
+    for(int s = 1; s < MAX_SPLITSEATS; s++)
+    {
+        if(!seatDrawn(s))
+        {
+            continue;
+        }
+        const seat::Scope in(seat::at(s));
+        if(ev.kind == KindClear)
+        {
+            const auto it = ev.num > 0 && ev.num < cl_max_edicts ? maskOf.find(&cl_entities[ev.num]) : maskOf.end();
+            if(it != maskOf.end() && !masks[static_cast<za::SizeT>(it->second)].view && !masks[static_cast<za::SizeT>(it->second)].weapon)
+            {
+                freeMask(it->second);
+            }
+            continue;
+        }
+        if(ev.num <= 0 || ev.num >= cl.num_entities)
+        {
+            continue;
+        }
+        entity_t* ents[3]{};
+        bool doll = false;
+        const bool own = ev.num == cl.viewentity;
+        if(own)
+        {
+            view::woundTargets(ents);
+        }
+        const bool player = own ? (ents[0] || ents[1] || ents[2])
+                                : mpavatar::woundTargets(ev.num, ents, doll) && (ents[0] || ents[1] || ents[2]);
+        Target targets[3];
+        int count = 0;
+        PlayerCapsules caps;
+        if(player)
+        {
+            caps = own ? playerCapsules(ents) : copyCapsules(ents);
+            const entity_t& pl = cl_entities[ev.num];
+            CopyWounds& cw = copyOf(ev.num);
+            for(int i = 0; i < 3; i++)
+            {
+                if(entity_t* e = ents[i])
+                {
+                    Target& t = targets[count++];
+                    t.ent = e;
+                    t.num = ev.num;
+                    t.copy = true;
+                    t.capsules = &caps;
+                    if(ents[0])
+                    {
+                        t.shift = glm::vec3{ents[0]->origin[0] - pl.origin[0], ents[0]->origin[1] - pl.origin[1], 0.f};
+                    }
+                    cw.ents[i] = e;
+                }
+            }
+            cw.painted = true;
+        }
+        else
+        {
+            entity_t& e = cl_entities[ev.num];
+            if(e.model && e.model->type == mod_alias && e.msgtime >= cl.mtime[1] - 0.2)
+            {
+                targets[count++] = Target{&e, ev.num, false, false, nullptr, glm::vec3{0.f}};
+            }
+        }
+        for(int i = 0; i < count; i++)
+        {
+            rng = seed;
+            wound(targets[i], ev);
+        }
+    }
+    rng = seed;
+    ownStruck = keep;
+}
+
 void apply(const Event& ev)
 {
+    otherSeats(ev); // (splitsync: seats 2-4's own entities; seat 1's below, its draws the same)
     if(ev.kind == KindClear)
     {
         // Removed on the server: its mask freed (a new entity in the slot, with the same model, starts clean).
@@ -1648,7 +1750,7 @@ void apply(const Event& ev)
         // yours are (capsules round them), in the pool's masks (his copy's, not yours: no healing, no gore of yours).
         caps = copyCapsules(copy);
         const entity_t& pl = cl_entities[ev.num];
-        CopyWounds& cw = copyWounds[ev.num];
+        CopyWounds& cw = copyOf(ev.num);
         for(int i = 0; i < 3; i++)
         {
             if(entity_t* e = copy[i])
@@ -3258,13 +3360,23 @@ void checkEntities()
             continue; // (your gear not drawn this frame: out of sight, or removed and taken: its clear says)
         }
         // Another model: its head flying off (the monster is its head now), or the slot taken by something else.
-        const int num = static_cast<int>(e - cl_entities);
         const bool head = e->model && modelmeta::has(e->model, modelmeta::Trait::Head);
         const bool bled = vr_wounds.value && m.painted > -1e8;
         freeMask(i);
-        if(head && bled && num > 0 && num < cl.num_entities)
+        // (splitsync: the seat whose client's entity it is, seats 2-4's too: its head bloodied in that seat's masks)
+        for(int s = 0; s < MAX_SPLITSEATS && head && bled; s++)
         {
-            bloodyHead(cl_entities[num], num);
+            const clientseat_t* n = s == 0 || seatDrawn(s) ? CL_SeatNetIfMade(s) : nullptr;
+            if(n && n->entities && e >= n->entities && e < n->entities + n->max_edicts)
+            {
+                const seat::Scope in(seat::at(s));
+                const int num = static_cast<int>(e - cl_entities);
+                if(num > 0 && num < cl.num_entities)
+                {
+                    bloodyHead(cl_entities[num], num);
+                }
+                break;
+            }
         }
     }
 }
@@ -3433,11 +3545,11 @@ namespace
 {
 // The other players' copies' wounds forgotten (syncfix5) when he lives again (his copy drawn living after his dead body)
 // or his place on the scoreboard is empty (he left).
-void copyLives()
+void copyLivesIn()
 {
     for(int p = 1; p <= MAX_SCOREBOARD; p++)
     {
-        CopyWounds& cw = copyWounds[p];
+        CopyWounds& cw = copyOf(p);
         if(!cw.painted)
         {
             continue;
@@ -3446,7 +3558,10 @@ void copyLives()
         bool doll = false;
         const bool drawnNow = mpavatar::woundTargets(p, now, doll);
         const bool left = p > cl.maxclients || !cl.scores[p - 1].name[0];
-        if(left || (drawnNow && cw.doll && !doll))
+        // (splitsync: a seat 2-4's own body, painted as a copy is: its wounds gone as its player lives again)
+        const int s = za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1);
+        const bool ownAgain = s > 0 && p == cl.viewentity && seatHealth[s] <= 0 && cl.stats[STAT_HEALTH] > 0;
+        if(left || ownAgain || (drawnNow && cw.doll && !doll))
         {
             for(entity_t* e : cw.ents)
             {
@@ -3459,11 +3574,29 @@ void copyLives()
             {
                 Con_Printf("wounds: player %d's copy's wounds forgotten (%s)\n", p, left ? "he left" : "he lives again");
             }
-            playergore::forgetOther(p); // (his drips too)
+            if(s == 0)
+            {
+                playergore::forgetOther(p); // (his drips too: seat 1's, the gore's memories are shared)
+            }
             cw = CopyWounds{};
             continue;
         }
         cw.doll = drawnNow ? doll : cw.doll;
+    }
+}
+
+// Each drawn seat's (splitsync): seat 1's here, the others' in their own client.
+void copyLives()
+{
+    copyLivesIn();
+    for(int s = 1; s < MAX_SPLITSEATS; s++)
+    {
+        if(seatDrawn(s))
+        {
+            const seat::Scope in(seat::at(s));
+            copyLivesIn();
+            seatHealth[s] = cl.stats[STAT_HEALTH];
+        }
     }
 }
 } // namespace
@@ -3534,9 +3667,16 @@ bool replacesSkins()
 
 void clear()
 {
-    for(CopyWounds& cw : copyWounds)
+    for(auto& bySeat : copyWounds)
     {
-        cw = CopyWounds{};
+        for(CopyWounds& cw : bySeat)
+        {
+            cw = CopyWounds{};
+        }
+    }
+    for(int& h : seatHealth)
+    {
+        h = 0;
     }
     dents::clear(); // the flesh dents too (vr_dents.cpp)
     for(int i = 0; i < maskCount(); i++)
@@ -4008,10 +4148,13 @@ void detail::wetInfo()
         coatOf(own[2]), coatOf(gearOf(0)), coatOf(gearOf(1)), static_cast<double>(handWetLeft[0]), static_cast<double>(handWetLeft[1]));
 }
 
-namespace
+int shownMask(const entity_t* e)
 {
+    const entity_t* key = e;
+    const entity_t* gun = nullptr;
+    return e && array && !maskOf.empty() ? aliasMask(e, key, gun) : -1;
+}
 
-} // namespace
 } // namespace qvr::wounds
 
 extern "C" void VR_AliasWound(const entity_t* e, float out[4], float side[4])
