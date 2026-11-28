@@ -610,9 +610,25 @@ struct CordDraw
     int builtFrame{-1};
 };
 
+// flashbeam (his item 13, 2026-11-28): another player's lit torch's visible beam (vr_flashlight_beams 2), so that you
+// see whose torch is on and where its light comes from: shaped as yours is (drawOther, once a frame, at the low beam
+// quality: 40 traces at most, kept while it is still), drawn with yours (drawTranslucent). One slot a lit torch, at
+// most maxOtherBeams of them (the rest unshaped); a slot is its player's while he is drawn (shaped in that frame).
+constexpr int maxOtherBeams = 8;
+struct OtherBeam
+{
+    int player{-1};
+    int frame{-1};      // host_framecount it was shaped in (drawn only in that frame)
+    float length{-1.f}; // as State::beamLength: eased towards where it lands
+    double time{0.0};
+    Beam beam;
+    BeamTrace traces[beamRings][beamSides];
+};
+
 // split18: each seat's torch (seat::Part::Flashlight): its state, its visible beam and the traces kept for it, the beam
 // as last lit, the cord and its rings. Splitscreen seats each wear their own, switched by their own F or pad button
-// (the command runs as the seat that queued it); one seat: seat 0's, as before.
+// (the command runs as the seat that queued it); one seat: seat 0's, as before. flashbeam: the other players' torches'
+// beams as this seat's view sees them (a splitscreen seat's view draws the other seats' players as other players).
 struct SeatLamp
 {
     State st;
@@ -621,6 +637,7 @@ struct SeatLamp
     BeamNow beamNow;
     coil::Cord cord;
     CordDraw cordDraw;
+    OtherBeam others[maxOtherBeams];
 };
 
 [[nodiscard]] SeatLamp& seatLamp()
@@ -1819,32 +1836,43 @@ dlight_t* light(int key, const glm::vec3& at, float radius, const glm::vec3& col
     return dl;
 }
 
+// flashbeam: what shaping the visible beams costs the CPU, since the last vr_flashlight_beam_cost (yours, and the
+// other players'): how many were shaped, their time and their fresh traces. A debug report's.
+struct BeamCost
+{
+    int shapes[2]{};
+    int traces[2]{};
+    double seconds[2]{};
+} beamCost; // seat-shared: vr_flashlight_beam_cost's tally, every seat's beams together
+
 // Shapes the visible beam for this frame (see Beam): from the lens to where the beam lands, `dist`
-// away, fading out before it (or in the air, when it lands nowhere near).
-void shapeBeam(const Pose& p, const glm::vec3& lens, const glm::vec3& dir, float dist, const glm::vec3& color)
+// away, fading out before it (or in the air, when it lands nowhere near). Into `b`, with the traces kept in `traces`
+// (yours: lightBeam, `who` 0; another player's: drawOther, `who` 1), as strong as `strength` (0..1).
+void shapeBeam(int who, Beam& b, BeamTrace (&traces)[beamRings][beamSides], const BeamQuality& quality, float strength,
+    const Pose& p, const glm::vec3& lens, const glm::vec3& dir, float dist, const glm::vec3& color)
 {
     QVR_PROFILE("flashlight beam");
-    const float strength = CLAMP(0.f, vr_flashlight_beam.value, 1.f);
     const float m2u = units::metresToUnits();
     // Past 10 m or so the light in the air is too thin to see.
     const float length = za::min(dist - 1.f, 10.f * m2u);
-    beam().visible = strength > 0.f && length > 0.1f * m2u;
-    if(!beam().visible)
+    b.visible = strength > 0.f && length > 0.1f * m2u;
+    if(!b.visible)
     {
         return;
     }
+    const double started = Sys_DoubleTime();
+    beamCost.shapes[who]++;
 
-    beam().dir = dir;
-    beam().color = color * (strength * beamGain);
+    b.dir = dir;
+    b.color = color * (strength * beamGain);
     const glm::vec3 left = p.rot * glm::vec3{0.f, 1.f, 0.f};
     const glm::vec3 up = p.rot * glm::vec3{0.f, 0.f, 1.f};
     for(int j = 0; j < beamSides; j++)
     {
         const float a = 6.2831853f * static_cast<float>(j) / beamSides;
-        beam().around[j] = left * za::cos(a) + up * za::sin(a);
+        b.around[j] = left * za::cos(a) + up * za::sin(a);
     }
 
-    const BeamQuality& quality = beamQualities[CLAMP(0, static_cast<int>(vr_flashlight_beam_quality.value), 2)];
     const auto tracedSide = [&](int j) { return j % quality.sideStep == 0; };
     const auto tracedRing = [&](int i) { return i >= 1 && ((i - 1) % quality.ringStep == 0 || i == beamRings - 1); };
     const float lensR = shape().lensRadius * units::worldScale();
@@ -1853,19 +1881,19 @@ void shapeBeam(const Pose& p, const glm::vec3& lens, const glm::vec3& dir, float
         // The rings closer together near the lens, where the most changes.
         const float t = static_cast<float>(i) / (beamRings - 1);
         const float d = length * t * t;
-        beam().axis[i] = lens + dir * d;
-        beam().radius[i] = lensR + d * spread;
+        b.axis[i] = lens + dir * d;
+        b.radius[i] = lensR + d * spread;
 
         // The light thins as it spreads (less of it on each bit of air); the last third fades out.
         const float thin = 1.f / (1.f + d / (0.5f * m2u));
         const float end = glm::smoothstep(0.f, 1.f, za::min(1.f, (1.f - t * t) / 0.35f));
-        beam().glow[i] = thin * end;
+        b.glow[i] = thin * end;
 
         // Where a wall cuts the cone, looked for a little past it (to fade out before a wall just
         // beyond the cone, too): on the traced rings and sides (the quality's), the other sides in between.
         if(i == 0)
         {
-            za::fill(beam().reach[i], beamLookPast);
+            za::fill(b.reach[i], beamLookPast);
             continue;
         }
         if(!tracedRing(i))
@@ -1874,23 +1902,24 @@ void shapeBeam(const Pose& p, const glm::vec3& lens, const glm::vec3& dir, float
         }
         for(int j = 0; j < beamSides; j += quality.sideStep)
         {
-            const glm::vec3 from = beam().axis[i];
-            const glm::vec3 to = from + beam().around[j] * (beam().radius[i] * beamLookPast);
-            BeamTrace& t = seatLamp().beamTraces[i][j];
+            const glm::vec3 from = b.axis[i];
+            const glm::vec3 to = from + b.around[j] * (b.radius[i] * beamLookPast);
+            BeamTrace& t = traces[i][j];
             const float still = za::max(0.1f, 0.01f * glm::distance(from, to));
             if(!quality.reuse || t.time < 0.0 || vr_gametime - t.time > reuseSeconds || vr_gametime < t.time ||
                glm::distance(from, t.from) > still || glm::distance(to, t.to) > still)
             {
                 t = {from, to, beamLookPast * worldtrace::line(from, to), vr_gametime};
+                beamCost.traces[who]++;
             }
-            beam().reach[i][j] = t.reach;
+            b.reach[i][j] = t.reach;
         }
         for(int j = 0; j < beamSides; j++)
         {
             if(!tracedSide(j))
             {
                 const int before = j - j % quality.sideStep, after = (before + quality.sideStep) % beamSides;
-                beam().reach[i][j] = 0.5f * (beam().reach[i][before] + beam().reach[i][after]);
+                b.reach[i][j] = 0.5f * (b.reach[i][before] + b.reach[i][after]);
             }
         }
     }
@@ -1901,10 +1930,11 @@ void shapeBeam(const Pose& p, const glm::vec3& lens, const glm::vec3& dir, float
         {
             for(int j = 0; j < beamSides; j++)
             {
-                beam().reach[i][j] = 0.5f * (beam().reach[i - 1][j] + beam().reach[i + 1][j]);
+                b.reach[i][j] = 0.5f * (b.reach[i - 1][j] + b.reach[i + 1][j]);
             }
         }
     }
+    beamCost.seconds[who] += Sys_DoubleTime() - started;
 }
 
 // The beam: a spot light at the lens, lighting everything in its cone per pixel (the world, doors,
@@ -1931,18 +1961,11 @@ void beamLights(const Pose& p, float range, const int (&keys)[3], bool others)
     light(keys[2], lens + dir * (0.2f * units::metresToUnits()), 0.5f * units::metresToUnits(), warm * (base * 0.15f));
 }
 
-void lightBeam(const Pose& p)
+// The visible beam's length: to where the beam from `lens` along `dir` lands within `range` (the world, doors and lifts;
+// monsters too when hosting), eased so that it does not jump as the beam crosses an edge (a stair's, a doorway's); the
+// beam's own traces cut it at the walls in the meantime. `length` (<0: none yet) and `time` are the torch's.
+void easeBeamLength(const glm::vec3& lens, const glm::vec3& dir, float range, float& length, double& time)
 {
-    const glm::vec3 lens = modelPointAt(p, shape().lens);
-    const glm::vec3 dir = p.rot * glm::vec3{1.f, 0.f, 0.f};
-    const float range = za::max(64.f, vr_flashlight_range.value);
-    seatLamp().beamNow = {true, lens, dir, range, cl.time};
-    beamLights(p, range, {keySpot, keySpill, keyLamp}, false);
-    const glm::vec3 warm = beamColor();
-
-    // The visible beam's length: to where the beam lands (the world, doors and lifts; monsters too
-    // when hosting), eased so that it does not jump as the beam crosses an edge (a stair's, a
-    // doorway's); the beam's own traces cut it at the walls in the meantime.
     const glm::vec3 start = lens + dir * 0.5f;
     za::Optional<trace_t> tr = worldtrace::move(start, glm::vec3{0.f}, glm::vec3{0.f}, lens + dir * range, MOVE_NORMAL);
     if(!tr)
@@ -1950,11 +1973,28 @@ void lightBeam(const Pose& p)
         tr.emplace(worldtrace::world(start, lens + dir * range));
     }
     const float target = 0.5f + (range - 0.5f) * tr->fraction;
-    const float dt = static_cast<float>(za::clamp(vr_gametime - st().beamTime, 0.0, 0.1));
-    st().beamTime = vr_gametime;
-    st().beamLength = st().beamLength < 0.f ? target : st().beamLength + (target - st().beamLength) * (1.f - za::exp(-dt * 8.f));
+    const float dt = static_cast<float>(za::clamp(vr_gametime - time, 0.0, 0.1));
+    time = vr_gametime;
+    length = length < 0.f ? target : length + (target - length) * (1.f - za::exp(-dt * 8.f));
+}
 
-    shapeBeam(p, lens, dir, st().beamLength, warm * za::max(0.f, vr_flashlight_brightness.value));
+// The visible beam's colour: the light's, as bright as vr_flashlight_brightness.
+[[nodiscard]] glm::vec3 litColor()
+{
+    return beamColor() * za::max(0.f, vr_flashlight_brightness.value);
+}
+
+void lightBeam(const Pose& p)
+{
+    const glm::vec3 lens = modelPointAt(p, shape().lens);
+    const glm::vec3 dir = p.rot * glm::vec3{1.f, 0.f, 0.f};
+    const float range = za::max(64.f, vr_flashlight_range.value);
+    seatLamp().beamNow = {true, lens, dir, range, cl.time};
+    beamLights(p, range, {keySpot, keySpill, keyLamp}, false);
+    easeBeamLength(lens, dir, range, st().beamLength, st().beamTime);
+    const float strength = vr_flashlight_beams.value >= 1.f ? CLAMP(0.f, vr_flashlight_beam.value, 1.f) : 0.f;
+    const BeamQuality& quality = beamQualities[CLAMP(0, static_cast<int>(vr_flashlight_beam_quality.value), 2)];
+    shapeBeam(0, beam(), seatLamp().beamTraces, quality, strength, p, lens, dir, st().beamLength, litColor());
 }
 
 // The retracting cord from the clip on the belt to the lamp's tail, while it is off the belt (vr_flashlight_cord 1): a
@@ -2418,6 +2458,23 @@ void cordInfo_f()
         seatLamp().cordDraw.sides, za::max(cord().rings() - 1, 0) * seatLamp().cordDraw.sides * 2, cord().links());
 }
 
+// vr_flashlight_beam_cost (flashbeam; Debug menu): what shaping the visible beams cost the CPU since the last call (yours
+// and the other players', every seat's): how many, the mean microseconds and fresh traces each; the triangles a beam
+// draws; then the tally starts again.
+void beamCost_f()
+{
+    const char* names[2] = {"own", "others"};
+    for(int who = 0; who < 2; who++)
+    {
+        const int n = beamCost.shapes[who];
+        Con_Printf("flashlight_beam_cost: %s %d shaped, %.1f us each, %.1f traces each\n", names[who], n,
+            n > 0 ? 1e6 * beamCost.seconds[who] / n : 0.0, n > 0 ? static_cast<double>(beamCost.traces[who]) / n : 0.0);
+    }
+    Con_Printf("flashlight_beam_cost: %d triangles a beam (2 cones of %d rings x %d sides), beams %d, others shown %d\n",
+        2 * (beamRings - 1) * beamSides * 2, beamRings, beamSides, static_cast<int>(vr_flashlight_beams.value), otherBeams());
+    beamCost = BeamCost{};
+}
+
 // The draws' buffers (the main thread).
 struct FlashlightScratch
 {
@@ -2485,6 +2542,7 @@ void init()
     Cmd_AddCommand("vr_flashlight_clip_head", clipHead_f);
     Cmd_AddCommand("vr_flashlight_home", home_f);
     Cmd_AddCommand("vr_flashlight_cord_info", cordInfo_f);
+    Cmd_AddCommand("vr_flashlight_beam_cost", beamCost_f);
     headModeWas = headMode();
     Cvar_SetCallback(&vr_flashlight, onModeChanged);
 }
@@ -2751,6 +2809,54 @@ void netLamp(VrDrawnLamp& out)
     out.range = za::max(64.f, vr_flashlight_range.value);
 }
 
+// flashbeam: another player's lit torch at `p` (reaching `range`): its visible beam shaped for this frame in his slot
+// (OtherBeam), at the low beam quality, as strong as yours times vr_flashlight_beam_others; none with
+// vr_flashlight_beams below 2, or with every slot another lit torch's this frame.
+void shapeOther(int player, const Pose& p, float range)
+{
+    if(vr_flashlight_beams.value < 2.f)
+    {
+        return;
+    }
+    OtherBeam* slot = nullptr;
+    for(OtherBeam& o : seatLamp().others)
+    {
+        if(o.player == player)
+        {
+            slot = &o;
+            break;
+        }
+        if(!slot && host_framecount - o.frame > 1)
+        {
+            slot = &o; // (free: not shaped last frame; kept looking for his own)
+        }
+    }
+    if(!slot)
+    {
+        return;
+    }
+    if(slot->player != player || host_framecount - slot->frame > 1)
+    {
+        // A new torch (or his, lit again): no length yet, no traces kept.
+        slot->player = player;
+        slot->length = -1.f;
+        for(auto& ring : slot->traces)
+        {
+            for(BeamTrace& t : ring)
+            {
+                t.time = -1.0;
+            }
+        }
+    }
+    slot->frame = host_framecount;
+    const glm::vec3 lens = modelPointAt(p, shape().lens);
+    const glm::vec3 dir = p.rot * glm::vec3{1.f, 0.f, 0.f};
+    easeBeamLength(lens, dir, range, slot->length, slot->time);
+    const float strength =
+        CLAMP(0.f, vr_flashlight_beam.value, 1.f) * CLAMP(0.f, vr_flashlight_beam_others.value, 2.f);
+    shapeBeam(1, slot->beam, slot->traces, beamQualities[0], za::min(strength, 1.f), p, lens, dir, slot->length, litColor());
+}
+
 void drawOther(int player, const VrDrawnLamp& lamp, const glm::vec3& origin, view::ViewEntity& ve)
 {
     if(!(lamp.flags & VrDrawnLamp::placedBit))
@@ -2766,7 +2872,30 @@ void drawOther(int player, const VrDrawnLamp& lamp, const glm::vec3& origin, vie
         // (keys below yours, three a player)
         const int base = keyOthers - 3 * player;
         beamLights(p, za::max(64.f, lamp.range), {base, base - 1, base - 2}, true);
+        shapeOther(player, p, za::max(64.f, lamp.range));
     }
+}
+
+int otherBeam(int player)
+{
+    for(const OtherBeam& o : seatLamp().others)
+    {
+        if(o.player == player && host_framecount - o.frame <= 1)
+        {
+            return o.beam.visible ? 1 : 0;
+        }
+    }
+    return 0;
+}
+
+int otherBeams()
+{
+    int n = 0;
+    for(const OtherBeam& o : seatLamp().others)
+    {
+        n += (o.player >= 0 && host_framecount - o.frame <= 1 && o.beam.visible) ? 1 : 0;
+    }
+    return n;
 }
 
 int otherLights(int player)
@@ -2842,16 +2971,9 @@ void drawLens()
     st().lensFrame = host_framecount;
 }
 
-void drawTranslucent()
+// One visible beam's cones (see Beam), as the eye at `eye` sees them, onto `triangles`.
+void addBeam(const Beam& b, const glm::vec3& eye, za::Vector<gfx::Vertex>& triangles)
 {
-    drawLens();
-    if(!beam().visible || !st().on || !enabled())
-    {
-        return;
-    }
-
-    glm::vec3 eye, right, up;
-    gfx::sceneCamera(eye, right, up);
     const float m2u = units::metresToUnits();
 
     // The outer cone, and the core: its size of the outer's, its slope, its share of the light.
@@ -2863,8 +2985,6 @@ void drawTranslucent()
     };
     const Shell shells[] = {{1.f, spread, 0.5f}, {coreSpread / spread, coreSpread, 1.f}};
 
-    za::Vector<gfx::Vertex>& triangles = scratch.triangles;
-    triangles.clear();
     gfx::Vertex grid[beamRings][beamSides];
     for(const Shell& shell : shells)
     {
@@ -2872,8 +2992,8 @@ void drawTranslucent()
         {
             for(int j = 0; j < beamSides; j++)
             {
-                const float reach = beam().reach[i][j];
-                const glm::vec3 pos = beam().axis[i] + beam().around[j] * (beam().radius[i] * za::min(shell.scale, reach));
+                const float reach = b.reach[i][j];
+                const glm::vec3 pos = b.axis[i] + b.around[j] * (b.radius[i] * za::min(shell.scale, reach));
 
                 // Dark where a wall cuts it, fading in away from the wall.
                 const float open = CLAMP(0.f, (reach - shell.scale) / (beamLookPast - 1.f), 1.f);
@@ -2881,7 +3001,7 @@ void drawTranslucent()
                 // The cone seen face-on stands for a long way through the lit air, bright; seen
                 // edge-on, for none: a soft volume rather than a shell with edges (squared, for a
                 // beam brighter in its middle and soft at its edges).
-                const glm::vec3 normal = glm::normalize(beam().around[j] - beam().dir * shell.slope);
+                const glm::vec3 normal = glm::normalize(b.around[j] - b.dir * shell.slope);
                 const glm::vec3 toPoint = pos - eye;
                 const float away = glm::length(toPoint);
                 const float cosine = away > 0.01f ? za::abs(glm::dot(normal, toPoint)) / away : 0.f;
@@ -2890,9 +3010,9 @@ void drawTranslucent()
                 // None right at the eye (the lamp held up to the face).
                 const float atEye = glm::smoothstep(0.1f * m2u, 0.4f * m2u, away);
 
-                const float k = shell.weight * beam().glow[i] * open * facing * atEye;
+                const float k = shell.weight * b.glow[i] * open * facing * atEye;
                 // Added onto the scene (premultiplied, no alpha): the colour is the light added.
-                grid[i][j] = {pos, glm::vec2{0.f}, glm::vec4{beam().color * k, 0.f}};
+                grid[i][j] = {pos, glm::vec2{0.f}, glm::vec4{b.color * k, 0.f}};
             }
         }
         for(int i = 0; i + 1 < beamRings; i++)
@@ -2908,7 +3028,36 @@ void drawTranslucent()
             }
         }
     }
+}
 
+
+void drawTranslucent()
+{
+    drawLens();
+    glm::vec3 eye, right, up;
+    gfx::sceneCamera(eye, right, up);
+    za::Vector<gfx::Vertex>& triangles = scratch.triangles;
+    triangles.clear();
+    if(beam().visible && st().on && enabled())
+    {
+        addBeam(beam(), eye, triangles);
+    }
+    // flashbeam: the other players' lit torches' beams shaped this frame (drawOther).
+    if(vr_flashlight_beams.value >= 2.f)
+    {
+        for(const OtherBeam& o : seatLamp().others)
+        {
+            if(o.player >= 0 && o.frame == host_framecount && o.beam.visible)
+            {
+                addBeam(o.beam, eye, triangles);
+            }
+        }
+    }
+    if(triangles.empty())
+    {
+        return;
+    }
+    QVR_GPU_PROFILE("flashlight beams draw");
     gfx::State state;
     state.shade = gfx::Shade::Color;
     state.blend = gfx::Blend::Premultiplied;

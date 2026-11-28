@@ -3546,10 +3546,12 @@ def wpnsync(s, flat=""):
         la, lb = reports(s, [a, b])
         lamp = gun_lines(la, "mp_lamp", eb).get(0, {})
         own = gun_lines(lb, "mp_lamp_own", eb).get(0, {})
-        if lamp.get("lit") == 1 and own and int(own["flags"]) & 4 and lamp.get("lights", 0) >= 3:
+        if lamp.get("lit") == 1 and own and int(own["flags"]) & 4 and lamp.get("lights", 0) >= 3 and lamp.get("beam") == 1:
             break
     s.check("A lights B's torch (its spot, spill and glow lights)", lamp.get("lit") == 1 and lamp.get("lights", 0) >= 3,
             "A's %s; B's own %s" % (lamp, own))
+    # flashbeam (his item 13): A sees B's torch's visible beam in the air too (vr_flashlight_beams 2, the default).
+    s.check("A draws B's torch's visible beam (flashbeam)", lamp.get("beam") == 1, "A's %s" % lamp)
     s.check("A draws B's torch's model", lamp.get("shown") == 1, "A's %s" % lamp)
     if lamp.get("at") and own.get("at"):
         off = dist(lamp["at"], own["at"])
@@ -3562,10 +3564,10 @@ def wpnsync(s, flat=""):
     for n in range(1, 41):
         (la,) = reports(s, [a])
         lamp = gun_lines(la, "mp_lamp", eb).get(0, {})
-        if lamp.get("lit") == 0 and lamp.get("lights", 1) == 0:
+        if lamp.get("lit") == 0 and lamp.get("lights", 1) == 0 and lamp.get("beam", 1) == 0:
             break
-    s.check("B's torch switched off: A's copy dark (no lights)", lamp.get("lit") == 0 and lamp.get("lights", 1) == 0,
-            "A's %s" % lamp)
+    s.check("B's torch switched off: A's copy dark (no lights, no beam)",
+            lamp.get("lit") == 0 and lamp.get("lights", 1) == 0 and lamp.get("beam", 1) == 0, "A's %s" % lamp)
 
 def weapon_until(s, srv, ent, want, tries=30):
     """The server's main-hand weapon of player `ent` by report until it is `want` (at most `tries` reports)."""
