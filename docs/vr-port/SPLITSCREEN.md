@@ -1674,3 +1674,63 @@ option, enabled by default in coop, also multiplayer coop."
   with three colours), headset 18/0 (seat 2 joined headless). Pictures `scratch/coopmarkers_flat.png`, `_vr.png`.
   seat_render_test.sh 369/0 (it now runs with `-noudp`, as coopmarkers_test.sh: a parallel game holding port 26000
   ended its runs with "Unable to bind").
+
+## 38. Splitmenu (2026-11-29): each player's own messages, menu input, menu look and character
+
+His items 4, 7, 8 and 11 of 2026-11-28 (the test round after the merge; seats numbered 1-4 as he does).
+
+### How to try it (for him)
+
+1. Flat-screen, two controllers: Multiplayer > Splitscreen, A on the second pad, Start (or the checklist's `split_coop`
+   test: a coop e1m1 the second pad's A drops into).
+2. **Messages** (item 4): player 2 picks up shells or a health box: "You got the shells" shows in player 2's tile only;
+   a death or a join message (the server's broadcasts) shows in both.
+3. **His menu takes his pad** (item 7): player 2's Start; the d-pad moves his menu's cursor and nothing else (no
+   flashlight, no quick grenade, no walking); B shuts it and the d-pad is the game's again.
+4. **His menu's look** (item 8): player 2's menu is drawn in the menus' red, as player 1's.
+5. **His own character** (item 11): player 2's Start > **Customize**: Name (A, then the d-pad spells: up/down the last
+   letter, right one more, left one less, A done), Shirt and Pants Colour, then every row of VR Settings > Player
+   Appearance (Body Build, Skin Tone, Bracers, Hand Shape, Gloves and their colours, Nails, Armour Plates, Pauldrons, the
+   Ranger Head page's rows): player 1 sees player 2 change; player 1's settings stay his. **Same As Seat 1** puts player
+   2 back on player 1's look. Quit and restart: player 2's choices are his again when he joins.
+
+### What changed
+
+- **Messages per tile** (console.c): each notify line remembers the seats it is for (`con_seats`, a bit a seat): a
+  server's print (`svc_print`: `sprint`, pickups) parsed by a seat's client is that seat's alone; the server's
+  broadcasts (`bprint`: deaths, joins, chat), sent to one of the local seats since the shared console needs them once
+  (host.c `SV_BroadcastPrintf`), go marked `[allseats]` while more than one local seat plays and show in every tile;
+  everything else (local prints) every tile's. The flat visor's log and the old notify lines (`Con_NotifyLine`,
+  `Con_DrawNotify`) show the current seat's: 16 lines kept (was 4), each tile the newest 4 of its own. Centre prints
+  were already the seat's (`seathud_t`), and a `stuffcmd` runs in the seat that parsed it. One seat: as before.
+- **The seat menu swallows the pad** (vr_flatmove.cpp `flatplay::keyHeld`): a seat 2-4 whose own menu is open has no
+  flat keys (the flashlight, quick grenade, holster menu, reload, crouch: every flat key's poll), as seat 1's game has
+  none under his menu (`key_dest`); its bound keys, sticks and gyro already went to the menu (phase 9).
+- **One menu look** (menu.c `M_BeginMenuLook`, `M_EndMenuLook`): the red (`vr_menu_recolor`) and the text's outline,
+  for seat 1's full menu (`M_DrawPanel`) and the seat menus in their tiles (`VR_SeatMenuDraw`: its Controls, Controller
+  Bindings and Customize pages, the pause's note).
+- **Each seat's own look** (vr/vr_seatlook.cpp, new): the look is `_cl_name`, `_cl_color` and the Player Appearance
+  page's settings (and its Ranger Head page's: `menu::seatLook*`, the page's own rows; not the voice, whose sounds are
+  the window's, the ghost hands or the menu's mirror aids). Seat 1's are the cvars, as ever. A seat 2-4 keeps its own
+  value of a setting once its player sets it while it is current (cvar.c `Cvar_SetQuick` asks `VR_SeatLookSetting`: its
+  Customize page, `seat 2 name ...`, `seat 2 color ...`), and follows seat 1's for the rest. While the seat is current
+  (`seat::makeCurrent`, `lookSwitched`) its own values are in the cvars, seat 1's aside (an exchange of the string and
+  value, no callback): its body in its tile, its avatar calibration and preferences sent by its client, its name and
+  colour at sign-on and in the commands it forwards are its own. Its name until it sets one: seat 1's with its number
+  (`CL_SeatName`). The config is written as seat 1 (host.c), then `seat_look <2-4> <cvar> "<value>"` lines after the
+  seats' bindings; `seat_look_reset <2-4>` forgets a seat's look.
+- **Each seat's calibration goes up**: the last-sent copy was one for every seat, so a seat 2-4 never sent its own;
+  splitview (section 36) made it the seat's (`Copies`) too, and its fix is the one kept at the merge.
+- **Armour Plates a per-player preference** (`vr_player_plates` QVR_PREF, vr_clientprefs.cpp; QVR_NET_VERSION 51): the
+  server's QC (`VR_PP_Frame`) reads each player's own, so each splitscreen player (and each network player) chooses.
+
+### Tests
+
+- **`vr_seat_look_test`** (`Misc/quakevr/seat_look_test.sh <agent>`: coop e1m1, flatscreen, `-noudp`; verdict
+  `seat_look_test: N passed, M failed`; a picture of seat 2's Customize page): a print to seat 2's client shows only in
+  seat 2's tile and seat 1's only in his, a broadcast in both, a centre print is seat 2's alone; seat 2's open menu: its
+  d-pad up held is no game key and moves its cursor, shut it is the game's; its menu drawn in the menus' look; `seat 2
+  name`, `seat 2 color` and its Customize page's Body Build reach its server slot and seat 1's client (its calibration),
+  seat 1's cvars and slot unchanged; the config's `seat_look` lines, seat 1's name as his; `seat_look_reset` and a
+  `seat_look` line read back.
+- The seat tests touched (`seat_menu_test` coop and dm, `seat_bind_test`, `split_join_test`): ROUND26.md "splitmenu".

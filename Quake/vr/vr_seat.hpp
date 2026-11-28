@@ -283,5 +283,19 @@ void bindsEdited();
 void bindTestFrame();
 void split21TestFrame(); // split21 (vr_seatmenu.cpp): vr_seat_split21_test's per-frame step
 void padLabelsTestFrame(); // split21 labels (vr_seatmenu.cpp): vr_seat_padlabels_test's per-frame step
+void lookTestFrame(); // splitmenu (vr_seatmenu.cpp): vr_seat_look_test's per-frame step
+
+// splitmenu (vr_seatlook.cpp; SPLITSCREEN.md section 38): each seat's own look -- its name, colours and every Player
+// Appearance setting -- kept per seat 2-4 and in the cvars while that seat is current (seat 1's are the cvars, as ever:
+// his config unchanged). A seat follows seat 1's value of a setting until its player changes it (then its own, saved as
+// `seat_look <2-4> <cvar> <value>` lines after the seat's bindings). Its client sends them as any player's (name and
+// colour at sign-on and by the commands; the avatar calibration; the preferences), read in its scope.
+void lookSwitched(int to);                            // makeCurrent: seat `to`'s own values in the cvars
+void lookOwn(cvar_t* var);                            // the current seat 2-4 takes `var` as its own (before a change)
+[[nodiscard]] bool lookOwns(int s, const cvar_t* var); // seat s (1-3) has its own value of `var`
+[[nodiscard]] const char* lookString(int s, const cvar_t* var); // seat s's value of `var` (seat 0's where it has none)
+void lookReset(int s);                                // seat s follows seat 1's look again (seat_look_reset)
+[[nodiscard]] bool lookVar(const cvar_t* var);        // `var` is one of the look's (name, colours, Player Appearance)
+void registerLookCommands();
 
 } // namespace qvr::seat

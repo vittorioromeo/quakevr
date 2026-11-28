@@ -52,7 +52,9 @@ constexpr const char* prefNames[] = {
     // the reverse grip (B3f: the server's choice for him at a grab, vr_heldpose.cpp reverseGrip)
     "vr_revgrip",
     // his link: the most the server sends him a second (B12, vr_netsnap.cpp)
-    "vr_net_rate"};
+    "vr_net_rate",
+    // his armour's look: its plates on his body or not (QC vr_playerplates.qc; splitmenu: each splitscreen player's own)
+    "vr_player_plates"};
 constexpr int prefCount = static_cast<int>(sizeof(prefNames) / sizeof(prefNames[0]));
 // A preference's place in prefNames by name, at compile time (-1: none).
 [[nodiscard]] constexpr int prefIndex(const char* name)

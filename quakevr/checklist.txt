@@ -55,6 +55,10 @@ Flat-screen or VR: Network coop, as the guest look at the host: his ammo pouch, 
 Flat-screen or VR: In a coop game, the other player has his name, distance and a small arrow in his colour over him; behind a wall his marker is dimmed; out of view an arrow at the edge of your view points to him. {test:mp_coop_markers}
 Flat-screen: Splitscreen coop with four pads: every tile shows the three other players' markers, each in its own colour. {test:mp_coop_markers}
 Flat-screen or VR: VR Settings > HUD > Player Markers Off removes them; in deathmatch there are none. {test:mp_coop_markers}
+Flat-screen: in splitscreen coop, player 2 picks up ammo or an item: "You got the ..." shows in player 2's tile only, not player 1's (and the other way round); a death or a join message shows in both tiles. {test:split_coop}
+Flat-screen: in splitscreen, player 2 opens his menu with Start and uses the d-pad and sticks in it: his player doesn't move, switch the flashlight, throw grenades or do anything else in the game until the menu is shut. {test:split_coop}
+Flat-screen: in splitscreen, player 2's own menu (Start) is drawn in Quake VR's red menu colours, like player 1's menus, not Quake's brown ones. {test:split_coop}
+Flat-screen: in splitscreen, player 2 opens Start > Customize and changes his name, shirt and pants colours, body build, skin tone, gloves or pauldrons: only player 2's character changes (player 1 sees it on him); player 1's own settings and config stay as they were, and player 2's choices are still his after a restart. {test:split_coop}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

@@ -62,6 +62,7 @@ void makeCurrent(Seat& s)
     }
     seats.cur = &s;
     cl_seat = &netOf(s);
+    lookSwitched(s.index); // (splitmenu: the seat's own look in the cvars, vr_seatlook.cpp)
 }
 
 // seat <1-4> <command>: runs a command as that seat (its bindings: "seat 2 bind YBUTTON +jump"; its buttons)
@@ -682,6 +683,7 @@ void registerCommands()
     Cmd_AddCommand("+seattest", seattestDown_f);
     Cmd_AddCommand("-seattest", seattestUp_f);
     registerBindCommands();
+    registerLookCommands(); // (splitmenu: seat_look, seat_look_reset)
 }
 
 } // namespace qvr::seat

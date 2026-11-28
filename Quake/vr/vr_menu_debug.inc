@@ -1473,8 +1473,18 @@ za::Vector<Item> pageDebugReports()
             .help("seat_status: each seat, its pad, its connection, signon and server slot."),
         command("Splitscreen: Seat 2's Menu", "seat_menu 2")
             .help("seat_menu <n>: opens or shuts seat n's own menu in its tile, as its pad's Start does (Resume, Look "
-                  "Sensitivity, Invert Look, Controls, Leave Seat; driven by its pad). scr_splitmenu 1 gives every seat "
+                  "Sensitivity, Invert Look, Controls, Controller Bindings, Customize, Leave Seat; driven by its pad). scr_splitmenu 1 gives every seat "
                   "the full menu instead; scr_splitpause: 0 a menu never pauses, 1 in coop (default), 2 also deathmatch."),
+        command("Splitscreen: Seat 2's Look", "seat_look 2 _cl_name; seat_look 2 vr_body_build; seat_look 2 vr_gloves")
+            .help("seat_look <n> <cvar> [value]: seat n's own name, colours or Player Appearance setting (its Start > "
+                  "Customize sets them; without a value: printed, \"(seat 1's)\" while it follows seat 1's)."),
+        command("Splitscreen: Seat 2 Same As Seat 1", "seat_look_reset 2")
+            .help("seat_look_reset <n>: seat n's own look forgotten: it follows seat 1's name (with its number), colours "
+                  "and Player Appearance again."),
+        command("Splitscreen: Look Test", "vr_seat_look_test")
+            .help("vr_seat_look_test: run in a coop game of 4 slots, flatscreen (Misc/quakevr/seat_look_test.sh): each "
+                  "seat's prints in its own tile, seat 2's menu swallowing its d-pad and drawn in the menus' red, seat 2's "
+                  "own name, colours and build. A mock pad joins seat 2. \"seat_look_test: N passed, M failed\"."),
         command("Network: Drawn Near Me", "vr_mp_near 0")
             .help("vr_mp_near <ent> [radius] [seconds]: the models this client draws, the lights and the sounds of the last "
                   "seconds round a player (0: you). Run it here and on another player's game with your entity number to "

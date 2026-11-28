@@ -23,6 +23,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -35,6 +36,9 @@
 #include "vr_flatholster.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
+#include "vr_cvars.hpp"
+#include "vr_menu.hpp"
+#include "vr_mpavatar.hpp"
 #include "vr_testkit.hpp"
 #include "vr_visor.hpp"
 
@@ -56,6 +60,7 @@ enum Item
     ItemInvert,
     ItemControls,
     ItemBindings, // split20: the Controller Bindings screen, the seat's own (bindsetup::openInSeat)
+    ItemCustomize, // splitmenu: the seat's own look (its name, colours, Player Appearance: vr_seatlook.cpp)
     ItemLeave,
     ItemCount
 };
@@ -71,6 +76,11 @@ struct SeatMenuState
     bool controls = false;     // the Controls page shown
     bool bindings = false;     // split20: the seat's Controller Bindings screen shown (its pad drives it)
     bool confirmLeave = false; // Leave Seat asked once: A again leaves, anything else not
+    bool customize = false;    // splitmenu: the Customize page shown
+    int lookCursor = 0;        // its row (LookRow, then the Player Appearance page's settings)
+    int lookTop = 0;           // its first row shown
+    bool nameEdit = false;     // its name being spelled (the d-pad: up/down the last letter, right one more, left one less)
+    char name[16]{};
     bool leaveArmed = false;   // A pressed on the question: the seat leaves on its release (no press carried to seat 1)
     float lookScale = 1.f;     // the seat's stick look sensitivity (its own; phase 12's profiles take the cvars)
     bool invertLook = false;   // its own invert, on top of joy_invert
@@ -91,6 +101,8 @@ void shut(SeatMenuState& m)
     m.open = false;
     m.controls = false;
     m.bindings = false;
+    m.customize = false;
+    m.nameEdit = false;
     m.confirmLeave = false;
     m.leaveArmed = false;
 }
@@ -109,6 +121,139 @@ void openMenu(const int s)
     return key == a || key == b;
 }
 
+// ---- splitmenu (item 11): the Customize page, the seat's own look --------------------------------------------------
+// Its name, its shirt and pants colours, then every setting of VR Settings > Player Appearance (and its Ranger Head
+// page), the page's own rows (menu::seatLook*), then "Same As Seat 1" (seat_look_reset). A change is the seat's own at
+// once (vr_seatlook.cpp: set while the seat is current) and its client sends it as any player's.
+enum LookRow
+{
+    LookName,
+    LookShirt,
+    LookPants,
+    LookFirstSetting
+};
+constexpr int lookRowsShown = 14;
+constexpr char nameLetters[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -_.";
+constexpr int nameMost = 15; // (the server's: Host_Name_f)
+
+[[nodiscard]] int lookRowCount()
+{
+    return LookFirstSetting + menu::seatLookCount() + 1; // (the last: Same As Seat 1)
+}
+
+[[nodiscard]] int colourOf(const bool shirt)
+{
+    const int c = static_cast<int>(cl_color.value);
+    return shirt ? (c >> 4) & 15 : c & 15;
+}
+
+// The seat's colours (as its "color" command: its own, forwarded to the server for its player)
+void setColours(const int shirt, const int pants)
+{
+    Cmd_ExecuteString(va("color %d %d\n", shirt, pants), src_command);
+}
+
+void lookChange(SeatMenuState& m, const int dir)
+{
+    const int row = m.lookCursor;
+    if(row == LookShirt || row == LookPants)
+    {
+        int shirt = colourOf(true), pants = colourOf(false);
+        int& c = row == LookShirt ? shirt : pants;
+        c = (c + dir + 14) % 14; // (Quake's 14 colours: the setup menu's)
+        setColours(shirt, pants);
+    }
+    else if(row >= LookFirstSetting && row < lookRowCount() - 1)
+    {
+        menu::seatLookChange(row - LookFirstSetting, dir);
+    }
+}
+
+void lookNameKey(SeatMenuState& m, const int key, const bool back, const bool enter)
+{
+    const int len = static_cast<int>(ZA_STRLEN(m.name));
+    if(enter && len > 0)
+    {
+        Cmd_ExecuteString(va("name \"%s\"\n", m.name), src_command); // (its own: forwarded for its player)
+        m.nameEdit = false;
+        return;
+    }
+    if(back)
+    {
+        m.nameEdit = false;
+        return;
+    }
+    const int letters = static_cast<int>(ZA_STRLEN(nameLetters));
+    if((isKey(key, K_UPARROW, K_DPAD_UP) || isKey(key, K_DOWNARROW, K_DPAD_DOWN)) && len > 0)
+    {
+        int i = 0;
+        while(i < letters && nameLetters[i] != m.name[len - 1])
+        {
+            i++;
+        }
+        const int dir = isKey(key, K_UPARROW, K_DPAD_UP) ? 1 : -1;
+        m.name[len - 1] = nameLetters[(i % letters + dir + letters) % letters];
+    }
+    else if(isKey(key, K_RIGHTARROW, K_DPAD_RIGHT) && len < nameMost)
+    {
+        m.name[len] = len > 0 ? m.name[len - 1] : 'a';
+        m.name[len + 1] = 0;
+    }
+    else if(isKey(key, K_LEFTARROW, K_DPAD_LEFT) && len > 0)
+    {
+        m.name[len - 1] = 0;
+    }
+}
+
+void lookKey(const int s, SeatMenuState& m, const int key, const bool back, const bool enter)
+{
+    if(m.nameEdit)
+    {
+        lookNameKey(m, key, back, enter);
+        return;
+    }
+    const int count = lookRowCount();
+    if(back)
+    {
+        m.customize = false;
+        return;
+    }
+    if(isKey(key, K_UPARROW, K_DPAD_UP) || isKey(key, K_DOWNARROW, K_DPAD_DOWN))
+    {
+        m.lookCursor = (m.lookCursor + (isKey(key, K_UPARROW, K_DPAD_UP) ? count - 1 : 1)) % count;
+        m.lookTop = za::max(za::min(m.lookTop, m.lookCursor), m.lookCursor - lookRowsShown + 1);
+        return;
+    }
+    const bool left = isKey(key, K_LEFTARROW, K_DPAD_LEFT);
+    if(!left && !isKey(key, K_RIGHTARROW, K_DPAD_RIGHT) && !enter)
+    {
+        return;
+    }
+    if(m.lookCursor == LookName)
+    {
+        if(enter)
+        {
+            CL_SeatName(s, m.name, sizeof(m.name));
+            m.nameEdit = true;
+        }
+        return;
+    }
+    if(m.lookCursor == count - 1)
+    {
+        if(enter)
+        {
+            lookReset(s); // (seat 1's look again: its name with the seat's number, his colours)
+            char name[32];
+            CL_SeatName(s, name, sizeof(name));
+            Cmd_ExecuteString(va("name \"%s\"\n", name), src_command);
+            setColours(colourOf(true), colourOf(false));
+            lookReset(s); // (those two sends set them as its own: followed again)
+        }
+        return;
+    }
+    lookChange(m, left ? -1 : 1);
+}
+
 void menuKeyDown(const int s, const int key)
 {
     SeatMenuState& m = stateOf(s);
@@ -117,6 +262,11 @@ void menuKeyDown(const int s, const int key)
     if(m.bindings)
     {
         m.bindings = bindsetup::seatKey(key); // (the seat's own bindings; Back returns here)
+        return;
+    }
+    if(m.customize)
+    {
+        lookKey(s, m, key, back, enter); // (splitmenu: the seat's own look)
         return;
     }
     if(m.controls)
@@ -180,6 +330,13 @@ void menuKeyDown(const int s, const int key)
                     m.bindings = bindsetup::openInSeat();
                 }
                 break;
+            case ItemCustomize:
+                if(enter)
+                {
+                    m.customize = true;
+                    m.nameEdit = false;
+                }
+                break;
             case ItemLeave:
                 if(enter)
                 {
@@ -212,12 +369,65 @@ void printCut(const int x, const int y, const char* text, const int chars, const
     white ? M_PrintWhite(x, y, buf) : M_Print(x, y, buf);
 }
 
+// splitmenu: the Customize page (lookKey's rows), as many as fit, the cursor's in view
+void drawLook(const int s, const SeatMenuState& m)
+{
+    M_DrawTextBox(8, 20, 36, 19);
+    M_PrintWhite(24, 30, va("seat %d: customize", s + 1));
+    const int count = lookRowCount();
+    for(int i = 0; i < lookRowsShown && m.lookTop + i < count; i++)
+    {
+        const int row = m.lookTop + i;
+        const int y = 44 + i * 9;
+        char value[32] = "";
+        const char* label = "";
+        if(row == LookName)
+        {
+            label = "Name";
+            if(m.nameEdit)
+            {
+                q_snprintf(value, sizeof(value), "%s%c", m.name, (static_cast<int>(realtime * 4) & 1) ? '_' : ' ');
+            }
+            else
+            {
+                CL_SeatName(s, value, sizeof(value));
+            }
+        }
+        else if(row == LookShirt || row == LookPants)
+        {
+            label = row == LookShirt ? "Shirt Colour" : "Pants Colour";
+            q_snprintf(value, sizeof(value), "%d", colourOf(row == LookShirt));
+        }
+        else if(row == count - 1)
+        {
+            label = "Same As Seat 1";
+        }
+        else
+        {
+            label = menu::seatLookLabel(row - LookFirstSetting);
+            menu::seatLookText(row - LookFirstSetting, value, sizeof(value));
+        }
+        printCut(24, y, label, 21, false);
+        printCut(200, y, value, 13, true);
+        if(row == m.lookCursor)
+        {
+            M_DrawCharacter(14, y, 12 + (static_cast<int>(realtime * 4) & 1));
+        }
+    }
+    M_Print(24, 44 + lookRowsShown * 9 + 2, m.nameEdit ? "d-pad: spell  A: done  B: cancel" : "A, left/right: change  B: back");
+}
+
 void drawMenu(const int s, const SeatMenuState& m)
 {
     GL_SetCanvas(CANVAS_MENU);
     if(m.bindings && bindsetup::seatScreenOpen())
     {
         bindsetup::seatDraw(); // (the seat's current: its own bindings, its pad's picture)
+        return;
+    }
+    if(m.customize)
+    {
+        drawLook(s, m); // (splitmenu)
         return;
     }
     if(m.controls)
@@ -243,23 +453,26 @@ void drawMenu(const int s, const SeatMenuState& m)
         M_Print(168, 172, "B: back");
         return;
     }
-    M_DrawTextBox(64, 48, 24, 11);
+    M_DrawTextBox(64, 48, 24, 12);
     M_PrintWhite(80, 60, va("seat %d", s + 1));
     drawItem(76, "Resume", nullptr, m.cursor == ItemResume);
     drawItem(88, "Look Sensitivity", va("x%.2f", static_cast<double>(m.lookScale)), m.cursor == ItemSens);
     drawItem(100, "Invert Look", m.invertLook ? "on" : "off", m.cursor == ItemInvert);
     drawItem(112, "Controls", nullptr, m.cursor == ItemControls);
     drawItem(124, "Controller Bindings", nullptr, m.cursor == ItemBindings);
-    drawItem(136, "Leave Seat", nullptr, m.cursor == ItemLeave);
+    drawItem(136, "Customize", nullptr, m.cursor == ItemCustomize);
+    drawItem(148, "Leave Seat", nullptr, m.cursor == ItemLeave);
     if(m.confirmLeave)
     {
-        M_PrintWhite(80, 152, "leave? A: yes  B: no");
+        M_PrintWhite(80, 164, "leave? A: yes  B: no");
     }
     else if(VR_SeatMenusPause())
     {
-        M_Print(80, 152, "the game is paused");
+        M_Print(80, 164, "the game is paused");
     }
 }
+
+int lookDraws = 0; // seat-shared: splitmenu: seat menus drawn in the menus' look (vr_seat_look_test)
 
 // The seat whose menu holds the game (for the other tiles' note; -1: seat 1's full menu or none).
 [[nodiscard]] int holdingSeat()
@@ -357,17 +570,23 @@ extern "C" void VR_SeatMenuDraw()
 {
     using namespace qvr::seat;
     const int s = current().index;
+    // splitmenu (item 8): in the menus' look, seat 1's (M_BeginMenuLook: Quake VR: UNLEASHED's red, the text's outline)
     if(s > 0 && seatMenus() && plays(s) && stateOf(s).open)
     {
+        const qboolean was = M_BeginMenuLook();
+        lookDraws++;
         drawMenu(s, stateOf(s));
+        M_EndMenuLook(was);
         return;
     }
     if(VR_SeatMenusPause())
     {
         const int h = holdingSeat();
         const char* line = h > 0 ? va("paused: seat %d's menu", h + 1) : "paused";
+        const qboolean was = M_BeginMenuLook();
         GL_SetCanvas(CANVAS_MENU);
         M_PrintWhite(160 - 4 * static_cast<int>(ZA_STRLEN(line)), 8, line);
+        M_EndMenuLook(was);
     }
 }
 
@@ -1514,6 +1733,326 @@ void padLabelsTestFrame()
     padLabelsStage();
 }
 
+// ---- splitmenu: vr_seat_look_test (Misc/quakevr/seat_look_test.sh) --------------------------------------------------
+// His items 4, 7, 8 and 11 (2026-11-28; SPLITSCREEN.md section 38), coop e1m1, seat 2 joined by mock pad 1:
+//   4  a print the server sends seat 2's player shows in seat 2's tile only, seat 1's in his only, a broadcast in both,
+//      a centre print sent to seat 2 is seat 2's alone;
+//   7  seat 2's menu open: its d-pad moves its menu's cursor and reaches none of its game keys (the flashlight's d-pad up
+//      not held for the game); shut, the same press is the game's;
+//   8  its menu drawn in the menus' look (M_BeginMenuLook: the red);
+//   11 "seat 2 name", "seat 2 color" and its Customize page's Body Build are seat 2's own: its server slot's name and
+//      colours and its avatar calibration's build (as seat 1's client has it) change, seat 1's cvars and slot do not;
+//      the config's seat_look lines carry them (writeconfig seatlook_test), seat 1's lines stay his.
+// A picture of seat 2's Customize page. Verdict "seat_look_test: N passed, M failed".
+namespace
+{
+struct LookTest
+{
+    testkit::Tally tally;
+    bool on = false;
+    int stage = 0;
+    int frames = 0;
+    int wait = 0;
+    char name1[64]{};
+    float colour1 = 0.f;
+    float build1 = 0.f;
+    float build2 = 0.f;
+    int draws = 0;
+} lookTest; // seat-shared: a test's own state
+
+constexpr const char* lookName2 = "Ranger Two";
+constexpr int lookColour2 = 4 * 16 + 11;
+constexpr int calBuildField = 13; // (vr_mpavatar.cpp calFields: "build")
+
+bool kcheck(const bool ok, const char* what)
+{
+    if(lookTest.tally.check(ok, "seat_look_test", what))
+    {
+        Con_Printf("seat_look_test: PASS %s\n", what);
+    }
+    return ok;
+}
+
+void knext(const int wait = 0)
+{
+    lookTest.stage++;
+    lookTest.frames = 0;
+    lookTest.wait = wait;
+}
+
+void kfinish()
+{
+    for(int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; b++)
+    {
+        IN_MockPadButton(seatPad, b, false);
+    }
+    shut(stateOf(1));
+    Cbuf_AddText("seat_look_reset 2\n");
+    if(plays(1))
+    {
+        Cbuf_AddText("seat_leave 2\n");
+    }
+    IN_MockPad(seatPad, false);
+    lookTest.on = false;
+    lookTest.tally.verdict("seat_look_test");
+}
+
+[[nodiscard]] client_t* clientOfSeat(const int s)
+{
+    const edict_t* e = seatPlayer(s);
+    for(int i = 0; e && i < svs.maxclients; i++)
+    {
+        if(svs.clients[i].edict == e)
+        {
+            return &svs.clients[i];
+        }
+    }
+    return nullptr;
+}
+
+[[nodiscard]] bool notifyIn(const int s, const char* text)
+{
+    const Scope in(at(s));
+    return Con_NotifyShown(text);
+}
+
+[[nodiscard]] bool flashKeyIn(const int s)
+{
+    const Scope in(at(s));
+    return flatplay::keyHeld(vr_flat_key_flashlight);
+}
+
+[[nodiscard]] float valueIn(const int s, const cvar_t& var)
+{
+    const Scope in(at(s));
+    return var.value;
+}
+
+[[nodiscard]] int buildRow()
+{
+    for(int i = 0; i < menu::seatLookCount(); i++)
+    {
+        if(menu::seatLookCvar(i) == &vr_body_build)
+        {
+            return LookFirstSetting + i;
+        }
+    }
+    return -1;
+}
+
+void sendPrint(client_t* c, const int svc, const char* text)
+{
+    MSG_WriteByte(&c->message, svc);
+    MSG_WriteString(&c->message, text);
+}
+
+void lookStage()
+{
+    LookTest& t = lookTest;
+    SeatMenuState& m = stateOf(1);
+    switch(t.stage)
+    {
+        case 0:
+            if(!sv.active || !signedOn(0))
+            {
+                return;
+            }
+            q_strlcpy(t.name1, cl_name.string, sizeof(t.name1));
+            t.colour1 = cl_color.value;
+            t.build1 = vr_body_build.value;
+            IN_MockPad(seatPad, true);
+            Cbuf_AddText(va("seat_join %d\n", seatPad));
+            knext();
+            return;
+        case 1:
+        {
+            client_t* c0 = clientOfSeat(0);
+            client_t* c1 = clientOfSeat(1);
+            if(!signedOn(1) || !c0 || !c1 || !c1->spawned) // (spawned: the broadcast reaches it)
+            {
+                return;
+            }
+            sendPrint(c1, svc_print, "seatlook: seat 2 got the cells\n");
+            sendPrint(c0, svc_print, "seatlook: seat 1 got the shells\n");
+            sendPrint(c1, svc_centerprint, "seatlook centre 2");
+            SV_BroadcastPrintf("seatlook: to everyone\n");
+            knext();
+            return;
+        }
+        case 2: // item 4
+            if(!notifyIn(1, "seat 2 got the cells") || !notifyIn(0, "seat 1 got the shells"))
+            {
+                return;
+            }
+            kcheck(!notifyIn(0, "seat 2 got the cells"), "4: seat 2's pickup message shows in seat 2's tile, not seat 1's");
+            kcheck(!notifyIn(1, "seat 1 got the shells"), "4: seat 1's pickup message shows in seat 1's tile, not seat 2's");
+            kcheck(notifyIn(0, "to everyone") && notifyIn(1, "to everyone"),
+                va("4: a broadcast shows in both tiles (seat 1 %d, seat 2 %d)", notifyIn(0, "to everyone") ? 1 : 0,
+                    notifyIn(1, "to everyone") ? 1 : 0));
+            kcheck(ZA_STRSTR(SCR_SeatHudOf(1)->centerstring, "seatlook centre 2") != nullptr &&
+                       ZA_STRSTR(SCR_SeatHudOf(0)->centerstring, "seatlook centre 2") == nullptr,
+                "4: a centre print sent to seat 2 is seat 2's alone");
+            press(seatPad, SDL_CONTROLLER_BUTTON_START);
+            knext(4);
+            return;
+        case 3: // item 7: the menu has the d-pad
+            if(!m.open)
+            {
+                return;
+            }
+            IN_MockPadButton(seatPad, SDL_CONTROLLER_BUTTON_DPAD_UP, true);
+            knext(4);
+            return;
+        case 4:
+            kcheck(Key_SeatOf(1)->down[K_DPAD_UP] && !flashKeyIn(1),
+                "7: seat 2's menu open: its d-pad up held reaches no game key (the flashlight's)");
+            kcheck(m.cursor == ItemLeave, "7: ... and moves its menu's cursor (Resume up to Leave Seat)");
+            IN_MockPadButton(seatPad, SDL_CONTROLLER_BUTTON_DPAD_UP, false);
+            press(seatPad, SDL_CONTROLLER_BUTTON_B);
+            knext(4);
+            return;
+        case 5:
+            kcheck(!m.open, "7: B shuts seat 2's menu");
+            IN_MockPadButton(seatPad, SDL_CONTROLLER_BUTTON_DPAD_UP, true);
+            knext(4);
+            return;
+        case 6:
+            kcheck(flashKeyIn(1), "7: menu shut: seat 2's d-pad up is its game's (the flashlight's key held)");
+            IN_MockPadButton(seatPad, SDL_CONTROLLER_BUTTON_DPAD_UP, false);
+            Cbuf_AddText(va("seat 2 name \"%s\"; seat 2 color %d %d\n", lookName2, lookColour2 >> 4, lookColour2 & 15));
+            press(seatPad, SDL_CONTROLLER_BUTTON_START);
+            knext(4);
+            return;
+        case 7: // item 11 by its Customize page: Body Build one step right
+            if(!m.open)
+            {
+                return;
+            }
+            m.cursor = ItemCustomize; // (the rows between are the menu test's)
+            press(seatPad, SDL_CONTROLLER_BUTTON_A);
+            knext(4);
+            return;
+        case 8:
+            kcheck(m.customize, "11: A on Customize opens seat 2's Customize page");
+            m.lookCursor = buildRow();
+            m.lookTop = za::max(0, m.lookCursor - 3);
+            kcheck(m.lookCursor >= LookFirstSetting, "11: the page has Player Appearance's Body Build");
+            t.draws = lookDraws;
+            press(seatPad, SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+            knext(4);
+            return;
+        case 9:
+            t.build2 = valueIn(1, vr_body_build);
+            kcheck(t.build2 != t.build1 && valueIn(0, vr_body_build) == t.build1,
+                va("11: seat 2's Body Build its own (%.0f), seat 1's as it was (%.0f)", static_cast<double>(t.build2),
+                    static_cast<double>(valueIn(0, vr_body_build))));
+            kcheck(lookDraws > t.draws, "8: seat 2's menu drawn in the menus' look (Quake VR's red)");
+            Cbuf_AddText("screenshot\n");
+            knext(2);
+            return;
+        case 10:
+            shut(m); // (the menu holds coop: the server reads seat 2's commands once it is shut)
+            knext();
+            return;
+        case 11:
+        {
+            const client_t* c0 = clientOfSeat(0);
+            const client_t* c1 = clientOfSeat(1);
+            const mpavatar::Calibration* cal = c1 ? mpavatar::calibrationOf(static_cast<int>(c1 - svs.clients) + 1) : nullptr; // (its player entity: its slot + 1)
+            if(!c0 || !c1 || ZA_STRCMP(c1->name, lookName2) != 0 || c1->colors != lookColour2 || !cal ||
+                static_cast<float>(cal->v[calBuildField]) != t.build2)
+            {
+                return; // (the commands and the calibration on their way)
+            }
+            kcheck(true, "11: seat 2's name, colours and build reached its server slot and seat 1's client");
+            kcheck(!ZA_STRCMP(c0->name, t.name1) && static_cast<float>(c0->colors) == t.colour1,
+                va("11: seat 1's slot keeps his name and colours (%s, %d)", c0->name, c0->colors));
+            kcheck(!ZA_STRCMP(cl_name.string, t.name1) && cl_color.value == t.colour1,
+                "11: seat 1's cvars (his config's) unchanged");
+            {
+                const Scope in(at(1));
+                kcheck(!ZA_STRCMP(cl_name.string, lookName2), "11: in seat 2's scope cl_name is its own");
+            }
+            Cbuf_AddText("writeconfig seatlook_test\n");
+            knext(4);
+            return;
+        }
+        case 12:
+        {
+            char path[MAX_OSPATH];
+            q_snprintf(path, sizeof(path), "%s/seatlook_test.cfg", com_gamedir);
+            FILE* f = Sys_fopen(path, "rb");
+            za::String text;
+            char buf[4096];
+            za::SizeT n = 0;
+            while(f && (n = fread(buf, 1, sizeof(buf), f)) > 0)
+            {
+                text.append(buf, n);
+            }
+            if(f)
+            {
+                fclose(f);
+            }
+            kcheck(ZA_STRSTR(text.cStr(), va("seat_look 2 _cl_name \"%s\"", lookName2)) != nullptr &&
+                       ZA_STRSTR(text.cStr(), "seat_look 2 vr_body_build") != nullptr &&
+                       ZA_STRSTR(text.cStr(), va("seat_look 2 _cl_color \"%d\"", lookColour2)) != nullptr,
+                "11: the config has seat 2's own look (seat_look lines)");
+            kcheck(ZA_STRSTR(text.cStr(), va("_cl_name \"%s\"", t.name1)) != nullptr,
+                "11: ... and seat 1's name as his");
+            // the config's lines read back as a restart's exec does (seat_look), after seat_look_reset
+            lookReset(1);
+            kcheck(!lookOwns(1, &vr_body_build) && !ZA_STRCMP(lookString(1, &cl_name), t.name1),
+                "11: seat_look_reset 2: seat 2 follows seat 1's look again");
+            Cmd_ExecuteString("seat_look 2 vr_body_build 3", src_command);
+            kcheck(lookOwns(1, &vr_body_build) && !ZA_STRCMP(lookString(1, &vr_body_build), "3") &&
+                       valueIn(1, vr_body_build) == 3.f && valueIn(0, vr_body_build) == t.build1,
+                "11: a config's seat_look line gives seat 2 its own value, seat 1's kept");
+            kfinish();
+            return;
+        }
+        default: kfinish(); return;
+    }
+}
+
+void lookTest_f()
+{
+    lookTest = LookTest{};
+    lookTest.on = true;
+    Con_Printf("seat_look_test: started\n");
+}
+} // namespace
+
+void lookTestFrame()
+{
+    LookTest& t = lookTest;
+    if(!t.on)
+    {
+        return;
+    }
+    if(t.wait > 0)
+    {
+        if(--t.wait == 2 && menuTest.releasePad >= 0)
+        {
+            IN_MockPadButton(menuTest.releasePad, menuTest.releaseButton, false);
+            menuTest.releasePad = -1;
+        }
+        return;
+    }
+    if(++t.frames > stageFrames)
+    {
+        for(int s = 0; s < 2; s++)
+        {
+            const Scope in(at(s));
+            Con_Printf("seat_look_test: seat %d's notify lines:\n", s + 1);
+            Cmd_ExecuteString("vr_notify_info", src_command);
+        }
+        kcheck(false, va("timed out (stage %d)", t.stage));
+        kfinish();
+        return;
+    }
+    lookStage();
+}
+
 void registerMenuCommands()
 {
     Cmd_AddCommand("vr_seat_padlabels_test", padLabelsTest_f);
@@ -1523,6 +2062,7 @@ void registerMenuCommands()
     Cmd_AddCommand("seat_menu", menuCommand_f);
     Cmd_AddCommand("vr_seat_menu_test", registerTestCommand_f);
     Cmd_AddCommand("vr_seat_bind_test", bindTest_f);
+    Cmd_AddCommand("vr_seat_look_test", lookTest_f);
 }
 
 } // namespace qvr::seat
