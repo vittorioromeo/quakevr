@@ -110,7 +110,8 @@ void(entity g, entity p) VR_AG_RagFire =
         // with it: the learnt turn above off was worse, the arm then aimed straight at the target and the wrist's 30
         // degrees too few for the gun's own turn in the hand.)
         vector barrel = cvar_hget(cvarh_vr_agrunt_ragfire_wrist) ? fw : '0 0 0';
-        aimed = ragdollaim(g, m + want * vlen(at - m), VR_AG_RF_AIM_HOLD, p.origin, min(1, reach), barrel);
+        // (Lying, its torso and head turn to its target's eyes too: ragfire3, vr_agrunt_ragfire_torso, _head.)
+        aimed = ragdollaim(g, m + want * vlen(at - m), VR_AG_RF_AIM_HOLD, p.origin, min(1, reach), barrel, t.origin + t.view_ofs);
     }
     float c = fw * to;
     float ang = atan2(vlen(to - fw * c), c) * 57.29578;
