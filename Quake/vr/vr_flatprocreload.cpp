@@ -771,7 +771,7 @@ void tracePath()
     if(vr_flat_prl_path.value >= 2.f && (!t.on || t.ending) && pt.shots < 16 && pt.frames++ % 4 == 0)
     {
         Con_Printf("fprl_path: shot %d %s %.2f\n", pt.shots, t.on ? keyName(rl, t.key) : "after", t.on ? t.t : 1.f);
-        Cbuf_AddText("screenshot\n");
+        Cbuf_InsertText("screenshot\n"); // (ahead of a test script's waits, as the trip's impulses)
         pt.shots++;
     }
     if(!t.on && (held || vr_gametime >= pt.until) && (vr_flat_prl_path.value < 2.f || pt.shots >= 16))

@@ -6640,3 +6640,40 @@ His words (kit `scratch/fb1127n/words_1128b.md` item 18; his decision 11-28: mix
 - Open: the Quest A/B (vr_qcexec_time, both cvars); a scene where chasers of an unreachable foe later reach him (a door
   opening mid-chase) to time the reach on/off; exactness of the end polygon could be had by choosing the island's
   polygon by its true distance (closestPointOnPoly over the island: ~0.3 ms an island, not done).
+
+## flatfix4: the pouch still at holster bob 0; procedural reloads straight back to the 2H grip in real play (branch agent/flatfix4, 2026-11-28)
+
+His words 2026-11-28 (kit `scratch/fb1127n/words_1128c.md`) items 1 and 8.
+- **Why the pouch still bobbed (1)**: flatmisc3's sliders scale only the legs' carry of the gear (0.2 / 0.4 units on the
+  pouch). The big motion was the view's bob: the drawn body and hands ride it (`flatplay::bodyRide`, vr_flat_body_bob), the
+  belt gear was drawn where the hands find it, still in the world, so it moved 5.3 units up and down against the drawn body
+  and the screen (measured: `holsterbob: pouchcam`, the pouch off the drawn eye). Other sources checked: the pelvis' place
+  under the head (steady), the pouch's rounds' wobble (driven by the pouch's motion), the body's forward bob
+  (`vr_flat_bob_fwd`, which body, arms and gun ride: ±0.28 forward).
+- **Fix**: `body::drawnGearRide` (vr_body.cpp): the drawn hip holsters, ammo pouch and grenade pouch are moved by the body's
+  ride by the share `vr_flat_holster_bob_h` (across) / `_v` (up and down) leave out: 1 (default): none, as before; 0: all of
+  it, so they stay on the drawn belt and on the screen. Drawn only (vr_view.cpp setupAmmoPouch, setupPouch, the holsters'
+  loop); where the hands find them is unchanged (the drawn hands ride the same amount, so a reaching hand meets the drawn pouch
+  better at 0). The rounds' wobble is driven by the pouch's world motion without the ride. Slider help updated.
+- **Why the detour survived (8)**: reloadstudio2's `freesForGrip` let only the grip's pin take the hand during the return
+  key. In real play the shotgun, super shotgun, nailguns, lightning gun, nail pistol and revolver end on the stance's look
+  (drawn only: `flatsight::lookShare`), and the launchers' pin was still off (a round in the hand: `holdsThing`) as the return
+  started. So the return key's target, "the hand's own pose", was the hang at the body's side, while the look / pin eased in
+  on their own clocks (0.4 s): measured (vr_flat_prl_path) the drawn nailgun hand went from -5.9 to -23 units below the eyes
+  and back. A second cause under it: a key's start is kept off the hand's own pose, which itself eases from where the hand
+  was towards the hang, so even a held key slid 20 units down.
+- **Fix**: vr_flatprocreload.cpp `returnShare` / `lookHolds` / `pinHolds` / `holdPlace`; vr_flatsight.cpp `lookTakes`,
+  `pinTakes`, `pinPoint`. On a real trip's finish key to Rest: a gun the look takes holds the hand where the last frame left
+  it (off the gun hand, in the body's frame: not on the gun's eased turn) and the look comes on in step with the key, so it
+  is drawn straight onto the hotspot; a gun the pin takes goes straight to the grip's point, the pin (and the gun's pull in)
+  on in step, all on at the key's end, so vr_twohand holds it as the trip ends. The lock (Reload Studio) is unchanged.
+- **Debug** (Debug > Flatscreen): Procedural Reload: Print Hand Path (`vr_flat_prl_path`; 2 also screenshots every 4th
+  frame from the reload's end).
+- **Tests**: `flatholsterbob_test.sh` 19/0 (new: the pouch as drawn off the eye, its range over each walk: 0 0 still up and
+  down and across, 0.56 forward from vr_flat_bob_fwd; 0 0 with that 0: 0.000 each way; 0 1 / 1 1: 5.1-5.5 up and down as
+  before). New `flatreloadpath_test.sh <tree> [guns] [strip]` (flatreloadpath_check.py): every gun, one real reload, from
+  the last round in: never off its way back more than 2 units, never more than 5 below both ends, never within 12 of the
+  hang; strips `strip` -> `<tree>/scratch/flatfix4_<gun>.png` (flatreloadpath_strip.py). Matrix `flatprocreload_test.sh
+  matrix-ng / -sg / -rl` (see the report).
+- **Open**: the super shotgun's return dips 3.6 units with its own tilted key (the hand on the gun); the forward bob still
+  moves the pouch 0.56 at slider 0 (it's the body's own: Bob Forward 0 stops it).
