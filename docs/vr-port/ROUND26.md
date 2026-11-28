@@ -7153,6 +7153,16 @@ there too (ragdoll_stagger, ragdoll_ragtest, arena_11). Found on the way: arena_
 humanoid sometimes dies before the check, ~20-50%); the first reload run took 1573 s instead of ~70 s (run_batch.sh's
 agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN.md section 34.
 
+## Splitscreen: teleporters, heights, pouches and lines per seat (branch agent/splitview, 2026-11-29)
+
+His splitscreen round's items 2, 5, 6 and 12 (SPLITSCREEN.md section 36 has the causes). Teleporters: the view through a
+gate is drawn at its targets' origin and read there (vr_stereo.cpp renderPortal, vr_water.cpp PortalUV), its targets at
+the scene targets' size: every seat's tile shows it (seat 2's was smeared stripes). Heights: each seat sends its own
+calibration (vr_mpavatar.cpp: the "last sent" state was seat-shared, seat 2's never went up). Pouches: a local game's
+moves carry the worn gear (vr_move.cpp writeVrMove/readVrMove): the seats' pouches, and the listen host's in network
+multiplayer. Lines: `VR_SeatSeparators` (vr_seatview.cpp) draws a visor-coloured line with a dark band and glow on every
+shared tile edge, sized from the window; `scr_splitlines` (archived, 1). Test: `vr_seat_view_test`
+(Misc/quakevr/seat_view_test.sh) 28/0; its gate checks fail on the old code.
 ## flashbeam: the other players' lit torches' visible beams, in splitscreen, online and alone (branch agent/flashbeam, 2026-11-29)
 
 His item 13 (words 2026-11-28 night): a volumetric flashlight beam so others see whose torch is on and where its light

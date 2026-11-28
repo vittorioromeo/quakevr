@@ -1589,3 +1589,50 @@ both lit, each shows the other's.
 
 1. Splitscreen as before; seat 2 presses d-pad right (torch on) and looks about: your tile shows its beam from his head.
 2. F in seat 1: his tile shows yours. Flashlight > Visible Beams: Yours Only hides the other's.
+
+## 36. Splitview (2026-11-29): his test round's drawing items 2, 5, 6 and 12
+
+His words (2026-11-28, items of his splitscreen round): "2. Teleporters are only correctly rendered for the first player,
+the other player sees a blank or corrupted texture." "5. The second player's height seems to not match the first
+player's, and their feet are slightly floating above the ground." "6. Only the ammo pouch of the current player is
+rendered". "12. A visor-styled line separating the various sub-screens in the layout would be nice".
+
+### How to try it (for him)
+
+1. Two pads, Multiplayer > Splitscreen, coop, start on `vrteleporters` (or any map with teleporters: e1m1's exit).
+2. **Teleporters**: both players look at a gate: each tile shows the room beyond it (seat 2's was smeared stripes).
+3. **Heights and pouches**: stand side by side and look at each other: the other player's body is as tall as you see
+   your own copy in his tile, feet on the floor; his ammo pouch hangs on his belly. In network multiplayer the host's
+   pouch (and his gadget and sheaths) now shows to the guests too (it never did).
+4. **The lines**: a thin visor-green line with a dark band and a soft glow between the tiles, in every layout
+   (side by side, stacked, one wide on top, grid). `scr_splitlines 0` hides them.
+
+### What changed
+
+- **Item 2, cause**: a teleporter's view (vr_stereo.cpp `renderPortal`) was rendered with the camera's `glx`/`gly`, a seat
+  tile's place in the window, into targets made at the tile's size: seat 2's view landed off its target (its right or
+  lower part), and the gate's pixels (`PortalUV`, vr_water.cpp) read the clamped edge: stripes. **Fix**: the view is
+  drawn at its targets' origin (`glx = gly = 0` around its `R_RenderView`), `PortalUV` no longer adds `glx`/`gly`, and
+  the targets are made at the scene targets' size (`SCR_SceneTargetSize`: the window's during a seat's pass, as
+  `R_WarpScaleView` reads them; tiles of other sizes share them). In a headset nothing changes (glx is 0) except
+  `vr_eye_rect_place`'s direct form, which had the same mismatch.
+- **Item 5, cause**: the calibration's "last sent" state (vr_mpavatar.cpp `CalState`) was seat-shared: seat 1's send
+  stopped seat 2's, so the server never had seat 2's calibration and every client drew him at the defaults (another
+  height and world scale: his feet off the floor). **Fix**: the sent state is the seat's own (`Copies::lastSent`,
+  `sent`, `nextSend`, the `MpAvatars` part).
+- **Item 6, cause**: a local game's moves (`writeVrMove` / `readVrMove`, the loopback's format) never carried the worn
+  gear (`VrDrawnGear`: the ammo pouch, gadget, straps, sheaths); only remote clients' netmove did. So in splitscreen no
+  seat's pouch reached the others, and in network multiplayer the listen host's never did. **Fix**: the local move
+  writes and reads the gear (`writeDrawnGear` / `readDrawnGear`, as the server's avatar message does).
+- **Item 12**: `VR_SeatSeparators` (new vr_seatview.cpp), from `SCR_UpdateScreen` after the tiles, before the shared
+  2D: every edge two tiles share (each tile's right and bottom edges inside the window) gets the visor's colours
+  (`gadget::visorColors`: the line on the face colour, a two-step glow of the line's colour), its core
+  `max(2, window height / 360)` pixels. `scr_splitlines` (archived, 1). Not on the join screen (its rows are the
+  split_join test's): console only for now.
+- **Test**: `vr_seat_view_test` (`Misc/quakevr/seat_view_test.sh`; coop on vrteleporters): seat 2 joins; each seat's
+  client has the other's calibration (his own settings'), draws the other at one eye height, receives and draws his
+  ammo pouch (and the server's moves carry both players' gear); seat 1 before a gate, then seat 2 in the same place
+  while seat 1 stands before another gate: both see a gate, seat 2's picture is seat 1's (correlation, block
+  difference) and not smeared (the rows' detail: 3.9 against seat 1's 3.8; the old code 0.6); the four layouts: their
+  shared edges lined (1, 1, 2, 4) and the line's pixel read back in the visor's line colour; screenshots of the gate
+  from each seat and of each layout (scratch/splitview_shots.png). 28/0; on the original code the gate checks fail.

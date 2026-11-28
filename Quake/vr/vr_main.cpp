@@ -2540,6 +2540,7 @@ extern "C" void VR_Init()
     seat::registerCommands();      // vr_seat_test (splitscreen seats: two seats' state kept apart)
     seat::registerPlayCommands();  // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
     seat::registerRenderCommands(); // vr_seat_render_test (each seat drawn in its tile)
+    seat::registerViewCommands(); // vr_seat_view_test (splitview: what each seat draws of the others)
     seat::registerMenuCommands();   // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerJoinCommands();   // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);

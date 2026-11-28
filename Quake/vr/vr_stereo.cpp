@@ -1049,7 +1049,15 @@ void renderPortal(const ViewSize& size, int depth)
     r_refdef.scale = za::clamp(savedView.scale * portals::scaleAt(depth), 1, za::max(vid.maxscale, 1));
     const int layer = portals::layer(depth);
     portals::beginView(depth);
+    // splitview (his item 2, 2026-11-28): the view drawn at its targets' origin, whatever part of the window or eye image
+    // the camera's own view is drawn to (glx, gly: a splitscreen seat's tile, vr_eye_rect_place's part): the blit below
+    // and the gate's pixels (VR_PortalFrameData's PortalUV, vr_water.cpp) read it there. A seat's tile off the window's
+    // corner drew it outside its target: the teleporters blank or smeared for every seat but the first.
+    const int savedGlx = glx, savedGly = gly;
+    glx = gly = 0;
     R_RenderView(); // the caller already set up this camera and its entities
+    glx = savedGlx;
+    gly = savedGly;
     foveated::endScene();
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, target.scene.fb.composite.fbo);
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, target.fbo);
@@ -1550,7 +1558,11 @@ using namespace qvr;
 // Each view prepares its own portal; R_RenderView directly avoids recursion and a second entity setup.
 extern "C" void VR_RenderPortalForView()
 {
-    stereo::renderPortals(stereo::viewSize(), 0);
+    // splitview: the views' targets made at the size the scene targets are (SCR_SceneTargetSize: the window's in a
+    // splitscreen seat's pass, as R_WarpScaleView reads them; else vid's, as viewSize), so tiles of other sizes share them
+    stereo::ViewSize size = stereo::viewSize();
+    SCR_SceneTargetSize(&size.allocatedWidth, &size.allocatedHeight);
+    stereo::renderPortals(size, 0);
 }
 
 // The flat screen's one view (SCR_UpdateScreen when VR_RenderView drew no eyes: flatscreen play, vr_enabled 0) set up as
