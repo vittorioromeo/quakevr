@@ -2372,6 +2372,205 @@ void aimWrist(const State& s, const Parts& p, za::Array<glm::quat, ragdoll::maxB
     spin[h] *= 1.f - w;
 }
 
+// ---- An armed one's torso and head turned to its target as it aims lying (ragfire3; his words 2026-11-28) ----
+// "When the grunt is down on his back, make him raise the torso a bit and look at the player. When the grunt is down on
+// his sides, also make him move the torso and neck a bit so that he can face the player." Every armed humanoid's rig:
+// the bones from its pelvis up to its head (its spine and chest: the torso; above its chest: its neck and head). While
+// it aims lying (Aim on, its pelvis flat: none upright, staggering), its torso bends (on its back: a crunch, its chest
+// up off the floor; on its front: an arch) and twists towards its target by at most vr_agrunt_ragfire_lift, shared over
+// its spine's bones, at vr_agrunt_ragfire_torso's strength (a struggling body: it sags, gravity wins some), and its neck
+// and head turn the rest of the way to look at it (each from its parent as it is now: half the neck, all the rest the
+// head), at vr_agrunt_ragfire_head's; the joints' ranges clamp it (driveJoints). Eased with the aim: it relaxes as the
+// aim does. Not held (a struggle's own torso and look lead), not swimming.
+constexpr float bodyFlatFrom = 0.85f; // its pelvis's up axis's height (world z of a unit): under this it starts to count as lying
+constexpr float bodyFlatTo = 0.55f;   // ... under this it lies (full weight)
+constexpr float aimBodyDrive = 2.f;   // the torso's springs' and motors' cap times this (as the aimed arm's: aimArmDrive)
+constexpr float bodyProneFrom = 0.35f; // its pelvis's front's depth (minus world z of a unit): over this its torso's turn fades
+constexpr float bodyProneTo = 0.7f;    // ... gone (on its front: its head alone)
+constexpr float bodySpinRate = 4.f;  // 1/s: its joints' motors' speed towards their targets, per radian off
+constexpr float bodySpinMost = 3.f;  // rad/s: ... at most
+constexpr int bodyChainMost = 8;
+
+// A way `d` (in a bone's rest axes: x its front, y its left, z up its spine) as the turn that brings its front onto it:
+// {bend (rad, about y: + forward, - back), twist (rad, about z: + to its left)}, the turn angleAxis(bend, y) *
+// angleAxis(twist, z). What is behind its front: less than a right angle's bend, none straight behind it (softened by
+// bendSoft: no flip between a bend and an arch as it passes behind); `prone` (it lies on its front): never a bend forward
+// (its face into the floor).
+constexpr float bendSoft = 0.3f;
+[[nodiscard]] glm::vec2 bendTwistTo(const glm::vec3& d, bool prone)
+{
+    const float len = glm::length(d);
+    if(len < 1e-4f)
+    {
+        return glm::vec2{0.f};
+    }
+    const glm::vec3 u = d / len;
+    float bend = za::atan2(-u.z, za::max(u.x, 0.f) + bendSoft);
+    bend = prone ? za::min(bend, 0.f) : bend;
+    const float twist = za::atan2(u.y, za::sqrt(u.x * u.x + u.z * u.z));
+    return glm::vec2{bend, twist};
+}
+
+[[nodiscard]] glm::quat bendTwist(float bend, float twist)
+{
+    return glm::angleAxis(bend, glm::vec3{0.f, 1.f, 0.f}) * glm::angleAxis(twist, glm::vec3{0.f, 0.f, 1.f});
+}
+
+// Bone `b`'s turn `q` (in its parent's rest space) kept within its joint's range as driveJoints clamps its target (a
+// ball's cone and twist): what its spring will go to, the motor driven there too (aimBody's turnTo: driven past it, the
+// motor fought the spring at its cap). A hinge's as it is.
+[[nodiscard]] glm::quat withinJoint(const State& s, const Parts& p, int b, const glm::quat& q)
+{
+    const ragdoll::Bone& bone = p.rig->bones[b];
+    if(bone.joint != ragdoll::Joint::Ball)
+    {
+        return q;
+    }
+    const auto i = static_cast<za::SizeT>(b);
+    const glm::quat j = ragpose::clampSwingTwist(ragpose::toJoint(bone, q), s.lower[i] * 0.95f, s.upper[i] * 0.95f);
+    return glm::normalize(ragpose::jointFrameA(bone) * j * glm::inverse(ragpose::jointFrameB(bone)));
+}
+
+void aimBody(State& s, const Parts& p, za::Array<glm::quat, ragdoll::maxBones>& target,
+    za::Array<glm::vec3, ragdoll::maxBones>& spin)
+{
+    Aim& a = s.aim;
+    a.bodyWeight = a.torsoWeight = 0.f;
+    a.bodyBones = a.neckBones = 0u;
+    const float torsoK = za::clamp(vr_agrunt_ragfire_torso.value, 0.f, 1.f);
+    const float headK = za::clamp(vr_agrunt_ragfire_head.value, 0.f, 1.f);
+    const int head = p.rig->head;
+    // (Lying: limp on the floor or its fall's; never a stagger's or a get-up's balance, a climb, a swim, a death.)
+    if(!a.on || a.weight <= 0.f || s.struggle.on || (s.mode != Mode::Limp && s.mode != Mode::Falling) || head <= 0 ||
+        head >= p.count || cut(p, head) || (torsoK <= 0.f && headK <= 0.f))
+    {
+        return;
+    }
+    const float upZ = za::abs((bodyRot(p, 0) * glm::vec3{0.f, 0.f, 1.f}).z);
+    const float flat = 1.f - smooth01((upZ - bodyFlatTo) / (bodyFlatFrom - bodyFlatTo));
+    const float w = za::clamp(a.weight, 0.f, 1.f) * flat;
+    if(w < 0.01f)
+    {
+        return;
+    }
+    const glm::vec3 look = glm::length(a.look) > 1e-3f ? a.look : a.target;
+    // Its joint's motor driven towards its target (measured: left at rest, the motor held each joint still at its cap
+    // against its spring, Box3D's spring soft, and gravity won: its chest never left the floor at any strength); the
+    // motor's cap (its strength, driveJoints) limits it: a body that struggles, not a crane.
+    const auto turnTo = [&](int b, float weight) {
+        const auto bi = static_cast<za::SizeT>(b);
+        const glm::quat rel = glm::normalize(glm::inverse(bodyRot(p, p.rig->bones[b].parent)) * bodyRot(p, b));
+        glm::vec3 v = ragpose::rotationVector(target[bi] * glm::inverse(rel)) * bodySpinRate;
+        const float speed = glm::length(v);
+        v = speed > bodySpinMost ? v * (bodySpinMost / speed) : v;
+        spin[bi] = glm::mix(spin[bi], v, weight);
+    };
+    // Its chain, head first, down to (not) its pelvis; its chest's place in it (its torso from there down).
+    za::Array<int, bodyChainMost> chain{};
+    int n = 0, chestAt = -1;
+    const int chest = chestOf(p);
+    for(int b = head; b > 0 && n < bodyChainMost; b = p.rig->bones[b].parent)
+    {
+        chestAt = b == chest ? n : chestAt;
+        chain[static_cast<za::SizeT>(n++)] = b;
+    }
+    const int neckEnd = chestAt >= 0 ? chestAt : 1; // (chain[0..neckEnd): the neck and head; the rest the torso)
+    // The torso: its bend and twist towards the target from its pelvis, at most vr_agrunt_ragfire_lift, shared out.
+    const float most = glm::radians(za::clamp(vr_agrunt_ragfire_lift.value, 0.f, 90.f));
+    const glm::vec3 chestMid = glmv(b3Body_GetWorldCenter(p.body[chest]));
+    const float frontZ = (bodyRot(p, 0) * glm::vec3{1.f, 0.f, 0.f}).z; // (its pelvis's front: down on its front)
+    const bool prone = frontZ < -0.5f;
+    const glm::vec2 bt = bendTwistTo(glm::inverse(bodyRot(p, 0)) * (look - chestMid), prone);
+    int torsoBones = 0;
+    for(int i = neckEnd; i < n; i++)
+    {
+        torsoBones += drivable(s, p, chain[static_cast<za::SizeT>(i)]) ? 1 : 0;
+    }
+    // (On its front its torso lies still, its head alone lifts: measured, its torso's arch and twist there took its gun
+    // arm, under it or behind it, further off its target: a staggered grunt's 70 degrees to 130.)
+    const float torsoW = w * (1.f - smooth01((-frontZ - bodyProneFrom) / (bodyProneTo - bodyProneFrom)));
+    a.torsoWeight = 0.f;
+    if(torsoK > 0.f && torsoBones > 0 && torsoW >= 0.01f)
+    {
+        a.torsoWeight = torsoW;
+        // (From its pelvis up: each bone its share of what is left, within its joint's range, the rest to the next: the
+        // grunt's chest's cone sits forward of its rest, its bend there a few degrees.)
+        glm::vec2 left{za::clamp(bt.x, -most, most), za::clamp(bt.y, -most, most)};
+        int bonesLeft = torsoBones;
+        for(int i = n - 1; i >= neckEnd; i--)
+        {
+            const int b = chain[static_cast<za::SizeT>(i)];
+            if(!drivable(s, p, b))
+            {
+                continue;
+            }
+            const glm::vec2 want = left / static_cast<float>(za::max(bonesLeft--, 1));
+            const glm::quat q = withinJoint(s, p, b, bendTwist(want.x, want.y));
+            const glm::vec3 f = q * glm::vec3{1.f, 0.f, 0.f};
+            left -= glm::vec2{za::atan2(-f.z, f.x), za::atan2(f.y, glm::length(glm::vec2{f.x, f.z}))};
+            const auto bi = static_cast<za::SizeT>(b);
+            target[bi] = glm::normalize(glm::slerp(target[bi], ragpose::nearTo(q, target[bi]), torsoW));
+            turnTo(b, torsoW);
+            a.bodyBones |= 1u << b;
+        }
+    }
+    // The neck and head: each turned from its parent as it is now towards the target (the neck half the way, the head
+    // the rest), the joints' ranges clamping them.
+    for(int i = neckEnd - 1; i >= 0 && headK > 0.f; i--)
+    {
+        const int b = chain[static_cast<za::SizeT>(i)];
+        if(!drivable(s, p, b))
+        {
+            continue;
+        }
+        const ragdoll::Bone& bone = p.rig->bones[b];
+        const glm::vec2 lt =
+            bendTwistTo(glm::inverse(bodyRot(p, bone.parent)) * (look - worldPoint(p, b, bone.pivot)), prone);
+        const float part = i == 0 ? 1.f : 0.5f;
+        const auto bi = static_cast<za::SizeT>(b);
+        const glm::quat q = withinJoint(s, p, b, bendTwist(lt.x * part, lt.y * part));
+        target[bi] = glm::normalize(glm::slerp(target[bi], ragpose::nearTo(q, target[bi]), w));
+        turnTo(b, w);
+        a.bodyBones |= 1u << b;
+        a.neckBones |= 1u << b;
+    }
+    a.bodyWeight = w;
+    if(vr_debug_ragdoll.value >= 2.f)
+    {
+        const glm::vec3 face = bodyRot(p, head) * glm::vec3{1.f, 0.f, 0.f};
+        const glm::vec3 to = look - glmv(b3Body_GetWorldCenter(p.body[head]));
+        const float off = glm::length(to) > 1e-3f
+                              ? glm::degrees(za::acos(za::clamp(glm::dot(face, glm::normalize(to)), -1.f, 1.f)))
+                              : 0.f;
+        Con_Printf("ragbody: flat %.2f weight %.2f, its torso's bend %.0f twist %.0f deg wanted (%d bones), its face %.0f deg "
+                   "off its target\n",
+            flat, w, glm::degrees(bt.x), glm::degrees(bt.y), torsoBones, off);
+        // (3: each bone's turn from its parent now against its target (deg off), its strength.)
+        for(int i = 0; i < n && vr_debug_ragdoll.value >= 3.f; i++)
+        {
+            const int b = chain[static_cast<za::SizeT>(i)];
+            const auto bi = static_cast<za::SizeT>(b);
+            const glm::quat rel = glm::inverse(bodyRot(p, p.rig->bones[b].parent)) * bodyRot(p, b);
+            const float offT = glm::degrees(2.f * za::acos(za::clamp(za::abs(glm::dot(rel, target[bi])), 0.f, 1.f)));
+            const glm::vec3 f = rel * glm::vec3{1.f, 0.f, 0.f};
+            Con_Printf("ragbody2: %s now bend %.0f twist %.0f, target %.0f deg off, strength %.2f\n", p.rig->bones[b].name,
+                glm::degrees(za::atan2(-f.z, f.x)), glm::degrees(za::atan2(f.y, f.x)), offT, s.strength[bi]);
+            const b3JointId j = s.joint[bi];
+            if(p.rig->bones[b].joint == ragdoll::Joint::Ball && B3_IS_NON_NULL(j) && b3Joint_IsValid(j))
+            {
+                const b3Quat tq = b3SphericalJoint_GetTargetRotation(j);
+                Con_Printf("ragbody3: %s cone %.0f limit %.0f twist %.0f (%.0f..%.0f) target %.0f, motor %.1f of %.1f, spring %.1f Hz\n",
+                    p.rig->bones[b].name, glm::degrees(b3SphericalJoint_GetConeAngle(j)),
+                    glm::degrees(b3SphericalJoint_GetConeLimit(j)), glm::degrees(b3SphericalJoint_GetTwistAngle(j)),
+                    glm::degrees(b3SphericalJoint_GetLowerTwistLimit(j)), glm::degrees(b3SphericalJoint_GetUpperTwistLimit(j)),
+                    glm::degrees(2.f * za::acos(za::clamp(za::abs(tq.s), 0.f, 1.f))),
+                    glm::length(glmv(b3SphericalJoint_GetMotorTorque(j))), b3SphericalJoint_GetMaxMotorTorque(j),
+                    b3SphericalJoint_GetSpringHertz(j));
+            }
+        }
+    }
+}
+
 // A living one's fall (drive(): a shove's knockdown, a stagger gone over, a throw; fallFrame's arms bracing): another
 // monster near a hand as it goes, the first second (by vr_ragdoll_active_grab's chance, rolled once a fall): it grabs at
 // it (fallFrame takes that arm's reach from its hand), held a moment, let go once it lands. Its hands' other holds let go
@@ -3583,7 +3782,7 @@ void weaken(State& s, float keep)
 }
 
 void aim(State& s, const glm::vec3& target, const glm::vec3& grip, double now, float hold, float strength,
-    const glm::vec3& barrel)
+    const glm::vec3& barrel, const glm::vec3& look)
 {
     Aim& a = s.aim;
     if(!a.on)
@@ -3598,6 +3797,7 @@ void aim(State& s, const glm::vec3& target, const glm::vec3& grip, double now, f
     a.grip = grip;
     a.strength = strength;
     a.barrel = glm::length(barrel) > 1e-3f ? glm::normalize(barrel) : glm::vec3{0.f};
+    a.look = look;
 }
 
 void guard(State& s, const glm::vec3& threat, double now, float hold)
@@ -3810,6 +4010,8 @@ void driveReaches(DriveWork& w, State& s, const Parts& p, const Context& c)
     }
     // Its shoulders' reach (a struggle's hands over its head), before the targets are clamped to the joints' ranges.
     w.wideArms = shoulderReach(s, p, c.dt);
+    // An armed one aiming lying: its torso and head turned to its target, over whatever leads them (ragfire3).
+    aimBody(s, p, s.target, spin);
 }
 
 // The strengths, and the joints set.
@@ -3850,6 +4052,12 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
         {
             k = za::max(k, za::clamp(s.aim.strength, 0.f, 1.f) * za::min(1.f, s.aim.weight * 2.f)); // (its wrist, aimWrist)
         }
+        if((s.aim.bodyBones & (1u << b)) != 0u) // (its torso, neck and head turned to its target lying, aimBody)
+        {
+            const bool neck = (s.aim.neckBones & (1u << b)) != 0u;
+            const float bk = neck ? vr_agrunt_ragfire_head.value : vr_agrunt_ragfire_torso.value;
+            k = za::max(k, za::clamp(bk, 0.f, 1.f) * za::min(1.f, (neck ? s.aim.bodyWeight : s.aim.torsoWeight) * 2.f));
+        }
         // (A landed fall's joint the concussed stirring moves is its: measured, the fading drive held it to a tenth.)
         k = (s.yield & (1u << b)) != 0u ? 0.f : za::clamp(k * global * s.partScale[i], 0.f, 3.f);
         const float was = s.strength[i];
@@ -3874,8 +4082,15 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
                            (b == s.chain[static_cast<za::SizeT>(s.aim.arm)][0] ||
                                b == s.chain[static_cast<za::SizeT>(s.aim.arm)][1] || b == s.aim.hand);
         armDrive = aimed ? za::max(armDrive, aimArmDrive) : armDrive;
+        // (Its torso, neck and head turned to its target lying, ragfire3: its spine lifts its chest off the floor and its
+        // neck its head the same way (measured at 1: the enforcer's neck's motor at its cap, its head left on the floor).
+        // Eased with its weight: none of it while it stands.)
+        const bool lifts = (s.aim.bodyBones & (1u << b)) != 0u;
+        const float bodyW = (s.aim.neckBones & (1u << b)) != 0u ? s.aim.bodyWeight : s.aim.torsoWeight;
+        const float liftDrive = lifts ? 1.f + (aimBodyDrive - 1.f) * za::clamp(bodyW, 0.f, 1.f) : 1.f;
+        armDrive = za::max(armDrive, liftDrive);
         const float hertz = za::min(hertzAt1 * gg.hertz * za::sqrt(k) * armDrive, maxHertz * armDrive);
-        const float most = s.friction + k * s.cap[i] * torque * gg.torque * (aimed ? aimArmDrive : 1.f);
+        const float most = s.friction + k * s.cap[i] * torque * gg.torque * (aimed ? aimArmDrive : liftDrive);
         const float jointDamping = damping * gg.damping;
         if(bone.joint == ragdoll::Joint::Ball)
         {
