@@ -338,6 +338,7 @@
         row(opt::vr_flat_reload),
         row(opt::vr_flat_autoreload),
         row(opt::vr_flat_proc_reload),
+        row(opt::vr_flat_dual_reload),
         row(opt::vr_flat_holsters),
         row(opt::vr_flat_holster_menu_mode),
         row(opt::vr_flat_holster_menu_timescale),

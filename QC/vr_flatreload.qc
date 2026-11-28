@@ -454,6 +454,7 @@ void(float xHand, float xDone) VR_FlatReload_Stop =
 .entity vr_fprl_inst;  // the gun's record (another: cancelled)
 .float vr_fprl_closeh; // a super shotgun left open and loaded by a procedural reload: its hand + 1 (0 none), to close
 .float vr_fprl_closeat; // (by the client's close key, impulse 108; by itself at this time if that never comes)
+.float vr_fprl_end;    // how the last one ended: 1 done (full, the reserve out), 2 cancelled (dualreload: VR_FlatDual_Frame)
 
 float VR_FLATRL_PROC_ON = 64; // .vr_flatrl: the procedural reload is on for this player (the pouch shown, flat-screen)
 
@@ -483,15 +484,20 @@ float(entity p, entity xBox) VR_FlatReload_ProcHolds =
 
 // Whether the gun in `xHand` of self reloads procedurally now: the option on, the shotgun held by its handle in that hand,
 // the other empty (nothing in it, not climbing), not stuck by its bayonet, and it can take rounds (VR_FlatReload_Can).
-float(float xHand) VR_FlatReload_ProcWanted =
+// Whether the gun in `xHand` of self is one the procedural reload has keys for (whatever the other hand holds).
+float(float xHand) VR_FlatReload_ProcKind =
 {
     // (reloadsys: the shotgun and the super shotgun, the one that breaks open in flat-screen play: vr_flat_ssg_break;
     // reloadmags: the magazine guns, VR_Reload_UsesMag: the nailguns, the thunderbolt and its plasma look, the nail pistol;
     // reloadmuzzle: the launchers loaded at the muzzle, vr_reload_front, and the heavy revolver's cylinder)
     float w = VRGetEntWeapon(self, xHand);
-    float kind = w == WID_SHOTGUN || VR_Reload_UsesMag(w) || (w == WID_SUPER_SHOTGUN && VR_FlatReload_SsgBreaks(self, xHand)) ||
-                 VR_Reload_IsFront(w) || (w == WID_REVOLVER && VRGetEntWeaponInst(self, xHand) != world);
-    if(!cvar_hget(cvarh_vr_flat_proc_reload) || !kind || !VR_FlatReload_Can(xHand))
+    return w == WID_SHOTGUN || VR_Reload_UsesMag(w) || (w == WID_SUPER_SHOTGUN && VR_FlatReload_SsgBreaks(self, xHand)) ||
+           VR_Reload_IsFront(w) || (w == WID_REVOLVER && VRGetEntWeaponInst(self, xHand) != world);
+};
+
+float(float xHand) VR_FlatReload_ProcWanted =
+{
+    if(!cvar_hget(cvarh_vr_flat_proc_reload) || !VR_FlatReload_ProcKind(xHand) || !VR_FlatReload_Can(xHand))
     {
         return FALSE;
     }
@@ -550,6 +556,7 @@ void(float xHand, float xDone, string xWhy) VR_FlatReload_ProcStop =
     }
     VR_FlatReload_ProcPutBack(xHand, xWhy);
     self.vr_flatrl = self.vr_flatrl - (self.vr_flatrl & VR_FlatReload_ProcBit(xHand));
+    self.vr_fprl_end = xDone ? 1 : 2;
     // A super shotgun left open with shells in: shut by the client's close key (the end's flick, impulse 108), by itself a
     // second later if that never comes (VR_FlatReload_CloseDueFrame).
     // (reloadmuzzle: so too the revolver left swung out with rounds in.)
@@ -790,9 +797,16 @@ void(float xHand) VR_FlatReload_ProcFrame =
     }
 };
 
-// R or the empty clip: the procedural reload where it applies (VR_FlatReload_ProcWanted), else the timed trip.
+// R or the empty clip: the procedural reload where it applies (VR_FlatReload_ProcWanted), else the timed trip. A gun in each
+// hand: the dual reload (dualreload, vr_flatdualreload.qc: one gun holstered, the free hand reloads the other) where it
+// applies; it swallows the call while it runs, and refuses (a word, a knock) with no holster free.
+float(float xAuto, string xWhy) VR_FlatDual_Try; // (vr_flatdualreload.qc)
 void(float xHand, string xWhy) VR_FlatReload_Begin =
 {
+    if(VR_FlatDual_Try(strstrofs(xWhy, "auto", 0) == 0, xWhy))
+    {
+        return;
+    }
     if(VR_FlatReload_ProcWanted(xHand))
     {
         VR_FlatReload_ProcStart(xHand, xWhy);

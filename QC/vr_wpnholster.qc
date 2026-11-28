@@ -88,6 +88,7 @@ void(float xHolster, float v) setHolsterWeaponFlags =
 }
 
 void(float xHand) VR_FlatReload_HandFrame; // (vr_flatreload.qc)
+void() VR_FlatDual_Frame; // (vr_flatdualreload.qc)
 void() VR_FlatGrenade_Frame; // (vr_flatgrenade.qc)
 void() VR_FlatThrow_Frame; // (vr_flatgrenade.qc: the throw/drop key)
 void() VR_FlatGrab_Frame;  // (vr_flatgrab.qc: the Grab / Pull key)
@@ -1948,6 +1949,7 @@ void() W_Frame =
     VR_Reload_HandFrame(cVR_OffHand);
     VR_RevGrip_HandFrame(cVR_MainHand); // a sword's or dagger's eject button flips its grip, blade down (vr_revgrip.qc)
     VR_RevGrip_HandFrame(cVR_OffHand);
+    VR_FlatDual_Frame(); // flat-screen play's dual reload: one gun holstered while the free hand reloads the other (vr_flatdualreload.qc)
     VR_FlatReload_HandFrame(cVR_MainHand); // flat-screen play's reload: R, the empty clip, the trip to the hip (vr_flatreload.qc)
     VR_FlatReload_HandFrame(cVR_OffHand);
     VR_FlatGrenade_Frame(); // flat-screen play's quick grenade: G, the pouch, the arming, the wind-up and the throw (vr_flatgrenade.qc)
