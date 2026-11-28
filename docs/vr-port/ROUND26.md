@@ -6668,3 +6668,37 @@ and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` p
 - Speed (PC, no LTO, low-impact runs beside his game; before next's combined instructions): QuakeC's time a frame with
   builtins, 0/1 interleaved: hip1m1 fight 2.00 -> 1.76 ms (x1.13), combat_48 2.13 -> 1.86 ms (x1.15). Quest not
   measured. The readable pass (QC_TO_CPP.md section 5) is where more comes from.
+
+## qc2cpp3: the C++ QuakeC proven over saveload and the suite, timed against the fused VM, built for the Quest (branch agent/qc2cpp3, 2026-11-28)
+
+Follows "qc2cpp" (docs/vr-port/QC_TO_CPP.md section 4 holds the state).
+- **saveload / stl_light:** the client's own light reading (stealth.lightAt, sent in the VR move for `clientlight`)
+  was taken 0.1 s after the previous one, so the first reading after a load (on whichever frame the signon ends) set
+  the phase of every later one. Traced per reading (cl.time, server time, render frame, value) in 26 runs, 13 per mode,
+  8 as low-impact runs (below-normal priority, 2 CPUs, small mock eyes): all identical frame for frame, so the earlier
+  2-of-3 failures did not come back; the phase was the one frame-timing dependency found. Readings are now on cl.time's
+  tenth-second grid (the light styles' steps), so a signon a frame later changes at most the first one. stl_light stays
+  in the hash. qc_cpp_compare: e1m1, combat_48, hip1m1, arena_wave6, bots_dm4, saveload all equal (6/6), saveload 4/4
+  since, `--control` 2/2. The stealth suite (stealth_tests.sh, 81 checks) passes in both modes.
+- **Suite in C++** (`QVR_QC_CPP_RUN`, run_baseline, 2 lanes): the 45 cases the 39-minute run reached (suite, scripts,
+  console, agrunt, incl. stealth 81/0) give the same verdicts and counts with vr_qc_cpp 0 and 1; the failures are the
+  same in both (ragdoll_stagger 53/4, reload_front 31/3, reload_pouchgren 11/4, scenario_check 0/1: not the C++'s).
+  The other ~296 cases were not run (the whole set is hours at 2 lanes).
+- **vr_qcexec_stats** under vr_qc_cpp 1 counted nothing (the C++ ran instead of the counting loop): while it counts,
+  the server's QuakeC now runs in the interpreter's counting loop ("start" says so). vr_qcexec_time, vr_qcprofile /
+  profile_qc and `profile` already measure the C++ itself (it calls the interpreter's entry, exit and builtin hooks).
+- **vr_qc_cpp_info** crashed when it made the first binding check (straight after `vr_qc_cpp 1`, before any QuakeC
+  ran: no VM current for PR_GetString); the check now makes the server's VM current (progs::ServerVm).
+- **The Quest:** CMake option QVR_QC_CPP (Quake/vr/vr.cmake) compiles build/qccpp's files (qc_sources.txt) into
+  libquakevr.so; `QVR_QC_CPP=1 Android/release_apk.sh build` after a PC `QVR_QC_CPP=1` build (same progs.dat).
+- **Speed** against next's fused VM (`vr_qcexec_fuse 1`), QuakeC's time a frame with builtins, ABBA medians: PC ThinLTO
+  `--exclusive`: hip1m1 fight 0.694 -> 0.590 ms (x1.18), combat_48 0.963 -> 0.847 ms (x1.14). Quest 3 (release APK,
+  test progs, unworn, `-unattended`, hip1m1 fight, 3 launches x 6 rounds of 432 frames): x0.99 a frame, x0.98 a
+  statement over 18 round pairs: no gain; CPU busy/period/late equal within noise. (Every other block on the unworn
+  headset had only ~120 of 432 frames recorded and ~30 ms a frame of wall time: idle stretches; the paired ratios
+  cancel the order.) `prox_close` was tried and brought up the Guardian dialog: undone at once with
+  `automation_disable`, the runs went without it.
+- Headset: beta6 (1.2.0-beta6, progs a0bfe11a) put back, his 31 autosaves and 3 saves restored (35 sums match); the 3
+  model/sound files next added that beta6 lacked (pushed for the test progs) moved to /data/local/tmp/qq_parked.
+  Scripts (worktree scratch, not committed): qq_q.sh, qq_mkcfg.py, qq_parse.py, qq_pairs.py, qc2cpp3_speed.py,
+  qc2cpp3_stl*.sh, qc2cpp_suite.sh.

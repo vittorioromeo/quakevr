@@ -8,6 +8,8 @@
 // first statement are hashed and compared with the generated table's hash (and the function and field tables), so
 // a QuakeC edit without regenerating, or another progs (a -game mod), runs in the interpreter.
 
+#include "vr_progs.hpp" // (first: glm before quakedef.h's macros)
+
 #include "qccpp/qccpp_rt.h"
 
 #include "Zancle/Base/SizeT.hpp"
@@ -99,11 +101,8 @@ const QCppProgs *boundProgs ()
 {
 	if (qccpp.checked)
 		return qccpp.progs;
-	qcvm_t *old;
-	PR_PushQCVM (&sv.qcvm, &old);
-	const QCppProgs *const p = boundProgsCheck ();
-	PR_PopQCVM (old);
-	return p;
+	const qvr::progs::ServerVm vm;
+	return boundProgsCheck ();
 }
 
 } // namespace
