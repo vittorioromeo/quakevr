@@ -1010,6 +1010,7 @@ QVR_TUNABLE_SLIDER(vr_agrunt_melee_dmg_sword, "Sword Blow Damage", 0.0f, 60.0f, 
 QVR_TUNABLE_SLIDER(vr_agrunt_melee_dmg_hammer, "Hammer Blow Damage", 0.0f, 60.0f, 1.0f, "%.0f", 0.0f, 200.0f, "An armed humanoid's hammer blow (before its damage scale).")
 QVR_TUNABLE_SLIDER(vr_agrunt_melee_dmg_chainsaw, "Chainsaw Swing Damage", 0.0f, 60.0f, 1.0f, "%.0f", 0.0f, 200.0f, "An armed humanoid's chainsaw swing (before its damage scale).")
 QVR_TUNABLE_SLIDER(vr_agrunt_melee_dmg_gunbutt, "Gun Butt Damage", 0.0f, 60.0f, 1.0f, "%.0f", 0.0f, 200.0f, "An armed humanoid's blow with a gun's butt (before its damage scale).")
+QVR_TUNABLE_SLIDER(vr_agrunt_melee_dmg_bayonet, "Bayonet Thrust Damage", 0.0f, 60.0f, 1.0f, "%.0f", 0.0f, 200.0f, "An armed humanoid's thrust with a bayonet on its gun (before its damage scale).")
 QVR_TUNABLE_SLIDER(vr_agrunt_aim_exposed_hold, "Keep Aim On a Part", 0.0f, 2.0f, 0.1f, "%.1f s", 0.0f, 2.0f, "How long they keep aiming at the part of you they picked while it still shows, before looking for the best one again (vr_agrunt_aim_exposed_hold).")
 QVR_TUNABLE_SLIDER(vr_agrunt_range_scale, "Distance Scale", 0.5f, 2.0f, 0.05f, "%.2fx", 0.5f, 2.0f, "Their fighting distances times this (vr_agrunt_range_scale).")
 QVR_TUNABLE_SLIDER(vr_agrunt_range_walkfire, "Walking Fire", 0.0f, 120.0f, 5.0f, "%.0f u/s", 0.0f, 120.0f, "How fast it walks while it fires (on, back or round you, by its distance) and steps back while it reloads. 0: it stands to fire, as before (vr_agrunt_range_walkfire).")

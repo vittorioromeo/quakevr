@@ -143,6 +143,25 @@ a mount that follows the gun's recoil wants the barrel's vertices' motion (or th
 The shotgun's auto pump (`vr_pump_on_v_shot.mdl`) slides back from x 30.8, away from the socket. Only the blade's line
 (below the barrel by 0.62 bayonet units) passes the muzzle, so the shot's line is clear.
 
+### Armed humanoids' bayonets (agbayonet, 2026-11-29)
+
+- **Spawn.** One holding a single gun a bayonet fits (its model's `att1_ok` mount) spawns with one on it by the skill's
+  chance: `vr_agrunt_bayonet_chance_easy` 0.1, `_normal` 0.2, `_hard` 0.3, `_nm` 0.4 (Combat > Armed Grunts > Loadout).
+  Rolled from the armed replacements' seeded rolls (QC vr_armedrepl.qc `VR_AGR_MaybeBayonet`: the map, the spawn point,
+  the run's seed), not the game's random(); every kind (VR_AM_ArmAll). It is its record's `.wi_attach`: drawn on its gun
+  by the world guns' attachments (the monster's held gun is among them), kept by saves, the network and its drop.
+- **The thrust.** Where it would shove you or strike with its butt, it thrusts (vr_armedgrunt_pose.qc `VR_AGP_Thrust`, act
+  `VR_AGP_THRUST` 6): its aimed hold (VR_AGP_ArmsGun, every rig and gun) drawn back 7 units along the way to you over
+  0.32 s, driven 15 out in 0.12 s (the blow 60% out), held 0.08 s, back over 0.3 s; the torso's lean and shoulder
+  (VR_AGP_TorsoNow), a short step in (no nearer than 34). Procedural (`VR_AGP_ThrustPose`); the engine's native pose leaves
+  this act to QuakeC (vr_builtins_agpose.inc, as the spear's). Its blow `VR_AGP_BayonetStab`: the line to the blade's tip,
+  `vr_agrunt_melee_dmg_bayonet` 24 (a tunable; the punch 14, the butt 18; times vr_agrunt_damage_scale on a player); a
+  normal melee blow, parried by your guard (VR_Parry_MeleeMonster: its act under way); never stuck in you.
+- **Death.** The gun it drops carries the bayonet (the same record): yours to use as it is, or to take it off and put it
+  on another gun (the Attach key, or by hand in VR).
+- Tests: `vr_agrunt_test 240` (Misc/quakevr/agbayonet_test.sh), 241 (one to fight; Debug > Tests), 242 the frame strip
+  (Misc/quakevr/agbayonet_strip.sh).
+
 ### On its own
 
 A small knife-like prop: `vr_bayonet` (QC `vr_bayonet.qc`; the toolgun's Props, "Bayonet"), taken, swung and thrown as

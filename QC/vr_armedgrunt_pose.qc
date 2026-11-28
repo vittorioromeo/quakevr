@@ -24,6 +24,8 @@ float VR_AGP_SWING = 2;
 float VR_AGP_SAW = 3;
 float VR_AGP_SHOVE = 4; // its shove of the player up close (VR_AGP_Shove; the Shove pose's keys, agpose::Shove)
 float VR_AGP_CAST = 5;  // the death knight's spell (VR_AGP_Cast; the Cast pose's key, agpose::Cast: his off hand's palm)
+// VR_AGP_THRUST = 6 (vr_armedgrunt_defs.qc): a bayonet's thrust (agbayonet: VR_AGP_ThrustPose; the engine leaves its pose
+// to QuakeC)
 .float vr_ag_shove_s;   // its last shove's push landed this far into it (s; the tests read it)
 float VR_AGP_LEFT = 2;      // QVR_SVC_ARMPOSE flags: the left hand to its own target
 float VR_AGP_LEFTWPN = 8;   // ... holding its own weapon there (dual wielding: the message goes on with it and its turn)
@@ -234,13 +236,22 @@ float VR_AGP_SHOVE_BACK = 0.16;    // ... back to the stance
 float VR_AGP_CAST_RAISE = 0.3;    // the cast's: his off hand up into the Cast key (the volley's first as it is whole)
 float VR_AGP_CAST_HOLD = 0.45;    // ... held there through the volley's sweep (its six a tenth of a second apart)
 float VR_AGP_CAST_LOWER = 0.3;    // ... back to the stance
+float VR_AGP_THRUST_DRAW_T = 0.32;  // the bayonet's thrust: its gun drawn back along its line (the tell: a parry's time)
+float VR_AGP_THRUST_DRIVE_T = 0.12; // ... driven out at the target: the blow as it is VR_AGP_THRUST_HIT of the way out
+float VR_AGP_THRUST_HOLD_T = 0.08;  // ... held out
+float VR_AGP_THRUST_BACK_T = 0.3;   // ... back to its aim
+float VR_AGP_THRUST_DRAW = 7;       // units its grip is drawn back along the way to the target (its body's space)
+float VR_AGP_THRUST_REACH = 15;     // ... and driven out past its aim (its arms' reach keeps it: VR_AGP_PoseQC)
+float VR_AGP_THRUST_HIT = 0.6;
+float VR_AGP_THRUST_KEEP = 34;      // units (its middle to yours, flat) its lunge's step stops at
 
 // `g`'s attack's speed: a swing's or a punch's vr_ag_act_speed (0.1..3: over 1 an elite's, vr_elite_melee), 1 for
 // anything else.
 float(entity g) VR_AGP_Speed =
 {
     float sp = g.vr_ag_act_speed;
-    return (sp > 0 && sp != 1 && (g.vr_ag_act == VR_AGP_SWING || g.vr_ag_act == VR_AGP_PUNCH)) ? min(3, max(0.1, sp)) : 1;
+    return (sp > 0 && sp != 1 && (g.vr_ag_act == VR_AGP_SWING || g.vr_ag_act == VR_AGP_PUNCH || g.vr_ag_act == VR_AGP_THRUST)) ?
+           min(3, max(0.1, sp)) : 1;
 };
 
 void(entity g) VR_AGP_Times =
@@ -259,6 +270,14 @@ void(entity g) VR_AGP_Times =
         vr_agp_ts = 0.15;
         vr_agp_th = 0.7;
         vr_agp_tr = 0.3;
+    }
+    else if(g.vr_ag_act == VR_AGP_THRUST)
+    {
+        // (the bayonet's: drawn back slowly enough to be read and parried, driven out fast, held a moment, back)
+        vr_agp_tw = VR_AGP_THRUST_DRAW_T;
+        vr_agp_ts = VR_AGP_THRUST_DRIVE_T;
+        vr_agp_th = VR_AGP_THRUST_HOLD_T;
+        vr_agp_tr = VR_AGP_THRUST_BACK_T;
     }
     else if(g.vr_ag_act == VR_AGP_CAST)
     {
@@ -394,6 +413,51 @@ void(entity g, vector org, vector grip, float by) VR_AGP_CastVolley =
 void(entity p) VR_MeleeArc_ShowLanded; // (vr_meleerules.qc)
 float() VR_MeleeArc_Shown;              // (... the swings sent: here or to a remote client, mparcs)
 
+// Weapon `p` a gun with a blade fitted (a bayonet; a dagger put on as one): its holder thrusts with it up close
+// (VR_AGP_THRUST, agbayonet) instead of its butt or its shove.
+float(entity p) VR_AGP_Bayonet =
+{
+    return p && VR_AG_Class(p.weapon) != VR_AG_CLASS_MELEE && VR_Attach_Strikes(VR_Attach_Of(p.weaponinst));
+};
+// ... `g` holds one gun with a blade on it (two held: their own blows).
+float(entity g) VR_AGP_Thrusts = { return VR_AGP_Bayonet(g.vr_ag_prop) && !g.vr_ag_prop2; };
+
+float vr_agp_stabs;     // the tests: bayonet thrusts dealt (VR_AGP_BayonetStab), the last one's damage, what it struck
+float vr_agp_stab_dmg;
+entity vr_agp_stab_on;
+
+// A bayonet's stab (self: the armed humanoid, its hand's fields set by VR_AGP_Strike): the gun's line out to the blade's
+// tip, a blade's blow (blood, the sword's hit sound; a wall's sparks) of vr_agrunt_melee_dmg_bayonet (times its damage
+// scale on a player, as its other blows). A normal melee blow: parried as they are (combat.qc VR_Parry_MeleeMonster: its
+// act under way); never stuck in you.
+void(float xHand) VR_AGP_BayonetStab =
+{
+    float xdmg = cvar_hget(cvarh_vr_agrunt_melee_dmg_bayonet) + VR_HotBlade_Extra(self, xHand);
+    vector way = normalize(self.handvel);
+    self.muzzlepos = self.muzzlepos + way * 6.5; // (the blade's tip, past the muzzle: ATTACHMENTS.md, "The bayonet")
+    if(!VRDoMeleeAttackTracelineFor(xHand, 22, 14))
+    {
+        return;
+    }
+    vector org = trace_endpos - v_forward * 4;
+    if(trace_ent.takedamage)
+    {
+        trace_ent.axhitme = 1;
+        entity victim = trace_ent; // (T_Damage may trace: an explosive box blowing up)
+        vr_agp_stabs = vr_agp_stabs + 1;
+        vr_agp_stab_dmg = xdmg;
+        vr_agp_stab_on = victim;
+        if(T_Damage_VRMelee(victim, self, self, xdmg))
+        {
+            VR_HitBloodSplash(victim, org, xdmg);
+        }
+        VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "knight/sword2.wav", TRUE), 1.0, ATTN_NORM);
+        return;
+    }
+    VR_Melee_WallMark(xHand, xdmg, FALSE); // (a wall: a stab's mark, as a sword's point leaves)
+    VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
+};
+
 // A blow from `from` along `dir` (world), with its weapon `p` (world: a punch): that weapon's own melee, `g` striking.
 void(entity g, entity p, vector from, vector dir) VR_AGP_Strike =
 {
@@ -461,6 +525,7 @@ void(entity g, entity p, vector from, vector dir) VR_AGP_Strike =
     else if(wid == WID_CROWBAR)        { W_CrowbarMelee(h); }
     else if(wid == WID_SUPERAXE)       { W_SuperAxeMelee(h); }
     else if(wid == WID_CHAINSAW)       { W_ChainsawMelee(h); }
+    else if(g.vr_ag_act == VR_AGP_THRUST && VR_AGP_Bayonet(p)) { VR_AGP_BayonetStab(h); }
     else                               { W_GunMelee(h); }
     self.ammo_cells = cells;
     self.weaponinst = world;
@@ -1401,7 +1466,7 @@ float(entity g) VR_AGP_TorsoNow =
     vr_agp_elr = '0 0 0';
     vr_agp_ell = '0 0 0';
     float act = g.vr_ag_act;
-    if(act != VR_AGP_PUNCH && act != VR_AGP_SWING && act != VR_AGP_SAW)
+    if(act != VR_AGP_PUNCH && act != VR_AGP_SWING && act != VR_AGP_SAW && act != VR_AGP_THRUST)
     {
         return FALSE;
     }
@@ -1429,6 +1494,12 @@ float(entity g) VR_AGP_TorsoNow =
     else if(act == VR_AGP_SAW)
     {
         w = '-14 -5 -2'; f = '0 0 0'; draw = '-4 0 0'; elbow = '-1 -0.5 -0.3';
+    }
+    else if(act == VR_AGP_THRUST)
+    {
+        // (the bayonet's: its right shoulder taken back and the chest upright as the gun is drawn back, then the lunge's
+        // lean and the shoulder driven in behind the gun)
+        w = '-10 -5 -2'; f = '12 12 3'; draw = '0 0 0'; elbow = '-1 -0.6 -0.2';
     }
     else
     {
@@ -2275,6 +2346,62 @@ void(entity g) VR_AGP_ShoveLands =
     self = shoveSelf;
 };
 
+// A bayonet's thrust (agbayonet; his words 2026-11-29: a procedural thrust for every armed humanoid): the gun's aimed
+// hold (VR_AGP_ArmsGun's vr_agp_v, vr_agp_fw, vr_agp_up: one function for every rig and gun, a long gun at its shoulder,
+// a short one in front) moved along the way from its grip to the target: drawn back VR_AGP_THRUST_DRAW and turned onto
+// that way over the wind-up, driven out VR_AGP_THRUST_REACH past its aim (its arms' reach clamp keeps the grip where
+// its hand can hold it: the arms straighten), the blow struck VR_AGP_THRUST_HIT of the way out, held, then back. Its
+// body's lean and shoulder are VR_AGP_TorsoNow's; its step in VR_AGP_Frame's; the off hand rides the gun's second grip.
+float vr_agp_thrust_out; // the tests: how far out along the way the grip is this pose (units, its body's space; - back)
+void(entity g, entity p) VR_AGP_ThrustPose =
+{
+    VR_AGP_Times(g);
+    VR_AM_Row(g.vr_ag_kind);
+    VR_AGP_Body(g);
+    float s = time - g.vr_ag_act_at;
+    vector grip = vr_am_anchor_at + vr_agp_v; // (its right grip as the aimed hold has it, its body's space)
+    vector way = normalize(VR_AGP_TargetLocal(g) - grip);
+    vector fw0 = VR_AGP_ToLocal(vr_agp_fw);
+    float tS = vr_agp_tw + vr_agp_ts;
+    float out = 0; // (along the way: - drawn back, + driven out)
+    float on = 1;  // (the gun's turn onto the way)
+    if(s < vr_agp_tw)
+    {
+        float u = VR_Smooth(s / vr_agp_tw);
+        out = -VR_AGP_THRUST_DRAW * u;
+        on = u;
+    }
+    else if(s < tS)
+    {
+        float u1 = VR_Smooth((s - vr_agp_tw) / vr_agp_ts);
+        out = -VR_AGP_THRUST_DRAW + (VR_AGP_THRUST_DRAW + VR_AGP_THRUST_REACH) * u1;
+        if(!vr_agp_quiet && !g.vr_ag_act_hit && u1 >= VR_AGP_THRUST_HIT)
+        {
+            g.vr_ag_act_hit = 1;
+            VR_AGP_Strike(g, p, g.origin + VR_AGP_ToWorld(grip + way * out), VR_AGP_ToWorld(way));
+            VR_AGP_Body(g);
+        }
+    }
+    else if(s < tS + vr_agp_th)
+    {
+        out = VR_AGP_THRUST_REACH;
+    }
+    else
+    {
+        float u2 = VR_Smooth(min(1, (s - tS - vr_agp_th) / max(vr_agp_tr, 0.01)));
+        out = VR_AGP_THRUST_REACH * (1 - u2);
+        on = 1 - u2;
+    }
+    vr_agp_thrust_out = out;
+    vr_agp_v = vr_agp_v + way * out + '0 0 1' * (min(0, out) * -0.2); // (drawn back a little up: the gun cocked)
+    vector fw = VR_AGP_Nlerp(fw0, way, on);
+    vector up = VR_AGP_ToLocal(vr_agp_up);
+    up = normalize(up - fw * (up * fw));
+    if(up == '0 0 0') { up = '0 0 1'; }
+    vr_agp_fw = VR_AGP_ToWorld(fw);
+    vr_agp_up = VR_AGP_ToWorld(up);
+};
+
 // `g`'s pose this server frame, its weapon `p` (world: its fists) placed by it and the pose sent (QVR_SVC_ARMPOSE): by
 // the engine (agpose: the same results, vr_builtins_agpose.inc), else by QuakeC.
 void(entity g, entity p) VR_AGP_PoseQC;
@@ -2448,6 +2575,10 @@ void(entity g, entity p) VR_AGP_PoseQC =
         vr_agp_onehand = (bladeL || (gunHands == 1)); // (the gun one-handed beside a blade: as beside a second gun)
         VR_AGP_ArmsGun(g, p, bladeL ? world : pL);
         vr_agp_onehand = 0;
+        if(g.vr_ag_act == VR_AGP_THRUST && !pL)
+        {
+            VR_AGP_ThrustPose(g, p); // (a bayonet's thrust on its aimed hold: agbayonet)
+        }
         if(gunHands == 1 || offMode == VR_AGK_OFF_FREE)
         {
             vr_agp_flags = vr_agp_flags | VR_AGP_FREE; // (a reload's hand, VR_AGP_LEFT, still goes to its belt)
@@ -2981,8 +3112,14 @@ void(entity g) VR_AGP_ShoveAim =
 // Its shove of the player up close (vr_enemyshove.qc VR_EnemyShove_Play; self: the grunt): the
 // Shove pose's keys over its stand frames, the push dealt as the push phase ends (VR_AGP_Pose: VR_EnemyShove_Hit), then
 // on as after any attack (VR_AG_AfterAttack).
+void() VR_AGP_Thrust;
 void() VR_AGP_Shove =
 {
+    if(VR_AGP_Thrusts(self))
+    {
+        VR_AGP_Thrust(); // (a bayonet on its gun: the thrust instead, agbayonet)
+        return;
+    }
     self.vr_ag_act = VR_AGP_SHOVE;
     self.vr_ag_act_cast = 0;
     self.vr_ag_act_kind = 0;
@@ -3021,11 +3158,26 @@ void() VR_AGP_Cast =
     vr_agp_act();
 };
 
+// A bayonet's thrust (agbayonet; his words 2026-11-29): one holding a single gun with a bayonet (or a dagger put on as
+// one) on it thrusts with it up close where it would shove you or strike with its butt: the gun drawn back and driven
+// at you (VR_AGP_ThrustPose), a blade's blow of vr_agrunt_melee_dmg_bayonet (VR_AGP_BayonetStab), parried as any melee
+// blow, never stuck in you. Its step in as a punch's; facing you as it strikes.
+void() VR_AGP_Thrust =
+{
+    VR_AGP_Begin(VR_AGP_THRUST);
+    VR_AGP_ShoveAim(self); // (its gun at you: its aimed hold under the thrust)
+    VR_AG_Log(sprintf("agp: bayonet thrust starts (%s)", self.vr_ag_prop.netname));
+};
+
 // Its th_melee: a punch, a swing or the chainsaw's thrust (VR_AG_CheckAttack: its target within reach).
 void() VR_AGP_Attack =
 {
     entity p = self.vr_ag_prop;
-    if(p && p.weapon == WID_CHAINSAW && p.weaponinst.wi_clip > 0)
+    if(VR_AGP_Thrusts(self))
+    {
+        VR_AGP_Thrust();
+    }
+    else if(p && p.weapon == WID_CHAINSAW && p.weaponinst.wi_clip > 0)
     {
         VR_AGP_Begin(VR_AGP_SAW);
     }
@@ -3050,7 +3202,8 @@ void() VR_AGP_Frame =
     float demo = self.vr_ag_demo && !self.enemy; // (vr_agrunt_strike_demo's: at the air, standing)
     if(!demo)
     {
-        if(self.vr_ag_act == VR_AGP_PUNCH || self.vr_ag_act == VR_AGP_SWING || self.vr_ag_act == VR_AGP_SAW)
+        if(self.vr_ag_act == VR_AGP_PUNCH || self.vr_ag_act == VR_AGP_SWING || self.vr_ag_act == VR_AGP_SAW ||
+           self.vr_ag_act == VR_AGP_THRUST)
         {
             VR_MeleeArc_Face(); // QVR: a blow's turn after you held (vr_enemy_melee_turn: fight.qc), as other monsters'
         }
@@ -3069,9 +3222,15 @@ void() VR_AGP_Frame =
     }
     else if(s < vr_agp_tw + vr_agp_ts && !demo && !self.vr_ag_act_cast)
     {
-        // Stepping into the blow; a long blade no nearer than its standoff (vr_agrunt_mspace: its tip meets you there).
+        if(self.vr_ag_act == VR_AGP_THRUST)
+        {
+            VR_AGP_ShoveAim(self); // (its gun kept at you under the thrust)
+        }
+        // Stepping into the blow; a long blade no nearer than its standoff (vr_agrunt_mspace: its tip meets you there);
+        // a bayonet's lunge no nearer than VR_AGP_THRUST_KEEP (the blade's length off you).
         float step = (s < vr_agp_tw ? 1 : 3) * sp;
-        float keep = self.vr_ag_act == VR_AGP_SWING ? VR_AG_MeleeStandoff(self) : 0;
+        float keep = self.vr_ag_act == VR_AGP_SWING ? VR_AG_MeleeStandoff(self) :
+                     self.vr_ag_act == VR_AGP_THRUST ? VR_AGP_THRUST_KEEP : 0;
         if(keep > 0)
         {
             vector to = VR_AI_Origin(self.enemy) - self.origin;
