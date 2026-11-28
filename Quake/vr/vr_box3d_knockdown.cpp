@@ -864,6 +864,7 @@ bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balanc
     si.balance = balance;
     si.recoverAt = recoverAt;
     si.sure = sure;
+    si.pace = r.staggerPace;
     // Its stance: its standing frame (the classes' first: stand1), its weight over its feet (its pain's frames may be a
     // fall: the grunt's painb); its body made in the frame it was in (its pain's first: the flinch) goes back to it.
     si.first = si.last = 0;
@@ -878,6 +879,22 @@ bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balanc
             r.num, PR_GetString(ent->v.classname), push, balance, si.first, si.last, r.active.pin.force,
             g.travel * world->m2u, g.time, g.height * world->m2u, sure ? ", sure-footed" : "",
             recoverAt > 0.f ? "at" : "by its balance, from", recoverAt > 0.f ? recoverAt : g.time + 0.2f);
+    }
+    return true;
+}
+
+bool ragdollPace(edict_t* ent, float stagger, float rise)
+{
+    RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    if(!rp)
+    {
+        return false;
+    }
+    rp->staggerPace = za::clamp(stagger, 0.25f, 4.f);
+    rp->risePace = za::clamp(rise, 0.25f, 4.f);
+    if(vr_debug_ragdoll.value || vr_knockdown_debug.value)
+    {
+        Con_Printf("ragdoll %d paced: its staggers %.2fx, its rise %.2fx (an elite's)\n", rp->num, rp->staggerPace, rp->risePace);
     }
     return true;
 }
@@ -1582,10 +1599,10 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
             ragactive::RiseInfo ri;
             ri.first = chosen;
             ri.last = last;
-            // (Times its monster group's Get-Up Speed: the Mini Bosses rise faster.)
+            // (Times its monster group's Get-Up Speed: the Mini Bosses rise faster. An elite's pace too: QC ragdollpace.)
             ri.fps = 10.f * za::clamp(vr_knockdown_getup_speed.value * za::max(mgroups::value(ent, mgroups::Param::GetUp), 0.1f), 0.1f, 10.f) *
-                     za::clamp(vr_ragdoll_active_getup_pace.value, 0.1f, 3.f);
-            ri.prep = 0.35f + 0.4f * turn / glm::pi<float>() + 0.3f * za::min(away / 48.f, 1.f);
+                     za::clamp(vr_ragdoll_active_getup_pace.value, 0.1f, 3.f) * r->risePace;
+            ri.prep = (0.35f + 0.4f * turn / glm::pi<float>() + 0.3f * za::min(away / 48.f, 1.f)) / r->risePace;
             ri.origin = glmv(world->toM(spot));
             ri.yaw = yaw;
             ragactive::beginRise(r->active, activeParts(*r), ri, qcvm->time);

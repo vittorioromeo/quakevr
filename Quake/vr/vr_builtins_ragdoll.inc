@@ -125,6 +125,12 @@ void PF_ragdollstagger()
             G_FLOAT(OFS_PARM3), G_FLOAT(OFS_PARM4)));
         return;
     }
+    // (`sure` 4, QC ragdollpace: an elite's ragdoll paced, `push` its staggers' pace, `balance` its rise's.)
+    if(qcvm->argc > 6 && G_FLOAT(OFS_PARM6) == 4.f)
+    {
+        G_FLOAT(OFS_RETURN) = box3d::ragdollPace(G_EDICT(OFS_PARM0), G_FLOAT(OFS_PARM2), G_FLOAT(OFS_PARM3)) ? 1.f : 0.f;
+        return;
+    }
     const float recover = qcvm->argc > 5 ? G_FLOAT(OFS_PARM5) : -1.f;
     const bool sure = qcvm->argc > 6 && G_FLOAT(OFS_PARM6) != 0.f;
     const float farther = qcvm->argc > 7 ? G_FLOAT(OFS_PARM7) : 1.f;

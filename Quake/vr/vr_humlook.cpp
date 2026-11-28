@@ -25,6 +25,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
 #include <cstdio>
@@ -112,6 +113,14 @@ char pathText[MAX_OSPATH];
 za::Vector<unsigned short> sent;  // the server's: per entity, what the clients were last told
 za::Vector<unsigned short> looks; // the client's: per entity, its look from the server
 int numLooks = 0;
+// The client's: per entity, its elite marker as last drawn (eliteGlow with its light): the light it was drawn in and
+// its strength's share by it (vr_humlook_info prints them; the tests' dark-against-lit check).
+struct DrawnMarker
+{
+    float level{-1.f}; // (-1: not drawn with a light yet)
+    float share{1.f};
+};
+za::Vector<DrawnMarker> drawnMarkers;
 
 [[nodiscard]] int nameIndex(const char* name, const char* const* names, int n)
 {
@@ -609,9 +618,12 @@ void info_f()
             instanceRows(&cl_entities[i], rows);
             float glow[4];
             eliteGlow(&cl_entities[i], glow);
-            Con_Printf("  client elite %d (%s, look %d): clothes %.2f %.2f %.2f strength %.2f light %.2f, mask %s, marker %.2f\n",
+            const DrawnMarker dm = i < static_cast<int>(drawnMarkers.size()) ? drawnMarkers[static_cast<za::SizeT>(i)] : DrawnMarker{};
+            Con_Printf("  client elite %d (%s, look %d): clothes %.2f %.2f %.2f strength %.2f light %.2f, mask %s, marker %.2f "
+                       "(rim %.1f, fill %.2f), drawn x%.2f in light %.2f\n",
                 i, cl_entities[i].model->name, look, rows[0][0], rows[0][1], rows[0][2], rows[0][3], rows[2][0],
-                rows[3][0] > 0.f ? "yes" : "no", glow[0]);
+                rows[3][0] > 0.f ? "yes" : "no", za::max(glow[0], za::max(glow[1], glow[2])), eliteGlowRim(glow),
+                eliteGlowFill(glow), dm.share, dm.level);
         }
     }
     for(const Skin& s : skins)
@@ -771,6 +783,8 @@ void glowTest_f()
     const int wantPlates = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
     testkit::Tally tally;
     int bodies[2] = {}, plates[2] = {}; // (ordinary, elite)
+    float shareSum = 0.f, levelSum = 0.f; // (the elite bodies' marker as last drawn: its share by their light)
+    int shared = 0;
     for(int v = 0; v < cl_numvisedicts && cl_entities; v++)
     {
         const entity_t* e = cl_visedicts[v];
@@ -785,9 +799,16 @@ void glowTest_f()
         float g[4];
         eliteGlow(e, g);
         const int elite = (look & eliteBit) ? 1 : 0;
-        const bool lit = g[0] > 0.f;
-        const bool wanted = elite != 0 && vr_elite_glow.value > 0.f;
+        const bool lit = g[3] > 0.f;
+        const bool wanted = elite != 0 && vr_elite_glow.value > 0.f && vr_elite_glow_on.value != 0.f;
         (own ? bodies : plates)[elite]++;
+        if(own && elite && num < static_cast<int>(drawnMarkers.size()) && drawnMarkers[static_cast<za::SizeT>(num)].level >= 0.f)
+        {
+            const DrawnMarker& dm = drawnMarkers[static_cast<za::SizeT>(num)];
+            shareSum += dm.share;
+            levelSum += dm.level;
+            shared++;
+        }
         // (a plate entity's skin: an elite's the gold-trimmed nine, 9..17, an ordinary one's 0..8; the leather's its own 0..2)
         const auto* ahdr = !own && e->model->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(e->model)) : nullptr;
         const bool trimmable = ahdr && ahdr->numskins >= 18 && !ZA_STRSTR(e->model->name, "#bridge");
@@ -796,11 +817,16 @@ void glowTest_f()
         if(lit != wanted || !trimOk)
         {
             Con_Printf("humlook glowtest: FAIL entity %d %s (%s skin %d, look %d): glow %.2f %.2f %.2f fill %.2f\n", num,
-                own ? "body" : "plates", e->model->name, e->skinnum, look, g[0], g[1], g[2], g[3]);
+                own ? "body" : "plates", e->model->name, e->skinnum, look, g[0], g[1], g[2], eliteGlowFill(g));
         }
     }
     Con_Printf("humlook glowtest: bodies %d elite (lit), %d ordinary (dark); plate entities %d on elites, %d on ordinary ones; "
                "vr_elite_glow %g\n", bodies[1], bodies[0], plates[1], plates[0], vr_elite_glow.value);
+    const float share = shared > 0 ? shareSum / static_cast<float>(shared) : -1.f;
+    Con_Printf("humlook glowtest: the elites' marker drawn at x%.2f of its strength by their light (mean light %.2f, %d drawn; "
+               "vr_elite_glow_light_adapt %g, floor %g)\n", share, shared > 0 ? levelSum / static_cast<float>(shared) : -1.f, shared,
+        vr_elite_glow_light_adapt.value, vr_elite_glow_light_floor.value);
+    Cvar_SetValueQuick(&vr_test_humlook_glow_share, share);
     tally.check(bodies[1] >= want, "humlook glowtest", "fewer elites drawn than wanted");
     tally.check(plates[1] >= wantPlates, "humlook glowtest", "fewer plates drawn on elites than wanted");
     tally.verdict("humlook glowtest");
@@ -1287,13 +1313,46 @@ bool isElite(int num)
     return (lookOf(num) & eliteBit) != 0;
 }
 
-void eliteGlow(const entity_t* e, float out[4])
+namespace
+{
+// The light `e` is drawn in (1: a lightmap's full 128, as the shader shows it): R_AliasLightFinish's colour `light`
+// (overbright models' doubled by the shader), and the dynamic lights the shader adds per pixel reckoned at its origin
+// as Quake's flat model light did (the frame's few lights: a loop on the CPU, once an elite's instance).
+[[nodiscard]] float eliteLightLevel(const entity_t* e, const float light[3])
+{
+    const auto luma = [](const float* c) { return 0.3f * c[0] + 0.59f * c[1] + 0.11f * c[2]; };
+    float level = luma(light) * (gl_overbright_models.value != 0.f ? 2.f : 1.f);
+    if(VR_ModelDlightsPerPixel())
+    {
+        float dyn = 0.f;
+        for(int i = 0; i < r_framedata.numlights; i++)
+        {
+            const gpulight_t* l = &r_lightbuffer.lights[i];
+            if(l->shadow[3] != 0.f) // (a map light's shadow entry)
+            {
+                continue;
+            }
+            const float d[3] = {e->origin[0] - l->pos[0], e->origin[1] - l->pos[1], e->origin[2] - l->pos[2]};
+            const float dist = za::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+            if(dist < l->radius)
+            {
+                dyn += (l->radius - dist) * VR_SpotCone(l, e->origin) * luma(l->color);
+            }
+        }
+        level += dyn * (1.f / 128.f);
+    }
+    return level;
+}
+} // namespace
+
+void eliteGlow(const entity_t* e, float out[4], const float* light)
 {
     ZA_MEMSET(out, 0, sizeof(float) * 4);
-    if(vr_elite_glow.value <= 0.f || !cl_entities || !e)
+    if(vr_elite_glow.value <= 0.f || vr_elite_glow_on.value == 0.f || !cl_entities || !e)
     {
         return;
     }
+    const entity_t* drawn = e;
     const bool worn = e < cl_entities || e >= cl_entities + cl_max_edicts;
     if(worn)
     {
@@ -1315,13 +1374,47 @@ void eliteGlow(const entity_t* e, float out[4])
         const float phase = static_cast<float>(cl.time) * vr_elite_pulse_hz.value * 6.2831853f + static_cast<float>(num) * 1.7f;
         strength *= 1.f + za::clamp(vr_elite_pulse.value, 0.f, 1.f) * za::sin(phase);
     }
-    constexpr float gold[3] = {1.f, 0.72f, 0.25f};
+    // Weaker in the dark (vr_elite_glow_light_adapt; his note 2026-11-28: too strong in dark areas): by its light's share
+    // of vr_elite_glow_light_ref, never under vr_elite_glow_light_floor. (No light given: a test's read, full.)
+    const float adapt = za::clamp(vr_elite_glow_light_adapt.value, 0.f, 1.f);
+    if(light)
+    {
+        const float level = eliteLightLevel(drawn, light);
+        const float share = za::clamp(level / za::max(vr_elite_glow_light_ref.value, 0.01f), 0.f, 1.f);
+        const float by = adapt > 0.f ? za::max(1.f - adapt * (1.f - share), za::clamp(vr_elite_glow_light_floor.value, 0.f, 1.f)) : 1.f;
+        strength *= by;
+        if(!worn) // (its body's: vr_humlook_info)
+        {
+            if(static_cast<int>(drawnMarkers.size()) <= num)
+            {
+                drawnMarkers.resize(static_cast<za::SizeT>(num + 1));
+            }
+            drawnMarkers[static_cast<za::SizeT>(num)] = DrawnMarker{level, by};
+        }
+    }
+    const float colour[3] = {za::clamp(vr_elite_glow_r.value, 0.f, 1.f), za::clamp(vr_elite_glow_g.value, 0.f, 1.f),
+        za::clamp(vr_elite_glow_b.value, 0.f, 1.f)};
     for(int c = 0; c < 3; c++)
     {
-        out[c] = gold[c] * strength;
+        out[c] = colour[c] * strength;
     }
-    // (the plates: their outline alone, no fill over their faces: the tier's colour stays clearly read under the gold trim)
-    out[3] = worn ? 0.f : za::clamp(vr_elite_glow_fill.value, 0.f, 1.f);
+    // w: its rim's power and its fill packed (eliteGlowRim, eliteGlowFill; the shader's ModelRimReflect): the power's
+    // halves as the whole part (1 .. 16: 0.5 .. 8, kept small for a half-float's precision), half its fill as the
+    // fraction; never 0 while lit. (The plates: their outline alone, no fill over their faces: the tier's colour stays
+    // clearly read under the gold trim.)
+    const float power = 2.f / za::clamp(vr_elite_glow_width.value, 0.25f, 4.f);
+    const float halves = za::clamp(static_cast<float>(static_cast<int>(power * 2.f + 0.5f)), 1.f, 16.f);
+    out[3] = halves + 0.5f * (worn ? 0.f : za::clamp(vr_elite_glow_fill.value, 0.f, 1.f));
+}
+
+float eliteGlowFill(const float glow[4])
+{
+    return (glow[3] - static_cast<float>(static_cast<int>(glow[3]))) * 2.f;
+}
+
+float eliteGlowRim(const float glow[4])
+{
+    return static_cast<float>(static_cast<int>(glow[3])) * 0.5f;
 }
 
 } // namespace qvr::humlook

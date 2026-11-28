@@ -945,10 +945,12 @@ SPECULAR_AA_FUNCTIONS
 "	vec3 v = normalize(-in_pos);\n" \
 "	vec4 el = instances[in_instance].Elite; // the elite marker (vr/vr_humlook.cpp eliteGlow): unlit, its outline's fresnel and a fill\n" \
 "	vec3 mark = vec3(0.);\n" \
-"	if (el.r > 0.)\n" \
+"	if (el.w > 0.) // (w: its rim's power in halves, whole; half its fill, the fraction)\n" \
 "	{\n" \
-"		float ef = 1.0 - abs(dot(n, v));\n" \
-"		mark = el.rgb * (el.w + ef * ef * (1.0 - el.w));\n" \
+"		float ef = max(1.0 - abs(dot(n, v)), 1e-4);\n" \
+"		float halves = floor(el.w);\n" \
+"		float fill = (el.w - halves) * 2.0;\n" \
+"		mark = el.rgb * (fill + pow(ef, halves * 0.5) * (1.0 - fill));\n" \
 "	}\n" \
 "#if ALPHATEST\n" \
 "	lit = 1.0;\n" \

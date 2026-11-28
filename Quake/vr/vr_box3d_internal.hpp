@@ -444,6 +444,8 @@ struct RagdollBodies
     za::Array<b3JointId, ragdoll::maxBones> joints{};
     float jointFriction{0.f}, jointStiffness{0.f};
     double staggerStuck{-1.0}; // a recovered stagger with no room to stand since (it falls after a while)
+    float staggerPace{1.f};    // an elite's (QC ragdollpace): its staggers this much quicker (StaggerInfo::pace)
+    float risePace{1.f};       // ... and its get-up's rise
     // Its get-up as its body rises (ragdollGetUp): the frame the QC chose (1, 2), where it will stand, its yaw (rad).
     int riseWhich{0};
     glm::vec3 riseSpot{0.f};
