@@ -7277,3 +7277,21 @@ His items 4, 7, 8 and 11 of 2026-11-28 (SPLITSCREEN.md section 38 has the detail
 - Debug > Network: Splitscreen: Seat 2's Look, Seat 2 Same As Seat 1, Look Test. Checklist scene `split_coop`.
 - Open: the voice stays seat 1's (its sounds are made once); a seat's name is spelled with the d-pad (no on-screen
   keyboard); the seat menu's Customize page draws in the stock text box (red), not the VR page's panel.
+
+
+## Armour left standing where an armoured enemy died: not reproduced yet (branch agent/armfloat, 2026-11-29)
+
+His item 1 (splitscreen test round): "Armoured enemies killed by dismemberment, gibbing, or popping a limb have their
+armour remain frozen and floating in the place they originally died" (screenshot: a whole suit upright, the body lying
+in pieces). Tried, in both seats of a splitscreen coop game (seat 1's path is single player's), armoured grunts
+(`vr_agarmor_set`, red): gibbed alive; killed then the corpse gibbed; killed; beheaded alive (VR_Decap_Arm then a lethal
+blow); a leg popped by its killing shot (VR_Limb_Arm with a revolver slug's pop at VR_Limb_At's joint); knocked down into
+an active ragdoll (VR_Knockdown_Start) then killed; knocked down then gibbed. In every case each seat's plates are gone
+with the gibbing, or drawn on the dead body's ragdoll bones (`ragdoll::bonePoses`) for the whole 18 s watched: never on
+a live or last pose while the body is a ragdoll. Not tried: an explosion's kill (a blast gibbing a live armoured grunt
+with its limbs popped by chance, VR_Limb_BlastKilled), the beasts' armour (vr_beastarmour.cpp places its pieces from the
+server's body, another path), a network client, the AD and armed knights' kinds. (`vr_agarmor_set` in a live game gives
+the armour in QC, VR_AgArmor_SetCmd, as the skill roll does: the server's word, no client-side override.) Diagnostics kept for the next try:
+`agarmor::drawnPieces`, `drawnFlags` (a ragdoll published, posed by it) and `drawnOffRagdoll` (plates drawn on a ragdolled
+body with other bones: the screenshot's case), per seat. Test: `Misc/quakevr/seat_sync_test.sh quest armfloat` 4/0 (a
+regression guard, not a reproduction).

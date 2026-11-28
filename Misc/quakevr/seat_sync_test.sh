@@ -5,11 +5,13 @@
 #   wounds  coop e1m1: the two players hurt each other and a grunt: every seat draws every player's wounds and the grunt's
 #   armour  coop e1m1: armoured grunts gibbed alive, killed and gibbed as corpses: no seat draws their plates after
 #   rope    coop vrropes: seat 1 climbs a rope while seat 2 watches: seat 2's copy of him rises as smoothly as the server's
+#   armfloat  coop e1m1: armoured grunts killed by a leg popped, knocked down then killed or gibbed, beheaded: no seat draws
+#           their plates on bones other than the ragdoll they are drawn as, for 18 s (armfloat: his "armour floating")
 # Prints the PASS/FAIL lines and "seat_sync_test: N passed, M failed" per part, then "seat_sync_test.sh: N passed, M
 # failed" over them; exits 1 on a failure.
 AGENT=${1:?agent}
 shift
-PARTS=${*:-wounds armour rope}
+PARTS=${*:-wounds armour rope armfloat}
 KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
 mkdir -p "$S"

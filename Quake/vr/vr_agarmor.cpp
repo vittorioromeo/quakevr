@@ -3105,6 +3105,8 @@ struct SeatDrawn
     int num[maxWorn]{};
     int pieces[maxWorn]{};
     char model[maxWorn][MAX_QPATH]{}; // (the wearer's model as drawn: a dead body's its ragdoll's)
+    bool ragdoll[maxWorn]{};  // (armfloat: the wearer has a ragdoll published, drawn with it)
+    bool ragPosed[maxWorn]{}; // (... and the plates' bones are its ragdoll's: ragdoll::bonePoses)
 };
 SeatDrawn seatDrawn[MAX_SPLITSEATS]; // seat-shared: a test report, one a seat (each seat's relink writes its own)
 float wornBones[maxWorn][maxSlots * 12]{};
@@ -3906,6 +3908,8 @@ void relink()
             {
                 sd.num[sd.count] = num;
                 q_strlcpy(sd.model[sd.count], e->model->name, sizeof(sd.model[sd.count]));
+                sd.ragdoll[sd.count] = ragdoll::published(num);
+                sd.ragPosed[sd.count] = ragdoll::bonePoses(e, nullptr) > 0;
                 sd.pieces[sd.count++] = byWear[level];
             }
         }
@@ -4031,6 +4035,28 @@ int drawnPieces(int seat, int num, const char** model)
         {
             *model = sd.model[i];
         }
+    }
+    return pieces;
+}
+
+int drawnFlags(int seat, int num)
+{
+    const SeatDrawn& sd = seatDrawn[za::clamp(seat, 0, MAX_SPLITSEATS - 1)];
+    int flags = 0;
+    for(int i = 0; i < sd.count && sd.frame >= host_framecount - 2; i++)
+    {
+        flags |= sd.num[i] == num ? (sd.ragdoll[i] ? 1 : 0) | (sd.ragPosed[i] ? 2 : 0) | 4 : 0;
+    }
+    return flags;
+}
+
+int drawnOffRagdoll(int seat, int num)
+{
+    const SeatDrawn& sd = seatDrawn[za::clamp(seat, 0, MAX_SPLITSEATS - 1)];
+    int pieces = 0;
+    for(int i = 0; i < sd.count && sd.frame >= host_framecount - 2; i++)
+    {
+        pieces |= sd.num[i] == num && sd.ragdoll[i] && !sd.ragPosed[i] ? sd.pieces[i] : 0;
     }
     return pieces;
 }
