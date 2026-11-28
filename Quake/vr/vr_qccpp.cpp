@@ -40,7 +40,8 @@ unsigned fnv (unsigned h, const void *p, za::SizeT n)
 #endif
 
 // The generated progs when the server's loaded progs is the one it came from (checked once per load), else nullptr.
-const QCppProgs *boundProgs ()
+// (Its string reads are the server VM's: boundProgs makes it the current one.)
+const QCppProgs *boundProgsCheck ()
 {
 	if (qccpp.checked)
 		return qccpp.progs;
@@ -90,6 +91,19 @@ const QCppProgs *boundProgs ()
 	qccpp.progs = &p;
 #endif
 	return qccpp.progs;
+}
+
+// boundProgsCheck with the server's VM current: the first check can come from a console command (vr_qc_cpp_info,
+// with no VM current: PR_GetString crashed, qc2cpp3 on the Quest) as well as from QuakeC's first call.
+const QCppProgs *boundProgs ()
+{
+	if (qccpp.checked)
+		return qccpp.progs;
+	qcvm_t *old;
+	PR_PushQCVM (&sv.qcvm, &old);
+	const QCppProgs *const p = boundProgsCheck ();
+	PR_PopQCVM (old);
+	return p;
 }
 
 } // namespace

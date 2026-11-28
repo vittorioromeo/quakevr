@@ -12,6 +12,8 @@
 # NDEBUG), QVR_RELEASE (the tuning constants folded in, no checked sound reads, the version without "-dev") and ThinLTO
 # (QVR_ANDROID_LTO), in its own folder; package_apk.sh with the same variable makes the release APK. Without it: the
 # development build, as before (both options set OFF, so a folder never keeps the other kind's).
+# QVR_QC_CPP=1: the C++ QuakeC linked in (vr_qc_cpp 1; docs/vr-port/QC_TO_CPP.md): the files the PC build with
+# QVR_QC_CPP=1 generated into build/qccpp, which run only with that build's progs.dat.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
@@ -39,6 +41,7 @@ fi
 	-DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static \
 	-DCMAKE_BUILD_TYPE="$config" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
 	-DQVR_SDL2_DIR="$(win "$QVR_SDL2_DIR")" "${kind[@]}" \
+	-DQVR_QC_CPP="$([ "${QVR_QC_CPP:-0}" = "1" ] && echo ON || echo OFF)" \
 	-DQVR_QC=OFF # (progs.dat: the PC build's, staged with the game folder; no FTEQCC build for the device)
 keep=()
 [ "${QVR_ANDROID_KEEP_GOING:-0}" = "1" ] && keep=(-- -k 0)
