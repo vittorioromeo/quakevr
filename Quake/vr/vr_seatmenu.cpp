@@ -1999,6 +1999,14 @@ void lookStage()
                 "11: the config has seat 2's own look (seat_look lines)");
             kcheck(ZA_STRSTR(text.cStr(), va("_cl_name \"%s\"", t.name1)) != nullptr,
                 "11: ... and seat 1's name as his");
+            // the config's lines read back as a restart's exec does (seat_look), after seat_look_reset
+            lookReset(1);
+            kcheck(!lookOwns(1, &vr_body_build) && !ZA_STRCMP(lookString(1, &cl_name), t.name1),
+                "11: seat_look_reset 2: seat 2 follows seat 1's look again");
+            Cmd_ExecuteString("seat_look 2 vr_body_build 3", src_command);
+            kcheck(lookOwns(1, &vr_body_build) && !ZA_STRCMP(lookString(1, &vr_body_build), "3") &&
+                       valueIn(1, vr_body_build) == 3.f && valueIn(0, vr_body_build) == t.build1,
+                "11: a config's seat_look line gives seat 2 its own value, seat 1's kept");
             kfinish();
             return;
         }
