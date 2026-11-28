@@ -265,7 +265,7 @@ void() VR_AGRF_Frame =
         }
         if(vr_agrf_case >= VR_AGRF_Count())
         {
-            // (237: the summary, then the measures (run.sh -QuitOn "raggoals stats: end"); 238: the goals' checks
+            // (237: the summary, then the measures (run.sh -QuitOn "raggoals stats: end"); 239: the goals' checks
             // (-QuitOn "raggoals check: .* passed").)
             if(vr_agrf_mode)
             {
