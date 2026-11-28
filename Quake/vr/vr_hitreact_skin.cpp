@@ -242,16 +242,22 @@ bool relinkSkinnedBegin(const ArmPose& s, const entity_t* e, const aliashdr_t* h
         }
         t.keyGun = s.keyGun; // (its second grip out of reach: cupping the right hand instead, vr_agarms)
     }
+    const auto rotOf = [](const glm::vec3& r) {
+        const float a = glm::length(r);
+        return a < 1e-4f ? glm::quat{1.f, 0.f, 0.f, 0.f} : glm::angleAxis(glm::radians(a), r / a);
+    };
     if(s.offKeyed && hasR && !(s.flags & (apLeft | apLeftWeapon)))
     {
         // The pose keys' off hand: its grip on the weapon moved and turned (the weapon's frame), the free hand's
-        const auto rotOf = [](const glm::vec3& r) {
-            const float a = glm::length(r);
-            return a < 1e-4f ? glm::quat{1.f, 0.f, 0.f, 0.f} : glm::angleAxis(glm::radians(a), r / a);
-        };
         t.offKeyed = true;
         t.gripOff = rigpose::Rigid{rotOf(s.gripTurn), s.gripPos};
         t.freeOff = rigpose::Rigid{rotOf(s.freeTurn), s.freePos};
+    }
+    else if(s.offKeyed && (s.flags & apLeft) && !(s.flags & apLeftWeapon))
+    {
+        // The off hand on its own target turned at the wrist (the free hand's turn: the dazzle shield's bare hand, QC
+        // VR_AGP_Shield; laid on as solved, vr_agarms)
+        t.pointTurn = rotOf(s.freeTurn);
     }
     t.stretch = s.stretch;
     if(uppered || leaned)
@@ -362,6 +368,8 @@ void relinkSkinnedEnd(SkinWork& w)
         ArmSeen& as = armSeen[seen - armPoses.slots];
         as.hand[0] = placed.hand[0].pos;
         as.hand[1] = placed.hand[1].pos;
+        as.handRot[0] = placed.hand[0].rot;
+        as.handRot[1] = placed.hand[1].rot;
         for(int h = 0; h < 2; h++)
         {
             as.elbow[h] = placed.elbow[h];

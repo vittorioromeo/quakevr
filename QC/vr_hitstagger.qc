@@ -131,12 +131,12 @@ float(entity e, entity xBy, vector xDir, float xImpact, float xDamage, string xW
         self = e;
         e.pain_finished = 0;
         e.th_pain(xBy, xDamage);
-        e.attack_finished = max(e.attack_finished, time + VR_HST_PAIN_TIME * push);
+        e.attack_finished = max(e.attack_finished, time + VR_HST_PAIN_TIME * push / VR_Attr_Mult(e, VR_ATTR_ST_RECOVER)); // (an elite sooner: vr_elite_recover)
         self = oldSelf;
     }
     else if(VR_AD_Code(e) && !e.vr_knockdown)
     {
-        VR_AD_Pain(e, xBy, xDamage, VR_HST_PAIN_TIME * push); // AD support: AD's pain function (vr_ad_monsters.qc)
+        VR_AD_Pain(e, xBy, xDamage, VR_HST_PAIN_TIME * push / VR_Attr_Mult(e, VR_ATTR_ST_RECOVER)); // AD support: AD's pain function (vr_ad_monsters.qc)
     }
     if(loud)
     {

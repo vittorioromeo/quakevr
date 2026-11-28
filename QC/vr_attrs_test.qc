@@ -15,13 +15,15 @@
 //   verdict line `humlook dyetest: P passed, F failed`) and `vr_humlook_glowtest 4 0` (the elite marker: each elite's
 //   instance lit, the others' dark); then all armoured (red, every piece): a second screenshot and the glow test with
 //   each elite's plates lit; then the hall's light dimmed (lightstyle 0 "b"): a third screenshot (elite2: plain,
-//   armoured, dim, for his review); ends the same way (test 234 over).
+//   armoured, dim, for his review) and the glow test again: the marker still on every elite, weaker than lit by
+//   vr_elite_glow_light_adapt and never under its floor (elite3; as strong at adapt 0); ends the same way (test 234 over).
 // VR_Attr_TestOne: the toolgun's elite test's look at each spawn (vr_toolgun.cpp vr_toolgun_armed_elite_test).
 
 float VR_ATL_SHOT = 40; // frames before test 234's screenshot (their spawns' starts, their idle poses)
 float VR_ATL_COUNT = 8; // the lineup: an ordinary and an elite of each armed kind
 float VR_ATL_ARMOUR = 30; // frames from a phase's change (armoured, dim) to its screenshot (the plates made and drawn, the light)
 float vr_atl_frames;
+float vr_atl_lit_share; // the elites' marker strength by their light in the lit hall (vr_test_humlook_glow_share)
 float vr_att_dist; // VR_ATT_Spawn's distance ahead (0: 160) (the lineup's further: all eight in view)
 entity vr_atl_ents[8];
 
@@ -251,6 +253,7 @@ void() VR_ATL_Frame =
         glowFails = cvar_hget(cvarh_vr_test_humlook_glow);
         VR_AGT_Check(sprintf("elite lineup: the marker on every elite, none on the others (vr_humlook_glowtest: %g failed; -1 not run)",
             glowFails), glowFails == 0);
+        vr_atl_lit_share = cvar_hget(cvarh_vr_test_humlook_glow_share); // (elite3: its strength by the hall's light, lit)
         // (elite2: now armoured all over, each pair its tier: green, yellow, red, green; the elites' plates with the gold trim,
         // their faces the tier's colour, the marker on them too)
         for(i = 0; i < VR_ATL_COUNT; i++)
@@ -274,8 +277,23 @@ void() VR_ATL_Frame =
     if(vr_atl_frames == VR_ATL_SHOT + VR_ATL_ARMOUR * 2)
     {
         localcmd("screenshot\n");
+        cvar_set("vr_test_humlook_glow", "-1");
+        cvar_set("vr_test_humlook_glow_share", "-1");
+        localcmd(sprintf("vr_humlook_glowtest %g %g\n", VR_ATL_COUNT / 2, VR_ATL_COUNT / 2));
     }
-    if(vr_atl_frames >= VR_ATL_SHOT + VR_ATL_ARMOUR * 2 + 2)
+    if(vr_atl_frames == VR_ATL_SHOT + VR_ATL_ARMOUR * 2 + 4)
+    {
+        // (elite3: the marker weaker in the dim hall by vr_elite_glow_light_adapt, never under its floor; at 0 as strong)
+        glowFails = cvar_hget(cvarh_vr_test_humlook_glow);
+        float dim = cvar_hget(cvarh_vr_test_humlook_glow_share);
+        float adapt = cvar_hget(cvarh_vr_elite_glow_light_adapt);
+        float least = min(1, max(0, cvar_hget(cvarh_vr_elite_glow_light_floor)));
+        VR_AGT_Check(sprintf("elite lineup, dim: the marker still on every elite (%g failed), x%.2f of its strength against x%.2f "
+            "lit (adapt %g, floor %g)", glowFails, dim, vr_atl_lit_share, adapt, least), glowFails == 0 && dim > 0 &&
+            vr_atl_lit_share > 0 && (adapt > 0 ? dim < vr_atl_lit_share - 0.05 && dim >= least - 0.01 :
+                                                  dim == 1 && vr_atl_lit_share == 1));
+    }
+    if(vr_atl_frames >= VR_ATL_SHOT + VR_ATL_ARMOUR * 2 + 6)
     {
         lightstyle(0, "m");
         for(i = 0; i < VR_ATL_COUNT; i++)
