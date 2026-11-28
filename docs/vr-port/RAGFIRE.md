@@ -1,4 +1,4 @@
-# Armed ragdolls that keep firing (research, and a prototype behind `vr_agrunt_ragfire` 0)
+# Armed ragdolls that keep firing (`vr_agrunt_ragfire`, on by default since ragfire3)
 
 His note (2026-11-28, item 17): active ragdolls still holding a gun (knocked down, held by a player) keep firing it,
 trying to aim at the player, at a lower rate and accuracy; one-handed ranged guns only (shotgun, nailgun, nail pistol,
@@ -146,9 +146,53 @@ Left as is: on its front it can't bring its gun round (needs section 4's "Pose t
 arm is often the one under it. Held by a player the same aim and wrist run (not in the test: it needs the mock hand's
 grab).
 
+## 4c. ragfire3: on by default; lying, its torso and head turn to you (branch agent/ragfire3, 2026-11-28)
+
+His words: "Make the feature on by default, please. Also, when the grunt is down on his back, make him raise the torso
+a bit and look at the player. When the grunt is down on his sides, also make him move the torso and neck a bit so that
+he can face the player." Every armed humanoid (the same rigs' chain from the pelvis to the head).
+
+- **On by default**: `vr_agrunt_ragfire` 1, the row "Fire While Down" (no "(Experimental)"). Sparse configs: a player
+  who never touched it gets it on.
+- **aimBody** (vr_ragactive.cpp, after the reaches): while it aims lying (its pelvis flat: not a stagger, a get-up, a
+  struggle in your hands, a swim), its spine and chest bend (on its back a crunch, its chest off the floor) and twist
+  towards your eyes (QC passes them: `ragdollaim`'s new optional `look`) by at most `vr_agrunt_ragfire_lift` 35 deg,
+  shared from the pelvis up within each joint's range, at `vr_agrunt_ragfire_torso` 0.6; its neck and head turn the rest
+  of the way (half the neck, the rest the head, each from its parent as it is now) at `vr_agrunt_ragfire_head` 0.8.
+  Eased with the aim (it relaxes 0.3 s after its last aim). On its front its torso stays (measured: the arch and twist
+  took the gun arm, under or behind it, further off: a staggered grunt's 70 deg to 130); its head alone lifts.
+- **Why the motors are driven** (vr_debug_ragdoll 3's `ragbody3:` lines): left at rest, each joint's motor (velocity 0)
+  held the joint still at its cap against its spring (Box3D's spring is soft, its motor a brake), and gravity won: the
+  chest never left the floor at any strength. The torso's, neck's and head's motors now turn towards their targets
+  (`turnTo`: 4/s per radian, at most 3 rad/s), the targets kept within the joints' ranges (`withinJoint`: driven past
+  them the motor fought the spring at its cap), the caps doubled as the aimed arm's (`aimBodyDrive` 2, eased).
+  The knockdown's stirring leaves these bones (a stirred head turn would undo the look).
+- Tunables (Debug > Tunables, "Ragfire: Torso", "Torso Turn", "Head"). Not done: a roll onto its back from its front
+  (the head lifts alone there); the chest on the grunt rig stays near the floor (its motor at its cap: the spine does
+  the lift, about 17 deg, the neck and head the rest).
+
+Measured (test 237 as in 4b, before = this branch with the torso and head at 0; the face is its head bone's front
+against the way to your eyes):
+
+| Pose | Before (torso/head 0): gun / face, median / 90th % | After: gun / face |
+| --- | --- | --- |
+| On its back | 8/22 / 122/142 deg | 4/22 / 40/52 |
+| On its left side | 26/56 / 58/76 | 40/56 / 14/28 |
+| On its right side | 28/56 / 74/118 | 14/50 / 20/92 |
+| On its front (head alone) | 112/166 / 142/164 | 100/166 / 112/152 |
+| Staggering (toppled) | 50/82 / 118/128 | 70/152 / 92/128 |
+| All poses, gun | 28/128 | 22/136 |
+| The shots' own drawn gun angle | 14/28 (90 shots) | 16/26 (92 shots) |
+| Shots per 10 s down | 5.46 | 5.58 |
+
+Balance (scratch census, `aglod_balance.py`'s fights, test 235's 30 s, 3 seeds each, ragfire off/on): combat48 (12
+armed grunts among 48) the damage you took 7982 -> 8071 (+1%, within the seeds' spread), arena waves 684 -> 684 (no
+armed humanoids). Neither knocks armed ones down (no shoves): the change is the knockdowns' own, 3-8 shots in a 6 s
+knockdown (revolver 1.6 s, nails 0.6 s apart), aimed within 35 deg, 10 deg turn, 5 deg error.
+
 ## 5. Try it
 
-`vr_agrunt_ragfire 1` (VR Settings > Armed Grunts > Loadout: Fire While Down (Experimental)), the tunables under
+`vr_agrunt_ragfire` 1, the default (VR Settings > Armed Grunts > Loadout: Fire While Down), the tunables under
 Debug > Tunables (search "Ragfire"), the checklist scene `agrunt_ragfire` (a revolver and a nail pistol grunt, a
 shotgun enforcer, a rocket launcher grunt that must never fire while down). Test: `vr_agrunt_test 237`.
 

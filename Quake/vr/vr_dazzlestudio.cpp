@@ -20,6 +20,7 @@
 
 #include "vr_dazzlestudio.hpp"
 
+#include "vr_agpose.hpp"
 #include "vr_armourstudio.hpp"
 #include "vr_cvars.hpp"
 #include "vr_dazzledata.hpp"
@@ -40,6 +41,7 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -89,6 +91,7 @@ struct Pose
     bool dual{false};
     glm::vec3 at[TargetCount]{glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}}; // the hand sent, its elbow drawn, the gun hand drawn
     bool shown[TargetCount]{false, false, false};
+    glm::quat rot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // each hand's drawn turn (model space: 0 right, 1 left)
 };
 
 struct Window
@@ -125,6 +128,10 @@ struct Window
     glm::vec3 prev[TargetCount]{glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}}; // last frame's (settled)
     glm::vec3 base[TargetCount]{glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}}; // with no tweaks
     glm::vec3 dualBase{0.f};
+    glm::quat baseRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // the hands' turns with no tweaks
+    glm::quat prevRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // last frame's
+    float stretchWas{1.f};
+    int stretchClass{-1}; // (the test's IK stretch change, put back by testVerdict; -1 none)
     testkit::Tally tally;
 };
 Window win; // seat-shared: one debug tool's window (as the Armour Studio)
@@ -259,6 +266,10 @@ void spawnSubject()
         p.at[TargetGun] = hd;
         p.shown[TargetGun] = true;
     }
+    for(int side = 0; side < 2; side++)
+    {
+        (void)hitreact::drawnHandTurn(win.subject, side, p.rot[side]);
+    }
     return p;
 }
 
@@ -320,7 +331,39 @@ void edited()
 
 [[nodiscard]] bool rotateOk()
 {
-    return win.target == TargetHand && setNow() == 1;
+    return win.target == TargetHand || win.target == TargetGun;
+}
+
+// ---- The IK stretch of the subject's kind and pose class (agpose::stretch, vr_agrunt_ik_stretch) ----------------------
+
+// Its pose kind (agpose's: AD's two knights share "AD Knight").
+[[nodiscard]] int poseKindOf(int kind)
+{
+    return za::min(kind, agpose::numKinds - 1);
+}
+
+// The subject's pose class now (QC VR_AGK_Class on it and its weapon: its pose category; two revolvers Two Guns).
+[[nodiscard]] int classNow()
+{
+    const int fallback = setNow() ? agpose::TwoGuns : agpose::Gun;
+    if(!win.subject || !sv.active)
+    {
+        return fallback;
+    }
+    const progs::ServerVm vm;
+    edict_t* e = progs::edictAt(win.subject);
+    const func_t fn = progs::findFunction("VR_AGK_Class");
+    const int propOfs = progs::fields().vr_ag_prop;
+    if(!e || !fn || propOfs < 0)
+    {
+        return fallback;
+    }
+    pr_global_struct->time = qcvm->time;
+    G_INT(OFS_PARM0) = EDICT_TO_PROG(e);
+    G_INT(OFS_PARM1) = progs::fieldInt(e, propOfs);
+    PR_ExecuteProgram(fn);
+    const int klass = static_cast<int>(G_FLOAT(OFS_RETURN));
+    return agpose::isClass(klass) ? klass : fallback;
 }
 
 void placeGizmo(const Pose& p)
@@ -378,7 +421,14 @@ void dragTo(const glm::vec2& m)
     else if(win.part <= 2)
     {
         win.sweep += gizmo::ringSweepExact(h, win.view, h.axis[win.part], win.last, m);
-        t.handTurn = turnAfter(win.t0.handTurn, win.part, win.sweep);
+        if(win.target == TargetGun)
+        {
+            t.gunTurn = turnAfter(win.t0.gunTurn, win.part, win.sweep);
+        }
+        else
+        {
+            t.handTurn = turnAfter(win.t0.handTurn, win.part, win.sweep);
+        }
     }
     win.last = m;
     edited();
@@ -601,19 +651,17 @@ void drawWindow(const Pose& p)
         }
         ImGui::SameLine();
         ImGui::BeginDisabled(!rotateOk());
-        if(ImGui::RadioButton("Turn (the hand, two weapons)", win.rotate && rotateOk()))
+        if(ImGui::RadioButton("Turn (Hand or Gun Arm)", win.rotate && rotateOk()))
         {
             win.rotate = true;
         }
         ImGui::EndDisabled();
         Tweak& t = cur();
-        ImGui::SeparatorText("Shielding Hand");
+        ImGui::SeparatorText("Shielding Hand (Off Hand)");
         editVec("Offset", t.hand, 0.05f, "Its grip moved from the base pose: forward, left, up in its body (units)");
-        ImGui::BeginDisabled(setNow() == 0);
-        editVec("Weapon Turn", t.handTurn, 0.25f,
-            "Two weapons: the left weapon turned in the shielding hand (pitch, yaw, roll; degrees). One weapon: a bare hand "
-            "points along its forearm (the pose message has no wrist turn): use the forearm's twist");
-        ImGui::EndDisabled();
+        editVec("Hand Turn", t.handTurn, 0.25f,
+            "The shielding hand turned about its grip (pitch, yaw, roll in its body's frame; degrees). One weapon: the bare "
+            "hand turned at the wrist (sent to every client with the pose). Two weapons: the left weapon turned in that hand");
         ImGui::SeparatorText("Elbow and Forearm");
         editVec("Elbow Way", t.elbow, 0.01f, "Added to its elbow's way ('0.3 1 -0.45': out to its side, down a little; forward, left, up)");
         if(ImGui::DragFloat("Forearm Twist", &t.twist, 0.25f, -180.f, 180.f, "%.1f deg"))
@@ -627,6 +675,47 @@ void drawWindow(const Pose& p)
         ImGui::SeparatorText("Gun Arm");
         editVec("Moved Away", t.gun, 0.05f, "The gun hand moved while it shields: forward, left, up in its body (units; times the shield's share)");
         ImGui::Text("Amount %.1f units", glm::length(t.gun));
+        editVec("Gun Turn", t.gunTurn, 0.25f,
+            "The gun hand (its weapon) turned about its grip while it shields (pitch, yaw, roll in its body's frame; degrees; "
+            "times the shield's share). Two weapons: the right one");
+        // The arm IK's stretch of this kind and its weapon's pose class: every pose of it, not only the shield's.
+        ImGui::SeparatorText("IK Stretch (this kind, every pose)");
+        const int pk = poseKindOf(kindNow());
+        const int klass = classNow();
+        float by = agpose::stretch(pk, klass);
+        ImGui::SetNextItemWidth(160.f);
+        if(ImGui::SliderFloat(va("%s##stretch", agpose::classTitle(klass)), &by, 1.f, agpose::stretchMost, "x%.2f"))
+        {
+            agpose::setStretch(pk, klass, by);
+        }
+        if(ImGui::IsItemHovered())
+        {
+            ImGui::SetTooltip("How far its arms may lengthen to put a hand on its goal (1: none), for this kind holding this "
+                              "class of weapon, in every pose (aiming, swinging, reloading, shielding). Kept in "
+                              "vr_agrunt_ik_stretch (your config), the same value as the Pose Studio's and Combat > Armed "
+                              "Grunts > IK Stretch. Shipped x%.2f.", static_cast<double>(agpose::shippedStretch(pk, klass)));
+        }
+        ImGui::SameLine();
+        if(ImGui::Button("Every Class"))
+        {
+            for(const int c : agpose::classOrder)
+            {
+                agpose::setStretch(pk, c, by);
+            }
+        }
+        if(ImGui::IsItemHovered())
+        {
+            ImGui::SetTooltip("This value for every weapon class of this kind (fists, guns, melee weapons)");
+        }
+        ImGui::SameLine();
+        if(ImGui::Button("Shipped"))
+        {
+            agpose::setStretch(pk, klass, agpose::shippedStretch(pk, klass));
+        }
+        if(pk != kindNow())
+        {
+            ImGui::TextDisabled("(AD's Death Guard and Crossbow Knight share one: AD Knight)");
+        }
         ImGui::SeparatorText("");
         ImGui::TextWrapped("Every armed humanoid of this kind dazzled by a flashlight takes these at once (the server's pose: "
                            "every client sees it). Dual wielders shield only with Tunables > Flashlight Dazzle > Dual "
@@ -693,6 +782,11 @@ void closeWindow()
 
 void testVerdict()
 {
+    if(win.stretchClass >= 0)
+    {
+        agpose::setStretch(0, win.stretchClass, win.stretchWas); // (the grunt's IK stretch as it was, even on a failure)
+        win.stretchClass = -1;
+    }
     Cvar_SetValueQuick(&vr_dazzlestudio_dual, 0.f);
     Cvar_Set("vr_dazzle_file", win.fileWas);
     (void)dazzledata::load();
@@ -711,6 +805,11 @@ void testVerdict()
     {
         same = same && glm::distance(p.at[i], win.prev[i]) < 0.005f;
         win.prev[i] = p.at[i];
+    }
+    for(int side = 0; side < 2; side++)
+    {
+        same = same && za::abs(glm::dot(p.rot[side], win.prevRot[side])) > 0.99999f; // (the hands' turns eased in too)
+        win.prevRot[side] = p.rot[side];
     }
     win.still = same ? win.still + 1 : 0;
     return ok && win.still >= frames;
@@ -748,6 +847,29 @@ void testVerdict()
     return glm::distance(a, b) < within;
 }
 
+// Degrees between a hand's turn since `base` (model space, on the left: its body's frame) and the tweak's turn `pyr`.
+[[nodiscard]] float turnOff(const glm::quat& now, const glm::quat& base, const glm::vec3& pyr)
+{
+    const glm::quat d = glm::normalize(now * glm::inverse(base));
+    const float c = za::min(1.f, za::abs(glm::dot(d, dazzledata::turnQuat(pyr))));
+    return 2.f * za::acos(c) * (180.f / 3.14159265f);
+}
+
+// Degrees a hand turned since `base`.
+[[nodiscard]] float turnedBy(const glm::quat& now, const glm::quat& base)
+{
+    return turnOff(now, base, glm::vec3{0.f});
+}
+
+// A weapon's turn (the gun hand's, two weapons' left one) is laid on its frame before the aim's torso turn (QC turns the
+// targets with the chest), so it turns in the chest's frame: its axis carried by that turn, its size not. Its size off
+// (degrees), and whether it is within `axisMost` of the tweak's whole.
+[[nodiscard]] bool weaponTurnOk(const glm::quat& now, const glm::quat& base, const glm::vec3& pyr, float axisMost, float& sizeOff)
+{
+    sizeOff = za::abs(turnedBy(now, base) - turnedBy(dazzledata::turnQuat(pyr), glm::quat{1.f, 0.f, 0.f, 0.f}));
+    return sizeOff < 1.f && turnOff(now, base, pyr) < axisMost;
+}
+
 void testFrame()
 {
     if(win.step == 0)
@@ -770,6 +892,9 @@ void testFrame()
         return;
     }
     constexpr glm::vec3 handTweak{3.f, -2.f, 1.f};
+    constexpr glm::vec3 handTurnTweak{10.f, 25.f, 0.f}; // (pitch, yaw, roll)
+    constexpr glm::vec3 gunTurnTweak{0.f, -15.f, 20.f};
+    constexpr float stretchTest = 1.37f;
     switch(win.step)
     {
         case 1: // a frozen shotgun grunt, zero tweaks: shielding, settled
@@ -781,6 +906,8 @@ void testFrame()
                 {
                     win.base[i] = p.at[i];
                 }
+                win.baseRot[0] = p.rot[0];
+                win.baseRot[1] = p.rot[1];
                 Con_Printf("dazzlestudio: base hand %.2f %.2f %.2f, elbow %.2f %.2f %.2f, gun hand %.2f %.2f %.2f\n", p.at[0].x,
                     p.at[0].y, p.at[0].z, p.at[1].x, p.at[1].y, p.at[1].z, p.at[2].x, p.at[2].y, p.at[2].z);
                 cur().hand = handTweak;
@@ -845,15 +972,19 @@ void testFrame()
                     va("a turn about up is a yaw (%.2f %.2f %.2f)", r2.x, r2.y, r2.z));
                 // Saved, cleared, read back.
                 cur().hand = handTweak;
+                cur().handTurn = glm::vec3{5.f, -6.f, 7.f};
                 dazzledata::at(3, 1).gun = glm::vec3{1.f, 2.f, 3.f};
+                dazzledata::at(3, 1).gunTurn = glm::vec3{-8.f, 9.f, 10.f};
                 edited();
                 t.check(dazzledata::save(), testName, "saved (the test's file)");
                 dazzledata::clear();
                 t.check(cur().zero(), testName, "cleared");
                 const bool read = dazzledata::load();
                 t.check(read && near3(cur().hand, handTweak, 1e-4f) && za::abs(cur().twist - 40.f) < 1e-4f &&
-                            near3(dazzledata::at(3, 1).gun, glm::vec3{1.f, 2.f, 3.f}, 1e-4f) && dazzledata::at(3, 0).zero(),
-                    testName, "read back from the file");
+                            near3(cur().handTurn, glm::vec3{5.f, -6.f, 7.f}, 1e-4f) &&
+                            near3(dazzledata::at(3, 1).gun, glm::vec3{1.f, 2.f, 3.f}, 1e-4f) &&
+                            near3(dazzledata::at(3, 1).gunTurn, glm::vec3{-8.f, 9.f, 10.f}, 1e-4f) && dazzledata::at(3, 0).zero(),
+                    testName, "read back from the file (the hand and gun turns too)");
                 dazzledata::clear();
                 next();
             }
@@ -866,26 +997,74 @@ void testFrame()
                 t.check(near3(p.at[TargetElbow], win.base[TargetElbow], 0.01f) && near3(p.at[TargetGun], win.base[TargetGun], 0.01f),
                     testName, va("no tweaks: the arms as before (elbow %.4f, gun hand %.4f off)", glm::distance(p.at[TargetElbow],
                         win.base[TargetElbow]), glm::distance(p.at[TargetGun], win.base[TargetGun])));
+                const float r0 = turnedBy(p.rot[0], win.baseRot[0]), r1 = turnedBy(p.rot[1], win.baseRot[1]);
+                t.check(r0 < 0.05f && r1 < 0.05f, testName, va("no tweaks: both hands turned as before (%.3f, %.3f deg)", r0, r1));
+                // One weapon: the bare shielding hand turned at the wrist, the gun hand's weapon turned; its kind's IK
+                // stretch for its class changed.
+                cur().handTurn = handTurnTweak;
+                cur().gunTurn = gunTurnTweak;
+                edited();
+                win.stretchClass = classNow();
+                win.stretchWas = agpose::stretch(0, win.stretchClass);
+                agpose::setStretch(0, win.stretchClass, stretchTest);
+                next();
+            }
+            break;
+        case 7: // both hands turned by their tweaks (the pose message's turn, as a remote client draws it); the stretch sent
+            if(settled(p, 10, 0) && shot(TargetGun, true))
+            {
+                const float offL = turnOff(p.rot[1], win.baseRot[1], handTurnTweak);
+                const float offR = turnOff(p.rot[0], win.baseRot[0], gunTurnTweak);
+                float sizeR = 0.f;
+                t.check(offL < 1.f, testName, va("one weapon: the bare hand turned at the wrist by its hand turn (%.1f deg, %.2f off)",
+                                                 turnedBy(p.rot[1], win.baseRot[1]), offL));
+                t.check(weaponTurnOk(p.rot[0], win.baseRot[0], gunTurnTweak, 8.f, sizeR), testName,
+                    va("one weapon: the gun hand turned by its gun turn (%.1f deg, size %.2f off, %.2f off in its body's frame)",
+                        turnedBy(p.rot[0], win.baseRot[0]), sizeR, offR));
+                t.check(near3(p.at[TargetHand], win.base[TargetHand], 0.01f), testName, "the turns keep the hand sent where it was");
+                float sent = 0.f;
+                const bool got = hitreact::poseStretch(win.subject, sent);
+                t.check(got && za::abs(sent - stretchTest) < 0.005f, testName,
+                    va("its kind and class's IK stretch sent with its pose (%s: x%.3f, set x%.2f)", agpose::classTitle(win.stretchClass),
+                        static_cast<double>(sent), static_cast<double>(stretchTest)));
+                Con_Printf("dazzlestudio: one weapon: hand turn off %.2f, gun turn off %.2f deg; stretch sent x%.3f\n", offL, offR, sent);
+                agpose::setStretch(0, win.stretchClass, win.stretchWas);
+                win.stretchClass = -1;
+                dazzledata::clear();
                 Cvar_SetValueQuick(&vr_dazzlestudio_dual, 1.f); // (two revolvers: the dual set)
                 next();
             }
             break;
-        case 7: // two revolvers, shielding with the left one's hand
+        case 8: // two revolvers, shielding with the left one's hand
             if(settled(p, 20, 1))
             {
                 win.dualBase = p.at[TargetHand];
+                win.baseRot[0] = p.rot[0];
+                win.baseRot[1] = p.rot[1];
                 cur().hand = glm::vec3{0.f, 0.f, 2.f};
+                cur().handTurn = handTurnTweak;
+                cur().gunTurn = gunTurnTweak;
                 dazzledata::at(0, 0).hand = glm::vec3{5.f, 5.f, 5.f}; // (the single set: not this one's)
                 edited();
                 next();
             }
             break;
-        case 8:
+        case 9:
             if(settled(p, 10, 1) && shot(TargetHand, true))
             {
                 const glm::vec3 want = win.dualBase + glm::vec3{0.f, 0.f, 2.f};
                 t.check(near3(p.at[TargetHand], want, 0.02f), testName,
                     va("two weapons: the dual set's offset alone moves it (%.3f off)", glm::distance(p.at[TargetHand], want)));
+                const float offL = turnOff(p.rot[1], win.baseRot[1], handTurnTweak);
+                const float offR = turnOff(p.rot[0], win.baseRot[0], gunTurnTweak);
+                float sizeL = 0.f, sizeR = 0.f;
+                t.check(weaponTurnOk(p.rot[1], win.baseRot[1], handTurnTweak, 10.f, sizeL), testName,
+                    va("two weapons: the left hand turned by its hand turn (%.1f deg, size %.2f off, %.2f off in its body's frame)",
+                        turnedBy(p.rot[1], win.baseRot[1]), sizeL, offL));
+                t.check(weaponTurnOk(p.rot[0], win.baseRot[0], gunTurnTweak, 10.f, sizeR), testName,
+                    va("two weapons: the right hand turned by its gun turn (%.1f deg, size %.2f off, %.2f off in its body's frame)",
+                        turnedBy(p.rot[0], win.baseRot[0]), sizeR, offR));
+                Con_Printf("dazzlestudio: two weapons: hand turn off %.2f, gun turn off %.2f deg\n", offL, offR);
                 const int subject = win.subject;
                 closeWindow();
                 const progs::ServerVm vm;
@@ -903,6 +1082,7 @@ void startTest()
     win.tally.reset();
     win.shots = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
     win.shotAt = 0;
+    win.stretchClass = -1;
     q_strlcpy(win.fileWas, vr_dazzle_file.string, sizeof(win.fileWas));
     Cvar_Set("vr_dazzle_file", testFile);
     dazzledata::clear();

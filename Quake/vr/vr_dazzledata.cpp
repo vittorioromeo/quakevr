@@ -9,10 +9,14 @@
 #include "vr_cvars.hpp"
 #include "vr_engine.hpp"
 #include "vr_files.hpp"
+#include "vr_held.hpp"
 #include "vr_strings.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
 #include <stdio.h>
@@ -79,6 +83,7 @@ void parse(const za::StringView text)
                        : fieldW == za::StringView{"hand_turn"} ? &t.handTurn
                        : fieldW == za::StringView{"elbow"} ? &t.elbow
                        : fieldW == za::StringView{"gun"} ? &t.gun
+                       : fieldW == za::StringView{"gun_turn"} ? &t.gunTurn
                                                           : nullptr;
         bool ok = true;
         if(v)
@@ -110,9 +115,10 @@ void parse(const za::StringView text)
                    "// written by the Dazzle Studio, vr_dazzlestudio). Laid on the base pose (QC VR_AGP_Shield); a field left out is zero,\n"
                    "// all zero is the base pose exactly. `<kind> <single|dual> <field> <values>`: kinds grunt enforcer knight deathknight\n"
                    "// deathguard crossbowknight; single: one weapon (or none), dual: two (vr_agrunt_dazzle_dual's shield). Fields:\n"
-                   "// hand (the shielding hand moved: forward, left, up in its body, units), hand_turn (two weapons: the left one turned\n"
-                   "// in that hand, pitch yaw roll degrees), elbow (added to its elbow's way '0.3 1 -0.45'), twist (degrees: the elbow\n"
-                   "// turned about the shoulder-to-hand line), gun (the gun hand moved away while it shields: forward, left, up).\n"};
+                   "// hand (the shielding hand moved: forward, left, up in its body, units), hand_turn (the shielding hand turned, pitch\n"
+                   "// yaw roll degrees: one weapon its bare hand at the wrist, two the left weapon in that hand), elbow (added to its\n"
+                   "// elbow's way '0.3 1 -0.45'), twist (degrees: the elbow turned about the shoulder-to-hand line), gun (the gun hand\n"
+                   "// moved away while it shields: forward, left, up), gun_turn (the gun hand turned about its grip, pitch yaw roll).\n"};
     for(int k = 0; k < kindCount; k++)
     {
         for(int s = 0; s < setCount; s++)
@@ -134,6 +140,7 @@ void parse(const za::StringView text)
                 strings::appendf(out, "%s %s twist %g\n", kn, sn, t.twist);
             }
             vec("gun", t.gun);
+            vec("gun_turn", t.gunTurn);
         }
     }
     return out;
@@ -153,7 +160,30 @@ void save_f()
 
 bool Tweak::zero() const
 {
-    return hand == glm::vec3{0.f} && handTurn == glm::vec3{0.f} && elbow == glm::vec3{0.f} && twist == 0.f && gun == glm::vec3{0.f};
+    return hand == glm::vec3{0.f} && handTurn == glm::vec3{0.f} && elbow == glm::vec3{0.f} && twist == 0.f && gun == glm::vec3{0.f} &&
+           gunTurn == glm::vec3{0.f};
+}
+
+glm::quat turnQuat(const glm::vec3& pyr)
+{
+    if(pyr == glm::vec3{0.f})
+    {
+        return glm::quat{1.f, 0.f, 0.f, 0.f};
+    }
+    return glm::normalize(glm::quat_cast(held::axesFromAngles(&pyr[0], true)));
+}
+
+glm::vec3 turnVector(const glm::vec3& pyr)
+{
+    glm::quat q = turnQuat(pyr);
+    q = q.w < 0.f ? -q : q;
+    const float s = za::sqrt(za::max(0.f, 1.f - q.w * q.w));
+    if(s < 1e-6f)
+    {
+        return glm::vec3{0.f};
+    }
+    const float deg = 2.f * za::acos(za::min(1.f, q.w)) * (180.f / 3.14159265f);
+    return glm::vec3{q.x, q.y, q.z} / s * deg;
 }
 
 const char* kindName(int kind)
@@ -278,7 +308,7 @@ void PF_dazzletweak()
     {
         const Tweak& t = at(kind, set);
         v = field == 0 ? t.hand : field == 1 ? t.handTurn : field == 2 ? t.elbow : field == 3 ? glm::vec3{t.twist, 0.f, 0.f}
-            : field == 4 ? t.gun : glm::vec3{0.f};
+            : field == 4 ? t.gun : field == 5 ? t.gunTurn : field == 6 ? turnVector(t.handTurn) : glm::vec3{0.f};
     }
     out[0] = v.x;
     out[1] = v.y;

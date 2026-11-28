@@ -6740,6 +6740,96 @@ His words (kit `scratch/fb1127n/words_1128b.md` item 18; his decision 11-28: mix
   opening mid-chase) to time the reach on/off; exactness of the end polygon could be had by choosing the island's
   polygon by its true distance (closestPointOnPoly over the island: ~0.3 ms an island, not done).
 
+## elite3: elites recover faster, get up faster, resist the active ragdoll; the elite marker configurable and lighting-aware (branch agent/elite3, 2026-11-28)
+
+His words (words_1128c items 6, 7): elites should recover faster from a stagger, get up faster from the active ragdoll,
+resist becoming one a little more; the elite glow configurable, too strong in dark areas: dynamic by the lighting, with
+a tunable for how much.
+- **Three new elite factors** (`VR_ATTR_ST_RECOVER`, `_GETUP`, `_STEADY` in vr_attrs_defs.qc; Tunables > Armed Humanoids >
+  Elite; server-side QC, so MP and splitscreen as the host runs them; exactly 1 without an attribute):
+  - `vr_elite_recover` 1.4 "Stagger Recovery": a ragdoll stagger paced (engine `StaggerInfo::pace` through QC
+    `ragdollpace`, `ragdollstagger`'s `sure` 4 since the builtins' table is full; set in VR_Knockdown_Start for every
+    stagger of that ragdoll): its time / pace, its first speed and its top's push / pace (carry / pace^2), its settle
+    time / pace, and it may settle mid-step with lean up to 12 x pace deg and speed under 1 x pace m/s (measured: a
+    shorter carry left it leaning 15-20 deg, stepping on past its settle otherwise). A parry's stagger time and a hit
+    stagger's no-ragdoll pain pause divided by it. Not a backpedal over a ledge.
+  - `vr_elite_getup` 1.4 "Get-Up Speed": VR_KD_DownScale / it (time down, kept-down times), VR_Knockdown_Interval x it
+    (old-style get-up frames), the engine rise's fps x it and its prep / it (`RagdollBodies::risePace`).
+  - `vr_elite_steady` 1.3 "Knockdown Resistance": VR_KD_Scale / it (every knockdown chance: shoves, hit staggers,
+    ledges, the surprise roll, the ragdoll triggers) and a thrown body's strike / it (VR_KdTrig_BodyHit: so it needs a
+    harder hit to reach the ragknock stagger tier at all).
+- **The marker** (vr_humlook.cpp eliteGlow): `vr_elite_glow_on` 1, colour `vr_elite_glow_r/_g/_b` 1 0.72 0.25 (gold, as
+  before), `vr_elite_glow_width` 1 (rim power 2 / width: 1 the old fresnel squared), strength and fill as before. The
+  instance's `Elite.w` now packs the rim's power in halves (whole part 1..16, small for a half float) and half the fill
+  (fraction); the shader decodes it (ModelRimReflect: one floor and a pow per elite fragment more), lit when w > 0.
+- **Light-aware**: `vr_elite_glow_light_adapt` 0.7, `_light_ref` 0.6, `_light_floor` 0.3: per instance on the CPU
+  (VR_AliasInstance passes R_AliasLightFinish's `lightcolor`; with per-pixel dynamic lights those are summed at its
+  origin too, the frame's few lights): level = its light's luminance (overbright doubled; 1 = a lightmap's 128), share =
+  min(1, level / ref), strength x max(1 - adapt x (1 - share), floor). No extra pass; the frame cache keeps it as before.
+- **Debug**: `vr_humlook_info` prints each client elite's marker rim, fill and "drawn xS in light L"; `vr_humlook_glowtest`
+  prints the drawn elites' mean share and sets `vr_test_humlook_glow_share`; `vr_knockdown_debug 1` prints
+  `ragdoll N paced`.
+- **Tests**: `vr_agrunt_test 238` (QC/vr_elite3_test.qc, vrtesthall) 8/0: chances x0.769, time down x0.714, a thrown body
+  at strike 0.40 staggers the ordinary grunt and not the elite, a parry's 1 s stagger 0.714 s; stagger to back on its feet
+  ordinary 1.51 s, elite 1.01 s (x0.67); get-up due 1.55 / 1.11 s (time down fixed 1.5 s), get-up to standing 1.85 /
+  1.37 s (x0.74), down to standing 3.39 / 2.48 s. `vr_agrunt_test 234` 5/0 with a new dim check: the marker x1.00 lit
+  (light 1.58), x0.33 in the dimmed hall (light 0.02), x1.00 both at adapt 0; screenshots scratch/elite3_before.png
+  (adapt 0) and scratch/elite3_after.png (plain lit, armoured lit, dim). mp_test suite --only mp_elite 10/0.
+- Files: vr_attrs*.qc, vr_knockdown.qc, vr_kdtrig.qc, vr_hitstagger.qc, combat.qc, builtins.qc; vr_ragactive.*,
+  vr_box3d_knockdown.cpp, vr_box3d*.hpp, vr_builtins_ragdoll.inc; vr_humlook.*, vr_render.cpp, vr_glsl_alias.h,
+  vr_engine.hpp (gl_overbright_models), vr_tunables*.inc, vr_cvars.inc.
+## dazzlestudio2: the Dazzle Studio turns both hands (one weapon and two) and edits its kind's IK stretch (branch agent/dazzlestudio2, 2026-11-28)
+
+His words 2026-11-28 evening (item 5): the orientation of the gun hand and the off hand, single and dual wielding; the IK
+stretch per humanoid type there. Follows "dazzlestudio".
+- **Data** (dazzle.txt, vr_dazzledata): `hand_turn` now applies to both sets (one weapon: the bare shielding hand turned at
+  the wrist; two: the left weapon in that hand, as before); new `gun_turn` (the gun hand's weapon turned about its grip
+  while it shields, both sets; two weapons the right one). Pitch yaw roll in its body's frame, times the shield's share.
+  All zero = the pose as before (the test: positions and both hands' turns as with no tweaks). `dazzletweak` fields 5
+  (gun_turn) and 6 (hand_turn as a rotation vector, `dazzledata::turnVector`).
+- **The bare hand's turn on the wire** (no new bytes, no QVR_NET_VERSION bump): QC `VR_AGP_Shield` puts it in the new global
+  `vr_agp_shturn`; `VR_AGP_Pose`'s end (and the native agpose's, vr_builtins_agpose.inc) sends it in the existing off-hand
+  block as the free hand's turn (bit 8, place zero) when the left hand is on its own target (VR_AGP_LEFT): that block was
+  only sent without VR_AGP_LEFT before, and old clients ignore it there (vr_hitreact_skin skips the block with apLeft), so
+  an old client parses the same bytes and draws no turn. New clients: `agarms::Targets::pointTurn`, laid on the solved
+  Point-goal hand about its grip (the pose keys' free-turn path, vr_agarms.cpp) and re-solved as a Frame goal. A remote
+  client draws exactly what the host's own client draws (both from the message).
+- **The gun hand's turn** needs nothing new on the wire: the weapon frame (vr_agp_fw/up) is turned (`VR_AG_ShieldGunTurn`)
+  before the aim's torso turn, so it turns in the chest's frame (the test: its size within 1 deg, its axis within the
+  chest's twist: 2.3 deg one weapon, 6.5 deg two revolvers). With fists (no weapon) there is no gun turn.
+- **Studio**: E (Turn) now works on the Hand dot (both sets) and the Gun Arm dot; rows Hand Turn (Shielding Hand) and Gun
+  Turn (Gun Arm). **IK Stretch (this kind, every pose)**: the arm IK's stretch of the subject's kind and its weapon's pose
+  class (QC `VR_AGK_Class` on the subject: Rifle for the shotgun grunt, Two Guns for two revolvers), with Every Class
+  (that value for every class of the kind) and Shipped. It is the existing per kind and class `vr_agrunt_ik_stretch`
+  (agpose::stretch; the Pose Studio's and Combat > Armed Grunts > IK Stretch's value, archived in the config), not a
+  dazzle-only value: it applies to every pose of that kind and class (aim, swings, reloads, the tug's on top, the shield).
+  AD's Death Guard and Crossbow Knight share one (pose kind AD Knight). Not in dazzle.txt (one value, one home).
+- **Test** `vr_dazzlestudio test` (flat screen): 25/0 (was 18): zero data: both hands' drawn turns as before (0.000 deg);
+  one weapon hand_turn 10 25 0: the bare hand turned by it (0.08 deg off); gun_turn 0 -15 20: the gun hand 25.0 deg (size
+  0.00 off); the grunt's Rifle stretch set to 1.37: its pose message carries x1.370; save/load of both turns; two
+  revolvers: the left and right hands turned by their tweaks (size within 1 deg). Same with `vr_agpose_native 0;
+  vr_agposesend 0` (QuakeC's pose and writer). `vr_agrunt_test 232` 23/0 with `vr_agpose_native 2`.
+  New: `hitreact::drawnHandTurn`, `hitreact::poseStretch`.
+- **Open**: no two-process MP scenario (the listen client's drawn hands come only from the parsed message; a remote one
+  parses the same bytes). The single bare hand's turn is clamped by the wrist's limits like any hand.
+
+## ragfire3: Fire While Down on by default; lying, armed humanoids lift the torso and look at you (branch agent/ragfire3, 2026-11-28)
+
+His words (fb1127n): on by default; on its back raise the torso a bit and look at the player; on its sides turn the torso
+and neck to face him; every armed humanoid. Full notes and table: `RAGFIRE.md` section 4c.
+- `vr_agrunt_ragfire` 1 by default; row "Fire While Down" (no "(Experimental)").
+- New `ragactive::aimBody` (vr_ragactive.cpp): lying and aiming, its spine/chest bend and twist towards your eyes
+  (`vr_agrunt_ragfire_lift` 35 deg, `_torso` 0.6), its neck and head the rest (`_head` 0.8); not on its front (the head
+  alone), not staggering, held or swimming; eased with the aim. `ragdollaim` takes an optional `look` (QC: the target's
+  eyes). Its joints' motors are driven towards their (range-clamped) targets: left at rest the motors braked the springs
+  and the chest never rose. The stirring leaves those bones.
+- Measured (test 237, median): face off you on its back 122 -> 40 deg, sides 58-74 -> 14-20, front 142 -> 112; gun on
+  its back 8 -> 4, right side 28 -> 14, left side 26 -> 40 (its gun arm under it), all 28 -> 22; shots per 10 s down
+  5.46 -> 5.58. Test 237 extended: face per pose, checked within 45 deg on back and sides (33/0); its shots' median
+  limit 15 -> 18 (10-16 over this branch's builds, 14 with the turn off: 3-degree bins). `vr_agrunt_test_from N` starts
+  test 237 at a case. Strip: kit `scratch/fb1127n/ragfire3_strip.png`.
+- Balance: combat48 3 seeds, damage taken +1% (noise; no shoves there), arena no change; the knockdowns' own 3-8 shots
+  per 6 s down are the change.
 ## qc2cpp: our QuakeC compiled to C++ and built into the engine, proven identical (branch agent/qc2cpp, 2026-11-28)
 
 QuakeC stays the source (the switch waits for splitscreen: docs/vr-port/QC_TO_CPP.md section 5). FTEQCC's C++ backend

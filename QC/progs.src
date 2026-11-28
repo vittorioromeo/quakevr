@@ -673,6 +673,7 @@ vr_armedgrunt_extent_test.qc // test 214: a held weapon's drawn extent follows i
 vr_ownclash_test.qc // vr_clash_test: your two weapons clashing
 vr_armedgrunt_dazzle_test.qc // test 232: armed humanoids blinded by the flashlight
 vr_attrs_test.qc // tests 233, 234: enemy attributes (the elite's stats, look, roll, arena rule; the lineup); the toolgun's
+vr_elite3_test.qc // test 238: elites recover, get up and resist the ragdoll (ROUND26 "elite3")
 vr_dirparry_test.qc // test 78: the directional parry
 vr_armedgrunt_preparry_test.qc
 vr_armedgrunt_bugs_test.qc

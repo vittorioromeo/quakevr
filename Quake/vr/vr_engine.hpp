@@ -26,6 +26,7 @@ extern cvar_t sv_gravity;							// sv_phys.c
 extern cvar_t sv_maxvelocity;						// sv_phys.c
 extern cvar_t sv_friction, sv_stopspeed, sv_nostep;	// sv_phys.c (vr_predict.cpp: the walk's rules)
 extern cvar_t sv_edgefriction, sv_accelerate, sv_maxspeed; // sv_user.c
+extern cvar_t gl_overbright_models; // gl_rmain.c (vr_humlook.cpp: the light a model is drawn in, the shader doubling it)
 int ED_FindFieldOffset (const char *name);			// pr_edict.c
 dfunction_t *VR_ED_FindFunction (const char *fn_name);	// pr_edict.c (vr_ad.cpp)
 trace_t SV_ClipMoveToEntity (edict_t *ent, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end); // world.c
