@@ -660,6 +660,8 @@ void() VR_NailPistol_TestFrame =
         if(m) { remove(m); }
         if(VRGetEntWeapon(p, cVR_OffHand) != WID_FIST) { VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0); }
         float before = p.ammo_nails;
+        // (ammomags: the pouch is split by the hand's half, the basic nails on its right: the hand there, as a player's.)
+        p.offhandpos = p.ammopouchpos - p.ammopouchy * 0.5;
         VR_Reload_Take(cVR_OffHand);
         entity r = VR_Carry_Held(p, cVR_OffHand);
         VR_Test_Check(r != world && r.vr_ammo_wid == WID_NAILPISTOL && r.vr_ammo_count == 12 && p.ammo_nails == before - 12,

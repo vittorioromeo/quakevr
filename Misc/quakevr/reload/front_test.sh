@@ -7,8 +7,9 @@
 #      upside down: the wrong way round, refused (a proximity grenade goes in any way round);
 #   2. loose: tossed into the muzzle butt first (in), nose first (out; a proximity grenade in), sideways at it (out),
 #      dropped from above into it turned up (in), lying on the floor and the launcher brought down onto it (in);
-#   3. the other ammo mode (impulse 42, the gun's button): the pouch gives the multi-grenade or multi-rocket, from the
-#      multi-rockets; a rocket doesn't go into the grenade launcher;
+#   3. the other ammo: the pouch's left half (ammomags: split by the hand's half since QVR_NET_VERSION 50; the ammo
+#      button's switch, impulse 42, is refused in the headset) gives the multi-grenade or multi-rocket, from the
+#      multi-rockets, and the empty launcher takes it; a rocket doesn't go into the grenade launcher;
 #   4. the Simple mode (vr_reload_mode 2): the pouch gives nothing for a launcher, which reloads at the hip holster;
 #      vr_reload_front 0: as before in Immersive too.
 # Test steps (impulse 125): vr_reload_test 1 take, 10 tossed, 11 sideways, 12 on the floor, 13 dropped from above, 14 the
@@ -24,6 +25,8 @@ source "$(dirname "$0")/../qvrtest.sh"
 REP="vr_reload_test 0;impulse 125;wait2"
 F="^reload: (off hand|rockets|[0-9] into|a .* (taken|the wrong|held at)|an? .*placed loose|loose |the pouch)|collect fx: .*(240|gone in)"
 POUCH="vr_mock_hand_to main ammopouch;wait5;vr_mock_hand_to main ammopouch;wait5"
+# (The pouch's left half: the other kind's while the launcher in the other hand has one, ammomags.)
+POUCHL="vr_mock_hand_to main ammopouch 2;wait5;vr_mock_hand_to main ammopouch 2;wait5"
 GRIP="+grabmain;vr_mock_button main grip 1;wait10"
 # (A round from the pouch stands in the fist, nose up by the thumb: vr_reload_front_hold_pitch 90. The hand tipped 50
 # degrees, it lies along the launcher's barrel as these poses hold it.)
@@ -84,10 +87,11 @@ done
 log=$(tb_run_sh -Script "$(OFFZ=-0.2 setup 160 "45 0 0");vr_reload_test 12;impulse 125;wait60;vr_reload_test 19;impulse 125;wait30;$REP;toggleconsole;quit" -Filter "$F|set off" 2>&1)
 check $(echo "$log" | grep -q "a rocket set off" && echo "$log" | grep -q "rockets [0-9]* .*, 0 rounds lying" && echo 1 || echo 0) "a rocket lying about, shot, goes off"
 
-# 3. The other ammo mode: the multi-grenade and the multi-rocket from the multi-rockets; a rocket into the grenade launcher.
+# 3. The other ammo: the multi-grenade and the multi-rocket from the multi-rockets (the pouch's left half), into the empty
+# launcher; a rocket into the grenade launcher.
 for row in "158 multi-grenade" "160 multi-rocket"; do
     set -- $row
-    log=$(tb_run_sh -Script "$(setup $1 "140 0 0");give r 30;impulse 42;wait5;$REP;$POUCH;$GRIP;$TIP;$REP;$LPORT;$REP;toggleconsole;quit" -Filter "$F" 2>&1)
+    log=$(tb_run_sh -Script "$(setup $1 "140 0 0");give r 30;wait5;$REP;$POUCHL;$GRIP;$TIP;$REP;$LPORT;$REP;toggleconsole;quit" -Filter "$F" 2>&1)
     m0=$(echo "$log" | grep "^reload: rockets" | head -1 | sed -E 's/.*multi-rockets ([0-9]+).*/\1/')
     m1=$(echo "$log" | grep "^reload: rockets" | tail -1 | sed -E 's/.*multi-rockets ([0-9]+).*/\1/')
     check $(echo "$log" | grep -q "a $2 taken from the pouch" && [ $((m0 - m1)) = 1 ] && [ "$(clip "$log")" = 1 ] && echo 1 || echo 0) "the other ammo mode: a $2 from the pouch (multi-rockets $m0 -> $m1), loaded"
@@ -110,9 +114,9 @@ axes=""
 ok=1
 for row in "158 0 grenade" "158 1 multi-grenade" "159 0 proximity" "160 0 rocket" "160 1 multi-rocket"; do
     set -- $row
-    multi=""; [ $2 = 1 ] && multi="give r 30;impulse 42;wait5;"
+    P="$POUCH"; [ $2 = 1 ] && P="$POUCHL" # (the other kind: the pouch's left half)
     for turn in "0 0 0" "30 40 -20" "-50 -30 60"; do
-        log=$(tb_run_sh -Script "$(setup $1 "140 0 0");${multi}vr_mock_hand main 0.25 1.1 -0.3 $turn;wait5;$POUCH;$GRIP;$REP;toggleconsole;quit" -Filter "^grip: from the ammo pouch|taken from the pouch" 2>&1)
+        log=$(tb_run_sh -Script "$(setup $1 "140 0 0");vr_mock_hand main 0.25 1.1 -0.3 $turn;wait5;$P;$GRIP;$REP;toggleconsole;quit" -Filter "^grip: from the ammo pouch|taken from the pouch" 2>&1)
         a=$(hold "$log")
         long=$(echo "$a" | awk -v m=$3 '{ if(m == "multi-grenade") print $4, $5, $6; else print $1, $2, $3 }')
         axes="$axes $3:[$long]"
