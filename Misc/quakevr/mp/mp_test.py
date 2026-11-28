@@ -3552,6 +3552,7 @@ def wpnsync(s, flat=""):
             "A's %s; B's own %s" % (lamp, own))
     # flashbeam (his item 13): A sees B's torch's visible beam in the air too (vr_flashlight_beams 2, the default).
     s.check("A draws B's torch's visible beam (flashbeam)", lamp.get("beam") == 1, "A's %s" % lamp)
+    s.note("screenshot (A sees B's lit torch and its beam): %s" % a.screenshot("sees_B_beam"))
     s.check("A draws B's torch's model", lamp.get("shown") == 1, "A's %s" % lamp)
     if lamp.get("at") and own.get("at"):
         off = dist(lamp["at"], own["at"])

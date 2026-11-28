@@ -7112,3 +7112,35 @@ reload_pouchgren 11/4, np_1 30/9, scenario_check 0/1, arena_5 490/1, agrunt_20/7
 there too (ragdoll_stagger, ragdoll_ragtest, arena_11). Found on the way: arena_11's command has no sv_random_seed (a
 humanoid sometimes dies before the check, ~20-50%); the first reload run took 1573 s instead of ~70 s (run_batch.sh's
 agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN.md section 34.
+
+## flashbeam: the other players' lit torches' visible beams, in splitscreen, online and alone (branch agent/flashbeam, 2026-11-29)
+
+His item 13 (words 2026-11-28 night): a volumetric flashlight beam so others see whose torch is on and where its light
+comes from; splitscreen, network play and single player; an option, on by default; off in the Standalone presets if
+expensive.
+
+- **What it does:** your own torch already had a visible beam (round 21: two soft additive cones from the lens, rings
+  traced out to where walls cut them and faded there, faded along the axis and by the angle each eye sees them, none
+  within 0.4 m of the eye: faint from your own eyes). Now every other player's lit torch gets the same cone, from its
+  real place (his head, hand or gun: the move's `VrDrawnLamp`), in its light's colour and cone (innerAngle/outerAngle,
+  the light's own), cut at walls the same way and ended where the beam lands (eased, `easeBeamLength`). Splitscreen
+  seats see each other's (each seat's view draws the other seats' players as other players, `flashlight::drawOther`);
+  network play the same.
+- **Settings:** Flashlight > **Visible Beams** (`vr_flashlight_beams`, archived): 0 Off, 1 Yours Only, **2 Everyone's**
+  (default). Tunable `vr_flashlight_beam_others` (1.5): others' beams times `vr_flashlight_beam` (0.5), capped at full
+  strength (seen from the side they read clearly; yours stays faint). Others' beams always shape at the Low beam quality
+  (8 sides of 5 rings traced, kept while still); at most 8 at once (`maxOtherBeams`).
+- **Cost (PC, RTX 4090, Release, 2 flat seats on e1m1, both lit):** shaping a beam: yours 2.4 us still / 8.6 us moving
+  (71 traces), another's 1.7 us still / 5.0 us moving (40 traces); the beams' draw (one draw for every beam) 0.010 ms
+  CPU, ~0.001 ms GPU; 576 triangles a beam. Debug > `vr_flashlight_beam_cost` prints it. The Quest was not measured (the
+  per-beam GPU cost is your own beam's, which the Quest has always drawn): **not** added to the Standalone preset rows
+  (the presets leave it alone; Everyone's everywhere). His call if the Quest wants Yours Only.
+- **Not done:** depth-soft blending against the scene's depth (no shader reads it there): the CPU wall fade stands in,
+  as the brief allowed. Dust/noise: none. Others' beams take your own torch colour (the lights drawn for his torch did
+  already; the move carries no colour).
+- **Files:** `vr_flashlight.cpp/.hpp` (OtherBeam slots per seat, `shapeOther`, `addBeam`, `easeBeamLength`, cost tally),
+  `vr_mpavatar.cpp` (`mp_lamp` beam=), `vr_seatrender.cpp` (torch steps), cvars/tunables/menu rows, Debug menu.
+- **Tests:** `vr_seat_render_test 2 guns` 63/0 (new: each seat's view shows the other seat's lit beam: 1/0, then 1/1);
+  `mp_test.py wpnsync` 19/0 and `wpnsync_flat` 19/0 (new: A draws B's beam; dark again when B switches off). Scenario
+  `flashbeam`. Screenshots (flat seats, his review): `scratch/flashbeam_others_onoff.png` (seat 1's tile, others'
+  beams on over off), `scratch/flashbeam_probe.png`.
