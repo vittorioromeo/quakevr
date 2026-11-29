@@ -158,7 +158,19 @@ if (QVR_QC_CPP)
 		message(FATAL_ERROR "QVR_QC_CPP: no ${QVR_QCCPP_DIR}/qc_sources.txt (build the PC engine with QVR_QC_CPP=1 first)")
 	endif()
 	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QVR_QCCPP_DIR}/qc_sources.txt")
-	file(STRINGS "${QVR_QCCPP_DIR}/qc_sources.txt" QVR_QCCPP_NAMES)
+	# QVR_QC_CPP_UNITY (ON): the unity files the PC build joined them into (build/qccpp/qcu_NN.cpp, qcu_sources.txt;
+	# ironwail.vcxproj QvrQcCppUnity, 32 by default; docs/vr-port/BUILD_SPEED.md), 32 large compiles instead of ~820.
+	# Used only when qcu_sources.txt is at least as new as qc_sources.txt (a PC build with /p:QvrQcCppUnity=0 after the
+	# last unity one leaves the unity files stale): else the files one by one, as with OFF.
+	option(QVR_QC_CPP_UNITY "Quake VR: compile the C++ QuakeC as the PC build's unity files (qcu_sources.txt)" ON)
+	set(QVR_QCCPP_LIST "qc_sources.txt")
+	if (QVR_QC_CPP_UNITY AND EXISTS "${QVR_QCCPP_DIR}/qcu_sources.txt"
+			AND "${QVR_QCCPP_DIR}/qcu_sources.txt" IS_NEWER_THAN "${QVR_QCCPP_DIR}/qc_sources.txt")
+		set(QVR_QCCPP_LIST "qcu_sources.txt")
+		set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QVR_QCCPP_DIR}/qcu_sources.txt")
+	endif()
+	message(STATUS "QVR_QC_CPP: the C++ QuakeC from build/qccpp/${QVR_QCCPP_LIST}")
+	file(STRINGS "${QVR_QCCPP_DIR}/${QVR_QCCPP_LIST}" QVR_QCCPP_NAMES)
 	list(TRANSFORM QVR_QCCPP_NAMES PREPEND "${QVR_QCCPP_DIR}/")
 	if (NOT EXISTS "${QVR_QCCPP_DIR}/qc_image.cpp")
 		message(FATAL_ERROR "QVR_QC_CPP: no ${QVR_QCCPP_DIR}/qc_image.cpp (the built-in progs image: build the PC engine first)")

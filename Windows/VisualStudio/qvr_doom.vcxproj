@@ -172,5 +172,6 @@
     <ClInclude Include="..\..\Quake\vr\doom\qvr_doom_api.h" />
     <ClInclude Include="..\..\Quake\vr\doom\qvr_doom_force.h" />
   </ItemGroup>
+  <Import Project="quakevr.cache.props" /><!-- QVR: the opt-in compile cache (QvrSccache) -->
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
