@@ -9549,3 +9549,6 @@ gun in flat play, "grip none held 0").
 - **Scene:** quakevr/scenarios/flat_adgun_grip.txt (the Defender's shotgun in the main hand).
 - Files: Quake/vr/vr_view_weapon.cpp (chooseGrip, hasHotspotOfType), Quake/vr/vr_flatsight.cpp (status line),
   Misc/quakevr/flattwohand_test.sh, quakevr/scenarios/flat_adgun_grip.txt.
+
+## flatxhair
+Flat play no longer draws the 3D dot/laser crosshair (his answer: "Drop it."): removed crosshair::queueFlat and its call in VR_SetupViewEntities; the headset path (crosshair::queue from vr_stereo) is unchanged. vr_crosshair* and vr_crosshairy are in the menu's VR-only cvar list, so their rows are hidden/greyed in flat; flat keeps its own Crosshair row (vr_menu_flat_crosshair). flatvisuals_check now asserts no red pixels for vr_crosshair 1/2/3 in flat (3/3 pass). Its "dead, Immersive" camera-offset check (2.3 vs 2.0 units) fails independent of this change.

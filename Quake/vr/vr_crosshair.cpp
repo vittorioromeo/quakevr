@@ -7,10 +7,8 @@
 
 #include "vr_crosshair.hpp"
 #include "vr_engine.hpp"
-#include "vr_seat.hpp"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
-#include "vr_flatsight.hpp"
 #include "vr_hue.hpp"
 #include "vr_lines.hpp"
 #include "vr_protocol.hpp"
@@ -46,38 +44,11 @@ enum Mode : int
     return tr ? worldtrace::endPos(*tr) : farEnd; // not hosting: no world to trace against
 }
 
-// The frame flatscreen play's crosshairs were last queued (VR_SetupViewEntities may run more than once a frame).
-// A seat's flat crosshair: the frame it was last queued in (once a frame).
-struct Flat
-{
-    int queuedFrame = -1;
-};
-// splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::Crosshair)
-[[nodiscard]] Flat& flat()
-{
-    return seat::part<Flat>(seat::current(), seat::Part::Crosshair);
-}
-
-// Gun `h`'s muzzle as drawn (flatscreen play: the drawn weapon stands off the game's hand by the looks: sway, bob, the
-// sights), else the game's.
-[[nodiscard]] glm::vec3 drawnMuzzle(const hands::State& s, int h)
-{
-    const view::ViewEntity* ve = view::heldWeapon(h);
-    const int slot = ve ? weapons::slotForModel(ve->ent.model) : -1;
-    if(slot < 0)
-    {
-        return s.muzzle[h];
-    }
-    return view::anchorPosition(*ve, weapons::anchor(slot, weapons::Key::MuzzleAnchor),
-        weapons::vec(slot, weapons::Key::MuzzleOffsetX, weapons::Key::MuzzleOffsetY, weapons::Key::MuzzleOffsetZ));
-}
-
-void queueFor(const hands::State& s, bool flat)
+void queueFor(const hands::State& s)
 {
     const int mode = static_cast<int>(vr_crosshair.value);
     const float size = CLAMP(0.f, vr_crosshair_size.value, 32.f);
-    // (Flatscreen play's ironsight fades it out over its own travel, and back in on release: flatsight::crosshairFade.)
-    const float alpha = CLAMP(0.f, vr_crosshair_alpha.value, 1.f) * flatsight::crosshairFade();
+    const float alpha = CLAMP(0.f, vr_crosshair_alpha.value, 1.f);
     if(mode == NONE || size <= 0.f || alpha <= 0.f || !s.valid)
     {
         return;
@@ -96,18 +67,17 @@ void queueFor(const hands::State& s, bool flat)
             continue;
         }
 
-        // Where shots go: from the game's muzzle along its aim. Flatscreen: the laser starts at the gun as drawn.
+        // Where shots go: from the game's muzzle along its aim.
         const glm::vec3 shotFrom = s.muzzle[h];
         const glm::vec3 dir = hands::forward(weapons::shotAngles(s.rot[h], slot, h == HAND_OFF));
-        const glm::vec3 start = flat ? drawnMuzzle(s, h) : shotFrom;
-        const auto line = flat ? lines::sceneOverLine : lines::line;
-
+        const glm::vec3 start = shotFrom;
+        
         if(mode == POINT)
         {
             glm::vec3 end = aimEnd(shotFrom, dir, false);
             end.z += vr_crosshairy.value;
             const float dotSize = size * za::fmax(1.f, glm::distance(start, end) * 0.01f);
-            (flat ? lines::sceneOverPoint : lines::point)(end, dotSize, red);
+            lines::point(end, dotSize, red);
             continue;
         }
 
@@ -117,15 +87,15 @@ void queueFor(const hands::State& s, bool flat)
         const float width = size * 0.3f;
         if(mode == LINE)
         {
-            line(start, end, width, red, red);
+            lines::line(start, end, width, red, red);
         }
         else
         {
             const glm::vec3 midA = glm::mix(start, end, 0.15f);
             const glm::vec3 midB = glm::mix(start, end, 0.7f);
-            line(start, midA, width, faded, red);
-            line(midA, midB, width, red, red);
-            line(midB, end, width, red, faded);
+            lines::line(start, midA, width, faded, red);
+            lines::line(midA, midB, width, red, red);
+            lines::line(midB, end, width, red, faded);
         }
     }
 }
@@ -134,17 +104,7 @@ void queueFor(const hands::State& s, bool flat)
 
 void queue(const hands::State& s)
 {
-    queueFor(s, false);
-}
-
-void queueFlat(const hands::State& s)
-{
-    if(flat().queuedFrame == host_framecount)
-    {
-        return;
-    }
-    flat().queuedFrame = host_framecount;
-    queueFor(s, true);
+    queueFor(s);
 }
 
 } // namespace qvr::crosshair
