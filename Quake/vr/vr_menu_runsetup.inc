@@ -140,7 +140,7 @@ void runSetupStart()
     }
 }
 
-// The mutators in groups (vr_runsetup_groups; ROUND25.md, "Menu look"), each its own section in this order; a mutator
+// The mutators in groups (ROUND25.md, "Menu look"), each its own section in this order; a mutator
 // in none goes under the last.
 struct RunSetupGroup
 {
@@ -198,7 +198,6 @@ za::Vector<Item> pageRunSetup()
     runSetup.builtKey = runsetup::pageKey();
     runSetup.builtHalls = runSetup.skillHalls ? 1 : 0;
     runSetup.builtArena = runSetup.arena ? 1 : 0;
-    const bool grouped = vr_runsetup_groups.value != 0.f;
     za::Vector<Item> items;
     // Start: a big button of its own, always the page's first row (his call, 2026-11-15); the Difficulty picker (none
     // with skill halls) right after it, the sections below after their own gap.
@@ -234,7 +233,7 @@ za::Vector<Item> pageRunSetup()
     for(int s = 0; s < 3; s++)
     {
         const bool mutators = s == static_cast<int>(runsetup::Section::Mutators);
-        if(runSetupSections[s] && !(mutators && grouped))
+        if(runSetupSections[s] && !mutators)
         {
             items.pushBack(header(runSetupSections[s]));
         }
@@ -243,7 +242,7 @@ za::Vector<Item> pageRunSetup()
             return static_cast<int>(m.section) == s && m.isShown() && m.ownRow &&
                    !(runSetup.skillHalls && i == runsetup::find("skill"));
         };
-        if(mutators && grouped)
+        if(mutators)
         {
             for(int g = 0; g < runSetupGroupCount; g++)
             {

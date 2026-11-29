@@ -45,7 +45,7 @@ IconPictures iconPictures; // (its pictures' textures kept for the session)
 
 [[nodiscard]] bool iconRowOn(const Item& item)
 {
-    return item.icons && item.kind == Item::Cycle && !item.choices.empty() && vr_menu_icons.value != 0.f;
+    return item.icons && item.kind == Item::Cycle && !item.choices.empty();
 }
 
 // Its pictures' size (Difficulty, a big row: a quarter bigger), menu pixels.
@@ -451,8 +451,7 @@ void drawIconRow(const Item& item, int y, bool selected)
     const int len = static_cast<int>(strlen(item.label));
     const int tx = 160 - titleDim * len / 2;
     const int ty = y + 2;
-    if(selected && !(vr_menu_hl_fit.value != 0.f &&
-                       drawRowBar(static_cast<float>(tx - 6), static_cast<float>(tx + titleDim * len + 6), ty, titleDim)))
+    if(selected && !drawRowBar(static_cast<float>(tx - 6), static_cast<float>(tx + titleDim * len + 6), ty, titleDim))
     {
         M_DrawArrowCursor(tx - 20, ty + (titleDim - 8) / 2);
     }

@@ -488,15 +488,14 @@ void runSetupIconTest(testkit::Tally& t)
     auto check = [&](bool ok, const char* what) { t.check(ok, name, what); };
     const int page = pageIndex(pageRunSetup);
     cvar_t* const kept[] = {&vr_maps_skill, &vr_runpick_startgun, &vr_runpick_startmelee, &vr_runpick_enemycount,
-        &vr_menu_icons, &vr_runpick_meleeonly};
-    float was[6];
-    for(int k = 0; k < 6; k++)
+        &vr_runpick_meleeonly};
+    float was[5];
+    for(int k = 0; k < 5; k++)
     {
         was[k] = kept[k]->value;
     }
     const za::String folded{vr_menu_folded.string};
     Cvar_Set("vr_menu_folded", ""); // (every section open: a folded row has no picture to click)
-    Cvar_Set("vr_menu_icons", "1");
     Cvar_Set("vr_runpick_meleeonly", "0");
     VR_RunSetupLevel("e1m1");
     const char* const rows[] = {"Difficulty", "Starting gun", "Starting melee weapon", "Enemy Count"};
@@ -567,14 +566,7 @@ void runSetupIconTest(testkit::Tally& t)
     check(runSetupRowIndex("Difficulty") < 0 && runSetupRowIndex("Starting gun") >= 0,
         "a start hall: no Difficulty row, the mutators' pickers there");
     goBack();
-    // vr_menu_icons 0: plain rows.
-    Cvar_Set("vr_menu_icons", "0");
-    VR_RunSetupLevel("e1m1");
-    const int gun = runSetupRowIndex("Starting gun");
-    check(gun >= 0 && !iconRowOn(items(page)[gun]) && fullHeight(items(page)[gun]) == 8,
-        "vr_menu_icons 0: the Starting gun a plain row (8 high)");
-    goBack();
-    for(int k = 0; k < 6; k++)
+    for(int k = 0; k < 5; k++)
     {
         Cvar_SetValueQuick(kept[k], was[k]);
     }

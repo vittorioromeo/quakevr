@@ -2387,8 +2387,6 @@ QVR_TOGGLE_BYNAME(vr_discord, "Discord Status",
     "map's name, single player, co-op, deathmatch or the Survival Arena's wave, VR or flat screen, and the time on "
     "this map. Nothing else is sent, and only to the Discord app on this PC. Off: nothing sent, and what was shown is "
     "cleared.")
-QVR_TOGGLE_BYNAME(vr_menu_flat_shortcuts, "Corner Buttons on a Flat Screen",
-    "With VR off: the buttons at the menus' top left (Back to Game, Main Menu, Search, Console, Advanced VR, Levels, Map Library) on the desktop menus too, for the mouse.")
 QVR_TOGGLE_BYNAME(vr_menu_flat_vr_style, "VR Menu Layout on a Flat Screen",
     "With VR off: the menus as the headset shows them, on a panel in the window: the corner's buttons in a column beside the menu, rows spaced out, modern sliders and switches; the mouse points and clicks as the laser does, the wheel scrolls lists. Press a corner of the panel and drag it to move it; turn the wheel while dragging to resize it. The - and + buttons under the corner's buttons zoom it too.")
 QVR_SLIDER_BYNAME(vr_menu_flat_scale, "Flat Menu Panel Size", 0.4f, 1.f, 0.05f, "%.2f", noExt,
@@ -2408,17 +2406,8 @@ QVR_SLIDER_BYNAME(vr_menu_minor_scale, "Page Footer Size", 0.5f, 1.f, 0.05f, "%.
     "The Advanced section (Reset This Page, Menu Detail) under every page: their letters and rows, over the others'.")
 QVR_SLIDER_BYNAME(vr_menu_minor_alpha, "Page Footer Opacity", 0.2f, 1.f, 0.05f, "%.2f", noExt,
     "How faint the Advanced section is (1: as the rest).")
-QVR_TOGGLE_BYNAME(vr_menu_fold, "Folding Sections",
-    "The settings pages' sections fold: a press on a section's header (its arrow) hides its rows, another shows them again. Each page keeps its folds. Off: every section open, headers not selectable.")
 QVR_SLIDER_BYNAME(vr_menu_fold_time, "Fold Animation Time", 0.f, 0.5f, 0.01f, "%.2f s", noExt,
     "How long a section takes to fold or unfold (its rows slide and fade). 0: at once.")
-QVR_TOGGLE_BYNAME(vr_menu_hl_fit, "Highlight Fits the Row",
-    "The selected row's bar as wide as its label and value. Off: across the whole menu.")
-QVR_CYCLE_BYNAME(vr_menu_big_hl, "Big Menu Highlight",
-    "The main menu's (and Single Player's, Multiplayer's, Skill's) selected row: Quake's spinning icon only; a soft bar behind it too; and the main menu's row grown a little.",
-    {0.f, "Icon Only"}, {1.f, "Soft Bar"}, {2.f, "Bar and Grow"})
-QVR_SLIDER_BYNAME(vr_menu_big_hl_scale, "Big Menu Grow", 1.f, 1.25f, 0.01f, "%.2fx", noExt,
-    "With Big Menu Highlight: Bar and Grow: the selected main menu row's size.")
 QVR_SLIDER_BYNAME(vr_menu_wheel_scroll, "Mouse Wheel Scroll", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "On a menu with a scroll bar, a notch of the mouse wheel scrolls the page by this part of the rows shown (the selection stays on the page). 0: the wheel moves the selection a row at a time.")
 QVR_SLIDER_BYNAME(vr_menu_big_hl_alpha, "Big Menu Bar Opacity", 0.02f, 0.5f, 0.02f, "%.2f", noExt,
@@ -2435,15 +2424,8 @@ QVR_SLIDER_BYNAME(vr_menu_group_gap, "Campaign Gap", 0.f, 16.f, 1.f, "%.0f px", 
     "Select Campaign: the space above each campaign (its title, its Continue), so each stands apart.")
 QVR_SLIDER_BYNAME(vr_menu_group_indent, "Continue Indent", 0.f, 40.f, 1.f, "%.0f px", noExt,
     "Select Campaign: how far a campaign's Continue (and its run's line) is indented under its title.")
-QVR_CYCLE_BYNAME(vr_menu_group_tags, "Campaign Status Tags",
-    "Select Campaign: the small tag right of a campaign's title. Exceptions Only: only missing, incomplete, experimental and the like (its help has the whole status).",
-    {0.f, "Off"}, {1.f, "Exceptions Only"}, {2.f, "Always"})
-QVR_TOGGLE_BYNAME(vr_runsetup_groups, "Run Setup: Mutator Groups",
-    "Run Setup's mutators in three sections: Rules, Enemies and World. Off: one Mutators section.")
 QVR_SLIDER_BYNAME(vr_runsetup_big, "Run Setup: Difficulty and Start Size", 1.f, 2.f, 0.05f, "%.2fx", noExt,
     "Run Setup's Difficulty row and Start button: their letters over a row's.")
-QVR_TOGGLE_BYNAME(vr_menu_icons, "Icon Pickers",
-    "Run Setup's Difficulty, Starting gun, Starting melee weapon and Enemy Count as rows of pictures, each choice's name under it: click one, or left and right. Off: plain choice rows.")
 QVR_SLIDER_BYNAME(vr_menu_icon_size, "Icon Picker Size", 16.f, 48.f, 2.f, "%.0f px", noExt,
     "An icon picker's pictures, menu pixels across (Run Setup's Difficulty a quarter bigger).")
 QVR_SLIDER_BYNAME(vr_menu_icon_dim, "Icon Picker Unpicked Dim", 0.f, 0.9f, 0.05f, "%.2f", noExt,
@@ -2452,10 +2434,6 @@ QVR_SLIDER_BYNAME(vr_menu_icon_gap, "Icon Picker Gap", 0.f, 24.f, 1.f, "%.0f px"
     "The gap between an icon picker's cards, menu pixels: every picker's cards spaced alike, at most 16 (four cards across the row; 4: the old spacing).")
 QVR_SLIDER_BYNAME(vr_menu_icon_name_pitch, "Icon Picker Name Lines", 4.f, 10.f, 0.5f, "%.1f px", noExt,
     "The line pitch of an icon picker's two-line names, menu pixels (the letters 8 high; 7: the old spacing).")
-QVR_TOGGLE_BYNAME(vr_menu_vr_style, "VR Menu Style",
-    "The menus fill the panel with their rows spaced out, with modern sliders and switches, and a laser from your hand points at them: trigger to click and drag.")
-QVR_TOGGLE_BYNAME(vr_menu_recolor, "Blood Red Menus",
-    "The menus' browns and tans (the letters, Quake's pictures, sliders, switches and panels) turned blood red, in Quake VR's colours. Off: Quake's own browns.")
 QVR_SLIDER_BYNAME(vr_menu_recolor_strength, "Red Strength", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "With Blood Red Menus: how far the browns turn towards the hue (1 all the way, 0.5 halfway: a rusty red).")
 QVR_SLIDER_BYNAME(vr_menu_recolor_saturation, "Red Saturation", 0.5f, 3.f, 0.1f, "%.1fx", noExt,

@@ -569,16 +569,15 @@ void continueCampaignRow(int index)
     }
 }
 
-// Its status tag (vr_menu_group_tags: 0 none, 1 the exceptions only, 2 "ready" too).
+// Its status tag: the exceptions only (missing, incomplete, ...; nothing when just ready).
 const char* campaignTag(int index)
 {
-    const int tags = static_cast<int>(vr_menu_group_tags.value);
     const char* tag = VR_CampaignTag(index);
     if(VR_CampaignExperimental(index) && !ZA_STRCMP(tag, "experimental"))
     {
         return tag; // (always shown, at the right of its title: his call 2026-11-15)
     }
-    return tags <= 0 ? "" : tags >= 2 && !tag[0] ? "ready" : tag;
+    return tag;
 }
 const char* campaignContinueAge(int index)
 {
@@ -2208,7 +2207,7 @@ void addMenuDetail(za::Vector<Item>& list, int page)
     list.pushBack(row(opt::vr_menu_level).minor());
 }
 
-// Folding sections (vr_menu_fold; ROUND25.md, "Menu look"): a header pressed (Enter, a click, the laser's trigger;
+// Folding sections (ROUND25.md, "Menu look"): a header pressed (Enter, a click, the laser's trigger;
 // left folds, right unfolds) hides its section's rows, which slide and fade (vr_menu_fold_time); the folds are kept in
 // vr_menu_folded ("page title|header" separated by ';'). The rows stay in the page's list (menu paths, Search and
 // menu_vr find them): folded, they have no height and the cursor's steps pass them; a row selected anyway (a path,
@@ -2216,7 +2215,6 @@ void addMenuDetail(za::Vector<Item>& list, int page)
 struct Folds
 {
     za::String parsed;            // vr_menu_folded as last read
-    float on{-1.f};               // vr_menu_fold as last read
     int version{1};               // bumped on a change: each page's rows marked again
     int applied[pageCount]{};     // the version each page's rows were marked for
     int appliedBuild[pageCount]{}; // and its build
@@ -2228,7 +2226,7 @@ Folds folds;
 
 [[nodiscard]] bool foldsOn(int page)
 {
-    return vr_menu_fold.value != 0.f && page != pageIndex(pageChecklist);
+    return page != pageIndex(pageChecklist);
 }
 
 [[nodiscard]] za::String foldKey(int page, const char* header)
@@ -2285,10 +2283,9 @@ void setFolded(int page, const char* header, bool fold)
 // arrow); a row, whether it is in a folded section.
 void applyFolds(int page, za::Vector<Item>& list)
 {
-    if(folds.parsed != vr_menu_folded.string || folds.on != vr_menu_fold.value)
+    if(folds.parsed != vr_menu_folded.string)
     {
         folds.parsed = vr_menu_folded.string;
-        folds.on = vr_menu_fold.value;
         folds.version++;
     }
     if(folds.applied[page] == folds.version && folds.appliedBuild[page] == builds[page])
@@ -4461,8 +4458,7 @@ void drawGroupRow(const Item& item, int y, bool selected)
     }
     if(selected)
     {
-        const bool fit = vr_menu_hl_fit.value != 0.f;
-        if(!drawRowBar(fit ? static_cast<float>(indent - 4) : 4.f, fit ? static_cast<float>(barEnd + 4) : 316.f, y, dim))
+        if(!drawRowBar(static_cast<float>(indent - 4), static_cast<float>(barEnd + 4), y, dim))
         {
             drawArrowChar(indent - 12, y + (dim - 8) / 2);
         }
@@ -4563,7 +4559,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         const int ty = y + fullHeight(item) - dim;
         const bool fold = foldsOn(ui().page);
         const float arrowX = static_cast<float>(x) - static_cast<float>(dim) * 0.5f - 5.f;
-        if(selected && !(vr_menu_hl_fit.value != 0.f && drawRowBar(fold ? arrowX - static_cast<float>(dim) * 0.5f - 4.f : x - 4.f, static_cast<float>(x + dim * len + 4), ty, dim)))
+        if(selected && !drawRowBar(fold ? arrowX - static_cast<float>(dim) * 0.5f - 4.f : x - 4.f, static_cast<float>(x + dim * len + 4), ty, dim))
         {
             M_DrawArrowCursor(static_cast<int>(arrowX) - 16, ty + (dim - 8) / 2);
         }
@@ -4704,7 +4700,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     }
 
     // Its letters' size (a footer's smaller, Run Setup's Difficulty bigger: Item::Look), centred in its row as it is
-    // unfolded; the selected row's bar from its label to its value's end (vr_menu_hl_fit).
+    // unfolded; the selected row's bar from its label to its value's end.
     const int dim = item.look == Item::Normal ? 8 : letterSize(item);
     const int labelX = midPos - 28 - dim * static_cast<int>(ZA_STRLEN(item.label));
     const bool marked = item.cvar && item.kind != Item::Action && changedSetting(*item.cvar);
@@ -4788,7 +4784,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
 
     if(selected)
     {
-        if(vr_menu_hl_fit.value != 0.f && drawRowBar(static_cast<float>(labelX - (marked ? 14 : 6)), static_cast<float>(right + 6), y, dim))
+        if(drawRowBar(static_cast<float>(labelX - (marked ? 14 : 6)), static_cast<float>(right + 6), y, dim))
         {
             drawArrowChar(midPos - 20, y + (dim - 8) / 2);
         }
