@@ -3024,6 +3024,7 @@ QVR_TUNABLE_SLIDER(vr_elite_glow_width, "Marker Rim Width", 0.25f, 4.0f, 0.05f, 
 QVR_TUNABLE_SLIDER(vr_elite_glow_light_adapt, "Marker Light Adapt", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How much weaker the marker is in the dark: 0 as strong in any light, 1 fully by the light the elite is lit with (vr_elite_glow_light_adapt).")
 QVR_TUNABLE_SLIDER(vr_elite_glow_light_ref, "Marker Full-Light Level", 0.1f, 2.0f, 0.05f, "%.2f", 0.05f, 4.0f, "The light (1: a lightmap's full) from which the marker is at full strength; darker, weaker by its share (vr_elite_glow_light_ref).")
 QVR_TUNABLE_SLIDER(vr_elite_glow_light_floor, "Marker Dark Floor", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The marker never weaker than this share of its strength, however dark (vr_elite_glow_light_floor).")
+QVR_TUNABLE_SLIDER(vr_elite_death_fade, "Death Fade", 0.0f, 5.0f, 0.1f, "%.1f s", 0.0f, 10.0f, "A dead elite's marker glow and dye pulse ease out over this many seconds, then stay off; its dye and gold trim stay. 0: off at once (vr_elite_death_fade).")
 QVR_TUNABLE_GROUP("HUD and Menus > Player Markers")
 QVR_TUNABLE_SLIDER(vr_coop_markers_size, "Marker Size", 0.5f, 3.0f, 0.1f, "%.1f", 0.25f, 6.0f, "The player markers' text and arrows times this (vr_coop_markers_size).")
 QVR_TUNABLE_SLIDER(vr_coop_markers_vr_cone, "Headset View Cone", 10.0f, 50.0f, 1.0f, "%.0f deg", 5.0f, 80.0f, "In a headset, a player this many degrees or less off where you look is in view (his marker over him); farther out, an arrow this far out points to him (vr_coop_markers_vr_cone).")

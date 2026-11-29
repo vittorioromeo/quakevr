@@ -3070,6 +3070,7 @@ QVR_TUNABLE(vr_elite_glow_width, "1") // ... its rim's width: 1 as made (fresnel
 QVR_TUNABLE(vr_elite_glow_light_adapt, "0.7") // ... weaker in the dark: 0 as strong in any light, 1 fully by the light the elite is lit with (the light the model is drawn in, its dynamic lights too)
 QVR_TUNABLE(vr_elite_glow_light_ref, "0.6") // ... the light (1: a lightmap's full 128) from which the marker is at full strength; darker, weaker by its share
 QVR_TUNABLE(vr_elite_glow_light_floor, "0.3") // ... but never under this share of its strength (still read in the dark)
+QVR_TUNABLE(vr_elite_death_fade, "1.5") // a dead elite's marker glow and dye pulse ease out over this many seconds, then stay off (its dye and gold trim stay; 0: off at once)
 // HUD and Menus > Player Markers
 QVR_TUNABLE(vr_coop_markers_size, "1") // the player markers' size (vr_coop_markers): their text and arrows times this
 QVR_TUNABLE(vr_coop_markers_vr_cone, "28") // in a headset: degrees off the head's forward a player counts as in view; the edge arrows stand this far out
