@@ -49,8 +49,8 @@ Options
     Saves and Autosaves
   Sight
     Display and Graphics             parts: Headset Display (VR only), Desktop Screen (Ironwail's Brightness, Contrast,
-                                     Resolution and Display Mode ..., Field Of View, Gun Distortion, View Bob, Recoil,
-                                     Desktop Render Scale: flat only), Lighting, Scaling, Graphics, Quake Renderer
+                                     Resolution and Display Mode ..., Field Of View, View Bob, Recoil: flat only),
+                                     Lighting, Scaling, Graphics, Quake Renderer
                                      (Ironwail's Graphics page: 8-bit Mode, Model Warping, Models, Animations, Textures, AA
                                      Mode, Transparency, Particles, Underwater FX, Dynamic Lights, Screen Flashes: both)
     Graphics Presets

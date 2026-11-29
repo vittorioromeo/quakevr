@@ -704,7 +704,6 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 
 	vid.width = VID_GetCurrentWidth();
 	vid.height = VID_GetCurrentHeight();
-	vid.maxscale = q_max (4, vid.height / 240);
 	vid.refreshrate = VID_GetCurrentRefreshRate();
 	vid.conwidth = vid.width & 0xFFFFFFF8;
 	vid.conheight = vid.conwidth * vid.height / vid.width;

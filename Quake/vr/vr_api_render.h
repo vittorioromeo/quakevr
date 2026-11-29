@@ -455,6 +455,11 @@ int VR_SceneFoveationIncomplete (unsigned status, const char *name);	// GL_Creat
 int VR_SceneAttachmentFoveation (const char *name);	// GL_CreateFBOAttachment: the QCOM foveation bits to set before the storage (the eyes' scene, vr_gl_foveation), or 0
 unsigned VR_SceneColorFormat (unsigned format);	// GL_CreateFrameBuffers: the scene's colour format (the eyes' float one with vr_tonemap)
 unsigned VR_SceneDepthFormat (unsigned format);	// GL_CreateFrameBuffers: the scene's depth/stencil format (the eyes' float one: vr_depth_float; flatscreen play's too)
+float VR_SceneTargetFactor (void);	// GL_CreateFrameBuffers: the scene targets' size over vid's (the window's: vr_flat_render_scale above 1; vr_stereo.cpp)
+float VR_FlatViewDivisor (void);	// SCR_UpdateScreen: the window's r_refdef.scale, 1 / vr_flat_render_scale (vr_upscale.cpp)
+int VR_FlatUpscaling (int srcw, int srch, int w, int h);	// R_WarpScaleView: 1 when the window's view is resampled by vr_flat_upscale (Bilinear, FSR, NIS)
+unsigned VR_FlatUpscaleSource (int allocw, int alloch);	// ... the framebuffer the warp draws it into at its own size
+void VR_FlatUpscaleResolve (int srcw, int srch, int allocw, int alloch, unsigned target, int x, int y, int w, int h);	// ... resampled into (x, y, w, h) of target
 int VR_FlatBulletTimeLook (void);	// flatscreen play, bullet time's look on the window: the post-process pass is needed (vr_tonemap.cpp)
 int VR_FlatLook (void);	// flatscreen play's look (glow, grade, vignette) on: the post-process's target is needed (vr_flatlook.cpp)
 void VR_FlatLookApply (void);	// R_RenderView, after R_WarpScaleView: flatscreen play's look over the window's view, before the HUD (vr_flatlook.cpp)
