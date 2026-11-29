@@ -8188,3 +8188,33 @@ model up close does not tank the framerate, figure out why it happens and preven
   vr_gfxpresets.cpp (comments only), vr_box3d_hands.cpp, vr_box3d_props.cpp, vr_box3d_step.cpp,
   vr_box3d_internal.hpp, vr_box3d_diag_perf.cpp.
   Scripts (not committed): worktree scratch/qs3/ (qs3_mk.py, qs_q.sh, qs2_gcols.py).
+## reloadfix8: reloadfix7's pin turn checked in flat play; the open super shotgun's reach without the wrist snap; the Rotary's studio carry (branch agent/reloadfix8, 2026-11-29)
+
+His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 2-4, the follow-ups reloadfix7 and reloadnew left open.
+- **reloadfix7's pin turn (vr_view_hands.cpp, flat play's pin leading vr_twohand's hold) outside reloads**: its suites, not
+  run by reloadfix7, all pass on origin/next e83543302: flatsight 12/0, flatplay 31/0, flatreload 54/0, flattwohand 9/0,
+  flatprocreload base and matrix (below); flatwall 16/1, its known always-fail ("the others: the ironsight waits", BACKLOG
+  section 1). No change: where the pin leads the hold outside a reload (a gun drawn, a wall let-go taken again) the hand now
+  turns onto the grip as it is placed there, which is the same fix (it was placed on the grip turned as its own pose).
+- **Super shotgun, gun already open (the return test's 40.7 degrees in a frame, present -> reach)**: not the keys. The
+  first key takes the stance's look off the free hand in step (lookLeave), and the look's hand on the open gun's fore-end
+  (a hotspot turned with the barrels: `ssgTurned`) got the barrels' turn whole whatever the grip's share
+  (steadyOther): at the look's last sliver the hand was still turned 43.8 degrees with the barrels, then dropped it as the
+  look ended (the reach's first frame). Measured by stage in setupHand: the turn appeared in steadyOther with the grip's
+  share at 0.001. Fix (vr_view_hands.cpp steadyOther): the barrels' turn by the grip's share (slerp from none), as the turn
+  onto the grip before it; held (share 1) exactly as before. A headset's helping hand letting go of the open gun's fore-end
+  eases out the same way instead of snapping at the end. reloadstudio_return_test 10/10 (ssg worst 5.4 deg, was 40.7).
+- **Rotary carry end 0.65 units studio vs game**: not the port (equal in both: 0.06 3.16 -2.11, face +y). The item in
+  the hand: the lock used the item kept last, and a real reload's last trip took its tube's last round alone (a single
+  shell, at -0.25 0 -1.25 in the hand) where every other trip carried a taped pair (-0.25 -0.19 -1.88): the lock drew its
+  pair where the single had sat (0.19 and 0.63 apart: 0.65). The Widowmaker passed because its tube filled in pairs. Fix
+  (vr_flatprocreload.cpp measureRound): a measured item is kept for the lock only when it is the model the lock draws
+  (lockItemModelFor); otherwise the trip uses it and the next useItemOf takes the kept one again. Any tube gun ending on
+  a single round (the shotgun with an odd count) is covered the same. reloadstudio_match_test 13/13 (rotary 0.153 u).
+- **Match test diagnostics** (vr_reloadstudio.cpp matchCompare): a sample 0.1 units or more apart prints, studio / game,
+  the port measured (destIn) and its opening's way, the item's place and reference in the hand, the gun as drawn off its
+  game pose (PoseSample portIn, faceIn, itemAt, itemRef, gunOff).
+- **Tests**: reloadstudio_return_test 10/0; reloadstudio_match_test 13/0 (widow, plasma with AD; rotary with Dwell);
+  flatsight 12/0 and flatreload 54/0 after the change; flatprocreload base 67/0 (its lock check "the grip is the same place
+  (reach and grip)" was stale with his keys, which give the grip its own offset: now the grip off the reach by the two keys'
+  hand_ofs read from reloads.txt, 2.88 u) and the matrix, every gun, 220/0.
