@@ -84,6 +84,8 @@ GLuint GL_AliasProgram (int oit, int mode, int alphatest, int poseverttype)
 // vr_gl_alias_skin, 6ze).
 qboolean GL_AliasFormAvailable (int form)
 {
+	if (form == ALIASFORM_LEAN && !VR_AliasLeanWanted ()) // questspikes3: only while asked for (made at a map's load then: R_PrewarmSelectedPrograms)
+		return false;
 	if (!VR_GLESForm (VR_GLES_FORM_GLSL)) // pcopt: the PC's own GLSL with vr_gl_pc_forms 1: plain, gore and skin (opaque: their base, r_alias.c)
 		return VR_GLLiteForms (VR_GL_PCFORM_MODELS) && ((gl_world_lite >> 9) & 1023) != 0;
 	return form == ALIASFORM_OPAQUE || (gl_world_lite >> 9) != 0;
@@ -99,7 +101,8 @@ GLuint GL_AliasFormProgramV (int form, int variant, int mode, int poseverttype)
 	GLuint *program;
 	if (!GL_AliasFormAvailable (form))
 		return 0;
-	variant = form == ALIASFORM_PLAIN || form == ALIASFORM_GORE || form == ALIASFORM_SKIN ? variant & GL_AliasFormVariants () : 0;
+	variant = form == ALIASFORM_PLAIN || form == ALIASFORM_GORE || form == ALIASFORM_SKIN ? variant & GL_AliasFormVariants ()
+		: form == ALIASFORM_LEAN ? (variant & GL_AliasFormVariants ()) | (variant & ALIASVAR_LEANVLIGHT) : 0;
 	switch (form)
 	{
 	case ALIASFORM_OPAQUE:
@@ -128,6 +131,11 @@ GLuint GL_AliasFormProgramV (int form, int variant, int mode, int poseverttype)
 		if (!*program)
 			*program = GL_CreateProgram (alias_vertex_shader, alias_fragment_shader, "alias body|OIT 0; MODE %d; ALPHATEST 0; POSEVERTTYPE %d; QVR_ALIAS_OPAQUE 1%s%s%s", mode, poseverttype, GL_AliasLiteDefines (), GL_AliasPlainDefines (VR_ALIAS_SKIN_NEEDS),
 				(gl_world_lite & (1 << 28)) ? "" : "; QVR_APLAIN_VLIGHT 1");
+		return *program;
+	case ALIASFORM_LEAN: // questspikes3: the world's models' lean form (vr_gl_alias_lean; GL_AliasLeanDefines)
+		program = &glprogs.alias_lean[variant][mode][poseverttype];
+		if (!*program)
+			*program = GL_CreateProgram (alias_vertex_shader, alias_fragment_shader, "alias lean|OIT 0; MODE %d; ALPHATEST 0; POSEVERTTYPE %d; QVR_ALIAS_OPAQUE 1%s%s", mode, poseverttype, GL_AliasLiteDefines (), GL_AliasLeanDefines (variant));
 		return *program;
 	}
 	return 0;

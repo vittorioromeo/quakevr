@@ -3894,6 +3894,10 @@ QVR_SLIDER_BYNAME(vr_rim_light, "Rim Light", 0.f, 1.f, 0.05f, "%.2f", noExt,
 QVR_TOGGLE(vr_rig_plain, "Plain Own Models",
     "Your own body, hands, held weapons and gear drawn without their surface bumps, reflections and rim light, by "
     "the cheaper model shader (on in the Standalone preset: they cover much of the view).")
+QVR_TOGGLE(vr_models_lean, "Lean Monster Shading",
+    "Monsters, corpses, gibs and pickups drawn by the leanest model shader: their skins, blood, glows and elite marks "
+    "kept, without surface bumps, sheen or soft shadowing (a monster "
+    "up close fills the view). Needs the cheaper model shaders (the Quest; on PC, vr_gl_pc_forms 1).")
 QVR_SLIDER_BYNAME(vr_viewmodel_minlight, "Hands' Least Light", 0.f, 32.f, 1.f, "%.0f", ext(),
     "How lit your hands and weapons stay in the dark (Quake: 24).")
 QVR_TOGGLE_BYNAME(vr_weapon_reflections, "Weapon Reflections",
@@ -6435,6 +6439,17 @@ QVR_CYCLE(vr_box3d_new_props_ms, "New Physics Bodies Budget",
     "frame, the rest over the next frames (moved by Quake meanwhile); Off: all at once, as before. "
     "vr_physics_steptime counts the bodies put off.",
     {0.f, "Off"}, {1.f, "1 ms"}, {2.f, "2 ms"}, {4.f, "4 ms"})
+QVR_TOGGLE(vr_box3d_gib_bullets, "Fast Gibs Hit Other Props",
+    "vr_box3d_gib_bullets: fast gibs and debris checked against the other props along their whole flight (On), or "
+    "only against the level and doors (Off: cheaper in a burst).")
+QVR_CYCLE(vr_box3d_gib_sleep, "Gibs Come to Rest Under",
+    "vr_box3d_gib_sleep: gibs and debris fall asleep (stop being simulated) once slower than this; Box3D's own: "
+    "0.05 m/s (0.15 for small gibs). Higher: a burst's pile settles sooner.",
+    {0.f, "Box3D's"}, {0.3f, "0.3 m/s"}, {0.6f, "0.6 m/s"})
+QVR_CYCLE(vr_box3d_gibs_awake_max, "Gibs Awake Cap",
+    "vr_box3d_gibs_awake_max: past this many gibs and debris moving at once, the slowest (sliding or rolling, not "
+    "flying) are slowed to a stop. vr_physics_steptime prints the most awake.",
+    {0.f, "Off"}, {20.f, "20"}, {24.f, "24"}, {32.f, "32"}, {48.f, "48"})
 QVR_TOGGLE(vr_place_keep, "Keep Crates' and Rocks' Layouts",
     "vr_place_keep: the crates', rocks' and bricks' last layout kept and taken again when the map, its "
     "entities and their settings are the same (on: a restart after a death loads faster, 200-250 ms in "

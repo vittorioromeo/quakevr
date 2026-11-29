@@ -8145,6 +8145,49 @@ particles and small gibs on the Quest standalone preset, maybe 0.6x the usual". 
   vr_wounds_net.cpp, vr_cvars.inc, vr_gfxpresets.cpp, vr_menu_debug.inc, vr_menu_rows.inc; scenario quest_gore_close.
   Tests: questcrash_preset_test 23/0; the gore scenes on the PC (no errors, nothing put off at PC speed).
 
+## questspikes3: a lean shader for the world's models and cheaper gore bodies, both off by default: the headset showed no gain (branch agent/questspikes3, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129e.md` item 4, `words_1129f.md` Quest note 2): "Ensure that looking at an enemy or
+model up close does not tank the framerate, figure out why it happens and prevent it." C++/GLSL only.
+- **Lean form** (`vr_models_lean`, Graphics > Models "Lean Monster Shading"; glprogs.alias_lean, gl_shaders.c
+  GL_AliasLeanDefines, vr_render.cpp VR_AliasLeanUse): every opaque model that isn't your own rig, in a batch needing no
+  skin tone, stump or morph, gets the plain form with every feature compiled out except the glows and wounds (the monsters'
+  coarse mask: one fetch, no relief). It keeps the fullbrights, the elite marker (LeanElite) and the recolour, and has no
+  normal maps, dynamic occlusion, sheen, rim, reflections, parallax or dent colour (the dent push stays). Its own light is
+  per pixel, and its dynamic lights are added flat on the CPU with Quake's lights (leanFlat, as the gore's). `2` is a
+  probe: lit at the vertices (QVR_APLAIN_VLIGHT). vr_gl_passes names the form "lean". PC: draws with vr_gl_pc_forms 1, and
+  looks almost the same as the full shader (worktree scratch/qs3_pc_lean.png).
+- **Headset** (Quest 3, release APKs of this branch, unworn, `-unattended`, his settings read, no prox_close; dynres off,
+  0.7, two grunts spawned 48/60 ahead, `vr_debug_head_pose 1` pitch 25; 3 s per block, ABCD DCBA x2):
+
+| variant | GPU med ms | p90 |
+|---|---|---|
+| A full shader (lean 0) | 5.18 | 5.45 |
+| B lean 1 | 5.26 | 5.45 |
+| C lean 2 (vertex light) | 10.44 | 10.68 |
+| D every model depth-only (vr_debug_alias_lrz 4) | 4.59 | 4.89 |
+
+  The scene **did not reproduce** questspikes2's close-up: A is only 0.6 ms over depth-only, so the grunts covered little
+  of the view (12.7 vs 6.2 there). So B vs A says nothing about up close. C is a firm finding: the vertex light costs
+  +5 ms (both launches, ab1 too: 10.22 vs 4.95), on top of C4y's and C5e's earlier "slower" results. Never ship
+  QVR_APLAIN_VLIGHT for many models. The in-game `screenshot` on the Quest wrote black images (scratch/questspikes3_closeA/B.png:
+  no use). The Standalone preset does **not** set vr_models_lean (no gain shown); it is a menu toggle.
+- **Box3D bursts** (isGibProp: small gibs, gibs, heads, cut limbs, chunks): `vr_box3d_gib_bullets` 0 means fast gibs are never
+  bullets; `vr_box3d_gib_sleep` sets their own sleep speed; `vr_box3d_gibs_awake_max` (and `_speed`) puts a cap on awake
+  gibs, past which the slowest are damped and sleep sooner (capAwakeGibs). vr_physics_steptime now prints the most gibs
+  awake, the settle calls and the bodies awake by kind. Crowd blast on the Quest (ab1, A old / B new, ABBA): step
+  average 0.61 / 0.59 and 0.41 / 0.47 ms, p95 1.59 / 1.44 and 1.22 / 1.60, worst 1.5-2.2 ms either way; gibs awake at
+  most 69-85. **No measurable gain.** On the PC with the Standalone preset, 5 s after the blast: 76 ragdoll parts were
+  awake and 6-13 gibs. **The tail is the ragdolls' death throes** (ragactive's falling/stirring keeps them awake on
+  purpose), not gibs. No preset row; Debug > Profiling and Memory rows. The 4-6 ms "box3d step" hitch frames were not
+  reproduced (per-frame worst 2.2 ms): likely two server frames in one slow render frame.
+- **Next**: a close-up scene that really fills the view: place the grunts by the posed head's forward, or render from a
+  fixed camera. Then lean 1 vs full can be judged. Shorter ragdoll throes in Standalone, if the burst tail matters.
+- Files: r_alias.c, r_world.c, gl_shaders.c, glquake.h, vr/iw/gl_shaders_programs.c, vr_glsl_alias.h, vr_render.cpp,
+  vr_api_render.h, vr_profile.cpp, vr_cvars.inc, vr_menu_rows.inc, vr_menu_pages.inc, vr_menu_debug.inc,
+  vr_gfxpresets.cpp (comments only), vr_box3d_hands.cpp, vr_box3d_props.cpp, vr_box3d_step.cpp,
+  vr_box3d_internal.hpp, vr_box3d_diag_perf.cpp.
+  Scripts (not committed): worktree scratch/qs3/ (qs3_mk.py, qs_q.sh, qs2_gcols.py).
 ## reloadfix8: reloadfix7's pin turn checked in flat play; the open super shotgun's reach without the wrist snap; the Rotary's studio carry (branch agent/reloadfix8, 2026-11-29)
 
 His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 2-4, the follow-ups reloadfix7 and reloadnew left open.

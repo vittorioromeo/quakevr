@@ -308,6 +308,16 @@ QVR_CVAR(vr_log_flush_frames, "0", CVAR_NONE)       // the console log (-condebu
 // other, so they stack and pile).
 QVR_CVAR(vr_box3d_threads, "1", CVAR_ARCHIVE)        // Box3D's step shared between the game's thread pool and the main thread (vr_box3d.cpp stepWorkers); 0: the main thread alone (ROUND21.md, "Physics threads benchmarked": 25-70% less step time from 150 awake bodies)
 QVR_CVAR(vr_box3d_new_props_ms, "2", CVAR_NONE)      // a burst's new prop bodies (gibs, debris) made while the frame's entity sync has taken less than this many ms (the first always), the rest the next frames (Quake moves them meanwhile); 0 all at once, as before (questspikes2: up to 8 ms of the Quest's frame)
+// questspikes3 (his "the framerate dips when gore/particles are created"): gore and debris props (vr_box3d_hands.cpp
+// isGibProp: small gibs, Quake's gibs and heads, cut limbs, explosion chunks) in a burst. vr_box3d_gib_bullets 0: never
+// bullets (continuous collision against the other props when fast; the world still stops them);
+// vr_box3d_gib_sleep (m/s, 0 Box3D's own): asleep under this speed; vr_box3d_gibs_awake_max (0 off):
+// past this many awake, the slowest under vr_box3d_gibs_awake_speed (m/s) settle: damped, asleep under it (no
+// preset sets them: no gain measured, ROUND26). vr_physics_steptime prints the most awake and the settled.
+QVR_CVAR(vr_box3d_gib_bullets, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_box3d_gib_sleep, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_box3d_gibs_awake_max, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_box3d_gibs_awake_speed, "1", CVAR_NONE)
 QVR_CVAR(vr_box3d_threads_bodies, "300", CVAR_ARCHIVE) // with it: only while at least this many bodies are awake (fewer: the main thread alone, which is faster then; 0: always; 2026-10-20 whole-frame benches: 150 cost play_gore_fight 0.08 ms and its p99 spikes, 300 the fastest in props_500/ragdolls_32, gore_blast within the noise; ROUND22.md, "play_gore_fight's cost")
 QVR_CVAR(vr_box3d_workers, "4", CVAR_ARCHIVE)        // with it: at most this many threads step Box3D, the main thread one of them (0: as many as the pool has, up to 32; measured: 4 as fast as 8 up to ~500 awake, leaving cores to the render thread)
 QVR_CVAR(vr_box3d_mesh_ghosts, "1", CVAR_NONE)     // 1: Box3D's ghost collision handling on the world mesh (upstream's since #212); 0 off: ragdoll climbs held ledges' lips better, but a crawling ogre jittered on the floor (ROUND25.md "box3dup"). Debug menu
@@ -2333,6 +2343,14 @@ QVR_CVAR(vr_model_ambient_dir, "1", CVAR_ARCHIVE)     // models lit by the baked
 QVR_CVAR(vr_model_ambient_contrast, "1.5", CVAR_ARCHIVE) // how much the sides differ (0: not at all, 1: as the surroundings do)
 QVR_CVAR(vr_rim_light, "0.5", CVAR_ARCHIVE)           // a faint light round models' edges, in the light around them, so they stand out from dark backgrounds (vr_envmap.cpp; 0 off .. 1)
 QVR_CVAR(vr_rig_plain, "0", CVAR_ARCHIVE)             // your own body, hands, held guns and gear without normal maps, reflections and rim light: the cheap model shader draws them (vr_render.cpp; Standalone 1)
+// questspikes3 (his "looking at an enemy or model up close does not tank the framerate"): 1 the world's opaque models
+// (monsters, their gear, corpses, gibs, pickups: not your own rig) drawn by the lean form (glprogs.alias_lean;
+// vr_render.cpp VR_AliasLeanUse): the skin, its recolour, the painted wounds, fullbrights and glows, the elite marker;
+// its own light and ambient cube per pixel, the dynamic lights added flat with Quake's lights (else the plain loop);
+// no normal maps, dynamic occlusion, sheen, rim light, reflections or dents' colour (their push stays). A batch with
+// skin tone, a stump or a morph keeps its usual form. 2 (a probe): lit at the vertices (QVR_APLAIN_VLIGHT). Needs the
+// plain forms (the ES profile; the PC's with vr_gl_pc_forms 1). No preset sets it yet (ROUND26 "questspikes3").
+QVR_CVAR(vr_models_lean, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_weapon_reflections, "1", CVAR_ARCHIVE)    // your weapons' metal reflects the room round you (a small cube map of the world, vr_envmap.cpp; 0 off)
 QVR_CVAR(vr_weapon_reflections_strength, "1.2", CVAR_ARCHIVE) // how strongly (0..2)
 QVR_CVAR(vr_relit_maps, "1", CVAR_ARCHIVE)           // maps re-lit by Misc/quakevr/relight_maps.py, when present (next map)

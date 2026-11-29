@@ -548,6 +548,7 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     s.massScale = props::massScale(model);
     s.soft = model && isSoft(ent, model);
     s.chunk = isChunk(model);
+    s.gib = kind == Kind::Prop && isGibProp(ent, model);
     s.sound = physsound::materialOf(ent, model);
     s.origin = vec(ent->v.origin);
     s.angles = vec(ent->v.angles);
@@ -593,6 +594,10 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
         if(fields().vr_prop_mass >= 0 && fieldFloat(ent, fields().vr_prop_mass) > 0.f)
         {
             def.sleepThreshold = smallPropSleepThreshold; // a small gib: asleep sooner (they come by the dozen)
+        }
+        if(vr_box3d_gib_sleep.value > 0.f && isGibProp(ent, model)) // questspikes3: gore and debris sooner still (Standalone)
+        {
+            def.sleepThreshold = za::max(def.sleepThreshold, vr_box3d_gib_sleep.value);
         }
     }
     s.body = b3CreateBody(world->id, &def);
