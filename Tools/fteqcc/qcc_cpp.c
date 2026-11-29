@@ -26,9 +26,11 @@ static const QCC_dstatement32_t *cg_st;
 static const dfunction_t *cg_df;
 static char cg_dir[1024];
 static int cg_errors;
+typedef struct cgbuf_s cgbuf_t;
+static void cg_writefile (const char *name, const cgbuf_t *b);
 
 // ---- small growable text buffer ----
-typedef struct { char *p; size_t n, cap; } cgbuf_t;
+struct cgbuf_s { char *p; size_t n, cap; };
 static void cb_putn (cgbuf_t *b, const char *s, size_t n)
 {
 	if (b->n + n + 1 > b->cap)
@@ -589,7 +591,7 @@ static int cg_endsblock (int op) { return cg_isjump (op) || (op >= 51 && op <= 5
 // with its global slot's value, which is what the VM reads there (nothing writes it in C++ mode). Slots read or
 // written as a vector (3 at a time) are one glm::vec3. A function whose slots fit none of this keeps the global
 // slots (counted in the generator's last line).
-enum { K_F, K_I, K_V, K_ANY };
+enum { K_F, K_I, K_V, K_ANY, K_ADDR }; // (K_ADDR: a folded ADDRESS, its arguments)
 typedef struct
 {
 	char *name;
@@ -658,6 +660,12 @@ static int fr_retw (int fn)
 }
 
 static int fr_isframe (unsigned slot) { return fr_stamp[slot] == fr_epoch; }
+// The kind of the function's return value (K_F: a float; K_I: an entity, string, function...).
+static int fr_retkind (int fn)
+{
+	const QCC_type_t *t = functions[fn].type;
+	return t && t->aux_type && t->aux_type->type != ev_float && t->aux_type->type != ev_vector ? K_I : K_F;
+}
 
 // The named local def an operand names at its slot (scoped, not static, a QuakeC name), or NULL.
 static const QCC_def_t *fr_opdef (int s, int which)
@@ -1075,7 +1083,7 @@ static void fr_folds (int first, int end, const unsigned char *label)
 		if (!(label[s] & CG_LIVE))
 			continue;
 		fr_access (op, retw, acc);
-		if (fr_foldable (op))
+		if (fr_foldable (op) || op == 30)
 		{
 			const int dk = (op >= 31 && op <= 36) ? 1 : 2; // the written operand
 			const unsigned xo = cg_ofs (s, dk);
@@ -1127,10 +1135,15 @@ static void fr_folds (int first, int end, const unsigned char *label)
 					}
 					if (reads)
 					{
-						// U: read once, as wide, and the value dead after it
+						// U: read once, as wide, and the value dead after it (an ADDRESS: by a STOREP, as its pointer)
 						const unsigned *lo = NULL;
+						const int uop0 = (int)cg_st[u].op;
 						int dead = 1, j;
 						if (reads != 1 || rwidth != xw)
+							ok = 0;
+						else if (op == 30 && !(uop0 >= 37 && uop0 <= 42 && fr_isframe (cg_ofs (u, 1)) &&
+											   fr_var[cg_ofs (u, 1)] == xv && !(fr_isframe (cg_ofs (u, 0)) &&
+																				fr_var[cg_ofs (u, 0)] == xv)))
 							ok = 0;
 						else if (!writesx)
 						{
@@ -1178,6 +1191,13 @@ static void fr_folds (int first, int end, const unsigned char *label)
 							ok = 0;
 						if (cg_endsblock (uop))
 							ok = 0;
+						// an ADDRESS (its world check and the edict index's watch) moves to its STOREP only over
+						// statements that change nothing but frame slots
+						if (op == 30 && (uop == 30 || (uop >= 37 && uop <= 42) || uop == 60))
+							ok = 0;
+						for (k = 0; k < 3 && op == 30; k++)
+							if (ua[k].rw == 2 && !fr_isframe (cg_ofs (u, k)))
+								ok = 0;
 					}
 				}
 				if (ok && found)
@@ -1201,6 +1221,222 @@ static void fr_folds (int first, int end, const unsigned char *label)
 	}
 	free (live);
 	free (tmp);
+}
+
+// ---- typed globals and fields (step 1.4): qc_globals.h's struct qglobals over the VM's globals (G->time), and
+// qc_fields.h's struct qfields over an edict's fields (E(e)->origin), vectors as glm::vec3 ----
+//
+// Members are the named globals the code uses (by their defs, at their offsets) and every field def; a slot no member
+// claims is padding (locals, temps, immediates: read by offset). Vectors claim three slots, arrays theirs.
+typedef struct
+{
+	const char *name; // the member (NULL: no member)
+	int kind;		  // K_F or K_I (a slot's own kind: a vector's component is K_F)
+	int base;		  // the member's first slot
+	int esize, n;	  // element size (1, 3: glm::vec3, or a struct's) and count (1: not an array)
+	int constfield;	  // a field def's global (its value is the field's offset: fld::name)
+} cgmem_t;
+static cgmem_t *gl_mem, *fl_mem;
+static int fl_n;
+static cgnames_t gl_names, fl_names;
+
+static int mem_claim (cgmem_t *m, int nslots, int base, int esize, int n, int kind, const char *raw, cgnames_t *ns)
+{
+	int i;
+	const char *name;
+	if (base < 0 || base + esize * n > nslots)
+		return 0;
+	for (i = 0; i < esize * n; i++)
+		if (m[base + i].name)
+			return 0;
+	name = cg_nameset_get (ns, raw, (unsigned)base);
+	for (i = 0; i < esize * n; i++)
+	{
+		m[base + i].name = name;
+		m[base + i].kind = esize == 3 ? K_F : kind;
+		m[base + i].base = base;
+		m[base + i].esize = esize;
+		m[base + i].n = n;
+	}
+	return 1;
+}
+
+// The path of slot o's member ("time", "v_forward.y", "arr[2]", "varr[1].z").
+static void mem_path (cgbuf_t *b, const cgmem_t *m, int o)
+{
+	const int k = o - m[o].base;
+	cb_puts (b, m[o].name);
+	if (m[o].n > 1)
+		cb_printf (b, "[%d]", k / m[o].esize);
+	if (m[o].esize == 3)
+		cb_puts (b, k % 3 == 0 ? ".x" : k % 3 == 1 ? ".y" : ".z");
+	else if (m[o].esize > 1)
+		cb_printf (b, "[%d]", k % m[o].esize);
+}
+// The path of the vector at slot o, or 0 (not a vector member's element start).
+static int mem_vpath (cgbuf_t *b, const cgmem_t *m, int o)
+{
+	const int k = o - m[o].base;
+	if (!m[o].name || m[o].esize != 3 || k % 3)
+		return 0;
+	cb_puts (b, m[o].name);
+	if (m[o].n > 1)
+		cb_printf (b, "[%d]", k / 3);
+	return 1;
+}
+
+static void mem_decl (cgbuf_t *b, const cgmem_t *m, int nslots, int from)
+{
+	int o = from;
+	while (o < nslots)
+	{
+		if (!m[o].name)
+		{
+			int e = o;
+			while (e < nslots && !m[e].name)
+				e++;
+			cb_printf (b, "\tint _%d[%d];\n", o, e - o);
+			o = e;
+			continue;
+		}
+		cb_printf (b, "\t%s %s", m[o].esize == 3 ? "glm::vec3" : m[o].kind == K_F ? "float" : "int", m[o].name);
+		if (m[o].n > 1)
+			cb_printf (b, "[%d]", m[o].n);
+		if (m[o].esize != 1 && m[o].esize != 3)
+			cb_printf (b, "[%d]", m[o].esize);
+		cb_printf (b, "; // %d\n", o);
+		o += m[o].esize * m[o].n;
+	}
+}
+
+static int cg_typesize (const QCC_type_t *t)
+{
+	if (!t)
+		return 1;
+	if (t->type == ev_vector)
+		return 3;
+	if ((t->type == ev_struct || t->type == ev_union) && t->size > 0)
+		return (int)t->size;
+	return 1;
+}
+
+// Builds the member tables from the global defs the statements name and from the field defs; writes the headers.
+static void mem_build (void)
+{
+	int s, k, pass;
+	gl_mem = (cgmem_t *)calloc (numpr_globals + 4, sizeof (cgmem_t));
+	for (pass = 0; pass < 2; pass++) // vectors and arrays first, then the rest
+		for (s = 0; s < numstatements; s++)
+			for (k = 0; k < 3; k++)
+			{
+				const QCC_sref_t *r = cg_sref (s, k);
+				const QCC_def_t *d = r->sym;
+				int es, n, kind;
+				if (!d || !d->type || !cg_named (d->name) || (d->scope && !d->isstatic) || d->temp)
+					continue;
+				if (d->ofs + r->ofs != cg_ofs (s, k) || d->ofs < RESERVED_OFS || d->ofs >= numpr_globals)
+					continue;
+				if (gl_mem[d->ofs].name)
+					continue;
+				es = cg_typesize (d->type);
+				n = d->arraysize > 1 ? d->arraysize : 1;
+				if ((pass == 0) != (es > 1 || n > 1))
+					continue;
+				kind = d->type->type == ev_float || d->type->type == ev_vector ? K_F : K_I;
+				if (mem_claim (gl_mem, numpr_globals, d->ofs, es, n, kind, d->name, &gl_names))
+					gl_mem[d->ofs].constfield = d->constant && d->type->type == ev_field && n == 1;
+			}
+	fl_n = 0;
+	for (k = 0; k < numfielddefs; k++)
+	{
+		const int t = fields[k].type & 0x7fff;
+		const int e = (int)fields[k].ofs + (t == ev_vector ? 3 : 1);
+		if (e > fl_n)
+			fl_n = e;
+	}
+	fl_mem = (cgmem_t *)calloc (fl_n + 4, sizeof (cgmem_t));
+	for (pass = 0; pass < 2; pass++)
+		for (k = 0; k < numfielddefs; k++)
+		{
+			const int t = fields[k].type & 0x7fff;
+			const char *n = strings + fields[k].s_name;
+			if ((pass == 0) != (t == ev_vector) || !cg_named (n))
+				continue;
+			mem_claim (fl_mem, fl_n, (int)fields[k].ofs, t == ev_vector ? 3 : 1, 1, t == ev_float ? K_F : K_I, n,
+					   &fl_names);
+		}
+	{
+		cgbuf_t h = {0};
+		cb_puts (&h, "// Generated by FTEQCC -cppout (Tools/fteqcc/qcc_cpp.c) from Quake VR's QuakeC: do not edit.\n"
+					 "#pragma once\n\n// The VM's globals: G->name in a function (OFS_RETURN, OFS_PARM*, locals, temps and "
+					 "immediates are\n// padding, read by offset).\nstruct qglobals\n{\n");
+		cb_printf (&h, "\tint _0[%d]; // OFS_NULL, OFS_RETURN, OFS_PARM0..7\n", RESERVED_OFS);
+		mem_decl (&h, gl_mem, numpr_globals, RESERVED_OFS);
+		cb_printf (&h, "};\nstatic_assert (sizeof (qglobals) == %u * 4);\n", numpr_globals);
+		cg_writefile ("qc_globals.h", &h);
+		h.n = 0;
+		cb_puts (&h, "// Generated by FTEQCC -cppout (Tools/fteqcc/qcc_cpp.c) from Quake VR's QuakeC: do not edit.\n"
+					 "#pragma once\n\n// An edict's fields (E(e)->name; entvars_t's are the first).\nstruct qfields\n{\n");
+		mem_decl (&h, fl_mem, fl_n, 0);
+		cb_printf (&h, "};\nstatic_assert (sizeof (qfields) == %d * 4);\n", fl_n);
+		cg_writefile ("qc_fields.h", &h);
+		free (h.p);
+	}
+}
+
+// The field slot a constant field operand names (LOAD_*/ADDRESS's b), or -1.
+static int mem_constfield (int s)
+{
+	const QCC_sref_t *r = cg_sref (s, 1);
+	const QCC_def_t *d = r->sym;
+	const unsigned ofs = cg_ofs (s, 1);
+	int f;
+	if (!d || !d->constant || !d->type || d->type->type != ev_field || r->ofs || d->ofs != ofs)
+		return -1;
+	f = qcc_pr_globals[ofs]._int;
+	return f >= 0 && f < fl_n && fl_mem[f].name ? f : -1;
+}
+
+// A global's value by its member (as kind), or 0 when it has none.
+static int mem_gread (cgbuf_t *b, unsigned o, int kind)
+{
+	const cgmem_t *m = &gl_mem[o];
+	if (o >= numpr_globals || !m->name)
+		return 0;
+	if (kind == K_V)
+	{
+		if (m->esize != 3 || ((int)o - m->base) % 3)
+			return 0;
+		cb_puts (b, "G->");
+		mem_vpath (b, gl_mem, (int)o);
+		return 1;
+	}
+	if (m->constfield && (int)o == m->base) // (the field's offset: a constant)
+	{
+		const char *n = cg_nameset_get (&cg_fldnames, m->name, (unsigned)qcc_pr_globals[o]._int);
+		cb_printf (b, kind == K_I ? "fld::%s" : "QF(fld::%s)", n);
+		return 1;
+	}
+	if (kind != m->kind)
+		cb_puts (b, kind == K_I ? "QI(" : "QF(");
+	cb_puts (b, "G->");
+	mem_path (b, gl_mem, (int)o);
+	if (kind != m->kind)
+		cb_puts (b, ")");
+	return 1;
+}
+// The reserved globals by name: OFS_RETURN, OFS_PARM0 + 1...
+static int mem_reserved (cgbuf_t *b, unsigned o)
+{
+	if (o >= 1 && o <= 3)
+		cb_puts (b, "OFS_RETURN");
+	else if (o >= OFS_PARM0 && o < RESERVED_OFS)
+		cb_printf (b, "OFS_PARM%d", (o - OFS_PARM0) / 3);
+	else
+		return 0;
+	if ((o >= 1 && o <= 3 ? o - 1 : (o - OFS_PARM0) % 3))
+		cb_printf (b, " + %d", o >= 1 && o <= 3 ? o - 1 : (o - OFS_PARM0) % 3);
+	return 1;
 }
 
 // ---- frame mode operands: expressions of a kind, and stores ----
@@ -1237,31 +1473,35 @@ static void fr_wslot (cgbuf_t *b, unsigned o, int ekind, const char *e)
 		cb_printf (b, " = %s(%s);", ekind == K_F ? "QI" : "QF", e);
 }
 
-// An expression needs no parentheses as an operand: a name, a literal, a call (one balanced pair at its end).
+// An expression needs no parentheses as an operand: no operator outside parentheses (a name, a member path like
+// E(G->self)->angles.y, a literal, a call).
 static int fr_atomic (const char *e)
 {
 	const char *p = e;
 	int depth = 0;
-	if ((*p >= '0' && *p <= '9'))
+	if (*p >= '0' && *p <= '9')
 	{
 		for (; *p; p++)
-			if (!((*p >= '0' && *p <= '9') || *p == '.' || *p == 'e' || *p == 'f' || *p == '-' || *p == '+'))
+			if (!((*p >= '0' && *p <= '9') || *p == '.' || *p == 'e' || *p == 'f' || ((*p == '-' || *p == '+') && p[-1] == 'e')))
 				return 0;
 		return 1;
 	}
-	if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_'))
-		return 0;
-	for (; *p && *p != '('; p++)
-		if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '_' ||
-			  *p == ':' || *p == '.'))
-			return 0;
-	if (!*p)
-		return 1;
 	for (; *p; p++)
 	{
-		depth += *p == '(' ? 1 : *p == ')' ? -1 : 0;
-		if (!depth && p[1])
-			return 0; // (closed before the end: "f(a) + g(b)")
+		const char c = *p;
+		if (c == '(' || c == '[')
+			depth++;
+		else if (c == ')' || c == ']')
+			depth--;
+		else if (depth == 0)
+		{
+			if (c == '-' && p[1] == '>')
+				p++;
+			else if (c == ':' && p[1] == ':')
+				p++;
+			else if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '.'))
+				return 0;
+		}
 	}
 	return 1;
 }
@@ -1279,7 +1519,9 @@ static void fr_r (cgbuf_t *b, int s, int which, int kind)
 		// a folded temp: its expression (as the kind read: bit casts compose)
 		const int v = fr_var[o], ek = fr_pendk[v];
 		const char *e = fr_pend[v].p;
-		if (ek == kind && fr_pendb[v] && fr_wantf)
+		if (ek == K_ADDR)
+			cb_printf (b, kind == K_I ? "QCPP_ADDRESS(%s)" : "QF(QCPP_ADDRESS(%s))", e);
+		else if (ek == kind && fr_pendb[v] && fr_wantf)
 			cb_printf (b, "float(%s)", e);
 		else if (ek == kind)
 			cb_printf (b, fr_bare || fr_atomic (e) ? "%s" : "(%s)", e);
@@ -1306,16 +1548,31 @@ static void fr_r (cgbuf_t *b, int s, int which, int kind)
 			fr_slotexpr (b, o, kind);
 		return;
 	}
+	if (!cg_is_immediate (s, which) && mem_gread (b, o, kind))
+		return;
 	if (kind == K_V)
 	{
 		cb_puts (b, "QV(");
-		cg_ofsexpr (b, s, which);
+		if (!mem_reserved (b, o))
+			cg_ofsexpr (b, s, which);
 		cb_puts (b, ")");
 	}
-	else if (kind == K_F)
+	else if (kind == K_F && (cg_is_immediate (s, which) || o >= RESERVED_OFS))
 		cg_f (b, s, which, 1);
+	else if (kind == K_F)
+	{
+		cb_puts (b, "F(");
+		if (!mem_reserved (b, o))
+			cg_ofsexpr (b, s, which);
+		cb_puts (b, ")");
+	}
 	else
-		cg_i (b, s, which);
+	{
+		cb_puts (b, "I(");
+		if (cg_is_immediate (s, which) || !mem_reserved (b, o))
+			cg_ofsexpr (b, s, which);
+		cb_puts (b, ")");
+	}
 }
 
 // A store of the expression e (of kind ekind) to operand which: one statement, without the tab and newline.
@@ -1355,16 +1612,39 @@ static void fr_w (cgbuf_t *b, int s, int which, int ekind, const char *e)
 		fr_wslot (b, o, ekind, e);
 		return;
 	}
+	if (o < numpr_globals && gl_mem[o].name && !gl_mem[o].constfield)
+	{
+		const cgmem_t *m = &gl_mem[o];
+		if (ekind == K_V && m->esize == 3 && !(((int)o - m->base) % 3))
+		{
+			cb_puts (b, "G->");
+			mem_vpath (b, gl_mem, (int)o);
+			cb_printf (b, " = %s;", e);
+			return;
+		}
+		if (ekind != K_V)
+		{
+			cb_puts (b, "G->");
+			mem_path (b, gl_mem, (int)o);
+			if (ekind == m->kind)
+				cb_printf (b, " = %s;", e);
+			else
+				cb_printf (b, " = %s(%s);", ekind == K_F ? "QI" : "QF", e);
+			return;
+		}
+	}
 	if (ekind == K_V)
 	{
 		cb_puts (b, "QSETV(");
-		cg_ofsexpr (b, s, which);
+		if (!mem_reserved (b, o))
+			cg_ofsexpr (b, s, which);
 		cb_printf (b, ", %s);", e);
 	}
 	else
 	{
 		cb_puts (b, ekind == K_F ? "F(" : "I(");
-		cg_ofsexpr (b, s, which);
+		if (!mem_reserved (b, o))
+			cg_ofsexpr (b, s, which);
 		cb_printf (b, ") = %s;", e);
 	}
 }
@@ -1394,6 +1674,19 @@ static const char *fr_fieldop (int i, int s)
 	else
 		cg_field (&fr_eb[i], s);
 	return fr_eb[i].p;
+}
+
+// A return's operand is a scalar / a vector by its def (no def: neither; the VM's 3-slot copy then).
+static int fr_scalarop (int s)
+{
+	const QCC_def_t *d = cg_sref (s, 0)->sym;
+	return d && d->type && d->type->type != ev_vector && d->type->type != ev_struct && d->type->type != ev_union &&
+		   d->arraysize <= 1;
+}
+static int fr_vectorop (int s)
+{
+	const QCC_def_t *d = cg_sref (s, 0)->sym;
+	return d && d->type && d->type->type == ev_vector && !cg_sref (s, 0)->ofs;
 }
 
 // One statement in frame mode (cg_statement's forms on the frame's C++ locals).
@@ -1450,17 +1743,51 @@ static void fr_statement (cgbuf_t *b, int s)
 		cb_printf (x, "%s %s %s", A, op <= 14 ? "==" : "!=", B); fr_w (b, s, 2, K_F, x->p);
 		break;
 	case 24: case 26: case 27: case 28: case 29: // LOAD_F LOAD_S LOAD_ENT LOAD_FLD LOAD_FNC
-		A = fr_op (0, s, 0, K_I); B = fr_fieldop (1, s);
-		cb_printf (x, "%s(%s, %s)", op == 24 ? "QCPP_LOADF" : "QCPP_LOAD", A, B);
-		fr_w (b, s, 2, op == 24 ? K_F : K_I, x->p);
+	{
+		const int fs = mem_constfield (s), ek = op == 24 ? K_F : K_I;
+		A = fr_op (0, s, 0, K_I);
+		if (fs >= 0) // the field's member
+		{
+			const int mk = fl_mem[fs].kind;
+			cb_printf (x, "%sE(%s)->", mk == ek ? "" : ek == K_I ? "QI(" : "QF(", A);
+			mem_path (x, fl_mem, fs);
+			if (mk != ek)
+				cb_puts (x, ")");
+		}
+		else
+		{
+			B = fr_fieldop (1, s);
+			cb_printf (x, "%s(%s, %s)", op == 24 ? "QCPP_LOADF" : "QCPP_LOAD", A, B);
+		}
+		fr_w (b, s, 2, ek, x->p);
 		break;
+	}
 	case 25: // LOAD_V
-		A = fr_op (0, s, 0, K_I); B = fr_fieldop (1, s);
-		cb_printf (x, "QCPP_LOADV3(%s, %s)", A, B); fr_w (b, s, 2, K_V, x->p);
+	{
+		const int fs = mem_constfield (s);
+		A = fr_op (0, s, 0, K_I);
+		if (fs >= 0 && fl_mem[fs].esize == 3 && fl_mem[fs].base == fs)
+			cb_printf (x, "E(%s)->%s", A, fl_mem[fs].name);
+		else
+		{
+			B = fr_fieldop (1, s);
+			cb_printf (x, "QCPP_LOADV3(%s, %s)", A, B);
+		}
+		fr_w (b, s, 2, K_V, x->p);
 		break;
-	case 30: // ADDRESS
+	}
+	case 30: // ADDRESS (folded into its STOREP: the arguments of QSETF/QSETI/QSETV)
 		A = fr_op (0, s, 0, K_I); B = fr_fieldop (1, s);
-		cb_printf (x, "QCPP_ADDRESS(%s, %s, %d)", A, B, s); fr_w (b, s, 2, K_I, x->p);
+		if (fr_foldv[s])
+		{
+			cb_printf (x, "%s, %s, %d", A, B, s);
+			fr_w (b, s, 2, K_ADDR, x->p);
+		}
+		else
+		{
+			cb_printf (x, "QCPP_ADDRESS(%s, %s, %d)", A, B, s);
+			fr_w (b, s, 2, K_I, x->p);
+		}
 		break;
 	case 31: // STORE_F
 		if (cg_is_immediate (s, 0) && cg_floatlit (qcc_pr_globals[cg_st[s].a]._float, lit, sizeof (lit)))
@@ -1477,19 +1804,40 @@ static void fr_statement (cgbuf_t *b, int s)
 		fr_w (b, s, 1, K_V, fr_op (0, s, 0, K_V));
 		cg_immcomment (b, s, 0, op);
 		break;
-	case 37: case 39: case 40: case 41: case 42: // STOREP_*
-		A = fr_op (0, s, 0, K_I); B = fr_op (1, s, 1, K_I);
-		cb_printf (b, "QCPP_STOREP(%s, %s);", B, A);
+	case 37: case 38: case 39: case 40: case 41: case 42: // STOREP_* (a field store: QSET* with its ADDRESS)
+	{
+		const unsigned bo = cg_ofs (s, 1);
+		const int addr = fr_isframe (bo) && fr_pendk[fr_var[bo]] == K_ADDR;
+		A = fr_op (0, s, 0, op == 38 ? K_V : addr && op == 37 ? K_F : K_I);
+		if (addr)
+		{
+			const int v = fr_var[bo];
+			fr_pendk[v] = -1;
+			cb_printf (b, "%s(%s, %s);", op == 38 ? "QSETV3" : op == 37 ? "QSETF" : "QSETI", fr_pend[v].p, A);
+		}
+		else
+		{
+			B = fr_op (1, s, 1, K_I);
+			cb_printf (b, "%s(%s, %s);", op == 38 ? "QCPP_STOREPV3" : "QCPP_STOREP", B, A);
+		}
 		cg_immcomment (b, s, 0, op);
 		break;
-	case 38: // STOREP_V
-		A = fr_op (0, s, 0, K_V); B = fr_op (1, s, 1, K_I);
-		cb_printf (b, "QCPP_STOREPV3(%s, %s);", B, A);
-		cg_immcomment (b, s, 0, op);
-		break;
+	}
 	case 0: case 43: // DONE RETURN
 	{
 		const unsigned a = cg_ofs (s, 0);
+		if (!fr_isframe (a) && a != 0 && fr_retw (fr_fn) == 1 && fr_scalarop (s))
+		{
+			const int rk = fr_retkind (fr_fn);
+			cb_printf (b, "%s(OFS_RETURN) = %s; ", rk == K_F ? "F" : "I", fr_op (0, s, 0, rk));
+			cb_printf (b, "QCPP_LEAVE(%d); return;", s);
+			break;
+		}
+		if (!fr_isframe (a) && a != 0 && fr_retw (fr_fn) == 3 && fr_vectorop (s))
+		{
+			cb_printf (b, "QSETV(OFS_RETURN, %s); QCPP_LEAVE(%d); return;", fr_op (0, s, 0, K_V), s);
+			break;
+		}
 		if (!fr_isframe (a))
 		{
 			cb_puts (b, "QCPP_RETURNG("); cg_ofsexpr (b, s, 0); cb_printf (b, ", %d); return;", s);
@@ -1498,11 +1846,11 @@ static void fr_statement (cgbuf_t *b, int s)
 		{
 			const cgvar_t *v = &fr_vars[fr_var[a]];
 			const int w = fr_retw (fr_fn);
-			if (w == 3 && v->kind == K_V && v->base == (int)a)
+			if (v->kind == K_V && v->base == (int)a)
 				cb_printf (b, "QSETV(OFS_RETURN, %s); ", fr_op (0, s, 0, K_V));
-			else if (w == 1)
+			else if (w == 1 && v->kind != K_V)
 			{
-				const int vk = v->kind == K_V ? K_F : v->kind;
+				const int vk = v->kind;
 				cb_printf (b, "%s(OFS_RETURN) = %s; ", vk == K_F ? "F" : "I", fr_op (0, s, 0, vk));
 			}
 			else
@@ -1897,6 +2245,7 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 	}
 	fr_epoch = fr_nfunc = fr_nfallback = fr_ninit = fr_nfolded = 0;
 	fr_foldv = (unsigned char *)calloc (numstatements + 1, 1);
+	mem_build ();
 
 	// qc_funcs.h: every function
 	cb_puts (&hdr, "// Generated by FTEQCC -cppout (Tools/fteqcc/qcc_cpp.c) from Quake VR's QuakeC: do not edit.\n#pragma once\n"
@@ -1918,7 +2267,7 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 			int k;
 			cb_puts (&whole, "// Generated by FTEQCC -cppout (Tools/fteqcc/qcc_cpp.c) from ");
 			cb_puts (&whole, curfile);
-			cb_puts (&whole, ": do not edit.\n#include \"qccpp_rt.h\"\n#include \"qc_funcs.h\"\n\nnamespace\n{\nnamespace g\n{\n");
+			cb_puts (&whole, ": do not edit.\n#include \"qccpp_rt.h\"\n#include \"qc_funcs.h\"\n#include \"qc_globals.h\"\n#include \"qc_fields.h\"\n\nnamespace\n{\nnamespace g\n{\n");
 			for (k = 0; k < cg_gnames.n; k++)
 				cb_printf (&whole, "constexpr int %s = %u;\n", cg_gnames.e[k].name, cg_gnames.e[k].ofs);
 			cb_puts (&whole, "} // namespace g\nnamespace fld\n{\n");
