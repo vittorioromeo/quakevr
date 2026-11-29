@@ -12,6 +12,9 @@
 [New: not yet sorted]
 Flat-screen: with a gun in each hand, empty both and press R: through the whole dual reload neither hand takes the other gun in the two-handed stance (no grab of the remaining gun just before the holstered one is drawn back); each gun ends in its own hand. {tags:flatscreen,weapons} {test:flat_dual_reload}
 Flat-screen: open the Reload Studio (Debug > Tools) and hover both Speed sliders (Timeline and Reload): no red "conflicting ID!" error; Debug > Tools > ImGui ID Check: Every Header Open, then open each studio: nothing named on the console. {tags:flatscreen} {test:flat_proc_reload}
+Flat-screen: Grab a crate or barrel with H: both hands lie flat on it, palms down and fingers on the surface, not fists pressed into it; walk and turn with it, the hands stay put {tags:flatscreen} {test:flatgrabhands}
+Flat-screen: Grab a dead grunt by the arm or leg with H: the hand lies on the limb, fingers round it, not through it (Tunables "Grab / Pull: Hands on the Surface" off shows the old fists) {tags:flatscreen,enemies} {test:flatgrabhands}
+Flat-screen or VR: Knock down a knight and hold it by a limb until it gets up in your hands: no "handslot: mismatch" lines in the console {tags:vr,flatscreen,enemies} {test:flatgrabhands}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
