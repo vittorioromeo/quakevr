@@ -298,7 +298,7 @@ The following measurement section records workload-specific overhead rather than
 Three sequential repetitions of each variant, e1m1 at its spawn with `notarget`, 300 warmup frames then 1200 recorded
 frames, exclusive kit slots. RTX 4090, 1024x1024 mock eyes, 4x MSAA, same config, `vr_profile 0`, coarse Tracy GPU zones,
 mock fast mode. The existing `host_maxfps 250` cap keeps frame period near 4 ms; these runs measure CPU busy/GPU time
-and cannot establish an uncapped FPS penalty or real-headset overhead. Raw per-run values: [TRACY_OVERHEAD.csv](TRACY_OVERHEAD.csv).
+and cannot establish an uncapped FPS penalty or real-headset overhead. Raw per-run values: [archive/data/TRACY_OVERHEAD.csv](archive/data/TRACY_OVERHEAD.csv).
 
 | Build/capture state | Mean CPU busy (ms) | CPU range across runs (ms) | Mean GPU eyes (ms) |
 |---|---:|---:|---:|
@@ -348,7 +348,7 @@ These runs are uncapped throughput measurements of this scene, not a headset fra
 No callstacks or ETW. Detailed capture enables QC, named pool and detailed GPU events together. Native Box3D/default
 allocation instrumentation and its survivor mirror are included in all profiling variants. No compile ran during
 measurement. Every run recorded 1200 frames with no >33 ms hitches and zero Tracy drops. Raw per-run values:
-[TRACY_STAGE2_OVERHEAD.csv](TRACY_STAGE2_OVERHEAD.csv); full JSONs/scripts/captures stay private in scratch/profile.
+[archive/data/TRACY_STAGE2_OVERHEAD.csv](archive/data/TRACY_STAGE2_OVERHEAD.csv); full JSONs/scripts/captures stay private in scratch/profile.
 
 | State | Mean CPU busy ms | CPU range ms | Mean frame ms | Mean GPU eyes ms |
 |---|---:|---:|---:|---:|

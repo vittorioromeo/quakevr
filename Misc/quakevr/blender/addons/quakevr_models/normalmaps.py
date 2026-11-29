@@ -1,5 +1,5 @@
 # normalmaps.py -- which of Quake VR's models get baked normal maps, where the maps go, and baking them from the model
-# files as they are now: Misc/quakevr/bake_normals.py and the add-ons' Bake Normal Map (docs/vr-port/ROUND21.md,
+# files as they are now: Misc/quakevr/bake_normals.py and the add-ons' Bake Normal Map (docs/vr-port/archive/ROUND21.md,
 # "Baked normal maps"; MODELS_IN_BLENDER.md, HANDS_IN_BLENDER.md). numpy only.
 #
 # The engine's names (gl_model.c): an alias model's skins read progs/<model>.mdl_<skin>_norm, else skin 0's (one map

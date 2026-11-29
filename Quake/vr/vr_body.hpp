@@ -70,7 +70,7 @@ struct StandingHolsters
 };
 [[nodiscard]] bool standingHolsters(const hands::State& s, StandingHolsters& out);
 
-// The grenade pouch (vr_handgrenade, vr_grenade_pouch_*; ROUND21.md, "Hand grenades from the back pouch"): on the belt
+// The grenade pouch (vr_handgrenade, vr_grenade_pouch_*; archive/ROUND21.md, "Hand grenades from the back pouch"): on the belt
 // at the small of the back, where a hand reaches for it, and (`plate`) the body's surface there (its `out` behind the
 // back). Carried by the pelvis with vr_body_anchors, round the hips' ring (never in the body) whether the body is drawn
 // or not (vr_body_mode 0: the player's own body is there), else the old placement's.

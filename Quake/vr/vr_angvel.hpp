@@ -1,7 +1,7 @@
 // vr_angvel.hpp -- the controllers' angular velocity in the tracking space, whatever frame the runtime reports it in.
 //
 // OpenXR gives XrSpaceVelocity::angularVelocity in the base space (the tracking space); VirtualDesktopXR 1.0.10 gives
-// it in the controller's own frame (ROUND21.md, "The runtime's angular velocity frame"). Every consumer (the legacy
+// it in the controller's own frame (archive/ROUND21.md, "The runtime's angular velocity frame"). Every consumer (the legacy
 // pose's velocity, the calibrated hand's point, the hands' angVel: melee, flick reload, throws without
 // vr_throw_spin_from_pose) reads TrackingState::hands[].angularVelocity after fix() has put it in the tracking space.
 

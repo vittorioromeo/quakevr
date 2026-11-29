@@ -1,5 +1,5 @@
 // vr_gadgetlock.hpp -- the wrist gadget locked while both hands hold one thing (his note 2026-11-06: bullet time's
-// double tap turned on by accident in fights, both hands busy; ROUND24.md, "The gadget locked while both hands hold
+// double tap turned on by accident in fights, both hands busy; archive/ROUND24.md, "The gadget locked while both hands hold
 // one thing").
 //
 // While both hands hold the same thing -- one weapon two-handed (a foregrip or another hotspot, a free grip, a blade

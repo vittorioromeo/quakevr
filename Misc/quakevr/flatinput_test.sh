@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatinput_test.sh <agent> -- flat-screen play: hand motion the game makes up (the mouse look, the wall tilt) triggers no
-# gesture; the buttons still act (ROUND24.md, "Hand motion source"; Quake/vr/vr_handsource.hpp). Headless, fast mode;
+# gesture; the buttons still act (archive/ROUND24.md, "Hand motion source"; Quake/vr/vr_handsource.hpp). Headless, fast mode;
 # each run ends on its own last line (-QuitOn), and the script prints "flatinput: N passed, M failed".
 #   flickaxe   an axe in the main hand, a grunt right ahead: vr_flat_flick_test 144 40 (2 s of 2880 deg/s flicks; with vr_handsource_gate 0 they chop: a blow, swishes) -- no blow
 #   flickrv    the revolver held (its flicks open it in the headset): no swing out, no eject, no blow

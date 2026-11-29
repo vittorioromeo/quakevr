@@ -1,5 +1,5 @@
 // vr_chainsaw.hpp -- the ogres' chainsaw's starter cord, on the client (QC vr_chainsaw.qc runs the engine, its fuel
-// and its cuts; docs/vr-port/ROUND21.md, "The ogres' chainsaw").
+// and its cuts; docs/vr-port/archive/ROUND21.md, "The ogres' chainsaw").
 //
 // A chainsaw (progs/v_chainsaw.mdl, Misc/quakevr/make_chainsaw.py) in one hand: the other, empty, hand's grip at the
 // cord's T-handle on its top takes it (the game does not see that grip). Held, the handle is drawn in the fist and the

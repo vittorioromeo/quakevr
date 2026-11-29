@@ -1,5 +1,5 @@
 #!/bin/bash
-# The "Standing on props 2" tests (ROUND21.md; "Props regressions" for ps2_two's new hand places).
+# The "Standing on props 2" tests (archive/ROUND21.md; "Props regressions" for ps2_two's new hand places).
 #   bash Misc/quakevr/propstand2/run.sh <agent> <two|trap|walk> [cvars after the author's]
 # Needs quakevr/ps2_author.cfg (the author's ironwail.cfg), not committed. Prints the console lines the tests read:
 # two: "carry: both hands" once, every vr_physics_inlevel 0.0 (held); trap: AFTER, the player 150 units on (y -849.6);

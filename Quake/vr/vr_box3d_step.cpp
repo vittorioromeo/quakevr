@@ -1262,7 +1262,7 @@ void touches(za::Vector<za::Pair<int, int>>& out)
                     continue;
                 }
             }
-            // Struck by a lighter loose thing (a thrown magazine, cell or shell into a crate: ROUND22.md, "Prop pushback,
+            // Struck by a lighter loose thing (a thrown magazine, cell or shell into a crate: archive/ROUND22.md, "Prop pushback,
             // heavy throws, light ammo"), only what its momentum can do: the approach times twice its share of the two
             // masses (at most 1: alike or heavier, a crate into a crate, as before; the level and held things, kinematic,
             // as before). A 0.45 kg magazine at 14 m/s broke a 20 kg crate in two throws, its whole approach counted.

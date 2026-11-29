@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_revgrip_test.qc -- the reverse ("blade down") grip (vr_revgrip.qc; ROUND25.md, "revgrip"), by the embedded blades' test
+// vr_revgrip_test.qc -- the reverse ("blade down") grip (vr_revgrip.qc; archive/ROUND25.md, "revgrip"), by the embedded blades' test
 // machinery (vr_embed_test.qc: VR_EH_Blow, the mock hand's real blows). `vr_embed_test 42` (map vrtesthall, god, notarget, on your
 // feet in the open), the main hand:
 //   0 the dagger given upright: drawn upright (the engine's flip 0), its axes in the hand and its blade's way noted;

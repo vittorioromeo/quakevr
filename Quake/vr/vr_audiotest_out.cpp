@@ -1,7 +1,7 @@
 // vr_audiotest_out.cpp -- vr_snd_outtest: the sound's output stage, as the mix writes the device's buffer (snd_mix.c's
 // S_TransferPaintBuffer, through S_TransferTest). A 1 kHz sine at -6 dBFS, at 44.1 and 48 kHz (Virtual Desktop's device
 // rate), in 16-bit and in 8-bit unsigned (the format every start opened from 2026-11-13, when nohunk left the heap's
-// size 0 and snd_dma.c took that for a small heap: ROUND25.md, "Quest Pro: hissy sound"); the added noise and
+// size 0 and snd_dma.c took that for a small heap: archive/ROUND25.md, "Quest Pro: hissy sound"); the added noise and
 // distortion (THD+N: the output against the exact sine) and the largest single-sample error. The live device's
 // format checked too (16-bit unless loadas8bit). Needs no Steam Audio; ends with "vr_snd_outtest: N passed, M failed".
 

@@ -1,4 +1,4 @@
-# flat_swing_wall: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (ROUND24.md, "The swing's wall
+# flat_swing_wall: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (archive/ROUND24.md, "The swing's wall
 # blow and the raised swing")
 title Flat-screen axe swings at a wall and at a knight up close
 map vrtesthall

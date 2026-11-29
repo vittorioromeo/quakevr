@@ -294,7 +294,7 @@ struct PresetValue
     float full;
 };
 // Memory detail stays off: its allocation events cost about 5 ms of CPU a frame in a fight (combat_48: busy p50 7.4 ms
-// against 2.5; ROUND22.md, "Tracy coverage"). Turn it on by hand for an allocation capture, not a timing one.
+// against 2.5; archive/ROUND22.md, "Tracy coverage"). Turn it on by hand for an allocation capture, not a timing one.
 const PresetValue presetValues[] = {{&gpuEnabled, 1.f}, {&gpuDetail, 1.f}, {&qcDetail, 1.f}, {&physicsDetail, 1.f},
     {&renderDetail, 1.f}, {&memoryDetail, 0.f}};
 void preset()
@@ -324,7 +324,7 @@ void memoryTest()
     Cvar_SetValueQuick(&memoryDetail, 1);
     void* ptr = Z_Malloc(37);
     Memory_TracyValidate();
-    void* ptr2 = Z_Malloc(131); // (Z_Realloc is gone: ROUND25.md "norealloc")
+    void* ptr2 = Z_Malloc(131); // (Z_Realloc is gone: archive/ROUND25.md "norealloc")
     Memory_TracyValidate();
     Z_Free(ptr);
     Memory_TracyValidate();
@@ -340,7 +340,7 @@ void memoryTest()
     Cache_Alloc(&cache, 513, "tracy-test");
     Memory_TracyValidate();
     {
-        // The cache never moves now (ROUND25.md, "nohunk"): a loader's hunk blocks handed to the cache instead.
+        // The cache never moves now (archive/ROUND25.md, "nohunk"): a loader's hunk blocks handed to the cache instead.
         cache_user_t moved{};
         const int start = Hunk_LowMark();
         void* head = Hunk_AllocName(64, "tracy-test head");

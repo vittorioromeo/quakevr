@@ -155,7 +155,7 @@ float VR_MTHING_CROWBAR = 7; // the crowbar (vr_crowbar.qc): a steel bar, blunt 
 // Whether a hand holding `xThing` is armed: a weapon (a sword, an axe or Mjolnir, any gun) or a club (a carried prop
 // with a melee tip: a wall torch, a whole brick, a rock or a prop given a Tip in Held Object Offsets). Only an armed
 // hand bats projectiles back, by a swing (VR_Deflect) or a bash (VR_Bash_Deflect): an empty hand, a fist, an open palm,
-// the flashlight, a box or a gib without a tip, a prop carried with both hands never do (the author's choice, ROUND21.md
+// the flashlight, a box or a gib without a tip, a prop carried with both hands never do (the author's choice, archive/ROUND21.md
 // "Debug menu; quad sound; grenade catch default; no empty-hand deflection"); an empty hand catches a grenade instead
 // (VR_Grenade_HandCatches), or the projectile flies on and hits you.
 float(float xThing) VR_Melee_HoldsWeapon =
@@ -416,7 +416,7 @@ float(entity p, float xHand) VR_Weight_HeldMass =
     return weaponvalue(WeaponIdToModel(VRGetEntWeapon(p, xHand), VRGetEntWeaponFlags(p, xHand)), "w_mass");
 };
 
-// Blows on ragdolls and corpses (ROUND22.md, "Melee on ragdolls"): `targ` struck by the blow of `attacker`'s hand
+// Blows on ragdolls and corpses (archive/ROUND22.md, "Melee on ragdolls"): `targ` struck by the blow of `attacker`'s hand
 // hit_hand (T_Damage_VRMelee, after its damage) moves as two bodies meeting, not by vr_melee_push's knockback (a whole-
 // body velocity, every part of a ragdoll given it: a strong blow's 150..300 u/s flung a corpse off): what the hand holds
 // (its Mass, and vr_box3d_weapon_arm_mass of the arm behind it; an empty hand vr_box3d_hand_mass) at the blow's speed
@@ -501,7 +501,7 @@ float(entity p, float xHand) VR_Weight_Leniency =
     return weightleniency(VR_Weight_HeldMass(p, xHand)) * own;
 };
 
-// Heavy handling (ROUND22.md, "Heavy weapons: struggle, droop, recoil, two-handed swings"): the weight class (weaponheft,
+// Heavy handling (archive/ROUND22.md, "Heavy weapons: struggle, droop, recoil, two-handed swings"): the weight class (weaponheft,
 // 0 .. 1) of the weapon `xHand` of `p` holds in both hands; 0 held in one, or a carried thing.
 float(entity p, float xHand) VR_Heavy_TwoHanded =
 {
@@ -1517,7 +1517,7 @@ float(entity b) VR_Melee_HandUnderwater =
     return c == CONTENT_WATER || c == CONTENT_SLIME || c == CONTENT_LAVA;
 };
 
-// SLAPS (vr_melee_slap; ROUND21.md, "Slaps"): whether `xHand`'s open hand, swung as fast as a punch (VR_Melee_Decide),
+// SLAPS (vr_melee_slap; archive/ROUND21.md, "Slaps"): whether `xHand`'s open hand, swung as fast as a punch (VR_Melee_Decide),
 // slaps: an open hand (VR_Melee_OpenHand) not in a shove's push (mh_pushing: VR_Bash), going across the body (within
 // 60 degrees of sideways: VR_SLAP_ACROSS) and not out from its shoulder (VR_SLAP_RADIAL, below a shove's
 // VR_BASH_PALM_RADIAL: an open palm pushed out ahead, with one hand or both, is always a shove, never a slap).

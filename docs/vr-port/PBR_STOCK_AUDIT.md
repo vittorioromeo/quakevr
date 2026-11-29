@@ -31,8 +31,8 @@ overlaps include both original miptex and installed HD pixels (4,237 occurrences
 excluded by the loader regardless of content identity. These overlap counts are potential selection collisions,
 not counts of authored maps actually overwritten.
 
-Machine-readable sources: [pbr_stock_audit.json](pbr_stock_audit.json). Runtime evidence:
-[pbr_stock_runtime.json](pbr_stock_runtime.json). Neither artifact includes pixels from stock assets.
+Machine-readable sources: [archive/data/pbr_stock_audit.json](archive/data/pbr_stock_audit.json). Runtime evidence:
+[archive/data/pbr_stock_runtime.json](archive/data/pbr_stock_runtime.json). Neither artifact includes pixels from stock assets.
 
 ## Runtime reproduction and preservation
 

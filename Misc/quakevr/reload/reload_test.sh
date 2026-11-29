@@ -98,7 +98,7 @@ check $(h 9 | grep -q "clip 24 mag 1 holds nothing | main hand weapon 0 clip 0 h
 check $(echo "$log" | grep -q "knocked out by a hit" && h 10 | grep -q "clip 0 mag 0 holds nothing | main hand weapon 0 clip 0 holds a round of 24" && echo 1 || echo 0) "a hit: the old one knocked out, the new one not seated by the same touch"
 check $(h 11 | grep -q "clip 24 mag 1 holds nothing | main hand weapon 0 clip 0 holds nothing" && echo 1 || echo 0) "then away and back: the new one seated"
 
-# 5. The author's phase 1 notes (ROUND21.md, "Immersive reloading: the author's first notes").
+# 5. The author's phase 1 notes (archive/ROUND21.md, "Immersive reloading: the author's first notes").
 # The pouch rides the legs: walking, it is somewhere else with Follow Legs 1 than with 0.
 p0=$(tb_run_sh -Script "map e1m1;wait60;vr_ammo_pouch_leg_follow 0;+forward;wait25;vr_dumpview;-forward;wait3;toggleconsole;quit" -Filter "^ammo pouch at" 2>&1 | grep -m1 "ammo pouch at" | sed 's/.*at (\([^)]*\)).*/\1/')
 p1=$(tb_run_sh -Script "map e1m1;wait60;vr_ammo_pouch_leg_follow 1;+forward;wait25;vr_dumpview;-forward;wait3;toggleconsole;quit" -Filter "^ammo pouch at" 2>&1 | grep -m1 "ammo pouch at" | sed 's/.*at (\([^)]*\)).*/\1/')
@@ -119,7 +119,7 @@ check $(echo "$log" | grep -q "an ammo box into the pouch" && echo "$log" | grep
 items=$(echo "$log" | grep "^ammo pouch items:" | tail -1 | tr -d '\r')
 check $(echo "$log" | grep "^ammo pouch: frame" | tail -1 | grep -q "frame 2 rounds 4 " && [ "$items" = "ammo pouch items: 0/0 0/0 0/1 0/1" ] && echo 1 || echo 0) "the pouch's halves for 50 nails and the lava nails: two full nail magazines on the right, two lava on the left (${items#ammo pouch items: }; want 0/0 0/0 0/1 0/1, frame 2)"
 
-# 6. The author's rounds 2 and 3 (ROUND21.md, "Immersive reloading: rounds 2 and 3").
+# 6. The author's rounds 2 and 3 (archive/ROUND21.md, "Immersive reloading: rounds 2 and 3").
 # The full shotgun's "can't" click: once as a shell comes within the port's range, again only after it left and came back.
 log=$(tb_run_sh -Script "$SG;$POUCH;$GRIP;vr_mock_hand_to main lport 8;wait5;vr_mock_hand_to main lport 8;wait10;vr_mock_hand_to main lport;wait5;vr_mock_hand_to main lport;wait40;vr_mock_hand_to main lport 8;wait10;vr_mock_hand_to main lport;wait10;toggleconsole;quit" -Filter "^reload:" 2>&1)
 check $([ $(echo "$log" | grep -c "the gate won't open") = 2 ] && echo 1 || echo 0) "the full shotgun: one 'can't' click per approach (2 approaches: $(echo "$log" | grep -c "the gate won't open"))"
@@ -146,7 +146,7 @@ log=$(tb_run_sh -Script "$MPRE;$GRIP;vr_mock_hand_to main lport 10;wait10;vr_moc
 check $(echo "$log" | grep -q "knocked out by a hit" && echo "$log" | grep "^reload: off hand" | tail -1 | grep -q "clip 0 mag 0 holds nothing | main hand weapon 0 clip 0 holds nothing" && echo 1 || echo 0) "a punch knocks the magazine out"
 log=$(tb_run_sh -Script "${SG/vr_reload_debug 1/vr_debug_2h_grip 1};$GRIP;vr_mock_hand_to main heldspot 0;wait3;vr_mock_hand_to main heldspot 0;wait10;vr_dumpview;vr_mock_button main grip 0;-grabmain;wait10;$GRIP;vr_dumpview;toggleconsole;quit" -Filter "$F2" 2>&1)
 check $(echo "$log" | grep -q "already closed: no hold" && echo "$log" | grep "^off hand:" | sed -n 1p | grep -q "two-handed 0.00" && echo "$log" | grep "^off hand:" | sed -n 2p | grep -o "two-handed [0-9.]*" | awk '{exit !($2 >= 0.65 && $2 <= 0.75)}' && echo 1 || echo 0) "a fist moved onto the shotgun's grip takes no hold; closing there does (0.68-0.71 from run to run)"
-# 7. The super shotgun broken open (phase 2b and the author's notes on it; ROUND21.md): in the off hand, both barrels
+# 7. The super shotgun broken open (phase 2b and the author's notes on it; archive/ROUND21.md): in the off hand, both barrels
 # fired (their shells stay in), the flick (+flickreloadleft) breaks it open (every shell out), fired open it only clicks,
 # a taped pair from the pouch at its breech loads both, the flick shuts it and it fires again; a pair at the shut gun is
 # refused; both hands on it, gentle moves and turns keep it shut, the pry opens it, the barrels lifted (held) shut it, a
@@ -316,7 +316,7 @@ tb_run_sh -Clean -Script "$(gearshots 1);toggleconsole;quit" -Filter "^x" > /dev
 b1=$($PY "$SSGCHECKS" blood $(ls $SHOTS/*.png | LC_ALL=C sort | tail -3))
 check $(echo "$b1 $b0" | awk '{ shut = $2 - $6; open = $3 - $7; again = $4 - $8; print (shut > 300 && open > 0.6 * shut && again > 0.6 * shut) ? 1 : 0 }') "the super shotgun's blood stays on it open and shut again (bloody $b1, clean $b0: shut, open, shut)"
 
-# 8. The author's magazine notes (ROUND21.md, "Immersive reloading: magazines, both grips, the pull"): the gun in the MAIN
+# 8. The author's magazine notes (archive/ROUND21.md, "Immersive reloading: magazines, both grips, the pull"): the gun in the MAIN
 #    hand, grip mode Hold (vr_weapon_grip_mode 0, the default: its grip held all the while), the off hand on it.
 M0PRE="map e1m1;wait60;developer 1;vr_reload_debug 2;vr_debug_2h_grip 1;vr_weapon_grip_mode 0;give n 100;give c 100;vr_mock_hand main 0.15 1.2 -0.45 70 0 0;vr_mock_hand off -0.1 1.0 -0.3;wait10;+grabright;vr_mock_button main grip 1;impulse 156;wait30"
 OGRIP="+grableft;vr_mock_button off grip 1;wait15"
@@ -358,7 +358,7 @@ check $(echo "$log" | grep -q "knocked out by a hit at [0-9.]* m/s, 0\.[0-9] uni
 log=$(tb_run_sh -Script "$M0PRE;$(OTO "heldspot 0");$OGRIP;-grabright;vr_mock_button main grip 0;wait30;$REP;$(MTO "mag 0");+grabright;vr_mock_button main grip 1;wait15;reset vr_reload_bump_speed;vr_mock_hand_to main mag -6 0;wait10;$REP;$(MTO "lport 10");$(MTO "lport");reset vr_reload_bump_speed;wait10;$REP;toggleconsole;quit" -Filter "$F7" 2>&1)
 holds=$(echo "$log" | grep "^reload: off hand")
 check $(echo "$log" | grep -q "handed off to the off hand" && h 1 | grep -q "off hand weapon 6 clip 24 mag 1" && echo "$log" | grep -q "hand 1 holds the magazine of the gun in hand 0" && h 2 | grep -q "off hand weapon 6 clip 0 mag 0 holds nothing | main hand weapon 0 clip 0 holds a round of 24" && h 3 | grep -q "off hand weapon 6 clip 24 mag 1 holds nothing | main hand weapon 0 clip 0 holds nothing" && echo 1 || echo 0) "a gun carried by the off hand: its magazine pulled out by the main hand, then seated again"
-# The author's note (ROUND22.md, "Magazine re-pull and Reinsertion Delay"): the magazine pulled out, put back in and pulled
+# The author's note (archive/ROUND22.md, "Magazine re-pull and Reinsertion Delay"): the magazine pulled out, put back in and pulled
 # out again without the grip ever let go, twice (it took a fresh grip: the second pull did nothing).
 PULL="vr_mock_hand_to off mag -6 0;wait10"
 BACK="$(OTO "lport 10");$(OTO "lport");reset vr_reload_bump_speed;wait10"
@@ -385,7 +385,7 @@ done
 log=$(tb_run_sh -Script "map e1m1;wait60;vr_weapon_grip_mode 1;vr_reload_test 28;impulse 125;wait3;toggleconsole;quit" -Filter "reload reinsertion|reload: FAIL" 2>&1)
 echo "$log" | grep "FAIL"
 check $(echo "$log" | grep -qE "reload reinsertion: [0-9]+ passed, 0 failed" && echo 1 || echo 0) "the reinsertion self-test: clearance and Reinsertion Delay ($(echo "$log" | grep -o "[0-9]* passed, [0-9]* failed"))"
-# The nail magazines' top nails (ROUND22.md, "Empty magazines hide their top nails"): frame 0 two nails, 1 one, 2 none,
+# The nail magazines' top nails (archive/ROUND22.md, "Empty magazines hide their top nails"): frame 0 two nails, 1 one, 2 none,
 # by the rounds in it. The QC check (each magazine at 0, 1 and full, in the hand, let go of, ejected loose); the nine laid
 # out, saved and loaded (each lying one's frame its rounds'); the seated one's and the pouch's (vr_dumpview: full 0, empty
 # 2; 25 nails in the pouch: a full one and one of 1).
@@ -435,7 +435,7 @@ moved=$(awk -v a="$w0" -v b="$w1" 'BEGIN { split(a, x, " "); split(b, y, " "); d
 check $(awk -v l="$l1" -v m="$moved" 'BEGIN { print (l > 15.5 && m > 3) ? 1 : 0 }') "it goes up the port and forward into the tube (x $l1 in the gun) while the gun moves ($moved units), carried by it"
 log=$(tb_run_sh -Script "${SSG/vr_reload_debug 1/vr_reload_debug 1;vr_debug_collect_fx 1};$FIRE;$BY;$POUCH;$GRIP;$AT;wait20;toggleconsole;quit" -Filter "^reload: [0-9]|collect fx" 2>&1)
 check $(echo "$log" | grep -q "^reload: 2 into the gun" && echo "$log" | grep -q "collect fx: progs/vr_shell_pair.mdl .* into hotspot 240" && echo "$log" | grep "collect fx: in gun 0" | tail -1 | sed 's/.* t \([0-9.]*\),.*/\1/' | awk '{ exit !($1 >= 0.9) }' && echo 1 || echo 0) "the super shotgun's pair slides into its chambers (its last step drawn at t $(echo "$log" | grep "collect fx: in gun 0" | tail -1 | sed 's/.* t \([0-9.]*\),.*/\1/'): 0.9 at least: 0.98 to 1.00 by where the frames fall)"
-# 10. The author's notes of vrfiringrange_2026-10-07 (ROUND21.md, "Reloading: the firing range notes of 10-07").
+# 10. The author's notes of vrfiringrange_2026-10-07 (archive/ROUND21.md, "Reloading: the firing range notes of 10-07").
 # The super shotgun isn't broken open while it fires: B/Y pressed during its firing animation does nothing, after it opens it.
 BYNOW="vr_mock_button off secondary 1;wait3;vr_mock_button off secondary 0;wait3"
 log=$(tb_run_sh -Script "$SSG;+offhandattack;wait2;-offhandattack;$BYNOW;$REP;wait80;$BY;$REP;toggleconsole;quit" -Filter "$F7" 2>&1)
@@ -461,7 +461,7 @@ check $(echo "$st" | awk '{print ($1 >= 6.9 && $1 <= 7.3 && $2 >= 30) ? 1 : 0}')
 log=$(tb_run_sh -Script "${MPRE/impulse 156/impulse 161};give c 100;vr_reload_battery_sparks 0;vr_reload_battery_smoke_time 2;+offhandattack;wait400;-offhandattack;$BY;wait300;$REP;toggleconsole;quit" -Filter "^reload: (the cell|a spent|the spent)" 2>&1)
 st=$(echo "$log" | grep "the spent cell stopped smoking after" | sed 's/.*after \([0-9.]*\) s.*/\1/')
 check $(! echo "$log" | grep -q "contact sparks" && awk -v t="$st" 'BEGIN { print (t != "" && t >= 1.9 && t <= 2.3) ? 1 : 0 }') "Contact Sparks 0: none; Spent Cell Smoke 2: it smokes for 2 s ($st)"
-# 11. The author's night notes of 10-07/08 (ROUND21.md, "Reloading and spent guns: the night notes of 10-07/08").
+# 11. The author's night notes of 10-07/08 (archive/ROUND21.md, "Reloading and spent guns: the night notes of 10-07/08").
 # The super nailgun's well flush on the flat band of its face (23-58-30), its collar out along the magazine (2026-10-08
 # 10-33-00: it went into the body and looked turned backwards): at most 1.2 units off the face (the nailgun's collar is
 # 1.1), inside its edges, seated into the body (its flange's back below the face).

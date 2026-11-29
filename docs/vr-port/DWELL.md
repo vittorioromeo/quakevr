@@ -711,7 +711,7 @@ frame sequences; reading aids only, nothing pasted). Files `QC/dwell/` (GPL-2, h
   Widowmaker still its own, the six made, the menu's names, the spin in mock VR and flat play (turning held, at rest a
   barrel on top): 13 passed, 0 failed; screenshots of each in hand to `scratch/dwell_vrmodels_vr.png` (side and eye
   views) and `scratch/dwell_vrmodels_flat.png` (and the holster menu).
-- **Ammo screen housings** (dwellgun, 2026-11-20; ROUND25.md "dwellgun"): the AD Plasma Gun's housing (flat bezel,
+- **Ammo screen housings** (dwellgun, 2026-11-20; archive/ROUND25.md "dwellgun"): the AD Plasma Gun's housing (flat bezel,
   chamfered window, a rivet each side; `vr_adweapons.cpp housing()`, made with the model) on each rear face: the
   Rotary's housing back (Dwell's brown plate, bolt heads), the Lance's wooden handle's back (its frame's dark metal,
   violet crystal studs), the Rifle's butt (brass, the shotgun's brass nuts). Each window the glass the screen had
@@ -805,7 +805,7 @@ frame sequences; reading aids only, nothing pasted). Files `QC/dwell/` (GPL-2, h
   thinks 55 k a frame (the pickups' forcegrabbable thinks 39 k of it). Totals (`profile`, 720 frames): d2m8 idle
   536 k to 274 k a frame; all woken, thinks 602 k to 464 k; e1m1 38 k after. Under 150 k is not reached without
   changing what can be seen: the 20 grunts in view (57 k), the other thinks (55 k) and non-think QC (29 k) are
-  141 k alone. What changed: ROUND25.md, "Armed grunts' cost on crowded maps". Verified (aglod2, 2026-11-20):
+  141 k alone. What changed: archive/ROUND25.md, "Armed grunts' cost on crowded maps". Verified (aglod2, 2026-11-20):
   ThinLTO build 0 warnings; aglod_test.sh 13/0 (228 with two unarmed trials, heard and shot: the same traces and
   reaction frames with 8 frames, 2 and no LOD; 229 a worn pack walked into view); dwell_maps 28/0, dwell_monsters
   11/0, scenario_check 137/0, flatplay 31/0, adbugs and vr_ad_test 198 pass; the agrunt numbers' failures (16, 35,
@@ -814,7 +814,7 @@ frame sequences; reading aids only, nothing pasted). Files `QC/dwell/` (GPL-2, h
 - **Left**: Copper's ogre rocket drop, nightmare refire, infight give-up and the other monster rules of 2.4 (behaviour,
   not numbers); item respawn by `wait`/`count` on our items in Copper maps.
 
-### 9.8 Fixed: his first playtest's bugs (2026-11-21, branch `agent/expbugs`; ROUND25.md "expbugs")
+### 9.8 Fixed: his first playtest's bugs (2026-11-21, branch `agent/expbugs`; archive/ROUND25.md "expbugs")
 
 - **Music**: Dwell's folder is mounted in every campaign for its models and sounds (`skipOutside`), but the track search
   read every search path, so its `music/track02..05` played over Quake's and the mission packs' (Quoth ships no music).
@@ -844,7 +844,7 @@ frame sequences; reading aids only, nothing pasted). Files `QC/dwell/` (GPL-2, h
 
 ---
 
-### 9.9 Built in part: his weapon notes of 2026-11-21 (branch `agent/dwellwpn2`; ROUND25.md "dwellwpn2")
+### 9.9 Built in part: his weapon notes of 2026-11-21 (branch `agent/dwellwpn2`; archive/ROUND25.md "dwellwpn2")
 
 - **The Crystal Lance as a lance** (`vr_dw_lance_pole`, 1 by default; 0 the pistol of 9.6): `progs/dw_lance.mdl#vr`, a
   recipe over Dwell's **world model** `g_rail.mdl` (pinned 672/464; a staff 67.5 long standing 22.6 degrees off upright,
@@ -871,7 +871,7 @@ frame sequences; reading aids only, nothing pasted). Files `QC/dwell/` (GPL-2, h
   hand-off already lets the other hand carry it anywhere); no ammo screen housing (its `wpntxt_av` is slot 53's moved,
   inside the pole); flat's two-handed hold point (hs1) and the sights are slot 53's, unmeasured on the lance; the blow's
   damage on a monster is not measured by a test (only its choice); the lance's length in his hands to tune (k 1.5).
-- **The Rotary Shotgun as a gauntlet (item 2; dwellwpn3, ROUND25.md "dwellwpn3")** (`vr_dw_rotary_gauntlet`, 1 by
+- **The Rotary Shotgun as a gauntlet (item 2; dwellwpn3, archive/ROUND25.md "dwellwpn3")** (`vr_dw_rotary_gauntlet`, 1 by
   default; 0 the super shotgun's grip of 9.6). Why it could not be reloaded: ours loads as the Widowmaker (9.5: its tube,
   `vr_ad_widowmaker_tube` 16, filled a handful at a time, `vr_ad_widowmaker_handful` 2; never broken open; Dwell's own
   Rotary has no reload, Copper's guns feed from the pool), but its model had no load point (`vr_view_internal.hpp`
@@ -909,7 +909,7 @@ frame sequences; reading aids only, nothing pasted). Files `QC/dwell/` (GPL-2, h
 
   Recommendation (conservative): D first (cheap, nothing to install, every player gets it); A when he wants AD's look on
   Dwell and Quoth (one Setup step, no install for players). B only if a Setup step is unwanted; C as a stopgap.
-- **Reliefs for Dwell and Quoth: option A built (his choice, 2026-11-21; branch `agent/reliefs`, ROUND25.md "reliefs").**
+- **Reliefs for Dwell and Quoth: option A built (his choice, 2026-11-21; branch `agent/reliefs`, archive/ROUND25.md "reliefs").**
   `Misc/quakevr/pbr_export_onnx.py` exported PBRify 1.7.2's two CC0 models once to ONNX (1.6 MB each, in
   `Installer/src/QuakeVR.Installer.Core/Reliefs/Models/`; parity of the whole generator on 40 AD textures: mean texel
   difference 0.0001, worst 1). Setup's "Make reliefs for Dwell and Quoth" (Installer/README.md, "Reliefs for Dwell and

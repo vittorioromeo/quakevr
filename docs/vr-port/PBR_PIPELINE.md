@@ -159,7 +159,7 @@ companion, for installs without it. `generate` writes the rest only with `--comp
 brings an existing bundle to the same rule without inference (same roots as its generation; every manifest entry must
 be found): the rejected PNGs are moved to `--aside`, and the manifest, census and provenance index are rewritten. The
 2026-10 prune moved 999 of 2987 (712 stock, 218 Quetoo comparison pictures, 69 miptex AD replaces): 364.3 MB to
-114.7 MB, with every AD map's world census unchanged (ROUND22.md, "Review fixes (adpbrload)").
+114.7 MB, with every AD map's world census unchanged (archive/ROUND22.md, "Review fixes (adpbrload)").
 
 After adding replacement packs, refresh the census and stock index before shipping another generated bundle:
 
@@ -171,7 +171,7 @@ Repeat `--stock campaign=folder` highest-first for additional base roots (the ag
 the native Steam roots). This audit uses the engine's contiguous `pak0..N` mounting and PAK-before-loose
 precedence; unused PAKs beyond a numbering gap are excluded. It scans every BSP miptex, animated frame and MDL
 single/group skin, plus selected replacements, and writes hashes/metadata rather than stock image assets.
-The shipped census is `docs/vr-port/pbr_stock_audit.json`. File overlaps are potential collisions, not proof
+The shipped census is `docs/vr-port/archive/data/pbr_stock_audit.json`. File overlaps are potential collisions, not proof
 that an authored external map lost either component; the engine alone decides external matching/fallbacks.
 
 `Misc/quakevr/pbr_stock_sweep.ps1` runs paired `vr_pbr 0/1` loads on every campaign map. `vr_pbr_audit` hashes

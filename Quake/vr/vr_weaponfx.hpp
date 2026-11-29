@@ -1,4 +1,4 @@
-// vr_weaponfx.hpp -- programmatic weapon effects (docs/vr-port/ROUND21.md, "Weapon effects: recoil, muzzle flash,
+// vr_weaponfx.hpp -- programmatic weapon effects (docs/vr-port/archive/ROUND21.md, "Weapon effects: recoil, muzzle flash,
 // tracers"), for weapons whose models don't have them, each weapon's own settings in Weapon Offsets > Effects
 // (vr_wofs_fx_*), the global ones on Weapons > Weapon Effects:
 // - Recoil: each shot kicks the drawn weapon (and the hand on it) back and tips its muzzle up, easing back to rest in

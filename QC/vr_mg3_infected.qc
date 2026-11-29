@@ -35,7 +35,7 @@
 // last frame, not solid, until he is woken (his targetname used: monster_use), then rises (his death backwards; tried
 // again every 5 s while something stands in his way). Alive all the while: no ragdoll, no corpse (his health is his).
 //
-// Generic (ROUND23.md, "Arena wave editor: generic infection"): .vr_mg3_infected is a row of VR_INFECT_ROWS, any monster
+// Generic (archive/ROUND23.md, "Arena wave editor: generic infection"): .vr_mg3_infected is a row of VR_INFECT_ROWS, any monster
 // that can carry the mark rises as that row's monster. The rows zombie and fiend are Dawn of the Machine's own, set up by
 // hand as they always were; the others go through their monster's own spawn function, so a new row is one line. What
 // falls as he bursts: an armed humanoid's held and stowed weapons as at any death (VR_AG_Dying), his spare rounds and his

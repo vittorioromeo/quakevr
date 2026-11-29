@@ -1986,7 +1986,7 @@ Suggested checklist lines:
 ## One Blender add-on, a shorter loop (branch `agent/blendaddon`, 2026-11-06)
 
 His ask: .blend as the source of truth for every model, a simpler workflow, one add-on, engine help. The page for him:
-[BLENDER_WORKFLOW.md](BLENDER_WORKFLOW.md).
+[BLENDER_WORKFLOW.md](../BLENDER_WORKFLOW.md).
 
 - **One add-on, "Quake VR".** The hand's add-on (`quakevr_hand`) is `quakevr_models/hand_blender.py` now and
   `md5hand.py` moved beside it (make_hand_rig.py, make_hand_feminine.py, normalbake.py follow). The package keeps the
@@ -4575,7 +4575,7 @@ Nothing published, tagged, uploaded or pushed.
   (2026-10-12, 11-02) are another engine's: refused with the "lacks the mission-pack and campaign keys" message.
 - **Campaigns:** headless `vr_campaign_select` hipnotic, rogue, dopa (e5start), mg1, mg3, id1, and AD through
   `vr_campaign_native ad` (game `...;ad;quakevr`): each to its first map, fired a weapon, no error.
-- **Notes:** `docs/vr-port/RELEASE_NOTES_1.1.md` (draft, since 1.0.1; make_release took it with `-Notes`).
+- **Notes:** `docs/vr-port/archive/RELEASE_NOTES_1.1.md` (draft, since 1.0.1; make_release took it with `-Notes`).
   `RELEASE_TODO.md` rewritten for 1.1 (decisions, steps, known and accepted issues).
 - Not done: `Tools/fteqcc/fte32.patch` (his fork, his call).
 ## Embedded blades: easier to move a body through a held blade, Blade Hold Strength (branch `agent/embed5`, 2026-11-08)

@@ -113,7 +113,7 @@ Debug x64 built; a mock run loaded e1m1 (`vr_body_mode 1`), vrstart, vrfiringran
 - `docs/vr-port/benchmarks/` (22 files, 1.1 MB): run manifests (`20261005_particle_optimization_manifest.json`
   alone 612 KB); `modelmetadata_20261005/{hands-control,interactions,particle-visual}.json` and `timings.csv` are
   named nowhere.
-- `docs/vr-port/ROUND21.md` is 2.1 MB (212 files point into it): split by topic or archive the closed parts.
+- `docs/vr-port/archive/ROUND21.md` is 2.1 MB (212 files point into it): split by topic or archive the closed parts.
 - `docs/vr-port/CHECKLIST_ARCHIVE_20261005.txt` (32 KB).
 
 ## `.gitignore` (committed with this review)

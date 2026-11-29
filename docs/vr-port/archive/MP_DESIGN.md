@@ -459,7 +459,7 @@ BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
 Reference: https://github.com/ObeseCatLord/Quakespasm-VR (vkQuake-based VR port, GPL-2.0-or-later: code can be
 borrowed with its copyright headers kept and credit; per-file notices; its `Quake/ice` is QSS-M-derived with its own notices).
 - Co-op rules: a "streamlined" mode (ammo respawn, shared keys, no friendly fire, teleport to a teammate) with the classic
-  rules selectable (theirs: `coop_inventory_policy.h`, `sv_main.c`, `sv_coop_classic`). Check docs/vr-port/MP_DESIGN.md first.
+  rules selectable (theirs: `coop_inventory_policy.h`, `sv_main.c`, `sv_coop_classic`). Check docs/vr-port/archive/MP_DESIGN.md first.
 - Router-friendly joining: ICE/WebRTC NAT traversal and room links (theirs: `Quake/ice/*`, `docs/ice-transport.md`;
   needs GnuTLS/OpenSSL).
 - Voice chat: Opus with voice activity detection, jitter buffer, voices placed in 3D (theirs: `voice.c`,

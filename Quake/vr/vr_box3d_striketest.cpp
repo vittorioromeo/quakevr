@@ -1,6 +1,6 @@
 // vr_box3d_striketest.cpp -- vr_prop_strike_test: the main hand (a fist or what it holds) struck into the solid prop
 // nearest the first player again and again, at a set speed, down onto its top or ahead into its near side, until it
-// breaks (ROUND22.md, "Crates break from fewer blows"). Hits to break a crate or a barrel per weapon, the same strike
+// breaks (archive/ROUND22.md, "Crates break from fewer blows"). Hits to break a crate or a barrel per weapon, the same strike
 // every time: the mock headset's hand moved by its own tracking (not to a point the view pushes).
 // Split from vr_box3d_diag.cpp's tests; the shared declarations are in vr_box3d_internal.hpp.
 
@@ -235,7 +235,7 @@ void strikeTestFrame()
             // The strike in one move the mock glides through itself, frame by frame of its own (vr_mock_hand_glide, real
             // time: run the game with -RealTime). Moved a step each server frame, the hand jumped a step at a time on the
             // client's faster frames: the weight's spring took a held weapon for jumping (put back in the hand each time),
-            // and its blows read up to 3-4 times the strike's speed (ROUND22.md, "Crates: one hit").
+            // and its blows read up to 3-4 times the strike's speed (archive/ROUND22.md, "Crates: one hit").
             const float secs = strike.travel / za::max(strike.speed, 1.f);
             const float glideWas = vr_mock_hand_glide.value;
             Cvar_SetValueQuick(&vr_mock_hand_glide, secs);

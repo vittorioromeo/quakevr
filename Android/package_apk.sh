@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# package_apk.sh -- the APK without Gradle (docs/vr-port/QUEST_PLAN.md, C3; Android/README.md): SDL2's Java activity
+# package_apk.sh -- the APK without Gradle (docs/vr-port/QUEST_OPTIMISATIONS.md, C3; Android/README.md): SDL2's Java activity
 # and ours compiled (javac, d8), the manifest linked (aapt2), the libraries from Android/build_native.sh added
 # (stripped), aligned (zipalign) and signed (apksigner) with a debug key. The same contents as Gradle's
 # assembleRelease, from the SDK's build tools and the JDK alone (no Android Gradle Plugin download).

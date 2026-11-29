@@ -41,7 +41,7 @@ The pop frame's CPU: 2.9 ms (QuakeC 0.7, box3d 0.6, decal buffers upload 1.0; 0.
 Flamethrower held and firing at a wall (`scratch/gh_flame.sh`, 1024 an eye): new effects off 353 particles, GPU
 particles 0.04 ms, frame CPU 1.30 / GPU 1.13 ms; embers, smoke, AD copies 2 and our rate 2 on: 468 particles, 0.07 ms,
 CPU 1.16 / GPU 1.19 ms. Scorch marks (`vr_adgun_fx_scorch`, on by default since configVersion 186) are baked straight
-into the permanent layer, never live, so no new mark makes the live decals' grid again (ROUND22.md, "Cheap scorch
+into the permanent layer, never live, so no new mark makes the live decals' grid again (archive/ROUND22.md, "Cheap scorch
 marks"): held on a wall or swept across walls for 10 s, frame CPU 0.98 vs 0.97 ms and GPU 1.20 vs 1.19 with them off
 (the "6 ms" first noted was a 30-frame log right after the stream started, not the marks).
 

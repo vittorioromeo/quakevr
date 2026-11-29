@@ -1,5 +1,5 @@
 #!/bin/bash
-# toolgun_fire_test.sh <agent> [out.png] -- the toolgun's Fire tab (docs/vr-port/ROUND22.md, "Torches and fires from the
+# toolgun_fire_test.sh <agent> [out.png] -- the toolgun's Fire tab (docs/vr-port/archive/ROUND22.md, "Torches and fires from the
 # toolgun"), in vrfiringrange, made by the spawn tool's trigger as a player would (vr_toolgun_select, the trigger):
 #   1. the Wall Torch aimed level at the prop wall (a func_wall, its face at x -599): hung on it 10 units out (x -589),
 #      facing out of it (yaw 0), takeable (vr_walltorch: its handtouch), its crackle on it ("walltorch: made live");

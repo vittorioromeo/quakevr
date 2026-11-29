@@ -1,7 +1,7 @@
 # Climbable ropes and chains
 
 Physical ropes and chains: placed in maps, spawned with the toolgun, swinging and pushed by what meets them, the same on
-every client. His spec of 2026-11-21 (ROUND25.md, "ropes"); built in phases:
+every client. His spec of 2026-11-21 (archive/ROUND25.md, "ropes"); built in phases:
 
 | Phase | What | State |
 |---|---|---|

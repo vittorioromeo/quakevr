@@ -1,4 +1,4 @@
-// vr_agarms.cpp -- armed humanoids' arms posed and skinned (vr_agarms.hpp; ROUND22.md, "Armed humanoids' arms: posed
+// vr_agarms.cpp -- armed humanoids' arms posed and skinned (vr_agarms.hpp; archive/ROUND22.md, "Armed humanoids' arms: posed
 // and skinned").
 
 #include "vr_mdldequant.hpp"
@@ -1150,7 +1150,7 @@ struct ArmOut
     float stretch{1.f}; // the IK stretch used (Limits::stretchMost: its upper arm and forearm lengthened by it)
 };
 
-// The robust solve's limits each frame (ROUND22.md, "Armed humanoids in motion"): the body's proxies the elbow keeps out
+// The robust solve's limits each frame (archive/ROUND22.md, "Armed humanoids in motion"): the body's proxies the elbow keeps out
 // of (null: none), how far the elbow may swing round its reach line since its last place (radians; 0: anywhere).
 struct Limits
 {
@@ -1684,7 +1684,7 @@ void noteErr(const Skin& m, const Ent& st, const aliashdr_t* hdr, int pose1, int
 // pole where one is sent. (It was outward and down, 45 degrees each, with no back: an arm let down, its hand under its
 // shoulder, measured its elbow against outward alone, and a lowered arm's elbow points back: 90 degrees "wrong" for the
 // natural carry. The authored enforcer's carry hangs straighter, its shoulders further out: p95 92 -> 116 by that alone;
-// ROUND22.md, "Rig fixes: the Rig Studio's weapons, the enforcer's elbows".)
+// archive/ROUND22.md, "Rig fixes: the Rig Studio's weapons, the enforcer's elbows".)
 [[nodiscard]] glm::vec3 preferredPole(int s, const glm::quat& cq, const glm::vec3& pole)
 {
     const float sideSign = s == 0 ? -1.f : 1.f;
@@ -1730,7 +1730,7 @@ void noteGlitch(const Skin& m, const Ent& st, const ragdoll::Rig& rig, const rig
         const glm::vec3 eOn0 = sg == 1.f ? sd.E : sd.S + sg * (sd.E - sd.S), wOn1 = sg == 1.f ? sd.W : sd.E + sg * (sd.W - sd.E);
         g.gap = za::max(g.gap, za::max(glm::length(rigpose::apply(b[0], eOn0) - rigpose::apply(b[1], sd.E)),
                                    glm::length(rigpose::apply(b[1], wOn1) - rigpose::apply(b[2], sd.W))));
-        // The shoulder (ROUND22.md, "Armed humanoids' shoulders"): its upper arm's skin in the torso, its limits, its
+        // The shoulder (archive/ROUND22.md, "Armed humanoids' shoulders"): its upper arm's skin in the torso, its limits, its
         // skin's stretch, as drawn.
         a.swing = arms[s].swing;
         a.twist = arms[s].twist;
@@ -1888,7 +1888,7 @@ bool solvePrepare(SolveJob& j)
     {
         st->on = 0.01f;
     }
-    // The robust solve's limits (ROUND22.md, "Armed humanoids in motion"): the body's proxies (vr_agarms_body), the
+    // The robust solve's limits (archive/ROUND22.md, "Armed humanoids in motion"): the body's proxies (vr_agarms_body), the
     // elbow's swing a frame (vr_agarms_elbow_rate).
     const agbody::Proxies* px = agbody::of(e->model, rig, m->chest, m->torsoSides);
     j.haveBody = px != nullptr;

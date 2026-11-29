@@ -356,7 +356,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   shared; the new pad table and the command buffer's two seats are marked shared).
   Merging next brought 4 newcomers: navfollow's server state marked shared; its client state and vr_mptest's `heard`
   accepted (phases 4a/5 judge them).
-- **Before and after**: see ROUND25.md "split2" (the same set as phase 1, on the merged base `12c955bd4` and on phase 2).
+- **Before and after**: see archive/ROUND25.md "split2" (the same set as phase 1, on the merged base `12c955bd4` and on phase 2).
 - **Effort left: 31-41 worker-days** (section 6).
 
 ## 10. Phase 3 (2026-11-21): the view and the HUD
@@ -403,7 +403,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
 - **`seat_state` allowlist: 4,099 -> 4,024** (75 gone: view.c 8, gl_screen.c 19, sbar.c 27, the VR files 21; the
   check counts 63 `seat-shared` marks now). Merging next brought 2 newcomers: `vr_input`'s `clickDebounce` and `vr_slide`'s
   `headsetLegsState`, both marked shared (the headset's controllers and wearer: one headset, one VR player).
-- **Before and after**: ROUND25.md "split3".
+- **Before and after**: archive/ROUND25.md "split3".
 
 ## 11. Phase 4a (2026-11-21): flat play's state
 
@@ -442,7 +442,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   counts 103 `seat-shared` marks now). Merging next brought 6 newcomers: the gadget's page (the headset's), the server's
   ragdoll scratch, the body and lift logs marked shared; the client's net ragdolls (`clientRags`, `netDraw`) accepted
   (phase 5's). The merge's view.c conflict: next's lift-rise height is the seat view's (`seatview_t.liftz`).
-- **Before and after**: ROUND25.md "split4a".
+- **Before and after**: archive/ROUND25.md "split4a".
 
 ## 12. Phase 4b (2026-11-21): the hands
 
@@ -483,7 +483,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
 - **`seat_state` allowlist: 3,975 -> 3,697** (278 gone: 97 moved into the seat's parts, 181 marked shared; the
   check counts 289 `seat-shared` marks now). Merging next brought 4 newcomers, all marked shared: the hit zones'
   debug readout, navfollow's server bots and their clock, the scenario runner's counts.
-- **Before and after**: ROUND25.md "split4b".
+- **Before and after**: archive/ROUND25.md "split4b".
 
 ## 13. Phase 5 (2026-11-21): the client, its connection and its world
 
@@ -522,7 +522,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
 - **`seat_state` allowlist: 3,697 -> 3,591** (106 gone: the client's 14 globals into `clientseat_t`, 24 into the
   seat's parts, 68 marked shared; 362 `seat-shared` marks now). Merging next brought 4 newcomers, all marked shared
   (other players' copies, phase 7: the pump strokes, barrel heats, slides, wounds).
-- **Before and after**: ROUND25.md "split5".
+- **Before and after**: archive/ROUND25.md "split5".
 
 ## 14. Phase 6 (2026-11-22): the loopback grown to 4, the seat loop, server slots
 
@@ -572,7 +572,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   merges (2026-11-22) 20, all shared: the Texture Studio (one editor: seat 1's), the headset's centre panel and visor
   pass (the headset is seat 1's), the ropes (the server's; the drawn ones: phase 7), other players' gore copies (phase
   7), the hole blockers' settings, tests, scratch and reset hooks.
-- **Before and after**: ROUND25.md "split6".
+- **Before and after**: archive/ROUND25.md "split6".
 
 ## 15. Phase 7, part 1 (2026-11-22): each seat drawn in its tile
 
@@ -620,7 +620,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   event); the drawn body (`vr_avatar*`: its posed body, eases, gait) and climbing's client pins per seat (now posed once
   a seat's frame on shared state); other players' copies (`vr_mpavatar`, gore, ropes drawn) posed once per frame, not
   per seat's relink; the visor per seat; the shadow and portal caches per view checked with several views.
-- **Before and after**: ROUND25.md "split7".
+- **Before and after**: archive/ROUND25.md "split7".
 
 ## 16. Phase 7, part 2 (2026-11-22): each seat's body, pins and effects
 
@@ -661,7 +661,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   seats 1-3); the flat visor per seat scaled to its tile and flat TAA per tile (still off while tiles are drawn); the
   shadow and portal caches per view checked with several views; the torch lights per seat checked on a map with torches
   near the start (e1m1's has none).
-- **Before and after**: ROUND25.md "split7b".
+- **Before and after**: archive/ROUND25.md "split7b".
 
 ## 17. Phase 7, part 3 (2026-11-22): sounds per seat, the effects' spawners, the visor per tile
 
@@ -700,7 +700,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
 - **Left (phase 8)**: decals and shells made by Quake VR's messages (their particles are fed once; the marks and the
   shells, shared memories, not yet), gore's other state; the static sounds and the underwater muffling per seat; flat TAA
   per tile; the shadow and portal caches checked with several views.
-- **Before and after**: ROUND25.md "split7c".
+- **Before and after**: archive/ROUND25.md "split7c".
 
 ## 18. Phase 8 (2026-11-22): the shared memories fed once, muffling per seat, shadows per seat's pass
 
@@ -738,7 +738,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   another is no repeat; each seat's player found as its seat's; one listener under water (seat 1's), its own sound
   muffled alone and another seat's clear; the static sounds none twice. 2 seats 33/33, 3 seats 40/40, 4 seats 48/48,
   torches 35/35.
-- **Before and after**: ROUND25.md "split8".
+- **Before and after**: archive/ROUND25.md "split8".
 
 ## 19. Phase 9 (2026-11-22): menus and console per seat
 
@@ -785,7 +785,7 @@ full menu, the other seats their own small menu.
   not deathmatch; shut, the game runs; seat 2's toggleconsole does nothing; `scr_splitpause 0` runs coop on, 2 pauses
   deathmatch; `scr_splitmenu 1` gives seat 2 the full menu; a picture of seat 2's menu in its tile; Leave Seat asks, then
   seat 2 leaves on A's release and pad 0 drives seat 1 again. Coop 31/31, deathmatch 31/31.
-- **Before and after**: ROUND25.md "split9".
+- **Before and after**: archive/ROUND25.md "split9".
 
 ## 20. Phase 10 (2026-11-22): Multiplayer > Splitscreen, the join screen
 
@@ -835,7 +835,7 @@ full menu, the other seats their own small menu.
   the last pad's B leaves (its slot freed), its A joins the running game again, its Start goes back to the game. The run
   starts in the harness's map, so Start Game asks first and a pad's A answers. 2 coop 19/0, 3 dm 20/0, 4 coop 21/0, 4 dm
   21/0.
-- **Before and after**: ROUND25.md "split10" (the flat and MP failures are origin/next's, run on it here).
+- **Before and after**: archive/ROUND25.md "split10" (the flat and MP failures are origin/next's, run on it here).
 
 ## 21. Split11 (2026-11-22): fixes from his first try
 
@@ -899,7 +899,7 @@ full menu, the other seats their own small menu.
   fixes reverted it fails all three (checked once). `split_join_test`: the dm row by a pad; the pad layout; d-pad up
   opens seat 2's holster menu and its stick moves the cursor, not the view; the seat leaves in the game, its pad drives
   no seat, its Start joins directly with no menu, then again with A.
-- **Before and after**: ROUND25.md "split11".
+- **Before and after**: archive/ROUND25.md "split11".
 
 ## 22. Split12 (2026-11-23): fixes from his second try
 

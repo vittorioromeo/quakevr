@@ -1,6 +1,6 @@
 # Before 1.1.0: Vittorio's to-do
 
-Short list. The full procedure is in [RELEASING.md](RELEASING.md); the audit of 2026-11-14 (what is done, what is left) is [RELEASE_1_1.md](RELEASE_1_1.md). Release pass of 2026-11-08 (ROUND24.md, "Release pass
+Short list. The full procedure is in [RELEASING.md](../RELEASING.md); the audit of 2026-11-14 (what is done, what is left) is [RELEASE_1_1.md](RELEASE_1_1.md). Release pass of 2026-11-08 (ROUND24.md, "Release pass
 for 1.1"): the local build, the package, the installer harness, the smoke launch, the upgrade path and the campaigns all
 pass on `agent/relpass`.
 
@@ -13,7 +13,7 @@ pass on `agent/relpass`.
   `vr_knockdown_ledge_reach`, `vr_model_light_grid_cell`, flat-screen gun/punch/slide values). Promote them
   (`python Misc\quakevr\tune_promote.py <your tunables.cfg>`, then commit `vr_tunables.inc`) or release with
   `-AllowUnpromotedTunables`.
-- [ ] **Release notes:** the draft is `docs/vr-port/RELEASE_NOTES_1.1.md`: edit, delete its DRAFT comment, pass it with
+- [ ] **Release notes:** the draft is `docs/vr-port/archive/RELEASE_NOTES_1.1.md`: edit, delete its DRAFT comment, pass it with
   `-Notes docs\vr-port\RELEASE_NOTES_1.1.md`.
 - [x] **Flat-screen launch:** the installer creates "Quake VR UNLEASHED (Flat Screen)" (`-flatscreenmode`), in the same places as the VR one (2026-11-08).
 - [ ] **The installer's settings page:** review its rows, order and labels (BACKLOG.md, section 2).
@@ -43,7 +43,7 @@ pass on `agent/relpass`.
 
 ## Release
 
-The one command and what it does: [RELEASING.md](RELEASING.md), "One command".
+The one command and what it does: [RELEASING.md](../RELEASING.md), "One command".
 
 1. [ ] Merge to the release commit, push; the working tree must be clean.
 2. [ ] Plan: `Misc\release\make_release.ps1 -Publish -Final -RunTests -TestAgent <name> -Notes docs\vr-port\RELEASE_NOTES_1.1.md -DryRun`.

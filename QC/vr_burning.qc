@@ -1,4 +1,4 @@
-// vr_burning.qc -- things set on fire (docs/vr-port/ROUND21.md, "Burning"; Combat > Burning).
+// vr_burning.qc -- things set on fire (docs/vr-port/archive/ROUND21.md, "Burning"; Combat > Burning).
 //
 // A lit torch's blow, a thrown lit torch, a lava nail (the nailguns' lava ammo: vr_burn_lava_nails) and, with
 // vr_burn_touch, a lit torch held or thrown touching it set a monster, a player or a corpse (vr_burn_corpses) on fire.
@@ -13,7 +13,7 @@
 // burns away (a piece), setting the wood near it on fire; what the material table (vr_material.qc) says is not
 // flammable never catches: an explosive box is metal.
 // Your own torch's flame on you (vr_burn_self) sets you on fire; held upside down, on its hand, it is dropped
-// (vr_burn_drop): VR_Burn_OnYou (ROUND21.md, "Torch flames: upright from the head's top, swings, smoke, burning you").
+// (vr_burn_drop): VR_Burn_OnYou (archive/ROUND21.md, "Torch flames: upright from the head's top, swings, smoke, burning you").
 // `vr_burn_test <n>` (Debug > Burning Tests): 1 a torch's blow, 2 a lava nail, 3 a touch, on the nearest monster or
 // corpse; `developer 1` prints `burning: ...`.
 
@@ -1787,7 +1787,7 @@ void(entity e) VR_Burn_MapBodyLook =
             got = VR_Burn_MapBodyFlame(e, t.origin, t.vr_flameprop == 2 ? 1 : 0);
         }
     }
-    // A flare burning where it lies (stuck, on the floor; vr_flaregun.qc): a small flame (ROUND22.md, "Flares ignite
+    // A flare burning where it lies (stuck, on the floor; vr_flaregun.qc): a small flame (archive/ROUND22.md, "Flares ignite
     // ragdolls").
     for(t = find(world, classname, "vr_flare"); t && !got; t = find(t, classname, "vr_flare"))
     {

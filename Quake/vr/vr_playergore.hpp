@@ -1,6 +1,6 @@
 #pragma once
 
-// vr_playergore.hpp -- your own gore as the enemies' (vr_player_gore; ROUND24.md, "Player gore parity"; experimental):
+// vr_playergore.hpp -- your own gore as the enemies' (vr_player_gore; archive/ROUND24.md, "Player gore parity"; experimental):
 // your body, arms and hands bleed from where you are hit, through the enemies' own code paths. The spot is the one the
 // wounds paint (vr_wounds.cpp's strike on your capsules, selfshot::build: the torso, the legs, each forearm, each hand;
 // your own shot's exact point), bound to its capsule as drawn (Spot) and carried with it:

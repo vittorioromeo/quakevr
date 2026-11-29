@@ -2,7 +2,7 @@
 # map serves them all): its skin's blocks as make_vrbody.py lays them out and paints them (its *_texel functions:
 # the same places, u round each loft from its first axis, v along it), raised where the paint draws seams,
 # stitches, straps, buckles, plates, folds and muscles. Heights in Quake units (1 m = 26.2). normalbake.py and
-# docs/vr-port/ROUND21.md, "Baked normal maps".
+# docs/vr-port/archive/ROUND21.md, "Baked normal maps".
 
 import numpy as np
 

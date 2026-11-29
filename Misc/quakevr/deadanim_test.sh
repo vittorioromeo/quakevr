@@ -1,5 +1,5 @@
 #!/bin/bash
-# deadanim_test.sh <agent> [choice ...] -- dead monsters stay dead (QC vr_deadanim.qc; ROUND22.md, "A beheaded zombie
+# deadanim_test.sh <agent> [choice ...] -- dead monsters stay dead (QC vr_deadanim.qc; archive/ROUND22.md, "A beheaded zombie
 # knight ran again"): each monster (the debug spawner's choice: 0 grunt, 2 zombie, 5 knight; AD's 200 death knight,
 # 201 zombie knight, 211 rocket soldier, 238 mummy) beheaded (vr_decap_test 1) or killed by a blow of its health
 # (vr_deadanim_test 6) in each state, then its use fired (a trigger reaching it: vr_deadanim_test 5) and watched 15 s

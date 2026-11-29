@@ -1132,7 +1132,7 @@ void flush(unsigned decalAtlas)
                 GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, atlas.texture, level, layer);
                 // A tiler (the Quest) loads and stores every bin of the layer's level for a few small quads unless the
                 // scissor bounds them: their slots' rectangle, a pixel round it (the same picture: nothing is drawn
-                // outside it). C4i, QUEST_PLAN.md 6p: the fight's bakes.
+                // outside it). C4i, QUEST_OPTIMISATIONS.md 6p: the fight's bakes.
                 const glm::ivec4 box = scissorOf(k, side);
                 glEnable(GL_SCISSOR_TEST);
                 glScissor(box.x, box.y, box.z, box.w);

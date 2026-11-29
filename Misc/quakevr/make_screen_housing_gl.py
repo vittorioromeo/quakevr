@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_screen_housing_gl.py -- the grenade launcher's ammo screen housing, modelled on v_rock.blend, and the same one on
-# its multi-grenade model v_multi.blend (ROUND24.md, "The grenade launcher's ammo screen housing"; his mockup, kit
+# its multi-grenade model v_multi.blend (archive/ROUND24.md, "The grenade launcher's ammo screen housing"; his mockup, kit
 # scratch/gl_housing_mockup_1111.webp: a square riveted bronze bezel on the rear face of the top block, the screen in a
 # chamfered window, a rivet in each of the bezel's corners).
 #

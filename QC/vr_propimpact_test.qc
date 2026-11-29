@@ -291,7 +291,7 @@ void() VR_PropImp_Run =
     bprint("propimpact: done\n");
 };
 
-// vr_prop_impact_test 2 (Debug > Gore Tests, "Light Ammo Thrown at a Crate"; ROUND22.md, "Prop pushback, heavy throws,
+// vr_prop_impact_test 2 (Debug > Gore Tests, "Light Ammo Thrown at a Crate"; archive/ROUND22.md, "Prop pushback, heavy throws,
 // light ammo"): a nailgun magazine, a super nailgun's, a cell, a shell and, to compare, a small crate, each thrown three
 // times at vr_propimp_lt_speed m/s into a fresh small crate ahead of you, one a second, as a hand's throw lets go of it
 // (VR_Carry_Loose, VR_Carry_Throw: its Box3D hit and its throw's damage). One "lightthrow:" line a throw: the crate's
@@ -444,7 +444,7 @@ void() VR_PropImp_BlastStep =
     vr_propimp_bl_next = time + 0.25;
 };
 
-// vr_prop_impact_test 4 (Debug > Gore Tests, "Fuel Tank and Crate Thrown at Monsters"; ROUND22.md, "A thrown fuel tank
+// vr_prop_impact_test 4 (Debug > Gore Tests, "Fuel Tank and Crate Thrown at Monsters"; archive/ROUND22.md, "A thrown fuel tank
 // hurts"): a flamethrower's tank lying about (vr_ad_enemyguns.qc VR_FuelTank_Attach, its gun made ahead) and a small
 // crate as heavy as it (.vr_prop_mass vr_adgun_tank_mass) each thrown at 10, 13 and 16 m/s from 40 units off its face
 // into a grunt, then an ogre (made 200 ahead, its health 1000 to see the whole hit), as a hand lets go (VR_Carry_Loose,
@@ -612,7 +612,7 @@ void() VR_PropImp_FtStep =
     }
 };
 
-// vr_prop_impact_test 5 (Debug > Gore Tests, "Flail Head Hits"; ROUND22.md, "His config's tuning as defaults; the loose
+// vr_prop_impact_test 5 (Debug > Gore Tests, "Flail Head Hits"; archive/ROUND22.md, "His config's tuning as defaults; the loose
 // flail head hits"): the head of a flail lying about (vr_ad_melee.qc VR_FlailHead_Impact; AD mounted), its chain 2 m
 // meanwhile (vr_flail_chain: the handle made 130 ahead holds it within reach of the target). Cases, each from 40 units
 // off the target, its health 1000 to see the whole hit; each watched until a second after its first hit, or 1.5 s:
@@ -891,7 +891,7 @@ void() VR_PropImp_FhStep =
     }
 };
 
-// vr_prop_impact_test 6 (Debug > Gore Tests, "Magazines Thrown at a Grunt"; ROUND23.md, "Thrown magazines hit as light
+// vr_prop_impact_test 6 (Debug > Gore Tests, "Magazines Thrown at a Grunt"; archive/ROUND23.md, "Thrown magazines hit as light
 // props"): a nailgun magazine, a super nailgun's and a thunderbolt cell (VR_Reload_MakeRound), each thrown at
 // VR_PROPIMP_MT_SPEED m/s from 40 units off a grunt's face (made 200 ahead) at its middle, as a hand lets go
 // (VR_Carry_Loose, VR_Carry_Throw: the light props' throw and hit, forcegrabbable_touch). Each waits for its hit (the
@@ -992,7 +992,7 @@ void() VR_PropImp_MtStep =
 };
 
 // ----------------------------------------------------------------------------
-// vr_prop_impact_test 7 (Debug > Gore Tests, "Blows and Props: What Gibs"; ROUND23.md, "Gibbing: overkill by blows and
+// vr_prop_impact_test 7 (Debug > Gore Tests, "Blows and Props: What Gibs"; archive/ROUND23.md, "Gibbing: overkill by blows and
 // props"; Misc/quakevr/gibtable_test.sh): a table of what gibs a grunt at full health (30) and wounded (15): a blow of each
 // weapon at each strength (dealt as a blow lands, T_DamageImpl), under Quad too; a barrel and a small and a large crate
 // thrown (one hand, two; VR_SolidProp_Impact, their real hit), flung and falling, slammed, and thrown onto a body just

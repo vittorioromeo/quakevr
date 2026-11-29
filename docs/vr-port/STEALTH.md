@@ -1,7 +1,7 @@
 # Stealth AI: Idle / Alert / Hostile
 
 How the optional stealth AI works (on by default). Built on 2026-10-08 from a plan, now in
-[archive/STEALTH_PLAN.md](archive/STEALTH_PLAN.md) with its phases; the tests' results are in ROUND21.md, "Stealth AI" and
+[archive/STEALTH_PLAN.md](archive/STEALTH_PLAN.md) with its phases; the tests' results are in archive/ROUND21.md, "Stealth AI" and
 "Stealth AI: the gaps closed"; its known limits are in [BACKLOG.md](BACKLOG.md), "Stealth AI: limits".
 
 The author's request (kit brief `stealth_request.md`, with his four answers): optional, on-by-default stealth mechanics

@@ -1,4 +1,4 @@
-// vr_kickcancel.hpp -- the recoil baked into the weapon models' firing frames taken out (ROUND23.md, "Baked kick out,
+// vr_kickcancel.hpp -- the recoil baked into the weapon models' firing frames taken out (archive/ROUND23.md, "Baked kick out,
 // procedural recoil in"; "Kick cancel in the poses").
 //
 // Quake's view weapons kick back and tip their muzzles up in their firing frames (the whole gun moves in the model); the
@@ -13,7 +13,7 @@
 //
 // The weapons: the listed slots' models (bakedSlots: Quake's and the mission packs' guns; not the Widowmaker, whose own
 // model's firing frames only turn its barrels), and the models drawn in a listed gun's place at its frames (preparePart:
-// the shotgun's auto pump pieces; ROUND23.md, "Starter shotgun: the auto pump's pieces kicked"). vr_kickcancel_info
+// the shotgun's auto pump pieces; archive/ROUND23.md, "Starter shotgun: the auto pump's pieces kicked"). vr_kickcancel_info
 // [model] prints a model's fit (each pose's
 // motion, its body's residual); vr_kickcancel_test checks every listed model's (its firing frames drawn at 72 and 90 Hz:
 // the body still).

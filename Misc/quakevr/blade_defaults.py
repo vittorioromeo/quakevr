@@ -2,7 +2,7 @@
 """blade_defaults.py -- the author's blade shapes and fist line as shipped defaults: the edits to paste.
 
 Input: a vr_propose_defaults file (quakevr/proposed_defaults/<stamp>.cfg; run it with his config loaded). Output (stdout)
-the blade-shape part of it as the source edits that ship it (ROUND22.md, "His blade shapes and fist line as defaults"):
+the blade-shape part of it as the source edits that ship it (archive/ROUND22.md, "His blade shapes and fist line as defaults"):
 
   - the fist line (vr_melee_fist_*): the vr_cvars.inc defaults, and the vr_cvars.cpp defaultChanges rows (old default:
     a config still holding it takes the new one);

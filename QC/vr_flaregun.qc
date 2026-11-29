@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// The flare gun (WID_FLAREGUN; docs/vr-port/ROUND22.md, "Flare gun: the weapon")
+// The flare gun (WID_FLAREGUN; docs/vr-port/archive/ROUND22.md, "Flare gun: the weapon")
 // ----------------------------------------------------------------------------
 //
 // Quake VR's own disposable double-barrelled flare gun (the art: Misc/quakevr/models_src/flaregun; progs/v_flaregun.mdl,
@@ -312,7 +312,7 @@ void(entity f) VR_Flare_Drift =
 
 // A ragdoll on its way since its last look (a monster's: a corpse lying, a body knocked down; not solid, so its move
 // passes through them; ragdollinbox finds their parts), in steps of 8 units: a knocked-down one alive struck (damage,
-// fire), a dead one set on fire; the flare drops off it and burns at its feet (ROUND22.md, "Flares ignite ragdolls").
+// fire), a dead one set on fire; the flare drops off it and burns at its feet (archive/ROUND22.md, "Flares ignite ragdolls").
 // TRUE if it met one.
 float(entity f) VR_Flare_RagdollHit =
 {

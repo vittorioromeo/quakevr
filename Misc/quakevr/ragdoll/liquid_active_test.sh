@@ -1,5 +1,5 @@
 #!/bin/bash
-# liquid_active_test.sh <agent> [cases] -- active ragdolls in liquids (ROUND22.md, "Active ragdolls: liquids";
+# liquid_active_test.sh <agent> [cases] -- active ragdolls in liquids (archive/ROUND22.md, "Active ragdolls: liquids";
 # vr_ragdoll_active_liquids): a live monster dropped (the player hovering in noclip, 150 units back) into a liquid, then
 # killed or left to die there; each case prints one line per death (liquid_trace.py: what it did, how long, the limbs'
 # speed early and late, the head under early and late, the pelvis's sink, energy and spin after the drive; NaN, a crash,

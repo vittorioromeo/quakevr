@@ -113,7 +113,7 @@ void(float xHand) player_run =
 {
     // QVR: not for the guns whose frame is their own state, set every player frame (the nail pistol's slide, the
     // revolver's hammer, the chainsaw's cord): this think's reset each 0.1 s while walking made a locked-back slide
-    // jitter (ROUND22.md, "Nail pistol slide jitters").
+    // jitter (archive/ROUND22.md, "Nail pistol slide jitters").
     float w = VRGetWeapon(xHand);
     if(w != WID_NAILPISTOL && w != WID_REVOLVER && w != WID_CHAINSAW)
     {
@@ -146,7 +146,7 @@ void(float xHand) player_run =
     }
 
     // QVR: the steps on any free channel (CHAN_AUTO), not the voice's: the first step after a hard landing cut its
-    // "hnng" (player/land2.wav) off, and every step a pain or a gasp (ROUND22.md, "Sounds cut off: the audit").
+    // "hnng" (player/land2.wav) off, and every step a pain or a gasp (archive/ROUND22.md, "Sounds cut off: the audit").
     // Never play dry-land footsteps while underwater (waterlevel >= 2), even when touching the bottom (FL_ONGROUND).
     if(footsteps == 1)
     {

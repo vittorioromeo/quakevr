@@ -1,5 +1,5 @@
 #!/bin/bash
-# pouchgren_test.sh <agent> -- one grenade from either pouch (QC vr_grenade.qc VR_HandGrenade_Make; ROUND21.md, "One
+# pouchgren_test.sh <agent> -- one grenade from either pouch (QC vr_grenade.qc VR_HandGrenade_Make; archive/ROUND21.md, "One
 # grenade from either pouch"), headless:
 #   1. the ammo pouch shows the launchers' rounds as many as the reserve has (0, 1, 3, 9 rockets: up to 3 rockets, 4
 #      grenades, 4 proximity grenades; vr_dumpview's vrpouch_ammo.mdl frame), the multi-grenades on its skin 1;

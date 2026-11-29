@@ -1,5 +1,9 @@
 # Zancle Concurrency review — 2026-10-04
 
+> Archived 2026-11-30: the evidence files this review linked (the Zancle sources in `C:/OHWorkspace/SFML/` and the
+> benchmark and fault-injection outputs of the 2026-10-04 build folder) were outside the repository and are gone; the
+> links were removed and their names kept as plain text.
+
 Zancle's concurrency module is competitive for CPU loops and batched dispatch on this machine. Its caller participation and late-helper gates are useful for frame work. It has several confirmed failure-path defects, an unbounded stale-helper backlog under saturation, and workload-dependent performance tradeoffs. The evidence does not support calling it issue-free, universally fastest, or fully tuned.
 
 This review changed no production code; its five defects were fixed afterwards (Status, below).
@@ -33,7 +37,7 @@ to the author's machine (an ignored build tree, still present on 2026-10-06). Th
 
 - Input: `C:/OHWorkspace/SFML`, clean working tree, HEAD `304ea6c3bfe209bb27f18c848b605c713c7bf8bd`.
 - Inspected all ten headers/source files under `Zancle/Concurrency`: ThreadPool, ParallelFor/ParallelForSlots, Thread, Atomic/AtomicWait, AtomicMutex, and LockGuard. Also inspected FixedFunction, InPlacePImpl, allocation support, the moodycamel queue/semaphore, and Quake VR's `vr_jobs` integration.
-- All ten concurrency files are byte-identical to Quake VR's vendored copy. File hashes and comparison results are saved in [reviewed-files.json](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/reviewed-files.json).
+- All ten concurrency files are byte-identical to Quake VR's vendored copy. File hashes and comparison results are saved in reviewed-files.json.
 - This is an audit of the concurrency module and its relevant dependencies, not an audit of every graphics/audio/container facility in the larger Zancle toolkit.
 - Comparison implementations: BS::thread_pool 5.1.0 at `bd4533f1f70c2b975cbd5769a60d8eaaea1d2233`; Taskflow at `bbd7251d577b33a4aeff434ce5f5569b94d4cc48`; locally installed oneTBB 2023.1.0. BS and Taskflow were downloaded from their current upstream branches and pinned for the tests. oneTBB was the installed version, not a newly downloaded latest release.
 
@@ -41,7 +45,7 @@ to the author's machine (an ignored build tree, still present on 2026-10-06). Th
 
 ### 1. P1: enqueue allocation failure silently loses tasks in Release (fixed 2026-10-07, `0e23061a5`)
 
-Locations: [ThreadPool.cpp:136](C:/OHWorkspace/SFML/src/Zancle/Concurrency/ThreadPool.cpp:136), bulk enqueue at line 176, and `enqueueCopies` at line 63. Stop-task reinsertion at line 200 ignores the result even in Debug.
+Locations: ThreadPool.cpp:136, bulk enqueue at line 176, and `enqueueCopies` at line 63. Stop-task reinsertion at line 200 ignores the result even in Debug.
 
 The queue reports allocation failure through a boolean. Public posting functions return `void` and only check that boolean with `ZA_ASSERT`, which disappears under `NDEBUG`. A rejected task therefore looks successfully posted to the caller. This also affects the allocation-free-looking parallel-for interface: its callback/frame need no heap block, but its queued helpers can require queue allocations.
 
@@ -62,7 +66,7 @@ Recommendation: check every enqueue result in all builds. For the current void, 
 
 ### 2. P2: partial pool construction deadlocks on a C++ allocation exception (fixed 2026-10-07, `edf931db7`)
 
-Location: [ThreadPool.cpp:100](C:/OHWorkspace/SFML/src/Zancle/Concurrency/ThreadPool.cpp:100).
+Location: ThreadPool.cpp:100.
 
 Worker thread entries allocate individually. If entry allocation throws after a worker has started, ThreadPool's constructor unwinds. Its destructor is not called for a failed construction. The partially constructed implementation destroys its worker vector; each `Thread` automatically joins, but no stop task has been posted, so a worker remains blocked in `wait_dequeue`.
 
@@ -74,7 +78,7 @@ This is an exception-enabled library defect. Quake VR's normal build disables ex
 
 ### 3. P2: a throwing callable construction leaks a thread-entry allocation (fixed 2026-10-07, `95b4fe0e3`)
 
-Location: [Thread.hpp:270](C:/OHWorkspace/SFML/include/Zancle/Concurrency/Thread.hpp:270).
+Location: Thread.hpp:270.
 
 `allocateEntry` allocates a combined entry/callable block, then placement-constructs the callable without a cleanup guard. If a copy or move constructor throws, control never reaches the OS thread constructor or its spawn-failure cleanup, and the allocation is leaked.
 
@@ -84,7 +88,7 @@ Recommendation: keep a scope guard on the allocated block until callable constru
 
 ### 4. P2: getId violates its documented post-join/post-detach contract (fixed 2026-10-07, `1f86cc4c2`)
 
-Location: [Thread.cpp:340](C:/OHWorkspace/SFML/src/Zancle/Concurrency/Thread.cpp:340).
+Location: Thread.cpp:340.
 
 The header says `getId()` returns an empty identifier when the object is not joinable. `join()` and `detach()` clear joinability but retain `m_id`, and `getId()` returns it unconditionally.
 
@@ -98,7 +102,7 @@ Recommendation: clear the ID on successful join/detach, or have `getId()` return
 
 ### 5. P2: completed parallel-for calls can accumulate an unbounded helper backlog (fixed 2026-10-07, `2f8a1ca5b`)
 
-Locations: [ParallelFor.hpp:395](C:/OHWorkspace/SFML/include/Zancle/Concurrency/ParallelFor.hpp:395), tree helper posting at line 241, and slot reuse at line 216.
+Locations: ParallelFor.hpp:395, tree helper posting at line 241, and slot reuse at line 216.
 
 Gates bound concurrent active calls, not queued helper tasks. A caller finishes its work, closes and releases its gate, and can immediately post helpers for another call while every worker remains occupied. Late helpers are memory-safe under the normal generation protocol, but they remain real queue entries until consumed.
 
@@ -226,15 +230,15 @@ Other limits to record:
 
 The upstream tests include concurrent and nested calls, nesting beyond 64 gates, two pools sharing slots, stale-helper reuse stress, destruction in either order, publication of chunk writes, both wake algorithms, recursive posting during shutdown, atomic wait/notify, and mutex stress. The passing suite does not cover the injected failure cases above.
 
-Review harness and raw results are retained in [the scratch directory](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/CMakeLists.txt), which is under the ignored build tree:
+Review harness and raw results are retained in the scratch directory, which is under the ignored build tree:
 
-- [benchmark.cpp](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/benchmark.cpp)
-- [final P-core comparison](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/benchmark-final-pcores.csv), [repeat at seven workers](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/benchmark-repeat7-pcores.csv), [31-worker full comparison](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/benchmark-final-allcores31.csv)
-- [alternative peer partitioners](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/benchmark-peers-pcores.csv)
-- [flat A](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/wake-flat-a.csv), [tree A](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/wake-tree-a.csv), [flat B](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/wake-flat-b.csv), [tree B](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/wake-tree-b.csv)
-- [allocation_fault.cpp](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/allocation_fault.cpp), [instrumented pool source](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/fault_ThreadPool.cpp), [constructor_fault.cpp](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/constructor_fault.cpp), [thread reproducer](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/repro.cpp)
-- [saturation result](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/saturation-results.txt), [mutex results](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/mutex-results.csv)
-- [Release tests](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/upstream-tests-release.txt), [Debug tests](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/upstream-tests-debug.txt), [ASan tests](C:/OHWorkspace/quakevr-iw/build-cmake/zancle-review/upstream-tests-asan.txt)
+- benchmark.cpp
+- final P-core comparison, repeat at seven workers, 31-worker full comparison
+- alternative peer partitioners
+- flat A, tree A, flat B, tree B
+- allocation_fault.cpp, instrumented pool source, constructor_fault.cpp, thread reproducer
+- saturation result, mutex results
+- Release tests, Debug tests, ASan tests
 
 From the Quake VR checkout, with the existing dependencies and downloaded peer sources retained:
 

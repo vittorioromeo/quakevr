@@ -1,4 +1,4 @@
-// vr_axestick.qc -- thrown axes stick (docs/vr-port/ROUND21.md, "Thrown axes stick"; engine: vr_axestick.cpp).
+// vr_axestick.qc -- thrown axes stick (docs/vr-port/archive/ROUND21.md, "Thrown axes stick"; engine: vr_axestick.cpp).
 //
 // The engine sees a thrown axe's blade go into something blade first, fast and square enough (vr_axestick_speed,
 // _angle, _incidence), puts it there with its edge in (vr_axestick_depth), keeps it there as that thing moves (a
@@ -9,7 +9,7 @@
 // - a force grab tugs it (vr_axestick_tug seconds, rocking it and the hand) before it comes free and flies to the hand.
 // vr_axestick 0 lets every stuck axe fall.
 //
-// Embedded blades (ROUND23.md, "Embedded blades"; vr_embed): swords stick too, point first, and whatever is stuck stays in
+// Embedded blades (archive/ROUND23.md, "Embedded blades"; vr_embed): swords stick too, point first, and whatever is stuck stays in
 // a body that dies, riding where it went in: it bleeds only while the body lives, falls when the limb it is in is cut off
 // or the body gibbed or gone (VR_AxeStick_CutPrepare, _CutDone; its model changing or gone), and a hand gripping it in a body
 // takes hold of it on its axis (vr_embedhold.qc, as a held stab's). A plate stops it (VR_AxeStick_Plate). Armed enemies and the

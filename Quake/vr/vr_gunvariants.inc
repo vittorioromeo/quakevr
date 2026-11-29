@@ -1,4 +1,4 @@
-// vr_gunvariants.inc -- one model per gun (ROUND25.md, "onemodel"; BACKLOG.md 8): a gun's other-ammo look is its base
+// vr_gunvariants.inc -- one model per gun (archive/ROUND25.md, "onemodel"; BACKLOG.md 8): a gun's other-ammo look is its base
 // model with another skin, not a model of its own. QVR_GUN_VARIANT(variant, base, skin): the name the game draws for
 // the look (QC's weapon table; quakevr/progs/<variant>.mdl is written by Misc/quakevr/make_gun_variants.py build: the
 // base's model and parts with `skin`, their normal maps the base's) and the source skin (an indexed PNG on the base's

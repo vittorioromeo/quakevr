@@ -254,7 +254,7 @@ void reset(Hull& h)
 // drawn body: on the authored rig alive (drawnpose::armedMesh), its ragdoll's; neither (not drawn lately, no local
 // view): none, no hand volume (its weapon's alone counts). Never its animation frame's (hitmodel::vertexPoint): the
 // drawn arms are posed on the weapon, the frame's are not (his note 2026-11-01 02:20: a cyan hull "completely off",
-// moving with the animation: ROUND23.md, "The cyan hand hull off").
+// moving with the animation: archive/ROUND23.md, "The cyan hand hull off").
 [[nodiscard]] qmodel_t* drawnBody(edict_t* g, HandSource& source)
 {
     source = HandSource::None;

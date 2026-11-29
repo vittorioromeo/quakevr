@@ -87,7 +87,7 @@ bucket (a pile of over `vr_decal_bucket_max`, 24, in one spot) is unseen until i
 ## On and off (removed)
 
 The layer has no switch of its own since 2026-11-02 (option round 2: `vr_permdecals` retired, permanent decals
-always on; ROUND23.md, "Option round 2: removals"). Its on/off rule (`permdecals::kept`, `record`, `rebake`, the live
+always on; archive/ROUND23.md, "Option round 2: removals"). Its on/off rule (`permdecals::kept`, `record`, `rebake`, the live
 ring's `showRecord`) went with it. `vr_decals 0` still hides every mark, baked or live; a map the layer is not laid out
 for (`permdecals::on()` false) keeps the live ring only, the newest `vr_decal_max`.
 

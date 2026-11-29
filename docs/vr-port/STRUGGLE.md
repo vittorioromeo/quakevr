@@ -3,7 +3,7 @@
 A living knocked-down humanoid that a player's hand holds fights the hold: lifted, dragged, held by its head, its
 legs or an arm. This is one layer of blended behaviours, not one move per hold. Code: `Quake/vr/vr_ragstruggle.cpp`
 (the behaviours, in `ragactive`), `Quake/vr/vr_box3d_struggle.cpp` (what holds it, the class profiles, the overlay, the
-status command). Settings: Combat > Holding Enemies > Struggle. Notes and numbers: ROUND22.md, "Struggling in the
+status command). Settings: Combat > Holding Enemies > Struggle. Notes and numbers: archive/ROUND22.md, "Struggling in the
 hands".
 
 ## When it runs
@@ -61,7 +61,7 @@ and legs 1.4, torso 1.2, head 0.9). It is then multiplied by effort, the grip gu
 the drive it gets `vr_ragdoll_active_strength`, the joint torque caps and the 20 Hz spring cap, as for any active
 ragdoll.
 
-Round 22's second pass (his VR notes; ROUND22.md, "Struggle 2"):
+Round 22's second pass (his VR notes; archive/ROUND22.md, "Struggle 2"):
 
 - **Slap at Your Hands** (`vr_struggle_frantic`, 1): held by the head (Pry), the legs (Crunch) or an arm (Pry, at half),
   the free hands slap at the holding hand on a quicker beat of their own, drawn back 0.4 of the arm and struck in, the
@@ -111,7 +111,7 @@ effort = ramp in (0.35 s) x (1 - fatigue x (1 - Effort When Tired)) x burst x fl
 
 ## Classes
 
-The monster groups' Struggle settings (Combat > Monster Groups; ROUND22.md, "Struggle in the monster groups"): on/off,
+The monster groups' Struggle settings (Combat > Monster Groups; archive/ROUND22.md, "Struggle in the monster groups"): on/off,
 Strength, Speed and Arm Drive (times each class's own) and Weaker When Hurt, per group; each class's own strength, speed,
 full health and arm drive are `vr_mgroups.cpp`'s `struggleProfiles` (`vr_struggle_classes` until configVersion 190).
 The profiles: grunt, enforcer, knight, death knight, zombie, mummy, and AD's soldiers and knights (defender, eliminator,
@@ -123,7 +123,7 @@ knight, Honey's soldier as the grunt...); left out: the centurion, the death kni
 effort. Arms (1..2.5, 1 if left out): while it struggles its arms' joint springs (and their 20 Hz cap) are that many
 times stiffer. A Box3D joint's spring acts on its two bodies' own inertia, so an arm whose forearm outweighs its upper
 arm lags its goals: the enforcer's forearms (his gun hands) are 5 kg on 0.9-2.3 kg upper arms and a 58 kg chest (the
-grunt's 0.9 kg on 3-4 kg). Shipped: enforcer 2.5, death knight 1.5, zombie 1.5 (ROUND22.md, "Struggle 3").
+grunt's 0.9 kg on 3-4 kg). Shipped: enforcer 2.5, death knight 1.5, zombie 1.5 (archive/ROUND22.md, "Struggle 3").
 
 A lift (`foegrab` handOver, Why::Lifted) holds its chest or pelvis rather than an arm across it when the torso's
 surface is within 10 units more of the hand (`ragdollHoldSoft`'s `torso`): the enforcer's forearms are before his chest
@@ -156,5 +156,5 @@ sample named `sight` is skipped.
 
 ## Cost
 
-Measured in ROUND22.md: about 0.004 ms per struggling enemy per frame for the layer (0.01 ms for its whole drive). The floor rays run every 3rd frame. There is no
+Measured in archive/ROUND22.md: about 0.004 ms per struggling enemy per frame for the layer (0.01 ms for its whole drive). The floor rays run every 3rd frame. There is no
 allocation and no per-frame string work; the class list is parsed only when it changes.

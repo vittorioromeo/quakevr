@@ -2042,7 +2042,7 @@ void drawParticlesWith(GLuint program, const ParticleBatch& batch, bool pull, bo
     // the program here, so with the program precompiled it stayed 0: the blend went into the window's default
     // framebuffer, which the scene's copy then covered. Large particles at half size vanished wherever the scene's depth
     // is single-sampled (flat-screen TAA, the eyes' TAA, no MSAA): a popped limb's fountain near the eye showed only once
-    // it spread out or the view turned away (under 1 view of cover: drawn full size). ROUND24.md, "A limb's fountain
+    // it spread out or the view turned away (under 1 view of cover: drawn full size). archive/ROUND24.md, "A limb's fountain
     // hidden by the TAA".
     if(!halfCompositeFbo)
     {
@@ -2760,7 +2760,7 @@ extern "C" void VR_PrecompilePrograms(void)
     qvr::gfx::precompilePrograms();
 }
 
-// The queued start-up (gl_shaders.c GL_CreateShadersAsync, QUEST_PLAN.md 6zi): submitted, not waited for; polled each
+// The queued start-up (gl_shaders.c GL_CreateShadersAsync, QUEST_OPTIMISATIONS.md 6zi): submitted, not waited for; polled each
 // frame of the loading panel (GL_COMPLETION_STATUS_KHR), their statuses read once all are done. Without the driver's
 // parallel compile they are made here, one at a time (as VR_PrecompilePrograms).
 extern "C" int VR_PrecompileProgramsBegin(void)

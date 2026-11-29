@@ -829,7 +829,7 @@ void gather(const glm::vec3& lo, const glm::vec3& hi, Stats& stats)
     {
         return "holding a blade in a body";
     }
-    // A prop held in one hand (a club): its drawn model, against the monsters (ROUND21.md, "Held props against weapons,
+    // A prop held in one hand (a club): its drawn model, against the monsters (archive/ROUND21.md, "Held props against weapons,
     // monsters and walls").
     if(s.valid && held::heldAlone(hand))
     {
@@ -1248,7 +1248,7 @@ Result test(const hands::State& s, int hand, bool phase)
 // ----------------------------------------------------------------------------
 // The pushes, drawn.
 
-// Melee phasing (ROUND21.md, "Melee phasing"): a hand swinging at least vr_melee_phase_speed, and for
+// Melee phasing (archive/ROUND21.md, "Melee phasing"): a hand swinging at least vr_melee_phase_speed, and for
 // vr_melee_phase_time after it slowed, passes through the monsters (test's `phase`), its push let go at once (easeIn);
 // when it ends in one, it is eased back out (releaseEase), not snapped out (easeIn) in a frame: until the push is reached
 // (or releaseTime, at most).

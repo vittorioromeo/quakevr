@@ -363,7 +363,7 @@ void(float xHand, entity ent, entity entPlayer,
     W_SetCurrentAmmo();
 }
 
-// A mid-air catch (vr_weapon_catch_window; ROUND22.md, "Mid-air catches"): a weapon in the air (not lying about, not
+// A mid-air catch (vr_weapon_catch_window; archive/ROUND22.md, "Mid-air catches"): a weapon in the air (not lying about, not
 // one a force grab pulls) is caught by a grip closed up to that long before it reaches the fist, not only 0.125 s; and
 // the hand that just let it go (a toss to re-grip it, a flip) may close again at once (VR_HandGrabUtil_StartedHandGrabbing
 // waits 0.125 s after a release): it catches it once it comes back down, from 0.05 s after the release (not the throw's

@@ -1,4 +1,4 @@
-# Arm IK pose tests (ROUND21.md, "Elbow tucked by the face"): mock hand poses with the author's arm calibration, the
+# Arm IK pose tests (archive/ROUND21.md, "Elbow tucked by the face"): mock hand poses with the author's arm calibration, the
 # arms printed by vr_debug_arm, the elbows summarised (body axes, cm from the shoulder: out past it, back behind it,
 # down below it; the elbow's angle, its swing to ease the wrist, the wrist's strain, how tucked, its swing out of the
 # torso). Run from a scratch folder (logs land in the current directory); QVR_AGENT names the kit agent (worktree).

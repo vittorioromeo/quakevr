@@ -101,7 +101,7 @@ void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage)
 
 namespace
 {
-// ---- Decapitation (ROUND21.md, "Decapitation"; QC vr_decap.qc) ----
+// ---- Decapitation (archive/ROUND21.md, "Decapitation"; QC vr_decap.qc) ----
 // A slash at the neck cuts the head off: the rig's head bone and the bones on it (ragdoll::headBones: a rottweiler's jaw)
 // lose their bodies (Box3D takes their joints with them) and their vertices are drawn at the neck (vr_ragdoll.cpp
 // neckOf). The head flies off as a gib of its own (QC: ragdollCut): from where the head part was, turned as it was, at
@@ -219,7 +219,7 @@ namespace
 // motor joint to the limb: its spring (at most vr_ragdoll_grab_force) keeps the limb as it was in the hand, so the limb
 // follows the hand through the joint chain and the rest of the body hangs from it, swings and is dragged; two hands, two
 // joints. Let go of (ragdollrelease), the limb keeps the hand's throw (vr_ragdoll_throw). (Force grab never targets a
-// ragdoll: its pull of a limb, ragdollpull, was removed 2026-10-09, TECHDEBT_2026-10-09.md 3.)
+// ragdoll: its pull of a limb, ragdollpull, was removed 2026-10-09, archive/TECHDEBT_2026-10-09.md 3.)
 
 constexpr float grabHertz = 8.f;        // the hold's spring (linear; its turn half that)
 constexpr float grabLever = 0.04f;      // m: its most torque, the most force at this lever
@@ -363,7 +363,7 @@ namespace
     return b3Body_GetClosestPoint(*static_cast<const b3BodyId*>(part), &closest, world->toM(p)) * world->m2u;
 }
 
-// The hand on the limb (vr_ragdoll_grab_fit; as a carried prop against the fingers: vr_held_surface_fit; ROUND21.md,
+// The hand on the limb (vr_ragdoll_grab_fit; as a carried prop against the fingers: vr_held_surface_fit; archive/ROUND21.md,
 // "Hands on held ragdolls"). The limb taken where the hand's middle was held that point at the hand, a few units short
 // of the limb (the hand reaches vr_ragdoll_grab_reach) or sunk into it (a caught limb, by its middle): the hand was drawn
 // off the limb, or in it, its fingers closed on nothing. Instead the hand is moved along the way its palm faces
@@ -2766,7 +2766,7 @@ glm::vec3 ragdollPartMiddle(int num, int bone)
     return world->toU(b3Body_GetWorldPoint(body, b3Body_GetLocalCenter(body)));
 }
 
-// ---- Limb gore (ROUND21.md, "Limb gore"; QC vr_limbs.qc) ----
+// ---- Limb gore (archive/ROUND21.md, "Limb gore"; QC vr_limbs.qc) ----
 // Every limb as the head: its joint (ragdoll::limbJoint) cut (cutLimb), its bones' bodies gone, the piece flying off as
 // a gib of its own (QC: its model vr_limbmodel.cpp's, placed by ragdollCut 0-3) or popped; the stump bleeds.
 

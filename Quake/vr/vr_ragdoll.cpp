@@ -1,6 +1,6 @@
 // vr_ragdoll.cpp -- ragdolls (experimental: the monsters in seedTables): the rig derived from a .mdl's vertex animation, the skinned
 // model made from it in memory, and the client's drawing of the server's ragdolls. See vr_ragdoll.hpp; the bodies and
-// joints are vr_box3d.cpp's ("Ragdolls"); ROUND21.md, "Ragdolls".
+// joints are vr_box3d.cpp's ("Ragdolls"); archive/ROUND21.md, "Ragdolls".
 
 #include "vr_modelmetadata.hpp"
 #include "vr_netragdoll.hpp"
@@ -80,9 +80,9 @@ constexpr float looseSpeck = 4.f;
 
 // ----------------------------------------------------------------------------
 // The seed tables: per model, its bones (where they are in the rest pose, pose 0) and joints. Numbers of ours (measured
-// on the model, ROUND21.md "Ragdolls"), not the model's.
+// on the model, archive/ROUND21.md "Ragdolls"), not the model's.
 //
-// Decapitation (ROUND21.md, "Decapitation"; vr_box3d.cpp cutHead, QC vr_decap.qc) comes with every table: its bone named
+// Decapitation (archive/ROUND21.md, "Decapitation"; vr_box3d.cpp cutHead, QC vr_decap.qc) comes with every table: its bone named
 // "head" (Rig::head) is what a slash cuts off, its pivot the neck the stump is at, the bones on it (a rottweiler's jaw)
 // go with it. A new monster's table gets it by naming its head "head", its pivot where the head meets the chest; QC's
 // VR_Decap_HeadModel names its head gib (else none is thrown) and PositionalHead its head zone.
@@ -443,7 +443,7 @@ constexpr Seed scorSeeds[] = {
 };
 
 // Dawn of the Machine's rocket ogre (owned/mg3/progs/ogre_rocket.mdl, read from MG3's pack in place: 982 vertices, 147
-// frames in id's ogre's order: its death frames checked against Quake VR's ogre's, ROUND21.md "Dawn of the Machine (MG3):
+// frames in id's ogre's order: its death frames checked against Quake VR's ogre's, archive/ROUND21.md "Dawn of the Machine (MG3):
 // monsters"). The rest pose ($stand1): x forward, y left, z up; upright, his left arm down (his rocket launcher on its
 // forearm), his chainsaw (a box and a long bar behind him) in his right hand: collapsed in his death frames (he drops
 // it: vr_monstermods.cpp), the loose bone, hidden; his right hand's bone on his fist (rig.py had it on the chainsaw).
@@ -561,7 +561,7 @@ constexpr Seed dwBruteSeeds[] = {
     {"shin_r", 11, Joint::Hinge, {-1.2f, -16.5f, -19.5f}, {-5.2f, -8.1f, -16.6f}, {-1.9f, -15.f, -18.9f}, 5.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
 };
 
-// The player (Quake VR's progs/player.mdl: 733 vertices, 144 frames; ROUND21.md, "Player ragdolls"). The rest pose
+// The player (Quake VR's progs/player.mdl: 733 vertices, 144 frames; archive/ROUND21.md, "Player ragdolls"). The rest pose
 // ($axrun1, frame 0): x forward, y left, z up; mid-stride, his left leg forward, his right one back, his left arm swung
 // back, the axe in his right hand and the gun on his back. His axe and gun are pieces of their own (each in his hands or
 // on his back by the frame: rigid with no bone): loose, hidden in his ragdoll (looseWeapons). Measured with
@@ -1535,7 +1535,7 @@ void deriveRig(DeriveWork& w, qmodel_t* model, const aliashdr_t* hdr, const Seed
     // throws it): its ragdoll part would be that speck (a part is its rest pose's hull), its 3 kg in a fraction of a
     // unit, welded in a knocked-down one's chest 166 times denser than the body and whirling
     // so fast it shook the whole ragdoll apart (a judo-thrown mummy's parts hitting the floor at 4000-12000 u/s, fall
-    // damage on flat ground; ROUND22.md). Hidden in every ragdoll, as the player's weapons are.
+    // damage on flat ground; archive/ROUND22.md). Hidden in every ragdoll, as the player's weapons are.
     for(int b = table.count; b < numBones; b++)
     {
         const Bone& bone = rig.bones[b];
@@ -1626,7 +1626,7 @@ bool derive(qmodel_t* model, const aliashdr_t* hdr, const SeedTable& table, Rig&
 }
 
 // ----------------------------------------------------------------------------
-// ROUND22.md, "Grunt rig, stage 2": the authored rig (vr_rig2.cpp, quakevr/rigs/<model>.rig2.txt) as the
+// archive/ROUND22.md, "Grunt rig, stage 2": the authored rig (vr_rig2.cpp, quakevr/rigs/<model>.rig2.txt) as the
 // ragdoll rig, not derived: its bones in its order (its "weapon", fixed on the right hand, a loose bone), its joints and
 // limits (Bone::framed: a ball's elliptical cone round its swing's middle, a hinge's range from its rest bend), each
 // part's hull of the vertices weighing at least hullShare on it, each vertex's blended weights (Rig::weights; vertBone
@@ -2406,7 +2406,7 @@ void animatedVertices(const entity_t* e, za::Vector<glm::vec3>& out, int& pose1,
     }
 }
 
-// Where cut-off bone `b` of `p` (its head, ROUND21.md "Decapitation") is drawn: shrunk to nothing (neckShrink) about the
+// Where cut-off bone `b` of `p` (its head, archive/ROUND21.md "Decapitation") is drawn: shrunk to nothing (neckShrink) about the
 // neck, the cut's pivot on the part it was cut from, turned with that part (its normals stay whole: a zero matrix gave the
 // triangles from the neck to the chest no normal, and the lighting's NaN bloomed red over the screen); with `rots`/`poss`
 // the parts' places (as drawn, or the latest step's). Its vertex `v` (rest space) goes to at + rot * ((v - pivot) * k).
@@ -2637,7 +2637,7 @@ void rigSweep_f()
 {
     // Every seed table's model the game folders have (the mission packs', AD's with -game ad): their derived rigs made
     // (on the pool, as a map's), then counted. A table made for a weapon in the hand that a later change made loose
-    // (vr_monstermods.cpp knownSwords) shows here as "bone hand_r got 0 vertices" (ROUND23.md, "AD ragdolls lost again").
+    // (vr_monstermods.cpp knownSwords) shows here as "bone hand_r got 0 vertices" (archive/ROUND23.md, "AD ragdolls lost again").
     za::Vector<qmodel_t*> models;
     int absent = 0;
     for(const SeedTable& t : seedTables)
@@ -4482,7 +4482,7 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
         mod->mins[i] = mod->ymins[i] = mod->rmins[i] = -64.f;
         mod->maxs[i] = mod->ymaxs[i] = mod->rmaxs[i] = 64.f;
     }
-    Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (ROUND25.md, "nohunk")
+    Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
     Con_DPrintf("ragdoll: %s made (%d vertices, %d bones)\n", mod->name, numVerts, numBones);
     return true;
 }

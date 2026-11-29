@@ -1,5 +1,5 @@
 #!/bin/bash
-# twohand_regrip_test.sh <agent> -- every prop in both hands (ROUND21.md, "Every prop in both hands"): a prop put into the
+# twohand_regrip_test.sh <agent> -- every prop in both hands (archive/ROUND21.md, "Every prop in both hands"): a prop put into the
 # off hand (impulse 252, vr_test_held_pick: 4 a grunt's head, 1 the player's head, 0 a small gib, 9 the nearest rock, 10
 # a hand grenade from the pouch, 11 the nearest box of shells, 12 the nearest brick), the main hand's fist on it gripping
 # (taken in both), then a hand-over: the off hand lets go (held in the main), grips again (both), the main lets go (held

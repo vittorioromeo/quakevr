@@ -1,4 +1,4 @@
-// vr_convex.hpp -- a drawn model's solid in convex pieces (the guns' bodies in Box3D; ROUND21.md "Guns in convex
+// vr_convex.hpp -- a drawn model's solid in convex pieces (the guns' bodies in Box3D; archive/ROUND21.md "Guns in convex
 // pieces").
 //
 // One convex hull of a gun spans the air between its parts: the shotgun's fills its shell port and the space between

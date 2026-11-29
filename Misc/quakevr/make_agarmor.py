@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_agarmor.py -- the skins of the armour plates, armed humanoids' and the player's alike (Quake/vr/vr_agarmor.cpp;
-# ROUND22.md, "Armour for armed humanoids, P0"; ROUND24.md, "The armour's look"): quakevr/progs/vragarmor.mdl, a
+# archive/ROUND22.md, "Armour for armed humanoids, P0"; archive/ROUND24.md, "The armour's look"): quakevr/progs/vragarmor.mdl, a
 # placeholder quad carrying nine skins in the game's palette, type - 1 + 3 x wear (0 green, 1 yellow, 2 red; wear 0 whole, 1 dented and
 # scratched, 2 battered, chipped and scorched), a broken plate's debris the same; and vragarmor.mdl_0_norm.png, the relief (rivets,
 # pits, scratches, the plates' edges; heights in its alpha) of them all. In the palette, each texel its own colour: vr_retro has nothing
@@ -78,13 +78,13 @@ SPECK_COLOURS = list(range(64, 72)) + list(range(16, 23))
 LEATHER_DARK = (46, 40, 26)
 LEATHER_BROWN = (62, 42, 26)
 
-# The plates' look (ROUND24.md, "Armour look: fewer, bigger plates"; his mockup, 2026-11-08): bright faces in the tier's paint, a
+# The plates' look (archive/ROUND24.md, "Armour look: fewer, bigger plates"; his mockup, 2026-11-08): bright faces in the tier's paint, a
 # darker trim round each plate's sides and lower edge (gold-brown on yellow), rivets at the corners alone, a near-black under-layer
 # at each tile's top (the gap under the row above, so the rows read as separate pieces), and the tiles' kinds, which vr_agarmor.cpp
 # puts by place (its tile* constants: keep both alike): plain ones (by chance), the chest's panel (its recess on the tile's u = 0
 # side: the seam's), the belly's ribs (likewise), the cuffs' and shins' vents, the emblem, the elbows' and knees' cop.
 TILE_PANEL, TILE_PANELS, TILE_VENT, TILE_VENTS, TILE_RIB, TILE_RIBS, TILE_EMBLEM, TILE_COP = 20, 3, 23, 3, 26, 2, 28, 29
-# The hero plates' wide tiles (ROUND24.md, "Armour look: hero plates"; vr_agarmor.cpp tileWide*, heroSpan): WIDE_SPAN tiles of a row
+# The hero plates' wide tiles (archive/ROUND24.md, "Armour look: hero plates"; vr_agarmor.cpp tileWide*, heroSpan): WIDE_SPAN tiles of a row
 # each, named by the first: the breastplate (a recessed panel in its middle, on the cuirass's seam), a plain one (a pauldron's: a small
 # recessed window), the emblem's, a cop's (a boss across it). The rest of tiles 0-19 plain (vr_agarmor.cpp plainTiles).
 TILE_WIDE_BREAST, TILE_WIDE_PLAIN, TILE_WIDE_EMBLEM, TILE_WIDE_COP = 10, 12, 15, 17

@@ -1,4 +1,4 @@
-// vr_revgrip.qc -- the reverse ("blade down") grip of swords and daggers (ROUND25.md, "revgrip"; his request 2026-11-13:
+// vr_revgrip.qc -- the reverse ("blade down") grip of swords and daggers (archive/ROUND25.md, "revgrip"; his request 2026-11-13:
 // "make it so that daggers and swords can be held 'upside down' easily ... grabbing them with the pointy bit downwards would
 // enable different natural moves in VR").
 //
@@ -14,7 +14,7 @@
 //      (vr_revgrip_volume) and a pulse (VR_RevGrip_HandFrame); nothing else for a blade.
 // A blade come out of a body into the hand that held it by its handle keeps the grip it was held by (revgripKeep:
 // VR_Embed_Free); a fresh grip on a stuck blade's handle chooses (VR_RevGrip_Embed).
-// The flip grip (ROUND25.md, "flipgrip"; his notes 2026-11-14): the grip is the blade's way in the hand, through every way out
+// The flip grip (archive/ROUND25.md, "flipgrip"; his notes 2026-11-14): the grip is the blade's way in the hand, through every way out
 // of and into one. Let go of (dropped, thrown), the weapon keeps the way it was drawn (DropWeaponInHandScaled: the engine's
 // weapondrawnpose 49, 50 bake the reverse grip's turn into the prop's angles); the other hand's carry keeps it too (the engine
 // draws it so); every grab chooses by the blade's way: one lying about or in the air (VR_RevGrip_OnTake), one stuck in a body
@@ -115,7 +115,7 @@ void(float xHand) VR_RevGrip_Flip =
     {
         return;
     }
-    // The flip gate (ROUND25.md "flipgate"; his note 2026-11-15): held in two hands, it flips only with both on its handle; the
+    // The flip gate (archive/ROUND25.md "flipgate"; his note 2026-11-15): held in two hands, it flips only with both on its handle; the
     // other hand holding it anywhere else or by its blade refuses it, with a light pulse (vr_revgrip_2h_gate, _blocked_pulse).
     if(may_z < 0)
     {

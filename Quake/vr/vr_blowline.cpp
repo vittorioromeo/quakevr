@@ -1,4 +1,4 @@
-// vr_blowline.cpp -- a monster's melee blow as a line, read from its model's own baked frames (ROUND23.md, "Directional
+// vr_blowline.cpp -- a monster's melee blow as a line, read from its model's own baked frames (archive/ROUND23.md, "Directional
 // parry: the only parry"). The monsters without the armed humanoids' IK have no weapon entity: their weapon or claw is
 // vertices in their frames. Nothing per monster is kept by hand, so a replaced model or a mod's monster gets its own.
 //

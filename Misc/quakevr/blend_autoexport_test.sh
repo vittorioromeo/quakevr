@@ -1,6 +1,6 @@
 #!/bin/bash
 # blend_autoexport_test.sh <agent> [--idle] -- Blender's export on save and the game's model watch (MODELS_IN_BLENDER.md,
-# "A weapon's source .blend"; ROUND24.md, "Blender: export on save, the game reads it again"), headless, on a copy of
+# "A weapon's source .blend"; archive/ROUND24.md, "Blender: export on save, the game reads it again"), headless, on a copy of
 # the shotgun's source .blend in <tree>/scratch/ba_autoexport (inside the repository: its quakevr/progs is the game's):
 #   1. a renamed frame saved: the add-on's export refuses, writes nothing (blend_autoexport_test.py refuse);
 #   2. the game on e1m1 (vr_model_watch 1, the default) and the copy saved as it is: the add-on exports (the shipped

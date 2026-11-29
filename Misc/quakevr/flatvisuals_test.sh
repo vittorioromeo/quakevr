@@ -1,5 +1,5 @@
 #!/bin/bash
-# flatvisuals_test.sh <agent> [label]: flatscreen play's visuals from the headset (ROUND24.md, "Flatscreen: the headset's
+# flatvisuals_test.sh <agent> [label]: flatscreen play's visuals from the headset (archive/ROUND24.md, "Flatscreen: the headset's
 # crosshair, the death view"), real path, pixels and the death view's own numbers.
 #   crosshair: the shotgun in hand, the flat crosshair off, vr_crosshair 0 / 1 (dot) / 2 (laser) / 3 (soft laser), red
 #              (hue 0). Each mode against 0: the red pixels it adds. Dot: a few, near the screen's middle (where shots go);

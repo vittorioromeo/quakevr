@@ -380,7 +380,7 @@ void update(int w, int h)
     st().viewProj = glm::make_mat4(r_matviewproj);
     // The shot's line is the last move's, and a move goes with the server's tick (72 a second), not each frame drawn: at
     // 144 frames a second every other frame drew it a frame behind the view, and turning at 360 degrees a second its point
-    // swung 30 pixels off the centre and back (ROUND24.md, "The visor crosshair's jitter"). The hit is placed against the
+    // swung 30 pixels off the centre and back (archive/ROUND24.md, "The visor crosshair's jitter"). The hit is placed against the
     // view of the frame its move was made in instead: the gun turns with the view, so that is where it goes (its next move's
     // line), and a centred one stays on the centre whatever the turn.
     if(st().shotFresh)

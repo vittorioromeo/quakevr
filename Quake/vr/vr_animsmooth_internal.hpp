@@ -79,7 +79,7 @@ struct SmoothModel
            mem::heldBytes(m.rebuildUnfit) + mem::heldBytes(m.vboOfVert);
 }
 
-// vr_anim_smooth_pin: an entity drawn between two frames at a fixed blend (the comparison strips: ROUND22.md), its
+// vr_anim_smooth_pin: an entity drawn between two frames at a fixed blend (the comparison strips: archive/ROUND22.md), its
 // spline's other two keys given or by the names. The renderer's thread.
 struct Pin
 {

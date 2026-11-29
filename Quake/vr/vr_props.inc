@@ -1,12 +1,12 @@
 // vr_props.inc -- per-prop settings: what a thing a hand carries weighs and how it is held (Held Object Offsets and
-// Held Object Weights; see vr_props.hpp and docs/vr-port/ROUND21.md, "Weight: spring model, stamina, held object
+// Held Object Weights; see vr_props.hpp and docs/vr-port/archive/ROUND21.md, "Weight: spring model, stamina, held object
 // offsets; explosive boxes").
 //   QVR_PROP_KEY(Enum, "key"): a key of quakevr/data/props.txt, where every slot's values are (its `defaults` block:
 //   every slot's value unless the slot's `prop <slot>` block has its own, its ID, the model it is for, first). The
 //   config and the console name a slot's value vr_prop_<key>_NN (NN = slot + 1; vr_props.cpp's stand-ins, not cvars).
 // A slot is a kind of prop, by the model it is drawn with (its ID: "progs/gib1.mdl", "maps/b_explob.bsp"). A model
 // with no slot has every key at its default: its mass estimated from its size and what it is made of. Adding a key:
-// here and its default in props.txt's `defaults` block (ROUND21.md's section says the rest).
+// here and its default in props.txt's `defaults` block (archive/ROUND21.md's section says the rest).
 
 #ifdef QVR_PROP_KEY
 QVR_PROP_KEY(ID, "id")                       // the model ("" or "-1": a free slot)

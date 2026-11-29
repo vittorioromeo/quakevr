@@ -1,5 +1,5 @@
 // vr_armedgrunt_impact_test.qc -- vr_agrunt_test 202: armed humanoids' impact rule (VR_AG_FallImpact: sustained speed, a
-// real stop, real contact; his words 2026-11-02, ROUND23.md "Armed humanoids' impact rule"). On a map with a flat wall in
+// real stop, real contact; his words 2026-11-02, archive/ROUND23.md "Armed humanoids' impact rule"). On a map with a flat wall in
 // sight of its start (vrfiringrange; vrtesthall has none: VR_AGIT_FindWall). A fresh shotgun humanoid each case, you
 // unseen, its get-up held off:
 //   keeps it: a small push lying; you walking into it lying (5 and 10 m/s); a gentle topple; held and swung, the hand
@@ -175,7 +175,7 @@ float(entity p, entity g, float t, float c) VR_AGIT_Press =
     return FALSE;
 };
 
-// His note's real cause (ROUND23.md): bending over it. VR_Headbutt_Target from his own measure, 31 units from its middle, the
+// His note's real cause (archive/ROUND23.md): bending over it. VR_Headbutt_Target from his own measure, 31 units from its middle, the
 // head coming down at it: no target; with the head in its drawn body: it.
 void(entity p, entity g) VR_AGIT_HeadCheck =
 {

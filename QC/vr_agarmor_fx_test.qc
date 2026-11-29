@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_agarmor_fx_test.qc -- armour's ragdolls, cuts, debris and effects (vr_agarmor.qc; ROUND23.md, "Armour: ragdolls,
+// vr_agarmor_fx_test.qc -- armour's ragdolls, cuts, debris and effects (vr_agarmor.qc; archive/ROUND23.md, "Armour: ragdolls,
 // dislodging, debris, sparks"). `vr_agarmor_test 5`: four armed grunts ahead of the player: A killed (a dead ragdoll),
 // B knocked down (an active ragdoll), C killed (cut, beheaded and gibbed), D standing (shots). Checks: a plate found and
 // absorbing on both ragdolls; B's armed cut stopped by its plate as the plate breaks; then (A, B dead) the leg worn by

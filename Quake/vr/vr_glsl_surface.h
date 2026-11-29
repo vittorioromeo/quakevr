@@ -57,7 +57,7 @@
 "	}\n"\
 "	float ray_depth = 0., prev = h; // prev: how far over the height field the ray was, the step before\n"\
 "	// four steps' reads at a time (independent: the GPU overlaps them), then the steps taken in order as before (the\n"\
-"	// same reads and result; up to 3 past the hit read for nothing): ROUND21.md, Shader optimizations: retro and parallax\n"\
+"	// same reads and result; up to 3 past the hit read for nothing): archive/ROUND21.md, Shader optimizations: retro and parallax\n"\
 "	bool done = false;\n"\
 "	for (int i = 1; i <= 64 && !done; i += 4)\n"\
 "	{\n"\
@@ -173,9 +173,9 @@ QVR_SAMPLER_TWINS(QVR_PARALLAX_UV_FUNC)\
 // path: the surface's own (gl_FragCoord.z), or a parallax hit's (ParallaxFragDepth): further, or nearer where
 // the world's ParallaxPlane raises the relief over the surface, so depth_any (it was depth_less with reversed depth,
 // depth_greater without, before the plane, round 22). The driver measured here (NVIDIA, 2026-10) shades every fragment
-// of such a shader either way (depth_any, less and greater timed alike): the cost of vr_parallax_depth_write (ROUND21.md).
+// of such a shader either way (depth_any, less and greater timed alike): the cost of vr_parallax_depth_write (archive/ROUND21.md).
 // Declaring the depth never nearer (depth_less/depth_greater) where nothing is raised was tried in round 22 and removed:
-// this NVIDIA driver shaded the same fragments either way (vr_world_fragments; ROUND22.md, "Conservative depth for the
+// this NVIDIA driver shaded the same fragments either way (vr_world_fragments; archive/ROUND22.md, "Conservative depth for the
 // parallax depth write", and "Removed perf attempts"). What it costs now: only the textures with relief, nearer than
 // the parallax's reach, are drawn by these programs (r_world.c R_DrawSolidSplit; "Parallax depth write's cost").
 #define QVR_PARALLAX_DEPTH_OUT \

@@ -7,7 +7,7 @@
 // a menu edit. It changes nothing else about weapons.
 //
 // It never closes itself from inside its own window: the Close button only asks, and vr_weaponstudio.cpp closes after
-// ImGui::End (docs/vr-port/ROUND23.md: the wave editor's Play and Close crashed when closed mid-window).
+// ImGui::End (docs/vr-port/archive/ROUND23.md: the wave editor's Play and Close crashed when closed mid-window).
 
 #include "vr_weaponstudio_internal.hpp"
 

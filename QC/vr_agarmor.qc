@@ -1,4 +1,4 @@
-// vr_agarmor.qc -- armour for armed humanoids, P1 (ROUND23.md, "Armour for armed humanoids, P1"; the research:
+// vr_agarmor.qc -- armour for armed humanoids, P1 (archive/ROUND23.md, "Armour for armed humanoids, P1"; the research:
 // qvr-kit/scratch/research_agarmor.md). An armed grunt may wear up to ten plates (the engine's shells, vr_agarmor.cpp):
 // each its own pool from its type's total (Quake's: green 100, yellow 150, red 200) split by the piece's share. A hit on
 // a plate (its bone, as drawn: ragdollbone's QVR_ARMOR_PIECE_AT) is absorbed by the player's rule (vr_agarmor_rule 0:
@@ -9,7 +9,7 @@
 // vr_agarmor_debris_time, its time counted again when taken). Helmets halve a headshot's extra and stop head pops
 // (vr_agarmor_helmet_head); no limb is cut under an unbroken plate (vr_agarmor_block_cuts). Quad Damage does not pass
 // through. Corpses keep their plates; a gibbing sheds them. Nothing changes for a humanoid without armour.
-// P2 (ROUND23.md, "Armour P2"): the enforcer wears it too (the same rolls); each piece's damage marks at two thirds and a
+// P2 (archive/ROUND23.md, "Armour P2"): the enforcer wears it too (the same rolls); each piece's damage marks at two thirds and a
 // third of its pool (.vr_ar_wear, drawn with the dented and the battered skins); the toolgun's spawn page dresses what
 // it spawns (VR_AgArmor_Toolgun).
 
@@ -608,7 +608,7 @@ entity(entity e, float i, vector at, vector ang, vector vel) VR_AgArmor_DebrisAt
 };
 
 // A plate shot off (its pool gone: VR_AgArmor_Break, the player's VR_PP_Shed): piece `i` of `e` (whole: model `whole`
-// at `at`) falls as two halves (vr_agarmor_split; ROUND24.md, "Broken armour splits in two"): each its own prop where it
+// at `at`) falls as two halves (vr_agarmor_split; archive/ROUND24.md, "Broken armour splits in two"): each its own prop where it
 // lay on the body (limbpiece 16 / 17), half the whole's mass, its own hull (its model's), the fall's `vel` and
 // vr_agarmor_split_impulse apart along the line between them; the same skin (its dents and scorches). The helmet, a
 // piece with no halves: whole. The debris made (0..2).
@@ -817,7 +817,7 @@ float(entity e, float joint) VR_AgArmor_Holds =
 };
 
 // ----------------------------------------------------------------------------
-// The plate a shot meets first (ROUND23.md, "Armour: the plate a shot meets"): every shot's and projectile's point and
+// The plate a shot meets first (archive/ROUND23.md, "Armour: the plate a shot meets"): every shot's and projectile's point and
 // direction pass PositionalDamage, which asks here once (QVR_ARMOR_SHOT: the plates' triangles as drawn, on the shot's
 // line before it crosses the skin). Its sparks, its blood, its pellet count, its damage, a cut it arms all read that
 // answer (VR_AgArmor_PieceAt) while it is this target's this frame and near the point they ask about; a blow or a hit

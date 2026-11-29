@@ -1,4 +1,4 @@
-// The crowbar (WID_CROWBAR; docs/vr-port/ROUND21.md, "The crowbar"): a steel wrecking bar, 67 cm, a melee weapon held
+// The crowbar (WID_CROWBAR; docs/vr-port/archive/ROUND21.md, "The crowbar"): a steel wrecking bar, 67 cm, a melee weapon held
 // as the knights' swords are, in one hand or two (Weapon Offsets' Two-Handed: Sword; its hotspots: the other hand below
 // the first on the tape, or sliding along the bar above the hands, short of the hook). Its model is our own
 // (Misc/quakevr/make_crowbar.py: progs/v_crowbar.mdl), its weapon settings slot 24 (Quake/vr/vr_weapons.inc).

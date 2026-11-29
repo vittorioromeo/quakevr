@@ -1,7 +1,7 @@
 // vr_menu_gore.inc -- gore: Small Gibs, Decapitation, Limb Gore, Gore. Part of vr_menu.cpp (included where it was: the
 // same translation unit, so its anonymous namespace).
 
-// Small gibs (QC vr_smallgibs.qc; ROUND21.md, "Small gibs"): chunks torn out by hits, carried and thrown as the gibs.
+// Small gibs (QC vr_smallgibs.qc; archive/ROUND21.md, "Small gibs"): chunks torn out by hits, carried and thrown as the gibs.
 [[nodiscard]] za::Vector<Item> pageSmallGibsEnemies(); // (below: each monster's counts)
 [[nodiscard]] za::Vector<Item> pageSmallGibs()
 {
@@ -67,7 +67,7 @@
     };
 }
 
-// Gore > Decapitation (ROUND21.md, "Decapitation"; QC vr_decap.qc, vr_box3d.cpp's "Decapitation"): when a blow cuts a
+// Gore > Decapitation (archive/ROUND21.md, "Decapitation"; QC vr_decap.qc, vr_box3d.cpp's "Decapitation"): when a blow cuts a
 // head off, how the head flies, the stump's fountain.
 [[nodiscard]] za::Vector<Item> pageDecapitation()
 {
@@ -125,7 +125,7 @@
     };
 }
 
-// Gore > Limb Gore (ROUND21.md, "Limb gore"; QC vr_limbs.qc, vr_box3d.cpp's "Limb gore", vr_limbmodel.cpp): every
+// Gore > Limb Gore (archive/ROUND21.md, "Limb gore"; QC vr_limbs.qc, vr_box3d.cpp's "Limb gore", vr_limbmodel.cpp): every
 // limb as the head: cut off or popped, by the head's chance rules.
 [[nodiscard]] za::Vector<Item> pageLimbGore()
 {

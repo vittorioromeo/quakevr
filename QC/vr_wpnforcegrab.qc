@@ -277,7 +277,7 @@ entity(vector handPos, vector aim) VR_Forcegrab_FindTargetAlong =
         {
             continue;
         }
-        // Nor behind a body (ROUND22.md, "Force grabs: bodies block the view"): a monster (alive, or a solid corpse) or a
+        // Nor behind a body (archive/ROUND22.md, "Force grabs: bodies block the view"): a monster (alive, or a solid corpse) or a
         // ragdoll the line from the hand meets before it.
         if(cvar_hget(cvarh_vr_forcegrab_bodies_block))
         {

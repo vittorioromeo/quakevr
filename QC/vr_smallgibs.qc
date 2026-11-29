@@ -1,4 +1,4 @@
-// vr_smallgibs.qc -- small gibs (docs/vr-port/ROUND21.md, "Small gibs"): chunks of meat torn out of monsters (and,
+// vr_smallgibs.qc -- small gibs (docs/vr-port/archive/ROUND21.md, "Small gibs"): chunks of meat torn out of monsters (and,
 // with vr_smallgibs_player, the player) by the hits they take. The gibs' own models (gib1, gib3) scaled down to between
 // half a rock's size and a rock's (vr_smallgibs_size_min/max), light (vr_smallgibs_mass, kg: the engine's
 // .vr_prop_mass), carried, thrown and bleeding as the gibs are (VR_MakeGibGrabbable), gone after vr_smallgibs_time as a
@@ -166,7 +166,7 @@ float() VR_SmallGib_RockSize =
 // (burst, its time up, removed) stays until the old end reaches it or the ring is compacted. A small gib made costs a
 // step or two here: a walk of the whole ring at most once a frame (the count's truth) or once per 256 made (compacting).
 // (Before, each one made walked all 256 slots three times, QC's arrays a call each: past Most Small Gibs about 100,000
-// instructions a small gib, and a frame of many blows ran away. ROUND21.md, "The QC runaway of many blows".)
+// instructions a small gib, and a frame of many blows ran away. archive/ROUND21.md, "The QC runaway of many blows".)
 
 float(float xSlot) VR_SmallGib_SlotLive =
 {

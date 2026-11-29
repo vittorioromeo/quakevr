@@ -1,4 +1,4 @@
-// vr_playersteps.cpp -- the player's own footsteps on the drawn feet; see vr_playersteps.hpp and ROUND23.md, "The player's
+// vr_playersteps.cpp -- the player's own footsteps on the drawn feet; see vr_playersteps.hpp and archive/ROUND23.md, "The player's
 // walk".
 //
 // - The old trigger. QC's player_run (one think in 0.1 s while moving): every 95 units or so on the ground, one of

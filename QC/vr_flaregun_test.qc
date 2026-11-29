@@ -650,7 +650,7 @@ void() VR_FLT_Frame =
         if(thrown) { remove(thrown); }
         VR_AGT_Remove(ag);
         VR_FLT_ClearFlares();
-        // A grunt killed (no gib): its corpse, a ragdoll, for the flares (ROUND22.md, "Flares ignite ragdolls").
+        // A grunt killed (no gib): its corpse, a ragdoll, for the flares (archive/ROUND22.md, "Flares ignite ragdolls").
         vr_flt_e = VR_NPT_Grunt(140, -1, 0);
         vr_flt_t0 = 0;
         VR_FLT_Next();

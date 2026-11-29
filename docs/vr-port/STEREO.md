@@ -112,7 +112,7 @@ differs per eye.
 
 ## What the first measurement says (2026-10-16)
 
-Stages 1-3 make the images right but the frame slower (ROUND22.md, "Single-pass stereo"): draw calls -18%, but the CPU
+Stages 1-3 make the images right but the frame slower (archive/ROUND22.md, "Single-pass stereo"): draw calls -18%, but the CPU
 +0.2 ms and the GPU +2.2 ms a frame in combat_48. Why, and what the next stages must do first:
 
 - **Draw submission was not where the per-eye CPU goes.** The world is drawn from GPU-built indirect commands (its CPU
@@ -223,4 +223,4 @@ each with why (Misc/quakevr/canonical_allowlist.txt), and fails the build on a n
   a bit off draws that pass per eye again (to find which pass a difference comes from).
 - All three are on Debug > Profiling and Memory.
 - The pixel check: `vr_eyeshot 1` with and without the toggle at the same fixed frame (`vr_fixed_frames 1`,
-  `sv_random_seed 1`, `vr_particle_seed 1`, `vr_dither 0`), every eye image compared (ROUND22.md has the numbers).
+  `sv_random_seed 1`, `vr_particle_seed 1`, `vr_dither 0`), every eye image compared (archive/ROUND22.md has the numbers).

@@ -4,7 +4,7 @@
 // sounds) on every material (the world, wood, metal, flesh, armour, a wall torch, a grenade), each a target in a row 96
 // units ahead of the player, with vr_debug_impacts on: each effect the server sends is printed ("impfx p2 ...",
 // "impfx snd ..."), so that two builds' logs compare line by line (the impact table's move, design_review.md proposal
-// 4; ROUND23.md "One impact-effect table"). 1-8: that ladder alone (the eyeshots: 1 bullet, 2 nail, 3 blow, 4 pellet,
+// 4; archive/ROUND23.md "One impact-effect table"). 1-8: that ladder alone (the eyeshots: 1 bullet, 2 nail, 3 blow, 4 pellet,
 // 5 splash, 6 blunt layer, 7 melee hit sounds, 8 the chainsaw's tick: VR_Saw_HitFx); 9: all of them, then
 // "imptest: N calls" (the verdict line: 56). Seed sv_random_seed before the map for a log that repeats.
 

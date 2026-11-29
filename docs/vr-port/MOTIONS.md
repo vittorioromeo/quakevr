@@ -92,7 +92,7 @@ also tested each hand towards the target (columns `m_parry`, `o_parry`: gone).
 
 ### Decapitation takes
 
-The two decapitation categories are for tuning which blows behead (ROUND21.md, "Decapitation 3"). Record them against
+The two decapitation categories are for tuning which blows behead (archive/ROUND21.md, "Decapitation 3"). Record them against
 the training dummy, as the other takes: it is judged as the grunt it is (its head zone a grunt's), and never loses its
 head. Every blade blow that lands on it (a sword's, an axe's or the chainsaw's, by the hand) is judged by decapitation's
 rules as if it killed (QC `VR_Decap_Judge`, the same tests `VR_Decap_Blow` makes on a monster): the take gets a
@@ -123,7 +123,7 @@ head (`target <classname>`) the blows are judged the same way (it loses its head
 
 ### Neck snap takes
 
-For tuning the neck snap's twist detector, the hand line (ROUND22.md, "Neck snap takes"). Empty hands, the training dummy (it can be
+For tuning the neck snap's twist detector, the hand line (archive/ROUND22.md, "Neck snap takes"). Empty hands, the training dummy (it can be
 held, `vr_foegrab`; its neck "snaps" without it dying: the console says `the training dummy (it stands)`). Motion
 Recorder > Category **Neck Snap Expected** (Detail: head, neck, push_pull, turn, tilt): take hold of its head or neck
 with both grips after starting the take, twist as you would to snap it, let go, end the take. **Neck Snap Not Expected**
@@ -141,7 +141,7 @@ judo throw's), printing the expected snaps caught and missed and the false snaps
 
 ### Lift and judo throw takes
 
-For tuning the two-hand lift and throw (ROUND22.md, "Lift and judo throw takes"), the same way as the neck snap takes:
+For tuning the two-hand lift and throw (archive/ROUND22.md, "Lift and judo throw takes"), the same way as the neck snap takes:
 empty hands, the training dummy, both grips taken after the take starts. **Lift Expected** (straight, fast, angled,
 close, far): pull it up hard with both hands. **Lift Not Expected** (slow, sideways, too_far, one_hand, adjusting,
 throw): a slow pull, a pull across, too far from you, one hand, shifting the grip, a throw. **Judo Throw Expected**
@@ -158,7 +158,7 @@ the expected ones caught and missed and the false ones, every take by name (repo
 
 ### Leg sweep takes
 
-For tuning the leg sweep's rule (ROUND22.md, "Leg sweep"; `vr_legsweep.cpp`), set up as the neck snap takes: on the
+For tuning the leg sweep's rule (archive/ROUND22.md, "Leg sweep"; `vr_legsweep.cpp`), set up as the neck snap takes: on the
 recording map with the training dummy, a weapon in the hand (or a prop). **Leg Sweep Expected** (Detail: shotgun, prop,
 crowbar, left_right, right_left, away, toward, hilt): start the take, swing the weapon level through the dummy's shins
 at a sweep's speed. **Leg Sweep Not Expected** (axe, slow, blade, not_level, short, super_shotgun, high): a blade's cut, a
@@ -236,7 +236,7 @@ meaning).
 | `yaw0` | the player frame's heading: the head's world yaw at `t` = 0 (degrees) |
 | `origin0` | the player's world origin at `t` = 0 |
 | `target` | the nearest monster at `t` = 0: classname, entity number, targetname, origin, angles, box |
-| `dummy attacks` | `on`: the training dummy was striking back at some moment of the take (`vr_dummy_attacks`, the firing range's button; ROUND21.md, "Dummy attacks"). Its blows are the `strike` events, and a replay has it strike exactly then. Not written when it wasn't |
+| `dummy attacks` | `on`: the training dummy was striking back at some moment of the take (`vr_dummy_attacks`, the firing range's button; archive/ROUND21.md, "Dummy attacks"). Its blows are the `strike` events, and a replay has it strike exactly then. Not written when it wasn't |
 | `dummy` | when the target is the training dummy: `vr_dummy_type` (its enemy: 0 grunt .. 18 electric eel, 19.. Dawn of the Machine's, QC/vr_dummy_types.qc), `vr_dummy_health`, `vr_dummy_gore`, `vr_dummy_gib`, `vr_dummy_regen`. Playback stands the dummy as that enemy, of that health, before placing the take (both are in `settings` too; a take without them: a grunt, of a grunt's health) |
 | `melee settings` | every `vr_melee_*`, `vr_bash*`, `vr_shove*`, `vr_parry*`, `vr_deflect*`, `vr_headbutt*` cvar |
 | `settings` | every archived `vr_*` setting (`name=value`, spaces as `_`) and `host_maxfps`: what playback sets again |
@@ -420,7 +420,7 @@ frames left to the engine; to check the melee at 72, 90, 120 or 144 Hz),
 settings too: `vr_melee_*`, `vr_bash*`, `vr_shove*`, `vr_parry*`, `vr_deflect*`, `vr_headbutt*`; without it the
 current ones: what a change of the melee's settings does), `quiet`. `vr_motion_play stop` stops it.
 
-**The training dummy's attacks** (`vr_dummy_attacks`, ROUND21.md "Dummy attacks"): a replay turns them off (and back
+**The training dummy's attacks** (`vr_dummy_attacks`, archive/ROUND21.md "Dummy attacks"): a replay turns them off (and back
 as they were afterwards), so the dummy never strikes on its own timer during a replay or an evaluation (the map loads
 turn them off too). A take recorded with them on (`dummy attacks: on`) has the dummy strike when the take says
 instead: each of its `strike` events (a wind-up, a blow with its damage, a miss) is done by the take's target (QC
@@ -536,7 +536,7 @@ them, plays each one in front of the dummy as a ghost, and keeps, discards or re
   - **Re-evaluate This Take** (a few seconds), and on the list **Re-evaluate Shown** (the takes listed: about 1.7 s
     each; **Stop Re-evaluation**).
 - **Suspect** takes are listed in `quakevr/motions/suspects.cfg` (in git, like `expect.cfg`): a file name (or a
-  pattern) and why, from the melee's analysis (`ROUND21.md`, "Suspect takes"). Add lines to it as you find more.
+  pattern) and why, from the melee's analysis (`archive/ROUND21.md`, "Suspect takes"). Add lines to it as you find more.
 
 **Re-evaluate runs a second copy of the game.** The evaluation replaces the tracking of the head and the hands
 with the take's and loads the map afresh for each take: it can't run in the game you play in the headset. So the

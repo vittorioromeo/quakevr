@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_screen_housing_widow.py -- AD's Widowmaker's ammo screen housing, modelled on the hand-made Widowmaker
-# (Misc/quakevr/models_src/widowmaker/widowmaker.blend; ROUND24.md, "The Widowmaker's and the AD Plasma Gun's ammo
+# (Misc/quakevr/models_src/widowmaker/widowmaker.blend; archive/ROUND24.md, "The Widowmaker's and the AD Plasma Gun's ammo
 # screen housings"; his mockup, kit scratch/widowmaker_housing_mockup_1111.webp: a small bevelled bronze bezel with four
 # corner rivets on the receiver's top-rear chamfer, the screen's digits as they are).
 #

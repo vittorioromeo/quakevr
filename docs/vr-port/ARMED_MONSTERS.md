@@ -1,14 +1,14 @@
 # Armed monsters
 
 A monster holding one of your weapons, drawn as the weapon lying about is, fired and swung with your weapons' own code,
-disarmed, re-armed and dropping it on death (ROUND22.md, "Armed grunts" and the sections after it). The code knows
+disarmed, re-armed and dropping it on death (archive/ROUND22.md, "Armed grunts" and the sections after it). The code knows
 nothing of the monster that holds the weapon: what it needs is the monster's **row** in the armed monsters' table.
 Rows now: the grunt (`monster_vr_grunt`, row 0), the enforcer (`monster_vr_enforcer`, row 1) and the knight
 (`monster_vr_knight`, row 2: every weapon class, a sword by default; guns lying about taken up only with
 `vr_agknight_ranged_pickup` 1 (`vr_am_takes_ranged`, `VR_AM_Takes`); the grunt's shipped pose keys, fitted (C++
 `agpose` `shippedFrom`); a map's knights and death knights (`monster_vr_hknight`, row 3) are these rows by default:
 `vr_agknight` 1, `vr_agdknight` 1 (since 2026-11-03), QC `VR_AKN_Replace`, in the grunts' scope `VR_AGR_InScope`, not
-statues, a trigger's copies, MG3's infected or AD's variants; a sword alone, so no pack; `ROUND23.md`, "Knights as armed
+statues, a trigger's copies, MG3's infected or AD's variants; a sword alone, so no pack; `archive/ROUND23.md`, "Knights as armed
 humanoids", "Armed knights by default"). Their ranged pickups stay off for those: a gun comes only from a spawn's
 weapon (the toolgun, the Rig Studio, a wave, a map's "weapon"), and one spawned holding a ranged weapon takes ranged
 weapons up whatever the setting says (`.vr_ag_born_ranged`, set in `VR_AM_Spawn`, read by `VR_AM_Takes`). `VR_AM_GUN_KINDS` (2): the kinds the gun holders' loops mean (pose categories,
@@ -55,8 +55,8 @@ name; the settings keep their cvars): read "AG" as "armed".
 The engine's row (`armedRigs` in `vr_hitreact.cpp`): its model id, vertex count, the right hand's and the gun's
 vertices (ranges: never a hand's), the gun's line, its arm bones' names (the ragdoll rig's), its chest anchor vertex.
 
-Its arms (posed and skinned, ROUND22.md "Armed humanoids' arms: posed and skinned"; the only arms since the
-refactor's wave C1, ROUND23.md: the old rigid-piece arms, `vr_agarms 0`, are gone): `vr_am_anchor` / `_anchor_at` (a chest
+Its arms (posed and skinned, archive/ROUND22.md "Armed humanoids' arms: posed and skinned"; the only arms since the
+refactor's wave C1, archive/ROUND23.md: the old rigid-piece arms, `vr_agarms 0`, are gone): `vr_am_anchor` / `_anchor_at` (a chest
 vertex its poses are placed from; the engine row has the same index), `vr_am_sh_r` / `_sh_l` (its shoulders at rest),
 `vr_am_arm` (shoulder to wrist), `vr_am_grip_r` / `_grip_l` and `vr_am_gun_fw` (its hands on its own gun at rest, the
 gun's way): `vr_agarms_info` prints all of these for a loaded model (and its skin: arm vertices, hands, joints).
@@ -96,7 +96,7 @@ rule (tugs, yanks, disarms, drops) is the one-weapon code. Which hand holds a we
 weapon left alone is passed to the right hand (`VR_AG_Settle`, after every drop). Pairs (`VR_AG_Pairs`): two one-handed
 melee weapons (`VR_AG_OneHanded`: swords but AD's hammer and mace, the crowbar, the axe), or two guns not too big
 (`VR_AG_DualGun`; the per-weapon flag `VR_AG_Big`: the hammers, the rocket launchers, the Laser Cannon, the chainsaw, the
-two-handed melee weapons, the flamethrowers); never a blade and a gun. Dual guns (ROUND22.md, "Armed monsters: dual-wielded
+two-handed melee weapons, the flamethrowers); never a blade and a gun. Dual guns (archive/ROUND22.md, "Armed monsters: dual-wielded
 guns"): each in one hand along the rifle line's pitch straight ahead, the left posed as the right is
 (`VR_AGP_ArmsGun`); the second fires a frame behind the first (`VR_AG_AtkFrame`: shots and rounds in turn, streams together);
 `VR_AG_ShootProp` adds the penalties (`vr_agrunt_dual_penalty`: spread and aim error times 1 / `vr_2h_spread_reduction`,
@@ -111,7 +111,7 @@ QVR_SVC_ARMPOSE behind flag 8 (its entity, its turn), drawn by the client at the
 left arm's IK on it. Lost one: out of a fight it goes for another one-handed weapon (`VR_AG_WantsSecond`). Dying: both
 fall. Test: `vr_agrunt_test 40`; eyeshots `vr_agrunt_test 14` with `scratch4 1` (a sword in each left hand).
 
-## The tug, its ragdoll, pickups, parries (ROUND22.md, "Armed monsters: the physical tug, ...")
+## The tug, its ragdoll, pickups, parries (archive/ROUND22.md, "Armed monsters: the physical tug, ...")
 
 - The tug (always physical; its body: `vr_agrunt_tug_sway`, `_flail`, ragactive `staggerTugSway`): `VR_AG_TugRagBegin` (a sure-footed stagger, the hand holding its forearm through the
   weapon: `ragdolltug`), `VR_AG_TugRagFrame` (the hold's force against `vr_agrunt_tug_break_force` / `_impulse`), the
@@ -122,7 +122,7 @@ fall. Test: `vr_agrunt_test 40`; eyeshots `vr_agrunt_test 14` with `scratch4 1` 
 - Pickups: `VR_AG_TakeBegin` / `VR_AG_TakeGrab` (the weapon where it lay until the hand closes, then lifted:
   vr_armedgrunt_pose.qc `VR_AGP_Pose`); a new row needs only a crouching or kneeling `vr_am_f_take`.
 - Parries: `T_Damage_VRMelee` runs `VR_Parry` for an armed monster's blow (combat.qc).
-- A deliberate tug (ROUND22.md, "Armed monsters: a deliberate tug-of-war"): the weapon is grabbed only by the fist on
+- A deliberate tug (archive/ROUND22.md, "Armed monsters: a deliberate tug-of-war"): the weapon is grabbed only by the fist on
   its drawn shape (vr_physics.cpp `handOn`, `armedWeapon`; `vr_agrunt_grab_slack`), not by a hand moving faster than
   `vr_agrunt_grab_speed` (`VR_AG_PropHandTouch`); holding enemies (vr_foegrab.cpp `tryTake`) leaves a fist on such a
   weapon to it (`physics::fistOnArmedWeapon`). The break (`VR_AG_TugBreak`): only a pull above
@@ -141,7 +141,7 @@ fall. Test: `vr_agrunt_test 40`; eyeshots `vr_agrunt_test 14` with `scratch4 1` 
 - Tests 31..38 (`QC/vr_armedgrunt_play_test.qc`); scenarios `agrunt_tug`, `agrunt_parry`, `agrunt_pickup`, `agrunt_guard`,
   `agrunt_fall`.
 
-## Shooting the weapon out (ROUND22.md, "Armed grunts: shooting the weapon out")
+## Shooting the weapon out (archive/ROUND22.md, "Armed grunts: shooting the weapon out")
 
 - Generic: the volumes are the held prop's own (`VR_AG_WeaponLine`: behind the grip to the muzzle) and its hand's (the
   grip to `VR_AGS_FOREARM` units towards the shoulder, guessed from the monster's yaw, its height and the prop's
@@ -193,7 +193,7 @@ console). The ghost holds the weapons where the layer's own pose holds them a mo
 (`VR_AM_UiGhost`: `VR_AGP_Pose` on stand-ins, quiet: placed, nothing sent; the melee stance settled), turned with the
 ghost; the arms are the model's (no IK on a ghost). Debug > Toolgun: "Armed Humanoid Lists" (`vr_toolgun_armed_list`).
 
-## Replacements: a map's grunts and enforcers (ROUND22.md, "Armed humanoid replacements")
+## Replacements: a map's grunts and enforcers (archive/ROUND22.md, "Armed humanoid replacements")
 
 - `vr_agrunt_repl` (Combat > Armed Grunts > Armed Humanoid Replacements; on by default since 2026-10-30, the page's other switches off): `monster_army` /
   `monster_enforcer` call `VR_AGR_Replace(kind)` (`QC/vr_armedrepl.qc`) first, which runs `VR_AM_Spawn` with the row's
@@ -209,7 +209,7 @@ ghost; the arms are the model's (no IK on a ghost). Debug > Toolgun: "Armed Huma
   player (`VR_AGR_Frame`), a spawner's at once. Precaches at worldspawn: `VR_AGR_Precache`.
 - Tests `vr_agrunt_test 70..73` (`QC/vr_armedrepl_test.qc`); scenes `agrunt_repl_gunaxe`, `agrunt_repl_map`.
 
-## AD's and Quoth's variants (ROUND25.md, "humrepl")
+## AD's and Quoth's variants (archive/ROUND25.md, "humrepl")
 
 His words (2026-11-21): "replace the 'hardcoded' humanoid variants introduced by these expansions with the closest
 corresponding armed humanoid version". `vr_agrunt_repl_variants` (1; with `vr_agrunt_repl` and AD's scope,
@@ -232,7 +232,7 @@ the armed layer fires it (AD's guns as the player has them, `vr_ad_enemyguns.qc`
 | `monster_dcrossbow` (387, 0) | AD's crossbow knight | the armed crossbow knight (row 5, its own look) + its Crossbow, 75 hp | its own attacks | as above (no recolour); `vr_agrunt_repl_crossbow` 1 |
 | `monster_dguard` (254, 0) | AD's death guard | the armed death guard (row 4, its own look) + the Death Guard's Sword, 30 hp | its own swings | as above (no recolour); `vr_agrunt_repl_dguard` 1 |
 
-Left as AD made them (phase 1; each a candidate the author may want, noted in ROUND25.md "humrepl"):
+Left as AD made them (phase 1; each a candidate the author may want, noted in archive/ROUND25.md "humrepl"):
 
 | Variant | Why not now |
 | --- | --- |
@@ -250,7 +250,7 @@ fires its target; off: AD's; looks by weapon; the client's looks), `vr_ad_test 1
 the maps' census `Misc/quakevr/humrepl_census.sh` (`vr_ad_test 220` on the 23 AD and 10 Quoth maps placing them, the
 setting off and on: the same monster counts, none left).
 
-## Audit 2: the variants left as AD made them (ROUND25.md, "adhumaudit"; audit only, nothing converted)
+## Audit 2: the variants left as AD made them (archive/ROUND25.md, "adhumaudit"; audit only, nothing converted)
 
 His words (2026-11-22): "it would be nice for those to become armed humanoid too, so that they can wield different
 weapons and wear dynamic armors. Please do an audit first ... If there are AD variants that fit any of the current
@@ -308,7 +308,7 @@ knight, the hell knight's sword, a per-variant spell: their fireball, their spik
 work (a second spell, the lunge); (3) if he wants AD's looks kept: "look kept" for the Quoth reskins first (no frame
 remap), then mon_dknight and mon_dguard. The sergeant waits for a monster-held flail.
 
-## Recolours by weapon (ROUND25.md, "humrepl")
+## Recolours by weapon (archive/ROUND25.md, "humrepl")
 
 His words: "cheap ways of improving/changing the appearance of the armed humanoids to make it obvious to the player
 what they're fighting against ... run-time conditional hue/tint recolors on their textures, and also ... on the
@@ -322,7 +322,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
 - The engine (`Quake/vr/vr_humlook.cpp`): each entity's look sent where it changes (`QVR_SVC_HUMLOOK`, reliable; with the
   spawn state), the table `quakevr/humlook.txt` and the masks `quakevr/humlook_masks.txt` (read at first use;
   `vr_humlook_reload`), the alias instance's four `Recolor` rows (`instanceRows`, `VR_AliasInstance`, drawn instances only).
-- Which texels (phase 2, ROUND25.md "humrepl2"; his verdict on phase 1: "The recolors look a bit unnatural and also affect
+- Which texels (phase 2, archive/ROUND25.md "humrepl2"; his verdict on phase 1: "The recolors look a bit unnatural and also affect
   the skin/faces of the enemies": a hue band can't tell brown cloth from brown flesh). A mask per skin, 2 bits a Quake
   texel (left, clothes, pack), made as the skin is first drawn from its 8-bit palette indices (read from the model's
   file: `progs/vrgrunt.mdl#rig2` reads `vrgrunt.mdl`), in one storage buffer the shader reads (`HumMasks`, SSBO 17;
@@ -383,7 +383,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
 1. Find its gun's vertices (vr_monstermods.cpp `knownSwords` has the stock monsters'), add a `MODELS` row to
    `make_vrgrunt.py` and run it (`python Misc/quakevr/make_vrgrunt.py`; the model goes to `quakevr/progs/`).
 2. Find its right hand's vertices and the gun's line: the vertices that stay still in the gun's space over its living
-   frames, on its right (an analysis like ROUND22.md's, "Armed monsters"); the gun's two farthest vertex pairs along
+   frames, on its right (an analysis like archive/ROUND22.md's, "Armed monsters"); the gun's two farthest vertex pairs along
    it (which end is the muzzle: an attack frame), a top and a bottom near its middle.
 3. A row in `VR_AM_Row` (a `VR_AM_<NAME>` number, `VR_AM_COUNT` up one, `vr_am_spawnname` its spawn function: the
    toolgun's Armed Humanoid page lists it by itself), its frames from its `$frame` lines.
@@ -398,7 +398,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
 8. Test: `vr_agrunt_test_kind <row>`, then `vr_agrunt_test 1, 2, 3, 20..30` and the eyeshots (`vr_agrunt_test 14`,
    `15` with `scratch2` the phase).
 
-## Arms in motion: the glitch finder, the robust solve, the upper body (ROUND22.md, "Armed humanoids in motion")
+## Arms in motion: the glitch finder, the robust solve, the upper body (archive/ROUND22.md, "Armed humanoids in motion")
 
 - **Glitch finder:** `vr_agrunt_test 46` (Debug > Automation & Self-Tests > Armed Humanoids: Glitch Finder): every kind
   and weapon class through its real fights; `vr_agglitch_report` the worst moments and each metric's worst and 95th
@@ -410,7 +410,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
   of and the elbow kept out of; the elbow's swing rate-limited the way round outside the body
   (`vr_agarms_elbow_rate`); the second grip's hysteresis and ease; a pickup's reach eased in by distance; goal jumps
   eased (their switches retired in wave C1: always on).
-- **The shoulders** (ROUND22.md, "Armed humanoids' shoulders"): the skin from the real joint (always, since wave C1:
+- **The shoulders** (archive/ROUND22.md, "Armed humanoids' shoulders"): the skin from the real joint (always, since wave C1:
   the deltoid or pauldron on the arm, no forearm turn on the upper arm's top half, the blend about the joint), a
   clavicle per side (`vr_agarms_clavicle`, default 0.6, the one setting for the authored rigs too since wave C1;
   `_most`: the joint shrugs and comes forward with the arm, the shoulder's top
@@ -423,7 +423,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
 - **The upper body** (`vr_agrunt_upper`): the chest upright on the frames' hips (their own chest motion in shots, reloads,
   pains and runs taken out; a pickup's crouch, falls and deaths keep the frames'), breathing; QC's gun torso turns (aim
   twist `vr_agrunt_aim_twist`, kick lean, reload turn) as the body block, the Pose Studio's torso keys on top.
-- **Round 2** (ROUND22.md, "Armed humanoids in motion, round 2"): a held weapon's turn is never eased, only its hand's
+- **Round 2** (archive/ROUND22.md, "Armed humanoids in motion, round 2"): a held weapon's turn is never eased, only its hand's
   place (always since wave C1), and a gun's shots leave its drawn muzzle along its drawn line (`vr_agrunt_shot_drawn`,
   QC asks `weapondrawnpose(p, 0, 21/22)`: the turn and shift of the drawn weapon off the server's, a listen server's own
   view); a two-handed melee weapon (not the chainsaw) is swung one-handed, the off hand let go and taken again round the
@@ -447,7 +447,7 @@ BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
 ### The enforcer's backpack made a real one (author, 2026-11-02)
 
 His words: "For the enforcer, please make it a lift zone only for now. Add a backlog item to make it a real backpack."
-Today (ROUND23.md, "Lift only") an armed enforcer, whatever it holds, has only a lift zone on the pack baked into
+Today (archive/ROUND23.md, "Lift only") an armed enforcer, whatever it holds, has only a lift zone on the pack baked into
 vrenforcer.mdl (`agarmor::bakedPackLo`, `.vr_wp_baked`): it can't come off, nothing counts on it, its loot is its own. To make it real: split the pack's vertices out of the model
 (behind `Wearer::backCut` -10.5, mostly on the chest bone) so they hide when it comes off (a mesh split or a skin), a
 matching detached prop (backpack.mdl is smaller and looks different), and the back underneath, probably unpainted, painted.
@@ -456,9 +456,9 @@ Then the usual three parts as the grunt's: the anchor, the ragdoll box, the loot
 
 ### Worn backpacks for AD's armed humanoids (author, 2026-11-02)
 
-The rule (ROUND23.md, "Lift only"): armed humanoids that carry a ranged weapon wear a real backpack; melee-only or unarmed
+The rule (archive/ROUND23.md, "Lift only"): armed humanoids that carry a ranged weapon wear a real backpack; melee-only or unarmed
 ones none. Grunts, knights and death knights follow it. AD's own humanoids (AD's variants are never armed:
 `VR_AGR_ADVariant`) need arming first (rows, rigs, shells), then the anchor (`agarmor::packRest`), the ragdoll box
-(`createRagdollPack`: the rig's `chest` bone) and the loot. Cost: PERF_1102.md measured the worn packs (`limbpiece` 0.97 ms
+(`createRagdollPack`: the rig's `chest` bone) and the loot. Cost: archive/PERF_1102.md measured the worn packs (`limbpiece` 0.97 ms
 a frame in E1M1's fight with 29 wearers, cut by about that much with one look a wearer (`box3d::wornPackAll`) and one link a
 pack a frame): each wearer costs a little.

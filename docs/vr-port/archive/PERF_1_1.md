@@ -1,8 +1,8 @@
 # Performance campaign for 1.1 (2026-11-14): Tracy CPU + GPU + QC, hitches, map loads
 
 Branch `agent/profile` (from `next` at `844c8bd48`), worker tree `embedfix`. Autonomous overnight run. Earlier passes
-this builds on: [PERF_1102.md](PERF_1102.md) (armed humanoids), [MULTI_SCENARIO_PROFILE.md](MULTI_SCENARIO_PROFILE.md),
-BENCHMARKS.md ("Overnight profiling round"), [TRACY.md](TRACY.md).
+this builds on: [PERF_1102.md](PERF_1102.md) (armed humanoids), [MULTI_SCENARIO_PROFILE.md](../MULTI_SCENARIO_PROFILE.md),
+BENCHMARKS.md ("Overnight profiling round"), [TRACY.md](../TRACY.md).
 
 **Short answer.** At his settings every scene holds 90 Hz at the median except the new 3x-enemies stress on E1M1
 (`nav_hunt_e1m1_3x`: 121 awake monsters, CPU busy p50 8.4 / p95 13.4 ms). The GPU is nowhere near its budget (3D 1-5 ms).

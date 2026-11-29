@@ -953,10 +953,10 @@ constexpr glm::vec3 fitScale[agpose::numKinds] = {glm::vec3{1.f, 1.f, 1.f}, glm:
 
 // The kind whose shipped keys and IK stretch each kind ships (its own: itself): a kind with none of its own, the knight,
 // ships the grunt's, fitted to its body as the Pose Studio's "Copy to the other kind" fits them (fitKey: its places by
-// fitScale's ratio), until his own are tuned and shipped (ROUND23.md, "Armed knights: shipped poses and every weapon
+// fitScale's ratio), until his own are tuned and shipped (archive/ROUND23.md, "Armed knights: shipped poses and every weapon
 // class"). The death knight ships the grunt's too, fitted (1 1.44 1.15): measured against the enforcer's (fitted 1 1.07
 // 1.05), the grunt's rest hold put his sword 8 units from his own fist, the enforcer's 16 (test 95's spawn check; the
-// Pose Keys test 9/3 either way; ROUND23.md, "Death knights as armed humanoids"). A row of the kind's own (his keys of
+// Pose Keys test 9/3 either way; archive/ROUND23.md, "Death knights as armed humanoids"). A row of the kind's own (his keys of
 // 2026-10-31) replaces the followed kind's for its code alone (shippedOf, shippedStretchOf).
 // AD's knights (agpose::adKnight; adposekind) ship the knight's keys as he has them (its own rows, else the grunt's fitted
 // to him: shippedOf follows the chain), retargeted to their bodies by fitKey: QC's fits put the poses' base on their
@@ -1455,7 +1455,7 @@ void key_f()
 
 // vr_agrunt_pose_dump all: every key in effect (archived, else shipped; every kind, class, pose and phase that has one)
 // and every kind and class's IK stretch, raw: the same lines whether a key is archived or shipped (the check that
-// promoting his archived keys to the shipped tables changed nothing: ROUND23.md, "His poses of 2026-10-31 shipped").
+// promoting his archived keys to the shipped tables changed nothing: archive/ROUND23.md, "His poses of 2026-10-31 shipped").
 void dumpAll()
 {
     int n = 0;

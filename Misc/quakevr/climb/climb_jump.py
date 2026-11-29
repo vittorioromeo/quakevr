@@ -1,4 +1,4 @@
-# climb_jump.py: a jump at a ledge from against its wall (NOTES.md vrclimb_2026-10-01_11-49-25; ROUND21.md, "Climbing: a
+# climb_jump.py: a jump at a ledge from against its wall (NOTES.md vrclimb_2026-10-01_11-49-25; archive/ROUND21.md, "Climbing: a
 # jump to a ledge from against its wall"). vrclimb's jump wall (a block 96 high, its face at x 0): walk into it with the
 # stick, raise the main hand over the head, jump, and press the grip once, at one of `N` times after the jump (0 to
 # 0.58 s, every 0.02 s), held 0.4 s; one trial a press time, each from `setpos -40 -310 24`.

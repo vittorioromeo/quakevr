@@ -1,6 +1,6 @@
 # Source map: which file holds what (the split files)
 
-The biggest Quake/vr files were split by pure moves (ROUND22.md, "Source splits"): the same code, the same symbols,
+The biggest Quake/vr files were split by pure moves (archive/ROUND22.md, "Source splits"): the same code, the same symbols,
 in files by area. This map lists the parts; each part's first comment says the same.
 
 ## How a split file is put together

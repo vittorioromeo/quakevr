@@ -1,4 +1,4 @@
-// vr_startlog.cpp -- the start-up trace (vr_startup_log; docs/vr-port/ROUND25.md, "startuplog"): each step of the
+// vr_startlog.cpp -- the start-up trace (vr_startup_log; docs/vr-port/archive/ROUND25.md, "startuplog"): each step of the
 // start-up and of the first map's load logged as it begins and ends, with the wall clock since the process started:
 //   [startup +1.234s] video (window, GL context, the engine's shaders) begin
 //   [startup +1.811s] video (window, GL context, the engine's shaders) end (took 577.0 ms)

@@ -92,7 +92,7 @@ the window's kind and class are the subject's and the pose, as the tool is picke
 target on, else Carry).
 
 **The off hand with a single gun** (any gun category: Rifle, Pistol, Launcher, Sprayer, Laser Cannon, Widowmaker;
-ROUND22.md, "Off hand: grip offset and Free"):
+archive/ROUND22.md, "Off hand: grip offset and Free"):
 - On the gun (its second grip held, or cupping the right hand), a **left hand: grip offset** dot: its arrows and rings are
   the gun's own axes (x forward along the barrel, y left, z up), and drag the key's **Left Grip Place / Left Grip Turn**
   (`agpose::GripPos`, `GripTurn`): the off hand's grip target on the gun moved and turned about its grip point, in the
@@ -103,7 +103,7 @@ ROUND22.md, "Off hand: grip offset and Free"):
 - The Pose Studio Data window's **Off Hand** combo beside the key: **Auto (the Weapon Holds)** (the default: its second
   grip, a cup, or free for a one-handed hold), **On the Gun** (on it even when the hold is one-handed; held as a
   two-handed hold is; a pistol carried low cupped too, which Auto never does; a second grip out of reach cupping the
-  right hand instead: ROUND23.md 9b), **Free** (off the gun). Which pose's setting counts:
+  right hand instead: archive/ROUND23.md 9b), **Free** (off the gun). Which pose's setting counts:
   Pickup's while taking a weapon up (if set), else Aim's while aimed, else Run's while running (if set), else Carry's; so
   Run Free with Aim Auto: free running, on the gun aimed. Between the hand eases round the shoulder over a quarter second
   (`vr_agarms`' second-grip ease). `vr_rigstudio_posekey offhand <0|1|2>` sets it from the console.
@@ -467,7 +467,7 @@ taunt (the enforcer's, for now) goes on at once; a pain cuts it short (its frame
 
 **View > Range of Motion (authored rig)**, `vr_rigstudio_rom on`, or **Debug > Tools > Rig Studio: Range of Motion
 (Authored Rig)**. The grunt's and the enforcer's rig (`vr_rig2.cpp`, `quakevr/rigs/<model>.rig2.txt`, made by
-`Misc/quakevr/make_rig2.py`; ROUND22.md, "Grunt rig rebuild, stage 1" .. "The authored rig the only one"): 20 bones
+`Misc/quakevr/make_rig2.py`; archive/ROUND22.md, "Grunt rig rebuild, stage 1" .. "The authored rig the only one"): 20 bones
 (pelvis, spine, chest, neck, head, clavicles, upper arms, forearms, hands, thighs, shins, feet, the gun), each joint with
 its limits (a ball's elliptical swing cone and twist, a hinge's bend from straight) and blended skin weights (up to 4
 bones a vertex). Their only rig: the game draws them on it and the Timeline animates it (below: "Animating the authored

@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // ----------------------------------------------------------------------------
-// vr_stalepose_test.qc: test 79 (vr_agrunt_test 79), shots and grip spheres from the drawn pose (ROUND23.md, "Armed
+// vr_stalepose_test.qc: test 79 (vr_agrunt_test 79), shots and grip spheres from the drawn pose (archive/ROUND23.md, "Armed
 // humanoids: shots and grip spheres from the drawn pose"). For every kind (vr_agrunt_test_kind 0..3: grunt, enforcer,
 // knight, death knight), 60 ahead of you:
 // - Guard: unarmed, frozen in its stand frame and held in its Aim (guard) pose as the Pose Studio holds it (test 90's

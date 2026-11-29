@@ -551,7 +551,7 @@ def swim_stroke(source, pitch, seed, hard):
     return finish(out, 0.75 if hard else 0.65, 0.05)
 
 
-# ---- The crowbar (QC vr_crowbar.qc; docs/vr-port/ROUND21.md, "The crowbar"): a hexagonal steel bar 67 cm long rings
+# ---- The crowbar (QC vr_crowbar.qc; docs/vr-port/archive/ROUND21.md, "The crowbar"): a hexagonal steel bar 67 cm long rings
 # with a free bar's bending modes (1 : 2.76 : 5.40 : 8.93 : 13.3 over about 200 Hz), a pair of each a few hertz apart (the
 # hook and the chisel make the bar a little uneven: a slow beat). On a body the flesh stops the ring in a few tens of ms,
 # under a smack and a crunch; on a wall it rings on after a hard clack and a spray of grit.
@@ -612,7 +612,7 @@ def crowbar_wall(pitch, seed):
     return finish(out, 0.9, 0.08)
 
 
-# ---- Rocks and bricks (QC vr_debris.qc; docs/vr-port/ROUND21.md, "Rocks and bricks"): a piece landing, knocked,
+# ---- Rocks and bricks (QC vr_debris.qc; docs/vr-port/archive/ROUND21.md, "Rocks and bricks"): a piece landing, knocked,
 # thrown into something, or struck with. Stone is dense and dead: a sharp tick of grit, a low knock whose few modes die
 # in a few tens of ms, a short scatter of grit after. Fired clay rings a little: a brighter, hollower clack, its modes
 # higher and longer, less low end.
@@ -651,7 +651,7 @@ def stone_knock(pitch, seed, brick):
     return finish(out, 0.9)
 
 
-# ---- Gibs (QC vr_carry.qc, vr_smallgibs.qc; docs/vr-port/ROUND21.md, "Small gibs"): wet meat landing.
+# ---- Gibs (QC vr_carry.qc, vr_smallgibs.qc; docs/vr-port/archive/ROUND21.md, "Small gibs"): wet meat landing.
 
 
 def squish(pitch, seed, small):
@@ -691,7 +691,7 @@ def squish(pitch, seed, small):
     return finish(out, 0.8 if small else 0.9, 0.03)
 
 
-# ---- Caught grenades (QC vr_grenade.qc; docs/vr-port/ROUND21.md, "Deflection by blows and bashes; catching grenades;
+# ---- Caught grenades (QC vr_grenade.qc; docs/vr-port/archive/ROUND21.md, "Deflection by blows and bashes; catching grenades;
 # ogre aim"): a caught grenade is lit (its fuse set again) and ticks until it goes off.
 
 
@@ -745,7 +745,7 @@ def grenade_tick():
     return finish(out, 0.8, 0.01)
 
 
-# ---- Hand grenades (QC vr_grenade.qc; docs/vr-port/ROUND21.md, "Hand grenades from the back pouch"): one taken from
+# ---- Hand grenades (QC vr_grenade.qc; docs/vr-port/archive/ROUND21.md, "Hand grenades from the back pouch"): one taken from
 # the pouch at the small of the back (or put back), and its pin pulled; the fuse is then grenade_fuse's.
 
 
@@ -989,7 +989,7 @@ def reload_empty():
     return finish(out, 0.6)
 
 
-# ---- Wall torches (QC vr_walltorch.qc; docs/vr-port/ROUND21.md, "Wall torches you can take") ----------------------------
+# ---- Wall torches (QC vr_walltorch.qc; docs/vr-port/archive/ROUND21.md, "Wall torches you can take") ----------------------------
 
 
 def crackles(rng, rate, n, lp_cut=3500):
@@ -1120,7 +1120,7 @@ def nail_sizzle(pitch, seed):
     return finish(out, 0.8, 0.015)
 
 
-# ---- Grappling hook (QC vr_grapple.qc; docs/vr-port/ROUND21.md, "Grappling hook: rope, reel on demand...") -------------
+# ---- Grappling hook (QC vr_grapple.qc; docs/vr-port/archive/ROUND21.md, "Grappling hook: rope, reel on demand...") -------------
 
 
 def grapple_reel():

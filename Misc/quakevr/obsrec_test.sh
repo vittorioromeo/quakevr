@@ -1,5 +1,5 @@
 #!/bin/bash
-# obsrec_test.sh <agent>: clean recording (his note 2026-11-16; ROUND25.md, "Clean recording"): with OBS recording (the test
+# obsrec_test.sh <agent>: clean recording (his note 2026-11-16; archive/ROUND25.md, "Clean recording"): with OBS recording (the test
 # aid vr_obsrec_as_if 1) no Ghost Hands are drawn though one would be (Ghost Hands on, the ghost held 15 cm off the drawn
 # hand by vr_ghost_hands_test_offset, no fade margin), the other options default on and act; with No Ghost Hands While
 # Recording off the same frames show it; not recording, nothing hidden. 30 frames each phase (the ghost is placed every

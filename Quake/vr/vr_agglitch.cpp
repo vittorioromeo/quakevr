@@ -1,4 +1,4 @@
-// vr_agglitch.cpp -- the armed humanoids' glitch finder (vr_agglitch.hpp; ROUND22.md, "Armed humanoids in motion: the
+// vr_agglitch.cpp -- the armed humanoids' glitch finder (vr_agglitch.hpp; archive/ROUND22.md, "Armed humanoids in motion: the
 // glitch finder and a robust solve").
 
 #include "vr_stats.hpp"

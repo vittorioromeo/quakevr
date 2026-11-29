@@ -1,6 +1,6 @@
 #!/bin/bash
 # explosion_debris_test.sh <agent> -- an explosion's chunks as the server's Box3D props (vr_explosiondebris.cpp;
-# ROUND21.md, "Explosion debris as Box3D bodies"), headless:
+# archive/ROUND21.md, "Explosion debris as Box3D bodies"), headless:
 #   1. the cap and the life: ten test explosions of 12 with Maximum Active Chunks 40 leave 40, the oldest retired
 #      (80); 5.5 s later none (lives 2-4 s);
 #   2. multiplayer (maxplayers 4): vr_explosion_debris_mp_max 10 caps them at 10, -1 as single player (40), 0 none;

@@ -1,4 +1,4 @@
-// Dead monsters stay dead (ROUND22.md, "A beheaded zombie knight ran again"): a watch for any dead monster that animates
+// Dead monsters stay dead (archive/ROUND22.md, "A beheaded zombie knight ran again"): a watch for any dead monster that animates
 // again (vr_debug_deadanim; Debug > Logging, "Dead Monsters Animating"), and its test (vr_deadanim_test; developer 1).
 // After AD's files: it knows AD's monsters' animation callbacks.
 //

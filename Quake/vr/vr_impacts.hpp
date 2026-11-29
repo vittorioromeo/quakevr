@@ -1,7 +1,7 @@
-// vr_impacts.hpp -- what a hit throws up off a surface, by what the surface is made of and what hit it (ROUND23.md,
+// vr_impacts.hpp -- what a hit throws up off a surface, by what the surface is made of and what hit it (archive/ROUND23.md,
 // "Punchier gunfire": impacts by surface material, the lightning's ozone haze). ONE table, `material x hit kind ->
 // particles, decal, sound` (vr_impacts.cpp `table`; keys shared with the QC: vr_impact_shared.h). Two users:
-// - the QC's hits on things (design_review.md proposal 4; ROUND23.md "One impact-effect table"): TraceAttack,
+// - the QC's hits on things (design_review.md proposal 4; archive/ROUND23.md "One impact-effect table"): TraceAttack,
 //   spawn_touchblood, VR_HitBlood, VR_HitNonFlesh, VR_HitBloodSplash, the chainsaw, SpawnBlood(Splash) all send their
 //   row through impact() (one particle2 message) and pick its sounds with impactsound() (QC/vr_crates.qc
 //   VR_MaterialOf, VR_ImpactFx); vr_debug_impacts 1 prints what the server sends ("impfx ...");

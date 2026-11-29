@@ -1,6 +1,6 @@
 #!/bin/bash
 # Dawn of the Machine (MG3): kill chosen monsters of a map by rocket blasts, headless, and fail on a crash (a player's
-# report: The Sacrifice, map8, "The crash happens when two vores are killed"; ROUND22.md, "The Sacrifice").
+# report: The Sacrifice, map8, "The crash happens when two vores are killed"; archive/ROUND22.md, "The Sacrifice").
 #   bash mg3_kill_test.sh <agent> [map] [monster k...]     (default map8 55 56: its two vores on the pedestals, whose
 #                                                            deaths bring two item_spikes and the crushers)
 # Each monster: vr_mg3_test 300+k (the k-th "monster_" entity, killed by a blast at its middle: its gore, limb cuts and

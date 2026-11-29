@@ -1,5 +1,5 @@
 """crawl_test.py <agent> -- crawling with the arms lying down (vr_prone_crawl; vr_physics_water.cpp VR_AfterCrawlMove,
-vr_hull.cpp crouchSpeedMax's vr_prone_stick_scale; ROUND24.md, "Crawling with the arms") with the mock headset in
+vr_hull.cpp crouchSpeedMax's vr_prone_stick_scale; archive/ROUND24.md, "Crawling with the arms") with the mock headset in
 vrteleporters' crouching room, facing east (+x). Each case plays a scripted hand path (vr_mock_play, written to
 <repo>/scratch/crawl_*.mock) and measures how far the player went along x (vr_prone_status):
   stroke    lying down, three reach-and-pull strokes (the hands in turn: ahead through the air, down to the floor, pulled

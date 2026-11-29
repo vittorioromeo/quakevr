@@ -1,4 +1,4 @@
-// vr_hitreact.cpp -- living hit reactions (vr_hitreact.hpp; ROUND22.md, "Active ragdolls: living hit reactions").
+// vr_hitreact.cpp -- living hit reactions (vr_hitreact.hpp; archive/ROUND22.md, "Active ragdolls: living hit reactions").
 
 #include "vr_mdldequant.hpp"
 #include "vr_testkit.hpp"
@@ -2150,7 +2150,7 @@ void adRigsTest_f()
 
 constexpr float poleHandOff = 3.5f; // units a hand's grip may be off a pole weapon's shaft (agpole: on it)
 
-// vr_agholds_report (Debug > Armed Humanoids: Weapon Holds Report; ROUND22.md, "Armed humanoids' weapon holds"): each
+// vr_agholds_report (Debug > Armed Humanoids: Weapon Holds Report; archive/ROUND22.md, "Armed humanoids' weapon holds"): each
 // armed humanoid whose arms were solved in the last half second: `aghold <ent> <gru|enf> <weapon model> s<slot>: <hands:
 // 1, 2; 0 dual> off <grip (held) | grip-unreached | cup | point | weapon | free> [ask1 | ask2: the Weapon Holds asked]
 // at <its second grip's point, the weapon's frame>`, then `agholds: <n> armed humanoids, <one> one-handed, <two>

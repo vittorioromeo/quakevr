@@ -629,7 +629,7 @@ void() VR_NailPistol_TestFrame =
             vr_npt_walkjit = vr_npt_walkrun = 0;
         }
         // Walking with it empty (the run animation's think every 0.1 s, player_run): the slide stays locked back, each
-        // frame (it reset the frame to 0 each think: the slide jittered, ROUND22.md "Nail pistol slide jitters").
+        // frame (it reset the frame to 0 each think: the slide jittered, archive/ROUND22.md "Nail pistol slide jitters").
         if(vr_npt_frames > 30 && vr_npt_frames <= 130)
         {
             p.velocity_x = (vr_npt_frames & 1) ? 60 : -60;

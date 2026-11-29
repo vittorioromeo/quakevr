@@ -1,4 +1,4 @@
-// vr_poselive.hpp -- the Pose Studio's Live mode (vr_posestudio.hpp; ROUND22.md, "Pose Studio: Live"; docs/SETTINGS.md).
+// vr_poselive.hpp -- the Pose Studio's Live mode (vr_posestudio.hpp; archive/ROUND22.md, "Pose Studio: Live"; docs/SETTINGS.md).
 // The studio's subject runs its real gameplay loops where it stands (QC VR_AGK_Live: its own AI against a target moving
 // round it: aim and fire, reload, run, its strikes, pain, a pickup; the panel's Loop picks one or all) at 0.1x..1x (the
 // panel's Speed: host_timescale), the other armed humanoids still frozen. Every frame of it drawn goes on a tape (the

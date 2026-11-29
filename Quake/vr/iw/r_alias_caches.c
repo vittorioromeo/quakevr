@@ -5,7 +5,7 @@
 // QVR: a batch of posed models (R_AliasPosedJoin: the world's, vr_alias_batch_posed): each instance's entity, and the
 // batch's bones, each instance's after the last's (its poses offset to them: R_FlushAliasInstances)
 static const entity_t *aliasinstents[MAX_ALIAS_INSTANCES];
-// QVR (C5f, QUEST_PLAN.md 6zq): your body under vr_gl_alias_body 2 (R_AliasLightFinishBody): its dynamic lights added flat
+// QVR (C5f, QUEST_OPTIMISATIONS.md 6zq): your body under vr_gl_alias_body 2 (R_AliasLightFinishBody): its dynamic lights added flat
 // to its light, Quake's way, for its form without them; the light as the per-pixel forms take it, for a batch drawn by
 // another form (R_FlushAliasInstances)
 static qboolean aliasinstflat[MAX_ALIAS_INSTANCES];

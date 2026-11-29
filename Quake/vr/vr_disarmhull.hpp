@@ -1,4 +1,4 @@
-// vr_disarmhull.hpp -- an armed humanoid's disarm volumes: convex hulls of what is drawn (ROUND23.md, "Disarm volumes
+// vr_disarmhull.hpp -- an armed humanoid's disarm volumes: convex hulls of what is drawn (archive/ROUND23.md, "Disarm volumes
 // as hulls of the drawn triangles").
 //
 // His note (2026-10-31): the volumes were capsules off the weapon model's box (its local x the axis, half its larger

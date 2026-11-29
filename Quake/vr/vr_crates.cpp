@@ -1,5 +1,5 @@
 // vr_crates.cpp -- wooden crates lying about the maps (their places), and what monsters can't see through; see
-// vr_crates.hpp and docs/vr-port/ROUND21.md, "Wooden crates". The models are Misc/quakevr/make_crates.py's; QC
+// vr_crates.hpp and docs/vr-port/archive/ROUND21.md, "Wooden crates". The models are Misc/quakevr/make_crates.py's; QC
 // vr_crates.qc spawns them, breaks them and drops what they hold.
 
 #include "vr_modelmetadata.hpp"

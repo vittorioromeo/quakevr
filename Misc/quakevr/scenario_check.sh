@@ -9,7 +9,7 @@
 #                          an mp scene's local game and bots (SCNMP; SCNBOT: each still in, a passive one unmoved, its
 #                          weapon held). The game runs -loopbackonly (an mp scene opens no socket anyway).
 # Ends on runall's SCNRUNSUM line (the game quits itself); prints PASS or FAIL and exits 1 on any failure.
-# (ROUND22.md, "Checklist Tests that didn't start": the toolgun's selected entry broke every scene naming it.)
+# (archive/ROUND22.md, "Checklist Tests that didn't start": the toolgun's selected entry broke every scene naming it.)
 # scenario_check.sh <agent> <i>/<n>: shard i of n (the kit's run_baseline.py plays the shards in parallel lanes): the
 # scenes in vr_scenario's order (the file names, C sort) cut into n runs in a row, this game running the i-th; shard 1
 # also validates (SCNSUM, SCNSEL: checked there only). A shard's ids go on one console line: under 1000 characters and

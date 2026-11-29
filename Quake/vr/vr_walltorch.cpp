@@ -1,6 +1,6 @@
 #include "vr_alloccount.h"
 // vr_walltorch.cpp -- wall torches taken off their walls: the engine's side (see vr_walltorch.hpp; QC vr_walltorch.qc;
-// docs/vr-port/ROUND21.md, "Wall torches you can take").
+// docs/vr-port/archive/ROUND21.md, "Wall torches you can take").
 
 #include "vr_agarmor.hpp"
 #include "vr_modelmetadata.hpp"

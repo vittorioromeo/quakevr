@@ -1,5 +1,5 @@
 #!/bin/bash
-# The ranged aim cone test (QC vr_aimcone_test.qc, vr_test_aimcone; ROUND22.md, "Ranged aim cone"): for each test
+# The ranged aim cone test (QC vr_aimcone_test.qc, vr_test_aimcone; archive/ROUND22.md, "Ranged aim cone"): for each test
 # monster (vr_test_spawn kinds) and each request (distance * 1000 + degrees), the monster's ranged attack with the player
 # held that many degrees off its facing; prints each "aimcone: result" line (shots, the first's angle off and bend,
 # waits, hits) and, with LOG=1, every shot's line.

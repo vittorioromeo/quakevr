@@ -1,9 +1,9 @@
 # Round 26: from 2026-11-24, towards 1.2
 
-A per-feature reference: current behaviour only. Round 25 (2026-11-12 to 11-24, 12,400 lines) is history: `ROUND25.md`;
-earlier: `ROUND24.md` to `ROUND22.md`. Grep them; never read one whole.
+A per-feature reference: current behaviour only. Round 25 (2026-11-12 to 11-24, 12,400 lines) is history: `archive/ROUND25.md`;
+earlier: `archive/ROUND24.md` to `archive/ROUND22.md`. Grep them; never read one whole.
 
-Open work and bugs: BACKLOG.md (section 1, headed "Open on 2026-11-24", names the ROUND25.md sections that hold the notes).
+Open work and bugs: BACKLOG.md (section 1, headed "Open on 2026-11-24", names the archive/ROUND25.md sections that hold the notes).
 
 ## Adding a section
 
@@ -71,7 +71,7 @@ this file passes about 2,000 lines.
 ## spearfix: a thrown spear sticks in grunts; armed grunts hold the spear as a spear (branch agent/spearfix, 2026-11-24)
 
 - **Thrown pole weapons stick in bodies** (engine `vr_axestick.cpp` `stickByPoint`): before, a spear thrown at a grunt stayed
-  in about 1 run in 3 (ROUND25.md "spear", open): the moving model's surface met the point up to 70+ degrees off straight in
+  in about 1 run in 3 (archive/ROUND25.md "spear", open): the moving model's surface met the point up to 70+ degrees off straight in
   and it skidded by the sword's rule (`vr_embed_sword_incidence` 65). Now a pole weapon's blade (`Blade::pole`, from
   `twohand::poleWeapon(slot)`: its slot's Other Hand Anywhere 3, data, not the spear by name) thrown into a body (a model or
   a monster's box) judges its glance as the lesser of the surface's and the body's (its flight against the level way to the
@@ -172,7 +172,7 @@ Test/tooling only. vr_recoil_test: the "his 27 slots" expectation is 31 now (4 m
   Buttons for left-handed players first (lefthandbuttons), then flat play (flatembed/embedregress: blades stick again,
   fire pulls out; flatthrust: V stabs with stabbing blades; flatads: zoom aim to the middle + visor; lanceoffhand/polewall),
   weapons (spear/spearfix/spearblunt, flipgrip, sighthue, plasmabolt), monsters (meleearcs, agfix1125's unarmed-grunt fix).
-  Network version 46 unchanged. PATCH_NOTES_1.1.1.md the same by area (Weapons, Movement, Monsters); its older "a flat stab
+  Network version 46 unchanged. archive/PATCH_NOTES_1.1.1.md the same by area (Weapons, Movement, Monsters); its older "a flat stab
   never leaves a weapon stuck" line reworded (flatembed reversed it).
 - **APK:** `Android/release_apk.sh build`: release, 1.2.0-beta5, version code 1020005; check_apk 28/0; apksigner: CN=Quake
   VR, SHA-256 504ff939...9119c0 = Android/release-cert.sha256.
@@ -2702,7 +2702,7 @@ but not with the attack button"), folded into flatxhair2's throw aim:
 
 ## cltidy9: checklist sub-headings (2026-11-27)
 
-The checklist file gained "## Name" sub-headings (parser: vr_checklist.cpp `subheading`, drawn as "> Name" headers by pageChecklist); every section is split into categories and [New] sorted. Details in CHECKLIST_REORG.md, ninth pass.
+The checklist file gained "## Name" sub-headings (parser: vr_checklist.cpp `subheading`, drawn as "> Name" headers by pageChecklist); every section is split into categories and [New] sorted. Details in archive/CHECKLIST_REORG.md, ninth pass.
 
 ## split18: splitscreen fixes from his test: own flashlights, no monster pose flicker, the same gun in both seats (branch agent/split, 2026-11-27)
 
@@ -2719,7 +2719,7 @@ and `guns` runs at 144 frames a second. Details, how to try it and what's left: 
   standalone (crash fixes, first hub load ~17 s, presets within the Quest's limits, relaunch, app name), loading (panel,
   shipped cache), flat play, VR (pole grip, reverse-grip throws, belt flashlight, rungs), weapons (bayonet, Lance firing
   embedded), physics and monsters (Box3D, lift shafts), AD/Quoth/Dwell, Setup, network version 48 (everyone updates).
-  PATCH_NOTES_1.1.1.md the same by area (Campaigns, Multiplayer beta, Weapons, Movement, Monsters, Performance, Quest,
+  archive/PATCH_NOTES_1.1.1.md the same by area (Campaigns, Multiplayer beta, Weapons, Movement, Monsters, Performance, Quest,
   Installer).
 - **APK:** `Android/release_apk.sh build` after "Version 1.2.0-beta6": release, version code 1020006; check_apk 29/0;
   apksigner CN=Quake VR, SHA-256 504ff939...9119c0 = Android/release-cert.sha256.
@@ -6087,7 +6087,7 @@ to RT/LT/A; new `seat_padlabels_test.sh` 4/0, seat_bind 14/0, seat_menu 62/0, sp
   (the scenes), `qcvm_parse.py`, `qcvm_hash.sh`.
 ## qcjit: is a QuakeC JIT or AOT worth it on the Quest and PC? (research; branch agent/qcjit, 2026-11-28)
 
-- Research and a doc only, no engine change: `docs/vr-port/QC_JIT.md` (existing work, libraries, platforms' JIT rules,
+- Research and a doc only, no engine change: `docs/vr-port/archive/QC_JIT.md` (existing work, libraries, platforms' JIT rules,
   AOT design, gain estimate, sources).
 - Measured (PC, hip1m1 fight of questopt2: 69 woken, 720 frames): 96,700 QC statements a frame; the 25 hottest functions
   run 55% of them; `vr_qcprofile` QuakeC 1.81 ms of which builtins ~1.0. Our progs: 24,910 functions, 822 k statements,
@@ -7144,7 +7144,7 @@ itself waits for splitscreen (agent/split). Nothing converted here.
 
 ## notes12: the 1.2 patch notes draft and the devlog picks (branch agent/notes12, 2026-11-28)
 
-His ask: a devlog showcase list and a comprehensive 1.1 to 1.2 patch notes draft. New docs/vr-port/PATCH_NOTES_1.2.md (built from PATCH_NOTES_1.1.1.md, RELEASE_NOTES_1.2.md, ROUND26.md, the checklist and agent/split SPLITSCREEN.md; replaces 1.1.1 at the release) and docs/vr-port/DEVLOG_1_2.md (ten ranked picks with scenes, QoL list, post outline, what was left out, a verify list). Docs only, nothing built.
+His ask: a devlog showcase list and a comprehensive 1.1 to 1.2 patch notes draft. New docs/vr-port/PATCH_NOTES_1.2.md (built from archive/PATCH_NOTES_1.1.1.md, RELEASE_NOTES_1.2.md, ROUND26.md, the checklist and agent/split SPLITSCREEN.md; replaces 1.1.1 at the release) and docs/vr-port/archive/DEVLOG_1_2.md (ten ranked picks with scenes, QoL list, post outline, what was left out, a verify list). Docs only, nothing built.
 
 
 ## agbayonet: armed humanoids spawn with bayonets, thrust with them up close, drop the gun with it on (branch agent/agbayonet, 2026-11-29)
@@ -8521,7 +8521,7 @@ His words 2026-11-30 (kit `scratch/fb1127n/words_1130a.md`) items 2 and 4.
 - **Kit:** cl_ship_insert.py gives a ship's line without `{tags:}` tags from its prefix (vr,flatscreen / flatscreen /
   quest,vr / vr) and matches already-present lines without their tags; cl_retire_ticks.py ignores `{tags:}` when
   matching ticks; brief_rules.md's and cl_format_note.txt's line format name the tags.
-- **Tidy (eleventh pass, CHECKLIST_REORG.md):** 199 item lines to 169: 21 ticks retired, [New] sorted, 9 merged.
+- **Tidy (eleventh pass, archive/CHECKLIST_REORG.md):** 199 item lines to 169: 21 ticks retired, [New] sorted, 9 merged.
 - **Tests:** checklist_tests_check 124/0; checklist_fold_check 38/0.
 
 ## dazzle4: the dazzle shield the same with every weapon; its IK stretch works; weapons out of its head; a melee set (branch agent/dazzle4, 2026-11-30)
@@ -8732,3 +8732,7 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 ## auditfiles (2026-11-30)
 
 Audit only, no deletions: [AUDIT_FILES.md](AUDIT_FILES.md) (assets: 1 unused sound; branches: 147 merged remote agent branches plus 9, 22 unmerged to decide; scripts: 228 docs-only one-offs; docs: index misses 80 docs, 5 round logs and 17 docs archivable).
+
+## cleanup2 (branch agent/cleanup2, 2026-11-30)
+
+Removed 184 one-off test scripts that only documents named (history keeps them) and reduced their doc mentions to the test name; 45 candidates were kept on purpose (tools, generators, imported modules, splitscreen drivers: AUDIT_FILES.md section 1). Docs: ROUND21-25 and 21 finished or superseded documents moved to `archive/` (index: `archive/README.md`; data files in `archive/data/`), QUEST_PLAN merged into QUEST_OPTIMISATIONS (Part 1 the plan, Part 2 the ledger), `docs/README.md` regenerated as a full index, 29 broken links fixed, every reference to a moved file rewritten (also in code comments, scenarios and `.gitattributes`: `archive/ROUND2x.md`).

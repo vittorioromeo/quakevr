@@ -2110,7 +2110,7 @@ pages; with live preview the player kept walking once the menu opened.
 
 ## quest1: standalone Quest plan, SIMD layer, GLES compat mode (agent/quest, 2026-11-14)
 
-Phase C1 of the Quest port (docs/vr-port/QUEST_PLAN.md: research, the audit with file:line, the decision, phases
+Phase C1 of the Quest port (docs/vr-port/QUEST_OPTIMISATIONS.md: research, the audit with file:line, the decision, phases
 C2-C7, the install list for his approval). Branch `agent/quest`, not shipped by the coordinator.
 
 - **Decision:** one renderer with an OpenGL ES 3.2 profile (no PC cost: chosen at start-up), Vulkan as the long-term
@@ -2124,7 +2124,7 @@ C2-C7, the install list for his approval). Branch `agent/quest`, not shipped by 
 - **`-glescompat`** (`QVR_GLES_COMPAT=1` for bench.sh): bindless, multi-bind, clip control, layered casters and NV
   foveation off; `VR_GLESCompat()` for C2's gates; `vr_gles_report` lists the live switches and the pending rows.
 - `Misc/quakevr/bench/quest_budget.cfg` (Quest-like settings for budget runs), `Misc/quakevr/gles_audit.py` (the
-  audit's counts). Budget runs (QUEST_PLAN.md section 6): the Quest-like settings halve the eyes' GPU time on the PC;
+  audit's counts). Budget runs (QUEST_OPTIMISATIONS.md section 6): the Quest-like settings halve the eyes' GPU time on the PC;
   the GLES profile adds 15-60% back (layered casters, bindless, clip control off), to split in C2.
 - Not done: anything that needs an install (NDK, SDK, loader): C3 onwards.
 ## mp1: multiplayer audit, plan and test harness (agent/mp, 2026-11-14; never shipped by the coordinator)
@@ -2308,12 +2308,12 @@ the window's zones, worst frames and GPU passes; map loads by stage. Everything 
   0) without changing what the desktop compiles to; ES-only image formats (`VR_GLESImageFormat`); NIS off on ES.
   ES forms of glGetBufferSubData, glClearTexImage, glDrawBuffer, glClearDepth/glDepthRange, glPolygonMode
   (`gfx::readBuffer`, `gfx::clearTexture`, `gfx::drawNoColour`, the float forms, `VR_GLPolygonMode`). No PC default
-  or behaviour changes without the flag. Details and open items: QUEST_PLAN.md section 5b.
+  or behaviour changes without the flag. Details and open items: QUEST_OPTIMISATIONS.md section 5b.
 - **PC fix (own commit):** the particles' `Support[16]` overlapped the fragment shader's `Taper`/`InkAlpha` uniform
   locations (20, 21): a link error on a strict linker; now 40-55.
 - **Tests:** `QVR_GLES_COMPAT=1`: scenario_check 129/0 (0 shader errors), load_models_test 4/0; the water mesh read
   back the same both ways (hash 0b34a576). PC: scenario_check 129/0, load_models_test 4/0, vr_simd_test 58880/0.
-- **Next:** C2b (QUEST_PLAN.md's last line): the 9 rows `vr_gles_report` still lists, ES runs of the render tests,
+- **Next:** C2b (QUEST_OPTIMISATIONS.md's last line): the 9 rows `vr_gles_report` still lists, ES runs of the render tests,
   no-child-process mode, the `QVR_FAKE_ANDROID` skeleton.
 ## mpsp: two single-player-relevant fixes from agent/mp
 
@@ -2328,13 +2328,13 @@ the window's zones, worst frames and GPU passes; map loads by stage. Everything 
   becomes a `glDrawElementsIndirect` loop there (`VR_GLESInstallForms`); texture views, the LOD bias parameter, the
   statistics debug commands and the sRGB switch read are off under it. `-glesclipcontrol` (`QVR_GLES_CLIP_CONTROL=1`)
   keeps `EXT_clip_control` under `-glescompat`. Debug > Startup: OpenGL ES Report, ES Texture Read-Back Test
-  (`vr_gles_readback_test`). PC defaults and behaviour unchanged. Details: QUEST_PLAN.md section 5c.
+  (`vr_gles_readback_test`). PC defaults and behaviour unchanged. Details: QUEST_OPTIMISATIONS.md section 5c.
 - **Found:** without clip control (plain `-glescompat`) the shadows, reflections and portals are off, so the GLES
-  bench column of QUEST_PLAN.md section 6 ran without them (corrected there).
+  bench column of QUEST_OPTIMISATIONS.md section 6 ran without them (corrected there).
 - **Tests:** `vr_gles_readback_test` PC 4243/0, ES + clip control 4243/0 (4199 textures, 42 envmap levels, 2 atlases,
   bit for bit), plain ES 4199/0; ES + clip control: scenario_check 129/0, load_models_test 4/0; PC: scenario_check
   129/0, load_models_test 4/0, vr_simd_test 58880/0; dev and ThinLTO builds 0 warnings.
-- **Next:** C2c (QUEST_PLAN.md's last line).
+- **Next:** C2c (QUEST_OPTIMISATIONS.md's last line).
 ## mpN (B2d): other players' bodies, posed by your own body's code (agent/mp, 2026-11-14; never shipped by the coordinator)
 
 - Another player's body is drawn in his player model's place, posed by `vr_avatar.cpp`'s pose() itself
@@ -2386,18 +2386,18 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   an unwinder stack, logcat), its Android calls in one `os` namespace with PC stand-ins; off on the PC unless
   `-fakeandroid` (`QVR_FAKE_ANDROID=1`). `VR_ChildProcesses()`: none on Android or with `-nochildprocesses`; the
   relighting and the motion review's Re-evaluate refuse with a message. Debug > Startup: Android Layer Test
-  (`vr_android_test`). PC defaults and behaviour unchanged. Details: QUEST_PLAN.md section 5d.
+  (`vr_android_test`). PC defaults and behaviour unchanged. Details: QUEST_OPTIMISATIONS.md section 5d.
 - **Merge fix:** origin/next's envmap averages read through a pixel pack buffer with `glGetTexImage`; under
   `-glescompat` they now read each texture through `VR_GLGetTexImage` into memory (the PC path unchanged).
 - **Tests:** gles_render 8/0 (eye 0.0005 of the pixels moved, mean 1.03 per channel; envmap identical; 3599 textures
   the same bits; 0 shader errors), taaparticles under ES 2/0, vr_android_test 14/0 under `-fakeandroid`; PC:
   scenario_check 129/0, load_models_test 4/0, vr_simd_test 58880/0; dev and ThinLTO builds 0 warnings.
-- **Next:** C3 (QUEST_PLAN.md's last line): needs his approval of the installs.
+- **Next:** C3 (QUEST_OPTIMISATIONS.md's last line): needs his approval of the installs.
 
 ## Quest C2d: the ES profile's cost split and cut, the Quest preset's draft (branch agent/quest, 2026-11-14)
 
 - **What:** `-gleskeep <list>` (`QVR_GLES_KEEP`, under `-glescompat` only) keeps a switch's PC form (bindless,
-  multibind, layer, clip, glsl, foveation, views) for a bench run each; `VR_GLESForm()`. The split (QUEST_PLAN.md
+  multibind, layer, clip, glsl, foveation, views) for a bench run each; `VR_GLESForm()`. The split (QUEST_OPTIMISATIONS.md
   6b): NVIDIA's foveation off was most of the ES profile's +32..+88% (the Quest has its own FFR), and the layered
   shadow casters off the rest (combined: shadow pass 0.09 -> 2.0 ms). ES GLSL, precisions, image formats, multi-bind:
   nothing measurable; bindless: up to -0.37 ms. With the fix below and the foveation counted, the ES profile costs 0
@@ -2410,7 +2410,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   72 Hz / 90 Hz / Quest 2 72 Hz (scale 0.9 / 0.75 / 0.65 with dynamic resolution, no upscale or TAA, MSAA 2x at 72,
   one shadowed light, 2048 atlas, bloom off at 90, particle, decal, ragdoll, gib and limb caps). Refuses outside
   `-glescompat`/Android. Bench cfgs `Misc/quakevr/bench/quest_preset_*.cfg`. The expected Quest budget
-  (QUEST_PLAN.md 6c): quiet play fits the Quest 3 at 72 and 90 Hz; the bench's stress fights are over on GPU and CPU.
+  (QUEST_OPTIMISATIONS.md 6c): quiet play fits the Quest 3 at 72 and 90 Hz; the bench's stress fights are over on GPU and CPU.
 - **Tests:** gles_render 8/0, scenario_check 129/0, load_models_test 4/0, vr_simd_test 58880/0, vr_gles_report 0
   shader errors; dev and ThinLTO builds 0 warnings.
 
@@ -2423,8 +2423,8 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   `gles_render_test` gained the comparison (12 checks): identical image with and without the extension.
 - **`vr_profile_dump` draws column:** each scope's draw calls a frame. Idle e1m1 under ES + the Quest preset: 118 of
   an eye's 150 draws are the world's bound path (one indirect draw a texture batch; 2 with bindless). Texture arrays
-  for the world are the next no-install phase (QUEST_PLAN.md 6d), not done here.
-- **CPU split** (QUEST_PLAN.md 6d): a 48-monster fight under the Quest preset, 4.41 ms main thread: QuakeC 1.80, of it
+  for the world are the next no-install phase (QUEST_OPTIMISATIONS.md 6d), not done here.
+- **CPU split** (QUEST_OPTIMISATIONS.md 6d): a 48-monster fight under the Quest preset, 4.41 ms main thread: QuakeC 1.80, of it
   the armed humanoids' weapon props 1.18 (`VR_AGP_Pose` 0.77); the client's armed-arms relink 0.36; all alias
   instance set-up 0.59. Idle e1m1: the props 0.82 of QC's 1.19 ms (posed every frame, asleep or not). No cut made:
   the candidates change behaviour of a key feature (his call: poses of unseen holders, a Quest cap on armed
@@ -2558,7 +2558,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   noise (8 core scenarios, ThinLTO; two repeats where it looked moved); a twin compiled in play (1.8 s frame) fixed by
   compiling them at the arrays' making.
 - **Tests**: `gles_render_test` 18 checks (6 new: the arrays drawn, off draws none, identical to a draw a texture).
-- Details, open items: QUEST_PLAN.md section 6e.
+- Details, open items: QUEST_OPTIMISATIONS.md section 6e.
 ## mpN (B4b): coop autosaves, the exit and intermission, a real death and respawn (agent/mp, 2026-11-14; never shipped by the coordinator)
 - A coop game autosaves as each level starts (`sv_autosave`, `vr_autosave_level_start`; dedicated servers too): once every
   player is in and alive and none in danger (each player's `Host_AutosaveUnsafe`, `vr_autosave_safe_maxdelay` as in single
@@ -2642,7 +2642,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   ad_tears, ad_crucial, ad_necrokeep (19 AD maps have translucent brush models). Now made in the load's last frame when
   the map has one (`decals::prepareTranslucent`); none in play after it (`scratch/questN_hitch.sh`). developer 1 prints
   "GL program made in play: <name>, <ms>" for any program made after the signon.
-- **C2g** (QUEST_PLAN.md 6f): the tone curve, grade, bloom's composite and dither were already one pass; the extra
+- **C2g** (QUEST_OPTIMISATIONS.md 6f): the tone curve, grade, bloom's composite and dither were already one pass; the extra
   full-screen pass under the Quest preset was the bilinear resample into the runtime's image. `vr_eye_subimage` (Auto:
   the ES profile only) post-processes the eye straight into the image's lower left part and the layer shows that part
   (OpenXR `subImage.imageRect`): the resample is gone, the part identical to the old resample target
@@ -2650,11 +2650,11 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
 
 ## questN: Quest C3, the Android build (agent/quest, 2026-11-14)
 
-- **The build** (`Android/README.md`, QUEST_PLAN.md 6g): the NDK's toolchain (27.2, clang 18) with the top-level
+- **The build** (`Android/README.md`, QUEST_OPTIMISATIONS.md 6g): the NDK's toolchain (27.2, clang 18) with the top-level
   CMakeLists.txt (`Android/android.cmake`: `libquakevr.so` + SDL2 2.30.9 from source, GLES 3.2, `-ffp-contract=off`
   everywhere: 0 FMA instructions in the library), `Android/build_native.sh`, `Android/package_apk.sh` (the APK from the
   SDK's build tools, no Gradle plugin download: 20.2 MB, signed with a debug key, verified), the Gradle project (not
-  run: its plugin download waits for his approval). Tools installed under `F:\QuakeVRDev` (QUEST_PLAN.md section 7).
+  run: its plugin download waits for his approval). Tools installed under `F:\QuakeVRDev` (QUEST_OPTIMISATIONS.md section 7).
 - **Android only**: an ES 3.2 context, the ES profile always on, `vr_quest_preset 0` on the first run, the console in
   logcat (`VR_AndroidLog`). One crash handler: vr_crash.cpp's POSIX one, the unwinder's stack and logcat on Android;
   vr_android.cpp only sets its folder (`vr_android_test` under `-fakeandroid`: 12/0).
@@ -2665,7 +2665,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
 
 ## questN: Quest C4a, OpenXR on Android compiled and packaged (agent/quest, 2026-11-14)
 
-- **What** (QUEST_PLAN.md 6h): Khronos' Android loader (1.1.53 AAR, `QVR_OPENXR_ANDROID_DIR`) linked and packaged;
+- **What** (QUEST_OPTIMISATIONS.md 6h): Khronos' Android loader (1.1.53 AAR, `QVR_OPENXR_ANDROID_DIR`) linked and packaged;
   `xrInitializeLoaderKHR` with SDL's JavaVM and activity, `XR_KHR_android_create_instance`, `XR_KHR_opengl_es_enable`
   (SDL's EGL display/config/context, vr_xr_linuxgl.cpp EGL-only on Android), ES swapchain images; the Quest's runtime
   extensions (`vr_backend_openxr_quest.cpp`: refresh rate, CPU/GPU levels, fixed foveation; cvars `vr_xr_refresh_rate`,
@@ -2745,7 +2745,7 @@ Cherry-picked bd2277d6c (translucent brush models' retro decal program made in t
   units a metre: the hand inside the ledge); vr_climb_try's hold there is 98 176 49. Its plays may predate a scale change.
 ## relaudit: the 1.1 release-readiness audit and a lean checklist (branch agent/relaudit, 2026-11-14)
 
-- **docs/vr-port/RELEASE_1_1.md**: everything needed to release 1.1, ticked where done; what is left for him at the top.
+- **docs/vr-port/archive/RELEASE_1_1.md**: everything needed to release 1.1, ticked where done; what is left for him at the top.
 - **Upgrade from beta 4 / 1.0.1** (scratch `ra_oldcfg.py`, `ra_upgrade.sh`, `ra_cmp.py`: a tag's full config with its
   vr_defaults.cfg, run and compared): beta 4 printed "Unknown command" for `vr_handgrenade_fuse` and kept 3 of 46 changed
   defaults (`vr_decap_head_size`, `vr_decap_neck`, `vr_gore_mist_near`: changed after the 11-08 table). Fixed:
@@ -2766,7 +2766,7 @@ Cherry-picked 6b8e74432: VR_CrtHeapLoadHold now defined without mimalloc (QVR_MI
 
 ## questN: Quest C4b, the headset's first boot (agent/quest, 2026-11-14)
 
-- **What** (QUEST_PLAN.md 6i): both APKs on his Quest 3 over adb (unworn: woken every 5 s), his paks and the quakevr
+- **What** (QUEST_OPTIMISATIONS.md 6i): both APKs on his Quest 3 over adb (unworn: woken every 5 s), his paks and the quakevr
   folder (4054 files, 382 MB; Android/README.md's recipe: a tar stream, chmod). The flat APK reaches e1m1 with sound; the
   VR APK's OpenXR session runs (ES binding, swapchains, states through sleep/wake), the four vr_xr_* cvars apply
   (refresh 90, foveation 2 seen in VrApi), the runtime label now reads "the system's runtime".
@@ -2994,7 +2994,7 @@ well-timed parries."
 
 ## Quest C4c: the black world on the headset, first part (branch `agent/quest`, 2026-11-14)
 
-QUEST_PLAN.md section 6j has the detail. On the Quest 3 over adb, with the headset unworn:
+QUEST_OPTIMISATIONS.md section 6j has the detail. On the Quest 3 over adb, with the headset unworn:
 - **OpenGL ES errors that Adreno reports (`-gldebug`) and a desktop driver under `-glescompat` accepts, fixed:** TexMgr
   uploads from `GL_RGB`/`GL_RG8` internal formats are now RGBA8 under the ES profile, so every texture uploads; the
   light-cluster and palette-LUT image textures are now immutable (`glTexStorage3D`); eyeshots read back as RGBA; the
@@ -3122,7 +3122,7 @@ front, side, back; nothing of it in your own view when looking down or leaning.
 
 ## Quest C4c continued: the black eye scene bisected (branch `agent/quest`, 2026-11-14)
 
-QUEST_PLAN.md section 6j ("The bisection") has the numbers. On the Quest 3 over adb, the headset unworn, e1m1's start:
+QUEST_OPTIMISATIONS.md section 6j ("The bisection") has the numbers. On the Quest 3 over adb, the headset unworn, e1m1's start:
 - **New probes (Debug > Startup):** `vr_gl_probe 2` paints the eye blue after its clear (no depth test), `3` paints red
   after the scene where the depth still holds the clear value, `4`/`5` draw the world's own vertices and indices in
   green through the frame UBO's ViewProj (5: the first instance's SSBO matrix too), `6` to `8` add the world's clip
@@ -3283,7 +3283,7 @@ self-driven across the load by saved globals): `vr_scenario waterdrips`, once pl
 
 ## Quest C4d: the black world fixed; the program binary cache (branch `agent/quest`, 2026-11-14)
 
-QUEST_PLAN.md section 6k has the numbers. On the Quest 3 over adb, the headset unworn, e1m1's start:
+QUEST_OPTIMISATIONS.md section 6k has the numbers. On the Quest 3 over adb, the headset unworn, e1m1's start:
 - **Cause:** Adreno (0837.0.9) reads a struct copied whole out of a buffer wrong (`Instance instance =
   instance_data[i];`): the copy's matrix drops every vertex, in every world and model program. Found with
   `-glesdefine` (macros in the ES header switching the shaders' `QVR_PROBE_*` cuts: a constant fragment colour, the
@@ -3349,7 +3349,7 @@ QUEST_PLAN.md section 6k has the numbers. On the Quest 3 over adb, the headset u
 
 ## Quest C4e: from 2 FPS to ~39 on the Quest 3 (branch `agent/quest`, 2026-11-14)
 
-QUEST_PLAN.md section 6l has the numbers. e1m1's start over adb, the headset unworn:
+QUEST_OPTIMISATIONS.md section 6l has the numbers. e1m1's start over adb, the headset unworn:
 - **CPU (370 ms in "models"):** ES has no `GL_ARB_buffer_storage`, so `GL_Upload` was a `glBufferSubData` into a
   buffer in use, which Adreno copies whole. `GL_EXT_buffer_storage` (Android) now gives the persistent mapped frame
   buffers: under 1 ms.
@@ -3460,7 +3460,7 @@ His report: after quickload the dripping came back but the wet glint did not. Th
 
 ## Quest C4f: the squares are the bloom; sRGB written raw on ES (branch `agent/quest`, 2026-11-15)
 
-QUEST_PLAN.md section 6m has the runs. On the Quest 3 over adb, the headset unworn:
+QUEST_OPTIMISATIONS.md section 6m has the runs. On the Quest 3 over adb, the headset unworn:
 - **Squares / flicker / black views:** the coloured and black squares over the eyes come from the bloom chain after any
   change of the eyes' size (render scale, dynamic resolution); `vr_bloom 0` clears them in the same launch. Cause inside
   `vr_bloom.cpp` not found (not the scene targets' contents, not NaNs in the bright pass, not retro). `vr_quest_preset 0`
@@ -3683,7 +3683,7 @@ research notes and the behaviour. Settings (archived): `vr_flat_tp` 0, `_back` 5
   `fx_gfx_mask` rewritten. Scene `mrl_vents`; load_models_test 4/4. Blender before/after: kit `scratch/mrlvents_shots/`.
 ## Quest C4g: the stretched world and opaque water were `centroid`; the lite ES world (branch `agent/quest`, 2026-11-15)
 
-QUEST_PLAN.md section 6n has the runs. On the Quest 3 over adb, the headset unworn:
+QUEST_OPTIMISATIONS.md section 6n has the runs. On the Quest 3 over adb, the headset unworn:
 - **World and brush models stretched and crawling, water opaque:** not float precision (the ES header was already
   highp). Adreno interpolates the world shader's other inputs wrong once its `centroid` lightmap coordinates are read:
   the texture coordinates came out as noise. The ES text now drops `centroid` (`vr_glsafe.cpp` `dropCentroid`;
@@ -3774,7 +3774,7 @@ MRL (slot 14, v_multi2.mdl) now holds no offset keys of its own: it inherits the
 
 ## Quest C4h: the frame outside the world's shading; the avatar's 10 ms (branch `agent/quest`, 2026-11-15)
 
-QUEST_PLAN.md section 6o has the runs. On the Quest 3 over adb, the headset unworn, e1m1's start:
+QUEST_OPTIMISATIONS.md section 6o has the runs. On the Quest 3 over adb, the headset unworn, e1m1's start:
 - **The window's mirror** was still drawn on Android although the immersive app shows no window: 3.4 ms of GPU a
   frame. `VR_NoWindow` now turns the window's view off (no mirror, no window HUD or canvas over it).
 - **The "11 ms in the right eye's scene setup"** of most launches was the avatar's fragment shading: the unworn
@@ -3789,7 +3789,7 @@ QUEST_PLAN.md section 6o has the runs. On the Quest 3 over adb, the headset unwo
 
 ## Quest C4i: the world's dead features, opaque models, a fight measured; the compositor's picture (branch `agent/quest`, 2026-11-15)
 
-QUEST_PLAN.md section 6p has the runs. On the Quest 3 over adb, unworn:
+QUEST_OPTIMISATIONS.md section 6p has the runs. On the Quest 3 over adb, unworn:
 - **`adb shell screencap`** reads the compositor's final picture (both eyes, what the headset shows): `scratch/c4i_cap.sh`.
 - **Opaque models without `discard`** (`vr_gl_alias_opaque`, -1: the ES profile only): a tiler rejects their hidden
   pixels before shading them.
@@ -3930,7 +3930,7 @@ the same exact rules" as enemies; an option, on by default, single player and mu
 
 ## Quest C4j: the lite world's flat walls (retro textures), its default 2, r_oit 0, the models' lite form (branch `agent/quest`, 2026-11-15)
 
-QUEST_PLAN.md section 6q has the runs. On the Quest 3 over adb, unworn:
+QUEST_OPTIMISATIONS.md section 6q has the runs. On the Quest 3 over adb, unworn:
 - **`vr_gl_world_lite 2`'s flat walls**: compiling out retro textures (`RetroBegin`) made Adreno read every world texture
   at its smallest mip (found by `-glesdefine` bisection and probes on `screencap` captures). Lite 2 no longer compiles
   retro textures out; captured textured; **its default is now 2** (ES only).
@@ -3943,7 +3943,7 @@ QUEST_PLAN.md section 6q has the runs. On the Quest 3 over adb, unworn:
 
 ## Quest C4k: the models' plain form, the fight split, the lite world's derivative bug narrowed (branch `agent/quest`, 2026-11-15)
 
-QUEST_PLAN.md section 6r has the runs. On the Quest 3 over adb, unworn:
+QUEST_OPTIMISATIONS.md section 6r has the runs. On the Quest 3 over adb, unworn:
 - **`vr_gl_alias_plain`** (-1: ES only; `vr_gl_alias_plain_mask` 255): an opaque batch whose instances turn none of
   skin tone/gloves/nails, glows, wounds, dents, stumps, normal map, morph, rim light on is drawn by a program without
   their code (`VR_AliasPlainNeeds` per instance, OR-ed per batch). Frozen fight GPU 19.9 -> 17.9 ms (0.9 fixed);
@@ -3960,7 +3960,7 @@ QUEST_PLAN.md section 6r has the runs. On the Quest 3 over adb, unworn:
 
 ## Quest C4l: the lights' loop's cost is its shadow code; the lights' lite form (branch `agent/quest`, 2026-11-15)
 
-QUEST_PLAN.md section 6s has the runs. On the Quest 3 over adb, unworn, until its battery ran out at 11:05:
+QUEST_OPTIMISATIONS.md section 6s has the runs. On the Quest 3 over adb, unworn, until its battery ran out at 11:05:
 - **The world's lights' loop** (frozen fight, GPU ms): ~22 with it, 16.1 compiled out, 14.5 as a plain point-light
   loop, 17.4 without shadow code; its lights themselves ~1. The cost is the shadow code's presence: the portal lights'
   path -3.7 ms, the spot shadows -3.2, a second copy of the shadow filter -2.5; the map lights' shadows, DarkPlaces'
@@ -4049,7 +4049,7 @@ QUEST_PLAN.md section 6s has the runs. On the Quest 3 over adb, unworn, until it
 - Not done: the let-go and the unreel predicted, mp_predict's lift-landing flake, B11a (next).
 ## 1.1 patch notes: PATCH_NOTES_1.1.md, and the RC's release text (branch agent/patchnotes11, 2026-11-16)
 
-- **docs/vr-port/PATCH_NOTES_1.1.md** (new, 463 lines, 290 bullets): 1.1 against 1.0/1.0.1, 14 highlights, then every
+- **docs/vr-port/archive/PATCH_NOTES_1.1.md** (new, 463 lines, 290 bullets): 1.1 against 1.0/1.0.1, 14 highlights, then every
   shipped change by area (combat and enemies, melee and throwing, weapons, gore/fire/water, movement and body, flat
   screen, menus, campaigns and modes, graphics and performance, audio, tools, comfort, ~45 bug fixes, known issues).
   Sources: the beta1-4 GitHub notes, RELEASE_NOTES_1.1.md, the section titles of ROUND22-25.md, FEATURES.md; menu labels
@@ -4063,7 +4063,7 @@ QUEST_PLAN.md section 6s has the runs. On the Quest 3 over adb, unworn, until it
 - For the final 1.1: re-read PATCH_NOTES_1.1.md against what lands after the RC (add lines, drop the RC sentence).
 ## Quest C4m: probes in one launch; the lights' lite form off; NORETRO unsafe (branch `agent/quest`, 2026-11-15)
 
-QUEST_PLAN.md section 6t has the runs (Quest 3 over adb, unworn; GPU timer queries, the fight frozen).
+QUEST_OPTIMISATIONS.md section 6t has the runs (Quest 3 over adb, unworn; GPU timer queries, the fight frozen).
 - **`vr_gles_define`** (new, empty; ES only, Debug's tunables): `-glesdefine`'s shader probes in a session, the shaders
   made again when it changes. A/Bs now run in one launch, each variant between baselines (+-0.1 ms; separate launches
   differ by up to 3 ms, which is what C4l's probe gains were).
@@ -4269,7 +4269,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   queries) and OpenXR times (display periods missed) and its events (shader compiles and binary-cache programs,
   texture/model/sound loads, runtime lightmaps, map loads, saves, decal bakes, navmesh job waits, QuakeC and Box3D,
   `VR_TimeAdd` work) to a CSV; `Misc/quakevr/quest/perf_report.py` ranks the hitches by cause and the passes by cost.
-  Details: QUEST_PLAN.md 6u. The PC unchanged with it off (a flag's test a frame).
+  Details: QUEST_OPTIMISATIONS.md 6u. The PC unchanged with it off (a flag's test a frame).
 - Scripted sessions on the unworn headset (fights, an autosave, a changelevel, demo1): the struggle is the GPU's
   sustained cost (e1m1's fight 21 ms p50, demo1 22 ms, against 13.9), then fight CPU spikes and one ~400 ms frame a
   map in an eye's CPU; mid-game shader compiles 1 (0.3 ms), uploads small. `vr_gl_foveation` still no effect: its
@@ -4325,7 +4325,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   budget in 4% of frames (not moved to jobs). The GPU spikes are big dynamic lights: ~+5 ms of world shading each at 0.65.
 - Quest preset: `vr_dynres_min` 0.55 / 0.5 / 0.5 (was 0.65 / 0.6 / 0.55): live-fight frames over 1.5 periods 7-17% ->
   5-7%; the scripted session's e1m2 period p95 27.3 -> 19.8 ms, e1m1 GPU p50 21.3 -> 19.6. The PC unchanged (the preset
-  is ES/Android only). Details: QUEST_PLAN.md 6v.
+  is ES/Android only). Details: QUEST_OPTIMISATIONS.md 6v.
 ## trailertitles (agent/trailertitles)
 
 - `Misc/trailer/titles/`: the QVR Feature Title Fusion macro (Pirata One title, Cinzel subtitle, grimy red rule, soft
@@ -4348,7 +4348,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   into the swapchain images, no post-process (-1 ms); the runtime's foveation showed no effect through it.
 - PC: gles_render_test 21/0 (a first run lost the arrays check's images, -1 means; 21/0 again), scenario_check 141/0,
   load_models_test 4/0, dev and LTO builds 0 warnings. Details:
-  QUEST_PLAN.md 6w.
+  QUEST_OPTIMISATIONS.md 6w.
 
 ## MP B13: the join through reordering (selective acks); deathmatch with bots (agent/mp, 2026-11-16)
 
@@ -4615,8 +4615,8 @@ The 1.1 readiness audit's baseline regressions. Both were the tests, not the gam
 - **Every Quest save failed** ("a freed engine string"): `SaveData_KnownString` took arm64's malloc tag in the pointer's
   top byte (Android's heap tagging) for a corrupt pointer. The top byte is now ignored on arm64; x64 unchanged.
   Not yet checked on the headset (offline): `scratch/c4s_check.sh` checks the save and foveation once it is back.
-- PC: dev build 0 warnings, gles_render_test, scenario_check, load_models_test (QUEST_PLAN.md 6x); the Android APK
-  builds. Details: QUEST_PLAN.md 6x.
+- PC: dev build 0 warnings, gles_render_test, scenario_check, load_models_test (QUEST_OPTIMISATIONS.md 6x); the Android APK
+  builds. Details: QUEST_OPTIMISATIONS.md 6x.
 
 ## Quest C4s: the Quest's saves work; foveation no longer crashes; e1m3 was the demo (branch `agent/quest`, 2026-11-16)
 
@@ -4626,7 +4626,7 @@ The 1.1 readiness audit's baseline regressions. Both were the tests, not the gam
   14.7 / 11.1 -> 14.1 / 10.1, demo1 23.6 / 22.0 -> 19.4 / 18.1; GPU hitches' time over budget 36 s -> 13 s.
 - e1m3's 22 ms was `playdemo`'s flat render (no eye passes, nothing submitted to the runtime). e1m3 played holds 72 Hz
   at 0.55 in all 8 places measured (GPU 4.7-11.0 ms). The left eye's extra GPU in fights is not steady (0.3-2.6 ms
-  between parts, none frozen, not decals or particles): not pursued. No code change. Details: QUEST_PLAN.md 6y.
+  between parts, none frozen, not decals or particles): not pursued. No code change. Details: QUEST_OPTIMISATIONS.md 6y.
 
 ## Quest C4t: the world without the lights' loop where none reaches it; demos in the headset (branch `agent/quest`, 2026-11-16)
 
@@ -4639,7 +4639,7 @@ The 1.1 readiness audit's baseline regressions. Both were the tests, not the gam
   16.9 -> 15.1 ms, GPU 15.1 -> 12.4.
 - **Demos (PC too)**: id's demos drew only the flat view in the headset (`hands::update` needed `PRFL_QUAKEVR`); now
   drawn in the eyes. demo1's eye GPU (~21 ms, world 3) is open.
-- PC: dev build 0 warnings, gles_render_test 21/0. Details: QUEST_PLAN.md 6z.
+- PC: dev build 0 warnings, gles_render_test 21/0. Details: QUEST_OPTIMISATIONS.md 6z.
 ## MP B11 part 3, part 1: bots' hands apart; the grab on a bot's gun (agent/mp, 2026-11-16)
 
 - **Bots' hands apart** (FrikBot `bot_setvrfields`): the main hand on the bot's right, the off hand on its left (both
@@ -4707,7 +4707,7 @@ His note: the titles look great, previewing them in DaVinci takes forever.
 - The world-unlit test (`vr_gl_world_unlit`) now ignores a light whose sphere reaches no leaf of the view's PVS (no
   gain at e1m2's start: its torches are in the PVS and the unworn controllers' small lights touch the floor).
 - New debug command `vr_dlights_list` (Debug > Profiling): the live dynamic lights with key, radius and distance.
-- PC: scenario_check PASS, load_models_test 4/0, flat timedemo demo1 runs. Details: QUEST_PLAN.md 6za.
+- PC: scenario_check PASS, load_models_test 4/0, flat timedemo demo1 runs. Details: QUEST_OPTIMISATIONS.md 6za.
 ## MP B11 part 3, part 3: bots walk as players do; a bot's swing parried (agent/mp, 2026-11-16)
 
 - **Bots walk through the players' movement code** (`vr_pmove_bots`, default 1; Debug > Reports): FrikBot's stick is
@@ -4877,7 +4877,7 @@ His timing notes (extra scope):
   lights' loop: ~0.34 ms more at e1m2's start, and most of e1m1's walk unlit. Debug > Profiling has both settings.
 - e1m1's frozen fight: 9 monsters cost ~2.7 ms of GPU and 71 draws at 0.55; the models' plain form saves 3.1 ms.
 - The perf recorder has a `split` column. PC: scenario_check PASS, load_models_test 4/0, gles_render_test 21/0.
-  Details: QUEST_PLAN.md 6zb.
+  Details: QUEST_OPTIMISATIONS.md 6zb.
 
 ## Quest C4w: the monsters' draws batched, the world models' pre-pass off on the Quest, the split's empty lit draws (branch `agent/quest`, 2026-11-16)
 
@@ -4893,7 +4893,7 @@ His timing notes (extra scope):
 - `vr_gl_passes` also lists the frame's alias batches. `vr_rig_lights_world` left at 1 (his call).
 - Headset, e1m1's frozen fight lifted into the unworn headset's downward view (0.55): GPU 4.81 -> 4.00 ms, draws 219 ->
   149 (the models' share 2.2 -> 1.4 ms); e1m2's start 192 -> 180 draws. PC eyes 0.000% over 8 for each switch.
-- PC: dev build 0 warnings; gles_render_test 21/0; load_models_test 4/0; scenario_check PASS (138 run; a first run failed bench_crowd_ad's placement once, the rerun passed). Details: QUEST_PLAN.md 6zc.
+- PC: dev build 0 warnings; gles_render_test 21/0; load_models_test 4/0; scenario_check PASS (138 run; a first run failed bench_crowd_ad's placement once, the rerun passed). Details: QUEST_OPTIMISATIONS.md 6zc.
 
 ## Quest C4x: the gore form of the models' shader; the live fight measured (branch `agent/quest`, 2026-11-16)
 
@@ -4907,7 +4907,7 @@ His timing notes (extra scope):
 - The frozen, lifted fight of C4w was not the session's: the live fight costs the models ~8.5 ms of GPU at the floor
   scale (blood: the whole shader; near monsters filling the view). Scripted session: e1m1 period / GPU 16.1 / 14.5 ->
   14.3 / 10.7 ms (its unlit share moved with the unworn controllers), e1m2 14.0 / 9.6, the demo unchanged.
-- PC: dev build 0 warnings; gles_render_test 21/0; scenario_check PASS; load_models_test 4/0. Details: QUEST_PLAN.md 6zd.
+- PC: dev build 0 warnings; gles_render_test 21/0; scenario_check PASS; load_models_test 4/0. Details: QUEST_OPTIMISATIONS.md 6zd.
 
 ## Quest C4y: the live fight split; the skin form; the models' vertex light measured and left off (branch `agent/quest`, 2026-11-16)
 
@@ -4920,7 +4920,7 @@ His timing notes (extra scope):
   The live fight drifts too much to bisect; `scratch/c4y_frozen.sh` freezes it once the monsters are close (stable to
   0.1 ms). A program remake alone moves a frozen scene by up to 0.6 ms: switches that rebuild shaders need consistent rounds.
 - SpaceWarp: `XR_FB_space_warp` is offered by the runtime; feasible (motion and depth swapchains, a motion pass), not done.
-- PC: dev and LTO builds 0 warnings; gles_render_test 21/0; scenario_check PASS; load_models_test 4/0. Details: QUEST_PLAN.md 6ze.
+- PC: dev and LTO builds 0 warnings; gles_render_test 21/0; scenario_check PASS; load_models_test 4/0. Details: QUEST_OPTIMISATIONS.md 6ze.
 ## MP B10v part 2: the Voice Chat page, a Push-to-Talk key (agent/mp, 2026-11-16)
 
 - **VR Settings > HUD, Haptics and Sound > Voice Chat** (`vr_menu_voicechat.inc`; also from Debug > Reports, whose Voice
@@ -5229,7 +5229,7 @@ His request: bake all 27 title wordings (9 sections x 3) to pick from.
 
 - `origin/next` (1.1.0) merged into `agent/quest` without conflicts; the VR APK rebuilt (0 warnings, `check_apk.sh` 18/0,
   20.8 MB). A self-contained package for a Linux laptop: the APK, the game folder as one tar (395 MB, no id data) and a
-  README with the adb commands (install, paks, data, launch, logcat, crash files). Details: QUEST_PLAN.md 6zf.
+  README with the adb commands (install, paks, data, launch, logcat, crash files). Details: QUEST_OPTIMISATIONS.md 6zf.
 - PC: dev build 0 warnings (QC 0); gles_render_test 21/0; scenario_check PASS (136 run, 0 failed); load_models_test 4/0.
 ## MP B15: in and out of a coop game in progress (agent/mp, 2026-11-17)
 
@@ -5661,7 +5661,7 @@ His Quest 3 report: after an install and a new data push, minutes of Meta's thre
 ## questsync: the Quest's slow frames after the first launch (branch agent/quest, 2026-11-17)
 
 - His Quest 3: the first launch after the 1.1.0 package smooth, later ones 19/72 with CPU and GPU mostly idle; a launch
-  with `+exec default.cfg +vr_quest_preset 0` smooth: a value in his saved config (QUEST_PLAN.md 6zg; which one: open).
+  with `+exec default.cfg +vr_quest_preset 0` smooth: a value in his saved config (QUEST_OPTIMISATIONS.md 6zg; which one: open).
 - New: `vr_gl_sync_count N` / `vr_gl_sync_report` (GL calls that make the CPU wait, per frame; PC ES path 1.00, the
   frame fence, with any settings: not a GL sync); `vr_quest_check` at each Android start (the differing Quest rows
   logged; MSAA and bloom set back, `vr_quest_guard`); the program cache's miss reason in the start-up trace; the
@@ -5670,7 +5670,7 @@ His Quest 3 report: after an install and a new data push, minutes of Meta's thre
 ## questN: the safe-mode loop and the shader recompiles (branch agent/quest, 2026-11-17)
 
 - His adb findings: the 19 fps was automatic GL safe mode after a start stopped during a long shader compile; the dots
-  were full recompiles per shader-set change (QUEST_PLAN.md 6zh).
+  were full recompiles per shader-set change (QUEST_OPTIMISATIONS.md 6zh).
 - Automatic safe mode now needs a crash (the handler writes `== crashed` to gl_startup.log) or a death within 20 s of
   the shaders; a start stopped in a compile, after a slow one or after living on is not counted, and the log says so.
   Under OpenGL ES safe mode keeps persistent mapped buffers. `vr_glsafe_judge_test` (Debug > Tests) 10/0.
@@ -5686,7 +5686,7 @@ His Quest 3 report: after an install and a new data push, minutes of Meta's thre
 ## questshaders: the game boots with a progress panel while the shaders compile (branch agent/quest, 2026-11-18)
 
 - Why so long: ~145 programs a set, 15.8 MB of GLSL (über-shaders, ~109 KB each); Adreno ~0.35-0.5 s a program; the
-  program cache makes later starts fast (QUEST_PLAN.md 6zi).
+  program cache makes later starts fast (QUEST_OPTIMISATIONS.md 6zi).
 - Under the ES profile (the Quest, `-glescompat`) the set is queued (`GL_CreateShadersAsync`) and made frame by frame
   (`GL_ShadersPump`: 8 ms of submits, the driver's parallel compile polled with `GL_COMPLETION_STATUS_KHR`, never
   waited for; one at a time without it). Meanwhile each frame shows the loading panel (`vr/vr_shaderload.cpp`: "Compiling
@@ -6491,7 +6491,7 @@ holsters were right. Now:
 
 - Boots on the Quest 3 (adb, unworn): one shader set per start from the program cache (~1 s), e1m1 in 5-7 s, no app
   errors in logcat; both eyes correct with next's dynamic resolution (0.65 drawn inside 0.90 targets), foveation and
-  `vr_xr_direct`. Details, numbers and the per-map table: QUEST_PLAN.md 6zk.
+  `vr_xr_direct`. Details, numbers and the per-map table: QUEST_OPTIMISATIONS.md 6zk.
 - Fixed: `vr_quest_check` (and the first run's `vr_quest_preset 0`) now runs after the configs and before the command
   line's +commands (`cmd_before_stuffcmds`, cmd.c; it ran after a +exec'd file's waits). Foveation's focal point and
   fall-off follow the part dynamic resolution draws (vr_stereo.cpp `foveateEye`). PC unaffected (Android only / QCOM).
@@ -6563,7 +6563,7 @@ modified or bundled: nothing of it is run, copied or shipped; its maps play by A
 
 ## Splitscreen in flat mode, phase 0: survey and design (split, 2026-11-20, `agent/split`)
 
-- [SPLITSCREEN.md](SPLITSCREEN.md): the survey (among the open engines only FTEQW has splitscreen; Ironwail, QSS,
+- [SPLITSCREEN.md](../SPLITSCREEN.md): the survey (among the open engines only FTEQW has splitscreen; Ironwail, QSS,
   vkQuake and DarkPlaces have none, QSS stubbed it out), the per-player state a second local player needs (~2,800
   file-scope variables in `Quake/vr`, 700-900 of them a player's), the options with effort, the phased plan and the
   questions for him. Recommended: seat processes (one game per seat over 127.0.0.1, shown as tiles of one screen),
@@ -7581,7 +7581,7 @@ Branch `agent/reliefs`. His choice of 2026-11-21: PBRify's CC0 models as ONNX, r
   `com.meta.permission.FOCUSED_BODY_TRACKING` and the optional `com.oculus.software.body_tracking` feature;
   `vr_bodytrack_xr.cpp` asks for the grant on its own thread (Android only) before making the tracker. The headset
   (unworn) now makes the full-body tracker. PC unchanged.
-- The world's GPU cost and the culling audit: QUEST_PLAN.md 6zl (PVS, frustum, backface and the visibility mask work;
+- The world's GPU cost and the culling audit: QUEST_OPTIMISATIONS.md 6zl (PVS, frustum, backface and the visibility mask work;
   PBR costs nothing measurable; dynamic resolution sat at its floor in 86% of his e1m1 frames; the recorder's
   world_brush is the eye's whole main pass on a tiler).
 
@@ -7590,7 +7590,7 @@ Branch `agent/reliefs`. His choice of 2026-11-21: PBRify's CC0 models as ONNX, r
 - His 17:24 session by stretch (his console log dates the switches, cumulative): body off is the clearest gain (the
   spawn view's main pass -1.0 ms; GPU over budget 15% -> 6% over the stretch); the lights on the walls cost ~1.5-2 ms
   where they reach; the rig's lights alone nothing. Body tracking: the tracker was made while worn; the log can't tell
-  whether the elbows were tracked. QUEST_PLAN.md 6zm.
+  whether the elbows were tracked. QUEST_OPTIMISATIONS.md 6zm.
 - `vr_gl_world_dlmap` (default 0; Debug > Profiling and Memory, `vr_gl_world_dlmap_info`): the ES profile's dynamic
   lights added into the lightmap on the CPU once a frame and the world drawn without the lights' loop
   (`vr/vr_dlightmap.cpp`, hooked in `VR_WorldLightsCheck`). PC unchanged. Not yet measured on the headset (it was in the
@@ -8056,7 +8056,7 @@ softlock in kellbase1 at (-8, -959.8, 664.1).
   tiler's timers measure the whole binned pass). PC: 0.07 ms a pass, the eyes on/off within 0.02 ms.
 - **Inside its shader** (pitch 70, 0.7, `vr_gles_define` early-return probes): texture 0.6, look (skin tone, wounds,
   dents) 0.15, **light ~4 ms** (per-pixel dynamic lights on models 1.85 with his `vr_dlight_models 1`: the rig's two
-  lights reach every body pixel; the own light's ambient and bumps 0.9), tail 0.85. Details: QUEST_PLAN.md 6zo.
+  lights reach every body pixel; the own light's ambient and bumps 0.9), tail 0.85. Details: QUEST_OPTIMISATIONS.md 6zo.
 - **`vr_debug_head_pose`** (new, 0; Debug > Profiling and Memory > Pose the Head, with `vr_debug_head_pitch` 0 and
   `vr_debug_hands_front` 0; OpenXR only): the rendered head set level at the pitch, 1.65 m high, the hands in front at
   the waist; the layers keep the runtime's poses. An unworn headset draws a worn view (`scratch/c5d_ab.sh`).
@@ -8071,7 +8071,7 @@ softlock in kellbase1 at (-8, -959.8, 664.1).
   vertex light), only with no dynamic occlusion and no shadowed lights. The look holds (PC `-glescompat` 0.5% of
   pixels over 8 levels; Quest eyeshots at pitch 35 and 70 alike).
 - **Slower on the Quest 3** (posed head, 0.7, span): pitch 35 8.09 -> 11.24 ms (body off 7.35), pitch 70 13.31 -> 16.80
-  (off 6.68): the vertex shader's loop over every light, per bin. So 0, a probe. QUEST_PLAN.md 6zp has the next road
+  (off 6.68): the vertex shader's loop over every light, per bin. So 0, a probe. QUEST_OPTIMISATIONS.md 6zp has the next road
   (the dynamic lights compiled out of the body's form, Quake's flat add on the CPU).
 - The perf trace's forms list names it ("body"); the batches' form is printed by `vr_gl_passes`.
 
@@ -8354,7 +8354,7 @@ hitscan's always did.
   view, and each of its pixels runs the models' whole shader (~3-4 ns a pixel on the Quest 3, the world ~1-2; its light
   ~4 of ~5 ms at pitch 70). Already in place, so not the cause: drawn before the world (`vr_alias_player_first`) with a
   depth pre-pass (no overdraw inside it); fixed foveation does not reach it (`vr_xr_foveation` 0 and guarded, and the
-  runtime foveates only the swapchain images, not our scene targets). QUEST_PLAN.md 6zq.
+  runtime foveates only the swapchain images, not our scene targets). QUEST_OPTIMISATIONS.md 6zq.
 - **`vr_gl_alias_body 2`** (Debug > Tunables > "Body Lighting (Quest)" > "Quake's Way"; ES only; default 0 until timed):
   the body's dynamic lights added to its light on the CPU once a frame (`r_alias.c` `R_AliasLightFinishBody`, each as
   the per-pixel loop gives its origin: `VR_DlightFlatLit`), its form with only the ambient cube at its vertices
@@ -11590,7 +11590,7 @@ Checklist 223 -> 157 lines; no scene retired; details in CHECKLIST_REORG.md, "fo
   `vr_debug_head_pose` 1, the new launch flag `-vr-unattended`, a timedemo, `vr_fixed_frames` 1 (every run.sh run). Logged
   with the reason in qvr_openxr.txt and the console ("VR: the headset was taken off, ignored (...)": logcat on the Quest).
   Players keep `vr_xr_user_presence` 1 as it was; no archived setting is touched.
-- **Quest scripts**: none are kept in the repo (the qp_* ones live in agents' scratch); QUEST_PLAN.md now says every
+- **Quest scripts**: none are kept in the repo (the qp_* ones live in agents' scratch); QUEST_OPTIMISATIONS.md now says every
   unmanned launch passes `-noconfigwrite -vr-unattended`.
 - **Tests**: xr_runtime_test.sh section 11: the paused run is a player's session now (`vr_fixed_frames 0`); new runs, an
   unworn fake headset under a scripted run (fixed frames) and under `-vr-unattended` (`vr_fixed_frames 0`), play on and
@@ -11711,7 +11711,7 @@ replaced the rest is docs/vr-port/LAUNCH_FLAGS.md (every new flag gets a row the
   `VR_Unattended()` in vr_api.h). `-vrmock`, `-vr-hide-mirror` and `-vr-unattended` still work until 1.3: each prints
   "note: <old> is deprecated (removed in 1.3): use <new>" at start-up (vr_main.cpp `noteDeprecatedFlags`).
 - **Docs**: INSTALL.md troubleshooting has a `-glsafe` row; INSTALLER.md, MOTIONS.md, MP_PLAN.md, QUEST_OPTIMISATIONS.md,
-  QUEST_PLAN.md (the unmanned launches' `-unattended`) and CREDITS.md say the new names. Older rounds and QUEST_PLAN's
+  QUEST_OPTIMISATIONS.md (the unmanned launches' `-unattended`) and CREDITS.md say the new names. Older rounds and QUEST_PLAN's
   history keep the old ones.
 - **Kit**: linux_inside.sh, linux_wsl.sh and brief_questhead.md still say the old names (they work): the patch is
   qvr-kit/scratch/flagcleanup_kit.patch.

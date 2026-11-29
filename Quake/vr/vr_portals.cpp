@@ -203,7 +203,7 @@ void finish(Side& sd, qmodel_t* m, glm::vec3 dest, float destYaw)
 // Quake's teleport of monsters): the crossing comes out of that gate's face, not out of the open air in front of it. Else
 // the player popped out 48 units past the gate he seemed to walk out of, the view through showed the room from there,
 // and the exit plane (reverseSide) stood in the middle of the room: a prop or a held object straddling it there was cut
-// and drawn again back at the entrance, and Box3D dropped its contacts behind that plane (ROUND21.md, "Teleporters: exits
+// and drawn again back at the entrance, and Box3D dropped its contacts behind that plane (archive/ROUND21.md, "Teleporters: exits
 // on their gates"). `to` is moved so that the carried aperture is that gate's (its middle onto that gate's middle: a
 // sill's height too, which the destination marker on the floor left out).
 // A side's aperture's two extents in its plane (a wall's: its width along the wall and its height; a floor's: its sides,

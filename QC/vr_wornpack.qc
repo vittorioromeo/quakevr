@@ -1,4 +1,4 @@
-// vr_wornpack.qc -- worn backpacks (ROUND23.md, "Worn backpacks"; his rule of 2026-11-02): an armed grunt, knight or death
+// vr_wornpack.qc -- worn backpacks (archive/ROUND23.md, "Worn backpacks"; his rule of 2026-11-02): an armed grunt, knight or death
 // knight that carries a ranged weapon as it spawns wears the backpack (progs/backpack.mdl on its back, as its model is drawn:
 // the engine's agarmor::packWhere), and as a ragdoll the pack is a box on its chest part that weighs, collides and is held
 // with it (vr_box3d_wornpack.cpp). Melee-only and unarmed ones wear none and drop none (VR_WP_Packless); the rule is read
@@ -79,7 +79,7 @@ float(entity pk, entity g) VR_WP_Place =
         return FALSE;
     }
     pk.angles = limbpiece(g, 0, 31);
-    pk.origin = o; // (linked once, by setsize below: setorigin's link as well cost a second one each frame, PERF_1102.md)
+    pk.origin = o; // (linked once, by setsize below: setorigin's link as well cost a second one each frame, archive/PERF_1102.md)
     vector mid = limbpiece(g, 0, 32) - o;
     vector ext = limbpiece(g, 0, 33); // (the level box round its model's box as it is turned)
     if(ext == '0 0 0')

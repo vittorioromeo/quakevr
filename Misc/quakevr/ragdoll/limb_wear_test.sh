@@ -1,6 +1,6 @@
 #!/bin/bash
 # limb_wear_test.sh <agent>: a ragdolled corpse's head and limbs have their own health against every weapon
-# (vr_limbs.qc VR_Limb_CorpseWear; ROUND22.md, "Corpse limbs: any weapon wears them off"). With the pop chances 0, each
+# (vr_limbs.qc VR_Limb_CorpseWear; archive/ROUND22.md, "Corpse limbs: any weapon wears them off"). With the pop chances 0, each
 # weapon's repeated hits at a corpse's limb take it off (vr_limb_test 30 shotgun, 31 super shotgun, 32 lightning,
 # 33 nails, 34 rifle lasers, 35 AD projectile pellets, 36 axe blows), its whole-body health untouched; 37 shotgun blasts
 # at the torso gib it; 38 shotgun blasts at the head pop it. Then the worn damage persists through a save/load (vr_limb_test 28, 29). Any FAIL or a missing

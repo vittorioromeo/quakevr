@@ -1,4 +1,4 @@
-// vr_animsmooth.cpp -- smoother monster animations (r_lerpmodels 3; ROUND22.md, "Smoother animations"), drawn by the
+// vr_animsmooth.cpp -- smoother monster animations (r_lerpmodels 3; archive/ROUND22.md, "Smoother animations"), drawn by the
 // client only: the server's frames, their times and every gameplay test stay as they are.
 //
 // Quake's frame lerp (r_lerpmodels 1, FitzQuake's) moves each vertex in a straight line from the last pose to the new one

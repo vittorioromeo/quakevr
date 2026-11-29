@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // ----------------------------------------------------------------------------
-// vr_footstep_test.qc (ROUND23.md, "Enemy footsteps"; vr_footstep_test 1, vr_footsteps.cpp's vr_footstep_report):
+// vr_footstep_test.qc (archive/ROUND23.md, "Enemy footsteps"; vr_footstep_test 1, vr_footsteps.cpp's vr_footstep_report):
 //
 // Each biped in turn, made by its own spawn function ahead of you, walks towards a far place on its own (ai_walk, you
 // unseen: FL_NOTARGET) for its phase, then runs there (ai_run after a hidden enemy under the floor: no sight of it, no

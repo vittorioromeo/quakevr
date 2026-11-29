@@ -92,7 +92,7 @@ that ships in 1.1.1.
 
 Quake VR's multiplayer, rebuilt for VR: play the campaigns together or against each other with your real hands,
 weapons, bodies and voices. It is a **beta**: tested on every build, but with little play over the internet yet.
-The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
+The guide: [MULTIPLAYER.md](../MULTIPLAYER.md).
 
 - **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs this version of Quake VR.
 - **Join by room code**: the host's Host Game page shows a 6-letter room code (C copies it); the others type it at

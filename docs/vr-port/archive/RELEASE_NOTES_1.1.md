@@ -1,6 +1,6 @@
 **Quake VR: UNLEASHED 1.1.0**: the biggest update since 1.0. Enemies now fight back with real weapons, stagger and scramble as active ragdolls, and wear armour you can shoot off; Arcane Dimensions and a new Survival Arena join the campaigns; and the whole game can now be played on a flat screen with mouse and keyboard. Everything from the four 1.1 betas is in, plus a lot since beta 4. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
-**The full patch notes** (every change and fix since 1.0, by area): [PATCH_NOTES_1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.1.md).
+**The full patch notes** (every change and fix since 1.0, by area): [PATCH_NOTES_1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/archive/PATCH_NOTES_1.1.md).
 
 ## Release candidate: please test
 
@@ -134,4 +134,4 @@ These are in the build for testing. Expect bugs, and expect their balance and se
 ## Notes
 
 - Your settings carry over: configs from 1.0.x and the 1.1 betas are migrated on first start. Settings you left at an old default move to the new one, and values you changed stay yours. Armed humanoid replacements are now on even if a beta config had them off at the old default.
-- Every change and fix since 1.0: [PATCH_NOTES_1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.1.md). Developer notes: `docs/vr-port/ROUND22.md` to `ROUND25.md` in the repository.
+- Every change and fix since 1.0: [PATCH_NOTES_1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/archive/PATCH_NOTES_1.1.md). Developer notes: `docs/vr-port/archive/ROUND22.md` to `ROUND25.md` in the repository.

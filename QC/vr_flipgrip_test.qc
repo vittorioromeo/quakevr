@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_flipgrip_test.qc -- the flip grip (ROUND25.md, "flipgrip"; his notes 2026-11-14): a sword's or dagger's grip, upright or
+// vr_flipgrip_test.qc -- the flip grip (archive/ROUND25.md, "flipgrip"; his notes 2026-11-14): a sword's or dagger's grip, upright or
 // reversed (blade down), kept or chosen by the blade's way through every way out of and into a hand. `vr_embed_test 44` (map
 // vrtesthall, god, notarget), by the embedded blades' and the reverse grip's test machinery (vr_embed_test.qc, vr_revgrip_test.qc),
 // the mock hands:

@@ -178,7 +178,7 @@ namespace
 // Lying in water, slime or lava (NOTES.md vrstart_2026-10-09_17-55-49: a knockdown floating in deep water never got up;
 // one over the bottom stood on it, under water, and drowned): a floor anywhere under the place, with its eyes out of
 // the liquid there, reached over the body (from up to 96 units over it: out over a pool's edge or onto a quay), out to
-// `range` (a get-up's: where it stands up, near the body; ROUND22.md, "Carried into water: no snap back") or, `range` 0
+// `range` (a get-up's: where it stands up, near the body; archive/ROUND22.md, "Carried into water: no snap back") or, `range` 0
 // (a swimmer's goal: livingSwim), vr_knockdown_water_search: shallow water's bottom or the bank (a get-up searching that
 // far stood up on the bank it had been carried from, 190 units off). `anywhere` (QC: no such place for a while): the box
 // clear at the body or around it, floor or none (it stands up in the liquid, a walking monster again, and sinks).
@@ -308,7 +308,7 @@ namespace
     trace_t down = point(eye, eye - glm::vec3{0.f, 0.f, 128.f}, ent);
     const float floorZ = down.fraction < 1.f ? down.endpos[2] : from.z - 24.f;
     const float height = eye.z;
-    // A slope up to vr_knockdown_getup_slope is floor to stand on (ROUND22.md, "Knocked down on a slope": enforcers slid
+    // A slope up to vr_knockdown_getup_slope is floor to stand on (archive/ROUND22.md, "Knocked down on a slope": enforcers slid
     // down a ramp and never got up: the box over the point met the slope, no room anywhere). Steeper: none (it slides on;
     // the QC's forced get-up, vr_knockdown_getup_force, stands it up anywhere at last).
     const float steepest = glm::radians(za::clamp(vr_knockdown_getup_slope.value, 0.f, 60.f));
@@ -418,7 +418,7 @@ bool ragdollKnockdown(edict_t* ent)
 namespace
 {
 // ---- Active staggers, falls and get-ups (vr_ragdoll_active_stagger, vr_ragdoll_active_getup; vr_ragactive.hpp;
-// ROUND22.md, "Active ragdolls: stagger, judo, get-up") ----
+// archive/ROUND22.md, "Active ragdolls: stagger, judo, get-up") ----
 // A living monster of the active classes (activeClasses): a shove makes it stagger as a pinned ragdoll (ragdollStagger;
 // QC VR_Knockdown_Try) that falls (a knockdown) or recovers (ragdollStaggered: handed back to the animated monster where
 // it stands, its AI on); going down (a stagger's fall, a shove's knockdown, a throw) its arms brace (startFall); getting
@@ -701,7 +701,7 @@ bool ragdollDrowning(edict_t* ent)
     return true;
 }
 
-// (ROUND22.md, "A snapped neck flops")
+// (archive/ROUND22.md, "A snapped neck flops")
 bool ragdollNeckSnapped(edict_t* ent)
 {
     RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
@@ -1523,7 +1523,7 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
     {
         return 0;
     }
-    // Carried in a liquid by a player's hand (ROUND22.md, "Carried into water: no snap back"): it swims in his grip and
+    // Carried in a liquid by a player's hand (archive/ROUND22.md, "Carried into water: no snap back"): it swims in his grip and
     // stays down until let go of (then it paddles to where it can stand, as one shoved in, the QC's give-up in a liquid
     // timed from then: -1, asked again).
     if(!r->active.rise.on && liquidAt(world->toU(b3Body_GetPosition(r->body[0]))))

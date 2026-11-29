@@ -2440,7 +2440,7 @@ static void Host_Restart_f (void)
 		return;
 
 	// QVR: a restart queued before an autoload's load (Host_AutoLoad runs the commands ahead of it first) is the same
-	// dead player's request: each would load the save again, one after another (ROUND22.md, "Respawn loaded the map
+	// dead player's request: each would load the save again, one after another (archive/ROUND22.md, "Respawn loaded the map
 	// several times")
 	if (sv.autoloading)
 		return;
@@ -3477,7 +3477,7 @@ A signon reply (prespawn, spawn, begin) read while this level's svc_serverinfo i
 sent yet: SV_SendServerinfo, SV_SendClientMessages) answers the level before. A changelevel in the frames of the
 client's signon (`map e1m1; wait3; changelevel e1m2`) found its "begin" queued, the new level took it, the client was
 sent datagrams before it had the new serverinfo, and its cleared state read them as "Illegible server message 39"
-(svc_quakevr; ROUND24.md, "The changelevel error"). Ignored: the new serverinfo starts the client's signon again.
+(svc_quakevr; archive/ROUND24.md, "The changelevel error"). Ignored: the new serverinfo starts the client's signon again.
 ==================
 */
 static qboolean SV_SignonReplyStale (const char *cmd)

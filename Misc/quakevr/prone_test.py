@@ -1,4 +1,4 @@
-"""prone_test.py <agent> -- lying down and crawling (vr_prone; vr_hull.cpp updateCrouch, vr_avatar_pitch.cpp; ROUND24.md,
+"""prone_test.py <agent> -- lying down and crawling (vr_prone; vr_hull.cpp updateCrouch, vr_avatar_pitch.cpp; archive/ROUND24.md,
 "Lying down and crawling" and "A lower box for lying down") in the game, with the mock headset (the head put at 0.4 m:
 eyes 14.6 units over the feet) and then flat-screen (-flatscreenmode: vr_prone_toggle, the prone key's toggle), the same
 server and body code. In vrteleporters' crouching room (teleporters/crouch_test.sh's places: the 40-high tunnel east of

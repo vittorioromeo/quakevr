@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""checklist_fold_check.py <agent> -- the Checklist's folding sections (ROUND23.md, "Checklist: folding sections"),
+"""checklist_fold_check.py <agent> -- the Checklist's folding sections (archive/ROUND23.md, "Checklist: folding sections"),
 and its tag filter (ROUND26.md, "cltags": runs 3 and 4), headless, in runs of the agent's build:
   run 1: every section's total matches quakevr/checklist.txt and its open count the items' marks (CLSEC, CLITEM);
          section A folded: the Checklist page (vr_menu_dump) still shows its header and fold row, none of its items;

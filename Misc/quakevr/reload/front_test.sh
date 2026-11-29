@@ -34,7 +34,7 @@ TIP="vr_mock_hand main 0.25 1.1 -0.3 50 0 0;wait5"
 LPORT="vr_mock_hand_to main lport 6;wait5;vr_mock_hand_to main lport 6;wait10;vr_mock_hand_to main lport;wait5;vr_mock_hand_to main lport;wait20"
 
 # (The round's hold and the muzzle's angle the checks were made with, not the author's shipped since config 109: 40.5
-# degrees, the round tipped 45: ROUND21.md. HP: another Round In Hand Pitch.)
+# degrees, the round tipped 45: archive/ROUND21.md. HP: another Round In Hand Pitch.)
 # The off hand holding the launcher (impulse $1) at pose $2 (pitch yaw roll; 140 0 0: its muzzle up 70 degrees ahead),
 # emptied into the reserve, the main hand empty.
 setup() {

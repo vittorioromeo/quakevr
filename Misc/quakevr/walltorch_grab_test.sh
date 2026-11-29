@@ -1,7 +1,7 @@
 #!/bin/bash
 # walltorch_grab_test.sh <agent> ["<extra commands>"] -- a hand reaching a torch on its wall (vrfiringrange's middle torch,
 # -590 -760 75, on the prop wall whose face is x -599) from several directions, to several places on and about it, the
-# grip pressed at several times (ROUND21.md, "Wall torches: a grip on the way takes it"). Each reach: the hand moves 12
+# grip pressed at several times (archive/ROUND21.md, "Wall torches: a grip on the way takes it"). Each reach: the hand moves 12
 # units in 1-unit steps (2 frames each) and stays, the grip pressed at step k (0: as the reach starts, about 0.33 s before
 # the hand gets there; 6: halfway; 12: on arrival; 15: after), held 12 frames, let go, the hand back out. A grip takes the
 # torch off its wall at once (47ff1eb5c), so each reach starts on a freshly loaded map. Prints how many reaches took

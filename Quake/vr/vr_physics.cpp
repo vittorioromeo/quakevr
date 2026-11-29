@@ -493,7 +493,7 @@ struct TouchProvider
     // from the fist's lowest over the floor. Not in the air: a force grab's catch takes it by its own handtouch, and a
     // weapon flying at the hand is caught by the fist on it.
     // In the air (tossed up to re-grip it, flipped, spinning): vr_weapon_catch_handle_leniency at its handle, a trick
-    // catch's (ROUND22.md, "Mid-air catches": the closing fist missed a falling axe's handle by a few centimetres).
+    // catch's (archive/ROUND22.md, "Mid-air catches": the closing fist missed a falling axe's handle by a few centimetres).
     // Not one a force grab pulls (QC fg_state 1): its catch is its own (vr_forcegrab_catch_radius).
     const float m2u = units::metresToUnits();
     fromHandle = fromHandle >= 0.f ? fromHandle : weaponHandleDistance(target, player, which);
@@ -776,7 +776,7 @@ void handTouches(edict_t* ent)
 // Weapons poking things: the gun from each hand to its muzzle, using the networked hand
 // and muzzle positions (so it works for every client, not just a listen server's).
 // A hand's muzzle is never farther from it than this (metres): no weapon is that long. A line longer is not a weapon's
-// (a client's muzzle left where the hand was before a map load or a teleport: ROUND21.md, "A far button pressed at a map
+// (a client's muzzle left where the hand was before a map load or a teleport: archive/ROUND21.md, "A far button pressed at a map
 // load"; the client carries it with the hand now, vr_client.cpp handMuzzle), and touches nothing.
 constexpr float weaponLineMaxMetres = 4.f;
 
@@ -1362,7 +1362,7 @@ extern "C" void VR_ClientRoomscaleMove(edict_t* ent)
     // With no room-scale move, through a teleporter the move just made took the torso into, now (with one, after it,
     // below): the tick's message then sends him carried, never past the gate's plane and not yet carried (the client's
     // eye already through it while the server's PVS was the source room's: the room seen lost its doors and floors for
-    // a frame; ROUND21.md, "A frame seen through after a teleporter").
+    // a frame; archive/ROUND21.md, "A frame seen through after a teleporter").
     const VrMove* vrMove = server::clientMove(ent);
     if(!vrMove)
     {
@@ -1608,7 +1608,7 @@ extern "C" int VR_TouchLinks(edict_t* ent)
     // relink, hence the copy).
     const bool client = isClient(ent);
 #ifdef QVR_TRACY
-    // A player's (a few a tick): the touches round his body and hands, zoned (the C6 hitches: ROUND22.md).
+    // A player's (a few a tick): the touches round his body and hands, zoned (the C6 hitches: archive/ROUND22.md).
     const vr_tracy_loc* const zone = client ? &touchLinksZone : nullptr;
     if(zone) VR_TracyBeginLoc(zone);
 #endif

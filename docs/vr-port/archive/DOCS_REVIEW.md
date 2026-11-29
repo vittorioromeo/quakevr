@@ -4,7 +4,7 @@ Every document in the repository was checked against the code on `vr-ironwail` a
 last change, and its claims (cvar names and defaults against `vr_cvars.inc` and `vr_defaults.cfg`, commands, file
 paths, menu paths against a `menu_vr dump` of the running game, build and test workflows), plus broken links,
 contradictions and duplication. Small factual fixes were made directly (branch `agent/docsreview`, one commit per
-group of docs); what needs a decision or a larger rewrite is listed below. [docs/README.md](../README.md) is the
+group of docs); what needs a decision or a larger rewrite is listed below. [docs/README.md](../../README.md) is the
 new index of every document.
 
 **Follow-up (2026-10-06, the author's answers):** every archive and delete candidate below was removed (one `git rm`;

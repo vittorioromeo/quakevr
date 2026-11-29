@@ -1,4 +1,4 @@
-// vr_agbody.hpp -- armed humanoids' body proxies (ROUND22.md, "Armed humanoids in motion: the glitch finder and a
+// vr_agbody.hpp -- armed humanoids' body proxies (archive/ROUND22.md, "Armed humanoids in motion: the glitch finder and a
 // robust solve"): the torso, the pelvis and the head of an armed rig as ellipsoidal capsules (each fitted once a model
 // to its bone's vertices in the rig's rest pose), posed each frame on the bones as drawn. The arms' solve (vr_agarms.cpp)
 // keeps its hands and elbows out of them; the glitch finder (vr_agglitch.cpp) measures how far they go in.
@@ -70,7 +70,7 @@ float segmentDepth(const Posed& q, const glm::vec3& p0, const glm::vec3& p1, int
 // vr_agarms_info: the proxies fitted so far.
 void print();
 
-// The procedural upper body (vr_agrunt_upper; ROUND22.md, "Armed humanoids in motion"): the chest held on the pelvis as
+// The procedural upper body (vr_agrunt_upper; archive/ROUND22.md, "Armed humanoids in motion"): the chest held on the pelvis as
 // the rest pose has it (the frames' own chest and shoulder motion in their shots, reloads, pains and runs, which the posed
 // arms don't follow, taken out; the legs and hips still the frames'), breathing, eased in and out (`keepFrames`: the
 // frames' chest, a pickup's crouch). Once a frame for entity `ent` on `posed` (its bones as the frames draw them): the

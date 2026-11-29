@@ -1046,7 +1046,7 @@ template <typename Codes>
     return -1;
 }
 
-// Spawn > Monsters > Armed Humanoid (ROUND22.md, "Armed monsters: the toolgun's spawn page"): an armed monster made to
+// Spawn > Monsters > Armed Humanoid (archive/ROUND22.md, "Armed monsters: the toolgun's spawn page"): an armed monster made to
 // order: its kind (every row of the armed monsters' table: QC vr_armedmon.qc), its right hand's weapon (any its row
 // holds, one from the pool at random, or none), its left hand's (none, or a one-handed weapon with a one-handed one in
 // the right: dual wielding). Each choice is the spawn tool's at once (its ghost holds them); the pictures under them,

@@ -1,5 +1,5 @@
 // vr_agarmor_bridge.cpp -- the elbows' and the knees' leather, made each frame the body is drawn (vr_agarmor_internal.hpp,
-// Bridge; ROUND24.md, "Leather bridge at elbows and knees"). vr_agarmor.cpp sets each joint's bridge up as a shell is made
+// Bridge; archive/ROUND24.md, "Leather bridge at elbows and knees"). vr_agarmor.cpp sets each joint's bridge up as a shell is made
 // (bridgesOf: its two end rings, skinned as the plates' feet there or the skin's, and the skin between) and draws it as an
 // entity of its own (relink, bonePoses); here it is posed: a tube along a Hermite curve from the upper part's last row to the
 // lower part's first, each ring turned with the curve, its corners lerped from the one row's to the other's, its bellows
@@ -337,7 +337,7 @@ bool evalBridge(const Shell& s, int j, const float* bones, int have, bool upperW
     // (each middle ring turned only part way from its slerped frame onto the curve's tangent: turned fully, a short sheared tube
     // (the rows offset across the limb, the curve an S) tilted its rings by more than their spacing allows, they cut through
     // each other and the cells between faced in: holes in every elbow and knee with the limb straight, worst the enforcer's
-    // (his notes, 2026-11-09; ROUND24.md, "Elbow leather at rest"). Not at all: the enforcer's and the knight's elbows bent
+    // (his notes, 2026-11-09; archive/ROUND24.md, "Elbow leather at rest"). Not at all: the enforcer's and the knight's elbows bent
     // folded in more than before; bridgeTangentTurn is the share that does neither. And none with the limb straight: the axes
     // parallel, the rings evenly spaced, the rows' shapes lerped, each column then runs forward wherever its rows do not
     // cross; turned, the S's tilt drew the grunt's and the knees' columns back, 2026-11-10)
@@ -784,7 +784,7 @@ bool makeBridgeModel(qmodel_t* mod, const Shell& s, const aliashdr_t* kh)
         mod->mins[i] = mod->ymins[i] = mod->rmins[i] = -128.f;
         mod->maxs[i] = mod->ymaxs[i] = mod->rmaxs[i] = 128.f;
     }
-    Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (ROUND25.md, "nohunk")
+    Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
     Con_DPrintf("agarmor: %s made (%d vertices, %d triangles)\n", mod->name, numVerts, numIndexes / 3);
     return true;
 }
@@ -1219,7 +1219,7 @@ void restCheck(const char* model, const Shell& s, const rig2::Rig& rig, const Ch
             model, pieceNames[br.lower], straight ? "straight" : "bind", static_cast<double>(pose.a[hinge].x), in, last * bridgeCols, map, inCrossed, static_cast<double>(rowGap), outside,
             tested, underRows, static_cast<double>(worst), static_cast<double>(worstAt), last, static_cast<double>(thin), static_cast<double>(twist));
         // (straight, his holes: a verdict on the cells (none turned in outside the rows' lap; the leather is drawn from both
-        // sides, VR_AliasTwoSided, but a cell turned in shows its back); the skin and the bind pose a measure: ROUND24.md,
+        // sides, VR_AliasTwoSided, but a cell turned in shows its back); the skin and the bind pose a measure: archive/ROUND24.md,
         // "Elbow leather, part 3")
         if(straight)
         {
@@ -1374,7 +1374,7 @@ void sweepCheck(const char* model, const Shell& s, const rig2::Rig& rig, const C
             model, pieceNames[br.lower], static_cast<double>(range.x), static_cast<double>(range.y), static_cast<double>(worst.jump),
             static_cast<double>(worst.ref), static_cast<double>(sweepShare), static_cast<double>(sweepSlack), static_cast<double>(worstDeg));
         check(worstExcess <= sweepSlack, what);
-        // (a measure, not a verdict yet: every joint of every kind has some, ROUND24.md "Elbow leather patches")
+        // (a measure, not a verdict yet: every joint of every kind has some, archive/ROUND24.md "Elbow leather patches")
         Con_Printf("agarmor bridge check: (info) %s %s: swept, cells of the leather turned in: worst %d of %d at %.0f deg (rings / cells, x in, "
                    "c in where the rows cross: %s); at most %d where the rows cross; its thinnest ring's least corner %.2f of its mean\n",
             model, pieceNames[br.lower], za::max(worstIn, 0), worstInOf, static_cast<double>(worstInDeg), worstMap, worstLap, static_cast<double>(worstThin));

@@ -286,9 +286,9 @@ textures are filtered smoothly; and `r_shadow_gloss 2` gives dynamic lights a fa
   `vr_viewmodel_minlight` (8; Quake's 24). `vr_light_contrast`'s curve still applies first.
 - **Models lit from all sides** (`vr_model_light_grid` 1, his decision 2026-11-02; 0 is the floor's light above, console only since 2026-11-11): probes
   over the map gather the baked light of every surface round them, per light style; a model reads the eight round it.
-  `vr_ambient.cpp`, "The light grid"; ROUND23.md, "Models lit by all baked lights". What's drawn beside models reads the
+  `vr_ambient.cpp`, "The light grid"; archive/ROUND23.md, "Models lit by all baked lights". What's drawn beside models reads the
   same probes (`ambient::lightPoint`: coils, ropes, gore, blood, impacts, smoke, lit particles), lava, slime and
-  teleporters light them all, and Debug > Tunables > Graphics > Models and Effects > Light Grid has the knobs (ROUND23.md, "The rest follow
+  teleporters light them all, and Debug > Tunables > Graphics > Models and Effects > Light Grid has the knobs (archive/ROUND23.md, "The rest follow
   the light grid").
 - **DarkPlaces' dynamic lights** (`vr_dlight_falloff` 1; 0 is Quake's linear falloff):
   - falloff `clamp((1 - d) × 2 / (1 + d²), 0, 1)`, d = distance / radius: full light to about 40% of the radius, then
@@ -397,7 +397,7 @@ Not done: DarkPlaces' quad-damage explosion colour (the client can't tell).
 ### Model skins' normal maps (round 21)
 
 The author: enabling bumps on models barely did anything. Measured (mock eyes 2048², before/after composites in
-ROUND21.md "Model bump maps"): with the flat normals (`vr_normalmap_strength 0`) and the round-14 maps the grunt, ogre
+archive/ROUND21.md "Model bump maps"): with the flat normals (`vr_normalmap_strength 0`) and the round-14 maps the grunt, ogre
 and shambler were nearly the same under the flashlight and the muzzle flash, and only a little different under a light
 from the side. Two reasons: the maps were weak and noisy where it matters (brightness as height: dithering specks as
 bumps, paint changes as ramps, dark skins shallow), and lights near the eyes (a torch on the head, a muzzle flash)
@@ -441,7 +441,7 @@ light a surface almost straight on, where a tilt of θ only dims it by 1 − cos
   its bones) and the body (`vrbody.md5mesh`) had no normal maps at all; they now get one per skin, from their own
   texture coordinates' islands, with the same lighting as any alias model (own light and `vr_modellight`, dynamic
   lights, the flashlight, muzzle flashes; held-hand half for made maps).
-- **Wounds painted on models** (round 21, ROUND21.md "Dynamic wounds, burns and wetness"; `WoundsAt`, `WoundSheen` in
+- **Wounds painted on models** (round 21, archive/ROUND21.md "Dynamic wounds, burns and wetness"; `WoundsAt`, `WoundSheen` in
   the alias fragment shader): before the lighting, the skin's colour takes the wound mask's blood, char and wetness
   (read at the skin's texel, ordered-dithered edges); blood (0.75) and water (0.5) pull the bumped normal back to the
   smooth one (they fill the bumps), both add a sheen in the model's own light from its direction (blood a tight
@@ -468,7 +468,7 @@ Now it is lit as games light torches, with no traces:
   projection round the cone (tangent of 22 degrees and 6% more), twice a cube face's size (1024 at Medium, at most
   2048): a third of a point light's texels at four times its angular resolution. Its casters are those within the
   cone's bounding sphere (the world by the BSP, doors and lifts, monsters and items; since round 21 also your
-  hands, guns, body and the torch itself: `vr_shadow_self`, ROUND21.md "Flashlight shadows, cord and hand-over"). The lamp is at your eye, so it always ranks first among the shadowed lights.
+  hands, guns, body and the torch itself: `vr_shadow_self`, archive/ROUND21.md "Flashlight shadows, cord and hand-over"). The lamp is at your eye, so it always ranks first among the shadowed lights.
 - A faint **spill** (a tenth, half the range, out to 45 degrees, unshadowed), as a torch's reflector gives round the
   hotspot, and a faint glow just in front of the lamp (half a metre).
 
@@ -550,13 +550,13 @@ brush models (`vr_parallax`, Graphics page: Parallax, Parallax Depth, Parallax D
   exact on flat faces, and on moved or rotated brush models). It walks the ray in half `vr_parallax_steps` (16)
   steps looking straight on to twice as many at grazing angles (no more than a step a texel crossed at the mip level
   read), then refines the step it crossed the relief in (`vr_parallax_refine`, 4: regula falsi; round 21's grazing
-  pass, ROUND21.md "Parallax at grazing angles"). The diffuse, fullbright and normal map are read at the point
+  pass, archive/ROUND21.md "Parallax at grazing angles"). The diffuse, fullbright and normal map are read at the point
   found, with the surface's own mip level (the moved coordinates jump at occlusions); the lightmap is read where it
   was (shifting it too made no visible difference: a few units is a fraction of a 16-unit luxel, and it would put
   jumps into the baked light's direction guess). It fades out over the last quarter of `vr_parallax_distance` (1024, 512 before config 89;
   beyond, no cost but the distance test) and over the 12 degrees before `vr_parallax_grazing` (90: no fade, since config 89; 86 before;
   83 before round 21, which faded from 70); the shift along the surface is at most 8 times the depth (3 before).
-  `vr_parallax_depth_write` (1 since config 89; 0 before) writes the hits' depth (pixel depth offset; ROUND21.md "Parallax pixel depth
+  `vr_parallax_depth_write` (1 since config 89; 0 before) writes the hits' depth (pixel depth offset; archive/ROUND21.md "Parallax pixel depth
   offset").
 - **Presets:** off for "Off (Quake)" and Low, on for Medium, High and Ultra.
 - **Cost** (RTX 4090, mock eyes 1024 x 1024; world+brush GPU time for both eyes, off / on): start's riveted wall at
@@ -607,7 +607,7 @@ with its own dial.
   when drawn sharp), and luminance isn't the skins' shape: it looked like the skin swimming. The bumps on the models'
   own light give them relief instead. When on, it now fades out from 50 to 70 degrees off the triangle (a model's
   sides are grazing all round). See ROUND14.md, "Model bumps and parallax" (removed 2026-10-06; git history).
-- **Round 21: authored heights** (ROUND21.md, "Authored bumps on the body; parallax for authored models"). A model
+- **Round 21: authored heights** (archive/ROUND21.md, "Authored bumps on the body; parallax for authored models"). A model
   whose skin has an authored normal map with heights in its alpha (Quake VR's own: the hands, the body, the gadget,
   the flashlight, the weapons, baked by `bake_normals.py`; a model pack's `_norm` with alpha) is carved by those
   heights, not guessed ones: `TexMgr_NormalMapParallax` says which heights a skin's map has (none, made, authored);

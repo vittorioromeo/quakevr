@@ -364,7 +364,7 @@ constexpr float POUCH_X_DEFAULT = -7.f; // vr_cvars.inc: at it, the pouch on the
     return outOfTheTorso(standing, true, pos + fwd * (at - now));
 }
 
-// The gear fitted to the body (vr_body_gear_fit, vr_body_belt_up; ROUND22.md, "Body and Equipment"): the old placement
+// The gear fitted to the body (vr_body_gear_fit, vr_body_belt_up; archive/ROUND22.md, "Body and Equipment"): the old placement
 // puts the holsters and pouches in Quake's units from the player's origin (the box's middle; up from 2 units over it,
 // the Z offsets times the Height), while the body is scaled to the Height and the world's scale and stands on the floor
 // vr_floor_offset puts under it. So the higher the Height or the world's scale (or the floor), the lower the belt sat on

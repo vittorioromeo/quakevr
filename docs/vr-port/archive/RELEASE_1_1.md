@@ -1,7 +1,7 @@
 # Releasing 1.1: the checklist
 
 The release-readiness audit of 2026-11-14 (branch `agent/relaudit`; ROUND25.md, "relaudit"). Everything needed to
-release 1.1.0, ticked where done. The procedure is [RELEASING.md](RELEASING.md); the short to-do and the decisions so
+release 1.1.0, ticked where done. The procedure is [RELEASING.md](../RELEASING.md); the short to-do and the decisions so
 far are [RELEASE_TODO.md](RELEASE_TODO.md). Nothing was pushed, tagged or published.
 
 ## What's left for you
@@ -92,7 +92,7 @@ changed since the tag and is still at the old one ("stale").
   `-MSBuild F:\VS2026\MSBuild\Current\Bin\MSBuild.exe` to build as the kit does. With VS 2022 it also rebuilt
   `build/qvr_checks/qvr_checks.exe`, which then exited 3 with no output under the kit's `build.sh` ("BUILD FAILED",
   an empty build.log) until rebuilt with VS 2026.
-- Release notes draft: `docs/vr-port/RELEASE_NOTES_1.1.md` (still DRAFT: `-Publish` refuses it until its comment is
+- Release notes draft: `docs/vr-port/archive/RELEASE_NOTES_1.1.md` (still DRAFT: `-Publish` refuses it until its comment is
   deleted).
 
 ## 5. Known issues for the notes

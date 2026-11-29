@@ -286,7 +286,7 @@ bodycal::Arms arms()
 namespace
 {
 
-// The legs fitted to the height you stand at (vr_body_leg_fit; ROUND22.md, "Body and Equipment"). The body is scaled to
+// The legs fitted to the height you stand at (vr_body_leg_fit; archive/ROUND22.md, "Body and Equipment"). The body is scaled to
 // the Height setting (vr_height_calibration) and hangs from the head: standing taller than it (a Height set low), the
 // legs were too short and the feet hung in the air (eyes at 1.70 m, Height 1.55: the ankles 23 cm up), standing lower
 // (a Height set high) the knees stayed bent and the body crouched; Body Calibration fixed it only by measuring the
@@ -1196,7 +1196,7 @@ ArmEase armEase;
 
 // Body tracking's fit of the arm (vr_bodytrack_arm_fit): the clavicle turns at most this far (degrees) towards the
 // tracked shoulder, and it and each arm bone keep within 1 / vr_bodytrack_arm_fit_stretch to vr_bodytrack_arm_fit_stretch
-// of their lengths to reach the tracked shoulder and elbow (ROUND22.md, "Elbow fit on real data": Meta's skeleton is
+// of their lengths to reach the tracked shoulder and elbow (archive/ROUND22.md, "Elbow fit on real data": Meta's skeleton is
 // its own, wider and longer-armed than ours, and its wrists are not ours: 0.8 to 1.25 left the elbow 7 to 12 cm off).
 constexpr float trackedShoulderTurn = 60.f;
 [[nodiscard]] float trackedBoneLong()

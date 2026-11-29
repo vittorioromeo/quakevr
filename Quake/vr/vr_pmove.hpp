@@ -82,7 +82,7 @@ struct Rules
     slide::Tuning slideTuning;   // ... on the server's numbers
 };
 
-// VR_AfterCrawlMove's crawl (vr_physics_water.cpp; ROUND24.md, "Crawling with the arms"): how quickly, per second, the
+// VR_AfterCrawlMove's crawl (vr_physics_water.cpp; archive/ROUND24.md, "Crawling with the arms"): how quickly, per second, the
 // crawl's own speed reaches what a pull asks (a hand gripping the floor: a few frames).
 inline constexpr float crawlGrip = 15.f;
 
@@ -315,7 +315,7 @@ void playerMove(Body& b, const Input& in, const Rules& r, MoveNotes* notes = nul
 // its gravity and walk).
 void checkWater(Body& b, const Rules& r);
 
-// Climbing out of the water by hand (vr_water_jump 0, climbing on; ROUND21.md): a hand of r.climbHands gripping
+// Climbing out of the water by hand (vr_water_jump 0, climbing on; archive/ROUND21.md): a hand of r.climbHands gripping
 // (in.grabs) with ground right under it (a top that could be stood on), pulled down at waterClimbPull or faster
 // (in.handVel), lifts him as Quake's jump out would, over the edge towards that hand, high enough to clear that top; the
 // main hand tried first. True: lifted (FL_WATERJUMP, .movedir; the hooks waterJumped and waterClimbed told). Single

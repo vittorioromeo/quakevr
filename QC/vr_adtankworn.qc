@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Armed monsters' back tanks (ROUND22.md, "Fuel tanks: the burst's field, the pickup, armed monsters' tanks")
+// Armed monsters' back tanks (archive/ROUND22.md, "Fuel tanks: the burst's field, the pickup, armed monsters' tanks")
 // ----------------------------------------------------------------------------
 //
 // Vittorio, 2026-10-23 (vrfiringrange_2026-10-23_21-24-32, 21-25-15): an armed monster holding a flamethrower or poison

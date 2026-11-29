@@ -1,4 +1,4 @@
-// vr_gorepresets.hpp -- the Gore preset (VR Settings > Gore: Gore Preset; ROUND25.md, "Gore preset").
+// vr_gorepresets.hpp -- the Gore preset (VR Settings > Gore: Gore Preset; archive/ROUND25.md, "Gore preset").
 //
 // One table (vr_gorepresets.cpp, rows) lists every gore setting a preset sets and its value at Minimal and Off; Full is
 // each cvar's default (default_string: vr_defaults.cfg's included), the game as shipped. The same table applies a choice
@@ -10,7 +10,7 @@
 //
 // The machinery is vr_presets.cpp's (the Graphics and Gameplay presets' too): the first choice applied keeps the
 // settings as they were as My Settings (<gamedir>/gore_my_settings.cfg), which restoreMine sets back (Classic Quake's
-// Back to My Settings; ROUND25.md, "Gameplay preset").
+// Back to My Settings; archive/ROUND25.md, "Gameplay preset").
 
 #pragma once
 

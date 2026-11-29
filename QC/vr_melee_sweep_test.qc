@@ -267,7 +267,7 @@ void(entity p) VR_Melee_SweepTest =
     bprint(vr_mswt_fail ? "meleesweep: FAIL\n" : "meleesweep: PASS\n");
 };
 
-// vr_melee_sweep_test 3 (the blade shape editor, ROUND22.md "Blade shape editor"): the main hand's weapon's own shape
+// vr_melee_sweep_test 3 (the blade shape editor, archive/ROUND22.md "Blade shape editor"): the main hand's weapon's own shape
 // (Weapon Offsets' Blade keys) strikes as it is drawn. "bladeshape:" lines, then PASS or FAIL:
 //   curve  (its line bent: a curve or a blade start of its own, or an AD sword's) the blade's points swept 24 units across its flat in one
 //          frame (VR_Melee_Sweep, swept): a small box just outside the bow is struck along the curve and missed by the
@@ -404,7 +404,7 @@ void(entity p) VR_Melee_BladeShapeTest =
     bprint(fail ? "bladeshape: FAIL\n" : "bladeshape: PASS\n");
 };
 
-// vr_melee_sweep_test 4 (the fist's blow line, ROUND22.md "The fist's blow line"): the main hand empty. "fistline:" lines:
+// vr_melee_sweep_test 4 (the fist's blow line, archive/ROUND22.md "The fist's blow line"): the main hand empty. "fistline:" lines:
 // its ends and near end in the hand's frame (forward, right, up from the hand) and its width; then a small box at the
 // line's knuckles end, swept across (24 units in one frame, square to the line and to the way the edit moved the end) by
 // the line as it is now and by the default one (the hand to 4 units ahead, width 1). PASS: the line now strikes it, and
@@ -486,7 +486,7 @@ void(entity p) VR_Melee_FistLineTest =
     remove(b);
 };
 
-// vr_melee_sweep_test 6 (one swing, many things: ROUND22.md "One swing hits everything its edge passes through"): the
+// vr_melee_sweep_test 6 (one swing, many things: archive/ROUND22.md "One swing hits everything its edge passes through"): the
 // main hand's weapon (a sword: the scene sword_multi gives one) swung in scripted frames at what the scene placed, every
 // blow landing (vr_msw_decide: VR_Melee_Decide's speed tests skipped, a cut at strength 1.5) and dealt as in play
 // (VR_Melee_Sweep, VR_Melee_DealAll: the weapon's damage, gore, sparks). "meleemulti:" lines, then PASS or FAIL:
@@ -833,7 +833,7 @@ void(entity p) VR_Melee_MultiTest =
     bprint(sprintf("meleemulti: %s\n", pass ? "PASS" : "FAIL"));
 };
 
-// vr_melee_sweep_test 5 (the blade's line start, ROUND22.md "The blade's line start"): the main hand's weapon's line with
+// vr_melee_sweep_test 5 (the blade's line start, archive/ROUND22.md "The blade's line start"): the main hand's weapon's line with
 // its own ends (Blade Org, Blade Tip) against the default line (the hand to the muzzle). "bladeline:" lines: the line's
 // start and tip off the hand and the muzzle (the hand's frame), each layout point's distance from the line start .. tip
 // (0: on the new line); then a small box at the striking point the ends moved most, swept across (24 units in one frame,

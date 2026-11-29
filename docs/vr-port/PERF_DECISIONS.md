@@ -54,7 +54,7 @@ stops it again). Before this run's trace fix the debris' traces were 15% of `ai_
 (commit "worldtrace::world: the brush entities' box test before their metadata lookup ...") took view entities from
 0.50 to 0.35 ms a frame in `combat_48`; the traces themselves remain.
 
-- **Done differently (2026-10-08, the author's decision):** the chunks are the server's Box3D props now (ROUND21.md,
+- **Done differently (2026-10-08, the author's decision):** the chunks are the server's Box3D props now (archive/ROUND21.md,
   "Explosion debris as Box3D bodies"): they sleep at rest, ride lifts and doors, later blasts throw them, and the
   client's traces are gone. explosions_storm: view entities 0.34 -> 0.15 ms, the server 0.23 -> 0.40 ms (Box3D's step
   0.017 -> 0.14 ms with 96 chunks in the air): about even in CPU; the cost moved to the server and the network (about
@@ -84,7 +84,7 @@ the pixels off by more than 8 levels (the chunks' retro blocks and the square sp
 `combined` and `particles_dense` 0.2-1% of the pixels and no GPU saved. On in the menu (Half-Res Retro Particles) for
 whoever prefers the frames.
 
-**Revisited 2026-10-17** (approved; ROUND22.md "Half resolution in the densest frames"): half resolution is now on for
+**Revisited 2026-10-17** (approved; archive/ROUND22.md "Half resolution in the densest frames"): half resolution is now on for
 retro particles and also takes the reverse-order frames (`vr_particle_halfres_dense` 1): with today's code a near
 burst at 2784 an eye costs 1.4 against 5.0 ms, five bursts 2.2 against 8.2, `particles_dense` 3.9 against 5.4.
 
@@ -144,7 +144,7 @@ bodies); `find(p, classname, "player")` after the first player (`VR_EnemyShove_T
 ~11 walks a frame; `VR_Burn_MapFrame` ~5); `VR_Grapple_WorldFrame` ("hook"), `VR_Burn_NailFrame` ("spike") and
 `VR_MarksmanTest_Frame` ("ogre_grenade", a test's counter) one walk each a frame when there are none.
 - The option weighed here (lists gathered once a frame, players walked as clients) was not exact. **Done instead
-  (2026-10-08), exact**: the edict index (`vr_edictindex`, vr_edictindex.cpp; ROUND21.md, "QuakeC's scans through an
+  (2026-10-08), exact**: the edict index (`vr_edictindex`, vr_edictindex.cpp; archive/ROUND21.md, "QuakeC's scans through an
   index"). `find()` on .classname and `findflags()` on .flags' QuakeC bits, `wt_state`, `stl_notice`,
   `vr_letgo_fall`, `vr_throw_self` and `MG_registered` step through bitsets kept up to date by every store into those
   fields (OP_ADDRESS/OP_STOREP) and every engine change (free, clear, parse, Box3D's classnames); classnames whose
@@ -204,7 +204,7 @@ instead of walking, the results identical. **Done** (`vr_forcegrab_grid`, on; vr
 
 One loop moved to a builtin: the stealth AI's look about tested each lit torch's and body's distance and cone in
 QuakeC (0.05 ms a frame on secret2 after the index); `findflagsinview` does it in the engine in QuakeC's own float
-steps (`VR_Stealth_LookAbout` with its callees 0.062 -> 0.010 ms; ROUND21.md). What remains is engine work QuakeC asks
+steps (`VR_Stealth_LookAbout` with its callees 0.062 -> 0.010 ms; archive/ROUND21.md). What remains is engine work QuakeC asks
 for, or behaviour-visible:
 - `findportalcone` 0.13 ms (item 11: done since, by the area grid: 0.006 ms).
 - `findradius` 0.03 (`VR_Grenade_CatchCheck`), 0.02 (`VR_Stealth_Gather`): it writes `.chain` on every solid
@@ -275,7 +275,7 @@ its cell's bucket (up to 64, each a whole 80-byte record read before its early-o
   that reach its rectangle (a bucket still keeps the newest 64 of all it counted: the same marks drawn; 10.5k grid
   entries instead of 18k), the shader's early-out on a mark's full-size rectangle before its age, spread and filtering,
   and the solid world's programs without the decals' retro textures' code (made when they first have a retro set): that
-  code's mere presence cost a quarter of the marks' time. The grid's build 0.06 -> 0.07 ms a frame. ROUND21.md,
+  code's mere presence cost a quarter of the marks' time. The grid's build 0.06 -> 0.07 ms a frame. archive/ROUND21.md,
   "Decals on the world: a quarter cheaper, the same image".
 - **Options left (visible)**: a bucket capping on the marks reaching its cells (fewer capped: old marks show again where
   they pile up) with 16-unit cells: about 0.1 ms more, a 1.2 MB grid uploaded at each build (0.3 now); one atlas read a
@@ -286,14 +286,14 @@ its cell's bucket (up to 64, each a whole 80-byte record read before its early-o
   gibs' marks. A bucket now lists up to 255 marks of those reaching its cells, and a mark is listed in all its buckets
   or none (newest first, each of them with room): no holes; past 255 on one cell the oldest go whole. World+brush at
   2782 in the rocket fight: before decal101 3.07, 1.0.1 2.77, now 2.87 ms (two thirds of decal101's saving kept; the
-  rest is the marks the cap had dropped, drawn again). ROUND22.md, "Pools piled up: no square holes".
+  rest is the marks the cap had dropped, drawn again). archive/ROUND22.md, "Pools piled up: no square holes".
 - **Capped lower (2026-10-12, worktree `decalcap`)**: a pile of 255 marks on one cell (a corpse cut apart in one place)
   cost the frame rate where it was looked at: each of its pixels walks the bucket's whole list. `vr_decal_bucket_max`
   (32 shipped, 1-255; Advanced VR Settings > Gore, Marks) lists that many a bucket, with the same all-buckets-or-none
   rule (the oldest of a pile go whole, no holes). World+brush with 768 marks piled on one spot, eyes 2048, unpaced and
   interleaved in one process (4 windows each, 300 frames): 32 1.46-3.35 ms, 255 3.36-6.36 ms, +1.8 to +4.8 ms in every
   pair. The pile is thinner at 32 (its oldest marks gone). Later: bake old marks into per-surface blood layers (option
-  A). ROUND22.md, "Piled-up blood: a mark limit a spot".
+  A). archive/ROUND22.md, "Piled-up blood: a mark limit a spot".
 
 ## Leads (2026-10-08 follow-up)
 
@@ -379,12 +379,12 @@ Options (trade-offs, not done):
 ## Removed attempts (2026-10-17)
 
 Tried in round 22, measured, and removed rather than kept as switches (the author's call: no code for attempts that did
-not pay off; ROUND22.md, "Removed perf attempts"):
+not pay off; archive/ROUND22.md, "Removed perf attempts"):
 
 - **Conservative depth for the parallax depth write** (`vr_parallax_conservative_depth`, option A): declaring
   `depth_less`/`depth_greater` where no relief is raised did not bring early-Z back on his NVIDIA driver: the same
   fragments shaded either way (`vr_world_fragments`, kept), GPU `world+brush` within the noise. The lead left is a
-  separate bound pass with depth writes off (ROUND22.md, "Conservative depth for the parallax depth write").
+  separate bound pass with depth writes off (archive/ROUND22.md, "Conservative depth for the parallax depth write").
 - **Work under xrEndFrame's GPU wait** (`vr_xr_overlap`): it moved pose-free work before the end call while the GPU
   finished; the real tasks (particles' step, music) cost about 0 ms, so only its synthetic test gained. Worth again only
   if a pose-free task of a millisecond or more appears.
@@ -408,7 +408,7 @@ BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
 - Parallax option B (about a day; recovers about 15% wasted world shading, roughly 0.05-0.15 ms per eye net; extra
   depth copy pass and buffer; correctness risk for depth readers). Only if world shading stays the top GPU cost.
 - Parallax depth write (off in High, on in Ultra since 2026-10-23; ~1.3 ms over off in an AD fight even with the near
-  split): a tiled-depth early-out was tried and didn't pay (ROUND22.md "Parallax depth write: the tiles' early-out";
+  split): a tiled-depth early-out was tried and didn't pay (archive/ROUND22.md "Parallax depth write: the tiles' early-out";
   local branch `agent/pdepthhiz`). Revisit only with a cheaper depth source (no MSAA decompress) or a driver that keeps
   early depth with conservative depth.
 - Physics world built once per map (about 33 ms per load; props would keep their spawn-frame bodies). Cleanup only.
@@ -434,9 +434,9 @@ BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
 
 ### Loading leads
 
-- **Model loading in parallel (check: partly covered by "Map-load work off the main thread", ROUND24.md: skins' normal
+- **Model loading in parallel (check: partly covered by "Map-load work off the main thread", archive/ROUND24.md: skins' normal
   maps now go to jobs; its "Not done" keeps authored normal maps' PNG decode and the limb models' wait)** (the calibration room's alias models, now 270 of the 430 ms: texture uploads, skins'
   decoding and copies, md5 replacements): the loaders share the hunk, cache and GL; would need each loader split into
   a decode into its own buffers (on the pool) and a commit in order on the main thread. Two exact pieces done instead.
-- **Drop the remaining kept copies** (ROUND21.md, "The hull build's memory"): the last level's kept copies, 550 MB at
+- **Drop the remaining kept copies** (archive/ROUND21.md, "The hull build's memory"): the last level's kept copies, 550 MB at
   once without the budget (about 240 with it), could go as the levels' between did.

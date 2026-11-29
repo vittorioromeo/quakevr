@@ -1,5 +1,5 @@
 #!/bin/bash
-# scenes.sh <agent> <tag> [scene...] -- the spatial audio's benchmark scenes (vr_snd_bench, ROUND21.md "Spatial audio:
+# scenes.sh <agent> <tag> [scene...] -- the spatial audio's benchmark scenes (vr_snd_bench, archive/ROUND21.md "Spatial audio:
 # optimised"), each its own run alone on the machine (run.sh --exclusive), the mock headset at 90 fps in real time with
 # sound. Each scene's rows are appended to the game folder's quakevr/sound_tests/bench.csv, labelled <tag>_<scene>, and
 # printed. Scenes (all by default): idle combat32 move32 combat64 slow025 slow025wav.

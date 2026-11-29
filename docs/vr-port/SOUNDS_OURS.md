@@ -91,7 +91,7 @@ sound played by a constructed name may list only its table.
 | `vr/gore/splash1..3.wav` | 0.28-0.34 s | downloaded: Freesound, CC0, cut by `make_gore_sounds.py` (times in CREDITS.md): 531571 patchytherat; OpenGameArt, CC0: Independent.nu *8 wet squish, slurp impacts* | your foot stepping into a pool of blood | vr_goresound.cpp:stepFrame | `vr_gore_sound`, `vr_gore_sound_vol_splash` |
 | `vr/gore/drip1..3.wav` | 0.09-0.14 s | downloaded: Freesound, CC0, cut by `make_gore_sounds.py` (times in CREDITS.md): 518474 phonoflora (the wrung cloth's last drips on the paving) | a drop of blood hitting the floor: yours, a ceiling's, a stuck gib's | vr_goresound.cpp:drip; vr_bodyblood.cpp:land; vr_gore.cpp:frame | `vr_gore_sound`, `vr_gore_sound_vol_drip`, `vr_gore_sound_drips` |
 
-### Gore sounds: what each should be (vr_goresound.cpp; ROUND22.md, "Gore sounds: recordings")
+### Gore sounds: what each should be (vr_goresound.cpp; archive/ROUND22.md, "Gore sounds: recordings")
 
 Cut from CC0 recordings by `Misc/quakevr/make_gore_sounds.py` (its `CUTS` table; sources in its header and CREDITS.md,
 "Gore sounds"). To replace one, overwrite the file (22050 or 44100 Hz mono, 16 bit, no silence before the onset) or add

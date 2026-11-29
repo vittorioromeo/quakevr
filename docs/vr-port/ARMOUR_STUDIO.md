@@ -141,7 +141,7 @@ columns both pieces have are drawn. Where that goes wrong: plates that meet only
 the ends), radii far apart (one end inside a plate: `start_radius` / `end_radius`). `vr_beastarmour_info` lists each
 junction's ends, length along the line, radii, columns (and each end's edges before `fill`).
 
-The bending leather (the only kind since 2026-11-11; ROUND24.md, "Leather bridge at elbows and knees"): a joint's
+The bending leather (the only kind since 2026-11-11; archive/ROUND24.md, "Leather bridge at elbows and knees"): a joint's
 leather is one tube made each frame from the upper part's last row to the lower part's first: a sleeve part's tapers size
 its half (eased to the rows at its ends), its stand-off and scale apply round the tube, its offset and rotate do not.
 

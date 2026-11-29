@@ -960,13 +960,13 @@ for the other campaigns, MG3's 50/50/100/20/100 + 10 per upgrade (mega 500) for 
 (`QC/vr_mg3_upgrades.qc`, adapted from `mg3_upgrades.qc`) are physical holster pickups: first take per map raises
 and fills, a revisit's says so only (faded). Tests: Debug > Tests > Dawn of the Machine Tests (`vr_mg3_test` 1
 report, 2 seed masks, 3 add a bit, 4 capacity check in any campaign, 5 take this map's upgrades). Measurements:
-ROUND21.md, "Dawn of the Machine (MG3): foundation". The six MG3 decisions (plan section 4) were unanswered when these
+archive/ROUND21.md, "Dawn of the Machine (MG3): foundation". The six MG3 decisions (plan section 4) were unanswered when these
 tasks were built, so they use the defaults (official base health 50 and caps); Vittorio has since answered them
 (MG3.md, "Decisions (Vittorio, 2026-10-06)").
 
 ## Dawn of the Machine world and progression (mg3b, 2026-10-07)
 
-Phase B of [MG3.md](MG3.md) (M3-05..10). Measurements: ROUND21.md, "Dawn of the Machine (MG3): world and
+Phase B of [MG3.md](MG3.md) (M3-05..10). Measurements: archive/ROUND21.md, "Dawn of the Machine (MG3): world and
 progression". Map triggers (`QC/vr_mg3_triggers.qc`): `trigger_always`, `trigger_door_relay`,
 `trigger_teleport_silent` (VR: carried things come along), `trigger_multitouch`, `trigger_explosion_repeater`,
 `trigger_music`, `trigger_heal`, and upstream's unplaced `trigger_doorgroup_relay`, `trigger_quad`,
@@ -1004,7 +1004,7 @@ swords, gun butts, headbutts, bashes, thrown weapons and props), never a shot or
 cannon** (M3-13): Hipnotic's weapon, MG3's bolts 15 (lit 20) in campaign 5; Quake VR ships its models and sounds, so
 no Hipnotic install is needed. **Bloody shotguns** (M3-14): pickups only in a Bloody Nightmare new game; their bits
 (parm56) make the shotgun refire in 0.28 s and the super shotgun fire 28 pellets; drawn as Quake VR's shotguns (bloody
-skins: BACKLOG). Tests: Debug > Tests > Dawn of the Machine Weapons (`vr_mg3_wtest`). Measurements: ROUND21.md, "Dawn
+skins: BACKLOG). Tests: Debug > Tests > Dawn of the Machine Weapons (`vr_mg3_wtest`). Measurements: archive/ROUND21.md, "Dawn
 of the Machine (MG3): weapons".
 
 ## Dawn of the Machine monsters (mg3d, 2026-10-07)
@@ -1018,7 +1018,7 @@ rockets (batted as any monster missile); training dummy type 19. **Demo dog** (M
 rig): its leap onto you kills it, and every death spills three grenades; training dummy type 20. **Ranged knight**
 (M3-18, `rknight.mdl`: its own rig and head zone, the death knight's tables): fans of glowing diamonds, no melee;
 training dummy type 21. Spawner Things 30..36.
-Tests: Debug > Tests > Dawn of the Machine Monsters (`vr_mg3_mtest`). Measurements: ROUND21.md, "Dawn of the Machine
+Tests: Debug > Tests > Dawn of the Machine Monsters (`vr_mg3_mtest`). Measurements: archive/ROUND21.md, "Dawn of the Machine
 (MG3): monsters".
 
 **Shub-Niggurath** (M3-26, `monster_oldone_new`, boss2; `QC/vr_mg3_shub.qc`): id's Shub model, 12000 health, killable
@@ -1030,7 +1030,7 @@ burst of gibs, the final text and the credits. Anywhere with MG3's data: Debug s
 **Shub zombies and pillars** (M3-27, `QC/vr_mg3_shub_zombie.qc`): she raises Quake's zombies (Quake VR's, rig and gore
 included) at boss2's 36 `info_szombie_spawn`, up 7 s later, at most 33; its 8 `func_breakable` pillars sink 20 units a
 hit, so her attacks bring them down over the fight. Debug spawner Thing 61: a shub zombie.
-Measurements: ROUND21.md, "Dawn of the Machine (MG3): the Shub finale".
+Measurements: archive/ROUND21.md, "Dawn of the Machine (MG3): the Shub finale".
 
 ## Dawn of the Machine route sweep (M3-29, 2026-10-08)
 

@@ -1,4 +1,4 @@
-// vr_legsweep.cpp -- the leg sweep: see vr_legsweep.hpp and docs/vr-port/ROUND22.md, "Leg sweep".
+// vr_legsweep.cpp -- the leg sweep: see vr_legsweep.hpp and docs/vr-port/archive/ROUND22.md, "Leg sweep".
 //
 // What a hand holds is measured once per model from its drawn shape:
 // - a weapon: its model's vertices (the zero pose, as the view draws it: the weapon scaling included) along the line from

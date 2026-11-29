@@ -5,7 +5,7 @@
 # make_pouch.py's leather pouch (the grenade pouch at the small of the back), made wider and boxier for the front of the
 # belt, with no strap over its open top (a hand dips in and out of it all through a fight). The leather alone: what it
 # holds is drawn by the engine (vr_view.cpp setupAmmoPouchItems: the rounds' own held models, at their held sizes, piled
-# or standing in it and wobbling as the pouch moves; ROUND22.md, "Ammo pouch contents"). One frame a kind of round, the
+# or standing in it and wobbling as the pouch moves; archive/ROUND22.md, "Ammo pouch contents"). One frame a kind of round, the
 # leather stretched round what it holds (the engine lerps between them as the pouch's kind changes), and the empty pouch:
 #   0 empty (the front fallen in), 1 shells (a loose pile), 2 nailgun and super nailgun magazines (two rows of three),
 #   3 cells (thicker: deeper), 4 grenades and multi-grenades (three at the back, two in front: deeper still),

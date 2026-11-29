@@ -549,7 +549,7 @@ void applySettings(const Take& take, bool melee)
     {
         list.emplaceBack("vr_dummy_anchored", "0");
     }
-    // A take from before the stick's response curve (vr_move_curve; ROUND22.md "Thumbstick locomotion response"): the
+    // A take from before the stick's response curve (vr_move_curve; archive/ROUND22.md "Thumbstick locomotion response"): the
     // stick as then (vr_move_legacy: each axis's deadzone, straight, running uncapped), so its run-ups run as recorded.
     if(!za::anyOf(list.begin(), list.end(), [](const auto& kv) { return kv.first == "vr_move_curve"; }))
     {
