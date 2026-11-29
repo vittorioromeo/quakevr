@@ -23,15 +23,51 @@ import sys
 LABEL = re.compile(r"^s(\d+):$")
 GOTO = re.compile(r"^\t+goto s(\d+);$")
 CGOTO = re.compile(r"^\t+if \((.*)\) goto s(\d+);$")
-FUNC = re.compile(r"^void \w+ \(\)$")
+FUNC = re.compile(r"^(void|float|int|bool|glm::vec3) \w+ \([^;]*\)$")  # (typed functions too: step 1.8)
 STMT = re.compile(r"^\t+(//.*|.*;( //.*)?)$")
 COUNT = re.compile(r"^\t+QCPP_COUNT\(\d+, \d+\);$")
 
 
+def atomic(e):
+    """No operator outside parentheses (a name, a member path, a call): `!e` needs no parentheses."""
+    depth, i = 0, 0
+    if not e or not (e[0].isalnum() or e[0] == "_"):
+        return False
+    while i < len(e):
+        c = e[i]
+        if c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+        elif depth == 0:
+            if e.startswith("->", i) or e.startswith("::", i):
+                i += 2
+                continue
+            if not (c.isalnum() or c in "_."):
+                return False
+        i += 1
+    return depth == 0
+
+
+def wrapped(e):
+    """e is one parenthesized group: (...)."""
+    if not e.startswith("(") or not e.endswith(")"):
+        return False
+    depth = 0
+    for i, c in enumerate(e):
+        depth += 1 if c == "(" else -1 if c == ")" else 0
+        if depth == 0 and i < len(e) - 1:
+            return False
+    return True
+
+
 def neg(cond):
-    if cond.startswith("!") and re.fullmatch(r"!(I|F)\([\w:]+\)", cond):
+    """The negation of a goto's condition (a jump over the block runs it when the condition is false)."""
+    if cond.startswith("!") and atomic(cond[1:]):
         return cond[1:]
-    if re.fullmatch(r"(I|F)\([\w:]+\)", cond):
+    if cond.startswith("!") and wrapped(cond[1:]):
+        return cond[2:-1]
+    if atomic(cond) or wrapped(cond):
         return "!" + cond
     return f"!({cond})"
 

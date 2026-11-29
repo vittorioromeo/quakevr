@@ -182,6 +182,45 @@ void QCCpp_LeaveFn (qcvm_t *vm)
 	QCExec_Leave (vm);
 }
 
+// The C++ in frame mode (qcc_cpp.c's fr_*: its locals and parameters are C++ locals, copied from OFS_PARM* by the
+// function itself): PR_EnterFunction and PR_LeaveFunction without the locals stack and the parameter copy.
+void QCCpp_EnterFrame (qcvm_t *vm, int fnum)
+{
+	dfunction_t *const f = vm->functions + fnum;
+	const int depth = vm->depth;
+	vm->stack[depth].s = vm->xstatement;
+	vm->stack[depth].f = vm->xfunction;
+	vm->depth = depth + 1;
+	if (depth + 1 >= MAX_STACK_DEPTH)
+		PR_RunError ("stack overflow");
+	vm->xfunction = f;
+	VR_TracyQC (f);
+	if (qcprof.active) // vr_qcprofile
+	{
+		qcprof.stack[vm->depth].t0 = QCPROF_TICKS ();
+		qcprof.stack[vm->depth].child = 0;
+	}
+}
+
+void QCCpp_LeaveFrame (qcvm_t *vm)
+{
+	const int depth = vm->depth;
+	if (depth <= 0)
+		Host_Error ("prog stack underflow");
+	if (qcprof.active) // vr_qcprofile
+	{
+		const int fn = (int)(vm->xfunction - vm->functions);
+		const unsigned long long dt = QCPROF_TICKS () - qcprof.stack[depth].t0;
+		qcprof.incl[fn] += dt;
+		qcprof.self[fn] += dt - qcprof.stack[depth].child;
+		qcprof.calls[fn]++;
+		qcprof.stack[depth - 1].child += dt;
+	}
+	VR_TracyQCEnd ();
+	vm->depth = depth - 1;
+	vm->xfunction = vm->stack[depth - 1].f;
+}
+
 void QCCpp_BuiltinFn (dfunction_t *f)
 {
 	QCExec_Builtin (f);

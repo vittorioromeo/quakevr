@@ -271,6 +271,12 @@ Not in the table because the engine owns it: networking, `WriteByte`/`MSG_*` (ca
 ## 6. TODO for the qcconv workers (final names to fill in)
 
 Replace these markers with the real API once it lands, and delete this list:
+- *Settled by qcconv1's step 1 (generated, QC_TO_CPP.md section 8):* globals are `G->name` (qc_globals.h's
+  `qglobals` over `qcvm->globals`), fields `E(e)->name` (qc_fields.h's `qfields` over `edict_t.v`), vectors
+  `glm::vec3`, field stores `QSETF/QSETI/QSETV3(e, fld::f, s, v)` (the world check and the edict index's hooks), an
+  entity is still the `int` byte offset, a string `int` (`QSTR(ofs, "text")` for constants), typed functions
+  `float qc::f (float a, glm::vec3 b)` called `QC(s, qc::f, a, b)`, the table's thunks `qct::f` (OFS_PARM* in), builtins
+  `QBUILTIN*(s, qb::name, args)` (OFS_PARM* still), function values `QCALLD*`. The rest of this list stays open.
 - the entity type (`edict_t*` vs a handle), `Ent`, and the globals struct (`g.self`, `g.time`) and its scoped self swap;
 - the function-pointer type for think/touch/use and the table's registration macro; the thunk for engine -> game calls;
 - `QcFn`, `<Flags>`, `<EntRange>`, `<ThinkFn>`, `<SelfScope>`, `<G>`, `<Ent>` placeholders in section 2;

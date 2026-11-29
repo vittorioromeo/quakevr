@@ -360,3 +360,80 @@ a beta save loads; the release smoke tests.
 **The bots_dm4/combat_48 flake.** Not found tonight: both passed `--control` 2/2 here (the interpreter against
 itself, full-priority runs); the qc2cpp4 failures were in low-impact runs. Rerun a failing scene with `--control`
 before blaming a step; if the interpreter differs from itself, it is the scene.
+
+## 8. Progress (qcconv1, 2026-11-29: steps 0 and 1)
+
+**Step 0, freeze and re-prove.** QuakeC is frozen from `qc-final` (a local tag on agent/qcconv1's base, 698a62d22:
+no QC/ change since; tags are not pushed). Results: compare 6/0 (e1m1, hip1m1, saveload, combat_48, arena_wave6, bots_dm4, the profile totals equal); the whole
+run_baseline suite in both modes (327 cases: suite 47, agrunt 96 + 138, console+scripts 46; 2 lanes; mode 1 ~62
+min, mode 0 ~68): 325 the same, 2 differing once, both in the interpreter's run (reload_front 33/1 against 34/0,
+agrunt_65 5/1 against 6/0) and both flaky by the 3-run rule: agrunt_65 failed once in each mode in 3 reruns a
+mode (r1 mode 0, r2 mode 1), reload_front ("reload's failure count", section 4's list) passed 3/3 in both after
+its one interpreter failure. Verdict: equal.
+
+**Step 1, the readable pass, in the generator** (Tools/fteqcc/qcc_cpp.c; Tools/fteqcc/README.md has how to build
+fteqcc64.exe, its hash per sub-step). Each sub-step: regenerate, build, `qc_convert.py qtune fast --passes flow`
+(compare e1m1, hip1m1, arena_wave6, and the smoke set, 38 cases, in both modes), commit. The generated C++ is a build
+output (build/qccpp) until step 3. What each sub-step writes, and what keeps it exact:
+
+| Sub-step | What the C++ gets | Kept exact by | fast |
+|---|---|---|---|
+| 1.1 | structured control flow: the build runs `qc_passes.py flow` (for/if/else/break/continue; 936 jumps stay gotos); conditions without double negations | statement for statement (a text pass over the gotos) | PASS 10.3 min |
+| 1.2 | each frame slot (parameters, named locals, locked and global-area temps) a C++ local named after its def (`yaw`, temps `t0`, vectors `glm::vec3 v0`); parameters copied from OFS_PARM* in the declarations; no locals stack (QCCpp_EnterFrame/LeaveFrame) | a slot read before written on a path starts from the VM's slot (2,904 locals: mostly FTEQCC's `a && b` temps); a function whose local array FTEQCC's ArrayGet/ArraySet reach by slot keeps the global slots (16) | PASS 10.8 min (profile totals equal) |
+| 1.3 | temps folded into the expressions that read them (202k): `a = (yaw - E(G->self)->angles.y) * 0.0174532924f;` | pure writes, one read in the same block, nothing between writes what they read, dead after; same operations in the same order, no FMA | PASS 10.0 min (profile totals equal) |
+| 1.4 | `G->name` (qc_globals.h: a struct over the globals), `E(e)->name` (qc_fields.h: over an edict's fields), vectors `glm::vec3`, ADDRESS+STOREP as `QSETF/QSETI/QSETV3(e, fld::f, s, v)`, OFS_RETURN/OFS_PARM* by name | members at their QuakeC offsets (layout checked); QSET* run the world check and the edict index's watch and store hooks as the VM; a scalar return writes one slot, a vector or an operand without a def the VM's three (FTEQCC's ArrayGet* of a vector array is declared float and returns a vector: found by the compare) | PASS 10.2 min (profile totals equal) |
+| 1.5 | `bool`: an IF on a comparison tests it as it is (`if (f < 0.0f)`), a temp whose writes are all comparisons and reads all truths is a `bool`; `int`: none (no whole-number-only float proven) | a comparison's 0 or 1 has the same truth as its bits | PASS 10.1 min (profile totals equal) |
+| 1.6 | `QCPP_COUNT` once at a function's entry and once a loop iteration (the straight-line block there), not per block | those statements surely run: the runaway limit is never reached sooner than in the VM (a first try counting a whole function per call hit it in arena_5: ArrayGet* searches are hundreds of statements, a call runs a few); `profile`/thinkcost()/instr_total read these lower counts (e1m1's 18 armed grunts: 89 instr/grunt/frame against the VM's 587; vr_agrunt_test 226 passes) | PASS 10.1 min (`--no-profile` from here) |
+| 1.7 | calls as expressions: `f = QBUILTINF(s, qb::cos, a);`, `QCALL`/`QCALLD` (untyped and function values) with their arguments; immediates as `QSTR(ofs, "text")` and `glm::vec3(0.0f, 0.0f, 1.0f)`; copies in their source's kind; dead temp stores dropped | the arguments written to OFS_PARM* in order at the call (no argument reads a parameter, nothing between the VM's stores and the call changes what they read; a nested call only beside plain locals); the return value only into the statement right after, beside locals and constants; a return never takes a call | PASS 10.1 min |
+| 1.8 | typed signatures: `float VR_AG_Walk (float yaw, float d)`, called `QC(s, qc::VR_AG_Walk, yaw, d)` (`QCN`: fewer arguments, the rest from their slots); `qct::f` thunks for the function table | arguments exactly the parameters' types (static_assert); credit, xstatement, argc as QCPP_CALL; the value also left in OFS_RETURN; QuakeC-to-QuakeC calls no longer write OFS_PARM* | PASS 10.0 min |
+
+**After step 1** (merged with origin/next, 7526cc96a): compare 6/0 (state hashes; `--no-profile`: the counts are step 1.6's); the whole run_baseline
+suite in both modes, 327 cases, 0 differ (suite 47, agrunt 96 + 138, console+scripts 46; mode 1 55.4 min, mode 0 53.0
+min at 2 lanes). Verdict: equal.
+
+How the C++ reads after step 1 (VR_AG_StepDir, which the armed grunts' walk calls each move; before it was 75 lines
+of `QCPP_COUNT`, `F(l_x)` slots, temps and gotos):
+
+```cpp
+float VR_AG_StepDir (float yaw)
+{
+	QCPP_ENTERF(19888);
+	float t1 = F(86964); // (read before written on a path: the VM's slot)
+	float a, f, s, t0;
+	QCPP_COUNT(2, 649881);
+	// if(cvar_hget(cvarh_vr_agrunt_speed_back) == 1 && cvar_hget(cvarh_vr_agrunt_speed_strafe) == 1)
+	t0 = QCALLDF(649882, I(1305), G->cvarh_vr_agrunt_speed_back) == 1.0f;
+	if (QI(t0))
+	{
+		t1 = QCALLDF(649886, I(1305), G->cvarh_vr_agrunt_speed_strafe) == 1.0f;
+	}
+	if (t0 && t1)
+	{
+		// return 1; // (exactly: its steps as before)
+		F(OFS_RETURN) = 1.0f; QCPP_LEAVE(649890); return F(OFS_RETURN);
+	}
+	// float a = (yaw - self.angles_y) * 0.017453292;
+	a = (yaw - E(G->self)->angles.y) * 0.0174532924f;
+	// float f = cos(a);
+	f = QBUILTINF(649895, qb::cos, a);
+	...
+```
+
+**The runtime** (Quake/vr/qccpp/qccpp_rt.h): `QCPP_ENTERF`/`QCPP_LEAVE` (QCCpp_EnterFrame/LeaveFrame in
+vr_qcexec.c: the VM's entry and exit without the locals stack), `QI`/`QF` (bit casts), `QV`/`QSETV`/`qdot`/`qveq`
+(vectors as glm::vec3), `G->` (qc_globals.h's struct over the globals), `E(e)->` (qc_fields.h's struct over an
+edict's fields), `QSETF/QSETI/QSETV3` (a field store with its ADDRESS: world check, the edict index's watch and store
+hooks), `QSTR` (a string immediate with its text), `QC`/`QCN` (a typed call: credit, xstatement, argc, then the
+call), `QCALL*`/`QBUILTIN*`/`QCALLD*` (an untyped, builtin or function-value call with its arguments as values).
+
+**What changed in behaviour (all within the VM's semantics):** the locals stack is gone in C++ mode (a frame is the
+C++ function's own; recursion is the C++ stack); `profile`, thinkcost() and instr_total count a call's statements and
+each loop iteration's (not each statement run), and the runaway limit is checked on those counts (loops; recursion
+by MAX_STACK_DEPTH); a float return leaves OFS_RETURN+1/+2 alone (the VM copies the next two slots there: nothing reads
+them); typed QuakeC-to-QuakeC calls no longer write OFS_PARM* (only builtins and function values read those: a builtin
+reading a parameter it was not passed would see another value than the VM's; none does in the proof). The 2 functions
+whose slots fit no frame (VR_Melee_Show, one in vr_agarmor.qc) keep the global slots and the locals stack.
+
+Open for the next steps: temps reused for unrelated values share one C++ local (web splitting would type them apart);
+`&&`/`||` chains are still FTEQCC's logic-op form; untyped builtin calls write OFS_PARM* (step 6's plain C++
+builtins); the statement numbers in calls (`QC(649922, ...)`) are only for PR_RunError's trace.
