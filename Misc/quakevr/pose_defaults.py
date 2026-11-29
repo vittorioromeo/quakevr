@@ -53,12 +53,12 @@ def is_no_override(code):
     return (code // 10) % 100 == 3 and code % 10 == 2
 GUN_CLASSES = (1, 6, 17, 18, 19, 20, 21)
 KIND_STRIDE = 100000  # agpose::code: kind * 100000 + class * 1000 + pose * 10 + phase (before 2026-10-27 kind * 10000)
-KIND_NAMES = ["grunt", "enforcer", "knight", "death knight", "AD Knight"]  # (agpose::kindName; 4: AD's death guard
+KIND_NAMES = ["grunt", "enforcer", "knight", "death knight", "AD Knight", "AD Crossbow Knight"]  # (agpose::kindName; 4: AD's death guard
                                                                          # and crossbow knight, one set of keys)
 # vr_agpose.cpp shippedFrom: the kind whose shipped keys and IK stretch a kind follows (fitted) where it has no row of
 # its own (the knight and the death knight: the grunt's; the AD Knight: the knight's). A key or stretch of its own
 # replaces only its own code.
-SHIPPED_FROM = [0, 1, 0, 0, 2]
+SHIPPED_FROM = [0, 1, 0, 0, 2, 4]  # (5: the crossbow knight's own keys since retarget2, the AD Knight's shipped)
 GUN_CATEGORIES = (17, 18, 19, 20, 21)  # (agpose::gunCategories but the rifle: with no row, the rifle's row of the kind)
 
 

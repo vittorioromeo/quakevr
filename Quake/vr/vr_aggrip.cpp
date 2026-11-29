@@ -367,6 +367,11 @@ void reset_f()
 namespace qvr::aggrip
 {
 
+int gripKind(int kind)
+{
+    return kind == agpose::adCrossbow ? agpose::adKnight : kind;
+}
+
 Offset global(int kind, int hand)
 {
     return offset(kind, allWeapons, hand);
@@ -374,6 +379,7 @@ Offset global(int kind, int hand)
 
 Offset shipped(int kind, int slot, int hand)
 {
+    kind = gripKind(kind);
     Offset d;
     (void)defaultOf(kind, slot, hand, d);
     return d;
@@ -381,6 +387,7 @@ Offset shipped(int kind, int slot, int hand)
 
 Offset offset(int kind, int slot, int hand)
 {
+    kind = gripKind(kind);
     parse();
     if(Key{kind, slot, hand} == state.preview)
     {
@@ -401,6 +408,7 @@ Offset offset(int kind, int slot, int hand)
 
 void noteSubject(int kind, int slot, int slotL, float dist)
 {
+    kind = gripKind(kind);
     if(state.subjectFrame != host_framecount)
     {
         state.subjectFrame = host_framecount;
@@ -495,6 +503,7 @@ const char* subjectLine()
 
 void setPreview(int kind, int slot, int hand, const Offset& o)
 {
+    kind = gripKind(kind);
     state.preview = Key{kind, slot, hand};
     state.previewOffset = o;
 }
@@ -506,6 +515,7 @@ void clearPreview()
 
 void set(int kind, int slot, int hand, const Offset& o)
 {
+    kind = gripKind(kind);
     parse();
     const Key key{kind, slot, hand};
     Offset d;
@@ -593,6 +603,7 @@ int dropDefaultEqual()
 
 void resetEntries(int kind, int slot)
 {
+    kind = gripKind(kind);
     parse();
     int kept = 0;
     for(int i = 0; i < state.numOver; i++)
@@ -608,6 +619,8 @@ void resetEntries(int kind, int slot)
 
 int copyKind(int from, int to)
 {
+    from = gripKind(from);
+    to = gripKind(to);
     parse();
     if(from < 0 || from >= numKinds || to < 0 || to >= numKinds || from == to)
     {

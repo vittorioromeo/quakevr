@@ -949,7 +949,7 @@ constexpr ShippedRow shipped[] = {
 // enforcer's.
 // (the death knight: his shoulders 26.5 apart (the grunt's 18.4, the enforcer's 24), his arm 16.4 (15.2, 15))
 constexpr glm::vec3 fitScale[agpose::numKinds] = {glm::vec3{1.f, 1.f, 1.f}, glm::vec3{1.f, 1.35f, 1.1f},
-    glm::vec3{1.f, 1.06f, 1.f}, glm::vec3{1.f, 1.44f, 1.15f}, glm::vec3{1.f, 0.95f, 1.f}};
+    glm::vec3{1.f, 1.06f, 1.f}, glm::vec3{1.f, 1.44f, 1.15f}, glm::vec3{1.f, 0.95f, 1.f}, glm::vec3{1.f, 0.95f, 1.f}};
 
 // The kind whose shipped keys and IK stretch each kind ships (its own: itself): a kind with none of its own, the knight,
 // ships the grunt's, fitted to its body as the Pose Studio's "Copy to the other kind" fits them (fitKey: its places by
@@ -964,7 +964,9 @@ constexpr glm::vec3 fitScale[agpose::numKinds] = {glm::vec3{1.f, 1.f, 1.f}, glm:
 // the elbows' poles (the chest's frame, the same axes on both rigs) carry as they are. The knight's rig is the closest
 // (adrigfix's bone lengths and rest angles: 28 against the grunt's 31); their arms (17.6, 15.1) against his 16.7: the
 // IK stretch carries the crossbow knight's shorter reach (shippedStretch's AD rows).
-constexpr int shippedFrom[agpose::numKinds] = {0, 1, 0, 0, 2};
+// AD's crossbow knight (agpose::adCrossbow; retarget2) ships the AD Knight kind's keys and IK stretch (its rows; his
+// fit the same, so they carry as they are): split from the death guard's, seeded so nothing moved.
+constexpr int shippedFrom[agpose::numKinds] = {0, 1, 0, 0, 2, 4};
 
 // Key `k` of code `code`, made for kind `from`'s body, fitted to kind `to`'s (its places scaled; its turns as they are).
 void fitKey(agpose::Key& k, int code, int from, int to)
@@ -2099,17 +2101,17 @@ void dumpText(za::String& out)
 
 const char* kindName(int kind)
 {
-    return kind == 0 ? "grunt" : kind == 1 ? "enforcer" : kind == 2 ? "knight" : kind == 3 ? "death knight" : kind == 4 ? "AD knight" : "?";
+    return kind == 0 ? "grunt" : kind == 1 ? "enforcer" : kind == 2 ? "knight" : kind == 3 ? "death knight" : kind == 4 ? "AD knight" : kind == 5 ? "AD crossbow knight" : "?";
 }
 
 const char* kindsName(int kind)
 {
-    return kind == 0 ? "grunts" : kind == 1 ? "enforcers" : kind == 2 ? "knights" : kind == 3 ? "death knights" : kind == 4 ? "AD knights" : "?";
+    return kind == 0 ? "grunts" : kind == 1 ? "enforcers" : kind == 2 ? "knights" : kind == 3 ? "death knights" : kind == 4 ? "AD knights" : kind == 5 ? "AD crossbow knights" : "?";
 }
 
 const char* kindTitle(int kind)
 {
-    return kind == 0 ? "Grunt" : kind == 1 ? "Enforcer" : kind == 2 ? "Knight" : kind == 3 ? "Death Knight" : kind == 4 ? "AD Knight" : "?";
+    return kind == 0 ? "Grunt" : kind == 1 ? "Enforcer" : kind == 2 ? "Knight" : kind == 3 ? "Death Knight" : kind == 4 ? "AD Knight" : kind == 5 ? "AD Crossbow Knight" : "?";
 }
 
 const char* offModeName(int mode)
