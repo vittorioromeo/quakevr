@@ -31,6 +31,11 @@ inline constexpr int partPack = 4096;    // a look's part bit: its worn backpack
 // row (category catElite) instead of its weapon's, pulsing (vr_elite_pulse); its pack keeps its weapon's colour (the
 // elite's pack row where the weapon has none). Sent with the look (QVR_SVC_HUMLOOK's short): an older client ignores it.
 inline constexpr int eliteBit = 8192;
+// A look's dead bit (the engine's alone, never QC's field: stateOf adds it to an elite's look, or its worn pack's, once
+// its body is dead, health <= 0 or deadflag set: killed, gibbed, a ragdoll or a corpse). The client then fades the
+// elite's marker and dye pulse out over vr_elite_death_fade (eliteFade); the dye and the gold trim stay. An older client
+// ignores it (it reads the look through its other bits).
+inline constexpr int deadBit = 16384;
 inline constexpr int catElite = 15;
 inline constexpr int numKeys = 5;        // the masks' keys: the four kinds' bodies, then a worn pack
 inline constexpr int keyPack = 4;
@@ -88,6 +93,12 @@ void eliteGlow(const struct entity_s* e, float out[4], const float* light = null
 [[nodiscard]] float eliteGlowRim(const float glow[4]);
 // The client's entity `num` an elite (its look's eliteBit): its armour drawn with the gold trim (vr_agarmor.cpp relink).
 [[nodiscard]] bool isElite(int num);
+// The client's entity `num`'s elite effects (marker, rim, dye pulse) as a share: 1 alive, easing to 0 over
+// vr_elite_death_fade seconds of client time from its look's deadBit arriving (0 at once for one dead on arrival: a
+// connect or a load), then 0.
+[[nodiscard]] float eliteFade(int num);
+// The client frame: vr_humlook_fadetest's steps.
+void testFrame();
 
 // The table's and the masks' files (vr_humlook_file, vr_humlook_masks_file: in quakevr/).
 [[nodiscard]] const char* tableName();

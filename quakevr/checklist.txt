@@ -52,6 +52,12 @@ Flat-screen or VR: Open any menu: the shortcut sidebar sits against the panel's 
 Flat-screen or VR: With OBS connected, the sidebar's OBS button reads "OBS: Idle" with a grey dot at its right; press it to record: it shows only the time and the dot blinks bright red; press again to stop. {tags:vr,flatscreen,recording} {test:hub_start}
 Flat-screen or VR: The - + Reset buttons are in the bottom right corner just above the version and Ko-fi box, with the same spacing as the box has from the edge; the build string is inside that box under "Support on Ko-fi"; the logo stands at the right edge, vertically centred, nothing overlapping (try 16:9, 21:9 and a small window). {tags:vr,flatscreen} {test:hub_start}
 Flat-screen: On the main menu the bindings reminder fills the bottom left corner inside its own panel, below the sidebar and clear of the menu rows. {tags:flatscreen} {test:hub_start}
+Flat-screen: Rig Studio, Pose Keys tool on the shotgun grunt: the bones, IK lines and proxies sit on the drawn arms and legs, in every pose and strike {tags:flatscreen,enemies} {test:rigstudio_dazzle}
+Flat-screen: Rig Studio, Pose Studio Data > Class: picking Pistol gives the grunt a nail pistol, Melee an axe, Two Guns two nail pistols; the Subject menu shows it {tags:flatscreen,enemies,weapons} {test:rigstudio_dazzle}
+Flat-screen: Rig Studio, Pose Keys with a part picked: G then X X then 2.5 Enter moves it 2.5 forward; R Z 20 turns it; Esc cancels; Alt+arrows nudge; [ ] , . step class and key {tags:flatscreen,enemies} {test:rigstudio_dazzle}
+Flat-screen: Rig Studio, Window > Problems: Scan This Class lists the keys with issues, Go opens one, Auto-Fix brings an out-of-reach hand back {tags:flatscreen,enemies} {test:rigstudio_dazzle}
+Flat-screen: Rig Studio, Window > Compare shows every kind holding the class in the same key; Window > Ghost Capture and J swap A/B; Snapshots save and restore; numpad 5 / . / slash views {tags:flatscreen,enemies} {test:rigstudio_dazzle}
+Flat-screen or VR: Kill the elite grunt: its gold glow round the outline and its armour, and its dye's pulse, ease out over about 1.5 seconds and stay off, while its gold dye and the gold armour trim stay; the living ones keep their glow. {tags:vr,flatscreen,enemies} {test:elite_marker}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

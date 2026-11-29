@@ -592,3 +592,38 @@ hinge's bend), so the same numbers turn the same joints on either rig, each abou
   off) are drawn besides the ragdoll's cone.
 - The studio's mesh is drawn with ImGui's lists (sorted by depth, no depth buffer): a few crossing triangles may show
   through at the X-Ray's edges.
+
+## Posing helpers (rigqol, 2026-11-30)
+
+vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would be greatly appreciated".
+- **Overlays follow the pose**: with the Pose Keys tool the bones, picks, IK chains and proxies are drawn from the skeleton
+  the game drew (an authored rig's bones as vr_rig2_game.cpp drew them; else vr_animsmooth's rows with the arms' solved
+  bones), not the studio's rest or animation pose (`drawnSkeleton`).
+- **Class and Kind pickers** (Pose Studio Data): choosing a class gives the subject that class's most common weapon (Rifle
+  the shotgun, Pistol the nail pistol, Shoulder Launcher the rocket launcher, Melee the axe, Two-Handed Melee the super
+  axe, Saw the chainsaw, Two Guns two nail pistols, Two Melee two axes, Fists none; the next one the kind holds when it
+  holds no such weapon); choosing a kind respawns the subject as that kind, its class kept. The Subject menu follows.
+- **Shortcuts** (the 3D view): `[` / `]` class, Shift+`[` / `]` kind, `,` / `.` key (pose and a strike's phases); Pose
+  Keys with a part picked: Alt+arrows nudge left/right/up/down, Alt+Page Up/Down forward/back (0.5 units; Shift 2.5,
+  Ctrl 0.1); the window's fields take typed values (Ctrl+click or double-click).
+- **Modal G / R** (Pose Keys, a part picked; else G and R pick the tools as before): the part follows the mouse (G: in the
+  view's plane; R: round its centre); X, Y, Z lock the world's axis, the same key again the key space's (local), a third
+  time free; typed numbers (units or degrees, `-` the sign, Backspace) set it exactly along the axis; Ctrl snaps (1 unit,
+  15 degrees); left click or Enter keeps it (one undo step), Esc or right click puts it back.
+- **Views**: numpad 5 ortho (fov 10 from far off; the room hidden meanwhile), numpad . frames the picked part (F too), numpad
+  / isolates the subject (the room hidden); View menu.
+- **Window > Problems**: every kind x class x key with an issue (a hand out of reach, a hand in the body, a wrist at its
+  limit, the off hand off its second grip, the aim off target, the barrel through the head), Go on each (the subject made
+  that kind and class, the key picked); the subject's key and the Compare grid's refresh live; Scan All / Scan This Class
+  hold every key on every kind (the grid) and list them (`rigqol row:` lines on the console). The elbow's pole is not a
+  fault (45-140 degrees off it on every shipped key), so it is not listed. **Auto-Fix This Key**: the key put where the
+  arm solve drew its parts (in reach, out of the body) plus a margin, a few settled rounds, one undo step.
+- **Window > Compare**: every other armed kind in a row beside the subject, each with the class's weapon, held in the same
+  key, labelled with its kind and issues.
+- **Window > Ghost**: Capture shows the source's key for a moment and keeps its arms as a faint skeleton over the subject
+  (Shipped Default, Before Last Edit, Previous Key, Another Kind); J (or A/B) shows the ghost's key on the subject instead.
+- **Window > Undo History** (click an entry: undone or redone to there) and **Snapshots** (every key, grip and IK stretch
+  under a name, quakevr/rigstudio_snapshots.txt; Restore is one undo step).
+- Console: `vr_rigstudio_qol scan|autofix|ghost|ab|grid|ortho|isolate|step|class|nudge|snapshot`. Test:
+  `vr_rigstudio_test_qol` (Debug > Tests > Rig Studio: Posing Helpers Test; open the studio on the shotgun grunt, flat
+  screen; ends on `rigstudio_qol: N passed, M failed`).
