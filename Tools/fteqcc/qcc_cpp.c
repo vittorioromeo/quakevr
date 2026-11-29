@@ -596,6 +596,8 @@ typedef struct
 	int kind, base, n; // K_F/K_I: one slot; K_V: three
 	int read;		   // some statement reads it
 	int init;		   // 1: some slot is read before written on a path (initialised from the global slots)
+	int temp;		   // a compiler temp (t0, v0...), not a QuakeC local
+	int rused, wused;  // read / written by name in the C++ (not every read and write: folds)
 } cgvar_t;
 typedef struct { signed char w, rw, kind; } fracc_t; // an operand's access: width in slots, 1 read / 2 write, K_*
 
@@ -902,12 +904,13 @@ static int fr_build (int fn, int first, int end, const unsigned char *label)
 			cgvar_t *v = &fr_vars[i];
 			const QCC_def_t *d = fr_def[v->base];
 			char tmp[300];
+			v->temp = 0;
 			if (d && (v->kind != K_V || (d->type && d->type->type == ev_vector)))
 				snprintf (tmp, sizeof (tmp), "%s", d->name);
 			else if (v->kind == K_V)
-				snprintf (tmp, sizeof (tmp), "v%d", nv++);
+				snprintf (tmp, sizeof (tmp), "v%d", nv++), v->temp = 1;
 			else
-				snprintf (tmp, sizeof (tmp), "t%d", nt++);
+				snprintf (tmp, sizeof (tmp), "t%d", nt++), v->temp = 1;
 			v->name = (char *)cg_nameset_get (&fr_names, tmp, (unsigned)v->base);
 			if (v->init)
 				fr_ninit++;
@@ -916,12 +919,297 @@ static int fr_build (int fn, int first, int end, const unsigned char *label)
 	return 1;
 }
 
+// ---- folding (step 1.2): a temp written by a pure expression and read once, in the same basic block, is that
+// expression at its read ----
+//
+// D (the write) folds into U (the first read after it) when: D is a pure expression (arithmetic, comparisons, loads,
+// copies: no call, store through a pointer or ADDRESS), it writes the whole temp, U reads it once and as wide, no label
+// or call lies between them, nothing between them writes what D's expression reads (frame slots, globals; edict memory
+// when it loads a field: a STOREP or STATE), and the temp's value is dead after U (backward liveness). The expression
+// is then evaluated at U, in the same order (C++'s operands of one expression are D's own operations, in D's order;
+// every float operation stays one float operation: no FMA contraction, no excess precision on x64 or arm64).
+// QCPP_COUNT counts statements per block as before (folding never crosses a block).
+typedef struct
+{
+	int nf, ng, loads, allf, allg;
+	int f[24], g[8];
+} frrs_t; // a read set: frame slots, global slots (or all of either), edict memory
+static unsigned char *fr_foldv; // per statement: folded into a later one
+static frrs_t *fr_rs;			 // per var: the pending fold's read set
+static unsigned char *fr_pendon; // per var: a folded write waits for its read (analysis)
+static cgbuf_t *fr_pend;		 // per var: the folded expression (emission)
+static int *fr_pendk;			 // per var: its kind, or -1
+static unsigned char *fr_pendb; // per var: the folded expression is a C++ bool
+static int fr_capfold, fr_nfolded;
+
+static int fr_foldable (int op)
+{
+	return (op >= 1 && op <= 29) || (op >= 31 && op <= 36) || (op >= 44 && op <= 48) || (op >= 62 && op <= 65);
+}
+static void fr_rs_addf (frrs_t *r, int slot)
+{
+	int i;
+	for (i = 0; i < r->nf; i++)
+		if (r->f[i] == slot)
+			return;
+	if (r->nf < (int)(sizeof (r->f) / sizeof (r->f[0])))
+		r->f[r->nf++] = slot;
+	else
+		r->allf = 1;
+}
+static void fr_rs_addg (frrs_t *r, int slot)
+{
+	int i;
+	for (i = 0; i < r->ng; i++)
+		if (r->g[i] == slot)
+			return;
+	if (r->ng < (int)(sizeof (r->g) / sizeof (r->g[0])))
+		r->g[r->ng++] = slot;
+	else
+		r->allg = 1;
+}
+static void fr_rs_union (frrs_t *r, const frrs_t *o)
+{
+	int i;
+	for (i = 0; i < o->nf; i++)
+		fr_rs_addf (r, o->f[i]);
+	for (i = 0; i < o->ng; i++)
+		fr_rs_addg (r, o->g[i]);
+	r->loads |= o->loads, r->allf |= o->allf, r->allg |= o->allg;
+}
+static int fr_rs_hasf (const frrs_t *r, int slot)
+{
+	int i;
+	if (r->allf)
+		return 1;
+	for (i = 0; i < r->nf; i++)
+		if (r->f[i] == slot)
+			return 1;
+	return 0;
+}
+static int fr_rs_hasg (const frrs_t *r, int slot)
+{
+	int i;
+	if (r->allg)
+		return 1;
+	for (i = 0; i < r->ng; i++)
+		if (r->g[i] == slot)
+			return 1;
+	return 0;
+}
+
+static void fr_folds (int first, int end, const unsigned char *label)
+{
+	const int retw = fr_retw (fr_fn), ns = end - first, nw = (fr_nslots + 31) / 32;
+	unsigned *live, *tmp;
+	int s, k, i, changed;
+	fracc_t acc[3];
+
+	for (s = first; s < end; s++)
+		fr_foldv[s] = 0;
+	if (fr_nvars > fr_capfold)
+	{
+		const int old = fr_capfold;
+		fr_capfold = fr_nvars * 2;
+		fr_rs = (frrs_t *)realloc (fr_rs, sizeof (frrs_t) * fr_capfold);
+		fr_pendon = (unsigned char *)realloc (fr_pendon, fr_capfold);
+		fr_pend = (cgbuf_t *)realloc (fr_pend, sizeof (cgbuf_t) * fr_capfold);
+		fr_pendk = (int *)realloc (fr_pendk, sizeof (int) * fr_capfold);
+		fr_pendb = (unsigned char *)realloc (fr_pendb, fr_capfold);
+		memset (fr_pend + old, 0, sizeof (cgbuf_t) * (fr_capfold - old));
+	}
+	for (i = 0; i < fr_nvars; i++)
+		fr_pendon[i] = 0, fr_pendk[i] = -1;
+	if (!nw)
+		return;
+	// backward liveness: live[s] = the slots read at or after s before a write (live-in)
+	live = (unsigned *)calloc ((size_t)nw * (size_t)(ns + 1), sizeof (unsigned));
+	tmp = (unsigned *)malloc (sizeof (unsigned) * nw);
+	do
+	{
+		changed = 0;
+		for (s = end - 1; s >= first; s--)
+		{
+			const int op = (int)cg_st[s].op;
+			int next[2], nn = 0, j;
+			unsigned *l = live + (size_t)(s - first) * nw;
+			if (!(label[s] & CG_LIVE))
+				continue;
+			memset (tmp, 0, sizeof (unsigned) * nw);
+			if (op == 49 || op == 50)
+				next[nn++] = s + 1, next[nn++] = s + (int)cg_st[s].b;
+			else if (op == 61)
+				next[nn++] = s + (int)cg_st[s].a;
+			else if (op != 0 && op != 43)
+				next[nn++] = s + 1;
+			for (j = 0; j < nn; j++)
+				if (next[j] >= first && next[j] < end)
+					for (k = 0; k < nw; k++)
+						tmp[k] |= live[(size_t)(next[j] - first) * nw + k];
+			fr_access (op, retw, acc);
+			for (k = 0; k < 3; k++)
+				if (acc[k].rw == 2)
+					for (i = 0; i < acc[k].w; i++)
+						if (fr_isframe (cg_ofs (s, k) + i))
+						{
+							const int x = fr_idx[cg_ofs (s, k) + i];
+							tmp[x / 32] &= ~(1u << (x % 32));
+						}
+			for (k = 0; k < 3; k++)
+				if (acc[k].rw == 1)
+					for (i = 0; i < acc[k].w; i++)
+						if (fr_isframe (cg_ofs (s, k) + i))
+						{
+							const int x = fr_idx[cg_ofs (s, k) + i];
+							tmp[x / 32] |= 1u << (x % 32);
+						}
+			for (k = 0; k < nw; k++)
+				if (l[k] != tmp[k])
+					l[k] = tmp[k], changed = 1;
+		}
+	} while (changed);
+
+	for (s = first; s < end; s++)
+	{
+		const int op = (int)cg_st[s].op;
+		if (!(label[s] & CG_LIVE))
+			continue;
+		fr_access (op, retw, acc);
+		if (fr_foldable (op))
+		{
+			const int dk = (op >= 31 && op <= 36) ? 1 : 2; // the written operand
+			const unsigned xo = cg_ofs (s, dk);
+			const int xw = acc[dk].w;
+			if (fr_isframe (xo))
+			{
+				const int xv = fr_var[xo];
+				const cgvar_t *X = &fr_vars[xv];
+				frrs_t rs;
+				int u, ok = X->temp && X->base == (int)xo && X->n == xw, found = 0;
+				memset (&rs, 0, sizeof (rs));
+				for (k = 0; k < 3 && ok; k++) // D's read set (with the pending folds it consumes)
+					if (acc[k].rw == 1)
+						for (i = 0; i < acc[k].w; i++)
+						{
+							const unsigned o = cg_ofs (s, k) + i;
+							if (fr_isframe (o))
+							{
+								fr_rs_addf (&rs, (int)o);
+								if (fr_pendon[fr_var[o]])
+									fr_rs_union (&rs, &fr_rs[fr_var[o]]);
+							}
+							else if (!cg_is_immediate (s, k))
+								fr_rs_addg (&rs, (int)o);
+						}
+				if (op >= 24 && op <= 29)
+					rs.loads = 1;
+				for (u = s + 1; ok && u < end; u++)
+				{
+					fracc_t ua[3];
+					int reads = 0, rwidth = 0, writesx = 0;
+					if (!(label[u] & CG_LIVE) || (label[u] & CG_TARGET))
+					{
+						ok = 0;
+						break;
+					}
+					fr_access ((int)cg_st[u].op, retw, ua);
+					for (k = 0; k < 3; k++)
+					{
+						const unsigned o = cg_ofs (u, k);
+						if (!ua[k].w || !fr_isframe (o) || fr_var[o] != xv)
+							continue;
+						if (ua[k].rw == 1)
+							reads++, rwidth = ua[k].w, writesx |= 0;
+						else
+							writesx = 1;
+						if (fr_comp[o] != 0 && ua[k].rw == 1)
+							rwidth = -1; // (a component of a vector temp)
+					}
+					if (reads)
+					{
+						// U: read once, as wide, and the value dead after it
+						const unsigned *lo = NULL;
+						int dead = 1, j;
+						if (reads != 1 || rwidth != xw)
+							ok = 0;
+						else if (!writesx)
+						{
+							const int uop = (int)cg_st[u].op;
+							int next[2], nn = 0;
+							if (uop == 49 || uop == 50)
+								next[nn++] = u + 1, next[nn++] = u + (int)cg_st[u].b;
+							else if (uop == 61)
+								next[nn++] = u + (int)cg_st[u].a;
+							else if (uop != 0 && uop != 43)
+								next[nn++] = u + 1;
+							for (j = 0; j < nn && dead; j++)
+								if (next[j] >= first && next[j] < end)
+								{
+									lo = live + (size_t)(next[j] - first) * nw;
+									for (i = 0; i < xw; i++)
+									{
+										const int x = fr_idx[xo + i];
+										if (lo[x / 32] & (1u << (x % 32)))
+											dead = 0;
+									}
+								}
+							ok = dead;
+						}
+						found = ok;
+						break;
+					}
+					if (writesx)
+					{
+						ok = 0;
+						break;
+					}
+					// u lies between D and U: it must not write what D reads
+					for (k = 0; k < 3 && ok; k++)
+						if (ua[k].rw == 2)
+							for (i = 0; i < ua[k].w; i++)
+							{
+								const unsigned o = cg_ofs (u, k) + i;
+								if (fr_isframe (o) ? fr_rs_hasf (&rs, (int)o) : fr_rs_hasg (&rs, (int)o))
+									ok = 0;
+							}
+					{
+						const int uop = (int)cg_st[u].op;
+						if (rs.loads && ((uop >= 37 && uop <= 42) || uop == 60))
+							ok = 0;
+						if (cg_endsblock (uop))
+							ok = 0;
+					}
+				}
+				if (ok && found)
+				{
+					fr_foldv[s] = 1;
+					fr_pendon[xv] = 1;
+					fr_rs[xv] = rs;
+					fr_nfolded++;
+					// (D's own reads consume the pending folds it read: below)
+				}
+			}
+		}
+		for (k = 0; k < 3; k++)
+			if (acc[k].rw == 1)
+				for (i = 0; i < acc[k].w; i++)
+				{
+					const unsigned o = cg_ofs (s, k) + i;
+					if (fr_isframe (o) && !(fr_foldv[s] && fr_var[o] == fr_var[cg_ofs (s, (op >= 31 && op <= 36) ? 1 : 2)]))
+						fr_pendon[fr_var[o]] = 0;
+				}
+	}
+	free (live);
+	free (tmp);
+}
+
 // ---- frame mode operands: expressions of a kind, and stores ----
 static const char *const fr_comps[3] = {".x", ".y", ".z"};
 
 static void fr_slotexpr (cgbuf_t *b, unsigned o, int kind)
 {
-	const cgvar_t *v = &fr_vars[fr_var[o]];
+	cgvar_t *v = &fr_vars[fr_var[o]];
+	v->rused = 1;
 	const int vk = v->kind == K_V ? K_F : v->kind;
 	if (kind == K_I && vk == K_F)
 		cb_puts (b, "QI(");
@@ -937,7 +1225,8 @@ static void fr_slotexpr (cgbuf_t *b, unsigned o, int kind)
 // A store of e (of kind ekind: K_F or K_I) to a frame slot.
 static void fr_wslot (cgbuf_t *b, unsigned o, int ekind, const char *e)
 {
-	const cgvar_t *v = &fr_vars[fr_var[o]];
+	cgvar_t *v = &fr_vars[fr_var[o]];
+	v->wused = 1;
 	const int vk = v->kind == K_V ? K_F : v->kind;
 	cb_puts (b, v->name);
 	if (v->kind == K_V)
@@ -948,17 +1237,64 @@ static void fr_wslot (cgbuf_t *b, unsigned o, int ekind, const char *e)
 		cb_printf (b, " = %s(%s);", ekind == K_F ? "QI" : "QF", e);
 }
 
+// An expression needs no parentheses as an operand: a name, a literal, a call (one balanced pair at its end).
+static int fr_atomic (const char *e)
+{
+	const char *p = e;
+	int depth = 0;
+	if ((*p >= '0' && *p <= '9'))
+	{
+		for (; *p; p++)
+			if (!((*p >= '0' && *p <= '9') || *p == '.' || *p == 'e' || *p == 'f' || *p == '-' || *p == '+'))
+				return 0;
+		return 1;
+	}
+	if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_'))
+		return 0;
+	for (; *p && *p != '('; p++)
+		if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '_' ||
+			  *p == ':' || *p == '.'))
+			return 0;
+	if (!*p)
+		return 1;
+	for (; *p; p++)
+	{
+		depth += *p == '(' ? 1 : *p == ')' ? -1 : 0;
+		if (!depth && p[1])
+			return 0; // (closed before the end: "f(a) + g(b)")
+	}
+	return 1;
+}
+
+static int fr_bare = 1; // the operand being written stands alone (a call's argument, a whole right-hand side)
+static int fr_wantf;	 // the operand must be a float, not a C++ bool (a vector's scale)
+static int fr_curbool;	 // the statement being written makes a bool (a comparison: 0 or 1 as the VM's float)
+
 // An operand's value as kind (K_F, K_I or K_V).
 static void fr_r (cgbuf_t *b, int s, int which, int kind)
 {
 	const unsigned o = cg_ofs (s, which);
+	if (fr_isframe (o) && fr_pendk[fr_var[o]] >= 0)
+	{
+		// a folded temp: its expression (as the kind read: bit casts compose)
+		const int v = fr_var[o], ek = fr_pendk[v];
+		const char *e = fr_pend[v].p;
+		if (ek == kind && fr_pendb[v] && fr_wantf)
+			cb_printf (b, "float(%s)", e);
+		else if (ek == kind)
+			cb_printf (b, fr_bare || fr_atomic (e) ? "%s" : "(%s)", e);
+		else
+			cb_printf (b, "%s(%s)", kind == K_I ? "QI" : "QF", e);
+		fr_pendk[v] = -1;
+		return;
+	}
 	if (fr_isframe (o))
 	{
 		if (kind == K_V)
 		{
-			const cgvar_t *v = &fr_vars[fr_var[o]];
+			cgvar_t *v = &fr_vars[fr_var[o]];
 			if (v->kind == K_V && v->base == (int)o)
-				cb_puts (b, v->name);
+				cb_puts (b, v->name), v->rused = 1;
 			else
 			{
 				cb_puts (b, "glm::vec3(");
@@ -986,13 +1322,23 @@ static void fr_r (cgbuf_t *b, int s, int which, int kind)
 static void fr_w (cgbuf_t *b, int s, int which, int ekind, const char *e)
 {
 	const unsigned o = cg_ofs (s, which);
+	if (fr_isframe (o) && fr_foldv[s])
+	{
+		// folded: the expression waits for the temp's one read
+		const int v = fr_var[o];
+		fr_pend[v].n = 0;
+		cb_puts (&fr_pend[v], e);
+		fr_pendk[v] = ekind;
+		fr_pendb[v] = (unsigned char)fr_curbool;
+		return;
+	}
 	if (fr_isframe (o))
 	{
-		const cgvar_t *v = &fr_vars[fr_var[o]];
+		cgvar_t *v = &fr_vars[fr_var[o]];
 		if (ekind == K_V)
 		{
 			if (v->kind == K_V && v->base == (int)o)
-				cb_printf (b, "%s = %s;", v->name, e);
+				cb_printf (b, "%s = %s;", v->name, e), v->wused = 1;
 			else
 			{
 				int i;
@@ -1002,7 +1348,7 @@ static void fr_w (cgbuf_t *b, int s, int which, int ekind, const char *e)
 					cb_puts (b, " ");
 					fr_wslot (b, o + i, K_F, i == 0 ? "v_.x" : i == 1 ? "v_.y" : "v_.z");
 				}
-				cb_puts (b, " }");
+				cb_puts (b, " };");
 			}
 			return;
 		}
@@ -1030,6 +1376,15 @@ static const char *fr_op (int i, int s, int which, int kind)
 	fr_r (&fr_eb[i], s, which, kind);
 	return fr_eb[i].p;
 }
+// An operand of an operator (a folded expression in parentheses unless atomic).
+static const char *fr_opp (int i, int s, int which, int kind)
+{
+	const char *r;
+	fr_bare = 0;
+	r = fr_op (i, s, which, kind);
+	fr_bare = 1;
+	return r;
+}
 // A field operand (LOAD_*/ADDRESS's b): its constant name, or the value of the global or local holding it.
 static const char *fr_fieldop (int i, int s)
 {
@@ -1050,11 +1405,12 @@ static void fr_statement (cgbuf_t *b, int s)
 	const char *A, *B;
 	char lit[64];
 	x->n = 0;
+	fr_curbool = (op >= 10 && op <= 16) || (op >= 18 && op <= 23) || (op >= 44 && op <= 48) || op == 62 || op == 63;
 	cb_puts (b, "\t");
 	switch (op)
 	{
 	case 1: case 5: case 6: case 8: // MUL_F DIV_F ADD_F SUB_F
-		A = fr_op (0, s, 0, K_F); B = fr_op (1, s, 1, K_F);
+		A = fr_opp (0, s, 0, K_F); B = fr_opp (1, s, 1, K_F);
 		cb_printf (x, "%s %s %s", A, binf[op], B); fr_w (b, s, 2, K_F, x->p);
 		break;
 	case 2: // MUL_V (dot)
@@ -1062,14 +1418,18 @@ static void fr_statement (cgbuf_t *b, int s)
 		cb_printf (x, "qdot(%s, %s)", A, B); fr_w (b, s, 2, K_F, x->p);
 		break;
 	case 3: case 4: case 7: case 9: // MUL_FV MUL_VF ADD_V SUB_V
-		A = fr_op (0, s, 0, op == 3 ? K_F : K_V); B = fr_op (1, s, 1, op == 4 ? K_F : K_V);
+		fr_wantf = op == 3;
+		A = fr_opp (0, s, 0, op == 3 ? K_F : K_V);
+		fr_wantf = op == 4;
+		B = fr_opp (1, s, 1, op == 4 ? K_F : K_V);
+		fr_wantf = 0;
 		cb_printf (x, "%s %s %s", A, op == 7 ? "+" : op == 9 ? "-" : "*", B); fr_w (b, s, 2, K_V, x->p);
 		break;
 	case 10: case 15: case 20: case 21: case 22: case 23: case 62: case 63: // EQ_F NE_F LE GE LT GT AND OR
 	{
 		const char *o = op == 10 ? "==" : op == 15 ? "!=" : op == 20 ? "<=" : op == 21 ? ">=" : op == 22 ? "<" :
 						op == 23 ? ">" : op == 62 ? "&&" : "||";
-		A = fr_op (0, s, 0, K_F); B = fr_op (1, s, 1, K_F);
+		A = fr_opp (0, s, 0, K_F); B = fr_opp (1, s, 1, K_F);
 		cb_printf (x, "%s %s %s", A, o, B); fr_w (b, s, 2, K_F, x->p);
 		break;
 	}
@@ -1086,7 +1446,7 @@ static void fr_statement (cgbuf_t *b, int s)
 		cg_immcomment (b, s, 1, op);
 		break;
 	case 13: case 14: case 18: case 19: // EQ_E EQ_FNC NE_E NE_FNC
-		A = fr_op (0, s, 0, K_I); B = fr_op (1, s, 1, K_I);
+		A = fr_opp (0, s, 0, K_I); B = fr_opp (1, s, 1, K_I);
 		cb_printf (x, "%s %s %s", A, op <= 14 ? "==" : "!=", B); fr_w (b, s, 2, K_F, x->p);
 		break;
 	case 24: case 26: case 27: case 28: case 29: // LOAD_F LOAD_S LOAD_ENT LOAD_FLD LOAD_FNC
@@ -1139,13 +1499,11 @@ static void fr_statement (cgbuf_t *b, int s)
 			const cgvar_t *v = &fr_vars[fr_var[a]];
 			const int w = fr_retw (fr_fn);
 			if (w == 3 && v->kind == K_V && v->base == (int)a)
-				cb_printf (b, "QSETV(OFS_RETURN, %s); ", v->name);
+				cb_printf (b, "QSETV(OFS_RETURN, %s); ", fr_op (0, s, 0, K_V));
 			else if (w == 1)
 			{
 				const int vk = v->kind == K_V ? K_F : v->kind;
-				cb_puts (b, vk == K_F ? "F(OFS_RETURN) = " : "I(OFS_RETURN) = ");
-				fr_slotexpr (b, a, vk);
-				cb_puts (b, "; ");
+				cb_printf (b, "%s(OFS_RETURN) = %s; ", vk == K_F ? "F" : "I", fr_op (0, s, 0, vk));
 			}
 			else
 			{
@@ -1165,7 +1523,7 @@ static void fr_statement (cgbuf_t *b, int s)
 		break;
 	}
 	case 44: // NOT_F
-		cb_printf (x, "!%s", fr_op (0, s, 0, K_F)); fr_w (b, s, 2, K_F, x->p);
+		cb_printf (x, "!%s", fr_opp (0, s, 0, K_F)); fr_w (b, s, 2, K_F, x->p);
 		break;
 	case 45: // NOT_V
 		cb_printf (x, "qvnot(%s)", fr_op (0, s, 0, K_V)); fr_w (b, s, 2, K_F, x->p);
@@ -1176,7 +1534,8 @@ static void fr_statement (cgbuf_t *b, int s)
 		cg_immcomment (b, s, 0, op);
 		break;
 	case 49: case 50: // IF IFNOT (on the bits, as the VM)
-		cb_printf (b, op == 49 ? "if (%s) goto s%d;" : "if (!%s) goto s%d;", fr_op (0, s, 0, K_I), s + (int)cg_st[s].b);
+		cb_printf (b, op == 49 ? "if (%s) goto s%d;" : "if (!%s) goto s%d;", op == 49 ? fr_op (0, s, 0, K_I) : fr_opp (0, s, 0, K_I),
+				   s + (int)cg_st[s].b);
 		break;
 	case 61: // GOTO
 		cb_printf (b, "goto s%d;", s + (int)cg_st[s].a);
@@ -1197,7 +1556,7 @@ static void fr_statement (cgbuf_t *b, int s)
 		cb_printf (b, "QCPP_STATE(%s, %s);", A, B);
 		break;
 	case 64: case 65: // BITAND BITOR (no compile-time float-to-int folding)
-		A = fr_op (0, s, 0, K_F); B = fr_op (1, s, 1, K_F);
+		A = fr_opp (0, s, 0, K_F); B = fr_opp (1, s, 1, K_F);
 		cb_printf (x, "(float)((int)%s %s (int)%s)", A, op == 64 ? "&" : "|", B); fr_w (b, s, 2, K_F, x->p);
 		break;
 	default:
@@ -1240,7 +1599,7 @@ static void fr_decls (cgbuf_t *out)
 		{
 			const cgvar_t *v = &fr_vars[i];
 			int src0 = fr_parmsrc (v->base), contiguous = 1, anyparm = 0;
-			if (v->kind != kind)
+			if (v->kind != kind || (!v->rused && !v->wused))
 				continue;
 			for (k = 0; k < v->n; k++)
 			{
@@ -1250,7 +1609,7 @@ static void fr_decls (cgbuf_t *out)
 			}
 			if (contiguous || (!anyparm && v->init))
 			{
-				cb_printf (out, "\t%s%s %s = %s(", v->read ? "" : "[[maybe_unused]] ", tn[kind], v->name,
+				cb_printf (out, "\t%s%s %s = %s(", v->rused ? "" : "[[maybe_unused]] ", tn[kind], v->name,
 						   kind == K_F ? "F" : kind == K_I ? "I" : "QV");
 				if (contiguous)
 					fr_parmname (out, src0);
@@ -1271,7 +1630,7 @@ static void fr_decls (cgbuf_t *out)
 					fr_wslot (&later, (unsigned)(v->base + k), v->kind == K_I ? K_I : K_F, e);
 					cb_puts (&later, "\n");
 				}
-			if (!v->read)
+			if (!v->rused)
 			{
 				cb_printf (out, "\t[[maybe_unused]] %s %s;\n", tn[kind], v->name);
 				continue;
@@ -1359,6 +1718,8 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 		free (stack);
 	}
 	fr_on = fr_build (fn, first, end, label);
+	if (fr_on)
+		fr_folds (first, end, label);
 	fr_nfunc++;
 	fr_nfallback += !fr_on;
 	cg_loadsrc (fname);
@@ -1391,7 +1752,13 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 			cb_printf (&body, "\tQCPP_COUNT(%d, %d);\n", e - s, s);
 			blockstart = 0;
 		}
-		if (fr_on)
+		if (fr_on && fr_foldv[s])
+		{
+			cgbuf_t *const dummy = &fr_eb[2]; // (fr_statement leaves the expression with its temp)
+			dummy->n = 0;
+			fr_statement (dummy, s);
+		}
+		else if (fr_on)
 			fr_statement (&body, s);
 		else
 			cg_statement (&body, s);
@@ -1528,7 +1895,8 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 						fr_keep[r->sym->scope - functions] = 1;
 			}
 	}
-	fr_epoch = fr_nfunc = fr_nfallback = fr_ninit = 0;
+	fr_epoch = fr_nfunc = fr_nfallback = fr_ninit = fr_nfolded = 0;
+	fr_foldv = (unsigned char *)calloc (numstatements + 1, 1);
 
 	// qc_funcs.h: every function
 	cb_puts (&hdr, "// Generated by FTEQCC -cppout (Tools/fteqcc/qcc_cpp.c) from Quake VR's QuakeC: do not edit.\n#pragma once\n"
@@ -1613,7 +1981,8 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 	externs->Printf ("qcc_cpp: %d functions in %d files written to %s (hash %08x)%s\n", nq, nfiles, cg_dir, hash,
 					 cg_errors ? " WITH ERRORS" : "");
 	externs->Printf ("qcc_cpp: frames: %d of %d functions with C++ locals (%d keep the global slots), %d locals "
-					 "start from their global slot\n", fr_nfunc - fr_nfallback, fr_nfunc, fr_nfallback, fr_ninit);
+					 "start from their global slot; %d temps folded into expressions\n", fr_nfunc - fr_nfallback, fr_nfunc,
+					 fr_nfallback, fr_ninit, fr_nfolded);
 	for (j = 0; j < numfunctions; j++)
 		free (cg_fname[j]);
 	free (cg_fname);
