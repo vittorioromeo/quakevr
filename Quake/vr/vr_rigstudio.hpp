@@ -51,4 +51,12 @@ bool authoredWeapon(int ent, int side, int prop, const rigpose::Rigid& offset, r
 // R_EntityMatrix's): the subject's held weapons' kept (the aim lines read the barrel from the weapon as drawn).
 void drawnMatrix(const entity_t* e, const float* matrix);
 
+// vr_animsmooth.cpp's bone rows (kickInstance): the subject's bones as drawn (`posed` rest -> the frame, `kick` laid on
+// after: nullptr none), kept for the overlays while Pose Keys draws the game's own pose (rigqol: his 11-30 words).
+[[nodiscard]] bool wantsDrawn(const entity_t* e);
+void drawn(const entity_t* e, int numBones, const rigpose::Rigid* posed, const rigpose::Rigid* kick);
+
+// VR_FlatAdsFov: the studio's ortho view's fov (else `basefov`).
+[[nodiscard]] float fov(float basefov);
+
 } // namespace qvr::rigstudio

@@ -11,6 +11,7 @@
 #include "vr_glutil.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
+#include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tunables.hpp"
 
@@ -130,6 +131,34 @@ struct DrawnMarker
     float share{1.f};
 };
 za::Vector<DrawnMarker> drawnMarkers; // seat-shared: per entity, the world's light it is drawn in (as looks)
+// The client's: per entity, when its look's deadBit arrived (client time; its elite effects fade from then: eliteFade).
+struct Death
+{
+    bool dead{false};
+    double at{0.0}; // (cl.time it arrived; a large negative: dead on arrival, faded already)
+};
+za::Vector<Death> deaths; // seat-shared: per entity (as looks)
+
+// vr_humlook_fadetest's state (the client frame steps it: testFrame).
+struct FadeTest
+{
+    int step{0};          // 0 idle, 1 waiting for three elites, 2 settling, 3 killed: sampling, 4 done
+    int elites[3]{};      // the bodies: [0] killed, [1] overkilled, [2] left alive
+    double t0{0.0};       // the client time of the step's start
+    double killedAt{0.0}; // the client time the two were killed
+    float full{0.f};      // a living elite's marker (its glow's brightest channel; pulse off)
+    float last[2]{};      // the two dead ones' last sample
+    float maxStep[2]{};   // ... the largest drop in one frame
+    float atHalf[2]{-1.f, -1.f}; // ... the sample nearest half the fade
+    double zeroAt[2]{-1.0, -1.0}; // ... the client time it first read 0 (after the kill)
+    bool rose[2]{};       // ... it rose again at some frame
+    bool aliveSteady{true}; // the living one at full throughout
+    int frames{0};
+    int plates{0}, platesLit{0}; // the killed one's plate entities, lit after its fade
+    float prevRows[2][4][4]{}; // the killed one's and the living one's dye rows, the frame before
+    testkit::Tally tally;
+};
+FadeTest fadeTest; // seat-shared: one console test at a time, on the host's client
 
 [[nodiscard]] int nameIndex(const char* name, const char* const* names, int n)
 {
@@ -561,12 +590,19 @@ void build(Skin& s, za::Vector<za::U32>& words)
     {
         return 0;
     }
-    int look = ownLook(e, f.vr_hum_look);
+    int look = ownLook(e, f.vr_hum_look) & ~deadBit;
+    edict_t* body = e; // (whose life the dead bit tells: its own, a worn pack's wearer's)
     if(look == 0 && f.vr_wp_wearer >= 0 && f.vr_wp_state >= 0 && progs::fieldFloat(e, f.vr_wp_state) > 0.f)
     {
         const int w = progs::fieldInt(e, f.vr_wp_wearer);
-        const int body = w > 0 ? ownLook(PROG_TO_EDICT(w), f.vr_hum_look) : 0;
-        look = body > 0 && !(body & partPack) ? body + partPack : 0;
+        body = w > 0 ? PROG_TO_EDICT(w) : nullptr;
+        const int bodyLook = body ? ownLook(body, f.vr_hum_look) & ~deadBit : 0;
+        look = bodyLook > 0 && !(bodyLook & partPack) ? bodyLook + partPack : 0;
+    }
+    // An elite dead (his note 2026-11-30: its glow and marker fade out once it dies): the client fades them (eliteFade).
+    if((look & eliteBit) && body && !body->free && (body->v.health <= 0.f || body->v.deadflag != 0.f))
+    {
+        look |= deadBit;
     }
     return static_cast<unsigned short>(look);
 }
@@ -629,10 +665,10 @@ void info_f()
             eliteGlow(&cl_entities[i], glow);
             const DrawnMarker dm = i < static_cast<int>(drawnMarkers.size()) ? drawnMarkers[static_cast<za::SizeT>(i)] : DrawnMarker{};
             Con_Printf("  client elite %d (%s, look %d): clothes %.2f %.2f %.2f strength %.2f light %.2f, mask %s, marker %.2f "
-                       "(rim %.1f, fill %.2f), drawn x%.2f in light %.2f\n",
+                       "(rim %.1f, fill %.2f), drawn x%.2f in light %.2f%s x%.2f\n",
                 i, cl_entities[i].model->name, look, rows[0][0], rows[0][1], rows[0][2], rows[0][3], rows[2][0],
                 rows[3][0] > 0.f ? "yes" : "no", za::max(glow[0], za::max(glow[1], glow[2])), eliteGlowRim(glow),
-                eliteGlowFill(glow), dm.share, dm.level);
+                eliteGlowFill(glow), dm.share, dm.level, (look & deadBit) ? ", dead: faded to" : ", alive", eliteFade(i));
         }
     }
     for(const Skin& s : skins)
@@ -817,7 +853,7 @@ void glowTest_f()
         eliteGlow(e, g);
         const int elite = (look & eliteBit) ? 1 : 0;
         const bool lit = g[3] > 0.f;
-        const bool wanted = elite != 0 && vr_elite_glow.value > 0.f && vr_elite_glow_on.value != 0.f;
+        const bool wanted = elite != 0 && vr_elite_glow.value > 0.f && vr_elite_glow_on.value != 0.f && eliteFade(num) > 0.f;
         (own ? bodies : plates)[elite]++;
         if(own && elite && undrawn)
         {
@@ -854,6 +890,65 @@ void glowTest_f()
     tally.check(plates[1] >= wantPlates, "humlook glowtest", "fewer plates drawn on elites than wanted");
     tally.verdict("humlook glowtest");
     Cvar_SetValueQuick(&vr_test_humlook_glow, static_cast<float>(tally.failed));
+}
+
+// vr_humlook_fadetest: dead elites lose their marker smoothly (his note 2026-11-30; ROUND26.md "elitefade"). Run on a
+// scene with three armed humanoids (quakevr/scenarios/elite_marker.txt: one elite, the others made elite here): one is
+// killed, one overkilled (400 a hit, its corpse hit twice more), one left alive; their marker sampled every client frame (its pulse taken out). The dead ones' must ease
+// from full to 0 within vr_elite_death_fade (no jump, never rising), the living one's stay full, the dead one's dye pulse
+// stop and its gold trim stay. Ends on `humlook fadetest: P passed, F failed` (the client frame steps it: testFrame).
+// The marker's pulse on entity `num` now (the dye's, on the same phase: brightest as the dye is; eliteGlow).
+[[nodiscard]] float markerPulse(int num)
+{
+    if(vr_elite_pulse.value <= 0.f)
+    {
+        return 1.f;
+    }
+    const float phase = static_cast<float>(cl.time) * vr_elite_pulse_hz.value * 6.2831853f + static_cast<float>(num) * 1.7f;
+    return 1.f + za::clamp(vr_elite_pulse.value, 0.f, 1.f) * za::sin(phase);
+}
+
+// Its marker's brightest channel with its pulse taken out (the fade alone).
+[[nodiscard]] float markerOf(int num)
+{
+    float g[4];
+    eliteGlow(&cl_entities[num], g);
+    const float pulse = markerPulse(num);
+    return pulse > 0.01f ? za::max(g[0], za::max(g[1], g[2])) / pulse : 0.f;
+}
+
+// Server: T_Damage on entity `num` from the world until it is dead (its armour may take the first hits), and `after`
+// more hits on its corpse (an overkill); its health.
+float hurtToDeath(int num, float damage, int after)
+{
+    const progs::ServerVm vm;
+    const func_t fn = progs::findFunction("T_Damage");
+    if(!fn || num <= 0 || num >= qcvm->num_edicts)
+    {
+        return 1.f;
+    }
+    edict_t* e = EDICT_NUM(num);
+    for(int i = 0; i < 20 && !e->free && (e->v.health > 0.f || after-- > 0); i++)
+    {
+        pr_global_struct->time = qcvm->time;
+        pr_global_struct->self = EDICT_TO_PROG(e);
+        G_INT(OFS_PARM0) = EDICT_TO_PROG(e);
+        G_INT(OFS_PARM1) = EDICT_TO_PROG(qcvm->edicts);
+        G_INT(OFS_PARM2) = EDICT_TO_PROG(qcvm->edicts);
+        G_FLOAT(OFS_PARM3) = damage > 0.f ? damage : e->v.health + 5.f;
+        server::commandBroadcastBegin();
+        PR_ExecuteProgram(fn);
+        server::commandBroadcastEnd();
+    }
+    return e->free ? 0.f : e->v.health;
+}
+
+void fadeTest_f()
+{
+    fadeTest = FadeTest{}; // (a game loading is waited for: `vr_scenario elite_marker;vr_humlook_fadetest`)
+    fadeTest.step = 1;
+    Con_Printf("humlook fadetest: waiting for three living elites on the client (vr_elite_death_fade %g s)\n",
+        vr_elite_death_fade.value);
 }
 
 // Where a file of quakevr/ is written: quakevr/ in the last base folder that has one (as vr_armourdata.cpp's).
@@ -1177,6 +1272,7 @@ void parseEvent()
     if(num < 0)
     {
         looks.clear();
+        deaths.clear();
         numLooks = 0;
     }
     else
@@ -1184,10 +1280,19 @@ void parseEvent()
         if(num >= static_cast<int>(looks.size()))
         {
             looks.resize(static_cast<za::SizeT>(num + 1), 0);
+            deaths.resize(static_cast<za::SizeT>(num + 1));
         }
         unsigned short& l = looks[static_cast<za::SizeT>(num)];
         numLooks += (look != 0 ? 1 : 0) - (l != 0 ? 1 : 0);
         l = look;
+        // Its death: the fade starts as the dead bit arrives; one dead as you come in (a connect, a load) is faded already.
+        Death& d = deaths[static_cast<za::SizeT>(num)];
+        const bool dead = (look & deadBit) != 0;
+        if(dead && !d.dead)
+        {
+            d.at = cls.signon == SIGNONS ? cl.time : -1.0e9;
+        }
+        d.dead = dead;
     }
     if(vr_humlook_known.value != static_cast<float>(numLooks))
     {
@@ -1253,6 +1358,7 @@ void registerCommands()
     Cmd_AddCommand("vr_humlook_info", info_f);
     Cmd_AddCommand("vr_humlook_dyetest", dyeTest_f);
     Cmd_AddCommand("vr_humlook_glowtest", glowTest_f);
+    Cmd_AddCommand("vr_humlook_fadetest", fadeTest_f);
     studioInit();
 }
 
@@ -1307,7 +1413,9 @@ void instanceRows(const entity_t* e, float rows[4][4])
             // own phase by its number. The MP test reads the row at rest: rows[0] is the table's colour at t 0.)
             const float phase = static_cast<float>(cl.time) * vr_elite_pulse_hz.value * 6.2831853f +
                                 static_cast<float>(e - cl_entities) * 1.7f;
-            const float t = za::clamp(vr_elite_pulse.value, 0.f, 1.f) * (0.5f + 0.5f * za::sin(phase));
+            // (dead: the pulse fades out with the marker, eliteFade; the elite dye itself stays)
+            const float t = za::clamp(vr_elite_pulse.value, 0.f, 1.f) * (0.5f + 0.5f * za::sin(phase)) *
+                            eliteFade(static_cast<int>(e - cl_entities));
             constexpr float gold[3] = {1.f, 0.85f, 0.35f};
             for(int c = 0; c < 3; c++)
             {
@@ -1334,6 +1442,23 @@ void instanceRows(const entity_t* e, float rows[4][4])
 bool isElite(int num)
 {
     return (lookOf(num) & eliteBit) != 0;
+}
+
+float eliteFade(int num)
+{
+    if(num < 0 || num >= static_cast<int>(deaths.size()) || !deaths[static_cast<za::SizeT>(num)].dead)
+    {
+        return 1.f;
+    }
+    const float span = vr_elite_death_fade.value;
+    const double since = cl.time - deaths[static_cast<za::SizeT>(num)].at;
+    if(span <= 0.f || since >= static_cast<double>(span))
+    {
+        return 0.f;
+    }
+    // (smoothstep: eases out of full and into nothing, no step at either end)
+    const float x = za::clamp(static_cast<float>(since) / span, 0.f, 1.f);
+    return 1.f - x * x * (3.f - 2.f * x);
 }
 
 namespace
@@ -1390,13 +1515,13 @@ void eliteGlow(const entity_t* e, float out[4], const float* light)
     {
         return;
     }
-    float strength = za::clamp(vr_elite_glow.value, 0.f, 4.f);
-    if(vr_elite_pulse.value > 0.f)
+    // Dead: fading out over vr_elite_death_fade, then none (his note 2026-11-30); its plates' outline with it (sourceOf).
+    const float fade = eliteFade(num);
+    if(fade <= 0.f)
     {
-        // (the dye's pulse, on the same phase: brightest as the dye is)
-        const float phase = static_cast<float>(cl.time) * vr_elite_pulse_hz.value * 6.2831853f + static_cast<float>(num) * 1.7f;
-        strength *= 1.f + za::clamp(vr_elite_pulse.value, 0.f, 1.f) * za::sin(phase);
+        return;
     }
+    float strength = za::clamp(vr_elite_glow.value, 0.f, 4.f) * fade * markerPulse(num);
     // Weaker in the dark (vr_elite_glow_light_adapt; his note 2026-11-28: too strong in dark areas): by its light's share
     // of vr_elite_glow_light_ref, never under vr_elite_glow_light_floor. (No light given: a test's read, full.)
     const float adapt = za::clamp(vr_elite_glow_light_adapt.value, 0.f, 1.f);
@@ -1438,6 +1563,173 @@ float eliteGlowFill(const float glow[4])
 float eliteGlowRim(const float glow[4])
 {
     return static_cast<float>(static_cast<int>(glow[3])) * 0.5f;
+}
+
+void testFrame()
+{
+    FadeTest& t = fadeTest;
+    if(t.step == 0)
+    {
+        return;
+    }
+    constexpr const char* name = "humlook fadetest";
+    t.frames++;
+    const bool playing = sv.active && cl_entities && cls.signon == SIGNONS;
+    if(t.step == 1 && !playing && t.frames <= 72 * 15)
+    {
+        return; // (its game still loading)
+    }
+    if(!playing)
+    {
+        t.tally.check(false, name, t.step == 1 ? "timed out: no game (vr_scenario elite_marker first)" : "the game ended mid-test");
+        t.tally.verdict(name);
+        t.step = 0;
+        return;
+    }
+    const float span = za::max(vr_elite_death_fade.value, 0.f);
+    if(t.step == 1) // three living elite bodies on the client (the ordinary armed ones made elite once)
+    {
+        int found = 0, ordinary[3] = {}, ordinaries = 0;
+        for(int i = svs.maxclients + 1; i < static_cast<int>(looks.size()) && i < cl_max_edicts; i++)
+        {
+            const int look = looks[static_cast<za::SizeT>(i)];
+            if(look <= 0 || (look & partPack) || (look & deadBit) || !cl_entities[i].model)
+            {
+                continue;
+            }
+            if((look & eliteBit) && found < 3)
+            {
+                t.elites[found++] = i;
+            }
+            else if(!(look & eliteBit) && ordinaries < 3)
+            {
+                ordinary[ordinaries++] = i;
+            }
+        }
+        if(found >= 3)
+        {
+            t.step = 2;
+            t.frames = 0;
+        }
+        else if(t.frames == 1 || t.frames % 36 == 0)
+        {
+            for(int k = 0; k < ordinaries && k < 3 - found; k++)
+            {
+                Cbuf_AddText(va("vr_attr_set elite 1 %d\n", ordinary[k]));
+            }
+        }
+        if(t.step == 1 && t.frames > 72 * 15)
+        {
+            t.tally.check(false, name, "timed out: three living elites never seen (vr_scenario elite_marker first)");
+            t.tally.verdict(name);
+            t.step = 0;
+        }
+        return;
+    }
+    if(t.step == 2) // settled: all three at full, then two killed on the server
+    {
+        if(t.frames < 3)
+        {
+            return;
+        }
+        t.full = markerOf(t.elites[2]);
+        bool same = t.full > 0.f;
+        for(int k = 0; k < 3; k++)
+        {
+            same = same && za::abs(markerOf(t.elites[k]) - t.full) < 1e-4f && eliteFade(t.elites[k]) == 1.f;
+        }
+        Con_Printf("humlook fadetest: elites %d (to kill), %d (to overkill), %d (left alive); marker %.3f\n", t.elites[0],
+            t.elites[1], t.elites[2], t.full);
+        t.tally.check(same, name, "the three living elites' marker not all at full before the kill");
+        const float h0 = hurtToDeath(t.elites[0], 0.f, 0);   // (just past its health: a corpse or a ragdoll)
+        const float h1 = hurtToDeath(t.elites[1], 400.f, 2); // (400 a hit, its corpse hit twice more: overkilled)
+        Con_Printf("humlook fadetest: killed %d (health %.0f, %s), overkilled %d (health %.0f, %s)\n", t.elites[0], h0,
+            cl_entities[t.elites[0]].model ? cl_entities[t.elites[0]].model->name : "-", t.elites[1], h1,
+            cl_entities[t.elites[1]].model ? cl_entities[t.elites[1]].model->name : "-");
+        t.tally.check(h0 <= 0.f && h1 <= 0.f, name, "the two elites not killed");
+        t.killedAt = cl.time;
+        t.last[0] = t.last[1] = t.full;
+        t.step = 3;
+        t.frames = 0;
+        return;
+    }
+    // step 3: sampled each frame from the kill
+    const double since = cl.time - t.killedAt;
+    float g[3];
+    for(int k = 0; k < 3; k++)
+    {
+        g[k] = markerOf(t.elites[k]);
+    }
+    for(int k = 0; k < 2; k++)
+    {
+        t.maxStep[k] = za::max(t.maxStep[k], t.last[k] - g[k]);
+        t.rose[k] = t.rose[k] || g[k] > t.last[k] + 1e-4f;
+        if(g[k] <= 0.f && t.zeroAt[k] < 0.0)
+        {
+            t.zeroAt[k] = since;
+        }
+        if(t.atHalf[k] < 0.f && since >= static_cast<double>(span) * 0.5)
+        {
+            t.atHalf[k] = g[k] / t.full;
+        }
+        t.last[k] = g[k];
+    }
+    t.aliveSteady = t.aliveSteady && za::abs(g[2] - t.full) < 1e-4f;
+    if(t.frames % 18 == 1)
+    {
+        Con_Printf("humlook fadetest: t %.2f s: killed %.3f, overkilled %.3f, alive %.3f\n", since, g[0], g[1], g[2]);
+    }
+    // (the dye's rows, the killed one's and the living one's, this frame and the last: a pulse changes them each frame)
+    const int pulseOf[2] = {t.elites[0], t.elites[2]};
+    float rows[2][4][4];
+    for(int k = 0; k < 2; k++)
+    {
+        instanceRows(&cl_entities[pulseOf[k]], rows[k]);
+    }
+    const bool finished = since >= static_cast<double>(span) + 0.5 || t.frames >= 72 * 30;
+    if(!finished)
+    {
+        ZA_MEMCPY(t.prevRows, rows, sizeof(rows));
+        return;
+    }
+    // Done: its plates' outline gone with it; its dye pulse stopped (the living one's still on); its gold trim kept.
+    for(int v = 0; v < cl_numvisedicts; v++)
+    {
+        const entity_t* e = cl_visedicts[v];
+        if(e && (e < cl_entities || e >= cl_entities + cl_max_edicts) && agarmor::sourceOf(e) == &cl_entities[t.elites[0]])
+        {
+            float pg[4];
+            eliteGlow(e, pg);
+            t.plates++;
+            t.platesLit += pg[3] > 0.f ? 1 : 0;
+        }
+    }
+    const bool deadSteady = ZA_MEMCMP(rows[0], t.prevRows[0], sizeof(rows[0])) == 0;
+    const bool pulsing = vr_elite_pulse.value > 0.f; // (the dye's pulse off: nothing to see on the living one either)
+    const bool aliveWaves = !pulsing || (rows[1][3][0] > 0.f && ZA_MEMCMP(rows[1], t.prevRows[1], sizeof(rows[1])) != 0);
+    const char* what[2] = {"killed", "overkilled"};
+    for(int k = 0; k < 2; k++)
+    {
+        Con_Printf("humlook fadetest: %s: 0 at %.3f s (span %.2f), at half the span x%.2f, largest drop in a frame %.4f (x%.3f "
+                   "of full)%s\n", what[k], t.zeroAt[k], span, t.atHalf[k], t.maxStep[k], t.maxStep[k] / t.full,
+            t.rose[k] ? ", ROSE" : "");
+        // (the dead bit arrives a server frame after the kill: a frame or two late)
+        t.tally.check(t.zeroAt[k] >= 0.0 && t.zeroAt[k] <= static_cast<double>(span) + 0.1, name, va("%s: not 0 within the span", what[k]));
+        t.tally.check(t.zeroAt[k] >= static_cast<double>(span) - 0.1, name, va("%s: gone before the span (not a fade)", what[k]));
+        t.tally.check(t.maxStep[k] <= 0.03f * t.full && !t.rose[k], name, va("%s: not smooth (a jump, or rising)", what[k]));
+        t.tally.check(t.atHalf[k] > 0.3f && t.atHalf[k] < 0.7f, name, va("%s: not about half way at half the span", what[k]));
+        t.tally.check(t.last[k] == 0.f, name, va("%s: not off at the end", what[k]));
+    }
+    Con_Printf("humlook fadetest: alive %s; killed one's plates %d, lit %d; its dye pulse %s, the living one's %s; trim kept %s\n",
+        t.aliveSteady ? "steady" : "CHANGED", t.plates, t.platesLit, deadSteady ? "stopped" : "ON", aliveWaves ? "on" : "OFF",
+        isElite(t.elites[0]) ? "yes" : "no");
+    t.tally.check(t.aliveSteady, name, "the living elite's marker changed");
+    t.tally.check(t.platesLit == 0, name, "the killed elite's plates still glow");
+    t.tally.check(deadSteady, name, "the killed elite's dye still pulses");
+    t.tally.check(aliveWaves, name, "the living elite's dye pulse is off");
+    t.tally.check(isElite(t.elites[0]), name, "the killed elite no longer an elite (its trim and dye lost)");
+    t.tally.verdict(name);
+    t.step = 0;
 }
 
 } // namespace qvr::humlook
