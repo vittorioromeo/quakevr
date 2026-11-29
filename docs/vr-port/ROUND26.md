@@ -7869,3 +7869,33 @@ melee up close; "It feels great to play EXCEPT for the framerate drops".
   `scratch/qs/qs_data_backup`); his 31 autosaves and 3 top-level saves put back, 34 of 34 md5-equal; rollback APK
   `scratch/qs/qs_backup/installed_before.apk`. Left on the headset: `quakevr/qf.cfg`, `quakevr/qs_close.cfg`, the perf CSVs
   in `files/export/` and `quakevr/profile/hitches_*`. prox_close not used. Smoke launch: progs "this build's", no errors.
+
+## reloadnew: the Widowmaker, Dwell's Rotary Shotgun and AD's Plasma Gun on the procedural reload (branch agent/reloadnew, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md`, flat item 5): "Some weapons are missing from the procedural reload system:
+Dwell rotary shotgun, AD widowmaker, AD plasma gun. Please add them and create initial animations, I will then tweak them."
+- **Before**: the Widowmaker and the Rotary (super shotguns that never break open: QC `AD_Widowmaker`) had the timed trip
+  (`VR_FlatReload_ProcKind` took a super shotgun only when it breaks open); the Plasma Gun already reloaded procedurally, but
+  with the thunderbolt's keys (the same weapon id), its cell's well being on its inner side, not under it.
+- **Reload IDs** (vr_reloadsys.hpp `ridWidowmaker` 101, `ridRotary` 102, `ridPlasmaGun` 103): a weapon ID's variant told by
+  the model in hand (`reloadIdFor`: `progs/v_shot3.mdl#vr`, `progs/dw_shot3.mdl#vr` / `dw_rotary.mdl#vr`, `progs/v_plasma.mdl#vr`);
+  vr_flatprocreload.cpp `reloadIdOf(h)` where it looked a reload up by the weapon ID (the trip's start, the lock, the status the
+  studio reads); a variant's item default and lock item are its base gun's (`baseWeaponOf`). Their own blocks in reloads.txt
+  (`widowmaker`, `rotaryshotgun`, `plasmagun`; appended, the other guns' blocks untouched).
+- **The keys** (starting poses for his tuning): the Widowmaker and the Rotary (`tubeShotgun`): reach (the gun turned in and
+  rolled to show the port's side face: Widowmaker -10 40 -25, move 3 -1 -1.5; Rotary -5 30 -35, 2 -1 -1), grip (take: VR's
+  handful, vr_ad_widowmaker_handful), carry (approach 1.5, arc 3), insert, reach again (loop until full), return; the handful
+  along the gun (item_rot 0 0 90). The Plasma Gun (`magazine`): present (-10 40 -15, 3 -1 -1.5), eject (a roll away, 0 0 -25),
+  reach, grip, carry (approach 4), insert, return: the super nailgun's side well. VR's own reloads unchanged (they already
+  load at the port and the well).
+- **QC** (minimal, the freeze): `VR_FlatReload_ProcKind` also takes `AD_WidowmakerIn` (the Rotary handles as the Widowmaker);
+  impulse 149's new `vr_test_give_variant` (1 AD's upgrade on it, 2 Dwell's Rotary; filled to its own size).
+- **Studio**: the Gun combo lists the three; Hold This Gun gives each (impulse 149 with the variant); `vr_reloadstudio test`
+  checks the tube shotguns' loops, the Plasma Gun as a magazine gun and the model-to-ID mapping (19/0).
+- **Tests**: `reloadstudio_match_test.sh <tree> "widow plasma rotary"` (widow and plasma with -game ad, rotary with Dwell in the
+  base dir): widow 13/0 (worst 0.03 u), plasma 23/0 (0.12 u), rotary 12/1: its carry's end 0.65-0.83 units apart studio vs game
+  (turns within 0.34 degrees; the same as a gauntlet or not, approach 1.5 or 3; the Widowmaker's identical keys pass): not
+  found, open. sg ssg lg 3/0 after the change. `reloadstudio_strip.sh <tree> "widow plasma rotary" motion` 3/0. New scenario
+  `flat_proc_reload_new` (the Widowmaker in hand; the others one console line away).
+- **Strips for his review** (in motion, studio left, game right): worktree `scratch/reloadnew_widow.png`,
+  `scratch/reloadnew_plasma.png`, `scratch/reloadnew_rotary.png`.
