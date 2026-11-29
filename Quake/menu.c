@@ -3046,6 +3046,7 @@ static double calibration_finished_delay;
 
 void M_Menu_Calibration_f (void)
 {
+	VR_ScreenOpened (m_calibration); // QVR: its Back where it was opened from (backloop)
 	IN_DeactivateForMenu();
 	m_state = m_calibration;
 	calibration_state = CALIBRATION_INTRO_TEXT;
@@ -3601,6 +3602,8 @@ void M_Options_Init (enum m_state_e state)
 {
 	int submenu = M_Options_FindSubmenu (state);
 
+	if (state != m_options)
+		VR_ScreenOpened (state); // QVR: its Back where it was opened from (backloop)
 	IN_DeactivateForMenu();
 	key_dest = key_menu;
 	m_state = state;
@@ -5473,6 +5476,7 @@ void M_Menu_Keys_f (void)
 	M_Keys_Populate ();
 	keysmenu.maxitems = q_max (keysmenu.maxitems, keysmenu.list.numitems);
 
+	VR_ScreenOpened (m_keys); // QVR: its Back where it was opened from (backloop)
 	IN_DeactivateForMenu();
 	key_dest = key_menu;
 	m_state = m_keys;

@@ -1694,6 +1694,7 @@ bool open(Model model)
     }
     buildActions();
     buildSlots();
+    VR_ScreenOpened(m_bindsetup); // (the VR pages' Back stack: its Back to m_vr returns to the page; backloop)
     IN_DeactivateForMenu();
     key_dest = key_menu;
     m_state = m_bindsetup;
