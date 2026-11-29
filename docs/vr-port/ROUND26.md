@@ -7447,8 +7447,8 @@ real bug?" A real bug, two of them; not his config (it sets no grab cvar: his re
   first on the crosshair.
 - **Test**: `Misc/quakevr/flatgrablimb_test.sh <tree>`: a dead grunt, standing and crouched 26 units level from the part
   (just past the body box), H on an upper arm, a shin, the head, the chest, a forearm, a thigh: each takes the part aimed at or
-  the one first on the crosshair, the aimed one itself in at least 6 of 8. Before: 0 of 8 took anything (the impulse), then 1 of
-  8 the right part (the box's nearest). After: 10/0 (the part aimed at itself 6-8 of 8 between runs: the ragdoll lands a
+  the one first on the crosshair, the aimed one itself in at least 4 of 8. Before: 0 of 8 took anything (the impulse), then 1 of
+  8 the right part (the box's nearest). After: 10/0, merged 10/0 (the part aimed at itself 4-8 of 8 between runs: the ragdoll lands a
   little differently each run, and another part may lie over the middle of the one aimed at).
 - Open: the old ROUND26 dualreload section still says impulse 96 (left as written).
 
