@@ -68,6 +68,7 @@ struct State
 	bool havePending; // a round's after-frames check is due
 	char pendingWhat[96];
 	int finalIdent[kSlots];
+	int finalPhase; // 0: the first six weapons in the holsters; 1: the last six
 	float holsterMode;
 	char msg[512];
 };
@@ -104,7 +105,7 @@ const char *identName (int ident)
 	for (int i = 0; i < st.count; ++i)
 		if (identOf (st.weapons[i]) == ident)
 			return st.weapons[i].name;
-	return ident % 8 ? "another variant" : "a plain weapon";
+	return ident / 8 == 0 ? "no weapon" : ident % 8 ? "another variant" : "another plain weapon";
 }
 
 int makeProp (qcvm_t *vm, qglobals *G, int p, const Weapon &w, int k);
@@ -118,13 +119,13 @@ void addWeapon (qcvm_t *vm, qglobals *G, int p, int wid, float dwvar, float adup
 	w.wid = wid;
 	w.dwvar = dwvar;
 	w.adup = adup;
-	const char *base = PR_GetString (qc::WeaponIdToWeaponName ((float)wid));
+	// (short names: a console line holds a check's whole message)
 	if (dwvar != 0.0f)
-		snprintf (w.name, sizeof (w.name), "Dwell's %s (%s)", PR_GetString (qc::DW_VariantName (dwvar)), base);
+		snprintf (w.name, sizeof (w.name), "w%d+%s", wid, PR_GetString (qc::DW_VariantName (dwvar)));
 	else if (adup != 0.0f)
-		snprintf (w.name, sizeof (w.name), "AD's upgraded %s", base);
+		snprintf (w.name, sizeof (w.name), "w%d+AD", wid);
 	else
-		snprintf (w.name, sizeof (w.name), "plain %s", base);
+		snprintf (w.name, sizeof (w.name), "w%d", wid);
 	const int probe = makeProp (vm, G, p, w, 7);
 	if (!probe)
 	{
@@ -220,8 +221,8 @@ int handIdent (int p, float hand)
 void checkHand (int p, float hand, int want, const char *what)
 {
 	const int got = handIdent (p, hand);
-	check (got == want, "%s: the %s hand holds the %s (got %s, identity %d, want %d)", what,
-		   hand == 1.0f ? "main" : "off", identName (want), identName (got), got, want);
+	check (got == want, "%s: %s hand holds %s (got %s, %d)", what, hand == 1.0f ? "main" : "off", identName (want),
+		   identName (got), got);
 }
 
 void holsterAndDraw (qglobals *G, int p, float hand, float hs, int want, const char *what)
@@ -237,7 +238,7 @@ void holsterAndDraw (qglobals *G, int p, float hand, float hs, int want, const c
 	qc::VRSetEntWeaponInst (p, hand, G->world);
 	qc::VRGiveEntWeapon (p, hand, 0.0f, 0.0f, 0.0f);
 	const int got = qc::WeaponInst_Ident (wid, qc::VRGetEntHolsterWeaponInst (p, hs));
-	check (got == want, "%s: holstered, the holster holds the %s (got %s)", what, identName (want), identName (got));
+	check (got == want, "%s: holster holds %s (got %s)", what, identName (want), identName (got));
 	qc::VRDrawHolsterWeapon (p, hand, hs);
 	G->self = os;
 	checkHand (p, hand, want, what);
@@ -267,7 +268,7 @@ void expectHands (int p, const char *what)
 		st.expectUid[h] = st.expectRec[h] ? E(st.expectRec[h])->wi_uid : 0.0f;
 		st.expectIdent[h] = handIdent (p, hand);
 	}
-	snprintf (st.pendingWhat, sizeof (st.pendingWhat), "%s, 4 frames on", what);
+	snprintf (st.pendingWhat, sizeof (st.pendingWhat), "%s +4 frames", what);
 	st.havePending = true;
 }
 
@@ -281,17 +282,17 @@ void checkPending (int p)
 	{
 		const float hand = h == 0 ? 1.0f : 0.0f;
 		const int rec = qc::VRGetEntWeaponInst (p, hand);
-		check (rec == st.expectRec[h] && rec && E(rec)->wi_uid == st.expectUid[h], "%s: the %s hand's record the same (#%g)",
-			   st.pendingWhat, h == 0 ? "main" : "off", st.expectUid[h]);
+		check (rec == st.expectRec[h] && rec && E(rec)->wi_uid == st.expectUid[h], "%s: %s hand's record the same (#%g, now #%g)",
+			   st.pendingWhat, h == 0 ? "main" : "off", st.expectUid[h], rec ? E(rec)->wi_uid : -1.0f);
 		checkHand (p, hand, st.expectIdent[h], st.pendingWhat);
 	}
 	if (st.expectIdent[0] != st.expectIdent[1])
 	{
 		const char *m0 = PR_GetString (E(p)->weaponmodel);
 		const char *m1 = PR_GetString (E(p)->weaponmodel2);
-		check (strcmp (m0, m1) != 0, "%s: two weapons drawn as two (main %s, off %s)", st.pendingWhat, m0, m1);
+		check (strcmp (m0, m1) != 0, "%s: drawn as two (%s, %s)", st.pendingWhat, m0, m1);
 	}
-	check (qc::WeaponInst_IdentChanges () == st.changes0, "%s: no identity changed with no pickup or swap (%d)", st.pendingWhat,
+	check (qc::WeaponInst_IdentChanges () == st.changes0, "%s: guard count 0 (%d)", st.pendingWhat,
 		   qc::WeaponInst_IdentChanges () - st.changes0);
 }
 
@@ -300,7 +301,7 @@ void runRound (qcvm_t *vm, qglobals *G, int p, int r)
 	const Weapon &a = st.weapons[st.pairs[r][0]];
 	const Weapon &b = st.weapons[st.pairs[r][1]];
 	char what[96];
-	snprintf (what, sizeof (what), "%s then %s", a.name, b.name);
+	snprintf (what, sizeof (what), "%s,%s", a.name, b.name);
 	// the main hand takes a, the off hand b
 	if (!take (vm, G, p, 1.0f, a, 0))
 		return;
@@ -328,38 +329,31 @@ void finish (qglobals *G)
 	qc::VR_Test_Verdict ();
 }
 
-// every weapon of the set at once (the hands, then the holsters), saved and loaded
-void runFinalSet (qcvm_t *vm, qglobals *G, int p)
+// six weapons of the set at once in the six holsters (the first six, then the last six), the hands empty, saved and
+// loaded. (The holsters: a load gives the mock's hands back their weapons only once they grip again.)
+void runFinalSet (qcvm_t *vm, qglobals *G, int p, int phase)
 {
 	for (int i = 0; i < kSlots; ++i)
 		st.finalIdent[i] = -1;
-	int slot = 0;
-	for (int i = 0; i < st.count && slot < kSlots; ++i)
+	const int first = phase == 0 ? 0 : (st.count > 6 ? st.count - 6 : 0);
+	for (int i = first, slot = 2; i < st.count && slot < kSlots; ++i, ++slot)
 	{
 		const Weapon &w = st.weapons[i];
-		if (slot >= 2)
-		{
-			// laid, taken by the main hand and holstered
-			if (!take (vm, G, p, 1.0f, w, i))
-				continue;
-			const int os = G->self;
-			G->self = p;
-			const float hs = holsterIds[slot - 2];
-			qc::setHolsterWeapon (hs, (float)w.wid);
-			qc::setHolsterWeaponFlags (hs, 0.0f);
-			qc::setHolsterWeaponModel (hs, qc::WeaponIdToModel ((float)w.wid, 0.0f));
-			qc::VRSetEntHolsterWeaponInst (p, hs, qc::VRGetEntWeaponInst (p, 1.0f));
-			qc::VRSetEntWeaponInst (p, 1.0f, G->world);
-			qc::VRGiveEntWeapon (p, 1.0f, 0.0f, 0.0f, 0.0f);
-			G->self = os;
-		}
-		st.finalIdent[slot++] = identOf (w);
+		if (!take (vm, G, p, 1.0f, w, i))
+			continue;
+		const int os = G->self;
+		G->self = p;
+		const float hs = holsterIds[slot - 2];
+		qc::setHolsterWeapon (hs, (float)w.wid);
+		qc::setHolsterWeaponFlags (hs, 0.0f);
+		qc::setHolsterWeaponModel (hs, qc::WeaponIdToModel ((float)w.wid, 0.0f));
+		qc::VRSetEntHolsterWeaponInst (p, hs, qc::VRGetEntWeaponInst (p, 1.0f));
+		qc::VRSetEntWeaponInst (p, 1.0f, G->world);
+		qc::VRGiveEntWeapon (p, 1.0f, 0.0f, 0.0f, 0.0f);
+		G->self = os;
+		st.finalIdent[slot] = identOf (w);
 	}
-	// the hands last (slots 0 and 1)
-	if (st.count > 0 && take (vm, G, p, 1.0f, st.weapons[0], 0))
-		st.finalIdent[0] = identOf (st.weapons[0]);
-	if (st.count > 1 && take (vm, G, p, 0.0f, st.weapons[1], 1))
-		st.finalIdent[1] = identOf (st.weapons[1]);
+	emptyHand (G, p, 0.0f);
 }
 
 void checkFinalSet (int p, const char *what)
@@ -387,10 +381,10 @@ void checkFinalSet (int p, const char *what)
 		if (st.finalIdent[i] < 0)
 			continue;
 		const int got = qc::WeaponInst_Ident (wids[i], insts[i]);
-		check (got == st.finalIdent[i], "%s: slot %d holds the %s (got %s)", what, i, identName (st.finalIdent[i]),
-			   identName (got));
+		check (got == st.finalIdent[i], "%s: slot %d holds %s (got %s, %d)", what, i, identName (st.finalIdent[i]),
+			   identName (got), got);
 	}
-	check (qc::WeaponInst_IdentChanges () == st.changes0, "%s: no identity changed with no pickup or swap (%d)", what,
+	check (qc::WeaponInst_IdentChanges () == st.changes0, "%s: guard count 0 (%d)", what,
 		   qc::WeaponInst_IdentChanges () - st.changes0);
 }
 } // namespace
@@ -432,25 +426,32 @@ void WeaponIdentTest (int p)
 	}
 	if (st.step == Step::AfterLoad)
 	{
-		checkFinalSet (p, "after a save and a load");
-		finish (G);
-		return;
+		checkFinalSet (p, st.finalPhase == 0 ? "save+load 1" : "save+load 2");
+		if (st.finalPhase == 1 || st.count <= 6)
+		{
+			finish (G);
+			return;
+		}
+		st.finalPhase = 1;
 	}
-	checkPending (p);
-	if (st.round < st.rounds)
+	else
 	{
-		runRound (vm, G, p, st.round++);
-		Cbuf_AddText ("wait;wait;wait;wait;vr_ad_test 235\n");
-		return;
+		checkPending (p);
+		if (st.round < st.rounds)
+		{
+			runRound (vm, G, p, st.round++);
+			Cbuf_AddText ("wait;wait;wait;wait;vr_ad_test 235\n");
+			return;
+		}
+		if (st.count < 2)
+		{
+			check (st.count == 0, "no lone weapon sharing an id (%d)", st.count);
+			finish (G);
+			return;
+		}
 	}
-	if (st.count < 2)
-	{
-		check (st.count == 0, "no lone weapon sharing an id (%d)", st.count);
-		finish (G);
-		return;
-	}
-	runFinalSet (vm, G, p);
-	checkFinalSet (p, "every weapon at once");
+	runFinalSet (vm, G, p, st.finalPhase);
+	checkFinalSet (p, st.finalPhase == 0 ? "holsters 1" : "holsters 2");
 	st.step = Step::AfterLoad;
 	Cbuf_AddText ("wait;wait;save weaponident_test;wait;load weaponident_test;wait;wait;wait;wait;vr_ad_test 235\n");
 }

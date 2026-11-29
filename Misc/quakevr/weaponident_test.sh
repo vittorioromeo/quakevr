@@ -13,7 +13,7 @@ for set in stock ad; do
     games=""
     [ "$set" = ad ] && games="-game ad -game quakevr"
     log=$(bash $KIT/run.sh $AGENT ${games:+-Games "$games"} -ExtraArgs "-nomapindex -noaddons" \
-        -Script "map e1m1;wait10;god;notarget;vr_ad_test 235" -QuitOn "weaponident: [0-9]+ passed" -Timeout 400 \
+        -Script "map e1m1;wait10;god;notarget;vr_mock_button main grip 1;vr_mock_button off grip 1;wait2;vr_ad_test 235" -QuitOn "weaponident: [0-9]+ passed" -Timeout 400 \
         -Filter "weaponident|rror|exit=" 2>&1 | tr -d '\r')
     echo "$log" | grep -E "FAIL|weaponident: [0-9]+ weapons|not here|with no pickup" | head -12
     expect_verdict "$log" weaponident "$set: every weapon sharing an id stays itself"
