@@ -25,7 +25,7 @@
 //   togglemenu) returns to that page, its selection and scroll as they were (vr_menu_remember).
 //   Only that way of closing it is remembered: Escape from the main menu, or a menu closing
 //   because a game started or loaded, opens the main menu next time, as Quake does.
-// - Under it, "Quicksave" and "Quickload" use the keyboard bindings' quick slot; "Advanced VR" and
+// - Under it, "Quicksave" and "Quickload" use the keyboard bindings' quick slot; "Advanced Options" and
 //   "Levels" jump to their pages from any menu. The laser clicks the shortcuts; the sticks reach them too: a stick's
 //   click on any menu, or up from a VR page's first setting (down from its last), then up and down, A to press, B back.
 // - The main hand's stick scrolls a page with a scrollbar (the VR pages, and Ironwail's lists: the
@@ -590,14 +590,14 @@ void appendStrip(za::Vector<gfx::Vertex>& v, const glm::vec3& a, const glm::vec3
 }
 
 // ----------------------------------------------------------------------------
-// The corner's buttons: Back to game, Search, Console, VR Settings, Advanced VR, Levels, Map Library, Relighting,
+// The corner's buttons: Back to game, Search, Console, VR Settings, Advanced Options, Levels, Map Library, Relighting,
 // Checklist
 // ----------------------------------------------------------------------------
 
 // A column at the panel's top left, over every menu: "Back to game" (closes the menu, which reopens where it was),
 // "Quicksave" and "Quickload" (the same quick slot as the keyboard bindings), "Main Menu" (Quake's main menu),
 // "Search" and "Console" (Quake's console with a keyboard: commands typed in the headset), "VR Settings" (the VR
-// Settings page), "Advanced VR" (the Advanced VR Options page), "Levels" (Ironwail's level list), "Map Library",
+// Settings page), "Advanced Options" (the Advanced Options page), "Levels" (Ironwail's level list), "Map Library",
 // "Relighting" (Graphics > Relighting) and, at Menu Detail: Developer, "Toolgun", "Save Default" (the settings changed
 // from their defaults written for review, a second press confirming: vr_propose_defaults.hpp) and "Checklist" (the
 // playtest checklist, its open items counted on it; vr_checklist.hpp), from any page. The laser clicks them; the sticks reach them too (focus): a click of either stick
@@ -624,7 +624,7 @@ enum Tool
 
 // (The checklist's count after its label: "Checklist 99" at most, as wide as "Back to game": "Save Default" too.)
 constexpr const char* toolLabels[ToolCount]{"Back to game", "Quicksave", "Quickload", "Main Menu", "Search", "Console",
-    "VR Settings", "Advanced VR", "Levels", "Map Library", "Relighting", "New Panel", "Toolgun", "Save Default",
+    "VR Settings", "Advanced Options", "Levels", "Map Library", "Relighting", "New Panel", "Toolgun", "Save Default",
     "Checklist 99"};
 
 // Their names for the tests' commands (vr_mock_laser, vr_mock_mouse).
@@ -669,16 +669,25 @@ SaveDefaultsButton saveDefaultsButton;
     return (qvr::obs::banner().shown ? 2 : 1) + (renderdocShown() ? 1 : 0); // (as bannerRowLayout takes it)
 }
 
-// New Panel only in the headset (its panels are): on a flat screen's row it is left out, the buttons after it a place
-// nearer (toolSlot).
+// New Panel only in the headset (its panels are), and Console only with VR on (on a flat screen Quake's own ~ key opens
+// the console; his words 2026-11-30): on a flat screen they are left out, the buttons after them nearer (toolSlot).
 [[nodiscard]] bool toolHidden(int tool)
 {
-    return tool == ToolNewPanel && !qvr::menuui::inHeadset();
+    if(tool == ToolNewPanel)
+    {
+        return !qvr::menuui::inHeadset();
+    }
+    return tool == ToolConsole && !vrActive();
 }
 
 [[nodiscard]] int toolSlot(int tool)
 {
-    return tool > ToolNewPanel && toolHidden(ToolNewPanel) ? tool - 1 : tool;
+    int slot = tool;
+    for(int t = 0; t < tool; t++)
+    {
+        slot -= toolHidden(t) ? 1 : 0;
+    }
+    return slot;
 }
 
 // Menu Look: the buttons in groups, vr_menu_toolbar_groups pixels between them: the game (Back to game), saves, menus
@@ -2251,7 +2260,7 @@ void mockLaser_f()
         {
             for(int t = 0; t < ToolCount; t++)
             {
-                if(!q_strcasecmp(Cmd_Argv(1), toolNames[t]))
+                if(!toolHidden(t) && !q_strcasecmp(Cmd_Argv(1), toolNames[t])) // (a button not shown: none to point at)
                 {
                     const ToolbarLayout l = toolbarLayout();
                     m = {true, {(l.bx0(t) + l.bx1(t)) * 0.5f, l.yc(t)}};
@@ -2376,7 +2385,7 @@ void mockMouse_f()
         const ToolbarLayout l = toolbarLayout();
         for(int t = 0; t < ToolCount; t++)
         {
-            if(!q_strcasecmp(Cmd_Argv(1), toolNames[t]))
+            if(!toolHidden(t) && !q_strcasecmp(Cmd_Argv(1), toolNames[t]))
             {
                 spot = {(l.bx0(t) + l.bx1(t)) * 0.5f, l.yc(t)};
                 next = 2;
@@ -2622,7 +2631,7 @@ void backToGame(int hand)
 }
 
 // A corner button pressed (`hand` its pulse). The jumps go where the menus' own links go, so Back
-// from there walks up the menus as always (Advanced VR Options: to the VR Settings; the levels: to
+// from there walks up the menus as always (Advanced Options: to the VR Settings; the levels: to
 // Single Player), never round in a loop; the page left keeps its selection and scroll for when it is
 // shown again.
 void useTool(int tool, int hand)
@@ -3201,10 +3210,33 @@ void qvr::menuui::paintSlider(int x, int y, float range, const char* desc)
     drawStyledSlider(x, y, range, -1.f, 0, desc);
 }
 
+// The next scrollbar thumb's look (VR_MenuScrollbarState): 0 as it is, 1 hovered, 2 dragged; its track (menu y), for the
+// hovered or dragged bar's track drawn behind it. Taken (and cleared) by the thumb's drawing.
+struct ScrollThumbNext
+{
+    int state{0};
+    float trackTop{0.f}, trackBottom{0.f};
+};
+ScrollThumbNext scrollThumbNext; // seat-shared: set just before the one thumb it is for is drawn, and cleared there
+qvr::menuui::ThumbDrawn thumbDrawn; // seat-shared: the last thumb drawn, whichever seat drew it (a test's look: lastThumb)
+
+extern "C" void VR_MenuScrollbarState(int state, int trackTop, int trackBottom)
+{
+    if(state >= scrollThumbNext.state)
+    {
+        scrollThumbNext = {state, static_cast<float>(trackTop), static_cast<float>(trackBottom)};
+    }
+}
+
 // Quake's box: a border 8 pixels wide round `width` (rounded up to even) characters across and
 // `lines` rows, from x, y.
 extern "C" int VR_MenuDrawTextBox(int x, int y, int width, int lines)
 {
+    const ScrollThumbNext thumbNext = width <= 0 ? scrollThumbNext : ScrollThumbNext{};
+    if(width <= 0)
+    {
+        scrollThumbNext = {};
+    }
     if(!styled())
     {
         return 0;
@@ -3215,10 +3247,21 @@ extern "C" int VR_MenuDrawTextBox(int x, int y, int width, int lines)
 
     if(width <= 0)
     {
-        // A list's scrollbar thumb.
-        const float yc = y + 4.f * (lines + 2);
-        const float half = 4.f * (lines + 2) * p.k - 1.5f;
-        p.rounded(x + 6.f, x + 10.f, yc, half, 2.f, colors::scrollThumb);
+        // A list's scrollbar thumb: 8 wide (his words 2026-11-30: twice the 4 it was), its middle where it was (x + 8),
+        // within its rows (Quake's box reaches 4 above and below them: over the status box above a list), brighter
+        // hovered, brightest dragged, its track shown behind it then.
+        const float top = y + 4.f, bottom = y + 4.f + 8.f * (lines + 1);
+        const float yc = (top + bottom) * 0.5f;
+        const float half = za::fmax(1.f, 4.f * (lines + 1) * p.k - 1.f);
+        if(thumbNext.state > 0 && thumbNext.trackBottom > thumbNext.trackTop)
+        {
+            const float tc = (thumbNext.trackTop + thumbNext.trackBottom) * 0.5f;
+            p.rounded(x + 3.f, x + 13.f, tc, za::fmax(1.f, (thumbNext.trackBottom - thumbNext.trackTop) * 0.5f * p.k), 3.f,
+                colors::scrollTrackHover);
+        }
+        p.rounded(x + 4.f, x + 12.f, yc, half, 3.f,
+            thumbNext.state >= 2 ? colors::scrollThumbDrag : thumbNext.state == 1 ? colors::scrollThumbHover : colors::scrollThumb);
+        thumbDrawn = {true, x + 4.f, x + 12.f, yc - half / p.k, yc + half / p.k, thumbNext.state};
         return 1;
     }
 
@@ -3438,7 +3481,7 @@ namespace
 {
 
 // A button's icon, `x` its left, `yc` its middle: Back to game's arrow, Search's magnifying glass, the console's
-// prompt, VR Settings' headset, Advanced VR's sliders, the levels' flag, the Map Library's map, Relighting's sun, the
+// prompt, VR Settings' headset, Advanced Options's sliders, the levels' flag, the Map Library's map, Relighting's sun, the
 // checklist's lines.
 void drawToolIcon(const Painter& p, int tool, float x, float yc, const glm::vec4& ink)
 {
@@ -4078,7 +4121,10 @@ extern "C" int VR_MenuKey(int key, int repeat)
             {
                 const int step = key == K_RIGHTARROW ? 1 : -1;
                 int next = tb().focused + step;
-                next += toolHidden(next) ? step : 0; // (over New Panel, not on this row)
+                while(next >= 0 && next < toolsShown() && toolHidden(next)) // (over New Panel, Console: not on this row)
+                {
+                    next += step;
+                }
                 if(next >= 0 && next < toolsShown())
                 {
                     tb().focused = next;
@@ -4105,7 +4151,11 @@ extern "C" int VR_MenuKey(int key, int repeat)
         case K_DOWNARROW:
         {
             const int dir = key == K_DOWNARROW ? 1 : -1;
-            const int next = tb().focused + dir;
+            int next = tb().focused + dir;
+            while(next >= 0 && next < toolsShown() && toolHidden(next)) // (over a button not shown: toolHidden)
+            {
+                next += dir;
+            }
             if(next >= 0 && next < toolsShown())
             {
                 tb().focused = next;
@@ -4408,6 +4458,23 @@ void qvr::menuui::drawPadCursor()
     {
         flatholster::drawCursorOnWindow({x - static_cast<float>(glx), y - static_cast<float>(gly)}, 1.f);
     }
+}
+
+const char* qvr::menuui::toolShownLabel(const char* name)
+{
+    for(int t = 0; t < toolsShown(); t++)
+    {
+        if(!q_strcasecmp(name, toolNames[t]))
+        {
+            return toolHidden(t) ? nullptr : toolLabels[t];
+        }
+    }
+    return nullptr;
+}
+
+qvr::menuui::ThumbDrawn qvr::menuui::lastThumb()
+{
+    return thumbDrawn;
 }
 
 bool qvr::menuui::toolPlace(const char* label, float& cx, float& cy)
