@@ -25,6 +25,7 @@
 #include "vr_cvars.hpp"
 #include "vr_dazzledata.hpp"
 #include "vr_engine.hpp"
+#include "vr_geom.hpp"
 #include "vr_gizmo.hpp"
 #include "vr_held.hpp"
 #include "vr_hitreact.hpp"
@@ -153,6 +154,7 @@ struct Window
     glm::quat baseRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // the hands' turns with no tweaks
     glm::quat prevRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // last frame's
     float stretchWas{1.f};
+    bool melee{false}; // (the subject holds a melee weapon: its melee set edited; each frame, keepSubject)
     int stretchClass{-1}; // (the test's IK stretch change, put back by testVerdict; -1 none)
     int revAt{0};         // (the data's revision before the weapon changes)
     testkit::Tally tally;
@@ -169,9 +171,11 @@ Window win; // seat-shared: one debug tool's window (as the Armour Studio)
     return vr_dazzlestudio_dual.value != 0.f ? 1 : 0;
 }
 
+// The set edited: the subject holding a melee weapon its melee set (win.melee; his words 2026-11-30 route 3), else the
+// ranged one.
 [[nodiscard]] Tweak& cur()
 {
-    return dazzledata::at(kindNow(), setNow());
+    return win.melee ? dazzledata::meleeAt(kindNow(), setNow()) : dazzledata::at(kindNow(), setNow());
 }
 
 // Its own weapon (the single set's), as the dazzle test's kinds hold.
@@ -504,6 +508,10 @@ void keepSubject()
 
 void edited()
 {
+    if(win.melee && !dazzledata::meleeOwn(kindNow(), setNow()))
+    {
+        dazzledata::setMeleeOwn(kindNow(), setNow(), true); // (its first edit: from now on its own, seeded from the ranged one)
+    }
     dazzledata::touched();
 }
 
@@ -544,6 +552,13 @@ void edited()
     PR_ExecuteProgram(fn);
     const int klass = static_cast<int>(G_FLOAT(OFS_RETURN));
     return agpose::isClass(klass) ? klass : fallback;
+}
+
+// A melee pose class: its kind's melee dazzle set (the native pose's test, vr_builtins_agpose.inc, the same).
+[[nodiscard]] bool isMeleeClass(int klass)
+{
+    return klass == agpose::Melee || klass == agpose::Melee2 || klass == agpose::TwoMelee || klass == agpose::Pole ||
+           klass == agpose::Saw;
 }
 
 void placeGizmo(const Pose& p)
@@ -845,6 +860,29 @@ void drawWindow(const Pose& p)
                 ImGui::TextDisabled("(none fits this weapon)");
             }
         }
+        // (the set edited follows the weapon picked: a melee weapon its kind's melee set, his words 2026-11-30 route 3)
+        if(win.melee)
+        {
+            const bool own = dazzledata::meleeOwn(kindNow(), setNow());
+            ImGui::TextColored(ImVec4(1.f, 0.8f, 0.4f, 1.f), own ? "Editing the MELEE set (its own)" :
+                                                                   "Editing the MELEE set (the ranged one's until edited)");
+            if(own)
+            {
+                ImGui::SameLine();
+                if(ImGui::SmallButton("Follow Ranged"))
+                {
+                    dazzledata::setMeleeOwn(kindNow(), setNow(), false);
+                }
+                if(ImGui::IsItemHovered())
+                {
+                    ImGui::SetTooltip("Drop this melee set: melee weapons use the ranged set again (Save to keep it so)");
+                }
+            }
+        }
+        else
+        {
+            ImGui::TextDisabled("Editing the ranged set (pick a melee weapon to edit the melee set)");
+        }
         const bool live = vr_dazzlestudio_live.value != 0.f;
         if(ImGui::RadioButton("Frozen", !live))
         {
@@ -893,7 +931,11 @@ void drawWindow(const Pose& p)
         ImGui::SameLine();
         if(ImGui::Button("Copy to Other Set"))
         {
-            dazzledata::at(kindNow(), 1 - setNow()) = cur();
+            (win.melee ? dazzledata::meleeAt(kindNow(), 1 - setNow()) : dazzledata::at(kindNow(), 1 - setNow())) = cur();
+            if(win.melee)
+            {
+                dazzledata::setMeleeOwn(kindNow(), 1 - setNow(), true);
+            }
             edited();
         }
         ImGui::SameLine();
@@ -1483,6 +1525,8 @@ void startTest()
     win.still = 0;
 }
 
+#include "vr_dazzlestudio_sweep.inc"
+
 void window_f()
 {
     const char* sub = Cmd_Argc() > 1 ? Cmd_Argv(1) : "toggle";
@@ -1496,7 +1540,14 @@ void window_f()
     }
     else if(!ZA_STRCMP(sub, "test"))
     {
-        startTest();
+        if(Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "sweep"))
+        {
+            startSweep();
+        }
+        else
+        {
+            startTest();
+        }
     }
     else if(!ZA_STRCMP(sub, "toggle"))
     {
@@ -1535,6 +1586,7 @@ void frame()
         return;
     }
     keepSubject();
+    win.melee = win.subject && isMeleeClass(classNow());
     imgui::setPanel(0, 0, 0, 1.f);
     imgui::want(true);
     if(!imgui::beginFrame())
@@ -1550,6 +1602,7 @@ void frame()
         SDL_ShowCursor(SDL_ENABLE);
     }
     testFrame();
+    sweepFrame();
     if(!win.open)
     {
         return;

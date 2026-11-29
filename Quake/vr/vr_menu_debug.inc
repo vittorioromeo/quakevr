@@ -1227,6 +1227,7 @@ za::Vector<Item> pageDebugReports()
             .help("vr_reloadstudio: the procedural reloads' keyframes in an ImGui window over play (flat screen): pick a gun, "
                   "play, pause, step or scrub its keys, edit each key's times, ease, the gun's tilt, the free hand's offset and "
                   "turn (sliders or the gizmo on the hand), Save to quakevr/data/reloads.txt."),
+        row(opt::vr_imgui_idcheck),
         row(opt::vr_flat_prl_lock),
         command("Procedural Reload: Next Key", "vr_flat_prl_lock_next")
             .help("vr_flat_prl_lock_next: holds the procedural reload at its next keyframe's pose (Lock Pose; from off, the first)."),

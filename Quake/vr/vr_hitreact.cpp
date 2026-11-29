@@ -1281,6 +1281,19 @@ bool poseStretch(int ent, float& by)
     return true;
 }
 
+bool drawnHead(int ent, glm::vec3& head)
+{
+    const ArmPose* s = armPoseOf(ent, false);
+    glm::vec3 m{0.f};
+    if(!s || ent <= 0 || ent >= cl.num_entities || s->seenFrame < 0 || host_framecount - s->seenFrame > 36 ||
+        !agarms::drawnHead(ent, m))
+    {
+        return false;
+    }
+    head = toWorld(&cl_entities[ent], m);
+    return true;
+}
+
 void parseArmPose()
 {
     ArmPoseMsg m;

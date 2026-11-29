@@ -856,6 +856,8 @@ struct AgPoseSendCapture
 };
 AgPoseSendCapture agpsCapture;
 
+void agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body); // (vr_builtins_agpose.inc)
+
 void PF_agposesend()
 {
     const Bindings& b = bindings();
@@ -892,8 +894,34 @@ void PF_agposesend()
         }
     }
     const int fl = static_cast<int>(G_FLOAT(OFS_PARM3));
-    const int bytes = static_cast<int>(G_FLOAT(OFS_PARM4));
+    int bytes = static_cast<int>(G_FLOAT(OFS_PARM4));
     const int sendFl = fl & 255, offFl = (fl >> 8) & 255;
+    {
+        // (the dazzle shield's place, reach, elbow and head clearance, vr_builtins_agpose.inc; its IK stretch the shield's
+        // when the block carries one; its melee set's hint put back)
+        float st = (offFl & 16) != 0 ? 1.f + static_cast<float>(bytes & 255) / 500.f : 1.f;
+        float parms[8][3]; // (its QuakeC calls use the parameters' globals: this builtin's own put back after)
+        for(int i = 0; i < 8; i++)
+        {
+            const float* v = G_VECTOR(OFS_PARM0 + 3 * i);
+            parms[i][0] = v[0];
+            parms[i][1] = v[1];
+            parms[i][2] = v[2];
+        }
+        agShieldSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1), G_EDICT(OFS_PARM2), sendFl, st, (fl & 65536) != 0);
+        for(int i = 0; i < 8; i++)
+        {
+            float* v = G_VECTOR(OFS_PARM0 + 3 * i);
+            v[0] = parms[i][0];
+            v[1] = parms[i][1];
+            v[2] = parms[i][2];
+        }
+        if((offFl & 16) != 0)
+        {
+            bytes = (bytes & ~255) | static_cast<int>(agpsRint(agpsMin(255, agpsMax(1, (st - 1.f) * 500.f))));
+        }
+        dazzledata::setMeleeHint(false);
+    }
     const bool body = (fl & 65536) != 0;
     const float* gx = G_VECTOR(OFS_PARM5);
     const float* gy = G_VECTOR(OFS_PARM6);

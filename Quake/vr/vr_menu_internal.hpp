@@ -428,13 +428,14 @@ struct MenuReadouts
     char checklistSummary[48];         // checklistSummary
     char checklistTesting[48];         // checklistTesting
     char checklistSection[48];         // checklistSectionRow
+    char checklistTag[48];             // checklistTagsRow, checklistTagRow
     char stamina[96];                 // staminaReadout
     char renderScaleHelp[192];         // renderScaleHelp
     char buildVersion[64];             // buildVersionLine
     auto members()
     {
         return qvr::mem::list(motionNote, motionLastSaved, extendableHelp, serverRuleHelp, fineHelp, modeHelp, aimSensHelp, weight, weaponWeightsDamage, heldObjectMass, heldObjectDamage,
-            weaponWeightsDrop, weaponWeightsHeavy, weaponWeightsHits, weaponOffsetsStock, checklistSummary, checklistTesting, checklistSection, checklistUndoHelp, checklistItemHelp, checklistSectionHelp, stamina, renderScaleHelp, buildVersion);
+            weaponWeightsDrop, weaponWeightsHeavy, weaponWeightsHits, weaponOffsetsStock, checklistSummary, checklistTesting, checklistSection, checklistTag, checklistUndoHelp, checklistItemHelp, checklistSectionHelp, stamina, renderScaleHelp, buildVersion);
     }
 };
 

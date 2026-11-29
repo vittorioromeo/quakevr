@@ -194,6 +194,8 @@ bool lodReuse(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig,
 // forward, y left, z up), and the host frame it was solved in. False: never solved, or its rig has no head (QC test 90:
 // weapondrawnpose(e, side, 29)).
 bool drawnHandFromHead(int num, int side, glm::vec3& out, int& frame);
+// ... its head's middle then (model space). False: as above.
+bool drawnHead(int num, glm::vec3& out);
 
 // A ragdoll made of `num` (vr_box3d_ragdoll.cpp createRagdoll): rig bone `bone`'s frame (as ragdoll::bonePose's: `rot`,
 // `pos` given its frame's, model units) moved to where its posed arms were last drawn (an upper arm, a forearm, a hand:

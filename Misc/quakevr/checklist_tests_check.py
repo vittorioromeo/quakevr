@@ -9,7 +9,9 @@ pack or Arcane Dimensions map; an `mp coop|dm` line before any `bot passive|acti
 and what is given); lists the scene files no line uses (bench_* are the benchmarks').
 Also the format: no "(agent/", "Test:" / "Test scene:" outside the tag, no scratch/ qvr-agents paths or .sh names, no
 "[ ]" / "- [ ]" prefix, and the section headers in order ([New...] (a ship's unsorted lines), [Failed...] and [0. ...]
-optional, then 1, 2, 3 with no gap or duplicate). `checklist_tests_check.py --lines <file>` vets only the item lines of a cl_lines file (for cl_insert.py).
+optional, then 1, 2, 3 with no gap or duplicate). Tags (ROUND26.md, "cltags"): the file's "# Tags: a b c" line names
+them; every item line has a "{tags:a,b}" just before its {test:} with at least one of them and none other.
+`checklist_tests_check.py --lines <file>` vets only the item lines of a cl_lines file (for cl_insert.py).
 Prints "checklist_tests_check: N passed, M failed" and exits 1 on a failure."""
 import os
 import re
@@ -115,14 +117,44 @@ BAD_FORMS = [
 ]
 
 
-def line_problems(line):
-    """What is wrong with one checklist item line (its {test:<id>} tag cut off first: the one place a test id goes)."""
+TAGS_RE = re.compile(r"\s*\{tags:([^{}]*)\}$")
+
+
+def tag_list(path):
+    """The checklist's "# Tags: a b c" line's tags (vr_checklist.cpp reads the same line), [] if none."""
+    for raw in open(path, encoding="utf-8-sig"):
+        if raw.startswith("# Tags:"):
+            return [t for t in re.split(r"[\s,]+", raw[len("# Tags:"):].strip().lower()) if t]
+    return []
+
+
+def line_tags(line):
+    """An item line's {tags:a,b} (just before its {test:} tag, or last): its tags, [] none."""
     body = re.sub(r"\s*\{test:[^{}]*\}$", "", line)
+    m = TAGS_RE.search(body)
+    return [t for t in re.split(r"[\s,]+", m.group(1).strip().lower()) if t] if m else []
+
+
+def line_problems(line, known=None, need_tags=False):
+    """What is wrong with one checklist item line (its {test:<id>} tag cut off first: the one place a test id goes; then
+    its {tags:a,b}, just before it). `known`: the tags allowed (each one checked); need_tags: at least one."""
+    body = re.sub(r"\s*\{test:[^{}]*\}$", "", line)
+    has_test = body != line
+    tags = line_tags(line)
+    body = TAGS_RE.sub("", body)
     out = [what for rx, what in BAD_FORMS if rx.search(body)]
     if "{test:" in body:
         out.append("a {test:...} tag that is not at the very end")
-    elif body == line:
+    elif not has_test:
         out.append("no {test:<id>} tag (every line has a Test scene: at least the map, the spawn and what is given)")
+    if "{tags:" in body:
+        out.append("a {tags:...} that is not just before the {test:...} tag")
+    if need_tags and not tags:
+        out.append("no {tags:...} (every line has at least one tag from the file's \"# Tags:\" line)")
+    if known is not None:
+        bad = [t for t in tags if t not in known]
+        if bad:
+            out.append(f"unknown tag(s) {','.join(bad)} (the file's \"# Tags:\" line lists the tags)")
     return out
 
 
@@ -144,11 +176,12 @@ def check_sections(headers):
 def lines_file_main(path):
     """--lines <file>: vet the item lines a ship is about to insert; headers and comments are skipped."""
     bad = 0
+    known = tag_list(os.path.join(GAME, "checklist.txt")) or None  # (tags optional here: the ship adds them by prefix)
     for raw in open(path, encoding="utf-8-sig"):
         line = raw.strip()
         if not line or line.startswith("#") or (line[0] == "[" and line[-1] == "]"):
             continue
-        for p in line_problems(line):
+        for p in line_problems(line, known):
             bad += 1
             print(f"BAD LINE ({p}): {line[:90]}")
     print(f"checklist_tests_check --lines: {bad} problems")
@@ -161,14 +194,19 @@ def main():
     headers = []
     tags = []
     untagged = []
+    known = tag_list(os.path.join(GAME, "checklist.txt"))
+    check(bool(known), "the checklist names its tags (a \"# Tags: a b c\" line)")
+    per_tag = {t: 0 for t in known}
     for raw in open(os.path.join(GAME, "checklist.txt"), encoding="utf-8-sig"):
         line = raw.strip()
         if line and line[0] == "[" and line[-1] == "]":
             headers.append(line)
         if not line or line.startswith("#") or line.startswith("//") or (line[0] == "[" and line[-1] == "]"):
             continue
-        for p in line_problems(line):
+        for p in line_problems(line, known, need_tags=True):
             check(False, f"{p}: {line[:80]}")
+        for t in line_tags(line):
+            per_tag[t] = per_tag.get(t, 0) + 1
         m = re.search(r"\{test:([^{}]*)\}$", line)
         if m:
             tags.append(m.group(1).strip())
@@ -181,6 +219,7 @@ def main():
     scenes = {f[:-4] for f in os.listdir(os.path.join(GAME, "scenarios")) if f.endswith(".txt")}
     unused = sorted(s for s in scenes - set(tags) if not s.startswith("bench_"))
     print(f"checklist_tests_check: {len(tags)} of {len(tags) + len(untagged)} lines tagged, {len(set(tags))} scenes")
+    print("checklist_tests_check: lines per tag: " + ", ".join(f"{t} {n}" for t, n in per_tag.items()))
     for line in untagged:
         print(f"  untagged: {line[:90]}")
     if unused:

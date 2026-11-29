@@ -31,10 +31,17 @@ namespace
 constexpr const char* kindNames[kindCount] = {"grunt", "enforcer", "knight", "deathknight", "deathguard", "crossbowknight"};
 constexpr const char* kindLabels[kindCount] = {"Grunt", "Enforcer", "Knight", "Death Knight", "AD Death Guard", "AD Crossbow Knight"};
 constexpr const char* setNames[setCount] = {"single", "dual"};
+constexpr const char* meleeSetNames[setCount] = {"single_melee", "dual_melee"};
 
 struct Table
 {
     Tweak tweaks[kindCount][setCount];
+    // The melee sets (his words 2026-11-30, route 3: "the poses start the same as the ranged ones, but I tweak them
+    // separately"): used while its right hand holds a melee weapon. Not its own (the default): a copy of the ranged set,
+    // kept current (meleeAt), never saved; its own once edited (meleeOwn), saved as `<kind> single_melee ...`.
+    Tweak melee[kindCount][setCount];
+    bool meleeOwned[kindCount][setCount]{};
+    bool meleeHint{false}; // (the native pose's: the humanoid shielding now holds a melee weapon; PF_dazzletweak)
     bool loaded{false};
     int revision{0};
     int saved{0};
@@ -71,14 +78,19 @@ void parse(const za::StringView text)
             return;
         }
         const int kind = indexOf(kindW, kindNames, kindCount);
-        const int set = indexOf(setW, setNames, setCount);
+        const int meleeSet = indexOf(setW, meleeSetNames, setCount);
+        const int set = meleeSet >= 0 ? meleeSet : indexOf(setW, setNames, setCount);
         if(kind < 0 || set < 0)
         {
             Con_Printf("\x02%s:%d: no kind or set \"%.*s %.*s\" (skipped)\n", pathText, lineNo, static_cast<int>(kindW.size()),
                 kindW.data(), static_cast<int>(setW.size()), setW.data());
             return;
         }
-        Tweak& t = table.tweaks[kind][set];
+        if(meleeSet >= 0)
+        {
+            table.meleeOwned[kind][set] = true;
+        }
+        Tweak& t = meleeSet >= 0 ? table.melee[kind][set] : table.tweaks[kind][set];
         glm::vec3* v = fieldW == za::StringView{"hand"} ? &t.hand
                        : fieldW == za::StringView{"hand_turn"} ? &t.handTurn
                        : fieldW == za::StringView{"elbow"} ? &t.elbow
@@ -125,16 +137,22 @@ void parse(const za::StringView text)
                    "// yaw roll degrees: one weapon its bare hand at the wrist, two the left weapon in that hand), elbow (added to its\n"
                    "// elbow's way '0.3 1 -0.45'), twist (degrees: the elbow turned about the shoulder-to-hand line), gun (the gun hand\n"
                    "// moved away while it shields: forward, left, up), gun_turn (the gun hand turned about its grip, pitch yaw roll),\n"
-                   "// stretch (the dazzle's own IK stretch, 0 .. 0.5: added to its kind's IK stretch while it shields).\n"};
+                   "// stretch (the dazzle's own IK stretch, 0 .. 0.5: added to its kind's IK stretch while it shields).\n"
+                   "// single_melee, dual_melee: the set used while its right hand holds a melee weapon (none: the ranged set).\n"};
     for(int k = 0; k < kindCount; k++)
     {
-        for(int s = 0; s < setCount; s++)
+        for(int s = 0; s < setCount * 2; s++)
         {
-            const Tweak& t = table.tweaks[k][s];
+            const bool m = s >= setCount;
+            if(m && !table.meleeOwned[k][s - setCount])
+            {
+                continue;
+            }
+            const Tweak& t = m ? table.melee[k][s - setCount] : table.tweaks[k][s];
             const char* kn = kindNames[k];
-            const char* sn = setNames[s];
+            const char* sn = m ? meleeSetNames[s - setCount] : setNames[s];
             const auto vec = [&](const char* field, const glm::vec3& v) {
-                if(v != glm::vec3{0.f})
+                if(v != glm::vec3{0.f} || (m && !ZA_STRCMP(field, "hand"))) // (a melee set's hand always: it is there)
                 {
                     strings::appendf(out, "%s %s %s %g %g %g\n", kn, sn, field, v.x, v.y, v.z);
                 }
@@ -216,6 +234,41 @@ Tweak& at(int kind, int set)
     return table.tweaks[za::clamp(kind, 0, kindCount - 1)][za::clamp(set, 0, setCount - 1)];
 }
 
+Tweak& meleeAt(int kind, int set)
+{
+    Tweak& ranged = at(kind, set);
+    kind = za::clamp(kind, 0, kindCount - 1);
+    set = za::clamp(set, 0, setCount - 1);
+    if(!table.meleeOwned[kind][set])
+    {
+        table.melee[kind][set] = ranged; // (not its own: the ranged set's, as it is now)
+    }
+    return table.melee[kind][set];
+}
+
+bool meleeOwn(int kind, int set)
+{
+    (void)at(kind, set);
+    return table.meleeOwned[za::clamp(kind, 0, kindCount - 1)][za::clamp(set, 0, setCount - 1)];
+}
+
+void setMeleeOwn(int kind, int set, bool own)
+{
+    (void)meleeAt(kind, set);
+    table.meleeOwned[za::clamp(kind, 0, kindCount - 1)][za::clamp(set, 0, setCount - 1)] = own;
+    touched();
+}
+
+const Tweak& used(int kind, int set, bool melee)
+{
+    return melee && meleeOwn(kind, set) ? meleeAt(kind, set) : at(kind, set);
+}
+
+void setMeleeHint(bool melee)
+{
+    table.meleeHint = melee;
+}
+
 void touched()
 {
     table.revision++;
@@ -252,14 +305,7 @@ const char* filePath()
 bool load()
 {
     const char* path = filePath();
-    table.loaded = true;
-    for(auto& row : table.tweaks)
-    {
-        for(Tweak& t : row)
-        {
-            t = Tweak{};
-        }
-    }
+    clear();
     za::String text;
     const bool found = files::readText(path, text);
     if(found)
@@ -292,11 +338,13 @@ bool save()
 void clear()
 {
     table.loaded = true;
-    for(auto& row : table.tweaks)
+    for(int k = 0; k < kindCount; k++)
     {
-        for(Tweak& t : row)
+        for(int s = 0; s < setCount; s++)
         {
-            t = Tweak{};
+            table.tweaks[k][s] = Tweak{};
+            table.melee[k][s] = Tweak{};
+            table.meleeOwned[k][s] = false;
         }
     }
     touched();
@@ -317,7 +365,7 @@ void PF_dazzletweak()
     glm::vec3 v{0.f};
     if(kind >= 0 && kind < kindCount)
     {
-        const Tweak& t = at(kind, set);
+        const Tweak& t = used(kind, set, table.meleeHint);
         v = field == 0 ? t.hand : field == 1 ? t.handTurn : field == 2 ? t.elbow : field == 3 ? glm::vec3{t.twist, 0.f, 0.f}
             : field == 4 ? t.gun : field == 5 ? t.gunTurn : field == 6 ? turnVector(t.handTurn) : field == 7 ? glm::vec3{t.stretch, 0.f, 0.f} : glm::vec3{0.f};
     }
