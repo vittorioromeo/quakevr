@@ -423,6 +423,7 @@ void Cbuf_Execute (void)
 
 // execute the command line
 		Cmd_ExecuteString (line, src_command);
+		VR_MenuSeatNote (); // QVR: splitopts: a menu this command opened is its seat's
 		if (line != stackline) // QVR
 			VR_HeapFree (line);
 	}

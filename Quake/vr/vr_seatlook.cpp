@@ -1,4 +1,15 @@
-// vr_seatlook.cpp -- splitscreen (splitmenu, item 11; SPLITSCREEN.md section 38): each seat's own look.
+// vr_seatlook.cpp -- splitscreen (splitmenu, item 11; SPLITSCREEN.md section 38): each seat's own look; splitopts
+// (section 41): each seat's own preferences, generically.
+//
+// splitopts (his words 2026-11-29: the player effects hue each player's; "fix these issues systematically ... scales to
+// any number of players"): what was the look's list is now one flag, CVAR_SEATPREF (cvar.h), a per-player preference:
+// every QVR_PREF and QVR_OWN setting (vr_cvars.cpp), the engine's player settings marked so (sensitivity, joy_ look,
+// fov, crosshair, hudstyle, scr_sbaralpha, cl_bob, cl_rollangle, _cl_name, _cl_color) and every row of the player's own
+// menu pages (menu::markSeatPrefPages: Player Appearance, Ranger Head, Colours, Visor). Each is swapped in for its seat
+// exactly as the look was (below), saved per seat (seat_look lines), sent by its seat's client (QVR_PREF), and read by
+// whatever runs or draws as that seat (its menu, its view, its HUD). A swap runs the setting's callback where the two
+// seats' values differ, so state made from it (hudstyle, the crosshair's character, the iron sights' skins: lazily,
+// VR_SightsApply) follows the seat.
 //
 // His words (2026-11-28): "Player customization settings are shared, it would be nice if each player could customize
 // their own character." The look is the player's name and colours and every setting of VR Settings > Player Appearance
@@ -30,7 +41,7 @@ namespace qvr::seat
 namespace
 {
 
-constexpr int maxLookVars = 128;
+constexpr int maxLookVars = 512; // (the settings a seat has made its own: the flagged ones it set)
 
 struct LookVar
 {
@@ -45,6 +56,8 @@ struct LookState
     LookVar vars[maxLookVars];
     int count = 0;
     int in = 0; // the seat whose own values are in the cvars now (0: seat 1's alone)
+    bool marked = false;     // the player's own menu pages' rows flagged (menu::markSeatPrefPages, once)
+    bool exchanging = false; // a swap's callbacks running (VR_SeatPrefsExchanging)
 };
 LookState look; // seat-shared: every seat's own look, by seat (the cvars hold the current seat's)
 
@@ -71,7 +84,17 @@ LookState look; // seat-shared: every seat's own look, by seat (the cvars hold t
     return v;
 }
 
-// Seat s's own values and the cvars' exchanged (in, or back out: the same step).
+void ensureMarked()
+{
+    if(!look.marked)
+    {
+        look.marked = true;
+        menu::markSeatPrefPages();
+    }
+}
+
+// Seat s's own values and the cvars' exchanged (in, or back out: the same step); then the callbacks of the ones that
+// differ, so what they made follows (splitopts)
 void exchange(const int s)
 {
     for(int i = 0; i < look.count; i++)
@@ -87,6 +110,16 @@ void exchange(const int s)
             v.val[s] = val;
         }
     }
+    look.exchanging = true;
+    for(int i = 0; i < look.count; i++)
+    {
+        LookVar& v = look.vars[i];
+        if(v.own[s] && v.var->callback && ZA_STRCMP(v.var->string, v.str[s]) != 0)
+        {
+            v.var->callback(v.var);
+        }
+    }
+    look.exchanging = false;
 }
 
 [[nodiscard]] int seatArg(const int i)
@@ -130,8 +163,8 @@ void seatLook_f()
     cvar_t* var = Cmd_Argc() > 2 ? Cvar_FindVar(Cmd_Argv(2)) : nullptr;
     if(s < 0 || !var || !lookVar(var))
     {
-        Con_Printf("seat_look <2-%d> <cvar> [value] : that seat's own name (_cl_name), colours (_cl_color) or Player "
-                   "Appearance setting\n", maxSeats);
+        Con_Printf("seat_look <2-%d> <cvar> [value] : that seat's own name (_cl_name), colours (_cl_color) or other "
+                   "per-player preference (vr_seat_prefs lists them)\n", maxSeats);
         return;
     }
     if(Cmd_Argc() < 4)
@@ -175,18 +208,8 @@ void lookSwitched(const int to)
 
 bool lookVar(const cvar_t* var)
 {
-    if(var == &cl_name || var == &cl_color)
-    {
-        return true;
-    }
-    for(int i = 0; i < menu::seatLookCount(); i++)
-    {
-        if(menu::seatLookCvar(i) == var)
-        {
-            return true;
-        }
-    }
-    return false;
+    ensureMarked();
+    return var == &cl_name || var == &cl_color || (var->flags & CVAR_SEATPREF) != 0;
 }
 
 void lookOwn(cvar_t* var)
@@ -245,8 +268,28 @@ void lookReset(const int s)
     lookSwitched(was);
 }
 
+namespace
+{
+// vr_seat_prefs: the per-player preferences listed (CVAR_SEATPREF), with the count
+void seatPrefs_f()
+{
+    ensureMarked();
+    int n = 0;
+    for(cvar_t* v = Cvar_FindVarAfter("", 0); v; v = v->next)
+    {
+        if(lookVar(v))
+        {
+            Con_Printf("%s%s", n % 4 ? " " : (n ? "\n" : ""), v->name);
+            n++;
+        }
+    }
+    Con_Printf("\nvr_seat_prefs: %d per-player preferences\n", n);
+}
+} // namespace
+
 void registerLookCommands()
 {
+    Cmd_AddCommand("vr_seat_prefs", seatPrefs_f);
     Cmd_AddCommand("seat_look", seatLook_f);
     Cmd_AddCommand("seat_look_reset", seatLookReset_f);
 }
@@ -291,4 +334,9 @@ extern "C" const char* VR_SeatLookName(const int seat)
 extern "C" const char* VR_SeatLookName1()
 {
     return qvr::seat::lookString(0, &cl_name);
+}
+
+extern "C" int VR_SeatPrefsExchanging()
+{
+    return qvr::seat::look.exchanging ? 1 : 0;
 }

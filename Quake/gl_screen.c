@@ -88,7 +88,7 @@ cvar_t		scr_menubgalpha = {"scr_menubgalpha", "0.7", CVAR_ARCHIVE};
 cvar_t		scr_menubgstyle = {"scr_menubgstyle", "-1", CVAR_ARCHIVE};
 cvar_t		scr_centerprintbg = {"scr_centerprintbg", "2", CVAR_ARCHIVE}; // 0 = off; 1 = text box; 2 = menu box; 3 = menu strip
 cvar_t		scr_sbarscale = {"scr_sbarscale", "1", CVAR_ARCHIVE};
-cvar_t		scr_sbaralpha = {"scr_sbaralpha", "0.75", CVAR_ARCHIVE};
+cvar_t		scr_sbaralpha = {"scr_sbaralpha", "0.75", CVAR_ARCHIVE|CVAR_SEATPREF}; // QVR: (splitopts: each player's)
 cvar_t		scr_conwidth = {"scr_conwidth", "0", CVAR_ARCHIVE};
 cvar_t		scr_conscale = {"scr_conscale", "1", CVAR_ARCHIVE};
 cvar_t		scr_crosshairscale = {"scr_crosshairscale", "1", CVAR_ARCHIVE};
@@ -101,7 +101,7 @@ cvar_t		scr_clock = {"scr_clock", "0", CVAR_ARCHIVE};
 //johnfitz
 cvar_t		scr_usekfont = {"scr_usekfont", "0", CVAR_NONE}; // 2021 re-release
 
-cvar_t		scr_hudstyle = {"hudstyle", "2", CVAR_ARCHIVE};
+cvar_t		scr_hudstyle = {"hudstyle", "2", CVAR_ARCHIVE|CVAR_SEATPREF}; // QVR: (splitopts: each player's)
 cvar_t		cl_screenshotname = {"cl_screenshotname", "screenshots/%map%_%date%_%time%", CVAR_ARCHIVE};
 cvar_t		scr_demobar_timeout = {"scr_demobar_timeout", "1", CVAR_ARCHIVE};
 
@@ -112,7 +112,7 @@ cvar_t		scr_viewsize = {"viewsize","100", CVAR_ARCHIVE};
 cvar_t		scr_splitlayout = {"scr_splitlayout", "0", CVAR_ARCHIVE};
 cvar_t		scr_splitlines = {"scr_splitlines", "1", CVAR_ARCHIVE}; // QVR: splitview: the visor-styled lines between the seats' tiles (VR_SeatSeparators)
 cvar_t		scr_seatmarkers = {"scr_seatmarkers", "0", CVAR_NONE}; // QVR: each tile marked with its seat's colour (1); 2 also read back after the frame (vr_seat_render_test)
-cvar_t		scr_fov = {"fov","90",CVAR_ARCHIVE};	// 10 - 170
+cvar_t		scr_fov = {"fov","90",CVAR_ARCHIVE|CVAR_SEATPREF}; // QVR: (splitopts: each player's)	// 10 - 170
 cvar_t		scr_fov_adapt = {"fov_adapt","1",CVAR_ARCHIVE};
 cvar_t		scr_zoomfov = {"zoom_fov","30",CVAR_ARCHIVE};	// 10 - 170
 cvar_t		scr_zoomspeed = {"zoom_speed","8",CVAR_ARCHIVE};
@@ -743,6 +743,7 @@ static void SCR_SeatProbe (seatview_t *sv)
 		glPixelStorei (GL_PACK_ALIGNMENT, 1);
 		glReadPixels (x0, y0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px);
 		glPixelStorei (GL_PACK_ALIGNMENT, 4);
+		VR_SeatHueProbe (px, w, h); // (splitopts: vr_seat_opts_test's per-seat hue count)
 		for (by = 0; by < SEAT_PROBEGRID; by++)
 			for (bx = 0; bx < SEAT_PROBEGRID; bx++)
 			{
@@ -2591,6 +2592,7 @@ static void SCR_DrawSeats (void)
 			if (s != was)
 				V_UpdateBlend (); // (the caller's seat's is done)
 			VR_VisorSeatPanels (); // its visor's panels (drawn over its view; rendered at its last HUD's)
+			VR_SightsApply (); // (splitopts: its iron sights' colour)
 			VR_WindowViewBegin ();
 			VR_FlatRenderView ();
 			VR_WindowViewEnd ();
@@ -2598,7 +2600,7 @@ static void SCR_DrawSeats (void)
 			VectorCopy (vright, sv->drawnright); // (its sound listener's)
 			GL_Set2D ();
 			SCR_DrawSeatHud (SCR_SeatHud ());
-			VR_SeatMenuDraw (); // (phase 9: a seat 2-4's own menu in its tile, or the pause's note)
+			VR_SeatMenuDraw (); // (phase 9, splitopts: the menu in its seat's tile, or the pause's note)
 		}
 		else
 		{
@@ -2610,7 +2612,7 @@ static void SCR_DrawSeats (void)
 		if (scr_seatmarkers.value)
 			SCR_DrawSeatMarker (s);
 		Draw_Flush ();
-		if (scr_seatmarkers.value >= 2)
+		if (scr_seatmarkers.value >= 2 || VR_SeatHueProbeOn ())
 			SCR_SeatProbe (sv);
 		sv->drawnrect = tile;
 		sv->drawnframes++;

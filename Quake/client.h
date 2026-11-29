@@ -466,7 +466,7 @@ enum { SEATFX_EXPLOSION, SEATFX_EXPLOSION2, SEATFX_BLOB, SEATFX_EFFECT, SEATFX_L
 qboolean CL_SeatEffectFirst (int kind, int key, const float *org);
 // Phase 7 part 3: the drawn seats' listeners for the sounds (snd_dma.c; seatview_t's drawnorg and drawnright, the seat's
 // player's entity): their count, 0 unless seats are drawn in tiles (the one listener, as before).
-int CL_SeatListeners (vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPLITSEATS], int ent[MAX_SPLITSEATS]);
+int CL_SeatListeners (vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPLITSEATS], int ent[MAX_SPLITSEATS], int seat[MAX_SPLITSEATS]);
 // Phase 7 part 3: a server event's effects fed once (Quake VR's spawners: gore, impacts, the gun effects, ...). Around a
 // temporary entity's or a Quake VR message's parse (cl_parse.c, vr_client.cpp): the bytes read are the event (the same in
 // every seat's client that reads it); a later seat's identical one this frame has the particles it spawned (both pools)
@@ -489,17 +489,22 @@ void VR_SeatLookWrite (FILE *f);			// the config's seat_look lines (Key_WriteBin
 void VR_SeatLookSetting (struct cvar_s *var);	// Cvar_SetQuick, a seat 1..3 current: a look setting becomes that seat's own
 void CL_SeatFrame (void);					// once a host frame: seats joining (connecting) or gone (vr_seatplay.cpp)
 void VR_SeatDropIn (int pad);				// split11: a free pad's Start or A in a running local game: it joins as the next free seat
-// Splitscreen phase 9 (vr_seatmenu.cpp): seats 2-4's own menus, drawn in their tiles; seat 1 has the full menu and the
-// console. scr_splitmenu 0 (default): a seat 2-4's Start opens its seat menu; 1: the full menu, as before phase 9.
-int VR_SeatMenusOn (void);					// scr_splitmenu 0 with more than one seat in play: seats 2-4 have their own menus
-int VR_SeatMenuIsOpen (int seat);			// seat 1..3's menu open
-void VR_SeatMenuToggle (void);				// the current seat's (1-3) menu opened or shut (its Start)
-void VR_SeatMenuKey (int key, int down);	// a key of the current seat (1-3) while its menu is open
+// Splitscreen (vr_seatmenu.cpp; phase 9, splitopts): the menus are every seat's. The seat that opens them owns them while
+// they are open: drawn in its tile, driven by its pad, its own preferences current (CVAR_SEATPREF); one seat's menu at a
+// time. Seat 1 has the console. scr_splitmenu 0 (default): so; 1: the whole window and any pad, as before phase 9.
+int VR_SeatMenusOn (void);					// scr_splitmenu 0 with more than one seat in play: the menu is its opener's
+int VR_MenuSeatOwner (void);				// the seat (0-3) that opened the open menu (seat menus on: its keys and tile)
+int VR_MenuSeat (void);						// the seat 1..3 whose tile and pad have the open menu (0: none, seat 1's or the window's)
+int VR_MenuSeatMay (void);					// the current seat may open or shut the menu (no other seat's open; seat 1's console)
+void VR_MenuSeatNote (void);				// after a key or a command: the menu just opened is the current seat's
+int VR_MenuDrawHere (void);					// M_Draw: the menu drawn here (the window's pass, or its seat's tile)
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
+void VR_SightsApply (void);					// the iron sights' colour the current seat's (vr_sights.cpp: before its view's drawn)
+int VR_SeatPrefsExchanging (void);			// a seat's preferences being swapped in or out (their callbacks run: vr_seatlook.cpp)
+int VR_SeatHueProbeOn (void);				// vr_seat_opts_test counts each tile's pixels by hue (SCR_SeatProbe's read-back)
+void VR_SeatHueProbe (const unsigned char *rgb, int w, int h); // ... the current seat's tile's view, read back
 void VR_SeatSeparators (void);			// splitview: the visor-styled lines between the seats' tiles (scr_splitlines; gl_screen.c, the window's 2D)
 int VR_SeatMenusPause (void);				// scr_splitpause: a menu open (seat 1's full one or a seat menu) holds the local game
-float VR_SeatLookScale (void);				// the current seat's stick look sensitivity (seat 0: exactly 1)
-int VR_SeatInvertLook (void);				// the current seat's own look invert (seat 0: 0)
 void CL_SeatConnectLocal (void);			// the current seat (1-3) connects to the local server (cl_main.c)
 void CL_SeatDisconnect (void);				// the current seat (1-3) leaves its server, the game running on (cl_main.c)
 qboolean Host_SeatsMaySave (const char *name);	// more than one seat: the level-start coop autosave only (host_cmd.c)

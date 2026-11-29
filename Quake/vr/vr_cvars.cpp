@@ -38,7 +38,11 @@ namespace qvr
 {
 
 // (the kinds, QVR_RULE / QVR_PREF / QVR_OWN, are no engine flags: kept apart, kindRowsAll)
-#define QVR_CVAR(name, def, flags) cvar_t name = {#name, def, static_cast<cvarflags_t>((flags) & ~qvrKindMask)};
+// splitopts: a per-player preference (QVR_PREF) and the player's own (QVR_OWN) are each splitscreen player's own value
+// (CVAR_SEATPREF: vr_seatlook.cpp)
+#define QVR_CVAR(name, def, flags)                                                                                     \
+    cvar_t name = {#name, def,                                                                                        \
+        static_cast<cvarflags_t>(((flags) & ~qvrKindMask) | (((flags) & (QVR_PREF | QVR_OWN)) ? CVAR_SEATPREF : 0u))};
 #include "vr_cvars.inc"
 #undef QVR_CVAR
 

@@ -684,6 +684,7 @@ void registerCommands()
     Cmd_AddCommand("-seattest", seattestUp_f);
     registerBindCommands();
     registerLookCommands(); // (splitmenu: seat_look, seat_look_reset)
+    registerOptsCommands(); // (splitopts: vr_seat_opts_test)
 }
 
 } // namespace qvr::seat
@@ -896,7 +897,7 @@ extern "C" void CL_SeatFxEnd(const seatfxmark_t* mark)
     }
 }
 
-extern "C" int CL_SeatListeners(vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPLITSEATS], int ent[MAX_SPLITSEATS])
+extern "C" int CL_SeatListeners(vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPLITSEATS], int ent[MAX_SPLITSEATS], int seat[MAX_SPLITSEATS])
 {
     if(SCR_SeatsDrawn() <= 1)
     {
@@ -914,6 +915,7 @@ extern "C" int CL_SeatListeners(vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPL
         VectorCopy(v->drawnorg, org[n]);
         VectorCopy(v->drawnright, right[n]);
         ent[n] = c->cstate.viewentity;
+        seat[n] = s; // (seatlocal: whose pad its sounds rumble)
         n++;
     }
     return n;

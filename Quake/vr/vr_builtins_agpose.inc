@@ -94,7 +94,7 @@ constexpr float agc_VR_AGK_TUG_EASE = 0.25f;
     X(vr_agk_tugs) X(vr_agk_hpose) X(vr_agk_hphase) X(vr_agk_hplay) X(vr_agk_test_hold) X(vr_agp_tw) X(vr_agp_ts) \
     X(vr_agp_th) X(vr_agp_tr) X(vr_agp_kw) X(vr_agp_kwfw) X(vr_agp_kc) X(vr_agp_ke) X(vr_agp_kefw) X(vr_agp_sawat) \
     X(vr_agp_sawfw) X(vr_agp_sfw) X(vr_agp_sup) X(vr_agp_gunat) X(vr_agp_onehand) X(vr_agp_gunpose) X(vr_agp_ww) \
-    X(vr_agp_wf) X(vr_agp_tq) X(vr_agp_drawr) X(vr_agp_drawl) X(vr_agp_waist) X(vr_agp_elr) X(vr_agp_ell) X(vr_agp_shpole) X(vr_agp_shturn) \
+    X(vr_agp_wf) X(vr_agp_tq) X(vr_agp_drawr) X(vr_agp_drawl) X(vr_agp_waist) X(vr_agp_elr) X(vr_agp_ell) X(vr_agp_shpole) X(vr_agp_shturn) X(vr_agp_shstretch) \
     X(vr_agp_trq) X(vr_agp_trc) X(vr_agp_trs) X(vr_agk_ba) X(vr_agk_bb) X(vr_agk_bf) X(vr_agk_rep) X(vr_agk_repent) \
     X(vr_agk_k_rp) X(vr_agk_k_rr) X(vr_agk_k_lp) X(vr_agk_k_lr) X(vr_agk_k_er) X(vr_agk_k_el) X(vr_agk_k_t) \
     X(vr_agk_k_gp) X(vr_agk_k_gr) X(vr_agh_set) X(vr_agp_fwl) X(vr_agp_upl) X(vr_agpar_mw) X(vr_am_filled) \
@@ -2106,6 +2106,8 @@ AgpCoverage agpCov; // (the server's VM: the main thread)
         const AgV zero{0.f, 0.f, 0.f};
         AGSET(vr_agp_shturn, zero); // (VR_AGP_Shield's, this pose's only)
     }
+    const float shstretch = AG(vr_agp_shstretch);
+    AG(vr_agp_shstretch) = 0.f;
     float offFl = 0.f;
     if(!(agHas(p) && AG(vr_agk_gun) != 0.f && !reaching && agAnd(AG(vr_agp_flags), agOr(agfLeft, agfLeftWpn)) == 0.f))
     {
@@ -2133,7 +2135,9 @@ AgpCoverage agpCov; // (the server's VM: the main thread)
             offFl = agOr(offFl, 32.f);
         }
     }
-    const float stretchB = agRint(agMin(255.f, agMax(0.f, (AG(vr_agk_stretch) - 1.f) * 500.f)));
+    // (the dazzle shield's own on top, VR_AGP_Shield's: the sum at most agpose::stretchMost, never below its own; QC's)
+    const float stf = agMax(1.f, AG(vr_agk_stretch));
+    const float stretchB = agRint(agMin(255.f, agMax(0.f, (agMin(stf + shstretch, agMax(stf, 1.5f)) - 1.f) * 500.f)));
     if(stretchB > 0 && !reaching)
     {
         offFl = agOr(offFl, 16.f);

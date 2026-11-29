@@ -943,14 +943,14 @@ QVR_CVAR(vr_mock_eye_tracking, "1", CVAR_NONE)
 QVR_CVAR(vr_enabled, "0", CVAR_NONE)
 // No main hand setting (ROUND21.md, "Handedness: separate options"): the hands are the physical ones, and each thing
 // that has a side has its own setting: vr_stick_swap (which stick moves), vr_gadget_arm, vr_flashlight_side.
-QVR_CVAR(vr_stick_swap, "0", CVAR_ARCHIVE) // 0: the left stick moves (and, Move Towards: Hand, the left hand steers), the right turns; 1: the other way round (hands::moveHand)
+QVR_CVAR(vr_stick_swap, "0", CVAR_ARCHIVE | QVR_OWN) // 0: the left stick moves (and, Move Towards: Hand, the left hand steers), the right turns; 1: the other way round (hands::moveHand)
 QVR_CVAR(vr_button_swap, "0", CVAR_ARCHIVE) // 1: the controllers' face buttons and stick clicks swapped as keys (A<->X, B<->Y, RTHUMB<->LTHUMB: whatever is bound to A acts from X), for left-handed play with the sticks swapped (jump off the moving hand); key names shown mirrored. Per-hand gestures stay on their hand (vr_input.cpp swappedKeys)
 QVR_CVAR(vr_fakevr_handroll, "0", CVAR_NONE)
-QVR_CVAR(vr_crosshair, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_crosshair, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_crosshair_depth, "0", CVAR_ARCHIVE)
-QVR_CVAR(vr_crosshair_size, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_crosshair_alpha, "0.85", CVAR_ARCHIVE)
-QVR_CVAR(vr_crosshair_hue, "-1", CVAR_ARCHIVE)        // its colour: hue (degrees; 0 red; -1 vr_player_hue)
+QVR_CVAR(vr_crosshair_size, "1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_crosshair_alpha, "0.85", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_crosshair_hue, "-1", CVAR_ARCHIVE | QVR_OWN)        // its colour: hue (degrees; 0 red; -1 vr_player_hue)
 QVR_CVAR(vr_deadzone, "10", CVAR_ARCHIVE)
 // The moving stick (vr_input.cpp moveStick, VR_AdjustMove; ROUND22.md "Thumbstick locomotion response"): its push's
 // length (not each axis) past vr_deadzone (% inner) up to the last vr_deadzone_outer % of its travel (full) rescaled
@@ -1019,7 +1019,7 @@ QVR_CVAR(vr_controller_legacy_pose, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_gunangle, "70", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_gunmodelscale, "0.7", CVAR_ARCHIVE)
 QVR_CVAR(vr_gunmodely, "1.3", CVAR_ARCHIVE)
-QVR_CVAR(vr_crosshairy, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_crosshairy, "0", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_world_scale, "1.2", CVAR_ARCHIVE)        // how big you are in the world (higher: the world looks smaller); 1.2 normal (vr_cfg_version 115 moves configs at 1.25)
 QVR_CVAR(vr_floor_offset, "-22", CVAR_ARCHIVE)
 QVR_CVAR(vr_snap_turn, "0", CVAR_ARCHIVE)
@@ -1082,7 +1082,7 @@ QVR_CVAR(vr_death_view, "2", CVAR_ARCHIVE)           // dying (not gibbed), your
 QVR_CVAR(vr_death_view_vomit, "0", CVAR_ARCHIVE)     // Vomit Mode (the author's note vrfiringrange_2026-10-23_01-18-00, a player's request): dead, the view is the ragdoll's head itself, its place and its exact turn (pitch, yaw and roll), no smoothing, your own head's turns ignored; over vr_death_view 1 or 2 (0: no body) and every Immersive setting (still out to Third Person's place for a menu)
 QVR_CVAR(vr_death_view_turn, "0", CVAR_ARCHIVE)     // immersive death view: the view turns with the body's head (its yaw only, smoothed; never pitch or roll); 0 only its place follows
 QVR_CVAR(vr_dead_hide_gear, "1", CVAR_ARCHIVE)        // dead: the holstered guns, the ammo pouch, the grenade pouch and the wrist gadget hidden (the flashlight always is), the HUD the status bar on a hand (as vr_hud_mode 0), till you respawn or load a save (body::gearHiddenForDeath)
-QVR_CVAR(vr_gadget_arm, "0", CVAR_ARCHIVE)            // the wrist gadget's arm: 0 the left, 1 the right (hands::gadgetHand)
+QVR_CVAR(vr_gadget_arm, "0", CVAR_ARCHIVE | QVR_OWN)            // the wrist gadget's arm: 0 the left, 1 the right (hands::gadgetHand)
 QVR_CVAR(vr_gadget_scale, "1.3", CVAR_ARCHIVE)          // its size
 QVR_CVAR(vr_gadget_x, "-2.5", CVAR_ARCHIVE)              // cm it moves along the forearm (towards the fingers on the left arm),
 QVR_CVAR(vr_gadget_y, "-5", CVAR_ARCHIVE)              // across it (the screen's up),
@@ -1092,7 +1092,7 @@ QVR_CVAR(vr_gadget_yaw, "0", CVAR_ARCHIVE)            // its up,
 QVR_CVAR(vr_gadget_roll, "0", CVAR_ARCHIVE)           // and out of the screen (180: the text runs the other way)
 QVR_CVAR(vr_gadget_tint_hue, "0", CVAR_ARCHIVE)      // the casing's tint: hue (degrees),
 QVR_CVAR(vr_gadget_tint, "0", CVAR_ARCHIVE)           // and strength (0: its own olive drab)
-QVR_CVAR(vr_gadget_screen_hue, "-1", CVAR_ARCHIVE)    // the screen's colour (and the ammo screens', the wrist log's): hue (degrees; 128 green, 40 amber, 200 blue; -1 vr_player_hue),
+QVR_CVAR(vr_gadget_screen_hue, "-1", CVAR_ARCHIVE | QVR_OWN)    // the screen's colour (and the ammo screens', the wrist log's): hue (degrees; 128 green, 40 amber, 200 blue; -1 vr_player_hue),
 QVR_CVAR(vr_gadget_screen_brightness, "1.25", CVAR_ARCHIVE) // its text and lines' brightness,
 QVR_CVAR(vr_gadget_screen_background, "1.5", CVAR_ARCHIVE) // and its background's
 QVR_CVAR(vr_gadget_screen_text_white, "0.85", CVAR_ARCHIVE) // how white the screen's text and numbers are (0: the screen's colour, as its lines; 1 white); warnings red either way
@@ -1152,11 +1152,11 @@ QVR_CVAR(vr_doom_panel, "0", CVAR_ARCHIVE)             // 1: Doom on a big float
 QVR_CVAR(vr_doom_panel_size, "0.5", CVAR_ARCHIVE)      // m: the panel's width
 QVR_CVAR(vr_debug_doom, "0", CVAR_NONE)                // Debug: 1 Doom's text, focus changes and menu taps printed, 2 every key sent
 QVR_CVAR(vr_gadget_crt, "1.5", CVAR_ARCHIVE)            // the screen looks like a small CRT (scanlines, a flicker, faint static, now and then a glitch): strength (0 off, up to 2)
-QVR_CVAR(vr_player_hue, "100", CVAR_ARCHIVE)          // the player's colour (vr_hue.hpp): the hue (degrees; 128 green, 40 amber, 200 blue) of the gadget's and weapons' screens, the sights, the force grab, the teleport arc, the crosshair, the menu laser (each: -1 follows it),
-QVR_CVAR(vr_player_saturation, "1", CVAR_ARCHIVE)     // and how saturated they are (1 as made, 0 white, up to 2)
-QVR_CVAR(vr_sight_hue, "-1", CVAR_ARCHIVE)            // the glowing iron sights of the shotgun and double shotgun (vr_sights.cpp): hue (degrees; 30 their own orange, 0 red, 120 green, 240 blue; -1 vr_player_hue),
-QVR_CVAR(vr_sight_saturation, "0.65", CVAR_ARCHIVE)      // and saturation (1 their own, 0 white, up to 2)
-QVR_CVAR(vr_sight_front_hue_shift, "90", CVAR_ARCHIVE) // the front post's hue turned this far (degrees) from the rear notches' (shotgun, double shotgun, lightning gun, nail pistol), to tell them apart; 0 the same colour
+QVR_CVAR(vr_player_hue, "100", CVAR_ARCHIVE | QVR_OWN)          // the player's colour (vr_hue.hpp): the hue (degrees; 128 green, 40 amber, 200 blue) of the gadget's and weapons' screens, the sights, the force grab, the teleport arc, the crosshair, the menu laser (each: -1 follows it),
+QVR_CVAR(vr_player_saturation, "1", CVAR_ARCHIVE | QVR_OWN)     // and how saturated they are (1 as made, 0 white, up to 2)
+QVR_CVAR(vr_sight_hue, "-1", CVAR_ARCHIVE | QVR_OWN)            // the glowing iron sights of the shotgun and double shotgun (vr_sights.cpp): hue (degrees; 30 their own orange, 0 red, 120 green, 240 blue; -1 vr_player_hue),
+QVR_CVAR(vr_sight_saturation, "0.65", CVAR_ARCHIVE | QVR_OWN)      // and saturation (1 their own, 0 white, up to 2)
+QVR_CVAR(vr_sight_front_hue_shift, "90", CVAR_ARCHIVE | QVR_OWN) // the front post's hue turned this far (degrees) from the rear notches' (shotgun, double shotgun, lightning gun, nail pistol), to tell them apart; 0 the same colour
 QVR_CVAR(vr_notify_wrist, "1", CVAR_ARCHIVE)          // the console's messages (notify lines) with the gadget: 0 in front of the head, 1 in a log floating over the gadget, 2 both
 QVR_CVAR(vr_notify_wrist_time, "8", CVAR_ARCHIVE)     // seconds a message stays in that log (0: con_notifytime's)
 QVR_CVAR(vr_notify_wrist_height, "5", CVAR_ARCHIVE)   // cm the log's bottom floats over the gadget as seen (and always over the hologram)
@@ -1242,10 +1242,10 @@ QVR_CVAR(vr_menu_flat_vr_style, "1", CVAR_ARCHIVE)     // on by default (his dec
 QVR_CVAR(vr_menu_flat_scale, "0.954", CVAR_ARCHIVE)      // that panel's size, a share of the window's (0.4 to 1): the zoom buttons (- and +) step it by 1.1
 QVR_CVAR(vr_menu_flat_x, "0.5", CVAR_ARCHIVE)          // that panel's middle across the window (0 its left edge, 1 its right)
 QVR_CVAR(vr_menu_flat_y, "0.499", CVAR_ARCHIVE)          // and down it (0 its top, 1 its bottom)
-QVR_CVAR(vr_menu_laser_hue, "-1", CVAR_ARCHIVE)        // that laser's colour: hue (degrees; 35 amber; -1 vr_player_hue)
+QVR_CVAR(vr_menu_laser_hue, "-1", CVAR_ARCHIVE | QVR_OWN)        // that laser's colour: hue (degrees; 35 amber; -1 vr_player_hue)
 QVR_CVAR(vr_menu_recolor, "1", CVAR_ARCHIVE)          // the menus' browns, tans and oranges (letters, pictures, sliders, panels) turned blood red by their hue alone, the Quake VR banner left as it is (vr_menubrand.cpp; gl_shaders.h's gui shader)
 QVR_CVAR(vr_menu_recolor_strength, "1", CVAR_ARCHIVE)  // with it, how far towards the hue (0 to 1)
-QVR_CVAR(vr_menu_recolor_hue, "0", CVAR_ARCHIVE)       // with it, the hue they turn to (degrees; 0 red, the banner's; 345 crimson, 20 red-orange; -1 vr_player_hue)
+QVR_CVAR(vr_menu_recolor_hue, "0", CVAR_ARCHIVE | QVR_OWN)       // with it, the hue they turn to (degrees; 0 red, the banner's; 345 crimson, 20 red-orange; -1 vr_player_hue)
 QVR_CVAR(vr_menu_recolor_saturation, "3", CVAR_ARCHIVE)    // with it, their colourfulness times this (as far as the hue's colours go; 0.5 to 3; their lightness always kept)
 QVR_CVAR(vr_menu_bigfont, "1", CVAR_ARCHIVE)         // hidden (no menu row since 2026-11-11; console only): the main menu's rows as text in Quake's own lettering, the other menus' pictures of rows restyled (vr_bigfont.cpp; 0: Quake's pictures as they are, VR Calibration above the main menu's in the console's letters)
 // The console font restyled (vr_fontstyle.cpp), one set for each kind of text; each change rebuilds that one at once.
@@ -1476,7 +1476,7 @@ QVR_CVAR(vr_roomscale_jump_threshold, "0.8", CVAR_ARCHIVE) // this (m/s) above t
 QVR_CVAR(vr_roomscale_move_mult, "1.0", CVAR_ARCHIVE)
 QVR_CVAR(vr_teleport_enabled, "0", CVAR_ARCHIVE)     // 0 off; 1 Bound Button (+teleport held: the off hand aims); 2 Smooth + Teleport (vr_teleport.cpp: the moving stick walks, the turning stick's push forward aims with its hand, +teleport too; from the ground only, arriving still)
 QVR_CVAR(vr_teleport_range, "400", CVAR_ARCHIVE)
-QVR_CVAR(vr_teleport_hue, "-1", CVAR_ARCHIVE)         // the aiming arc's colour where it can land: hue (degrees; 220 blue; -1 vr_player_hue; red where it can't)
+QVR_CVAR(vr_teleport_hue, "-1", CVAR_ARCHIVE | QVR_OWN)         // the aiming arc's colour where it can land: hue (degrees; 220 blue; -1 vr_player_hue; red where it can't)
 QVR_CVAR(vr_2h_mode, "2", CVAR_ARCHIVE)
 QVR_CVAR(vr_2h_angle_threshold, "0.65", CVAR_ARCHIVE)
 QVR_CVAR(vr_show_virtual_stock, "0", CVAR_NONE)
@@ -2045,7 +2045,7 @@ QVR_CVAR(vr_flashlight_forward, "0.025", CVAR_ARCHIVE)    // metres the belt cli
 QVR_CVAR(vr_flashlight_up, "0.25", CVAR_ARCHIVE)         // up,
 QVR_CVAR(vr_flashlight_out, "-0.05", CVAR_ARCHIVE)        // and out (towards its side)
 QVR_CVAR(vr_flashlight_armor_forward, "0.03", CVAR_ARCHIVE) // (his, 2026-11-16) metres more forward on the belt while the armour's plates show on your body (they can pass through the torch); 0 off
-QVR_CVAR(vr_flashlight_side, "0", CVAR_ARCHIVE)       // the hip it hangs on: 0 the left, 1 the right (the place and turn above mirrored)
+QVR_CVAR(vr_flashlight_side, "0", CVAR_ARCHIVE | QVR_OWN)       // the hip it hangs on: 0 the left, 1 the right (the place and turn above mirrored)
 QVR_CVAR(vr_flashlight_grab_range, "1", CVAR_ARCHIVE) // times how far from the torch a hand reaches it (lit, taken; 9 cm from its axis at 1), 0.25..4
 QVR_CVAR(vr_flashlight_head_range, "1.5", CVAR_ARCHIVE) // times the head's zone's radius (vr_flashlight_head_zone_radius: clipping it on, taking it off), 0.25..4
 QVR_CVAR(vr_flashlight_gun_range, "1", CVAR_ARCHIVE)  // times the gun's zone's radius (vr_flashlight_gun_zone_radius: clipping it on with B/Y or on letting go), 0.25..4
@@ -2753,8 +2753,8 @@ QVR_CVAR(vr_flat_grade_contrast, "1.05", CVAR_ARCHIVE) // ... an S curve's slope
 QVR_CVAR(vr_flat_grade_shadows, "0.1", CVAR_ARCHIVE)   // ... the darkest parts: below 0 crushed to black, above 0 lifted (-1 .. 1)
 QVR_CVAR(vr_flat_grade_warmth, "0.5", CVAR_ARCHIVE)    // ... warm highlights and cool shadows (split tone; 0 none, below 0 the other way)
 QVR_CVAR(vr_flat_grade_saturation, "1.05", CVAR_ARCHIVE) // ... colourfulness (1 unchanged, 0 grey)
-QVR_CVAR(vr_flat_vignette, "0.3", CVAR_ARCHIVE)        // flat-screen vignette: the corners darkened by this much (0 off; not the headset's comfort vignette)
-QVR_CVAR(vr_flat_vignette_size, "0.5", CVAR_ARCHIVE)   // ... how far in from the corners it reaches (0.05 .. 1)
+QVR_CVAR(vr_flat_vignette, "0.3", CVAR_ARCHIVE | QVR_OWN)        // flat-screen vignette: the corners darkened by this much (0 off; not the headset's comfort vignette)
+QVR_CVAR(vr_flat_vignette_size, "0.5", CVAR_ARCHIVE | QVR_OWN)   // ... how far in from the corners it reaches (0.05 .. 1)
 QVR_CVAR(vr_flat_taa, "0", CVAR_ARCHIVE)               // flat-screen temporal anti-aliasing: the eyes' TAA (vr_temporal.cpp; vr_taa_sharpen, vr_taa_blend) on the window's view; the window drops its MSAA (vid_fsaa) while on
 // Temporal anti-aliasing in the eyes (vr_temporal.cpp, docs/vr-port/TEMPORAL.md): motion vectors, jitter, a per-eye history
 QVR_CVAR(vr_taa, "0", CVAR_ARCHIVE)                    // 1: temporal anti-aliasing (replaces MSAA in the eyes)
@@ -3415,8 +3415,8 @@ QVR_CVAR(vr_debug_hand_bones, "0", CVAR_NONE)         // the jointed hands' join
 QVR_CVAR(vr_carry_two_hands, "1", CVAR_ARCHIVE | QVR_RULE)       // a box, backpack, gib, head or armour carried in one hand can be gripped by the other too: held in both, it follows both hands (vr_carry2h.cpp)
 QVR_CVAR(vr_carry_two_hands_solid, "1", CVAR_ARCHIVE | QVR_RULE)  // with it: what is held in both hands stops at the level's solids (walls, floors, doors) and slides along them, however hard the hands push (vr_carry2h.cpp clear)
 QVR_CVAR(vr_forcegrab_fx, "1", CVAR_ARCHIVE | QVR_RULE)          // force grab's beam and energy tendril from the hand, and the pulled object's trail
-QVR_CVAR(vr_forcegrab_hue, "-1", CVAR_ARCHIVE)        // their colour, the glow's and the sparkles': hue (degrees; 215 blue; -1 vr_player_hue)
-QVR_CVAR(vr_forcegrab_saturation, "0.7", CVAR_ARCHIVE) // and saturation (1 as made, 0 white, up to 2; times vr_player_saturation while the hue is the player's; 0.7: as the wrist gadget's screen)
+QVR_CVAR(vr_forcegrab_hue, "-1", CVAR_ARCHIVE | QVR_OWN)        // their colour, the glow's and the sparkles': hue (degrees; 215 blue; -1 vr_player_hue)
+QVR_CVAR(vr_forcegrab_saturation, "0.7", CVAR_ARCHIVE | QVR_OWN) // and saturation (1 as made, 0 white, up to 2; times vr_player_saturation while the hue is the player's; 0.7: as the wrist gadget's screen)
 QVR_CVAR(vr_grab_gibs, "1", CVAR_ARCHIVE | QVR_RULE)             // gibs and heads: 0 left alone, 1 picked up and thrown by hand, 2 also force-grabbed
 QVR_CVAR(vr_carry, "1", CVAR_ARCHIVE | QVR_RULE)                 // ammo and health boxes: grip to carry, trigger to take, nudge with hands and guns (0: touch takes them)
 QVR_CVAR(vr_armor_wear, "1", CVAR_ARCHIVE | QVR_RULE)            // armour: 1 a physics object you carry and put on by letting go of it over your torso, 0 touching takes it (the kind: next map)
@@ -4758,7 +4758,7 @@ QVR_CVAR(vr_flat_zoom_centre, "0.5", CVAR_ARCHIVE)      // the zoom-only aim (fs
 QVR_CVAR(vr_flat_zoom_visor, "0.5", CVAR_ARCHIVE)       // the zoom-only aim: a visor zoom look over the view while zoomed (the lens edge tinted and lined, a thin frame round the middle, a shimmer and a scan as it engages): strength (0 off .. 1; flat-screen only, the flat look's pass, vr_flatlook.cpp)
 QVR_CVAR(vr_flat_aim_zoom, "-1", CVAR_ARCHIVE)          // the right mouse button's aim: -1 each gun's own (weapons.txt fsight_mode: the ironsight, or zoom for the guns with no sights to look down), 0 every gun's ironsight, 1 every gun zooms (the view narrows as in the ironsight, the gun stays in its pose and the crosshair stays)
 QVR_CVAR(vr_flat_route_seen, "-1", CVAR_NONE)           // test aid: vr_flat_route_probe's bits (the mouse's routing by what the hands hold; vr_flatitems_test 10)
-QVR_CVAR(vr_flat_aim_sens, "1", CVAR_ARCHIVE)           // the look's speed in the flatscreen ironsight (mouse, gyro, stick; vr_flataimsens.cpp): times this on top of the field of view's own slowing (vr_flat_aim_sens_match), blended in with the travel (0.05..5; 1: none)
+QVR_CVAR(vr_flat_aim_sens, "1", CVAR_ARCHIVE | QVR_OWN)           // the look's speed in the flatscreen ironsight (mouse, gyro, stick; vr_flataimsens.cpp): times this on top of the field of view's own slowing (vr_flat_aim_sens_match), blended in with the travel (0.05..5; 1: none)
 QVR_CVAR(vr_flat_aim_sens_match, "0", CVAR_ARCHIVE)     // the ironsight's monitor distance match (vr_flataimsens.cpp): a mouse move that puts a point this many half screen heights from the centre on the crosshair at hipfire does it sighted too (0..4; 0: the centre, the zoom's tangent ratio; 1.33 the 4:3 edge, Battlefield's uniform aiming; 1.78 the 16:9 edge)
 QVR_CVAR(vr_flat_key_swap, "3 YBUTTON_ALT", CVAR_ARCHIVE)           // the key that swaps what the two hands hold (impulse 48, QC VR_FlatSwapHands), by its bind name ("3", "x", ...; "" none); read from the keyboard's state like F and H (3 was the third weapon's slot key: in the mode the weapons are reached with 1, 2 and the wheel)
 QVR_CVAR(vr_flat_key_shove, "mouse5 YBUTTON", CVAR_ARCHIVE)   // the key that shoves (an open hand pushed out in front of you: the headset's one-hand shove, QC vr_melee_bash.qc VR_FlatShove), by its bind name; "" none
@@ -4822,12 +4822,16 @@ QVR_CVAR(vr_flat_prl_hold, "0", CVAR_NONE)           // a test aid (reloadstudio
 QVR_CVAR(vr_flat_prl_path, "0", CVAR_NONE)           // a test aid (flatfix4): the procedural reload's free hand's path printed every frame (fprl_path: ...), from the trip's start until it holds the gun's 2H grip again (or a second after the trip, none); 2 also a screenshot every 4th frame from the reload's end (16, for a frame strip); 0 off
 QVR_CVAR(vr_flat_prl_posetrace, "0", CVAR_NONE)      // a test aid (reloadstudio4): the procedural reload's pose sample printed every frame of a trip or the lock (fprl_trace: key, share, the free hand placed and drawn off the gun hand, the grasp's palm, the hands in the body's frame); 0 off
 QVR_CVAR(vr_flat_prl_lock_t, "1", CVAR_NONE)          // a test aid (reloadstudio4): the share of the locked key (vr_flat_prl_lock N) the lock holds the hands at (0 its start .. 1 its end, the default)
+QVR_CVAR(vr_flat_prl_lock_open, "-1", CVAR_NONE)      // a test aid and studio preview (reloadstudio5): the lock's super shotgun or revolver before its first key: -1 as the gun is (the server's), 0 shut, 1 broken open / swung out (the first key then starts from the open pose, as a real reload of an open gun does)
 QVR_CVAR(vr_dazzle_file, "data/dazzle.txt", CVAR_NONE) // debug (vr_dazzledata.cpp): the dazzle shield's per-kind tweaks' file under quakevr/ (the tests' own)
 QVR_CVAR(vr_dazzlestudio_kind, "0", CVAR_NONE)        // debug: the Dazzle Studio's subject (vr_dazzlestudio): 0 grunt, 1 enforcer, 2 knight, 3 death knight, 4 AD's death guard, 5 AD's crossbow knight
 QVR_CVAR(vr_dazzlestudio_dual, "0", CVAR_NONE)        // debug: ... 1 holding two revolvers (the dual-wielding set edited), 0 its own weapon (the single set)
 QVR_CVAR(vr_dazzlestudio_live, "0", CVAR_NONE)        // debug: ... 0 frozen at full dazzle, 1 its hand rising and falling (the shield's ease), over and over
 QVR_CVAR(vr_dazzlestudio_turn, "0", CVAR_NONE)        // debug: ... turned this many degrees from facing you (the right-button drag)
 QVR_CVAR(vr_dazzlestudio_ahead, "56", CVAR_NONE)      // debug: ... units ahead of you
+QVR_CVAR(vr_dazzlestudio_weapon, "0", CVAR_NONE)     // debug: ... its (right hand's) weapon, an armed humanoid's "weapon" code: 0 its own (one weapon) or a revolver (two), -1 its fists (one weapon)
+QVR_CVAR(vr_dazzlestudio_weapon2, "0", CVAR_NONE)    // debug: ... two weapons: its left hand's code (0 a revolver); a pair with the right one's (VR_AG_Pairs)
+QVR_CVAR(vr_dazzlestudio_bayonet, "0", CVAR_NONE)    // debug: ... one weapon: 1 a bayonet fitted on its gun (where one fits), 0 none
 QVR_CVAR(vr_flat_prl_test_miss, "0", CVAR_NONE)      // the tests' blocked port: units the procedural reload's hand stops short of the port (out of its opening), so the round never goes in and the failsafe cancels
 QVR_CVAR(vr_flat_key_lean_left, "q", CVAR_ARCHIVE)      // the key that leans left (vr_flat_lean; vr_flatmove.cpp), by its bind name; "" none
 QVR_CVAR(vr_flat_key_lean_right, "e", CVAR_ARCHIVE)     // the key that leans right, by its bind name; "" none
@@ -4887,8 +4891,8 @@ QVR_CVAR(vr_slide_body, "1", CVAR_ARCHIVE)              // vr_slide: the drawn b
 QVR_CVAR(vr_slide_legs, "1", CVAR_ARCHIVE)              // vr_slide_body: the hips and legs point the slide's way, the chest turned back to the tracked body's, as the flat slide's (vr_flat_slide_legs and its tunables; slide::legsTurnStep; his ask, 2026-11-21); 0 the legs face the tracked body
 QVR_CVAR(vr_slide_camera, "1", CVAR_ARCHIVE)            // vr_slide: the view (the head, eyes, hands and body with it) eases down to the flat slide's eye height while sliding and back up after, on top of the tracked head (vr_slide.cpp viewDrop); 0 the view stays at the real head
 QVR_CVAR(vr_slide_camera_time, "0.15", CVAR_ARCHIVE)    // vr_slide_camera: seconds (0.05..0.5) the view takes down and back up (95% of the way; critically damped, no overshoot)
-QVR_CVAR(vr_flat_speed_fov, "1", CVAR_ARCHIVE)          // flatscreen play: faster than the run along the floor (a slide, a bunny hop chain) the view widens, eased (vr_flat_speed_fov_*; vr_flatspeedfov.cpp); 0 off
-QVR_CVAR(vr_flat_speed_fov_max, "1.2", CVAR_ARCHIVE)    // the speed FOV: the field of view times this at vr_flat_speed_fov_top and faster (1..1.5)
+QVR_CVAR(vr_flat_speed_fov, "1", CVAR_ARCHIVE | QVR_OWN)          // flatscreen play: faster than the run along the floor (a slide, a bunny hop chain) the view widens, eased (vr_flat_speed_fov_*; vr_flatspeedfov.cpp); 0 off
+QVR_CVAR(vr_flat_speed_fov_max, "1.2", CVAR_ARCHIVE | QVR_OWN)    // the speed FOV: the field of view times this at vr_flat_speed_fov_top and faster (1..1.5)
 QVR_CVAR(vr_flat_speed_fov_from, "350", CVAR_ARCHIVE)   // the speed FOV: none up to this speed along the floor (units/s; 320: the run, sv_maxspeed)
 QVR_CVAR(vr_flat_speed_fov_top, "420", CVAR_ARCHIVE)    // the speed FOV: all of vr_flat_speed_fov_max from this speed (units/s), smoothstep between (400: a slide's start, the run and its boost; a bunny hop chain passes it)
 QVR_CVAR(vr_flat_speed_fov_ease, "0.3", CVAR_ARCHIVE)  // the speed FOV: seconds (time constant) it widens over as the speed comes (0: at once)
@@ -4923,7 +4927,7 @@ QVR_CVAR(vr_flat_mantle_grunt_delay, "0.35", CVAR_ARCHIVE) // flatscreen mantle:
 QVR_CVAR(vr_flat_mantle_time, "1", CVAR_ARCHIVE)        // flatscreen mantle: seconds after the jump left the ground that a ledge may still be mantled (the jump key held all along)
 QVR_CVAR(vr_flat_ladder, "1", CVAR_ARCHIVE)             // flatscreen play: 1 ledge ladders (vr_climb.cpp flatLadder; needs vr_climb): walking forward into a stack of graspable ledges (rungs) takes hold of them, as a headset's hands do; forward climbs hand over hand (looking down or back: down), jump pushes off, the top mantles over; 0 off (tuning: vr_flat_ladder_speed, _look_down, _push, _reach)
 QVR_CVAR(vr_flat_rope, "1", CVAR_ARCHIVE)               // flatscreen play: 1 climbable ropes (vr_climb.cpp flatRope; needs vr_climb and vr_rope_climb): walking or jumping into a rope takes hold of it, both hands on it; looking up or down forward climbs it hand over hand, back climbs down (or the move up / down keys), looking level they pump its swing, the strafe keys always pump (vr_flat_rope_keys, vr_flat_rope_climb_pitch), jump lets go keeping the swing; 0 off (tuning: vr_flat_rope_look, vr_flat_ladder_speed, _reach)
-QVR_CVAR(vr_flat_hud, "1", CVAR_ARCHIVE)               // the status bar at hudstyle 1 (vr_flathud.cpp): 1 flatscreen play's own (portrait and health over the ammo bar in the middle, each hand's ammo at its own bottom corner, the bullet time bar); 0 Ironwail's
+QVR_CVAR(vr_flat_hud, "1", CVAR_ARCHIVE | QVR_OWN)               // the status bar at hudstyle 1 (vr_flathud.cpp): 1 flatscreen play's own (portrait and health over the ammo bar in the middle, each hand's ammo at its own bottom corner, the bullet time bar); 0 Ironwail's
 // The visor HUD (vr_visor.cpp; ROUND24.md, "Flat-screen visor HUD"): flatscreen play's HUD as a helmet's visor, the wrist
 // gadget's screens in small 3D panels near the view's corners.
 QVR_CVAR(vr_flat_visor, "1", CVAR_ARCHIVE)              // flatscreen play's HUD: 1 the visor (panels in mounts on the screen's edges: health and armour top left, bullet time, stamina and the ammo carried top right, each hand's ammo at its bottom corner, the log low in the middle, keys and powerups at the sides' middles); 0 the status bar (hudstyle, vr_flat_hud)

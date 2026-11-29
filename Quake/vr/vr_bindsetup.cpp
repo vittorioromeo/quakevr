@@ -461,7 +461,7 @@ struct Screen
     int listRows{0};
     // the buttons
     Rect resetButton, backButton, prevModel, nextModel;
-    // split20: opened from a seat 2-4's own menu (openInSeat): drawn in its tile, driven by its pad, Back returns there
+    // split20, splitopts: opened by a seat 2-4 (its menu, in its tile): its pad's picture and keys, no defaults button
     bool inSeat{false};
 };
 
@@ -643,11 +643,7 @@ void pickAction(int filteredIndex)
 void leave()
 {
     scr().listOpen = false;
-    if(scr().inSeat)
-    {
-        scr().inSeat = false; // (the seat menu sees it shut: seatKey's false)
-        return;
-    }
+    scr().inSeat = false;
     menuui::openMenu(scr().from);
 }
 
@@ -1677,13 +1673,20 @@ Model detect()
 
 bool open(Model model)
 {
-    const Model shown = model != Model::Count ? model : detect();
+    // splitopts: a seat 2-4 (a pad alone) sees its own pad's picture
+    const bool inSeat = seat::current().index > 0;
+    const Model padModel = modelForPad(IN_GetGamepadSdlType());
+    const Model shown = model != Model::Count ? model
+                        : inSeat              ? (padModel == Model::Keyboard ? Model::GenericPad : padModel)
+                                              : detect();
     if(shown == Model::Keyboard)
     {
         return false; // (the caller opens the keyboard's bindings)
     }
     scr().forced = model != Model::Count;
     scr().shown = shown;
+    scr().inSeat = inSeat;
+    scr().picked = scr().pressed = -1;
     if(m_state != m_bindsetup)
     {
         scr().from = m_state == m_none ? m_none : static_cast<int>(m_state);
@@ -1699,69 +1702,10 @@ bool open(Model model)
 
 void drawScreen(); // (below)
 
-bool openInSeat()
-{
-    if(seat::current().index <= 0)
-    {
-        return false;
-    }
-    Screen& s = scr();
-    s.shown = modelForPad(IN_GetGamepadSdlType()); // (the seat's own pad's picture)
-    s.shown = s.shown == Model::Keyboard ? Model::GenericPad : s.shown;
-    s.forced = false;
-    s.inSeat = true;
-    s.picked = s.pressed = -1;
-    s.dragging = false;
-    buildActions();
-    buildSlots();
-    Con_DPrintf("bindsetup: seat %d's screen (%s)\n", seat::current().index + 1, info(s.shown).id);
-    return true;
-}
-
 int cursorKey()
 {
     const Screen& s = scr();
     return s.cursor >= 0 && s.cursor < static_cast<int>(s.slots.size()) ? s.slots[s.cursor].key : -1;
-}
-
-bool seatScreenOpen()
-{
-    return scr().inSeat;
-}
-
-void seatDraw()
-{
-    if(scr().inSeat)
-    {
-        drawScreen();
-    }
-}
-
-bool seatKey(int key)
-{
-    if(!scr().inSeat)
-    {
-        return false;
-    }
-    switch(key) // (a pad's d-pad as the arrows; Start as Back; the shoulders step the picture)
-    {
-        case K_DPAD_UP: key = K_UPARROW; break;
-        case K_DPAD_DOWN: key = K_DOWNARROW; break;
-        case K_DPAD_LEFT: key = K_LEFTARROW; break;
-        case K_DPAD_RIGHT: key = K_RIGHTARROW; break;
-        case K_LSHOULDER:
-        case K_RSHOULDER:
-            if(!scr().listOpen)
-            {
-                stepModel(key == K_LSHOULDER ? -1 : 1);
-                return true;
-            }
-            key = key == K_LSHOULDER ? K_PGUP : K_PGDN;
-            break;
-        default: break;
-    }
-    VR_BindSetup_Key(key);
-    return scr().inSeat;
 }
 
 int panelButtons(Model m, PanelPictures& pictures, PanelButton* out, int max)

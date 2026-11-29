@@ -96,7 +96,7 @@ enum class Part
     ClimbPins,     // vr_climb.cpp: each hand's drawn place eased onto its hold
     MpAvatars,     // vr_mpavatar.cpp: the other players' avatars as this seat's client read them, and what it drew of them
     // Phase 9: menus per seat.
-    SeatMenu,      // vr_seatmenu.cpp: a seat 2-4's own menu (open, cursor, its look sensitivity and invert)
+    SeatMenu,      // (phase 9's seat menu: none since splitopts, the game's menus are every seat's; kept for the order)
     // split13: the first-person view's drawn state.
     View,          // vr_view_internal.hpp SeatView: the view entities, the rigged hands, the eases, the ammo screens' guards
     // split15: next's new per-player state (2026-11-24 merge).
@@ -135,6 +135,9 @@ enum class Part
     AttachSeen,    // vr_view.cpp: the attachments the seat drew last frame (vr_attach_report: "yours" are its own hands')
     // armfloat2:
     GruntArmour,   // vr_agarmor.cpp: the plates (and joints' leather) the seat's relink added
+    // seatlocal: what the server sent the seat's own player (SPLITSCREEN.md section 40).
+    HandImpact,    // vr_view.cpp: the knocks on the seat's own hands (a parried blow, QVR_SVC_HANDIMPACT)
+    Haptics,       // vr_input.cpp: the buzzes due on the seat's own controllers (QVR_SVC_HAPTIC, the hands' touches)
     Count
 };
 
@@ -299,8 +302,14 @@ void lookOwn(cvar_t* var);                            // the current seat 2-4 ta
 void lookReset(int s);                                // seat s follows seat 1's look again (seat_look_reset)
 [[nodiscard]] bool lookVar(const cvar_t* var);        // `var` is one of the look's (name, colours, Player Appearance)
 void registerLookCommands();
+// splitopts (vr_seatmenu.cpp, vr_seatopts_test.cpp): the menu's draws in a seat 2-4's tile; vr_seat_opts_test
+[[nodiscard]] int menuTileDraws();
+void registerOptsCommands();
+void optsTestFrame();
 // splitsync (vr_seatsync.cpp): vr_seat_sync_test (the other players' wounds, armour and rope climb in every seat)
 void registerSyncCommands();
 void syncTestFrame();
+void registerLocalCommands(); // seatlocal: vr_seat_local_test (vr_seatlocal.cpp)
+void localTestFrame();
 
 } // namespace qvr::seat

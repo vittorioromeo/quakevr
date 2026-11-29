@@ -222,6 +222,10 @@ float appliedShift = 0.f;
 
 void onSightColorChanged(cvar_t*)
 {
+    if(VR_SeatPrefsExchanging())
+    {
+        return; // (splitopts: a seat's preferences swapped in or out: its pass applies them, VR_SightsApply)
+    }
     const float hue = sightHue();
     const float sat = sightSaturation();
     const float shift = frontShift();
@@ -457,3 +461,10 @@ void init()
 }
 
 } // namespace qvr::sights
+
+// gl_screen.c's seat pass, before a seat's view: the sights' skins in its colour (splitopts: a seat's own hue; reloaded
+// only when it differs from the colour last applied)
+extern "C" void VR_SightsApply()
+{
+    onSightColorChanged(nullptr);
+}

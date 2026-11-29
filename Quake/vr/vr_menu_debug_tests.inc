@@ -1038,6 +1038,17 @@ za::Vector<Item> pageDebugTests()
         command("Spawn a Bayonet Grunt", "vr_agrunt_test 241")
             .help("vr_agrunt_test 241: a shotgun grunt with a bayonet on its gun, 160 units ahead, hunting you: see its "
                   "bayonet, its thrust up close, parry it, take its gun when it dies."),
+        command("Bayonet Thrust Loop (Side View)", "vr_agrunt_test 243")
+            .help("vr_agrunt_test 243: a bayonet grunt 110 units ahead thrusting on a loop at a dummy on its right, side on "
+                  "to you, harmless. Its look is its kind's Bayonet Thrust pose keys (Rig Studio > Pose Keys, a gun class), "
+                  "its timing and step Debug > Tunables > Combat > Armed Grunts > Bayonet Thrust: change them and watch. "
+                  "Stop the Loop removes it."),
+        command("Bayonet Thrust Loop (At You)", "vr_agrunt_test 244")
+            .help("vr_agrunt_test 244: the same, thrusting at you (no blow dealt)."),
+        command("Bayonet Thrust Loop: Slow Motion", "vr_slowmo")
+            .help("vr_slowmo: the world at vr_slowmo_scale (0.25) or back to full speed, to watch the thrust slowly."),
+        command("Bayonet Thrust Loop: Stop", "vr_agrunt_test 245")
+            .help("vr_agrunt_test 245: the loop stopped, its grunt and dummy removed."),
         command("Elite Lineup (Screenshot)", "vr_agrunt_freeze 1; vr_agrunt_test 234")
             .help("vr_agrunt_test 234: an ordinary and an elite grunt, enforcer, knight and death knight in a row ahead, "
                   "unarmoured, held still, a screenshot and each elite's dye checked (vr_humlook_dyetest) (Hold Still stays "

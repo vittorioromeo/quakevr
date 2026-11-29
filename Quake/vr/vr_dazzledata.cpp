@@ -2,7 +2,7 @@
 //
 // The file (quakevr/data/dazzle.txt, under the last base folder that has a quakevr/ folder, as the armour's and the
 // reloads'): one line a field that is not zero, `<kind> <single|dual> <field> <values>`, fields hand, hand_turn, elbow
-// (three numbers), twist (one), gun (three). A field left out is zero; no file: all zero (the base pose exactly).
+// (three numbers), twist (one), gun, gun_turn (three), stretch (one). A field left out is zero; no file: all zero (the base pose exactly).
 
 #include "vr_dazzledata.hpp"
 
@@ -98,6 +98,12 @@ void parse(const za::StringView text)
             ok = words.next(f);
             t.twist = ok ? f : t.twist;
         }
+        else if(fieldW == za::StringView{"stretch"})
+        {
+            float f = 0.f;
+            ok = words.next(f);
+            t.stretch = ok ? za::clamp(f, 0.f, Tweak::stretchMost) : t.stretch;
+        }
         else
         {
             ok = false;
@@ -118,7 +124,8 @@ void parse(const za::StringView text)
                    "// hand (the shielding hand moved: forward, left, up in its body, units), hand_turn (the shielding hand turned, pitch\n"
                    "// yaw roll degrees: one weapon its bare hand at the wrist, two the left weapon in that hand), elbow (added to its\n"
                    "// elbow's way '0.3 1 -0.45'), twist (degrees: the elbow turned about the shoulder-to-hand line), gun (the gun hand\n"
-                   "// moved away while it shields: forward, left, up), gun_turn (the gun hand turned about its grip, pitch yaw roll).\n"};
+                   "// moved away while it shields: forward, left, up), gun_turn (the gun hand turned about its grip, pitch yaw roll),\n"
+                   "// stretch (the dazzle's own IK stretch, 0 .. 0.5: added to its kind's IK stretch while it shields).\n"};
     for(int k = 0; k < kindCount; k++)
     {
         for(int s = 0; s < setCount; s++)
@@ -141,6 +148,10 @@ void parse(const za::StringView text)
             }
             vec("gun", t.gun);
             vec("gun_turn", t.gunTurn);
+            if(t.stretch != 0.f)
+            {
+                strings::appendf(out, "%s %s stretch %g\n", kn, sn, t.stretch);
+            }
         }
     }
     return out;
@@ -161,7 +172,7 @@ void save_f()
 bool Tweak::zero() const
 {
     return hand == glm::vec3{0.f} && handTurn == glm::vec3{0.f} && elbow == glm::vec3{0.f} && twist == 0.f && gun == glm::vec3{0.f} &&
-           gunTurn == glm::vec3{0.f};
+           gunTurn == glm::vec3{0.f} && stretch == 0.f;
 }
 
 glm::quat turnQuat(const glm::vec3& pyr)
@@ -308,7 +319,7 @@ void PF_dazzletweak()
     {
         const Tweak& t = at(kind, set);
         v = field == 0 ? t.hand : field == 1 ? t.handTurn : field == 2 ? t.elbow : field == 3 ? glm::vec3{t.twist, 0.f, 0.f}
-            : field == 4 ? t.gun : field == 5 ? t.gunTurn : field == 6 ? turnVector(t.handTurn) : glm::vec3{0.f};
+            : field == 4 ? t.gun : field == 5 ? t.gunTurn : field == 6 ? turnVector(t.handTurn) : field == 7 ? glm::vec3{t.stretch, 0.f, 0.f} : glm::vec3{0.f};
     }
     out[0] = v.x;
     out[1] = v.y;

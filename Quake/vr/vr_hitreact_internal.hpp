@@ -102,6 +102,15 @@ struct ArmedRig
     float twistShare; // ... the hand's twist about the forearm the forearm takes
     float wristMore;  // ... degrees its wrist bends past vr_agarms_wrist_most
     int poseKind{-1}; // the kind whose pose keys and grips it takes (-1: its own row's; AD's armed knights: agpose::adKnight, 4)
+    // Each hand's grip frame (right, left) carried from another row's model (-1: its own rest gun's turn, Spec::gunRot):
+    // two rows sharing one body vertex for vertex and one pose kind (AD's death guard and crossbow knight) hold with one
+    // frame per hand, so their shared grips and keys turn the same weapon the same way in either's hand (adrigs). Each
+    // hand's frame from the rest pose where that hand truly holds a weapon: the right from the death guard's sword, the
+    // left from the crossbow knight's crossbow front (the death guard's left hand hangs free: its sword's turn on it
+    // was no grip, the shotgun's pump never taken). handTurn: that frame in this model's space (w x y z), as
+    // vr_agarms_handframes prints it (the hand's vertices' rigid fit from that model's rest to this one's).
+    int handFrom[2]{-1, -1};
+    float handTurn[2][4]{{1.f, 0.f, 0.f, 0.f}, {1.f, 0.f, 0.f, 0.f}};
 };
 // (the enforcer's: its torso's sides from its lower 0.6, under its shoulder pads; its wrist 20 degrees more, its guns
 // held turned further on its long forearms; its twist share as the grunt's, 0.75 left elbows stuck the wrong way:
@@ -127,9 +136,9 @@ inline constexpr ArmedRig armedRigs[] = {
     // 0.3 rms). The crossbow 772..1119, its stock 1008/1068, its bow's front 917/817, its top and bottom 924/1007; his fist
     // 494, 495, 502 (0.4 rms). One body, vertex for vertex: the chest's front 51)
     {modelmeta::Id::VrDguard, 585, {511, 519, 521}, {{544, 584}}, 1, {566, 571}, {554, 565}, 575, 578, "upperarm_r",
-        "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 4},
+        "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 4, {-1, 5}, {{1.f, 0.f, 0.f, 0.f}, {0.7457f, 0.5337f, 0.1364f, 0.3749f}}},
     {modelmeta::Id::VrDcrossbow, 1120, {494, 495, 502}, {{772, 1119}}, 1, {1008, 1068}, {917, 817}, 924, 1007, "upperarm_r",
-        "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 4},
+        "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 4, {4, -1}, {{0.8973f, 0.3567f, -0.2089f, 0.1548f}, {1.f, 0.f, 0.f, 0.f}}},
 };
 
 // The kind whose pose keys and grips row `a` takes (agpose, aggrip).
@@ -313,6 +322,7 @@ using rigpose::fitRigid; // (vr_rigpose.hpp)
 [[nodiscard]] rigpose::Rigid inverseRigid(const rigpose::Rigid& a);
 [[nodiscard]] glm::quat frameRot(const glm::vec3& fw, const glm::vec3& upHint);
 bool specOf(const ArmedRig& a, const ragdoll::Rig& rig, const aliashdr_t* hdr, agarms::Spec& s);
+void handFrames_f(); // vr_agarms_handframes (adrigs)
 
 // vr_hitreact_skin.cpp
 void relinkSkinned(const ArmPose& s, const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend);
