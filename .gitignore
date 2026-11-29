@@ -58,3 +58,4 @@ quakevr/startup.log
 Windows/VisualStudio/*.vcxproj.user
 *.kra
 *.png~
+vrkeyboard_history.txt

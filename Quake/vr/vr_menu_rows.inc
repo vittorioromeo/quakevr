@@ -5959,6 +5959,9 @@ QVR_CYCLE(vr_debug_disarm, "Show Disarm Volumes",
     "lines (blue). The last hit is marked a moment: parry cyan, disarm red, body grey, shot magenta, blocked "
     "yellow.",
     {0.f, "Off"}, {1.f, "On"}, {2.f, "And Print Hits"})
+QVR_TOGGLE(vr_bot_lie_arms, "Lying Bots' Arms",
+    "A bot lying down holds its hands from its lying body (its gun aimed lying, as a flat-screen player's), and its "
+    "hit zones follow. Off: its hands where a standing bot's would be, the arms reaching up (the old pose, to compare).")
 QVR_TOGGLE(vr_debug_hitzones_xray, "Hit Zones Through Walls",
     "Draws the animated positional regions through walls and the back of the model. Off: only visible surfaces.")
 QVR_TOGGLE(vr_agarmor_debug, "Show Armour Plates",
