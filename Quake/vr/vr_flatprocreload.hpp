@@ -61,6 +61,13 @@ void attachDrawn(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot
 // its ease; -1 none): a gun whose stance goes with its magazine's grip (the super nailgun) lets it go in step with the key
 // (flatsight frame, once the stance is no longer wanted), as the lock shows it, not at stanceEase from the server's word.
 [[nodiscard]] float stanceLeave();
+// reloadfix7 (his words 2026-11-29 items 2 and 4: the super nailgun's "abrupt jump right after ejection", the grenade
+// launcher's "little abrupt jump towards the end" of its reach): whether the grip's pin had the reload's free hand `h` as
+// the reload started (1; 0: the stance's look; -1 no reload under way or locked for it). The stance goes by it for the
+// whole reload (flatsight stanceAndLook): the live answer changed mid-reload and the stance went off or on in a frame (the
+// gun 4.4-5.7 units back or forward): the super nailgun's 2H hotspot with its magazine out is one the pin takes, a
+// launcher's reach tilts its grip out of the pin's way.
+[[nodiscard]] int carryHeld(int h);
 // reloadstudio6: the free hand `h` on a real trip's Take key at the pouch, the key played to its end, nothing in it yet: at
 // the pouch's hotspot whatever its zone says (vr_body.cpp updateHotspots), so the take goes. The shotgun's "reach again" and
 // "grip" end 2-3 units over the pouch, out of its zone: the second take had worked only because the hand's own pose, which
