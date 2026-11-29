@@ -942,6 +942,13 @@ za::Vector<Item> pageDebugProfiling()
                   "controller onto it, its palm and fingertips from the limb's mesh (cm), the fingers that met it; in a "
                   "tug-of-war, the drawn hand and the controller to its grab on the weapon as drawn, the palm off the "
                   "weapon's surface, the index finger's curl."),
+        command("Flat Grab Hands: Re-pose Probe", "vr_flat_grab_repose_probe")
+            .help("vr_flat_grab_repose_probe: each hand laid on what it holds with Grab / Pull, since this last ran: the "
+                  "frames, the better places it moved to (vr_flat_grab_repose), its wrist's bend at most, its palm's facing "
+                  "away from you, its palm off the surface, a frame's move and turn on the thing at most. Then cleared."),
+        command("Flat Grab Hands: Re-pose Now", "vr_flat_grab_repose_probe move")
+            .help("vr_flat_grab_repose_probe move: each laid hand moves to the best other place round its hold at once, "
+                  "however little better (eased as any move: to see the ease)."),
         command("Armed Humanoids: Weapon Holds Report", "vr_agholds_report")
             .help("vr_agholds_report: each armed humanoid drawn lately, its weapon and its hands on it (one-handed, two: the "
                   "off hand on its second grip or cupping the other), what the Weapon Holds asked; vr_agholds_info the "
