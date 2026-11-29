@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""qc_cpp_compare.py <tree> [scenario...] -- the C++ QuakeC against the interpreter (docs/vr-port/QC_TO_CPP.md).
+"""qc_cpp_compare.py <agent> [scenario...] -- the C++ QuakeC against the interpreter (docs/vr-port/QC_TO_CPP.md).
+
+<agent>: the worktree's name, as run.sh takes it (e.g. dagger), not its path: with a path every game run printed
+nothing and the first scenario failed with no checkpoints (qc2cpp4).
 
 Runs each scenario twice through the kit's run.sh, vr_qc_cpp 0 (the interpreter) then 1 (the built-in C++ from
 FTEQCC -cppout; the engine built with QvrQcCpp=1), from the same seed in fixed frames, and compares what they print:
