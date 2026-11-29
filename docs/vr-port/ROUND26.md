@@ -9935,6 +9935,23 @@ A knocked-down armed humanoid fires at the held weapon's own standing rate times
 
 His answer: keep the mount (vr_attach_dagger_x/y/z -1 / 0.48 / -0.7), fix the test. After qcswitch the test is C++ (Quake/game/vr_attach_test.cpp). Here the thrown shotgun did embed (PASS); the six failures began at the one-handed stabs: the grunt VR_EH_Blow places 54 units ahead was out of reach of the dagger tip at this mount (hurt 0, embed -1), and the stuck-gun checks after it followed. Fix: the dagger case sets vr_eh_ahead 40 before the stabs (state 20). Result 84: 24 passed, 3 failed, the 3 being the known ones (picked up by the hand: same record; the stuck super shotgun broken open by its B; the off hand round goes in). Not run: the rest of attach_test.sh.
 
+## menufilter: the filter box crash (his item 11) and the panel's size (item 13) (branch agent/menufilter, 2026-11-30)
+
+The crash (access violation at setSliderAt, vr_menu.cpp:4244, a2651ca4): a slider grabbed with the mouse (ui().sliderGrab)
+was dragged as `list[cursor]` on every move while the button was held, but the cursor could move under it: the filter box's
+typing (VR_Menu_Char -> filterType -> filterSetQuery selects the best row) is not stopped by the grab, so the cursor landed on
+a command row (Unfold Every Section: no cvar) and the next move read `item.cvar->value` from null. Fixed at the root: the
+grab now remembers its row (page, index, cvar, arg; grabSlider) and grabbedSlider() lets go whenever the cursor, the page,
+the row's identity or its shown state changed (covers rebuilds too: Reset This Page, mode switch, folds); filterSetQuery
+lets go of a held slider and closes an open drop-down; setSliderAt refuses a row that is not a slider. The drop-down
+already checked its row (dropDownItem). vr_menu_filter_test's new phases (grab..hovered) hold a slider on Menu Look, type
+"unfold every", move the mouse (the crash, reproduced on the unfixed build: same address), then filter the hovered row
+away and back with the mouse moving over it; 35/0 VR and flat.
+
+The panel (item 13): up to 300 menu units wide (twice 150) where the canvas has room, and down to the rows' end (the old
+cap at 8 suggestions + buttons is gone; up to 40 suggestions fit); the zoom buttons and status box limits kept; where the
+VR menu style's banner column reaches it, the panel goes narrower beside it (while it keeps 150) or ends above it. The test
+checks the width, the bottom and the banner overlap. Screenshots: scratch/menufilter_flat.png, scratch/menufilter_vr.png.
 ## cltidy2: checklist tidy, twelfth pass (branch agent/cltidy2, 2026-11-30)
 
 quakevr/checklist.txt sorted (the [New] section's 43 lines placed, two new sections Menus, settings and flat-screen play and
