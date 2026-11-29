@@ -9140,6 +9140,36 @@ His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus
   re-wrap at 320 wide and back): 31/0 in VR and flatscreen (`-flatscreenmode`), ends on its verdict line.
 - **Open**: a Debug menu entry for `con_view test` (left out: menu pages are other workers' this round); the laser on
   the drop-down console in VR (vr_menuui.cpp's pointer drives only the menus).
+## grabrepose: flat H's laid hands re-find their place on what they hold as it moves and turns, eased (branch agent/grabrepose, 2026-11-30)
+
+His words (2026-11-30): "as I drag or move objects around and they rotate or move as they're being grabbed, it feels like my
+hands also rotate and move a little bit too much with them. So I think they should smoothly and periodically find another pose
+which is the best for that particular object as it's being dragged, and try to keep the palms away from the player."
+- **Why they turned with it**: layOnSurface (flatgrabhands) started from the hold's turn (h.turn, fixed in the thing's frame:
+  it turns with the crate or limb, up to vr_ragdoll_hand_turn), so a tipping crate or a rolling limb took the wrist round.
+- **Now** (`reposeOnSurface`, vr_view_hands.cpp, beside layOnSurface; `vr_flat_grab_repose` 1, 0 = flatgrabhands' as before):
+  the hand's turn is built every frame from the hold pose's own turn (the controller's): the least turn putting the palm on the
+  surface, then rolled about the normal so the fingers go the way the arm reaches from the shoulder (avatar::restShoulders;
+  plus half the hold pose's finger way, so reaching straight into a face keeps the roll still), a limb's grip channel then along
+  it as before. The contact is kept in the thing's frame and weighed again every `vr_flat_grab_repose_time` (0.25 s) or as soon
+  as the thing turns `vr_flat_grab_repose_angle` (15 deg) seen from the player: rays at the hold's point from round it
+  (`layContacts`: world axes and diagonals, a limb's round its length, the eyes' and hand's ways), each place costed by the
+  wrist's bend (fingers off the shoulder-to-hand way, per 90 deg), the palm facing the eyes (x1.5), the distance moved and to
+  the hold-pose hand; a place must save `layMargin` 0.12 (no flip-flop) and not turn the palm to the player (`layPalmLeast`).
+  A move eases over `vr_flat_grab_repose_ease` (0.2 s) or its length at 0.5 m/s, smoothstep, the point kept on the surface by a
+  ray along the eased normal (a thin limb: its nearest point); the turn eases in the thing's frame (0.08 s) and never faster
+  than 360 deg/s on it. The server's hold point is unchanged (the drawn hand may sit up to 40 cm off it on the surface).
+- **Probe**: `vr_flat_grab_repose_probe` (Debug > Profiling and Memory: "Flat Grab Hands: Re-pose Probe"; "... Re-pose Now" =
+  `vr_flat_grab_repose_probe move`, a test aid: each laid hand moves to the best place 3+ cm off, if not 0.3 worse).
+- **Test** `grabrepose_test.sh <tree>`: crate, barrel, a dead grunt's upper arm each dragged on a path (turn right, back off,
+  turn left past the start, walk on; two forced moves), as before and re-posed: 42/0. Wrist bend at most (deg) before ->
+  after: crate 147/109 -> 101/79, barrel 152/114 -> 94/91, grunt arm 160/79 -> 35/76 (varies with the landing); palm away
+  means held (0.44-0.71); gap 0.30 cm throughout; a frame's move/turn on the thing at most 1.65 cm / 5 deg (as before up to
+  0.7 cm / 2.6 deg on props, 27 cm on the arm: the old turn with the limb). Frames with the hand held short of its place
+  (at the hold's farthest) are left out of the jump. Screenshots: scratch/grabrepose_before.png, scratch/grabrepose_after.png.
+- Open: on this path no unforced move happens (a big crate's other faces lie past 40 cm of the hold, and the drag keeps the
+  held side towards you): the re-pose matters when the thing tumbles or rolls. The weights are constexpr (layWristWeight...),
+  the four timings tunables. VR hands untouched.
 ## armseams2: the glove's leather all the way up the cuff; no edge by the thumb on bare wrists (branch agent/armseams2, 2026-11-30)
 
 His words 2026-11-30 (screenshots kit review/armseams/his2_*.png): the gloves' crocodile-like relief stopped at the
