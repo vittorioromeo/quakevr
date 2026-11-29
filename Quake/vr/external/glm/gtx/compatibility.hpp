@@ -23,9 +23,7 @@
 #endif
 
 #if GLM_COMPILER & GLM_COMPILER_VC
-#	include <cfloat>
 #elif GLM_COMPILER & GLM_COMPILER_GCC
-#	include <cmath>
 #	if(GLM_PLATFORM & GLM_PLATFORM_ANDROID)
 #		undef isfinite
 #	endif

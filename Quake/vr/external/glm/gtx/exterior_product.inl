@@ -1,6 +1,5 @@
 /// @ref gtx_exterior_product
 
-#include <limits>
 
 namespace glm {
 namespace detail
@@ -10,7 +9,7 @@ namespace detail
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static T call(vec<2, T, Q> const& v, vec<2, T, Q> const& u)
 		{
-			GLM_STATIC_ASSERT(std::numeric_limits<T>::is_iec559 || GLM_CONFIG_UNRESTRICTED_FLOAT, "'cross' accepts only floating-point inputs");
+			GLM_STATIC_ASSERT(glm::qstd::numeric_limits<T>::is_iec559 || GLM_CONFIG_UNRESTRICTED_FLOAT, "'cross' accepts only floating-point inputs");
 
 			return v.x * u.y - u.x * v.y;
 		}

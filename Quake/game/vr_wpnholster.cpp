@@ -1706,7 +1706,7 @@ void CreateWeaponDrop (int thrower, float xWeapon, glm::vec3 xOrigin)
 	throwVel.z = 1.10000002f + t0;
 	// WeaponInst_Owned(thrower, xWeapon, WeaponInst_New(WeaponIdToBaseClipSize(xWeapon))) /* a new one, loaded (a player's: his variant) ./,
 	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(xWeapon));
-	I(OFS_RETURN) = qc::WeaponInst_Owned(thrower, xWeapon, QI(F(OFS_RETURN)));
+	I(OFS_RETURN) = qc::WeaponInst_OwnedNew(thrower, xWeapon, QI(F(OFS_RETURN))); // (weaponident: a new record)
 	// xOrigin, randomVec(180),
 	t0 = F(OFS_RETURN);
 	QSETV(OFS_RETURN, qc::randomVec(180.0f));
@@ -1830,7 +1830,7 @@ void CreateAmmoBoxWeaponDrop (int thrower, float xWeapon, glm::vec3 xOrigin)
 	throwVel.z = 0.200000003f + t0;
 	// WeaponInst_Owned(thrower, xWeapon, WeaponInst_New(WeaponIdToBaseClipSize(xWeapon))) /* a new one, loaded (a player's: his variant) ./,
 	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(xWeapon));
-	I(OFS_RETURN) = qc::WeaponInst_Owned(thrower, xWeapon, QI(F(OFS_RETURN)));
+	I(OFS_RETURN) = qc::WeaponInst_OwnedNew(thrower, xWeapon, QI(F(OFS_RETURN))); // (weaponident: a new record)
 	// xOrigin, randomVec(180),
 	t0 = F(OFS_RETURN);
 	QSETV(OFS_RETURN, qc::randomVec(180.0f));
