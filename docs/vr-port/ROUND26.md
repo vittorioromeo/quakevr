@@ -8788,4 +8788,6 @@ and lance thrust: the other hand's finger curl; every replacement equal at the o
 change: not compared on origin/next); attach (vr_embed_test 79) 3 failures as BACKLOG section 1 has them. Open:
 attachdagger (84) fails 6, not 2: with his mount the thrown shotgun's dagger misses the grunt (hurt 0, no embed) and the
 stuck-gun checks after it follow; the mount is his, so the test's throw (vr_attach_test.qc ~497) or the mount needs his
-look.
+look. attachmenu_test 17/3: its three hierarchy checks (every gun's bayonet and dagger at the defaults, the global
+offsets, the converted nailgun mount) fail at the old dagger offset too, the bayonet's part included: not from this
+change (their numbers are cut off by the 220-character line: widen it to see them).
