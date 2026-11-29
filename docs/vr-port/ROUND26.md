@@ -8838,3 +8838,37 @@ His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details an
   scratch/splitmenu2_menupad.png, scratch/splitmenu2_markers.png.
 - Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
   a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.
+
+## crouchlean: a crouched lean reads as a crouched lean, upright untouched (branch agent/crouchlean, 2026-11-30)
+
+His words (2026-11-30): "Leaning while crouched seems to put the player in a very extreme angle that looks bad both in
+first person and third person, please fix that without affecting upright leaning, as that one looks good."
+
+- Cause: `solveTorso` (vr_avatar.cpp) tilts the trunk sideways about the hips by `asin(reach / spine)`, where `spine` is
+  the neck-to-pelvis line before the turn. Crouched, the pelvis sits under the neck only the crouch's short drop (the
+  trunk's length goes into its forward lean, carried by the bones' axis), so the same reach (0.8 of the head's move off
+  the box, the flat lean's full 20 units) asked for asin(>=1) = 90 degrees: the forward-leant trunk was turned onto its
+  side, the head by the hip (his screenshot). The flat lean also moved the crouched eye the full standing 20 units and
+  rolled the view the full 20 degrees.
+- Fix: (1) by how deep the crouch is (`crouch`, the solver's own depth), the tilt is held to at most
+  `vr_body_crouch_lean_most` (tunable, 30 degrees in a full crouch); the limit is 90 degrees at crouch 0, past any asin,
+  so the upright lean is the same arithmetic. Every body: the flat one, a headset's crouch-and-lean, other players'
+  copies (the same solver, MP and splitscreen). The hips take the rest of the reach. (2) Flat lean: crouched, the eye
+  moves `vr_flat_lean_crouch_dist` (12 units) and the view rolls `vr_flat_lean_crouch_angle` (14 degrees), blended by
+  the crouch's ratio as the prone ones are (`leanFullDist` / `leanFullAngle`, vr_flatmove.cpp); the ratio is exactly 0
+  upright, so upright keeps `vr_flat_lean_dist` / `_angle`. Rows in Debug > Tunables > Flatscreen > Lean.
+- Numbers (vr_flatcrouchlean_test, full lean right; trunk = pelvis to neck, sideways tilt and degrees off straight up):
+  first person, crouched: before eye 20 / roll 20, trunk 54.5 sideways (90.0 off vertical, lying on its side), chest to
+  head 48.4 (90.0); after eye 12 / roll 14, trunk 26.6 (39.2 off vertical; crouched straight is 27.3 forward), chest to
+  head 23.4 (46.6). Third person (vr_flat_tp 1, the body seen from outside): before 49.0 (59.6), after 28.9 (33.1).
+  Upright leant, before and after to 4 decimals: eye 20.0000 / 7.6393 down / roll 20.0000, trunk 44.1154 (44.2231),
+  chest to head 41.8369, neck 10.7417 beside the pelvis, pelvis 7.2407 beside the box, neck 33.4490 over the floor:
+  identical (and the third-person upright lines identical too).
+- The old look exactly, for comparison: `vr_flat_lean_crouch_dist 20; vr_flat_lean_crouch_angle 20;
+  vr_body_crouch_lean_most 90` (the test reproduces the before numbers to 4 decimals with them).
+- Test: `vr_flatcrouchlean_test [shot]` (vr_avatar_lie.cpp, the lying probe's; Debug > Tests > Crouched Lean Test;
+  a case in `flatslide_test.sh`): upright straight, upright leant, crouched straight, crouched leant; checks upright =
+  the settings, crouched trunk tilt <= upright's, crouched eye and roll <= upright's. Prints "flatcrouchlean: N passed,
+  M failed". Pictures: scratch/crouchlean_{before,after}_{fp,tp}.png (each: the four stances in order).
+- Open: none known. `vr_body_crouch_lean_most` trades the trunk's tilt for the hips' shift (lower: the hips slide
+  further out under the neck; at 30 the crouched pelvis is 4.6 units off the box's middle, upright 7.2).

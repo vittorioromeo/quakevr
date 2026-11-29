@@ -364,20 +364,27 @@ ClientState client; // seat-shared: the frame-driven tests' own (one at a time)
     return room;
 }
 
-// The lean's full eye move and roll now: lying down (vr_flat_key_prone), by how far down he is, its own smaller ones
-// (vr_flat_lean_prone_dist / _angle: the lying body rolls in place).
+// The lean's full eye move and roll now: crouched, by how far down the crouch is, its own smaller ones
+// (vr_flat_lean_crouch_dist / _angle; crouchlean, his note 2026-11-30: "Leaning while crouched seems to put the player in a
+// very extreme angle": the full standing lean from the crouch's lower eye swung the short crouched trunk flat), upright
+// exactly vr_flat_lean_dist / _angle (the crouch's ratio is 0 there); lying down (vr_flat_key_prone), by how far down he
+// is, its own smaller ones again (vr_flat_lean_prone_dist / _angle: the lying body rolls in place).
 [[nodiscard]] float leanFullDist()
 {
     const float stand = za::clamp(vr_flat_lean_dist.value, 0.f, leanDistMost);
+    const float crouch = za::clamp(vr_flat_lean_crouch_dist.value, 0.f, leanDistMost);
     const float prone = za::clamp(vr_flat_lean_prone_dist.value, 0.f, leanDistMost);
-    return stand + (prone - stand) * flatplay::proneRatio();
+    const float up = stand + (crouch - stand) * za::clamp(flatplay::crouchRatio(), 0.f, 1.f);
+    return up + (prone - up) * flatplay::proneRatio();
 }
 
 [[nodiscard]] float leanFullAngle()
 {
     const float stand = za::clamp(vr_flat_lean_angle.value, 0.f, leanAngleMost);
+    const float crouch = za::clamp(vr_flat_lean_crouch_angle.value, 0.f, leanAngleMost);
     const float prone = za::clamp(vr_flat_lean_prone_angle.value, 0.f, leanAngleMost);
-    return stand + (prone - stand) * flatplay::proneRatio();
+    const float up = stand + (crouch - stand) * za::clamp(flatplay::crouchRatio(), 0.f, 1.f);
+    return up + (prone - up) * flatplay::proneRatio();
 }
 
 [[nodiscard]] bool deadOrAway()

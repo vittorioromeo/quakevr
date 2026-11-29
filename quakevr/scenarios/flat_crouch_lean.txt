@@ -1,0 +1,8 @@
+# flat_crouch_lean: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# the crouched lean (crouchlean: vr_flat_lean_crouch_dist / _angle, vr_body_crouch_lean_most; vr_flatcrouchlean_test).
+# A shotgun in hand, open floor in vrtesthall.
+title Flat-screen: leaning while crouched
+map vrtesthall
+notarget
+cmd impulse 2
+hint Play with -flatscreenmode. Stand and lean with Q / E: the upright lean as before. Hold Left Ctrl to crouch and lean again: a smaller eye move and roll, the body's trunk tipped modestly, never lying on its side. Look at it in third person too (Third-Person Camera, vr_flat_tp 1). Tunables: Debug > Tunables > Flatscreen > Lean: Lean Distance / Roll Crouched, Crouched Body Lean Most.

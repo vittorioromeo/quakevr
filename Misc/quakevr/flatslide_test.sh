@@ -26,6 +26,8 @@
 #          and rolls the view and the body vr_flat_lean_prone_angle; the crouch pressed lying down gets up into the
 #          crouch (the gun without a jump); looking down lying down the gun lies flush on the floor (no shot, the
 #          ironsight waits), looking level the ironsight comes.
+#   crouchlean vr_flatcrouchlean_test in vrtesthall, the shotgun: upright and crouched, straight and leant right: crouched
+#          the trunk tilts no more than upright and the eye and the roll are the smaller crouched ones (crouchlean).
 #   dual   vr_flatpronedual_test, lying down with a gun in each hand (two shotguns, two grunt's guns, two nail pistols),
 #          on vrtesthall's floor and on vrslopes' 10-degree slope facing up it: every gun fires (no tilt out of the floor
 #          stops it) looking from 45 up to 15 down (vr_flat_dual_prone_*).
@@ -95,6 +97,11 @@ out=$(tb_run_sh "${N[@]}" -QuitOn "^flatprone: [0-9]+ passed" -Timeout 120 -Filt
     -Script "$H; impulse 154; wait30; vr_flatprone_test; wait3000; toggleconsole; quit" 2>&1)
 echo "$out" | grep -a "^flatprone.*FAIL"
 expect_verdict "$out" "flatprone" "prone: the smaller lean and body roll, the crouch out of it, the gun flush on the floor, the jump key stands up (no jump, held or not)"
+
+out=$(tb_run_sh "${F[@]}" -QuitOn "^flatcrouchlean: [0-9]+ passed" -Timeout 120 -Filter "^flatcrouchlean" \
+    -Script "$H; impulse 3; wait30; vr_flatcrouchlean_test; wait3000; toggleconsole; quit" 2>&1)
+echo "$out" | grep -a "^flatcrouchlean.*FAIL"
+expect_verdict "$out" "flatcrouchlean" "crouched lean: the trunk tilts no more than upright, the smaller crouched eye move and roll"
 
 out=$(tb_run_sh "${F[@]}" -QuitOn "^flatleanpose: [0-9]+ passed" -Timeout 300 -Filter "^flatleanpose: (FAIL|[0-9]+ passed)" \
     -Script "$H; vr_flatleanpose_test; wait30000; toggleconsole; quit" 2>&1)

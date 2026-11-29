@@ -44,6 +44,7 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Copysign.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -610,7 +611,15 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     if(tiltReach > 0.f)
     {
         const glm::vec3 spine = top0 - pelvis0;
-        const float angle = za::asin(za::min(1.f, tiltReach / za::max(glm::length(spine), 1e-3f)));
+        float angle = za::asin(za::min(1.f, tiltReach / za::max(glm::length(spine), 1e-3f)));
+        // crouchlean (his note 2026-11-30: "Leaning while crouched seems to put the player in a very extreme angle"):
+        // crouched, the pelvis sits under the neck only the crouch's short drop (the trunk's length goes into its forward
+        // lean), so the same reach asked for 90 degrees and the forward-leant trunk lay flat on its side, the head by the hip
+        // (the flat lean: 54 degrees sideways, 90 off straight up). By how deep the crouch is, the tilt is held to at most
+        // vr_body_crouch_lean_most, the hips taking the rest; upright (crouch 0) the limit is 90 degrees, past any asin:
+        // the upright lean exactly as it was.
+        const float most = glm::radians(za::clamp(vr_body_crouch_lean_most.value, 5.f, 90.f));
+        angle = za::min(angle, glm::half_pi<float>() + (most - glm::half_pi<float>()) * crouch);
         turn = glm::mat3_cast(glm::angleAxis(angle, safeNormalize(glm::cross(UP, leanDir), b.left)));
     }
     // (ropes4) On a climbable rope (updateClimbing's ropeWrap, last frame's): the trunk turned about the neck so the hips
