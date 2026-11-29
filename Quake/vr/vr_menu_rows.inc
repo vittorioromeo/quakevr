@@ -3898,6 +3898,10 @@ QVR_TOGGLE(vr_models_lean, "Lean Monster Shading",
     "Monsters, corpses, gibs and pickups drawn by the leanest model shader: their skins, blood, glows and elite marks "
     "kept, without surface bumps, sheen or soft shadowing (a monster "
     "up close fills the view). Needs the cheaper model shaders (the Quest; on PC, vr_gl_pc_forms 1).")
+QVR_SLIDER(vr_alias_near_first, "Near Models First", 0.f, 512.f, 32.f, "%.0f units", noExt,
+    "vr_alias_near_first: monsters and things within this many units of your eyes drawn before the world, armour "
+    "before its wearer, so the world and the bodies hidden behind them are not shaded (a monster up close fills the "
+    "view). The same picture. 0: after the world, as before.")
 QVR_SLIDER_BYNAME(vr_viewmodel_minlight, "Hands' Least Light", 0.f, 32.f, 1.f, "%.0f", ext(),
     "How lit your hands and weapons stay in the dark (Quake: 24).")
 QVR_TOGGLE_BYNAME(vr_weapon_reflections, "Weapon Reflections",
@@ -6478,6 +6482,9 @@ QVR_TOGGLE(vr_debug_head_pose, "Pose the Head (Unworn Tests)",
     "Pitch below, its direction and place kept (the headset still shows it as tracked). Off: as tracked.")
 QVR_SLIDER(vr_debug_head_pitch, "Head Pitch", -90.f, 90.f, 5.f, "%.0f deg", noExt,
     "vr_debug_head_pitch: the posed head's pitch, down positive (Pose the Head).")
+QVR_SLIDER(vr_debug_head_height, "Head Height", 0.5f, 2.f, 0.05f, "%.2f m", noExt,
+    "vr_debug_head_height: the posed head's height over the floor (Pose the Head; 1.65 standing, 1.0 a crouch: the "
+    "up-close scene's eyes at a grunt's chest).")
 QVR_TOGGLE(vr_debug_hands_front, "Hands in Front (Unworn Tests)",
     "vr_debug_hands_front: with Pose the Head, both hands held in front of the posed head at the waist, as a worn "
     "view's forearms (the controllers' own poses ignored).")

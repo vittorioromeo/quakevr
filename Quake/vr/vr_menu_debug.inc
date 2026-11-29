@@ -789,6 +789,12 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_alias_prepass_body),
         row(opt::vr_debug_head_pose),
         row(opt::vr_debug_head_pitch),
+        row(opt::vr_debug_head_height),
+        command("Monsters Up Close", "vr_debug_closeup 28 -24 28 10 34 -6 26 -6")
+            .help("vr_debug_closeup: the four live monsters nearest you put along your view's forward, 26 to 34 units "
+                  "ahead (questspikes4's up-close scene: three grunts and an ogre, Head Pitch 35, Head Height 1.0)."),
+        command("Monsters' Share of the Eyes", "vr_debug_coverage")
+            .help("vr_debug_coverage: how much of each eye the monsters' drawn triangles cover, in the console."),
         row(opt::vr_debug_hands_front),
         command("Lazy OIT Clear Stats", "vr_oit_stats")
             .help("vr_oit_stats: since the last time, the views with a translucent pass, how many drew something "

@@ -820,6 +820,10 @@ QVR_CVAR(vr_alias_cull_posed, "1", CVAR_NONE)
 // same picture: opaque, depth-tested draws in either order; skins with blended texels and holey models stay after the
 // world: r_alias.c R_AliasDrawsFirst); 0 after the world's, as before (the A/B).
 QVR_CVAR(vr_alias_player_first, "1", CVAR_NONE)
+// Graphics > Models "Near Models First" (questspikes4): the world's opaque models within this many units of the eye
+// (their bounds) drawn before the world too, armour shells before their wearers (vr_render.cpp VR_AliasPlayerFirst);
+// the same picture. 0: after the world, as before. Standalone sets it (the Quest's up-close GPU).
+QVR_CVAR(vr_alias_near_first, "0", CVAR_ARCHIVE)
 // Debug > Profiling and Memory > Own Models Pre-pass: 1 your hands and what they hold drawn into the depth first (as your
 // body and the world's models are), then shaded once a pixel (not while a gun morphs); 0 shaded as drawn (the A/B).
 QVR_CVAR(vr_alias_prepass_own, "1", CVAR_NONE)
