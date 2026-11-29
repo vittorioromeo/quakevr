@@ -374,7 +374,10 @@ void relinkSkinnedEnd(SkinWork& w)
         {
             as.elbow[h] = placed.elbow[h];
             as.shoulder[h] = placed.shoulder[h];
+            as.retargetWant[h] = placed.retargetWant[h];
+            as.retargetFrom[h] = placed.retargetFrom[h];
         }
+        as.retargetMoved = placed.retargetMoved;
         as.weapon = placed.weapon[0];
     }
     if(posestudio::active() || rigstudio::wantsNotes() || weaponstudio::wantsNotes())

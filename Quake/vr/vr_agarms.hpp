@@ -125,6 +125,11 @@ struct Placed
     // shoulder (its elbow at the stretched length along it), the forearm the elbow, the hand the wrist.
     float stretch[2]{1.f, 1.f};
     float stretchMost{1.f};
+    // The arm retarget's (Spec::refLu, retarget2; vr_adrigs_test prints them): each elbow's angle wanted (the reference
+    // arm's, shoulder-elbow-grip, degrees; 0 none), its own before the move, and how far the weapon hold moved (units).
+    float retargetWant[2]{0.f, 0.f};
+    float retargetFrom[2]{0.f, 0.f};
+    float retargetMoved{0.f};
 };
 
 // The Rig Studio's: an armed model's shoulder whose upper arm is rig bone `bone` (its pivot the shoulder): its side, its

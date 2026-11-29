@@ -7918,3 +7918,38 @@ melee up close; "It feels great to play EXCEPT for the framerate drops".
   `scratch/qs/qs_data_backup`); his 31 autosaves and 3 top-level saves put back, 34 of 34 md5-equal; rollback APK
   `scratch/qs/qs_backup/installed_before.apk`. Left on the headset: `quakevr/qf.cfg`, `quakevr/qs_close.cfg`, the perf CSVs
   in `files/export/` and `quakevr/profile/hitches_*`. prox_close not used. Smoke launch: progs "this build's", no errors.
+
+## retarget2: no retarget made one key bend both AD knights' elbows alike: the crossbow knight gets his own pose keys; his grips and IK stretch promoted (branch agent/retarget2, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md`): "Try a better retarget on the crossbow knight. If it still doesn't work out,
+we can give up the dream of setting poses only once and make the rigs not share the same poses, and I will manually set up
+both (sigh)." His answer: "Grips + IK stretch: Yes, promote them too" (now and on every ship).
+- **Retarget on grip points** (vr_agarms.cpp retargetGoals, `vr_agarms_retarget`, still default 0): the angle is now the
+  test's own (shoulder, elbow, grip point) and the crossbow knight's is his real arm solve's (solveArm: clavicle, limits,
+  stretch); the weapon hold's move by damped least squares on both arms' angles at once (4 rounds, finite-difference
+  slopes), then halved while a hand's grip ends further off its goal than without it. The reference: the death guard's
+  shoulder and bone lengths (ArmedRig::armsRef) reaching this hand's wrist, its elbow in this arm's bend plane. Measured
+  (vr_adrigs_test now prints each knight's wanted angle, his own before the move and the move): the reference itself is
+  wrong by 8-19 degrees against the real death guard (shotgun: right wanted 79 vs the death guard's 66, left 53 vs 34;
+  nailgun 83/73, 52/44; rocket launcher 78/66, 51/34): his wrist and hand are not the death guard's, and the death guard's
+  left arm folds to 33-44 degrees (its off hand near its shoulder) where the crossbow knight's body stops his. On: right
+  77-86 vs 66-77 (9-11 apart), left 56-67 vs 33-44 (20-33 apart), the super nailgun's off hand 7.7 off its grip: 54/3. Not
+  better than adrigs2's (55/2): off. Only a solve of the death guard's own arm (his skin, his key) per frame would give the
+  true reference; not worth it against his fallback.
+- **His fallback: the crossbow knight's own pose kind** (`agpose::adCrossbow` 5, "AD Crossbow Knight"; numKinds 6): his
+  pose keys and IK stretch his own, seeded from the AD Knight kind's (shippedFrom 4, the same fit: its shipped rows as they
+  are, so nothing moved: vr_adrigs_test's elbows exactly as before, 59/0). The engine's pose (agPoseKind, vr_agpose_native
+  1, the default) and armedRigs row 5 say 5; QC's VR_AM_PoseKind (frozen) still says 4, used only with vr_agpose_native 0.
+  Kind 4 (AD Knight) is the death guard's alone. The **grips stay shared** (`aggrip::gripKind`: every aggrip call maps 5 to
+  4): one hand frame per hand (adrigs), so one grip turns one gun alike in either's hand; vr_adgrip_test 10/0 (both rows'
+  hands follow the AD Knight main grip). The Rig Studio's Poses tab on the crossbow knight edits kind 5 (its note says
+  so); its Copy > (Pose Studio) goes 4 -> 5 to copy the death guard's keys over. pose_defaults.py KIND_NAMES/SHIPPED_FROM.
+  His archived AD Knight keys now move the death guard only; once he edits the crossbow knight, the ship's auto-promote
+  ships kind 5 rows too.
+- **Grips + IK stretch promoted**: his vr_agrunt_grips (2 Every Weapon rows: the knight's and the AD Knight's main) and
+  vr_agrunt_ik_stretch (8 rows) are the shipped defaults (vr_aggrip.cpp globalDefaults, vr_agpose.cpp shippedStretch).
+  `pose_defaults.py --in-place` (new): pose keys in place as --poses-only, plus grips and stretch; the kit's pose_promote.py
+  uses it when the tree has it (else --poses-only) and counts all three: "pose_promote: grips 2; IK stretch 8 / 10
+  promoted", then 0 to promote. brief_rules.md's standing permissions say so.
+- **Tests**: vr_adrigs_test 59/0 (retarget off, split; numbers above with it on); vr_adgrip_test 10/0; posepromote 60/0.
+  Screenshot of the scene with both knights on each gun: scratch/retarget2_knights.png (not committed; his review).
