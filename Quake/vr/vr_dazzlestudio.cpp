@@ -94,6 +94,25 @@ struct Pose
     glm::quat rot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // each hand's drawn turn (model space: 0 right, 1 left)
 };
 
+// A weapon the subject may hold (QC VR_DazzleStudio_WeaponName): its "weapon" code and name.
+struct WeaponRow
+{
+    int code{0};
+    char name[48]{};
+};
+constexpr int weaponRowsMost = 64;
+constexpr int weaponCodeFirstExtra = 101; // QC's VR_AG_CODE_SHADOWAXE .. VR_AG_CODE_ADMELEE + 10: AD's upgrades, melee kinds
+constexpr int weaponCodeLastExtra = 120;
+
+// The weapons one hand may hold (0 the right hand, 1 the left: two weapons), for a kind and what it pairs `with`.
+struct WeaponList
+{
+    WeaponRow rows[weaponRowsMost];
+    int count{0};
+    int kind{-1};
+    int with{-2};
+};
+
 struct Window
 {
     bool open{false};
@@ -105,6 +124,9 @@ struct Window
     int subjectKind{-1};
     int subjectDual{-1};
     char subjectMap[64]{};
+    int subjectWid{0}, subjectWid2{0}, subjectBayonet{-1}; // (the weapons it was put there with: changed, put there again)
+    bool bayonetOn{false};                                 // (a bayonet fitted on its gun: QC VR_DazzleStudio_Bayonet's)
+    WeaponList weapons[2];                                 // (the right hand's choices, the left's: two weapons)
     bool froze{false};
     float freezeWas{0.f};
     // The gizmo's drag, the turn's.
@@ -132,6 +154,7 @@ struct Window
     glm::quat prevRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // last frame's
     float stretchWas{1.f};
     int stretchClass{-1}; // (the test's IK stretch change, put back by testVerdict; -1 none)
+    int revAt{0};         // (the data's revision before the weapon changes)
     testkit::Tally tally;
 };
 Window win; // seat-shared: one debug tool's window (as the Armour Studio)
@@ -221,15 +244,170 @@ void removeSubject()
     win.subjectDual = -1;
 }
 
+// ---- The subject's weapons (his words 2026-11-29: "the ability to change the wielded weapon by the current subject"):
+// vr_dazzlestudio_weapon (the right hand's "weapon" code; 0 its own, two weapons a revolver; -1 its fists), _weapon2 (two
+// weapons: the left's; 0 the same as the right), _bayonet. Changed, it is put there again holding them; the set edited
+// stays the one picked (one weapon or two), the saved poses untouched. ------------------------------------------------
+
+[[nodiscard]] int rightCode()
+{
+    const int c = static_cast<int>(vr_dazzlestudio_weapon.value);
+    if(setNow())
+    {
+        return c > 0 ? c : WID_REVOLVER;
+    }
+    return c > 0 ? c : c < 0 ? -1 : weaponOf(kindNow());
+}
+
+[[nodiscard]] int leftCode()
+{
+    if(!setNow())
+    {
+        return 0;
+    }
+    const int c = static_cast<int>(vr_dazzlestudio_weapon2.value);
+    return c > 0 ? c : rightCode();
+}
+
+[[nodiscard]] int bayonetWanted()
+{
+    return !setNow() && vr_dazzlestudio_bayonet.value != 0.f ? 1 : 0;
+}
+
+// The weapons a hand of `kind` may hold, `with` as QC VR_DazzleStudio_WeaponName's (-1 any, 0 one that pairs, a code: one
+// that pairs with it); kept until those change or the subject is put there again.
+void buildWeapons(WeaponList& l, int kind, int with)
+{
+    if(l.kind == kind && l.with == with)
+    {
+        return;
+    }
+    l.kind = kind;
+    l.with = with;
+    l.count = 0;
+    if(!sv.active)
+    {
+        return;
+    }
+    const progs::ServerVm vm;
+    const func_t fn = progs::findFunction("VR_DazzleStudio_WeaponName");
+    if(!fn)
+    {
+        return;
+    }
+    const auto add = [&](int code) {
+        if(l.count >= weaponRowsMost)
+        {
+            return;
+        }
+        G_FLOAT(OFS_PARM0) = static_cast<float>(kind);
+        G_FLOAT(OFS_PARM1) = static_cast<float>(code);
+        G_FLOAT(OFS_PARM2) = static_cast<float>(with);
+        PR_ExecuteProgram(fn);
+        const char* name = PR_GetString(G_INT(OFS_RETURN));
+        if(name && name[0])
+        {
+            l.rows[l.count].code = code;
+            q_strlcpy(l.rows[l.count].name, name, sizeof(l.rows[l.count].name));
+            l.count++;
+        }
+    };
+    for(int c = 1; c <= WID_LAST; c++)
+    {
+        add(c);
+    }
+    for(int c = weaponCodeFirstExtra; c <= weaponCodeLastExtra; c++)
+    {
+        add(c);
+    }
+}
+
+[[nodiscard]] const char* weaponName(const WeaponList& l, int code)
+{
+    if(code < 0)
+    {
+        return "Fists";
+    }
+    for(int i = 0; i < l.count; i++)
+    {
+        if(l.rows[i].code == code)
+        {
+            return l.rows[i].name;
+        }
+    }
+    return va("weapon %d", code);
+}
+
+[[nodiscard]] bool listed(const WeaponList& l, int code)
+{
+    for(int i = 0; i < l.count; i++)
+    {
+        if(l.rows[i].code == code)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The lists for the kind and set now; a pick neither hand may hold now (another kind, the other set) back to its default.
+void checkWeapons()
+{
+    const int kind = kindNow();
+    const int set = setNow();
+    buildWeapons(win.weapons[0], kind, set ? 0 : -1);
+    const int w = static_cast<int>(vr_dazzlestudio_weapon.value);
+    if((w > 0 && !listed(win.weapons[0], w)) || (w < 0 && set))
+    {
+        Cvar_SetValueQuick(&vr_dazzlestudio_weapon, 0.f);
+    }
+    if(set)
+    {
+        buildWeapons(win.weapons[1], kind, rightCode());
+        const int w2 = static_cast<int>(vr_dazzlestudio_weapon2.value);
+        if(w2 > 0 && !listed(win.weapons[1], w2))
+        {
+            Cvar_SetValueQuick(&vr_dazzlestudio_weapon2, 0.f);
+        }
+    }
+}
+
+// QC VR_DazzleStudio_Bayonet / _Held on the subject.
+[[nodiscard]] glm::vec3 qcSubjectCall(const char* name, float arg)
+{
+    if(!sv.active)
+    {
+        return glm::vec3{-2.f, 0.f, 0.f};
+    }
+    const progs::ServerVm vm;
+    const func_t fn = progs::findFunction(name);
+    if(!fn)
+    {
+        return glm::vec3{-2.f, 0.f, 0.f};
+    }
+    G_FLOAT(OFS_PARM0) = arg;
+    PR_ExecuteProgram(fn);
+    const float* r = G_VECTOR(OFS_RETURN);
+    return glm::vec3{r[0], r[1], r[2]};
+}
+
 void spawnSubject()
 {
     const int kind = kindNow();
     const int dual = setNow();
-    spawnCall(kind, dual ? WID_REVOLVER : weaponOf(kind), dual ? WID_REVOLVER : 0);
+    win.weapons[0].kind = win.weapons[1].kind = -1; // (what it may hold read again: another level, AD's data)
+    checkWeapons();
+    const int wid = rightCode(), wid2 = leftCode();
+    spawnCall(kind, wid, wid2);
     win.subjectKind = kind;
     win.subjectDual = dual;
+    win.subjectWid = wid;
+    win.subjectWid2 = wid2;
+    win.subjectBayonet = bayonetWanted();
+    win.bayonetOn = win.subject && qcSubjectCall("VR_DazzleStudio_Bayonet", static_cast<float>(win.subjectBayonet)).x != 0.f;
     q_strlcpy(win.subjectMap, sv.name, sizeof(win.subjectMap));
-    Con_Printf("dazzlestudio: %s (%s) %s\n", dazzledata::kindLabel(kind), dual ? "two revolvers" : "its own weapon",
+    Con_Printf("dazzlestudio: %s (%s%s%s%s) %s\n", dazzledata::kindLabel(kind), weaponName(win.weapons[0], wid),
+        dual ? " and " : "", dual ? weaponName(win.weapons[1], wid2) : "", win.bayonetOn ? ", a bayonet on it" : "",
         win.subject ? "put ahead of you" : "could not be put there (AD's kinds need AD's data)");
 }
 
@@ -294,7 +472,9 @@ void keepSubject()
         const progs::ServerVm vm;
         return progs::edictAt(win.subject) == nullptr;
     }();
-    if(win.subjectKind != kindNow() || win.subjectDual != setNow() || gone || ZA_STRCMP(win.subjectMap, sv.name) != 0)
+    checkWeapons();
+    if(win.subjectKind != kindNow() || win.subjectDual != setNow() || gone || ZA_STRCMP(win.subjectMap, sv.name) != 0 ||
+       win.subjectWid != rightCode() || win.subjectWid2 != leftCode() || win.subjectBayonet != bayonetWanted())
     {
         spawnSubject();
     }
@@ -545,6 +725,73 @@ bool editVec(const char* label, glm::vec3& v, float speed, const char* tip)
     return c;
 }
 
+// A hand's weapon picker (0 the right hand, 1 the left: two weapons): a list with its default first (its own weapon / a
+// revolver / the same as the right), the fists (one weapon), then every weapon that kind may hold there; < > step through.
+void weaponPicker(int hand)
+{
+    const WeaponList& l = win.weapons[hand];
+    cvar_t& cv = hand ? vr_dazzlestudio_weapon2 : vr_dazzlestudio_weapon;
+    const int now = static_cast<int>(cv.value);
+    int choices[weaponRowsMost + 2];
+    int n = 0;
+    choices[n++] = 0;
+    if(hand == 0 && !setNow())
+    {
+        choices[n++] = -1;
+    }
+    for(int i = 0; i < l.count; i++)
+    {
+        choices[n++] = l.rows[i].code;
+    }
+    int at = 0;
+    for(int i = 0; i < n; i++)
+    {
+        at = choices[i] == now ? i : at;
+    }
+    const auto label = [&](int code) -> const char* {
+        if(code != 0)
+        {
+            return weaponName(l, code);
+        }
+        return hand ? va("Same as the right (%s)", weaponName(l, rightCode()))
+                    : va("Default (%s)", weaponName(l, setNow() ? WID_REVOLVER : weaponOf(kindNow())));
+    };
+    int pick = at;
+    ImGui::PushID(hand);
+    if(ImGui::ArrowButton("##prev", ImGuiDir_Left))
+    {
+        pick = (at + n - 1) % n;
+    }
+    ImGui::SameLine();
+    if(ImGui::ArrowButton("##next", ImGuiDir_Right))
+    {
+        pick = (at + 1) % n;
+    }
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(220.f);
+    if(ImGui::BeginCombo(hand ? "Left Weapon" : setNow() ? "Right Weapon" : "Weapon", label(choices[at])))
+    {
+        for(int i = 0; i < n; i++)
+        {
+            if(ImGui::Selectable(label(choices[i]), i == at))
+            {
+                pick = i;
+            }
+        }
+        ImGui::EndCombo();
+    }
+    if(ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("The subject's %s weapon (put there again holding it). Only the look changes: the set edited stays "
+                          "the one picked above, and nothing saved changes.", hand ? "left hand's" : "wielded");
+    }
+    ImGui::PopID();
+    if(pick != at)
+    {
+        Cvar_SetValueQuick(&cv, static_cast<float>(choices[pick]));
+    }
+}
+
 void drawWindow(const Pose& p)
 {
     // (narrow, at the right: the subject stands in the middle of the view)
@@ -579,6 +826,24 @@ void drawWindow(const Pose& p)
         if(ImGui::RadioButton("Two Weapons (Dual Wielding)", set == 1))
         {
             Cvar_SetValueQuick(&vr_dazzlestudio_dual, 1.f);
+        }
+        weaponPicker(0);
+        if(set)
+        {
+            weaponPicker(1);
+        }
+        else
+        {
+            bool bay = vr_dazzlestudio_bayonet.value != 0.f;
+            if(ImGui::Checkbox("Bayonet", &bay))
+            {
+                Cvar_SetValueQuick(&vr_dazzlestudio_bayonet, bay ? 1.f : 0.f);
+            }
+            if(bay && !win.bayonetOn && win.subject)
+            {
+                ImGui::SameLine();
+                ImGui::TextDisabled("(none fits this weapon)");
+            }
         }
         const bool live = vr_dazzlestudio_live.value != 0.f;
         if(ImGui::RadioButton("Frozen", !live))
@@ -716,6 +981,23 @@ void drawWindow(const Pose& p)
         {
             ImGui::TextDisabled("(AD's Death Guard and Crossbow Knight share one: AD Knight)");
         }
+        // The dazzle's own IK stretch (his words 2026-11-29: "add IK stretch specifically for the dazzle pose, on top of the
+        // existing IK stretch"): this set's, in dazzle.txt, added only while it shields.
+        ImGui::SeparatorText("Dazzle IK Stretch (this set, the shield only)");
+        ImGui::SetNextItemWidth(160.f);
+        if(ImGui::SliderFloat("Extra##dzstretch", &t.stretch, 0.f, Tweak::stretchMost, "+%.2f"))
+        {
+            t.stretch = za::clamp(t.stretch, 0.f, Tweak::stretchMost);
+            edited();
+        }
+        if(ImGui::IsItemHovered())
+        {
+            ImGui::SetTooltip("Added to the IK stretch above while it shields (times the shield's share), for this kind and "
+                              "set only: hands placed past its reach get there. The sum is at most x%.2f. Saved in dazzle.txt.",
+                static_cast<double>(agpose::stretchMost));
+        }
+        ImGui::SameLine();
+        ImGui::Text("shielding x%.2f", static_cast<double>(za::min(za::max(1.f, by) + t.stretch, za::max(by, agpose::stretchMost))));
         ImGui::SeparatorText("");
         ImGui::TextWrapped("Every armed humanoid of this kind dazzled by a flashlight takes these at once (the server's pose: "
                            "every client sees it). Dual wielders shield only with Tunables > Flashlight Dazzle > Dual "
@@ -788,6 +1070,9 @@ void testVerdict()
         win.stretchClass = -1;
     }
     Cvar_SetValueQuick(&vr_dazzlestudio_dual, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_weapon, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_weapon2, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_bayonet, 0.f);
     Cvar_Set("vr_dazzle_file", win.fileWas);
     (void)dazzledata::load();
     win.step = 0;
@@ -870,6 +1155,14 @@ void testVerdict()
     return sizeOff < 1.f && turnOff(now, base, pyr) < axisMost;
 }
 
+// The subject holds `wid` (-1 its fists) and `wid2` (0 none) and is shielding fully; `bayonet` 1 or 0 one on it (-1 either).
+[[nodiscard]] bool heldIs(int wid, int wid2, int bayonet, const Pose& p)
+{
+    const glm::vec3 h = qcSubjectCall("VR_DazzleStudio_Held", 0.f);
+    return p.ok && p.shieldw > 0.99f && static_cast<int>(h.x) == wid && static_cast<int>(h.y) == wid2 &&
+           (bayonet < 0 || static_cast<int>(h.z) == bayonet);
+}
+
 void testFrame()
 {
     if(win.step == 0)
@@ -895,6 +1188,7 @@ void testFrame()
     constexpr glm::vec3 handTurnTweak{10.f, 25.f, 0.f}; // (pitch, yaw, roll)
     constexpr glm::vec3 gunTurnTweak{0.f, -15.f, 20.f};
     constexpr float stretchTest = 1.37f;
+    constexpr float dazzleStretchTest = 0.08f;
     switch(win.step)
     {
         case 1: // a frozen shotgun grunt, zero tweaks: shielding, settled
@@ -1028,6 +1322,39 @@ void testFrame()
                     va("its kind and class's IK stretch sent with its pose (%s: x%.3f, set x%.2f)", agpose::classTitle(win.stretchClass),
                         static_cast<double>(sent), static_cast<double>(stretchTest)));
                 Con_Printf("dazzlestudio: one weapon: hand turn off %.2f, gun turn off %.2f deg; stretch sent x%.3f\n", offL, offR, sent);
+                cur().stretch = dazzleStretchTest; // (the dazzle's own stretch on top of its kind's)
+                edited();
+                next();
+            }
+            break;
+        case 8: // the dazzle's own IK stretch added to its kind's while it shields
+            if(settled(p, 5, 0))
+            {
+                float sent = 0.f;
+                const bool got = hitreact::poseStretch(win.subject, sent);
+                const float want = stretchTest + dazzleStretchTest;
+                t.check(got && za::abs(sent - want) < 0.005f, testName,
+                    va("the dazzle stretch +%.2f on its kind's x%.2f: x%.3f sent (want x%.2f)", static_cast<double>(dazzleStretchTest),
+                        static_cast<double>(stretchTest), static_cast<double>(sent), static_cast<double>(want)));
+                cur().stretch = 0.45f; // (past the most: the sum clamped to agpose::stretchMost)
+                edited();
+                next();
+            }
+            break;
+        case 9:
+            if(settled(p, 5, 0))
+            {
+                float sent = 0.f;
+                const bool got = hitreact::poseStretch(win.subject, sent);
+                t.check(got && za::abs(sent - agpose::stretchMost) < 0.005f, testName,
+                    va("the dazzle stretch +0.45 on x%.2f: the sum clamped to x%.2f (x%.3f sent)", static_cast<double>(stretchTest),
+                        static_cast<double>(agpose::stretchMost), static_cast<double>(sent)));
+                const bool saved = dazzledata::save();
+                dazzledata::clear();
+                const bool loaded = dazzledata::load();
+                t.check(saved && loaded && za::abs(cur().stretch - 0.45f) < 0.0001f, testName,
+                    va("the dazzle stretch saved and read back (%.3f)", static_cast<double>(cur().stretch)));
+                Con_Printf("dazzlestudio: dazzle stretch sent x%.3f (its kind's x%.2f + 0.45, clamped)\n", sent, static_cast<double>(stretchTest));
                 agpose::setStretch(0, win.stretchClass, win.stretchWas);
                 win.stretchClass = -1;
                 dazzledata::clear();
@@ -1035,7 +1362,7 @@ void testFrame()
                 next();
             }
             break;
-        case 8: // two revolvers, shielding with the left one's hand
+        case 10: // two revolvers, shielding with the left one's hand
             if(settled(p, 20, 1))
             {
                 win.dualBase = p.at[TargetHand];
@@ -1049,7 +1376,7 @@ void testFrame()
                 next();
             }
             break;
-        case 9:
+        case 11:
             if(settled(p, 10, 1) && shot(TargetHand, true))
             {
                 const glm::vec3 want = win.dualBase + glm::vec3{0.f, 0.f, 2.f};
@@ -1065,6 +1392,57 @@ void testFrame()
                     va("two weapons: the right hand turned by its gun turn (%.1f deg, size %.2f off, %.2f off in its body's frame)",
                         turnedBy(p.rot[0], win.baseRot[0]), sizeR, offR));
                 Con_Printf("dazzlestudio: two weapons: hand turn off %.2f, gun turn off %.2f deg\n", offL, offR);
+                // The subject's weapon changed (two nail pistols: the left the same as the right); the poses kept.
+                win.revAt = dazzledata::revision();
+                Cvar_SetValueQuick(&vr_dazzlestudio_weapon, static_cast<float>(WID_NAILPISTOL));
+                next();
+            }
+            break;
+        case 12:
+            if(heldIs(WID_NAILPISTOL, WID_NAILPISTOL, 0, p))
+            {
+                t.check(p.dual && setNow() == 1, testName, "weapon: two nail pistols, shielding with the dual set");
+                t.check(listed(win.weapons[0], WID_REVOLVER) && !listed(win.weapons[0], WID_ROCKET_LAUNCHER), testName,
+                    va("weapon: two weapons' list holds the guns that pair, not big ones (%d)", win.weapons[0].count));
+                Cvar_SetValueQuick(&vr_dazzlestudio_weapon2, static_cast<float>(WID_REVOLVER));
+                next();
+            }
+            break;
+        case 13:
+            if(heldIs(WID_NAILPISTOL, WID_REVOLVER, 0, p))
+            {
+                t.check(true, testName, "weapon: a nail pistol and a revolver in its left hand");
+                // One weapon: a two-handed gun with a bayonet asked for.
+                Cvar_SetValueQuick(&vr_dazzlestudio_dual, 0.f);
+                Cvar_SetValueQuick(&vr_dazzlestudio_weapon, static_cast<float>(WID_SUPER_SHOTGUN));
+                Cvar_SetValueQuick(&vr_dazzlestudio_bayonet, 1.f);
+                next();
+            }
+            break;
+        case 14:
+            if(heldIs(WID_SUPER_SHOTGUN, 0, -1, p))
+            {
+                const glm::vec3 h = qcSubjectCall("VR_DazzleStudio_Held", 0.f);
+                t.check(!p.dual && listed(win.weapons[0], WID_ROCKET_LAUNCHER), testName,
+                    va("weapon: one weapon, a super shotgun; its list holds the big guns too (%d)", win.weapons[0].count));
+                t.check((h.z != 0.f) == win.bayonetOn, testName, va("weapon: its bayonet as the studio says (%s)", win.bayonetOn ? "on" : "none fits"));
+                Cvar_SetValueQuick(&vr_dazzlestudio_weapon, -1.f);
+                next();
+            }
+            break;
+        case 15:
+            if(heldIs(-1, 0, 0, p))
+            {
+                t.check(true, testName, "weapon: its fists");
+                Cvar_SetValueQuick(&vr_dazzlestudio_weapon, 0.f); // (its own shotgun, the bayonet still asked for)
+                next();
+            }
+            break;
+        case 16:
+            if(heldIs(WID_SHOTGUN, 0, 1, p))
+            {
+                t.check(true, testName, "weapon: its own shotgun with a bayonet fitted");
+                t.check(dazzledata::revision() == win.revAt, testName, "weapon: the changes left the poses as they were");
                 const int subject = win.subject;
                 closeWindow();
                 const progs::ServerVm vm;
@@ -1088,6 +1466,9 @@ void startTest()
     dazzledata::clear();
     Cvar_SetValueQuick(&vr_dazzlestudio_kind, 0.f);
     Cvar_SetValueQuick(&vr_dazzlestudio_dual, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_weapon, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_weapon2, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_bayonet, 0.f);
     Cvar_SetValueQuick(&vr_dazzlestudio_live, 0.f);
     Cvar_SetValueQuick(&vr_dazzlestudio_turn, 0.f);
     openWindow();

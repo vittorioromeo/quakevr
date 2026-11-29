@@ -206,6 +206,7 @@ float VR_AG_DZT_TWIST = 3; // x: the elbow turned about the shoulder-to-hand lin
 float VR_AG_DZT_GUN = 4;   // the gun hand moved while it shields (its body's space; times the shield's share)
 float VR_AG_DZT_GUNTURN = 5; // the gun hand's weapon turned about its grip (pitch, yaw, roll in its body's frame)
 float VR_AG_DZT_TURNVEC = 6; // field 1 as a rotation vector (its axis times degrees): one weapon's bare hand, sent to the clients
+float VR_AG_DZT_STRETCH = 7; // x: the dazzle's own IK stretch, added to its kind's while it shields (times the share; 0 .. 0.5)
 
 vector(entity g, float f) VR_AG_DazzleTweak =
 {
@@ -272,6 +273,7 @@ void(entity g, entity p) VR_AGP_Shield =
 {
     vr_agp_shpole = '0 0 0';
     vr_agp_shturn = '0 0 0';
+    vr_agp_shstretch = 0;
     float target = 0;
     float c = p ? VR_AG_Class(p.weapon) : VR_AG_CLASS_FISTS;
     float keepSet = vr_agh_set;
@@ -299,6 +301,9 @@ void(entity g, entity p) VR_AGP_Shield =
     vector face = VR_AGP_ShieldAt(g) + VR_AG_DazzleTweak(g, VR_AG_DZT_HAND);
     vr_agp_shpole = VR_AG_ShieldPole(g, face) * (w * min(1, max(0, cvar_hget(cvarh_vr_agrunt_dazzle_elbow))));
     vector gunOff = VR_AG_DazzleTweak(g, VR_AG_DZT_GUN) * w;
+    // (its kind's dazzle-only IK stretch, his words 2026-11-29: on top of its kind's while it shields; VR_AGP_Pose's end)
+    vector dzst = VR_AG_DazzleTweak(g, VR_AG_DZT_STRETCH);
+    vr_agp_shstretch = min(0.5, max(0, dzst_x)) * w;
     if(g.vr_ag_prop2 && (vr_agp_flags & VR_AGP_LEFTWPN))
     {
         // Two weapons (vr_agrunt_dazzle_dual): its left one's grip raised before its eyes, the weapon still in its hand,
@@ -324,6 +329,7 @@ void(entity g, entity p) VR_AGP_Shield =
     if(g.vr_ag_prop2)
     {
         vr_agp_shpole = '0 0 0';
+        vr_agp_shstretch = 0;
         return; // (its left weapon not on its own target this frame: a take, a swap)
     }
     // Where the off hand is now (its body's space): its own target, a two-handed gun's second grip, else hanging.
@@ -374,4 +380,83 @@ void(entity g, entity p) VR_AGP_Shield =
     {
         g.vr_ag_shield_at = g.origin + VR_AGP_ToWorld(VR_Lerp(from, face, w)); // (the tests: where its hand is sent)
     }
+};
+
+// The Dazzle Studio's weapon list (vr_dazzlestudio.cpp; his words 2026-11-29: "the ability to change the wielded weapon by
+// the current subject"): "weapon" code `code` (VR_AG_Decode's) by its name if row `kind` holds it, "" if not. `with` below
+// 0: any (one weapon: guns, two-handed guns, melee weapons); 0: one that pairs with another (two weapons' right hand);
+// above 0: one that pairs with code `with` (its left hand's).
+string(float kind, float code, float with) VR_DazzleStudio_WeaponName =
+{
+    if(kind < 0 || kind >= VR_AM_ROWS || code <= 0 || !VR_AG_Decode(code) || vr_ag_dec_wid == WID_FIST)
+    {
+        return "";
+    }
+    float wid = vr_ag_dec_wid;
+    float fl = vr_ag_dec_flags;
+    VR_AM_Row(kind);
+    if(!(vr_am_classes & (1 << VR_AG_Class(wid))))
+    {
+        return "";
+    }
+    if(with == 0 && !VR_AG_Pairable(wid, fl))
+    {
+        return "";
+    }
+    if(with > 0 && (!VR_AG_Decode(with) || !VR_AG_Pairs(vr_ag_dec_wid, vr_ag_dec_flags, wid, fl)))
+    {
+        return "";
+    }
+    if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
+    if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
+    if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
+    return VR_AG_NameOf(wid, fl, world);
+};
+
+// The Dazzle Studio's subject's bayonet (vr_dazzlestudio_bayonet): fitted on its one gun when `on` and one fits it
+// (weapons.txt att1_ok, as VR_AGR_MaybeBayonet's), else taken off (a spawn's chance bayonet too). TRUE: one on it.
+float(float on) VR_DazzleStudio_Bayonet =
+{
+    entity g = vr_dzs_subject;
+    entity p = g ? g.vr_ag_prop : world;
+    if(!p || g.vr_ag_prop2 || !p.weaponinst || VR_AG_Class(p.weapon) == VR_AG_CLASS_MELEE)
+    {
+        return FALSE;
+    }
+    vector fits = attachinfo(AD_WeaponModel(p.weapon, p.weaponflags, p.weaponinst), VR_ATT_BAYONET, 0);
+    if(on && fits_x > 0)
+    {
+        p.weaponinst.wi_attach = VR_ATT_BAYONET;
+        return TRUE;
+    }
+    if(p.weaponinst.wi_attach == VR_ATT_BAYONET)
+    {
+        p.weaponinst.wi_attach = 0;
+    }
+    return FALSE;
+};
+
+// The Dazzle Studio's subject's weapons (its test): '<right hand's weapon id, -1 its fists> <left's, 0 none> <1: a bayonet
+// on the right one>'; '-2 0 0' no subject.
+vector() VR_DazzleStudio_Held =
+{
+    entity g = vr_dzs_subject;
+    if(!g)
+    {
+        return '-2 0 0';
+    }
+    vector r = '-1 0 0';
+    if(g.vr_ag_prop)
+    {
+        r_x = g.vr_ag_prop.weapon;
+        if(g.vr_ag_prop.weaponinst && g.vr_ag_prop.weaponinst.wi_attach == VR_ATT_BAYONET)
+        {
+            r_z = 1;
+        }
+    }
+    if(g.vr_ag_prop2)
+    {
+        r_y = g.vr_ag_prop2.weapon;
+    }
+    return r;
 };
