@@ -7278,6 +7278,36 @@ His items 4, 7, 8 and 11 of 2026-11-28 (SPLITSCREEN.md section 38 has the detail
 - Open: the voice stays seat 1's (its sounds are made once); a seat's name is spelled with the d-pad (no on-screen
   keyboard); the seat menu's Customize page draws in the stock text box (red), not the VR page's panel.
 
+## reloadstudio4: flat reload hands take their keyframes' turn exactly in play, as the studio shows; the studio match test (branch agent/reloadstudio4, 2026-11-29)
+
+His note 2026-11-29 (kit `scratch/fb1127n/words_1129b.md` item 3: in play the wrist/hand bends at more extreme angles than the
+keys set in the Reload Studio). His reloads.txt (his checkout's equals the tree's) is untouched.
+- **Cause 1 (the big one)**: flat play's drawn hands ease their turn (vr_flatplay.cpp drawnOffset, `gunTurnEase` 18/s: the gun's
+  soft turn). A procedural reload's keys are 0.06-0.25 s, so the drawn free hand and gun trailed the keys' turn while the place
+  was on time: up to 17 degrees at a key's middle and 9-27 at its end (shotgun reach / carry, measured: drawn vs placed), the
+  gun up to 34 degrees in its present key. The lock (still) had always caught up, so the studio never showed it. Now a hand
+  the reload poses (its free hand: `flatprocreload::busy`; its gun hand: `posesGun`; trip or lock) takes the keys' turn at
+  once; the ease goes on from there after the reload.
+- **Cause 2**: a key done started the next from where it was drawn last (a frame short of its end, 3-7% of the key lost);
+  now from the key before at the share it reached (its end; a key cut short by a round seated on the way: its cut point)
+  (vr_flatprocreload.cpp startKey / apply: `Trip::prevKey`, `prevT`, `prevGt`).
+- **Not a cause**: at the same view pitch the lock and a held real reload match at every key (0.1 deg); the view's pitch does
+  change the poses (the gun follows the look, the keys' gun turn on top), the same in the studio and the game: the studio shows
+  the reload at the pitch he is looking at. Euler blends are slerps already.
+- **Measured** (`vr_reloadstudio matchtest`: worst turn gap studio vs game, free hand and gun, body frame): before shotgun 51,
+  super shotgun 57, nailgun 45 degrees; after shotgun 0.96, nailgun 0.35, super nailgun 0.43, thunderbolt 0.51.
+- **Test** `Misc/quakevr/reloadstudio_match_test.sh <tree> [guns] [reloads file]`: a real reload at speed, unheld, sampled as
+  drawn on each key's first pass midway and at its end (the trip's own sample, `flatprocreload::tripSampleAt`, at each frame's
+  start: drawn and share in step); then the lock at the very share (`vr_flat_prl_lock_t`); turns within 2 degrees everywhere,
+  the free hand's place within 0.3 units at key ends. Skipped: keys started elsewhere than the lock starts them, a hand on
+  or easing off the grip, the ending's keys. sg ng lg PASS; ssg FAIL on its present key (below); sng FAIL one key end by place.
+- **Debug**: `vr_flat_prl_posetrace 1` prints the pose sample every frame (fprl_trace: key, share, the free hand off the gun
+  hand; drawn vs placed `q`); `vr_flatprocreload_pose` also prints both hands in the body's frame (fprl_pose_body).
+- **Open**: midway through the take and the carry the free hand's place still differs 2-5 units (its turn matches): drawn vs
+  placed eases out after the take (not found: suspect the item's attach). The super shotgun's (and likely the revolver's)
+  first key: the gun's open pose eases out over time in play (vr_flatreload openFrame) while the lock is settled: 25 degrees
+  midway, 4.5 at its end. The first key of a two-handed gun leaves the grip with the view's let-go ease (0.2 s), not in the
+  lock. No new frame strips (budget): `reloadstudio_strip.sh` shoots held keys, which matched already.
 
 ## Armour left standing where an armoured enemy died: not reproduced yet (branch agent/armfloat, 2026-11-29)
 

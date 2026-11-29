@@ -5659,7 +5659,17 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
 
     // The hand's turn in the view's frame (the pose's: onto what the crosshair is on), eased as gunTurnEase says.
     const glm::quat gunTurn = glm::quat_cast(glm::transpose(poseAxes) * axes(s.rot[h]));
-    if(!feel().gunTurnSeen[h])
+    // reloadstudio4 (his note 2026-11-29, item 3: "the wrist/hand bends at more extreme angles than what I set"): a hand the
+    // procedural reload poses (its free hand, its gun hand; a real reload's or the Reload Studio's lock) takes its keys' turn
+    // at once. Eased, the drawn turn trailed the keys' by up to 17 degrees mid-key and 9 at a key's end (the reach to the
+    // pouch, 0.2 s), the hand's place on time: bent at the wrist against the arm. The lock, still, had caught up: the studio
+    // never showed it. After the reload the ease goes on from there (nothing jumps).
+    if(flatprocreload::busy(h) || flatprocreload::posesGun(h))
+    {
+        feel().gunTurn[h] = gunTurn;
+        feel().gunTurnSeen[h] = true;
+    }
+    else if(!feel().gunTurnSeen[h])
     {
         feel().gunTurn[h] = gunTurn;
         feel().gunTurnSeen[h] = true;

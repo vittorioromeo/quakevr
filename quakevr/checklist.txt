@@ -66,6 +66,7 @@ Flat-screen: with a gun in a chest holster, walk about and try Tunables > Flatsc
 Flat-screen: hold a small prop (a health box, a brick, a gib) in one hand, open the TAB menu and drag its hand panel onto the other hand: the prop changes hands like a weapon does, and the holsters stay greyed while you drag it. {test:flat_prop_buttons}
 Flat-screen or VR: armoured grunts killed by a rocket or grenade, gibbed, beheaded or with a limb popped (alive or knocked down): no armour left standing where one died; if a suit stands, note the weapon and the kill exactly. {test:run_armoredfoes}
 Flat-screen or VR: in a splitscreen coop game, with the second player in another room, kill armoured grunts by popping a limb, cutting them up and gibbing them: no armour suit stays standing where one died, in either player's view, and living ones still wear their plates. {test:split_coop}
+Flat-screen: in the Reload Studio lock the shotgun's or a nailgun's reach, grip and carry keys and note the free hand's turn, close the studio and reload with R: the hand passes through the same turns as the keys (no extra bend at the wrist as it moves), both with the studio's Play and in normal play. {test:flat_proc_reload}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

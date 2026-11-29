@@ -100,6 +100,8 @@ struct Status
     int tripWeapon{0};
     int tripKey{-1};
     float tripShare{0.f};
+    bool tripFromAsLock{false}; // reloadstudio4: the trip's key starts where the lock starts it
+    bool tripEnding{false};
     float portGap{-1.f};
     float insertGap{-1.f};
     int trips{0}, seated{0}, dropped{0}, cancels{0}, failsafes{0};
@@ -129,11 +131,32 @@ struct PoseSample
     glm::vec3 itemPos{0.f}, itemRot{0.f}, inHandPos{0.f}, inHandRot{0.f};
     float palmMove{0.f}, palmTurn{0.f};
     int wraps{0};
+    bool onGrip{false}; // reloadstudio4: the free hand drawn on (or easing off) the gun's grip or its stance's hotspot
     float curl[5]{};
     const char* itemModel{""}; // (the item's model's name)
     int itemFrame{0};
     glm::vec3 gunAt{0.f}, gunRot{0.f}, freeAt{0.f}; // (the gun hand and the free hand off the player's origin; the gun hand's angles)
+    // reloadstudio4: both hands as drawn in the body's frame (off the player's origin, turned by the body's yaw: forward,
+    // left, up; turns as the angles of the relative axes), the view's pitch and the body's yaw off the view's.
+    glm::vec3 freeBodyPos{0.f}, freeBodyRot{0.f}, gunBodyPos{0.f}, gunBodyRot{0.f};
+    float viewPitch{0.f}, bodyOffView{0.f};
 };
 bool poseSample(PoseSample& out);
+// reloadstudio4 (the studio's match test): a real reload's pose sample taken at each frame's start (as drawn last frame,
+// with the key and share it was drawn at: the two in step), the frame it was taken; the key's start as the lock's
+// (the keys before it played to their ends, in order), an ending's key.
+struct TripSample
+{
+    int frame{-1};
+    int key{-1};
+    float t{0.f};
+    bool fromAsLock{false};
+    bool ending{false};
+    float prevT{0.f}; // the share the key before got to (1: done; less: cut short, a round seated on the way)
+    PoseSample pose;
+};
+// The samples taken so far (a running count) and sample `i` of them (false: not kept, the last 16 are).
+[[nodiscard]] int tripSampleCount();
+bool tripSampleAt(int i, TripSample& out);
 
 } // namespace qvr::flatprocreload
