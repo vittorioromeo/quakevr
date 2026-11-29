@@ -728,6 +728,14 @@ QVR_CVAR(vr_fov_reduce, "0", CVAR_ARCHIVE)
 // vr_spacewarp_test (tests, Debug > Profiling): 1 makes SpaceWarp's motion vectors and depth every frame into the
 // game's own images without a runtime that has it (the PC, the mock headset); vr_spacewarp_probe reads them.
 QVR_CVAR(vr_spacewarp_test, "0", CVAR_NONE)
+// spacewarp3 (debug, Debug > Profiling): SpaceWarp's parts left out to find a fault worn or with the runtime's own
+// overlay (debug.oculus.MVOverlay): bits 1 no motion at all (depth only), 2 no models' own motion (the camera's alone),
+// 4 the play space's delta identity, 8 every frame marked skipped, 16 the runtime's images read back for
+// vr_spacewarp_check (a stall each frame); 0 as made (the default).
+QVR_CVAR(vr_spacewarp_debug, "0", CVAR_NONE)
+// spacewarp3 (debug, tests on an unworn headset): the main stick's turn pushed this far (-1..1, right positive) as if
+// held, every frame in the game (smooth or snap turning as set); 0 off.
+QVR_CVAR(vr_debug_stick_turn, "0", CVAR_NONE)
 QVR_CVAR(vr_xr_foveation, "0", CVAR_ARCHIVE)
 // qfov: the eye images drawn straight into (their scene with it) whenever vr_xr_foveation is on (vr_stereo.cpp); 1 lets
 // the runtime lower the level while the GPU has room (XR_FOVEATION_DYNAMIC_LEVEL_ENABLED_FB), vr_xr_foveation the most.
