@@ -345,6 +345,8 @@ void removeOverride(int kind, int klass, int pose);
 // Key `code` now (the studio's preview, else the archived change, else the shipped key); false: none (all zero).
 bool get(int code, Key& out);
 [[nodiscard]] Key value(int code);
+// Key `code` as shipped (the archived change and the preview left out; rigqol: the Rig Studio's ghost).
+[[nodiscard]] Key shippedValue(int code);
 
 // The Pose Studio's drag: key `code` while a hand moves it (get returns it), then kept (set: written to
 // vr_agrunt_poses, rounded as the dump prints; a shipped key's equal dropped).

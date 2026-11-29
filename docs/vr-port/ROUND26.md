@@ -9172,3 +9172,20 @@ dazzle's shield is edited only as the Rig Studio's Dazzle Shield pose (Pose Stud
   reworded for the Rig Studio. Debug > Tools > Rig Studio: Dazzle Shield and Tunables > Flashlight Dazzle open it
   (vr_rigstudio monster_vr_grunt 4; vr_rigstudio_panel posedata 1; vr_rigstudio_posekey kind 0 class 1 pose 5).
 - **Open**: none for the migration. The sweep's failures listed above are pose quality, not the port.
+
+## rigqol: Rig Studio posing helpers; overlays follow the Pose Keys pose; the Class picker equips (branch agent/rigqol, 2026-11-30)
+
+His picks 4, 5, 6, 8, 9, 10 and the Blender-style items, plus two of his 11-30 asks. C++ only (QuakeC untouched). All in
+RIGSTUDIO.md "Posing helpers"; code vr_rigstudio_qol.cpp (hooks in vr_rigstudio.cpp, _view.cpp, _ui.cpp, vr_animsmooth.cpp
+studioDrawn, vr_flatsight.cpp fov, agpose::shippedValue).
+- Overlays: Pose Keys draws st.F from the drawn skeleton (rig2::drawnBone for authored rigs; vr_animsmooth rows +
+  agarms::drawnArmBone otherwise). Measured: the overlay's joint nearest each drawn elbow 0.02 units (was 11.72).
+- Class picker: qolPickClass -> equip(): weaponsFor (a list per class, most common first, checked with toolgun fits/pairs
+  and agholds poseClass/hands). Kind picker too (was disabled under Follow the Subject).
+- Problems thresholds (units/deg): reach 0.5, in the body 0.5, wrist 5, grip 2, aim 3, head 3.5 (the barrel ahead of the
+  grip within a 6-unit head of hitreact::drawnHead). Scan of Rifle over the six kinds: 72 keys, 34 with an issue (most
+  the enforcer's off hand off its grip 12 units, AD knight / death knight hands 1-4 units short).
+- Tests: vr_rigstudio_test_qol 27/0 (flat), vr_rigstudio_test_posekeys 14/0.
+- Open: Auto-Fix leaves turns and the off hand's grip alone; the Compare grid's spawn spots are along the stage's side
+  (a narrow room may put one in a wall: it is frozen, still drawn); the ortho view is a telephoto (fov 10), not a true
+  orthographic projection; turn nudges are R's typed numbers (no Alt-key turn nudge).

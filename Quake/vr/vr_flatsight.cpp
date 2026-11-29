@@ -53,6 +53,7 @@
 // None of it runs outside flatscreen play: every entry point says so, and a headset run is untouched.
 
 #include "vr_flatsight.hpp"
+#include "vr_rigstudio.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatattach.hpp"
@@ -3113,7 +3114,7 @@ bool rearSight(const hands::State& s, int h, glm::vec3& rear, const char** model
 // mode, it is the FOV asked for -- unchanged for a headset run and for plain flatscreen play.
 extern "C" float VR_FlatAdsFov(float basefov)
 {
-    return qvr::flatsight::fov(basefov);
+    return qvr::flatsight::fov(qvr::rigstudio::fov(basefov)); // (the Rig Studio's ortho view: rigqol)
 }
 
 // gl_screen.c (SCR_DrawCrosshair, vr_api.h): where the crosshair stands off the screen's centre, as fractions of the screen's
