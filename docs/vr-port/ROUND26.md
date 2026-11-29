@@ -8873,14 +8873,20 @@ first person and third person, please fix that without affecting upright leaning
 - Open: none known. `vr_body_crouch_lean_most` trades the trunk's tilt for the hips' shift (lower: the hips slide
   further out under the neck; at 30 the crouched pelvis is 4.6 units off the box's middle, upright 7.2).
 - crouchads (his note 2026-11-30: "a regression in the flatscreen crouch ADS pose ... the elbow/arms are all crooked"):
-  NOT reproduced at the defaults, so no fix yet. `vr_flatcrouchads_test [seat] [shot]` (vr_avatar_lie.cpp; Debug > Tests >
-  Crouched Sights Arms Test; a flatslide_test.sh case): on the sights upright then crouched, each arm's elbow bend, height
-  over the shoulder and upper arm off down; natural (elbow at most 2 over the shoulder, bend 15..150, upper arm at most 110
-  off down) and crouched within a margin of upright. "seat": seat 2's player as seat 1 poses him
-  (`avatar::seatOtherSkeleton`). Local, crouched: left bend 80 / elbow 3.8 under the shoulder / 63 off down, right
-  137 / 4.7 under / 57; seat 2 seen from seat 1: 71 / 3.5 under / 66 and 130 / 5.0 under / 54: all natural, 4/0 both.
-  Seen in the seat run: seat 2's own view crouched on the sights shows a big arm across the left of its screen (not
-  measured). Candidates left: his own body or arm calibration, the gun, the map (his shots: a dark map, the shotgun).
+  REPRODUCED, NOT FIXED. `vr_flatcrouchads_test [seat] [shot]` (vr_avatar_lie.cpp; Debug > Tests > Crouched Sights Arms
+  Test; a flatslide_test.sh case, failing until fixed): a two-handed gun (impulse 154) on the sights upright then crouched;
+  each arm's elbow bend, height over the shoulder, upper arm off down and wrist off the shoulder. "seat": seat 2's player as
+  seat 1 poses him (`avatar::seatOtherSkeleton`). First person (his own eyes), crouched: the LEFT (support) arm's upper arm
+  points straight up, 174 deg off down, the elbow 8.6 over the shoulder (upright 59 deg, 4.4 under); the wrist target is
+  normal (7.2 ahead, 1.0 out, 4.2 up of the shoulder, within reach). Seen from outside (vr_flat_tp 1, vr_flat_orbit) and
+  seat 2 seen from seat 1 the arms measured natural (4/0) -- but seat 2's own view crouched on the sights shows the same
+  arm across its screen. Off one at a time: `vr_body_elbow_hand 0` fixes it (upper arm 66 deg), `vr_body_crouch_pose_strength
+  0` fixes it; wrist limits, spread, tuck, self-collision, crouch elbow out/back, crouch tilt, seen-ads: no. So the elbow's
+  pole term "away from the back of the hand" (solveArm: thumbAcross * vr_body_elbow_hand) turns the support elbow up with the
+  crouched pose's support-hand roll. Clamping the pole's up component (dot with the chest's up) did nothing: the flip is in
+  the pole's projection round the shoulder-to-wrist line, not its height. Not bisected (no commit since 11-27 touches
+  solveArm's pole; the crouched support hand's roll (vr_flat_crouch_*, the stance or pin turn, reloadfix7/8) is the next
+  suspect: print handPose.up for the off hand upright vs crouched).
 ## armseams: seamless bare forearms, wrists and gloves' cuffs (branch agent/armseams, 2026-11-29)
 
 His screenshots (kit review/armseams) showed three seams: one where the wrist meets the hand (colour, lighting, a jagged

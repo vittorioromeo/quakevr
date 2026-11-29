@@ -966,6 +966,7 @@ void crouchLeanTest_f()
 struct CrouchAdsArm
 {
     float bend{0.f}, rise{0.f}, upperOffDown{0.f};
+    glm::vec3 wristOff{0.f}; // the wrist off the shoulder: ahead, out at the arm's side, up (units)
 };
 
 struct CrouchAdsTest
@@ -995,6 +996,8 @@ CrouchAdsTest cat; // seat-shared: a test's own (one at a time, the local body)
     a.bend = angleDeg(el - sh, wr - el);
     a.rise = el.z - sh.z;
     a.upperOffDown = angleDeg(el - sh, -UP);
+    const glm::vec3 out = side == 0 ? b.left : -b.left;
+    a.wristOff = glm::vec3{glm::dot(wr - sh, b.fwd), glm::dot(wr - sh, out), wr.z - sh.z};
     return a;
 }
 
@@ -1056,8 +1059,10 @@ void crouchAdsFrame()
         for(int side = 0; side < 2; side++)
         {
             const CrouchAdsArm a = cat.arm[i][side] = crouchAdsArm(side);
-            Con_Printf("flatcrouchads: %s %s arm: elbow bend %.2f deg, elbow %.2f over the shoulder, upper arm %.2f deg off down\n",
-                names[i], side == 0 ? "left" : "right", a.bend, a.rise, a.upperOffDown);
+            Con_Printf("flatcrouchads: %s %s arm: elbow bend %.2f deg, elbow %.2f over the shoulder, upper arm %.2f deg off down; "
+                       "wrist off the shoulder %.1f ahead %.1f out %.1f up, %.1f long\n",
+                names[i], side == 0 ? "left" : "right", a.bend, a.rise, a.upperOffDown, a.wristOff.x, a.wristOff.y, a.wristOff.z,
+                glm::length(a.wristOff));
         }
         Cbuf_InsertText(i == 0 ? (cat.seatSlot >= 0 ? "seat 2 +flatcrouch\n" : "+flatcrouch\n") : "");
         if(cat.shot)
