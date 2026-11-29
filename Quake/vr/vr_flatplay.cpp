@@ -5189,7 +5189,9 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         // turn's lag) are the drawn hands' only (drawnOffset): the game's hands, and the shots, stay on the crosshair.
         // (E's grab poses its hand over all of this: flatfgrab::apply below.)
         const glm::vec3 rest = targetOffset(h, reach, h == HAND_OFF ? mainHolds : offHolds, aim.x);
-        if(!fs().localSeen[h])
+        // (reloadstudio6: a gun the procedural reload poses takes its place at once, as its turn does (drawnOffset): the
+        // stance it lets go on an Eject key eases with the key, flatprocreload::stanceLeave, as the Reload Studio shows it.)
+        if(!fs().localSeen[h] || (bot == nullptr && flatprocreload::posesGun(h)))
         {
             fs().local[h] = rest;
             fs().localSeen[h] = true;

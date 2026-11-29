@@ -161,6 +161,8 @@ void keepRecoil(glm::vec3& pos, glm::vec3& angles);
 // (lookTakes: its target; else 0): a procedural reload's first key takes it off in step (flatprocreload::lookLeave).
 [[nodiscard]] float lookRaw(int h);
 [[nodiscard]] float lookWould(int h);
+// reloadstudio6: the stance's share as it is (before its ease; flatprocreload::stanceLeave).
+[[nodiscard]] float stanceRaw();
 // flatfix4: a grip a pose carries the free hand `h` to (the launchers', vr_flatsight.cpp carryToGrip), whatever holds it off
 // for now (a round still in the hand): a procedural reload's return goes straight to the pinned grip (the pin all on).
 [[nodiscard]] bool pinTakes(int h);

@@ -57,6 +57,10 @@ void attachDrawn(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot
 // it eased off at gripEase on its own: the super shotgun's hand 44 degrees off midway through its present key); the lock on
 // key 1 shows the same (the look the stance would have, settled, times 1 - t). flatsight::lookShare goes by it.
 [[nodiscard]] float lookLeave(int h);
+// reloadstudio6 (rs5 open (c)): on an Eject key (a real trip's or the lock's), the stance's share the key leaves (0..1, before
+// its ease; -1 none): a gun whose stance goes with its magazine's grip (the super nailgun) lets it go in step with the key
+// (flatsight frame, once the stance is no longer wanted), as the lock shows it, not at stanceEase from the server's word.
+[[nodiscard]] float stanceLeave();
 // The gun in hand `h` posed by a procedural reload (a trip's or the lock's): flat play's open pose of a broken-open super
 // shotgun or a swung-out revolver (vr_flatreload.cpp openFrame) eases out for it, the keys' tilt alone, as the studio shows.
 [[nodiscard]] bool posesGun(int h);
@@ -138,6 +142,8 @@ struct PoseSample
     float palmMove{0.f}, palmTurn{0.f};
     int wraps{0};
     bool onGrip{false}; // reloadstudio4: the free hand drawn on (or easing off) the gun's grip or its stance's hotspot
+    bool fromPin{false}; // reloadstudio6: a real trip's first key, its free hand set off from a pinned grip (the launchers'):
+                         // the pin and vr_twohand's hold let go on their own clocks, not the keys' (the lock shows neither)
     float curl[5]{};
     const char* itemModel{""}; // (the item's model's name)
     int itemFrame{0};

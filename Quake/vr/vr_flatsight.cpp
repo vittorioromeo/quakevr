@@ -2027,7 +2027,15 @@ void frame()
             st().lookT = za::min(st().lookT, leave);
         }
     }
-    st().stanceT = za::clamp(st().stanceT + (st().stanceWanted ? 1.f : -1.f) * ease(stanceEase, dt), 0.f, 1.f);
+    {
+        const float was = st().stanceT;
+        st().stanceT = za::clamp(st().stanceT + (st().stanceWanted ? 1.f : -1.f) * ease(stanceEase, dt), 0.f, 1.f);
+        // (reloadstudio6: let go on a procedural reload's Eject key, in step with it: flatprocreload::stanceLeave.)
+        if(const float leave = flatprocreload::stanceLeave(); leave >= 0.f && !st().stanceWanted)
+        {
+            st().stanceT = flatprocreload::status().locked ? leave : za::min(was, leave); // (the lock: scrubbed either way)
+        }
+    }
     // The ironsight's travel is spent at a steady rate, so it is over in the cvar's own seconds; 0 asks for the whole
     // of it this frame. The weapon's shift onto the crosshair (apply) and the field of view go by the same fraction.
     const float aim = aimSeconds();
@@ -2570,6 +2578,11 @@ float lookRaw(int h)
     return flatplay::active() && h >= 0 && h == st().lookHand ? za::clamp(st().lookT, 0.f, 1.f) : 0.f;
 }
 
+float stanceRaw()
+{
+    return flatplay::active() ? za::clamp(st().stanceT, 0.f, 1.f) : 0.f;
+}
+
 float lookWould(int h)
 {
     return lookTakes(h) ? za::clamp(st().lookTarget, 0.f, 1.f) : 0.f;
@@ -2678,14 +2691,22 @@ bool stockOff(int h, glm::vec3& local)
     return true;
 }
 
+// reloadstudio6: the stance let go on a procedural reload's Eject key (its magazine's grip gone): eased out with the key
+// (stanceT, flatprocreload::stanceLeave), not dropped at once for the hand's own ease to carry (the super nailgun's gun hand
+// 2.5 units off the studio's midway through the key).
+[[nodiscard]] bool stanceLeaving()
+{
+    return !st().stanceWanted && flatprocreload::stanceLeave() >= 0.f;
+}
+
 float stanceShare(int h)
 {
-    return h == st().stanceHand && st().stanceGun ? geom::smooth01(st().stanceT) : 0.f;
+    return h == st().stanceHand && (st().stanceGun || stanceLeaving()) ? geom::smooth01(st().stanceT) : 0.f;
 }
 
 float stanceLift(int h)
 {
-    return flatplay::active() && h == st().stanceHand && st().stanceWanted ? geom::smooth01(st().stanceT) : 0.f;
+    return flatplay::active() && h == st().stanceHand && (st().stanceWanted || stanceLeaving()) ? geom::smooth01(st().stanceT) : 0.f;
 }
 
 float wallLetGo(int h)
