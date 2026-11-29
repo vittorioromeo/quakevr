@@ -326,6 +326,14 @@ may run beside what:
 - `batch`: a testbatch suite (up to 8 copies of the game itself): at most `--batch-jobs` (2) at once.
 - `tele`: the scripts that build or play `maps/vrteleporters.bsp`: one at a time.
 
+The whole suite (the kit's `scratch/refactor/run_baseline.py <agent>`: the release suite, every `vr_agrunt_test`, the
+console tests, the extra scripts) plays every case in one pool of lanes (suitespeed, 2026-11-30): a lane per 5 hardware
+threads, 2 to 6 (2 while the author's game runs); each suite test's script run directly in its lane (through
+`run_test_suite.py --only` they all went to lane 0 and queued on its lock: 2 hours); the lane keys above; the agrunt cases
+as one testbatch run; the long tests as parts in parallel lanes (`stealth_tests.sh` takes a comma list of scenes,
+`scenario_check.sh <agent> <i>/<n>` one shard of the scenes, `turned_box_test.py` its poses); the longest cases started
+first (the kit's `case_times.tsv`: every case's last seconds). `run_test_suite.py` with one lane runs in its caller's.
+
 Timing sections inside a verdict test (numbers only, no check) run with `QVR_TEST_TIMINGS=1` only: an exclusive run
 waits for every other game on the machine (reload_gunshape timed out at 1200 s on it in the 1.2.0-beta1 suite).
 
