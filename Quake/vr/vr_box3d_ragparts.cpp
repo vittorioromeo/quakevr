@@ -629,8 +629,12 @@ qvr::box3d::RagdollGrabResult grabRagdoll(edict_t* corpse, edict_t* player, int 
 // Flatscreen Grab / Pull: hand `hand` of `player` takes the non-cut limb of `corpse`'s ragdoll nearest `target`
 // within `reach` units (preferring a distinct part from `avoidPart` when >= 0 so both hands grab separate limbs/parts).
 // Anchors on the actual closest surface point on that bone so the Box3D motor joint pulls it smoothly to the hand.
-// Returns part + 1 on success, 0 on failure.
-int grabRagdollReachImpl(edict_t* corpse, edict_t* player, int hand, const glm::vec3& target, float reach, int avoidPart)
+// `aim` (unit; zero: none) is the crosshair's direction through `target` (where it enters the ragdoll's box): the limb it
+// meets first beyond `target` within `reach` is the one aimed at, and is taken (grabfix: the part nearest the box's entry
+// was, the torso or an arm for a leg or the head aimed at). Returns part + 1 on success, 0 on failure.
+[[nodiscard]] int physgunRay(const RagdollBodies& r, const glm::vec3& from, const glm::vec3& dir, float range, b3Vec3& point);
+int grabRagdollReachImpl(edict_t* corpse, edict_t* player, int hand, const glm::vec3& target, float reach, int avoidPart,
+    const glm::vec3& aim)
 {
     GrabStart gs;
     if(vr_ragdoll_grab.value < 1.f || !grabStart(corpse, player, hand, gs))
@@ -644,7 +648,20 @@ int grabRagdollReachImpl(edict_t* corpse, edict_t* player, int hand, const glm::
     float bestScore = 1e30f;
     float bestDist = 1e30f;
     b3Vec3 bestClosest = b3Vec3_zero;
-    const b3Vec3 targetM = world->toM(target);
+    b3Vec3 targetM = world->toM(target);
+    b3Vec3 onLimb = b3Vec3_zero;
+    const int aimed = glm::length(aim) > 0.5f ? physgunRay(*r, target, glm::normalize(aim), maxDist, onLimb) : -1;
+    if(aimed >= 0)
+    {
+        targetM = onLimb;
+    }
+    // (The limb the crosshair meets, unless the other hand has it or it is not one to hold: then the nearest to that point.)
+    if(aimed >= 0 && aimed != avoidPart && !(r->rig && r->rig->bones[aimed].joint == ragdoll::Joint::Loose))
+    {
+        bestPart = aimed;
+        bestScore = bestDist = 0.f;
+        bestClosest = onLimb;
+    }
     for(int b = 0; b < r->count; b++)
     {
         if(partCut(*r, b) || (r->rig && r->rig->bones[b].joint == ragdoll::Joint::Loose))
@@ -1401,6 +1418,11 @@ void physgunRelease(const glm::vec3& velocity)
     b3Body_SetAwake(part, true);
 }
 } // namespace
+
+int rayPart(const RagdollBodies& r, const glm::vec3& from, const glm::vec3& dir, float range, b3Vec3& point)
+{
+    return physgunRay(r, from, dir, range, point);
+}
 
 bool tugHolds(int player, int hand, int num)
 {
@@ -2271,9 +2293,10 @@ RagdollGrabResult ragdollGrab(edict_t* corpse, edict_t* player, int hand)
     return took;
 }
 
-int ragdollGrabReach(edict_t* corpse, edict_t* player, int hand, const glm::vec3& target, float reach, int avoidPart)
+int ragdollGrabReach(edict_t* corpse, edict_t* player, int hand, const glm::vec3& target, float reach, int avoidPart,
+    const glm::vec3& aim)
 {
-    const int took = world && corpse && player ? grabRagdollReachImpl(corpse, player, hand, target, reach, avoidPart) : 0;
+    const int took = world && corpse && player ? grabRagdollReachImpl(corpse, player, hand, target, reach, avoidPart, aim) : 0;
     // (Flat-screen Grab / Pull's: kept at the grab's arm length, pushed as you walk into it, dragged as you back away, let go
     // of when too steep or too heavy for the pace, as a big prop's drag: PushKeep.)
     if(const int index = took > 0 ? grabIndex(NUM_FOR_EDICT(player), hand) : -1; index >= 0)
