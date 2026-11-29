@@ -34,15 +34,15 @@ namespace
 // turning and controls are each player's own; its few balance ones, vr_crouch_speed, vr_crouch_speed_scale and
 // vr_slope_walk, are rules by their rows, as the melee timing settings are.)
 constexpr const char* rulePages[] = {
-    "Advanced Options > Combat",
-    "Advanced Options > Carrying and Throwing",
-    "Advanced Options > Arcane Dimensions",
-    "Advanced Options > World",
-    "Advanced Options > Movement > Climbing",
-    "Advanced Options > Movement > Grappling Hook",
-    "Advanced Options > Movement > Swimming",
-    "Advanced Options > Movement > Player Hitbox",
-    "Advanced Options > Movement > Monster Hitbox",
+    "Advanced Settings > Combat",
+    "Advanced Settings > Carrying and Throwing",
+    "Advanced Settings > Arcane Dimensions",
+    "Advanced Settings > World",
+    "Advanced Settings > Movement > Climbing",
+    "Advanced Settings > Movement > Grappling Hook",
+    "Advanced Settings > Movement > Swimming",
+    "Advanced Settings > Movement > Player Hitbox",
+    "Advanced Settings > Movement > Monster Hitbox",
     "Options > Gameplay",
 };
 

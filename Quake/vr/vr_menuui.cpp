@@ -25,7 +25,7 @@
 //   togglemenu) returns to that page, its selection and scroll as they were (vr_menu_remember).
 //   Only that way of closing it is remembered: Escape from the main menu, or a menu closing
 //   because a game started or loaded, opens the main menu next time, as Quake does.
-// - Under it, "Quicksave" and "Quickload" use the keyboard bindings' quick slot; "Advanced Options" and
+// - Under it, "Quicksave" and "Quickload" use the keyboard bindings' quick slot; "Advanced Settings" and
 //   "Levels" jump to their pages from any menu. The laser clicks the shortcuts; the sticks reach them too: a stick's
 //   click on any menu, or up from a VR page's first setting (down from its last), then up and down, A to press, B back.
 // - The main hand's stick scrolls a page with a scrollbar (the VR pages, and Ironwail's lists: the
@@ -592,14 +592,14 @@ void appendStrip(za::Vector<gfx::Vertex>& v, const glm::vec3& a, const glm::vec3
 }
 
 // ----------------------------------------------------------------------------
-// The corner's buttons: Back to game, Search, Console, VR Settings, Advanced Options, Levels, Map Library, Relighting,
+// The corner's buttons: Back to game, Search, Console, VR Settings, Advanced Settings, Levels, Map Library, Relighting,
 // Checklist
 // ----------------------------------------------------------------------------
 
 // A column at the panel's top left, over every menu: "Back to game" (closes the menu, which reopens where it was),
 // "Quicksave" and "Quickload" (the same quick slot as the keyboard bindings), "Main Menu" (Quake's main menu),
 // "Search" and "Console" (Quake's console with a keyboard: commands typed in the headset), "VR Settings" (the VR
-// Settings page), "Advanced Options" (the Advanced Options page), "Play Custom Map" (Ironwail's level list), "Download
+// Settings page), "Advanced Settings" (the Advanced Settings page), "Play Custom Map" (Ironwail's level list), "Download
 // Maps" (the Map Library), "Relighting" (Graphics > Relighting) and, at Menu Detail: Developer, "Toolgun", "Save Default" (the settings changed
 // from their defaults written for review, a second press confirming: vr_propose_defaults.hpp) and "Checklist" (the
 // playtest checklist, its open items counted on it; vr_checklist.hpp), from any page. The laser clicks them; the sticks reach them too (focus): a click of either stick
@@ -626,11 +626,11 @@ enum Tool
     ToolCount
 };
 
-// Each named as the menu row that opens the same (his words 2026-11-30): the main menu's Options (menumerge: VR Settings merged into it), Advanced Options,
+// Each named as the menu row that opens the same (his words 2026-11-30): the main menu's Options (menumerge: VR Settings merged into it), Advanced Settings,
 // Play Custom Map and Download Maps, Graphics' Relighting, Debug's Checklist. (The checklist's count after its label:
-// "Checklist 99" at most; the column as wide as the widest, "Advanced Options".)
+// "Checklist 99" at most; the column as wide as the widest, "Advanced Settings".)
 constexpr const char* toolLabels[ToolCount]{"Back to game", "Quicksave", "Quickload", "Main Menu", "Search", "Console",
-    "Options", "Advanced Options", "Play Custom Map", "Download Maps", "Relighting", "New Panel", "OBS", "Recording",
+    "Options", "Advanced Settings", "Play Custom Map", "Download Maps", "Relighting", "New Panel", "OBS", "Recording",
     "Toolgun", "Save Default", "Checklist 99"};
 
 // Their names for the tests' commands (vr_mock_laser, vr_mock_mouse).
@@ -639,7 +639,7 @@ constexpr const char* toolNames[ToolCount]{"back", "quicksave", "quickload", "ma
 
 // menulayout (his words 2026-11-30): the OBS button's label is OBS's state, short ("OBS: Idle", "OBS: 00:12:34" while
 // recording: vr_obs.cpp, Banner::text) with its light at the button's right end: muted grey, a blinking red while
-// recording. The label keeps within the column's width (as wide as "Advanced Options") less the light's room: 15
+// recording. The label keeps within the column's width (as wide as "Advanced Settings") less the light's room: 15
 // letters at most (vr_obs.cpp).
 constexpr float obsLightRadius = 2.5f;
 constexpr glm::vec4 obsIdleLight{0.42f, 0.42f, 0.42f, 1.f}; // muted grey (the menus' recolour leaves greys alone)
@@ -2853,7 +2853,7 @@ void backToGame(int hand)
 }
 
 // A corner button pressed (`hand` its pulse). The jumps go where the menus' own links go, so Back
-// from there walks up the menus as always (Advanced Options: to the VR Settings; the levels: to
+// from there walks up the menus as always (Advanced Settings: to the VR Settings; the levels: to
 // Single Player), never round in a loop; the page left keeps its selection and scroll for when it is
 // shown again.
 void useTool(int tool, int hand)
@@ -3734,7 +3734,7 @@ namespace
 {
 
 // A button's icon, `x` its left, `yc` its middle: Back to game's arrow, Search's magnifying glass, the console's
-// prompt, Options' cog, Advanced Options's sliders, the levels' flag, the Map Library's map, Relighting's sun, the
+// prompt, Options' cog, Advanced Settings's sliders, the levels' flag, the Map Library's map, Relighting's sun, the
 // checklist's lines.
 void drawToolIcon(const Painter& p, int tool, float x, float yc, const glm::vec4& ink)
 {

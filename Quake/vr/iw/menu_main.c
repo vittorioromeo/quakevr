@@ -35,7 +35,7 @@ enum
 	MAIN_MAPLIBRARY, // QVR: Download Maps, the map browser (vr_menu_maps.inc)
 	MAIN_PLAYCUSTOM, // QVR: Play Custom Map, Ironwail's Levels (the maps installed)
 	MAIN_OPTIONS,
-	MAIN_VRADVANCED, // QVR: Advanced Options (as the corner's button of that name)
+	MAIN_VRADVANCED, // QVR: Advanced Settings (as the corner's button of that name)
 	MAIN_QUIT, // QVR: no Help/Ordering row
 
 	MAIN_ITEMS,
@@ -46,7 +46,7 @@ enum
 static const char *const m_main_labels[MAIN_ITEMS] =
 {
 	"Continue", "Load Autosave", "VR Calibration", "Play Tutorial", "Go to Hub", "VR Settings", "Select Campaign", "Single Player", "Multiplayer", "Download Maps",
-	"Play Custom Map", "Options", "Advanced Options", "Quit", // QVR: Play Tutorial, Go to Hub, Advanced Options: his words 2026-11-30 (were VR Tutorial, VR Hub, Advanced VR)
+	"Play Custom Map", "Options", "Advanced Settings", "Quit", // QVR: Play Tutorial, Go to Hub, Advanced Settings: his words 2026-11-30 (were VR Tutorial, VR Hub, Advanced VR)
 };
 
 const char *M_Main_RowLabel (void) // QVR: menu_vr pos
@@ -77,7 +77,7 @@ const char *M_Main_ShownRow (int item)
 // QVR: the rows in groups, a gap above each but the first: the VR rows (VR Calibration, VR Tutorial, VR Hub, VR Settings:
 // the author's note vrstart_2026-10-09_18-37-10), playing (Select
 // Campaign, Single Player, Multiplayer), the maps
-// (Download Maps, Play Custom Map), the settings (Options, Advanced Options, Mods), Quit apart (the author's note
+// (Download Maps, Play Custom Map), the settings (Options, Advanced Settings, Mods), Quit apart (the author's note
 // vrfiringrange_2026-10-08_00-02-55).
 static qboolean M_Main_GroupStart (int item)
 {
@@ -307,7 +307,7 @@ void M_Main_Draw (void)
 			case MAIN_MAPLIBRARY: M_PrintEx (x + 2, row + 1, 16, "DOWNLOAD MAPS"); break;
 			case MAIN_PLAYCUSTOM: M_PrintEx (x + 2, row + 1, 16, "PLAY CUSTOM MAP"); break;
 			case MAIN_VRSETTINGS: M_PrintEx (x + 2, row + 1, 16, "VR SETTINGS"); break;
-			case MAIN_VRADVANCED: M_PrintEx (x + 2, row + 1, 16, "ADVANCED OPTIONS"); break;
+			case MAIN_VRADVANCED: M_PrintEx (x + 2, row + 1, 16, "ADVANCED SETTINGS"); break;
 			}
 		}
 	}

@@ -2,7 +2,7 @@
 
 #include "Zancle/Container/Vector.hpp"
 
-// vr_relight.hpp -- relighting the map you are in, in the game (vr_relight.cpp; Options > Advanced Options >
+// vr_relight.hpp -- relighting the map you are in, in the game (vr_relight.cpp; Options > Advanced Settings >
 // Graphics > Relighting): ericw-tools' light run in the background on a copy of the map, with the lamps, glowing
 // textures and liquids lit as Misc/quakevr/relight_maps.py lights them, then the map reloaded where you are. Or many
 // maps one after another (an episode, a game, the Map Library's, every one: vr_relight_batch), a few side by side.
