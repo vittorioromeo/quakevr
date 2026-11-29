@@ -8175,6 +8175,9 @@ particles and small gibs on the Quest standalone preset, maybe 0.6x the usual". 
   (frame 0's tick). After: bots_dm4 5/5 interpreter + 5/5 C++, tick for tick identical over 910 ticks (and the C++ equal to
   the interpreter); combat_48 5/5 interpreter + 5/5 C++, identical over 1210 ticks (C++ equal to the interpreter too).
   The trace runs: scratch/qcleak_runs.sh (not committed).
+  After merging origin/next (and the budget fix): bots_dm4 and combat_48 each 3 interpreter + 2 C++ (normal and
+  low-impact) identical tick for tick, the same final hashes as before the merge for combat_48. embedhold_test 2/0
+  (the gated arm fields).
 - Open: qc_cpp_compare's NOISY filter (vr_posetime, mh_*) can go now (not changed: QC/ is frozen tonight, the script is
   the conversion's).
 
