@@ -227,7 +227,10 @@ void judge()
             {
                 const bool wounded = w.ownAfter >= 0;
                 const bool newlyWounded = w.ownBefore < 0 && wounded;
-                const bool rumbled = w.rumble > w.rumbleBefore + 0.01f;
+                // (his rumble: his own pain; another seat may hear a little of the hit nearest it: under a quarter of his)
+                const Seen& a = t.seen[t.actor];
+                const float actorRise = a.rumble - a.rumbleBefore;
+                const bool rumbled = actor ? actorRise > 0.01f : w.rumble - w.rumbleBefore > za::max(0.01f, 0.25f * actorRise);
                 if(actor)
                 {
                     changed = w.damageFlash > 0.f && w.kick > 0.f && wounded && (!t.sound || rumbled);

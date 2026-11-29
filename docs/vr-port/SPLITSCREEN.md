@@ -1850,5 +1850,6 @@ by some client tools and tests (the toolgun, studios, nav debug): one player's t
 New `Misc/quakevr/seat_local_test.sh` (`vr_seat_local_test <seats> [sound]`, Quake/vr/vr_seatlocal.cpp): for 2, 3 and 4
 seats, each seat in turn takes a hand knock, a buzz, a hit (damage flash, view kick, own body's wounds, pad rumble: the
 mix on SDL's dummy driver, no sound out), a sprint's speed, its torch key and a pickup flash; every other seat must stay
-unchanged. Open: with seat 2 sprinting in place, seat 1's speed FOV eases to x1.011 (its own speed 0, no slide): the one
+unchanged. Results: 2 seats 24/1, 3 seats 55/0, 4 seats 97/0. Open: with 2 seats and seat 2 sprinting in place, seat 1's speed
+FOV eases to x1.011 (its own speed 0, no slide; with 3 and 4 seats none does): the one
 failing check, source not found yet.
