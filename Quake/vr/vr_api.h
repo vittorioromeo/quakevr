@@ -879,6 +879,7 @@ qboolean M_SetSliderValue (int option, float f);		// menu.c: a bar's option set 
 qboolean M_Options_Opens (int id);						// menu.c: it opens a screen or does something (enter: M_Options_Enter)
 void M_Options_Enter (int id);							// menu.c: enter on it
 qboolean M_Options_Enabled (int id);					// menu.c: it can be changed now (not a seat 2-4's machine setting...)
+int M_Options_Cvars (int id, cvar_t **out, int max);	// menu.c (ironwailrows): the settings its row changes, its own first (0: a screen, an action)
 void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced Options) row: Back returns there
 void VR_NavJump (int state);							// a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
 void VR_NavEntered (int state, int previous);			// M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in

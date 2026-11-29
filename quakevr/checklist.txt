@@ -49,6 +49,8 @@ Flat-screen or VR: In the main menu, press Setup Bindings under the bindings pan
 Flat-screen or VR: Open Options > Keyboard, Mouse and Controller > Key Setup (and Controller), and the Locomotion page's Flat Keys button, then press Back repeatedly: each step goes one level up (the page you came from, Options, the main menu) and nothing repeats. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: in a deathmatch with a bot, turn on Debug > Show Hit Zones and walk round it. The head sphere sits on its helmet, the arm capsules lie along its drawn arms and fists, and the legs and feet sit on its drawn legs with the feet on the floor. {tags:vr,flatscreen,multiplayer} {test:mp_dm_hitzones}
 Flat-screen or VR: with Show Hit Zones on, have another player lean, crouch and lie down. His zones stay on his drawn body in every pose (trunk leaning, legs bent, laid flat on the floor), and his lying legs aren't sunk into the floor. {tags:vr,flatscreen,multiplayer} {test:mp_dm_hitzones}
+Flat-screen or VR: Options > Keyboard, Mouse and Controller: change Mouse Speed (an Ironwail row): a * appears by it and it is listed on Changed Settings; Reset This Page (press twice) puts it back to 3 and the * goes {tags:vr,flatscreen} {test:menu_ironwail}
+Flat-screen or VR: Search "sensitivity" or "Field Of View": the Ironwail row is found and opening it lands on its row; the page's filter box finds it too {tags:vr,flatscreen} {test:menu_ironwail}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

@@ -9733,6 +9733,34 @@ His words: they "rightfully do not seem to reuse the super shotgun and thunderbo
 - **Why the notes misled:** the weapons.txt comments said "these are the super shotgun's values". They were copied once as a first fit. 52 equals 2 in 75 keys (all hotspots), differs in 19 (att1_ok att2_*, fx_gfx_mask, mnt_*, muzzle_*, wpntxt_*); 53 equals 7 in 105, differs in 17. Notes rewritten (weapons.txt 52/53, DWELL.md 9.6, vr_adweapons.cpp recipes).
 - **Test:** console `vr_dwell_slots_check` (vr_adweapons.cpp) changes every numeric key of 52 and reads 2 (and back, and for 53/7): 1576 passed, 0 failed; wired into dwell_weapons_test.sh.
 - **Not changed (weaponident's):** pickup-identity fallbacks: QC vr_weaponinst.qc `WeaponInst_Owned` / `WeaponInst_OwnedSync` (client.qc:222 and 2550; vr_attach.qc:171; vr_magholster.qc:179) turn a plain lightning gun or super shotgun record into the owned Lance/Rotary variant by WID.
+
+## ironwailrows: Ironwail's own options on the VR pages behave like our rows: changed mark, Reset This Page, Changed Settings, Search and the filter by cvar (branch agent/ironwailrows, 2026-11-30)
+
+His words: changes to Ironwail settings in the menus "do not seem to be detected and do not participate in the reset this
+page system"; they should be searchable and behave like our own options.
+
+- **What changed:** the Ironwail rows on our pages (Item::Classic: Mouse Speed, Invert Mouse, Field Of View, View Bob,
+  Recoil, Menu and HUD Scale, Menu Mouse, HUD Layout, the Quake Renderer rows, External Music...) now report the settings
+  they change. menu.c `M_Options_Cvars(id, out, max)` (table `M_Options_CvarNames`, mirroring M_AdjustSliders) gives each
+  option's cvars, its own first; `classic()` (vr_menu.cpp) puts that first one in `item.cvar`, so every path keyed on a
+  row's cvar works unchanged: the `*` mark, Changed Settings, Search by the cvar's name and its jump to the row, the filter
+  panel's cvar match, the help's server-rule line. Rows that set several cvars (Menu and HUD Scale: 4; Menu Mouse, View
+  Bob, Animations, Transparency, Angle Limits: 2; Always Run: 3) go through `rowCvars` / `rowChanged` / `resetRow`
+  (vr_menu.cpp, declared in vr_menu_internal.hpp): marked when any of them differs from its default, all of them reset.
+- **Reset:** Reset This Page sets each changed cvar to its `default_string` (vr_defaults.cfg's where it sets one; a remote
+  server's rule kept). Reset All to Defaults now also resets the Ironwail rows shown on the VR Settings pages (all their
+  cvars), as it already did for Gamma, Contrast and the volumes (our own rows).
+- **Non-cvar rows** (Resolution and Display Mode, Key Setup, Controller, Controller Bindings, Console, Reset Controls and
+  Every Setting) have no cvar: no mark, untouched by the resets; their help already says what each opens or does.
+- **Test:** `vr_menu_ironwail_test` (Debug > Tests; vr_menu_instances.inc), `bash Misc/quakevr/menu_ironwail_test.sh <agent>`
+  (`shot` as a 2nd argument: Mouse Speed changed on Keyboard, Mouse and Controller, a screenshot): Mouse Speed, Field Of
+  View, Menu Mouse (2 cvars), View Bob (2) and Animations (2): unmarked at their defaults, one step right marks the row and
+  lists it on Changed Settings, Reset This Page (twice) puts every cvar back, Search finds it by label and by cvar name and
+  opens its row, the filter panel (label, cvar name) keeps it; Display's link has no cvar. 61 passed, 0 failed. Also run:
+  vr_menu_filter_test 23/0, vr_menu_search_filter_test 11/0, menu_changed_test 4/0, pagereset_test 14/0,
+  settings_page_test 23/0, vr_menu_path_check maps/vrcalibration.map 0 missing.
+- **Open:** Ironwail's own screens (Display: resolution/vsync/FPS limit; Controller: the GPAD_OPT_* rows) are still
+  Ironwail's menus, not our pages; their settings can be found by Search only where a row of ours has them.
 ## backloop: Back from Key Setup, Controller and Controller Bindings walks down one stack and never loops (branch agent/backloop, 2026-11-30)
 
 His report (2026-11-30): Back in Key Setup opened from the main menu's bindings panel (Setup Bindings) went to Options,

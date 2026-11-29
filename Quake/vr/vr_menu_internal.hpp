@@ -906,6 +906,10 @@ void weightPageShown(PageRef build);
 // slot rebuilt (a hotspot's type...). archive/ROUND25.md, "Reset This Page and changes on the weapon and prop pages".
 [[nodiscard]] bool slotValue(const cvar_t& var);
 [[nodiscard]] bool changedSetting(const cvar_t& var); // (vr_menu.cpp: a * by its label)
+inline constexpr int rowCvarsMax = 4; // (the most settings one row changes: Ironwail's Menu and HUD Scale)
+[[nodiscard]] int rowCvars(const Item& item, cvar_t* (&out)[rowCvarsMax]); // (vr_menu.cpp: the settings a row changes)
+[[nodiscard]] bool rowChanged(const Item& item); // (one of them changed: the row's * mark, Reset This Page's)
+int resetRow(const Item& item); // (its changed settings back to their defaults: the count)
 void listSlotChanges(za::Vector<Item>& list, za::Vector<const cvar_t*>& seen);
 void slotPageReset(PageRef build);
 void pinSlotPages(int weaponSlot); // (menu_vr pageresettest: the weapon pages built for that slot; -1: the hands' again)
