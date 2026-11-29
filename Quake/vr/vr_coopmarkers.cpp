@@ -14,6 +14,7 @@
 #include "vr_tunables.hpp"
 #include "vr_units.hpp"
 
+#include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Asin.hpp"

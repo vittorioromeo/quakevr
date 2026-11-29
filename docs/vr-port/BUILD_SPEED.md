@@ -296,3 +296,68 @@ What was checked without one:
 Switches: `QvrQcCppKeepTimes` and `QvrQcCppUnity` are MSBuild properties, so `/p:` or the environment: e.g.
 `QvrQcCppUnity=32 QvrQcCppKeepTimes=1 bash <kit>/build.sh <tree>`. Pitfall seen: `-t:Rebuild` with
 `/p:QvrSkipQcCompile=1` deletes `quakevr/progs.dat` (its tracking log names it an output) and does not make it again.
+
+## Defaults, explicit project lists, sccache (branch agent/buildspeed2, 2026-11-30)
+
+His answers (2026-11-30): keep-times on, unity 32 on after a full compare, sccache tried from a portable copy.
+
+### What is on by default now
+
+- **`QvrQcCppKeepTimes` 1** (ironwail.vcxproj; `/p:QvrQcCppKeepTimes=0` turns it off; the kit's build.sh passes 1 for
+  older trees too). Android doesn't run the passes (it compiles the PC build's build/qccpp), so nothing to do there.
+- **`QvrQcCppUnity` 32** (ironwail.vcxproj; `/p:QvrQcCppUnity=0`: the ~820 files one by one). Checked on the unity
+  build: qc_cpp_compare 6/0 (all 6 scenes, state hashes; `--no-profile`, the counts differ by design since QC_TO_CPP
+  step 1.6) and the whole qc_convert suite in both modes (UNITY_SUITE_RESULT).
+- **Android: `QVR_QC_CPP_UNITY` ON** (vr.cmake; `QVR_QC_CPP_UNITY=0 Android/build_native.sh` turns it off): the PC
+  build's qcu_sources.txt, used only when it is at least as new as qc_sources.txt (a PC build with unity off leaves the
+  unity files stale). ANDROID_RESULT
+
+### Explicit file lists in the Visual Studio projects (no wildcards)
+
+VS 2026 warned "Wildcards in project items are not supported in VC projects" for ironwail (quakevr.props' `*.cpp`,
+`*.h`, Box3D, mimalloc headers) and for zancle, mimalloc, recast, rnnoise and opus. Every such item is now an explicit
+list written by **`Misc/quakevr/gen_vcxproj_items.py`**: the item keeps its wildcards in its Label
+(`<ClCompile Label="qvr-items: ..\..\Quake\vr\*.cpp => VR" Include="...">`), the script fills Include (or Update)
+and, for ironwail, the Solution Explorer folders in ironwail.vcxproj.filters (VR, VR\box3d, VR\mimalloc: the 1,000-odd
+VR files are no longer loose at the project's root). The QC inputs (QvrQcSource) are listed by a target now.
+
+Adding or removing a file stays free: each project has a generated check (`QvrItemsCheck`, before ClCompile, MSBuild
+only, no process) that compares the wildcards with the lists; on a difference it runs the script and stops with
+"QVR-ITEMS: ... build again" (Visual Studio reloads the project; the kit's build.sh builds again by itself, once). A
+file added with Visual Studio's "Add > New Item" (a plain item in ironwail.vcxproj) is moved into the list, where it
+gets the folder's options (C++23, the PCH...). `python Misc/quakevr/gen_vcxproj_items.py --check` reports without
+writing. `/p:QvrItemsCheck=0` skips the check. To add a folder: a new item with a `qvr-items:` Label, then run the
+script.
+
+### sccache (opt-in: `QVR_SCCACHE=1 bash <kit>/build.sh <tree>`)
+
+Setup (done once, nothing installed): sccache 0.19.0 (mozilla/sccache's official release, 2026-10-24: the newest one
+older than two weeks), `sccache-v0.19.0-x86_64-pc-windows-msvc.zip`, SHA-256 `28be8c61...cbeac1` checked against the
+release's .sha256 file and GitHub's digest, unpacked in `C:\OHWorkspace\tools\sccache\`; `tools\sccache\masq\clang-cl.exe`
+is a copy of sccache.exe (its masquerade mode: it runs the real clang-cl found on the toolset's PATH).
+- **The projects** (`Windows/VisualStudio/quakevr.cache.props`, imported by all 7): `/p:QvrSccache=<masq folder>` sets
+  `CLToolPath` to it, one clang-cl per file (`MultiProcessorCompilation`: the ClangCL toolset otherwise compiles a
+  library's files in one call, which sccache can't cache) and the flags that make an object independent of the tree's
+  path: `/clang:-ffile-prefix-map=<tree>=.`, `/clang:-fdebug-compilation-dir=.`, `/clang:-gno-codeview-command-line`,
+  `/Brepro`. Without the property (Visual Studio, his checkout) nothing changes.
+- **The kit's build.sh** with `QVR_SCCACHE=1`: the cache in `F:\sccache\cache` (40 GB cap; `QVR_SCCACHE_DIR` for another),
+  one server per tree (port 4300 + a hash of the tree's name; `SCCACHE_BASEDIRS` = the tree, so another tree's
+  compiles hash the same), started from the tools folder (not inside the tree), ending 5 minutes after its last
+  compile; and `/p:QvrNoPch=1` (sccache passes every `/Yu` compile through uncached; with the cache the no-PCH objects
+  go to `nopch\`, the exe stays where run.sh looks). Without sccache.exe, or in a tree without quakevr.cache.props:
+  the plain build.
+- **Android**: `QVR_SCCACHE=<sccache.exe> Android/build_native.sh` (CMake's compiler launcher; Ninja's depfiles keep
+  incremental builds right there); the server's settings from the environment (`SCCACHE_DIR`, `SCCACHE_BASEDIRS`=the
+  tree). Not measured.
+
+Measured (SCCACHE_TABLE)
+
+**Why it is not the default: MSBuild's file tracker.** MSBuild decides what to recompile from tracking logs that
+FileTracker writes by watching the compiler's own file reads. With sccache the reads happen in its server, which the
+tracker doesn't watch: the logs name no header, so MSBuild treats every file compiled through the cache as out of
+date on every build (checked on recast: a no-op build sent all 17 files to the cache again). It is never wrong (no
+stale object), but every no-op or one-file build costs every file's cache lookup (a client process and a preprocessor
+run each). The ClangCL toolset has no other dependency source (cl.exe's `/sourceDependencies` path isn't wired for
+clang-cl). Fixes, none done: tracking logs written from clang's own dependency output (clang-scan-deps over
+compile_commands.json, one process) after a cached build; or ccache instead (no server: its preprocessor and compiler
+runs are children the tracker follows; needs his approval for the download).
