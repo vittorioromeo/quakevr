@@ -6303,6 +6303,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Options > Deb
 |2|Debug - Tools|Preset Row Cycle Test|Advanced Options > Debug > Tools > Preset Row Cycle Test
 |2|Debug - Tools|Floating Keyboard Test|Advanced Options > Debug > Tools > Floating Keyboard Test
 |2|Debug - Tools|Reset Keyboard Place|Advanced Options > Debug > Tools > Reset Keyboard Place
+|2|Debug - Tools|Filter Panel Test|Advanced Options > Debug > Tools > Filter Panel Test
 |2|Debug - Tools|Search Filter Test|Advanced Options > Debug > Tools > Search Filter Test
 |2|Debug - Tools|Main Menu, Corner and Scrollbar Test|Advanced Options > Debug > Tools > Main Menu, Corner and Scrollbar Test
 |2|Debug - Tools|Menu Layout Test|Advanced Options > Debug > Tools > Menu Layout Test
