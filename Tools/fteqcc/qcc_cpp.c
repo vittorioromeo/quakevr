@@ -978,6 +978,7 @@ typedef struct
 	int f[24], g[8];
 } frrs_t; // a read set: frame slots, global slots (or all of either), edict memory
 static unsigned char *fr_foldv; // per statement: folded into a later one
+static int *fr_loopn;			// per statement: the size of the loop it heads (0: none)
 static frrs_t *fr_rs;			 // per var: the pending fold's read set
 static unsigned char *fr_pendon; // per var: a folded write waits for its read (analysis)
 static cgbuf_t *fr_pend;		 // per var: the folded expression (emission)
@@ -2042,11 +2043,20 @@ static void fr_decls (cgbuf_t *out)
 	free (pl.p);
 }
 
+// The length of the straight-line block from statement s (to a jump, call or return, or the next label).
+static int cg_blocklen (int s, int end, const unsigned char *label)
+{
+	int e = s + 1;
+	while (e < end && !(label[e] & CG_TARGET) && !cg_endsblock ((int)cg_st[e - 1].op))
+		e++;
+	return e - s;
+}
+
 // ---- one function ----
 static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char *label)
 {
 	cgbuf_t body = {0};
-	int s, lastline = -1, blockstart;
+	int s, lastline = -1, blockstart, nlive;
 	const QCC_function_t *f = &functions[fn];
 	const char *fname = f->filen ? f->filen : "";
 
@@ -2113,6 +2123,27 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 		fr_folds (first, end, label);
 	fr_nfunc++;
 	fr_nfallback += !fr_on;
+	// the live statements (a call's count) and each loop's size at its header (the jump back's source - header + 1)
+	nlive = 0;
+	for (s = first; s < end; s++)
+		fr_loopn[s] = 0;
+	for (s = first; s < end; s++)
+	{
+		const int op = (int)cg_st[s].op;
+		int t;
+		if (!(label[s] & CG_LIVE))
+			continue;
+		nlive++;
+		t = op == 49 || op == 50 ? s + (int)cg_st[s].b : op == 61 ? s + (int)cg_st[s].a : s + 1;
+		if (t <= s && t >= first)
+			fr_loopn[t] = 1;
+	}
+	for (s = first; s < end; s++) // (each loop header's count: its block)
+		if (fr_loopn[s])
+			fr_loopn[s] = cg_blocklen (s, end, label);
+	nlive = cg_blocklen (first, end, label);
+	if (fr_on)
+		cb_printf (&body, "\tQCPP_COUNT(%d, %d);\n", nlive, first);
 	cg_loadsrc (fname);
 	blockstart = 1;
 	for (s = first; s < end; s++)
@@ -2134,6 +2165,14 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 		{
 			cb_printf (&body, "s%d:\n", s);
 			blockstart = 1;
+		}
+		if (fr_on)
+		{
+			// step 1.5: one count a call (the function's statements) and one a loop iteration (the loop's), the
+			// runaway limit checked there; `profile`, thinkcost() and instr_total read these counts
+			if (fr_loopn[s])
+				cb_printf (&body, "\tQCPP_COUNT(%d, %d);\n", fr_loopn[s], s);
+			blockstart = 0;
 		}
 		if (blockstart)
 		{
@@ -2288,6 +2327,7 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 	}
 	fr_epoch = fr_nfunc = fr_nfallback = fr_ninit = fr_nfolded = 0;
 	fr_foldv = (unsigned char *)calloc (numstatements + 1, 1);
+	fr_loopn = (int *)calloc (numstatements + 1, sizeof (int));
 	mem_build ();
 
 	// qc_funcs.h: every function
