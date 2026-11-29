@@ -4034,7 +4034,7 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         const float look = za::fmax(restMost * 4.f, 20.f * cm); // (how far the mesh is looked for)
         const grip::HandFrame frame = grip::handFrame(hand, hand == HAND_OFF, true);
         const glm::vec3 restPoint = tug ? frame.channelPoint : frame.palm; // (the hand's frame)
-        if(h.shape && !e.laid) // (laid on it already: layOnSurface)
+        if(h.shape)
         {
             const glm::mat3 R = glm::mat3_cast(turn * controller);
             const glm::vec3 point = pos + offset + R * restPoint;
@@ -4048,10 +4048,11 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
                 e.gapBefore = in ? -d : d;
                 const float by = in ? d - depth : d + depth;
                 // (Off the palm's side of the hand, behind its back: not slid through the hand. A tug's weapon: where the
-                // hand took hold of it, the fingers round it. A dragged prop: the hand is on it wherever it took hold.)
+                // hand took hold of it, the fingers round it. A dragged prop: the hand is on it wherever it took hold. Laid
+                // on it already, flat play's hand: layOnSurface, not slid again.)
                 const glm::vec3 n = R * frame.palmNormal;
                 const bool facing = tug || h.drag || in || glm::dot(at - point, n) > 0.f;
-                restWant = restMost > 0.f && facing ? (at - point) / d * za::clamp(by, -restMost, restMost) : glm::vec3{0.f};
+                restWant = restMost > 0.f && facing && !e.laid ? (at - point) / d * za::clamp(by, -restMost, restMost) : glm::vec3{0.f};
             }
         }
         e.rest += (restWant - e.rest) * (1.f - za::exp(-dt / 0.06f));
