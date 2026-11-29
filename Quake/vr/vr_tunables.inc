@@ -2651,6 +2651,9 @@ QVR_TUNABLE(vr_flat_lean_speed, "0.6") // the lean: his move keys' speed at a fu
 QVR_TUNABLE(vr_flat_lean_margin, "6") // the lean: units the eye and the weapon keep off a wall at its side (the lean stops shorter)
 QVR_TUNABLE(vr_flat_lean_prone_angle, "8") // the lean lying down: degrees the view and the held weapon roll at a full lean, the lying body rolling with them in place (0..35)
 QVR_TUNABLE(vr_flat_lean_prone_dist, "3") // the lean lying down: how far the eye moves sideways at a full lean (units, 0..30)
+QVR_TUNABLE(vr_flat_lean_crouch_angle, "14") // the lean crouched: degrees the view and the held weapon roll at a full lean in a full crouch (0..35; upright keeps vr_flat_lean_angle)
+QVR_TUNABLE(vr_flat_lean_crouch_dist, "12") // the lean crouched (crouchlean, his note 2026-11-30: the crouched lean far too extreme): how far the eye moves sideways at a full lean in a full crouch (units, 0..30; blended in by how far down the crouch is: upright keeps vr_flat_lean_dist)
+QVR_TUNABLE(vr_body_crouch_lean_most, "30") // the drawn body crouched (every body: flat, headset, another player's): the most the trunk tilts sideways into a lean in a full crouch (degrees, 5..90; less crouched, more, upright no limit: the short crouched trunk turned all of a lean's reach and lay flat; the hips take the rest)
 QVR_TUNABLE(vr_flat_lean_hit, "1") // the lean: shots and missiles hit the leant upper body (two boxes from the hips to the head), out of his box; his box against the world stays as it was. 0: his box only
 
 // Flatscreen > Looks

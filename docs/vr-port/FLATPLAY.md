@@ -420,7 +420,10 @@ stood against it started inside it and the lean got nothing: the view rolled, th
 guns): upright, full left and full right, each gun's pose and drawn hand within 1 unit of the upright one moved
 rigidly as above, firing, its shot within 0.05 degrees of the crosshair's point; then 17 units off the nearer side wall,
 leant into it and away, no gun stopped that fires upright there. Standing, crouched and
-lying down; lying down it is smaller, `vr_flat_lean_prone_dist` (3) and `vr_flat_lean_prone_angle` (8 degrees, by
+lying down; crouched it is smaller, `vr_flat_lean_crouch_dist` (12) and `vr_flat_lean_crouch_angle` (14 degrees, by how
+far down the crouch is; upright exactly the standing ones), and every crouched body's trunk tilts sideways at most
+`vr_body_crouch_lean_most` (30 degrees in a full crouch, the hips taking the rest: `solveTorso`; crouchlean,
+`vr_flatcrouchlean_test`); lying down it is smaller, `vr_flat_lean_prone_dist` (3) and `vr_flat_lean_prone_angle` (8 degrees, by
 how far down he is), and the lying trunk rolls in place with the view (`flatmove::proneLeanRoll`, applied by
 `bodyLeanRollTurn` in `vr_avatar_pitch.cpp`, after the lying pose's own turn). Not sliding, swimming or dead (it
 straightens). Walking leant is `vr_flat_lean_speed` (0.6) of the speed (`VR_FlatMoveScale`,

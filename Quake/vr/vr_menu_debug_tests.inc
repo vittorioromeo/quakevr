@@ -919,6 +919,14 @@ za::Vector<Item> pageDebugTests()
                   "on the floor, straight legs, the gear with its bones), gets up, slides twice (no stance turn or bob, straight "
                   "legs, the scrape, the legs the slide's way with the view turned). In a headset game: vr_body_lie_test vr "
                   "(the mock's head lowered). Lines and a verdict (body_lie_test)."),
+        command("Crouched Lean Test", "vr_flatcrouchlean_test")
+            .help("vr_flatcrouchlean_test [shot] (-flatscreenmode, standing still on open floor): upright and crouched, straight "
+                  "and at a full lean right: the eye's move, the view's roll and the trunk's sideways tilt; crouched no more than "
+                  "upright (vr_flat_lean_crouch_*, vr_body_crouch_lean_most). Lines and a verdict (flatcrouchlean)."),
+        command("Crouched Sights Arms Test", "vr_flatcrouchads_test")
+            .help("vr_flatcrouchads_test [seat] [shot] (-flatscreenmode, a two-handed gun held): on the sights upright, then "
+                  "crouched: each arm's elbow bend, height over the shoulder and upper arm angle, natural and crouched as upright. "
+                  "\"seat\": seat 2's player (seat_join first) as seat 1 sees him. Lines and a verdict (flatcrouchads)."),
         command("Lying Body Report", "vr_body_lie_report")
             .help("vr_body_lie_report (run it twice: the first arms it): the body's joints over the real floor, the knees' "
                   "bend, each holster and pouch from its bone and from the eye (body_lie: lines)."),
