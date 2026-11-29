@@ -1408,6 +1408,7 @@ vector vr_agp_elr;   // the elbows' poles (its body's space; their length the sh
 vector vr_agp_ell;
 vector vr_agp_shpole; // the shielding elbow's pole (its body's space; its length the share): VR_AGP_Shield's, laid on vr_agp_ell
 vector vr_agp_shturn; // the shielding bare hand's turn (a rotation vector, degrees, its body's space): VR_AGP_Shield's, sent in the off-hand block
+float vr_agp_shstretch; // the dazzle's own IK stretch (dazzle.txt stretch x the shield's share): VR_AGP_Shield's, added to vr_agk_stretch when sent
 vector VR_AGP_WAIST = '-4.7 0.9 4.8'; // the grunt's waist (its rig's pelvis's end: the chest's turn's pivot)
 
 // The shares at `g`'s attack's time now (its strike's parameter as its pose's: a swing's smoothed, a punch's not).
@@ -2866,6 +2867,8 @@ void(entity g, entity p) VR_AGP_PoseQC =
     vr_agk_on = FALSE; // (another's blow, later, unmoved)
     vector shturn = vr_agp_shturn;
     vr_agp_shturn = '0 0 0'; // (VR_AGP_Shield's, this pose's only)
+    float shstretch = vr_agp_shstretch;
+    vr_agp_shstretch = 0;
     if(vr_agp_quiet)
     {
         return;
@@ -2900,7 +2903,10 @@ void(entity g, entity p) VR_AGP_PoseQC =
         offFl = offFl | 8;
     }
     // (the IK stretch of its kind and class, over 1: in the block too, 16 [byte: (factor - 1) x 500])
-    float stretchB = rint(min(255, max(0, (vr_agk_stretch - 1) * 500)));
+    // (the dazzle shield's own on top, VR_AGP_Shield's: the sum at most x1.5, agpose::stretchMost, never below its own)
+    float stf = max(1, vr_agk_stretch);
+    stf = min(stf + shstretch, max(stf, 1.5));
+    float stretchB = rint(min(255, max(0, (stf - 1) * 500)));
     if(stretchB > 0 && !reaching)
     {
         offFl = offFl | 16;

@@ -7552,6 +7552,32 @@ different when I close the animation studio"); reloadstudio4's open items. His r
   the attach, not the pouch (constant), not the gun (0.4 u). Midway place is therefore still not checked by the test.
   (c) Super nailgun eject key end 0.66 u: not looked at. (d) No new frame strips.
 
+## dazzlestudio3: a dazzle-only IK stretch; the Dazzle Studio's subject's weapon picked (branch agent/dazzlestudio3, 2026-11-29)
+
+His words 2026-11-29: IK stretch for the dazzle pose alone, on top of the existing one ("move some poses a bit beyond what
+the current IK offers"); change the subject's wielded weapon (poses that suit one weapon and not another). Follows
+"dazzlestudio2".
+- **Dazzle IK stretch**: new dazzle.txt field `stretch` per kind and set (0 .. 0.5; `Tweak::stretch`, `dazzletweak` field 7).
+  QC `VR_AGP_Shield` puts it times the shield's share in the new global `vr_agp_shstretch`; `VR_AGP_Pose`'s end (and the
+  native agpose's, vr_builtins_agpose.inc) adds it to `vr_agk_stretch` (its kind and class's, the tug's) before the
+  off-hand block's stretch byte: the sum at most x1.5 (agpose::stretchMost; never below its own). Nothing new on the wire:
+  the existing stretch byte (16), so MP clients draw it. 0 (the default, his file has none) = as before. Studio row
+  "Dazzle IK Stretch (this set, the shield only)": Extra slider, the shielding total shown beside it.
+- **Subject's weapon** (studio only, nothing saved changes): cvars `vr_dazzlestudio_weapon` (the right hand's armed
+  humanoid "weapon" code: 0 its own / a revolver for two, -1 fists), `_weapon2` (two weapons: the left; 0 the same as
+  the right), `_bayonet`. The rows Weapon (or Right Weapon / Left Weapon) with < > arrows and a Bayonet tick (one weapon;
+  "(none fits this weapon)" when it can't). The lists come from QC `VR_DazzleStudio_WeaponName(kind, code, with)` (codes
+  1..31 and AD's 101..120: VR_AG_Decode, the row's classes, VR_AG_Pairable / VR_AG_Pairs for two weapons, so the dual
+  set only offers pairs and stays the dual set). A change puts the subject back holding it (as a kind change does);
+  `VR_DazzleStudio_Bayonet` fits or removes the bayonet (also a spawn's chance bayonet). A pick the kind/set can't hold
+  falls back to the default.
+- **Test** `vr_dazzlestudio test` (flat): 36/0 (was 25), also with `vr_agpose_native 0; vr_agposesend 0`: dazzle stretch
+  +0.08 on the grunt's x1.37: x1.450 sent; +0.45: clamped x1.500; saved and read back; two nail pistols (dual set kept),
+  the dual list has the revolver and not the rocket launcher; a nail pistol and a revolver; a super shotgun with a
+  bayonet asked for (as the studio reports); fists; its own shotgun with a bayonet; the data's revision unchanged by all
+  of it. New QC `VR_DazzleStudio_Held` (its test).
+- **Open**: `vr_agrunt_test 232` is 19/4 with the shipped dazzle.txt (his promoted tweaks move the hands from where the
+  test expects them; 23/0 with an empty dazzle file, so not this branch's): the test should run on zero tweaks.
 ## adrigs: AD's death guard and crossbow knight in the Rig Studio: one hand frame per hand, the death guard's pump grip, the Grips tab's Second Grip (branch agent/adrigs, 2026-11-29)
 
 His words (2026-11-29): tweaks on one AD knight's rig didn't give the same pose on the other; the death guard's off hand

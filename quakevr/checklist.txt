@@ -66,8 +66,8 @@ Flat-screen: kill a grunt, stand or crouch right next to its ragdoll and put the
 Flat-screen or VR: AD's death guard and crossbow knight holding the same gun hold it the same way in each hand (the crossbow knight's right hand now holds as the death guard's, the death guard's left as the crossbow knight's); look at the second row, the death guard and crossbow knight with shotguns: same hold, off hand on the pump. {test:adrigs_twohand}
 Flat-screen or VR: every armed kind with a two-handed gun puts its off hand on the pump or fore-end, wrist straight, not cupping the handle (the regular knight still lets go: known); the death guard's left hand now takes it. {test:adrigs_twohand}
 Flat-screen or VR: in the Rig Studio's Grips tab, with a death guard holding a shotgun, Second Grip with Every Weapon checked: the Place and Angles sliders now move its off hand on the pump (and the crossbow knight's the same). {test:adrigs_twohand}
-[ ] Splitscreen: player 2's Start opens the game's own menu in player 2's tile, driven by player 2's pad; Options > VR Settings > Player Appearance changes player 2 only; Display/Sound/Mouse rows greyed; Quit asks to leave the seat; player 1's Escape does nothing meanwhile {test:split_coop}
-[ ] Splitscreen: VR Settings > Colours > Player Effects Hue from player 2's menu: player 2's visor glow, laser crosshair, weapon screens and sights take it, player 1's keep his (and after a restart) {test:split_coop}
+Flat-screen: splitscreen, player 2's Start opens the game's own menu in player 2's tile, driven by player 2's pad; Options > VR Settings > Player Appearance changes player 2 only; Display/Sound/Mouse rows greyed; Quit asks to leave the seat; player 1's Escape does nothing meanwhile {test:split_coop}
+Flat-screen: splitscreen, VR Settings > Colours > Player Effects Hue from player 2's menu: player 2's visor glow, laser crosshair, weapon screens and sights take it, player 1's keep his (and after a restart) {test:split_coop}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -190,6 +190,8 @@ Flat-screen or VR: shove an elite armed grunt and an ordinary one: the elite ste
 Flat-screen or VR: in co-op, an elite the host makes (vr_attr_set elite 1) shows its dark gold dye on the other player's screen too. {test:mp_coop_bot}
 ## Lifts
 Coop with a bot teammate by e1m1's first lift: ride the lift up and leave the bot below; it never stands under the raised lift, it waits at the edge and boards when the lift comes down. {test:mp_coop_shaft}
+Flat-screen: in the Dazzle Studio drag the Dazzle IK Stretch Extra slider (under IK Stretch) and move the Hand offset past the arm's reach: the shielding arm now stretches to the hand; the "shielding x" figure never passes x1.50; Save, close, reopen: the extra is still there, and the kind's other poses (aim, swings) are unchanged {test:dazzlestudio}
+Flat-screen: in the Dazzle Studio step through the Weapon list with its arrows (fists, pistols, shotguns, rocket launcher, melee weapons) and tick Bayonet on a gun: the subject is put back holding each one at once, the bayonet appears on guns it fits, and the pose sliders keep their values; in Two Weapons pick a Right Weapon and a Left Weapon: only weapons that pair are offered {test:dazzlestudio}
 
 [7. Armoured beasts]
 ## Armour on the body
