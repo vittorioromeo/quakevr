@@ -9718,4 +9718,29 @@ page system"; they should be searchable and behave like our own options.
   settings_page_test 23/0, vr_menu_path_check maps/vrcalibration.map 0 missing.
 - **Open:** Ironwail's own screens (Display: resolution/vsync/FPS limit; Controller: the GPAD_OPT_* rows) are still
   Ironwail's menus, not our pages; their settings can be found by Search only where a row of ours has them.
+## backloop: Back from Key Setup, Controller and Controller Bindings walks down one stack and never loops (branch agent/backloop, 2026-11-30)
+
+His report (2026-11-30): Back in Key Setup opened from the main menu's bindings panel (Setup Bindings) went to Options,
+whose Back went to Key Setup again. Cause: with no remembered page (optfix's `rememberScreenReturn` was only called from
+the VR pages' own rows), Key Setup's Back (M_Menu_Options_f -> VR_Menu_Open) opened Options "from" Key Setup
+(openFromAnywhere -> navEnterFrom(m_keys)), so Options' Back led back into it. The same happened for the Locomotion
+page's Flat Keys button and for any screen opened from the game (menu_keys).
+
+- One explicit stack: the VR pages' NavStack now also holds the screens. `VR_ScreenOpened(state)` (vr_menu.cpp), called
+  by every screen as it opens (menu.c M_Menu_Keys_f, M_Options_Init for Controller / Display / Graphics / Interface /
+  Game, M_Menu_Calibration_f; vr_bindsetup.cpp open), pushes the screen above what it was opened from (the page shown
+  and its stack, another menu such as the main menu, or another screen); opened from the game: a stack of its own.
+  By Back into a screen (leaveTo, or a screen's Back to its parent screen) the stack is kept. navPush drops what is
+  above an entry already on the stack, so no place is ever on it twice.
+- A screen's Back (VR_Menu_Open while a screen is shown) pops it and goes to what is under it: a page (with the stack
+  under it), the main menu, or another screen. Nothing under it (opened from the game or the console): Options with a
+  fresh stack, whose Back is the main menu. `rememberScreenReturn` and the single remembered page are gone.
+- Chains now (flat and VR): main menu Setup Bindings > Key Setup > main menu; Options > Keyboard, Mouse and Controller >
+  Key Setup / Controller > that page > Options > main menu; Calibration > Controller > ...; Locomotion > Flat Keys >
+  Locomotion > ... > main menu; menu_keys from the game > Options > main menu; a corner jump out of Key Setup to a page:
+  page > Key Setup > main menu.
+- Test: `menu_vr backlooptest` (Misc/quakevr/menu_backloop_test.sh, flat and the mock headset): ten entry points, Back
+  by Escape and the pad's B in turn, each must reach the main menu (or close) within 8 presses, nothing twice, and the
+  first Back must land where the screen was opened from; the scenarios run back to back so a stale return would show.
+  34 passed, 0 failed in both modes. The on-screen Back buttons go through the same key handlers (goBack / M_Keydown).
 - Follow-up (coordinator, from menusearch): in the headset the keyboard now shows only with the drop-down console, a page with a text field or another VR page (m_vr), not on Quake's own menus: on the main menu it caught the laser meant for the corner's RESET at vr_menu_scale 0.4 (menu_flat_panel_test 30/1, now 31/0).
