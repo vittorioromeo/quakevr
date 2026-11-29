@@ -207,7 +207,10 @@ def main():
         if not os.path.isfile(path):
             verdict, why, secs = "FAIL", "no such script", 0.0
         else:
-            code, text, secs = run(argv, log_path, timeout, dict(qvrtest.lane_env(lane), KIT=KIT))
+            # (one lane: the caller's, QVR_LANE; the kit's run_baseline.py runs each test in a lane of its own, and
+            # until suitespeed, 2026-11-30, every one of them went to lane 0 here and queued on its agent lock)
+            code, text, secs = run(argv, log_path, timeout,
+                                   dict(qvrtest.lane_env(lane if jobs > 1 else qvrtest.lane()), KIT=KIT))
             fails = FAIL_LINE.findall(text)
             if code is None:
                 verdict, why = "FAIL", f"timeout ({timeout} s)"
