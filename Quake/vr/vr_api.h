@@ -875,6 +875,7 @@ int M_Options_IdOf (const char *id);					// menu.c (menumerge): Ironwail's optio
 const char *M_Options_Name (int id);					// menu.c: its label in Ironwail's Options
 int M_Options_Value (int id, char *buf, int size, float *frac);	// menu.c: its value as drawn: 0 text, 1 bar (*frac), 2 switch
 void M_Options_Adjust (int id, int dir);				// menu.c: left (-1) or right (+1) on it
+qboolean M_SetSliderValue (int option, float f);		// menu.c: a bar's option set from where on the bar (0..1): the mouse's drag
 qboolean M_Options_Opens (int id);						// menu.c: it opens a screen or does something (enter: M_Options_Enter)
 void M_Options_Enter (int id);							// menu.c: enter on it
 qboolean M_Options_Enabled (int id);					// menu.c: it can be changed now (not a seat 2-4's machine setting...)

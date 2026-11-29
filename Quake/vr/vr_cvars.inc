@@ -1328,6 +1328,7 @@ QVR_CVAR(vr_handedness, "0", CVAR_NONE)              // Body and Display's Hande
 // of pitch (up), yaw (inward) and roll (vr_handcal_x/y/z/roll with vr_handcal_off_mirror 1, vr_gunangle/vr_gunyaw and
 // vr_offhandpitch/vr_offhandyaw, each its default plus this; the off hand's yaw the other way).
 QVR_CVAR(vr_menu_turning, "0", CVAR_NONE)
+QVR_CVAR(vr_menu_flat_crosshair, "0", CVAR_NONE)  // Options > HUD's Crosshair on the flat screen (optfix): 0 Visor (vr_flat_xhair 1), 1 Classic (vr_flat_xhair 0, crosshair 1), 2 Off (both 0); a menu wrapper, never saved
 QVR_CVAR(vr_menu_move_towards, "1", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_x, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_y, "0", CVAR_NONE)

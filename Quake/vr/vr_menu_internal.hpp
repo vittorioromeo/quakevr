@@ -535,6 +535,8 @@ void calibrateHeight();
 [[nodiscard]] Item classSlider(const char* label, cvar_t& cvar, float from, float max, float step, const char* format);
 [[nodiscard]] Item command(const char* label, const char* text);
 [[nodiscard]] Item classic(const char* id, const char* label = nullptr); // Ironwail's option "OPT_..." (menumerge)
+[[nodiscard]] Item keyRow(const char* label, cvar_t& cvar); // a key's bind name in a string cvar
+[[nodiscard]] Item byMode(Item vr, Item flat, const char* label = nullptr); // one row, the active mode's setting (optfix)
 [[nodiscard]] Item cycle(const char* label, cvar_t* cvar, za::Vector<Choice> choices);
 [[nodiscard]] Item cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices);
 [[nodiscard]] Item cycle(const char* label, const char* cvar, za::Vector<Choice> choices);

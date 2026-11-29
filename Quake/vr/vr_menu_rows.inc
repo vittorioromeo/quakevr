@@ -4671,7 +4671,8 @@ QVR_SLIDER_BYNAME(vr_autosave_safe_maxdelay, "Longest Wait for Monsters", 0.f, 3
 QVR_TOGGLE_BYNAME(vr_death_menu, "Death Menu",
     "A moment after you die: Respawn (your last save), Restart the Level, or any autosave kept, newest "
     "first. Back: you stay dead, fire respawns as ever.")
-QVR_SLIDER_BYNAME(vr_death_menu_delay, "Death Menu After", 0.5f, 10.f, 0.5f, "%.1f s", noExt, nullptr)
+QVR_SLIDER_BYNAME(vr_death_menu_delay, "Death Menu After", 0.5f, 10.f, 0.5f, "%.1f s", noExt,
+    "Seconds after you die before the death menu comes up.")
 QVR_CYCLE_BYNAME(sv_autoload, "Respawn",
     "What respawning does (fire when dead, the death menu's Respawn): load your last save (manual or "
     "auto), or start the level again.",
@@ -5012,7 +5013,8 @@ QVR_CYCLE(vr_ghost_hands, "Ghost Hands",
 QVR_CYCLE(vr_ghost_hands_which, "Ghost Which Hands",
     "Both hands, or only the off hand (the one that steadies a weapon in two hands).",
     {0.f, "Both"}, {1.f, "Off Hand Only"})
-QVR_SLIDER(vr_ghost_hands_alpha, "Ghost Opacity", 0.05f, 1.f, 0.05f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_ghost_hands_alpha, "Ghost Opacity", 0.05f, 1.f, 0.05f, "%.2f", noExt,
+    "How solid the ghost hand looks (0.05: nearly invisible; 1: solid).")
 QVR_SLIDER(vr_ghost_hands_lightness, "Ghost Lightness", 0.25f, 3.f, 0.05f, "%.2fx", noExt,
     "Times the light on the ghost: brighter stands out from your drawn hand.")
 QVR_SLIDER(vr_ghost_hands_tint, "Ghost Tint", 0.f, 1.f, 0.05f, "%.2f", noExt, "0: the hand's own colours; 1: a cold blue.")
@@ -5441,7 +5443,8 @@ QVR_SLIDER(vr_doom_volume, "Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "Doom's sou
 QVR_TOGGLE(vr_doom_panel, "Big Floating Panel",
     "Doom on a big panel in front of you instead of the gadget (placed as you turn this on, it moves with "
     "you; touch it as the gadget).")
-QVR_SLIDER(vr_doom_panel_size, "Panel Width", 0.2f, 1.5f, 0.05f, "%.2f m", noExt, nullptr)
+QVR_SLIDER(vr_doom_panel_size, "Panel Width", 0.2f, 1.5f, 0.05f, "%.2f m", noExt,
+    "How wide Doom's floating panel is, in metres.")
 QVR_SLIDER(vr_touch_press, "Touch Distance", 0.f, 2.f, 0.1f, "%.1f cm", noExt,
     "How near the screen your fingertip must come for a touch (it must come from in front).")
 QVR_SLIDER(vr_touch_release, "Release Distance", 0.3f, 4.f, 0.1f, "%.1f cm", noExt, "How far off it a touch ends.")

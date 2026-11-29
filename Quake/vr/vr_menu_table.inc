@@ -580,6 +580,7 @@ inline constexpr PageModeTag pageModeTags[] = {
     {pageVisorSettings, Item::FlatOnly},    // flatscreen play's visor HUD
     {pageFlatThirdPerson, Item::FlatOnly},  // flatscreen play's third-person camera
     {pageControlsDesktop, Item::FlatOnly},  // keyboard, mouse and gamepad (Ironwail's)
+    {pageDoom, Item::VrOnly},               // Doom on the wrist gadget or its floating panel (optfix)
 };
 
 struct PageModes

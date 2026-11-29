@@ -222,8 +222,8 @@ for i, what in enumerate(("Quit's message", "a confirmation (M_Confirm)")):
               f"flat: {what} centred on the panel at its scale: box {bx} {by} ({bu} px/unit), panel {ax} {ay} ({au})")
     else:
         check(False, f"flat: {what}: dialog box printed")
-# (Quake/menu.h's m_state_e: m_quit 20, m_confirm 27 since the IPX / TCP/IP page went, 2026-11)
-M_QUIT, M_CONFIRM = 20, 27
+# (Quake/menu.h's m_state_e: m_quit 18, m_confirm 25 since the IPX / TCP/IP page went, 2026-11, and Mods, optfix)
+M_QUIT, M_CONFIRM = 18, 25
 check(len(menus) >= 2 and menus[0].startswith(f"menu_vr pos: menu {M_QUIT} ") and menus[1].startswith("menu_vr pos: menu 1 "),
       f"flat: Escape on Quit's message back to the main menu: {[m[13:30] for m in menus[:2]]}")
 vd = after(vl, "vrdialogs")
