@@ -42,6 +42,7 @@ Flat-screen or VR: The main menu has one Options row and no VR Settings row; Opt
 Flat-screen: In Options, Keyboard, Mouse and Controller has Key Setup, mouse speed/invert/look and the controller rows; they change as in the old Options, Key Setup and Controller open their screens and Back returns to Options. {tags:flatscreen} {test:hub_start}
 Flat-screen: In Options > Display and Graphics, the Desktop Screen part (Brightness, Contrast, Resolution and Display Mode, Field Of View) and the Quake Renderer part work like the old Display and Graphics pages. {tags:flatscreen} {test:hub_start}
 Flat-screen or VR: On a flat screen the VR-only rows (Height and Hand Calibration, Comfort, Headset Display) are greyed with "VR only" in their help; in the headset the desktop rows (mouse, desktop screen, desktop HUD) are greyed instead. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen: crouch (Left Ctrl) while aiming down the sights of a two-handed gun: both arms hold the gun from below as standing, only lower; the support elbow hangs down, never up over the shoulder or across the screen (first person, third person and seat 2's own view); standing, the sights pose looks exactly as before. {tags:flatscreen,splitscreen,weapons} {test:flat_crouch_ads}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
