@@ -101,7 +101,11 @@ void TextEdit_DrawSelection (const textedit_t *te, int first, int visible, float
 int TextEdit_Undo (textedit_t *te);
 int TextEdit_Redo (textedit_t *te);
 
-void TextEdit_Init (void);	// vr_textedit_test (the core's rules) and vr_textedit_play (typing in the game's fields)
+// vr_textedit_test's clipboard in place of the desktop's (on: copy and paste use a buffer of their own); its text.
+void TextEdit_TestClipboard (int on);
+const char *TextEdit_TestClipboardText (void);
+
+void TextEdit_Init (void);	// vr_textedit_test, vr_textedit_show (vr_textedit_test.cpp)
 
 #ifdef __cplusplus
 }

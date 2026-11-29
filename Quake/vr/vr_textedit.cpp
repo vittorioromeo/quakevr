@@ -62,6 +62,14 @@ struct Mouse
 };
 Mouse mouse; // seat-shared: one mouse
 
+// vr_textedit_test's own clipboard: the tests never touch the desktop's (his copied text kept).
+struct TestClipboard
+{
+    bool on{false};
+    char text[undoText]{};
+};
+TestClipboard testClipboard; // seat-shared: one test
+
 [[nodiscard]] const void* fieldId(const textedit_t* te)
 {
     return te->id ? te->id : te->text;
@@ -218,11 +226,20 @@ void copySelection(const textedit_t* te)
         text[n++] = static_cast<char>(static_cast<unsigned char>(te->text[i]) & 127);
     }
     text[n] = '\0';
+    if(testClipboard.on)
+    {
+        q_strlcpy(testClipboard.text, text, sizeof(testClipboard.text));
+        return;
+    }
     SDL_SetClipboardText(text);
 }
 
 int paste(textedit_t* te)
 {
+    if(testClipboard.on)
+    {
+        return TextEdit_Insert(te, testClipboard.text);
+    }
     char* clip = PL_GetClipboardData();
     if(!clip)
     {
@@ -561,6 +578,17 @@ void TextEdit_MouseDrag(textedit_t* te, int pos)
 void TextEdit_MouseUp(void)
 {
     mouse.down = false;
+}
+
+void TextEdit_TestClipboard(int on)
+{
+    testClipboard = TestClipboard{};
+    testClipboard.on = on != 0;
+}
+
+const char* TextEdit_TestClipboardText(void)
+{
+    return testClipboard.text;
 }
 
 int TextEdit_MouseDragging(const textedit_t* te)

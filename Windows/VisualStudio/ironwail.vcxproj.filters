@@ -5637,6 +5637,9 @@
     <ClInclude Include="..\..\Quake\vr\vr_textedit.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_textedit_test.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_throw.cpp">
       <Filter>VR</Filter>
     </ClCompile>
