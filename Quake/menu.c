@@ -2054,7 +2054,7 @@ void M_Maps_Draw (void)
 	y = mapsmenu.y;
 	cols = mapsmenu.cols;
 
-	Draw_StringEx (x, y + 4, 12, "Levels");
+	Draw_StringEx (x, y + 4, 12, "Play Custom Map"); // QVR: the main menu's row's name (his words 2026-11-30, item 24; was "Levels")
 	M_DrawQuakeBar (x - 8, y + 16, namecols + 1);
 	M_DrawQuakeBar (x + namecols * 8, y + 16, cols + 1 - namecols);
 
@@ -5330,12 +5330,18 @@ static const menukeybind_t default_keybinds[] =
 	{"messagemode",		"Text chat",			KDM_KEYBOARD_AND_MOUSE},
 };
 
-// QVR: the flat keys' group's head (M_Keys_Populate): a blank line, its title, its rule.
+// QVR: the flat keys' group's head (M_Keys_Populate): its title, its rule; the binds' group after it (a blank line, its
+// title). The flat keys come first (his words 2026-11-30, item 4: "the Quake VR flatscreen section should come before the
+// regular bindings section").
 static const menukeybind_t flat_keys_group[] =
 {
-	{"",	"",										KDM_ANY,	0},
 	{"",	"Quake VR (flat screen)",				KDM_ANY,	-1},
 	{"",	"In flat play these win over binds",	KDM_ANY,	-2},
+};
+static const menukeybind_t binds_group[] =
+{
+	{"",	"",										KDM_ANY,	0},
+	{"",	"Quake bindings",						KDM_ANY,	-1},
 };
 
 #define KEYLIST_TOP		56						// title plaque, tabs, scroll ellipsis bar
@@ -5478,6 +5484,27 @@ static void M_Keys_Populate (void)
 
 	VEC_CLEAR (keysmenu.filtered_items);
 
+	// QVR: the flat keys (vr_flat_key_*: the keys flat-screen play reads itself), a group of their own on the keyboard's tab,
+	// before the binds. One rule for a key that is both a flat key and a bind: in flat play the flat key wins
+	// (VR_FlatKeyOwned), the bind runs everywhere else; both rows show the clash ("!", and the cursor row's note under the list).
+	if (keysmenu.devicemask & KDM_KEYBOARD_AND_MOUSE)
+	{
+		int k;
+		for (i = 0; i < Q_COUNTOF (flat_keys_group); i++)
+			M_Keys_AddItem (&flat_keys_group[i]);
+		for (k = 0; k < VR_FlatKeyCount (); k++)
+		{
+			menukeybind_t flat;
+			flat.command = VR_FlatKeyCvarName (k);
+			flat.description = VR_FlatKeyLabel (k);
+			flat.devicemask = KDM_KEYBOARD_AND_MOUSE;
+			flat.flatkey = 1 + k;
+			M_Keys_AddItem (&flat);
+		}
+		for (i = 0; i < Q_COUNTOF (binds_group); i++)
+			M_Keys_AddItem (&binds_group[i]);
+	}
+
 	for (i = 0; i < Q_COUNTOF (default_keybinds); i++)
 	{
 		const menukeybind_t *item = &default_keybinds[i];
@@ -5501,26 +5528,9 @@ static void M_Keys_Populate (void)
 		M_Keys_AddItem (item);
 	}
 
-	// QVR: the flat keys (vr_flat_key_*: the keys flat-screen play reads itself), a group of their own on the keyboard's tab.
-	// One rule for a key that is both a flat key and a bind: in flat play the flat key wins (VR_FlatKeyOwned), the bind runs
-	// everywhere else; both rows show the clash ("!", and the cursor row's note under the list).
-	if (keysmenu.devicemask & KDM_KEYBOARD_AND_MOUSE)
-	{
-		int k;
-		for (i = 0; i < Q_COUNTOF (flat_keys_group); i++)
-			M_Keys_AddItem (&flat_keys_group[i]);
-		for (k = 0; k < VR_FlatKeyCount (); k++)
-		{
-			menukeybind_t flat;
-			flat.command = VR_FlatKeyCvarName (k);
-			flat.description = VR_FlatKeyLabel (k);
-			flat.devicemask = KDM_KEYBOARD_AND_MOUSE;
-			flat.flatkey = 1 + k;
-			M_Keys_AddItem (&flat);
-		}
-	}
-
 	keysmenu.list.cursor = 0;
+	keysmenu.list.scroll = 0;
+	M_List_SelectNextActive (&keysmenu.list, 0, 1, false); // QVR: (the first row a key: past the flat keys' title)
 	keysmenu.list.scroll = 0;
 }
 
@@ -7805,7 +7815,7 @@ static void M_KeydownIn (int key, qboolean repeat)
 		}
 	}
 
-	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced Options, Levels); not under a dialog (Quit's: Escape back to the menu under it)
+	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced Settings, Levels); not under a dialog (Quit's: Escape back to the menu under it)
 		return;
 
 	switch (M_GetBaseState (m_state))
@@ -8257,8 +8267,9 @@ void M_CheckMods (void)
 		sgl_hashes[] = {0x7bba813d}
 	;
 
-	m_singleplayer_showlevels = M_CheckCustomGfx ("gfx/sp_maps.lmp",
-		"gfx/sp_menu.lmp", 14856, sp_hashes, countof (sp_hashes));
+	// QVR: never the re-release's Levels row on Single Player: the main menu's Play Custom Map is the same list (his words
+	// 2026-11-30, item 25: "Remove the "levels" options from "singleplayer"").
+	m_singleplayer_showlevels = false;
 
 	m_skill_usegfx = M_CheckCustomGfx ("gfx/skillmenu.lmp",
 		"gfx/sp_menu.lmp", 14856, sp_hashes, countof (sp_hashes));
