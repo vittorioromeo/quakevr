@@ -1,0 +1,1341 @@
+Analyzing build trace from 'F:\qvr_buildprof\bp2\P1_cba.bin'...
+**** Time summary:
+Compilation (1628 times):
+  Parsing (frontend):          729.9 s
+  Codegen & opts (backend):    438.8 s
+
+**** Files that took longest to parse (compiler frontend):
+  1558 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_shub.json
+  1547 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/game_table.json
+  1543 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_test.json
+  1527 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_supershambler.json
+  1509 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_upgrades.json
+  1504 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_triggers.json
+  1496 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_orb.json
+  1491 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_slime.json
+  1488 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_weapons_test.json
+  1474 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_shub_test.json
+  1471 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_rknight.json
+  1462 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu.json
+  1459 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_weapons.json
+  1453 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_shub_zombie.json
+  1451 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/cu_client.json
+  1450 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_monsters_test.json
+  1444 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/cu_items.json
+  1440 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/cu_lights.json
+  1437 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/cu_fx.json
+  1432 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_mg3_sacrifice.json
+
+**** Files that took longest to codegen (compiler backend):
+  8428 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu.json
+  3869 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view.json
+  3671 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/imgui.json
+  3607 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatsight.json
+  3505 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_agarmor.json
+  2863 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/imgui_draw.json
+  2844 ms: F:/qvr_buildprof/bp2/P1_traces/Build-mimalloc/x64/Release/obj/static.json
+  2696 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mpavatar.json
+  2637 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hull.json
+  2631 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_toolgun.json
+  2620 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_arena_test.json
+  2376 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_hands.json
+  2167 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_builtins.json
+  1908 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+  1902 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_agarmor_check.json
+  1892 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_embed_test.json
+  1884 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio.json
+  1845 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/imgui_widgets.json
+  1841 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/game/vr_armedgrunt.json
+  1797 ms: F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_climb.json
+
+**** Templates that took longest to instantiate:
+  1215 ms: glm::vec<3, float> (830 times, avg 1 ms)
+   910 ms: glm::mat<4, 4, float> (358 times, avg 2 ms)
+   866 ms: glm::operator*<float, glm::packed_highp> (499 times, avg 1 ms)
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_diag.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_hands.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_weapon.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_selfcollide.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_portals.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_heldpose.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_drawblend.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_render.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_aimline.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatsight.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatsweep.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_beastarmour.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodyclone.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_chainsaw.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_grasp.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gripfit.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_netragdoll.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dirparryviz.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rig2.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigid.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_strike.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_posing.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_sightalign.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_envmap.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_body.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flashlight.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_window.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds_net.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatplay.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_agarmor_check.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatswap.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatxhair.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animrec.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth_diag.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_avatar.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gadget.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_axestick.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_body.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodycal.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_grip.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_holsterzones.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hands.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitreact.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_holstersetup.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hotblade.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lighting.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_main.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mpavatar.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_panel.json
+   530 ms: glm::cross<float, glm::packed_highp> (244 times, avg 2 ms)
+   498 ms: glm::mat<2, 2, float> (321 times, avg 1 ms)
+   417 ms: glm::mat<3, 3, float> (358 times, avg 1 ms)
+   379 ms: glm::qua<float> (330 times, avg 1 ms)
+   353 ms: glm::mat<4, 4, float>::mat (188 times, avg 1 ms)
+   344 ms: glm::mat<4, 3, float> (320 times, avg 1 ms)
+   334 ms: glm::mat<3, 4, float> (320 times, avg 1 ms)
+   328 ms: glm::mat<4, 2, float> (320 times, avg 1 ms)
+   319 ms: glm::mat<3, 2, float> (320 times, avg 0 ms)
+   308 ms: glm::mat<2, 4, float> (320 times, avg 0 ms)
+   299 ms: glm::mat<2, 3, float> (320 times, avg 0 ms)
+   293 ms: glm::dot<3, float, glm::packed_highp> (186 times, avg 1 ms)
+   261 ms: glm::normalize<3, float, glm::packed_highp> (245 times, avg 1 ms)
+   258 ms: glm::vec<4, float>::vec<float, int, int, int> (184 times, avg 1 ms)
+   175 ms: za::Vector<glm::vec<2, float>> (140 times, avg 1 ms)
+   173 ms: glm::detail::compute_normalize<3, float, glm::packed_highp, false>::call (156 times, avg 1 ms)
+   166 ms: za::Vector<glm::vec<3, float>> (137 times, avg 1 ms)
+    99 ms: glm::vec<4, double> (53 times, avg 1 ms)
+    97 ms: glm::inverse<4, 4, float, glm::packed_highp> (23 times, avg 4 ms)
+    90 ms: glm::detail::compute_inverse<4, 4, float, glm::packed_highp, false>::call (23 times, avg 3 ms)
+    83 ms: glm::slerp<float, glm::packed_highp> (44 times, avg 1 ms)
+    80 ms: za::UniquePtr<qvr::seat::PartBase> (81 times, avg 0 ms)
+    72 ms: ankerl::unordered_dense::detail::table<box3d::detail::PropHullKey, b3HullData *, box3d::detail::PropHullKeyHash, ankerl::unordered_dense::detail::EqualTo<box3d::detail::PropHullKey>, ankerl::unordered_dense::bucket_type::standard, ankerl::unordered_dense::detail::default_container_t, false> (27 times, avg 2 ms)
+    70 ms: glm::transpose<3, 3, float, glm::packed_highp> (69 times, avg 1 ms)
+    69 ms: za::Vector<ankerl::unordered_dense::detail::pair<box3d::detail::PropHullKey, qvr::jobs::Future<b3HullData *>>>::~Vector (26 times, avg 2 ms)
+    68 ms: za::UniquePtr<qvr::jobs::Pool::Impl> (86 times, avg 0 ms)
+    64 ms: za::Array<glm::vec<3, float>, 6> (34 times, avg 1 ms)
+    61 ms: glm::mat<3, 3, float>::mat (103 times, avg 0 ms)
+    57 ms: glm::detail::compute_dot<glm::vec<3, float>, float, false>::call (55 times, avg 1 ms)
+    53 ms: za::Array<glm::vec<3, float>, 24> (37 times, avg 1 ms)
+    51 ms: qvr::jobs::Future<b3HullData *>::~Future (26 times, avg 1 ms)
+    51 ms: qvr::jobs::Future<b3HullData *>::finish (26 times, avg 1 ms)
+    49 ms: glm::detail::compute_transpose_type<3, 3, float, glm::packed_highp, true, false>::call (48 times, avg 1 ms)
+    45 ms: za::Array<glm::vec<2, double>, 16> (27 times, avg 1 ms)
+    44 ms: glm::length<2, float, glm::packed_highp> (56 times, avg 0 ms)
+    44 ms: qvr::mem::detail::Set<box3d::detail::Box3dScratch>::release (27 times, avg 1 ms)
+    43 ms: glm::vec<3, double> (37 times, avg 1 ms)
+    43 ms: qvr::jobs::detail::Result<b3HullData *> (26 times, avg 1 ms)
+    42 ms: ankerl::unordered_dense::detail::table<za::String, int, ankerl::unordered_dense::hash<za::String>, ankerl::unordered_dense::detail::EqualTo<za::String>, ankerl::unordered_dense::bucket_type::standard, ankerl::unordered_dense::detail::default_container_t, false>::table (14 times, avg 3 ms)
+    41 ms: za::Optional<b3HullData *> (26 times, avg 1 ms)
+    40 ms: glm::vec<4, float>::vec<float, float, glm::packed_highp> (26 times, avg 1 ms)
+    40 ms: glm::vec<2, double> (33 times, avg 1 ms)
+    37 ms: glm::mat3_cast<float, glm::packed_highp> (23 times, avg 1 ms)
+    36 ms: ankerl::unordered_dense::detail::table<const qmodel_s *, za::Vector<b3HullData *>, ankerl::unordered_dense::hash<const qmodel_s *>, ankerl::unordered_dense::detail::EqualTo<const qmodel_s *>, ankerl::unordered_dense::bucket_type::standard, ankerl::unordered_dense::detail::default_container_t, false> (27 times, avg 1 ms)
+    36 ms: glm::detail::compute_length<2, float, glm::packed_highp, false>::call (48 times, avg 0 ms)
+    36 ms: glm::mix<3, float, float, glm::packed_highp> (40 times, avg 0 ms)
+    35 ms: za::Vector<unsigned char> (32 times, avg 1 ms)
+
+**** Template sets that took longest to instantiate:
+  3799 ms: glm::mat<$> (2990 times, avg 1 ms)
+      14 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+      12 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_weapon.json
+      11 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushes.json
+      10 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_prepare.json
+      10 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_toolgun_brush.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragdoll_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_drips.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragtool.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragtest.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragdoll.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_drawnpose.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_relight.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_drawblend.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_relight_glow.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_doom.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dlightmap.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_reloadstudio.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_render.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_props.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_disarmviz.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_disarmhull.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_retro.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_progs.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dirparryviz.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rangerhead.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_profile_systems.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rig2.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rig2_game.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigid.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigdata.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_aimline.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_animtest.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_qol.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_pouchitems.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_rom.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_strike.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_posing.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_typetest.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_ui.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_posestudio.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_view.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ropesim.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_portals_gates.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_scenario.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_seat.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_seated.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_relight_bsp.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_seatmenu.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_seatmenupad_test.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_seatrender.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_seatlocal.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_seatview.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_seatsync.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_selfshot.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_server.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_setup.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_shadows.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_shock.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_sightalign.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_shells.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_slide.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_spacewarp.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_emissive.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_splitjoin.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_envmap.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_stealth.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_stereo.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_stereo_single.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_fatigue.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_still.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_fgfx.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_takes.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_teleport.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_temporal.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_testbatch.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_text3d.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_timescale.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_tonemap.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_toolgun_icons.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_tips.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flail.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_toolgun.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_toolgun_panel.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_touch.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_torso.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flamewobble.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_twohand.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_body.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flashlight.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_hands.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_visor.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vkeyboard.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flataimsens.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_voicenotes.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_voicechat.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_walltorch.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_waveeditor.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatattach.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weaponstudio.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_deathview.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weaponstudio_ui.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weaponfx.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_water.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weapons.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weaponwheel.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatfeet.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weight.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_window.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weight_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatfgrab.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds_net.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_worldtext.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ad.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatgrenade.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flathit.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_adcrossbow.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatholster.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_adguns.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flathud.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_adtank.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatleanpose.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_agarmor.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatlook.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatmove.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_agarmor_bridge.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatplay.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_agarmor_check.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatprocreload.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_agarms.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatreload.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatsight.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_selfcollide.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatspeedfov.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_aggrip.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatswap.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_portals.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatsweep.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatswim.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flattp.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatxhair.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flick.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_playersteps.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flycam.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_playerhit.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_foegrab.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animrec.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_playergore.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_foegrab_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animrec_data.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_arenacards.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_armourstudio.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_armourstudio_gizmo.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_armourstudio_window.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_attach.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audio_cmds.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audio_io.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audiotest_mix.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audiotest.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audiotest_own.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audio.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audiotest_room.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_avatar_climb.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gadgetlock.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audiotest_spatial.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_avatar_pitch.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_avatar_legs.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_avatar.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gadget.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_backend_mock.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_physics_water.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_backend_openxr.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_autopump.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bindpanel.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_backend_openxr_actions.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_backend_openxr_panel.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bench.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_backend_openxr_frame.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gamedir.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_backend_openxr_quest.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_axestick.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_beastarmour.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bindsetup.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_blade.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bladeedit.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_adweapons.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_blender.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_physics.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gearlights.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bloodprints.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_body.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bloodstream.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gfx_gl.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodycal.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodyclone.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodytrack.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_api.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_climb.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodyblood.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_contacts.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_smoulder.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_crush.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_blood.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_perf.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_piles.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_player.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_ragdoll.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_permdecals.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_debugdraw.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_hands.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_portaltest.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_corpses.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_knockdown.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragtool.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_presstest.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_flail.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragdoll.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_step.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_mesh.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_striketest.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_standing.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_struggle.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_wornpack.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bttrails.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushes_text.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushbake.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushes_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushlight.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushes_model.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bullettime.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_cellcord.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_cheats.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_chainsaw.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_builtins.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_clientprefs.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_client.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_closeup_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_closequarters.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_collectfx.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_climb.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_climbrope.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_grip.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_coopmarkers.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_crosshair.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_crates.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gunfx.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_cvars.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_grasp.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dazzledata.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_handpose.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gripfit.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gunsfx.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_handsource.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitreact_arms.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_haze.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_heldpose.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_holsterzones.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hands.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_handrig.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitreact_skin.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitreact.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitmodel.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitmodel_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_holstersetup.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hotblade.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_humstudio.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_inputlag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lagcomp.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_legsweep.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_particles_trails.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_input.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_impacts.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lancecharge.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_limbmodel.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lowceil.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_loading.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_magholster.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_meleehud.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lighting.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lootbeams.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_main.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_particles_diag.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menubrand.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_msgtokens.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mpavatar.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelwatch.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menuui.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_muzzlewisps.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_play.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mptest.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_particles_blood.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_navfollow.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_netragdoll.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_obs.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_nailslide.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_nav.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_painknock.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_panel.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_particles.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_notectx.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brainjiggle.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragparts.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_avatar_lie.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_eval.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_props.json
+  1468 ms: glm::vec<$> (1029 times, avg 1 ms)
+       8 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_qccpp.json
+       8 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu_pages_vrsettings.json
+       8 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu_pages_settings.json
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu_pages_props.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushes.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu_pages_physics.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_weapon.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_climb.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_contacts.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_crush.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_perf.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_player.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_debugdraw.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_hands.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_corpses.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_knockdown.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_flail.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_standing.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_struggle.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_wornpack.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_builtins.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu_pages_debug.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_relight_glow.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_progs.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_toolgun.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_toolgun_brush.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_toolgun_panel.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_visor.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_portals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audiosim.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_api.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_piles.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_ragdoll.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_portaltest.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragtool.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_presstest.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragdoll.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_step.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_mesh.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_striketest.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushes_text.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushbake.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushlight.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushes_model.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hull_diag.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hull_holes.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_main.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu_pages_gameplay.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu_pages_body.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_nav.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragparts.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_props.json
+   863 ms: glm::operator*<float, glm::packed_highp> (493 times, avg 1 ms)
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_diag.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_hands.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_weapon.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_portals.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_heldpose.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_drawblend.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_render.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_aimline.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatsight.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_selfcollide.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_beastarmour.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodyclone.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_chainsaw.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_grasp.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gripfit.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dirparryviz.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rig2.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigid.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_strike.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_posing.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_sightalign.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_envmap.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_body.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flashlight.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_window.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds_net.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatplay.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_agarmor_check.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatsweep.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_flatxhair.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animrec.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth_diag.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_avatar.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gadget.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_axestick.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_body.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodycal.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_grip.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_holsterzones.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hands.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitreact.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_holstersetup.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hotblade.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lighting.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_main.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mpavatar.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_netragdoll.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_panel.json
+   720 ms: ankerl::unordered_dense::detail::table<$> (324 times, avg 2 ms)
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_mesh.json
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_api.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_climb.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_contacts.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_crush.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_perf.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_piles.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_player.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_ragdoll.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_debugdraw.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_hands.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_portaltest.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_corpses.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_knockdown.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragtool.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_presstest.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_flail.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragdoll.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_step.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_striketest.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_standing.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_struggle.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_wornpack.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragparts.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_props.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rope.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_envmap.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_extmaps.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelkeep.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_props.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_debris.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_slipseer.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weapons.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_eval.json
+   590 ms: za::Vector<$> (512 times, avg 1 ms)
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_detail.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_contacts.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_piles.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_flail.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rig2_game.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigseq.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_seatmenu.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_diag.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_hands.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_weapon.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_selfcollide.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_backend_mock.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragdoll.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_mesh.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_wornpack.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mpavatar.json
+   530 ms: glm::cross<$> (244 times, avg 2 ms)
+   502 ms: ankerl::unordered_dense::detail::table<$>::table (164 times, avg 3 ms)
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rope.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_extmaps.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelkeep.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_props.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_debris.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_slipseer.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_envmap.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weapons.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_cvars.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+   464 ms: za::Vector<$>::pushBack<$> (512 times, avg 0 ms)
+      11 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+      10 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_nav.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragdoll.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodycal.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushes_model.json
+       8 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_profile.json
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animrec_data.json
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hull.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rangerhead.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_debris.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_relight_bsp.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lighting.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mapinstall.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_disarmhull.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_detail.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_beastarmour.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushlight.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_climb.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mdldequant.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_play.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_doom.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_diskcache.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rig2_game.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_view.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_diag.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_xr_runtime.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audiosim.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_axestick.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_grasp.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_haze.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitmodel.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_notectx.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dlightmap.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_relight_maps.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_discord.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_profile_systems.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigdata.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_water.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_armourdata.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_physsound.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_adweapons.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_climb.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragdoll.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gore.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushbake.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bullettime.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_builtins.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_limbmodel.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mapindex.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu_pages_props.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+   415 ms: glm::mat<$>::mat (292 times, avg 1 ms)
+   394 ms: ankerl::unordered_dense::detail::table<$>::reserve (160 times, avg 2 ms)
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rope.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_extmaps.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelkeep.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_props.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_slipseer.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_envmap.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_weapons.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+   379 ms: glm::qua<$> (330 times, avg 1 ms)
+   330 ms: glm::vec<$>::vec<$> (233 times, avg 1 ms)
+   322 ms: glm::dot<$> (221 times, avg 1 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_corpses.json
+   307 ms: za::Array<$> (254 times, avg 1 ms)
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_api.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_climb.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_contacts.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_crush.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_debugdraw.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_hands.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_portaltest.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_corpses.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragtool.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_presstest.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_flail.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_step.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_striketest.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_standing.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_struggle.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_wornpack.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_props.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_perf.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_piles.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_player.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_ragdoll.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_knockdown.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragdoll.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragparts.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_visor.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_mesh.json
+   283 ms: glm::normalize<$> (267 times, avg 1 ms)
+   267 ms: za::Vector<$>::growAndEmplace<$> (357 times, avg 0 ms)
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       8 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_profile.json
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragdoll.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushes_model.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mapinstall.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_nav.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rangerhead.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lighting.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_play.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_diskcache.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_disarmhull.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_detail.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_view.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_diag.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_xr_runtime.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animrec_data.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_beastarmour.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushlight.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dlightmap.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigdata.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audiosim.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_axestick.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_bodycal.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_climb.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_grasp.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hull.json
+   238 ms: qvr::mem::detail::Set<$>::release (161 times, avg 1 ms)
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_diag.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu.json
+   237 ms: za::Vector<$>::reserve (284 times, avg 0 ms)
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragdoll.json
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_nav.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_view.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rope.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dlightmap.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_retro.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rangerhead.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_debris.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_edictindex.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_extmaps.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_findradius.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_anchor.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audio.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitmodel_diag.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelkeep.json
+   219 ms: za::Vector<$>::~Vector (183 times, avg 1 ms)
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_corpses.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_striketest.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_climb.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_contacts.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_diag_piles.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_mesh.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_debugdraw.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_portaltest.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_knockdown.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_flail.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragparts.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_props.json
+   189 ms: za::Vector<$>::reserveImpl (239 times, avg 0 ms)
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragdoll.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_nav.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_retro.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_view.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rope.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_edictindex.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_extmaps.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_anchor.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audio.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+   182 ms: ankerl::unordered_dense::detail::table<$>::try_emplace<$> (135 times, avg 1 ms)
+       8 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rope.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_slipseer.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_retro.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_extmaps.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_adweapons.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_cvars.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mapindex.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+   181 ms: za::quickSort<$> (99 times, avg 1 ms)
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lighting.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_profile_systems.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_emissive.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_step.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_mesh.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_notectx.json
+   177 ms: glm::detail::compute_normalize<$>::call (161 times, avg 1 ms)
+   176 ms: za::Vector<$>::resize<$> (208 times, avg 0 ms)
+       9 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_nav.json
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragdoll.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_server.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_footsteps.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_builtins.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hitmodel.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dlightmap.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rangerhead.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rigstudio_view.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_water.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_audio.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_brushlight.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_coil.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_convex.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_netsnap.json
+   172 ms: ankerl::unordered_dense::detail::table<$>::do_try_emplace<$> (132 times, avg 1 ms)
+       8 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rope.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_slipseer.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_extmaps.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_adweapons.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mapindex.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+   159 ms: za::UniquePtr<$> (180 times, avg 0 ms)
+   154 ms: glm::inverse<$> (73 times, avg 2 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_weapon.json
+   149 ms: za::priv::quickSortImpl<$> (99 times, avg 1 ms)
+       7 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lighting.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_profile_systems.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_emissive.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_step.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_mesh.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_notectx.json
+   133 ms: qvr::mem::detail::Set<$>::Set (27 times, avg 4 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+   131 ms: qvr::mem::release<$> (126 times, avg 1 ms)
+       6 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelkeep.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_edictindex.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_hull.json
+   130 ms: qvr::mem::Cache<$>::Cache (26 times, avg 5 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+   129 ms: ankerl::unordered_dense::detail::table<$>::clear_and_fill_buckets_from_values (128 times, avg 1 ms)
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelkeep.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_rope.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_extmaps.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+   124 ms: qvr::mem::detail::Set<$>::bytes (126 times, avg 0 ms)
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ragdoll.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_diag.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_menu.json
+   123 ms: za::Optional<$> (76 times, avg 1 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_climb.json
+   115 ms: glm::detail::compute_inverse<$>::call (41 times, avg 2 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view_weapon.json
+   110 ms: std::hash<$> (86 times, avg 1 ms)
+   100 ms: ankerl::unordered_dense::detail::table<$>::do_place_element<$> (108 times, avg 0 ms)
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_vram.json
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_wounds.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_decals.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_extmaps.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ambient.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ao.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_carry2h.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_held.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_mapindex.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_modelcollide.json
+    90 ms: qvr::seat::part<$> (78 times, avg 1 ms)
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_client.json
+       4 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_view.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_netsnap.json
+    87 ms: za::Vector<$>::emplaceBack<$> (106 times, avg 0 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_animsmooth.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_gpustats.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_cvars.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_motion_review.json
+    85 ms: qvr::jobs::detail::Result<$> (52 times, avg 1 ms)
+    85 ms: glm::transpose<$> (75 times, avg 1 ms)
+    84 ms: za::Vector<$>::adoptGrownStorage (114 times, avg 0 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_dents.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_barrelmask.json
+    83 ms: glm::slerp<$> (44 times, avg 1 ms)
+    70 ms: za::priv::VectorUtils::destroyRange<$> (44 times, avg 1 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_corpses.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_mesh.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_striketest.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_box3d_ragparts.json
+    68 ms: za::makeUnique<$> (86 times, avg 0 ms)
+       5 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_client.json
+    67 ms: glm::detail::compute_dot<$>::call (66 times, avg 1 ms)
+    63 ms: glm::detail::compute_transpose_type<$>::call (53 times, avg 1 ms)
+    62 ms: glm::length<$> (69 times, avg 0 ms)
+    60 ms: za::priv::partitionAroundMedianOfThree<$> (64 times, avg 0 ms)
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_ledges.json
+       3 time(s): F:/qvr_buildprof/bp2/P1_traces/Build-ironwail/x64/Release/obj/vr_lighting.json
+    54 ms: qvr::jobs::Future<$>::~Future (27 times, avg 2 ms)
+
+**** Functions that took longest to compile:
+  3250 ms: struct menu_detail::Item __cdecl menu_detail::row(enum menu_detail::opt::Id) (struct menu_detail::Item __cdecl menu_detail::row(enum menu_detail::opt::Id))
+  1654 ms: struct qvr::mpavatar::`anonymous namespace'::Copies & __cdecl qvr::seat::part<struct qvr::mpavatar::`anonymous namespace'::Copies>(struct qvr::seat::Seat &, enum qvr::seat::Part) (struct qvr::mpavatar::`anonymous namespace'::Copies & __cdecl qvr::seat::part<struct qvr::mpavatar::`anonymous namespace'::Copies>(struct qvr::seat::Seat &, enum qvr::seat::Part))
+   968 ms: void __cdecl ImFontAtlasBuildUpdateBasicTexData(struct ImFontAtlas *) (void __cdecl ImFontAtlasBuildUpdateBasicTexData(struct ImFontAtlas *))
+   917 ms: bool __cdecl qvr::agarmor::detail::buildShell(struct qmodel_s *, struct qvr::agarmor::detail::Shell &) (bool __cdecl qvr::agarmor::detail::buildShell(struct qmodel_s *, struct qvr::agarmor::detail::Shell &))
+   742 ms: VR_SetupViewEntities (VR_SetupViewEntities)
+   702 ms: void __cdecl qvr::agarmor::detail::lookCheck_f(void) (void __cdecl qvr::agarmor::detail::lookCheck_f(void))
+   651 ms: void __cdecl qvr::toolgun::frame(struct qvr::hands::State const &) (void __cdecl qvr::toolgun::frame(struct qvr::hands::State const &))
+   491 ms: void __cdecl qvr::agarmor::`anonymous namespace'::checkModel(char const *, int, int &, int &) (void __cdecl qvr::agarmor::`anonymous namespace'::checkModel(char const *, int, int &, int &))
+   389 ms: mi_stats_get_json_from (mi_stats_get_json_from)
+   388 ms: public: __cdecl qvr::seat::PartOf<struct view_detail::SeatView>::PartOf<struct view_detail::SeatView>(void) (public: __cdecl qvr::seat::PartOf<struct view_detail::SeatView>::PartOf<struct view_detail::SeatView>(void))
+   341 ms: void __cdecl qvr::climbrope::serverFrame(bool) (void __cdecl qvr::climbrope::serverFrame(bool))
+   320 ms: void __cdecl qcpp_setf(struct qcvm_s *, int, int, int, float) (void __cdecl qcpp_setf(struct qcvm_s *, int, int, int, float))
+   303 ms: void __cdecl qvr::flatplay::poseHands(struct qvr::hands::State &, struct glm::vec<3, float, 0> const &) (void __cdecl qvr::flatplay::poseHands(struct qvr::hands::State &, struct glm::vec<3, float, 0> const &))
+   288 ms: void __cdecl view_detail::setupHand(struct qvr::hands::State const &, int) (void __cdecl view_detail::setupHand(struct qvr::hands::State const &, int))
+   278 ms: VR_OnProgsLoaded (VR_OnProgsLoaded)
+   276 ms: void __cdecl qc::AD_GunTest(float, int) (void __cdecl qc::AD_GunTest(float, int))
+   275 ms: void __cdecl qvr::flatsight::`anonymous namespace'::pushBack(struct flatsight::hands::State &, struct glm::vec<3, float, 0> const &) (void __cdecl qvr::flatsight::`anonymous namespace'::pushBack(struct flatsight::hands::State &, struct glm::vec<3, float, 0> const &))
+   268 ms: void __cdecl qvr::flatsight::apply(struct qvr::hands::State &, struct glm::vec<3, float, 0> const &, struct glm::vec<3, float, 0> const &) (void __cdecl qvr::flatsight::apply(struct qvr::hands::State &, struct glm::vec<3, float, 0> const &, struct glm::vec<3, float, 0> const &))
+   244 ms: void __cdecl qvr::toolgun::brushtool::frame(struct qvr::toolgun::brushtool::Input const &) (void __cdecl qvr::toolgun::brushtool::frame(struct qvr::toolgun::brushtool::Input const &))
+   213 ms: VR_PhysicsFrameEnd (VR_PhysicsFrameEnd)
+   212 ms: void __cdecl ImGui::NewFrame(void) (void __cdecl ImGui::NewFrame(void))
+   206 ms: class za::Vector<struct menu_detail::Item> __cdecl menu_detail::pageDebugTests(void) (class za::Vector<struct menu_detail::Item> __cdecl menu_detail::pageDebugTests(void))
+   202 ms: mi_pprof_snapshot_proto (mi_pprof_snapshot_proto)
+   191 ms: void __cdecl qc::VR_EM_Step(void) (void __cdecl qc::VR_EM_Step(void))
+   190 ms: void __cdecl DemoWindowTables(void) (void __cdecl DemoWindowTables(void))
+   189 ms: void __cdecl qvr::beastarmour::`anonymous namespace'::load(void) (void __cdecl qvr::beastarmour::`anonymous namespace'::load(void))
+   186 ms: void __cdecl qcpp_seti(struct qcvm_s *, int, int, int, int) (void __cdecl qcpp_seti(struct qcvm_s *, int, int, int, int))
+   182 ms: b3CollideMeshTriangles (b3CollideMeshTriangles)
+   182 ms: bool __cdecl qvr::ragactive::struggleFrame(struct qvr::ragactive::State &, struct qvr::ragactive::Parts const &, struct qvr::ragactive::Context const &, float) (bool __cdecl qvr::ragactive::struggleFrame(struct qvr::ragactive::State &, struct qvr::ragactive::Parts const &, struct qvr::ragactive::Context const &, float))
+   180 ms: struct `anonymous namespace'::Skin const * __cdecl `anonymous namespace'::skinOf(struct qmodel_s const *, struct aliashdr_t const *, struct qvr::ragdoll::Rig const &, struct ragdoll::agarms::Spec const &) (struct `anonymous namespace'::Skin const * __cdecl `anonymous namespace'::skinOf(struct qmodel_s const *, struct aliashdr_t const *, struct qvr::ragdoll::Rig const &, struct ragdoll::agarms::Spec const &))
+
+**** Function sets that took longest to compile / optimize:
+  1654 ms: struct qvr::mpavatar::`anonymous namespace'::Copies & __cdecl qvr::seat::part<$>(struct qvr::seat::Seat &, enum qvr::seat::Part) (1 times, avg 1654 ms)
+   419 ms: private: void __cdecl za::Vector<$>::reserveImpl(unsigned __int64) (158 times, avg 2 ms)
+   394 ms: private: void __cdecl ankerl::unordered_dense::v4_8_1::detail::table<$>::increase_size(void) (126 times, avg 3 ms)
+   388 ms: public: __cdecl qvr::seat::PartOf<$>::PartOf<$>(void) (1 times, avg 388 ms)
+   303 ms: void __cdecl qvr::flatplay::poseHands(struct qvr::hands::State &, struct glm::vec<$> const &) (1 times, avg 303 ms)
+   275 ms: void __cdecl qvr::flatsight::`anonymous namespace'::pushBack(struct flatsight::hands::State &, struct glm::vec<$> const &) (1 times, avg 275 ms)
+   268 ms: void __cdecl qvr::flatsight::apply(struct qvr::hands::State &, struct glm::vec<$> const &, struct glm::vec<$> const &) (1 times, avg 268 ms)
+   227 ms: class za::Vector<$> __cdecl menu_detail::pageMonsterGroup<$>(void) (24 times, avg 9 ms)
+   209 ms: private: void __cdecl za::Vector<$>::adoptGrownStorage(struct ankerl::unordered_dense::v4_8_1::detail::pair<$> *const, unsigned __int64, unsigned __int64, unsigned __int64) (113 times, avg 1 ms)
+   206 ms: class za::Vector<$> __cdecl menu_detail::pageDebugTests(void) (1 times, avg 206 ms)
+   175 ms: class za::Vector<$> __cdecl menu_detail::pageDebugAutomation(void) (1 times, avg 175 ms)
+   166 ms: private: void __cdecl ankerl::unordered_dense::v4_8_1::detail::table<$>::clear_and_fill_buckets_from_values(void) (41 times, avg 4 ms)
+   160 ms: public: virtual void __cdecl qvr::mem::detail::Set<$>::release(void) (111 times, avg 1 ms)
+   154 ms: void __cdecl qvr::flatsight::`anonymous namespace'::stanceAndLook(struct flatsight::hands::State const &, struct glm::vec<$> const &, struct glm::vec<$> const &, bool, bool) (1 times, avg 154 ms)
+   153 ms: void __cdecl view_detail::`anonymous namespace'::limbDrawnHand(int, struct glm::vec<$> &, struct glm::vec<$> &) (1 times, avg 153 ms)
+   150 ms: public: static struct glm::mat<$> __cdecl glm::detail::compute_inverse<$>::call(struct glm::mat<$> const &) (1 times, avg 150 ms)
+   148 ms: public: virtual unsigned __int64 __cdecl qvr::mem::detail::Set<$>::bytes(void) (64 times, avg 2 ms)
+   143 ms: private: static __cdecl `public: __cdecl za::FunctionRef<$>::FunctionRef<$><$>(class `bool __cdecl qvr::brushbake::augment(unsigned char const *, unsigned __int64, class za::Vector<$> &, class za::String &, class za::String &, class za::String &, struct qvr::brushbake::Options const &)'::`1'::<$> &&)'::`1'::<$>::__invoke(void *, struct qvr::brushes::Brush const &) (1 times, avg 143 ms)
+   134 ms: void __cdecl qvr::flatsight::`anonymous namespace'::centreOnSight(struct flatsight::hands::State &, struct glm::vec<$> const &) (1 times, avg 134 ms)
+   123 ms: void __cdecl qvr::ragactive::detail::goalsSolve(struct qvr::ragactive::State &, struct qvr::ragactive::Parts const &, struct qvr::ragactive::Context const &, struct za::Array<$> &, struct za::Array<$> &) (1 times, avg 123 ms)
+   122 ms: private: struct ankerl::unordered_dense::v4_8_1::detail::pair<$> * __cdecl ankerl::unordered_dense::v4_8_1::detail::table<$>::do_find<$>(class za::String const &) (14 times, avg 8 ms)
+   122 ms: private: void __cdecl za::Vector<$>::adoptGrownStorage(struct glm::vec<$> *const, unsigned __int64, unsigned __int64, unsigned __int64) (6 times, avg 20 ms)
+   116 ms: void __cdecl view_detail::`anonymous namespace'::setupRigHand(int, struct glm::vec<$> const &, struct glm::vec<$> const &, bool, bool, struct 0x40A0B2F8::Held const &, struct vec<$>::mat<$> const &) (1 times, avg 116 ms)
+   115 ms: void __cdecl qvr::agarmor::detail::`anonymous namespace'::popPose(struct agarmor::detail::0x75CEEEB5::Shell const &, struct agarmor::rig2::Rig const &, struct glm::mat<$> const *, struct agarmor::detail::0x75CEEEB5::`anonymous namespace'::PopTotals &) (1 times, avg 115 ms)
+   114 ms: public: __cdecl za::Vector<$>::~Vector<$>(void) (46 times, avg 2 ms)
+   114 ms: void __cdecl qcpp_setv(struct qcvm_s *, int, int, int, struct glm::vec<$> const &) (1 times, avg 114 ms)
+   110 ms: void __cdecl qvr::adguns::`anonymous namespace'::decal<$>(struct adguns::0xD698E68A::`anonymous namespace'::Build &, struct adguns::0xD698E68A::`anonymous namespace'::Mdl const &, struct glm::vec<$> const &, struct glm::vec<$> const &, struct glm::vec<$> const &, class `void __cdecl adguns::0xD698E68A::`anonymous namespace'::dress(struct adguns::0xD698E68A::`anonymous namespace'::Build &, struct adguns::0xD698E68A::`anonymous namespace'::Mdl const &, int, struct adguns::0xD698E68A::`anonymous namespace'::... (9 times, avg 12 ms)
+   109 ms: void __cdecl qvr::dents::struck(struct entity_s const *, struct za::Span<$>, struct glm::vec<$> const &, struct glm::vec<$> const &, struct glm::vec<$> const &, int, float) (1 times, avg 109 ms)
+   106 ms: class za::Vector<$> __cdecl menu_detail::pageDebugReports(void) (1 times, avg 106 ms)
+    99 ms: void __cdecl za::priv::quickSortImpl<$>(struct ankerl::unordered_dense::v4_8_1::detail::pair<$> const **, struct ankerl::unordered_dense::v4_8_1::detail::pair<$> const **, int, class `class za::Vector<$> __cdecl qza::sortedByKey<$>(class ankerl::unordered_dense::v4_8_1::detail::table<$> const &)'::`1'::<$> &) (8 times, avg 12 ms)
+    99 ms: public: <auto> __cdecl `class za::Vector<unsigned char> __cdecl qvr::decals::`anonymous namespace'::buildAtlas(void)'::`1'::<lambda_0>::operator()(unsigned __int64, unsigned __int64) const (1 times, avg 99 ms)
+    99 ms: struct glm::vec<$> __cdecl qvr::avatar::pose(struct qvr::hands::State const &, struct qmodel_s *, struct entity_s const *, struct qvr::avatar::HandPose const *const, bool) (1 times, avg 99 ms)
+    98 ms: public: virtual void __cdecl qvr::jobs::detail::JobOf<$>::execute(void) (33 times, avg 2 ms)
+    96 ms: void __cdecl qvr::particles::detail::splash(struct glm::vec<$> const &, struct glm::vec<$> const &, int) (1 times, avg 96 ms)
+    93 ms: void __cdecl qvr::motion::review::recordEval(class za::Vector<$> const &) (1 times, avg 93 ms)
+    89 ms: bool __cdecl qvr::agarmor::detail::evalBridge(struct qvr::agarmor::detail::Shell const &, int, float const *, int, bool, bool, struct glm::vec<$> *, struct glm::vec<$> *, struct qvr::agarmor::detail::BridgeDiag *) (1 times, avg 89 ms)
+    86 ms: private: void __cdecl za::Vector<$>::adoptGrownStorage(int *const, unsigned __int64, unsigned __int64, unsigned __int64) (1 times, avg 86 ms)
+    85 ms: bool __cdecl qvr::bloodstream::startOwn(struct qvr::playergore::Spot const &, struct glm::vec<$> const &, struct glm::vec<$> const &, int) (1 times, avg 85 ms)
+    85 ms: void __cdecl qvr::agarmor::`anonymous namespace'::addPlate(struct agarmor::0xC9094316::detail::Shell &, struct glm::vec<$> const *, struct glm::vec<$> const *, struct agarmor::0xC9094316::Shell::W const *, struct vec<$>::detail const &, float, int, struct agarmor::0xC9094316::`anonymous namespace'::PlateSpan const &) (1 times, avg 85 ms)
+    83 ms: void __cdecl qvr::bloodstream::`anonymous namespace'::start(int, struct glm::vec<$> const &, struct glm::vec<$> const &, int, int, float) (1 times, avg 83 ms)
+    81 ms: void __cdecl qvr::twohand::`anonymous namespace'::applyHand(struct twohand::hands::State &, struct glm::vec<$> const (&)[2], int, int, int) (1 times, avg 81 ms)
+    77 ms: void __cdecl qvr::bodycal::`anonymous namespace'::levenberg(struct bodycal::0xD74962ED::`anonymous namespace'::FitInput const &, class za::Vector<$> const &, struct Vector<$>::Array<$> &, class Vector<$>::FitInput &, double &, int &) (1 times, avg 77 ms)
+    77 ms: private: void __cdecl za::Vector<$>::adoptGrownStorage(struct ankerl::unordered_dense::v4_8_1::bucket_type::standard *const, unsigned __int64, unsigned __int64, unsigned __int64) (1 times, avg 77 ms)
+    77 ms: public: <auto> __cdecl `void __cdecl `anonymous namespace'::bakeModel(struct qvr::ao::detail::BakeJob &, int, enum `anonymous namespace'::BakeKind)'::`1'::<lambda_5>::operator()(int) const (1 times, avg 77 ms)
+    72 ms: class za::String __cdecl qvr::relight::detail::glowLights(struct qvr::relight::detail::Bsp const &, unsigned char const *, class za::Vector<$> const &, char const *, char const *, struct qvr::relight::detail::Strengths const &, struct qvr::relight::detail::Report &) (1 times, avg 72 ms)
+    72 ms: class za::Vector<$> __cdecl menu_detail::pageDebugTools(void) (1 times, avg 72 ms)
+    71 ms: void __cdecl qvr::grasp::solve(struct qvr::handrig::Pose const &, struct qvr::grasp::Shape const &, struct glm::mat<$> const &, struct qvr::grasp::Settings const &, struct qvr::grasp::Solution const *, struct qvr::grasp::Solution &, struct qvr::grasp::Shape *, struct glm::mat<$> const &, float) (1 times, avg 71 ms)
+    71 ms: private: void __cdecl za::Vector<$>::adoptGrownStorage(unsigned char *const, unsigned __int64, unsigned __int64, unsigned __int64) (1 times, avg 71 ms)
+    69 ms: struct `anonymous namespace'::ArmOut __cdecl `anonymous namespace'::solveArmOnce(struct `anonymous namespace'::Side const &, int, struct glm::vec<$> const &, struct vec<$>::qua<$> const &, struct qvr::rigpose::Rigid, struct vec<$>::Side const *, struct glm::vec<$> const &, struct `anonymous namespace'::Limits const &) (1 times, avg 69 ms)
+    69 ms: float __cdecl qvr::climb::drawnHand(struct qvr::hands::State const &, int, struct glm::mat<$> const &, struct glm::vec<$> &, struct glm::vec<$> &, struct glm::vec<$> &) (1 times, avg 69 ms)
+
+**** Expensive headers:
+422185 ms: ../../Quake/game/game_rt.h (included 711 times, avg 593 ms), included via:
+  711x: <direct include>
+
+249329 ms: F:/VS2026/VC/Tools/Llvm/x64/lib/clang/22/include/intrin.h (included 736 times, avg 338 ms), included via:
+  710x: game_rt.h vec3.hpp vector_bool3.hpp type_vec3.hpp type_vec3.inl compute_vector_relational.hpp limits cwchar wchar.h 
+  5x: vr_menu_internal.hpp vr_aggrip.hpp vr_engine.hpp glm.hpp limits cwchar wchar.h 
+  4x: verstable.h 
+  3x: hull.h verstable.h 
+  2x: <direct include>
+  2x: internal.h types.h bits.h 
+  1x: vr_progs.hpp vr_engine.hpp glm.hpp limits cwchar wchar.h 
+  1x: SDL.h SDL_audio.h SDL_endian.h 
+  1x: vr_flatplay.hpp vr_tunables_api.hpp q_stdinc.h SDL_endian.h 
+  1x: vr_api.h vr_engine.hpp glm.hpp limits cwchar wchar.h 
+  1x: miniz.h SDL.h SDL_audio.h SDL_endian.h 
+  ...
+
+88963 ms: ../../Quake/game/game_funcs.h (included 710 times, avg 125 ms), included via:
+  710x: <direct include>
+
+87821 ms: ../../Quake/quakedef.h (included 720 times, avg 121 ms), included via:
+  710x: game_rt.h 
+  5x: vr_menu_internal.hpp vr_aggrip.hpp vr_engine.hpp 
+  1x: <direct include>
+  1x: vr_progs.hpp vr_engine.hpp 
+  1x: vr_api.h vr_engine.hpp 
+  1x: vr_menuui.hpp vr_engine.hpp 
+  1x: vr_flatplay.hpp vr_engine.hpp 
+
+50421 ms: ../../Quake/game/game_globals.h (included 709 times, avg 71 ms), included via:
+  709x: <direct include>
+
+24788 ms: ../SDL2/include/SDL.h (included 757 times, avg 32 ms), included via:
+  710x: game_rt.h quakedef.h 
+  40x: <direct include>
+  5x: vr_backend_openxr_internal.hpp 
+  1x: miniz.h 
+  1x: quakedef.h 
+
+12340 ms: C:/Program Files (x86)/Windows Kits/10/Include/10.0.26100.0/ucrt/stdio.h (included 855 times, avg 14 ms), included via:
+  710x: game_rt.h vec3.hpp vector_bool3.hpp type_vec3.hpp type_vec3.inl compute_vector_relational.hpp limits cwchar cstdio 
+  83x: qvr_doom_force.h 
+  23x: <direct include>
+  18x: recording.h 
+  5x: vr_menu_internal.hpp vr_aggrip.hpp vr_engine.hpp glm.hpp limits cwchar cstdio 
+  4x: imgui_internal.h 
+  2x: denoise.h rnnoise.h 
+  1x: vr_progs.hpp vr_engine.hpp glm.hpp limits cwchar cstdio 
+  1x: vr_api.h vr_engine.hpp glm.hpp limits cwchar cstdio 
+  1x: world_snapshot.h recording.h 
+  1x: replay.h recording.h 
+  ...
+
+11897 ms: F:/VS2026/VC/Tools/MSVC/14.52.37025/include/cstdio (included 721 times, avg 16 ms), included via:
+  710x: game_rt.h vec3.hpp vector_bool3.hpp type_vec3.hpp type_vec3.inl compute_vector_relational.hpp limits cwchar 
+  5x: vr_menu_internal.hpp vr_aggrip.hpp vr_engine.hpp glm.hpp limits cwchar 
+  1x: vr_progs.hpp vr_engine.hpp glm.hpp limits cwchar 
+  1x: vr_api.h vr_engine.hpp glm.hpp limits cwchar 
+  1x: <direct include>
+  1x: vr_menuui.hpp vr_engine.hpp glm.hpp limits cwchar 
+  1x: blockingconcurrentqueue.h concurrentqueue.h algorithm __msvc_heap_algorithms.hpp xutility cwchar 
+  1x: vr_flatplay.hpp vr_engine.hpp glm.hpp limits cwchar 
+
+10384 ms: C:/Program Files (x86)/Windows Kits/10/Include/10.0.26100.0/um/windows.h (included 50 times, avg 207 ms), included via:
+  29x: <direct include>
+  6x: net_sys.h winsock2.h 
+  5x: vr_backend_openxr_internal.hpp 
+  3x: WindowsHeader.hpp 
+  2x: winsock2.h 
+  2x: internal.h types.h atomic.h 
+  1x: curl.h winsock2.h 
+  1x: imgui_impl_opengl3_loader.h 
+  1x: SDL_syswm.h 
+
+7739 ms: ../../Quake/vr/vr_cvars.hpp (included 438 times, avg 17 ms), included via:
+  294x: <direct include>
+  33x: vr_progs.hpp 
+  31x: vr_avatar.hpp vr_units.hpp 
+  18x: vr_box3d_internal.hpp 
+  9x: vr_units.hpp 
+  8x: vr_menu_internal.hpp vr_progs.hpp 
+  6x: vr_view_internal.hpp vr_units.hpp 
+  5x: vr_audiotest_internal.hpp vr_units.hpp 
+  5x: vr_backend_openxr_internal.hpp 
+  3x: vr_wounds_internal.hpp vr_avatar.hpp vr_units.hpp 
+  3x: vr_hull_internal.hpp vr_progs.hpp 
+  ...
+
+7710 ms: F:/VS2026/VC/Tools/Llvm/x64/lib/clang/22/include/stddef.h (included 1111 times, avg 6 ms), included via:
+  710x: game_rt.h vec3.hpp vector_bool3.hpp type_vec3.hpp qualifier.hpp setup.hpp cstddef 
+  83x: qvr_doom_force.h stdlib.h corecrt_search.h 
+  36x: main.h structs.h entenc.h 
+  23x: imgui.h 
+  23x: vr_box3d_internal.hpp vr_b3glm.hpp box3d.h base.h 
+  16x: main_FLP.h SigProc_FLP.h float_cast.h xmmintrin.h mm_malloc.h stdlib.h corecrt_search.h 
+  15x: stdlib.h corecrt_search.h 
+  13x: body.h physics_world.h arena_allocator.h base.h 
+  12x: SigProc_FLP.h float_cast.h xmmintrin.h mm_malloc.h stdlib.h corecrt_search.h 
+  9x: tables.h structs.h entenc.h 
+  8x: vr_audio.hpp vr_audiosim.hpp vr_steamaudio.hpp phonon.h 
+  ...
+
+6899 ms: ../../Quake/vr/vr_cvars.inc (included 442 times, avg 15 ms), included via:
+  294x: vr_cvars.hpp 
+  33x: vr_progs.hpp vr_cvars.hpp 
+  31x: vr_avatar.hpp vr_units.hpp vr_cvars.hpp 
+  18x: vr_box3d_internal.hpp vr_cvars.hpp 
+  9x: vr_units.hpp vr_cvars.hpp 
+  8x: vr_menu_internal.hpp vr_progs.hpp vr_cvars.hpp 
+  6x: vr_view_internal.hpp vr_units.hpp vr_cvars.hpp 
+  5x: vr_backend_openxr_internal.hpp vr_cvars.hpp 
+  5x: vr_audiotest_internal.hpp vr_units.hpp vr_cvars.hpp 
+  4x: <direct include>
+  3x: vr_wounds_internal.hpp vr_avatar.hpp vr_units.hpp vr_cvars.hpp 
+  ...
+
+6893 ms: C:/Program Files (x86)/Windows Kits/10/Include/10.0.26100.0/ucrt/stdlib.h (included 922 times, avg 7 ms), included via:
+  710x: game_rt.h vec3.hpp vector_bool3.hpp type_vec3.hpp type_vec3.inl compute_vector_relational.hpp limits cwchar wchar.h intrin.h x86intrin.h immintrin.h xmmintrin.h mm_malloc.h 
+  83x: qvr_doom_force.h 
+  18x: <direct include>
+  17x: main_FLP.h SigProc_FLP.h float_cast.h xmmintrin.h mm_malloc.h 
+  12x: SigProc_FLP.h float_cast.h xmmintrin.h mm_malloc.h 
+  8x: os_support.h 
+  7x: platform.h xmmintrin.h mm_malloc.h 
+  7x: mathops.h os_support.h 
+  5x: vr_menu_internal.hpp vr_aggrip.hpp vr_engine.hpp glm.hpp _fixes.hpp cmath cstdlib 
+  5x: simd.h simd_sse2.h emmintrin.h xmmintrin.h mm_malloc.h 
+  4x: RecastAlloc.h 
+  ...
+
+6415 ms: ../../Quake/vr/vr_box3d_internal.hpp (included 27 times, avg 237 ms), included via:
+  23x: <direct include>
+  4x: vr_box3d_diag_internal.hpp 
+
+6194 ms: ../../Quake/game/game_fields.h (included 709 times, avg 8 ms), included via:
+  709x: <direct include>
+
+5945 ms: ../../Quake/vr/vr_tunables.hpp (included 203 times, avg 29 ms), included via:
+  172x: <direct include>
+  23x: vr_box3d_internal.hpp 
+  4x: vr_dlightmap.hpp 
+  4x: vr_box3d_diag_internal.hpp vr_box3d_internal.hpp 
+
+5753 ms: ../../Quake/vr/vr_tunables.inc (included 409 times, avg 14 ms), included via:
+  344x: vr_tunables.hpp 
+  46x: vr_box3d_internal.hpp vr_tunables.hpp 
+  8x: vr_dlightmap.hpp vr_tunables.hpp 
+  8x: vr_box3d_diag_internal.hpp vr_box3d_internal.hpp vr_tunables.hpp 
+  3x: <direct include>
+
+5649 ms: ../../Quake/vr/vr_menu_internal.hpp (included 8 times, avg 706 ms), included via:
+  8x: <direct include>
+
+5575 ms: F:/VS2026/VC/Tools/Llvm/x64/lib/clang/22/include/stdarg.h (included 903 times, avg 6 ms), included via:
+  710x: game_rt.h quakedef.h q_stdinc.h 
+  83x: qvr_doom_force.h 
+  24x: windows.h 
+  23x: imgui.h 
+  17x: <direct include>
+  9x: opus_private.h 
+  6x: net_sys.h winsock2.h windows.h 
+  5x: vr_menu_internal.hpp vr_aggrip.hpp vr_engine.hpp quakedef.h q_stdinc.h 
+  5x: vr_backend_openxr_internal.hpp windows.h 
+  4x: cstdarg 
+  3x: WindowsHeader.hpp windows.h 
+  ...
+
+4774 ms: C:/Program Files (x86)/Windows Kits/10/Include/10.0.26100.0/ucrt/math.h (included 1015 times, avg 4 ms), included via:
+  710x: game_rt.h quakedef.h mathlib.h 
+  38x: <direct include>
+  36x: main.h SigProc_FIX.h macros.h ecintrin.h 
+  25x: SigProc_FIX.h macros.h ecintrin.h 
+  25x: SDL.h SDL_audio.h SDL_thread.h process.h corecrt_startup.h 
+  19x: main_FLP.h SigProc_FLP.h SigProc_FIX.h macros.h ecintrin.h 
+  15x: body.h physics_world.h broad_phase.h dynamic_tree.h collision.h math_functions.h 
+  11x: SigProc_FLP.h SigProc_FIX.h macros.h ecintrin.h 
+  10x: vr_box3d_internal.hpp vr_b3glm.hpp box3d.h collision.h math_functions.h 
+  7x: mathops.h entcode.h ecintrin.h 
+  7x: tables.h structs.h SigProc_FIX.h macros.h ecintrin.h 
+  ...
+
+  done in 0.3s.

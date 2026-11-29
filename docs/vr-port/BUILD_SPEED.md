@@ -408,8 +408,9 @@ The cache lives in `F:\ccache\cache` (40 GB cap).
 - **The projects** (`Windows/VisualStudio/quakevr.cache.props`): `/p:QvrCcache=<masq folder>`, like `QvrSccache`
   (CLToolPath, one clang-cl per file, `/Brepro`, `-fdebug-compilation-dir=.`, no CodeView command line) but without
   the prefix map: ccache with `base_dir` = the tree runs clang-cl with paths relative to the project folder, so the
-  objects are tree-independent anyway, and a prefix-map argument naming the tree would itself split the hash. The
-  precompiled header stays on (ccache caches `/Yc` and `/Yu` with `sloppiness=pch_defines,time_macros`).
+  objects are tree-independent anyway, and a prefix-map argument naming the tree would itself split the hash.
+  **No precompiled header under the cache (since buildprof2, 2026-11-30)**: a `.pch` names its headers by absolute
+  path, so one served from the cache to another tree broke that tree's build (see "buildprof2" below).
 - **The kit's build.sh** block (QVR_CCACHE=1): `CCACHE_DIR` (`QVR_CCACHE_DIR` for another folder under `F:\ccache`),
   `CCACHE_BASEDIR`=the tree, `CCACHE_NOHASHDIR` (the working folder isn't in the objects), `CCACHE_DEPEND` (depend
   mode: a miss compiles once, no separate preprocessor run: cold builds 303 s without it, 200 s with), the sloppiness
