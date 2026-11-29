@@ -10,6 +10,7 @@ struct ConsolePage
     int scroll{0};      // rows up from the newest
     int visibleRows{1}; // as last drawn
     int rows{0};        // the console's rows as last drawn (wrapped to the page)
+    textedit::Box box;  // the line's box as last drawn (the mouse's and the laser's clicks: vr_textedit.hpp)
 };
 ConsolePage consolePage;
 
@@ -153,27 +154,20 @@ void drawConsolePage()
     // hint after it.
     p.rounded(c.left, c.right, c.boxY, c.half, 3.f, colors::boxBorder);
     p.rounded(c.left + 1.f, c.right - 1.f, c.boxY, c.half - 1.f, 2.f, colors::boxFill);
-    const char* line = key_lines[edit_line];
-    const int length = static_cast<int>(strlen(line));
-    const int boxFit = static_cast<int>((c.right - c.left - 10.f) / 8.f);
-    const int first = q_max(0, q_max(key_linepos, length) - boxFit + 1);
+    // (textedit: the selection highlighted, the caret a bar; vr_textedit.hpp)
+    const textedit_t te = Key_LineEdit();
+    const int length = static_cast<int>(strlen(te.text));
     const float tx = c.left + 5.f;
     const float ty = c.boxY - 4.f;
-    int shown = 0;
-    for(int i = first; i < length && shown < boxFit; i++, shown++)
-    {
-        Draw_CharacterEx(tx + 8.f * static_cast<float>(shown), ty, 8.f, 8.f, static_cast<unsigned char>(line[i]));
-    }
+    textedit::draw(te, consolePage.box, tx, ty, 8.f, c.right - c.left - 2.f);
+    const textedit::Box& b = consolePage.box;
+    int shown = length - b.first;
     if(key_linepos >= length && key_tabhint[0])
     {
-        for(int i = 0; key_tabhint[i] && shown < boxFit; i++, shown++)
+        for(int i = 0; key_tabhint[i] && shown < b.visible; i++, shown++)
         {
             Draw_CharacterEx(tx + 8.f * static_cast<float>(shown), ty, 8.f, 8.f, key_tabhint[i] | 128); // (dim)
         }
-    }
-    if(static_cast<int>(realtime * 2.0) % 2 == 0)
-    {
-        Draw_CharacterEx(tx + 8.f * static_cast<float>(key_linepos - first), ty, 8.f, 8.f, 11); // the cursor
     }
 }
 
@@ -201,6 +195,7 @@ void consoleKey(int key)
         case K_TAB:
         case K_BACKSPACE:
         case K_DEL:
+        case K_INS:
         case K_HOME:
         case K_END:
         case K_UPARROW:
@@ -211,8 +206,31 @@ void consoleKey(int key)
         case K_MWHEELDOWN: consoleScroll(-2); return;
         case K_PGUP: consoleScroll(q_max(consolePage.visibleRows - 2, 1)); return;
         case K_PGDN: consoleScroll(-q_max(consolePage.visibleRows - 2, 1)); return;
-        default: return; // (typing: VR_Menu_Char)
+        case K_MOUSE1:
+        {
+            // A click (the mouse, the laser) on the line: its caret placed, a word or the line selected (textedit).
+            textedit_t te = Key_LineEdit();
+            if(textedit::mouseDownField(te, consolePage.box, m_mousex, m_mousey))
+            {
+                Key_LineEditDone(&te, TEXTEDIT_HANDLED);
+            }
+            return;
+        }
+        default:
+            if(Key_Seat()->down[K_CTRL] && key < 128)
+            {
+                Key_Console(key); // (Ctrl+A, C, X, V, Z, Y: the line's editor)
+            }
+            return; // (typing: VR_Menu_Char)
     }
+}
+
+// The mouse (the laser) moved: a drag from the line's box selects (textedit).
+void consoleMouse(float x)
+{
+    textedit_t te = Key_LineEdit();
+    textedit::mouseMoveField(te, consolePage.box, x);
+    Key_LineEditDone(&te, TEXTEDIT_IGNORED);
 }
 
 // Console, from any menu (the corner's button): the line as it was left, the newest text.

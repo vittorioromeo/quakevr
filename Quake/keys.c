@@ -223,88 +223,44 @@ static const char *const nintendo_names[K_GAMEPAD_COUNT] =
 ==============================================================================
 */
 
-static void PasteToConsole (void)
+// QVR (textedit): the line is edited by the one text-field editor every text entry uses (vr/vr_textedit.h): Shift
+// selects, Ctrl moves and deletes by word, typing replaces the selection, Ctrl+A/C/X/V/Z/Y. The console's own keys
+// (Enter, Tab completion, the history on Up and Down, Ctrl+Home/End and Page Up/Down scrolling, Insert's overtype,
+// Right at the line's end taking the last line's letter) come first.
+extern	char *con_text, key_tabpartial[MAXCMDLINE];
+int		key_lineanchor = -1;	// seat-shared: the console is seat 1's (the line's selection's other end, -1: none)
+
+static qboolean Key_CtrlDown (void)
 {
-	char *cbd, *p, *workline;
-	int mvlen, inslen;
-
-	if (key_linepos == MAXCMDLINE - 1)
-		return;
-
-	if ((cbd = PL_GetClipboardData()) == NULL)
-		return;
-
-	p = cbd;
-	while (*p)
-	{
-		if (*p == '\n' || *p == '\r' || *p == '\b')
-		{
-			*p = 0;
-			break;
-		}
-		p++;
-	}
-
-	inslen = (int) (p - cbd);
-	if (inslen + key_linepos > MAXCMDLINE - 1)
-		inslen = MAXCMDLINE - 1 - key_linepos;
-	if (inslen <= 0) goto done;
-
-	workline = key_lines[edit_line];
-	workline += key_linepos;
-	mvlen = (int) strlen(workline);
-	if (mvlen + inslen + key_linepos > MAXCMDLINE - 1)
-	{
-		mvlen = MAXCMDLINE - 1 - key_linepos - inslen;
-		if (mvlen < 0) mvlen = 0;
-	}
-
-	// insert the string
-	if (mvlen != 0)
-		memmove (workline + inslen, workline, mvlen);
-	memcpy (workline, cbd, inslen);
-	key_linepos += inslen;
-	workline[mvlen + inslen] = '\0';
-  done:
-	Z_Free(cbd);
-}
-
-static qboolean Key_IsWordSeparator (char c)
-{
-	switch (c)
-	{
-	case ' ':
-	case '_':
-	case '\t':
-	case ';':
+#if defined(PLATFORM_OSX) || defined(PLATFORM_MAC)
+	if (Key_Seat ()->down[K_COMMAND])
 		return true;
-	default:
-		return false;
-	}
+#endif
+	return Key_Seat ()->down[K_CTRL];
 }
 
-static int Key_FindWordBoundary (int dir)
+textedit_t Key_LineEdit (void)
 {
-	char	*workline = key_lines[edit_line];
-	int		len = (int) strlen (workline);
-	int		pos = key_linepos;
+	textedit_t te = TextEdit_Make (key_lines[edit_line], MAXCMDLINE, 1);
+	te.caret = key_linepos;
+	te.anchor = key_lineanchor;
+	te.overtype = !key_insert;
+	te.id = key_lines;	// (one field whichever history line is edited)
+	TextEdit_Clamp (&te);
+	return te;
+}
 
-	if (dir < 0)
+void Key_LineEditDone (const textedit_t *te, int result)
+{
+	key_linepos = te->caret;
+	key_lineanchor = TextEdit_Selection (te, NULL, NULL) ? te->anchor : -1;
+	if (result == TEXTEDIT_CHANGED)
+		key_tabpartial[0] = 0;
+	if (result != TEXTEDIT_IGNORED)
 	{
-		while (pos > 1 && Key_IsWordSeparator (workline[pos - 1]))
-			pos--;
-		while (pos > 1 && !Key_IsWordSeparator (workline[pos - 1]))
-			pos--;
+		key_blinktime = realtime;
+		Con_TabComplete (TABCOMPLETE_AUTOHINT);
 	}
-	else
-	{
-		while (pos < len && !Key_IsWordSeparator (workline[pos]))
-			pos++;
-		while (pos < len && Key_IsWordSeparator (workline[pos]))
-			pos++;
-	}
-
-	return pos;
 }
 
 /*
@@ -314,15 +270,19 @@ Key_Console -- johnfitz -- heavy revision
 Interactive line editing and console scrollback
 ====================
 */
-extern	char *con_text, key_tabpartial[MAXCMDLINE];
 extern	int con_current, con_linewidth, con_vislines;
+
+static	char key_currentline[MAXCMDLINE] = "";	// seat-shared: the console is seat 1's (the line typed while the history is walked)
 
 void Key_Console (int key)
 {
-	static	char current[MAXCMDLINE] = "";
 	int	history_line_last;
 	size_t		len;
 	char *workline = key_lines[edit_line];
+	const qboolean ctrl = Key_CtrlDown ();
+	const qboolean shift = Key_Seat ()->down[K_SHIFT];
+	textedit_t te;
+	int result;
 
 	switch (key)
 	{
@@ -330,11 +290,12 @@ void Key_Console (int key)
 	case K_KP_ENTER:
 	case K_ABUTTON:
 		key_tabpartial[0] = 0;
+		key_lineanchor = -1;
 		Cbuf_AddText (workline + 1);	// skip the prompt
 		Cbuf_AddText ("\n");
 		Con_Printf ("%s\n", workline);
 
-		// If the last two lines are identical, skip storing this line in history 
+		// If the last two lines are identical, skip storing this line in history
 		// by not incrementing edit_line
 		if (strcmp(workline, key_lines[(edit_line - 1) & (CMDLINES - 1)]))
 			edit_line = (edit_line + 1) & (CMDLINES - 1);
@@ -349,40 +310,12 @@ void Key_Console (int key)
 		return;
 
 	case K_TAB:
+		key_lineanchor = -1;
 		Con_TabComplete (TABCOMPLETE_USER);
 		return;
 
-	case K_BACKSPACE:
-		key_tabpartial[0] = 0;
-		if (key_linepos > 1)
-		{
-			int numchars = Key_Seat ()->down[K_CTRL] ? key_linepos - Key_FindWordBoundary (-1) : 1;
-			SDL_assert (numchars > 0);
-			workline += key_linepos - numchars;
-			len = strlen (workline);
-			SDL_assert ((int)len >= numchars);
-			memmove (workline, workline + numchars, len + 1 - numchars);
-			key_linepos -= numchars;
-			Con_TabComplete (TABCOMPLETE_AUTOHINT);
-		}
-		return;
-
-	case K_DEL:
-		key_tabpartial[0] = 0;
-		workline += key_linepos;
-		if (*workline)
-		{
-			int numchars = Key_Seat ()->down[K_CTRL] ? Key_FindWordBoundary (1) - key_linepos : 1;
-			SDL_assert (numchars > 0);
-			len = strlen (workline);
-			SDL_assert ((int)len >= numchars);
-			memmove (workline, workline + numchars, len + 1 - numchars);
-			Con_TabComplete (TABCOMPLETE_AUTOHINT);
-		}
-		return;
-
 	case K_HOME:
-		if (Key_Seat ()->down[K_CTRL])
+		if (ctrl && !shift)
 		{
 			//skip initial empty lines
 			int i, x;
@@ -400,48 +333,41 @@ void Key_Console (int key)
 					break;
 			}
 			con_backscroll = CLAMP(0, con_current-i%con_totallines-2, con_totallines-(glheight>>3)-1);
+			Con_ForceMouseMove ();
+			return;
 		}
-		else	key_linepos = 1;
-		Con_TabComplete (TABCOMPLETE_AUTOHINT);
-		Con_ForceMouseMove ();
-		return;
+		break;
 
 	case K_END:
-		if (Key_Seat ()->down[K_CTRL])
+		if (ctrl && !shift)
+		{
 			con_backscroll = 0;
-		else	key_linepos = strlen(workline);
-		Con_TabComplete (TABCOMPLETE_AUTOHINT);
-		Con_ForceMouseMove ();
-		return;
+			Con_ForceMouseMove ();
+			return;
+		}
+		break;
 
 	case K_PGUP:
 	case K_MWHEELUP:
-		Con_Scroll (Key_Seat ()->down[K_CTRL] ? ((con_vislines>>3) - 4) : 2);
+		Con_Scroll (ctrl ? ((con_vislines>>3) - 4) : 2);
 		return;
 
 	case K_PGDN:
 	case K_MWHEELDOWN:
-		Con_Scroll (Key_Seat ()->down[K_CTRL] ? -((con_vislines>>3) - 4) : -2);
+		Con_Scroll (ctrl ? -((con_vislines>>3) - 4) : -2);
 		return;
 
-	case K_LEFTARROW:
 	case K_DPAD_LEFT:
-		if (key_linepos > 1)
-		{
-			if (Key_Seat ()->down[K_CTRL])
-				key_linepos = Key_FindWordBoundary (-1);
-			else
-				key_linepos--;
-			key_blinktime = realtime;
-			Con_TabComplete (TABCOMPLETE_AUTOHINT);
-		}
-		return;
+		key = K_LEFTARROW;
+		break;
 
 	case K_RIGHTARROW:
 	case K_DPAD_RIGHT:
+		key = K_RIGHTARROW;
 		len = strlen(workline);
-		if ((int)len == key_linepos)
+		if ((int)len == key_linepos && !shift && !ctrl && key_lineanchor < 0)
 		{
+			// at the line's end: the last line's letter in that column
 			len = strlen(key_lines[(edit_line + (CMDLINES - 1)) & (CMDLINES - 1)]);
 			if ((int)len <= key_linepos)
 				return; // no character to get
@@ -449,22 +375,16 @@ void Key_Console (int key)
 			*workline = key_lines[(edit_line + (CMDLINES - 1)) & (CMDLINES - 1)][key_linepos];
 			workline[1] = 0;
 			key_linepos++;
+			Con_TabComplete (TABCOMPLETE_AUTOHINT);
+			return;
 		}
-		else
-		{
-			if (Key_Seat ()->down[K_CTRL])
-				key_linepos = Key_FindWordBoundary (1);
-			else
-				key_linepos++;
-			key_blinktime = realtime;
-		}
-		Con_TabComplete (TABCOMPLETE_AUTOHINT);
-		return;
+		break;
 
 	case K_UPARROW:
 	case K_DPAD_UP:
+		key_lineanchor = -1;
 		if (history_line == edit_line)
-			Q_strcpy(current, workline);
+			Q_strcpy(key_currentline, workline);
 
 		history_line_last = history_line;
 		do
@@ -487,6 +407,7 @@ void Key_Console (int key)
 
 	case K_DOWNARROW:
 	case K_DPAD_DOWN:
+		key_lineanchor = -1;
 		if (history_line == edit_line)
 			return;
 
@@ -499,8 +420,8 @@ void Key_Console (int key)
 
 		if (history_line == edit_line)
 		{
-			len = strlen(current);
-			memcpy(workline, current, len+1);
+			len = strlen(key_currentline);
+			memcpy(workline, key_currentline, len+1);
 		}
 		else
 		{
@@ -512,44 +433,37 @@ void Key_Console (int key)
 		return;
 
 	case K_INS:
-		if (Key_Seat ()->down[K_SHIFT])		/* Shift-Ins paste */
-			PasteToConsole();
-		else if (Key_Seat ()->down[K_CTRL])
+		if (!shift && !ctrl)
 		{
-			Con_CopySelectionToClipboard ();
+			key_insert ^= 1;
 			return;
 		}
-		else	key_insert ^= 1;
-		Con_TabComplete (TABCOMPLETE_AUTOHINT);
-		return;
-
-	case 'v':
-	case 'V':
-#if defined(PLATFORM_OSX) || defined(PLATFORM_MAC)
-		if (Key_Seat ()->down[K_COMMAND]) {	/* Cmd+v paste (Mac-only) */
-			PasteToConsole();
-			Con_TabComplete (TABCOMPLETE_AUTOHINT);
-			return;
-		}
-#endif
-		if (Key_Seat ()->down[K_CTRL]) {		/* Ctrl+v paste */
-			PasteToConsole();
-			Con_TabComplete (TABCOMPLETE_AUTOHINT);
+		if (ctrl && !shift && key_lineanchor < 0)
+		{
+			Con_CopySelectionToClipboard (); // (no selection on the line: the console text's)
 			return;
 		}
 		break;
 
 	case 'a':
 	case 'A':
-		if (Key_Seat ()->down[K_CTRL]) {		/* Ctrl+A: select whole buffer */
-			Con_SelectAll();
+		if (ctrl)
+		{
+			// Ctrl+A: the line selected; again (or an empty line): the console's whole text
+			te = Key_LineEdit ();
+			if (workline[1] && !(TextEdit_Selection (&te, NULL, NULL) && key_linepos == (int)strlen (workline) && key_lineanchor == 1))
+				break;
+			key_lineanchor = -1;
+			Con_SelectAll ();
 			return;
 		}
 		break;
 
 	case 'c':
 	case 'C':
-		if (Key_Seat ()->down[K_CTRL]) {		/* Ctrl+C: abort the line -- S.A */
+		if (ctrl && key_lineanchor < 0)
+		{
+			/* Ctrl+C: the console text's selection copied, else the line dropped -- S.A */
 			if (Con_CopySelectionToClipboard ())
 				return;
 			Con_Printf ("%s\n", workline);
@@ -562,52 +476,41 @@ void Key_Console (int key)
 		}
 		break;
 	}
+
+	te = Key_LineEdit ();
+	result = TextEdit_Key (&te, key, shift, ctrl);
+	Key_LineEditDone (&te, result);
+	if (result != TEXTEDIT_IGNORED && (key == K_HOME || key == K_END))
+		Con_ForceMouseMove ();
 }
 
 void Char_Console (int key)
 {
-	size_t		len;
-	char *workline = key_lines[edit_line];
-
-	if (key_linepos < MAXCMDLINE-1)
-	{
-		qboolean endpos = !workline[key_linepos];
-
-		key_tabpartial[0] = 0; //johnfitz
-		// if inserting, move the text to the right
-		if (key_insert && !endpos)
-		{
-			workline[MAXCMDLINE - 2] = 0;
-			workline += key_linepos;
-			len = strlen(workline) + 1;
-			#if defined(__GNUC__) && (__GNUC__ > 7)
-			#pragma GCC diagnostic ignored "-Warray-bounds"
-			#endif
-			memmove (workline + 1, workline, len);
-			#if defined(__GNUC__) && (__GNUC__ > 7)
-			#pragma GCC diagnostic pop
-			#endif
-			*workline = key;
-		}
-		else
-		{
-			workline += key_linepos;
-			*workline = key;
-			// null terminate if at the end
-			if (endpos)
-				workline[1] = 0;
-		}
-		key_linepos++;
-
-		Con_TabComplete (TABCOMPLETE_AUTOHINT);
-	}
+	textedit_t te = Key_LineEdit ();
+	Key_LineEditDone (&te, TextEdit_Char (&te, key));
 }
 
 //============================================================================
 
 qboolean	chat_team = false;
 static char	chat_buffer[MAXCMDLINE];
-static int	chat_bufferlen = 0;
+static int	chat_caret = 0;		// seat-shared: chat is seat 1's (QVR textedit: its caret and selection, vr/vr_textedit.h)
+static int	chat_anchor = -1;	// seat-shared: (as chat_caret)
+
+static textedit_t Key_ChatEdit (void)
+{
+	textedit_t te = TextEdit_Make (chat_buffer, sizeof (chat_buffer), 0);
+	te.caret = chat_caret;
+	te.anchor = chat_anchor;
+	TextEdit_Clamp (&te);
+	return te;
+}
+
+static void Key_ChatEditDone (const textedit_t *te)
+{
+	chat_caret = te->caret;
+	chat_anchor = TextEdit_Selection (te, NULL, NULL) ? te->anchor : -1;
+}
 
 const char *Key_GetChatBuffer (void)
 {
@@ -616,18 +519,26 @@ const char *Key_GetChatBuffer (void)
 
 int Key_GetChatMsgLen (void)
 {
-	return chat_bufferlen;
+	return (int) strlen (chat_buffer);
+}
+
+textedit_t Key_GetChatEdit (void)
+{
+	return Key_ChatEdit ();
 }
 
 void Key_EndChat (void)
 {
 	key_dest = key_game;
-	chat_bufferlen = 0;
 	chat_buffer[0] = 0;
+	chat_caret = 0;
+	chat_anchor = -1;
 }
 
 void Key_Message (int key)
 {
+	textedit_t te;
+
 	switch (key)
 	{
 	case K_ENTER:
@@ -645,21 +556,18 @@ void Key_Message (int key)
 	case K_ESCAPE:
 		Key_EndChat ();
 		return;
-
-	case K_BACKSPACE:
-		if (chat_bufferlen)
-			chat_buffer[--chat_bufferlen] = 0;
-		return;
 	}
+
+	te = Key_ChatEdit ();
+	TextEdit_Key (&te, key, Key_Seat ()->down[K_SHIFT], Key_CtrlDown ());
+	Key_ChatEditDone (&te);
 }
 
 void Char_Message (int key)
 {
-	if (chat_bufferlen == sizeof(chat_buffer) - 1)
-		return; // all full
-
-	chat_buffer[chat_bufferlen++] = key;
-	chat_buffer[chat_bufferlen] = 0;
+	textedit_t te = Key_ChatEdit ();
+	TextEdit_Char (&te, key);
+	Key_ChatEditDone (&te);
 }
 
 //============================================================================

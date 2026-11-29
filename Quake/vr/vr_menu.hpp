@@ -180,6 +180,8 @@ enum class TextField
 [[nodiscard]] TextField textField();
 [[nodiscard]] za::String fieldText(TextField field);
 void setFieldText(TextField field, const char* text);
+// The field's caret and its selection's other end (-1: none), as positions in fieldText's text (textedit).
+void fieldCaret(TextField field, int& caret, int& anchor);
 // A letter typed on the floating keyboard where no field takes it: the Search page, the letter typed into its box.
 void typeIntoSearch(char ch);
 // The flat gamepad's floating keyboard wanted for the filter panel's box (X, or the box clicked, shows it).
