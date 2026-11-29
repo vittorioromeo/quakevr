@@ -1850,9 +1850,11 @@ by some client tools and tests (the toolgun, studios, nav debug): one player's t
 New `Misc/quakevr/seat_local_test.sh` (`vr_seat_local_test <seats> [sound]`, Quake/vr/vr_seatlocal.cpp): for 2, 3 and 4
 seats, each seat in turn takes a hand knock, a buzz, a hit (damage flash, view kick, own body's wounds, pad rumble: the
 mix on SDL's dummy driver, no sound out), a sprint's speed, its torch key and a pickup flash; every other seat must stay
-unchanged. Results: 2 seats 24/1, 3 seats 55/0, 4 seats 97/0. Open: with 2 seats and seat 2 sprinting in place, seat 1's speed
-FOV eases to x1.011 (its own speed 0, no slide; with 3 and 4 seats none does): the one
-failing check, source not found yet.
+unchanged. seatlocal2: the 2-seat "seat 1's FOV x1.011 while seat 2 sprints" was the test's own: seat 1's sprint, let go
+at its verdict, coasted down by friction (848 to 448 u/s) and its speed FOV eased out past the 72-frame settle, so seat 2's
+case began with seat 1's view still a little wide (with 3 and 4 seats it happened to come to rest sooner). No leak in the game: seat 1's
+own trace showed only its own speed. The test now stops the sprinter at the verdict and settles until every seat's speed
+FOV is back to x1.
 
 ## 41. Splitopts (2026-11-29): every player uses the game's own menus; per-player preferences, generically
 
