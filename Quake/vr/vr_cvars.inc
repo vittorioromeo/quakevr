@@ -4545,7 +4545,7 @@ QVR_CVAR(vr_findradius_grid, "1", CVAR_NONE)       // 0 Quake's walk; 1 the grid
 // its own and cached in the game dir (quakevr/cache/maps_index.txt). No UI page yet: maps_list / maps_info /
 // maps_stats in the console, and Debug > Tools.
 QVR_CVAR(vr_maps_index_url, "https://www.quaddicted.com/api/v1/", CVAR_ARCHIVE) // where the index comes from (a paged API: ?q=*:*&rows=200&start=N). Another URL re-fetches: a cached copy of a different one is not used
-QVR_CVAR(vr_maps_allow_progs, "0", CVAR_ARCHIVE)       // packages that carry their own progs.dat: 0 left out of the list (they replace the game's code), 1 included. They are in the index either way (maps_info shows them; maps_stats counts them)
+QVR_CVAR(vr_maps_allow_progs, "0", CVAR_ARCHIVE)       // packages that carry their own progs.dat: 0 left out of the list (they cannot run: no QuakeC interpreter), 1 included (the index tests). They are in the index either way (maps_info shows them; maps_stats counts them)
 QVR_CVAR(vr_maps_max_download_mb, "0", CVAR_ARCHIVE)  // a package's zip refused over this many MB (the index's size, and the bytes as they arrive); 0: no limit (the free disk space is checked either way)
 QVR_CVAR(vr_maps_debug_free_mb, "0", CVAR_NONE)       // test aid: the free disk space the map installer is told it has, in MB (0: the real one). A low disk simulated
 QVR_CVAR(vr_maps_skill, "1", CVAR_ARCHIVE)              // the Run Setup screen's Difficulty (the Map Library's Play, New Game, the hub): the last choice (0 Easy .. 3 Nightmare; an old config's 4, Bloody Nightmare, becomes 3), selected next time. A start map with skill halls skips it

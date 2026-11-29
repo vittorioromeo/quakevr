@@ -55,7 +55,8 @@ physics, rendering or speed. Where both read a number, it lives in a shared head
 
 The VM: the server's QC runs in `sv.qcvm`; code outside a server frame that touches edicts or calls QC makes it current
 with `progs::ServerVm vm;` (RAII). The player: `progs::localPlayer()` / `progs::playerEdict()` (CODE_STYLE.md says
-which). The VM's interpreter loop: [QC_VM.md](QC_VM.md).
+which). There is no interpreter: the server's game code is C++ (Quake/game, [QC_TO_CPP.md](QC_TO_CPP.md)) on the VM's data
+(globals, edicts, strings); a mod's own progs.dat is refused. The old loop: [QC_VM.md](QC_VM.md) (history).
 
 ## 4. A frame
 

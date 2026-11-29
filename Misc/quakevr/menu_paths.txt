@@ -5786,10 +5786,6 @@ vr_gl_markers|2|Debug - Profiling and Memory|GL Debug Groups|Advanced Options > 
 |2|Debug - Profiling and Memory|QuakeC Instructions|Advanced Options > Debug > Profiling and Memory > QuakeC Instructions
 vr_qcprofile|2|Debug - Profiling and Memory|Time QuakeC Functions|Advanced Options > Debug > Profiling and Memory > Time QuakeC Functions
 |2|Debug - Profiling and Memory|QuakeC Time Report|Advanced Options > Debug > Profiling and Memory > QuakeC Time Report
-vr_qcexec|2|Debug - Profiling and Memory|QuakeC Loop|Advanced Options > Debug > Profiling and Memory > QuakeC Loop
-vr_qcexec_fuse|2|Debug - Profiling and Memory|QuakeC Combined Instructions|Advanced Options > Debug > Profiling and Memory > QuakeC Combined Instructions
-|2|Debug - Profiling and Memory|QuakeC Opcode Stats Start|Advanced Options > Debug > Profiling and Memory > QuakeC Opcode Stats Start
-|2|Debug - Profiling and Memory|QuakeC Opcode Stats|Advanced Options > Debug > Profiling and Memory > QuakeC Opcode Stats
 |2|Debug - Profiling and Memory|Edict Index Stats|Advanced Options > Debug > Profiling and Memory > Edict Index Stats
 vr_findradius_grid|2|Debug - Profiling and Memory|findradius Search|Advanced Options > Debug > Profiling and Memory > findradius Search
 |2|Debug - Profiling and Memory|findradius Stats|Advanced Options > Debug > Profiling and Memory > findradius Stats
@@ -7390,7 +7386,6 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Opti
 |2|Debug - Automation & Self-Tests|Throw the Nearest Prop at It|Advanced Options > Debug > Automation & Self-Tests > Throw the Nearest Prop at It
 vr_walltorch_debug|2|Debug - Automation & Self-Tests|Torch Flames to Console|Advanced Options > Debug > Automation & Self-Tests > Torch Flames to Console
 |2|Debug - Automation & Self-Tests|Tracy Pool Self-Test|Advanced Options > Debug > Automation & Self-Tests > Tracy Pool Self-Test
-|2|Debug - Automation & Self-Tests|QuakeC Loop Bench|Advanced Options > Debug > Automation & Self-Tests > QuakeC Loop Bench
 |2|Debug - Automation & Self-Tests|QuakeC Time a Frame|Advanced Options > Debug > Automation & Self-Tests > QuakeC Time a Frame
 |2|Debug - Automation & Self-Tests|Thread Pool Split Bench|Advanced Options > Debug > Automation & Self-Tests > Thread Pool Split Bench
 |2|Debug - Automation & Self-Tests|Thread Pool Self-Test|Advanced Options > Debug > Automation & Self-Tests > Thread Pool Self-Test
