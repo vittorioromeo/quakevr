@@ -583,8 +583,10 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     top -= b.fwd * (crouchPose ? flatmove::slideNeckBack(posingOther()) * bodyPitch.sliding : 0.f);
     // Flat-screen lying down: the trunk hangs from further under the eye (vr_flat_prone_neck_drop; the head and the neck
     // are not drawn), so the body lies lower than the view, the chest almost on the floor (his note 2026-11-08: the torso
-    // too high), the view and the gun's poses (made for that eye: their floor clearance) as they were.
-    top -= UP * (crouchPose ? flatplay::proneNeckDrop() * bodyPitch.lying : 0.f);
+    // too high), the view and the gun's poses (made for that eye: their floor clearance) as they were. Your own body's
+    // alone (playerhitpose): another player's head and neck are drawn, and your flat-screen drop sank his lying body
+    // into the floor under them (his legs under it, out of the shots' reach).
+    top -= UP * (crouchPose && !posingOther() ? flatplay::proneNeckDrop() * bodyPitch.lying : 0.f);
     const glm::vec3 top0 = top + UP * tiltDrop; // the neck as it would be without the tilt
     const float crouch = depthUnder(top);
     const float tilt = glm::radians(CLAMP(0.f, vr_body_crouch_tilt.value, 80.f)) * crouch * (1.f - tracked.weight);

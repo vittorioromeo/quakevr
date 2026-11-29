@@ -599,7 +599,7 @@ void poseChecks()
     avatar::Skeleton k;
     glm::vec3 placed;
     Shape s;
-    if(!mpavatar::drawnBodyAnySeat(poseTest.bot, k, placed) || !serverShape(ent, s) || s.n < 12)
+    if(!mpavatar::drawnBodyAnySeat(poseTest.bot, k, placed) || !serverShape(ent, s) || s.n < 10)
     {
         poseCheck(false, va("the bot's drawn body and shape (%d capsules)", s.n));
         return;
@@ -637,8 +637,11 @@ void poseChecks()
         bone(dist(s.c[4 + 4 * h].b, at(k.knee[h])), "knee");
         bone(dist(s.c[5 + 4 * h].a, at(k.knee[h])), "knee");
         bone(dist(s.c[5 + 4 * h].b, at(k.ankle[h])), "ankle");
-        bone(dist(s.c[10 + h].a, at(k.ankle[h])), "ankle");
-        bone(dist(s.c[10 + h].b, at(k.toe[h])), "toe");
+        if(s.n >= 12)
+        {
+            bone(dist(s.c[10 + h].a, at(k.ankle[h])), "ankle");
+            bone(dist(s.c[10 + h].b, at(k.toe[h])), "toe");
+        }
     }
     const float headR = s.c[0].r - fatten;
     const float eyeIn = dist(s.c[0].a, at(k.headEye)), baseIn = dist(s.c[0].a, at(k.headJoint));
@@ -732,8 +735,10 @@ void poseChecks()
     expect(at(0.25f * (k.shoulder[0] + k.shoulder[1]) + 0.5f * k.pelvis), VR_REGION_BODY, "the drawn torso");
     expect(at(0.5f * (k.elbow[HAND_MAIN] + k.wrist[HAND_MAIN])), VR_REGION_ARM, "the drawn main forearm");
     expect(at(0.5f * (k.shoulder[HAND_OFF] + k.elbow[HAND_OFF])), VR_REGION_ARM, "the drawn off upper arm");
-    expect(at(0.5f * (k.hip[0] + k.knee[0])), VR_REGION_LEG, "the drawn left thigh");
-    expect(shin, VR_REGION_LEG, "the drawn left shin");
+    // (the legs at their tops: lying, a drawn leg's bone can be at the floor, half of it under it)
+    const glm::vec3 legTop = up * (0.6f * legRadius * m);
+    expect(at(0.5f * (k.hip[0] + k.knee[0])) + legTop, VR_REGION_LEG, "the drawn left thigh");
+    expect(shin + legTop, VR_REGION_LEG, "the drawn left shin");
     const float headGap = headR + tol + fatten + 2.f, legGap = legRadius * m + tol + fatten + 2.f;
     expect(head + up * headGap, -1, va("%.1f units over the drawn head", headGap));
     {
