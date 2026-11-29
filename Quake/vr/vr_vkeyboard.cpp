@@ -609,9 +609,12 @@ void click(int elem)
 // Where it is
 // ---------------------------------------------------------------------------------------------------------------------
 
+// Where it shows in the headset: the drop-down console, a page with a text field, or another VR page (a letter there
+// opens Search). Not on Quake's own menus (the main menu, its dialogs): nothing there takes text, and the keyboard would
+// catch the laser meant for their buttons (menu_flat_panel_test's RESET at vr_menu_scale 0.4).
 [[nodiscard]] bool menuOpen()
 {
-    return (key_dest == key_menu && m_state != m_none) || consoleDown();
+    return consoleDown() || (key_dest == key_menu && (m_state == m_vr || menu::textField() != menu::TextField::None));
 }
 
 [[nodiscard]] float cm()
