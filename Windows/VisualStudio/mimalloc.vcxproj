@@ -46,7 +46,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup>
     <OutDir>$(SolutionDir)Build-$(ProjectName)\bin\$(PlatformShortName)\$(Configuration)\</OutDir>
-    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\</IntDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\obj\</IntDir>
     <!-- ThinLTO as quakevr.props: ReleaseLTO and Release-Tracy, unless QvrNoLto=1. -->
     <QvrLto>false</QvrLto>
     <QvrLto Condition="'$(Configuration)'=='ReleaseLTO' or '$(Configuration)'=='Release-Tracy'">true</QvrLto>

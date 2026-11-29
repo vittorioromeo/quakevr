@@ -20,7 +20,7 @@
     <QvrTracyStackDefines Condition="'$(QvrTracyCallstackDepth)'!='0'">TRACY_CALLSTACK=$(QvrTracyCallstackDepth)</QvrTracyStackDefines>
     <QvrTracyOutputConfiguration>$(Configuration)-Tracy</QvrTracyOutputConfiguration>
     <QvrTracyOutputConfiguration Condition="'$(Configuration)'=='Release-Tracy' or '$(Configuration)'=='Release-TracyFull'">$(Configuration)</QvrTracyOutputConfiguration>
-    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(QvrTracyOutputConfiguration)\</IntDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(QvrTracyOutputConfiguration)\obj\</IntDir>
     <OutDir>$(SolutionDir)Build-$(ProjectName)\bin\$(PlatformShortName)\$(QvrTracyOutputConfiguration)\</OutDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(QvrTracy)'=='true'">

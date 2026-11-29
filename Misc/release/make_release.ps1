@@ -910,7 +910,7 @@ $exe = Join-Path $root "Windows\VisualStudio\Build-ironwail\bin\x64\ReleaseLTO\i
 $built = Get-Item $exe
 # The exe must be a ThinLTO build (quakevr.props: the ReleaseLTO configuration, without QvrNoLto): the build's header says QVR_BUILD_LTO 1, and the exe holds
 # that header's build info and no "no-LTO" (a quick agent build's tag; an exe left by one is refused too).
-$buildVer = Join-Path $root "Windows\VisualStudio\Build-ironwail\x64\ReleaseLTO\qvr_buildver.h"
+$buildVer = Join-Path $root "Windows\VisualStudio\Build-ironwail\x64\ReleaseLTO\obj\qvr_buildver.h"   # (the intermediate folder: obj\ since buildspeed2)
 $buildVerText = if (Test-Path $buildVer) { Get-Content -Raw $buildVer } else { "" }
 if ($buildVerText -notmatch '#define QVR_BUILD_LTO 1') { throw "$buildVer does not say QVR_BUILD_LTO 1: not a ThinLTO build (QvrNoLto set?)" }
 $exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe))
