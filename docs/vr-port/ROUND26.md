@@ -9557,6 +9557,36 @@ Follows "elite2", "elite3", "elitefix".
   gl_rmisc.c, vr_upscale.cpp/.hpp, vr_stereo.cpp, vr_cvars.cpp/.inc, vr_menu_rows.inc, vr_menu_settings.inc,
   vr_temporal.cpp, vr_gfx_gl.cpp, vr_water.cpp, vr_main.cpp, vr_flatplay.cpp, vr_profile.hpp, vr_api_render.h.
 
+## kitfix: kit speedups from the kitprofile report (branch agent/kitfix, 2026-11-29)
+
+Kit-side only (qvr-kit commits bfc9229..5b40e3d); the measurements are the kit's scratch/kitfix/*_test.sh scripts.
+- **Result cache + targeted runs** (`scratch/refactor/run_baseline.py`, --jobs > 1, the default): a case that PASSed with
+  the same inputs (the exe's and progs.dat's bytes, the tree's QC/, quakevr/, Misc/, maps/ with local edits and untracked
+  files, the kit's run.ps1) is not run again (`case_cache.tsv`; `--no-cache` forces). Same 4 cases: 54 s, then 2 s.
+  `--targeted` (`--targeted-files a,b`) runs only what `tests_for.py` maps to the changed files and prints its mp_test
+  commands to run by hand (23 of 144 cases for walltorch_grab_test.sh + vr_arena_test.qc). `--dry` lists the selection.
+- **Slow cases** (`SLOW`: ragdoll_stagger, limb_wear, arena_6, walltorch_grab, ragdoll_climb, reload_pouchgren,
+  parry_pose; ~1160 s serial, ~0.32 h of a full run) run only with `--slow`, `--targeted` or an `--only` naming them.
+  Early quits: limb_wear and walltorch_grab don't idle after their verdicts (their time is 16 and 4 game launches), so no
+  test changed.
+- **Stale locks** (`slots.sh`, `run.sh`): every slot, exclusive claim and agent lock holds an owner record `o` (MSYS
+  pid, Windows pid, the game's qconsole.log). Released when the holder is gone, when held 10 min with its log silent
+  10 min, or (exclusive) held over `QVR_EXCL_MAX` s (900); each forced release is a `stale-release` line in slots.log. A
+  claim without a record keeps the 30-minute rule. `kit_health.sh` prints "locks older than 5 min" with each holder.
+  Before: a dead holder blocked every waiter until the 30-minute sweep; after: released in 10-11 s (slots_test.sh 5/5).
+- **One wait helper** (`wait_for.sh`): `--file`, `--log`/`--logcat --match`, `--pid`/`--winpid`, `--fail` (a crash line
+  or a lost device ends it at once), `--on` (lines for the caller), `--tick` (keep-alive). Builtins while waiting.
+  qp2_trace.sh uses it; brief_questhead.md and brief_rules.md say to use it instead of `sleep N` polls.
+- **Ship**: no rebuild when nothing a build reads changed since the tree's last passing build (build.sh writes
+  `scratch/.build_head` with builtins; `ship_stamp.sh built` checks outputs, edits and the commit diff: docs, *.md,
+  quakevr/data and the checklist may differ). Before: every ship rebuilt (no-op 11-20 s here, minutes under load);
+  after: a ~1 s check. `QVR_SHIP_REBUILD=1` builds anyway. `ship_task.sh` ends ship_<task>.log with "ship timings:" per
+  stage, `ship_any.sh` with "ship_any timings:" (merge, build, checks, tree_ship+integ).
+- **CPU pool** (`slots.sh acquire_cpu`, build.sh): the engine compile takes up to `QVR_BUILD_SLOTS` (12) of the 16 game
+  slots, 2 compile threads each (`-p:CL_MPCount`), at most 4 while his game runs; released when MSBuild ends; a
+  300 s wait gives up and builds unthrottled. 14 of 16 slots held: 2 threads. `QVR_NO_POOL=1`: as before.
+- Workers now run `run_baseline.py --targeted` (brief_rules.md); the coordinator runs the full suite per merge batch
+  with `--slow`.
 ## menusearch: a filter panel right of the scrollbar on every settings page; suggestions, Expand/Collapse All, Grey/Hide the other mode (branch agent/menusearch, 2026-11-29)
 
 His items 5 and 6 (kit fb1127n/words_1130e.md). New `Quake/vr/vr_menu_filter.inc` (included by vr_menu_help.inc after the
