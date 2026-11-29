@@ -66,7 +66,7 @@ za::String qvr::menu::expandPaths(za::StringView text, int width, int* missing)
 
 void qvr::menu::forEachSettingPath(za::FunctionRef<void(const cvar_t& var, const char* page, const char* label)> f)
 {
-    buildSearchIndex(); // (Search's index: every page under the VR Settings and the Advanced VR Options, breadth first)
+    buildSearchIndex(); // (Search's index: every page under the VR Settings and the Advanced Options, breadth first)
     for(const SearchEntry& e : search.index)
     {
         if(e.cvar && !e.isPage)

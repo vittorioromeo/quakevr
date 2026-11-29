@@ -26,6 +26,11 @@ Flat-screen: in the console, click A+ a few times then A- as many: the letters g
 Flat-screen: in the console, click Time: each message gets its time (hh:mm:ss) at the right of its first line (shown when it changes), and Time stays lit; click Ln+ and Ln-: the space between lines grows and shrinks; Reset puts height, letter size and spacing back. {tags:flatscreen} {test:hub_start}
 Flat-screen: in the console, drag the scroll bar's thumb on the right up and down, and scroll back with Page Up: a bar "N lines below (Ctrl+End: back down)" shows at the bottom of the log; hovering a button shows what it does at the bar's right. {tags:flatscreen} {test:hub_start}
 VR: with the game running, open the console from the keyboard (~): it shows in the headset in the menus' colours, with the prompt row, the scroll bar and the bar of buttons along its bottom. {tags:vr} {test:hub_start}
+Flat-screen: open the main menu (Esc): no "VR Calibration" row; the rows read "Play Tutorial", "Go to Hub" and "Advanced Options", and each still does what it did. {tags:flatscreen} {test:vrstart}
+VR: open the main menu: "VR Calibration" is there, and the rows read "Play Tutorial", "Go to Hub" and "Advanced Options" in the same big red lettering as the others ("Go to Hub"'s G is New Game's). {tags:vr} {test:vrstart}
+Flat-screen or VR: the buttons at the menu's top left are named as the menu rows they open: "Advanced Options", "Play Custom Map" (Levels), "Download Maps" (Map Library), "Relighting"; their column is wide enough that no name is cut. {tags:vr,flatscreen} {test:vrstart}
+Flat-screen: the top-left buttons have no "Console" (the ~ key still opens it); in VR the Console button is there. {tags:vr,flatscreen} {test:vrstart}
+Flat-screen or VR: on a long settings page (Locomotion), the scrollbar right of the list is twice as wide, lights up when the laser or mouse is over it, brightest while dragged, and never pokes into the status box (frame times) in the top corner, even scrolled to the top. {tags:vr,flatscreen} {test:vrstart}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
