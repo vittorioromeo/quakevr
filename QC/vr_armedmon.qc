@@ -174,17 +174,18 @@ void(float k) VR_AM_Row =
         vr_am_gun_muzzle = '917 817 0';
         vr_am_gun_roll = '924 1007 0';
         vr_am_anchor_at = '7.4 0.8 16.6';
-        // The authored rig's shoulders (the right the death guard's moved with the chest, the left its mesh's own joint:
-        // adrigs2); his right arm shoulder to wrist (its mesh's joints: upper arm 5.6, forearm 7.9).
+        // The poses' shoulders and rest hold the death guard's moved with the chest (its fit shift's difference, -1 1.6
+        // -0.3): one AD Knight key places one gun alike on both, the engine bending its shorter arms as his for it
+        // (vr_agarms_retarget; adrigs2). His right arm shoulder to wrist (its mesh's joints: upper arm 5.6, forearm 7.9).
         vr_am_sh_r = '2.5 -7.4 17.2';
-        vr_am_sh_l = '3.8 10.1 14.3';
+        vr_am_sh_l = '2.5 10.1 16.7';
         vr_am_arm = 13.5;
         vr_am_eye = '6 3.3 23.1'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
         vr_am_fit_scale = '1 0.95 1';
         vr_am_fit_shift = '2.2 1.54 1.75';
-        vr_am_grip_r = '7.1 -7.8 6.2';
+        vr_am_grip_r = '8.4 -10.9 -0.2'; // (the death guard's, moved: his own rest hold was the crossbow's, '7.1 -7.8 6.2')
         vr_am_grip_l = '11.1 1.5 3';
-        vr_am_gun_fw = '0.452 0.686 -0.57';
+        vr_am_gun_fw = '0.698 -0.132 0.704'; // (the death guard's sword's: his crossbow's '0.452 0.686 -0.57')
         return;
     }
     if(k == VR_AM_DKNIGHT)

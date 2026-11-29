@@ -1927,6 +1927,127 @@ bool solvePrepare(SolveJob& j)
     return true;
 }
 
+// adrigs2: how far a retargeted hold may move (units; Spec::refLu: past it, moved this far towards its place)
+constexpr float retargetMost = 8.f;
+constexpr int retargetPasses = 2; // (each from the shoulder the last move brought)
+
+// The reach (shoulder to wrist) at which an arm of upper arm Lu and forearm Lf bends its elbow as one of rLu and rLf does
+// at reach d (the law of cosines both ways); past the reference's reach, in proportion.
+[[nodiscard]] float retargetReach(float d, float rLu, float rLf, float Lu, float Lf)
+{
+    const float rMost = rLu + rLf;
+    if(d >= rMost)
+    {
+        return d * (Lu + Lf) / rMost;
+    }
+    const float c = za::clamp((rLu * rLu + rLf * rLf - d * d) / (2.f * rLu * rLf), -1.f, 1.f);
+    return za::sqrt(za::max(0.f, Lu * Lu + Lf * Lf - 2.f * Lu * Lf * c));
+}
+
+// The move T bringing a wrist at q from its shoulder (q = wrist - shoulder) to reach r along its own line.
+[[nodiscard]] glm::vec3 retargetAlong(const glm::vec3& q, float r)
+{
+    const float d = glm::length(q);
+    return d > 1e-4f ? q * ((r - d) / d) : glm::vec3{0.f};
+}
+
+// The least move T with |q0 + T| = r0 and |q1 + T| = r1 (two wrists on one weapon, each from its shoulder): the point of
+// the two spheres' circle nearest no move; no circle: on the centres' line, the misses split between the arms.
+[[nodiscard]] glm::vec3 retargetBoth(const glm::vec3& q0, float r0, const glm::vec3& q1, float r1)
+{
+    const glm::vec3 c0 = -q0, dv = q0 - q1; // (the spheres' centres in T: -q0, -q1)
+    const float D = glm::length(dv);
+    if(D < 1e-3f)
+    {
+        return retargetAlong(q0, r0);
+    }
+    const glm::vec3 n = dv / D;
+    if(D > r0 + r1 || D < za::abs(r0 - r1))
+    {
+        // (no circle: on the centres' line, the misses split evenly between the arms)
+        const float x = D > r0 + r1 ? 0.5f * (D + r0 - r1) : (r0 > r1 ? 0.5f * (D + r0 + r1) : 0.5f * (D - r0 - r1));
+        return c0 + n * x;
+    }
+    const float x = (D * D + r0 * r0 - r1 * r1) / (2.f * D);
+    const float h = za::sqrt(za::max(0.f, r0 * r0 - x * x));
+    const glm::vec3 cc = c0 + n * x;
+    glm::vec3 u = -cc - n * glm::dot(-cc, n);
+    if(glm::length(u) < 1e-4f)
+    {
+        u = glm::cross(n, za::abs(n.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f});
+    }
+    return cc + glm::normalize(u) * h;
+}
+
+// Spec::refLu (adrigs2: AD's crossbow knight to the death guard's arms, one pose kind for both): the right hand's weapon
+// hold moved (and the off hand on its second grip with it) so each wrist reaches as far from its shoulder as makes its
+// elbow bend as the reference arm's would for the same goal from the reference's shoulder (the reference's shoulder
+// moved with the chest, and by the clavicle as this arm's own is for that goal: `solvedS(s, hand)`, the shoulder of the
+// arm's solve); retargetPasses rounds, each from where the clavicle brings the shoulder for the last. An off hand's own
+// weapon hold alone along its reach. Points (punches, guards) and a weapon lying reached for: as they are (the world's).
+template <typename SolvedS>
+void retargetGoals(const Spec& spec, const Skin& m, const rigpose::Rigid& C, Targets& t, const SolvedS& solvedS)
+{
+    if(spec.refLu[0] <= 0.f || spec.refLu[1] <= 0.f || vr_agarms_retarget.value == 0.f)
+    {
+        return;
+    }
+    const auto handOf = [&](int s, const rigpose::Rigid& weapon, const rigpose::Rigid& gripInWeapon) {
+        return compose(compose(weapon, gripInWeapon), inverse(m.side[s].grip));
+    };
+    const auto reachWant = [&](int s, const rigpose::Rigid& H) {
+        const glm::vec3 ref = rigpose::apply(C, spec.refS[s]) + (solvedS(s, H) - rigpose::apply(C, m.side[s].S));
+        return retargetReach(glm::length(rigpose::apply(H, m.side[s].W) - ref), spec.refLu[s], spec.refLf[s], m.side[s].Lu,
+            m.side[s].Lf);
+    };
+    const auto moved = [](rigpose::Rigid H, const glm::vec3& T) {
+        H.pos += T;
+        return H;
+    };
+    const auto clampMove = [](glm::vec3 T) {
+        const float l = glm::length(T);
+        return l > retargetMost ? T * (retargetMost / l) : T;
+    };
+    if(t.goal[0] == Goal::Frame && !t.reaching && !t.fk[0])
+    {
+        const rigpose::Rigid H0 = handOf(0, t.weapon[0], inverse(t.offset[0]));
+        const float r0 = reachWant(0, H0);
+        const bool both = t.second && !t.fk[1];
+        rigpose::Rigid H1;
+        float r1 = 0.f;
+        if(both)
+        {
+            rigpose::Rigid at = t.secondAt;
+            if(t.offKeyed)
+            {
+                at.pos += t.gripOff.pos;
+                at.rot = glm::normalize(t.gripOff.rot * at.rot);
+            }
+            H1 = handOf(1, t.weapon[0], at);
+            r1 = reachWant(1, H1);
+        }
+        glm::vec3 T{0.f};
+        for(int pass = 0; pass < retargetPasses; pass++)
+        {
+            const glm::vec3 q0 = rigpose::apply(H0, m.side[0].W) - solvedS(0, moved(H0, T));
+            T = clampMove(both ? retargetBoth(q0, r0, rigpose::apply(H1, m.side[1].W) - solvedS(1, moved(H1, T)), r1)
+                               : retargetAlong(q0, r0));
+        }
+        t.weapon[0].pos += T;
+    }
+    if(t.goal[1] == Goal::Frame && !t.second && !t.fk[1])
+    {
+        const rigpose::Rigid H1 = handOf(1, t.weapon[1], inverse(t.offset[1]));
+        const float r1 = reachWant(1, H1);
+        glm::vec3 T{0.f};
+        for(int pass = 0; pass < retargetPasses; pass++)
+        {
+            T = clampMove(retargetAlong(rigpose::apply(H1, m.side[1].W) - solvedS(1, moved(H1, T)), r1));
+        }
+        t.weapon[1].pos += T;
+    }
+}
+
 void solveCore(SolveJob& j)
 {
     if(!j.ready)
@@ -1962,6 +2083,15 @@ void solveCore(SolveJob& j)
     const agbody::Posed& bodyNow = j.bodyNow;
     Limits limHeld = lim; // (a hand on a weapon or its grip, a fist: turned out of the torso a little at most)
     limHeld.clearMost = armClearHeldMost;
+    // (adrigs2: `t` is j.t's; the shoulder where the clavicle brings it for a hand goal, as the arm's solve has it)
+    retargetGoals(j.spec, *m, C, j.t, [&](int s, const rigpose::Rigid& H) {
+        const glm::vec3 S1 = rigpose::apply(C, m->side[s].S);
+        if(!rig.authored)
+        {
+            return S1;
+        }
+        return solveArm(m->side[s], s, S1, C.rot, H, st->haveElbow[s] ? &st->elbow[s] : nullptr, t.pole[s], limHeld).S;
+    });
     // A hand's wrist and grip pushed out of the body (its weapon with it).
     float pushedBy[2]{0.f, 0.f}; // (the Pose Studio's: Placed::pushed)
     const auto pushOut = [&](int s, rigpose::Rigid& H) {
