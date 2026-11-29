@@ -882,8 +882,7 @@ void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (adv
 void VR_NavJump (int state);							// a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
 void VR_NavEntered (int state, int previous);			// M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in
 int VR_NavBack (int state);								// its Back: nonzero if it went back where the jump came from
-int VR_MenuMainShowsMods (void);
-int VR_MenuMouseOnButtons (float x, float y);			// M_Mousemove: the spot (menu x, y) on one of the corner's buttons (the menu's rows left alone)						// M_Main_Draw: the main menu's Mods row asked for (vr_menu_main_mods)
+int VR_MenuMouseOnButtons (float x, float y);			// M_Mousemove: the spot (menu x, y) on one of the corner's buttons (the menu's rows left alone)
 void VR_StartTutorial (void);							// the main menu's VR Tutorial, confirmed: as the Play page's Tutorial (its map's command queued)
 void VR_StartHub (void);								// the main menu's VR Hub, confirmed: as the Play page's VR Hub (vr_campaign_hub: vrstart)
 void VR_OpenMapLibrary (void);							// Single Player > Map Library: the map browser page (vr_menu_maps.inc)

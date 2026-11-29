@@ -73,8 +73,7 @@ za::Vector<Item> pageMain()
                   "graphics card. My Settings sets your own back; the first line says which the settings match now."),
 
         header("More"),
-        classic("OPT_MODS").bothModes()
-            .help("The mods installed in the game's folder: pick one to play it (a mod with its own menu has its own way in)."),
+        // (The Mods row and Ironwail's Mods screen are gone: optfix, his item 12. The campaigns play through `game`.)
         classic("OPT_CONSOLE").bothModes()
             .help("Quake's console, for commands (in the headset: the corner's Console button, with a keyboard)."),
 

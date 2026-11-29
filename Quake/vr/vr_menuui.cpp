@@ -1175,7 +1175,6 @@ Remembered remembered;
 
     switch(state)
     {
-        case m_modinfo: return m_mods;
         case m_calibration: return m_gamepad;
         case m_lanconfig:
         case m_gameoptions:
@@ -4399,7 +4398,6 @@ void qvr::menuui::openMenu(int state)
         case m_game:
         case m_gamepad: M_Options_Init(static_cast<m_state_e>(state)); break;
         case m_keys: M_Menu_Keys_f(); break;
-        case m_mods: M_Menu_Mods_f(); break;
         case m_help: M_Menu_Help_f(); break;
         case m_autosaves:
             Cmd_TokenizeString("menu_autosaves"); // it looks at its command's arguments

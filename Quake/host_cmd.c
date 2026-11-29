@@ -1015,7 +1015,6 @@ static void Modlist_RegisterAddons (void *param)
 
 	extramods_json = json;
 
-	M_RefreshMods ();
 }
 
 static void Modlist_PrintJSONHTTPError (void *param)
@@ -1165,8 +1164,6 @@ static void Modlist_FinishInstalling (void *param)
 			"\n",
 			desc, item->name
 		);
-
-		M_OnModInstall (item->name);
 	}
 }
 

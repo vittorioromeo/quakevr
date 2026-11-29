@@ -23,7 +23,6 @@
         row(opt::vr_menu_flat_scale),
         command("Reset Flat Menu Panel", "vr_menu_zoom reset flat")
             .help("The flat screen's VR menu panel back to its shipped size, in the window's middle."),
-        row(opt::vr_menu_main_mods),
         row(opt::vr_menu_fine_step),
         row(opt::vr_menu_section_gap),
         open("Menu Look", pageIndex(pageMenuLook)).help("Headers, folding sections, footers, highlights and gaps."),

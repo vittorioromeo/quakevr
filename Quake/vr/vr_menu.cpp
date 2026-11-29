@@ -5157,11 +5157,6 @@ extern "C" int VR_NavBack(int state)
     return 1;
 }
 
-extern "C" int VR_MenuMainShowsMods()
-{
-    return vr_menu_main_mods.value != 0.f;
-}
-
 extern "C" void VR_OpenMapLibrary()
 {
     qvr::menu::openMaps();
