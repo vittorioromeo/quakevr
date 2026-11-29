@@ -60,6 +60,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Copysign.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmax.hpp"
@@ -2711,7 +2712,8 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         stickDebug(off.stick);
         if(active && !aims && !slides)
         {
-            turn(main.stick.x);
+            // (vr_debug_stick_turn: a held push for an unworn headset's tests, spacewarp3)
+            turn(za::clamp(main.stick.x + vr_debug_stick_turn.value, -1.f, 1.f));
         }
     }
 }
