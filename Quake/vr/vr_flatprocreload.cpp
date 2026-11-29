@@ -61,6 +61,7 @@
 
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -103,6 +104,9 @@ struct Trip
     float t{0.f};                // the free hand's share of the key, before its ease
     float gt{0.f};               // the gun's
     bool snap{true};             // take the key's start from the hands as applied last (apply)
+    bool fromAsLock{false};      // reloadstudio4: the key's start is the lock's (the keys before it played to their ends, in order)
+    int prevKey{-1};             // reloadstudio4: the key before (-1: none, or never applied) and the shares it got to
+    float prevT{0.f}, prevGt{0.f};
     Offsets from;                // the key's start
     Offsets last;                // the hands as applied last
     bool takeSent{false};        // impulse 99 went for this key
@@ -156,6 +160,7 @@ struct ProcState
     int failsafes{0};
     const char* lastCancel{"-"};
     float grip{0.f};             // the free hand's fingers on the item (gripShare), before its ease
+    glm::vec3 appliedPos{0.f}, appliedRot{0.f}; // reloadstudio4: the free hand as the keys placed it last (the lock's or the trip's; world)
 };
 
 // split21: the trip, the item's memories, the drawn gun and the lock are each seat's (seat::Part::FlatProcReload, seatState
@@ -504,6 +509,11 @@ void startKey(int key, const char* why)
         Con_Printf("flatprocreload: %s -> %s (%s; the %s hand, the gun in the %s)\n", keyName(r, t.key), keyName(r, key), why,
             handName(t.free), handName(t.gun));
     }
+    // (reloadstudio4: the next key starts from the key before at the share it got to -- its end, done -- not from where it
+    // was drawn last, a frame short of it: apply.)
+    t.prevKey = t.on && !t.snap ? t.key : -1;
+    t.prevT = t.t;
+    t.prevGt = t.gt;
     t.key = key;
     t.keyAt = vr_gametime;
     t.t = 0.f;
@@ -758,6 +768,14 @@ struct PathTrace
     int shots{0};
 };
 PathTrace pathTrace; // seat-shared: a debug trace (vr_flat_prl_path; one test at a time)
+// The studio's match test's samples, the last tripSampleKeep of them (reloadstudio4).
+constexpr int tripSampleKeep = 16;
+struct TripSamples
+{
+    TripSample at[tripSampleKeep];
+    int count{0};
+};
+TripSamples tripSamples; // seat-shared: a test aid (one test at a time)
 
 void tracePath()
 {
@@ -863,6 +881,9 @@ void pose_f()
         p.itemPos.x, p.itemPos.y, p.itemPos.z, p.itemRot.x, p.itemRot.y, p.itemRot.z, p.inHandPos.x, p.inHandPos.y, p.inHandPos.z,
         p.inHandRot.x, p.inHandRot.y, p.inHandRot.z);
     Con_Printf("fprl_pose_curl: %.2f %.2f %.2f %.2f %.2f\n", p.curl[0], p.curl[1], p.curl[2], p.curl[3], p.curl[4]);
+    Con_Printf("fprl_pose_body: free %.2f %.2f %.2f turn %.1f %.1f %.1f gun %.2f %.2f %.2f turn %.1f %.1f %.1f view pitch %.1f body off view %.1f\n",
+        p.freeBodyPos.x, p.freeBodyPos.y, p.freeBodyPos.z, p.freeBodyRot.x, p.freeBodyRot.y, p.freeBodyRot.z, p.gunBodyPos.x, p.gunBodyPos.y,
+        p.gunBodyPos.z, p.gunBodyRot.x, p.gunBodyRot.y, p.gunBodyRot.z, p.viewPitch, p.bodyOffView);
 }
 
 [[nodiscard]] int lockValue()
@@ -1138,7 +1159,7 @@ bool lockFrame(int value)
     if(value > 0)
     {
         lk().key = za::min(value, r.keyCount) - 1;
-        lk().t = 1.f;
+        lk().t = za::clamp(vr_flat_prl_lock_t.value, 0.f, 1.f); // (reloadstudio4: 1 but in the match test)
     }
     else
     {
@@ -1190,6 +1211,8 @@ void applyLock(hands::State& s)
     }
     const float gt = za::clamp(lk().t * reloadsys::handTime(r->keys[lk().key]) / reloadsys::gunTime(r->keys[lk().key]), 0.f, 1.f);
     playKey(s, lk().free, lk().gun, *r, lk().key, from, lk().t, gt, lk().last);
+    ps().appliedPos = s.pos[lk().free];
+    ps().appliedRot = s.rot[lk().free];
     if(!lk().pair)
     {
         ps().portGap = -1.f;
@@ -1242,6 +1265,42 @@ void frame(bool on)
     if(dt > 0.0)
     {
         tracePath(); // (vr_flat_prl_path: as placed last frame)
+        if(TripSample ts; t.on && !lk().on && poseSample(ts.pose))
+        {
+            ts.frame = host_framecount;
+            ts.key = t.key;
+            ts.t = t.t;
+            ts.fromAsLock = t.fromAsLock;
+            ts.ending = t.ending;
+            ts.prevT = t.prevKey >= 0 ? t.prevT : 0.f;
+            tripSamples.at[tripSamples.count++ % tripSampleKeep] = ts;
+        }
+        if(PoseSample p; vr_flat_prl_posetrace.value && poseSample(p))
+        {
+            // (reloadstudio4: as drawn last frame, with last frame's key and share)
+            // (Two short lines: the console wraps long ones.)
+            Con_Printf("fprl_trace: %s %d %.3f hand %.2f %.2f %.2f turn %.1f %.1f %.1f\n", p.lock ? "lock" : "trip", p.key + 1, p.t,
+                p.handPos.x, p.handPos.y, p.handPos.z, p.handRot.x, p.handRot.y, p.handRot.z);
+            // (q: the drawn free hand off the hand the keys placed: units, degrees)
+            glm::vec3 fp{0.f}, fr{0.f};
+            float qPos = -1.f, qTurn = -1.f;
+            if(view::drawnHandPose(p.lock ? lk().free : ps().trip.free, fp, fr))
+            {
+                const glm::mat3 a = held::axesFromAngles(&fr[0], true), b = held::axesFromAngles(&ps().appliedRot[0], true);
+                const glm::mat3 rel = glm::transpose(a) * b;
+                qPos = glm::distance(fp, ps().appliedPos);
+                qTurn = glm::degrees(za::acos(za::clamp((rel[0][0] + rel[1][1] + rel[2][2] - 1.f) * 0.5f, -1.f, 1.f)));
+                // (c: hands::current's free hand off the placed one, the view's input)
+                const int ff = p.lock ? lk().free : ps().trip.free;
+                const glm::mat3 c = held::axesFromAngles(&hands::current().rot[ff][0], true);
+                const glm::mat3 relc = glm::transpose(c) * b;
+                Con_Printf("fprl_trace3: c %.2f %.1f\n", glm::distance(hands::current().pos[ff], ps().appliedPos),
+                    glm::degrees(za::acos(za::clamp((relc[0][0] + relc[1][1] + relc[2][2] - 1.f) * 0.5f, -1.f, 1.f))));
+            }
+            Con_Printf("fprl_trace2: d %.1f %.1f %.1f p %.1f b %.1f %.1f %.1f g %.1f %.1f %.1f q %.2f %.1f\n", p.drawnRot.x, p.drawnRot.y,
+                p.drawnRot.z, p.palmTurn, p.freeBodyRot.x, p.freeBodyRot.y, p.freeBodyRot.z, p.gunBodyRot.x, p.gunBodyRot.y, p.gunBodyRot.z,
+                qPos, qTurn);
+        }
     }
     if(!on)
     {
@@ -1523,10 +1582,33 @@ void apply(hands::State& s)
     if(t.snap)
     {
         t.snap = false;
+        if(t.prevKey >= 0 && t.prevKey < r->keyCount)
+        {
+            // (The key before at the shares it got to: done, its end. Its start, t.from, still the key before's.)
+            hands::State tmp = s;
+            Offsets prevEnd;
+            playKey(tmp, t.free, t.gun, *r, t.prevKey, t.from, t.prevT, t.prevGt, prevEnd);
+            t.last = prevEnd;
+        }
         t.from = t.last;
+        // reloadstudio4 (the match test): whether the key starts where the lock starts it (the keys before it at their ends).
+        Offsets lockFrom;
+        if(t.key > 0)
+        {
+            keyEnd(s, t.free, t.gun, *r, t.key - 1, lockFrom);
+        }
+        const auto turnGap = [](const glm::vec3& a, const glm::vec3& b) {
+            const glm::mat3 m = glm::transpose(held::axesFromAngles(&a[0], true)) * held::axesFromAngles(&b[0], true);
+            return glm::degrees(za::acos(za::clamp((m[0][0] + m[1][1] + m[2][2] - 1.f) * 0.5f, -1.f, 1.f)));
+        };
+        const bool handAlike = t.from.hand == lockFrom.hand &&
+                               (!t.from.hand || (glm::distance(t.from.handOfs, lockFrom.handOfs) < 0.3f && turnGap(t.from.handRot, lockFrom.handRot) < 1.f));
+        t.fromAsLock = handAlike && glm::distance(t.from.gunOfs, lockFrom.gunOfs) < 0.3f && turnGap(t.from.gunRot, lockFrom.gunRot) < 1.f;
     }
     playKey(s, t.free, t.gun, *r, t.key, t.from, t.t, t.gt, t.last);
     t.placed = {s.pos[t.free], s.rot[t.free], s.pos[t.gun], s.rot[t.gun], true};
+    ps().appliedPos = s.pos[t.free];
+    ps().appliedRot = s.rot[t.free];
     if(carriedEnt(t.free) <= 0)
     {
         ps().portGap = -1.f;
@@ -1718,6 +1800,8 @@ Status status()
     st.tripWeapon = ps().trip.weapon;
     st.tripKey = ps().trip.key;
     st.tripShare = ps().trip.t;
+    st.tripFromAsLock = ps().trip.fromAsLock;
+    st.tripEnding = ps().trip.ending;
     st.portGap = ps().portGap;
     st.insertGap = ps().insertGap;
     st.trips = ps().trips;
@@ -1783,6 +1867,18 @@ bool poseSample(PoseSample& out)
     p.gunAt = gp - me;
     p.gunRot = gr;
     p.freeAt = fp - me;
+    {
+        const hands::State& hs = hands::current();
+        const glm::vec3 bodyAngles{0.f, hs.bodyYaw, 0.f};
+        const glm::mat3 toBodyAxes = glm::transpose(held::axesFromAngles(&bodyAngles[0], true));
+        p.freeBodyPos = toBodyAxes * (fp - me);
+        p.gunBodyPos = toBodyAxes * (gp - me);
+        held::anglesFromAxes(toBodyAxes * held::axesFromAngles(&fr[0], true), &p.freeBodyRot[0], true);
+        held::anglesFromAxes(toBodyAxes * held::axesFromAngles(&gr[0], true), &p.gunBodyRot[0], true);
+        p.viewPitch = cl.viewangles[PITCH];
+        p.bodyOffView = geom::wrap180(hs.bodyYaw - cl.viewangles[YAW]);
+    }
+    p.onGrip = flatsight::lookShare(f) > 0.001f || flatsight::pinShare(f) > 0.001f || twohand::transition(g) > 0.001f;
     p.palmMove = d.palmMove;
     p.palmTurn = d.palmTurn;
     p.wraps = d.wrapsWeapon ? 2 : d.wraps ? 1 : 0;
@@ -1791,6 +1887,21 @@ bool poseSample(PoseSample& out)
         p.curl[i] = d.curl[i];
     }
     out = p;
+    return true;
+}
+
+int tripSampleCount()
+{
+    return tripSamples.count;
+}
+
+bool tripSampleAt(int i, TripSample& out)
+{
+    if(i < 0 || i >= tripSamples.count || i < tripSamples.count - tripSampleKeep)
+    {
+        return false;
+    }
+    out = tripSamples.at[i % tripSampleKeep];
     return true;
 }
 

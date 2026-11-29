@@ -1251,6 +1251,218 @@ void startPoseTest()
     Con_Printf("reloadstudio_pose: %s, keys %d (%s) and %d\n", r.gun, pt.k1 + 1, r.keys[za::max(pt.k1, 0)].name, pt.k2 + 1);
 }
 
+// ---- The match test (vr_reloadstudio matchtest; reloadstudio4, his note 2026-11-29 item 3: "the wrist/hand bends at more
+// extreme angles than what I set in the reload animation studio"): the gun in hand (as for the pose test), a real reload
+// played at its own speed, unheld, sampled as drawn on each key's first pass midway (the first frame past half of it) and at
+// its end (reached); then the lock on each sampled key at the very share sampled (vr_flat_prl_lock_t), settled; each pair
+// compared in the drawn gun hand's frame (the free hand placed: before the grasp) and in the body's (both hands' turns).
+// Skipped: a key starting elsewhere than the lock starts it (a key before it cut short: a round seated on the way), a hand
+// on the grip or its stance's hotspot or easing off it (the game's grip, not the keys'), an ending's key.
+
+constexpr const char* matchTestName = "reloadstudio_match";
+constexpr int matchMost = 32;    // samples at most (two a key)
+constexpr int matchSettle = 40;  // frames the lock is let settle before it is sampled
+constexpr float matchPlace = 0.3f; // units: the free hand's place off the gun hand, studio against game
+constexpr float matchTurn = 2.f;   // degrees: the hands' turns, studio against game
+
+struct MatchSample
+{
+    int key{-1};
+    float t{0.f};
+    flatprocreload::PoseSample game;
+};
+
+struct MatchTest
+{
+    bool on{false};
+    int step{0};
+    int frames{0};
+    int settled{0};
+    int count{0};
+    int at{0};             // the sample the lock is on (step 3)
+    int lastKey{-1};       // the trip's key last frame
+    int seen{0};           // the trip's samples looked at (flatprocreload::tripSampleCount)
+    bool passDone[24]{};   // a key's first pass sampled (its later passes: the loop's)
+    bool midDone{false};
+    bool endDone{false};   // the key's end sampled
+    bool lastUsable{false}; // the key last sampled could be compared (its first pass, started as the lock starts it)
+    MatchSample s[matchMost];
+    float worstTurn{0.f}, worstPlace{0.f};
+    testkit::Tally tally;
+};
+// seat-shared: a test's state (one test at a time)
+MatchTest mt;
+
+void matchVerdict()
+{
+    Cvar_SetValueQuick(&vr_flat_prl_lock, 0.f);
+    Cvar_SetValueQuick(&vr_flat_prl_lock_t, 1.f);
+    mt.on = false;
+    closeWindow();
+    Con_Printf("reloadstudio_match: %s worst %.3f u %.2f deg over %d samples\n", cur().gun, mt.worstPlace, mt.worstTurn, mt.count);
+    mt.tally.verdict(matchTestName);
+}
+
+void matchCompare(const MatchSample& g, const flatprocreload::PoseSample& l)
+{
+    const float place = glm::distance(l.handPos, g.game.handPos);
+    const float turn = angleGap(l.handRot, g.game.handRot);
+    const float free = angleGap(l.freeBodyRot, g.game.freeBodyRot);
+    const float gun = angleGap(l.gunBodyRot, g.game.gunBodyRot);
+    const float most = za::max(turn, za::max(free, gun));
+    mt.worstPlace = za::max(mt.worstPlace, place);
+    mt.worstTurn = za::max(mt.worstTurn, most);
+    const Reload& r = cur();
+    Con_Printf("reloadstudio_match: %s key %d (%s) at %.2f: hand %.3f u %.2f deg, free hand %.2f deg, gun %.2f deg (body)\n", r.gun, g.key + 1,
+        r.keys[g.key].name, g.t, place, turn, free, gun);
+    char label[96];
+    q_snprintf(label, sizeof(label), "%s key %d (%s) at %.2f: studio as game", r.gun, g.key + 1, r.keys[g.key].name, g.t);
+    // (Midway the place is not checked: the take's and the carry's still differ by 2-5 units there, ROUND26 "reloadstudio4".)
+    mt.tally.check((g.t < 0.999f || place < matchPlace) && most < matchTurn, matchTestName, label);
+}
+
+void matchTestFrame()
+{
+    if(!mt.on)
+    {
+        return;
+    }
+    const flatprocreload::Status st = flatprocreload::status();
+    mt.frames++;
+    if(mt.frames > 3 * testStepFrames)
+    {
+        mt.tally.check(false, matchTestName, "timed out");
+        matchVerdict();
+        return;
+    }
+    const auto settledOn = [&](bool cond) {
+        mt.settled = cond ? mt.settled + 1 : 0;
+        return mt.settled >= matchSettle;
+    };
+    const auto next = [&]() {
+        mt.step++;
+        mt.frames = 0;
+        mt.settled = 0;
+    };
+    switch(mt.step)
+    {
+        case 1: // nothing playing: a real reload
+            if(settledOn(!st.locked && !st.tripOn))
+            {
+                Cbuf_AddText("impulse 55\n");
+                mt.seen = flatprocreload::tripSampleCount();
+                next();
+            }
+            break;
+        case 2: // the real reload: its samples (each taken at a frame's start: as drawn last frame, at the key and share drawn)
+        {
+            for(flatprocreload::TripSample ts; mt.seen < flatprocreload::tripSampleCount(); mt.seen++)
+            {
+                if(!flatprocreload::tripSampleAt(mt.seen, ts))
+                {
+                    continue;
+                }
+                const int k = ts.key;
+                if(k != mt.lastKey)
+                {
+                    // A key done is drawn at its end as the next one starts (its share 0: the next key's start is the
+                    // key before's end, flatprocreload apply): that frame is the key before's end.
+                    if(mt.lastKey >= 0 && mt.lastKey < 24 && mt.lastUsable && !mt.endDone && ts.t < 1e-3f && ts.prevT >= 0.999f && !ts.pose.onGrip &&
+                       mt.count < matchMost)
+                    {
+                        mt.s[mt.count++] = MatchSample{mt.lastKey, 1.f, ts.pose};
+                    }
+                    if(mt.lastKey >= 0 && mt.lastKey < 24)
+                    {
+                        mt.passDone[mt.lastKey] = true;
+                    }
+                    mt.midDone = mt.endDone = false;
+                    mt.lastKey = k;
+                }
+                mt.lastUsable = k >= 0 && k < 24 && !mt.passDone[k] && ts.fromAsLock && !ts.ending && !ts.pose.onGrip;
+                if(!mt.lastUsable || mt.count >= matchMost)
+                {
+                    continue;
+                }
+                if(!mt.midDone && ts.t >= 0.5f && ts.t < 0.999f)
+                {
+                    mt.s[mt.count++] = MatchSample{k, ts.t, ts.pose};
+                    mt.midDone = true;
+                }
+                else if(ts.t >= 0.999f && !mt.endDone)
+                {
+                    // (Its end held: a take's, waiting for the item; the first frame at it.)
+                    mt.s[mt.count++] = MatchSample{k, 1.f, ts.pose};
+                    mt.endDone = true;
+                }
+            }
+            if(!st.tripOn && mt.lastKey >= 0)
+            {
+                next(); // (over)
+            }
+            break;
+        }
+        case 3: // let the reload's end settle, then the lock on the first sample
+            if(settledOn(!st.tripOn))
+            {
+                mt.tally.check(mt.count > 0, matchTestName, "the real reload sampled");
+                if(mt.count == 0)
+                {
+                    matchVerdict();
+                    return;
+                }
+                mt.at = 0;
+                Cvar_SetValueQuick(&vr_flat_prl_lock_t, mt.s[0].t);
+                lockKey(mt.s[0].key);
+                next();
+            }
+            break;
+        case 4: // the lock on sample `at`, settled: compared
+            if(settledOn(st.locked && st.lockKey == mt.s[mt.at].key && za::abs(st.lockShare - mt.s[mt.at].t) < 1e-4f))
+            {
+                flatprocreload::PoseSample l;
+                mt.tally.check(flatprocreload::poseSample(l) && l.lock, matchTestName, "the lock sampled");
+                matchCompare(mt.s[mt.at], l);
+                mt.at++;
+                if(mt.at >= mt.count)
+                {
+                    matchVerdict();
+                    return;
+                }
+                Cvar_SetValueQuick(&vr_flat_prl_lock_t, mt.s[mt.at].t);
+                lockKey(mt.s[mt.at].key);
+                mt.frames = 0;
+                mt.settled = 0;
+            }
+            break;
+        default: matchVerdict(); break;
+    }
+}
+
+void startMatchTest()
+{
+    const flatprocreload::Status st = flatprocreload::status();
+    mt = MatchTest{};
+    mt.tally.reset();
+    int gun = -1;
+    for(int i = 0; i < reloadsys::count(); i++)
+    {
+        gun = reloadsys::at(i).weapon == st.lockWeapon ? i : gun;
+    }
+    if(st.lockGun < 0 || gun < 0)
+    {
+        mt.tally.check(false, matchTestName, "a gun with a procedural reload in one hand, the other empty");
+        mt.tally.verdict(matchTestName);
+        return;
+    }
+    openWindow();
+    win.gun = gun;
+    Cvar_SetValueQuick(&vr_flat_prl_lock, 0.f);
+    mt.on = true;
+    mt.step = 1;
+    Con_Printf("reloadstudio_match: %s, %d keys\n", cur().gun, cur().keyCount);
+}
+
 // ---- The frame strip (vr_reloadstudio strip; reloadstudio3, for his review): the gun in hand as for the pose test; the
 // studio's orbit camera (its window's controls hidden), a screenshot of the lock on each key in turn, then of a real reload
 // held at each key's end (vr_flat_prl_hold) in turn, the same keys; "reloadstudio_strip: key N lock|game" before each shot,
@@ -1476,6 +1688,10 @@ void window_f()
     {
         startPoseTest();
     }
+    else if(!ZA_STRCMP(sub, "matchtest"))
+    {
+        startMatchTest();
+    }
     else if(!ZA_STRCMP(sub, "strip"))
     {
         startStrip();
@@ -1493,7 +1709,7 @@ void window_f()
     }
     else
     {
-        Con_Printf("vr_reloadstudio [open|close|toggle|test|posetest|strip]: the Reload Studio's flat-screen ImGui window\n");
+        Con_Printf("vr_reloadstudio [open|close|toggle|test|posetest|matchtest|strip]: the Reload Studio's flat-screen ImGui window\n");
     }
 }
 
@@ -1545,6 +1761,7 @@ void frame()
     }
     testFrame();
     poseTestFrame();
+    matchTestFrame();
     stripFrame();
     if(!win.open || win.hideUi)
     {
