@@ -5,6 +5,7 @@ map vrtesthall
 god
 notarget
 cvar vr_flat_proc_reload 1
+cvar vr_test_give_wid -1
 cmd vr_test_give_wid 5; vr_test_give_variant 1; impulse 149; wait; vr_test_give_variant 0
 cmd give s 50
 cmd give c 60
