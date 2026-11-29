@@ -4369,7 +4369,7 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         glm::vec3 offset = contact - glm::mat3_cast(turn * controller) * channel - pos;
         // (Flat play: laid on the surface, palm to it: layOnSurface.)
         // (Re-found as the thing moves and turns: reposeOnSurface.)
-        if(!flatplay::active() || tug || vr_flat_grab_lay.value == 0.f ||
+        if(!flatplay::active() || tug ||
            !(vr_flat_grab_repose.value != 0.f ? reposeOnSurface(hand, h, controller, pos, dt, e, turn, offset)
                                               : layOnSurface(hand, h, controller, pos, dt, e, turn, offset)))
         {
@@ -5328,8 +5328,8 @@ void setupHand(const hands::State& s, int hand)
         // (vr_flat_revgrip_pole_*), and the hand pinned on it, carried with that turn and turned by its own pose below, ended
         // off the drawn shaft. By the flip's share its grip channel goes onto the pole as drawn, the least turn and move
         // (alignChannel), so it closes round the shaft.)
-        // (flatembed3, his item 7: and in every other state too -- held upright, swung, thrust, guarding -- by
-        // vr_flat_pole_off_snap: the pole as drawn this frame, whatever turned it, poleShaftGrip.)
+        // (flatembed3, his item 7: and in every other state too -- held upright, swung, thrust, guarding -- fully:
+        // the pole as drawn this frame, whatever turned it, poleShaftGrip.)
         view::WeaponMount m;
         float shaftK = 0.f;
         // (The pole's drawn flip: flatparry3's vr_flat_revgrip_pole_off_* turn the hand on it held reversed, by its share.)
@@ -5344,7 +5344,7 @@ void setupHand(const hands::State& s, int hand)
         }
         if(holdsPole && view::weaponMount(other, m) && glm::distance(m.muzzle, m.pos) > 1.f)
         {
-            shaftK = za::max(za::clamp(vr_flat_pole_off_snap.value, 0.f, 1.f), poleFlip) * za::min(onPole, 1.f);
+            shaftK = za::min(onPole, 1.f);
         }
         float shaftPitch = 0.f;
         if(holdsPole)
@@ -5462,9 +5462,8 @@ void setupHand(const hands::State& s, int hand)
                 dir = lineAxis * za::max(glm::length(dir), 1.f);
             }
             const float w = pin.weight * pin.weight * (3.f - 2.f * pin.weight);
-            const float snap = flatplay::active() ? za::clamp(vr_flat_pole_off_snap.value, 0.f, 1.f) : 1.f;
             const glm::vec3 was = pos;
-            poleShaftGrip(hand, mirrored, on, dir, snap * w, pos, handRot, pin.spot >= 0 ? 0.f : -1.f, shaftRadius);
+            poleShaftGrip(hand, mirrored, on, dir, w, pos, handRot, pin.spot >= 0 ? 0.f : -1.f, shaftRadius);
             // (Flat play: a grip past the arm's reach, the hand slid down the shaft towards the shoulder until it reaches, on the
             // shaft all the way: keepOnArm between it and the same hand moved along the shaft to its point nearest the shoulder.
             // Before, the hand was drawn back off the hotspot towards its own place, short of the spear, in the air.)
@@ -5489,7 +5488,7 @@ void setupHand(const hands::State& s, int hand)
             const glm::vec3 slid = pos - gripped;
             const bool offLine =
                 glm::length(dir) > 1e-3f && glm::length(slid - glm::normalize(dir) * glm::dot(slid, glm::normalize(dir))) > 0.1f;
-            if(snap * w >= 0.999f && glm::length(dir) > 1e-3f && !offLine)
+            if(w >= 0.999f && glm::length(dir) > 1e-3f && !offLine)
             {
                 poleProbeLine[hand] = {true, on, glm::normalize(dir), &e, false};
             }

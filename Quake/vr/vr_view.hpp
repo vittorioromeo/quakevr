@@ -269,7 +269,6 @@ void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4]);
 // shells out of the chambers). Its load point (the cylinder's back face's middle) turns with it (modelLoadPort's
 // `ssgOpen` for the revolver).
 [[nodiscard]] float revolverSwing(int hand);
-[[nodiscard]] glm::vec3 revolverTurned(const glm::vec3& p, float swing);
 // Chamber `chamber` (0..5) of the heavy revolver in `hand` as drawn now (setupRevolverParts: its crane's swing, its
 // cylinder's own turn): the point on its axis `back` units along the bore from the cylinder's back face (its model's
 // space). The way from the bore's axis out to the cylinder's, the crane swung `swing` degrees (a unit vector, across the

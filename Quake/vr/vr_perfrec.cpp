@@ -244,7 +244,7 @@ void writeHeader()
     fprintf(f, "# Quake VR perf recording (vr_perf_record), %s; GL %s\n", when, gl_renderer ? gl_renderer : "?");
     // (the Quest's: tuning constants mostly, found by their stand-ins: C4q, Cvar_FindVar never found them)
     const char* const quest[] = {"vr_gles_define", "vr_dlight_falloff", "vr_gl_lights_lite", "vr_gl_lights_plain",
-        "vr_gl_alias_plain_mask", "vr_gl_world_lite", "vr_xr_foveation", "vr_xr_direct"};
+        "vr_gl_alias_plain_mask", "vr_gl_world_lite", "vr_xr_foveation"};
     fprintf(f, "# settings:");
     for(const char* name : profile::settingCvars)
     {

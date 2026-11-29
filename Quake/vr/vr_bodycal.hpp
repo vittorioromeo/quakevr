@@ -121,10 +121,6 @@ struct Arms
 };
 [[nodiscard]] Arms ownArms();
 [[nodiscard]] Arms defaultArms();
-// The same for the default body (no measurement, no tweak): another player's body (vr_avatar.cpp poseOther).
-[[nodiscard]] glm::vec3 defaultShoulderOffset();
-[[nodiscard]] float defaultShoulderRise();
-[[nodiscard]] float defaultShoulderSwing();
 // The arm as drawn, real metres: the upper arm and the forearm (measured, or the model's times Arm Length and the body's
 // scale; the tweaks on top), as the arm IK has them; and the shoulders' shift from the default body's (shoulderOffset()
 // less the default's: back, up, out). For climbing's reach (vr_climb.cpp).

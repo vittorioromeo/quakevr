@@ -1653,7 +1653,7 @@ option, enabled by default in coop, also multiplayer coop."
 2. Online coop: the same for the other players, in a headset too: the marker over the eye's image (never in a wall), at
    most 2.5 m away and as large at any distance; out of a 28 degree cone round where you look, the arrow on that cone's
    edge.
-3. VR Settings > HUD, Haptics and Sound: Player Markers (On/Off, `vr_coop_markers`, on), Players Behind Walls (Dimmed
+3. Options > HUD, Haptics and Sound: Player Markers (On/Off, `vr_coop_markers`, on), Players Behind Walls (Dimmed
    Marker / Edge Arrow, `vr_coop_markers_hidden`, dimmed). Never in deathmatch (the server sends no places there and the
    client draws none). Size and the headset's cone and distance: Debug > Tunables > HUD and Menus > Player Markers.
    Debug > Network: Player Markers Report (`vr_coop_markers_report`).
@@ -1689,7 +1689,7 @@ His items 4, 7, 8 and 11 of 2026-11-28 (the test round after the merge; seats nu
    flashlight, no quick grenade, no walking); B shuts it and the d-pad is the game's again.
 4. **His menu's look** (item 8): player 2's menu is drawn in the menus' red, as player 1's.
 5. **His own character** (item 11): player 2's Start > **Customize**: Name (A, then the d-pad spells: up/down the last
-   letter, right one more, left one less, A done), Shirt and Pants Colour, then every row of VR Settings > Player
+   letter, right one more, left one less, A done), Shirt and Pants Colour, then every row of Options > Player
    Appearance (Body Build, Skin Tone, Bracers, Hand Shape, Gloves and their colours, Nails, Armour Plates, Pauldrons, the
    Ranger Head page's rows): player 1 sees player 2 change; player 1's settings stay his. **Same As Seat 1** puts player
    2 back on player 1's look. Quit and restart: player 2's choices are his again when he joins.
@@ -1864,12 +1864,12 @@ His items 2 and 5 of 2026-11-29 (and 7: systematic, any number of players, no ad
 
 1. Flat-screen, two or more controllers: Multiplayer > Splitscreen, join, Start (or the checklist's `split_coop` test).
 2. **Player 2's Start opens the game's own menu** (item 2), drawn in player 2's tile and driven by player 2's pad alone;
-   player 1 plays on (coop pauses as before: scr_splitpause). Options > VR Settings > Player Appearance is the same page
+   player 1 plays on (coop pauses as before: scr_splitpause). Options > Options > Player Appearance is the same page
    as player 1's: change Body Build, Gloves... only player 2 changes. Options > Controller Bindings edits player 2's pad.
    Display, Graphics, Brightness, Sound/Music Volume, Mouse, Console, Reset All are greyed for players 2-4 (the
    machine's). Quit asks "Leave the game, player 2?" and takes player 2 out. One menu at a time: player 1's Escape does
    nothing while player 2's menu is open (and the reverse).
-3. **Player Effects Hue each player's** (item 5): VR Settings > Colours > Player Effects Hue from player 2's menu: player
+3. **Player Effects Hue each player's** (item 5): Options > Colours > Player Effects Hue from player 2's menu: player
    2's visor glow, crosshair laser, weapon screens and sights take it; player 1's keep his.
 4. `vr_seat_prefs` lists every per-player preference; `seat_look <2-4> <cvar> [value]` reads or sets one for a seat.
 
@@ -1918,7 +1918,7 @@ His items 3, 4 and 5 of 2026-11-30 (kit `fb1127n/words_1130d.md`).
    buttons (Back to game, VR Settings, Levels...) light under it, A clicks there (a switch flips, a choice steps or opens
    its list, a slider is set where it points, a link opens). The d-pad still steps the rows (the cursor hides) and A
    operates the row selected. Player 1's A never clicks in player 2's menu.
-2. VR Settings > HUD, Haptics and Sound has **Player Effects Hue** too (under the player markers it colours); each
+2. Options > HUD, Haptics and Sound has **Player Effects Hue** too (under the player markers it colours); each
    player's own, as on the Colours page.
 3. Multiplayer > Setup has **Player hue** where Shirt color and Pants color were (left/right 15 degrees; the preview
    shows the colours it makes).

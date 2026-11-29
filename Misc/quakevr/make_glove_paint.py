@@ -360,11 +360,140 @@ def box(a, r):
     return sum(p[y:y + H, x:x + W] for y in range(2 * r + 1) for x in range(2 * r + 1))
 
 
+# ---- the bare forearm's cuff (armseams2) ----------------------------------------------------------------------------
+# With bare forearms (vr_body_bracers 0) the glove goes on up the arm as a cuff, drawn on the body's skin
+# (vr_view.cpp gloveCuffRange: the arms' skin block's rows from CUFF_BACK behind the wrist to the end of the lip over
+# the hand). Its painted leather (vrbody_cuff_glove*.png, the same layers as the hand's) covers just those rows: u 0 ..
+# the skin block's right edge, v from the cuff's first row to the block's bottom edge (the shader maps the cuff's uv
+# onto it). Each texel is painted from its place on the bare arm (the athletic build) taken into the hand's rig space
+# (the forearm's ring axes: make_vrbody.py hand_ring), with the very functions the hand's palm is painted with
+# (grain, palm_marks): where the arm's lip lies over the hand (a hair off its skin) both show the same leather, crease
+# for crease, and it runs on up the cuff unbroken. No scratches there (nor on the hand's wrist under the lip).
+CUFF_OUT = PROGS / 'vrbody_cuff_glove.png'
+CUFF_OUT_H = PROGS / 'vrbody_cuff_glove_height.png'
+CUFF_BACK = 0.045  # metres behind the wrist the cuff starts (vr_view.cpp gloveCuffRange's cuffBack)
+CUFF_W = 256  # the body skin's texels across its skin block (512 x 0.5): the files' grid is the skin's own
+CUFF_BUILD = 1.2  # the athletic build's muscularity (make_vrbody.py BUILDS; the lip is the same for every build)
+
+
+def cuff_rows():
+    """The cuff's first row (v) on the body's skin and the skin block's bottom edge, as vr_view.cpp has them."""
+    import make_vrbody as body
+    pad = body.PAD
+    u0, v0, u1, v1 = body.BLOCKS['skin']
+    block_v = v1 - v0 - 2 * pad
+    lip_vpos = 1.0 - 2 * body.HAND_LIP * body.HAND_UNIT / 0.14 / 9
+    start = pad + block_v * (lip_vpos - CUFF_BACK * 2 / 0.14 / 9)
+    return start, v1, u1
+
+
+def cuff_texels(scale):
+    """Per texel of the cuff's files (painted at `scale` times their grid): its place and normal in the hand's rig
+    space on the right arm (the left's mirror image: the same texel, the same rig point), and whether the arm covers it."""
+    import make_vrbody as body
+    start, end, ublock = cuff_rows()
+    H = int(round((end - start) * body.SKIN_HEIGHT)) * scale
+    W = CUFF_W * scale
+    body.build_mesh(CUFF_BUILD, bare=True)
+    side, sy = 'r', -1.0
+    wrist = np.array(body.joints[body.index['hand_' + side]][2])
+    fd, fv, fa = (np.array(a) for a in body.bases['forearm_' + side][:3])
+    rot = np.stack([fd, sy * fv, -fa])  # body -> rig axes (rig x the fingers, y the palm's side, z the thumb's)
+    names = [j[0] for j in body.joints]
+    P = np.array([v[0] for v in body.verts])
+    ST = np.array([v[2] for v in body.verts])
+    right = np.array([all(names[j].endswith('_' + side) for j, _ in v[1]) for v in body.verts])
+    T = np.array(body.tris)
+    keep = right[T].all(1) & (ST[T][:, :, 0] <= ublock).all(1) & (ST[T][:, :, 1] >= start - 0.01).all(1) & \
+        (ST[T][:, :, 1] <= end).all(1)
+    T = T[keep]
+    rig_p = (P - wrist) @ rot.T / body.HAND_UNIT + np.array(body.HAND_WRIST)
+    # vertex normals (area weighted), outwards from the forearm's line
+    N = np.zeros_like(rig_p)
+    fn = np.cross(rig_p[T[:, 1]] - rig_p[T[:, 0]], rig_p[T[:, 2]] - rig_p[T[:, 0]])
+    for k in range(3):
+        np.add.at(N, T[:, k], fn)
+    radial = rig_p - np.array(body.HAND_WRIST)
+    radial[:, 0] = 0
+    flip = np.einsum('ij,ij->i', N, radial) < 0
+    N[flip] *= -1
+    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+    pos_map = np.zeros((H, W, 3))
+    nrm_map = np.zeros((H, W, 3))
+    covered = np.zeros((H, W), bool)
+    for a, b, c in T:
+        pts = np.array([((ST[i][0]) / ublock * W, (ST[i][1] - start) / (end - start) * H) for i in (a, b, c)])
+        (x0, y0), (x1, y1), (x2, y2) = pts
+        area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+        if abs(area) < 1e-9:
+            continue
+        xs = np.arange(max(0, int(pts[:, 0].min()) - 1), min(W, int(pts[:, 0].max()) + 2))
+        ys = np.arange(max(0, int(pts[:, 1].min()) - 1), min(H, int(pts[:, 1].max()) + 2))
+        if not len(xs) or not len(ys):
+            continue
+        gx, gy = np.meshgrid(xs + 0.5, ys + 0.5)
+        l0 = ((x1 - gx) * (y2 - gy) - (x2 - gx) * (y1 - gy)) / area
+        l1 = ((x2 - gx) * (y0 - gy) - (x0 - gx) * (y2 - gy)) / area
+        l2 = 1 - l0 - l1
+        inside = (l0 >= -0.02) & (l1 >= -0.02) & (l2 >= -0.02)
+        iy, ix = np.nonzero(inside)
+        w = np.stack([l0[iy, ix], l1[iy, ix], l2[iy, ix]], 1)
+        pos_map[ys[iy], xs[ix]] = w @ rig_p[[a, b, c]]
+        n = w @ N[[a, b, c]]
+        nrm_map[ys[iy], xs[ix]] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        covered[ys[iy], xs[ix]] = True
+    return pos_map, nrm_map, covered
+
+
+def finish_layers(shade, tint, wear, height, covered, painted_covered=None):
+    """The painted layers down to the files' grid (SHIP), the light painted in (CAVITY), the pads spread: (RGBA, height
+    0..1, covered on the files' grid)."""
+    H, W = covered.shape
+    f = SCALE // SHIP
+    if f > 1:
+        shade, wear, height = (down(a, covered, f) for a in (shade, wear, height))
+        tint = np.stack([down(tint[..., c], covered, f) for c in range(3)], -1)
+        covered = down(covered * 1.0, covered | True, f) > 0.25
+    # the light painted in (CAVITY): a texel's height over its neighbours' (a 5 x 5 texels' mean)
+    hp = np.where(covered, height, 0.0)
+    cnt = box(covered * 1.0, 2)
+    rel = np.where(cnt > 0, height - box(hp, 2) / np.maximum(cnt, 1e-6), 0.0)
+    shade = shade * (1 + CAVITY * np.clip(rel, -0.5, 0.5))
+    rgb = np.clip(0.5 * shade[..., None] * tint, 0, 1)
+    rgb = np.stack([spread(rgb[..., c], covered, 6) for c in range(3)], -1)
+    rgb[~covered & ~(spread(covered * 1.0, covered, 6) > 0)] = 0.5
+    wear = np.clip(spread(wear, covered, 6), 0, 1)
+    h = np.clip(0.5 + spread(height, covered, 6) / HEIGHT_MM, 0, 1)
+    pad = spread(covered * 1.0, covered, 6) > 0
+    wear[~pad] = 0
+    h[~pad] = 0.5
+    return np.concatenate([rgb, wear[..., None]], -1), h, covered
+
+
+def paint_cuff(rig):
+    """The cuff's layers (finish_layers' RGBA and height), painted as the hand's palm is (grain, palm_marks)."""
+    pos, norm, covered = cuff_texels(SCALE)
+    H, W = covered.shape
+    p, n = pos[covered], norm[covered]
+    pt = Paint(len(p))
+    grain(p, pt)
+    palm_marks(rig, p, n, pt, 101)
+    shade = np.ones((H, W))
+    tint = np.ones((H, W, 3))
+    wear = np.zeros((H, W))
+    height = np.zeros((H, W))
+    shade[covered], tint[covered], wear[covered], height[covered] = pt.shade, pt.tint, pt.wear, pt.height
+    rgba, h, covered = finish_layers(shade, tint, wear, height, covered)
+    print(f'cuff paint {covered.shape[1]}x{covered.shape[0]}: {covered.sum()} texels; rig x {p[:, 0].min():.2f}..'
+          f'{p[:, 0].max():.2f}; height {h[covered].min():.2f}..{h[covered].max():.2f}')
+    return rgba, h
+
+
 def main():
     preview = None
     if '--preview' in sys.argv:
         preview = sys.argv[sys.argv.index('--preview') + 1]
-    guard = genguard.Guard("make_glove_paint.py", [str(OUT), str(OUT_H)])
+    guard = genguard.Guard("make_glove_paint.py", [str(OUT), str(OUT_H), str(CUFF_OUT), str(CUFF_OUT_H)])
     rig, pos, norm, part, layout = texels()
     H, W = part.shape
     covered = part >= 0
@@ -402,30 +531,18 @@ def main():
     shade[covered], tint[covered], wear[covered], height[covered] = pt.shade, pt.tint, pt.wear, pt.height
     back_map = np.zeros((H, W), bool)
     back_map[covered] = (-norm[covered][:, 1] > -0.2) | (part[covered] > 0)
+    # (none on the wrist, under the bare forearm's lip and just past it: the cuff over it has none: paint_cuff)
+    import make_vrbody as body
+    back_map[covered] &= pos[covered][:, 0] > body.HAND_WRIST[0] + body.HAND_LIP + 0.4
     scratches(wear, shade, height, covered, np.random.default_rng(7), back_map)
-    # down to the skin's grid (SHIP): each texel the average of the covered ones painted under it
-    f = SCALE // SHIP
-    if f > 1:
-        shade, wear, height = (down(a, covered, f) for a in (shade, wear, height))
-        tint = np.stack([down(tint[..., c], covered, f) for c in range(3)], -1)
-        covered = down(covered * 1.0, covered | True, f) > 0.25
-        H, W = covered.shape
-    # the light painted in (CAVITY): a texel's height over its neighbours' (a 5 x 5 texels' mean)
-    hp = np.where(covered, height, 0.0)
-    cnt = box(covered * 1.0, 2)
-    rel = np.where(cnt > 0, height - box(hp, 2) / np.maximum(cnt, 1e-6), 0.0)
-    shade = shade * (1 + CAVITY * np.clip(rel, -0.5, 0.5))
-    rgb = np.clip(0.5 * shade[..., None] * tint, 0, 1)
-    rgb = np.stack([spread(rgb[..., c], covered, 6) for c in range(3)], -1)
-    rgb[~covered & ~(spread(covered * 1.0, covered, 6) > 0)] = 0.5
-    wear = np.clip(spread(wear, covered, 6), 0, 1)
-    h = np.clip(0.5 + spread(height, covered, 6) / HEIGHT_MM, 0, 1)
-    pad = spread(covered * 1.0, covered, 6) > 0
-    wear[~pad] = 0
-    h[~pad] = 0.5
-    rgba = np.concatenate([rgb, wear[..., None]], -1)
+    rgba, h, covered = finish_layers(shade, tint, wear, height, covered)
+    H, W = covered.shape
+    rgb, wear = rgba[..., :3], rgba[..., 3]
     Image.fromarray(np.round(rgba * 255).astype(np.uint8), 'RGBA').save(OUT, optimize=True)
     Image.fromarray(np.round(h * 255).astype(np.uint8), 'L').save(OUT_H, optimize=True)
+    cuff_rgba, cuff_h = paint_cuff(rig)
+    Image.fromarray(np.round(cuff_rgba * 255).astype(np.uint8), 'RGBA').save(CUFF_OUT, optimize=True)
+    Image.fromarray(np.round(cuff_h * 255).astype(np.uint8), 'L').save(CUFF_OUT_H, optimize=True)
     guard.finish()
     print(f'glove paint {W}x{H}: {covered.sum()} texels; wear mean {wear[covered].mean():.3f}, '
           f'> 0.4 {(wear[covered] > 0.4).mean() * 100:.1f}%; height {h[covered].min():.2f}..{h[covered].max():.2f}')

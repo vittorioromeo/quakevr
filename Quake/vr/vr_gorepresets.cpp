@@ -77,7 +77,7 @@ constexpr int rowCount = static_cast<int>(sizeof(rows) / sizeof(rows[0]));
 // The levels: a choice less one (choiceFull 1 is level 0).
 constexpr const char* levelNames[] = {"Full", "Minimal", "Off"};
 
-constexpr presetcore::Table table{"gore", "VR Settings > Gameplay > Gore", rows, rowCount, levelNames, 3};
+constexpr presetcore::Table table{"gore", "Options > Gameplay > Gore", rows, rowCount, levelNames, 3};
 presetcore::Kind presetKind{table};
 
 bool busy = false; // the preset's own changes: not a choice made

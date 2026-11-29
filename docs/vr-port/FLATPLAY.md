@@ -92,7 +92,7 @@ console.
 | Key | |
 |---|---|
 | mouse LMB | with **one weapon held, in either hand, and the other hand empty**, fires it; otherwise (a weapon in each hand, none, or anything in the hand beside the weapon: a prop, a rock, a brick, a torch, a body part, a carried monster) acts with the right hand, whatever it holds (as in VR, and as when dual wielding: a gun fires, a prop strikes; his notes 2026-11-11). With a weapon a swing strikes with in the hand it drives â€” an empty hand (the fist), the axe, the maul, the sword, the crowbar, the super axe â€” it is also the punch `V` makes With **both hands empty** (no weapon, nothing held) it is a jab, each hand in turn, the right first; held, one after another (`vr_flat_jab_repeat` 0.4 s apart, never before the last draws back; `vr_flat_jab_alternate` 0: the right hand's punch; since 2026-11-27, see "Fists: jabs and the crossed-arms guard"). |
-| mouse RMB | with **one weapon held, in either hand, and the other hand empty**, the ironsight: held while the button is held (`vr_flat_aim_mode 0`, the default) or a click on and the next off (`1`; VR Settings > Locomotion, Desktop Screen Play > Right Click Ironsight), and it fires nothing; otherwise (a weapon in each hand, none, or the left hand holding anything beside the one weapon) acts with the left hand, whatever it holds (as in VR; the same punch with a swinging weapon, a prop in the fist or the fist; `vr_flatitems_test 10`). With **one melee weapon** held it is the parry's guard instead (since 2026-11-10; see "Parry guard"). With **both hands empty** it is the crossed-arms guard instead (`vr_flat_fist_guard`, since 2026-11-27; see "Fists: jabs and the crossed-arms guard"). |
+| mouse RMB | with **one weapon held, in either hand, and the other hand empty**, the ironsight: held while the button is held (`vr_flat_aim_mode 0`, the default) or a click on and the next off (`1`; Options > Locomotion, Desktop Screen Play > Right Click Ironsight), and it fires nothing; otherwise (a weapon in each hand, none, or the left hand holding anything beside the one weapon) acts with the left hand, whatever it holds (as in VR; the same punch with a swinging weapon, a prop in the fist or the fist; `vr_flatitems_test 10`). With **one melee weapon** held it is the parry's guard instead (since 2026-11-10; see "Parry guard"). With **both hands empty** it is the crossed-arms guard instead (`vr_flat_fist_guard`, since 2026-11-27; see "Fists: jabs and the crossed-arms guard"). |
 | `Q`, `E` | lean left and right while held (`vr_flat_lean_toggle 1`: a press leans, the next stands straight): see Leaning below. The keys are `vr_flat_key_lean_left` and `vr_flat_key_lean_right` (default `q`, `e`; `""` none); `+flatleanleft` / `+flatleanright` hold them from the console. E was the force grab (now mouse 4, `R` too) and Quake's `+moveup` (dropped from the default binds: jump swims up) |
 | `3` | swaps what the two hands hold (`impulse 48` â†’ `VR_FlatSwapHands`, `QC/vr_wpnholster.qc`): each weapon with its magazine and its next shot's time; one weapon goes to the empty hand. A hand carrying a box or a prop keeps it and nothing swaps (`H` lets it go). The key is `vr_flat_key_swap` (a bind name, default `3`; `""` none). 3 was the third weapon's slot key (`impulse 3`): in the mode the weapons are reached with `1`, `2` and the mouse wheel, which cycle through every weapon collected, the third included |
 | `Z` | starts and stops bullet time (`vr_bullettime.cpp keyPress`): the headset's own rules â€” `vr_bullettime_enabled`, a single-player game, the meter's `vr_bullettime_min`, the cooldown, the bounce guard `vr_bullettime_trigger_cooldown` â€” and its meter is the status bar's bar (below). The key is `vr_flat_key_bullettime` (default `z`). Z was bound to nothing before |
@@ -128,7 +128,7 @@ upkeep in `QC/vr_carry.qc`), and with an open hand everything a flatscreen playe
 it arrives in. With it, what the mode puts in a hand stays there: `E` takes, `1` and `2` move weapons between the hands,
 and a hand lets go of nothing by itself (`G` is the key for letting go).
 
-**Reloading** (his words 2026-11-08; VR Settings > Locomotion > Desktop Screen Play > Reloading, Auto Reload).
+**Reloading** (his words 2026-11-08; Options > Locomotion > Desktop Screen Play > Reloading, Auto Reload).
 `vr_flat_reload 1`: every gun has its clip, whatever the headset's Reloading mode and the guns' own overrides
 (`VRIsWeaponReloadingEnabled`, `QC/vr_util.qc`), refilled as VR's Hip Holsters mode refills it (`VRTryReloadWeapon` /
 `VRReloadWeapon`: the same clip and reserve sums, sounds and haptics). It starts only from `R` (`vr_flat_key_reload`,
@@ -548,7 +548,7 @@ engine's own `vr_flashlight_toggle`, and in the mode the state the engine saves 
 restored (`restoreState`): a torch put out with `F` stays out, over a level change. A headset game is as it was â€” its
 restored state still forces the head-worn torch lit.
 
-**The visor HUD (the default).** With `vr_flat_visor 1` (VR Settings > Locomotion, Desktop Screen Play > Visor HUD) the
+**The visor HUD (the default).** With `vr_flat_visor 1` (Options > Locomotion, Desktop Screen Play > Visor HUD) the
 HUD is a helmet's visor instead of the status bar: the wrist gadget's screens in seven small panels, each in a mount
 running off the screen's edges (health and armour top left; bullet time, stamina and every ammo carried top right; each
 hand's ammo at its own bottom corner; the console's notify lines at the top's middle; keys (silver, gold), the sigils
@@ -562,7 +562,7 @@ Desktop Screen Play > Visor HUD Look
 bar below back (the TAB scores show with either). Test: `bash Misc/quakevr/visor_test.sh <agent>`.
 
 **The status bar (hudstyle 1).** With the modern status bar's centred ammo (`hudstyle 1`) and `vr_flat_hud 1` (the
-default; VR Settings > Locomotion, Desktop Screen Play > Desktop Status Bar) the mode draws its own layout
+default; Options > Locomotion, Desktop Screen Play > Desktop Status Bar) the mode draws its own layout
 (`Sbar_DrawFlatHud`, `Quake/sbar.c`; the numbers from `Quake/vr/vr_flathud.cpp`): the portrait and the health in the
 middle, over the ammo bar (the armour to their left); bullet time's meter over them (cyan ready, dim blue filling, yellow
 running, grey cooling down; drawn while `vr_bullettime_enabled`); and each hand's ammo at its own bottom corner, the left

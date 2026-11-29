@@ -12,7 +12,7 @@ za::Vector<Item> pageMain()
 {
     return {
         // (Classic Quake's rows were here until 2026-11-13: the Style is the Run Setup screen's now, asked at each run's
-        // start; VR Settings > Gameplay > Gameplay Presets and the pavilion's Classic Quake board stay.)
+        // start; Options > Gameplay > Gameplay Presets and the pavilion's Classic Quake board stay.)
         header("Calibration"),
         open("Height and Hand Calibration", pageIndex(pageVrsHeightHands))
             .help("Your height (Set Height Now measures it), the world's scale, the floor's height, and the drawn hands "
@@ -26,10 +26,13 @@ za::Vector<Item> pageMain()
             .help("Where the hip, chest and back holsters sit on you: Holster Setup (drag and drop, the recommended "
                   "way), or each pair's sliders; the seated places; the guns over your shoulders."),
 
-        header("Moving"),
+        header("Controls and Comfort"),
         open("Locomotion and Controls", pageIndex(pageVrsLocoControls))
             .help("What opens the menu besides the menu button, where the stick takes you, running or walking, the "
                   "sticks' deadzone and swap, swimming."),
+        open("Keyboard, Mouse and Controller", pageIndex(pageControlsDesktop))
+            .help("Playing on the desktop screen: Key Setup, the mouse's speed and look, always run, a gamepad's settings "
+                  "and its bindings."),
         open("Comfort, Teleport and Turning", pageIndex(pageVrsComfortTurning))
             .help("Blood Feedback, the vignette, the fade on scripted teleports, the view when you die; teleporting to "
                   "where you point; smooth or snap turning."),
@@ -69,10 +72,40 @@ za::Vector<Item> pageMain()
             .help("Off (Quake), Low, Medium, High (as shipped) or Ultra: all the graphics settings at once, for your "
                   "graphics card. My Settings sets your own back; the first line says which the settings match now."),
 
+        header("More"),
+        classic("OPT_MODS").bothModes()
+            .help("The mods installed in the game's folder: pick one to play it (a mod with its own menu has its own way in)."),
+        classic("OPT_CONSOLE").bothModes()
+            .help("Quake's console, for commands (in the headset: the corner's Console button, with a keyboard)."),
+
         header("Reset"),
         action(resetAllIsArmed() ? "Press Again to Reset All" : "Reset All to Defaults", resetAll)
             .help("Every Quake VR setting back to as it shipped, but not your calibration (height, floor, body and hands: "
                   "Reset Hand Offsets for those). Press it twice: the second time within 3 seconds."),
+        classic("OPT_DEFAULTS", "Reset Controls and Every Setting").bothModes()
+            .help("Ironwail's Reset All: every key binding and every saved setting back to the defaults, asked first."),
+    };
+}
+
+// Keyboard, Mouse and Controller (menumerge: Ironwail's Options' controls, its Game page's mouse and running rows): the
+// desktop screen's. Key Setup and Controller open Ironwail's screens (Back returns here); Controller Bindings the bind
+// setup (vr_bindsetup.cpp). A flat-screen page (pageModeTags).
+za::Vector<Item> pageControlsDesktop()
+{
+    return {
+        header("Keyboard"),
+        classic("OPT_CUSTOMIZE").help("Every key's action (Ironwail's Key Setup)."),
+        classic("OPT_ALWAYSRUN").help("Run without holding the run key: QuakeSpasm (run, keys walk), Vanilla (Quake's speeds) or Off."),
+        header("Mouse"),
+        classic("OPT_MOUSESPEED").help("The mouse's look speed (sensitivity)."),
+        classic("OPT_INVMOUSE").help("Moving the mouse forward looks down."),
+        classic("OPT_ALWAYSMLOOK").help("The mouse looks around (off: it moves you forward and back)."),
+        classic("OPT_LOOKSTRAFE").help("With the mouse look key held, the mouse steps sideways."),
+        classic("OPT_LOOKSPRING").help("The view springs back to level when you let go of the mouse look key."),
+        classic("OPT_ANGLELIMITS").help("How far up and down you can look: Classic (Quake's) or Full."),
+        header("Controller"),
+        classic("OPT_GAMEPAD").help("A gamepad's sticks, speeds, deadzones, vibration and gyro (Ironwail's Controller screen)."),
+        classic("OPT_CTRLBIND").help("A gamepad's buttons: what each does, shown on its picture."),
     };
 }
 
@@ -142,7 +175,7 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
     };
 }
 
-// VR Settings > Holster Calibration (the author, 2026-10-22: the holsters' rows on a page of their own, Holster Setup
+// Options > Holster Calibration (the author, 2026-10-22: the holsters' rows on a page of their own, Holster Setup
 // first, the recommended way; the body shown in front of you, menu::bodyClonePage; 2026-10-23: out of Body and
 // Equipment, under VR Settings' Calibration header).
 [[nodiscard]] za::Vector<Item> pageVrsHolsters()
@@ -193,7 +226,7 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
     };
 }
 
-// VR Settings > Item Collection (the author, 2026-10-22: out of Body and Equipment, under Playing, easier to find; then
+// Options > Item Collection (the author, 2026-10-22: out of Body and Equipment, under Playing, easier to find; then
 // one switch for the clumsy pair of rows): Item Pickup Mode (vr_menu_pickup_mode, a wrapper: vr_carry and
 // vr_carry_autocollect as one), and Backpacks Too, which only matters for Auto-Collect. The detailed rows: Advanced
 // VR Options > Carrying and Throwing > Carrying.
@@ -218,7 +251,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     };
 }
 
-// VR Settings > Gameplay (the author, 2026-11-06, BACKLOG "Gameplay page before 1.1": every major gameplay decision from
+// Options > Gameplay (the author, 2026-11-06, BACKLOG "Gameplay page before 1.1": every major gameplay decision from
 // one simple menu): each row is the switch of a feature whose numbers live on the Advanced Options pages.
 [[nodiscard]] za::Vector<Item> pageVrsGameplay()
 {
@@ -257,7 +290,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     };
 }
 
-// VR Settings > Gameplay Presets (vr_gameplaypresets.cpp; archive/ROUND25.md, "Gameplay preset"; the rows and their taste calls:
+// Options > Gameplay Presets (vr_gameplaypresets.cpp; archive/ROUND25.md, "Gameplay preset"; the rows and their taste calls:
 // docs/vr-port/GAMEPLAY_PRESET.md): as the Graphics Presets page.
 [[nodiscard]] za::Vector<Item> pageGameplayPresets()
 {
@@ -330,10 +363,10 @@ void resetBodyEquipment()
     }
 }
 
-// VR Settings > Body and Equipment (archive/ROUND22.md, "Body and Equipment"; players: the flashlight too far back, the ammo
+// Options > Body and Equipment (archive/ROUND22.md, "Body and Equipment"; players: the flashlight too far back, the ammo
 // belt too low, the legs broken by a change of height): the body's fit and the places of what you wear, on one page, the
 // body shown in front of you while it is open (menu::bodyClonePage). The ammo pouch's own rows (its page before) are
-// here as a part; the holsters' are on VR Settings > Holster Calibration (linked from here before 2026-10-23).
+// here as a part; the holsters' are on Options > Holster Calibration (linked from here before 2026-10-23).
 [[nodiscard]] za::Vector<Item> pageVrsBodyEquipment()
 {
     const char* cm = "%+.2f m";
@@ -373,7 +406,7 @@ void resetBodyEquipment()
         out.pushBack(it);
     }
     out.pushBack(action("Reset Body and Equipment", resetBodyEquipment)
-                     .help("The shoulders, torso, belt, flashlight, holsters (VR Settings > Holster Calibration's) and "
+                     .help("The shoulders, torso, belt, flashlight, holsters (Options > Holster Calibration's) and "
                            "ammo pouch back to as shipped (not Height nor Body Calibration's measurements)."));
     return out;
 }
@@ -768,22 +801,88 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     };
 }
 
+// The desktop screen's HUD and menus (menumerge: Ironwail's Options > Interface), on HUD, Haptics and Sound.
+[[nodiscard]] za::Vector<Item> pageDesktopInterface()
+{
+    return {
+        classic("OPT_UISCALE", "Menu and HUD Scale").flatOnly(),
+        classic("OPT_PIXELASPECT").flatOnly(),
+        classic("OPT_UIMOUSE", "Menu Mouse").flatOnly(),
+        classic("OPT_HUDSTYLE").flatOnly(),
+        classic("OPT_SBALPHA").flatOnly(),
+        classic("OPT_HUDLEVEL").flatOnly(),
+        classic("OPT_CROSSHAIR", "Desktop Crosshair").flatOnly(),
+        classic("OPT_SHOWSPEED").flatOnly(),
+        classic("OPT_SHOWTIME").flatOnly(),
+        classic("OPT_SHOWFPS").flatOnly(),
+        classic("OPT_MENUBGSTYLE", "Menu Background").flatOnly(),
+        classic("OPT_MENUBGALPHA", "Menu Background Alpha").flatOnly(),
+        classic("OPT_CENTERPRINTBG").flatOnly(),
+        classic("OPT_CONALPHA").flatOnly(),
+        classic("OPT_CONBRIGHTNESS").flatOnly(),
+        classic("OPT_PREVIEW").flatOnly().help("Ironwail's screens (Display) fade to show the game while you change a setting."),
+        classic("OPT_CONFIRMQUIT").bothModes(),
+        classic("OPT_LANGUAGE").bothModes(),
+    };
+}
+
 [[nodiscard]] za::Vector<Item> pageVrsHudHapticsSound()
 {
     za::Vector<Item> out;
     addVrsPart(out, "HUD", pageVrsHud());
+    addVrsPart(out, "Desktop Screen HUD and Menus", pageDesktopInterface());
     addVrsPart(out, "Haptics", pageVrsHaptics());
     addVrsPart(out, "Sound", pageVrsSound());
+    out.pushBack(classic("OPT_MUSICEXT").bothModes());
+    out.pushBack(classic("OPT_WATERSNDFX").bothModes());
     return out;
+}
+
+// The desktop screen (menumerge: Ironwail's Options' Brightness, Contrast and Display, its Game page's view rows).
+[[nodiscard]] za::Vector<Item> pageDesktopDisplay()
+{
+    return {
+        classic("OPT_GAMMA").flatOnly(),
+        classic("OPT_CONTRAST").flatOnly(),
+        classic("OPT_VIDEO", "Resolution and Display Mode")
+            .flatOnly()
+            .help("The window's resolution, fullscreen or windowed, refresh rate, vertical sync and FPS limit (Ironwail's Display screen)."),
+        classic("OPT_FOV").flatOnly(),
+        classic("OPT_FOVDISTORT").flatOnly(),
+        classic("OPT_VIEWBOB").flatOnly(),
+        classic("OPT_RECOIL").flatOnly(),
+        classic("OPT_RENDERSCALE", "Desktop Render Scale").flatOnly(),
+    };
+}
+
+// Quake's own renderer's choices (menumerge: Ironwail's Options > Graphics; its Antialiasing and Anisotropic are the
+// Graphics part's rows already): both modes.
+[[nodiscard]] za::Vector<Item> pageClassicGraphics()
+{
+    return {
+        classic("OPT_SOFTEMU").bothModes(),
+        classic("OPT_SOFTEMU_MDL").bothModes(),
+        classic("OPT_ENHANCEDMODELS").bothModes(),
+        classic("OPT_ANIMLERP").bothModes(),
+        classic("OPT_TEXFILTER").bothModes(),
+        classic("OPT_FSAA_MODE").bothModes(),
+        classic("OPT_ALPHAMODE").bothModes(),
+        classic("OPT_PARTICLES").bothModes(),
+        classic("OPT_WATERWARP").bothModes(),
+        classic("OPT_DLIGHTS").bothModes(),
+        classic("OPT_FLASHALPHA").bothModes(),
+    };
 }
 
 [[nodiscard]] za::Vector<Item> pageVrsDisplayGraphics()
 {
     za::Vector<Item> out;
-    addVrsPart(out, "Display", pageVrsDisplay());
+    addVrsPart(out, "Headset Display", pageVrsDisplay());
+    addVrsPart(out, "Desktop Screen", pageDesktopDisplay());
     addVrsPart(out, "Lighting", pageVrsLighting());
     addVrsPart(out, "Scaling", pageVrsScaling());
     addVrsPart(out, "Graphics", pageVrsGraphics());
+    addVrsPart(out, "Quake Renderer", pageClassicGraphics());
     return out;
 }
 
@@ -811,7 +910,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         cycle("Body", vr_body_mode, {{0.f, "Only Hands"}, {2.f, "Torso and Arms"}, {3.f, "Full Body"}})
             .help("How much of your body you see: only the hands; the torso and arms; or all of it, legs and all."),
         open("Build: Player Appearance", pageIndex(pageVrsAppearance))
-            .help("The body's build, skin tone, bracers, gloves and pauldrons are on VR Settings > Player Appearance."),
+            .help("The body's build, skin tone, bracers, gloves and pauldrons are on Options > Player Appearance."),
         row(opt::vr_leg_holster_model_enabled),
         row(opt::vr_holster_weapons_draw_hip),
         row(opt::vr_holster_weapons_draw_upper),
@@ -863,7 +962,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
             .help("Eye rendering resolution, times the headset's (SteamVR's resolution included); resampled to it."), // + the size (renderScaleHelp)
         toggle("Dynamic Resolution", vr_dynres)
             .help("When the graphics card can't keep up with the headset, the eyes are drawn smaller for a while (down to "
-                  "Dynamic Lowest Scale: VR Settings > Display and Graphics) and upscaled, instead of missing frames; back up "
+                  "Dynamic Lowest Scale: Options > Display and Graphics) and upscaled, instead of missing frames; back up "
                   "slowly once it can. With headroom it stays at Render Scale."),
         cycle("Upscaling", vr_upscale, {{0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"}})
             .help("Below Render Scale 1: how the eyes are enlarged to the headset's size. FSR (AMD) and NIS (NVIDIA) keep edges and text sharper than bilinear, near the lens centre."),

@@ -1401,7 +1401,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
             st().swingPoseTime[h] = vr_gametime;
         }
         st().swingValid[h] = false;
-        if(flatplay::punching(h) && vr_flat_hand_collide.value != 0.f)
+        if(flatplay::punching(h))
         {
             // (A negative margin: that far into it, the swing's bite, as flatplay's handOffWall.)
             const float m = za::clamp(vr_flat_punch_wall_margin.value, -wallMarginMax, wallMarginMax);
@@ -1416,7 +1416,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
             const auto pathDepth = [&](const glm::vec3& p, const glm::vec3& r) {
                 return handpose::gunDepth(h, s.head, p, r, muzzleOff(s, h, r), 0.f, 0.f);
             };
-            const bool onPath = vr_flat_swing_path_stop.value != 0.f && st().swingPrevValid[h] &&
+            const bool onPath = st().swingPrevValid[h] &&
                                 pathDepth(s.pos[h], s.rot[h]) > pathBite &&
                                 pathDepth(st().swingPrevPos[h], st().swingPrevRot[h]) <= pathBite;
             if(onPath)
@@ -1441,7 +1441,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
                 s.pos[h] = p;
             }
         }
-        if(flatplay::punching(h) && vr_flat_hand_collide.value != 0.f && st().swingStop[h] <= 0.f)
+        if(flatplay::punching(h) && st().swingStop[h] <= 0.f)
         {
             // (A negative margin: that far into it, the swing's bite, as flatplay's handOffWall.)
             const float m = za::clamp(vr_flat_punch_wall_margin.value, -wallMarginMax, wallMarginMax);
@@ -1498,7 +1498,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
                     st().swingStop[h], handpose::gunDepth(h, s.head, now.pos, now.rot, now.muzzle, 0.f, 0.f));
             }
         }
-        if(flatplay::punching(h) && vr_flat_hand_collide.value != 0.f)
+        if(flatplay::punching(h))
         {
             st().swingPos[h] = s.pos[h];
             st().swingRot[h] = s.rot[h];
@@ -2215,8 +2215,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     // (his note 2026-11-10: "It should animate like when holding a gun with two hands"): gripT, all the way on while held
     // (frame), falls at gripEase from the let-go, and pinToGrip holds the pose that share of the way on the grip, so the
     // force grab's palm turn (vr_flat_fg_detach_time), the shove's, the grenade's and the swap's poses start from the grip.
-    // (vr_flat_melee_letgo 0: as before, the hand off the grip at once.)
-    const bool heldOffPose = vr_flat_melee_letgo.value != 0.f && st().holding >= 0 && st().helping >= 0 && !carryToGrip && s.grip2HValid[st().holding] &&
+    const bool heldOffPose = st().holding >= 0 && st().helping >= 0 && !carryToGrip && s.grip2HValid[st().holding] &&
                              !flatplay::oneHandOnly(st().holding) &&
                              flatplay::meleeIn(st().holding) && twohand::helping(st().helping) && emptyHand(st().helping) &&
                              !twohand::bladeGrip(st().holding) && flatplay::bladeShare(st().holding) <= 0.f;

@@ -192,7 +192,7 @@ knockdown (revolver 1.6 s, nails 0.6 s apart), aimed within 35 deg, 10 deg turn,
 
 ## 5. Try it
 
-`vr_agrunt_ragfire` 1, the default (VR Settings > Armed Grunts > Loadout: Fire While Down), the tunables under
+`vr_agrunt_ragfire` 1, the default (Options > Armed Grunts > Loadout: Fire While Down), the tunables under
 Debug > Tunables (search "Ragfire"), the checklist scene `agrunt_ragfire` (a revolver and a nail pistol grunt, a
 shotgun enforcer, a rocket launcher grunt that must never fire while down). Test: `vr_agrunt_test 237`.
 

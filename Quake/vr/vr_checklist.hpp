@@ -68,7 +68,6 @@ void toggle(int item); // press(item, Passed): a tick, or an untick
 [[nodiscard]] const char* tags(int item); // as written ("" none)
 [[nodiscard]] int tagCount();
 [[nodiscard]] const char* tagName(int tag);
-[[nodiscard]] bool hasTag(int item, int tag);
 [[nodiscard]] int tagOpen(int tag);
 [[nodiscard]] int tagTotal(int tag);
 // The menu's tag filter: the tags picked (none: every item shown); an item shown if it has any of them, the sections'

@@ -209,7 +209,7 @@ an edit of the shape or the proportions carries them along. `Misc/quakevr/bake_n
 
 ## 9. The feminine hand
 
-VR Settings > Player Appearance > Hand Shape (`vr_hand_shape 1`) draws a second hand, `quakevr/progs/hand_rig_f.md5mesh`
+Options > Player Appearance > Hand Shape (`vr_hand_shape 1`) draws a second hand, `quakevr/progs/hand_rig_f.md5mesh`
 (with `hand_rig_f.md5anim` and the placeholder `hand_rig_f.mdl`): slimmer fingers and palm, finer knuckles, a slimmer
 wrist, tapered fingertips with longer nail beds. `Misc/quakevr/make_hand_feminine.py` makes it from the standard hand
 (`hand_rig.md5mesh`, your edit included) by moving its vertices only:
