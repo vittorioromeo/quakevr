@@ -4896,10 +4896,15 @@ weapon 51
 // slot 52: progs/dw_shot3.mdl#vr (vr_wofs_*_53)
 weapon 52
 {
-    // Dwell support (DWELL.md 9.6): Dwell's Rotary Shotgun, made from its view model as it loads (vr_adweapons.cpp recipes),
-    // laid on the super shotgun's model inside its corner, that model's grip on: so these are the super shotgun's (slot 2)
-    // values copied as its own (none inherited), its muzzle (muzzle_av) its barrels' middle at their front (the four turn about it: spinFrame). A first fit: tune in
-    // Weapon Offsets; his values become these.
+    // Dwell support (DWELL.md 9.6): Dwell's Rotary Shotgun, made from its view model as it loads (vr_adweapons.cpp recipes).
+    // ITS OWN RECORD: the game reads this slot (52) for progs/dw_shot3.mdl#vr and never the super shotgun's (slot 2): no
+    // `inherit`, no fallback (vr_dwell_slots_check, dwell_weapons_test.sh). The values began as a first fit: the model is
+    // laid on the super shotgun's inside its corner with that model's grip on, so slot 2's values were COPIED ONCE (a
+    // snapshot, not a link): the 75 keys that read the same (all hotspots, 2H hold, hand) are independent copies, and the
+    // same numbers put the grip only as far alike as the two models are. The keys that differ are what is its own: its
+    // muzzle (muzzle_av: the barrels' middle at their front, the four turn about it: spinFrame), the attachments (att*),
+    // the mount (mnt_*), the ammo screen (wpntxt_*) and its gun-effect mask. Tune this slot alone in Weapon Offsets; his
+    // values become these.
     2h_fxd_hp "0.0"
     2h_fxd_hr "-71.399948"
     2h_fxd_hy "-21.600008"
@@ -4991,10 +4996,14 @@ weapon 52
 // slot 53: progs/dw_rail.mdl#vr (vr_wofs_*_54)
 weapon 53
 {
-    // Dwell support (DWELL.md 9.6): Dwell's Crystal Lance, made from its view model as it loads (vr_adweapons.cpp recipes),
-    // laid on the lightning gun's model inside its corner, that model's grip on: so these are the lightning gun's (slot 7)
-    // values copied as its own (none inherited), its muzzle (muzzle_av) its middle crystal's tip (the beam leaves from it). A first fit: tune in
-    // Weapon Offsets; his values become these.
+    // Dwell support (DWELL.md 9.6): Dwell's Crystal Lance, made from its view model as it loads (vr_adweapons.cpp recipes).
+    // ITS OWN RECORD: the game reads this slot (53) for progs/dw_rail.mdl#vr and never the lightning gun's (slot 7): no
+    // `inherit`, no fallback (vr_dwell_slots_check, dwell_weapons_test.sh). The values began as a first fit: the model is
+    // laid on the lightning gun's inside its corner with that model's grip on, so slot 7's values were COPIED ONCE (a
+    // snapshot, not a link): the 105 keys that read the same (all hotspots, 2H hold, hand) are independent copies, and the
+    // same numbers put the grip only as far alike as the two models are. The keys that differ are what is its own: its
+    // muzzle (muzzle_av: its middle crystal's tip, the beam leaves from it), the attachments (att*), the mount (mnt_*) and
+    // the ammo screen (wpntxt_*). Tune this slot alone in Weapon Offsets; his values become these.
     2h_fxd_hp "0.0"
     2h_fxd_hr "-90.400024"
     2h_fxd_hy "-32.650013"
