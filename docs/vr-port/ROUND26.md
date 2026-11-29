@@ -7819,3 +7819,53 @@ His words (2026-11-29): "Make all pose keys the defaults, and promote them autom
   `posepromote: 60 passed, 0 failed`. Valid right after a promotion: between ships a failure means keys to promote.
   Also: thrusttune_loop 1/0, agbayonet 1/0, adrigs 59/0 (its fixture quakevr/adrigs_test_poses.cfg now equals the
   defaults: kept, harmless), agrunt 83 63/0, 84 20/0, 230 7/0.
+
+## questspikes: the Quest's frame drops in gore and close melee: a sound start waited for the whole mix (branch agent/questspikes, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129e.md` item 4): the frame rate dips when gore/particles are created or when fighting in
+melee up close; "It feels great to play EXCEPT for the framerate drops".
+- **Method**: Quest 3, release APK of this branch, test progs, unworn, `-unattended`, his settings (read), dynres on. Scenes on
+  e1m1 (fixed seeds), each between perf marks: a crowd blast (`vr_smallgibs_test 14`: 12 grunts and 6 boxes 160 units ahead,
+  2 rocket blasts), six point-blank super shotgun blasts on three grunts 56-90 units away (`vr_smallgibs_test 2`), blade,
+  pommel, punch and `vr_gore_test` blows on two grunts at 48-60 (`vr_smallgibs_test 4`). Perf recorder + `vr_profile_hitch 1`
+  (each frame over 13.9 ms with its top scopes) + `snd_mixstats` per block. A/B interleaved (ABBA, e1m1 loaded afresh per
+  block). Scripts: worktree `scratch/qs/` (qs_q.sh, qs_mkab.py, qs_spikes.py, qs_scopes.py, qs_scopescene.py; not committed).
+- **Spike causes (Quest, ms on the main thread in the hitch frames)**: (1) **the sound mix waited for**: the host kicks the
+  pool's mix just before the screen update, and the view set-up inside eye L then started sounds (the gore's pours, steps,
+  splats: "gore sounds" up to 8.6 ms) or, for 3 s after any gadget chime, moved the chime's channels ("view gadget" up to
+  11.2 ms): each joined the mix just posted and waited for all of it (the pool busy with Box3D too). snd_mixstats, the d0
+  blocks: S_StartSound's join 553 times, 341 waited, 1.02 ms each, S_StopSound's 134 at 1.34 ms. (2) QuakeC 5-24 ms in the
+  burst frames (QC: frozen for the conversion, untouched; vr_think_spread already spreads the crowd's thinks). (3) Box3D step
+  7-9 ms and sync 3-11 ms when a burst's gibs and ragdolls arrive ("box3d sync entities" now timed: up to 8 ms). (4) Wound
+  painting: rare single frames, "wounds paint" up to 19.5 ms and "wounds splashes" 17.2 ms (6 + 5 frames in the A/B; one
+  event's paint, so vr_wounds_budget can't split it; cause not found: no readback in those paths, suspected a driver copy
+  of the wound array still read by the frame in flight). (5) GPU up close: at melee range dynres sits at its 0.55 floor and
+  the GPU is still 15-20 ms; hiding the grunts (`vr_debug_hide_models soldier`) saves ~2-2.5 ms; particles off or the gore
+  hidden save nothing measurable.
+- **Change: `snd_deferstarts`** (cvar 1; Debug > Threads "Sounds Started After the Mix"): a sound started on the main thread
+  while the pool's mix runs goes in a queue (128) instead of joining; the next join (S_Update's, before the next kick, or
+  any other sound call's) makes them in order, each in the seat it was made in (its channel checks, VR_SndShot, the seat's
+  dedup stay at the call). The mix that paints them is the same one as before (the old join waited for the in-flight mix,
+  which never painted the new channel), at the same paintedtime. `S_MoveEntitySounds` (new) does the gadget's chime and tap
+  moves the same way. snd_mixstats prints the calls queued. snd_dma.c, q_sound.h, vr_gadget.cpp. Scopes added for the
+  hitch log: wounds entities / copies / paint / splashes / steps, box3d sync entities.
+- **Measured** (Quest A/B, `snd_deferstarts` 0 / 1, 2 rounds ABBA, medians over each setting's blocks):
+
+| scene | late (0 / 1) | busy over budget | busy p99 ms | period p99 ms | GPU med ms |
+|---|---|---|---|---|---|
+| crowd blast | 8.14% / 6.37% | 13.1% / 11.8% | 49.7 / 25.8 | 59.7 / 34.1 | 9.2 / 10.8 |
+| point-blank super shotgun | 6.63% / 2.38% | 14.5% / 6.3% | 17.3 / 16.8 | 25.9 / 23.7 | 16.3 / 13.4 |
+| close blows | 65.9% / 12.3% | 32.0% / 23.9% | 22.6 / 18.8 | 34.5 / 27.0 | 20.3 / 16.5 |
+
+  With 1, "view gadget" and "gore sounds" are gone from every hitch frame (0 ms over 2 ms in the d1 blocks; d0: 576 and 223
+  ms); main-thread waits for the mix 0.41 -> 0.06 ms a frame on average; underruns 2-3 -> 0-1. The close blows' 65.9% is
+  partly the headset's GPU (20.3 vs 16.5 ms median in the same scene: the first block ran warm): the CPU side alone (busy over
+  budget 32 -> 24%) is the cleaner read. hip1m1 crowd baseline (questnext2) not re-run (budget): the change only removes waits.
+- **Not done (by size)**: QuakeC's burst frames (after the conversion); Box3D's burst (body creation spread over frames, or a
+  cheaper gib body in Standalone); the wound array's single-frame stalls (needs a GPU trace: AGI); the close-up GPU (the
+  grunts' rig and armour shaders at full size on screen: a cheaper close-range form, or a lower dynres floor in Standalone).
+- **Installed**: this branch merged with origin/next (release APK 796b5656, 1.2.0-beta6 code 1020006, install -r over
+  next 29ee0e66e's cbb9f8af), release progs d324733c, data synced (12 files, each replaced file backed up first:
+  `scratch/qs/qs_data_backup`); his 31 autosaves and 3 top-level saves put back, 34 of 34 md5-equal; rollback APK
+  `scratch/qs/qs_backup/installed_before.apk`. Left on the headset: `quakevr/qf.cfg`, `quakevr/qs_close.cfg`, the perf CSVs
+  in `files/export/` and `quakevr/profile/hitches_*`. prox_close not used. Smoke launch: progs "this build's", no errors.
