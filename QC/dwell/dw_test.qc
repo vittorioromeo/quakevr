@@ -1668,4 +1668,136 @@ void(entity p, float xRequest) DW_OwnedTests =
         t.nextthink = time + 0.001;
     }
 };
+
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_ad_test 226 (weaponfix, his words 2026-11-30: "spawning both a crystal lance and an AD plasma gun with the toolgun in
+// the same map results in the AD plasma gun becoming a crystal lance upon pickup"): both laid by the toolgun's entries
+// (props), taken by the hands in either order (A: the Lance into the main hand then the Plasma Gun into the off hand; B:
+// the other way round), the Plasma Gun put in a holster and drawn back; each record checked as taken, then 4 frames on
+// (PlayerPostThink's owned-variant sync) with its drawn model. Needs Dwell's data and AD's (the Plasma Gun's view model).
+// "dwcoexist: N passed, M failed".
+float dw_cx_phase, dw_cx_frames;
+
+// The toolgun's entry `xSpawn` laid before `p` and taken into `xHand` (emptied first): the prop's record now the hand's.
+void(entity p, float xHand, void() xSpawn, string xWhat) DW_CoexistTake =
+{
+    entity os = self;
+    self = p;
+    VRGiveEntWeapon(p, xHand, WID_FIST, 0, 0);
+    self = os;
+    DW_PickupTest_Make(p, "toolgun", xSpawn);
+    entity w = vr_grab_made;
+    VR_Test_Check(w != world && w.weapon == WID_LIGHTNING, sprintf("the toolgun's %s laid (weapon %g)", xWhat,
+        w != world ? w.weapon : -1));
+    if(w == world) { return; }
+    wpnthrow_handtouch_impl(xHand, w, p, VRGetEntWeaponPtr(p, xHand), VRGetEntWeaponFlagsPtr(p, xHand));
+    self = os;
+};
+
+// `xHand`'s weapon: the Crystal Lance (`xLance`) or AD's Plasma Gun, by its record (and its drawn model with `xModels`).
+void(entity p, float xHand, float xLance, float xModels, string xWhat) DW_CoexistCheck =
+{
+    entity r = VRGetEntWeaponInst(p, xHand);
+    float wid = VRGetEntWeapon(p, xHand);
+    float lance = r != world && r.wi_dwvar == DW_VAR_LANCE && !(r.wi_adup & ad_IT_UPGRADE_LG);
+    float plasma = r != world && r.wi_dwvar == 0 && (r.wi_adup & ad_IT_UPGRADE_LG);
+    VR_Test_Check(wid == WID_LIGHTNING && (xLance ? lance : plasma), sprintf("%s: the %s hand's weapon %g, variant %g, "
+        "upgrade %g (want the %s)", xWhat, xHand == cVR_OffHand ? "off" : "main", wid, r != world ? r.wi_dwvar : -1,
+        r != world ? r.wi_adup : -1, xLance ? "Crystal Lance" : "Plasma Gun"));
+    if(!xModels) { return; }
+    string m = xHand == cVR_OffHand ? p.weaponmodel2 : p.weaponmodel;
+    string want = xLance ? DW_VRModelOf(WID_LIGHTNING) : "progs/v_plasma.mdl#vr";
+    VR_Test_Check(m == want, sprintf("%s: the %s hand drawn with %s (want %s)", xWhat, xHand == cVR_OffHand ? "off" : "main",
+        m, want));
+};
+
+// One order's takes (A: the Lance first, in the main hand; B: the Plasma Gun first, in the main hand), checked as taken;
+// the Plasma Gun's hand's weapon put in holster 0 and drawn back.
+void(entity p, float xLanceFirst) DW_CoexistRound =
+{
+    string ord = xLanceFirst ? "A" : "B";
+    float lanceHand = xLanceFirst ? cVR_MainHand : cVR_OffHand;
+    float plasmaHand = xLanceFirst ? cVR_OffHand : cVR_MainHand;
+    p.vr_owned_vars = 0;
+    if(xLanceFirst)
+    {
+        DW_CoexistTake(p, lanceHand, toolgun_dw_lance, "Crystal Lance");
+        DW_CoexistTake(p, plasmaHand, toolgun_upgrade_lg, "Plasma Gun");
+    }
+    else
+    {
+        DW_CoexistTake(p, plasmaHand, toolgun_upgrade_lg, "Plasma Gun");
+        DW_CoexistTake(p, lanceHand, toolgun_dw_lance, "Crystal Lance");
+    }
+    DW_CoexistCheck(p, lanceHand, TRUE, FALSE, sprintf("%s, both taken", ord));
+    DW_CoexistCheck(p, plasmaHand, FALSE, FALSE, sprintf("%s, both taken", ord));
+    VR_Test_Check(p.vr_owned_vars & 2, sprintf("%s: the Lance owned (bits %g)", ord, p.vr_owned_vars));
+    // The Plasma Gun into holster 0, the hand emptied, drawn back (WeaponInst_Owned on the draw: the Lance owned).
+    entity os = self;
+    self = p;
+    float hs = VR_FlatHolster_Hotspot(0);
+    entity rec = VRGetEntWeaponInst(p, plasmaHand);
+    setHolsterWeapon(hs, WID_LIGHTNING);
+    setHolsterWeaponFlags(hs, 0);
+    setHolsterWeaponModel(hs, WeaponIdToModel(WID_LIGHTNING, 0));
+    VRSetEntHolsterWeaponInst(p, hs, rec);
+    VRSetEntWeaponInst(p, plasmaHand, world);
+    VRGiveEntWeapon(p, plasmaHand, WID_FIST, 0, 0);
+    VRDrawHolsterWeapon(p, plasmaHand, hs);
+    self = os;
+    DW_CoexistCheck(p, plasmaHand, FALSE, FALSE, sprintf("%s, the Plasma Gun holstered and drawn", ord));
+};
+
+void() DW_CoexistTest_Think =
+{
+    entity p = VR_Player();
+    dw_cx_frames++;
+    if(dw_cx_frames < 4)
+    {
+        self.nextthink = time + 0.001; // (the next frame)
+        return;
+    }
+    float lanceFirst = dw_cx_phase == 0;
+    string ord = lanceFirst ? "A" : "B";
+    DW_CoexistCheck(p, lanceFirst ? cVR_MainHand : cVR_OffHand, TRUE, TRUE, sprintf("%s, 4 frames on", ord));
+    DW_CoexistCheck(p, lanceFirst ? cVR_OffHand : cVR_MainHand, FALSE, TRUE, sprintf("%s, 4 frames on", ord));
+    if(dw_cx_phase == 0)
+    {
+        dw_cx_phase = 1;
+        dw_cx_frames = 0;
+        DW_CoexistRound(p, FALSE);
+        self.nextthink = time + 0.001;
+        return;
+    }
+    entity os = self;
+    self = p;
+    VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
+    VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
+    self = os;
+    cvar_set("vr_holster_mode", ftos(self.cnt));
+    remove(self);
+    VR_Test_Verdict();
+};
+
+void(entity p) DW_CoexistTest =
+{
+    VR_Test_BeginFlags("dwcoexist", VR_TEST_LOUD);
+    if(!DW_Data() || !VR_Has("progs/v_plasma.mdl"))
+    {
+        VR_Test_Check(FALSE, sprintf("Dwell's data (%g) and AD's Plasma Gun model (%g) here", DW_Data(),
+            VR_Has("progs/v_plasma.mdl")));
+        VR_Test_Verdict();
+        return;
+    }
+    VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
+    p.ammo_cells = 100;
+    entity t = spawn();
+    t.cnt = cvar_hget(cvarh_vr_holster_mode);
+    cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
+    dw_cx_phase = 0;
+    dw_cx_frames = 0;
+    DW_CoexistRound(p, TRUE);
+    t.think = DW_CoexistTest_Think;
+    t.nextthink = time + 0.001;
+};
 #endif

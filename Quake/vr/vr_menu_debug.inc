@@ -2081,6 +2081,10 @@ za::Vector<Item> pageDebugTools()
             .help("vr_humlook_glowtest: the elite marker as last drawn, in the console: each elite's body and armour plates "
                   "glowing gold (and its plates the gold-trimmed skins), every ordinary armed humanoid's not (vr_elite_glow, "
                   "vr_elite_trim)."),
+        command("Check Dead Elites' Fade", "vr_humlook_fadetest")
+            .help("vr_humlook_fadetest: with three armed humanoids near (vr_scenario elite_marker), all made elite, one killed, "
+                  "one overkilled, one left alive: the dead ones' marker eases to nothing over vr_elite_death_fade, printed in "
+                  "the console every quarter second, the living one's unchanged."),
         header("Controller Bindings"),
         command("Controller Bindings Screen", "menu_bindsetup")
             .help("menu_bindsetup [model]: the Controller Bindings screen for the controller in use (or a model's: quest3, "
