@@ -2292,6 +2292,10 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     const bool flatPlayer = fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f;
     statsi[STAT_QVR_RELOADMODE] = vr_holster_mode.value != 0.f ? 0 : flatPlayer ? (vr_flat_reload.value != 0.f ? 2 : 0) : reloadModeBest();
     stat(STAT_QVR_FLATRELOAD, f.vr_flatrl);
+    if(fieldFloatOr(ent, f.vr_fdrl_step, 0.f) != 0.f)
+    {
+        statsf[STAT_QVR_FLATRELOAD] += static_cast<float>(FLATRELOAD_DUALPLAN); // (rsdual: the dual reload's plan on)
+    }
     stat(STAT_QVR_FLATGREN, f.vr_flatgren); // the quick grenade's phase and hand (vr_flatgrenade.cpp)
     stat(STAT_QVR_FLATUNLOADFULL, f.vr_flatrl_full); // the holster menu's UNLOAD greyed, that ammo full up (vr_flatholster.cpp)
     stat(STAT_QVR_POUCHKIND, f.vr_pouch_kind);

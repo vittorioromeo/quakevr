@@ -279,7 +279,8 @@ void PR_RunError (const char *error, ...)
 	q_vsnprintf (string, sizeof(string), error, argptr);
 	va_end (argptr);
 
-	PR_PrintStatement(qcvm->statements + qcvm->xstatement);
+	if (!qcvm->nobytecode) // QVR: (the built-in image has no statement to print: the C++'s xstatement is progs.dat's)
+		PR_PrintStatement(qcvm->statements + qcvm->xstatement);
 	PR_StackTrace();
 
 	Con_Printf("%s\n", string);

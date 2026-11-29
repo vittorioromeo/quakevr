@@ -2655,6 +2655,10 @@ vr_anim_smooth_rig|1|Graphics - Models and Effects|Swing Limbs|Advanced VR Optio
 vr_anim_smooth_rebuild|1|Graphics - Models and Effects|Rebuild From Skeleton|Advanced VR Options > Graphics > Models and Effects > Rebuild From Skeleton
 vr_rim_light|1|Graphics - Models and Effects|Rim Light|Advanced VR Options > Graphics > Models and Effects > Rim Light
 vr_rig_plain|1|Graphics - Models and Effects|Plain Own Models|Advanced VR Options > Graphics > Models and Effects > Plain Own Models
+vr_models_lean|1|Graphics - Models and Effects|Lean Monster Shading|Advanced VR Options > Graphics > Models and Effects > Lean Monster Shading
+vr_models_lean_flat|1|Graphics - Models and Effects|Lean Shading: Flat Lights|Advanced VR Options > Graphics > Models and Effects > Lean Shading: Flat Lights
+vr_agarmor_flat_lights|1|Graphics - Models and Effects|Monster Armour: Flat Lights|Advanced VR Options > Graphics > Models and Effects > Monster Armour: Flat Lights
+vr_alias_near_first|1|Graphics - Models and Effects|Near Models First|Advanced VR Options > Graphics > Models and Effects > Near Models First
 vr_viewmodel_minlight|1|Graphics - Models and Effects|Hands' Least Light|Advanced VR Options > Graphics > Models and Effects > Hands' Least Light
 vr_weapon_reflections|1|Graphics - Models and Effects|Weapon Reflections|Advanced VR Options > Graphics > Models and Effects > Weapon Reflections
 vr_weapon_reflections_strength|1|Graphics - Models and Effects|Reflection Strength|Advanced VR Options > Graphics > Models and Effects > Reflection Strength
@@ -4588,6 +4592,7 @@ vr_flat_grab_drag_lift|2|Tunables|Grab / Pull: Drag Lift|Advanced VR Options > D
 vr_flat_grab_drag_hertz|2|Tunables|Grab / Pull: Drag Stiffness|Advanced VR Options > Debug > Tunables > Grab / Pull: Drag Stiffness
 vr_flat_grab_drag_letgo|2|Tunables|Grab / Pull: Drag Let Go|Advanced VR Options > Debug > Tunables > Grab / Pull: Drag Let Go
 vr_flat_grab_push|2|Tunables|Grab / Pull: Push Held Props|Advanced VR Options > Debug > Tunables > Grab / Pull: Push Held Props
+vr_flat_grab_lay|2|Tunables|Grab / Pull: Hands on the Surface|Advanced VR Options > Debug > Tunables > Grab / Pull: Hands on the Surface
 vr_flat_grab_push_force|2|Tunables|Grab / Pull: Push Strength|Advanced VR Options > Debug > Tunables > Grab / Pull: Push Strength
 vr_flat_grab_push_mass|2|Tunables|Grab / Pull: Push Mass|Advanced VR Options > Debug > Tunables > Grab / Pull: Push Mass
 vr_flat_grab_push_angle|2|Tunables|Grab / Pull: Push Max Angle|Advanced VR Options > Debug > Tunables > Grab / Pull: Push Max Angle
@@ -5683,7 +5688,7 @@ vr_perf_record|2|Debug - Profiling and Memory|Perf Recorder|Advanced VR Options 
 vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Advanced VR Options > Debug > Profiling and Memory > World Models Pre-pass
 vr_alias_batch_posed|2|Debug - Profiling and Memory|Batch Posed Models|Advanced VR Options > Debug > Profiling and Memory > Batch Posed Models
 |2|Debug - Profiling and Memory|QuakeC as Built-in C++|Advanced VR Options > Debug > Profiling and Memory > QuakeC as Built-in C++
-|2|Debug - Profiling and Memory|QuakeC in the Interpreter (Default)|Advanced VR Options > Debug > Profiling and Memory > QuakeC in the Interpreter (Default)
+|2|Debug - Profiling and Memory|QuakeC in the Interpreter (Next Map)|Advanced VR Options > Debug > Profiling and Memory > QuakeC in the Interpreter (Next Map)
 |2|Debug - Profiling and Memory|Progs from the Built-in Image (Next Map)|Advanced VR Options > Debug > Profiling and Memory > Progs from the Built-in Image (Next Map)
 |2|Debug - Profiling and Memory|Add 3 Big Test Lights|Advanced VR Options > Debug > Profiling and Memory > Add 3 Big Test Lights
 |2|Debug - Profiling and Memory|Remove the Test Lights|Advanced VR Options > Debug > Profiling and Memory > Remove the Test Lights
@@ -5767,6 +5772,8 @@ sv_fte_hulltrace|2|Debug - Profiling and Memory|Hull Trace|Advanced VR Options >
 vr_gun_pieces_cache|2|Debug - Profiling and Memory|Gun Shapes on Disk|Advanced VR Options > Debug > Profiling and Memory > Gun Shapes on Disk
 |2|Debug - Profiling and Memory|Gun Shapes Stats|Advanced VR Options > Debug > Profiling and Memory > Gun Shapes Stats
 |2|Debug - Profiling and Memory|Game State Hash|Advanced VR Options > Debug > Profiling and Memory > Game State Hash
+|2|Debug - Profiling and Memory|Trace Game State Each Tick|Advanced VR Options > Debug > Profiling and Memory > Trace Game State Each Tick
+|2|Debug - Profiling and Memory|Stop Game State Trace|Advanced VR Options > Debug > Profiling and Memory > Stop Game State Trace
 |2|Debug - Profiling and Memory|Ragdolls Hash|Advanced VR Options > Debug > Profiling and Memory > Ragdolls Hash
 |2|Debug - Profiling and Memory|Server Random Seed|Advanced VR Options > Debug > Profiling and Memory > Server Random Seed
 |2|Debug - Profiling and Memory|Map Content Seed|Advanced VR Options > Debug > Profiling and Memory > Map Content Seed
@@ -5777,6 +5784,11 @@ vr_shadow_layered|2|Debug - Profiling and Memory|Layered Shadow Casters|Advanced
 |2|Debug - Profiling and Memory|Check Shadow Caster Set-up|Advanced VR Options > Debug > Profiling and Memory > Check Shadow Caster Set-up
 vr_alias_eye_cache|2|Debug - Profiling and Memory|Second Eye's Model Set-up|Advanced VR Options > Debug > Profiling and Memory > Second Eye's Model Set-up
 vr_wounds_budget|2|Debug - Profiling and Memory|Wound Painting Budget|Advanced VR Options > Debug > Profiling and Memory > Wound Painting Budget
+vr_wounds_splash_budget|2|Debug - Profiling and Memory|Blood Splash Budget|Advanced VR Options > Debug > Profiling and Memory > Blood Splash Budget
+vr_box3d_new_props_ms|2|Debug - Profiling and Memory|New Physics Bodies Budget|Advanced VR Options > Debug > Profiling and Memory > New Physics Bodies Budget
+vr_box3d_gib_bullets|2|Debug - Profiling and Memory|Fast Gibs Hit Other Props|Advanced VR Options > Debug > Profiling and Memory > Fast Gibs Hit Other Props
+vr_box3d_gib_sleep|2|Debug - Profiling and Memory|Gibs Come to Rest Under|Advanced VR Options > Debug > Profiling and Memory > Gibs Come to Rest Under
+vr_box3d_gibs_awake_max|2|Debug - Profiling and Memory|Gibs Awake Cap|Advanced VR Options > Debug > Profiling and Memory > Gibs Awake Cap
 vr_place_keep|2|Debug - Profiling and Memory|Keep Crates' and Rocks' Layouts|Advanced VR Options > Debug > Profiling and Memory > Keep Crates' and Rocks' Layouts
 |2|Debug - Profiling and Memory|Model Set-up Stats|Advanced VR Options > Debug > Profiling and Memory > Model Set-up Stats
 vr_alias_cull_posed|2|Debug - Profiling and Memory|Cull Posed Models|Advanced VR Options > Debug > Profiling and Memory > Cull Posed Models
@@ -5785,6 +5797,10 @@ vr_alias_prepass_own|2|Debug - Profiling and Memory|Own Models Pre-pass|Advanced
 vr_alias_prepass_body|2|Debug - Profiling and Memory|Body Pre-pass|Advanced VR Options > Debug > Profiling and Memory > Body Pre-pass
 vr_debug_head_pose|2|Debug - Profiling and Memory|Pose the Head (Unworn Tests)|Advanced VR Options > Debug > Profiling and Memory > Pose the Head (Unworn Tests)
 vr_debug_head_pitch|2|Debug - Profiling and Memory|Head Pitch|Advanced VR Options > Debug > Profiling and Memory > Head Pitch
+vr_debug_head_height|2|Debug - Profiling and Memory|Head Height|Advanced VR Options > Debug > Profiling and Memory > Head Height
+vr_debug_armour|2|Debug - Profiling and Memory|Armour's Cost (Mask)|Advanced VR Options > Debug > Profiling and Memory > Armour's Cost (Mask)
+|2|Debug - Profiling and Memory|Monsters Up Close|Advanced VR Options > Debug > Profiling and Memory > Monsters Up Close
+|2|Debug - Profiling and Memory|Monsters' Share of the Eyes|Advanced VR Options > Debug > Profiling and Memory > Monsters' Share of the Eyes
 vr_debug_hands_front|2|Debug - Profiling and Memory|Hands in Front (Unworn Tests)|Advanced VR Options > Debug > Profiling and Memory > Hands in Front (Unworn Tests)
 |2|Debug - Profiling and Memory|Lazy OIT Clear Stats|Advanced VR Options > Debug > Profiling and Memory > Lazy OIT Clear Stats
 |2|Debug - Profiling and Memory|Model Cull Stats|Advanced VR Options > Debug > Profiling and Memory > Model Cull Stats
@@ -5827,6 +5843,7 @@ host_fixedtick|2|Debug - Profiling and Memory|Fixed 72 Hz Server Tick|Advanced V
 vr_jobs_parallel|2|Debug - Profiling and Memory|Split Work Between Threads|Advanced VR Options > Debug > Profiling and Memory > Split Work Between Threads
 snd_mixasync|2|Debug - Profiling and Memory|Sound Mix on the Pool|Advanced VR Options > Debug > Profiling and Memory > Sound Mix on the Pool
 snd_mixasync_lead|2|Debug - Profiling and Memory|Sound Paint Left to the Pool|Advanced VR Options > Debug > Profiling and Memory > Sound Paint Left to the Pool
+snd_deferstarts|2|Debug - Profiling and Memory|Sounds Started After the Mix|Advanced VR Options > Debug > Profiling and Memory > Sounds Started After the Mix
 |2|Debug - Profiling and Memory|Sound Mix Stats|Advanced VR Options > Debug > Profiling and Memory > Sound Mix Stats
 |2|Debug - Profiling and Memory|Sounds Cut Off|Advanced VR Options > Debug > Profiling and Memory > Sounds Cut Off
 |2|Debug - Profiling and Memory|Log Sounds Cut Off|Advanced VR Options > Debug > Profiling and Memory > Log Sounds Cut Off
@@ -5851,6 +5868,7 @@ vr_box3d_mesh_ghosts|2|Debug - Profiling and Memory|Physics Mesh Ghost Handling|
 |2|Debug - Profiling and Memory|Armed Humanoids: Arm Pose Slots|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Arm Pose Slots
 vr_agarms_warm|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Warm Start|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Arms' Warm Start
 vr_agarms_fast|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Grip Slide Bisected|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Arms' Grip Slide Bisected
+vr_agarms_retarget|2|Debug - Profiling and Memory|Armed Humanoids: AD Crossbow Knight Arms Retargeted|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: AD Crossbow Knight Arms Retargeted
 vr_agpose_native|2|Debug - Profiling and Memory|Armed Humanoids: Pose in the Engine|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Pose in the Engine
 vr_qc_native_think|2|Debug - Profiling and Memory|Armed Humanoids: Quiet Weapon Checks in the Engine|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Quiet Weapon Checks in the Engine
 vr_qc_builtin_fast|2|Debug - Profiling and Memory|QuakeC's Busiest Builtins, Faster|Advanced VR Options > Debug > Profiling and Memory > QuakeC's Busiest Builtins, Faster
@@ -5944,6 +5962,7 @@ vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced V
 |2|Debug - Reports|Procedural Reload: Pose Print|Advanced VR Options > Debug > Reports > Procedural Reload: Pose Print
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced VR Options > Debug > Reports > Procedural Reload: Studio vs Game Strip
 |2|Debug - Reports|Reload Studio|Advanced VR Options > Debug > Reports > Reload Studio
+vr_imgui_idcheck|2|Debug - Reports|ImGui ID Check|Advanced VR Options > Debug > Reports > ImGui ID Check
 vr_flat_prl_lock|2|Debug - Reports|Procedural Reload: Lock Pose|Advanced VR Options > Debug > Reports > Procedural Reload: Lock Pose
 |2|Debug - Reports|Procedural Reload: Next Key|Advanced VR Options > Debug > Reports > Procedural Reload: Next Key
 |2|Debug - Reports|Procedural Reload: Previous Key|Advanced VR Options > Debug > Reports > Procedural Reload: Previous Key
@@ -6092,6 +6111,8 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced VR Opt
 |2|Debug - Reports|Splitscreen: Seat 2's Look|Advanced VR Options > Debug > Reports > Splitscreen: Seat 2's Look
 |2|Debug - Reports|Splitscreen: Seat 2 Same As Seat 1|Advanced VR Options > Debug > Reports > Splitscreen: Seat 2 Same As Seat 1
 |2|Debug - Reports|Splitscreen: Look Test|Advanced VR Options > Debug > Reports > Splitscreen: Look Test
+|2|Debug - Reports|Splitscreen: Feet on the Floor|Advanced VR Options > Debug > Reports > Splitscreen: Feet on the Floor
+|2|Debug - Reports|Splitscreen: Feet Test|Advanced VR Options > Debug > Reports > Splitscreen: Feet Test
 |2|Debug - Reports|Network: Drawn Near Me|Advanced VR Options > Debug > Reports > Network: Drawn Near Me
 |2|Debug - Reports|Network: Other Players' Gear|Advanced VR Options > Debug > Reports > Network: Other Players' Gear
 |2|Debug - Reports|Network: Holsters vs the Defaults|Advanced VR Options > Debug > Reports > Network: Holsters vs the Defaults

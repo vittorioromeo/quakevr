@@ -30,13 +30,26 @@ qboolean COM_SamePath (const char *a, const char *b) // QVR: also Cmd_Exec_f, vr
 	}
 }
 
+// A base dir's quakevr folder has Quake VR's game: its progs.dat (the interpreter build's, or an older install's), its
+// data folder's weapons.txt (every build ships it; the C++ build's game code is in the engine, no progs.dat), or a
+// pak0.pak (or PAK0.PAK). Not a folder with only a config and saves (Ironwail's Saved Games user dir).
+qboolean COM_HasVRGameData (const char *base) // QVR: also vr_gamedir.cpp
+{
+	char path[MAX_OSPATH];
+	if (Sys_FileType (va ("%s/quakevr/progs.dat", base)) == FS_ENT_FILE ||
+		Sys_FileType (va ("%s/quakevr/data/weapons.txt", base)) == FS_ENT_FILE)
+		return true;
+	q_snprintf (path, sizeof (path), "%s/quakevr/pak0.pak", base);
+	return Sys_MatchFileCase (path);
+}
+
 static void COM_AddExeBaseDir (void)
 {
 	int i;
 	const char *dir = host_parms->exedir;
 	if (COM_CheckParm ("-basedir") || !dir || !*dir)
 		return;
-	if (Sys_FileType (va ("%s/quakevr/progs.dat", dir)) != FS_ENT_FILE)
+	if (!COM_HasVRGameData (dir))
 		return;
 	for (i = 0; i < com_numbasedirs; i++)
 		if (COM_SamePath (com_basedirs[i], dir))
@@ -57,15 +70,6 @@ the Quest's), before the first other mod's ("-game quakevr -game <mod>": the mod
 dir with Quake VR's game data (a broken install): none added, and the player told (VR_NoteGameDataMissing).
 =================
 */
-static qboolean COM_HasVRGameData (const char *base)
-{
-	char path[MAX_OSPATH];
-	if (Sys_FileType (va ("%s/quakevr/progs.dat", base)) == FS_ENT_FILE)
-		return true;
-	q_snprintf (path, sizeof (path), "%s/quakevr/pak0.pak", base);
-	return Sys_MatchFileCase (path); // (or PAK0.PAK)
-}
-
 // Where "quakevr" goes in a list of game folders (the -game arguments in order; a game command's, the Mods menu's,
 // COM_WithVRGame): after the campaign folders leading it (id1, hipnotic, rogue, ad...), before the first other mod's.
 // -1: quakevr is in it already.

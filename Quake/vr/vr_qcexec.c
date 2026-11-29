@@ -382,6 +382,15 @@ static void QCExec_Fuse (qcvm_t *vm)
 static qboolean QCExec_Run (func_t fnum)
 {
 	const int mode = qcexec_force >= 0 ? qcexec_force : (int)vr_qcexec.value;
+	// the built-in image without bytecode (qcvm->nobytecode): only the C++ runs it, whatever vr_qcexec, the bench or
+	// the stats ask (they need vr_qc_builtin_progs 0 and a progs.dat)
+	if (qcvm->nobytecode)
+	{
+		if (VR_QCCpp_Run (fnum))
+			return true;
+		PR_RunError ("%s: no C++ for it, and the built-in progs has no bytecode (vr_qc_builtin_progs 0: progs.dat)",
+					 PR_GetString (qcvm->functions[fnum].s_name));
+	}
 	// vr_qc_cpp 1: the C++ QuakeC ran it (vr_qccpp.cpp); not while vr_qcexec_stats counts (the C++ has no opcodes
 	// to count: the stats loop below runs the same QuakeC, statement for statement, qc_cpp_compare.py)
 	if (qcexec_force < 0 && !(qcstats.on && qcvm == &sv.qcvm) && VR_QCCpp_Run (fnum))

@@ -465,12 +465,18 @@ void ImGuiTestEngineHook_ItemAdd(ImGuiContext*, ImGuiID id, const ImRect&, const
     c.label[0] = 0;
 }
 
-void ImGuiTestEngineHook_ItemInfo(ImGuiContext*, ImGuiID id, const char* label, ImGuiItemStatusFlags)
+void ImGuiTestEngineHook_ItemInfo(ImGuiContext*, ImGuiID id, const char* label, ImGuiItemStatusFlags flags)
 {
     // (an item's label, given after its ItemAdd)
     if(idc.running && idc.count > 0 && idc.items[idc.count - 1].id == id && label)
     {
         q_strlcpy(idc.items[idc.count - 1].label, label, sizeof(idc.items[0].label));
+    }
+    // (rsdual: vr_imgui_idcheck 2 opens every closed header and tree node, from the next frame, so the items under them are
+    // checked too: their open state kept where ImGui keeps it, the window's state storage by the node's ID.)
+    if(idc.running && vr_imgui_idcheck.value >= 2.f && (flags & ImGuiItemStatusFlags_Openable) && !(flags & ImGuiItemStatusFlags_Opened))
+    {
+        ImGui::GetStateStorage()->SetInt(id, 1);
     }
 }
 

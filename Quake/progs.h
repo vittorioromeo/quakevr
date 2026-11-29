@@ -210,6 +210,8 @@ typedef struct qcvm_s
 	dfunction_t		*functions;
 	dstatement_t	*statements;
 	dstatement_t	*qx_fused;	// QVR: statements with combined instructions (vr_qcexec_fuse; vr/vr_qcexec.c; malloc'd)
+	qboolean		nobytecode;	// QVR: the built-in progs image without the interpreter's statements (vr_qccpp.cpp): only
+								// the C++ QuakeC runs it; the statements left are vr_mdldequant's, renumbered
 	float			*globals;	/* same as pr_global_struct */
 	ddef_t			*fielddefs;	//yay reflection.
 

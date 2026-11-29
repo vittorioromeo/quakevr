@@ -86,7 +86,7 @@ constexpr float agc_VR_AGK_TUG_EASE = 0.25f;
     X(vr_agk_live) X(vr_ag_aimw) X(vr_ag_aimdir) X(vr_ag_aim) X(vr_agp_twist) X(vr_ag_kick_at) X(vr_agp_rl_at) \
     X(vr_ag_readyw) X(vr_agp_rdy) X(vr_agp_runw) X(vr_agk_tugt) X(vr_agk_tugw) X(vr_ag_tug_pl) X(vr_ag_strikes_l) \
     X(weaponflags) X(weaponinst) X(vr_ag_left) X(vr_agp_geo) X(vr_agp_muz) X(vr_agp_butt) X(vr_agp_sec) X(vr_ag_hk) \
-    X(vr_ag_hk_at) X(vr_ag_pfw) X(vr_ag_pup) X(wi_adup) X(vr_knockdown)
+    X(vr_ag_hk_at) X(vr_ag_pfw) X(vr_ag_pup) X(wi_adup) X(vr_knockdown) X(vr_ag_shieldw) X(vr_ag_shield_at) X(vr_ag_dazzle_hold)
 #define AGP_GLOBALS(X) \
     X(vr_agp_wr) X(vr_agp_v) X(vr_agp_fw) X(vr_agp_up) X(vr_agp_wo) X(vr_agp_flags) X(vr_agp_wl) X(vr_agp_vl) \
     X(vr_agp_f) X(vr_agp_r) X(vr_agp_quiet) X(vr_agp_events) X(vr_agk_rp) X(vr_agk_rr) X(vr_agk_lp) X(vr_agk_lr) X(vr_agk_er) \
@@ -100,12 +100,13 @@ constexpr float agc_VR_AGK_TUG_EASE = 0.25f;
     X(vr_agk_k_gp) X(vr_agk_k_gr) X(vr_agh_set) X(vr_agp_fwl) X(vr_agp_upl) X(vr_agpar_mw) X(vr_am_filled) \
     X(vr_am_kind) X(vr_am_anchor) X(vr_am_anchor_at) X(vr_am_sh_r) X(vr_am_sh_l) X(vr_am_arm) X(vr_am_grip_r) \
     X(vr_am_gun_fw) X(vr_am_fit_scale) X(vr_am_fit_shift) X(vr_am_hand) X(vr_am_gun_rear) X(vr_am_gun_muzzle) \
-    X(vr_am_gun_roll) X(vr_am_f_run) X(vr_ad_data) \
+    X(vr_am_gun_roll) X(vr_am_f_run) X(vr_ad_data) X(vr_am_eye) \
     \
    
 #define AGP_FUNCS(X) \
     X(VR_AGP_PoseQC) X(VR_AM_Row) X(VR_AGP_Geo) X(VR_AGP_Strike) X(VR_DRP_Frame) X(VR_AGPar_Pose) X(VR_AGPar_Meet) \
-    X(VR_AGP_Saw) X(VR_AGP_Demo) X(VR_AGP_CastLands) X(VR_AGP_ShoveLands) X(VR_AI_Origin) X(VR_AGP_Shield)
+    X(VR_AGP_Saw) X(VR_AGP_Demo) X(VR_AGP_CastLands) X(VR_AGP_ShoveLands) X(VR_AI_Origin) X(VR_AGP_Shield) \
+    X(VR_AG_ShieldPole)
 #define AGP_CVARS(X) \
     X(vr_agrunt_debug) X(vr_agrunt_freeze) X(vr_agrunt_tug_ik_stretch) X(vr_agrunt_upper) X(vr_agrunt_aim_twist) \
     X(vr_agrunt_take_bend) X(vr_agrunt_take_bend_kneel) X(vr_aglegs) X(vr_agarms_shoulder) X(vr_agrunt_second_reach) \
@@ -1665,6 +1666,164 @@ struct AgpCoverage
 };
 AgpCoverage agpCov; // (the server's VM: the main thread)
 
+// The dazzle shield's weapons kept out of its head (his words 2026-11-30; ROUND26.md "dazzle4"; the native pose's, after
+// QC's VR_AGP_Shield and the shoulders' reach): each weapon held while it shields (its line butt to muzzle, the weapon's
+// own vr_agp_butt / vr_agp_muz) kept vr_agrunt_dazzle_head (its kind's units: the grunt's, times its arm against the
+// grunt's 15.2) from its head's middle (vr_am_eye), by the least change: the gun hand's weapon slid away (its hand with
+// it), the shielding hand's weapon (two weapons) turned about its grip (the hand stays before its eyes). Eased with the
+// shield. `anchor`: the chest's anchor now (the hands' targets are from it by vr_agp_wr / _wl).
+constexpr float agShieldHand = 2.5f; // the weapon's length its hand holds (either side of its grip; the grunt's units; the
+                                     // shielding hand's weapon is held before its eyes on purpose)
+
+void agShieldClear(edict_t* g, edict_t* p, edict_t* pL, AgV anchor)
+{
+    const float sw = AF(g, vr_ag_shieldw);
+    if(sw <= 0.f || vr_agrunt_dazzle_head.value <= 0.f)
+    {
+        return;
+    }
+    const float w = agSmooth(agMin(1.f, sw));
+    agRow(AF(g, vr_ag_kind));
+    const float s = AG(vr_am_arm) / 15.2f;
+    const AgV head = AGV(vr_am_eye);
+    const float clearR = vr_agrunt_dazzle_head.value * s;
+    for(int side = 0; side < 2; side++)
+    {
+        edict_t* wpn = side == 0 ? p : pL;
+        if(!agHas(wpn) || (side == 1 && agAnd(AG(vr_agp_flags), agfLeftWpn) == 0.f))
+        {
+            continue;
+        }
+        const AgV grip = side == 0 ? anchor * AG(vr_agp_wr) + AGV(vr_agp_v) : anchor * AG(vr_agp_wl) + AGV(vr_agp_vl);
+        const AgV fw = agNormalize(agToLocal(side == 0 ? AGV(vr_agp_fw) : AGV(vr_agp_fwl)));
+        const AgV up = agNormalize(agToLocal(side == 0 ? AGV(vr_agp_up) : AGV(vr_agp_upl)));
+        const AgV lf = agCross(up, fw);
+        // (its drawn model's line and girth, held::drawnExtent (QC's disarm volumes'); else its butt and muzzle)
+        glm::vec3 back{0.f}, front{0.f};
+        float girth = 0.f;
+        if(!held::drawnExtent(wpn, back, front, girth))
+        {
+            const AgV muz = AFV(wpn, vr_agp_muz), butt = AFV(wpn, vr_agp_butt);
+            back = glm::vec3{butt.x, butt.y, butt.z};
+            front = glm::vec3{muz.x, muz.y, muz.z};
+            girth = 0.f;
+        }
+        const AgV a = grip + fw * back.x + lf * back.y + up * back.z;
+        const AgV b = grip + fw * front.x + lf * front.y + up * front.z;
+        const glm::vec3 ga{a.x, a.y, a.z}, gb{b.x, b.y, b.z}, gh{head.x, head.y, head.z};
+        const glm::vec3 axis = glm::length(gb - ga) > 1e-3f ? glm::normalize(gb - ga) : glm::vec3{1.f, 0.f, 0.f};
+        glm::vec3 c{0.f};
+        if(!geom::closestOnSegmentOutside(gh, ga, gb, glm::vec3{grip.x, grip.y, grip.z}, agShieldHand * s, c))
+        {
+            continue;
+        }
+        const float need = clearR + za::min(girth, 3.f * s) - glm::distance(c, gh);
+        if(need <= 0.f)
+        {
+            continue;
+        }
+        glm::vec3 out = c - gh;
+        out -= axis * glm::dot(out, axis);
+        // (through its middle: away to its gun hand's side, the right; the shielding one's to its left)
+        out = glm::length(out) > 1e-3f ? glm::normalize(out) : glm::vec3{0.f, side == 0 ? -1.f : 1.f, 0.f};
+        if(side == 0)
+        {
+            const glm::vec3 pv = out * (need * w);
+            const AgV push{pv.x, pv.y, pv.z};
+            AGSET(vr_agp_v, AGV(vr_agp_v) + push);
+            continue;
+        }
+        // (the shielding weapon turned about its grip: the point nearest its head moved out by `need`, at most 75 degrees)
+        const glm::vec3 gg{grip.x, grip.y, grip.z};
+        const float arm = glm::distance(c, gg);
+        if(arm < 0.5f)
+        {
+            continue;
+        }
+        const glm::vec3 cr = glm::cross(c - gg, out);
+        if(glm::length(cr) < 1e-4f)
+        {
+            continue;
+        }
+        const float ang = za::min(75.f * agToRad, need / arm) * w;
+        const glm::vec3 k = glm::normalize(cr);
+        const AgV kk{k.x, k.y, k.z};
+        const float co = agCos(ang), si = agSin(ang);
+        const auto turned = [&](AgV v) { return v * co + agCross(kk, v) * si + kk * (agDot(kk, v) * (1.f - co)); };
+        AGSET(vr_agp_fwl, agNormalize(agToWorld(turned(fw))));
+        AGSET(vr_agp_upl, agNormalize(agToWorld(turned(up))));
+    }
+}
+
+// The dazzle shield as the pose goes out (PF_agposesend, before it writes: every armed humanoid's pose, the engine's and
+// QuakeC's, the studios' frozen subjects too; ROUND26.md "dazzle4"). Not with vr_agpose_native 2 (it compares the port
+// with QuakeC's). `stretch`: the IK stretch the message carries (its kind's and the dazzle's own).
+// - Its hand's place is in its body (before its eyes, VR_AGP_Shield's vr_ag_shield_at), not on its chest's anchor: sent
+//   unanchored by the shield's share. Each client put it on the anchor its frames draw, a few units off between one
+//   weapon's frames and another's: the same pose looked different with each weapon, a sword's hand 5 units off a shotgun's.
+// - It reaches as far as its arm's IK stretch takes it: the pose held it within its unstretched reach (0.93 arm + 2.5
+//   from its shoulder), so the arm's IK never had a goal out of reach and the stretch (the Dazzle IK Stretch too) did nothing.
+// - The same reach and elbow whatever it holds: its arms' IK stretch while it shields its kind's Rifle class's (two weapons:
+//   Two Guns') plus its Dazzle IK Stretch, not its weapon's class's (a sword's x1.2 reached shorter than a shotgun's x1.3,
+//   the hand short of its place); its elbow's way the shield's (VR_AG_ShieldPole), not the shield's laid on the pose keys'
+//   left elbow (each class's keys had their own: a sword's forearm 2.7 units off a shotgun's).
+// - Its weapons out of its head (agShieldClear).
+// `stretch` (in: as the pose sent it; out: the shield's) and `body` (the body block sent: its poles) as the writer has them.
+void agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body)
+{
+    if(vr_agpose_native.value >= 2.f || !agpBound() || !agHas(g))
+    {
+        return;
+    }
+    const float sw = agSmooth(agMin(1.f, agMax(0.f, AF(g, vr_ag_shieldw))));
+    if(sw <= 0.f || g->v.health <= 0)
+    {
+        return;
+    }
+    const bool two = agHas(AFE(g, vr_ag_prop2));
+    const bool dual = two && (vr_agrunt_dazzle_dual.value != 0.f || AF(g, vr_ag_dazzle_hold) > 0.f); // VR_AG_ShieldDual
+    if((sendFl & static_cast<int>(agfLeft)) == 0 || (two && (!dual || (sendFl & static_cast<int>(agfLeftWpn)) == 0)))
+    {
+        return; // (not raised now: QC's VR_AGP_Shield left the off hand as it was)
+    }
+    agRow(AF(g, vr_ag_kind));
+    {
+        const int pk = static_cast<int>(agPoseKind(AF(g, vr_ag_kind)));
+        const bool melee = agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE;
+        const float ref = agpose::stretch(pk, two ? agpose::TwoGuns : agpose::Gun);
+        const float extra = za::clamp(dazzledata::used(static_cast<int>(AG(vr_am_kind)), two ? 1 : 0, melee).stretch, 0.f,
+            dazzledata::Tweak::stretchMost);
+        const float shieldSt = agMin(ref + extra, agMax(ref, agpose::stretchMost));
+        stretch = stretch + (shieldSt - stretch) * sw;
+    }
+    const AgV anchor = AGV(vr_am_anchor_at);
+    AgV at = agToLocal(AFV(g, vr_ag_shield_at) - agOrigin(g)); // (where VR_AGP_Shield sent it, before the reach clamp)
+    if(body)
+    {
+        // (its elbow's way: the shield's, not added to the keys' left pole; VR_AGP_Shield's vr_agp_shpole, the same)
+        agArgE(0, g);
+        agArgV(1, at);
+        agRun(agp.fn_VR_AG_ShieldPole, 2);
+        const AgV pole = agRetV() * (sw * agMin(1.f, agMax(0.f, vr_agrunt_dazzle_elbow.value)));
+        const AgV keys = AGV(vr_agp_ell) - pole; // (what the pose's keys or a strike had there)
+        AgV ell = keys * (1.f - sw) + pole;
+        if(agVlen(ell) > 1.f)
+        {
+            ell = agNormalize(ell);
+        }
+        AGSET(vr_agp_ell, ell);
+    }
+    const AgV sh = AGV(vr_am_sh_l);
+    const float most = (0.93f * AG(vr_am_arm) + 2.5f) * agMax(1.f, stretch);
+    if(agVlen(at - sh) > most)
+    {
+        at = sh + agNormalize(at - sh) * most;
+    }
+    AG(vr_agp_wl) = 1.f - sw;
+    AGSET(vr_agp_vl, at - anchor * (1.f - sw));
+    agShieldClear(g, p, pL, anchor);
+}
+
 // VR_AGP_Pose. False: left to QuakeC (nothing done).
 [[nodiscard]] bool agPose(edict_t* g, edict_t* p)
 {
@@ -1870,7 +2029,9 @@ AgpCoverage agpCov; // (the server's VM: the main thread)
             AG(vr_agp_flags) = agOr(agOr(keepFl, agfLeft), agfLeftWpn);
         }
     }
-    agCallGE(agp.fn_VR_AGP_Shield, g, p); // (dazzled by a flashlight: its off hand before its eyes; QC vr_armedgrunt_dazzle.qc)
+    // (dazzled by a flashlight: its off hand before its eyes; QC vr_armedgrunt_dazzle.qc; holding a melee weapon its kind's
+    // melee set: PF_agpose's hint; the engine's own on it in the writer, agShieldSend)
+    agCallGE(agp.fn_VR_AGP_Shield, g, p);
     const AgV bob = agRunBob(g);
     AGSET(vr_agp_v, AGV(vr_agp_v) + bob);
     AGSET(vr_agp_vl, AGV(vr_agp_vl) + bob * AG(vr_agp_wl));
@@ -2500,6 +2661,10 @@ void PF_agpose()
     edict_t* p = G_EDICT(OFS_PARM1);
     const int mode = static_cast<int>(vr_agpose_native.value);
     bool done = false;
+    // (the dazzle shield's set for this pose, the engine's or QuakeC's: a melee weapon its kind's melee set, dazzletweak;
+    // ROUND26.md "dazzle4"; PF_agposesend puts it back. Its right weapon a melee one: its pose class Melee, Melee2, Pole,
+    // Saw or Two Melee, agkClass, as the Dazzle Studio picks the set it edits)
+    dazzledata::setMeleeHint(agHas(g) && agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE);
     if(mode > 0 && agpBound())
     {
         done = mode >= 2 ? agpCompare(g, p) : agPose(g, p);

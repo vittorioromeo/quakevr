@@ -520,15 +520,16 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_alias_prepass_world),
         row(opt::vr_alias_batch_posed),
         command("QuakeC as Built-in C++", "vr_qc_cpp 1;vr_qc_cpp_info")
-            .help("vr_qc_cpp 1: every server QuakeC call runs as the C++ FTEQCC wrote from the same QuakeC (an engine built "
-                  "with QvrQcCpp=1; docs/vr-port/QC_TO_CPP.md): the same results, faster. Ignored, with a console note, "
-                  "when the engine lacks it or progs.dat is not the one it came from."),
-        command("QuakeC in the Interpreter (Default)", "vr_qc_cpp 0;vr_qc_cpp_info")
-            .help("vr_qc_cpp 0: QuakeC runs in the interpreter (progs.dat), the default."),
+            .help("vr_qc_cpp 1 (the default): every server QuakeC call runs as the C++ FTEQCC wrote from the same QuakeC "
+                  "(the engine's default build, QvrQcCpp=1; docs/vr-port/QC_TO_CPP.md). Ignored, with a console note, "
+                  "when the engine lacks it or the progs loaded is not the one it came from (a mod's own)."),
+        command("QuakeC in the Interpreter (Next Map)", "vr_qc_cpp 0;vr_qc_cpp_info")
+            .help("vr_qc_cpp 0: QuakeC runs in the interpreter, from progs.dat (a development tree's: releases ship none). "
+                  "The built-in image has no bytecode, so the C++ keeps running until the next map load reads the file."),
         command("Progs from the Built-in Image (Next Map)", "vr_qc_builtin_progs 1;vr_qc_cpp_info")
-            .help("vr_qc_builtin_progs 1: from the next map load the server's progs comes from the engine itself (the "
-                  "image of progs.dat built in with QvrQcCpp=1; QC_TO_CPP.md section 6, step 2), not from the file. 0 "
-                  "(the default) reads progs.dat."),
+            .help("vr_qc_builtin_progs 1 (the default in the C++ build): the server's progs comes from the engine itself "
+                  "(the tables of progs.dat built in; QC_TO_CPP.md section 6, step 2), no progs.dat read. 0 reads "
+                  "progs.dat from the next map load."),
         command("Add 3 Big Test Lights", "vr_test_dlights 3")
             .help("vr_test_dlights 3: three lasting dynamic lights as big as an explosion's (radius 350), in a row 160 units "
                   "ahead: the cost of big lights on a still scene (vr_test_dlights <count> <radius> <distance>; 0 removes "
@@ -1226,6 +1227,7 @@ za::Vector<Item> pageDebugReports()
             .help("vr_reloadstudio: the procedural reloads' keyframes in an ImGui window over play (flat screen): pick a gun, "
                   "play, pause, step or scrub its keys, edit each key's times, ease, the gun's tilt, the free hand's offset and "
                   "turn (sliders or the gizmo on the hand), Save to quakevr/data/reloads.txt."),
+        row(opt::vr_imgui_idcheck),
         row(opt::vr_flat_prl_lock),
         command("Procedural Reload: Next Key", "vr_flat_prl_lock_next")
             .help("vr_flat_prl_lock_next: holds the procedural reload at its next keyframe's pose (Lock Pose; from off, the first)."),
