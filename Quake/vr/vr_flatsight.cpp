@@ -2021,6 +2021,11 @@ void frame()
             st().lookHand = st().helping;
             st().lookT = za::max(st().lookT, back);
         }
+        // (reloadstudio6: the first key's let-go, lookLeave: never more after it than the key left, so nothing comes back.)
+        if(const float leave = st().lookHand >= 0 ? flatprocreload::lookLeave(st().lookHand) : -1.f; leave >= 0.f)
+        {
+            st().lookT = za::min(st().lookT, leave);
+        }
     }
     st().stanceT = za::clamp(st().stanceT + (st().stanceWanted ? 1.f : -1.f) * ease(stanceEase, dt), 0.f, 1.f);
     // The ironsight's travel is spent at a steady rate, so it is over in the cvar's own seconds; 0 asks for the whole
@@ -2542,13 +2547,32 @@ float drawnShare(int h)
 
 float lookShare(int h)
 {
-    return flatplay::active() && h == st().lookHand ? geom::smooth01(st().lookT) : 0.f;
+    if(!flatplay::active())
+    {
+        return 0.f;
+    }
+    // (reloadstudio6: a procedural reload's first key takes the look off in step with it, the lock alike.)
+    if(const float leave = h >= 0 ? flatprocreload::lookLeave(h) : -1.f; leave >= 0.f)
+    {
+        return geom::smooth01(leave);
+    }
+    return h == st().lookHand ? geom::smooth01(st().lookT) : 0.f;
 }
 
 bool lookTakes(int h)
 {
     // (Not lookWanted itself: a frame late, still off from the trip's reach as the return starts.)
     return flatplay::active() && h >= 0 && h == st().helping && st().stanceGun && !st().lookFar && !st().carryToGrip;
+}
+
+float lookRaw(int h)
+{
+    return flatplay::active() && h >= 0 && h == st().lookHand ? za::clamp(st().lookT, 0.f, 1.f) : 0.f;
+}
+
+float lookWould(int h)
+{
+    return lookTakes(h) ? za::clamp(st().lookTarget, 0.f, 1.f) : 0.f;
 }
 
 bool pinTakes(int h)

@@ -52,6 +52,11 @@ void attachDrawn(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot
 // body's side. So the look goes on in step with the key (flatsight frame) while the key holds the hand where it set off
 // (lookHolds): drawn, straight from there onto the hotspot.
 [[nodiscard]] float returnShare(int h);
+// reloadstudio6 (rs5 open (a)): the stance's look a two-handed gun's free hand `h` keeps on its first key (0..1, before its
+// ease; -1 none): a real trip's first key takes it off in step with the key, from where it was as the trip started (before,
+// it eased off at gripEase on its own: the super shotgun's hand 44 degrees off midway through its present key); the lock on
+// key 1 shows the same (the look the stance would have, settled, times 1 - t). flatsight::lookShare goes by it.
+[[nodiscard]] float lookLeave(int h);
 // The gun in hand `h` posed by a procedural reload (a trip's or the lock's): flat play's open pose of a broken-open super
 // shotgun or a swung-out revolver (vr_flatreload.cpp openFrame) eases out for it, the keys' tilt alone, as the studio shows.
 [[nodiscard]] bool posesGun(int h);

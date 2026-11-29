@@ -110,6 +110,7 @@ struct Trip
     float prevT{0.f}, prevGt{0.f};
     float startOpen{0.f};        // reloadstudio5: the gun's open pose share (before its ease) taken over at the trip's start
     bool firstKey{false};        // reloadstudio5: the key playing is the trip's first (the grip's let-go goes with it)
+    float lookFrom{0.f};         // reloadstudio6: the stance's look on the free hand as the trip started (lookLeave)
     float attachFrom{0.f};       // reloadstudio5: the drawn free hand's share on the drawn gun at the key's start (attachAt)
     Offsets from;                // the key's start
     Offsets last;                // the hands as applied last
@@ -1458,6 +1459,9 @@ void frame(bool on)
             t.free = 1 - upHand;
             t.hadItem = false;
             t.key = -1;
+            // reloadstudio6: the look on the free hand now (a long gun's stance: the hand on its hotspot), taken off in step with
+            // the first key (lookLeave), as the studio's lock shows it.
+            t.lookFrom = flatsight::lookRaw(t.free);
             const int first = reloadsys::firstKey(*nr, false, [&](Cond c) { return condMet(c, t.gun); });
             if(first >= 0)
             {
@@ -1832,6 +1836,18 @@ float returnShare(int h)
     return !lk().on && ps().trip.on && ps().trip.ending && h == ps().trip.free && freesForGrip(h) ? za::clamp(ps().trip.t, 0.f, 1.f) : -1.f;
 }
 
+float lookLeave(int h)
+{
+    if(lk().on)
+    {
+        // (The lock's gun is held one-handed: the look the stance would have on the hand, settled, as the trip's start has it.)
+        const float from = h == lk().free && lk().key == 0 ? flatsight::lookWould(h) : 0.f;
+        return from > 0.f ? from * (1.f - za::clamp(lk().t, 0.f, 1.f)) : -1.f;
+    }
+    const Trip& t = ps().trip;
+    return t.on && !t.ending && t.firstKey && h == t.free && t.lookFrom > 0.f ? t.lookFrom * (1.f - za::clamp(t.t, 0.f, 1.f)) : -1.f;
+}
+
 bool busy(int h)
 {
     return (ps().trip.on && h == ps().trip.free) || (lk().on && h == lk().free);
@@ -1972,7 +1988,8 @@ bool poseSample(PoseSample& out)
         p.viewPitch = cl.viewangles[PITCH];
         p.bodyOffView = geom::wrap180(hs.bodyYaw - cl.viewangles[YAW]);
     }
-    p.onGrip = flatsight::lookShare(f) > 0.001f || flatsight::pinShare(f) > 0.001f || twohand::transition(g) > 0.001f;
+    // (reloadstudio6: the first key's let-go of the look is the keys', lookLeave: compared, the lock shows it too.)
+    p.onGrip = (flatsight::lookShare(f) > 0.001f && lookLeave(f) < 0.f) || flatsight::pinShare(f) > 0.001f || twohand::transition(g) > 0.001f;
     p.palmMove = d.palmMove;
     p.palmTurn = d.palmTurn;
     p.wraps = d.wrapsWeapon ? 2 : d.wraps ? 1 : 0;
