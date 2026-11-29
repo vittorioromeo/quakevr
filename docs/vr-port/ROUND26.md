@@ -9140,6 +9140,44 @@ His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus
   re-wrap at 320 wide and back): 31/0 in VR and flatscreen (`-flatscreenmode`), ends on its verdict line.
 - **Open**: a Debug menu entry for `con_view test` (left out: menu pages are other workers' this round); the laser on
   the drop-down console in VR (vr_menuui.cpp's pointer drives only the menus).
+## armseams2: the glove's leather all the way up the cuff; no edge by the thumb on bare wrists (branch agent/armseams2, 2026-11-30)
+
+His words 2026-11-30 (screenshots kit review/armseams/his2_*.png): the gloves' crocodile-like relief stopped at the
+wrist (the wrist part plain); bare hands: "near the wrist ... close to where the thumb attaches ... a small edge".
+- **Gloves: the cuff painted with the hand's own leather.** make_glove_paint.py now also writes
+  `progs/vrbody_cuff_glove.png` / `_glove_height.png` (256 x 103: the body skin's own grid over the cuff's rows only,
+  u 0..0.5, v from the cuff's first row to the skin block's edge). Each texel is painted from its place on the bare arm
+  (athletic build; the lip is the same for every build) taken into the hand's rig space (the forearm's ring axes, as
+  make_vrbody.py hand_ring fits the lip), with the very functions that paint the hand's palm (grain, palm_marks): where
+  the lip lies over the hand both show the same leather, crease for crease (scratch/armseams2_cuffcmp.py: cuff texel
+  against the hand's nearest, |height| 1.2 of 255 against 5.3 for unrelated leather, |rgb| 5.6 against 10.3), and it
+  runs on unbroken to the cuff's hem. No scratches on the hand's wrist (under the lip and 0.4 past it) or the cuff.
+  Engine: vr_render.cpp loads the cuff layer (GloveLayers.cuff, freed and re-read with the hand's at each map and on
+  vr_gloves_reload; its relief's normals at the body skin's 1.5 texels a mm), binds it for the body (VR_AliasGlovePaint),
+  and Glove.w's 4s for a cuff are now 1 grain only, 2 painted, 3 painted with relief (render::cuffPaintFlags). The shader
+  maps the cuff's rows onto the layer (gloveUV/gloveDx/gloveDy, used by the paint and GloveBump), and the wrist's shared
+  look (seamFlat) no longer flattens the leather's paint, wear or relief (only the bare skin's look): both sides carry
+  the same pattern. Every glove style (full, fingerless; retro blocks read on the layer's texels); vr_glove_paint 0 keeps
+  the plain grain on both.
+- **Bare wrist by the thumb: two causes, both fixed.** (1) Texture: the hand faded out of the shared wrist look along
+  its palm loft's rows only (u < 0.68), but the thumb's island has its own rows; its base ring is behind the wrist and
+  folded onto the wrist's line (QVR_ALIAS_VS_HANDFOLD), so the thumb's cone comes out of the palm just past the lip with
+  its full painted detail and relief next to the palm's flat look: a jagged edge. The hand now fades by its rest pose's
+  x (in_stump.xyz carries the hand's bind position when it has no stump; SkinTint.w -(1 + the fade's length),
+  SkinTintRange.w its start; make_vrbody.py writes handSeamX0/X1 = the wrist + HAND_LIP + HAND_SEAM_IN/OUT), every
+  island alike. (2) Geometry: the lip was fitted (hand_slice) to the unfolded hand, but the hand is drawn folded, which
+  narrows the thumb's base: at the lip's end the lip stood up to 0.09 hand units (~1.2 mm) proud of the hand round the
+  thumb side (scratch/armseams2_fold.py: 2.60 against 2.51 at 30 degrees from the thumb). hand_slice now folds the hand
+  as the engine does (HAND_FOLD_BEHIND 0.2); the four vrbody*_bare.md5mesh rewritten (only the lip's thumb-side
+  vertices move; anims, .mdl, skins and the wrist's semi-axes unchanged; scratch/armseams2_bare_meshes.py writes just
+  those, recorded in generated.json as make_vrbody.py's).
+- Left as it is (open): the hand's own low-poly facets (its palm loft has rings 2.0 and 2.7 hand units apart) shade
+  with visible creases, at the wrist too, in close views (vr_normalmaps 0 the same: geometry, not the relief); the
+  folded thumb's cone meets the palm at an angle just past the lip, a crease in the hand's own shape. A partial fold of
+  the thumb's base (its offset halved instead of zeroed) would soften it, at the cost of re-checking the wrist bends
+  for poke-through: not done.
+Review: scratch/armseams2_gloves.png and armseams2_bare.png (each: the head's view, from above the right wrist, from
+inside the right arm; vr_retrolight 0 so its texel dither does not hide the seams), armseams2_glovezoom.png.
 
 ## crouchads: crouched on the sights, the support arm hangs down again, upright untouched (branch agent/crouchads, 2026-11-30)
 
