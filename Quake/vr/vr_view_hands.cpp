@@ -5558,7 +5558,8 @@ void drawHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool mir
 
 void setupGhostHands(const hands::State& s)
 {
-    const int mode = static_cast<int>(vr_ghost_hands.value);
+    // (Flat play: no real controller for a ghost to show, its hands posed by the game: none drawn. optfix, OPTIONS_AUDIT.md)
+    const int mode = flatplay::active() ? 0 : static_cast<int>(vr_ghost_hands.value);
     const float m2u = units::metresToUnits();
     for(int hand = 0; hand < 2; hand++)
     {
