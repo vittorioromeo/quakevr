@@ -3035,8 +3035,8 @@ QVR_TUNABLE(vr_elite_steady, "1.75") // ... this much harder to make an active r
 QVR_TUNABLE(vr_elite_spawn_chance, "0.15") // with Elites in Hard and Nightmare (vr_elite_spawn): each armed humanoid the map spawns an elite with this chance
 QVR_TUNABLE(vr_elite_arena_wave, "4") // the Survival Arena's waves from this one on may send elites (0: never)
 QVR_TUNABLE(vr_elite_arena_chance, "0.2") // ... each armed humanoid in them an elite with this chance
-QVR_TUNABLE(vr_elite_pulse, "0.3") // the elite dye's pulse: its dark gold glows this far towards bright gold and back, brighter by as much (0: steady)
-QVR_TUNABLE(vr_elite_pulse_hz, "0.6") // ... this many times a second
+QVR_TUNABLE(vr_elite_pulse, "0.5") // the elite dye's pulse: its dark gold glows this far towards bright gold and back, brighter by as much (0: steady)
+QVR_TUNABLE(vr_elite_pulse_hz, "3") // ... this many times a second
 // Armed ones firing as ragdolls (vr_agrunt_ragfire, a prototype; QC vr_armedgrunt_ragfire.qc; docs/vr-port/RAGFIRE.md).
 QVR_TUNABLE(vr_agrunt_ragfire_cone, "35") // degrees: it fires only while its gun points within this of its target (from the muzzle)
 QVR_TUNABLE(vr_agrunt_ragfire_steer, "10") // degrees: its shot turned from the gun's drawn line towards its target by at most this (the gun itself is aimed by its arm and wrist: vr_agrunt_ragfire_wrist)
@@ -3059,17 +3059,17 @@ QVR_TUNABLE(vr_raggoals_gun_gravity, "0.35") // 0..1: the gun goal's share of th
 QVR_TUNABLE(vr_raggoals_gun_motor, "0.6") // 0..1: the gun goal's joints' motors driven along its path and towards their targets at this share; 0 they brake (speed 0, the springs alone pull: the old drives' arm). The torso's and head's are driven fully
 QVR_TUNABLE(vr_raggoals_overlap, "0") // test aid (test 239): 1 adds overlapping goals (a lower-priority head goal looking away, an equal-priority torso goal turned away); they must not drive
 QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength turning to look at its target while it aims lying (0..1, within their ranges; ragfire3); 0 none
-QVR_TUNABLE(vr_elite_glow, "0.55") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)
+QVR_TUNABLE(vr_elite_glow, "0.45") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)
 QVR_TUNABLE(vr_elite_trim, "1") // an elite's armour plates drawn with a gold trim round their edges (make_agarmor.py's elite skins; the faces keep the tier's colour). 0: the tier's own trim
-QVR_TUNABLE(vr_elite_glow_fill, "0.12") // ... and this share of it over the whole body facing you, not its armour's plates (0: the outline alone)
+QVR_TUNABLE(vr_elite_glow_fill, "0.1") // ... and this share of it over the whole body facing you, not its armour's plates (0: the outline alone)
 QVR_TUNABLE(vr_elite_glow_on, "1") // the elite marker on (0: off, its strength kept)
 QVR_TUNABLE(vr_elite_glow_r, "1") // ... its colour: red,
 QVR_TUNABLE(vr_elite_glow_g, "0.72") // ... green,
 QVR_TUNABLE(vr_elite_glow_b, "0.25") // ... blue (gold)
-QVR_TUNABLE(vr_elite_glow_width, "1") // ... its rim's width: 1 as made (fresnel squared), wider over 1, a thinner outline under (0.25 .. 4)
-QVR_TUNABLE(vr_elite_glow_light_adapt, "0.7") // ... weaker in the dark: 0 as strong in any light, 1 fully by the light the elite is lit with (the light the model is drawn in, its dynamic lights too)
-QVR_TUNABLE(vr_elite_glow_light_ref, "0.6") // ... the light (1: a lightmap's full 128) from which the marker is at full strength; darker, weaker by its share
-QVR_TUNABLE(vr_elite_glow_light_floor, "0.3") // ... but never under this share of its strength (still read in the dark)
+QVR_TUNABLE(vr_elite_glow_width, "0.25") // ... its rim's width: 1 as made (fresnel squared), wider over 1, a thinner outline under (0.25 .. 4)
+QVR_TUNABLE(vr_elite_glow_light_adapt, "0.8") // ... weaker in the dark: 0 as strong in any light, 1 fully by the light the elite is lit with (the light the model is drawn in, its dynamic lights too)
+QVR_TUNABLE(vr_elite_glow_light_ref, "0.5") // ... the light (1: a lightmap's full 128) from which the marker is at full strength; darker, weaker by its share
+QVR_TUNABLE(vr_elite_glow_light_floor, "0.2") // ... but never under this share of its strength (still read in the dark)
 // HUD and Menus > Player Markers
 QVR_TUNABLE(vr_coop_markers_size, "1") // the player markers' size (vr_coop_markers): their text and arrows times this
 QVR_TUNABLE(vr_coop_markers_vr_cone, "28") // in a headset: degrees off the head's forward a player counts as in view; the edge arrows stand this far out
