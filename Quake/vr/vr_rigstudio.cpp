@@ -7,6 +7,7 @@
 #include "vr_agarmor.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_agpose.hpp"
+#include "vr_attach.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include "vr_engine.hpp"
@@ -18,6 +19,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_rigseq.hpp"
 #include "vr_weaponstudio.hpp"
+#include "vr_weapons.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_view.hpp"
 #include "vr_worldtext.hpp"
@@ -73,6 +75,7 @@ namespace
 {
 
 using geom::deg;
+constexpr float dazzleLivePeriod = 3.f; // s: the Dazzle Shield's Live rise and fall (the Dazzle Studio's)
 constexpr float stageAhead = 160.f; // units: the subject this far ahead of the start
 
 // The model's frame groups (made with its geometry).
@@ -387,6 +390,41 @@ void makeSubject()
     Con_Printf("rigstudio: %s spawned (entity %d)\n", st.choice.spawn, st.subject);
 }
 
+// The subject's bayonet (Subject > Bayonet, the Dazzle Studio's tick moved here; dazzlerig): on its one gun when asked
+// and one fits it (weapons.txt att1_ok, as QC VR_AGR_MaybeBayonet's), taken off when asked off (a spawn's chance bayonet
+// too), else as it spawned. Kept each frame (its weapon is made a few frames after it).
+void keepBayonet(edict_t* subject)
+{
+    const progs::FieldOffsets& f = progs::fields();
+    if(st.choice.bayonet == 0 || f.vr_ag_prop < 0 || f.weaponinst < 0 || f.wi_attach < 0)
+    {
+        return;
+    }
+    edict_t* p = PROG_TO_EDICT(progs::fieldInt(subject, f.vr_ag_prop));
+    const bool two = f.vr_ag_prop2 >= 0 && progs::fieldInt(subject, f.vr_ag_prop2) != 0;
+    if(!progs::fieldInt(subject, f.vr_ag_prop) || p == sv.qcvm.edicts || two || !progs::fieldInt(p, f.weaponinst))
+    {
+        return;
+    }
+    edict_t* rec = PROG_TO_EDICT(progs::fieldInt(p, f.weaponinst));
+    const bool fits = attach::mount(weapons::slotForName(PR_GetString(p->v.model)), attach::Bayonet).fits;
+    float& on = progs::fieldFloat(rec, f.wi_attach);
+    if(st.choice.bayonet == 1 && fits)
+    {
+        on = static_cast<float>(attach::Bayonet);
+    }
+    else if(st.choice.bayonet == 2 && on == static_cast<float>(attach::Bayonet))
+    {
+        on = 0.f;
+    }
+}
+
+// The Dazzle Shield picked in the Pose Studio Data window (or the Pose Keys tool's pose): the subject shields its eyes.
+bool dazzleShown()
+{
+    return st.open && (st.showPoseData || st.tool == Tool::PoseKeys) && st.pdPose == agpose::Dazzle;
+}
+
 // The subject held still where it stands (its AI frozen: vr_agrunt_freeze; any other monster's thinking stopped).
 void holdSubject(edict_t* e)
 {
@@ -399,6 +437,24 @@ void holdSubject(edict_t* e)
     }
     e->v.takedamage = 0.f;
     tellAim(e);
+    // The Dazzle Shield picked (the Pose Studio Data window or the Pose Keys tool): the subject held shielding its eyes
+    // (QC's .vr_ag_dazzle_hold: at full, or Live: rising and falling, over and over); else not
+    float hold = 0.f;
+    if(dazzleShown())
+    {
+        hold = 1.f;
+        if(st.dazzleLive)
+        {
+            const double t = sv.qcvm.time / static_cast<double>(dazzleLivePeriod);
+            const float ph = static_cast<float>(t - static_cast<double>(static_cast<long long>(t)));
+            hold = za::max(0.001f, 1.f - za::abs(2.f * ph - 1.f));
+        }
+    }
+    if(progs::fields().vr_ag_dazzle_hold >= 0)
+    {
+        progs::setFieldFloat(e, progs::fields().vr_ag_dazzle_hold, hold);
+    }
+    keepBayonet(e);
 }
 
 // The model to edit: the subject's (its data from the files, or empty).
@@ -3964,6 +4020,12 @@ bool qcHold(int ent, int kind, int klass, glm::vec3& out)
         }
         sw.heldPhase = phase;
         out = glm::vec3{static_cast<float>(pose), static_cast<float>(phase), static_cast<float>(sw.count)};
+        if(pose == agpose::Dazzle)
+        {
+            // (the Dazzle Shield: QC never holds it; the shield is the subject's .vr_ag_dazzle_hold, holdSubject; Subject
+            // Aims: its gun at the aim target as a dazzled enemy firing holds it)
+            out = glm::vec3{st.aim.on ? static_cast<float>(agpose::Aim) : -1.f, 0.f, 0.f};
+        }
         return true;
     }
     out = glm::vec3{st.aim.on ? static_cast<float>(agpose::Aim) : -1.f, 0.f, 0.f};

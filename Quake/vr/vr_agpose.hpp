@@ -87,6 +87,16 @@ enum Pose : int
     Run = VR_AGK_RUN,   // on top of the stance, running (mid-stride)
     Pickup = VR_AGK_PICKUP, // taking a weapon up from the floor (its lowest frame)
     Cast = VR_AGK_CAST,     // the death knight's fireball volley: his off hand out, its palm at you (a stance key)
+    // The flashlight dazzle's shield (2026-11-30, dazzlerig; ROUND26.md "dazzlerig"; was the Dazzle Studio's dazzle.txt):
+    // a stance key (phase 0: the hold, laid on by the shield's share as it rises and falls) per kind and dazzle class
+    // (dazzleClass: the classes held alike share one key). Its parts are changes laid on the procedural shield (QC
+    // VR_AGP_Shield, through the engine's dazzletweak), its body's space: RPos the gun hand moved away, RTurn the gun
+    // hand turned about its grip (aimed, only its roll about the aim line shows), LPos the shielding hand moved, LTurn
+    // the shielding hand turned (one weapon its bare hand at the wrist, two the left weapon in it), ElbowL added to the
+    // shielding elbow's way, DazzleExtra's x the shielding forearm's twist (degrees) and y the shield's extra IK
+    // stretch (0 .. dazzleStretchMost, on top of its kind and class's). The runtime layers stay procedural on top: the
+    // body-space anchor, the gun aimed at its target, the head clearance (vr_builtins_agpose.inc agShieldSend).
+    Dazzle = VR_AGK_DAZZLE,
     Jab = VR_AGK_JAB,
     Cross = VR_AGK_CROSS,
     Hook = VR_AGK_HOOK, // (the right's; a left hook mirrors it)
@@ -136,6 +146,19 @@ enum Part : int
     NumParts
 };
 inline constexpr int numOldParts = 7; // (the parts before 2026-10-27: every text and row has these; the rest may be missing)
+
+// The Dazzle Shield key's twist and extra stretch (its GripPos part: a shield has no off-hand grip on a gun).
+inline constexpr int DazzleExtra = GripPos;
+inline constexpr float dazzleStretchMost = 0.5f; // (the shield's extra IK stretch's most; the sum at most stretchMost)
+// The class whose Dazzle Shield key class `klass` uses (dazzle6's gun classes: the classes held alike share one): the
+// rifle, the pistol, the heavy guns (the launcher's: launchers, sprayers, the laser cannon, the Widowmaker), a melee
+// weapon in one hand (Melee's: Melee, Melee2, Saw, Pole), the fists, two guns, two melee weapons.
+[[nodiscard]] constexpr int dazzleClass(int klass)
+{
+    return klass == VR_AGK_SPRAYER || klass == VR_AGK_LASERCANNON || klass == VR_AGK_WIDOWMAKER ? VR_AGK_LAUNCHER
+           : klass == VR_AGK_MELEE2 || klass == VR_AGK_SAW || klass == VR_AGK_POLE           ? VR_AGK_MELEE
+                                                                                             : klass;
+}
 
 // A key's off hand (its OffHand part's x): which hold the off hand takes while this key decides it (QC VR_AGK_Keys: the
 // Pickup's when set, else Aim's while aimed, else Run's when set while running, else Carry's).
