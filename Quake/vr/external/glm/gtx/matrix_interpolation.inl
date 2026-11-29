@@ -2,7 +2,6 @@
 
 #include "../ext/scalar_constants.hpp"
 
-#include <limits>
 
 namespace glm
 {
@@ -10,7 +9,7 @@ namespace glm
 	GLM_FUNC_QUALIFIER void axisAngle(mat<4, 4, T, Q> const& m, vec<3, T, Q>& axis, T& angle)
 	{
 		T const epsilon =
-		    std::numeric_limits<T>::epsilon() * static_cast<T>(1e2);
+		    glm::qstd::numeric_limits<T>::epsilon() * static_cast<T>(1e2);
 
         bool const nearSymmetrical =
             abs(m[1][0] - m[0][1]) < epsilon &&

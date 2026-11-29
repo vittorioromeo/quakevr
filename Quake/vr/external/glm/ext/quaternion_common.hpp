@@ -26,7 +26,6 @@
 #include "../common.hpp"
 #include "../trigonometric.hpp"
 #include "../exponential.hpp"
-#include <limits>
 
 #if GLM_MESSAGES == GLM_ENABLE && !defined(GLM_EXT_INCLUDED)
 #	pragma message("GLM: GLM_EXT_quaternion_common extension included")
