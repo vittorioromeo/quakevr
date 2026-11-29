@@ -2273,20 +2273,29 @@ void qvr::menu::quickMenuTest_f()
         check(tutorial && hub && advanced && !old, "Play Tutorial, Go to Hub, Advanced Options (none of the old names)");
         const char* console = menuui::toolShownLabel("console");
         check((console != nullptr) == vr, vr ? "the corner's Console in the headset" : "no corner Console on a flat screen");
-        // Each corner button that opens a page is named as the page's title.
-        const struct
+        // Each corner button is named as the menu row that opens the same: the main menu's for VR Settings, Advanced
+        // Options, Play Custom Map (Levels) and Download Maps (the Map Library); Graphics' Relighting row; Search's page.
+        const auto mainRow = [](const char* label) {
+            for(int i = 0; i < 64; i++)
+            {
+                if(const char* row = M_Main_ShownRow(i); row && label && !strcmp(row, label))
+                {
+                    return true;
+                }
+            }
+            return false;
+        };
+        for(const char* tool : {"settings", "advanced", "levels", "maps"})
         {
-            const char* tool;
-            const char* title;
-        } named[] = {{"search", "Search"}, {"settings", pages[pageIndex(pageMain)].title},
-            {"advanced", pages[pageIndex(pageAdvanced)].title}, {"maps", "Map Library"},
-            {"relighting", pages[pageIndex(pageGraphicsRelighting)].title}};
-        for(const auto& n : named)
-        {
-            const char* label = menuui::toolShownLabel(n.tool);
-            Con_Printf("%s: corner button %s \"%s\", its page \"%s\"\n", name, n.tool, label ? label : "(not shown)", n.title);
-            check(label && !strcmp(label, n.title), va("the corner's %s named as its page", n.tool));
+            const char* label = menuui::toolShownLabel(tool);
+            Con_Printf("%s: corner button %s \"%s\"\n", name, tool, label ? label : "(not shown)");
+            check(mainRow(label), va("the corner's %s named as its main menu row", tool));
         }
+        const char* relighting = menuui::toolShownLabel("relighting");
+        check(relighting && !strcmp(va("Graphics - %s", relighting), pages[pageIndex(pageGraphicsRelighting)].title),
+            "the corner's Relighting named as Graphics' row (its page's title less \"Graphics - \")");
+        const char* search = menuui::toolShownLabel("search");
+        check(search && !strcmp(search, pages[pageIndex(pageSearch)].title), "the corner's Search named as its page");
         Cbuf_AddText("menu_vr\nwait\nvr_menu_quick_test page\n");
         return;
     }

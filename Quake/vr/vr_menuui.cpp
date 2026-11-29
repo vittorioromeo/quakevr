@@ -597,8 +597,8 @@ void appendStrip(za::Vector<gfx::Vertex>& v, const glm::vec3& a, const glm::vec3
 // A column at the panel's top left, over every menu: "Back to game" (closes the menu, which reopens where it was),
 // "Quicksave" and "Quickload" (the same quick slot as the keyboard bindings), "Main Menu" (Quake's main menu),
 // "Search" and "Console" (Quake's console with a keyboard: commands typed in the headset), "VR Settings" (the VR
-// Settings page), "Advanced Options" (the Advanced Options page), "Levels" (Ironwail's level list), "Map Library",
-// "Relighting" (Graphics > Relighting) and, at Menu Detail: Developer, "Toolgun", "Save Default" (the settings changed
+// Settings page), "Advanced Options" (the Advanced Options page), "Play Custom Map" (Ironwail's level list), "Download
+// Maps" (the Map Library), "Relighting" (Graphics > Relighting) and, at Menu Detail: Developer, "Toolgun", "Save Default" (the settings changed
 // from their defaults written for review, a second press confirming: vr_propose_defaults.hpp) and "Checklist" (the
 // playtest checklist, its open items counted on it; vr_checklist.hpp), from any page. The laser clicks them; the sticks reach them too (focus): a click of either stick
 // on any menu, or on a VR page up from its first setting (down from its last).
@@ -622,10 +622,12 @@ enum Tool
     ToolCount
 };
 
-// (The checklist's count after its label: "Checklist 99" at most, as wide as "Back to game": "Save Default" too.)
+// Each named as the menu row that opens the same (his words 2026-11-30): the main menu's VR Settings, Advanced Options,
+// Play Custom Map and Download Maps, Graphics' Relighting, Debug's Checklist. (The checklist's count after its label:
+// "Checklist 99" at most; the column as wide as the widest, "Advanced Options".)
 constexpr const char* toolLabels[ToolCount]{"Back to game", "Quicksave", "Quickload", "Main Menu", "Search", "Console",
-    "VR Settings", "Advanced Options", "Levels", "Map Library", "Relighting", "New Panel", "Toolgun", "Save Default",
-    "Checklist 99"};
+    "VR Settings", "Advanced Options", "Play Custom Map", "Download Maps", "Relighting", "New Panel", "Toolgun",
+    "Save Default", "Checklist 99"};
 
 // Their names for the tests' commands (vr_mock_laser, vr_mock_mouse).
 constexpr const char* toolNames[ToolCount]{"back", "quicksave", "quickload", "main", "search", "console", "settings",
