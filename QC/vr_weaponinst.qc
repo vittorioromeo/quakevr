@@ -333,6 +333,71 @@ void(entity e, float xHolster, entity xInst) VRSetEntHolsterWeaponInst =
     bprint(sprintf("`VRSetEntHolsterWeaponInst`: invalid holster ID: %g\n", xHolster));
 };
 
+// Records that are not (embedbay; his 2026-11-29 quicksave: a nailgun with a dagger on it, the dagger not drawn, its blows a
+// gun's). An armed grunt's own gun stowed behind its flare gun (vr_armedgrunt.qc .vr_ag_main_inst) had its record freed by
+// the engine's sweep, which didn't count that reference; the edict was taken again by what spawned next (a toolgun
+// dagger's spawner, weapon_dagger), and the gun dropped later had that entity for its record: no id (wi_uid 0), so its
+// attachment went to no client (drawn by id), while the QC fields (wi_clip, wi_attach, wi_attach_inst) worked on the
+// spawner. The sweep counts that reference now (vr_server.cpp sweepWeaponInsts); a load repairs what an older save kept.
+float wi_repaired; // (the tests: references repaired)
+
+// `r` as a record: itself if it is one (or world), else a record made for the weapon (its magazine, attachment, its dagger's
+// record, upgrades, variant, heat moved over from the entity it pointed at, which keeps none of them).
+entity(entity r, string xWhat) WeaponInst_Fixed =
+{
+    if(r == world || r.classname == "weapon_inst")
+    {
+        return r;
+    }
+    entity n = WeaponInst_New(r.wi_clip);
+    n.wi_adup = r.wi_adup;
+    n.wi_dwvar = r.wi_dwvar;
+    n.wi_attach = r.wi_attach;
+    n.wi_attach_inst = r.wi_attach_inst.classname == "weapon_inst" ? r.wi_attach_inst : world;
+    n.wi_heat = r.wi_heat;
+    n.wi_heat_at = r.wi_heat_at;
+    n.wi_hot_end = r.wi_hot_end;
+    dprint(sprintf("weapon record repaired: %s referred to a %s (clip %g, attachment %g): now weapon #%g\n", xWhat,
+        r.classname == string_null ? "freed edict" : r.classname, r.wi_clip, r.wi_attach, n.wi_uid));
+    r.wi_clip = 0;
+    r.wi_adup = 0;
+    r.wi_dwvar = 0;
+    r.wi_attach = 0;
+    r.wi_attach_inst = world;
+    r.wi_heat = 0;
+    r.wi_heat_at = 0;
+    r.wi_hot_end = 0;
+    wi_repaired++;
+    return n;
+};
+
+// Every weapon reference made a record again (OnLoadGame): the hands', the holsters', the props' (.weaponinst), a gun's
+// dagger (.wi_attach_inst: one not a record forgotten, a fresh dagger comes off).
+void() WeaponInst_RepairAll =
+{
+    for(entity e = nextent(world); e; e = nextent(e))
+    {
+        if(e.classname == "weapon_inst")
+        {
+            if(e.wi_attach_inst != world && e.wi_attach_inst.classname != "weapon_inst")
+            {
+                dprint(sprintf("weapon record repaired: weapon #%g's dagger was a %s\n", e.wi_uid, e.wi_attach_inst.classname));
+                e.wi_attach_inst = world;
+                wi_repaired++;
+            }
+            continue;
+        }
+        e.weaponinst = WeaponInst_Fixed(e.weaponinst, "a main hand or a prop");
+        e.weaponinst2 = WeaponInst_Fixed(e.weaponinst2, "an off hand");
+        e.holsterweaponinst0 = WeaponInst_Fixed(e.holsterweaponinst0, "a holster");
+        e.holsterweaponinst1 = WeaponInst_Fixed(e.holsterweaponinst1, "a holster");
+        e.holsterweaponinst2 = WeaponInst_Fixed(e.holsterweaponinst2, "a holster");
+        e.holsterweaponinst3 = WeaponInst_Fixed(e.holsterweaponinst3, "a holster");
+        e.holsterweaponinst4 = WeaponInst_Fixed(e.holsterweaponinst4, "a holster");
+        e.holsterweaponinst5 = WeaponInst_Fixed(e.holsterweaponinst5, "a holster");
+    }
+};
+
 // A record for a weapon `xWid` of `p` (a player's: his owned variant on it; else as it is) that has none: magazine `xClip`.
 entity(entity p, entity xInst, float xWid, float xClip) WeaponInst_Ensure =
 {
