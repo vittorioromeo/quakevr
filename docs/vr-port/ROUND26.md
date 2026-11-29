@@ -7426,6 +7426,19 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+
+## seatlocal: "the local player" per seat in splitscreen (branch agent/seatlocal, 2026-11-29)
+
+His splitscreen items 1, 3, 4, 6 (and 7: "fix them systematically"). One class: code meaning "the local player" read one
+thing for every seat. Fixed: the parry's knock on the hands (`vr_view.cpp`, now `seat::Part::HandImpact`), the buzzes due
+(`vr_input.cpp`, `Part::Haptics`), each pad's rumble from the sounds its own seat hears best (snd_dma.c `channel_t::seat`,
+snd_mix.c `S_SeatShares` / `S_SeatLevels` / `S_GetSeatFreqLevels`, in_sdl.c), the slide read as entity 1's for every seat
+(`vr_flatmove.cpp slide::state(1)` -> `slide::state(cl.viewentity)`: the slide FOV bonus, view, pose, sounds). Item 3 not
+reproduced headless (the real draw shows seats 2-4's own body and hands with their masks). Guard: qvr_checks seat_state's
+local-player review (`Misc/quakevr/seat_local_reviewed.txt`, 57 verdicts; the one mix's levels read only in snd_mix.c).
+Test: `Misc/quakevr/seat_local_test.sh` (`vr_seat_local_test 2|3|4 sound`, Quake/vr/vr_seatlocal.cpp), the seat matrix.
+Open: seat 1's speed FOV eases to x1.011 while seat 2 sprints in place (seat 1 still; source not found). Details:
+SPLITSCREEN.md section 40.
 ## thrusttune: the bayonet thrust a per-kind Bayonet Thrust pose in the Rig Studio, its timing tunable, a loop to watch it (branch agent/thrusttune, 2026-11-29)
 
 His words (fb1127n/words_1129c.md, flat item 2): the armed humanoids' bayonet thrust "is a good start, but it needs
@@ -7527,3 +7540,49 @@ the current IK offers"); change the subject's wielded weapon (poses that suit on
   of it. New QC `VR_DazzleStudio_Held` (its test).
 - **Open**: `vr_agrunt_test 232` is 19/4 with the shipped dazzle.txt (his promoted tweaks move the hands from where the
   test expects them; 23/0 with an empty dazzle file, so not this branch's): the test should run on zero tweaks.
+## qcprep: tonight's QuakeC -> C++ conversion prepared, nothing converted (branch agent/qcprep, 2026-11-29)
+
+His words (2026-11-29): a complete QuakeC removal and C++ conversion overnight; prepare as much as possible while he
+keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's runbook" has every command.
+- **Driver** `Misc/quakevr/qc_convert/qc_convert.py <agent> gen|build|compare|smoke|suite <chunk>|verdict|fast`:
+  FTEQCC -cppout with the vcxproj's flags (raw copy in build/qccpp_raw), the readable passes, the test registry, the
+  QVR_QC_CPP=1 build, qc_cpp_compare, a 41-case smoke subset and the run_baseline chunks in both modes, compared case
+  by case into scratch/qc_convert/verdict.txt. Each stage one call.
+- **Readable pass, step 1.1** `qc_passes.py <dir> --passes flow`: loops (for/continue/break), if/else/else if from the
+  generator's labels and gotos; 24,794 functions, 933 jumps left as gotos; QCPP_COUNT kept (profile totals exact). 3 s.
+  Built clean (/W3 /WX); qc_cpp_compare e1m1, hip1m1, saveload 3/0 with it, the profile totals equal. `nocount`
+  (step 1.5) written, not built. Steps 1.2-1.4 and 1.6 not written: they need value-based macros, so the generator.
+- **Built-in progs image, step 2**: `qc_image.py` writes progs.dat's bytes as build/qccpp/qc_image.cpp (vcxproj
+  QvrQcCppImage, QvrQcCpp builds only); `vr_qc_builtin_progs 1` (QVR_QC_BUILTIN_PROGS=1; Debug > Profiling "Progs from
+  the Built-in Image") makes PR_LoadProgs (pr_edict.c, VR_QCCpp_BuiltinProgs in vr_qccpp.cpp) load the server's
+  progs for the quakevr game from it; same bytes, same CRC; vr_qc_cpp_info says which. `qc_cpp_compare.py --builtin`:
+  e1m1, bots_dm4 equal; saveload equal on a rerun (the first run differed in stl_light alone after the load, the
+  known client light-reading flake of qc2cpp3).
+- **Test registry, step 4** `test_registry.py <tree>`: 766 numbered tests, 62 dispatchers, 192/192 *_test.qc mapped to
+  their generated files, 47 impulse tests, 0 missing; writes qc_tests.inc (not yet read by the engine).
+- **Switch, steps 3/5** `qc_switch.py <tree> [--apply]`: 824 files to Quake/game/<qc path>.cpp, QC/ + QuakeC.cmake +
+  fteqcc.json + progs.dat parked (moved, removals staged with git add -A: nothing deleted), 23 edits listed by file and
+  line (vcxproj, CMake, Android, flatpak, tarball, release scripts, qvr_checks, fgdgen, tests_for).
+- **The fixed-frame leak with maxplayers > 1**: not found. `qc_cpp_compare --control bots_dm4 combat_48` 2/2 equal at
+  full priority; qc2cpp4's differences were in low-impact runs. Reading the frame loop: the server's ticks, realtime
+  and the mock's pose times all step by the fixed 1/72 s; left to check: the low-impact mode (CPU count: Box3D
+  threads), the bots' hand speeds from pose-clock floats.
+- qc_cpp_compare.py: `--no-profile`, `--builtin`.
+## questnext2: next on his Quest for a standalone test session; the Android build fixed after the split merge (branch agent/questnext2, 2026-11-29)
+
+- **Android build broken on next since the split merge:** client.h's `#define cls (cl_seat->cstatic)` rewrote jni.h's
+  `jclass cls` parameters (5 OpenXR backend files failed). Fix: jni.h first on Android in the VR PCH (`vr_pch.hpp`) and in
+  `vr_backend_openxr_internal.hpp` (the no-PCH build). PC unaffected (`__ANDROID__` only).
+- **Installed** (Quest 3, release key, `install -r` over 40242eafb's beta6 release APK 9261565a): next 29ee0e66e + the fix
+  ("29ee0e6+dirty" in its version line), 1.2.0-beta6, version code 1020006 (VERSION unchanged, so the same code; install -r
+  accepts it), check_apk 29/0. Release QuakeC (`QVR_QC_RELEASE=1`, progs ff29a2f0). Data synced the questinst way
+  (`q2_sync.py`: 81 files, 27 missing + 54 changed, each changed file backed up first; re-plan 0). Rollback APK:
+  qfov `scratch/q2_installed_before.apk`; replaced data: `scratch/q2_data_backup/`.
+- **Checks:** hub launch (`-noconfigwrite -unattended`): vrstart's first frame 10.8 s after a 27 s first start (54 new
+  shader programs compiled once); `+map e1m1`: first frame 6.1 s; no errors. His 450 saves/configs (39 saves) md5-equal
+  to the backup after the autosaves the launches rewrote (7) were put back; vr_bindings.cfg is the shipped new one.
+- **Perf** (unworn, questframe's hip1m1 fight, 69 woken and re-woken each block, defaults, 6 blocks of 432, test progs
+  pushed for the run, release progs put back): late 1.36% (questframe 1.39%), over budget 2.99% (3.70), busy med/p90/p99
+  10.39/11.84/19.12 (10.70/12.55/18.60), period p90 16.33 (17.08), GPU med 5.09 (6.38), ev_qc p99 10.50 (11.37): the
+  same or slightly better. prox_close not used. Left on the headset: `quakevr/q2.cfg`, the perf CSV in `files/export/`.
+- His test list: kit `scratch/questnext2_testlist.md`.

@@ -2446,7 +2446,9 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 
 	PR_ClearProgs(qcvm);	//just in case.
 
-	qcvm->progs = (dprograms_t *)COM_LoadHunkFile (filename, NULL);
+	qcvm->progs = (dprograms_t *)VR_QCCpp_BuiltinProgs (filename, &com_filesize); // QVR: the built-in image (vr_qc_builtin_progs)
+	if (!qcvm->progs)
+		qcvm->progs = (dprograms_t *)COM_LoadHunkFile (filename, NULL);
 	if (!qcvm->progs)
 		return false;
 	Con_DPrintf ("Programs occupy %" SDL_PRIs64 "K.\n", com_filesize/1024);

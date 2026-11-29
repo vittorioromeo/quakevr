@@ -58,6 +58,10 @@ Flat-screen: empty the super shotgun (both barrels) and reload: the gun goes fro
 Flat-screen: in the Reload Studio, lock the revolver's carry and insert keys with a full cylinder: the slugs should go into the first two chambers (shown emptied), turned as in a real reload of an empty revolver. {test:flat_proc_reload}
 Flat-screen or VR: watch the bayonet grunt's thrust loop at its dummy (Slow Motion on): the gun drawn back low with its muzzle up and the shoulder taken back, then driven out at the dummy with a lunge and the body leaning in, settling a little before it comes back; does it read as a bayonet thrust? {test:agrunt_thrustloop}
 Flat-screen or VR: open the Rig Studio on a rifle grunt, Pose Keys, pose Bayonet Thrust: move the Draw Back, Extension and Follow-through keys, play it with Loop and a low Speed, then Loop in the World: the looping grunt thrusts as you posed it, and a change to Debug > Tunables > Combat > Armed Grunts > Bayonet Thrust (Draw Back Time, Lunge Step) shows on the next thrust. {test:agrunt_thrustloop}
+Flat-screen: two players, both with fists out: Player 1 parries a blow; only Player 1's fists wobble, Player 2's stay still (and the other way round). {test:split_coop}
+Flat-screen: two players with two pads: Player 1 gets hit; only Player 1's pad rumbles (his own pain), Player 2's pad stays quiet unless he gets hit himself. {test:split_coop}
+Flat-screen: two players: Player 1 slides or sprints fast; only his view widens. Then Player 2 slides or sprints: only Player 2's view widens. {test:split_coop}
+Flat-screen: two players: Player 2 gets hit by a monster or by Player 1; looking down in Player 2's tile, his own arms and body show the wounds (tell me if they don't, with what hit him). {test:split_coop}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
