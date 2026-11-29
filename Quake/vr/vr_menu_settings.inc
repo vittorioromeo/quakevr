@@ -899,7 +899,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         // (optfix: Gun Distortion is gone: it moved Quake's gun model, never drawn with Quake VR's hands)
         classic("OPT_VIEWBOB").flatOnly().help("The view bobs as you walk and rolls as you strafe."),
         classic("OPT_RECOIL").flatOnly().help("Firing kicks the view up: off, at once (Quake's) or smoothed."),
-        // (flatscale: Desktop Render Scale, Ironwail's r_scale, is gone: Scaling's Render Scale with Upscaling Nearest)
+        // (flatscale: Desktop Render Scale is gone: Scaling's Render Scale, with Upscaling Nearest for its pixelated look)
     };
 }
 

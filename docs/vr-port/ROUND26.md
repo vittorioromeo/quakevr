@@ -9527,7 +9527,7 @@ Follows "elite2", "elite3", "elitefix".
   extended; default 1) and brings it to the window with `vr_flat_upscale` (0 Bilinear, 1 FSR (default), 2 NIS,
   3 Nearest (pixelated)) and `vr_flat_upscale_sharpness` (0.5). The HUD (visor, crosshair, 2D) and menus stay at the
   window's size. Above 1 the window's scene targets (scene, OIT, resolved) are made larger (glframebufs_t's new
-  scene_width/height/scale_factor; the composite stays the window's) and the view is downsampled bilinearly. The
+  scene_width, scene_height, scene_factor; the composite stays the window's) and the view is downsampled bilinearly. The
   headset's Upscaling (`vr_upscale`) got Nearest (pixelated) too.
 - **Menu (his "one row set for both modes"):** Options > Display and Graphics > Scaling's Render Scale, Upscaling and
   Sharpening are `byMode` rows (the headset's cvars in a headset session, the vr_flat_ ones otherwise). Desktop Render

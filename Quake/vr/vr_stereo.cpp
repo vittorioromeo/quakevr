@@ -1048,7 +1048,7 @@ void renderPortal(const ViewSize& size, int depth)
     if(!target.fbo) { GL_GenFramebuffersFunc(1, &target.fbo); GL_LabelNewFramebuffer(target.fbo, "portal view array"); }
     framebufs = target.scene.fb;
     // (the window's own scale, vr_flat_render_scale's, times the gate's: never above its targets' size, nor so small a
-    // view has no pixels: at most the old r_scale's ceiling, a 240-line view)
+    // view has no pixels: a 240-line view at the least)
     r_refdef.scale = za::clamp(savedView.scale * static_cast<float>(portals::scaleAt(depth)), 1.f,
         za::max(4.f, static_cast<float>(vid.height) / 240.f));
     const int layer = portals::layer(depth);
