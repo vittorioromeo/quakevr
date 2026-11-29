@@ -2249,7 +2249,10 @@
     ">
       <QvrListed>true</QvrListed>
       <CompileAs>CompileAsCpp</CompileAs>
-      <AdditionalOptions>/clang:-std=c++23 -Wno-overriding-option -Wno-unused-command-line-argument /clang:-ffp-contract=off %(AdditionalOptions)</AdditionalOptions>
+      <!-- /clang:-gline-tables-only: the game code's debug info is file/line only (stack traces, breakpoints by line and
+           line stepping work; no local variables or types in the debugger there): ~20% faster compiles
+           (docs/vr-port/BUILD_SPEED.md, "Line tables only for the game code"). Overrides the /Z7 above (the last -g wins). -->
+      <AdditionalOptions>/clang:-std=c++23 -Wno-overriding-option -Wno-unused-command-line-argument /clang:-ffp-contract=off /clang:-gline-tables-only %(AdditionalOptions)</AdditionalOptions>
       <LanguageStandard_C></LanguageStandard_C>
       <AdditionalIncludeDirectories>..\..\Quake\game;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>$(QvrGameDefs)%(PreprocessorDefinitions)</PreprocessorDefinitions>

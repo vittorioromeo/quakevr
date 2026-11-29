@@ -9829,3 +9829,11 @@ time, no progs.dat. Details, the file map and the release flavour: QC_TO_CPP.md 
   spawnflag_consts.txt): the same quakevr.fgd byte for byte. tests_for.py re-pointed. Kit build.sh: the QC compile only
   for a tree that still has QC/progs.src.
 - **Results** (QC_TO_CPP.md section 10): the whole suite before/after, 325 cases each: 313 the same, 12 differing, all flaky by the 3-run rule (reload_worldparts 2/3, the rest 3/3). After the regeneration and the merge: 0 warnings; old saves load; saveload_test 30/0, reload 116/0, vr_ad_test 231 18/0, dwell_weapons_test 15/0 (226 dwcoexist 20/0), test_numbers 0 problems, the same quakevr.fgd. Release flavour: built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour. Android development build: built. Linux/flatpak: not built here.
+
+## gamedebug: line-tables-only debug info for Quake/game (branch agent/gamedebug, 2026-11-30)
+
+His words: "Please drop the debug info for 20% faster compile time." The Game items in `Windows/VisualStudio/quakevr.props`
+get `/clang:-gline-tables-only`; nothing else changed (engine, libraries unchanged; the CMake/Makefile/Android builds
+have no -g for the game code). pdb check: game functions keep line info, 0 locals. Wall-time A/B was too noisy under
+load to show a figure (BUILD_SPEED.md, "Line tables only for the game code"): re-measure when idle. Cost: no local
+variables when debugging game code.
