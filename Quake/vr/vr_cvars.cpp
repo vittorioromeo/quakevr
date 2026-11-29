@@ -484,7 +484,10 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // gone, one Run/Walk row for both modes: such a config runs (cl_alwaysrun 1) at 200, QuakeSpasm's. Angle Limits is gone:
 // a narrower cl_minpitch/cl_maxpitch (Classic's 70 up, 80 down) becomes flat play's Look Up/Down Limit, the pitch cvars
 // back to the full 90.
-constexpr int configVersion = 226;
+// 227 (flatscale, OPTIONS_AUDIT.md): Ironwail's r_scale (the window's 3D view at 1/N, pixelated) is gone: the window's
+// own render scale draws it. A config's r_scale N (2 and up) becomes vr_flat_render_scale 1/N (0.25 at least) with
+// the Nearest upscaling, the same look.
+constexpr int configVersion = 227;
 // 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
 // executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
 za::String retiredStruggleClasses;
@@ -492,6 +495,9 @@ bool retiredStruggleSeen = false;
 // 203: Gun Model Pitch (vr_gunmodelpitch, retired 2026-11-02) moved into Hand Pitch: its line's value in the config just
 // executed (VR_RetiredCvar keeps it; its default 7 when there is none).
 float retiredGunModelPitch = weapons::gunModelPitchBase;
+// 227: r_scale (Ironwail's, removed by flatscale): its line's value in the config just executed (VR_RetiredCvar keeps
+// it; 0 when there is none).
+float retiredRScale = 0.f; // seat-shared: the config's line, read by the migration
 // 221: the worn pack's one fit: its config lines' values (VR_RetiredCvar keeps them), each kind's slider, what the death knight adds.
 struct RetiredPackFit
 {
@@ -1081,6 +1087,17 @@ void migrateConfig()
             Con_DPrintf("VR: Angle Limits: flat Look Up/Down Limit %g/%g\n", vr_flat_pitch_up.value, vr_flat_pitch_down.value);
         }
     }
+    if(from < 227)
+    {
+        const int n = static_cast<int>(retiredRScale);
+        if(n >= 2)
+        {
+            Cvar_SetValueQuick(&vr_flat_render_scale, za::max(1.f / static_cast<float>(n), 0.25f));
+            Cvar_SetValueQuick(&vr_flat_upscale, 3.f); // Nearest (pixelated): r_scale's look
+            Con_DPrintf("VR: r_scale %d: now vr_flat_render_scale %g with Nearest upscaling\n", n, vr_flat_render_scale.value);
+        }
+    }
+    retiredRScale = 0.f;
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }
 
@@ -1329,6 +1346,7 @@ void registerCvars()
 // "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names gone
 // before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    "r_scale", // 2026-11-30 (flatscale): Ironwail's 3D view at 1/N, now vr_flat_render_scale (the migration to 227: retiredRScale)
     // 2026-10-16: the props' two-handed throw window, now the tuning constant vr_throw_2h_window (0.2; no cvar to alias)
     "vr_carry_two_hands_window",
     // Removed without a line here (a beta 4 config printed "Unknown command" for them; release pass 2026-11-08):
@@ -1717,6 +1735,10 @@ extern "C" int VR_RetiredCvar(const char* name)
                     r.seen = true;
                     r.value = static_cast<float>(Q_atof(Cmd_Argv(1)));
                 }
+            }
+            if(!q_strcasecmp(name, "r_scale") && Cmd_Argc() > 1)
+            {
+                qvr::retiredRScale = static_cast<float>(Q_atof(Cmd_Argv(1))); // (for the migration to 227)
             }
             if(!q_strcasecmp(name, "vr_gunmodelpitch") && Cmd_Argc() > 1)
             {

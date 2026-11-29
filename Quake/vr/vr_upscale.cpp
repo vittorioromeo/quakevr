@@ -29,6 +29,7 @@
 #include "Zancle/Math/Tan.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api.h"
+#include "vr_api_render.h"
 
 
 #ifndef GL_TEXTURE_FETCH_BARRIER_BIT
@@ -145,6 +146,7 @@ layout(location = 1) uniform vec2 Radius; // x <= 0: everywhere
 layout(location = 2) uniform vec2 InvSize; // the image's pixels to the source's uv (1 / the image's size, times the source's drawn part)
 layout(location = 3) uniform float RcasSharpness; // FsrRcasCon's con[0]
 layout(location = 4) uniform int Mode;
+layout(location = 5) uniform vec2 Offset; // the image's corner in the target (the window's view: r_refdef.vrect's)
 layout(location = 0) out vec4 Out;
 #define FSR_RCAS_F 1
 )";
@@ -154,19 +156,20 @@ AF4 FsrRcasLoadF(ASU2 p) { return texelFetch(Up, clamp(p, ivec2(0), textureSize(
 void FsrRcasInputF(inout AF1 r, inout AF1 g, inout AF1 b) {}
 void main()
 {
+    vec2 p = gl_FragCoord.xy - Offset;
     float w = 1.0;
     if(Radius.x > 0.0)
-        w = 1.0 - smoothstep(Radius.y, Radius.x, length((gl_FragCoord.xy - Lens.xy) * Lens.zw));
+        w = 1.0 - smoothstep(Radius.y, Radius.x, length((p - Lens.xy) * Lens.zw));
     vec3 c = vec3(0.0);
     if(w < 1.0)
-        c = textureLod(Source, gl_FragCoord.xy * InvSize, 0.0).rgb;
+        c = textureLod(Source, p * InvSize, 0.0).rgb;
     if(w > 0.0)
     {
         vec3 u;
         if(Mode == 1)
-            FsrRcasF(u.r, u.g, u.b, AU2(gl_FragCoord.xy), AU4(floatBitsToUint(RcasSharpness), 0u, 0u, 0u));
+            FsrRcasF(u.r, u.g, u.b, AU2(p), AU4(floatBitsToUint(RcasSharpness), 0u, 0u, 0u));
         else
-            u = texelFetch(Up, ivec2(gl_FragCoord.xy), 0).rgb;
+            u = texelFetch(Up, ivec2(p), 0).rgb;
         c = mix(c, u, w);
     }
     Out = vec4(c, 1.0);
@@ -188,7 +191,6 @@ layout(local_size_x = NIS_THREAD_GROUP_SIZE) in;
 layout(binding = 0) uniform sampler2D in_texture;
 layout(binding = 1) uniform sampler2D coef_scaler;
 layout(binding = 2) uniform sampler2D coef_usm;
-layout(binding = 7, rgba8) uniform writeonly image2D out_texture;
 layout(location = 0) uniform float kDetectRatio;
 layout(location = 1) uniform float kDetectThres;
 layout(location = 2) uniform float kMinContrastRatio;
@@ -213,6 +215,9 @@ layout(location = 19) uniform int BlockOffsetY;
 // are (bilinear, clamped: the sampler it names).
 #define sampler2D(texture, sampler) texture
 )";
+// (then its output, the upscaled target's format: an eye's RGBA8, the window's RGBA16F: Up)
+constexpr const char* nisOutEye = "layout(binding = 7, rgba8) uniform writeonly image2D out_texture;\n";
+constexpr const char* nisOutWindow = "layout(binding = 7, rgba16f) uniform writeonly image2D out_texture;\n";
 
 constexpr const char* nisMain = R"(
 void main()
@@ -272,7 +277,7 @@ struct Program
     GLuint id{0};
     bool failed{false};
 };
-Program easuProgram, composeProgram, nisProgram;
+Program easuProgram, composeProgram, nisProgram, nisWindowProgram; // seat-shared: GL programs
 
 // FSR's programs: built on first use (the 60 KB source put together only then), or 0 if they failed.
 [[nodiscard]] GLuint fsrProgram(Program& p, const char* prelude, const char* main, const char* name)
@@ -298,59 +303,76 @@ Program easuProgram, composeProgram, nisProgram;
     return fsrProgram(composeProgram, composePrelude, composeMain, "vr upscale compose");
 }
 
-[[nodiscard]] GLuint nis()
+// NIS for an eye's RGBA8 upscaled target, or (window) the window's RGBA16F one.
+[[nodiscard]] GLuint nis(bool window)
 {
-    if(nisProgram.id || nisProgram.failed)
+    Program& p = window ? nisWindowProgram : nisProgram;
+    if(p.id || p.failed)
     {
-        return nisProgram.id;
+        return p.id;
     }
     if(VR_GLESForm(VR_GLES_FORM_GLSL)) // NIS's GLSL leans on desktop GLSL's implicit conversions throughout: not on ES (FSR instead)
     {
-        nisProgram.failed = true;
+        p.failed = true;
         return 0;
     }
-    const za::String source = za::String{nisPrelude} + joined(nisHeader) + nisMain;
-    nisProgram.id = buildProgram(nullptr, GL_COMPUTE_SHADER, source, "vr nis");
-    nisProgram.failed = !nisProgram.id;
-    gfx::ownDeferred(nisProgram.id, &nisProgram.failed);
-    return nisProgram.id;
+    const za::String source = za::String{nisPrelude} + (window ? nisOutWindow : nisOutEye) + joined(nisHeader) + nisMain;
+    p.id = buildProgram(nullptr, GL_COMPUTE_SHADER, source, window ? "vr nis window" : "vr nis");
+    p.failed = !p.id;
+    gfx::ownDeferred(p.id, &p.failed);
+    return p.id;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Resources
 
-// The upscaler's output, the image's size (RGBA8: what the eye images hold).
-GLuint upTex = 0;
-GLuint upFbo = 0;
-int upWidth = 0;
-int upHeight = 0;
-
-void ensureUpTarget(int width, int height)
+// A colour target of its own: the upscaler's output, the image's size (an eye's RGBA8: what the eye images hold; the
+// window's RGBA16F: its scene may be float, vr_flat_tonemap), or the window's view warped for it (flatSource).
+struct Target
 {
-    if(upTex && upWidth == width && upHeight == height)
+    GLuint tex{0};
+    GLuint fbo{0};
+    int width{0};
+    int height{0};
+};
+Target eyeUp, windowUp, flatSource; // seat-shared: GL targets (the window's reused by each seat's pass)
+
+void ensureTarget(Target& t, int width, int height, GLenum format, const char* label)
+{
+    if(t.tex && t.width == width && t.height == height)
     {
         return;
     }
-    if(upTex)
+    if(t.tex)
     {
-        GL_DeleteFramebuffersFunc(1, &upFbo);
-        GL_DeleteNativeTexture(upTex);
+        GL_DeleteFramebuffersFunc(1, &t.fbo);
+        GL_DeleteNativeTexture(t.tex);
     }
-    glGenTextures(1, &upTex);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, upTex);
-    GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, GL_RGBA8, width, height);
+    glGenTextures(1, &t.tex);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, t.tex);
+    GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, format, width, height);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
-    GL_ObjectLabelFunc(GL_TEXTURE, upTex, -1, "vr upscaled eye");
+    GL_ObjectLabelFunc(GL_TEXTURE, t.tex, -1, label);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    GL_GenFramebuffersFunc(1, &upFbo);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, upFbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, upTex, 0);
-    upWidth = width;
-    upHeight = height;
+    GL_GenFramebuffersFunc(1, &t.fbo);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, t.fbo);
+    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t.tex, 0);
+    t.width = width;
+    t.height = height;
+}
+
+void releaseTarget(Target& t)
+{
+    if(t.tex)
+    {
+        GL_DeleteFramebuffersFunc(1, &t.fbo);
+        GL_DeleteNativeTexture(t.tex);
+    }
+    t = Target{};
 }
 
 // NIS's coefficient tables (NIS_Config.h), as 2 x 64 RGBA32F textures: row = phase, 8 taps in two texels.
@@ -419,23 +441,58 @@ void edgeDrawnPart(GLuint sourceFbo, int width, int height, int allocatedWidth, 
     }
 }
 
-// vr_upscale_sharpness (0 none .. 1 most) as RCAS's stops of reduction (0 = RCAS's most): 1 -> 0, 0.5 -> 1, 0.1 -> 1.8.
+// A sharpness (0 none .. 1 most) as RCAS's stops of reduction (0 = RCAS's most): 1 -> 0, 0.5 -> 1, 0.1 -> 1.8.
 [[nodiscard]] float rcasConstant(float sharpness)
 {
     const float stops = 2.f * (1.f - za::clamp(sharpness, 0.f, 1.f));
     return za::exp2(-stops); // FsrRcasCon's con[0] (as its float)
 }
 
-[[nodiscard]] float sharpness()
+// The upscaler's choices (vr_upscale for the eyes, vr_flat_upscale for the window): 0 Bilinear, 1 FSR, 2 NIS,
+// 3 Nearest (pixelated).
+constexpr int kBilinear = 0, kFsr = 1, kNis = 2, kNearest = 3;
+
+[[nodiscard]] int modeOf(const cvar_t& cvar)
+{
+    return za::clamp(static_cast<int>(cvar.value), kBilinear, kNearest);
+}
+
+// What one resample is asked for: the upscaler, its sharpening, RCAS alone at scale 1, and whose it is.
+struct Settings
+{
+    int mode{kBilinear};
+    float sharpness{0.f};
+    bool sharpenAtNative{false};
+    bool window{false}; // the window's view (its RGBA16F target, NIS's program for it), not an eye's
+};
+
+[[nodiscard]] float eyeSharpness()
 {
     return za::clamp(vr_upscale_sharpness.value, 0.f, 1.f);
 }
 
-void blit(GLuint sourceFbo, int width, int height, GLuint target, int imageWidth, int imageHeight)
+[[nodiscard]] bool eyeSharpenAtNative()
+{
+    const int mode = modeOf(vr_upscale);
+    return vr_upscale_sharpen_native.value != 0.f && (mode == kFsr || mode == kNis) && eyeSharpness() > 0.f;
+}
+
+[[nodiscard]] Settings eyeSettings()
+{
+    return {modeOf(vr_upscale), eyeSharpness(), eyeSharpenAtNative(), false};
+}
+
+[[nodiscard]] Settings windowSettings()
+{
+    return {modeOf(vr_flat_upscale), za::clamp(vr_flat_upscale_sharpness.value, 0.f, 1.f), false, true};
+}
+
+// The part (width x height) scaled into imageWidth x imageHeight at (x, y) of `target` without a filter's own pass.
+void blit(GLuint sourceFbo, int width, int height, GLuint target, int x, int y, int imageWidth, int imageHeight, GLenum filter)
 {
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, sourceFbo);
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, target);
-    GL_BlitFramebufferFunc(0, 0, width, height, 0, 0, imageWidth, imageHeight, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    GL_BlitFramebufferFunc(0, 0, width, height, x, y, x + imageWidth, y + imageHeight, GL_COLOR_BUFFER_BIT, filter);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, target);
 }
 
@@ -449,91 +506,58 @@ void sourceSampling(GLuint source)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
 
+[[nodiscard]] bool blitsOnly(const Settings& s, int width, int height, int imageWidth, int imageHeight)
+{
+    const bool upscaling = width < imageWidth && height < imageHeight;
+    const bool native = width == imageWidth && height == imageHeight;
+    const bool filtered = s.mode == kFsr || s.mode == kNis;
+    return !(upscaling && filtered) && !(native && s.sharpenAtNative);
+}
+
 bool warned = false;
 
-} // namespace
-
-Lens lens(int eye, int width, int height)
-{
-    const Fov& fov = frameState().eyes[eye & 1].fov;
-    const float l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
-    Lens out;
-    if(r - l <= 0.f || u - d <= 0.f)
-    {
-        out.centre = {0.5f * width, 0.5f * height};
-        out.pixelsPerTangent = {0.5f * width, 0.5f * height};
-        return out;
-    }
-    out.pixelsPerTangent = {width / (r - l), height / (u - d)};
-    out.centre = {-l * out.pixelsPerTangent.x, -d * out.pixelsPerTangent.y}; // GL: row 0 is the bottom (down)
-    return out;
-}
-
-bool sharpenAtNative()
-{
-    return vr_upscale_sharpen_native.value != 0.f && vr_upscale.value >= 1.f && sharpness() > 0.f;
-}
-
-float radiusTangent()
-{
-    const float degrees = vr_upscale_radius.value;
-    if(degrees <= 0.f || degrees >= 89.f)
-    {
-        return 0.f;
-    }
-    return za::tan(glm::radians(degrees));
-}
-
-bool resamplesBilinearly(int width, int height, int imageWidth, int imageHeight)
-{
-    const int mode = za::clamp(static_cast<int>(vr_upscale.value), 0, 2);
-    const bool upscaling = width < imageWidth && height < imageHeight;
-    const bool native = width == imageWidth && height == imageHeight;
-    return !(upscaling && mode > 0) && !(native && sharpenAtNative());
-}
-
-void resample(int eye, GLuint source, GLuint sourceFbo, int width, int height, int allocatedWidth, int allocatedHeight,
-    GLuint target, int imageWidth, int imageHeight)
+// resample's work for an eye or the window: the source's part into imageWidth x imageHeight at (x, y) of `target`,
+// within the lens circle `radius` (a tangent; 0: everywhere) about `l`.
+void resampleWith(const Settings& s, const Lens& l, float radius, GLuint source, GLuint sourceFbo, int width, int height,
+    int allocatedWidth, int allocatedHeight, GLuint target, int x, int y, int imageWidth, int imageHeight)
 {
     edgeDrawnPart(sourceFbo, width, height, allocatedWidth, allocatedHeight);
-    int mode = za::clamp(static_cast<int>(vr_upscale.value), 0, 2);
+    int mode = s.mode;
     const bool upscaling = width < imageWidth && height < imageHeight;
     const bool native = width == imageWidth && height == imageHeight;
-    if(resamplesBilinearly(width, height, imageWidth, imageHeight))
+    if(blitsOnly(s, width, height, imageWidth, imageHeight))
     {
-        blit(sourceFbo, width, height, target, imageWidth, imageHeight);
+        blit(sourceFbo, width, height, target, x, y, imageWidth, imageHeight, mode == kNearest ? GL_NEAREST : GL_LINEAR);
         return;
     }
 
     if(native)
     {
-        mode = 1; // sharpening alone: RCAS, whichever upscaler is chosen
+        mode = kFsr; // sharpening alone: RCAS, whichever upscaler is chosen
     }
     NISConfig config{};
     // NIS's own slider at half ours: its 0.5 oversharpens (dark halos by text) where FSR's RCAS at our 0.5 doesn't.
-    if(mode == 2 &&
-        (!NVScalerUpdateConfig(config, 0.5f * sharpness(), 0, 0, width, height, allocatedWidth, allocatedHeight, 0, 0, imageWidth,
-             imageHeight, imageWidth, imageHeight) ||
-            !nis()))
+    if(mode == kNis &&
+        (!NVScalerUpdateConfig(config, 0.5f * s.sharpness, 0, 0, width, height, allocatedWidth, allocatedHeight, 0, 0,
+             imageWidth, imageHeight, imageWidth, imageHeight) ||
+            !nis(s.window)))
     {
-        mode = 1; // NIS scales by 1 to 2 per side only (or its shader failed): FSR instead
+        mode = kFsr; // NIS scales by 1 to 2 per side only (or its shader failed): FSR instead
     }
     const GLuint composeId = compose();
-    if(!composeId || (upscaling && mode == 1 && !easu()))
+    if(!composeId || (upscaling && mode == kFsr && !easu()))
     {
         if(!warned)
         {
             warned = true;
             Con_Warning("VR: vr_upscale: the shaders failed; resampling bilinearly\n");
         }
-        blit(sourceFbo, width, height, target, imageWidth, imageHeight);
+        blit(sourceFbo, width, height, target, x, y, imageWidth, imageHeight, GL_LINEAR);
         return;
     }
 
     // The circle (and a band of 8% of its radius fading to bilinear), and the box around it that the upscaler covers,
     // with room for RCAS's neighbours.
-    const Lens l = lens(eye, imageWidth, imageHeight);
-    const float radius = radiusTangent();
     const glm::vec2 invPpt = 1.f / l.pixelsPerTangent;
     const float margin = 3.f * za::max(invPpt.x, invPpt.y); // 3 pixels, as a tangent
     int x0 = 0, y0 = 0, x1 = imageWidth, y1 = imageHeight;
@@ -550,14 +574,15 @@ void resample(int eye, GLuint source, GLuint sourceFbo, int width, int height, i
     GLuint upscaled = source; // at render scale 1: RCAS straight on the post-processed image
     if(upscaling && x1 > x0 && y1 > y0)
     {
-        ensureUpTarget(imageWidth, imageHeight);
-        upscaled = upTex;
-        if(mode == 1)
+        Target& up = s.window ? windowUp : eyeUp;
+        ensureTarget(up, imageWidth, imageHeight, s.window ? GL_RGBA16F : GL_RGBA8, s.window ? "vr upscaled window" : "vr upscaled eye");
+        upscaled = up.tex;
+        if(mode == kFsr)
         {
             float con[16];
             easuConstants(static_cast<float>(width), static_cast<float>(height), static_cast<float>(allocatedWidth),
                 static_cast<float>(allocatedHeight), static_cast<float>(imageWidth), static_cast<float>(imageHeight), con);
-            GL_BindFramebufferFunc(GL_FRAMEBUFFER, upFbo);
+            GL_BindFramebufferFunc(GL_FRAMEBUFFER, up.fbo);
             glViewport(0, 0, imageWidth, imageHeight);
             glEnable(GL_SCISSOR_TEST);
             glScissor(x0, y0, x1 - x0, y1 - y0);
@@ -583,11 +608,11 @@ void resample(int eye, GLuint source, GLuint sourceFbo, int width, int height, i
             constexpr int blockWidth = 32, blockHeight = 24;
             const int bx0 = x0 / blockWidth, by0 = y0 / blockHeight;
             const int bx1 = (x1 + blockWidth - 1) / blockWidth, by1 = (y1 + blockHeight - 1) / blockHeight;
-            GL_UseProgram(nis());
+            GL_UseProgram(nis(s.window));
             GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, source);
             GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, coefScaler);
             GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, coefUsm);
-            GL_BindImageTextureFunc(7, upTex, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA8);
+            GL_BindImageTextureFunc(7, up.tex, 0, GL_FALSE, 0, GL_WRITE_ONLY, s.window ? GL_RGBA16F : GL_RGBA8);
             const float values[] = {config.kDetectRatio, config.kDetectThres, config.kMinContrastRatio,
                 config.kRatioNorm, config.kContrastBoost, config.kEps, config.kSharpStartY, config.kSharpScaleY,
                 config.kSharpStrengthMin, config.kSharpStrengthScale, config.kSharpLimitMin, config.kSharpLimitScale,
@@ -604,9 +629,9 @@ void resample(int eye, GLuint source, GLuint sourceFbo, int width, int height, i
     }
 
     // RCAS (FSR, or sharpening alone at scale 1), or NIS's result as it is; bilinear outside the circle.
-    const bool rcas = mode == 1 && sharpness() > 0.f;
+    const bool rcas = mode == kFsr && s.sharpness > 0.f;
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, target);
-    glViewport(0, 0, imageWidth, imageHeight);
+    glViewport(x, y, imageWidth, imageHeight);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     GL_UseProgram(composeId);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, source);
@@ -616,29 +641,142 @@ void resample(int eye, GLuint source, GLuint sourceFbo, int width, int height, i
     // (the image's pixels to the source's uv: its drawn part over its texture, 1 when whole)
     GL_Uniform2fFunc(2, (static_cast<float>(width) / static_cast<float>(allocatedWidth)) / imageWidth,
         (static_cast<float>(height) / static_cast<float>(allocatedHeight)) / imageHeight);
-    GL_Uniform1fFunc(3, rcasConstant(sharpness()));
+    GL_Uniform1fFunc(3, rcasConstant(s.sharpness));
     GL_Uniform1iFunc(4, rcas ? 1 : 0);
+    GL_Uniform2fFunc(5, static_cast<float>(x), static_cast<float>(y));
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 
+// The window's view's scale (vr_flat_render_scale), as far as its targets go (made for VR_SceneTargetFactor's).
+constexpr float kFlatScaleMin = 0.25f, kFlatScaleMax = 2.f;
+
+[[nodiscard]] float flatScaleWanted()
+{
+    return za::clamp(vr_flat_render_scale.value, kFlatScaleMin, kFlatScaleMax);
+}
+
+// vr_flat_render_scale changed: the window's targets made again when they must grow or may shrink (as vid_fsaa's
+// change does). (In a frame's middle framebufs may be an eye's; a cvar changes between frames.)
+void onFlatScaleChanged(cvar_t* /*var*/)
+{
+    if(!host_initialized || !framebufs.scene.fbo || za::max(flatScaleWanted(), 1.f) == framebufs.scene_factor)
+    {
+        return;
+    }
+    GL_DeleteFrameBuffers();
+    GL_CreateFrameBuffers();
+}
+
+} // namespace
+
+Lens lens(int eye, int width, int height)
+{
+    const Fov& fov = frameState().eyes[eye & 1].fov;
+    const float l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
+    Lens out;
+    if(r - l <= 0.f || u - d <= 0.f)
+    {
+        out.centre = {0.5f * width, 0.5f * height};
+        out.pixelsPerTangent = {0.5f * width, 0.5f * height};
+        return out;
+    }
+    out.pixelsPerTangent = {width / (r - l), height / (u - d)};
+    out.centre = {-l * out.pixelsPerTangent.x, -d * out.pixelsPerTangent.y}; // GL: row 0 is the bottom (down)
+    return out;
+}
+
+bool sharpenAtNative()
+{
+    return eyeSharpenAtNative();
+}
+
+float radiusTangent()
+{
+    const float degrees = vr_upscale_radius.value;
+    if(degrees <= 0.f || degrees >= 89.f)
+    {
+        return 0.f;
+    }
+    return za::tan(glm::radians(degrees));
+}
+
+bool resamplesBilinearly(int width, int height, int imageWidth, int imageHeight)
+{
+    const Settings s = eyeSettings();
+    const bool sameSize = width == imageWidth && height == imageHeight;
+    return blitsOnly(s, width, height, imageWidth, imageHeight) && (s.mode != kNearest || sameSize);
+}
+
+void resample(int eye, GLuint source, GLuint sourceFbo, int width, int height, int allocatedWidth, int allocatedHeight,
+    GLuint target, int imageWidth, int imageHeight)
+{
+    resampleWith(eyeSettings(), lens(eye, imageWidth, imageHeight), radiusTangent(), source, sourceFbo, width, height,
+        allocatedWidth, allocatedHeight, target, 0, 0, imageWidth, imageHeight);
+}
 
 // Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
 void precompilePrograms()
 {
     (void)easu();
     (void)compose();
-    (void)nis();
+    (void)nis(false);
+    (void)nis(true);
 }
 
 void releaseTargets()
 {
-    if(upTex)
-    {
-        GL_DeleteFramebuffersFunc(1, &upFbo);
-        GL_DeleteNativeTexture(upTex);
-    }
-    upTex = upFbo = 0;
-    upWidth = upHeight = 0;
+    releaseTarget(eyeUp);
+}
+
+void init()
+{
+    Cvar_SetCallback(&vr_flat_render_scale, onFlatScaleChanged);
+}
+
+float sceneTargetFactor()
+{
+    return za::max(flatScaleWanted(), 1.f);
+}
+
+float flatViewScale()
+{
+    const float made = framebufs.scene_factor > 0.f ? framebufs.scene_factor : 1.f;
+    return za::min(flatScaleWanted(), made);
 }
 
 } // namespace qvr::upscale
+
+using namespace qvr;
+
+// SCR_UpdateScreen: the window's r_refdef.scale (the view drawn at 1/scale a side): 1 / vr_flat_render_scale.
+extern "C" float VR_FlatViewDivisor(void)
+{
+    return 1.f / upscale::flatViewScale();
+}
+
+// R_WarpScaleView: whether the window's view, drawn srcw x srch, is resampled into its w x h by vr_flat_upscale's
+// upscaler (Bilinear, FSR, NIS; Nearest is the warp's own taps): never an eye's or a gate's view.
+extern "C" int VR_FlatUpscaling(int srcw, int srch, int w, int h)
+{
+    if(VR_RenderingEye() || VR_PortalDrawing() || (srcw == w && srch == h))
+    {
+        return 0;
+    }
+    return upscale::modeOf(vr_flat_upscale) != upscale::kNearest;
+}
+
+// ... the framebuffer the warp draws the view into, at its own size (from the corner of a texture allocw x alloch:
+// the scene targets' size, so splitscreen tiles of other sizes share it).
+extern "C" unsigned VR_FlatUpscaleSource(int allocw, int alloch)
+{
+    upscale::ensureTarget(upscale::flatSource, allocw, alloch, GL_RGBA16F, "vr window view to upscale");
+    return upscale::flatSource.fbo;
+}
+
+// ... and resampled into (x, y, w, h) of `target` (the composite or the window), the HUD and menus drawn over it after.
+extern "C" void VR_FlatUpscaleResolve(int srcw, int srch, int allocw, int alloch, unsigned target, int x, int y, int w, int h)
+{
+    const upscale::Lens l{{0.5f * w, 0.5f * h}, {0.5f * w, 0.5f * h}};
+    upscale::resampleWith(upscale::windowSettings(), l, 0.f, upscale::flatSource.tex, upscale::flatSource.fbo, srcw, srch,
+        allocw, alloch, target, x, y, w, h);
+}

@@ -9521,6 +9521,41 @@ Follows "elite2", "elite3", "elitefix".
 - The "overkilled" grunt was not gibbed (its health -1 and its whole body after 400-point world hits and two corpse hits):
   a head gib keeps its edict and look, so it fades the same way, but no run here showed one.
 - Files: vr_humlook.cpp/.hpp, vr_main.cpp (testFrame), vr_tunables*.inc, vr_menu_debug.inc, Misc/quakevr/elitefade_test.sh.
+## flatscale: the desktop screen's render scale and upscaling; r_scale removed (branch agent/flatscale, 2026-11-30)
+
+- **What it does:** the flat window draws its 3D view at `vr_flat_render_scale` (0.5 .. 1.5 on the slider, 0.25 .. 2
+  extended; default 1) and brings it to the window with `vr_flat_upscale` (0 Bilinear, 1 FSR (default), 2 NIS,
+  3 Nearest (pixelated)) and `vr_flat_upscale_sharpness` (0.5). The HUD (visor, crosshair, 2D) and menus stay at the
+  window's size. Above 1 the window's scene targets (scene, OIT, resolved) are made larger (glframebufs_t's new
+  scene_width, scene_height, scene_factor; the composite stays the window's) and the view is downsampled bilinearly. The
+  headset's Upscaling (`vr_upscale`) got Nearest (pixelated) too.
+- **Menu (his "one row set for both modes"):** Options > Display and Graphics > Scaling's Render Scale, Upscaling and
+  Sharpening are `byMode` rows (the headset's cvars in a headset session, the vr_flat_ ones otherwise). Desktop Render
+  Scale (Ironwail's OPT_RENDERSCALE) is gone. Advanced Options > Headset keeps the headset's own three.
+- **r_scale removed** (his answer: our render scale replaces it): the cvar, its menu row and code (menu.c), vid.maxscale.
+  `r_refdef.scale` is now a float (1 / vr_flat_render_scale for the window; a gate's deeper view still multiplies it,
+  vr_stereo.cpp renderPortal, clamped as before). `R_SceneDrawnSize` (gl_rmain.c) is the one place the drawn part is
+  worked out (R_SetupGL's viewport, R_WarpScaleView, VR_SceneTarget, flat TAA). configVersion 227: an old config's
+  `r_scale N` (N >= 2; a retired line, VR_RetiredCvar) becomes `vr_flat_render_scale 1/N` (0.25 at least) with Nearest.
+- **How:** R_WarpScaleView draws the warp (water, flashes, blood) at the view's own size into an RGBA16F target
+  (`VR_FlatUpscaleSource`, the scene targets' size so splitscreen tiles share it) and `upscale::resampleWith`
+  (vr_upscale.cpp: the eyes' resample, now with a target corner and per-caller settings) resamples it into
+  r_refdef.vrect of the composite or the window, the lens circle the whole view (radius 0). Nearest keeps the warp's own
+  nearest taps (the old r_scale path, now fractional). The window's upscaled target and its NIS program are RGBA16F
+  (vr_flat_tonemap's float scene keeps its highlights for the tone curve after); RCAS's limiter assumes 0..1, so
+  above-1 highlights get less sharpening (not seen as a problem). A scale change that moves the needed size remakes the
+  window's framebuffers (the cvar's callback, as vid_fsaa); `gl_framebufs_serial` keys vr_water's size cache so a reused
+  texture name at a new size is re-queried.
+- **Tests:** Misc/quakevr/flatscale_test.sh (flat, e1m1, six shots: scale 1, 0.5 with Nearest / Bilinear / FSR / NIS,
+  1.5 with FSR; flatscale_check.py: the 3D view in place (8x shrunk vs scale 1, <= 0.62 of 255), the visor panels pixel
+  for pixel the reference's (0.00), Nearest's step ratio 4.87 (pixelated) vs 1.17 .. 1.31 for the filters, sharpness
+  FSR 2.90 / NIS 3.14 vs Bilinear 2.35, 1.5 3.58; then the r_scale 2 migration run) 18/0. menu_layout_test.sh 2/0
+  (vr 23/0, flat 24/0), settings_page_test.py 23/0, vr_menu_path_check: vrcalibration.map 6 found, 0 missing;
+  menu_paths.txt regenerated and current. Crops of the six shots: scratch/flatscale_v3_crops.png.
+- **Open:** Dynamic Resolution for the flat window (the audit's "can follow"); FSR on a downsample (scale above 1) is
+  bilinear, as the headset's is. Files: gl_rmain.c, gl_screen.c, glquake.h, render.h, menu.c, vid.h, gl_vidsdl.c,
+  gl_rmisc.c, vr_upscale.cpp/.hpp, vr_stereo.cpp, vr_cvars.cpp/.inc, vr_menu_rows.inc, vr_menu_settings.inc,
+  vr_temporal.cpp, vr_gfx_gl.cpp, vr_water.cpp, vr_main.cpp, vr_flatplay.cpp, vr_profile.hpp, vr_api_render.h.
 
 ## playerhitpose: player hit zones are the drawn body, in every pose (branch agent/playerhitpose, 2026-11-29)
 

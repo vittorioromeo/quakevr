@@ -220,6 +220,7 @@
 #include "vr_arenacards.hpp"
 #include "vr_weaponwheel.hpp"
 #include "vr_brushes.hpp"
+#include "vr_upscale.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
 
@@ -1942,8 +1943,9 @@ void statusLines(za::Vector<za::String>& out)
     }
     else
     {
-        const int scale = q_max(r_refdef.scale, 1);
-        q_snprintf(line, sizeof(line), "3D view %dx%d (window %dx%d, r_scale %d)", vid.width / scale, vid.height / scale,
+        const float scale = upscale::flatViewScale();
+        q_snprintf(line, sizeof(line), "3D view %dx%d (window %dx%d, render scale %.2f)", static_cast<int>(vid.width * scale),
+            static_cast<int>(vid.height * scale),
             vid.width, vid.height, scale);
         out.pushBack(za::String{line});
         const double refresh = vid_refreshrate.value;
@@ -2592,6 +2594,7 @@ extern "C" void VR_Init()
     gameplaypresets::init(); // vr_gameplay_preset, vr_classic_quake, vr_gameplay_preset_test (vr_gameplaypresets.cpp)
     runsetup::init(); // vr_run, vr_runsetup_test (vr_runsetup.cpp; the Run Setup screen: vr_menu_runsetup.inc)
     flatlook::init(); // vr_flatlook_info (vr_flatlook.cpp)
+    upscale::init();  // vr_flat_render_scale's callback (vr_upscale.cpp)
     visor::init();    // vr_flat_visor_report, vr_flat_visor_fx (vr_visor.cpp)
     stereosingle::init(); // vr_stereo_single_info
     stereo::init(); // vr_stereo_targets_test
