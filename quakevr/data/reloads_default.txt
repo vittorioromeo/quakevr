@@ -1,0 +1,1215 @@
+// quakevr/data/reloads.txt -- flat-screen play's procedural reloads, per gun (vr_reloadsys.hpp; written by the Reload
+// Studio, vr_reloadstudio). Keys play in order; `loop a b` repeats keys a..b until the gun is full; `finish 1` keys
+// are the reload's end. hand: rest | pouch | mouth | dest | hold; action: none | take | insert | open | close | eject;
+// if: always | closed | opened | loaded; ease: linear | smooth | in | out. Offsets in units (forward, right, up),
+// turns in degrees (pitch, yaw, roll); the free hand's mirrored by its side, the gun's by its hand's.
+
+reload shotgun
+{
+    item pair
+    dest port
+    item_rot -38.17 -43.74 51.87
+    loop 2 5
+    speed 1
+    key "reach"
+    {
+        time 0.2
+        gun_time 0.17
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 67.5 27 5
+        arc 0
+        approach 0
+        gun_rot -20 60 69
+        gun_ofs 3 -1 -2.5
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 1.83196 0.5 3.22718
+        hand_rot 56.1375 -2.04057e-06 -22
+        arc 0
+        approach 0
+        gun_rot -20 60 69
+        gun_ofs 3 -1 -2.5
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.22
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 0 0 0
+        hand_rot -28.1895 63.5467 -55.6977
+        arc 3
+        approach 0.5
+        gun_rot -20 60 69
+        gun_ofs 3 -1 -2.5
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.08
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot -35.1405 69.4171 -57.1153
+        arc 0
+        approach 0
+        gun_rot -20 60 69
+        gun_ofs 3 -1 -2.5
+        action insert
+        if always
+        finish 0
+    }
+    key "reach again"
+    {
+        time 0.2
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 1.15628 -0.187382 2.16801
+        hand_rot 58.7819 12.4478 -14.5764
+        arc 3
+        approach 0
+        gun_rot -20 60 69
+        gun_ofs 3 -1 -2.5
+        action none
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload supershotgun
+{
+    item pair
+    dest chamber
+    item_rot -38.17 -43.74 51.87
+    loop 4 7
+    speed 1
+    key "present"
+    {
+        time 0.17
+        gun_time 0
+        ease smooth
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
+        action none
+        if always
+        finish 0
+    }
+    key "break open"
+    {
+        time 0.18
+        gun_time 0.12
+        ease out
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
+        action open
+        if closed
+        finish 0
+    }
+    key "reach"
+    {
+        time 0.2
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 67.6479 3.39843 -21.9407
+        arc 0
+        approach 0
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 1.86232 0.922882 2.91224
+        hand_rot 50.4947 26.5349 8.65287
+        arc 0
+        approach 0
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.24
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs -0.0963534 0.144598 -0.24
+        hand_rot 34.2648 -97.1076 -178.692
+        arc 3
+        approach 0.8
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.1
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs -0.476987 -0.0329366 -0.284404
+        hand_rot 35.2949 -82.7343 -174.896
+        arc 0
+        approach 0
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
+        action insert
+        if always
+        finish 0
+    }
+    key "reach again"
+    {
+        time 0.2
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 1.43958 0.5 1
+        hand_rot 55.5512 13.4988 -5.76929
+        arc 3
+        approach 0
+        gun_rot -62.9829 17.9347 -59.5745
+        gun_ofs 1.09769 -0.776246 -4.0669
+        action none
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.2
+        gun_time 0.14
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -15 15 -10
+        gun_ofs 0 0 0
+        action none
+        if loaded
+        finish 1
+    }
+    key "close"
+    {
+        time 0.18
+        gun_time 0
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action close
+        if always
+        finish 1
+    }
+}
+
+reload nailgun
+{
+    item magazine
+    dest receiver
+    item_rot 0 0 0
+    loop 0 0
+    speed 1
+    key "present"
+    {
+        time 0.15
+        gun_time 0
+        ease smooth
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -24.5 15 60
+        gun_ofs 3 -1 -2
+        action none
+        if always
+        finish 0
+    }
+    key "eject"
+    {
+        time 0.14
+        gun_time 0.1
+        ease out
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -24.5 15 70
+        gun_ofs 3 -1 -2
+        action eject
+        if closed
+        finish 0
+    }
+    key "reach"
+    {
+        time 0.22
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 104 180 158
+        arc 0
+        approach 0
+        gun_rot -24.5 15 60
+        gun_ofs 3 -1 -2
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 66.5 27 5
+        arc 0
+        approach 0
+        gun_rot -24.5 15 60
+        gun_ofs 3 -1 -2
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.14
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0.394261 -0.489106 -2.87205
+        hand_rot -25.4922 23.2767 0
+        arc 0
+        approach 0
+        gun_rot -24.5 15 60.5
+        gun_ofs 3 -1 -2
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.17
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot -25.4922 23.2767 0
+        arc 0
+        approach 0
+        gun_rot -24.5 15 60.5
+        gun_ofs 3 -1 -2
+        action insert
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload supernailgun
+{
+    item magazine
+    dest receiver
+    item_rot 0 0 0
+    loop 0 0
+    speed 1
+    key "present"
+    {
+        time 0.15
+        gun_time 0
+        ease smooth
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -10 17 -25
+        gun_ofs 3 -1 -1
+        action none
+        if always
+        finish 0
+    }
+    key "eject"
+    {
+        time 0.14
+        gun_time 0.1
+        ease out
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -10 17 -25
+        gun_ofs 3 -1 -1
+        action eject
+        if closed
+        finish 0
+    }
+    key "reach"
+    {
+        time 0.22
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -10 17 -25
+        gun_ofs 3 -1 -1
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -10 17 -25
+        gun_ofs 3 -1 -1
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.26
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs -0.456995 1.68078 -0.366203
+        hand_rot -32.4719 9.05839 -4.89232
+        arc 3
+        approach 4
+        gun_rot -10 17 -25
+        gun_ofs 3 -1 -1
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.1
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot -38.0834 0 -0
+        arc 0
+        approach 0
+        gun_rot -10 17 -25
+        gun_ofs 3 -1 -1
+        action insert
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload thunderbolt
+{
+    item magazine
+    dest receiver
+    item_rot 0 0 0
+    loop 0 0
+    speed 1
+    key "present"
+    {
+        time 0.15
+        gun_time 0
+        ease smooth
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -15 45 55
+        gun_ofs 3 -1 -2
+        action none
+        if always
+        finish 0
+    }
+    key "eject"
+    {
+        time 0.14
+        gun_time 0.1
+        ease out
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -3 45 65
+        gun_ofs 3 -1 -2
+        action eject
+        if closed
+        finish 0
+    }
+    key "reach"
+    {
+        time 0.22
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -15 45 55
+        gun_ofs 3 -1 -2
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -15 45 55
+        gun_ofs 3 -1 -2
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.26
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 0.200536 -0.965969 0.929465
+        hand_rot -28.2726 0 -0
+        arc 3
+        approach 4
+        gun_rot -15 45 55
+        gun_ofs 3 -1 -2
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.1
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0.477639 0.501701 -1.37649
+        hand_rot -30.1658 0 -0
+        arc 0
+        approach 0
+        gun_rot -15 45 55
+        gun_ofs 3 -1 -2
+        action insert
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload nailpistol
+{
+    item magazine
+    dest receiver
+    item_rot 0 0 0
+    loop 0 0
+    speed 1
+    key "present"
+    {
+        time 0.15
+        gun_time 0
+        ease smooth
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -35 30 45
+        gun_ofs 3 -1 -1
+        action none
+        if always
+        finish 0
+    }
+    key "eject"
+    {
+        time 0.14
+        gun_time 0.1
+        ease out
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -20 30 45
+        gun_ofs 3 -1 -1
+        action eject
+        if closed
+        finish 0
+    }
+    key "reach"
+    {
+        time 0.22
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -35 30 45
+        gun_ofs 3 -1 -1
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -35 30 45
+        gun_ofs 3 -1 -1
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.26
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 3
+        approach 3
+        gun_rot -35 30 45
+        gun_ofs 3 -1 -1
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.1
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -35 30 45
+        gun_ofs 3 -1 -1
+        action insert
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload grenadelauncher
+{
+    item rocket
+    dest muzzle
+    item_rot 0 0 0
+    loop 2 5
+    speed 1
+    key "reach"
+    {
+        time 0.3
+        gun_time 0.25
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.28
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 0 0 0
+        hand_rot 0 0 60.5
+        arc 4
+        approach 3
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.12
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot 0 0 60.5
+        arc 0
+        approach 0
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action insert
+        if always
+        finish 0
+    }
+    key "reach again"
+    {
+        time 0.24
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 4
+        approach 0
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action none
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.25
+        gun_time 0.22
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload proxlauncher
+{
+    item rocket
+    dest muzzle
+    item_rot 0 0 0
+    loop 2 5
+    speed 1
+    key "reach"
+    {
+        time 0.3
+        gun_time 0.25
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.28
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 0 0 0
+        hand_rot 0 0 60.5
+        arc 4
+        approach 3
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.12
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot 0 0 60.5
+        arc 0
+        approach 0
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action insert
+        if always
+        finish 0
+    }
+    key "reach again"
+    {
+        time 0.24
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 4
+        approach 0
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
+        action none
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.25
+        gun_time 0.22
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload rocketlauncher
+{
+    item rocket
+    dest muzzle
+    item_rot 0 0 0
+    loop 2 5
+    speed 1
+    key "reach"
+    {
+        time 0.3
+        gun_time 0.25
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.28
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 0 0 0
+        hand_rot -0 0 83.4495
+        arc 4
+        approach 4
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.12
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot -0 0 88.327
+        arc 0
+        approach 0
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
+        action insert
+        if always
+        finish 0
+    }
+    key "reach again"
+    {
+        time 0.24
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 4
+        approach 0
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
+        action none
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.25
+        gun_time 0.22
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload revolver
+{
+    item cylinder
+    dest cylinder
+    item_rot 0 0 0
+    loop 4 7
+    speed 1
+    key "open"
+    {
+        time 0.14
+        gun_time 0
+        ease out
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
+        action open
+        if closed
+        finish 0
+    }
+    key "eject"
+    {
+        time 0.26
+        gun_time 0
+        ease smooth
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
+        action none
+        if always
+        finish 0
+    }
+    key "reach"
+    {
+        time 0.24
+        gun_time 0.2
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.24
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 2.06102 0.83538 -1.00413
+        hand_rot -35.9374 -14.4538 23.7104
+        arc 3
+        approach 4
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.1
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs -1.02744 0.672719 -0.738934
+        hand_rot -35 -14 32
+        arc 0
+        approach 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
+        action insert
+        if always
+        finish 0
+    }
+    key "reach again"
+    {
+        time 0.22
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 3
+        approach 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
+        action none
+        if always
+        finish 0
+    }
+    key "close"
+    {
+        time 0.14
+        gun_time 0
+        ease out
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
+        action close
+        if loaded
+        finish 1
+    }
+    key "return"
+    {
+        time 0.22
+        gun_time 0.18
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}

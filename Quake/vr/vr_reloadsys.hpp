@@ -124,7 +124,7 @@ void init();
 [[nodiscard]] Reload* forWeapon(int weapon);
 [[nodiscard]] int count();
 [[nodiscard]] Reload& at(int i);
-// The built-in reload of gun `i` (the studio's Reset).
+// The default reload of gun `i` (the studio's Reset): the shipped defaults (data/reloads_default.txt) over the built-ins.
 [[nodiscard]] Reload builtIn(int weapon);
 // The file (vr_reload_file, under quakevr/): read (true: found; the built-ins where it has no entry) and written.
 bool load();

@@ -881,7 +881,7 @@ void drawWindow()
         }
         if(ImGui::IsItemHovered())
         {
-            ImGui::SetTooltip("This gun's built-in keys (Save to keep them)");
+            ImGui::SetTooltip("This gun's default keys, as shipped (Save to keep them)");
         }
         ImGui::SeparatorText("Camera");
         cameraRows();
