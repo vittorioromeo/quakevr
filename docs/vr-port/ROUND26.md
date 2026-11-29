@@ -8456,3 +8456,33 @@ His words 2026-11-30 (kit `scratch/fb1127n/words_1130a.md`) items 2 and 4.
 - **Tests**: `Misc/quakevr/dualreload_test.sh` (dualreload_check.py) 32 cases plus 30 one-handed checks, 0 failed (before
   the fix: 347 frames on a grip in m_sg_stand); `Misc/quakevr/imgui_idsweep.sh <tree>` (new) 6/0 ("imgui_idsweep: N passed,
   M failed"; before the fix the Reload Studio's Speed named).
+
+
+## cltags: checklist tags and the Checklist menu's tag filter (branch agent/cltags, 2026-11-30)
+
+- **What:** every checklist line carries `{tags:a,b}` just before its `{test:<id>}`; the tags are the file's
+  `# Tags: installer quest vr flatscreen enemies weapons mods multiplayer splitscreen recording` line, in that order
+  (a new tag: add it there, no rebuild; a tag an item names that the line lacks is added after them). A
+  "Flat-screen or VR:" line gets both flatscreen and vr, a Quest standalone line quest and vr, a line with no prefix vr.
+- **Menu (Debug > Checklist, C++ only):** under Collapse All / Expand All a fold row "[+] Tags: all (pick tags)";
+  picked, it shows a row per tag ("[x] quest   23 open of 23", green when picked, dim when no line has it) and Clear
+  Tags. Picking tags lists only the items with any of them (any-of); Hide Ticked and the section folds still apply; a
+  section none of whose items the filter shows is left out; the sections' header and fold-row counts are those of the
+  items shown. The row folded shows the filter ("[+] Tags: quest,mods (46)"). The filter is kept by name in
+  quakevr/checklist_sections.txt (a "tags a,b" line, beside the folds), so it survives restarts; the panel's fold is
+  this session's only.
+- **Code:** vr_checklist.cpp (`withoutTag` strips `{tags:}` and `{test:}` in either order: neither is part of the
+  item's text, its tick key or what is drawn; per-item U64 tag masks, per-tag open/total; `tags()`, `tagCount()`,
+  `tagName()`, `tagOpen()`, `tagTotal()`, `tagPicked()`, `setTagPicked()`, `passesFilter()`, `filteredCount()`);
+  vr_menu_checklist.inc (the rows); `vr_checklist tags <a,b|none>` sets the filter, and `vr_checklist` prints
+  `CLFILTER|<n> shown|` and `CLTAG|t|open|total|picked|name` lines; CLITEM gained a last field, the item's tags.
+- **Checks:** Misc/quakevr/checklist_tests_check.py: the file has a `# Tags:` line, every item line has `{tags:}` with
+  at least one tag, all from that line, just before its {test:} (`--lines` checks the tags only if present); prints
+  lines per tag. checklist_fold_check.py runs 3 and 4: CLTAG totals match the file, with the two smallest tags picked
+  the page lists exactly their items and only their sections' headers, the filter survives a restart (section totals),
+  `tags none` restores every section.
+- **Kit:** cl_ship_insert.py gives a ship's line without `{tags:}` tags from its prefix (vr,flatscreen / flatscreen /
+  quest,vr / vr) and matches already-present lines without their tags; cl_retire_ticks.py ignores `{tags:}` when
+  matching ticks; brief_rules.md's and cl_format_note.txt's line format name the tags.
+- **Tidy (eleventh pass, CHECKLIST_REORG.md):** 199 item lines to 169: 21 ticks retired, [New] sorted, 9 merged.
+- **Tests:** checklist_tests_check 124/0; checklist_fold_check 38/0.
