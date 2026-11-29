@@ -8647,8 +8647,17 @@ significantly." and "handslot: mismatch: off hand holds monster_knight, kind 2, 
   profiler runs (`qcpp_slow`, latched per outermost call); thinkcost() and instr_total keep their per-call counts.
 - **Proof:** each sub-step `qc_convert.py qtune fast --passes flow,andor,switch --no-profile` (compare e1m1, hip1m1,
   arena_wave6, smoke 38 cases in both modes); the smoke caught two generator bugs (a call's value read twice from
-  OFS_RETURN; ArrayGet* declared void), the compare one (zeroed ArrayGet values: every precache failed). Whole suite:
-  see the report line below.
+  OFS_RETURN; ArrayGet* declared void), the compare one (zeroed ArrayGet values: every precache failed). After merging
+  origin/next (qcconv3: the C++ default build, the stripped image) the same fast check PASS; qc_cpp_compare and the
+  qc_convert chunks now run the interpreter's side with `vr_qc_builtin_progs 0` (progs.dat: the image has no
+  statements). **Whole suite** (run_baseline, 2 lanes, the author's game running for part of it: low-impact runs and
+  40-minute caps, cut cases rerun): agrunt 96 + 136 cases 0 differ, smoke 38/0, console+scripts 45 of 46 equal
+  (ragdoll_stagger left out of the C++ rerun: its timing runs waited for the author's game; 53/4 in both modes before),
+  the release suite's 47 equal but: melee_phase 6/1 in both modes (known), parry_pose (an interpreter timeout once,
+  PASS in both on rerun), reload 114/2 in the interpreter only (the super shotgun's drawn colour checks: section 4's
+  flaky reload), xr_runtime failing in the interpreter only (its runs not launched: "no CASE"), scenario_check FAIL
+  in C++ and cut in the interpreter (qcconv3v: it fails the same in both). Suite and agrunt 1-99 ran before the
+  merge, the rest after it.
 - **Speed** (ABBA medians against the fused VM): PC ThinLTO `--exclusive`: hip1m1 fight 0.760 -> 0.533 ms a frame
   (x1.43; qc2cpp3's mechanical C++ x1.18), combat_48 0.853 -> 0.657 (x1.30; was x1.14). bench_armed_mix32 is not
   steady (its fight ends in the first block): no medians. Quest 3 (release APK with QvrQcCpp=1, test progs, unworn,
