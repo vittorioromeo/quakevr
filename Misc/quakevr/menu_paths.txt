@@ -5485,6 +5485,7 @@ vr_elite_glow_width|2|Tunables|Marker Rim Width|Advanced Options > Debug > Tunab
 vr_elite_glow_light_adapt|2|Tunables|Marker Light Adapt|Advanced Options > Debug > Tunables > Marker Light Adapt
 vr_elite_glow_light_ref|2|Tunables|Marker Full-Light Level|Advanced Options > Debug > Tunables > Marker Full-Light Level
 vr_elite_glow_light_floor|2|Tunables|Marker Dark Floor|Advanced Options > Debug > Tunables > Marker Dark Floor
+vr_elite_death_fade|2|Tunables|Death Fade|Advanced Options > Debug > Tunables > Death Fade
 vr_coop_markers_size|2|Tunables|Marker Size|Advanced Options > Debug > Tunables > Marker Size
 vr_coop_markers_vr_cone|2|Tunables|Headset View Cone|Advanced Options > Debug > Tunables > Headset View Cone
 vr_coop_markers_vr_dist|2|Tunables|Headset Marker Distance|Advanced Options > Debug > Tunables > Headset Marker Distance
@@ -6234,6 +6235,7 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Tools|Infect the Nearest Monster|Advanced Options > Debug > Tools > Infect the Nearest Monster
 |2|Debug - Tools|Check the Elites' Dye|Advanced Options > Debug > Tools > Check the Elites' Dye
 |2|Debug - Tools|Check the Elites' Marker|Advanced Options > Debug > Tools > Check the Elites' Marker
+|2|Debug - Tools|Check Dead Elites' Fade|Advanced Options > Debug > Tools > Check Dead Elites' Fade
 |2|Debug - Tools|Controller Bindings Screen|Advanced Options > Debug > Tools > Controller Bindings Screen
 |2|Debug - Tools|Print Controller Bindings|Advanced Options > Debug > Tools > Print Controller Bindings
 |2|Debug - Tools|Bindings Screen Tests|Advanced Options > Debug > Tools > Bindings Screen Tests
