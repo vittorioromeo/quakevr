@@ -9141,6 +9141,36 @@ His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus
 - **Open**: a Debug menu entry for `con_view test` (left out: menu pages are other workers' this round); the laser on
   the drop-down console in VR (vr_menuui.cpp's pointer drives only the menus).
 
+## crouchads: crouched on the sights, the support arm hangs down again, upright untouched (branch agent/crouchads, 2026-11-30)
+
+His words (2026-11-30): "a regression in the flatscreen crouch ADS pose ... the elbow/arms are all crooked and in unnatural
+positions." Found by crouchlean (its section, "crouchads"): first person crouched on the sights, the left (support) upper
+arm pointed straight up, 174 deg off down, the elbow 8.6 units over the shoulder.
+- Cause: not the hand. The off hand's up is the same upright and crouched (-0.88 0.44 0.18). solveArm builds the elbow's
+  pole (down, out, back; the tuck, the spread, the wrist's ease) in the chest's axes, and crouched the trunk leans 46 deg
+  forward (solveTorso's `axis`: vr_body_crouch_tilt and the squat's floor; upright 11 deg, the look's share and the
+  stance lean). The chest's down then points down and back and its back up: both nearly along an arm reaching forward and
+  up to the sights. Projected across that arm (twoBone), the body's pole left only a little up and out, and the hand's
+  term (vr_body_elbow_hand) turned what was left over the shoulder. Hence "elbow_hand 0 fixes it" (66 deg) and "crouch
+  pose strength 0 fixes it" (a shallower lean). Seen from outside the sights pose (seenAds) replaces the pole: natural,
+  and unchanged by this.
+- Fix (vr_avatar.cpp): solveTorso keeps the turn that takes the crouched trunk's lean back out (`Body::unlean`: about
+  the hips' sideways tilt, as deep as the crouch, `depthUnder(top)`), and solveArm's elbow axes are the chest's with it
+  taken out; the clavicle still follows the chest. Crouched, the elbow's axes are the upright chest's exactly (0.09 0.15
+  0.98 both ways): the upright arm, lower. Every body (the shared solver): the flat one, a headset's crouch, seats,
+  other players' copies. Lying and sliding have no lean (`lean` times 1 - lying): untouched.
+- Numbers (vr_flatcrouchads_test, first person; bend / elbow over the shoulder / upper arm off down): crouched left before
+  118.4 / +8.56 / 174.2, after 118.4 / -3.39 / 66.8 (upright 106.8 / -4.40 / 59.2); crouched right 136.8 / +0.19 / 91.3
+  before, 136.8 / +0.13 / 90.9 after. Upright before and after: 106.78 / -4.40 / 59.24 and 141.01 / -2.26 / 74.75,
+  identical (the poles to 2 decimals too). Third person (vr_flat_tp 1): every line identical, the pictures 0 pixels apart.
+  Seat 2 (coop, seat_join 0; `vr_flatcrouchads_test seat`): 4/0, and seat 2's own tile crouched no longer has the arm
+  across it.
+- Tests: vr_flatcrouchads_test 4/0 (was 2/2), seat 4/0, vr_flat_tp 1 4/0; flatslide_test.sh 24/4 (the known 4: the lean
+  head shot, the three keys); flatgrablimb 10/0 (one run 9/1, its known chest-case part pick).
+- Pictures: scratch/crouchads_fp_before_after.png (top before, bottom after; each upright then crouched),
+  crouchads_{before,after}_tp.png, crouchads_seat_before_after.png.
+- Open: a headset player crouched with the hands up at the face now gets the upright elbow axes too (elbows down, not
+  back and up); no VR test measures crouched arms.
 ## menumerge: one Options (VR Settings and Ironwail's Options merged); every row tagged VR only, flat only or both (branch agent/menumerge, 2026-11-29)
 
 - **What**: his items 3 and 4 (2026-11-30). The main menu's Options (and `menu_options`, the corner's Options button,
@@ -9164,3 +9194,40 @@ His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus
 - **Open**: Back from Ironwail's screens goes to Options' root, not the page the row was on. The Ironwail gamepad rows
   stay on its Controller screen (not rows: device-dependent). The VR Settings enum row in menu_main.c is kept, never
   shown. Hide-instead-of-grey is the search panel worker's (item 5).
+
+## dazzlerig2: the Dazzle Studio removed; its test and sweep are headless Rig Studio tests (branch agent/dazzlerig2, 2026-11-30)
+
+Stage 2 of "dazzlerig" (his words: "perform the migration and completely get rid of the dazzle studio"). The flashlight
+dazzle's shield is edited only as the Rig Studio's Dazzle Shield pose (Pose Studio Data, pose 5; see "dazzlerig").
+- **The last compare** before the legacy path went: `vr_dazzle_compare` 2688/0 (worst 0.00008 units, turns 0.000 deg).
+- **Removed**: vr_dazzlestudio.cpp/.hpp and vr_dazzlestudio_sweep.inc (2335 lines), the Debug > Tools and Tunables >
+  Flashlight Dazzle "Dazzle Studio" rows and its two Debug > Tests rows, the cvars vr_dazzlestudio_kind/_dual/_live/
+  _turn/_ahead/_weapon/_weapon2/_bayonet/_aim, vr_dazzle_legacy, vr_dazzle_file; quakevr/data/dazzle.txt and the
+  ignored dazzle_studiotest.txt; vr_dazzle_load/_save/_rows/_compare and dazzledata's table, file and legacy answers
+  (vr_dazzledata.cpp 707 -> 143 lines: the hints, the key reads shieldOf/shieldClass/gunClass, PF_dazzletweak). The
+  dazzlestudio scene. QuakeC untouched: VR_DazzleStudio_Spawn / _WeaponName / _Bayonet / _Held stay as the tests'
+  spawners (and their comments still name the old studio).
+- **vr_rigstudio_test_dazzle** (vr_dazzletest.cpp; Debug > Tests > Rig Studio: Dazzle Shield Keys Test): the studio
+  test's checks on agpose::set, headless (no window; a level loaded, flat screen or headset). A frozen shotgun grunt
+  ahead (QC VR_DazzleStudio_Spawn), the grunt's Dazzle Shield keys zero; Hand Place moves the hand sent by exactly it,
+  Gun Place the gun hand, Elbow the elbow, Forearm Twist the elbow alone; the keys as dazzletweak reads them (each class
+  its own, the sprayer the launcher's key, the saw the melee weapon's, a set's fallback class; kept in vr_agrunt_poses);
+  zero again: the pose exactly as before; Hand Turn / Gun Turn turn the hands; its kind's IK stretch and the Extra IK
+  Stretch sent (clamped); two revolvers their Two Guns key alone; weapon changes (two nail pistols, a pair, a super
+  shotgun with a bayonet, fists, its own) leave the keys alone; after: subject gone, vr_agrunt_freeze and the keys as
+  they were. Verdict "rigstudio_dazzle: N passed, M failed": 38/0 (mock headset). Key turns are kept to 0.1 degree a
+  component by agpose::set, so their read-back allows 0.2 degree.
+- **vr_rigstudio_test_dazzlesweep** (Debug > Tests > Rig Studio: Every Weapon's Dazzle Shield): the studio's sweep,
+  same options (zero, shots, clips, kind, set, most, stretch, noaim; `nudge <agpose class number>` now), same lines
+  (dazzle4, dazzle5, dazzle6 gun, dzr). Changes: the spread reference is per Dazzle Shield key (the first weapon of the
+  same key in its kind and set; before, one reference per set compared different classes' own keys, so the grunt's
+  dual melee weapons failed against two revolvers), a "dazzle4 key:" line names it; the class isolation runs inside it
+  (the grunt: shotgun, sword, sword with its Melee key's Hand Place +3 -> its hand up 3, revolver, revolver with its
+  Pistol key's Gun Place +3 -> its gun up at least half of it (aimed and reached by the IK: 1.9 measured), shotgun
+  again exactly as before). Port check: the grunt's sweep (flat) on the old studio and on the port, dzr lines compared
+  by dazzlerig_compare.py: 74/0, 0.0000 units, 0.000 deg. Full sweep (mock headset): 1166/4 (6 kinds, 1170 checks, under 40 min in the low-impact mode): the 4 are spread, pose quality: the knight's two heavy guns (grenade launcher, plasma gun, crossbow) 1.5-1.7 off two revolvers under its one Two Guns key, and the death knight's laser cannon 2.65/2.96 off its launcher key's first weapon; every aim within 2.26 deg; every isolation probe passes. After the merge with origin/next: the grunt's sweep 200/0, rigstudio_dazzle 38/0, rigstudio posekeys 14/0 (flat). vr_agrunt_test 232 (flashblind) fails 2 (the enforcer's hand 14.6 from its eyes, the dual wielder's left hand 7.6) exactly as on origin/next: not this branch's.
+- **Scene** rigstudio_dazzle (the Rig Studio on a shotgun grunt, Pose Studio Data on the Dazzle Shield); the dazzle
+  checklist lines retagged to it (studio lines) or to agrunt_flashblind (play lines); the Death Knight gun-class line
+  reworded for the Rig Studio. Debug > Tools > Rig Studio: Dazzle Shield and Tunables > Flashlight Dazzle open it
+  (vr_rigstudio monster_vr_grunt 4; vr_rigstudio_panel posedata 1; vr_rigstudio_posekey kind 0 class 1 pose 5).
+- **Open**: none for the migration. The sweep's failures listed above are pose quality, not the port.

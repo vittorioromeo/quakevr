@@ -2053,12 +2053,10 @@ za::Vector<Item> pageDebugTools()
         open("Texture Studio", pageIndex(pageTextureStudio))
             .help("The armed humanoids' recolours by weapon: each row's colour, strength, lightness and tint, and which "
                   "texels they dye (palette rows, painted texels), live on a row lined up ahead; saved to quakevr/humlook.txt."),
-        command("Dazzle Studio (Flat Screen)", "vr_dazzlestudio")
-            .help("vr_dazzlestudio: the flashlight dazzle's shield pose tweaked per armed humanoid kind (one weapon, and two: "
-                  "the dual-wielding set) in an ImGui window: the kind stands ahead of you shielding its eyes (frozen, or "
-                  "its hand rising and falling), gizmos on its hand, elbow and gun hand (click a dot, or 1 2 3; W move, E "
-                  "turn), sliders, the right-button drag turns it; Save writes quakevr/data/dazzle.txt (all zero: the base "
-                  "pose). vr_dazzlestudio test ends on 'dazzlestudio: N passed, M failed'. Flat screen only."),
+        command("Rig Studio: Dazzle Shield (Flat Screen)", "vr_rigstudio monster_vr_grunt 4;vr_rigstudio_panel posedata 1;vr_rigstudio_posekey kind 0 class 1 pose 5")
+            .help("The Rig Studio on a shotgun grunt with its Pose Studio Data window on the Dazzle Shield pose: the flashlight "
+                  "dazzle's shield per armed humanoid kind and weapon class (Hand Place, Hand Turn, Elbow, Forearm Twist, "
+                  "Extra IK Stretch, Gun Place, Gun Turn; Live, Subject Aims). It replaced the Dazzle Studio. Flat screen only."),
         header("Enemy Attributes"),
         command("Make the Nearest Monster Elite", "vr_attr_set elite 1")
             .help("vr_attr_set elite 1: the monster nearest you an elite (much faster fire, reaction, aim and swings, 1.25x "
