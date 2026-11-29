@@ -6411,8 +6411,8 @@ extern "C" void VR_SetupViewEntities()
         s.visualRot[hand] += turned;
     }
     // Flatscreen play: a prop held in one hand drawn in that hand as drawn here (made again from this view, its sway, bob
-    // and turn's lag in it), not where the frame's start placed it (vr_held.cpp followDrawnHands; vr_flat_carry_drawn).
-    if(flatplay::active() && !stereo::isRenderingEye() && !posingNow && vr_flat_carry_drawn.value != 0.f)
+    // and turn's lag in it), not where the frame's start placed it (vr_held.cpp followDrawnHands).
+    if(flatplay::active() && !stereo::isRenderingEye() && !posingNow)
     {
         held::followDrawnHands(s);
     }

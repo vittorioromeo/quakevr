@@ -1044,11 +1044,8 @@ float tugRagdoll(edict_t* ent, edict_t* player, int hand, int what, const glm::v
         // hilt a blade's length away, the body hung and swung from there on the hold's small torque (grabLever): a lift or a
         // swing moved the wound only some 70% of the hand's way, whatever the force. Measured 2026-11-08, vr_embed_test 27.)
         bg.hertz = bladeHertz();
-        if(vr_embed_move_at_wound.value >= 1.f)
-        {
-            bg.bladeReach = grip - bgs.at;
-            bgs.at = grip;
-        }
+        bg.bladeReach = grip - bgs.at;
+        bgs.at = grip;
         beginGrab(bg, bgs, player, hand, bpart);
         if(vr_debug_ragdoll.value || vr_knockdown_debug.value)
         {

@@ -6056,7 +6056,7 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
         // never shaking with it. Let go of the slide, the hand glides back onto its hold (as onto a new one).
         // (Begun on a hold on an upright or slanted rope; kept while the slide lasts on the same hold, wherever the server's
         // hold is meanwhile: a frame it is off the drawn rope (ropeHoldNear) must not let go of the lock.)
-        const bool lockSlide = vr_flat_rope_slide_lock.value != 0.f && (bits & slideStatBit) != 0 && pin.weight >= 1.f &&
+        const bool lockSlide = (bits & slideStatBit) != 0 && pin.weight >= 1.f &&
                                holdSerial == pin.serial && !rung && (pin.slideLocked || (pin.thickness > 0.f && palmOut.z >= -0.5f));
         if(vr_climb_debug.value >= 2.f && pin.slideLocked && !lockSlide)
         {

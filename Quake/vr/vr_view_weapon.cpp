@@ -1537,7 +1537,7 @@ void chooseGrip(const WeaponFrame& wf)
         // the holding hand to its tip), never one further up near the head, whichever the free hand hangs nearest (his
         // notes 2026-11-10: the two-handed hold took the "sword" spot, not the grip). A headset's hand chooses as before.
         int lowest = -1;
-        if(flatplay::active() && vr_flat_melee_grip.value != 0.f && flatplay::swungMelee(hand) && s.muzzleValid[hand])
+        if(flatplay::active() && flatplay::swungMelee(hand) && s.muzzleValid[hand])
         {
             const glm::vec3 toTip = s.muzzle[hand] - held.pos;
             float least = 1e30f;

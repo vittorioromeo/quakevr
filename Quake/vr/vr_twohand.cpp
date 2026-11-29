@@ -517,7 +517,7 @@ void applySword(hands::State& s, const glm::vec3 (&originalRots)[2], int holding
     // chooses that grip, vr_view_weapon.cpp's chooseGrip.)
     const bool flat = flatplay::active();
     const bool flatBlade = flat && flatplay::bladeAsked(holding);
-    if(bladeAt > 0.f && length > 8.f && !(flat && vr_flat_melee_grip.value != 0.f && !flatBlade))
+    if(bladeAt > 0.f && length > 8.f && !(flat && !flatBlade))
     {
         const glm::vec3 toTip = s.muzzle[holding] - holdingPos;
         // (Flatscreen's guard: the blade from as near the hand as the pose brings a long blade's hotspot in,

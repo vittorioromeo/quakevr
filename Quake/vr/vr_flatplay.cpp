@@ -1068,11 +1068,7 @@ constexpr float jabThrough = 8.f;
     glm::vec3 org, dir;
     crosshairRay(s, aim, org, dir);
     const float fixed = za::clamp(vr_flat_punch_aim_dist.value, 8.f, 96.f);
-    if(vr_flat_melee_aim_hit.value == 0.f && !jabFrom)
-    {
-        return org + dir * fixed;
-    }
-    float hit = vr_flat_melee_aim_hit.value == 0.f ? fixed : glm::dot(flatsight::crosshairHit(s, aim) - org, dir);
+    float hit = glm::dot(flatsight::crosshairHit(s, aim) - org, dir);
     if(jabFrom)
     {
         hit = za::max(hit + jabThrough, glm::dot(*jabFrom - org, dir) + punchReach);
@@ -1234,7 +1230,7 @@ constexpr float jabThrough = 8.f;
 // a trip of its own (a reload, the hands' swap).
 [[nodiscard]] bool parryAsked(int h)
 {
-    return vr_flat_parry.value != 0.f && (meleeIn(h) || poleParries(h)) && loneWeaponHand() == h && key_dest == key_game &&
+    return (meleeIn(h) || poleParries(h)) && loneWeaponHand() == h && key_dest == key_game &&
            client::offhandButton() && routeFire(false, false).rmbAims && !punching(h) && (!shoving(h) || fs().shoveBash) &&
            !flatreload::busy(h) && !flatswap::busy();
 }
@@ -2303,7 +2299,7 @@ struct PunchKind
 {
     PunchKind k;
     // (A prop in the fist: the overhead swing as a weapon's, vr_flat_prop_melee; 0 the fist's punch.)
-    k.overhead = heldIn(h) >= 0 ? vr_flat_swing.value != 0.f : propInFist(h) && vr_flat_prop_melee.value != 0.f;
+    k.overhead = heldIn(h) >= 0 || (propInFist(h) && vr_flat_prop_melee.value != 0.f);
     // (V with an empty hand: the overhand blow, the fist over the shoulder and down onto the crosshair, by the swing's path
     // with its own numbers, vr_flat_overhand_*; the fire button's straight punch unchanged. flatmelee4, his words 2026-11-25.)
     k.overhand = vKey && heldIn(h) < 0 && !propInFist(h) && vr_flat_overhand.value != 0.f;
@@ -2611,7 +2607,7 @@ constexpr float shovePassGrace = 0.15f;
 {
     const ShoveTimes w = shoveTimes();
     const double t = vr_gametime - fs().shoveAt;
-    return vr_flat_shove_pass_bodies.value != 0.f && inShove(h) && fs().shoveSent && t >= w.wind + w.push + w.hold &&
+    return inShove(h) && fs().shoveSent && t >= w.wind + w.push + w.hold &&
            t <= shoveTotal() + shovePassGrace;
 }
 
@@ -2684,7 +2680,7 @@ void startShove(const char* from)
     const bool bothFree = heldIn(HAND_OFF) < 0 && heldIn(HAND_MAIN) < 0;
     const bool bothArmed = heldIn(HAND_OFF) >= 0 && heldIn(HAND_MAIN) >= 0;
     fs().shoveBoth = vr_flat_shove_both_always.value != 0.f ||
-                   (vr_flat_shove_both.value != 0.f && (bothFree || (bothArmed && vr_flat_shove_both_armed.value != 0.f)));
+                   bothFree || (bothArmed && vr_flat_shove_both_armed.value != 0.f);
     fs().shoveAt = vr_gametime;
     fs().shoveSent = false;
     fs().shoveReady = vr_gametime + za::fmax(vr_flat_shove_cooldown.value, shoveTotal());
@@ -4751,7 +4747,7 @@ void handOffWall(hands::State& s, int h, const glm::vec3& root, float dt)
     const bool acting = punching(h) || shoving(h);
     const glm::vec3 way = root - s.pos[h];
     const float len = glm::length(way);
-    const bool mine = vr_flat_hand_collide.value != 0.f && vr_flat_gun_collide.value != 0.f && heldIn(h) < 0 &&
+    const bool mine = vr_flat_gun_collide.value != 0.f && heldIn(h) < 0 &&
                       (acting || heldIn(1 - h) < 0) && len > 0.01f;
     fs().wallDepth[h] = 0.f;
     if(!mine)
@@ -5084,7 +5080,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     // the shotgun 2 higher, Gun Down / Out Slide's 6 and 2 putting them back down: the guns jammed at the face, low. (Posed
     // at the slide's lower eye instead, the crouched trunk tilts further forward: the guns 3 higher and 4 further out.)
     // (Whenever the body has any of the slide in it: easing out after the slide too.)
-    const bool unslide = onBody && vr_flat_slide_arms.value != 0.f && avatar::slideIn();
+    const bool unslide = onBody && avatar::slideIn();
     const float slid = unslide ? geom::smooth01(slideTurn().lin) : 0.f;
     if(unslide && !rig.on)
     {
@@ -6039,9 +6035,9 @@ void status_f()
         // The melee parry's guard (vr_flat_parry_*): RMB held with one melee weapon.
         if(meleeIn(h) || fs().parry[h] > 0.f)
         {
-            Con_Printf("  parry guard: %s hand %s, share %.2f (vr_flat_parry %g, in %g s, out %g s; raised %d times)%s\n",
+            Con_Printf("  parry guard: %s hand %s, share %.2f (in %g s, out %g s; raised %d times)%s\n",
                 h == HAND_MAIN ? "main" : "off", fs().parryWant[h] ? "asked for" : "not asked for", parryShare(h),
-                vr_flat_parry.value, vr_flat_parry_in_time.value, vr_flat_parry_out_time.value, fs().parries,
+                vr_flat_parry_in_time.value, vr_flat_parry_out_time.value, fs().parries,
                 fs().parryReachedAt[h] >= fs().parryAskedAt[h] && fs().parryAskedAt[h] > -1e8 ? "" : ", not reached yet");
             // The guard's bash (vr_flat_bash_*) and its blade grip (vr_flat_parry_blade): the free hand off the blade's
             // hotspot as posed and as drawn (units), and whether vr_twohand holds the weapon by its blade.
