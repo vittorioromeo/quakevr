@@ -190,6 +190,8 @@ Flat-screen or VR: shove an elite armed grunt and an ordinary one: the elite ste
 Flat-screen or VR: in co-op, an elite the host makes (vr_attr_set elite 1) shows its dark gold dye on the other player's screen too. {test:mp_coop_bot}
 ## Lifts
 Coop with a bot teammate by e1m1's first lift: ride the lift up and leave the bot below; it never stands under the raised lift, it waits at the edge and boards when the lift comes down. {test:mp_coop_shaft}
+Flat-screen: in the Dazzle Studio drag the Dazzle IK Stretch Extra slider (under IK Stretch) and move the Hand offset past the arm's reach: the shielding arm now stretches to the hand; the "shielding x" figure never passes x1.50; Save, close, reopen: the extra is still there, and the kind's other poses (aim, swings) are unchanged {test:dazzlestudio}
+Flat-screen: in the Dazzle Studio step through the Weapon list with its arrows (fists, pistols, shotguns, rocket launcher, melee weapons) and tick Bayonet on a gun: the subject is put back holding each one at once, the bayonet appears on guns it fits, and the pose sliders keep their values; in Two Weapons pick a Right Weapon and a Left Weapon: only weapons that pair are offered {test:dazzlestudio}
 
 [7. Armoured beasts]
 ## Armour on the body
