@@ -112,6 +112,7 @@ struct Trip
     bool firstKey{false};        // reloadstudio5: the key playing is the trip's first (the grip's let-go goes with it)
     float lookFrom{0.f};         // reloadstudio6: the stance's look on the free hand as the trip started (lookLeave)
     float stanceFrom{0.f};       // reloadstudio6: the stance's share as the key started (stanceLeave)
+    int carryFrom{-1};           // reloadfix7: the grip's pin had the free hand as the trip started (1; 0 the stance's look: carryHeld)
     float pinFrom{0.f};          // reloadstudio6: the grip's pin on the free hand as the trip started (PoseSample::fromPin)
     float attachFrom{0.f};       // reloadstudio5: the drawn free hand's share on the drawn gun at the key's start (attachAt)
     Offsets from;                // the key's start
@@ -141,6 +142,7 @@ struct ProcState
     bool bitUp[2]{false, false}; // the server's procedural bit for each hand's gun, last frame
     int gunHand{HAND_MAIN};      // the hand whose gun is posed (the trip's, the lock's)
     Offsets gunNow;              // the gun as posed this frame (apply; the report)
+    glm::vec3 gunShift{0.f};     // reloadfix7: the gun hand's move since the key started, this frame (holdPlace in the lock)
     glm::vec3 tracePouch{0.f};   // reloadstudio5: the pouch off the player as a Pouch key last targeted it (body frame; posetrace)
     double lastTime{-1e9};
     // The port as last measured (the gun hand's frame: forward, left, up), and its opening's way.
@@ -312,6 +314,7 @@ struct Lock
     int shown{-100};   // the lock value last announced
     float lookFrom{0.f}; // reloadstudio6: the stance's look the free hand would have, settled, as the lock came on (lookLeave)
     float stanceFrom{0.f}; // reloadstudio6: and the stance's own share (stanceLeave)
+    int carryFrom{-1};     // reloadfix7: and whether the grip's pin would have it (carryHeld)
     int gun{HAND_MAIN};
     int free{HAND_OFF};
     int weapon{0};
@@ -475,6 +478,13 @@ void bodyAxes(float bodyYaw, glm::vec3& fwd, glm::vec3& right)
 void holdPlace(const hands::State& s, int g, const glm::vec3& startPos, const glm::vec3& startRot, glm::vec3& pos, glm::vec3& rot)
 {
     Trip& t = ps().trip;
+    if(lk().on)
+    {
+        // (reloadfix7: the lock's return too, made each frame from the key's start: off the gun hand where it was then.)
+        pos = startPos + ps().gunShift;
+        rot = startRot;
+        return;
+    }
     if(!t.holdKnown)
     {
         t.holdKnown = true;
@@ -1107,6 +1117,7 @@ void playKey(hands::State& s, int f, int g, const Reload& r, int k, const Offset
     s.pos[g] += fromBody(out.gunOfs, s.bodyYaw);
     ps().gunHand = g;
     ps().gunNow = out;
+    ps().gunShift = fromBody(out.gunOfs - from.gunOfs, s.bodyYaw);
     glm::vec3 fromPos, fromRot, toPos, toRot, port;
     placeOf(s, f, from, fromPos, fromRot);
     target(s, f, g, r, key, fromPos, fromRot, toPos, toRot, &port);
@@ -1220,6 +1231,7 @@ bool lockFrame(int value)
         // launcher's grip out of the pin's way (flatsight carryToGrip) and the look would seem to take the hand.
         lk().lookFrom = flatsight::lookWould(1 - g);
         lk().stanceFrom = flatsight::stanceRaw();
+        lk().carryFrom = flatsight::pinTakes(1 - g) ? 1 : 0;
     }
     lk().on = true;
     lk().gun = g;
@@ -1375,8 +1387,9 @@ void frame(bool on)
             // (reloadstudio5: the eases on top of the keys: the free hand on the drawn gun, the stance's look, the grip's pin, the
             // two-handed aim, the gun's open pose)
             const int tf = p.lock ? lk().free : ps().trip.free;
-            Con_Printf("fprl_trace4: attach %.2f look %.2f pin %.2f two %.2f open %.2f\n", dg().share, flatsight::lookShare(tf),
-                flatsight::pinShare(tf), twohand::transition(1 - tf), flatreload::openShare(1 - tf));
+            Con_Printf("fprl_trace4: attach %.2f look %.2f pin %.2f two %.2f open %.2f stance %.2f %.2f %.2f\n", dg().share,
+                flatsight::lookShare(tf), flatsight::pinShare(tf), twohand::transition(1 - tf), flatreload::openShare(1 - tf),
+                flatsight::stanceRaw(), flatsight::stanceShare(1 - tf), stanceLeave());
             Con_Printf("fprl_trace5: free %.2f %.2f %.2f gun %.2f %.2f %.2f pouch %.2f %.2f %.2f\n", p.freeBodyPos.x, p.freeBodyPos.y, p.freeBodyPos.z,
                 p.gunBodyPos.x, p.gunBodyPos.y, p.gunBodyPos.z, ps().tracePouch.x, ps().tracePouch.y, ps().tracePouch.z);
             // (reloadstudio6: the free hand as the keys placed it last, the same frame: body frame off the player)
@@ -1483,6 +1496,7 @@ void frame(bool on)
             // the first key (lookLeave), as the studio's lock shows it.
             t.lookFrom = flatsight::lookRaw(t.free);
             t.pinFrom = flatsight::pinShare(t.free);
+            t.carryFrom = flatsight::pinTakes(t.free) ? 1 : 0;
             const int first = reloadsys::firstKey(*nr, false, [&](Cond c) { return condMet(c, t.gun); });
             if(first >= 0)
             {
@@ -1859,7 +1873,24 @@ bool freesForGrip(int h)
 
 float returnShare(int h)
 {
-    return !lk().on && ps().trip.on && ps().trip.ending && h == ps().trip.free && freesForGrip(h) ? za::clamp(ps().trip.t, 0.f, 1.f) : -1.f;
+    const bool lock = lk().on;
+    if(lock ? h != lk().free : !(ps().trip.on && ps().trip.ending && h == ps().trip.free))
+    {
+        return -1.f;
+    }
+    if(!freesForGrip(h))
+    {
+        return -1.f;
+    }
+    // (reloadfix7: the lock's return as a trip's. A finish key to Rest after another, the super shotgun's close after its
+    // return, the revolver's return after its close: the hand on the grip already, all of it.)
+    const Reload* r = reloadOf(lock ? lk().weapon : ps().trip.weapon);
+    const int k = lock ? lk().key : ps().trip.key;
+    if(r && k > 0 && r->keys[k - 1].finish && r->keys[k - 1].target == Target::Rest)
+    {
+        return 1.f;
+    }
+    return za::clamp(lock ? lk().t : ps().trip.t, 0.f, 1.f);
 }
 
 float lookLeave(int h)
@@ -1896,6 +1927,15 @@ float stanceLeave()
         return -1.f;
     }
     return (lock ? lk().stanceFrom : ps().trip.stanceFrom) * (1.f - za::clamp(lock ? lk().t : ps().trip.t, 0.f, 1.f));
+}
+
+int carryHeld(int h)
+{
+    if(lk().on)
+    {
+        return h == lk().free ? lk().carryFrom : -1;
+    }
+    return ps().trip.on && h == ps().trip.free ? ps().trip.carryFrom : -1;
 }
 
 bool busy(int h)
