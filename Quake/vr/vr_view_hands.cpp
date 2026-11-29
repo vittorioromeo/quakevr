@@ -4265,9 +4265,14 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
             }
             // The super shotgun open: the hand on its fore-end turned down with the barrels (the author: it kept the
             // shut gun's turn, as if it held nothing).
+            // (reloadfix8: by the grip's share, as the turn onto the grip above: whole, a flat-screen procedural reload's look
+            // easing off the open gun's fore-end kept the barrels' turn to its last frame, then dropped it -- 40.7 degrees in
+            // a frame from the super shotgun's present key to its reach, the gun already open.)
             if(heldSpot && heldSpot->ssgTurned)
             {
-                handRot = basisAngles(ssgWorldTurn(entities().weapon[other], ssgHands()[other].angle) * anglesBasis(handRot));
+                const glm::quat barrels = glm::quat_cast(ssgWorldTurn(entities().weapon[other], ssgHands()[other].angle));
+                const glm::quat share = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, barrels, za::clamp(gripBlend, 0.f, 1.f));
+                handRot = basisAngles(glm::mat3_cast(share) * anglesBasis(handRot));
                 if(vr_reload_debug.value >= 2 && developer.value)
                 {
                     Con_Printf("ssg: the hand on the open barrels turned %.1f deg with them (pitch %.1f)\n",

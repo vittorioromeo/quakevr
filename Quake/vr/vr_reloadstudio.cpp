@@ -1347,6 +1347,21 @@ void matchCompare(const MatchSample& g, const flatprocreload::PoseSample& l)
     const Reload& r = cur();
     Con_Printf("reloadstudio_match: %s key %d (%s) at %.2f: hand %.3f u %.2f deg, free hand %.2f deg, gun %.2f deg (body)\n", r.gun, g.key + 1,
         r.keys[g.key].name, g.t, place, turn, free, gun);
+    if(place >= 0.1f)
+    {
+        // (reloadfix8: where the keys aimed the hand, studio against game: the port measured, the item in the hand)
+        // (studio / game; short lines: the console wraps long ones)
+        Con_Printf("reloadstudio_match:   port %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.portIn.x, l.portIn.y, l.portIn.z, g.game.portIn.x,
+            g.game.portIn.y, g.game.portIn.z);
+        Con_Printf("reloadstudio_match:   face %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.faceIn.x, l.faceIn.y, l.faceIn.z, g.game.faceIn.x,
+            g.game.faceIn.y, g.game.faceIn.z);
+        Con_Printf("reloadstudio_match:   item %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.itemAt.x, l.itemAt.y, l.itemAt.z, g.game.itemAt.x,
+            g.game.itemAt.y, g.game.itemAt.z);
+        Con_Printf("reloadstudio_match:   ref %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.itemRef.x, l.itemRef.y, l.itemRef.z, g.game.itemRef.x,
+            g.game.itemRef.y, g.game.itemRef.z);
+        Con_Printf("reloadstudio_match:   gun drawn off %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.gunOff.x, l.gunOff.y, l.gunOff.z,
+            g.game.gunOff.x, g.game.gunOff.y, g.game.gunOff.z);
+    }
     char label[96];
     q_snprintf(label, sizeof(label), "%s key %d (%s) at %.2f: studio as game", r.gun, g.key + 1, r.keys[g.key].name, g.t);
     // (reloadstudio6: midway too, within matchPlaceMid: the take's and the carry's were 2-5 units off there till the round

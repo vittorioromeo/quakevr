@@ -164,6 +164,10 @@ struct PoseSample
     // left, up; turns as the angles of the relative axes), the view's pitch and the body's yaw off the view's.
     glm::vec3 freeBodyPos{0.f}, freeBodyRot{0.f}, gunBodyPos{0.f}, gunBodyRot{0.f};
     float viewPitch{0.f}, bodyOffView{0.f};
+    // reloadfix8: what the keys aimed the free hand at, in the gun hand's game frame: the port measured (and its opening's
+    // way), the item's place and reference in the hand (the match test prints them where studio and game part).
+    glm::vec3 portIn{0.f}, faceIn{0.f}, itemAt{0.f}, itemRef{0.f};
+    glm::vec3 gunOff{0.f}; // the gun hand as drawn off its game pose (hands::current), in the drawn gun hand's frame
 };
 bool poseSample(PoseSample& out);
 // reloadstudio4 (the studio's match test): a real reload's pose sample taken at each frame's start (as drawn last frame,
