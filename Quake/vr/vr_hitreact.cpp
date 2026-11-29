@@ -1360,6 +1360,7 @@ void parseArmPose()
         m.flags = (m.flags & ~(apLeftFree | apTwo)) | ((b & 1) ? apLeftFree : 0) | ((b & 2) ? apTwo : 0);
         m.offKeyed = (b & (4 | 8)) != 0; // (16 alone: the IK stretch only)
         m.keyGun = (b & 32) != 0;        // (its key's On the Gun: no flag of its own follows)
+        m.shield = (b & 64) != 0;        // (the dazzle shield up: nothing follows; ROUND26.md "dazzle5")
         const auto readShorts = [](glm::vec3& v, float per) {
             for(int i = 0; i < 3; i++)
             {

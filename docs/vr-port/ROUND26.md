@@ -8611,6 +8611,42 @@ significantly." and "handslot: mismatch: off hand holds monster_knight, kind 2, 
 - Open: a limb's fingers still go 1-3 cm into a grunt's arm in some landings (the grasp's spheres against the skinned mesh);
   VR hands are untouched (a real hand lays itself). For after the C++ conversion (QC): VR_Ragdoll_HandFrame could run before
   VR_Hand_Check, making the engine's slot write unneeded.
+## dazzle5: the dazzle shield's weapons kept out of its drawn head, on each client (branch agent/dazzle5, 2026-11-29)
+
+Follows "dazzle4" (its open item: the server only guesses where a weapon is drawn; "the real fix belongs client-side in
+agarms"). Engine only, QuakeC untouched.
+- **The client knows the shield is up**: the engine's pose writer (PF_agposesend, after agShieldSend, which now returns
+  whether the shield is up) sets the off-hand block's free bit 64 (a block made when there was none: flags 4 and 16 moved
+  into its bits 1 and 2 as the block carries them, so an older client reads the same pose; nothing follows the bit).
+  ArmPoseMsg::shield. QuakeC's own writer (vr_agposesend 0) sends no bit: no clearance then.
+- **Head clearance** (vr_hitreact_skin.cpp headClearApply / headClearMeasure; `vr_agrunt_dazzle_clear` 1, Debug > Tests
+  "Dazzle Shield: Weapons Out of Its Head"; 2 prints each correction every frame): after the arms are solved, each held
+  weapon's drawn surface (its model's triangles sampled every 0.75 units, one sample a half-spacing cell; cached per model)
+  against the drawn head (the head bone's middle, a sphere 0.18 of the shielding arm's drawn length: the sweep's), less
+  0.12 of the arm either side of its grip (what the hand holds), kept 0.03 of the arm further. A weapon in it: its hand
+  turned about its wrist (agarms::Placed::wristAt, new) by the least turn that clears it (the shielding hand alone: at
+  most 90 degrees, its forearm never moved; the gun hand: 40 degrees, then its hand and forearm slid away from the head),
+  eased in over a few frames (0.06 s), laid on the hand's target before the next solve. Measured on the weapon as drawn
+  less the correction, and continued from the correction it has (let go as far as it stays clear, then pushed on about
+  the deepest point's axis): a search from nothing each frame flipped between two ways round when a sword's tip and guard
+  were the deepest by turns (the crossbow knight's Justice sword never settled). Let go when the shield drops.
+- **Sweep** (vr_dazzlestudio_sweep.inc): the head check is now the client's measure of the drawn surfaces (hitreact::
+  shieldHeadClear) when it has one; "dazzle5 clear: mesh M uncorrected U line L" per weapon (L: dazzle4's line-and-girth
+  measure, kept for comparison: it counts a guard's or hammer head's girth along the whole line, so it still reports
+  clips no surface makes: the grunt's two-weapon swords, 11). The forearm and hand checks measure the shield's pose less
+  the wrist turn (hitreact::clearedGrip: its grip point unturned; the elbow and wrist themselves are printed, "dazzle5
+  arm"). New option `clips`: a screenshot of each weapon that is in the head uncorrected.
+- **Measured** (the full sweep, his poses; weapons in the head by the drawn surfaces, uncorrected -> corrected, the worst):
+  grunt one 0 -> 0, two 3 -> 0 (-0.50 -> +0.68); enforcer one 2 -> 0 (the Hunter Ogre's hammer -2.90 -> +0.79, mace -1.38
+  -> +0.92), two 0; knight 0 / 0; death knight 0 / 0; AD death guard one 0, two 5 -> 0 (-2.95 -> +0.08); AD crossbow knight
+  one 0, two 7 -> 0 (-3.12 -> +0.65). The shielding forearm's spread per kind unchanged (worst 0.68 / 0.66 against 0.68 /
+  0.64; the drawn wrist 0.00 off, the elbow at most 0.30). Sweep 884/31 -> 901/14: the 14 left are dazzle4's (the
+  knight's two melee weapons' grip offsets 1.7-2.1, the death knight's laser cannon 2.57), the same with it off.
+- **Strips** (worktree scratch/dazzle5_<kind>.png, each weapon the clearance moved: off left, on right, brightened):
+  grunt, enforcer, AD death guard, AD crossbow knight (scratch/dazzle5_strips.py from dazzle5_shots.sh's runs). The
+  sweep's camera is in front: the shielding forearm hides most of the head, so the turn shows best on the blade's angle.
+- **Open**: the bare shielding hand (one weapon) has nothing to clear; a weapon past the 90-degree wrist turn would stay
+  in (none now). Multiplayer: a remote client corrects its own drawing the same way (the bit is in the pose message).
 
 ## suitespeed: the whole test suite in ~18 min instead of ~2 hours (branch agent/suitespeed, 2026-11-30)
 

@@ -19,6 +19,8 @@ Flat-screen: in the Dazzle Studio step the Weapon list through rifles, pistols, 
 Flat-screen: in the Dazzle Studio raise the Dazzle IK Stretch Extra and drag the Hand dot past the arm's reach: the shielding arm now stretches to it (before it stopped at its unstretched reach whatever the slider said). {tags:flatscreen,enemies} {test:dazzlestudio}
 Flat-screen: in the Dazzle Studio pick a melee weapon: the window says it edits the MELEE set; move the hand: only melee weapons change, a gun shows the ranged pose; Follow Ranged drops the melee set again. {tags:flatscreen,enemies} {test:dazzlestudio}
 Flat-screen or VR: shine your flashlight in the eyes of grunts, knights and enforcers holding different weapons (a sword, a pistol, a rocket launcher, two weapons): each covers its eyes the same way, its weapon kept out of its face. {tags:flatscreen,vr,enemies} {test:agrunt_flashblind}
+Flat-screen: in the Dazzle Studio tick Two Weapons and step the Weapon list through the swords, axes and launchers (try the AD Death Guard and the AD Crossbow Knight too): the weapon in the shielding hand turns at the wrist to stay out of the face while the shielding forearm stays put; with one weapon a big hammer or mace in the gun hand stays beside the head, never through it. Debug > Tests "Dazzle Shield: Weapons Out of Its Head" off shows the old clipping. {tags:flatscreen,enemies,weapons} {test:dazzlestudio}
+Flat-screen or VR: shine the flashlight at armed grunts, enforcers and knights holding two weapons until they shield their eyes: their blades and guns turn away from their faces as the arm comes up and go back when it drops, with no pop. {tags:vr,flatscreen,enemies} {test:dazzlestudio}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
