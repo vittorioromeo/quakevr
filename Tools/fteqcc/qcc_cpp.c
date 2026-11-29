@@ -225,6 +225,15 @@ static void cg_nameset_clear (cgnames_t *s)
 }
 
 static char **cg_fname; // C++ name of each function (index), NULL for builtins
+// typed signatures (step 1.8): a function with fixed parameters is a C++ function of them, returning its value
+// (`float VR_AG_Walk (float yaw, float d)`); qct::name is its thunk for the function table (the engine's calls, the
+// function values' calls: the parameters from OFS_PARM*). The value is also left in OFS_RETURN, as the VM's.
+static unsigned char *cg_sig; // per function: typed
+static signed char *cg_pk;	  // per function * 8: a parameter's kind (K_F, K_I, K_V)
+static signed char *cg_rk;	  // per function: the return kind, or -1 (void)
+static const char *const cg_ktype[6] = {"float", "int", "glm::vec3", "", "", "bool"};
+static const char *fr_retread (void);
+static void fr_parmname (cgbuf_t *b, int src);
 
 // ---- source lines (each QuakeC line as a comment above its C++) ----
 static char *cg_srcname, *cg_srcdata;
@@ -542,7 +551,7 @@ static void cg_statement (cgbuf_t *b, int s)
 		cg_immcomment (b, s, 0, op);
 		break;
 	case 0: case 43: // DONE RETURN
-		cb_puts (b, "QCPP_RETURN("); cg_ofsexpr (b, s, 0); cb_printf (b, ", %d); return;", s);
+		cb_puts (b, "QCPP_RETURN("); cg_ofsexpr (b, s, 0); cb_printf (b, ", %d); return%s;", s, fr_retread ());
 		break;
 	case 44: // NOT_F
 		cg_f (b, s, 2, 0); cb_puts (b, " = !"); cg_f (b, s, 0, 1); cb_puts (b, ";");
@@ -567,7 +576,7 @@ static void cg_statement (cgbuf_t *b, int s)
 		if (fn > 0 && cg_df[fn].first_statement < 0)
 			cb_printf (b, "QCPP_BUILTIN(%d, %d, %d); // %s", s, op - 51, fn, cg_fnname (fn));
 		else if (fn > 0 && cg_fname[fn])
-			cb_printf (b, "QCPP_CALL(%d, %d, qc::%s);", s, op - 51, cg_fname[fn]);
+			cb_printf (b, "QCPP_CALL(%d, %d, %s::%s);", s, op - 51, cg_sig[fn] ? "qct" : "qc", cg_fname[fn]);
 		else
 		{
 			cb_printf (b, "QCPP_CALLD(%d, %d, ", s, op - 51); cg_i (b, s, 0); cb_puts (b, ");");
@@ -999,11 +1008,12 @@ static unsigned char *fr_hascall; // per statement: the next after a call, readi
 static int fr_ncalls, fr_nretcalls;
 static cgbuf_t fr_args[8]; // a folded call's arguments
 static cgbuf_t fr_retcall; // a call folded into the next statement: "QCALL*" without its kind letter, then "(s, f, args)"
-static int fr_retcallon;
+static int fr_retcallon, fr_retcallrk; // (fr_retcallrk: a typed callee's return kind, -1 void; -2 untyped)
+static int fr_argk[8];
 static int mem_constfield (int s);
 typedef struct
 {
-	int stmt, simple, bad;
+	int stmt, simple, bad, w;
 	frrs_t rs;
 } frparm_t;
 static frrs_t *fr_rs;			 // per var: the pending fold's read set
@@ -1114,6 +1124,7 @@ static void fr_window (int s, int op, const fracc_t acc[3], frparm_t parms[8], i
 				return;
 			memset (q, 0, sizeof (*q));
 			q->stmt = s;
+			q->w = acc[dk].w;
 			q->simple = !fr_hascall[s];
 			for (k = 0; k < 3; k++)
 				if (acc[k].rw == 1)
@@ -1163,6 +1174,13 @@ static void fr_callfold (int c, int op, int end, const unsigned char *label, int
 	}
 	if (nested > 1 || (nested && !plain))
 		return;
+	{
+		const int fn = cg_callee (c);
+		if (fn > 0 && cg_fname[fn] && cg_sig[fn])
+			for (k = 0; k < n; k++)
+				if (parms[k].w != (cg_pk[fn * 8 + k] == K_V ? 3 : 1))
+					return;
+	}
 	fr_callv[c] = 1;
 	fr_ncalls++;
 	for (k = 0; k < n; k++)
@@ -1832,9 +1850,18 @@ static void fr_r (cgbuf_t *b, int s, int which, int kind)
 	if (o == OFS_RETURN && fr_retcallon && (kind == K_F || kind == K_I || kind == K_V))
 	{
 		const char *p = fr_retcall.p, *paren = strchr (p, '(');
-		cb_putn (b, p, (size_t)(paren - p));
-		cb_puts (b, kind == K_F ? "F" : kind == K_I ? "I" : "V");
-		cb_puts (b, paren);
+		if (fr_retcallrk == -2) // (the untyped call's form for the kind read: QCALLF...)
+		{
+			cb_putn (b, p, (size_t)(paren - p));
+			cb_puts (b, kind == K_F ? "F" : kind == K_I ? "I" : "V");
+			cb_puts (b, paren);
+		}
+		else if (fr_retcallrk == kind)
+			cb_puts (b, p);
+		else if (fr_retcallrk >= 0 && fr_retcallrk != K_V && kind != K_V)
+			cb_printf (b, "%s(%s)", kind == K_I ? "QI" : "QF", p);
+		else // (a void callee's OFS_RETURN, or a vector read as a float: the global after the call)
+			cb_printf (b, "(%s, %s(OFS_RETURN))", p, kind == K_F ? "F" : kind == K_I ? "I" : "QV");
 		fr_retcallon = 0;
 		return;
 	}
@@ -1879,6 +1906,7 @@ static void fr_w (cgbuf_t *b, int s, int which, int ekind, const char *e)
 		const int k = fr_argv[s] - 1;
 		fr_args[k].n = 0;
 		cb_printf (&fr_args[k], ekind == K_F && fr_curbool ? "float(%s)" : "%s", e);
+		fr_argk[k] = ekind;
 		return;
 	}
 	if (fr_isframe (o) && fr_foldv[s])
@@ -1952,6 +1980,8 @@ static void fr_w (cgbuf_t *b, int s, int which, int ekind, const char *e)
 }
 
 static cgbuf_t fr_eb[4]; // operand and expression scratch
+static int fr_pexact[8];	// a typed function's parameter k is var fr_pexact[k] itself (-1: p<k>, copied)
+static cgbuf_t cg_thunks;	// the current file's thunks (namespace qct)
 // An operand's own kind (a frame var's, a member's, an immediate's type), or deflt.
 static int fr_natkind (int s, int which, int deflt)
 {
@@ -1995,6 +2025,13 @@ static const char *fr_fieldop (int i, int s)
 	else
 		cg_field (&fr_eb[i], s);
 	return fr_eb[i].p;
+}
+
+// A typed function's return value after the VM's OFS_RETURN copy (" F(OFS_RETURN)"...), or "" (void, untyped).
+static const char *fr_retread (void)
+{
+	const int rk = cg_sig[fr_fn] ? cg_rk[fr_fn] : -1;
+	return rk == K_F ? " F(OFS_RETURN)" : rk == K_I ? " I(OFS_RETURN)" : rk == K_V ? " QV(OFS_RETURN)" : "";
 }
 
 // A return's operand is a scalar / a vector by its def (no def: neither; the VM's 3-slot copy then).
@@ -2156,21 +2193,21 @@ static void fr_statement (cgbuf_t *b, int s)
 		{
 			const int rk = fr_retkind (fr_fn);
 			cb_printf (b, "%s(OFS_RETURN) = %s; ", rk == K_F ? "F" : "I", fr_op (0, s, 0, rk));
-			cb_printf (b, "QCPP_LEAVE(%d); return;", s);
+			cb_printf (b, "QCPP_LEAVE(%d); return%s;", s, fr_retread ());
 			break;
 		}
 		if (!fr_isframe (a) && a != 0 && fr_retw (fr_fn) == 3 && fr_vectorop (s))
 		{
-			cb_printf (b, "QSETV(OFS_RETURN, %s); QCPP_LEAVE(%d); return;", fr_op (0, s, 0, K_V), s);
+			cb_printf (b, "QSETV(OFS_RETURN, %s); QCPP_LEAVE(%d); return%s;", fr_op (0, s, 0, K_V), s, fr_retread ());
 			break;
 		}
 		if (!fr_isframe (a))
 		{
 			if (!a)
-				cb_printf (b, "QCPP_DONE(%d); return;", s);
+				cb_printf (b, "QCPP_DONE(%d); return%s;", s, fr_retread ());
 			else
 			{
-				cb_puts (b, "QCPP_RETURNG("); cg_ofsexpr (b, s, 0); cb_printf (b, ", %d); return;", s);
+				cb_puts (b, "QCPP_RETURNG("); cg_ofsexpr (b, s, 0); cb_printf (b, ", %d); return%s;", s, fr_retread ());
 			}
 			break;
 		}
@@ -2197,7 +2234,7 @@ static void fr_statement (cgbuf_t *b, int s)
 					cb_puts (b, "; ");
 				}
 			}
-			cb_printf (b, "QCPP_LEAVE(%d); return;", s);
+			cb_printf (b, "QCPP_LEAVE(%d); return%s;", s, fr_retread ());
 		}
 		break;
 	}
@@ -2235,12 +2272,30 @@ static void fr_statement (cgbuf_t *b, int s)
 			c->n = 0;
 			if (fn > 0 && cg_df[fn].first_statement < 0)
 				cb_printf (c, "QBUILTIN(%d, qb::%s", s, cg_nameset_get (&cg_bnames, cg_fnname (fn), (unsigned)fn));
+			else if (fn > 0 && cg_fname[fn] && cg_sig[fn] && op - 51 < (int)cg_df[fn].numparms)
+				cb_printf (c, "QCN(%d, %d, qc::%s", s, op - 51, cg_fname[fn]); // (fewer arguments: argc, the rest below)
+			else if (fn > 0 && cg_fname[fn] && cg_sig[fn])
+				cb_printf (c, "QC(%d, qc::%s", s, cg_fname[fn]);
 			else if (fn > 0 && cg_fname[fn])
 				cb_printf (c, "QCALL(%d, qc::%s", s, cg_fname[fn]);
 			else
 				cb_printf (c, "QCALLD(%d, %s", s, fr_op (0, s, 0, K_I));
+			fr_retcallrk = fn > 0 && cg_fname[fn] && cg_sig[fn] ? cg_rk[fn] : -2;
 			for (k = 0; k < op - 51; k++)
-				cb_printf (c, ", %s", fr_args[k].p);
+			{
+				// (a typed callee's parameter in its kind: bit casts)
+				const int pk = fr_retcallrk != -2 ? cg_pk[fn * 8 + k] : fr_argk[k];
+				if (pk != fr_argk[k] && pk != K_V && fr_argk[k] != K_V)
+					cb_printf (c, ", %s(%s)", pk == K_I ? "QI" : "QF", fr_args[k].p);
+				else
+					cb_printf (c, ", %s", fr_args[k].p);
+			}
+			// a typed callee's parameters past the call's arguments: what the VM's entry copies, the slots' values
+			for (k = op - 51; fr_retcallrk != -2 && k < (int)cg_df[fn].numparms; k++)
+			{
+				const int pk = cg_pk[fn * 8 + k];
+				cb_printf (c, ", %s(OFS_PARM%d)", pk == K_F ? "F" : pk == K_I ? "I" : "QV", k);
+			}
 			cb_puts (c, ")");
 			if (fr_callv[s] == 2)
 			{
@@ -2254,7 +2309,7 @@ static void fr_statement (cgbuf_t *b, int s)
 		if (fn > 0 && cg_df[fn].first_statement < 0)
 			cb_printf (b, "QCPP_BUILTIN(%d, %d, %d); // %s", s, op - 51, fn, cg_fnname (fn));
 		else if (fn > 0 && cg_fname[fn])
-			cb_printf (b, "QCPP_CALL(%d, %d, qc::%s);", s, op - 51, cg_fname[fn]);
+			cb_printf (b, "QCPP_CALL(%d, %d, %s::%s);", s, op - 51, cg_sig[fn] ? "qct" : "qc", cg_fname[fn]);
 		else
 			cb_printf (b, "QCPP_CALLD(%d, %d, %s);", s, op - 51, fr_op (0, s, 0, K_I));
 		break;
@@ -2273,6 +2328,29 @@ static void fr_statement (cgbuf_t *b, int s)
 		cb_printf (b, "#error \"opcode %d\"", op);
 	}
 	cb_puts (b, "\n");
+}
+
+// A parameter slot's value from the typed function's C++ parameter (src: its OFS_PARM* slot) as kind, or from the
+// slot (an untyped function's).
+static void fr_parmval (cgbuf_t *b, int src, int kind)
+{
+	const int k = (src - OFS_PARM0) / 3, j = (src - OFS_PARM0) % 3;
+	if (!cg_sig[fr_fn])
+	{
+		cb_printf (b, "%s(", kind == K_F ? "F" : kind == K_I ? "I" : "QV");
+		fr_parmname (b, src);
+		cb_puts (b, ")");
+		return;
+	}
+	{
+		const int pk = cg_pk[fr_fn * 8 + k], sk = pk == K_V ? K_F : pk;
+		if (kind == K_V)
+			cb_printf (b, "p%d", k);
+		else if (pk == K_V)
+			cb_printf (b, kind == K_I ? "QI(p%d.%c)" : "p%d.%c", k, "xyz"[j]);
+		else
+			cb_printf (b, sk == kind ? "p%d" : kind == K_I ? "QI(p%d)" : "QF(p%d)", k);
+	}
 }
 
 // The parameter slot OFS_PARM* that the VM copies into frame slot o at entry, or -1.
@@ -2311,6 +2389,11 @@ static void fr_decls (cgbuf_t *out)
 			int src0 = fr_parmsrc (v->base), contiguous = 1, anyparm = 0;
 			if (v->kind != kind || (!v->rused && !v->wused))
 				continue;
+			for (k = 0; k < 8 && cg_sig[fr_fn]; k++)
+				if (fr_pexact[k] == i)
+					break;
+			if (cg_sig[fr_fn] && k < 8)
+				continue; // (the C++ parameter itself)
 			for (k = 0; k < v->n; k++)
 			{
 				const int src = fr_parmsrc (v->base + k);
@@ -2319,13 +2402,12 @@ static void fr_decls (cgbuf_t *out)
 			}
 			if (contiguous || (!anyparm && v->init))
 			{
-				cb_printf (out, "\t%s%s %s = %s(", v->rused ? "" : "[[maybe_unused]] ", tn[kind], v->name,
-						   kind == K_F ? "F" : kind == K_I ? "I" : "QV");
+				cb_printf (out, "\t%s%s %s = ", v->rused ? "" : "[[maybe_unused]] ", tn[kind], v->name);
 				if (contiguous)
-					fr_parmname (out, src0);
+					fr_parmval (out, src0, kind);
 				else
-					cb_printf (out, "%d", v->base);
-				cb_puts (out, v->init && !contiguous ? "); // (read before written on a path: the VM's slot)\n" : ");\n");
+					cb_printf (out, "%s(%d)", kind == K_F ? "F" : kind == K_I ? "I" : "QV", v->base);
+				cb_puts (out, v->init && !contiguous ? "; // (read before written on a path: the VM's slot)\n" : ";\n");
 				continue;
 			}
 			if (anyparm) // (a parameter split over vars, or a var over parameters: slot by slot)
@@ -2335,7 +2417,15 @@ static void fr_decls (cgbuf_t *out)
 					char e[64];
 					if (src < 0 && !fr_flag[v->base + k])
 						continue;
-					snprintf (e, sizeof (e), "%s(%d)", v->kind == K_I ? "I" : "F", src >= 0 ? src : v->base + k);
+					if (src >= 0)
+					{
+						cgbuf_t pv = {0};
+						fr_parmval (&pv, src, v->kind == K_I ? K_I : K_F);
+						snprintf (e, sizeof (e), "%s", pv.p);
+						free (pv.p);
+					}
+					else
+						snprintf (e, sizeof (e), "%s(%d)", v->kind == K_I ? "I" : "F", v->base + k);
 					cb_puts (&later, "\t");
 					fr_wslot (&later, (unsigned)(v->base + k), v->kind == K_I ? K_I : K_F, e);
 					cb_puts (&later, "\n");
@@ -2533,7 +2623,56 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 			blockstart = 1;
 	}
 
-	cb_printf (out, "\n// %s:%d\nvoid %s ()\n{\n\t%s(%d);\n", fname, f->line, cg_fname[fn], fr_on ? "QCPP_ENTERF" : "QCPP_ENTER", fn);
+	if (!cg_sig[fn])
+		cb_printf (out, "\n// %s:%d\nvoid %s ()\n{\n\t%s(%d);\n", fname, f->line, cg_fname[fn], fr_on ? "QCPP_ENTERF" : "QCPP_ENTER", fn);
+	else
+	{
+		int k, o = (int)cg_df[fn].parm_start;
+		cb_printf (out, "\n// %s:%d\n%s %s (", fname, f->line, cg_rk[fn] < 0 ? "void" : cg_ktype[(int)cg_rk[fn]], cg_fname[fn]);
+		for (k = 0; k < 8; k++)
+			fr_pexact[k] = -1;
+		for (k = 0; k < (int)cg_df[fn].numparms; k++)
+		{
+			const int pk = cg_pk[fn * 8 + k], w = cg_df[fn].parm_size[k];
+			int used = 0, i;
+			cb_printf (out, k ? ", %s" : "%s", cg_ktype[pk]);
+			fr_pexact[k] = -1;
+			if (fr_on)
+			{
+				for (i = 0; i < w; i++)
+					if (fr_isframe ((unsigned)(o + i)) && fr_var[o + i] >= 0 &&
+						(fr_vars[fr_var[o + i]].rused || fr_vars[fr_var[o + i]].wused))
+						used = 1;
+				if (used && fr_isframe ((unsigned)o) && fr_var[o] >= 0 && fr_vars[fr_var[o]].base == o && fr_vars[fr_var[o]].n == w &&
+					(fr_vars[fr_var[o]].kind == pk || (fr_vars[fr_var[o]].kind == K_V && pk == K_V)))
+					fr_pexact[k] = fr_var[o];
+			}
+			if (fr_pexact[k] >= 0)
+				cb_printf (out, " %s", fr_vars[fr_pexact[k]].name);
+			else if (used || !fr_on)
+				cb_printf (out, " p%d", k);
+			o += w;
+		}
+		cb_puts (out, ")\n{\n");
+		if (fr_on)
+			cb_printf (out, "\tQCPP_ENTERF(%d);\n", fn);
+		else
+		{
+			// (the global slots' frame: the parameters to OFS_PARM*, for the VM's entry to copy)
+			cb_puts (out, "\tqcvm_t *const vm = qcvm;\n\tfloat *const qg = vm->globals;\n");
+			for (k = 0; k < (int)cg_df[fn].numparms; k++)
+				cb_printf (out, "\tqcpp_parm (qg, OFS_PARM%d, p%d);\n", k, k);
+			cb_printf (out, "\tQCCpp_EnterFn (vm, %d);\n", fn);
+		}
+		// its thunk (the table's: the parameters from OFS_PARM*)
+		cb_printf (&cg_thunks, "void %s ()\n{\n\tfloat *const qg = qcvm->globals;\n\t(void)qg;\n\tqc::%s (", cg_fname[fn], cg_fname[fn]);
+		for (k = 0; k < (int)cg_df[fn].numparms; k++)
+		{
+			const int pk = cg_pk[fn * 8 + k];
+			cb_printf (&cg_thunks, "%s%s(OFS_PARM%d)", k ? ", " : "", pk == K_F ? "F" : pk == K_I ? "I" : "QV", k);
+		}
+		cb_puts (&cg_thunks, ");\n}\n");
+	}
 	if (cg_ldecl.n)
 		cb_puts (out, cg_ldecl.p);
 	if (fr_on)
@@ -2671,13 +2810,51 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 	fr_ncalls = fr_nretcalls = 0;
 	mem_build ();
 
-	// qc_funcs.h: every function
+	// the typed signatures: fixed parameters (no varargs), as many as the progs' function has, as wide
+	cg_sig = (unsigned char *)calloc (numfunctions, 1);
+	cg_pk = (signed char *)calloc ((size_t)numfunctions * 8, 1);
+	cg_rk = (signed char *)calloc (numfunctions, 1);
+	for (i = 1; i < numfunctions; i++)
+	{
+		const QCC_type_t *t = functions[i].type;
+		int k, ok;
+		if (!cg_fname[i] || !t || t->type != ev_function)
+			continue;
+		ok = !t->vargs && (int)t->num_parms == (int)df[i].numparms && df[i].numparms <= 8;
+		for (k = 0; ok && k < (int)df[i].numparms; k++)
+		{
+			const QCC_type_t *pt = t->params[k].type;
+			const int w = pt && pt->type == ev_vector ? 3 : 1;
+			ok = pt && w == df[i].parm_size[k] && pt->type != ev_struct && pt->type != ev_union;
+			cg_pk[i * 8 + k] = (signed char)(!pt ? K_I : pt->type == ev_vector ? K_V : pt->type == ev_float ? K_F : K_I);
+		}
+		cg_rk[i] = (signed char)(!t->aux_type || t->aux_type->type == ev_void ? -1 :
+								 t->aux_type->type == ev_vector ? K_V : t->aux_type->type == ev_float ? K_F : K_I);
+		cg_sig[i] = (unsigned char)ok;
+	}
+
+	// qc_funcs.h: every function (the typed ones with their thunks)
 	cb_puts (&hdr, "// Generated by FTEQCC -cppout (Tools/fteqcc/qcc_cpp.c) from Quake VR's QuakeC: do not edit.\n#pragma once\n"
-				   "namespace qc\n{\n");
+				   "#include <glm/vec3.hpp>\n\nnamespace qc\n{\n");
 	for (i = 1; i < numfunctions; i++)
 		if (cg_fname[i])
+		{
+			int k;
+			if (!cg_sig[i])
+			{
+				cb_printf (&hdr, "void %s ();\n", cg_fname[i]);
+				continue;
+			}
+			cb_printf (&hdr, "%s %s (", cg_rk[i] < 0 ? "void" : cg_ktype[(int)cg_rk[i]], cg_fname[i]);
+			for (k = 0; k < (int)df[i].numparms; k++)
+				cb_printf (&hdr, k ? ", %s" : "%s", cg_ktype[(int)cg_pk[i * 8 + k]]);
+			cb_puts (&hdr, ");\n");
+		}
+	cb_puts (&hdr, "} // namespace qc\nnamespace qct\n{\n");
+	for (i = 1; i < numfunctions; i++)
+		if (cg_fname[i] && cg_sig[i])
 			cb_printf (&hdr, "void %s ();\n", cg_fname[i]);
-	cb_puts (&hdr, "} // namespace qc\n");
+	cb_puts (&hdr, "} // namespace qct\n");
 	cg_writefile ("qc_funcs.h", &hdr);
 
 	// one .cpp per source file, its functions in statement order
@@ -2703,6 +2880,13 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 			cb_puts (&whole, "} // namespace qb\n} // namespace\n\nnamespace qc\n{\n");
 			cb_putn (&whole, file.p, file.n);
 			cb_puts (&whole, "} // namespace qc\n");
+			if (cg_thunks.n)
+			{
+				cb_puts (&whole, "\n// The function table's entries of the typed functions (the parameters from OFS_PARM*).\nnamespace qct\n{\n");
+				cb_putn (&whole, cg_thunks.p, cg_thunks.n);
+				cb_puts (&whole, "} // namespace qct\n");
+				cg_thunks.n = 0;
+			}
 			cg_sanitize (curfile, base, sizeof (base));
 			// stable names (an added QuakeC file renames no other: MSBuild recompiles only what changed); a name
 			// may repeat (a second run of functions from the same file): numbered then
@@ -2736,7 +2920,7 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 	for (i = 0; i < numfunctions; i++)
 	{
 		if (cg_fname[i])
-			cb_printf (&tab, "\t{\"%s\", &qc::%s},\n", strings + df[i].s_name, cg_fname[i]);
+			cb_printf (&tab, "\t{\"%s\", &%s::%s},\n", strings + df[i].s_name, cg_sig[i] ? "qct" : "qc", cg_fname[i]);
 		else
 			cb_printf (&tab, "\t{\"%s\", nullptr},\n", i ? strings + df[i].s_name : "");
 	}
