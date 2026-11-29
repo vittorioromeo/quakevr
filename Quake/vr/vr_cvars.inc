@@ -220,7 +220,6 @@ QVR_CVAR(vr_attach_dagger_yaw, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_dagger_roll, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_dagger_scale, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_daggers, "1", CVAR_ARCHIVE | QVR_RULE)      // Daggers as Bayonets (daggerattach; his 2026-11-27, on for testing): 1 the dagger in a hand goes on the other hand's shotgun or super shotgun as its bayonet (brought to the mount; flat: the Attach key); 0 not (one already on still comes off)
-QVR_CVAR(vr_attach_turn, "1", CVAR_NONE)                // 1: the server's attachment points (QC attachinfo) turned by the gun's Pitch/Yaw/Roll in the hand; 0: not (attach2's comparison)
 QVR_CVAR(vr_attach_probe, "0", CVAR_NONE)              // 1: the client writes the main hand's drawn attachment tip into vr_attach_probe_x/y/z every frame (the tests: QC vr_attach_test.qc)
 QVR_CVAR(vr_attach_probe_drawn, "0", CVAR_NONE)         // with vr_attach_probe 1: 1 while the main hand's gun has an attachment drawn
 QVR_CVAR(vr_attach_probe_x, "0", CVAR_NONE)             // its tip in the world (x)
@@ -3152,8 +3151,6 @@ QVR_CVAR(vr_nav_debug, "0", CVAR_NONE)                        // the navmesh dra
 QVR_CVAR(vr_nav_debug_range, "1200", CVAR_NONE)               // vr_nav_debug: polygons this far from the view are drawn (units)
 QVR_CVAR(vr_nav_debug_class, "-1", CVAR_NONE)                 // vr_nav_debug: which size class's navmesh is drawn (vr_nav_info lists them); -1 the nearest monster's
 QVR_CVAR(vr_nav_cache, "1", CVAR_ARCHIVE)                     // navmeshes kept on disk (cache/navmesh): 0 built at every load, 1 read and written, 2 built anyway and compared
-QVR_CVAR(vr_nav_share, "1", CVAR_NONE)                        // (navshare) chasers of an unreachable foe share its search: the first one's search through its island kept, the ones after on that island search only to the island's polygon nearest the foe (vr_nav.cpp chaseSearch; vr_nav_sharestats); 0 each its own full search (the A/B; a cvar for the Quest); 2 both, compared (vr_nav_sharestats prints how often they matched)
-QVR_CVAR(vr_nav_unreach_backoff_max, "2.4", CVAR_NONE)        // (navshare) while a chaser's foe stays unreachable (same foe polygon, doors and lifts unchanged) each repath waits twice as long as the last, up to this (seconds; vr_nav_repath is the plain wait); ended at once (back on the plain wait) by a door or lift changing, being hurt, losing sight of the foe; the foe moving vr_nav_repath_move repaths as before; 0 off (a cvar for the Quest A/B)
 QVR_CVAR(vr_nav_async, "1", CVAR_ARCHIVE | QVR_RULE)                     // a monster size the map's load did not build a navmesh for (a later spawn): 1 built on the pool, the monster on Quake's chase until it is ready; 0 built at once (a hitch)
 QVR_CVAR(vr_arena_shards, "2", CVAR_ARCHIVE | QVR_RULE)                // armour shards (+5 each) a wave clear drops on top: 1 to this many at random (0: none)
 QVR_CVAR(vr_arena_countdown, "5", CVAR_ARCHIVE | QVR_RULE)               // s of countdown in the middle of the view before each wave ("Wave 7 in 5..."; 0: none)
