@@ -408,10 +408,12 @@ void qvr::menu::setFieldText(TextField field, const char* text)
     {
         case TextField::Search:
             search.query = za::String{text};
+            search.edit = textedit::StringField{}; // (the caret at the end)
             runSearch();
             break;
         case TextField::Maps:
             mapPage.query = za::String{text};
+            mapPage.edit = textedit::StringField{};
             mapsShown();
             break;
         case TextField::Filter:
@@ -422,17 +424,38 @@ void qvr::menu::setFieldText(TextField field, const char* text)
                 {
                     t = za::String{za::StringView{t}.substrByPosLen(0, filterMaxQuery)};
                 }
+                filterPanel.edit[ui().page] = textedit::StringField{};
                 filterSetQuery(ui().page, t);
             }
             break;
         case TextField::Console:
             q_strlcpy(key_lines[edit_line] + 1, text, MAXCMDLINE - 1);
             key_linepos = static_cast<int>(strlen(key_lines[edit_line]));
+            key_lineanchor = -1;
             key_tabpartial[0] = '\0';
             key_tabhint[0] = '\0';
             break;
         default: break;
     }
+}
+
+void qvr::menu::fieldCaret(TextField field, int& caret, int& anchor)
+{
+    const za::String text = fieldText(field);
+    const int len = static_cast<int>(text.size());
+    const textedit::StringField* f = field == TextField::Search ? &search.edit
+                                     : field == TextField::Maps ? &mapPage.edit
+                                     : field == TextField::Filter && ui().page >= 0 && ui().page < pageCount
+                                         ? &filterPanel.edit[ui().page]
+                                         : nullptr;
+    if(field == TextField::Console)
+    {
+        caret = CLAMP(0, key_linepos - 1, len);
+        anchor = key_lineanchor >= 1 ? CLAMP(0, key_lineanchor - 1, len) : -1;
+        return;
+    }
+    caret = f && f->caret >= 0 ? CLAMP(0, f->caret, len) : len;
+    anchor = f && f->anchor >= 0 ? CLAMP(0, f->anchor, len) : -1;
 }
 
 // A letter from the floating keyboard on a page without a text field: Search, the letter typed after what was there.

@@ -9831,6 +9831,46 @@ time, no progs.dat. Details, the file map and the release flavour: QC_TO_CPP.md 
 - **Results** (QC_TO_CPP.md section 10): the whole suite before/after, 325 cases each: 313 the same, 12 differing, all flaky by the 3-run rule (reload_worldparts 2/3, the rest 3/3). After the regeneration and the merge: 0 warnings; old saves load; saveload_test 30/0, reload 116/0, vr_ad_test 231 18/0, dwell_weapons_test 15/0 (226 dwcoexist 20/0), test_numbers 0 problems, the same quakevr.fgd. Release flavour: built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour. Android development build: built. Linux/flatpak: not built here.
 ## weaponident: every weapon its own identity; no weapon ever turns into another (branch agent/weaponident, 2026-11-30)
 
+## textedit: one modern text-field editor for every text entry (branch agent/textedit, 2026-11-29)
+
+His ask (2026-11-30): the usual modern textbox rules (Shift+arrows select, Ctrl+Shift+arrows select words, Ctrl+Backspace
+deletes a word, typing replaces the selection...) in every text box and text entry, the console included.
+
+- **The core**: `Quake/vr/vr_textedit.h` (C API, a `textedit_t` wrapping a field's char buffer, caret and anchor) and
+  `vr_textedit.cpp`. Rules: Left/Right, Home/End; Shift extends the selection; Ctrl moves by word (letters and digits
+  make words; spaces, `_` and punctuation separate them, as the console's Ctrl+arrows did); Backspace/Delete delete the
+  selection, else a character (Ctrl: a word); typing and paste replace the selection; Ctrl+A select all; Ctrl+C/X/V
+  (also Ctrl+Insert, Shift+Delete, Shift+Insert) with the system clipboard; Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo
+  (32 steps, consecutive typing merged; one history shared by all fields, kept for the field last edited); mouse: click
+  places the caret, Shift+click extends, double click a word, triple click all, drag selects. A field can have a
+  minimum position (the console's `]`), a length limit, a character filter (LAN port digits, room-code letters) and
+  overtype (the console's Insert). The selection is drawn in a blue highlight (`TextEdit_DrawSelection`), the VR boxes'
+  caret is a blinking bar. `vr_textedit.hpp`: za::String fields (`textedit::StringField`, a scratch buffer) and the VR
+  boxes' drawing and mouse/laser hits (`textedit::Box`).
+- **The fields** (all of them): the console line (keys.c `Key_Console`/`Char_Console` over `key_lines`, new
+  `key_lineanchor`; the drop-down console draws the selection and takes clicks/drags on its input row; the VR Console
+  page the same, laser included), chat/messagemode (keys.c, now with a caret), VR Search, Map Library and the settings
+  pages' filter box, Bind Setup's action search, the multiplayer Setup page's Hostname/Your name and the LAN page's
+  Port/Join address/Room code (menu.c `M_FieldEdit`...). The floating keyboard's keys go through the same fields: its
+  bar now shows the caret and the selection, and with Shift latched its <- and -> select (the latch stays for further
+  arrows, a letter lets it go). Not converted: the list menus' type-to-find (a transient jump, not a text box).
+- **The console key from a menu** (his note 12, 2026-11-30): a key bound to `toggleconsole` (default ` and ~) opens
+  the console from any menu even while a menu text field takes typing (Search, filter box, Map Library, name
+  fields); its character is never typed there (keys.c Key_Event/Char_Event, `Key_IsConsoleToggle`). In the console
+  it closes it as before. The floating keyboard's ` key still types the character (it is not the toggle key).
+- **The console keeps its keys on top**: Enter, Tab completion, Up/Down history, Ctrl+Home/End and Page Up/Down
+  scrolling, plain Insert (overtype), Right at the line's end taking the last line's letter. Ctrl+C with no line
+  selection copies the console text's selection, else drops the line (as before); Ctrl+A selects the line, and again
+  (or on an empty line) the console's whole text.
+- **Search/Map Library arrows**: plain Left/Right move the caret while no row or button is picked and the box has text,
+  else they move between the rows as before; Home/End/Delete and Shift's/Ctrl's keys are always the box's. Delete now
+  deletes the character after the caret (it used to clear the box; the keyboard's Clear button still clears).
+  The filter box: plain Left/Right stay the rows'/sliders'.
+- **Tests**: `vr_textedit_test` (no number: an engine command): each core rule on a field of its own (own clipboard:
+  the desktop's never touched), then the game's fields typed into with Key_Event/Char_Event as the desk keyboard sends
+  them (console line, Search box) and the floating keyboard's keys on Search (`vkeyboard::pressNamed`). Verdict
+  `vr_textedit_test: N passed, M failed`. `vr_textedit_show console|search` puts "hello world" in that field with
+  "world" selected (review screenshots).
 His words (2026-11-30): "when I tried to pick up a thunderbolt it became a crystal lance in my hand. All these weapons should
 be completely separate and work together in the same map. Please find a systematic fix". The rule, the inventory and how to
 add a mod weapon: **docs/vr-port/WEAPON_IDENTITY.md**.

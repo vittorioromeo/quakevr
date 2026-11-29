@@ -57,6 +57,11 @@ Flat-screen or VR: in the passive bot deathmatch, Debug > Lay Bots Down: the bot
 Flat-screen or VR: lay the Thunderbolt, Dwell's Crystal Lance and AD's Plasma Gun (and the Super Shotgun, Rotary Shotgun and Widowmaker) in one map; pick them up in any order, holster and draw, switch weapons, save and load: none ever turns into another, and a weapon key gives the last one of its kind you held {tags:vr,flatscreen,weapons,mods} {test:weaponident}
 Flat-screen or VR: play a few minutes of e1m1 and load one of your older saves: everything behaves as before, now with no QuakeC interpreter in the engine (Debug > Game Code Info says "running"). {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: start a mod that ships its own progs.dat (Mods menu or "game <mod>", then a map): it stops with a console message saying Quake VR has no QuakeC interpreter and which campaigns it plays; Arcane Dimensions and Dwell still start from the Campaigns menu. {tags:vr,flatscreen,mods} {test:hub_start}
+Flat-screen or VR: Open the console and type a command: Shift+Left/Right selects letters and Ctrl+Shift+Left/Right whole words (a blue highlight), typing replaces the selection, Ctrl+Backspace deletes a word, Ctrl+Z undoes it; a click on the line places the caret, a double click selects a word, a drag selects. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: In Search and the Map Library, type a few words: the caret is a bar you can move with Left/Right and Home/End, Shift+Home selects, a double click (mouse or laser) selects a word, Ctrl+A/C/X/V use the desktop clipboard, Delete removes the letter after the caret. {tags:vr,flatscreen} {test:hub_start}
+On the floating keyboard, type a word, press Shift, then <- twice: two letters are selected (also shown in the keyboard's bar), and Bksp deletes them. {tags:vr} {test:hub_start}
+Flat-screen: Multiplayer > Setup and Join Game: the Hostname, Your name, Port, address and room code fields have a caret you can move with Left/Right, Shift+arrows select, typing replaces the selection. {tags:flatscreen,multiplayer} {test:hub_start}
+Flat-screen or VR: With a menu open and its filter box or Search box taking typing, press the console key (` or ~): the console opens, and nothing is typed into the box. {tags:vr,flatscreen} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
