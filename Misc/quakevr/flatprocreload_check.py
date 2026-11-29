@@ -19,6 +19,26 @@ def check(ok, what):
         failed += 1
 
 
+def pouch_key_gap(gun, a, b):
+    # (reloadfix8) How far apart keys `a` and `b` of `gun` put the hand at the pouch: their hand_ofs in the shipped
+    # quakevr/data/reloads.txt (both Pouch keys: the same point, each off it by its own offset). None: not found.
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "quakevr", "data", "reloads.txt")
+    if not os.path.exists(p):
+        return None
+    block, key, ofs = None, None, {}
+    for l in open(p, encoding="utf-8", errors="replace").read().splitlines():
+        t = l.split()
+        if len(t) >= 2 and t[0] == "reload":
+            block = t[1]
+        elif block == gun and len(t) >= 2 and t[0] == "key":
+            key = t[1].strip('"')
+        elif block == gun and key in (a, b) and key not in ofs and len(t) == 4 and t[0] == "hand_ofs":
+            ofs[key] = tuple(float(v) for v in t[1:])
+    if a not in ofs or b not in ofs:
+        return None
+    return sum((x - y) ** 2 for x, y in zip(ofs[a], ofs[b])) ** 0.5
+
+
 def lines(run):
     # The console wraps long lines: a line that doesn't start one of ours goes back onto the one before.
     p = os.path.join(D, run + ".log")
@@ -167,8 +187,13 @@ def base_checks():
         check(pairs == [0, 1, 1, 1, 0, 0], "lock: a pair in the hand from the grip to the insert (%s)" % pairs)
         check(all(int(bykey[k][1].group(15)) == 1 for k in KEYS), "lock: the free hand is busy (off the grip, no pushes) while locked")
         away = dist(rel(bykey[1][1]), rel(bykey[6][1]))
-        check(away > 4.0 and dist(rel(bykey[1][1]), rel(bykey[2][1])) < 0.05,
-              "lock: the hand at the pouch is away from its rest (%.1f) and the grip is the same place (reach and grip)" % away)
+        # (reloadfix8: the grip off the reach by the two keys' own offsets at the pouch, as the shipped reloads.txt has them:
+        # his keys of 2026-11-29 give the grip its own, 2.9 units from the reach's; it was "the same place" with the old ones.)
+        want = pouch_key_gap("shotgun", "reach", "grip")
+        got = dist(rel(bykey[1][1]), rel(bykey[2][1]))
+        check(away > 4.0 and want is not None and abs(got - want) < 0.05,
+              "lock: the hand at the pouch is away from its rest (%.1f) and the grip off the reach by its keys' offsets (%.2f, keys %s)"
+              % (away, got, "?" if want is None else "%.2f" % want))
         gap3, gap4 = float(bykey[3][1].group(16)), float(bykey[4][1].group(16))
         check(0.2 < gap3 < 1.0 and gap4 < 0.1, "lock: the pair at the port's mouth %.2f out (approach 0.5) and in the port %.2f "
               "(the hand solved backwards from the pair's place)" % (gap3, gap4))

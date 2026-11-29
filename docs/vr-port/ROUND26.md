@@ -8177,3 +8177,77 @@ particles and small gibs on the Quest standalone preset, maybe 0.6x the usual". 
   The trace runs: scratch/qcleak_runs.sh (not committed).
 - Open: qc_cpp_compare's NOISY filter (vr_posetime, mh_*) can go now (not changed: QC/ is frozen tonight, the script is
   the conversion's).
+
+## questspikes3: a lean shader for the world's models and cheaper gore bodies, both off by default: the headset showed no gain (branch agent/questspikes3, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129e.md` item 4, `words_1129f.md` Quest note 2): "Ensure that looking at an enemy or
+model up close does not tank the framerate, figure out why it happens and prevent it." C++/GLSL only.
+- **Lean form** (`vr_models_lean`, Graphics > Models "Lean Monster Shading"; glprogs.alias_lean, gl_shaders.c
+  GL_AliasLeanDefines, vr_render.cpp VR_AliasLeanUse): every opaque model that isn't your own rig, in a batch needing no
+  skin tone, stump or morph, gets the plain form with every feature compiled out except the glows and wounds (the monsters'
+  coarse mask: one fetch, no relief). It keeps the fullbrights, the elite marker (LeanElite) and the recolour, and has no
+  normal maps, dynamic occlusion, sheen, rim, reflections, parallax or dent colour (the dent push stays). Its own light is
+  per pixel, and its dynamic lights are added flat on the CPU with Quake's lights (leanFlat, as the gore's). `2` is a
+  probe: lit at the vertices (QVR_APLAIN_VLIGHT). vr_gl_passes names the form "lean". PC: draws with vr_gl_pc_forms 1, and
+  looks almost the same as the full shader (worktree scratch/qs3_pc_lean.png).
+- **Headset** (Quest 3, release APKs of this branch, unworn, `-unattended`, his settings read, no prox_close; dynres off,
+  0.7, two grunts spawned 48/60 ahead, `vr_debug_head_pose 1` pitch 25; 3 s per block, ABCD DCBA x2):
+
+| variant | GPU med ms | p90 |
+|---|---|---|
+| A full shader (lean 0) | 5.18 | 5.45 |
+| B lean 1 | 5.26 | 5.45 |
+| C lean 2 (vertex light) | 10.44 | 10.68 |
+| D every model depth-only (vr_debug_alias_lrz 4) | 4.59 | 4.89 |
+
+  The scene **did not reproduce** questspikes2's close-up: A is only 0.6 ms over depth-only, so the grunts covered little
+  of the view (12.7 vs 6.2 there). So B vs A says nothing about up close. C is a firm finding: the vertex light costs
+  +5 ms (both launches, ab1 too: 10.22 vs 4.95), on top of C4y's and C5e's earlier "slower" results. Never ship
+  QVR_APLAIN_VLIGHT for many models. The in-game `screenshot` on the Quest wrote black images (scratch/questspikes3_closeA/B.png:
+  no use). The Standalone preset does **not** set vr_models_lean (no gain shown); it is a menu toggle.
+- **Box3D bursts** (isGibProp: small gibs, gibs, heads, cut limbs, chunks): `vr_box3d_gib_bullets` 0 means fast gibs are never
+  bullets; `vr_box3d_gib_sleep` sets their own sleep speed; `vr_box3d_gibs_awake_max` (and `_speed`) puts a cap on awake
+  gibs, past which the slowest are damped and sleep sooner (capAwakeGibs). vr_physics_steptime now prints the most gibs
+  awake, the settle calls and the bodies awake by kind. Crowd blast on the Quest (ab1, A old / B new, ABBA): step
+  average 0.61 / 0.59 and 0.41 / 0.47 ms, p95 1.59 / 1.44 and 1.22 / 1.60, worst 1.5-2.2 ms either way; gibs awake at
+  most 69-85. **No measurable gain.** On the PC with the Standalone preset, 5 s after the blast: 76 ragdoll parts were
+  awake and 6-13 gibs. **The tail is the ragdolls' death throes** (ragactive's falling/stirring keeps them awake on
+  purpose), not gibs. No preset row; Debug > Profiling and Memory rows. The 4-6 ms "box3d step" hitch frames were not
+  reproduced (per-frame worst 2.2 ms): likely two server frames in one slow render frame.
+- **Next**: a close-up scene that really fills the view: place the grunts by the posed head's forward, or render from a
+  fixed camera. Then lean 1 vs full can be judged. Shorter ragdoll throes in Standalone, if the burst tail matters.
+- Files: r_alias.c, r_world.c, gl_shaders.c, glquake.h, vr/iw/gl_shaders_programs.c, vr_glsl_alias.h, vr_render.cpp,
+  vr_api_render.h, vr_profile.cpp, vr_cvars.inc, vr_menu_rows.inc, vr_menu_pages.inc, vr_menu_debug.inc,
+  vr_gfxpresets.cpp (comments only), vr_box3d_hands.cpp, vr_box3d_props.cpp, vr_box3d_step.cpp,
+  vr_box3d_internal.hpp, vr_box3d_diag_perf.cpp.
+  Scripts (not committed): worktree scratch/qs3/ (qs3_mk.py, qs_q.sh, qs2_gcols.py).
+## reloadfix8: reloadfix7's pin turn checked in flat play; the open super shotgun's reach without the wrist snap; the Rotary's studio carry (branch agent/reloadfix8, 2026-11-29)
+
+His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 2-4, the follow-ups reloadfix7 and reloadnew left open.
+- **reloadfix7's pin turn (vr_view_hands.cpp, flat play's pin leading vr_twohand's hold) outside reloads**: its suites, not
+  run by reloadfix7, all pass on origin/next e83543302: flatsight 12/0, flatplay 31/0, flatreload 54/0, flattwohand 9/0,
+  flatprocreload base and matrix (below); flatwall 16/1, its known always-fail ("the others: the ironsight waits", BACKLOG
+  section 1). No change: where the pin leads the hold outside a reload (a gun drawn, a wall let-go taken again) the hand now
+  turns onto the grip as it is placed there, which is the same fix (it was placed on the grip turned as its own pose).
+- **Super shotgun, gun already open (the return test's 40.7 degrees in a frame, present -> reach)**: not the keys. The
+  first key takes the stance's look off the free hand in step (lookLeave), and the look's hand on the open gun's fore-end
+  (a hotspot turned with the barrels: `ssgTurned`) got the barrels' turn whole whatever the grip's share
+  (steadyOther): at the look's last sliver the hand was still turned 43.8 degrees with the barrels, then dropped it as the
+  look ended (the reach's first frame). Measured by stage in setupHand: the turn appeared in steadyOther with the grip's
+  share at 0.001. Fix (vr_view_hands.cpp steadyOther): the barrels' turn by the grip's share (slerp from none), as the turn
+  onto the grip before it; held (share 1) exactly as before. A headset's helping hand letting go of the open gun's fore-end
+  eases out the same way instead of snapping at the end. reloadstudio_return_test 10/10 (ssg worst 5.4 deg, was 40.7).
+- **Rotary carry end 0.65 units studio vs game**: not the port (equal in both: 0.06 3.16 -2.11, face +y). The item in
+  the hand: the lock used the item kept last, and a real reload's last trip took its tube's last round alone (a single
+  shell, at -0.25 0 -1.25 in the hand) where every other trip carried a taped pair (-0.25 -0.19 -1.88): the lock drew its
+  pair where the single had sat (0.19 and 0.63 apart: 0.65). The Widowmaker passed because its tube filled in pairs. Fix
+  (vr_flatprocreload.cpp measureRound): a measured item is kept for the lock only when it is the model the lock draws
+  (lockItemModelFor); otherwise the trip uses it and the next useItemOf takes the kept one again. Any tube gun ending on
+  a single round (the shotgun with an odd count) is covered the same. reloadstudio_match_test 13/13 (rotary 0.153 u).
+- **Match test diagnostics** (vr_reloadstudio.cpp matchCompare): a sample 0.1 units or more apart prints, studio / game,
+  the port measured (destIn) and its opening's way, the item's place and reference in the hand, the gun as drawn off its
+  game pose (PoseSample portIn, faceIn, itemAt, itemRef, gunOff).
+- **Tests**: reloadstudio_return_test 10/0; reloadstudio_match_test 13/0 (widow, plasma with AD; rotary with Dwell);
+  flatsight 12/0 and flatreload 54/0 after the change; flatprocreload base 67/0 (its lock check "the grip is the same place
+  (reach and grip)" was stale with his keys, which give the grip its own offset: now the grip off the reach by the two keys'
+  hand_ofs read from reloads.txt, 2.88 u) and the matrix, every gun, 220/0.

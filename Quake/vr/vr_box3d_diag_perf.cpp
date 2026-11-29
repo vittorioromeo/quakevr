@@ -57,6 +57,50 @@ void steptime_f()
         world->stepFrames, world->stepTime * 1000.0 / n, quantile(ms, 0.5), quantile(ms, 0.95), quantile(ms, 0.99),
         world->stepTimeMax * 1000.0, static_cast<int>(over), static_cast<double>(world->stepAwake) / n,
         b3World_GetCounters(world->id).bodyCount, world->tasks.workers, world->newPropsHeld);
+    Con_Printf("vr_physics_steptime gibs: %d awake at most, %d settled (vr_box3d_gibs_awake_max %g, gib bullets %g, gib sleep %g)\n",
+        world->gibsAwakeMost, world->gibsSettled, static_cast<double>(vr_box3d_gibs_awake_max.value),
+        static_cast<double>(vr_box3d_gib_bullets.value), static_cast<double>(vr_box3d_gib_sleep.value));
+    world->gibsAwakeMost = 0;
+    world->gibsSettled = 0;
+    {
+        // (questspikes3) the bodies awake now, by what they are
+        int gibs = 0, gibsFast = 0, props = 0, corpses = 0, others = 0, parts = 0;
+        for(za::SizeT num = 1; num < world->slots.size(); num++)
+        {
+            const Slot& s = world->slots[num];
+            if(s.kind == Kind::None || B3_IS_NULL(s.body) || !b3Body_IsValid(s.body) || !b3Body_IsAwake(s.body))
+            {
+                continue;
+            }
+            if(s.kind == Kind::Prop && s.gib)
+            {
+                gibs++;
+                gibsFast += b3Length(b3Body_GetLinearVelocity(s.body)) >= vr_box3d_gibs_awake_speed.value ? 1 : 0;
+            }
+            else if(s.kind == Kind::Prop)
+            {
+                props++;
+            }
+            else if(s.kind == Kind::Corpse)
+            {
+                corpses++;
+            }
+            else
+            {
+                others++;
+            }
+        }
+        for(const RagdollBodies& r : world->ragdolls)
+        {
+            for(int p = 0; p < r.count; p++)
+            {
+                const b3BodyId body = r.body[static_cast<za::SizeT>(p)];
+                parts += r.num != 0 && B3_IS_NON_NULL(body) && b3Body_IsValid(body) && b3Body_IsAwake(body) ? 1 : 0;
+            }
+        }
+        Con_Printf("vr_physics_steptime awake now: gibs %d (%d fast), other props %d, corpses %d, ragdoll parts %d, others %d\n",
+            gibs, gibsFast, props, corpses, parts, others);
+    }
     if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "bins"))
     {
         constexpr int edges[] = {0, 10, 25, 50, 75, 100, 125, 150, 200, 300, 500, 1000, 100000};

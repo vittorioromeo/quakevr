@@ -204,6 +204,9 @@ constexpr float smallPropSleepThreshold = 0.15f; // m/s: a prop with its own mas
 [[nodiscard]] bool isSmallGib(edict_t* ent);
 // A weapon or backpack a monster dropped (.vr_monster_drop): s since; -1 for anything else.
 [[nodiscard]] float monsterDropAge(edict_t* ent);
+// questspikes3: gore or debris (a small gib, Quake's gibs and heads, a cut limb, an explosion's chunk): the Standalone
+// preset's cheaper bursts (vr_box3d_gib_bullets, vr_box3d_gib_sleep, vr_box3d_gibs_awake_max).
+[[nodiscard]] bool isGibProp(edict_t* ent, const qmodel_t* model);
 
 constexpr float grenadeRestitution = 0.45f; // (Quake's bounce: 0.5; a steel ball on stone)
 [[nodiscard]] float densityOf(edict_t* ent, const qmodel_t* model);
@@ -244,6 +247,7 @@ struct Slot // what one edict is in the world (by its number)
     float lift{0.f};       // N up: its lift in water this frame (beforeStep), given again in each piece of the step
     bool bullet{false};   // fast: continuous collision against other props too
     bool chunk{false};    // an explosion's chunk (isChunk)
+    bool gib{false};      // props: gore or debris (isGibProp): no bullet, its own sleep and the awake cap (questspikes3)
     bool soft{false};     // isSoft
     bool brush{false};    // angles as a brush model's
     bool spins{false};    // a fixture drawn spinning (an EF_ROTATE model: the map's pickups): its shape turns with it
@@ -851,6 +855,9 @@ struct World
     // The corpses waiting for their ragdoll (vr_ragdoll_per_frame: the most made a frame), oldest death first.
     za::Vector<int> ragdollQueue;
     int newPropsHeld = 0; // (questspikes2) new prop bodies put off to a later frame by vr_box3d_new_props_ms (vr_box3d_info)
+    int gibsAwake = 0;    // (questspikes3) gore and debris props awake at the last capAwakeGibs (vr_box3d_gibs_awake_max on)
+    int gibsAwakeMost = 0; // ... the most since vr_physics_steptime printed
+    int gibsSettled = 0;  // ... settled by it (calls: a gib over the cap is settled again each frame until asleep)
     // (ropes9) The climbing poles' bodies (syncPoles): a kinematic capsule each, the props' and corpses' only (as the
     // world's), from its top `a` to its bottom; made again when it changes length or turns, else moved to it.
     struct PoleBody

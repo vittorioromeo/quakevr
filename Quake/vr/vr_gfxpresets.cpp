@@ -175,6 +175,7 @@ constexpr presetcore::Row standaloneRows[] = {
     // dynamic lights flat or at the vertices: no gain); the bumps and the picture otherwise as before
     {&vr_parallax_models,             {"0",      "0",      "0"}},
     {&vr_parallax_authored,           {"0",      "0",      "0"}},
+    // (questspikes3: vr_models_lean, the world's models' lean form, not a row yet: no gain shown on the headset, ROUND26)
     // Lights from things (each one a cluster entry every pixel near it walks)
     {&vr_torch_lights,                {"2",      "2",      "1"}},
     {&vr_lavanail_lights,             {"2",      "2",      "1"}},
@@ -203,6 +204,8 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_decal_bucket_max,            {"48",     "32",     "32"}},
     {&vr_ragdoll_max,                 {"4",      "3",      "3"}},
     {&vr_smallgibs_max,               {"19",     "14",     "10"}},     // (0.6x, his call above)
+    // (questspikes3: vr_box3d_gib_bullets / _gib_sleep / _gibs_awake_max not rows: the crowd blast's step the same on the
+    // headset; its tail is the ragdolls' death throes, ROUND26)
     {&vr_limbs_max,                   {"12",     "8",      "8"}},
     // qtune: gibs, heads and limbs settled 5 s after a fight past this many: the farthest from you go (none within 160)
     {&vr_gore_trim_max,               {"24",     "20",     "16"}},

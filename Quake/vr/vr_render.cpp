@@ -532,9 +532,51 @@ extern "C" int VR_AliasBodyLight(const entity_t* e)
     return !occlusion && !shadows;
 }
 
+// questspikes3 (his "looking at an enemy or model up close does not tank the framerate"): the world's models' lean form
+// (glprogs.alias_lean, vr_models_lean; gl_shaders.c GL_AliasLeanDefines): two grunts filling the view cost ~6 ms of the
+// Quest 3's GPU in their shading (questspikes2: 12.7 ms with them, 6.2 depth-only). The skin, its recolour, the painted
+// wounds (the monsters' own coarse mask: one fetch), fullbrights and glows, the elite marker; its own light per pixel (the
+// ambient cube; no bumps or dynamic occlusion; the dynamic lights flat on the CPU with Quake's lights, else the loop). Every
+// opaque model but your own rig's (vr_rig_plain draws those) whose batch needs no skin tone, stump or morph.
+extern "C" int VR_AliasLeanWanted(void)
+{
+    return vr_models_lean.value != 0.f && vr_gl_alias_plain.value != 0.f ? 1 : 0;
+}
+
+[[nodiscard]] static bool leanModel(const entity_t* e)
+{
+    return VR_AliasLeanWanted() && e && e->model && !VR_IsViewEntity(e);
+}
+
+extern "C" int VR_AliasLeanVertexLight(void)
+{
+    return vr_models_lean.value >= 2.f ? ALIASVAR_LEANVLIGHT : 0;
+}
+
+extern "C" int VR_AliasLeanUse(const entity_t* e, int needs)
+{
+    constexpr int leanKeepsNot = 1 | 16 | 64; // skin tone (gloves, nails), a stump, a morph: the usual forms
+    return leanModel(e) && (needs & leanKeepsNot) == 0 ? 1 : 0;
+}
+
+// ... its dynamic lights added flat on the CPU, as the gore's (vr_gl_alias_flat; only where the vertex light leaves
+// nothing out)
+[[nodiscard]] static bool leanFlat(const entity_t* e)
+{
+    if(vr_gl_alias_flat.value == 0.f || !leanModel(e))
+    {
+        return false;
+    }
+    const bool occlusion = vr_ao_dynamic.value > 0.f || vr_ao_brush.value > 0.f;
+    const bool shadows = vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f;
+    return !occlusion && !shadows;
+}
+
 extern "C" int VR_AliasBodyFlat(const entity_t* e)
 {
-    return dlightmap::aliasBodyMode() >= 2.f && (VR_AliasBodyLight(e) || goreFlat(e)) && VR_AliasOpaqueForm(e) ? 1 : 0;
+    return dlightmap::aliasBodyMode() >= 2.f && (VR_AliasBodyLight(e) || goreFlat(e) || leanFlat(e)) && VR_AliasOpaqueForm(e)
+               ? 1
+               : 0;
 }
 
 // Your own rig's models: your hands, body, held, holstered and worn things (not the mirror's image, gear lying about).

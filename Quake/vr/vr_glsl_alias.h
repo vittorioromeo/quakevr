@@ -517,7 +517,11 @@ LIGHT_BUFFER \
 "		}\n" \
 "		float vvao = clamp(out_vao, 0.0, 1.0);\n" \
 "		out_vlight = out_color.rgb * vamb * vvao;\n" \
-"		out_vdyn = VertexLights(lerpedVert, vn) * sqrt(vvao);\n" \
+"#ifdef QVR_APLAIN_NODLIGHTS\n" /* questspikes3: the flat variant's lights are all in out_color (added on the CPU) */ \
+"		out_vdyn = vec3(0.0);\n" \
+"#else\n" \
+"		out_vdyn = BatchDlightsFlat > 0.5 ? vec3(0.0) : VertexLights(lerpedVert, vn) * sqrt(vvao);\n" \
+"#endif\n" \
 "	}\n" \
 "#endif\n"
 
@@ -1125,9 +1129,15 @@ SPECULAR_AA_FUNCTIONS
 "	float coat = instances[in_instance].GloveShell.z;\n" \
 "	w.blood = 0.0; w.burn = 0.0; w.wet = instances[in_instance].GloveShell.w > 0.5 ? coat : 0.0; w.look = skin; w.gloss = 0.0; w.flatten = 0.0; w.glow = vec3(0.0); w.slope = vec2(0.0);\n" \
 "	vec4 wi = instances[in_instance].Wound; // x its layer + 1 (0 none; negative: -(its layer + 1) in the fine masks), yz its size in texels, w the time\n" \
+"#ifdef QVR_ALIAS_LEAN\n" /* questspikes3: the lean form draws no rig of yours: the coarse masks only (one fetch, no relief) */ \
+"	if (wi.x < 0.5)\n" \
+"		return w;\n" \
+"	const bool fine = false;\n" \
+"#else\n" \
 "	if (abs(wi.x) < 0.5)\n" \
 "		return w;\n" \
 "	bool fine = wi.x < 0.0;\n" \
+"#endif\n" \
 "	vec4 m;\n" \
 "	float h, spot, flick, soft;\n" \
 "	if (fine) // smooth: the values' own ramps over their edges, noise for the char's colour and the embers\n" \
@@ -1447,6 +1457,20 @@ QVR_ALIAS_FS_PLAIN
 "#ifdef QVR_APLAIN_NORIM\n" \
 "#define ModelRimReflect(n, b, s, l) vec3(0.0)\n" \
 "#endif\n" \
+"#ifdef QVR_ALIAS_LEAN\n" /* questspikes3: the lean form (gl_shaders.c GL_AliasLeanDefines): no sheen; of the rim, the elite marker alone */ \
+"#define WoundSheen(w, b) vec3(0.0)\n" \
+"#define ModelRimReflect(n, b, s, l) LeanElite(n)\n" \
+"vec3 LeanElite(vec3 n)\n" \
+"{\n" \
+"	vec4 el = instances[in_instance].Elite;\n" \
+"	if (el.w <= 0.)\n" \
+"		return vec3(0.);\n" \
+"	float ef = max(1.0 - abs(dot(n, normalize(-in_pos))), 1e-4);\n" \
+"	float halves = floor(el.w);\n" \
+"	float fill = (el.w - halves) * 2.0;\n" \
+"	return el.rgb * (fill + pow(ef, halves * 0.5) * (1.0 - fill));\n" \
+"}\n" \
+"#endif\n" \
 "#if defined(QVR_APLAIN_NOAO) || defined(QVR_ALITE_NOAO)\n" /* (C4x: the lite form's when the settings leave no occluder) */ \
 "#define DynamicAO(p, n, s, c, d) 1.0\n" \
 "#endif\n" \
@@ -1493,7 +1517,7 @@ QVR_ALIAS_FS_PLAIN
 
 // parallax occlusion mapping on the skin's heights (none in the ES lite form without parallax: every in_pdepth 0)
 #define QVR_ALIAS_FS_PARALLAX \
-"#ifndef QVR_LITE_NOPARALLAX\n" \
+"#if !defined(QVR_LITE_NOPARALLAX) && !defined(QVR_ALIAS_LEAN)\n" \
 "	// QVR: parallax occlusion mapping (vr_parallax_models) on the skin's heights, in the triangle's own frame, with\n" \
 "	// fewer steps than the world's; read with the surface's mip level (the moved coordinates jump at occlusions)\n" \
 "	if (in_pdepth != 0.) // < 0: an authored map's heights (real steep relief: all the world's steps)\n" \
@@ -1678,7 +1702,8 @@ QVR_ALIAS_FS_PLAIN
 "		bumped = WoundBump(bumped, wounds.slope, duvdx, duvdy, dpdx, dpdy);\n" \
 "	if (dent.depth > 0.0) // QVR: a flesh dent's bowl in the light (the mesh's own push is coarse: Quake's meshes are)\n" \
 "		bumped = DentBump(normalize(mix(bumped, n, dent.cover)), dent.grad, drdx, drdy, dpdx, dpdy);\n" \
-"#if ALPHATEST\n" \
+"#if defined(QVR_ALIAS_LEAN)\n" /* questspikes3: no sheen in the lean form */ \
+"#elif ALPHATEST\n" \
 "	SpecularAA(0.0); // QVR: the normal map's spread only (no derivatives after the discard)\n" \
 "#elif defined(QVR_PROBE_ANOSPECAA)\n" /* vr_gles_define's probe (C4m) */ \
 "	SpecularAA(0.0);\n" \
