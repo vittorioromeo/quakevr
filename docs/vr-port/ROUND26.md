@@ -9594,7 +9594,7 @@ His words 2026-11-30: "The player hitzones seem to be a bit off, are they being 
   sides. VR mock 44/0, flat 44/0. With `vr_hit_player_shape 2` (the old layout): worst capsule end 3.5 standing, 11.4 leaning,
   7.0 crouched, 38.4 lying (34/10).
 - Also: vr_hitzones_aim 20/0 (joints off the drawn: all 0.0, wrists 1.9: the fist); seat_sync_test zones 6/0 (12 zones
-  each way); mp_test debugviz 9/0 (now expects 12 zones), debugviz_listen (see the report); single player `vr_sphit_test 1`
+  each way); mp_test debugviz 9/0 and debugviz_listen 8/0 (now expect 12 zones); single player `vr_sphit_test 1`
   at fatten 0: 108 of 289 hits on the drawn body (99 with the layout).
 - **Open:** a lying bot's arms reach up to its hands at standing height (its QC handpos doesn't follow its lowered head): what
   is drawn is what is hit, but it looks odd. A dedicated server draws no bodies: there the layout stays.
