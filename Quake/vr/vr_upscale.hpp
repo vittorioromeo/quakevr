@@ -39,6 +39,14 @@ struct Lens
 // VR stopped (stereo::releaseTargets): the upscaled image's target freed (made again at its next use).
 void releaseTargets();
 
+// flatscale: the window's own (vr_flat_render_scale, vr_flat_upscale, vr_flat_upscale_sharpness; R_WarpScaleView
+// calls VR_FlatUpscaling, VR_FlatUpscaleSource, VR_FlatUpscaleResolve). init: the scale's callback (the window's
+// targets made again when they must grow). sceneTargetFactor: the size over vid's the window's scene targets are made
+// at (1, or the scale above 1). flatViewScale: the scale the window's view is drawn at (within its targets).
+void init();
+[[nodiscard]] float sceneTargetFactor();
+[[nodiscard]] float flatViewScale();
+
 // The eye's post-processed colours, `source` (width x height, its framebuffer `sourceFbo`: the bottom left of a texture
 // allocatedWidth x allocatedHeight, larger under dynamic resolution, whose texels past the part it edges with the part's
 // last ones), into the framebuffer `target` (imageWidth x imageHeight). Leaves `target` bound.

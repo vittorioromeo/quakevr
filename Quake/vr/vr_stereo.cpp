@@ -1005,7 +1005,7 @@ void renderPortals(const ViewSize& size, int depth)
 // scene from that eye carried through the gate (VR_PortalView, VR_PortalClip), all but the gate's box on screen skipped
 // (VR_DrawPortalMask), into targets of the eye's size (the per-view caches, sized as the eye's, aren't made anew)
 // without MSAA (it is only read, by the gate's pixels), at fewer pixels deeper (portals::scaleAt: r_refdef.scale, as
-// r_scale draws). Its scene colour is the teleport faces' then (VR_PortalTexture), from its depth's array.
+// the window's render scale draws). Its scene colour is the teleport faces' then (VR_PortalTexture), from its depth's array.
 void renderPortal(const ViewSize& size, int depth)
 {
     QVR_GPU_PROFILE("portal");
@@ -1047,7 +1047,10 @@ void renderPortal(const ViewSize& size, int depth)
     }
     if(!target.fbo) { GL_GenFramebuffersFunc(1, &target.fbo); GL_LabelNewFramebuffer(target.fbo, "portal view array"); }
     framebufs = target.scene.fb;
-    r_refdef.scale = za::clamp(savedView.scale * portals::scaleAt(depth), 1, za::max(vid.maxscale, 1));
+    // (the window's own scale, vr_flat_render_scale's, times the gate's: never above its targets' size, nor so small a
+    // view has no pixels: a 240-line view at the least)
+    r_refdef.scale = za::clamp(savedView.scale * static_cast<float>(portals::scaleAt(depth)), 1.f,
+        za::max(4.f, static_cast<float>(vid.height) / 240.f));
     const int layer = portals::layer(depth);
     portals::beginView(depth);
     // splitview (his item 2, 2026-11-28): the view drawn at its targets' origin, whatever part of the window or eye image
@@ -1592,9 +1595,10 @@ extern "C" int VR_RenderView()
         return 0; // the backend ends the frame without layers
     }
 
-    // Ironwail's r_scale (the 3D view drawn at 1/N) is the flat screen's: the eyes' size is vr_render_scale's (and dynres),
-    // and r_scale would shrink them on top of it and turn foveated rendering off. The frame's view at full size, for the
-    // eyes, the gates and the spectator (vr_spectator_scale); SCR_UpdateScreen sets it from r_scale again next frame.
+    // The window's render scale (vr_flat_render_scale: its view drawn at 1/r_refdef.scale) is the flat screen's: the eyes'
+    // size is vr_render_scale's (and dynres), and it would shrink them on top of it and turn foveated rendering off. The
+    // frame's view at full size, for the eyes, the gates and the spectator (vr_spectator_scale); SCR_UpdateScreen sets
+    // it from vr_flat_render_scale again next frame.
     r_refdef.scale = 1;
 
     // The runtime's menu has the focus (vr_xr_unfocused): its last frame shown again, the GPU left to the menu. The
@@ -2177,6 +2181,13 @@ extern "C" unsigned VR_SceneColorFormat(unsigned format)
 {
     // The window's own targets: float in flatscreen play with vr_flat_tonemap (vr_flatlook.cpp).
     return stereo::creatingSceneTargets ? stereo::creatingFormat : flatlook::windowSceneFormat(format);
+}
+
+// GL_CreateFrameBuffers: the scene's targets' size over vid's (flatscale: the window's larger with vr_flat_render_scale
+// above 1; an eye's, a gate's or the spectator's camera's as asked).
+extern "C" float VR_SceneTargetFactor(void)
+{
+    return stereo::creatingSceneTargets ? 1.f : upscale::sceneTargetFactor();
 }
 
 extern "C" unsigned VR_SceneDepthFormat(unsigned format)

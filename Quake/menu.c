@@ -3199,7 +3199,6 @@ void M_Menu_Gamepad_f (void)
 		item (OPT_TEXFILTER,			"Textures")						\
 		item (OPT_ANISO,				"Anisotropic")					\
 		item (SPACER,					"")								\
-		item (OPT_RENDERSCALE,			"Render Scale")					\
 		item (OPT_FSAA,					"Antialiasing")					\
 		item (OPT_FSAA_MODE,			"AA Mode")						\
 		item (SPACER,					"")								\
@@ -3913,9 +3912,6 @@ void M_AdjustSliders (int dir)
 			Cvar_SetValueQuick (&vid_fsaamode, modes[(i + (dir > 0 ? 1 : 3)) & 3]);
 		}
 		break;
-	case OPT_RENDERSCALE:
-		Cvar_SetValueQuick (&r_scale, CLAMP (1, CLAMP (1, (int) r_scale.value, vid.maxscale) + dir, vid.maxscale)); // QVR: the cvar (the eyes' view is at scale 1)
-		break;
 	case OPT_ANISO:
 		VID_Menu_ChooseNextAnisotropy (-dir);
 		break;
@@ -4159,10 +4155,6 @@ qboolean M_SetSliderValue (int option, float f)
 	case OPT_CONTRAST:	// contrast
 		f += 1.f;
 		Cvar_SetValue ("contrast", f);
-		return true;
-	case OPT_RENDERSCALE:
-		f = floor (1 + f * (vid.maxscale - 1) + 0.5);
-		Cvar_SetValueQuick (&r_scale, f);
 		return true;
 	case OPT_ANISO:
 		f = Exp2f (floor (f * Log2f (gl_max_anisotropy) + 0.5f));
@@ -4599,13 +4591,6 @@ static void M_Options_DrawItem (int y, int item)
 		M_Print (x, y, vid_fsaamode.value >= 1.f ? "Full (costly)" : vid_fsaamode.value >= 0.5f ? "50% of samples" : // QVR: fractions
 			vid_fsaamode.value > 0.f ? "25% of samples" : "Edges only");
 		break;
-	case OPT_RENDERSCALE:
-		{ // QVR: the cvar, not r_refdef.scale (1 in VR, where the eyes ignore r_scale)
-			int scale = CLAMP (1, (int) r_scale.value, vid.maxscale);
-			r = (scale - 1) / (float) (vid.maxscale - 1);
-			M_DrawSlider (x, y, r, scale >= 2 ? va("1/%i", scale) : "Off");
-		}
-		break;
 	case OPT_ANISO:
 		r = GetLogFraction (gl_texfilter.anisotropy, 1.f, gl_max_anisotropy);
 		M_DrawSlider (x, y, r, gl_texfilter.anisotropy >= 2.f ? va("%ix", (int)gl_texfilter.anisotropy) : "Off");
@@ -4932,8 +4917,6 @@ static const char *M_Options_ModeNote (int option)
 	case OPT_VSYNC:
 	case OPT_WATERWARP:
 		return "Flat screen only: no effect in VR";
-	case OPT_RENDERSCALE:
-		return "Flat screen only: VR uses VR Scaling";
 	case OPT_RESOLUTION:
 	case OPT_DISPLAYMODE:
 		return "In VR: the desktop window only";

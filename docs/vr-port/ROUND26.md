@@ -9521,6 +9521,41 @@ Follows "elite2", "elite3", "elitefix".
 - The "overkilled" grunt was not gibbed (its health -1 and its whole body after 400-point world hits and two corpse hits):
   a head gib keeps its edict and look, so it fades the same way, but no run here showed one.
 - Files: vr_humlook.cpp/.hpp, vr_main.cpp (testFrame), vr_tunables*.inc, vr_menu_debug.inc, Misc/quakevr/elitefade_test.sh.
+## flatscale: the desktop screen's render scale and upscaling; r_scale removed (branch agent/flatscale, 2026-11-30)
+
+- **What it does:** the flat window draws its 3D view at `vr_flat_render_scale` (0.5 .. 1.5 on the slider, 0.25 .. 2
+  extended; default 1) and brings it to the window with `vr_flat_upscale` (0 Bilinear, 1 FSR (default), 2 NIS,
+  3 Nearest (pixelated)) and `vr_flat_upscale_sharpness` (0.5). The HUD (visor, crosshair, 2D) and menus stay at the
+  window's size. Above 1 the window's scene targets (scene, OIT, resolved) are made larger (glframebufs_t's new
+  scene_width, scene_height, scene_factor; the composite stays the window's) and the view is downsampled bilinearly. The
+  headset's Upscaling (`vr_upscale`) got Nearest (pixelated) too.
+- **Menu (his "one row set for both modes"):** Options > Display and Graphics > Scaling's Render Scale, Upscaling and
+  Sharpening are `byMode` rows (the headset's cvars in a headset session, the vr_flat_ ones otherwise). Desktop Render
+  Scale (Ironwail's OPT_RENDERSCALE) is gone. Advanced Options > Headset keeps the headset's own three.
+- **r_scale removed** (his answer: our render scale replaces it): the cvar, its menu row and code (menu.c), vid.maxscale.
+  `r_refdef.scale` is now a float (1 / vr_flat_render_scale for the window; a gate's deeper view still multiplies it,
+  vr_stereo.cpp renderPortal, clamped as before). `R_SceneDrawnSize` (gl_rmain.c) is the one place the drawn part is
+  worked out (R_SetupGL's viewport, R_WarpScaleView, VR_SceneTarget, flat TAA). configVersion 227: an old config's
+  `r_scale N` (N >= 2; a retired line, VR_RetiredCvar) becomes `vr_flat_render_scale 1/N` (0.25 at least) with Nearest.
+- **How:** R_WarpScaleView draws the warp (water, flashes, blood) at the view's own size into an RGBA16F target
+  (`VR_FlatUpscaleSource`, the scene targets' size so splitscreen tiles share it) and `upscale::resampleWith`
+  (vr_upscale.cpp: the eyes' resample, now with a target corner and per-caller settings) resamples it into
+  r_refdef.vrect of the composite or the window, the lens circle the whole view (radius 0). Nearest keeps the warp's own
+  nearest taps (the old r_scale path, now fractional). The window's upscaled target and its NIS program are RGBA16F
+  (vr_flat_tonemap's float scene keeps its highlights for the tone curve after); RCAS's limiter assumes 0..1, so
+  above-1 highlights get less sharpening (not seen as a problem). A scale change that moves the needed size remakes the
+  window's framebuffers (the cvar's callback, as vid_fsaa); `gl_framebufs_serial` keys vr_water's size cache so a reused
+  texture name at a new size is re-queried.
+- **Tests:** Misc/quakevr/flatscale_test.sh (flat, e1m1, six shots: scale 1, 0.5 with Nearest / Bilinear / FSR / NIS,
+  1.5 with FSR; flatscale_check.py: the 3D view in place (8x shrunk vs scale 1, <= 0.62 of 255), the visor panels pixel
+  for pixel the reference's (0.00), Nearest's step ratio 4.87 (pixelated) vs 1.17 .. 1.31 for the filters, sharpness
+  FSR 2.90 / NIS 3.14 vs Bilinear 2.35, 1.5 3.58; then the r_scale 2 migration run) 18/0. menu_layout_test.sh 2/0
+  (vr 23/0, flat 24/0), settings_page_test.py 23/0, vr_menu_path_check: vrcalibration.map 6 found, 0 missing;
+  menu_paths.txt regenerated and current. Crops of the six shots: scratch/flatscale_v3_crops.png.
+- **Open:** Dynamic Resolution for the flat window (the audit's "can follow"); FSR on a downsample (scale above 1) is
+  bilinear, as the headset's is. Files: gl_rmain.c, gl_screen.c, glquake.h, render.h, menu.c, vid.h, gl_vidsdl.c,
+  gl_rmisc.c, vr_upscale.cpp/.hpp, vr_stereo.cpp, vr_cvars.cpp/.inc, vr_menu_rows.inc, vr_menu_settings.inc,
+  vr_temporal.cpp, vr_gfx_gl.cpp, vr_water.cpp, vr_main.cpp, vr_flatplay.cpp, vr_profile.hpp, vr_api_render.h.
 
 ## menusearch: a filter panel right of the scrollbar on every settings page; suggestions, Expand/Collapse All, Grey/Hide the other mode (branch agent/menusearch, 2026-11-29)
 
@@ -9591,6 +9626,29 @@ gun in flat play, "grip none held 0").
 - **Scene:** quakevr/scenarios/flat_adgun_grip.txt (the Defender's shotgun in the main hand).
 - Files: Quake/vr/vr_view_weapon.cpp (chooseGrip, hasHotspotOfType), Quake/vr/vr_flatsight.cpp (status line),
   Misc/quakevr/flattwohand_test.sh, quakevr/scenarios/flat_adgun_grip.txt.
+## kbmin: a minimize toggle on the floating keyboard's title bar (branch agent/kbmin, 2026-11-30)
+
+His words (2026-11-30): "add a minimize toggle button next at the far right of the keyboard's title bar. The user should be
+able to drag the keyboard both when minimized and unminimized. The minimize toggle button should also be added to VR."
+
+- A button at the bar's right end (flat and headset): a line icon (minimize), a window outline while minimized (restore).
+  Minimized, only the bar shows (the field's name and text, the cursor blinking); the keys, the Recent row and the resize
+  grip are hidden; the desk keyboard still types into the field. The bar stays where it was (headset: its top edge; flat:
+  its top left corner). The ":::" grip mark moved left of the button; the bar's text keeps the last 32 characters.
+- Clicking the button never starts a drag (it hit-tests before the bar). Grip anywhere still drags (headset).
+- Flat dragging (new): the bar dragged with the pad's cursor (A held; vr_menuui.cpp VR_MenuPadKey calls
+  vkeyboard::flatRelease on A's release) or the mouse (left button; VR_MenuKey calls vkeyboard::mouseClick first). The
+  mouse now also clicks the flat keyboard's keys (it is shown for the mouse only with vr_keyboard_flat 2).
+- Cvars (archived): vr_keyboard_min 0, vr_keyboard_flat_x 0, vr_keyboard_flat_y 0 (the flat place's offset, shares of the
+  window; the bar kept on screen). vr_keyboard_reset resets them too. vr_keyboard_info prints the state.
+- Files: Quake/vr/vr_vkeyboard.cpp/.hpp, Quake/vr/vr_cvars.inc, Quake/vr/vr_menuui.cpp (the two hooks).
+- Tests: vr_keyboard_test on Search, through the real hit tests (a test ray standing in for hand 0's laser in the headset:
+  update() hit-tests it as the hand's; the image's window pixel flat): toggle pressed (no drag), keys hidden, the bar alone
+  shown, "z" typed by Char_Event while minimized, the minimized bar dragged (headset: 10 cm right through trigger and
+  followDrag; flat: 40,30 px), menu closed and opened again (still minimized), toggle again (keys back). Headset 54/0, flat
+  (vr_enabled 0; vr_keyboard_flat 2) 42/0. vr_menu_search_filter_test 11/0.
+- Screenshots: scratch/kbmin_flat.png (flat: open, then minimized and dragged up). No headset screenshot: the window's
+  view and vr_eyeshot don't show the menus' quads in the mock (left for his review in the headset).
 
 ## flatxhair
 Flat play no longer draws the 3D dot/laser crosshair (his answer: "Drop it."): removed crosshair::queueFlat and its call in VR_SetupViewEntities; the headset path (crosshair::queue from vr_stereo) is unchanged. vr_crosshair* and vr_crosshairy are in the menu's VR-only cvar list, so their rows are hidden/greyed in flat; flat keeps its own Crosshair row (vr_menu_flat_crosshair). flatvisuals_check now asserts no red pixels for vr_crosshair 1/2/3 in flat (3/3 pass). Its "dead, Immersive" camera-offset check (2.3 vs 2.0 units) fails independent of this change.
@@ -9627,3 +9685,4 @@ page's Flat Keys button and for any screen opened from the game (menu_keys).
   by Escape and the pad's B in turn, each must reach the main menu (or close) within 8 presses, nothing twice, and the
   first Back must land where the screen was opened from; the scenarios run back to back so a stale return would show.
   34 passed, 0 failed in both modes. The on-screen Back buttons go through the same key handlers (goBack / M_Keydown).
+- Follow-up (coordinator, from menusearch): in the headset the keyboard now shows only with the drop-down console, a page with a text field or another VR page (m_vr), not on Quake's own menus: on the main menu it caught the laser meant for the corner's RESET at vr_menu_scale 0.4 (menu_flat_panel_test 30/1, now 31/0).
