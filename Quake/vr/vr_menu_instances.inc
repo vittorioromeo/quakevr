@@ -1857,6 +1857,22 @@ void qvr::menu::filterTest_f()
         const FilterLayout f = filterLayout();
         Con_Printf("menu_filter: panel %.0f..%.0f x, %.0f..%.0f y, %d suggestions fit\n", f.x0, f.x1, f.top, f.bottom, f.rows);
         check(ui().page == look && f.shown, "Menu Look shown with its filter panel");
+        {
+            // His item 13: as wide as there is room for (up to twice its width), down to the rows' end, clear of the banner.
+            drawtransform_t dt;
+            Draw_GetCanvasTransform(CANVAS_MENU, &dt);
+            float canvasLeft, canvasTop, cr, canvasBottom;
+            Draw_GetTransformBounds(&dt, &canvasLeft, &canvasTop, &cr, &canvasBottom);
+            const float wide = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
+            float bx0, bx1, by0, by1;
+            (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
+            const bool banner = menuui::bannerColumnShown();
+            const bool overlap = banner && bx0 < f.x1 && bx1 > f.x0 && by0 < f.bottom && by1 > f.top;
+            const float end = za::fmin(static_cast<float>(layout().bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
+            check(f.x1 >= wide - 0.5f || banner, va("the panel as wide as there is room for (%.0f of %.0f)", f.x1 - f.x0, wide - f.x0));
+            check(f.bottom >= end - 0.5f || banner, va("the panel down to the rows' end (%.0f of %.0f)", f.bottom, end));
+            check(!overlap, "the panel clear of the banner");
+        }
         check(filterPanel.query[look] == za::String{"gap"}, va("\"gap\" typed into the box (got \"%s\")", filterPanel.query[look].cStr()));
         const za::Vector<Item>& list = items(look);
         za::Vector<za::String> words;
