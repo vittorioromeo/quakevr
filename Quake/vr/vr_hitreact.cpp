@@ -1979,6 +1979,158 @@ void adGripTest_f()
     t.verdict("adgrip");
 }
 
+// vr_adrigs_test [check] (adrigs, 2026-11-29; needs AD and scene adrigs_twohand: every armed kind with each two-handed
+// gun; Misc/quakevr/adrigs_test.sh). The first call: (1) AD's death guard and crossbow knight holding the same gun hold
+// it the same way (each hand's turn in the weapon's frame within adRigsTurnTol: one frame per hand, ArmedRig::handFrom);
+// their elbows printed (open: the crossbow knight's arm bones); (2) every off hand asked for a gun's second grip holds it
+// (seenHeld2, its grip at the grip's point); the knight's are printed, not counted (open: his wrist past the limit);
+// (3) the AD Knight kind's Second Grip global moved adRigsShift forward. `check`, a few drawn frames later: each AD
+// knight's off hand moved that much along its gun; the grips put back; "adrigs: N passed, M failed".
+struct AdRigsTest
+{
+    static constexpr int maxSeen = 16;
+    int ent[maxSeen]{};
+    glm::vec3 rel[maxSeen]{};
+    int count{0};
+    char saved[1024]{};
+    bool started{false};
+    testkit::Tally t;
+};
+AdRigsTest adRigs; // seat-shared: a test's state
+constexpr float adRigsShift = 2.f;
+constexpr float adRigsTurnTol = 6.f;   // degrees
+constexpr float adRigsBendTol = 12.f;  // degrees
+constexpr float adRigsGripTol = 5.f;   // units: the off hand's grip point from the second grip's (it may slide along the gun)
+
+[[nodiscard]] bool adRigsSeen(const ArmPose& s)
+{
+    return s.ent > 0 && s.ent < cl.num_entities && s.seenFrame >= 0 && host_framecount - s.seenFrame <= 36 && s.prop > 0 &&
+           s.prop < cl.num_entities && cl_entities[s.prop].model && armedRigOf(cl_entities[s.ent].model);
+}
+
+[[nodiscard]] float adRigsElbow(const ArmSeen& as, int h)
+{
+    const glm::vec3 a = as.shoulder[h] - as.elbow[h], b = as.hand[h] - as.elbow[h];
+    return glm::degrees(za::acos(za::clamp(glm::dot(a, b) / za::max(glm::length(a) * glm::length(b), 1e-4f), -1.f, 1.f)));
+}
+
+[[nodiscard]] float adRigsTurnGap(const glm::quat& a, const glm::quat& b)
+{
+    return glm::degrees(2.f * za::acos(za::min(1.f, za::abs(glm::dot(glm::normalize(a), glm::normalize(b))))));
+}
+
+void adRigsTest_f()
+{
+    constexpr int adKind = agpose::adKnight;
+    const bool check = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "check");
+    if(!check)
+    {
+        adRigs = AdRigsTest{};
+        testkit::Tally& t = adRigs.t;
+        int asked = 0, pairs = 0;
+        for(const ArmPose& s : armPoses.slots)
+        {
+            if(!adRigsSeen(s))
+            {
+                continue;
+            }
+            const int row = static_cast<int>(armedRigOf(cl_entities[s.ent].model) - armedRigs);
+            const ArmSeen& as = armSeen[&s - armPoses.slots];
+            qmodel_t* gun = cl_entities[s.prop].model;
+            glm::vec3 second{0.f};
+            int type = 0;
+            if(s.seenLeft == 1 && view::secondGrip(gun, second, type) && type == 1)
+            {
+                // (2) the off hand on the second grip
+                const glm::vec3 at = rigpose::apply(as.weapon, second);
+                const float off = glm::distance(as.hand[1], at);
+                const bool on = s.seenHeld2 && off <= adRigsGripTol;
+                const char* line = va("ent %d (row %d) %s: off hand %s, %.1f from the second grip", s.ent, row, gun->name,
+                    s.seenHeld2 ? "on the grip" : "off the grip", off);
+                if(row == 2)
+                {
+                    Con_Printf("adrigs: (open, not counted) %s\n", line);
+                }
+                else
+                {
+                    t.check(on, "adrigs", line);
+                    asked++;
+                }
+                if(on && row >= 4 && adRigs.count < AdRigsTest::maxSeen)
+                {
+                    adRigs.ent[adRigs.count] = s.ent;
+                    adRigs.rel[adRigs.count] = glm::inverse(as.weapon.rot) * (as.hand[1] - as.weapon.pos);
+                    adRigs.count++;
+                }
+            }
+            if(row != 4)
+            {
+                continue;
+            }
+            // (1) the crossbow knight holding the same gun as this death guard
+            for(const ArmPose& o : armPoses.slots)
+            {
+                if(!adRigsSeen(o) || armedRigOf(cl_entities[o.ent].model) != &armedRigs[5] || cl_entities[o.prop].model != gun)
+                {
+                    continue;
+                }
+                const ArmSeen& bs = armSeen[&o - armPoses.slots];
+                pairs++;
+                for(int h = 0; h < 2; h++)
+                {
+                    if(h == 1 && !(s.seenHeld2 && o.seenHeld2))
+                    {
+                        continue;
+                    }
+                    const float turn = adRigsTurnGap(glm::inverse(as.weapon.rot) * as.handRot[h], glm::inverse(bs.weapon.rot) * bs.handRot[h]);
+                    t.check(turn <= adRigsTurnTol, "adrigs", va("%s: the %s hand's turn on the gun, death guard vs crossbow knight %.1f deg",
+                        gun->name, h ? "off" : "main", turn));
+                    const float da = adRigsElbow(as, h), db = adRigsElbow(bs, h);
+                    Con_Printf("adrigs: %s %s hand: turn on the gun apart %.1f deg; elbow death guard %.0f, crossbow knight %.0f\n",
+                        gun->name, h ? "off" : "main", turn, da, db);
+                    // (the elbows: printed, not counted while the crossbow knight's arm bones differ from the death
+                    // guard's (its right elbow mid-forearm, the seeds'): open, ROUND26 adrigs)
+                    if(za::abs(da - db) > adRigsBendTol)
+                    {
+                        Con_Printf("adrigs: (open, not counted) %s: the %s elbows %.0f deg apart\n", gun->name, h ? "left" : "right",
+                            za::abs(da - db));
+                    }
+                }
+            }
+        }
+        t.check(asked > 0, "adrigs", va("%d off hands asked for a second grip", asked));
+        t.check(pairs > 0, "adrigs", va("%d death guard / crossbow knight pairs on one gun", pairs));
+        q_strlcpy(adRigs.saved, vr_agrunt_grips.string, sizeof(adRigs.saved));
+        aggrip::Offset o = aggrip::global(adKind, aggrip::Second);
+        o.pos.x += adRigsShift;
+        aggrip::set(adKind, aggrip::allWeapons, aggrip::Second, o);
+        adRigs.started = true;
+        Con_Printf("adrigs: %d AD off hands on second grips noted; the AD Knight kind's Second Grip moved %.0f forward\n",
+            adRigs.count, adRigsShift);
+        return;
+    }
+    testkit::Tally& t = adRigs.t;
+    t.check(adRigs.started, "adrigs", "started (vr_adrigs_test first)");
+    t.check(adRigs.count > 0, "adrigs", "an AD knight's off hand was on a second grip");
+    for(int i = 0; i < adRigs.count; i++)
+    {
+        const ArmPose* found = nullptr;
+        for(const ArmPose& s : armPoses.slots)
+        {
+            found = s.ent == adRigs.ent[i] && adRigsSeen(s) ? &s : found;
+        }
+        const ArmSeen* as = found ? &armSeen[found - armPoses.slots] : nullptr;
+        const glm::vec3 now = as ? glm::inverse(as->weapon.rot) * (as->hand[1] - as->weapon.pos) : glm::vec3{0.f};
+        const float moved = as ? glm::length(now - adRigs.rel[i]) : -1.f;
+        t.check(found && found->seenHeld2 && moved > adRigsShift * 0.5f && moved < adRigsShift * 1.5f, "adrigs",
+            va("ent %d: the Grips tab's Second Grip global moved its off hand %.2f on the gun (want %.0f)", adRigs.ent[i], moved, adRigsShift));
+    }
+    Cvar_Set("vr_agrunt_grips", adRigs.saved);
+    t.check(!ZA_STRCMP(vr_agrunt_grips.string, adRigs.saved), "adrigs", "the grips put back");
+    t.verdict("adrigs");
+    adRigs = AdRigsTest{};
+}
+
 constexpr float poleHandOff = 3.5f; // units a hand's grip may be off a pole weapon's shaft (agpole: on it)
 
 // vr_agholds_report (Debug > Armed Humanoids: Weapon Holds Report; ROUND22.md, "Armed humanoids' weapon holds"): each
@@ -2287,6 +2439,8 @@ void registerCommands()
     Cmd_AddCommand("vr_agrunt_ik_err", armErr_f);
     Cmd_AddCommand("vr_agrunt_armpose_check", armPoseCheck_f);
     Cmd_AddCommand("vr_agholds_report", holdsReport_f);
+    Cmd_AddCommand("vr_agarms_handframes", handFrames_f);
+    Cmd_AddCommand("vr_adrigs_test", adRigsTest_f);
     Cmd_AddCommand("vr_agholds_pose", holdPose_f);
     Cmd_AddCommand("vr_adgrip_test", adGripTest_f);
     aggrip::registerCommands();

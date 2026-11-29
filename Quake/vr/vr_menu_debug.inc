@@ -525,6 +525,10 @@ za::Vector<Item> pageDebugProfiling()
                   "when the engine lacks it or progs.dat is not the one it came from."),
         command("QuakeC in the Interpreter (Default)", "vr_qc_cpp 0;vr_qc_cpp_info")
             .help("vr_qc_cpp 0: QuakeC runs in the interpreter (progs.dat), the default."),
+        command("Progs from the Built-in Image (Next Map)", "vr_qc_builtin_progs 1;vr_qc_cpp_info")
+            .help("vr_qc_builtin_progs 1: from the next map load the server's progs comes from the engine itself (the "
+                  "image of progs.dat built in with QvrQcCpp=1; QC_TO_CPP.md section 6, step 2), not from the file. 0 "
+                  "(the default) reads progs.dat."),
         command("Add 3 Big Test Lights", "vr_test_dlights 3")
             .help("vr_test_dlights 3: three lasting dynamic lights as big as an explosion's (radius 350), in a row 160 units "
                   "ahead: the cost of big lights on a still scene (vr_test_dlights <count> <radius> <distance>; 0 removes "
@@ -1351,6 +1355,7 @@ za::Vector<Item> pageDebugReports()
         command("Ragdoll Goals: On", "vr_raggoals 1").help("vr_raggoals 1 (the default): an armed ragdoll firing while down aims by goals: its gun at you a bit above its shoulder in 0.75 s, its torso turned to you in 1 s, its head facing you in 0.1 s (Debug > Tunables, \"Ragfire Goals\")."),
         command("Ragdoll Goals: Off (Old Drives)", "vr_raggoals 0").help("vr_raggoals 0: ragfire2/3's own arm, wrist, torso and head drives instead (to compare)."),
         command("Ragdoll Goals: Reset Measures", "vr_raggoals_stats reset").help("vr_raggoals_stats reset: forget the ragdoll goals' measures (then let an armed grunt fire while down, and read them)."),
+        command("Aim at the Nearest Ragdoll's Arm", "vr_ragdoll_aim arm").help("vr_ragdoll_aim <part> [units]: turns your view (the flat crosshair) at the middle of the nearest ragdoll's part named so (arm, forearm, thigh, shin, head, chest), standing you that far from it first if given; then H grabs it (flatgrablimb_test.sh)."),
         command("Strike Holding Hands", "vr_ragdoll_env_hit").help("vr_ragdoll_env_hit [speed]: each dying monster's hand holding on to a wall or a ledge struck as a shot strikes it: it lets go (Gibs and Corpses > Ragdoll Settings > Grab Ledges)."),
         command("Hit the Nearest Monster: Leg", "vr_test_hit 4").help("vr_test_hit <n>: the live monster nearest you struck by a shot of yours (vr_test_hit_damage, never a kill) on its body (1), head (2), an arm (3) or a leg (4): a hit reaction to watch (Gibs and Corpses > Ragdoll Settings, Hit Reactions). vr_test_hit_calm 1: no pain frames, it doesn't turn on you."),
         command("Hit the Nearest Monster: Head", "vr_test_hit 2").help("vr_test_hit 2: the live monster nearest you struck on its head (see Hit the Nearest Monster: Leg)."),

@@ -17,8 +17,8 @@ run() { local tag=$1 quit=$2 script=$3
         case "$MODE" in all|matrix|cuts|"$tag") ;; *) return ;; esac
         bash $KIT/run.sh $AGENT -ExtraArgs -flatscreenmode -Script "$script; wait900; echo fdrl_test: $tag timed out; toggleconsole; quit" \
             -QuitOn "$quit|^fdrl_test: $tag timed out" -Timeout 180 -Filter "$FILTER" > "$S/$tag.log" 2>&1; }
-# Holsters on, every holster emptied (impulse 96), the guns given loaded (150 + id main, 170 + id off) and fired empty.
-BASE="map vrtesthall; god; notarget; developer 1; vr_flat_reload_debug 1; vr_flat_autoreload 0; vr_flat_proc_reload 1; vr_flat_holsters 1; vr_flat_dual_reload 1; wait5; setpos 0 300 25 0 90 0; wait5; impulse 96; wait2"
+# Holsters on, every holster emptied (impulse 148), the guns given loaded (150 + id main, 170 + id off) and fired empty.
+BASE="map vrtesthall; god; notarget; developer 1; vr_flat_reload_debug 1; vr_flat_autoreload 0; vr_flat_proc_reload 1; vr_flat_holsters 1; vr_flat_dual_reload 1; wait5; setpos 0 300 25 0 90 0; wait5; impulse 148; wait2"
 R="vr_mock_key r down; wait2; vr_mock_key r up"
 FIRE2="+attack; +offhandattack; wait300; -attack; -offhandattack; wait20"
 SG2="impulse 174; wait5; impulse 154; wait5; give s 100; wait10; $FIRE2"

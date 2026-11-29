@@ -7426,6 +7426,31 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+## grabfix: flat H grabs ragdolls again, by the limb on the crosshair (branch agent/grabfix, 2026-11-29)
+
+His words (flat feedback 2026-11-29, item 3): "The grab button (default H) functionality seems to have regressed. I am having
+trouble grabbing enemy ragdolls from their limbs, even if I crouch near them. Is there a problem with my config, or is this a
+real bug?" A real bug, two of them; not his config (it sets no grab cvar: his reach is the shipped 0.65 m, his own value promoted
+2026-11-26).
+- **Regression** (dualreload, fa8bc78ed, 2026-11-28): its test aid "impulse 96 empties every holster" (weapons.qc, inside
+  `#ifdef QVR_TESTS`, so in every build with the tests: his) sat before flat H's handler and took impulse 96, H's Toggle
+  press: H grabbed nothing and emptied his holsters. Now impulse 148 (free; dualreload_test.sh, dualreload_strip.sh,
+  mp_test.py's dual reload case follow). H's Hold mode (97/98) was never affected.
+- **The limb**: with the press reaching the grab again, the part taken was the one nearest the point where the crosshair
+  enters the ragdoll's box (flathold2), often the torso or an arm for a leg or the head aimed at. Now the crosshair's ray is
+  cast on beyond that point against the parts (the physgun's `physgunRay`, shared as `box3d::detail::rayPart`): the part it
+  meets first is the first hand's, the other hand takes the part nearest that point (not the same one). Missing every part,
+  as before. The reach is unchanged (the box's point within `vr_flat_grab_reach`, the part within it + 24 units).
+  QC `ragdollgrabreach` gets the aim (the builtin's 8th, optional argument; `VR_FlatGrab_TakeRagdoll`).
+- **Debug aid**: `vr_ragdoll_aim <part> [units]` (Debug > World and Physics: "Aim at the Nearest Ragdoll's Arm"): the view
+  turned at the middle of the nearest ragdoll's part named so, standing that far from it first; prints the part and the one
+  first on the crosshair.
+- **Test**: `Misc/quakevr/flatgrablimb_test.sh <tree>`: a dead grunt, standing and crouched 26 units level from the part
+  (just past the body box), H on an upper arm, a shin, the head, the chest, a forearm, a thigh: each takes the part aimed at or
+  the one first on the crosshair, the aimed one itself in at least 4 of 8. Before: 0 of 8 took anything (the impulse), then 1 of
+  8 the right part (the box's nearest). After: 10/0, merged 10/0 (the part aimed at itself 4-8 of 8 between runs: the ragdoll lands a
+  little differently each run, and another part may lie over the middle of the one aimed at).
+- Open: the old ROUND26 dualreload section still says impulse 96 (left as written).
 
 ## splitopts: splitscreen players use the game's own menus; per-player preferences by one flag (branch agent/splitopts, 2026-11-29)
 
@@ -7527,6 +7552,81 @@ different when I close the animation studio"); reloadstudio4's open items. His r
   the attach, not the pouch (constant), not the gun (0.4 u). Midway place is therefore still not checked by the test.
   (c) Super nailgun eject key end 0.66 u: not looked at. (d) No new frame strips.
 
+## adrigs: AD's death guard and crossbow knight in the Rig Studio: one hand frame per hand, the death guard's pump grip, the Grips tab's Second Grip (branch agent/adrigs, 2026-11-29)
+
+His words (2026-11-29): tweaks on one AD knight's rig didn't give the same pose on the other; the death guard's off hand
+didn't take the shotgun's pump (On the Gun put it on the handle); the Grips tab's global Second Grip tweaks did nothing
+on the death guard. His log: he was editing the AD Knight kind's Pose Studio keys (401000, 401010, 417xxx, 418xxx) in
+the Rig Studio, and its Main grip (`vr_agrunt_grips "4 * 0 ..."`); his rig2anim is empty (no Rig Studio poses).
+- **Rig differences found** (`quakevr/rigs/vrdguard.rig2.txt` vs `vrdcrossbow.rig2.txt`; QC rows 4/5): same 20 bones,
+  names, parents, joint types and limits; the bodies are one mesh vertex for vertex (the first 544 vertices; edge lengths
+  within a median 0.91-1.03, AD's re-pose is not rigid: its arms squashed up to 20-30%). Different: (1) **each hand's
+  grip frame**: agarms turned both hands' grip frames as the model's own rest weapon (Spec::gunRot): the death guard's
+  sword, the crossbow knight's crossbow, so one shared grip (the kind's) turned a gun differently in each one's hand
+  (and on the death guard's hanging left hand the sword's turn was no grip at all: the pump wanted a 91-degree wrist);
+  (2) **arm bones** from AD's ragdoll seeds: death guard upper arm/forearm 6.5/11.1 (right), 6.4/11.2 (left); crossbow
+  knight 10.1/4.9 (right: its elbow joint sits mid-forearm) and 8.6/12.0 (left); the mesh's own joints there (each joint
+  by the rigid fit of the body's vertices round it, `scratch/adrigs_map.py`): right 5.9/7.9, left 5.8/11.8; (3) rest
+  poses: the crossbow knight's torso twisted (its head 1.8 units further left of its shoulders' middle, its rest 40 degrees
+  side-on turned square), its shoulders 1 back and 1.6 left (QC's fit_shift already lands the poses' shoulders on each);
+  (4) bone frames (neutral/fwd/side) the same construction on both, the hinge axes from each one's rest bend. The Rig
+  Studio's own keys (rig2anim, Swing/Twist in each bone's frame) are shared already (adrigshare).
+- **Fixed (1), shared path**: `ArmedRig::handFrom` / `handTurn` and `agarms::Spec::gripRot[2]` (vr_hitreact_internal.hpp,
+  vr_hitreact_arms.cpp specOf, vr_agarms.cpp): a hand's grip frame may be carried from another row's model through the
+  hand's vertices (rigid fit, rms 0.25-0.29). Each hand from the rest pose where that hand truly holds a weapon: the right
+  from the death guard's sword (the crossbow knight's right takes it), the left from the crossbow knight's crossbow front
+  (the death guard's left takes it). New dev command `vr_agarms_handframes` measures them (both models in the map) and
+  prints the numbers to paste. Now one gun sits in either one's hand exactly alike (0.0 degrees apart, every gun), so his
+  Main grip tweak and every AD Knight key mean the same on both.
+- **Item 2** (the pump): cause (1): the death guard's left grip frame. With the left frame from the crossbow knight's
+  crossbow front, the death guard's wrist on the pump is 34-49 degrees (was 91-100) and with his keys it takes the pump on
+  every gun (reach 0.33 of his arm). The shipped AD Knight keys hold the gun further out than the death guard's left arm
+  reaches (reach 1.12 of his arm with the stretch, limit 0.97): his own keys bring it in. Every kind x every 2H gun
+  (shotgun, super shotgun, nailgun, super nailgun, laser rifle, grenade launcher): grunt, enforcer, death knight, death
+  guard, crossbow knight on the second grip; **the knight is not** (his wrist 92-107 degrees past the 90 limit with his
+  Second row: open, his kind's Second row needs a new search).
+- **Item 3** (Grips tab Second Grip): applied correctly (gripRigidOf -> secondAt), but only while the off hand holds the
+  second grip; on the death guard it never did (item 2), so nothing moved. Now it moves both AD knights' off hands by the
+  amount set (test: 2 units forward, every AD hand moved 2.0).
+- **Not done (item 1's arms)**: the elbows still differ (right 66 vs 145 degrees, left 34 vs 83 on the same key): the
+  crossbow knight's arm bones (above, (2)). Fix proposal: rebuild `vrdcrossbow.rig2.txt` with its arm joints at the mesh's
+  own joints (make_rig2.py DCROSSBOW_SKELETON; mapped values from `scratch/adrigs_map.py`), then retarget the poses' hand
+  places by arm length (its QC fit_scale against the death guard's) so one key gives the same angles; its right forearm is
+  shorter in AD's mesh (7.9 vs 11.1), so exact angles need that scale per arm. Not built (budget; a regen changes its
+  weights and vr_rig2_check numbers: wants its own run).
+- **Test**: new `vr_adrigs_test` / `vr_adrigs_test check`, `Misc/quakevr/adrigs_test.sh <tree>` (needs AD; scene
+  `adrigs_twohand`: every armed kind with each 2H gun; fixture `quakevr/adrigs_test_poses.cfg`: his AD Knight keys):
+  the hands' turns death guard vs crossbow knight, each off hand on its second grip (the knight printed, not counted),
+  the Second Grip global moving the AD off hands: `adrigs: 59 passed, 0 failed`; the elbows printed (open).
+- Screenshot (low-res: his game was up): `scratch/adrigs_dguard_shotgun_after.png` (the scene's AD knights with guns).
+## qcprep: tonight's QuakeC -> C++ conversion prepared, nothing converted (branch agent/qcprep, 2026-11-29)
+
+His words (2026-11-29): a complete QuakeC removal and C++ conversion overnight; prepare as much as possible while he
+keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's runbook" has every command.
+- **Driver** `Misc/quakevr/qc_convert/qc_convert.py <agent> gen|build|compare|smoke|suite <chunk>|verdict|fast`:
+  FTEQCC -cppout with the vcxproj's flags (raw copy in build/qccpp_raw), the readable passes, the test registry, the
+  QVR_QC_CPP=1 build, qc_cpp_compare, a 41-case smoke subset and the run_baseline chunks in both modes, compared case
+  by case into scratch/qc_convert/verdict.txt. Each stage one call.
+- **Readable pass, step 1.1** `qc_passes.py <dir> --passes flow`: loops (for/continue/break), if/else/else if from the
+  generator's labels and gotos; 24,794 functions, 933 jumps left as gotos; QCPP_COUNT kept (profile totals exact). 3 s.
+  Built clean (/W3 /WX); qc_cpp_compare e1m1, hip1m1, saveload 3/0 with it, the profile totals equal. `nocount`
+  (step 1.5) written, not built. Steps 1.2-1.4 and 1.6 not written: they need value-based macros, so the generator.
+- **Built-in progs image, step 2**: `qc_image.py` writes progs.dat's bytes as build/qccpp/qc_image.cpp (vcxproj
+  QvrQcCppImage, QvrQcCpp builds only); `vr_qc_builtin_progs 1` (QVR_QC_BUILTIN_PROGS=1; Debug > Profiling "Progs from
+  the Built-in Image") makes PR_LoadProgs (pr_edict.c, VR_QCCpp_BuiltinProgs in vr_qccpp.cpp) load the server's
+  progs for the quakevr game from it; same bytes, same CRC; vr_qc_cpp_info says which. `qc_cpp_compare.py --builtin`:
+  e1m1, bots_dm4 equal; saveload equal on a rerun (the first run differed in stl_light alone after the load, the
+  known client light-reading flake of qc2cpp3).
+- **Test registry, step 4** `test_registry.py <tree>`: 766 numbered tests, 62 dispatchers, 192/192 *_test.qc mapped to
+  their generated files, 47 impulse tests, 0 missing; writes qc_tests.inc (not yet read by the engine).
+- **Switch, steps 3/5** `qc_switch.py <tree> [--apply]`: 824 files to Quake/game/<qc path>.cpp, QC/ + QuakeC.cmake +
+  fteqcc.json + progs.dat parked (moved, removals staged with git add -A: nothing deleted), 23 edits listed by file and
+  line (vcxproj, CMake, Android, flatpak, tarball, release scripts, qvr_checks, fgdgen, tests_for).
+- **The fixed-frame leak with maxplayers > 1**: not found. `qc_cpp_compare --control bots_dm4 combat_48` 2/2 equal at
+  full priority; qc2cpp4's differences were in low-impact runs. Reading the frame loop: the server's ticks, realtime
+  and the mock's pose times all step by the fixed 1/72 s; left to check: the low-impact mode (CPU count: Box3D
+  threads), the bots' hand speeds from pose-clock floats.
+- qc_cpp_compare.py: `--no-profile`, `--builtin`.
 ## questnext2: next on his Quest for a standalone test session; the Android build fixed after the split merge (branch agent/questnext2, 2026-11-29)
 
 - **Android build broken on next since the split merge:** client.h's `#define cls (cl_seat->cstatic)` rewrote jni.h's
