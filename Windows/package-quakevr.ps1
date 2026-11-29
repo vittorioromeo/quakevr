@@ -27,9 +27,13 @@ param(
     [string]$Dist = "",
     [switch]$NoZip,
     [string]$Version = "",
-    # The QC tests (QC/vr_macros.qc, QVR_TESTS) are left out of the shipped progs.dat (fteqcc -DQVR_NO_TESTS) unless
-    # this is given. Either way the checkout's quakevr\progs.dat is the development flavour again afterwards.
-    [switch]$WithTests
+    # The QC tests (QC/vr_macros.qc, QVR_TESTS) are left out of the shipped game code (fteqcc -DQVR_NO_TESTS) unless
+    # this is given. The C++ build (the default): the exe carries the game code, built from that flavour (a release
+    # build's /p:QvrReleaseVersion, or /p:QvrQcNoTests=1: checked below), no progs.dat shipped. -Interpreter: the
+    # interpreter build's package (/p:QvrQcCpp=0), with a progs.dat compiled here; either way the checkout's
+    # quakevr\progs.dat is the development flavour again afterwards.
+    [switch]$WithTests,
+    [switch]$Interpreter
 )
 
 $ErrorActionPreference = "Stop"
@@ -51,12 +55,15 @@ if (-not $DryRun) {
     try {
         # fteqcc prints its banner on stderr, which PowerShell would turn into an error.
         $ErrorActionPreference = "Continue"
-        [string[]]$qcDefs = @()
-        if (-not $WithTests) { $qcDefs = @("-DQVR_NO_TESTS") }
-        & $Fteqcc @qcDefs -O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 2>&1 | Out-Null
-        $qcResult = $LASTEXITCODE
+        if ($Interpreter) {
+            [string[]]$qcDefs = @()
+            if (-not $WithTests) { $qcDefs = @("-DQVR_NO_TESTS") }
+            & $Fteqcc @qcDefs -O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 2>&1 | Out-Null
+            $qcResult = $LASTEXITCODE
+            $ErrorActionPreference = "Stop"
+            if ($qcResult -ne 0) { throw "QC compilation failed" }
+        }
         $ErrorActionPreference = "Stop"
-        if ($qcResult -ne 0) { throw "QC compilation failed" }
         # TrenchBroom's entity definitions must cover every spawn function (docs/vr-port/MAPPING.md).
         if (Get-Command python -ErrorAction SilentlyContinue) {
             & python (Join-Path $root "Misc\trenchbroom\fgdgen.py") --check
@@ -73,8 +80,8 @@ $game = Join-Path $root "quakevr"
 # Tracked but for development only: git's own file, and the motion recorder's verdicts for the
 # author's archived melee takes (docs/vr-port/MOTIONS.md).
 $devOnly = @(".gitignore", "motions/*")
-# Made by the build, not tracked: the compiled QuakeC.
-$generated = @("progs.dat")
+# Made by the build, not tracked: the compiled QuakeC (the interpreter build's; the C++ build's is in the exe).
+$generated = if ($Interpreter) { @("progs.dat") } else { @() }
 $tracked = & git -C $root -c core.quotepath=off ls-files -z -- quakevr
 if ($LASTEXITCODE -ne 0) { throw "git ls-files failed in $root (packaging needs a git checkout)" }
 $gameFiles = New-Object System.Collections.Generic.List[string]
@@ -126,6 +133,14 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 # Engine.
 if (-not ($engineFiles | Where-Object { $_.Name -eq "ironwail.exe" })) { throw "no Release build in $bin (use -Build)" }
 if (-not ($engineFiles | Where-Object { $_.Name -eq "ironwail.pdb" })) { throw "no ironwail.pdb in ${bin}: crash reports would have no function names" }
+# The C++ build's exe carries the game code (the built-in progs image's flavour string, qc_image.py): the flavour asked
+# for, as no progs.dat ships beside it.
+if (-not $Interpreter) {
+    $exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $bin "ironwail.exe")))
+    $want = if ($WithTests) { "qvr-qc-flavour:tests" } else { "qvr-qc-flavour:release" }
+    if (-not $exeText.Contains("qvr-qc-flavour:")) { throw "ironwail.exe has no game code built in (an interpreter build, /p:QvrQcCpp=0: package it with -Interpreter)" }
+    if (-not $exeText.Contains($want)) { throw "ironwail.exe's built-in game code is not the $($want.Split(':')[1]) flavour (build with /p:QvrQcNoTests=1 or /p:QvrReleaseVersion, or package -WithTests)" }
+}
 foreach ($f in $engineFiles) { Copy-Item $f.FullName $dist }
 
 # Game folder: the allowlist above.
@@ -137,7 +152,7 @@ foreach ($rel in $gameFiles) {
 
 # The progs.dat just shipped has no tests (unless -WithTests): the checkout gets its development progs.dat back (the
 # engine build's QvrCompileQC skips a progs.dat newer than the QC, so the release flavour would stay for the author).
-if (-not $WithTests) {
+if ($Interpreter -and -not $WithTests) {
     Push-Location (Join-Path $root "QC")
     try {
         $ErrorActionPreference = "Continue"

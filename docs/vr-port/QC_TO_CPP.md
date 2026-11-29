@@ -437,3 +437,82 @@ whose slots fit no frame (VR_Melee_Show, one in vr_agarmor.qc) keep the global s
 Open for the next steps: temps reused for unrelated values share one C++ local (web splitting would type them apart);
 `&&`/`||` chains are still FTEQCC's logic-op form; untyped builtin calls write OFS_PARM* (step 6's plain C++
 builtins); the statement numbers in calls (`QC(649922, ...)`) are only for PR_RunError's trace.
+
+## 9. The C++ default and the VM's removal (qcconv3, 2026-11-29: steps 2 and 5; the plan for the interpreter)
+
+**Step 2 done: the built-in image is the default.** The C++ build (`QvrQcCpp` now 1 by default in the vcxproj; the
+interpreter build is `/p:QvrQcCpp=0` or `QVR_QC_CPP=0`) loads the server's progs for Quake VR's game from the engine
+(`vr_qc_builtin_progs` and `vr_qc_cpp` both default 1 there): no progs.dat is read. The image is used unless a mod's
+own progs.dat sits above the quakevr folder in the search path (`-game quakevr -game <mod>`, a map package allowed one):
+that one still loads from the file and runs in the interpreter, VR gameplay off, as before. A progs.dat below quakevr
+(id1's or a mission pack's pak, found once quakevr has none) is ignored. The client's CSQC probe of progs.dat
+(host.c) is refused for Quake VR's game (ours has no CSQC: it read the whole file).
+
+**Stripped image** (`qc_image.py`): 16,589,846 -> 3,619,078 bytes (the exe's .rdata). The statements (13.4 MB) are
+left out except statement 0, every function's first, and the statements with an operand that is a frame function's
+global or holds a ".mdl" string: what vr_mdldequant.cpp's progs loops read (29,373 of 840,046 kept, renumbered, each
+function's first_statement moved with it). Proof: `vr_mdl_dequant_check` gives the same 810 loops and the same numbers
+for every model from the image as from progs.dat. Kept whole: strings (1.3 MB), functions (0.9), global defs (0.5),
+field defs, globals (0.35): saves (by name), MP, spawn by classname, `findFunction`/`QVR_FIELD` and the engine's name
+lookups read them unchanged. `--full` writes progs.dat whole (the interpreter can run it).
+- `qcvm->nobytecode` (the stripped image loaded): QCExec_Run runs only the C++ (vr_qc_cpp 0, `vr_qcexec_bench`,
+  `vr_qcexec_stats` included; a function without C++ is a PR_RunError naming it), PR_RunError prints no statement (the
+  C++'s xstatement numbers are progs.dat's), the C++ match check compares the tables, not the statements' hash.
+- vr_qc_cpp 0 at a map load takes progs.dat from the file (the interpreter needs its statements): `QVR_QC_CPP_RUN=0`
+  suites and qc_cpp_compare's interpreter side keep working in a development tree, where the build still writes
+  progs.dat. Set during a map, the C++ keeps running until the next load.
+- The CRC is progs.dat's (`qcpp_image_crc`): the save header's `progs %04x`, the server's welcome line and the save
+  menu's build note are unchanged. The QC flavour is in the exe (`qvr-qc-flavour:tests|release`, vr_qc_cpp_info).
+- The game folder is found by `quakevr/data/weapons.txt` as well as progs.dat or pak0.pak (COM_HasVRGameData:
+  COM_AddExeBaseDir, COM_AddVRGameArg, VR_GameDirectoryRoot), so an install without progs.dat is still Quake VR's.
+
+**Step 5 (packaging) done for Windows and Android; Linux at step 3.**
+- Windows: the release build's flavour follows `/p:QvrReleaseVersion` (make_release.ps1) or `/p:QvrQcNoTests=1`
+  (`-DQVR_NO_TESTS` to both FTEQCC runs; `build/qc_flavour.txt` makes a switch compile progs.dat and the C++ again).
+  package-quakevr.ps1 ships no progs.dat and refuses an exe whose built-in flavour is not the one asked for;
+  `-Interpreter` packages the interpreter build as before. make_shipped_cache.py copies progs.dat only if present.
+- Android: `QVR_QC_CPP` on by default (build_native.sh, vr.cmake on Android), qc_image.cpp linked; check_apk.sh checks
+  the game code is built in, and for a release its flavour is `release` (build the PC engine with
+  `/p:QvrQcNoTests=1` first: the APK takes build/qccpp from it).
+- Linux/flatpak: stays the interpreter build with progs.dat (vr.cmake's default OFF off Android). The flatpak's FTEQCC
+  is the upstream pin with fte32.patch, without `-cppout`; step 3 commits the generated C++ as source, which removes
+  the generation step everywhere, so Linux switches then with no FTEQCC at all (QuakeC.cmake, the fteqcc module, the
+  tarball's progs.dat go with it: qc_switch.py's edit list).
+
+**The VM's removal (his decision: no progs.dat loading at all).** What the engine calls into the VM today, and what
+each becomes with only the C++ game code. "The VM" is two things: the progs data (qcvm_t's globals, edicts, strings,
+field and global defs, function table: the C++ works on them, saves and MP read them) and the interpreter (statements
+and the loops that run them). The data stays (from the built-in image, later from generated tables); the interpreter
+goes.
+
+| Engine side | Uses today | With only the C++ |
+|---|---|---|
+| `PR_ExecuteProgram(fnum)` | 134 calls in 64 files (think/touch/blocked, spawn, client hooks, vr_*.cpp calling QC by function number) | stays as the one entry: profile/perf wrappers, then `qcpp_progs.functions[fnum].fn()` (VR_QCCpp_Run's body); no `vr_qc_cpp` test, no fallback. Later (cleanup 3) direct C++ calls |
+| `PR_ExecuteProgramRun`, `PR_EnterFunction`/`PR_LeaveFunction`, the original loop (pr_exec.c ~350 lines) | the interpreter | removed; `QCCpp_EnterFrame`/`LeaveFrame` keep the depth, xfunction, the trace stack for PR_StackTrace |
+| vr_qcexec.c + vr_qcexec_loop.inc (1,166 lines: goto/switch loops, fused pairs, `vr_qcexec*`, `vr_qcexec_bench/_run/_stats/_fuse`, qcstats) | the fast interpreter and its tools | removed; QCExec_Builtin (the builtin call: argc, PF_*) moves to vr_qccpp.cpp; `vr_qcexec_time` and `vr_qcprofile` stay (they time the C++) |
+| `qcvm->statements`, `qx_fused`, `functionsizes`, `traceon`/`traceoff`, PR_PrintStatement | interpreter, error trace, profile sizes | removed; PR_RunError prints the function stack only (already so with the image) |
+| `PR_LoadProgs` (file, 16-bit widening, version/CRC checks, byte swaps) | server progs.dat, CSQC | builds qcvm from the built-in tables only: no COM_LoadHunkFile, no 16-bit path, no foreign progs; the image's statements section dropped (`numstatements` 0) once vr_mdldequant has its own table |
+| CSQC (`cl.qcvm`: host.c's csprogs.dat/progs.dat probe, CSQC_DrawHud/DrawScores in sbar.c, gl_screen.c, cl_main.c: 28 lines) | mods' CSQC (ours has none) | removed with the client VM; `PR_SwitchQCVM` (136 uses) collapses to the server VM (later a no-op macro, then gone) |
+| Foreign progs (`-game <mod>` with its own progs.dat, map packages with one: vr_maps_allow_progs) | interpreter, VR gameplay off | refused with a console line ("Quake VR runs only its own game code"); vr_maps_allow_progs and its menu row retire; Dwell/AD/Copper are built in already |
+| `ED_*` (Alloc/Free/Parse*/Write*/FindField*/FindFunction/FindGlobal/FieldAtOfs/GlobalAtOfs), `PR_GetString`/`PR_SetEngineString`/`PR_AllocString` (~650 uses) | the data layer | unchanged (they read qcvm's tables, which the image fills); cleanup 3 replaces the name lookups with generated references |
+| builtins table (`pr_builtins`, PR_InitBuiltins, PR_PatchRereleaseBuiltins, PR_EnableExtensions; 124 PF_* in pr_cmds.c, vr_builtins*.cpp/inc) | QC's calls into the engine | stay, called through `QBUILTIN*` (OFS_PARM marshalling) until cleanup 2 makes them plain C++ calls; the extension probe (checkextension) answers from the same list |
+| vr_mdldequant.cpp (stateOf, buildQcLoops: scans the statements) | the image's kept statements | the generator writes the table it needs (each function's frame/next and the model/frame-function globals it names), then the image keeps no statements |
+| vr_qccpp.cpp (`vr_qc_cpp`, `vr_qc_builtin_progs`, `QVR_QC_CPP_RUN`, `QVR_QC_BUILTIN_PROGS`, boundProgsCheck's hash) | the switch | removed: the C++ is the game (qc_switch.py's edit for it); `vr_qc_cpp_info` becomes a build line (image CRC, flavour) |
+| progs.dat as a marker (common_basedirs.c, vr_gamedir.cpp, vr_progs.cpp's checkGameCode) | finding the install, the game-code check | data/weapons.txt (done here); checkGameCode says "built into the engine" (done) and loses its file branch |
+| `qcvm->crc` | save header, welcome line, dequant cache key | the image's CRC (done), later the game module's build hash |
+| Tools: qc_cpp_compare.py, qc_convert.py compare/smoke/suite mode 0, Misc/quakevr profile_qc's interpreter side, traceon tests | the proof | retired after the last comparison (the scenes stay as vr_bench_statehash baselines) |
+
+**The patch, in order** (each a commit that builds and passes the smoke set; the interpreter build is gone after the
+first, so take the last both-modes suite before it):
+1. Step 3 (qc_switch.py `--apply` + its 23 edits): Quake/game is the source, QC/ and the generator leave the build,
+   vr_qccpp.cpp's switch goes, Linux/flatpak switch (no FTEQCC). The image is generated from the committed tables.
+2. Interpreter out: pr_exec.c's loop, vr_qcexec.c/_loop.inc, `vr_qcexec*` cvars and commands (their menu rows:
+   Debug > Profiling; vr_menu_path_check), traceon; PR_ExecuteProgram dispatches to the table; QCExec_Builtin to
+   vr_qccpp.cpp. ~1,600 lines removed.
+3. Loading out: PR_LoadProgs builds qcvm from the image only; the file, 16-bit and foreign-progs paths go; a mod's own
+   progs.dat is refused with a console line; vr_maps_allow_progs retires; host_cmd.c's mod list stops treating
+   progs.dat as a mod marker for quakevr.
+4. CSQC out: cl.qcvm, host.c's probe, the CSQC_* hooks in sbar.c/gl_screen.c/cl_main.c; PR_SwitchQCVM's client side.
+5. vr_mdldequant's table from the generator; the image's statements section empty; qcvm->statements and nobytecode go.
+Proof for each: the build, the smoke set, saveload, `vr_bench_statehash` scenes against step 3's hashes; at the end the
+whole run_baseline suite once.

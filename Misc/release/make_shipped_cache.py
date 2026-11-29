@@ -65,7 +65,8 @@ def copy_game(game, git_root, dest):
                          capture_output=True, check=True).stdout.decode("utf-8")
     rels = [p[len("quakevr/"):] for p in out.split("\0") if p.startswith("quakevr/")]
     rels = [r for r in rels if not any(r == d or (d.endswith("/") and r.startswith(d)) for d in DEV_ONLY)]
-    rels.append("progs.dat")
+    if os.path.isfile(os.path.join(game, "progs.dat")):  # (the interpreter build's; the C++ build's game code is in
+        rels.append("progs.dat")                         # the exe: package-quakevr.ps1 ships none)
     for rel in rels:
         src = os.path.join(game, rel)
         if not os.path.isfile(src):

@@ -870,9 +870,8 @@ extern "C" const char* VR_GameDirectoryRoot(const char* dir, int index)
                 continue;
             }
             folder = folder < 0 ? i : folder;
-            if(Sys_FileType(va("%s/%s/progs.dat", com_basedirs[i], dir)) == FS_ENT_FILE ||
-                Sys_MatchFileCase(va("%s/%s/pak0.pak", com_basedirs[i], dir))) // or PAK0.PAK (sys.h)
-            {
+            if(COM_HasVRGameData(com_basedirs[i])) // (progs.dat, data/weapons.txt or pak0.pak: the C++ build has
+            {                                      // no progs.dat)
                 only = i;
             }
         }
