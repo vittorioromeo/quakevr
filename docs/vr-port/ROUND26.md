@@ -8720,6 +8720,49 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 - After merging origin/next (ebd400a66; no QuakeC change: the same C++ 326f20c3): qc_cpp_compare e1m1 + saveload
   (--no-profile --builtin) 2/0, the old save again 1/0.
 
+## qcconv2: the generated C++ idiomatic and faster, still proven equal; benchmarked on the PC and the Quest (branch agent/qcconv2, 2026-11-29)
+
+- **What** (QC_TO_CPP.md section 8, "qcconv2", has the table and the before/after): typed QuakeC functions return
+  their value in C++ and are called as themselves (`t0 = d * qc::VR_AG_Speed();`, `return QRET(t0);`), OFS_RETURN only
+  where a reader needs it (the table's thunks, later reads in the block; void ArrayGet* keep the VM's copies); entries
+  and exits inline (`QCPP_ENTERF(fn, n)`, `QCPP_LEAVE()`, loops `QCPP_LOOP(n)`), no statement numbers or profile credit
+  in calls; builtins straight through `qcpp_builtins` (the `= #0` ones like cvar_hget were function-value calls: 4,357
+  sites), 13 hot ones as C++ functions (`qbi::cvar_hget`, `qbi::vlen`, `qbi::max_`... their PF_* exactly: 14,942
+  sites); passes `andor` (2,225 `a && b` back, liveness checked), `switch` (170 whole-number chains, `qcpp_case`),
+  `retfold` (1,711). `profile` / vr_qcprofile / Tracy see the C++ functions through the interpreter's hooks while a
+  profiler runs (`qcpp_slow`, latched per outermost call); thinkcost() and instr_total keep their per-call counts.
+- **Proof:** each sub-step `qc_convert.py qtune fast --passes flow,andor,switch --no-profile` (compare e1m1, hip1m1,
+  arena_wave6, smoke 38 cases in both modes); the smoke caught two generator bugs (a call's value read twice from
+  OFS_RETURN; ArrayGet* declared void), the compare one (zeroed ArrayGet values: every precache failed). After merging
+  origin/next (qcconv3: the C++ default build, the stripped image) the same fast check PASS; qc_cpp_compare and the
+  qc_convert chunks now run the interpreter's side with `vr_qc_builtin_progs 0` (progs.dat: the image has no
+  statements). **Whole suite** (run_baseline, 2 lanes, the author's game running for part of it: low-impact runs and
+  40-minute caps, cut cases rerun): agrunt 96 + 136 cases 0 differ, smoke 38/0, console+scripts 45 of 46 equal
+  (ragdoll_stagger left out of the C++ rerun: its timing runs waited for the author's game; 53/4 in both modes before),
+  the release suite's 47 equal but: melee_phase 6/1 in both modes (known), parry_pose (an interpreter timeout once,
+  PASS in both on rerun), reload 114/2 in the interpreter only (the super shotgun's drawn colour checks: section 4's
+  flaky reload), xr_runtime failing in the interpreter only (its runs not launched: "no CASE"), scenario_check FAIL
+  in C++ and cut in the interpreter (qcconv3v: it fails the same in both). Suite and agrunt 1-99 ran before the
+  merge, the rest after it.
+- **Speed** (ABBA medians against the fused VM): PC ThinLTO `--exclusive`: hip1m1 fight 0.760 -> 0.533 ms a frame
+  (x1.43; qc2cpp3's mechanical C++ x1.18), combat_48 0.853 -> 0.657 (x1.30; was x1.14). bench_armed_mix32 is not
+  steady (its fight ends in the first block): no medians. Quest 3 (release APK with QvrQcCpp=1, test progs, unworn,
+  hip1m1 fight, 2 launches x 16 blocks of 432 frames): ev_qc mean 4.51 -> 3.84 and 3.84 -> 3.29 ms (x1.17 both), CPU
+  busy median 10.16 -> 9.51 and 9.62 -> 9.03 ms, late frames within noise (1.46/1.25%, 0.12/0.35%). qc2cpp3 measured
+  x0.99 there.
+- **Found on the Quest:** Android's clang assumes strict aliasing; the generated code stores a field as bits and reads
+  it as a float, so the melee history index was read stale after its increment (ArrayGet*mh_hfar out of bounds within
+  a second of `vr_qc_cpp 1`). vr.cmake builds the generated files with `-fno-strict-aliasing` off MSVC.
+- **Build fixes:** the QvrQcCpp items passed `/Fa`, and clang-cl wrote an assembly listing of every generated file
+  (12 GB in Build-ironwail/x64/Release each build; parked: F:/QVR-Parked/2026-11-29/qtune_qcconv2_asm): no listing
+  now. qc_passes.py skips qc_image.cpp (qcconv3's note). vr.cmake links qc_image.cpp (the Quest's QvrQcCpp build failed
+  to link without it).
+- **Headset:** the APK installed before (1.2.0-beta6, pulled first) put back with `install -r`, the release progs.dat
+  (md5 b781aba2...) back, his 461 saves and configs md5-equal after the 7 the launches rewrote were restored; perf CSVs
+  left in files/export. No prox_close.
+- **Open:** general web splitting of reused temps; `int` for flags (not proven anywhere); more builtins as C++
+  (traceline, findradius, makevectors write several globals); a release-flavour C++ build trips check_apk's
+  "no live tuning" check (the test progs' strings: `tune_reset`), expected with the test progs.
 ## scenefix2
 - Three scenes left a setting changed (scenario_check SCNLEAK): agrunt_thrustloop (vr_agrunt_test stays 243), beaststudio (vr_agrunt_freeze), flat_proc_reload_new (vr_test_give_wid 5). Each now has a "cvar <name> <default>" line (0, 0, -1) so the scenario system saves the value and puts it back at the end. Scene files only. NOT run: the disk was full (0-3 GB free, other trees) and the build failed with no space on device.
 
@@ -8839,6 +8882,96 @@ His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details an
 - Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
   a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.
 
+## crouchlean: a crouched lean reads as a crouched lean, upright untouched (branch agent/crouchlean, 2026-11-30)
+
+His words (2026-11-30): "Leaning while crouched seems to put the player in a very extreme angle that looks bad both in
+first person and third person, please fix that without affecting upright leaning, as that one looks good."
+
+- Cause: `solveTorso` (vr_avatar.cpp) tilts the trunk sideways about the hips by `asin(reach / spine)`, where `spine` is
+  the neck-to-pelvis line before the turn. Crouched, the pelvis sits under the neck only the crouch's short drop (the
+  trunk's length goes into its forward lean, carried by the bones' axis), so the same reach (0.8 of the head's move off
+  the box, the flat lean's full 20 units) asked for asin(>=1) = 90 degrees: the forward-leant trunk was turned onto its
+  side, the head by the hip (his screenshot). The flat lean also moved the crouched eye the full standing 20 units and
+  rolled the view the full 20 degrees.
+- Fix: (1) by how deep the crouch is (`crouch`, the solver's own depth), the tilt is held to at most
+  `vr_body_crouch_lean_most` (tunable, 30 degrees in a full crouch); the limit is 90 degrees at crouch 0, past any asin,
+  so the upright lean is the same arithmetic. Every body: the flat one, a headset's crouch-and-lean, other players'
+  copies (the same solver, MP and splitscreen). The hips take the rest of the reach. (2) Flat lean: crouched, the eye
+  moves `vr_flat_lean_crouch_dist` (12 units) and the view rolls `vr_flat_lean_crouch_angle` (14 degrees), blended by
+  the crouch's ratio as the prone ones are (`leanFullDist` / `leanFullAngle`, vr_flatmove.cpp); the ratio is exactly 0
+  upright, so upright keeps `vr_flat_lean_dist` / `_angle`. Rows in Debug > Tunables > Flatscreen > Lean.
+- Numbers (vr_flatcrouchlean_test, full lean right; trunk = pelvis to neck, sideways tilt and degrees off straight up):
+  first person, crouched: before eye 20 / roll 20, trunk 54.5 sideways (90.0 off vertical, lying on its side), chest to
+  head 48.4 (90.0); after eye 12 / roll 14, trunk 26.6 (39.2 off vertical; crouched straight is 27.3 forward), chest to
+  head 23.4 (46.6). Third person (vr_flat_tp 1, the body seen from outside): before 49.0 (59.6), after 28.9 (33.1).
+  Upright leant, before and after to 4 decimals: eye 20.0000 / 7.6393 down / roll 20.0000, trunk 44.1154 (44.2231),
+  chest to head 41.8369, neck 10.7417 beside the pelvis, pelvis 7.2407 beside the box, neck 33.4490 over the floor:
+  identical (and the third-person upright lines identical too).
+- The old look exactly, for comparison: `vr_flat_lean_crouch_dist 20; vr_flat_lean_crouch_angle 20;
+  vr_body_crouch_lean_most 90` (the test reproduces the before numbers to 4 decimals with them).
+- Test: `vr_flatcrouchlean_test [shot]` (vr_avatar_lie.cpp, the lying probe's; Debug > Tests > Crouched Lean Test;
+  a case in `flatslide_test.sh`): upright straight, upright leant, crouched straight, crouched leant; checks upright =
+  the settings, crouched trunk tilt <= upright's, crouched eye and roll <= upright's. Prints "flatcrouchlean: N passed,
+  M failed". Pictures: scratch/crouchlean_{before,after}_{fp,tp}.png (each: the four stances in order).
+- Open: none known. `vr_body_crouch_lean_most` trades the trunk's tilt for the hips' shift (lower: the hips slide
+  further out under the neck; at 30 the crouched pelvis is 4.6 units off the box's middle, upright 7.2).
+- crouchads (his note 2026-11-30: "a regression in the flatscreen crouch ADS pose ... the elbow/arms are all crooked"):
+  REPRODUCED, NOT FIXED. `vr_flatcrouchads_test [seat] [shot]` (vr_avatar_lie.cpp; Debug > Tests > Crouched Sights Arms
+  Test; a flatslide_test.sh case, failing until fixed): a two-handed gun (impulse 154) on the sights upright then crouched;
+  each arm's elbow bend, height over the shoulder, upper arm off down and wrist off the shoulder. "seat": seat 2's player as
+  seat 1 poses him (`avatar::seatOtherSkeleton`). First person (his own eyes), crouched: the LEFT (support) arm's upper arm
+  points straight up, 174 deg off down, the elbow 8.6 over the shoulder (upright 59 deg, 4.4 under); the wrist target is
+  normal (7.2 ahead, 1.0 out, 4.2 up of the shoulder, within reach). Seen from outside (vr_flat_tp 1, vr_flat_orbit) and
+  seat 2 seen from seat 1 the arms measured natural (4/0) -- but seat 2's own view crouched on the sights shows the same
+  arm across its screen. Off one at a time: `vr_body_elbow_hand 0` fixes it (upper arm 66 deg), `vr_body_crouch_pose_strength
+  0` fixes it; wrist limits, spread, tuck, self-collision, crouch elbow out/back, crouch tilt, seen-ads: no. So the elbow's
+  pole term "away from the back of the hand" (solveArm: thumbAcross * vr_body_elbow_hand) turns the support elbow up with the
+  crouched pose's support-hand roll. Clamping the pole's up component (dot with the chest's up) did nothing: the flip is in
+  the pole's projection round the shoulder-to-wrist line, not its height. Not bisected (no commit since 11-27 touches
+  solveArm's pole; the crouched support hand's roll (vr_flat_crouch_*, the stance or pin turn, reloadfix7/8) is the next
+  suspect: print handPose.up for the off hand upright vs crouched).
+## dazzlerig: the dazzle shield a Rig Studio pose, "Dazzle Shield", per kind and weapon class (branch agent/dazzlerig, 2026-11-30)
+
+His words 2026-11-30: make the dazzle pose part of the Rig Studio as just another pose, then "completely get rid of the
+dazzle studio". Stage 1 done here (the pose, the conversion proven equal, the Rig Studio's tools); stage 2 (removing the
+Dazzle Studio, its file and its tests) NOT done in this branch: see Open. Engine only, QuakeC untouched.
+- **The pose** (`agpose::Dazzle` 5, `VR_AGK_DAZZLE` in vr_agpose_shared.h: a stance number, no strike, QC never reads it):
+  one key (phase 0: the hold; the shield's share eases it in and out as before) per kind and dazzle class. The classes
+  held alike share one key (`agpose::dazzleClass`, dazzle6's gun classes; `editTarget` maps the others onto it): Rifle,
+  Pistol, Shoulder Launcher (also Sprayer, Laser Cannon, Widowmaker), Melee (also Melee2, Saw, Pole), Fists, Two Guns,
+  Two Melee. Parts (its body's space): LPos the shielding hand, LTurn its turn (rotation vector), ElbowL added to its
+  elbow's way, `DazzleExtra` (GripPos) x the forearm's twist and y the shield's extra IK stretch (0..0.5), RPos / RTurn
+  the gun hand. Each kind its own (no shippedFrom follow for this pose, as dazzle.txt was per kind); a gun category with
+  no row follows its kind's Rifle row (as every pose). The runtime layers stay procedural on top (agShieldSend: the
+  body-space anchor, the gun aimed at its target, the head clearance; the client's head clearance).
+- **dazzletweak** (vr_dazzledata.cpp) answers QC's VR_AGP_Shield from the keys (`shieldOf`): the shielding arm from the
+  key of the pose class (`shieldClass`; a class the set and the melee flag can't be held with falls back to that set's
+  own: Rifle, Melee, Two Guns, Two Melee), the gun hand from its class's (`gunClass`); turns sent back as pitch yaw roll
+  (`pyrOf`, held::anglesFromAxes). agShieldSend's dazzle stretch from the same key (`stretchNow`).
+- **His dazzle.txt converted** (`vr_dazzle_rows <cfg>` wrote the keys at 4 decimals, then `pose_defaults.py --cfg ...
+  --in-place --write`): 20 shipped rows (grunt, enforcer, knight, death knight x Fists, Rifle, Melee, Two Guns, Two
+  Melee; Pistol and Launcher follow the Rifle row; AD's two knights have none, as before). pose_defaults.py knows pose 5
+  ("Dazzle Shield") and its no-follow rule, so the ship's auto-promote (pose_promote) covers his Dazzle Shield edits.
+- **Equality** (before anything is removed; `vr_dazzle_legacy 1` = the old path, dazzle.txt, kept for this compare):
+  `vr_dazzle_compare` (every kind, pose class and none, set, melee flag, field; 2688 answers): 2688/0, worst place 0.00008
+  units, turns 0.000 deg. Drawn: the full sweep run on each path (scratch/dzr_sweeps.sh), each weapon's drawn shielding
+  elbow, wrist, hand and hand turn, the gun and its line, two weapons' shielding weapon (the sweep's new "dzr" lines, 4
+  decimals) compared by Misc/quakevr/dazzlerig_compare.py: 449 weapon poses compared (6 kinds, one weapon and two, every weapon the picker lists), 449 equal: worst 0.0013 units (the death knight's shotgun), 0.023 deg (turns and weapon lines), the rest 0.0000-0.0012; 3 skipped and 1 unmatched: each kind's own first weapon, measured while still moving ("not quite still", or timed out) in one run of either path: the sweep's own restless first item, which also moves its reference and so its pass count (old path 1003/159 vs keys 946/217 over the six kinds: the same weapons pass and fail but for those references).
+- **Rig Studio** (Pose Studio Data > Pose Keys): Dazzle Shield in every class's Pose list; picked (the window or the Pose
+  Keys tool), the subject shields its eyes (.vr_ag_dazzle_hold, holdSubject); rows named for the shield (Hand Place, Hand
+  Turn, Elbow, Forearm Twist, Extra IK Stretch, Gun Place, Gun Turn) with undo; a note when the class shares another's
+  key; **Live** (rise and fall, 3 s: the Dazzle Studio's), **Subject Aims** (the aim target on: QC holds Aim, its gun on
+  the target). Subject > **Bayonet** (As Spawned / On / Off: the Dazzle Studio's tick; keepBayonet, weapons.txt att1_ok).
+  The Pose Keys tool's handles write the Dazzle key's parts as any key's (body-space moves): not tested here.
+- **Open (stage 2, for a follow-up)**: remove vr_dazzlestudio.cpp/.hpp, its menu entries and vr_dazzlestudio_* cvars,
+  dazzle.txt, dazzle_studiotest.txt, vr_dazzle_file/_load/_save, the legacy table and `vr_dazzle_legacy` / `vr_dazzle_rows`
+  / `vr_dazzle_compare`; move the sweep (vr_dazzlestudio_sweep.inc: aim error, forearm spread, head clips, class
+  isolation via `nudge`) into a headless Rig Studio test (its subject from QC VR_DazzleStudio_Spawn and the weapon lists
+  from VR_DazzleStudio_WeaponName, both QC and frozen, so they stay) with a Debug > Tests entry; port the studio test's key
+  checks (a hand offset moves the hand sent by exactly it, gun, elbow, stretch sent) onto agpose::set; the dazzlestudio
+  scene -> a Rig Studio one and the three checklist lines' {test:dazzlestudio}. Until then the Dazzle Studio still opens
+  but edits dazzle.txt, which the game no longer reads (only with vr_dazzle_legacy 1). Keyframes: the hold key only (raise
+  and lower are the shield's share ease, as before).
 ## armseams: seamless bare forearms, wrists and gloves' cuffs (branch agent/armseams, 2026-11-29)
 
 His screenshots (kit review/armseams) showed three seams: one where the wrist meets the hand (colour, lighting, a jagged

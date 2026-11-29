@@ -444,8 +444,9 @@
     <MakeDir Directories="$(QvrQcCppDir)" />
     <Exec WorkingDirectory="$(QvrQcDir)"
           Command="&quot;$(QvrQcCompiler)&quot; $(QvrQcDefs)-O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 -cppout &quot;$(QvrQcCppDir).&quot;" />
-    <!-- the readable pass over it (QC_TO_CPP.md 6 step 1.1): structured control flow (qc_passes.py flow) -->
-    <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py&quot; &quot;$(QvrQcCppDir).&quot; --passes flow$(QvrQcCppPassArgs)" />
+    <!-- the readable passes over it (QC_TO_CPP.md 6 step 1.1, 8): structured control flow, && / || chains, switches
+         (qc_passes.py flow,andor,switch) -->
+    <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py&quot; &quot;$(QvrQcCppDir).&quot; --passes flow,andor,switch$(QvrQcCppPassArgs)" />
     <Touch Files="$(QvrQcCppDir)qc_sources.txt" />
   </Target>
   <!-- /p:QvrQcCppUnity=N (above): the unity files, after each regeneration or a change of N (qcu_groups.txt) -->
@@ -485,6 +486,9 @@
         <ForcedIncludeFiles></ForcedIncludeFiles>
         <ExceptionHandling>false</ExceptionHandling>
         <ObjectFileName>$(IntDir)qccpp\</ObjectFileName>
+        <!-- (no /Fa: clang-cl writes an assembly listing for every file it is given, 12 GB for these, qcconv2) -->
+        <AssemblerListingLocation></AssemblerListingLocation>
+        <AssemblerOutput>NoListing</AssemblerOutput>
       </ClCompile>
     </ItemGroup>
   </Target>
