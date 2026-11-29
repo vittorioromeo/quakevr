@@ -119,7 +119,6 @@ inline constexpr int keyClasses = 6; // 0 the player state, 1 an entity, 2 an av
 [[nodiscard]] bool serverBegin(client_t* client);
 // (B13c) vr_net_sendhz: whether a remote snapshot client gets his datagram this server frame (on his beat), else held.
 [[nodiscard]] bool serverSendsNow(client_t* client);
-[[nodiscard]] bool serverRecording();
 // (ragsync2) The player entity of the client whose snapshot is being made (0: none): his own hands' holds in it.
 [[nodiscard]] int serverPlayer();
 // (review 2026-11-18, finding 12) What a remote client may be sent a second, B/s (0: no cap): his vr_net_rate under the

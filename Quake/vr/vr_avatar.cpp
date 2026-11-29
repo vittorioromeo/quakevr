@@ -44,6 +44,7 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Copysign.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -610,7 +611,15 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     if(tiltReach > 0.f)
     {
         const glm::vec3 spine = top0 - pelvis0;
-        const float angle = za::asin(za::min(1.f, tiltReach / za::max(glm::length(spine), 1e-3f)));
+        float angle = za::asin(za::min(1.f, tiltReach / za::max(glm::length(spine), 1e-3f)));
+        // crouchlean (his note 2026-11-30: "Leaning while crouched seems to put the player in a very extreme angle"):
+        // crouched, the pelvis sits under the neck only the crouch's short drop (the trunk's length goes into its forward
+        // lean), so the same reach asked for 90 degrees and the forward-leant trunk lay flat on its side, the head by the hip
+        // (the flat lean: 54 degrees sideways, 90 off straight up). By how deep the crouch is, the tilt is held to at most
+        // vr_body_crouch_lean_most, the hips taking the rest; upright (crouch 0) the limit is 90 degrees, past any asin:
+        // the upright lean exactly as it was.
+        const float most = glm::radians(za::clamp(vr_body_crouch_lean_most.value, 5.f, 90.f));
+        angle = za::min(angle, glm::half_pi<float>() + (most - glm::half_pi<float>()) * crouch);
         turn = glm::mat3_cast(glm::angleAxis(angle, safeNormalize(glm::cross(UP, leanDir), b.left)));
     }
     // (ropes4) On a climbable rope (updateClimbing's ropeWrap, last frame's): the trunk turned about the neck so the hips
@@ -627,6 +636,15 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         }
     }
     const glm::vec3 pelvis = top - turn * (top0 - pelvis0);
+    // (crouchads: the lean `axis` gives the chest, about the hips' tilt; solveArm takes it back out of the elbow's pole, as
+    // deep as the crouch: all of it in a full crouch, none at crouch 0 -- standing on the sights the neck sits a hair under
+    // its standing height, a fraction of a degree of lean that stays, so the upright arms are as they were)
+    b.unlean = glm::mat3{1.f};
+    if(lean > 0.f && crouch > 0.f)
+    {
+        const float leanAngle = za::atan2(lean, za::min(dz, torsoLen)) * za::min(crouch, 1.f);
+        b.unlean = turn * glm::mat3_cast(glm::angleAxis(-leanAngle, safeNormalize(glm::cross(UP, b.fwd), b.left))) * glm::transpose(turn);
+    }
 
     Bone& p = b.bones[Pelvis];
     p = Bone{};
@@ -1250,8 +1268,8 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     const int hand = clav + 3;
 
     const Bone& chest = b.bones[Chest];
-    const glm::vec3 cUp = chest.rot[0];
-    const glm::vec3 cFwd = chest.rot[2];
+    const glm::vec3 chestUp = chest.rot[0];
+    const glm::vec3 chestFwd = chest.rot[2];
     const glm::vec3& wrist = handPose.wrist;
     const glm::vec3& handUp = handPose.up;
 
@@ -1270,7 +1288,15 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         lengths.calibrated ? lengths.upper + lengths.fore : (boneLength(upper, fore) + boneLength(fore, hand)) * b.m2w;
     const glm::vec3 restShoulder = c.pos + rest * (localOffset(upper) * b.m2w);
     const bodycal::Arms arms = detail::arms();
-    c.rot = clavicleTurn(wrist - restShoulder, lateral, cUp, cFwd, armLen, arms.rise, arms.swing, lengths.calibrated) * rest;
+    c.rot = clavicleTurn(wrist - restShoulder, lateral, chestUp, chestFwd, armLen, arms.rise, arms.swing, lengths.calibrated) * rest;
+    // The elbow's axes below (its pole: down, back; the tuck, the spread, the wrist's ease): the chest's, without the crouched
+    // trunk's forward lean (Body::unlean; crouchads, his note 2026-11-30: "the elbow/arms are all crooked" crouched on the
+    // sights). Leant 46 degrees forward in a full crouch, the chest's down pointed back and its back up, both nearly along an
+    // arm reaching forward and up to the sights; what was left of the pole across that arm was a little up and out, and the
+    // hand's roll (vr_body_elbow_hand) turned the support elbow straight up over the shoulder. A crouched person's elbows
+    // still hang down: the upright arm, lower. (Standing straight unlean is the identity: the same axes as before.)
+    const glm::vec3 cUp = b.unlean * chestUp;
+    const glm::vec3 cFwd = b.unlean * chestFwd;
 
     // Body tracking (vr_bodytrack_arm_fit, by the arm weight): the clavicle turns on, about the base of the neck, to take
     // the shoulder towards the tracked one (a shrug, the shoulder forward or back), by up to trackedShoulderTurn.
@@ -2436,6 +2462,17 @@ bool otherSkeleton(int player, Skeleton& out)
         return false;
     }
     out = othersNow()[player].skeleton;
+    return true;
+}
+
+bool seatOtherSkeleton(int seatIndex, int player, Skeleton& out)
+{
+    const Other* list = seat::part<Others>(seat::at(seatIndex), seat::Part::AvatarOthers).list;
+    if(player < 1 || player >= otherKeys || list[player].frame < host_framecount - 1 || !list[player].posed.ent)
+    {
+        return false;
+    }
+    out = list[player].skeleton;
     return true;
 }
 

@@ -2387,8 +2387,6 @@ QVR_TOGGLE_BYNAME(vr_discord, "Discord Status",
     "map's name, single player, co-op, deathmatch or the Survival Arena's wave, VR or flat screen, and the time on "
     "this map. Nothing else is sent, and only to the Discord app on this PC. Off: nothing sent, and what was shown is "
     "cleared.")
-QVR_TOGGLE_BYNAME(vr_menu_flat_shortcuts, "Corner Buttons on a Flat Screen",
-    "With VR off: the buttons at the menus' top left (Back to Game, Main Menu, Search, Console, Advanced VR, Levels, Map Library) on the desktop menus too, for the mouse.")
 QVR_TOGGLE_BYNAME(vr_menu_flat_vr_style, "VR Menu Layout on a Flat Screen",
     "With VR off: the menus as the headset shows them, on a panel in the window: the corner's buttons in a column beside the menu, rows spaced out, modern sliders and switches; the mouse points and clicks as the laser does, the wheel scrolls lists. Press a corner of the panel and drag it to move it; turn the wheel while dragging to resize it. The - and + buttons under the corner's buttons zoom it too.")
 QVR_SLIDER_BYNAME(vr_menu_flat_scale, "Flat Menu Panel Size", 0.4f, 1.f, 0.05f, "%.2f", noExt,
@@ -2408,17 +2406,8 @@ QVR_SLIDER_BYNAME(vr_menu_minor_scale, "Page Footer Size", 0.5f, 1.f, 0.05f, "%.
     "The Advanced section (Reset This Page, Menu Detail) under every page: their letters and rows, over the others'.")
 QVR_SLIDER_BYNAME(vr_menu_minor_alpha, "Page Footer Opacity", 0.2f, 1.f, 0.05f, "%.2f", noExt,
     "How faint the Advanced section is (1: as the rest).")
-QVR_TOGGLE_BYNAME(vr_menu_fold, "Folding Sections",
-    "The settings pages' sections fold: a press on a section's header (its arrow) hides its rows, another shows them again. Each page keeps its folds. Off: every section open, headers not selectable.")
 QVR_SLIDER_BYNAME(vr_menu_fold_time, "Fold Animation Time", 0.f, 0.5f, 0.01f, "%.2f s", noExt,
     "How long a section takes to fold or unfold (its rows slide and fade). 0: at once.")
-QVR_TOGGLE_BYNAME(vr_menu_hl_fit, "Highlight Fits the Row",
-    "The selected row's bar as wide as its label and value. Off: across the whole menu.")
-QVR_CYCLE_BYNAME(vr_menu_big_hl, "Big Menu Highlight",
-    "The main menu's (and Single Player's, Multiplayer's, Skill's) selected row: Quake's spinning icon only; a soft bar behind it too; and the main menu's row grown a little.",
-    {0.f, "Icon Only"}, {1.f, "Soft Bar"}, {2.f, "Bar and Grow"})
-QVR_SLIDER_BYNAME(vr_menu_big_hl_scale, "Big Menu Grow", 1.f, 1.25f, 0.01f, "%.2fx", noExt,
-    "With Big Menu Highlight: Bar and Grow: the selected main menu row's size.")
 QVR_SLIDER_BYNAME(vr_menu_wheel_scroll, "Mouse Wheel Scroll", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "On a menu with a scroll bar, a notch of the mouse wheel scrolls the page by this part of the rows shown (the selection stays on the page). 0: the wheel moves the selection a row at a time.")
 QVR_SLIDER_BYNAME(vr_menu_big_hl_alpha, "Big Menu Bar Opacity", 0.02f, 0.5f, 0.02f, "%.2f", noExt,
@@ -2435,15 +2424,8 @@ QVR_SLIDER_BYNAME(vr_menu_group_gap, "Campaign Gap", 0.f, 16.f, 1.f, "%.0f px", 
     "Select Campaign: the space above each campaign (its title, its Continue), so each stands apart.")
 QVR_SLIDER_BYNAME(vr_menu_group_indent, "Continue Indent", 0.f, 40.f, 1.f, "%.0f px", noExt,
     "Select Campaign: how far a campaign's Continue (and its run's line) is indented under its title.")
-QVR_CYCLE_BYNAME(vr_menu_group_tags, "Campaign Status Tags",
-    "Select Campaign: the small tag right of a campaign's title. Exceptions Only: only missing, incomplete, experimental and the like (its help has the whole status).",
-    {0.f, "Off"}, {1.f, "Exceptions Only"}, {2.f, "Always"})
-QVR_TOGGLE_BYNAME(vr_runsetup_groups, "Run Setup: Mutator Groups",
-    "Run Setup's mutators in three sections: Rules, Enemies and World. Off: one Mutators section.")
 QVR_SLIDER_BYNAME(vr_runsetup_big, "Run Setup: Difficulty and Start Size", 1.f, 2.f, 0.05f, "%.2fx", noExt,
     "Run Setup's Difficulty row and Start button: their letters over a row's.")
-QVR_TOGGLE_BYNAME(vr_menu_icons, "Icon Pickers",
-    "Run Setup's Difficulty, Starting gun, Starting melee weapon and Enemy Count as rows of pictures, each choice's name under it: click one, or left and right. Off: plain choice rows.")
 QVR_SLIDER_BYNAME(vr_menu_icon_size, "Icon Picker Size", 16.f, 48.f, 2.f, "%.0f px", noExt,
     "An icon picker's pictures, menu pixels across (Run Setup's Difficulty a quarter bigger).")
 QVR_SLIDER_BYNAME(vr_menu_icon_dim, "Icon Picker Unpicked Dim", 0.f, 0.9f, 0.05f, "%.2f", noExt,
@@ -2452,10 +2434,6 @@ QVR_SLIDER_BYNAME(vr_menu_icon_gap, "Icon Picker Gap", 0.f, 24.f, 1.f, "%.0f px"
     "The gap between an icon picker's cards, menu pixels: every picker's cards spaced alike, at most 16 (four cards across the row; 4: the old spacing).")
 QVR_SLIDER_BYNAME(vr_menu_icon_name_pitch, "Icon Picker Name Lines", 4.f, 10.f, 0.5f, "%.1f px", noExt,
     "The line pitch of an icon picker's two-line names, menu pixels (the letters 8 high; 7: the old spacing).")
-QVR_TOGGLE_BYNAME(vr_menu_vr_style, "VR Menu Style",
-    "The menus fill the panel with their rows spaced out, with modern sliders and switches, and a laser from your hand points at them: trigger to click and drag.")
-QVR_TOGGLE_BYNAME(vr_menu_recolor, "Blood Red Menus",
-    "The menus' browns and tans (the letters, Quake's pictures, sliders, switches and panels) turned blood red, in Quake VR's colours. Off: Quake's own browns.")
 QVR_SLIDER_BYNAME(vr_menu_recolor_strength, "Red Strength", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "With Blood Red Menus: how far the browns turn towards the hue (1 all the way, 0.5 halfway: a rusty red).")
 QVR_SLIDER_BYNAME(vr_menu_recolor_saturation, "Red Saturation", 0.5f, 3.f, 0.1f, "%.1fx", noExt,
@@ -4738,7 +4716,7 @@ QVR_SLIDER(vr_menu_holster_pouch_y, "Ammo Pouch Right", -10.f, 10.f, 0.5f, "%+.1
 QVR_SLIDER(vr_menu_holster_pouch_z, "Ammo Pouch Up", -10.f, 10.f, 0.5f, "%+.1f", ext(-40.f, 40.f), nullptr)
 QVR_TOGGLE(vr_holster_weapons_draw_shoulder, "Shoulder Holster Weapons",
     "Draws the guns in the two holsters on your back, reached over your shoulders (the highest pair). Off: "
-    "out of your view; you still take them and put them away there. The other pairs: Advanced VR Options "
+    "out of your view; you still take them and put them away there. The other pairs: Advanced Options "
     "> Body and Display.")
 
 // vr_menu_settings.inc: pageVrsItemCollection
@@ -4746,7 +4724,7 @@ QVR_CYCLE(vr_menu_pickup_mode, "Item Pickup Mode",
     "Immersive: grip ammo, health and backpacks to carry them, and let go of them at a holster to put them "
     "away. Auto-Collect: an ammo or health box is taken the moment a hand grips it or a force grab brings "
     "it in, seen shrinking into the hand. Vanilla: walking into it takes it, as in Quake. The details: "
-    "Advanced VR Options > Carrying and Throwing > Carrying.",
+    "Advanced Options > Carrying and Throwing > Carrying.",
     {0.f, "Immersive"}, {1.f, "Auto-Collect"}, {2.f, "Vanilla"})
 
 // vr_menu_settings.inc: pageVrsAmmoPouch
@@ -4829,7 +4807,7 @@ QVR_CYCLE_BYNAME(vr_bullettime_tap_gesture, "Screen Tap",
     {0.f, "Single Tap"}, {1.f, "Double Tap"})
 QVR_SLIDER_BYNAME(vr_bullettime_tap_blow_quiet, "Quiet After Blows", 0.f, 1.5f, 0.05f, "%.2f s", ext(0.f, 3.f),
     "Screen taps don't count for this long after a melee blow of yours lands, or you shove or bash, nor "
-    "while your hands move fast (Calm Hands Speed, Advanced VR Options > Combat > Bullet Time): no slow "
+    "while your hands move fast (Calm Hands Speed, Advanced Options > Combat > Bullet Time): no slow "
     "motion by accident in a melee. 0: off.")
 
 // vr_menu_settings.inc: pageVrsBody
@@ -5027,7 +5005,7 @@ QVR_CYCLE(vr_body_pauldron_style, "Pauldron Style",
     "Armour colour: green, yellow or red as the armour you wear (leather without).",
     {0.f, "Ranger leather"}, {1.f, "Armour colour"}, {2.f, "Steel"})
 QVR_SLIDER(vr_body_pauldron_size, "Pauldron Size", 0.5f, 1.5f, 0.05f, "%.2fx", ext(0.25f, 4.f),
-    "Their size (scaled with the build too). Their fit: Advanced VR Options > Body > Arms and Pauldrons.")
+    "Their size (scaled with the build too). Their fit: Advanced Options > Body > Arms and Pauldrons.")
 QVR_CYCLE(vr_ghost_hands, "Ghost Hands",
     "A see-through copy of each hand where your real hand is, whenever the game draws your hand elsewhere: a "
     "heavy weapon lagging or drooping, a two-handed grip aiming it, a wall stopping it. It fades out as "
@@ -6523,10 +6501,6 @@ QVR_TOGGLE(vr_gl_world_dlmap_batch, "Batch Lightmap Uploads (Quest)",
 QVR_TOGGLE(vr_gl_world_dlmap_reach, "Lightmap Lights Only Where They Reach (Quest)",
     "vr_gl_world_dlmap_reach: with Dynamic Lights in the Lightmap, a surface's light summed only from the lights that "
     "reach its texels (On; the same picture), not every light whose sphere crosses its plane somewhere (Off, as before).")
-QVR_TOGGLE(vr_gl_world_dlmap_keep, "Keep Unchanged Lightmap Light (Quest)",
-    "vr_gl_world_dlmap_keep: with Dynamic Lights in the Lightmap, a surface lit by the same lights as the frame before "
-    "keeps the light it has (not summed nor sent again: the same picture, bit for bit). Off: every lit surface made "
-    "again every frame, as before. (2, by console: the check, made again and compared: vr_gl_world_dlmap_info)")
 QVR_CYCLE(vr_shadow_setup_share, "Shadow Caster Set-up Shared",
     "vr_shadow_setup_share: each animated shadow caster set up once for all the frame's shadow lights (its "
     "whole instance copied into each light's draw, drawn without textures) and the first eye taking the "
@@ -6634,11 +6608,6 @@ QVR_CYCLE(vr_box3d_workers, "Physics Threads",
     "leaves cores to the render thread and the headset's runtime); 8 gains another 20% only from ~1000. "
     "All is slower than 8.",
     {0.f, "All"}, {2.f, "2"}, {3.f, "3"}, {4.f, "4"}, {6.f, "6"}, {8.f, "8"})
-QVR_TOGGLE(vr_box3d_avx2, "Physics AVX2",
-    "vr_box3d_avx2: Box3D's contact solver and hull contacts 8 at a time with AVX2, where the CPU has it "
-    "(the console says which at the first map). Off (the default): 4 at a time with SSE2. The same results "
-    "either way; measured in the game (an i9-13900K), AVX2 was no faster with 500 props and a little slower "
-    "with 40 (Box3D alone, a box pile on a box floor, it is 20% faster). Takes effect at the next physics step.")
 QVR_TOGGLE(vr_box3d_mesh_ghosts, "Physics Mesh Ghost Handling",
     "vr_box3d_mesh_ghosts: Box3D's handling of ghost collisions (a body sliding over the world's triangles catching on "
     "their inner edges) as upstream does it since its #212 (the default). Off: none, as with Box3D's own switch: the "

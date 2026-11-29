@@ -1382,11 +1382,6 @@ void serverCharge(int bytes)
     }
 }
 
-bool serverRecording()
-{
-    return building.on;
-}
-
 int serverPlayer()
 {
     return building.on && building.client && building.client->edict ? NUM_FOR_EDICT(building.client->edict) : 0;

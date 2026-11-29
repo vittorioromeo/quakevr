@@ -340,6 +340,9 @@ glm::vec3 poseOther(int player, const Subject& who, const hands::State& s, qmode
     const HandPose handPoses[2]);
 // Player `player`'s body as posed this frame (false: not posed this frame), and its shoulders (the pauldrons).
 [[nodiscard]] bool otherSkeleton(int player, Skeleton& out);
+// The same as seat `seatIndex` (0..3) posed it, this frame or the last, whichever seat runs now (the tests: seat 1's view of
+// seat 2's player, vr_flatcrouchads_test seat).
+[[nodiscard]] bool seatOtherSkeleton(int seatIndex, int player, Skeleton& out);
 // Player `player`'s body's pitch as posed this frame (degrees forward; lying: 0 .. 1 how far laid down; sliding: 0 .. 1
 // its slide pose's share), false: not posed. ownPitch: your own body's, as last posed.
 [[nodiscard]] bool otherPitch(int player, float& angle, float& lying, float& sliding);

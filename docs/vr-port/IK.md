@@ -202,7 +202,7 @@ the rest of the port was. Only the feel needs the headset.
     ground. At a run it slides: Quake's 10 m/s would otherwise spin the legs. Each foot walks `vr_body_step_width`
     further out than it stands. No stair or slope traces yet.
   - The head and neck are collapsed, so the eyes are never inside them.
-- **Modes:** `vr_body_mode` (Options > VR Settings > Body):
+- **Modes:** `vr_body_mode` (Options > Options > Body):
   - 0: off;
   - 1: the old torso (no longer in the menu);
   - 2: torso and arms;

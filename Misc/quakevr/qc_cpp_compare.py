@@ -51,7 +51,8 @@ def run(tree, cpp, body):
     """Each checkpoint as (its line without the whole-state hash, {field: hash} without the noisy fields), the profile
     line, and the info lines."""
     body = body.replace(HASH, HASH + " fields")
-    pre = PRE if cpp else ""
+    # (the interpreter's side reads progs.dat: the default C++ build's built-in image has no statements since qcconv3)
+    pre = PRE if cpp else "vr_qc_builtin_progs 0;"
     script = f"{pre}vr_qc_cpp {cpp};sv_random_seed 7;{body};profile 0;vr_qc_cpp_info;toggleconsole;quit"
     out = qvrtest.run_sh(tree, ["-Script", script, "-Timeout", "600",
                                 "-Filter", "vr_bench_statehash:|statefield |profile total|vr_qc_cpp |vr_qc_builtin_progs |rror|runaway"],

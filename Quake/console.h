@@ -38,6 +38,8 @@ void Con_CheckResize (void);
 void Con_Scroll (int lines);
 void Con_Init (void);
 void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput);
+float Con_HeightFraction (void);	// QVR (consolemod): the console's height while down, a part of the screen's (con_height)
+qboolean Con_Resizing (void);		// its bottom edge being dragged (the height then follows at once)
 void Con_Printf (const char *fmt, ...) FUNC_PRINTF(1,2);
 void Con_DWarning (const char *fmt, ...) FUNC_PRINTF(1,2); //ericw
 void Con_Warning (const char *fmt, ...) FUNC_PRINTF(1,2); //johnfitz
@@ -65,6 +67,8 @@ void Con_LogCenterPrint (const char *str);
 void Con_ServerPrint (const char *str); // QVR: svc_print: printed, its lines marked as the server's (game messages: the wrist gadget's hologram)
 
 void Con_Mousemove (int x, int y);
+void Con_VRPointer (qboolean on, int x, int y); // QVR (vrkeyboard): the laser as the console's mouse
+qboolean Con_ButtonWindowCentre (const char *arg, int *x, int *y); // QVR (vrkeyboard): tests
 void Con_ForceMouseMove (void);
 void Con_SelectAll (void);
 qboolean Con_CopySelectionToClipboard (void);

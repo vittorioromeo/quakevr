@@ -1041,7 +1041,7 @@ void PF_attachinfo()
         return;
     }
     // (turned as the gun is in the hand: the stab's and the snap's points on the drawn bayonet)
-    const glm::vec3 d = (vr_attach_turn.value ? view::weaponTurnInHand(slot) : glm::mat3{1.f}) * own;
+    const glm::vec3 d = view::weaponTurnInHand(slot) * own;
     out[0] = d.x;
     out[1] = d.y;
     out[2] = d.z;

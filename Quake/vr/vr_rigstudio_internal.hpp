@@ -95,6 +95,8 @@ struct Snapshot
     float stretchBy{1.f};
     bool posesEntry{false}; // ... the whole of vr_agrunt_poses (a Pickup override made or removed, its Reset)
     za::String posesText;
+    bool setEntry{false};   // ... every key, grip and stretch (a named snapshot restored: rigqol)
+    za::String gripsText, stretchText;
     // The aim target's place (studio-session state, never in a file): its place before
     bool aimEntry{false};
     glm::vec3 aimAt{0.f};
@@ -169,6 +171,9 @@ struct Choice
     // own, VR_AgArmor_Spawn), 1 green, 2 yellow, 3 red; the pieces it wears (agarmor::Piece bits). Kept across subjects.
     int armour{0};
     int armourPieces{1023};
+    // Its bayonet (Subject > Bayonet; dazzlerig: the Dazzle Studio's tick): 0 as it spawned, 1 on its one gun (where one
+    // fits), 2 off. Kept across subjects.
+    int bayonet{0};
 };
 
 struct Camera
@@ -272,6 +277,7 @@ struct Studio
     bool pdGlobal{true};
     bool pdFollow{true};   // the key follows the subject: its kind, its weapon's class (the Pose Handles' default)
     int pdPart{-1};        // the Pose Handles' part picked (posestudio's numbers: 0 the right weapon .. 11; -1 none)
+    bool dazzleLive{false}; // the Dazzle Shield shown rising and falling over and over (else held at full; dazzlerig)
     int subjKind{-1}, subjClass{-1}; // the subject's, as QC tells them (rigstudio::qcHold)
     // The data window's Swing: the subject's strike played once from its start (QC VR_AGK_Hold: Play's count), slowed
     struct Swing
@@ -493,6 +499,32 @@ void drawAimLines(ImDrawList* dl);
 void alignRow(int shownCode);     // its button, Also Move, the readout (Tools: -1; the Pose Studio Data window: its key)
 void aimLineFrame();              // each studio frame (after the windows): the align's steps, its test's
 void aimLineInit();
+
+// vr_rigstudio.cpp: the posed skeleton the game drew the subject with (Pose Keys: the overlays' bones; vr_animsmooth's
+// rows, the arms' solved bones laid on). False: none drawn lately.
+bool drawnSkeleton(rigpose::Rigid* F);
+void pushSetUndo(const char* what); // every key, grip and stretch about to change (a named snapshot restored)
+
+// vr_rigstudio_qol.cpp: the posing helpers (rigqol; RIGSTUDIO.md "Posing helpers")
+bool qolKeys();                          // keyInput's (after the fields): the shortcuts, the modal's keys; true: taken
+[[nodiscard]] bool qolModal();           // a modal G / R running
+bool qolModalMouse(const glm::vec2& m);  // viewport's: the modal's mouse (true: the clicks its)
+bool qolFrameKey();                      // F with a Pose Keys part picked: that part framed (true)
+void qolDraw(ImDrawList* dl);            // the ghost, the grid's labels, the problems, the modal's readout
+void qolMenuItems();                     // Window menu
+void qolViewMenuItems();                 // View menu
+void qolWindows();
+void qolFrame();                         // each studio frame (after the windows)
+void qolServerFrame();                   // the Compare grid spawned and held
+bool qolHold(int ent, int kind, int klass, glm::vec3& out); // a grid humanoid's hold query
+void qolNote(const posestudio::Note& n); // ... its arms
+[[nodiscard]] float qolCamDist();        // the camera's distance (the ortho view's from far off)
+[[nodiscard]] float qolFov(float basefov);
+void qolPickClass(int klass);            // the Pose Studio Data's Class: the subject given its most common weapon
+void qolPickKind(int kind);              // ... its Kind: the subject made that kind
+void qolClose();
+void qolBeforeLoad();
+void qolInit();
 
 // vr_rigstudio_ui.cpp
 void windows();

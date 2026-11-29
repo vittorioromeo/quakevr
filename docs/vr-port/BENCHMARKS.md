@@ -1005,7 +1005,7 @@ Rerun: `bash scratch/pf_ab.sh <label> 3 "<toggle> 0" "<toggle> 1" <scenarios>`, 
 
 The in-game profiling tools (moved from TESTING.md on 2026-10-09).
 
-**Where the time goes, while you play** (archive/ROUND21.md, "Profiling: where the time goes"): VR Settings > Advanced VR
+**Where the time goes, while you play** (archive/ROUND21.md, "Profiling: where the time goes"): Options > Advanced
 Options > Debug > Profiling and Memory.
 
 - **Profiler Panel**: *In Front* floats a table a metre ahead (it turns after you when you look 30 degrees away);

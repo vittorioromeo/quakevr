@@ -18,7 +18,7 @@
 struct SearchEntry
 {
     za::String label;     // the row's label, or the page's title
-    za::String path;      // the pages above it, from its root (menuRoots): "Advanced VR Options > Combat"
+    za::String path;      // the pages above it, from its root (menuRoots): "Advanced Options > Combat"
     za::String lowLabel;  // lower case, for matching
     za::String lowHelp;
     za::String lowPath;
@@ -84,7 +84,7 @@ struct SearchResult
 };
 
 constexpr int searchMaxResults = 60;
-constexpr int searchRecentMax = 10;           // results opened kept under the keyboard
+constexpr int searchRecentMax = 16;           // results opened kept under the text box
 constexpr float searchRecentHeight = 12.f;   // a line of them (menu y)
 constexpr int searchMaxQuery = 48; // (the longest cvars' names)
 
@@ -94,10 +94,8 @@ struct SearchState
     za::Vector<SearchEntry> index;
     za::Vector<SearchResult> results;
     int resultScroll{0};     // the first result shown
-    int hoverKey{-1};        // under the laser or the mouse
-    int hoverResult{-1};
-    int focusKey{-1};        // the sticks' selection: a key...
-    int focusResult{-1};     // ...or a result (-1: neither: the laser's)
+    int hoverResult{-1};     // under the laser or the mouse
+    int focusResult{-1};     // the sticks' selection: a result (-1: the laser's)
     int visibleResults{1};   // as last drawn
     za::Vector<za::String> recent;  // the results opened last, the latest first (their keys: searchEntryKey)
     za::Vector<int> recentEntries;  // each one's entry in `index` now (-1: not found)
@@ -152,14 +150,18 @@ void searchLoadRecent()
         }
         if(!line.empty() && static_cast<int>(search.recent.size()) < searchRecentMax)
         {
-            // Saved when the Advanced VR Options were under the VR Settings (a link there before): their own tree now.
-            const za::StringView under{"VR Settings > Advanced VR Options"};
+            // Saved under the page's old name, "Advanced VR Options" (renamed Advanced Options, his words 2026-11-30),
+            // maybe from when it was under the VR Settings (a link there before): its own tree now.
+            const za::StringView oldNames[]{"Options > Advanced VR Options", "Advanced VR Options"};
             const za::SizeT bar = line.find('|');
-            if(bar != za::StringView::nPos && line.substrByPosLen(bar + 1).startsWith(under))
+            for(const za::StringView old : oldNames)
             {
-                search.recent.emplaceBack(za::String{line.substrByPosLen(0, bar + 1)} +
-                                          za::String{line.substrByPosLen(bar + 1 + 14)}); // (less "VR Settings > ")
-                return;
+                if(bar != za::StringView::nPos && line.substrByPosLen(bar + 1).startsWith(old))
+                {
+                    search.recent.emplaceBack(za::String{line.substrByPosLen(0, bar + 1)} + za::String{"Advanced Options"} +
+                                              za::String{line.substrByPosLen(bar + 1 + old.size())});
+                    return;
+                }
             }
             search.recent.emplaceBack(line);
         }
@@ -438,7 +440,7 @@ void searchNoteRecent(int entry)
     return total;
 }
 
-// Every page reached from the VR Settings or the Advanced VR Options (menuRoots) and every row on it, at Developer (the
+// Every page reached from the VR Settings or the Advanced Options (menuRoots) and every row on it, at Developer (the
 // pages built for it again as they are next shown), with the way there: the links' labels, breadth first (as menu paths,
 // resolvePath).
 void buildSearchIndex()
@@ -493,7 +495,7 @@ void buildSearchIndex()
         return false;
 #endif
     };
-    za::String paths[pageCount]; // to each page, itself included: "Advanced VR Options > Combat"
+    za::String paths[pageCount]; // to each page, itself included: "Advanced Options > Combat"
     for(int q = 0; q < queued; q++)
     {
         const int p = queue[q];
@@ -510,7 +512,7 @@ void buildSearchIndex()
         {
             SearchEntry e;
             e.label = link[p];
-            e.path = isMenuRoot(p) ? za::String{} : paths[from[p]]; // (Advanced VR Options: its own root)
+            e.path = isMenuRoot(p) ? za::String{} : paths[from[p]]; // (Advanced Options: its own root)
             e.page = p;
             e.level = needs[p];
             e.isPage = true;
@@ -748,25 +750,18 @@ void openRecent(int i)
 // The page: layout and drawing
 // ----------------------------------------------------------------------------
 
+// What typeInSearch and mapsTypeIn take besides letters: a Backspace, the box cleared (a keyboard's Delete).
 constexpr char keyBackspace = 8;
 constexpr char keyClear = 1;
 
-struct SearchKey
-{
-    char ch;           // typed (keyBackspace, keyClear)
-    const char* label;
-    float x0, x1, yc;  // menu x; the middle's menu y
-};
-
 struct SearchLayout
 {
-    float left, right, split; // the keyboard from left to split, the results from split to right
+    float left, right, split; // the text box and the recent list from left to split, the results from split to right
     float boxY;               // the text box's middle
     float half;               // half a key's (and the box's) height, true pixels
     float k;                  // the canvas's row spacing (Painter's)
     float resultsTop, resultsBottom;
-    float recentTop;          // the recent list under the keyboard: its title's line, its rows under it
-    za::Vector<SearchKey> keys;
+    float recentTop;          // the recent list under the text box: its title's line, its rows under it
     bool filter{false};       // the filter row over the text box (searchPageLayout; the Map Library's page: none)
     float filterYc{0.f};      // its middle
     float filterX0[SearchFilterCount]{}, filterX1[SearchFilterCount]{}; // its buttons (SearchFilter)
@@ -774,12 +769,12 @@ struct SearchLayout
 
 constexpr float searchResultHeight = 18.f; // a result's two lines (menu y)
 
-char searchKeyLetters[4][10][2]; // the keyboard's key labels, two chars each, filled with the layout (SearchKey points at them)
-
-// `keyHalf`: half a key's height (true pixels); `keyGap`: the room between keys, across (menu units) and down (true
-// pixels). The Map Library's keys are larger, easier to hit with the laser.
-[[nodiscard]] SearchLayout searchLayout(float maxWidth = 440.f, float splitFraction = 0.7f, float keyHalf = 8.5f,
-    float keyGap = 1.f)
+// The text box at the top of the left column (`boxHalf`: half its height, true pixels; `gap`: room under it, true
+// pixels), the recent list right under it, the results right of them from `splitFraction` across. The page's own keys
+// were under the box before the floating keyboard took their place (vr_vkeyboard.cpp, vrkeyboard): the results now
+// have most of the width, the recent list the column's height.
+[[nodiscard]] SearchLayout searchLayout(float maxWidth = 460.f, float splitFraction = 0.38f, float boxHalf = 8.5f,
+    float gap = 1.f)
 {
     const Layout l = layout();
     drawtransform_t t;
@@ -791,37 +786,16 @@ char searchKeyLetters[4][10][2]; // the keyboard's key labels, two chars each, f
     s.left = za::fmax(cLeft + 4.f, 12.f); // (right of the corner's buttons)
     s.right = za::fmin(cr - 4.f, s.left + maxWidth);
     s.split = s.left + (s.right - s.left) * splitFraction;
-    s.half = keyHalf;
-    const float rowStep = (2.f * s.half + 1.f + 2.f * keyGap) / s.k;
+    s.half = boxHalf;
     s.boxY = static_cast<float>(l.listTop) + s.half / s.k;
     s.resultsTop = static_cast<float>(l.listTop);
     s.resultsBottom = static_cast<float>(l.helpTop) - 4.f; // (the help under them)
-
-    static constexpr const char* rows[] = {"1234567890", "QWERTYUIOP", "ASDFGHJKL_", "ZXCVBNM.'/"};
-    const float width = s.split - s.left - 6.f;
-    const float keyW = width / 10.5f; // (the lower rows set in by half a key at most)
-    float y = s.boxY + rowStep * 1.4f;
-    for(int r = 0; r < 4; r++, y += rowStep)
-    {
-        const int n = static_cast<int>(strlen(rows[r]));
-        const float x = s.left + (r == 2 ? keyW * 0.25f : r == 3 ? keyW * 0.5f : 0.f);
-        for(int i = 0; i < n; i++)
-        {
-            searchKeyLetters[r][i][0] = rows[r][i];
-            searchKeyLetters[r][i][1] = '\0';
-            s.keys.pushBack({static_cast<char>(rows[r][i] >= 'A' && rows[r][i] <= 'Z' ? rows[r][i] - 'A' + 'a' : rows[r][i]),
-                searchKeyLetters[r][i], x + keyW * i + keyGap, x + keyW * (i + 1) - keyGap, y});
-        }
-    }
-    s.keys.pushBack({' ', "Space", s.left + keyW * 1.f + keyGap, s.left + keyW * 6.f - keyGap, y});
-    s.keys.pushBack({keyBackspace, "Delete", s.left + keyW * 6.f + keyGap, s.left + keyW * 8.f - keyGap, y});
-    s.keys.pushBack({keyClear, "Clear", s.left + keyW * 8.f + keyGap, s.left + keyW * 10.f - keyGap, y});
-    s.recentTop = y + (s.half + 6.f) / s.k;
+    s.recentTop = s.boxY + (s.half + 6.f + 2.f * gap) / s.k;
     return s;
 }
 
 // The Search page's layout: searchLayout's, with the filter row (a development build's) over the text box, at the
-// results' top, and the box, the keys and the recent list a row lower.
+// results' top, and the box and the recent list a row lower.
 [[nodiscard]] SearchLayout searchPageLayout()
 {
     SearchLayout s = searchLayout();
@@ -831,10 +805,6 @@ char searchKeyLetters[4][10][2]; // the keyboard's key labels, two chars each, f
         s.filter = true;
         s.filterYc = s.boxY;
         s.boxY += step;
-        for(SearchKey& key : s.keys)
-        {
-            key.yc += step;
-        }
         s.recentTop += step;
         constexpr float labelWidth = 8.f * 6.f; // "Show: "
         const float each = (s.split - 6.f - s.left - labelWidth) / static_cast<float>(SearchFilterCount);
@@ -890,12 +860,6 @@ void searchSetFilter(int f)
     }
     const int i = static_cast<int>((y - searchRecentY(s, 0) + 2.f) / searchRecentHeight);
     return i >= 0 && i < n ? i : -1;
-}
-
-[[nodiscard]] bool keyHit(const SearchLayout& s, const SearchKey& key, float x, float y)
-{
-    const float h = (s.half + 2.5f) / s.k; // (the gaps between keys counted to the nearer key: no dead spots)
-    return x >= key.x0 - 1.5f && x <= key.x1 + 1.5f && y >= key.yc - h && y <= key.yc + h;
 }
 
 [[nodiscard]] int searchResultAt(const SearchLayout& s, float x, float y)
@@ -998,17 +962,6 @@ void drawSearch()
         }
     }
 
-    // The keys.
-    for(int i = 0; i < static_cast<int>(s.keys.size()); i++)
-    {
-        const SearchKey& key = s.keys[i];
-        const bool hot = search.hoverKey == i || search.focusKey == i;
-        p.rounded(key.x0, key.x1, key.yc, s.half, 3.f, hot ? colors::highlightEdge : colors::boxBorder);
-        p.rounded(key.x0 + 1.f, key.x1 - 1.f, key.yc, s.half - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
-        const float w = 8.f * static_cast<float>(strlen(key.label));
-        searchText((key.x0 + key.x1 - w) * 0.5f, key.yc - 4.f, 8.f, key.x1 - key.x0, key.label, hot);
-    }
-
     // The recent list: what was opened last, the latest first; each label, and the page it is on in small letters.
     {
         int rows[searchRecentMax];
@@ -1075,7 +1028,7 @@ void drawSearch()
         const float nameSize = za::fmax(5.f, za::fmin(8.f, width / q_max(static_cast<float>(strlen(name)), 1.f)));
         searchText(x0, y + (8.f - nameSize), nameSize, width, name, true);
         za::StringView path{e.path};
-        const za::StringView root{"VR Settings > "};
+        const za::StringView root{"Options > "};
         if(path.startsWith(root) && path.size() > root.size())
         {
             path.removePrefix(root.size());
@@ -1116,9 +1069,9 @@ void drawSearch()
              : search.focusRecent >= 0 || search.hoverRecent >= 0
                  ? "Opened recently, the latest first: pick one to open its page on it again, as a result. Kept across "
                    "starts (quakevr/search_recent.txt)."
-             : search.focusKey >= 0 || search.hoverKey >= 0 || n == 0
-                 ? "Type with the keys (or a keyboard); the results update as you go. Pick one to open its page on it; "
-                   "Back returns here."
+             : n == 0 || (search.focusResult < 0 && search.hoverResult < 0)
+                 ? "Type with the floating keyboard under the panel (or a keyboard); the results update as you go. Pick one "
+                   "to open its page on it; Back returns here."
                  : "A result above Menu Detail (in brackets) raises it to show its page. Back: where Search was opened.");
 }
 
@@ -1137,25 +1090,23 @@ void searchScrollTo(int r)
     }
 }
 
-// The sticks' selection moved across the keys (rows of them, nearest across) and onto the results (right of the keys).
+// The sticks' selection moved: the filter row (a development build's) over the recent list (left of the results) and
+// the results (right); up from the top: the corner's buttons.
 void searchMove(int dx, int dy)
 {
     const SearchLayout s = searchPageLayout();
-    const int keys = static_cast<int>(s.keys.size());
     const int results = static_cast<int>(search.results.size());
     int recentRows[searchRecentMax];
     const int recents = q_min(searchRecentShown(recentRows), searchRecentRows(s));
-    // The nearest across of the filter row's buttons (or of the keys' top row) to an x.
-    const auto nearest = [&](float x, bool filter) {
-        const auto off = [&](int i) {
-            return za::fabs((filter ? s.filterX0[i] + s.filterX1[i] : s.keys[i].x0 + s.keys[i].x1) * 0.5f - x);
-        };
-        int best = 0;
-        for(int i = 1; i < (filter ? static_cast<int>(SearchFilterCount) : q_min(keys, 10)); i++)
+    const auto toTop = [&]() {
+        if(s.filter)
         {
-            best = off(i) < off(best) ? i : best;
+            search.focusFilter = 0;
         }
-        return best;
+        else
+        {
+            menuui::focusToolbar(-1); // up from the top: the corner's buttons
+        }
     };
     if(search.focusFilter >= 0)
     {
@@ -1172,10 +1123,10 @@ void searchMove(int dx, int dy)
                 search.focusResult = search.resultScroll;
             }
         }
-        else if(dy > 0 && keys > 0)
+        else if(dy > 0 && (recents > 0 || results > 0))
         {
-            search.focusKey = nearest((s.filterX0[search.focusFilter] + s.filterX1[search.focusFilter]) * 0.5f, false);
             search.focusFilter = -1;
+            (recents > 0 ? search.focusRecent : search.focusResult) = recents > 0 ? 0 : search.resultScroll;
         }
         else if(dy < 0)
         {
@@ -1194,7 +1145,7 @@ void searchMove(int dx, int dy)
         else if(dy < 0 && search.focusRecent == 0)
         {
             search.focusRecent = -1;
-            search.focusKey = keys - 3; // the bottom row's Space
+            toTop();
         }
         else if(dy != 0)
         {
@@ -1204,74 +1155,30 @@ void searchMove(int dx, int dy)
     }
     if(search.focusResult >= 0)
     {
-        if(dx < 0)
+        if(dx < 0 && recents > 0)
         {
             search.focusResult = -1;
-            search.focusKey = 9; // the end of the top row
+            search.focusRecent = 0;
+            return;
+        }
+        if(dy < 0 && search.focusResult == 0)
+        {
+            search.focusResult = -1;
+            toTop();
             return;
         }
         search.focusResult = CLAMP(0, search.focusResult + dy, q_max(results - 1, 0));
         searchScrollTo(search.focusResult);
         return;
     }
-    if(search.focusKey < 0)
+    // Nothing selected yet: the first result, else the recent list's first.
+    if(results > 0)
     {
-        search.focusKey = 0;
-        return;
-    }
-    const SearchKey& at = s.keys[search.focusKey];
-    const float xc = (at.x0 + at.x1) * 0.5f;
-    if(dx != 0)
-    {
-        const int next = search.focusKey + dx;
-        if(next < 0 || next >= keys || s.keys[next].yc != at.yc)
-        {
-            if(dx > 0 && results > 0)
-            {
-                search.focusKey = -1;
-                search.focusResult = search.resultScroll;
-            }
-            return;
-        }
-        search.focusKey = next;
-        return;
-    }
-    // Up or down: the nearest key across in the row above or below.
-    int best = -1;
-    float bestRow = 1e9f, bestDx = 1e9f;
-    for(int i = 0; i < keys; i++)
-    {
-        const float row = (s.keys[i].yc - at.yc) * static_cast<float>(dy);
-        if(row <= 0.f)
-        {
-            continue;
-        }
-        const float d = za::fabs((s.keys[i].x0 + s.keys[i].x1) * 0.5f - xc);
-        if(row < bestRow - 0.5f || (row < bestRow + 0.5f && d < bestDx))
-        {
-            best = i;
-            bestRow = row;
-            bestDx = d;
-        }
-    }
-    if(best >= 0)
-    {
-        search.focusKey = best;
-    }
-    else if(dy < 0 && s.filter)
-    {
-        search.focusKey = -1;
-        search.focusFilter = nearest(xc, true); // up from the top row: the filter row
-    }
-    else if(dy < 0)
-    {
-        search.focusKey = -1;
-        menuui::focusToolbar(-1); // up from the top row: the corner's buttons
+        search.focusResult = search.resultScroll;
     }
     else if(recents > 0)
     {
-        search.focusKey = -1;
-        search.focusRecent = 0; // down from the bottom row: the recent list
+        search.focusRecent = 0;
     }
 }
 
@@ -1325,11 +1232,6 @@ void searchKey(int key)
             {
                 openResult(search.focusResult);
             }
-            else if(search.focusKey >= 0)
-            {
-                typeInSearch(s.keys[search.focusKey].ch);
-                S_LocalSound("misc/menu1.wav");
-            }
             return;
         case K_MOUSE1:
             if(const int filter = searchFilterAt(s, m_mousex, m_mousey); filter >= 0)
@@ -1337,15 +1239,6 @@ void searchKey(int key)
                 searchSetFilter(filter);
                 S_LocalSound("misc/menu1.wav");
                 return;
-            }
-            for(int i = 0; i < static_cast<int>(s.keys.size()); i++)
-            {
-                if(keyHit(s, s.keys[i], m_mousex, m_mousey))
-                {
-                    typeInSearch(s.keys[i].ch);
-                    S_LocalSound("misc/menu1.wav");
-                    return;
-                }
             }
             if(const int recent = searchRecentAt(s, m_mousex, m_mousey); recent >= 0)
             {
@@ -1362,23 +1255,17 @@ void searchMouse(float x, float y)
 {
     const SearchLayout s = searchPageLayout();
     const int filter = searchFilterAt(s, x, y);
-    int key = -1;
-    for(int i = 0; i < static_cast<int>(s.keys.size()) && key < 0 && filter < 0; i++)
-    {
-        key = keyHit(s, s.keys[i], x, y) ? i : -1;
-    }
-    const int result = key >= 0 || filter >= 0 ? -1 : searchResultAt(s, x, y);
-    const int recent = key >= 0 || result >= 0 || filter >= 0 ? -1 : searchRecentAt(s, x, y);
-    if((key >= 0 && key != search.hoverKey) || (result >= 0 && result != search.hoverResult) ||
+    const int result = filter >= 0 ? -1 : searchResultAt(s, x, y);
+    const int recent = result >= 0 || filter >= 0 ? -1 : searchRecentAt(s, x, y);
+    if((result >= 0 && result != search.hoverResult) ||
         (recent >= 0 && recent != search.hoverRecent) || (filter >= 0 && filter != search.hoverFilter))
     {
-        search.focusKey = search.focusResult = search.focusRecent = search.focusFilter = -1; // the laser's now
+        search.focusResult = search.focusRecent = search.focusFilter = -1; // the laser's now
         if(ui_mouse_sound.value)
         {
             S_LocalSound("misc/menu1.wav");
         }
     }
-    search.hoverKey = key;
     search.hoverResult = result;
     search.hoverRecent = recent;
     search.hoverFilter = filter;
@@ -1396,9 +1283,8 @@ void openSearchPage()
     }
     buildSearchIndex();
     runSearch();
-    search.hoverKey = search.hoverResult = search.hoverRecent = search.hoverFilter = -1;
-    search.focusRecent = search.focusFilter = -1;
-    search.focusKey = 0;
+    search.hoverResult = search.hoverRecent = search.hoverFilter = -1;
+    search.focusResult = search.focusRecent = search.focusFilter = -1;
     openFromAnywhere(target); // (Back: where it was opened from)
 }
 

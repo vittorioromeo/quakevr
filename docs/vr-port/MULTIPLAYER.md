@@ -130,7 +130,7 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
   its kind, a blade its blood.
 - **Players can knock each other's weapons out of their hands** (shots, blows, grabs: Armed Grunts > "Players Can
   Disarm Each Other", on by default) and parry each other's swings.
-- **Bots** (FrikBot): the host adds one with `impulse 100` in the console (each time one more), or **VR Settings > Play >
+- **Bots** (FrikBot): the host adds one with `impulse 100` in the console (each time one more), or **Options > Play >
   Add Co-op Bot** / **Add Bot (Team 0/1)**. Bots run, fight, swing and grab with their hands like players do, and count
   on the scoreboard. Their hands are a flat-screen player's (the same code places them): they **dual wield** a second gun
   that pairs with their main one (the players' rule) and fire both, swing melee weapons overhead (the blow is the same
@@ -181,7 +181,7 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 - **On by default**, heard at the talking player's head and fading with distance (or everywhere: Radio).
 - **Push-to-talk** (the default): the off hand's upper button held at your mouth (with Voice Notes off), or the
   **Push-to-Talk** key (CAPSLOCK). Or **Voice Activation**: sent while it hears your voice.
-- Settings: **VR Settings > HUD, Haptics and Sound > Sound > Voice Chat** (your microphone, its gain and noise
+- Settings: **Options > HUD, Haptics and Sound > Sound > Voice Chat** (your microphone, its gain and noise
   suppression, volume, fade with distance, the talking indicator) and a row per player: **mute**, quieter, louder.
 - Your voice goes only to the server you joined and its players; nothing is recorded.
 

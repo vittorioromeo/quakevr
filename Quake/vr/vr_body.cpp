@@ -812,7 +812,7 @@ void queueDebug(const hands::State& s)
 
     const cvar_t* shown[HolsterCount] = {&vr_show_shoulder_holsters, &vr_show_shoulder_holsters,
         &vr_show_hip_holsters, &vr_show_hip_holsters, &vr_show_upper_holsters, &vr_show_upper_holsters};
-    // VR Settings > Holster Calibration: the pair whose slider is chosen, shown while it is.
+    // Options > Holster Calibration: the pair whose slider is chosen, shown while it is.
     const cvar_t* chosen = menu::selectedSetting();
     const auto pairChosen = [chosen](const cvar_t& x, const cvar_t& y, const cvar_t& z) {
         return chosen && (chosen == &x || chosen == &y || chosen == &z);

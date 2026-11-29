@@ -4,9 +4,11 @@
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
+#include "vr_agarms.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_agpose.hpp"
+#include "vr_attach.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include "vr_engine.hpp"
@@ -18,6 +20,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_rigseq.hpp"
 #include "vr_weaponstudio.hpp"
+#include "vr_weapons.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_view.hpp"
 #include "vr_worldtext.hpp"
@@ -73,6 +76,7 @@ namespace
 {
 
 using geom::deg;
+constexpr float dazzleLivePeriod = 3.f; // s: the Dazzle Shield's Live rise and fall (the Dazzle Studio's)
 constexpr float stageAhead = 160.f; // units: the subject this far ahead of the start
 
 // The model's frame groups (made with its geometry).
@@ -322,6 +326,16 @@ struct AimFields
 };
 AimFields aimFields;
 
+// The subject's bones as the game drew them last (vr_animsmooth's rows; rigstudio::drawn): Pose Keys' overlays.
+struct DrawnPose
+{
+    int frame{-1};
+    int ent{0};
+    int numBones{0};
+    rigpose::Rigid F[maxBones];
+};
+DrawnPose drawnPose; // seat-shared: the Rig Studio's one subject (flat screen only)
+
 void tellAim(edict_t* e)
 {
     if(aimFields.progs != sv.qcvm.progs)
@@ -387,6 +401,41 @@ void makeSubject()
     Con_Printf("rigstudio: %s spawned (entity %d)\n", st.choice.spawn, st.subject);
 }
 
+// The subject's bayonet (Subject > Bayonet, the Dazzle Studio's tick moved here; dazzlerig): on its one gun when asked
+// and one fits it (weapons.txt att1_ok, as QC VR_AGR_MaybeBayonet's), taken off when asked off (a spawn's chance bayonet
+// too), else as it spawned. Kept each frame (its weapon is made a few frames after it).
+void keepBayonet(edict_t* subject)
+{
+    const progs::FieldOffsets& f = progs::fields();
+    if(st.choice.bayonet == 0 || f.vr_ag_prop < 0 || f.weaponinst < 0 || f.wi_attach < 0)
+    {
+        return;
+    }
+    edict_t* p = PROG_TO_EDICT(progs::fieldInt(subject, f.vr_ag_prop));
+    const bool two = f.vr_ag_prop2 >= 0 && progs::fieldInt(subject, f.vr_ag_prop2) != 0;
+    if(!progs::fieldInt(subject, f.vr_ag_prop) || p == sv.qcvm.edicts || two || !progs::fieldInt(p, f.weaponinst))
+    {
+        return;
+    }
+    edict_t* rec = PROG_TO_EDICT(progs::fieldInt(p, f.weaponinst));
+    const bool fits = attach::mount(weapons::slotForName(PR_GetString(p->v.model)), attach::Bayonet).fits;
+    float& on = progs::fieldFloat(rec, f.wi_attach);
+    if(st.choice.bayonet == 1 && fits)
+    {
+        on = static_cast<float>(attach::Bayonet);
+    }
+    else if(st.choice.bayonet == 2 && on == static_cast<float>(attach::Bayonet))
+    {
+        on = 0.f;
+    }
+}
+
+// The Dazzle Shield picked in the Pose Studio Data window (or the Pose Keys tool's pose): the subject shields its eyes.
+bool dazzleShown()
+{
+    return st.open && (st.showPoseData || st.tool == Tool::PoseKeys) && st.pdPose == agpose::Dazzle;
+}
+
 // The subject held still where it stands (its AI frozen: vr_agrunt_freeze; any other monster's thinking stopped).
 void holdSubject(edict_t* e)
 {
@@ -399,6 +448,24 @@ void holdSubject(edict_t* e)
     }
     e->v.takedamage = 0.f;
     tellAim(e);
+    // The Dazzle Shield picked (the Pose Studio Data window or the Pose Keys tool): the subject held shielding its eyes
+    // (QC's .vr_ag_dazzle_hold: at full, or Live: rising and falling, over and over); else not
+    float hold = 0.f;
+    if(dazzleShown())
+    {
+        hold = 1.f;
+        if(st.dazzleLive)
+        {
+            const double t = sv.qcvm.time / static_cast<double>(dazzleLivePeriod);
+            const float ph = static_cast<float>(t - static_cast<double>(static_cast<long long>(t)));
+            hold = za::max(0.001f, 1.f - za::abs(2.f * ph - 1.f));
+        }
+    }
+    if(progs::fields().vr_ag_dazzle_hold >= 0)
+    {
+        progs::setFieldFloat(e, progs::fields().vr_ag_dazzle_hold, hold);
+    }
+    keepBayonet(e);
 }
 
 // The model to edit: the subject's (its data from the files, or empty).
@@ -2764,6 +2831,18 @@ bool swapExternal(Snapshot& s, Snapshot& back)
         st.aim.atCamera = false; // (put back where it was: no longer on the camera)
         return true;
     }
+    if(s.setEntry)
+    {
+        back.setEntry = true;
+        back.posesText = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
+        back.gripsText = za::String{vr_agrunt_grips.string ? vr_agrunt_grips.string : ""};
+        back.stretchText = za::String{vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : ""};
+        back.what = s.what;
+        Cvar_SetQuick(&vr_agrunt_poses, s.posesText.cStr());
+        Cvar_SetQuick(&vr_agrunt_grips, s.gripsText.cStr());
+        Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretchText.cStr());
+        return true;
+    }
     if(s.posesEntry)
     {
         back.posesEntry = true;
@@ -2859,6 +2938,49 @@ void pushPoseUndo(int code)
     s.what = "pose key";
     st.undo.pushBack(ZA_MOVE(s));
     st.redo.clear();
+}
+
+void pushSetUndo(const char* what)
+{
+    Snapshot s;
+    s.setEntry = true;
+    s.posesText = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
+    s.gripsText = za::String{vr_agrunt_grips.string ? vr_agrunt_grips.string : ""};
+    s.stretchText = za::String{vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : ""};
+    s.what = what;
+    st.undo.pushBack(ZA_MOVE(s));
+    st.redo.clear();
+}
+
+bool drawnSkeleton(rigpose::Rigid* F)
+{
+    // An authored rig's model (the armed humanoids'): drawn by vr_rig2_game.cpp, its bones as drawn (the arms and legs laid on)
+    rigpose::Rigid G[maxBones];
+    bool all = st.rig && st.rig->authored && st.subject > 0 && st.numBones > 0;
+    for(int b = 0; b < st.numBones && all; b++)
+    {
+        all = rig2::drawnBone(st.subject, b, G[b].rot, G[b].pos);
+    }
+    for(int b = 0; b < st.numBones && all; b++)
+    {
+        F[b] = G[b];
+    }
+    if(all)
+    {
+        return true;
+    }
+    if(drawnPose.frame < 0 || host_framecount - drawnPose.frame > 2 || drawnPose.numBones != st.numBones || !st.rig || !st.model ||
+        drawnPose.ent != st.subject)
+    {
+        return false;
+    }
+    for(int b = 0; b < st.numBones; b++)
+    {
+        F[b] = drawnPose.F[b];
+        // (an armed humanoid's arm bones: as its arms were solved and skinned; the rows' ease as drawn)
+        (void)agarms::drawnArmBone(st.subject, st.model, *st.rig, b, F[b].rot, F[b].pos);
+    }
+    return true;
 }
 
 void pushPosesUndo(const char* what)
@@ -3148,6 +3270,7 @@ void close()
     st.dragging = false;
     st.dragKind = 0;
     alignCancel(); // (an Align under way: its preview dropped, the key as it was)
+    qolClose();    // (the grid gone, the views and any preview put back: rigqol)
     imgui::want(false);
     rigseq::setStudio(0, nullptr, 0, false);
     restoreSettings();
@@ -3905,6 +4028,7 @@ void init()
     romInit();    // the Range of Motion's (vr_rigstudio_rom.cpp)
     aimLineInit(); // the aim lines' and Align's (vr_rigstudio_aimline.cpp)
     strikeInit();  // the strike timeline's and the ghosts' (vr_rigstudio_strike.cpp)
+    qolInit();     // the posing helpers' (vr_rigstudio_qol.cpp)
     rigseq::registerCommands();
 }
 
@@ -3928,10 +4052,15 @@ void beforeLoad()
     st.note = posestudio::Note{};
     st.noteFrame = -1;
     st.aim.placed = false; // (ahead of the new stage)
+    qolBeforeLoad();
 }
 
 bool qcHold(int ent, int kind, int klass, glm::vec3& out)
 {
+    if(st.open && ent != st.subject && qolHold(ent, kind, klass, out))
+    {
+        return true; // (a Compare grid humanoid: held in the key; rigqol)
+    }
     if(!st.open || ent != st.subject || st.subject <= 0)
     {
         return false;
@@ -3964,6 +4093,12 @@ bool qcHold(int ent, int kind, int klass, glm::vec3& out)
         }
         sw.heldPhase = phase;
         out = glm::vec3{static_cast<float>(pose), static_cast<float>(phase), static_cast<float>(sw.count)};
+        if(pose == agpose::Dazzle)
+        {
+            // (the Dazzle Shield: QC never holds it; the shield is the subject's .vr_ag_dazzle_hold, holdSubject; Subject
+            // Aims: its gun at the aim target as a dazzled enemy firing holds it)
+            out = glm::vec3{st.aim.on ? static_cast<float>(agpose::Aim) : -1.f, 0.f, 0.f};
+        }
         return true;
     }
     out = glm::vec3{st.aim.on ? static_cast<float>(agpose::Aim) : -1.f, 0.f, 0.f};
@@ -4008,6 +4143,7 @@ void serverFrame()
     {
         holdSubject(e);
     }
+    qolServerFrame(); // (the Compare grid: rigqol)
     strikeServerFrame();
 }
 
@@ -4143,6 +4279,7 @@ void clientFrame()
     animTestTick();
     strikeTestTick();
     aimLineFrame(); // (Align to Target's steps and its test's)
+    qolFrame();     // (the posing helpers: rigqol)
 }
 
 bool pinned(const entity_t* e, const void* aliashdr, short* pose1, short* pose2, float* blend)
@@ -4175,6 +4312,42 @@ void note(const posestudio::Note& n)
         st.noteFrame = host_framecount;
         ghostNote();
     }
+    else if(st.open)
+    {
+        qolNote(n); // (a Compare grid humanoid's arms: rigqol)
+    }
+}
+
+bool wantsDrawn(const entity_t* e)
+{
+    return st.open && st.subject > 0 && cl_entities && e == &cl_entities[st.subject] && st.tool == Tool::PoseKeys;
+}
+
+void drawn(const entity_t* e, int numBones, const rigpose::Rigid* posed, const rigpose::Rigid* kick)
+{
+    if(!wantsDrawn(e) || numBones > maxBones)
+    {
+        return;
+    }
+    drawnPose.frame = host_framecount;
+    drawnPose.ent = st.subject;
+    drawnPose.numBones = numBones;
+    for(int i = 0; i < numBones; i++)
+    {
+        // (as the rows draw it: p' = K (R p + t) + k)
+        rigpose::Rigid d = posed[i];
+        if(kick)
+        {
+            d.rot = glm::normalize(kick[i].rot * posed[i].rot);
+            d.pos = kick[i].rot * posed[i].pos + kick[i].pos;
+        }
+        drawnPose.F[i] = d;
+    }
+}
+
+float fov(float basefov)
+{
+    return qolFov(basefov);
 }
 
 } // namespace qvr::rigstudio

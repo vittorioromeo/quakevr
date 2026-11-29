@@ -1,19 +1,20 @@
-"""The menus' OBS row (Quake/vr/vr_obs.cpp, vr_menuui.cpp) against a mock obs-websocket v5 server (obs_mock_server.py).
+"""The menus' OBS button (the sidebar's: Quake/vr/vr_obs.cpp, vr_menuui.cpp) against a mock obs-websocket v5 server (obs_mock_server.py).
 
-    python Misc/quakevr/obs_test.py [agent-name] [--shot]
+    python Misc/quakevr/obs_test.py [agent-name] [--shot] [--no-timing]
 
 The kit's run.sh runs the game in real time (the client runs on a thread of its own) with a menu open, on ports of
 its own (447x: never a real OBS's 4455). Checked:
   1. nothing listening (vr_obs_process_check 0): the row hidden; vr_obs_process_check 2 (OBS's process "found"): the
-     hint "OBS found: enable its WebSocket server"; vr_obs 0: hidden.
-  2. no password: "OBS: Not recording"; the row pressed (the laser and the trigger) twice within 1.5 s: one
-     ToggleRecord, "OBS: Recording 00:00:0x"; pressed again: "OBS: Not recording"; OBS quits: the row hidden.
-  3. a password: none set: "OBS: password needed"; a wrong one: "OBS: wrong password" (closed with 4009); the right
-     one: identified, "OBS: Not recording". The password is never printed.
+     hint "OBS: No server"; vr_obs 0: hidden.
+  2. no password: "OBS: Idle"; the button pressed (the laser and the trigger) twice within 1.5 s: one
+     ToggleRecord, "OBS: 00:00:0x"; pressed again: "OBS: Idle"; OBS quits: the button hidden.
+  3. a password: none set: "OBS: Password?"; a wrong one: "OBS: Wrong pass" (closed with 4009); the right
+     one: identified, "OBS: Idle". The password is never printed.
   4. no frame stalls (run.sh --exclusive): vr_bench's frame p99 and the main thread's worst CPU work while it tries a
      port nothing listens on (each refused connection ~2 s on its thread) and while connected and recording (a toggle
      in it), each against the same session's vr_obs 0 run (relative: a loaded machine slows all three); a second
      measurement if the first stalls.
+--no-timing: parts 1-3 only (part 4 waits for the machine to itself).
 --shot: the headset's eyes with a mock already recording for 12:34 (scratch/obs_row.png).
 """
 
@@ -74,7 +75,7 @@ def main():
     r = rows(out)
     print("--- nothing:", r)
     check("nothing listening: hidden", len(r) == 3 and r[0] == "hidden" and "obs: not found" in out)
-    check("OBS 'running', no server: the hint", len(r) == 3 and r[1] == '"OBS found: enable its WebSocket server"')
+    check("OBS 'running', no server: the hint", len(r) == 3 and r[1] == '"OBS: No server"')
     check("vr_obs 0: hidden", len(r) == 3 and r[2] == "hidden")
 
     # 2. No password: the row's press.
@@ -93,10 +94,10 @@ def main():
               ["wait60", "vr_obs_status", "wait360", "vr_obs_status"])
     r = rows(out)
     print("--- toggle:", r, mock.counts)
-    check("connected: Not recording", len(r) == 4 and r[0] == '"OBS: Not recording"')
+    check("connected: Idle", len(r) == 4 and r[0] == '"OBS: Idle"')
     check("two presses within 1.5 s: one ToggleRecord, recording",
-          len(r) == 4 and re.fullmatch(r'"OBS: Recording 00:00:0[2-6]"', r[1]) and mock.counts.get("recording") == 1)
-    check("pressed again: Not recording", len(r) == 4 and r[2] == '"OBS: Not recording"' and mock.counts.get("stopped") == 1)
+          len(r) == 4 and re.fullmatch(r'"OBS: 00:00:0[2-6]"', r[1]) and mock.counts.get("recording") == 1)
+    check("pressed again: Idle", len(r) == 4 and r[2] == '"OBS: Idle"' and mock.counts.get("stopped") == 1)
     check("OBS quit: hidden", len(r) == 4 and r[3] == "hidden")
     check("events subscribed (Outputs: 64)", mock.counts.get("identified (eventSubscriptions 64)") == 1)
 
@@ -109,10 +110,10 @@ def main():
     mock.stop()
     r = rows(out)
     print("--- password:", r, mock.counts)
-    check("no password: 'password needed'", len(r) == 3 and r[0] == '"OBS: password needed"')
-    check("wrong password: 'wrong password' (4009), not tried again on its own",
-          len(r) == 3 and r[1] == '"OBS: wrong password"' and mock.counts.get("auth failed") == 1)
-    check("right password: identified, Not recording", len(r) == 3 and r[2] == '"OBS: Not recording"')
+    check("no password: 'Password?'", len(r) == 3 and r[0] == '"OBS: Password?"')
+    check("wrong password: 'Wrong pass' (4009), not tried again on its own",
+          len(r) == 3 and r[1] == '"OBS: Wrong pass"' and mock.counts.get("auth failed") == 1)
+    check("right password: identified, Idle", len(r) == 3 and r[2] == '"OBS: Idle"')
     check("the password never printed", secret not in out and wrong not in out)
 
     # 4. Frame times: vr_obs 0, trying a port nothing listens on, connected (a toggle in the middle). Relative to the
@@ -144,12 +145,13 @@ def main():
                         f"{s} vs off {base}")
         return res, mock.counts.get("recording") == 1
 
-    res, toggled = frames(1)
-    if not all(ok for ok, _ in res.values()):
-        res, toggled = frames(2)
-    for tag, (ok, what) in res.items():
-        check(f"no stall while {tag} ({what})", ok)
-    check("connected run toggled", toggled)
+    if "--no-timing" not in sys.argv:  # (the frame-time part waits for the machine to itself: run.sh --exclusive)
+        res, toggled = frames(1)
+        if not all(ok for ok, _ in res.values()):
+            res, toggled = frames(2)
+        for tag, (ok, what) in res.items():
+            check(f"no stall while {tag} ({what})", ok)
+        check("connected run toggled", toggled)
 
     failed = [w for w, ok in checks if not ok]
     for w, ok in checks:

@@ -432,27 +432,6 @@ extern "C" void VR_ImGuiRender(void)
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFb));
 }
 
-namespace qvr::imgui
-{
-
-void idCheck(bool on)
-{
-    idc.on = on;
-    idc.last = idc.seen = idc.namedCount = 0;
-}
-
-int idConflicts()
-{
-    return idc.last;
-}
-
-int idConflictsSeen()
-{
-    return idc.seen;
-}
-
-} // namespace qvr::imgui
-
 // ImGui's item hooks (IMGUI_ENABLE_TEST_ENGINE, imconfig.h): only the ID check's. Called only while it runs.
 void ImGuiTestEngineHook_ItemAdd(ImGuiContext*, ImGuiID id, const ImRect&, const ImGuiLastItemData* item)
 {

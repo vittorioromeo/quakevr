@@ -29,8 +29,6 @@ void selectInstance(int instance);
 bool openInstance();
 // A panel other than the first closed (its Close Panel button, Back from its first page); the first focused if it was.
 void closeInstance(int instance);
-// The panels other than the first closed, the first focused (Back to game, the menu closing any way).
-void closeExtraInstances();
 // Once a frame and before drawing: the panels put right after the menu closed, or a panel other than the first left the
 // VR pages for one of Quake's menus (that opens on the first panel).
 void tidyInstances();
@@ -39,9 +37,9 @@ void drawInstance(int instance);
 // vr_menu_panels [open | close <n> | focus <n>]: the panels open (MENUPANELS lines), or one opened, closed or focused.
 void panels_f();
 
-// The path to a VR Settings page from Quake's main menu, the fewest links from the VR Settings or the Advanced VR Options
-// by the labels the player reads on the way ("Options > VR Settings > ...", "Advanced VR > Movement > Locomotion"; the
-// main menu's Advanced VR row and the corner's button open those); `spec` is the page's title,
+// The path to a VR Settings page from Quake's main menu, the fewest links from the VR Settings or the Advanced Options
+// by the labels the player reads on the way ("Options > Options > ...", "Advanced Options > Movement > Locomotion"; the
+// main menu's Advanced Options row and the corner's button open those); `spec` is the page's title,
 // or "<title> > <row label>" for a row on it. False when no page has that title, no link reaches it, or it has no row of
 // that label (the menus changed: the calibration room's boards, vr_setup.hpp).
 bool pathTo(za::StringView spec, za::String& out);
@@ -52,8 +50,8 @@ bool pathTo(za::StringView spec, za::String& out);
 // vr_menu_path_check [file or text]: every {menu:...} in the loaded map's entities, a file or the text given; "menu paths: N
 // found, M missing".
 void pathCheck_f();
-// Every setting's row on the pages under the VR Settings and the Advanced VR Options, whatever Menu Detail shows (Search's
-// index, built afresh): its cvar, the pages above it ("Advanced VR Options > Combat") and its label, nearest the roots
+// Every setting's row on the pages under the VR Settings and the Advanced Options, whatever Menu Detail shows (Search's
+// index, built afresh): its cvar, the pages above it ("Advanced Options > Combat") and its label, nearest the roots
 // first (a setting on two pages: twice). vr_propose_defaults (vr_propose_defaults.cpp).
 void forEachSettingPath(za::FunctionRef<void(const struct cvar_s& var, const char* page, const char* label)> f);
 // Every slider's and cycle's row on those pages (Search's index, built afresh): its cvar and the values it can set, lo..hi
@@ -81,7 +79,7 @@ void press_f();
 [[nodiscard]] int bodyCalibrationPage();
 [[nodiscard]] int appearancePage(); // Player Appearance's number (menu_vr <page>: vr_seat_opts_test)
 [[nodiscard]] int coloursPage();    // Colours' (the Player Effects Hue)
-[[nodiscard]] int hudPage();        // splitmenu2: VR Settings > HUD, Haptics and Sound's (its hue row too)
+[[nodiscard]] int hudPage();        // splitmenu2: Options > HUD, Haptics and Sound's (its hue row too)
 [[nodiscard]] int settingsPage();   // ... VR Settings' own (the corner's VR Settings button opens it)
 [[nodiscard]] int doomPage();       // ... Doom on the Wrist Gadget's (a link of the HUD page)
 // splitmenu2 (vr_seat_menupad_test): the current page's row of `var` (or labelled `label`) as shown: its index and its
@@ -92,7 +90,7 @@ void press_f();
 [[nodiscard]] float sliderX(float frac);
 [[nodiscard]] int retroOverridePage(); // Graphics > Retro Textures > Override (vr_retro.cpp's picks)
 
-// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced VR Options); menu_vr list: the
+// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Options); menu_vr list: the
 // pages; menu_vr pos: the menu shown, and on a VR page its selected row and scroll (tests).
 void command_f();
 
@@ -111,7 +109,7 @@ void handCalMatch_f();
 void toolgunCheatUse(int i);
 void reopen(int page);
 
-// "Advanced VR" (the corner's button, the main menu's row): the Advanced VR Options from any menu, their selection and
+// "Advanced Options" (the corner's button, the main menu's row): the Advanced Options from any menu, their selection and
 // scroll as they were left; Back from them goes to the VR Settings (to the main menu when opened from its row).
 void jumpToAdvanced();
 
@@ -126,7 +124,7 @@ void jumpToSettings();
 void jumpToMainMenu();
 
 // "Relighting" (the corner's button): Graphics > Relighting from any menu (Menu Detail raised to Advanced if lower);
-// Back from it goes up the tree: Graphics, Advanced VR Options, VR Settings.
+// Back from it goes up the tree: Graphics, Advanced Options, VR Settings.
 void jumpToRelighting();
 
 // The ragdoll tool's page (Debug > Ragdoll Tool; Tab in the tool: vr_ragtool.cpp), the menu opened on it if closed.
@@ -164,8 +162,25 @@ void randomAppearance_f(); // vr_appearance_random: a random skin tone, gloves a
 void markSeatPrefPages();
 void sliderStep_f(); // vr_menu_slider_step <cvar> <steps> [fine]: steps a slider as the menu's keys do (tests)
 
-// Console (the corner's button): Quake's console with a keyboard, from any menu (vr_menu_console.inc).
+// Console (the corner's button): Quake's console in the menus, typed into with the floating keyboard, from any menu
+// (vr_menu_console.inc).
 void openConsole();
+
+// The VR pages' text fields the floating keyboard types into (vr_vkeyboard.cpp): the current page's (None: not a VR page,
+// or a page without one), a field's text, and its text set (the keyboard's history row: the results again). Console: the
+// console's own line (key_lines[edit_line], shared with the drop-down console).
+enum class TextField
+{
+    None,
+    Search,
+    Console,
+    Maps,
+};
+[[nodiscard]] TextField textField();
+[[nodiscard]] za::String fieldText(TextField field);
+void setFieldText(TextField field, const char* text);
+// A letter typed on the floating keyboard where no field takes it: the Search page, the letter typed into its box.
+void typeIntoSearch(char ch);
 
 // Map Library (the corner's Maps button, and Single Player > Map Library): the map browser page (vr_menu_maps.inc).
 void openMaps();
@@ -180,6 +195,7 @@ void continueRowsTest_f();   // vr_continue_rows_test: Continue on Select Campai
 void flashTest_f();          // vr_menu_flash_test: a Search result's row flashed and centred
 void presetCycleTest_f();    // vr_menu_preset_cycle_test: the preset rows (Comfort, Handedness, Gore) step both ways, never stuck on Custom
 void searchFilterTest_f();   // vr_menu_search_filter_test: Search's filter row (Both, Cvars, Tunables)
+void quickMenuTest_f();      // vr_menu_quick_test: the main menu's rows, the corner's names, the scrollbar (menuquick)
 void stopTest_f();           // vr_menu_stop_test: a menu opened while walking stops the player
 void mapsPagePick_f(); // maps_page_pick <row> [source]: a row of the Map Library picked (test aid) // maps_page_stats: what the page's list costs, and its layout (Debug > Tools)
 

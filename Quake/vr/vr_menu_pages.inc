@@ -19,7 +19,6 @@
         row(opt::vr_menu_version),
         row(opt::vr_update_check),
         row(opt::vr_discord),
-        row(opt::vr_menu_flat_shortcuts),
         row(opt::vr_menu_flat_vr_style),
         row(opt::vr_menu_flat_scale),
         command("Reset Flat Menu Panel", "vr_menu_zoom reset flat")
@@ -28,9 +27,7 @@
         row(opt::vr_menu_fine_step),
         row(opt::vr_menu_section_gap),
         open("Menu Look", pageIndex(pageMenuLook)).help("Headers, folding sections, footers, highlights and gaps."),
-        row(opt::vr_menu_vr_style),
         open("Laser Hue: Colours", pageIndex(pageColours)).help("Every hue is on HUD and Menus > Colours."),
-        row(opt::vr_menu_recolor),
         row(opt::vr_menu_recolor_strength),
         hueSlider("Red Hue", vr_menu_recolor_hue).help("With Blood Red Menus: the hue they turn to. 0 red, the banner's (as shipped); 345 crimson, 20 a fiery red-orange. Player's: the Player Effects Hue."),
         row(opt::vr_menu_recolor_saturation),
@@ -60,24 +57,18 @@
         header("Settings Pages"),
         row(opt::vr_menu_section_gap),
         row(opt::vr_menu_header_scale),
-        row(opt::vr_menu_fold),
         row(opt::vr_menu_fold_time),
         command("Unfold Every Section", "vr_menu_folded \"\"").help("Every page's folded sections open again."),
         row(opt::vr_menu_minor_scale),
         row(opt::vr_menu_minor_alpha),
-        row(opt::vr_menu_hl_fit),
         row(opt::vr_menu_wheel_scroll),
         row(opt::vr_menu_flash_time),
         row(opt::vr_menu_flash_strength),
         header("Main Menu"),
         row(opt::vr_menu_main_gap),
-        row(opt::vr_menu_big_hl),
-        row(opt::vr_menu_big_hl_scale),
         row(opt::vr_menu_big_hl_alpha),
         header("Run Setup"),
-        row(opt::vr_runsetup_groups),
         row(opt::vr_runsetup_big),
-        row(opt::vr_menu_icons),
         row(opt::vr_menu_icon_size),
         row(opt::vr_menu_icon_dim),
         row(opt::vr_menu_icon_gap),
@@ -86,7 +77,6 @@
         row(opt::vr_menu_group_scale),
         row(opt::vr_menu_group_gap),
         row(opt::vr_menu_group_indent),
-        row(opt::vr_menu_group_tags),
         header("Shortcut Buttons"),
         row(opt::vr_menu_toolbar_groups),
     };
@@ -1339,7 +1329,7 @@ void resetHandMoves()
 
 [[nodiscard]] za::Vector<Item> pageGraphics();
 
-// VR Settings > Graphics Presets (vr_gfxpresets.cpp): the presets, My Settings, and which the settings match now.
+// Options > Graphics Presets (vr_gfxpresets.cpp): the presets, My Settings, and which the settings match now.
 [[nodiscard]] za::Vector<Item> pageGraphicsPresets()
 {
     return {
@@ -1374,7 +1364,7 @@ void resetHandMoves()
         action("Save as My Settings", gfxpresets::menuSaveMine)
             .help("Keep the graphics settings as they are now as My Settings, in place of the ones kept. Press it twice."),
         open("Every Graphics Setting", pageIndex(pageGraphics))
-            .help("Each setting on its own page (Advanced VR Options > Graphics): change any after picking a preset; "
+            .help("Each setting on its own page (Advanced Options > Graphics): change any after picking a preset; "
                   "the line above then says Custom."),
     };
 }

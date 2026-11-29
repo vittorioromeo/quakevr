@@ -1035,9 +1035,9 @@ Single player on the branch: scenario_check PASS (147 scenes, 0 failed), load_mo
 
 What changed:
 
-- **Every balance setting a server rule** (`vr_serverrules.cpp`): the settings under the balance pages (Advanced VR Options
+- **Every balance setting a server rule** (`vr_serverrules.cpp`): the settings under the balance pages (Advanced Options
   > Combat, Carrying and Throwing, Arcane Dimensions, World; Movement > Climbing, Grappling Hook, Swimming, Player and
-  Monster Hitbox; VR Settings > Gameplay), gathered once from Search's index (`menu::forEachSettingPath`), the gameplay
+  Monster Hitbox; Options > Gameplay), gathered once from Search's index (`menu::forEachSettingPath`), the gameplay
   preset's rows and the melee timing: 1853. Left out: the preferences (`clientprefs::indexOf`), unsaved settings (no
   `CVAR_ARCHIVE`: tests, debug) and a player's own by name (`ownParts`: sounds, haptics, colours, shown, debug, weapon
   offsets, the climbing hand's pose, the grip fit, his stick). Gathered only with a server of more than one player:
@@ -2305,7 +2305,7 @@ Tests:
 
 ### B10v part 2 results: the Voice Chat page, a Push-to-Talk key (2026-11-16, dev no-LTO build, loopback)
 
-- **Voice Chat page** (`vr_menu_voicechat.inc`; VR Settings > HUD, Haptics and Sound > Sound > Voice Chat, also linked
+- **Voice Chat page** (`vr_menu_voicechat.inc`; Options > HUD, Haptics and Sound > Sound > Voice Chat, also linked
   from Debug > Reports, whose Voice rows moved here): your line (voice chat off / not in a multiplayer game /
   push-to-talk / voice activation, waiting / TALKING, with your microphone's level), Your Voice (Voice Chat, Talk With:
   Push-to-Talk or Voice Activation, Activation Threshold, the Push-to-Talk key, Noise Suppression, Microphone Gain,
@@ -2334,7 +2334,7 @@ every datagram under the cap: 304 of 360) and `mp_dm` 13/3 (the bot's shot, the 
 
 ### For him (B10v part 2)
 
-- In VR with a second player: VR Settings > HUD, Haptics and Sound > Voice Chat: his row lights while he talks; Mute,
+- In VR with a second player: Options > HUD, Haptics and Sound > Voice Chat: his row lights while he talks; Mute,
   Quieter, Louder change what you hear of him. Your line shows TALKING and your microphone's level while you talk.
 - Flat play: hold Caps Lock to talk (Flat Keys > Push-to-Talk to change it).
 - Still untested headless: a real microphone, the two spatial mixers.

@@ -439,6 +439,8 @@
 "		}\n" \
 "		out_stump = vec4(bind_pos, near);\n" \
 "	}\n" \
+"	else if (inst.SkinTint.w < 0.0) // a bare forearm's jointed hand: its rest pose's place (no stump: w 2), for the wrist's shared look (QVR_ALIAS_FS_SKINTINT)\n" \
+"		out_stump.xyz = bind_pos;\n" \
 "#endif\n"
 
 // the retro textures' set of a vertex (vr/vr_retro.h): the instance's; your body's (RetroPart set) the first of its
@@ -1416,14 +1418,24 @@ QVR_DENT_FUNCTIONS \
 "		bind_pos.yz = inst.SkinTintRange.yz;\n" \
 "#endif\n"
 
-// bare forearms' ends tinted to the hand's skin (vr/vr_view.cpp skinTint): the arms' skin block's rows towards the wrist
-// (SkinTintRange) times SkinTint's colour, more and more of it, all of it at the wrist where the hand comes out
+// the wrist's shared look (armseams; vr/vr_view.cpp skinTint): a bare forearm's skin block's rows towards the wrist
+// (SkinTint.w > 0: SkinTintRange x below this u, from v y to v z, below v w) turn into SkinTint's colour, the hand's
+// clean skin round its wrist, all of it over the lip on the base of the hand; its jointed hand (SkinTint.w < 0) fades
+// out of the same colour by its rest pose's x (in_stump.xyz: QVR_ALIAS_VS_WOUNDSIDE sets it; from SkinTintRange.w, all of it, to
+// -w - 1 further, none: every island alike, the thumb's base too), so that the two are alike wherever either shows
+// (the hand pokes out through the lip here and there as the wrist bends) and no edge shows where the lip ends.
+// seamFlat: how much of it (the skin's relief fades with it: QVR_ALIAS_FS_LIGHT; a glove's leather does not: its
+// painted layer on the cuff is the hand's own leather carried on, armseams2)
 #define QVR_ALIAS_FS_SKINTINT \
+"	float seamFlat = 0.0;\n" \
 "#ifndef QVR_APLAIN_NOSKIN\n" \
 "	{\n" \
 "		vec4 st = instances[in_instance].SkinTint, sr = instances[in_instance].SkinTintRange;\n" \
 "		if (st.w > 0.0 && in_texcoord.x < sr.x && in_texcoord.y < sr.w)\n" \
-"			result.rgb *= mix(vec3(1.0), st.rgb, st.w * smoothstep(sr.y, sr.z, in_texcoord.y));\n" \
+"			seamFlat = st.w * smoothstep(sr.y, sr.z, in_texcoord.y);\n" \
+"		else if (st.w < 0.0)\n" \
+"			seamFlat = 1.0 - smoothstep(sr.w, sr.w - st.w - 1.0, in_stump.x);\n" \
+"		result.rgb = mix(result.rgb, st.rgb, seamFlat);\n" \
 "	}\n" \
 "#endif\n"
 
@@ -1544,6 +1556,7 @@ QVR_ALIAS_FS_PLAIN
 "	vec4 glove = instances[in_instance].Glove;\n" \
 "	vec4 nails = instances[in_instance].Nails; // QVR: painted nails (vr_nails): the polish's colour, w 1 + its gloss (0 none)\n" \
 "	vec2 leatherSlope = vec2(0.0); // QVR: a glove's leather (GloveLeather): its relief, its cover, its sheen\n" \
+"	vec2 gloveUV = uv, gloveDx = duvdx, gloveDy = duvdy; // QVR: where its painted layer is read (a cuff's: its rows mapped onto the cuff's own)\n" \
 "	float leatherCover = 0.0, leatherGloss = 0.0;\n" \
 "	float nailCover = 0.0; // QVR: the polish's cover (for its smooth coat and gloss: NailGloss)\n" \
 "#ifndef QVR_APLAIN_NOSKIN\n" \
@@ -1566,14 +1579,23 @@ QVR_ALIAS_FS_PLAIN
 "			dhem = hem > 0.0 && hem < 1.0 ? dhem / 0.45 : vec2(0.0);\n" \
 "		}\n" \
 "		vec4 cuff = instances[in_instance].GloveCuff;\n" \
+"		bool grainPainted = gpaint > 0.5; // (a cuff: the hand's leather's grain, as its painted layer is on or off)\n" \
+"		vec2 grainTs = ts;\n" \
 "		if (glove.w > 0.0 && cuff.x > 0.0 && uv.x < cuff.x && uv.y < cuff.w) // a bare forearm's cuff, by the skin's rows\n" \
 "		{\n" \
+"			grainTs = ts * vec2(0.84, 1.08); // its grain as fine as the hand's (~1.3 texels a mm; the arm's ~1.55 round, 1.2 along)\n" \
 "			float fw = max(abs(duvdx.y), abs(duvdy.y)) + 1e-6;\n" \
 "			cover = smoothstep(-fw, fw, uv.y - cuff.y);\n" \
 "			hem = clamp((uv.y - cuff.y) / (cuff.z - cuff.y), 0.0, 1.0);\n" \
 "			dhem = vec2(0.0, hem > 0.0 && hem < 1.0 ? 1.0 / ((cuff.z - cuff.y) * ts.y) : 0.0);\n" \
 "			mask.a = mx.a = my.a = 0.5; // plain leather\n" \
-"			gpaint = 0.0; // (the hand's painted layer only)\n" \
+"			// its own painted layer (Glove.w's 4s 2 or 3: make_glove_paint.py paint_cuff, the hand's palm's leather carried\n" \
+"			// on up it, the same where the lip lies over the hand): the cuff's rows (u 0..x, v y..w) its whole texture\n" \
+"			gpaint = gpaint > 1.5 ? gpaint - 1.0 : 0.0;\n" \
+"			vec2 cs = vec2(1.0 / cuff.x, 1.0 / (cuff.w - cuff.y));\n" \
+"			gloveUV = (uv - vec2(0.0, cuff.y)) * cs;\n" \
+"			gloveDx = duvdx * cs;\n" \
+"			gloveDy = duvdy * cs;\n" \
 "		}\n" \
 "		if (gloveShell && mask.r > 0.5) // a glove's shell (vr_handrig.cpp gloveShells): leather all of it (its cut and its wall\n" \
 "			cover = 1.0; // just off the mask's edge too: no skin-coloured lip), but where the skin's own blood shows through\n" \
@@ -1605,14 +1627,15 @@ QVR_ALIAS_FS_PLAIN
 "			// forearm's, about as fine) as blocks, each one colour on Quake's steps (LeatherSteps), while a texel is a pixel\n" \
 "			// or more; smaller, plain mipmapping\n" \
 "			vec2 gts = gpaint > 0.5 ? vec2(textureSize(GloveTex, 0)) : vec2(textureSize(Tex, 0));\n" \
-"			vec2 gtexel = floor(uv * gts);\n" \
-"			float gblocks = gretro ? 1.0 - smoothstep(0.5, 1.0, max(length(duvdx * gts), length(duvdy * gts))) : 0.0;\n" \
+"			vec2 guv = gpaint > 0.5 ? gloveUV : uv, gdx = gpaint > 0.5 ? gloveDx : duvdx, gdy = gpaint > 0.5 ? gloveDy : duvdy;\n" \
+"			vec2 gtexel = floor(guv * gts);\n" \
+"			float gblocks = gretro ? 1.0 - smoothstep(0.5, 1.0, max(length(gdx * gts), length(gdy * gts))) : 0.0;\n" \
 "			if (gpaint > 0.5) // QVR: its painted leather (vr_glove_paint; make_glove_paint.py): RGB its detail times the colour\n" \
 "			{ // (0.5 as it is), A its wear; its relief (the normal map below) in place of the mask's seams (the painted ones over them)\n" \
-"				vec4 gp = textureGrad(GloveTex, uv, duvdx, duvdy);\n" \
+"				vec4 gp = textureGrad(GloveTex, guv, gdx, gdy);\n" \
 "				if (gblocks > 0.0) // its texel's own (whatever the filtering)\n" \
 "					gp = mix(gp, textureLod(GloveTex, (gtexel + 0.5) / gts, 0.0), gblocks);\n" \
-"				paint = gp.rgb;\n" \
+"				paint = gp.rgb; // (all of it over the wrist too: the cuff's own the same leather there: armseams2)\n" \
 "				wear = max(gp.a, 0.4 * (1.0 - hem)); // (the hem's edge rubbed too)\n" \
 "				mask.a = mx.a = my.a = 0.5;\n" \
 "			}\n" \
@@ -1620,7 +1643,7 @@ QVR_ALIAS_FS_PLAIN
 "			float lum = dot(glove.rgb, vec3(0.299, 0.587, 0.114));\n" \
 "			vec3 worn = mix(vec3(lum), glove.rgb, 0.45) * 1.6 + vec3(0.075, 0.068, 0.06);\n" \
 "			leather = mix(glove.rgb, worn, wear) * paint * 2.0;\n" \
-"			leather *= GloveLeather(uv, duvdx, duvdy, ts, mask.a, mx.a, my.a, hem, dhem, gpaint > 0.5, gretro, gtexel, leatherSlope, leatherGloss);\n" \
+"			leather *= GloveLeather(uv, duvdx, duvdy, grainTs, mask.a, mx.a, my.a, hem, dhem, grainPainted, gretro, gtexel, leatherSlope, leatherGloss);\n" \
 "			leather = LeatherSteps(leather, gtexel, gblocks);\n" \
 "			leatherGloss *= 1.0 - 0.7 * wear;\n" \
 "			leatherCover = cover * skinShare;\n" \
@@ -1677,13 +1700,13 @@ QVR_ALIAS_FS_PLAIN
 "#ifdef QVR_APLAIN_NOBUMP\n" \
 "	const float bumpk = 0.0;\n" \
 "#else\n" \
-"	float bumpk = instances[in_instance].AO.z; // QVR: its normal map's strength: a made one's LightTweak.w, an authored one's own (vr_normalmap_authored)\n" \
+"	float bumpk = instances[in_instance].AO.z * (1.0 - seamFlat); // QVR: its normal map's strength: a made one's LightTweak.w, an authored one's own (vr_normalmap_authored); none in the wrist's shared look (QVR_ALIAS_FS_SKINTINT)\n" \
 "#endif\n" \
 "	vec3 bumped = bumpk > 0. && (in_bumplight.w > 0. || NumLights > 0u || instances[in_instance].Ambient[0].w > 0.) ? BumpedNormalK(NormalTex, uv, duvdx, duvdy, dpdx, dpdy, n, bumpk) : n;\n" \
 "	if (leatherCover > 0.) // QVR: a glove's leather: the skin's bumps (creases, nails) under it gone, its own relief instead:\n" \
 "	{ // its painted relief's normal map (vr_glove_relief; vr_render.cpp gloveHeightToNormals: one tap, mipmapped) and its grain\n" \
-"		float relief = instances[in_instance].GloveShell.y;\n" \
-"		vec3 lb = relief > 0.0 ? GloveBump(uv, duvdx, duvdy, dpdx, dpdy, n, relief) : n;\n" \
+"		float relief = instances[in_instance].GloveShell.y; // (over the wrist too: armseams2)\n" \
+"		vec3 lb = relief > 0.0 ? GloveBump(gloveUV, gloveDx, gloveDy, dpdx, dpdy, n, relief) : n;\n" \
 "		bumped = WoundBump(normalize(mix(bumped, lb, leatherCover)), leatherSlope * leatherCover, duvdx, duvdy, dpdx, dpdy);\n" \
 "	}\n" \
 "	if (gloveShell) // QVR: a glove's shell's wall (vr_handrig.cpp gloveShells; its vertices' normals the skin's): lit as\n" \

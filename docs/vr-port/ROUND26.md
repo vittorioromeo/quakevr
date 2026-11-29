@@ -8720,6 +8720,49 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 - After merging origin/next (ebd400a66; no QuakeC change: the same C++ 326f20c3): qc_cpp_compare e1m1 + saveload
   (--no-profile --builtin) 2/0, the old save again 1/0.
 
+## qcconv2: the generated C++ idiomatic and faster, still proven equal; benchmarked on the PC and the Quest (branch agent/qcconv2, 2026-11-29)
+
+- **What** (QC_TO_CPP.md section 8, "qcconv2", has the table and the before/after): typed QuakeC functions return
+  their value in C++ and are called as themselves (`t0 = d * qc::VR_AG_Speed();`, `return QRET(t0);`), OFS_RETURN only
+  where a reader needs it (the table's thunks, later reads in the block; void ArrayGet* keep the VM's copies); entries
+  and exits inline (`QCPP_ENTERF(fn, n)`, `QCPP_LEAVE()`, loops `QCPP_LOOP(n)`), no statement numbers or profile credit
+  in calls; builtins straight through `qcpp_builtins` (the `= #0` ones like cvar_hget were function-value calls: 4,357
+  sites), 13 hot ones as C++ functions (`qbi::cvar_hget`, `qbi::vlen`, `qbi::max_`... their PF_* exactly: 14,942
+  sites); passes `andor` (2,225 `a && b` back, liveness checked), `switch` (170 whole-number chains, `qcpp_case`),
+  `retfold` (1,711). `profile` / vr_qcprofile / Tracy see the C++ functions through the interpreter's hooks while a
+  profiler runs (`qcpp_slow`, latched per outermost call); thinkcost() and instr_total keep their per-call counts.
+- **Proof:** each sub-step `qc_convert.py qtune fast --passes flow,andor,switch --no-profile` (compare e1m1, hip1m1,
+  arena_wave6, smoke 38 cases in both modes); the smoke caught two generator bugs (a call's value read twice from
+  OFS_RETURN; ArrayGet* declared void), the compare one (zeroed ArrayGet values: every precache failed). After merging
+  origin/next (qcconv3: the C++ default build, the stripped image) the same fast check PASS; qc_cpp_compare and the
+  qc_convert chunks now run the interpreter's side with `vr_qc_builtin_progs 0` (progs.dat: the image has no
+  statements). **Whole suite** (run_baseline, 2 lanes, the author's game running for part of it: low-impact runs and
+  40-minute caps, cut cases rerun): agrunt 96 + 136 cases 0 differ, smoke 38/0, console+scripts 45 of 46 equal
+  (ragdoll_stagger left out of the C++ rerun: its timing runs waited for the author's game; 53/4 in both modes before),
+  the release suite's 47 equal but: melee_phase 6/1 in both modes (known), parry_pose (an interpreter timeout once,
+  PASS in both on rerun), reload 114/2 in the interpreter only (the super shotgun's drawn colour checks: section 4's
+  flaky reload), xr_runtime failing in the interpreter only (its runs not launched: "no CASE"), scenario_check FAIL
+  in C++ and cut in the interpreter (qcconv3v: it fails the same in both). Suite and agrunt 1-99 ran before the
+  merge, the rest after it.
+- **Speed** (ABBA medians against the fused VM): PC ThinLTO `--exclusive`: hip1m1 fight 0.760 -> 0.533 ms a frame
+  (x1.43; qc2cpp3's mechanical C++ x1.18), combat_48 0.853 -> 0.657 (x1.30; was x1.14). bench_armed_mix32 is not
+  steady (its fight ends in the first block): no medians. Quest 3 (release APK with QvrQcCpp=1, test progs, unworn,
+  hip1m1 fight, 2 launches x 16 blocks of 432 frames): ev_qc mean 4.51 -> 3.84 and 3.84 -> 3.29 ms (x1.17 both), CPU
+  busy median 10.16 -> 9.51 and 9.62 -> 9.03 ms, late frames within noise (1.46/1.25%, 0.12/0.35%). qc2cpp3 measured
+  x0.99 there.
+- **Found on the Quest:** Android's clang assumes strict aliasing; the generated code stores a field as bits and reads
+  it as a float, so the melee history index was read stale after its increment (ArrayGet*mh_hfar out of bounds within
+  a second of `vr_qc_cpp 1`). vr.cmake builds the generated files with `-fno-strict-aliasing` off MSVC.
+- **Build fixes:** the QvrQcCpp items passed `/Fa`, and clang-cl wrote an assembly listing of every generated file
+  (12 GB in Build-ironwail/x64/Release each build; parked: F:/QVR-Parked/2026-11-29/qtune_qcconv2_asm): no listing
+  now. qc_passes.py skips qc_image.cpp (qcconv3's note). vr.cmake links qc_image.cpp (the Quest's QvrQcCpp build failed
+  to link without it).
+- **Headset:** the APK installed before (1.2.0-beta6, pulled first) put back with `install -r`, the release progs.dat
+  (md5 b781aba2...) back, his 461 saves and configs md5-equal after the 7 the launches rewrote were restored; perf CSVs
+  left in files/export. No prox_close.
+- **Open:** general web splitting of reused temps; `int` for flags (not proven anywhere); more builtins as C++
+  (traceline, findradius, makevectors write several globals); a release-flavour C++ build trips check_apk's
+  "no live tuning" check (the test progs' strings: `tune_reset`), expected with the test progs.
 ## scenefix2
 - Three scenes left a setting changed (scenario_check SCNLEAK): agrunt_thrustloop (vr_agrunt_test stays 243), beaststudio (vr_agrunt_freeze), flat_proc_reload_new (vr_test_give_wid 5). Each now has a "cvar <name> <default>" line (0, 0, -1) so the scenario system saves the value and puts it back at the end. Scene files only. NOT run: the disk was full (0-3 GB free, other trees) and the build failed with no space on device.
 
@@ -8751,6 +8794,65 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 ## auditfiles (2026-11-30)
 
 Audit only, no deletions: [AUDIT_FILES.md](AUDIT_FILES.md) (assets: 1 unused sound; branches: 147 merged remote agent branches plus 9, 22 unmerged to decide; scripts: 228 docs-only one-offs; docs: index misses 80 docs, 5 round logs and 17 docs archivable).
+
+## cleanup1: the low-risk dead code from AUDIT_CODE.md removed; his dagger mount the default (branch agent/cleanup1, 2026-11-30)
+
+His answer to the audit (2026-11-30, "All low-risk now"), C++ only (QuakeC frozen for the conversion). Each removed
+switch's default is now the only behaviour; the items are gone from AUDIT_CODE.md (what is left there is still open).
+One group a commit (lines: net, from `git show --shortstat`):
+
+- d9eb3ed6c, -156: the 20 uncalled C++ functions (`classicLine`, `Task::tryRun`, `clientCount`, `closeExtraInstances`,
+  `swingStrikeMiddle`, `idCheck` / `idConflicts` / `idConflictsSeen`, `defaultShoulderOffset` / `Rise` / `Swing`, `hasTag`,
+  `ropeHandOffset`, `applyStandalone` / `standaloneLevel`, `serverRecording`, `bodyFitsGate`, `clearGoals`,
+  `revolverTurned`, `setProvider`) with their declarations.
+- 0ba15d3a0, -208: the lost default-off experiments: `vr_gl_world_dlmap_keep` (its hashes, check mode and stats line),
+  `vr_gl_opaque_noblend` (GL_SetStateEx's GL_BLEND toggle, `GL_OpaqueBlendKeep` and its six calls in vr_wounds.cpp),
+  `vr_gl_alias_lazy_blend` (r_alias.c's `hasblended` scan: the transparent state set for every opaque batch, as
+  Ironwail), `vr_xr_direct` (the eyes go straight into the images only with the Quest's foveation, form 2, form 1 still
+  the no-free-slot fallback; its Debug commands), `vr_box3d_avx2` (SSE2 always, `cpuHasAvx2` gone).
+- 6eac5354e, -43: `vr_attach_turn` (attachment points always turned with the gun), `vr_nav_share` (the shared search
+  always; its 2 compare mode and the "shared vs own" stats line gone); `vr_nav_unreach_backoff_max` a tunable (row on the
+  Tunables page, "Navmesh: Unreachable Foe Backoff").
+- 46dc9372c, -42: the decided "0: as before" tunables: `vr_flat_carry_drawn`, `vr_flat_grab_lay`, `vr_flat_shove_both`,
+  `vr_flat_hand_collide`, `vr_flat_swing_path_stop`, `vr_flat_swing`, `vr_flat_melee_aim_hit`, `vr_flat_melee_grip`,
+  `vr_flat_melee_letgo`, `vr_flat_parry`, `vr_flat_pole_off_snap` (the shaft grip always full), `vr_flat_slide_arms`,
+  `vr_flat_rope_slide_lock`, `vr_flat_shove_pass_bodies`, `vr_shells_face_deflect` (the whole speed turned past the
+  face), `vr_embed_move_at_wound`; their Tunables rows. vr_flatplay_status's parry line no longer prints vr_flat_parry.
+- 502f2442d, -81: the menu Look switches: `vr_menu_hl_fit`, `vr_menu_fold`, `vr_menu_big_hl` (the soft bar always; its
+  grow mode with `vr_menu_big_hl_scale`, `VR_MenuBigGrow` and menu_main.c's grow animation gone), `vr_menu_icons`,
+  `vr_runsetup_groups`, `vr_menu_group_tags` (the exceptions only), `vr_menu_vr_style`, `vr_menu_flat_shortcuts`,
+  `vr_menu_recolor` (the strength row stays); their rows. vr_runsetup_screen_test lost its "vr_menu_icons 0: plain row"
+  check.
+- 89d93e945: his dagger mount promoted: `vr_attach_dagger_x/y/z` -1 / 0.48 / -0.7 (were -2.79 / 0.339 / -1.47).
+- d3f95da13 and the test fixes after it: the tests that switched an old value: flatgrabhands (the laid hands only; the grunt's arm under 4 cm, its
+  measured laid range 0-3.4 against 4.5-6.3 unlaid), flatmelee (the shotgun's old fixed point leg), flatfg2h (`[letgo]`
+  only names the picture), flatswing (no reset of the gone tunable), flateject (the old ejection's two control legs);
+  menu_paths.txt regenerated; attachmenu_test (vr_menu.cpp: its positions were measured at the old global dagger
+  offset: the conversion check takes the promotion off the default, the hierarchy checks run at the old offset and put
+  the defaults back); vr_runsetup_screen_test's Arena check (All Elites is the arena's sixth row since elite2; the check
+  read past its five-name list and crashed the game).
+
+Kept, though the audit listed them: `vr_runpick_bn` (the Run Setup registry's pick for `bn`: every mutator has one and
+the code reads it through `m.pick`; its callback turns an old config's 1 into Nightmare, without it the next Start would
+begin Bloody Nightmare) and `vr_mg3_bn_start` (QC sets it); `vr_flat_swap_things`, `vr_flat_bash`, `vr_ragknock` (QC
+reads them: after the conversion). Not now (his answer): `vr_pmove_own` / `vr_pmove_bots`, `vr_move_legacy`, the QuakeC
+VM area (`vr_qcexec*`, `vr_qc_builtin_fast`, `vr_qc_native_think`, `vr_agpose_native`, `vr_qc_scan_share`), the debug
+cvars' table, the menu look numbers to tunables. His `vr_gore_dents 0`, `vr_climb 0`, `vr_flat_taa 1` stay his (defaults
+1 / 1 / 0).
+
+Tests: the whole suite (kit run_baseline.py, suite + agrunt + console + scripts, 3 lanes) before (306 cases: 293 PASS,
+13 FAIL) and after (325: the before run missed 19): no verdict changed by the cleanup. update_notice (17/6) and
+agrunt_82 (rig2anim) failed once after and passed rerun; agrunt_209 timed out in the loaded batch, passed alone (on
+test_flaky.txt); scenario_check 0/1 both; reload, reload_front, reload_worldparts failed before and passed after (load).
+Targeted: flatgrabhands 11/0, flatmelee 12/0, flatfg2h 11/0, flatswing 4/0, flateject 13/0, flatparry 43/0, flatinput
+19/0, runsetup_screen 54/0, vr_menu_path_check (vrcalibration 0 missing; menu_paths.txt current); polepose 19/2 (spear
+and lance thrust: the other hand's finger curl; every replacement equal at the old default 1, so likely not this
+change: not compared on origin/next); attach (vr_embed_test 79) 3 failures as BACKLOG section 1 has them. Open:
+attachdagger (84) fails 6, not 2: with his mount the thrown shotgun's dagger misses the grunt (hurt 0, no embed) and the
+stuck-gun checks after it follow; the mount is his, so the test's throw (vr_attach_test.qc ~497) or the mount needs his
+look. attachmenu_test 17/3: its three hierarchy checks (every gun's bayonet and dagger at the defaults, the global
+offsets, the converted nailgun mount) fail at the old dagger offset too, the bayonet's part included: not from this
+change (their numbers are cut off by the 220-character line: widen it to see them).
 ## dazzle6: the shielding humanoid's gun stays aimed at you; the gun hand's dazzle tweak per weapon class; a global relaxation of the arms' IK (branch agent/dazzle6, 2026-11-30)
 
 His words 2026-11-30 (dazzle items 2-4): the gun hand doesn't aim while the other arm covers the face; tweaking the Death
@@ -8866,3 +8968,521 @@ His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details an
   (tracking logs from clang-scan-deps, or ccache, which has no server) are listed in BUILD_SPEED.md.
 - **No-PCH build fixed** (needed by the cache: sccache can't cache /Yu): six missing declarations on next.
 - Details and the tables: BUILD_SPEED.md, "Defaults, explicit project lists, sccache".
+
+## crouchlean: a crouched lean reads as a crouched lean, upright untouched (branch agent/crouchlean, 2026-11-30)
+
+His words (2026-11-30): "Leaning while crouched seems to put the player in a very extreme angle that looks bad both in
+first person and third person, please fix that without affecting upright leaning, as that one looks good."
+
+- Cause: `solveTorso` (vr_avatar.cpp) tilts the trunk sideways about the hips by `asin(reach / spine)`, where `spine` is
+  the neck-to-pelvis line before the turn. Crouched, the pelvis sits under the neck only the crouch's short drop (the
+  trunk's length goes into its forward lean, carried by the bones' axis), so the same reach (0.8 of the head's move off
+  the box, the flat lean's full 20 units) asked for asin(>=1) = 90 degrees: the forward-leant trunk was turned onto its
+  side, the head by the hip (his screenshot). The flat lean also moved the crouched eye the full standing 20 units and
+  rolled the view the full 20 degrees.
+- Fix: (1) by how deep the crouch is (`crouch`, the solver's own depth), the tilt is held to at most
+  `vr_body_crouch_lean_most` (tunable, 30 degrees in a full crouch); the limit is 90 degrees at crouch 0, past any asin,
+  so the upright lean is the same arithmetic. Every body: the flat one, a headset's crouch-and-lean, other players'
+  copies (the same solver, MP and splitscreen). The hips take the rest of the reach. (2) Flat lean: crouched, the eye
+  moves `vr_flat_lean_crouch_dist` (12 units) and the view rolls `vr_flat_lean_crouch_angle` (14 degrees), blended by
+  the crouch's ratio as the prone ones are (`leanFullDist` / `leanFullAngle`, vr_flatmove.cpp); the ratio is exactly 0
+  upright, so upright keeps `vr_flat_lean_dist` / `_angle`. Rows in Debug > Tunables > Flatscreen > Lean.
+- Numbers (vr_flatcrouchlean_test, full lean right; trunk = pelvis to neck, sideways tilt and degrees off straight up):
+  first person, crouched: before eye 20 / roll 20, trunk 54.5 sideways (90.0 off vertical, lying on its side), chest to
+  head 48.4 (90.0); after eye 12 / roll 14, trunk 26.6 (39.2 off vertical; crouched straight is 27.3 forward), chest to
+  head 23.4 (46.6). Third person (vr_flat_tp 1, the body seen from outside): before 49.0 (59.6), after 28.9 (33.1).
+  Upright leant, before and after to 4 decimals: eye 20.0000 / 7.6393 down / roll 20.0000, trunk 44.1154 (44.2231),
+  chest to head 41.8369, neck 10.7417 beside the pelvis, pelvis 7.2407 beside the box, neck 33.4490 over the floor:
+  identical (and the third-person upright lines identical too).
+- The old look exactly, for comparison: `vr_flat_lean_crouch_dist 20; vr_flat_lean_crouch_angle 20;
+  vr_body_crouch_lean_most 90` (the test reproduces the before numbers to 4 decimals with them).
+- Test: `vr_flatcrouchlean_test [shot]` (vr_avatar_lie.cpp, the lying probe's; Debug > Tests > Crouched Lean Test;
+  a case in `flatslide_test.sh`): upright straight, upright leant, crouched straight, crouched leant; checks upright =
+  the settings, crouched trunk tilt <= upright's, crouched eye and roll <= upright's. Prints "flatcrouchlean: N passed,
+  M failed". Pictures: scratch/crouchlean_{before,after}_{fp,tp}.png (each: the four stances in order).
+- Open: none known. `vr_body_crouch_lean_most` trades the trunk's tilt for the hips' shift (lower: the hips slide
+  further out under the neck; at 30 the crouched pelvis is 4.6 units off the box's middle, upright 7.2).
+- crouchads (his note 2026-11-30: "a regression in the flatscreen crouch ADS pose ... the elbow/arms are all crooked"):
+  REPRODUCED, NOT FIXED. `vr_flatcrouchads_test [seat] [shot]` (vr_avatar_lie.cpp; Debug > Tests > Crouched Sights Arms
+  Test; a flatslide_test.sh case, failing until fixed): a two-handed gun (impulse 154) on the sights upright then crouched;
+  each arm's elbow bend, height over the shoulder, upper arm off down and wrist off the shoulder. "seat": seat 2's player as
+  seat 1 poses him (`avatar::seatOtherSkeleton`). First person (his own eyes), crouched: the LEFT (support) arm's upper arm
+  points straight up, 174 deg off down, the elbow 8.6 over the shoulder (upright 59 deg, 4.4 under); the wrist target is
+  normal (7.2 ahead, 1.0 out, 4.2 up of the shoulder, within reach). Seen from outside (vr_flat_tp 1, vr_flat_orbit) and
+  seat 2 seen from seat 1 the arms measured natural (4/0) -- but seat 2's own view crouched on the sights shows the same
+  arm across its screen. Off one at a time: `vr_body_elbow_hand 0` fixes it (upper arm 66 deg), `vr_body_crouch_pose_strength
+  0` fixes it; wrist limits, spread, tuck, self-collision, crouch elbow out/back, crouch tilt, seen-ads: no. So the elbow's
+  pole term "away from the back of the hand" (solveArm: thumbAcross * vr_body_elbow_hand) turns the support elbow up with the
+  crouched pose's support-hand roll. Clamping the pole's up component (dot with the chest's up) did nothing: the flip is in
+  the pole's projection round the shoulder-to-wrist line, not its height. Not bisected (no commit since 11-27 touches
+  solveArm's pole; the crouched support hand's roll (vr_flat_crouch_*, the stance or pin turn, reloadfix7/8) is the next
+  suspect: print handPose.up for the off hand upright vs crouched).
+## dazzlerig: the dazzle shield a Rig Studio pose, "Dazzle Shield", per kind and weapon class (branch agent/dazzlerig, 2026-11-30)
+
+His words 2026-11-30: make the dazzle pose part of the Rig Studio as just another pose, then "completely get rid of the
+dazzle studio". Stage 1 done here (the pose, the conversion proven equal, the Rig Studio's tools); stage 2 (removing the
+Dazzle Studio, its file and its tests) NOT done in this branch: see Open. Engine only, QuakeC untouched.
+- **The pose** (`agpose::Dazzle` 5, `VR_AGK_DAZZLE` in vr_agpose_shared.h: a stance number, no strike, QC never reads it):
+  one key (phase 0: the hold; the shield's share eases it in and out as before) per kind and dazzle class. The classes
+  held alike share one key (`agpose::dazzleClass`, dazzle6's gun classes; `editTarget` maps the others onto it): Rifle,
+  Pistol, Shoulder Launcher (also Sprayer, Laser Cannon, Widowmaker), Melee (also Melee2, Saw, Pole), Fists, Two Guns,
+  Two Melee. Parts (its body's space): LPos the shielding hand, LTurn its turn (rotation vector), ElbowL added to its
+  elbow's way, `DazzleExtra` (GripPos) x the forearm's twist and y the shield's extra IK stretch (0..0.5), RPos / RTurn
+  the gun hand. Each kind its own (no shippedFrom follow for this pose, as dazzle.txt was per kind); a gun category with
+  no row follows its kind's Rifle row (as every pose). The runtime layers stay procedural on top (agShieldSend: the
+  body-space anchor, the gun aimed at its target, the head clearance; the client's head clearance).
+- **dazzletweak** (vr_dazzledata.cpp) answers QC's VR_AGP_Shield from the keys (`shieldOf`): the shielding arm from the
+  key of the pose class (`shieldClass`; a class the set and the melee flag can't be held with falls back to that set's
+  own: Rifle, Melee, Two Guns, Two Melee), the gun hand from its class's (`gunClass`); turns sent back as pitch yaw roll
+  (`pyrOf`, held::anglesFromAxes). agShieldSend's dazzle stretch from the same key (`stretchNow`).
+- **His dazzle.txt converted** (`vr_dazzle_rows <cfg>` wrote the keys at 4 decimals, then `pose_defaults.py --cfg ...
+  --in-place --write`): 20 shipped rows (grunt, enforcer, knight, death knight x Fists, Rifle, Melee, Two Guns, Two
+  Melee; Pistol and Launcher follow the Rifle row; AD's two knights have none, as before). pose_defaults.py knows pose 5
+  ("Dazzle Shield") and its no-follow rule, so the ship's auto-promote (pose_promote) covers his Dazzle Shield edits.
+- **Equality** (before anything is removed; `vr_dazzle_legacy 1` = the old path, dazzle.txt, kept for this compare):
+  `vr_dazzle_compare` (every kind, pose class and none, set, melee flag, field; 2688 answers): 2688/0, worst place 0.00008
+  units, turns 0.000 deg. Drawn: the full sweep run on each path (scratch/dzr_sweeps.sh), each weapon's drawn shielding
+  elbow, wrist, hand and hand turn, the gun and its line, two weapons' shielding weapon (the sweep's new "dzr" lines, 4
+  decimals) compared by Misc/quakevr/dazzlerig_compare.py: 449 weapon poses compared (6 kinds, one weapon and two, every weapon the picker lists), 449 equal: worst 0.0013 units (the death knight's shotgun), 0.023 deg (turns and weapon lines), the rest 0.0000-0.0012; 3 skipped and 1 unmatched: each kind's own first weapon, measured while still moving ("not quite still", or timed out) in one run of either path: the sweep's own restless first item, which also moves its reference and so its pass count (old path 1003/159 vs keys 946/217 over the six kinds: the same weapons pass and fail but for those references).
+- **Rig Studio** (Pose Studio Data > Pose Keys): Dazzle Shield in every class's Pose list; picked (the window or the Pose
+  Keys tool), the subject shields its eyes (.vr_ag_dazzle_hold, holdSubject); rows named for the shield (Hand Place, Hand
+  Turn, Elbow, Forearm Twist, Extra IK Stretch, Gun Place, Gun Turn) with undo; a note when the class shares another's
+  key; **Live** (rise and fall, 3 s: the Dazzle Studio's), **Subject Aims** (the aim target on: QC holds Aim, its gun on
+  the target). Subject > **Bayonet** (As Spawned / On / Off: the Dazzle Studio's tick; keepBayonet, weapons.txt att1_ok).
+  The Pose Keys tool's handles write the Dazzle key's parts as any key's (body-space moves): not tested here.
+- **Open (stage 2, for a follow-up)**: remove vr_dazzlestudio.cpp/.hpp, its menu entries and vr_dazzlestudio_* cvars,
+  dazzle.txt, dazzle_studiotest.txt, vr_dazzle_file/_load/_save, the legacy table and `vr_dazzle_legacy` / `vr_dazzle_rows`
+  / `vr_dazzle_compare`; move the sweep (vr_dazzlestudio_sweep.inc: aim error, forearm spread, head clips, class
+  isolation via `nudge`) into a headless Rig Studio test (its subject from QC VR_DazzleStudio_Spawn and the weapon lists
+  from VR_DazzleStudio_WeaponName, both QC and frozen, so they stay) with a Debug > Tests entry; port the studio test's key
+  checks (a hand offset moves the hand sent by exactly it, gun, elbow, stretch sent) onto agpose::set; the dazzlestudio
+  scene -> a Rig Studio one and the three checklist lines' {test:dazzlestudio}. Until then the Dazzle Studio still opens
+  but edits dazzle.txt, which the game no longer reads (only with vr_dazzle_legacy 1). Keyframes: the hold key only (raise
+  and lower are the shield's share ease, as before).
+## armseams: seamless bare forearms, wrists and gloves' cuffs (branch agent/armseams, 2026-11-29)
+
+His screenshots (kit review/armseams) showed three seams: one where the wrist meets the hand (colour, lighting, a jagged
+line), one mid-forearm "where the bracers would be" (the texture's relief stops, a jagged line), and, with gloves, the
+leather's pattern changing at the wrist. With vr_body_bracers 0 the game draws vrbody*_bare: one lofted arm mesh per
+side, its skin block's rows running from the shoulder (0) to the wrist (9/9). The arm ends in a lip that runs HAND_LIP
+(1.1 hand units, about 14 mm) past the wrist, over the separate jointed hand, 0.15 mm off its skin (make_vrbody.py).
+What caused each seam:
+- **Forearm seam**: the body's normal map (vrbody_00_00_norm.png / _04_, shared by both bodies) was baked from the
+  bracers' body only. That body's arm skin ends at the 0.15 m ring (row 7.43/9, inside the bracer), so every texel past
+  it was uncovered and baked flat. The bare forearm's relief stopped dead there (relief 13.9 -> 0.0 across rings
+  7.3 -> 7.8), and the height step under parallax mapping drew the jagged line. The colour paint itself runs on to the
+  wrist.
+- **Wrist seam**: two different models meet there. The arm's lip has its own texture, tinted by one ratio to the
+  hand's mean colour, and its relief was flat. The hand under it has its own Quake-palette skin and its own baked relief.
+  The lip's open edge showed as an edge in texture detail and relief. The two meshes skin differently as the wrist
+  bends, so the hand pokes out through the lip here and there, and those patches of the other texture made the jagged
+  line. The lighting was already shared (bareShade).
+- **Glove seam**: the cuff on the arm uses the shader's plain leather on the body's texel grid (0.55 grain cells a
+  texel, grain 3x stronger, no painted layer). The hand uses the painted leather (make_glove_paint.py; 1.1 cells a
+  texel, weak grain). So from the wrist on, the grain was half as dense, a different grain, and had no creases.
+Fixes:
+- normalmaps.py `with_bare_forearms`: the body bake adds vrbody_bare's triangles that lie wholly past the 0.15 m ring,
+  so the relief runs on to the wrist (rings 7.5-8.9 are now 15-18.6, like the forearm above; the jump across the old
+  cut went from 13.9 to 2.5). Rebaked vrbody_00_00_norm.png and vrbody_04_00_norm.png (`bake_normals.py body`). Only
+  texels at the forearm's end and near the old cut changed.
+- The wrist's shared look (QVR_ALIAS_FS_SKINTINT, view::skinTint): over the overlap, both models draw the same flat
+  colour, the hand's clean skin round its wrist (`wristSkin`, generated), with no painted detail and no relief.
+  `seamFlat` scales down the skin's normal map, the glove's relief and its painted layer. The arm fades into this look
+  from the 0.19 m ring (8/9) to the wrist ring (the old tint's range). The hand fades out of it along its palm loft's
+  rows from 1.2 to 2.6 hand units past the wrist (`handSeamS/In/Out`: make_vrbody.py HAND_SEAM_*, measured from the
+  hand's mesh). Whichever surface shows inside the overlap looks the same, so the lip's edge has nothing to show. Skin
+  tone, wounds and blood apply afterwards, to both alike. The hand's instance packs its rows into SkinTint.w and
+  SkinTintRange.w (see the comments in vr_view.cpp and the shader). The plain-form switch now also counts a hand's
+  negative SkinTint.w.
+- Gloves: in the same band the hand's painted leather fades to plain leather, like the cuff. The cuff's grain is now the
+  hand's (painted or not, following vr_glove_paint) at the hand's density (x0.84 round and x1.08 along the arm's grid).
+- make_vrbody.py: `--inc-only` writes vr_bodybare.inc alone, without the meshes. The old `tint` ratio is still written
+  but the engine no longer uses it (bareTint removed).
+Unchanged: bracers on (vr_body_bracers 1), the meshes, weights and fitting, arm length and hand scale, MP avatars.
+Tests: build with 0 warnings; scratch/armseams_normcmp.py (relief per row, before and after). Review pictures:
+scratch/armseams_review.png (4 looks: bare, full gloves, dark tone, fingerless with a light tone; each seen first person,
+from below the head, from the side and from the inside) and scratch/armseams_after_bare_gloves.png. They are low-res
+(low-impact runs while his game was open). There is no in-game probe of the wrist's colour step; the shared look makes it
+zero by construction.
+Open: the cuff has no painted creases. The hand's crease pattern now fades out about 1 cm past the lip instead of
+stopping at a line. Painting the cuff's rows of the body's skin in make_glove_paint.py's style would carry the creases
+on up the cuff.
+## menuquick: main menu renames, VR Calibration and Console flat-hidden, corner names, a wider lit scrollbar (branch agent/menuquick, 2026-11-30)
+
+His words 2026-11-30 (items 1, 2, 7, 9, 10 of his menu list; the Options merge, search panel, keyboard and console are
+later workers').
+- **Main menu** (`Quake/vr/iw/menu_main.c`): "VR Tutorial" -> "Play Tutorial", "VR Hub" -> "Go to Hub", "Advanced VR" ->
+  "Advanced Options", both modes. VR Calibration only with VR on (`M_Main_Shown`: `VR_IsActive`; a cursor left on it goes
+  to Play Tutorial). The big lettering gained New Game's G (`Misc/quakevr/make_bigfont.py`, `vr_bigfont_glyphs.inc`
+  regenerated from Quake 1.06's pak): every new label is drawn in the font. The confirm dialogs and the
+  "VR Hub: ..." console line keep the hub's name (the place is still the VR Hub; hub_start_test greps that line).
+- **Advanced Options everywhere:** the page "Advanced VR Options" is now "Advanced Options" (its title, breadcrumbs,
+  Search paths, server rule pages, help texts, docs, two scenario hints; `menu_paths.txt` renamed in place plus the
+  new rows: a lane's dump lacks the AD/studio pages, so it was merged, not replaced). Search's saved recents under the
+  old name (and the older "VR Settings > Advanced VR Options") are read as the new one.
+- **Corner buttons** (`vr_menuui.cpp` toolLabels): each named as the menu row that opens the same, his words:
+  "Advanced Options", "Play Custom Map" (was Levels), "Download Maps" (was Map Library), "Relighting" (Graphics' row).
+  The column's width already follows the widest label (now "Advanced Options"). The pages keep their titles (Levels,
+  Map Library): only the buttons were renamed.
+- **Console button flat-hidden:** `toolHidden` leaves it out without VR (`!vrActive()`), as New Panel outside the
+  headset; `toolSlot` counts every hidden button, the sticks' column and row skip them, `vr_mock_laser/mouse console`
+  finds none. The ~ key is untouched. Help texts of `vr_menu_flat_shortcuts` updated.
+- **Scrollbar** (`VR_MenuDrawTextBox`, width 0: every menu-style list thumb, the VR pages', drop-downs', Ironwail's
+  lists'): 8 wide (was 4), same centre; kept inside its track (Quake's box reached 4 menu px above the list's top,
+  which the layout puts 2 below the status box: the thumb poked into the status box whenever a list under it was
+  scrolled to the top); hovered (mouse/laser in the bar's column over the track) brighter with the track shown,
+  dragged brightest. `VR_MenuScrollbarState(state, trackTop, trackBottom)` before the draw says so (vr_menu.cpp page and
+  drop-down, menu.c `M_List_DrawScrollbar` + maps/mods grab).
+- **Test:** `vr_menu_quick_test` (Debug > Tools, "Main Menu, Corner and Scrollbar Test"), wrapper
+  `Misc/quakevr/menu_quick_test.sh` (headset and `-flatscreenmode`, each ends on its verdict): 17/0 in both. Also run:
+  menu path check (calibration map 6 found 0 missing; menu_paths.txt current), vr_serverrules_selftest 10/0,
+  menu_flat_panel_test 31/0, update_notice_test all passed.
+- Open: `Misc/quakevr/maps/vrtutorial_gen.py` still says "main menu's VR Hub" in a tutorial sign (a map rebuild; left
+  for a map worker). Pictures: scratch/menuquick_vr_main_page.png, scratch/menuquick_flat_main_page.png.
+## consolemod: the drop-down console in the menus' look, resizable, with a bar of buttons (branch agent/consolemod, 2026-11-30)
+
+His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus the height in gl_screen.c).
+- **Look**: the menus' colours (vr_menupaint.hpp's, copied as `con_rgb_*`): a warm dark panel over Quake's conback
+  (`con_theme 1`; 0 Quake's picture alone), the same restyled font (the console font is already the Menu surface's).
+  The log's rows are `8 + con_linespacing` apart (default 1); a 6-pixel gap; the line being typed in its own rounded
+  box with the menus' selected-row edge and an orange `]`; a selection in the accent colour the row's full height.
+- **Status bar** at the bottom (15 canvas pixels): buttons Clear, Time (lit while on), A- / A+ (`scr_conscale` by 0.25,
+  1..guiwidth/320; `scr_conwidth` cleared), Ln- / Ln+ (`con_linespacing` 0..8), Reset (`con_height`,
+  `con_linespacing`, `scr_conscale` to their defaults; timestamps left as they are). Hovering one shows what it does
+  at the bar's right (else the version). Each is `con_view <clear|timestamps|font-|font+|line-|line+|reset>`.
+- **Resize**: the orange bottom edge (and the bar round the buttons, a grip in its middle) dragged with the mouse sets
+  `con_height` (0.2..1, archived; was half the screen), at once while dragging (gl_screen.c `Con_Resizing`).
+- **Scroll bar** right of the log (dragged or clicked: the thumb's middle goes there); scrolling stops at the oldest
+  printed line (`con_used`) instead of going on into the blank buffer. Scrolled back, the bottom row says
+  "N lines below (Ctrl+End: back down)" (was a row of `^`).
+- **Timestamps** (`con_timestamps`): each line's time kept (`con_stamps`), shown hh:mm:ss right-aligned on a message's
+  first row when it differs from the line above (the top row always), over a dark box where the text reaches under it
+  (iTerm's way: no reflow when toggled).
+- **Re-wrap**: Con_CheckResize used to cut every line at a narrower width (A+ then A- lost the right of the log); now
+  each line remembers how it began (`con_wrapped`: a word wrapped, or cut mid-word) and a resize joins a message's rows
+  and wraps it again the way Con_Print does. The clickable links (Con_LinkPrintf) are dropped by a resize (their
+  places are not followed).
+- **VR**: drawn on the canvas as before, so the headset shows the same; the laser does not drive the drop-down console
+  (its buttons and edge are the desktop mouse's; the commands work everywhere).
+- **Test**: `con_view test` (layout, every part's hit test, each action, the drag's limits, the scroll bar's ends, the
+  re-wrap at 320 wide and back): 31/0 in VR and flatscreen (`-flatscreenmode`), ends on its verdict line.
+- **Open**: a Debug menu entry for `con_view test` (left out: menu pages are other workers' this round); the laser on
+  the drop-down console in VR (vr_menuui.cpp's pointer drives only the menus).
+## grabrepose: flat H's laid hands re-find their place on what they hold as it moves and turns, eased (branch agent/grabrepose, 2026-11-30)
+
+His words (2026-11-30): "as I drag or move objects around and they rotate or move as they're being grabbed, it feels like my
+hands also rotate and move a little bit too much with them. So I think they should smoothly and periodically find another pose
+which is the best for that particular object as it's being dragged, and try to keep the palms away from the player."
+- **Why they turned with it**: layOnSurface (flatgrabhands) started from the hold's turn (h.turn, fixed in the thing's frame:
+  it turns with the crate or limb, up to vr_ragdoll_hand_turn), so a tipping crate or a rolling limb took the wrist round.
+- **Now** (`reposeOnSurface`, vr_view_hands.cpp, beside layOnSurface; `vr_flat_grab_repose` 1, 0 = flatgrabhands' as before):
+  the hand's turn is built every frame from the hold pose's own turn (the controller's): the least turn putting the palm on the
+  surface, then rolled about the normal so the fingers go the way the arm reaches from the shoulder (avatar::restShoulders;
+  plus half the hold pose's finger way, so reaching straight into a face keeps the roll still), a limb's grip channel then along
+  it as before. The contact is kept in the thing's frame and weighed again every `vr_flat_grab_repose_time` (0.25 s) or as soon
+  as the thing turns `vr_flat_grab_repose_angle` (15 deg) seen from the player: rays at the hold's point from round it
+  (`layContacts`: world axes and diagonals, a limb's round its length, the eyes' and hand's ways), each place costed by the
+  wrist's bend (fingers off the shoulder-to-hand way, per 90 deg), the palm facing the eyes (x1.5), the distance moved and to
+  the hold-pose hand; a place must save `layMargin` 0.12 (no flip-flop) and not turn the palm to the player (`layPalmLeast`).
+  A move eases over `vr_flat_grab_repose_ease` (0.2 s) or its length at 0.5 m/s, smoothstep, the point kept on the surface by a
+  ray along the eased normal (a thin limb: its nearest point); the turn eases in the thing's frame (0.08 s) and never faster
+  than 360 deg/s on it. The server's hold point is unchanged (the drawn hand may sit up to 40 cm off it on the surface).
+- **Probe**: `vr_flat_grab_repose_probe` (Debug > Profiling and Memory: "Flat Grab Hands: Re-pose Probe"; "... Re-pose Now" =
+  `vr_flat_grab_repose_probe move`, a test aid: each laid hand moves to the best place 3+ cm off, if not 0.3 worse).
+- **Test** `grabrepose_test.sh <tree>`: crate, barrel, a dead grunt's upper arm each dragged on a path (turn right, back off,
+  turn left past the start, walk on; two forced moves), as before and re-posed: 42/0. Wrist bend at most (deg) before ->
+  after: crate 147/109 -> 101/79, barrel 152/114 -> 94/91, grunt arm 160/79 -> 35/76 (varies with the landing); palm away
+  means held (0.44-0.71); gap 0.30 cm throughout; a frame's move/turn on the thing at most 1.65 cm / 5 deg (as before up to
+  0.7 cm / 2.6 deg on props, 27 cm on the arm: the old turn with the limb). Frames with the hand held short of its place
+  (at the hold's farthest) are left out of the jump. Screenshots: scratch/grabrepose_before.png, scratch/grabrepose_after.png.
+- Open: on this path no unforced move happens (a big crate's other faces lie past 40 cm of the hold, and the drag keeps the
+  held side towards you): the re-pose matters when the thing tumbles or rolls. The weights are constexpr (layWristWeight...),
+  the four timings tunables. VR hands untouched.
+## armseams2: the glove's leather all the way up the cuff; no edge by the thumb on bare wrists (branch agent/armseams2, 2026-11-30)
+
+His words 2026-11-30 (screenshots kit review/armseams/his2_*.png): the gloves' crocodile-like relief stopped at the
+wrist (the wrist part plain); bare hands: "near the wrist ... close to where the thumb attaches ... a small edge".
+- **Gloves: the cuff painted with the hand's own leather.** make_glove_paint.py now also writes
+  `progs/vrbody_cuff_glove.png` / `_glove_height.png` (256 x 103: the body skin's own grid over the cuff's rows only,
+  u 0..0.5, v from the cuff's first row to the skin block's edge). Each texel is painted from its place on the bare arm
+  (athletic build; the lip is the same for every build) taken into the hand's rig space (the forearm's ring axes, as
+  make_vrbody.py hand_ring fits the lip), with the very functions that paint the hand's palm (grain, palm_marks): where
+  the lip lies over the hand both show the same leather, crease for crease (scratch/armseams2_cuffcmp.py: cuff texel
+  against the hand's nearest, |height| 1.2 of 255 against 5.3 for unrelated leather, |rgb| 5.6 against 10.3), and it
+  runs on unbroken to the cuff's hem. No scratches on the hand's wrist (under the lip and 0.4 past it) or the cuff.
+  Engine: vr_render.cpp loads the cuff layer (GloveLayers.cuff, freed and re-read with the hand's at each map and on
+  vr_gloves_reload; its relief's normals at the body skin's 1.5 texels a mm), binds it for the body (VR_AliasGlovePaint),
+  and Glove.w's 4s for a cuff are now 1 grain only, 2 painted, 3 painted with relief (render::cuffPaintFlags). The shader
+  maps the cuff's rows onto the layer (gloveUV/gloveDx/gloveDy, used by the paint and GloveBump), and the wrist's shared
+  look (seamFlat) no longer flattens the leather's paint, wear or relief (only the bare skin's look): both sides carry
+  the same pattern. Every glove style (full, fingerless; retro blocks read on the layer's texels); vr_glove_paint 0 keeps
+  the plain grain on both.
+- **Bare wrist by the thumb: two causes, both fixed.** (1) Texture: the hand faded out of the shared wrist look along
+  its palm loft's rows only (u < 0.68), but the thumb's island has its own rows; its base ring is behind the wrist and
+  folded onto the wrist's line (QVR_ALIAS_VS_HANDFOLD), so the thumb's cone comes out of the palm just past the lip with
+  its full painted detail and relief next to the palm's flat look: a jagged edge. The hand now fades by its rest pose's
+  x (in_stump.xyz carries the hand's bind position when it has no stump; SkinTint.w -(1 + the fade's length),
+  SkinTintRange.w its start; make_vrbody.py writes handSeamX0/X1 = the wrist + HAND_LIP + HAND_SEAM_IN/OUT), every
+  island alike. (2) Geometry: the lip was fitted (hand_slice) to the unfolded hand, but the hand is drawn folded, which
+  narrows the thumb's base: at the lip's end the lip stood up to 0.09 hand units (~1.2 mm) proud of the hand round the
+  thumb side (scratch/armseams2_fold.py: 2.60 against 2.51 at 30 degrees from the thumb). hand_slice now folds the hand
+  as the engine does (HAND_FOLD_BEHIND 0.2); the four vrbody*_bare.md5mesh rewritten (only the lip's thumb-side
+  vertices move; anims, .mdl, skins and the wrist's semi-axes unchanged; scratch/armseams2_bare_meshes.py writes just
+  those, recorded in generated.json as make_vrbody.py's).
+- Left as it is (open): the hand's own low-poly facets (its palm loft has rings 2.0 and 2.7 hand units apart) shade
+  with visible creases, at the wrist too, in close views (vr_normalmaps 0 the same: geometry, not the relief); the
+  folded thumb's cone meets the palm at an angle just past the lip, a crease in the hand's own shape. A partial fold of
+  the thumb's base (its offset halved instead of zeroed) would soften it, at the cost of re-checking the wrist bends
+  for poke-through: not done.
+Review: scratch/armseams2_gloves.png and armseams2_bare.png (each: the head's view, from above the right wrist, from
+inside the right arm; vr_retrolight 0 so its texel dither does not hide the seams), armseams2_glovezoom.png.
+
+## crouchads: crouched on the sights, the support arm hangs down again, upright untouched (branch agent/crouchads, 2026-11-30)
+
+His words (2026-11-30): "a regression in the flatscreen crouch ADS pose ... the elbow/arms are all crooked and in unnatural
+positions." Found by crouchlean (its section, "crouchads"): first person crouched on the sights, the left (support) upper
+arm pointed straight up, 174 deg off down, the elbow 8.6 units over the shoulder.
+- Cause: not the hand. The off hand's up is the same upright and crouched (-0.88 0.44 0.18). solveArm builds the elbow's
+  pole (down, out, back; the tuck, the spread, the wrist's ease) in the chest's axes, and crouched the trunk leans 46 deg
+  forward (solveTorso's `axis`: vr_body_crouch_tilt and the squat's floor; upright 11 deg, the look's share and the
+  stance lean). The chest's down then points down and back and its back up: both nearly along an arm reaching forward and
+  up to the sights. Projected across that arm (twoBone), the body's pole left only a little up and out, and the hand's
+  term (vr_body_elbow_hand) turned what was left over the shoulder. Hence "elbow_hand 0 fixes it" (66 deg) and "crouch
+  pose strength 0 fixes it" (a shallower lean). Seen from outside the sights pose (seenAds) replaces the pole: natural,
+  and unchanged by this.
+- Fix (vr_avatar.cpp): solveTorso keeps the turn that takes the crouched trunk's lean back out (`Body::unlean`: about
+  the hips' sideways tilt, as deep as the crouch, `depthUnder(top)`), and solveArm's elbow axes are the chest's with it
+  taken out; the clavicle still follows the chest. Crouched, the elbow's axes are the upright chest's exactly (0.09 0.15
+  0.98 both ways): the upright arm, lower. Every body (the shared solver): the flat one, a headset's crouch, seats,
+  other players' copies. Lying and sliding have no lean (`lean` times 1 - lying): untouched.
+- Numbers (vr_flatcrouchads_test, first person; bend / elbow over the shoulder / upper arm off down): crouched left before
+  118.4 / +8.56 / 174.2, after 118.4 / -3.39 / 66.8 (upright 106.8 / -4.40 / 59.2); crouched right 136.8 / +0.19 / 91.3
+  before, 136.8 / +0.13 / 90.9 after. Upright before and after: 106.78 / -4.40 / 59.24 and 141.01 / -2.26 / 74.75,
+  identical (the poles to 2 decimals too). Third person (vr_flat_tp 1): every line identical, the pictures 0 pixels apart.
+  Seat 2 (coop, seat_join 0; `vr_flatcrouchads_test seat`): 4/0, and seat 2's own tile crouched no longer has the arm
+  across it.
+- Tests: vr_flatcrouchads_test 4/0 (was 2/2), seat 4/0, vr_flat_tp 1 4/0; flatslide_test.sh 24/4 (the known 4: the lean
+  head shot, the three keys); flatgrablimb 10/0 (one run 9/1, its known chest-case part pick).
+- Pictures: scratch/crouchads_fp_before_after.png (top before, bottom after; each upright then crouched),
+  crouchads_{before,after}_tp.png, crouchads_seat_before_after.png.
+- Open: a headset player crouched with the hands up at the face now gets the upright elbow axes too (elbows down, not
+  back and up); no VR test measures crouched arms.
+## menumerge: one Options (VR Settings and Ironwail's Options merged); every row tagged VR only, flat only or both (branch agent/menumerge, 2026-11-29)
+
+- **What**: his items 3 and 4 (2026-11-30). The main menu's Options (and `menu_options`, the corner's Options button,
+  Back from Ironwail's screens) opens the VR menu's root page, now titled "Options"; the main menu's VR Settings row is
+  gone. Ironwail's options are rows of it, each on its topic's page: Keyboard, Mouse and Controller (new, flat only),
+  Display and Graphics' Desktop Screen and Quake Renderer parts, HUD, Haptics and Sound's Desktop Screen HUD and Menus
+  part and two Sound rows, Mods/Console/Reset under More and Reset. Display, Key Setup, Controller, Controller Bindings
+  and Mods stay Ironwail's screens, opened from their rows. Page titles "VR Settings - X" are "Options - X"; paths
+  "VR Settings > X" are "Options > X" (menu_paths.txt, board maps, installer settings manifest, docs, help texts, cvar
+  comments). Research, the tree and why: docs/vr-port/MENUS.md.
+- **How**: `Item::Classic` (vr_menu.cpp `classic("OPT_...")`): menu.c draws its value (`M_Options_Value`: its
+  `M_Options_DrawItem` with the drawing caught), adjusts it (`M_Options_Adjust`), opens its screen (`M_Options_Enter`),
+  greys it as its own list did (`M_Options_Enabled`: seat 2-4 machine rows, no gamepad). Mode tags: row tag, else cvar
+  lists, else a link's page's, else the page's (`pageModeTags`, inherited up the tree), stamped on every built row
+  (`stampMode`). The other mode's rows are dimmed (VR only: dimmed without a headset session; flat only: dimmed in the
+  headset; was flatscreen play only), their help says why. Counts at Developer detail: 10,224 rows, 329 VR only, 232
+  flat only, 9,663 both, 0 untagged.
+- **Tests**: `bash Misc/quakevr/menu_mode_check.sh` 2/0 VR and flat (new); menu_quick 17/0 VR and flat (checks no VR
+  Settings row); settings_page_test 23/0; menu_flat_panel_test 31/0; seat_menupad_test 15/0; seat_menu_test 52/0;
+  bindpanel_test 37/0; `vr_menu_path_check` vrcalibration 0 missing, vrtesthall 0 missing, menu_paths.txt current.
+- **Open**: Back from Ironwail's screens goes to Options' root, not the page the row was on. The Ironwail gamepad rows
+  stay on its Controller screen (not rows: device-dependent). The VR Settings enum row in menu_main.c is kept, never
+  shown. Hide-instead-of-grey is the search panel worker's (item 5).
+
+## menulayout: sidebar at the left edge with OBS and Recording, zoom buttons over the version box, bindings in a box, build in the version box, logo at the right edge, Options cog (branch agent/menulayout, 2026-11-30)
+
+His words 2026-11-30 (kit fb1127n/brief_menulayout.md, his mockup review/menulayout/his_mockup.webp), plus "The shortcut
+button on the sidebar should have a cog icon now". VR menu style only (the headset's panel and the flat screen's VR-style
+panel); Quake's own flat menus (vr_menu_flat_vr_style 0: the row of icons, its Recording box) are unchanged.
+- **Sidebar** (`vr_menuui.cpp` toolbarLayout): always at the panel's left edge (was right-aligned at x -136, next to the
+  menu); labels where they end clear of the menu's text, else icons only, as before. `ToolbarLayout::columnRight` stays
+  only as VR_MenuBounds' limit for Ironwail's lists.
+- **OBS and Recording are sidebar buttons** (`ToolObs`, `ToolRecording` after New Panel, their own group): the tool loop
+  gives them layout, hit test, stick focus, mock names (`vr_mock_laser/mouse obs|recording`). OBS: a ring-with-three-dots
+  icon, label "OBS: Idle", "OBS: 00:12:34" while recording (no "Recording" word), "OBS: Paused/Starting/Stopping/No
+  server/Password?/Wrong pass" (15 letters at most, `vr_obs.cpp` Banner::text; shortText gone), its light at the right
+  end: muted grey, bright red blinking (0.6 s of each second) while recording, dim red paused. Shown only while OBS
+  answers, as the row was (the buttons under it move down a slot then). Recording: "Recording" (was "Recording
+  Settings"), the camera icon. The bottom left corner keeps the spectator camera's switch (headset) and RenderDoc's button.
+- **Zoom buttons** (- + RESET): bottom right, right-aligned with the version box, as far above it (or the update notice)
+  as the box is from the canvas's edges (`menuui::zoomCorner`, vr_menubrand.cpp); full size (20 tall) whatever the
+  column's fit. `versionLabelClearance` now includes them, so VR pages end above them where they reach under.
+- **Bindings panel** (flat main menu): in a box like the version box's, from the panel's left/bottom edges (4 px), its
+  rows 6 inside (`BindPanelMenu::boxPad`; the old 20 px left margin and the build label's 24 px gone).
+- **Build string**: the version box's last row (5 px letters, faint, right-aligned, 4 px under the Ko-fi link); the box
+  is as wide as it needs. The bottom-left `drawBuildInfo` and `ToolbarLayout::labelReserve` are gone. With vr_menu_version
+  0 there is no build line (the console has it).
+- **Logo**: at the right edge (8 px in), vertically centred on the canvas, kept between the status box and the zoom
+  buttons and clear of the menu (contentRightBelow); smaller where needed; the old under-the-column place is the
+  fallback. `menu_vr pos` says "at the right edge".
+- **Options cog**: the sidebar's Options button draws a cog (was the headset).
+- **Test**: `vr_menu_layout_test` (Debug > Tools, "Menu Layout Test"), wrapper `Misc/quakevr/menu_layout_test.sh` (VR and
+  `-flatscreenmode`, ends on its verdict): VR 22/0, flat 23/0; flat also at 3440x1440, 1920x1080, 800x600, 640x400,
+  1280x400 (a scratch copy of run.ps1 taking the window size): 23/0 each (before the OBS-mock check was added; now
+  VR 23/0, flat 24/0: Options runs with `vr_obs_mock 1`, the OBS button shown, "OBS: Idle"). Also run: obs_test.py
+  `--no-timing` (new flag: parts 1-3; labels updated) 12/12 (the sidebar button pressed by the laser toggles);
+  bindpanel_test 37/0 (its "two columns" check now accepts one: the room is taller, one column gives larger letters);
+  menu_flat_panel_test 31/0; menu_quick 17/0 both; update_notice_test all passed; menu_grab_test no FAIL; menu_wheel 5/0;
+  seat_menu_test 52/0; `vr_menu_path_check` vrcalibration 6 found 0 missing.
+- Open: the zoom buttons are not left out where an Ironwail menu reaches under them (VR pages keep clear through
+  versionLabelClearance); the OBS button appearing (OBS starting) moves the buttons under it down a slot.
+- Pictures: scratch/menulayout_flat219_1.png (21:9 Options), scratch/menulayout_flat169.png (960x540 main),
+  scratch/menulayout_vr_0.png (headset main), scratch/menulayout_obscrop.png (OBS recording 00:13:11, flat),
+  scratch/menulayout_split_coop.png (splitscreen tile).
+## dazzlerig2: the Dazzle Studio removed; its test and sweep are headless Rig Studio tests (branch agent/dazzlerig2, 2026-11-30)
+
+Stage 2 of "dazzlerig" (his words: "perform the migration and completely get rid of the dazzle studio"). The flashlight
+dazzle's shield is edited only as the Rig Studio's Dazzle Shield pose (Pose Studio Data, pose 5; see "dazzlerig").
+- **The last compare** before the legacy path went: `vr_dazzle_compare` 2688/0 (worst 0.00008 units, turns 0.000 deg).
+- **Removed**: vr_dazzlestudio.cpp/.hpp and vr_dazzlestudio_sweep.inc (2335 lines), the Debug > Tools and Tunables >
+  Flashlight Dazzle "Dazzle Studio" rows and its two Debug > Tests rows, the cvars vr_dazzlestudio_kind/_dual/_live/
+  _turn/_ahead/_weapon/_weapon2/_bayonet/_aim, vr_dazzle_legacy, vr_dazzle_file; quakevr/data/dazzle.txt and the
+  ignored dazzle_studiotest.txt; vr_dazzle_load/_save/_rows/_compare and dazzledata's table, file and legacy answers
+  (vr_dazzledata.cpp 707 -> 143 lines: the hints, the key reads shieldOf/shieldClass/gunClass, PF_dazzletweak). The
+  dazzlestudio scene. QuakeC untouched: VR_DazzleStudio_Spawn / _WeaponName / _Bayonet / _Held stay as the tests'
+  spawners (and their comments still name the old studio).
+- **vr_rigstudio_test_dazzle** (vr_dazzletest.cpp; Debug > Tests > Rig Studio: Dazzle Shield Keys Test): the studio
+  test's checks on agpose::set, headless (no window; a level loaded, flat screen or headset). A frozen shotgun grunt
+  ahead (QC VR_DazzleStudio_Spawn), the grunt's Dazzle Shield keys zero; Hand Place moves the hand sent by exactly it,
+  Gun Place the gun hand, Elbow the elbow, Forearm Twist the elbow alone; the keys as dazzletweak reads them (each class
+  its own, the sprayer the launcher's key, the saw the melee weapon's, a set's fallback class; kept in vr_agrunt_poses);
+  zero again: the pose exactly as before; Hand Turn / Gun Turn turn the hands; its kind's IK stretch and the Extra IK
+  Stretch sent (clamped); two revolvers their Two Guns key alone; weapon changes (two nail pistols, a pair, a super
+  shotgun with a bayonet, fists, its own) leave the keys alone; after: subject gone, vr_agrunt_freeze and the keys as
+  they were. Verdict "rigstudio_dazzle: N passed, M failed": 38/0 (mock headset). Key turns are kept to 0.1 degree a
+  component by agpose::set, so their read-back allows 0.2 degree.
+- **vr_rigstudio_test_dazzlesweep** (Debug > Tests > Rig Studio: Every Weapon's Dazzle Shield): the studio's sweep,
+  same options (zero, shots, clips, kind, set, most, stretch, noaim; `nudge <agpose class number>` now), same lines
+  (dazzle4, dazzle5, dazzle6 gun, dzr). Changes: the spread reference is per Dazzle Shield key (the first weapon of the
+  same key in its kind and set; before, one reference per set compared different classes' own keys, so the grunt's
+  dual melee weapons failed against two revolvers), a "dazzle4 key:" line names it; the class isolation runs inside it
+  (the grunt: shotgun, sword, sword with its Melee key's Hand Place +3 -> its hand up 3, revolver, revolver with its
+  Pistol key's Gun Place +3 -> its gun up at least half of it (aimed and reached by the IK: 1.9 measured), shotgun
+  again exactly as before). Port check: the grunt's sweep (flat) on the old studio and on the port, dzr lines compared
+  by dazzlerig_compare.py: 74/0, 0.0000 units, 0.000 deg. Full sweep (mock headset): 1166/4 (6 kinds, 1170 checks, under 40 min in the low-impact mode): the 4 are spread, pose quality: the knight's two heavy guns (grenade launcher, plasma gun, crossbow) 1.5-1.7 off two revolvers under its one Two Guns key, and the death knight's laser cannon 2.65/2.96 off its launcher key's first weapon; every aim within 2.26 deg; every isolation probe passes. After the merge with origin/next: the grunt's sweep 200/0, rigstudio_dazzle 38/0, rigstudio posekeys 14/0 (flat). vr_agrunt_test 232 (flashblind) fails 2 (the enforcer's hand 14.6 from its eyes, the dual wielder's left hand 7.6) exactly as on origin/next: not this branch's.
+- **Scene** rigstudio_dazzle (the Rig Studio on a shotgun grunt, Pose Studio Data on the Dazzle Shield); the dazzle
+  checklist lines retagged to it (studio lines) or to agrunt_flashblind (play lines); the Death Knight gun-class line
+  reworded for the Rig Studio. Debug > Tools > Rig Studio: Dazzle Shield and Tunables > Flashlight Dazzle open it
+  (vr_rigstudio monster_vr_grunt 4; vr_rigstudio_panel posedata 1; vr_rigstudio_posekey kind 0 class 1 pose 5).
+- **Open**: none for the migration. The sweep's failures listed above are pose quality, not the port.
+
+## rigqol: Rig Studio posing helpers; overlays follow the Pose Keys pose; the Class picker equips (branch agent/rigqol, 2026-11-30)
+
+His picks 4, 5, 6, 8, 9, 10 and the Blender-style items, plus two of his 11-30 asks. C++ only (QuakeC untouched). All in
+RIGSTUDIO.md "Posing helpers"; code vr_rigstudio_qol.cpp (hooks in vr_rigstudio.cpp, _view.cpp, _ui.cpp, vr_animsmooth.cpp
+studioDrawn, vr_flatsight.cpp fov, agpose::shippedValue).
+- Overlays: Pose Keys draws st.F from the drawn skeleton (rig2::drawnBone for authored rigs; vr_animsmooth rows +
+  agarms::drawnArmBone otherwise). Measured: the overlay's joint nearest each drawn elbow 0.02 units (was 11.72).
+- Class picker: qolPickClass -> equip(): weaponsFor (a list per class, most common first, checked with toolgun fits/pairs
+  and agholds poseClass/hands). Kind picker too (was disabled under Follow the Subject).
+- Problems thresholds (units/deg): reach 0.5, in the body 0.5, wrist 5, grip 2, aim 3, head 3.5 (the barrel ahead of the
+  grip within a 6-unit head of hitreact::drawnHead). Scan of Rifle over the six kinds: 72 keys, 34 with an issue (most
+  the enforcer's off hand off its grip 12 units, AD knight / death knight hands 1-4 units short).
+- Tests: vr_rigstudio_test_qol 27/0 (flat), vr_rigstudio_test_posekeys 14/0.
+- Open: Auto-Fix leaves turns and the off hand's grip alone; the Compare grid's spawn spots are along the stage's side
+  (a narrow room may put one in a wall: it is frozen, still drawn); the ortho view is a telephoto (fov 10), not a true
+  orthographic projection; turn nudges are R's typed numbers (no Alt-key turn nudge).
+## Options audit (branch agent/optaudit, 2026-11-30)
+
+An audit only, no code changed: docs/vr-port/OPTIONS_AUDIT.md answers his questions 3 to 10 on the merged Options (Always
+Run's choices, Angle Limits, which Weapons, Item Collection, Body, Ghost Hands, HUD and Display rows act on the flat screen,
+gamepad rumble against Vibration Strength, Gun Distortion, a plan for Render Scale, Upscaling and Sharpening on the flat
+window). It gives the causes of item 2 (Back from Ironwail's screens opens the Options root: M_Menu_Options_f ->
+openFromAnywhere(PageMain); the bind setup's Back with a pad: openMenu(m_vr) falls to the main menu) and item 11 (Ironwail's
+rows step +1 on a click, Item::Classic has no range to drag), lists what removing the Mods screen touches, and has a table of
+all 387 rows (2 remove, 7 to Advanced, 27 retag, 20 merge, 1 to check, 41 tooltips missing, each with a one-line proposal).
+Evidence: each cvar's readers, and a flat run's menu_vr dump / menu_vr modes. Open: his decisions on the merges, then a fixes worker.
+
+## vrkeyboard: one floating keyboard for every text field; the laser drives the drop-down console (branch agent/vrkeyboard, 2026-11-30)
+
+His item 8 (words_1130e.md) and answers ("Whenever the menu is open"; flat: "Yes, gamepad only"). New vr_vkeyboard.cpp:
+one QWERTY keyboard image (360x158 virtual pixels, drawn with Quake's 2D into its own target) with Shift (one key), Caps
+Lock, Backspace (repeats when held), Tab, Enter, Space, Clear and the arrows, a bar on top showing the field and its text,
+and a "Recent" row of the field kind's earlier inputs underneath (Search's and the Map Library's kept in
+<gamedir>/vrkeyboard_history.txt, 8 each, noted when the field is left or Enter is pressed; the console's chips are its
+own command history). Its keys go out as a desktop keyboard's (Char_Event, Key_Event), so every page and the console take
+them as they take typing; a letter where nothing takes text (a VR page without a field, Quake's main menu) opens Search.
+
+- Headset: shown whenever a menu or the drop-down console is open, on a quad below the menu panel (its top edge
+  vr_keyboard_x/_y/_z cm from the panel's bottom middle: 0, -4, 18 towards you), vr_keyboard_size (0.8) of the panel's
+  width, tilted back vr_keyboard_tilt (35) degrees. Either hand's laser clicks it (haptic tick on hover and press); the
+  trigger on the bar, or a grip anywhere on it, drags it; the trigger on the bottom right grip resizes it; all archived.
+  vr_input.cpp gives it the trigger and grip before the menu's; menuui ignores a laser that is on it and draws the laser
+  to it. Debug > Tests: Floating Keyboard Test, Reset Keyboard Place.
+- Flat: vr_keyboard_flat 1 (default) shows it only with a gamepad as the last input, on the Search, Console and Map
+  Library pages, over the window's foot (vr_keyboard_flat_size 0.6 of the width, at most 40% of the height); the pad's
+  menu cursor + A clicks its keys (VR_MenuPadKey). 2: always (tests); 0: never.
+- The bespoke keyboards are gone: Search's left column is now the box and a longer Recent list (16), the results take
+  62% of the width (were 30%); the Map Library's left column is the box and the picked package's detail (the list 58%,
+  was 47%); the Console page's text runs down to the line typed at the page's foot. The sticks' navigation on those pages
+  no longer has keys (results, recent list, detail buttons, the corner's buttons); the console page's arrows walk the
+  history and move the cursor (Key_Console). vr_menu_search_filter_test updated for it.
+- Drop-down console (consolemod): its buttons, resize edge, scroll bar and selection were mouse-only in the headset. Now
+  the laser on the console's panel is its mouse: console.c's Con_VRPointer stands in for SDL's mouse position, menuui
+  feeds Con_Mousemove from the laser's spot and the trigger is K_MOUSE1 (consoleLaser()).
+
+Tests: vr_keyboard_test (headset 41/0: Search, Console page, Map Library and the drop-down console, each typed into through
+the keyboard's own hit tests: a ray from the head at a key's middle, or the flat image's pixel; Clear, Backspace, Shift,
+Caps Lock, a history chip put back; the console's Time button pressed through the laser's pointer path; flat with
+vr_keyboard_flat 2: 30/0). Screenshots: scratch/vk_vr_spect.png (headset, spectator view: Search and Map Library with the
+keyboard below), scratch/vk_vr_all.png, scratch/vk_flat_all.png (flat: Search, Maps, Console). Not done: the flat keyboard
+covers the pages' foot (the console page's line shows in the keyboard's bar); no wall button on the calibration board.
+## weaponfix: the Crystal Lance beside AD's Plasma Gun; the Defender's shotgun checked (branch agent/weaponfix, 2026-11-30)
+
+His words (2026-11-30): "spawning both a crystal lance and an AD plasma gun with the toolgun in the same map results in the AD
+plasma gun becoming a crystal lance upon pickup. They should act as independent weapons"; "the defender shotgun doesn't have
+a 2H grip pose and RMB doesn't trigger the zoom mode that other similar weapons support".
+
+- **Cause (Lance vs Plasma Gun):** both are the lightning gun (WID_LIGHTNING) with a tag on the weapon's record: the Lance
+  `wi_dwvar` 2 (Dwell), the Plasma Gun `wi_adup` ad_IT_UPGRADE_LG (AD). Since variantowned (2026-11-24) a player who owns the
+  Lance has every lightning gun record he holds made the Lance (vr_weaponinst.qc `WeaponInst_Owned`: every hand/holster path
+  and PlayerPostThink's per-frame `WeaponInst_OwnedSync`), clearing the record's AD upgrade ("one or the other"). The
+  toolgun's Plasma Gun is a prop (`AD_UpgradeProp`), taken by the hand: no `AD_UpgradeGiven` (which disowns the variant), so
+  the owned Lance won and the Plasma Gun became a Lance. The Rotary Shotgun vs the Widowmaker (both the super shotgun) had
+  the same clash.
+- **Fix (QC, held back: branch `agent/weaponfix-qc`):** `WeaponInst_Owned` leaves a record carrying its kind's AD upgrade
+  (`wi_adup & AD_UpgradeFor(wid)`) as it is: its own weapon, never the variant. Plain lightning guns still become the owned
+  Lance (his variantowned decision); a Plasma Gun pickup still disowns the Lance for later plain guns (newest wins), and a
+  Lance still carried owns it back. Saves, level changes and MP need nothing new: both tags already ride on the record
+  (parm64/parm76, the record's fields). Held on its own branch by the brief's QuakeC switch rule (qcswitch had not landed on
+  origin/next): after the switch the same one-line guard goes into the C++ `WeaponInst_Owned` under Quake/game/.
+- **Test:** vr_ad_test 226 (dw_test.qc `DW_CoexistTest`, "dwcoexist: N passed, M failed"; in dwell_weapons_test.sh): the
+  toolgun's Lance and Plasma Gun laid as props and taken by the hands in either order, the Plasma Gun holstered (immersive)
+  and drawn back, each record checked as taken and 4 frames on with its drawn model. Needs Dwell's data in the base dir and
+  `-game ad`. 20/0 with the fix; 13/7 without it (the bug reproduced). vr_ad_test 231 (dwowned) 18/0.
+- **Defender's shotgun (not reproduced, nothing changed):** its rows match the other AD soldiers' guns everywhere: weapons.txt
+  slot 28 (`#adv34`) holds the same hotspots (hs1 a grip, hs2 the cup), 2H keys and `fsight_mode 1` as slots 27 (rocket,
+  grenade, plasma rifle) and 29 (centurion); the armed holds (vr_agholds.inc: two-handed, the rifle's pose), the gun table
+  and the sight line (learnt from its mesh, like the others) too. Probes, AD's data on `start`: flat-screen, RMB
+  (`vr_flat_aim 1`) zooms the Defender's gun exactly as the rocket launcher's and the centurion's (fov 59.34, `flatsightcheck
+  ... zoom t 1.00`); VR mock, the off hand put on hotspot 0 or 1 and gripping takes the two-handed grip on all three
+  (`vr_debug_2h_grip 2`: "off hand took it"). One difference seen, common to every AD soldier's gun and not the Defender's
+  alone: in flat-screen play the stance's free hand never goes onto them (`flatsight: ... grip none held 0`), where our
+  rocket launcher's does (`grip hotspot held 1`). Needs his exact steps (how the gun came to him, VR or flat, which hand).
+## elitefade: dead elites lose their marker and dye pulse over 1.5 s (branch agent/elitefade, 2026-11-29)
+
+His words 2026-11-30: dead elite enemies should lose their glow and marker effects, smoothly, over 1.5 s after death.
+Follows "elite2", "elite3", "elitefix".
+- **Signal** (C++ only, no QC): the server's `humlook::stateOf` adds a new look bit `deadBit` (16384) to an elite's look
+  once its body is dead (`health <= 0` or `deadflag` set: killed, overkilled, a ragdoll or a corpse); a worn pack's by its
+  wearer. Sent in the existing QVR_SVC_HUMLOOK short on the change (no new bytes, no QVR_NET_VERSION bump; an older client
+  reads the look through its other bits and draws it as before). So MP clients and splitscreen seats fade the same way.
+- **Fade** (client): `humlook::eliteFade(num)`: 1 alive, then 1 - smoothstep over `vr_elite_death_fade` (1.5 s, Tunables >
+  Armed Humanoids > Elite "Death Fade"; 0 off at once) of client time from the bit's arrival, then 0. One dead as you come
+  in (a connect, a load: `cls.signon` not yet SIGNONS) is faded already. It scales `eliteGlow` (the rim and fill, the body's
+  and its plates' and leather's outline through `agarmor::sourceOf`) and the dye pulse's swing (`instanceRows`): the elite
+  dye itself and the gold armour trim stay (the armour's look, not a glow). No elite-only dynamic light exists. A revived
+  one (bit cleared) gets its marker back at once. `vr_humlook_info` prints each elite "alive" or "dead: faded to xF";
+  `vr_humlook_glowtest` expects a faded elite dark.
+- **Test**: `vr_humlook_fadetest` (Debug > Tools > Enemy Attributes > Check Dead Elites' Fade; `Misc/quakevr/elitefade_test.sh`):
+  the elite_marker scene's three armoured grunts all made elite, one killed (just past its health), one overkilled (400 a
+  hit, its corpse hit twice more), one left alive; the marker sampled every frame with its pulse divided out (vr_elite_glow 0.55 then; 0.45 since, the same shares): 0.550 ->
+  0.509 (0.25 s), 0.407, 0.275 (0.75 s, x0.50), 0.143, 0.041, 0 at 1.514 s (the bit a frame after the kill); the largest
+  drop in a frame x0.014 of full; never rising; the living one 0.550 throughout; the killed one's 2 plate entities dark;
+  its dye rows still between frames (the living one's moving); its gold trim kept. 17/0. Also agrunt 233 52/0, 234 5/0,
+  `mp_test.py suite --only mp_elite` 10/0.
+- The "overkilled" grunt was not gibbed (its health -1 and its whole body after 400-point world hits and two corpse hits):
+  a head gib keeps its edict and look, so it fades the same way, but no run here showed one.
+- Files: vr_humlook.cpp/.hpp, vr_main.cpp (testFrame), vr_tunables*.inc, vr_menu_debug.inc, Misc/quakevr/elitefade_test.sh.

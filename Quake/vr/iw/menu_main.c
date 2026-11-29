@@ -26,9 +26,9 @@ enum
 {
 	MAIN_CONTINUE, // QVR: the newest save of a campaign's map (vr_continue.cpp), the first row; shown only when there is one
 	MAIN_LOADAUTOSAVE, // QVR: Load Autosave, the rotating autosaves newest first (M_Menu_Autosaves_f); shown when there is one
-	MAIN_VRCALIBRATION, // QVR: the first-time setup (vr_setup.hpp)
-	MAIN_VRTUTORIAL, // QVR: the tutorial (as the Play page's Tutorial), confirmed
-	MAIN_VRHUB, // QVR: the VR hub (vrstart, as the Play page's VR Hub), confirmed
+	MAIN_VRCALIBRATION, // QVR: the first-time setup (vr_setup.hpp); in the headset only
+	MAIN_VRTUTORIAL, // QVR: Play Tutorial: the tutorial (as the Play page's Tutorial), confirmed
+	MAIN_VRHUB, // QVR: Go to Hub: the VR hub (vrstart, as the Play page's VR Hub), confirmed
 	MAIN_VRSETTINGS, // QVR: the VR Settings (as Options > VR Settings), after the VR places; Back from them to this menu
 	MAIN_CAMPAIGNS, // QVR: Select Campaign, the official campaigns' page (was Single Player > Official Campaigns)
 	MAIN_SINGLEPLAYER,
@@ -36,7 +36,7 @@ enum
 	MAIN_MAPLIBRARY, // QVR: Download Maps, the map browser (vr_menu_maps.inc)
 	MAIN_PLAYCUSTOM, // QVR: Play Custom Map, Ironwail's Levels (the maps installed)
 	MAIN_OPTIONS,
-	MAIN_VRADVANCED, // QVR: the Advanced VR Options (as the corner's Advanced VR)
+	MAIN_VRADVANCED, // QVR: Advanced Options (as the corner's button of that name)
 	MAIN_MODS, // QVR: shown with vr_menu_main_mods only (Options > Mods otherwise)
 	MAIN_QUIT, // QVR: no Help/Ordering row
 
@@ -47,8 +47,8 @@ enum
 // (vr_bigfont.cpp), so that VR Calibration looks like the others.
 static const char *const m_main_labels[MAIN_ITEMS] =
 {
-	"Continue", "Load Autosave", "VR Calibration", "VR Tutorial", "VR Hub", "VR Settings", "Select Campaign", "Single Player", "Multiplayer", "Download Maps",
-	"Play Custom Map", "Options", "Advanced VR", "Mods", "Quit",
+	"Continue", "Load Autosave", "VR Calibration", "Play Tutorial", "Go to Hub", "VR Settings", "Select Campaign", "Single Player", "Multiplayer", "Download Maps",
+	"Play Custom Map", "Options", "Advanced Options", "Mods", "Quit", // QVR: Play Tutorial, Go to Hub, Advanced Options: his words 2026-11-30 (were VR Tutorial, VR Hub, Advanced VR)
 };
 
 const char *M_Main_RowLabel (void) // QVR: menu_vr pos
@@ -57,20 +57,30 @@ const char *M_Main_RowLabel (void) // QVR: menu_vr pos
 }
 
 // QVR: whether a row is shown: Mods only where Ironwail shows it (no mod with its own menu) and vr_menu_main_mods asks
-// for it (Advanced VR > HUD and Menus > Menu; Options > Mods has it).
+// for it (Advanced Options > HUD and Menus > Menu; Options > Mods has it).
 static qboolean M_Main_Shown (int item)
 {
 	if (item == MAIN_CONTINUE) // QVR: only with a save to continue (vr_continue.cpp)
 		return VR_ContinueAvailable ();
 	if (item == MAIN_LOADAUTOSAVE) // QVR: only with an autosave to load
 		return m_main_autosaves;
+	if (item == MAIN_VRCALIBRATION) // QVR: only with the headset on (none on a flat screen: his words 2026-11-30)
+		return VR_IsActive ();
+	if (item == MAIN_VRSETTINGS) // QVR: menumerge: merged into Options (his words 2026-11-30, item 3)
+		return false;
 	return item != MAIN_MODS || (m_main_mods && VR_MenuMainShowsMods ());
+}
+
+// QVR: row `item`'s label (0 up), NULL when it is not shown or past the last (vr_menu_quick_test: vr_menu_instances.inc)
+const char *M_Main_ShownRow (int item)
+{
+	return item >= 0 && item < MAIN_ITEMS && M_Main_Shown (item) ? m_main_labels[item] : NULL;
 }
 
 // QVR: the rows in groups, a gap above each but the first: the VR rows (VR Calibration, VR Tutorial, VR Hub, VR Settings:
 // the author's note vrstart_2026-10-09_18-37-10), playing (Select
 // Campaign, Single Player, Multiplayer), the maps
-// (Download Maps, Play Custom Map), the settings (Options, Advanced VR, Mods), Quit apart (the author's note
+// (Download Maps, Play Custom Map), the settings (Options, Advanced Options, Mods), Quit apart (the author's note
 // vrfiringrange_2026-10-08_00-02-55).
 static qboolean M_Main_GroupStart (int item)
 {
@@ -111,6 +121,8 @@ void M_Menu_Main_f (void)
 	m_main_autosaves = VR_AutosaveAny ();
 	if (!M_Main_Shown (MAIN_LOADAUTOSAVE) && m_main_cursor == MAIN_LOADAUTOSAVE)
 		m_main_cursor = MAIN_CAMPAIGNS;
+	if (!M_Main_Shown (MAIN_VRCALIBRATION) && m_main_cursor == MAIN_VRCALIBRATION) // (the headset taken off)
+		m_main_cursor = MAIN_VRTUTORIAL;
 	if (M_Main_Shown (MAIN_CONTINUE) && !m_main_continue_offered)
 	{
 		m_main_continue_offered = true;
@@ -210,23 +222,6 @@ static void M_Main_DrawContinue (int row)
 	m_main_row_right[MAIN_CONTINUE] = (float) (x + 8 * q_max ((int) strlen (title), (int) strlen (detail)));
 }
 
-// QVR: Menu Look: each main menu row's growth while selected (0 to 1: vr_menu_big_hl 2), eased over a tenth of a second,
-// and when it last stepped.
-static float m_main_grow[MAIN_ITEMS];
-static double m_main_grow_time;
-
-static void M_Main_StepGrow (void)
-{
-	int i;
-	float step = (float) CLAMP (0.0, (realtime - m_main_grow_time) / 0.1, 1.0);
-
-	m_main_grow_time = realtime;
-	for (i = 0; i < MAIN_ITEMS; i++)
-	{
-		float target = i == m_main_cursor ? 1.f : 0.f;
-		m_main_grow[i] = m_main_grow[i] < target ? q_min (m_main_grow[i] + step, target) : q_max (m_main_grow[i] - step, target);
-	}
-}
 
 // QVR: how far right of Quake's columns (left: negative) the rows, their cursor and a flat screen's banner are drawn,
 // as M_Main_Draw last drew them (M_Main_Shift).
@@ -286,22 +281,20 @@ void M_Main_Draw (void)
 		m_main_row_right[i] = -1e9f;
 		m_main_row_bottom[i] = M_Main_Shown (i) ? (float)(M_Main_RowY (i, step, gap) + 20) : -1e9f;
 	}
-	M_Main_StepGrow ();
 	if (M_Main_Shown (m_main_cursor)) // QVR: Menu Look: a soft bar behind the selected row (vr_menu_big_hl)
 	{
 		int row = M_Main_RowY (m_main_cursor, step, gap);
-		float w = text ? 1.f + VR_BigFont_WidthScaled (scale * VR_MenuBigGrow (), m_main_labels[m_main_cursor])
+		float w = text ? 1.f + VR_BigFont_WidthScaled (scale, m_main_labels[m_main_cursor])
 					   : (float) q_max (Draw_CachePic ("gfx/mainmenu.lmp")->width, 16 * (int) strlen (m_main_labels[m_main_cursor]) + 2);
 		VR_MenuDrawBigHighlight ((float)(x - 22), x + w + 6.f, row + 10.f * scale, 11.f * scale);
 	}
 	if (text)
 	{
-		for (i = 0; i < MAIN_ITEMS; i++) // QVR: the rows as text (the selected one grown: vr_menu_big_hl 2)
+		for (i = 0; i < MAIN_ITEMS; i++) // QVR: the rows as text
 			if (M_Main_Shown (i))
 			{
-				float s = scale * (1.f + (VR_MenuBigGrow () - 1.f) * m_main_grow[i]);
-				int row = M_Main_RowY (i, step, gap) - (int) floor (10.f * (s - scale) + 0.5f);
-				m_main_row_right[i] = x + 1.f + VR_BigFont_DrawScaled (x + 1, row, s, m_main_labels[i]);
+				int row = M_Main_RowY (i, step, gap);
+				m_main_row_right[i] = x + 1.f + VR_BigFont_DrawScaled (x + 1, row, scale, m_main_labels[i]);
 			}
 	}
 	else
@@ -328,13 +321,13 @@ void M_Main_Draw (void)
 			case MAIN_CONTINUE: M_PrintEx (x + 2, row + 1, 16, "CONTINUE"); break;
 			case MAIN_LOADAUTOSAVE: M_PrintEx (x + 2, row + 1, 16, "LOAD AUTOSAVE"); break;
 			case MAIN_VRCALIBRATION: M_PrintEx (x + 2, row + 1, 16, "VR CALIBRATION"); break;
-			case MAIN_VRTUTORIAL: M_PrintEx (x + 2, row + 1, 16, "VR TUTORIAL"); break;
-			case MAIN_VRHUB: M_PrintEx (x + 2, row + 1, 16, "VR HUB"); break;
+			case MAIN_VRTUTORIAL: M_PrintEx (x + 2, row + 1, 16, "PLAY TUTORIAL"); break;
+			case MAIN_VRHUB: M_PrintEx (x + 2, row + 1, 16, "GO TO HUB"); break;
 			case MAIN_CAMPAIGNS: M_PrintEx (x + 2, row + 1, 16, "SELECT CAMPAIGN"); break;
 			case MAIN_MAPLIBRARY: M_PrintEx (x + 2, row + 1, 16, "DOWNLOAD MAPS"); break;
 			case MAIN_PLAYCUSTOM: M_PrintEx (x + 2, row + 1, 16, "PLAY CUSTOM MAP"); break;
 			case MAIN_VRSETTINGS: M_PrintEx (x + 2, row + 1, 16, "VR SETTINGS"); break;
-			case MAIN_VRADVANCED: M_PrintEx (x + 2, row + 1, 16, "ADVANCED VR"); break;
+			case MAIN_VRADVANCED: M_PrintEx (x + 2, row + 1, 16, "ADVANCED OPTIONS"); break;
 			}
 		}
 	}
@@ -519,8 +512,8 @@ void M_Main_Key (int key)
 			M_Menu_LevelsFrom ();
 			break;
 
-		case MAIN_OPTIONS:
-			M_Menu_Options_f ();
+		case MAIN_OPTIONS: // QVR: menumerge: the merged Options (the VR menu's root page); Back from it to this menu
+			VR_Menu_OpenFromMain (0);
 			break;
 
 		case MAIN_VRSETTINGS: // QVR

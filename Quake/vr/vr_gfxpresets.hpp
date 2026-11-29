@@ -1,4 +1,4 @@
-// vr_gfxpresets.hpp -- graphics presets (VR Settings > Graphics Presets; archive/ROUND22.md, "Graphics presets").
+// vr_gfxpresets.hpp -- graphics presets (Options > Graphics Presets; archive/ROUND22.md, "Graphics presets").
 //
 // One table (vr_gfxpresets.cpp, presetRows) lists every setting a preset sets and its value at each level: Off (Quake's
 // own look), Low, Medium, High (the shipped defaults: each cvar's default_string, vr_defaults.cfg's included) and Ultra.
@@ -74,9 +74,7 @@ void menuRestoreMine();
 void menuSaveMine(); // pressed twice within 3 seconds (it replaces what was kept)
 
 // The Standalone preset: the Low preset, then its own rows at one of its levels (0 Quest 3 72 Hz, the menu's).
-void applyStandalone(int level);
 void menuApplyStandalone();
-[[nodiscard]] int standaloneLevel(); // the Standalone level the settings match now, or -1
 
 // Once a frame in VR (questcrash): a pick (any of the above) whose frames stay under vr_preset_revert_fps is put back.
 // On the Quest (and under -glescompat) a pick also keeps the headset's budget rows at Standalone's.

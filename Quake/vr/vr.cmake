@@ -179,6 +179,13 @@ if (QVR_QC_CPP)
 	target_sources(ironwail PRIVATE ${QVR_QCCPP_NAMES})
 	target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/qccpp")
 	set_source_files_properties(${QVR_QCCPP_NAMES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+	# The generated code reads and writes the VM's memory as both floats and ints (a field stored as bits, then
+	# compared as a float: the VM's own loads and stores): no type-based alias analysis, as clang-cl's default on the
+	# PC. (Android's clang assumed an int store could not change a float field: the melee history index read stale
+	# after its increment, ArrayGet*mh_hfar out of bounds on the Quest, qcconv2.)
+	if (NOT MSVC)
+		set_source_files_properties(${QVR_QCCPP_NAMES} PROPERTIES COMPILE_OPTIONS "-fno-strict-aliasing")
+	endif()
 	set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/vr_qccpp.cpp" PROPERTIES COMPILE_DEFINITIONS QVR_QC_CPP)
 endif()
 

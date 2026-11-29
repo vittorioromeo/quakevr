@@ -39,6 +39,7 @@
 #define VR_AGK_RUN 2
 #define VR_AGK_PICKUP 3
 #define VR_AGK_CAST 4 // the death knight's volley: his off hand's palm at you (a stance key, shared as the Pickup)
+#define VR_AGK_DAZZLE 5 // the flashlight dazzle's shield (dazzlerig: a stance key, its hold; read by the engine's dazzletweak, never by QC)
 #define VR_AGK_JAB 10
 #define VR_AGK_CROSS 11
 #define VR_AGK_HOOK 12

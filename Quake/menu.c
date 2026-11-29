@@ -694,6 +694,9 @@ void M_List_DrawScrollbar (const menulist_t *list, int cx, int cy)
 	int y, h;
 	if (!M_List_GetScrollbar (list, &y, &h))
 		return;
+	// QVR: the bar hovered (the mouse or the laser in its column, as M_List_UseScrollbar's clicks take it) looks so
+	// (a menu's drag says so itself before: its scrollbar_grab)
+	VR_MenuScrollbarState (m_mousex >= cx - 8 && m_mousey >= cy && m_mousey < cy + list->viewsize * 8, cy, cy + list->viewsize * 8);
 	M_DrawTextBox (cx - 4, cy + y - 4, 0, h - 1);
 }
 
@@ -2130,6 +2133,8 @@ void M_Maps_Draw (void)
 
 	if (M_List_GetOverflow (&mapsmenu.list) > 0)
 	{
+		if (mapsmenu.scrollbar_grab) // QVR: the bar dragged looks so
+			VR_MenuScrollbarState (2, y, y + mapsmenu.list.viewsize * 8);
 		M_List_DrawScrollbar (&mapsmenu.list, x + cols*8 - 8, y);
 
 		if (mapsmenu.list.scroll > 0)
@@ -3429,8 +3434,14 @@ static void M_Options_UpdateLayout (void)
 	M_List_Rescroll (&optionsmenu.list);
 }
 
+// QVR: menumerge: the item an Options row of the merged Options adjusts or reads (M_Options_Adjust...), -1: the list's
+static int m_options_override = -1; // seat-shared: set only for one call (M_Options_Adjust, M_Options_Value)
+qboolean M_Options_Enabled (int index);
+
 static int M_Options_GetSelected (void)
 {
+	if (m_options_override >= 0) // QVR: menumerge
+		return m_options_override;
 	return optionsmenu.list.cursor + optionsmenu.first_item;
 }
 
@@ -3454,6 +3465,12 @@ static qboolean M_Options_IsEnabled (int index)
 	if ((unsigned int) index >= (unsigned int)optionsmenu.list.numitems)
 		return false;
 	index += optionsmenu.first_item;
+	return M_Options_Enabled (index);
+}
+
+// QVR: menumerge: item `index` (an OPT_* id) can be changed now (the merged Options' rows: vr_menu.cpp Item::Classic)
+qboolean M_Options_Enabled (int index)
+{
 	if ((unsigned int) index >= countof (options_names))
 		return false;
 	if (VR_MenuSeat () > 0 && M_Options_IsWindows (index)) // QVR: splitopts
@@ -3632,9 +3649,12 @@ void M_Options_Init (enum m_state_e state)
 	M_Options_UpdateLayout ();
 }
 
+// QVR: menumerge (his words 2026-11-30, item 3): one Options, the VR menu's (its root page, vr_menu_settings.inc pageMain),
+// Ironwail's options its rows (M_Options_Value...) and its screens (Display, Key Setup, Controller) opened from there;
+// Back from them comes here. Ironwail's own Options list (m_options) is no longer shown; its submenus' Back comes here.
 void M_Menu_Options_f (void)
 {
-	M_Options_Init (m_options);
+	VR_Menu_Open ();
 }
 
 typedef enum
@@ -4283,6 +4303,59 @@ qboolean M_SliderClick (float cx, float cy)
 	return true;
 }
 
+// QVR: menumerge: Ironwail's options as rows of the merged Options (vr_menu.cpp Item::Classic; docs/vr-port/MENUS.md): an
+// item's value read by drawing it with its drawing caught (M_Options_Value), so the row shows what this menu would.
+static struct
+{
+	qboolean	on;
+	int			kind;	// 0 text, 1 a bar (frac), 2 a switch (frac 0 or 1)
+	float		frac;
+	char		text[64];
+} m_options_capture; // seat-shared: one read at a time, as a row is drawn (the one open menu)
+
+static void M_OptCap_Text (int kind, float frac, const char *str)
+{
+	m_options_capture.kind = kind;
+	m_options_capture.frac = frac;
+	q_strlcpy (m_options_capture.text, str ? str : "", sizeof (m_options_capture.text));
+}
+static void M_OptCap_Print (int x, int y, const char *str)
+{
+	if (m_options_capture.on) M_OptCap_Text (0, 0.f, str); else M_Print (x, y, str);
+}
+static void M_OptCap_PrintWhite (int x, int y, const char *str)
+{
+	if (m_options_capture.on) M_OptCap_Text (0, 0.f, str); else M_PrintWhite (x, y, str);
+}
+static void M_OptCap_PrintAligned (int x, int y, int align, const char *str)
+{
+	if (!m_options_capture.on) M_PrintAligned (x, y, align, str); // (the label: the row has its own)
+}
+static void M_OptCap_Slider (int x, int y, float range, const char *desc)
+{
+	if (m_options_capture.on) M_OptCap_Text (1, CLAMP (0.f, range, 1.f), desc); else M_DrawSlider (x, y, range, desc);
+}
+static void M_OptCap_Checkbox (int x, int y, float value)
+{
+	if (m_options_capture.on) M_OptCap_Text (2, value ? 1.f : 0.f, value ? "On" : "Off"); else M_DrawCheckbox (x, y, value);
+}
+static void M_OptCap_Threshold (int x, int y, float range, qboolean enabled, float live, const char *desc)
+{
+	if (m_options_capture.on) M_OptCap_Text (1, CLAMP (0.f, range, 1.f), desc); else M_DrawThresholdSlider (x, y, range, enabled, live, desc);
+}
+static int M_OptCap_WordWrap (int x, int y, const char *text, int width, int height, qboolean color)
+{
+	if (m_options_capture.on) { M_OptCap_Text (0, 0.f, text); return 0; }
+	return M_PrintWordWrap (x, y, text, width, height, color);
+}
+#define M_DrawThresholdSlider(x, y, r, e, l, s)	M_OptCap_Threshold (x, y, r, e, l, s)
+#define M_PrintWordWrap(x, y, t, w, h, c)		M_OptCap_WordWrap (x, y, t, w, h, c)
+#define M_Print(x, y, s)						M_OptCap_Print (x, y, s)
+#define M_PrintWhite(x, y, s)					M_OptCap_PrintWhite (x, y, s)
+#define M_PrintAligned(x, y, a, s)				M_OptCap_PrintAligned (x, y, a, s)
+#define M_DrawSlider(x, y, r, s)				M_OptCap_Slider (x, y, r, s)
+#define M_DrawCheckbox(x, y, v)					M_OptCap_Checkbox (x, y, v)
+
 static void M_Options_DrawItem (int y, int item)
 {
 	char		buf[256];
@@ -4694,6 +4767,95 @@ static void M_Options_DrawItem (int y, int item)
 
 	default:
 		break;
+	}
+}
+
+#undef M_Print
+#undef M_PrintWhite
+#undef M_PrintAligned
+#undef M_DrawSlider
+#undef M_DrawCheckbox
+#undef M_DrawThresholdSlider
+#undef M_PrintWordWrap
+
+// QVR: menumerge: the merged Options' rows of Ironwail's options (vr_menu.cpp Item::Classic). The ids by their enum's
+// names ("OPT_GAMMA"), so the VR menu's pages name them without this file's enum.
+static const char *const options_ids[] =
+{
+	#define ADD_OPTION_ID(id, name) #id,
+	OPTIONS_LIST (PP_IGNORE_ARGS, ADD_OPTION_ID, PP_IGNORE_ARGS)
+	#undef ADD_OPTION_ID
+};
+
+int M_Options_IdOf (const char *id)
+{
+	int i;
+	for (i = 0; i < (int) countof (options_ids); i++)
+		if (!strcmp (options_ids[i], id))
+			return i;
+	return -1;
+}
+
+const char *M_Options_Name (int id)
+{
+	return (unsigned int) id < countof (options_names) ? options_names[id] : "";
+}
+
+// Its value as this menu draws it: the text, and 0 (text), 1 (a bar, *frac 0..1) or 2 (a switch, *frac 0 or 1).
+int M_Options_Value (int id, char *buf, int size, float *frac)
+{
+	m_options_capture.on = true;
+	M_OptCap_Text (0, 0.f, "");
+	m_options_override = id; // (its draw asks whether it is selected: never a grabbed slider)
+	M_Options_DrawItem (0, id);
+	m_options_override = -1;
+	m_options_capture.on = false;
+	q_strlcpy (buf, m_options_capture.text, size);
+	*frac = m_options_capture.frac;
+	return m_options_capture.kind;
+}
+
+// Left (-1) or right (+1) on it, as on this menu's row.
+void M_Options_Adjust (int id, int dir)
+{
+	if ((unsigned int) id >= countof (options_names))
+		return;
+	m_options_override = id;
+	M_AdjustSliders (dir);
+	m_options_override = -1;
+}
+
+// An item that opens a screen or does something (Key Setup, Display, Reset All...): its enter (M_Options_Enter)
+qboolean M_Options_Opens (int id)
+{
+	switch (id)
+	{
+	case OPT_VIDEO: case OPT_CUSTOMIZE: case OPT_GAMEPAD: case OPT_CTRLBIND: case OPT_MODS: case OPT_CONSOLE:
+	case OPT_DEFAULTS: case OPT_BUGREPORT:
+		return true;
+	default:
+		return false;
+	}
+}
+
+static void M_Options_ResetDefaults (void);
+
+void M_Options_Enter (int id)
+{
+	m_entersound = true;
+	switch (id)
+	{
+	case OPT_CUSTOMIZE:		M_Menu_Keys_f (); break;
+	case OPT_CONSOLE:		m_state = m_none; Con_ToggleConsole_f (); break;
+	case OPT_BUGREPORT:		Cbuf_AddText ("bugreport\n"); break;
+	case OPT_DEFAULTS:
+		M_Confirm ("This will reset all controls\nand stored cvars. Continue?", "Reset", "Cancel", 15.f, M_Options_ResetDefaults);
+		break;
+	case OPT_MODS:			M_Menu_Mods_f (); break;
+	case OPT_VIDEO:			M_Menu_Video_f (); break;
+	case OPT_GAMEPAD:		M_Menu_Gamepad_f (); break;
+	case OPT_CTRLBIND:		VR_BindSetup_Open (); break;
+	default:				M_Options_Adjust (id, 1); break;
 	}
 }
 
@@ -7416,6 +7578,8 @@ void M_Mods_Draw (void)
 
 	if (M_List_GetOverflow (&modsmenu.list) > 0)
 	{
+		if (modsmenu.scrollbar_grab) // QVR: the bar dragged looks so
+			VR_MenuScrollbarState (2, y, y + modsmenu.list.viewsize * 8);
 		M_List_DrawScrollbar (&modsmenu.list, x + cols*8 - 8, y);
 
 		if (modsmenu.list.scroll > 0)
@@ -8232,7 +8396,7 @@ static void M_KeydownIn (int key, qboolean repeat)
 		}
 	}
 
-	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced VR, Levels); not under a dialog (Quit's: Escape back to the menu under it)
+	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced Options, Levels); not under a dialog (Quit's: Escape back to the menu under it)
 		return;
 
 	switch (M_GetBaseState (m_state))
