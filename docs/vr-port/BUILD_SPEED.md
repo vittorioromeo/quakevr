@@ -552,9 +552,9 @@ under heavier load, the FTEQCC run itself 10.4 s there).
 1. **Fewer, larger compiles for the engine** (the batch-1 bottleneck is ~650 process pairs): unity groups for
    Quake/*.c (88 C files, few clashing names: 26 in 11 files, see "Unity builds" above) and a clash-free automatic
    grouping for Quake/vr. Estimate: batch 1 77 s -> ~20-30 s. Biggest lever; needs renames, a design pass first.
-2. **Generated QC C++ with line tables only** (`/clang:-gline-tables-only` on the QvrQcCppItem items): -20% of the
-   generated code's 422 CPU-s (~85 CPU-s), batch 2 ~45 -> ~36 s; the cost: no local variables in the debugger inside
-   generated QC functions (line stepping stays). His call (debugging habit).
+2. **DONE (gamedebug, 2026-11-30, his go: "drop the debug info for 20% faster compile time")**: the game code
+   (Quake/game/*.cpp, no longer generated) compiles with `/clang:-gline-tables-only` (quakevr.props, the Game
+   items' AdditionalOptions) instead of full /Z7. See "Line tables only for the game code" below.
 3. **Overlap the generated code with the engine batch** (the dropped one-batch change, with an interleaved order):
    up to the whole batch 2 (31-45 s) if the starts and the long files share the slots well; measured nothing yet.
 4. **Libraries in parallel without per-file processes**: split opus into 3-4 projects (or one clang-cl call per
@@ -635,3 +635,18 @@ reached through GLM's `<limits>`, now through `quakedef.h` -> `q_stdinc.h` -> `S
    mathlib, sounds: none of SDL or GL) would take intrin.h, SDL.h and SDL_opengl.h out of 710 files. A refactor of the
    engine's header hub: a design pass first.
 3. windows.h: 50 files x 0.23 s (~12 CPU-s), unchanged: small.
+
+### Line tables only for the game code (branch agent/gamedebug, 2026-11-30)
+
+Quake/game/*.cpp (46% of compile CPU, 83% of it backend) now compiles with `-gline-tables-only` instead of full /Z7
+(`/clang:-gline-tables-only` in the Game items' AdditionalOptions, Windows/VisualStudio/quakevr.props; the last -g option
+wins over the /Z7 the props set for everything). The engine and libraries are unchanged; the CMake/Makefile/Android
+builds carry no debug-info flag for the game code, so there was nothing to drop there.
+- Checked in the linked pdb (llvm-pdbutil): a game object's functions (`qc::...`) have line info (file:line in stacks,
+  breakpoints by line, line stepping) and **0 S_LOCAL records** (no local variables or types in the debugger there).
+- Compile time: measured on the shared machine (other workers building, load 50-85% the whole time), game-only rebuilds
+  (touching Quake/game/game_rt.h, which every game file includes): before 104 / 156 / 185 s, after 205 s (load 85%): the
+  noise (+-50%) swamps a 20% effect, so no clean wall figure; the earlier controlled -ftime-trace measurement of the
+  slowest file (qcu_10: 17.6 -> 14.3 s, object 8.9 -> 5.2 MB) stands as the estimate (~20%). Re-measure on an idle machine.
+- Debugging game code in Visual Studio: breakpoints and stepping work; to inspect locals, remove the flag for the file
+  (or the whole Game item group) for a debugging session.

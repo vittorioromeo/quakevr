@@ -5454,8 +5454,7 @@ vr_elite_pulse|2|Tunables|Dye Pulse|Advanced Options > Debug > Tunables > Dye Pu
 vr_elite_pulse_hz|2|Tunables|Dye Pulse Rate|Advanced Options > Debug > Tunables > Dye Pulse Rate
 vr_agrunt_ragfire_cone|2|Tunables|Ragfire: Cone|Advanced Options > Debug > Tunables > Ragfire: Cone
 vr_agrunt_ragfire_steer|2|Tunables|Ragfire: Shot Turn|Advanced Options > Debug > Tunables > Ragfire: Shot Turn
-vr_agrunt_ragfire_interval|2|Tunables|Ragfire: Interval|Advanced Options > Debug > Tunables > Ragfire: Interval
-vr_agrunt_ragfire_nail_interval|2|Tunables|Ragfire: Nail Interval|Advanced Options > Debug > Tunables > Ragfire: Nail Interval
+vr_agrunt_ragfire_rate|2|Tunables|Ragfire: Fire Rate|Advanced Options > Debug > Tunables > Ragfire: Fire Rate
 vr_agrunt_ragfire_error|2|Tunables|Ragfire: Aim Error|Advanced Options > Debug > Tunables > Ragfire: Aim Error
 vr_agrunt_ragfire_aim|2|Tunables|Ragfire: Arm Reach|Advanced Options > Debug > Tunables > Ragfire: Arm Reach
 vr_agrunt_ragfire_held|2|Tunables|Ragfire: While Held|Advanced Options > Debug > Tunables > Ragfire: While Held
