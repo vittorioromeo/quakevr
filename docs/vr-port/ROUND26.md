@@ -7459,3 +7459,51 @@ different when I close the animation studio"); reloadstudio4's open items. His r
   two frames into the grip key (just after the take) and settles by its end; not the palm fit (vr_hand_fit_blend 0: same), not
   the attach, not the pouch (constant), not the gun (0.4 u). Midway place is therefore still not checked by the test.
   (c) Super nailgun eject key end 0.66 u: not looked at. (d) No new frame strips.
+
+## adrigs: AD's death guard and crossbow knight in the Rig Studio: one hand frame per hand, the death guard's pump grip, the Grips tab's Second Grip (branch agent/adrigs, 2026-11-29)
+
+His words (2026-11-29): tweaks on one AD knight's rig didn't give the same pose on the other; the death guard's off hand
+didn't take the shotgun's pump (On the Gun put it on the handle); the Grips tab's global Second Grip tweaks did nothing
+on the death guard. His log: he was editing the AD Knight kind's Pose Studio keys (401000, 401010, 417xxx, 418xxx) in
+the Rig Studio, and its Main grip (`vr_agrunt_grips "4 * 0 ..."`); his rig2anim is empty (no Rig Studio poses).
+- **Rig differences found** (`quakevr/rigs/vrdguard.rig2.txt` vs `vrdcrossbow.rig2.txt`; QC rows 4/5): same 20 bones,
+  names, parents, joint types and limits; the bodies are one mesh vertex for vertex (the first 544 vertices; edge lengths
+  within a median 0.91-1.03, AD's re-pose is not rigid: its arms squashed up to 20-30%). Different: (1) **each hand's
+  grip frame**: agarms turned both hands' grip frames as the model's own rest weapon (Spec::gunRot): the death guard's
+  sword, the crossbow knight's crossbow, so one shared grip (the kind's) turned a gun differently in each one's hand
+  (and on the death guard's hanging left hand the sword's turn was no grip at all: the pump wanted a 91-degree wrist);
+  (2) **arm bones** from AD's ragdoll seeds: death guard upper arm/forearm 6.5/11.1 (right), 6.4/11.2 (left); crossbow
+  knight 10.1/4.9 (right: its elbow joint sits mid-forearm) and 8.6/12.0 (left); the mesh's own joints there (each joint
+  by the rigid fit of the body's vertices round it, `scratch/adrigs_map.py`): right 5.9/7.9, left 5.8/11.8; (3) rest
+  poses: the crossbow knight's torso twisted (its head 1.8 units further left of its shoulders' middle, its rest 40 degrees
+  side-on turned square), its shoulders 1 back and 1.6 left (QC's fit_shift already lands the poses' shoulders on each);
+  (4) bone frames (neutral/fwd/side) the same construction on both, the hinge axes from each one's rest bend. The Rig
+  Studio's own keys (rig2anim, Swing/Twist in each bone's frame) are shared already (adrigshare).
+- **Fixed (1), shared path**: `ArmedRig::handFrom` / `handTurn` and `agarms::Spec::gripRot[2]` (vr_hitreact_internal.hpp,
+  vr_hitreact_arms.cpp specOf, vr_agarms.cpp): a hand's grip frame may be carried from another row's model through the
+  hand's vertices (rigid fit, rms 0.25-0.29). Each hand from the rest pose where that hand truly holds a weapon: the right
+  from the death guard's sword (the crossbow knight's right takes it), the left from the crossbow knight's crossbow front
+  (the death guard's left takes it). New dev command `vr_agarms_handframes` measures them (both models in the map) and
+  prints the numbers to paste. Now one gun sits in either one's hand exactly alike (0.0 degrees apart, every gun), so his
+  Main grip tweak and every AD Knight key mean the same on both.
+- **Item 2** (the pump): cause (1): the death guard's left grip frame. With the left frame from the crossbow knight's
+  crossbow front, the death guard's wrist on the pump is 34-49 degrees (was 91-100) and with his keys it takes the pump on
+  every gun (reach 0.33 of his arm). The shipped AD Knight keys hold the gun further out than the death guard's left arm
+  reaches (reach 1.12 of his arm with the stretch, limit 0.97): his own keys bring it in. Every kind x every 2H gun
+  (shotgun, super shotgun, nailgun, super nailgun, laser rifle, grenade launcher): grunt, enforcer, death knight, death
+  guard, crossbow knight on the second grip; **the knight is not** (his wrist 92-107 degrees past the 90 limit with his
+  Second row: open, his kind's Second row needs a new search).
+- **Item 3** (Grips tab Second Grip): applied correctly (gripRigidOf -> secondAt), but only while the off hand holds the
+  second grip; on the death guard it never did (item 2), so nothing moved. Now it moves both AD knights' off hands by the
+  amount set (test: 2 units forward, every AD hand moved 2.0).
+- **Not done (item 1's arms)**: the elbows still differ (right 66 vs 145 degrees, left 34 vs 83 on the same key): the
+  crossbow knight's arm bones (above, (2)). Fix proposal: rebuild `vrdcrossbow.rig2.txt` with its arm joints at the mesh's
+  own joints (make_rig2.py DCROSSBOW_SKELETON; mapped values from `scratch/adrigs_map.py`), then retarget the poses' hand
+  places by arm length (its QC fit_scale against the death guard's) so one key gives the same angles; its right forearm is
+  shorter in AD's mesh (7.9 vs 11.1), so exact angles need that scale per arm. Not built (budget; a regen changes its
+  weights and vr_rig2_check numbers: wants its own run).
+- **Test**: new `vr_adrigs_test` / `vr_adrigs_test check`, `Misc/quakevr/adrigs_test.sh <tree>` (needs AD; scene
+  `adrigs_twohand`: every armed kind with each 2H gun; fixture `quakevr/adrigs_test_poses.cfg`: his AD Knight keys):
+  the hands' turns death guard vs crossbow knight, each off hand on its second grip (the knight printed, not counted),
+  the Second Grip global moving the AD off hands: `adrigs: 59 passed, 0 failed`; the elbows printed (open).
+- Screenshot (low-res: his game was up): `scratch/adrigs_dguard_shotgun_after.png` (the scene's AD knights with guns).

@@ -39,6 +39,9 @@ struct Spec
     int fore[2]{-1, -1};
     int chest{-1};
     glm::quat gunRot{1.f, 0.f, 0.f, 0.f}; // the rest pose's gun (x its barrel, z up): the hands' grip frames' turn
+    // Each hand's grip frame's turn (right, left): gunRot, or a frame carried from another row's model through the hands'
+    // shared vertices (ArmedRig::handFrom: AD's death guard and crossbow knight, one body; adrigs)
+    glm::quat gripRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
     bool (*isGun)(const void* row, int v){nullptr}; // its hidden gun's vertices (never an arm's)
     const void* row{nullptr};
     float torsoSides{1.f};  // its torso proxy's sides fitted from this share of the chest from the waist (agbody::of)
