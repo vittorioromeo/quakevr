@@ -72,7 +72,8 @@ letters() { grep -oE 'menu panel drawn: [0-9]+ rows, letters [0-9.]+' <<<"$1" | 
 LK=$(letters "$K"); LS=$(letters "$SM")
 check $(awk -v a="${LK:-0}" 'BEGIN { print (a >= 8) ? 1 : 0 }') "main menu: the main rows' letters large ($LK menu units)"
 check $(awk -v a="${LK:-0}" -v b="${LS:-0}" 'BEGIN { print (b > 0 && b < a) ? 1 : 0 }') "vr_menu_bind_panel_scale 0.5: smaller letters ($LS)"
-check $(grep -qE 'menu panel extent .*, columns 2' <<<"$K" && echo 1 || echo 0) "the keyboard's twenty rows: two columns (one is too tall)"
+# (menulayout: the room is taller now -- no build label under it -- so one column may give the larger letters: either.)
+check $(grep -qE 'menu panel extent .*, columns [12]' <<<"$K" && echo 1 || echo 0) "the keyboard's twenty rows: one or two columns, whichever gives the larger letters"
 check $(grep -qE 'menu panel extent .*, columns 1' <<<"$P" && echo 1 || echo 0) "a pad's rows: one column"
 # A pad (bindpanel2): its part of the log, between bindpanel_pad and bindpanel_ps.
 pad() { grep -qE "$1" <<<"$P" && echo 1 || echo 0; }

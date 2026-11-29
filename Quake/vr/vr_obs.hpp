@@ -15,15 +15,14 @@ void registerCommands(); // vr_obs_status, vr_obs_toggle, vr_obs_connect, vr_obs
 void poll();             // each frame (VR_HostFrameEnd): the menus' state to the thread, its answers back
 void finish();           // the thread stopped and joined (VR_StopDownloads: before the engine's winsock goes)
 
-// The menus' row: whether it shows, its text (long, and short for a narrow panel: "OBS: Recording 00:12:34"),
-// and whether OBS is recording (its light). Main thread, no allocation.
+// The menus' sidebar button (vr_menuui.cpp, menulayout): whether it shows, its label (15 letters at most: "OBS: Idle",
+// "OBS: 00:12:34" while recording), and whether OBS is recording (its light). Main thread, no allocation.
 struct Banner
 {
     bool shown{false};
     bool recording{false}; // recording or paused: the light red
     bool paused{false};
-    char text[48]{};
-    char shortText[32]{};
+    char text[24]{};
 };
 [[nodiscard]] Banner banner();
 

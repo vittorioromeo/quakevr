@@ -6369,7 +6369,7 @@ void qvr::menu::command_f()
                 if(menuui::bannerColumnShown())
                 {
                     Con_Printf("menu_vr pos: banner x %.0f..%.0f, y %.0f..%.0f (%s the buttons, from x %.0f)\n", bx0, bx1, by0,
-                        by1, beside ? "left of" : "under", menuui::toolbarLeft());
+                        by1, beside ? "at the right edge, not under" : "under", menuui::toolbarLeft());
                 }
                 else
                 {

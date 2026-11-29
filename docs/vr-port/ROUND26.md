@@ -9263,6 +9263,46 @@ arm pointed straight up, 174 deg off down, the elbow 8.6 units over the shoulder
   stay on its Controller screen (not rows: device-dependent). The VR Settings enum row in menu_main.c is kept, never
   shown. Hide-instead-of-grey is the search panel worker's (item 5).
 
+## menulayout: sidebar at the left edge with OBS and Recording, zoom buttons over the version box, bindings in a box, build in the version box, logo at the right edge, Options cog (branch agent/menulayout, 2026-11-30)
+
+His words 2026-11-30 (kit fb1127n/brief_menulayout.md, his mockup review/menulayout/his_mockup.webp), plus "The shortcut
+button on the sidebar should have a cog icon now". VR menu style only (the headset's panel and the flat screen's VR-style
+panel); Quake's own flat menus (vr_menu_flat_vr_style 0: the row of icons, its Recording box) are unchanged.
+- **Sidebar** (`vr_menuui.cpp` toolbarLayout): always at the panel's left edge (was right-aligned at x -136, next to the
+  menu); labels where they end clear of the menu's text, else icons only, as before. `ToolbarLayout::columnRight` stays
+  only as VR_MenuBounds' limit for Ironwail's lists.
+- **OBS and Recording are sidebar buttons** (`ToolObs`, `ToolRecording` after New Panel, their own group): the tool loop
+  gives them layout, hit test, stick focus, mock names (`vr_mock_laser/mouse obs|recording`). OBS: a ring-with-three-dots
+  icon, label "OBS: Idle", "OBS: 00:12:34" while recording (no "Recording" word), "OBS: Paused/Starting/Stopping/No
+  server/Password?/Wrong pass" (15 letters at most, `vr_obs.cpp` Banner::text; shortText gone), its light at the right
+  end: muted grey, bright red blinking (0.6 s of each second) while recording, dim red paused. Shown only while OBS
+  answers, as the row was (the buttons under it move down a slot then). Recording: "Recording" (was "Recording
+  Settings"), the camera icon. The bottom left corner keeps the spectator camera's switch (headset) and RenderDoc's button.
+- **Zoom buttons** (- + RESET): bottom right, right-aligned with the version box, as far above it (or the update notice)
+  as the box is from the canvas's edges (`menuui::zoomCorner`, vr_menubrand.cpp); full size (20 tall) whatever the
+  column's fit. `versionLabelClearance` now includes them, so VR pages end above them where they reach under.
+- **Bindings panel** (flat main menu): in a box like the version box's, from the panel's left/bottom edges (4 px), its
+  rows 6 inside (`BindPanelMenu::boxPad`; the old 20 px left margin and the build label's 24 px gone).
+- **Build string**: the version box's last row (5 px letters, faint, right-aligned, 4 px under the Ko-fi link); the box
+  is as wide as it needs. The bottom-left `drawBuildInfo` and `ToolbarLayout::labelReserve` are gone. With vr_menu_version
+  0 there is no build line (the console has it).
+- **Logo**: at the right edge (8 px in), vertically centred on the canvas, kept between the status box and the zoom
+  buttons and clear of the menu (contentRightBelow); smaller where needed; the old under-the-column place is the
+  fallback. `menu_vr pos` says "at the right edge".
+- **Options cog**: the sidebar's Options button draws a cog (was the headset).
+- **Test**: `vr_menu_layout_test` (Debug > Tools, "Menu Layout Test"), wrapper `Misc/quakevr/menu_layout_test.sh` (VR and
+  `-flatscreenmode`, ends on its verdict): VR 22/0, flat 23/0; flat also at 3440x1440, 1920x1080, 800x600, 640x400,
+  1280x400 (a scratch copy of run.ps1 taking the window size): 23/0 each (before the OBS-mock check was added; now
+  VR 23/0, flat 24/0: Options runs with `vr_obs_mock 1`, the OBS button shown, "OBS: Idle"). Also run: obs_test.py
+  `--no-timing` (new flag: parts 1-3; labels updated) 12/12 (the sidebar button pressed by the laser toggles);
+  bindpanel_test 37/0 (its "two columns" check now accepts one: the room is taller, one column gives larger letters);
+  menu_flat_panel_test 31/0; menu_quick 17/0 both; update_notice_test all passed; menu_grab_test no FAIL; menu_wheel 5/0;
+  seat_menu_test 52/0; `vr_menu_path_check` vrcalibration 6 found 0 missing.
+- Open: the zoom buttons are not left out where an Ironwail menu reaches under them (VR pages keep clear through
+  versionLabelClearance); the OBS button appearing (OBS starting) moves the buttons under it down a slot.
+- Pictures: scratch/menulayout_flat219_1.png (21:9 Options), scratch/menulayout_flat169.png (960x540 main),
+  scratch/menulayout_vr_0.png (headset main), scratch/menulayout_obscrop.png (OBS recording 00:13:11, flat),
+  scratch/menulayout_split_coop.png (splitscreen tile).
 ## dazzlerig2: the Dazzle Studio removed; its test and sweep are headless Rig Studio tests (branch agent/dazzlerig2, 2026-11-30)
 
 Stage 2 of "dazzlerig" (his words: "perform the migration and completely get rid of the dazzle studio"). The flashlight
