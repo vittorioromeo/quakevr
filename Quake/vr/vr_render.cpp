@@ -523,8 +523,7 @@ extern "C" int VR_AliasBodyLight(const entity_t* e)
     }
     const char* name = e->model->name;
     const char* base = COM_SkipPath(name);
-    if(vr_gl_alias_flat.value < 2.f && q_strncasecmp(base, "gib", 3) != 0 && q_strncasecmp(base, "h_", 2) != 0 &&
-        !ZA_STRSTR(name, "#limb")) // (questspikes2: 2 every model lying in the world: monsters, corpses, items)
+    if(q_strncasecmp(base, "gib", 3) != 0 && q_strncasecmp(base, "h_", 2) != 0 && !ZA_STRSTR(name, "#limb"))
     {
         return false;
     }
