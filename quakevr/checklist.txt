@@ -45,6 +45,8 @@ Flat-screen or VR: the floating keyboard can be dragged by its title bar both mi
 Flat-screen: Options > Display and Graphics > Scaling: set Render Scale to 0.5 and try each Upscaling (Bilinear, FSR, NIS, Nearest (pixelated)): the 3D view fills the window at every choice, Nearest looks blocky like the old Desktop Render Scale, FSR and NIS look sharper than Bilinear, and the visor HUD, crosshair and menus stay sharp {tags:flatscreen} {test:flatscale}
 Flat-screen: Render Scale 1.5 (supersampling): edges look smoother than at 1, nothing is cropped or offset, and going back to 1 restores the normal picture with no hitch beyond a moment {tags:flatscreen} {test:flatscale}
 Flat-screen or VR: the Scaling rows (Render Scale, Upscaling, Sharpening) show the headset's values in VR and the desktop screen's in flat play; Desktop Render Scale is gone from Desktop Screen {tags:vr,flatscreen} {test:flatscale}
+Flat-screen or VR: In the main menu, press Setup Bindings under the bindings panel, then press Back (Escape, the pad's B or the on-screen Back) in Key Setup: it should return to the main menu, never bouncing between Key Setup and Options. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: Open Options > Keyboard, Mouse and Controller > Key Setup (and Controller), and the Locomotion page's Flat Keys button, then press Back repeatedly: each step goes one level up (the page you came from, Options, the main menu) and nothing repeats. {tags:vr,flatscreen} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
