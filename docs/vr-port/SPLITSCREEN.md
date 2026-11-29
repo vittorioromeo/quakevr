@@ -1793,3 +1793,7 @@ seat 2 joined by a mock pad, `-noudp`): wounds (coop e1m1: seat 1's shotgun hits
 grunt struck: each seat draws both players and the grunt wounded) 8/0, before the fix 4/3 (seat 2 drew none); armour
 (4 armoured grunts) 10/0; rope (vrropes: seat 1 climbs, seat 2 watches 160 frames) 2/0, before 1/1 (1.84 off the
 mean). seat_render, seat_play and mp_test `ropeclimb` as smoke (ROUND26 "splitsync").
+
+- armfloat2 (2026-11-29): item 1 found: the grunts' plate entities were one set for every seat, and every seat relinks
+  before any is drawn: seat 1 drew seat 2's (past its count unposed, the suit standing at the body's origin). Now a set a
+  seat (Part::GruntArmour). Test parts armseat (the cause, fails before), armdebris, seatfire (ROUND26 "armfloat2").

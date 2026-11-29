@@ -7322,3 +7322,30 @@ His words 2026-11-29 (kit `scratch/fb1127n/words_1129b.md`) items 1 and 2.
   0 0 still up/down and across, 0.56 forward from vr_flat_bob_fwd; nofwd 0.000 each way; 0 1 / 1 1: 5.4 up and down).
   `flatholster_test` 76/0 (the static check: a carried prop picked up, the other hand lit, holsters greyed, not with one
   thing in both hands; live: the health box after SWAP dragged back onto the other hand). menu_paths.txt regenerated.
+
+## armfloat2: the armour left standing where an armoured enemy died, found and fixed (branch agent/armfloat2, 2026-11-29)
+
+His splitscreen round's item 1 (screenshot kit review/split_round/armour_float.webp: a green suit standing, the body
+lying in pieces below it).
+- **Cause**: the armed grunts' plates (and their joints' leather) are extra entities a relink adds to the client's visible
+  list (vr_agarmor.cpp relink: worn[], bridgeEnts[]). Those arrays were one for the whole game. In splitscreen every seat
+  reads the server and relinks (host.c's client read loop) before any seat is drawn (SCR_UpdateScreen), so seat 1's pass
+  drew pointers into arrays that seat 2's relink had just rebuilt: plates of seat 2's list, and every slot past seat 2's
+  count with no bones at all (agarmor::bonePoses answered 0): the armour model drawn unposed, in its rest pose (a suit
+  standing upright) at the body entity's origin, which stays where the body died while its ragdoll is drawn elsewhere.
+  While the grunt lived and stood it hid inside its body; once dead, dismembered or gibbed into a ragdoll it stood out.
+  Seat 2 seeing fewer armoured bodies than seat 1 (another room, other PVS) is all it takes; the beasts' armour was
+  already per seat (split19/20, Part::BeastArmour).
+- **Fix**: each seat its own set (seat::Part::GruntArmour: worn, bones, joints' leather, their counts); bonePoses and
+  sourceOf find the seat whose relink made the entity. A draw of a plate entity in another seat's pass, or past its
+  seat's count, is counted (`agarmor::strayDraws`, for the tests).
+- **Leads covered first** (all fine, kept as guards in `seat_sync_test.sh`): armdebris: green suits gibbed alive, killed
+  then gibbed, a leg popped, beheaded: all 35-36 shed plates (vr_ar_debris props) fall (moved 31-212 units) and both seats
+  draw them within 4.5 units of the server's. Not run, as the cause was found: real blade swings, LOD and think spread,
+  save/load, a network client (a network client has one seat: never hit).
+- **Lead 5 (seat 1's +attack with the rocket launcher fired nothing in armfloat's test)**: a harness gap, not a seat bug:
+  with immersive reloading a launcher given by `give 7` is empty and flat play's R alone loads it (vr_flat_autoreload 0,
+  his default): `empty click: hand 1, weapon 10` (single player flat the same). New part `seatfire` (auto reload on):
+  seat 1's and seat 2's +attack each fire a rocket.
+- **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
+  armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
