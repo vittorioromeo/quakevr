@@ -744,6 +744,12 @@ za::Vector<Item> pageDebugProfiling()
         command("Game State Hash", "vr_bench_statehash")
             .help("vr_bench_statehash: one hash of every entity's QuakeC fields (and which are in use), printed with the "
                   "server's time: the same script on two builds gives the same hash when a change left the game the same."),
+        command("Trace Game State Each Tick", "vr_bench_statetrace statetrace.txt")
+            .help("vr_bench_statetrace <file> | stop: the game state's hashes (whole, each field, each entity) after "
+                  "every server tick into the file (here statetrace.txt in the game's folder): two runs' files "
+                  "compared by statetrace_diff.py name the first tick, field and entity that differ."),
+        command("Stop Game State Trace", "vr_bench_statetrace stop")
+            .help("vr_bench_statetrace stop: closes the trace file and prints how many ticks it holds."),
         command("Ragdolls Hash", "vr_physics_hash ragdolls")
             .help("vr_physics_hash ragdolls: one hash of every ragdoll part's place, turn, velocity and spin, bit for "
                   "bit: the same script on two builds gives the same hash when a change left the ragdolls the same."),

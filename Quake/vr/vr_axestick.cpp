@@ -2096,9 +2096,13 @@ void calcStats(edict_t* player, int* statsi)
         avatar::embedArmPastFrom(HAND_MAIN, seenMain, eye);
         if(f.vr_embed_armseenoff >= 0 && f.vr_embed_armseenmain >= 0 && f.vr_embed_armeye >= 0)
         {
-            setFieldVec(player, f.vr_embed_armseenoff, seenOff);
-            setFieldVec(player, f.vr_embed_armseenmain, seenMain);
-            setFieldVec(player, f.vr_embed_armeye, eye);
+            // (Only while a hand holds an embedded blade, QC's one reader, vr_embedhold.qc; else zero. The eye is the
+            // last drawn frame's view: which frame drew first after a map's load varies from run to run, and with it
+            // these at that load's first ticks: fixed-frame runs' states apart, qcleak ROUND26.)
+            const bool held = statsi[STAT_QVR_EMBEDOFF] != 0 || statsi[STAT_QVR_EMBEDMAIN] != 0;
+            setFieldVec(player, f.vr_embed_armseenoff, held ? seenOff : glm::vec3{0.f});
+            setFieldVec(player, f.vr_embed_armseenmain, held ? seenMain : glm::vec3{0.f});
+            setFieldVec(player, f.vr_embed_armeye, held ? eye : glm::vec3{0.f});
         }
     }
 }
