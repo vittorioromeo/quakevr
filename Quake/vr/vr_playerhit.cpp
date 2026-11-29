@@ -701,7 +701,9 @@ void poseChecks()
                 float t = 1.f;
                 glm::vec3 point, normal;
                 int z = -1;
-                const bool met = segment(s, from, target + glm::normalize(target - from) * 64.f, tol, 1.f, t, point, normal, z);
+                // (as the server judges: a hit's zone with the half unit more the shot's zone takes, Range::shootFrom)
+                const bool met = segment(s, from, target + glm::normalize(target - from) * 64.f, want < 0 ? tol : tol + 0.5f,
+                    1.f, t, point, normal, z);
                 if(want < 0 ? !met : (met && z == want))
                 {
                     return true;
