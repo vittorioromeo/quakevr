@@ -57,6 +57,7 @@ Flat-screen: Rig Studio, Pose Studio Data > Class: picking Pistol gives the grun
 Flat-screen: Rig Studio, Pose Keys with a part picked: G then X X then 2.5 Enter moves it 2.5 forward; R Z 20 turns it; Esc cancels; Alt+arrows nudge; [ ] , . step class and key {tags:flatscreen,enemies} {test:rigstudio_dazzle}
 Flat-screen: Rig Studio, Window > Problems: Scan This Class lists the keys with issues, Go opens one, Auto-Fix brings an out-of-reach hand back {tags:flatscreen,enemies} {test:rigstudio_dazzle}
 Flat-screen: Rig Studio, Window > Compare shows every kind holding the class in the same key; Window > Ghost Capture and J swap A/B; Snapshots save and restore; numpad 5 / . / slash views {tags:flatscreen,enemies} {test:rigstudio_dazzle}
+Flat-screen or VR: Kill the elite grunt: its gold glow round the outline and its armour, and its dye's pulse, ease out over about 1.5 seconds and stay off, while its gold dye and the gold armour trim stay; the living ones keep their glow. {tags:vr,flatscreen,enemies} {test:elite_marker}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
