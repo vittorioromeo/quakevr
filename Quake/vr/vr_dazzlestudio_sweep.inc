@@ -391,14 +391,10 @@ void sweepMeasure(const Pose& p)
     Con_Printf("dazzle4 T %.1f %.1f %.1f miss %.2f reach %.1f arm %.1f st x%.2f clr %.2f\n", static_cast<double>(T.x),
         static_cast<double>(T.y), static_cast<double>(T.z), static_cast<double>(miss), static_cast<double>(glm::distance(sh, p.at[TargetHand])),
         static_cast<double>(armL), static_cast<double>(by), clear > 1e8f ? 99.0 : static_cast<double>(clear));
-    if(glm::vec3 wr; hitreact::drawnWrist(win.subject, 1, wr))
     {
-        // (the shielding forearm itself, elbow to wrist: the head clearance turns the hand about the wrist)
-        const glm::vec3 E = sweepBody(el, org, p.yaw), W = sweepBody(wr, org, p.yaw);
         // (dazzlerig: the drawn pose to 4 decimals, short lines: the old path's run against the keys', dazzlerig_compare.py)
-        const glm::vec3 Hd = sweepBody(hd, org, p.yaw);
-        Con_Printf("dzr E %.4f %.4f %.4f\n", static_cast<double>(E.x), static_cast<double>(E.y), static_cast<double>(E.z));
-        Con_Printf("dzr W %.4f %.4f %.4f\n", static_cast<double>(W.x), static_cast<double>(W.y), static_cast<double>(W.z));
+        const glm::vec3 Hd = sweepBody(hd, org, p.yaw), El = sweepBody(el, org, p.yaw);
+        Con_Printf("dzr E %.4f %.4f %.4f\n", static_cast<double>(El.x), static_cast<double>(El.y), static_cast<double>(El.z));
         Con_Printf("dzr H %.4f %.4f %.4f\n", static_cast<double>(Hd.x), static_cast<double>(Hd.y), static_cast<double>(Hd.z));
         if(sweep.haveGun)
         {
@@ -424,6 +420,12 @@ void sweepMeasure(const Pose& p)
             Con_Printf("dzr Lf %.5f %.5f %.5f\n", static_cast<double>(Lf.x), static_cast<double>(Lf.y), static_cast<double>(Lf.z));
             Con_Printf("dzr Lu %.5f %.5f %.5f\n", static_cast<double>(Lu.x), static_cast<double>(Lu.y), static_cast<double>(Lu.z));
         }
+    }
+    if(glm::vec3 wr; hitreact::drawnWrist(win.subject, 1, wr))
+    {
+        // (the shielding forearm itself, elbow to wrist: the head clearance turns the hand about the wrist)
+        const glm::vec3 E = sweepBody(el, org, p.yaw), W = sweepBody(wr, org, p.yaw);
+        Con_Printf("dzr W %.4f %.4f %.4f\n", static_cast<double>(W.x), static_cast<double>(W.y), static_cast<double>(W.z));
         Con_Printf("dazzle5 arm: E %.2f %.2f %.2f W %.2f %.2f %.2f\n", static_cast<double>(E.x), static_cast<double>(E.y),
             static_cast<double>(E.z), static_cast<double>(W.x), static_cast<double>(W.y), static_cast<double>(W.z));
     }

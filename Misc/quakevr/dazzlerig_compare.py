@@ -13,14 +13,18 @@ DZR = re.compile(r"dzr (\w+) (.+)$")
 
 
 def read(path):
-    out, label = {}, None
+    out, label, restless = {}, None, False
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             line = line.rstrip()
+            if "not quite still" in line:
+                restless = True  # (the next weapon measured while its pose still moves: where in its motion varies)
+                continue
             m = LABEL.search(line)
             if m and not m.group(1).startswith("(") and "could not" not in m.group(1) and "weapons to sweep" not in m.group(1):
                 label = m.group(1)
-                out[label] = {}
+                out[label] = {"restless": [1.0]} if restless else {}
+                restless = False
                 continue
             m = DZR.search(line)
             if m and label:
@@ -28,17 +32,21 @@ def read(path):
     return out
 
 
+def unit(a):
+    la = math.sqrt(sum(x * x for x in a))
+    return [x / la for x in a] if la > 1e-9 else a
+
+
 def deg_vec(a, b):
-    la, lb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(x * x for x in b))
-    if la < 1e-9 or lb < 1e-9:
-        return 0.0
-    d = max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b)) / (la * lb)))
-    return math.degrees(math.acos(d))
+    # (the chord's angle: an acos of a dot near 1 turns the prints' 5 decimals into half a degree)
+    c = min(2.0, math.dist(unit(a), unit(b)))
+    return math.degrees(2.0 * math.asin(c / 2.0))
 
 
 def deg_quat(a, b):
-    d = min(1.0, abs(sum(x * y for x, y in zip(a, b))))
-    return math.degrees(2.0 * math.acos(d))
+    a, b = unit(a), unit(b)
+    c = min(math.dist(a, b), math.dist(a, [-x for x in b]))
+    return math.degrees(4.0 * math.asin(min(1.0, c / 2.0)))
 
 
 def main():
@@ -60,6 +68,9 @@ def main():
         km = re.match(r"(.+? (?:single|dual)) ", label)
         kind = km.group(1) if km else label
         w = worst.setdefault(kind, [0.0, 0.0, 0, ""])
+        if "restless" in a or (b is not None and "restless" in b):
+            print("dazzlerig compare: skipped %s: measured while still moving (restless) in a run" % label)
+            continue
         if b is None or set(a) != set(b):
             failed += 1
             print("dazzlerig compare: FAIL %s: not measured alike (%s / %s)" % (label, sorted(a), sorted(b or {})))

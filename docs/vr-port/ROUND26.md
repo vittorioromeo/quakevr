@@ -8838,3 +8838,46 @@ His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details an
   scratch/splitmenu2_menupad.png, scratch/splitmenu2_markers.png.
 - Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
   a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.
+
+## dazzlerig: the dazzle shield a Rig Studio pose, "Dazzle Shield", per kind and weapon class (branch agent/dazzlerig, 2026-11-30)
+
+His words 2026-11-30: make the dazzle pose part of the Rig Studio as just another pose, then "completely get rid of the
+dazzle studio". Stage 1 done here (the pose, the conversion proven equal, the Rig Studio's tools); stage 2 (removing the
+Dazzle Studio, its file and its tests) NOT done in this branch: see Open. Engine only, QuakeC untouched.
+- **The pose** (`agpose::Dazzle` 5, `VR_AGK_DAZZLE` in vr_agpose_shared.h: a stance number, no strike, QC never reads it):
+  one key (phase 0: the hold; the shield's share eases it in and out as before) per kind and dazzle class. The classes
+  held alike share one key (`agpose::dazzleClass`, dazzle6's gun classes; `editTarget` maps the others onto it): Rifle,
+  Pistol, Shoulder Launcher (also Sprayer, Laser Cannon, Widowmaker), Melee (also Melee2, Saw, Pole), Fists, Two Guns,
+  Two Melee. Parts (its body's space): LPos the shielding hand, LTurn its turn (rotation vector), ElbowL added to its
+  elbow's way, `DazzleExtra` (GripPos) x the forearm's twist and y the shield's extra IK stretch (0..0.5), RPos / RTurn
+  the gun hand. Each kind its own (no shippedFrom follow for this pose, as dazzle.txt was per kind); a gun category with
+  no row follows its kind's Rifle row (as every pose). The runtime layers stay procedural on top (agShieldSend: the
+  body-space anchor, the gun aimed at its target, the head clearance; the client's head clearance).
+- **dazzletweak** (vr_dazzledata.cpp) answers QC's VR_AGP_Shield from the keys (`shieldOf`): the shielding arm from the
+  key of the pose class (`shieldClass`; a class the set and the melee flag can't be held with falls back to that set's
+  own: Rifle, Melee, Two Guns, Two Melee), the gun hand from its class's (`gunClass`); turns sent back as pitch yaw roll
+  (`pyrOf`, held::anglesFromAxes). agShieldSend's dazzle stretch from the same key (`stretchNow`).
+- **His dazzle.txt converted** (`vr_dazzle_rows <cfg>` wrote the keys at 4 decimals, then `pose_defaults.py --cfg ...
+  --in-place --write`): 20 shipped rows (grunt, enforcer, knight, death knight x Fists, Rifle, Melee, Two Guns, Two
+  Melee; Pistol and Launcher follow the Rifle row; AD's two knights have none, as before). pose_defaults.py knows pose 5
+  ("Dazzle Shield") and its no-follow rule, so the ship's auto-promote (pose_promote) covers his Dazzle Shield edits.
+- **Equality** (before anything is removed; `vr_dazzle_legacy 1` = the old path, dazzle.txt, kept for this compare):
+  `vr_dazzle_compare` (every kind, pose class and none, set, melee flag, field; 2688 answers): 2688/0, worst place 0.00008
+  units, turns 0.000 deg. Drawn: the full sweep run on each path (scratch/dzr_sweeps.sh), each weapon's drawn shielding
+  elbow, wrist, hand and hand turn, the gun and its line, two weapons' shielding weapon (the sweep's new "dzr" lines, 4
+  decimals) compared by Misc/quakevr/dazzlerig_compare.py: 449 weapon poses compared (6 kinds, one weapon and two, every weapon the picker lists), 449 equal: worst 0.0013 units (the death knight's shotgun), 0.023 deg (turns and weapon lines), the rest 0.0000-0.0012; 3 skipped and 1 unmatched: each kind's own first weapon, measured while still moving ("not quite still", or timed out) in one run of either path: the sweep's own restless first item, which also moves its reference and so its pass count (old path 1003/159 vs keys 946/217 over the six kinds: the same weapons pass and fail but for those references).
+- **Rig Studio** (Pose Studio Data > Pose Keys): Dazzle Shield in every class's Pose list; picked (the window or the Pose
+  Keys tool), the subject shields its eyes (.vr_ag_dazzle_hold, holdSubject); rows named for the shield (Hand Place, Hand
+  Turn, Elbow, Forearm Twist, Extra IK Stretch, Gun Place, Gun Turn) with undo; a note when the class shares another's
+  key; **Live** (rise and fall, 3 s: the Dazzle Studio's), **Subject Aims** (the aim target on: QC holds Aim, its gun on
+  the target). Subject > **Bayonet** (As Spawned / On / Off: the Dazzle Studio's tick; keepBayonet, weapons.txt att1_ok).
+  The Pose Keys tool's handles write the Dazzle key's parts as any key's (body-space moves): not tested here.
+- **Open (stage 2, for a follow-up)**: remove vr_dazzlestudio.cpp/.hpp, its menu entries and vr_dazzlestudio_* cvars,
+  dazzle.txt, dazzle_studiotest.txt, vr_dazzle_file/_load/_save, the legacy table and `vr_dazzle_legacy` / `vr_dazzle_rows`
+  / `vr_dazzle_compare`; move the sweep (vr_dazzlestudio_sweep.inc: aim error, forearm spread, head clips, class
+  isolation via `nudge`) into a headless Rig Studio test (its subject from QC VR_DazzleStudio_Spawn and the weapon lists
+  from VR_DazzleStudio_WeaponName, both QC and frozen, so they stay) with a Debug > Tests entry; port the studio test's key
+  checks (a hand offset moves the hand sent by exactly it, gun, elbow, stretch sent) onto agpose::set; the dazzlestudio
+  scene -> a Rig Studio one and the three checklist lines' {test:dazzlestudio}. Until then the Dazzle Studio still opens
+  but edits dazzle.txt, which the game no longer reads (only with vr_dazzle_legacy 1). Keyframes: the hold key only (raise
+  and lower are the shield's share ease, as before).
