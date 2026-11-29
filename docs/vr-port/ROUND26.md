@@ -8838,3 +8838,52 @@ His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details an
   scratch/splitmenu2_menupad.png, scratch/splitmenu2_markers.png.
 - Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
   a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.
+
+## armseams: seamless bare forearms, wrists and gloves' cuffs (branch agent/armseams, 2026-11-29)
+
+His screenshots (kit review/armseams) showed three seams: one where the wrist meets the hand (colour, lighting, a jagged
+line), one mid-forearm "where the bracers would be" (the texture's relief stops, a jagged line), and, with gloves, the
+leather's pattern changing at the wrist. With vr_body_bracers 0 the game draws vrbody*_bare: one lofted arm mesh per
+side, its skin block's rows running from the shoulder (0) to the wrist (9/9). The arm ends in a lip that runs HAND_LIP
+(1.1 hand units, about 14 mm) past the wrist, over the separate jointed hand, 0.15 mm off its skin (make_vrbody.py).
+What caused each seam:
+- **Forearm seam**: the body's normal map (vrbody_00_00_norm.png / _04_, shared by both bodies) was baked from the
+  bracers' body only. That body's arm skin ends at the 0.15 m ring (row 7.43/9, inside the bracer), so every texel past
+  it was uncovered and baked flat. The bare forearm's relief stopped dead there (relief 13.9 -> 0.0 across rings
+  7.3 -> 7.8), and the height step under parallax mapping drew the jagged line. The colour paint itself runs on to the
+  wrist.
+- **Wrist seam**: two different models meet there. The arm's lip has its own texture, tinted by one ratio to the
+  hand's mean colour, and its relief was flat. The hand under it has its own Quake-palette skin and its own baked relief.
+  The lip's open edge showed as an edge in texture detail and relief. The two meshes skin differently as the wrist
+  bends, so the hand pokes out through the lip here and there, and those patches of the other texture made the jagged
+  line. The lighting was already shared (bareShade).
+- **Glove seam**: the cuff on the arm uses the shader's plain leather on the body's texel grid (0.55 grain cells a
+  texel, grain 3x stronger, no painted layer). The hand uses the painted leather (make_glove_paint.py; 1.1 cells a
+  texel, weak grain). So from the wrist on, the grain was half as dense, a different grain, and had no creases.
+Fixes:
+- normalmaps.py `with_bare_forearms`: the body bake adds vrbody_bare's triangles that lie wholly past the 0.15 m ring,
+  so the relief runs on to the wrist (rings 7.5-8.9 are now 15-18.6, like the forearm above; the jump across the old
+  cut went from 13.9 to 2.5). Rebaked vrbody_00_00_norm.png and vrbody_04_00_norm.png (`bake_normals.py body`). Only
+  texels at the forearm's end and near the old cut changed.
+- The wrist's shared look (QVR_ALIAS_FS_SKINTINT, view::skinTint): over the overlap, both models draw the same flat
+  colour, the hand's clean skin round its wrist (`wristSkin`, generated), with no painted detail and no relief.
+  `seamFlat` scales down the skin's normal map, the glove's relief and its painted layer. The arm fades into this look
+  from the 0.19 m ring (8/9) to the wrist ring (the old tint's range). The hand fades out of it along its palm loft's
+  rows from 1.2 to 2.6 hand units past the wrist (`handSeamS/In/Out`: make_vrbody.py HAND_SEAM_*, measured from the
+  hand's mesh). Whichever surface shows inside the overlap looks the same, so the lip's edge has nothing to show. Skin
+  tone, wounds and blood apply afterwards, to both alike. The hand's instance packs its rows into SkinTint.w and
+  SkinTintRange.w (see the comments in vr_view.cpp and the shader). The plain-form switch now also counts a hand's
+  negative SkinTint.w.
+- Gloves: in the same band the hand's painted leather fades to plain leather, like the cuff. The cuff's grain is now the
+  hand's (painted or not, following vr_glove_paint) at the hand's density (x0.84 round and x1.08 along the arm's grid).
+- make_vrbody.py: `--inc-only` writes vr_bodybare.inc alone, without the meshes. The old `tint` ratio is still written
+  but the engine no longer uses it (bareTint removed).
+Unchanged: bracers on (vr_body_bracers 1), the meshes, weights and fitting, arm length and hand scale, MP avatars.
+Tests: build with 0 warnings; scratch/armseams_normcmp.py (relief per row, before and after). Review pictures:
+scratch/armseams_review.png (4 looks: bare, full gloves, dark tone, fingerless with a light tone; each seen first person,
+from below the head, from the side and from the inside) and scratch/armseams_after_bare_gloves.png. They are low-res
+(low-impact runs while his game was open). There is no in-game probe of the wrist's colour step; the shared look makes it
+zero by construction.
+Open: the cuff has no painted creases. The hand's crease pattern now fades out about 1 cm past the lip instead of
+stopping at a line. Painting the cuff's rows of the body's skin in make_glove_paint.py's style would carry the creases
+on up the cuff.
