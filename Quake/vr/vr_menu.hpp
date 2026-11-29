@@ -29,8 +29,6 @@ void selectInstance(int instance);
 bool openInstance();
 // A panel other than the first closed (its Close Panel button, Back from its first page); the first focused if it was.
 void closeInstance(int instance);
-// The panels other than the first closed, the first focused (Back to game, the menu closing any way).
-void closeExtraInstances();
 // Once a frame and before drawing: the panels put right after the menu closed, or a panel other than the first left the
 // VR pages for one of Quake's menus (that opens on the first panel).
 void tidyInstances();

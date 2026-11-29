@@ -593,7 +593,6 @@ struct Goals
 struct State;
 // Set or refresh a goal (by effector and key): its target and parameters; it lasts `hold` s past now.
 void setGoal(State& s, const Goal& g, double now, float hold);
-void clearGoals(State& s);
 [[nodiscard]] const Goal* goalOf(const State& s, Effector what, uint8_t key = 0);
 void goalsStats_f(); // vr_raggoals_stats [reset]
 void goalsCheck_f(); // vr_raggoals_check (test 239)

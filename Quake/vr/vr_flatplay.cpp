@@ -6330,12 +6330,6 @@ void traceCrouch(float eyeZ)
     t = CrouchTrace{};
 }
 
-float swingStrikeMiddle()
-{
-    const SwingTimes w = swingTimes();
-    return w.wind + w.top + w.strike * 0.5f;
-}
-
 void poseBot(const BotPoseIn& in, BotPoseOut& out)
 {
     bot = &in;

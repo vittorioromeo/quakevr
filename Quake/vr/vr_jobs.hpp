@@ -306,7 +306,6 @@ public:
 
     void post(Pool& pool, void (*fn)(void*), void* context QVR_JOBS_WHERE);
     void wait() noexcept;
-    bool tryRun() noexcept;
 
     struct Job;
 

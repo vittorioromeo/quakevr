@@ -11,7 +11,7 @@
 // What the wheel offers is a Provider's (the extension point): a list of Choices for the hand this frame and what a pick
 // does. Today's is the holsters' (holsterProvider(): flatholster::holsterSlot, the holster menu's own model; a pick is
 // the client command "vr_wheel_pick <hand> <slot>", QC VR_Wheel_Pick, by the holster menu's steps). Another provider (say
-// every weapon the player may take) is a list and a pick of its own given to setProvider(): the wheel's layout, look,
+// every weapon the player may take) is a list and a pick of its own (the wheel state's provider):the wheel's layout, look,
 // input and tests take any count up to maxChoices, in its order, clockwise from the top (the layout spaces ten).
 //
 // The holsters' provider also offers three actions for the hand (his words 2026-11-23, -24): DROP (what it holds dropped,
@@ -96,8 +96,6 @@ struct Provider
 };
 // The holsters (each holster's weapon, and the empty hand): the default.
 [[nodiscard]] const Provider& holsterProvider();
-// The provider the wheel uses from its next opening (nullptr: holsterProvider()).
-void setProvider(const Provider* p);
 
 // The controller button that opens it (vr_weaponwheel_button): 0 the upper face button, 1 the stick's click, 2 the lower
 // face button.

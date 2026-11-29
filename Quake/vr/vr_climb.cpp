@@ -5294,7 +5294,7 @@ constexpr float slideInStep = 0.6f;    // (climbfix) units a frame at most (the 
 constexpr float slideGapSlack = 0.02f; // (climbfix) units: a wrist off its arm by less is on it
 constexpr float slideReachMost = 24.f; // (climbfix) units: the most the hands come down more for the arms' reach
 constexpr float ropeHoldNear = 12.f;   // units: a hold this near a drawn rope is on it (a frame's swing between them and more: ropeHold)
-constexpr float ropeHandOut = 0.025f;  // m: a hand on a rope, its palm's middle from the rope towards the climber (ropeHandOffset)
+constexpr float ropeHandOut = 0.025f;  // m: a hand on a rope, its palm's middle from the rope towards the climber (the rope hold's offset)
 constexpr float ropeHandSurface = 0.4f; // of its thickness: at least this far (a thick chain's surface, a little in: ropePalm)
 
 // The time the drawn hand takes to ease `dist` units.
@@ -5792,11 +5792,6 @@ bool qvr::climb::mantling()
 bool qvr::climb::ropeHold(const glm::vec3& hold)
 {
     return climbrope::clientRopeDistance(hold) <= ropeHoldNear;
-}
-
-glm::vec3 qvr::climb::ropeHandOffset(const glm::vec3& out)
-{
-    return out * (ropeHandOut * units::metresToUnits());
 }
 
 bool qvr::climb::ropePalm(const glm::vec3& hold, const glm::vec3& out, glm::vec3& palm, glm::vec3* up, glm::vec3* axis,

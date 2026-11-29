@@ -192,11 +192,6 @@ ClientState& crossingState(edict_t* ent)
     return true;
 }
 
-[[nodiscard]] bool bodyFitsGate(edict_t* ent, const Side& sd)
-{
-    return bodyFitsGateAt(ent, sd, vec(ent->v.origin));
-}
-
 // The box at `p` clear of the world, without the split body (SV_Move's gate halves left out).
 [[nodiscard]] bool clearOfWorld(edict_t* ent, const glm::vec3& p)
 {

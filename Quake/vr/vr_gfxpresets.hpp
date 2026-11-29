@@ -74,9 +74,7 @@ void menuRestoreMine();
 void menuSaveMine(); // pressed twice within 3 seconds (it replaces what was kept)
 
 // The Standalone preset: the Low preset, then its own rows at one of its levels (0 Quest 3 72 Hz, the menu's).
-void applyStandalone(int level);
 void menuApplyStandalone();
-[[nodiscard]] int standaloneLevel(); // the Standalone level the settings match now, or -1
 
 // Once a frame in VR (questcrash): a pick (any of the above) whose frames stay under vr_preset_revert_fps is put back.
 // On the Quest (and under -glescompat) a pick also keeps the headset's budget rows at Standalone's.

@@ -34,7 +34,6 @@ void clientFrame();
 void clientClear();
 // After the ragdolls' drawing (VR_RagdollSwap): vr_mp_bodylog's frame.
 void logFrame();
-[[nodiscard]] int clientCount(); // the remote server's ragdolls drawn now (vr_mp_status)
 
 void init(); // vr_mp_bodylog, vr_netrag_selftest
 

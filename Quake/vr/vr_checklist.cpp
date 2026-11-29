@@ -723,11 +723,6 @@ const char* tagName(int tag)
     return tag >= 0 && tag < tagCount() ? state.tagNames[tag].cStr() : "";
 }
 
-bool hasTag(int item, int tag)
-{
-    return item >= 0 && item < itemCount() && tag >= 0 && tag < tagCount() && (state.itemTags[item] & (za::U64{1} << tag)) != 0;
-}
-
 int tagOpen(int tag)
 {
     return tag >= 0 && tag < tagCount() ? state.tagOpens[tag] : 0;

@@ -181,7 +181,6 @@ ClientState& crossingState(edict_t* ent);
 [[nodiscard]] bool engineCarries(int t);
 [[nodiscard]] float reachOf(edict_t* ent, const Side& sd, const glm::vec3& origin, float d);
 [[nodiscard]] bool bodyFitsGateAt(edict_t* ent, const Side& sd, const glm::vec3& origin);
-[[nodiscard]] bool bodyFitsGate(edict_t* ent, const Side& sd);
 [[nodiscard]] bool inFrontOfOpposite(const Side& sd, const glm::vec3& p);
 void setVec(float* out, const glm::vec3& v);
 void portalCrossed(edict_t* ent, const Side& sd, edict_t* trig, const glm::vec3& from, int returnSide);

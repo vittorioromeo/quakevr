@@ -166,14 +166,6 @@ void qvr::menu::closeInstance(int instance)
     }
 }
 
-void qvr::menu::closeExtraInstances()
-{
-    for(int i = 1; i < instanceCount; i++)
-    {
-        closeQuietly(i);
-    }
-}
-
 void qvr::menu::tidyInstances()
 {
     bool extras = false;

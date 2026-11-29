@@ -4576,11 +4576,6 @@ float revolverSwing(int hand)
                : 0.f;
 }
 
-glm::vec3 revolverTurned(const glm::vec3& p, float swing)
-{
-    return revolverCraneTurn(p, swing);
-}
-
 float ssgOpenAngle(int hand)
 {
     return hand >= 0 && hand < 2 && entities().weapon[hand].visible && ssgHands()[hand].gun == entities().weapon[hand].ent.model

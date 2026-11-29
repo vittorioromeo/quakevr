@@ -90,7 +90,7 @@ constexpr glm::vec2 restSpot{0.33f, 0.80f};
 
 struct WheelState
 {
-    const Provider* provider{nullptr}; // setProvider's (nullptr: the holsters')
+    const Provider* provider{nullptr}; // (nullptr: the holsters'; none other is set yet)
     int hand{-1};                      // open for this hand (-1 closed)
     int shownHand{0};                  // the last hand it opened for (its fade out)
     bool flat{false};                  // opened in flatscreen play (the mouse its cursor, drawn on the window)
@@ -1699,11 +1699,6 @@ void pickPouch(int hand, bool multi)
 const Provider& holsterProvider()
 {
     return holsters;
-}
-
-void setProvider(const Provider* p)
-{
-    ws().provider = p;
 }
 
 int buttonKind()
