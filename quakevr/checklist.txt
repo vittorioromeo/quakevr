@@ -42,6 +42,7 @@ Flat-screen: with the visor HUD on, HUD Layout, HUD Alpha and HUD Detail are gre
 Flat-screen: a gamepad vibrates on shots and impacts, as strongly as Vibration Strength says (0: none from the game's events). {tags:flatscreen} {test:hub_start}
 Flat-screen: Two-Handed Off no longer stops flat play's two-handed holds, and no ghost hands show in flat play. {tags:flatscreen,weapons} {test:hub_start}
 Flat-screen or VR: with the toolgun, lay Dwell's Crystal Lance and AD's Plasma Gun in one map; pick them up in either order, holster one and draw it back: each stays itself (the Lance's staff, the Plasma Gun's look and plasma shots) {tags:vr,flatscreen,weapons,mods} {test:dwcoexist}
+Flat-screen: hold an AD soldier's gun (the Defender's shotgun, the Centurion's plasma gun, the rocket soldier's launcher): your free hand closes on its foregrip, held two-handed like our rocket launcher, and the right mouse button still zooms with the hand staying on. {tags:flatscreen,weapons,mods} {test:flat_adgun_grip}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
