@@ -28,8 +28,10 @@
 #            vr_monster_lerp_continue 1 no jump between frames; 0 (Quake's drawing) for comparison
 #   props    a row of crates between a Hostile dog and you (vrteleporters, room T): it gets round them (vr_ai_props 1);
 #            with 0, Quake's way, its time for comparison
+#   (several scenes: a comma list, e.g. "gates,props": the kit's run_baseline.py plays the scenes as parts in parallel lanes)
 AGENT=${1:?agent}; WHICH=${2:-all}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 W=C:/OHWorkspace/qvr-agents/$AGENT
+want() { [ "$WHICH" = all ] || [[ ",$WHICH," == *",$1,"* ]]; }
 # The server's random numbers seeded (sv_random_seed: SEED, 1) in every scene (gates, liquid and props too since
 # 2026-11-02: their unseeded AI made gates flaky): with fixed frames, each scene plays the same every run.
 mkdir -p "$W/scratch"
@@ -44,60 +46,60 @@ run() { # <tag> <script> [extra run.sh args]
     grep -E "stealthtest:|ENGINE|rror" "$W/scratch/stealth_$tag.log"
     grep -qE "FAIL|ENGINE (ERROR|CRASH)|TIMEOUT" "$W/scratch/stealth_$tag.log" && fail=1
 }
-if [ "$WHICH" = gun ] || [ "$WHICH" = all ]; then
+if want gun; then
     S="$PRE"
     for w in 154 155 156 157 158 160 161; do
         S="$S;impulse $w;wait10;vr_stealth_test 100;wait90;+attack;vr_mock_button main trigger 1;wait3;-attack;vr_mock_button main trigger 0;wait120"
     done
     run gun "$S;toggleconsole;quit"
 fi
-if [ "$WHICH" = blast ] || [ "$WHICH" = all ]; then
+if want blast; then
     run blast "$PRE;vr_stealth_test 101;wait300;toggleconsole;quit"
 fi
-if [ "$WHICH" = infight ] || [ "$WHICH" = all ]; then
+if want infight; then
     run infight "$PRE;vr_stealth_test 107;wait900;toggleconsole;quit"
 fi
-if [ "$WHICH" = saveload ] || [ "$WHICH" = all ]; then
+if want saveload; then
     run saveload "$PRE;vr_stealth_test 104;wait300;save qvr_stealth_mid;wait90;load qvr_stealth_mid;wait30;vr_stealth_test 105;wait4500;toggleconsole;quit"
 fi
-if [ "$WHICH" = liquid ] || [ "$WHICH" = all ]; then
+if want liquid; then
     run liquid "vr_fixed_frames 1;vr_fixed_frames_rate 90;sv_random_seed ${SEED:-1};map ${LIQMAP:-e1m7};wait60;god;notarget;${LIQPOS:+setpos $LIQPOS;wait5;}vr_stealth_test 108;wait1500;toggleconsole;quit"
 fi
-if [ "$WHICH" = kinds ] || [ "$WHICH" = all ]; then
+if want kinds; then
     run kinds "$PRE;vr_stealth_test 106;wait30000;toggleconsole;quit" -QuitOn "stealthtest: kinds done" # (the kit's games mount hipnotic and rogue too)
 fi
-if [ "$WHICH" = gates ] || [ "$WHICH" = all ]; then
+if want gates; then
     run gates "developer 1;vr_fixed_frames 1;vr_fixed_frames_rate 90;sv_random_seed ${SEED:-1};map vrteleporters;wait60;god;setpos -1100 1408 24 0 180 0;wait5;noclip 0;vr_stealth_test 110;wait16000;toggleconsole;quit" -QuitOn "stealthtest: gates done"
     grep -q "gates done" "$W/scratch/stealth_gates.log" || { echo "stealthtest: gates FAIL (never finished)"; fail=1; }
 fi
-if [ "$WHICH" = seethrough ] || [ "$WHICH" = all ]; then
+if want seethrough; then
     run seethrough "$PRE;vr_stealth_test 120;wait2000;toggleconsole;quit" -QuitOn "stealthtest: seethrough done"
     grep -q "seethrough done" "$W/scratch/stealth_seethrough.log" || { echo "stealthtest: seethrough FAIL (never finished)"; fail=1; }
 fi
-if [ "$WHICH" = hunt ] || [ "$WHICH" = all ]; then
+if want hunt; then
     run hunt "$PRE;vr_stealth_test 122;wait3000;toggleconsole;quit" -QuitOn "stealthtest: hunt done"
     grep -q "hunt done" "$W/scratch/stealth_hunt.log" || { echo "stealthtest: hunt FAIL (never finished)"; fail=1; }
 fi
-if [ "$WHICH" = trailnav ] || [ "$WHICH" = all ]; then
+if want trailnav; then
     run trailnav "$PRE;vr_stealth_test 125;wait9000;toggleconsole;quit" -QuitOn "stealthtest: trailnav done"
     grep -q "trailnav done" "$W/scratch/stealth_trailnav.log" || { echo "stealthtest: trailnav FAIL (never finished)"; fail=1; }
     # (the comparison: a tunable, set ahead by the console; put back before the quit, -noconfigwrite runs anyway)
     run trailnav_off "tune vr_nav_trail 0;$PRE;vr_stealth_test 125;wait9000;tune vr_nav_trail 1;toggleconsole;quit" -QuitOn "stealthtest: trailnav done"
 fi
-if [ "$WHICH" = corner ] || [ "$WHICH" = all ]; then
+if want corner; then
     run corner "$PRE;vr_stealth_test 126;wait9000;toggleconsole;quit" -QuitOn "stealthtest: corner done"
     grep -q "corner done" "$W/scratch/stealth_corner.log" || { echo "stealthtest: corner FAIL (never finished)"; fail=1; }
     run corner_off "tune vr_nav_trail_carry 0;$PRE;vr_stealth_test 126;wait9000;tune vr_nav_trail_carry 3;toggleconsole;quit" -QuitOn "stealthtest: corner done"
 fi
-if [ "$WHICH" = alarm ] || [ "$WHICH" = all ]; then
+if want alarm; then
     run alarm "vr_fixed_frames 1;vr_fixed_frames_rate 90;sv_random_seed ${SEED:-1};map vralert;wait60;god;vr_stealth_test 130;wait3000;toggleconsole;quit" -QuitOn "stealthtest: alarm done"
     grep -q "alarm done" "$W/scratch/stealth_alarm.log" || { echo "stealthtest: alarm FAIL (never finished)"; fail=1; }
 fi
-if [ "$WHICH" = noises ] || [ "$WHICH" = all ]; then
+if want noises; then
     run noises "tune vr_stealth_hunt_clue 4000;$PRE;vr_stealth_test 127;wait30000;tune vr_stealth_hunt_clue 256;toggleconsole;quit" -QuitOn "stealthtest: noises done"
     grep -q "noises done" "$W/scratch/stealth_noises.log" || { echo "stealthtest: noises FAIL (never finished)"; fail=1; }
 fi
-if [ "$WHICH" = dogs ] || [ "$WHICH" = all ]; then
+if want dogs; then
     for on in 0 1; do
         run dogs$on "$PRE;vr_monster_lerp_continue $on;vr_debug_drawn_moves progs/dog;vr_stealth_test 123;wait3000;toggleconsole;quit"
         J=$(grep -c "drawnmove: [0-9.]* ent" "$W/scratch/stealth_dogs$on.log")
@@ -106,7 +108,7 @@ if [ "$WHICH" = dogs ] || [ "$WHICH" = all ]; then
         [ "$on" = 1 ] && [ "$J" != 0 ] && { echo "stealthtest: dog_steps FAIL (jumps with the fix on)"; fail=1; }
     done
 fi
-if [ "$WHICH" = props ] || [ "$WHICH" = all ]; then
+if want props; then
     run props "vr_fixed_frames 1;vr_fixed_frames_rate 90;sv_random_seed ${SEED:-1};map vrteleporters;wait60;god;vr_stealth_test 124;wait3500;toggleconsole;quit" -QuitOn "stealthtest: props done"
     grep -q "props done" "$W/scratch/stealth_props.log" || { echo "stealthtest: props FAIL (never finished)"; fail=1; }
 fi
