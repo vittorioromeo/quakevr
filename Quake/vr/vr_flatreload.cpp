@@ -328,6 +328,9 @@ void openFrame(float dt)
         const float before = o.amount;
         o.amount = open ? za::min(1.f, o.amount + dt / za::max(0.02f, t.in))
                         : za::max(0.f, o.amount - dt / za::max(0.02f, t.back));
+        // (reloadstudio5: a procedural reload posing the gun took the open pose over as its first key's start, eased out by
+        // that key as the Reload Studio shows it: not eased out here as well, on its own clock.)
+        o.amount = flatprocreload::posesGun(h) ? 0.f : o.amount;
         if(vr_flat_reload_debug.value)
         {
             if(o.amount >= 1.f && before < 1.f)
@@ -349,21 +352,21 @@ void apply(hands::State& s)
     for(int h : {HAND_OFF, HAND_MAIN})
     {
         OpenPose& o = rs().openPose[h];
-        const float a = geom::smooth01(o.amount);
         o.rot = o.move = glm::vec3{0.f};
-        if(a <= 0.f || o.kind == 0)
+        // (reloadstudio5: not under a procedural reload's pose, which took it over: the frame it starts, too.)
+        if(o.amount <= 0.f || o.kind == 0 || flatprocreload::posesGun(h))
         {
             continue;
         }
-        const OpenTune t = openTune(o.kind);
-        const float side = h == HAND_MAIN ? 1.f : -1.f; // (yaw grows to the left: the right hand turns in by +yaw)
-        o.rot = glm::vec3{t.pitch, side * t.yaw, side * t.roll} * a;
-        o.move = glm::vec3{t.fwd, t.up, t.out} * a;
+        glm::vec3 move;
+        openPoseOf(h, o.kind, o.amount, o.rot, move);
+        const float side = h == HAND_MAIN ? 1.f : -1.f;
+        o.move = glm::vec3{move.x, move.z, side * move.y}; // (forward, up, out: the report's)
         const float yaw = glm::radians(s.bodyYaw);
         const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
         const glm::vec3 right{za::sin(yaw), -za::cos(yaw), 0.f};
         s.rot[h] += o.rot;
-        s.pos[h] += fwd * o.move.x + glm::vec3{0.f, 0.f, o.move.y} + right * (side * o.move.z);
+        s.pos[h] += fwd * move.x + right * move.y + glm::vec3{0.f, 0.f, move.z};
     }
     for(int h : {HAND_OFF, HAND_MAIN})
     {
@@ -401,6 +404,26 @@ bool busy(int h)
 float openShare(int h)
 {
     return h >= 0 && h < 2 ? geom::smooth01(rs().openPose[h].amount) : 0.f;
+}
+
+void openPoseOf(int h, int kind, float amount, glm::vec3& rot, glm::vec3& move)
+{
+    rot = move = glm::vec3{0.f};
+    const float a = geom::smooth01(za::clamp(amount, 0.f, 1.f));
+    if(kind == 0 || a <= 0.f)
+    {
+        return;
+    }
+    const OpenTune t = openTune(kind);
+    const float side = h == HAND_MAIN ? 1.f : -1.f; // (yaw grows to the left: the right hand turns in by +yaw)
+    rot = glm::vec3{t.pitch, side * t.yaw, side * t.roll} * a;
+    move = glm::vec3{t.fwd, side * t.out, t.up} * a;
+}
+
+int openPoseNow(int h, float& amount)
+{
+    amount = h >= 0 && h < 2 ? rs().openPose[h].amount : 0.f;
+    return h >= 0 && h < 2 && amount > 0.f ? rs().openPose[h].kind : 0;
 }
 
 } // namespace qvr::flatreload
