@@ -285,6 +285,9 @@ void filterSetQuery(int page, const za::String& text)
     filterPanel.query[page] = text;
     filterPanel.version++;
     filterPanel.keep[page] = 0;
+    // (rows hidden or shown and the cursor moved under a slider held or a drop-down open: both let go, menufilter)
+    ui().sliderGrab = false;
+    closeDropDown();
     if(!text.empty() && search.index.empty())
     {
         buildSearchIndex(); // (the pages below's rows: Search's index, built once)
