@@ -9600,6 +9600,36 @@ His words 2026-11-30: "The player hitzones seem to be a bit off, are they being 
   is drawn is what is hit, but it looks odd. A dedicated server draws no bodies: there the layout stays.
 - Review pictures (flat, Show Hit Zones, the bot side-on: standing, leaning, crouched, lying; before over after):
   `C:/OHWorkspace/qvr-kit/review/playerhitpose/php_review.png`.
+## kitfix: kit speedups from the kitprofile report (branch agent/kitfix, 2026-11-29)
+
+Kit-side only (qvr-kit commits bfc9229..5b40e3d); the measurements are the kit's scratch/kitfix/*_test.sh scripts.
+- **Result cache + targeted runs** (`scratch/refactor/run_baseline.py`, --jobs > 1, the default): a case that PASSed with
+  the same inputs (the exe's and progs.dat's bytes, the tree's QC/, quakevr/, Misc/, maps/ with local edits and untracked
+  files, the kit's run.ps1) is not run again (`case_cache.tsv`; `--no-cache` forces). Same 4 cases: 54 s, then 2 s.
+  `--targeted` (`--targeted-files a,b`) runs only what `tests_for.py` maps to the changed files and prints its mp_test
+  commands to run by hand (23 of 144 cases for walltorch_grab_test.sh + vr_arena_test.qc). `--dry` lists the selection.
+- **Slow cases** (`SLOW`: ragdoll_stagger, limb_wear, arena_6, walltorch_grab, ragdoll_climb, reload_pouchgren,
+  parry_pose; ~1160 s serial, ~0.32 h of a full run) run only with `--slow`, `--targeted` or an `--only` naming them.
+  Early quits: limb_wear and walltorch_grab don't idle after their verdicts (their time is 16 and 4 game launches), so no
+  test changed.
+- **Stale locks** (`slots.sh`, `run.sh`): every slot, exclusive claim and agent lock holds an owner record `o` (MSYS
+  pid, Windows pid, the game's qconsole.log). Released when the holder is gone, when held 10 min with its log silent
+  10 min, or (exclusive) held over `QVR_EXCL_MAX` s (900); each forced release is a `stale-release` line in slots.log. A
+  claim without a record keeps the 30-minute rule. `kit_health.sh` prints "locks older than 5 min" with each holder.
+  Before: a dead holder blocked every waiter until the 30-minute sweep; after: released in 10-11 s (slots_test.sh 5/5).
+- **One wait helper** (`wait_for.sh`): `--file`, `--log`/`--logcat --match`, `--pid`/`--winpid`, `--fail` (a crash line
+  or a lost device ends it at once), `--on` (lines for the caller), `--tick` (keep-alive). Builtins while waiting.
+  qp2_trace.sh uses it; brief_questhead.md and brief_rules.md say to use it instead of `sleep N` polls.
+- **Ship**: no rebuild when nothing a build reads changed since the tree's last passing build (build.sh writes
+  `scratch/.build_head` with builtins; `ship_stamp.sh built` checks outputs, edits and the commit diff: docs, *.md,
+  quakevr/data and the checklist may differ). Before: every ship rebuilt (no-op 11-20 s here, minutes under load);
+  after: a ~1 s check. `QVR_SHIP_REBUILD=1` builds anyway. `ship_task.sh` ends ship_<task>.log with "ship timings:" per
+  stage, `ship_any.sh` with "ship_any timings:" (merge, build, checks, tree_ship+integ).
+- **CPU pool** (`slots.sh acquire_cpu`, build.sh): the engine compile takes up to `QVR_BUILD_SLOTS` (12) of the 16 game
+  slots, 2 compile threads each (`-p:CL_MPCount`), at most 4 while his game runs; released when MSBuild ends; a
+  300 s wait gives up and builds unthrottled. 14 of 16 slots held: 2 threads. `QVR_NO_POOL=1`: as before.
+- Workers now run `run_baseline.py --targeted` (brief_rules.md); the coordinator runs the full suite per merge batch
+  with `--slow`.
 ## menusearch: a filter panel right of the scrollbar on every settings page; suggestions, Expand/Collapse All, Grey/Hide the other mode (branch agent/menusearch, 2026-11-29)
 
 His items 5 and 6 (kit fb1127n/words_1130e.md). New `Quake/vr/vr_menu_filter.inc` (included by vr_menu_help.inc after the
@@ -9703,4 +9733,29 @@ His words: they "rightfully do not seem to reuse the super shotgun and thunderbo
 - **Why the notes misled:** the weapons.txt comments said "these are the super shotgun's values". They were copied once as a first fit. 52 equals 2 in 75 keys (all hotspots), differs in 19 (att1_ok att2_*, fx_gfx_mask, mnt_*, muzzle_*, wpntxt_*); 53 equals 7 in 105, differs in 17. Notes rewritten (weapons.txt 52/53, DWELL.md 9.6, vr_adweapons.cpp recipes).
 - **Test:** console `vr_dwell_slots_check` (vr_adweapons.cpp) changes every numeric key of 52 and reads 2 (and back, and for 53/7): 1576 passed, 0 failed; wired into dwell_weapons_test.sh.
 - **Not changed (weaponident's):** pickup-identity fallbacks: QC vr_weaponinst.qc `WeaponInst_Owned` / `WeaponInst_OwnedSync` (client.qc:222 and 2550; vr_attach.qc:171; vr_magholster.qc:179) turn a plain lightning gun or super shotgun record into the owned Lance/Rotary variant by WID.
+## backloop: Back from Key Setup, Controller and Controller Bindings walks down one stack and never loops (branch agent/backloop, 2026-11-30)
+
+His report (2026-11-30): Back in Key Setup opened from the main menu's bindings panel (Setup Bindings) went to Options,
+whose Back went to Key Setup again. Cause: with no remembered page (optfix's `rememberScreenReturn` was only called from
+the VR pages' own rows), Key Setup's Back (M_Menu_Options_f -> VR_Menu_Open) opened Options "from" Key Setup
+(openFromAnywhere -> navEnterFrom(m_keys)), so Options' Back led back into it. The same happened for the Locomotion
+page's Flat Keys button and for any screen opened from the game (menu_keys).
+
+- One explicit stack: the VR pages' NavStack now also holds the screens. `VR_ScreenOpened(state)` (vr_menu.cpp), called
+  by every screen as it opens (menu.c M_Menu_Keys_f, M_Options_Init for Controller / Display / Graphics / Interface /
+  Game, M_Menu_Calibration_f; vr_bindsetup.cpp open), pushes the screen above what it was opened from (the page shown
+  and its stack, another menu such as the main menu, or another screen); opened from the game: a stack of its own.
+  By Back into a screen (leaveTo, or a screen's Back to its parent screen) the stack is kept. navPush drops what is
+  above an entry already on the stack, so no place is ever on it twice.
+- A screen's Back (VR_Menu_Open while a screen is shown) pops it and goes to what is under it: a page (with the stack
+  under it), the main menu, or another screen. Nothing under it (opened from the game or the console): Options with a
+  fresh stack, whose Back is the main menu. `rememberScreenReturn` and the single remembered page are gone.
+- Chains now (flat and VR): main menu Setup Bindings > Key Setup > main menu; Options > Keyboard, Mouse and Controller >
+  Key Setup / Controller > that page > Options > main menu; Calibration > Controller > ...; Locomotion > Flat Keys >
+  Locomotion > ... > main menu; menu_keys from the game > Options > main menu; a corner jump out of Key Setup to a page:
+  page > Key Setup > main menu.
+- Test: `menu_vr backlooptest` (Misc/quakevr/menu_backloop_test.sh, flat and the mock headset): ten entry points, Back
+  by Escape and the pad's B in turn, each must reach the main menu (or close) within 8 presses, nothing twice, and the
+  first Back must land where the screen was opened from; the scenarios run back to back so a stale return would show.
+  34 passed, 0 failed in both modes. The on-screen Back buttons go through the same key handlers (goBack / M_Keydown).
 - Follow-up (coordinator, from menusearch): in the headset the keyboard now shows only with the drop-down console, a page with a text field or another VR page (m_vr), not on Quake's own menus: on the main menu it caught the laser meant for the corner's RESET at vr_menu_scale 0.4 (menu_flat_panel_test 30/1, now 31/0).
