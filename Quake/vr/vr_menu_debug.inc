@@ -525,6 +525,10 @@ za::Vector<Item> pageDebugProfiling()
                   "when the engine lacks it or progs.dat is not the one it came from."),
         command("QuakeC in the Interpreter (Default)", "vr_qc_cpp 0;vr_qc_cpp_info")
             .help("vr_qc_cpp 0: QuakeC runs in the interpreter (progs.dat), the default."),
+        command("Progs from the Built-in Image (Next Map)", "vr_qc_builtin_progs 1;vr_qc_cpp_info")
+            .help("vr_qc_builtin_progs 1: from the next map load the server's progs comes from the engine itself (the "
+                  "image of progs.dat built in with QvrQcCpp=1; QC_TO_CPP.md section 6, step 2), not from the file. 0 "
+                  "(the default) reads progs.dat."),
         command("Add 3 Big Test Lights", "vr_test_dlights 3")
             .help("vr_test_dlights 3: three lasting dynamic lights as big as an explosion's (radius 350), in a row 160 units "
                   "ahead: the cost of big lights on a still scene (vr_test_dlights <count> <radius> <distance>; 0 removes "

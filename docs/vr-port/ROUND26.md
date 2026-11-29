@@ -7514,6 +7514,34 @@ different when I close the animation studio"); reloadstudio4's open items. His r
   the attach, not the pouch (constant), not the gun (0.4 u). Midway place is therefore still not checked by the test.
   (c) Super nailgun eject key end 0.66 u: not looked at. (d) No new frame strips.
 
+## qcprep: tonight's QuakeC -> C++ conversion prepared, nothing converted (branch agent/qcprep, 2026-11-29)
+
+His words (2026-11-29): a complete QuakeC removal and C++ conversion overnight; prepare as much as possible while he
+keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's runbook" has every command.
+- **Driver** `Misc/quakevr/qc_convert/qc_convert.py <agent> gen|build|compare|smoke|suite <chunk>|verdict|fast`:
+  FTEQCC -cppout with the vcxproj's flags (raw copy in build/qccpp_raw), the readable passes, the test registry, the
+  QVR_QC_CPP=1 build, qc_cpp_compare, a 41-case smoke subset and the run_baseline chunks in both modes, compared case
+  by case into scratch/qc_convert/verdict.txt. Each stage one call.
+- **Readable pass, step 1.1** `qc_passes.py <dir> --passes flow`: loops (for/continue/break), if/else/else if from the
+  generator's labels and gotos; 24,794 functions, 933 jumps left as gotos; QCPP_COUNT kept (profile totals exact). 3 s.
+  Built clean (/W3 /WX); qc_cpp_compare e1m1, hip1m1, saveload 3/0 with it, the profile totals equal. `nocount`
+  (step 1.5) written, not built. Steps 1.2-1.4 and 1.6 not written: they need value-based macros, so the generator.
+- **Built-in progs image, step 2**: `qc_image.py` writes progs.dat's bytes as build/qccpp/qc_image.cpp (vcxproj
+  QvrQcCppImage, QvrQcCpp builds only); `vr_qc_builtin_progs 1` (QVR_QC_BUILTIN_PROGS=1; Debug > Profiling "Progs from
+  the Built-in Image") makes PR_LoadProgs (pr_edict.c, VR_QCCpp_BuiltinProgs in vr_qccpp.cpp) load the server's
+  progs for the quakevr game from it; same bytes, same CRC; vr_qc_cpp_info says which. `qc_cpp_compare.py --builtin`:
+  e1m1, bots_dm4 equal; saveload equal on a rerun (the first run differed in stl_light alone after the load, the
+  known client light-reading flake of qc2cpp3).
+- **Test registry, step 4** `test_registry.py <tree>`: 766 numbered tests, 62 dispatchers, 192/192 *_test.qc mapped to
+  their generated files, 47 impulse tests, 0 missing; writes qc_tests.inc (not yet read by the engine).
+- **Switch, steps 3/5** `qc_switch.py <tree> [--apply]`: 824 files to Quake/game/<qc path>.cpp, QC/ + QuakeC.cmake +
+  fteqcc.json + progs.dat parked (moved, removals staged with git add -A: nothing deleted), 23 edits listed by file and
+  line (vcxproj, CMake, Android, flatpak, tarball, release scripts, qvr_checks, fgdgen, tests_for).
+- **The fixed-frame leak with maxplayers > 1**: not found. `qc_cpp_compare --control bots_dm4 combat_48` 2/2 equal at
+  full priority; qc2cpp4's differences were in low-impact runs. Reading the frame loop: the server's ticks, realtime
+  and the mock's pose times all step by the fixed 1/72 s; left to check: the low-impact mode (CPU count: Box3D
+  threads), the bots' hand speeds from pose-clock floats.
+- qc_cpp_compare.py: `--no-profile`, `--builtin`.
 ## questnext2: next on his Quest for a standalone test session; the Android build fixed after the split merge (branch agent/questnext2, 2026-11-29)
 
 - **Android build broken on next since the split merge:** client.h's `#define cls (cl_seat->cstatic)` rewrote jni.h's
