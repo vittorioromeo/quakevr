@@ -4,6 +4,7 @@
 
 #include "vr_view_internal.hpp"
 #include "vr_seat.hpp"
+#include "vr_adguns.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
@@ -509,6 +510,19 @@ namespace
     for(int i = 0; i < weapons::maxHotspots; i++)
     {
         if(weapons::isGripType(weapons::hotspot(slot, i).type))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Whether a slot has a hotspot of that type (a Grip: a foregrip, as against a Cup).
+[[nodiscard]] bool hasHotspotOfType(int slot, weapons::HotspotType type)
+{
+    for(int i = 0; i < weapons::maxHotspots; i++)
+    {
+        if(weapons::hotspot(slot, i).type == type)
         {
             return true;
         }
@@ -1557,12 +1571,23 @@ void chooseGrip(const WeaponFrame& wf)
         }
         else if(!holdsOne)
         {
+            // Flatscreen play, an AD soldier's gun (adflatgrip, his note 2026-11-30: "the defender shotgun doesn't have a 2H
+            // grip pose", flat, the free hand): its foregrip, never the cup under its pistol grip. The free hand hangs
+            // nearer that cup, which no pose carries it to (vr_flatsight.cpp carryToGrip), so it was never held two-handed;
+            // on the foregrip the stance carries it there and vr_twohand takes the hold, as on our rocket launcher. (Our burst
+            // rifle and the vanilla guns with a cup keep the nearest, as before.)
+            const bool foregripOnly = flatplay::active() && wf.model && adguns::variantOf(wf.model->name) >= 0 &&
+                                      hasHotspotOfType(slot, weapons::HotspotType::Grip);
             float best = 1e30f;
             for(int i = 0; i < weapons::maxHotspots; i++)
             {
                 // A cup is where the helping hand's palm goes: taken by the palm (round 21, third pass).
                 // (As tracked: the hands drawn out of each other and the body, vr_body_collide, choose as without it.)
                 const WorldHotspot& w = worldHotspots()[hand][i];
+                if(foregripOnly && (w.type != weapons::HotspotType::Grip || i == magSpot()[hand]))
+                {
+                    continue;
+                }
                 // (Flatscreen play: from where that hand hangs off the gun at a level look: no look changes which grip it is.)
                 const glm::vec3 from = (w.type == weapons::HotspotType::Cup ? hands::palmPoint(s, 1 - hand) : s.pos[1 - hand]) + flatplay::levelHang(s, 1 - hand);
                 // (The magazine: its box's surface, wherever along it.)

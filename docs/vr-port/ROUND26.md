@@ -9521,3 +9521,31 @@ Follows "elite2", "elite3", "elitefix".
 - The "overkilled" grunt was not gibbed (its health -1 and its whole body after 400-point world hits and two corpse hits):
   a head gib keeps its edict and look, so it fades the same way, but no run here showed one.
 - Files: vr_humlook.cpp/.hpp, vr_main.cpp (testFrame), vr_tunables*.inc, vr_menu_debug.inc, Misc/quakevr/elitefade_test.sh.
+## adflatgrip: flat play's free hand holds every AD soldier's gun two-handed (branch agent/adflatgrip, 2026-11-30)
+
+His words (2026-11-30): "the defender shotgun doesn't have a 2H grip pose and RMB doesn't trigger the zoom mode that other
+similar weapons support"; where: "Flat, free hand". Follows "weaponfix" (which found the free hand never held any AD soldier's
+gun in flat play, "grip none held 0").
+- **Cause:** the AD soldiers' guns (our burst rifle's variants, `v_gruntgun.mdl#adv0..7`, weapons.txt slots 27-31) have two
+  grip hotspots: hs1 the foregrip (Grip) and hs2 a Cup under the pistol grip. vr_view_weapon.cpp `chooseGrip` takes the one
+  nearest where the free hand hangs, which in flat play is the cup; a cup/palm grip is never carried to by a pose
+  (vr_flatsight.cpp `carryToGrip`), so the stance only laid the hand by the foregrip (the "look", not held: no 2H grip pose,
+  vr_twohand never took it). Our rocket launcher has the foregrip alone, so it was always taken.
+- **Fix (engine, no QC):** `chooseGrip`, flat play only (`flatplay::active()`), an AD soldier's gun (`adguns::variantOf` of
+  its model >= 0) with a Grip hotspot: chooses among its Grip hotspots only (not the cup, not the immersive magazine). The
+  stance carries the free hand there and vr_twohand takes the hold: the same pin, take and 2H grip pose as the rocket launcher's
+  and as VR's off hand. VR's choice, our burst rifle (slot 21) and the vanilla guns with a cup (shotgun, super shotgun,
+  nailgun, thunderbolt, Plasma Gun, Widowmaker) keep the nearest, as before (not asked; the same rule would give them the
+  foregrip too if he wants it).
+- **RMB zoom:** works on every AD soldier's gun, before and after (`vr_flat_sight_check` on the Defender's: "zoom t 1.00 fov
+  59.34"), the free hand staying on the foregrip while zoomed. Not reproduced as broken here.
+- **Diagnostics:** `vr_flatplay_status` prints a new line "grip case: carried C, hotspot H cup C palm P one-handed O reload's
+  R, ahead F of D (needs dot T)": why the free hand is or is not carried onto the grip.
+- **Test:** `Misc/quakevr/flattwohand_test.sh` (16/0): now also our rocket launcher (impulse 160) and every AD soldier's gun
+  (vr_ad_test 73..80: rocket, grenade, plasma rifle, Defender, Centurion, Pyro, Fumigator) each checked "the off hand on
+  its grip hotspot (held holding: helpKind 1" and "grip case: carried 1 ... cup 0 palm 0"; the plasma rifle's old
+  "stance ... going on it" check became this one. Without the fix all seven read "no grip there a second hand can take"
+  (cup 1 palm 1, the grip 5.2 units behind the hand). flatswap_test.sh: 0 runs failed.
+- **Scene:** quakevr/scenarios/flat_adgun_grip.txt (the Defender's shotgun in the main hand).
+- Files: Quake/vr/vr_view_weapon.cpp (chooseGrip, hasHotspotOfType), Quake/vr/vr_flatsight.cpp (status line),
+  Misc/quakevr/flattwohand_test.sh, quakevr/scenarios/flat_adgun_grip.txt.
