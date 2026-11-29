@@ -310,10 +310,10 @@ QVR_CVAR(vr_box3d_threads, "1", CVAR_ARCHIVE)        // Box3D's step shared betw
 QVR_CVAR(vr_box3d_new_props_ms, "2", CVAR_NONE)      // a burst's new prop bodies (gibs, debris) made while the frame's entity sync has taken less than this many ms (the first always), the rest the next frames (Quake moves them meanwhile); 0 all at once, as before (questspikes2: up to 8 ms of the Quest's frame)
 // questspikes3 (his "the framerate dips when gore/particles are created"): gore and debris props (vr_box3d_hands.cpp
 // isGibProp: small gibs, Quake's gibs and heads, cut limbs, explosion chunks) in a burst. vr_box3d_gib_bullets 0: never
-// bullets (continuous collision against the other props when fast; the world still stops them) (Standalone 0);
-// vr_box3d_gib_sleep (m/s, 0 Box3D's own): asleep under this speed (Standalone 0.3); vr_box3d_gibs_awake_max (0 off):
-// past this many awake, the slowest under vr_box3d_gibs_awake_speed (m/s) settle: damped, asleep under it (Standalone
-// 32 24 20). vr_physics_steptime prints the most awake and the settled.
+// bullets (continuous collision against the other props when fast; the world still stops them);
+// vr_box3d_gib_sleep (m/s, 0 Box3D's own): asleep under this speed; vr_box3d_gibs_awake_max (0 off):
+// past this many awake, the slowest under vr_box3d_gibs_awake_speed (m/s) settle: damped, asleep under it (no
+// no preset sets them: no gain measured, ROUND26). vr_physics_steptime prints the most awake and the settled.
 QVR_CVAR(vr_box3d_gib_bullets, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gib_sleep, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gibs_awake_max, "0", CVAR_ARCHIVE)
@@ -2349,7 +2349,7 @@ QVR_CVAR(vr_rig_plain, "0", CVAR_ARCHIVE)             // your own body, hands, h
 // its own light and ambient cube per pixel, the dynamic lights added flat with Quake's lights (else the plain loop);
 // no normal maps, dynamic occlusion, sheen, rim light, reflections or dents' colour (their push stays). A batch with
 // skin tone, a stump or a morph keeps its usual form. 2 (a probe): lit at the vertices (QVR_APLAIN_VLIGHT). Needs the
-// plain forms (the ES profile; the PC's with vr_gl_pc_forms 1). Standalone 1.
+// plain forms (the ES profile; the PC's with vr_gl_pc_forms 1). No preset sets it yet (ROUND26 "questspikes3").
 QVR_CVAR(vr_models_lean, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_weapon_reflections, "1", CVAR_ARCHIVE)    // your weapons' metal reflects the room round you (a small cube map of the world, vr_envmap.cpp; 0 off)
 QVR_CVAR(vr_weapon_reflections_strength, "1.2", CVAR_ARCHIVE) // how strongly (0..2)

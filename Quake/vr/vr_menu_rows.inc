@@ -3896,7 +3896,7 @@ QVR_TOGGLE(vr_rig_plain, "Plain Own Models",
     "the cheaper model shader (on in the Standalone preset: they cover much of the view).")
 QVR_TOGGLE(vr_models_lean, "Lean Monster Shading",
     "Monsters, corpses, gibs and pickups drawn by the leanest model shader: their skins, blood, glows and elite marks "
-    "kept, without surface bumps, sheen or soft shadowing (on in the Standalone preset: a monster "
+    "kept, without surface bumps, sheen or soft shadowing (a monster "
     "up close fills the view). Needs the cheaper model shaders (the Quest; on PC, vr_gl_pc_forms 1).")
 QVR_SLIDER_BYNAME(vr_viewmodel_minlight, "Hands' Least Light", 0.f, 32.f, 1.f, "%.0f", ext(),
     "How lit your hands and weapons stay in the dark (Quake: 24).")
@@ -6441,10 +6441,10 @@ QVR_CYCLE(vr_box3d_new_props_ms, "New Physics Bodies Budget",
     {0.f, "Off"}, {1.f, "1 ms"}, {2.f, "2 ms"}, {4.f, "4 ms"})
 QVR_TOGGLE(vr_box3d_gib_bullets, "Fast Gibs Hit Other Props",
     "vr_box3d_gib_bullets: fast gibs and debris checked against the other props along their whole flight (On), or "
-    "only against the level and doors (Off: cheaper in a burst; off in the Standalone preset).")
+    "only against the level and doors (Off: cheaper in a burst).")
 QVR_CYCLE(vr_box3d_gib_sleep, "Gibs Come to Rest Under",
     "vr_box3d_gib_sleep: gibs and debris fall asleep (stop being simulated) once slower than this; Box3D's own: "
-    "0.05 m/s (0.15 for small gibs). Higher: a burst's pile settles sooner (0.3 in the Standalone preset).",
+    "0.05 m/s (0.15 for small gibs). Higher: a burst's pile settles sooner.",
     {0.f, "Box3D's"}, {0.3f, "0.3 m/s"}, {0.6f, "0.6 m/s"})
 QVR_CYCLE(vr_box3d_gibs_awake_max, "Gibs Awake Cap",
     "vr_box3d_gibs_awake_max: past this many gibs and debris moving at once, the slowest (sliding or rolling, not "

@@ -175,10 +175,7 @@ constexpr presetcore::Row standaloneRows[] = {
     // dynamic lights flat or at the vertices: no gain); the bumps and the picture otherwise as before
     {&vr_parallax_models,             {"0",      "0",      "0"}},
     {&vr_parallax_authored,           {"0",      "0",      "0"}},
-    // questspikes3 (the same words): the world's models by the lean form (vr_render.cpp VR_AliasLeanUse): skin, wounds,
-    // glows, the elite marker, lit at their vertices; two grunts filling the view were ~6 ms of shading with every other
-    // part of the full shader (ROUND26 "questspikes3": the measured A/B)
-    {&vr_models_lean,                 {"1",      "1",      "1"}},
+    // (questspikes3: vr_models_lean, the world's models' lean form, not a row yet: no gain shown on the headset, ROUND26)
     // Lights from things (each one a cluster entry every pixel near it walks)
     {&vr_torch_lights,                {"2",      "2",      "1"}},
     {&vr_lavanail_lights,             {"2",      "2",      "1"}},
@@ -207,11 +204,8 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_decal_bucket_max,            {"48",     "32",     "32"}},
     {&vr_ragdoll_max,                 {"4",      "3",      "3"}},
     {&vr_smallgibs_max,               {"19",     "14",     "10"}},     // (0.6x, his call above)
-    // questspikes3: a burst's gore and debris bodies cheaper in Box3D's step: never bullets, asleep sooner, the slowest
-    // past a cap settled (vr_box3d_step.cpp capAwakeGibs; ROUND26 "questspikes3": the crowd blast measured)
-    {&vr_box3d_gib_bullets,           {"0",      "0",      "0"}},
-    {&vr_box3d_gib_sleep,             {"0.3",    "0.3",    "0.3"}},
-    {&vr_box3d_gibs_awake_max,        {"32",     "24",     "20"}},
+    // (questspikes3: vr_box3d_gib_bullets / _gib_sleep / _gibs_awake_max not rows: the crowd blast's step the same on the
+    // headset; its tail is the ragdolls' death throes, ROUND26)
     {&vr_limbs_max,                   {"12",     "8",      "8"}},
     // qtune: gibs, heads and limbs settled 5 s after a fight past this many: the farthest from you go (none within 160)
     {&vr_gore_trim_max,               {"24",     "20",     "16"}},
