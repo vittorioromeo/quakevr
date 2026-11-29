@@ -8725,3 +8725,10 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 
 ## scenefix2
 - Three scenes left a setting changed (scenario_check SCNLEAK): agrunt_thrustloop (vr_agrunt_test stays 243), beaststudio (vr_agrunt_freeze), flat_proc_reload_new (vr_test_give_wid 5). Each now has a "cvar <name> <default>" line (0, 0, -1) so the scenario system saves the value and puts it back at the end. Scene files only. NOT run: the disk was full (0-3 GB free, other trees) and the build failed with no space on device.
+
+## Code audit: A/B flags, cvars to promote, debug-only cvars, dead paths (branch agent/auditcode, 2026-11-30)
+- Audit only, no code changed: docs/vr-port/AUDIT_CODE.md (his words 2026-11-30). 52 A/B switches in 9 groups (~1,300 C++ lines of old paths; the QC-vs-engine compare modes after the conversion), 3 cvars to promote (vr_attach_dagger_x/y/z) and 3 to ask about (vr_gore_dents, vr_flat_taa, vr_climb), 655 debug-only cvars with a proposed QVR_DEVCVAR table (constants in a release, as the tunables), 20 uncalled C++ functions (~100 lines), 72 uncalled QC functions (~2,000 lines, after the conversion), 5 default-off experiments nobody turns on, no #if 0 in our code.
+- Each item has its file:line, default, readers, test setters and first commit; nothing is removed until he says yes. Scan scripts: scratch/auditcode/ (not committed).
+## auditfiles (2026-11-30)
+
+Audit only, no deletions: [AUDIT_FILES.md](AUDIT_FILES.md) (assets: 1 unused sound; branches: 147 merged remote agent branches plus 9, 22 unmerged to decide; scripts: 228 docs-only one-offs; docs: index misses 80 docs, 5 round logs and 17 docs archivable).
