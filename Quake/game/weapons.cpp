@@ -8244,6 +8244,7 @@ void ImpulseCommands ()
 	float cheatHand, cheatWid, ternary, cheatFlags, ternary_77486, cheatVar, ternary_77488, adAnyway, hs, hsc, fgWant, ternary_77496, ternary_77497, ternary_77498, ternary_77499, throwUp, throwCancel, grabImp, flatHand, ternary_77504, cycleHand, ternary_77506, backHand, ternary_77508, testHand, testIndex, testType, t0;
 	int t4 = I(77516); // (read before written on a path: the VM's slot)
 	int made, hsInst, hsModel;
+#ifdef QVR_TESTS
 	// if(!deathmatch && (!coop || self.impulse == 241) && VR_TestImpulse())
 	t0 = !G->deathmatch;
 	if (QI(t0))
@@ -8260,6 +8261,7 @@ void ImpulseCommands ()
 		// return;
 		QCPP_LEAVE(); return;
 	}
+#endif
 	// if(VR_FlatHolster_Impulses())
 	t0 = qc::VR_FlatHolster_Impulses() != 0.0f;
 	if (QI(t0))
@@ -8404,6 +8406,7 @@ void ImpulseCommands ()
 		// return;
 		QCPP_LEAVE(); return;
 	}
+#ifdef QVR_TESTS
 	// if(!deathmatch && self.impulse >= 90 && self.impulse < 96)
 	t0 = !G->deathmatch;
 	if (QI(t0))
@@ -8510,6 +8513,7 @@ void ImpulseCommands ()
 		// return;
 		QCPP_LEAVE(); return;
 	}
+#endif
 	// if(self.impulse == 46 || self.impulse == 50 || self.impulse == 51)
 	t0 = E(G->self)->impulse == 46.0f;
 	if (!QI(t0))
@@ -9106,8 +9110,10 @@ void ImpulseCommands ()
 	// if(self.impulse == 208) // QVR test: each thrown axe, stuck or not (vr_axestick.qc)
 	if (E(G->self)->impulse == 208.0f)
 	{
+#ifdef QVR_TESTS
 		// VR_AxeStick_TestReport();
 		qc::VR_AxeStick_TestReport();
+#endif
 	}
 	// if(self.impulse == 253)
 	if (E(G->self)->impulse == 253.0f)

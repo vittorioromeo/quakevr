@@ -127,8 +127,6 @@ param(
     [switch]$ApkDev,
     # Download address templates for latest.json ({tag}, {file}), in order. Default: the GitHub release's own assets.
     [string[]]$UrlBase = @(),
-    # fteqcc64.exe. Default: $env:FTEQCC, the repo's Tools\fteqcc\fteqcc64.exe, then PATH.
-    [string]$Fteqcc = "",
     # MSBuild.exe. Default: the newest Visual Studio with MSBuild and the ClangCL toolset (vswhere).
     [string]$MSBuild = "",
     # The GitHub repository (owner/name) of the release; the installer's feeds point at vittorioromeo/quakevr.
@@ -655,13 +653,6 @@ elseif ($dotnetSdk.Code -ne 0) { Problem "no .NET SDK matching Installer\global.
 else { Say ".NET SDK $($dotnetSdk.Text)" }
 $python = if (Get-Command python -ErrorAction SilentlyContinue) { "python" } else { $null }
 if (-not $python) { Problem "python not found (the checks and make_release.py need Python 3)" }
-if (-not $Fteqcc) {
-    # The repo's own first (Tools/fteqcc/README.md): a stock FTEQCC writes the 16-bit progs format, which the build refuses.
-    $Fteqcc = @($env:FTEQCC, (Join-Path $root "Tools\fteqcc\fteqcc64.exe")) |
-        Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
-    if (-not $Fteqcc) { $Fteqcc = (Get-Command fteqcc64 -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
-}
-if (-not $Fteqcc -or -not (Test-Path -LiteralPath $Fteqcc)) { Problem "fteqcc64.exe not found (-Fteqcc, FTEQCC, Tools\fteqcc\fteqcc64.exe or PATH)" } else { $Fteqcc = (Resolve-Path $Fteqcc).Path; Say "fteqcc: $Fteqcc" }
 # The tuned constants: live in a development build, kept in tunables.cfg; a release folds in vr_tunables.inc's defaults,
 # so a value not promoted is lost (RELEASING.md, "Step by step"). A -Local test release ships to nobody: a warning.
 $tunablesFile = if ($TunablesCfg) { $TunablesCfg } else { "C:\OHWorkspace\quakevr-iw\quakevr\tunables.cfg" }
@@ -812,7 +803,7 @@ if ($DryRun) {
     $seq = New-Object System.Collections.Generic.List[string]
     if ($RunTests) { $seq.Add("tests: python Misc\release\run_test_suite.py $TestAgent --build --log-dir $outDir\tests $($testArgs -join ' ')   (kit build.sh $TestAgent, then $testCount ($TestProfile profile, parallel lanes); a failure stops here)") }
     if ($bumpPending) { $seq.Add("write VERSION = $Version; git commit -m ""Version $Version"" -- VERSION   (local)") }
-    $seq.Add("build: out\release\$Version moved aside if there; qvr_checks (Tools/qvr_checks: statics, qc_precedence, release_qc), fgdgen.py --check; MSBuild ironwail.sln ReleaseLTO|x64 /p:QvrReleaseVersion=$Version; package-quakevr.ps1 (recompiles the QC without the tests: fteqcc -DQVR_NO_TESTS; the checkout gets its development progs.dat back); dotnet publish QuakeVR.Installer; dotnet build QuakeVR.Installer.sln; the installer self-tests")
+    $seq.Add("build: out\release\$Version moved aside if there; qvr_checks (Tools/qvr_checks: statics), fgdgen.py --check; MSBuild ironwail.sln ReleaseLTO|x64 /p:QvrReleaseVersion=$Version (the game code's release flavour: QVR_NO_TESTS, no tests); package-quakevr.ps1 (checks the exe's flavour); dotnet publish QuakeVR.Installer; dotnet build QuakeVR.Installer.sln; the installer self-tests")
     if ($apkBuild) { $seq.Add("Quest APK: bash Android/release_apk.sh build (QVR_ANDROID_RELEASE=1 build_native.sh: Release, QVR_RELEASE, ThinLTO, into build-android-release; package_apk.sh: not debuggable, the release key; check_apk.sh vr release); its unstripped libquakevr.so kept in symbols\") }
     elseif ($Apk -and -not $ApkDev) { $seq.Add("Quest APK: bash Android/release_apk.sh check $Apk (check_apk.sh vr release)") }
     $seq.Add("shipped cache: $(if ($SkipShippedCache) { 'none (-SkipShippedCache)' } elseif ($quakeOk -or $detectAfterBuild) { 'python Misc\release\make_shipped_cache.py --exe <package>\ironwail.exe --game <package>\quakevr --out <package>\quakevr\cache_shipped (vrcalibration, vrtutorial, vrstart: hull trees, light grids), then write-package-manifest.ps1 again' } else { 'none (no Quake folder)' })")
@@ -887,23 +878,19 @@ if ($bumpPending) {
 }
 
 # ------------------------------------------------------------------------------------------------------------------
-Step "Source checks (statics, QC precedence, FGD)"
+Step "Source checks (statics, FGD)"
 # (Tools/qvr_checks: the checks' C++ tool, built first)
 Invoke-Logged $msbuild @("Tools\qvr_checks\qvr_checks.vcxproj", "-p:Configuration=Release", "-p:Platform=x64", "-m", "-v:m", "-nologo") (Join-Path $logs "msbuild_qvr_checks.log") | Out-Null
 $qvrChecks = Join-Path $root "build\qvr_checks\qvr_checks.exe"
 Invoke-Logged $qvrChecks @("statics") (Join-Path $logs "check_statics.log") | Out-Null
 Say "statics: ok"
-Invoke-Logged $qvrChecks @("--fteqcc", $Fteqcc, "qc_precedence") (Join-Path $logs "check_qc_precedence.log") | Out-Null
-Say "QC precedence: ok"
-Invoke-Logged $qvrChecks @("--fteqcc", $Fteqcc, "release_qc") (Join-Path $logs "check_release_qc.log") | Out-Null
-Say "release QC (-DQVR_NO_TESTS): ok"
 Invoke-Logged $python @("Misc\trenchbroom\fgdgen.py", "--check") (Join-Path $logs "fgd_check.log") | Out-Null
 Say "FGD: ok"
 
 # ------------------------------------------------------------------------------------------------------------------
-Step "Engine and QuakeC (ReleaseLTO x64, $versionText)"
+Step "Engine and game code (ReleaseLTO x64, release flavour, $versionText)"
 $msbuildArgs = @("Windows\VisualStudio\ironwail.sln", "-p:Configuration=ReleaseLTO", "-p:Platform=x64", "-m", "-v:m", "-nologo",
-    "-p:QvrQcCompiler=$Fteqcc", "-p:QvrReleaseVersion=$Version", "-p:QvrNoLto=0")
+    "-p:QvrReleaseVersion=$Version", "-p:QvrNoLto=0")
 if ($Rebuild) { $msbuildArgs += "-t:Rebuild" }
 Invoke-Logged $msbuild $msbuildArgs (Join-Path $logs "msbuild.log") | Out-Null
 $exe = Join-Path $root "Windows\VisualStudio\Build-ironwail\bin\x64\ReleaseLTO\ironwail.exe"
@@ -934,7 +921,7 @@ Say "symbols kept: $symbolsDir (ironwail.exe, ironwail.pdb)"
 # ------------------------------------------------------------------------------------------------------------------
 Step "Package (Windows\package-quakevr.ps1, the allowlist)"
 $pkgLog = Join-Path $logs "package.log"
-& (Join-Path $root "Windows\package-quakevr.ps1") -Fteqcc $Fteqcc -Dist $packageDir -NoZip -Version $versionText *>&1 |
+& (Join-Path $root "Windows\package-quakevr.ps1") -Dist $packageDir -NoZip -Version $versionText *>&1 |
     ForEach-Object { "$_" } | Set-Content -Encoding utf8 $pkgLog
 Get-Content $pkgLog | Select-Object -Last 3 | ForEach-Object { Say "  $_" }
 $manifest = Get-Content -Raw (Join-Path $packageDir "manifest.json") | ConvertFrom-Json

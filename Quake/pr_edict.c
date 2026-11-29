@@ -2446,7 +2446,7 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 
 	PR_ClearProgs(qcvm);	//just in case.
 
-	// QVR: the built-in image (vr_qc_builtin_progs: the server's progs for Quake VR's game in the C++ build), its CRC
+	// QVR: the built-in image (the server's progs for Quake VR's game: vr_qccpp.cpp), its CRC
 	// progs.dat's; nobytecode when it has no statements for the interpreter
 	qcvm->nobytecode = false;
 	builtincrc = -1;
@@ -2662,7 +2662,7 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 	qcvm->effects_mask = PR_FindSupportedEffects ();
 
 	VR_OnProgsLoaded (); // QVR
-	VR_QCCpp_ProgsLoaded (); // QVR: vr_qc_cpp checks its C++ against this progs at the next call
+	VR_QCCpp_ProgsLoaded (); // QVR: the game code checks this progs is its image at the next call
 	PR_WarnUnboundBuiltins (); // QVR: after the VR builtins are bound
 	VR_TracyQCProgs (); // QVR: Tracy builds only; after VR_OnProgsLoaded bound the VR builtins
 

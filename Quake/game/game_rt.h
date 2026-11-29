@@ -1,5 +1,6 @@
-// qccpp_rt.h -- the runtime of the C++ that FTEQCC's -cppout writes from our QuakeC (Tools/fteqcc/qcc_cpp.c;
-// docs/vr-port/QC_TO_CPP.md). Each macro is one interpreter statement exactly as pr_exec.c / vr_qcexec_loop.inc run
+// game_rt.h -- the runtime of the game code (Quake/game: the C++ that FTEQCC's -cppout wrote from our QuakeC, committed
+// as source at the switch, 2026-11-29; was Quake/vr/qccpp/qccpp_rt.h; docs/vr-port/QC_TO_CPP.md). Each macro is one
+// interpreter statement exactly as pr_exec.c / vr_qcexec_loop.inc run
 // it: the same float steps in the same order (no FMA contraction: the generated files build with -ffp-contract=off),
 // the same memory (the VM's globals and edict fields), the same checks, errors and edict-index hooks. Since qcconv2
 // (QC_TO_CPP.md section 8) a typed function's value is returned in C++ (OFS_RETURN only where a reader needs it: the
@@ -7,6 +8,13 @@
 // `profile` and vr_qcprofile while a profiler runs: qcpp_slow), entries and exits are inline, builtins are called
 // straight (qcpp_builtins) or as C++ functions (namespace qbi).
 #pragma once
+
+// QVR_TESTS: the tests (the *_test.cpp files, the test impulses, the Debug menu rows' game side) are built in; a
+// release build defines QVR_NO_TESTS and leaves them out (the vcxproj's /p:QvrQcNoTests=1 or a release version, CMake's
+// -DQVR_NO_TESTS=ON), as QuakeC's -DQVR_NO_TESTS did. Game code that calls into a test wraps the call in #ifdef QVR_TESTS.
+#ifndef QVR_NO_TESTS
+#define QVR_TESTS
+#endif
 
 #include <glm/vec3.hpp> // (before quakedef.h: its countof macro)
 

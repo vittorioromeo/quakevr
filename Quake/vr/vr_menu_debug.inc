@@ -519,17 +519,10 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_perf_record),
         row(opt::vr_alias_prepass_world),
         row(opt::vr_alias_batch_posed),
-        command("QuakeC as Built-in C++", "vr_qc_cpp 1;vr_qc_cpp_info")
-            .help("vr_qc_cpp 1 (the default): every server QuakeC call runs as the C++ FTEQCC wrote from the same QuakeC "
-                  "(the engine's default build, QvrQcCpp=1; docs/vr-port/QC_TO_CPP.md). Ignored, with a console note, "
-                  "when the engine lacks it or the progs loaded is not the one it came from (a mod's own)."),
-        command("QuakeC in the Interpreter (Next Map)", "vr_qc_cpp 0;vr_qc_cpp_info")
-            .help("vr_qc_cpp 0: QuakeC runs in the interpreter, from progs.dat (a development tree's: releases ship none). "
-                  "The built-in image has no bytecode, so the C++ keeps running until the next map load reads the file."),
-        command("Progs from the Built-in Image (Next Map)", "vr_qc_builtin_progs 1;vr_qc_cpp_info")
-            .help("vr_qc_builtin_progs 1 (the default in the C++ build): the server's progs comes from the engine itself "
-                  "(the tables of progs.dat built in; QC_TO_CPP.md section 6, step 2), no progs.dat read. 0 reads "
-                  "progs.dat from the next map load."),
+        command("Game Code Info", "vr_qc_cpp_info")
+            .help("vr_qc_cpp_info: the game code (Quake/game, the C++ converted from QuakeC: docs/vr-port/QC_TO_CPP.md) "
+                  "is built into the engine and runs every server call; prints its flavour (tests or release), the "
+                  "built-in image's CRC and whether it runs (a mod's own progs.dat runs in the interpreter instead)."),
         command("Add 3 Big Test Lights", "vr_test_dlights 3")
             .help("vr_test_dlights 3: three lasting dynamic lights as big as an explosion's (radius 350), in a row 160 units "
                   "ahead: the cost of big lights on a still scene (vr_test_dlights <count> <radius> <distance>; 0 removes "

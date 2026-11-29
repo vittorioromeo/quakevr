@@ -383,12 +383,12 @@ static qboolean QCExec_Run (func_t fnum)
 {
 	const int mode = qcexec_force >= 0 ? qcexec_force : (int)vr_qcexec.value;
 	// the built-in image without bytecode (qcvm->nobytecode): only the C++ runs it, whatever vr_qcexec, the bench or
-	// the stats ask (they need vr_qc_builtin_progs 0 and a progs.dat)
+	// the stats ask (they need a mod's own progs.dat)
 	if (qcvm->nobytecode)
 	{
 		if (VR_QCCpp_Run (fnum))
 			return true;
-		PR_RunError ("%s: no C++ for it, and the built-in progs has no bytecode (vr_qc_builtin_progs 0: progs.dat)",
+		PR_RunError ("%s: no C++ for it (a test function in a release), and the built-in progs has no bytecode",
 					 PR_GetString (qcvm->functions[fnum].s_name));
 	}
 	// vr_qc_cpp 1: the C++ QuakeC ran it (vr_qccpp.cpp); not while vr_qcexec_stats counts (the C++ has no opcodes
@@ -693,7 +693,7 @@ static void QCExec_Stats_f (void)
 		if (sv.active && !sv.qcvm.qx_fused)
 			QCExec_Fuse (&sv.qcvm);
 		qcstats.on = 1;
-		if (vr_qc_cpp.value >= 1.f)
+		if (VR_QCCpp_BuiltinLoaded ())
 			Con_Printf ("vr_qcexec_stats: the interpreter runs the server QuakeC until \"stop\" (the C++ QuakeC has no "
 				"opcodes; its own measures: vr_qcexec_time, vr_qcprofile/profile_qc, profile)\n");
 	}
@@ -725,7 +725,7 @@ void VR_QCExec_Init (void)
 	Cvar_RegisterVariable (&vr_qcexec_fuse);
 	QCExec_FuseInit ();
 	Cvar_RegisterVariable (&vr_qcexec);
-	VR_QCCpp_Init (); // vr_qc_cpp
+	VR_QCCpp_Init (); // vr_qc_cpp_info
 	Cmd_AddCommand ("vr_qcexec_bench", QCExec_Bench_f);
 	Cmd_AddCommand ("vr_qcexec_run", QCExec_Run_f);
 	Cmd_AddCommand ("vr_qcexec_time", QCExec_Time_f);

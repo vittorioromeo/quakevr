@@ -569,8 +569,11 @@ void VR_Guard_Frame ()
 {
 	QCPP_ENTERF(3885, 2);
 	float t4 = F(83841); // (read before written on a path: the VM's slot)
-	float want, bestD, t0, t1;
-	int pl1, best, e, oldSelf, pl;
+	float t0, t1;
+	int oldSelf, pl;
+#ifdef QVR_TESTS
+	float want, bestD;
+	int pl1, best, e;
 	glm::vec3 v0;
 	// float want = cvar_hget(cvarh_vr_test_guard);
 	want = qbi::cvar_hget(G->cvarh_vr_test_guard);
@@ -634,8 +637,9 @@ void VR_Guard_Frame ()
 			QSETV(OFS_RETURN, qbi::normalize((QV(OFS_RETURN) - E(pl1)->origin) - E(pl1)->view_ofs));
 			qc::VR_Guard_Raise(best, v0, QV(OFS_RETURN));
 		}
-		// if(cvar_hget(cvarh_vr_ragdoll_active_guard) <= 0)
 	}
+#endif
+	// if(cvar_hget(cvarh_vr_ragdoll_active_guard) <= 0)
 	t0 = qbi::cvar_hget(G->cvarh_vr_ragdoll_active_guard) <= 0.0f;
 	if (QI(t0))
 	{

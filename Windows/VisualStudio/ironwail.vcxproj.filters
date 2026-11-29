@@ -5,6 +5,10 @@
       <UniqueIdentifier>{6C1D7F52-4B8E-4E57-9C2A-3F1B8D2E7A41}</UniqueIdentifier>
       <Extensions>cpp;h</Extensions>
     </Filter>
+    <Filter Include="Game">
+      <UniqueIdentifier>{B3E5A1C2-7D44-4F1A-9E26-5C8D0F3A6B17}</UniqueIdentifier>
+      <Extensions>cpp;h</Extensions>
+    </Filter>
     <Filter Include="Source Files">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
@@ -548,6 +552,14 @@
     </ClInclude>
     <ClInclude Include="..\..\Quake\thirdparty\imgui\imgui_impl_opengl3_loader.h">
       <Filter>ImGui</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\Quake\game\**\*.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\game\*.h">
+      <Filter>Game</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -10,7 +10,7 @@ the next release replaces it in place; Setup's Quest copy never deletes a file).
 Each map is loaded alone by the game's preparation run (`-prepare <progress> -preparemaps <map>`: the installer's run,
 limited to that map; the mock headset, hidden, no config read from the player's nor written) with an empty
 vr_cache_dir and vr_cache_shipped 0, in a copy of the game folder (a package's quakevr, or with --git-root the files
-git tracks under it plus progs.dat: package-quakevr.ps1's allowlist), so every file it makes is that map's and made
+git tracks under it: package-quakevr.ps1's allowlist), so every file it makes is that map's and made
 with the shipped defaults. That run writes every product however quickly this PC made it (the trees' 25 ms bar, the light
 grid's 0.1 s) and finishes every one still on the pool (the monsters' deferred trees, the navmesh's size classes) before
 the map ends, so any exe on any PC gives the same files, byte for byte (shipcachefix, 2026-11-26: a ThinLTO exe had left
@@ -57,7 +57,7 @@ def empty_or_new(path, what):
 
 
 def copy_game(game, git_root, dest):
-    """The game folder copied into dest: all of it, or (git_root) what git tracks under quakevr plus progs.dat."""
+    """The game folder copied into dest: all of it, or (git_root) what git tracks under quakevr."""
     if not git_root:
         shutil.copytree(game, dest, ignore=shutil.ignore_patterns("cache_shipped"))
         return
@@ -65,12 +65,10 @@ def copy_game(game, git_root, dest):
                          capture_output=True, check=True).stdout.decode("utf-8")
     rels = [p[len("quakevr/"):] for p in out.split("\0") if p.startswith("quakevr/")]
     rels = [r for r in rels if not any(r == d or (d.endswith("/") and r.startswith(d)) for d in DEV_ONLY)]
-    if os.path.isfile(os.path.join(game, "progs.dat")):  # (the interpreter build's; the C++ build's game code is in
-        rels.append("progs.dat")                         # the exe: package-quakevr.ps1 ships none)
     for rel in rels:
         src = os.path.join(game, rel)
         if not os.path.isfile(src):
-            fail(f"{src} is missing (a tracked file, or progs.dat: build first)")
+            fail(f"{src} is missing (a tracked file)")
         dst = os.path.join(dest, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(src, dst)
@@ -144,7 +142,7 @@ def main():
     p.add_argument("--exe", required=True, help="the engine (a release's ironwail.exe)")
     p.add_argument("--quake", required=True, help="a Quake folder (its id1 with pak0.pak): only read")
     p.add_argument("--game", required=True, help="the quakevr game folder to load (a package's, or a checkout's with --git-root)")
-    p.add_argument("--git-root", default="", help="a checkout: only the files git tracks under quakevr (and progs.dat) are copied")
+    p.add_argument("--git-root", default="", help="a checkout: only the files git tracks under quakevr are copied")
     p.add_argument("--work", required=True, help="an empty or new folder for the runs (the game's copy, each map's cache)")
     p.add_argument("--out", required=True, help="the shipped cache's folder to fill (empty or new)")
     p.add_argument("--maps", default=",".join(DEFAULT_MAPS), help="the maps, comma-separated (default %(default)s)")

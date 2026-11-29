@@ -5507,8 +5507,10 @@ void VR_Stealth_Frame ()
 		// }
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53476, "player"));
 	}
+#ifdef QVR_TESTS
 	// VR_Stealth_TestFrame();
 	qc::VR_Stealth_TestFrame();
+#endif
 	// };
 	QCPP_LEAVE(); return;
 }

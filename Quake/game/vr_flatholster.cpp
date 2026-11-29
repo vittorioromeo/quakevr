@@ -1182,6 +1182,7 @@ float VR_FlatHolster_Impulses ()
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
+#ifdef QVR_TESTS
 	// if(imp == 80 && !deathmatch && !coop)
 	t0 = (imp == 80.0f) && (!G->deathmatch);
 	if (t0 && (!G->coop))
@@ -1193,6 +1194,7 @@ float VR_FlatHolster_Impulses ()
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
+#endif
 	// if(VR_FlatHolsters(self) &&
 	t0 = qc::VR_FlatHolsters(G->self);
 	t1 = t0 != 0.0f;

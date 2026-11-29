@@ -994,8 +994,10 @@ void AD_Frame ()
 	{
 		// cvar_set("vr_ad_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51133, "vr_ad_test"), QSTR(53518, "0"));
+#ifdef QVR_TESTS
 		// AD_Test(request);
 		qc::AD_Test(request);
+#endif
 	}
 	// };
 	QCPP_LEAVE(); return;

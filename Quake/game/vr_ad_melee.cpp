@@ -1754,8 +1754,10 @@ void VR_ADMelee_Think ()
 	t7 = F(OFS_RETURN);
 	t7 = t7 == qc::VR_ADMelee_Heavy(k);
 	qc::VR_ADMelee_Report(t3, t7);
+#ifdef QVR_TESTS
 	// VR_ADGun_TestPlace(p, 32);
 	qc::VR_ADGun_TestPlace(p, 32.0f);
+#endif
 	// float one = VR_ADMelee_Blow(p, cVR_MainHand, FALSE);
 	one = qc::VR_ADMelee_Blow(p, G->TRUE_, G->cVR_OffHand);
 	// float two = VR_ADMelee_Blow(p, cVR_MainHand, TRUE);

@@ -803,8 +803,10 @@ void StartFrame ()
 	QCPP_CALL(339951, 0, qct::VR_Throw_SelfFrame);
 	// VR_Decap_DebugFrame(); // VR: Debug > Show Hit Zones (vr_decap.qc; hitzones: was only in the tests' frame, never shipped)
 	QCPP_CALL(339952, 0, qct::VR_Decap_DebugFrame);
+#ifdef QVR_TESTS
 	// VR_TestsFrame(); // the tests' frames, once each (vr_testutil.qc)
 	QCPP_CALL(339953, 0, qct::VR_TestsFrame);
+#endif
 	// framecount = framecount + 1;
 	G->framecount = G->framecount + 1.0f;
 	// };

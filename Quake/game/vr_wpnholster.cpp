@@ -3741,10 +3741,12 @@ void W_Frame ()
 	qc::VR_WallTorch_HandFrame(G->TRUE_);
 	// VR_WallTorch_HandFrame(cVR_OffHand);
 	qc::VR_WallTorch_HandFrame(G->cVR_OffHand);
+#ifdef QVR_TESTS
 	// VR_AI_TestFrame();
 	qc::VR_AI_TestFrame();
 	// VR_WallTorch_TestShot(); // vr_test_walltorch_shot: a wall torch shot off its wall (vr_walltorch.qc)
 	qc::VR_WallTorch_TestShot();
+#endif
 	// VR_HandGrenade_HandFrame(cVR_MainHand); // a grenade taken from the pouch at the small of the back (vr_grenade.qc)
 	qc::VR_HandGrenade_HandFrame(G->TRUE_);
 	// VR_HandGrenade_HandFrame(cVR_OffHand);
