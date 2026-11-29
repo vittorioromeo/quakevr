@@ -713,11 +713,13 @@ extern "C" void CL_SeatFrame()
     }
     renderTestFrame();
     viewTestFrame(); // splitview
+    VR_MenuSeatNote(); // splitopts: a menu the frame's code opened is seat 1's (keys and commands note their own)
     menuTestFrame();
     bindTestFrame(); // split20
     split21TestFrame(); // split21
     padLabelsTestFrame(); // split21 labels
     lookTestFrame(); // splitmenu
+    optsTestFrame(); // splitopts
     syncTestFrame(); // splitsync
     joinTestFrame();
 }

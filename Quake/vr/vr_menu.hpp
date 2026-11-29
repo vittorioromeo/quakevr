@@ -79,6 +79,8 @@ void tunablesTree_f(); // vr_tunables_tree [list]: Debug > Tunables' submenus ch
 void press_f();
 // The Body Calibration page's number (menu::reopen).
 [[nodiscard]] int bodyCalibrationPage();
+[[nodiscard]] int appearancePage(); // Player Appearance's number (menu_vr <page>: vr_seat_opts_test)
+[[nodiscard]] int coloursPage();    // Colours' (the Player Effects Hue)
 [[nodiscard]] int retroOverridePage(); // Graphics > Retro Textures > Override (vr_retro.cpp's picks)
 
 // menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced VR Options); menu_vr list: the
@@ -148,14 +150,9 @@ void jumpToRecording();
 void openSearch();
 void search_f(); // vr_menu_search <text>
 void randomAppearance_f(); // vr_appearance_random: a random skin tone, gloves and nails (Player Appearance > Randomize)
-// Splitscreen (splitmenu, item 11): the Player Appearance page's settings (and its Ranger Head page's) for a seat's own
-// Customize page (vr_seatmenu.cpp): their count, each one's cvar, label, value as the page shows it, and a step left
-// (dir -1) or right (1) as the page's keys do. Not the voice, the ghost hands or the menu's own aids.
-[[nodiscard]] int seatLookCount();
-[[nodiscard]] struct cvar_s* seatLookCvar(int i);
-[[nodiscard]] const char* seatLookLabel(int i);
-void seatLookText(int i, char* buf, za::SizeT size);
-void seatLookChange(int i, int dir);
+// Splitscreen (splitopts): the player's own pages' settings (Player Appearance, Ranger Head, Colours, Visor) flagged
+// CVAR_SEATPREF, each splitscreen player's own (vr_seatlook.cpp). Not the voice, the ghost hands or the menu's aids.
+void markSeatPrefPages();
 void sliderStep_f(); // vr_menu_slider_step <cvar> <steps> [fine]: steps a slider as the menu's keys do (tests)
 
 // Console (the corner's button): Quake's console with a keyboard, from any menu (vr_menu_console.inc).

@@ -63,9 +63,9 @@ cvar_t	joy_deadzone_move = { "joy_deadzone_move", "0.175", CVAR_ARCHIVE };
 cvar_t	joy_outer_threshold_look = { "joy_outer_threshold_look", "0.02", CVAR_ARCHIVE };
 cvar_t	joy_outer_threshold_move = { "joy_outer_threshold_move", "0.02", CVAR_ARCHIVE };
 cvar_t	joy_deadzone_trigger = { "joy_deadzone_trigger", "0.2", CVAR_ARCHIVE };
-cvar_t	joy_sensitivity_yaw = { "joy_sensitivity_yaw", "240", CVAR_ARCHIVE };
-cvar_t	joy_sensitivity_pitch = { "joy_sensitivity_pitch", "130", CVAR_ARCHIVE };
-cvar_t	joy_invert = { "joy_invert", "0", CVAR_ARCHIVE };
+cvar_t	joy_sensitivity_yaw = { "joy_sensitivity_yaw", "240", CVAR_ARCHIVE|CVAR_SEATPREF }; // QVR: (splitopts: each player's)
+cvar_t	joy_sensitivity_pitch = { "joy_sensitivity_pitch", "130", CVAR_ARCHIVE|CVAR_SEATPREF };
+cvar_t	joy_invert = { "joy_invert", "0", CVAR_ARCHIVE|CVAR_SEATPREF };
 cvar_t	joy_exponent = { "joy_exponent", "2", CVAR_ARCHIVE };
 cvar_t	joy_exponent_move = { "joy_exponent_move", "2", CVAR_ARCHIVE };
 cvar_t	joy_swapmovelook = { "joy_swapmovelook", "0", CVAR_ARCHIVE };
@@ -250,7 +250,7 @@ static int SDLCALL IN_FilterMouseEvents (const SDL_Event *event)
 	case SDL_MOUSEMOTION:
 	// case SDL_MOUSEBUTTONDOWN:
 	// case SDL_MOUSEBUTTONUP:
-		if (key_dest == key_menu)
+		if (key_dest == key_menu && VR_MenuSeat () == 0) // QVR: (splitopts: the mouse is seat 1's; a seat 2-4's menu has its pad)
 		{
 			VR_MenuPadHide (); // QVR: the gamepad's menu cursor hidden (padflat)
 			M_Mousemove (event->motion.x, event->motion.y);
@@ -1288,7 +1288,7 @@ static void IN_PadEmit (joypad_t *pad, const joybuttonstate_t *newbuttons, const
 	// emit emulated arrow keys so the analog sticks can be used in the menu
 	// QVR: split21: the menu's gamepad cursor (padflat) is seat 1's full menu's; a seat 2-4 pad's own seat menu takes the
 	// emulated arrows (splitscreen phase 9: Key_SeatDest is the pad's seat's)
-	if (key_dest == key_menu && (CL_SeatIndex () == 0 || !VR_SeatMenusOn ()) && VR_MenuPadStick (IN_ApplyDeadzone (IN_GetMoveAxis (newaxisstate), 0.f, joy_outer_threshold_move.value).x,
+	if (Key_SeatDest () == key_menu && VR_MenuPadStick (IN_ApplyDeadzone (IN_GetMoveAxis (newaxisstate), 0.f, joy_outer_threshold_move.value).x,
 			IN_ApplyDeadzone (IN_GetMoveAxis (newaxisstate), 0.f, joy_outer_threshold_move.value).y, (float) host_rawframetime))
 	{
 		// QVR: the left stick moved the menu's gamepad cursor (padflat; the d-pad still steps the rows)
@@ -1699,9 +1699,9 @@ void IN_JoyMove (usercmd_t *cmd)
 	{
 		float right, down;
 		// QVR: flatscreen play's ironsight slows the stick as it does the mouse (vr_flataimsens.cpp); exactly 1 otherwise
-		// QVR: splitscreen phase 9: a seat 2-4's own sensitivity and invert (its seat menu); seat 1's exactly 1 and none
-		const float aim = VR_FlatAimStickScale (VR_FlatLookFov (r_refdef.basefov)) * VR_SeatLookScale ();
-		const qboolean invert = (joy_invert.value != 0.f) != (VR_SeatInvertLook () != 0);
+		// QVR: splitopts: a seat 2-4's own sensitivity and invert are its joy_ settings (CVAR_SEATPREF)
+		const float aim = VR_FlatAimStickScale (VR_FlatLookFov (r_refdef.basefov));
+		const qboolean invert = joy_invert.value != 0.f;
 
 		IN_ResetFlickState (pad);
 
@@ -2282,7 +2282,7 @@ void IN_SendKeyEvents (void)
 				break;
 			}
 			lastactivetype = KD_MOUSE;
-			if (key_dest == key_menu)
+			if (key_dest == key_menu && VR_MenuSeat () == 0) // QVR: (splitopts)
 				M_Mousemove (event.button.x, event.button.y);
 			else if (key_dest == key_console)
 				Con_Mousemove (event.button.x, event.button.y);

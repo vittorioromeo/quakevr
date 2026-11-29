@@ -684,6 +684,7 @@ void registerCommands()
     Cmd_AddCommand("-seattest", seattestUp_f);
     registerBindCommands();
     registerLookCommands(); // (splitmenu: seat_look, seat_look_reset)
+    registerOptsCommands(); // (splitopts: vr_seat_opts_test)
 }
 
 } // namespace qvr::seat

@@ -7379,3 +7379,17 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+
+## splitopts: splitscreen players use the game's own menus; per-player preferences by one flag (branch agent/splitopts, 2026-11-29)
+
+His splitscreen items 2 and 5 (and 7) of 2026-11-29; details in SPLITSCREEN.md section 40.
+
+- The bespoke seat menu is gone: the seat that opens the menu owns it (its tile, its pad, its preferences current);
+  window/machine rows greyed for seats 2-4; Quit leaves the seat; one menu at a time.
+- CVAR_SEATPREF: QVR_PREF and QVR_OWN imply it, plus the engine's player settings and the player's own menu pages; the
+  player effects hue (and every effect it tints) is each player's. The swap runs differing callbacks; sights reload per
+  tile lazily.
+- Tests: seat_opts_test 39/0 (N = 2, 3, 4), seat_menu_test 52/0, seat_look_test 19/0, seat_bind_test 14/0,
+  seat_padlabels_test 4/0, split_join_test 113/0.
+- Open: with 4 seats a tile also gains some of another seat's hue (that player in view with his effects, probably;
+  not chased). The flat sights reload their skins per tile when two seats' sight colours differ (a few small skins).

@@ -4856,95 +4856,35 @@ constexpr Extent noExt{0, 0.f, 0.f};
     return header("?");
 }
 
-// splitmenu (item 11): the Player Appearance page's settings (its Ranger Head page's too) as a splitscreen seat's own
-// Customize page (vr_seatmenu.cpp): the same rows, values and steps as the page, one list. Not the voice (its sounds are
-// made once, the window's: vr_voice.cpp), the ghost hands (the headset's) nor the menu's own aids (the mirror's place).
-struct LookRows
+// splitopts (SPLITSCREEN.md section 40): the player's own pages -- Player Appearance and its Ranger Head page, Colours
+// (the player effects hue and every effect it tints), the flat Visor -- each a splitscreen player's own: their settings
+// flagged CVAR_SEATPREF (vr_seatlook.cpp swaps them per seat). Not the voice (its sounds are made once, the window's:
+// vr_voice.cpp), the ghost hands (the headset's) nor the menu's own aids (the mirror's place).
+[[nodiscard]] bool seatPrefRow(const Item& item)
 {
-    za::Vector<Item> items;
-    bool built = false;
-};
-LookRows lookRows; // seat-shared: the page's rows, made once (the same for every seat)
-
-[[nodiscard]] bool seatLookRow(const Item& item)
-{
-    if((item.kind != Item::Slider && item.kind != Item::Cycle) || !item.cvar)
+    if(!item.cvar)
     {
         return false;
     }
     const char* n = item.cvar->name;
-    return ZA_STRNCMP(n, "vr_voice", 8) != 0 && ZA_STRNCMP(n, "vr_ghost_hands", 14) != 0 && ZA_STRNCMP(n, "vr_menu_", 8) != 0;
-}
-
-const za::Vector<Item>& seatLookItems()
-{
-    if(!lookRows.built)
-    {
-        lookRows.built = true;
-        za::Vector<Item> (*const pages[])() = {pageVrsAppearance, pageVrsRangerHead};
-        for(za::Vector<Item> (*page)() : pages)
-        {
-            for(Item& item : page())
-            {
-                if(seatLookRow(item))
-                {
-                    lookRows.items.pushBack(static_cast<Item&&>(item));
-                }
-            }
-        }
-    }
-    return lookRows.items;
-}
-
-void seatLookText(const Item& item, char* buf, za::SizeT size)
-{
-    if(item.kind == Item::Cycle && !item.choices.empty())
-    {
-        q_strlcpy(buf, item.choices[currentChoice(item)].label, size);
-        return;
-    }
-    if(item.negativeLabel && item.cvar->value < 0.f)
-    {
-        q_strlcpy(buf, item.negativeLabel, size);
-        return;
-    }
-    sliderText(item, item.cvar->value, buf, size);
+    return ZA_STRNCMP(n, "vr_voice", 8) != 0 && ZA_STRNCMP(n, "vr_ghost_hands", 14) != 0 &&
+           (ZA_STRNCMP(n, "vr_menu_", 8) != 0 || ZA_STRSTR(n, "_hue") != nullptr);
 }
 } // namespace menu_detail
 
-int qvr::menu::seatLookCount()
+void qvr::menu::markSeatPrefPages()
 {
-    return static_cast<int>(menu_detail::seatLookItems().size());
-}
-
-cvar_t* qvr::menu::seatLookCvar(const int i)
-{
-    const za::Vector<Item>& items = menu_detail::seatLookItems();
-    return i >= 0 && i < static_cast<int>(items.size()) ? items[i].cvar : nullptr;
-}
-
-const char* qvr::menu::seatLookLabel(const int i)
-{
-    const za::Vector<Item>& items = menu_detail::seatLookItems();
-    return i >= 0 && i < static_cast<int>(items.size()) ? items[i].label : "";
-}
-
-void qvr::menu::seatLookText(const int i, char* buf, const za::SizeT size)
-{
-    const za::Vector<Item>& items = menu_detail::seatLookItems();
-    buf[0] = 0;
-    if(i >= 0 && i < static_cast<int>(items.size()))
+    using namespace menu_detail;
+    za::Vector<Item> (*const pages[])() = {pageVrsAppearance, pageVrsRangerHead, pageColours, pageVisorSettings};
+    for(za::Vector<Item> (*page)() : pages)
     {
-        menu_detail::seatLookText(items[i], buf, size);
-    }
-}
-
-void qvr::menu::seatLookChange(const int i, const int dir)
-{
-    const za::Vector<Item>& items = menu_detail::seatLookItems();
-    if(i >= 0 && i < static_cast<int>(items.size()))
-    {
-        menu_detail::change(items[i], dir);
+        for(const Item& item : page())
+        {
+            if(seatPrefRow(item))
+            {
+                item.cvar->flags = static_cast<cvarflags_t>(item.cvar->flags | CVAR_SEATPREF);
+            }
+        }
     }
 }
 
@@ -4952,6 +4892,16 @@ void qvr::menu::seatLookChange(const int i, const int dir)
 int qvr::menu::bodyCalibrationPage()
 {
     return pageIndex(pageBodyCalibration);
+}
+
+int qvr::menu::appearancePage()
+{
+    return pageIndex(pageVrsAppearance);
+}
+
+int qvr::menu::coloursPage()
+{
+    return pageIndex(pageColours);
 }
 
 int qvr::menu::retroOverridePage()
