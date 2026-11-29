@@ -3,7 +3,7 @@
 // His words (2026-11-30, item 3): "The new menu on other players works, but cursor navigation seems broken -- I can't seem
 // to hover/select any of the shortcuts in the shortcut menu. I also can't seem to interact with widgets using the A button
 // on the controller." Flatscreen, coop e1m1, seat 2 joined by mock pad 0; its Start opens the menu (its own, in its tile);
-// it opens VR Settings > HUD, Haptics and Sound and drives it with its pad alone, as a player does:
+// it opens Options > HUD, Haptics and Sound and drives it with its pad alone, as a player does:
 //   - its left stick steers the menu's cursor (the real input path: the pad's axes, VR_MenuPadStick, M_Mousemove) onto a
 //     row: the row is selected, the cursor is drawn in seat 2's tile, and the menu's mouse is where the cursor is drawn
 //     (the spot mapped through the canvas as the tile drew it); A clicks there: a switch flips, a choice steps (or opens
@@ -238,13 +238,13 @@ void stageStep()
             }
             {
                 const Scope in(at(1));
-                Cbuf_AddText(va("menu_vr %d\n", menu::hudPage())); // (VR Settings > HUD, Haptics and Sound, as seat 2)
+                Cbuf_AddText(va("menu_vr %d\n", menu::hudPage())); // (Options > HUD, Haptics and Sound, as seat 2)
             }
             pnext(4);
             return;
         case 3:
             pcheck(m_state == m_vr && menu::currentPage() == menu::hudPage() && VR_MenuSeat() == 1,
-                "seat 2's menu on VR Settings > HUD, Haptics and Sound (its own, in its tile)");
+                "seat 2's menu on Options > HUD, Haptics and Sound (its own, in its tile)");
             pnext();
             return;
         case 4: // the stick onto the markers' switch

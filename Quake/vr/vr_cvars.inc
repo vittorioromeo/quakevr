@@ -1369,14 +1369,14 @@ QVR_CVAR(vr_menu_hands_z, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_pitch, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_yaw, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_roll, "0", CVAR_NONE)
-// VR Settings > Holster Calibration: each pair of holsters (hips: vr_hip_offset_*; chest: vr_upper_holster_offset_*; back,
+// Options > Holster Calibration: each pair of holsters (hips: vr_hip_offset_*; chest: vr_upper_holster_offset_*; back,
 // over the shoulders: vr_shoulder_holster_offset_*) moved from the shipped place, both of the pair alike (the left one's
 // mirrored, as the offsets' Y always is): units forward, inward (towards the body's middle: the offset's Y less) and up.
-// VR Settings > Bullet Time > Activation (over vr_bullettime_enabled, _trigger, _tap and _button): 0 the wrist gadget (its
+// Options > Bullet Time > Activation (over vr_bullettime_enabled, _trigger, _tap and _button): 0 the wrist gadget (its
 // tap and its button), 1 the left stick's press, 2 the right stick's; shown only while a config has them: 3 off, 4 the
 // gadget's tap alone, 5 its button alone, 6 the gadget with neither.
 QVR_CVAR(vr_menu_bullettime, "0", CVAR_NONE)
-// VR Settings > Playing > Item Collection > Item Pickup Mode (over vr_carry and vr_carry_autocollect): 0 Immersive (boxes
+// Options > Playing > Item Collection > Item Pickup Mode (over vr_carry and vr_carry_autocollect): 0 Immersive (boxes
 // carried by hand, put away at a holster: vr_carry 1, autocollect 0), 1 Auto-Collect (a box gripped or force-grabbed taken
 // at once: vr_carry 1, autocollect 1, or 2 as Backpacks Too last had it), 2 Vanilla (walking into it takes it: vr_carry 0).
 QVR_CVAR(vr_menu_pickup_mode, "0", CVAR_NONE)
@@ -1445,13 +1445,13 @@ QVR_CVAR(vr_notes, "0", CVAR_ARCHIVE)                  // voice notes: off hand 
 QVR_CVAR(vr_note_device, "Virtual Desktop", CVAR_ARCHIVE) // the microphone: part of its name (none such, or empty: the default; vr_note_devices lists them)
 // The motion recorder (vr_motion.cpp, docs/vr-port/MOTIONS.md): takes of the player's motions for tuning the melee.
 QVR_CVAR(vr_motion_armed, "0", CVAR_NONE)          // 1: the record button (vr_motion_button) starts and ends takes of the chosen category
-QVR_CVAR(vr_motion_category, "0", CVAR_ARCHIVE)    // the category recorded, named by the result expected (an index: VR Settings > Advanced > Motion Recorder)
+QVR_CVAR(vr_motion_category, "0", CVAR_ARCHIVE)    // the category recorded, named by the result expected (an index: Options > Advanced > Motion Recorder)
 QVR_CVAR(vr_motion_detail, "0", CVAR_ARCHIVE)      // and its optional detail (an index into the category's; 0: none)
 QVR_CVAR(vr_motion_note, "", CVAR_NONE)            // a free note written into each take's header (the "other" label's description)
 QVR_CVAR(vr_motion_button, "0", CVAR_ARCHIVE)      // the record button: 0 the off stick click, 1 the main's, 2 A, 3 B, 4 X, 5 Y, 6 off grip, 7 main grip, 8 hold B + main trigger, 9 hold Y + off trigger (vr_motion.cpp recordBindings)
 QVR_CVAR(vr_motion_preroll, "0.5", CVAR_ARCHIVE)   // seconds kept before the button (phase "pre": the lead-in, for the melee's trackers)
 QVR_CVAR(vr_motion_tail, "0.3", CVAR_ARCHIVE)      // seconds recorded after the button is let go (phase "tail": late events)
-// Reviewing the takes (vr_motion_review.cpp, MOTIONS.md "Reviewing failing takes"): VR Settings > Advanced > Review Takes.
+// Reviewing the takes (vr_motion_review.cpp, MOTIONS.md "Reviewing failing takes"): Options > Advanced > Review Takes.
 QVR_CVAR(vr_motion_review_show, "0", CVAR_ARCHIVE)      // the takes listed: 0 to review (failing or suspect, not reviewed), 1 failing, 2 suspect, 3 not evaluated, 4 reviewed, 5 all, 6 discarded
 QVR_CVAR(vr_motion_review_category, "-1", CVAR_ARCHIVE) // and of which category (-1 all; else vr_motion_category's index)
 QVR_CVAR(vr_motion_review_speed, "0.5", CVAR_ARCHIVE)   // the ghost replay's pace (1: as recorded)
@@ -1806,7 +1806,7 @@ QVR_CVAR(vr_holster_zone_grenade_drag, "0", CVAR_NONE)
 // zone too (2026-10-17: "some weapons' handles pop out of the shoulder, and grabbing the holstered weapon by the handle
 // fails"). 0: the box alone.
 QVR_CVAR(vr_holster_zone_handle_radius, "3", CVAR_ARCHIVE)
-// Holster Setup (vr_holstersetup.cpp; archive/ROUND22.md, "Holster Setup: drag and drop"; VR Settings > Holsters): 1 a holster
+// Holster Setup (vr_holstersetup.cpp; archive/ROUND22.md, "Holster Setup: drag and drop"; Options > Holsters): 1 a holster
 // dragged there moves its pair mirrored (into the pair's offsets, vr_hip_offset_* and so on, or the seated ones while
 // seated); 0 it alone (its trim below). Remembered between sessions.
 QVR_CVAR(vr_holstersetup_symmetry, "1", CVAR_ARCHIVE)
@@ -2949,7 +2949,7 @@ QVR_CVAR(vr_swim_debug, "0", CVAR_NONE)               // print each stroke: peak
 QVR_CVAR(vr_sword_damage_mult, "1.1", CVAR_ARCHIVE | QVR_RULE)   // a knight's sword: its swing's damage over the axe's
 QVR_CVAR(vr_dagger_damage, "0.6", CVAR_ARCHIVE | QVR_RULE)       // the dagger: its blows' damage times the knight's sword's (its stabs', its throws'; an armed grunt's)
 QVR_CVAR(vr_crowbar_damage, "20", CVAR_ARCHIVE | QVR_RULE)       // the crowbar (QC vr_crowbar.qc): a blow's base damage (the axe's; a knight's sword's 30; 25 before round 21's Weapon Damage), its hook's x1.2
-// Weapon Damage (VR Settings > Combat > Weapon Damage; QC VR_WpnDmg): each weapon's base damage, id's (or the mission
+// Weapon Damage (Options > Combat > Weapon Damage; QC VR_WpnDmg): each weapon's base damage, id's (or the mission
 // packs') as shipped. A gun's or a projectile's applies to players' (and bots') shots only: monsters and traps firing the
 // same keep id's. Melee: before the blow's speed, the weight's curve and Melee's Damage Multiplier.
 QVR_CVAR(vr_dmg_shotgun, "4", CVAR_ARCHIVE | QVR_RULE)          // the shotgun: a pellet's (6 a shot)
@@ -4647,7 +4647,7 @@ QVR_CVAR(vr_ad_tints, "1", CVAR_ARCHIVE | QVR_RULE)      // AD's screen tints (i
 QVR_CVAR(vr_ad_everywhere, "1", CVAR_ARCHIVE | QVR_RULE) // AD's monsters, new artifacts, custom pickups (keys, vials, custom items), ladders and weapons (upgrades per vr_ad_upgrades; the soldiers' guns) spawn in any map that places them (custom maps, the toolgun) while AD's data is installed (vr_ad.cpp everywhereClasses; decision 16): 0 only in AD maps
 QVR_CVAR(vr_ad_mounted, "0", CVAR_ROM) // AD's data is on the search path for the map now running (the AD campaign; vr_ad.cpp): AD's models and sounds can be used (vr_ad_projectiles 2)
 
-// Arcane Dimensions' projectile weapons (QC vr_ad_bridge.qc; VR Settings > Arcane Dimensions).
+// Arcane Dimensions' projectile weapons (QC vr_ad_bridge.qc; Options > Arcane Dimensions).
 QVR_CVAR(vr_ad_projectiles, "0", CVAR_ARCHIVE | QVR_RULE)    // whose rules for shotguns and monster projectiles: 0 Auto (AD's in AD maps, Quake's elsewhere), 1 Vanilla everywhere (hitscan shotguns, Quake's missile speeds), 2 AD's wherever its data is mounted (projectile pellets, the vanilla monsters' missiles at AD's speeds by skill). AD's own monsters always use AD's
 QVR_CVAR(vr_ad_pellet_spread, "1", CVAR_ARCHIVE | QVR_RULE)  // AD's projectile pellets: their spread, times this (AD's: shotgun 0.04, super shotgun 0.14 x 0.08)
 QVR_CVAR(vr_ad_enemy_pellet_speed, "1", CVAR_ARCHIVE | QVR_RULE) // AD monster shotgun speed multiplier; independent of the player

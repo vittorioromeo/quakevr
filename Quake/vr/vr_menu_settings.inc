@@ -12,7 +12,7 @@ za::Vector<Item> pageMain()
 {
     return {
         // (Classic Quake's rows were here until 2026-11-13: the Style is the Run Setup screen's now, asked at each run's
-        // start; VR Settings > Gameplay > Gameplay Presets and the pavilion's Classic Quake board stay.)
+        // start; Options > Gameplay > Gameplay Presets and the pavilion's Classic Quake board stay.)
         header("Calibration"),
         open("Height and Hand Calibration", pageIndex(pageVrsHeightHands))
             .help("Your height (Set Height Now measures it), the world's scale, the floor's height, and the drawn hands "
@@ -175,7 +175,7 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
     };
 }
 
-// VR Settings > Holster Calibration (the author, 2026-10-22: the holsters' rows on a page of their own, Holster Setup
+// Options > Holster Calibration (the author, 2026-10-22: the holsters' rows on a page of their own, Holster Setup
 // first, the recommended way; the body shown in front of you, menu::bodyClonePage; 2026-10-23: out of Body and
 // Equipment, under VR Settings' Calibration header).
 [[nodiscard]] za::Vector<Item> pageVrsHolsters()
@@ -226,7 +226,7 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
     };
 }
 
-// VR Settings > Item Collection (the author, 2026-10-22: out of Body and Equipment, under Playing, easier to find; then
+// Options > Item Collection (the author, 2026-10-22: out of Body and Equipment, under Playing, easier to find; then
 // one switch for the clumsy pair of rows): Item Pickup Mode (vr_menu_pickup_mode, a wrapper: vr_carry and
 // vr_carry_autocollect as one), and Backpacks Too, which only matters for Auto-Collect. The detailed rows: Advanced
 // VR Options > Carrying and Throwing > Carrying.
@@ -251,7 +251,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     };
 }
 
-// VR Settings > Gameplay (the author, 2026-11-06, BACKLOG "Gameplay page before 1.1": every major gameplay decision from
+// Options > Gameplay (the author, 2026-11-06, BACKLOG "Gameplay page before 1.1": every major gameplay decision from
 // one simple menu): each row is the switch of a feature whose numbers live on the Advanced Options pages.
 [[nodiscard]] za::Vector<Item> pageVrsGameplay()
 {
@@ -290,7 +290,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     };
 }
 
-// VR Settings > Gameplay Presets (vr_gameplaypresets.cpp; archive/ROUND25.md, "Gameplay preset"; the rows and their taste calls:
+// Options > Gameplay Presets (vr_gameplaypresets.cpp; archive/ROUND25.md, "Gameplay preset"; the rows and their taste calls:
 // docs/vr-port/GAMEPLAY_PRESET.md): as the Graphics Presets page.
 [[nodiscard]] za::Vector<Item> pageGameplayPresets()
 {
@@ -363,10 +363,10 @@ void resetBodyEquipment()
     }
 }
 
-// VR Settings > Body and Equipment (archive/ROUND22.md, "Body and Equipment"; players: the flashlight too far back, the ammo
+// Options > Body and Equipment (archive/ROUND22.md, "Body and Equipment"; players: the flashlight too far back, the ammo
 // belt too low, the legs broken by a change of height): the body's fit and the places of what you wear, on one page, the
 // body shown in front of you while it is open (menu::bodyClonePage). The ammo pouch's own rows (its page before) are
-// here as a part; the holsters' are on VR Settings > Holster Calibration (linked from here before 2026-10-23).
+// here as a part; the holsters' are on Options > Holster Calibration (linked from here before 2026-10-23).
 [[nodiscard]] za::Vector<Item> pageVrsBodyEquipment()
 {
     const char* cm = "%+.2f m";
@@ -406,7 +406,7 @@ void resetBodyEquipment()
         out.pushBack(it);
     }
     out.pushBack(action("Reset Body and Equipment", resetBodyEquipment)
-                     .help("The shoulders, torso, belt, flashlight, holsters (VR Settings > Holster Calibration's) and "
+                     .help("The shoulders, torso, belt, flashlight, holsters (Options > Holster Calibration's) and "
                            "ammo pouch back to as shipped (not Height nor Body Calibration's measurements)."));
     return out;
 }
@@ -910,7 +910,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         cycle("Body", vr_body_mode, {{0.f, "Only Hands"}, {2.f, "Torso and Arms"}, {3.f, "Full Body"}})
             .help("How much of your body you see: only the hands; the torso and arms; or all of it, legs and all."),
         open("Build: Player Appearance", pageIndex(pageVrsAppearance))
-            .help("The body's build, skin tone, bracers, gloves and pauldrons are on VR Settings > Player Appearance."),
+            .help("The body's build, skin tone, bracers, gloves and pauldrons are on Options > Player Appearance."),
         row(opt::vr_leg_holster_model_enabled),
         row(opt::vr_holster_weapons_draw_hip),
         row(opt::vr_holster_weapons_draw_upper),
@@ -962,7 +962,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
             .help("Eye rendering resolution, times the headset's (SteamVR's resolution included); resampled to it."), // + the size (renderScaleHelp)
         toggle("Dynamic Resolution", vr_dynres)
             .help("When the graphics card can't keep up with the headset, the eyes are drawn smaller for a while (down to "
-                  "Dynamic Lowest Scale: VR Settings > Display and Graphics) and upscaled, instead of missing frames; back up "
+                  "Dynamic Lowest Scale: Options > Display and Graphics) and upscaled, instead of missing frames; back up "
                   "slowly once it can. With headroom it stays at Render Scale."),
         cycle("Upscaling", vr_upscale, {{0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"}})
             .help("Below Render Scale 1: how the eyes are enlarged to the headset's size. FSR (AMD) and NIS (NVIDIA) keep edges and text sharper than bilinear, near the lens centre."),

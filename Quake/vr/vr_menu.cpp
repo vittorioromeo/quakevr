@@ -345,7 +345,7 @@ mem::Cache<PageTexts> pageTexts{"menu texts", mem::Never};
     return {{0.f, "Jump grunt"}, {1.f, "Hard landing"}, {2.f, "Jump, deeper"}, {3.f, "Landing, deeper"}, {4.f, "Pain grunt"}};
 }
 
-// vr_menu_button's choices (VR Settings > Controls, HUD and Menus > Menu): what opens the menu besides the menu button.
+// vr_menu_button's choices (Options > Controls, HUD and Menus > Menu): what opens the menu besides the menu button.
 [[nodiscard]] za::Vector<Choice> menuButtonChoices()
 {
     return {{0.f, "Menu Button Only"}, {1.f, "Or Both Sticks"}, {2.f, "Or Both Sticks, Hold Y"}, {3.f, "Or Both Sticks, Hold B"},
@@ -914,7 +914,7 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
 // sv_random_seed...) stay in the console: they mean nothing in the headset.
 
 #include "vr_menu_checklist.inc"
-#include "vr_menu_voicechat.inc" // VR Settings > HUD, Haptics and Sound > Voice Chat
+#include "vr_menu_voicechat.inc" // Options > HUD, Haptics and Sound > Voice Chat
 
 
 

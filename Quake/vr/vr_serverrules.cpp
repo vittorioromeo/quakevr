@@ -43,7 +43,7 @@ constexpr const char* rulePages[] = {
     "Advanced Options > Movement > Swimming",
     "Advanced Options > Movement > Player Hitbox",
     "Advanced Options > Movement > Monster Hitbox",
-    "VR Settings > Gameplay",
+    "Options > Gameplay",
 };
 
 // What the names said before the kinds were written down (the rule list was the pages less these): a player's own, on

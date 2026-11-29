@@ -385,7 +385,7 @@ void helpCheck(int columnsAsked)
 }
 
 // The path to a page from Quake's main menu, by what the player reads on the way (menu::pathTo): the fewest links from
-// the VR Settings ("Options > VR Settings > ...") or the Advanced Options ("Advanced Options > ...": the main menu's row
+// the VR Settings ("Options > Options > ...") or the Advanced Options ("Advanced Options > ...": the main menu's row
 // and the corner's button), each page as its link names it. False when no page has the title, no link reaches it, or (a row asked
 // for) the page has no row of that label.
 bool resolvePath(za::StringView spec, za::String& out)

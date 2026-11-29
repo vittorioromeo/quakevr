@@ -66,7 +66,7 @@ bool OpenXrBackend::ensurePanelSwapchain(int width, int height)
            XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT | XR_SWAPCHAIN_USAGE_TRANSFER_DST_BIT, "xrCreateSwapchain (panel)"))
     {
         xrruntime::warn("OpenXR: the panel's swapchain failed at %dx%d: no panel at that size until the session begins "
-                        "again (VR Settings > Restart VR)\n",
+                        "again (Options > Restart VR)\n",
             width, height);
         return false;
     }

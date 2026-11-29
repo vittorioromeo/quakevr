@@ -183,7 +183,7 @@ void openRunSetupArena();  // Arena Mode's row after its experimental notice: th
 
 
 // The pages, by their number (menu_vr <n>): the numbers stay as they were, new pages are added last (the menus'
-// tree is in the pages' links: VR Settings > Advanced Options > its groups > their pages; archive/ROUND21.md, "Menus
+// tree is in the pages' links: Options > Advanced Options > its groups > their pages; archive/ROUND21.md, "Menus
 // reorganized"). Links find their page by its builder (pageIndex).
 inline constexpr Page pages[] = {
     {"Options", pageMain, nullptr, LevelStandard},                                         // 0

@@ -99,7 +99,7 @@
                   "their add-ons' mesh: open edges (see-through), doubled edges, triangles wound inward, inner walls "
                   "(vr_adgun_variants 1 lists each open or doubled edge)."),
         command("Hold the Flamethrower", "vr_ad_test 79")
-            .help("The pyro's flamethrower in your main hand: its fuel tank on your back, the hose to the gun (VR Settings > "
+            .help("The pyro's flamethrower in your main hand: its fuel tank on your back, the hose to the gun (Options > "
                   "Combat > Enemy Weapons > Arcane Dimensions' Guns > Fuel Tank and Hose)."),
         command("Hold the Poison Sprayer", "vr_ad_test 80")
             .help("The fumigator's poison sprayer in your main hand, its green tank and hose."),

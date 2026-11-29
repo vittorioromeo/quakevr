@@ -1,4 +1,4 @@
-// vr_menu_gameplay.inc -- VR Settings > Gameplay: enemies (shoves, melee, holding, knockdowns, weapons), damage, sound,
+// vr_menu_gameplay.inc -- Options > Gameplay: enemies (shoves, melee, holding, knockdowns, weapons), damage, sound,
 // blood feedback, parry, stamina, batting, the Survival Arena's waves. Part of vr_menu.cpp (included where it was: the
 // same translation unit, so its anonymous namespace).
 
@@ -978,7 +978,7 @@ void ikStretchReset()
     };
 }
 
-// VR Settings > Combat > Weapon Damage: every weapon's base damage in one place, to balance them (NOTES.md
+// Options > Combat > Weapon Damage: every weapon's base damage in one place, to balance them (NOTES.md
 // vrfiringrange_2026-10-01_02-33; archive/ROUND21.md, "Weapon Damage menu"). id's numbers (or the mission packs') as shipped,
 // but the crowbar's 20. A gun's applies to your shots only: monsters and traps firing the same keep id's (QC VR_WpnDmg).
 // Damage to Enemies (Damage and Knockback) multiplies them all; a melee blow's is also times its speed and its weight.
@@ -1027,7 +1027,7 @@ void ikStretchReset()
     };
 }
 
-// VR Settings > Sound: the spatial audio (vr_audio.cpp; archive/ROUND21.md, "Spatial audio (Steam Audio)"). Each feature off at
+// Options > Sound: the spatial audio (vr_audio.cpp; archive/ROUND21.md, "Spatial audio (Steam Audio)"). Each feature off at
 // 0; without Steam Audio (phonon.dll) only the underwater filter, the hands' and the moving sounds work.
 [[nodiscard]] za::Vector<Item> pageSound()
 {
