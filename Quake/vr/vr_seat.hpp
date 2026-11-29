@@ -138,6 +138,8 @@ enum class Part
     // seatlocal: what the server sent the seat's own player (SPLITSCREEN.md section 40).
     HandImpact,    // vr_view.cpp: the knocks on the seat's own hands (a parried blow, QVR_SVC_HANDIMPACT)
     Haptics,       // vr_input.cpp: the buzzes due on the seat's own controllers (QVR_SVC_HAPTIC, the hands' touches)
+    // splitfix3:
+    SelfCollide,   // vr_selfcollide.cpp: the hands' collision with the seat's own body (contacts, eased pushes), parked
     Count
 };
 

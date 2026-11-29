@@ -3471,7 +3471,6 @@ Quake/vr/vr_view_body.cpp|platesBones
 Quake/vr/vr_view_body.cpp|platesModelTally
 Quake/vr/vr_view_diag.cpp|handPartsCache
 Quake/vr/vr_view_diag.cpp|netModelIndex
-Quake/vr/vr_view_internal.hpp|ghostDrawn
 Quake/vr/vr_view_internal.hpp|ghostRequests
 Quake/vr/vr_view_internal.hpp|grappleDebug
 Quake/vr/vr_view_internal.hpp|magShapeCache

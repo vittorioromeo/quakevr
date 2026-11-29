@@ -773,7 +773,7 @@ struct GhostDrawn
     bool mirrored{false};
     int frame{-1}; // host_framecount drawn in
 };
-inline GhostDrawn ghostDrawn[2];
+inline GhostDrawn (&ghostDrawn())[2]; // (each seat's: SeatView)
 void setupGhostHands(const hands::State& s);
 void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool floating = false);
 [[nodiscard]] int damageLevel();
@@ -1175,6 +1175,7 @@ struct SeatView
     int chosenGripSlot[2]{-1, -1}; // the weapon (slot) it is of: another weapon chooses afresh (its indices are another's)
     int magSpot[2]{-1, -1}; // per holding hand: the hotspot index its gun's attached magazine takes (setupWeapon), or -1
     RigHand rigHands[2];
+    GhostDrawn ghostDrawn[2]; // splitfix3: each seat's own hands as drawn (was one for all: the last seat's)
     glm::vec3 weaponPressed[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     IndexTip indexTips[2];
     LimbEase limbEase[2];
@@ -1291,6 +1292,10 @@ inline int (&magSpot())[2]
 inline RigHand (&rigHands())[2]
 {
     return seatView().rigHands;
+}
+inline GhostDrawn (&ghostDrawn())[2]
+{
+    return seatView().ghostDrawn;
 }
 inline glm::vec3 (&weaponPressed())[2]
 {
