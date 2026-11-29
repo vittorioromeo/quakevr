@@ -7295,3 +7295,9 @@ the armour in QC, VR_AgArmor_SetCmd, as the skill roll does: the server's word, 
 `agarmor::drawnPieces`, `drawnFlags` (a ragdoll published, posed by it) and `drawnOffRagdoll` (plates drawn on a ragdolled
 body with other bones: the screenshot's case), per seat. Test: `Misc/quakevr/seat_sync_test.sh quest armfloat` 4/0 (a
 regression guard, not a reproduction).
+(armfloat, lead 1: explosions) Seat 1's own missiles (W_FireRocket and W_FireGrenade from its main hand, every third
+of a second) into four red-armoured grunts, one in the way, two in the splash, one further off, until all were dead: they
+were knocked down into active ragdolls, killed, partly gibbed (the body in pieces, every plate shed: mask 0) and gibbed
+whole. Watched in both seats for the rest of 18 s: no plate drawn that the server had dropped, none off a ragdoll's bones
+(`seat_sync_test.sh quest armblast` 4/0). Still not tried: a real blade blow's dismembering cut, armoured beasts, the AD
+and armed knights' kinds, a network client, think spread and far-away LOD states, a save and load before the kill.

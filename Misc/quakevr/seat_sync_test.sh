@@ -7,11 +7,14 @@
 #   rope    coop vrropes: seat 1 climbs a rope while seat 2 watches: seat 2's copy of him rises as smoothly as the server's
 #   armfloat  coop e1m1: armoured grunts killed by a leg popped, knocked down then killed or gibbed, beheaded: no seat draws
 #           their plates on bones other than the ragdoll they are drawn as, for 18 s (armfloat: his "armour floating")
+#   armblast  coop e1m1: seat 1's own rockets and grenades (W_FireRocket, W_FireGrenade) into four armoured grunts until all
+#           are dead (direct hits, splash, knockdowns, partial and whole gibs): no seat draws plates the server dropped or
+#           off a ragdoll, for 18 s
 # Prints the PASS/FAIL lines and "seat_sync_test: N passed, M failed" per part, then "seat_sync_test.sh: N passed, M
 # failed" over them; exits 1 on a failure.
 AGENT=${1:?agent}
 shift
-PARTS=${*:-wounds armour rope armfloat}
+PARTS=${*:-wounds armour rope armfloat armblast}
 KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
 mkdir -p "$S"
