@@ -437,3 +437,89 @@ whose slots fit no frame (VR_Melee_Show, one in vr_agarmor.qc) keep the global s
 Open for the next steps: temps reused for unrelated values share one C++ local (web splitting would type them apart);
 `&&`/`||` chains are still FTEQCC's logic-op form; untyped builtin calls write OFS_PARM* (step 6's plain C++
 builtins); the statement numbers in calls (`QC(649922, ...)`) are only for PR_RunError's trace.
+
+**qcconv2 (2026-11-29): idiomatic and fast, still proven equal.** Generator (qcc_cpp.c), runtime (qccpp_rt.h,
+vr_qccpp.cpp, vr_qcexec.c) and three new text passes (qc_passes.py `andor`, `switch`, and `retfold` inside `andor`;
+the QvrQcCpp build runs `flow,andor,switch`). Each sub-step `qc_convert.py qtune fast --passes flow,andor,switch
+--no-profile`: compare e1m1, hip1m1, arena_wave6 3/0 and the smoke set in both modes.
+
+| Sub-step | What the C++ gets | Kept exact by |
+|---|---|---|
+| 2.1 calls and returns | typed functions return their value in C++ (`return QRET(t0);`: the value, then the exit) and are called as themselves (`t0 = d * qc::VR_AG_Speed();`); no OFS_RETURN self-copies; no statement numbers, argc or profile credit in calls | the table's thunks (`qct::`) store the value to OFS_RETURN for the engine and function values (a void function's OP_DONE copy too); a typed call whose value a later statement of its block reads from OFS_RETURN stores it there (6,016 sites); a void function with a `return x;` (FTEQCC's ArrayGet* are declared void) keeps the VM's OFS_RETURN copies, and its callers read them (found by the compare: zeroing them broke every precache) |
+| 2.2 entries, exits, counts | `QCPP_ENTERF(fn, n)` / `QCPP_LEAVE()` inline (the VM's stack frame: depth, xfunction), n the entry's count; loops `QCPP_LOOP(n)` (the runaway check) | instr_total and thinkcost() keep the per-call counts (one add); the `profile` credit, vr_qcprofile's times and Tracy's zones go through the interpreter's hooks only while a profiler runs (`qcpp_slow`, latched per outermost call by `QCCpp_SlowPath`) |
+| 2.3 builtins | every builtin through `qcpp_builtins[fn]` (its engine function, bound at the progs check; `= #0` builtins like cvar_hget are builtins now, not function-value calls: 4,357 of those); 13 hot ones as C++ functions on values, `qbi::cvar_hget(h)`, `qbi::vlen(v)`, `qbi::max_(0.0f, x)`, sin/cos/sqrt/floor/ceil/fabs/rint/normalize/min/random (14,000+ sites) | each `qbi::` is its PF_* exactly (the same double steps); the slow path keeps PR_CheckBuiltinExtension's developer warning (an extension builtin is bound straight; the "check before calling" warning shows only under a profiler); `qbi::` calls write no OFS_PARM* (as typed calls since 1.8) |
+| 3.1 `andor` | FTEQCC's `t = a; if (t) { u = b; } (t && u)` back to `if (a && b)` (2,225) | only when t's bit test is its float test (a comparison, a `!`, a bool) and t's and u's values are dead after (a later write on every path, in text order, nothing jumping; `dead_after`) |
+| 3.2 `switch` | chains comparing one load with three or more whole-number constants (`self.sounds`, `self.impulse`, `self.weapon`...) become `switch (qcpp_case(x))` (170 chains, 923 cases) | `qcpp_case` is x as an int only when x is exactly that whole number (a fraction, NaN, out of range: the default arm); no `break` in an arm; x a pure load |
+| 3.3 `retfold` | `F(OFS_RETURN) = qbi::sin(a); t0 = F(OFS_RETURN);` -> `t0 = qbi::sin(a);` (1,711) | a side-effect-free builtin, read once by the next line, nothing reading OFS_RETURN after it before the next call |
+
+How VR_AG_StepDir reads now (qcconv1's form above):
+
+```cpp
+float VR_AG_StepDir (float yaw)
+{
+	QCPP_ENTERF(19888, 2);
+	float a, f, s, t0;
+	// if(cvar_hget(cvarh_vr_agrunt_speed_back) == 1 && cvar_hget(cvarh_vr_agrunt_speed_strafe) == 1)
+	if (qbi::cvar_hget(G->cvarh_vr_agrunt_speed_back) == 1.0f && qbi::cvar_hget(G->cvarh_vr_agrunt_speed_strafe) == 1.0f)
+	{
+		// return 1; // (exactly: its steps as before)
+		return QRET(1.0f);
+	}
+	// float a = (yaw - self.angles_y) * 0.017453292;
+	a = (yaw - E(G->self)->angles.y) * 0.0174532924f;
+	// float f = cos(a);
+	f = qbi::cos(a);
+	// float s = sin(a) * max(0, cvar_hget(cvarh_vr_agrunt_speed_strafe));
+	t0 = qbi::sin(a);
+	s = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_speed_strafe));
+	...
+	return QRET(qbi::sqrt((f * f) + (s * s)));
+}
+```
+
+**Speed (qcconv2, against next's fused VM, `vr_qcexec_fuse 1`):**
+
+PC: ThinLTO, `run.sh --exclusive`, `vr_qcexec_time` (QuakeC's time a frame, builtins included), 6 rounds ABBA of 4
+blocks of 240 frames in one run (both modes compute the same fight), scratch/qc2_bench.py:
+
+| Scene | Interpreter ms/frame (median) | C++ ms/frame (median) | Speed-up (medians) | Per round (median, min-max) | qc2cpp3 (mechanical C++) |
+|---|---|---|---|---|---|
+| hip1m1 fight (skill 2, 69 woken) | 0.760 | 0.533 | x1.43 | x1.42 (1.15-1.48) | x1.18 |
+| combat_48 (vrfiringrange) | 0.853 | 0.657 | x1.30 | x1.30 (1.22-1.41) | x1.14 |
+| bench_armed_mix32 | - | - | not steady | - | - |
+
+(bench_armed_mix32: its fight is over within the first block, 0.75-0.89 ms then ~0.008 ms a frame in both modes, so
+no interleaved medians; its first blocks gave 0.83 vs 0.37 and 0.75 vs 0.32 ms, not comparable.)
+
+Quest 3 (release APK built with QvrQcCpp=1, this branch's test progs, unworn, `-unattended`, no prox_close;
+questframe's hip1m1 fight, 69 woken, re-woken each block; 2 launches x 16 blocks of 432 frames, `vr_qc_cpp` 0/1
+ABBA; perf CSV, scratch/qq/q2_ab.py medians of the blocks):
+
+| Launch | Mode | ev_qc mean / p99 ms | CPU busy med / p90 / p99 ms | period p90 ms | late % |
+|---|---|---|---|---|---|
+| 1 | interpreter | 4.51 / 10.47 | 10.16 / 11.75 / 18.46 | 16.58 | 1.46 |
+| 1 | C++ | 3.84 / 7.83 | 9.51 / 10.99 / 16.05 | 16.45 | 1.25 |
+| 2 | interpreter | 3.84 / 5.39 | 9.62 / 10.83 / 12.85 | 16.14 | 0.12 |
+| 2 | C++ | 3.29 / 5.72 | 9.03 / 10.08 / 12.99 | 15.84 | 0.35 |
+
+So QuakeC's own time on the Quest is ~15% lower (x1.17 in both launches) and the frame's CPU busy median ~0.6 ms
+lower; late frames are within the blocks' noise (a few frames). qc2cpp3's mechanical C++ was x0.99 there: the
+gain is this step's (values in C++, no per-call bookkeeping, builtins straight). Found on the headset: Android's clang
+assumes strict aliasing, and the generated code stores a field as bits and reads it as a float; the melee history
+index was read stale after its increment (ArrayGet*mh_hfar out of bounds within a second of `vr_qc_cpp 1`):
+the generated files now build with `-fno-strict-aliasing` off MSVC (vr.cmake; clang-cl does not assume it).
+
+**What changed in behaviour (within the VM's semantics):** OFS_RETURN after a typed C++ call holds the callee's value
+only where a reader needs it; OFS_PARM* are not written for `qbi::` builtins; xstatement is no longer set per call
+(PR_RunError's trace names the functions, its statement numbers are stale); `profile` counts C++ functions only while a
+profiler runs (vr_qcprofile 1, vr_profile_detail 2, a Tracy build). None of these is game state (the compare hashes every
+field of every edict).
+
+**Also fixed:** the QvrQcCpp items passed `/Fa` and clang-cl wrote an assembly listing for each generated file (12 GB in
+Build-ironwail/x64/Release, every build): the items now have no listing (vcxproj). qc_passes.py leaves qc_image.cpp alone
+(qcconv3's note: its timestamp decides the image's rebuild).
+
+**Not done (open):** general web splitting of reused temps (the andor pass checks liveness itself; a temp reused for
+another value keeps one C++ local); `int` for whole-number flags (none proven; floats compare as the VM's); more
+builtins as C++ functions (traceline, findradius, makevectors: they write several globals, a cleanup job each);
+frame-macro state functions are already compact (QCPP_STATE).
