@@ -3690,7 +3690,7 @@ QVR_CVAR(vr_agarmor_pieces, "1023", CVAR_NONE)      // vr_agarmor: the pieces wo
 // questspikes5: the worn armour's faces hardly seen (vr_agarmor.cpp makeModel): 2 all, 1 the plates' undersides (on the
 // skin) left out, 0 their seams (the sides down to the foot between neighbours) too. The shell keeps them (shots, debris).
 // Read when the models are made (vr_agarmor_rebuild).
-QVR_CVAR(vr_agarmor_worn_faces, "2", CVAR_NONE)
+QVR_CVAR(vr_agarmor_worn_faces, "1", CVAR_NONE)
 QVR_CVAR(vr_agarmor_thick, "0.6", CVAR_NONE)          // vr_agarmor: a plate's thickness (units; read when the shells are made: vr_agarmor_rebuild)
 QVR_CVAR(vr_agarmor_gap, "0.25", CVAR_NONE)           // vr_agarmor: the plates' gap off the body (units; vr_agarmor_rebuild)
 QVR_CVAR(vr_agarmor_helmet_gap, "0.15", CVAR_NONE)    // vr_agarmor: the helmet's gap off the head (units; rigid on the head bone, so closer than the body's plates; vr_agarmor_rebuild)
