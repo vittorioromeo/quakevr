@@ -9843,6 +9843,27 @@ A knocked-down armed humanoid fires at the held weapon's own standing rate times
 
 His answer: keep the mount (vr_attach_dagger_x/y/z -1 / 0.48 / -0.7), fix the test. After qcswitch the test is C++ (Quake/game/vr_attach_test.cpp). Here the thrown shotgun did embed (PASS); the six failures began at the one-handed stabs: the grunt VR_EH_Blow places 54 units ahead was out of reach of the dagger tip at this mount (hurt 0, embed -1), and the stuck-gun checks after it followed. Fix: the dagger case sets vr_eh_ahead 40 before the stabs (state 20). Result 84: 24 passed, 3 failed, the 3 being the known ones (picked up by the hand: same record; the stuck super shotgun broken open by its B; the off hand round goes in). Not run: the rest of attach_test.sh.
 
+## glmvendor: our own GLM fork without the standard headers (branch agent/glmvendor, 2026-11-30)
+
+His words: "Fork and vendor GLM and remove limits, also see if you can apply additional compile-time optiomizations."
+No behaviour change. `Quake/vr/external/glm` is our fork of GLM 1.0.1 (README.QVR.md there: what changed, how to
+update): the core includes no standard header; `detail/qvr_std.hpp` gives the pieces it used (`glm::qstd::`: Zancle's
+limits and integer types, `__make_unsigned`, the `<cmath>` functions as float/double/long double overloads on clang's
+builtins, `abs`, `isnan`, `isinf`, `memcpy`). Every `std::<name>` for those became `glm::qstd::<name>`; two unused gtx
+files include `<cmath>` themselves. A GLM vector header parses in 44 ms instead of 582 (230 headers -> 35).
+- **Check**: `Misc/quakevr/glm_check/glm_check.sh` (not an in-game test, no number): the GLM functions Quake VR uses
+  (grep of `glm::`) on fixed inputs and special values, built with clang-cl /O2 /fp:precise, hashed per function and
+  compared with `glm_check_upstream.txt` (the same program against upstream 1.0.1): **96 passed, 0 failed**;
+  `--all-headers` (every ext/gtc/gtx header compiles) 96/0. Run it after any change to the fork.
+- **User code**: a syntax-only compile of every C++ file with the global float math overloads deleted (they came
+  with GLM's `<cmath>`) found one call that silently changed overload: the voice meter's `exp(float)` (vr_voicenotes.cpp,
+  now `za::exp`); three `fabs` calls are exact either way. No missing includes (the build had 0 warnings, 0 errors).
+- **Build profile** (BUILD_SPEED.md "GLM fork": tables): frontend 838.9 -> 763.4 CPU-s over the full rebuild. Less than
+  hoped because intrin.h, which GLM's `<limits>` brought into all 710 game files, now arrives through `quakedef.h` ->
+  `q_stdinc.h` -> `SDL_endian.h` / `SDL.h`. The findings for the build worker (a game-code PCH: ~550 CPU-s of game_rt.h +
+  game_funcs.h + game_globals.h; an SDL-free engine header for the game code: intrin.h's ~240 CPU-s) are there; no
+  header-hub split done here (a design pass on quakedef.h first).
+- Tests: glm_check 96/0 (and --all-headers 96/0); Windows Release build 0 warnings; Android native build (build_native.sh) OK after making abs/isnan/isinf non-constexpr (the NDK clang 18 refuses constexpr on those builtins). The full suite (run_baseline --slow) ran only 5 cases on the busy machine (2 lanes) before it was stopped: 4 PASS, reload 115/1 FAIL (not investigated; the coordinator's batch suite decides whether it is new).
 
 ## botliearms: a lying bot's arms from its lying body, its hit zones with them (branch agent/botliearms, 2026-11-29)
 

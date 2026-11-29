@@ -2,7 +2,6 @@
 #include "../exponential.hpp"
 #include "../ext/quaternion_common.hpp"
 #include "../ext/quaternion_geometric.hpp"
-#include <limits>
 
 namespace glm{
 namespace detail

@@ -22,9 +22,9 @@ namespace glm{
 namespace detail
 {
 #	if GLM_HAS_EXTENDED_INTEGER_TYPE
-		typedef std::int8_t			int8;
-		typedef std::int16_t		int16;
-		typedef std::int32_t		int32;
+		typedef glm::qstd::int8_t			int8;
+		typedef glm::qstd::int16_t		int16;
+		typedef glm::qstd::int32_t		int32;
 #	else
 		typedef signed char			int8;
 		typedef signed short		int16;

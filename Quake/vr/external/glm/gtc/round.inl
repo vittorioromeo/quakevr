@@ -16,11 +16,11 @@ namespace detail
 		GLM_FUNC_QUALIFIER static genType call(genType Source, genType Multiple)
 		{
 			if (Source >= genType(0))
-				return Source - std::fmod(Source, Multiple);
+				return Source - glm::qstd::fmod(Source, Multiple);
 			else
 			{
 				genType Tmp = Source + genType(1);
-				return Tmp - std::fmod(Tmp, Multiple) - Multiple;
+				return Tmp - glm::qstd::fmod(Tmp, Multiple) - Multiple;
 			}
 		}
 	};
@@ -64,13 +64,13 @@ namespace detail
 	template<typename genType>
 	GLM_FUNC_QUALIFIER genType ceilPowerOfTwo(genType value)
 	{
-		return detail::compute_ceilPowerOfTwo<1, genType, defaultp, std::numeric_limits<genType>::is_signed>::call(vec<1, genType, defaultp>(value)).x;
+		return detail::compute_ceilPowerOfTwo<1, genType, defaultp, glm::qstd::numeric_limits<genType>::is_signed>::call(vec<1, genType, defaultp>(value)).x;
 	}
 
 	template<length_t L, typename T, qualifier Q>
 	GLM_FUNC_QUALIFIER vec<L, T, Q> ceilPowerOfTwo(vec<L, T, Q> const& v)
 	{
-		return detail::compute_ceilPowerOfTwo<L, T, Q, std::numeric_limits<T>::is_signed>::call(v);
+		return detail::compute_ceilPowerOfTwo<L, T, Q, glm::qstd::numeric_limits<T>::is_signed>::call(v);
 	}
 
 	///////////////////
@@ -114,7 +114,7 @@ namespace detail
 	template<typename genType>
 	GLM_FUNC_QUALIFIER genType ceilMultiple(genType Source, genType Multiple)
 	{
-		return detail::compute_ceilMultiple<std::numeric_limits<genType>::is_iec559, std::numeric_limits<genType>::is_signed>::call(Source, Multiple);
+		return detail::compute_ceilMultiple<glm::qstd::numeric_limits<genType>::is_iec559, glm::qstd::numeric_limits<genType>::is_signed>::call(Source, Multiple);
 	}
 
 	template<length_t L, typename T, qualifier Q>
@@ -129,7 +129,7 @@ namespace detail
 	template<typename genType>
 	GLM_FUNC_QUALIFIER genType floorMultiple(genType Source, genType Multiple)
 	{
-		return detail::compute_floorMultiple<std::numeric_limits<genType>::is_iec559, std::numeric_limits<genType>::is_signed>::call(Source, Multiple);
+		return detail::compute_floorMultiple<glm::qstd::numeric_limits<genType>::is_iec559, glm::qstd::numeric_limits<genType>::is_signed>::call(Source, Multiple);
 	}
 
 	template<length_t L, typename T, qualifier Q>
@@ -144,7 +144,7 @@ namespace detail
 	template<typename genType>
 	GLM_FUNC_QUALIFIER genType roundMultiple(genType Source, genType Multiple)
 	{
-		return detail::compute_roundMultiple<std::numeric_limits<genType>::is_iec559, std::numeric_limits<genType>::is_signed>::call(Source, Multiple);
+		return detail::compute_roundMultiple<glm::qstd::numeric_limits<genType>::is_iec559, glm::qstd::numeric_limits<genType>::is_signed>::call(Source, Multiple);
 	}
 
 	template<length_t L, typename T, qualifier Q>
