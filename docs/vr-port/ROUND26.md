@@ -9726,6 +9726,15 @@ able to drag the keyboard both when minimized and unminimized. The minimize togg
 ## flatxhair
 Flat play no longer draws the 3D dot/laser crosshair (his answer: "Drop it."): removed crosshair::queueFlat and its call in VR_SetupViewEntities; the headset path (crosshair::queue from vr_stereo) is unchanged. vr_crosshair* and vr_crosshairy are in the menu's VR-only cvar list, so their rows are hidden/greyed in flat; flat keeps its own Crosshair row (vr_menu_flat_crosshair). flatvisuals_check now asserts no red pixels for vr_crosshair 1/2/3 in flat (3/3 pass). Its "dead, Immersive" camera-offset check (2.3 vs 2.0 units) fails independent of this change.
 
+## ccache: an opt-in compile cache that keeps incremental builds (branch agent/ccache, 2026-11-29)
+`QVR_CCACHE=1 bash <kit>/build.sh <tree>` puts ccache 4.14 (his MSYS2 clang64 build, copied with its DLLs to
+`C:\OHWorkspace\tools\ccache\masq`, `clang-cl.exe` = ccache.exe in masquerade mode) in front of clang-cl; cache in
+`F:\ccache\cache` shared by every tree. Projects: `Windows/VisualStudio/quakevr.cache.props` (`/p:QvrCcache=<folder>`,
+beside `QvrSccache`; PCH kept; no prefix map: ccache's base_dir makes the paths relative). Kit block: base_dir = tree,
+NOHASHDIR, depend mode, and TEMP/TMP = F:\ccache with fresh MSBuild nodes so FileTracker ignores the cache's own files
+(otherwise its stats files made every file out of date). Measured (BUILD_SPEED.md, "ccache"): warm fresh tree 95-113 s
+vs plain 169-181 s; no-op and one .cpp the same as plain; a touched header 14 s vs 29 s; cold 198-201 s (slower), so
+opt-in; recommended default-on for workers, not for his VS builds. Objects byte-identical across trees (955/955).
 ## Build speed: compile-time profile of his VS 2026 build (branch agent/buildprof, 2026-11-30)
 
 His full Release build (167 s under load) measured with MSBuild binary logs and clang -ftime-trace + ClangBuildAnalyzer:

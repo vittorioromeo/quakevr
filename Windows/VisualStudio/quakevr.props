@@ -116,7 +116,7 @@
   <PropertyGroup Condition="'$(QvrPch)'!='true'">
     <IntDir>$(IntDir)nopch\</IntDir>
     <!-- (with the compile cache, quakevr.cache.props, which builds without it: the usual exe, the one the tests run) -->
-    <OutDir Condition="'$(QvrSccache)'==''">$(OutDir)nopch\</OutDir>
+    <OutDir Condition="'$(QvrSccache)'=='' and '$(QvrCcache)'==''">$(OutDir)nopch\</OutDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="('$(Configuration)'=='Release' or '$(Configuration)'=='ReleaseLTO' or '$(Configuration)'=='Release-Tracy')">
     <ClCompile>

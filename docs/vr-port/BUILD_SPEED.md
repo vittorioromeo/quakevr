@@ -396,7 +396,64 @@ stale object), but every no-op or one-file build costs every file's cache lookup
 run each). The ClangCL toolset has no other dependency source (cl.exe's `/sourceDependencies` path isn't wired for
 clang-cl). Fixes, none done: tracking logs written from clang's own dependency output (clang-scan-deps over
 compile_commands.json, one process) after a cached build; or ccache instead (no server: its preprocessor and compiler
-runs are children the tracker follows; needs his approval for the download).
+runs are children the tracker follows; needs his approval for the download). Tried: next section.
+
+## ccache (branch agent/ccache, 2026-11-29; opt-in: `QVR_CCACHE=1 bash <kit>/build.sh <tree>`)
+
+Setup (nothing downloaded): ccache 4.14 was already on the machine (his MSYS2, `C:\msys64\clang64\bin`, package
+`mingw-w64-clang-x86_64-ccache 4.14-1`, a native Windows build); `C:\OHWorkspace\tools\ccache\masq\` holds a copy of
+ccache.exe, the same copy named `clang-cl.exe` (masquerade mode: it runs the real clang-cl found on the toolset's PATH)
+and the seven DLLs it loads from clang64 (libc++, libfmt-12, libxxhash, libblake3-0, libhiredis, libzstd, libtbb12).
+The cache lives in `F:\ccache\cache` (40 GB cap).
+- **The projects** (`Windows/VisualStudio/quakevr.cache.props`): `/p:QvrCcache=<masq folder>`, like `QvrSccache`
+  (CLToolPath, one clang-cl per file, `/Brepro`, `-fdebug-compilation-dir=.`, no CodeView command line) but without
+  the prefix map: ccache with `base_dir` = the tree runs clang-cl with paths relative to the project folder, so the
+  objects are tree-independent anyway, and a prefix-map argument naming the tree would itself split the hash. The
+  precompiled header stays on (ccache caches `/Yc` and `/Yu` with `sloppiness=pch_defines,time_macros`).
+- **The kit's build.sh** block (QVR_CCACHE=1): `CCACHE_DIR` (`QVR_CCACHE_DIR` for another folder under `F:\ccache`),
+  `CCACHE_BASEDIR`=the tree, `CCACHE_NOHASHDIR` (the working folder isn't in the objects), `CCACHE_DEPEND` (depend
+  mode: a miss compiles once, no separate preprocessor run: cold builds 303 s without it, 200 s with), the sloppiness
+  above, and **the build's TEMP/TMP set to `F:\ccache` with `MSBUILDDISABLENODEREUSE=1`**. The last is the trick that
+  makes it work: FileTracker logs ccache's own reads and writes too, including the cache's stats counters that change
+  on every compile, so every file looked out of date again (a "no-op" recompiled 570 files). FileTracker never logs
+  files under the temp folder (MSBuild's FileIsExcludedFromDependencies), so the cache sits under the build's temp
+  folder; fresh nodes because a reused MSBuild node keeps the temp folder it started with. (`ExcludePath` /
+  `ExcludedInputPaths` didn't help: the ClangCL MultiToolTask still compared the stats files.)
+
+Measured (2026-11-29, fresh clones of this branch under `quest\scratch\`, the full build.sh, Release no-LTO, one build
+at a time but other workers building beside them; "cold" = an empty cache, "warm" = a fresh clone at another path
+whose cache was filled by the cold one; the incremental rows alternate a plain and a ccache tree; the "edit" rows
+append a comment line):
+
+| build | plain (PCH) | ccache (PCH, depend mode) | ccache hits | sccache (no PCH, BUILD_SPEED above) |
+|---|---|---|---|---|
+| fresh tree, cold cache | 169 s, 181 s (463 s outlier: machine load) | 198 s, 201 s | 0 / 955 | 118 s |
+| fresh tree, warm cache (another tree's) | (same as above) | **95 s, 113 s** | 955 / 955 | 86 s |
+| no-op | 14 s, 6 s | 15 s, 7 s | (nothing compiled) | 59-73 s |
+| `vr_held.cpp` touched | 10 s, 9 s | 10 s, 10 s | 1 / 1 | 58 s |
+| `vr_menu.hpp` touched (47 files) | 30 s, 28 s | **14 s, 14 s** | 47 / 47 | - |
+| `vr_held.cpp`, a comment added | 10 s, 10 s | 12 s, 11 s | 1 miss + 1 / 1 | - |
+| `vr_menu.hpp`, a comment added | 29 s, 30 s | **18 s, 16 s** | 47 / 47 | - |
+
+- **Objects identical across trees**: all 955 objects of two ccache trees at different paths byte-identical (the exe
+  differs only by its PDB path, as plain builds do). A plain and a ccache object differ (`/Brepro`, relative paths).
+- **Incremental builds stay incremental**: no-op and one-file builds compile what plain builds compile; a touched
+  header (or a comment-only edit, which leaves the preprocessed text the same) is served from the cache.
+- **Smoke**: the final block on the quest tree: a cold build into `F:\ccache\cache` (171 s, 955 misses), a no-op
+  (7 s, nothing compiled), and the exe loads e1m1 and runs (run.sh smoke). (run.sh can't run a nested tree name such
+  as `quest/scratch/x`: its lock folder isn't created with -p and it waits 40 min.)
+- A real code edit in a header is a miss for every file including it: about the plain time plus ccache's lookups.
+- Earlier attempts in the same tree, kept for the record: without depend mode a cold build took 303 s (a separate
+  preprocessor run per file, the PCH-heavy Quake/vr files preprocessed in full); without `NOHASHDIR` and with the
+  prefix map, another tree got 0 hits.
+
+**Recommendation.** Not a clear win on all five measures (a cold build is ~18% slower: one clang-cl per file and the
+cache writes), so it stays opt-in here. For the workers it is worth turning on in the kit (`QVR_CCACHE=1` by
+default): the cache is shared by every worktree, so a cold build happens once per compiler or flag change while a
+new or re-synced worktree's first build halves (95-113 s vs 169-181 s), header touches halve, and no-op and one-file
+builds cost the same. Not for his Visual Studio builds: the debugger needs absolute source paths (`/Brepro` and
+relative paths make it look relative to the tree), it needs the kit's temp-folder setup that the IDE doesn't do, and
+his checkout rarely builds from scratch. sccache stays wired but is superseded (its server defeats the tracker).
 
 ## Compile-time profile and his Visual Studio build (branch agent/buildprof, 2026-11-30)
 
