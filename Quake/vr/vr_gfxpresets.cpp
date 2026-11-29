@@ -175,6 +175,10 @@ constexpr presetcore::Row standaloneRows[] = {
     // dynamic lights flat or at the vertices: no gain); the bumps and the picture otherwise as before
     {&vr_parallax_models,             {"0",      "0",      "0"}},
     {&vr_parallax_authored,           {"0",      "0",      "0"}},
+    // questspikes3 (the same words): the world's models by the lean form (vr_render.cpp VR_AliasLeanUse): skin, wounds,
+    // glows, the elite marker, lit at their vertices; two grunts filling the view were ~6 ms of shading with every other
+    // part of the full shader (ROUND26 "questspikes3": the measured A/B)
+    {&vr_models_lean,                 {"1",      "1",      "1"}},
     // Lights from things (each one a cluster entry every pixel near it walks)
     {&vr_torch_lights,                {"2",      "2",      "1"}},
     {&vr_lavanail_lights,             {"2",      "2",      "1"}},

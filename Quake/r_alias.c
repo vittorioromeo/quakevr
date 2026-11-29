@@ -500,7 +500,7 @@ void R_FlushAliasInstances (qboolean showtris)
 	GLbyte		*vrboneofs;	// QVR
 	GLuint		shadeprog;	// QVR: the shading program (glprogs.alias, or its opaque form without discard)
 	qboolean	dlightsflat;	// QVR (C5h): the batch's dynamic lights added flat on the CPU (BatchDlightsFlat)
-	int			formid;		// QVR: the program's form for vr_gl_passes (1 full, 2 opaque, 3 plain, 4 gore, 5 skin, 6 body; ALIASVAR_* << 3)
+	int			formid;		// QVR: the program's form for vr_gl_passes (1 full, 2 opaque, 3 plain, 4 gore, 5 skin, 6 body, 7 lean; ALIASVAR_* << 3)
 	int			draws0;		// QVR: the draw count before the batch (vr_gl_passes)
 	int			lrzflags;	// QVR: VR_LRZ_* states drawn with (vr_gl_passes; qlrz2)
 	int			dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
@@ -593,13 +593,19 @@ void R_FlushAliasInstances (qboolean showtris)
 			shadeprog = GL_AliasFormProgram (ALIASFORM_OPAQUE, mode, poseverttype); // QVR: no discard: hidden pixels rejected before shading on a tiler (vr_gl_alias_opaque)
 		else
 			formid = 1;
-		if (GL_AliasFormAvailable (ALIASFORM_PLAIN) && VR_AliasPlainUse (aliasneeds))
+		if (GL_AliasFormAvailable (ALIASFORM_LEAN) && VR_AliasLeanUse (ibuf.ent, aliasneeds))
+		{
+			variant &= GL_AliasFormVariants (); // QVR (questspikes3): the world's models' lean form (vr_gl_alias_lean)
+			shadeprog = GL_AliasFormProgramV (ALIASFORM_LEAN, variant, mode, poseverttype);
+			formid = 7 | (variant << 3);
+		}
+		else if (GL_AliasFormAvailable (ALIASFORM_PLAIN) && VR_AliasPlainUse (aliasneeds))
 			formid = 3; // QVR: ... nor the features none of its instances has (vr_gl_alias_plain)
 		else if (GL_AliasFormAvailable (ALIASFORM_GORE) && VR_AliasGoreUse (aliasneeds))
 			formid = 4; // QVR: ... or all but the wounds and dents (vr_gl_alias_gore)
 		else if (GL_AliasFormAvailable (ALIASFORM_SKIN) && VR_AliasSkinUse (aliasneeds))
 			formid = 5; // QVR: ... or all but those and the skin tone (vr_gl_alias_skin)
-		if (formid >= 3)
+		if (formid >= 3 && formid <= 5)
 		{
 			variant &= GL_AliasFormVariants ();
 			shadeprog = GL_AliasFormProgramV (formid == 3 ? ALIASFORM_PLAIN : formid == 4 ? ALIASFORM_GORE : ALIASFORM_SKIN, variant, mode, poseverttype);

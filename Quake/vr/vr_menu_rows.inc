@@ -3894,6 +3894,10 @@ QVR_SLIDER_BYNAME(vr_rim_light, "Rim Light", 0.f, 1.f, 0.05f, "%.2f", noExt,
 QVR_TOGGLE(vr_rig_plain, "Plain Own Models",
     "Your own body, hands, held weapons and gear drawn without their surface bumps, reflections and rim light, by "
     "the cheaper model shader (on in the Standalone preset: they cover much of the view).")
+QVR_TOGGLE(vr_models_lean, "Lean Monster Shading",
+    "Monsters, corpses, gibs and pickups drawn by the leanest model shader: their skins, blood, glows and elite marks "
+    "kept, lit at their corners as Quake did, without surface bumps or sheen (on in the Standalone preset: a monster "
+    "up close fills the view). Needs the cheaper model shaders (the Quest; on PC, vr_gl_pc_forms 1).")
 QVR_SLIDER_BYNAME(vr_viewmodel_minlight, "Hands' Least Light", 0.f, 32.f, 1.f, "%.0f", ext(),
     "How lit your hands and weapons stay in the dark (Quake: 24).")
 QVR_TOGGLE_BYNAME(vr_weapon_reflections, "Weapon Reflections",

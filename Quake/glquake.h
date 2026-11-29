@@ -652,6 +652,7 @@ typedef struct glprogs_s {
 	GLuint		alias_gore[4][3][3];	// QVR: [variant][mode][poseverttype] alias_plain keeping the wounds and dents (vr_gl_alias_gore, C4x; the ES profile only, else 0)
 	GLuint		alias_skin[4][3][3];	// QVR: [variant][mode][poseverttype] ... and the skin tone (vr_gl_alias_skin, C4y; the ES profile only, else 0)
 	GLuint		alias_body[3][3];	// QVR: [mode][poseverttype] alias_skin lit at its vertices: your body (vr_gl_alias_body, C5e; ES only)
+	GLuint		alias_lean[4][3][3];	// QVR (questspikes3): [variant][mode][poseverttype] the world's models' lean form: skin, recolour, wounds, glows, the elite marker, lit at its vertices (vr_gl_alias_lean)
 	GLuint		alias_depth[3];		// QVR: [poseverttype] the shadow maps' casters: depth only (no fragment shader)
 	GLuint		alias_depth_layered[3];	// QVR: [poseverttype] the same, drawn into all their faces at once (gl_viewport_layer_able; 0 without)
 	GLuint		woundpaint[3];		// QVR: [poseverttype] a model drawn into its wound mask (vr/vr_wounds.cpp)
@@ -690,7 +691,7 @@ GLuint GL_WorldDecalRetroProgram (int oit, int dither, qboolean pdo); // QVR
 GLuint GL_WorldUnlitDecalRetroProgram (int dither); // QVR: qworld, world_unlit with the decals' retro code (0 without the unlit forms)
 // QVR: these groups' variants, made when first asked for under the ES profile (the PC makes them all at the start):
 // gl_shaders.c, GL_ShadersLazyStart
-enum { ALIASFORM_OPAQUE, ALIASFORM_PLAIN, ALIASFORM_GORE, ALIASFORM_SKIN, ALIASFORM_BODY, ALIASFORM_COUNT };
+enum { ALIASFORM_OPAQUE, ALIASFORM_PLAIN, ALIASFORM_GORE, ALIASFORM_SKIN, ALIASFORM_BODY, ALIASFORM_LEAN, ALIASFORM_COUNT };
 qboolean GL_ShadersLazyStart (int oit, int dither, int mode); // made at the start (all on the PC; the defaults under ES)
 GLuint GL_WorldProgram (int oit, int dither, int mode);
 GLuint GL_AliasProgram (int oit, int mode, int alphatest, int poseverttype);

@@ -1261,7 +1261,7 @@ void printPasses()
                "triangles each; lrz: B blended depth writes, C depth clamp, P depth pre-pass, D a program that may discard, "
                "T no culling)\n",
         static_cast<int>(glPasses.batches.size()));
-    static constexpr const char* forms[] = {"depth", "full", "opaque", "plain", "gore", "skin", "body", "?"};
+    static constexpr const char* forms[] = {"depth", "full", "opaque", "plain", "gore", "skin", "body", "lean"};
     static constexpr const char* variants[] = {"", "_nofb", "_flat", "_nofb_flat"}; // (r_alias.c: ALIASVAR_* << 3)
     for(const AliasBatch& a : glPasses.batches)
     {
