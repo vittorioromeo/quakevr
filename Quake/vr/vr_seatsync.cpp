@@ -41,7 +41,9 @@ enum class Mode
 {
     Wounds,
     Armour,
-    Rope
+    Rope,
+    ArmFloat,
+    ArmBlast
 };
 
 constexpr int syncPad = 0;         // the mock pad that joins seat 2
@@ -65,6 +67,7 @@ struct SyncTest
     float startZ = 0.f;
     float health = 0.f; // seat 2's player's before seat 1's shot
     float shells = 0.f; // seat 1's player's before it
+    int lastFlags[4] = {0, 0, 0, 0}; // armfloat: what each seat drew on each grunt (agarmor::drawnFlags) last frame
 } syncTest; // seat-shared: a test's own state
 
 bool check(const bool ok, const char* what)
@@ -471,6 +474,193 @@ void armourStage()
     }
 }
 
+// ---- armfloat (his item 1: the whole suit standing where it died, the body lying) ------------------------------------
+// QC function `name`(e, by, at, vel, f4, f5) with `self` seat 1's player: its float result (0 none).
+float callQc(const char* name, const int num, const glm::vec3& at, const glm::vec3& vel, const float f4, const float f5)
+{
+    const progs::ServerVm vm;
+    edict_t* e = num > 0 && sv.active && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
+    edict_t* by = playerOf(0);
+    const func_t fn = progs::findFunction(name);
+    if(!fn || !e || e->free || !by)
+    {
+        return 0.f;
+    }
+    pr_global_struct->time = qcvm->time;
+    pr_global_struct->self = EDICT_TO_PROG(by);
+    G_INT(OFS_PARM0) = EDICT_TO_PROG(e);
+    G_INT(OFS_PARM1) = EDICT_TO_PROG(by);
+    for(int k = 0; k < 3; k++)
+    {
+        G_VECTOR(OFS_PARM2)[k] = at[k];
+        G_VECTOR(OFS_PARM3)[k] = vel[k];
+    }
+    G_FLOAT(OFS_PARM4) = f4;
+    G_FLOAT(OFS_PARM5) = f5;
+    PR_ExecuteProgram(fn);
+    return G_FLOAT(OFS_RETURN);
+}
+
+// VR_Limb_Arm on a leg of grunt `num` (a point at its thigh, by VR_Limb_At), a revolver slug's pop: this frame's lethal
+// hit pops it off. False: no limb there.
+bool armLimb(const int num)
+{
+    edict_t* e = serverEnt(num);
+    const progs::ServerVm vm;
+    const func_t fn = progs::findFunction("VR_Limb_At");
+    if(!e || e->free || !fn)
+    {
+        return false;
+    }
+    for(const float side : {6.f, -6.f, 0.f})
+    {
+        const glm::vec3 p{e->v.origin[0], e->v.origin[1] + side, e->v.origin[2] - 10.f};
+        pr_global_struct->time = qcvm->time;
+        G_INT(OFS_PARM0) = EDICT_TO_PROG(e);
+        for(int k = 0; k < 3; k++)
+        {
+            G_VECTOR(OFS_PARM1)[k] = p[k];
+        }
+        PR_ExecuteProgram(fn);
+        const float joint = G_FLOAT(OFS_RETURN);
+        if(joint >= 0.f)
+        {
+            return callQc("VR_Limb_Arm", num, p, glm::vec3{300.f, 0.f, 0.f}, 12.f /* QVR_DECAP_REVOLVER */, joint) != 0.f;
+        }
+    }
+    return false;
+}
+
+// The grunts: 0 a leg popped by its killing shot (alive), 1 knocked down (an active ragdoll) then killed, 2 knocked down
+// then gibbed, 3 beheaded alive. After: no seat draws plates on a body that is a ragdoll with other bones than its
+// ragdoll's (drawnOffRagdoll: the suit standing where it died).
+void armFloatStage()
+{
+    SyncTest& t = syncTest;
+    switch(t.stage)
+    {
+        case 2:
+        {
+            if(t.frames < 36)
+            {
+                return;
+            }
+            const edict_t* p = playerOf(0);
+            if(!p)
+            {
+                return;
+            }
+            const float yaw = glm::radians(p->v.angles[1]); // (seat 2 behind seat 1, looking the same way)
+            Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f 0 %.1f 0; seat 2 noclip\n", p->v.origin[0] - za::cos(yaw) * 48.f,
+                p->v.origin[1] - za::sin(yaw) * 48.f, p->v.origin[2], p->v.angles[1]));
+            for(int i = 0; i < 4; i++)
+            {
+                t.grunt[i] = spawnGrunt(i < 3 ? 160.f : 220.f, i < 3 ? -64.f + 64.f * static_cast<float>(i) : 32.f);
+                // (the popped and beheaded ones: the cuirass alone, no plate on the limb nor a helmet to stop the cut)
+                Cbuf_AddText(va("vr_agarmor_set %d 3 %d\n", t.grunt[i], i == 0 || i == 3 ? 1 : 1023));
+            }
+            next();
+            return;
+        }
+        case 3:
+        {
+            bool all = true;
+            for(int i = 0; i < 4; i++)
+            {
+                all = all && agarmor::drawnPieces(0, t.grunt[i]) > 0 && agarmor::drawnPieces(1, t.grunt[i]) > 0;
+            }
+            if(!all)
+            {
+                return;
+            }
+            callQc("VR_Knockdown_Start", t.grunt[1], glm::vec3{0.f}, glm::vec3{0.f}, 0.f, 0.f);
+            callQc("VR_Knockdown_Start", t.grunt[2], glm::vec3{0.f}, glm::vec3{0.f}, 0.f, 0.f);
+            next();
+            return;
+        }
+        case 4:
+        {
+            if(t.frames < 36) // (the knocked down ones fall)
+            {
+                return;
+            }
+            const bool d0 = !alive(t.grunt[0]), d1 = !alive(t.grunt[1]), d2 = gibbed(t.grunt[2]), d3 = !alive(t.grunt[3]);
+            if(d0 && d1 && d2 && d3)
+            {
+                next();
+                return;
+            }
+            if(!d0)
+            {
+                (void)armLimb(t.grunt[0]);
+                damage(serverEnt(t.grunt[0]), playerOf(0), 30.f);
+            }
+            damage(d1 ? nullptr : serverEnt(t.grunt[1]), playerOf(0), 30.f);
+            damage(d2 ? nullptr : serverEnt(t.grunt[2]), playerOf(0), 300.f);
+            if(!d3)
+            {
+                armDecap(t.grunt[3]);
+                damage(serverEnt(t.grunt[3]), playerOf(0), 30.f);
+            }
+            return;
+        }
+        case 5:
+        {
+            // (each frame for 18 s, past the ragdolls' settling: one frame drawn off its ragdoll is one too many)
+            for(int i = 0; i < 4; i++)
+            {
+                const int flags = agarmor::drawnFlags(0, t.grunt[i]) | agarmor::drawnFlags(1, t.grunt[i]) << 4;
+                if(t.frames > 1 && flags == t.lastFlags[i])
+                {
+                    continue;
+                }
+                t.lastFlags[i] = flags;
+                const edict_t* e = serverEnt(t.grunt[i]);
+                const progs::ServerVm vm;
+                Con_Printf("seat_sync_test: frame %d grunt %d: server health %.0f model %s; seat 1 flags %d pieces %d, seat 2 flags %d "
+                           "pieces %d\n",
+                    t.frames, i + 1, e && !e->free ? e->v.health : 0.f, e && !e->free ? PR_GetString(e->v.model) : "(free)",
+                    agarmor::drawnFlags(0, t.grunt[i]), agarmor::drawnPieces(0, t.grunt[i]), agarmor::drawnFlags(1, t.grunt[i]),
+                    agarmor::drawnPieces(1, t.grunt[i]));
+            }
+            for(int i = 0; i < 4; i++)
+            {
+                for(int s = 0; s < 2; s++)
+                {
+                    const int off = agarmor::drawnOffRagdoll(s, t.grunt[i]);
+                    if(off && !t.pieces[i])
+                    {
+                        Con_Printf("seat_sync_test: seat %d draws grunt %d's plates %d off its ragdoll (frame %d)\n", s + 1, i + 1, off,
+                            t.frames);
+                    }
+                    t.pieces[i] |= off;
+                }
+            }
+            if(t.frames < 1300)
+            {
+                return;
+            }
+            const char* how[4] = {"a leg popped by its killing shot", "knocked down, then killed", "knocked down, then gibbed",
+                "beheaded"};
+            for(int i = 0; i < 4; i++)
+            {
+                check(t.pieces[i] == 0, va("grunt %d (%s): no seat draws its plates off its ragdoll (%d)", i + 1, how[i], t.pieces[i]));
+            }
+            Cbuf_AddText("screenshot\n");
+            next();
+            return;
+        }
+        case 6:
+            if(t.frames < 6)
+            {
+                return;
+            }
+            finish();
+            return;
+        default: finish(); return;
+    }
+}
+
 // ---- rope ------------------------------------------------------------------------------------------------------------
 void ropeStage()
 {
@@ -560,6 +750,158 @@ void ropeStage()
     }
 }
 
+// ---- armblast (armfloat, the coordinator's lead 1): seat 1's real rockets at armoured grunts ---------------------------
+// Seat 1's main hand fires `fnName` (W_FireRocket, W_FireGrenade: the weapon's own missile, its touch and blast), as its
+// trigger would.
+void fireFrom(const char* fnName)
+{
+    edict_t* p = playerOf(0);
+    const progs::ServerVm vm;
+    const func_t fn = progs::findFunction(fnName);
+    if(!fn || !p)
+    {
+        return;
+    }
+    pr_global_struct->time = qcvm->time;
+    pr_global_struct->self = EDICT_TO_PROG(p);
+    G_FLOAT(OFS_PARM0) = 1.f; // (HAND_MAIN)
+    server::commandBroadcastBegin();
+    PR_ExecuteProgram(fn);
+    server::commandBroadcastEnd();
+}
+
+// The server's armour mask on `num` (0 none, or freed).
+[[nodiscard]] int serverMask(const int num)
+{
+    edict_t* e = serverEnt(num);
+    const progs::ServerVm vm;
+    const progs::FieldOffsets& f = progs::fields();
+    return e && !e->free && f.vr_ar_mask >= 0 ? static_cast<int>(progs::fieldFloat(e, f.vr_ar_mask)) : 0;
+}
+
+// Each frame: pieces a seat draws that the server no longer has on it (stale), or on a ragdolled body with other bones.
+void watchPlates(const int count)
+{
+    SyncTest& t = syncTest;
+    for(int i = 0; i < count; i++)
+    {
+        const int mask = serverMask(t.grunt[i]);
+        for(int s = 0; s < 2; s++)
+        {
+            const int drawn = agarmor::drawnPieces(s, t.grunt[i]);
+            const int bad = (drawn > 0 ? drawn & ~mask : 0) | agarmor::drawnOffRagdoll(s, t.grunt[i]);
+            const int flags = agarmor::drawnFlags(s, t.grunt[i]);
+            if(bad && !t.pieces[i])
+            {
+                const edict_t* e = serverEnt(t.grunt[i]);
+                const progs::ServerVm vm;
+                Con_Printf("seat_sync_test: seat %d draws grunt %d's plates %d wrongly (server mask %d, flags %d, health %.0f, model %s; frame %d)\n",
+                    s + 1, i + 1, bad, mask, flags, e && !e->free ? e->v.health : 0.f, e && !e->free ? PR_GetString(e->v.model) : "(free)",
+                    t.frames);
+            }
+            t.pieces[i] |= bad;
+        }
+    }
+}
+
+void armBlastStage()
+{
+    SyncTest& t = syncTest;
+    constexpr int n = 4;
+    switch(t.stage)
+    {
+        case 2:
+        {
+            if(t.frames < 36)
+            {
+                return;
+            }
+            const edict_t* p = playerOf(0);
+            if(!p)
+            {
+                return;
+            }
+            const float yaw = glm::radians(p->v.angles[1]); // (seat 2 behind seat 1, looking the same way)
+            Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f 0 %.1f 0; seat 2 noclip\n", p->v.origin[0] - za::cos(yaw) * 48.f,
+                p->v.origin[1] - za::sin(yaw) * 48.f, p->v.origin[2], p->v.angles[1]));
+            // (one in the rocket's way, two beside it in its splash, one further off beside the way)
+            const float ahead[n] = {170.f, 150.f, 150.f, 260.f}, side[n] = {0.f, 44.f, -44.f, 60.f};
+            for(int i = 0; i < n; i++)
+            {
+                t.grunt[i] = spawnGrunt(ahead[i], side[i]);
+                Cbuf_AddText(va("vr_agarmor_set %d 3 1023\n", t.grunt[i]));
+            }
+            Cbuf_AddText("vr_flat_holsters 0; seat 1 give 7; seat 1 give r 50; seat 1 impulse 7\n");
+            next();
+            return;
+        }
+        case 3:
+        {
+            bool all = true;
+            for(int i = 0; i < n; i++)
+            {
+                all = all && agarmor::drawnPieces(0, t.grunt[i]) > 0 && agarmor::drawnPieces(1, t.grunt[i]) > 0;
+            }
+            if(!all || t.frames < 72)
+            {
+                return;
+            }
+            const edict_t* p = playerOf(0);
+            Con_Printf("seat_sync_test: seat 1's weapon %.0f, rockets %.0f\n", p ? p->v.weapon : -1.f, p ? p->v.ammo_rockets : -1.f);
+            next();
+            return;
+        }
+        case 4:
+        {
+            // a rocket every 1.5 s while any is alive (at most 6 s), then 18 s watched
+            watchPlates(n);
+            bool any = false;
+            for(int i = 0; i < n; i++)
+            {
+                any = any || alive(t.grunt[i]);
+            }
+            if(any && t.frames < 900 && t.frames % 24 == 1)
+            {
+                // (the launcher's own missile from seat 1's hand: its flight, touch, blast and gibbing the game's; the flat
+                // trigger's reload and draw left out)
+                fireFrom(t.frames % 48 == 1 ? "W_FireRocket" : "W_FireGrenade");
+            }
+            if(t.frames == 900)
+            {
+                for(int i = 0; i < n; i++)
+                {
+                    const edict_t* e = serverEnt(t.grunt[i]);
+                    const progs::ServerVm vm;
+                    Con_Printf("seat_sync_test: grunt %d after the rockets (left %.0f): health %.0f model %s mask %d; seat 1 flags %d pieces %d, "
+                               "seat 2 flags %d pieces %d\n",
+                        i + 1, playerOf(0) ? playerOf(0)->v.ammo_rockets : -1.f, e && !e->free ? e->v.health : 0.f, e && !e->free ? PR_GetString(e->v.model) : "(free)",
+                        serverMask(t.grunt[i]), agarmor::drawnFlags(0, t.grunt[i]), agarmor::drawnPieces(0, t.grunt[i]),
+                        agarmor::drawnFlags(1, t.grunt[i]), agarmor::drawnPieces(1, t.grunt[i]));
+                }
+            }
+            if(t.frames < 1300)
+            {
+                return;
+            }
+            for(int i = 0; i < n; i++)
+            {
+                check(t.pieces[i] == 0, va("grunt %d (rockets): no seat draws plates it lost or off its ragdoll (%d)", i + 1, t.pieces[i]));
+            }
+            Cbuf_AddText("screenshot\n");
+            next();
+            return;
+        }
+        case 5:
+            if(t.frames < 6)
+            {
+                return;
+            }
+            finish();
+            return;
+        default: finish(); return;
+    }
+}
+
 void syncStage()
 {
     SyncTest& t = syncTest;
@@ -594,6 +936,8 @@ void syncStage()
         case Mode::Wounds: woundsStage(); return;
         case Mode::Armour: armourStage(); return;
         case Mode::Rope: ropeStage(); return;
+        case Mode::ArmFloat: armFloatStage(); return;
+        case Mode::ArmBlast: armBlastStage(); return;
     }
 }
 
@@ -601,7 +945,11 @@ void syncTest_f()
 {
     syncTest = SyncTest{};
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "wounds";
-    syncTest.mode = !ZA_STRCMP(what, "armour") ? Mode::Armour : !ZA_STRCMP(what, "rope") ? Mode::Rope : Mode::Wounds;
+    syncTest.mode = !ZA_STRCMP(what, "armour")     ? Mode::Armour
+                    : !ZA_STRCMP(what, "rope")     ? Mode::Rope
+                    : !ZA_STRCMP(what, "armfloat") ? Mode::ArmFloat
+                    : !ZA_STRCMP(what, "armblast") ? Mode::ArmBlast
+                                                   : Mode::Wounds;
     syncTest.on = true;
     Con_Printf("seat_sync_test: %s started (it runs once the map is up)\n", what);
 }

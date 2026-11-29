@@ -64,6 +64,7 @@ Flat-screen or VR: watching another player (splitscreen or network) climb a rope
 Flat-screen or VR: armoured grunts gibbed, beheaded or with a limb popped when killed: no armour left standing where they died (if you see it, note the exact kill). {test:run_armoredfoes}
 Flat-screen: with a gun in a chest holster, walk about and try Tunables > Flatscreen > Looks > Chest Holster Bob Horizontal / Vertical: at 0 the chest holsters stay still on the drawn chest (no up and down on the screen), at 1 they bob against the view as before. {test:flat_holster_bob}
 Flat-screen: hold a small prop (a health box, a brick, a gib) in one hand, open the TAB menu and drag its hand panel onto the other hand: the prop changes hands like a weapon does, and the holsters stay greyed while you drag it. {test:flat_prop_buttons}
+Flat-screen or VR: armoured grunts killed by a rocket or grenade, gibbed, beheaded or with a limb popped (alive or knocked down): no armour left standing where one died; if a suit stands, note the weapon and the kill exactly. {test:run_armoredfoes}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
