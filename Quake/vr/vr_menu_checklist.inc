@@ -44,7 +44,95 @@ int checklistHidden = -1;     // and Hide Ticked's
 
 [[nodiscard]] const char* checklistEmpty()
 {
-    return checklist::itemCount() > 0 ? "All ticked." : "Nothing on the list.";
+    return checklist::itemCount() == 0      ? "Nothing on the list."
+           : checklist::filterActive() && checklist::filteredCount() == 0 ? "Nothing with those tags."
+                                                                         : "All ticked.";
+}
+
+// The tag filter (ROUND26.md, "cltags"): a fold row ("Tags: ..."), and while unfolded a row a tag, picked to show only
+// the items with any of the tags picked (none picked: every item), with the tag's counts; Clear Tags. The filter is
+// kept with the folds (checklist::setTagPicked); the panel's fold only this session.
+bool checklistTagsOpen = false; // seat-shared: the menu page's own (one menu); the tag rows shown
+int checklistTagsBuilt = -1;    // seat-shared: the menu page's own; checklistTagsOpen as the page was built
+
+[[nodiscard]] const char* checklistTagsRow(int)
+{
+    char(&text)[48] = readouts.checklistTag;
+    const char* fold = checklistTagsOpen ? "[-]" : "[+]";
+    if(!checklist::filterActive())
+    {
+        q_snprintf(text, sizeof(text), "%s Tags: all (%s)", fold, checklistTagsOpen ? "hide" : "pick tags");
+        return text;
+    }
+    za::String picked;
+    for(int g = 0; g < checklist::tagCount(); g++)
+    {
+        if(checklist::tagPicked(g))
+        {
+            picked += picked.empty() ? "" : ",";
+            picked += checklist::tagName(g);
+        }
+    }
+    char count[16];
+    q_snprintf(count, sizeof(count), " (%d)", checklist::filteredCount());
+    const int room = 40 - 10 - static_cast<int>(strlen(count)); // ("[+] Tags: " and the count)
+    const int len = static_cast<int>(picked.size());
+    q_snprintf(text, sizeof(text), len > room ? "%s Tags: %.*s..%s" : "%s Tags: %.*s%s", fold, len > room ? room - 2 : len,
+        picked.cStr(), count);
+    return text;
+}
+
+[[nodiscard]] const char* checklistTagsHelp(int)
+{
+    return "The tag filter: pick it to show or hide a row for each tag; pick tags there to list only the items with any "
+           "of them (none picked: every item). The sections' counts follow the filter. Kept across restarts.";
+}
+
+void checklistTagsToggle(int)
+{
+    checklistTagsOpen = !checklistTagsOpen;
+}
+
+[[nodiscard]] const char* checklistTagRow(int g)
+{
+    char(&text)[48] = readouts.checklistTag;
+    q_snprintf(text, sizeof(text), "%s %-12s %d open of %d", checklist::tagPicked(g) ? "[x]" : "[ ]", checklist::tagName(g),
+        checklist::tagOpen(g), checklist::tagTotal(g));
+    return text;
+}
+
+[[nodiscard]] const char* checklistTagHelp(int g)
+{
+    za::String& text = readouts.checklistSectionHelp;
+    text = checklist::tagPicked(g) ? "Picked: its items are listed. Pick it again to drop it from the filter. "
+                                   : "Pick it to list its items (with any other tag picked). ";
+    text += "Counts: its items not passed, of all its items.";
+    return text.cStr();
+}
+
+[[nodiscard]] bool checklistTagDim(int g)
+{
+    return checklist::tagTotal(g) == 0;
+}
+
+[[nodiscard]] int checklistTagMark(int g)
+{
+    return checklist::tagPicked(g) ? 1 : 0; // (green: picked)
+}
+
+void checklistTagPick(int g)
+{
+    checklist::setTagPicked(g, !checklist::tagPicked(g));
+}
+
+[[nodiscard]] bool checklistClearTagsDim(int)
+{
+    return !checklist::filterActive();
+}
+
+void checklistClearTags()
+{
+    checklist::setTagPicked(-1, false);
 }
 
 [[nodiscard]] const char* checklistLine(int arg)
@@ -293,6 +381,25 @@ void checklistUndo()
                       "under it."));
         items.pushBack(action("Expand All", checklistExpandAll).help("Unfolds every section."));
     }
+    checklistTagsBuilt = checklistTagsOpen ? 1 : 0;
+    if(checklist::tagCount() > 0)
+    {
+        items.pushBack(row(checklistTagsRow, checklistTagsHelp, checklistTagsToggle, 0, -1));
+        if(checklistTagsOpen)
+        {
+            for(int g = 0; g < checklist::tagCount(); g++)
+            {
+                Item t = row(checklistTagRow, checklistTagHelp, checklistTagPick, g, -1);
+                t.dimArg = checklistTagDim;
+                t.markArg = checklistTagMark;
+                items.pushBack(t);
+            }
+            Item clear = action("Clear Tags", checklistClearTags).help("Every tag dropped from the filter: every item listed.");
+            clear.dimArg = checklistClearTagsDim;
+            items.pushBack(clear);
+        }
+    }
+    const bool filtering = checklist::filterActive();
     // Each section: its header (its name and counts) and its fold row, always; its items unless folded.
     int run = -1;
     bool folded = false;
@@ -306,7 +413,7 @@ void checklistUndo()
             run++;
             const int s = checklist::sectionOf(i);
             folded = !names[run].empty() && checklist::collapsed(s);
-            if(!names[run].empty())
+            if(!names[run].empty() && !(filtering && checklist::sectionTotal(s) == 0)) // (a section none of whose items the filter shows: left out)
             {
                 items.pushBack(header(names[run].cStr()));
                 Item f = row(checklistSectionRow, checklistSectionHelp, checklistSectionPick, s, -1);
@@ -318,7 +425,7 @@ void checklistUndo()
                 listed++;
             }
         }
-        if(folded || (checklistHidden && checklist::ticked(i)))
+        if(folded || (checklistHidden && checklist::ticked(i)) || !checklist::passesFilter(i))
         {
             continue;
         }

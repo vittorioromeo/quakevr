@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """checklist_fold_check.py <agent> -- the Checklist's folding sections (ROUND23.md, "Checklist: folding sections"),
-headless, in two runs of the agent's build:
+and its tag filter (ROUND26.md, "cltags": runs 3 and 4), headless, in runs of the agent's build:
   run 1: every section's total matches quakevr/checklist.txt and its open count the items' marks (CLSEC, CLITEM);
          section A folded: the Checklist page (vr_menu_dump) still shows its header and fold row, none of its items;
          Reload List keeps it folded; ticking A's first item moves A's open count by one (then unticked again);
@@ -46,8 +46,14 @@ def parse_list():
             sections.append((line[1:-1].strip(), []))
             continue
         line = re.sub(r"\s*\{test:[^{}]*\}$", "", line)
+        m = re.search(r"\s*\{tags:([^{}]*)\}$", line)
+        TAGS.append({t for t in re.split(r"[\s,]+", m.group(1).strip().lower()) if t} if m else set())
+        line = line[:m.start()] if m else line
         (sections[-1][1] if sections else loose).append(line)
     return sections, loose
+
+
+TAGS = []  # each item's tags, in the file's order (parse_list)
 
 
 BASH = os.environ.get("BASH_EXE", "C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else "bash")  # (not WSL's)
@@ -132,7 +138,7 @@ B = min((s for s in range(len(sections)) if sections[s][1] and s != A), key=lamb
 
 # Run 1.
 out = run(";".join([
-    "vr_checklist folds_default", "vr_checklist expand all",
+    "vr_checklist tags none", "vr_checklist folds_default", "vr_checklist expand all",
     "echo CLPHASE all", "vr_checklist",
     f"vr_checklist collapse {A}",
     "echo CLPHASE dump", "vr_menu_dump 2",
@@ -193,6 +199,41 @@ check(secs6.get(B, (1,))[0] == 0 and secs6[B][2], f"section {B} all passed: fold
 check(not secs6.get(A, (0, 0, True))[2], "section A back to its default: unfolded")
 secs7, _ = listing(ph.get("bopen", []))
 check(secs7.get(B, (0, 0, True))[0] == len(b_open) and not secs7[B][2], f"section {B} open again: unfolded ({secs7.get(B)})")
+
+# Run 3: the tag filter (ROUND26.md, "cltags"). Each tag's total as in the file (CLTAG); with two tags picked, each
+# section's total is its items with either (CLSEC), the page lists only those (an item with neither: its text not on the
+# page), and a section with none is left out; a restart keeps the filter; "tags none" clears it.
+counts = {}
+for its in TAGS:
+    for t in its:
+        counts[t] = counts.get(t, 0) + 1
+rare = sorted(counts, key=lambda t: counts[t])[:2]  # the two smallest tags: most sections and items filtered out
+out = run(";".join(["vr_checklist_hide_ticked 0", "vr_checklist folds_default", "vr_checklist expand all", "vr_checklist tags none",
+                    "echo CLPHASE tagsall", "vr_checklist", f"vr_checklist tags {','.join(rare)}",
+                    "echo CLPHASE tagsdump", "vr_menu_dump 2"]), "run3")
+ph = phases(out)
+tag_lines = [line.split("|") for line in ph.get("tagsall", []) if line.startswith("CLTAG|")]
+listed = {f[5]: int(f[3]) for f in tag_lines if len(f) >= 6}
+check(listed == counts, f"CLTAG totals match the file's tags ({listed} vs {counts})")
+pick = [i for i, its in enumerate(TAGS) if its & set(rare)]
+rows = page_rows(ph.get("tagsdump", []))
+labels = [label for kind, label in rows]
+check(any(label.startswith("[+] Tags: ") for label in labels), f"the Tags row shows the filter ({rare})")
+firsts = [label for kind, label in rows if label[:4] in ("[ ] ", "[x] ", "[!] ")]  # each item's first line (tag rows folded)
+check(len(firsts) == len(pick), f"the page lists the {len(pick)} items with {rare} ({len(firsts)} listed)")
+filled = [n for s, (n, its) in enumerate(sections) if any(i in pick for i in range(starts[s], starts[s] + len(its)))]
+heads = [label for kind, label in rows if kind == "HEAD" and any(label.startswith(n[:20]) for n, _ in sections)]
+check(len(heads) == len(filled), f"only the sections with such items have headers ({len(heads)} shown, {len(filled)} wanted)")
+out = run(";".join(["echo CLPHASE tagsrestart", "vr_checklist", "vr_checklist tags none", "echo CLPHASE tagsnone",
+                    "vr_checklist"]), "run4")
+ph = phases(out)
+secs8, _ = listing(ph.get("tagsrestart", []))
+want8 = {s: sum(1 for i in range(starts[s], starts[s] + len(its)) if i in pick) for s, (n, its) in enumerate(sections)}
+check({s: v[1] for s, v in secs8.items()} == want8, f"after a restart the filter is kept: section totals {want8}")
+filt = [line for line in ph.get("tagsrestart", []) if line.startswith("CLFILTER|")]
+check(bool(filt) and filt[0].startswith(f"CLFILTER|{len(pick)} shown"), f"{len(pick)} items shown ({filt[:1]})")
+secs9, _ = listing(ph.get("tagsnone", []))
+check(all(secs9.get(s, (0, -1))[1] == len(its) for s, (n, its) in enumerate(sections)), "tags none: every section whole again")
 
 # Put the ticks and folds back as found (the runs have ended: nothing writes them now).
 for path, before in ((ticks_path, ticks_before), (folds_path, folds_before)):

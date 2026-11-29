@@ -321,3 +321,34 @@ quakevr/checklist.txt: 186 item lines down to 181 (all tagged; checklist_tests_c
 - **Merged/dropped (9):** torch beam (3 to the existing split/online line), host pouch, markers (2) into the existing lines, wounds (2 to 1), player 2 menu and Hue (2 to 1), AD two-handed grips (2 to 1), door crush (2 to 1).
 - **Quest standalone:** the sub-heading in Installer, start-up and platforms now holds all Quest-only checks, including the two join-from-Quest lines (the "Quest standalone and the PC" heading is gone), plus 4 added from the Quest test list (hip1m1 fight, hub/e1m1 sound, far grunts, bindings and menus).
 - **Fix:** Misc/quakevr/checklist_fold_check.py defaults to the tree it sits in (it pointed at a non-existent "checklist" tree).
+
+
+## Checklist tidy, eleventh pass (2026-11-30, cltags)
+
+quakevr/checklist.txt: 199 item lines down to 169, every one with a scene and tags (checklist_tests_check 124 passed, 0
+failed; checklist_fold_check 38/0). 9 sections (the empty Flat screen, Tutorial and VR interface and Armoured beasts
+dropped, the rest renumbered: his fold choices for renamed sections go back to their defaults).
+- **Retired (21):** his passed ticks matched by exact text (cl_retire_ticks --dry: 21), none with a voice note (his notes
+  folder has no "checklist:" lines); by meaning: no other current line is near any tick (best fuzzy ratio 0.44, all
+  unrelated). None of his 18 failed ticks matches a current line, so no line is kept as failed. Retired: the AD
+  Widowmaker / Plasma Gun / Rotary reloads, the 2026-11-29 dagger quicksave, own feet on the floor (flat), every flat
+  procedural / dual reload and Reload Studio line (super nailgun jump, grenade launcher reach, 2H return, Reset Gun,
+  broken-open super shotgun, Rotary carry key, hand back to the grip, take and carry keys, break open / eject locks,
+  broken-open start, the five dual reload lines, free hand off the hotspot, super nailgun eject ease), the dagger on
+  the other guns' mounts.
+- **[New] sorted (28 lines; 9 of them retired, 7 merged, section gone):** the Quest gore, chime, particles, close-up
+  frame rate, Lean Monster Shading, Near Models First and Monster Armour Flat Lights lines into Installer > Quest
+  standalone; the stuck bayonet shotgun's firing into Weapons > Bayonet and dagger on the shotguns; the Rig Studio
+  grips and IK stretch defaults into Armed humanoids: poses and hits; the crossbow knight's rig and own pose keys into
+  Arcane Dimensions > Knights; the splitscreen crouch feet into Multiplayer > Splitscreen.
+- **Merged / superseded (9):** the two crossbow knight rig lines to one; three SpaceWarp lines to one (black squares,
+  gadget screen, ammo screen); the two Quest gore-burst hitch lines to one; three Quest close-up grunt frame-rate lines
+  to one; the two Lean Monster Shading lines to one; the other player's torch and its beam to one; the "AD Knight,
+  shared by both" pose-keys line dropped (the crossbow knight has his own pose keys now; the grips stay shared). "VR: "
+  prefixes dropped (VR-only lines take none).
+- **Tags (new):** installer 13, quest 23, vr 145, flatscreen 48, enemies 50, weapons 37, mods 23, multiplayer 50,
+  splitscreen 9, recording 3. By section: Installer lines installer (plus quest for the Quest install and collision
+  cache), Quest standalone quest+vr, Weapons weapons, Armed humanoids enemies, Quoth mods, AD mods+enemies, Arena
+  enemies, Multiplayer multiplayer, Splitscreen splitscreen (not multiplayer: one PC's seats), Takes recording; then the
+  prefix (flatscreen and/or vr), then by content (guns: weapons; AD/Dwell/Quoth: mods; a host/join line: multiplayer;
+  a split-or-online line both multiplayer and splitscreen).
