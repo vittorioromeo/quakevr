@@ -2029,7 +2029,7 @@ QVR_TUNABLE(vr_flat_prl_failsafe, "0.6") // seconds after the round reaches the 
 QVR_TUNABLE(vr_flat_prl_giveup, "1.5") // the server's failsafe (QC): seconds with nothing taken or loaded before it cancels the reload
 QVR_TUNABLE(vr_flat_dual_reload_down, "0.25") // dualreload (vr_flat_dual_reload): seconds a hand takes down to a holster to put its gun in or draw it (the gun goes in or comes out as it gets there; / vr_reload_speed)
 QVR_TUNABLE(vr_flat_dual_reload_up, "0.25") // and back to its pose (/ vr_reload_speed)
-QVR_TUNABLE(vr_flat_dual_reload_pause, "0.3") // seconds after a gun's reload before the hands go to the holsters (its end keys play out; / vr_reload_speed)
+QVR_TUNABLE(vr_flat_dual_reload_pause, "0.1") // seconds after a gun's reload before the hands go to the holsters (its end keys play out; / vr_reload_speed)
 QVR_TUNABLE(vr_reload_speed, "1") // reloadstudio2 (his ask 2026-11-28): every procedural reload played this much faster (x its gun's own speed in reloads.txt; 0.5..3); never slows movement
 QVR_TUNABLE(vr_flat_ammo_pouch_x, "-1") // flat-screen play's ammo pouch (shown with vr_flat_proc_reload): units it sits forward of the headset's place
 QVR_TUNABLE(vr_flat_ammo_pouch_y, "0") // and to the right
