@@ -6,6 +6,8 @@
 #include <glm/fwd.hpp>
 
 struct entity_s;
+struct qmodel_s; // (declared here, at global scope: an elaborated `struct qmodel_s*` below would name a new type in
+                 // the namespace in a file that doesn't include gl_model.h first, a no-PCH build: check_nopch.sh)
 
 namespace qvr::animsmooth
 {
