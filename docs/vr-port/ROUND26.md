@@ -8611,3 +8611,25 @@ significantly." and "handslot: mismatch: off hand holds monster_knight, kind 2, 
 - Open: a limb's fingers still go 1-3 cm into a grunt's arm in some landings (the grasp's spheres against the skinned mesh);
   VR hands are untouched (a real hand lays itself). For after the C++ conversion (QC): VR_Ragdoll_HandFrame could run before
   VR_Hand_Check, making the engine's slot write unneeded.
+
+## qcconv3v: the whole suite in both modes on qcconv3 (the C++ default build and the interpreter build): no difference (branch agent/qcconv3, 2026-11-29)
+
+- **What ran**: run_baseline.py groups suite, agrunt, console, scripts (no eval), 2 lanes, on 648dde356: the default
+  C++ build (the stripped built-in image, no progs.dat read) and the interpreter build (`QVR_QC_CPP=0`, 33 MB exe, "this
+  engine was built without the C++ QuakeC", progs.dat). 327 cases each. The 40-minute cap per call cut the long groups
+  (the interpreter run beside the author's game and 2 other workers: low-impact idle priority, up to 4x slower per case):
+  the rest ran as follow-up calls excluding the cases already done (scratch/qcconv3v_rest_runner.py), so every case has
+  one verdict per mode.
+- **Result**: 323 equal (verdict and counts), 4 different, all explained: teleporter_edges (only run late on the C++
+  side: PASS in both); arena_7 and arena_9 TIMEOUT in the interpreter's full run (the cap's kill and idle-priority
+  starvation: empty logs), PASS 3/3 in both modes on rerun; scenario_check's 4th failure mp_dm_hostile ("a given weapon
+  left its hand": the hostile bot kills the player within 3 s) in the interpreter's run: rerun 4/4 OK interpreter, 2/3 OK
+  C++: flaky in both. No fix needed.
+- **Failing the same in both modes** (not qcconv3's): melee_phase (grunt_fast_on), scenario_check (3 SCNLEAKs:
+  agrunt_thrustloop vr_agrunt_test, beaststudio vr_agrunt_freeze, flat_proc_reload_new vr_test_give_wid), agrunt_20, 65,
+  71, 79, 92, 232 (adpose reach short), agrunt_231/243/244 TIMEOUT, arena_5 (490/1), ragdoll_stagger (3 FAIL).
+- **Old save**: a beta6-era save (qfov's lane cfx1.sav, e1m1, written 2026-11-27 by an interpreter build) loaded in both
+  modes (qc_cpp_compare's run, --builtin: the C++ from the stripped image, the VM from progs.dat): 3 checkpoints over
+  12 s, 4218 fields each, identical (scratch/qcconv3v_b6save.py).
+- After merging origin/next (ebd400a66; no QuakeC change: the same C++ 326f20c3): qc_cpp_compare e1m1 + saveload
+  (--no-profile --builtin) 2/0, the old save again 1/0.
