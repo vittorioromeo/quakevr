@@ -40,7 +40,7 @@ from mapgeom import MapWriter, hull, cylinder, beam, norm, cross, dot, sub, add,
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 DEFAULT_TOOLS = "C:/OHWorkspace/ericw-tools-2.0.0-alpha11-win64"  # vis, light
 # qbsp: ericw-tools 0.18.1's, as vrstart's (the author's decision, 2026-10-07: 2.0-alpha11's lost faces at slivers;
-# 0.18.1's makes faces by CSG). ROUND21.md, "vrstart2 on ericw-tools 2.0 again".
+# 0.18.1's makes faces by CSG). archive/ROUND21.md, "vrstart2 on ericw-tools 2.0 again".
 DEFAULT_QBSP = "C:/OHWorkspace/ericw-tools-v0.18.1-32-g6660c5f-win64/bin/qbsp.exe"
 MAPNAME = "vrtutorial"
 OUT = os.path.join(ROOT, "quakevr", "maps", MAPNAME + ".map")
@@ -1802,7 +1802,7 @@ def build_room12():
 
 
 # ---- tutorial5: lessons 12-14 (the arena became 15), between room 11b and the arena: blades; bash and batting; ropes
-# and armour. Written last (late(): the playthrough's edict numbers kept). ROUND25.md, "tutorial5".
+# and armour. Written last (late(): the playthrough's edict numbers kept). archive/ROUND25.md, "tutorial5".
 R12B = dict(x0=1664, y0=-816, x1=2176, y1=-304)   # blades: through room 11b's south door
 R13 = dict(x0=2192, y0=-880, x1=2832, y1=-368)    # bash and batting: east of it
 R14 = dict(x0=1424, y0=-1408, x1=2448, y1=-896)   # ropes and armour: south of both

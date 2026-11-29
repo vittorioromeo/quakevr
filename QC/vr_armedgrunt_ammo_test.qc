@@ -3,7 +3,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// vr_armedgrunt_ammo_test.qc -- armed humanoids' ammo, loot, damage and sounds (vr_armedgrunt.qc; ROUND22.md, "Armed
+// vr_armedgrunt_ammo_test.qc -- armed humanoids' ammo, loot, damage and sounds (vr_armedgrunt.qc; archive/ROUND22.md, "Armed
 // humanoids' ammo, loot, damage and sounds"): `vr_agrunt_test 47` in vrtesthall, the player kept alive (no armour).
 // Each case: an armed monster with its weapon ahead of the player (a melee one at arm's length, an explosive one far):
 // - `agammo: <case> spawn: clip <c>/<size>, reserve <r> (<m> magazines) ...: PASS|FAIL` (a full magazine and at least

@@ -1,6 +1,6 @@
 #!/bin/bash
 # bodytrack_elbow_test.sh <agent> [capture.csv] -- body tracking's elbow fit (vr_bodytrack.cpp, vr_avatar.cpp solveArm;
-# ROUND22.md, "Elbow fit: no hand joints through Virtual Desktop"), headless on the mock:
+# archive/ROUND22.md, "Elbow fit: no hand joints through Virtual Desktop"), headless on the mock:
 #   1. the synthetic body as Virtual Desktop sends it (no hand joints, only the head flagged tracked; Meta-like arms):
 #      the right hand before the face, the elbow flared out, its height swept from below the shoulder to above it; each
 #      step the right arm's fit weight 1 and its elbow within 1 cm of the tracked one;

@@ -1,4 +1,4 @@
-// vr_arenacards.cpp -- the Survival Arena's perk cards (vr_arenacards.hpp; QC/vr_arena_perks.qc; docs/vr-port/ROUND23.md,
+// vr_arenacards.cpp -- the Survival Arena's perk cards (vr_arenacards.hpp; QC/vr_arena_perks.qc; docs/vr-port/archive/ROUND23.md,
 // "Perk cards").
 //
 // The panel: 320 x 200 virtual pixels (four texels each, mipmapped), drawn with Quake's font and flat fills into an

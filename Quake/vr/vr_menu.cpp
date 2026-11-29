@@ -1,6 +1,6 @@
 // vr_menu.cpp -- the "VR Settings" pages (Options > VR Settings), drawn like Ironwail's options
 // pages: scrolling lists of labelled settings, changed with left/right (the sticks in VR), with
-// actions on enter (A). "Advanced VR Options" (the main menu's Advanced VR, the corner's) lists further pages: the old
+// actions on enter (A). "Advanced Options" (the main menu's Advanced Options, the corner's) lists further pages: the old
 // Quake VR settings pages (vr_menu_pages.inc) and the new body, throwing and force grab tweaks,
 // grouped by topic, the long ones split into pages of a screenful or so. In a headset the pages are
 // taller (vr_menu_height, vr_menuui.cpp): more rows at once. Escape (B) goes back a page. With the mouse (and the VR laser pointer, vr_menuui.cpp): the row under
@@ -527,7 +527,7 @@ void selectCampaignRow(int index)
         0.f, startExperimentalCampaign);
 }
 
-// Arena Mode (ROUND25.md, "arenacamp"): the Survival Arena as a run of its own, Select Campaign's row under Arcane
+// Arena Mode (archive/ROUND25.md, "arenacamp"): the Survival Arena as a run of its own, Select Campaign's row under Arcane
 // Dimensions with the same "experimental" tag. Its notice (as AD's) first, then its own Run Setup screen (five rows:
 // vr_menu_runsetup.inc), whose Start brings the player into the arena. Never a Continue row: the arena never autosaves
 // (VR_AutosaveAllowed: Quake VR's own maps), and an old autosave of it is never offered.
@@ -585,7 +585,7 @@ const char* campaignContinueAge(int index)
     const char* age = VR_LaunchContinueLabel(index, "", 3);
     return age ? age : "";
 }
-// Select Campaign (ROUND25.md, "campvis"): each campaign a group: its title (Item::Lead: pressed, a new run), its
+// Select Campaign (archive/ROUND25.md, "campvis"): each campaign a group: its title (Item::Lead: pressed, a new run), its
 // Continue under it (Item::Sub) with the run on a line under that (Item::Note); Arcane Dimensions with them, its
 // "experimental" tag at the right of its title (flat1115a); the page's other rows in a small footer.
 [[nodiscard]] za::Vector<Item> pageCampaigns()
@@ -884,7 +884,7 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
 
 
 // Debug: playtesting and debugging aids, every debug flag and one-shot debug command reachable without the console
-// (ROUND21.md, "Menus reorganized" gathered the first ones; "Debug menu; quad sound; grenade catch default; no
+// (archive/ROUND21.md, "Menus reorganized" gathered the first ones; "Debug menu; quad sound; grenade catch default; no
 // empty-hand deflection" the rest). A new debug setting goes on the part it belongs to, one line each:
 // - Views: drawn in the world (show_*, vr_debug_* that draw);
 // - Logging: printed to the console (and the wrist log), or written to a trace file every frame;
@@ -1152,8 +1152,8 @@ const PageRef vrSettingsParts[] = {pageVrsHeightHands, pageVrsBodyEquipment, pag
 }
 
 // The roots of the pages' tree as Search and the boards' menu paths walk it (breadth first, in this order): the VR
-// Settings and the Advanced VR Options, each opened on its own (the VR Settings: Options' and the main menu's rows; the
-// Advanced VR Options: the main menu's Advanced VR row and the corner's button), neither linking the other.
+// Settings and the Advanced Options, each opened on its own (the VR Settings: Options' and the main menu's rows; the
+// Advanced Options: the main menu's Advanced Options row and the corner's button), neither linking the other.
 constexpr int menuRoots[] = {PageMain, PageAdvanced};
 [[nodiscard]] constexpr bool isMenuRoot(int p)
 {
@@ -1328,9 +1328,9 @@ constexpr int midPos = 204; // as Ironwail's OPTIONS_MIDPOS
 constexpr int helpMinLines = 4;     // the help's box: four lines at least (Search's and the Map Library's)
 constexpr int helpMaxLines = 7;     // and at most; a longer help turns pages in it (drawHelp)
 
-// Back (ROUND21.md, "Back where you came from"): the way the player came to the page shown, as a stack of places, the page
+// Back (archive/ROUND21.md, "Back where you came from"): the way the player came to the page shown, as a stack of places, the page
 // shown on top: VR pages (their numbers) and, below them, the menus outside the VR pages that they were entered from
-// (outsidePlace: the main menu's VR Settings, Advanced VR or Select Campaign rows, Options > VR
+// (outsidePlace: the main menu's VR Settings, Advanced Options or Select Campaign rows, Options > VR
 // Settings, a corner button over any menu), and Ironwail's Levels entered from a VR page (the corner's Levels). Back pops
 // the page shown and goes to the place under it, the cursor where it was left (each page's and menu's own). A place
 // already on the stack is gone back to rather than added again (no loops). Nothing under the page: up the menus' tree
@@ -1420,7 +1420,7 @@ struct MenuInstance
 
     int cursors[pageCount]{};         // each page's selected row
     int scrolls[pageCount]{};         // and its first row shown
-    // The row a Search result landed on (openEntry; ROUND25.md, "campvis"): flashed for vr_menu_flash_time from
+    // The row a Search result landed on (openEntry; archive/ROUND25.md, "campvis"): flashed for vr_menu_flash_time from
     // `flashStart` (realtime), the page scrolled to centre it until the row is fully open (its section unfolded).
     int flashPage{-1};
     int flashRow{-1};
@@ -1888,7 +1888,7 @@ void resetHolsters()
 void resetAll(); // (below: after the pages' building)
 [[nodiscard]] int menuLevel();
 
-// The Advanced VR Options page's last line: this build (VR_BuildVersion), to name in a bug report.
+// The Advanced Options page's last line: this build (VR_BuildVersion), to name in a bug report.
 [[nodiscard]] const char* buildVersionLine()
 {
     char(&text)[64] = readouts.buildVersion;
@@ -2111,7 +2111,7 @@ void loadPositions()
 
 // Built on first use (cvars looked up by name exist by then); items without their cvar dropped.
 // A setting changed from its default (a * by its label; Changed Settings), as the config writer counts it (its value
-// within 1e-6, or for text its string: sameSettingValue; REVIEW_NEXT_2026-11-18.md, finding 13). The
+// within 1e-6, or for text its string: sameSettingValue; archive/REVIEW_NEXT_2026-11-18.md, finding 13). The
 // menus' own state (the weapon pages' hotspot and holster picked) and the presets (whose settings show it themselves)
 // aren't. A weapon's or prop's value (slotValue): its default is that slot's own (weapons.txt's, props.txt's).
 bool changedSetting(const cvar_t& var)
@@ -2208,7 +2208,7 @@ void addMenuDetail(za::Vector<Item>& list, int page)
     list.pushBack(row(opt::vr_menu_level).minor());
 }
 
-// Folding sections (vr_menu_fold; ROUND25.md, "Menu look"): a header pressed (Enter, a click, the laser's trigger;
+// Folding sections (vr_menu_fold; archive/ROUND25.md, "Menu look"): a header pressed (Enter, a click, the laser's trigger;
 // left folds, right unfolds) hides its section's rows, which slide and fade (vr_menu_fold_time); the folds are kept in
 // vr_menu_folded ("page title|header" separated by ';'). The rows stay in the page's list (menu paths, Search and
 // menu_vr find them): folded, they have no height and the cursor's steps pass them; a row selected anyway (a path,
@@ -2753,7 +2753,7 @@ void consoleEdges(float& left, float& right);
     return static_cast<int>(za::round(CLAMP(0.f, vr_menu_section_gap.value, 2.f) * 8.f));
 }
 
-// Menu Look's sizes (ROUND25.md, "Menu look"): a row's letters over Quake's 8 pixels. A section's header bigger
+// Menu Look's sizes (archive/ROUND25.md, "Menu look"): a row's letters over Quake's 8 pixels. A section's header bigger
 // (vr_menu_header_scale), the footer's sections smaller (Item::Minor: vr_menu_minor_scale), Run Setup's Difficulty
 // and Start bigger (Item::Big, Item::Button: vr_runsetup_big).
 [[nodiscard]] float lookScale(const Item& item)
@@ -4251,6 +4251,7 @@ void drawDropDown()
     {
         int y, height;
         dropDownThumb(y, height);
+        VR_MenuScrollbarState(d.scrollGrab ? 2 : onDropDownBar(m_mousex, m_mousey) ? 1 : 0, d.top, d.top + 8 * d.rows);
         M_DrawTextBox(d.x + d.width - dropDownBar - 2, d.top + y - 4, 0, height - 1);
     }
 }
@@ -4417,7 +4418,7 @@ void fitAtWord(const char* text, int chars, char* out, za::SizeT size)
 // style's arrow cursor.
 constexpr int groupLeft = 14;
 
-// Select Campaign's rows (Item::Lead, Sub, Note; ROUND25.md, "campvis"): a campaign's title big and white, its status
+// Select Campaign's rows (Item::Lead, Sub, Note; archive/ROUND25.md, "campvis"): a campaign's title big and white, its status
 // a small dim tag at the right; its Continue indented under it, a play mark before it, its age dim after it; the run on
 // a small dim line under that (part of the Continue row), cut at a word. The selected row's bar (or the classic style's
 // arrow) round its text; a note line selected with its row is drawn as bright as the row.
@@ -4497,7 +4498,7 @@ void drawGroupRow(const Item& item, int y, bool selected)
     }
 }
 
-// A Search result's row's flash now (ROUND25.md, "campvis"): vr_menu_flash_strength, pulsing, fading out over
+// A Search result's row's flash now (archive/ROUND25.md, "campvis"): vr_menu_flash_strength, pulsing, fading out over
 // vr_menu_flash_time from the landing; 0: none (over, or off).
 [[nodiscard]] float flashAlpha()
 {
@@ -4910,6 +4911,49 @@ int qvr::menu::retroOverridePage()
     return pageIndex(pageRetroOverride);
 }
 
+int qvr::menu::hudPage()
+{
+    return pageIndex(pageVrsHudHapticsSound);
+}
+
+int qvr::menu::settingsPage()
+{
+    return PageMain;
+}
+
+int qvr::menu::doomPage()
+{
+    return pageIndex(pageDoom);
+}
+
+bool qvr::menu::rowPlace(const cvar_t* var, const char* label, int& row, float& cy)
+{
+    const auto& list = items(ui().page);
+    const int first = ui().scrolls[ui().page];
+    const int last = za::min(first + visibleRows(list), static_cast<int>(list.size()));
+    for(int i = first; i < last; i++)
+    {
+        const Item& it = list[i];
+        if(it.partOf == 0 && ((var && it.cvar == var) || (label && it.label && !ZA_STRCMP(it.label, label))))
+        {
+            row = i;
+            cy = static_cast<float>(layout().listTop + rowTop(list, first, i)) + static_cast<float>(rowHeight(list, i)) * 0.5f;
+            return true;
+        }
+    }
+    return false;
+}
+
+int qvr::menu::cursorRow()
+{
+    return ui().cursors[ui().page];
+}
+
+float qvr::menu::sliderX(float frac)
+{
+    return static_cast<float>(midPos) + 4.f + 72.f * frac;
+}
+
 // `togglemenu` in a menu: VR Calibration waiting on Body Calibration's page (paused, or the body's result not trusted)
 // closes it at once, as the menu button does; elsewhere Quake's way (to the main menu first).
 extern "C" qboolean M_ListPosition(int* cursor, int* scroll, qboolean set); // menu.c
@@ -4926,7 +4970,7 @@ extern "C" void VR_Menu_Open()
     openFromAnywhere(PageMain);
 }
 
-// The main menu's VR Settings and Advanced VR rows (menu.c).
+// The main menu's VR Settings and Advanced Options rows (menu.c).
 extern "C" void VR_Menu_OpenFromMain(int advanced)
 {
     if(advanced)
@@ -5019,7 +5063,7 @@ extern "C" void VR_StartHub()
     playHub();
 }
 
-// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced VR Options), opened through the pages
+// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Options), opened through the pages
 // above it in the tree; menu_vr list: the pages' numbers and places; menu_vr dump: every page's rows.
 void qvr::menu::handCalMatch_f()
 {
@@ -5028,7 +5072,7 @@ void qvr::menu::handCalMatch_f()
 
 namespace
 {
-// menu_vr anchortest (Misc/quakevr/menu_anchor_test.sh; REVIEW_NEXT_2026-11-18.md, finding 12): two panels on one
+// menu_vr anchortest (Misc/quakevr/menu_anchor_test.sh; archive/REVIEW_NEXT_2026-11-18.md, finding 12): two panels on one
 // page, rows added above the second panel's selection by a rebuild the first asked for (Menu Detail raised from Standard
 // to Developer): the second keeps its row (by its label), on the same line of its view, and the first its own; Standard
 // again, both back. The second panel is marked open without a headset (no New Panel: none to place it), and put back
@@ -5127,7 +5171,7 @@ void anchorTest()
     tally.verdict("menu_anchor_test");
 }
 
-// menu_vr buildcost [n] (REVIEW_NEXT_2026-11-18.md, finding 19: Item's modifiers): every page built anew, Changed
+// menu_vr buildcost [n] (archive/REVIEW_NEXT_2026-11-18.md, finding 19: Item's modifiers): every page built anew, Changed
 // Settings and Search's index (each building every page anew at Developer), n times each: the time and heap
 // allocations a time on this thread. MBUILD lines.
 void buildCost(int n)
@@ -5173,7 +5217,7 @@ void buildCost(int n)
     });
 }
 
-// menu_vr doomtest (Misc/quakevr/menu_doom_test.sh; REVIEW_NEXT_2026-11-18.md, finding 19): the Doom page's WAD rows
+// menu_vr doomtest (Misc/quakevr/menu_doom_test.sh; archive/REVIEW_NEXT_2026-11-18.md, finding 19): the Doom page's WAD rows
 // follow Search Again: a WAD dropped into quakevr/doom/wads (a 28-byte IWAD of the test's) and vr_doom_wads, a row more;
 // the file removed and searched again, as before. Ends "menu_doom_test: N passed, M failed".
 void doomTest()
@@ -5207,7 +5251,7 @@ void doomTest()
     tally.verdict("menu_doom_test");
 }
 
-// menu_vr pouchtest (Misc/quakevr/pouch_slider_test.sh; ROUND25.md "comfort"): Holster Calibration's Ammo Pouch rows
+// menu_vr pouchtest (Misc/quakevr/pouch_slider_test.sh; archive/ROUND25.md "comfort"): Holster Calibration's Ammo Pouch rows
 // (vr_menu_holster_pouch_*) move the standing pouch's settings and its reach point (body::ammoPouchPosition, in the
 // body's frame: forward, right, up), a setting moved elsewhere (Holster Setup's drag) shows on its row, Reset Holsters
 // puts the pouch back. Run with a map loading: it waits a frame at a time until the game is on and the hands tracked
@@ -5287,7 +5331,7 @@ void pouchTest()
     tally.verdict("menu_pouch_test");
 }
 
-// menu_vr changedtest (Misc/quakevr/menu_changed_test.sh; REVIEW_NEXT_2026-11-18.md, finding 13): the menu's "changed"
+// menu_vr changedtest (Misc/quakevr/menu_changed_test.sh; archive/REVIEW_NEXT_2026-11-18.md, finding 13): the menu's "changed"
 // is the config's (sameSettingValue). A setting 1e-7 off its default (a line the config doesn't write) has no * and is
 // not on Changed Settings; its default's number in other text ("0.50" for "0.5") is not changed either, and Reset All
 // leaves it so (not counted) while it puts a changed one back. Two plain VR settings (no callback) found on the VR
@@ -5356,7 +5400,7 @@ void changedTest()
     tally.verdict("menu_changed_test");
 }
 
-// menu_vr pageresettest (Misc/quakevr/menu_pagereset_test.sh; ROUND25.md, "Reset This Page and changes on the weapon and
+// menu_vr pageresettest (Misc/quakevr/menu_pagereset_test.sh; archive/ROUND25.md, "Reset This Page and changes on the weapon and
 // prop pages"): the weapon pages pinned to the shotgun's slot (no game needed), its hotspot 1 X changed (and, to stay:
 // its hotspot 2 X, its Shot Pitch on another page, the nailgun's hotspot 1 X): the * by the row, the row on Changed
 // Settings under the shotgun's name (and prop 1's Mass under its), Reset This Page on Two-Handed (pressed twice) puts
@@ -5763,7 +5807,7 @@ void attachMenuTest()
 // pages[] (vr_menu_table.inc; its builders are each there once and every home is a page: checked while compiling).
 // Here: each title once (vr_menu_positions and the boards' menu paths find a page by it), every page's homes reaching
 // VR Settings, and the builders the link folded into one address (harmless now: listed to show the check would have
-// mattered; ROUND22.md, "Menu pages known by number, not by builder"). Returns the problems found.
+// mattered; archive/ROUND22.md, "Menu pages known by number, not by builder"). Returns the problems found.
 int checkPageIds(bool verbose)
 {
     int problems = 0;
@@ -6551,6 +6595,10 @@ extern "C" void VR_Menu_Draw()
     if(int y, height; scrollbar(list, y, height))
     {
         ui().scrollbarX = q_min(midPos + 188, static_cast<int>(glcanvas.right) - 16);
+        // Hovered (the laser or the mouse in its column, as a click takes it) or dragged: it looks so (VR_MenuDrawTextBox).
+        const int trackBottom = l.listTop + 8 * trackRows(list);
+        const bool hovered = m_mousex >= ui().scrollbarX - 8 && m_mousey >= l.listTop && m_mousey < trackBottom;
+        VR_MenuScrollbarState(ui().scrollGrab ? 2 : hovered ? 1 : 0, l.listTop, trackBottom);
         M_DrawTextBox(ui().scrollbarX - 4, l.listTop + y - 4, 0, height - 1);
     }
 

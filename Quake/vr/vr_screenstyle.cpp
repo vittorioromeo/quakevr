@@ -34,7 +34,7 @@ struct Entry
 
 // Per weapon. To give another gun its housing: model the bezel on its .blend (a per-gun script, as
 // Misc/quakevr/make_screen_housing_shot.py, _ssg.py and _nailpistol.py), then add its
-// entry here with `.housing = true`, the box 0 and the offset that seats the glass in the inset (ROUND24.md recipe).
+// entry here with `.housing = true`, the box 0 and the offset that seats the glass in the inset (archive/ROUND24.md recipe).
 constexpr Entry table[] = {
     // The shotgun: the rounded bezel with four bolts on the receiver's end face (v_shot.blend, modelled by
     // Misc/quakevr/make_screen_housing_shot.py from this entry's opening, radius and out). The glass upright

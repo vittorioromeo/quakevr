@@ -1,4 +1,4 @@
-// vr_ragpose.hpp -- a rig's poses as a ragdoll's joints see them (header only; ROUND22.md, "Active ragdolls: core and
+// vr_ragpose.hpp -- a rig's poses as a ragdoll's joints see them (header only; archive/ROUND22.md, "Active ragdolls: core and
 // deaths"): a bone between two of the rig's poses, the frame its joint has in both parts (vr_box3d.cpp createRagdoll),
 // the joint's rotation in a pose as Box3D's target (frame B relative to frame A), a quaternion's swing and twist about
 // its frame's z, a two-bone limb bent to reach a point. Shared by the active drive (vr_ragactive.cpp) and the ragdolls'

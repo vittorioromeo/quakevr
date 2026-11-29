@@ -1005,11 +1005,11 @@ struct BothRelease
     double at{-1.0};
 };
 
-// Props held one in each hand meet (ROUND21.md, "Held props meet"): their drawn boxes are kept apart, each hand and what
+// Props held one in each hand meet (archive/ROUND21.md, "Held props meet"): their drawn boxes are kept apart, each hand and what
 // it holds drawn moved back along the way they meet by half how deep they would be, at most vr_held_collide_max (the
 // looks only: the server has them in the hands, the throw is the hands'). Eased in and out, a buzz as they meet. So do a
 // prop in one hand and the weapon in the other (the weapon's drawn box; its hand drawn moved back by the view:
-// modelcollide::beginView, drawnPush), and a prop and the walls (wallFrame; ROUND21.md, "Held props against weapons,
+// modelcollide::beginView, drawnPush), and a prop and the walls (wallFrame; archive/ROUND21.md, "Held props against weapons,
 // monsters and walls").
 struct Meet
 {
@@ -2049,7 +2049,7 @@ struct Box
 // frame left them. Exact, whatever the hand and the body did since. Taken from where the server has it and this
 // frame's controller instead, a hand or a body on the move (the server runs at 72 Hz, the headset faster; the
 // player's origin is interpolated) left it that far off the hand for as long as it was held (a force grab caught on
-// the move; ROUND21.md, "Held props: no gap after two hands"). False: a remote server (or not there).
+// the move; archive/ROUND21.md, "Held props: no gap after two hands"). False: a remote server (or not there).
 [[nodiscard]] bool serverPlaceOf(edict_t* player, edict_t* ed, int h, bool brush, glm::vec3& pos, glm::mat3& rot);
 
 [[nodiscard]] bool serverInHand(int ent, int h, const qmodel_t* model, glm::vec3& pos, glm::mat3& rot)

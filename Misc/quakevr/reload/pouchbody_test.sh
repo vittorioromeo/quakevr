@@ -1,5 +1,5 @@
 #!/bin/bash
-# pouchbody_test.sh <agent> -- the pouches with the body hidden (ROUND25.md, "pouchbody"; his note 2026-11-21: "with
+# pouchbody_test.sh <agent> -- the pouches with the body hidden (archive/ROUND25.md, "pouchbody"; his note 2026-11-21: "with
 # vr_body_mode 0 I was not able to interact with the ammo pouch"), headless, with each vr_body_mode (0 Only Hands, 2
 # Torso and Arms, 3 Full Body):
 #   1. vr_body_crouch_report's `gear ring:`: the hip and upper holsters, the ammo pouch and the grenade pouch all out of

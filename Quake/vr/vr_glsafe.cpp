@@ -1,5 +1,5 @@
 // vr_glsafe.cpp -- the OpenGL start-up's breadcrumbs and safe mode (1.0.1: a Radeon RX 7900 XTX crashed inside AMD's
-// driver, on one of its own threads, before any map; ROUND21.md "AMD start-up crash").
+// driver, on one of its own threads, before any map; archive/ROUND21.md "AMD start-up crash").
 //
 // Breadcrumbs (VR_GLStep): each start-up GL step and each shader compile and link, named before the call, kept in
 // memory (the crash report's "Last GL steps", vr_crash.cpp) and written while the game starts to
@@ -78,7 +78,7 @@ struct State
     bool safeAuto = false;
     bool keepAuto = false; // the last start was in automatic safe mode and ended well
     unsigned vendorOff = 0; // the vendor workarounds' features (and -glescompat's)
-    bool esCompat = false;  // -glescompat: the features OpenGL ES 3.2 lacks off (QUEST_PLAN.md, C2)
+    bool esCompat = false;  // -glescompat: the features OpenGL ES 3.2 lacks off (QUEST_OPTIMISATIONS.md, C2)
     unsigned esKeep = 0;    // -glesdebug keep:<name>: the VR_GLES_FORM_* whose PC form stays (a measurement of each one's cost)
     bool esNoExt = false;   // -glesnoext: as an ES driver without the optional extensions we have a fallback for
     int esShaderErrors = 0; // -glescompat: programs that failed as ES 3.2 GLSL (VR_GLESShaderError)
@@ -314,7 +314,7 @@ constexpr unsigned amdDefaults = VR_GLSAFE_BINDLESS;
 // GL_VertexOnlyEmptyFrag).
 constexpr unsigned intelDefaults = VR_GLSAFE_VERTEX_ONLY;
 
-// -glescompat (QUEST_PLAN.md, C2): the PC renderer limited to what OpenGL ES 3.2 on the Quest's Adreno has, to run and
+// -glescompat (QUEST_OPTIMISATIONS.md, C2): the PC renderer limited to what OpenGL ES 3.2 on the Quest's Adreno has, to run and
 // measure the Quest's paths on the PC before an Android build exists. Off: the optional features ES has no form of
 // (bindless textures, multi-bind, gl_ViewportIndex from a vertex shader) and clip control (EXT_clip_control: not known
 // on the Quest's driver; checked on the device in C4), and NVIDIA's shading-rate image (vr_foveated.cpp). Kept:
@@ -323,7 +323,7 @@ constexpr unsigned esCompatOff =
     VR_GLSAFE_BINDLESS | VR_GLSAFE_MULTI_BIND | VR_GLSAFE_CLIP_CONTROL | VR_GLSAFE_VIEWPORT_LAYER | VR_GLSAFE_VERTEX_ONLY;
 
 // -glesdebug keep:<name>,... (QVR_GLES_DEBUG): under -glescompat, these switches keep their PC form, one run each, to
-// measure what each ES form costs (QUEST_PLAN.md section 6b). The safe-mode features (the PC feature kept on) and
+// measure what each ES form costs (QUEST_OPTIMISATIONS.md section 6b). The safe-mode features (the PC feature kept on) and
 // -glescompat's own forms (VR_GLESForm).
 struct EsKeepName
 {
@@ -634,10 +634,10 @@ extern "C" int VR_GLESForm(int form)
 }
 
 // C4g: the world programs' lite form under the ES profile: the parts of the world's fragment shader the settings turn
-// off compiled out (Adreno pays for their mere presence: QUEST_PLAN.md 6n, e1m1 GPU 18.7 -> 15.7 ms a frame).
+// off compiled out (Adreno pays for their mere presence: QUEST_OPTIMISATIONS.md 6n, e1m1 GPU 18.7 -> 15.7 ms a frame).
 // Bits: 1 no parallax mapping (vr_parallax or vr_normalmaps 0), 2 no carved decals (vr_decal_carve
 // 0). The programs are made again when this changes (GL_WorldLiteCheck). vr_gl_world_lite 0: never (the whole shader, as the PC's).
-// C4m (QUEST_PLAN.md 6t): vr_gles_define no longer what the ES shaders were made with (GL_WorldLiteCheck makes them again).
+// C4m (QUEST_OPTIMISATIONS.md 6t): vr_gles_define no longer what the ES shaders were made with (GL_WorldLiteCheck makes them again).
 extern "C" int VR_GLESDefineChanged(void)
 {
     return VR_GLESForm(VR_GLES_FORM_GLSL) && ZA_STRCMP(vr_gles_define.string, glsafe.esDefineUsed.cStr()) != 0;
@@ -689,7 +689,7 @@ static int worldLiteBits(void)
     {
         return lite;
     }
-    // C4i (QUEST_PLAN.md 6p): the other switches off in the Quest preset or his settings, each a uniform the shader
+    // C4i (QUEST_OPTIMISATIONS.md 6p): the other switches off in the Quest preset or his settings, each a uniform the shader
     // tests (gl_shaders.h QVR_WORLD_FS_LITE): 4 normal maps, 8 the dynamic ambient occlusion, 16 caustics, 32 retro
     // lighting, 64 retro textures, 128 detail textures.
     const struct
@@ -702,7 +702,7 @@ static int worldLiteBits(void)
         {vr_water_caustics.value == 0.f, 16},
         {vr_retrolight.value == 0.f, 32},
         // (64, retro textures, never: with RetroBegin compiled out Adreno's compiler (Quest 3, driver 0837) can read every
-        // world texture at its smallest mip level, the walls flat in their average colours (C4j, QUEST_PLAN.md 6q). It
+        // world texture at its smallest mip level, the walls flat in their average colours (C4j, QUEST_OPTIMISATIONS.md 6q). It
         // depends on the rest of the shader: C4m's eyeshots had them textured with the lights' lite form on, flat with it
         // off (6t), so it is no safe cut (-0.8 ms in a fight, -0.4 at the start). vr_gles_define
         // QVR_LITE_NORETRO, QVR_ALITE_NORETRO (the models') still try it.)
@@ -715,7 +715,7 @@ static int worldLiteBits(void)
     if(vr_gl_lights_plain.value != 0.f && vr_shadow_dlights.value <= 0.f && vr_shadow_maplights.value <= 0.f &&
         (vr_portals.value <= 0.f || vr_teleporters.value <= 0.f))
     {
-        // C4p (QUEST_PLAN.md 6w): every light plain (no shadows, portal lights, DarkPlaces falloff): the world's lights'
+        // C4p (QUEST_OPTIMISATIONS.md 6w): every light plain (no shadows, portal lights, DarkPlaces falloff): the world's lights'
         // loop without their code, 1 << 26 (gl_shaders.c GL_LightsLiteDefines). The Quest 3 paid ~3.5 ms of the world's
         // shading for each light covering the view with that code merely compiled in (Adreno: registers), ~0.3 without.
         // C4q (6x): DarkPlaces' falloff in the plain loops (vr_dlight_falloff 1, the Quest preset's: the bit was never set
@@ -728,7 +728,7 @@ static int worldLiteBits(void)
     }
     if(vr_gl_lights_lite.value != 0.f)
     {
-        // C4l (QUEST_PLAN.md 6s; off by default since C4m, 6t: measured in one launch it cost 0.6 ms of a fight, its
+        // C4l (QUEST_OPTIMISATIONS.md 6s; off by default since C4m, 6t: measured in one launch it cost 0.6 ms of a fight, its
         // parts' gains below were launch-to-launch variance): the dynamic lights' code the settings leave unused, out of
         // the lights' loops: 1 << 19 the map
         // lights' shadows of moving things (vr_shadow_maplights 0: no light carries one), 1 << 20 DarkPlaces' falloff
@@ -756,7 +756,7 @@ static int worldLiteBits(void)
     }
     if(vr_gl_alias_vlight.value != 0.f && (lite & (1 << 26)) != 0 && (lite & 8) != 0)
     {
-        // C4y (QUEST_PLAN.md 6ze): the models' plain forms lit at their vertices (gl_shaders.c GL_AliasPlainDefines:
+        // C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (gl_shaders.c GL_AliasPlainDefines:
         // QVR_APLAIN_VLIGHT): only with every light plain and no dynamic occlusion, which they leave out (retro lighting keeps
         // its levels, not its blocks)
         lite |= 1 << 28;
@@ -914,7 +914,7 @@ constexpr const char* esPrecisions =
 }
 
 // Adreno (the Quest 3's GL ES driver, 0837.0.9) reads a struct copied whole out of a buffer wrong: `Instance instance =
-// instance_data[i];` gives a matrix that drops every vertex (QUEST_PLAN.md 6j, C4d: the world's and the models' black
+// instance_data[i];` gives a matrix that drops every vertex (QUEST_OPTIMISATIONS.md 6j, C4d: the world's and the models' black
 // eyes), while the same members read one by one are right. So under the ES form every `T v = b[i];` of a struct T
 // declared in the source becomes `T v; v.m = b[i].m; ...`, member by member (an array member element by element), the
 // struct's own #if lines kept around its members. The PC's -glescompat compiles the same rewrite (gles_render_test).
@@ -1153,7 +1153,7 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
     const za::SizeT code = body + codeStart(s + body);
     za::String es{glsafe.esNoExt ? esHeaderNoExt : esHeader};
     // vr_gles_define A,B,...: "#define A 1" (and B ...) in every ES shader's header: the shaders' QVR_PROBE_* switches
-    // (gl_shaders.h; QUEST_PLAN.md 6j: the world and model programs split on a device; C4m: set in a session, the
+    // (gl_shaders.h; QUEST_OPTIMISATIONS.md 6j: the world and model programs split on a device; C4m: set in a session, the
     // shaders are made again when it changes: GL_WorldLiteCheck; at launch: +vr_gles_define A,B)
     const auto addDefines = [&es](const char* list) {
         for(const char* d = list; *d; d += strcspn(d, ",") + (d[strcspn(d, ",")] ? 1 : 0))
@@ -1577,7 +1577,7 @@ void status_f()
     Con_Printf("Last GL steps:\n%s", recent);
 }
 
-// The desktop-GL uses from the audit (QUEST_PLAN.md, "Renderer audit"; the script Misc/quakevr/gles_audit.py makes
+// The desktop-GL uses from the audit (QUEST_OPTIMISATIONS.md, "Renderer audit"; the script Misc/quakevr/gles_audit.py makes
 // it): each one's place and its OpenGL ES form; esDone: the ones -glescompat takes the ES form of (C2).
 struct EsPending
 {

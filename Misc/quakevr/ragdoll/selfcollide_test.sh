@@ -1,6 +1,6 @@
 #!/bin/bash
 # selfcollide_test.sh <agent> [cases] -- ragdolls' self-collision (always on: its switch vr_ragdoll_self_collide retired
-# 2026-11-11; ROUND22.md, "Ragdoll tests, tuning, self-collision"), each case once:
+# 2026-11-11; archive/ROUND22.md, "Ragdoll tests, tuning, self-collision"), each case once:
 #   cost   8 grunts in a row on vrfiringrange killed at once (active deaths; --exclusive): the physics step's ms (mean,
 #          p95, worst; its pairs phase, where the self-collision filter runs) while they fall (60 frames) and settle (300)
 #   pile   4 grunts on one spot killed together, ragdolls meeting each other: the step's ms, then after 10 s each

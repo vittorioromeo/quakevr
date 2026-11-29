@@ -1,4 +1,4 @@
-// The dynamic lights in the lightmap (vr_gl_world_dlmap; C5b, QUEST_PLAN.md 6zm): Quake's own way, for the ES
+// The dynamic lights in the lightmap (vr_gl_world_dlmap; C5b, QUEST_OPTIMISATIONS.md 6zm): Quake's own way, for the ES
 // profile (the Quest). Once a frame the texels of the world's surfaces (and the unturned brush entities') a dynamic
 // light reaches get the light summed on the CPU, as GLQuake's R_AddDynamicLights did, and those blocks are uploaded
 // into a texture laid out as the lightmap (C5g: its own, DlightTex; not the lightmap, whose light the shader curves:

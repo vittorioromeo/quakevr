@@ -22,7 +22,7 @@ Climbing (ROUND21.md, "Climbing with both hands"): the mock's grip button does n
 wall (`setpos 71 0 24 0 0 0; noclip`, the second toggling setpos's noclip off) and a long ledge over a trench
 (`setpos 78 176 24 0 0 0; noclip`). `python Misc/quakevr/climb/climb_plays.py ladder|ledge|mantle|e1m1` writes the
 plays (hand over hand to the top, a two-hand hang and a shimmy with a fall, a mantle, and e1m1 from `setpos 250 2350
-40`). With `vr_climb 1; vr_climb_debug 2`, `climb_trace.py qconsole.log` prints the body's move against the hands'
+40`). With `vr_climb 1; vr_climb_debug 2`, `climb_trace qconsole.log` prints the body's move against the hands'
 pull every frame and at every hand-off. `vr_climb_probe [yaw]` lists the holds ahead.
 Climbing props (ROUND22.md, "Climbing props"): `bash Misc/quakevr/climb/prop_climb_test.sh <agent> [case ...]` (8 cases
 on vrclimb's floor with the test crates `vr_test_spawn 120..124`: heavy, stack, side, light, close, knock, hang, off;
@@ -36,9 +36,9 @@ Climbing, hand placement and grab leniency (ROUND21.md, "Climbing: hand placemen
 `vr_fixed_frames 1` makes every frame 1/72 s of game time with a server frame, so a scripted climb logs the same
 numbers every run (compare two settings' `climbtrace` lines with `diff`). `vr_climb_try <x> <y> <z> [off|main] [<vx>
 <vy> <vz>]` prints what a grip at that world point would take (exact or lenient, the hold, its distance, the holds turned
-down and why, the search's time) and takes nothing; `python Misc/quakevr/climb/climb_leniency.py script` writes the
+down and why, the search's time) and takes nothing; `climb_leniency script` writes the
 sweep (ledge, rungs, a wall, stairs, the thin wall with a ledge behind it at vrclimb's `setpos -270 -260 24 0 180 0`,
-at leniencies 0 to 30 cm) and `climb_leniency.py table qconsole.log` tabulates it. `climb_reach.py script|table` is the leniency's acceptance table (ROUND21.md, "Climbing: the leniency is the one reach": the hand 0 to 20 cm from the ledge and rung 56, at 0, 6 and 15 cm; grab or not). Run climb plays each in its own game (mock poses carry over between plays). `climb_plays.py pressL<d>|pressR<d>`
+at leniencies 0 to 30 cm) and `climb_leniency table qconsole.log` tabulates it. `climb_reach script|table` is the leniency's acceptance table (ROUND21.md, "Climbing: the leniency is the one reach": the hand 0 to 20 cm from the ledge and rung 56, at 0, 6 and 15 cm; grab or not). Run climb plays each in its own game (mock poses carry over between plays). `climb_plays.py pressL<d>|pressR<d>`
 grips d units in front of the ledge or rung 56 and pulls (a real lenient grab; `vr_climb_debug 3` also prints the
 search's time, its traces and the drawn hand's ease; `vr_climb_try` ends with the lenient search's trace count, and the
 table's last lines give the searches' median and worst times and traces; `vr_climb_debug 4` prints each mantle search's
@@ -61,7 +61,7 @@ Climbing, sliding along the wall (ROUND21.md, "Climbing: sliding along the wall;
 0`; e1m1 `setpos 250 2350 40 0 0 0` with `nomonsters 1`, as a grunt walks into the hanging body), with the body drawn in
 against the face (`close`) or pushed 12 cm off it (`far`), and shimmies 4 strokes each way (e1m1: 2), the hands
 drifting in towards the chest and wobbling by that much over each 33 cm stroke; an `echo STROKE` / `STROKEEND` brackets
-each push. `python Misc/quakevr/climb/shimmy_stats.py <log>` prints each stroke's move along the ledge against the
+each push. `shimmy_stats <log>` prints each stroke's move along the ledge against the
 pull (it should be 8.67 units, 100%), in/out, and the frames stuck.
 Climbing, the ledge map (ROUND21.md, "Ledge map"): `vr_debug_ledges 1` draws the ledges within 512 units (`vr_debug_ledges
 <n>`: n units): each lip a glowing line (green on the world, pink on a brush model: a plat, a train, a door), a tick out
@@ -118,7 +118,7 @@ onto the lip (z -104), 0 leaves you in the water at y 1080 (but with `vr_climb 0
 frames a second (dry, waterlevel 2, under, by a ledge, holding on, on the bottom, off, out again, bobbing in and out
 every half second), every frame's step within the spring's fastest, the first frame after a change under 0.25 degrees:
 `body_pitch_test: 22 passed, 0 failed` (`-QuitOn "body_pitch_test: [0-9]+ passed"`). In the game:
-`python Misc/quakevr/swimtilt_test.py <agent>`: vrfiringrange's pool with the mock headset, then `-flatscreenmode`, the
+`swimtilt_test`: vrfiringrange's pool with the mock headset, then `-flatscreenmode`, the
 body shown from its left (`vr_body_debug 3`): dry 0, 12 frames under easing in, 45 swimming, straightening under the exit
 ledge, upright at the surface and on Quake's water jump out (12 checks; the screenshots composed into
 `scratch/swimtilt_vr.png` and `swimtilt_flat.png`). Note: `setpos` turns noclip on (no water level updates there): follow
@@ -169,7 +169,7 @@ Thrown axes sticking (ROUND21.md, "Thrown axes: the blade decides"): `bash Misc/
 upright, 9 knife-style, 10 spear-like, 11 flat, 12 handle first) at vrfiringrange's target wall and prints each kind's
 stick rate (about 2.5 minutes a kind); `vr_debug_axestick 1` says what part of the axe went in first.
 
-Throw grace (ROUND21.md, "Throws leave the hand clean"): `bash Misc/quakevr/throw_grace_test.sh <agent>` throws a weapon
+Throw grace (ROUND21.md, "Throws leave the hand clean"): `throw_grace_test` throws a weapon
 and props with `vr_box3d_throw_grace` 0 and 0.2 and lets a gib go on the palm; `vr_debug_box3d 1` prints each throw
 and its velocity and spin change by the grace's end.
 
@@ -300,13 +300,13 @@ the view goes in and out by.
 
 ## Shots pushing props, the player's hitbox and flung props
 
-Shots pushing props (ROUND21.md, "Shots push props"): `bash Misc/quakevr/shotpush/shotpush_test.sh <worktree> [sg ssg ng sng lg]` prints how far each weapon moves a health box and an explosive box; `vr_debug_shots 1` with `developer 1` prints each push.
+Shots pushing props (ROUND21.md, "Shots push props"): `shotpush_test <worktree> [sg ssg ng sng lg]` prints how far each weapon moves a health box and an explosive box; `vr_debug_shots 1` with `developer 1` prints each push.
 
-The player's hitbox (HULLS.md; ROUND21.md, "Player hitbox defaults"): `vr_hull_hittest [distance] [spread]` counts grunt-like shots hitting you at Width Shots Hit (`vr_hull_hit_width`); `Misc/quakevr/hullhit/`'s `hit_test.sh <worktree> [frames] ["kind:dist ..."] ["widths"]` (monsters left to attack you on e1m1, the health lost), `ogre_test.sh` and `splash_test.sh` (an ogre's grenades, direct and passing beside you), `walk_test.sh` (random walks with the defaults). `vr_test_remove <n>` removes entity n as QC's `remove()` would (a slot to reuse; ROUND21.md, "Performance fixes
+The player's hitbox (HULLS.md; ROUND21.md, "Player hitbox defaults"): `vr_hull_hittest [distance] [spread]` counts grunt-like shots hitting you at Width Shots Hit (`vr_hull_hit_width`); `Misc/quakevr/hullhit/`'s `hit_test.sh <worktree> [frames] ["kind:dist ..."] ["widths"]` (monsters left to attack you on e1m1, the health lost), `ogre_test` and `splash_test` (an ogre's grenades, direct and passing beside you), `walk_test.sh` (random walks with the defaults). `vr_test_remove <n>` removes entity n as QC's `remove()` would (a slot to reuse; ROUND21.md, "Performance fixes
 
 (review, 2026-09-28)"). `impulse 241` puts a monster (`vr_test_spawn`: the firing range dispenser's numbers) or a
 box (100 health, 101 shells, 102 an explosive box, 103 a small one, 104 an explosive box that never blows up) `vr_test_spawn_dist` units ahead
-(`vr_test_spawn_dead 1`: a corpse; `2`: gibbed, its head left lying: the flies' test, `bash Misc/quakevr/flies/flies_test.sh <worktree> [runs]`, ROUND21.md, "Flies round a severed head"); `impulse 232` flings the loose prop nearest you at the nearest monster
+(`vr_test_spawn_dead 1`: a corpse; `2`: gibbed, its head left lying: the flies' test, `flies_test <worktree> [runs]`, ROUND21.md, "Flies round a severed head"); `impulse 232` flings the loose prop nearest you at the nearest monster
 (`vr_test_fling_speed` m/s; `vr_test_fling_at 1` at you, `vr_test_fling_away 1` away from inside its box: ROUND21.md,
 "Flung props: settings, and never you");
 
@@ -426,13 +426,12 @@ shoves: parry, enforcers, knocked off a hold"): vrclimb's start, `climb_plays.py
 hangs from rung 56 with both hands; `impulse 221` blasts 3 s later (`vr_climb_blast_letgo` 30 / 50: let go / held); a
 grunt beside: `vr_mock_look 0 90; impulse 241` (`vr_test_spawn_dist 40`, `vr_enemy_shove 0` until hanging), `vr_mock_look
 0 0`, then the play; `vr_physics_player` prints the body's place and velocity.
-The vore's shove (ROUND22.md, "The vore never shoves"): `bash Misc/quakevr/voreshove_test.sh <agent>` (a vore spawned
+The vore's shove (ROUND22.md, "The vore never shoves"): `voreshove_test` (a vore spawned
 touching you on vrtesthall, god, his shove settings, walking into it ~20 s): at least 4 shoves (8 now; 2 before the fix),
 every blow on its two-handed push's full reach, frame 40 (ROUND22.md, "The vore's two-handed shove").
-Bloodless shoves, bashes and slaps (ROUND22.md, "Shoves, slaps and bashes draw no blood"): `bash
-Misc/quakevr/bloodless_test.sh <agent>` (`vr_smallgibs_test 23` on a grunt: gore hits, wound events, blood particles and
+Bloodless shoves, bashes and slaps (ROUND22.md, "Shoves, slaps and bashes draw no blood"): `bloodless_test` (`vr_smallgibs_test 23` on a grunt: gore hits, wound events, blood particles and
 small gibs all 0 for shove, bash and slap, their damage dealt; the punch control bleeds).
-Config version 129 (his bash, shove and parry values compiled in): `bash Misc/quakevr/config129_test.sh <agent>` (PASS).
+Config version 129 (his bash, shove and parry values compiled in): `config129_test` (PASS).
 
 ## Flatscreen play
 
@@ -443,7 +442,7 @@ edges (`flathit_check.py`).
 Flatscreen play (FLATPLAY.md): `bash Misc/quakevr/flatplay_test.sh <agent>`: the hands locked to the view (sway, bob and
 turn lag 0: the drawn weapon within 0.05 units and degrees of its still place strafing and turning), their looks bounded
 and settling, the shots on the crosshair (`Misc/quakevr/flatplay_lock.py`), the mode per player (`reload: the player reloads ...`).
-`bash Misc/quakevr/flashglow_test.sh <agent>`: the flat-screen torch hidden (`vr_flat_flashlight_hide`), its lit lens is
+`flashglow_test`: the flat-screen torch hidden (`vr_flat_flashlight_hide`), its lit lens is
 not drawn either (`vr_flashlight_probe`'s `lens drawn` line), shown again with the option off and in the VR mock.
 `bash Misc/quakevr/flatreload_test.sh <agent>`: the flat-screen reload (FLATPLAY.md, "Reloading"): R's sums against a
 headset's holster reload, the trip's times and pose, the empty clip with Auto Reload on and off, no fire during the trip,
@@ -454,7 +453,7 @@ a two-handed gun's free hand hanging for it, weapon switches and Q mid-trip, and
 and jump in e1m4's deep water, and the water jump out of the start map's pool (`vr_flatmove_test`; FLATPLAY.md, "Swimming").
 `bash Misc/quakevr/flatslide_test.sh <agent>`: the flat-screen slide (its step's self-test, a run's slide, the jump out of it) and lean (the eye and the roll, the hit box, the slower walk, the wall's clamp, the sights leant, the keys Q / E / 3 / R and the old binds they skip, slides back and diagonally back at 120 fps keeping the legs in front: `vr_body_slideback_test`); FLATPLAY.md, "Sliding" and "Leaning".
 `bash Misc/quakevr/flatseated_test.sh <agent>`: flat-screen play stands with Position: Seated set (the same eye height, crouch, lying down, legs and holsters as Standing); SEATED.md.
-`bash Misc/quakevr/flatcrouch_test.sh <agent>`: the flat-screen crouch eases both ways, the eye and the held weapon's hand
+`flatcrouch_test`: the flat-screen crouch eases both ways, the eye and the held weapon's hand
 never stepping more in a frame than the ease allows (`vr_flat_crouch_trace`), the full drop and back, and Gun Down Crouched
 moving the crouched hand (FLATPLAY.md, "The crouch's ease").
 
@@ -489,13 +488,13 @@ prop to lay the rope over). The kit's `scratch/hook/run_all.sh` runs the 18 scen
 Leaning (round 21): `vr_mock_hand head <x> <y> <z> <pitch> <yaw> <roll>` and `vr_mock_play` head keyframes with angles
 turn the head too (pitch up, roll as the hands'); `vr_debug_lean 1` writes `lean_trace.txt` (the game directory): the
 head, the box, the lean, the pelvis, the feet and the lean's hold and cues, every frame.
-Leaning through stick turns (ROUND21.md, the section of that name): `bash Misc/quakevr/lean/lean_turn_test.sh <agent> ["0 2"] [cases]`
+Leaning through stick turns (ROUND21.md, the section of that name): `lean_turn_test ["0 2"] [cases]`
 prints the body's drift in the room (`vr_body_error`) after a lean, a turn or move, and straightening up; with
 `vr_lean_turn 2` about 1 cm at most throughout, 0 after. `vr_debug_body_error 1` logs it twice a second.
 
 ## Stray button presses at a load
 
-Stray button presses at a load (ROUND21.md, "A far button pressed at a map load"): `bash Misc/quakevr/buttons/stray_press_test.sh <agent>` loads vrstart (the island) and vrtutorial 5 times each, then 20 times a save
+Stray button presses at a load (ROUND21.md, "A far button pressed at a map load"): `stray_press_test` loads vrstart (the island) and vrtutorial 5 times each, then 20 times a save
 made with the off hand held up beside vrstart's Turning button, and presses it once for real: `stray presses 0, real
 presses 1, long lines 0`. `vr_debug_wallbuttons 1` (Debug > Views > Wall Buttons) prints each press with the hand's
 position and its distance from the button and from the player; `developer 1` a hand's line to its muzzle longer than any
@@ -582,7 +581,7 @@ Living hit reactions (ROUND22.md, "Active ragdolls: living hit reactions"; `vr_h
 
 Active ragdolls and what is round them (ROUND22.md, "Active ragdolls: environment"; `vr_ragdoll_active_env 1`): `bash Misc/quakevr/ragdoll/env_test.sh <agent> [wall along ledge thrown hit crate front open off cost]` kills a grunt and a knight on vrtesthall by a wall, at the platform's lip, by a crate (`env_trace.py`: catches, leans, holds, hangs, why each let go; `EYES=1`: one contact sheet, the kit's `scratch/env_sheet.png`); `vr_ragdoll_env_hit` strikes every holding hand; `vr_debug_ragdoll 1..3` the events, probes, ledge candidates.
 `vr_corpse_poses [1]` lists every dead monster and placed corpse (its frame, where that is in its death, a ragdoll or
-why not; mid-death ones "NOT LYING"); `bash Misc/quakevr/ragdoll/placed_corpse_test.sh <agent> [poses scenery grab walk
+why not; mid-death ones "NOT LYING"); `placed_corpse_test [poses scenery grab walk
 gib]` the maps' placed corpses (ROUND22.md, "Dead ogres standing"; owned MG3 data).
 
 ## Limb gore
@@ -971,13 +970,13 @@ Crates' pieces (burning part 3): `vr_burn_test 8` smashes the nearest crate (pla
 (charred pieces), `10` counts the pieces (charred, burning, how many have wood within Pieces Catch Within), `11` fires
 a lava nail of yours down at the nearest piece (`lit (a missile)`, no `a piece bursts`; a charred one bursts); test 1
 on an explosive box: `an explosive box (metal) can't burn`. The kit's `scratch/crateburn2/t1.sh` .. `t4.sh`, `shot.sh`.
-The heat haze with the eye in a burning corpse's flames: `bash Misc/quakevr/haze_in_flames_test.sh <agent>` (haze on/off
+The heat haze with the eye in a burning corpse's flames: `haze_in_flames_test` (haze on/off
 eye-image pairs; a share in the tens of percent at poses 1-6 is a patch over the view: ROUND21.md, "Black patches
 standing in flames").
 
 ## Incandescent blades
 
-Incandescent blades (ROUND22.md, "Incandescent blades"): `bash Misc/quakevr/hotblade_test.sh <agent> [case regex]`
+Incandescent blades (ROUND22.md, "Incandescent blades"): `hotblade_test [case regex]`
 (27 cases and `shots`, ~9 min, each PASS/FAIL; logs in `scratch/hotblade/`). `vr_hotblade_test <n>` (Debug > Tests > Incandescent
 Blades; `developer 1` prints `hotblade: ...`): 1 heats the held blades, 2 quenches, 3 reports each hand's weapon (heat,
 glow, time left) and the holsters' glow, 4 puts them in their fade, 5 holds them half built up (screenshots), 6 lands a
@@ -995,7 +994,7 @@ light; the hand's grip and muzzle against the blade's ends) and the embers and t
 since. `vr_hotblade_test 12` lists the blades lying about (heat, glow, the glow sent), 13 throws the main hand's weapon at
 the nearest monster (1.5x the full-damage speed, from 24 units short of it, rigid as a real throw: use e1m2, whose start
 has no weapons lying near the spawned grunt), 14 drops it at the hand. A swing for the trail: the mock hand swept 10 cm
-and 5 degrees a frame (the suite's `W`). `hotblade_test.sh <agent> shots`: composites in `scratch/hotblade/shots_*.png`
+and 5 degrees a frame (the suite's `W`). `hotblade_test shots`: composites in `scratch/hotblade/shots_*.png`
 (each blade from the side with `vr_mock_camera 0.8 1.5 -0.7 10 90`, the hand at `0.1 1.4 -0.4 0 0 0`; the chainsaw pitched
 60; the dropped axe; the trail).
 
@@ -1142,7 +1141,7 @@ in e1m1 moves 320 props (the datagram peaked at 16.5 KB of 64 KB).
 ## The HUD in the headset, shimmer and menu sharpness
 
 The HUD in the headset (ROUND21.md, "No flat HUD in the headset; the map's flames light torches; the pouch's turn"):
-Shimmer (edge crawl, texture sparkle; ROUND21.md, "Shimmer at the pier and the bridge"): `python Misc/quakevr/shimmer_test.py <agent> [--exec cfg] [--region "x y w h"] name="commands" ...` loads the map (vrstart's pier by
+Shimmer (edge crawl, texture sparkle; ROUND21.md, "Shimmer at the pier and the bridge"): `shimmer_test [--exec cfg] [--region "x y w h"] name="commands" ...` loads the map (vrstart's pier by
 default), pauses, takes the left eye at six half-pixel head turns and prints, per config, the share of pixels popping
 by more than 16 and 32 levels between turns (the shimmer); e.g. `base="echo base" msaa4="vid_fsaa 4"`. The menu's
 sharpness (ROUND21.md, "The menu sharp in the headset"): `vr_mock_eye_size 2048; vr_restart`, `menu_vr`, then
@@ -1198,7 +1197,7 @@ on purpose (Debug > Profiling and Memory > Crashes).
 
 ## The Loading... crash and sound-off blind spots
 
-(ROUND22.md, "The Loading... crash, root cause"). `Misc/quakevr/loading_switch_test.sh <agent>` (needs the expansions'
+(ROUND22.md, "The Loading... crash, root cause"). `loading_switch_test` (needs the expansions'
 and the rerelease's data, so not in run_test_suite.py) puts the notice (`vr_loading_notice 2`) across every campaign
 switch, by the menus' commands and by the hub's teleporters, with sound on and rockets' effects live. A crash in a map's own data (a garbage node,
 plane or marksurface) is often the hunk, cache or zone touched from a pool thread: `vr_zone_threadcheck 1` first in
@@ -1219,8 +1218,7 @@ and place in the tree. `menu_vr dump` prints every page reached from VR Settings
 page, the tree, pages over 30 rows; ROUND21.md, "Menus reorganized"). `menu_vr ids` checks the pages' numbers (titles
 once, homes reaching VR Settings; lists the builders the link folded into one address), `menu_vr links` presses every
 link on every page and opens every Search entry (each must land on its page), `menu_vr expect <title | closed | main |
-levels | panels N>` checks the menu shown (`menu_vr expect done`: the verdict); `python Misc/quakevr/menu_shortcuts_test.py
-<agent>` runs every corner button (laser and stick), the main menu's Download Maps and both sweeps (ROUND22.md, "Menu
+levels | panels N>` checks the menu shown (`menu_vr expect done`: the verdict); `menu_shortcuts_test` runs every corner button (laser and stick), the main menu's Download Maps and both sweeps (ROUND22.md, "Menu
 pages known by number, not by builder"). Page numbers: 13 Grappling Hook, 23 Weapon
 Offsets, 41 Held Object Offsets, 42 Weapon Weights, 43 Held Object Weights, 44 and on the pages added then, 65 Recording. `vr_mock_laser back|search|console|settings|advanced|levels|maps|relighting|toolgun|savedefaults|checklist|spectator|recording|obs`
 (or `<x> <y>` in menu coordinates; `frame`: on the panel's frame, where a grip moves the panel, ROUND22.md, "Moving the
@@ -1289,7 +1287,7 @@ the pool control at (1408,1728,112) emits both. Explicit assertion failures say
 `REVIEW FAIL`. `vr_test_walltorch_shot 98` creates a destination flame at
 (544,1600,36); 97 creates a solid destination blocker at (544,1540,24).
 
-The existing `Misc/quakevr/teleporter_cross_test.sh` tests physical sill/frame
+The existing `teleporter_cross_test` tests physical sill/frame
 approaches. Always reset `noclip 0` after setpos and settle on the real floor.
 A quick reversal fixture is `setpos 232 1383 24 0 90 0; wait4; noclip 0;
 vr_mock_stick off 0 0.5; wait5; vr_mock_stick off 0 0; vr_portals_info;
@@ -1523,14 +1521,14 @@ buttons: <hand>'s <gesture>: opens the menu` / `closes the menu`): `vr_mock_butt
 main stickclick 1` (both sticks, the second click taken), `vr_mock_button off secondary 1;wait150` with
 `vr_menu_button 2` (Y held), `main secondary` with 3 (B held), a Y press with 4, and `vr_mock_button off menu 1`.
 
-Prop grip/carry regression (ROUND22.md, vrgrabs): python Misc/quakevr/climb/prop_grab_test.py <agent> tests
+Prop grip/carry regression (ROUND22.md, vrgrabs): prop_grab_test tests
 crate ledges in four directions/at four reaches, full-stick carry speeds and torso stops. vr_carry_load_test
 prints the rotated/fast sweep regression, sample load curves, current speed, physical/drawn torso overlap and the
 same prop's speed fraction in both hands. vr_carry_body_collision toggles solid carried props' torso constraint;
 vr_carry_move_mass, vr_carry_move_size and vr_carry_move_min tune the mass/bulk slowdown (minimum 1 disables it).
 
 Melee recording room (ROUND22.md, `meleeroom`): `map vrmelee-recording` has one central dummy, all seven distinct
-melee pickups (both swords), and an otherwise clear floor. `python Misc/quakevr/melee_room_test.py <agent>` checks
+melee pickups (both swords), and an otherwise clear floor. `melee_room_test` checks
 compiled/runtime contents, clear player-width sweeps, recording, automatic replay routing from e1m1, default
 evaluation with new/old-map-header takes, unchanged take bytes/events and hand pose error below 0.01 units. It saves
 logs in `scratch/meleeroom_check/`; generated cfg/takes stay in that worker. Direct replay's `map <name>` option
@@ -1661,14 +1659,14 @@ play reaches its first (after a `vr_mock_hand_to`); before it the hand is left a
 
 ## Closer to enemies: body inset and step in (2026-10-13)
 
-`bash Misc/quakevr/foegrab/closein_test.sh <agent> [approach wall stepin stepcap]` (ROUND22.md, "Closer to enemies"):
+`closein_test [approach wall stepin stepcap]` (ROUND22.md, "Closer to enemies"):
 `vr_body_contact_status` lines after walking into a grunt, an ogre and an enforcer at `vr_body_monster_inset` 4 and 0
 (dist 12/20, 20/28, 14/22; set to 0 touching: apart within 60 frames, backs off), the back wall at 0 and 12 (same
 origin), a held grunt walked into with `vr_foegrab_step_in` 1 (dist ~5.6, let go: 12 again) and 0 (stops at 12).
 Uses the mock hand on the grunt (`vr_mock_hand_to main nearest monster_army 6`, `+grabmain`) with Follow, Pull 0 and
 Let Go Beyond 200 so the hold stays while he walks in. `stepcap`: the held grunt walked into
 for 50 frames at `vr_foegrab_step_in_depth` 0 (H1 ~10.7 deep, then through: held 0, another grunt nearest) and 8 (stops
-at depth 7.97, dist 4.03; slides aside 47 units and backs off 97, still held). `voreshove_test.sh` is marginal with the inset on (3-4 shoves).
+at depth 7.97, dist 4.03; slides aside 47 units and backs off 97, still held). `voreshove_test` is marginal with the inset on (3-4 shoves).
 
 ## Blade shapes and Edit Blade Shape (2026-10-23)
 
@@ -1688,7 +1686,7 @@ blade_editor_axe` (`vr_waitprint 3000 SCNPLACED`): without the grip held the giv
 
 ## Ragdoll rigs: every seed table's model (2026-11-02)
 
-`bash Misc/quakevr/ragdoll/ad_rig_sweep.sh <agent>`: `vr_ragdoll_rig_sweep` before any map (the rig cache off) derives
+`ad_rig_sweep`: `vr_ragdoll_rig_sweep` before any map (the rig cache off) derives
 the rig of every seed table's model the game folders have, Hipnotic's, Rogue's and Arcane Dimensions' too (`N rigged,
 M failed, K absent`, each failure's `ragdoll: ... got 0 vertices` line before it); passes on `0 failed, 0 absent`. Needs
 AD's paks copied into the agent's base (`bases/<agent>/qbase/ad`, never linked), else SKIP. Run it when a monster's

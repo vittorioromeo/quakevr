@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // vr_spear_test.qc -- the spear (VR_SWORDKIND_SPEAR: the knight's sword of its kind held as a pole weapon on the Crystal
-// Lance's systems; ROUND25.md "spear"), by the embedded blades' test machinery (vr_embed_test.qc: VR_EH_Blow, the mock
+// Lance's systems; archive/ROUND25.md "spear"), by the embedded blades' test machinery (vr_embed_test.qc: VR_EH_Blow, the mock
 // hand's real blows; VR_ET_ThrowSword). `vr_embed_test 53` (map vrtesthall, god, notarget, on your feet in the open), the
 // spear in the main hand:
 //   0 a thrust (a stab) at a grunt: the pole's blow (VR_PoleHeld), it hurts it, stuck by its point, no deeper than its

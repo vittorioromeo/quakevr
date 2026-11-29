@@ -58,7 +58,7 @@ namespace
 
 // armedMesh's results by entity (the main thread: the server's QC and the client's frame): what made them (rig2::liveKey's
 // publish and rig generation, the placement) and the world vertices (normals: when they were asked for). A frame asks
-// for the same armed humanoid's body many times (each melee sweep's line, each shot, the arms' checks: PERF_1102.md).
+// for the same armed humanoid's body many times (each melee sweep's line, each shot, the arms' checks: archive/PERF_1102.md).
 struct MeshKey
 {
     int num{0};
@@ -189,7 +189,7 @@ bool armedVertices(int num, bool normals, const za::Vector<glm::vec3>*& pos, con
     glm::mat4 m;
     // (its own .mdl: while a frame draws it, between rig2::swapModels and restoreModels, cl_entities[num].model is its
     // skinned copy, armsWanted on which says no: Show Disarm Volumes drew its hand's hull from its animation frame then,
-    // ROUND23.md "The cyan hand hull off")
+    // archive/ROUND23.md "The cyan hand hull off")
     const qmodel_t* own = num > 0 ? rig2::sourceModel(&cl_entities[num]) : nullptr;
     if(num <= 0 || ragdoll::published(num) ||
         !hitreact::armsWantedAs(&cl_entities[num], own ? own : cl_entities[num].model))

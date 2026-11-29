@@ -77,7 +77,7 @@ double meterRetryAt = 0.0;            // no microphone: realtime to try again at
 double meterLastSamples = 0.0;
 float meterLevel = 0.f;
 // Opening and closing a capture device takes the audio driver 15-25 ms (WASAPI): done on a worker, never the frame's
-// thread (PERF_1_1.md: a hitch each time smoke came near the mouth after the meter had closed).
+// thread (archive/PERF_1_1.md: a hitch each time smoke came near the mouth after the meter had closed).
 struct MeterOpened
 {
     SDL_AudioDeviceID id = 0;

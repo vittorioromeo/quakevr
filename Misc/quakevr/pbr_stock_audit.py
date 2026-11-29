@@ -185,7 +185,7 @@ if __name__ == "__main__":
     parser.add_argument("--stock", action="append", default=[], help="campaign=game-root; repeat highest first per campaign")
     parser.add_argument("--texture-game", action="append", default=[], help="additional game roots, highest first")
     parser.add_argument("--bundle", default="quakevr")
-    parser.add_argument("--report", default="docs/vr-port/pbr_stock_audit.json")
+    parser.add_argument("--report", default="docs/vr-port/archive/data/pbr_stock_audit.json")
     parser.add_argument("--protected", default="quakevr/textures/pbr/stock.txt")
     parser.add_argument("--verify-log", action="append")
     args = parser.parse_args()

@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_flipgate_test.qc -- the flip grip's gate (ROUND25.md, "flipgate"; his note 2026-11-15: "whenever I'm holding a sword or
+// vr_flipgate_test.qc -- the flip grip's gate (archive/ROUND25.md, "flipgate"; his note 2026-11-15: "whenever I'm holding a sword or
 // dagger with two hands, it should only be possible to switch the grip by pressing the button if both hands are on the handle").
 // `vr_embed_test 45` (map vrtesthall, god, notarget), by the flip grip test's machinery (vr_flipgrip_test.qc) and the mock hands.
 // Each case: the weapon upright in the main hand, the off hand as the case says, then the flip (VR_RevGrip_Flip: the eject

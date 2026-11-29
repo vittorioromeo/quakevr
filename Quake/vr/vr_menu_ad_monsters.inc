@@ -17,7 +17,7 @@
     const int i = adSpawnIndex(choice);
     if(i < 0) { return item; }
     return toolgun::spawnableAvailable(i) ? item : item.unavailableBecause(
-        "Needs Arcane Dimensions data installed and enabled, and outside its maps Additional Content Everywhere. Weapon upgrades also follow Advanced VR Options > Arcane Dimensions > Weapon Upgrades.");
+        "Needs Arcane Dimensions data installed and enabled, and outside its maps Additional Content Everywhere. Weapon upgrades also follow Advanced Options > Arcane Dimensions > Weapon Upgrades.");
 }
 
 [[nodiscard]] Item adSpawnChoices(Item item)

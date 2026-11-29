@@ -1,4 +1,4 @@
-// vr_visor.hpp -- flatscreen play's visor HUD (vr_flat_visor; docs/vr-port/ROUND24.md, "Flat-screen visor HUD"; his words
+// vr_visor.hpp -- flatscreen play's visor HUD (vr_flat_visor; docs/vr-port/archive/ROUND24.md, "Flat-screen visor HUD"; his words
 // 2026-11-09: "an immersive heads-up display ... some sort of helmet or visor overlay applied in front of the player's
 // screen ... the same colour scheme and art style as the wrist gadget"). The HUD as the wrist gadget's screens in seven
 // small panels in mounts on the screen's edges: health and armour top left, the bars and ammo grid top right, the

@@ -17,7 +17,7 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
-// vr_retrolight.cpp -- retro lighting (Graphics > Retro Lighting; docs/vr-port/ROUND21.md, "Retro lighting"): the
+// vr_retrolight.cpp -- retro lighting (Graphics > Retro Lighting; docs/vr-port/archive/ROUND21.md, "Retro lighting"): the
 // settings into the frame data's RetroLight[6] (the shaders' side: vr_retrolight.h).
 #include "vr_cvars.hpp"
 #include "vr_engine.hpp"

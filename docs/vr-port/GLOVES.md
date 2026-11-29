@@ -43,7 +43,7 @@ the painted layer is simply not used.
 The glove is its own layer over the hand (`vr_glove_thickness`, 2 mm; Player Appearance > Glove Thickness; 0 paints
 it on the skin only): the engine builds it as the hand loads from the hand's mesh and the skin mask's G/B (and, with
 bare forearms, the cuff from its rows), so an edited hand or mask gets a matching layer at the next load
-(`vr_hand_reload` or a map change). Nothing to edit for it; ROUND22.md, "Glove depth".
+(`vr_hand_reload` or a map change). Nothing to edit for it; archive/ROUND22.md, "Glove depth".
 
 ## Seeing an edit in the game
 
@@ -89,7 +89,7 @@ mask is never loaded and the shader's nail code is skipped (the instance's Nails
 VR Settings > Player Appearance > Randomize (console: `vr_appearance_random [seed]`) sets a random skin tone, gloves
 (none 50 percent, fingerless 25, full 25) with leather-like colours, and painted nails (on half the time) with
 polish-like colours and a gloss of 0.3-1. It leaves the gloves' thickness, worn leather and relief, and every other
-setting, alone. Ranges: ROUND22.md, "Player Appearance: Randomize".
+setting, alone. Ranges: archive/ROUND22.md, "Player Appearance: Randomize".
 
 ## Hand shape
 

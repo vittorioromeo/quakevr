@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # NOTE (2026-10-19): quakevr/sound/vr/necksnap.wav was hand-edited by the author; running this overwrites it.
 # make_necksnap_sound.py -- the neck snap's bone crack (QC vr_foegrab_throw.qc VR_FoeGrab_NeckSnap; Combat > Holding
-# Enemies > Neck Snap; docs/vr-port/ROUND22.md, "The neck snap"), synthesised (no recordings):
+# Enemies > Neck Snap; docs/vr-port/archive/ROUND22.md, "The neck snap"), synthesised (no recordings):
 #
 #   quakevr/sound/vr/necksnap.wav   a big dry bone crack: the snap itself (a hard broadband transient through two bony
 #                                   resonances), the vertebrae's crunch right after it (a dozen short clicks, closer

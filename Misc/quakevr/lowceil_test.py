@@ -1,5 +1,5 @@
 """lowceil_test.py <agent> -- standing up under a low ceiling (vr_lowceil; vr_hull.cpp updateCrouch's hold, vr_lowceil.cpp;
-ROUND24.md, "Standing up under a low ceiling"; his notes vrteleporters_2026-11-10_01-54-06 and _01-54-40), with the mock
+archive/ROUND24.md, "Standing up under a low ceiling"; his notes vrteleporters_2026-11-10_01-54-06 and _01-54-40), with the mock
 headset in vrteleporters' crouching room (scenes prone_vent and prone_tunnel).
 The 20-high vent (lying down's 16 box passes, no crouch does; a teleporter in the wall over it, 24..56 over the floor):
   ventin     lain down (the head at 0.4 m) and crawled in: lying, box 16, not held, the view clear;

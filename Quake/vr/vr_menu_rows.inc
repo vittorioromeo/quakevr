@@ -2388,7 +2388,7 @@ QVR_TOGGLE_BYNAME(vr_discord, "Discord Status",
     "this map. Nothing else is sent, and only to the Discord app on this PC. Off: nothing sent, and what was shown is "
     "cleared.")
 QVR_TOGGLE_BYNAME(vr_menu_flat_shortcuts, "Corner Buttons on a Flat Screen",
-    "With VR off: the buttons at the menus' top left (Back to Game, Main Menu, Search, Console, Advanced VR, Levels, Map Library) on the desktop menus too, for the mouse.")
+    "With VR off: the buttons at the menus' top left (Back to Game, Main Menu, Search, VR Settings, Advanced Options, Levels, Map Library) on the desktop menus too, for the mouse.")
 QVR_TOGGLE_BYNAME(vr_menu_flat_vr_style, "VR Menu Layout on a Flat Screen",
     "With VR off: the menus as the headset shows them, on a panel in the window: the corner's buttons in a column beside the menu, rows spaced out, modern sliders and switches; the mouse points and clicks as the laser does, the wheel scrolls lists. Press a corner of the panel and drag it to move it; turn the wheel while dragging to resize it. The - and + buttons under the corner's buttons zoom it too.")
 QVR_SLIDER_BYNAME(vr_menu_flat_scale, "Flat Menu Panel Size", 0.4f, 1.f, 0.05f, "%.2f", noExt,
@@ -4738,7 +4738,7 @@ QVR_SLIDER(vr_menu_holster_pouch_y, "Ammo Pouch Right", -10.f, 10.f, 0.5f, "%+.1
 QVR_SLIDER(vr_menu_holster_pouch_z, "Ammo Pouch Up", -10.f, 10.f, 0.5f, "%+.1f", ext(-40.f, 40.f), nullptr)
 QVR_TOGGLE(vr_holster_weapons_draw_shoulder, "Shoulder Holster Weapons",
     "Draws the guns in the two holsters on your back, reached over your shoulders (the highest pair). Off: "
-    "out of your view; you still take them and put them away there. The other pairs: Advanced VR Options "
+    "out of your view; you still take them and put them away there. The other pairs: Advanced Options "
     "> Body and Display.")
 
 // vr_menu_settings.inc: pageVrsItemCollection
@@ -4746,7 +4746,7 @@ QVR_CYCLE(vr_menu_pickup_mode, "Item Pickup Mode",
     "Immersive: grip ammo, health and backpacks to carry them, and let go of them at a holster to put them "
     "away. Auto-Collect: an ammo or health box is taken the moment a hand grips it or a force grab brings "
     "it in, seen shrinking into the hand. Vanilla: walking into it takes it, as in Quake. The details: "
-    "Advanced VR Options > Carrying and Throwing > Carrying.",
+    "Advanced Options > Carrying and Throwing > Carrying.",
     {0.f, "Immersive"}, {1.f, "Auto-Collect"}, {2.f, "Vanilla"})
 
 // vr_menu_settings.inc: pageVrsAmmoPouch
@@ -4829,7 +4829,7 @@ QVR_CYCLE_BYNAME(vr_bullettime_tap_gesture, "Screen Tap",
     {0.f, "Single Tap"}, {1.f, "Double Tap"})
 QVR_SLIDER_BYNAME(vr_bullettime_tap_blow_quiet, "Quiet After Blows", 0.f, 1.5f, 0.05f, "%.2f s", ext(0.f, 3.f),
     "Screen taps don't count for this long after a melee blow of yours lands, or you shove or bash, nor "
-    "while your hands move fast (Calm Hands Speed, Advanced VR Options > Combat > Bullet Time): no slow "
+    "while your hands move fast (Calm Hands Speed, Advanced Options > Combat > Bullet Time): no slow "
     "motion by accident in a melee. 0: off.")
 
 // vr_menu_settings.inc: pageVrsBody
@@ -5027,7 +5027,7 @@ QVR_CYCLE(vr_body_pauldron_style, "Pauldron Style",
     "Armour colour: green, yellow or red as the armour you wear (leather without).",
     {0.f, "Ranger leather"}, {1.f, "Armour colour"}, {2.f, "Steel"})
 QVR_SLIDER(vr_body_pauldron_size, "Pauldron Size", 0.5f, 1.5f, 0.05f, "%.2fx", ext(0.25f, 4.f),
-    "Their size (scaled with the build too). Their fit: Advanced VR Options > Body > Arms and Pauldrons.")
+    "Their size (scaled with the build too). Their fit: Advanced Options > Body > Arms and Pauldrons.")
 QVR_CYCLE(vr_ghost_hands, "Ghost Hands",
     "A see-through copy of each hand where your real hand is, whenever the game draws your hand elsewhere: a "
     "heavy weapon lagging or drooping, a two-handed grip aiming it, a wall stopping it. It fades out as "
@@ -5623,7 +5623,7 @@ QVR_SLIDER_BYNAME(vr_worldtext_hue, "Map Board Hue", 0.f, 355.f, 5.f, "%.0f", no
 
 // vr_menu.cpp: pageColours
 QVR_SLIDER(vr_player_hue, "Player Effects Hue", 0.f, 355.f, 5.f, "%.0f", noExt,
-    "One colour for all your effects: the wrist gadget's screen, your weapons' screens and sights, the force grab, the teleport arc, the crosshair, the menu laser. 128 green, 40 amber, 200 blue, 0 red.")
+    "One colour for all your effects: the wrist gadget's screen, your weapons' screens and sights, the force grab, the teleport arc, the crosshair, the menu laser; and your colour to the other players: your marker, your name on the scoreboard and your team (your shirt and trousers are made from it). Each splitscreen player has his own. 128 green, 40 amber, 200 blue, 0 red.")
 QVR_SLIDER(vr_player_saturation, "Player Effects Saturation", 0.f, 2.f, 0.05f, "%.2f", noExt, "How colourful they are: 1 as made, 0 white.")
 QVR_SLIDER(vr_gadget_screen_brightness, "Screen Brightness", 0.3f, 1.5f, 0.05f, "%.2f", ext(), nullptr)
 QVR_SLIDER(vr_gadget_screen_background, "Screen Background", 0.f, 4.f, 0.1f, "%.1f", ext(),

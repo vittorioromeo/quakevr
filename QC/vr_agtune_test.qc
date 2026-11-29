@@ -3,7 +3,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// vr_agtune_test.qc -- the armed humanoids' tuning of his voice notes 2026-11-01 (ROUND23.md, "Armed humanoid tuning
+// vr_agtune_test.qc -- the armed humanoids' tuning of his voice notes 2026-11-01 (archive/ROUND23.md, "Armed humanoid tuning
 // batch"). `vr_agtune_test 1` (Debug > Tests > Armed Humanoid Tuning), in vrtesthall, the player kept alive, each case
 // on its own end condition:
 //   fire    an AD Plasma Gun grunt hunting you: its shots no closer than your own interval (AD_PLASMAGUN_REFIRE); a

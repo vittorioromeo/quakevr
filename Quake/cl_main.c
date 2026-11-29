@@ -135,7 +135,7 @@ QVR: the models were reset (a game or campaign switch: COM_SwitchGameInternal, a
 disconnected): nothing of the client's points at them any more. Its state as at start-up, before any map: what a map's
 load does first (CL_ClearState), without freeing the memory (the hunk is the next map's to free). Frames run before the
 next map (the "Loading..." notice's, vr_loading.cpp; the menus) then see no world, as at start-up, not a world model
-whose slot was cleared (no nodes: "Mod_PointInLeaf: bad model"; ROUND22.md, "The Loading... crash, root cause").
+whose slot was cleared (no nodes: "Mod_PointInLeaf: bad model"; archive/ROUND22.md, "The Loading... crash, root cause").
 =====================
 */
 void CL_ForgetModels (void)
@@ -339,6 +339,7 @@ void CL_SignonReply (void)
 		CL_SeatName (CL_SeatIndex (), str, sizeof (str)); // QVR: (splitscreen: seat n's own)
 		MSG_WriteString (&cls.message, va("name \"%s\"\n", str));
 
+		VR_PlayerColourSignon (); // QVR: splitmenu2: the colours are the hue's (no setting of their own)
 		MSG_WriteByte (&cls.message, clc_stringcmd);
 		MSG_WriteString (&cls.message, va("color %i %i\n", ((int)cl_color.value)>>4, ((int)cl_color.value)&15));
 
@@ -888,7 +889,7 @@ void CL_RelinkEntities (void)
 		}
 	}
 
-	VR_ProfileBegin ("relink: held"); // QVR: profile (the relink's own parts: PERF_1102.md)
+	VR_ProfileBegin ("relink: held"); // QVR: profile (the relink's own parts: archive/PERF_1102.md)
 	VR_RelinkHeld (); // QVR: what the local player carries is drawn in the hands
 	VR_ProfileEnd ();
 	VR_ProfileBegin ("relink: ragdoll swap");

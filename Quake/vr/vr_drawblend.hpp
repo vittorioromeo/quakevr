@@ -1,5 +1,5 @@
 // vr_drawblend.hpp -- a gun drawn from a holster eases from its holstered pose into the hand, and one holstered eases
-// from the hand into the holster (vr_weapon_draw_blend, vr_weapon_holster_blend; ROUND21.md, "Holster draw blend").
+// from the hand into the holster (vr_weapon_draw_blend, vr_weapon_holster_blend; archive/ROUND21.md, "Holster draw blend").
 
 #pragma once
 

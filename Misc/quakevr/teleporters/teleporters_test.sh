@@ -1,5 +1,5 @@
 #!/bin/bash
-# teleporters_test.sh <agent> [walk|throw|chase|views|all]: headless checks of vrteleporters (ROUND21.md, "Teleporter test map")
+# teleporters_test.sh <agent> [walk|throw|chase|views|all]: headless checks of vrteleporters (archive/ROUND21.md, "Teleporter test map")
 # with the agent kit (C:/OHWorkspace/qvr-kit). One game run per line printed (chase and throw) or per section (walk, views).
 #   walk   the player walks into each gate from 64 units out (both sides), the high sill also with a jump: the
 #          engine's crossings (developer 1: "VR portal: carried edict 1 through side N") and where he ends up

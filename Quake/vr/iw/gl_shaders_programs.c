@@ -31,7 +31,7 @@ GL_WorldUnlitDecalRetroProgram -- QVR
 qworld (the shader review's finding 1): the unlit world's solid program (glprogs.world_unlit: no lights' loop, the
 dynamic lights from vr_gl_world_dlmap's texture) with the decals' retro textures' code. Without it the first retro
 blood mark sent the whole solid world to GL_WorldDecalRetroProgram's lit program, the lights' loop compiled in and run
-per pixel (the form the unlit world exists to avoid: QUEST_PLAN.md 6z), in every fight. Made with the decals' others
+per pixel (the form the unlit world exists to avoid: QUEST_OPTIMISATIONS.md 6z), in every fight. Made with the decals' others
 (R_PrewarmDecalPrograms); 0 where the unlit forms are not made (the PC).
 =============
 */
@@ -79,7 +79,7 @@ GLuint GL_AliasProgram (int oit, int mode, int alphatest, int poseverttype)
 }
 
 // The opaque models' forms are the ES profile's: without discard (vr_gl_alias_opaque: a tiler's early depth rejection;
-// QUEST_PLAN.md 6p), and with the lite world's model bits, without the per-model features a batch leaves off (plain,
+// QUEST_OPTIMISATIONS.md 6p), and with the lite world's model bits, without the per-model features a batch leaves off (plain,
 // vr_gl_alias_plain, 6r), keeping the wounds and dents (gore, vr_gl_alias_gore, 6zd) or the skin tone too (skin,
 // vr_gl_alias_skin, 6ze).
 qboolean GL_AliasFormAvailable (int form)

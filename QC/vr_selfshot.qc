@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// VR: shooting yourself (vr_selfshot, vr_selfshot_damage; ROUND24.md, "Shooting yourself").
+// VR: shooting yourself (vr_selfshot, vr_selfshot_damage; archive/ROUND24.md, "Shooting yourself").
 //
 // In a headset, a hand's shots and missiles meet the shooter's own body as it is drawn: the torso, the legs, each
 // forearm and hand (the engine's vr_selfshot.cpp: the capsules your wounds are painted by), and the head (round your

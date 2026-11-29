@@ -1,4 +1,4 @@
-// vr_decap.qc -- decapitation (docs/vr-port/ROUND21.md, "Decapitation"; the engine's vr_box3d.cpp, "Decapitation").
+// vr_decap.qc -- decapitation (docs/vr-port/archive/ROUND21.md, "Decapitation"; the engine's vr_box3d.cpp, "Decapitation").
 //
 // A killing blow at a live monster's head (positional damage's head zone: PositionalHead) by a bladed slash cuts its
 // head off: a sword's or an axe's blade (not its hilt, handle or pommel) swung across its line (vr_decap_slash_angle: a blade
@@ -16,7 +16,7 @@
 // (VR_Decap_HeadModel) are beheaded; the rest die as before. Ragdolls off: nothing.
 
 // Where the blade proper (what beheads and cuts limbs) starts: the drawn shape's Blade Start, VR_Blade_From
-// (vr_melee_params.qc; docs/vr-port/BLADES.md). No start of decap's own (ROUND25.md "axelag", "bladeone").
+// (vr_melee_params.qc; docs/vr-port/BLADES.md). No start of decap's own (archive/ROUND25.md "axelag", "bladeone").
 float VR_DECAP_DIED_LATE = 0.3;    // s: a thrown axe's blade going in this soon after its hit box killed the monster still beheads it
 float VR_DECAP_SPURT_TICK = 0.05;  // s between the fountain's spurts
 float VR_DECAP_BEAT = 2.2;         // Hz: its pulses
@@ -334,7 +334,7 @@ float(float xHand, vector xAt, float xLive) VR_Decap_Slash =
 // ----------------------------------------------------------------------------
 float(float xSpeed) VR_Gib_StrikeDamage;
 
-// Blunt melee head pops (ROUND21.md, "Blunt melee head pops"; the author: a punch, the crowbar or a gun's butt should
+// Blunt melee head pops (archive/ROUND21.md, "Blunt melee head pops"; the author: a punch, the crowbar or a gun's butt should
 // very rarely pop a head, Mjolnir very often). A blunt blow's headshot kill (a fist, a gun's butt or barrel, the
 // crowbar, a club, a pommel or handle end, Mjolnir's head) pops the head by chance: its weapon's scale
 // (vr_decap_pop_fist_scale, _gun_, _crowbar_, _pommel_, _club_, _mjolnir_) times the blow's hardness to the power
@@ -401,7 +401,7 @@ float(float xClass, float xSpeed, float xDamage) VR_Decap_BluntChance =
 };
 
 // Whether `by` (the blow's or the shot's) has Quad Damage and so pops every head it kills with a headshot
-// (vr_decap_pop_quad): no chance, no range, no blast's head share (ROUND21.md, "Quad Damage always pops").
+// (vr_decap_pop_quad): no chance, no range, no blast's head share (archive/ROUND21.md, "Quad Damage always pops").
 float(entity by) VR_Decap_QuadPops =
 {
     return cvar_hget(cvarh_vr_decap_pop_quad) && (by.flags & FL_CLIENT) && by.super_damage_finished > time;
@@ -670,7 +670,7 @@ entity(entity c, string m, vector xAt, vector xAng, vector xVel, vector xSpin) V
     return h;
 };
 
-// Gore sounds (the engine's vr_goresound.cpp; ROUND22.md, "Gore sounds"): a stump's spurt with each pulse, the cut's
+// Gore sounds (the engine's vr_goresound.cpp; archive/ROUND22.md, "Gore sounds"): a stump's spurt with each pulse, the cut's
 // tear, a choke instead of the cry.
 .float vr_goresnd_beat; // a fountain's next pulse to sound (s of its age)
 
@@ -1032,7 +1032,7 @@ float(entity m, entity xAxe) VR_Decap_HeadThrown =
 };
 
 // ----------------------------------------------------------------------------
-// Head pops (ROUND21.md, "Head pops"): the player's shotgun or super shotgun blast, or lightning gun bolt, that kills a
+// Head pops (archive/ROUND21.md, "Head pops"): the player's shotgun or super shotgun blast, or lightning gun bolt, that kills a
 // monster that can be beheaded with a headshot pops its head: no death animation and no gibbing (an overkill too), its
 // ragdoll headless at once as a beheading's (VR_Decap_Cut, the stump's wounds and fountain), but no head flies: the head
 // bursts where it was as its head gib destroyed would (VR_Decap_PopEffects). vr_decap_shotgun, vr_decap_super_shotgun,
@@ -1135,7 +1135,7 @@ float(entity targ, vector xAt, vector xDir, float xDamage) VR_Decap_HeadBoltArm 
 };
 
 // ----------------------------------------------------------------------------
-// Head pop chance (ROUND21.md, "Head pop chance"; the author: they happened far too often). A shotgun's or super
+// Head pop chance (archive/ROUND21.md, "Head pop chance"; the author: they happened far too often). A shotgun's or super
 // shotgun's headshot kill pops the head always within vr_decap_pop_always_range player lengths (VR_DECAP_PLAYER_LENGTH)
 // of the shooter, never at vr_decap_pop_never_range or farther, and between them by chance: the weapon's scale
 // (vr_decap_pop_ssg_scale, _sg_scale) times (1 - t)^its falloff (vr_decap_pop_ssg_falloff, _sg_falloff: the shotgun's

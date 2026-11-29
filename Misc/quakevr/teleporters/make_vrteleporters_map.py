@@ -1,4 +1,4 @@
-# make_vrteleporters_map.py [--compile | --tests]: writes quakevr/maps/vrteleporters.map, the teleporter test map (ROUND21.md,
+# make_vrteleporters_map.py [--compile | --tests]: writes quakevr/maps/vrteleporters.map, the teleporter test map (archive/ROUND21.md,
 # "Teleporter test map"), and with --compile builds it as MAPPING.md's "Full" profile does, without -dirt (even, bright
 # light to debug by): qbsp, vis, light (C:\OHWorkspace\ericw-tools-2.0.0-alpha11-win64) into quakevr/maps (.bsp, .lit, .lux).
 # --tests prints where to stand at each gate (teleporters_test.sh) and writes nothing.
@@ -255,7 +255,7 @@ hub.door("s", -48, 48); corridors[7].door("n", -48, 48); corridors[7].door("s", 
 
 # Flush galleries: FA's north wall <-> FB's south wall, the gates at the same x.
 # The large pair's sheets are 48 deep (the rest 8, as id's): a prop's box stops against the wall behind a sheet
-# shallower than its half-width before its middle reaches the gate (ROUND21.md, "Teleporter test map").
+# shallower than its half-width before its middle reaches the gate (archive/ROUND21.md, "Teleporter test map").
 FLUSH = [("crate", -448, 48, 48, 8), ("player", -256, 64, 96, 8), ("large", 0, 128, 160, 48), ("wide", 352, 256, 128, 8)]
 for kind, x, w, h, dp in FLUSH:
     deep = f", {dp} deep" if dp > TELE_DEPTH else ""
@@ -313,7 +313,7 @@ ent("func_worldtext_banner", origin=f"{mid[0] + 3} {mid[1] + 3} {DZ + 20}", angl
     worldtext_scale="0.4", worldtext="45-DEGREE WALL\nout of the next room's south wall")
 TESTS.append(("turn45", lambda back=64: f"{mid[0] + round(back / 1.4142)} {mid[1] + round(back / 1.4142)} 24 0 225 0", us.stand))
 
-# Narrow exits of a gate turned 45 degrees (ROUND24.md, "A turned teleporter's exit"; turned_exit_test.sh): room D (west
+# Narrow exits of a gate turned 45 degrees (archive/ROUND24.md, "A turned teleporter's exit"; turned_exit_test.sh): room D (west
 # of T, by a corridor from T's west wall), two gates in its west wall (yaw 180), each leading out at yaw 45 into a
 # free-standing corridor along (1, 1): its walls are x - y = K +- HALF. The player's 16-unit box carried through is 16 wide
 # turned with the gate (32 across the corridor if its turned bound is used), and 22.6 across it once he is there, axial.
@@ -384,7 +384,7 @@ ent("item_cells", origin="160 -200 0")
 ent("item_shells", origin="200 -200 0")
 ent("item_rockets", origin="-200 -200 0")
 
-# Crouching (ROUND21.md, "Crouching: a smaller box"): east of the hub, a room to try crouching in real life without
+# Crouching (archive/ROUND21.md, "Crouching: a smaller box"): east of the hub, a room to try crouching in real life without
 # teleporting: a low tunnel (40 high) and a gap (48 high) through a wall, cover walls (32 high: waist-high; 48: chest-high)
 # with a panel spawning monsters beyond them, and a small teleporter pair (48x48) that only a crouched player fits
 # through.
@@ -392,7 +392,7 @@ CR = Room("cr", 384, -384, 1152, 192, z1=192)
 c_hub_cr = Room("c_hub_cr", 272, -224, 368, -144, z1=160)
 hub.door("e", -224, -144); c_hub_cr.door("w", -224, -144); c_hub_cr.door("e", -224, -144); CR.door("w", -224, -144)
 # The wall across the south half (x 560..688, y -384..-64): the tunnel at y -352..-288, the gap at y -224..-160, the
-# vent at y -144..-80 (20 high: lying down's 16 box passes, the lowest crouched 24 doesn't; ROUND24.md, "A lower box for
+# vent at y -144..-80 (20 high: lying down's 16 box passes, the lowest crouched 24 doesn't; archive/ROUND24.md, "A lower box for
 # lying down"; prone_test.py).
 for y0, y1, z0 in ((-384, -352, 0), (-352, -288, 40), (-288, -224, 0), (-224, -160, 48), (-160, -144, 0),
                    (-144, -80, 20), (-80, -64, 0)):

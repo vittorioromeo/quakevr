@@ -46,7 +46,7 @@ namespace
 
 using weapons::Key;
 
-// What a weapon's shots look like (the brief's table, ROUND23.md "Punchier gunfire").
+// What a weapon's shots look like (the brief's table, archive/ROUND23.md "Punchier gunfire").
 enum class Kind : int
 {
     None,
@@ -856,7 +856,7 @@ Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool po
     return c;
 }
 
-// Barrel heat (ROUND23.md, "Barrel heat settings"): 0 cold .. 1 full. A shot adds its share of Heat-Up Time's
+// Barrel heat (archive/ROUND23.md, "Barrel heat settings"): 0 cold .. 1 full. A shot adds its share of Heat-Up Time's
 // sustained fire (the gun's interval over it, at most kHeatShotMax: a slow gun takes a few shots), times the weapon's
 // Barrel Heat (0: never); after a shot's interval and a half without one it cools linearly, full to cold over Cool-Down
 // Time times the weapon's Barrel Cool-Down. Over kHeatGlowFrom it glows, over kHeatWispsFrom it smokes.

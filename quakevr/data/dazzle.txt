@@ -5,30 +5,72 @@
 // hand (the shielding hand moved: forward, left, up in its body, units), hand_turn (the shielding hand turned, pitch
 // yaw roll degrees: one weapon its bare hand at the wrist, two the left weapon in that hand), elbow (added to its
 // elbow's way '0.3 1 -0.45'), twist (degrees: the elbow turned about the shoulder-to-hand line), gun (the gun hand
-// moved away while it shields: forward, left, up), gun_turn (the gun hand turned about its grip, pitch yaw roll).
+// moved away while it shields: forward, left, up), gun_turn (the gun hand turned about its grip, pitch yaw roll),
+// stretch (the dazzle's own IK stretch, 0 .. 0.5: added to its kind's IK stretch while it shields).
+// single_melee, dual_melee: the set used while its right hand holds a melee weapon (none: the ranged set).
 grunt single hand -1.5358 -3.7279 0.901
-grunt single elbow 0 0 0.849365
+grunt single elbow 0 0 0.476048
 grunt single gun 1.00386 8.01585 0
 grunt single gun_turn -0 0 27.7712
-grunt dual hand -2.0628 -5.1597 -0.5564
-grunt dual hand_turn 58.4735 36.872 129.684
+grunt dual hand -2.72472 -5.67101 2.17696
+grunt dual hand_turn 39.7463 -10.5524 106.328
 grunt dual elbow 0.183358 0.123394 0.306503
 grunt dual gun 0 3.19728 0
 grunt dual gun_turn -0 0 21.3203
-enforcer single hand -1.5621 -3.5511 -1.5898
-enforcer single hand_turn -45.6792 27.7911 -22.5945
-enforcer single elbow -0.388994 -0.415464 0.431692
+grunt single_melee hand -1.5358 -3.7279 0.901
+grunt single_melee hand_turn -0 0 2.8294
+grunt single_melee elbow 0 0 0.537338
+grunt single_melee gun 4.50647 2.85352 0
+grunt single_melee gun_turn -0 0 27.7712
+grunt dual_melee hand -2.26082 -7.25736 2.17348
+grunt dual_melee hand_turn 71.7055 91.7685 -171.046
+grunt dual_melee elbow 0.29624 0.0891338 0.341417
+grunt dual_melee gun 0 3.19728 0
+grunt dual_melee gun_turn -0 0 21.3203
+grunt dual_melee stretch 0.25
+enforcer single hand 6.38086 -7.60263 -1.5272
+enforcer single hand_turn -51.7546 -3.16712 17.8135
+enforcer single elbow -0.388994 -0.482825 0.190736
 enforcer single gun 0.299138 6.15932 -3.29015
 enforcer single gun_turn -0 67.5647 5.68698
-enforcer dual hand 4.3948 -5.7534 -1.3276
-enforcer dual hand_turn 56.0361 16.03 129.148
-knight single hand 0.5292 -4.5965 -1.9531
+enforcer single stretch 0.5
+enforcer dual hand 3.35492 -7.88112 1.94594
+enforcer dual hand_turn 52.5103 -10.0947 107.717
+enforcer dual elbow -0.0556594 0.0383971 0.254899
+enforcer dual_melee hand 4.16809 -6.16399 -0.42119
+enforcer dual_melee hand_turn 56.0361 16.03 129.148
+enforcer dual_melee elbow 0 0 0.0829295
+enforcer dual_melee stretch 0.5
+knight single hand -1.7073 -4.5965 -1.9531
 knight single elbow -0.301762 -0.0295805 0.533377
-knight dual hand -1.219 -4.6517 -1.1777
-knight dual hand_turn 61.8259 38.1473 152.237
-knight dual elbow 0.317969 -0.120188 -0.341672
-deathknight single hand 4.6949 -4.1001 2.3532
-deathknight single elbow 0 0 0.546023
-deathknight dual hand 1.485 -4.2173 0.6698
-deathknight dual hand_turn 84.2949 58.1446 160.919
-deathknight dual elbow 0 0 0.618217
+knight single gun -5.75682 15.2376 -2.25578
+knight single gun_turn -25.7218 87.7749 -10.6434
+knight single stretch 0.16
+knight dual hand -2.73195 -6.41343 2.25134
+knight dual hand_turn 75.9937 -17.9661 69.9699
+knight dual elbow 0.295902 -0.112789 -0.258045
+knight dual gun -0.757542 6.9826 3.54652
+knight dual gun_turn -0 26.1416 0
+knight single_melee hand -0.957376 -6.02865 -1.9531
+knight single_melee elbow -0.301762 -0.0295805 0.533377
+knight single_melee gun 6.49081 -0.586783 -0.907892
+knight single_melee gun_turn 6.91118 12.632 -28.2323
+knight single_melee stretch 0.15
+knight dual_melee hand -1.22862 -8.11559 2.98423
+knight dual_melee hand_turn 73.6198 -164.649 -77.81
+knight dual_melee elbow 0.295902 -0.112789 -0.258045
+knight dual_melee gun -0.757542 6.9826 3.54652
+knight dual_melee gun_turn -0 26.1416 0
+deathknight single hand 6.0801 -9.96258 1.47667
+deathknight single elbow 1.05612 0 0.545717
+deathknight single gun 10.438 11.5571 18.4437
+deathknight single gun_turn -36.9482 36.3584 -40.6477
+deathknight single stretch 0.5
+deathknight dual hand 5.82442 -10.3721 2.95969
+deathknight dual hand_turn 60.0264 -14.4831 97.0354
+deathknight dual elbow -0.0282157 -0.0226956 0.933149
+deathknight dual stretch 0.5
+deathknight single_melee hand 4.6949 -6.99814 2.3532
+deathknight single_melee elbow 0 0 0.546023
+deathknight single_melee gun 0.421709 -8.90451 -40.453
+deathknight single_melee stretch 0.5

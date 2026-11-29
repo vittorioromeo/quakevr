@@ -20,6 +20,8 @@ constexpr float sweepGirthShare = 0.15f; // a weapon's girth counted at most thi
 constexpr float sweepHandShare = 0.12f; // the weapon's length its hand holds either side of its grip, as share (the grunt's: 2.4)
 constexpr int sweepStaleFrames = 40;    // frames after a new subject before its drawn arms count (the last one's age out: 36)
 constexpr int sweepRestlessFrames = 360; // frames after which a pose that never stands still is measured as it is
+constexpr float sweepAimMost = 5.f;     // degrees a gun's drawn line may point off its target while it shields (dazzle6)
+constexpr float sweepNudgeUp = 3.f;     // `nudge <class>`: that gun class's gun hand moved up this much (the isolation check)
 
 struct SweepItem
 {
@@ -47,8 +49,13 @@ struct Sweep
     bool zero{false};
     float stretch{-1.f}; // (`stretch X`: every set's dazzle stretch X for the run; the file read back after)
     bool shots{false};
+    bool clipShots{false}; // (`clips`: a screenshot of each weapon in its head less the client's head clearance, dazzle5)
+    bool clipped{false};   // (sweepMeasure's: this one was)
     int onlyKind{-1};
     int onlySet{-1};             // (`set S`: that set only)
+    int nudge{-1};               // (`nudge <class>`: that gun class's gun hand up sweepNudgeUp in every kind; dazzle6)
+    float worstAim{0.f};         // (the worst gun's aim error, degrees: the verdict's line)
+    char worstAimName[96]{};
     int most{sweepItemsMost};    // (`most N`: the first N weapons of each kind and set)
     SweepItem items[sweepItemsMost];
     int count{0};
@@ -208,6 +215,7 @@ void sweepVerdict()
         (void)dazzledata::load();
     }
     closeWindow();
+    Con_Printf("dazzle6 aim worst: %.2f deg (%s)\n", static_cast<double>(sweep.worstAim), sweep.worstAimName[0] ? sweep.worstAimName : "none");
     sweep.tally.verdict(sweepName);
 }
 
@@ -243,8 +251,12 @@ void sweepMeasure(const Pose& p)
         return;
     }
     const glm::vec3 org{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-    const glm::vec3 F = sweepBody((el + hd) * 0.5f, org, p.yaw);
-    const glm::vec3 H = sweepBody(hd, org, p.yaw);
+    // (the shield's pose: its grip point less the client's head clearance, which turns that hand about its wrist (dazzle5:
+    // its elbow and wrist stay, "dazzle5 arm"); as drawn otherwise)
+    glm::vec3 hp = hd;
+    (void)hitreact::clearedGrip(win.subject, 1, hp);
+    const glm::vec3 F = sweepBody((el + hp) * 0.5f, org, p.yaw);
+    const glm::vec3 H = sweepBody(hp, org, p.yaw);
     const float miss = glm::distance(p.at[TargetHand], hd);
     const float armDrawn = glm::distance(sh, el) + glm::distance(el, hd);
     const float headR = sweepHeadShare * armDrawn;
@@ -260,6 +272,16 @@ void sweepMeasure(const Pose& p)
     {
         clear = za::min(clear, c - headR);
     }
+    // (dazzle5: the weapons' drawn surfaces, the client's own measure of its head clearance, checked when it has one; the
+    // line above printed beside it)
+    const float lineClear = clear;
+    float meshClear = 0.f, meshRaw = 0.f;
+    const bool mesh = hitreact::shieldHeadClear(win.subject, meshClear, meshRaw);
+    if(mesh)
+    {
+        clear = meshClear;
+    }
+    sweep.clipped = (mesh && meshRaw < 0.f) || lineClear < 0.f;
     float by = 1.f;
     (void)hitreact::poseStretch(win.subject, by);
     if(it.probe != 0)
@@ -292,6 +314,42 @@ void sweepMeasure(const Pose& p)
     {
         sweep.rangedH = H;
         sweep.haveRanged = true;
+    }
+    {
+        // (dazzle6: the gun hand's weapon aimed at its target while it shields: the angle between its drawn line and its
+        // muzzle's line to the point the server aims it at, VR_AGP_ArmsGun's: from its gun along its aim, 200 units (no
+        // enemy). Guns only, aiming (vr_dazzlestudio_aim). And the gun hand as drawn, its body's space: the isolation
+        // check compares these lines between a run and a `nudge` run)
+        edict_t* prop = PROG_TO_EDICT(progs::fieldInt(e, progs::fields().vr_ag_prop));
+        const int klass = classNow();
+        const int gc = dazzledata::gunClassOf(klass);
+        glm::vec3 gAt{0.f}, gFw{0.f}, gUp{0.f};
+        const glm::vec3 aim = progs::fieldVec(e, progs::fields().vr_ag_aim);
+        if(prop && prop != qcvm->edicts && hitreact::drawnWeapon(NUM_FOR_EDICT(prop), gAt, gFw, gUp))
+        {
+            const glm::vec3 G = sweepBody(gAt, org, p.yaw);
+            const glm::vec3 Gf = sweepBody(org + glm::normalize(gFw), org, p.yaw);
+            float err = -1.f;
+            if(agpose::isGunClass(klass) && glm::length(aim) > 0.5f)
+            {
+                const glm::vec3 po{prop->v.origin[0], prop->v.origin[1], prop->v.origin[2]};
+                const glm::vec3 T = po + glm::normalize(aim) * 200.25f;
+                const glm::vec3 muz = progs::fieldVec(prop, progs::fields().vr_agp_muz);
+                const glm::vec3 f = glm::normalize(gFw), u = glm::normalize(gUp - f * glm::dot(gUp, f));
+                const glm::vec3 m = gAt + f * muz.x + glm::cross(u, f) * muz.y + u * muz.z;
+                err = glm::degrees(za::acos(za::clamp(glm::dot(f, glm::normalize(T - m)), -1.f, 1.f)));
+                if(err > sweep.worstAim)
+                {
+                    sweep.worstAim = err;
+                    q_strlcpy(sweep.worstAimName, label, sizeof(sweep.worstAimName));
+                }
+                t.check(err <= sweepAimMost, sweepName, va("%s: its gun aimed at its target, %.2f deg off (at most %.0f)", label,
+                    static_cast<double>(err), static_cast<double>(sweepAimMost)));
+            }
+            Con_Printf("dazzle6 gun: %s [%s] at %.2f %.2f %.2f fw %.3f %.3f %.3f aim %.2f\n", label, dazzledata::gunClassName(gc),
+                static_cast<double>(G.x), static_cast<double>(G.y), static_cast<double>(G.z), static_cast<double>(Gf.x),
+                static_cast<double>(Gf.y), static_cast<double>(Gf.z), static_cast<double>(err));
+        }
     }
     SweepGroup& g = sweep.group;
     if(!g.have)
@@ -327,6 +385,15 @@ void sweepMeasure(const Pose& p)
     Con_Printf("dazzle4 T %.1f %.1f %.1f miss %.2f reach %.1f arm %.1f st x%.2f clr %.2f\n", static_cast<double>(T.x),
         static_cast<double>(T.y), static_cast<double>(T.z), static_cast<double>(miss), static_cast<double>(glm::distance(sh, p.at[TargetHand])),
         static_cast<double>(armL), static_cast<double>(by), clear > 1e8f ? 99.0 : static_cast<double>(clear));
+    if(glm::vec3 wr; hitreact::drawnWrist(win.subject, 1, wr))
+    {
+        // (the shielding forearm itself, elbow to wrist: the head clearance turns the hand about the wrist)
+        const glm::vec3 E = sweepBody(el, org, p.yaw), W = sweepBody(wr, org, p.yaw);
+        Con_Printf("dazzle5 arm: E %.2f %.2f %.2f W %.2f %.2f %.2f\n", static_cast<double>(E.x), static_cast<double>(E.y),
+            static_cast<double>(E.z), static_cast<double>(W.x), static_cast<double>(W.y), static_cast<double>(W.z));
+    }
+    Con_Printf("dazzle5 clear: mesh %.2f uncorrected %.2f line %.2f\n", mesh ? static_cast<double>(meshClear) : 99.0,
+        mesh ? static_cast<double>(meshRaw) : 99.0, lineClear > 1e8f ? 99.0 : static_cast<double>(lineClear));
     t.check(offF <= sweepSpotMost && offH <= sweepSpotMost, sweepName,
         va("%s: the forearm %.2f and the hand %.2f off its reference weapon's (at most %.1f)", label, static_cast<double>(offF),
             static_cast<double>(offH), static_cast<double>(sweepSpotMost)));
@@ -418,7 +485,7 @@ void sweepFrame()
     {
         sweep.group.shotClass[klass] = true;
     }
-    if(sweep.shots && firstOfClass && it.probe == 0)
+    if(((sweep.shots && firstOfClass) || (sweep.clipShots && sweep.clipped)) && it.probe == 0)
     {
         Con_Printf("dazzle4 shot %d: %s %s %s (%s)\n", sweep.shotsTaken, dazzledata::kindLabel(it.kind), it.set ? "dual" : "single",
             weaponName(win.weapons[0], it.code), agpose::classTitle(klass));
@@ -436,9 +503,21 @@ void startSweep()
     sweep.haveRanged = false;
     sweep.stretch = -1.f;
     sweep.shots = false;
+    sweep.clipShots = false;
+    sweep.clipped = false;
     sweep.onlyKind = -1;
     sweep.onlySet = -1;
+    sweep.nudge = -1;
     sweep.most = sweepItemsMost;
+    // (dazzle6: the subject's gun aimed at you, as a dazzled enemy firing; `noaim`: held at rest)
+    Cvar_SetValueQuick(&vr_dazzlestudio_aim, 1.f);
+    for(int i = 2; i < Cmd_Argc(); i++)
+    {
+        if(!ZA_STRCMP(Cmd_Argv(i), "noaim"))
+        {
+            Cvar_SetValueQuick(&vr_dazzlestudio_aim, 0.f);
+        }
+    }
     for(int i = 2; i < Cmd_Argc(); i++)
     {
         if(!ZA_STRCMP(Cmd_Argv(i), "set") && i + 1 < Cmd_Argc())
@@ -451,6 +530,7 @@ void startSweep()
         }
         sweep.zero = sweep.zero || !ZA_STRCMP(Cmd_Argv(i), "zero");
         sweep.shots = sweep.shots || !ZA_STRCMP(Cmd_Argv(i), "shots");
+        sweep.clipShots = sweep.clipShots || !ZA_STRCMP(Cmd_Argv(i), "clips");
         if(!ZA_STRCMP(Cmd_Argv(i), "kind") && i + 1 < Cmd_Argc())
         {
             sweep.onlyKind = atoi(Cmd_Argv(i + 1));
@@ -459,6 +539,24 @@ void startSweep()
         {
             sweep.stretch = za::clamp(static_cast<float>(Q_atof(Cmd_Argv(i + 1))), 0.f, Tweak::stretchMost);
         }
+        if(!ZA_STRCMP(Cmd_Argv(i), "nudge") && i + 1 < Cmd_Argc())
+        {
+            for(int c = 0; c < dazzledata::gunClassCount; c++)
+            {
+                sweep.nudge = !ZA_STRCMP(Cmd_Argv(i + 1), dazzledata::gunClassName(c)) ? c : sweep.nudge;
+            }
+        }
+    }
+    sweep.worstAim = 0.f;
+    sweep.worstAimName[0] = 0;
+    if(sweep.nudge >= 0)
+    {
+        for(int k = 0; k < dazzledata::kindCount; k++)
+        {
+            dazzledata::gunAt(k, sweep.nudge).off.z += sweepNudgeUp;
+        }
+        sweep.dirty = true; // (the file read back after)
+        Con_Printf("dazzle6: the %s class's gun hand nudged up %.1f\n", dazzledata::gunClassName(sweep.nudge), static_cast<double>(sweepNudgeUp));
     }
     q_strlcpy(sweep.fileWas, vr_dazzle_file.string, sizeof(sweep.fileWas));
     if(sweep.zero)

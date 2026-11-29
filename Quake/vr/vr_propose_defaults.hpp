@@ -1,4 +1,4 @@
-// vr_propose_defaults.hpp -- Save My Settings as Defaults (ROUND22.md, "Proposing his settings as defaults"): every
+// vr_propose_defaults.hpp -- Save My Settings as Defaults (archive/ROUND22.md, "Proposing his settings as defaults"): every
 // setting changed from its shipped default (its cvar's default, vr_defaults.cfg's vr_default included) written to a
 // proposal file for the coordinator, quakevr/proposed_defaults/<date>_<time>.cfg: one line a setting,
 //   name "value" // default "old", <menu path, or not in the menus>, archived|not archived[, personal?|debug?]

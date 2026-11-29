@@ -52,7 +52,7 @@ static gldeferred_t gl_deferred[256];
 static int gl_num_deferred;
 static qboolean gl_shaders_deferred;
 
-// QVR: the program cache (vr/vr_diskcache.cpp VR_ProgCache*, vr_program_cache; QUEST_PLAN.md, C4d): a program's binary
+// QVR: the program cache (vr/vr_diskcache.cpp VR_ProgCache*, vr_program_cache; QUEST_OPTIMISATIONS.md, C4d): a program's binary
 // from the driver kept, given back the next start instead of compiling and linking its shaders.
 static qboolean gl_progcache_on; // decided at GL_CreateShaders
 static unsigned long long gl_progcache_key; // the program being linked's key (0: none, not kept)

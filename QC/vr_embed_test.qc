@@ -5,7 +5,7 @@ float vr_eh_spurts;
 float vr_eh_bloods;
 float vr_eh_travel; // units of pull so far
 float vr_eh_keep_speed, vr_eh_keep_angle; // test 7: vr_embed_stab_speed and _angle as they were (set for its cases 0 and 1)
-// vr_embed_test.qc -- Embedded blades, stage 1 (ROUND23.md, "Embedded blades"; vr_axestick.qc, vr_axestick.cpp).
+// vr_embed_test.qc -- Embedded blades, stage 1 (archive/ROUND23.md, "Embedded blades"; vr_axestick.qc, vr_axestick.cpp).
 // `vr_embed_test 1` (Debug > Tests > Embedded Blades; god, notarget, map vrtesthall, on your feet in the open): a thrown
 // sword point first, flat and by the hilt at a wall; its sag; at a live body, and it bleeds; the body dying with it in; a
 // corpse (and tugging it out), a knocked down body, an active ragdoll; a gib, a cut limb, a cut head letting it go; a plate

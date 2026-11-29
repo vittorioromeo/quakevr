@@ -615,7 +615,7 @@ void recordDrawnWeapon(const hands::State& s, int hand)
 }
 
 // The reverse grip (his request 2026-11-13: "daggers and swords can be held 'upside down' easily, while maintaining a nice hand
-// pose"; ROUND25.md "revgrip"). One extra turn between the hand and the weapon's angle offsets, so everything that goes by the
+// pose"; archive/ROUND25.md "revgrip"). One extra turn between the hand and the weapon's angle offsets, so everything that goes by the
 // weapon as drawn (its muzzle and blade line for the stabs and swings, its Box3D body, the hotspots, an embedded blade's
 // handle hold through handTurnOfWeapon) follows it. The half turn is about the palm's normal (the hand's left) made square to
 // the handle (the weapon's forward as its angle offsets lay it): the handle stays on its line through the hand's point, the

@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_agarmor_test.qc -- armour for armed humanoids' test (vr_agarmor.qc; Debug > Tests; ROUND23.md, "Armour for armed
+// vr_agarmor_test.qc -- armour for armed humanoids' test (vr_agarmor.qc; Debug > Tests; archive/ROUND23.md, "Armour for armed
 // humanoids, P1"). `vr_agarmor_test 1`: two armed grunts ahead of the player (one armoured, one not) hit through T_Damage
 // at their plates' places: the absorb math by both rules, a headshot with and without the helmet (and its pop), a
 // break (the bit off, the debris a prop you can't force-grab, gone after its fade), a shotgun's pellets over two
@@ -164,7 +164,7 @@ void() VR_ART_Run =
     vector pc = limbpiece(a, 0, 10);
     vector ph = limbpiece(a, 1, 10);
     // (the pauldron at its outer face's middle: its model's origin (10) is off the plate, and with the plates posed as
-    // drawn (ROUND23.md, "Armour: the plate a shot meets") the bracer's plate was nearer there)
+    // drawn (archive/ROUND23.md, "Armour: the plate a shot meets") the bracer's plate was nearer there)
     vector pp = limbpiece(a, 2, 14);
     float c0 = ragdollbone(a, pc, QVR_ARMOR_PIECE_AT);
     float c1 = ragdollbone(a, ph, QVR_ARMOR_PIECE_AT);

@@ -1,5 +1,5 @@
 // vr_ragimpact.qc -- impacts and manhandling (Combat > Knockdowns, "Impacts"; Combat > Holding Enemies, "Manhandle";
-// ROUND22.md, "Impacts and manhandling"). The author, 2026-10-14: slamming or throwing a lifted living enemy from height
+// archive/ROUND22.md, "Impacts and manhandling"). The author, 2026-10-14: slamming or throwing a lifted living enemy from height
 // should hurt it meaningfully; landing on one from a height crushes the part under you; a held head smashed into a wall
 // kills, and heads and limbs struck again and again pop.
 //

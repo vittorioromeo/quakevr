@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_projhit_test.qc -- every projectile's one path (weapons.qc "Projectile hits", VR_Proj_Begin; ROUND22.md,
+// vr_projhit_test.qc -- every projectile's one path (weapons.qc "Projectile hits", VR_Proj_Begin; archive/ROUND22.md,
 // "Projectiles: one path"): a projectile of each kind fired at a body, whatever its game.
 //
 // `vr_ad_test 130` (an AD-mounted game: -game ad; a quiet map, ad_dm1), scratch1 the kind (VR_Test_Fire's: 0 a rocket,

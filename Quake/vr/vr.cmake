@@ -312,7 +312,7 @@ target_link_libraries(ironwail PRIVATE qvr_zancle)
 
 # mimalloc (external/mimalloc/README.md): the process's C heap, malloc/free and new/delete (vr_crtheap.c; new/delete
 # call malloc/free, vr_alloccount.cpp). One C file, src/static.c, includes the others: its own target, qvr_mimalloc, so
-# a change to ironwail's settings leaves it alone (docs/vr-port/ROUND22.md, "Build speed, round 3"), with the settings
+# a change to ironwail's settings leaves it alone (docs/vr-port/archive/ROUND22.md, "Build speed, round 3"), with the settings
 # it had as one of ironwail's files (the configuration's NDEBUG/DEBUG, _WIN32 on Windows). An OBJECT library: its object
 # is linked into the executable itself, not taken from an archive (its definitions must win over the C library's).
 # Windows (clang-cl, the DLL C runtime): vr_crtheap.c defines malloc and the rest and their import pointers (__imp_*), on

@@ -262,7 +262,7 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
     return (s && s->frame == host_framecount) ? s : nullptr;
 }
 
-// A strike's body (QC vr_armedgrunt_pose.qc VR_AGP_TorsoNow; ROUND22.md, "Armed monsters: the body in their strikes"):
+// A strike's body (QC vr_armedgrunt_pose.qc VR_AGP_TorsoNow; archive/ROUND22.md, "Armed monsters: the body in their strikes"):
 // its chest turned about its waist (its joint with the pelvis) by s.torso (yaw about z, pitch about y, roll about x: as
 // QC turned the hands' targets and the weapons), its pelvis by vr_agrunt_strike_hips of the yaw (the legs left planted),
 // its head turned back by vr_agrunt_strike_head (its eyes kept on its target), every other bone on the chest (the arms)

@@ -1,4 +1,4 @@
-// vr_skewer.qc -- Skewering gibs (vr_embed; ROUND23.md, "Skewering gibs"; Combat > Embedded Blades).
+// vr_skewer.qc -- Skewering gibs (vr_embed; archive/ROUND23.md, "Skewering gibs"; Combat > Embedded Blades).
 //
 // A stab (VR_Embed_StabWhy, tip first) by a pointed blade in the hand on a loose gib, severed head or limb whose model its line truly
 // goes through (VR_Skewer_Through: the sweep's wider reach only finds it): it takes no blow and goes on the blade, centred on its line,

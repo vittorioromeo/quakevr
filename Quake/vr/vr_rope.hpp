@@ -1,4 +1,4 @@
-// vr_rope.hpp -- the grappling hook's rope drawn (docs/vr-port/ROUND21.md, "Grapple: unreel; rope drawn in one piece").
+// vr_rope.hpp -- the grappling hook's rope drawn (docs/vr-port/archive/ROUND21.md, "Grapple: unreel; rope drawn in one piece").
 //
 // The rope is Rogue's chain beam (progs/beam.mdl's links, a quarter size), from the gun to the hook. Taut, a straight
 // line; slack (vr_grapple_sag), it hangs: with the physical rope (vr_grapple_rope_sim) as a chain of points pinned at

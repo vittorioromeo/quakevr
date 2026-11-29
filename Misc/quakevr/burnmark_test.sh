@@ -1,5 +1,5 @@
 #!/bin/bash
-# burnmark_test.sh <agent> [outdir] -- lightning's burns on a wall are SEEN and last (docs/vr-port/ROUND24.md, "Lightning burn
+# burnmark_test.sh <agent> [outdir] -- lightning's burns on a wall are SEEN and last (docs/vr-port/archive/ROUND24.md, "Lightning burn
 # marks"). A thunderbolt by the trigger and a shambler's bolts (QC/vr_burnmark_test.qc), flat-screen and in the mock headset,
 # on vrtesthall's south wall: a picture of the wall before, one after the bolts have gone and their light with them, and
 # one after a save and a load. PASS: at least MIN_DARK pixels went darker, and after the load too (burnmark_diff.py).

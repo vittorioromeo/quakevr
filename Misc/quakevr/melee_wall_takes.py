@@ -1,4 +1,4 @@
-"""The author's melee takes swung into a wall: how many blows each swing lands on it (ROUND22.md "One wall blow a swing").
+"""The author's melee takes swung into a wall: how many blows each swing lands on it (archive/ROUND22.md "One wall blow a swing").
 
     python melee_wall_takes.py gen <takes folder> <list out> [--sets axe,crowbar,shotgun,sword,fists] [--per N]
     python melee_wall_takes.py report <run log> [<another run's log, compared>]

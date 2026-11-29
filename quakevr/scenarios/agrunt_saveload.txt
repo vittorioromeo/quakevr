@@ -1,7 +1,7 @@
 # agrunt_saveload: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". His notes of 2026-11-23
 # (23:03:39, 23:34:15, 23:36:33): in ad_crucial, after a load or a scene's fresh map, armed humanoids' arms stuck in one
 # pose, their weapons moving (or floating ahead of them) without them. ad_crucial has ~100 armed humanoids; the client
-# had 64 arm pose slots and the first 64 in the server's order kept them (ROUND25.md, "animfix1123"). Where his note
+# had 64 arm pose slots and the first 64 in the server's order kept them (archive/ROUND25.md, "animfix1123"). Where his note
 # was made. Needs Arcane Dimensions mounted (Play > Official Campaigns > Arcane Dimensions, or -game ad).
 title ad_crucial after a save and load: every armed humanoid's arms on its weapons
 map ad_crucial

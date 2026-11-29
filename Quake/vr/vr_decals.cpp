@@ -1731,7 +1731,7 @@ int flameHitNext = 0;
     return n;
 }
 
-// Lightning striking a surface: a lasting burn, as the flamethrowers' (a ragged patch baked at once: ROUND24.md, "Lightning burn
+// Lightning striking a surface: a lasting burn, as the flamethrowers' (a ragged patch baked at once: archive/ROUND24.md, "Lightning burn
 // marks"). A bolt held on a spot marks vr_lightning_burn_stack times there and no more, one every vr_lightning_burn_gap s at
 // most, so a held beam doesn't fill the permanent layer. None in a liquid (under water), none on the sky.
 double nextBurn = 0.0;
@@ -1825,7 +1825,7 @@ void fromEffect(const glm::vec3& org, const glm::vec3& dir, particles::Preset pr
             break;
         case Preset::AdFlame: // a flamethrower's flame licking a wall or floor: now and then a scorch (vr_adgun_fx_scorch)
         {
-            // Cheap (ROUND22.md, "Cheap scorch marks"): with the permanent layer, baked into it at once, never live
+            // Cheap (archive/ROUND22.md, "Cheap scorch marks"): with the permanent layer, baked into it at once, never live
             // (MarkOptions::bakeNow: no live grid made again); without it, live, three a spot at most (darkened, then
             // none more there: the stream held on it makes the grid again only as it moves on).
             const float often = za::clamp(vr_adgun_fx_scorch.value, 0.f, 3.f);
@@ -1845,7 +1845,7 @@ void fromEffect(const glm::vec3& org, const glm::vec3& dir, particles::Preset pr
         case Preset::AdFlameHit: // a flamethrower's flame spent on a wall, the floor or a brush: a scorch every time
         {
             // (The flames die on what they touch, so the stream's own scorches above, as they fly by close to a
-            // surface, came only at a slant: ROUND22.md, "Flamethrower scorches on every hit".) As big as the flame's
+            // surface, came only at a slant: archive/ROUND22.md, "Flamethrower scorches on every hit".) As big as the flame's
             // sprite; vr_adgun_fx_scorch under 1 the share of hits that mark, over it a little bigger. Baked at once
             // as above; with the layer off, three a spot at most.
             // Each a little aside and drawn out (the stream's spread: a ragged patch, not one disc stamped dark), and
@@ -2773,7 +2773,7 @@ void prepare()
         });
     }
     // The world's shader with the decals' retro code (their retro set), made at the first mark otherwise: the first
-    // punch's 8 ms hitch (ROUND22.md, "Gore hitches").
+    // punch's 8 ms hitch (archive/ROUND22.md, "Gore hitches").
     if(vr_decals.value && retro::categorySet(retro::Category::Decals) > 0)
     {
         // (The opaque world's: with the parallax's depth written, as vr_lighting.cpp sets r_framedata.parallax2[3].)

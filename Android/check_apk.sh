@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check_apk.sh -- what the APK must carry (docs/vr-port/QUEST_PLAN.md, C4a), without a device: the package, the
+# check_apk.sh -- what the APK must carry (docs/vr-port/QUEST_OPTIMISATIONS.md, C4a), without a device: the package, the
 # libraries (the engine, SDL2, Khronos' OpenXR loader), the engine's OpenXR imports and the manifest's VR lines (the VR
 # category, OpenXR's immersive category, head tracking, focus awareness, the loader's permissions and broker queries;
 # none of the VR lines in the flat-panel APK). Ends on "check_apk: N passed, M failed"; exits 1 on a failure.

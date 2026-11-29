@@ -1,4 +1,4 @@
-// vr_cheats.qc -- Debug > Cheats and Recording (the engine's vr_menu.cpp, vr_cheats.cpp; docs/vr-port/ROUND21.md,
+// vr_cheats.qc -- Debug > Cheats and Recording (the engine's vr_menu.cpp, vr_cheats.cpp; docs/vr-port/archive/ROUND21.md,
 // "Cheats and Recording"): the powerups switched on and off, full health and armour, infinite ammunition
 // (vr_cheat_ammo), and a scene cleaned for footage (vr_scene_clean, vr_scene_count: VR_Scene_Clean). Cheats where
 // Quake's are (god, noclip, impulse 9): not in deathmatch.

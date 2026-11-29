@@ -1,6 +1,6 @@
 #!/bin/bash
 # ghost_climb_test.sh <agent>: no ghost hand while climbing with vr_ghost_hands_ignore_climb 1, and the same hold shows it
-# with it 0 (ROUND23.md, "Ghost hands: none while climbing"). A large crate 40 units ahead on vrclimb's open floor, both
+# with it 0 (archive/ROUND23.md, "Ghost hands: none while climbing"). A large crate 40 units ahead on vrclimb's open floor, both
 # hands on its lip (climb_plays.py's pull up, pc_hang: prop_climb_test.sh's hang), Ghost Hands on with no fade margin; 60
 # frames each phase, in the hang. Ends on "vr_ghost_climb_test: N passed, M failed".
 KIT=C:/OHWorkspace/qvr-kit

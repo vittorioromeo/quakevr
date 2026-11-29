@@ -345,7 +345,7 @@ void PF_weapondrawnpose()
     }
     if(what == 43)
     {
-        // weapondrawnpose(w, hand, 43[, p]): the reverse grip (ROUND25.md "revgrip"; QC VR_RevGrip_Choose): how player `p`'s
+        // weapondrawnpose(w, hand, 43[, p]): the reverse grip (archive/ROUND25.md "revgrip"; QC VR_RevGrip_Choose): how player `p`'s
         // `hand` (QC's; without `p` this listen server's own) takes the loose weapon `w` now: '<1 reversed, 0 upright> <1 it may
         // be held reversed, else 0> <the cosine of its blade's way and the thumb's side's>' (view::reverseGripChoice; another
         // player's by his move's hand and his own vr_revgrip: heldpose::reverseGrip, B3f).
@@ -367,7 +367,7 @@ void PF_weapondrawnpose()
     {
         // weapondrawnpose(player, hand, 46): '<its share of the reverse grip as drawn (0..1: tests)> <1: the weapon held may be
         // held reversed (QC VR_RevGrip_HandFrame: its eject button flips it)> <1 its grip may be flipped now, -1 not while the other
-        // hand holds it away from its handle (view::gripFlipBlocked, ROUND25.md "flipgate"), 0 none>'.
+        // hand holds it away from its handle (view::gripFlipBlocked, archive/ROUND25.md "flipgate"), 0 none>'.
         // (z: 1 in flat play too, the flat holster menu's FLIP GRIP button's: view::heldGripFlippable; every player's from
         // his slot: B11a)
         const heldpose::Hand* r = heldpose::slotHand(player, hand);
@@ -377,7 +377,7 @@ void PF_weapondrawnpose()
     }
     if(what == 47)
     {
-        // weapondrawnpose(player, hand, 47): the flip grip (ROUND25.md "flipgrip"): how this listen server's own `hand` takes the
+        // weapondrawnpose(player, hand, 47): the flip grip (archive/ROUND25.md "flipgrip"): how this listen server's own `hand` takes the
         // weapon its other hand carries off its handle now (QC VRTakeCarriedWeapon), as 43 (view::carriedGripChoice).
         // (every player's from his slot: B11c)
         const heldpose::Hand* r = heldpose::slotHand(player, hand);
@@ -452,7 +452,7 @@ void PF_weapondrawnpose()
     {
         // weapondrawnpose(player, hand, 51 / 52): this listen server's own `hand` as drawn last (view::drawnHandPose), world axes:
         // 51 its forward (from the wrist to the knuckles), 52 its up (the back of the hand); '0 0 0' not drawn. Tests: QC
-        // vr_flipgrip_test.qc (the flip grip's helping hand, ROUND25.md "flipgrip2").
+        // vr_flipgrip_test.qc (the flip grip's helping hand, archive/ROUND25.md "flipgrip2").
         // (the slot's: this game's own player's placed by heldpose::publishOwn, B11c; a remote player's not sent)
         const heldpose::Hand* r = heldpose::slotHand(player, hand);
         progs::returnVec(!r || !r->handKnown ? glm::vec3{0.f} : what == 51 ? r->handForward : r->handUp);
@@ -667,7 +667,7 @@ void PF_weapondrawnpose()
     }
 }
 
-// The armed humanoids' lookups in one call each (PERF_1102.md, "Follow-up": weapondrawnpose's ~30 calls a humanoid a frame),
+// The armed humanoids' lookups in one call each (archive/PERF_1102.md, "Follow-up": weapondrawnpose's ~30 calls a humanoid a frame),
 // their results in QC globals (Bindings::agkPart, agDrawn, agExtent; QC builtins.qc) as traceline's in trace_*.
 static void setGlobalVec(float* g, const glm::vec3& v)
 {
@@ -856,7 +856,7 @@ struct AgPoseSendCapture
 };
 AgPoseSendCapture agpsCapture;
 
-void agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body); // (vr_builtins_agpose.inc)
+bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body); // (vr_builtins_agpose.inc)
 
 void PF_agposesend()
 {
@@ -895,7 +895,7 @@ void PF_agposesend()
     }
     const int fl = static_cast<int>(G_FLOAT(OFS_PARM3));
     int bytes = static_cast<int>(G_FLOAT(OFS_PARM4));
-    const int sendFl = fl & 255, offFl = (fl >> 8) & 255;
+    int sendFl = fl & 255, offFl = (fl >> 8) & 255;
     {
         // (the dazzle shield's place, reach, elbow and head clearance, vr_builtins_agpose.inc; its IK stretch the shield's
         // when the block carries one; its melee set's hint put back)
@@ -908,7 +908,19 @@ void PF_agposesend()
             parms[i][1] = v[1];
             parms[i][2] = v[2];
         }
-        agShieldSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1), G_EDICT(OFS_PARM2), sendFl, st, (fl & 65536) != 0);
+        const bool shielding = agShieldSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1), G_EDICT(OFS_PARM2), sendFl, st, (fl & 65536) != 0);
+        if(shielding)
+        {
+            // (the clients told the shield is up: the off-hand block's 64, their head clearance (vr_hitreact_skin.cpp
+            // headClear*, ROUND26.md "dazzle5"). No block yet: one made, its flags 4 and 16 (VR_AGP_FREE, VR_AGP_TWO) its
+            // first bits as the block carries them, so a client without the 64 reads the same pose.)
+            if(offFl == 0)
+            {
+                offFl = ((sendFl & 4) != 0 ? 1 : 0) | ((sendFl & 16) != 0 ? 2 : 0);
+                sendFl |= 4 | 16;
+            }
+            offFl |= 64;
+        }
         for(int i = 0; i < 8; i++)
         {
             float* v = G_VECTOR(OFS_PARM0 + 3 * i);
@@ -921,6 +933,7 @@ void PF_agposesend()
             bytes = (bytes & ~255) | static_cast<int>(agpsRint(agpsMin(255, agpsMax(1, (st - 1.f) * 500.f))));
         }
         dazzledata::setMeleeHint(false);
+        dazzledata::setGunClassHint(-1);
     }
     const bool body = (fl & 65536) != 0;
     const float* gx = G_VECTOR(OFS_PARM5);

@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// vr_armedgrunt_guard.qc -- armed humanoids' guard: parries raised before any blow (ROUND23.md, "Preventive and
+// vr_armedgrunt_guard.qc -- armed humanoids' guard: parries raised before any blow (archive/ROUND23.md, "Preventive and
 // wind-up parries"). His words (2026-10-30): an option (on by default) for armed humanoids to parry preventively when you
 // get close and their shove is on cooldown or they wield a melee weapon, for a while, so you wait it out or bait it out
 // and strike in the opening; and one to parry when you raise a weapon (or anything you can hit with) overhead or to the

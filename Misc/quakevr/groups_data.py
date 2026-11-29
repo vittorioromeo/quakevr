@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """groups_data.py -- quakevr/data/groups.txt, the monster groups' values as data (design review 3, step 4;
-ROUND23.md, "Monster groups as data"). The groups' twin of monsters_data.py.
+archive/ROUND23.md, "Monster groups as data"). The groups' twin of monsters_data.py.
 
   python Misc/quakevr/groups_data.py convert
       Once (done 2026-11-01): took each group's defaults out of vr_mgroups.inc (QVR_MGROUP(id, label, kdtrig, resist,

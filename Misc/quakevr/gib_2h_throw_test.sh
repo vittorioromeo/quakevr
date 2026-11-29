@@ -1,5 +1,5 @@
 #!/bin/bash
-# gib_2h_throw_test.sh <agent> [out dir] [extra console commands] -- gibs thrown with both hands (ROUND21.md, "Two-handed
+# gib_2h_throw_test.sh <agent> [out dir] [extra console commands] -- gibs thrown with both hands (archive/ROUND21.md, "Two-handed
 # gib throws that burst"; NOTES.md vrfiringrange_2026-10-02_15-38-26): a gib (impulse 252, destroyable:
 # vr_test_held_destroy 1) or a small gib (vr_smallgibs_test 9) taken in the off hand, then the main hand, and thrown by
 # both along several arcs (both hands let go together, or the off hand 40 ms first). Prints one line a throw:

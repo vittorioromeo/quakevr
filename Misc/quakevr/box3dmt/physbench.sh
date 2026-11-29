@@ -1,5 +1,5 @@
 #!/bin/bash
-# Box3D on the pool (ROUND21.md, "Box3D on the pool"): a stress scene on vrfiringrange, <count> props (half small
+# Box3D on the pool (archive/ROUND21.md, "Box3D on the pool"): a stress scene on vrfiringrange, <count> props (half small
 # explosive boxes, half crates) spawned and stacked in toppling columns of 10, then tossed twice (vr_physics_fling); prints Box3D's step
 # time (vr_physics_steptime: the collapse, then the tosses) and the props' hash (vr_physics_hash: determinism) after.
 # Usage: bash Misc/quakevr/box3dmt/physbench.sh <agent name> <count> "<cvars>" [run.sh options, e.g. --exclusive]

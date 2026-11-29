@@ -1,11 +1,11 @@
-// vr_enemyshove.qc -- grunts, enforcers and vores shove you away when you stand too close (ROUND21.md, "Grunts and
-// enforcers shove you"; ROUND22.md, "The vore shoves you"; Combat > Enemy Shoves):
+// vr_enemyshove.qc -- grunts, enforcers and vores shove you away when you stand too close (archive/ROUND21.md, "Grunts and
+// enforcers shove you"; archive/ROUND22.md, "The vore shoves you"; Combat > Enemy Shoves):
 // - within reach (VR_EnemyShove_Reach: vr_enemy_shove_range between the middles, flat, plus how much wider than a grunt
 //   it is) for vr_enemy_shove_delay seconds, a grunt, an enforcer or a vore (vr_enemy_shove_vore) able to
 //   (VR_EnemyShove_Ready: alive, on its feet, not staggered, not sliding from a push) starts its shove (a grunt's and an
 //   enforcer's model's shove1..shove6 frames: Misc/quakevr/make_enemyshove.py; a vore's two-handed push, its model's
 //   shove1..shove7: Misc/quakevr/make_voreshove.py, orig_mon_shalrath.qc shal_shove1) instead of what it was about to do;
-//   An armed grunt or enforcer (vr_armedgrunt.qc) plays the Shove pose instead (ROUND22.md,
+//   An armed grunt or enforcer (vr_armedgrunt.qc) plays the Shove pose instead (archive/ROUND22.md,
 //   "Armed humanoids' shove"; vr_armedgrunt_pose.qc VR_AGP_Shove: the pose keys' wind-up, push and recover over its
 //   stand frames, 0.56 s), its blow as the push phase ends (0.3 s in, as the frames' was); with vr_agrunt_shove 2 also
 //   with a melee weapon or its fists (with 1, those only strike);
@@ -39,7 +39,7 @@ float VR_ESHOVE_HEIGHT = 48;  // the player's middle at most this far above or b
 // Whether `m` can shove: alive, standing on the floor, not staggered (its pain), not sliding from a push (VR_Push).
 // A vore's pain_finished is its 3 s pain-sound cooldown, not its stagger (its pain frames last 0.5 s, and the check
 // never runs in them): its own ball's blast up close, or any hit of yours, kept it from shoving for 3 s while it went
-// on throwing balls (ROUND22.md, "The vore never shoves").
+// on throwing balls (archive/ROUND22.md, "The vore never shoves").
 float(entity m) VR_EnemyShove_Ready =
 {
     return m.health > 0 && m.movetype == MOVETYPE_STEP && (m.flags & FL_ONGROUND) && m.vr_shove == world &&

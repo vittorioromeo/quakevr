@@ -203,7 +203,7 @@ void arc(Random& rnd, glm::vec3 a, const glm::vec3& target, int segments, float 
 
 // The arcs on your own hands and forearms are drawn over all: the arms and the weapon held don't hide them. A headset does that
 // in its UI pass (lines::line, stereo::drawUi); flatscreen play has no such pass, they would be queued and never drawn, so there
-// they go over the scene instead (lines::sceneOverLine; ROUND24.md, "The arcs on your arms on a flat screen").
+// they go over the scene instead (lines::sceneOverLine; archive/ROUND24.md, "The arcs on your arms on a flat screen").
 void ownArmArcs(bool on)
 {
     arcOverScene = on && flatplay::active();
@@ -244,7 +244,7 @@ constexpr float surfaceWideFrom = 200.f; // units off from the eye where electri
 
 // Arcs over a liquid's surface: out from the point the beam goes in, branching, and a few crawling further out. In the
 // scene's translucent pass (lines::sceneLine), as a beam's arcs: the view's other lines are the headset's UI pass only, so
-// a flat screen never drew them (ROUND24.md, "Lightning on water"). Above the waves (vr_water_waves), or they cut them.
+// a flat screen never drew them (archive/ROUND24.md, "Lightning on water"). Above the waves (vr_water_waves), or they cut them.
 void drawSurface(int index, const Effect& e, Random& rnd)
 {
     const float fade = effectFade(e.start, e.until);

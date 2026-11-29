@@ -89,7 +89,7 @@ const char* bodytrackAvailability(int)
 
 [[nodiscard]] za::Vector<Item> pageBodyCalibration();
 
-// Body > Crouched Pose Offsets (vr_body_crouch_*, vr_*_holster_crouch_*, vr_ammo_pouch_crouch_*; ROUND21.md, "Crouched
+// Body > Crouched Pose Offsets (vr_body_crouch_*, vr_*_holster_crouch_*, vr_ammo_pouch_crouch_*; archive/ROUND21.md, "Crouched
 // pose"): everything at a full crouch, blended by the crouch's depth (Strength and Curve, also on the Body page).
 [[nodiscard]] Item crouchMetres(const char* label, cvar_t& c, const char* help)
 {

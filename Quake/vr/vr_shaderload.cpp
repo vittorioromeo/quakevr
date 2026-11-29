@@ -1,5 +1,5 @@
 // vr_shaderload.cpp -- the loading panel while the engine's shaders are queued (gl_shaders.c GL_CreateShadersAsync,
-// QUEST_PLAN.md 6zi): each frame the set pumped (GL_ShadersPump: a few milliseconds of submits, the driver's threads
+// QUEST_OPTIMISATIONS.md 6zi): each frame the set pumped (GL_ShadersPump: a few milliseconds of submits, the driver's threads
 // polled), then "Compiling shaders: N / M" with a progress bar drawn on the CPU into a small image (the console font,
 // no shader needed) and shown as the runtime's panel (an OpenXR quad layer: the headset keeps getting frames, no
 // runtime dots) and in the window (a blit: small and centred over its last frame dimmed, flatloadbar2). Nothing else runs meanwhile (host.c _Host_Frame returns after it).
@@ -403,7 +403,7 @@ extern "C" int VR_ShadersLoadingFrame(void)
     }
     load.frames++;
     // A program compiled from its sources (a first start, a changed set: seconds, not the cache's fraction of one): the
-    // VR session started now, before the configs, so the panel reaches the headset (QUEST_PLAN.md 6zv). All from the
+    // VR session started now, before the configs, so the panel reaches the headset (QUEST_OPTIMISATIONS.md 6zv). All from the
     // cache: the start-up as before (the session after the configs).
     if(GL_ShadersCompiling() > 0 && qvr::startForLoading())
     {

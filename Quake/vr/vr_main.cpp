@@ -2137,7 +2137,7 @@ namespace
 // now, in the load: the decals' atlas (0.4 s: the first mark's frame), the view's own models (0.3 s the first time), the
 // liquids' volume and mesh (20-100 ms each map), the particles' atlas, the detail textures, the torch's shape, the
 // casings' model and sounds; the models' rig data, the reflections' world buffers, the guns' screen anchors and your
-// skin masks (ROUND22.md "Frame spikes": each first use's frame, Tracy).
+// skin masks (archive/ROUND22.md "Frame spikes": each first use's frame, Tracy).
 struct PrewarmStep
 {
     const char* name;
@@ -2212,7 +2212,7 @@ extern "C" void VR_SignonPrewarm()
 
 // vr_screenshot_frames <n> (Debug > Teleporters): a screenshot of each of the next n frames drawn, every one (a `wait`
 // waits for a server tick, so a script's screenshots skip the frames between ticks over 72 Hz): a frame strip, to find
-// a frame that differs from both its neighbours (a teleporter's crossing: docs/vr-port/ROUND21.md).
+// a frame that differs from both its neighbours (a teleporter's crossing: docs/vr-port/archive/ROUND21.md).
 namespace
 {
 int framesToShoot = 0;
@@ -2414,6 +2414,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_menu_flash_test", menu::flashTest_f);
     Cmd_AddCommand("vr_menu_preset_cycle_test", menu::presetCycleTest_f);
     Cmd_AddCommand("vr_menu_search_filter_test", menu::searchFilterTest_f);
+    Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
     Cmd_AddCommand("vr_menu_stop_test", menu::stopTest_f);
     Cmd_AddCommand("vr_tips_reset", tips::reset_f);
     Cmd_AddCommand("vr_tips_test", tips::test_f);

@@ -1,4 +1,4 @@
-// vr_barrelmask.hpp -- each gun's barrel mask (ROUND23.md, "Barrel glow: the fire frames, the revolver, a painted
+// vr_barrelmask.hpp -- each gun's barrel mask (archive/ROUND23.md, "Barrel glow: the fire frames, the revolver, a painted
 // barrel"): the triangles of its model that glow when its barrel is hot (vr_hotblade.cpp: the shader's Barrel), and the
 // paint mode that marks them (Weapon Offsets > Effects > Paint Barrel Mask).
 //

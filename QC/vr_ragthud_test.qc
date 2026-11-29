@@ -1,6 +1,6 @@
 // vr_ragthud_test.qc -- vr_agrunt_test 225, on vrclimb: a living monster down as a ragdoll knocks on what it hits as a
 // corpse does (the physics sounds' flesh thuds: vr_physsound.cpp, vr_box3d_step.cpp soundHits; vr_physsound_living;
-// ROUND24.md, "Active ragdolls' thuds"). A grunt on the long ledge (its lip at x 96, its top at z 48, a 240-unit drop
+// archive/ROUND24.md, "Active ragdolls' thuds"). A grunt on the long ledge (its lip at x 96, its top at z 48, a 240-unit drop
 // into the trench) shoved off it by two hands from 24 units (toppled over at once: it falls as an active ragdoll), then
 // one knocked down on the flat top far from the lip, each watched until it lies still or is back up (8 s: the safety
 // net); then both again with vr_physsound_living 0 (its switch: no thuds).

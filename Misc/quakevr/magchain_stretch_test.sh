@@ -1,5 +1,5 @@
 #!/bin/bash
-# magchain_stretch_test.sh <agent> -- a fast swing's magnetic holster chain stays together (ROUND24.md, "Magnetic holster
+# magchain_stretch_test.sh <agent> -- a fast swing's magnetic holster chain stays together (archive/ROUND24.md, "Magnetic holster
 # chain on fast swings"). vrfiringrange, the shotgun bound to the right hip holster, style Both; the main hand draws it and
 # moves it along magchain_test.sh's path: slowly (1 s glides), fast (0.12 s), then whipped (0.05 s). Run twice, the piece
 # limit off (the old chain) and on, same moves; magchain_stretch_summary.py prints the verdict line

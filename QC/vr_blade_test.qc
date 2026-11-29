@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_melee_sweep_test 2 (the blade shape editor's check, ROUND22.md "Blade shape editor"): the main hand's melee blade as
+// vr_melee_sweep_test 2 (the blade shape editor's check, archive/ROUND22.md "Blade shape editor"): the main hand's melee blade as
 // the melee lays it out now, in the hand's frame (units from the hand along its forward, right, up: the same in any game
 // for the same mock hand), one "bladedump:" line a point: the line's near end, grip and far end, each layout point
 // (VR_Melee_At: on a curve if it has one), the head's box the track keeps (VR_Blow: shares of the line) and the swept

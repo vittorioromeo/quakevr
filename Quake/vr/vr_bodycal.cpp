@@ -1592,7 +1592,7 @@ void saveUndo(const za::Vector<Setting>& before)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Previous Calibrations (bodycal_history.txt in the game folder, next to the config; ROUND21.md, "Body calibration
+// Previous Calibrations (bodycal_history.txt in the game folder, next to the config; archive/ROUND21.md, "Body calibration
 // history"): the settings each Apply, Undo or Revert replaced, the last HISTORY_MAX of them, each with when it was
 // applied (if known) and when it was replaced. Reverting to one makes it the settings again and puts the replaced ones in
 // the list in its place, so that any change here can be taken back.
@@ -1824,7 +1824,7 @@ void saveSession()
     {
         return;
     }
-    fprintf(f, "# Quake VR body calibration (vr_bodycal_refit <this file> fits it again; docs/vr-port/ROUND21.md, \"Body "
+    fprintf(f, "# Quake VR body calibration (vr_bodycal_refit <this file> fits it again; docs/vr-port/archive/ROUND21.md, \"Body "
                "calibration\")\n");
     fprintf(f, "seated %d\neye_height %.4f\n", ses.seated ? 1 : 0, ses.eyeHeight);
     fprintf(f, "settings");

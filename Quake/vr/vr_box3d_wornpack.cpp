@@ -1,5 +1,5 @@
 #include "vr_alloccount.h"
-// vr_box3d_wornpack.cpp -- the worn backpack on a ragdoll (QC vr_wornpack.qc; ROUND23.md, "Worn backpacks"): a box shape
+// vr_box3d_wornpack.cpp -- the worn backpack on a ragdoll (QC vr_wornpack.qc; archive/ROUND23.md, "Worn backpacks"): a box shape
 // of its chest part's body where the pack sits on its back (agarmor::packWhere as it is made), so the pack weighs, collides
 // and is held with the body; a hand's hold taken on it (beginGrab: RagdollGrab::onPack) is measured for the QC, which lifts
 // its living wearer on a hard pull, and takes the pack off (wornPack 1) on a hard landing or a hit on it. Its place for the drawn pack (QC's
@@ -286,7 +286,7 @@ float wornPack(edict_t* ent, int what, int a, int b, const glm::vec3& p)
 void wornPackAll(edict_t* ent, glm::vec3 out[4])
 {
     // wornPackWhere's four, its packWhere made once (each of them made it again: QC VR_WP_Place asked for all four a
-    // frame for every wearer; PERF_1102.md)
+    // frame for every wearer; archive/PERF_1102.md)
     glm::vec3 origin{0.f}, mid{0.f}, half{0.f};
     glm::mat3 axes{1.f};
     for(int k = 0; k < 4; k++)

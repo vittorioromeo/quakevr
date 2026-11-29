@@ -651,7 +651,7 @@ void() VR_ADFred_Think =
     remove(self);
 };
 
-// The fuelled guns' tanks lying about (vr_ad_enemyguns.qc "Fuel tanks"; ROUND22.md "Fuel tanks lying about"): 150 the
+// The fuelled guns' tanks lying about (vr_ad_enemyguns.qc "Fuel tanks"; archive/ROUND22.md "Fuel tanks lying about"): 150 the
 // count (tanks, fuelled guns lying about, pairs, tanks without their gun, guns without a tank) and each pair's distance;
 // 151 the pyro's flamethrower in the main hand, 152 the fumigator's sprayer in the off hand (vr_weapon_grip_mode 1);
 // 153 the main hand's gun dropped, 154 the off hand's; 155 the nearest fuelled gun lying about taken into the empty
@@ -794,7 +794,7 @@ void(float request, entity p) AD_FuelTankTest =
         bprint(sprintf("fueltank: made %s, its tank %s\n", m ? m.netname : "nothing", VR_FuelTank_Of(m) ? "there" : "none"));
         return;
     }
-    // Bursting (ROUND22.md "Fuel tanks burst"): 161 the nearest fuelled gun's tank shot by you for 10 (its health and
+    // Bursting (archive/ROUND22.md "Fuel tanks burst"): 161 the nearest fuelled gun's tank shot by you for 10 (its health and
     // whether it burst); 162 the same gun's fuel set to `temp1` of its full (0 empty; set first) and its tank
     // shot for 1000; 163 the nearest fuelled gun's state: its flags' burst bit, spent, fuel, tank, force grab.
     if(request == 161 || request == 162)
@@ -848,7 +848,7 @@ void(float request, entity p) AD_FuelTankTest =
     }
 };
 
-// The burst's field and the armed monsters' tanks (ROUND22.md "Fuel tanks: the burst's field, the pickup, armed monsters'
+// The burst's field and the armed monsters' tanks (archive/ROUND22.md "Fuel tanks: the burst's field, the pickup, armed monsters'
 // tanks"): 175 the fields now (each one's kind, time left, reach, its loop's volume step) and the sounds' state (loops
 // and whooshes playing: 0 when they are all gone), the test grunt's health and state; 176 a grunt made just outside the
 // nearest field (its edge and 48 more, to your right of it); 177 that grunt into the field's middle (it walks in);
@@ -856,7 +856,7 @@ void(float request, entity p) AD_FuelTankTest =
 // tank: its place on its wearer's back, its health, whether a shot from your eyes meets it; 180 that tank shot by you
 // for 10 (three burst it: its wearer's state after; whom it is after: you, the hit alerting it); 182 an armed monster
 // firing now (else the nearest wearer) killed by you: whether it was firing, its loop stopped. 175 also counts the 3D
-// flames, the fields' effects sent and the monsters' streams ended (2026-10-24, ROUND22.md "Tank fields' look").
+// flames, the fields' effects sent and the monsters' streams ended (2026-10-24, archive/ROUND22.md "Tank fields' look").
 entity vr_tankfield_testmon; // 176's grunt
 entity(entity p) VR_FuelTank_TestWorn;
 entity(entity p, float xWid, float xDist) VR_FuelTank_TestWearer;
@@ -1032,7 +1032,7 @@ void(float request, entity p) AD_TankFieldTest =
     }
 };
 
-// The hose cut (ROUND22.md, "Cutting a dropped flamethrower's hose"; vr_ad_enemyguns.qc "Cutting the hose"): 191 a
+// The hose cut (archive/ROUND22.md, "Cutting a dropped flamethrower's hose"; vr_ad_enemyguns.qc "Cutting the hose"): 191 a
 // flamethrower (temp1 1: the sprayer) made lying with its tank 64 ahead; 192 both hands emptied (fists); 193 the main
 // hand's weapon swept down across the nearest lying hose in one frame, its blade's 0.7 at the hose (temp1: its speed
 // there, m/s; 0: 5), as VR_Melee_Strike's sweep (its lines, then VR_HoseCut_Melee); 194 the cut pieces' state; 195 the
@@ -1212,7 +1212,7 @@ void(float request, entity p) AD_GunTest =
     }
     if(request >= 96 && request <= 100)
     {
-        // AD's upgraded weapons' VR models (vr_adweapons.cpp; ROUND22.md "AD's weapons as VR models"): 96 the three
+        // AD's upgraded weapons' VR models (vr_adweapons.cpp; archive/ROUND22.md "AD's weapons as VR models"): 96 the three
         // upgrades' pickups made ahead in a row, as the toolgun makes them (309 the Shadow Axe, 310 the Widowmaker, 311
         // the Plasma Gun); 97, 98, 99 the Shadow Axe, the Widowmaker or the Plasma Gun taken into the main hand, the other
         // two in the hip holsters (left, right); 100 the main hand's weapon dropped ahead. Each prints the models drawn.

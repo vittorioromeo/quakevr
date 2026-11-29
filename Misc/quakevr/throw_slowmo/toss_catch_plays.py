@@ -1,7 +1,7 @@
 # toss_catch_plays.py <out> <Misc/quakevr folder> <slow> <toss cm> <catch delays...> -- the axe held in the main hand
 # tossed straight up `toss` cm (min-jerk over 0.12 s + 0.25 s a metre, let go at 60% of it, the hand then still) and
 # the grip closed again `delay` game seconds after the release (times `slow`, the real seconds of bullet time's 0.3x:
-# 3.333), one trial a delay (toss_catch_test.sh; ROUND22.md, "Mid-air catches"). Each trial echoes TRIAL <cm> <delay>
+# 3.333), one trial a delay (toss_catch_test.sh; archive/ROUND22.md, "Mid-air catches"). Each trial echoes TRIAL <cm> <delay>
 # and, 0.6 game seconds after the release, CHECK (impulse 152 again: a new axe if it fell). Prints the play's length.
 import sys, math
 sys.path.insert(0, sys.argv[2])

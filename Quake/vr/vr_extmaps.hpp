@@ -1,4 +1,4 @@
-// vr_extmaps.hpp -- external material maps for the world's textures (vr_extmaps; docs/vr-port/ROUND21.md, "External
+// vr_extmaps.hpp -- external material maps for the world's textures (vr_extmaps; docs/vr-port/archive/ROUND21.md, "External
 // material maps"). A texture pack made for Quake's textures may come with maps of its own beside its pictures: Quetoo's
 // (jdolan's quetoo-data, textures/quake: CC-BY-SA 4.0) has <name>_norm (a normal map, its height in alpha), <name>_spec
 // (a specular colour), <name>_luma / _glow and <name>.mat (Quetoo's material: specularity, hardness, and which maps).

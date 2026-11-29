@@ -1,5 +1,5 @@
 #!/bin/bash
-# Monsters' attacks against the player's hit box (vr_hull_hit_width; ROUND21.md, "Player hitbox defaults").
+# Monsters' attacks against the player's hit box (vr_hull_hit_width; archive/ROUND21.md, "Player hitbox defaults").
 # Usage: bash hit_test.sh <worktree> [frames] [kinds] [widths]
 #   kinds: vr_test_spawn's numbers "kind:dist" (0 grunt, 1 ogre, 5 knight, 7 dog); widths: vr_hull_hit_width values
 #   (0: Quake's 32). On e1m1's start, skill 1: the monster is put ahead of the player (5000 health, standing still) and

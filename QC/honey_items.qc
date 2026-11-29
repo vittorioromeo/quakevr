@@ -54,7 +54,7 @@ void() itemTouch =
 // VR: what an item a trigger brings is when it comes (item_unspawn keeps it): a pickup's SOLID_TRIGGER, or an ammo or
 // health box object's SOLID_NOT_BUT_TOUCHABLE (MakeItemGrabbable). The solid is set before the link, and the box kept:
 // a solid set after setmodel's link left the item in the server's solid list as a trigger ("Trigger in clipping
-// list", a crash: The Matriarch of Decay's palace button, ROUND22.md).
+// list", a crash: The Matriarch of Decay's palace button, archive/ROUND22.md).
 .float vr_unspawned_solid;
 
 void() item_spawn =

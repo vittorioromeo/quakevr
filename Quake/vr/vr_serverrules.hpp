@@ -1,6 +1,6 @@
-// vr_serverrules.hpp -- server rules: settings the server's QC judges by for every player (docs/vr-port/MP_DESIGN.md,
+// vr_serverrules.hpp -- server rules: settings the server's QC judges by for every player (docs/vr-port/archive/MP_DESIGN.md,
 // "Server rules"; MP_PLAN.md, B6: "settings in three kinds", the first). Every balance setting is one: the settings on
-// the balance pages of the menus (Advanced VR Options > Combat, Carrying and Throwing, Arcane Dimensions, World; Movement's
+// the balance pages of the menus (Advanced Options > Combat, Carrying and Throwing, Arcane Dimensions, World; Movement's
 // Climbing, Grappling Hook, Swimming and hitboxes; VR Settings > Gameplay), the gameplay preset's switches and the melee
 // timing (how fast a blow must be, a pommel's wait, a bash's, headbutt's and deflection's speed and window). Not rules
 // though on those pages: a player's preferences (vr_clientprefs.cpp), settings not kept in the config (tests, debug) and

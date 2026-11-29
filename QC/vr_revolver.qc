@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// The heavy revolver (WID_REVOLVER; docs/vr-port/ROUND22.md, "The heavy revolver")
+// The heavy revolver (WID_REVOLVER; docs/vr-port/archive/ROUND22.md, "The heavy revolver")
 // ----------------------------------------------------------------------------
 //
 // Quake VR's six-shot revolver for 12-gauge shells (the art: Misc/quakevr/models_src/revolver, its README: the parts,
@@ -962,7 +962,7 @@ void(float xHand, entity h, entity r) VR_Revolver_OtherHand =
     {
         return;
     }
-    // Not while loading (ROUND22.md, "Revolver spins by accident while loading"): the other hand held a shell (or
+    // Not while loading (archive/ROUND22.md, "Revolver spins by accident while loading"): the other hand held a shell (or
     // anything) or a shell went in a moment ago.
     if(time < h.rvh_held_at + max(0, cvar_hget(cvarh_vr_revolver_spin_hold)))
     {

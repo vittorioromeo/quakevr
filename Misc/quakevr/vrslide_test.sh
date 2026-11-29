@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vrslide_test.sh -- the headset's slide (vr_slide; Quake/vr/vr_slide.cpp, ROUND25.md "Sliding in VR" and "VR slide:
+# vrslide_test.sh -- the headset's slide (vr_slide; Quake/vr/vr_slide.cpp, archive/ROUND25.md "Sliding in VR" and "VR slide:
 # the flat slide's body and eye height"), with the mock headset's sticks: vr_slide 0 never slides (the stick's down is
 # +movedown as before); vr_slide 1: pulled 30 and 45 degrees off down, short of the threshold, snap and smooth turns
 # (swept round to down, or a little downwards) never slide; straight down from the middle slides as the flat slide does

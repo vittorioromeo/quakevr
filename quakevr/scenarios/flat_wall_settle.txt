@@ -1,4 +1,4 @@
-# flat_wall_settle: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (ROUND25.md, "flatjitter")
+# flat_wall_settle: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (archive/ROUND25.md, "flatjitter")
 title Flat-screen shotgun held still against a wall, looking down
 map vrtesthall
 start 0 612 25 90

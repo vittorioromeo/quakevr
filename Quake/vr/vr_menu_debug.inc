@@ -53,7 +53,7 @@
                   "quakevr/anims (docs/vr-port/ANIMATIONS.md); smooth them and play them back on the hands to check."),
         open("Automation & Self-Tests", pageIndex(pageDebugAutomation))
             .help("Scripted scenarios, self-tests, benchmarks, acceptance checks and crash tests, meant mostly for headless "
-                  "agent runs (ROUND22.md, \"Debug > Automation & Self-Tests\")."),
+                  "agent runs (archive/ROUND22.md, \"Debug > Automation & Self-Tests\")."),
     };
 }
 
@@ -605,7 +605,7 @@ za::Vector<Item> pageDebugProfiling()
         command("Rig Lights Off the Walls (Quest)", "vr_rig_lights_world 0")
             .help("vr_rig_lights_world 0: under the ES profile's plain lights' loop (the Quest), the small lights of your "
                   "own gear (the guns' screens, the wrist gadget) light your hands and gear only, not the walls: cheaper "
-                  "on the Quest (QUEST_PLAN.md 6zb). The look is the question; vr_rig_lights_world 1 (the default) undoes it."),
+                  "on the Quest (QUEST_OPTIMISATIONS.md 6zb). The look is the question; vr_rig_lights_world 1 (the default) undoes it."),
         command("Rig Lights on the Walls", "vr_rig_lights_world 1")
             .help("vr_rig_lights_world 1 (the default): the rig's small lights light the walls too."),
         row(opt::vr_gl_world_lit_skip),
@@ -2211,6 +2211,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_menu_preset_cycle_test: Comfort, Handedness and Gore Preset stepped both ways through their choices: each step shows another choice, never Custom (Left-handed clicked on is Right-handed again); the settings put back. Prints a verdict."),
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
+        command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")
+            .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Options; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
         command("Menu Stops Walking Test", "vr_menu_stop_test")
             .help("vr_menu_stop_test: on e1m1, +forward walks; the VR Settings opened over the running game (live preview): no movement button held, the move 0, he comes to rest; closed, nothing resumes. Plays e1m1. Prints a verdict."),
         command("Continue Rows Test", "vr_continue_rows_test")

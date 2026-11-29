@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // ----------------------------------------------------------------------------
-// vr_drawnpose_test.qc: test 99 (vr_agrunt_test 99), the drawn pose's one query (ROUND23.md, "Drawn pose: worn
+// vr_drawnpose_test.qc: test 99 (vr_agrunt_test 99), the drawn pose's one query (archive/ROUND23.md, "Drawn pose: worn
 // backpacks and disarm volumes"): a nail pistol, a shotgun and a rocket launcher grunt (each wearing its backpack) in turn,
 // 60 ahead of you, standing ("standing"), toppled by a shove while falling ("falling": an active ragdoll) and lying
 // ("lying"). Each state: the disarm volumes (VR_AG_WeaponLine, VR_AGS_HandLine) on the weapon as drawn (its grip within

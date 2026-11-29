@@ -1,5 +1,5 @@
 #!/bin/bash
-# throw_spin_test.sh <agent> [out dir] -- a thrown axe spins about the axis of the flick that threw it (ROUND21.md, "A
+# throw_spin_test.sh <agent> [out dir] -- a thrown axe spins about the axis of the flick that threw it (archive/ROUND21.md, "A
 # thrown axe's spin: the runtime's angular velocity frame"). The axe held upright in the main hand, flicked down in the
 # vertical plane ahead (the wrist from 10 degrees past upright to 30 up, the arm 12 cm down and forward), let go at 55%
 # of the flick, facing the play space's front (yaw 0) and turned 90 and 180 degrees in it. Each run prints the "thrown

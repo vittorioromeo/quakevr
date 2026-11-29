@@ -106,6 +106,7 @@ extern cvar_t snd_mixasync; // snd_dma.c
 extern cvar_t snd_deferstarts; // snd_dma.c
 extern cvar_t snd_mixasync_lead; // snd_dma.c
 const char* M_Main_RowLabel(void); // menu.c: the main menu's selected row (menu_vr pos)
+const char* M_Main_ShownRow(int item); // menu.c: its row `item`'s label, NULL when not shown (vr_menu_quick_test)
 void M_Main_RowsExtent(float* left, float* right); // menu.c: its rows' ends as last drawn (menu_vr pos)
 void M_Main_RowsSpan(float* top, float* bottom, float* canvasTop, float* canvasBottom); // menu.c: its top, its last
                                                                                         // row's bottom, the canvas's
@@ -209,7 +210,7 @@ struct Item
     bool (*dimArg)(int){nullptr};
     int partOf{0};
 
-    // A row of buttons side by side (the Checklist's Pass, Fail and Test under each item; ROUND22.md, "Checklist: Pass,
+    // A row of buttons side by side (the Checklist's Pass, Fail and Test under each item; archive/ROUND22.md, "Checklist: Pass,
     // Fail and Test"): `buttons` of them, each `buttonLabel(arg, b)`, dimmed while `buttonDim(arg, b)`, its text tinted
     // by `buttonTint(arg, b)` (0 none, 1 green, 2 red). The item's first row (the one selected) has `buttonPress`: left
     // and right pick a button (MenuInstance::button), a press presses it; the mouse or laser over the button row picks
@@ -231,10 +232,10 @@ struct Item
     // A button that sets server rules (a gameplay preset): locked while a remote server's rules govern (settingRules()).
     bool setsRules{false};
 
-    // How it is drawn (Menu Look; ROUND25.md, "Menu look"): Minor (minor(): every page's Advanced footer
+    // How it is drawn (Menu Look; archive/ROUND25.md, "Menu look"): Minor (minor(): every page's Advanced footer
     // sections, smaller and fainter: vr_menu_minor_*), Big (big(): Run Setup's Difficulty, letters vr_runsetup_big
     // times a row's), Button (button(): Run Setup's Start, a large button of its own, centred, below a gap).
-    // A group of list rows (Select Campaign's campaigns; ROUND25.md, "campvis"): Lead (lead(): a group's first row,
+    // A group of list rows (Select Campaign's campaigns; archive/ROUND25.md, "campvis"): Lead (lead(): a group's first row,
     // its letters vr_menu_group_scale, white, a gap above it, vr_menu_group_gap; its tagArg a small dim tag at the
     // right), Sub (sub(): a secondary action under it, indented by vr_menu_group_indent, a play mark before it, its
     // tagArg dim after it), Note (note(): a dim small line under a Sub row, part of it: cut at a word, "...").
@@ -259,14 +260,14 @@ struct Item
     // the cursor's steps; selected anyway (a path, Search, menu_vr), its section unfolds.
     bool folded{false};
 
-    // An icon picker (iconPicker(): a cycle; vr_menu_icons.inc; ROUND25.md, "iconpick"): one picture a choice (`icons`,
+    // An icon picker (iconPicker(): a cycle; vr_menu_icons.inc; archive/ROUND25.md, "iconpick"): one picture a choice (`icons`,
     // as many as `choices`), side by side under the label, each choice's name under its picture; the picked one lit,
     // the rest greyed (vr_menu_icon_dim); a click on one picks it, left and right step. Still a cycle underneath (its
     // cvar, its choices by name: menu paths, menu_vr, the tests). vr_menu_icons 0: drawn as a plain cycle.
     const MenuIcon* icons{nullptr};
 
     // The modifiers below chain (row(...).advanced().help(...)): each on a temporary moves the row on (its choices
-    // vector too) rather than copying it; on a named row, a copy changed (REVIEW_NEXT_2026-11-18.md, finding 19).
+    // vector too) rather than copying it; on a named row, a copy changed (archive/REVIEW_NEXT_2026-11-18.md, finding 19).
     [[nodiscard]] Item iconPicker(const MenuIcon* list) const& { return Item{*this}.iconPicker(list); }
     [[nodiscard]] Item iconPicker(const MenuIcon* list) &&
     {
@@ -883,7 +884,7 @@ void weightPageShown(PageRef build);
 // A weapon's or prop's own value (a vr_wofs_*_NN or vr_prop_*_NN stand-in: its default that slot's weapons.txt's or
 // props.txt's), and Changed Settings' rows for every slot's changed values (each slot's pages built for it, its rows
 // under a header per weapon or prop; `seen` the cvars listed already); after Reset This Page on a slot page, that page's
-// slot rebuilt (a hotspot's type...). ROUND25.md, "Reset This Page and changes on the weapon and prop pages".
+// slot rebuilt (a hotspot's type...). archive/ROUND25.md, "Reset This Page and changes on the weapon and prop pages".
 [[nodiscard]] bool slotValue(const cvar_t& var);
 [[nodiscard]] bool changedSetting(const cvar_t& var); // (vr_menu.cpp: a * by its label)
 void listSlotChanges(za::Vector<Item>& list, za::Vector<const cvar_t*>& seen);

@@ -315,7 +315,7 @@ namespace
 // as the player walks on it: the prop slid away under him); instead the player's weight presses where he stands
 // (vr_box3d_player_mass), the prop carries him as it moves (ride), and a jump pushes it away
 // (vr_box3d_player_jump_push).
-// See ROUND21.md, "Standing on props".
+// See archive/ROUND21.md, "Standing on props".
 //
 // Whether player capsule `player` stands on (or steps off) prop `other` at this contact: a solid prop met by the
 // capsule's lower half-sphere, or below it. No contact then (preSolve).
@@ -361,7 +361,7 @@ namespace
 // their player just threw (graced) or what the reach body skips (reachSkips), nor holding up what is heavier than
 // vr_box3d_hand_hold_mass (the prop on top: the normal from the hand's body within 60 degrees of up); pushed from the
 // side or below, it still is. (A fist that held up the big box toppled onto its player, its drawn fist dozens of
-// kinematic spheres, wedged it into the wall: Box3D threw it off at 10 to 15 m/s. ROUND21.md, "Props regressions".)
+// kinematic spheres, wedged it into the wall: Box3D threw it off at 10 to 15 m/s. archive/ROUND21.md, "Props regressions".)
 bool preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separation, void*)
 {
     // The level's mesh asks too, point by point (a local change to Box3D's mesh contacts: a prop passing through a
@@ -932,7 +932,7 @@ bool scanHandPush(b3BodyId prop, HandPush& hp)
     return strongest;
 }
 
-// A ragdoll a hand's body pushed in the step (`p`: its parts' motion before it; ROUND22.md, "Melee on ragdolls"):
+// A ragdoll a hand's body pushed in the step (`p`: its parts' motion before it; archive/ROUND22.md, "Melee on ragdolls"):
 // Box3D's kinematic hand, weapon or carried thing gave the part it met its own speed there, and the joints carried the
 // rest along, as if it weighed nothing (a sword's tip at 12 m/s flung a corpse off at 7 m/s). As two bodies meeting: the
 // ragdoll's mass at that part (the momentum the step gave it all over the part's gain along the push: the part alone up

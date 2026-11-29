@@ -45,7 +45,7 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup Condition="'$(QVR_ZANCLE_DEBUG)'==''">
-    <!-- On during the Zancle migration (docs/vr-port/ROUND21.md, "Zancle migration"): Zancle in Debug with its asserts. -->
+    <!-- On during the Zancle migration (docs/vr-port/archive/ROUND21.md, "Zancle migration"): Zancle in Debug with its asserts. -->
     <QVR_ZANCLE_DEBUG>true</QVR_ZANCLE_DEBUG>
   </PropertyGroup>
   <PropertyGroup>

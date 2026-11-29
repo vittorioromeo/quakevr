@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Box3D on the pool against the Physics Stress piles (ROUND21.md, "Physics threads benchmarked").
+"""Box3D on the pool against the Physics Stress piles (archive/ROUND21.md, "Physics threads benchmarked").
 
 gen: writes <worktree>/quakevr/pilebench.cfg: for each repeat, for each pile (kind:count), for each setting
 (interleaved, so that drift and turbo hit every setting alike): the setting's cvars, vr_physics_bigpile <kind> <count>,

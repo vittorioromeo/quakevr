@@ -17,7 +17,7 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
-// vr_retrolight.h -- retro lighting (vr_retrolight.cpp; docs/vr-port/ROUND21.md, "Retro lighting"): the GLSL the
+// vr_retrolight.h -- retro lighting (vr_retrolight.cpp; docs/vr-port/archive/ROUND21.md, "Retro lighting"): the GLSL the
 // world and model shaders share (spliced into SHADOW_FUNCTIONS, vr_glsl.h). C and C++.
 //
 // Light in Quake's coarse look, to go with the retro textures: the baked light in a few levels (bands), optionally

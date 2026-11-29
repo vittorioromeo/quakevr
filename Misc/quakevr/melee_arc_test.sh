@@ -1,5 +1,5 @@
 #!/bin/bash
-# melee_arc_test.sh <agent> [id|ad] [arc ...]: monsters' melee blows against the melee arc (vr_enemy_melee_arc; ROUND22.md,
+# melee_arc_test.sh <agent> [id|ad] [arc ...]: monsters' melee blows against the melee arc (vr_enemy_melee_arc; archive/ROUND22.md,
 # "Melee arc"; QC vr_meleearc_test.qc). Per monster, a fresh map each: the monster set 56 units from the player and after
 # him (vr_test_meleearc): 1 facing him, 2 its back to him, 3 facing him and he steps to its side (100 degrees) as its
 # attack starts; the knight also from 100 units (1001, 1003: its run swing). One "meleearc: result" line each: hits on

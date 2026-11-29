@@ -33,7 +33,7 @@ QVR_CVAR(vr_load_panel, "1", CVAR_ARCHIVE)            // a map load past its fir
 QVR_CVAR(vr_load_panel_shot, "0", CVAR_NONE)          // test aid: the loading panel's image saved as screenshots/load_panel.png the first time a collision wait's progress reaches this share (0.5: half way), then back to 0 (hullwait); while set, every map load's panel shows from its start and is saved once a counted stage reaches it, as screenshots/load_panel_<entities|lightgrid|models|sounds>.png (flatloadbar; vr_shaderload.cpp)
 QVR_CVAR(vr_hull_keep, "1", CVAR_ARCHIVE)             // maps whose brushes and compiled hulls are kept in memory for a load of the same map again (a death's reload, restart, a changelevel back; 0: off)
 QVR_CVAR(vr_body_monster_inset, "4", CVAR_ARCHIVE | QVR_RULE)     // units (0-12) each level side of the player's box and a monster's comes in where the two bodies meet (both ways; twice as close face to face): the map, monsters against monsters, shots and melee keep their boxes (vr_bodycontact.cpp)
-QVR_CVAR(vr_enemy_melee_arc, "1", CVAR_ARCHIVE | QVR_RULE)        // a monster's melee blow lands on you only inside the arc ahead of it on its hit frame, it starts a melee attack only facing you (else it turns first), and while swinging it turns at most vr_enemy_melee_turn a frame; 0: Quake's reach-only blows (and no growth with size) (fight.qc VR_MeleeArc_Hits; ROUND22.md "Melee arc", "Enemy Melee menu")
+QVR_CVAR(vr_enemy_melee_arc, "1", CVAR_ARCHIVE | QVR_RULE)        // a monster's melee blow lands on you only inside the arc ahead of it on its hit frame, it starts a melee attack only facing you (else it turns first), and while swinging it turns at most vr_enemy_melee_turn a frame; 0: Quake's reach-only blows (and no growth with size) (fight.qc VR_MeleeArc_Hits; archive/ROUND22.md "Melee arc", "Enemy Melee menu")
 QVR_CVAR(vr_enemy_melee_kind, "1", CVAR_ARCHIVE | QVR_RULE)       // each kind's own arc and reach multipliers (fight.qc VR_MeleeArc_Kind: a knight's arc 0.85, every other 1); 0: size alone
 QVR_CVAR(vr_enemy_melee_arc_show, "0", CVAR_NONE)      // each melee monster after you within 600 units draws its arc (its sweeping blows' too once seen) and reach on the floor, red with you inside, green outside, orange inside a sweeping blow's only; 2: also printed once a second (meleearc: show) (fight.qc VR_MeleeArc_ShowFrame, vr_bodycontact.cpp meleeArcDraw)
 QVR_CVAR(vr_enemy_melee_arc_debug, "0", CVAR_NONE)      // each monster blow's angle off its facing, its arc and reach, and whether it landed, printed (meleearc:)
@@ -42,7 +42,7 @@ QVR_CVAR(vr_test_humlook_dye, "-1", CVAR_NONE)          // (tests: vr_attrs_test
 QVR_CVAR(vr_test_humlook_glow, "-1", CVAR_NONE)         // (tests: vr_attrs_test.qc 234) set by vr_humlook_glowtest (vr_humlook.cpp): its failed checks (-1 not run)
 QVR_CVAR(vr_test_humlook_glow_share, "-1", CVAR_NONE)   // (tests: 234) ... and the drawn elites' marker strength by their light, the mean share (vr_elite_glow_light_adapt; -1 none drawn)
 QVR_CVAR(vr_test_meleearc, "0", CVAR_NONE)           // the melee arc test (vr_meleearc_test.qc; Debug > Tests > Holding Enemies): the nearest monster set 56 units from you and after you: 1 facing you, 2 facing away, 3 facing you and you step aside when it swings; 4 s, then a "meleearc:" summary
-QVR_CVAR(vr_enemy_aim_cone, "1", CVAR_ARCHIVE | QVR_RULE)          // a monster's ranged shot (a grunt's, an ogre's grenade, a scrag's spit; not homing ones, not bosses) leaves along its facing bent toward you at most its aim cone (pitch free), and with you outside its fire cone it waits (turning) up to vr_enemy_aim_delay first; 0: Quake's shots, straight at you whatever its facing (vr_aimcone.qc; ROUND22.md "Ranged aim cone")
+QVR_CVAR(vr_enemy_aim_cone, "1", CVAR_ARCHIVE | QVR_RULE)          // a monster's ranged shot (a grunt's, an ogre's grenade, a scrag's spit; not homing ones, not bosses) leaves along its facing bent toward you at most its aim cone (pitch free), and with you outside its fire cone it waits (turning) up to vr_enemy_aim_delay first; 0: Quake's shots, straight at you whatever its facing (vr_aimcone.qc; archive/ROUND22.md "Ranged aim cone")
 QVR_CVAR(vr_enemy_aim_narrow, "1", CVAR_ARCHIVE | QVR_RULE)         // the aim and fire cones' multiplier for hitscan and fast shots (grunts, enforcers, gremlins, scourges, the expansions' gunners)
 QVR_CVAR(vr_enemy_aim_wide, "2", CVAR_ARCHIVE | QVR_RULE)           // the aim and fire cones' multiplier for lobbed and slow shots (an ogre's grenade, a scrag's spit, a death knight's magic, a zombie's flesh)
 QVR_CVAR(vr_enemy_aim_show, "0", CVAR_NONE)              // each ranged monster after you within 1000 units draws its aim cone (red with you inside: its shot hits) and fire cone (orange: it fires, bent; green outside: it waits) at its middle; 2: also printed once a second (aimcone: show) (vr_aimcone.qc VR_AimCone_ShowFrame, vr_bodycontact.cpp aimConeDraw)
@@ -127,10 +127,10 @@ QVR_CVAR(vr_hitmodel_cachestress, "0", CVAR_NONE) // each hit model's data dropp
 // controller's frame, 0.3-0.5 in the tracking space): a flick facing anywhere but the play space's front then spun
 // the throw about another axis (an upright axe flicked end over end left the hand cartwheeling sideways). vr_angvel_frame
 // now puts the runtime's in the tracking space too (both agree on any runtime; the turn leads the runtime's by about 2 samples).
-QVR_CVAR(vr_throw_slowmo_stroke_time, "0.09", CVAR_ARCHIVE | QVR_RULE) // real seconds: in slow motion (bullet time, not Sandevistan), a throw's speed and spin are its controller's in the player's real time times a gain its stroke's tempo (its path up to the release over its peak speed) tells (ROUND22.md, "Bullet-time throws: the stroke's tempo"): this is a full arm stroke's (0.5 m) at real speed, shorter strokes' less (0.6 of it for none); a stroke whose tempo is longer than its path's was made that many times slower, its speed raised as much, up to 1/timescale. Lower: slowed throws reach full strength sooner, real-speed ones are raised a little more
+QVR_CVAR(vr_throw_slowmo_stroke_time, "0.09", CVAR_ARCHIVE | QVR_RULE) // real seconds: in slow motion (bullet time, not Sandevistan), a throw's speed and spin are its controller's in the player's real time times a gain its stroke's tempo (its path up to the release over its peak speed) tells (archive/ROUND22.md, "Bullet-time throws: the stroke's tempo"): this is a full arm stroke's (0.5 m) at real speed, shorter strokes' less (0.6 of it for none); a stroke whose tempo is longer than its path's was made that many times slower, its speed raised as much, up to 1/timescale. Lower: slowed throws reach full strength sooner, real-speed ones are raised a little more
 QVR_CVAR(vr_throw_slowmo_real_strength, "0", CVAR_ARCHIVE | QVR_RULE) // 1: in slow motion, every throw as strong as the same motion at full speed (the controller's real speed and spin): never raised by the stroke's gain, a throw made slowly with the world goes as slowly as it was made; 0: raised by the stroke's tempo (vr_throw_slowmo_stroke_time)
 QVR_CVAR(vr_throw_spin_from_pose, "1", CVAR_ARCHIVE | QVR_RULE)
-// The frame of the controllers' angular velocity from the runtime (vr_angvel.cpp; ROUND21.md, "The runtime's angular
+// The frame of the controllers' angular velocity from the runtime (vr_angvel.cpp; archive/ROUND21.md, "The runtime's angular
 // velocity frame"): -1 auto (the runtime's name, then its samples: VirtualDesktopXR 1.0.10 gives the controller's own
 // frame), 0 the tracking space as OpenXR says (as before 2026-10-01), 1 the controller's frame, 2 none: from the
 // controller's turn between samples. Every consumer (melee's hand velocity, the hand calibration, flick reload, throws)
@@ -155,7 +155,7 @@ QVR_CVAR(vr_throw_release, "1", CVAR_ARCHIVE | QVR_RULE)
 // Gameplay scaling (QC): speeds up to vr_throw_gain_lo m/s leave the hand as they are (drops,
 // passes), rising smoothly to vr_throw_gain_max times at vr_throw_gain_hi; a weapon's weight
 // slows it by vr_throw_weight_influence of its old multiplier.
-// Throws by weight (weight::throwVelocity; ROUND21.md, "Throws by weight"): a thing's release speed is limited by its mass,
+// Throws by weight (weight::throwVelocity; archive/ROUND21.md, "Throws by weight"): a thing's release speed is limited by its mass,
 // as a human's: up to vr_throw_mass_light kg (a grenade, the axe) at most vr_throw_max_speed m/s, heavier things less, as
 // (light / mass)^vr_throw_mass_exp (0.5: the same energy; 1: the same impulse). The limit is soft: the speed rises as the
 // hand's up to vr_throw_mass_knee of it, then eases towards it. A wrist flick (the part of the throw the hand's turn
@@ -168,10 +168,10 @@ QVR_CVAR(vr_throw_wrist_dist, "0.07", CVAR_ARCHIVE | QVR_RULE)   // metres from 
 // up to vr_throw_flick_mass kg the whole vr_throw_spin_max, heavier things (flick mass / mass)^this of it (two hands: as if
 // vr_throw_2h_strength times lighter), soft from vr_throw_mass_knee. 1: a wrist's torque turning its inertia (the explosive
 // box, 40 kg, 1.3 rad/s one-handed, 2.5 two); 0: off.
-// Wall buttons (QC buttons.qc; ROUND21.md, "Wall buttons: weapons and thrown things press them"): a hand presses one, and
+// Wall buttons (QC buttons.qc; archive/ROUND21.md, "Wall buttons: weapons and thrown things press them"): a hand presses one, and
 QVR_CVAR(vr_button_throw, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: a thing thrown at a button (a weapon, a rock, a box, a gib) presses it; shot buttons are shot, as in Quake
 QVR_CVAR(vr_debug_wallbuttons, "0", CVAR_NONE)         // print each wall button pressed: what pressed it and how (hand, weapon, thrown thing and its speed, stepped on); 2: also each held weapon's line every frame; needs developer
-// Throws' hits by weight (weight::throwHitSpeed, throwDamage; ROUND21.md, "Heavy throws' hits, spin and two-handed
+// Throws' hits by weight (weight::throwHitSpeed, throwDamage; archive/ROUND21.md, "Heavy throws' hits, spin and two-handed
 // throws"): the hit speed above and the damage's speed scale (a thrown weapon's base at 700/120 m/s, in proportion) are
 // times its heavy leniency (vr_weight_lenient*) and, for a thing too heavy to be thrown vr_throw_hit_top m/s one-handed
 // (throws by weight), its top speed over that (at least vr_weight_lenient_min): a hard throw of a heavy thing hurts
@@ -182,7 +182,7 @@ QVR_CVAR(vr_debug_wallbuttons, "0", CVAR_NONE)         // print each wall button
 // punch): neither hand strikes for vr_throw_2h_nomelee s after a two-handed throw (the hand let go first from just before,
 // within vr_throw_2h_window), and what was thrown can't be struck by the thrower's hands for
 // vr_throw_2h_melee_immune s. 0: off.
-// One throw for props and weapons (QC vr_carry.qc, "One throw"; ROUND22.md, "One throw for props and weapons"). Seconds
+// One throw for props and weapons (QC vr_carry.qc, "One throw"; archive/ROUND22.md, "One throw for props and weapons"). Seconds
 // between the two hands letting go (a prop's grips, a weapon's foregrip) that still make a two-handed throw (was
 // vr_carry_two_hands_window 0.1 for props, plus 0.05 on the server; 0.3 hard-coded for weapons).
 // Share of your own velocity a thing you throw or let go of (a prop, a weapon) takes with it (was vr_carry_throw_inherit 1
@@ -193,7 +193,7 @@ QVR_CVAR(vr_throw_inherit, "0.9", CVAR_ARCHIVE | QVR_RULE)
 // Thrown axes stick (vr_axestick.cpp, QC/vr_axestick.qc): one whose blade goes into something first, fast enough and
 // square enough, sticks in it (the level, a door, a prop, a monster: it rides with it); a hand or a force grab pulls it out.
 QVR_CVAR(vr_axestick, "1", CVAR_ARCHIVE | QVR_RULE)             // on
-// Embedded blades (vr_axestick.cpp, QC/vr_axestick.qc; ROUND23.md, "Embedded blades"; Combat > Embedded Blades): off
+// Embedded blades (vr_axestick.cpp, QC/vr_axestick.qc; archive/ROUND23.md, "Embedded blades"; Combat > Embedded Blades): off
 // restores thrown axes as they were and nothing else sticks.
 QVR_CVAR(vr_embed, "1", CVAR_ARCHIVE | QVR_RULE)                // on (his decision 2026-11-08); 0: axes alone
 QVR_CVAR(vr_attach_snap_radius, "5", CVAR_ARCHIVE | QVR_RULE)  // weapon attachments (QC vr_attach.qc): how near (units) an attachment's mount comes to a gun's mount in the other hand to snap on
@@ -294,7 +294,7 @@ QVR_CVAR(vr_fixed_frames_jitter, "0", CVAR_NONE)
 // that can't keep up; 0 none).
 QVR_CVAR(vr_fixed_frames_stutter, "0", CVAR_NONE)
 // vr_motion_eval's rate, jitter and stutter when its command line gives none (0: the takes' own frames): the recorded
-// takes replayed at another headset's frame rate (eval.sh EVAL_PRE; the melee's frame-rate independence, ROUND22.md).
+// takes replayed at another headset's frame rate (eval.sh EVAL_PRE; the melee's frame-rate independence, archive/ROUND22.md).
 QVR_CVAR(vr_motion_eval_rate, "0", CVAR_NONE)
 QVR_CVAR(vr_motion_eval_jitter, "0", CVAR_NONE)
 QVR_CVAR(vr_motion_eval_stutter, "0", CVAR_NONE)
@@ -304,9 +304,9 @@ QVR_CVAR(vr_motion_eval_stutter, "0", CVAR_NONE)
 QVR_CVAR(vr_mock_fast, "0", CVAR_NONE)
 QVR_CVAR(vr_log_flush_frames, "0", CVAR_NONE)       // the console log (-condebug qconsole.log) written out every frame that printed (the kit's run.ps1 -QuitOn sets 1: it sees a verdict line at once, not up to a second later); 0: a second after its last write
 
-// Rigid-body physics: Box3D (docs/vr-port/ROUND21.md, "Box3D physics"; vr_box3d.cpp: props also collide with each
+// Rigid-body physics: Box3D (docs/vr-port/archive/ROUND21.md, "Box3D physics"; vr_box3d.cpp: props also collide with each
 // other, so they stack and pile).
-QVR_CVAR(vr_box3d_threads, "1", CVAR_ARCHIVE)        // Box3D's step shared between the game's thread pool and the main thread (vr_box3d.cpp stepWorkers); 0: the main thread alone (ROUND21.md, "Physics threads benchmarked": 25-70% less step time from 150 awake bodies)
+QVR_CVAR(vr_box3d_threads, "1", CVAR_ARCHIVE)        // Box3D's step shared between the game's thread pool and the main thread (vr_box3d.cpp stepWorkers); 0: the main thread alone (archive/ROUND21.md, "Physics threads benchmarked": 25-70% less step time from 150 awake bodies)
 QVR_CVAR(vr_box3d_new_props_ms, "2", CVAR_NONE)      // a burst's new prop bodies (gibs, debris) made while the frame's entity sync has taken less than this many ms (the first always), the rest the next frames (Quake moves them meanwhile); 0 all at once, as before (questspikes2: up to 8 ms of the Quest's frame)
 // questspikes3 (his "the framerate dips when gore/particles are created"): gore and debris props (vr_box3d_hands.cpp
 // isGibProp: small gibs, Quake's gibs and heads, cut limbs, explosion chunks) in a burst. vr_box3d_gib_bullets 0: never
@@ -318,10 +318,10 @@ QVR_CVAR(vr_box3d_gib_bullets, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gib_sleep, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gibs_awake_max, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gibs_awake_speed, "1", CVAR_NONE)
-QVR_CVAR(vr_box3d_threads_bodies, "300", CVAR_ARCHIVE) // with it: only while at least this many bodies are awake (fewer: the main thread alone, which is faster then; 0: always; 2026-10-20 whole-frame benches: 150 cost play_gore_fight 0.08 ms and its p99 spikes, 300 the fastest in props_500/ragdolls_32, gore_blast within the noise; ROUND22.md, "play_gore_fight's cost")
+QVR_CVAR(vr_box3d_threads_bodies, "300", CVAR_ARCHIVE) // with it: only while at least this many bodies are awake (fewer: the main thread alone, which is faster then; 0: always; 2026-10-20 whole-frame benches: 150 cost play_gore_fight 0.08 ms and its p99 spikes, 300 the fastest in props_500/ragdolls_32, gore_blast within the noise; archive/ROUND22.md, "play_gore_fight's cost")
 QVR_CVAR(vr_box3d_workers, "4", CVAR_ARCHIVE)        // with it: at most this many threads step Box3D, the main thread one of them (0: as many as the pool has, up to 32; measured: 4 as fast as 8 up to ~500 awake, leaving cores to the render thread)
-QVR_CVAR(vr_box3d_mesh_ghosts, "1", CVAR_NONE)     // 1: Box3D's ghost collision handling on the world mesh (upstream's since #212); 0 off: ragdoll climbs held ledges' lips better, but a crawling ogre jittered on the floor (ROUND25.md "box3dup"). Debug menu
-QVR_CVAR(vr_box3d_avx2, "0", CVAR_NONE)             // 1: Box3D's AVX2 kernels (8 lanes) where the CPU has AVX2; 0: its SSE2 ones (4 lanes). The same results; in the game AVX2 measured no faster (ROUND22.md, "Box3D updated"). Debug menu
+QVR_CVAR(vr_box3d_mesh_ghosts, "1", CVAR_NONE)     // 1: Box3D's ghost collision handling on the world mesh (upstream's since #212); 0 off: ragdoll climbs held ledges' lips better, but a crawling ogre jittered on the floor (archive/ROUND25.md "box3dup"). Debug menu
+QVR_CVAR(vr_box3d_avx2, "0", CVAR_NONE)             // 1: Box3D's AVX2 kernels (8 lanes) where the CPU has AVX2; 0: its SSE2 ones (4 lanes). The same results; in the game AVX2 measured no faster (archive/ROUND22.md, "Box3D updated"). Debug menu
 QVR_CVAR(vr_box3d_hand_push, "1", CVAR_ARCHIVE)      // the players' hands push solid props (an explosive box) as bodies: a sphere at each fist, one way (vr_box3d.cpp syncHands)
 QVR_CVAR(vr_box3d_hand_props, "1", CVAR_ARCHIVE | QVR_RULE)     // the players' empty hands are bodies (the open hand, or the fist) at full speed: they push loose props (not solid ones, not grenades) and hold them up (vr_box3d.cpp syncReach)
 QVR_CVAR(vr_box3d_weapon_push, "1", CVAR_ARCHIVE | QVR_RULE)    // the players' held weapons are bodies (the drawn model's hull) at full speed: they push loose props (grenades too: batted) and hold them up
@@ -345,7 +345,7 @@ QVR_CVAR(vr_box3d_gun_pieces, "12", CVAR_NONE)      // the guns' bodies (held, a
 QVR_CVAR(vr_gun_pieces_cache, "1", CVAR_NONE)     // the guns' convex pieces kept on disk (cache/gunpieces, vr_box3d.cpp gunPieces: 10-85 ms a gun, the first time one is dropped, picked up or holstered in a session; the same pieces read back); 0 cut every session; 2 read, then cut anyway and compared (vr_gun_pieces_cache_stats)
 QVR_CVAR(vr_box3d_mesh_keep_maps, "2", CVAR_NONE)  // the world meshes of this many maps played before kept beside this map's (vr_box3d.cpp MeshCache: a return to the hub not made again, 47-50 ms; each kept by all it was made of, compared whole); 0: only this map's
 QVR_CVAR(vr_debug_box3d, "0", CVAR_NONE)             // 1: bodies made, woken and put to sleep; 2: every awake body every frame
-// Physics sounds (vr_physsound.cpp; ROUND21.md, "Physics sounds"): props knocking and scraping, a climbing hand's grab.
+// Physics sounds (vr_physsound.cpp; archive/ROUND21.md, "Physics sounds"): props knocking and scraping, a climbing hand's grab.
 QVR_CVAR(vr_physsound, "2", CVAR_ARCHIVE | QVR_OWN)             // all of them: their volume (0 off; up to 2: over 1 the client multiplies them, vr_audio.cpp)
 QVR_CVAR(vr_physsound_grab, "0.7", CVAR_ARCHIVE | QVR_OWN)      // a climbing hand taking a hold (by the hold's texture: wood, metal, stone): volume (0 off)
 QVR_CVAR(vr_physsound_chain, "0.4", CVAR_ARCHIVE | QVR_OWN)     // a climbable chain (vr_chain, a rope with style 1): a hand's metal grip on it and its links' clink when swung or climbed: volume (0 off; ropes keep vr_physsound_grab's slap)
@@ -427,7 +427,7 @@ QVR_CVAR(vr_mp_lockstep_ahead, "0", CVAR_NONE)       // test (a client of a vr_m
 QVR_CVAR(vr_mp_lockstep_movelog, "0", CVAR_NONE)     // test (a vr_mp_lockstep server): 1 prints each move it runs, every value as sent ("mp_movelog:" lines, by the move's number from the first): two runs' moves compared
 QVR_CVAR(vr_debug_net, "0", CVAR_NONE)               // 1:each frame the unreliable broadcast (sv.datagram) was full: what QuakeC lost, what a client was not sent; 2: also each second the most sent (vr_server.cpp, VR_BroadcastDest)
 QVR_CVAR(vr_debug_physsound, "0", CVAR_NONE)          // 1: each impact, scrape and grab played; 2: also the hits skipped and each scrape grain
-// Spatial audio (vr_audio.cpp, Steam Audio; ROUND21.md, "Spatial audio (Steam Audio)"). Without phonon.dll: Quake's panning.
+// Spatial audio (vr_audio.cpp, Steam Audio; archive/ROUND21.md, "Spatial audio (Steam Audio)"). Without phonon.dll: Quake's panning.
 QVR_CVAR(vr_snd_spatial, "1", CVAR_ARCHIVE)           // 0 Quake's mixer as it was; 1 the features below in VR; 2 also on the desktop (headphones)
 QVR_CVAR(vr_snd_hrtf, "1", CVAR_ARCHIVE)              // binaural (HRTF) from the head's pose; 0: Quake's left/right panning
 QVR_CVAR(vr_snd_hrtf_interp, "1", CVAR_ARCHIVE)       // the HRTF between its measured directions: 1 bilinear (smooth), 0 nearest (cheaper)
@@ -447,7 +447,7 @@ QVR_CVAR(vr_snd_reverb_own, "0.25", CVAR_ARCHIVE)     // your own gun's and hand
 QVR_CVAR(vr_snd_reverb_quality, "1", CVAR_ARCHIVE)    // 0 parametric (cheapest), 1 convolution (2 s of the simulated response), 2 convolution (3 s, more rays)
 QVR_CVAR(vr_snd_reverb_interval, "0.25", CVAR_ARCHIVE) // s between the room's simulations (a pool task)
 QVR_CVAR(vr_snd_pitch_jitter, "10", CVAR_ARCHIVE)     // percent: the most frequent sounds (blows, swings, squishes, knocks, casings, footsteps) each played up to this much higher or lower at random (0 off)
-// Punchier gunfire (vr_gunsfx.cpp; ROUND23.md, "Punchier gunfire"; Sound > Gunfire).
+// Punchier gunfire (vr_gunsfx.cpp; archive/ROUND23.md, "Punchier gunfire"; Sound > Gunfire).
 QVR_CVAR(vr_gunsfx, "1", CVAR_ARCHIVE)               // the gunfire's extras below (0: every gun as before)
 QVR_CVAR(vr_gunsfx_layers, "1", CVAR_ARCHIVE)        // a shot's close mechanical layer and low thump: volume (0 none)
 QVR_CVAR(vr_gunsfx_tail, "1", CVAR_ARCHIVE)          // a shot's tail sized to the room (short indoors, long with an echo outdoors): volume (0 none)
@@ -465,7 +465,7 @@ QVR_CVAR(vr_debug_snd, "0", CVAR_NONE)                // 1: the voices and the s
 
 // Desktop mirror of the headset view: 0 off, 1 on (vr_window_view says what it shows; 2, both eyes once, is on).
 QVR_CVAR(vr_mirror, "1", CVAR_ARCHIVE)
-// Recording (vr_window.cpp; ROUND21.md, "Recording: smoothed mirror and spectator camera"): what the window shows
+// Recording (vr_window.cpp; archive/ROUND21.md, "Recording: smoothed mirror and spectator camera"): what the window shows
 // (vr_mirror 0 still turns it off; window::ViewSetting). 0 the left eye as it is; 1 the left eye's smoothed mirror:
 // its image turned to a steadied head orientation and cropped to the window; 2 the spectator camera: the scene
 // rendered a third time for the window, from the head, steadied, with its own field of view; 3 both eyes as they are,
@@ -516,7 +516,7 @@ QVR_CVAR(vr_takes_clip_seconds, "30", CVAR_ARCHIVE)    // a clip's length on the
 QVR_CVAR(vr_takes_retake_delay, "0.5", CVAR_ARCHIVE)  // seconds after a retake's snapshot is loaded before its take starts (the view settled)
 QVR_CVAR(vr_takes_connect_wait, "5", CVAR_ARCHIVE)    // seconds an action waits for OBS's connection (a take asked for before it is connected)
 QVR_CVAR(vr_takes_keys, "0", CVAR_ARCHIVE)             // the take keys' version set (F7 take, F8 clip, Home in, PgUp out, keypad 1/2/3 keep/maybe/reject): set once where unbound
-// Slow motion (vr_timescale.cpp; ROUND21.md, "Slow motion"): the whole simulation slowed (the server, the client's time,
+// Slow motion (vr_timescale.cpp; archive/ROUND21.md, "Slow motion"): the whole simulation slowed (the server, the client's time,
 // VR's own simulations on vr_gametime); the headset's view in real time; the hands follow their controllers slowed.
 QVR_CVAR(vr_timescale, "1", CVAR_NONE)                 // the game's time per real second (0.05 .. 4; 1 normal); single player. Not saved: a game never starts slowed
 QVR_CVAR(vr_slowmo_scale, "0.25", CVAR_ARCHIVE)        // the time scale vr_slowmo toggles to (bindable: bind x vr_slowmo)
@@ -529,7 +529,7 @@ QVR_CVAR(vr_timescale_turn_realtime, "1", CVAR_ARCHIVE) // 1: the smooth turn at
 QVR_CVAR(vr_timescale_move_realtime, "0", CVAR_ARCHIVE) // 1: the player's own movement (the stick, jumps, falls) and its weapons' timing in real time in slow motion; 0: slowed with the world
 QVR_CVAR(vr_sandevistan, "0", CVAR_ARCHIVE)            // 1: in any slow motion the player runs in its own time (moves, turns, hands, weapons' timing, its missiles: vr_sandevistan_missiles), only the world slowed
 QVR_CVAR(vr_sandevistan_missiles, "1", CVAR_ARCHIVE | QVR_RULE)   // in Sandevistan, the player's missiles (rockets, grenades, nails, thrown weapons, the hook) fly and think in its time too; 0: they join the slowed world
-// Bullet time (vr_bullettime.cpp; ROUND21.md, "Slow motion: bullet time and Sandevistan"): a hard tap on the gadget's screen slows the
+// Bullet time (vr_bullettime.cpp; archive/ROUND21.md, "Slow motion: bullet time and Sandevistan"): a hard tap on the gadget's screen slows the
 // world for as long as the meter lasts.
 QVR_CVAR(vr_bullettime_enabled, "1", CVAR_ARCHIVE | QVR_RULE)     // 1: a hard tap on the gadget's screen (vr_bullettime_tap) and vr_bullettime start and stop it; 0: off
 QVR_CVAR(vr_bullettime_scale, "0.3", CVAR_ARCHIVE | QVR_RULE)     // the world's time scale while it runs (0.05 .. 1)
@@ -557,7 +557,7 @@ QVR_CVAR(vr_bullettime_tap_butt, "1", CVAR_ARCHIVE | QVR_RULE)   // 1: the butt 
 QVR_CVAR(vr_bullettime_tap_holding, "1", CVAR_ARCHIVE | QVR_RULE) // 1: the tapping hand may hold something (the hand or the gun's butt taps); 0: only an empty hand
 QVR_CVAR(vr_bullettime_trigger_cooldown, "0.5", CVAR_ARCHIVE | QVR_RULE) // real seconds after a tap or stick press before the next counts (no double triggers)
 QVR_CVAR(vr_bullettime_tap_sound, "0.4", CVAR_ARCHIVE | QVR_OWN) // QVR round 21: the gadget's click as a screen tap registers, from its screen (a double tap's first: vr/gadget_tap.wav; the tap that starts or stops it: vr/gadget_tap_on.wav): its volume (0: none .. 1)
-// Bullet time's distortion trails (vr_bttrails.cpp; ROUND21.md, "Bullet time's distortion trails"): F.E.A.R.'s wake
+// Bullet time's distortion trails (vr_bttrails.cpp; archive/ROUND21.md, "Bullet time's distortion trails"): F.E.A.R.'s wake
 // behind bullets and projectiles, the view behind it bent as through a glass rod, fading along its length.
 QVR_CVAR(vr_bullettime_trails, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: in bullet time (and fading out over vr_bullettime_trails_fade after); 2: always (to look at them); 0: off
 QVR_CVAR(vr_bullettime_trails_hitscan, "1", CVAR_ARCHIVE | QVR_RULE)  // 1: behind your hitscan shots (the shotguns' pellets, the rifles' bullets; tracer drawn or not)
@@ -759,7 +759,7 @@ QVR_CVAR(vr_xr_foveation_dynamic, "0", CVAR_ARCHIVE)
 // -30..30; the runtime's sign convention is unspecified: Quest 3 at 0.9, -15 was 3.5 ms slower on the hub, +30 1.5 ms
 // faster in the gib fight), with any level over 0; a change takes new swapchains.
 QVR_CVAR(vr_xr_foveation_offset, "0", CVAR_ARCHIVE)
-// C4q (QUEST_PLAN.md 6x; a probe): the eye swapchains' foveation create flags, read when they are made: 1 scaled bins
+// C4q (QUEST_OPTIMISATIONS.md 6x; a probe): the eye swapchains' foveation create flags, read when they are made: 1 scaled bins
 // (XR_SWAPCHAIN_CREATE_FOVEATION_SCALED_BIN_BIT_FB), 0 none (Meta's GLES sample's: the runtime's choice).
 QVR_CVAR(vr_xr_foveation_flags, "1", CVAR_NONE)
 // C4q (6x; a probe): bits narrowing the foveated images' crash in xrEndFrame: 1 late acquire and the image's invalidate
@@ -768,7 +768,7 @@ QVR_CVAR(vr_xr_foveation_flags, "1", CVAR_NONE)
 // from the engine's framebuffer (the order before C4q), 4 the eyes' path read from vr_xr_foveation itself, not from the
 // images' level (before qfovcrash: Off after High mid-game crashed in xrEndFrame).
 QVR_CVAR(vr_xr_foveation_probe, "0", CVAR_NONE)
-// C5's first path (QUEST_PLAN.md 6w; the ES profile only): 1 draws each eye's scene straight into its swapchain image
+// C5's first path (QUEST_OPTIMISATIONS.md 6w; the ES profile only): 1 draws each eye's scene straight into its swapchain image
 // with the composite's depth texture, 2 with a depth renderbuffer of its own (what vr_xr_foveation uses when this is 0);
 // no post-process: the scene's shaders roll colours off with the tone curve, the in-tile pass grades and dithers (qfov,
 // vr_tonemap.cpp); one pass an eye (not single-pass stereo). -1: never (the post-process path even with foveation). On the
@@ -827,11 +827,11 @@ QVR_CVAR(vr_alias_near_first, "0", CVAR_ARCHIVE)
 // Debug > Profiling and Memory > Own Models Pre-pass: 1 your hands and what they hold drawn into the depth first (as your
 // body and the world's models are), then shaded once a pixel (not while a gun morphs); 0 shaded as drawn (the A/B).
 QVR_CVAR(vr_alias_prepass_own, "1", CVAR_NONE)
-// Debug > Profiling and Memory > Body Pre-pass: (C5c, QUEST_PLAN.md 6zn) 1 your body (and its mirror image) drawn into
+// Debug > Profiling and Memory > Body Pre-pass: (C5c, QUEST_OPTIMISATIONS.md 6zn) 1 your body (and its mirror image) drawn into
 // the depth first, then shaded once a pixel, as before; 0 shaded as drawn: its skinning run once a view, not twice (the
 // Quest preset's choice when it measures faster: a tiler's own hidden surface removal does the pre-pass's work).
 QVR_CVAR(vr_alias_prepass_body, "1", CVAR_NONE)
-// Debug > Profiling and Memory > Pose the Head: (C5d, QUEST_PLAN.md 6zo) for GPU tests on an unworn headset, OpenXR only:
+// Debug > Profiling and Memory > Pose the Head: (C5d, QUEST_OPTIMISATIONS.md 6zo) for GPU tests on an unworn headset, OpenXR only:
 // 1 the rendered head set level at vr_debug_head_pitch degrees (down positive) and vr_debug_head_height high, its yaw kept, the eyes
 // with it (the layers still carry the runtime's poses); vr_debug_hands_front 1 also puts both hands in front of it at
 // the waist (a worn view's forearms). 0 as tracked.
@@ -955,7 +955,7 @@ QVR_CVAR(vr_upscale, "1", CVAR_ARCHIVE)                // below vr_render_scale 
 QVR_CVAR(vr_upscale_sharpness, "0.5", CVAR_ARCHIVE)    // ... its sharpening, 0 none .. 1 most (FSR: RCAS 2 stops below its most at 0.1, its most at 1; NIS: its slider)
 QVR_CVAR(vr_foveated, "3", CVAR_ARCHIVE)               // fixed foveated rendering (NVIDIA variable-rate shading): 0 off, 1 conservative, 2 balanced, 3 aggressive
 QVR_CVAR(vr_foveated_debug, "0", CVAR_NONE)            // show the shading rates (yellow 2x2, red 4x4) and vr_upscale_radius (cyan) in the eyes and the mirror; on the Quest the foveation's zones (vr_gl_foveation's exactly, else vr_xr_foveation's modelled: yellow half, red a quarter of the pixels); 2: vr_xr_foveation's modelled zones on any headset (questrender)
-// Eye-tracked foveation (ROUND25.md, "Quest Pro"): the full-rate region follows the eyes' gaze, not the lens centre
+// Eye-tracked foveation (archive/ROUND25.md, "Quest Pro"): the full-rate region follows the eyes' gaze, not the lens centre
 // (XR_EXT_eye_gaze_interaction: Quest Pro via Virtual Desktop with eye tracking forwarded, Varjo, Vive Pro Eye...).
 // 1 (the default since his ask, 2026-11-21: "if we detect that eye tracking is available, we use it; if we don't, we
 // just foveate in the centre"): the extension asked for at VR start when the runtime offers it; the gaze used while
@@ -969,7 +969,7 @@ QVR_CVAR(vr_mock_gaze, "", CVAR_NONE)
 QVR_CVAR(vr_mock_eye_tracking, "1", CVAR_NONE)
 
 QVR_CVAR(vr_enabled, "0", CVAR_NONE)
-// No main hand setting (ROUND21.md, "Handedness: separate options"): the hands are the physical ones, and each thing
+// No main hand setting (archive/ROUND21.md, "Handedness: separate options"): the hands are the physical ones, and each thing
 // that has a side has its own setting: vr_stick_swap (which stick moves), vr_gadget_arm, vr_flashlight_side.
 QVR_CVAR(vr_stick_swap, "0", CVAR_ARCHIVE | QVR_OWN) // 0: the left stick moves (and, Move Towards: Hand, the left hand steers), the right turns; 1: the other way round (hands::moveHand)
 QVR_CVAR(vr_button_swap, "0", CVAR_ARCHIVE) // 1: the controllers' face buttons and stick clicks swapped as keys (A<->X, B<->Y, RTHUMB<->LTHUMB: whatever is bound to A acts from X), for left-handed play with the sticks swapped (jump off the moving hand); key names shown mirrored. Per-hand gestures stay on their hand (vr_input.cpp swappedKeys)
@@ -980,7 +980,7 @@ QVR_CVAR(vr_crosshair_size, "1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_crosshair_alpha, "0.85", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_crosshair_hue, "-1", CVAR_ARCHIVE | QVR_OWN)        // its colour: hue (degrees; 0 red; -1 vr_player_hue)
 QVR_CVAR(vr_deadzone, "10", CVAR_ARCHIVE)
-// The moving stick (vr_input.cpp moveStick, VR_AdjustMove; ROUND22.md "Thumbstick locomotion response"): its push's
+// The moving stick (vr_input.cpp moveStick, VR_AdjustMove; archive/ROUND22.md "Thumbstick locomotion response"): its push's
 // length (not each axis) past vr_deadzone (% inner) up to the last vr_deadzone_outer % of its travel (full) rescaled
 // onto 0..1, the direction kept; then that to the power vr_move_curve (1 linear; more: finer slow speeds) times the
 // top speed, cl_forwardspeed (times cl_movespeedkey running) but never past sv_maxspeed, so the whole travel counts.
@@ -1031,7 +1031,7 @@ QVR_CVAR(vr_move_min_speed, "-1", CVAR_ARCHIVE)
 QVR_CVAR(vr_move_legacy, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_stick, "0", CVAR_NONE) // Debug: twice a second, the moving stick's push, the speed asked and moved (vr_input.cpp stickDebug)
 // Ways to the menu besides the controller's menu button, which some controllers and runtimes never pass to the game
-// (Pico controllers under SteamVR: player report, ROUND22.md "Menu on any controller"). Each is a press of the menu
+// (Pico controllers under SteamVR: player report, archive/ROUND22.md "Menu on any controller"). Each is a press of the menu
 // button (vr_input.cpp: it opens the menu, and closes it from any page). 0: the menu button only; 1: also both stick
 // clicks together; 2: those, or Y (the off hand's upper button) held 0.8 s; 3: those, or B (the main hand's) held 0.8 s;
 // 4: those, or Y pressed (Y then never reaches the game: no previous weapon, voice notes or hook reel on it).
@@ -1065,13 +1065,13 @@ QVR_CVAR(vr_melee_slap_mult, "0.5", CVAR_ARCHIVE | QVR_RULE)    // a slap's dama
 QVR_CVAR(vr_melee_swish, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: swings short of a blow whoosh softly, fast blows louder than full; 0: only a blow whooshes, at full volume (as before)
 QVR_CVAR(vr_melee_wrist_speed, "1.1", CVAR_ARCHIVE | QVR_RULE)   // m/s the hand itself (its wrist: the hand's turn taken out) must have moved on average over the last 0.12 s to hit (a punch twice this): a wiggle flicks the tip fast but barely moves the wrist (QC vr_melee.qc)
 QVR_CVAR(vr_melee_pommel_wait, "0.05", CVAR_ARCHIVE | QVR_RULE)  // s a pommel's (a handle's end's, a gun butt's) touch waits for the blade or head to reach the same thing, so a cut from close by is a cut; only pommel strikes wait (QC vr_melee.qc)
-// Melee phasing (Combat > Melee; vr_modelcollide.cpp; ROUND21.md, "Melee phasing"): while a hand swings fast its fist and
+// Melee phasing (Combat > Melee; vr_modelcollide.cpp; archive/ROUND21.md, "Melee phasing"): while a hand swings fast its fist and
 // what it holds pass through the monsters' drawn models instead of being drawn stopped at their surface (Hands Stop at
 // Models, vr_model_collide); the walls and the things lying about still stop them. Drawn only, as that stop is: the blow
 // is the tracked hand's either way (QC vr_melee.qc), so the weapon is drawn where the blow is tested.
 QVR_CVAR(vr_melee_phase_speed, "4", CVAR_ARCHIVE | QVR_RULE) // m/s the hand (its grip, relative to the play space) goes at from which it passes through (the author's 4; 2.25: the least speed of any blow, a stab's: 0.75 x vr_melee_speed 3)
 QVR_CVAR(vr_melee_phase_time, "0.2", CVAR_ARCHIVE | QVR_RULE)  // s it still passes through after it slowed below that (the follow-through); then it is eased back out of the model over about 0.2 s, not snapped
-// The empty hand's blow line (QC vr_melee.qc VR_Melee_Line, a fist's; ROUND22.md "The fist's blow line"): its two ends in
+// The empty hand's blow line (QC vr_melee.qc VR_Melee_Line, a fist's; archive/ROUND22.md "The fist's blow line"): its two ends in
 // the hand's frame (units along its forward, right, up from the tracked hand), what strikes between them (the layout's
 // fist and knuckles); the near end behind it a quarter of the line back. Gloved, bare and ghost hands alike. Edited in VR
 // by Weapon Offsets > Edit Blade Shape with the hand empty; vr_blade_dump fist prints them. The defaults are the author's
@@ -1087,7 +1087,7 @@ QVR_CVAR(vr_melee_fist_width, "0.291", CVAR_ARCHIVE)   // times the swept points
 QVR_CVAR(vr_melee_fist_mirror, "1", CVAR_ARCHIVE) // 1: the off hand's line is the main hand's mirrored (its right offsets negated); 0: as they are
 QVR_CVAR(vr_melee_sweep_test, "0", CVAR_NONE) // Debug > Tests: the QC's swept-blade test (vr_melee.qc VR_Melee_SweepTest): scripted sweeps past a target dummy ("meleesweep:" lines, PASS or FAIL); 2 the main hand's blade dumped, 3 its edited shape, 4 the empty hand's fist line (vr_melee_fist_*: "fistline:"), 6 one swing, many hits (the sword_multi scene: "meleemulti:"), 7 every bladed weapon's drawn Blade Start the one start ("bladeone:")
 QVR_CVAR(vr_melee_wall_hold, "0.2", CVAR_ARCHIVE | QVR_RULE)  // s a weapon (a fist holding a prop) that went into a wall or the floor hard enough may land its blow there while it stays at it: the hand held off the wall slows, so a blow judged a frame or two after it met the wall (at the speed it came in at) still counts (QC vr_melee.qc VR_Melee_WallHeld); 0: only in the frame it crosses the surface, and never steeply down onto the floor (as before round 22)
-// Strikes let past the level (ROUND22.md, "Swords past the floor"): a hand swinging at least vr_melee_world_pass_speed,
+// Strikes let past the level (archive/ROUND22.md, "Swords past the floor"): a hand swinging at least vr_melee_world_pass_speed,
 // the far part of what it holds near a monster, a corpse or a ragdoll (within vr_melee_world_pass_reach), has that part
 // let into the walls and the floor: only the share vr_melee_world_pass_length of it (from the hand) is held out of them,
 // so a blade chopping at a body lying on the floor reaches it instead of being pushed back up; for vr_melee_world_pass_time
@@ -1096,7 +1096,7 @@ QVR_CVAR(vr_melee_world_pass_length, "0.35", CVAR_ARCHIVE | QVR_RULE) // the sha
 QVR_CVAR(vr_melee_world_pass_speed, "2.5", CVAR_ARCHIVE | QVR_RULE) // m/s the hand (its grip) swings at from which (a blow's least speed is about 2.25)
 QVR_CVAR(vr_melee_world_pass_time, "0.25", CVAR_ARCHIVE | QVR_RULE) // s it stays let in after the hand slowed (the cut's follow-through), then eased back out over 0.15 s
 QVR_CVAR(vr_melee_world_pass_reach, "12", CVAR_ARCHIVE | QVR_RULE) // units: how near the weapon's far part (as it is and a frame ahead) the body must be
-// One swing, many things (ROUND22.md, "One swing hits everything its edge passes through"; QC VR_Melee_Multi): a swing of
+// One swing, many things (archive/ROUND22.md, "One swing hits everything its edge passes through"; QC VR_Melee_Multi): a swing of
 // a weapon (not a bare fist) strikes each thing its striking part passes through once, each its own blow, and the wall
 // or the floor once as well, in any order: a blow on the floor no longer spends the swing for a body beyond it.
 QVR_CVAR(vr_melee_multi_max, "4", CVAR_ARCHIVE | QVR_RULE)      // things (not the world) one swing strikes at most (1..6)
@@ -1128,7 +1128,7 @@ QVR_CVAR(vr_gadget_test_state, "0", CVAR_NONE)        // the screen shows made-u
 QVR_CVAR(vr_gadget_show_level, "1", CVAR_ARCHIVE)     // the level's name, kills and secrets on the screen
 QVR_CVAR(vr_gadget_stamina, "1", CVAR_ARCHIVE)        // the screen's top row shows stamina (with parry, shove or strike stamina on: vr_parry_stamina, vr_shove_stamina, vr_strike_stamina) and flashes COUNTER while a counter's window is open (vr_meleehud.cpp)
 QVR_CVAR(vr_gadget_light, "0.5", CVAR_ARCHIVE)          // the screen casts a light in its colour the way it faces: strength (0 off)
-// Gear lights (vr_gearlights.cpp; ROUND21.md, "The gadget's side button: gear lights"): the inner button on the wrist
+// Gear lights (vr_gearlights.cpp; archive/ROUND21.md, "The gadget's side button: gear lights"): the inner button on the wrist
 // gadget's lower edge, pressed by the other hand's fingertip (or vr_gear_lights_toggle), clicks and turns the light of
 // the player's own gear down, for stealth: the gadget's and the guns' screens' lights (which the stealth AI's light on
 // the player counts) and glows, and their faces dimmer. The flashlight keeps its own switch.
@@ -1199,7 +1199,7 @@ QVR_CVAR(vr_center_panel_scale, "1.12", CVAR_ARCHIVE)  // (2 before his note vrt
 QVR_CVAR(vr_center_panel, "1", CVAR_ARCHIVE)         // 1: the game's centre prints in front of the head (not on the wrist's hologram) and the maps' view messages as the flat screen's: the flat visor's own centre popup (its glass face, cut corners, glowing bevelled frame, font, wrapping, scanlines, pop in and fade: visor::renderHeadsetCenter); 0: as before (Quake's own centre print on the 2D canvas, the view messages as 3D text)
 QVR_CVAR(vr_view_text_smooth,"0.12", CVAR_ARCHIVE)     // the messages in front of you (the maps' view messages: VR Calibration's boards' texts, its steps, Body Calibration's poses; and the centre prints on the head's panel) follow your head's turn smoothed: seconds to catch up most of the way (0 at once; the author's note vrstart_2026-10-23_01-23-46)
 QVR_CVAR(vr_messages_hologram_only, "1", CVAR_ARCHIVE) // QVR round 21: 1: the game's messages never show in front of you; they wait in the hologram until you look at the gadget, and a new one (not a pickup) chimes from the gadget and buzzes its hand while it is out of view
-QVR_CVAR(vr_loading_notice, "1", CVAR_ARCHIVE)        // (off in 1.0.0, config 122: its campaign-switch crash, fixed in 1.0.1: ROUND22.md, "The Loading... crash, root cause") "Loading..." in front of you before a level change (changelevel, a map transition, map, load, restart: vr_loading.cpp): the load waits until two headset frames showed it, as the runtime keeps showing the last frame while the game loads; 0 off, 1 in the headset, 2 the mock headset too (tests)
+QVR_CVAR(vr_loading_notice, "1", CVAR_ARCHIVE)        // (off in 1.0.0, config 122: its campaign-switch crash, fixed in 1.0.1: archive/ROUND22.md, "The Loading... crash, root cause") "Loading..." in front of you before a level change (changelevel, a map transition, map, load, restart: vr_loading.cpp): the load waits until two headset frames showed it, as the runtime keeps showing the last frame while the game loads; 0 off, 1 in the headset, 2 the mock headset too (tests)
 QVR_CVAR(vr_loading_hold, "0", CVAR_NONE)            // seconds the notice stays before the load starts (0: two frames), to look at it
 QVR_CVAR(vr_tips, "1", CVAR_ARCHIVE)                  // tips for new players (vr_tips.cpp), each shown once, the first time you come near what it is about and can see it: 0 off, 1 a CRT screen floating by it (as the maps' text boards) with a cable to it, 2 in the wrist gadget's hologram (it waits to be seen, chiming from the gadget; the panel when there is no hologram)
 QVR_CVAR(vr_tips_distance, "175", CVAR_ARCHIVE)       // (150 before vr_cfg_version 120) how near (units, 32 a metre or so) you must come to what a tip is about
@@ -1237,7 +1237,7 @@ QVR_CVAR(vr_menu_fine_step, "0.1", CVAR_ARCHIVE)      // a slider's step while t
 QVR_CVAR(vr_menu_grab, "2", CVAR_ARCHIVE)             // moving the menu panel with a grip (vr_menuui.cpp PanelGrab): 0 never; 1 with the laser on its frame (lit there); 2 also on its face once the hand moves vr_menu_grab_deadzone with the grip held (not after a stick push or with the trigger held: the fine modifier then)
 QVR_CVAR(vr_menu_panel_remember, "1", CVAR_ARCHIVE)   // the menu panels after the first (New Panel; MULTI_MENU.md): 1 each opens again where it was last this session (its place from the first panel's); 0 always beside the first
 QVR_CVAR(vr_menu_section_gap, "0.75", CVAR_ARCHIVE)   // the VR pages' space above each section's header (and under the page's title), in rows (0 to 2: 0 none)
-// Menu Look (vr_menu_pages.inc pageMenuLook; ROUND25.md, "Menu look"): the menus' visual hierarchy, each part tweakable.
+// Menu Look (vr_menu_pages.inc pageMenuLook; archive/ROUND25.md, "Menu look"): the menus' visual hierarchy, each part tweakable.
 QVR_CVAR(vr_menu_main_gap, "1.6", CVAR_ARCHIVE)        // the main menu's gap between its groups, over Quake's 10 pixels (0 to 3: 0 none; less where the canvas is short)
 QVR_CVAR(vr_menu_header_scale, "1.25", CVAR_ARCHIVE)   // the VR pages' section headers' letters over a row's (1 to 2)
 QVR_CVAR(vr_menu_minor_scale, "0.75", CVAR_ARCHIVE)    // the Advanced footer section's letters and rows over the others' (0.5 to 1: 1 as the rest)
@@ -1251,7 +1251,7 @@ QVR_CVAR(vr_menu_big_hl_scale, "1.08", CVAR_ARCHIVE)   // that row's size while 
 QVR_CVAR(vr_menu_wheel_scroll, "0.25", CVAR_ARCHIVE)  // the mouse wheel on a menu with a scroll bar: a notch scrolls this part of the rows shown (0 to 1; 0: it moves the selection a row, as before)
 QVR_CVAR(vr_menu_big_hl_alpha, "0.14", CVAR_ARCHIVE)  // that soft bar's opacity at its middle (0.02 to 0.5; 0.14 the small rows' bar's, about 0.31 before 2026-11-13)
 QVR_CVAR(vr_menu_toolbar_groups, "6", CVAR_ARCHIVE)    // the corner's buttons in groups (game, saves, menus, settings, levels, tools, developer): this many pixels between groups (0 to 12: 0 evenly spaced)
-// Select Campaign's groups (Item::Lead, Sub, Note; ROUND25.md, "campvis"): each campaign its title, its Continue under it.
+// Select Campaign's groups (Item::Lead, Sub, Note; archive/ROUND25.md, "campvis"): each campaign its title, its Continue under it.
 QVR_CVAR(vr_menu_group_scale, "1.25", CVAR_ARCHIVE)    // a group's title row's letters over a row's (1 to 2: a campaign's title)
 QVR_CVAR(vr_menu_group_gap, "6", CVAR_ARCHIVE)         // the space above each group, pixels (0 to 16)
 QVR_CVAR(vr_menu_group_indent, "16", CVAR_ARCHIVE)     // a group's secondary rows (Continue) indented this far under its title, pixels (0 to 40)
@@ -1265,7 +1265,7 @@ QVR_CVAR(vr_menu_icon_size, "24", CVAR_ARCHIVE)        // an icon picker's pictu
 QVR_CVAR(vr_menu_icon_dim, "0.55", CVAR_ARCHIVE)       // an icon picker's choices not picked: greyed and faded by this much (0 as the picked one .. 0.9)
 QVR_CVAR(vr_menu_icon_gap, "16", CVAR_ARCHIVE)         // an icon picker's gap between its cards, menu pixels (0 to 24, at most 16 used: every picker's cards spaced alike, four across the row's 320; 16 puts them 80 apart, 4 the old 68)
 QVR_CVAR(vr_menu_icon_name_pitch, "6", CVAR_ARCHIVE)   // an icon picker's two-line names: their lines' pitch, menu pixels (4 to 10; the old 7)
-QVR_CVAR(vr_menu_flat_shortcuts, "1", CVAR_ARCHIVE)    // the VR menus' corner buttons (Back to game, Search, Console, VR Settings, Advanced VR, Levels, Map Library, Relighting) on a flat screen too, for the desktop mouse (vr_menuui.cpp)
+QVR_CVAR(vr_menu_flat_shortcuts, "1", CVAR_ARCHIVE)    // the VR menus' corner buttons (Back to game, Search, VR Settings, Advanced Options, Levels, Map Library, Relighting) on a flat screen too, for the desktop mouse (vr_menuui.cpp; no Console: the ~ key)
 QVR_CVAR(vr_menu_flat_vr_style, "1", CVAR_ARCHIVE)     // on by default (his decision 2026-11-08); with VR off: the headset's menu layout on the window (vr_menuui.cpp, FlatPanel): a panel of the window's shape, the corner's column beside the menu, the desktop mouse as the laser; a corner dragged moves it, the wheel while dragging resizes it
 QVR_CVAR(vr_menu_flat_scale, "0.954", CVAR_ARCHIVE)      // that panel's size, a share of the window's (0.4 to 1): the zoom buttons (- and +) step it by 1.1
 QVR_CVAR(vr_menu_flat_x, "0.5", CVAR_ARCHIVE)          // that panel's middle across the window (0 its left edge, 1 its right)
@@ -1341,7 +1341,7 @@ QVR_CVAR(vr_menu_sharpen, "1", CVAR_ARCHIVE)         // with vr_menu_resolution:
 QVR_CVAR(vr_menu_remember, "1", CVAR_ARCHIVE)         // opening the menu after "Back to game" (the panel's top-left button, or holding the menu button) returns to the page it closed on
 QVR_CVAR(vr_menu_dropdown, "4", CVAR_ARCHIVE)          // a VR page's choice row with this many choices or more opens a list of them on a click or Enter / A (vr_menu.cpp; left and right still step; 0: never, a click steps)
 QVR_CVAR(vr_menu_help_wpm, "200", CVAR_ARCHIVE)        // the VR pages' help under the list: a help longer than its box shows a part at a time, each kept as long as reading its words takes at this many words a minute (vr_menu.cpp drawHelp; 60 to 600)
-// The body's mirror image while a VR page tweaks something worn on it (vr_bodyclone.cpp; ROUND22.md, "A clone of the body
+// The body's mirror image while a VR page tweaks something worn on it (vr_bodyclone.cpp; archive/ROUND22.md, "A clone of the body
 // while tweaking"; Debug > Views).
 QVR_CVAR(vr_menu_body_clone, "1", CVAR_NONE)          // 1: shown while such a page or row is; 2: on every VR page (tests); 0: never
 QVR_CVAR(vr_menu_body_clone_distance, "1.4", CVAR_ARCHIVE) // metres from your eyes to the image's (0.5 to 5)
@@ -1427,7 +1427,7 @@ QVR_CVAR(vr_menu_positions, "", CVAR_ARCHIVE)          // where each VR Settings
 QVR_CVAR(vr_checklist_hide_ticked, "1", CVAR_ARCHIVE)   // Checklist page (the menu's corner button): ticked items left out
 QVR_CVAR(vr_scenario_hint_time, "12", CVAR_ARCHIVE)    // a checklist test scene's hint (vr_scenario.cpp): seconds it floats ahead after Test (vr_scenario hint: again)
 QVR_CVAR(vr_melee_dmg_multiplier, "1.1", CVAR_ARCHIVE | QVR_RULE)
-// Hard damage caps per melee blow (QC combat.qc VR_Melee_CapDamage; ROUND22.md): the blow's strength from speed times its
+// Hard damage caps per melee blow (QC combat.qc VR_Melee_CapDamage; archive/ROUND22.md): the blow's strength from speed times its
 // zone's multiplier is kept within these multiples of the weapon's own base damage, before vr_melee_dmg_multiplier and
 // the punch multiplier.
 QVR_CVAR(vr_melee_dmg_min, "0.5", CVAR_ARCHIVE | QVR_RULE)
@@ -1512,7 +1512,7 @@ QVR_CVAR(vr_2h_virtual_stock_factor, "0.5", CVAR_ARCHIVE)
 // A Cup hotspot (a two-handed pistol grip: held wherever the hands point) takes the virtual stock too (his notes
 // 2026-10-19, the Widowmaker's two handles): the holding hand at the shoulder aims from the shoulder through the other
 // hand (vr_twohand.cpp applyHotspots). 0: a cup never aims.
-// Sticky two-handed grips (ROUND21.md, "Heavy weapons: wrenched out, sticky grips, heavy melee"; vr_twohand.cpp): once
+// Sticky two-handed grips (archive/ROUND21.md, "Heavy weapons: wrenched out, sticky grips, heavy melee"; vr_twohand.cpp): once
 // the helping hand holds a weapon's hotspot, how far off it it may go (20 units plus the hotspot's own Stickiness), the
 // angle it may turn the aim off (vr_2h_angle_threshold) and how far past the muzzle it may go, before it lets go, are
 // times vr_2h_sticky, and times 1 + vr_2h_sticky_fast more while the hands move fast (a swing: the faster hand's speed
@@ -1522,7 +1522,7 @@ QVR_CVAR(vr_2h_sticky_fast_from, "1.5", CVAR_ARCHIVE)  // m/s: the faster hand's
 QVR_CVAR(vr_2h_sticky_fast_full, "4", CVAR_ARCHIVE)    // m/s: all of it from this speed
 QVR_CVAR(vr_2h_sticky_fast_hold, "0.6", CVAR_ARCHIVE)  // seconds it fades over once the hands slow
 QVR_CVAR(vr_debug_2h_grip, "0", CVAR_NONE)             // 1: prints a helping hand taking a weapon's grip, and why it let go (and the stickiness then); 2: and where the grip is, four times a second
-// What a projectile you fire keeps of your motion (QC weapons.qc vrProjectileVelocity; ROUND24.md, "Projectiles keep less
+// What a projectile you fire keeps of your motion (QC weapons.qc vrProjectileVelocity; archive/ROUND24.md, "Projectiles keep less
 // of your motion"), by kind: the share of your own velocity, and of the firing hand's swing (_hand: 1 the hand's own
 // speed; a tracked controller's only, never the flat-screen hands' synthesized motion). Was 0.8 of your velocity and
 // 110 u/s per m/s of the hand for every kind, scaled down a little by kind: a strafe threw nails off the aim (2026-11-08).
@@ -1546,7 +1546,7 @@ QVR_CVAR(vr_proj_inherit_lobbed_hand, "2.5", CVAR_ARCHIVE)
 QVR_CVAR(vr_proj_inherit_spray_along, "0.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_proj_inherit_spray_across, "0.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_proj_inherit_spray_hand, "2", CVAR_ARCHIVE)
-// Weight (vr_weight.cpp; ROUND21.md, "Weight: spring model, stamina, held object offsets; explosive boxes" and "Spring
+// Weight (vr_weight.cpp; archive/ROUND21.md, "Weight: spring model, stamina, held object offsets; explosive boxes" and "Spring
 // only; Weapon Weights and Held Object Weights; weight and damage"): what a hand holds (a weapon, a carried prop, the
 // flashlight) follows it through a damped spring, by its mass, balance and length. The Spring is the only model.
 QVR_CVAR(vr_weight_stamina, "1", CVAR_ARCHIVE | QVR_RULE)           // tired, things weigh more: below vr_weight_stamina_from of the stamina (Parry Stamina) the weight grows
@@ -1560,7 +1560,7 @@ QVR_CVAR(vr_stamina_speed, "1", CVAR_ARCHIVE | QVR_RULE)           // tired, you
 // Round 21, "Heavy weapons: wrenched out, sticky grips, heavy melee" (config 59): from 5 kg (was 10) and 0.5 (was 0.75),
 // so heavy weapons strike slower: the rocket launcher (8 kg) at 0.79 of the speeds, the laser cannon and the chainsaw
 // (15 kg) at 0.58, a 25 kg box 0.45 (0.50 before).
-// Wrenched out (experimental; ROUND21.md, "Heavy weapons: wrenched out, sticky grips, heavy melee"; vr_weight.cpp): a
+// Wrenched out (experimental; archive/ROUND21.md, "Heavy weapons: wrenched out, sticky grips, heavy melee"; vr_weight.cpp): a
 // weapon at least vr_weight_drop_from kg (its own mass) falls out of the hand when the controller turns faster than
 // vr_weight_drop_speed degrees a second (over vr_weight_drop_window s: a snap or a twist of the wrist) times
 // (from / mass)^vr_weight_drop_curve, times vr_weight_drop_2h held in both hands. The controller's own turn as tracked:
@@ -1570,7 +1570,7 @@ QVR_CVAR(vr_weight_drop_from, "10", CVAR_ARCHIVE)      // kg: lighter weapons ne
 QVR_CVAR(vr_weight_drop_speed, "1900", CVAR_ARCHIVE)   // degrees a second a weapon of vr_weight_drop_from kg may turn at
 QVR_CVAR(vr_weight_drop_curve, "1", CVAR_ARCHIVE)      // heavier, times (from / mass)^this (1: 15 kg, 2/3 of it: 1267)
 QVR_CVAR(vr_weight_drop_velocity, "0.4", CVAR_ARCHIVE) // times a throw's velocity and spin, wrenched out (the grip lost: no throw)
-// Heavy handling (ROUND22.md, "Heavy weapons: struggle, droop, recoil, two-handed swings"; vr_weight.cpp, QC vr_melee.qc;
+// Heavy handling (archive/ROUND22.md, "Heavy weapons: struggle, droop, recoil, two-handed swings"; vr_weight.cpp, QC vr_melee.qc;
 // Weapon Weights > Heavy Handling): each weapon's weight class, its Heft (0 light .. 1 the laser cannon; Weapon Weights,
 // w_heft; -1 from its mass), times how much of it is held in one hand (none with the other hand on it), makes it lag an
 // abrupt wrist snap springily (the wrist's stiffness and damping on it lowered), droop (its barrel or head sags, the aim
@@ -1609,7 +1609,7 @@ QVR_CVAR(vr_embed_probe_jraw, "0", CVAR_NONE)          // a held stuck blade's j
 QVR_CVAR(vr_embed_probe_jdrawn, "0", CVAR_NONE)        // ... and as drawn, smoothed (vr_embed_ragdoll_smooth_time)
 QVR_CVAR(vr_embed_probe_jlag, "-1", CVAR_NONE)         // cm the most the drawn blade trailed its place in the body
 QVR_CVAR(vr_embed_probe_jon, "0", CVAR_NONE)           // frames measured
-QVR_CVAR(vr_embed_probe_hctl, "-1", CVAR_NONE)         // degrees the most a hand wholly on a blade's handle was drawn turned from its controller (the flip grip: either grip, ROUND25.md "flipgrip")
+QVR_CVAR(vr_embed_probe_hctl, "-1", CVAR_NONE)         // degrees the most a hand wholly on a blade's handle was drawn turned from its controller (the flip grip: either grip, archive/ROUND25.md "flipgrip")
 QVR_CVAR(vr_embed_probe_gibsnap, "-1", CVAR_NONE)      // vr_embed_test 34: cm the last hand that took hold of a skewered gib was moved to be drawn on its surface, as it did
 QVR_CVAR(vr_embed_probe_skew, "-1", CVAR_NONE)         // vr_embed_test 29 (set -1 to start): cm the most a gib on a blade in the hand was drawn off its place on the drawn blade
 QVR_CVAR(vr_embed_probe_skewn, "0", CVAR_NONE)         // and the frames it was measured in
@@ -1631,11 +1631,11 @@ QVR_CVAR(vr_debris_rocks, "1", CVAR_ARCHIVE | QVR_RULE)             // rocks (na
 QVR_CVAR(vr_debris_bricks, "1", CVAR_ARCHIVE | QVR_RULE)            // bricks (brick walls)
 QVR_CVAR(vr_debris_mp_max, "-1", CVAR_ARCHIVE | QVR_RULE)           // most pieces in a multiplayer map (server entities, to pick up and throw: each in sight costs every remote client's datagram); -1: as in single player (vr_debris_max), 0: none
 QVR_CVAR(vr_debug_debris, "0", CVAR_NONE)                // 1: a line per map (pieces, spots, time, the layout's hash); 2: and each piece; 3: and each spot rejected, why
-// Wooden crates (vr_crates.cpp, QC vr_crates.qc; ROUND21.md, "Wooden crates"): placed at map load by walls and in
+// Wooden crates (vr_crates.cpp, QC vr_crates.qc; archive/ROUND21.md, "Wooden crates"): placed at map load by walls and in
 // corners, heavy physics props that break into light pieces, sometimes holding ammo or health; they hide you from monsters.
 QVR_CVAR(vr_crates, "1", CVAR_ARCHIVE | QVR_RULE)                   // 1: crates placed about the maps (next map; single player); 0: none
 QVR_CVAR(vr_crate_health, "75", CVAR_ARCHIVE | QVR_RULE)            // a small crate's health (a large one's by its size: 1.6 times); 0: can't be broken
-// The props' impact rule (QC vr_carry.qc VR_Prop_Impact; ROUND22.md "Prop impacts"): a hand's or weapon's hit on a prop that
+// The props' impact rule (QC vr_carry.qc VR_Prop_Impact; archive/ROUND22.md "Prop impacts"): a hand's or weapon's hit on a prop that
 // breaks (a crate, a barrel, an explosive box, AD's and the expansions' breakables), or one held and smashed into something,
 // at its break speed or faster breaks it; from half of it, it is damaged by (2 x speed / break speed - 1) of its full health.
 QVR_CVAR(vr_prop_break_speed, "18", CVAR_ARCHIVE | QVR_RULE)        // m/s: a small crate's break speed (75 health); others' by the square root of their health over 75 (0.5x .. 2.5x) times their material's
@@ -1653,7 +1653,7 @@ QVR_CVAR(vr_crate_sight, "1", CVAR_ARCHIVE | QVR_RULE)              // 1: crates
 QVR_CVAR(vr_crate_shield, "2", CVAR_ARCHIVE | QVR_RULE)             // a crate you hold stops monsters' bullets (it takes them); 2: explosive boxes too; 2: an explosive box too (it blows up); 0: they pass through what you hold
 QVR_CVAR(vr_debug_crates, "0", CVAR_NONE)                // 1: a line per map (crates, spots, rejections, the layout's hash); 2: each crate and its clearance; 3: each spot rejected
 QVR_CVAR(vr_debug_deadanim, "0", CVAR_NONE)              // prints (developer 1) each dead monster whose think is its AI's animation again or whose frame changes 3 s after its death (QC vr_deadanim.qc)
-// Wall torches taken off their walls (QC vr_walltorch.qc, vr_walltorch.cpp; ROUND21.md, "Wall torches you can take").
+// Wall torches taken off their walls (QC vr_walltorch.qc, vr_walltorch.cpp; archive/ROUND21.md, "Wall torches you can take").
 QVR_CVAR(vr_walltorch, "1", CVAR_ARCHIVE | QVR_RULE)                // 1: id's wall torches can be pulled out (by hand or force grab) and held as a burning club; 0: fixed, as id's (next map)
 QVR_CVAR(vr_walltorch_grab_time, "0.6", CVAR_ARCHIVE | QVR_RULE)    // s: a grip pressed with the hand empty keeps reaching for a torch on its wall while it stays held, this long after the press, the hand slower than a punch (a fist closed on the way takes the torch as it gets there); 0: only the press there (0.2 s, as a box)
 QVR_CVAR(vr_walltorch_forcegrab, "1", CVAR_ARCHIVE | QVR_RULE)      // 1: torches are force grabbed off their walls, and lying about
@@ -1661,10 +1661,10 @@ QVR_CVAR(vr_walltorch_die_time, "6", CVAR_ARCHIVE | QVR_RULE)       // s a dying
 QVR_CVAR(vr_walltorch_relight, "1", CVAR_ARCHIVE | QVR_RULE)        // 1: a dying or burnt-out torch held in a burning torch's flame, the map's flames (light_flame_*) or lava lights again
 QVR_CVAR(vr_walltorch_shot, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: a wall torch takes damage so that what you shoot meets it: a hitscan shot, a nail, a rocket, a grenade, a laser or a thing thrown into it hard knocks it off its wall (it falls lit; melee blows and your hand take it as before). 0: shots go through it, as id's (next map)
 QVR_CVAR(vr_walltorch_shadows, "1", CVAR_ARCHIVE | QVR_RULE)        // 1: a taken torch's light casts shadows (one of vr_shadow_dlights' slots), whatever vr_torch_light_shadows says
-// A torch's flame (vr_walltorch.cpp; ROUND21.md, "Torch flames: upright from the head's top, swings, smoke, burning you"; Combat > Burning > Torch Flame).
+// A torch's flame (vr_walltorch.cpp; archive/ROUND21.md, "Torch flames: upright from the head's top, swings, smoke, burning you"; Combat > Burning > Torch Flame).
 QVR_CVAR(vr_walltorch_drips, "5", CVAR_ARCHIVE | QVR_RULE)          // burning drips a second falling off a torch held upside down (0: none)
 QVR_CVAR(vr_walltorch_debug, "0", CVAR_NONE)             // 1: each taken lit torch's flame in the console twice a second, 2 every frame (wtflame: how far upside down, its foot, speed, flattening, what of you it touches)
-// Burning (QC vr_burning.qc; ROUND21.md, "Burning"; Combat > Burning): a lit torch's blow, a thrown lit torch, a lava nail.
+// Burning (QC vr_burning.qc; archive/ROUND21.md, "Burning"; Combat > Burning): a lit torch's blow, a thrown lit torch, a lava nail.
 QVR_CVAR(vr_burn_corpses, "1", CVAR_ARCHIVE | QVR_RULE)             // 1: corpses catch fire too (Gibs and Corpses' corpses), and a monster dying burning burns on
 QVR_CVAR(vr_burn_touch, "1", CVAR_ARCHIVE | QVR_RULE)               // 1: lit torch touch ignites monsters/corpses; mapper flames touching your body use the same burn
 QVR_CVAR(vr_burn_lava_nails, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: your lava nails (the nailguns' lava ammo) set what they hit on fire
@@ -1732,7 +1732,7 @@ QVR_CVAR(vr_holster_weapons_draw_shoulder, "0", CVAR_ARCHIVE)
 // the hand reaches for it), in the body's frame there (vr_view.cpp turnHolster), mirrored for the left one as the
 // offsets' Y is: pitch tips its top away from the body, yaw turns its face outwards, roll tips its top outwards (a
 // hanging gun's muzzle in). 0 0 0: as before.
-// The grenade pouch (vr_handgrenade; docs/vr-port/ROUND21.md, "Hand grenades from the back pouch"): on the belt at the
+// The grenade pouch (vr_handgrenade; docs/vr-port/archive/ROUND21.md, "Hand grenades from the back pouch"): on the belt at the
 // small of the back. X forward (negative: back), units: with the body drawn, the default (-7) is on the back and X moves
 // it from there (forward, it goes round the hips); Y to the right; Z up (times the height calibration, as the holsters').
 QVR_CVAR(vr_show_grenade_pouch, "0", CVAR_NONE)
@@ -1740,7 +1740,7 @@ QVR_CVAR(vr_grenade_pouch_x, "-7", CVAR_ARCHIVE)
 QVR_CVAR(vr_grenade_pouch_y, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_grenade_pouch_z, "3", CVAR_ARCHIVE)
 QVR_CVAR(vr_grenade_pouch_thresh, "5.5", CVAR_ARCHIVE)  // units a hand must be within to be at it
-// The holsters' and pouches' zones (vr_holsterzones.hpp; ROUND22.md, "Holster zones: boxes where they are drawn"): 1 an
+// The holsters' and pouches' zones (vr_holsterzones.hpp; archive/ROUND22.md, "Holster zones: boxes where they are drawn"): 1 an
 // oriented box at each as drawn, a gun's grip and body tested, a gun never taken by a pouch; 0 the old spheres round each
 // reach point, the hand alone (any hand at the ammo pouch's sphere got it, a gun let go there fell). The box's half
 // sizes are the reach (the Threshold sliders, vr_*_thresh) times _depth (out of the body), _width (along it), _height
@@ -1806,7 +1806,7 @@ QVR_CVAR(vr_holster_zone_grenade_drag, "0", CVAR_NONE)
 // zone too (2026-10-17: "some weapons' handles pop out of the shoulder, and grabbing the holstered weapon by the handle
 // fails"). 0: the box alone.
 QVR_CVAR(vr_holster_zone_handle_radius, "3", CVAR_ARCHIVE)
-// Holster Setup (vr_holstersetup.cpp; ROUND22.md, "Holster Setup: drag and drop"; VR Settings > Holsters): 1 a holster
+// Holster Setup (vr_holstersetup.cpp; archive/ROUND22.md, "Holster Setup: drag and drop"; VR Settings > Holsters): 1 a holster
 // dragged there moves its pair mirrored (into the pair's offsets, vr_hip_offset_* and so on, or the seated ones while
 // seated); 0 it alone (its trim below). Remembered between sessions.
 QVR_CVAR(vr_holstersetup_symmetry, "1", CVAR_ARCHIVE)
@@ -1927,12 +1927,12 @@ QVR_CVAR(vr_drips_debug, "0", CVAR_NONE)            // 1: print each wet thing c
 QVR_CVAR(vr_wounds_budget, "1", CVAR_NONE)
 QVR_CVAR(vr_wounds_budget_wait, "0.15", CVAR_NONE)   // ... the longest an event waits (s; questspikes2: 0.04 -> 0.15, a crowd gibbed painted over ~11 frames, not 3: the Quest's worst paint frame 10.5 -> 3.3 ms): what is left then is shared out over the frames left
 QVR_CVAR(vr_wounds_splash_budget, "1", CVAR_NONE)   // the splashes of blood onto what lies near (wounds.cpp splashFrame) painted at most this many ms of a frame (after the first), the rest the next frames (each kept alive up to 0.5 s more); 0 all in their frame, as before (questspikes2: a crowd gibbed, 13-17 ms of the Quest's frame)
-// Flesh dents (vr_dents.cpp; ROUND22.md, "Flesh dents"): hits push monsters' and corpses' surfaces in, raw flesh inside.
+// Flesh dents (vr_dents.cpp; archive/ROUND22.md, "Flesh dents"): hits push monsters' and corpses' surfaces in, raw flesh inside.
 QVR_CVAR(vr_gore_dents, "1", CVAR_ARCHIVE)            // bullets, pellets, nails, blades and blasts dent the bodies they hit
 QVR_CVAR(vr_gore_dents_depth, "2.5", CVAR_ARCHIVE)    // how deep the dents push in, times their own (0 flat: the raw flesh only; his config of 2026-10-20, 3 before)
 QVR_CVAR(vr_gore_dents_size, "1.25", CVAR_ARCHIVE)       // how wide the dents are, times their own (and as much deeper)
 QVR_CVAR(vr_gore_dents_max, "12", CVAR_ARCHIVE)        // dents a body keeps (1..16): past it, the oldest merges into its neighbour
-// Gore: bloody hands and washing (vr_wounds.cpp; ROUND21.md, "Gore: bloody hands, washing, dying bodies, blood mist").
+// Gore: bloody hands and washing (vr_wounds.cpp; archive/ROUND21.md, "Gore: bloody hands, washing, dying bodies, blood mist").
 QVR_CVAR(vr_gore_hands, "1", CVAR_ARCHIVE)            // grabbing a gib or a head bloodies the hand holding it: how much (0 none; the wound skins: 1 a bloody hand)
 QVR_CVAR(vr_gore_wash, "1", CVAR_ARCHIVE)             // water washes the blood off your body and hands, where they are under it
 QVR_CVAR(vr_gore_wash_time, "1.5", CVAR_ARCHIVE)      // seconds under water to wash the blood off fully
@@ -1940,7 +1940,7 @@ QVR_CVAR(vr_gore_reopen, "1", CVAR_ARCHIVE)           // hurt, your wounds re-op
 QVR_CVAR(vr_gore_reopen_delay, "4", CVAR_ARCHIVE)     // seconds out of the water, clean, before they re-open
 QVR_CVAR(vr_gore_reopen_time, "1.5", CVAR_ARCHIVE)    // seconds over which they re-open, one after another (0: all at once)
 QVR_CVAR(vr_gore_reopen_fade, "10", CVAR_ARCHIVE)     // seconds each re-opened wound takes to bleed back to its full blood (0: at once)
-// Gore: blood on you and your gear (vr_wounds.cpp; ROUND21.md, "Blood on you, your weapons and props").
+// Gore: blood on you and your gear (vr_wounds.cpp; archive/ROUND21.md, "Blood on you, your weapons and props").
 QVR_CVAR(vr_gore_spatter, "1", CVAR_ARCHIVE)          // blood thrown from hits near you onto your hands, arms, body and what you hold: how much (0 none)
 QVR_CVAR(vr_gore_spatter_melee, "1", CVAR_ARCHIVE)    // ... from your blows (fists, blades, props, guns as clubs): times
 QVR_CVAR(vr_gore_spatter_saw, "2", CVAR_ARCHIVE)      // ... from a chainsaw's cuts: times
@@ -1971,7 +1971,7 @@ QVR_CVAR(vr_body_debug, "0", CVAR_NONE)              // 1 draw the skeleton; 2, 
 QVR_CVAR(vr_body_eye_forward, "0.08", CVAR_ARCHIVE)   // metres from the top of the neck to the eyes, forward and up
 QVR_CVAR(vr_body_eye_up, "0.08", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_crouch_tilt, "20", CVAR_ARCHIVE)    // degrees the back tilts forward in a full crouch
-// The crouched pose (vr_avatar.cpp solveTorso, solveArm; vr_body.cpp; ROUND21.md, "Crouched pose"; the author's note
+// The crouched pose (vr_avatar.cpp solveTorso, solveArm; vr_body.cpp; archive/ROUND21.md, "Crouched pose"; the author's note
 // vrfiringrange_2026-10-09_17-51-39: crouched, the torso hid the ammo pouch and the holsters, his own sits further back,
 // the shoulders back): offsets the body takes on top of the standing ones, all of them at a full crouch (the pelvis at
 // squatting height), blended by how deep the crouch is: the share is _strength times the depth to the power _curve
@@ -2009,7 +2009,7 @@ QVR_CVAR(vr_ammo_pouch_crouch_x, "2", CVAR_ARCHIVE)
 QVR_CVAR(vr_ammo_pouch_crouch_z, "7", CVAR_ARCHIVE)
 QVR_CVAR(vr_ammo_pouch_crouch_pitch, "29", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_torso_back, "0.07", CVAR_ARCHIVE)       // metres the torso sits further behind the neck (negative: in front)
-// Which way the torso faces (vr_torso.cpp; ROUND21.md, "Torso direction"): guessed from the head and the hands.
+// Which way the torso faces (vr_torso.cpp; archive/ROUND21.md, "Torso direction"): guessed from the head and the hands.
 // Body tracking (vr_bodytrack.cpp: XR_FB_body_tracking + XR_META_body_tracking_full_body, Quest 3 through Virtual Desktop)
 QVR_CVAR(vr_bodytrack, "1", CVAR_ARCHIVE)             // the runtime's tracked body blended into the guessed one where the headset offers it (0: off, the guesses alone)
 QVR_CVAR(vr_bodytrack_arms, "1", CVAR_ARCHIVE)        // the arms' share: the elbows swing to the tracked ones' side (the hands stay on the controllers) (0 .. 1)
@@ -2040,7 +2040,7 @@ QVR_CVAR(vr_bodytrack_synth_forearm, "1.1", CVAR_NONE)  // its forearms' length,
 QVR_CVAR(vr_bodytrack_synth_wrist, "8", CVAR_NONE)    // cm its wrists are behind vr_bodytrack_synth_wrist_from's point, along the controller (the controller-to-wrist offset)
 QVR_CVAR(vr_bodytrack_synth_wrist_from, "1", CVAR_NONE) // where its wrists are measured from: 1 the controller's grip (where Meta puts them), 0 the avatar's last posed wrists (with _wrist 0, _shoulders, _upper_arm and _forearm 1 and _shoulder_forward 0: a self-check)
 QVR_CVAR(vr_body_legs_back, "0.3", CVAR_ARCHIVE)        // metres the feet stand behind the head (negative: in front)
-// Body and Equipment (VR Settings; ROUND22.md, "Body and Equipment"). Leg fit: the legs (hip to ankle) lengthened or
+// Body and Equipment (VR Settings; archive/ROUND22.md, "Body and Equipment"). Leg fit: the legs (hip to ankle) lengthened or
 // shortened so that, standing at the height the headset sees you stand at (learnt as Leaning Detection learns it), the
 // feet reach the floor with the knees straight: a Height (vr_height_calibration) off from your eyes' real height no
 // longer leaves the feet hanging in the air or the knees bent (0: the legs as the body's proportions make them, as
@@ -2143,7 +2143,7 @@ QVR_CVAR(vr_flashlight_head_zone_radius, "0.125", CVAR_ARCHIVE)
 QVR_CVAR(vr_show_flashlight_zones, "0", CVAR_NONE)     // draws those zones (green where the torch or a hand is in one) and the held torch's middle
 // Spent shell casings (vr_shells.cpp): the shotgun throws one out as it cycles, the super shotgun two as it is reloaded.
 QVR_CVAR(vr_shells, "1", CVAR_ARCHIVE)                // 0: none
-// The shotgun's auto pump (vr_autopump.cpp; ROUND21.md, "Shotgun auto pump"): after each shot its fore-end is driven back
+// The shotgun's auto pump (vr_autopump.cpp; archive/ROUND21.md, "Shotgun auto pump"): after each shot its fore-end is driven back
 // along its guide rods and forward again, and the spent shell leaves as it reaches the back (always: vr_autopump 0, the
 // fore-end still and the shell 0.22 s after the shot, retired in round 23).
 QVR_CVAR(vr_autopump_time, "0.3", CVAR_ARCHIVE)       // seconds of game time the stroke takes, back and forward (0.1-0.48: done before the shotgun can fire again)
@@ -2151,7 +2151,7 @@ QVR_CVAR(vr_autopump_delay, "0.25", CVAR_ARCHIVE)     // seconds of game time fr
 QVR_CVAR(vr_autopump_sound, "0.5", CVAR_ARCHIVE)      // volume of its two clacks, the slide going back and slamming home (0 off)
 QVR_CVAR(vr_autopump_haptics, "1", CVAR_ARCHIVE)      // strength of the light ticks in the hand at the back and home (0 off)
 QVR_CVAR(vr_autopump_hold, "-1", CVAR_NONE)           // test: 0..1 holds every shotgun's fore-end at that point of the stroke (0.35-0.45 the back; -1 off)
-// Weapon clash (QC vr_ownclash.qc; ROUND23.md, "Weapon clash"): your two held weapons meeting fast enough spark and
+// Weapon clash (QC vr_ownclash.qc; archive/ROUND23.md, "Weapon clash"): your two held weapons meeting fast enough spark and
 // sound by what they are made of (blade on blade sparks and tinks, gun on gun a dull knock). Weapons > Weapon Effects.
 QVR_CVAR(vr_clash_melee, "1", CVAR_ARCHIVE)           // your melee weapons clash (swords, axes, the crowbar, a carried club)
 QVR_CVAR(vr_clash_ranged, "1", CVAR_ARCHIVE)          // your guns clash (a pair clashes when both of its weapons do)
@@ -2161,7 +2161,7 @@ QVR_CVAR(vr_clash_volume, "1", CVAR_ARCHIVE)          // the clash's sound's vol
 QVR_CVAR(vr_clash_haptics, "1", CVAR_ARCHIVE)         // the light buzz in both hands times this (0 none)
 QVR_CVAR(vr_clash_cooldown, "0.2", CVAR_ARCHIVE)      // seconds after a clash before the pair can clash again
 QVR_CVAR(vr_clash_test, "0", CVAR_NONE)               // the QC's tests (Debug > Tests > Weapon Clash; vr_ownclash_test.qc): 1 the rule's cases on laid-out swings, 2 two swords in the mock hands swung together slowly then fast
-// Weapon effects (vr_weaponfx.cpp; ROUND21.md, "Weapon effects: recoil, muzzle flash, tracers"): each weapon's own
+// Weapon effects (vr_weaponfx.cpp; archive/ROUND21.md, "Weapon effects: recoil, muzzle flash, tracers"): each weapon's own
 // settings are Weapon Offsets > Effects (vr_wofs_fx_*: which weapons kick and flash, their tracers' multipliers).
 QVR_CVAR(vr_weapon_recoil, "1", CVAR_ARCHIVE | QVR_RULE)          // 0: no programmatic recoil
 QVR_CVAR(vr_recoil_amount, "1", CVAR_ARCHIVE)         // every weapon's recoil (its own Kick Back cm and Muzzle Rise degrees) times this (looks only: the aim stays; the old vr_recoil_kick and vr_recoil_rise are in each weapon's own since vr_wofs_version 74)
@@ -2186,7 +2186,7 @@ QVR_CVAR(vr_muzzle_flash_enemies, "1", CVAR_ARCHIVE)   // the grunts' and enforc
 QVR_CVAR(vr_muzzle_smoke_enemies, "1", CVAR_ARCHIVE)   // puffs of gun smoke out of an enforcer's rifle's and a grunt's gun's muzzle as they fire (as your guns'; 0 none; NOTES.md vrfiringrange_2026-10-02_01-21-23, grunts _15-52-01)
 QVR_CVAR(vr_tracers, "1", CVAR_ARCHIVE)                // bullet tracers for hitscan shots (the shotguns, the burst rifle; a weapon's Tracers may differ)
 QVR_CVAR(vr_tracers_enemies, "1", CVAR_ARCHIVE)        // the monsters' hitscan shots (the grunts') too
-// Gunfire particles (vr_gunfx.cpp; ROUND23.md, "Punchier gunfire"): per shot, by the weapon's id, yours, the armed
+// Gunfire particles (vr_gunfx.cpp; archive/ROUND23.md, "Punchier gunfire"): per shot, by the weapon's id, yours, the armed
 // grunts' and the grunts' and enforcers' guns alike.
 QVR_CVAR(vr_gunfx, "1", CVAR_ARCHIVE)                  // 0: none of them (the effects below)
 QVR_CVAR(vr_gunfx_sparks, "1", CVAR_ARCHIVE)           // a cone of sparks out of the muzzle (the energy guns: electric arcs)
@@ -2429,8 +2429,8 @@ QVR_CVAR(vr_explosion_debris_max, "96", CVAR_ARCHIVE) // oldest retired first, h
 QVR_CVAR(vr_explosion_debris_mp_max, "24", CVAR_ARCHIVE) // most at once in multiplayer (server entities: each in sight costs every remote client's datagram about 26 bytes a frame while it lives); -1: as in single player (vr_explosion_debris_max), 0: none
 QVR_CVAR(vr_explosion_debris_trail, "1", CVAR_ARCHIVE) // trail density, 0 off
 QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunks, cap 16 of the shared dlights
-QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_PLAN.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (under the ES profile's plain lights' loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
-// Debug > Profiling and Memory > Skip Empty Lit Commands (Quest): (C4w, QUEST_PLAN.md 6zc) 1 the world split by surface
+QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_OPTIMISATIONS.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (under the ES profile's plain lights' loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
+// Debug > Profiling and Memory > Skip Empty Lit Commands (Quest): (C4w, QUEST_OPTIMISATIONS.md 6zc) 1 the world split by surface
 // (vr_gl_world_unlit 2) draws only the lit commands of textures with a surface a reaching light's sphere touches in the
 // view's PVS (r_world.c R_WorldLitTextures: a CPU walk of the leaves); 0 every texture's lit command, as C4v (the A/B).
 QVR_CVAR(vr_gl_world_lit_skip, "1", CVAR_NONE)
@@ -2439,12 +2439,12 @@ QVR_CVAR(vr_gl_world_lit_skip, "1", CVAR_NONE)
 // worked out from a grid of the leaves round each light (the same answer: the hub 0.87 -> 0.08 ms CPU on the PC);
 // 0 every leaf walked for each view, as C4w (the A/B); 2 the grid's and every leaf's both, compared (vr_gl_world_lit_stats).
 QVR_CVAR(vr_gl_world_lit_reuse, "1", CVAR_NONE)
-// Debug > Profiling and Memory > Dynamic Lights in the Lightmap (Quest): (C5b, QUEST_PLAN.md 6zm) 1: under the ES
+// Debug > Profiling and Memory > Dynamic Lights in the Lightmap (Quest): (C5b, QUEST_OPTIMISATIONS.md 6zm) 1: under the ES
 // profile the dynamic lights are added into the lightmap's texels on the CPU once a frame (Quake's own way, the
 // lightmap's 16-unit grid) and the world is drawn without the lights' loop; 0 (default): the loop, per pixel. The
 // models and particles take the lights per pixel either way. No effect on the PC's shaders (no unlit world form).
 QVR_CVAR(vr_gl_world_dlmap, "0", CVAR_ARCHIVE) // saved (C5j): the Quest preset sets 1, kept across starts
-// Debug > Profiling and Memory > Quake-Style Dynamic Lights (Quest): (C5g, QUEST_PLAN.md 6zr) 1: under the ES profile
+// Debug > Profiling and Memory > Quake-Style Dynamic Lights (Quest): (C5g, QUEST_OPTIMISATIONS.md 6zr) 1: under the ES profile
 // both of Quake's ways at once: the world's dynamic lights summed into a light texture once a frame (as
 // vr_gl_world_dlmap 1) and your body's added to its light on the CPU (as vr_gl_alias_body 2), each light as the
 // per-pixel loop gives it; 0 (default): as those two say (qvr::dlightmap::quakeLights). No effect on the PC's shaders.
@@ -2517,7 +2517,7 @@ QVR_CVAR(vr_shadow_atlas, "8192", CVAR_ARCHIVE)        // shadow map atlas size 
 QVR_CVAR(vr_shadow_atlas_grow, "1", CVAR_ARCHIVE)   // the shadow atlases start small (64 MB, one row of map light slots) and grow as the map's lights need them, until the next map; 0: their full size at once (352 MB at the defaults)
 QVR_CVAR(vr_shadow_stats, "0", CVAR_NONE)            // print what is shadowed and the GPU time, once a second; 2: also each frame, every shadowed light and its shadow's strength
 QVR_CVAR(vr_shadow_layered, "1", CVAR_NONE)            // shadow casters drawn once per light into all the faces they reach (needs GL_ARB_shader_viewport_layer_array or the AMD/NV one, else 0), 0 once per face (Debug > Profiling; vr_shadow_layered_check)
-// Retro lighting (vr_retrolight.cpp, vr_retrolight.h; Graphics > Retro Lighting; ROUND21.md "Retro lighting"): Quake's coarse light, fixed to the surfaces (no swimming in VR)
+// Retro lighting (vr_retrolight.cpp, vr_retrolight.h; Graphics > Retro Lighting; archive/ROUND21.md "Retro lighting"): Quake's coarse light, fixed to the surfaces (no swimming in VR)
 QVR_CVAR(vr_retrolight, "1", CVAR_ARCHIVE)                  // the switch for all of it
 QVR_CVAR(vr_retrolight_spacing, "1", CVAR_ARCHIVE)          // the light levels' spacing: 0 even in light (Quake's colormap: the shade crushed to black at few levels), 1 even in brightness
 QVR_CVAR(vr_retrolight_edge_soft, "1", CVAR_ARCHIVE)        // the blocks' edges (lightmap, dynamic lights, shadows), pixels wide (0: nearest, crawls)
@@ -2600,19 +2600,19 @@ QVR_CVAR(vr_gore_size, "1", CVAR_ARCHIVE)              // how big the gore's spl
 QVR_CVAR(vr_gore_pools, "1", CVAR_ARCHIVE)             // pools of blood spreading under corpses and gibs: their size (0 none)
 QVR_CVAR(vr_gore_drips, "1", CVAR_ARCHIVE)             // blood dripping from splats on the ceiling and from hanging gibs: how long and how much (0 none)
 QVR_CVAR(vr_gore_wound_drips, "1", CVAR_ARCHIVE)       // wounded monsters drip blood from where they were hit all the while they are hurt, more the more hurt; their corpses a while (vr_drips.cpp; vr_drips_blood_*; none with vr_gore 0)
-// Your own gore as the enemies' (ROUND24.md, "Player gore parity"; experimental): your body, arms and hands bleed from where
+// Your own gore as the enemies' (archive/ROUND24.md, "Player gore parity"; experimental): your body, arms and hands bleed from where
 // you are hit (the wound events' points on them as drawn). None with vr_gore 0; none close to the eyes (vr_player_gore_eye_clear).
 QVR_CVAR(vr_player_gore, "1", CVAR_ARCHIVE)            // on (each its own below too)
 QVR_CVAR(vr_player_gore_streams, "1", CVAR_ARCHIVE)    // ... a shot, a nail or a blade may open a blood stream from the wound (vr_gore_streams' look; vr_player_gore_stream_*)
 QVR_CVAR(vr_player_gore_drips, "1", CVAR_ARCHIVE)      // ... your wounds drip blood from where you were hit while you are hurt, as a wounded enemy's (vr_player_gore_drip_rate)
 QVR_CVAR(vr_player_gore_splash, "1", CVAR_ARCHIVE)     // ... a hit splashes drops of blood out of the wound (vr_player_gore_splash_amount)
-// Gore sounds (vr_goresound.cpp; ROUND22.md, "Gore sounds"): stump spurts, streams splattering, chokes, tears, squelches,
+// Gore sounds (vr_goresound.cpp; archive/ROUND22.md, "Gore sounds"): stump spurts, streams splattering, chokes, tears, squelches,
 // wet steps, gibs slapping walls (sound/vr/gore/*.wav, make_gore_sounds.py). Silent with vr_gore 0.
 QVR_CVAR(vr_gore_sound, "1", CVAR_ARCHIVE)             // Gore Volume: their volume (0 none; up to 2), times each kind's (the tuning constants vr_gore_sound_vol_<kind>)
 QVR_CVAR(vr_gore_sound_debug, "0", CVAR_NONE)          // 1: each gore sound played or dropped (capped, rate-limited, too far, off), and why; each file loaded and its length (at a map load)
 QVR_CVAR(vr_gore_sound_choke, "0", CVAR_ARCHIVE)       // a beheaded or face-smashed monster's wet choke instead of its cry (0: never, its cries never muted)
 QVR_CVAR(vr_gore_sound_drips, "0.65", CVAR_ARCHIVE)          // the share of the blood drops heard (1: every drop; 0 none) (his 0.65, 1 before vr_cfg_version 182)
-// Bloody footprints and handprints (vr_bloodprints.cpp; ROUND22.md, "Bloody footprints and handprints"): decals as the
+// Bloody footprints and handprints (vr_bloodprints.cpp; archive/ROUND22.md, "Bloody footprints and handprints"): decals as the
 // blood's, permanent as theirs (vr_decals 0: none).
 QVR_CVAR(vr_footprints, "1", CVAR_ARCHIVE)             // stepping in a pool of blood or on a bloody body leaves bloody footprints
 QVR_CVAR(vr_footprint_fade, "1", CVAR_ARCHIVE)         // ... fading this much from the first to the last (0: all as strong; 1: the last faint)
@@ -2621,7 +2621,7 @@ QVR_CVAR(vr_handprints, "1", CVAR_ARCHIVE)             // a very bloody hand (a 
 QVR_CVAR(vr_handprint_props, "1", CVAR_ARCHIVE)        // ... on props too (crates, barrels, boxes, things lying about): its blood painted on it
 QVR_CVAR(vr_handprint_gear, "1", CVAR_ARCHIVE)         // ... and on what a bloody hand holds (its weapon, a prop it carries) where it grips it, building up as you hold it; the weapon's stays with it
 QVR_CVAR(vr_bloodprints_debug, "0", CVAR_NONE)         // 1: each footprint and handprint (where, its foot's or hand's ankle/wrist and way), each pool or body that bloodied your feet; 2: also each bloody hand's palm test every 30 frames
-// Blood streaming out of bullet holes (vr_bloodstream.cpp; ROUND22.md, "More gore"): a thin stream pouring from a shot's
+// Blood streaming out of bullet holes (vr_bloodstream.cpp; archive/ROUND22.md, "More gore"): a thin stream pouring from a shot's
 // or a nail's wound on a monster or a corpse, pulsing, weakening, painting where it lands.
 QVR_CVAR(vr_gore_streams, "1", CVAR_ARCHIVE)            // on
 QVR_CVAR(vr_gore_streams_melee_blade, "1", CVAR_ARCHIVE) // the chance your blade's blow opens one (the axe, the sword, the chainsaw)
@@ -2643,7 +2643,7 @@ QVR_CVAR(vr_teeth_size, "3", CVAR_ARCHIVE)              // cm long
 // Scourge of Armagon's flies round a severed head (player.qc HeadThink: one in ten buzz, looping). Off: the author found
 // them pointless as they are (NOTES.md vrfiringrange_2026-10-02_01-29-37); BACKLOG.md, "Flies on corpses and gibs".
 QVR_CVAR(vr_head_flies, "0", CVAR_ARCHIVE)
-// Small gibs (QC vr_smallgibs.qc; ROUND21.md, "Small gibs"): chunks of meat torn out by hits, the gibs' models scaled
+// Small gibs (QC vr_smallgibs.qc; archive/ROUND21.md, "Small gibs"): chunks of meat torn out by hits, the gibs' models scaled
 // down to a rock's size or half of it; carried, thrown, bleeding as the gibs do, gone after a while (not while held).
 QVR_CVAR(vr_smallgibs, "1", CVAR_ARCHIVE)                  // hits on monsters tear small gibs out of them
 QVR_CVAR(vr_smallgibs_player, "1", CVAR_ARCHIVE)           // and hits on you
@@ -2657,7 +2657,7 @@ QVR_CVAR(vr_smallgibs_destroy, "1", CVAR_ARCHIVE)          // they can be shot o
 QVR_CVAR(vr_smallgibs_stomp, "1", CVAR_ARCHIVE)            // landing on them (a jump, a drop, a stomp) pops the meat and brain chunks under your feet (QC VR_SmallGib_Stomp)
 QVR_CVAR(vr_smallgibs_brains, "1", CVAR_ARCHIVE)           // a head burst (a head gib destroyed, a head pop) throws brain chunks too (small gibs of brain matter: make_brains.py)
 // Per enemy (vr_smallgibs_mult_<monster>, vr_smallgibs_brains_mult_<monster>): quakevr/data/monsters.txt's smallgibs,
-// smallgibs_brains (vr_monsterdata.inc; ROUND23.md, "Monsters as data").
+// smallgibs_brains (vr_monsterdata.inc; archive/ROUND23.md, "Monsters as data").
 QVR_CVAR(vr_gore_stick_thrown, "1", CVAR_ARCHIVE)        // a gib or head thrown into a wall or a ceiling (slower than vr_gib_splat_speed) sticks there: the chance (0 never)
 QVR_CVAR(vr_dropcap_test, "0", CVAR_NONE)                  // the QC tests the cap on dropped enemy weapons: 1 grunts spawned and killed one by one (vr_dropcap_test_n, 0: 60) (vr_dropcap_test.qc; Debug > Tests)
 QVR_CVAR(vr_dropcap_test_n, "0", CVAR_NONE)
@@ -2744,7 +2744,7 @@ QVR_CVAR(vr_dlight_falloff, "1", CVAR_ARCHIVE)         // dynamic lights: 1 Dark
 QVR_CVAR(vr_specular, "0.2", CVAR_ARCHIVE)           // sheen of dynamic lights on the world and models (Blinn, exponent 32; 0 off)
 QVR_CVAR(vr_specular_aa, "1", CVAR_ARCHIVE)            // specular anti-aliasing: the sheen (and the water's glints) widened where bumps are smaller than a pixel, so it doesn't sparkle as the head moves (0 off; 2 stronger)
 QVR_CVAR(vr_normalmap_cache, "1", CVAR_NONE)       // the normal maps made from skins kept on disk (cache/normalmaps: the same texels, 0.2 s less in the first load); 0 made every time; 2 made and compared with the file (vr_diskcache.cpp)
-QVR_CVAR(vr_gl_foveation_parts, "1", CVAR_NONE)   // vr_gl_foveation's attachments (the Quest): 1 the eyes' scene colours, 2 their depth/stencil, 4 the OIT targets (the colours always); an incomplete framebuffer turns foveation off (vr_stereo.cpp; QUEST_PLAN.md 6v)
+QVR_CVAR(vr_gl_foveation_parts, "1", CVAR_NONE)   // vr_gl_foveation's attachments (the Quest): 1 the eyes' scene colours, 2 their depth/stencil, 4 the OIT targets (the colours always); an incomplete framebuffer turns foveation off (vr_stereo.cpp; QUEST_OPTIMISATIONS.md 6v)
 QVR_CVAR(vr_program_cache, "1", CVAR_ARCHIVE)      // the GL programs' binaries kept on disk (cache/programs, vr_diskcache.cpp; read before the window opens: a change applies at the next start): 1 on on Android (the Quest: ~51 s of shader compiles at every start; not the PC's -glescompat), 2 also on the PC, 0 off
 QVR_CVAR(vr_cache_dir, "", CVAR_NONE)              // the derived-data cache's root (vr_diskcache.hpp, docs/vr-port/CACHES.md): empty <base>/cache (shared by every game folder); a folder: that one (tests: an empty folder is a first-ever session)
 QVR_CVAR(vr_cache_shipped, "1", CVAR_NONE)         // the shipped cache (quakevr/cache_shipped, made at release time for Quake VR's own maps: their hull trees, navmeshes, light grids; CACHES.md): 1 read where the player's cache has no file; 0 never read (the shipped-cache generator's runs, a first load's timing)
@@ -2764,7 +2764,7 @@ QVR_CVAR(vr_parallax_distance, "1024", CVAR_ARCHIVE)   // how far it reaches, in
 QVR_CVAR(vr_parallax_steps, "16", CVAR_ARCHIVE)        // the steps it takes along a ray: half as many looking straight on, up to twice as many at grazing angles (no more than the texels it crosses)
 QVR_CVAR(vr_parallax_refine, "4", CVAR_ARCHIVE)        // round 21: steps refining where a ray meets the relief, after the walk (0 none: stairs; 1 the old look; more: smooth relief at grazing angles, no swimming)
 QVR_CVAR(vr_parallax_grazing, "90", CVAR_ARCHIVE)      // round 21: the angle off the surface's normal, in degrees, where parallax has faded out at grazing angles (over the 12 before it; 90, the default: no fade; 86 before config 89; the old look 83)
-QVR_CVAR(vr_parallax_depth_write, "0", CVAR_ARCHIVE)  // round 21: the carved surfaces' depth is where the view meets the relief (pixel depth offset): models, hands, particles and liquids meet sunken parts where they really are (off, the default since config 192, on in the Ultra preset: 1.3 ms of an AD fight's eye frame, ROUND22.md "Parallax depth write's cost"; on by default from config 89; 0: the flat surface's)
+QVR_CVAR(vr_parallax_depth_write, "0", CVAR_ARCHIVE)  // round 21: the carved surfaces' depth is where the view meets the relief (pixel depth offset): models, hands, particles and liquids meet sunken parts where they really are (off, the default since config 192, on in the Ultra preset: 1.3 ms of an AD fight's eye frame, archive/ROUND22.md "Parallax depth write's cost"; on by default from config 89; 0: the flat surface's)
 QVR_CVAR(vr_parallax_debug, "0", CVAR_NONE)           // 1: the world drawn as the depth its parallax writes (vr_parallax_depth_write): red how deep below the surface, green how high over it (the world sits at its relief's bottom), dark blue the surface's own (Debug menu)
 QVR_CVAR(vr_parallax_items, "1.5", CVAR_ARCHIVE)      // parallax depth of the ammo and health boxes, in their own units (scaled with the box; 0 off)
 QVR_CVAR(vr_detail, "0", CVAR_ARCHIVE)                 // (off by default: the author, 2026-10-07) detail textures: a fine grain (stone, metal, wood, grime...) over the world's textures close by (vr_detail.cpp)
@@ -2796,7 +2796,7 @@ QVR_CVAR(vr_exposure, "1", CVAR_ARCHIVE)              // brightness before the t
 QVR_CVAR(vr_dither, "1", CVAR_ARCHIVE)                // the eyes' last dither into 8 bits, against banding: 0 off, 1 fixed on the screen (each eye its own), 2 changing each frame, 3 the same in both eyes
 QVR_CVAR(vr_grade, "1", CVAR_ARCHIVE)                 // colour grade (quakevr/gfx/vr/grade_*.png): 0 off, 1 Quake VR (film), 2 cold, 3 warm, 4 by episode
 QVR_CVAR(vr_grade_strength, "1", CVAR_ARCHIVE)        // how much of the grade (0..1)
-// Flatscreen play's look (vr_flatlook.cpp; ROUND24.md, "Flat-screen look"): the window's 3D view only (not the HUD), never the eyes.
+// Flatscreen play's look (vr_flatlook.cpp; archive/ROUND24.md, "Flat-screen look"): the window's 3D view only (not the HUD), never the eyes.
 QVR_CVAR(vr_flat_tonemap, "1", CVAR_ARCHIVE)           // hidden (no menu row since 2026-11-11; console only, a weak-GPU escape): flat-screen tone mapping: the window's scene in floats, its brightest rolled off by the eyes' curve (vr_flat_grade_exposure before it) instead of clipped; 0: Quake's clamp
 QVR_CVAR(vr_flat_bloom, "0.02", CVAR_ARCHIVE)           // flat-screen: glow around lamps, lava and flashes: strength (vr_bloom's threshold, size and weights; 0 off)
 QVR_CVAR(vr_flat_grade, "1", CVAR_ARCHIVE)             // flat-screen colour grade: how much of it (0 off .. 1)
@@ -2823,7 +2823,7 @@ QVR_CVAR(vr_teleporters, "1", CVAR_ARCHIVE)           // the whole see-through t
 QVR_CVAR(vr_portals_debug_split, "0", CVAR_NONE)   // debug: each frame, every entity drawn cut by a teleporter (vr_portals.cpp VR_PortalAlias): its place, the gate and how far through; -1 also the main hand's held object every frame, N>0 also entity N every frame; and each tossed or rigid thing's middle and velocity, and why a gate did not take it (VR_PortalToss)
 QVR_CVAR(vr_portals_ai_test, "0", CVAR_NONE)          // disposable mock fixture controls (vr_portal_ai_test.qc)
 QVR_CVAR(vr_portals_ai, "1", CVAR_ARCHIVE | QVR_RULE)            // monsters see and fire at one-hop player images; melee/navigation stay local
-QVR_CVAR(vr_portals_monsters, "1", CVAR_ARCHIVE | QVR_RULE)      // with vr_portals_walk: monsters walk through every teleporter as players do, paired or out at a destination marker (id's maps); 0 (and an opening over a sill too high to step onto, e1m1's, or too low for the monster, ROUND25.md "onewaytele"; and one stuck at the frame, vr_portals_monster_giveup) Quake's teleport, to the destination marker
+QVR_CVAR(vr_portals_monsters, "1", CVAR_ARCHIVE | QVR_RULE)      // with vr_portals_walk: monsters walk through every teleporter as players do, paired or out at a destination marker (id's maps); 0 (and an opening over a sill too high to step onto, e1m1's, or too low for the monster, archive/ROUND25.md "onewaytele"; and one stuck at the frame, vr_portals_monster_giveup) Quake's teleport, to the destination marker
 QVR_CVAR(vr_portals_monster_giveup, "1", CVAR_ARCHIVE) // seconds a monster touching a teleporter's trigger may make no headway into its opening (too big for it, its box on the frame) before Quake's teleport takes it after all; 0: never
 QVR_CVAR(vr_portals_unstick, "1", CVAR_NONE)          // debug, the safety net (vr_portals.cpp unstick): a player found in the wall behind a teleporter (his box in solid there, his torso by its plane over its aperture) is got out at once - carried on through the gate if his torso is past its plane and he fits there, else put back in front of it; 0 off (vr_portals_stuck prints the count)
 QVR_CVAR(vr_portals_walk, "1", CVAR_ARCHIVE | QVR_RULE)          // ... walking and shooting through them is seamless (kept where you are, how you move and look, as the view through the gate shows; missiles and grenades too): 0 Quake's teleport
@@ -2848,7 +2848,7 @@ QVR_CVAR(vr_water_wobble, "1", CVAR_ARCHIVE)          // ... and a slow wobble o
 QVR_CVAR(vr_water_geo_waves, "1", CVAR_ARCHIVE)       // real waves: the level liquid surfaces cut into a grid whose vertices rise and fall with long swells
 QVR_CVAR(vr_water_geo_amplitude, "8", CVAR_ARCHIVE)   // ... their height in units (water's; lava's more, slime's less)
 QVR_CVAR(vr_water_foam, "1", CVAR_ARCHIVE)            // shoreline foam where water meets walls, steps and things standing in it (slime: a scum, lava: a hot rim): 0 off .. 2, every liquid's
-// Each liquid's foam (vr_water.cpp foamLook, vr_glsl.h LiquidFoam; ROUND22.md, "Shoreline foam: per liquid, breathing,
+// Each liquid's foam (vr_water.cpp foamLook, vr_glsl.h LiquidFoam; archive/ROUND22.md, "Shoreline foam: per liquid, breathing,
 // particles"): water's vr_water_foam_*, lava's vr_lava_foam_*, slime's vr_slime_foam_* (teleports have none).
 QVR_CVAR(vr_water_foam_on, "1", CVAR_ARCHIVE)         // water's foam: 1 on, 0 off
 QVR_CVAR(vr_water_foam_opacity, "0.5", CVAR_ARCHIVE)  // ... how opaque it is (0..1.5, times)
@@ -2905,12 +2905,12 @@ QVR_CVAR(vr_climb_mover_crush, "0", CVAR_ARCHIVE)    // a hold on a moving brush
 QVR_CVAR(vr_debug_ledges, "0", CVAR_NONE)             // the ledge map (vr_ledges.cpp) drawn round you: lips green (on brush models pink), a tick out every 8 units (yellow: the drop starts further out, past a trim or a rung below), the top's depth in (grey); 1: within 512 units, more: that many
 QVR_CVAR(vr_climb_stamina, "1", CVAR_ARCHIVE | QVR_RULE)         // hanging from a hold tires you: stamina from the parry/shove/strike pool (vr_parry_stamina_max) drains while a hand holds and your feet are on nothing, none comes back meanwhile, and at none the hands let go (vr_climb.cpp "Climbing stamina")
 QVR_CVAR(vr_climb_stamina_slip, "0", CVAR_ARCHIVE | QVR_RULE)    // s: with none left, 0 the hands let go at once; more: they can't pull you up, you sink to straight arms and they slip off after this long
-// Tired arms shake (vr_fatigue.cpp; ROUND21.md, "Tired arms: shaking and heavy hands"): looks only, the drawn hands, arms and
+// Tired arms shake (vr_fatigue.cpp; archive/ROUND21.md, "Tired arms: shaking and heavy hands"): looks only, the drawn hands, arms and
 // what they hold; the game's hands, the aim and the shots stay steady.
 QVR_CVAR(vr_fatigue_shake, "0.6", CVAR_ARCHIVE | QVR_RULE)       // cm the drawn hands shake by at most with no stamina left (0: no moving shake)
 QVR_CVAR(vr_fatigue_shake_angle, "1.5", CVAR_ARCHIVE | QVR_RULE) // degrees they turn by at most with none left (0: no turning shake)
 QVR_CVAR(vr_fatigue_shake_always, "0", CVAR_ARCHIVE | QVR_RULE)  // 0: only while a hand holds a ledge or a rung; 1: whenever tired
-// Hits knock the hands (vr_painknock.cpp; ROUND21.md, "Pain feedback: hits knock the hands"): looks only, both drawn hands
+// Hits knock the hands (vr_painknock.cpp; archive/ROUND21.md, "Pain feedback: hits knock the hands"): looks only, both drawn hands
 // pushed away from the hit, more the one on its side, and eased back; the aim and the shots stay steady.
 QVR_CVAR(vr_pain_knock, "1", CVAR_ARCHIVE | QVR_RULE)             // being hit knocks the drawn hands, arms and what they hold
 QVR_CVAR(vr_pain_knock_strength, "0.6", CVAR_ARCHIVE | QVR_RULE)     // cm the hands are pushed for each point of damage (armour's share too), for small hits (0.75 before config 89)
@@ -3046,10 +3046,10 @@ QVR_CVAR(vr_chainsaw_model_handle, "1", CVAR_ARCHIVE | QVR_RULE)    // the cord'
 // dangles 1-2 cm about its seat, swung by the hand's motion and swaying a little at rest (vr_chainsaw.cpp).
 QVR_CVAR(vr_gruntgun_damage, "6", CVAR_ARCHIVE | QVR_RULE)      // a grunt's dropped burst rifle (QC vr_enemyguns.qc): each round's damage (3 a trigger pull)
 QVR_CVAR(vr_grunt_burst, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: grunts fire 3-round bursts of single bullets (QC orig_mon_soldier.qc army_fire); 0: id's shotgun (4 pellets); the burst rifle a grunt drops always bursts in your hands (QC VR_EnemyGun_Attack)
-// Armed grunts (QC vr_armedgrunt.qc, ROUND22.md "Armed grunts"): a grunt holding one of your weapons.
+// Armed grunts (QC vr_armedgrunt.qc, archive/ROUND22.md "Armed grunts"): a grunt holding one of your weapons.
 QVR_CVAR(vr_agrunt_damage_scale, "0.5", CVAR_ARCHIVE | QVR_RULE)  // its weapon's damage to players times this (a rocket isn't a one-shot)
 QVR_CVAR(vr_agrunt_reserve, "2", CVAR_ARCHIVE | QVR_RULE)         // the clips it carries beyond the one in its gun (reloads: a short pause); at 2 each weapon's own count (QC VR_AG_SpareClips: the double-barrelled shotgun 8, the flare gun 4, the super nailgun 3), scaled by this / 2
-// Armed humanoid replacements (QC vr_armedrepl.qc; ROUND22.md "Armed humanoid replacements"): a map's grunts and
+// Armed humanoid replacements (QC vr_armedrepl.qc; archive/ROUND22.md "Armed humanoid replacements"): a map's grunts and
 // enforcers as armed ones. All off by default.
 QVR_CVAR(vr_agknight, "1", CVAR_ARCHIVE | QVR_RULE)               // 1: every knight a map spawns is an armed humanoid holding a sword (0 until 2026-11-03; QC vr_armedrepl.qc VR_AKN_Replace; docs/vr-port/ARMED_MONSTERS.md)
 QVR_CVAR(vr_agknight_ranged_pickup, "0", CVAR_ARCHIVE | QVR_RULE) // armed knights and death knights taking up ranged weapons lying about: 0 melee ones only, 1 as grunts do; one spawned holding a ranged weapon (the toolgun, a wave, a map's "weapon") takes them up either way (QC vr_armedmon.qc VR_AM_Takes, .vr_ag_born_ranged)
@@ -3089,7 +3089,7 @@ QVR_CVAR(vr_agrunt_tug_pull_time, "0.35", CVAR_ARCHIVE | QVR_RULE) // (0.5 until
 QVR_CVAR(vr_agrunt_tug_sway, "1", CVAR_ARCHIVE | QVR_RULE)  // its torso in the tug leaning back and twisting against your pull, rocking with the struggle (0..3; 1: about 11 deg back at its break force; 0 off; vr_ragactive.cpp staggerTugSway)
 QVR_CVAR(vr_agrunt_tug_flail, "1", CVAR_ARCHIVE | QVR_RULE) // its free arm in the tug flailing about near the weapon (0..3; 1: about a third of its arm's length; 0 off: it reaches for the weapon; vr_ragactive.cpp staggerArms)
 QVR_CVAR(vr_agrunt_tug_strength, "1", CVAR_ARCHIVE | QVR_RULE) // its arms' pull back in the tug (0..3: its reach's strength)
-// A deliberate tug (ROUND22.md "Armed monsters: a deliberate tug-of-war"; QC vr_armedgrunt_play.qc VR_AG_TugBreak).
+// A deliberate tug (archive/ROUND22.md "Armed monsters: a deliberate tug-of-war"; QC vr_armedgrunt_play.qc VR_AG_TugBreak).
 QVR_CVAR(vr_agrunt_tug_hand_gap, "999", CVAR_NONE)      // (the tests' reading: vr_ragdoll_hand_probe in a tug, the main drawn hand to its grab on the weapon as drawn, cm)
 QVR_CVAR(vr_agrunt_tug_hand_reach, "999", CVAR_NONE)    // (... and its controller to it, cm)
 QVR_CVAR(vr_agrunt_tug_hand_palm, "999", CVAR_NONE)     // (... and the main drawn palm to the drawn weapon's surface, cm; negative: in it)
@@ -3108,7 +3108,7 @@ QVR_CVAR(vr_agrunt_parry_disarm, "0.3", CVAR_ARCHIVE | QVR_RULE) // the chance y
 // docs/vr-port/RAGFIRE.md).
 QVR_CVAR(vr_agrunt_ragfire, "1", CVAR_ARCHIVE | QVR_RULE) // 1: an armed humanoid staggering, knocked down or held as a ragdoll keeps firing a one-handed gun (shotgun, nailgun, nail pistol, revolver, burst rifle, laser rifle) at its target, its gun arm reaching towards it, slower and less accurate; 0 never (before)
 QVR_CVAR(vr_raggoals, "1", CVAR_ARCHIVE) // 1: an aiming ragdoll's gun, torso and head are goals (raggoals, docs/vr-port/RAGDOLL_GOALS.md: the gun at you above its shoulder in vr_raggoals_gun_time, its torso turned vr_raggoals_torso_angle in vr_raggoals_torso_time, its head facing you in vr_raggoals_head_time); 0 ragfire2/3's own drives
-// Armed ones parrying melee blows with their weapon (QC vr_armedgrunt_parry.qc; ROUND22.md "Armed grunts parry").
+// Armed ones parrying melee blows with their weapon (QC vr_armedgrunt_parry.qc; archive/ROUND22.md "Armed grunts parry").
 QVR_CVAR(vr_agrunt_parry, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: an armed grunt or enforcer holding a weapon parries a melee blow (yours, a monster's) that meets its weapon first
 QVR_CVAR(vr_agrunt_parry_strikes_only, "1", CVAR_ARCHIVE | QVR_RULE) // 1: it raises its parry only for a real strike (a weapon swung at it, a closed fist punching past vr_melee_speed), never for hands near it or reaching; 0: any hand within 30 units
 QVR_CVAR(vr_agrunt_parry_react, "0.15", CVAR_ARCHIVE | QVR_RULE) // s from seeing a blow coming to raising its parry (normal skill; easy 1.4x, hard 0.85x, nightmare 0.7x)
@@ -3116,11 +3116,11 @@ QVR_CVAR(vr_agrunt_parry_chance, "0.7", CVAR_ARCHIVE | QVR_RULE) // the chance i
 QVR_CVAR(vr_agrunt_react_parry, "1", CVAR_ARCHIVE | QVR_RULE) // 1: it raises its parry for a blow it sees coming (the reactive parry: vr_agrunt_parry_chance, _react); 0 only its guard (below) raises it
 QVR_CVAR(vr_agrunt_preparry, "1", CVAR_ARCHIVE | QVR_RULE) // 1: you up close and its shove cooling down (or a melee weapon in its hand), it may raise its guard for a while, then drop it (the opening; QC vr_armedgrunt_guard.qc, tunables vr_agrunt_preparry_*)
 QVR_CVAR(vr_agrunt_windup_parry, "1", CVAR_ARCHIVE | QVR_RULE) // 1: you raising a weapon (a gun, a prop, a fist) overhead, to your side or drawn back near it, it may raise its guard for a while, then drop it (tunables vr_agrunt_windup_*)
-// Shooting its weapon out of its hand (QC vr_armedgrunt_shot.qc; ROUND22.md "Armed grunts: shooting the weapon out").
+// Shooting its weapon out of its hand (QC vr_armedgrunt_shot.qc; archive/ROUND22.md "Armed grunts: shooting the weapon out").
 QVR_CVAR(vr_agrunt_shotdisarm, "1", CVAR_ARCHIVE | QVR_RULE)              // 1: your shots on its weapon or its weapon hand add up; past the threshold, a roll knocks it out
 QVR_CVAR(vr_agrunt_shotdisarm_parts, "2", CVAR_ARCHIVE | QVR_RULE)        // what counts: 0 the weapon only, 1 the hand (and forearm) only, 2 either
 // The disarm leniency (Armed Grunts > Disarm Leniency): a grab's, then the volumes.
-QVR_CVAR(vr_agrunt_grab_leniency, "5", CVAR_ARCHIVE | QVR_RULE)           // cm more than vr_agrunt_grab_slack: your fist closing within this of its weapon's drawn surface takes it (a tug), however it moves (ROUND22.md, "Armed humanoids: grabs, holding on, running chainsaws"; a tunable till 2026-11-01)
+QVR_CVAR(vr_agrunt_grab_leniency, "5", CVAR_ARCHIVE | QVR_RULE)           // cm more than vr_agrunt_grab_slack: your fist closing within this of its weapon's drawn surface takes it (a tug), however it moves (archive/ROUND22.md, "Armed humanoids: grabs, holding on, running chainsaws"; a tunable till 2026-11-01)
 // The disarm volumes: the hulls of the triangles drawn (vr_disarmhull.hpp), each grown (or, under 0, shrunk) by these units.
 QVR_CVAR(vr_agrunt_vol_shot_weapon, "1", CVAR_ARCHIVE | QVR_RULE)         // a shot on its weapon: its drawn model's hull grown by this
 QVR_CVAR(vr_agrunt_vol_shot_hand, "1", CVAR_ARCHIVE | QVR_RULE)           // a shot on the hand holding it: its drawn hand and forearm's hull grown by this
@@ -3273,7 +3273,7 @@ QVR_CVAR(vr_agrunt_w_gruntgun, "2", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_agrunt_w_enfrifle, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_agrunt_flaregun, "0.1", CVAR_ARCHIVE | QVR_RULE)      // 0..1: one from the pool with one weapon carries a flare gun too: it fires its two flares first, then throws it away and takes its own
 QVR_CVAR(vr_agrunt_w_packs, "1", CVAR_ARCHIVE | QVR_RULE)          // the mission packs' guns while theirs is installed (Mjolnir, laser cannon, proximity gun), each
-// Armed grunts, polish (ROUND22.md "Armed grunts: polish"): Arcane Dimensions' weapons in the pool while AD's data is
+// Armed grunts, polish (archive/ROUND22.md "Armed grunts: polish"): Arcane Dimensions' weapons in the pool while AD's data is
 // loaded (the soldiers' guns each; the upgrades where AD's upgrades play; the swords, hammer and mace each).
 QVR_CVAR(vr_agrunt_w_adrocket, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_agrunt_w_adgrenade, "1", CVAR_ARCHIVE | QVR_RULE)
@@ -3409,7 +3409,7 @@ QVR_CVAR(vr_flail_world, "1", CVAR_ARCHIVE | QVR_RULE) // ... lying about (dropp
 QVR_CVAR(vr_flail_debug, "0", CVAR_NONE) // debug: 1 each blow of its head ("flail:" lines, QC's and the engine's hits), 2 its head's state every frame, 3 also the drawn head and handle's end every drawn frame ("flail drawn")
 QVR_CVAR(vr_adgun_ad_copies, "2", CVAR_ARCHIVE | QVR_RULE) // AD support: AD's flame and poison sprites drawn this many more times, between each and where it came from (0..3; 0: AD's alone): a fuller stream, drawn only (his 2, 0 before vr_cfg_version 182)
 QVR_CVAR(vr_adgun_plasma_fx, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: the plasma bolts (progs/proj_plasma.mdl: the Plasma Gun's, the plasma soldiers' and centurions') crackle with small lightning arcs round them, this many (0..3; 0 none); their blue light: vr_projectile_lights (vr_emissive.cpp, vr_shock.cpp projectileArcs)
-QVR_CVAR(vr_adgun_fx_scorch, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: scorch marks where the flamethrowers' fire licks a wall or floor: one where every flame is spent on one (under 1: that share of them; over: a little bigger), and now and then as the stream flies by close (0..3; 0 none). Cheap: baked straight into the permanent layer, never live (vr_decals.cpp MarkOptions::bakeNow; ROUND22.md, "Cheap scorch marks")
+QVR_CVAR(vr_adgun_fx_scorch, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: scorch marks where the flamethrowers' fire licks a wall or floor: one where every flame is spent on one (under 1: that share of them; over: a little bigger), and now and then as the stream flies by close (0..3; 0 none). Cheap: baked straight into the permanent layer, never live (vr_decals.cpp MarkOptions::bakeNow; archive/ROUND22.md, "Cheap scorch marks")
 QVR_CVAR(vr_adgun_bolt_fx, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: AD's plasma rifles' bolts electric: a faint smoke, arcs and sparks along them, at the muzzle and the hit (0: AD's grenade smoke trail)
 QVR_CVAR(vr_debug_chainsaw, "0", CVAR_NONE)           // 1: print the chainsaws' pulls, starts, stalls and cuts; 2: also draw the cord's reach
 QVR_CVAR(vr_wofs_version, "0", CVAR_ARCHIVE)          // the weapon settings changes the config has taken (vr_weapons.cpp)
@@ -3442,7 +3442,7 @@ QVR_CVAR(vr_grip_fit, "1", CVAR_ARCHIVE | QVR_OWN)              // once per grab
 QVR_CVAR(vr_weapon_grab_slack, "0", CVAR_ARCHIVE | QVR_RULE)     // cm: a weapon lying about is taken with the fist up to this much farther off its drawn surface than vr_carry_grab_bias (a gun lying flat on the floor is thinner than the lowest the fist gets over it: 3 cm)
 QVR_CVAR(vr_weapon_grab_handle_leniency, "5", CVAR_ARCHIVE | QVR_RULE) // cm: a weapon lying about (resting or barely moving, not in the air) is taken by the fist at its handle (the hand's point within vr_weapon_grab_anywhere_min of it) this much farther off it than vr_weapon_grab_slack allows; not a mid-air catch, not a force grab (its catch takes it as it arrives); 0: as anywhere else on it
 QVR_CVAR(vr_weapon_grab_hotspots, "1", CVAR_ARCHIVE | QVR_RULE)  // 1: an empty hand gripping a weapon lying about nearer one of its grip or blade hotspots than its handle (a chainsaw's front handle, a crowbar's bar) carries it by that hotspot, as the two-handed hand-off does, until a hand takes its handle (not a cup hotspot; a force grab always takes the handle); 0: always by its handle
-QVR_CVAR(vr_weapon_catch_handle_leniency, "6", CVAR_ARCHIVE | QVR_RULE) // cm: a weapon in the air (tossed, flipped, spinning; not one a force grab pulls) is caught by the fist at its handle (the hand's point within vr_weapon_grab_anywhere_min of it) this much off its drawn surface (ROUND22.md, "Mid-air catches"); 0: only by the fist on it
+QVR_CVAR(vr_weapon_catch_handle_leniency, "6", CVAR_ARCHIVE | QVR_RULE) // cm: a weapon in the air (tossed, flipped, spinning; not one a force grab pulls) is caught by the fist at its handle (the hand's point within vr_weapon_grab_anywhere_min of it) this much off its drawn surface (archive/ROUND22.md, "Mid-air catches"); 0: only by the fist on it
 QVR_CVAR(vr_weapon_grab_anywhere, "1", CVAR_ARCHIVE | QVR_RULE)  // 1: a weapon is held wherever a hand grips it, away from its handle and hotspots (vr_weapon_grab_anywhere_min), as a prop is: taken off the floor there, the other hand on a held one (vr_weapon_anygrip_mode), both hands on a carried one; held off its handle it does not fire (melee and throws work), a hand taking the handle uses it (vr_twohand.cpp, round 21 "Weapons held anywhere"); 0: only by the handle and hotspots
 QVR_CVAR(vr_weapon_grab_anywhere_min, "12", CVAR_ARCHIVE | QVR_RULE) // cm: with it, how far from the weapon's handle and its grip and blade hotspots a hand must grip it to hold it there (nearer: the handle or the hotspot, which take priority)
 QVR_CVAR(vr_weapon_anygrip_mode, "0", CVAR_ARCHIVE | QVR_OWN)  // the other hand gripping a weapon held by its handle away from its hotspots: 0 steers the aim as a foregrip (two-handed aiming from where it holds it), 1 supports its weight only (the aim stays the holding hand's), 2 a rigid two-handed hold (the weapon follows both hands, as a prop held in both); each weapon may override it (vr_wofs_anygrip_mode_NN: -1 this)
@@ -3457,7 +3457,7 @@ QVR_CVAR(vr_debug_hand_collide, "0", CVAR_NONE)       // prints, each frame a fr
 QVR_CVAR(vr_debug_arm, "0", CVAR_NONE)                // prints each drawn arm's IK once (the shoulder, elbow and wrist in the body's axes, cm; the elbow's swing; the wrist's bend and twist against the forearm), then turns itself off; 2: every frame
 QVR_CVAR(vr_debug_lean, "0", CVAR_NONE)               // lean_trace.txt (the game directory): the head, the box, the lean, the pelvis and the feet every frame, and the lean's cues (vr_lean_detect)
 QVR_CVAR(vr_debug_body_error, "0", CVAR_NONE)         // twice a second, where the game thinks your feet are in the room and which way your body faces there, against where they were at the mark (vr_body_error mark; marked when turned on): standing still in the room, leaning and turning with the stick, both should stay near 0
-QVR_CVAR(vr_debug_body_heights, "0", CVAR_NONE)       // twice a second, metres above the body's floor: the eyes (as calibrated, as learnt standing), the pelvis, the knees and ankles and how straight the legs are, the ammo pouch and the hip holsters (and from the pelvis), the grenade pouch, the chest holsters (ROUND22.md, "Body and Equipment")
+QVR_CVAR(vr_debug_body_heights, "0", CVAR_NONE)       // twice a second, metres above the body's floor: the eyes (as calibrated, as learnt standing), the pelvis, the knees and ankles and how straight the legs are, the ammo pouch and the hip holsters (and from the pelvis), the grenade pouch, the chest holsters (archive/ROUND22.md, "Body and Equipment")
 QVR_CVAR(vr_grapple_test_stuck, "0", CVAR_NONE)       // what hangs on the rope (a loose hook, a hooked prop) stays where it is, as if snagged (tests the rope holding you back)
 QVR_CVAR(vr_debug_rope, "0", CVAR_NONE)                // each grappling hook rope's drawn chain (points white, pieces green), the corners it wraps round (red) and its taut path (yellow) (vr_rope.cpp)
 QVR_CVAR(vr_debug_hitzones, "0", CVAR_NONE)          // 1 animated positional damage surfaces, 2 legacy decapitation reference zones, 3 both; precise hits off: standing box/ray references
@@ -3527,7 +3527,7 @@ QVR_CVAR(vr_knockdown_surprise, "1", CVAR_ARCHIVE | QVR_RULE)        // a shove 
 // Hits that unbalance (QC vr_hitstagger.qc; Combat > Knockdowns, "Hits Unbalance"): a strong throw or melee blow may make
 // a monster lose its balance as a shove does (the active-ragdoll stagger; others: pushed and a forced pain), by chance.
 QVR_CVAR(vr_hit_stagger, "1", CVAR_ARCHIVE | QVR_RULE)               // on (0: only shoves and bashes unbalance)
-// Ragdoll triggers (QC vr_kdtrig.qc; Combat > Ragdoll Triggers; ROUND22.md, "The flinch removed; ragdoll triggers"): a hit on a living
+// Ragdoll triggers (QC vr_kdtrig.qc; Combat > Ragdoll Triggers; archive/ROUND22.md, "The flinch removed; ragdoll triggers"): a hit on a living
 // humanoid (a kind with an active stagger) in a predefined situation may knock it down as an active ragdoll, as a
 // shove's knockdown (it falls, lies, gets up). Each: on, its chance, its least damage (stronger: likelier, up to half
 // again at twice it), its push; a monster's resistance divides the chance and multiplies the least damage. Needs
@@ -3540,7 +3540,7 @@ QVR_CVAR(vr_kdtrig_shotgun_on, "1", CVAR_ARCHIVE | QVR_RULE)                   /
 QVR_CVAR(vr_kdtrig_wounded_on, "1", CVAR_ARCHIVE | QVR_RULE)                   // Wounded: on
 QVR_CVAR(vr_kdtrig_blow_on, "1", CVAR_ARCHIVE | QVR_RULE)                      // Strong Blows: on
 QVR_CVAR(vr_kdtrig_blast_on, "1", CVAR_ARCHIVE | QVR_RULE)                     // Explosions: on
-// Thrown Bodies and Shoulder Charges (QC vr_kdtrig.qc VR_KdTrig_BodyHit, VR_KdTrig_Tackle; ROUND22.md, "Thrown bodies
+// Thrown Bodies and Shoulder Charges (QC vr_kdtrig.qc VR_KdTrig_BodyHit, VR_KdTrig_Tackle; archive/ROUND22.md, "Thrown bodies
 // and tackles", "Shoulder charge"): a monster struck by a thrown body (a corpse or a knocked-down one, a hand's throw or
 // swing) or by you running into it with a shoulder leading reacts by weight: its weight (Weight times its group's
 // resistance) up to Topple Class times the thrower's (the body's mass; yours, Shoulder Charges' Your Weight) can
@@ -3552,11 +3552,11 @@ QVR_CVAR(vr_kdtrig_tackle, "1", CVAR_ARCHIVE | QVR_RULE)             // Shoulder
 QVR_CVAR(vr_kdtrig_tackle_runup, "0.5", CVAR_ARCHIVE | QVR_RULE)     // ... s you have run at the least speed before it counts (a run-up: a sprint begun beside the monster doesn't; dips under 0.25 s and jumps keep it; 0 none) (his 0.5, 1.5 before vr_cfg_version 189)
 QVR_CVAR(vr_kdtrig_tackle_feel, "1", CVAR_ARCHIVE | QVR_RULE)        // ... its feel: the thud on the body, both controllers' rumble and the monster's pain cry as it goes (0 silent)
 QVR_CVAR(vr_kdtrig_resist_size, "0.5", CVAR_ARCHIVE | QVR_RULE)      // monster resistance by size: its hull's volume over a grunt's to this power (an ogre's 5.5 times: 2.3), where its kind has none of its own
-// Monster groups (vr_mgroups.inc, vr_mgroups.cpp; Combat > Monster Groups; ROUND22.md, "Monster groups"): each group's
-// values for every ragdoll trigger and action are data, no cvars: quakevr/data/groups.txt (ROUND23.md, "Monster groups
+// Monster groups (vr_mgroups.inc, vr_mgroups.cpp; Combat > Monster Groups; archive/ROUND22.md, "Monster groups"): each group's
+// values for every ragdoll trigger and action are data, no cvars: quakevr/data/groups.txt (archive/ROUND23.md, "Monster groups
 // as data"), each reached by its old cvar name (vr_mgrp_<group>_<key>, vr_kdtrig_resist_<group>,
 // vr_knockdown_chance_<group>) by the config, the console, the menus and the QC.
-// Monster health (vr_mgroups.cpp; Combat > Monster Health; ROUND22.md, "1.1 pacing: shell pairs, big monsters' health"):
+// Monster health (vr_mgroups.cpp; Combat > Monster Health; archive/ROUND22.md, "1.1 pacing: shell pairs, big monsters' health"):
 // a monster's health cut as it first appears, by its full health on a curve: none up to _from, then straight lines
 // through (_hp1, _cut1), (_hp2, _cut2), (_hp3, _cut3) (cuts in percent), _cut3 beyond, never more than _max; then times
 // its monster group's _health (vr_mgrp_<group>_health, 1). Not the scripted bosses (Chthon's and Shub's kinds, Dawn of
@@ -3798,7 +3798,7 @@ QVR_CVAR(vr_rigstudio_onion_step, "0.06", CVAR_ARCHIVE) // ... seconds between t
 QVR_CVAR(vr_rigstudio_onion_mode, "0", CVAR_ARCHIVE)  // ... 0 every onion_step, 1 at the act's phase points (its phases' bounds, its keys)
 QVR_CVAR(vr_rigstudio_ikghost, "0", CVAR_ARCHIVE)     // the IK ghost: where the set values put each hand and weapon (1 right, 2 left, 3 both)
 QVR_CVAR(vr_agrunt_taunt, "0", CVAR_ARCHIVE | QVR_RULE)          // 1: an armed grunt seeing you for the first time plays its taunt (the Rig Studio sequence quakevr/anims/vrgrunt/taunt.anim.txt) before it comes for you; 0 off
-// Armed humanoids' AI (Combat > Armed Grunts > AI Behaviour; QC vr_armedgrunt_ai.qc; ROUND22.md, "Armed humanoids' AI
+// Armed humanoids' AI (Combat > Armed Grunts > AI Behaviour; QC vr_armedgrunt_ai.qc; archive/ROUND22.md, "Armed humanoids' AI
 // behaviour"): each 1 is today's behaviour at Normal skill; the skill's factor (vr_agrunt_ai_skill) on top.
 QVR_CVAR(vr_agrunt_ai_skill, "1", CVAR_ARCHIVE | QVR_RULE)       // Difficulty Impact: how much the skill level moves the knobs below (Easy weaker, Hard and Nightmare stronger); 0 skill changes none of them, Normal always as set
 QVR_CVAR(vr_agrunt_ai_aggression, "1", CVAR_ARCHIVE | QVR_RULE)  // Aggressiveness: their chance to attack when they can (times this) and their fighting distances (nearer as it rises: 2 / (1 + this)); 1 as before
@@ -3815,7 +3815,7 @@ QVR_CVAR(vr_agrunt_rearm_punch, "0", CVAR_ARCHIVE | QVR_RULE)    // units: an un
 QVR_CVAR(vr_agrunt_strafe_lean, "5", CVAR_ARCHIVE | QVR_RULE)    // degrees: armed humanoids moving sideways tip their pelvis and legs this far toward the way they go (at 80 u/s; scaled by speed, eased), the upper body held aimed; 0 none
 QVR_CVAR(vr_agrunt_strafe_turn, "60", CVAR_ARCHIVE | QVR_RULE)   // degrees: armed humanoids moving sideways turn their pelvis and legs this far toward the way they go (at 80 u/s; scaled by sideways speed, eased; backing off: never flipped), the spine turning back so the chest and gun stay aimed; 0 none
 QVR_CVAR(vr_ragdoll_collide_each, "1", CVAR_ARCHIVE | QVR_RULE)  // ragdolls meet each other (a pile of them lies on itself); 0 they pass through each other
-QVR_CVAR(vr_ragdoll_self_pairs, "1", CVAR_NONE)    // debug (a measurement aid, ROUND25.md "box3dup"): 0 a ragdoll's own parts never meet (no self contacts: the physics changes); 1 as always
+QVR_CVAR(vr_ragdoll_self_pairs, "1", CVAR_NONE)    // debug (a measurement aid, archive/ROUND25.md "box3dup"): 0 a ragdoll's own parts never meet (no self contacts: the physics changes); 1 as always
 QVR_CVAR(vr_ragdoll_grab_reach, "2", CVAR_ARCHIVE | QVR_RULE)    // units: how near a limb's surface the hand must be to take it
 QVR_CVAR(vr_decap, "1", CVAR_ARCHIVE)                 // decapitation (QC vr_decap.qc): a killing slash at the head of a monster with a ragdoll cuts its head off (its ragdoll headless, a blood fountain, the head flies)
 QVR_CVAR(vr_decap_speed, "3.5", CVAR_ARCHIVE)           // m/s the blade's struck point must move at (across the blade: a slash, not a stab) to behead
@@ -3835,7 +3835,7 @@ QVR_CVAR(vr_decap_super_shotgun, "1", CVAR_ARCHIVE)   // ... a super shotgun bla
 QVR_CVAR(vr_decap_revolver, "1", CVAR_ARCHIVE)        // ... a heavy revolver's slug
 QVR_CVAR(vr_decap_lightning, "1", CVAR_ARCHIVE)       // ... a lightning gun bolt at the head that kills
 QVR_CVAR(vr_decap_head_share, "0.5", CVAR_ARCHIVE)    // share of a blast's damage on him (after the headshot multiplier) its head pellets must deal to pop the head
-// Head pop chance (QC vr_decap.qc, "Head pop chance"; ROUND21.md): a shotgun's or super shotgun's headshot kill pops the head
+// Head pop chance (QC vr_decap.qc, "Head pop chance"; archive/ROUND21.md): a shotgun's or super shotgun's headshot kill pops the head
 // always within _always_range, never beyond _never_range (player lengths, 56 units), and between by chance:
 // scale x (1 - t)^falloff x ((1 - pellet_weight) + pellet_weight x the share of the blast's pellets at the head), t the
 // way from the one range to the other.
@@ -3870,7 +3870,7 @@ QVR_CVAR(vr_decap_pop_melee_curve, "2", CVAR_ARCHIVE)       // the hardness's ex
 QVR_CVAR(vr_decap_pop_quad, "1", CVAR_ARCHIVE)              // with Quad Damage, every headshot kill pops the head (any gun, blow or throw; no chance, range nor head share)
 QVR_CVAR(vr_decap_pop_roll, "-1", CVAR_NONE)              // tests: the head pop roll's value (0..1; below 0: random)
 QVR_CVAR(vr_decap_test, "0", CVAR_NONE)               // the QC runs decapitation test n on the nearest monster or corpse (vr_decap.qc; Debug > Gore Tests)
-QVR_CVAR(vr_limbs, "1", CVAR_ARCHIVE) // limb gore: a monster's limbs cut off or popped as its head (vr_limbs.qc; ROUND21.md "Limb gore")
+QVR_CVAR(vr_limbs, "1", CVAR_ARCHIVE) // limb gore: a monster's limbs cut off or popped as its head (vr_limbs.qc; archive/ROUND21.md "Limb gore")
 QVR_CVAR(vr_limbs_corpses, "1", CVAR_ARCHIVE) // limb gore on corpses and ragdolls: every limb on its own
 QVR_CVAR(vr_ragdoll_crush, "1", CVAR_ARCHIVE) // a ragdoll caught between a closing door (a lift, a train, a crusher) and the level: the limb crushed cut off at the joint nearest (the head too), the trunk or most of the body crushed gibs it whole (vr_box3d_crush.cpp, QC vr_crush.qc; ROUND26.md "doorcrush"); 0: pushed about as before
 QVR_CVAR(vr_ragdoll_crush_depth, "2", CVAR_ARCHIVE) // vr_ragdoll_crush: units a part must be squeezed into from both sides at once (the two contacts' depths added) to count as crushed
@@ -3906,7 +3906,7 @@ QVR_CVAR(vr_decap_poptest_dist, "10", CVAR_NONE)       // vr_decap_test 41..46 (
 QVR_CVAR(vr_decap_poptest_n, "200", CVAR_NONE)         // vr_decap_test 45, 46: blasts fired
 QVR_CVAR(vr_decap_poptest_wid, "10", CVAR_NONE)        // vr_decap_test 47: the weapon thrown (QC WID_*: 10 the rocket launcher)
 QVR_CVAR(vr_decap_poptest_body, "0", CVAR_NONE)        // vr_decap_test 47, 48: thrown at the body instead
-// Active ragdolls (experimental; vr_ragactive.cpp, ROUND22.md "Active ragdolls: core and deaths"; Gibs and Corpses > Ragdoll Settings).
+// Active ragdolls (experimental; vr_ragactive.cpp, archive/ROUND22.md "Active ragdolls: core and deaths"; Gibs and Corpses > Ragdoll Settings).
 QVR_CVAR(vr_ragdoll_active, "1", CVAR_ARCHIVE | QVR_RULE)        // a dying grunt, enforcer, knight, death knight, ogre or zombie (AD's soldiers, knights and zombies too) goes limp from his first frame not solid, his joints driven by his death animation as they weaken (legs first): he stumbles, holds his wound, may crawl; a headshot collapses him; 0: limp at Go Limp At, as before
 // Each joint group's own share of the three above (vr_ragactive.cpp's channels: the legs, the torso with the pelvis and a
 // tail, the arms, the head and jaw), times them (1: as the global ones). The ragdoll tool's Joint Groups (RAGTOOL.md).
@@ -3925,7 +3925,7 @@ QVR_CVAR(vr_ragdoll_active_stagger_travel, "1.2", CVAR_ARCHIVE | QVR_RULE) // ho
 QVR_CVAR(vr_ragdoll_active_getup, "1", CVAR_ARCHIVE | QVR_RULE)    // a knocked-down grunt, enforcer, knight, death knight, ogre or zombie gets up with its body: pulled into its get-up's first frame, then risen through its get-up, handed back to the animated monster standing; 0: the ragdoll blended into the get-up from the floor, as before
 QVR_CVAR(vr_test_kill, "0", CVAR_NONE)                  // n: the live monster nearest you killed by a shot of yours struck on its body (1), head (2), an arm (3), a leg (4), nowhere known (6) (QC combat.qc VR_TestKill_Frame; the active ragdolls' tests)
 QVR_CVAR(vr_test_hurt, "0", CVAR_NONE)                  // damage: the live monster nearest you takes it from a shot of yours, its health as it is (QC combat_test.qc VR_TestHurt_Frame; earned bullet time's test)
-QVR_CVAR(vr_ragdoll_active_env, "1", CVAR_ARCHIVE | QVR_RULE)       // an active death senses what is round him (walls, floors, ledges, crates) and uses his hands on it (the three below); 0: his death ignores it (ROUND22.md, "Active ragdolls: environment")
+QVR_CVAR(vr_ragdoll_active_env, "1", CVAR_ARCHIVE | QVR_RULE)       // an active death senses what is round him (walls, floors, ledges, crates) and uses his hands on it (the three below); 0: his death ignores it (archive/ROUND22.md, "Active ragdolls: environment")
 QVR_CVAR(vr_ragdoll_active_stagger_lift, "0.3", CVAR_ARCHIVE) // of a leg's length: a backpedal step's foot lifted this high (its knee bending)
 QVR_CVAR(vr_ragdoll_active_stagger_crouch, "0.08", CVAR_ARCHIVE) // of its pelvis's height: a backpedalling monster's pelvis let down this far, its knees bent (the backpedal walk)
 QVR_CVAR(vr_ragdoll_active_stagger_arms, "1", CVAR_ARCHIVE) // a backpedalling monster's arms flailing for its balance, times this (0: none)
@@ -3976,7 +3976,7 @@ QVR_CVAR(vr_struggle_arm_reach, "150", CVAR_ARCHIVE | QVR_RULE)    // degrees: i
 // (Which classes struggle and how: their monster group's Struggle settings, vr_mgrp_<group>_struggle*, and vr_mgroups.cpp's struggleProfiles; vr_struggle_classes before configVersion 190.)
 QVR_CVAR(vr_struggle_debug, "0", CVAR_NONE)             // 1: a panel over each struggling enemy (its behaviours' weights, effort, fatigue, what holds it, the grip's lag); 2: also a `struggle:` line 4 times a second; 3: also its floor sense every 30 frames (`struggle sense:` its pelvis, chest and head over the floor, middle and lowest) (Debug > Tests > Holding Enemies)
 QVR_CVAR(vr_struggle_force, "0", CVAR_NONE)             // tests: every living knockdown of a struggling class struggles as if held by the chest where it lies (the cost with many: vr_struggle_status)
-// Living hit reactions (vr_hitreact.cpp, QC/vr_hitreact.qc; ROUND22.md, "Active ragdolls: living hit reactions")
+// Living hit reactions (vr_hitreact.cpp, QC/vr_hitreact.qc; archive/ROUND22.md, "Active ragdolls: living hit reactions")
 QVR_CVAR(vr_hit_react, "1", CVAR_ARCHIVE | QVR_RULE)             // a living monster struck flinches where it was struck (its AI untouched): 1 its rig's bones kicked round their joints (the head snaps, an arm swings, a leg's knee buckles; a model with no rig tilted whole), 2 every model tilted whole, 0 off. The server's sends the blows and slows the steps (vr_hit_react_slow); each client draws by its own
 QVR_CVAR(vr_hit_react_slow, "1", CVAR_ARCHIVE | QVR_RULE)        // the server: times a struck monster's slow-down (its walking and running steps a moment shorter: a leg hit about half, with a hitch to that side, for 0.5 s; the body a third, 0.3 s); 0 none
 QVR_CVAR(vr_hit_react_debug, "0", CVAR_NONE)          // 1: each blow received and the bone it struck printed (`hitreact:`); 2: and a `hittrace` line each frame per reacting monster (its bones' turns, deg; the tests); the server: `hitslow:` lines (its slow-down, its steps)
@@ -4000,7 +4000,7 @@ QVR_CVAR(vr_shove_push_onehand, "0.7", CVAR_ARCHIVE | QVR_RULE)   // ... times t
 QVR_CVAR(vr_shove_push_twohand, "1.12", CVAR_ARCHIVE | QVR_RULE)  // ... and this for two (1.12: x1.25 the distance, which goes by its square; over 1 its stagger's travel limit too)
 QVR_CVAR(vr_bash_sound, "0.7", CVAR_ARCHIVE | QVR_OWN)             // volume of the shove, bash, counter bash and parry sounds (0: silent; the old sounds 0 played retired 2026-10-16)
 QVR_CVAR(vr_parry_cooldown_attack, "1", CVAR_ARCHIVE | QVR_RULE)  // 1: also a blow of the same melee attack as the monster's last parried blow (begun up to 2 s ago) is a cooldown blow, however long between them (the demon's two claws, the Overlord's double smash: one parry, one stamina cost); 0: only vr_parry_cooldown's time
-// Parry balance (QC combat.qc VR_Parry_Strength, VR_Parry_Interrupt; ROUND22.md, "Parry balance"): a parry's strength
+// Parry balance (QC combat.qc VR_Parry_Strength, VR_Parry_Interrupt; archive/ROUND22.md, "Parry balance"): a parry's strength
 // (its tool times its grip times its timing) over the parried monster's group's Parry Poise (vr_mgrp_<group>_poise)
 // decides: under vr_parry_block_below blocked (the damage cut, no stagger: its attack goes on), under 1 a flinch (its pain
 // pose, vr_parry_flinch s), 1..2 an active-ragdoll stagger (vr_parry_stagger_min .. _max s), over 2 a longer one (up to
@@ -4055,7 +4055,7 @@ QVR_CVAR(vr_melee_bloodlust_mult, "0.35", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_enemy_drops, "0", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_ammobox_drops, "0", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_forcegrab_mode, "1", CVAR_ARCHIVE | QVR_PREF)             // force grab (QC vr_wpnforcegrab.qc): 0 off, 1 on
-QVR_CVAR(vr_forcegrab_bodies_block, "1", CVAR_ARCHIVE | QVR_RULE)     // 1: a monster (alive, or a solid corpse) or a ragdoll between the hand and a thing hides it from a force grab, as a wall does (QC VR_Forcegrab_FindTarget; ROUND22.md, "Force grabs: bodies block the view"); 0: only walls do
+QVR_CVAR(vr_forcegrab_bodies_block, "1", CVAR_ARCHIVE | QVR_RULE)     // 1: a monster (alive, or a solid corpse) or a ragdoll between the hand and a thing hides it from a force grab, as a wall does (QC VR_Forcegrab_FindTarget; archive/ROUND22.md, "Force grabs: bodies block the view"); 0: only walls do
 QVR_CVAR(vr_forcegrab_catch_late, "0.15", CVAR_ARCHIVE | QVR_RULE)    // or this late
 QVR_CVAR(vr_forcegrab_eligible_particles, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_forcegrab_eligible_haptics, "1", CVAR_ARCHIVE | QVR_OWN)
@@ -4154,7 +4154,7 @@ QVR_CVAR(vr_foegrab_lift_speed, "1.2", CVAR_ARCHIVE | QVR_RULE)       // m/s: th
 QVR_CVAR(vr_foegrab_lift_reach, "48", CVAR_ARCHIVE | QVR_RULE)        // units: and you this near it (your middle to its, level; a grunt held at arm's length is about 36 off)
 QVR_CVAR(vr_foegrab_lift_time, "3.5", CVAR_ARCHIVE | QVR_RULE)          // s: held up this long it breaks free (you're shoved back, it gets up)
 QVR_CVAR(vr_foegrab_free_sound, "1", CVAR_ARCHIVE | QVR_OWN)         // 1: breaking free plays the shove sound
-// Leg grabs (vr_foegrab.cpp legCheck; ROUND22.md, "Leg grabs"): both hands holding a humanoid's legs (one leg with both,
+// Leg grabs (vr_foegrab.cpp legCheck; archive/ROUND22.md, "Leg grabs"): both hands holding a humanoid's legs (one leg with both,
 // or one each), below the knees: pulled towards you, it topples (its feet slide to you, its body falls away: the leg
 // sweep's fall); pulled up, it is lifted by the legs, head down (the lift's: carried, thrown, it breaks free).
 QVR_CVAR(vr_foegrab_leggrab, "1", CVAR_ARCHIVE | QVR_RULE)            // 1: the leg pull and the leg lift on
@@ -4277,7 +4277,7 @@ QVR_CVAR(vr_test_drop_height, "256", CVAR_NONE)       // vr_knockdown_test 59 (t
 QVR_CVAR(vr_test_throw_up_speed, "10", CVAR_NONE)    // impulse 222 (tests): the loose prop nearest you thrown straight up as yours from over your head at this many m/s
 QVR_CVAR(vr_test_projectile_side, "0", CVAR_NONE)     // and from how many degrees to your left of ahead
 QVR_CVAR(vr_hand_collide_fingers, "1", CVAR_ARCHIVE | QVR_RULE)  // with it: the free hand's fingers react to the other hand's weapon: they rest on it or bend out of it (0: only the hand is pushed, by its fingertips too)
-QVR_CVAR(vr_hand_collide_props_keep_out, "1", CVAR_ARCHIVE | QVR_RULE) // with it: a free hand pushed into the prop the other hand holds alone never sinks in: past the push it is drawn resting on the surface however deep, and its grab of that prop (taking it in both hands) takes it there, outside, not where the real hand is in it (ROUND22.md, "The free hand out of a held prop"); melee and throws are the real hand's (0: it sinks in past vr_hand_collide, as a weapon)
+QVR_CVAR(vr_hand_collide_props_keep_out, "1", CVAR_ARCHIVE | QVR_RULE) // with it: a free hand pushed into the prop the other hand holds alone never sinks in: past the push it is drawn resting on the surface however deep, and its grab of that prop (taking it in both hands) takes it there, outside, not where the real hand is in it (archive/ROUND22.md, "The free hand out of a held prop"); melee and throws are the real hand's (0: it sinks in past vr_hand_collide, as a weapon)
 QVR_CVAR(vr_body_collide, "1", CVAR_ARCHIVE)         // round 21: the drawn hands and held weapons stop at each other, the other arm, the wrist gadget and the body (drawn only: the game reads the tracked hands; vr_selfcollide.cpp); 0 off
 QVR_CVAR(vr_body_collide_pass, "0.7", CVAR_ARCHIVE)  // pushed this share of the way through what stops it (the whole hand or weapon), it lets go and passes through (1: only once all the way through; held out at most this times 15 cm)
 QVR_CVAR(vr_body_collide_elbows, "1", CVAR_ARCHIVE)  // with it: the elbows swing out of the torso rather than through it (the arm's IK)
@@ -4292,7 +4292,7 @@ QVR_CVAR(vr_jobs_parallel, "1", CVAR_NONE)            // parallelFor (the grasp 
 // other hand and pushed into the gun's loading port; the others reload at the hip holsters, as 2. Needs Weapon Mode
 // Immersive (vr_holster_mode 0); bots never reload.
 QVR_CVAR(vr_reload_mode, "3", CVAR_ARCHIVE | QVR_PREF)
-// Per-weapon reload overrides (Advanced VR Options > Weapons > Reloading > Per-Weapon Reload Overrides): the reloading mode of
+// Per-weapon reload overrides (Advanced Options > Weapons > Reloading > Per-Weapon Reload Overrides): the reloading mode of
 // one gun, in vr_reload_mode's values (0 off, 1 all holsters, 2 hip holsters, 3 immersive); -1 (the default) follows
 // vr_reload_mode. Per gun: vr_reload_mode_<shot|sshot|nail|snail|gl|prox|rl|light> (QC VR_Reload_ModeOf; the server's
 // STAT_QVR_RELOADMODE is the highest of the global and these, so the clients draw the pouch and magazines if any gun needs them).
@@ -4326,7 +4326,7 @@ QVR_CVAR(vr_ammo_pouch_show, "1", CVAR_ARCHIVE)        // draw it (0: it works u
 // The ammo pouch's counter: how many of what it gives are left, on a small screen (the guns' ammo screens' look), off the
 // pouch: X out of the body, Y to the right, Z up (units, times its Size); its turn off facing the eyes looking down at it.
 QVR_CVAR(vr_ammo_pouch_counter, "0", CVAR_ARCHIVE)
-// What the ammo pouch holds (vr_view.cpp setupAmmoPouchItems; ROUND22.md, "Ammo pouch contents"): the rounds' own held
+// What the ammo pouch holds (vr_view.cpp setupAmmoPouchItems; archive/ROUND22.md, "Ammo pouch contents"): the rounds' own held
 // models at their held sizes, a shell each up to vr_ammo_pouch_shells_max (1..20, a loose pile), a magazine each (a
 // nailgun's 24 nails, the super nailgun's or the thunderbolt's 36, part-filled counting) up to vr_ammo_pouch_mags_max
 // (1..6, two rows of three; QC vr_reload.qc VR_Reload_PouchMagCount reads it too), up to 5 rockets or grenades. Wobble:
@@ -4346,7 +4346,7 @@ QVR_CVAR(vr_cellcord_laser, "1", CVAR_ARCHIVE)         // the laser cannon's (Hi
 QVR_CVAR(vr_cellcord_hammer, "0", CVAR_ARCHIVE)        // Mjolnir's (Hipnotic)
 QVR_CVAR(vr_cellcord_superaxe, "0", CVAR_ARCHIVE)      // the Super Axe's (MG3)
 QVR_CVAR(vr_cellcord_lance, "1", CVAR_ARCHIVE)         // Dwell's Crystal Lance's (vr_dw_lance_pole: no magazine, from the butt of its pole; dwellweap2)
-// Magnetic holsters (QC vr_magholster.qc, vr_magholster.cpp; Immersion > Magnetic Holsters; ROUND22.md, "Magnetic
+// Magnetic holsters (QC vr_magholster.qc, vr_magholster.cpp; Immersion > Magnetic Holsters; archive/ROUND22.md, "Magnetic
 // holsters"), as RE4VR's: a hand at a holster with a weapon in it presses the bind button, and the weapon is bound to
 // that holster (pressed again: unbound). Thrown or dropped, it flies back into it on its own once it has been out of the
 // hands that long or is that far from the holster, through walls; a hand closing on it on the way takes it.
@@ -4510,7 +4510,7 @@ QVR_CVAR(vr_weapon_screen_padding, "1", CVAR_ARCHIVE)  // room around the text o
 QVR_CVAR(vr_weapon_screen_crt, "1", CVAR_ARCHIVE)      // it looks like a small CRT, as the wrist gadget's (scanlines, a flicker, faint static, now and then a glitch): strength (0 off, up to 2)
 QVR_CVAR(vr_ammo_mag_scale, "1", CVAR_ARCHIVE)        // reloading on, an ammo screen's numbers (the magazine's rounds over the total) on a gun with a housing: 1 as big as fills its glass (the gun's widest numbers, a margin round them), less shrinks them (0.1 .. 4; times the gun's wpntxt_font)
 QVR_CVAR(vr_ammo_total_scale, "0.6", CVAR_ARCHIVE)    // reloading on, an ammo screen's total (the line under the magazine's rounds): its size, times the magazine number's (0.1 .. 4)
-QVR_CVAR(vr_ammo_total_bright, "0.8", CVAR_ARCHIVE)    // and its brightness: 1 the magazine number's, 0 the screen's face (0 .. 1; a low or empty warning dims the same way; 0.8: in the empty red still 0.8 of the magazine number's contrast on the glass, ROUND24.md)
+QVR_CVAR(vr_ammo_total_bright, "0.8", CVAR_ARCHIVE)    // and its brightness: 1 the magazine number's, 0 the screen's face (0 .. 1; a low or empty warning dims the same way; 0.8: in the empty red still 0.8 of the magazine number's contrast on the glass, archive/ROUND24.md)
 QVR_CVAR(vr_weapon_screen_style, "1", CVAR_ARCHIVE)    // 1: rounded dark glass set in its frame (rounded corners, a vignette, an inner bevel, softer digits; per weapon: vr_screenstyle.cpp's table, the shotgun's in its modelled housing); 0: the old square screen
 QVR_CVAR(vr_ammo_screen_text_white, "1", CVAR_ARCHIVE) // the ammo screens' and the ammo pouch counter's text: 1 near-white (the wrist gadget's), 0 the screen's colour (between: a mix); their face and glow stay the screen's colour
 // A held gun's ammo screen warns (vr_view_weapon.cpp ammoWarning): its text turns vr_ammo_color_empty when no round is
@@ -4553,7 +4553,7 @@ QVR_CVAR(vr_haptics_strength, "1", CVAR_ARCHIVE)        // every vibration's str
 // Exact uncached-reference checks for prop optimization regression runs; never archived.
 QVR_CVAR(vr_prop_query_verify, "0", CVAR_NONE)
 
-// findradius() through the area grid (vr_findradius.cpp; ROUND24.md, "findradius through the area grid"): the same
+// findradius() through the area grid (vr_findradius.cpp; archive/ROUND24.md, "findradius through the area grid"): the same
 // chain as Quake's walk of every edict, quicker on a big map.
 QVR_CVAR(vr_findradius_grid, "1", CVAR_NONE)       // 0 Quake's walk; 1 the grid on maps with 100 edicts or more; 2 the grid always
 
@@ -4891,6 +4891,11 @@ QVR_CVAR(vr_dazzlestudio_weapon, "0", CVAR_NONE)     // debug: ... its (right ha
 QVR_CVAR(vr_dazzlestudio_weapon2, "0", CVAR_NONE)    // debug: ... two weapons: its left hand's code (0 a revolver); a pair with the right one's (VR_AG_Pairs)
 QVR_CVAR(vr_dazzlestudio_bayonet, "0", CVAR_NONE)    // debug: ... one weapon: 1 a bayonet fitted on its gun (where one fits), 0 none
 QVR_CVAR(vr_agrunt_dazzle_head, "6", CVAR_NONE)       // the dazzle shield (the engine's pose): its weapons kept this far from its head's middle (the grunt's units, scaled by its kind's arm; ROUND26.md "dazzle4"); 0 off
+QVR_CVAR(vr_agrunt_dazzle_clear, "1", CVAR_NONE)      // the dazzle shield on each client: 1 its drawn weapons' surfaces kept out of its drawn head (the least turn of the hand at its wrist, the shielding forearm never moved, the gun hand's slid when 40 degrees at its wrist are not enough; eased; ROUND26.md "dazzle5"); 0 off (still measured: the Dazzle Studio sweep's "uncorrected"); 2 on, each correction printed every frame ("dazzleclear ...")
+QVR_CVAR(vr_dazzlestudio_aim, "1", CVAR_NONE)        // debug: the Dazzle Studio's subject: 1 its gun aimed at your eyes (as a dazzled enemy firing holds it; ROUND26.md "dazzle6"), 0 held at rest
+QVR_CVAR(vr_agrunt_dazzle_gunaim, "1", CVAR_NONE)    // the dazzle shield (the engine's pose): 1 its gun hand's weapon kept aimed at its target while it shields (its gun_turn's pitch and yaw undone, its roll kept; as far as it aims; ROUND26.md "dazzle6"); 0 the gun turned by the tweak as it is (before)
+QVR_CVAR(vr_agrunt_dazzle_aim_wrist, "1", CVAR_NONE) // the dazzle shield on each client: the share of its gun hand's wrist limit left out while it shields, so its weapon stays aimed (1: aimed whatever its wrist's most, vr_agarms_wrist_most; 0 turned back at its most, before; ROUND26.md "dazzle6")
+QVR_CVAR(vr_agrunt_dazzle_clear_turn, "0", CVAR_NONE) // the dazzle shield on each client: degrees the gun hand turns at its wrist to keep its weapon out of its head before its hand slides away (0: it only slides, its aim kept; 40 before dazzle6)
 QVR_CVAR(vr_flat_prl_test_miss, "0", CVAR_NONE)      // the tests' blocked port: units the procedural reload's hand stops short of the port (out of its opening), so the round never goes in and the failsafe cancels
 QVR_CVAR(vr_flat_key_lean_left, "q", CVAR_ARCHIVE)      // the key that leans left (vr_flat_lean; vr_flatmove.cpp), by its bind name; "" none
 QVR_CVAR(vr_flat_key_lean_right, "e", CVAR_ARCHIVE)     // the key that leans right, by its bind name; "" none
@@ -4987,7 +4992,7 @@ QVR_CVAR(vr_flat_mantle_time, "1", CVAR_ARCHIVE)        // flatscreen mantle: se
 QVR_CVAR(vr_flat_ladder, "1", CVAR_ARCHIVE)             // flatscreen play: 1 ledge ladders (vr_climb.cpp flatLadder; needs vr_climb): walking forward into a stack of graspable ledges (rungs) takes hold of them, as a headset's hands do; forward climbs hand over hand (looking down or back: down), jump pushes off, the top mantles over; 0 off (tuning: vr_flat_ladder_speed, _look_down, _push, _reach)
 QVR_CVAR(vr_flat_rope, "1", CVAR_ARCHIVE)               // flatscreen play: 1 climbable ropes (vr_climb.cpp flatRope; needs vr_climb and vr_rope_climb): walking or jumping into a rope takes hold of it, both hands on it; looking up or down forward climbs it hand over hand, back climbs down (or the move up / down keys), looking level they pump its swing, the strafe keys always pump (vr_flat_rope_keys, vr_flat_rope_climb_pitch), jump lets go keeping the swing; 0 off (tuning: vr_flat_rope_look, vr_flat_ladder_speed, _reach)
 QVR_CVAR(vr_flat_hud, "1", CVAR_ARCHIVE | QVR_OWN)               // the status bar at hudstyle 1 (vr_flathud.cpp): 1 flatscreen play's own (portrait and health over the ammo bar in the middle, each hand's ammo at its own bottom corner, the bullet time bar); 0 Ironwail's
-// The visor HUD (vr_visor.cpp; ROUND24.md, "Flat-screen visor HUD"): flatscreen play's HUD as a helmet's visor, the wrist
+// The visor HUD (vr_visor.cpp; archive/ROUND24.md, "Flat-screen visor HUD"): flatscreen play's HUD as a helmet's visor, the wrist
 // gadget's screens in small 3D panels near the view's corners.
 QVR_CVAR(vr_flat_visor, "1", CVAR_ARCHIVE)              // flatscreen play's HUD: 1 the visor (panels in mounts on the screen's edges: health and armour top left, bullet time, stamina and the ammo carried top right, each hand's ammo at its bottom corner, the log low in the middle, keys and powerups at the sides' middles); 0 the status bar (hudstyle, vr_flat_hud)
 QVR_CVAR(vr_flat_visor_scale, "1", CVAR_ARCHIVE)        // the visor's panels' size (0.5..2; shrunk to fit a narrow screen)
@@ -5066,7 +5071,7 @@ QVR_CVAR(vr_ragimpact_crush_push, "1", CVAR_ARCHIVE | QVR_RULE)     // a landing
 QVR_CVAR(vr_knockdown_keep_time, "1", CVAR_ARCHIVE | QVR_RULE)      // seconds holding, dragging or lifting one knocked down keeps it down after you let go, past its own timer (never past vr_knockdown_keep_max in all)
 QVR_CVAR(vr_knockdown_keep_max, "7", CVAR_ARCHIVE | QVR_RULE)     // seconds: the most one stays down in all while you keep at it (hits, stomps, holding it); its own timer is never cut short; 0: nothing keeps it down past its own timer
 
-// Loot beams (vr_lootbeams.cpp; ROUND22.md, "Loot beams"): a soft pillar of light rising from things lying about to pick
+// Loot beams (vr_lootbeams.cpp; archive/ROUND22.md, "Loot beams"): a soft pillar of light rising from things lying about to pick
 // up, as Diablo's and Path of Exile's, so they stand out among the corpses and gibs. Not while held, holstered, carried
 // or flying: it fades in once the thing has come to rest.
 QVR_CVAR(vr_lootbeams, "1", CVAR_ARCHIVE | QVR_RULE)               // on (the categories below choose what has one)

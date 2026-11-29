@@ -5,7 +5,7 @@
 // every client (QVR_SVC_CLIMBROPE) and drawn there as a rope (a plain cable) or a chain of links (vr_coil.hpp, the
 // magnetic holsters' chain): the two styles look different and behave the same.
 //
-// Phase 1 of the ropes (ROUND25.md, "ropes"): the rope as a physical thing. Climbing it (VR hand over hand, flat-screen
+// Phase 1 of the ropes (archive/ROUND25.md, "ropes"): the rope as a physical thing. Climbing it (VR hand over hand, flat-screen
 // auto-climb) and pumping its swing come in the next phases.
 
 #pragma once

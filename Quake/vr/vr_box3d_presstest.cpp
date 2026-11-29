@@ -1,5 +1,5 @@
 // vr_box3d_presstest.cpp -- vr_prop_press_test: a hand, a held weapon or a held prop pressed down on a solid prop (a crate)
-// lying on the floor, harder and harder (ROUND22.md, "Pressing on props: the hand gives"). The crate must not sink into
+// lying on the floor, harder and harder (archive/ROUND22.md, "Pressing on props: the hand gives"). The crate must not sink into
 // the floor nor fly off; the hand's bodies are held back on its top (vr_box3d_press_back) instead.
 // Split from vr_box3d_diag.cpp's tests; the shared declarations are in vr_box3d_internal.hpp.
 

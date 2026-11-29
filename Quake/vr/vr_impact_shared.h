@@ -1,7 +1,7 @@
 // vr_impact_shared.h -- the impact table's two keys (vr_impacts.cpp: material x hit kind -> particles, decal, sound),
 // shared by the engine (impacts::Material, impacts::HitKind) and the QuakeC (VR_MaterialOf, VR_ImpactFx,
 // impactsound: QC/vr_crates.qc). Only #defines and // comments (FTEQCC's preprocessor reads them as C's). One row of
-// the table is one material hit one way (design_review.md proposal 4; ROUND23.md "One impact-effect table").
+// the table is one material hit one way (design_review.md proposal 4; archive/ROUND23.md "One impact-effect table").
 
 #ifndef VR_IMPACT_SHARED_H
 #define VR_IMPACT_SHARED_H

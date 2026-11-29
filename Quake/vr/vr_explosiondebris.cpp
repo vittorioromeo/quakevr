@@ -1,4 +1,4 @@
-// vr_explosiondebris.cpp -- an explosion's incandescent chunks (docs/vr-port/ROUND21.md, "Explosion debris as Box3D
+// vr_explosiondebris.cpp -- an explosion's incandescent chunks (docs/vr-port/archive/ROUND21.md, "Explosion debris as Box3D
 // bodies"; until 2026-10-08 they were the client's own models, moved by seven line traces each a step).
 //
 // The server's: each explosion QuakeC broadcasts (its temp entity TE_EXPLOSION, TE_EXPLOSION2 or TE_TAREXPLOSION, seen
@@ -13,7 +13,7 @@
 // then it goes (and SUB_Remove at its end, should the list here lose it: a saved game's). At most vr_explosion_debris_max
 // at once, the oldest retired first; in multiplayer at most vr_explosion_debris_mp_max (-1: as single player, 0: none),
 // as rubble's vr_debris_mp_max: each chunk in sight costs every remote client's 1400-byte datagram about 26 bytes a
-// frame while it lives (MP_DESIGN.md, "Explosion debris"). Never when fewer than edictReserve entities would be left.
+// frame while it lives (archive/MP_DESIGN.md, "Explosion debris"). Never when fewer than edictReserve entities would be left.
 //
 // The client's: the chunks are entities, drawn and interpolated as any; their fire trail is drawn each frame from where
 // the chunk was drawn last to where it is drawn now (VR_ExplosionDebrisTrail from CL_RelinkEntities: its trailorg), the

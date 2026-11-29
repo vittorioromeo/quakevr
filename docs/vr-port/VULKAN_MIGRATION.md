@@ -14,9 +14,9 @@ From the coordinator transcript (`d630ff27...jsonl`), 2026-10-16 to 2026-10-17:
 - **Proton VR fails today [V].** A player's log: `err:openxr:wine_xrCreateSession Unhandled graphics binding type:
   1000023000 ... Argument chain does not contain any known graphics bindings`. 1000023000 is
   `XR_TYPE_GRAPHICS_BINDING_OPENGL_WIN32_KHR`, our binding. wineopenxr has no GL binding. Flatscreen under Proton
-  should work. Recorded in `LINUX.md` and ROUND22.md ("Native Linux build").
+  should work. Recorded in `LINUX.md` and archive/ROUND22.md ("Native Linux build").
 - **Answer given: Proton's OpenXR bridge supports Vulkan (and D3D) only [I].** Not checked against Proton source.
-  A later log note (ROUND22.md ~l.440) suspects an implicit layer or hook enumerating the swapchain as D3D11/Vulkan
+  A later log note (archive/ROUND22.md ~l.440) suspects an implicit layer or hook enumerating the swapchain as D3D11/Vulkan
   images, not proven.
 - **Native Linux is the shipped workaround [V]:** GLX (Xlib) binding, builds with clang, tested on WSL2 Arch with
   llvmpipe + Monado only; **no real headset has run it** (`LINUX.md`).
@@ -33,7 +33,7 @@ From the coordinator transcript (`d630ff27...jsonl`), 2026-10-16 to 2026-10-17:
   and model code does not drop in. Rebasing onto vkQuake instead was judged worse than porting Ironwail.
   Recommendation then: no port now; do the foveation check and a GL-calls-per-file audit first; if Vulkan becomes a
   goal, use vkQuake as the backend reference. The same wording is in `BACKLOG.md` l.40-41 [V].
-- **Single-pass stereo did not help on PC [V: transcript 2026-10-17, `STEREO.md`, ROUND22.md l.8818+]:** on the RTX
+- **Single-pass stereo did not help on PC [V: transcript 2026-10-17, `STEREO.md`, archive/ROUND22.md l.8818+]:** on the RTX
   4090 the CPU is not the limit, and NVIDIA desktop GL even added GPU time. Kept as dormant code for a standalone
   port, where CPU submission is the bottleneck. This is the single reason multiview is on the Vulkan list.
 - **Steam Frame (Snapdragon, Adreno) [V: transcript 2026-10-16]:** kblood's PR #75 branches (`staging/frame`,
@@ -55,7 +55,7 @@ From the coordinator transcript (`d630ff27...jsonl`), 2026-10-16 to 2026-10-17:
   instance/system before the Vulkan device with `xrCreateVulkanInstanceKHR/DeviceKHR`; `XrGraphicsBindingVulkan2KHR`;
   `XrSwapchainImageVulkan2KHR`; release eye images only after the frame's queue submit; do not race the runtime's
   queue), and the warning that vkQuake records on worker threads so hooks must only read state. **Needs rewriting
-  before use** (decision for the author: DOCS_REVIEW.md already flags it).
+  before use** (decision for the author: archive/DOCS_REVIEW.md already flags it).
 - `LIGHTING.md` l.168 [V]: `vr_lighting.cpp` "is renderer-specific (OpenGL, Ironwail's buffers); a vkQuake port"
   would redo it. l.44: "Multiview matters little for a Quake engine" (older note, before the stereo work).
 - `GRAPHICS.md` l.44, 85 [V]: vkQuake RT and path tracing are not viable in stereo at 90 Hz.

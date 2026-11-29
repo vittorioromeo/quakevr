@@ -1,4 +1,4 @@
-// Living hit reactions (ROUND22.md, "Active ragdolls: living hit reactions"; the engine's vr_hitreact.cpp): a living
+// Living hit reactions (archive/ROUND22.md, "Active ragdolls: living hit reactions"; the engine's vr_hitreact.cpp): a living
 // monster struck flinches where it was struck, and stumbles a little, its AI going on as it would. Here, the server's
 // side: each blow sent to the clients (hitreact: the point struck, the push, the part, the damage and its share of the
 // monster's health), which draw the flinch (vr_hit_react: its bones kicked round their joints, or the whole model
@@ -196,7 +196,7 @@ void(entity pl, entity best, float part) VR_TestHit_One;
 #endif
 
 // ----------------------------------------------------------------------------
-// Guarding the head in melee (vr_ragdoll_active_guard; ROUND22.md, "Guarding the head"): a player's hand swung at a
+// Guarding the head in melee (vr_ragdoll_active_guard; archive/ROUND22.md, "Guarding the head"): a player's hand swung at a
 // living monster's head (fast enough to strike: vr_melee_speed, whatever it holds: a sword, an axe, a fist, a gun's
 // bash), coming at it within the next fifth of a second, makes it (by the chance, once a swing) throw its arms up before
 // its face a moment: standing, drawn by every client as a hit reaction's guard (hitreact's part 9, its hold in

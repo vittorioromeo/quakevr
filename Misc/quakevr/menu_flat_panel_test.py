@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """menu_flat_panel_test.py <agent> -- the VR menu layout on a flat screen (vr_menu_flat_vr_style) and the zoom buttons,
-headless (ROUND24.md, "VR menu layout on a flat screen, zoom buttons").
+headless (archive/ROUND24.md, "VR menu layout on a flat screen, zoom buttons").
   flat run (vr_enabled 0):
     1. the layout: the corner's buttons a column beside the menu (menu_vr pos "beside"), the panel's rect (MENUZOOM)
     2. the mouse through the panel: a click on the column's VR Settings opens it (vr_mock_mouse settings click)
@@ -195,7 +195,7 @@ if c:
     check(c[-1][1] == 0.0 and c[-1][2] == 0.0 and x + w > 0 and y + h > 0, f"flat: dragged off, a corner stays on: {c[-1][3]}")
 else:
     check(False, "flat: clamp step printed")
-# 6b: the dialogs over the flat panel (Quit's message, M_Confirm's) centred on it, at the menu's scale (ROUND24.md, "The
+# 6b: the dialogs over the flat panel (Quit's message, M_Confirm's) centred on it, at the menu's scale (archive/ROUND24.md, "The
 # flat VR menu's Quit dialog")
 def dialogs(lines):
     """[(box middle x, y, px per unit, area middle x, y, the menu's px per unit)] from the menu_vr pos dialog lines."""

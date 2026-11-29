@@ -1755,6 +1755,73 @@ void agShieldClear(edict_t* g, edict_t* p, edict_t* pL, AgV anchor)
     }
 }
 
+// The gun hand's weapon kept aimed at its target while it shields (his words 2026-11-30, dazzle item 2: "even if they're
+// covering their face, their other hand should correctly aim the weapon towards the target"; ROUND26.md "dazzle6"). QC's
+// VR_AGP_Shield moves the gun hand (its class's gun tweak) and turns it (gun_turn) after VR_AGP_ArmsGun aimed it, and the
+// head clearance slides it: the weapon turned back onto the point agArmsGun aims at, its muzzle's line from where its hand
+// is now, by the shortest turn (a tweak's roll about the aim line kept), as far as it aims (vr_ag_aimw). Guns only.
+void agShieldAim(edict_t* g, edict_t* p, AgV anchor)
+{
+    if(vr_agrunt_dazzle_gunaim.value == 0.f || !agHas(p) || agClass(p->v.weapon) == VR_AG_CLASS_MELEE ||
+        agClass(p->v.weapon) == VR_AG_CLASS_FISTS)
+    {
+        return;
+    }
+    const float a = agSmooth(agMin(1.f, agMax(0.f, AF(g, vr_ag_aimw))));
+    if(a <= 0.f)
+    {
+        return;
+    }
+    // (its target as agArmsGun's: its enemy, or along its aim from its gun; kept ahead of it)
+    AgV tl = agHas(PROG_TO_EDICT(g->v.enemy)) ? agTargetLocal(g) : AgV{200.f, 0.f, 10.f};
+    const AgV aimdir = AFV(g, vr_ag_aimdir);
+    if(!agZero(aimdir))
+    {
+        tl = agToLocal(agOrigin(p) - agOrigin(g)) + agToLocal(aimdir) * agMax(64.f, agVlen(tl));
+    }
+    const float fl = agVlen({tl.x, tl.y, 0.f});
+    if(fl > 1 && tl.x < fl * 0.866f)
+    {
+        tl.x = fl * 0.866f;
+        tl.y = fl * (tl.y > 0 ? 0.5f : -0.5f);
+    }
+    const AgV grip = anchor * AG(vr_agp_wr) + AGV(vr_agp_v);
+    const AgV fw0 = agNormalize(agToLocal(AGV(vr_agp_fw)));
+    const AgV up0 = agNormalize(agToLocal(AGV(vr_agp_up)));
+    const AgV muz = AFV(p, vr_agp_muz);
+    AgV fw = fw0, up = up0, axis{0.f, 0.f, 0.f};
+    float ang = 0.f;
+    for(int i = 0; i < 3; i++)
+    {
+        // (its muzzle's line through the target: the muzzle where the turn so far puts it)
+        const AgV lf = agCross(up, fw);
+        const AgV want = tl - (grip + fw * muz.x + lf * muz.y + up * muz.z);
+        if(agVlen(want) < 1.f)
+        {
+            return;
+        }
+        const AgV wn = agNormalize(want);
+        const AgV cr = agCross(fw0, wn);
+        const float c = agMin(1.f, agMax(-1.f, agDot(fw0, wn)));
+        if(agVlen(cr) < 1e-5f)
+        {
+            axis = AgV{0.f, 0.f, 0.f};
+            ang = 0.f;
+            break;
+        }
+        axis = agNormalize(cr);
+        ang = za::acos(c) * agToDeg;
+        fw = agRotate(fw0, axis, ang);
+        up = agRotate(up0, axis, ang);
+    }
+    if(ang <= 0.f)
+    {
+        return;
+    }
+    AGSET(vr_agp_fw, agNormalize(agToWorld(agRotate(fw0, axis, ang * a))));
+    AGSET(vr_agp_up, agNormalize(agToWorld(agRotate(up0, axis, ang * a))));
+}
+
 // The dazzle shield as the pose goes out (PF_agposesend, before it writes: every armed humanoid's pose, the engine's and
 // QuakeC's, the studios' frozen subjects too; ROUND26.md "dazzle4"). Not with vr_agpose_native 2 (it compares the port
 // with QuakeC's). `stretch`: the IK stretch the message carries (its kind's and the dazzle's own).
@@ -1769,22 +1836,24 @@ void agShieldClear(edict_t* g, edict_t* p, edict_t* pL, AgV anchor)
 //   left elbow (each class's keys had their own: a sword's forearm 2.7 units off a shotgun's).
 // - Its weapons out of its head (agShieldClear).
 // `stretch` (in: as the pose sent it; out: the shield's) and `body` (the body block sent: its poles) as the writer has them.
-void agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body)
+// True: the shield is up (the writer tells the clients so: the off-hand block's 64, their head clearance; ROUND26.md
+// "dazzle5").
+bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body)
 {
     if(vr_agpose_native.value >= 2.f || !agpBound() || !agHas(g))
     {
-        return;
+        return false;
     }
     const float sw = agSmooth(agMin(1.f, agMax(0.f, AF(g, vr_ag_shieldw))));
     if(sw <= 0.f || g->v.health <= 0)
     {
-        return;
+        return false;
     }
     const bool two = agHas(AFE(g, vr_ag_prop2));
     const bool dual = two && (vr_agrunt_dazzle_dual.value != 0.f || AF(g, vr_ag_dazzle_hold) > 0.f); // VR_AG_ShieldDual
     if((sendFl & static_cast<int>(agfLeft)) == 0 || (two && (!dual || (sendFl & static_cast<int>(agfLeftWpn)) == 0)))
     {
-        return; // (not raised now: QC's VR_AGP_Shield left the off hand as it was)
+        return false; // (not raised now: QC's VR_AGP_Shield left the off hand as it was)
     }
     agRow(AF(g, vr_ag_kind));
     {
@@ -1814,14 +1883,18 @@ void agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         AGSET(vr_agp_ell, ell);
     }
     const AgV sh = AGV(vr_am_sh_l);
-    const float most = (0.93f * AG(vr_am_arm) + 2.5f) * agMax(1.f, stretch);
+    const float most = (0.93f * AG(vr_am_arm) + 2.5f) * (agMax(1.f, stretch) + za::clamp(vr_agarms_stretch_base.value, 0.f, 0.5f)); // (and the clients' base stretch: dazzle6)
     if(agVlen(at - sh) > most)
     {
         at = sh + agNormalize(at - sh) * most;
     }
     AG(vr_agp_wl) = 1.f - sw;
     AGSET(vr_agp_vl, at - anchor * (1.f - sw));
+    // (its gun aimed at its target, its weapons out of its head, aimed again after the slide: dazzle6)
+    agShieldAim(g, p, anchor);
     agShieldClear(g, p, pL, anchor);
+    agShieldAim(g, p, anchor);
+    return true;
 }
 
 // VR_AGP_Pose. False: left to QuakeC (nothing done).
@@ -2665,6 +2738,8 @@ void PF_agpose()
     // ROUND26.md "dazzle4"; PF_agposesend puts it back. Its right weapon a melee one: its pose class Melee, Melee2, Pole,
     // Saw or Two Melee, agkClass, as the Dazzle Studio picks the set it edits)
     dazzledata::setMeleeHint(agHas(g) && agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE);
+    // (and its gun hand's tweak its weapon class's: dazzle6)
+    dazzledata::setGunClassHint(agHas(g) && agpBound() ? static_cast<int>(agkClass(g, p)) : -1);
     if(mode > 0 && agpBound())
     {
         done = mode >= 2 ? agpCompare(g, p) : agPose(g, p);

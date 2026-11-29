@@ -1,5 +1,5 @@
 #!/bin/bash
-# flatads_test.sh <agent> -- flatscreen ironsight items of 2026-11-05 (docs/vr-port/ROUND24.md, "Flat pose: grips, ADS recoil,
+# flatads_test.sh <agent> -- flatscreen ironsight items of 2026-11-05 (docs/vr-port/archive/ROUND24.md, "Flat pose: grips, ADS recoil,
 # the sights", agent/flatsolve6). Fast mode; each run ends with its own script.
 #   a. recoil: a shotgun shot hipfire, then sighted: the drawn recoil sighted is vr_flat_ads_recoil (0.1) of hipfire's.
 AGENT=${1:-pickup}

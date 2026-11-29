@@ -1,4 +1,4 @@
-// vr_agpose.hpp -- armed humanoids' pose keys (the Pose Studio, stage 2; ROUND22.md, "Pose Studio"): changes laid on
+// vr_agpose.hpp -- armed humanoids' pose keys (the Pose Studio, stage 2; archive/ROUND22.md, "Pose Studio"): changes laid on
 // top of QC's procedural poses (QC/vr_armedgrunt_pose.qc VR_AGP_Keys), set by hand in the Pose Studio. One key per
 // monster kind (0 the grunt, 1 the enforcer), weapon class, pose and phase: the right target's place and turn (its
 // weapon, or its fist), the left's (its weapon, its free hand, its fist), each elbow's pole and the torso's turn. QC
@@ -97,7 +97,7 @@ enum Pose : int
     Backhand = VR_AGK_BACKHAND, // (two held: a left hand's swing mirrors the right's key)
     SawThrust = VR_AGK_SAWTHRUST,
     Dual = VR_AGK_DUAL,     // two held, both at once (the scissor)
-    // The shove (2026-10-28, agent/agshove; ROUND22.md, "Armed humanoids' shove"): every class's push of the player up
+    // The shove (2026-10-28, agent/agshove; archive/ROUND22.md, "Armed humanoids' shove"): every class's push of the player up
     // close (QC vr_enemyshove.qc, VR_AGP_SHOVE): its phases the wind-up, the push (the contact: the push lands as it
     // ends) and the recovery.
     Shove = VR_AGK_SHOVE,
@@ -122,13 +122,13 @@ enum Part : int
     ElbowR,   // the right elbow's pole (its chest's space; its length its share, added to the strike's own)
     ElbowL,
     Torso,    // the torso's turn about its waist: yaw (left), pitch (forward), roll (to its right); degrees
-    // The off hand on a single gun (2026-10-27, agent/offhand; ROUND22.md, "Off hand: grip offset and Free"): parts
+    // The off hand on a single gun (2026-10-27, agent/offhand; archive/ROUND22.md, "Off hand: grip offset and Free"): parts
     // after the first seven, missing from older text (read as zero: no change, Auto). LPos/LTurn above are also the free
     // off hand's place and turn change (on its hanging place, model space) while it is off the gun.
     GripPos,  // its grip target on the gun (a second grip, a cup) moved in the weapon's frame (x forward, y left, z up; units)
     GripTurn, // ... turned about its grip point (a rotation vector in the weapon's frame; degrees)
     OffHand,  // x: OffMode (the rest unused)
-    // A strike's key's time (2026-11-02, agent/posekeys; ROUND23.md, "Strike keys: their times and in-betweens"): x its
+    // A strike's key's time (2026-11-02, agent/posekeys; archive/ROUND23.md, "Strike keys: their times and in-betweens"): x its
     // place in its act (actPlace: 0 the act's start, 1 the wind-up's end, 2 the strike's, 3 the hold's, 4 the act's end;
     // the fraction that share of the phase), y 1 when set (0: its phase's own place, defaultPlace; an in-between key
     // with y 0 is none). Missing from older text (read as zero: the phases' own places).
@@ -197,7 +197,7 @@ inline constexpr int kindStride = VR_AGK_KIND;
     return pose >= Jab && pose < NumPoses;
 }
 
-// A strike's keys (2026-11-02, agent/posekeys; ROUND23.md, "Strike keys: their times and in-betweens"): its phase digits.
+// A strike's keys (2026-11-02, agent/posekeys; archive/ROUND23.md, "Strike keys: their times and in-betweens"): its phase digits.
 // 0..2 its named keys (the wind-up's, the blow's, the follow-through's; the shove's push and recover), always there (all
 // zero: QC's pose as it is); 3..9 in-between keys added in the Pose Studio Data window (a key there only while its Time
 // part's y is set). Each key has a place in its act (Time; unset, defaultPlace); the game blends the two keys either
@@ -275,8 +275,8 @@ enum LegPart : int
     return c >= 0 && c % 10 == 1 && (c / 10) % 100 == Pickup;
 }
 
-// The shared poses: the Pickup's arms (2026-10-31, agent/sharedpickup; ROUND23.md, "One shared Pickup pose") and the
-// Cast (2026-11-01, agent/night1101; ROUND23.md, "The death knight's Cast pose"): one key per kind every weapon class
+// The shared poses: the Pickup's arms (2026-10-31, agent/sharedpickup; archive/ROUND23.md, "One shared Pickup pose") and the
+// Cast (2026-11-01, agent/night1101; archive/ROUND23.md, "The death knight's Cast pose"): one key per kind every weapon class
 // shares (its code on class 7, no class's), and a class's own key of that pose (its code as every key's) an override,
 // used only where one is set: archived or shipped (own row, else the followed kind's, fitted), unless its "no override"
 // mark (the class's phase 2 of that pose, all zero: archived, or a shipped row of the kind's own) says to use the shared

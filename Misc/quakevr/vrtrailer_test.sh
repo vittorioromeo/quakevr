@@ -20,7 +20,7 @@ O0=$(grep -m1 " off " $MOCK | cut -d' ' -f3-)
 # settings, world scale and eye height), so a config's own never turn the axe off the swing's line
 SET=$(sed -n 's/^# settings: //p' $MOCK | head -1)
 # the Super Axe as shipped (weapons.txt): a config's own pose, tip and blade start for it (the kit's base pins the
-# pre-11-12 ones: its line 53 degrees off its handle) would turn its edge off the swing's line (ROUND25.md "axelag")
+# pre-11-12 ones: its line 53 degrees off its handle) would turn its edge off the swing's line (archive/ROUND25.md "axelag")
 AXE="reset vr_wofs_x_25;reset vr_wofs_y_25;reset vr_wofs_z_25;reset vr_wofs_pitch_25;reset vr_wofs_yaw_25;reset vr_wofs_roll_25"
 AXE="$AXE;reset vr_wofs_muzzle_x_25;reset vr_wofs_muzzle_y_25;reset vr_wofs_muzzle_z_25;reset vr_wofs_muzzle_av_25"
 AXE="$AXE;reset vr_wofs_hand_av_25;reset vr_wofs_bl_from_25;reset vr_wofs_bl_near_25"

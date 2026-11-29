@@ -4,7 +4,7 @@
 // after a wash. A skin's clean version is built as it loads, from the player's own file, by a patch beside it:
 // progs/<model>_<skin>.clean (an 8-bit skin) or progs/<model>_<skin>_hq.clean (a full-colour replacement), a list of
 // (texel, texel to copy into it) pairs for the pixels whose hash it names (Misc/quakevr/make_clean_skins.py makes
-// them). It holds no pixel of the art; a file other than the one it was made for is left as it is. ROUND21.md,
+// them). It holds no pixel of the art; a file other than the one it was made for is left as it is. archive/ROUND21.md,
 // "Clean weapon skins".
 //
 

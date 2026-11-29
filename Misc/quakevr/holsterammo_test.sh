@@ -1,6 +1,6 @@
 #!/bin/bash
 # holsterammo_test.sh <agent> [flat] -- a holstered gun keeps its loaded rounds, every way into a holster and out (QC
-# vr_holsterammo_test.qc, `vr_reload_test 49; impulse 125`; docs/vr-port/ROUND25.md, "holsterammo"). For reloading modes
+# vr_holsterammo_test.qc, `vr_reload_test 49; impulse 125`; docs/vr-port/archive/ROUND25.md, "holsterammo"). For reloading modes
 # 1, 2 and 3: a nailgun with 17 rounds let go at a holster and drawn there, 5 and 2, the weapon wheel's EMPTY HAND and
 # slot, the wheel's trade with a holstered shotgun, the holster menu's swap: the same rounds, its magazine in, the reserve
 # untouched; the holsters' reload conserving clip + reserve; Quick Slots leaving the reserve alone. One frame, fast mode;

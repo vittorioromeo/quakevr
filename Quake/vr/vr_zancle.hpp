@@ -3,7 +3,7 @@
 // vr_zancle.hpp -- what the Quake VR code needs that Zancle (external/zancle, vendored) does not have yet: small
 // stand-ins in namespace qza, written the way Zancle writes its own (compiler builtins behind macros, always-inline
 // templates that take exactly float, double or long double). Each is a proposal for Zancle (ZANCLE-TODO; the list in
-// docs/vr-port/ROUND21.md, "Zancle migration"): when Zancle has it, the call sites move to it and this goes.
+// docs/vr-port/archive/ROUND21.md, "Zancle migration"): when Zancle has it, the call sites move to it and this goes.
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"

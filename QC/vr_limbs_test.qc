@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_limbs_test.qc -- limb gore's tests (vr_limbs.qc; docs/vr-port/ROUND21.md, "Limb gore").
+// vr_limbs_test.qc -- limb gore's tests (vr_limbs.qc; docs/vr-port/archive/ROUND21.md, "Limb gore").
 //
 // `vr_limb_test <n>` (Debug > Gore Tests > Limb Gore), on the monster (or corpse) nearest you. 1 every limb of its
 // model hung in a row before you (Spawn Its Limbs: the limb models made from its own); 2 a corpse cut apart limb by
@@ -677,7 +677,7 @@ void(float xTest) VR_Limb_Test =
     VR_Limb_TestReport(m, what, cuts, pops, limbs, fountains);
 };
 
-// Test aid `vr_test_cut <n>` (console; Debug > World and Physics; Misc/quakevr/ragdoll/dismember_test.sh; ROUND22.md,
+// Test aid `vr_test_cut <n>` (console; Debug > World and Physics; Misc/quakevr/ragdoll/dismember_test.sh; archive/ROUND22.md,
 // "Active ragdolls: dismemberment"): a sword's cut at the nearest monster's limb, found by its bones' names (ragdolllimbs
 // 6): n 1 its left arm (the shoulder), 2 its right arm, 3 its left leg (the hip), 4 its right leg, 5 both legs, 6 its left
 // forearm (the elbow), 7 its left shin (the knee), 8 its head. The live one nearest you killed by it (its last point of

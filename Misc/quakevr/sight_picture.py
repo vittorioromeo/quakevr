@@ -1,5 +1,5 @@
 # sight_picture.py [progs dir] [name.mdl[#tag]:rx,ry,rz:fx,fy,fz ...]: each sighted gun's sight picture from its mesh
-# (frame 0), with the eye on the sight line (as the flatscreen ironsight puts it; ROUND24.md, "Flat pose leftovers").
+# (frame 0), with the eye on the sight line (as the flatscreen ironsight puts it; archive/ROUND24.md, "Flat pose leftovers").
 # ONLY=<text>: the guns whose name has it; YS=1: also the posts', the muzzle's and the whole gun's y. The lines below are
 # vr_sightalign_table.inc's and the painted ones (vr_sight_lines). Pure Python. Prints, per gun: "rays: the front sight
 # seen down to D under its top" (D: how much of the front sight shows over whatever is nearer; 0: hidden), then:

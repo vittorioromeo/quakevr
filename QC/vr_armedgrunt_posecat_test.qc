@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // vr_armedgrunt_posecat_test.qc -- test 83: the gun pose categories (vr_agpose.hpp Class; vr_agholds.inc QVR_AGGUN;
-// ROUND22.md, "Gun pose categories"). For each armed kind and each weapon of the Weapon Holds' table: the class its
+// archive/ROUND22.md, "Gun pose categories"). For each armed kind and each weapon of the Weapon Holds' table: the class its
 // poses take (VR_AGK_Class on a stand-in holder, its weapon by id; the AD upgrades by their code through the Weapon
 // Holds' answer) against the table below; a Pistol Aim key changed (its right place 5 forward): only the pistols'
 // keys laid on move, by exactly that (vr_agrunt_pose_key: set, then reset); a Pose Category set (the grunt's nail

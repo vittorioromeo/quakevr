@@ -1,9 +1,9 @@
-// vr_avatar_lie.cpp -- the lying body's probe (ROUND24.md, "Lying body: slide and prone, on the floor"): the local body
+// vr_avatar_lie.cpp -- the lying body's probe (archive/ROUND24.md, "Lying body: slide and prone, on the floor"): the local body
 // as last posed (avatar::pose captures it while a report or the test asks), measured against the real floor under the
 // player and the drawn eye. vr_body_lie_report prints it once; vr_body_lie_test lies down, gets up and slides (a
 // flat-screen game you host, a long gun held, the script holding +forward) and checks the pose: the trunk on the floor
 // lying down, the legs straight, the feet on the floor, the holsters and pouches carried with the body (never in front
-// of the camera), sliding with no two-handed stance turn and no walk bob. Since "Lying body 2" (ROUND24.md): flat, the
+// of the camera), sliding with no two-handed stance turn and no walk bob. Since "Lying body 2" (archive/ROUND24.md): flat, the
 // chest low, the knees and feet resting on the floor (not sunk), the shotgun sighted lying down with its elbows under
 // the eye; the slide's buttocks on the floor, the hips' holsters by the legs, the ammo pouch at the belt, the hips
 // eased round after a turn of the view past the legs' most twist. Prints "body_lie_test: N passed, M failed".

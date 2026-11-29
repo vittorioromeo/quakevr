@@ -1,5 +1,5 @@
 #!/bin/bash
-# saveload_test.sh <agent> -- shoves still make active ragdolls after a save is loaded (ROUND22.md, "No active ragdolls
+# saveload_test.sh <agent> -- shoves still make active ragdolls after a save is loaded (archive/ROUND22.md, "No active ragdolls
 # after a load"). e1m1, god, vr_knockdown_chance 100: the nearest standing monster shoved two-handed (vr_knockdown_test 22)
 # in each phase: fresh (the map from the menu), load (saved, killed, the save loaded: the respawn's and the quickload's
 # path), restart (killed, `restart`: the death's respawn), changelevel (e1m2), crossload (e1m1's save loaded from e1m2).

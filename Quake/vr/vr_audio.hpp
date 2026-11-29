@@ -1,6 +1,6 @@
 // vr_audio.hpp -- spatial audio over Quake's mixer (snd_dma.c, snd_mix.c): Steam Audio's HRTF from the head's pose,
 // occlusion and transmission through the map, the room's reverb; Doppler, the near field, the hands' sounds from the
-// hands. See vr_audio.cpp and docs/vr-port/ROUND21.md, "Spatial audio (Steam Audio)".
+// hands. See vr_audio.cpp and docs/vr-port/archive/ROUND21.md, "Spatial audio (Steam Audio)".
 //
 // Quake still picks the channels, their sounds and their volumes (distance falloff and all); the loudest of them
 // (vr_snd_voices) are each rendered by a voice here instead of its panning, in Steam Audio's fixed frames, and mixed
@@ -204,7 +204,7 @@ private:
     IPLHRTF reverbHrtf{nullptr}; // the reverb's decode's own copy (it runs beside the lanes)
     // The voices are rendered in lanes (a pool task each, its voices one after another), each lane with an HRTF of
     // its own (the first: `hrtf`): Steam Audio's bilinear interpolation works in the HRTF's own buffers, so two voices
-    // interpolating one HRTF at once on two threads made not-numbers (the author's crackling, ROUND21.md).
+    // interpolating one HRTF at once on two threads made not-numbers (the author's crackling, archive/ROUND21.md).
     static constexpr int maxLanes = 8;
     static constexpr int lanesBesideReverb = 4; // (render: the lanes while the reverb's convolution runs)
     za::Array<IPLHRTF, maxLanes> laneHrtfs{};

@@ -148,7 +148,7 @@ void() trigger_multiple =
 
     // VR: Dimension and Dawn of the Machine's SPAWNFLAG_TRIGGER_FIRST (2; upstream quakec_mg1 triggers.qc): nothing
     // until its first use, which makes it the trigger (touchable from then on; that use fires nothing). Missing, The
-    // Sacrifice's (MG3 map8) altar room trigger brought the Rune of Sacrifice with no sacrifice made (ROUND22.md).
+    // Sacrifice's (MG3 map8) altar room trigger brought the Rune of Sacrifice with no sacrifice made (archive/ROUND22.md).
     if((MG1_Campaign() || MG3_Campaign()) && (self.spawnflags & SPAWNFLAG_TRIGGER_FIRST))
     {
         self.spawnflags = self.spawnflags - SPAWNFLAG_TRIGGER_FIRST;

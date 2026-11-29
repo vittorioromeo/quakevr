@@ -1,5 +1,5 @@
 // vr_motion_review.hpp -- reviewing the motion takes (docs/vr-port/MOTIONS.md, "Reviewing failing takes"): which
-// takes fail vr_motion_eval or are suspect, looked at in the game (VR Settings > Advanced VR Options > Review Takes),
+// takes fail vr_motion_eval or are suspect, looked at in the game (VR Settings > Advanced Options > Review Takes),
 // and kept, discarded or relabelled there.
 //
 // - The verdicts: vr_motion_eval writes each take's (verdict, reason, the expected and the registered events) into

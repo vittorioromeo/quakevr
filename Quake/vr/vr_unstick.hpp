@@ -1,4 +1,4 @@
-// vr_unstick.hpp -- freeing a player found inside something solid (docs/vr-port/ROUND21.md, "Never stuck").
+// vr_unstick.hpp -- freeing a player found inside something solid (docs/vr-port/archive/ROUND21.md, "Never stuck").
 
 #pragma once
 

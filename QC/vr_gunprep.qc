@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// The held guns' models the map can hand the player (docs/vr-port/ROUND22.md, "Held guns' convex pieces at map load")
+// The held guns' models the map can hand the player (docs/vr-port/archive/ROUND22.md, "Held guns' convex pieces at map load")
 // ----------------------------------------------------------------------------
 //
 // VR_GunPrep_Collect and VR_GunPrep_Model: the engine (vr_box3d.cpp, prepareHeldGuns) asks once the map's entities exist, and makes each

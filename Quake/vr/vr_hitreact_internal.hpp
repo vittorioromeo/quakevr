@@ -119,7 +119,7 @@ struct ArmedRig
 };
 // (the enforcer's: its torso's sides from its lower 0.6, under its shoulder pads; its wrist 20 degrees more, its guns
 // held turned further on its long forearms; its twist share as the grunt's, 0.75 left elbows stuck the wrong way:
-// ROUND22.md, "The enforcer's rig fixed")
+// archive/ROUND22.md, "The enforcer's rig fixed")
 inline constexpr ArmedRig armedRigs[] = {
     {modelmeta::Id::VrGrunt, 555, {32, 26, 31}, {{463, 548}}, 1, {497, 545}, {498, 514}, 529, 496, "upperarm_r", "forearm_r",
         "upperarm_l", "forearm_l", 148, 1.f, 0.5f, 0.f},
@@ -208,7 +208,7 @@ inline constexpr ArmedRig armedRigs[] = {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Armed grunts' arm poses (QVR_SVC_ARMPOSE, QC VR_AG_SendPose; ROUND22.md, "Armed grunts: presentation"): where the server
+// Armed grunts' arm poses (QVR_SVC_ARMPOSE, QC VR_AG_SendPose; archive/ROUND22.md, "Armed grunts: presentation"): where the server
 // wants its hands and its weapon, relative to its drawn body and its drawn right hand, every server frame. The client puts
 // them on the body as drawn now (its step lerp, its poses' lerp), between the last two messages: the weapon drawn there
 // (the held entity's origin and angles replaced after the relink; the server's own is for the game) and the hands on it.
@@ -248,6 +248,7 @@ struct ArmPoseMsg
     // LPos/LTurn): its grip on the right weapon moved and turned (the weapon's frame), the free hand's (its body's space).
     bool offKeyed{false};
     bool keyGun{false}; // its key's Off Hand On the Gun (the block's 32): cupped even with a pistol carried low
+    bool shield{false}; // the dazzle shield up (the block's 64, the engine's writer): its weapons kept out of its drawn head (headClear*)
     glm::vec3 gripPos{0.f}, gripTurn{0.f};
     glm::vec3 freePos{0.f}, freeTurn{0.f};
     float stretch{1.f}; // its kind and class's IK stretch (agpose::stretch; the block's 16)

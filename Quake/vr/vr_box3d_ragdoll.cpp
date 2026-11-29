@@ -27,7 +27,7 @@ namespace box3d::detail
 namespace
 {
 // ----------------------------------------------------------------------------
-// Ragdolls (vr_ragdoll; experimental, the monsters with a rig: vr_ragdoll.cpp seedTables; ROUND21.md, "Ragdolls" to
+// Ragdolls (vr_ragdoll; experimental, the monsters with a rig: vr_ragdoll.cpp seedTables; archive/ROUND21.md, "Ragdolls" to
 // "Ragdolls 4"). A dying grunt (dead, not solid: his
 // death code's third frame on), once his death animation is vr_ragdoll_start of the way through, becomes a ragdoll: one
 // dynamic body per bone of his rig (vr_ragdoll.cpp: derived from his model's animation), made where his drawn frame has
@@ -61,7 +61,7 @@ constexpr double recentBlastTime = 0.6; // s: a blast this recent throws a ragdo
 namespace
 {
 // AD support: AD's humanoids (vr_ad_rigs.inc: each rig a pelvis, chest, head and two-bone arms and legs; their get-ups
-// their deaths backwards, the zombie knight's and the mummy's their own falls; ROUND22.md, "Active rigs for AD's
+// their deaths backwards, the zombie knight's and the mummy's their own falls; archive/ROUND22.md, "Active rigs for AD's
 // humanoids"); AD's own grunt, enforcer, point knight and zombie share Quake VR's classnames. Not the centurion (on its
 // hover board: never knocked down nor lifted, its right leg no shin) nor the skull wizard (a robe: one leg bone, nothing
 // to stand or stagger on).
@@ -1632,7 +1632,7 @@ void driveShove(RagdollBodies& r, float dt)
     }
 }
 
-// vr_debug_ragdoll_wall (wallglue, ROUND25.md): each living knocked-down ragdoll, each frame before its drives: what
+// vr_debug_ragdoll_wall (wallglue, archive/ROUND25.md): each living knocked-down ragdoll, each frame before its drives: what
 // holds it (its shove's drive and phase, its active drive, the throw's pinned feet), its pelvis and head, its middle's
 // velocity, its contacts with the level as walls and floors (the force, N, and the friction's), its parts awake, and the
 // entity's origin. 2: each part's too.
@@ -2411,7 +2411,7 @@ bool activeGraspable(int num)
 }
 constexpr double swimGoalEvery = 1.0; // s: a living swimmer's goal looked for again
 
-// A living knockdown (of the active classes) lying in a liquid deep enough (vr_ragdoll_active_liquids; ROUND22.md,
+// A living knockdown (of the active classes) lying in a liquid deep enough (vr_ragdoll_active_liquids; archive/ROUND22.md,
 // "Living knockdowns swim"): its drive begun as a living swim (ragactive::beginLivingSwim: it paddles, or flails, at
 // full strength, its head up), its goal where it can stand (standSpot's liquid search: the shallows, the bank), looked
 // for again every swimGoalEvery; killed, its swim a dying one's.
@@ -2489,7 +2489,7 @@ void livingSwim(RagdollBodies& r)
 }
 
 // A living knockdown (of the active classes) not driven, falling past a ledge's lip near a hand (dropped from a hand,
-// toppled off a lip; vr_ragdoll_active_pullup; ROUND22.md, "Ledge pull-ups"): its drive begun holding the frame it went
+// toppled off a lip; vr_ragdoll_active_pullup; archive/ROUND22.md, "Ledge pull-ups"): its drive begun holding the frame it went
 // down in, a climb (ragactive::beginClimb: it grabs the lip, hangs, pulls itself up). A driven one's fall asks drive()'s
 // own. Looked at every third frame while it falls (every frame past 2.5 m/s: past the lip in a moment).
 void livingClimb(RagdollBodies& r, float dt)
@@ -2578,7 +2578,7 @@ void driveActive(Slot& s, float dt)
         }
         else if(a.rise.on)
         {
-            // Carried off (ROUND22.md, "Carried into water: no snap back"): its pelvis in a liquid (it swims, and gets up
+            // Carried off (archive/ROUND22.md, "Carried into water: no snap back"): its pelvis in a liquid (it swims, and gets up
             // there later), or a player's hand holding it far from its get-up's spot: it slumps (one of its lapses), its
             // spot forgotten, never pinned back to where it lay.
             const b3Vec3 p = b3Body_GetPosition(r.body[0]);

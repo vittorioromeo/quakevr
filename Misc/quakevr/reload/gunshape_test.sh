@@ -1,5 +1,5 @@
 #!/bin/bash
-# gunshape_test.sh <agent> -- the guns' collision in convex pieces and the guns lying about loading (ROUND21.md, "Guns in
+# gunshape_test.sh <agent> -- the guns' collision in convex pieces and the guns lying about loading (archive/ROUND21.md, "Guns in
 # convex pieces; guns lying about load"; the author's notes vrfiringrange_2026-10-08_10-28-15, 10-31-35), headless:
 #   1. each held gun's body (vr_physics_shapes): its convex pieces, the most their hulls lie off the drawn gun against
 #      one hull's (vr_box3d_gun_pieces 12 and 1);

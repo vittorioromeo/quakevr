@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""menu_grab_test.py <agent> -- the VR menu panel moved by a grip (vr_menu_grab; MULTI_MENU.md stage 1; ROUND22.md,
+"""menu_grab_test.py <agent> -- the VR menu panel moved by a grip (vr_menu_grab; MULTI_MENU.md stage 1; archive/ROUND22.md,
 "Moving the menu panel"), headless with the mock headset on e1m1, read from vr_menu_panel's MENUPANEL lines:
   1. opened: in front of the head, not moved
   2. the laser on its frame (vr_mock_laser frame), the main grip pressed: held at once, the grip's key not sent
@@ -9,7 +9,7 @@
   6. on its face (vr_mock_laser 160 100), gripped: armed, not held; moved 2 cm: still armed; 10 cm: held, not jumped
   7. on its face, a stick pushed first: never held (the sliders' fine modifier)
   8. vr_menu_grab 0: the frame does nothing
-  9. moved, the menus closed and opened again: stays where it was put (ROUND22.md, "Menu panels kept when the menu
+  9. moved, the menus closed and opened again: stays where it was put (archive/ROUND22.md, "Menu panels kept when the menu
      closes": his note, a moved panel stays placed); unplaced (vr_menu_panel reset), closed and opened: in front of the head
 Prints PASS/FAIL per check; exits 1 on a failure.
 """

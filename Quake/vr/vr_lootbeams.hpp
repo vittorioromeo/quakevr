@@ -1,4 +1,4 @@
-// vr_lootbeams.hpp -- loot beams (vr_lootbeams; ROUND22.md, "Loot beams"): a soft pillar of light rising from the middle
+// vr_lootbeams.hpp -- loot beams (vr_lootbeams; archive/ROUND22.md, "Loot beams"): a soft pillar of light rising from the middle
 // of a thing lying about to pick up, as Diablo's and Path of Exile's, so loot stands out among the corpses and gibs. The
 // switches are settings (vr_lootbeams, a toggle per category: vr_lootbeam_<category>); the look and timing are tuning
 // constants (vr_lootbeam_hue_<category>, opacity, length, ...: Tunables > Graphics > Loot Beams): weapons (dropped, thrown, a

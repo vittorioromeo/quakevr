@@ -2,7 +2,7 @@
 # toss_catch_test.sh <agent> [toss cm] ["<cvars>"] -- the axe tossed up from the main hand and caught again
 # (toss_catch_plays.py), the grip closed 0.05 .. 0.4 game seconds after the release; at full speed and in bullet time
 # (0.3x, the toss at real speed). One line a trial: the throw's speed and whether the hand took it back (developer 1's
-# "taken into the main hand", how far from its handle). ROUND22.md, "Mid-air catches".
+# "taken into the main hand", how far from its handle). archive/ROUND22.md, "Mid-air catches".
 NAME="$1"; CM="${2:-8}"; X="${3:-}"; ROOT="C:/OHWorkspace/qvr-agents/$NAME"; D="$ROOT/Misc/quakevr/throw_slowmo"
 mkdir -p "$ROOT/scratch"
 P="$ROOT/scratch/tosscatch_${CM}_$(echo "$X" | md5sum | cut -c1-6)"

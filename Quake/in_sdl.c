@@ -884,6 +884,14 @@ void IN_MockPadAxes (int k, float lx, float ly, float rx, float ry)
 	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_RIGHTY] = ry;
 }
 
+void IN_MockPadTriggers (int k, float left, float right)
+{
+	if (k < 0 || k >= MAX_JOYPADS)
+		return;
+	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERLEFT] = left;
+	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERRIGHT] = right;
+}
+
 /*
 ================
 Joy_Device_f

@@ -1,5 +1,5 @@
 // vr_armedgrunt_second_test.qc -- vr_agrunt_test 211: Pick Up a Second (vr_agrunt_dual_pickup 1) goes for a second weapon
-// only when it is cheap (VR_AG_SecondOk; ROUND24.md, "Pick Up a Second, smarter"). A shotgun grunt, a nail gun lying `dist`
+// only when it is cheap (VR_AG_SecondOk; archive/ROUND24.md, "Pick Up a Second, smarter"). A shotgun grunt, a nail gun lying `dist`
 // units to its side:
 //   0 idle (you unseen), 120 away: goes for it and takes it;  1 idle, 300 away (past vr_agrunt_second_range): leaves it;
 //   2 hunting you (in sight), 110 away (past vr_agrunt_second_combat_range): leaves it, keeps shooting;

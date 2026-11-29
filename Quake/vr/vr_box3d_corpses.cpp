@@ -18,7 +18,7 @@ namespace box3d::detail
 namespace
 {
 // ----------------------------------------------------------------------------
-// Corpses in the physics (vr_corpse_collide; ROUND21.md, "Corpse collision"). A dead monster lying still (the QC's
+// Corpses in the physics (vr_corpse_collide; archive/ROUND21.md, "Corpse collision"). A dead monster lying still (the QC's
 // corpse, vr_corpse 2: VR_Corpse_Arm; or any dead monster whose frame has stopped changing: the bosses, vr_corpse_gib 0)
 // is a body that props, thrown things and the hands' bodies meet: Fixed, a kinematic body following its entity (nothing
 // moves it); Pushable, a heavy dynamic body (vr_corpse_collide_mass, vr_corpse_collide_friction) that slides on the

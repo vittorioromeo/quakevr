@@ -1,5 +1,5 @@
 # pouchbody: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The pouches with the body hidden
-# (ROUND25.md, "pouchbody"; his note 2026-11-21: with vr_body_mode 0 the ammo pouch couldn't be used): Body Type Only
+# (archive/ROUND25.md, "pouchbody"; his note 2026-11-21: with vr_body_mode 0 the ammo pouch couldn't be used): Body Type Only
 # Hands for the test, the shotgun in the main hand and the nailgun in the off hand, shells, nails and rockets in the
 # reserve (the grenade pouch at the small of the back gives grenades while there are rockets).
 title Pouches and holsters with Body Type: Only Hands

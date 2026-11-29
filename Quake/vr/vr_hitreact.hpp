@@ -1,4 +1,4 @@
-// vr_hitreact.hpp -- living hit reactions (ROUND22.md, "Active ragdolls: living hit reactions"; vr_hit_react): a living
+// vr_hitreact.hpp -- living hit reactions (archive/ROUND22.md, "Active ragdolls: living hit reactions"; vr_hit_react): a living
 // monster struck flinches where it was struck, drawn by every client. Not a ragdoll: an additive kick layered on its
 // animation, springing back in a few tenths of a second; its AI, its hitboxes and the server's frames are untouched.
 //
@@ -40,7 +40,7 @@ void relinkArms();
 
 bool boneKicks(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out);
 
-// Armed humanoids' arms on their weapons (vr_agrunt_ik; QC vr_armedgrunt.qc, ROUND22.md "Armed humanoids' arms: posed
+// Armed humanoids' arms on their weapons (vr_agrunt_ik; QC vr_armedgrunt.qc, archive/ROUND22.md "Armed humanoids' arms: posed
 // and skinned"): an armed humanoid's model drawn alive, its arms posed by its weapons and skinned (vr_agarms.cpp).
 [[nodiscard]] bool armsWanted(const entity_t* e);
 // ... for client entity `e` drawn with `model` (its own .mdl: while a frame draws it on the authored rig, e->model is the
@@ -74,6 +74,15 @@ bool drawnHandTurn(int ent, int side, glm::quat& rot);
 bool poseStretch(int ent, float& by);
 // ... its head's middle as its arms were last solved (world; agarms::drawnHead). The Dazzle Studio's head clearance.
 bool drawnHead(int ent, glm::vec3& head);
+// ... shielding (the dazzle shield up): its held weapons' drawn surfaces from that head (the least of either weapon's
+// distance less the head's radius: below 0 in it), `drawn` as drawn, `uncorrected` without the client's head clearance
+// (vr_agrunt_dazzle_clear; ROUND26.md "dazzle5"). False: not measured in the last frames (not shielding, no weapon).
+bool shieldHeadClear(int ent, float& drawn, float& uncorrected);
+// ... its wrist on `side` as drawn (world; the shielding forearm's end, the head clearance's pivot). False: as above.
+bool drawnWrist(int ent, int side, glm::vec3& out);
+// ... its hand's grip point on `side` as drawn less the head clearance's turn and slide (world: the shield's pose itself, the
+// sweep's forearm and hand). False: as above.
+bool clearedGrip(int ent, int side, glm::vec3& out);
 
 // An armed humanoid's held weapon (entity `prop`) as the arms drew it lately (this listen server's own view, within
 // the last 0.15 s): `turn` the rotation (world; its axis times degrees) from the server's forward to the drawn one, `off`

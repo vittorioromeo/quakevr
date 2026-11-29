@@ -653,7 +653,7 @@ void applySword(hands::State& s, const glm::vec3 (&originalRots)[2], int holding
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Weapons held anywhere (vr_weapon_grab_anywhere; ROUND21.md, "Weapons held anywhere").
+// Weapons held anywhere (vr_weapon_grab_anywhere; archive/ROUND21.md, "Weapons held anywhere").
 
 // The free grip's mode for the weapon of `slot`: its own Other Hand Anywhere, else vr_weapon_anygrip_mode. A weapon the
 // other hand may not aim (Two-Handed: Not Allowed) is only supported.

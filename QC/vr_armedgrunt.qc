@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Armed grunts (docs/vr-port/ROUND22.md, "Armed grunts")
+// Armed grunts (docs/vr-port/archive/ROUND22.md, "Armed grunts")
 // ----------------------------------------------------------------------------
 //
 // monster_vr_grunt: a grunt holding one of your weapons, drawn as the weapon lying about is (its model at the grunt's
@@ -220,7 +220,7 @@ float(float wid, float r) VR_AG_Chance =
 };
 
 // ----------------------------------------------------------------------------
-// Its fighting distance (vr_agrunt_range; note 2026-10-26 22:19:49; ROUND22.md, "Armed humanoids' fighting distance")
+// Its fighting distance (vr_agrunt_range; note 2026-10-26 22:19:49; archive/ROUND22.md, "Armed humanoids' fighting distance")
 // ----------------------------------------------------------------------------
 // A gun's holder keeps its weapon's distance from its enemy, not the grunt's run into his reach: nearer than the least
 // it backs off facing him (along a wall when the way back is shut; as before when hemmed in), about its best it
@@ -330,7 +330,7 @@ float(float yaw, float d) VR_AG_RangeStep =
 };
 
 // ----------------------------------------------------------------------------
-// A long melee weapon's standoff (vr_agrunt_mspace; his voice note 2026-10-31 19:59; ROUND23.md, "Armed humanoids'
+// A long melee weapon's standoff (vr_agrunt_mspace; his voice note 2026-10-31 19:59; archive/ROUND23.md, "Armed humanoids'
 // melee spacing")
 // ----------------------------------------------------------------------------
 // Fists, an axe or a hammer come right up to you; a sword's holder stops where its swing's tip still meets your body:
@@ -403,7 +403,7 @@ float(entity g) VR_AG_MeleeStart =
     return max(VR_AG_GRIP_REACH + 10, VR_AG_MeleeStandoff(g) + 12);
 };
 
-// QVR: its blows under the shared melee rules (ROUND24.md, "Melee rules"; fight.qc VR_MeleeBlow). Its blow's reach
+// QVR: its blows under the shared melee rules (archive/ROUND24.md, "Melee rules"; fight.qc VR_MeleeBlow). Its blow's reach
 // (its middle to yours, flat; before the size growth): its weapon's real reach, its shoulder ahead of its middle and
 // its arm (its row), the weapon's length from its grip (VR_AG_MeleeLen; a punch or a gun's butt: none), your body's
 // front (12), and vr_enemy_melee_ag_reach more (the blow's lean and step in); never less than a swing's start (62).
@@ -1055,7 +1055,7 @@ float(float wid, float flags) VR_AG_OneHanded =
     return wid == WID_CROWBAR || wid == WID_AXE;
 };
 
-// The armed table's "too big to dual wield" flag, per weapon (Vittorio's list, ROUND22.md "Armed monsters: dual-wielded
+// The armed table's "too big to dual wield" flag, per weapon (Vittorio's list, archive/ROUND22.md "Armed monsters: dual-wielded
 // guns"): the hammers (Mjolnir, AD's hammer and mace), the rocket launchers, the Laser Cannon, the chainsaw; the two-handed
 // melee weapons besides (VR_AG_OneHanded) and the flamethrowers (their tank on its back: one back, one tank).
 float(float wid, float flags) VR_AG_Big =
@@ -1488,7 +1488,7 @@ void(entity g, entity pl, float h) VR_AG_RagWeaponGrab =
 // Firing and swinging: your weapons' own functions, `self` the grunt
 // ----------------------------------------------------------------------------
 
-// Dual-wielded guns' penalties (vr_agrunt_dual_penalty; ROUND22.md "Armed monsters: dual-wielded guns"): as yours in one
+// Dual-wielded guns' penalties (vr_agrunt_dual_penalty; archive/ROUND22.md "Armed monsters: dual-wielded guns"): as yours in one
 // hand. A shot's spread and aim error lose the two-hand spread reduction (times 1 / vr_2h_spread_reduction: x2), a heavy
 // gun's aim is kicked up a shot (its heavy recoil: weaponheft(model, 1), deg/s, over VR_AG_KICK_TIME) and comes back over
 // vr_heavy_recoil_time (a later shot from that gun before then: still up by what is left).
@@ -3275,7 +3275,7 @@ void(entity targ, entity inflictor, entity attacker, float take) VR_AG_Hit =
         return; // (where it struck isn't known, or a blast's: its box's nearest point)
     }
     // Its grips as drawn (VR_AG_DrawnFrame: on its posed hands, aiming, guarding, swinging; the server's place when not drawn
-    // lately), not the server's weapon place (ROUND23.md, "Armed humanoids: shots and grip spheres from the drawn pose").
+    // lately), not the server's weapon place (archive/ROUND23.md, "Armed humanoids: shots and grip spheres from the drawn pose").
     if(targ.vr_ag_prop2 && !targ.vr_ag_tug_pl)
     {
         VR_AG_DrawnFrame(targ.vr_ag_prop2);
@@ -3287,7 +3287,7 @@ void(entity targ, entity inflictor, entity attacker, float take) VR_AG_Hit =
         }
     }
     // On its weapon or the hand holding it as drawn (their hulls: VR_AG_BlowGap), or vr_agrunt_vol_blow units off them
-    // (ROUND23.md, "Disarm volumes as hulls of the drawn triangles": was a 10-unit sphere round its grip).
+    // (archive/ROUND23.md, "Disarm volumes as hulls of the drawn triangles": was a 10-unit sphere round its grip).
     float near = VR_AG_BlowGap(targ, targ.vr_ag_prop, vr_hr_at);
     if(cvar_hget(cvarh_vr_agrunt_debug))
     {

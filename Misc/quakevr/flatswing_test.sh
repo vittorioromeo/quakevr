@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatswing_test.sh <agent> -- flat-screen play: the axe's overhead swing (vr_flat_swing) lands its blow once, at a wall and
-# on a monster, at a short strike too (ROUND24.md, "The swing's wall blow and the raised swing"). Headless, fast mode;
+# on a monster, at a short strike too (archive/ROUND24.md, "The swing's wall blow and the raised swing"). Headless, fast mode;
 # each run ends on its own last line (-QuitOn); prints "flatswing: N passed, M failed".
 #   wall075, wall14  from 10 standing places off vrtesthall's wall (y 640: 612 to 626), the swing at the wall with
 #                    vr_flat_swing_strike 0.075 (his) and 0.14 (the old default): exactly one wall blow from each. (Before

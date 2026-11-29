@@ -1,5 +1,5 @@
 #!/bin/bash
-# env_test.sh <agent> [cases] -- active ragdolls and what is round them (ROUND22.md, "Active ragdolls: environment";
+# env_test.sh <agent> [cases] -- active ragdolls and what is round them (archive/ROUND22.md, "Active ragdolls: environment";
 # vr_ragdoll_active_env): scripted deaths on vrtesthall (sv_random_seed, vr_ragdoll_active_seed: the same scene each
 # time), each monster (MONS: vr_test_spawn's numbers, grunt and knight by default) killed by a body shot of yours
 # (vr_test_kill 1) where the hall's geometry is round him. Each case prints per monster a line summing up its `ragtrace`

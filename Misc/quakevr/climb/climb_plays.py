@@ -49,7 +49,7 @@ def ladder(n_half, top_out=False):
         hand, other = other, hand
     if top_out:
         # over the top of the wall (the hand at its edge: 14 cm short of it took it only while the grab reached 6 units in
-        # front of a face whatever Grab Leniency was; ROUND21.md, "Climbing: the leniency is the one reach"), a long pull,
+        # front of a face whatever Grab Leniency was; archive/ROUND21.md, "Climbing: the leniency is the one reach"), a long pull,
         # and the mantle
         x = pos[hand][0]
         key(t, hand, *pos[hand]); t += 0.25
@@ -139,7 +139,7 @@ def pullup(hy, low, fwd=-0.69, fwd_to=-0.45, hold=6.0):
     return L, hold
 
 def mover(kind, hy=1.638, fwd=-0.69):
-    # vrclimb's moving ledges (ROUND21.md, "Ledge map"): both hands take the lift's lip as it rises (grabbed moving), ride
+    # vrclimb's moving ledges (archive/ROUND21.md, "Ledge map"): both hands take the lift's lip as it rises (grabbed moving), ride
     # it, and pull over its top at 4 s (a mantle onto it, moving); "liftride": they hang on (the script may remove the
     # lift: vr_test_remove); "plat": they take the plat's lip, pull up a little (not a mantle: under mantlePull) and
     # hang on while it is lowered (carried down into the floor: let go, or blocked with vr_climb_mover_crush 1)
@@ -166,7 +166,7 @@ def hang(y, fwd, pull=0.25, pitch=40, yaw=0, roll=0):
               f"2.000 {h} {x} {y - pull:.3f} {fwd} {a}", f"6.000 {h} {x} {y - pull:.3f} {fwd} {a}"]
     return L + ["0.700 cmd +graboff", "0.750 cmd +grabmain"], 6.0
 
-# ROUND21.md, "Climbing: hand orientation, staying attached, small ledges". These lean the head in towards the wall
+# archive/ROUND21.md, "Climbing: hand orientation, staying attached, small ledges". These lean the head in towards the wall
 # (0.28 m: the body's box stays 16 units from the face, a real body doesn't), as a player at a wall does, so that the
 # holds are within a real arm's reach of the shoulders.
 LEAN = ["0.000 head 0 1.646 0", "0.600 head 0 1.62 -0.28"]
@@ -224,7 +224,7 @@ def press(where, d, pull=0.25):
     return L, 4.0
 
 def shimmy(close, drift=0.0, wobble=0.0, n=4, hy=1.638, fwd=-0.69, right_first=False):
-    # ROUND21.md, "Climbing: sliding along the wall": both hands on the ledge (setpos 78 176 24; e1m1: setpos 250 2350
+    # archive/ROUND21.md, "Climbing: sliding along the wall": both hands on the ledge (setpos 78 176 24; e1m1: setpos 250 2350
     # 40), pulled up 0.25 m, then either drawn in to the chest (`close`: the body pressed against the face under the
     # ledge) or pushed out 0.12 m past the grab (the body off the face); then `n` shimmy strokes to the left and `n`
     # back to the right. Each stroke: the leading hand lets go, reaches 0.33 m along and takes hold, both hands push
@@ -270,7 +270,7 @@ def shimmy(close, drift=0.0, wobble=0.0, n=4, hy=1.638, fwd=-0.69, right_first=F
     return L, t[0]
 
 def floatpush(dist, below, sink=0.0):
-    # ROUND21.md, "Climbing: the hands in sync": vrclimb's floating platforms (nothing under them), from a start
+    # archive/ROUND21.md, "Climbing: the hands in sync": vrclimb's floating platforms (nothing under them), from a start
     # placed in noclip (setpos ... 0 90 0, with no `noclip` after it: this play turns it off as the hands take hold)
     # with the lip `dist` units ahead of the body (negative: the body that far under the platform) and the feet `below`
     # units under its top: both hands take the lip, are raised `sink` metres and drawn in to the chest (the body drops
@@ -293,7 +293,7 @@ def floatpush(dist, below, sink=0.0):
     return L, 6.2
 
 def overreach(hands, metres, hy=1.638, fwd=-0.69):
-    # ROUND21.md, "Climbing: the hands in sync past the reach": the long ledge (setpos 78 176 24 0 0 0; noclip), pulled
+    # archive/ROUND21.md, "Climbing: the hands in sync past the reach": the long ledge (setpos 78 176 24 0 0 0; noclip), pulled
     # up 0.2 m with `hands` (1: the main hand alone, 2: both, 3: both, the main hand alone sweeping), then the hands swept
     # `metres` to the right along the lip
     # (the body goes left, past what it may: the arm's reach, 48 units from the hold), back to where they were, the

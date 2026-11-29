@@ -1,5 +1,5 @@
 #!/bin/bash
-# flattwohand_test.sh <agent> -- flat-screen play, AD mounted: the two-handed weapons held in both hands (ROUND24.md,
+# flattwohand_test.sh <agent> -- flat-screen play, AD mounted: the two-handed weapons held in both hands (archive/ROUND24.md,
 # "Flat two-handed holds"). One headless run in fast mode; each weapon given into the main hand, then vr_flatplay_status:
 #   widow, plasma, adv2   the Widowmaker, the Plasma Gun, the plasma soldier's rifle: a sight line learnt from the mesh
 #                         (vr_flat_sight_learn), the stance on and the free hand going on the hotspot

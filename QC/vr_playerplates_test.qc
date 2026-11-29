@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_playerplates_test.qc -- the player's armour plates (vr_playerplates.qc; ROUND24.md, "The player's armour plates").
+// vr_playerplates_test.qc -- the player's armour plates (vr_playerplates.qc; archive/ROUND24.md, "The player's armour plates").
 // `map vrtesthall; vr_pp_test 1` (real hits: it takes god mode and a Pentagram off while it runs): the pieces against the armour for each tier, a hit from a side
 // shedding the piece nearest it, the helmet's fall, the cuirass last; a shard, new armour and an upgrade through the morph
 // (over time, not at once); the damage taken the same with the plates on and off (and as the old rule has it); the helmet

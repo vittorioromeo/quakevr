@@ -1,4 +1,4 @@
-// vr_armedgrunt_pose.qc -- armed grunts' presentation and attacks (ROUND22.md, "Armed grunts: presentation"): where
+// vr_armedgrunt_pose.qc -- armed grunts' presentation and attacks (archive/ROUND22.md, "Armed grunts: presentation"): where
 // their hands and their weapon are each server frame, their punches, swings and chainsaw thrusts, sent to the clients.
 //
 // Each server frame an armed grunt's pose is worked out here in its body's space (x ahead, y its left, z up, from its
@@ -169,7 +169,7 @@ float(entity p) VR_AGP_Heavy =
     return wid == WID_AXE || wid == WID_MJOLNIR || wid == WID_CHAINSAW || wid == WID_SUPERAXE;
 };
 
-// The Weapon Holds (Combat > Armed Grunts > Weapon Holds; the engine's vr_agholds.inc, its rows by these codes; ROUND22.md,
+// The Weapon Holds (Combat > Armed Grunts > Weapon Holds; the engine's vr_agholds.inc, its rows by these codes; archive/ROUND22.md,
 // "Armed humanoids' weapon holds"): weapon `p`'s code: its weapon id, AD's upgrades by the armed codes (VR_AG_CODE_*), AD's
 // heavy blades VR_AG_CODE_ADMELEE + their kind (its other swords the Sword's).
 float(entity p) VR_AGH_Code =
@@ -627,7 +627,7 @@ float(entity g) VR_AGP_RightSwings = { return !g.vr_ag_prop2 || g.vr_ag_act_hand
 
 // A two-handed melee weapon (not the chainsaw's thrust) swung in the right hand alone, its
 // off hand off the second grip while it swings (the swings' arcs are one hand's: the off hand chased a grip it could
-// not keep, ROUND22.md "Armed humanoids in motion, round 2"); the engine lets go and takes it again over 0.25 s.
+// not keep, archive/ROUND22.md "Armed humanoids in motion, round 2"); the engine lets go and takes it again over 0.25 s.
 float(entity g, entity p) VR_AGP_SwingOneHand =
 {
     return g.vr_ag_act == VR_AGP_SWING && p && p.weapon != WID_CHAINSAW &&
@@ -973,7 +973,7 @@ void(entity g, entity p) VR_AGP_Saw =
 };
 
 // ----------------------------------------------------------------------------
-// vr_agarms (the engine's vr_agarms.cpp; ROUND22.md, "Armed humanoids' arms: posed and skinned"): each weapon held as a
+// vr_agarms (the engine's vr_agarms.cpp; archive/ROUND22.md, "Armed humanoids' arms: posed and skinned"): each weapon held as a
 // player holds it. The weapon entity's frame is the hand's, as your controller's is to the weapon you hold (its Weapon
 // Offsets draw the weapon off it), so its barrel is the hand's forward and its points (its muzzle or tip, its butt, its
 // second grip) are where your hand finds them. The poses are its body's own (not its animation's hands): placed from
@@ -1388,7 +1388,7 @@ void(vector v, float per) VR_AGP_WriteShorts =
 };
 
 // ----------------------------------------------------------------------------
-// The body in a strike (vr_agrunt_strike_*; ROUND22.md, "Armed monsters: the body in their strikes")
+// The body in a strike (vr_agrunt_strike_*; archive/ROUND22.md, "Armed monsters: the body in their strikes")
 // ----------------------------------------------------------------------------
 // Wound up (the torso twisted back, the striking shoulder up and back, its hand drawn back by the head, its elbow
 // raised), driven through the blow (the torso twisting and leaning the other way, the shoulder forward, the arm
@@ -1601,7 +1601,7 @@ vector(entity g, vector posL, vector handL) VR_AGP_TurnPose =
 };
 
 // ----------------------------------------------------------------------------
-// The Pose Studio's keys (Quake/vr/vr_agpose.hpp; ROUND22.md, "Pose Studio"): changes laid on the poses above by hand,
+// The Pose Studio's keys (Quake/vr/vr_agpose.hpp; archive/ROUND22.md, "Pose Studio"): changes laid on the poses above by hand,
 // one key per kind, weapon class, pose and phase (its code: kind * VR_AGK_KIND + class * VR_AGK_CLASS + pose *
 // VR_AGK_POSE + phase; the classes and poses: Quake/vr/vr_agpose_shared.h), read
 // through weapondrawnpose(world, code, 11..18) and blended by this pose's weights: the stance (carried or aimed/ready),
@@ -1800,7 +1800,7 @@ void(entity g, entity p) VR_AGK_Keys =
     VR_AGK_Add(base, (1 - wp) * (1 - wa), FALSE);
     VR_AGK_Add(base + VR_AGK_AIM * VR_AGK_POSE, (1 - wp) * wa, FALSE);
     // The Run key: a change on the carried stance (the studio previews Run carried, its Aim/Guard standing), so laid on
-    // with the carried stance's share (ROUND23.md, "The fists' guard in game as the Pose Studio shows it": on the guard
+    // with the carried stance's share (archive/ROUND23.md, "The fists' guard in game as the Pose Studio shows it": on the guard
     // as well it raised an unarmed enforcer's fists to its brow, crossed)
     float wrun = (1 - wp) * g.vr_agp_runw * (1 - wa);
     VR_AGK_Add(base + VR_AGK_RUN * VR_AGK_POSE, wrun, FALSE);
@@ -2264,7 +2264,7 @@ void(entity g, entity pL) VR_AGP_LeftBlade =
     vr_agp_flags = VR_AGP_LEFT | VR_AGP_LEFTWPN;
 };
 
-// The pose's level of detail (vr_agrunt_pose_lod; PERF_1_1.md, "Applied"): TRUE when `g` skips its pose this frame.
+// The pose's level of detail (vr_agrunt_pose_lod; archive/PERF_1_1.md, "Applied"): TRUE when `g` skips its pose this frame.
 // One no player can see (unseenfar: farther than vr_agrunt_pose_lod_near from each, and for each outside his view or
 // out of his PVS, walls between: never sent to him) and doing nothing its pose times (no attack, cast or shove under
 // way, no aim or guard raised, no weapon being taken up, not a studio's or held still) is posed once every

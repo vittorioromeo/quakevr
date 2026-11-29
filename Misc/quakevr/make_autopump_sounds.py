@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_autopump_sounds.py -- the shotgun's auto pump's two clacks (vr_autopump.cpp; docs/vr-port/ROUND21.md, "Shotgun
+# make_autopump_sounds.py -- the shotgun's auto pump's two clacks (vr_autopump.cpp; docs/vr-port/archive/ROUND21.md, "Shotgun
 # auto pump"), cut out of zer0_sol's "Shotgun Reload Sound effects", CC0 (public domain; see docs/vr-port/CREDITS.md),
 # into quakevr/sound/vr/autopump_back.wav and autopump_home.wav:
 #

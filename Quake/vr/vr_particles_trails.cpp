@@ -479,7 +479,7 @@ lightcache_t shadeLight{}; // shadeAt's light lookup (the client's frame)
     return za::clamp(za::max(light, 20.f) / 120.f, 0.18f, 1.3f);
 }
 
-// The gore's blood mist (vr_gore_mist*; ROUND21.md, "Gore: bloody hands, washing, dying bodies, blood mist"): with every
+// The gore's blood mist (vr_gore_mist*; archive/ROUND21.md, "Gore: bloody hands, washing, dying bodies, blood mist"): with every
 // blood effect (a hit, a cut, a gib bursting: whatever bleeds), a few large, faint clouds of blood hanging in the air,
 // spreading and drifting along the blow as they fade. A bleed's several blood effects in one place in one frame (a gib
 // bursting sends eight) make one bleed's clouds. Optionally none close to the eyes (vr_gore_mist_near; 0, the default: made

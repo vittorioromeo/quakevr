@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Armed monsters: the table (docs/vr-port/ARMED_MONSTERS.md; ROUND22.md, "Armed monsters")
+// Armed monsters: the table (docs/vr-port/ARMED_MONSTERS.md; archive/ROUND22.md, "Armed monsters")
 // ----------------------------------------------------------------------------
 //
 // The armed grunts' code (vr_armedgrunt.qc: the pool, picking, holding and drawing the prop, firing through your
@@ -192,7 +192,7 @@ void(float k) VR_AM_Row =
     {
         // Quake VR's hknight.mdl: his sword's blade and guard 42..58, 332..365, 525..532 (vr_monstermods.cpp knownSwords),
         // its pommel 55/56, its tip 46/45, its guard's ends 351/342; his fist on its grip (79, 67, 75: the stillest in the
-        // sword's space over his living frames, 2.2-2.6 units rms); ROUND23.md, "Death knights as armed humanoids". Every
+        // sword's space over his living frames, 2.2-2.6 units rms); archive/ROUND23.md, "Death knights as armed humanoids". Every
         // weapon class, as the knight's; his fireball volley kept (vr_am_spell: his magicc frames, his shots, his sounds).
         vr_am_name = "Death Knight";
         vr_am_spawnname = "monster_vr_hknight";
@@ -246,7 +246,7 @@ void(float k) VR_AM_Row =
         // Quake VR's knight.mdl: his sword's vertices 334..336, 363..365, 524, 535..540, 557..648 (vr_monstermods.cpp
         // knownSwords), its pommel 568/571, its tip 561/564, its guard's ends 537/594; his fist on its grip (106, 110,
         // 114: the stillest in the sword's space over his living frames, 2.3-2.9 units rms: his frames slide it in his
-        // hand); ROUND23.md, "Knights as armed humanoids". Every weapon class, as the grunt's (his guns aimed and fired by
+        // hand); archive/ROUND23.md, "Knights as armed humanoids". Every weapon class, as the grunt's (his guns aimed and fired by
         // his posed arms over his stand frames: no aiming frames of his own).
         vr_am_name = "Knight";
         vr_am_spawnname = "monster_vr_knight";
@@ -298,7 +298,7 @@ void(float k) VR_AM_Row =
     {
         // Quake VR's enforcer.mdl: the laser rifle's vertices 22, 23, 100, 400..430, 455..478 (vr_monstermods.cpp);
         // its right hand on the rifle's grip (vertices 41, 364, 365: still in the gun's space over every living frame,
-        // within 1-1.6 units rms; scratch analysis, ROUND22.md).
+        // within 1-1.6 units rms; scratch analysis, archive/ROUND22.md).
         vr_am_name = "Enforcer";
         vr_am_spawnname = "monster_vr_enforcer";
         vr_am_classname = "monster_enforcer";
@@ -337,7 +337,7 @@ void(float k) VR_AM_Row =
         vr_am_eye = '-4.1 -1.2 28.4'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
         // The grunt-made poses fitted so the grunt's authored shoulders land on these, drawn in ahead and down 15 and
         // 10% (its arm reaches 18.9 to a grip: the goals a plain shift put were out of reach; glitch finder reach p95
-        // 3.7 -> 2.6; ROUND22.md, "The enforcer's rig fixed").
+        // 3.7 -> 2.6; archive/ROUND22.md, "The enforcer's rig fixed").
         vr_am_fit_scale = '0.85 1.3 0.9';
         vr_am_fit_shift = '-5.75 0 7.3';
         vr_am_grip_r = '3.3 -5.5 11';

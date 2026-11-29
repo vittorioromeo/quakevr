@@ -694,6 +694,9 @@ void M_List_DrawScrollbar (const menulist_t *list, int cx, int cy)
 	int y, h;
 	if (!M_List_GetScrollbar (list, &y, &h))
 		return;
+	// QVR: the bar hovered (the mouse or the laser in its column, as M_List_UseScrollbar's clicks take it) looks so
+	// (a menu's drag says so itself before: its scrollbar_grab)
+	VR_MenuScrollbarState (m_mousex >= cx - 8 && m_mousey >= cy && m_mousey < cy + list->viewsize * 8, cy, cy + list->viewsize * 8);
 	M_DrawTextBox (cx - 4, cy + y - 4, 0, h - 1);
 }
 
@@ -2130,6 +2133,8 @@ void M_Maps_Draw (void)
 
 	if (M_List_GetOverflow (&mapsmenu.list) > 0)
 	{
+		if (mapsmenu.scrollbar_grab) // QVR: the bar dragged looks so
+			VR_MenuScrollbarState (2, y, y + mapsmenu.list.viewsize * 8);
 		M_List_DrawScrollbar (&mapsmenu.list, x + cols*8 - 8, y);
 
 		if (mapsmenu.list.scroll > 0)
@@ -2482,17 +2487,19 @@ void M_MultiPlayer_Mousemove (float cx, float cy)
 //=============================================================================
 /* SETUP MENU */
 
-int		setup_cursor = 4;
-int		setup_cursor_table[] = {40, 56, 80, 104, 140};
+// QVR: splitmenu2 (his words 2026-11-30: the old shirt and pants colours "should be completely removed"): a player's
+// colour is his Player Effects Hue (vr_player_hue), set here in their place; his shirt and pants are made from it
+// (vr/vr_playercolour.cpp: the scoreboards, the body's colours, teamplay's team), the preview shows them.
+int		setup_cursor = 3;
+int		setup_cursor_table[] = {40, 56, 80, 140};
 
 char	setup_hostname[16];
 char	setup_myname[16];
-int		setup_oldtop;
-int		setup_oldbottom;
-int		setup_top;
-int		setup_bottom;
+int		setup_oldhue;	// seat-shared: the one open menu's (its owner's page)
+int		setup_hue;		// seat-shared: (the same)
 
-#define	NUM_SETUP_CMDS	5
+#define	NUM_SETUP_CMDS	4
+#define	SETUP_HUE_STEP	15
 
 void M_Menu_Setup_f (void)
 {
@@ -2502,8 +2509,7 @@ void M_Menu_Setup_f (void)
 	m_entersound = true;
 	Q_strcpy(setup_myname, cl_name.string);
 	Q_strcpy(setup_hostname, hostname.string);
-	setup_top = setup_oldtop = ((int)cl_color.value) >> 4;
-	setup_bottom = setup_oldbottom = ((int)cl_color.value) & 15;
+	setup_hue = setup_oldhue = ((int) (Cvar_VariableValue ("vr_player_hue") + 0.5f)) % 360;
 }
 
 
@@ -2523,8 +2529,8 @@ void M_Setup_Draw (void)
 	M_DrawTextBox (160, 48, 16, 1);
 	M_Print (168, 56, setup_myname);
 
-	M_Print (64, 80, "Shirt color");
-	M_Print (64, 104, "Pants color");
+	M_Print (64, 80, "Player hue");
+	M_Print (64, 96, va ("%3d", setup_hue));
 
 	M_DrawTextBox (64, 140-8, 14, 1);
 	M_Print (72, 140, "Accept Changes");
@@ -2532,7 +2538,7 @@ void M_Setup_Draw (void)
 	p = Draw_CachePic ("gfx/bigbox.lmp");
 	M_DrawTransPic (160, 64, p);
 	p = Draw_CachePic ("gfx/menuplyr.lmp");
-	M_DrawTransPicTranslate (172, 72, p, setup_top, setup_bottom);
+	M_DrawTransPicTranslate (172, 72, p, VR_PlayerColourOfHue ((float) setup_hue) >> 4, VR_PlayerColourOfHue ((float) setup_hue) & 15);
 
 	M_DrawArrowCursor (56, setup_cursor_table [setup_cursor]);
 
@@ -2575,9 +2581,7 @@ void M_Setup_Key (int k)
 			return;
 		M_ThrottledSound ("misc/menu3.wav");
 		if (setup_cursor == 2)
-			setup_top = setup_top - 1;
-		if (setup_cursor == 3)
-			setup_bottom = setup_bottom - 1;
+			setup_hue -= SETUP_HUE_STEP;
 		break;
 	case K_RIGHTARROW:
 		if (setup_cursor < 2)
@@ -2585,9 +2589,7 @@ void M_Setup_Key (int k)
 forward:
 		M_ThrottledSound ("misc/menu3.wav");
 		if (setup_cursor == 2)
-			setup_top = setup_top + 1;
-		if (setup_cursor == 3)
-			setup_bottom = setup_bottom + 1;
+			setup_hue += SETUP_HUE_STEP;
 		break;
 
 	case K_ENTER:
@@ -2597,16 +2599,16 @@ forward:
 		if (setup_cursor == 0 || setup_cursor == 1)
 			return;
 
-		if (setup_cursor == 2 || setup_cursor == 3)
+		if (setup_cursor == 2)
 			goto forward;
 
-		// setup_cursor == 4 (OK)
+		// setup_cursor == 3 (OK)
 		if (Q_strcmp(cl_name.string, setup_myname) != 0)
 			Cbuf_AddText ( va ("name \"%s\"\n", setup_myname) );
 		if (Q_strcmp(hostname.string, setup_hostname) != 0)
 			Cvar_Set("hostname", setup_hostname);
-		if (setup_top != setup_oldtop || setup_bottom != setup_oldbottom)
-			Cbuf_AddText( va ("color %i %i\n", setup_top, setup_bottom) );
+		if (setup_hue != setup_oldhue)
+			Cvar_SetValue ("vr_player_hue", (float) setup_hue); // (his colours follow: vr_playercolour.cpp)
 		m_entersound = true;
 		M_Menu_MultiPlayer_f ();
 		break;
@@ -2626,14 +2628,7 @@ forward:
 		break;
 	}
 
-	if (setup_top > 13)
-		setup_top = 0;
-	if (setup_top < 0)
-		setup_top = 13;
-	if (setup_bottom > 13)
-		setup_bottom = 0;
-	if (setup_bottom < 0)
-		setup_bottom = 13;
+	setup_hue = (setup_hue % 360 + 360) % 360;
 }
 
 
@@ -7426,6 +7421,8 @@ void M_Mods_Draw (void)
 
 	if (M_List_GetOverflow (&modsmenu.list) > 0)
 	{
+		if (modsmenu.scrollbar_grab) // QVR: the bar dragged looks so
+			VR_MenuScrollbarState (2, y, y + modsmenu.list.viewsize * 8);
 		M_List_DrawScrollbar (&modsmenu.list, x + cols*8 - 8, y);
 
 		if (modsmenu.list.scroll > 0)
@@ -8192,7 +8189,18 @@ void M_DrawPanel (void)
 }
 
 
+static void M_KeydownIn (int key, qboolean repeat);
+
+// QVR: splitmenu2: the menus' input in the window they are drawn in (a seat 2-4's menu: its tile; SCR_MenuWindowBegin)
 void M_Keydown (int key, qboolean repeat)
+{
+	int left, top;
+	const qboolean began = SCR_MenuWindowBegin (&left, &top);
+	M_KeydownIn (key, repeat);
+	SCR_MenuWindowEnd (began);
+}
+
+static void M_KeydownIn (int key, qboolean repeat)
 {
 	if (vr_key_capture && m_state != m_vr)
 		vr_key_capture = false;
@@ -8231,7 +8239,7 @@ void M_Keydown (int key, qboolean repeat)
 		}
 	}
 
-	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced VR, Levels); not under a dialog (Quit's: Escape back to the menu under it)
+	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced Options, Levels); not under a dialog (Quit's: Escape back to the menu under it)
 		return;
 
 	switch (M_GetBaseState (m_state))
@@ -8338,21 +8346,32 @@ void M_Keydown (int key, qboolean repeat)
 }
 
 
+static void M_MousemoveIn (int screenx, int screeny, int px, int py);
+
+// QVR: splitmenu2: the place mapped in the window the menus are drawn in (a seat 2-4's menu: its tile, its pad's cursor)
 void M_Mousemove (int screenx, int screeny)
+{
+	int left, top;
+	qboolean began;
+	if (bind_grab || vr_key_capture || !ui_mouse.value)
+		return;
+	began = SCR_MenuWindowBegin (&left, &top);
+	M_MousemoveIn (screenx, screeny, left, top);
+	SCR_MenuWindowEnd (began);
+}
+
+static void M_MousemoveIn (int screenx, int screeny, int px, int py)
 {
 	drawtransform_t transform;
 	float x, y;
 
-	int px = glx, py = gly, pw = glwidth, ph = glheight, fx, fy, fw, fh; // QVR
-
-	if (bind_grab || vr_key_capture || !ui_mouse.value)
-		return;
-	if (VR_MenuFlatMouse (screenx, screeny)) // QVR: a corner of the flat screen's VR menu panel dragged
+	int pw = glwidth, ph = glheight, fx, fy, fw, fh; // QVR
+	if (VR_MenuFlatMouse (screenx - px + glx, screeny - py + gly)) // QVR: a corner of the flat screen's VR menu panel dragged (the place in the menus' window: splitmenu2)
 		return;
 	if (VR_MenuFlatViewport (&fx, &fy, &fw, &fh)) // QVR: the menu canvas is that panel's rect of the window
 	{
-		px = glx + fx;
-		py = gly + fy;
+		px += fx; // (the menus' window's corner: the window's, or a seat's tile's)
+		py += fy;
 		pw = fw;
 		ph = fh;
 	}

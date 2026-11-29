@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // vr_throwgib_test.qc -- a blade thrown blade first kills without gibbing, deeply in the body (his 2026-11-12 notes: a running
-// sword throw point first at a grunt gibbed it; ROUND25.md, "Thrown blades don't gib"). By the embedded blades' test
+// sword throw point first at a grunt gibbed it; archive/ROUND25.md, "Thrown blades don't gib"). By the embedded blades' test
 // machinery (vr_embed_test.qc: VR_ET_ThrowSword). `vr_embed_test 41` (map vrtesthall, god, notarget, vr_embed 1), a grunt
 // with its 30 health ahead, the blade thrown at its chest at VR_TG_SPEED (a running throw):
 //   0 the sword point first: it dies whole (no gibs), the sword stays in the body, deep (vr_embed_throw_kill_depth);

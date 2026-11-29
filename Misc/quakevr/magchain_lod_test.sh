@@ -1,5 +1,5 @@
 #!/bin/bash
-# magchain_lod_test.sh <agent> [shot] -- ROUND22.md, "Magnetic holsters: chain origin, long throws, sounds, the hand
+# magchain_lod_test.sh <agent> [shot] -- archive/ROUND22.md, "Magnetic holsters: chain origin, long throws, sounds, the hand
 # point". The shotgun bound to the right hip holster (slot 3), drawn, dropped at your feet (it never comes back:
 # vr_magholster_return_time 0, _distance 0), then you walk away from it: at about 3 m the tether is links ("tether
 # chain"), at about 10 m links 5 m along it then a plain line on ("tether chain N links ... + line M m"; before the

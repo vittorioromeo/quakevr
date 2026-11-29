@@ -1,4 +1,4 @@
-// vr_hotblade.hpp -- incandescent blades as the client draws them (QC vr_hotblade.qc; docs/vr-port/ROUND22.md,
+// vr_hotblade.hpp -- incandescent blades as the client draws them (QC vr_hotblade.qc; docs/vr-port/archive/ROUND22.md,
 // "Incandescent blades" and "Incandescent blades: his tweaks"). The server says how much each glows: the hands' weapons
 // (STAT_QVR_HOTBLADE), the holsters' (STAT_QVR_HOTBLADEHOLSTER) and the weapons lying about or flying (U_QVR_WEAPONUID's
 // top bits). Each glowing weapon, wherever it is drawn:

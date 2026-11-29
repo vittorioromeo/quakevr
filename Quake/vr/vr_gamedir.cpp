@@ -1025,7 +1025,7 @@ extern "C" const char* VR_CampaignLabel(int index)
         va("%s: %s", campaigns[index].title, campaigns[index].status == 1 && !campaigns[index].nativeReady ?
             (campaigns[index].checks.experimental ? "experimental" : "native in progress") : campaignStatus(index)) : "";
 }
-// Select Campaign's tag right of a campaign's title (ROUND25.md, "campvis"): only the exceptions, in a word or two (the
+// Select Campaign's tag right of a campaign's title (archive/ROUND25.md, "campvis"): only the exceptions, in a word or two (the
 // help line has the whole status); "" while it is just ready to play.
 extern "C" const char* VR_CampaignTag(int index)
 {

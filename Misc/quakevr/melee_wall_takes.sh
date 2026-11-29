@@ -1,5 +1,5 @@
 #!/bin/bash
-# melee_wall_takes.sh <agent> [<sets>] [<out name>] -- the author's melee takes swung into a wall (ROUND22.md "One wall blow
+# melee_wall_takes.sh <agent> [<sets>] [<out name>] -- the author's melee takes swung into a wall (archive/ROUND22.md "One wall blow
 # a swing"): every melee take (motions/, as eval.sh's TAKES) with its weapon, the axe takes also with the crowbar and the
 # shotgun, replayed in vrmelee-recording with its dummy at the north wall at five depths (melee_wall_takes.py); per
 # weapon how many replays struck the wall and how many struck it twice or more in the one swing (a doubled thunk).

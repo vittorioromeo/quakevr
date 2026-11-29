@@ -1,4 +1,4 @@
-"""flathit_check.py <a|b|c> <log> [screenshots...] -- flathit_test.sh's checks (docs/vr-port/ROUND24.md, "Flat hit feedback").
+"""flathit_check.py <a|b|c> <log> [screenshots...] -- flathit_test.sh's checks (docs/vr-port/archive/ROUND24.md, "Flat hit feedback").
 Prints one line a check, `1|what` or `0|what`, for the script's `check`. Pixels:
   the punch: how far the picture moved sideways between the punched and the settled screenshot, from the column brightness
     profile of the screen's upper part (the drawn hands, locked to the view, are in the lower), against the turn's pixels;

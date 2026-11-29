@@ -1,4 +1,4 @@
-// vr_lancecharge.hpp -- Dwell's Crystal Lance's charged shot as drawn and heard (ROUND25.md, "lancecharge"; his note
+// vr_lancecharge.hpp -- Dwell's Crystal Lance's charged shot as drawn and heard (archive/ROUND25.md, "lancecharge"; his note
 // 2026-11-23). The server (QC dw_items.qc DW_LanceChargeFrame) charges it while the trigger is held and fires it as it is
 // let go fully charged; it tells every client of each charge begun, let go short or fired (QVR_SVC_LANCECHARGE). Here, at
 // the player's Lance's crystal tip (its drawn muzzle: yours, or another player's copy's, mpavatar): violet sparks

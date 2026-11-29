@@ -1,5 +1,5 @@
 # Mock-hand throws for the throw-angle tests (vr_mock_play files; docs/vr-port/TESTING.md, "Throwing: the release
-# angle"; ROUND21.md, "Climbing: sliding along the wall; throw angle after calibration"):
+# angle"; archive/ROUND21.md, "Climbing: sliding along the wall; throw angle after calibration"):
 #   python throw_plays.py [--gunangle 70] [--out <folder>] [--stretch 3.333] [--rate 90]
 # writes throws.txt: several throws with the main hand, one after the other, each announced by "echo THROW <name>
 # <meant elevation>" and let go (-grabmain) at its release. The controller poses are the real hand's pose plus the

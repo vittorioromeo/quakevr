@@ -1,4 +1,4 @@
-// vr_hitstagger.qc -- hits that unbalance (vr_hit_stagger; Combat > Knockdowns, "Hits Unbalance"; ROUND22.md, "Hits that
+// vr_hitstagger.qc -- hits that unbalance (vr_hit_stagger; Combat > Knockdowns, "Hits Unbalance"; archive/ROUND22.md, "Hits that
 // unbalance"): a strong throw or melee blow may make a monster lose its balance as a shove does (the author, 2026-10-15:
 // "strong prop/weapon throws and melee hits make enemies lose balance like a shove").
 //

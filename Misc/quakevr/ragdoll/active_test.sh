@@ -1,5 +1,5 @@
 #!/bin/bash
-# active_test.sh <agent> [cases] -- active ragdolls (ROUND22.md, "Active ragdolls: core and deaths"; vr_ragdoll_active):
+# active_test.sh <agent> [cases] -- active ragdolls (archive/ROUND22.md, "Active ragdolls: core and deaths"; vr_ragdoll_active):
 # the first monster set (grunt, enforcer, knight, death knight, ogre; MONS="0 8" to pick: vr_test_spawn's numbers) on
 # vrfiringrange, each standing 110 units ahead, unaware of you (notarget), killed by a shot of yours (vr_test_kill), the
 # same scene each time (vr_ragdoll_active_seed). Each case prints, per monster, the frame it went limp in and a summary

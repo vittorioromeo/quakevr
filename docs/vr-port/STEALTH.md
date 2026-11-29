@@ -1,7 +1,7 @@
 # Stealth AI: Idle / Alert / Hostile
 
 How the optional stealth AI works (on by default). Built on 2026-10-08 from a plan, now in
-[archive/STEALTH_PLAN.md](archive/STEALTH_PLAN.md) with its phases; the tests' results are in ROUND21.md, "Stealth AI" and
+[archive/STEALTH_PLAN.md](archive/STEALTH_PLAN.md) with its phases; the tests' results are in archive/ROUND21.md, "Stealth AI" and
 "Stealth AI: the gaps closed"; its known limits are in [BACKLOG.md](BACKLOG.md), "Stealth AI: limits".
 
 The author's request (kit brief `stealth_request.md`, with his four answers): optional, on-by-default stealth mechanics
@@ -208,7 +208,7 @@ AD's); its FoundTarget and FoundHuntTarget are Hostile; its ai_stand and ai_walk
 `QC/vr_ad_stealth.qc` answers for them (`.stl_ad`): their stand and walk thinks, their path (`ad_movetarget`, paused
 by `ad_pausetime`), AD's FoundTarget, their idle sound for the "huh?". Excluded as Quake VR's: AD's bosses, flyers and
 swimmers; one in AD's passive mode keeps AD's rule (it ignores him until a fight). A turret (it never walks) searches
-where it stands. AD's zombies have the zombies' senses. Tests: `Misc/quakevr/adbugs_tests.sh <agent> stealth`
+where it stands. AD's zombies have the zombies' senses. Tests: `adbugs_tests stealth`
 (`vr_stealth_test 1`'s scenes on an AD rocket soldier).
 
 ## Senses (`vr_stealth_senses 1`)

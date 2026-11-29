@@ -1,5 +1,5 @@
 // vr_xr_stall.hpp -- held frames: the runtime holding the game's frames (xrWaitFrame or xrEndFrame far over the frame
-// budget, as Virtual Desktop's 100 ms frames at the 2026-10-17 VR drop: docs/vr-port/ROUND22.md, "VR drop
+// budget, as Virtual Desktop's 100 ms frames at the 2026-10-17 VR drop: docs/vr-port/archive/ROUND22.md, "VR drop
 // diagnostics"), said once as it starts and once as it ends (rate-limited) in qvr_openxr.txt, as Tracy messages and with
 // developer 1 in the console, with what else was going on: the foreground window's program and title, whether it is
 // the game's, the session's state, the frames' timings and the CPU and GPU frame times. Also the session's state changes

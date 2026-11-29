@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_selfshot_test.qc -- shooting yourself (vr_selfshot.qc; ROUND24.md, "Shooting yourself"), with the mock headset
+// vr_selfshot_test.qc -- shooting yourself (vr_selfshot.qc; archive/ROUND24.md, "Shooting yourself"), with the mock headset
 // (any map; God mode off). Ends `selfshot: N passed, M failed`.
 // `vr_selfshot_test 1`: aimed: the main hand's shot (FireBullets, one pellet) at the off hand's palm, the off forearm,
 //   the thigh: hit there (that part), damage taken, the hand struck buzzes, its wound painted within 1.5 units of the

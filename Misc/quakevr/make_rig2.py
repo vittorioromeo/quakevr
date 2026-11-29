@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_rig2.py -- the authored grunt rig ("rig2": docs/vr-port/ROUND22.md, "Grunt rig rebuild, stage 1"): a humanoid
+# make_rig2.py -- the authored grunt rig ("rig2": docs/vr-port/archive/ROUND22.md, "Grunt rig rebuild, stage 1"): a humanoid
 # skeleton with anatomical joints, joint limits and blended skin weights (up to 4 bones a vertex), written as
 # quakevr/rigs/<model>.rig2.txt for the engine (vr_rig2.cpp: the game's grunt and enforcer, the Rig Studio's Range of Motion window).
 #

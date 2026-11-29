@@ -193,7 +193,7 @@ a few veins on the back of the hand, the nails with their folds, the pads of the
 and wrinkles painted into the skin, raised or grooved where they are painted. It is baked from the hand's own mesh:
 the knuckles sit over your joints (the rings of vertices at them), the nails and pads follow each finger's bones, so
 an edit of the shape or the proportions carries them along. `Misc/quakevr/bake_normals.py hand` bakes it
-(ROUND21.md, "Baked normal maps").
+(archive/ROUND21.md, "Baked normal maps").
 
 - **Import** shows it on the hand (a Normal Map node into the material's Normal; Blender's tangent frame is a little
   different from the game's: judge it in the game).

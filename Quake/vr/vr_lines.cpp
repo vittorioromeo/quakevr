@@ -4,8 +4,10 @@
 #include "vr_gfx.hpp"
 #include "vr_engine.hpp"
 #include "vr_profile.hpp"
+#include "vr_seat.hpp"
 
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 
 
@@ -25,8 +27,20 @@ struct Line
     bool over{false};  // of the scene's: not depth-tested (sceneOverLine)
 };
 
-za::Vector<Line> queue;
-za::Vector<gfx::Vertex> surfaces[2]; // scene, xray
+// splitfix3: one queue a seat (each seat's pass queues its own and draws its own: one for all, seat 2's tile drew seat
+// 1's lines again, his flatscreen Show Hit Zones round seat 2's own eye). What is queued outside the seats' passes is
+// seat 1's (the frame's setup: a headset's, one seat).
+struct SeatLines
+{
+    za::Vector<Line> queue;
+    za::Vector<gfx::Vertex> surfaces[2]; // scene, xray
+};
+SeatLines seatLines[seat::maxSeats]; // seat-shared: one a seat, indexed by the seat (cleared together once a frame)
+
+[[nodiscard]] SeatLines& mine()
+{
+    return seatLines[za::clamp(seat::current().index, 0, seat::maxSeats - 1)];
+}
 
 // Blended over the scene [0], added onto it [1]; uv -1..1 across the width (and along a point):
 // the soft edge.
@@ -44,48 +58,48 @@ void quad(za::Vector<gfx::Vertex>& out, const glm::vec3 (&p)[4], const glm::vec4
 
 void line(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    queue.pushBack({a, b, width, colorA, colorB, false});
+    mine().queue.pushBack({a, b, width, colorA, colorB, false});
 }
 
 void point(const glm::vec3& p, float size, const glm::vec4& color)
 {
-    queue.pushBack({p, p, size, color, color, true});
+    mine().queue.pushBack({p, p, size, color, color, true});
 }
 
 // Premultiplied blending with no alpha adds the colour.
 void glow(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    queue.pushBack({a, b, width, {glm::vec3{colorA}, 0.f}, {glm::vec3{colorB}, 0.f}, false, true});
+    mine().queue.pushBack({a, b, width, {glm::vec3{colorA}, 0.f}, {glm::vec3{colorB}, 0.f}, false, true});
 }
 
 void glowPoint(const glm::vec3& p, float size, const glm::vec4& color)
 {
-    queue.pushBack({p, p, size, {glm::vec3{color}, 0.f}, {glm::vec3{color}, 0.f}, true, true});
+    mine().queue.pushBack({p, p, size, {glm::vec3{color}, 0.f}, {glm::vec3{color}, 0.f}, true, true});
 }
 
 void sceneLine(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    queue.pushBack({a, b, width, colorA, colorB, false, false, true});
+    mine().queue.pushBack({a, b, width, colorA, colorB, false, false, true});
 }
 
 void sceneGlow(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    queue.pushBack({a, b, width, {glm::vec3{colorA}, 0.f}, {glm::vec3{colorB}, 0.f}, false, true, true});
+    mine().queue.pushBack({a, b, width, {glm::vec3{colorA}, 0.f}, {glm::vec3{colorB}, 0.f}, false, true, true});
 }
 
 void sceneOverLine(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB)
 {
-    queue.pushBack({a, b, width, colorA, colorB, false, false, true, true});
+    mine().queue.pushBack({a, b, width, colorA, colorB, false, false, true, true});
 }
 
 void sceneOverPoint(const glm::vec3& p, float size, const glm::vec4& color)
 {
-    queue.pushBack({p, p, size, color, color, true, false, true, true});
+    mine().queue.pushBack({p, p, size, color, color, true, false, true, true});
 }
 
 void triangle(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec4& color, bool xray)
 {
-    auto& out = surfaces[xray];
+    auto& out = mine().surfaces[xray];
     out.pushBack({a, {}, color});
     out.pushBack({b, {}, color});
     out.pushBack({c, {}, color});
@@ -98,7 +112,7 @@ namespace
 // those `over` it.
 void drawQueued(const glm::vec3& eye, bool scene, bool over = false)
 {
-    const auto& surface = surfaces[!scene];
+    const auto& surface = mine().surfaces[!scene];
     if(!surface.empty() && !over)
     {
         gfx::draw(surface, gfx::sceneViewProjection(),
@@ -106,7 +120,7 @@ void drawQueued(const glm::vec3& eye, bool scene, bool over = false)
     }
     vertices[0].clear();
     vertices[1].clear();
-    for(const Line& l : queue)
+    for(const Line& l : mine().queue)
     {
         if(l.scene != scene || l.over != over)
         {
@@ -162,7 +176,7 @@ void drawQueued(const glm::vec3& eye, bool scene, bool over = false)
 void drawInEye(const glm::vec3& eye)
 {
     QVR_GPU_PROFILE("lines");
-    if(queue.empty() && surfaces[1].empty())
+    if(mine().queue.empty() && mine().surfaces[1].empty())
     {
         return;
     }
@@ -171,7 +185,7 @@ void drawInEye(const glm::vec3& eye)
 
 void drawInScene()
 {
-    if(queue.empty() && surfaces[0].empty())
+    if(mine().queue.empty() && mine().surfaces[0].empty())
     {
         return;
     }
@@ -184,9 +198,12 @@ void drawInScene()
 
 void clear()
 {
-    queue.clear();
-    surfaces[0].clear();
-    surfaces[1].clear();
+    for(SeatLines& l : seatLines)
+    {
+        l.queue.clear();
+        l.surfaces[0].clear();
+        l.surfaces[1].clear();
+    }
 }
 
 } // namespace qvr::lines

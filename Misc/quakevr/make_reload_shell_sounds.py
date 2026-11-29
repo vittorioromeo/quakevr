@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_reload_shell_sounds.py -- cuts immersive reloading's shotgun shell insert (QC vr_reload.qc VR_Reload_Load,
-# VR_Reload_ShellInSound; docs/vr-port/ROUND21.md) out of zer0_sol's "Shotgun Reload Sound effects", CC0 (public
+# VR_Reload_ShellInSound; docs/vr-port/archive/ROUND21.md) out of zer0_sol's "Shotgun Reload Sound effects", CC0 (public
 # domain; see docs/vr-port/CREDITS.md), into quakevr/sound/vr/reload_shell_in.wav, reload_shell_in_2.wav and
 # reload_shell_in_3.wav:
 #

@@ -546,7 +546,7 @@ void() VR_Knockdown_Think =
             self.vr_kd_wet_since = 0;
             // No room to stand (a slope steeper than vr_knockdown_getup_slope it slides on, a cramped spot): down this
             // long since it went down (vr_knockdown_getup_force), it stands up where it lies, forced (never a ragdoll
-            // for ever; ROUND22.md, "Knocked down on a slope").
+            // for ever; archive/ROUND22.md, "Knocked down on a slope").
             float force = cvar_hget(cvarh_vr_knockdown_getup_force);
             if(force > 0 && time >= self.vr_kd_since + force)
             {
@@ -620,7 +620,7 @@ float(entity e) VR_Knockdown_Start =
     return TRUE;
 };
 
-// A zombie's own fall (BACKLOG "Zombies stuck knocked down"; ROUND22.md, "Zombies fall as ragdolls"): Quake's,
+// A zombie's own fall (BACKLOG "Zombies stuck knocked down"; archive/ROUND22.md, "Zombies fall as ragdolls"): Quake's,
 // Rogue's, Hipnotic's and Dawn of the Machine's zombies (zombie_pain), AD's zombies, mummies and zombie knight
 // (VR_AD_ZombiePain). The stock fall lay there not solid, out of reach of shots, and got up only where it fit (it could
 // stay down for good, untouchable). Instead `e`, put down by xBy's hit, falls away from xBy as a knockdown's ragdoll

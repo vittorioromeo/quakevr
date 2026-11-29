@@ -11,6 +11,7 @@
 #include "vr_netragdoll.hpp"
 #include "vr_mpdownload.hpp"
 #include "vr_clientprefs.hpp"
+#include "vr_playercolour.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_arenaxray.hpp"
 #include "vr_attach.hpp"
@@ -1237,6 +1238,7 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
         }
         mpavatar::sendCalibration(); // (multiplayer: this player's calibration, when it changed; reliable)
         clientprefs::send();         // (and his per-player preferences)
+        playercolour::send();        // (and his hue, his colours made from it: splitmenu2)
     }
 }
 

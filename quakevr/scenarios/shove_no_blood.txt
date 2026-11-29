@@ -1,5 +1,5 @@
 # shove_no_blood: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". A shove alone never bleeds
-# (ROUND25.md, "fixes1121"; his note 2026-11-21: blood from every limb when a shove made an enemy an active ragdoll).
+# (archive/ROUND25.md, "fixes1121"; his note 2026-11-21: blood from every limb when a shove made an enemy an active ragdoll).
 # Knockdowns' Chance 100 so each shove puts it down.
 title A shove never bleeds, even on an enemy hurt earlier
 map vrtesthall

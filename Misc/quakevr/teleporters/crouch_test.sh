@@ -1,5 +1,5 @@
 #!/bin/bash
-# crouch_test.sh <agent>: headless checks of the crouched box (always; ROUND21.md, "Crouching: a smaller box";
+# crouch_test.sh <agent>: headless checks of the crouched box (always; archive/ROUND21.md, "Crouching: a smaller box";
 # HULLS.md "Crouching") in vrteleporters' crouching room, with the agent kit (C:/OHWorkspace/qvr-kit). One game run.
 # The mock headset's head at 1.7 m stands (eyes 55.5 units over the feet), at 1.3 m half crouches (42.9: the 44 box),
 # at 1.0 m crouches (33.5: the 36 box). Each case prints its name, then `crouch:` (vr_crouch_status: box 0 standing).

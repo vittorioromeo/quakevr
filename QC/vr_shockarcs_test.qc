@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_shockarcs_test.qc -- struck by lightning, your own arms' arcs as a player sees them (ROUND24.md, "The arcs on your arms on
+// vr_shockarcs_test.qc -- struck by lightning, your own arms' arcs as a player sees them (archive/ROUND24.md, "The arcs on your arms on
 // a flat screen"). This only sets the stage; the verdict is Misc/quakevr/sa_shockarcs_test.sh's, from pictures: each case runs
 // twice on the same frames, the arcs on (vr_shock_self_time as shipped) and off (0), and the changed pixels of the two
 // screenshots are the arcs (sa_shockarcs_diff.py).
@@ -73,7 +73,7 @@ void() VR_ShockArcs_TestFrame =
         }
         if(ask == 3)
         {
-            // (Shallow: at the full crouch, 18, the hands and the gun are posed behind the eyes: ROUND24.md.)
+            // (Shallow: at the full crouch, 18, the hands and the gun are posed behind the eyes: archive/ROUND24.md.)
             localcmd("tune vr_flat_crouch_drop 8\n+flatcrouch\n");
         }
         if(ask == 4)

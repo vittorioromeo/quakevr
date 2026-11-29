@@ -1,5 +1,5 @@
 #!/bin/bash
-# spear_test.sh <agent> -- the spear (QC VR_SWORDKIND_SPEAR, a pole weapon on the Crystal Lance's systems; ROUND25.md "spear"):
+# spear_test.sh <agent> -- the spear (QC VR_SWORDKIND_SPEAR, a pole weapon on the Crystal Lance's systems; archive/ROUND25.md "spear"):
 # vr_embed_test 53 (QC/vr_spear_test.qc) twice, headless, fast mode: with the mock headset (a thrust sticks by its point no
 # deeper than its head and comes out drawn back; a swing; thrown at a wall and a grunt point first (stays in it; and ten throws
 # at a grunt posed in its run and stand frames, every one stuck: spearfix); the flip grip; no

@@ -1,5 +1,5 @@
 #!/bin/bash
-# gles_render_test.sh <agent> -- the render paths under the Quest's OpenGL ES profile (QUEST_PLAN.md, C2c): the same
+# gles_render_test.sh <agent> -- the render paths under the Quest's OpenGL ES profile (QUEST_OPTIMISATIONS.md, C2c): the same
 # scene drawn on the PC and under -glescompat -glesclipcontrol (QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1: an ES
 # driver with EXT_clip_control), e1m1's start with TAA on (vr_taa 1), the map lights' shadows, the weapon
 # reflections (the envmap) and the PBR companions at their defaults, the particles and the server's random numbers
@@ -13,7 +13,7 @@
 # models' affine texturing) drawn with and without the extension; the eye differs in under 0.01% of its pixels and by
 # under 0.1 per channel on average (measured: identical; the fallback without its gl_FragCoord.w: 0.02% and 0.81), and
 # every program compiled.
-# The world's textures in arrays (vr_world_texarrays, QUEST_PLAN.md C2f: on under the ES profile): the ES scene drew
+# The world's textures in arrays (vr_world_texarrays, QUEST_OPTIMISATIONS.md C2f: on under the ES profile): the ES scene drew
 # the world from them (draws of many calls; few calls left on the bound path), and the same scene with them off
 # (vr_world_texarrays 0: a draw a texture) differs in under 0.01% of its pixels and by under 0.1 per channel on
 # average (measured: identical), every texture the same.
@@ -40,7 +40,7 @@ run() { # run <mode> [env...]: the scene, its outputs copied to $S/<mode>
     [ -f "$GAME/imagehash.txt" ] && cp "$GAME/imagehash.txt" "$S/$mode/imagehash.txt"
     return 0
 }
-# (the PC run's shaders queued as the ES ones are, QUEST_PLAN.md 6zi: the same start-up, so the 2D pics fill the scrap
+# (the PC run's shaders queued as the ES ones are, QUEST_OPTIMISATIONS.md 6zi: the same start-up, so the 2D pics fill the scrap
 # in the same order; the PC's default, one call, is every other test's)
 run pc QVR_SHADERS_ASYNC=1
 run es QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1
@@ -68,7 +68,7 @@ read -r _ arTexN arTexDiff < <(grep "^imagehash " "$S/check_arrays.txt")
 read -r _ _ _ _ arMany _ _ _ arCalls _ _ _ arAlone _ arBound _ < <(grep -a "^world arrays last frame" "$S/es.log" | tail -1)
 arSets=$(grep -aoE "world arrays: [0-9]+ sets, [0-9]+ textures" "$S/es.log" | tail -1)
 arOffDraws=$(grep -a "^world arrays last frame" "$S/esoff.log" | tail -1)
-# The eye's sub-image (vr_eye_subimage, QUEST_PLAN.md C2g; on under the ES profile): the Quest preset (render scale 0.9,
+# The eye's sub-image (vr_eye_subimage, QUEST_OPTIMISATIONS.md C2g; on under the ES profile): the Quest preset (render scale 0.9,
 # bilinear; dynamic resolution off: a fixed size) drawn into a part of the image, no resample pass; its final image
 # (vr_eyeshot 1: the part) against the same scene's resample target with it off (vr_eyeshot 2): the same size,
 # identical. The PC (vr_render_scale 0.9, bilinear, the setting at its default) still fills the image.

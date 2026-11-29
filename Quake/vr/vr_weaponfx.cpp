@@ -1356,7 +1356,7 @@ void conversionTest(const Check& check)
         asLong += fabsf(weapons::recoilKickSeconds(n.returnTime) - za::max(o.time, 0.02f) * o.recovery) < 1e-5f;
     }
     const float slots = static_cast<float>(weapons::numSlots);
-    // (27 slots took his recoil of 2026-10-30 as their defaults: ROUND23.md, "His tweaks of 2026-10-30 as defaults"; 4 more
+    // (27 slots took his recoil of 2026-10-30 as their defaults: archive/ROUND23.md, "His tweaks of 2026-10-30 as defaults"; 4 more
     // slots' shipped recoil in weapons.txt has moved off their old defaults since: 31 in all, as of 2026-11-25)
     constexpr int slotsOffOldDefaults = 31;
     check(asShipped == weapons::numSlots - slotsOffOldDefaults,

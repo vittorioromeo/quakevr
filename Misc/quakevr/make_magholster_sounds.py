@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_magholster_sounds.py -- the magnetic holsters' sounds (QC vr_magholster.qc; docs/vr-port/ROUND22.md, "Magnetic
+# make_magholster_sounds.py -- the magnetic holsters' sounds (QC vr_magholster.qc; docs/vr-port/archive/ROUND22.md, "Magnetic
 # holsters: chain origin, long throws, sounds, the hand point"), synthesised:
 #   quakevr/sound/vr/magholster_zip.wav    a bound weapon flying home: a spring reel winding its chain back in, a
 #                                          ratchet's ticks speeding up over a rising whirr (0.42 s: the flight's 0.4 s;

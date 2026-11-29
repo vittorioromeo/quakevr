@@ -22,7 +22,7 @@ void(vector org) BroadcastGunshotEffect =
     WriteVec3(MSG_BROADCAST, org);
 }
 
-// The kinds of projectile a player fires, for the share of his motion each keeps (vrProjectileVelocity; ROUND24.md,
+// The kinds of projectile a player fires, for the share of his motion each keeps (vrProjectileVelocity; archive/ROUND24.md,
 // "Projectiles keep less of your motion"): fast ones flying straight (nails, lasers, plasma, bolts, the grappling hook),
 // rockets, lobbed ones arcing (grenades, proximity and multi grenades, flares), sprays (the flamethrower's stream).
 float VR_PROJK_FAST = 0;
@@ -239,7 +239,7 @@ float() VRMeleeDmgQuadMult =
 // what the hand holds: its own Melee Damage x times the weight's curve (VR_Weight_MeleeMult: Weapon Weights, Held Object
 // Weights; vr_weight_damage_*).
 
-// QVR: an armed humanoid's blow (ROUND24.md, "Melee rules"): its weapon's (vr_agrunt_melee_dmg_*: a fist's, an
+// QVR: an armed humanoid's blow (archive/ROUND24.md, "Melee rules"): its weapon's (vr_agrunt_melee_dmg_*: a fist's, an
 // axe's or crowbar's, a sword's, a hammer's, a chainsaw's, a gun's butt; their mean 20, the flat 20 before).
 float() VR_AG_WeaponBlowDmg =
 {
@@ -1238,7 +1238,7 @@ void(float xHand, vector xAt) HIP_FireMjolnirLightning =
 {
     float cells;
 
-    // VR: in water, the lightning gun's shock (vr_lg_water; ROUND21.md, "Lightning gun in water"): its head or the hand
+    // VR: in water, the lightning gun's shock (vr_lg_water; archive/ROUND21.md, "Lightning gun in water"): its head or the hand
     // in a liquid, or the body waist deep. Its 15 cells spent.
     if(cvar_hget(cvarh_vr_lg_water) && VR_LGWater_ShockAt(xHand, xAt, 15, IT_MJOLNIR))
     {
@@ -2026,7 +2026,7 @@ BULLETS
 TraceAttack
 ================
 */
-// VR: shots push the loose props they hit (vr_shot_push; ROUND21.md, "Shots push props"). A Box3D prop a shot's trace
+// VR: shots push the loose props they hit (vr_shot_push; archive/ROUND21.md, "Shots push props"). A Box3D prop a shot's trace
 // meets (an explosive box, a gib) or passes through (a health box, a weapon lying about: traces and nails go through the
 // pickups) is pushed where the shot goes in, as a thing of the kind's push (N s) over vr_shot_push_speed (kg) meeting it
 // at that speed (physicspush's mass): a heavy box takes about the push's momentum and barely moves, a light thing flies at
@@ -2133,8 +2133,8 @@ void() VR_ShotPush_Touch =
 };
 
 // ----------------------------------------------------------------------------
-// Projectile hits: one path for every projectile's touch (ROUND22.md, "Projectiles: one path"): id1's nails, rockets,
-// grenades and lasers, the expansions', AD's, Dawn of the Machine's and the enemy guns' (the inventory: ROUND22.md).
+// Projectile hits: one path for every projectile's touch (archive/ROUND22.md, "Projectiles: one path"): id1's nails, rockets,
+// grenades and lasers, the expansions', AD's, Dawn of the Machine's and the enemy guns' (the inventory: archive/ROUND22.md).
 // The projectile (self) meeting `other`, its touch calls VR_Proj_Begin before it deals its hit, VR_Proj_End after:
 // - the prop, gib or ragdoll (a corpse's, a knocked-down body's) it met or flew through pushed (VR_ShotPush: a nail's
 //   push, or its own kind's, .vr_shot_push_kind); an explosive's blast pushes instead (physicsblast);
@@ -2169,7 +2169,7 @@ void(entity e) VR_Proj_Mark =
     e.vr_projectile = 1;
 };
 
-// Body shields (ROUND22.md, "Body shields"): a corpse or a knocked-down monster a player holds in either hand (its
+// Body shields (archive/ROUND22.md, "Body shields"): a corpse or a knocked-down monster a player holds in either hand (its
 // ragdoll, one hand or two) takes a monster's shot or projectile on its way to him. Held up against him, the body lies
 // inside his own hit box, whose face the shot met first, so the shot passed through it. `xP`, the player the path
 // xA..xB met: the held body's drawn shape is looked for along the path up to where it passes his middle; met there, it
@@ -2905,7 +2905,7 @@ void(vector p1, vector p2, entity from, float damage) LightningDamage =
 };
 
 
-// VR: lightning into water electrifies its surface (vr_lg_water; ROUND24.md, "Lightning on water"): the arcs where a bolt
+// VR: lightning into water electrifies its surface (vr_lg_water; archive/ROUND24.md, "Lightning on water"): the arcs where a bolt
 // from `xFrom` to `xEnd` goes in (or comes out). Only the look: what the water does to those in it is the lightning gun's
 // and Mjolnir's (VR_LGWater_Beam, VR_LGWater_ShockAt). Where it goes in, or `xFrom` if it does not; the trace globals stay.
 vector(vector xFrom, vector xEnd) VR_LGWater_Zap =
@@ -2944,7 +2944,7 @@ void(vector xAt) VR_LGWater_ZapBelow =
     VR_LGWater_Zap(xAt, xAt + (inLiquid ? '0 0 256' : '0 0 -64'));
 };
 
-// VR: the lightning gun in water (vr_lg_water; ROUND21.md, "Lightning gun in water"). Quake's discharge (every cell at
+// VR: the lightning gun in water (vr_lg_water; archive/ROUND21.md, "Lightning gun in water"). Quake's discharge (every cell at
 // once, 35 each, round you, with the body waist deep) is replaced. Fired with the body waist deep, or the hand or its
 // muzzle in a liquid, it shocks you (vr_lg_water_self_damage): both hands drop what they hold (a weapon falls as a prop,
 // a carried thing is let go; the holsters keep theirs), and the shock spreads through the water from the muzzle to what

@@ -233,7 +233,7 @@ float(float xCount) VR_RunEnemyCount_Check =
     }
     // Copies in solid: no more than the map's swapped ones are, as a share, and one more (a monster on the move sits in a
     // wall's edge now and then: one AD hunter ogre copy in one of three runs). The map's unswapped ones in solid stand where
-    // it put them (e4m3's zombies, ad_azad's ceiling spiders: 10 and 8 of the 1-10 counted before; ROUND25.md "crash2"):
+    // it put them (e4m3's zombies, ad_azad's ceiling spiders: 10 and 8 of the 1-10 counted before; archive/ROUND25.md "crash2"):
     // no share for the copies. 0 copies in solid in every run since.
     if(stuckCopies > 1 + stuckSwapped * copies / max(1, copyable))
     {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_brains.py -- generates the brain chunks a head bursts into (Quake VR's small gibs of brain matter: QC
-# vr_smallgibs.qc, "Brain chunks"; docs/vr-port/ROUND21.md, "Brain chunks"):
+# vr_smallgibs.qc, "Brain chunks"; docs/vr-port/archive/ROUND21.md, "Brain chunks"):
 #   quakevr/progs/gib_brain1..3.mdl   torn lumps of brain, 5 to 7 cm: a rounded, lumpy piece of the cortex (its folds,
 #                                     the gyri and the narrow sulci between them, in the relief and the colour; the
 #                                     shape's own lumps in the mesh) and the rough, paler face it was torn off along

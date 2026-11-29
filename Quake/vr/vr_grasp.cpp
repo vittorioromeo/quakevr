@@ -1557,7 +1557,7 @@ void solve(const handrig::Pose& start, const Shape& shape, const glm::mat4& shap
     FingerStop thumbs[thumbTurnCount];
     int jobProbes[thumbTurnCount + handrig::FingerCount - 1]{};
     // Solved again (every finger and the thumb from its stop before: a few probes each, 7-20 microseconds in all), on
-    // this thread alone: waking the helpers cost more than they saved (vr_jobs_sites, ROUND21.md "parallelFor sites").
+    // this thread alone: waking the helpers cost more than they saved (vr_jobs_sites, archive/ROUND21.md "parallelFor sites").
     // Afresh (or the thumb's style changed), split.
     jobs::parallelFor(fingersSite, static_cast<za::SizeT>(count), 1, [&](za::SizeT b, za::SizeT e) {
         for(za::SizeT j = b; j < e; j++)

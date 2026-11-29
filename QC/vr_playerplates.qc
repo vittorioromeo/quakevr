@@ -1,4 +1,4 @@
-// vr_playerplates.qc -- the armour you wear, drawn as plates on your body (vr_player_plates; ROUND24.md, "The player's armour
+// vr_playerplates.qc -- the armour you wear, drawn as plates on your body (vr_player_plates; archive/ROUND24.md, "The player's armour
 // plates"; the plates: vr_agarmor.cpp's generator on progs/vrbody, the view: vr_view_body.cpp setupPlates).
 //
 // A look alone: .armorvalue, .armortype and T_Damage's rules are as they ever were; this file only reads them, each

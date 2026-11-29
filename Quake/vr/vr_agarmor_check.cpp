@@ -389,7 +389,7 @@ void checkModel(const char* modelName, int randoms, int& passed, int& failed)
         Con_Printf("agarmor check: edges not shared by exactly two triangles: %d\n", open);
         verdict(open == 0, "each shell closed");
     }
-    // The hero plates (vr_agarmor_hero; ROUND24.md, "Armour look: hero plates"): two plates of a piece whose faces meet along a side
+    // The hero plates (vr_agarmor_hero; archive/ROUND24.md, "Armour look: hero plates"): two plates of a piece whose faces meet along a side
     // (a's corners 1, 2 on b's 0, 3, their normals one) are one hero plate's columns. Every armoured humanoid: the breastplate's one
     // line, each pauldron's top row's two plates of three (two lines each), each elbow's and knee's cop of three (two each): 17.
     {
@@ -683,7 +683,7 @@ void lookCoverage(const Shell& s, const rig2::Rig& rig, bool bent, float backCut
     {
         at(posed, v) = lookSkin(pose, at(s.verts, v).w, at(s.verts, v).p, 1.f);
     }
-    // The elbows' and knees' leather in the same pose: since the leather bridge (ROUND24.md, "Leather bridge at elbows and
+    // The elbows' and knees' leather in the same pose: since the leather bridge (archive/ROUND24.md, "Leather bridge at elbows and
     // knees") it is no longer in the shell's triangles but made per frame; the skin between a limb's plates and its joint is
     // under it, as it was under the old load-time sleeves (ROUND26.md, "alwaysfail2").
     float bones[rig2::maxBones * 12]{};
@@ -955,7 +955,7 @@ void lookCheck_f()
     constexpr float mirrorMost = 0.25f;  // units: left against right, the plates' outer vertices (the player's symmetric body)
     constexpr float mirrorMostAuthored = 4.f; // (a humanoid's: its two arms' rest poses and meshes differ)
     constexpr float coverRest = 0.85f, coverBent = 0.8f; // a covered piece's skin under plates: rays out from its vertices
-    // (a humanoid's: its low-poly pieces measured on 8-20 vertices, one of them 5-12%; the fewer, bigger plates (ROUND24.md, 2026-11-08)
+    // (a humanoid's: its low-poly pieces measured on 8-20 vertices, one of them 5-12%; the fewer, bigger plates (archive/ROUND24.md, 2026-11-08)
     // and his armour.txt tuning: grunt thigh 75% at rest, enforcer upper arm 75% bent, knight forearm 81% at rest; ROUND26.md "alwaysfail2")
     constexpr float coverRestAuthored = 0.7f, coverBentAuthored = 0.7f;
     // (a death knight's: his armour.txt tuning (5c475b022): thigh taper_start 1.5 widens its hip row (8.89 over, taper 0.46);
@@ -1041,7 +1041,7 @@ void lookCheck_f()
             static_cast<double>(rest[Cuirass]), static_cast<double>(bent[Cuirass]), static_cast<double>(za::min(rest[PauldronL], rest[PauldronR])), static_cast<double>(za::min(bent[PauldronL], bent[PauldronR])),
             static_cast<double>(za::min(rest[BracerL], rest[BracerR])), static_cast<double>(za::min(bent[BracerL], bent[BracerR])), static_cast<double>(za::min(rest[ThighL], rest[ThighR])),
             static_cast<double>(za::min(bent[ThighL], bent[ThighR])), static_cast<double>(za::min(rest[ShinL], rest[ShinR])), static_cast<double>(za::min(bent[ShinL], bent[ShinR])));
-        // (a death knight's shins: 82% at rest, their skin past the sleeves, which hug it; ROUND24.md, "Armour round four's loose ends")
+        // (a death knight's shins: 82% at rest, their skin past the sleeves, which hug it; archive/ROUND24.md, "Armour round four's loose ends")
         const float restLimit = dk ? coverRestDK : player ? coverRest : coverRestAuthored;
         check(restLeast >= restLimit, va("%s: no body showing at rest: at least %.0f%% of each covered piece's skin under plates (%.0f%%)", m, static_cast<double>(restLimit * 100.f), static_cast<double>(restLeast * 100.f)));
         // (a death knight's upper arms: his shoulder shells stay on his clavicles, his arm bends out from under them)
@@ -1091,7 +1091,7 @@ void lookCheck_f()
             for(int tx = 0; tx < 5; tx++)
             {
                 // (not the emblem's tile, 28 (vr_agarmor.cpp tileEmblem): its rune is a second colour on purpose, red on green
-                // and yellow; ROUND24.md, "Armour look: fewer, bigger plates"; nor the hero plates' wide emblem's, 15 and 16:
+                // and yellow; archive/ROUND24.md, "Armour look: fewer, bigger plates"; nor the hero plates' wide emblem's, 15 and 16:
                 // tileWideEmblem)
                 if(ty * 5 + tx == 28 || ty * 5 + tx == 15 || ty * 5 + tx == 16)
                 {

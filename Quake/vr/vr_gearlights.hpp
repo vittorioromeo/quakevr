@@ -1,4 +1,4 @@
-// vr_gearlights.hpp -- the light of the player's own gear, and the wrist gadget's side button that turns it down (ROUND21.md,
+// vr_gearlights.hpp -- the light of the player's own gear, and the wrist gadget's side button that turns it down (archive/ROUND21.md,
 // "The gadget's side button: gear lights"). The button on the gadget's lower edge (the inner one), pressed by the other
 // hand's fingertip (vr_gadget_button; or the bindable vr_gear_lights_toggle), clicks and toggles vr_gear_lights: off, the
 // lights the gadget's and the guns' ammo screens cast (which the stealth AI's light on the player counts: vr_stealth.cpp)

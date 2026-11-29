@@ -253,7 +253,7 @@ float(entity prop, entity player, float hand, vector handle, vector wound, vecto
 // times its weight up. Each frame it is held. The pull, N (0 as it begins); -1 not a solid Box3D prop, or let go of (its point
 // stayed more than `letgo` units off the hand). `force` under 0: the hand's hold is over. The hand is drawn on that point.
 float(entity prop, entity player, float hand, vector target, float force, float lift, float hertz, float letgo) propdrag = #0;
-// The armed humanoids' lookups in one call each (PERF_1102.md, "Follow-up"), their results in these globals as
+// The armed humanoids' lookups in one call each (archive/PERF_1102.md, "Follow-up"), their results in these globals as
 // traceline's in trace_*. agposekey: pose key `code` (VR_AGK_Add; weapondrawnpose(world, code, 11..18, 25, 26) at once):
 // '1 0 0' and its parts in vr_agk_k_* (the right target's place and turn, the left's, the elbows' poles, the torso's turn,
 // the off hand's grip place and turn on the gun), or '0 0 0' (none: the globals left).

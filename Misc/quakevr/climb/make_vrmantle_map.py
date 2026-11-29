@@ -1,5 +1,5 @@
 # make_vrmantle_map.py [--compile]: writes quakevr/maps/vrmantle.map, the flatscreen mantle's test map (vr_flatmantle_test,
-# ROUND24.md "Flatscreen mantle"), and with --compile builds it (qbsp, vis, light; C:\OHWorkspace\ericw-tools-2.0.0-alpha11-win64).
+# archive/ROUND24.md "Flatscreen mantle"), and with --compile builds it (qbsp, vis, light; C:\OHWorkspace\ericw-tools-2.0.0-alpha11-win64).
 # A row of level blocks along x, each 96 wide and deep with a 64 gap, the lip along y 0 (facing -y), their tops at the
 # heights in LIPS over the floor (z 0). Stand in front of block i: `setpos <i * 160 + 48> -18 24 0 90 0`.
 import os, shutil, subprocess, sys

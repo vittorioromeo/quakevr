@@ -1,4 +1,4 @@
-// vr_retro.hpp -- retro textures (vr_retro; docs/vr-port/ROUND21.md, "Retro textures"): high-resolution textures drawn
+// vr_retro.hpp -- retro textures (vr_retro; docs/vr-port/archive/ROUND21.md, "Retro textures"): high-resolution textures drawn
 // in Quake's chunky low-resolution look by the shaders that read them (vr_retro.h has the GLSL and how it works).
 //
 // Each kind of thing drawn is a category with its own full set of settings, cvars vr_retro_<key><suffix> (World:

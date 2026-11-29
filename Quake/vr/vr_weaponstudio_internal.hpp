@@ -163,7 +163,7 @@ struct State
 {
     bool open{false};
     bool hold{true};      // the game's physics held while the window is open
-    bool askClose{false}; // closed only after ImGui::End (ROUND23.md: the wave editor's Play and Close crashed)
+    bool askClose{false}; // closed only after ImGui::End (archive/ROUND23.md: the wave editor's Play and Close crashed)
     bool showMarkers{true};
     bool showCrosshair{true};
     int slot{0};          // the slot being edited

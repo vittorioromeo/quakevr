@@ -1,4 +1,4 @@
-// vr_blade.hpp -- a weapon's blade shape for melee, per weapon slot (vr_weapons.inc, "The blade's shape"; ROUND22.md,
+// vr_blade.hpp -- a weapon's blade shape for melee, per weapon slot (vr_weapons.inc, "The blade's shape"; archive/ROUND22.md,
 // "Blade shape editor"): the near end, the width, the curve and a head's box, as Weapon Offsets keep them. QC reads them
 // through meleeblade (vr_builtins.cpp; QC vr_melee.qc VR_Melee_Line, _At, the track's head and width), the blade shape
 // editor (vr_bladeedit.cpp) edits them in VR and vr_blade_dump prints them as vr_weapons.inc lines. Every key's default

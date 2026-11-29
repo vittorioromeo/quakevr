@@ -89,7 +89,7 @@ static unsigned int DgrmRandom (void)
 extern qboolean m_return_onerror;
 extern char m_return_reason[256]; // QVR: (netmismatch) 32 before: a refusal's whole reason
 
-// QVR: (B23) one server socket for every client (docs/vr-port/MP_DESIGN.md "NAT traversal", step 1). NetQuake's server
+// QVR: (B23) one server socket for every client (docs/vr-port/archive/MP_DESIGN.md "NAT traversal", step 1). NetQuake's server
 // opened a socket on a new port for each client and named that port in its accept: behind a router that doesn't keep a
 // port's number outside, that socket's mapping got another, and a host who had forwarded his port still couldn't be
 // joined. The server now talks to every client from its listening socket and tells them apart by address and port:
@@ -197,7 +197,7 @@ static void QueueClear (dgrmqueue_t *q)
 	q->count = 0;
 }
 
-// QVR: (B23) hosting and joining by room code (MP_DESIGN.md "NAT traversal", step 2; the service: Misc/rendezvous/).
+// QVR: (B23) hosting and joining by room code (archive/MP_DESIGN.md "NAT traversal", step 2; the service: Misc/rendezvous/).
 // A host whose vr_mp_room is on registers with the room service (vr_mp_rendezvous) from his listening socket every
 // ROOM_REGISTER_EVERY seconds: the service sees his router's outside address and port for that socket and gives him
 // a room code. A joiner asks the service for the room's host from the socket he will play on; the service tells each

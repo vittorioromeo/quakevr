@@ -17,7 +17,7 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
-// vr_retro.h -- retro textures (vr_retro.cpp; docs/vr-port/ROUND21.md, "Retro textures"): the GLSL the world and model
+// vr_retro.h -- retro textures (vr_retro.cpp; docs/vr-port/archive/ROUND21.md, "Retro textures"): the GLSL the world and model
 // shaders share (gl_shaders.h, vr_glsl.h) and the sizes the C++ side fills. C and C++.
 //
 // High-resolution textures (QRP, external packs) are drawn in Quake's chunky look, in the shader that reads them (not

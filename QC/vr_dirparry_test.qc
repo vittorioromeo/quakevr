@@ -4,7 +4,7 @@
 //
 // ----------------------------------------------------------------------------
 // vr_dirparry_test.qc -- `vr_agrunt_test 78` (Debug > Tests > Armed Grunts: Directional Parry): the directional parry
-// (vr_dirparry.qc; ROUND23.md, "Directional parry"). In vrtesthall, you unseen; for each case a fresh sword grunt 36
+// (vr_dirparry.qc; archive/ROUND23.md, "Directional parry"). In vrtesthall, you unseen; for each case a fresh sword grunt 36
 // units ahead, held, then its swing forced (an overhead or a horizontal one, its blade as drawn), you holding a weapon
 // still in your main hand (the hand, its turn and its muzzle set each frame: the weapon's own line from its hand to its
 // far end, measured in the hand's frame from the tracked pose). Your weapon's middle is put where its blade was at its
@@ -14,7 +14,7 @@
 //   upright sword is across it too; his call 2026-10-31: accepted as a diagonal cut);  4 horizontal vs upright: parried;
 //   5 horizontal vs level across: lands: its blade comes in level, along yours, 83 deg off square, gap 15.3. (Up to
 //   2026-11-01's runs it was parried, a diagonal cut, and his call of 2026-11-03 on that was "Accept as is": no change to
-//   the swing. The parry he accepted isn't there on next: ROUND23.md, "His decisions of 2026-11-03".);
+//   the swing. The parry he accepted isn't there on next: archive/ROUND23.md, "His decisions of 2026-11-03".);
 //   6 overhead vs a shotgun's barrel level across: parried;  7 overhead vs the sword level across 40 units to
 //   the side (out of reach): lands.  (8: retired with the level-across parry's switch, 2026-11-03.)
 // Its debug view and its settings (each case as the one named, its cvars put back after):

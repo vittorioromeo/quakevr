@@ -182,7 +182,7 @@ choices themselves are the engine's line.
   (closet teleporters), on a floor within 24 units of its monster's (walkers), in the same water (swimmers), and clear
   with the box its spawn function gives it (its monster's), as the engine traces that box: Quake's hulls lay hull 1
   from a narrower box's corner (id's grunt, dog, knight, zombie are 24 wide), so with `vr_mhull 0` (Classic) such a
-  monster stands in hull 1 shifted 4 units along x and y (ROUND25.md "stuckgrunts"). A copy with no room is logged
+  monster stands in hull 1 shifted 4 units along x and y (archive/ROUND25.md "stuckgrunts"). A copy with no room is logged
   ("Enemy Count: no room ...", developer 1); one whose own box is in solid as it spawns too (the check fails on it). They keep
   the targetname (wake, appear, are killtargeted together), never fire anything (no target, killtarget, AD deathtarget):
   the map's death-counting triggers count the map's own, as made. They count in `total_monsters`.
@@ -202,7 +202,7 @@ choices themselves are the engine's line.
   replacements' tiers, uniform). Decided: the sword, crossbow and chainsaw are a knight's own (no ownership rule); the
   other guns follow the replacements' (owned, rare from its map). Without AD: 87% sword, 8% chainsaw, 4% gun. The
   knights take up guns lying about (the rows' `vr_am_takes_ranged`). Aim, fire, reloads, melee: the armed layer's, as
-  with `vr_agknight_ranged_pickup` (his posed arms on the grunt's keys; ROUND23.md "Armed knights: shipped poses and
+  with `vr_agknight_ranged_pickup` (his posed arms on the grunt's keys; archive/ROUND23.md "Armed knights: shipped poses and
   every weapon class"). Precached at worldspawn while on.
 - **Wild Weaponry** (`vr_run_wildweapons`): `VR_AGR_Eligible` skips the ownership rule and `VR_AGR_RareOk` the rare
   tier's map (`vr_agrunt_repl_rare_map`), for the grunts' and enforcers' variety and Ranged Knights' other guns; the
@@ -255,9 +255,9 @@ run's Start is the player's own again. A new mutator is off in the arena unless 
   own box was in solid as it spawned: `VR_Run_MonsterCopied`, the engine's call after each copy's spawn), firing nothing,
   most monsters copied; swaps of allowed kinds; nothing dead at the start; `total_monsters` in id's maps) and its trigger
   chains (`VR_Run_EnemiesChains`: targets and killtargets resolved, trigger_counter uses) equal to the same map's first
-  check with both off. ROUND25.md "mutenemies" has the scripts.
+  check with both off. archive/ROUND25.md "mutenemies" has the scripts.
 - `vr_run_armed_check <rangedknights> <wildweapons> <armoredfoes>` / `verdict` ("runarmed: N passed"; QC
   `VR_Run_ArmedCheck1..4`, `vr_run_armed_test.qc`): the knights' pool over 1000 seeds in its weights' shares, the
   grunts' rolls over 800 (nothing unowned or rare-early without Wild Weaponry, some with it), 2000 armour rolls at the
   expected chance, the map's own (every roll resolved, knights' swords / guns and pickups as the run says, most
-  armoured with Armored Foes). `vr_runsetup_test` checks the held rows. ROUND25.md "mutknights" has the scripts.
+  armoured with Armored Foes). `vr_runsetup_test` checks the held rows. archive/ROUND25.md "mutknights" has the scripts.

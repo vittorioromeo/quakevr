@@ -1,4 +1,4 @@
-// vr_audio.cpp -- spatial audio over Quake's mixer; see vr_audio.hpp and docs/vr-port/ROUND21.md, "Spatial audio
+// vr_audio.cpp -- spatial audio over Quake's mixer; see vr_audio.hpp and docs/vr-port/archive/ROUND21.md, "Spatial audio
 // (Steam Audio)".
 //
 // - The listener (S_Update, VR_SndListener): in VR, the head (hands::State: between the eyes, its angles), so the
@@ -2125,7 +2125,7 @@ extern "C" void VR_SndStarted(channel_t* ch)
 
 // The channels were all cleared (a disconnect, a map change, a game switch): the voices let go of them now, not at the
 // next mix. Until then a voice kept a cleared channel (its place 0 0 0) that the listener's update (VR_SndListener, which
-// runs first) placed in the world: after a game switch, on a world model already reset (ROUND21.md, "The Loading...
+// runs first) placed in the world: after a game switch, on a world model already reset (archive/ROUND21.md, "The Loading...
 // crash, root cause").
 extern "C" void VR_SndStopAll(void)
 {
@@ -2324,7 +2324,7 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
 namespace
 {
 
-// The render's mix on the pool (snd_dma.c S_MixKick .. S_MixJoin; ROUND22.md, "Sound mix off the render path").
+// The render's mix on the pool (snd_dma.c S_MixKick .. S_MixJoin; archive/ROUND22.md, "Sound mix off the render path").
 jobs::Task mixTask;
 bool mixPosted = false;
 

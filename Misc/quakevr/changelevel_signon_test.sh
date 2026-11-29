@@ -1,5 +1,5 @@
 #!/bin/bash
-# changelevel_signon_test.sh <agent> -- a changelevel in the frames of the client's signon (ROUND24.md, "The changelevel
+# changelevel_signon_test.sh <agent> -- a changelevel in the frames of the client's signon (archive/ROUND24.md, "The changelevel
 # error"): `map e1m1; wait3; changelevel e1m2` ended in "Host_Error: Illegible server message 39". The new level took
 # the client's "begin" for the old one (queued when the changelevel ran), sent it datagrams before its serverinfo, and
 # the client's cleared state could not read svc_quakevr (39). Now a signon reply read while the level's serverinfo is

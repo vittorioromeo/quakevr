@@ -1,4 +1,4 @@
-// vr_slidesound.cpp -- flat-screen play's slide sound (vr_slidesound.hpp; ROUND24.md, "Lying body: slide and prone").
+// vr_slidesound.cpp -- flat-screen play's slide sound (vr_slidesound.hpp; archive/ROUND24.md, "Lying body: slide and prone").
 
 #include "vr_slidesound.hpp"
 

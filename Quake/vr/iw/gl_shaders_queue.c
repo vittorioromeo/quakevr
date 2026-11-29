@@ -41,7 +41,7 @@ static void GL_DeferredCheckOne (const gldeferred_t *d)
 
 /*
 =============
-The queued shader set -- QVR (QUEST_PLAN.md 6zi)
+The queued shader set -- QVR (QUEST_OPTIMISATIONS.md 6zi)
 
 GL_CreateShadersAsync: the set's programs made (their GL names, as the renderer keeps them) but neither compiled nor
 linked: each one queued. GL_ShadersPump, once a frame while the set is pending (host.c _Host_Frame, the loading
