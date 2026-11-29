@@ -460,6 +460,9 @@ struct RagdollBodies
     bool drowning{false};    // knocked down drowning (ragdollDrowning): its living swim begins frantic
     bool heldWet{false};     // its get-up asked while a hand holds it in a liquid (ragdollGetUp: it stays down; printed once)
     bool neckSnapped{false}; // its neck snapped (ragdollNeckSnapped): its head's joint loose, never driven
+    // Each part's squeeze between a brush entity and the level (vr_box3d_crush.cpp): s it has held so far; negative,
+    // its crush handed to the QC, s left before it counts again.
+    za::Array<float, ragdoll::maxBones> crushFor{};
 };
 
 // A knocked-down monster getting up ("Knockdowns"): its ragdoll's last pose blended into its animation as it plays.
@@ -1490,6 +1493,9 @@ void createRagdollPack(RagdollBodies& r, edict_t* ent, int num, const Slot& s);
 // The point of its pack's shape nearest `at` (units; false: none on): a hold taken on the pack (holdSoft's `pack`).
 [[nodiscard]] bool packNearest(const RagdollBodies& r, const glm::vec3& at, glm::vec3& out);
 [[nodiscard]] int nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance);
+// The part of `r` a ray from `from` along `dir` (unit) meets first within `range` units and the point (metres); -1 none
+// (the physgun's beam; flat Grab / Pull's crosshair, vr_ragdoll_aim).
+[[nodiscard]] int rayPart(const RagdollBodies& r, const glm::vec3& from, const glm::vec3& dir, float range, b3Vec3& point);
 // The part that holds rig `rig`'s loose piece `loose` (a monster's weapon, welded there while it is down or
 // staggering), -1 none (vr_box3d_ragdoll.cpp).
 [[nodiscard]] int looseHolder(const ragdoll::Rig& rig, int loose);
@@ -1582,6 +1588,10 @@ void syncPropRopes(); // (vr_box3d.cpp: the fuelled guns' tanks held to their gu
 void syncFlails(float dt);
 void noteFlailHits(const b3ContactEvents& events);
 void callFlailHits();
+// Ragdolls crushed by brush entities (vr_box3d_crush.cpp; vr_ragdoll_crush): found after the frame's step, dealt (QC
+// VR_Crush_Ragdoll) after the frame's other callbacks.
+void noteCrushes(float dt);
+void callCrushes();
 void beforeStanding();
 [[nodiscard]] bool solidProp(int num);
 void nudgeWalkedRagdolls(float dt);

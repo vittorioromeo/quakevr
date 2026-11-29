@@ -1855,3 +1855,54 @@ at its verdict, coasted down by friction (848 to 448 u/s) and its speed FOV ease
 case began with seat 1's view still a little wide (with 3 and 4 seats it happened to come to rest sooner). No leak in the game: seat 1's
 own trace showed only its own speed. The test now stops the sprinter at the verdict and settles until every seat's speed
 FOV is back to x1.
+
+## 41. Splitopts (2026-11-29): every player uses the game's own menus; per-player preferences, generically
+
+His items 2 and 5 of 2026-11-29 (and 7: systematic, any number of players, no ad-hoc fixes).
+
+### How to try it (for him)
+
+1. Flat-screen, two or more controllers: Multiplayer > Splitscreen, join, Start (or the checklist's `split_coop` test).
+2. **Player 2's Start opens the game's own menu** (item 2), drawn in player 2's tile and driven by player 2's pad alone;
+   player 1 plays on (coop pauses as before: scr_splitpause). Options > VR Settings > Player Appearance is the same page
+   as player 1's: change Body Build, Gloves... only player 2 changes. Options > Controller Bindings edits player 2's pad.
+   Display, Graphics, Brightness, Sound/Music Volume, Mouse, Console, Reset All are greyed for players 2-4 (the
+   machine's). Quit asks "Leave the game, player 2?" and takes player 2 out. One menu at a time: player 1's Escape does
+   nothing while player 2's menu is open (and the reverse).
+3. **Player Effects Hue each player's** (item 5): VR Settings > Colours > Player Effects Hue from player 2's menu: player
+   2's visor glow, crosshair laser, weapon screens and sights take it; player 1's keep his.
+4. `vr_seat_prefs` lists every per-player preference; `seat_look <2-4> <cvar> [value]` reads or sets one for a seat.
+
+### What changed
+
+- **No seat menu any more** (vr_seatmenu.cpp): the menu's owner is the seat that opened it (`VR_MenuSeatNote` after
+  every key event and every command line, Cbuf's seat markers telling whose; the frame's own code: seat 1).
+  `Key_SeatDest` is key_menu for the owner and key_game for the others; the menu's stick cursor and the menu grab are the
+  owner's; the mouse only drives seat 1's menu. A seat 2-4's menu is drawn by `M_Draw` inside its tile pass (the window
+  is the tile there: scaled to fit, the same look), not over the window (`VR_MenuDrawHere`). Its seat is current while
+  it draws and takes keys, so its preferences are in the cvars. Options' window rows greyed (`M_Options_IsWindows`);
+  Quit is Leave Seat (`M_LeaveSeat_Confirmed`). The bespoke Resume / Look Sensitivity / Invert / Controls / Customize
+  pages are gone (the seat's sensitivity and invert are now its own `joy_` settings); Controller Bindings is the
+  menu's screen for any seat (bindsetup `openInSeat` gone: `open` shows the seat's pad).
+- **CVAR_SEATPREF** (cvar.h): one flag for a per-player preference. Every `QVR_PREF` and `QVR_OWN` setting has it
+  (vr_cvars.cpp); new `QVR_OWN`: the hue family (vr_player_hue, _saturation, the gadget screen, sights, force grab,
+  teleport, crosshair, menu laser and recolour hues), the laser crosshair (vr_crosshair, _size, _alpha, vr_crosshairy),
+  handedness (vr_stick_swap, vr_gadget_arm, vr_flashlight_side), comfort (vr_flat_vignette, _size, vr_flat_speed_fov,
+  _max), vr_flat_aim_sens, vr_flat_hud; the engine's sensitivity, joy_sensitivity_yaw/pitch, joy_invert, fov,
+  crosshair, hudstyle, scr_sbaralpha, cl_bob, cl_rollangle; and every row of the player's pages (Player Appearance,
+  Ranger Head, Colours, Visor: `menu::markSeatPrefPages`). Bindings were already per seat (seat_bind lines).
+- **The swap is splitmenu's, generalized** (vr_seatlook.cpp): a flagged setting set while a seat 2-4 is current becomes
+  its own; its value is in the cvar whenever that seat is current (its client frame, its tile, its keys, its menu);
+  saved as `seat_look` lines; QVR_PREF ones sent by its own client. New: the swap runs the callback of each setting whose
+  two values differ (hudstyle, the crosshair's character, fov's refdef); the iron sights' skins are reloaded lazily per
+  tile (`VR_SightsApply`, only when the colour differs from the last applied).
+
+### Tests
+
+- **`vr_seat_opts_test <2-4>`** (`Misc/quakevr/seat_opts_test.sh <agent> ["2 3 4"]`, verdict `seat_opts_test: N passed, M
+  failed`; pictures scratch/splitopts_<N>.png): seat 2's Start opens the game's main menu as its own; seat 2 opens the
+  real Player Appearance page and its d-pad steps Body Build: seat 2's alone; the Colours page's hue likewise; seat 1's
+  Start leaves it alone; every seat its own hue: each tile's view, read back as drawn, gains at least 100 pixels of its
+  own hue (the scene's own subtracted; the matrix printed), and each seat's scope reads its own effects' hue. N = 2, 3, 4.
+- Adapted: `seat_menu_test` (coop and dm: the game's menu per seat, one at a time, pause, Leave), `seat_look_test`,
+  `seat_bind_test`, `seat_padlabels_test`; `split_join_test` unchanged and passing.

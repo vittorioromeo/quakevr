@@ -97,11 +97,11 @@ constexpr ShippedRow shipped[] = {
     // grunt, a rifle, Shove, recover
     {1202, {3.f, 0.f, -2.f, 0.f, 0.f, 70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a rifle, Bayonet Thrust, draw back
-    {1210, {-9.f, 0.f, -3.f, 0.f, -8.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
+    {1210, {-11.05f, -3.11f, -6.82f, 0.f, 8.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
     // grunt, a rifle, Bayonet Thrust, extension
-    {1211, {18.f, 0.f, -1.f, 0.f, 3.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.f, 15.f, 4.f}},
+    {1211, {17.34f, -1.94f, -3.02f, -0.9f, -8.2f, -12.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.f, 15.f, 4.f}},
     // grunt, a rifle, Bayonet Thrust, follow-through
-    {1212, {16.f, 0.f, -1.5f, 0.f, 3.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 13.f, 13.f, 3.f}},
+    {1212, {16.59f, 0.04f, -1.52f, 0.2f, 3.f, -7.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 13.f, 13.f, 3.f}},
     // grunt, a one-handed melee weapon, Idle / Carry
     {2000, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.16f, -2.61f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.96f, 0.12f, -0.27f, 0.f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Ready
@@ -555,17 +555,23 @@ constexpr ShippedRow shipped[] = {
     // knight, fists, Cross, follow-through
     {200112, {-0.24f, 0.93f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.9f, 0.f, 0.f}},
     // knight, a rifle, Idle / Carry
-    {201000, {30.93f, 3.24f, 5.03f, -20.2f, -12.9f, 86.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.51f, -0.43f, -0.75f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, -0.86f, -1.82f, -1.06f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {201000, {10.12f, 2.43f, 7.36f, -23.8f, -9.f, 49.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.99f, 0.56f, -1.07f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, -0.86f, -1.82f, -1.06f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a rifle, Aim
-    {201010, {11.85f, 7.46f, 12.16f, 15.9f, 3.6f, -2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.48f, 0.78f, -0.39f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, -3.87f, -2.03f, -1.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {201010, {11.85f, 7.46f, 12.16f, 15.9f, 3.7f, -2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.48f, 0.78f, -0.39f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, -3.87f, -2.03f, -1.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a rifle, Run
-    {201020, {2.73f, -1.98f, 3.51f, 6.4f, -10.9f, -13.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.9f, 0.f, -0.58f, 0.f, 0.f, 0.f}},
+    {201020, {-0.58f, 1.89f, 3.45f, 5.3f, -10.1f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.9f, 0.f, -0.58f, 0.f, 0.f, 0.f}},
     // knight, a rifle, Shove, wind-up
-    {201200, {-3.26f, -1.34f, -3.67f, -17.4f, -21.7f, 72.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.89f, -1.67f, 0.2f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, -4.39f, -2.31f, -0.15f, 0.5f, 1.2f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {201200, {-4.39f, -4.82f, -4.37f, -16.9f, -26.2f, 83.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.78f, -1.62f, -0.04f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 1.65f, -0.34f, 0.07f, 0.5f, 1.2f, 0.7f, 1.f, 0.f, 0.f, 0.01f, 1.f, 0.f}},
     // knight, a rifle, Shove, push
-    {201201, {8.46f, -0.03f, -6.32f, -40.f, -88.9f, 64.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -2.91f, 1.62f, -0.18f, 0.f, -0.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {201201, {4.04f, -2.91f, -4.56f, -40.f, -88.9f, 64.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 1.26f, 1.27f, 0.03f, 0.f, -0.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a rifle, Shove, recover
-    {201202, {-3.07f, 1.84f, -6.02f, -22.6f, -43.6f, 52.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {201202, {-6.23f, -1.77f, -5.6f, -20.1f, -15.f, 67.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 2.99f, 1.f, 0.f}},
+    // knight, a rifle, Bayonet Thrust, draw back
+    {201210, {-8.44f, -5.64f, -8.36f, 4.9f, 10.5f, 20.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
+    // knight, a rifle, Bayonet Thrust, extension
+    {201211, {6.59f, -5.77f, -2.64f, 5.3f, -26.3f, -18.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.09f, -0.21f, -0.62f, 16.2f, 26.7f, 7.4f}},
+    // knight, a rifle, Bayonet Thrust, follow-through
+    {201212, {8.6f, -6.25f, -1.61f, -0.6f, -35.2f, -20.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.3f, 35.f, 8.8f}},
     // knight, a one-handed melee weapon, Idle / Carry
     {202000, {5.85f, 5.9f, -1.64f, -46.6f, -68.7f, 6.2f, 4.16f, -2.77f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.96f, 0.12f, -0.27f, 0.f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Ready
@@ -595,9 +601,9 @@ constexpr ShippedRow shipped[] = {
     // knight, a one-handed melee weapon, Backhand, wind-up
     {202170, {4.67f, 0.5f, -7.77f, 3.8f, 9.f, -17.5f, -9.79f, 3.89f, -4.63f, 0.f, 0.f, 0.f, 0.36f, -0.18f, -0.35f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Backhand, blow
-    {202171, {1.73f, -9.4f, -7.62f, 8.4f, 30.5f, 25.4f, 1.35f, 4.08f, -2.93f, 0.f, 0.f, 0.f, 0.21f, -0.97f, 0.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {202171, {1.73f, -9.4f, -7.62f, 8.4f, 30.5f, 25.4f, 1.35f, 4.08f, -2.93f, 0.f, 0.f, 0.f, 0.26f, -1.03f, -0.25f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Backhand, follow-through
-    {202172, {4.79f, -10.16f, -22.66f, 12.1f, 32.6f, 78.9f, 0.f, -4.74f, 3.19f, 0.f, 0.f, 0.f, -0.62f, -0.77f, -0.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {202172, {4.79f, -10.16f, -22.66f, 12.1f, 32.6f, 78.9f, 0.f, -4.74f, 3.19f, 0.f, 0.f, 0.f, -0.66f, -0.42f, -0.72f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Shove, push
     {202201, {-3.03f, -1.62f, -4.17f, 0.f, 0.f, 0.f, 14.2f, -2.35f, 14.71f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.55f, 0.37f, -0.12f, -37.6f, 10.f, 0.f}},
     // knight, a two-handed melee weapon, Port Arms
@@ -621,19 +627,19 @@ constexpr ShippedRow shipped[] = {
     // knight, two melee weapons, Dual Strike, follow-through
     {205192, {-3.66f, -10.88f, -22.1f, -15.1f, 41.3f, -68.2f, -4.63f, 10.67f, -22.49f, 27.7f, 49.7f, 53.2f, -0.26f, -0.92f, -0.31f, -0.54f, 0.32f, -0.78f, 0.f, 0.f, 0.f}},
     // knight, two guns, Idle / Carry
-    {206000, {4.53f, 7.f, -4.86f, 5.4f, 3.9f, 13.8f, 4.97f, -3.12f, -3.91f, -7.1f, 20.5f, -13.6f, -0.78f, -0.55f, -0.3f, -0.45f, 0.89f, 0.f, 0.f, 0.f, 0.f}},
+    {206000, {4.19f, 8.74f, -4.22f, 5.4f, 3.9f, 13.8f, 5.16f, -4.43f, -4.41f, -7.1f, 20.5f, -13.6f, -0.78f, -0.55f, -0.3f, -0.45f, 0.89f, 0.f, 0.f, 0.f, 0.f}},
     // knight, two guns, Aim
     {206010, {1.94f, 6.84f, 6.02f, 0.7f, 1.8f, -1.9f, 4.71f, -3.53f, 6.18f, 14.6f, 1.2f, 0.9f, -0.32f, 0.9f, -0.28f, -0.1f, 0.24f, -0.97f, 0.f, 0.f, 0.f}},
     // knight, two guns, Run
-    {206020, {1.51f, 3.92f, 5.04f, 0.f, 0.f, 0.f, -4.28f, -2.07f, 2.12f, 0.f, 0.f, 0.f, 0.13f, 0.06f, -0.28f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {206020, {0.11f, 0.11f, 4.83f, 0.3f, 0.f, 0.f, -4.28f, -2.07f, 2.12f, 0.f, 0.f, 0.f, -0.05f, 0.49f, -0.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, two guns, Shove, push
     {206201, {2.53f, 0.88f, 4.67f, -68.4f, -65.4f, -62.7f, 2.16f, -2.13f, 6.32f, 53.6f, -60.2f, 56.6f, 0.1f, -0.22f, -0.97f, 0.f, 0.f, 0.f, 0.f, 10.f, 0.f}},
     // knight, a pistol, Idle / Carry
-    {217000, {6.15f, 7.07f, -4.75f, 0.f, 25.5f, 0.f, 2.47f, -2.22f, -2.84f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.24f, 0.95f, -0.19f, 0.f, 0.f, 0.f}},
+    {217000, {6.71f, 12.08f, 0.82f, 20.8f, 28.6f, 4.f, 2.47f, -2.22f, -2.84f, 0.f, 0.f, 0.f, -0.41f, -0.84f, -0.36f, -0.24f, 0.95f, -0.19f, 0.f, 0.f, 0.f, -2.27f, -0.4f, 0.48f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a pistol, Aim
     {217010, {3.21f, 8.43f, 7.81f, -1.8f, 2.3f, -2.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.24f, 0.45f, -0.86f, 0.4f, 0.71f, -0.58f, 0.f, 0.f, 0.f, 0.54f, -1.26f, 1.18f, 16.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a pistol, Run
-    {217020, {1.05f, 7.64f, 7.55f, 29.1f, 0.f, 0.f, -1.72f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f, 0.f, 0.f, -0.31f, 0.16f, 0.32f, 0.f, 0.f, 0.f, -1.4f, -0.62f, 0.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {217020, {-0.04f, 0.53f, 1.37f, -5.1f, -5.3f, -1.8f, -1.72f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f, 0.f, 0.f, -0.31f, 0.16f, 0.32f, 0.f, 0.f, 0.f, -1.4f, -0.62f, 0.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a pistol, Shove, wind-up
     {217200, {-0.63f, -0.04f, -1.5f, 0.f, 15.5f, 0.f, 9.43f, -6.3f, 14.46f, -75.8f, 52.8f, -135.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 8.f, -3.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a pistol, Shove, push
@@ -641,15 +647,15 @@ constexpr ShippedRow shipped[] = {
     // knight, a pistol, Shove, recover
     {217202, {0.74f, -0.38f, -3.01f, 0.f, 0.f, 0.f, 8.21f, -3.58f, 3.17f, 77.f, -124.7f, 25.7f, 0.f, 0.f, 0.f, 0.48f, 0.08f, -0.21f, -4.f, 4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a shoulder launcher, Idle / Carry
-    {218000, {11.1f, 5.78f, 8.68f, -8.2f, 5.5f, 61.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f, -0.49f, -2.f, -3.48f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {218000, {10.8f, 3.82f, 9.14f, -36.f, 22.f, 58.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.52f, -0.8f, -0.53f, 0.02f, 0.59f, -0.87f, 0.f, 0.f, 0.f, 0.57f, -2.15f, -2.07f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a shoulder launcher, Aim
-    {218010, {5.83f, 5.94f, 12.1f, -2.8f, 3.8f, -2.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.31f, 0.13f, -0.94f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, -0.14f, -1.21f, -3.77f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {218010, {5.83f, 5.94f, 12.1f, -2.8f, 3.1f, -1.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.31f, 0.13f, -0.94f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, -0.14f, -1.21f, -3.77f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a shoulder launcher, Run
-    {218020, {1.46f, 1.12f, 0.77f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {218020, {1.09f, -1.77f, 0.35f, -3.4f, -39.8f, -17.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, 1.24f, -0.18f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.53f, -18.2f, 0.f, 1.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a shoulder launcher, Shove, wind-up
     {218200, {-1.43f, -1.64f, -2.f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 2.99f, -3.f, 0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a sprayer, Idle / Carry
-    {219000, {11.03f, 8.96f, 9.77f, -33.f, 19.8f, 59.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.43f, 0.25f, -0.87f, 0.f, 0.f, 0.f, -0.72f, -4.1f, -2.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {219000, {11.03f, 8.96f, 9.77f, -33.f, 19.8f, 59.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.34f, 0.8f, -0.82f, 0.f, 0.f, 0.f, -0.72f, -4.1f, -2.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a sprayer, Aim
     {219010, {8.49f, 5.02f, 9.79f, 0.2f, 2.8f, -1.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, -0.98f, -0.25f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 0.71f, -1.56f, -2.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a sprayer, Run
@@ -667,21 +673,29 @@ constexpr ShippedRow shipped[] = {
     // knight, the laser cannon, Run
     {220020, {0.54f, 6.39f, 2.99f, 0.f, 0.f, 15.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.7f, -0.35f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, the laser cannon, Shove, wind-up
-    {220200, {0.4f, -3.24f, 3.28f, -35.7f, -42.8f, 74.2f, 0.9f, 0.87f, 1.88f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {220200, {0.4f, -3.24f, 3.28f, -35.7f, -42.8f, 74.2f, 0.9f, 0.87f, 1.88f, 0.f, 0.f, 0.f, -0.16f, 0.11f, -0.27f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, -0.69f, -0.61f, -0.18f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, the laser cannon, Shove, push
-    {220201, {12.89f, -3.53f, 10.53f, -56.5f, -61.5f, 70.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.12f, 0.49f, -0.62f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -0.83f, 0.21f, -0.3f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {220201, {12.89f, -3.53f, 10.53f, -56.5f, -61.5f, 70.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.12f, 0.49f, -0.62f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -0.16f, 0.33f, -0.52f, 0.f, 0.5f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, the laser cannon, Shove, recover
     {220202, {6.35f, 2.1f, 4.28f, -20.3f, -29.f, 67.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, -1.18f, -0.83f, -0.39f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, the Widowmaker, Idle / Carry
-    {221000, {13.4f, 0.41f, 5.5f, -34.5f, 20.8f, 68.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.89f, -0.16f, -0.43f, -0.04f, 0.99f, -0.12f, 0.f, 0.f, 0.f, -0.29f, -0.4f, -0.46f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {221000, {11.1f, 0.04f, 6.24f, -40.4f, 15.2f, 56.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.89f, -0.16f, -0.43f, -0.04f, 0.99f, -0.12f, 0.f, 0.f, 0.f, -0.29f, -0.4f, -0.46f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, the Widowmaker, Aim
     {221010, {8.84f, 6.3f, 10.7f, -3.1f, 3.f, -1.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.15f, -0.47f, -0.88f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, -0.86f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, the Widowmaker, Run
-    {221020, {-0.22f, -2.68f, 0.72f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.54f, 0.f, 0.09f, 47.f, -37.7f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {221020, {-1.45f, -2.84f, 0.42f, -1.3f, -7.6f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.54f, 0.f, 0.09f, 47.f, -37.7f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, the Widowmaker, Shove, wind-up
+    {221200, {-5.f, 0.f, -3.f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 1.05f, -2.7f, -1.21f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, the Widowmaker, Shove, push
     {221201, {7.54f, -3.48f, 0.27f, -6.4f, -9.5f, 76.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 1.92f, -0.18f, -0.51f, 0.f, -0.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, the Widowmaker, Shove, recover
     {221202, {2.04f, -0.08f, -1.99f, 0.f, 0.f, 70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a pole weapon, Ready
+    {222010, {1.77f, -3.61f, -0.31f, 0.7f, 2.8f, 7.6f, 1.31f, -2.12f, -1.63f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a pole weapon, Overhead, wind-up
+    {222140, {-5.16f, -1.04f, 4.18f, 21.3f, 14.2f, 40.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.06f, 1.94f, -0.2f, 0.f, 0.f, 0.f, -30.3f, 0.f, 0.f}},
+    // knight, a pole weapon, Overhead, blow
+    {222141, {10.05f, 5.81f, 5.57f, -33.6f, 9.3f, -38.3f, -7.86f, -0.81f, 2.54f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 26.6f, 0.f, 0.f}},
     // death knight, fists, Idle
     {300000, {2.39f, 2.08f, -6.31f, 0.f, 0.f, 0.f, 1.66f, -2.32f, -4.23f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, fists, Guard
@@ -700,6 +714,12 @@ constexpr ShippedRow shipped[] = {
     {301201, {5.6f, -0.39f, 1.44f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 1.34f, 1.99f, 1.17f, 0.f, -0.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a rifle, Shove, recover
     {301202, {-1.23f, -0.48f, -0.64f, 0.f, 0.f, 70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, 3.16f, 1.79f, -0.16f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a rifle, Bayonet Thrust, draw back
+    {301210, {-5.69f, -5.89f, -10.78f, 2.7f, -4.8f, 5.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
+    // death knight, a rifle, Bayonet Thrust, extension
+    {301211, {14.92f, -13.f, -13.79f, 2.f, -20.2f, -8.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.f, 15.f, 4.f}},
+    // death knight, a rifle, Bayonet Thrust, follow-through
+    {301212, {15.45f, -14.52f, -9.83f, -2.4f, -19.6f, -13.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 13.f, 13.f, 3.f}},
     // death knight, a one-handed melee weapon, Idle / Carry
     {302000, {3.52f, -0.08f, -5.7f, 0.f, 0.f, 0.f, 5.44f, -3.45f, -2.08f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.96f, 0.12f, -0.27f, 0.f, 0.f, 0.f}},
     // death knight, a one-handed melee weapon, Ready
@@ -837,6 +857,10 @@ constexpr ShippedRow shipped[] = {
     {400132, {-11.47f, 3.90f, 9.25f, 0.f, 0.f, 0.f, 0.93f, -0.16f, 0.52f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 6.20f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD knight, class 0, pose 20, phase 0 (the knight's retargeted: its reach brought in)
     {400200, {-0.78f, 0.49f, -1.90f, 0.f, 0.f, 0.f, -1.77f, -3.13f, -1.87f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a rifle, Idle / Carry
+    {401000, {16.86f, 3.83f, 13.79f, -22.f, -11.6f, 84.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a rifle, Aim
+    {401010, {19.22f, 8.83f, 9.63f, -7.f, 2.5f, -2.2f, 1.98f, -1.3f, 1.23f, 0.f, 0.f, 0.f, 0.12f, -0.75f, 0.07f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, -3.87f, -2.03f, -1.3f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD knight, class 1, pose 20, phase 0 (the knight's retargeted: its reach brought in)
     {401200, {-3.26f, -1.20f, -3.67f, -17.40f, -21.70f, 72.70f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.89f, -1.67f, 0.20f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, -4.39f, -2.31f, -0.15f, 0.50f, 1.20f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD knight, class 1, pose 20, phase 1 (the knight's retargeted: its reach brought in)
@@ -898,11 +922,19 @@ constexpr ShippedRow shipped[] = {
     // AD knight, class 7, pose 3, phase 0 (the knight's retargeted: its reach brought in)
     {407030, {-4.91f, 2.43f, 14.83f, -7.40f, 23.20f, 25.80f, 7.83f, -7.42f, -5.44f, 0.f, 0.f, -0.30f, 0.83f, -0.26f, 0.49f, -0.80f, 0.35f, -0.48f, 9.f, -46.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD knight, class 17, pose 0, phase 0 (the knight's retargeted: its reach brought in)
-    {417000, {5.11f, 6.06f, -3.28f, 0.f, 25.50f, 0.f, 2.47f, -1.99f, -2.84f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.24f, 0.95f, -0.19f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {417000, {2.97f, 6.89f, -3.06f, 0.f, 14.6f, 0.f, 2.47f, -1.99f, -2.84f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.24f, 0.95f, -0.19f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a pistol, Aim
+    {417010, {3.21f, 7.56f, 7.81f, -3.1f, -2.8f, -44.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.21f, -0.55f, -0.77f, 0.4f, 0.71f, -0.58f, 0.f, 0.f, 0.f, 0.54f, -1.26f, 1.18f, 16.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a pistol, Run
+    {417020, {5.75f, 4.09f, 5.73f, 29.1f, 0.f, 0.f, -1.72f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f, 0.f, 0.f, -0.31f, 0.16f, 0.32f, 0.f, 0.f, 0.f, -1.4f, -0.62f, 0.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD knight, class 17, pose 20, phase 1 (the knight's retargeted: its reach brought in)
     {417201, {-1.11f, -1.53f, -2.01f, 0.f, 0.f, 0.f, 14.67f, -12.76f, 13.86f, 88.50f, -104.70f, 52.f, 0.f, 0.f, 0.f, 0.f, 0.60f, -0.30f, -36.60f, 10.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD knight, class 17, pose 20, phase 2 (the knight's retargeted: its reach brought in)
     {417202, {0.74f, -0.34f, -3.01f, 0.f, 0.f, 0.f, 7.73f, -3.28f, 3.88f, 77.f, -124.70f, 25.70f, 0.f, 0.f, 0.f, 0.48f, 0.08f, -0.21f, -4.f, 4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a shoulder launcher, Idle / Carry
+    {418000, {11.77f, 0.21f, 7.88f, -9.9f, 3.4f, 90.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f, -0.49f, -2.f, -3.48f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a shoulder launcher, Aim
+    {418010, {13.86f, 6.9f, 16.46f, -2.8f, 4.6f, -1.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.31f, 0.13f, -0.94f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, -0.14f, -1.26f, -3.77f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD knight, class 18, pose 20, phase 0 (the knight's retargeted: its reach brought in)
     {418200, {-0.15f, 0.10f, -2.02f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 2.99f, -3.f, 0.f, 0.f, 0.f, 0.70f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD knight, class 18, pose 20, phase 1 (the knight's retargeted: its reach brought in)

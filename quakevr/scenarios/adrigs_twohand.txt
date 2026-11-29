@@ -1,0 +1,45 @@
+# adrigs_twohand: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Every armed humanoid kind
+# (the grunt, enforcer, knight, death knight, AD's death guard and crossbow knight) with each two-handed gun, frozen:
+# the off hand on the gun's second grip (the pump, the fore-end). vr_adrigs_test reads it (needs AD).
+title Every armed humanoid kind holding the two-handed guns, off hand on the second grip
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+spawnarmed monster_vr_grunt 4 0 140 -200 0 180
+spawnarmed monster_vr_enforcer 4 0 140 -120 0 180
+spawnarmed monster_vr_knight 4 0 140 -40 0 180
+spawnarmed monster_vr_hknight 4 0 140 40 0 180
+spawnarmed monster_vr_dguard 4 0 140 120 0 180
+spawnarmed monster_vr_dcrossbow 4 0 140 200 0 180
+spawnarmed monster_vr_grunt 5 0 210 -200 0 180
+spawnarmed monster_vr_enforcer 5 0 210 -120 0 180
+spawnarmed monster_vr_knight 5 0 210 -40 0 180
+spawnarmed monster_vr_hknight 5 0 210 40 0 180
+spawnarmed monster_vr_dguard 5 0 210 120 0 180
+spawnarmed monster_vr_dcrossbow 5 0 210 200 0 180
+spawnarmed monster_vr_grunt 6 0 280 -200 0 180
+spawnarmed monster_vr_enforcer 6 0 280 -120 0 180
+spawnarmed monster_vr_knight 6 0 280 -40 0 180
+spawnarmed monster_vr_hknight 6 0 280 40 0 180
+spawnarmed monster_vr_dguard 6 0 280 120 0 180
+spawnarmed monster_vr_dcrossbow 6 0 280 200 0 180
+spawnarmed monster_vr_grunt 7 0 350 -200 0 180
+spawnarmed monster_vr_enforcer 7 0 350 -120 0 180
+spawnarmed monster_vr_knight 7 0 350 -40 0 180
+spawnarmed monster_vr_hknight 7 0 350 40 0 180
+spawnarmed monster_vr_dguard 7 0 350 120 0 180
+spawnarmed monster_vr_dcrossbow 7 0 350 200 0 180
+spawnarmed monster_vr_grunt 16 0 420 -200 0 180
+spawnarmed monster_vr_enforcer 16 0 420 -120 0 180
+spawnarmed monster_vr_knight 16 0 420 -40 0 180
+spawnarmed monster_vr_hknight 16 0 420 40 0 180
+spawnarmed monster_vr_dguard 16 0 420 120 0 180
+spawnarmed monster_vr_dcrossbow 16 0 420 200 0 180
+spawnarmed monster_vr_grunt 8 0 490 -200 0 180
+spawnarmed monster_vr_enforcer 8 0 490 -120 0 180
+spawnarmed monster_vr_knight 8 0 490 -40 0 180
+spawnarmed monster_vr_hknight 8 0 490 40 0 180
+spawnarmed monster_vr_dguard 8 0 490 120 0 180
+spawnarmed monster_vr_dcrossbow 8 0 490 200 0 180
+hint Rows front to back: shotgun, super shotgun, nailgun, super nailgun, laser rifle, grenade launcher; left to right: grunt, enforcer, knight, death knight, death guard, crossbow knight. Each off hand on its gun's pump or fore-end, wrist straight; none cupping the handle.

@@ -800,6 +800,18 @@ za::Vector<Item> pageDebugAutomation()
         command("Sweep the Head Zone, Chops", "vr_decap_test 28")
             .help("vr_decap_test 28: as Sweep the Head Zone, the blows coming down at 45 degrees onto each height of its head's "
                   "axis (diagonal chops): at the neck they behead, at the shoulders and the chest they shouldn't."),
+        header("Crushed by Doors (crushtest: ... in the console; map vrcrush)"),
+        command("Go to the Crush Hall", "map vrcrush").help("map vrcrush: the hall the door crush test runs in (its movers parked high on the north wall)."),
+        command("Doors Crush Grunts: All Cases", "god; notarget; developer 1; vr_debug_ragdoll 1; vr_crush_test 1")
+            .help("vr_crush_test 1 (on map vrcrush): a grunt's corpse under a block coming down on its forearm (that arm cut), on its "
+                  "head (beheaded), under a slab on its whole body (gibbed), beside a slab that misses it and on a rising lift (nothing), "
+                  "between two slabs closing on its forearm (that arm cut). Ends on \"crushtest: N passed, M failed\"."),
+        command("Doors Crush: Arm Only", "god; notarget; developer 1; vr_debug_ragdoll 1; vr_crush_test 2")
+            .help("vr_crush_test 2: the first case alone (a block coming down on a corpse's forearm), to watch."),
+        command("Doors Crush: Whole Body", "god; notarget; developer 1; vr_debug_ragdoll 1; vr_crush_test 4")
+            .help("vr_crush_test 4: the third case alone (a slab coming down on a whole corpse: gibbed), to watch."),
+        command("Doors Crush: Lift", "god; notarget; developer 1; vr_debug_ragdoll 1; vr_crush_test 6")
+            .help("vr_crush_test 6: the fifth case alone (a corpse carried up on a lift: nothing crushed), to watch."),
         header("Limb Gore Tests (limbtest: ... in the console; developer 1: limbs: ...)"),
         command("A Grunt Ahead", "vr_test_spawn 0; vr_test_spawn_dist 96; impulse 241").help("A grunt 96 units ahead, for the tests below."),
         command("A Grunt's Corpse Ahead", "vr_test_spawn 0; vr_test_spawn_dist 96; vr_test_spawn_dead 1; impulse 241; vr_test_spawn_dead 0")

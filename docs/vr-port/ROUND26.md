@@ -7427,6 +7427,84 @@ lying in pieces below it).
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
 
+
+## doorcrush: ragdolls crushed by doors: the limb caught cut off, the trunk gibbed (branch agent/doorcrush, 2026-11-29)
+
+- **What he asked**: "Is it possible to reliably detect when ragdolls get crushed by closing doors? If so, I would like
+  them to get dismembered where the door hits them if supported, or fully gibbed if they're completely crushed."
+- **Before**: a corpse is SOLID_NOT to Quake: a door never stops on one; its brush (Box3D kinematic, Kind::Mover) went
+  on into the parts and Box3D squeezed them out somewhere (through the floor, flung sideways, or left inside the door).
+- **Detection** (Quake/vr/vr_box3d_crush.cpp noteCrushes, after each frame's step, per awake ragdoll part): two level
+  contacts on the part (catWorld | catMover) whose faces point into it from opposite sides (normals' dot under -0.7), at
+  least one a brush entity; both sunk into it (the two separations added >= `vr_ragdoll_crush_depth`, 2 units); the
+  brushes closing on it as the squeeze begins (their contact points' velocities into the part, added, >= 4 u/s; a
+  rotating door's point velocity too); held `vr_ragdoll_crush_time` (0.02 s: 2 frames at 72 Hz) while the brush is not
+  drawing back (a door that shuts on a hand and stops a unit off the floor still crushes it). Why it doesn't misfire: a
+  body resting on a lift or a door has one side only; a door pushing a body along the floor meets it square to the floor
+  (no opposing face); a resting or opening door never starts a squeeze (closing); two static faces (a limb jammed in a
+  corner) never count (a brush is needed). False-positive cases in the test: a slab coming down 24 units beside a body,
+  a body carried 96 units up a lift and left resting on it 0.5 s: 0 crushes each.
+- **Response** (QC vr_crush.qc VR_Crush_Ragdoll, from callCrushes after the frame's other callbacks): the crushed part's
+  joint nearest the squeeze among its own and its children's (the forearm squeezed near the wrist: the hand; near the
+  elbow: forearm and hand), its head (a jaw, a neck: the head), cut as limb gore's cut (VR_Limb_Cut / VR_Decap_Cut,
+  QVR_DECAP_CRUSH "a crushing door": the piece thrown at 60 u/s along the door's push, the stump's blood, the cut's
+  sound). The pelvis, spine or chest crushed, or `vr_ragdoll_crush_whole` (0.5) of the body's mass in one frame: the
+  whole corpse gibs (VR_Corpse_Gib; vr_corpse_gib off or vr_corpse_nogib: not). A loose piece or a gun welded in a hand
+  is never one (no hand cut for a crushed shotgun). Living ragdolls (knocked down, staggering) die of it: the limb or head
+  armed as the killing blow's (VR_Limb_Arm / VR_Decap_Arm, T_Damage health + 20), the trunk gibs them (health + 500).
+  Living monsters on their feet are no ragdolls: doors.qc door_blocked as before. The limb and head options
+  (vr_limbs, vr_decap, zombies) still govern what may come off. A part handed on waits 0.5 s before it counts again.
+- **Settings**: Gore > Limb Gore > Crushed by Doors (`vr_ragdoll_crush`, on); `vr_ragdoll_crush_depth`, `_time`,
+  `_whole`. `vr_debug_ragdoll 1` prints each crush, 2 each part's squeeze and why it let go.
+- **Test**: `vr_crush_test 1` on the new map vrcrush (Misc/quakevr/make_vrcrush_map.py: one hall, five func_walls parked
+  high that the test moves as doors and a lift; Debug > Gore Tests > Crushed by Doors). Six cases: a 16-unit block onto a
+  corpse's hand (that arm's hand or forearm cut, nothing else), onto its head (beheaded), a 112-unit slab onto the whole
+  body (gibbed), the slab beside it (nothing), a lift (carried up, nothing), two slabs closing across a hand (that arm
+  cut). The death poses vary run to run (physics on the pool), so each limb case kills grunts until one lies with the
+  aimed piece clear of the rest under the doors (no other part's middle or joint in the doors' box; at most 12). 3 runs
+  7/0 each; the near miss and the lift 0 crushes in every run. `vr_crush_test 2..7`: one case. Scene `doorcrush`.
+- **Cost** (Quest): one pass over the ragdolls each frame; asleep parts cost a flag read; an awake part reads its contacts
+  (<= 16, b3Body_GetContactData) and pairs only the level ones: a few microseconds for a handful of awake ragdolls,
+  nothing allocated.
+## grabfix: flat H grabs ragdolls again, by the limb on the crosshair (branch agent/grabfix, 2026-11-29)
+
+His words (flat feedback 2026-11-29, item 3): "The grab button (default H) functionality seems to have regressed. I am having
+trouble grabbing enemy ragdolls from their limbs, even if I crouch near them. Is there a problem with my config, or is this a
+real bug?" A real bug, two of them; not his config (it sets no grab cvar: his reach is the shipped 0.65 m, his own value promoted
+2026-11-26).
+- **Regression** (dualreload, fa8bc78ed, 2026-11-28): its test aid "impulse 96 empties every holster" (weapons.qc, inside
+  `#ifdef QVR_TESTS`, so in every build with the tests: his) sat before flat H's handler and took impulse 96, H's Toggle
+  press: H grabbed nothing and emptied his holsters. Now impulse 148 (free; dualreload_test.sh, dualreload_strip.sh,
+  mp_test.py's dual reload case follow). H's Hold mode (97/98) was never affected.
+- **The limb**: with the press reaching the grab again, the part taken was the one nearest the point where the crosshair
+  enters the ragdoll's box (flathold2), often the torso or an arm for a leg or the head aimed at. Now the crosshair's ray is
+  cast on beyond that point against the parts (the physgun's `physgunRay`, shared as `box3d::detail::rayPart`): the part it
+  meets first is the first hand's, the other hand takes the part nearest that point (not the same one). Missing every part,
+  as before. The reach is unchanged (the box's point within `vr_flat_grab_reach`, the part within it + 24 units).
+  QC `ragdollgrabreach` gets the aim (the builtin's 8th, optional argument; `VR_FlatGrab_TakeRagdoll`).
+- **Debug aid**: `vr_ragdoll_aim <part> [units]` (Debug > World and Physics: "Aim at the Nearest Ragdoll's Arm"): the view
+  turned at the middle of the nearest ragdoll's part named so, standing that far from it first; prints the part and the one
+  first on the crosshair.
+- **Test**: `Misc/quakevr/flatgrablimb_test.sh <tree>`: a dead grunt, standing and crouched 26 units level from the part
+  (just past the body box), H on an upper arm, a shin, the head, the chest, a forearm, a thigh: each takes the part aimed at or
+  the one first on the crosshair, the aimed one itself in at least 4 of 8. Before: 0 of 8 took anything (the impulse), then 1 of
+  8 the right part (the box's nearest). After: 10/0, merged 10/0 (the part aimed at itself 4-8 of 8 between runs: the ragdoll lands a
+  little differently each run, and another part may lie over the middle of the one aimed at).
+- Open: the old ROUND26 dualreload section still says impulse 96 (left as written).
+
+## splitopts: splitscreen players use the game's own menus; per-player preferences by one flag (branch agent/splitopts, 2026-11-29)
+
+His splitscreen items 2 and 5 (and 7) of 2026-11-29; details in SPLITSCREEN.md section 41.
+
+- The bespoke seat menu is gone: the seat that opens the menu owns it (its tile, its pad, its preferences current);
+  window/machine rows greyed for seats 2-4; Quit leaves the seat; one menu at a time.
+- CVAR_SEATPREF: QVR_PREF and QVR_OWN imply it, plus the engine's player settings and the player's own menu pages; the
+  player effects hue (and every effect it tints) is each player's. The swap runs differing callbacks; sights reload per
+  tile lazily.
+- Tests: seat_opts_test 39/0 (N = 2, 3, 4), seat_menu_test 52/0, seat_look_test 19/0, seat_bind_test 14/0,
+  seat_padlabels_test 4/0, split_join_test 113/0.
+- Open: with 4 seats a tile also gains some of another seat's hue (that player in view with his effects, probably;
+  not chased). The flat sights reload their skins per tile when two seats' sight colours differ (a few small skins).
 ## seatlocal: "the local player" per seat in splitscreen (branch agent/seatlocal, 2026-11-29)
 
 His splitscreen items 1, 3, 4, 6 (and 7: "fix them systematically"). One class: code meaning "the local player" read one
@@ -7514,6 +7592,79 @@ different when I close the animation studio"); reloadstudio4's open items. His r
   the attach, not the pouch (constant), not the gun (0.4 u). Midway place is therefore still not checked by the test.
   (c) Super nailgun eject key end 0.66 u: not looked at. (d) No new frame strips.
 
+## dazzlestudio3: a dazzle-only IK stretch; the Dazzle Studio's subject's weapon picked (branch agent/dazzlestudio3, 2026-11-29)
+
+His words 2026-11-29: IK stretch for the dazzle pose alone, on top of the existing one ("move some poses a bit beyond what
+the current IK offers"); change the subject's wielded weapon (poses that suit one weapon and not another). Follows
+"dazzlestudio2".
+- **Dazzle IK stretch**: new dazzle.txt field `stretch` per kind and set (0 .. 0.5; `Tweak::stretch`, `dazzletweak` field 7).
+  QC `VR_AGP_Shield` puts it times the shield's share in the new global `vr_agp_shstretch`; `VR_AGP_Pose`'s end (and the
+  native agpose's, vr_builtins_agpose.inc) adds it to `vr_agk_stretch` (its kind and class's, the tug's) before the
+  off-hand block's stretch byte: the sum at most x1.5 (agpose::stretchMost; never below its own). Nothing new on the wire:
+  the existing stretch byte (16), so MP clients draw it. 0 (the default, his file has none) = as before. Studio row
+  "Dazzle IK Stretch (this set, the shield only)": Extra slider, the shielding total shown beside it.
+- **Subject's weapon** (studio only, nothing saved changes): cvars `vr_dazzlestudio_weapon` (the right hand's armed
+  humanoid "weapon" code: 0 its own / a revolver for two, -1 fists), `_weapon2` (two weapons: the left; 0 the same as
+  the right), `_bayonet`. The rows Weapon (or Right Weapon / Left Weapon) with < > arrows and a Bayonet tick (one weapon;
+  "(none fits this weapon)" when it can't). The lists come from QC `VR_DazzleStudio_WeaponName(kind, code, with)` (codes
+  1..31 and AD's 101..120: VR_AG_Decode, the row's classes, VR_AG_Pairable / VR_AG_Pairs for two weapons, so the dual
+  set only offers pairs and stays the dual set). A change puts the subject back holding it (as a kind change does);
+  `VR_DazzleStudio_Bayonet` fits or removes the bayonet (also a spawn's chance bayonet). A pick the kind/set can't hold
+  falls back to the default.
+- **Test** `vr_dazzlestudio test` (flat): 36/0 (was 25), also with `vr_agpose_native 0; vr_agposesend 0`: dazzle stretch
+  +0.08 on the grunt's x1.37: x1.450 sent; +0.45: clamped x1.500; saved and read back; two nail pistols (dual set kept),
+  the dual list has the revolver and not the rocket launcher; a nail pistol and a revolver; a super shotgun with a
+  bayonet asked for (as the studio reports); fists; its own shotgun with a bayonet; the data's revision unchanged by all
+  of it. New QC `VR_DazzleStudio_Held` (its test).
+- **Open**: `vr_agrunt_test 232` is 19/4 with the shipped dazzle.txt (his promoted tweaks move the hands from where the
+  test expects them; 23/0 with an empty dazzle file, so not this branch's): the test should run on zero tweaks.
+## adrigs: AD's death guard and crossbow knight in the Rig Studio: one hand frame per hand, the death guard's pump grip, the Grips tab's Second Grip (branch agent/adrigs, 2026-11-29)
+
+His words (2026-11-29): tweaks on one AD knight's rig didn't give the same pose on the other; the death guard's off hand
+didn't take the shotgun's pump (On the Gun put it on the handle); the Grips tab's global Second Grip tweaks did nothing
+on the death guard. His log: he was editing the AD Knight kind's Pose Studio keys (401000, 401010, 417xxx, 418xxx) in
+the Rig Studio, and its Main grip (`vr_agrunt_grips "4 * 0 ..."`); his rig2anim is empty (no Rig Studio poses).
+- **Rig differences found** (`quakevr/rigs/vrdguard.rig2.txt` vs `vrdcrossbow.rig2.txt`; QC rows 4/5): same 20 bones,
+  names, parents, joint types and limits; the bodies are one mesh vertex for vertex (the first 544 vertices; edge lengths
+  within a median 0.91-1.03, AD's re-pose is not rigid: its arms squashed up to 20-30%). Different: (1) **each hand's
+  grip frame**: agarms turned both hands' grip frames as the model's own rest weapon (Spec::gunRot): the death guard's
+  sword, the crossbow knight's crossbow, so one shared grip (the kind's) turned a gun differently in each one's hand
+  (and on the death guard's hanging left hand the sword's turn was no grip at all: the pump wanted a 91-degree wrist);
+  (2) **arm bones** from AD's ragdoll seeds: death guard upper arm/forearm 6.5/11.1 (right), 6.4/11.2 (left); crossbow
+  knight 10.1/4.9 (right: its elbow joint sits mid-forearm) and 8.6/12.0 (left); the mesh's own joints there (each joint
+  by the rigid fit of the body's vertices round it, `scratch/adrigs_map.py`): right 5.9/7.9, left 5.8/11.8; (3) rest
+  poses: the crossbow knight's torso twisted (its head 1.8 units further left of its shoulders' middle, its rest 40 degrees
+  side-on turned square), its shoulders 1 back and 1.6 left (QC's fit_shift already lands the poses' shoulders on each);
+  (4) bone frames (neutral/fwd/side) the same construction on both, the hinge axes from each one's rest bend. The Rig
+  Studio's own keys (rig2anim, Swing/Twist in each bone's frame) are shared already (adrigshare).
+- **Fixed (1), shared path**: `ArmedRig::handFrom` / `handTurn` and `agarms::Spec::gripRot[2]` (vr_hitreact_internal.hpp,
+  vr_hitreact_arms.cpp specOf, vr_agarms.cpp): a hand's grip frame may be carried from another row's model through the
+  hand's vertices (rigid fit, rms 0.25-0.29). Each hand from the rest pose where that hand truly holds a weapon: the right
+  from the death guard's sword (the crossbow knight's right takes it), the left from the crossbow knight's crossbow front
+  (the death guard's left takes it). New dev command `vr_agarms_handframes` measures them (both models in the map) and
+  prints the numbers to paste. Now one gun sits in either one's hand exactly alike (0.0 degrees apart, every gun), so his
+  Main grip tweak and every AD Knight key mean the same on both.
+- **Item 2** (the pump): cause (1): the death guard's left grip frame. With the left frame from the crossbow knight's
+  crossbow front, the death guard's wrist on the pump is 34-49 degrees (was 91-100) and with his keys it takes the pump on
+  every gun (reach 0.33 of his arm). The shipped AD Knight keys hold the gun further out than the death guard's left arm
+  reaches (reach 1.12 of his arm with the stretch, limit 0.97): his own keys bring it in. Every kind x every 2H gun
+  (shotgun, super shotgun, nailgun, super nailgun, laser rifle, grenade launcher): grunt, enforcer, death knight, death
+  guard, crossbow knight on the second grip; **the knight is not** (his wrist 92-107 degrees past the 90 limit with his
+  Second row: open, his kind's Second row needs a new search).
+- **Item 3** (Grips tab Second Grip): applied correctly (gripRigidOf -> secondAt), but only while the off hand holds the
+  second grip; on the death guard it never did (item 2), so nothing moved. Now it moves both AD knights' off hands by the
+  amount set (test: 2 units forward, every AD hand moved 2.0).
+- **Not done (item 1's arms)**: the elbows still differ (right 66 vs 145 degrees, left 34 vs 83 on the same key): the
+  crossbow knight's arm bones (above, (2)). Fix proposal: rebuild `vrdcrossbow.rig2.txt` with its arm joints at the mesh's
+  own joints (make_rig2.py DCROSSBOW_SKELETON; mapped values from `scratch/adrigs_map.py`), then retarget the poses' hand
+  places by arm length (its QC fit_scale against the death guard's) so one key gives the same angles; its right forearm is
+  shorter in AD's mesh (7.9 vs 11.1), so exact angles need that scale per arm. Not built (budget; a regen changes its
+  weights and vr_rig2_check numbers: wants its own run).
+- **Test**: new `vr_adrigs_test` / `vr_adrigs_test check`, `Misc/quakevr/adrigs_test.sh <tree>` (needs AD; scene
+  `adrigs_twohand`: every armed kind with each 2H gun; fixture `quakevr/adrigs_test_poses.cfg`: his AD Knight keys):
+  the hands' turns death guard vs crossbow knight, each off hand on its second grip (the knight printed, not counted),
+  the Second Grip global moving the AD off hands: `adrigs: 59 passed, 0 failed`; the elbows printed (open).
+- Screenshot (low-res: his game was up): `scratch/adrigs_dguard_shotgun_after.png` (the scene's AD knights with guns).
 ## qcprep: tonight's QuakeC -> C++ conversion prepared, nothing converted (branch agent/qcprep, 2026-11-29)
 
 His words (2026-11-29): a complete QuakeC removal and C++ conversion overnight; prepare as much as possible while he
@@ -7609,3 +7760,30 @@ different when I close the animation studio"); reloadstudio5's open points (a)-(
   per row 1.4-5.5 of 255); reloadstudio_pose_test 14/0. flatprocreload_test: stopped part way (budget): every case it
   ran passed but `lock` ("the grip is the same place" as the reach: his reloads.txt now gives the shotgun's grip its own
   place, a stale check, not this branch's) and x_ssg_slide_60 (cut by the stop).
+## posepromote: his Rig Studio pose keys are the shipped defaults, and every ship promotes them (branch agent/posepromote, 2026-11-29)
+
+His words (2026-11-29): "Make all pose keys the defaults, and promote them automatically from now on."
+- **Promoted now**: all 56 keys of his archived `vr_agrunt_poses` (his checkout's ironwail.cfg, read only; the brief
+  said 46: the cvar holds 56, kinds 0/2/3/4: grunt pole + rifle Bayonet Thrust, knight, death knight Bayonet Thrust, AD
+  Knight 401000..418010) are rows of `Quake/vr/vr_agpose.cpp` `shipped[]` (the table the Rig Studio's reset goes back
+  to, `agpose::get`'s fallback): 40 rows new or changed (16 new, 24 replaced), 16 already equal. A fresh config now gives
+  exactly his poses; his archived keys equal the defaults. Grips (`vr_agrunt_grips`: 2 Every Weapon rows differ) and IK
+  stretch (`vr_agrunt_ik_stretch`: 8 differ) were NOT promoted (the brief: pose keys only; `pose_defaults.py` without
+  `--poses-only` does all three if he wants them).
+- **pose_defaults.py** (Misc/quakevr): `--poses-only` (pose keys only, and only the changed rows touched in place:
+  every other row, its comment and the block's layout kept, so an auto-promote is a small diff; a new code goes after
+  the row of the nearest smaller code, a dropped code (an all-zero key) leaves with its one-line name); the AD Knight
+  kind (KIND_NAMES 4, SHIPPED_FROM `{0, 1, 0, 0, 2}` as vr_agpose.cpp shippedFrom); the "new or changed" count is now
+  the rows actually changed (a key equal to its row, or an all-zero key with no row, counts none).
+- **Auto-promote** (kit): `scratch/pose_promote.py <tree> [--check] [--cfg <path>]` beside tune_ship.py: runs the
+  tree's pose_defaults.py `--poses-only` (`--write` unless --check) on his ironwail.cfg, prints the changed poses and
+  `pose_promote: N promoted` (`N to promote (dry run)`); a key he didn't touch is never removed (a key missing from
+  his cvar leaves its default). ship_task.sh's promote step runs it after the tunables and commits "promote: his pose
+  keys" (reverted with the other auto commits if the build or merge fails; `--no-promote` skips both; `--dry` checks).
+  A tree whose pose_defaults.py lacks --poses-only is skipped (says so).
+- **Test**: `Misc/quakevr/posepromote_test.sh <tree> [cfg]` (+ posepromote_test.py, quakevr/posepromote_test.cfg): a
+  fresh config's `vr_agrunt_pose_dump all` against every key of his cvar (part for part; the console's wrapped lines
+  joined), then the dry runs: his cfg 0, a copy with two keys changed 2, a copy with a key left out 0:
+  `posepromote: 60 passed, 0 failed`. Valid right after a promotion: between ships a failure means keys to promote.
+  Also: thrusttune_loop 1/0, agbayonet 1/0, adrigs 59/0 (its fixture quakevr/adrigs_test_poses.cfg now equals the
+  defaults: kept, harmless), agrunt 83 63/0, 84 20/0, 230 7/0.

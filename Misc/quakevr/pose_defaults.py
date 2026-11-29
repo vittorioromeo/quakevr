@@ -19,7 +19,10 @@ Without --write the new blocks are printed for review; --write puts them into th
 cvars equal the defaults (the studio's set() drops an entry equal to its default the next time it stores one; Reset
 Pose / Reset Grips fall back to these); clearing them is his choice (vr_agrunt_poses ""; vr_agrunt_grips "").
 
-Usage: python Misc/quakevr/pose_defaults.py [--cfg quakevr/ironwail.cfg] [--done <Done file> ...] [--keep-pickup-overrides] [--write]
+Usage: python Misc/quakevr/pose_defaults.py [--cfg quakevr/ironwail.cfg] [--done <Done file> ...] [--keep-pickup-overrides] [--poses-only] [--write]
+
+The ship promotes his pose keys on every ship (his words 2026-11-29: "promote them automatically from now on"): the
+kit's scratch/pose_promote.py runs this with --poses-only (--write) on the shipping tree and commits the change.
 """
 
 import argparse
@@ -50,10 +53,12 @@ def is_no_override(code):
     return (code // 10) % 100 == 3 and code % 10 == 2
 GUN_CLASSES = (1, 6, 17, 18, 19, 20, 21)
 KIND_STRIDE = 100000  # agpose::code: kind * 100000 + class * 1000 + pose * 10 + phase (before 2026-10-27 kind * 10000)
-KIND_NAMES = ["grunt", "enforcer", "knight", "death knight", "crossbow knight"]  # (agpose::kindName)
+KIND_NAMES = ["grunt", "enforcer", "knight", "death knight", "AD Knight"]  # (agpose::kindName; 4: AD's death guard
+                                                                         # and crossbow knight, one set of keys)
 # vr_agpose.cpp shippedFrom: the kind whose shipped keys and IK stretch a kind follows (fitted) where it has no row of
-# its own (the knight and the death knight: the grunt's). A key or stretch of its own replaces only its own code.
-SHIPPED_FROM = [0, 1, 0, 0]
+# its own (the knight and the death knight: the grunt's; the AD Knight: the knight's). A key or stretch of its own
+# replaces only its own code.
+SHIPPED_FROM = [0, 1, 0, 0, 2]
 GUN_CATEGORIES = (17, 18, 19, 20, 21)  # (agpose::gunCategories but the rifle: with no row, the rifle's row of the kind)
 
 
@@ -211,7 +216,7 @@ def pose_block(src_lines, a, b, new, keep_pickup_overrides=False):
         m = POSE_ROW.match(line)
         if m and int(m.group(1)) >= 0:
             shipped[int(m.group(1))] = padded(floats(m.group(2)))
-    changed = {c for c, v in new.items() if c not in shipped or not close(shipped[c], v)}
+    before = dict(shipped)
     for c, v in new.items():
         shipped[c] = v
     # (an all-zero key drops its row, QC's pose as it is, unless the code would then ship another's: then the zero row
@@ -232,13 +237,51 @@ def pose_block(src_lines, a, b, new, keep_pickup_overrides=False):
         # in-game override mechanism stays, and --keep-pickup-overrides ships his overrides again)
         for c in [c for c in shipped if is_class_pickup(c) or is_no_override(c)]:
             del shipped[c]
-            changed.add(c)
+    # (the codes whose shipped row this changes, added or dropped: a key equal to its shipped row, or an all-zero key
+    # with no row to drop, counts none, so a promotion with nothing new says 0)
+    changed = {c for c in set(before) | set(shipped)
+               if c not in before or c not in shipped or not close(before[c], shipped[c])}
     out = []
     for c in sorted(shipped):
         out.append("    // %s" % pose_name(c))
         out.append("    {%d, {%s}}," % (c, ", ".join(fmt(x) for x in trimmed(shipped[c]))))
     out.append("    {-1, {}}, // (the end)")
     return out, shipped, changed
+
+
+def row_text(c, v):
+    return "    {%d, {%s}}," % (c, ", ".join(fmt(x) for x in trimmed(v)))
+
+
+def pose_in_place(src_lines, a, b, shipped, changed):
+    """shipped[]'s lines a..b with only the changed codes' rows touched (the ship's auto-promote: every other row, its
+    comments and the block's layout kept): a changed row's numbers replaced; a new code's row (with its name) put after
+    the row of the nearest smaller code; a dropped code's row taken out (with its own one-line name above it)."""
+    lines = src_lines[a:b]
+
+    def row_at(code):
+        for i, line in enumerate(lines):
+            m = POSE_ROW.match(line)
+            if m and int(m.group(1)) == code:
+                return i
+        return -1
+
+    for c in sorted(changed):
+        i = row_at(c)
+        if c in shipped and i >= 0:
+            lines[i] = row_text(c, shipped[c])
+        elif c in shipped:
+            after = -1
+            best = -1
+            for j, line in enumerate(lines):
+                m = POSE_ROW.match(line)
+                if m and best < int(m.group(1)) < c:
+                    best, after = int(m.group(1)), j
+            lines[after + 1:after + 1] = ["    // %s" % pose_name(c), row_text(c, shipped[c])]
+        elif i >= 0:
+            single = i > 0 and lines[i - 1].startswith("    // ") and (i == 1 or POSE_ROW.match(lines[i - 2]))
+            del lines[i - 1 if single else i:i + 1]
+    return lines
 
 
 def stretch_block(src_lines, a, b, new):
@@ -305,6 +348,9 @@ def main():
     ap.add_argument("--write", action="store_true", help="put the new rows into vr_agpose.cpp and vr_aggrip.cpp")
     ap.add_argument("--keep-pickup-overrides", action="store_true",
                     help="ship the classes' own Pickup rows (by default each kind ships its shared Pickup key only)")
+    ap.add_argument("--poses-only", action="store_true",
+                    help="his pose keys (vr_agrunt_poses) only: the grips and IK stretch left as shipped (the ship's"
+                         " auto-promote: the kit's pose_promote.py)")
     args = ap.parse_args()
     if not args.cfg and not args.done:
         ap.error("give --cfg and/or --done")
@@ -321,6 +367,8 @@ def main():
             compare("grip", grips, done_grips, lambda k: "%d %s %s" % (k[0], k[1], HAND_NAMES.get(k[2], k[2])))
     else:
         poses, grips = done_poses, done_grips
+    if args.poses_only:
+        grips, stretch = {}, {}  # (the shipped grips and IK stretch kept as they are)
 
     pose_path = os.path.join(args.src, "vr_agpose.cpp")
     grip_path = os.path.join(args.src, "vr_aggrip.cpp")
@@ -331,19 +379,23 @@ def main():
 
     lines, a, b = block(pose_text, r"^constexpr ShippedRow shipped\[\] = \{")
     rows, shipped, changed = pose_block(lines, a, b, poses, args.keep_pickup_overrides)
+    if args.poses_only:
+        rows = pose_in_place(lines, a, b, shipped, changed)  # (only the changed rows touched: a small diff)
     pose_text = "\n".join(lines[:a] + rows + lines[b:])
-    lines, a, b = block(pose_text, r"^constexpr StretchRow shippedStretch\[\] = \{")
-    srows, schanged = stretch_block(lines, a, b, stretch)
-    pose_text = "\n".join(lines[:a] + srows + lines[b:])
+    srows, grows, wrows, schanged, gchanged, wchanged, weap = [], [], [], set(), set(), set(), {}
+    if not args.poses_only:
+        lines, a, b = block(pose_text, r"^constexpr StretchRow shippedStretch\[\] = \{")
+        srows, schanged = stretch_block(lines, a, b, stretch)
+        pose_text = "\n".join(lines[:a] + srows + lines[b:])
 
-    glob = {k: v for k, v in grips.items() if k[1] == "*"}
-    weap = {k: v for k, v in grips.items() if k[1] != "*"}
-    lines, a, b = block(grip_text, r"^constexpr GlobalRow globalDefaults\[\] = \{")
-    grows, gchanged = grip_rows(lines, a, b, glob, False)
-    grip_text = "\n".join(lines[:a] + grows + lines[b:])
-    lines, a, b = block(grip_text, r"^constexpr Row defaults\[\] = \{")
-    wrows, wchanged = grip_rows(lines, a, b, weap, True)
-    grip_text = "\n".join(lines[:a] + wrows + lines[b:])
+        glob = {k: v for k, v in grips.items() if k[1] == "*"}
+        weap = {k: v for k, v in grips.items() if k[1] != "*"}
+        lines, a, b = block(grip_text, r"^constexpr GlobalRow globalDefaults\[\] = \{")
+        grows, gchanged = grip_rows(lines, a, b, glob, False)
+        grip_text = "\n".join(lines[:a] + grows + lines[b:])
+        lines, a, b = block(grip_text, r"^constexpr Row defaults\[\] = \{")
+        wrows, wchanged = grip_rows(lines, a, b, weap, True)
+        grip_text = "\n".join(lines[:a] + wrows + lines[b:])
 
     counts = {}
     for c in changed:
@@ -362,9 +414,10 @@ def main():
     if args.write:
         with open(pose_path, "w", encoding="utf-8", newline="") as f:
             f.write(pose_text)
-        with open(grip_path, "w", encoding="utf-8", newline="") as f:
-            f.write(grip_text)
-        print("// written: %s, %s" % (pose_path, grip_path), file=sys.stderr)
+        if not args.poses_only:
+            with open(grip_path, "w", encoding="utf-8", newline="") as f:
+                f.write(grip_text)
+        print("// written: %s%s" % (pose_path, "" if args.poses_only else ", " + grip_path), file=sys.stderr)
     else:
         print("// == vr_agpose.cpp shipped[] ==")
         print("\n".join(rows))

@@ -24,6 +24,11 @@ struct Tweak
     float twist{0.f};        // the elbow turned about the shoulder-to-hand line (degrees: its forearm rolled)
     glm::vec3 gun{0.f};      // the gun hand moved away while it shields (its body's space; units, times the shield's share)
     glm::vec3 gunTurn{0.f};  // the gun hand (its weapon) turned about its grip while it shields (pitch, yaw, roll; its body's frame)
+    float stretch{0.f};      // the dazzle's own IK stretch: added to its kind and class's (agpose::stretch) while it shields,
+                             // times the shield's share; 0 none, at most stretchMost (the sum at most agpose::stretchMost)
+
+    // The dazzle's own IK stretch's most (his words 2026-11-29: "add IK stretch specifically for the dazzle pose").
+    static constexpr float stretchMost = 0.5f;
 
     [[nodiscard]] bool zero() const;
 };

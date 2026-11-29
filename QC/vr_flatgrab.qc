@@ -303,8 +303,9 @@ vector(entity e, vector eye, vector from, vector aim, float dist) VR_FlatGrab_Pl
     return trace_endpos;
 };
 
-// Take a ragdoll (active or dead) with every available empty hand (1 or 2 hands).
-float(entity e, float canMain, float canOff, float reach) VR_FlatGrab_TakeRagdoll =
+// Take a ragdoll (active or dead) with every available empty hand (1 or 2 hands): first the limb the crosshair (`aim`
+// through vr_flatgrab_hitpt) is on, the other hand another part near it (grabfix).
+float(entity e, float canMain, float canOff, float reach, vector aim) VR_FlatGrab_TakeRagdoll =
 {
     float h1 = canMain ? cVR_MainHand : cVR_OffHand;
     // If one hand already holds this ragdoll, grab with the other empty hand.
@@ -318,7 +319,7 @@ float(entity e, float canMain, float canOff, float reach) VR_FlatGrab_TakeRagdol
         canMain = (h1 == cVR_MainHand);
         canOff = (h1 == cVR_OffHand);
     }
-    float part1 = ragdollgrabreach(e, self, h1, vr_flatgrab_hitpt, reach + 24, -1);
+    float part1 = ragdollgrabreach(e, self, h1, vr_flatgrab_hitpt, reach + 24, -1, aim);
     if(part1 <= 0)
     {
         return FALSE;
@@ -331,7 +332,7 @@ float(entity e, float canMain, float canOff, float reach) VR_FlatGrab_TakeRagdol
     if(canMain && canOff)
     {
         float h2 = VRGetOtherHand(h1);
-        float part2 = ragdollgrabreach(e, self, h2, vr_flatgrab_hitpt, reach + 24, part1 - 1);
+        float part2 = ragdollgrabreach(e, self, h2, vr_flatgrab_hitpt, reach + 24, part1 - 1, aim);
         if(part2 > 0)
         {
             VR_Hand_Take(self, h2, e);
@@ -550,7 +551,7 @@ float() VR_FlatGrab_TryGrab =
         VR_FlatGrab_ReachDist(eye, vr_flatgrab_hitpt) / VRMetersToUnits(), reach / VRMetersToUnits()));
     if(isragdoll(e))
     {
-        ok = VR_FlatGrab_TakeRagdoll(e, canMain, canOff, reach);
+        ok = VR_FlatGrab_TakeRagdoll(e, canMain, canOff, reach, aim);
     }
     else if(VR_WallTorch_IsTorch(e) || e.classname == "thrown_weapon" || e.handtouch == weapon_touch)
     {

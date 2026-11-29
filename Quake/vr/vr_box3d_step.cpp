@@ -1802,6 +1802,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
     world->climbPulls.clear(); // (this frame's: climbPull)
     carryRagdolls(); // (through teleporters)
     carryCorpses();
+    QVR_TRACY_CALL("box3d note crushes", noteCrushes(dt)); // (doors closing on ragdolls: vr_box3d_crush.cpp)
     const double t2 = Sys_DoubleTime();
     world->stepTime += t2 - t1;
     world->stepTimeMax = za::max(world->stepTimeMax, t2 - t1);
@@ -1944,6 +1945,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
         callRagImpacts();
         callFlailHits(); // AD support (vr_box3d_flail.cpp)
         callBodyHits(dt);
+        callCrushes();
         watchInside();
         physsound::frameEnd(); // the frame's knocks and scrapes
 

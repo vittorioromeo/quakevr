@@ -46,9 +46,11 @@ keydest_t	key_dest;
 keydest_t Key_SeatDest (void)
 {
 	int seat = CL_SeatIndex ();
-	if (seat == 0 || !VR_SeatMenusOn ())
+	if (!VR_SeatMenusOn ())
 		return key_dest;
-	return VR_SeatMenuIsOpen (seat) ? key_menu : key_game;
+	if (key_dest == key_menu)
+		return seat == VR_MenuSeatOwner () ? key_menu : key_game; // (splitopts: the menu is its opener's)
+	return seat == 0 ? key_dest : key_game;
 }
 
 qboolean	consolekeys[MAX_KEYS];	// if true, can't be rebound while in console -- seat-shared: a table set once (Key_Init)
@@ -1207,13 +1209,21 @@ keycode parameter should have the key's actual keycode using the current keyboar
 not necessarily the US-keyboard-based scancode. Pass 0 if not applicable.
 ===================
 */
+static void Key_EventSeat (int key, qboolean down, int keycode);
+
 void Key_EventWithKeycode (int key, qboolean down, int keycode)
+{
+	Key_EventSeat (key, down, keycode);
+	VR_MenuSeatNote (); // QVR: splitopts: a menu this key opened is its seat's
+}
+
+static void Key_EventSeat (int key, qboolean down, int keycode)
 {
 	char	*kb;
 	char	cmd[1024];
 	qboolean wasdown;
-	// QVR: splitscreen phase 9: the current seat's own destination (seat 1's: key_dest; a seat 2-4's: its seat menu or
-	// the game, Key_SeatDest), and the console forced up only for seat 1
+	// QVR: splitscreen phase 9: the current seat's own destination (Key_SeatDest: the menu for the seat that opened it,
+	// else the game; the console seat 1's), and the console forced up only for seat 1
 	const qboolean seatmenu = CL_SeatIndex () != 0 && VR_SeatMenusOn ();
 	const keydest_t dest = Key_SeatDest ();
 	const qboolean forcedup = con_forcedup && !seatmenu;
@@ -1267,12 +1277,12 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 
 	wasdown = Key_Seat ()->down[key];
 	Key_Seat ()->down[key] = down;
-	if (down && key_dest == key_menu && !seatmenu && key < K_MOUSE_BEGIN) // QVR: the keyboard in a menu hides the gamepad's cursor (padflat; seat 1's full menu)
+	if (down && dest == key_menu && !seatmenu && key < K_MOUSE_BEGIN) // QVR: the keyboard in a menu hides the gamepad's cursor (padflat; seat 1's full menu)
 		VR_MenuPadHide ();
 	if (down)
 		key_lastpress = key; // QVR: the last key pressed (menu.c: what opened the main menu, its VR Hub line)
 
-	if (key_inputgrab.active && !seatmenu) // QVR: (the full menu's grab is seat 1's)
+	if (key_inputgrab.active && (dest == key_menu || (!seatmenu && key_dest != key_menu))) // QVR: (the menu's grab: its seat's keys)
 	{
 		if (down)
 		{
@@ -1288,20 +1298,6 @@ void Key_EventWithKeycode (int key, qboolean down, int keycode)
 // Note: shift modifier is currently not supported for emulated char events.
 	if (down && !Key_Seat ()->down[K_SHIFT] && IN_EmulatedCharEvents ())
 		Char_Event (keycode);
-
-// QVR: splitscreen phase 9: a seat 2-4's own menu has its keys while open (each pad drives its own seat's menu), and
-// its Start (escape) opens or shuts it: never the full menu or the console (seat 1's)
-	if (seatmenu && (dest == key_menu || key == K_ESCAPE))
-	{
-		if (key == K_ESCAPE && dest != key_menu)
-		{
-			if (down)
-				VR_SeatMenuToggle ();
-		}
-		else
-			VR_SeatMenuKey (key, down);
-		return;
-	}
 
 // handle escape specialy, so the user can never unbind it
 	if (key == K_ESCAPE)

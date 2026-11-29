@@ -87,6 +87,7 @@ struct Bindings
     // makeRagdollRoom): resolved here, not by name each frame (findFunction scans every function).
     func_t KdTrig_BodyHit{0};
     func_t RagImpact_Hit{0};
+    func_t Crush_Ragdoll{0}; // a ragdoll crushed by a door (QC vr_crush.qc; vr_box3d_crush.cpp)
     func_t Flail_Hit{0}; // AD support: the death sergeant's flail's head striking (QC vr_ad_melee.qc; vr_box3d_flail.cpp)
     func_t Flail_Rattle{0}; // ... its chain rattling, the head swung fast
     func_t Monster_Fall{0};

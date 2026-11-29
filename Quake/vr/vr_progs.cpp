@@ -513,6 +513,7 @@ extern "C" void VR_OnProgsLoaded()
         b.RunRefusesEnt = findFunction("VR_Run_RefusesEnt");
         b.KdTrig_BodyHit = findFunction("VR_KdTrig_BodyHit");
         b.RagImpact_Hit = findFunction("VR_RagImpact_Hit");
+        b.Crush_Ragdoll = findFunction("VR_Crush_Ragdoll");
         b.Flail_Hit = findFunction("VR_Flail_Hit");
         b.Flail_Rattle = findFunction("VR_Flail_Rattle");
         b.Monster_Fall = findFunction("VR_Monster_Fall");
