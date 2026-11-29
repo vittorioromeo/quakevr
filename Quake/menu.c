@@ -4814,7 +4814,6 @@ static const char *M_Options_CvarNames (int id)
 	case OPT_ANIMLERP:			return "r_lerpmodels r_lerpmove";
 	case OPT_TEXFILTER:			return "gl_texturemode";
 	case OPT_ANISO:				return "gl_texture_anisotropy";
-	case OPT_RENDERSCALE:		return "r_scale";
 	case OPT_FSAA_MODE:			return "vid_fsaamode";
 	case OPT_ALPHAMODE:			return "r_oit r_alphasort";
 	case OPT_PARTICLES:			return "r_particles";
