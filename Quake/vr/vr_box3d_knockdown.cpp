@@ -509,6 +509,39 @@ void startFall(edict_t* ent, RagdollBodies& r, const glm::vec3& dir, uint32_t sl
     }
 }
 
+// flatgrabhands (his note 2026-11-30: "handslot: mismatch: off hand holds monster_knight, kind 2, its kind 1"): a living
+// monster's ragdoll handed back (handBack: a knight held down past vr_knockdown's longest, risen in the hands; a stagger
+// recovered) lets go of the hands holding it (destroyBody: their grabs), but the players' hand slots (QC vr_carry.qc: the
+// thing and its kind, VR_HOLD_RAGDOLL) still held it until the next W_Frame's VR_Ragdoll_HandFrame let go; the
+// PlayerPreThink before it checked the slot (VR_Hand_Check) and found the monster no ragdoll (VR_HOLD_PROP): the mismatch
+// line, every time, both hands, in VR as in flat play. Now the slot lets go with the grab, as VR_Hand_Release writes it (the
+// thing world, its kind VR_HOLD_NONE); the hold's other state (flat Grab / Pull's hand bits) follows the empty slot.
+void releaseHandSlots(edict_t* ent)
+{
+    const FieldOffsets& f = fields();
+    const int prog = EDICT_TO_PROG(ent);
+    const int slots[2][2]{{f.mainhand_held, f.vr_hold_kind_main}, {f.offhand_held, f.vr_hold_kind_off}};
+    for(int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)
+    {
+        edict_t* player = EDICT_NUM(i);
+        if(player->free)
+        {
+            continue;
+        }
+        for(const auto& s : slots)
+        {
+            if(s[0] >= 0 && fieldInt(player, s[0]) == prog)
+            {
+                fieldInt(player, s[0]) = 0;
+                if(s[1] >= 0)
+                {
+                    fieldFloat(player, s[1]) = 0.f;
+                }
+            }
+        }
+    }
+}
+
 // `ent`'s ragdoll `r` handed back to the animated monster (a get-up, a stagger recovered, a rise done): its last pose
 // kept for the blend over `duration` s (a Recovery), the hands holding it let go, its parts gone; `ent` standing at `spot`
 // turned `yaw` (rad), in frame `frame` (-1: as it is), .vr_knockdown 2. Its pose's distance from the animated one (the
@@ -569,6 +602,7 @@ void handBack(edict_t* ent, RagdollBodies& r, int frame, float yaw, const glm::v
     }
     rec.duration = za::max(duration, 0.f);
     destroyBody(slotOf(num));
+    releaseHandSlots(ent);
     world->recoveries.pushBack(rec);
     if(fields().vr_knockdown >= 0)
     {

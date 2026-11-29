@@ -12,6 +12,9 @@
 [New: not yet sorted]
 Flat-screen: with a gun in each hand, empty both and press R: through the whole dual reload neither hand takes the other gun in the two-handed stance (no grab of the remaining gun just before the holstered one is drawn back); each gun ends in its own hand. {tags:flatscreen,weapons} {test:flat_dual_reload}
 Flat-screen: open the Reload Studio (Debug > Tools) and hover both Speed sliders (Timeline and Reload): no red "conflicting ID!" error; Debug > Tools > ImGui ID Check: Every Header Open, then open each studio: nothing named on the console. {tags:flatscreen} {test:flat_proc_reload}
+Flat-screen: Grab a crate or barrel with H: both hands lie flat on it, palms down and fingers on the surface, not fists pressed into it; walk and turn with it, the hands stay put {tags:flatscreen} {test:flatgrabhands}
+Flat-screen: Grab a dead grunt by the arm or leg with H: the hand lies on the limb, fingers round it, not through it (Tunables "Grab / Pull: Hands on the Surface" off shows the old fists) {tags:flatscreen,enemies} {test:flatgrabhands}
+Flat-screen or VR: Knock down a knight and hold it by a limb until it gets up in your hands: no "handslot: mismatch" lines in the console {tags:vr,flatscreen,enemies} {test:flatgrabhands}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -112,8 +115,6 @@ Flat-screen or VR: every armed kind with a two-handed gun puts its off hand on t
 Flat-screen or VR: in the Rig Studio's Grips tab, with a death guard holding a shotgun, Second Grip with Every Weapon checked: the Place and Angles sliders now move its off hand on the pump (and the crossbow knight's the same). {tags:vr,flatscreen,enemies} {test:adrigs_twohand}
 Flat-screen or VR: your Rig Studio grips and IK stretch are the defaults now (and promote on every ship): a fresh config should hold every armed humanoid's guns as your current settings do {tags:vr,flatscreen,enemies} {test:ad_knights_armed}
 ## Fire While Down
-Fire While Down (VR Settings > Armed Grunts > Loadout, on by default): shove the revolver and nail pistol holders onto their backs; lying there they lift the torso a little (a crunch), turn their head to look at you and raise and turn the gun hand towards you (turned at most 10 degrees) so the shots visibly leave along the drawn gun, still swaying like a struggling body rather than a turret; they relax as they get up. Judge whether the lift is enough, the look and the rate. {tags:vr,enemies} {test:agrunt_ragfire}
-Fire While Down on their sides and front: shove them sideways; on a side the torso should twist and the neck turn so the chest and face come round to you, the gun arm helped when it is on top. On their front only the head lifts to look (no roll onto the back). Tune with Debug > Tunables "Ragfire: Torso", "Ragfire: Torso Turn" and "Ragfire: Head". {tags:vr,enemies} {test:agrunt_ragfire}
 ## Flashlight dazzle
 Flat-screen: in the Dazzle Studio pick the Hand dot, press E and drag a ring: with one weapon the grunt's bare shielding hand turns at the wrist (palm out, fist turned) and the Hand Turn row follows; pick the Gun Arm dot and do the same: the gun hand and its weapon turn about the grip while it shields; switch to Two Weapons: both revolvers turn by their own rows (Hand Turn the left, Gun Turn the right). Save, close, reopen: the turns are still there. {tags:flatscreen,enemies} {test:dazzlestudio}
 Flat-screen: in the Dazzle Studio drag the IK Stretch slider (it names the subject's weapon class): its arms reach further or less in the shield pose and in its other poses after closing; Shipped puts it back, Every Class sets every weapon of that kind {tags:flatscreen,enemies} {test:dazzlestudio}
