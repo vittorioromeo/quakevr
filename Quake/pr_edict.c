@@ -2441,19 +2441,25 @@ PR_LoadProgs
 */
 qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 {
-	int			i;
+	int			i, builtincrc;
 	qboolean	known, is32;
 
 	PR_ClearProgs(qcvm);	//just in case.
 
-	qcvm->progs = (dprograms_t *)VR_QCCpp_BuiltinProgs (filename, &com_filesize); // QVR: the built-in image (vr_qc_builtin_progs)
+	// QVR: the built-in image (vr_qc_builtin_progs: the server's progs for Quake VR's game in the C++ build), its CRC
+	// progs.dat's; nobytecode when it has no statements for the interpreter
+	qcvm->nobytecode = false;
+	builtincrc = -1;
+	qcvm->progs = (dprograms_t *)VR_QCCpp_BuiltinProgs (filename, &com_filesize, &builtincrc);
+	if (builtincrc == -2) // (the client's CSQC probe of Quake VR's progs.dat: it has none)
+		return false;
 	if (!qcvm->progs)
 		qcvm->progs = (dprograms_t *)COM_LoadHunkFile (filename, NULL);
 	if (!qcvm->progs)
 		return false;
 	Con_DPrintf ("Programs occupy %" SDL_PRIs64 "K.\n", com_filesize/1024);
 
-	qcvm->crc = CRC_Block (qcvm->progs, com_filesize);
+	qcvm->crc = builtincrc >= 0 ? (unsigned short)builtincrc : CRC_Block (qcvm->progs, com_filesize);
 	VR_StepNote ("%s: %" SDL_PRIs64 " bytes, CRC %u", filename, com_filesize, (unsigned) qcvm->crc); // QVR: the start-up trace
 
 	// byte swap the header

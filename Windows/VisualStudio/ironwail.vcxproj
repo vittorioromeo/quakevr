@@ -390,7 +390,19 @@
     <QvrQcCompiler Condition="'$(QvrQcCompiler)'==''">$(MSBuildProjectDirectory)\..\..\Tools\fteqcc\fteqcc64.exe</QvrQcCompiler>
     <QvrQcDir>$(MSBuildProjectDirectory)\..\..\QC</QvrQcDir>
     <QvrProgsDat>$(MSBuildProjectDirectory)\..\..\quakevr\progs.dat</QvrProgsDat>
+    <!-- The release flavour (-DQVR_NO_TESTS: no QC tests), as releases ship it: a release build's (/p:QvrReleaseVersion,
+         make_release.ps1) by default, or /p:QvrQcNoTests=1. The C++ build carries the game code in the exe, so the
+         exe is built from that flavour; the flavour file makes a switch compile progs.dat and the C++ again. -->
+    <QvrQcNoTests Condition="'$(QvrQcNoTests)'=='' and '$(QvrReleaseVersion)'!=''">1</QvrQcNoTests>
+    <QvrQcDefs Condition="'$(QvrQcNoTests)'=='1'">-DQVR_NO_TESTS </QvrQcDefs>
+    <QvrQcFlavour Condition="'$(QvrQcNoTests)'=='1'">release</QvrQcFlavour>
+    <QvrQcFlavour Condition="'$(QvrQcNoTests)'!='1'">tests</QvrQcFlavour>
+    <QvrQcFlavourFile>$(MSBuildProjectDirectory)\..\..\build\qc_flavour.txt</QvrQcFlavourFile>
   </PropertyGroup>
+  <Target Name="QvrQcFlavourStamp" BeforeTargets="QvrCompileQC;QvrQcCppGenerate">
+    <MakeDir Directories="$(MSBuildProjectDirectory)\..\..\build" />
+    <WriteLinesToFile File="$(QvrQcFlavourFile)" Lines="$(QvrQcFlavour)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
   <ItemGroup>
     <QvrQcSource Include="$(QvrQcDir)\**\*.qc;$(QvrQcDir)\progs.src" />
     <!-- The engine's headers the QC includes (#include "../Quake/vr/..."): the weapon ids and the *_shared.h tables. A
@@ -399,10 +411,10 @@
   </ItemGroup>
   <!-- /p:QvrSkipQcCompile=1: the caller compiles the QC itself (the kit's build.sh, which skips it when no QC input's
        contents changed: a touched QC file would otherwise be compiled again here). -->
-  <Target Name="QvrCompileQC" BeforeTargets="ClCompile" Inputs="@(QvrQcSource)" Outputs="$(QvrProgsDat)" Condition="'$(QvrSkipQcCompile)'!='1'">
+  <Target Name="QvrCompileQC" BeforeTargets="ClCompile" Inputs="@(QvrQcSource);$(QvrQcFlavourFile)" Outputs="$(QvrProgsDat)" Condition="'$(QvrSkipQcCompile)'!='1'">
     <Warning Condition="!Exists('$(QvrQcCompiler)')" Text="QuakeC compiler not found at $(QvrQcCompiler): progs.dat not rebuilt (set QvrQcCompiler)" />
     <Exec Condition="Exists('$(QvrQcCompiler)')" WorkingDirectory="$(QvrQcDir)"
-          Command="&quot;$(QvrQcCompiler)&quot; -O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208" />
+          Command="&quot;$(QvrQcCompiler)&quot; $(QvrQcDefs)-O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208" />
     <!-- The 32-bit progs format (QC/defs.qc's fte32 pragma): a 16-bit progs.dat fails the build (qvr_checks.targets). -->
     <Exec Condition="Exists('$(QvrQcCompiler)') and Exists('$(QvrChecksExe)')" WorkingDirectory="$(MSBuildProjectDirectory)\..\.."
           Command="&quot;$(QvrChecksExe)&quot; progs_format quakevr\progs.dat" />
@@ -410,25 +422,27 @@
     <!--   That check runs in the kit's build.sh, the ships and the release script (Misc/release/make_release.ps1), no
            longer here: it cost every QC edit in the IDE ~2 s. -->
   </Target>
-  <!-- QVR: the C++ QuakeC (docs/vr-port/QC_TO_CPP.md), built only with /p:QvrQcCpp=1 (or QVR_QC_CPP=1 in the
-       environment): FTEQCC's -cppout writes the QC as C++ into build\qccpp (one .cpp per QC file; a build output, not
-       committed; only changed files are rewritten), compiled into the engine with QVR_QC_CPP; vr_qc_cpp 1 runs it. -->
+  <!-- QVR: the C++ QuakeC (docs/vr-port/QC_TO_CPP.md), the default build (QvrQcCpp 1; /p:QvrQcCpp=0 or QVR_QC_CPP=0
+       in the environment: the interpreter build, for the last comparisons): FTEQCC's -cppout writes the QC as C++ into
+       build\qccpp (one .cpp per QC file; a build output, not committed; only changed files are rewritten), compiled
+       into the engine with QVR_QC_CPP; vr_qc_cpp 1 (its default) runs it, from the built-in image (no progs.dat read). -->
   <PropertyGroup>
-    <QvrQcCpp Condition="'$(QvrQcCpp)'=='' and '$(QVR_QC_CPP)'=='1'">1</QvrQcCpp>
+    <QvrQcCpp Condition="'$(QvrQcCpp)'=='' and '$(QVR_QC_CPP)'=='0'">0</QvrQcCpp>
+    <QvrQcCpp Condition="'$(QvrQcCpp)'==''">1</QvrQcCpp>
     <QvrQcCppDir>$(MSBuildProjectDirectory)\..\..\build\qccpp\</QvrQcCppDir>
   </PropertyGroup>
-  <Target Name="QvrQcCppGenerate" BeforeTargets="ClCompile" AfterTargets="QvrCompileQC" Inputs="@(QvrQcSource);$(QvrQcCompiler);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py" Outputs="$(QvrQcCppDir)qc_sources.txt" Condition="'$(QvrQcCpp)'=='1'">
+  <Target Name="QvrQcCppGenerate" BeforeTargets="ClCompile" AfterTargets="QvrCompileQC" Inputs="@(QvrQcSource);$(QvrQcCompiler);$(QvrQcFlavourFile);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py" Outputs="$(QvrQcCppDir)qc_sources.txt" Condition="'$(QvrQcCpp)'=='1'">
     <MakeDir Directories="$(QvrQcCppDir)" />
     <Exec WorkingDirectory="$(QvrQcDir)"
-          Command="&quot;$(QvrQcCompiler)&quot; -O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 -cppout &quot;$(QvrQcCppDir).&quot;" />
+          Command="&quot;$(QvrQcCompiler)&quot; $(QvrQcDefs)-O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 -cppout &quot;$(QvrQcCppDir).&quot;" />
     <!-- the readable pass over it (QC_TO_CPP.md 6 step 1.1): structured control flow (qc_passes.py flow) -->
     <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py&quot; &quot;$(QvrQcCppDir).&quot; --passes flow" />
     <Touch Files="$(QvrQcCppDir)qc_sources.txt" />
   </Target>
-  <!-- QVR: the built-in progs image (QC_TO_CPP.md section 6, step 2): progs.dat's bytes as C++ data
-       (Misc/quakevr/qc_convert/qc_image.py), loaded instead of the file with vr_qc_builtin_progs 1. -->
-  <Target Name="QvrQcCppImage" BeforeTargets="ClCompile" AfterTargets="QvrQcCppGenerate" Inputs="$(QvrProgsDat)" Outputs="$(QvrQcCppDir)qc_image.cpp" Condition="'$(QvrQcCpp)'=='1'">
-    <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_image.py&quot; &quot;$(QvrProgsDat)&quot; &quot;$(QvrQcCppDir)qc_image.cpp&quot;" />
+  <!-- QVR: the built-in progs image (QC_TO_CPP.md section 6, step 2): progs.dat's tables as C++ data, without the
+       interpreter's statements (Misc/quakevr/qc_convert/qc_image.py), loaded instead of the file (vr_qc_builtin_progs 1). -->
+  <Target Name="QvrQcCppImage" BeforeTargets="ClCompile" AfterTargets="QvrQcCppGenerate" Inputs="$(QvrProgsDat);$(QvrQcFlavourFile);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_image.py" Outputs="$(QvrQcCppDir)qc_image.cpp" Condition="'$(QvrQcCpp)'=='1'">
+    <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_image.py&quot; &quot;$(QvrProgsDat)&quot; &quot;$(QvrQcCppDir)qc_image.cpp&quot; --flavour $(QvrQcFlavour)" />
   </Target>
   <Target Name="QvrQcCppSources" BeforeTargets="ClCompile" AfterTargets="QvrQcCppImage" Condition="'$(QvrQcCpp)'=='1'">
     <MakeDir Directories="$(IntDir)qccpp" />

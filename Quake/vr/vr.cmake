@@ -142,7 +142,15 @@ set_source_files_properties(${QVR_MENU_SRC} PROPERTIES SKIP_PRECOMPILE_HEADERS O
 # generated files in <repo>/build/qccpp (qc_sources.txt's list), which the Windows build with QVR_QC_CPP=1 writes from
 # the same compile as the progs.dat they run (the Quest's: QVR_QC_CPP=1 Android/build_native.sh). vr_qc_cpp 1 runs
 # them; the binding checks the loaded progs.dat is theirs. (Android adds -ffp-contract=off to every file: android.cmake.)
-option(QVR_QC_CPP "Quake VR: link the C++ QuakeC generated into build/qccpp (FTEQCC -cppout)" OFF)
+# The default on Android (the Quest's build: the files and the built-in image from the PC build, no progs.dat on the
+# headset); OFF on Linux until step 3 commits the generated C++ as source (QC_TO_CPP.md section 9: the flatpak's
+# FTEQCC has no -cppout), so Linux stays the interpreter build with progs.dat.
+if (ANDROID)
+	set(QVR_QC_CPP_DEFAULT ON)
+else()
+	set(QVR_QC_CPP_DEFAULT OFF)
+endif()
+option(QVR_QC_CPP "Quake VR: link the C++ QuakeC generated into build/qccpp (FTEQCC -cppout)" ${QVR_QC_CPP_DEFAULT})
 set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/vr_qccpp.cpp" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 if (QVR_QC_CPP)
 	set(QVR_QCCPP_DIR "${CMAKE_CURRENT_LIST_DIR}/../../build/qccpp")
@@ -152,6 +160,10 @@ if (QVR_QC_CPP)
 	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QVR_QCCPP_DIR}/qc_sources.txt")
 	file(STRINGS "${QVR_QCCPP_DIR}/qc_sources.txt" QVR_QCCPP_NAMES)
 	list(TRANSFORM QVR_QCCPP_NAMES PREPEND "${QVR_QCCPP_DIR}/")
+	if (NOT EXISTS "${QVR_QCCPP_DIR}/qc_image.cpp")
+		message(FATAL_ERROR "QVR_QC_CPP: no ${QVR_QCCPP_DIR}/qc_image.cpp (the built-in progs image: build the PC engine first)")
+	endif()
+	list(APPEND QVR_QCCPP_NAMES "${QVR_QCCPP_DIR}/qc_image.cpp") # (the built-in progs image: vr_qc_builtin_progs)
 	target_sources(ironwail PRIVATE ${QVR_QCCPP_NAMES})
 	target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/qccpp")
 	set_source_files_properties(${QVR_QCCPP_NAMES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
