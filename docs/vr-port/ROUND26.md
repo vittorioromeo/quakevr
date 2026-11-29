@@ -7951,6 +7951,37 @@ His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 1, 2, 3, 
   to its reach when the gun is already open (its break open skipped): not looked into (budget), not from these changes as far
   as seen. reloadstudio_match_test 10/0. Strips in motion: scratch/reloadfix7_sng.png, scratch/reloadfix7_gl.png (his review).
 - **Debug**: posetrace fprl_trace4 adds the stance (raw, share, leave); the return test prints the ending's frames.
+## Flat-screen feet on the floor (branch agent/flatfeet, 2026-11-29)
+
+His feedback (2026-11-29): "in flatscreen mode it seems like the players' feet penetrate the floor a little bit, this is
+noticeable in splitscreen."
+
+- **Cause:** a body's floor is its head less its eye height (`solveTorso`: `s.head.z - s.headHeight * m2u`). A flat-screen
+  head stands at Quake's view height over its box's feet (22 + 24 = 46 units), but its eye height is `vr_flat_body_height`
+  (1.55 m), which at `vr_world_scale` 1.2 is 48.8 units: the floor, and every foot on it, 2.8 units under the box's floor.
+  The same for your own body, each seat's copy of another seat's and a network player's copy (his sent head and height).
+  Your own body's floor also rode the view's bob and a step's easing (`flatplay::bodyRide`: the whole body moves with the
+  drawn view), the feet with it.
+- **Fix (vr_avatar.cpp `solveTorso`, `legFit`; vr_avatar_legs.cpp; `Body::footFloorZ`):** a flat-screen body (yours with
+  `-flatscreenmode`, or another player's whose avatar says flat) has its floor raised to its box's by
+  `standingHeight * m2u - 46` (clamped to 24), its legs fitted that much shorter (`legFit`: about 12% at the defaults; the
+  trunk, arms, head and held weapons where they were), and its feet's targets on its box's floor (`footFloorZ`, the
+  origin less 24) rather than on the floor that rides the view. Headset bodies: unchanged (`footFloorZ = floorZ`, no lift).
+  `vr_body_leg_fit 0`: the raised floor reads as a 2.8-unit crouch instead.
+- **Gaps (lower foot over the floor traced under it, units; seat 1 / seat 2 own bodies, then each seat's copy of the other):**
+  standing -2.59 / -2.61 before, 0.27 / 0.26 after; crouched -2.82 / -2.87 before, -0.03 after; walking (seat 1 walking)
+  own -3.96 .. 2.77 and copy -2.85 .. -0.66 before, own -0.03 .. 5.26 and copy -0.03 .. 2.28 after (a foot in the air is
+  the walk). The 0.27 standing is the legs not quite reaching the floor (straight). Up vrtesthall's stairs: own -8.19 ..
+  9.13 before, -4.85 .. 10.75 after (a foot over the next step: the feet stand on the box's floor, not each step: no per-foot
+  ground placement yet); copy -2.85 .. 14.52 before, -0.03 .. 17.48 after. Up the 22 degree ramp: own -4.20 .. 8.38 before,
+  -0.03 .. 9.75 after; copy -2.85 .. 2.70 before, -0.03 .. 5.52 after.
+- **Tools:** `vr_feet_floor` (Debug > Network: "Splitscreen: Feet on the Floor"): this seat's own lowest foot vertex (the posed
+  mesh, skinned as drawn) and every other body's soles over the floor under them. `VR_FlatFeetSeatDrawn` (gl_screen.c's seat
+  pass) samples each seat right after its view is drawn (the bodies are posed for that view).
+- **Test:** `vr_flat_feet_test` (Misc/quakevr/flat_feet_test.sh; Debug "Splitscreen: Feet Test"): coop on vrtesthall,
+  flatscreen, seat 2 joined by a mock pad; standing, crouched (within 0.5), walking (none sunk past 0.5), stairs and ramp
+  (INFO). 14/0 after; 2/12 on the old code. Screenshots: `scratch/flatfeet_split.png` (standing, crouched; both tiles).
+- **Open:** stairs: a foot over a higher step sinks into it for a moment (a per-foot floor trace would fix it; not done).
 
 ## embedbay: a stuck gun let go of as it fires finishes its animation; the quicksave's nailgun whose dagger bayonet vanished (branch agent/embedbay, 2026-11-29)
 
@@ -8062,3 +8093,54 @@ callbacks, spawnflags, random, world, saves); 3 rules (no allocation, Zancle, GL
 pitfalls from qc2cpp..qcprep; 5 a checklist; 6 the TODO list of final API names (marked <...> in the table) for the
 qcconv workers to fill in. Facts are from QC_TO_CPP.md and the sections above; the idiom table's target column is a
 proposal until the conversion's API lands.
+
+## questspikes2: the Quest up close and in gore bursts: models' parallax off, burst budgets for gibs' bodies and blood, 0.6x particles (branch agent/questspikes2, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129e.md` item 4, then 2026-11-29 via the coordinator): "Ensure that looking at an
+enemy or model up close does not tank the framerate, figure out why it happens and prevent it"; "Try reducing the amount of
+particles and small gibs on the Quest standalone preset, maybe 0.6x the usual". C++ only (QuakeC frozen for the conversion).
+- **Method**: Quest 3, release APKs of this branch, test progs, unworn, `-unattended`, his settings (read), no prox_close.
+  questspikes' scenes on e1m1 (fixed seeds; crowd blast, point-blank super shotgun, close blows) as A (old: every new knob
+  off) / B (new) per freshly loaded map (ab1: 2 rounds ABBA; ab2: 1 round AB), then a close-up GPU section in the same
+  launch: dynres off, render scale 0.55, two grunts spawned 48 and 60 units ahead, each variant 3 s between perf marks,
+  ABCD DCBA. Scripts (not committed): worktree `scratch/qs2/` (qs2_mkab.py, qs2_gcols.py, qs2_hitchscenes.py: hitch rows
+  matched to the perf CSV's frames by period, so each scene's top scopes).
+- **Up close (the GPU)**: the grunts' shading is the cost: two grunts at arm's length, 0.55: 12.7 ms with them, 6.2 with
+  every model shaded by the depth-only program (`vr_debug_alias_lrz 4`), 6.9 with them hidden; wounds off -1.4 ms; their
+  dynamic lights flat (`vr_gl_alias_flat` 2, a probe, removed) or at their vertices (`vr_gl_alias_vlight` 1): no gain;
+  `r_dynamic 0` -1.4. Their skins' **parallax** (`vr_parallax_models` 0.25, `vr_parallax_authored` 1.5: not in Low's rows,
+  so on in Standalone though the world's is off) was the largest part: base / parallax off 17.75 / 13.91 ms (g3) and
+  13.83 / 13.10 (g4; the headset's pose and heat move the base between launches); with the plain form forced on top
+  (`vr_gl_alias_plain 2`, a probe that drops glows and morphs: not shippable) 12.16. **Change**: Standalone rows
+  `vr_parallax_models 0`, `vr_parallax_authored 0` (all three levels). Your own models had theirs off already (vr_rig_plain).
+  Left: ~6 ms of shading for two grunts filling the view (the full shader's normal-map path; a monster plain form that
+  keeps glows is the next lever).
+- **Bursts (CPU)**: hitch scopes added (`box3d destroy body / new ragdoll / new prop / new actor / new corpse / new body /
+  prebuild hulls / keep hulls`). In the A blocks the crowd blast's worst frames: wounds splashes 14.3 ms, wounds paint 10.5,
+  vr particles 9.3, box3d new prop 3.9, box3d step 4.6-6.0. **Changes**: `vr_wounds_splash_budget` (1 ms; Debug > Profiling
+  and Memory "Blood Splash Budget"): splashFrame stops after its budget, the splashes not reached keep their turn (until put
+  off up to 0.5 s); `vr_wounds_budget_wait` 0.04 -> 0.15 s (a burst's wound events over ~11 frames, not 3);
+  `vr_box3d_new_props_ms` (2 ms; "New Physics Bodies Budget"): a frame's new prop bodies (and ragdolls) stop once their
+  creation took 2 ms, the rest made the next frames (`vr_physics_steptime` counts them). B blocks: splashes max 3.2 ms,
+  paint 3.3, vr particles gone from the hitch tops.
+- **0.6x (his call)**: Standalone rows `vr_particle_mult 0.6`, `vr_smallgibs_max` 32/24/16 -> 19/14/10. The small gibs
+  torn out per hit are QuakeC's (per-monster counts): 0.6x of those needs a QC multiplier after the conversion.
+- **Measured** (A old / B new, medians over each setting's blocks):
+
+| launch | scene | late | busy over budget | busy p99 ms | GPU med ms |
+|---|---|---|---|---|---|
+| ab1 | crowd blast | 7.8% / 6.0% | 17.6% / 13.3% | 33.7 / 30.9 | 9.8 / 11.3 |
+| ab1 | point-blank ssg | 1.2% / 8.0% | 1.5% / 7.0% | 14.6 / 18.6 | 12.7 / 16.5 |
+| ab1 | close blows | 15.4% / 58.3% | 33.9% / 42.8% | 23.4 / 19.2 | 17.3 / 20.1 |
+| ab2 | crowd blast | 8.3% / 8.8% | 13.3% / 13.5% | 59.6 / 30.1 | 11.1 / 9.7 |
+| ab2 | point-blank ssg | 3.1% / 2.4% | 1.7% / 6.8% | 14.8 / 16.4 | 15.4 / 11.8 |
+| ab2 | close blows | 25.5% / 26.4% | 23.0% / 26.8% | 21.6 / 17.5 | 18.1 / 17.4 |
+
+  The busy p99 (the spikes) drops in the burst scenes in both launches; late % follows the headset's GPU, which swings
+  3-4 ms between blocks of the same scene (the B blocks of ab1 ran in the middle, warmest): no late-% claim from these. The
+  close-up GPU numbers above are the cleaner read. hip1m1 baseline not re-run (budget).
+- **Not done**: Box3D's step itself (4-6 ms in bursts: cheaper gib shapes or fewer substeps in Standalone); a monster plain
+  form; the QuakeC burst frames (after the conversion); `vr_ragdoll_per_frame` 2 was in B (not made a default).
+- Files: vr_box3d_props.cpp, vr_box3d_internal.hpp, vr_box3d_diag_perf.cpp, vr_wounds.cpp, vr_wounds_internal.hpp,
+  vr_wounds_net.cpp, vr_cvars.inc, vr_gfxpresets.cpp, vr_menu_debug.inc, vr_menu_rows.inc; scenario quest_gore_close.
+  Tests: questcrash_preset_test 23/0; the gore scenes on the PC (no errors, nothing put off at PC speed).

@@ -850,6 +850,7 @@ struct World
     za::Vector<int> roomWanted, roomRefused;
     // The corpses waiting for their ragdoll (vr_ragdoll_per_frame: the most made a frame), oldest death first.
     za::Vector<int> ragdollQueue;
+    int newPropsHeld = 0; // (questspikes2) new prop bodies put off to a later frame by vr_box3d_new_props_ms (vr_box3d_info)
     // (ropes9) The climbing poles' bodies (syncPoles): a kinematic capsule each, the props' and corpses' only (as the
     // world's), from its top `a` to its bottom; made again when it changes length or turns, else moved to it.
     struct PoleBody
