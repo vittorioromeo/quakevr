@@ -7301,3 +7301,24 @@ were knocked down into active ragdolls, killed, partly gibbed (the body in piece
 whole. Watched in both seats for the rest of 18 s: no plate drawn that the server had dropped, none off a ragdoll's bones
 (`seat_sync_test.sh quest armblast` 4/0). Still not tried: a real blade blow's dismembering cut, armoured beasts, the AD
 and armed knights' kinds, a network client, think spread and far-away LOD states, a save and load before the kill.
+## flatfix5: chest holster bob sliders; held props dragged between hands in the TAB menu (branch agent/flatfix5, 2026-11-29)
+
+His words 2026-11-29 (kit `scratch/fb1127n/words_1129b.md`) items 1 and 2.
+- **Chest holsters (1)**: they hold still in the world while the drawn body and hands ride the view's bob
+  (`flatplay::bodyRide`), so on the screen they bobbed 5.4 units up and down (measured: `holsterbob: chestcam`). New
+  `vr_flat_chest_bob_h` / `_v` (default 1 each: as before), Tunables > Flatscreen > Looks "Chest Holster Bob
+  Horizontal / Vertical", next to the hip pair. Same mechanism as flatfix4, shared: `body::drawnGearRide(s, GearBob)`
+  (Belt: the hip pair's sliders, Chest: the chest pair's) and `body::drawnHolsterRide(s, holster)` (hips: belt, chest:
+  chest, shoulders: none), used by the holsters' draw loop (vr_view.cpp). Drawn only; where the hands find them is
+  unchanged. No legs' move to scale (the hips' `flatLegMove` is the thighs'). Defaults kept at 1 (today's look): he tunes.
+- **Why prop drag was off (2)**: `draggable` (vr_flatholster.cpp) still refused a hand carrying a thing ("DROP or SWAP
+  it"), written before SWAP passed carried things (flatmenu4, `vr_flat_swap_things`). Now a carried prop is draggable
+  whenever SWAP would pass it (`swapOk`: things on, not one thing in both hands); `dropValid` already lit only the other
+  hand for it (holsters greyed, the pouch only for a grenade); the drop runs the same `flatplay::swapHands` as a hand to
+  hand weapon drag. A drop while a swap's drawing is still running is no second swap (flatswap::press), as with the key.
+- **Debug**: Print Holster Leg Bob (`vr_flat_holster_bob_report`) also prints `holsterbob: chestcam` (the right chest
+  holster off the drawn eye).
+- **Tests**: `flatholsterbob_test.sh` 24/0 (new: the chest pair set like the hip pair in each walk; chestcam's ranges:
+  0 0 still up/down and across, 0.56 forward from vr_flat_bob_fwd; nofwd 0.000 each way; 0 1 / 1 1: 5.4 up and down).
+  `flatholster_test` 76/0 (the static check: a carried prop picked up, the other hand lit, holsters greyed, not with one
+  thing in both hands; live: the health box after SWAP dragged back onto the other hand). menu_paths.txt regenerated.
