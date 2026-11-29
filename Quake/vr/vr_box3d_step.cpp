@@ -304,6 +304,58 @@ float pointAlign(Slot& s, edict_t* ent, float dt)
     return share;
 }
 
+// questspikes3 (his "the framerate dips when gore/particles are created"): past vr_box3d_gibs_awake_max gore and
+// debris props awake (Standalone), the slowest of them (under vr_box3d_gibs_awake_speed: lying, sliding, rolling, not
+// flying) settle: damped hard and asleep under that speed (Box3D's sleep after half a second under it, its island
+// with it: a gib against a moving ragdoll stays awake with it). A burst's tail of 100-200 bodies awake was 1-1.4 ms of
+// the Quest's step a frame for ~3 s (questspikes2's crowd blast).
+namespace
+{
+struct GibSpeed
+{
+    float speed;
+    int num;
+};
+} // namespace
+
+void capAwakeGibs()
+{
+    const int most = static_cast<int>(vr_box3d_gibs_awake_max.value);
+    if(most <= 0 && !stepTiming) // (counted for vr_physics_steptime either way)
+    {
+        return;
+    }
+    constexpr int listMost = 512;
+    za::Array<GibSpeed, listMost> list;
+    int n = 0;
+    for(int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts && n < listMost;
+        num = nextActiveSlot(num))
+    {
+        const Slot& s = world->slots[num];
+        if(s.kind != Kind::Prop || !s.gib || B3_IS_NULL(s.body) || !b3Body_IsAwake(s.body))
+        {
+            continue;
+        }
+        list[static_cast<za::SizeT>(n++)] = GibSpeed{b3Length(b3Body_GetLinearVelocity(s.body)), num};
+    }
+    world->gibsAwake = n;
+    world->gibsAwakeMost = za::max(world->gibsAwakeMost, n);
+    if(most <= 0 || n <= most)
+    {
+        return;
+    }
+    za::quickSort(list.begin(), list.begin() + n, [](const GibSpeed& a, const GibSpeed& b) { return a.speed < b.speed; });
+    const float limit = za::max(vr_box3d_gibs_awake_speed.value, 0.f);
+    for(int i = 0; i < n - most && list[static_cast<za::SizeT>(i)].speed < limit; i++)
+    {
+        const b3BodyId body = world->slots[list[static_cast<za::SizeT>(i)].num].body;
+        b3Body_SetSleepThreshold(body, limit);
+        b3Body_SetLinearDamping(body, 2.f);
+        b3Body_SetAngularDamping(body, 4.f);
+        world->gibsSettled++;
+    }
+}
+
 // Before the step, for each awake prop: the hit box along its flight, then the water (the old solver's waterStep,
 // once a frame: the lift by how deep it is, the drag, floating flat, the bob).
 void beforeStep(float dt)
@@ -358,7 +410,10 @@ void beforeStep(float dt)
         // Fast (a throw: more than a third of its thickness a step), its continuous collision takes in the other props
         // too: Box3D's is only against the world and kinematic bodies otherwise, and a box thrown at 15 m/s crosses a
         // stacked box in a step. (A fifth before: most of a toppling pile's boxes were bullets, a third of its step.)
-        const bool fast = glm::length(vel) / world->m2u * dt > 0.35f * b3Body_GetMinExtent(s.body);
+        // (Gore and debris never with Standalone's vr_box3d_gib_bullets 0: one through another is not seen, and a burst's
+        // dozens of fast gibs were the step's bullets; the world and kinematic bodies still stop them.)
+        const bool fast = (!s.gib || vr_box3d_gib_bullets.value != 0.f) &&
+                          glm::length(vel) / world->m2u * dt > 0.35f * b3Body_GetMinExtent(s.body);
         if(fast != s.bullet)
         {
             b3Body_SetBullet(s.body, fast);
@@ -1757,6 +1812,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
     {
         QVR_PROFILE("box3d water and hits");
         QVR_TRACY_CALL("box3d before step", beforeStep(dt));
+        QVR_TRACY_CALL("box3d cap awake gibs", capAwakeGibs());
         QVR_TRACY_CALL("box3d ragdolls in liquids", ragdollsInLiquids(dt));
         QVR_TRACY_CALL("box3d before standing", beforeStanding());
         QVR_TRACY_CALL("box3d shove bumped", shoveBumped(dt));

@@ -308,6 +308,16 @@ QVR_CVAR(vr_log_flush_frames, "0", CVAR_NONE)       // the console log (-condebu
 // other, so they stack and pile).
 QVR_CVAR(vr_box3d_threads, "1", CVAR_ARCHIVE)        // Box3D's step shared between the game's thread pool and the main thread (vr_box3d.cpp stepWorkers); 0: the main thread alone (ROUND21.md, "Physics threads benchmarked": 25-70% less step time from 150 awake bodies)
 QVR_CVAR(vr_box3d_new_props_ms, "2", CVAR_NONE)      // a burst's new prop bodies (gibs, debris) made while the frame's entity sync has taken less than this many ms (the first always), the rest the next frames (Quake moves them meanwhile); 0 all at once, as before (questspikes2: up to 8 ms of the Quest's frame)
+// questspikes3 (his "the framerate dips when gore/particles are created"): gore and debris props (vr_box3d_hands.cpp
+// isGibProp: small gibs, Quake's gibs and heads, cut limbs, explosion chunks) in a burst. vr_box3d_gib_bullets 0: never
+// bullets (continuous collision against the other props when fast; the world still stops them) (Standalone 0);
+// vr_box3d_gib_sleep (m/s, 0 Box3D's own): asleep under this speed (Standalone 0.3); vr_box3d_gibs_awake_max (0 off):
+// past this many awake, the slowest under vr_box3d_gibs_awake_speed (m/s) settle: damped, asleep under it (Standalone
+// 32 24 20). vr_physics_steptime prints the most awake and the settled.
+QVR_CVAR(vr_box3d_gib_bullets, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_box3d_gib_sleep, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_box3d_gibs_awake_max, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_box3d_gibs_awake_speed, "1", CVAR_NONE)
 QVR_CVAR(vr_box3d_threads_bodies, "300", CVAR_ARCHIVE) // with it: only while at least this many bodies are awake (fewer: the main thread alone, which is faster then; 0: always; 2026-10-20 whole-frame benches: 150 cost play_gore_fight 0.08 ms and its p99 spikes, 300 the fastest in props_500/ragdolls_32, gore_blast within the noise; ROUND22.md, "play_gore_fight's cost")
 QVR_CVAR(vr_box3d_workers, "4", CVAR_ARCHIVE)        // with it: at most this many threads step Box3D, the main thread one of them (0: as many as the pool has, up to 32; measured: 4 as fast as 8 up to ~500 awake, leaving cores to the render thread)
 QVR_CVAR(vr_box3d_mesh_ghosts, "1", CVAR_NONE)     // 1: Box3D's ghost collision handling on the world mesh (upstream's since #212); 0 off: ragdoll climbs held ledges' lips better, but a crawling ogre jittered on the floor (ROUND25.md "box3dup"). Debug menu

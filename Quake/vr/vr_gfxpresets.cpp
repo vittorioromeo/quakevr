@@ -207,6 +207,11 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_decal_bucket_max,            {"48",     "32",     "32"}},
     {&vr_ragdoll_max,                 {"4",      "3",      "3"}},
     {&vr_smallgibs_max,               {"19",     "14",     "10"}},     // (0.6x, his call above)
+    // questspikes3: a burst's gore and debris bodies cheaper in Box3D's step: never bullets, asleep sooner, the slowest
+    // past a cap settled (vr_box3d_step.cpp capAwakeGibs; ROUND26 "questspikes3": the crowd blast measured)
+    {&vr_box3d_gib_bullets,           {"0",      "0",      "0"}},
+    {&vr_box3d_gib_sleep,             {"0.3",    "0.3",    "0.3"}},
+    {&vr_box3d_gibs_awake_max,        {"32",     "24",     "20"}},
     {&vr_limbs_max,                   {"12",     "8",      "8"}},
     // qtune: gibs, heads and limbs settled 5 s after a fight past this many: the farthest from you go (none within 160)
     {&vr_gore_trim_max,               {"24",     "20",     "16"}},
