@@ -1980,9 +1980,12 @@ static void SCR_SetUpToDrawConsole (void)
 		scr_con_current = scr_conlines;
 	}
 	else if (key_dest == key_console || M_WantsConsole (NULL))
-		scr_conlines = glheight/2; //half screen //johnfitz -- glheight instead of vid.height
+		scr_conlines = glheight * Con_HeightFraction (); // QVR (consolemod): con_height (was half the screen)
 	else
 		scr_conlines = 0; //none visible
+
+	if (Con_Resizing ()) // QVR (consolemod): its bottom edge dragged: there at once
+		scr_con_current = scr_conlines;
 
 	timescale = (host_timescale.value > 0) ? host_timescale.value : 1; //johnfitz -- timescale
 	conspeed = (scr_conspeed.value > 0 && !cls.timedemo) ? scr_conspeed.value : 1e6f;
