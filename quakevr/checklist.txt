@@ -68,6 +68,8 @@ Flat-screen or VR: every armed kind with a two-handed gun puts its off hand on t
 Flat-screen or VR: in the Rig Studio's Grips tab, with a death guard holding a shotgun, Second Grip with Every Weapon checked: the Place and Angles sliders now move its off hand on the pump (and the crossbow knight's the same). {test:adrigs_twohand}
 Flat-screen: splitscreen, player 2's Start opens the game's own menu in player 2's tile, driven by player 2's pad; Options > VR Settings > Player Appearance changes player 2 only; Display/Sound/Mouse rows greyed; Quit asks to leave the seat; player 1's Escape does nothing meanwhile {test:split_coop}
 Flat-screen: splitscreen, VR Settings > Colours > Player Effects Hue from player 2's menu: player 2's visor glow, laser crosshair, weapon screens and sights take it, player 1's keep his (and after a restart) {test:split_coop}
+Flat-screen or VR: on the crush hall, watch the six grunts: a door block coming down on a corpse's hand cuts that hand off, one on its head beheads it, a slab on the whole body gibs it; a slab coming down beside a body and a lift carrying one up leave them whole; two slabs closing on a hand cut it. {test:doorcrush}
+Flat-screen or VR: in a real level, kill a monster in a doorway or on a lift and let the door close (or the lift reach the ceiling) on it: only the limb caught comes off, a body caught across its middle gibs, a body merely pushed along by a door is left whole. Gore > Limb Gore > Crushed by Doors off restores the old pushing. {test:doorcrush}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
