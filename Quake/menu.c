@@ -3465,6 +3465,12 @@ qboolean M_Options_Enabled (int index)
 		return false;
 	if (index == OPT_ALPHAMODE && map_checks.value)
 		return false;
+	// QVR: optfix: the status bar's rows do nothing while flatscreen play's visor is the HUD, the centre prints' box
+	// nothing while the visor's popup panel shows them
+	if ((index == OPT_HUDSTYLE || index == OPT_SBALPHA || index == OPT_HUDLEVEL) && VR_VisorOn ())
+		return false;
+	if (index == OPT_CENTERPRINTBG && VR_VisorOn () && Cvar_VariableValue ("vr_flat_visor_centerprint"))
+		return false;
 	if (M_Options_IsGyroId (index))
 	{
 		if (!IN_HasGyro ())
