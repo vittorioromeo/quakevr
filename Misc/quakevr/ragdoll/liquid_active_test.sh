@@ -82,6 +82,9 @@ for c in $CASES; do
             ! echo "$out" | grep -q "rror\|CRASH" && echo "drownkd: PASS" || echo "drownkd: FAIL" ;;
     land)     run "sv_random_seed ${SEED:-7};map vrfiringrange;$PRE;vr_test_spawn 0;vr_test_spawn_dist 110;impulse 241;wait40;vr_test_kill 1;wait600;toggleconsole;quit" | $PY "$SUM" "grunt land" ;;
     cost)
+        # (numbers only, no check: an exclusive timing run waits for every game on the machine; with QVR_TEST_TIMINGS=1
+        # only, as TESTING.md says, so the suite's lanes don't stand still behind it: suitespeed, 2026-11-30)
+        [ "${QVR_TEST_TIMINGS:-0}" = 1 ] || { echo "cost: skipped (timings: QVR_TEST_TIMINGS=1)"; continue; }
         for a in 1 0; do
             S="sv_random_seed ${SEED:-7};map vrtesthall;$PRE;vr_ragdoll_active_liquids $a;noclip;setpos 180 -256 200 0 0 0;wait5;vr_test_spawn 0"
             S="$S;vr_test_spawn_dist 130;impulse 241;wait2;vr_test_spawn_dist 170;impulse 241;wait2;vr_test_spawn_dist 210;impulse 241;wait2;vr_test_spawn_dist 250;impulse 241;wait150"
