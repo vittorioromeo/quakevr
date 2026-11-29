@@ -114,6 +114,8 @@ def baseline(agent, out, name, args, mode, timeout=2400):
     res = os.path.join(out, "results", f"{name}_{mode}")
     os.makedirs(res, exist_ok=True)
     env = dict(os.environ, QVR_QC_CPP_RUN=str(mode))
+    if str(mode) == "0":  # (the interpreter needs progs.dat's statements: the built-in image has none since qcconv3)
+        env["QVR_QC_BUILTIN_PROGS"] = "0"
     code, secs = call([sys.executable, BASELINE, agent, "--out", res, "--jobs", "2"] + args,
                       os.path.join(res, "run.log"), timeout, env)
     say(f"{name} mode {mode}: exit {code} ({secs / 60:.1f} min; {res}/results.tsv)")
