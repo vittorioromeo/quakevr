@@ -62,6 +62,24 @@ void toggle(int item); // press(item, Passed): a tick, or an untick
 // The item's text as in the file, its tag left out ("" : no such item).
 [[nodiscard]] const char* text(int item);
 
+// Tags (ROUND26.md, "cltags"): an item's "{tags:a,b}" before its {test:} (not part of its text, its key or what is
+// drawn); the tags are the file's "# Tags: a b c" line's, in that order (the menu's chips), then any other an item
+// names. Each tag's open and total items (every item, the filter aside).
+[[nodiscard]] const char* tags(int item); // as written ("" none)
+[[nodiscard]] int tagCount();
+[[nodiscard]] const char* tagName(int tag);
+[[nodiscard]] bool hasTag(int item, int tag);
+[[nodiscard]] int tagOpen(int tag);
+[[nodiscard]] int tagTotal(int tag);
+// The menu's tag filter: the tags picked (none: every item shown); an item shown if it has any of them, the sections'
+// counts (sectionOpen, sectionTotal) those of the items shown. Kept by name in quakevr/checklist_sections.txt (a
+// "tags a,b" line), as the folds.
+[[nodiscard]] bool tagPicked(int tag);
+void setTagPicked(int tag, bool on); // (saved at once; -1: every tag, off: the filter cleared)
+[[nodiscard]] bool filterActive();
+[[nodiscard]] bool passesFilter(int item);
+[[nodiscard]] int filteredCount(); // the items the filter shows
+
 // Undo, this session: each press made (press, toggle) is kept, the last `undoDepth`; undo() puts the last one back as
 // it was (saved at once) and returns that item (-1: nothing to undo; -2: the item is no longer on the list).
 inline constexpr int undoDepth = 64;
@@ -75,9 +93,9 @@ int undo();
 [[nodiscard]] const char* line(int item, int l);
 
 // vr_checklist [reload | tick <n> | pass <n> | fail <n> | test <n> | undo | collapse <s|all> | expand <s|all> |
-// folds_default]: the list (CLSUM/CLSEC/CLITEM lines, for tests), read again, item n ticked or unticked, passed or
-// failed (again: untested), its scenario run, the last press undone (CLUNDO: the item, the undos left), section s folded
-// or unfolded, or every section's fold back to its default.
+// folds_default | tags <a,b|none>]: the list (CLSUM/CLFILTER/CLTAG/CLSEC/CLITEM lines, for tests), read again, item n
+// ticked or unticked, passed or failed (again: untested), its scenario run, the last press undone (CLUNDO: the item, the
+// undos left), section s folded or unfolded, every section's fold back to its default, or the tag filter set.
 void command_f();
 
 // The item the menu's cursor is on (or picked): kept for a voice note's context (vr_notectx.cpp). lastHovered: its text

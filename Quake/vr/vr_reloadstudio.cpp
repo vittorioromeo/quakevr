@@ -894,16 +894,19 @@ void drawWindow()
         {
             ImGui::SetTooltip("This gun's default keys, as shipped (Save to keep them)");
         }
-        ImGui::SeparatorText("Camera");
-        cameraRows();
-        ImGui::SeparatorText("Timeline");
-        transportRows();
-        ImGui::SeparatorText("Reload");
-        reloadRows();
-        ImGui::SeparatorText("Keys");
-        keyListRows();
-        ImGui::SeparatorText("Key");
-        keyRows();
+        // Each section in its own ID scope (rsdual: the Timeline's Speed and the Reload's Speed had one ID, ImGui's
+        // "conflicting ID!" error; vr_imgui_idcheck finds any such clash).
+        const auto section = [](const char* name, void (*rows)()) {
+            ImGui::SeparatorText(name);
+            ImGui::PushID(name);
+            rows();
+            ImGui::PopID();
+        };
+        section("Camera", cameraRows);
+        section("Timeline", transportRows);
+        section("Reload", reloadRows);
+        section("Keys", keyListRows);
+        section("Key", keyRows);
     }
     ImGui::End();
 }

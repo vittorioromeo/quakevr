@@ -188,6 +188,7 @@ struct Ent
     bool haveDrawn[2]{false, false};
     // drawnHandFromHead: each drawn hand less its head's middle (model space), the frame it was drawn in (-1 none)
     glm::vec3 handHead[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 headAt{0.f}; // (its head's middle then: drawnHead)
     int handHeadFrame{-1};
     glm::vec3 relW[2][2]{{glm::vec3{0.f}, glm::vec3{0.f}}, {glm::vec3{0.f}, glm::vec3{0.f}}};
     int relN[2]{0, 0};
@@ -2718,6 +2719,7 @@ void solveCore(SolveJob& j)
         {
             st->handHead[s] = rigpose::apply(arms[s].H, m->side[s].grip.pos) - head; // (the hand's middle, pose 0 -> now)
         }
+        st->headAt = head;
         st->handHeadFrame = frameNow;
     }
     j.C = C;
@@ -2995,6 +2997,7 @@ bool lodReuse(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig,
         {
             st->handHead[s] = rigpose::apply(out.handM[s], m->side[s].grip.pos) - head;
         }
+        st->headAt = head;
         st->handHeadFrame = host_framecount;
     }
     state.reusedN++;
@@ -3012,6 +3015,17 @@ bool drawnHandFromHead(int num, int side, glm::vec3& out, int& frame)
     }
     out = st->handHead[side];
     frame = st->handHeadFrame;
+    return true;
+}
+
+bool drawnHead(int num, glm::vec3& out)
+{
+    const Ent* st = num > 0 ? entOf(num, false) : nullptr;
+    if(!st || st->handHeadFrame < 0)
+    {
+        return false;
+    }
+    out = st->headAt;
     return true;
 }
 

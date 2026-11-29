@@ -43,6 +43,16 @@ struct Tweak
 
 // The tweak of `kind`'s set (clamped indices); loaded from the file at first use.
 [[nodiscard]] Tweak& at(int kind, int set);
+// The melee set (his words 2026-11-30, route 3; while its right hand holds a melee weapon): until it is its own
+// (setMeleeOwn, the studio's first edit of it; a `<kind> single_melee` line) a copy of the ranged set kept current.
+[[nodiscard]] Tweak& meleeAt(int kind, int set);
+[[nodiscard]] bool meleeOwn(int kind, int set);
+void setMeleeOwn(int kind, int set, bool own);
+// The set a humanoid of `kind` shielding uses (`melee`: holding a melee weapon).
+[[nodiscard]] const Tweak& used(int kind, int set, bool melee);
+// The native pose (vr_builtins_agpose.inc) around QC's VR_AGP_Shield: the humanoid holds a melee weapon (dazzletweak then
+// answers from its melee set). QuakeC's own pose (vr_agpose_native 0) leaves it off: the ranged set.
+void setMeleeHint(bool melee);
 void touched(); // an edit made (the unsaved mark)
 [[nodiscard]] int revision();
 [[nodiscard]] int savedRevision();

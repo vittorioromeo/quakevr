@@ -8430,3 +8430,147 @@ Follows questspikes5 (worn plates without undersides, `vr_agarmor_worn_faces` 1 
 - **Open:** temps reused for unrelated values share a C++ local (web splitting); FTEQCC's logic-op `&&`/`||` form;
   builtins still through OFS_PARM*; `int` for flags not proven anywhere yet; the statement numbers in calls only serve
   PR_RunError's trace. Speed not measured (Release, low-impact runs).
+## rsdual: no two-handed grab through a flat dual reload; the Reload Studio's ImGui ID clash and a sweep of every ImGui tool (branch agent/rsdual, 2026-11-30)
+
+His words 2026-11-30 (kit `scratch/fb1127n/words_1130a.md`) items 2 and 4.
+- **Dual reload, the 2H grab (4)**: cause: the client never knew a dual reload's plan was on; it saw only the holster trips'
+  bits. Between them one hand is free, so flat play treated the gun left in the other hand as an ordinary one-handed long gun:
+  the stance came on as soon as the first put trip ended (vr_flatsight.cpp twoHandGun: a free hand, and a procedural reload's
+  hand counts as free), stayed on through each reload, and in the pauses (step 3, and step 6 just before the last draw) the
+  stance's look put the free hand fully on the gun's hotspot (look 1.00, stance 1.00; 347 of the plan's ~380 frames for two
+  shotguns); then the hand let go to draw the holstered gun. Fix: the server adds `FLATRELOAD_DUALPLAN` (1 << 15,
+  vr_protocol.hpp) to STAT_QVR_FLATRELOAD while the player's `.vr_fdrl_step` is not 0 (vr_server.cpp VR_CalcStats, new field
+  vr_fdrl_step in vr_fields.inc; QC unchanged), from the first trip to the last draw or the interruption. The client's
+  `flatreload::dualPlan()` then keeps both guns one-handed: no stance or look (twoHandGun), no grip pin (gripWanted, the
+  procedural reload's return to the pinned grip), no vr_twohand hold (twohand flatLetsGo). Over MP the bit is a normal stat.
+- **Check**: `vr_flat_reload_debug 1` prints `flat dual reload: client: plan on`, the first frame of the plan with a hand on a
+  two-handed grip (look, pin, stance or hold, any share above 0), and the count at `plan off`. dualreload_check.py adds
+  "<case> one-handed" for every case that sees the plan (and requires the bit for the whole-plan cases).
+- **ImGui IDs (2)**: the Reload Studio's Timeline "Speed" and Reload "Speed" had one ID; each of its sections (Camera,
+  Timeline, Reload, Keys, Key) now has its own ID scope. `vr_imgui_idcheck 2` (new; Debug > Tools > ImGui ID Check: Every
+  Header Open) also opens every closed header and tree node (the window's state storage), so what is under them is checked.
+  Swept with it: the Reload, Dazzle, Weapon and Armour studios, the Arena Wave Editor, the Rig Studio (Outliner, Properties,
+  Timeline, Tools, Sequence, Pose Studio Data, Help, Preferences, Range of Motion): the Reload Studio's Speed was the only
+  clash. Not reached: tabs not selected by default (the Rig Studio's Grips: its labels read, no clash) and rows only some keys
+  or tools show. The Pose Studio is a menu page, not ImGui.
+- **Tests**: `Misc/quakevr/dualreload_test.sh` (dualreload_check.py) 32 cases plus 30 one-handed checks, 0 failed (before
+  the fix: 347 frames on a grip in m_sg_stand); `Misc/quakevr/imgui_idsweep.sh <tree>` (new) 6/0 ("imgui_idsweep: N passed,
+  M failed"; before the fix the Reload Studio's Speed named).
+
+
+## cltags: checklist tags and the Checklist menu's tag filter (branch agent/cltags, 2026-11-30)
+
+- **What:** every checklist line carries `{tags:a,b}` just before its `{test:<id>}`; the tags are the file's
+  `# Tags: installer quest vr flatscreen enemies weapons mods multiplayer splitscreen recording` line, in that order
+  (a new tag: add it there, no rebuild; a tag an item names that the line lacks is added after them). A
+  "Flat-screen or VR:" line gets both flatscreen and vr, a Quest standalone line quest and vr, a line with no prefix vr.
+- **Menu (Debug > Checklist, C++ only):** under Collapse All / Expand All a fold row "[+] Tags: all (pick tags)";
+  picked, it shows a row per tag ("[x] quest   23 open of 23", green when picked, dim when no line has it) and Clear
+  Tags. Picking tags lists only the items with any of them (any-of); Hide Ticked and the section folds still apply; a
+  section none of whose items the filter shows is left out; the sections' header and fold-row counts are those of the
+  items shown. The row folded shows the filter ("[+] Tags: quest,mods (46)"). The filter is kept by name in
+  quakevr/checklist_sections.txt (a "tags a,b" line, beside the folds), so it survives restarts; the panel's fold is
+  this session's only.
+- **Code:** vr_checklist.cpp (`withoutTag` strips `{tags:}` and `{test:}` in either order: neither is part of the
+  item's text, its tick key or what is drawn; per-item U64 tag masks, per-tag open/total; `tags()`, `tagCount()`,
+  `tagName()`, `tagOpen()`, `tagTotal()`, `tagPicked()`, `setTagPicked()`, `passesFilter()`, `filteredCount()`);
+  vr_menu_checklist.inc (the rows); `vr_checklist tags <a,b|none>` sets the filter, and `vr_checklist` prints
+  `CLFILTER|<n> shown|` and `CLTAG|t|open|total|picked|name` lines; CLITEM gained a last field, the item's tags.
+- **Checks:** Misc/quakevr/checklist_tests_check.py: the file has a `# Tags:` line, every item line has `{tags:}` with
+  at least one tag, all from that line, just before its {test:} (`--lines` checks the tags only if present); prints
+  lines per tag. checklist_fold_check.py runs 3 and 4: CLTAG totals match the file, with the two smallest tags picked
+  the page lists exactly their items and only their sections' headers, the filter survives a restart (section totals),
+  `tags none` restores every section.
+- **Kit:** cl_ship_insert.py gives a ship's line without `{tags:}` tags from its prefix (vr,flatscreen / flatscreen /
+  quest,vr / vr) and matches already-present lines without their tags; cl_retire_ticks.py ignores `{tags:}` when
+  matching ticks; brief_rules.md's and cl_format_note.txt's line format name the tags.
+- **Tidy (eleventh pass, CHECKLIST_REORG.md):** 199 item lines to 169: 21 ticks retired, [New] sorted, 9 merged.
+- **Tests:** checklist_tests_check 124/0; checklist_fold_check 38/0.
+
+## dazzle4: the dazzle shield the same with every weapon; its IK stretch works; weapons out of its head; a melee set (branch agent/dazzle4, 2026-11-30)
+
+His words 2026-11-30: the new IK stretch doesn't let him stretch the face-covering limbs; poses that look good with ranged
+weapons look bad with melee ones. He approved route 2 (the dazzle procedural, weapon-independent) plus route 3 (a melee set)
+as a safety net. Follows "dazzlestudio3". QuakeC is frozen: everything is in the engine, in the pose writer
+(`agShieldSend`, vr_builtins_agpose.inc, called by PF_agposesend before it writes), so the engine's pose and QuakeC's
+(the studios' frozen subjects are posed by QuakeC: `agPose` leaves frozen humanoids to it) both get it.
+- **Why the stretch did nothing**: the pose held the shielding hand within its unstretched reach (the shoulders' reach
+  clamp after VR_AGP_Shield, 0.93 arm + 2.5 from the shoulder, in QC and the native port), so the client's arm IK never
+  had a goal out of reach and the IK stretch (it lengthens an arm only as far as an out-of-reach goal needs) never
+  started. Now the shield's hand is clamped at that reach times the IK stretch the message carries. The x1.5 cap (the
+  stretch byte, agpose::stretchMost) stays: no protocol change.
+- **Why the same pose differed per weapon** (measured with the new sweep, his poses): (1) the shield's hand was sent on
+  the chest's anchor (`vr_agp_wl` 1), and each client put it on the anchor as its animation frames draw it, 3 to 6 units
+  apart between weapon classes (the grunt's hand 3.2 units off where the server sent it with a shotgun, 5.9 with a
+  pistol, a sword's 4.9 from the shotgun's): now sent unanchored by the shield's share (`wl` = 1 - share); (2) the arms'
+  IK stretch is per pose class (a sword x1.2, a shotgun x1.3): while it shields the shield's own, its kind's Rifle class
+  (two weapons: Two Guns) plus the Dazzle IK Stretch, whatever it holds; (3) its elbow's pole was the shield's laid on
+  the pose keys' left pole (each class's keys their own): now the shield's (QC VR_AG_ShieldPole) replaces it by the share.
+  The head and shoulder do not move between weapons (measured), so a body-space spot is a face-relative one.
+- **Head clearance** (`agShieldClear`; `vr_agrunt_dazzle_head` 6, the grunt's units scaled by its arm, 0 off): each held
+  weapon's drawn line (held::drawnExtent, its girth added) kept that far from its head's middle (vr_am_eye), leaving out
+  2.5 units either side of its grip (the shielding hand's weapon is before its eyes on purpose): the gun hand's weapon
+  slid away (its hand with it), the shielding hand's weapon (two weapons) turned about its grip (at most 75 degrees).
+- **Melee set** (route 3): dazzle.txt `<kind> single_melee|dual_melee <field> ...`; used while its right weapon is a
+  melee one (its pose class Melee, Melee2, Pole, Saw, Two Melee). Until edited it is the ranged set (a live copy, not
+  saved); the studio edits it when the picked weapon is a melee one (the window says which set: "Editing the MELEE set"),
+  its first edit makes it its own; Follow Ranged drops it. PF_agpose sets the hint for the pose (engine's or QuakeC's),
+  dazzletweak answers from it, the writer clears it.
+- **His dazzle.txt converted** (quakevr/data/dazzle.txt, his values promoted): each set's `hand` moved so his poses draw
+  their hand exactly where they did with the weapon he tuned them on (the grunt's shotgun, the enforcer's nailgun, the
+  knights' swords, two revolvers): 0.00 units off for all eight sets (scratch/dazzle4_convert.py in the worktree). Sets he
+  had pushed out of reach (the enforcer's hand 32 units across, the duals' 13-24) now hold the hand where it was drawn
+  (the edge of its reach then): with the stretch working he can push them further.
+- **Test** `vr_dazzlestudio test sweep [zero] [shots] [kind N] [set S] [most N] [stretch X]` (vr_dazzlestudio_sweep.inc;
+  Debug > Tests): every kind, every weapon the picker lists (one weapon, fists, each pair), his poses: the shielding
+  forearm's middle and hand within 1.5 units (body space) of the kind's own weapon's (two: two revolvers), every weapon
+  clear of the drawn head (its line less its girth, from the head's middle less 0.18 of the arm's drawn length, the
+  hand's part left out), and the melee set's check (a sword's set its own and 3 up: the hand 3.00 up, the shotgun's
+  unchanged). Lines "dazzle4 ..." per weapon, "dazzle4 spread: ..." per kind and set; ends on "dazzlesweep: N passed, M
+  failed". `shots`: a screenshot of the first weapon of each pose class. New: hitreact::drawnHead / agarms::drawnHead,
+  geom::closestOnSegmentOutside.
+- **Open**: `vr_agpose_native 2` (the port's compare) skips the writer's shield work (it compares the port with QuakeC).
+  After the C++ conversion, fold agShieldSend into the shield's port (the anchor, reach and pole in VR_AGP_Shield itself).
+- **Measured** (the sweep, his poses; the shielding forearm's middle off the reference weapon's, worst weapon, units;
+  before -> after): grunt one weapon 7.40 -> 0.00, two 10.85 -> 1.33; enforcer 7.18 -> 0.08, two 6.69 -> 0.57; knight 3.49
+  -> 0.00, two 6.00 -> 2.08 (its two melee weapons: their grip offsets, the hand 2.3-2.6 off; the melee set is the way);
+  death knight 5.26 -> 2.57 (the laser cannon's: the hand 1.50), two 6.02 -> 0.96; AD death guard 4.96 -> 0.00, two
+  0.68; AD crossbow knight one 0.00, two 0.64 (before: not reached, the old sweep's cap). Kinds 0-5: 132/23, 138/14,
+  126/26, 139/13, 138/14, 132/20 (with the head check's girth then uncapped).
+- **Open: head clearance is not enough yet**: 12-23 weapons per kind still come within the drawn head (the wide melee
+  weapons in one hand, the Hunter Ogre's hammer and mace to -8; most two-weapon shields to -1 .. -6: the shielding hand's
+  weapon is turned only as far as the server's guess of its line, and the client's reach clamp and grip offsets move the
+  drawn weapon from it). The fix belongs on the client (agarms knows the drawn head and weapon) or in the shield's C++
+  port with the grip data; not done in this branch. The sweep's girth is now capped as the engine's (0.15 of the arm).
+## flatgrabhands: flat H's hands sit on what they hold; no handslot mismatch when a held knight rises (branch agent/flatgrabhands, 2026-11-30)
+
+His words (2026-11-30): "When grabbing/pulling ragdolls or large props like crates with the grab (default 'H' key) please use the
+same finger/hand posing logic as VR -- the hands should sit on the grabbed object's mesh and the fingers should adapt to the
+object. Reuse the VR code path if possible. At the moment, the hands stay in a closed grip pose and penetrate the object
+significantly." and "handslot: mismatch: off hand holds monster_knight, kind 2, its kind 1 / ... main hand ...".
+- **The hands**: flat H already ran the VR path (vr_view_hands.cpp limbDrawnHand: the hand drawn on the limb or the dragged
+  prop; heldBy/updateGrasp: the grasp solve closing each finger until it meets the mesh), but fed it the hold pose's turn: a fist
+  held sideways or knuckles first, so the palm never faced the surface and the fingers started inside it (the grasp leaves such
+  a finger closed). Now `layOnSurface` (same file, inside limbDrawnHand, flat play only, `vr_flat_grab_lay` 1, Tunables
+  "Grab / Pull: Hands on the Surface"): the hand turned palm to the surface where it holds (a limb: the side the arm reaches
+  from, `grasp::rayHit` from the hand through the hold's point; its grip channel along the limb's length, the shape's principal
+  axis, so the fingers go round it), the palm's middle laid on it, eased in the thing's frame; the palm-rest slide skips it and
+  the grasp's palm fit is held to 1 cm for it (`Held::palmMost`: the 5 cm search took the palm into a thin limb). Then the VR
+  grasp closes the fingers as on any VR hold. Big props: palm flat on the face, fingers flat (5 of 5 met).
+- **Measured** (`vr_ragdoll_hand_probe`'s new "sink" line: the drawn hand's mesh vertices inside the held thing's mesh, the
+  deepest, cm; a ray check so a vertex past a limb's open end isn't counted): crate 2.32 -> 1.06 (the thumb), barrel 7.18 ->
+  1.02, a dead grunt's upper arm 4.5-6.3 -> 0-3.4 (varies with how the body lands; the fingertips on its low-poly arm), a
+  knocked-down knight's limb 0-1.3 (its hands mostly at full stretch short of it: keepOnArm).
+- **handslot**: a knight held down past the knockdown's longest (7 s) rises in the hands (vr_box3d_knockdown.cpp handBack, also a
+  stagger recovered and the floor blend): destroyBody let go of the grabs, but the QC hand slot (offhand_held/mainhand_held, kind
+  VR_HOLD_RAGDOLL 2) still held the monster until W_Frame's VR_Ragdoll_HandFrame; the PlayerPreThink before it (VR_Hand_Check)
+  saw a monster that is no ragdoll (VR_HOLD_PROP 1): the line, both hands, VR and flat alike. handBack now clears the slots
+  holding it as VR_Hand_Release writes them (`releaseHandSlots`; fields vr_hold_kind_main/off added to vr_fields.inc). Engine
+  only: QC untouched.
+- **Test**: `Misc/quakevr/flatgrabhands_test.sh <tree>`: crate, barrel, grunt's arm held with H, each measured laid and as before
+  (vr_flat_grab_lay 0/1 in one run), the knight held until it rises; 13/0 (before the handslot fix: the mismatch both hands).
+  flatgrabthrow 64/0, flatgrablimb 10/0 (one run 9/1: the chest case took the upper arm, the server's part pick, unrelated),
+  flatdrag 14/0. Screenshots: scratch/flatgrabhands_a.png (each case before, then laid), scratch/flatgrabhands_b.png.
+- Open: a limb's fingers still go 1-3 cm into a grunt's arm in some landings (the grasp's spheres against the skinned mesh);
+  VR hands are untouched (a real hand lays itself). For after the C++ conversion (QC): VR_Ragdoll_HandFrame could run before
+  VR_Hand_Check, making the engine's slot write unneeded.

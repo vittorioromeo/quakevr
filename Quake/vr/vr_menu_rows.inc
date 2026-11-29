@@ -7272,7 +7272,13 @@ QVR_TOGGLE(vr_flat_attach_debug, "Flatscreen Attach Print",
     "the impulse as the hand gets to the gun, the slide, the hand back, a cancel and why).")
 QVR_TOGGLE(vr_flat_reload_debug, "Flatscreen Reload Print",
     "vr_flat_reload_debug: the flat-screen reload's drawn trip printed step by step (R, the trip's start, the hand at the hip "
-    "with its distance and pitch, the hand back); with developer 1 the game's own steps too (flat reload: ...).")
+    "with its distance and pitch, the hand back); with developer 1 the game's own steps too (flat reload: ...); a dual "
+    "reload's plan, any frame of it with a hand on a two-handed grip (flat dual reload: client: ...).")
+QVR_CYCLE(vr_imgui_idcheck, "ImGui ID Check",
+    "vr_imgui_idcheck: every ImGui window's items checked each frame for two with one ID (ImGui's \"conflicting ID!\" "
+    "error, which otherwise shows only with the mouse on one), each clash named once on the console (imgui: ID conflict: "
+    "...). Every Header Open also opens each closed header and tree node, so what is under them is checked too.",
+    {0.f, "Off"}, {1.f, "On"}, {2.f, "Every Header Open"})
 QVR_TOGGLE(vr_flat_grenade_debug, "Flatscreen Grenade Print",
     "vr_flat_grenade_debug: the quick grenade's drawn hand printed step by step (G, each phase the game sends); with "
     "developer 1 the game's own steps too (flat grenade: the hand chosen, taken, armed, wound up, thrown and how fast).")

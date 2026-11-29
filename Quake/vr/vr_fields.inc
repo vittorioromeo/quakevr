@@ -246,11 +246,14 @@ QVR_FIELD(carry_portal) // held through a portal: its remote pose is not constra
 QVR_FIELD(carry_rigid) // solid carried prop (2): torso collision and locomotion load
 QVR_FIELD(carry_offset) // a held prop's origin in the hand (vr_carry.qc), kept at a regrip (vr_grip.cpp)
 QVR_FIELD(offhand_held)
+QVR_FIELD(vr_hold_kind_main) // the hand slot's kind (vr_carry.qc VR_HOLD_*): cleared with the slot when a held ragdoll stands up (vr_box3d_knockdown.cpp handBack)
+QVR_FIELD(vr_hold_kind_off)
 QVR_FIELD(vr_carry_items) // the hands carrying a thing to put away (vr_carry.qc VR_Carry_IsCollectable): STAT_QVR_CARRYITEM
 QVR_FIELD(carry_teleported) // until then what the hands carry follows them from the player (vr_carry.qc VR_Carry_FollowTeleported): set by the VR teleport
 QVR_FIELD(vr_hot_hud)   // the hands' incandescent blades' glow (vr_hotblade.qc VR_HotBlade_Hud; STAT_QVR_HOTBLADE: vr_meleehud.cpp)
 QVR_FIELD(vr_hot_hud2)  // the holsters' (STAT_QVR_HOTBLADEHOLSTER)
 QVR_FIELD(vr_flatrl)    // flat-screen play: the hands on their reload trip: 1 off, 2 main (QC vr_flatreload.qc; STAT_QVR_FLATRELOAD: vr_flatreload.cpp)
+QVR_FIELD(vr_fdrl_step)  // flat-screen play: the dual reload's step, 0 none (QC vr_flatdualreload.qc; STAT_QVR_FLATRELOAD's FLATRELOAD_DUALPLAN)
 QVR_FIELD(vr_flatrl_full) // flat-screen play: the hands whose UNLOAD is greyed (that ammo full up): 1 off, 2 main (QC vr_flatreload.qc; STAT_QVR_FLATUNLOADFULL: vr_flatholster.cpp)
 QVR_FIELD(vr_flatgren)// flat-screen play: the quick grenade's phase + 8 for the main hand (QC vr_flatgrenade.qc; STAT_QVR_FLATGREN: vr_flatgrenade.cpp)
 QVR_FIELD(vr_mag_out)   // the hands whose gun's magazine is sliding out: 1 off, 2 main (QC vr_reload.qc; STAT_QVR_MAGOUT: vr_view.cpp magSlideStep)
