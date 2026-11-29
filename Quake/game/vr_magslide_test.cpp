@@ -41,10 +41,10 @@ int VR_MST_Name (float xHand)
 	// return xHand == cVR_MainHand ? "main" : "off";
 	if (xHand == G->TRUE_)
 	{
-		ternary = QSTR(53493, "main");
+		ternary = QSTR(53500, "main");
 		return QRET(ternary);
 	}
-	ternary = QSTR(53494, "off");
+	ternary = QSTR(53501, "off");
 	return QRET(ternary);
 }
 
@@ -68,7 +68,7 @@ void VR_MST_Pose (float xTurn)
 	t0 = F(OFS_RETURN);
 	t1 = 20.0f * qbi::sin(xTurn * 0.150000006f);
 	// xTurn * 3, xTurn * 4));
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75363, "vr_mock_hand %s %g 1.3 -0.35 %g %g %g\n"), t0, side, 70.0f + t1, xTurn * 3.0f, xTurn * 4.0f));
+	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75370, "vr_mock_hand %s %g 1.3 -0.35 %g %g %g\n"), t0, side, 70.0f + t1, xTurn * 3.0f, xTurn * 4.0f));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -99,7 +99,7 @@ void VR_MST_Give (float xWid, float xClip)
 		qc::VRGiveEntWeapon(p, (G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + (G->vr_mst_hand == G->cVR_OffHand), 0.0f, 0.0f, 0.0f);
 	}
 	// p.ammo_nails = 200;
-	QSETF(p, fld::ammo_nails, 772917, 200.0f);
+	QSETF(p, fld::ammo_nails, 772931, 200.0f);
 	// self = os;
 	G->self = os;
 	// };
@@ -142,7 +142,7 @@ void VR_MST_Button (int xPress)
 	QCPP_ENTERF(21659, 2);
 	// localcmd(sprintf("vr_mock_button %s secondary %s\n", VR_MST_Name(vr_mst_hand), xPress));
 	I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75364, "vr_mock_button %s secondary %s\n"), F(OFS_RETURN), xPress));
+	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75371, "vr_mock_button %s secondary %s\n"), F(OFS_RETURN), xPress));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -170,16 +170,16 @@ void VR_MST_CheckSlide (int xWhat, float xFirst, float xLast, float xStepMost)
 	t0 = t0 && t1;
 	// xWhat, VR_MST_Name(vr_mst_hand), n, off));
 	I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
-	QBUILTIN(qb::sprintf, QSTR(75365, "%s, hand %s: on the well's line each of %g frames, the gun t..."), xWhat, F(OFS_RETURN), n, off);
+	QBUILTIN(qb::sprintf, QSTR(75372, "%s, hand %s: on the well's line each of %g frames, the gun t..."), xWhat, F(OFS_RETURN), n, off);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(fabs(first - xFirst * full) < 0.03 * full && fabs(last - xLast * full) < 0.03 * full, sprintf(
 	t0 = qbi::fabs(first - (xFirst * full)) < (0.0299999993f * full) && qbi::fabs(last - (xLast * full)) < (0.0299999993f * full);
 	// "%s: from %.2f to %.2f along the line (want %.2f to %.2f of %.2f units)", xWhat, first, last, xFirst * full, xLast * full, full));
-	QBUILTIN(qb::sprintf, QSTR(75366, "%s: from %.2f to %.2f along the line (want %.2f to %.2f of %..."), xWhat, first, last, xFirst * full, xLast * full, full);
+	QBUILTIN(qb::sprintf, QSTR(75373, "%s: from %.2f to %.2f along the line (want %.2f to %.2f of %..."), xWhat, first, last, xFirst * full, xLast * full, full);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(step <= xStepMost * full, sprintf("%s: no jump: at most %.3f units a frame (want <= %.3f)", xWhat, step, xStepMost * full));
 	t0 = step <= (xStepMost * full);
-	QBUILTIN(qb::sprintf, QSTR(75367, "%s: no jump: at most %.3f units a frame (want <= %.3f)"), xWhat, step, xStepMost * full);
+	QBUILTIN(qb::sprintf, QSTR(75374, "%s: no jump: at most %.3f units a frame (want <= %.3f)"), xWhat, step, xStepMost * full);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
@@ -191,28 +191,28 @@ void VR_MST_End ()
 	QCPP_ENTERF(21661, 2);
 	// cvar_set("vr_reload_mode_npistol", ftos(vr_mst_mode0));
 	F(OFS_PARM0) = G->vr_mst_mode0;
-	QCPP_BUILTIN(773021, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(52931, "vr_reload_mode_npistol");
+	QCPP_BUILTIN(773035, 1, 23); // ftos
+	I(OFS_PARM0) = QSTR(52938, "vr_reload_mode_npistol");
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(773024, 2, 49); // cvar_set
+	QCPP_BUILTIN(773038, 2, 49); // cvar_set
 	// cvar_set("vr_reload_mode_nail", ftos(vr_mst_mode1));
 	F(OFS_PARM0) = G->vr_mst_mode1;
-	QCPP_BUILTIN(773026, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(52930, "vr_reload_mode_nail");
+	QCPP_BUILTIN(773040, 1, 23); // ftos
+	I(OFS_PARM0) = QSTR(52937, "vr_reload_mode_nail");
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(773029, 2, 49); // cvar_set
+	QCPP_BUILTIN(773043, 2, 49); // cvar_set
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_mst_grip));
 	F(OFS_PARM0) = G->vr_mst_grip;
-	QCPP_BUILTIN(773031, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(53380, "vr_weapon_grip_mode");
+	QCPP_BUILTIN(773045, 1, 23); // ftos
+	I(OFS_PARM0) = QSTR(53387, "vr_weapon_grip_mode");
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(773034, 2, 49); // cvar_set
+	QCPP_BUILTIN(773048, 2, 49); // cvar_set
 	// cvar_set("vr_test_magslide", "0");
-	I(OFS_PARM0) = QSTR(75368, "vr_test_magslide");
-	I(OFS_PARM1) = QSTR(53518, "0");
-	QCPP_BUILTIN(773037, 2, 49); // cvar_set
+	I(OFS_PARM0) = QSTR(75375, "vr_test_magslide");
+	I(OFS_PARM1) = QSTR(53525, "0");
+	QCPP_BUILTIN(773051, 2, 49); // cvar_set
 	// VR_Test_Verdict();
-	QCPP_CALL(773038, 0, qct::VR_Test_Verdict);
+	QCPP_CALL(773052, 0, qct::VR_Test_Verdict);
 	// vr_mst_step = 0;
 	G->vr_mst_step = 0.0f;
 	// };
@@ -224,7 +224,7 @@ void VR_MagSlide_TestFrame ()
 {
 	QCPP_ENTERF(21662, 2);
 	[[maybe_unused]] float full;
-	float req, bit, ternary, s, f, eject, seat, pop, share, mode, ejectStep, seatStep, ternary_77496, ternary_77497, ternary_77498, ternary_77499, ternary_77500, ternary_77501, ternary_77502, ternary_77503, ternary_77504, along, ternary_77519, ternary_77520, hp, t0, t1, t2, t10, t11, t12;
+	float req, bit, ternary, s, f, eject, seat, pop, share, mode, ejectStep, seatStep, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, ternary_77519, ternary_77520, ternary_77521, along, ternary_77536, ternary_77537, hp, t0, t1, t2, t10, t11, t12;
 	int p, r, os9, os32, os15, m15;
 	glm::vec3 way, end, hand, got, hv, w9, v9, v0, v1;
 	// float req = cvar_hget(cvarh_vr_magslide_test);
@@ -233,13 +233,13 @@ void VR_MagSlide_TestFrame ()
 	if (req != 0.0f)
 	{
 		// cvar_set("vr_magslide_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(52623, "vr_magslide_test"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(52630, "vr_magslide_test"), QSTR(53525, "0"));
 		// vr_mst_player = VR_Player();
-		G->vr_mst_player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+		G->vr_mst_player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// if(!vr_mst_player) { dprint("magslide: no player\n"); return; }
 		if (!G->vr_mst_player)
 		{
-			QBUILTIN(qb::dprint, QSTR(75369, "magslide: no player\n"));
+			QBUILTIN(qb::dprint, QSTR(75376, "magslide: no player\n"));
 			QCPP_LEAVE(); return;
 		}
 		// if(req == 2)
@@ -253,7 +253,7 @@ void VR_MagSlide_TestFrame ()
 			QCPP_LEAVE(); return;
 		}
 		// VR_Test_Begin("magslide");
-		qc::VR_Test_Begin(QSTR(75370, "magslide"));
+		qc::VR_Test_Begin(QSTR(75377, "magslide"));
 		// vr_mst_mode0 = cvar_hget(cvarh_vr_reload_mode_npistol);
 		G->vr_mst_mode0 = qbi::cvar_hget(G->cvarh_vr_reload_mode_npistol);
 		// vr_mst_mode1 = cvar_hget(cvarh_vr_reload_mode_nail);
@@ -265,11 +265,11 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_seat0 = cvar_hget(cvarh_vr_nailpistol_mag_seat_time);
 		G->vr_mst_seat0 = qbi::cvar_hget(G->cvarh_vr_nailpistol_mag_seat_time);
 		// cvar_set("vr_reload_mode_npistol", "3");
-		QBUILTIN(qb::cvar_set, QSTR(52931, "vr_reload_mode_npistol"), QSTR(54883, "3"));
+		QBUILTIN(qb::cvar_set, QSTR(52938, "vr_reload_mode_npistol"), QSTR(54890, "3"));
 		// cvar_set("vr_reload_mode_nail", "3");
-		QBUILTIN(qb::cvar_set, QSTR(52930, "vr_reload_mode_nail"), QSTR(54883, "3"));
+		QBUILTIN(qb::cvar_set, QSTR(52937, "vr_reload_mode_nail"), QSTR(54890, "3"));
 		// cvar_set("vr_weapon_grip_mode", "1");
-		QBUILTIN(qb::cvar_set, QSTR(53380, "vr_weapon_grip_mode"), QSTR(54846, "1"));
+		QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), QSTR(54853, "1"));
 		// vr_mst_hand = cVR_MainHand;
 		G->vr_mst_hand = G->TRUE_;
 		// vr_mst_step = 1;
@@ -316,7 +316,7 @@ void VR_MagSlide_TestFrame ()
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->vr_mst_hand);
 		t2 = F(OFS_RETURN);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_magslide_mode);
-		QBUILTIN(qb::sprintf, QSTR(75371, "step %g timed out (hand %s: magazine in %g, clip %g, out bit..."), s, t0, t1, t2, E(p)->vr_mag_out, F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(75378, "step %g timed out (hand %s: magazine in %g, clip %g, out bit..."), s, t0, t1, t2, E(p)->vr_mag_out, F(OFS_RETURN));
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_MST_End();
 		qc::VR_MST_End();
@@ -357,13 +357,13 @@ void VR_MagSlide_TestFrame ()
 			// localcmd(sprintf("vr_test_magslide %g\n", vr_mst_hand == cVR_MainHand ? 1 : 2));
 			if (G->vr_mst_hand == G->TRUE_)
 			{
-				ternary_77496 = 1.0f;
+				ternary_77513 = 1.0f;
 			}
 			else
 			{
-				ternary_77496 = 2.0f;
+				ternary_77513 = 2.0f;
 			}
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75372, "vr_test_magslide %g\n"), ternary_77496));
+			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75379, "vr_test_magslide %g\n"), ternary_77513));
 			// VR_MST_Pose(0);
 			qc::VR_MST_Pose(0.0f);
 			// return;
@@ -379,7 +379,7 @@ void VR_MagSlide_TestFrame ()
 		{
 			// localcmd(sprintf("vr_mock_hand_glide 0.6\nvr_mock_hand_to %s by 40 0 -10\n", VR_MST_Name(vr_mst_hand)));
 			I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75373, "vr_mock_hand_glide 0.6\nvr_mock_hand_to %s by 40 0 -10\n"), F(OFS_RETURN)));
+			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75380, "vr_mock_hand_glide 0.6\nvr_mock_hand_to %s by 40 0 -10\n"), F(OFS_RETURN)));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -389,41 +389,41 @@ void VR_MagSlide_TestFrame ()
 			QCPP_LEAVE(); return;
 		}
 		// VR_MST_Button("1");
-		qc::VR_MST_Button(QSTR(54846, "1"));
+		qc::VR_MST_Button(QSTR(54853, "1"));
 		// vr_mst_step = s == 1 ? 2 : s == 6 ? 7 : s == 11 ? 21 : s == 12 ? 31 : 41;
 		if (s == 1.0f)
 		{
-			ternary_77497 = 2.0f;
+			ternary_77514 = 2.0f;
 		}
 		else
 		{
 			if (s == 6.0f)
 			{
-				ternary_77498 = 7.0f;
+				ternary_77515 = 7.0f;
 			}
 			else
 			{
 				if (s == 11.0f)
 				{
-					ternary_77499 = 21.0f;
+					ternary_77516 = 21.0f;
 				}
 				else
 				{
 					if (s == 12.0f)
 					{
-						ternary_77500 = 31.0f;
+						ternary_77517 = 31.0f;
 					}
 					else
 					{
-						ternary_77500 = 41.0f;
+						ternary_77517 = 41.0f;
 					}
-					ternary_77499 = ternary_77500;
+					ternary_77516 = ternary_77517;
 				}
-				ternary_77498 = ternary_77499;
+				ternary_77515 = ternary_77516;
 			}
-			ternary_77497 = ternary_77498;
+			ternary_77514 = ternary_77515;
 		}
-		G->vr_mst_step = ternary_77497;
+		G->vr_mst_step = ternary_77514;
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// vr_mst_seen = 0;
@@ -456,44 +456,44 @@ void VR_MagSlide_TestFrame ()
 		I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
 		t1 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->vr_mst_hand);
-		QBUILTIN(qb::sprintf, QSTR(75374, "the button, hand %s: out of the count at once (clip %g), not..."), t1, F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(75381, "the button, hand %s: out of the count at once (clip %g), not..."), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_MST_Button("0");
-		qc::VR_MST_Button(QSTR(53518, "0"));
+		qc::VR_MST_Button(QSTR(53525, "0"));
 		// vr_mst_step = s == 2 ? 3 : s == 7 ? 8 : s == 21 ? 22 : s == 31 ? 32 : 42;
 		if (s == 2.0f)
 		{
-			ternary_77501 = 3.0f;
+			ternary_77518 = 3.0f;
 		}
 		else
 		{
 			if (s == 7.0f)
 			{
-				ternary_77502 = 8.0f;
+				ternary_77519 = 8.0f;
 			}
 			else
 			{
 				if (s == 21.0f)
 				{
-					ternary_77503 = 22.0f;
+					ternary_77520 = 22.0f;
 				}
 				else
 				{
 					if (s == 31.0f)
 					{
-						ternary_77504 = 32.0f;
+						ternary_77521 = 32.0f;
 					}
 					else
 					{
-						ternary_77504 = 42.0f;
+						ternary_77521 = 42.0f;
 					}
-					ternary_77503 = ternary_77504;
+					ternary_77520 = ternary_77521;
 				}
-				ternary_77502 = ternary_77503;
+				ternary_77519 = ternary_77520;
 			}
-			ternary_77501 = ternary_77502;
+			ternary_77518 = ternary_77519;
 		}
-		G->vr_mst_step = ternary_77501;
+		G->vr_mst_step = ternary_77518;
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
@@ -514,7 +514,7 @@ void VR_MagSlide_TestFrame ()
 			QCPP_LEAVE(); return;
 		}
 		// VR_MST_CheckSlide("sliding out", 0, 1, ejectStep);
-		qc::VR_MST_CheckSlide(QSTR(75375, "sliding out"), 0.0f, 1.0f, ejectStep);
+		qc::VR_MST_CheckSlide(QSTR(75382, "sliding out"), 0.0f, 1.0f, ejectStep);
 		// entity r = vr_reload_out_r;
 		r = G->vr_reload_out_r;
 		// vector way = vr_reload_out_way;
@@ -531,7 +531,7 @@ void VR_MagSlide_TestFrame ()
 			t1 = E(r)->vr_ammo_wid == 29.0f;
 		}
 		t0 = t0 && t1;
-		QBUILTIN(qb::sprintf, QSTR(75376, "free at its end: a magazine of %g"), E(r)->vr_ammo_count);
+		QBUILTIN(qb::sprintf, QSTR(75383, "free at its end: a magazine of %g"), E(r)->vr_ammo_count);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vector end = '1 0 0' * cvar_hget(cvarh_vr_test_magslide_x) + '0 1 0' * cvar_hget(cvarh_vr_test_magslide_y) + '0 0 1' * cvar_hget(cvarh_vr_test_magslide_z);
 		v0 = glm::vec3(1.0f, 0.0f, 0.0f) * qbi::cvar_hget(G->cvarh_vr_test_magslide_x);
@@ -542,7 +542,7 @@ void VR_MagSlide_TestFrame ()
 		// VR_Test_Check(vlen(vr_reload_out_at - end) < 1.5, sprintf("the loose one where the slide ended: %.2f units from the magazine last drawn (want < 1.5)", vlen(vr_r
 		t0 = qbi::vlen(G->vr_reload_out_at - end) < 1.5f;
 		F(OFS_RETURN) = qbi::vlen(G->vr_reload_out_at - end);
-		QBUILTIN(qb::sprintf, QSTR(75377, "the loose one where the slide ended: %.2f units from the mag..."), F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(75384, "the loose one where the slide ended: %.2f units from the mag..."), F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vector hand = vr_reload_out_hand * share;
 		hand = G->vr_reload_out_hand * share;
@@ -555,7 +555,7 @@ void VR_MagSlide_TestFrame ()
 			t0 = qbi::fabs(along - pop);
 			t1 = 1.0f + qbi::vlen(hand);
 			t0 = t0 < t1;
-			QBUILTIN(qb::sprintf, QSTR(75378, "it pops out along the grip's line at %.0f u/s (want %.0f)"), along, pop);
+			QBUILTIN(qb::sprintf, QSTR(75385, "it pops out along the grip's line at %.0f u/s (want %.0f)"), along, pop);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// else
 			// vector got = vr_reload_out_vel - way * pop;
@@ -569,26 +569,26 @@ void VR_MagSlide_TestFrame ()
 			t1 = qbi::vlen(got);
 			t2 = qbi::vlen(G->vr_reload_out_hand);
 			F(OFS_RETURN) = qbi::vlen(got - hand);
-			QBUILTIN(qb::sprintf, QSTR(75379, "the hand's velocity inherited: %.1f u/s of the hand's %.1f (..."), t1, t2, share, F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(75386, "the hand's velocity inherited: %.1f u/s of the hand's %.1f (..."), t1, t2, share, F(OFS_RETURN));
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(along > vlen(hand), sprintf("outward dominant: %.0f u/s along the grip against the hand's %.0f", along, vlen(hand)));
 			t0 = along > qbi::vlen(hand);
 			F(OFS_RETURN) = qbi::vlen(hand);
-			QBUILTIN(qb::sprintf, QSTR(75380, "outward dominant: %.0f u/s along the grip against the hand's..."), along, F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(75387, "outward dominant: %.0f u/s along the grip against the hand's..."), along, F(OFS_RETURN));
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// localcmd("vr_mock_hand_glide 0\n");
-			QBUILTIN(qb::localcmd, QSTR(59410, "vr_mock_hand_glide 0\n"));
+			QBUILTIN(qb::localcmd, QSTR(59417, "vr_mock_hand_glide 0\n"));
 			// vr_mst_step = s == 3 ? 4 : 9;
 		}
 		if (s == 3.0f)
 		{
-			ternary_77519 = 4.0f;
+			ternary_77536 = 4.0f;
 		}
 		else
 		{
-			ternary_77519 = 9.0f;
+			ternary_77536 = 9.0f;
 		}
-		G->vr_mst_step = ternary_77519;
+		G->vr_mst_step = ternary_77536;
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// return;
@@ -611,18 +611,18 @@ void VR_MagSlide_TestFrame ()
 		I(OFS_RETURN) = qc::VR_MST_Name(G->vr_mst_hand);
 		t1 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->vr_mst_hand);
-		QBUILTIN(qb::sprintf, QSTR(75381, "seated, hand %s: loaded at once (clip %g)"), t1, F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(75388, "seated, hand %s: loaded at once (clip %g)"), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_mst_step = s == 4 ? 5 : 10;
 		if (s == 4.0f)
 		{
-			ternary_77520 = 5.0f;
+			ternary_77537 = 5.0f;
 		}
 		else
 		{
-			ternary_77520 = 10.0f;
+			ternary_77537 = 10.0f;
 		}
-		G->vr_mst_step = ternary_77520;
+		G->vr_mst_step = ternary_77537;
 		// vr_mst_frames = 0;
 		G->vr_mst_frames = 0.0f;
 		// vr_mst_seen = 0;
@@ -648,7 +648,7 @@ void VR_MagSlide_TestFrame ()
 			QCPP_LEAVE(); return;
 		}
 		// VR_MST_CheckSlide("seating", 1, 0, seatStep);
-		qc::VR_MST_CheckSlide(QSTR(75382, "seating"), 1.0f, 0.0f, seatStep);
+		qc::VR_MST_CheckSlide(QSTR(75389, "seating"), 1.0f, 0.0f, seatStep);
 		// if(s == 5)
 		if (s == 5.0f)
 		{
@@ -665,7 +665,7 @@ void VR_MagSlide_TestFrame ()
 			// VRGiveEntWeapon(p, vr_mst_hand, WID_FIST, 0, 0);
 			qc::VRGiveEntWeapon(p, G->vr_mst_hand, 0.0f, 0.0f, 0.0f);
 			// localcmd("vr_mock_hand main\n");
-			QBUILTIN(qb::localcmd, QSTR(75383, "vr_mock_hand main\n"));
+			QBUILTIN(qb::localcmd, QSTR(75390, "vr_mock_hand main\n"));
 			// vr_mst_hand = cVR_OffHand;
 			G->vr_mst_hand = G->cVR_OffHand;
 			// vr_mst_step = 1;
@@ -678,7 +678,7 @@ void VR_MagSlide_TestFrame ()
 		// VRGiveEntWeapon(p, vr_mst_hand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(p, G->vr_mst_hand, 0.0f, 0.0f, 0.0f);
 		// localcmd("vr_mock_hand off\n");
-		QBUILTIN(qb::localcmd, QSTR(75384, "vr_mock_hand off\n"));
+		QBUILTIN(qb::localcmd, QSTR(75391, "vr_mock_hand off\n"));
 		// vr_mst_hand = cVR_MainHand;
 		G->vr_mst_hand = G->TRUE_;
 		// entity os9 = self;
@@ -688,7 +688,7 @@ void VR_MagSlide_TestFrame ()
 		// vector w9 = '0 0 -1';
 		w9 = glm::vec3(0.0f, 0.0f, -1.0f);
 		// p.handvel = '0 0 40';
-		QSETV3(p, fld::handvel, 773518, glm::vec3(0.0f, 0.0f, 40.0f));
+		QSETV3(p, fld::handvel, 773532, glm::vec3(0.0f, 0.0f, 40.0f));
 		// vector v9 = VR_Reload_MagOutVel(p, cVR_MainHand, w9);
 		v9 = qc::VR_Reload_MagOutVel(p, G->TRUE_, w9);
 		// VR_Test_Check(v9 * w9 > vlen(v9 - w9 * pop) && vlen(v9 - w9 * pop) <= pop * vr_reload_out_hand_most + 0.01, sprintf(
@@ -697,18 +697,18 @@ void VR_MagSlide_TestFrame ()
 		// "the hand fast against it: %.0f u/s still along the grip, the hand's %.0f (at most %.2f of the pop)", v9 * w9, vlen(v9 - w9 * pop), vr_reload_out_hand_most));
 		t1 = qdot(v9, w9);
 		F(OFS_RETURN) = qbi::vlen(v9 - (w9 * pop));
-		QBUILTIN(qb::sprintf, QSTR(75385, "the hand fast against it: %.0f u/s still along the grip, the..."), t1, F(OFS_RETURN), G->vr_reload_out_hand_most);
+		QBUILTIN(qb::sprintf, QSTR(75392, "the hand fast against it: %.0f u/s still along the grip, the..."), t1, F(OFS_RETURN), G->vr_reload_out_hand_most);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.handvel = '0 0 -40';
-		QSETV3(p, fld::handvel, 773550, glm::vec3(0.0f, 0.0f, -40.0f));
+		QSETV3(p, fld::handvel, 773564, glm::vec3(0.0f, 0.0f, -40.0f));
 		// v9 = VR_Reload_MagOutVel(p, cVR_MainHand, w9);
 		v9 = qc::VR_Reload_MagOutVel(p, G->TRUE_, w9);
 		// VR_Test_Check(v9 * w9 > pop, sprintf("the hand fast with it: %.0f u/s along the grip", v9 * w9));
 		t0 = qdot(v9, w9) > pop;
-		QBUILTIN(qb::sprintf, QSTR(75386, "the hand fast with it: %.0f u/s along the grip"), qdot(v9, w9));
+		QBUILTIN(qb::sprintf, QSTR(75393, "the hand fast with it: %.0f u/s along the grip"), qdot(v9, w9));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.handvel = hv;
-		QSETV3(p, fld::handvel, 773566, hv);
+		QSETV3(p, fld::handvel, 773580, hv);
 		// self = os9;
 		G->self = os9;
 		// vr_mst_step = 11;
@@ -759,7 +759,7 @@ void VR_MagSlide_TestFrame ()
 		t0 = t0 && t1;
 		t0 = t0 && (mode == 0.0f);
 		// "the gun gone mid-slide: free at once (a magazine of %g), nothing sliding (the client's mode %g)", vr_reload_out_r.vr_ammo_count, mode));
-		QBUILTIN(qb::sprintf, QSTR(75387, "the gun gone mid-slide: free at once (a magazine of %g), not..."), E(G->vr_reload_out_r)->vr_ammo_count, mode);
+		QBUILTIN(qb::sprintf, QSTR(75394, "the gun gone mid-slide: free at once (a magazine of %g), not..."), E(G->vr_reload_out_r)->vr_ammo_count, mode);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_mst_step = 12;
 		G->vr_mst_step = 12.0f;
@@ -789,11 +789,11 @@ void VR_MagSlide_TestFrame ()
 		// float hp = p.health;
 		hp = E(p)->health;
 		// p.health = -1;
-		QSETF(p, fld::health, 773630, -1.0f);
+		QSETF(p, fld::health, 773644, -1.0f);
 		// VR_Reload_MagOutFrame();
 		qc::VR_Reload_MagOutFrame();
 		// p.health = hp;
-		QSETF(p, fld::health, 773633, hp);
+		QSETF(p, fld::health, 773647, hp);
 		// self = os32;
 		G->self = os32;
 		// VR_Test_Check(!(p.vr_mag_out & bit) && vr_reload_out_r != vr_mst_r0 && vr_reload_out_r.vr_ammo_count == 12, sprintf(
@@ -805,7 +805,7 @@ void VR_MagSlide_TestFrame ()
 		}
 		t0 = t0 && t1;
 		// "its player dead mid-slide: free at once (a magazine of %g)", vr_reload_out_r.vr_ammo_count));
-		QBUILTIN(qb::sprintf, QSTR(75388, "its player dead mid-slide: free at once (a magazine of %g)"), E(G->vr_reload_out_r)->vr_ammo_count);
+		QBUILTIN(qb::sprintf, QSTR(75395, "its player dead mid-slide: free at once (a magazine of %g)"), E(G->vr_reload_out_r)->vr_ammo_count);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_mst_step = 33;
 		G->vr_mst_step = 33.0f;
@@ -824,7 +824,7 @@ void VR_MagSlide_TestFrame ()
 		}
 		// VR_Test_Check(mode == 0, sprintf("nothing drawn sliding after (the client's mode %g)", mode));
 		t0 = mode == 0.0f;
-		QBUILTIN(qb::sprintf, QSTR(75389, "nothing drawn sliding after (the client's mode %g)"), mode);
+		QBUILTIN(qb::sprintf, QSTR(75396, "nothing drawn sliding after (the client's mode %g)"), mode);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_mst_step = 13;
 		G->vr_mst_step = 13.0f;
@@ -865,7 +865,7 @@ void VR_MagSlide_TestFrame ()
 		t0 = t0 && t1;
 		// vr_reload_out_r.vr_ammo_count, VRGetEntWeaponClip(p, vr_mst_hand)));
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->vr_mst_hand);
-		QBUILTIN(qb::sprintf, QSTR(75390, "a new one seated mid-slide: the old free (%g), the new in (c..."), E(G->vr_reload_out_r)->vr_ammo_count, F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(75397, "a new one seated mid-slide: the old free (%g), the new in (c..."), E(G->vr_reload_out_r)->vr_ammo_count, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_mst_step = 43;
 		G->vr_mst_step = 43.0f;
@@ -898,7 +898,7 @@ void VR_MagSlide_TestFrame ()
 		}
 		// VR_Test_Check(mode == 0, sprintf("the gun gone mid-seat: nothing drawn sliding (the client's mode %g)", mode));
 		t0 = mode == 0.0f;
-		QBUILTIN(qb::sprintf, QSTR(75391, "the gun gone mid-seat: nothing drawn sliding (the client's m..."), mode);
+		QBUILTIN(qb::sprintf, QSTR(75398, "the gun gone mid-seat: nothing drawn sliding (the client's m..."), mode);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_mst_step = 15;
 		G->vr_mst_step = 15.0f;
@@ -951,7 +951,7 @@ void VR_MagSlide_TestFrame ()
 		}
 		t10 = t10 && t11;
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->vr_mst_hand);
-		QBUILTIN(qb::sprintf, QSTR(75392, "the nailgun: loaded at once (clip %g)"), F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(75399, "the nailgun: loaded at once (clip %g)"), F(OFS_RETURN));
 		qc::VR_Test_Check(t10, QI(F(OFS_RETURN)));
 		// vr_mst_step = 16;
 		G->vr_mst_step = 16.0f;
@@ -980,9 +980,9 @@ void VR_MagSlide_TestFrame ()
 		}
 		// VR_MST_CheckSlide("the nailgun seating", 1, 0, 2.5 / (72 * cvar_hget(cvarh_vr_reload_mag_seat_time)));
 		t10 = 72.0f * qbi::cvar_hget(G->cvarh_vr_reload_mag_seat_time);
-		qc::VR_MST_CheckSlide(QSTR(75393, "the nailgun seating"), 1.0f, 0.0f, 2.5f / t10);
+		qc::VR_MST_CheckSlide(QSTR(75400, "the nailgun seating"), 1.0f, 0.0f, 2.5f / t10);
 		// VR_MST_Button("1");
-		qc::VR_MST_Button(QSTR(54846, "1"));
+		qc::VR_MST_Button(QSTR(54853, "1"));
 		// vr_mst_r0 = vr_reload_out_r;
 		G->vr_mst_r0 = G->vr_reload_out_r;
 		// vr_mst_step = 17;
@@ -1004,10 +1004,10 @@ void VR_MagSlide_TestFrame ()
 		// VR_Test_Check(!p.vr_mag_out && vr_reload_out_r == vr_mst_r0 && f < 10, sprintf("the nailgun's button: free at once as ever, no slide (out bits %g)", p.vr_mag_ou
 		t10 = (!E(p)->vr_mag_out) && (G->vr_reload_out_r == G->vr_mst_r0);
 		t10 = t10 && (f < 10.0f);
-		QBUILTIN(qb::sprintf, QSTR(75394, "the nailgun's button: free at once as ever, no slide (out bi..."), E(p)->vr_mag_out);
+		QBUILTIN(qb::sprintf, QSTR(75401, "the nailgun's button: free at once as ever, no slide (out bi..."), E(p)->vr_mag_out);
 		qc::VR_Test_Check(t10, QI(F(OFS_RETURN)));
 		// VR_MST_Button("0");
-		qc::VR_MST_Button(QSTR(53518, "0"));
+		qc::VR_MST_Button(QSTR(53525, "0"));
 		// vr_mst_step = 18;
 		G->vr_mst_step = 18.0f;
 		// vr_mst_frames = 0;
@@ -1022,7 +1022,7 @@ void VR_MagSlide_TestFrame ()
 		if (f == 1.0f)
 		{
 			// localcmd("tune vr_nailpistol_mag_eject_time 0\ntune vr_nailpistol_mag_seat_time 0\n");
-			QBUILTIN(qb::localcmd, QSTR(75395, "tune vr_nailpistol_mag_eject_time 0\ntune vr_nailpistol_mag_s..."));
+			QBUILTIN(qb::localcmd, QSTR(75402, "tune vr_nailpistol_mag_eject_time 0\ntune vr_nailpistol_mag_s..."));
 			// VR_MST_Give(WID_NAILPISTOL, 12);
 			qc::VR_MST_Give(29.0f, 12.0f);
 			// return;
@@ -1034,7 +1034,7 @@ void VR_MagSlide_TestFrame ()
 			QCPP_LEAVE(); return;
 		}
 		// VR_MST_Button("1");
-		qc::VR_MST_Button(QSTR(54846, "1"));
+		qc::VR_MST_Button(QSTR(54853, "1"));
 		// vr_mst_r0 = vr_reload_out_r;
 		G->vr_mst_r0 = G->vr_reload_out_r;
 		// vr_mst_step = 19;
@@ -1069,10 +1069,10 @@ void VR_MagSlide_TestFrame ()
 		}
 		t10 = t10 && t11;
 		// sprintf("Eject Time 0: free at once, a magazine of %g, popping out at %.0f u/s", vr_reload_out_r.vr_ammo_count, vr_reload_out_vel * vr_reload_out_way));
-		QBUILTIN(qb::sprintf, QSTR(75396, "Eject Time 0: free at once, a magazine of %g, popping out at..."), E(G->vr_reload_out_r)->vr_ammo_count, qdot(G->vr_reload_out_vel, G->vr_reload_out_way));
+		QBUILTIN(qb::sprintf, QSTR(75403, "Eject Time 0: free at once, a magazine of %g, popping out at..."), E(G->vr_reload_out_r)->vr_ammo_count, qdot(G->vr_reload_out_vel, G->vr_reload_out_way));
 		qc::VR_Test_Check(t10, QI(F(OFS_RETURN)));
 		// VR_MST_Button("0");
-		qc::VR_MST_Button(QSTR(53518, "0"));
+		qc::VR_MST_Button(QSTR(53525, "0"));
 		// VR_MST_Seat();
 		qc::VR_MST_Seat();
 		// vr_mst_step = 20;
@@ -1103,11 +1103,11 @@ void VR_MagSlide_TestFrame ()
 		{
 			F(OFS_RETURN) = qc::VR_Reload_MagIn(p, G->vr_mst_hand);
 		}
-		qc::VR_Test_Check(float(t10 && F(OFS_RETURN)), QSTR(75397, "Seat Time 0: home at once, no slide"));
+		qc::VR_Test_Check(float(t10 && F(OFS_RETURN)), QSTR(75404, "Seat Time 0: home at once, no slide"));
 		// localcmd(sprintf("tune vr_nailpistol_mag_eject_time %g\ntune vr_nailpistol_mag_seat_time %g\n", 0.14, 0.12));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75398, "tune vr_nailpistol_mag_eject_time %g\ntune vr_nailpistol_mag_..."), 0.140000001f, 0.119999997f));
+		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75405, "tune vr_nailpistol_mag_eject_time %g\ntune vr_nailpistol_mag_..."), 0.140000001f, 0.119999997f));
 		// localcmd("vr_mock_hand main\n");
-		QBUILTIN(qb::localcmd, QSTR(75383, "vr_mock_hand main\n"));
+		QBUILTIN(qb::localcmd, QSTR(75390, "vr_mock_hand main\n"));
 		// VR_MST_End();
 		qc::VR_MST_End();
 		// return;

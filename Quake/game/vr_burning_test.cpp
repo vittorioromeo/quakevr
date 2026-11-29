@@ -49,8 +49,8 @@ namespace qc
 void VR_Burn_TestPieces ()
 {
 	QCPP_ENTERF(3948, 6);
-	float t1 = F(83905); // (read before written on a path: the VM's slot)
-	float n, charred, burning, near_, gap, ternary, ternary_77489, t0;
+	float t1 = F(83922); // (read before written on a path: the VM's slot)
+	float n, charred, burning, near_, gap, ternary, ternary_77506, t0;
 	int e, o;
 	// float n = 0;
 	n = 0.0f;
@@ -63,7 +63,7 @@ void VR_Burn_TestPieces ()
 	// float gap = max(0, cvar_hget(cvarh_vr_burn_piece_gap));
 	gap = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_burn_piece_gap));
 	// entity e = find(world, classname, "vr_crate_piece");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55112, "vr_crate_piece"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55119, "vr_crate_piece"));
 	// while(e)
 	for (;;)
 	{
@@ -88,13 +88,13 @@ void VR_Burn_TestPieces ()
 			// burning = burning + (e.burn_fire != world ? 1 : 0);
 			if (E(e)->burn_fire != G->world)
 			{
-				ternary_77489 = 1.0f;
+				ternary_77506 = 1.0f;
 			}
 			else
 			{
-				ternary_77489 = 0.0f;
+				ternary_77506 = 0.0f;
 			}
-			burning = burning + ternary_77489;
+			burning = burning + ternary_77506;
 			// entity o = findradius((e.absmin + e.absmax) * 0.5, 128);
 			o = QBUILTINI(qb::findradius, (E(e)->absmin + E(e)->absmax) * 0.5f, 128.0f);
 			// while(o)
@@ -148,11 +148,11 @@ void VR_Burn_TestPieces ()
 			// }
 		}
 		// e = find(e, classname, "vr_crate_piece");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55112, "vr_crate_piece"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55119, "vr_crate_piece"));
 	}
 	// }
 	// near, gap));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58544, "burning: test 10: %g pieces, %g charred, %g burning, %g with..."), n, charred, burning, near_, gap));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58551, "burning: test 10: %g pieces, %g charred, %g burning, %g with..."), n, charred, burning, near_, gap));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -198,7 +198,7 @@ void VR_Burn_TestCrate (int p, float xAsk)
 	if (best == G->world)
 	{
 		// dprint("burning: test: no crate near\n");
-		QBUILTIN(qb::dprint, QSTR(58545, "burning: test: no crate near\n"));
+		QBUILTIN(qb::dprint, QSTR(58552, "burning: test: no crate near\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -206,7 +206,7 @@ void VR_Burn_TestCrate (int p, float xAsk)
 	if (xAsk == 17.0f)
 	{
 		// dprint(sprintf("burning: test 17: %s knocked\n", best.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58546, "burning: test 17: %s knocked\n"), QF(E(best)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58553, "burning: test 17: %s knocked\n"), QF(E(best)->classname)));
 		// T_Damage(best, p, p, 5); // (a blow it holds out against: VR_Crate_Pain's sound)
 		qc::T_Damage(best, p, p, 5.0f);
 		// return;
@@ -216,7 +216,7 @@ void VR_Burn_TestCrate (int p, float xAsk)
 	if (xAsk == 8.0f)
 	{
 		// dprint(sprintf("burning: test 8: %s smashed\n", best.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58547, "burning: test 8: %s smashed\n"), QF(E(best)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58554, "burning: test 8: %s smashed\n"), QF(E(best)->classname)));
 		// T_Damage(best, p, p, best.health + 1000);
 		qc::T_Damage(best, p, p, E(best)->health + 1000.0f);
 		// return;
@@ -236,9 +236,9 @@ void VR_Burn_TestCrate (int p, float xAsk)
 	if (E(best)->burn_fire != G->world)
 	{
 		// best.burn_fire.burn_end = time; // (burnt through at its next think: VR_Burn_Think)
-		QSETF(E(best)->burn_fire, fld::burn_end, 267268, G->time);
+		QSETF(E(best)->burn_fire, fld::burn_end, 267277, G->time);
 		// dprint(sprintf("burning: test 9: %s burns through now\n", best.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58548, "burning: test 9: %s burns through now\n"), QF(E(best)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58555, "burning: test 9: %s burns through now\n"), QF(E(best)->classname)));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -261,13 +261,13 @@ void VR_Burn_TestFlamesOff (int v)
 		QCPP_LEAVE(); return;
 	}
 	// string list = "";
-	list = QSTR(53418, "");
+	list = QSTR(53425, "");
 	// float most = 0;
 	most = 0.0f;
 	// float n = 0;
 	n = 0.0f;
 	// string how = "model";
-	how = QSTR(57627, "model");
+	how = QSTR(57634, "model");
 	// entity fl = f.burn_flames;
 	fl = E(f)->burn_flames;
 	// while(fl != world)
@@ -284,7 +284,7 @@ void VR_Burn_TestFlamesOff (int v)
 			// d = vlen(fl.origin - vr_burn_yat);
 			d = qbi::vlen(E(fl)->origin - G->vr_burn_yat);
 			// how = "body shapes";
-			how = QSTR(58549, "body shapes");
+			how = QSTR(58556, "body shapes");
 			// else
 			// vector an = modelanchor(v, fl.origin);
 		}
@@ -303,7 +303,7 @@ void VR_Burn_TestFlamesOff (int v)
 			d = ternary;
 			// list = strcat(list, sprintf(" %.1f", d));
 		}
-		QBUILTIN(qb::sprintf, QSTR(58550, " %.1f"), d);
+		QBUILTIN(qb::sprintf, QSTR(58557, " %.1f"), d);
 		list = QBUILTINI(qb::strcat, list, F(OFS_RETURN));
 		// most = max(most, d);
 		most = qbi::max_(most, d);
@@ -314,7 +314,7 @@ void VR_Burn_TestFlamesOff (int v)
 	}
 	// }
 	// dprint(sprintf("burning: flames off the surface (%s, %g):%s; most %.1f\n", how, n, list, most));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58551, "burning: flames off the surface (%s, %g):%s; most %.1f\n"), how, n, list, most));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58558, "burning: flames off the surface (%s, %g):%s; most %.1f\n"), how, n, list, most));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -323,9 +323,9 @@ void VR_Burn_TestFlamesOff (int v)
 void VR_Burn_TestFrame ()
 {
 	QCPP_ENTERF(3951, 2);
-	float ask, before16, lit16, ok16, yourFlames, wid, btd, bi, bd, i, fk, back, d13, fd13, k13, i13, sk13, half13, npd, bestd, cand, ternary_77580, ternary_77581, ternary_77582, t0, t2, t4, t11;
-	int t1 = I(77587); // (read before written on a path: the VM's slot)
-	int p, mo, os16, oo16, n16, ternary, oself, bt, tt, ternary_77507, ternary_77508, os, fs, m13, e13, t13, ternary_77552, np, q, os11, nl, best, e, f, how, ternary_77573;
+	float ask, before16, lit16, ok16, yourFlames, wid, btd, bi, bd, i, fk, back, d13, fd13, k13, i13, sk13, half13, npd, bestd, cand, ternary_77597, ternary_77598, ternary_77599, t0, t2, t4, t11;
+	int t1 = I(77604); // (read before written on a path: the VM's slot)
+	int p, mo, os16, oo16, n16, ternary, oself, bt, tt, ternary_77524, ternary_77525, os, fs, m13, e13, t13, ternary_77569, np, q, os11, nl, best, e, f, how, ternary_77590;
 	glm::vec3 hit, from16, flame, way, so, fo, fm, fway, f13, s13, w13, o13, pm, from, emid, mid, at, v0, v1;
 	// float ask = cvar_hget(cvarh_vr_burn_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_burn_test);
@@ -336,9 +336,9 @@ void VR_Burn_TestFrame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_burn_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51673, "vr_burn_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51680, "vr_burn_test"), QSTR(53525, "0"));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
 	if (p == G->world)
 	{
@@ -353,7 +353,7 @@ void VR_Burn_TestFrame ()
 		// vector hit = p.origin + v_forward * 20 + '0 0 12';
 		hit = (E(p)->origin + (G->v_forward * 20.0f)) + glm::vec3(0.0f, 0.0f, 12.0f);
 		// dprint(sprintf("burning: test 13: you set on fire at %v\n", hit));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58552, "burning: test 13: you set on fire at %v\n"), hit));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58559, "burning: test 13: you set on fire at %v\n"), hit));
 		// VR_Burn_Ignite(p, world, hit, v_forward * -1, VR_BURN_NAIL); // (not by you: your own fire never lights you)
 		qc::VR_Burn_Ignite(p, G->world, hit, G->v_forward * -1.0f, G->VR_ATT_DAGGER_);
 		// return;
@@ -365,9 +365,9 @@ void VR_Burn_TestFrame ()
 		// entity mo = spawn();
 		mo = QBUILTINI(qb::spawn);
 		// mo.classname = "vr_burn_test_shooter";
-		QSETI(mo, fld::classname, 267373, QSTR(58553, "vr_burn_test_shooter"));
+		QSETI(mo, fld::classname, 267382, QSTR(58560, "vr_burn_test_shooter"));
 		// mo.flags = FL_MONSTER;
-		QSETF(mo, fld::flags, 267375, G->FL_MONSTER_);
+		QSETF(mo, fld::flags, 267384, G->FL_MONSTER_);
 		// makevectors(p.angles);
 		QBUILTIN(qb::makevectors, E(p)->angles);
 		// vector from16 = p.origin + v_forward * 48 + '0 0 12';
@@ -384,9 +384,9 @@ void VR_Burn_TestFrame ()
 		QSETV(OFS_RETURN, qbi::normalize((E(p)->origin + glm::vec3(0.0f, 0.0f, 12.0f)) - from16));
 		n16 = qc::launch_spike(from16, QV(OFS_RETURN));
 		// n16.classname = "lava_spike";
-		QSETI(n16, fld::classname, 267396, QSTR(55212, "lava_spike"));
+		QSETI(n16, fld::classname, 267405, QSTR(55219, "lava_spike"));
 		// n16.touch = lavaspike_touch;
-		QSETI(n16, fld::touch, 267398, G->lavaspike_touch);
+		QSETI(n16, fld::touch, 267407, G->lavaspike_touch);
 		// self = n16;
 		G->self = n16;
 		// other = p;
@@ -401,7 +401,7 @@ void VR_Burn_TestFrame ()
 		t0 = E(p)->burn_fire != G->world;
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(E(p)->burn_fire)->classname, QSTR(55227, "vr_burn")));
+			t1 = QI(QCPP_SEQ(E(E(p)->burn_fire)->classname, QSTR(55234, "vr_burn")));
 		}
 		t0 = t0 && QF(t1);
 		if (QI(t0))
@@ -414,13 +414,13 @@ void VR_Burn_TestFrame ()
 		// ok16 ? "PASS you burn" : "FAIL", before16));
 		if (ok16 != 0.0f)
 		{
-			ternary = QSTR(58555, "PASS you burn");
+			ternary = QSTR(58562, "PASS you burn");
 		}
 		else
 		{
-			ternary = QSTR(53500, "FAIL");
+			ternary = QSTR(53507, "FAIL");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58554, "burning: test 16: a monster's lava nail at you: %s (burning ..."), ternary, before16));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58561, "burning: test 16: a monster's lava nail at you: %s (burning ..."), ternary, before16));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -436,7 +436,7 @@ void VR_Burn_TestFrame ()
 			yourFlames = E(E(p)->burn_fire)->burn_count;
 		}
 		// dprint(sprintf("burning: test 14: your flames %g\n", yourFlames));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58556, "burning: test 14: your flames %g\n"), yourFlames));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58563, "burning: test 14: your flames %g\n"), yourFlames));
 		// VR_Burn_TestFlamesOff(p);
 		qc::VR_Burn_TestFlamesOff(p);
 		// return;
@@ -448,7 +448,7 @@ void VR_Burn_TestFrame ()
 		// if(!vr_have_lava) { dprint("burning: lava nail test requires the lava spike model (Rogue)\n"); return; }
 		if (!QI(G->vr_have_lava))
 		{
-			QBUILTIN(qb::dprint, QSTR(58557, "burning: lava nail test requires the lava spike model (Rogue..."));
+			QBUILTIN(qb::dprint, QSTR(58564, "burning: lava nail test requires the lava spike model (Rogue..."));
 			QCPP_LEAVE(); return;
 		}
 		// float wid = VRGetEntWeapon(p, cVR_MainHand);
@@ -458,13 +458,13 @@ void VR_Burn_TestFrame ()
 		if ((wid != 6.0f) && (wid != 7.0f))
 		{
 			// dprint("burning: test 5: no nailgun in the main hand\n");
-			QBUILTIN(qb::dprint, QSTR(58558, "burning: test 5: no nailgun in the main hand\n"));
+			QBUILTIN(qb::dprint, QSTR(58565, "burning: test 5: no nailgun in the main hand\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// p.ammo_lava_nails = max(p.ammo_lava_nails, 100);
 		F(OFS_RETURN) = qbi::max_(E(p)->ammo_lava_nails, 100.0f);
-		QSETF(p, fld::ammo_lava_nails, 267469, F(OFS_RETURN));
+		QSETF(p, fld::ammo_lava_nails, 267478, F(OFS_RETURN));
 		// VRSetEntWeaponFlags(p, cVR_MainHand, VRGetEntWeaponFlags(p, cVR_MainHand) | QVR_WPNFLAG_USE_SECONDARY_AMMO);
 		t2 = E(p)->weaponflags;
 		qc::VRSetEntWeaponFlags(p, G->TRUE_, (float)((int)(t2 + (E(p)->weaponflags2 * 0.0f)) | (int)G->TRUE_));
@@ -480,7 +480,7 @@ void VR_Burn_TestFrame ()
 		// self = oself;
 		G->self = oself;
 		// dprint("burning: test 5: lava nails loaded in the main hand\n");
-		QBUILTIN(qb::dprint, QSTR(58559, "burning: test 5: lava nails loaded in the main hand\n"));
+		QBUILTIN(qb::dprint, QSTR(58566, "burning: test 5: lava nails loaded in the main hand\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -493,7 +493,7 @@ void VR_Burn_TestFrame ()
 		// float btd = 100000;
 		btd = 100000.0f;
 		// entity tt = find(world, classname, "light_torch_small_walltorch");
-		tt = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55263, "light_torch_small_walltorch"));
+		tt = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55270, "light_torch_small_walltorch"));
 		// while(tt)
 		for (;;)
 		{
@@ -521,14 +521,14 @@ void VR_Burn_TestFrame ()
 				btd = qbi::vlen(QV(OFS_RETURN) - E(p)->origin);
 			}
 			// tt = find(tt, classname, "light_torch_small_walltorch");
-			tt = QBUILTINI(qb::find, tt, fld::classname, QSTR(55263, "light_torch_small_walltorch"));
+			tt = QBUILTINI(qb::find, tt, fld::classname, QSTR(55270, "light_torch_small_walltorch"));
 		}
 		// }
 		// if(bt == world)
 		if (bt == G->world)
 		{
 			// dprint("burning: test 6: no lit torch\n");
-			QBUILTIN(qb::dprint, QSTR(58560, "burning: test 6: no lit torch\n"));
+			QBUILTIN(qb::dprint, QSTR(58567, "burning: test 6: no lit torch\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -540,21 +540,21 @@ void VR_Burn_TestFrame ()
 			// bt.carry_player != world ? "held" : (bt.wt_state == 0 ? "on its wall" : "lying")));
 			if (E(bt)->carry_player != G->world)
 			{
-				ternary_77507 = QSTR(54752, "held");
+				ternary_77524 = QSTR(54759, "held");
 			}
 			else
 			{
 				if (E(bt)->wt_state == 0.0f)
 				{
-					ternary_77508 = QSTR(58562, "on its wall");
+					ternary_77525 = QSTR(58569, "on its wall");
 				}
 				else
 				{
-					ternary_77508 = QSTR(58563, "lying");
+					ternary_77525 = QSTR(58570, "lying");
 				}
-				ternary_77507 = ternary_77508;
+				ternary_77524 = ternary_77525;
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58561, "burning: test 7: the nearest lit torch's flame at %v (%s)\n"), flame, ternary_77507));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58568, "burning: test 7: the nearest lit torch's flame at %v (%s)\n"), flame, ternary_77524));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -569,7 +569,7 @@ void VR_Burn_TestFrame ()
 		// self = os;
 		G->self = os;
 		// dprint(sprintf("burning: test 6: a nail at the torch's flame at %v\n", flame));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58564, "burning: test 6: a nail at the torch's flame at %v\n"), flame));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58571, "burning: test 6: a nail at the torch's flame at %v\n"), flame));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -604,7 +604,7 @@ void VR_Burn_TestFrame ()
 		if (bi < 0.0f)
 		{
 			// dprint("burning: test 12: no map flame\n");
-			QBUILTIN(qb::dprint, QSTR(58565, "burning: test 12: no map flame\n"));
+			QBUILTIN(qb::dprint, QSTR(58572, "burning: test 12: no map flame\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -636,7 +636,7 @@ void VR_Burn_TestFrame ()
 		// self = fs;
 		G->self = fs;
 		// fk, fm, bd, back));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58566, "burning: test 12: a nail at the map's flame (kind %g) at %v,..."), fk, fm, bd, back));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58573, "burning: test 12: a nail at the map's flame (kind %g) at %v,..."), fk, fm, bd, back));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -710,7 +710,7 @@ void VR_Burn_TestFrame ()
 			i13 = i13 + 1.0f;
 		}
 		// for(entity t13 = find(world, classname, "light_torch_small_walltorch"); t13; t13 = find(t13, classname, "light_torch_small_walltorch"))
-		t13 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55263, "light_torch_small_walltorch"));
+		t13 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55270, "light_torch_small_walltorch"));
 		for (;;)
 		{
 			QCPP_LOOP(1);
@@ -733,13 +733,13 @@ void VR_Burn_TestFrame ()
 				k13 = 2.0f;
 			}
 			// }
-			t13 = QBUILTINI(qb::find, t13, fld::classname, QSTR(55263, "light_torch_small_walltorch"));
+			t13 = QBUILTINI(qb::find, t13, fld::classname, QSTR(55270, "light_torch_small_walltorch"));
 		}
 		// if(m13 == world || k13 < 0)
 		if ((m13 == G->world) || (k13 < 0.0f))
 		{
 			// m13.classname, k13));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58567, "burning: test 15: monster '%s', flame kind %g (none: -1; a m..."), QF(E(m13)->classname), k13));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58574, "burning: test 15: monster '%s', flame kind %g (none: -1; a m..."), QF(E(m13)->classname), k13));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -762,19 +762,19 @@ void VR_Burn_TestFrame ()
 		if (E(m13)->health > 0.0f)
 		{
 			// m13.enemy = p;
-			QSETI(m13, fld::enemy, 267800, p);
+			QSETI(m13, fld::enemy, 267809, p);
 		}
 		// m13.health, isragdoll(m13) ? ", a ragdoll" : "", k13, f13));
 		t4 = QBUILTINF(qb::isragdoll, m13) != 0.0f;
 		if (QI(t4))
 		{
-			ternary_77552 = QSTR(58569, ", a ragdoll");
+			ternary_77569 = QSTR(58576, ", a ragdoll");
 		}
 		else
 		{
-			ternary_77552 = QSTR(53418, "");
+			ternary_77569 = QSTR(53425, "");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58568, "burning: test 15: %s (health %g%s) set against the map's fla..."), QF(E(m13)->classname), E(m13)->health, ternary_77552, k13, f13));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58575, "burning: test 15: %s (health %g%s) set against the map's fla..."), QF(E(m13)->classname), E(m13)->health, ternary_77569, k13, f13));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -801,7 +801,7 @@ void VR_Burn_TestFrame ()
 		// if(!vr_have_lava) { dprint("burning: lava nail test requires the lava spike model (Rogue)\n"); return; }
 		if (!QI(G->vr_have_lava))
 		{
-			QBUILTIN(qb::dprint, QSTR(58557, "burning: lava nail test requires the lava spike model (Rogue..."));
+			QBUILTIN(qb::dprint, QSTR(58564, "burning: lava nail test requires the lava spike model (Rogue..."));
 			QCPP_LEAVE(); return;
 		}
 		// entity np = world;
@@ -809,7 +809,7 @@ void VR_Burn_TestFrame ()
 		// float npd = 100000;
 		npd = 100000.0f;
 		// entity q = find(world, classname, "vr_crate_piece");
-		q = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55112, "vr_crate_piece"));
+		q = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55119, "vr_crate_piece"));
 		// while(q)
 		for (;;)
 		{
@@ -830,14 +830,14 @@ void VR_Burn_TestFrame ()
 				npd = qbi::vlen(E(q)->origin - E(p)->origin);
 			}
 			// q = find(q, classname, "vr_crate_piece");
-			q = QBUILTINI(qb::find, q, fld::classname, QSTR(55112, "vr_crate_piece"));
+			q = QBUILTINI(qb::find, q, fld::classname, QSTR(55119, "vr_crate_piece"));
 		}
 		// }
 		// if(np == world)
 		if (np == G->world)
 		{
 			// dprint("burning: test 11: no piece near\n");
-			QBUILTIN(qb::dprint, QSTR(58570, "burning: test 11: no piece near\n"));
+			QBUILTIN(qb::dprint, QSTR(58577, "burning: test 11: no piece near\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -857,15 +857,15 @@ void VR_Burn_TestFrame ()
 		// self = os11;
 		G->self = os11;
 		// nl.classname = "lava_spike";
-		QSETI(nl, fld::classname, 267895, QSTR(55212, "lava_spike"));
+		QSETI(nl, fld::classname, 267904, QSTR(55219, "lava_spike"));
 		// nl.touch = lavaspike_touch;
-		QSETI(nl, fld::touch, 267897, G->lavaspike_touch);
+		QSETI(nl, fld::touch, 267906, G->lavaspike_touch);
 		// setmodel(nl, "progs/lspike.mdl");
-		QBUILTIN(qb::setmodel, nl, QSTR(53419, "progs/lspike.mdl"));
+		QBUILTIN(qb::setmodel, nl, QSTR(53426, "progs/lspike.mdl"));
 		// setsize(nl, VEC_ORIGIN, VEC_ORIGIN);
 		QBUILTIN(qb::setsize, nl, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// dprint(sprintf("burning: test 11: a lava nail at the piece at %v (charred %g)\n", pm, np.vr_charred));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58571, "burning: test 11: a lava nail at the piece at %v (charred %g..."), pm, E(np)->vr_charred));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58578, "burning: test 11: a lava nail at the piece at %v (charred %g..."), pm, E(np)->vr_charred));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -911,7 +911,7 @@ void VR_Burn_TestFrame ()
 	if (best == G->world)
 	{
 		// dprint("burning: test: no monster or corpse near\n");
-		QBUILTIN(qb::dprint, QSTR(58572, "burning: test: no monster or corpse near\n"));
+		QBUILTIN(qb::dprint, QSTR(58579, "burning: test: no monster or corpse near\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -921,15 +921,15 @@ void VR_Burn_TestFrame ()
 		// entity f = best.burn_fire;
 		f = E(best)->burn_fire;
 		// string how = "not burning";
-		how = QSTR(58573, "not burning");
+		how = QSTR(58580, "not burning");
 		// if(f != world)
 		if (f != G->world)
 		{
 			// how = sprintf("%g flames, %.1f s left", f.burn_count, f.burn_end - time);
-			how = QBUILTINI(qb::sprintf, QSTR(58574, "%g flames, %.1f s left"), E(f)->burn_count, E(f)->burn_end - G->time);
+			how = QBUILTINI(qb::sprintf, QSTR(58581, "%g flames, %.1f s left"), E(f)->burn_count, E(f)->burn_end - G->time);
 		}
 		// best.health, best.vr_corpse, best.skin, best.vr_charred, how));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58575, "burning: %s at %v, health %g, corpse %g, skin %g, charred %g..."), QF(E(best)->classname), E(best)->origin, E(best)->health, E(best)->vr_corpse, E(best)->skin, E(best)->vr_charred, how));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58582, "burning: %s at %v, health %g, corpse %g, skin %g, charred %g..."), QF(E(best)->classname), E(best)->origin, E(best)->health, E(best)->vr_corpse, E(best)->skin, E(best)->vr_charred, how));
 		// VR_Burn_TestFlamesOff(best);
 		qc::VR_Burn_TestFlamesOff(best);
 		// return;
@@ -943,13 +943,13 @@ void VR_Burn_TestFrame ()
 		t4 = qc::VR_Prop_Metal(best) != 0.0f;
 		if (QI(t4))
 		{
-			ternary_77573 = QSTR(58577, "an explosive box (metal)");
+			ternary_77590 = QSTR(58584, "an explosive box (metal)");
 		}
 		else
 		{
-			ternary_77573 = E(best)->classname;
+			ternary_77590 = E(best)->classname;
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58576, "burning: test %g: %s can't burn (health %g)\n"), ask, ternary_77573, E(best)->health));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58583, "burning: test %g: %s can't burn (health %g)\n"), ask, ternary_77590, E(best)->health));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -961,36 +961,36 @@ void VR_Burn_TestFrame ()
 	// at_z = mid_z + (best.health > 0 ? (best.absmax_z - mid_z) * 0.3 : 0);
 	if (E(best)->health > 0.0f)
 	{
-		ternary_77580 = (E(best)->absmax.z - mid.z) * 0.300000012f;
+		ternary_77597 = (E(best)->absmax.z - mid.z) * 0.300000012f;
 	}
 	else
 	{
-		ternary_77580 = 0.0f;
+		ternary_77597 = 0.0f;
 	}
-	at.z = mid.z + ternary_77580;
+	at.z = mid.z + ternary_77597;
 	// at = VR_Burn_OnBody(best, at);
 	at = qc::VR_Burn_OnBody(best, at);
 	// dprint(sprintf("burning: test %g on %s (health %g, corpse %g)\n", ask, best.classname, best.health, best.vr_corpse));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58578, "burning: test %g on %s (health %g, corpse %g)\n"), ask, QF(E(best)->classname), E(best)->health, E(best)->vr_corpse));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58585, "burning: test %g on %s (health %g, corpse %g)\n"), ask, QF(E(best)->classname), E(best)->health, E(best)->vr_corpse));
 	// VR_Burn_Ignite(best, p, at, mid - p.origin, ask == 2 ? VR_BURN_NAIL : (ask == 3 ? VR_BURN_TOUCH : VR_BURN_BLOW));
 	v0 = mid - E(p)->origin;
 	if (ask == 2.0f)
 	{
-		ternary_77581 = G->VR_ATT_DAGGER_;
+		ternary_77598 = G->VR_ATT_DAGGER_;
 	}
 	else
 	{
 		if (ask == 3.0f)
 		{
-			ternary_77582 = G->TRUE_;
+			ternary_77599 = G->TRUE_;
 		}
 		else
 		{
-			ternary_77582 = G->cVR_OffHand;
+			ternary_77599 = G->cVR_OffHand;
 		}
-		ternary_77581 = ternary_77582;
+		ternary_77598 = ternary_77599;
 	}
-	qc::VR_Burn_Ignite(best, p, at, v0, ternary_77581);
+	qc::VR_Burn_Ignite(best, p, at, v0, ternary_77598);
 	// };
 	QCPP_LEAVE(); return;
 }

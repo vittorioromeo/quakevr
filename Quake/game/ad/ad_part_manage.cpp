@@ -53,7 +53,7 @@ void ad_finish_particle ()
 	if (E(G->self)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_RETURN]\b This is not a particle!?!\n");
-		QBUILTIN(qb::dprint, QSTR(67442, "................. This is not a particle!?!\n"));
+		QBUILTIN(qb::dprint, QSTR(67449, "................. This is not a particle!?!\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -61,26 +61,26 @@ void ad_finish_particle ()
 	if (E(E(G->self)->owner)->ad_pemit_tcount > 0.0f)
 	{
 		// self.owner.ad_pemit_tcount = self.owner.ad_pemit_tcount - 1;
-		QSETF(E(G->self)->owner, fld::ad_pemit_tcount, 459468, E(E(G->self)->owner)->ad_pemit_tcount - 1.0f);
+		QSETF(E(G->self)->owner, fld::ad_pemit_tcount, 459477, E(E(G->self)->owner)->ad_pemit_tcount - 1.0f);
 	}
 	// self.velocity = ad_VEC_ORIGIN;  // no more movement
-	QSETV3(G->self, fld::velocity, 459470, G->VEC_ORIGIN_);
+	QSETV3(G->self, fld::velocity, 459479, G->VEC_ORIGIN_);
 	// self.avelocity = ad_VEC_ORIGIN;
-	QSETV3(G->self, fld::avelocity, 459472, G->VEC_ORIGIN_);
+	QSETV3(G->self, fld::avelocity, 459481, G->VEC_ORIGIN_);
 	// self.origin = ad_VEC_ORIGIN;
-	QSETV3(G->self, fld::origin, 459474, G->VEC_ORIGIN_);
+	QSETV3(G->self, fld::origin, 459483, G->VEC_ORIGIN_);
 	// self.ad_part_active = ad_FALSE;  // Finished with particle
-	QSETF(G->self, fld::ad_part_active, 459476, 0.0f);
+	QSETF(G->self, fld::ad_part_active, 459485, 0.0f);
 	// setmodel(self, "");    // Remove from world
-	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// self.owner = world;    // No owner anymore
-	QSETI(G->self, fld::owner, 459481, G->world);
+	QSETI(G->self, fld::owner, 459490, G->world);
 	// self.skin = self.frame = self.flags = ad_FALSE;
-	QSETF(G->self, fld::flags, 459483, 0.0f);
-	QSETF(G->self, fld::frame, 459485, 0.0f);
-	QSETF(G->self, fld::skin, 459487, 0.0f);
+	QSETF(G->self, fld::flags, 459492, 0.0f);
+	QSETF(G->self, fld::frame, 459494, 0.0f);
+	QSETF(G->self, fld::skin, 459496, 0.0f);
 	// self.gravity = 1;
-	QSETF(G->self, fld::gravity, 459489, 1.0f);
+	QSETF(G->self, fld::gravity, 459498, 1.0f);
 	// if (ad_part_total > 1) ad_part_total = ad_part_total - 1;
 	if (G->ad_part_total > 1.0f)
 	{
@@ -90,25 +90,25 @@ void ad_finish_particle ()
 	if (E(G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_RETURN]\b Current free particle is wrong classtype!!\n");
-		QBUILTIN(qb::dprint, QSTR(67443, "................. Current free particle is wrong classtype!!..."));
+		QBUILTIN(qb::dprint, QSTR(67450, "................. Current free particle is wrong classtype!!..."));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_entchain = ad_part_free.ad_entchain;  // link new particle forward in chain
-	QSETI(G->self, fld::ad_entchain, 459501, E(G->ad_part_free)->ad_entchain);
+	QSETI(G->self, fld::ad_entchain, 459510, E(G->ad_part_free)->ad_entchain);
 	// ad_part_free.ad_entchain = self;    // link free particle to new particle
-	QSETI(G->ad_part_free, fld::ad_entchain, 459503, G->self);
+	QSETI(G->ad_part_free, fld::ad_entchain, 459512, G->self);
 	// if (ad_part_debug == 2) {
 	if (G->ad_part_debug == 2.0f)
 	{
 		// dprint("Return Free ("); dprint(ftos(ad_part_free.cnt));
-		QBUILTIN(qb::dprint, QSTR(67444, "Return Free ("));
+		QBUILTIN(qb::dprint, QSTR(67451, "Return Free ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->ad_part_free)->cnt));
 		// dprint(") Next ("); dprint(ftos(ad_part_free.ad_entchain.cnt));
-		QBUILTIN(qb::dprint, QSTR(67445, ") Next ("));
+		QBUILTIN(qb::dprint, QSTR(67452, ") Next ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(E(G->ad_part_free)->ad_entchain)->cnt));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -130,26 +130,26 @@ int ad_fetch_particle ()
 	if (G->ad_part_debug == 1.0f)
 	{
 		// sprint(ad_client_ent, "CREATE Particle ("); sprint(ad_client_ent, ftos(ad_part_total));
-		qc::sprint(G->ad_client_ent, QSTR(67446, "CREATE Particle ("));
+		qc::sprint(G->ad_client_ent, QSTR(67453, "CREATE Particle ("));
 		QBUILTIN(qb::ftos, G->ad_part_total);
 		qc::sprint(G->ad_client_ent, QI(F(OFS_RETURN)));
 		// sprint(ad_client_ent, "/"); sprint(ad_client_ent, ftos(ad_part_max));
-		qc::sprint(G->ad_client_ent, QSTR(67447, "/"));
+		qc::sprint(G->ad_client_ent, QSTR(67454, "/"));
 		QBUILTIN(qb::ftos, G->ad_part_max);
 		qc::sprint(G->ad_client_ent, QI(F(OFS_RETURN)));
 		// sprint(ad_client_ent, ")\n");
-		qc::sprint(G->ad_client_ent, QSTR(62824, ")\n"));
+		qc::sprint(G->ad_client_ent, QSTR(62831, ")\n"));
 	}
 	// if (ad_part_total >= ad_part_max - 1) {
 	if (G->ad_part_total >= (G->ad_part_max - 1.0f))
 	{
 		// if (ad_part_message < time) {
-		if (!(G->ad_part_message < G->time)) goto s459628;
+		if (!(G->ad_part_message < G->time)) goto s459637;
 		// dprint("\b[PARTICLE]\b current limit ("); dprint(ftos(ad_part_max));
-		QBUILTIN(qb::dprint, QSTR(67448, ".......... current limit ("));
+		QBUILTIN(qb::dprint, QSTR(67455, ".......... current limit ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_part_max));
 		// dprint(") too low!\n");
-		QBUILTIN(qb::dprint, QSTR(67449, ") too low!\n"));
+		QBUILTIN(qb::dprint, QSTR(67456, ") too low!\n"));
 		// ad_part_message = time + 5; // interval console spam
 		G->ad_part_message = G->time + 5.0f;
 		// return (ad_tpart_ret);
@@ -159,7 +159,7 @@ int ad_fetch_particle ()
 	if (E(G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_FETCH]\b Current free particle is wrong classtype!!\n");
-		QBUILTIN(qb::dprint, QSTR(67450, "................ Current free particle is wrong classtype!!\n"));
+		QBUILTIN(qb::dprint, QSTR(67457, "................ Current free particle is wrong classtype!!\n"));
 		// return (ad_tpart_ret);
 		return QRET(ad_tpart_ret);
 	}
@@ -167,46 +167,46 @@ int ad_fetch_particle ()
 	if (E(E(G->ad_part_free)->ad_entchain)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_FETCH]\b Next free particle is wrong classtype!!\n");
-		QBUILTIN(qb::dprint, QSTR(67451, "................ Next free particle is wrong classtype!!\n"));
+		QBUILTIN(qb::dprint, QSTR(67458, "................ Next free particle is wrong classtype!!\n"));
 		// dprint("Free ("); dprint(ftos(ad_part_free.cnt));
-		QBUILTIN(qb::dprint, QSTR(67452, "Free ("));
+		QBUILTIN(qb::dprint, QSTR(67459, "Free ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->ad_part_free)->cnt));
 		// dprint(") Ctype ("); dprint(ftos(ad_part_free.ad_classtype));
-		QBUILTIN(qb::dprint, QSTR(67453, ") Ctype ("));
+		QBUILTIN(qb::dprint, QSTR(67460, ") Ctype ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->ad_part_free)->ad_classtype));
 		// dprint(") Next ("); dprint(ftos(ad_part_free.ad_entchain.cnt));
-		QBUILTIN(qb::dprint, QSTR(67445, ") Next ("));
+		QBUILTIN(qb::dprint, QSTR(67452, ") Next ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(E(G->ad_part_free)->ad_entchain)->cnt));
 		// dprint(") Ctype ("); dprint(ftos(ad_part_free.ad_entchain.ad_classtype));
-		QBUILTIN(qb::dprint, QSTR(67453, ") Ctype ("));
+		QBUILTIN(qb::dprint, QSTR(67460, ") Ctype ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(E(G->ad_part_free)->ad_entchain)->ad_classtype));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// return (ad_tpart_ret);
 		return QRET(ad_tpart_ret);
 	}
 	// ad_tpart_ret = ad_part_free.ad_entchain;    // return next free particle
 	ad_tpart_ret = E(G->ad_part_free)->ad_entchain;
 	// ad_part_free.ad_entchain = ad_tpart_ret.ad_entchain; // Skip forward in the chain
-	QSETI(G->ad_part_free, fld::ad_entchain, 459607, E(ad_tpart_ret)->ad_entchain);
+	QSETI(G->ad_part_free, fld::ad_entchain, 459616, E(ad_tpart_ret)->ad_entchain);
 	// ad_part_total = ad_part_total + 1;
 	G->ad_part_total = G->ad_part_total + 1.0f;
 	// ad_tpart_ret.ad_part_active = ad_TRUE;
-	QSETF(ad_tpart_ret, fld::ad_part_active, 459610, G->TRUE_);
+	QSETF(ad_tpart_ret, fld::ad_part_active, 459619, G->TRUE_);
 	// if (ad_part_debug == 2) {
 	if (G->ad_part_debug == 2.0f)
 	{
 		// dprint("Fetch Free ("); dprint(ftos(ad_part_free.cnt));
-		QBUILTIN(qb::dprint, QSTR(67454, "Fetch Free ("));
+		QBUILTIN(qb::dprint, QSTR(67461, "Fetch Free ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->ad_part_free)->cnt));
 		// dprint(") return ("); dprint(ftos(ad_tpart_ret.cnt));
-		QBUILTIN(qb::dprint, QSTR(67455, ") return ("));
+		QBUILTIN(qb::dprint, QSTR(67462, ") return ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_tpart_ret)->cnt));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// return (ad_tpart_ret);
-s459628:
+s459637:
 	return QRET(ad_tpart_ret);
 }
 
@@ -226,13 +226,13 @@ void ad_generate_particlechain ()
 	if ((E(G->self)->count + 1.0f) < G->ad_part_max)
 	{
 		// dprint("\b[PCHAIN]\b Part bank (");
-		QBUILTIN(qb::dprint, QSTR(67456, "........ Part bank ("));
+		QBUILTIN(qb::dprint, QSTR(67463, "........ Part bank ("));
 		// dprint(ftos(self.count)); dprint(" / ");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->self)->count));
-		QBUILTIN(qb::dprint, QSTR(66989, " / "));
+		QBUILTIN(qb::dprint, QSTR(66996, " / "));
 		// dprint(ftos(ad_part_max)); dprint(")\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_part_max));
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// while (ad_pcount < ad_PARTICLE_BANK) {
 		for (;;)
 		{
@@ -241,22 +241,22 @@ void ad_generate_particlechain ()
 			// ad_part = spawn();
 			G->ad_part = QBUILTINI(qb::spawn);
 			// ad_part.solid = ad_SOLID_NOT;
-			QSETF(G->ad_part, fld::solid, 459655, 0.0f);
+			QSETF(G->ad_part, fld::solid, 459664, 0.0f);
 			// ad_part.owner = world;
-			QSETI(G->ad_part, fld::owner, 459657, G->world);
+			QSETI(G->ad_part, fld::owner, 459666, G->world);
 			// ad_part.ad_part_active = ad_FALSE;
-			QSETF(G->ad_part, fld::ad_part_active, 459659, 0.0f);
+			QSETF(G->ad_part, fld::ad_part_active, 459668, 0.0f);
 			// ad_part.classname = "particle";
-			QSETI(G->ad_part, fld::classname, 459661, QSTR(67457, "particle"));
+			QSETI(G->ad_part, fld::classname, 459670, QSTR(67464, "particle"));
 			// ad_part.ad_classtype = ad_CT_PARTICLE;
-			QSETF(G->ad_part, fld::ad_classtype, 459663, G->GH_HOLD_SPEED_);
+			QSETF(G->ad_part, fld::ad_classtype, 459672, G->GH_HOLD_SPEED_);
 			// if (ad_engine == ad_ENG_DPEXT) ad_part.effects = ad_part.effects + ad_EF_NOSHADOW;
 			if (G->ad_engine == G->VR_ATT_DAGGER_)
 			{
-				QSETF(G->ad_part, fld::effects, 459669, E(G->ad_part)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+				QSETF(G->ad_part, fld::effects, 459678, E(G->ad_part)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			}
 			// ad_part.cnt = self.count + ad_pcount;
-			QSETF(G->ad_part, fld::cnt, 459673, E(G->self)->count + ad_pcount);
+			QSETF(G->ad_part, fld::cnt, 459682, E(G->self)->count + ad_pcount);
 			// ad_pcount = ad_pcount + 1;  // Increase loop
 			ad_pcount = ad_pcount + 1.0f;
 			// if (ad_part_prev.ad_classtype != ad_CT_PARTICLE)
@@ -268,19 +268,19 @@ void ad_generate_particlechain ()
 			}
 			else
 			{
-				QSETI(ad_part_prev, fld::ad_entchain, 459681, G->ad_part);
+				QSETI(ad_part_prev, fld::ad_entchain, 459690, G->ad_part);
 				// ad_part_prev = ad_part;    // Setup previous particle in chain
 			}
 			ad_part_prev = G->ad_part;
 		}
 		// }
 		// self.count = self.count + ad_PARTICLE_BANK;
-		QSETF(G->self, fld::count, 459687, E(G->self)->count + G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		QSETF(G->self, fld::count, 459696, E(G->self)->count + G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// if (ad_part_start.ad_classtype != ad_CT_PARTICLE) {
 		if (E(G->ad_part_start)->ad_classtype != G->GH_HOLD_SPEED_)
 		{
 			// ad_part_start = ad_part.ad_entchain = ad_part_first;
-			QSETI(G->ad_part, fld::ad_entchain, 459692, ad_part_first);
+			QSETI(G->ad_part, fld::ad_entchain, 459701, ad_part_first);
 			G->ad_part_start = ad_part_first;
 			// ad_part_free = ad_part_first.ad_entchain;  // Move forward 1
 			G->ad_part_free = E(ad_part_first)->ad_entchain;
@@ -291,9 +291,9 @@ void ad_generate_particlechain ()
 		}
 		else
 		{
-			QSETI(G->ad_part_end, fld::ad_entchain, 459698, ad_part_first);
+			QSETI(G->ad_part_end, fld::ad_entchain, 459707, ad_part_first);
 			// ad_part.ad_entchain = ad_part_start;    // Link current and start together
-			QSETI(G->ad_part, fld::ad_entchain, 459700, G->ad_part_start);
+			QSETI(G->ad_part, fld::ad_entchain, 459709, G->ad_part_start);
 			// ad_part_end = ad_part;      // Move end of bank forward
 			G->ad_part_end = G->ad_part;
 			// if (self.count + 1 < ad_part_max) {
@@ -302,14 +302,14 @@ void ad_generate_particlechain ()
 	if ((E(G->self)->count + 1.0f) < G->ad_part_max)
 	{
 		// self.think = ad_generate_particlechain;
-		QSETI(G->self, fld::think, 459707, G->ad_generate_particlechain);
+		QSETI(G->self, fld::think, 459716, G->ad_generate_particlechain);
 		// self.nextthink = time + 0.2;
-		QSETF(G->self, fld::nextthink, 459710, G->time + 0.200000003f);
+		QSETF(G->self, fld::nextthink, 459719, G->time + 0.200000003f);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else self.waitmin = ad_FALSE;
-	QSETF(G->self, fld::waitmin, 459713, 0.0f);
+	QSETF(G->self, fld::waitmin, 459722, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -326,25 +326,25 @@ void ad_setup_particlechain ()
 		// ad_part_control = spawn();
 		G->ad_part_control = QBUILTINI(qb::spawn);
 		// ad_part_control.solid = ad_SOLID_NOT;
-		QSETF(G->ad_part_control, fld::solid, 459722, 0.0f);
+		QSETF(G->ad_part_control, fld::solid, 459731, 0.0f);
 		// ad_part_control.ad_classtype = ad_CT_PARTICLECONT;
-		QSETF(G->ad_part_control, fld::ad_classtype, 459724, G->ad_CG_TEMPENT);
+		QSETF(G->ad_part_control, fld::ad_classtype, 459733, G->ad_CG_TEMPENT);
 		// dprint("\b[PCHAIN]\b Creating controller\n");
-		QBUILTIN(qb::dprint, QSTR(67458, "........ Creating controller\n"));
+		QBUILTIN(qb::dprint, QSTR(67465, "........ Creating controller\n"));
 		// ad_part_free = ad_part_end = ad_part_start = world;
 		G->ad_part_start = G->world;
 		G->ad_part_end = G->world;
 		G->ad_part_free = G->world;
 		// ad_part_total = ad_part_control.count = 0;
-		QSETF(G->ad_part_control, fld::count, 459731, 0.0f);
+		QSETF(G->ad_part_control, fld::count, 459740, 0.0f);
 		G->ad_part_total = 0.0f;
 		// ad_part_control.waitmin = ad_TRUE;
-		QSETF(G->ad_part_control, fld::waitmin, 459734, G->TRUE_);
+		QSETF(G->ad_part_control, fld::waitmin, 459743, G->TRUE_);
 	}
 	// ad_part_control.think = ad_generate_particlechain;
-	QSETI(G->ad_part_control, fld::think, 459736, G->ad_generate_particlechain);
+	QSETI(G->ad_part_control, fld::think, 459745, G->ad_generate_particlechain);
 	// ad_part_control.nextthink = time + 0.3;
-	QSETF(G->ad_part_control, fld::nextthink, 459739, G->time + 0.300000012f);
+	QSETF(G->ad_part_control, fld::nextthink, 459748, G->time + 0.300000012f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -353,7 +353,7 @@ void ad_setup_particlechain ()
 void ad_extend_particlechain ()
 {
 	QCPP_ENTERF(10028, 3);
-	float ad_new_part_max = F(77138); // (read before written on a path: the VM's slot)
+	float ad_new_part_max = F(77155); // (read before written on a path: the VM's slot)
 	// if (ad_part_control.ad_classtype != ad_CT_PARTICLECONT) return;
 	if (E(G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
 	{
@@ -387,16 +387,16 @@ void ad_extend_particlechain ()
 	// else ad_part_max = ad_new_part_max;
 	G->ad_part_max = ad_new_part_max;
 	// dprint("\b[WORLD]\b New max particles (");
-	QBUILTIN(qb::dprint, QSTR(67459, "....... New max particles ("));
+	QBUILTIN(qb::dprint, QSTR(67466, "....... New max particles ("));
 	// dprint(ftos(ad_part_max)); dprint(")\n");
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_part_max));
-	QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	// ad_part_control.think = ad_generate_particlechain;
-	QSETI(G->ad_part_control, fld::think, 459772, G->ad_generate_particlechain);
+	QSETI(G->ad_part_control, fld::think, 459781, G->ad_generate_particlechain);
 	// ad_part_control.nextthink = time + 0.3;
-	QSETF(G->ad_part_control, fld::nextthink, 459775, G->time + 0.300000012f);
+	QSETF(G->ad_part_control, fld::nextthink, 459784, G->time + 0.300000012f);
 	// ad_part_control.waitmin = ad_TRUE;
-	QSETF(G->ad_part_control, fld::waitmin, 459777, G->TRUE_);
+	QSETF(G->ad_part_control, fld::waitmin, 459786, G->TRUE_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -407,82 +407,82 @@ void ad_setup_particleprecache ()
 	QCPP_ENTERF(10029, 2);
 	// precache_model (ad_PART_TORCH1);   // Embers - Red/Yellow
 	I(OFS_PARM0) = G->ad_PART_TORCH1;
-	QCPP_BUILTIN(459781, 1, 19); // precache_model
+	QCPP_BUILTIN(459790, 1, 19); // precache_model
 	// precache_model (ad_PART_TORCH2);   // Embers - Red/Yellow
 	I(OFS_PARM0) = G->ad_PART_TORCH2;
-	QCPP_BUILTIN(459783, 1, 19); // precache_model
+	QCPP_BUILTIN(459792, 1, 19); // precache_model
 	// precache_model (ad_PART_BOOKRUNE1);  // Celtic Book Runes
 	I(OFS_PARM0) = G->ad_PART_BOOKRUNE1;
-	QCPP_BUILTIN(459785, 1, 19); // precache_model
+	QCPP_BUILTIN(459794, 1, 19); // precache_model
 	// precache_model (ad_PART_BOOKRUNE2);  // Celtic Book Runes
 	I(OFS_PARM0) = G->ad_PART_BOOKRUNE2;
-	QCPP_BUILTIN(459787, 1, 19); // precache_model
+	QCPP_BUILTIN(459796, 1, 19); // precache_model
 	// precache_model (ad_PART_BUBBLE_BLUE);  // Bubbles - Blue
 	I(OFS_PARM0) = G->ad_PART_BUBBLE_BLUE;
-	QCPP_BUILTIN(459789, 1, 19); // precache_model
+	QCPP_BUILTIN(459798, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTMED_BLUE);  // Dots - Medium Blue
 	I(OFS_PARM0) = G->ad_PART_DOTMED_BLUE;
-	QCPP_BUILTIN(459791, 1, 19); // precache_model
+	QCPP_BUILTIN(459800, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_BLUE);  // Dots - Small Blue
 	I(OFS_PARM0) = G->ad_PART_DOTSML_BLUE;
-	QCPP_BUILTIN(459793, 1, 19); // precache_model
+	QCPP_BUILTIN(459802, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTMED_DBLUE);  // Dots - Medium Dark Blue
 	I(OFS_PARM0) = G->ad_PART_DOTMED_DBLUE;
-	QCPP_BUILTIN(459795, 1, 19); // precache_model
+	QCPP_BUILTIN(459804, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_DBLUE);  // Dots - Small Dark Blue
 	I(OFS_PARM0) = G->ad_PART_DOTSML_DBLUE;
-	QCPP_BUILTIN(459797, 1, 19); // precache_model
+	QCPP_BUILTIN(459806, 1, 19); // precache_model
 	// precache_model (ad_PART_BUBBLE_YELLOW); // Bubbles - Yellow
 	I(OFS_PARM0) = G->ad_PART_BUBBLE_YELLOW;
-	QCPP_BUILTIN(459799, 1, 19); // precache_model
+	QCPP_BUILTIN(459808, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTMED_YELLOW); // Dots - Medium Yellow
 	I(OFS_PARM0) = G->ad_PART_DOTMED_YELLOW;
-	QCPP_BUILTIN(459801, 1, 19); // precache_model
+	QCPP_BUILTIN(459810, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_YELLOW); // Dots - Small Yellow
 	I(OFS_PARM0) = G->ad_PART_DOTSML_YELLOW;
-	QCPP_BUILTIN(459803, 1, 19); // precache_model
+	QCPP_BUILTIN(459812, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_GOLD);  // Dots - Small Gold
 	I(OFS_PARM0) = G->ad_PART_DOTSML_GOLD;
-	QCPP_BUILTIN(459805, 1, 19); // precache_model
+	QCPP_BUILTIN(459814, 1, 19); // precache_model
 	// precache_model (ad_PART_BUBBLE_RED);  // Bubbles - Red
 	I(OFS_PARM0) = G->ad_PART_BUBBLE_RED;
-	QCPP_BUILTIN(459807, 1, 19); // precache_model
+	QCPP_BUILTIN(459816, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTMED_RED);  // Dots - Medium Red
 	I(OFS_PARM0) = G->ad_PART_DOTMED_RED;
-	QCPP_BUILTIN(459809, 1, 19); // precache_model
+	QCPP_BUILTIN(459818, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_RED);  // Dots - Small Red
 	I(OFS_PARM0) = G->ad_PART_DOTSML_RED;
-	QCPP_BUILTIN(459811, 1, 19); // precache_model
+	QCPP_BUILTIN(459820, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTMED_GREEN);  // Dots - Medium Green
 	I(OFS_PARM0) = G->ad_PART_DOTMED_GREEN;
-	QCPP_BUILTIN(459813, 1, 19); // precache_model
+	QCPP_BUILTIN(459822, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_GREEN);  // Dots - Small Green
 	I(OFS_PARM0) = G->ad_PART_DOTSML_GREEN;
-	QCPP_BUILTIN(459815, 1, 19); // precache_model
+	QCPP_BUILTIN(459824, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTMED_LGREEN); // Dots - Medium Light Green
 	I(OFS_PARM0) = G->ad_PART_DOTMED_LGREEN;
-	QCPP_BUILTIN(459817, 1, 19); // precache_model
+	QCPP_BUILTIN(459826, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_LGREEN); // Dots - Small Light Green
 	I(OFS_PARM0) = G->ad_PART_DOTSML_LGREEN;
-	QCPP_BUILTIN(459819, 1, 19); // precache_model
+	QCPP_BUILTIN(459828, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_PURP);  // Dots - Purple/Pink
 	I(OFS_PARM0) = G->ad_PART_DOTSML_PURP;
-	QCPP_BUILTIN(459821, 1, 19); // precache_model
+	QCPP_BUILTIN(459830, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTMED_PURP);  // Dots - Purple/Pink
 	I(OFS_PARM0) = G->ad_PART_DOTMED_PURP;
-	QCPP_BUILTIN(459823, 1, 19); // precache_model
+	QCPP_BUILTIN(459832, 1, 19); // precache_model
 	// precache_model (ad_PART_BUBBLE_WHITE);  // Bubbles - White
 	I(OFS_PARM0) = G->ad_PART_BUBBLE_WHITE;
-	QCPP_BUILTIN(459825, 1, 19); // precache_model
+	QCPP_BUILTIN(459834, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_WHITE);  // Dots - Small White
 	I(OFS_PARM0) = G->ad_PART_DOTSML_WHITE;
-	QCPP_BUILTIN(459827, 1, 19); // precache_model
+	QCPP_BUILTIN(459836, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTMED_GREY);  // Dots - Medium Grey
 	I(OFS_PARM0) = G->ad_PART_DOTMED_GREY;
-	QCPP_BUILTIN(459829, 1, 19); // precache_model
+	QCPP_BUILTIN(459838, 1, 19); // precache_model
 	// precache_model (ad_PART_DOTSML_GREY);  // Dots - Small Grey
 	I(OFS_PARM0) = G->ad_PART_DOTSML_GREY;
-	QCPP_BUILTIN(459831, 1, 19); // precache_model
+	QCPP_BUILTIN(459840, 1, 19); // precache_model
 	// };
 	QCPP_LEAVE(); return;
 }

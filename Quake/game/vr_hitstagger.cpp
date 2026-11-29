@@ -57,7 +57,7 @@ float VR_HitStagger_Head (int e, glm::vec3 xAt)
 float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
 {
 	QCPP_ENTERF(9368, 3);
-	float full, ternary, share, ternary_77488, score, lo, p, resist, t0;
+	float full, ternary, share, ternary_77505, score, lo, p, resist, t0;
 	// float full = e.max_health > 0 ? e.max_health : e.health;
 	if (E(e)->max_health > 0.0f)
 	{
@@ -73,13 +73,13 @@ float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
 	{
 		t0 = qbi::max_(0.0f, xDamage) / full;
 		t0 = qbi::min_(1.0f, t0);
-		ternary_77488 = t0;
+		ternary_77505 = t0;
 	}
 	else
 	{
-		ternary_77488 = 0.0f;
+		ternary_77505 = 0.0f;
 	}
-	share = ternary_77488;
+	share = ternary_77505;
 	// float score = xImpact + max(0, cvar_hget(cvarh_vr_hit_stagger_damage)) * share;
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_damage)) * share;
 	score = xImpact + t0;
@@ -108,7 +108,7 @@ float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
 float VR_HitStagger_Can (int e, int xBy)
 {
 	QCPP_ENTERF(9369, 2);
-	float t1 = F(77487); // (read before written on a path: the VM's slot)
+	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float full, ternary, t0;
 	// if(!cvar_hget(cvarh_vr_hit_stagger) || (!(xBy.flags & FL_CLIENT) && !vr_hst_impact) || !(e.flags & FL_MONSTER) || e.health <= 0 ||
 	t0 = !qbi::cvar_hget(G->cvarh_vr_hit_stagger);
@@ -187,7 +187,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	// float chance = VR_HitStagger_Chance(e, xImpact, xDamage);
 	chance = qc::VR_HitStagger_Chance(e, xImpact, xDamage);
 	// e.vr_hst_last_chance = chance; // (the tests compare them: vr_systems_test 16)
-	QSETF(e, fld::vr_hst_last_chance, 420523, chance);
+	QSETF(e, fld::vr_hst_last_chance, 420532, chance);
 	// float roll = random();
 	roll = qbi::random();
 	// float loud = vr_hst_test || cvar_hget(cvarh_vr_knockdown_debug);
@@ -203,7 +203,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 		if (loud && (chance > 0.0f))
 		{
 			// e.classname, xWhat, xImpact, xDamage, chance, roll));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63788, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), QF(E(e)->classname), xWhat, xImpact, xDamage, chance, roll));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63795, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), QF(E(e)->classname), xWhat, xImpact, xDamage, chance, roll));
 		}
 		// return 0;
 		return QRET(0.0f);
@@ -225,7 +225,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	// e.vr_hst_next = time + max(0, cvar_hget(cvarh_vr_hit_stagger_cooldown));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hit_stagger_cooldown);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	QSETF(e, fld::vr_hst_next, 420570, G->time + F(OFS_RETURN));
+	QSETF(e, fld::vr_hst_next, 420579, G->time + F(OFS_RETURN));
 	// VR_Manhandle_Shaken(e); // (a hand's hold may knock it down a moment: vr_foegrab_manhandle_stagger)
 	qc::VR_Manhandle_Shaken(e);
 	// float push = min(1.25, max(0.5, xImpact)) * max(0, cvar_hget(cvarh_vr_hit_stagger_push));
@@ -279,9 +279,9 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 			if (loud != 0.0f)
 			{
 				// xWhat, xImpact, xDamage, chance, roll));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63789, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), QF(E(e)->classname), xWhat, xImpact, xDamage, chance, roll));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63796, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), QF(E(e)->classname), xWhat, xImpact, xDamage, chance, roll));
 				// dprint(sprintf(": staggers, push %.2f, balance %.2f\n", bashPush, balance));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63790, ": staggers, push %.2f, balance %.2f\n"), bashPush, balance));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63797, ": staggers, push %.2f, balance %.2f\n"), bashPush, balance));
 			}
 			// return 1;
 			return QRET(1.0f);
@@ -300,14 +300,14 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 		// self = e;
 		G->self = e;
 		// e.pain_finished = 0;
-		QSETF(e, fld::pain_finished, 420690, 0.0f);
+		QSETF(e, fld::pain_finished, 420699, 0.0f);
 		// e.th_pain(xBy, xDamage);
 		QCALLD(E(e)->th_pain, xBy, xDamage);
 		// e.attack_finished = max(e.attack_finished, time + VR_HST_PAIN_TIME * push / VR_Attr_Mult(e, VR_ATTR_ST_RECOVER)); // (an elite sooner: vr_elite_recover)
 		t0 = G->VR_BLADE_FROM_AXE_ * push;
 		t0 = t0 / qc::VR_Attr_Mult(e, G->MOVETYPE_BOUNCE_);
 		F(OFS_RETURN) = qbi::max_(E(e)->attack_finished, G->time + t0);
-		QSETF(e, fld::attack_finished, 420705, F(OFS_RETURN));
+		QSETF(e, fld::attack_finished, 420714, F(OFS_RETURN));
 		// self = oldSelf;
 		G->self = oldSelf;
 		// else if(VR_AD_Code(e) && !e.vr_knockdown)
@@ -332,7 +332,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	if (loud != 0.0f)
 	{
 		// e.classname, xWhat, xImpact, xDamage, chance, roll, bashPush));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63791, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), QF(E(e)->classname), xWhat, xImpact, xDamage, chance, roll, bashPush));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63798, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), QF(E(e)->classname), xWhat, xImpact, xDamage, chance, roll, bashPush));
 	}
 	// return 2;
 	return QRET(2.0f);
@@ -355,11 +355,11 @@ float VR_HitStagger_Melee (int e, int xBy, glm::vec3 xDir, float xDamage, float 
 	// return VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, xHead ? "a blow to the head" : "a blow");
 	if (xHead != 0.0f)
 	{
-		ternary = QSTR(63792, "a blow to the head");
+		ternary = QSTR(63799, "a blow to the head");
 	}
 	else
 	{
-		ternary = QSTR(54332, "a blow");
+		ternary = QSTR(54339, "a blow");
 	}
 	return QRET(qc::VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, ternary));
 }
@@ -379,7 +379,7 @@ float VR_HitStagger_Throw (int e, int xBy, glm::vec3 xDir, float xMass, float xS
 	// vr_hst_impact = TRUE; // (its momentum, whoever moved it: a hand's throw, a drop, a blast; DYNAMIC_SPAWNS.md)
 	G->vr_hst_impact = G->TRUE_;
 	// float r = VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, sprintf("a throw (%.1f kg, %.0f kg m/s)", xMass, momentum));
-	QBUILTIN(qb::sprintf, QSTR(63793, "a throw (%.1f kg, %.0f kg m/s)"), xMass, momentum);
+	QBUILTIN(qb::sprintf, QSTR(63800, "a throw (%.1f kg, %.0f kg m/s)"), xMass, momentum);
 	r = qc::VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, QI(F(OFS_RETURN)));
 	// vr_hst_impact = FALSE;
 	G->vr_hst_impact = G->cVR_OffHand;

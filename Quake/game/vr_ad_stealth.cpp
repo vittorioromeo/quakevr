@@ -28,7 +28,7 @@ namespace qc
 float VR_AD_StealthKind (int m)
 {
 	QCPP_ENTERF(19574, 3);
-	int t1 = I(86615); // (read before written on a path: the VM's slot)
+	int t1 = I(86632); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(!m.ad_th_run && !m.ad_th_stand)
 	t0 = QI(!(E(m)->ad_th_run));
@@ -106,7 +106,7 @@ void VR_AD_StealthAnim (float xWalking)
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_pausetime = 99999999;
-	QSETF(G->self, fld::ad_pausetime, 626235, 100000000.0f);
+	QSETF(G->self, fld::ad_pausetime, 626249, 100000000.0f);
 	// self.ad_th_stand();
 	QCALLD(E(G->self)->ad_th_stand);
 	// };
@@ -126,7 +126,7 @@ void VR_AD_StealthSetPath (int m, int xPath)
 {
 	QCPP_ENTERF(19578, 3);
 	// m.ad_movetarget = xPath;
-	QSETI(m, fld::ad_movetarget, 626242, xPath);
+	QSETI(m, fld::ad_movetarget, 626256, xPath);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -135,7 +135,7 @@ void VR_AD_StealthSetPath (int m, int xPath)
 float VR_AD_StealthOnPath (int m)
 {
 	QCPP_ENTERF(19579, 4);
-	float t1 = F(86615); // (read before written on a path: the VM's slot)
+	float t1 = F(86632); // (read before written on a path: the VM's slot)
 	int t0;
 	// return m.ad_movetarget.ad_classtype == ad_CT_PATHCORNER && m.ad_pausetime < 99999999;
 	t0 = QI(E(E(m)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT);
@@ -151,7 +151,7 @@ void VR_AD_StealthFound ()
 {
 	QCPP_ENTERF(19580, 1);
 	// ad_FoundTarget();
-	QCPP_CALL(626253, 0, qct::ad_FoundTarget);
+	QCPP_CALL(626267, 0, qct::ad_FoundTarget);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -161,7 +161,7 @@ void VR_AD_StealthVoice (int m)
 {
 	QCPP_ENTERF(19581, 3);
 	// if(m.ad_idle_sound != "")
-	if (QI(QCPP_SNE(E(m)->ad_idle_sound, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(m)->ad_idle_sound, QSTR(53425, ""))))
 	{
 		// sound(m, CHAN_VOICE, m.ad_idle_sound, 0.7, ATTN_NORM);
 		qc::sound(m, G->VR_ATT_DAGGER_, QI(QF(E(m)->ad_idle_sound)), 0.699999988f, G->TRUE_);
@@ -175,10 +175,10 @@ void VR_AD_StealthTestReset (int m)
 {
 	QCPP_ENTERF(19582, 11);
 	// m.ad_oldenemy = m.ad_movetarget = world;
-	QSETI(m, fld::ad_movetarget, 626265, G->world);
-	QSETI(m, fld::ad_oldenemy, 626267, G->world);
+	QSETI(m, fld::ad_movetarget, 626279, G->world);
+	QSETI(m, fld::ad_oldenemy, 626281, G->world);
 	// m.ad_pausetime = 99999999;
-	QSETF(m, fld::ad_pausetime, 626269, 100000000.0f);
+	QSETF(m, fld::ad_pausetime, 626283, 100000000.0f);
 	// ad_sight_entity = ad_sightgroup_entity = world;
 	G->ad_sightgroup_entity = G->world;
 	G->ad_sight_entity = G->world;
@@ -196,7 +196,7 @@ void VR_AD_StealthTestUse ()
 	// ad_activator = activator;
 	G->ad_activator = G->activator;
 	// ad_monster_use();
-	QCPP_CALL(626277, 0, qct::ad_monster_use);
+	QCPP_CALL(626291, 0, qct::ad_monster_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -206,7 +206,7 @@ float VR_AD_StealthTick ()
 {
 	QCPP_ENTERF(19584, 2);
 	float t0;
-	int t1 = I(86615); // (read before written on a path: the VM's slot)
+	int t1 = I(86632); // (read before written on a path: the VM's slot)
 	int was;
 	// entity was = self.enemy;
 	was = E(G->self)->enemy;
@@ -225,10 +225,10 @@ float VR_AD_StealthTick ()
 float VR_AD_StealthSight (int client)
 {
 	QCPP_ENTERF(19585, 3);
-	float t1 = F(86615); // (read before written on a path: the VM's slot)
+	float t1 = F(86632); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(client.classname != "player" || !VR_Stealth_MeterOn())
-	t0 = QI(QCPP_SNE(E(client)->classname, QSTR(53476, "player")));
+	t0 = QI(QCPP_SNE(E(client)->classname, QSTR(53483, "player")));
 	if (!t0)
 	{
 		t1 = !qc::VR_Stealth_MeterOn();
@@ -265,7 +265,7 @@ void VR_AD_StealthHostile ()
 {
 	QCPP_ENTERF(19587, 1);
 	// VR_Stealth_Hostile();
-	QCPP_CALL(626310, 0, qct::VR_Stealth_Hostile);
+	QCPP_CALL(626324, 0, qct::VR_Stealth_Hostile);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -275,7 +275,7 @@ float VR_AD_StealthStand ()
 {
 	QCPP_ENTERF(19588, 1);
 	// return VR_Stealth_Stand();
-	QCPP_CALL(626312, 0, qct::VR_Stealth_Stand);
+	QCPP_CALL(626326, 0, qct::VR_Stealth_Stand);
 	return QRET(F(OFS_RETURN));
 }
 
@@ -300,7 +300,7 @@ float VR_AD_StealthLose (float xVis)
 		return QRET(0.0f);
 	}
 	// self.ad_oldenemy = world;
-	QSETI(G->self, fld::ad_oldenemy, 626322, G->world);
+	QSETI(G->self, fld::ad_oldenemy, 626336, G->world);
 	// return TRUE;
 	return QRET(G->TRUE_);
 }

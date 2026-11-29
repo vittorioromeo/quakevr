@@ -57,37 +57,37 @@ void shalrath_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 398075, E(G->self)->cnt - 1.0f);
+		QSETF(G->self, fld::cnt, 398084, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 398083, E(G->self)->angles);
+		QSETV3(n, fld::angles, 398092, E(G->self)->angles);
 		// n.classname = "monster_shalrath";
-		QSETI(n, fld::classname, 398085, QSTR(53646, "monster_shalrath"));
+		QSETI(n, fld::classname, 398094, QSTR(53653, "monster_shalrath"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 398088, E(G->self)->spawnflags);
+		QSETF(n, fld::spawnflags, 398097, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 398091, E(G->self)->target);
+		QSETI(n, fld::target, 398100, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 398094, E(G->self)->killtarget);
+		QSETI(n, fld::killtarget, 398103, E(G->self)->killtarget);
 		// n.health = 400;
-		QSETF(n, fld::health, 398096, 400.0f);
+		QSETF(n, fld::health, 398105, 400.0f);
 		// n.th_stand = shal_stand;
-		QSETI(n, fld::th_stand, 398098, G->shal_stand);
+		QSETI(n, fld::th_stand, 398107, G->shal_stand);
 		// n.th_walk = shal_walk1;
-		QSETI(n, fld::th_walk, 398100, G->shal_walk1);
+		QSETI(n, fld::th_walk, 398109, G->shal_walk1);
 		// n.th_run = shal_run1;
-		QSETI(n, fld::th_run, 398102, G->shal_run1);
+		QSETI(n, fld::th_run, 398111, G->shal_run1);
 		// n.th_die = shalrath_die;
-		QSETI(n, fld::th_die, 398104, G->shalrath_die);
+		QSETI(n, fld::th_die, 398113, G->shalrath_die);
 		// n.th_pain = shalrath_pain;
-		QSETI(n, fld::th_pain, 398106, G->shalrath_pain);
+		QSETI(n, fld::th_pain, 398115, G->shalrath_pain);
 		// n.th_missile = shal_attack1;
-		QSETI(n, fld::th_missile, 398108, G->shal_attack1);
+		QSETI(n, fld::th_missile, 398117, G->shal_attack1);
 		// n.th_vrshove = shal_shove1; // (VR: up close, vr_enemyshove.qc)
-		QSETI(n, fld::th_vrshove, 398110, G->shal_shove1);
+		QSETI(n, fld::th_vrshove, 398119, G->shal_shove1);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -108,11 +108,11 @@ void shalrath_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 398127, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::solid, 398136, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 398129, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::movetype, 398138, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/shalrath.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(55470, "progs/shalrath.mdl"));
+	QBUILTIN(qb::setmodel, n, QSTR(55477, "progs/shalrath.mdl"));
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	QBUILTIN(qb::setsize, n, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self = n;

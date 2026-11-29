@@ -42,15 +42,15 @@ void VR_Dummy_Type (float xType)
 	// vr_dt_pack = 0;
 	G->vr_dt_pack = 0.0f;
 	// vr_dt_snd1 = "";
-	G->vr_dt_snd1 = QSTR(53418, "");
+	G->vr_dt_snd1 = QSTR(53425, "");
 	// vr_dt_snd2 = "";
-	G->vr_dt_snd2 = QSTR(53418, "");
+	G->vr_dt_snd2 = QSTR(53425, "");
 	// if(xType == 1)
 	if (xType == 1.0f)
 	{
 		// vr_dt_class = "monster_enforcer"; vr_dt_name = "Enforcer";
-		G->vr_dt_class = QSTR(53639, "monster_enforcer");
-		G->vr_dt_name = QSTR(66872, "Enforcer");
+		G->vr_dt_class = QSTR(53646, "monster_enforcer");
+		G->vr_dt_name = QSTR(66879, "Enforcer");
 		// vr_dt_stand = 0; vr_dt_stands = 7; vr_dt_pain = 66; vr_dt_pains = 4; vr_dt_atk = 31; vr_dt_atks = 10;
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 7.0f;
@@ -59,8 +59,8 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 31.0f;
 		G->vr_dt_atks = 10.0f;
 		// vr_dt_snd1 = "enforcer/pain1.wav"; vr_dt_snd2 = "enforcer/pain2.wav";
-		G->vr_dt_snd1 = QSTR(55585, "enforcer/pain1.wav");
-		G->vr_dt_snd2 = QSTR(55586, "enforcer/pain2.wav");
+		G->vr_dt_snd1 = QSTR(55592, "enforcer/pain1.wav");
+		G->vr_dt_snd2 = QSTR(55593, "enforcer/pain2.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -68,8 +68,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 2.0f)
 	{
 		// vr_dt_class = "monster_knight"; vr_dt_name = "Knight";
-		G->vr_dt_class = QSTR(53517, "monster_knight");
-		G->vr_dt_name = QSTR(66873, "Knight");
+		G->vr_dt_class = QSTR(53524, "monster_knight");
+		G->vr_dt_name = QSTR(66880, "Knight");
 		// vr_dt_stand = 0; vr_dt_stands = 9; vr_dt_pain = 28; vr_dt_pains = 3; vr_dt_atk = 42; vr_dt_atks = 10;
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 9.0f;
@@ -78,7 +78,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 42.0f;
 		G->vr_dt_atks = 10.0f;
 		// vr_dt_snd1 = "knight/khurt.wav";
-		G->vr_dt_snd1 = QSTR(55551, "knight/khurt.wav");
+		G->vr_dt_snd1 = QSTR(55558, "knight/khurt.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -86,8 +86,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 3.0f)
 	{
 		// vr_dt_class = "monster_hell_knight"; vr_dt_name = "Death Knight";
-		G->vr_dt_class = QSTR(53631, "monster_hell_knight");
-		G->vr_dt_name = QSTR(66874, "Death Knight");
+		G->vr_dt_class = QSTR(53638, "monster_hell_knight");
+		G->vr_dt_name = QSTR(66881, "Death Knight");
 		// vr_dt_stand = 0; vr_dt_stands = 9; vr_dt_pain = 37; vr_dt_pains = 5; vr_dt_atk = 112; vr_dt_atks = 10;
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 9.0f;
@@ -96,7 +96,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 112.0f;
 		G->vr_dt_atks = 10.0f;
 		// vr_dt_snd1 = "hknight/pain1.wav";
-		G->vr_dt_snd1 = QSTR(55556, "hknight/pain1.wav");
+		G->vr_dt_snd1 = QSTR(55563, "hknight/pain1.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -104,8 +104,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 4.0f)
 	{
 		// vr_dt_class = "monster_ogre"; vr_dt_name = "Ogre";
-		G->vr_dt_class = QSTR(53617, "monster_ogre");
-		G->vr_dt_name = QSTR(66875, "Ogre");
+		G->vr_dt_class = QSTR(53624, "monster_ogre");
+		G->vr_dt_name = QSTR(66882, "Ogre");
 		// vr_dt_stand = 0; vr_dt_stands = 9; vr_dt_pain = 67; vr_dt_pains = 5; vr_dt_atk = 33; vr_dt_atks = 14;
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 9.0f;
@@ -114,7 +114,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 33.0f;
 		G->vr_dt_atks = 14.0f;
 		// vr_dt_snd1 = "ogre/ogpain1.wav";
-		G->vr_dt_snd1 = QSTR(55573, "ogre/ogpain1.wav");
+		G->vr_dt_snd1 = QSTR(55580, "ogre/ogpain1.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -122,8 +122,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 5.0f)
 	{
 		// vr_dt_class = "monster_demon1"; vr_dt_name = "Fiend";
-		G->vr_dt_class = QSTR(53513, "monster_demon1");
-		G->vr_dt_name = QSTR(66876, "Fiend");
+		G->vr_dt_class = QSTR(53520, "monster_demon1");
+		G->vr_dt_name = QSTR(66883, "Fiend");
 		// vr_dt_stand = 0; vr_dt_stands = 13; vr_dt_pain = 39; vr_dt_pains = 6; vr_dt_atk = 54; vr_dt_atks = 15;
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 13.0f;
@@ -132,7 +132,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 54.0f;
 		G->vr_dt_atks = 15.0f;
 		// vr_dt_snd1 = "demon/dpain1.wav";
-		G->vr_dt_snd1 = QSTR(55568, "demon/dpain1.wav");
+		G->vr_dt_snd1 = QSTR(55575, "demon/dpain1.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -140,8 +140,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 6.0f)
 	{
 		// vr_dt_class = "monster_shambler"; vr_dt_name = "Shambler";
-		G->vr_dt_class = QSTR(53623, "monster_shambler");
-		G->vr_dt_name = QSTR(66877, "Shambler");
+		G->vr_dt_class = QSTR(53630, "monster_shambler");
+		G->vr_dt_name = QSTR(66884, "Shambler");
 		// vr_dt_stand = 0; vr_dt_stands = 17; vr_dt_pain = 77; vr_dt_pains = 6; vr_dt_atk = 35; vr_dt_atks = 12;
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 17.0f;
@@ -150,7 +150,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 35.0f;
 		G->vr_dt_atks = 12.0f;
 		// vr_dt_snd1 = "shambler/shurt2.wav";
-		G->vr_dt_snd1 = QSTR(55592, "shambler/shurt2.wav");
+		G->vr_dt_snd1 = QSTR(55599, "shambler/shurt2.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -158,8 +158,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 7.0f)
 	{
 		// vr_dt_class = "monster_zombie"; vr_dt_name = "Zombie";
-		G->vr_dt_class = QSTR(53628, "monster_zombie");
-		G->vr_dt_name = QSTR(66878, "Zombie");
+		G->vr_dt_class = QSTR(53635, "monster_zombie");
+		G->vr_dt_name = QSTR(66885, "Zombie");
 		// vr_dt_stand = 0; vr_dt_stands = 15; vr_dt_pain = 91; vr_dt_pains = 12; vr_dt_atk = 52; vr_dt_atks = 13;
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 15.0f;
@@ -168,8 +168,8 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 52.0f;
 		G->vr_dt_atks = 13.0f;
 		// vr_dt_snd1 = "zombie/z_pain.wav"; vr_dt_snd2 = "zombie/z_pain1.wav";
-		G->vr_dt_snd1 = QSTR(55613, "zombie/z_pain.wav");
-		G->vr_dt_snd2 = QSTR(55614, "zombie/z_pain1.wav");
+		G->vr_dt_snd1 = QSTR(55620, "zombie/z_pain.wav");
+		G->vr_dt_snd2 = QSTR(55621, "zombie/z_pain1.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -177,8 +177,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 8.0f)
 	{
 		// vr_dt_class = "monster_shalrath"; vr_dt_name = "Vore";
-		G->vr_dt_class = QSTR(53646, "monster_shalrath");
-		G->vr_dt_name = QSTR(66879, "Vore");
+		G->vr_dt_class = QSTR(53653, "monster_shalrath");
+		G->vr_dt_name = QSTR(66886, "Vore");
 		// vr_dt_stand = 23; vr_dt_stands = 1; vr_dt_pain = 11; vr_dt_pains = 5; vr_dt_atk = 0; vr_dt_atks = 11; // (it stands on walk1)
 		G->vr_dt_stand = 23.0f;
 		G->vr_dt_stands = 1.0f;
@@ -187,7 +187,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 0.0f;
 		G->vr_dt_atks = 11.0f;
 		// vr_dt_snd1 = "shalrath/pain.wav";
-		G->vr_dt_snd1 = QSTR(55602, "shalrath/pain.wav");
+		G->vr_dt_snd1 = QSTR(55609, "shalrath/pain.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -195,8 +195,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 9.0f)
 	{
 		// vr_dt_class = "monster_wizard"; vr_dt_name = "Scrag";
-		G->vr_dt_class = QSTR(53626, "monster_wizard");
-		G->vr_dt_name = QSTR(66880, "Scrag");
+		G->vr_dt_class = QSTR(53633, "monster_wizard");
+		G->vr_dt_name = QSTR(66887, "Scrag");
 		// vr_dt_stand = 0; vr_dt_stands = 15; vr_dt_pain = 42; vr_dt_pains = 4; vr_dt_atk = 29; vr_dt_atks = 13;
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 15.0f;
@@ -205,7 +205,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 29.0f;
 		G->vr_dt_atks = 13.0f;
 		// vr_dt_snd1 = "wizard/wpain.wav";
-		G->vr_dt_snd1 = QSTR(55607, "wizard/wpain.wav");
+		G->vr_dt_snd1 = QSTR(55614, "wizard/wpain.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -213,8 +213,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 10.0f)
 	{
 		// vr_dt_class = "monster_dog"; vr_dt_name = "Rottweiler";
-		G->vr_dt_class = QSTR(53512, "monster_dog");
-		G->vr_dt_name = QSTR(66881, "Rottweiler");
+		G->vr_dt_class = QSTR(53519, "monster_dog");
+		G->vr_dt_name = QSTR(66888, "Rottweiler");
 		// vr_dt_stand = 69; vr_dt_stands = 9; vr_dt_pain = 26; vr_dt_pains = 6; vr_dt_atk = 0; vr_dt_atks = 8;
 		G->vr_dt_stand = 69.0f;
 		G->vr_dt_stands = 9.0f;
@@ -223,7 +223,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 0.0f;
 		G->vr_dt_atks = 8.0f;
 		// vr_dt_snd1 = "dog/dpain1.wav";
-		G->vr_dt_snd1 = QSTR(55563, "dog/dpain1.wav");
+		G->vr_dt_snd1 = QSTR(55570, "dog/dpain1.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -231,8 +231,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 11.0f)
 	{
 		// vr_dt_class = "monster_tarbaby"; vr_dt_name = "Spawn";
-		G->vr_dt_class = QSTR(53514, "monster_tarbaby");
-		G->vr_dt_name = QSTR(66882, "Spawn");
+		G->vr_dt_class = QSTR(53521, "monster_tarbaby");
+		G->vr_dt_name = QSTR(66889, "Spawn");
 		// vr_dt_stand = 0; vr_dt_stands = 1; vr_dt_pain = 0; vr_dt_pains = 0; vr_dt_atk = 50; vr_dt_atks = 6; // (no pain)
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 1.0f;
@@ -247,8 +247,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 12.0f)
 	{
 		// vr_dt_class = "monster_fish"; vr_dt_name = "Rotfish";
-		G->vr_dt_class = QSTR(53516, "monster_fish");
-		G->vr_dt_name = QSTR(66883, "Rotfish");
+		G->vr_dt_class = QSTR(53523, "monster_fish");
+		G->vr_dt_name = QSTR(66890, "Rotfish");
 		// vr_dt_stand = 39; vr_dt_stands = 18; vr_dt_pain = 57; vr_dt_pains = 9; vr_dt_atk = 0; vr_dt_atks = 18;
 		G->vr_dt_stand = 39.0f;
 		G->vr_dt_stands = 18.0f;
@@ -263,8 +263,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 13.0f)
 	{
 		// vr_dt_class = "monster_gremlin"; vr_dt_name = "Gremlin"; vr_dt_pack = 1;
-		G->vr_dt_class = QSTR(53511, "monster_gremlin");
-		G->vr_dt_name = QSTR(66884, "Gremlin");
+		G->vr_dt_class = QSTR(53518, "monster_gremlin");
+		G->vr_dt_name = QSTR(66891, "Gremlin");
 		G->vr_dt_pack = 1.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 17; vr_dt_pain = 100; vr_dt_pains = 4; vr_dt_atk = 71; vr_dt_atks = 13;
 		G->vr_dt_stand = 0.0f;
@@ -274,8 +274,8 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 71.0f;
 		G->vr_dt_atks = 13.0f;
 		// vr_dt_snd1 = "grem/pain1.wav"; vr_dt_snd2 = "grem/pain2.wav";
-		G->vr_dt_snd1 = QSTR(62184, "grem/pain1.wav");
-		G->vr_dt_snd2 = QSTR(62185, "grem/pain2.wav");
+		G->vr_dt_snd1 = QSTR(62191, "grem/pain1.wav");
+		G->vr_dt_snd2 = QSTR(62192, "grem/pain2.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -283,8 +283,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 14.0f)
 	{
 		// vr_dt_class = "monster_scourge"; vr_dt_name = "Centroid"; vr_dt_pack = 1;
-		G->vr_dt_class = QSTR(53649, "monster_scourge");
-		G->vr_dt_name = QSTR(66885, "Centroid");
+		G->vr_dt_class = QSTR(53656, "monster_scourge");
+		G->vr_dt_name = QSTR(66892, "Centroid");
 		G->vr_dt_pack = 1.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 12; vr_dt_pain = 31; vr_dt_pains = 5; vr_dt_atk = 20; vr_dt_atks = 11;
 		G->vr_dt_stand = 0.0f;
@@ -294,8 +294,8 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 20.0f;
 		G->vr_dt_atks = 11.0f;
 		// vr_dt_snd1 = "scourge/pain.wav"; vr_dt_snd2 = "scourge/pain2.wav";
-		G->vr_dt_snd1 = QSTR(62226, "scourge/pain.wav");
-		G->vr_dt_snd2 = QSTR(62227, "scourge/pain2.wav");
+		G->vr_dt_snd1 = QSTR(62233, "scourge/pain.wav");
+		G->vr_dt_snd2 = QSTR(62234, "scourge/pain2.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -303,8 +303,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 15.0f)
 	{
 		// vr_dt_class = "monster_mummy"; vr_dt_name = "Mummy"; vr_dt_pack = 2;
-		G->vr_dt_class = QSTR(53714, "monster_mummy");
-		G->vr_dt_name = QSTR(66886, "Mummy");
+		G->vr_dt_class = QSTR(53721, "monster_mummy");
+		G->vr_dt_name = QSTR(66893, "Mummy");
 		G->vr_dt_pack = 2.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 15; vr_dt_pain = 91; vr_dt_pains = 12; vr_dt_atk = 52; vr_dt_atks = 13;
 		G->vr_dt_stand = 0.0f;
@@ -314,8 +314,8 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 52.0f;
 		G->vr_dt_atks = 13.0f;
 		// vr_dt_snd1 = "zombie/z_pain.wav"; vr_dt_snd2 = "zombie/z_pain1.wav";
-		G->vr_dt_snd1 = QSTR(55613, "zombie/z_pain.wav");
-		G->vr_dt_snd2 = QSTR(55614, "zombie/z_pain1.wav");
+		G->vr_dt_snd1 = QSTR(55620, "zombie/z_pain.wav");
+		G->vr_dt_snd2 = QSTR(55621, "zombie/z_pain1.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -323,8 +323,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 16.0f)
 	{
 		// vr_dt_class = "monster_wrath"; vr_dt_name = "Wrath"; vr_dt_pack = 2;
-		G->vr_dt_class = QSTR(53637, "monster_wrath");
-		G->vr_dt_name = QSTR(66887, "Wrath");
+		G->vr_dt_class = QSTR(53644, "monster_wrath");
+		G->vr_dt_name = QSTR(66894, "Wrath");
 		G->vr_dt_pack = 2.0f;
 		// vr_dt_stand = 1; vr_dt_stands = 12; vr_dt_pain = 55; vr_dt_pains = 6; vr_dt_atk = 13; vr_dt_atks = 14;
 		G->vr_dt_stand = 1.0f;
@@ -334,7 +334,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 13.0f;
 		G->vr_dt_atks = 14.0f;
 		// vr_dt_snd1 = "wrath/wpain.wav";
-		G->vr_dt_snd1 = QSTR(62647, "wrath/wpain.wav");
+		G->vr_dt_snd1 = QSTR(62654, "wrath/wpain.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -342,8 +342,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 17.0f)
 	{
 		// vr_dt_class = "monster_super_wrath"; vr_dt_name = "Overlord"; vr_dt_pack = 2;
-		G->vr_dt_class = QSTR(53767, "monster_super_wrath");
-		G->vr_dt_name = QSTR(66888, "Overlord");
+		G->vr_dt_class = QSTR(53774, "monster_super_wrath");
+		G->vr_dt_name = QSTR(66895, "Overlord");
 		G->vr_dt_pack = 2.0f;
 		// vr_dt_stand = 1; vr_dt_stands = 15; vr_dt_pain = 66; vr_dt_pains = 14; vr_dt_atk = 16; vr_dt_atks = 10;
 		G->vr_dt_stand = 1.0f;
@@ -353,7 +353,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 16.0f;
 		G->vr_dt_atks = 10.0f;
 		// vr_dt_snd1 = "wrath/wpain.wav";
-		G->vr_dt_snd1 = QSTR(62647, "wrath/wpain.wav");
+		G->vr_dt_snd1 = QSTR(62654, "wrath/wpain.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -361,8 +361,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 18.0f)
 	{
 		// vr_dt_class = "monster_eel"; vr_dt_name = "Electric Eel"; vr_dt_pack = 2;
-		G->vr_dt_class = QSTR(53515, "monster_eel");
-		G->vr_dt_name = QSTR(66889, "Electric Eel");
+		G->vr_dt_class = QSTR(53522, "monster_eel");
+		G->vr_dt_name = QSTR(66896, "Electric Eel");
 		G->vr_dt_pack = 2.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 6; vr_dt_pain = 0; vr_dt_pains = 0; vr_dt_atk = 0; vr_dt_atks = 6; // (no pain)
 		G->vr_dt_stand = 0.0f;
@@ -372,7 +372,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 0.0f;
 		G->vr_dt_atks = 6.0f;
 		// vr_dt_snd1 = "eel/epain3.wav";
-		G->vr_dt_snd1 = QSTR(62361, "eel/epain3.wav");
+		G->vr_dt_snd1 = QSTR(62368, "eel/epain3.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -380,8 +380,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 19.0f)
 	{
 		// vr_dt_class = "monster_ogre_rocket"; vr_dt_name = "Rocket Ogre"; vr_dt_pack = 3; // (vr_mg3_ogre.qc: the ogre's frames)
-		G->vr_dt_class = QSTR(53863, "monster_ogre_rocket");
-		G->vr_dt_name = QSTR(66890, "Rocket Ogre");
+		G->vr_dt_class = QSTR(53870, "monster_ogre_rocket");
+		G->vr_dt_name = QSTR(66897, "Rocket Ogre");
 		G->vr_dt_pack = 3.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 9; vr_dt_pain = 67; vr_dt_pains = 5; vr_dt_atk = 33; vr_dt_atks = 14;
 		G->vr_dt_stand = 0.0f;
@@ -391,7 +391,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 33.0f;
 		G->vr_dt_atks = 14.0f;
 		// vr_dt_snd1 = "owned/mg3/armagon/pain.wav";
-		G->vr_dt_snd1 = QSTR(62990, "owned/mg3/armagon/pain.wav");
+		G->vr_dt_snd1 = QSTR(62997, "owned/mg3/armagon/pain.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -399,8 +399,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 20.0f)
 	{
 		// vr_dt_class = "monster_demodog"; vr_dt_name = "Demo Dog"; vr_dt_pack = 3; // (vr_mg3_demodog.qc: the rottweiler's frames)
-		G->vr_dt_class = QSTR(55931, "monster_demodog");
-		G->vr_dt_name = QSTR(66891, "Demo Dog");
+		G->vr_dt_class = QSTR(55938, "monster_demodog");
+		G->vr_dt_name = QSTR(66898, "Demo Dog");
 		G->vr_dt_pack = 3.0f;
 		// vr_dt_stand = 69; vr_dt_stands = 9; vr_dt_pain = 26; vr_dt_pains = 6; vr_dt_atk = 0; vr_dt_atks = 8;
 		G->vr_dt_stand = 69.0f;
@@ -410,7 +410,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 0.0f;
 		G->vr_dt_atks = 8.0f;
 		// vr_dt_snd1 = "dog/dpain1.wav";
-		G->vr_dt_snd1 = QSTR(55563, "dog/dpain1.wav");
+		G->vr_dt_snd1 = QSTR(55570, "dog/dpain1.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -418,8 +418,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 21.0f)
 	{
 		// vr_dt_class = "monster_ranged_knight"; vr_dt_name = "Ranged Knight"; vr_dt_pack = 3; // (vr_mg3_rknight.qc: the death knight's frames)
-		G->vr_dt_class = QSTR(53633, "monster_ranged_knight");
-		G->vr_dt_name = QSTR(66892, "Ranged Knight");
+		G->vr_dt_class = QSTR(53640, "monster_ranged_knight");
+		G->vr_dt_name = QSTR(66899, "Ranged Knight");
 		G->vr_dt_pack = 3.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 9; vr_dt_pain = 37; vr_dt_pains = 5; vr_dt_atk = 155; vr_dt_atks = 11; // (magicc)
 		G->vr_dt_stand = 0.0f;
@@ -429,8 +429,8 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 155.0f;
 		G->vr_dt_atks = 11.0f;
 		// vr_dt_snd1 = "owned/mg3/rknight/pain_01.wav"; vr_dt_snd2 = "owned/mg3/rknight/pain_02.wav";
-		G->vr_dt_snd1 = QSTR(63001, "owned/mg3/rknight/pain_01.wav");
-		G->vr_dt_snd2 = QSTR(63002, "owned/mg3/rknight/pain_02.wav");
+		G->vr_dt_snd1 = QSTR(63008, "owned/mg3/rknight/pain_01.wav");
+		G->vr_dt_snd2 = QSTR(63009, "owned/mg3/rknight/pain_02.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -438,8 +438,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 30.0f)
 	{
 		// vr_dt_class = "monster_orb"; vr_dt_name = "Orb"; vr_dt_pack = 3;
-		G->vr_dt_class = QSTR(53620, "monster_orb");
-		G->vr_dt_name = QSTR(66893, "Orb");
+		G->vr_dt_class = QSTR(53627, "monster_orb");
+		G->vr_dt_name = QSTR(66900, "Orb");
 		G->vr_dt_pack = 3.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 1; vr_dt_pain = 2; vr_dt_pains = 1; vr_dt_atk = 1; vr_dt_atks = 2; // (three frames: hover, two blinks)
 		G->vr_dt_stand = 0.0f;
@@ -449,7 +449,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 1.0f;
 		G->vr_dt_atks = 2.0f;
 		// vr_dt_snd1 = "owned/mg3/orb/orb_pain.wav";
-		G->vr_dt_snd1 = QSTR(63061, "owned/mg3/orb/orb_pain.wav");
+		G->vr_dt_snd1 = QSTR(63068, "owned/mg3/orb/orb_pain.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -457,8 +457,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 33.0f)
 	{
 		// vr_dt_class = "monster_super_shambler"; vr_dt_name = "Super Shambler"; vr_dt_pack = 3; // (the shambler's frames)
-		G->vr_dt_class = QSTR(53766, "monster_super_shambler");
-		G->vr_dt_name = QSTR(66894, "Super Shambler");
+		G->vr_dt_class = QSTR(53773, "monster_super_shambler");
+		G->vr_dt_name = QSTR(66901, "Super Shambler");
 		G->vr_dt_pack = 3.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 17; vr_dt_pain = 77; vr_dt_pains = 6; vr_dt_atk = 35; vr_dt_atks = 12;
 		G->vr_dt_stand = 0.0f;
@@ -468,7 +468,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 35.0f;
 		G->vr_dt_atks = 12.0f;
 		// vr_dt_snd1 = "shambler/shurt2.wav";
-		G->vr_dt_snd1 = QSTR(55592, "shambler/shurt2.wav");
+		G->vr_dt_snd1 = QSTR(55599, "shambler/shurt2.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -476,8 +476,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 32.0f)
 	{
 		// vr_dt_class = "monster_lava_man"; vr_dt_name = "Lava Man"; vr_dt_pack = 3; // (Dawn of the Machine's: MG3's model)
-		G->vr_dt_class = QSTR(53852, "monster_lava_man");
-		G->vr_dt_name = QSTR(66895, "Lava Man");
+		G->vr_dt_class = QSTR(53859, "monster_lava_man");
+		G->vr_dt_name = QSTR(66902, "Lava Man");
 		G->vr_dt_pack = 3.0f;
 		// vr_dt_stand = 17; vr_dt_stands = 5; vr_dt_pain = 80; vr_dt_pains = 10; vr_dt_atk = 57; vr_dt_atks = 23;
 		G->vr_dt_stand = 17.0f;
@@ -487,7 +487,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 57.0f;
 		G->vr_dt_atks = 23.0f;
 		// vr_dt_snd1 = "boss1/pain.wav";
-		G->vr_dt_snd1 = QSTR(61934, "boss1/pain.wav");
+		G->vr_dt_snd1 = QSTR(61941, "boss1/pain.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -495,8 +495,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 40.0f)
 	{
 		// vr_dt_class = "monster_boss_final"; vr_dt_name = "Chthon"; vr_dt_pack = 3; // (id's model; MG3's spheres: its data)
-		G->vr_dt_class = QSTR(55929, "monster_boss_final");
-		G->vr_dt_name = QSTR(66896, "Chthon");
+		G->vr_dt_class = QSTR(55936, "monster_boss_final");
+		G->vr_dt_name = QSTR(66903, "Chthon");
 		G->vr_dt_pack = 3.0f;
 		// vr_dt_stand = 17; vr_dt_stands = 31; vr_dt_pain = 80; vr_dt_pains = 10; vr_dt_atk = 57; vr_dt_atks = 23;
 		G->vr_dt_stand = 17.0f;
@@ -506,7 +506,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 57.0f;
 		G->vr_dt_atks = 23.0f;
 		// vr_dt_snd1 = "boss1/pain.wav";
-		G->vr_dt_snd1 = QSTR(61934, "boss1/pain.wav");
+		G->vr_dt_snd1 = QSTR(61941, "boss1/pain.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -514,8 +514,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 31.0f)
 	{
 		// vr_dt_class = "monster_tarbaby"; vr_dt_name = "Slime"; // (the spawn's model: no MG3 data needed; killed, it splits)
-		G->vr_dt_class = QSTR(53514, "monster_tarbaby");
-		G->vr_dt_name = QSTR(66897, "Slime");
+		G->vr_dt_class = QSTR(53521, "monster_tarbaby");
+		G->vr_dt_name = QSTR(66904, "Slime");
 		// vr_dt_stand = 0; vr_dt_stands = 1; vr_dt_pain = 0; vr_dt_pains = 0; vr_dt_atk = 50; vr_dt_atks = 6; // (no pain)
 		G->vr_dt_stand = 0.0f;
 		G->vr_dt_stands = 1.0f;
@@ -530,8 +530,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 50.0f)
 	{
 		// vr_dt_class = "monster_oldone_new"; vr_dt_name = "Shub-Niggurath"; vr_dt_pack = 3;
-		G->vr_dt_class = QSTR(53853, "monster_oldone_new");
-		G->vr_dt_name = QSTR(66898, "Shub-Niggurath");
+		G->vr_dt_class = QSTR(53860, "monster_oldone_new");
+		G->vr_dt_name = QSTR(66905, "Shub-Niggurath");
 		G->vr_dt_pack = 3.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 46; vr_dt_pain = 46; vr_dt_pains = 15; vr_dt_atk = 46; vr_dt_atks = 15;
 		G->vr_dt_stand = 0.0f;
@@ -541,7 +541,7 @@ void VR_Dummy_Type (float xType)
 		G->vr_dt_atk = 46.0f;
 		G->vr_dt_atks = 15.0f;
 		// vr_dt_snd1 = "owned/mg3/orb/orb_pain.wav";
-		G->vr_dt_snd1 = QSTR(63061, "owned/mg3/orb/orb_pain.wav");
+		G->vr_dt_snd1 = QSTR(63068, "owned/mg3/orb/orb_pain.wav");
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -549,8 +549,8 @@ void VR_Dummy_Type (float xType)
 	if (xType == 51.0f)
 	{
 		// vr_dt_class = "monster_shub_eye"; vr_dt_name = "Shub's Eye"; vr_dt_pack = 3;
-		G->vr_dt_class = QSTR(53854, "monster_shub_eye");
-		G->vr_dt_name = QSTR(66899, "Shub's Eye");
+		G->vr_dt_class = QSTR(53861, "monster_shub_eye");
+		G->vr_dt_name = QSTR(66906, "Shub's Eye");
 		G->vr_dt_pack = 3.0f;
 		// vr_dt_stand = 0; vr_dt_stands = 1; vr_dt_pain = 0; vr_dt_pains = 0; vr_dt_atk = 0; vr_dt_atks = 1; // (no pain)
 		G->vr_dt_stand = 0.0f;
@@ -563,8 +563,8 @@ void VR_Dummy_Type (float xType)
 		QCPP_LEAVE(); return;
 	}
 	// vr_dt_class = "monster_army"; vr_dt_name = "Grunt";
-	G->vr_dt_class = QSTR(53644, "monster_army");
-	G->vr_dt_name = QSTR(66900, "Grunt");
+	G->vr_dt_class = QSTR(53651, "monster_army");
+	G->vr_dt_name = QSTR(66907, "Grunt");
 	// vr_dt_stand = 0; vr_dt_stands = 8; vr_dt_pain = 40; vr_dt_pains = 6; vr_dt_atk = 81; vr_dt_atks = 9;
 	G->vr_dt_stand = 0.0f;
 	G->vr_dt_stands = 8.0f;
@@ -573,8 +573,8 @@ void VR_Dummy_Type (float xType)
 	G->vr_dt_atk = 81.0f;
 	G->vr_dt_atks = 9.0f;
 	// vr_dt_snd1 = "soldier/pain1.wav"; vr_dt_snd2 = "soldier/pain2.wav";
-	G->vr_dt_snd1 = QSTR(55577, "soldier/pain1.wav");
-	G->vr_dt_snd2 = QSTR(55578, "soldier/pain2.wav");
+	G->vr_dt_snd1 = QSTR(55584, "soldier/pain1.wav");
+	G->vr_dt_snd2 = QSTR(55585, "soldier/pain2.wav");
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -737,7 +737,7 @@ void VR_Dummy_TypeSpawn (float xType)
 	if (xType == 50.0f)
 	{
 		qc::monster_oldone_new();
-		QSETF(G->self, fld::mg3_shub_free, 443279, G->TRUE_);
+		QSETF(G->self, fld::mg3_shub_free, 443288, G->TRUE_);
 		QCPP_LEAVE(); return;
 	}
 	// if(xType == 51) { monster_shub_eye(); return; }
@@ -750,7 +750,7 @@ void VR_Dummy_TypeSpawn (float xType)
 	if (xType == 40.0f)
 	{
 		qc::monster_boss_final();
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(53510, "monster_boss")))
+		if (QCPP_SEQ(E(G->self)->classname, QSTR(53517, "monster_boss")))
 		{
 			qc::MG3_Chthon_Body();
 		}
@@ -770,9 +770,9 @@ float VR_Dummy_Make (float xType)
 	// VR_Dummy_Type(xType);
 	qc::VR_Dummy_Type(xType);
 	// self.classname = vr_dt_class;
-	QSETI(G->self, fld::classname, 443298, G->vr_dt_class);
+	QSETI(G->self, fld::classname, 443307, G->vr_dt_class);
 	// self.spawnflags = 0;
-	QSETF(G->self, fld::spawnflags, 443300, 0.0f);
+	QSETF(G->self, fld::spawnflags, 443309, 0.0f);
 	// float total = total_monsters;
 	total = G->total_monsters;
 	// float gremlins = NumGremlins;
@@ -794,32 +794,32 @@ float VR_Dummy_Make (float xType)
 	// NumGremlins = gremlins;
 	G->NumGremlins = gremlins;
 	// self.spawnflags = 0; // (an ogre made a boss at random)
-	QSETF(G->self, fld::spawnflags, 443313, 0.0f);
+	QSETF(G->self, fld::spawnflags, 443322, 0.0f);
 	// self.vr_dummy_th_run = self.th_run; // (its get-up's end: VR_Knockdown_Step)
-	QSETI(G->self, fld::vr_dummy_th_run, 443316, E(G->self)->th_run);
+	QSETI(G->self, fld::vr_dummy_th_run, 443325, E(G->self)->th_run);
 	// self.th_stand = world.th_stand;
-	QSETI(G->self, fld::th_stand, 443319, E(G->world)->th_stand);
+	QSETI(G->self, fld::th_stand, 443328, E(G->world)->th_stand);
 	// self.th_walk = world.th_walk;
-	QSETI(G->self, fld::th_walk, 443322, E(G->world)->th_walk);
+	QSETI(G->self, fld::th_walk, 443331, E(G->world)->th_walk);
 	// self.th_run = world.th_run;
-	QSETI(G->self, fld::th_run, 443325, E(G->world)->th_run);
+	QSETI(G->self, fld::th_run, 443334, E(G->world)->th_run);
 	// self.th_missile = world.th_missile;
-	QSETI(G->self, fld::th_missile, 443328, E(G->world)->th_missile);
+	QSETI(G->self, fld::th_missile, 443337, E(G->world)->th_missile);
 	// self.th_melee = world.th_melee;
-	QSETI(G->self, fld::th_melee, 443331, E(G->world)->th_melee);
+	QSETI(G->self, fld::th_melee, 443340, E(G->world)->th_melee);
 	// self.th_vrshove = world.th_vrshove;
-	QSETI(G->self, fld::th_vrshove, 443334, E(G->world)->th_vrshove);
+	QSETI(G->self, fld::th_vrshove, 443343, E(G->world)->th_vrshove);
 	// self.use = world.use;
-	QSETI(G->self, fld::use, 443337, E(G->world)->use);
+	QSETI(G->self, fld::use, 443346, E(G->world)->use);
 	// return self.model != ""; // (a removed entity's model is cleared)
-	return QRET(QCPP_SNE(E(G->self)->model, QSTR(53418, "")));
+	return QRET(QCPP_SNE(E(G->self)->model, QSTR(53425, "")));
 }
 
 // vr_dummy_types.qc:288
 float VR_Dummy_Available (float xType)
 {
 	QCPP_ENTERF(9657, 4);
-	float pair, bit, tried, ternary, ternary_77487, available, ternary_77491, ternary_77492, t0;
+	float pair, bit, tried, ternary, ternary_77504, available, ternary_77508, ternary_77509, t0;
 	int oldSelf, probe;
 	// if(xType < 1 || xType >= VR_DUMMY_TYPES)
 	if ((xType < 1.0f) || (xType >= G->VR_DUMMY_TYPES_))
@@ -840,13 +840,13 @@ float VR_Dummy_Available (float xType)
 	{
 		if (pair == 1.0f)
 		{
-			ternary_77487 = G->vr_dummy_tried2;
+			ternary_77504 = G->vr_dummy_tried2;
 		}
 		else
 		{
-			ternary_77487 = G->vr_dummy_tried;
+			ternary_77504 = G->vr_dummy_tried;
 		}
-		ternary = ternary_77487;
+		ternary = ternary_77504;
 	}
 	tried = ternary;
 	// if(!(tried & bit))
@@ -901,21 +901,21 @@ float VR_Dummy_Available (float xType)
 	// float available = (pair == 2) ? vr_dummy_available3 : ((pair == 1) ? vr_dummy_available2 : vr_dummy_available);
 	if (pair == 2.0f)
 	{
-		ternary_77491 = G->vr_dummy_available3;
+		ternary_77508 = G->vr_dummy_available3;
 	}
 	else
 	{
 		if (pair == 1.0f)
 		{
-			ternary_77492 = G->vr_dummy_available2;
+			ternary_77509 = G->vr_dummy_available2;
 		}
 		else
 		{
-			ternary_77492 = G->vr_dummy_available;
+			ternary_77509 = G->vr_dummy_available;
 		}
-		ternary_77491 = ternary_77492;
+		ternary_77508 = ternary_77509;
 	}
-	available = ternary_77491;
+	available = ternary_77508;
 	// return (available & bit) != 0;
 	return QRET((float)((int)available & (int)bit) != 0.0f);
 }

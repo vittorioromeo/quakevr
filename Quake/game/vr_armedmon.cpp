@@ -31,7 +31,7 @@ namespace qc
 // vr_armedmon.qc:47
 void ArrayGet_vr_am_rund (float __indexg)
 {
-	QCPP_ENTERF(25002, 2);
+	QCPP_ENTERF(25007, 2);
 	// float vr_am_rund[8];        // ... each frame's step (its own run's)
 	if (!(__indexg < 0.0f))
 	{
@@ -71,7 +71,7 @@ void ArrayGet_vr_am_rund (float __indexg)
 			QCPP_RETURNG(g::vr_am_rund + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(g::vr_am_rund + 7); return;
 }
 
@@ -112,7 +112,7 @@ void VR_AM_Row (float k)
 	if ((k == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (k == G->AID_LAVA_NAILS_))
 	{
 		// vr_am_classname = "monster_knight";
-		G->vr_am_classname = QSTR(53517, "monster_knight");
+		G->vr_am_classname = QSTR(53524, "monster_knight");
 		// vr_am_spawn = monster_knight;
 		G->vr_am_spawn = G->monster_knight;
 		// vr_am_f_stand = 0; vr_am_n_stand = 9; // stand1..9 (AD's stand)
@@ -145,9 +145,9 @@ void VR_AM_Row (float k)
 		// vr_am_n_take = 5;
 		G->vr_am_n_take = 5.0f;
 		// vr_am_pain1 = "knight/khurt.wav";
-		G->vr_am_pain1 = QSTR(55551, "knight/khurt.wav");
+		G->vr_am_pain1 = QSTR(55558, "knight/khurt.wav");
 		// vr_am_pain2 = "knight/khurt.wav";
-		G->vr_am_pain2 = QSTR(55551, "knight/khurt.wav");
+		G->vr_am_pain2 = QSTR(55558, "knight/khurt.wav");
 		// vr_am_loot_aid = AID_SHELLS;
 		G->vr_am_loot_aid = G->TRUE_;
 		// vr_am_loot_n = 5;
@@ -170,11 +170,11 @@ void VR_AM_Row (float k)
 		if (k == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
 			// vr_am_name = "Death Guard";
-			G->vr_am_name = QSTR(71216, "Death Guard");
+			G->vr_am_name = QSTR(71223, "Death Guard");
 			// vr_am_spawnname = "monster_vr_dguard";
-			G->vr_am_spawnname = QSTR(71217, "monster_vr_dguard");
+			G->vr_am_spawnname = QSTR(71224, "monster_vr_dguard");
 			// vr_am_model = "progs/vrdguard.mdl";
-			G->vr_am_model = QSTR(57905, "progs/vrdguard.mdl");
+			G->vr_am_model = QSTR(57912, "progs/vrdguard.mdl");
 			// vr_am_hand = '511 519 521';
 			G->vr_am_hand = glm::vec3(511.0f, 519.0f, 521.0f);
 			// vr_am_gun_rear = '566 571 0';
@@ -207,11 +207,11 @@ void VR_AM_Row (float k)
 			QCPP_LEAVE(); return;
 		}
 		// vr_am_name = "Crossbow Knight";
-		G->vr_am_name = QSTR(71258, "Crossbow Knight");
+		G->vr_am_name = QSTR(71265, "Crossbow Knight");
 		// vr_am_spawnname = "monster_vr_dcrossbow";
-		G->vr_am_spawnname = QSTR(71259, "monster_vr_dcrossbow");
+		G->vr_am_spawnname = QSTR(71266, "monster_vr_dcrossbow");
 		// vr_am_model = "progs/vrdcrossbow.mdl";
-		G->vr_am_model = QSTR(57916, "progs/vrdcrossbow.mdl");
+		G->vr_am_model = QSTR(57923, "progs/vrdcrossbow.mdl");
 		// vr_am_hand = '494 495 502';
 		G->vr_am_hand = glm::vec3(494.0f, 495.0f, 502.0f);
 		// vr_am_gun_rear = '1008 1068 0';
@@ -247,13 +247,13 @@ void VR_AM_Row (float k)
 	if (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// vr_am_name = "Death Knight";
-		G->vr_am_name = QSTR(66874, "Death Knight");
+		G->vr_am_name = QSTR(66881, "Death Knight");
 		// vr_am_spawnname = "monster_vr_hknight";
-		G->vr_am_spawnname = QSTR(57101, "monster_vr_hknight");
+		G->vr_am_spawnname = QSTR(57108, "monster_vr_hknight");
 		// vr_am_classname = "monster_hell_knight";
-		G->vr_am_classname = QSTR(53631, "monster_hell_knight");
+		G->vr_am_classname = QSTR(53638, "monster_hell_knight");
 		// vr_am_model = "progs/vrhknight.mdl";
-		G->vr_am_model = QSTR(57938, "progs/vrhknight.mdl");
+		G->vr_am_model = QSTR(57945, "progs/vrhknight.mdl");
 		// vr_am_spawn = monster_hell_knight;
 		G->vr_am_spawn = G->monster_hell_knight;
 		// vr_am_hand = '79 67 75';
@@ -294,9 +294,9 @@ void VR_AM_Row (float k)
 		// vr_am_n_take = 5;    // hand 12 units over the floor at the last)
 		G->vr_am_n_take = 5.0f;
 		// vr_am_pain1 = "hknight/pain1.wav";
-		G->vr_am_pain1 = QSTR(55556, "hknight/pain1.wav");
+		G->vr_am_pain1 = QSTR(55563, "hknight/pain1.wav");
 		// vr_am_pain2 = "hknight/pain1.wav";
-		G->vr_am_pain2 = QSTR(55556, "hknight/pain1.wav");
+		G->vr_am_pain2 = QSTR(55563, "hknight/pain1.wav");
 		// vr_am_loot_aid = AID_SHELLS;
 		G->vr_am_loot_aid = G->TRUE_;
 		// vr_am_loot_n = 5; // (a grunt's: its worn pack's when its gun's spare rounds are spent)
@@ -344,13 +344,13 @@ void VR_AM_Row (float k)
 	if (k == G->VR_ATT_DAGGER_)
 	{
 		// vr_am_name = "Knight";
-		G->vr_am_name = QSTR(66873, "Knight");
+		G->vr_am_name = QSTR(66880, "Knight");
 		// vr_am_spawnname = "monster_vr_knight";
-		G->vr_am_spawnname = QSTR(57100, "monster_vr_knight");
+		G->vr_am_spawnname = QSTR(57107, "monster_vr_knight");
 		// vr_am_classname = "monster_knight";
-		G->vr_am_classname = QSTR(53517, "monster_knight");
+		G->vr_am_classname = QSTR(53524, "monster_knight");
 		// vr_am_model = "progs/vrknight.mdl";
-		G->vr_am_model = QSTR(57927, "progs/vrknight.mdl");
+		G->vr_am_model = QSTR(57934, "progs/vrknight.mdl");
 		// vr_am_spawn = monster_knight;
 		G->vr_am_spawn = G->monster_knight;
 		// vr_am_hand = '106 110 114';
@@ -391,9 +391,9 @@ void VR_AM_Row (float k)
 		// vr_am_n_take = 5;
 		G->vr_am_n_take = 5.0f;
 		// vr_am_pain1 = "knight/khurt.wav";
-		G->vr_am_pain1 = QSTR(55551, "knight/khurt.wav");
+		G->vr_am_pain1 = QSTR(55558, "knight/khurt.wav");
 		// vr_am_pain2 = "knight/khurt.wav";
-		G->vr_am_pain2 = QSTR(55551, "knight/khurt.wav");
+		G->vr_am_pain2 = QSTR(55558, "knight/khurt.wav");
 		// vr_am_loot_aid = AID_SHELLS;
 		G->vr_am_loot_aid = G->TRUE_;
 		// vr_am_loot_n = 5; // (a grunt's: its worn pack's when its gun's spare rounds are spent)
@@ -439,13 +439,13 @@ void VR_AM_Row (float k)
 	if (k == G->TRUE_)
 	{
 		// vr_am_name = "Enforcer";
-		G->vr_am_name = QSTR(66872, "Enforcer");
+		G->vr_am_name = QSTR(66879, "Enforcer");
 		// vr_am_spawnname = "monster_vr_enforcer";
-		G->vr_am_spawnname = QSTR(57099, "monster_vr_enforcer");
+		G->vr_am_spawnname = QSTR(57106, "monster_vr_enforcer");
 		// vr_am_classname = "monster_enforcer";
-		G->vr_am_classname = QSTR(53639, "monster_enforcer");
+		G->vr_am_classname = QSTR(53646, "monster_enforcer");
 		// vr_am_model = "progs/vrenforcer.mdl";
-		G->vr_am_model = QSTR(57894, "progs/vrenforcer.mdl");
+		G->vr_am_model = QSTR(57901, "progs/vrenforcer.mdl");
 		// vr_am_spawn = monster_enforcer;
 		G->vr_am_spawn = G->monster_enforcer;
 		// vr_am_hand = '41 364 365';
@@ -486,9 +486,9 @@ void VR_AM_Row (float k)
 		// vr_am_n_take = 5;
 		G->vr_am_n_take = 5.0f;
 		// vr_am_pain1 = "enforcer/pain1.wav";
-		G->vr_am_pain1 = QSTR(55585, "enforcer/pain1.wav");
+		G->vr_am_pain1 = QSTR(55592, "enforcer/pain1.wav");
 		// vr_am_pain2 = "enforcer/pain2.wav";
-		G->vr_am_pain2 = QSTR(55586, "enforcer/pain2.wav");
+		G->vr_am_pain2 = QSTR(55593, "enforcer/pain2.wav");
 		// vr_am_loot_aid = AID_CELLS;
 		G->vr_am_loot_aid = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 		// vr_am_loot_n = 5;
@@ -533,13 +533,13 @@ void VR_AM_Row (float k)
 	// vr_am_kind = VR_AM_GRUNT;
 	G->vr_am_kind = G->cVR_OffHand;
 	// vr_am_name = "Grunt";
-	G->vr_am_name = QSTR(66900, "Grunt");
+	G->vr_am_name = QSTR(66907, "Grunt");
 	// vr_am_spawnname = "monster_vr_grunt";
-	G->vr_am_spawnname = QSTR(56867, "monster_vr_grunt");
+	G->vr_am_spawnname = QSTR(56874, "monster_vr_grunt");
 	// vr_am_classname = "monster_army";
-	G->vr_am_classname = QSTR(53644, "monster_army");
+	G->vr_am_classname = QSTR(53651, "monster_army");
 	// vr_am_model = "progs/vrgrunt.mdl";
-	G->vr_am_model = QSTR(57960, "progs/vrgrunt.mdl");
+	G->vr_am_model = QSTR(57967, "progs/vrgrunt.mdl");
 	// vr_am_spawn = monster_army;
 	G->vr_am_spawn = G->monster_army;
 	// vr_am_hand = '32 26 31';
@@ -580,9 +580,9 @@ void VR_AM_Row (float k)
 	// vr_am_n_take = 6;    // the floor. painc4..7, a crouch to 15 units, its hand 18 over it, was too shallow: note 2026-10-24 01:15:28)
 	G->vr_am_n_take = 6.0f;
 	// vr_am_pain1 = "soldier/pain1.wav";
-	G->vr_am_pain1 = QSTR(55577, "soldier/pain1.wav");
+	G->vr_am_pain1 = QSTR(55584, "soldier/pain1.wav");
 	// vr_am_pain2 = "soldier/pain2.wav";
-	G->vr_am_pain2 = QSTR(55578, "soldier/pain2.wav");
+	G->vr_am_pain2 = QSTR(55585, "soldier/pain2.wav");
 	// vr_am_loot_aid = AID_SHELLS;
 	G->vr_am_loot_aid = G->TRUE_;
 	// vr_am_loot_n = 5;
@@ -792,11 +792,11 @@ void VR_AM_Anim (float a, float i, int next)
 		f = t0 - (qbi::floor(i / G->vr_am_n_reload) * G->vr_am_n_reload);
 	}
 	// self.frame = f;
-	QSETF(G->self, fld::frame, 649235, f);
+	QSETF(G->self, fld::frame, 649249, f);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 649238, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 649252, G->time + 0.100000001f);
 	// self.think = next;
-	QSETI(G->self, fld::think, 649240, next);
+	QSETI(G->self, fld::think, 649254, next);
 	// };
 	QCPP_LEAVE(); return;
 }

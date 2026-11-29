@@ -38,29 +38,29 @@ void counter_think ()
 	float t0;
 	int t1;
 	// self.cnt = self.cnt + 1;
-	QSETF(G->self, fld::cnt, 366411, E(G->self)->cnt + 1.0f);
+	QSETF(G->self, fld::cnt, 366420, E(G->self)->cnt + 1.0f);
 	// if(self.spawnflags & COUNTER_RANDOM)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// self.state = random() * self.count;
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::state, 366420, F(OFS_RETURN) * E(G->self)->count);
+		QSETF(G->self, fld::state, 366429, F(OFS_RETURN) * E(G->self)->count);
 		// self.state = floor(self.state) + 1;
 		t0 = qbi::floor(E(G->self)->state) + 1.0f;
-		QSETF(G->self, fld::state, 366425, t0);
+		QSETF(G->self, fld::state, 366434, t0);
 		// else
 		// self.state = self.cnt;
 	}
 	else
 	{
-		QSETF(G->self, fld::state, 366429, E(G->self)->cnt);
+		QSETF(G->self, fld::state, 366438, E(G->self)->cnt);
 		// activator = other;
 	}
 	G->activator = G->other;
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.nextthink = time + self.wait;
-	QSETF(G->self, fld::nextthink, 366435, G->time + E(G->self)->wait);
+	QSETF(G->self, fld::nextthink, 366444, G->time + E(G->self)->wait);
 	// if(self.spawnflags & COUNTER_STEP)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -71,7 +71,7 @@ void counter_think ()
 	if (E(G->self)->cnt >= E(G->self)->count)
 	{
 		// self.cnt = 0;
-		QSETF(G->self, fld::cnt, 366446, 0.0f);
+		QSETF(G->self, fld::cnt, 366455, 0.0f);
 		// if((self.aflag) || !(self.spawnflags & COUNTER_LOOP))
 		t0 = E(G->self)->aflag;
 		t1 = QI(t0 != 0.0f);
@@ -105,16 +105,16 @@ void counter_on_use ()
 	if (E(G->self)->cnt != 0.0f && (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_))
 	{
 		// self.aflag = TRUE;
-		QSETF(G->self, fld::aflag, 366472, G->TRUE_);
+		QSETF(G->self, fld::aflag, 366481, G->TRUE_);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.use = counter_off_use;
-	QSETI(G->self, fld::use, 366475, G->counter_off_use);
+	QSETI(G->self, fld::use, 366484, G->counter_off_use);
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 366477, G->SUB_Null);
+	QSETI(G->self, fld::think, 366486, G->SUB_Null);
 	// self.aflag = FALSE;
-	QSETF(G->self, fld::aflag, 366479, 0.0f);
+	QSETF(G->self, fld::aflag, 366488, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -124,34 +124,34 @@ void counter_off_use ()
 {
 	QCPP_ENTERF(6498, 6);
 	// self.aflag = FALSE;
-	QSETF(G->self, fld::aflag, 366482, 0.0f);
+	QSETF(G->self, fld::aflag, 366491, 0.0f);
 	// if(self.spawnflags & COUNTER_TOGGLE)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.use = counter_on_use;
-		QSETI(G->self, fld::use, 366488, G->counter_on_use);
+		QSETI(G->self, fld::use, 366497, G->counter_on_use);
 		// else
 		// self.use = SUB_Null;
 	}
 	else
 	{
-		QSETI(G->self, fld::use, 366491, G->SUB_Null);
+		QSETI(G->self, fld::use, 366500, G->SUB_Null);
 		// if(self.spawnflags & COUNTER_RESET)
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.cnt = 0;
-		QSETF(G->self, fld::cnt, 366497, 0.0f);
+		QSETF(G->self, fld::cnt, 366506, 0.0f);
 		// self.state = 0;
-		QSETF(G->self, fld::state, 366499, 0.0f);
+		QSETF(G->self, fld::state, 366508, 0.0f);
 	}
 	// self.think = counter_think;
-	QSETI(G->self, fld::think, 366501, G->counter_think);
+	QSETI(G->self, fld::think, 366510, G->counter_think);
 	// if(self.delay)
 	if (E(G->self)->delay != 0.0f)
 	{
 		// self.nextthink = time + self.delay;
-		QSETF(G->self, fld::nextthink, 366508, G->time + E(G->self)->delay);
+		QSETF(G->self, fld::nextthink, 366517, G->time + E(G->self)->delay);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -166,7 +166,7 @@ float counter_GetCount (int counter)
 {
 	QCPP_ENTERF(6499, 3);
 	// if(counter.classname == "counter")
-	if (QCPP_SEQ(E(counter)->classname, QSTR(61314, "counter")))
+	if (QCPP_SEQ(E(counter)->classname, QSTR(61321, "counter")))
 	{
 		// return counter.state;
 		return QRET(E(counter)->state);
@@ -210,34 +210,34 @@ void func_counter ()
 	if (!QI(E(G->self)->wait))
 	{
 		// self.wait = 1;
-		QSETF(G->self, fld::wait, 366521, 1.0f);
+		QSETF(G->self, fld::wait, 366530, 1.0f);
 	}
 	// self.count = floor(self.count);
 	F(OFS_RETURN) = qbi::floor(E(G->self)->count);
-	QSETF(G->self, fld::count, 366525, F(OFS_RETURN));
+	QSETF(G->self, fld::count, 366534, F(OFS_RETURN));
 	// if(self.count <= 0)
 	if (E(G->self)->count <= 0.0f)
 	{
 		// self.count = 10;
-		QSETF(G->self, fld::count, 366530, 10.0f);
+		QSETF(G->self, fld::count, 366539, 10.0f);
 	}
 	// self.cnt = 0;
-	QSETF(G->self, fld::cnt, 366532, 0.0f);
+	QSETF(G->self, fld::cnt, 366541, 0.0f);
 	// self.state = 0;
-	QSETF(G->self, fld::state, 366534, 0.0f);
+	QSETF(G->self, fld::state, 366543, 0.0f);
 	// self.classname = "counter";
-	QSETI(G->self, fld::classname, 366536, QSTR(61314, "counter"));
+	QSETI(G->self, fld::classname, 366545, QSTR(61321, "counter"));
 	// self.use = counter_off_use;
-	QSETI(G->self, fld::use, 366538, G->counter_off_use);
+	QSETI(G->self, fld::use, 366547, G->counter_off_use);
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 366540, G->SUB_Null);
+	QSETI(G->self, fld::think, 366549, G->SUB_Null);
 	// if(self.spawnflags & COUNTER_START_ON)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// self.think = counter_off_use;
-		QSETI(G->self, fld::think, 366546, G->counter_off_use);
+		QSETI(G->self, fld::think, 366555, G->counter_off_use);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 366549, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 366558, G->time + 0.100000001f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -274,19 +274,19 @@ void func_oncount ()
 	QCPP_ENTERF(6502, 2);
 	// self.count = floor(self.count);
 	F(OFS_RETURN) = qbi::floor(E(G->self)->count);
-	QSETF(G->self, fld::count, 366562, F(OFS_RETURN));
+	QSETF(G->self, fld::count, 366571, F(OFS_RETURN));
 	// if(self.count <= 0)
 	if (E(G->self)->count <= 0.0f)
 	{
 		// self.count = 1;
-		QSETF(G->self, fld::count, 366567, 1.0f);
+		QSETF(G->self, fld::count, 366576, 1.0f);
 	}
 	// self.classname = "oncount";
-	QSETI(G->self, fld::classname, 366569, QSTR(62089, "oncount"));
+	QSETI(G->self, fld::classname, 366578, QSTR(62096, "oncount"));
 	// self.use = oncount_use;
-	QSETI(G->self, fld::use, 366571, G->oncount_use);
+	QSETI(G->self, fld::use, 366580, G->oncount_use);
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 366573, G->SUB_Null);
+	QSETI(G->self, fld::think, 366582, G->SUB_Null);
 	// };
 	QCPP_LEAVE(); return;
 }

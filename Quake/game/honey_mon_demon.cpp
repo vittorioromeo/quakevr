@@ -57,37 +57,37 @@ void demon1_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 397393, E(G->self)->cnt - 1.0f);
+		QSETF(G->self, fld::cnt, 397402, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 397401, E(G->self)->angles);
+		QSETV3(n, fld::angles, 397410, E(G->self)->angles);
 		// n.classname = "monster_demon1";
-		QSETI(n, fld::classname, 397403, QSTR(53513, "monster_demon1"));
+		QSETI(n, fld::classname, 397412, QSTR(53520, "monster_demon1"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 397406, E(G->self)->spawnflags);
+		QSETF(n, fld::spawnflags, 397415, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 397409, E(G->self)->target);
+		QSETI(n, fld::target, 397418, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 397412, E(G->self)->killtarget);
+		QSETI(n, fld::killtarget, 397421, E(G->self)->killtarget);
 		// n.health = 300;
-		QSETF(n, fld::health, 397414, 300.0f);
+		QSETF(n, fld::health, 397423, 300.0f);
 		// n.th_stand = demon1_stand1;
-		QSETI(n, fld::th_stand, 397416, G->demon1_stand1);
+		QSETI(n, fld::th_stand, 397425, G->demon1_stand1);
 		// n.th_walk = demon1_walk1;
-		QSETI(n, fld::th_walk, 397418, G->demon1_walk1);
+		QSETI(n, fld::th_walk, 397427, G->demon1_walk1);
 		// n.th_run = demon1_run1;
-		QSETI(n, fld::th_run, 397420, G->demon1_run1);
+		QSETI(n, fld::th_run, 397429, G->demon1_run1);
 		// n.th_die = demon_die;
-		QSETI(n, fld::th_die, 397422, G->demon_die);
+		QSETI(n, fld::th_die, 397431, G->demon_die);
 		// n.th_melee = Demon_MeleeAttack;
-		QSETI(n, fld::th_melee, 397424, G->Demon_MeleeAttack);
+		QSETI(n, fld::th_melee, 397433, G->Demon_MeleeAttack);
 		// n.th_missile = demon1_jump1;
-		QSETI(n, fld::th_missile, 397426, G->demon1_jump1);
+		QSETI(n, fld::th_missile, 397435, G->demon1_jump1);
 		// n.th_pain = demon1_pain;
-		QSETI(n, fld::th_pain, 397428, G->demon1_pain);
+		QSETI(n, fld::th_pain, 397437, G->demon1_pain);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -108,11 +108,11 @@ void demon1_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 397445, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::solid, 397454, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 397447, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::movetype, 397456, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/demon.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(55461, "progs/demon.mdl"));
+	QBUILTIN(qb::setmodel, n, QSTR(55468, "progs/demon.mdl"));
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	QBUILTIN(qb::setsize, n, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self = n;

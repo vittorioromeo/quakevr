@@ -38,9 +38,9 @@ void VR_FMT_End ()
 	// vr_fmt_on = 0;
 	G->vr_fmt_on = 0.0f;
 	// cvar_set("vr_flatmove_test", "0");
-	I(OFS_PARM0) = QSTR(52275, "vr_flatmove_test");
-	I(OFS_PARM1) = QSTR(53518, "0");
-	QCPP_BUILTIN(330271, 2, 49); // cvar_set
+	I(OFS_PARM0) = QSTR(52282, "vr_flatmove_test");
+	I(OFS_PARM1) = QSTR(53525, "0");
+	QCPP_BUILTIN(330280, 2, 49); // cvar_set
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -136,7 +136,7 @@ void VR_FMT_ScanRow (int pl)
 					F(OFS_RETURN) = qbi::cos((a * 3.14159274f) / 180.0f);
 					F(OFS_PARM0) = (a * 3.14159274f) / 180.0f;
 					t0 = F(OFS_RETURN);
-					QCPP_BUILTIN(330360, 1, 54); // sin
+					QCPP_BUILTIN(330369, 1, 54); // sin
 					v0.x = t0;
 					v0.y = F(OFS_RETURN);
 					v0.z = 0.0f;
@@ -148,7 +148,7 @@ void VR_FMT_ScanRow (int pl)
 						// vr_fmt_found++;
 						G->vr_fmt_found = G->vr_fmt_found + 1.0f;
 						// bprint(sprintf("flatmove: ledge %.0f %.0f %.0f yaw %g\n", p_x, p_y, p_z, a));
-						QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60750, "flatmove: ledge %.0f %.0f %.0f yaw %g\n"), p.x, p.y, p.z, a));
+						QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60757, "flatmove: ledge %.0f %.0f %.0f yaw %g\n"), p.x, p.y, p.z, a));
 						// break;
 						break;
 					}
@@ -232,7 +232,7 @@ void VR_FMT_DeepRow (int pl)
 					{
 						G->vr_fmt_found = G->vr_fmt_found + 1.0f;
 						// bprint(sprintf("flatmove: deep %.0f %.0f %.0f\n", p_x, p_y, p_z));
-						QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60754, "flatmove: deep %.0f %.0f %.0f\n"), p.x, p.y, p.z));
+						QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60761, "flatmove: deep %.0f %.0f %.0f\n"), p.x, p.y, p.z));
 						// }
 					}
 				}
@@ -250,8 +250,8 @@ void VR_FMT_DeepRow (int pl)
 void VR_FlatMoveTest_Frame ()
 {
 	QCPP_ENTERF(4532, 2);
-	float t3 = F(77505); // (read before written on a path: the VM's slot)
-	float ask, s, ternary, ternary_77486, feet, eye, ternary_77492, ternary_77493, roof, k, ternary_77499, ternary_77500, ternary_77501, t0, t1;
+	float t3 = F(77522); // (read before written on a path: the VM's slot)
+	float ask, s, ternary, ternary_77503, feet, eye, ternary_77509, ternary_77510, roof, k, ternary_77516, ternary_77517, ternary_77518, t0, t1;
 	int p;
 	glm::vec3 d, at, v0;
 	// float ask = cvar_hget(cvarh_vr_flatmove_test);
@@ -265,7 +265,7 @@ void VR_FlatMoveTest_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
 	if (p == G->world)
 	{
@@ -294,7 +294,7 @@ void VR_FlatMoveTest_Frame ()
 		if (!QI(t0))
 		{
 			// bprint("flatmove: flat play off: run with -flatscreenmode\n");
-			QBUILTIN(qb::bprint, QSTR(60755, "flatmove: flat play off: run with -flatscreenmode\n"));
+			QBUILTIN(qb::bprint, QSTR(60762, "flatmove: flat play off: run with -flatscreenmode\n"));
 		}
 		// vr_fmt_n++;
 	}
@@ -308,7 +308,7 @@ void VR_FlatMoveTest_Frame ()
 		if (((G->vr_fmt_n * 32.0f) > 1024.0f) || (G->vr_fmt_found >= 4.0f))
 		{
 			// bprint(sprintf("flatmove: deep spots %g\n", vr_fmt_found));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60756, "flatmove: deep spots %g\n"), G->vr_fmt_found));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60763, "flatmove: deep spots %g\n"), G->vr_fmt_found));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -324,7 +324,7 @@ void VR_FlatMoveTest_Frame ()
 		if (((G->vr_fmt_n * 16.0f) > 1024.0f) || (G->vr_fmt_found >= 8.0f))
 		{
 			// bprint(sprintf("flatmove: ledges %g\n", vr_fmt_found));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60757, "flatmove: ledges %g\n"), G->vr_fmt_found));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60764, "flatmove: ledges %g\n"), G->vr_fmt_found));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -339,7 +339,7 @@ void VR_FlatMoveTest_Frame ()
 		v0.y = E(p)->velocity.y;
 		v0.z = 0.0f;
 		F(OFS_RETURN) = qbi::vlen(v0);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60758, "flatmove: timed out: mode %g, speed %.1f, waterlevel %g, z %..."), ask, F(OFS_RETURN), E(p)->waterlevel, E(p)->origin.z, G->vr_fmt_jumped));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60765, "flatmove: timed out: mode %g, speed %.1f, waterlevel %g, z %..."), ask, F(OFS_RETURN), E(p)->waterlevel, E(p)->origin.z, G->vr_fmt_jumped));
 		// VR_FMT_End();
 		qc::VR_FMT_End();
 		// return;
@@ -377,13 +377,13 @@ void VR_FlatMoveTest_Frame ()
 			// VRHasBit(p.vrbits0, QVR_VRBITS0_CROUCHED) ? 1 : 0, p.headpos_z - p.absmin_z));
 			if (!((!(float)((int)E(p)->vrbits0 & (int)8388608.0f)) != 0.0f))
 			{
-				ternary_77486 = 1.0f;
+				ternary_77503 = 1.0f;
 			}
 			else
 			{
-				ternary_77486 = 0.0f;
+				ternary_77503 = 0.0f;
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60759, "flatmove: speed %.1f crouched %g eye %.1f\n"), s, ternary_77486, E(p)->headpos.z - E(p)->absmin.z));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60766, "flatmove: speed %.1f crouched %g eye %.1f\n"), s, ternary_77503, E(p)->headpos.z - E(p)->absmin.z));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -403,7 +403,7 @@ void VR_FlatMoveTest_Frame ()
 			v0.y = d.y;
 			v0.z = 0.0f;
 			F(OFS_RETURN) = qbi::vlen(v0);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60760, "flatmove: swim dz %.1f dxy %.1f waterlevel %g\n"), d.z, F(OFS_RETURN), E(p)->waterlevel));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60767, "flatmove: swim dz %.1f dxy %.1f waterlevel %g\n"), d.z, F(OFS_RETURN), E(p)->waterlevel));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -428,7 +428,7 @@ void VR_FlatMoveTest_Frame ()
 		if (t0 && t3)
 		{
 			// bprint(sprintf("flatmove: out z %.1f waterjumped %g\n", p.origin_z, vr_fmt_jumped));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60761, "flatmove: out z %.1f waterjumped %g\n"), E(p)->origin.z, G->vr_fmt_jumped));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60768, "flatmove: out z %.1f waterjumped %g\n"), E(p)->origin.z, G->vr_fmt_jumped));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -443,24 +443,24 @@ void VR_FlatMoveTest_Frame ()
 		// float eye = p.headpos == '0 0 0' ? 0 : p.headpos_z - feet;
 		if (qveq(E(p)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
-			ternary_77492 = 0.0f;
+			ternary_77509 = 0.0f;
 		}
 		else
 		{
-			ternary_77492 = E(p)->headpos.z - feet;
+			ternary_77509 = E(p)->headpos.z - feet;
 		}
-		eye = ternary_77492;
+		eye = ternary_77509;
 		// vr_fmt_same = (fabs(eye - vr_fmt_last) < 0.1) ? vr_fmt_same + 1 : 0;
 		t0 = qbi::fabs(eye - G->vr_fmt_last) < 0.100000001f;
 		if (QI(t0))
 		{
-			ternary_77493 = G->vr_fmt_same + 1.0f;
+			ternary_77510 = G->vr_fmt_same + 1.0f;
 		}
 		else
 		{
-			ternary_77493 = 0.0f;
+			ternary_77510 = 0.0f;
 		}
-		G->vr_fmt_same = ternary_77493;
+		G->vr_fmt_same = ternary_77510;
 		// vr_fmt_last = eye;
 		G->vr_fmt_last = eye;
 		// if(vr_fmt_same >= 12)
@@ -485,23 +485,23 @@ void VR_FlatMoveTest_Frame ()
 					// at_x += ((k == 1) || (k == 2)) ? (p.mins_x + 1) : (p.maxs_x - 1);
 					if ((k == 1.0f) || (k == 2.0f))
 					{
-						ternary_77499 = E(p)->mins.x + 1.0f;
+						ternary_77516 = E(p)->mins.x + 1.0f;
 					}
 					else
 					{
-						ternary_77499 = E(p)->maxs.x - 1.0f;
+						ternary_77516 = E(p)->maxs.x - 1.0f;
 					}
-					at.x = at.x + ternary_77499;
+					at.x = at.x + ternary_77516;
 					// at_y += ((k == 1) || (k == 3)) ? (p.mins_y + 1) : (p.maxs_y - 1);
 					if ((k == 1.0f) || (k == 3.0f))
 					{
-						ternary_77500 = E(p)->mins.y + 1.0f;
+						ternary_77517 = E(p)->mins.y + 1.0f;
 					}
 					else
 					{
-						ternary_77500 = E(p)->maxs.y - 1.0f;
+						ternary_77517 = E(p)->maxs.y - 1.0f;
 					}
-					at.y = at.y + ternary_77500;
+					at.y = at.y + ternary_77517;
 				}
 				// traceline(at, at + '0 0 99', TRUE, p);
 				QBUILTIN(qb::traceline, at, at + glm::vec3(0.0f, 0.0f, 99.0f), G->TRUE_, p);
@@ -513,13 +513,13 @@ void VR_FlatMoveTest_Frame ()
 			// VRHasBit(p.vrbits0, QVR_VRBITS0_CROUCHED) ? 1 : 0));
 			if (!((!(float)((int)E(p)->vrbits0 & (int)8388608.0f)) != 0.0f))
 			{
-				ternary_77501 = 1.0f;
+				ternary_77518 = 1.0f;
 			}
 			else
 			{
-				ternary_77501 = 0.0f;
+				ternary_77518 = 0.0f;
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60765, "flatmove: room eye %.1f ceiling %.1f crouched %g\n"), eye, roof, ternary_77501));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60772, "flatmove: room eye %.1f ceiling %.1f crouched %g\n"), eye, roof, ternary_77518));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -527,7 +527,7 @@ void VR_FlatMoveTest_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// bprint(sprintf("flatmove: no mode %g (1 speed, 2 swim, 3 out of the water, 4 eyes under a ceiling, 8 deep water, 9 ledges)\n", ask));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60766, "flatmove: no mode %g (1 speed, 2 swim, 3 out of the water, 4..."), ask));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60773, "flatmove: no mode %g (1 speed, 2 swim, 3 out of the water, 4..."), ask));
 	// VR_FMT_End();
 	qc::VR_FMT_End();
 	// };

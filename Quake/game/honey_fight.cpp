@@ -38,7 +38,7 @@ float OgreMarksmanCheckAttack ()
 		if (QI(t0))
 		{
 			// self.attack_state = AS_MELEE;
-			QSETF(G->self, fld::attack_state, 395160, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			QSETF(G->self, fld::attack_state, 395169, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// return TRUE;
 			return QRET(G->TRUE_);
 		}
@@ -82,7 +82,7 @@ float OgreMarksmanCheckAttack ()
 		return QRET(0.0f);
 	}
 	// self.attack_state = AS_MISSILE;
-	QSETF(G->self, fld::attack_state, 395197, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::attack_state, 395206, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random();
 	qc::SUB_AttackFinished(2.0f + t0);

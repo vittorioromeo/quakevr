@@ -95,7 +95,7 @@ void HIP_powerup_touch ()
 {
 	QCPP_ENTERF(6520, 3);
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
 		QCPP_LEAVE(); return;
@@ -109,46 +109,46 @@ void HIP_powerup_touch ()
 	// item_taken = TRUE; // (itemTouch fires its targets: Hipnotic's own call here fired them a second time)
 	G->item_taken = G->TRUE_;
 	// sprint(other, "You got the ");
-	qc::sprint(G->other, QSTR(53923, "You got the "));
+	qc::sprint(G->other, QSTR(53930, "You got the "));
 	// sprint(other, self.netname);
 	qc::sprint(G->other, QI(QF(E(G->self)->netname)));
 	// sprint(other,"\n");
-	qc::sprint(G->other, QSTR(53503, "\n"));
+	qc::sprint(G->other, QSTR(53510, "\n"));
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
 		// self.mdl = self.model;
-		QSETI(G->self, fld::mdl, 367229, E(G->self)->model);
+		QSETI(G->self, fld::mdl, 367238, E(G->self)->model);
 		// self.nextthink = time + 60;
-		QSETF(G->self, fld::nextthink, 367232, G->time + 60.0f);
+		QSETF(G->self, fld::nextthink, 367241, G->time + 60.0f);
 		// self.think = SUB_regen;
-		QSETI(G->self, fld::think, 367234, G->SUB_regen);
+		QSETI(G->self, fld::think, 367243, G->SUB_regen);
 	}
 	// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->other, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53890, "bf\n"));
+	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 367245, 0.0f);
+	QSETF(G->self, fld::solid, 367254, 0.0f);
 	// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
 	qc::VR_ItemUtil_EntAddItem(G->other, E(G->self)->vr_itemId);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 367250, G->string_null);
+	QSETI(G->self, fld::model, 367259, G->string_null);
 	// if(self.classname == "item_artifact_wetsuit")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(57155, "item_artifact_wetsuit")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(57162, "item_artifact_wetsuit")))
 	{
 		// other.wetsuit_time = 1;
-		QSETF(G->other, fld::wetsuit_time, 367255, 1.0f);
+		QSETF(G->other, fld::wetsuit_time, 367264, 1.0f);
 		// other.wetsuit_finished = time + 30;
-		QSETF(G->other, fld::wetsuit_finished, 367258, G->time + 30.0f);
+		QSETF(G->other, fld::wetsuit_finished, 367267, G->time + 30.0f);
 	}
 	// if(self.classname == "item_artifact_empathy_shields")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(57154, "item_artifact_empathy_shields")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(57161, "item_artifact_empathy_shields")))
 	{
 		// other.empathy_time = 1;
-		QSETF(G->other, fld::empathy_time, 367263, 1.0f);
+		QSETF(G->other, fld::empathy_time, 367272, 1.0f);
 		// other.empathy_finished = time + 30;
-		QSETF(G->other, fld::empathy_finished, 367266, G->time + 30.0f);
+		QSETF(G->other, fld::empathy_finished, 367275, G->time + 30.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -163,29 +163,29 @@ void item_artifact_wetsuit ()
 	QCPP_ENTERF(6521, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/wetsuit.mdl", "sound/items/suit2.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53426, "progs/wetsuit.mdl"), QSTR(62100, "sound/items/suit2.wav"), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53433, "progs/wetsuit.mdl"), QSTR(62107, "sound/items/suit2.wav"), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// self.handtouch = HIP_powerup_touch;
-	QSETI(G->self, fld::handtouch, 367280, G->HIP_powerup_touch);
+	QSETI(G->self, fld::handtouch, 367289, G->HIP_powerup_touch);
 	// precache_model("progs/wetsuit.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53426, "progs/wetsuit.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53433, "progs/wetsuit.mdl"));
 	// precache_sound("misc/wetsuit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56564, "misc/wetsuit.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56571, "misc/wetsuit.wav"));
 	// precache_sound("misc/weton.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62102, "misc/weton.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62109, "misc/weton.wav"));
 	// precache_sound("items/suit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54001, "items/suit2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54008, "items/suit2.wav"));
 	// self.noise = "misc/weton.wav";
-	QSETI(G->self, fld::noise, 367290, QSTR(62102, "misc/weton.wav"));
+	QSETI(G->self, fld::noise, 367299, QSTR(62109, "misc/weton.wav"));
 	// setmodel(self, "progs/wetsuit.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53426, "progs/wetsuit.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53433, "progs/wetsuit.mdl"));
 	// self.netname = "Wetsuit";
-	QSETI(G->self, fld::netname, 367295, QSTR(62103, "Wetsuit"));
+	QSETI(G->self, fld::netname, 367304, QSTR(62110, "Wetsuit"));
 	// self.vr_itemId = IID_WETSUIT;
-	QSETF(G->self, fld::vr_itemId, 367297, G->IID_WETSUIT_);
+	QSETF(G->self, fld::vr_itemId, 367306, G->IID_WETSUIT_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
@@ -201,7 +201,7 @@ void horn_touch ()
 {
 	QCPP_ENTERF(6522, 3);
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
 		QCPP_LEAVE(); return;
@@ -210,24 +210,24 @@ void horn_touch ()
 	if (G->deathmatch != 0.0f)
 	{
 		// self.mdl = self.model;
-		QSETI(G->self, fld::mdl, 367314, E(G->self)->model);
+		QSETI(G->self, fld::mdl, 367323, E(G->self)->model);
 		// self.nextthink = time + 60;
-		QSETF(G->self, fld::nextthink, 367317, G->time + 60.0f);
+		QSETF(G->self, fld::nextthink, 367326, G->time + 60.0f);
 		// self.think = SUB_regen;
-		QSETI(G->self, fld::think, 367319, G->SUB_regen);
+		QSETI(G->self, fld::think, 367328, G->SUB_regen);
 	}
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 367321, 0.0f);
+	QSETF(G->self, fld::solid, 367330, 0.0f);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 367323, G->string_null);
+	QSETI(G->self, fld::model, 367332, G->string_null);
 	// item_taken = ITEM_TAKEN_FIRED; // (taken; its targets fired here, charmed: itemTouch doesn't fire them again uncharmed)
 	G->item_taken = G->VR_ATT_DAGGER_;
 	// sprint(other, "You got the Horn of Conjuring\n");
-	qc::sprint(G->other, QSTR(62104, "You got the Horn of Conjuring\n"));
+	qc::sprint(G->other, QSTR(62111, "You got the Horn of Conjuring\n"));
 	// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NONE);
 	qc::sound(G->other, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), 1.0f, G->cVR_OffHand);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53890, "bf\n"));
+	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// activator = other;
 	G->activator = G->other;
 	// horn_active = 1;
@@ -253,23 +253,23 @@ void item_hornofconjuring ()
 	QCPP_ENTERF(6523, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/horn.mdl", "sound/hipitems/horn.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53430, "progs/horn.mdl"), QSTR(53431, "sound/hipitems/horn.wav"), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53437, "progs/horn.mdl"), QSTR(53438, "sound/hipitems/horn.wav"), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// self.handtouch = horn_touch;
-	QSETI(G->self, fld::handtouch, 367355, G->horn_touch);
+	QSETI(G->self, fld::handtouch, 367364, G->horn_touch);
 	// precache_model("progs/horn.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53430, "progs/horn.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53437, "progs/horn.mdl"));
 	// precache_sound("hipitems/horn.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62105, "hipitems/horn.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62112, "hipitems/horn.wav"));
 	// setmodel(self, "progs/horn.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53430, "progs/horn.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53437, "progs/horn.mdl"));
 	// self.noise = "hipitems/horn.wav";
-	QSETI(G->self, fld::noise, 367364, QSTR(62105, "hipitems/horn.wav"));
+	QSETI(G->self, fld::noise, 367373, QSTR(62112, "hipitems/horn.wav"));
 	// self.netname = "Horn of Conjuring";
-	QSETI(G->self, fld::netname, 367366, QSTR(62106, "Horn of Conjuring"));
+	QSETI(G->self, fld::netname, 367375, QSTR(62113, "Horn of Conjuring"));
 	// setsize(self, '-16 -16 0', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
@@ -289,29 +289,29 @@ void item_artifact_empathy_shields ()
 	QCPP_ENTERF(6524, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/empathy.mdl", "sound/hipitems/empathy.wav", "sound/hipitems/empathy2.wav", "sound/items/suit2.wav"), "Hipnotic")) { retu
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53427, "progs/empathy.mdl"), QSTR(53428, "sound/hipitems/empathy.wav"), QSTR(53429, "sound/hipitems/empathy2.wav"), QSTR(62100, "sound/items/suit2.wav")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53434, "progs/empathy.mdl"), QSTR(53435, "sound/hipitems/empathy.wav"), QSTR(53436, "sound/hipitems/empathy2.wav"), QSTR(62107, "sound/items/suit2.wav")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// self.handtouch = HIP_powerup_touch;
-	QSETI(G->self, fld::handtouch, 367387, G->HIP_powerup_touch);
+	QSETI(G->self, fld::handtouch, 367396, G->HIP_powerup_touch);
 	// precache_model("progs/empathy.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53427, "progs/empathy.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53434, "progs/empathy.mdl"));
 	// precache_sound("hipitems/empathy.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62107, "hipitems/empathy.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62114, "hipitems/empathy.wav"));
 	// precache_sound("hipitems/empathy2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53763, "hipitems/empathy2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53770, "hipitems/empathy2.wav"));
 	// precache_sound("items/suit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54001, "items/suit2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54008, "items/suit2.wav"));
 	// setmodel(self, "progs/empathy.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53427, "progs/empathy.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53434, "progs/empathy.mdl"));
 	// self.noise = "hipitems/empathy.wav";
-	QSETI(G->self, fld::noise, 367400, QSTR(62107, "hipitems/empathy.wav"));
+	QSETI(G->self, fld::noise, 367409, QSTR(62114, "hipitems/empathy.wav"));
 	// self.netname = "Empathy Shields";
-	QSETI(G->self, fld::netname, 367402, QSTR(62108, "Empathy Shields"));
+	QSETI(G->self, fld::netname, 367411, QSTR(62115, "Empathy Shields"));
 	// self.vr_itemId = IID_EMPATHY_SHIELDS;
-	QSETF(G->self, fld::vr_itemId, 367404, G->IID_EMPATHY_SHIELDS_);
+	QSETF(G->self, fld::vr_itemId, 367413, G->IID_EMPATHY_SHIELDS_);
 	// setsize(self, '-16 -16 0', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
@@ -337,7 +337,7 @@ void weapon_mjolnir ()
 		QCPP_LEAVE(); return;
 	}
 	// impl_weapon_item("progs/g_hammer.mdl", WID_MJOLNIR);
-	qc::impl_weapon_item(QSTR(62109, "progs/g_hammer.mdl"), 3.0f);
+	qc::impl_weapon_item(QSTR(62116, "progs/g_hammer.mdl"), 3.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -349,9 +349,9 @@ void weapon_laser_gun ()
 {
 	QCPP_ENTERF(6526, 3);
 	// impl_weapon_item("progs/g_laserg.mdl", WID_LASER_CANNON);
-	I(OFS_PARM0) = QSTR(62110, "progs/g_laserg.mdl");
+	I(OFS_PARM0) = QSTR(62117, "progs/g_laserg.mdl");
 	F(OFS_PARM1) = 12.0f;
-	QCPP_CALL(367423, 2, qct::impl_weapon_item);
+	QCPP_CALL(367432, 2, qct::impl_weapon_item);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -363,9 +363,9 @@ void weapon_proximity_gun ()
 {
 	QCPP_ENTERF(6527, 3);
 	// impl_weapon_item("progs/g_prox.mdl", WID_PROXIMITY_GUN);
-	I(OFS_PARM0) = QSTR(62111, "progs/g_prox.mdl");
+	I(OFS_PARM0) = QSTR(62118, "progs/g_prox.mdl");
 	F(OFS_PARM1) = 9.0f;
-	QCPP_CALL(367427, 2, qct::impl_weapon_item);
+	QCPP_CALL(367436, 2, qct::impl_weapon_item);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -378,17 +378,17 @@ void spikemine_Home ()
 	int head, selected, t1;
 	glm::vec3 dir, vtemp, v0;
 	// self.frame = self.frame + 1;
-	QSETF(G->self, fld::frame, 367431, E(G->self)->frame + 1.0f);
+	QSETF(G->self, fld::frame, 367440, E(G->self)->frame + 1.0f);
 	// if(self.frame==9) self.frame = 0;
 	if (E(G->self)->frame == 9.0f)
 	{
-		QSETF(G->self, fld::frame, 367436, 0.0f);
+		QSETF(G->self, fld::frame, 367445, 0.0f);
 	}
 	// self.nextthink = time + 0.2;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 367439);
+	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 367448);
 	QCPP_STOREP(t1, QI(G->time + 0.200000003f));
 	// self.think = spikemine_Home;
-	QSETI(G->self, fld::think, 367441, G->spikemine_Home);
+	QSETI(G->self, fld::think, 367450, G->spikemine_Home);
 	// if(self.search_time < time)
 	if (E(G->self)->search_time < G->time)
 	{
@@ -440,20 +440,20 @@ void spikemine_Home ()
 		if (selected != G->world)
 		{
 			// sound(self, CHAN_VOICE, "hipitems/spikmine.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62112, "hipitems/spikmine.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62119, "hipitems/spikmine.wav"), 1.0f, G->TRUE_);
 		}
 		// self.enemy = selected;
-		QSETI(G->self, fld::enemy, 367489, selected);
+		QSETI(G->self, fld::enemy, 367498, selected);
 		// self.search_time = time + 1.3;
-		QSETF(G->self, fld::search_time, 367492, G->time + 1.29999995f);
+		QSETF(G->self, fld::search_time, 367501, G->time + 1.29999995f);
 	}
 	// if(self.enemy == world)
 	if (E(G->self)->enemy == G->world)
 	{
 		// sound(self, CHAN_VOICE, "misc/null.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54319, "misc/null.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 367503, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 367512, glm::vec3(0.0f, 0.0f, 0.0f));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -467,13 +467,13 @@ void spikemine_Home ()
 	{
 		// self.velocity = dir * ((skill*50) + 50);
 		v0 = dir * ((G->skill * 50.0f) + 50.0f);
-		QSETV3(G->self, fld::velocity, 367520, v0);
+		QSETV3(G->self, fld::velocity, 367529, v0);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.velocity = dir * ((skill*50) + 150);
 	v0 = dir * ((G->skill * 50.0f) + 150.0f);
-	QSETV3(G->self, fld::velocity, 367526, v0);
+	QSETV3(G->self, fld::velocity, 367535, v0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -486,31 +486,31 @@ void spikemine_Touch ()
 	if (E(G->self)->health > 0.0f)
 	{
 		// if(other.classname == "trap_spike_mine")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(62113, "trap_spike_mine")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(62120, "trap_spike_mine")))
 		{
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// if(other.classname == "missile")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(55208, "missile")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(55215, "missile")))
 		{
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// if(other.classname == "grenade")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53552, "grenade")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(53559, "grenade")))
 		{
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// if(other.classname == "hiplaser")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(55214, "hiplaser")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(55221, "hiplaser")))
 		{
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// if(other.classname == "proximity_grenade")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(54658, "proximity_grenade")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(54665, "proximity_grenade")))
 		{
 			// return;
 			QCPP_LEAVE(); return;
@@ -521,7 +521,7 @@ void spikemine_Touch ()
 	// T_RadiusDamage(self, self, 110, world);
 	qc::T_RadiusDamage(G->self, G->self, 110.0f, G->world);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55479, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -529,15 +529,15 @@ void spikemine_Touch ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "misc/null.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54319, "misc/null.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 367585, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 367594, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
-	QSETI(G->self, fld::touch, 367587, G->SUB_Null);
+	QSETI(G->self, fld::touch, 367596, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56998, "progs/s_explod.spr"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(57005, "progs/s_explod.spr"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 367592, 0.0f);
+	QSETF(G->self, fld::solid, 367601, 0.0f);
 	// s_explode1();
 	qc::s_explode1();
 	// };
@@ -549,15 +549,15 @@ void spike_mine_first_think ()
 {
 	QCPP_ENTERF(6530, 12);
 	// self.think = spikemine_Home;
-	QSETI(G->self, fld::think, 367596, G->spikemine_Home);
+	QSETI(G->self, fld::think, 367605, G->spikemine_Home);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 367599, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 367608, G->time + 0.100000001f);
 	// self.search_time = 0;
-	QSETF(G->self, fld::search_time, 367601, 0.0f);
+	QSETF(G->self, fld::search_time, 367610, 0.0f);
 	// self.takedamage = DAMAGE_AIM;
-	QSETF(G->self, fld::takedamage, 367603, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::takedamage, 367612, G->VR_ATT_DAGGER_);
 	// self.use = monster_use;
-	QSETI(G->self, fld::use, 367605, G->monster_use);
+	QSETI(G->self, fld::use, 367614, G->monster_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -570,7 +570,7 @@ void trap_spike_mine ()
 	QCPP_ENTERF(6531, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/spikmine.mdl", "sound/hipitems/spikmine.wav", "sound/misc/null.wav", "sound/weapons/r_exp3.wav"), "Hipnotic")) { return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62114, "progs/spikmine.mdl"), QSTR(62115, "sound/hipitems/spikmine.wav"), QSTR(62116, "sound/misc/null.wav"), QSTR(62117, "sound/weapons/r_exp3.wav")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62121, "progs/spikmine.mdl"), QSTR(62122, "sound/hipitems/spikmine.wav"), QSTR(62123, "sound/misc/null.wav"), QSTR(62124, "sound/weapons/r_exp3.wav")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -584,64 +584,64 @@ void trap_spike_mine ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/spikmine.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62114, "progs/spikmine.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62121, "progs/spikmine.mdl"));
 	// precache_sound("weapons/r_exp3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55479, "weapons/r_exp3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55486, "weapons/r_exp3.wav"));
 	// precache_sound("hipitems/spikmine.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62112, "hipitems/spikmine.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62119, "hipitems/spikmine.wav"));
 	// precache_sound("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54319, "misc/null.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
 	// setmodel(self, "progs/spikmine.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62114, "progs/spikmine.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(62121, "progs/spikmine.mdl"));
 	// setsize(self, self.mins, self.maxs);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->mins, E(G->self)->maxs);
 	// self.classname = "trap_spike_mine";
-	QSETI(G->self, fld::classname, 367639, QSTR(62113, "trap_spike_mine"));
+	QSETI(G->self, fld::classname, 367648, QSTR(62120, "trap_spike_mine"));
 	// self.solid = SOLID_BBOX;
-	QSETF(G->self, fld::solid, 367641, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::solid, 367650, G->VR_ATT_DAGGER_);
 	// self.movetype = MOVETYPE_FLYMISSILE;
-	QSETF(G->self, fld::movetype, 367643, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 367652, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// self.avelocity = '-50 100 150';
-	QSETV3(G->self, fld::avelocity, 367645, glm::vec3(-50.0f, 100.0f, 150.0f));
+	QSETV3(G->self, fld::avelocity, 367654, glm::vec3(-50.0f, 100.0f, 150.0f));
 	// if(cvar_hget(cvarh_skill) <= 1)
 	t0 = qbi::cvar_hget(G->cvarh_skill) <= 1.0f;
 	if (QI(t0))
 	{
 		// self.health = 200;
-		QSETF(G->self, fld::health, 367651, 200.0f);
+		QSETF(G->self, fld::health, 367660, 200.0f);
 		// else
 		// self.health = 400;
 	}
 	else
 	{
-		QSETF(G->self, fld::health, 367654, 400.0f);
+		QSETF(G->self, fld::health, 367663, 400.0f);
 		// self.frame = 0;
 	}
-	QSETF(G->self, fld::frame, 367656, 0.0f);
+	QSETF(G->self, fld::frame, 367665, 0.0f);
 	// self.think = spike_mine_first_think;
-	QSETI(G->self, fld::think, 367658, G->spike_mine_first_think);
+	QSETI(G->self, fld::think, 367667, G->spike_mine_first_think);
 	// self.touch = spikemine_Touch;
-	QSETI(G->self, fld::touch, 367660, G->spikemine_Touch);
+	QSETI(G->self, fld::touch, 367669, G->spikemine_Touch);
 	// self.th_die = spikemine_Touch;
-	QSETI(G->self, fld::th_die, 367662, G->spikemine_Touch);
+	QSETI(G->self, fld::th_die, 367671, G->spikemine_Touch);
 	// self.th_stand = spikemine_Home;
-	QSETI(G->self, fld::th_stand, 367664, G->spikemine_Home);
+	QSETI(G->self, fld::th_stand, 367673, G->spikemine_Home);
 	// self.th_walk = spikemine_Home;
-	QSETI(G->self, fld::th_walk, 367666, G->spikemine_Home);
+	QSETI(G->self, fld::th_walk, 367675, G->spikemine_Home);
 	// self.th_run = spikemine_Home;
-	QSETI(G->self, fld::th_run, 367668, G->spikemine_Home);
+	QSETI(G->self, fld::th_run, 367677, G->spikemine_Home);
 	// self.th_melee = spikemine_Home;
-	QSETI(G->self, fld::th_melee, 367670, G->spikemine_Home);
+	QSETI(G->self, fld::th_melee, 367679, G->spikemine_Home);
 	// self.th_missile = spikemine_Home;
-	QSETI(G->self, fld::th_missile, 367672, G->spikemine_Home);
+	QSETI(G->self, fld::th_missile, 367681, G->spikemine_Home);
 	// self.nextthink = time + 0.2;
-	QSETF(G->self, fld::nextthink, 367675, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 367684, G->time + 0.200000003f);
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.flags = self.flags | FL_MONSTER;
-	QSETF(G->self, fld::flags, 367680, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
+	QSETF(G->self, fld::flags, 367689, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
 	// self.deathtype = "was blasted by a spike mine";
-	QSETI(G->self, fld::deathtype, 367682, QSTR(62121, "was blasted by a spike mine"));
+	QSETI(G->self, fld::deathtype, 367691, QSTR(62128, "was blasted by a spike mine"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -660,7 +660,7 @@ void SpawnLightningThink ()
 		QCPP_LEAVE(); return;
 	}
 	// self.think = SpawnLightningThink;
-	QSETI(G->self, fld::think, 367691, G->SpawnLightningThink);
+	QSETI(G->self, fld::think, 367700, G->SpawnLightningThink);
 	// if(checkclient())
 	t0 = QBUILTINF(qb::checkclient);
 	if (QI(t0))
@@ -681,7 +681,7 @@ void SpawnLightningThink ()
 	// LightningDamage(self.origin, self.oldorigin, self.lastvictim, self.dmg);
 	qc::LightningDamage(E(G->self)->origin, E(G->self)->oldorigin, QI(QF(E(G->self)->lastvictim)), E(G->self)->dmg);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 367720, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 367729, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -700,19 +700,19 @@ void trap_lightning_use ()
 		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// sound(self, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(57012, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, QSTR(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
 			// else
 			// sound(self, CHAN_AUTO, "weapons/lhit.wav", 1, ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->cVR_OffHand, QSTR(57005, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 			// if(self.classname == "trap_lightning_triggered")
 		}
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(62122, "trap_lightning_triggered")))
+		if (QCPP_SEQ(E(G->self)->classname, QSTR(62129, "trap_lightning_triggered")))
 		{
 			// self.pausetime = time + 0.1;
-			QSETF(G->self, fld::pausetime, 367747, G->time + 0.100000001f);
+			QSETF(G->self, fld::pausetime, 367756, G->time + 0.100000001f);
 		}
 		// if(self.target != NULLSTR)
 	}
@@ -729,7 +729,7 @@ void trap_lightning_use ()
 	{
 		QBUILTIN(qb::makevectors, E(G->self)->angles);
 		// self.movedir = v_forward;
-		QSETV3(G->self, fld::movedir, 367758, G->v_forward);
+		QSETV3(G->self, fld::movedir, 367767, G->v_forward);
 		// traceline(self.origin, self.origin + self.movedir*600, TRUE, self);
 		QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin + (E(G->self)->movedir * 600.0f), G->TRUE_, G->self);
 		// p1 = self.origin;
@@ -765,15 +765,15 @@ void trap_lightning_use ()
 		// self = spawn();
 		G->self = QBUILTINI(qb::spawn);
 		// self.origin = p1;
-		QSETV3(G->self, fld::origin, 367795, p1);
+		QSETV3(G->self, fld::origin, 367804, p1);
 		// self.oldorigin = p2;
-		QSETV3(G->self, fld::oldorigin, 367797, p2);
+		QSETV3(G->self, fld::oldorigin, 367806, p2);
 		// self.lastvictim = temp;
-		QSETI(G->self, fld::lastvictim, 367799, t0);
+		QSETI(G->self, fld::lastvictim, 367808, t0);
 		// self.dmg = temp.dmg;
-		QSETF(G->self, fld::dmg, 367802, E(t0)->dmg);
+		QSETF(G->self, fld::dmg, 367811, E(t0)->dmg);
 		// self.delay = time + temp.duration;
-		QSETF(G->self, fld::delay, 367806, G->time + E(t0)->duration);
+		QSETF(G->self, fld::delay, 367815, G->time + E(t0)->duration);
 		// SpawnLightningThink();
 		qc::SpawnLightningThink();
 		// self = temp;
@@ -836,16 +836,16 @@ void lightning_think ()
 			timedelay = E(G->self)->wait;
 			// self.cnt = 1;
 		}
-		QSETF(G->self, fld::cnt, 367860, 1.0f);
+		QSETF(G->self, fld::cnt, 367869, 1.0f);
 		// self.t_length = time + self.duration - 0.1;
-		QSETF(G->self, fld::t_length, 367865, (G->time + E(G->self)->duration) - 0.100000001f);
+		QSETF(G->self, fld::t_length, 367874, (G->time + E(G->self)->duration) - 0.100000001f);
 		// self.pausetime = time + self.duration - 0.1;
-		QSETF(G->self, fld::pausetime, 367870, (G->time + E(G->self)->duration) - 0.100000001f);
+		QSETF(G->self, fld::pausetime, 367879, (G->time + E(G->self)->duration) - 0.100000001f);
 		// if(self.pausetime  < time + 0.3)
 		if (E(G->self)->pausetime < (G->time + 0.300000012f))
 		{
 			// self.pausetime = time + 0.3;
-			QSETF(G->self, fld::pausetime, 367877, G->time + 0.300000012f);
+			QSETF(G->self, fld::pausetime, 367886, G->time + 0.300000012f);
 		}
 		// if(timedelay < self.duration)
 		if (timedelay < E(G->self)->duration)
@@ -854,20 +854,20 @@ void lightning_think ()
 			timedelay = E(G->self)->duration;
 		}
 		// self.t_width = time + timedelay;
-		QSETF(G->self, fld::t_width, 367884, G->time + timedelay);
+		QSETF(G->self, fld::t_width, 367893, G->time + timedelay);
 	}
 	// if(time >= self.t_length)
 	if (G->time >= E(G->self)->t_length)
 	{
 		// self.cnt = 0;
-		QSETF(G->self, fld::cnt, 367889, 0.0f);
+		QSETF(G->self, fld::cnt, 367898, 0.0f);
 		// self.nextthink = self.t_width;
-		QSETF(G->self, fld::nextthink, 367892, E(G->self)->t_width);
+		QSETF(G->self, fld::nextthink, 367901, E(G->self)->t_width);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.2;
-	QSETF(G->self, fld::nextthink, 367896, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 367905, G->time + 0.200000003f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -883,23 +883,23 @@ void lightning_firstthink ()
 		// targ = find(world,targetname,self.target);
 		targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
 		// self.dest = targ.origin;
-		QSETV3(G->self, fld::dest, 367908, E(targ)->origin);
+		QSETV3(G->self, fld::dest, 367917, E(targ)->origin);
 		// self.enemy = targ;
-		QSETI(G->self, fld::enemy, 367910, targ);
+		QSETI(G->self, fld::enemy, 367919, targ);
 	}
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 367912, G->SUB_Null);
+	QSETI(G->self, fld::think, 367921, G->SUB_Null);
 	// self.nextthink = 0;
-	QSETF(G->self, fld::nextthink, 367914, 0.0f);
+	QSETF(G->self, fld::nextthink, 367923, 0.0f);
 	// if(self.classname != "trap_lightning_triggered")
-	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(62122, "trap_lightning_triggered"))))
+	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(62129, "trap_lightning_triggered"))))
 	{
 		// self.nextthink = self.huntingcharmer + self.wait + self.ltime;
 		t0 = QI(E(G->self)->huntingcharmer + E(G->self)->wait);
 		t0 = QI(QF(t0) + E(G->self)->ltime);
-		QSETF(G->self, fld::nextthink, 367924, QF(t0));
+		QSETF(G->self, fld::nextthink, 367933, QF(t0));
 		// self.think = lightning_think;
-		QSETI(G->self, fld::think, 367926, G->lightning_think);
+		QSETI(G->self, fld::think, 367935, G->lightning_think);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -918,7 +918,7 @@ void trap_lightning_triggered ()
 	QCPP_ENTERF(6536, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62123, "sound/weapons/lhit.wav"), QSTR(62124, "sound/weapons/lstart.wav"), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62130, "sound/weapons/lhit.wav"), QSTR(62131, "sound/weapons/lstart.wav"), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -927,36 +927,36 @@ void trap_lightning_triggered ()
 	if (E(G->self)->wait == 0.0f)
 	{
 		// self.wait = 1.0;
-		QSETF(G->self, fld::wait, 367943, 1.0f);
+		QSETF(G->self, fld::wait, 367952, 1.0f);
 	}
 	// if(self.dmg == 0)
 	if (E(G->self)->dmg == 0.0f)
 	{
 		// self.dmg = 30;
-		QSETF(G->self, fld::dmg, 367948, 30.0f);
+		QSETF(G->self, fld::dmg, 367957, 30.0f);
 	}
 	// if(self.duration == 0)
 	if (E(G->self)->duration == 0.0f)
 	{
 		// self.duration = 0.1;
-		QSETF(G->self, fld::duration, 367953, 0.100000001f);
+		QSETF(G->self, fld::duration, 367962, 0.100000001f);
 	}
 	// self.cnt = 0;
-	QSETF(G->self, fld::cnt, 367955, 0.0f);
+	QSETF(G->self, fld::cnt, 367964, 0.0f);
 	// self.use = trap_lightning_use;
-	QSETI(G->self, fld::use, 367957, G->trap_lightning_use);
+	QSETI(G->self, fld::use, 367966, G->trap_lightning_use);
 	// precache_sound("weapons/lhit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(57005, "weapons/lhit.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(57012, "weapons/lhit.wav"));
 	// precache_sound("weapons/lstart.wav");
-	QBUILTIN(qb::precache_sound, QSTR(57012, "weapons/lstart.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(57019, "weapons/lstart.wav"));
 	// self.huntingcharmer = self.nextthink;
-	QSETF(G->self, fld::huntingcharmer, 367964, E(G->self)->nextthink);
+	QSETF(G->self, fld::huntingcharmer, 367973, E(G->self)->nextthink);
 	// self.think = lightning_firstthink;
-	QSETI(G->self, fld::think, 367966, G->lightning_firstthink);
+	QSETI(G->self, fld::think, 367975, G->lightning_firstthink);
 	// self.nextthink = time + 0.25;
-	QSETF(G->self, fld::nextthink, 367969, G->time + 0.25f);
+	QSETF(G->self, fld::nextthink, 367978, G->time + 0.25f);
 	// self.deathtype = "is electrocuted";
-	QSETI(G->self, fld::deathtype, 367971, QSTR(62125, "is electrocuted"));
+	QSETI(G->self, fld::deathtype, 367980, QSTR(62132, "is electrocuted"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -975,7 +975,7 @@ void trap_lightning ()
 	QCPP_ENTERF(6537, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62123, "sound/weapons/lhit.wav"), QSTR(62124, "sound/weapons/lstart.wav"), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62130, "sound/weapons/lhit.wav"), QSTR(62131, "sound/weapons/lstart.wav"), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -983,7 +983,7 @@ void trap_lightning ()
 	// trap_lightning_triggered();
 	qc::trap_lightning_triggered();
 	// self.state = 1;
-	QSETF(G->self, fld::state, 367986, 1.0f);
+	QSETF(G->self, fld::state, 367995, 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -993,12 +993,12 @@ void trap_lightning_switched_use ()
 {
 	QCPP_ENTERF(6538, 7);
 	// self.state = 1 - self.state;
-	QSETF(G->self, fld::state, 367991, 1.0f - E(G->self)->state);
+	QSETF(G->self, fld::state, 368000, 1.0f - E(G->self)->state);
 	// if(self.state == 1)
 	if (E(G->self)->state == 1.0f)
 	{
 		// self.nextthink = self.huntingcharmer;
-		QSETF(G->self, fld::nextthink, 367997, E(G->self)->huntingcharmer);
+		QSETF(G->self, fld::nextthink, 368006, E(G->self)->huntingcharmer);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1019,7 +1019,7 @@ void trap_lightning_switched ()
 	QCPP_ENTERF(6539, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62123, "sound/weapons/lhit.wav"), QSTR(62124, "sound/weapons/lstart.wav"), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62130, "sound/weapons/lhit.wav"), QSTR(62131, "sound/weapons/lstart.wav"), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -1027,7 +1027,7 @@ void trap_lightning_switched ()
 	// trap_lightning_triggered();
 	qc::trap_lightning_triggered();
 	// self.use = trap_lightning_switched_use;
-	QSETI(G->self, fld::use, 368012, G->trap_lightning_switched_use);
+	QSETI(G->self, fld::use, 368021, G->trap_lightning_switched_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1036,7 +1036,7 @@ void trap_lightning_switched ()
 void trap_tesla_scan ()
 {
 	QCPP_ENTERF(6540, 5);
-	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float t0;
 	int prev, head;
 	// entity prev = world;
@@ -1085,10 +1085,10 @@ void trap_tesla_scan ()
 				{
 					if (!(prev != G->world))
 					{
-						QBUILTIN(qb::bprint, QSTR(62126, "Assertion failure!\n'trap_tesla_scan' at 604\nExpression is fa..."));
+						QBUILTIN(qb::bprint, QSTR(62133, "Assertion failure!\n'trap_tesla_scan' at 604\nExpression is fa..."));
 					}
 					// prev.next_ent = head;
-					QSETI(prev, fld::next_ent, 368052, head);
+					QSETI(prev, fld::next_ent, 368061, head);
 					// tesla_numtargets = tesla_numtargets + 1;
 				}
 				G->tesla_numtargets = G->tesla_numtargets + 1.0f;
@@ -1115,13 +1115,13 @@ void TeslaLightningThink ()
 	QCPP_ENTERF(6541, 6);
 	int t0, t1;
 	// self.owner.attack_state = 2;
-	t1 = QCPP_ADDRESS(E(G->self)->owner, fld::attack_state, 368064);
+	t1 = QCPP_ADDRESS(E(G->self)->owner, fld::attack_state, 368073);
 	QCPP_STOREP(t1, I(618));
 	// if(time > self.delay)
 	if (G->time > E(G->self)->delay)
 	{
 		// self.enemy.struck_by_mjolnir = 0;
-		QSETF(E(G->self)->enemy, fld::struck_by_mjolnir, 368070, 0.0f);
+		QSETF(E(G->self)->enemy, fld::struck_by_mjolnir, 368079, 0.0f);
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
@@ -1143,7 +1143,7 @@ void TeslaLightningThink ()
 	if (QF(t0) || QF(t1))
 	{
 		// self.enemy.struck_by_mjolnir = 0;
-		QSETF(E(G->self)->enemy, fld::struck_by_mjolnir, 368099, 0.0f);
+		QSETF(E(G->self)->enemy, fld::struck_by_mjolnir, 368108, 0.0f);
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
@@ -1164,7 +1164,7 @@ void TeslaLightningThink ()
 	// LightningDamage(self.origin, trace_endpos, self.lastvictim, self.dmg);
 	qc::LightningDamage(E(G->self)->origin, G->trace_endpos, QI(QF(E(G->self)->lastvictim)), E(G->self)->dmg);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 368128, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 368137, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1180,34 +1180,34 @@ void SpawnTeslaLightning (int targ)
 	if (E(G->self)->duration > 0.0f)
 	{
 		// lgt.delay = time + self.duration;
-		QSETF(lgt, fld::delay, 368138, G->time + E(G->self)->duration);
+		QSETF(lgt, fld::delay, 368147, G->time + E(G->self)->duration);
 		// else
 		// lgt.delay = time + 9999;
 	}
 	else
 	{
-		QSETF(lgt, fld::delay, 368142, G->time + 9999.0f);
+		QSETF(lgt, fld::delay, 368151, G->time + 9999.0f);
 		// lgt.enemy = targ;
 	}
-	QSETI(lgt, fld::enemy, 368144, targ);
+	QSETI(lgt, fld::enemy, 368153, targ);
 	// targ.struck_by_mjolnir = 1;
-	QSETF(targ, fld::struck_by_mjolnir, 368146, 1.0f);
+	QSETF(targ, fld::struck_by_mjolnir, 368155, 1.0f);
 	// lgt.distance = self.distance;
-	QSETF(lgt, fld::distance, 368149, E(G->self)->distance);
+	QSETF(lgt, fld::distance, 368158, E(G->self)->distance);
 	// lgt.owner = self;
-	QSETI(lgt, fld::owner, 368151, G->self);
+	QSETI(lgt, fld::owner, 368160, G->self);
 	// lgt.lastvictim = self.lastvictim;
-	QSETI(lgt, fld::lastvictim, 368154, E(G->self)->lastvictim);
+	QSETI(lgt, fld::lastvictim, 368163, E(G->self)->lastvictim);
 	// lgt.dmg = self.dmg;
-	QSETF(lgt, fld::dmg, 368157, E(G->self)->dmg);
+	QSETF(lgt, fld::dmg, 368166, E(G->self)->dmg);
 	// lgt.origin = self.origin;
-	QSETV3(lgt, fld::origin, 368160, E(G->self)->origin);
+	QSETV3(lgt, fld::origin, 368169, E(G->self)->origin);
 	// lgt.think = TeslaLightningThink;
-	QSETI(lgt, fld::think, 368162, G->TeslaLightningThink);
+	QSETI(lgt, fld::think, 368171, G->TeslaLightningThink);
 	// lgt.nextthink = time;
-	QSETF(lgt, fld::nextthink, 368164, G->time);
+	QSETF(lgt, fld::nextthink, 368173, G->time);
 	// lgt.deathtype = self.deathtype;
-	QSETI(lgt, fld::deathtype, 368167, E(G->self)->deathtype);
+	QSETI(lgt, fld::deathtype, 368176, E(G->self)->deathtype);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1220,7 +1220,7 @@ void trap_tesla_think ()
 	if (E(G->self)->state == 0.0f)
 	{
 		// self.nextthink = time + 0.25;
-		QSETF(G->self, fld::nextthink, 368174, G->time + 0.25f);
+		QSETF(G->self, fld::nextthink, 368183, G->time + 0.25f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1228,7 +1228,7 @@ void trap_tesla_think ()
 	if (E(G->self)->attack_state == 0.0f)
 	{
 		// self.think = trap_tesla_think;
-		QSETI(G->self, fld::think, 368180, G->trap_tesla_think);
+		QSETI(G->self, fld::think, 368189, G->trap_tesla_think);
 		// trap_tesla_scan();
 		qc::trap_tesla_scan();
 		// if(tesla_numtargets > 0)
@@ -1238,23 +1238,23 @@ void trap_tesla_think ()
 			if (E(G->self)->wait > 0.0f)
 			{
 				// sound(self, CHAN_AUTO, "misc/tesla.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, QSTR(62127, "misc/tesla.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->cVR_OffHand, QSTR(62134, "misc/tesla.wav"), 1.0f, G->TRUE_);
 			}
 			// self.attack_state = 1;
-			QSETF(G->self, fld::attack_state, 368194, 1.0f);
+			QSETF(G->self, fld::attack_state, 368203, 1.0f);
 			// self.nextthink = time + self.wait;
-			QSETF(G->self, fld::nextthink, 368198, G->time + E(G->self)->wait);
+			QSETF(G->self, fld::nextthink, 368207, G->time + E(G->self)->wait);
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// self.nextthink = time + 0.25;
-		QSETF(G->self, fld::nextthink, 368202, G->time + 0.25f);
+		QSETF(G->self, fld::nextthink, 368211, G->time + 0.25f);
 		// if(self.delay > 0)
-		if (!(E(G->self)->delay > 0.0f)) goto s368258;
+		if (!(E(G->self)->delay > 0.0f)) goto s368267;
 		// if(time > self.search_time)
-		if (!(G->time > E(G->self)->search_time)) goto s368258;
+		if (!(G->time > E(G->self)->search_time)) goto s368267;
 		// self.attack_state = 3;
-		QSETF(G->self, fld::attack_state, 368210, 3.0f);
+		QSETF(G->self, fld::attack_state, 368219, 3.0f);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -1269,7 +1269,7 @@ void trap_tesla_think ()
 			QCPP_LOOP(2);
 			if (!(G->tesla_numtargets > 0.0f)) break;
 			// sound(self, CHAN_AUTO, "hipweap/mjolhit.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(56961, "hipweap/mjolhit.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, QSTR(56968, "hipweap/mjolhit.wav"), 1.0f, G->TRUE_);
 			// SpawnTeslaLightning (tesla_target);
 			qc::SpawnTeslaLightning(G->tesla_target);
 			// tesla_target = tesla_target.next_ent;
@@ -1279,9 +1279,9 @@ void trap_tesla_think ()
 		}
 		// }
 		// self.attack_state = 2;
-		QSETF(G->self, fld::attack_state, 368230, 2.0f);
+		QSETF(G->self, fld::attack_state, 368239, 2.0f);
 		// self.nextthink = time + 1;
-		QSETF(G->self, fld::nextthink, 368233, G->time + 1.0f);
+		QSETF(G->self, fld::nextthink, 368242, G->time + 1.0f);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -1289,9 +1289,9 @@ void trap_tesla_think ()
 	if (E(G->self)->attack_state == 2.0f)
 	{
 		// self.attack_state = 3;
-		QSETF(G->self, fld::attack_state, 368239, 3.0f);
+		QSETF(G->self, fld::attack_state, 368248, 3.0f);
 		// self.nextthink = time + 0.2;
-		QSETF(G->self, fld::nextthink, 368242, G->time + 0.200000003f);
+		QSETF(G->self, fld::nextthink, 368251, G->time + 0.200000003f);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -1299,18 +1299,18 @@ void trap_tesla_think ()
 	if (E(G->self)->attack_state == 3.0f)
 	{
 		// self.attack_state = 0;
-		QSETF(G->self, fld::attack_state, 368248, 0.0f);
+		QSETF(G->self, fld::attack_state, 368257, 0.0f);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 368251, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 368260, G->time + 0.100000001f);
 		// if(self.classname == "trap_gods_wrath")
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(62128, "trap_gods_wrath")))
+		if (QCPP_SEQ(E(G->self)->classname, QSTR(62135, "trap_gods_wrath")))
 		{
 			// self.nextthink = -1;
-			QSETF(G->self, fld::nextthink, 368256, -1.0f);
+			QSETF(G->self, fld::nextthink, 368265, -1.0f);
 		}
 		// };
 	}
-s368258:
+s368267:
 	QCPP_LEAVE(); return;
 }
 
@@ -1329,67 +1329,67 @@ void trap_tesla_coil ()
 	QCPP_ENTERF(6544, 2);
 	float t0;
 	// precache_sound("misc/tesla.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62127, "misc/tesla.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62134, "misc/tesla.wav"));
 	// precache_sound("hipweap/mjolhit.wav");   // lightning sound
-	QBUILTIN(qb::precache_sound, QSTR(56961, "hipweap/mjolhit.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56968, "hipweap/mjolhit.wav"));
 	// if(self.wait == 0)
 	if (E(G->self)->wait == 0.0f)
 	{
 		// self.wait = 2;
-		QSETF(G->self, fld::wait, 368266, 2.0f);
+		QSETF(G->self, fld::wait, 368275, 2.0f);
 	}
 	// if(self.dmg == 0)
 	if (E(G->self)->dmg == 0.0f)
 	{
 		// self.dmg = 2 + (5*cvar_hget(cvarh_skill));
 		t0 = 5.0f * qbi::cvar_hget(G->cvarh_skill);
-		QSETF(G->self, fld::dmg, 368275, 2.0f + t0);
+		QSETF(G->self, fld::dmg, 368284, 2.0f + t0);
 	}
 	// if(self.duration == 0)
 	if (E(G->self)->duration == 0.0f)
 	{
 		// self.duration = -1;
-		QSETF(G->self, fld::duration, 368280, -1.0f);
+		QSETF(G->self, fld::duration, 368289, -1.0f);
 	}
 	// if(self.distance == 0)
 	if (E(G->self)->distance == 0.0f)
 	{
 		// self.distance = 600;
-		QSETF(G->self, fld::distance, 368285, 600.0f);
+		QSETF(G->self, fld::distance, 368294, 600.0f);
 	}
 	// if(self.spawnflags & 1)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.cnt = FL_CLIENT | FL_MONSTER;
-		QSETF(G->self, fld::cnt, 368291, 40.0f);
+		QSETF(G->self, fld::cnt, 368300, 40.0f);
 		// else
 		// self.cnt = FL_CLIENT;
 	}
 	else
 	{
-		QSETF(G->self, fld::cnt, 368294, G->FL_CLIENT_);
+		QSETF(G->self, fld::cnt, 368303, G->FL_CLIENT_);
 		// self.use = trap_lightning_switched_use;
 	}
-	QSETI(G->self, fld::use, 368296, G->trap_lightning_switched_use);
+	QSETI(G->self, fld::use, 368305, G->trap_lightning_switched_use);
 	// if(self.delay == 0)
 	if (E(G->self)->delay == 0.0f)
 	{
 		// self.delay = -1;
-		QSETF(G->self, fld::delay, 368301, -1.0f);
+		QSETF(G->self, fld::delay, 368310, -1.0f);
 	}
 	// self.nextthink = time + random();
 	F(OFS_RETURN) = qbi::random();
-	QSETF(G->self, fld::nextthink, 368305, G->time + F(OFS_RETURN));
+	QSETF(G->self, fld::nextthink, 368314, G->time + F(OFS_RETURN));
 	// self.think = trap_tesla_think;
-	QSETI(G->self, fld::think, 368307, G->trap_tesla_think);
+	QSETI(G->self, fld::think, 368316, G->trap_tesla_think);
 	// self.lastvictim = world;
-	QSETI(G->self, fld::lastvictim, 368309, G->world);
+	QSETI(G->self, fld::lastvictim, 368318, G->world);
 	// tesla_numtargets = 0;
 	G->tesla_numtargets = 0.0f;
 	// self.attack_state = 0;
-	QSETF(G->self, fld::attack_state, 368312, 0.0f);
+	QSETF(G->self, fld::attack_state, 368321, 0.0f);
 	// self.deathtype = "is electrocuted";
-	QSETI(G->self, fld::deathtype, 368314, QSTR(62125, "is electrocuted"));
+	QSETI(G->self, fld::deathtype, 368323, QSTR(62132, "is electrocuted"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1402,9 +1402,9 @@ void trap_gods_wrath_use ()
 	if (E(G->self)->attack_state == 0.0f)
 	{
 		// self.search_time = time + self.delay;
-		QSETF(G->self, fld::search_time, 368322, G->time + E(G->self)->delay);
+		QSETF(G->self, fld::search_time, 368331, G->time + E(G->self)->delay);
 		// self.lastvictim = activator;
-		QSETI(G->self, fld::lastvictim, 368324, G->activator);
+		QSETI(G->self, fld::lastvictim, 368333, G->activator);
 		// trap_tesla_think();
 		qc::trap_tesla_think();
 	}
@@ -1429,20 +1429,20 @@ void trap_gods_wrath ()
 	if (E(G->self)->delay == 0.0f)
 	{
 		// self.delay = 5;
-		QSETF(G->self, fld::delay, 368331, 5.0f);
+		QSETF(G->self, fld::delay, 368340, 5.0f);
 	}
 	// trap_tesla_coil();
 	qc::trap_tesla_coil();
 	// self.wait = 0;
-	QSETF(G->self, fld::wait, 368334, 0.0f);
+	QSETF(G->self, fld::wait, 368343, 0.0f);
 	// self.state = 1;
-	QSETF(G->self, fld::state, 368336, 1.0f);
+	QSETF(G->self, fld::state, 368345, 1.0f);
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 368338, -1.0f);
+	QSETF(G->self, fld::nextthink, 368347, -1.0f);
 	// self.deathtype = "suffers the wrath of God";
-	QSETI(G->self, fld::deathtype, 368340, QSTR(62129, "suffers the wrath of God"));
+	QSETI(G->self, fld::deathtype, 368349, QSTR(62136, "suffers the wrath of God"));
 	// self.use = trap_gods_wrath_use;
-	QSETI(G->self, fld::use, 368342, G->trap_gods_wrath_use);
+	QSETI(G->self, fld::use, 368351, G->trap_gods_wrath_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1463,7 +1463,7 @@ void trap_gravity_touch ()
 		// T_Damage(other, self, self, self.dmg);
 		qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
 		// self.attack_finished = time + 0.2;
-		QSETF(G->self, fld::attack_finished, 368358, G->time + 0.200000003f);
+		QSETF(G->self, fld::attack_finished, 368367, G->time + 0.200000003f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1473,11 +1473,11 @@ void trap_gravity_touch ()
 void trap_gravity_think ()
 {
 	QCPP_ENTERF(6548, 3);
-	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 vel, dir, delta;
 	// self.ltime = time;
-	QSETF(G->self, fld::ltime, 368361, G->time);
+	QSETF(G->self, fld::ltime, 368370, G->time);
 	// trap_tesla_scan();
 	qc::trap_tesla_scan();
 	// while(tesla_numtargets > 0)
@@ -1504,7 +1504,7 @@ void trap_gravity_think ()
 			vel = vel * 0.600000024f;
 		}
 		// tesla_target.velocity = tesla_target.velocity + vel;
-		QSETV3(G->tesla_target, fld::velocity, 368384, E(G->tesla_target)->velocity + vel);
+		QSETV3(G->tesla_target, fld::velocity, 368393, E(G->tesla_target)->velocity + vel);
 		// tesla_target = tesla_target.next_ent;
 		G->tesla_target = E(G->tesla_target)->next_ent;
 		// tesla_numtargets = tesla_numtargets - 1;
@@ -1512,7 +1512,7 @@ void trap_gravity_think ()
 	}
 	// }
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 368390, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 368399, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1532,55 +1532,55 @@ void trap_gravity_well ()
 {
 	QCPP_ENTERF(6549, 8);
 	// self.solid = SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 368393, G->TRUE_);
+	QSETF(G->self, fld::solid, 368402, G->TRUE_);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 368395, 0.0f);
+	QSETF(G->self, fld::movetype, 368404, 0.0f);
 	// setsize(self, '-16 -16 -16','16 16 16');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// if(self.dmg == 0)
 	if (E(G->self)->dmg == 0.0f)
 	{
 		// self.dmg = 10000;
-		QSETF(G->self, fld::dmg, 368404, 10000.0f);
+		QSETF(G->self, fld::dmg, 368413, 10000.0f);
 	}
 	// if(self.speed == 0)
 	if (E(G->self)->speed == 0.0f)
 	{
 		// self.speed = 210;
-		QSETF(G->self, fld::speed, 368409, 210.0f);
+		QSETF(G->self, fld::speed, 368418, 210.0f);
 	}
 	// if(self.distance == 0)
 	if (E(G->self)->distance == 0.0f)
 	{
 		// self.distance = 600;
-		QSETF(G->self, fld::distance, 368414, 600.0f);
+		QSETF(G->self, fld::distance, 368423, 600.0f);
 	}
 	// if(self.spawnflags & 1)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.cnt = FL_CLIENT | FL_MONSTER;
-		QSETF(G->self, fld::cnt, 368420, 40.0f);
+		QSETF(G->self, fld::cnt, 368429, 40.0f);
 		// else
 		// self.cnt = FL_CLIENT;
 	}
 	else
 	{
-		QSETF(G->self, fld::cnt, 368423, G->FL_CLIENT_);
+		QSETF(G->self, fld::cnt, 368432, G->FL_CLIENT_);
 		// self.attack_finished = 0;
 	}
-	QSETF(G->self, fld::attack_finished, 368425, 0.0f);
+	QSETF(G->self, fld::attack_finished, 368434, 0.0f);
 	// self.think = trap_gravity_think;
-	QSETI(G->self, fld::think, 368427, G->trap_gravity_think);
+	QSETI(G->self, fld::think, 368436, G->trap_gravity_think);
 	// self.touch = trap_gravity_touch;
-	QSETI(G->self, fld::touch, 368429, G->trap_gravity_touch);
+	QSETI(G->self, fld::touch, 368438, G->trap_gravity_touch);
 	// self.lastvictim = world;
-	QSETI(G->self, fld::lastvictim, 368431, G->world);
+	QSETI(G->self, fld::lastvictim, 368440, G->world);
 	// tesla_numtargets = 0;
 	G->tesla_numtargets = 0.0f;
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 368435, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 368444, G->time + 0.100000001f);
 	// self.ltime = time;
-	QSETF(G->self, fld::ltime, 368437, G->time);
+	QSETF(G->self, fld::ltime, 368446, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }

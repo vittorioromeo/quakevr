@@ -65,40 +65,40 @@ void ad_setup_minionsupport ()
 {
 	QCPP_ENTERF(10206, 8);
 	// self.ad_minion_active = ad_TRUE;
-	QSETF(G->self, fld::ad_minion_active, 473044, G->TRUE_);
+	QSETF(G->self, fld::ad_minion_active, 473053, G->TRUE_);
 	// self.ad_minion_count = 0;
-	QSETF(G->self, fld::ad_minion_count, 473046, 0.0f);
+	QSETF(G->self, fld::ad_minion_count, 473055, 0.0f);
 	// self.ad_minion_trigger = 0;
-	QSETF(G->self, fld::ad_minion_trigger, 473048, 0.0f);
+	QSETF(G->self, fld::ad_minion_trigger, 473057, 0.0f);
 	// if (!self.ad_minion_maxcount) self.ad_minion_maxcount = ad_MIN_MAXACTIVE;
 	if (!QI(E(G->self)->ad_minion_maxcount))
 	{
-		QSETF(G->self, fld::ad_minion_maxcount, 473052, G->AID_LAVA_NAILS_);
+		QSETF(G->self, fld::ad_minion_maxcount, 473061, G->AID_LAVA_NAILS_);
 	}
 	// if (!self.ad_minion_maxtrigger) self.ad_minion_maxtrigger = ad_MIN_MAXTRIGGER;
 	if (!QI(E(G->self)->ad_minion_maxtrigger))
 	{
-		QSETF(G->self, fld::ad_minion_maxtrigger, 473056, G->AID_LAVA_NAILS_);
+		QSETF(G->self, fld::ad_minion_maxtrigger, 473065, G->AID_LAVA_NAILS_);
 	}
 	// if (!self.ad_minion_baseattack) self.ad_minion_baseattack = ad_TRUE;
 	if (!QI(E(G->self)->ad_minion_baseattack))
 	{
-		QSETF(G->self, fld::ad_minion_baseattack, 473060, G->TRUE_);
+		QSETF(G->self, fld::ad_minion_baseattack, 473069, G->TRUE_);
 	}
 	// if (!self.ad_minion_throwspeed) self.ad_minion_throwspeed = ad_MIN_THROWSPD;
 	if (!QI(E(G->self)->ad_minion_throwspeed))
 	{
-		QSETF(G->self, fld::ad_minion_throwspeed, 473064, G->MAX_CHARMER_DISTANCE_);
+		QSETF(G->self, fld::ad_minion_throwspeed, 473073, G->MAX_CHARMER_DISTANCE_);
 	}
 	// if (!self.ad_minion_throwextra) self.ad_minion_throwextra = ad_MIN_THROWRND;
 	if (!QI(E(G->self)->ad_minion_throwextra))
 	{
-		QSETF(G->self, fld::ad_minion_throwextra, 473068, G->MG3_BASE_HEALTH_);
+		QSETF(G->self, fld::ad_minion_throwextra, 473077, G->MG3_BASE_HEALTH_);
 	}
 	// if (!self.ad_minion_throwside) self.ad_minion_throwside = ad_MIN_THROWSIDE;
 	if (!QI(E(G->self)->ad_minion_throwside))
 	{
-		QSETF(G->self, fld::ad_minion_throwside, 473072, G->MG3_BASE_HEALTH_);
+		QSETF(G->self, fld::ad_minion_throwside, 473081, G->MG3_BASE_HEALTH_);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -114,30 +114,30 @@ void ad_update_minioncount (int ad_msource, float ad_countupd)
 		QCPP_LEAVE(); return;
 	}
 	// ad_msource.ad_minion_count = ad_msource.ad_minion_count + ad_countupd;
-	QSETF(ad_msource, fld::ad_minion_count, 473080, E(ad_msource)->ad_minion_count + ad_countupd);
+	QSETF(ad_msource, fld::ad_minion_count, 473089, E(ad_msource)->ad_minion_count + ad_countupd);
 	// if (ad_msource.ad_minion_count < 0) ad_msource.ad_minion_count = 0;
 	if (E(ad_msource)->ad_minion_count < 0.0f)
 	{
-		QSETF(ad_msource, fld::ad_minion_count, 473085, 0.0f);
+		QSETF(ad_msource, fld::ad_minion_count, 473094, 0.0f);
 	}
 	// if (ad_msource.ad_minion_count > ad_msource.ad_minion_maxcount)
 	if (E(ad_msource)->ad_minion_count > E(ad_msource)->ad_minion_maxcount)
 	{
 		// ad_msource.ad_minion_count = ad_msource.ad_minion_maxcount;
-		QSETF(ad_msource, fld::ad_minion_count, 473092, E(ad_msource)->ad_minion_maxcount);
+		QSETF(ad_msource, fld::ad_minion_count, 473101, E(ad_msource)->ad_minion_maxcount);
 	}
 	// if (ad_countupd > 0) {
 	if (ad_countupd > 0.0f)
 	{
 		// ad_msource.ad_minion_trigger = ad_msource.ad_minion_trigger + ad_countupd;
-		QSETF(ad_msource, fld::ad_minion_trigger, 473098, E(ad_msource)->ad_minion_trigger + ad_countupd);
+		QSETF(ad_msource, fld::ad_minion_trigger, 473107, E(ad_msource)->ad_minion_trigger + ad_countupd);
 		// if (ad_msource.ad_minion_trigger >= ad_msource.ad_minion_maxtrigger) {
 		if (E(ad_msource)->ad_minion_trigger >= E(ad_msource)->ad_minion_maxtrigger)
 		{
 			// ad_msource.ad_minion_trigger = 0;
-			QSETF(ad_msource, fld::ad_minion_trigger, 473104, 0.0f);
+			QSETF(ad_msource, fld::ad_minion_trigger, 473113, 0.0f);
 			// if (ad_msource.ad_miniontarget != "") {
-			if (QI(QCPP_SNE(E(ad_msource)->ad_miniontarget, QSTR(53418, ""))))
+			if (QI(QCPP_SNE(E(ad_msource)->ad_miniontarget, QSTR(53425, ""))))
 			{
 				// ad_trigger_strs(ad_msource.ad_miniontarget, ad_msource);
 				qc::ad_trigger_strs(QI(QF(E(ad_msource)->ad_miniontarget)), ad_msource);
@@ -185,7 +185,7 @@ void ad_touch_minionspace ()
 	// void() ad_touch_minionspace = { if (other.flags & ad_FL_CLIENT) self.aflag = ad_TRUE; };
 	if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
-		QSETF(G->self, fld::aflag, 473132, G->TRUE_);
+		QSETF(G->self, fld::aflag, 473141, G->TRUE_);
 	}
 	QCPP_LEAVE(); return;
 }
@@ -199,28 +199,28 @@ void ad_setup_minionspace (glm::vec3 ad_org, glm::vec3 ad_minspace, glm::vec3 ad
 	if (!E(G->self)->ad_minion_test)
 	{
 		QBUILTIN(qb::spawn);
-		QSETI(G->self, fld::ad_minion_test, 473138, I(OFS_RETURN));
+		QSETI(G->self, fld::ad_minion_test, 473147, I(OFS_RETURN));
 	}
 	// self.ad_minion_test.movetype = ad_MOVETYPE_NONE;
-	QSETF(E(G->self)->ad_minion_test, fld::movetype, 473141, 0.0f);
+	QSETF(E(G->self)->ad_minion_test, fld::movetype, 473150, 0.0f);
 	// self.ad_minion_test.solid = ad_SOLID_TRIGGER;
-	QSETF(E(G->self)->ad_minion_test, fld::solid, 473144, G->TRUE_);
+	QSETF(E(G->self)->ad_minion_test, fld::solid, 473153, G->TRUE_);
 	// setmodel(self.ad_minion_test, ad_MODEL_EMPTY);
 	QBUILTIN(qb::setmodel, QF(E(G->self)->ad_minion_test), G->ad_MODEL_EMPTY);
 	// self.ad_minion_test.skin = self.ad_minion_test.frame = 0;
 	t0 = E(G->self)->ad_minion_test;
-	QSETF(E(G->self)->ad_minion_test, fld::frame, 473151, 0.0f);
-	QSETF(t0, fld::skin, 473153, 0.0f);
+	QSETF(E(G->self)->ad_minion_test, fld::frame, 473160, 0.0f);
+	QSETF(t0, fld::skin, 473162, 0.0f);
 	// self.ad_minion_test.flags = 0;
-	QSETF(E(G->self)->ad_minion_test, fld::flags, 473156, 0.0f);
+	QSETF(E(G->self)->ad_minion_test, fld::flags, 473165, 0.0f);
 	// setorigin(self.ad_minion_test, ad_org);
 	QBUILTIN(qb::setorigin, QF(E(G->self)->ad_minion_test), ad_org);
 	// setsize (self.ad_minion_test, ad_minspace, ad_maxspace);
 	QBUILTIN(qb::setsize, QF(E(G->self)->ad_minion_test), ad_minspace, ad_maxspace);
 	// self.ad_minion_test.touch = ad_touch_minionspace;
-	QSETI(E(G->self)->ad_minion_test, fld::touch, 473166, G->ad_touch_minionspace);
+	QSETI(E(G->self)->ad_minion_test, fld::touch, 473175, G->ad_touch_minionspace);
 	// self.ad_minion_test.aflag = ad_FALSE;
-	QSETF(E(G->self)->ad_minion_test, fld::aflag, 473169, 0.0f);
+	QSETF(E(G->self)->ad_minion_test, fld::aflag, 473178, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -253,7 +253,7 @@ float ad_test_minionspace ()
 		return QRET(0.0f);
 	}
 	// self.ad_minion_test.touch = ad_SUB_Null;
-	QSETI(E(G->self)->ad_minion_test, fld::touch, 473196, G->ad_SUB_Null);
+	QSETI(E(G->self)->ad_minion_test, fld::touch, 473205, G->ad_SUB_Null);
 	// if (self.ad_minion_test.aflag == ad_TRUE) return ad_FALSE;
 	if (E(E(G->self)->ad_minion_test)->aflag == G->TRUE_)
 	{
@@ -318,29 +318,29 @@ void ad_Explode_Egg ()
 	QCPP_ENTERF(10214, 3);
 	float t0;
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// if (self.ad_classgroup == ad_CT_MONWRAITH) self.ad_gib1mdl = ad_MODEL_PROJ_WSHELL;
 	if (E(G->self)->ad_classgroup == G->ad_CT_MONWRAITH)
 	{
-		QSETI(G->self, fld::ad_gib1mdl, 473240, G->ad_MODEL_PROJ_WSHELL);
+		QSETI(G->self, fld::ad_gib1mdl, 473249, G->ad_MODEL_PROJ_WSHELL);
 		// else if (self.ad_classgroup == ad_CT_MONSHAL) self.ad_gib1mdl = ad_MODEL_PROJ_SSHELL;
 	}
 	else if (E(G->self)->ad_classgroup == G->ad_CT_MONSHAL)
 	{
-		QSETI(G->self, fld::ad_gib1mdl, 473246, G->ad_MODEL_PROJ_SSHELL);
+		QSETI(G->self, fld::ad_gib1mdl, 473255, G->ad_MODEL_PROJ_SSHELL);
 	}
 	// self.ad_gib1frame = 9;
-	QSETF(G->self, fld::ad_gib1frame, 473248, 9.0f);
+	QSETF(G->self, fld::ad_gib1frame, 473257, 9.0f);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
-	QSETF(G->self, fld::max_health, 473250, G->CONTENT_WATER_);
+	QSETF(G->self, fld::max_health, 473259, G->CONTENT_WATER_);
 	// ad_ThrowGib(11,rint(2+random()*4));
 	t0 = qbi::random() * 4.0f;
 	F(OFS_RETURN) = qbi::rint(2.0f + t0);
 	qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
 	// self.think = ad_SUB_Remove;
-	QSETI(G->self, fld::think, 473259, G->ad_SUB_Remove);
+	QSETI(G->self, fld::think, 473268, G->ad_SUB_Remove);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 473262, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 473271, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -365,40 +365,40 @@ void ad_Hatch_Egg ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// self.ad_gibbed = ad_TRUE;
-		QSETF(G->self, fld::ad_gibbed, 473275, G->TRUE_);
+		QSETF(G->self, fld::ad_gibbed, 473284, G->TRUE_);
 		// self.ad_attack_finished = time + 6;
-		QSETF(G->self, fld::ad_attack_finished, 473278, G->time + 6.0f);
+		QSETF(G->self, fld::ad_attack_finished, 473287, G->time + 6.0f);
 	}
 	// if (self.ad_attack_finished < time) {
 	if (E(G->self)->ad_attack_finished < G->time)
 	{
 		// self.state = ad_STATE_DISABLED;
-		QSETF(G->self, fld::state, 473283, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::state, 473292, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.think = ad_Explode_Egg;
-		QSETI(G->self, fld::think, 473285, G->ad_Explode_Egg);
+		QSETI(G->self, fld::think, 473294, G->ad_Explode_Egg);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 473288, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 473297, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.touch = ad_SUB_Null;
-	QSETI(G->self, fld::touch, 473291, G->ad_SUB_Null);
+	QSETI(G->self, fld::touch, 473300, G->ad_SUB_Null);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 473293, 0.0f);
+	QSETF(G->self, fld::movetype, 473302, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 473295, 0.0f);
+	QSETF(G->self, fld::takedamage, 473304, 0.0f);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 473297, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 473306, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setsize (self, ad_VEC_HULLT_MIN, ad_VEC_HULLT_MAX);
 	QBUILTIN(qb::setsize, G->self, G->ad_VEC_HULLT_MIN, G->ad_VEC_HULLT_MAX);
 	// self.solid = ad_SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 473303, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 473312, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_TOSS;
-	QSETF(G->self, fld::movetype, 473305, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(G->self, fld::movetype, 473314, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.oldorigin = self.origin;
-	QSETV3(G->self, fld::oldorigin, 473308, E(G->self)->origin);
+	QSETV3(G->self, fld::oldorigin, 473317, E(G->self)->origin);
 	// self.origin_z = self.origin_z + 8;
-	t1 = QCPP_ADDRESS(G->self, fld::origin_z, 473312);
+	t1 = QCPP_ADDRESS(G->self, fld::origin_z, 473321);
 	QCPP_STOREP(t1, QI(E(G->self)->origin.z + 8.0f));
 	// droptofloor();
 	QBUILTIN(qb::droptofloor);
@@ -412,24 +412,24 @@ void ad_Hatch_Egg ()
 	if (t0 || QF(t1))
 	{
 		// self.origin = self.oldorigin;
-		QSETV3(G->self, fld::origin, 473326, E(G->self)->oldorigin);
+		QSETV3(G->self, fld::origin, 473335, E(G->self)->oldorigin);
 		// self.think = ad_Hatch_Egg;
-		QSETI(G->self, fld::think, 473328, G->ad_Hatch_Egg);
+		QSETI(G->self, fld::think, 473337, G->ad_Hatch_Egg);
 		// self.nextthink = time + 1 + random();
 		t0 = G->time + 1.0f;
 		t0 = t0 + qbi::random();
-		QSETF(G->self, fld::nextthink, 473333, t0);
+		QSETF(G->self, fld::nextthink, 473342, t0);
 		// self.solid = ad_SOLID_NOT;  // turn off again
-		QSETF(G->self, fld::solid, 473335, 0.0f);
+		QSETF(G->self, fld::solid, 473344, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.state = ad_STATE_DISABLED;
-	QSETF(G->self, fld::state, 473338, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::state, 473347, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// traceline (self.origin+'0 0 128', self.origin-'0 0 256', ad_TRUE, world);
 	QBUILTIN(qb::traceline, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 128.0f), E(G->self)->origin - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->world);
 	// self.oldorigin = trace_endpos + '0 0 32';
-	QSETV3(G->self, fld::oldorigin, 473350, G->trace_endpos + glm::vec3(0.0f, 0.0f, 32.0f));
+	QSETV3(G->self, fld::oldorigin, 473359, G->trace_endpos + glm::vec3(0.0f, 0.0f, 32.0f));
 	// if (self.owner.ad_classtype == ad_CT_MONWRAITH) {
 	if (E(E(G->self)->owner)->ad_classtype == G->ad_CT_MONWRAITH)
 	{
@@ -450,9 +450,9 @@ void ad_Hatch_Egg ()
 		qc::ad_minion_voreling(E(G->self)->oldorigin, QI(QF(E(G->self)->enemy)));
 	}
 	// self.think = ad_Explode_Egg;
-	QSETI(G->self, fld::think, 473376, G->ad_Explode_Egg);
+	QSETI(G->self, fld::think, 473385, G->ad_Explode_Egg);
 	// self.nextthink = time + 0.4;
-	QSETF(G->self, fld::nextthink, 473379, G->time + 0.400000006f);
+	QSETF(G->self, fld::nextthink, 473388, G->time + 0.400000006f);
 	// };
 	QCPP_LEAVE(); return;
 }

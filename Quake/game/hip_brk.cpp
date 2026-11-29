@@ -47,15 +47,15 @@ void damagethreshold_killed ()
 {
 	QCPP_ENTERF(6485, 7);
 	// self.health = self.max_health;
-	QSETF(G->self, fld::health, 366182, E(G->self)->max_health);
+	QSETF(G->self, fld::health, 366191, E(G->self)->max_health);
 	// activator = damage_attacker;
 	G->activator = G->damage_attacker;
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 366185, 0.0f);
+	QSETF(G->self, fld::takedamage, 366194, 0.0f);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 366188, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 366197, G->TRUE_);
 	// if(!(self.spawnflags & MULTI_USE))
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_)))
 	{
@@ -71,7 +71,7 @@ void damagethreshold_pain (int, float)
 {
 	QCPP_ENTERF(6486, 4);
 	// self.health = self.max_health;
-	QSETF(G->self, fld::health, 366197, E(G->self)->max_health);
+	QSETF(G->self, fld::health, 366206, E(G->self)->max_health);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -95,15 +95,15 @@ void trigger_damagethreshold ()
 {
 	QCPP_ENTERF(6487, 14);
 	// self.mangle = self.angles;
-	QSETV3(G->self, fld::mangle, 366201, E(G->self)->angles);
+	QSETV3(G->self, fld::mangle, 366210, E(G->self)->angles);
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 366203, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 366212, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "damagethreshold";
-	QSETI(G->self, fld::classname, 366205, QSTR(62083, "damagethreshold"));
+	QSETI(G->self, fld::classname, 366214, QSTR(62090, "damagethreshold"));
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 366207, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 366216, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 366209, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 366218, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// setmodel(self, self.model);
@@ -114,24 +114,24 @@ void trigger_damagethreshold ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.model = string_null;
-		QSETI(G->self, fld::model, 366225, G->string_null);
+		QSETI(G->self, fld::model, 366234, G->string_null);
 	}
 	// if(!self.health)
 	if (!QI(E(G->self)->health))
 	{
 		// self.health = 60;
-		QSETF(G->self, fld::health, 366229, 60.0f);
+		QSETF(G->self, fld::health, 366238, 60.0f);
 	}
 	// self.max_health = self.health;
-	QSETF(G->self, fld::max_health, 366232, E(G->self)->health);
+	QSETF(G->self, fld::max_health, 366241, E(G->self)->health);
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 366234, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 366243, G->TRUE_);
 	// self.blocked = SUB_Null;
-	QSETI(G->self, fld::blocked, 366236, G->SUB_Null);
+	QSETI(G->self, fld::blocked, 366245, G->SUB_Null);
 	// self.th_pain = damagethreshold_pain;
-	QSETI(G->self, fld::th_pain, 366238, G->damagethreshold_pain);
+	QSETI(G->self, fld::th_pain, 366247, G->damagethreshold_pain);
 	// self.th_die  = damagethreshold_killed;
-	QSETI(G->self, fld::th_die, 366240, G->damagethreshold_killed);
+	QSETI(G->self, fld::th_die, 366249, G->damagethreshold_killed);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -144,15 +144,15 @@ void func_breakawaywall ()
 {
 	QCPP_ENTERF(6488, 14);
 	// self.mangle = self.angles;
-	QSETV3(G->self, fld::mangle, 366244, E(G->self)->angles);
+	QSETV3(G->self, fld::mangle, 366253, E(G->self)->angles);
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 366246, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 366255, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "breakaway";
-	QSETI(G->self, fld::classname, 366248, QSTR(62084, "breakaway"));
+	QSETI(G->self, fld::classname, 366257, QSTR(62091, "breakaway"));
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 366250, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 366259, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 366252, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 366261, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// setmodel(self, self.model);
@@ -160,7 +160,7 @@ void func_breakawaywall ()
 	// setsize(self, self.mins , self.maxs);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->mins, E(G->self)->maxs);
 	// self.use = SUB_Remove;
-	QSETI(G->self, fld::use, 366264, G->SUB_Remove);
+	QSETI(G->self, fld::use, 366273, G->SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -175,7 +175,7 @@ void breakablewallwithrubble_killed ()
 	qc::SUB_UseTargets();
 	// self.origin = realorigin(self);
 	QSETV(OFS_RETURN, qc::realorigin(G->self));
-	QSETV3(G->self, fld::origin, 366271, QV(OFS_RETURN));
+	QSETV3(G->self, fld::origin, 366280, QV(OFS_RETURN));
 	// hip_rubble_use();
 	qc::hip_rubble_use();
 	// remove(self);
@@ -197,23 +197,23 @@ void func_breakablewallwithrubble ()
 {
 	QCPP_ENTERF(6491, 3);
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62085, "progs/rubble1.mdl"), QSTR(53705, "progs/vr_rock1.mdl"))));
+	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62092, "progs/rubble1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))));
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62086, "progs/rubble2.mdl"), QSTR(53706, "progs/vr_rock2.mdl"))));
+	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62093, "progs/rubble2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))));
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62087, "progs/rubble3.mdl"), QSTR(53707, "progs/vr_rock3.mdl"))));
+	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62094, "progs/rubble3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))));
 	// precache_sound("zombie/z_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55616, "zombie/z_hit.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
 	// self.mangle = self.angles;
-	QSETV3(G->self, fld::mangle, 366296, E(G->self)->angles);
+	QSETV3(G->self, fld::mangle, 366305, E(G->self)->angles);
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 366298, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 366307, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "breakablewallwithrubble";
-	QSETI(G->self, fld::classname, 366300, QSTR(54293, "breakablewallwithrubble"));
+	QSETI(G->self, fld::classname, 366309, QSTR(54300, "breakablewallwithrubble"));
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 366302, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 366311, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 366304, 0.0f);
+	QSETF(G->self, fld::movetype, 366313, 0.0f);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// setmodel(self, self.model);
@@ -224,18 +224,18 @@ void func_breakablewallwithrubble ()
 	if (!QI(E(G->self)->health))
 	{
 		// self.health = 10;
-		QSETF(G->self, fld::health, 366318, 10.0f);
+		QSETF(G->self, fld::health, 366327, 10.0f);
 	}
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 366320, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 366329, G->TRUE_);
 	// self.blocked = SUB_Null;
-	QSETI(G->self, fld::blocked, 366322, G->SUB_Null);
+	QSETI(G->self, fld::blocked, 366331, G->SUB_Null);
 	// self.th_pain = SUB_NullPain;
-	QSETI(G->self, fld::th_pain, 366324, G->SUB_NullPain);
+	QSETI(G->self, fld::th_pain, 366333, G->SUB_NullPain);
 	// self.th_die  = breakablewallwithrubble_killed;
-	QSETI(G->self, fld::th_die, 366326, G->breakablewallwithrubble_killed);
+	QSETI(G->self, fld::th_die, 366335, G->breakablewallwithrubble_killed);
 	// self.cnt = 0;
-	QSETF(G->self, fld::cnt, 366328, 0.0f);
+	QSETF(G->self, fld::cnt, 366337, 0.0f);
 	// }
 	QCPP_LEAVE(); return;
 }

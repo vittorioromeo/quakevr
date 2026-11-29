@@ -40,9 +40,9 @@ void SPAWNFLAG_TRIGGER_SPAWN_use ()
 {
 	QCPP_ENTERF(8474, 7);
 	// self.sounds = 0;
-	QSETF(G->self, fld::sounds, 400216, 0.0f);
+	QSETF(G->self, fld::sounds, 400225, 0.0f);
 	// self.targetname = "";
-	QSETI(G->self, fld::targetname, 400218, QSTR(53418, ""));
+	QSETI(G->self, fld::targetname, 400227, QSTR(53425, ""));
 	// SUB_DoLater(self.think1, 0.1);
 	qc::SUB_DoLater(QI(QF(E(G->self)->think1)), 0.100000001f);
 	// }
@@ -54,9 +54,9 @@ void trigger_once_spawn ()
 {
 	QCPP_ENTERF(8475, 5);
 	// self.think1 = trigger_once;
-	QSETI(G->self, fld::think1, 400224, G->trigger_once);
+	QSETI(G->self, fld::think1, 400233, G->trigger_once);
 	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
-	QSETI(G->self, fld::use, 400226, G->SPAWNFLAG_TRIGGER_SPAWN_use);
+	QSETI(G->self, fld::use, 400235, G->SPAWNFLAG_TRIGGER_SPAWN_use);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -66,9 +66,9 @@ void trigger_multiple_spawn ()
 {
 	QCPP_ENTERF(8476, 5);
 	// self.think1 = trigger_multiple;
-	QSETI(G->self, fld::think1, 400229, G->trigger_multiple);
+	QSETI(G->self, fld::think1, 400238, G->trigger_multiple);
 	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
-	QSETI(G->self, fld::use, 400231, G->SPAWNFLAG_TRIGGER_SPAWN_use);
+	QSETI(G->self, fld::use, 400240, G->SPAWNFLAG_TRIGGER_SPAWN_use);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -78,9 +78,9 @@ void trigger_monsterjump_spawn ()
 {
 	QCPP_ENTERF(8477, 5);
 	// self.think1 = trigger_monsterjump;
-	QSETI(G->self, fld::think1, 400234, G->trigger_monsterjump);
+	QSETI(G->self, fld::think1, 400243, G->trigger_monsterjump);
 	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
-	QSETI(G->self, fld::use, 400236, G->SPAWNFLAG_TRIGGER_SPAWN_use);
+	QSETI(G->self, fld::use, 400245, G->SPAWNFLAG_TRIGGER_SPAWN_use);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -94,12 +94,12 @@ void relay_many_think ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.cnt = self.cnt - 1;
-	QSETF(G->self, fld::cnt, 400243, E(G->self)->cnt - 1.0f);
+	QSETF(G->self, fld::cnt, 400252, E(G->self)->cnt - 1.0f);
 	// if(self.cnt > 0)
 	if (E(G->self)->cnt > 0.0f)
 	{
 		// self.nextthink = time + self.wait;
-		QSETF(G->self, fld::nextthink, 400250, G->time + E(G->self)->wait);
+		QSETF(G->self, fld::nextthink, 400259, G->time + E(G->self)->wait);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -115,9 +115,9 @@ void relay_many_use ()
 		QCPP_LEAVE(); return;
 	}
 	// self.enemy = activator;
-	QSETI(G->self, fld::enemy, 400257, G->activator);
+	QSETI(G->self, fld::enemy, 400266, G->activator);
 	// self.cnt = self.count;
-	QSETF(G->self, fld::cnt, 400260, E(G->self)->count);
+	QSETF(G->self, fld::cnt, 400269, E(G->self)->count);
 	// relay_many_think();
 	qc::relay_many_think();
 	// }
@@ -132,18 +132,18 @@ void trigger_relay_many ()
 {
 	QCPP_ENTERF(8480, 6);
 	// self.use = relay_many_use;
-	QSETI(G->self, fld::use, 400264, G->relay_many_use);
+	QSETI(G->self, fld::use, 400273, G->relay_many_use);
 	// self.think = relay_many_think;
-	QSETI(G->self, fld::think, 400266, G->relay_many_think);
+	QSETI(G->self, fld::think, 400275, G->relay_many_think);
 	// if(!self.count) self.count = 3;
 	if (!QI(E(G->self)->count))
 	{
-		QSETF(G->self, fld::count, 400270, 3.0f);
+		QSETF(G->self, fld::count, 400279, 3.0f);
 	}
 	// if(!self.wait) self.wait = 1;
 	if (!QI(E(G->self)->wait))
 	{
-		QSETF(G->self, fld::wait, 400274, 1.0f);
+		QSETF(G->self, fld::wait, 400283, 1.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -155,8 +155,8 @@ void trigger_skill_use ()
 	QCPP_ENTERF(8481, 3);
 	// cvar_set ("skill", self.message);
 	F(OFS_PARM1) = QF(E(G->self)->message);
-	I(OFS_PARM0) = QSTR(51100, "skill");
-	QCPP_BUILTIN(400279, 2, 49); // cvar_set
+	I(OFS_PARM0) = QSTR(51107, "skill");
+	QCPP_BUILTIN(400288, 2, 49); // cvar_set
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -166,7 +166,7 @@ void target_setskill ()
 {
 	QCPP_ENTERF(8482, 3);
 	// self.use = trigger_skill_use;
-	QSETI(G->self, fld::use, 400281, G->trigger_skill_use);
+	QSETI(G->self, fld::use, 400290, G->trigger_skill_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -176,13 +176,13 @@ void trigger_babyhop_touch ()
 {
 	QCPP_ENTERF(8483, 3);
 	// if(other.classname != "monster_tarbaby")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53514, "monster_tarbaby"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53521, "monster_tarbaby"))))
 	{
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// other.velocity_z = other.velocity_z * -1;
-	QSETF(G->other, fld::velocity_z, 400290, E(G->other)->velocity.z * -1.0f);
+	QSETF(G->other, fld::velocity_z, 400299, E(G->other)->velocity.z * -1.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -192,7 +192,7 @@ void trigger_babyhop ()
 {
 	QCPP_ENTERF(8484, 3);
 	// self.touch = trigger_babyhop_touch;
-	QSETI(G->self, fld::touch, 400293, G->trigger_babyhop_touch);
+	QSETI(G->self, fld::touch, 400302, G->trigger_babyhop_touch);
 	// InitTrigger();
 	qc::InitTrigger();
 	// }
@@ -204,13 +204,13 @@ void trigger_babyboost_touch ()
 {
 	QCPP_ENTERF(8485, 3);
 	// if(other.classname != "monster_tarbaby")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53514, "monster_tarbaby"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53521, "monster_tarbaby"))))
 	{
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// other.distance = self.speed;
-	QSETF(G->other, fld::distance, 400302, E(G->self)->speed);
+	QSETF(G->other, fld::distance, 400311, E(G->self)->speed);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -222,12 +222,12 @@ void trigger_babyboost ()
 	// if(!self.speed) self.speed = 500;
 	if (!QI(E(G->self)->speed))
 	{
-		QSETF(G->self, fld::speed, 400307, 500.0f);
+		QSETF(G->self, fld::speed, 400316, 500.0f);
 	}
 	// InitTrigger();
 	qc::InitTrigger();
 	// self.touch = trigger_babyboost_touch;
-	QSETI(G->self, fld::touch, 400310, G->trigger_babyboost_touch);
+	QSETI(G->self, fld::touch, 400319, G->trigger_babyboost_touch);
 	// }
 	QCPP_LEAVE(); return;
 }

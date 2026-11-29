@@ -41,7 +41,7 @@ namespace qc
 // vr_armedgrunt_expose_test.qc:25
 void ArraySet_vr_agx_pool (float indexs___, float value___)
 {
-	QCPP_ENTERF(25139, 2);
+	QCPP_ENTERF(25144, 2);
 	// float vr_agx_pool[20];  // over the guns: per case, its shots and hits, old then new (case * 4 + 0..3)
 	if (!(indexs___ < 0.0f))
 	{
@@ -170,14 +170,14 @@ void ArraySet_vr_agx_pool (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_expose_test.qc:42
 void ArraySet_vr_agx_xs0 (float indexs___, float value___)
 {
-	QCPP_ENTERF(25140, 2);
+	QCPP_ENTERF(25145, 2);
 	// float vr_agx_xs0[14];
 	if (!(indexs___ < 0.0f))
 	{
@@ -264,14 +264,14 @@ void ArraySet_vr_agx_xs0 (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_expose_test.qc:42
 void ArrayGet_vr_agx_xs0 (float __indexg)
 {
-	QCPP_ENTERF(25141, 2);
+	QCPP_ENTERF(25146, 2);
 	// float vr_agx_xs0[14];
 	if (!(__indexg < 0.0f))
 	{
@@ -341,14 +341,14 @@ void ArrayGet_vr_agx_xs0 (float __indexg)
 			QCPP_RETURNG(g::vr_agx_xs0 + 13); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 14.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 14.0f));
 	QCPP_RETURNG(g::vr_agx_xs0 + 13); return;
 }
 
 // vr_armedgrunt_expose_test.qc:25
 void ArrayGet_vr_agx_pool (float __indexg)
 {
-	QCPP_ENTERF(25142, 2);
+	QCPP_ENTERF(25147, 2);
 	// float vr_agx_pool[20];  // over the guns: per case, its shots and hits, old then new (case * 4 + 0..3)
 	if (!(__indexg < 0.0f))
 	{
@@ -454,7 +454,7 @@ void ArrayGet_vr_agx_pool (float __indexg)
 			QCPP_RETURNG(g::vr_agx_pool + 19); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 20.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 20.0f));
 	QCPP_RETURNG(g::vr_agx_pool + 19); return;
 }
 
@@ -494,25 +494,25 @@ int VR_AGX_CaseName (float c)
 	// if(c == 0) { return "in the open"; }
 	if (c == 0.0f)
 	{
-		return QRET(QSTR(73927, "in the open"));
+		return QRET(QSTR(73934, "in the open"));
 	}
 	// if(c == 1) { return "low wall"; }
 	if (c == 1.0f)
 	{
-		return QRET(QSTR(73928, "low wall"));
+		return QRET(QSTR(73935, "low wall"));
 	}
 	// if(c == 2) { return "door frame"; }
 	if (c == 2.0f)
 	{
-		return QRET(QSTR(73929, "door frame"));
+		return QRET(QSTR(73936, "door frame"));
 	}
 	// if(c == 3) { return "crate"; }
 	if (c == 3.0f)
 	{
-		return QRET(QSTR(59920, "crate"));
+		return QRET(QSTR(59927, "crate"));
 	}
 	// return "behind a wall";
-	return QRET(QSTR(73930, "behind a wall"));
+	return QRET(QSTR(73937, "behind a wall"));
 }
 
 // vr_armedgrunt_expose_test.qc:63
@@ -522,70 +522,70 @@ int VR_AGX_PartName (float i)
 	// if(i == 1) { return "chest"; }
 	if (i == 1.0f)
 	{
-		return QRET(QSTR(73931, "chest"));
+		return QRET(QSTR(73938, "chest"));
 	}
 	// if(i == 2) { return "head"; }
 	if (i == 2.0f)
 	{
-		return QRET(QSTR(57782, "head"));
+		return QRET(QSTR(57789, "head"));
 	}
 	// if(i == 3) { return "belly"; }
 	if (i == 3.0f)
 	{
-		return QRET(QSTR(73932, "belly"));
+		return QRET(QSTR(73939, "belly"));
 	}
 	// if(i == 4) { return "shoulderL"; }
 	if (i == 4.0f)
 	{
-		return QRET(QSTR(73933, "shoulderL"));
+		return QRET(QSTR(73940, "shoulderL"));
 	}
 	// if(i == 5) { return "shoulderR"; }
 	if (i == 5.0f)
 	{
-		return QRET(QSTR(73934, "shoulderR"));
+		return QRET(QSTR(73941, "shoulderR"));
 	}
 	// if(i == 6) { return "headL"; }
 	if (i == 6.0f)
 	{
-		return QRET(QSTR(73935, "headL"));
+		return QRET(QSTR(73942, "headL"));
 	}
 	// if(i == 7) { return "headR"; }
 	if (i == 7.0f)
 	{
-		return QRET(QSTR(73936, "headR"));
+		return QRET(QSTR(73943, "headR"));
 	}
 	// if(i == 8) { return "hipL"; }
 	if (i == 8.0f)
 	{
-		return QRET(QSTR(73937, "hipL"));
+		return QRET(QSTR(73944, "hipL"));
 	}
 	// if(i == 9) { return "hipR"; }
 	if (i == 9.0f)
 	{
-		return QRET(QSTR(73938, "hipR"));
+		return QRET(QSTR(73945, "hipR"));
 	}
 	// if(i == 10) { return "legs"; }
 	if (i == 10.0f)
 	{
-		return QRET(QSTR(61219, "legs"));
+		return QRET(QSTR(61226, "legs"));
 	}
 	// if(i == 11) { return "floor"; }
 	if (i == 11.0f)
 	{
-		return QRET(QSTR(61077, "floor"));
+		return QRET(QSTR(61084, "floor"));
 	}
 	// if(i == 12) { return "floorL"; }
 	if (i == 12.0f)
 	{
-		return QRET(QSTR(73939, "floorL"));
+		return QRET(QSTR(73946, "floorL"));
 	}
 	// if(i == 13) { return "floorR"; }
 	if (i == 13.0f)
 	{
-		return QRET(QSTR(73940, "floorR"));
+		return QRET(QSTR(73947, "floorR"));
 	}
 	// return "none";
-	return QRET(QSTR(53491, "none"));
+	return QRET(QSTR(53498, "none"));
 }
 
 // vr_armedgrunt_expose_test.qc:84
@@ -595,7 +595,7 @@ float VR_AGX_Blocked ()
 	// traceline(vr_agx_boxc, vr_agx_boxc - '0 0 200', TRUE, vr_agt_player);
 	QBUILTIN(qb::traceline, G->vr_agx_boxc, G->vr_agx_boxc - glm::vec3(0.0f, 0.0f, 200.0f), G->TRUE_, G->vr_agt_player);
 	// return trace_ent.classname == "func_qvr_brush";
-	return QRET(QCPP_SEQ(E(G->trace_ent)->classname, QSTR(73941, "func_qvr_brush")));
+	return QRET(QCPP_SEQ(E(G->trace_ent)->classname, QSTR(73948, "func_qvr_brush")));
 }
 
 // vr_armedgrunt_expose_test.qc:92
@@ -618,7 +618,7 @@ void VR_AGX_Box (float lo, float hi, float top, float depth)
 	// vr_agx_boxc_z = b_z + 40;
 	G->vr_agx_boxc.z = b.z + 40.0f;
 	// localcmd(sprintf("vr_brush_box %v %v\n", a, b));
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73942, "vr_brush_box %v %v\n"), a, b));
+	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73949, "vr_brush_box %v %v\n"), a, b));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -627,8 +627,8 @@ void VR_AGX_Box (float lo, float hi, float top, float depth)
 float VR_AGX_InFlight (int g_)
 {
 	QCPP_ENTERF(21285, 2);
-	float t1 = F(87700); // (read before written on a path: the VM's slot)
-	float t2 = F(87701); // (read before written on a path: the VM's slot)
+	float t1 = F(87717); // (read before written on a path: the VM's slot)
+	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	int e, t0;
 	// entity e = nextent(world);
 	e = QBUILTINI(qb::nextent, G->world);
@@ -673,17 +673,17 @@ void VR_AGX_End ()
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// localcmd("vr_brush_delete all\n");
-	QBUILTIN(qb::localcmd, QSTR(73943, "vr_brush_delete all\n"));
+	QBUILTIN(qb::localcmd, QSTR(73950, "vr_brush_delete all\n"));
 	// setorigin(vr_agt_player, vr_agx_start);
 	QBUILTIN(qb::setorigin, G->vr_agt_player, G->vr_agx_start);
 	// cvar_set("vr_agrunt_aim_exposed", ftos(vr_agx_keep));
 	QBUILTIN(qb::ftos, G->vr_agx_keep);
-	QBUILTIN(qb::cvar_set, QSTR(51218, "vr_agrunt_aim_exposed"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51225, "vr_agrunt_aim_exposed"), F(OFS_RETURN));
 	// vr_agx_tr_n / max(0.1, vr_agx_tr_secs), vr_agx_tr_n, vr_agx_tr_secs));
 	F(OFS_RETURN) = qbi::max_(0.100000001f, G->vr_agx_tr_secs);
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73944, "expose: the looks' traces %.1f a second per armed grunt (%g ..."), G->vr_agx_tr_n / F(OFS_RETURN), G->vr_agx_tr_n, G->vr_agx_tr_secs)));
+	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73951, "expose: the looks' traces %.1f a second per armed grunt (%g ..."), G->vr_agx_tr_n / F(OFS_RETURN), G->vr_agx_tr_n, G->vr_agx_tr_secs)));
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -692,9 +692,9 @@ void VR_AGX_End ()
 void VR_AGX_Frame ()
 {
 	QCPP_ENTERF(21287, 4);
-	float t1 = F(77503); // (read before written on a path: the VM's slot)
+	float t1 = F(77520); // (read before written on a path: the VM's slot)
 	float i, ternary, shots, hits, held, chest, aimed, n, pool, ok, oldHit, newHit, pooled, t0, t2, t3;
-	int p, g_, parts, what, ternary_77494, ternary_77500, ternary_77501;
+	int p, g_, parts, what, ternary_77511, ternary_77517, ternary_77518;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player;
 	// entity g = vr_agt_grunt;
@@ -752,27 +752,27 @@ void VR_AGX_Frame ()
 			ternary = E(p)->view_ofs.z;
 		}
 		F(OFS_RETURN) = qc::VR_AGT_Kind();
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73946, "expose: yaw %.1f, your box %v..%v, eyes %.1f, headset %.1f o..."), E(p)->angles.y, E(p)->mins, E(p)->maxs, E(p)->view_ofs.z, ternary, F(OFS_RETURN))));
+		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73953, "expose: yaw %.1f, your box %v..%v, eyes %.1f, headset %.1f o..."), E(p)->angles.y, E(p)->mins, E(p)->maxs, E(p)->view_ofs.z, ternary, F(OFS_RETURN))));
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 	}
 	// setorigin(p, vr_agx_start); // (you held in place: its shots' knock-back)
 	QBUILTIN(qb::setorigin, p, G->vr_agx_start);
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 745396, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(p, fld::velocity, 745410, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(g)
 	if (g_)
 	{
 		// setorigin(g, vr_agx_spot); // (it too: its fighting distance's steps)
 		QBUILTIN(qb::setorigin, g_, G->vr_agx_spot);
 		// g.velocity = '0 0 0';
-		QSETV3(g_, fld::velocity, 745402, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(g_, fld::velocity, 745416, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(vr_agt_step == 4)
 		if (G->vr_agt_step == 4.0f)
 		{
 			// g.attack_finished = min(g.attack_finished, time + 0.3); // (its pauses between attacks shorter: more shots)
 			F(OFS_RETURN) = qbi::min_(E(g_)->attack_finished, G->time + 0.300000012f);
-			QSETF(g_, fld::attack_finished, 745410, F(OFS_RETURN));
+			QSETF(g_, fld::attack_finished, 745424, F(OFS_RETURN));
 		}
 		// if(vr_agt_step == 1)
 	}
@@ -783,7 +783,7 @@ void VR_AGX_Frame ()
 		// vr_agt_grunt = world;
 		G->vr_agt_grunt = G->world;
 		// localcmd("vr_brush_delete all\n");
-		QBUILTIN(qb::localcmd, QSTR(73943, "vr_brush_delete all\n"));
+		QBUILTIN(qb::localcmd, QSTR(73950, "vr_brush_delete all\n"));
 		// vr_agx_t0 = time;
 		G->vr_agx_t0 = G->time;
 		// vr_agt_step = 2;
@@ -802,7 +802,7 @@ void VR_AGX_Frame ()
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
 				// VR_AGT_Check("expose: the last box removed (timed out)", FALSE);
-				qc::VR_AGT_Check(QSTR(73947, "expose: the last box removed (timed out)"), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTR(73954, "expose: the last box removed (timed out)"), G->cVR_OffHand);
 				// VR_AGX_End();
 				qc::VR_AGX_End();
 			}
@@ -811,7 +811,7 @@ void VR_AGX_Frame ()
 		}
 		// cvar_set("vr_agrunt_aim_exposed", ftos(vr_agx_mode));
 		QBUILTIN(qb::ftos, G->vr_agx_mode);
-		QBUILTIN(qb::cvar_set, QSTR(51218, "vr_agrunt_aim_exposed"), F(OFS_RETURN));
+		QBUILTIN(qb::cvar_set, QSTR(51225, "vr_agrunt_aim_exposed"), F(OFS_RETURN));
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGX_Wid(vr_agx_w), 300);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGX_Wid(G->vr_agx_w), 300.0f);
 		// g = vr_agt_grunt;
@@ -823,7 +823,7 @@ void VR_AGX_Frame ()
 		// VR_AGT_Hunt(g);
 		qc::VR_AGT_Hunt(g_);
 		// g.attack_finished = time + 0.5; // (no attack before its box stands)
-		QSETF(g_, fld::attack_finished, 745460, G->time + 0.5f);
+		QSETF(g_, fld::attack_finished, 745474, G->time + 0.5f);
 		// if(vr_agx_case == 1) { VR_AGX_Box(-64, 64, 14, 40); }
 		switch (qcpp_case(G->vr_agx_case))
 		{
@@ -865,7 +865,7 @@ void VR_AGX_Frame ()
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
 				// VR_AGT_Check("expose: the case's box made (timed out)", FALSE);
-				qc::VR_AGT_Check(QSTR(73951, "expose: the case's box made (timed out)"), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTR(73958, "expose: the case's box made (timed out)"), G->cVR_OffHand);
 				// VR_AGX_End();
 				qc::VR_AGX_End();
 			}
@@ -953,7 +953,7 @@ void VR_AGX_Frame ()
 		// float held = vr_ag_xheld - vr_agx_held0;
 		held = G->vr_ag_xheld - G->vr_agx_held0;
 		// string parts = "";
-		parts = QSTR(53418, "");
+		parts = QSTR(53425, "");
 		// float chest = 0;
 		chest = 0.0f;
 		// float aimed = 0;
@@ -973,7 +973,7 @@ void VR_AGX_Frame ()
 			{
 				// parts = strcat(parts, sprintf(" %s %g", VR_AGX_PartName(i), n));
 				I(OFS_RETURN) = qc::VR_AGX_PartName(i);
-				QBUILTIN(qb::sprintf, QSTR(73954, " %s %g"), F(OFS_RETURN), n);
+				QBUILTIN(qb::sprintf, QSTR(73961, " %s %g"), F(OFS_RETURN), n);
 				parts = QBUILTINI(qb::strcat, parts, F(OFS_RETURN));
 				// aimed = aimed + n;
 				aimed = aimed + n;
@@ -994,17 +994,17 @@ void VR_AGX_Frame ()
 		t2 = F(OFS_RETURN);
 		if (G->vr_agx_mode != 0.0f)
 		{
-			ternary_77494 = QSTR(61424, "new");
+			ternary_77511 = QSTR(61431, "new");
 		}
 		else
 		{
-			ternary_77494 = QSTR(61423, "old");
+			ternary_77511 = QSTR(61430, "old");
 		}
-		what = QBUILTINI(qb::sprintf, QSTR(73955, "expose: %s, %s, %s: "), t0, t2, ternary_77494);
+		what = QBUILTINI(qb::sprintf, QSTR(73962, "expose: %s, %s, %s: "), t0, t2, ternary_77511);
 		// 100 * hits / max(1, shots), held, parts));
 		t0 = 100.0f * hits;
 		t0 = t0 / qbi::max_(1.0f, shots);
-		QBUILTIN(qb::sprintf, QSTR(73956, "shots %g, hits %g (%.0f%%), held %g, aimed at:%s"), shots, hits, t0, held, parts);
+		QBUILTIN(qb::sprintf, QSTR(73963, "shots %g, hits %g (%.0f%%), held %g, aimed at:%s"), shots, hits, t0, held, parts);
 		what = QBUILTINI(qb::strcat, what, F(OFS_RETURN));
 		// float pool = vr_agx_case * 4 + vr_agx_mode * 2;
 		pool = (G->vr_agx_case * 4.0f) + (G->vr_agx_mode * 2.0f);
@@ -1102,12 +1102,12 @@ void VR_AGX_Frame ()
 				qc::ArrayGet_vr_agx_pool((i * 4.0f) + 3.0f);
 				F(OFS_PARM0) = (i * 4.0f) + 2.0f;
 				t0 = F(OFS_RETURN);
-				QCPP_CALL(745713, 1, qct::ArrayGet_vr_agx_pool);
+				QCPP_CALL(745727, 1, qct::ArrayGet_vr_agx_pool);
 				newHit = t0 / qbi::max_(1.0f, F(OFS_RETURN));
 				// float pooled = i == 0 ? newHit >= oldHit - 0.1 :
 				if (i == 0.0f)
 				{
-					ternary_77500 = QI(newHit >= (oldHit - 0.100000001f));
+					ternary_77517 = QI(newHit >= (oldHit - 0.100000001f));
 					// i == 2 ? (newHit >= 0.25 && newHit >= oldHit - 0.1) : (newHit >= 0.25 && newHit > oldHit);
 				}
 				else
@@ -1119,26 +1119,26 @@ void VR_AGX_Frame ()
 						{
 							t1 = newHit >= (oldHit - 0.100000001f);
 						}
-						ternary_77501 = QI(t0 && t1);
+						ternary_77518 = QI(t0 && t1);
 					}
 					else
 					{
-						ternary_77501 = QI((newHit >= 0.25f) && (newHit > oldHit));
+						ternary_77518 = QI((newHit >= 0.25f) && (newHit > oldHit));
 					}
-					ternary_77500 = ternary_77501;
+					ternary_77517 = ternary_77518;
 				}
-				pooled = QF(ternary_77500);
+				pooled = QF(ternary_77517);
 				// VR_AGT_Check(sprintf("expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%% of %g", VR_AGX_CaseName(i), 100 * newHit,
 				I(OFS_RETURN) = qc::VR_AGX_CaseName(i);
 				t0 = 100.0f * newHit;
 				// vr_agx_pool[i * 4 + 2], 100 * oldHit, vr_agx_pool[i * 4]), pooled);
 				F(OFS_PARM0) = (i * 4.0f) + 2.0f;
 				t1 = F(OFS_RETURN);
-				QCPP_CALL(745742, 1, qct::ArrayGet_vr_agx_pool);
+				QCPP_CALL(745756, 1, qct::ArrayGet_vr_agx_pool);
 				t2 = 100.0f * oldHit;
 				t3 = F(OFS_RETURN);
 				qc::ArrayGet_vr_agx_pool(i * 4.0f);
-				qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73958, "expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%%..."), t1, t0, t3, t2, F(OFS_RETURN))), pooled);
+				qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73965, "expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%%..."), t1, t0, t3, t2, F(OFS_RETURN))), pooled);
 				// }
 				i = i + 1.0f;
 			}

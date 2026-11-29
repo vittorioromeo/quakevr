@@ -26,7 +26,7 @@ namespace qc
 void T_EELZap (int inflictor, int attacker, float damage)
 {
 	QCPP_ENTERF(7127, 4);
-	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float points, t0;
 	int head;
 	glm::vec3 org;
@@ -66,7 +66,7 @@ void T_EELZap (int inflictor, int attacker, float damage)
 				if (QI(t0))
 				{
 					// if(head.classname != "monster_eel" &&
-					t0 = QCPP_SNE(E(head)->classname, QSTR(53515, "monster_eel"));
+					t0 = QCPP_SNE(E(head)->classname, QSTR(53522, "monster_eel"));
 					if (QI(t0))
 					{
 						// (head.flags & FL_INWATER))

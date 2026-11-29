@@ -49,7 +49,7 @@ namespace qc
 // vr_mg_lights.qc:19
 void ArrayGet_LightStyles (float __indexg)
 {
-	QCPP_ENTERF(24829, 2);
+	QCPP_ENTERF(24834, 2);
 	// const string LightStyles[] = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
 	if (!(__indexg < 0.0f))
 	{
@@ -179,14 +179,14 @@ void ArrayGet_LightStyles (float __indexg)
 			QCPP_RETURNG(g::LightStyles + 25); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
 	QCPP_RETURNG(g::LightStyles + 25); return;
 }
 
 // vr_mg_lights.qc:21
 void ArrayGet_LightStylesHalf (float __indexg)
 {
-	QCPP_ENTERF(24830, 2);
+	QCPP_ENTERF(24835, 2);
 	// const string LightStylesHalf[] = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"};
 	if (!(__indexg < 0.0f))
 	{
@@ -252,7 +252,7 @@ void ArrayGet_LightStylesHalf (float __indexg)
 			QCPP_RETURNG(g::LightStylesHalf + 12); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 13.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 13.0f));
 	QCPP_RETURNG(g::LightStylesHalf + 12); return;
 }
 
@@ -292,56 +292,56 @@ void MG_InitLightStyles ()
 	QCPP_ENTERF(1748, 3);
 	// lightstyle(0, "m");
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55412, "m");
-	QCPP_BUILTIN(149319, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55419, "m");
+	QCPP_BUILTIN(149328, 2, 31); // lightstyle
 	// lightstyle(1, "mmnmmommommnonmmonqnmmo");
 	F(OFS_PARM0) = 1.0f;
-	I(OFS_PARM1) = QSTR(55415, "mmnmmommommnonmmonqnmmo");
-	QCPP_BUILTIN(149322, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55422, "mmnmmommommnonmmonqnmmo");
+	QCPP_BUILTIN(149331, 2, 31); // lightstyle
 	// lightstyle(2, "abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba");
 	F(OFS_PARM0) = 2.0f;
-	I(OFS_PARM1) = QSTR(55416, "abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba");
-	QCPP_BUILTIN(149325, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55423, "abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba");
+	QCPP_BUILTIN(149334, 2, 31); // lightstyle
 	// lightstyle(3, "mmmmmaaaaammmmmaaaaaabcdefgabcdefg");
 	F(OFS_PARM0) = 3.0f;
-	I(OFS_PARM1) = QSTR(55417, "mmmmmaaaaammmmmaaaaaabcdefgabcdefg");
-	QCPP_BUILTIN(149328, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55424, "mmmmmaaaaammmmmaaaaaabcdefgabcdefg");
+	QCPP_BUILTIN(149337, 2, 31); // lightstyle
 	// lightstyle(4, "ma");
 	F(OFS_PARM0) = 4.0f;
-	I(OFS_PARM1) = QSTR(55418, "ma");
-	QCPP_BUILTIN(149331, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55425, "ma");
+	QCPP_BUILTIN(149340, 2, 31); // lightstyle
 	// lightstyle(5,"jklmnopqrstuvwxyzyxwvutsrqponmlkj");
 	F(OFS_PARM0) = 5.0f;
-	I(OFS_PARM1) = QSTR(55419, "jklmnopqrstuvwxyzyxwvutsrqponmlkj");
-	QCPP_BUILTIN(149334, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55426, "jklmnopqrstuvwxyzyxwvutsrqponmlkj");
+	QCPP_BUILTIN(149343, 2, 31); // lightstyle
 	// lightstyle(6, "nmonqnmomnmomomno");
 	F(OFS_PARM0) = 6.0f;
-	I(OFS_PARM1) = QSTR(55420, "nmonqnmomnmomomno");
-	QCPP_BUILTIN(149337, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55427, "nmonqnmomnmomomno");
+	QCPP_BUILTIN(149346, 2, 31); // lightstyle
 	// lightstyle(7, "mmmaaaabcdefgmmmmaaaammmaamm");
 	F(OFS_PARM0) = 7.0f;
-	I(OFS_PARM1) = QSTR(55421, "mmmaaaabcdefgmmmmaaaammmaamm");
-	QCPP_BUILTIN(149340, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55428, "mmmaaaabcdefgmmmmaaaammmaamm");
+	QCPP_BUILTIN(149349, 2, 31); // lightstyle
 	// lightstyle(8, "mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa");
 	F(OFS_PARM0) = 8.0f;
-	I(OFS_PARM1) = QSTR(55422, "mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa");
-	QCPP_BUILTIN(149343, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55429, "mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa");
+	QCPP_BUILTIN(149352, 2, 31); // lightstyle
 	// lightstyle(9, "aaaaaaaazzzzzzzz");
 	F(OFS_PARM0) = 9.0f;
-	I(OFS_PARM1) = QSTR(55423, "aaaaaaaazzzzzzzz");
-	QCPP_BUILTIN(149346, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55430, "aaaaaaaazzzzzzzz");
+	QCPP_BUILTIN(149355, 2, 31); // lightstyle
 	// lightstyle(10, "mmamammmmammamamaaamammma");
 	F(OFS_PARM0) = 10.0f;
-	I(OFS_PARM1) = QSTR(55424, "mmamammmmammamamaaamammma");
-	QCPP_BUILTIN(149349, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55431, "mmamammmmammamamaaamammma");
+	QCPP_BUILTIN(149358, 2, 31); // lightstyle
 	// lightstyle(11, "abcdefghijklmnopqrrqponmlkjihgfedcba");
 	F(OFS_PARM0) = 11.0f;
-	I(OFS_PARM1) = QSTR(55425, "abcdefghijklmnopqrrqponmlkjihgfedcba");
-	QCPP_BUILTIN(149352, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55432, "abcdefghijklmnopqrrqponmlkjihgfedcba");
+	QCPP_BUILTIN(149361, 2, 31); // lightstyle
 	// lightstyle(63, "a");
 	F(OFS_PARM0) = 63.0f;
-	I(OFS_PARM1) = QSTR(55400, "a");
-	QCPP_BUILTIN(149355, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55407, "a");
+	QCPP_BUILTIN(149364, 2, 31); // lightstyle
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -419,33 +419,33 @@ void MG_target_lightramp_tick (float dt)
 	diff = dt * E(G->self)->delay;
 	// switch(self.state)
 	t0 = E(G->self)->state;
-	goto s149413;
+	goto s149422;
 	// self.cnt-= diff;
-s149403:
+s149412:
 	QCPP_LOOP(5);
-	QSETF(G->self, fld::cnt, 149405, E(G->self)->cnt - diff);
+	QSETF(G->self, fld::cnt, 149414, E(G->self)->cnt - diff);
 	// break;
-	goto s149417;
+	goto s149426;
 	// self.cnt+= diff;
-s149408:
-	QCPP_LOOP(5);
-	QSETF(G->self, fld::cnt, 149410, E(G->self)->cnt + diff);
-	// break;
-	goto s149417;
-	// switch(self.state)
-s149413:
-	if (t0 == 3.0f) goto s149403;
-	if (t0 == 1.0f) goto s149408;
-	// MG_target_lightramp_setlight(self.owner.style, self.cnt);
 s149417:
+	QCPP_LOOP(5);
+	QSETF(G->self, fld::cnt, 149419, E(G->self)->cnt + diff);
+	// break;
+	goto s149426;
+	// switch(self.state)
+s149422:
+	if (t0 == 3.0f) goto s149412;
+	if (t0 == 1.0f) goto s149417;
+	// MG_target_lightramp_setlight(self.owner.style, self.cnt);
+s149426:
 	qc::MG_target_lightramp_setlight(E(E(G->self)->owner)->style, E(G->self)->cnt);
 	// if(self.cnt >= 1)
 	if (E(G->self)->cnt >= 1.0f)
 	{
 		// self.cnt = 1;
-		QSETF(G->self, fld::cnt, 149424, 1.0f);
+		QSETF(G->self, fld::cnt, 149433, 1.0f);
 		// self.state = LightRampStateOn;
-		QSETF(G->self, fld::state, 149426, 2.0f);
+		QSETF(G->self, fld::state, 149435, 2.0f);
 		// MG_RemoveFrameTickEntity(self);
 		qc::MG_RemoveFrameTickEntity(G->self);
 	}
@@ -453,9 +453,9 @@ s149417:
 	if (E(G->self)->cnt <= 0.0f)
 	{
 		// self.cnt = 0;
-		QSETF(G->self, fld::cnt, 149433, 0.0f);
+		QSETF(G->self, fld::cnt, 149442, 0.0f);
 		// self.state = LightRampStateOff;
-		QSETF(G->self, fld::state, 149435, 0.0f);
+		QSETF(G->self, fld::state, 149444, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
 		qc::MG_RemoveFrameTickEntity(G->self);
 	}
@@ -470,41 +470,41 @@ void MG_target_lightramp_use ()
 	float t0;
 	// switch(self.state)
 	t0 = E(G->self)->state;
-	goto s149458;
+	goto s149467;
 	// self.state = LightRampStateFadeUp;
-s149442:
+s149451:
 	QCPP_LOOP(3);
-	QSETF(G->self, fld::state, 149442, 1.0f);
+	QSETF(G->self, fld::state, 149451, 1.0f);
 	// return;
 	QCPP_LEAVE(); return;
 	// self.state = LightRampStateFadeUp;
-s149445:
+s149454:
 	QCPP_LOOP(4);
-	QSETF(G->self, fld::state, 149445, 1.0f);
+	QSETF(G->self, fld::state, 149454, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self);
 	// return;
 	QCPP_LEAVE(); return;
 	// self.state = LightRampStateFadeDown;
-s149450:
+s149459:
 	QCPP_LOOP(4);
-	QSETF(G->self, fld::state, 149450, 3.0f);
+	QSETF(G->self, fld::state, 149459, 3.0f);
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self);
 	// return;
 	QCPP_LEAVE(); return;
 	// self.state = LightRampStateFadeDown;
-s149455:
+s149464:
 	QCPP_LOOP(3);
-	QSETF(G->self, fld::state, 149455, 3.0f);
+	QSETF(G->self, fld::state, 149464, 3.0f);
 	// return;
 	QCPP_LEAVE(); return;
 	// switch(self.state)
-s149458:
-	if (t0 == 3.0f) goto s149442;
-	if (!(t0 != 0.0f)) goto s149445;
-	if (t0 == 2.0f) goto s149450;
-	if (t0 == 1.0f) goto s149455;
+s149467:
+	if (t0 == 3.0f) goto s149451;
+	if (!(t0 != 0.0f)) goto s149454;
+	if (t0 == 2.0f) goto s149459;
+	if (t0 == 1.0f) goto s149464;
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -514,45 +514,45 @@ void MG_target_lightramp_init ()
 {
 	QCPP_ENTERF(1754, 5);
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 149467, G->SUB_Null);
+	QSETI(G->self, fld::think, 149476, G->SUB_Null);
 	// if(!self.target) objerror("\n\ntarget_lightramp with no target.\n\n");
 	if (QCPP_SNOT(E(G->self)->target))
 	{
-		QBUILTIN(qb::objerror, QSTR(55428, "\n\ntarget_lightramp with no target.\n\n"));
+		QBUILTIN(qb::objerror, QSTR(55435, "\n\ntarget_lightramp with no target.\n\n"));
 	}
 	// if(!self.targetname) objerror("\n\ntarget_lightramp with no targetname.\n\n");
 	if (QCPP_SNOT(E(G->self)->targetname))
 	{
-		QBUILTIN(qb::objerror, QSTR(55429, "\n\ntarget_lightramp with no targetname.\n\n"));
+		QBUILTIN(qb::objerror, QSTR(55436, "\n\ntarget_lightramp with no targetname.\n\n"));
 	}
 	// self.owner = find(world, targetname, self.target);
 	QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-	QSETI(G->self, fld::owner, 149483, I(OFS_RETURN));
+	QSETI(G->self, fld::owner, 149492, I(OFS_RETURN));
 	// if(!self.owner) objerror("\n\ntarget_lightramp with unmatched target.\n\n");
 	if (!E(G->self)->owner)
 	{
-		QBUILTIN(qb::objerror, QSTR(55430, "\n\ntarget_lightramp with unmatched target.\n\n"));
+		QBUILTIN(qb::objerror, QSTR(55437, "\n\ntarget_lightramp with unmatched target.\n\n"));
 	}
 	// if(self.owner.spawnflags & START_OFF)
 	if ((float)((int)E(E(G->self)->owner)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.state = LightRampStateOff;
-		QSETF(G->self, fld::state, 149494, 0.0f);
+		QSETF(G->self, fld::state, 149503, 0.0f);
 		// self.cnt = 0;
-		QSETF(G->self, fld::cnt, 149496, 0.0f);
+		QSETF(G->self, fld::cnt, 149505, 0.0f);
 		// else
 		// self.state = LightRampStateOn;
 	}
 	else
 	{
-		QSETF(G->self, fld::state, 149499, 2.0f);
+		QSETF(G->self, fld::state, 149508, 2.0f);
 		// self.cnt = 1;
-		QSETF(G->self, fld::cnt, 149501, 1.0f);
+		QSETF(G->self, fld::cnt, 149510, 1.0f);
 		// self.use = MG_target_lightramp_use;
 	}
-	QSETI(G->self, fld::use, 149503, G->MG_target_lightramp_use);
+	QSETI(G->self, fld::use, 149512, G->MG_target_lightramp_use);
 	// self.MG_tick = MG_target_lightramp_tick;
-	QSETI(G->self, fld::MG_tick, 149505, G->MG_target_lightramp_tick);
+	QSETI(G->self, fld::MG_tick, 149514, G->MG_target_lightramp_tick);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -571,14 +571,14 @@ void target_lightramp ()
 	// if(!self.delay) self.delay = 1;
 	if (!QI(E(G->self)->delay))
 	{
-		QSETF(G->self, fld::delay, 149514, 1.0f);
+		QSETF(G->self, fld::delay, 149523, 1.0f);
 	}
 	// self.delay = 1 / self.delay;
-	QSETF(G->self, fld::delay, 149518, 1.0f / E(G->self)->delay);
+	QSETF(G->self, fld::delay, 149527, 1.0f / E(G->self)->delay);
 	// self.think = MG_target_lightramp_init;
-	QSETI(G->self, fld::think, 149520, G->MG_target_lightramp_init);
+	QSETI(G->self, fld::think, 149529, G->MG_target_lightramp_init);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 149523, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 149532, G->time + 0.100000001f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -589,25 +589,25 @@ int VR_MG_FlameModel ()
 	QCPP_ENTERF(1756, 2);
 	bool t0;
 	// if(fileexists("progs/flame3.mdl")) { return "progs/flame3.mdl"; }
-	t0 = QBUILTINF(qb::fileexists, QSTR(55431, "progs/flame3.mdl")) != 0.0f;
+	t0 = QBUILTINF(qb::fileexists, QSTR(55438, "progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
-		return QRET(QSTR(55431, "progs/flame3.mdl"));
+		return QRET(QSTR(55438, "progs/flame3.mdl"));
 	}
 	// if(fileexists("owned/mg1/progs/flame3.mdl")) { return "owned/mg1/progs/flame3.mdl"; }
-	t0 = QBUILTINF(qb::fileexists, QSTR(55432, "owned/mg1/progs/flame3.mdl")) != 0.0f;
+	t0 = QBUILTINF(qb::fileexists, QSTR(55439, "owned/mg1/progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
-		return QRET(QSTR(55432, "owned/mg1/progs/flame3.mdl"));
+		return QRET(QSTR(55439, "owned/mg1/progs/flame3.mdl"));
 	}
 	// if(fileexists("owned/mg3/progs/flame3.mdl")) { return "owned/mg3/progs/flame3.mdl"; }
-	t0 = QBUILTINF(qb::fileexists, QSTR(55433, "owned/mg3/progs/flame3.mdl")) != 0.0f;
+	t0 = QBUILTINF(qb::fileexists, QSTR(55440, "owned/mg3/progs/flame3.mdl")) != 0.0f;
 	if (t0)
 	{
-		return QRET(QSTR(55433, "owned/mg3/progs/flame3.mdl"));
+		return QRET(QSTR(55440, "owned/mg3/progs/flame3.mdl"));
 	}
 	// return "";
-	return QRET(QSTR(53418, ""));
+	return QRET(QSTR(53425, ""));
 }
 
 /*QUAKED light_flame_gas (0 1 0) (-10 -10 -40) (10 10 40) START_OFF
@@ -621,7 +621,7 @@ void light_flame_gas ()
 	// string m = VR_MG_FlameModel();
 	m = qc::VR_MG_FlameModel();
 	// if(m == "") { remove(self); return; }
-	if (QCPP_SEQ(m, QSTR(53418, "")))
+	if (QCPP_SEQ(m, QSTR(53425, "")))
 	{
 		QBUILTIN(qb::remove, G->self);
 		QCPP_LEAVE(); return;
@@ -631,7 +631,7 @@ void light_flame_gas ()
 	// setmodel (self, m);
 	QBUILTIN(qb::setmodel, G->self, m);
 	// self.alpha = 0.6;
-	QSETF(G->self, fld::alpha, 149554, 0.600000024f);
+	QSETF(G->self, fld::alpha, 149563, 0.600000024f);
 	// entity s = spawn();
 	s = QBUILTINI(qb::spawn);
 	// setorigin(s, self.origin);
@@ -639,11 +639,11 @@ void light_flame_gas ()
 	// setmodel (s, m);
 	QBUILTIN(qb::setmodel, s, m);
 	// s.alpha = 0.4;
-	QSETF(s, fld::alpha, 149564, 0.400000006f);
+	QSETF(s, fld::alpha, 149573, 0.400000006f);
 	// s.frame = 1;
-	QSETF(s, fld::frame, 149566, 1.0f);
+	QSETF(s, fld::frame, 149575, 1.0f);
 	// s.angles = self.angles;
-	QSETV3(s, fld::angles, 149569, E(G->self)->angles);
+	QSETV3(s, fld::angles, 149578, E(G->self)->angles);
 	// VR_FireSpot(0);
 	qc::VR_FireSpot(0.0f);
 	// };

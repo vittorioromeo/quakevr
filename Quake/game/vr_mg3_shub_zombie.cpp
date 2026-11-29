@@ -66,7 +66,7 @@ void info_szombie_spawn ()
 	// MG3_SZombie_Precache();
 	qc::MG3_SZombie_Precache();
 	// self.wait = -1;
-	QSETF(G->self, fld::wait, 411528, -1.0f);
+	QSETF(G->self, fld::wait, 411537, -1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -76,7 +76,7 @@ void MG3_SZombie_Precache ()
 {
 	QCPP_ENTERF(9270, 1);
 	// monster_zombie_precache();
-	QCPP_CALL(411531, 0, qct::monster_zombie_precache);
+	QCPP_CALL(411540, 0, qct::monster_zombie_precache);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -86,68 +86,68 @@ void MG3_SZombie_Setup (glm::vec3 org)
 {
 	QCPP_ENTERF(9271, 8);
 	// self.classname = "monster_zombie";
-	QSETI(G->self, fld::classname, 411533, QSTR(53628, "monster_zombie"));
+	QSETI(G->self, fld::classname, 411542, QSTR(53635, "monster_zombie"));
 	// self.mg3_szombie = TRUE;
-	QSETF(G->self, fld::mg3_szombie, 411535, G->TRUE_);
+	QSETF(G->self, fld::mg3_szombie, 411544, G->TRUE_);
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
 	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_zombie, G->MG3_ZOMBIE_PAINE12_, G->zombie_paine13);
 	// self.health = 60;
-	QSETF(G->self, fld::health, 411541, 60.0f);
+	QSETF(G->self, fld::health, 411550, 60.0f);
 	// self.max_health = 60;
-	QSETF(G->self, fld::max_health, 411543, 60.0f);
+	QSETF(G->self, fld::max_health, 411552, 60.0f);
 	// self.inpain = 2;
-	QSETF(G->self, fld::inpain, 411545, 2.0f);
+	QSETF(G->self, fld::inpain, 411554, 2.0f);
 	// self.th_stand = zombie_stand1;
-	QSETI(G->self, fld::th_stand, 411547, G->zombie_stand1);
+	QSETI(G->self, fld::th_stand, 411556, G->zombie_stand1);
 	// self.th_walk = zombie_walk1;
-	QSETI(G->self, fld::th_walk, 411549, G->zombie_walk1);
+	QSETI(G->self, fld::th_walk, 411558, G->zombie_walk1);
 	// self.th_run = zombie_run1;
-	QSETI(G->self, fld::th_run, 411551, G->zombie_run1);
+	QSETI(G->self, fld::th_run, 411560, G->zombie_run1);
 	// self.th_pain = zombie_pain;
-	QSETI(G->self, fld::th_pain, 411553, G->zombie_pain);
+	QSETI(G->self, fld::th_pain, 411562, G->zombie_pain);
 	// self.th_die = zombie_die;
-	QSETI(G->self, fld::th_die, 411555, G->zombie_die);
+	QSETI(G->self, fld::th_die, 411564, G->zombie_die);
 	// self.th_missile = SUB_Null;
-	QSETI(G->self, fld::th_missile, 411557, G->SUB_Null);
+	QSETI(G->self, fld::th_missile, 411566, G->SUB_Null);
 	// self.th_melee = zombie_missile; // (upstream: "unlike normal zombie, get close range first!")
-	QSETI(G->self, fld::th_melee, 411559, G->zombie_missile);
+	QSETI(G->self, fld::th_melee, 411568, G->zombie_missile);
 	// self.use = monster_use;
-	QSETI(G->self, fld::use, 411561, G->monster_use);
+	QSETI(G->self, fld::use, 411570, G->monster_use);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 411563, 0.0f);
+	QSETF(G->self, fld::solid, 411572, 0.0f);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 411565, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 411574, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/zombie.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55608, "progs/zombie.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(55615, "progs/zombie.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 24'); // (monster_zombie's; standing up gives it the hull's)
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// setorigin(self, org);
 	QBUILTIN(qb::setorigin, G->self, org);
 	// self.takedamage = DAMAGE_AIM;
-	QSETF(G->self, fld::takedamage, 411577, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::takedamage, 411586, G->VR_ATT_DAGGER_);
 	// self.ideal_yaw = self.angles_y;
-	QSETF(G->self, fld::ideal_yaw, 411580, E(G->self)->angles.y);
+	QSETF(G->self, fld::ideal_yaw, 411589, E(G->self)->angles.y);
 	// self.view_ofs = '0 0 25';
-	QSETV3(G->self, fld::view_ofs, 411582, glm::vec3(0.0f, 0.0f, 25.0f));
+	QSETV3(G->self, fld::view_ofs, 411591, glm::vec3(0.0f, 0.0f, 25.0f));
 	// self.flags = self.flags | FL_MONSTER;
-	QSETF(G->self, fld::flags, 411586, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
+	QSETF(G->self, fld::flags, 411595, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
 	// self.yaw_speed = 20;
-	QSETF(G->self, fld::yaw_speed, 411588, 20.0f);
+	QSETF(G->self, fld::yaw_speed, 411597, 20.0f);
 	// self.noise = "zombie/z_idle.wav";
-	QSETI(G->self, fld::noise, 411590, QSTR(53629, "zombie/z_idle.wav"));
+	QSETI(G->self, fld::noise, 411599, QSTR(53636, "zombie/z_idle.wav"));
 	// self.wad = ZOMBIE_ONGROUND;
-	QSETI(G->self, fld::wad, 411592, G->ZOMBIE_ONGROUND_);
+	QSETI(G->self, fld::wad, 411601, G->ZOMBIE_ONGROUND_);
 	// MG3_Shub_CountMonster();
 	qc::MG3_Shub_CountMonster();
 	// self.enemy = VR_Player();
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53476, "player"));
-	QSETI(G->self, fld::enemy, 411599, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	QSETI(G->self, fld::enemy, 411608, I(OFS_RETURN));
 	// self.frame = MG3_ZOMBIE_PAINE12 + 1; // ($paine13: lying)
-	QSETF(G->self, fld::frame, 411601, 174.0f);
+	QSETF(G->self, fld::frame, 411610, 174.0f);
 	// self.think = zombie_paine11; // (5 s more, then up if there is room)
-	QSETI(G->self, fld::think, 411603, G->zombie_paine11);
+	QSETI(G->self, fld::think, 411612, G->zombie_paine11);
 	// self.nextthink = time + 2;
-	QSETF(G->self, fld::nextthink, 411606, G->time + 2.0f);
+	QSETF(G->self, fld::nextthink, 411615, G->time + 2.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -161,7 +161,7 @@ void MG3_SZombie_Raise ()
 	// float count = 0;
 	count = 0.0f;
 	// entity e = find(world, classname, "monster_zombie");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53628, "monster_zombie"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53635, "monster_zombie"));
 	// while(e)
 	for (;;)
 	{
@@ -174,7 +174,7 @@ void MG3_SZombie_Raise ()
 			count = count + 1.0f;
 		}
 		// e = find(e, classname, "monster_zombie");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53628, "monster_zombie"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53635, "monster_zombie"));
 	}
 	// }
 	// if(count > 32)
@@ -186,7 +186,7 @@ void MG3_SZombie_Raise ()
 	// count = 0;
 	count = 0.0f;
 	// e = find(world, classname, "info_szombie_spawn");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(63454, "info_szombie_spawn"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(63461, "info_szombie_spawn"));
 	// if(!e)
 	if (!e)
 	{
@@ -210,14 +210,14 @@ void MG3_SZombie_Raise ()
 			count = count + 1.0f;
 		}
 		// e = find(e, classname, "info_szombie_spawn");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(63454, "info_szombie_spawn"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(63461, "info_szombie_spawn"));
 	}
 	// }
 	// if(count == 0)
 	if (count == 0.0f)
 	{
 		// dprint("MG3 Shub: every info_szombie_spawn resting\n");
-		QBUILTIN(qb::dprint, QSTR(63455, "MG3 Shub: every info_szombie_spawn resting\n"));
+		QBUILTIN(qb::dprint, QSTR(63462, "MG3 Shub: every info_szombie_spawn resting\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -225,7 +225,7 @@ void MG3_SZombie_Raise ()
 	F(OFS_RETURN) = qbi::random();
 	pick = qbi::floor((F(OFS_RETURN) * (count - 1.0f)) + 0.5f);
 	// e = find(world, classname, "info_szombie_spawn");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(63454, "info_szombie_spawn"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(63461, "info_szombie_spawn"));
 	// count = 0;
 	count = 0.0f;
 	// while(count != pick)
@@ -236,7 +236,7 @@ void MG3_SZombie_Raise ()
 		// count++;
 		count = count + 1.0f;
 		// e = find(e, classname, "info_szombie_spawn");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(63454, "info_szombie_spawn"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(63461, "info_szombie_spawn"));
 	}
 	// }
 	// if(!e)
@@ -246,7 +246,7 @@ void MG3_SZombie_Raise ()
 		QCPP_LEAVE(); return;
 	}
 	// e.wait = time + 8;
-	QSETF(e, fld::wait, 411682, G->time + 8.0f);
+	QSETF(e, fld::wait, 411691, G->time + 8.0f);
 	// entity oldself = self;
 	oldself = G->self;
 	// self = spawn();
@@ -294,7 +294,7 @@ void breakable_stop ()
 {
 	QCPP_ENTERF(9274, 3);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 411704, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 411713, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -304,13 +304,13 @@ void breakable_pain (int, float)
 {
 	QCPP_ENTERF(9275, 11);
 	// self.health = 10000;
-	QSETF(G->self, fld::health, 411707, 10000.0f);
+	QSETF(G->self, fld::health, 411716, 10000.0f);
 	// self.velocity = '0 0 -20';
-	QSETV3(G->self, fld::velocity, 411709, glm::vec3(0.0f, 0.0f, -20.0f));
+	QSETV3(G->self, fld::velocity, 411718, glm::vec3(0.0f, 0.0f, -20.0f));
 	// self.think = breakable_stop;
-	QSETI(G->self, fld::think, 411711, G->breakable_stop);
+	QSETI(G->self, fld::think, 411720, G->breakable_stop);
 	// self.nextthink = self.ltime + 1;
-	QSETF(G->self, fld::nextthink, 411715, E(G->self)->ltime + 1.0f);
+	QSETF(G->self, fld::nextthink, 411724, E(G->self)->ltime + 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -323,19 +323,19 @@ void func_breakable ()
 {
 	QCPP_ENTERF(9276, 17);
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 411718, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 411727, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 411720, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 411729, G->AID_PLASMA_);
 	// self.health = 10000;
-	QSETF(G->self, fld::health, 411722, 10000.0f);
+	QSETF(G->self, fld::health, 411731, 10000.0f);
 	// self.max_health = 10000;
-	QSETF(G->self, fld::max_health, 411724, 10000.0f);
+	QSETF(G->self, fld::max_health, 411733, 10000.0f);
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 411726, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 411735, G->TRUE_);
 	// self.th_pain = breakable_pain;
-	QSETI(G->self, fld::th_pain, 411728, G->breakable_pain);
+	QSETI(G->self, fld::th_pain, 411737, G->breakable_pain);
 	// self.th_die = SUB_Remove;
-	QSETI(G->self, fld::th_die, 411730, G->SUB_Remove);
+	QSETI(G->self, fld::th_die, 411739, G->SUB_Remove);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// setmodel(self, self.model);

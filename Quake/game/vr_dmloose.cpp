@@ -36,12 +36,12 @@ float VR_DMLoose_GibCounts (int g_)
 {
 	QCPP_ENTERF(3090, 4);
 	float t0;
-	int t1 = I(81763); // (read before written on a path: the VM's slot)
+	int t1 = I(81780); // (read before written on a path: the VM's slot)
 	// return !(g.flags & FL_CLIENT) && g.classname != "bodyque" && !g.vr_sgib && g.classname != "vr_limb" &&
 	t0 = !(float)((int)E(g_)->flags & (int)G->FL_CLIENT_);
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(g_)->classname, QSTR(57273, "bodyque")));
+		t1 = QI(QCPP_SNE(E(g_)->classname, QSTR(57280, "bodyque")));
 	}
 	t0 = t0 && QF(t1);
 	if (QI(t0))
@@ -51,7 +51,7 @@ float VR_DMLoose_GibCounts (int g_)
 	t0 = t0 && QF(t1);
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(g_)->classname, QSTR(57274, "vr_limb")));
+		t1 = QI(QCPP_SNE(E(g_)->classname, QSTR(57281, "vr_limb")));
 	}
 	t0 = t0 && QF(t1);
 	if (QI(t0))
@@ -76,7 +76,7 @@ float VR_DMLoose_GibCounts (int g_)
 float VR_DMLoose_WeaponCounts (int w)
 {
 	QCPP_ENTERF(3091, 3);
-	float t1 = F(81763); // (read before written on a path: the VM's slot)
+	float t1 = F(81780); // (read before written on a path: the VM's slot)
 	int t0;
 	// return w.carry_player == world && w.fg_state == 0 && time <= GetThrownWeaponTimeout(w);
 	t0 = QI(E(w)->carry_player == G->world);
@@ -97,8 +97,8 @@ float VR_DMLoose_WeaponCounts (int w)
 int VR_DMLoose_Chain (float kind)
 {
 	QCPP_ENTERF(3092, 5);
-	float ternary_77487, t0;
-	int first, last, e, ternary, ternary_77488;
+	float ternary_77504, t0;
+	int first, last, e, ternary, ternary_77505;
 	// entity first = world, last = world;
 	first = G->world;
 	last = G->world;
@@ -107,7 +107,7 @@ int VR_DMLoose_Chain (float kind)
 	// entity e = kind ? find(world, classname, "thrown_weapon") : findflags(world, vr_gib, 1);
 	if (kind != 0.0f)
 	{
-		t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53755, "thrown_weapon"));
+		t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 		ternary = QI(t0);
 	}
 	else
@@ -124,20 +124,20 @@ int VR_DMLoose_Chain (float kind)
 		if (kind != 0.0f)
 		{
 			t0 = qc::VR_DMLoose_WeaponCounts(e);
-			ternary_77487 = t0;
+			ternary_77504 = t0;
 		}
 		else
 		{
-			ternary_77487 = qc::VR_DMLoose_GibCounts(e);
+			ternary_77504 = qc::VR_DMLoose_GibCounts(e);
 		}
-		if (ternary_77487 != 0.0f)
+		if (ternary_77504 != 0.0f)
 		{
 			// e.vr_dml_next = world;
-			QSETI(e, fld::vr_dml_next, 209814, G->world);
+			QSETI(e, fld::vr_dml_next, 209823, G->world);
 			// if(last) { last.vr_dml_next = e; } else { first = e; }
 			if (last)
 			{
-				QSETI(last, fld::vr_dml_next, 209817, e);
+				QSETI(last, fld::vr_dml_next, 209826, e);
 			}
 			else
 			{
@@ -151,14 +151,14 @@ int VR_DMLoose_Chain (float kind)
 		// e = kind ? find(e, classname, "thrown_weapon") : findflags(e, vr_gib, 1);
 		if (kind != 0.0f)
 		{
-			t0 = QBUILTINF(qb::find, e, fld::classname, QSTR(53755, "thrown_weapon"));
-			ternary_77488 = QI(t0);
+			t0 = QBUILTINF(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+			ternary_77505 = QI(t0);
 		}
 		else
 		{
-			ternary_77488 = QBUILTINI(qb::findflags, e, fld::vr_gib, 1.0f);
+			ternary_77505 = QBUILTINI(qb::findflags, e, fld::vr_gib, 1.0f);
 		}
-		e = ternary_77488;
+		e = ternary_77505;
 	}
 	// }
 	// return first;
@@ -185,7 +185,7 @@ float VR_DMLoose_Age (int e, float kind)
 void VR_DMLoose_Cap (float kind, float most)
 {
 	QCPP_ENTERF(3094, 2);
-	float t1 = F(77490); // (read before written on a path: the VM's slot)
+	float t1 = F(77507); // (read before written on a path: the VM's slot)
 	float t0;
 	int first, oldest, before, prev, e;
 	// entity first = VR_DMLoose_Chain(kind);
@@ -228,7 +228,7 @@ void VR_DMLoose_Cap (float kind, float most)
 		// if(before) { before.vr_dml_next = oldest.vr_dml_next; } else { first = oldest.vr_dml_next; }
 		if (before)
 		{
-			t1 = QF(QCPP_ADDRESS(before, fld::vr_dml_next, 209879));
+			t1 = QF(QCPP_ADDRESS(before, fld::vr_dml_next, 209888));
 			QCPP_STOREP(QI(t1), E(oldest)->vr_dml_next);
 		}
 		else
@@ -252,7 +252,7 @@ void VR_DMLoose_Cap (float kind, float most)
 		// VR_Head_StopFlies(oldest);
 		qc::VR_Head_StopFlies(oldest);
 		// oldest.vr_gib = FALSE;
-		QSETF(oldest, fld::vr_gib, 209894, 0.0f);
+		QSETF(oldest, fld::vr_gib, 209903, 0.0f);
 		// remove(oldest);
 		QBUILTIN(qb::remove, oldest);
 		// vr_dml_gibs_gone++;
@@ -299,12 +299,12 @@ float VR_GoreTrim_Counts (int g_)
 {
 	QCPP_ENTERF(3096, 4);
 	float t0;
-	int t1 = I(81763); // (read before written on a path: the VM's slot)
+	int t1 = I(81780); // (read before written on a path: the VM's slot)
 	// return !(g.flags & FL_CLIENT) && g.classname != "bodyque" && !g.vr_sgib && g.carry_player == world &&
 	t0 = !(float)((int)E(g_)->flags & (int)G->FL_CLIENT_);
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(g_)->classname, QSTR(57273, "bodyque")));
+		t1 = QI(QCPP_SNE(E(g_)->classname, QSTR(57280, "bodyque")));
 	}
 	t0 = t0 && QF(t1);
 	if (QI(t0))
@@ -339,7 +339,7 @@ float VR_GoreTrim_Dist (int g_)
 	// float best = 999999;
 	best = 999999.0f;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -347,7 +347,7 @@ float VR_GoreTrim_Dist (int g_)
 		// best = min(best, vlen(g.origin - p.origin));
 		best = qbi::min_(best, qbi::vlen(E(g_)->origin - E(p)->origin));
 		// }
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53476, "player"));
+		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// return best;
 	return QRET(best);
@@ -412,13 +412,13 @@ void VR_GoreTrim_Frame ()
 				}
 				else
 				{
-					QSETI(e, fld::vr_dml_next, 210017, G->world);
+					QSETI(e, fld::vr_dml_next, 210026, G->world);
 					// e.vr_gtrim_dist = d;
-					QSETF(e, fld::vr_gtrim_dist, 210019, d);
+					QSETF(e, fld::vr_gtrim_dist, 210028, d);
 					// if(last) { last.vr_dml_next = e; } else { first = e; }
 					if (last)
 					{
-						QSETI(last, fld::vr_dml_next, 210022, e);
+						QSETI(last, fld::vr_dml_next, 210031, e);
 					}
 					else
 					{
@@ -480,7 +480,7 @@ void VR_GoreTrim_Frame ()
 		// if(before) { before.vr_dml_next = far.vr_dml_next; } else { first = far.vr_dml_next; }
 		if (before)
 		{
-			t1 = QF(QCPP_ADDRESS(before, fld::vr_dml_next, 210065));
+			t1 = QF(QCPP_ADDRESS(before, fld::vr_dml_next, 210074));
 			QCPP_STOREP(QI(t1), E(far_)->vr_dml_next);
 		}
 		else
@@ -495,15 +495,15 @@ void VR_GoreTrim_Frame ()
 		t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57275, "goretrim: %s removed at %d units (the most is %d)\n"), QF(E(far_)->model), E(far_)->vr_gtrim_dist, most));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57282, "goretrim: %s removed at %d units (the most is %d)\n"), QF(E(far_)->model), E(far_)->vr_gtrim_dist, most));
 		}
 		// if(far.classname == "vr_limb")
-		if (QCPP_SEQ(E(far_)->classname, QSTR(57274, "vr_limb")))
+		if (QCPP_SEQ(E(far_)->classname, QSTR(57281, "vr_limb")))
 		{
 			// far.classname = "vr_limb_gone"; // (as VR_Limb_MakeRoom)
-			QSETI(far_, fld::classname, 210085, QSTR(57276, "vr_limb_gone"));
+			QSETI(far_, fld::classname, 210094, QSTR(57283, "vr_limb_gone"));
 			// far.nextthink2 = 0;
-			QSETF(far_, fld::nextthink2, 210087, 0.0f);
+			QSETF(far_, fld::nextthink2, 210096, 0.0f);
 			// else
 			// VR_Head_StopFlies(far);
 		}
@@ -512,7 +512,7 @@ void VR_GoreTrim_Frame ()
 			qc::VR_Head_StopFlies(far_);
 			// far.vr_gib = FALSE;
 		}
-		QSETF(far_, fld::vr_gib, 210092, 0.0f);
+		QSETF(far_, fld::vr_gib, 210101, 0.0f);
 		// remove(far);
 		QBUILTIN(qb::remove, far_);
 	}

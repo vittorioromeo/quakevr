@@ -41,7 +41,7 @@ void bot_jump ()
 {
 	QCPP_ENTERF(9601, 3);
 	// self.button2 = TRUE;
-	QSETF(G->self, fld::button2, 435994, G->TRUE_);
+	QSETF(G->self, fld::button2, 436003, G->TRUE_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -95,10 +95,10 @@ float bot_can_rj (int e)
 float frik_recognize_plat (float flag)
 {
 	QCPP_ENTERF(9603, 3);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if((self.classname != "waypoint") && !(self.flags & FL_ONGROUND))
-	t0 = QI(QCPP_SNE(E(G->self)->classname, QSTR(63999, "waypoint")));
+	t0 = QI(QCPP_SNE(E(G->self)->classname, QSTR(64006, "waypoint")));
 	if (t0)
 	{
 		t1 = !(float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
@@ -120,9 +120,9 @@ float frik_recognize_plat (float flag)
 			if ((float)((int)E(G->self)->keys & (int)G->TRUE_) != 0.0f)
 			{
 				// if(trace_ent.velocity_z > 0)
-				if (!(E(G->trace_ent)->velocity.z > 0.0f)) goto s436068;
+				if (!(E(G->trace_ent)->velocity.z > 0.0f)) goto s436077;
 				// self.keys = self.keys & 960; // 960 is all view keys
-				QSETF(G->self, fld::keys, 436054, (float)((int)E(G->self)->keys & (int)960.0f));
+				QSETF(G->self, fld::keys, 436063, (float)((int)E(G->self)->keys & (int)960.0f));
 				// return TRUE;
 				return QRET(G->TRUE_);
 			}
@@ -133,12 +133,12 @@ float frik_recognize_plat (float flag)
 				if (E(G->trace_ent)->velocity.z < 0.0f)
 				{
 					// self.keys = self.keys & 960;
-					QSETF(G->self, fld::keys, 436066, (float)((int)E(G->self)->keys & (int)960.0f));
+					QSETF(G->self, fld::keys, 436075, (float)((int)E(G->self)->keys & (int)960.0f));
 				}
 				// return TRUE;
 			}
 		}
-s436068:
+s436077:
 		return QRET(G->TRUE_);
 	}
 	// return FALSE;
@@ -229,10 +229,10 @@ void frik_obstructed (glm::vec3 whichway, float danger)
 	if (danger != 0.0f)
 	{
 		// self.b_aiflags = self.b_aiflags | AI_DANGER;
-		QSETF(G->self, fld::b_aiflags, 436124, (float)((int)E(G->self)->b_aiflags | (int)G->FL_CLIENT_));
+		QSETF(G->self, fld::b_aiflags, 436133, (float)((int)E(G->self)->b_aiflags | (int)G->FL_CLIENT_));
 		// self.keys = frik_KeysForDir('0 0 0' - whichway);
 		F(OFS_RETURN) = qc::frik_KeysForDir(glm::vec3(0.0f, 0.0f, 0.0f) - whichway);
-		QSETF(G->self, fld::keys, 436128, F(OFS_RETURN));
+		QSETF(G->self, fld::keys, 436137, F(OFS_RETURN));
 	}
 	// if(self.b_aiflags & AI_PRECISION)
 	if ((float)((int)E(G->self)->b_aiflags & (int)G->FL_MONSTER_) != 0.0f)
@@ -250,7 +250,7 @@ void frik_obstructed (glm::vec3 whichway, float danger)
 			if (!QI((float)((int)E(G->self)->b_aiflags & (int)G->FL_CLIENT_)))
 			{
 				// self.b_aiflags = self.b_aiflags - AI_OBSTRUCTED;
-				QSETF(G->self, fld::b_aiflags, 436146, E(G->self)->b_aiflags - G->TRUE_);
+				QSETF(G->self, fld::b_aiflags, 436155, E(G->self)->b_aiflags - G->TRUE_);
 				// return;
 				QCPP_LEAVE(); return;
 			}
@@ -262,7 +262,7 @@ void frik_obstructed (glm::vec3 whichway, float danger)
 			}
 			// self.obs_dir = whichway;
 		}
-		QSETV3(G->self, fld::obs_dir, 436151, whichway);
+		QSETV3(G->self, fld::obs_dir, 436160, whichway);
 		// disway_x = whichway_y * -1;
 		disway.x = whichway.y * -1.0f;
 		// disway_y = whichway_x;
@@ -275,9 +275,9 @@ void frik_obstructed (glm::vec3 whichway, float danger)
 		disway.y = whichway.x * -1.0f;
 		// self.wallhug = vlen(org - (self.origin + disway)) > dist;
 		t2 = qbi::vlen(org - (E(G->self)->origin + disway)) > dist;
-		QSETF(G->self, fld::wallhug, 436167, t2);
+		QSETF(G->self, fld::wallhug, 436176, t2);
 		// self.b_aiflags = self.b_aiflags | AI_OBSTRUCTED;
-		QSETF(G->self, fld::b_aiflags, 436171, (float)((int)E(G->self)->b_aiflags | (int)G->TRUE_));
+		QSETF(G->self, fld::b_aiflags, 436180, (float)((int)E(G->self)->b_aiflags | (int)G->TRUE_));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -293,11 +293,11 @@ void frik_obstructed (glm::vec3 whichway, float danger)
 	disway.y = whichway.x * -1.0f;
 	// self.wallhug = vlen(disway - self.obs_dir) < dist;
 	t2 = qbi::vlen(disway - E(G->self)->obs_dir) < dist;
-	QSETF(G->self, fld::wallhug, 436186, t2);
+	QSETF(G->self, fld::wallhug, 436195, t2);
 	// self.obs_dir = whichway;
-	QSETV3(G->self, fld::obs_dir, 436188, whichway);
+	QSETV3(G->self, fld::obs_dir, 436197, whichway);
 	// self.b_aiflags = self.b_aiflags | AI_OBSTRUCTED;
-	QSETF(G->self, fld::b_aiflags, 436192, (float)((int)E(G->self)->b_aiflags | (int)G->TRUE_));
+	QSETF(G->self, fld::b_aiflags, 436201, (float)((int)E(G->self)->b_aiflags | (int)G->TRUE_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -354,7 +354,7 @@ void frik_obstacles ()
 		{
 			// self.b_aiflags = self.b_aiflags - (self.b_aiflags & AI_BLIND);
 			t0 = E(G->self)->b_aiflags - (float)((int)E(G->self)->b_aiflags & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(G->self, fld::b_aiflags, 436248, t0);
+			QSETF(G->self, fld::b_aiflags, 436257, t0);
 			// frik_obstructed(ang, TRUE);
 			qc::frik_obstructed(ang, G->TRUE_);
 			// return;
@@ -536,7 +536,7 @@ void frik_dodge_obstruction ()
 {
 	QCPP_ENTERF(9607, 3);
 	float oflags, yaw, t0, t3;
-	glm::vec3 way = QV(77482); // (read before written on a path: the VM's slot)
+	glm::vec3 way = QV(77499); // (read before written on a path: the VM's slot)
 	glm::vec3 org;
 	// if(!(self.b_aiflags & AI_OBSTRUCTED))
 	if (!QI((float)((int)E(G->self)->b_aiflags & (int)G->TRUE_)))
@@ -554,7 +554,7 @@ void frik_dodge_obstruction ()
 	if (t0 || t3)
 	{
 		// self.b_aiflags = self.b_aiflags - AI_OBSTRUCTED;
-		QSETF(G->self, fld::b_aiflags, 436425, E(G->self)->b_aiflags - G->TRUE_);
+		QSETF(G->self, fld::b_aiflags, 436434, E(G->self)->b_aiflags - G->TRUE_);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -569,7 +569,7 @@ void frik_dodge_obstruction ()
 	if (QI(t0))
 	{
 		// self.b_aiflags = self.b_aiflags - AI_OBSTRUCTED;
-		QSETF(G->self, fld::b_aiflags, 436440, E(G->self)->b_aiflags - G->TRUE_);
+		QSETF(G->self, fld::b_aiflags, 436449, E(G->self)->b_aiflags - G->TRUE_);
 		// else
 		// if(self.b_aiflags & AI_DANGER)
 	}
@@ -599,12 +599,12 @@ void frik_dodge_obstruction ()
 		}
 		t0 = (float)((int)E(G->self)->keys & (int)960.0f);
 		t0 = t0 + qc::frik_KeysForDir(way);
-		QSETF(G->self, fld::keys, 436465, t0);
+		QSETF(G->self, fld::keys, 436474, t0);
 		// self.origin = org;
 	}
-	QSETV3(G->self, fld::origin, 436467, org);
+	QSETV3(G->self, fld::origin, 436476, org);
 	// self.flags = oflags;
-	QSETF(G->self, fld::flags, 436469, oflags);
+	QSETF(G->self, fld::flags, 436478, oflags);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -634,7 +634,7 @@ void frik_movetogoal ()
 	if (t0)
 	{
 		// self.keys = self.keys & 960;
-		QSETF(G->self, fld::keys, 436490, (float)((int)E(G->self)->keys & (int)960.0f));
+		QSETF(G->self, fld::keys, 436499, (float)((int)E(G->self)->keys & (int)960.0f));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -643,7 +643,7 @@ void frik_movetogoal ()
 	// self.keys = (self.keys & 960) + frik_KeysForDir(way);
 	t0 = QI((float)((int)E(G->self)->keys & (int)960.0f));
 	t0 = QI(QF(t0) + qc::frik_KeysForDir(way));
-	QSETF(G->self, fld::keys, 436501, QF(t0));
+	QSETF(G->self, fld::keys, 436510, QF(t0));
 	// frik_dodge_obstruction();
 	qc::frik_dodge_obstruction();
 	// frik_recognize_plat(TRUE);
@@ -658,7 +658,7 @@ void frik_movetogoal ()
 		if (t0)
 		{
 			// self.keys = self.keys & 960;
-			QSETF(G->self, fld::keys, 436520, (float)((int)E(G->self)->keys & (int)960.0f));
+			QSETF(G->self, fld::keys, 436529, (float)((int)E(G->self)->keys & (int)960.0f));
 		}
 		// g = angcomp(self.v_angle_y, self.b_angle_y);
 		g_ = qc::angcomp(E(G->self)->v_angle.y, E(G->self)->b_angle.y);
@@ -667,7 +667,7 @@ void frik_movetogoal ()
 		if (t0)
 		{
 			// self.keys = self.keys & 960;
-			QSETF(G->self, fld::keys, 436532, (float)((int)E(G->self)->keys & (int)960.0f));
+			QSETF(G->self, fld::keys, 436541, (float)((int)E(G->self)->keys & (int)960.0f));
 		}
 		// };
 	}
@@ -682,7 +682,7 @@ float frik_walkmove (glm::vec3 weird)
 	// self.keys = (self.keys & 960) + frik_KeysForDir(weird);
 	t0 = (float)((int)E(G->self)->keys & (int)960.0f);
 	t0 = t0 + qc::frik_KeysForDir(weird);
-	QSETF(G->self, fld::keys, 436540, t0);
+	QSETF(G->self, fld::keys, 436549, t0);
 	// frik_dodge_obstruction();
 	qc::frik_dodge_obstruction();
 	// frik_recognize_plat(TRUE);
@@ -766,7 +766,7 @@ void frik_bot_roam ()
 	}
 	// }
 	// self.b_angle_y = self.v_angle_y + 10;
-	QSETF(G->self, fld::b_angle_y, 436629, E(G->self)->v_angle.y + 10.0f);
+	QSETF(G->self, fld::b_angle_y, 436638, E(G->self)->v_angle.y + 10.0f);
 	// frik_walkmove(v_forward);
 	qc::frik_walkmove(G->v_forward);
 	// };

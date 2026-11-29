@@ -135,17 +135,17 @@ int VR_ARENA_BannerText ()
 	}
 	t0 = qc::VR_ARENA_BannerValue(show);
 	F(OFS_RETURN) = qc::VR_ARENA_BannerSeconds();
-	return QRET(QBUILTINI(qb::sprintf, QSTR(72394, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score));
+	return QRET(QBUILTINI(qb::sprintf, QSTR(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score));
 }
 
 // vr_arena_banners.qc:75
 void VR_ARENA_BannerFrame ()
 {
 	QCPP_ENTERF(20755, 2);
-	float t1 = F(87652); // (read before written on a path: the VM's slot)
-	float t2 = F(87662); // (read before written on a path: the VM's slot)
+	float t1 = F(87669); // (read before written on a path: the VM's slot)
+	float t2 = F(87679); // (read before written on a path: the VM's slot)
 	float on, ternary, show, value, secs, t0;
-	int text, ternary_77488, e;
+	int text, ternary_77505, e;
 	// if(ar_banner_n <= 0) { return; }
 	if (G->ar_banner_n <= 0.0f)
 	{
@@ -220,15 +220,15 @@ void VR_ARENA_BannerFrame ()
 	if (on == 2.0f)
 	{
 		t0 = QF(qc::VR_ARENA_BannerText());
-		ternary_77488 = QI(t0);
+		ternary_77505 = QI(t0);
 	}
 	else
 	{
-		ternary_77488 = QSTR(53418, "");
+		ternary_77505 = QSTR(53425, "");
 	}
-	text = ternary_77488;
+	text = ternary_77505;
 	// entity e = find(world, classname, "info_arena_banner");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(72395, "info_arena_banner"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(72402, "info_arena_banner"));
 	// while(e)
 	for (;;)
 	{
@@ -237,7 +237,7 @@ void VR_ARENA_BannerFrame ()
 		// worldtext_hsettext(e.ar_banner_h, text);
 		QBUILTIN(qb::worldtext_hsettext, E(e)->ar_banner_h, text);
 		// e = find(e, classname, "info_arena_banner");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(72395, "info_arena_banner"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(72402, "info_arena_banner"));
 	}
 	// }
 	// }
@@ -263,7 +263,7 @@ void info_arena_banner ()
 	}
 	// self.ar_banner_h = worldtext_hmake();
 	QBUILTIN(qb::worldtext_hmake);
-	QSETF(G->self, fld::ar_banner_h, 697303, F(OFS_RETURN));
+	QSETF(G->self, fld::ar_banner_h, 697317, F(OFS_RETURN));
 	// worldtext_hsetpos(self.ar_banner_h, self.origin);
 	QBUILTIN(qb::worldtext_hsetpos, E(G->self)->ar_banner_h, E(G->self)->origin);
 	// worldtext_hsetangles(self.ar_banner_h, self.angles + '0 180 0');

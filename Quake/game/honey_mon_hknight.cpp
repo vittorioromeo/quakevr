@@ -57,37 +57,37 @@ void hell_knight_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 397697, E(G->self)->cnt - 1.0f);
+		QSETF(G->self, fld::cnt, 397706, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 397705, E(G->self)->angles);
+		QSETV3(n, fld::angles, 397714, E(G->self)->angles);
 		// n.classname = "monster_hell_knight";
-		QSETI(n, fld::classname, 397707, QSTR(53631, "monster_hell_knight"));
+		QSETI(n, fld::classname, 397716, QSTR(53638, "monster_hell_knight"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 397710, E(G->self)->spawnflags);
+		QSETF(n, fld::spawnflags, 397719, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 397713, E(G->self)->target);
+		QSETI(n, fld::target, 397722, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 397716, E(G->self)->killtarget);
+		QSETI(n, fld::killtarget, 397725, E(G->self)->killtarget);
 		// n.health = 250;
-		QSETF(n, fld::health, 397718, 250.0f);
+		QSETF(n, fld::health, 397727, 250.0f);
 		// n.th_stand = hknight_stand1;
-		QSETI(n, fld::th_stand, 397720, G->hknight_stand1);
+		QSETI(n, fld::th_stand, 397729, G->hknight_stand1);
 		// n.th_walk = hknight_walk1;
-		QSETI(n, fld::th_walk, 397722, G->hknight_walk1);
+		QSETI(n, fld::th_walk, 397731, G->hknight_walk1);
 		// n.th_run = hknight_run1;
-		QSETI(n, fld::th_run, 397724, G->hknight_run1);
+		QSETI(n, fld::th_run, 397733, G->hknight_run1);
 		// n.th_melee = hknight_melee;
-		QSETI(n, fld::th_melee, 397726, G->hknight_melee);
+		QSETI(n, fld::th_melee, 397735, G->hknight_melee);
 		// n.th_missile = hknight_magicc1;
-		QSETI(n, fld::th_missile, 397728, G->hknight_magicc1);
+		QSETI(n, fld::th_missile, 397737, G->hknight_magicc1);
 		// n.th_pain = hknight_pain;
-		QSETI(n, fld::th_pain, 397730, G->hknight_pain);
+		QSETI(n, fld::th_pain, 397739, G->hknight_pain);
 		// n.th_die = hknight_die;
-		QSETI(n, fld::th_die, 397732, G->hknight_die);
+		QSETI(n, fld::th_die, 397741, G->hknight_die);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -108,11 +108,11 @@ void hell_knight_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 397749, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::solid, 397758, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 397751, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::movetype, 397760, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/hknight.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(55465, "progs/hknight.mdl"));
+	QBUILTIN(qb::setmodel, n, QSTR(55472, "progs/hknight.mdl"));
 	// setsize(n, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, n, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self = n;

@@ -64,7 +64,7 @@ float VR_ACT_Gun (float c)
 float VR_ACT_Fill (float c)
 {
 	QCPP_ENTERF(21728, 2);
-	float ternary, ternary_77484, t0;
+	float ternary, ternary_77501, t0;
 	// if(c >= 19) { return c == 19 ? 0 : (c == 20 || c == 22) ? 1 : 2; }
 	if (c >= 19.0f)
 	{
@@ -75,13 +75,13 @@ float VR_ACT_Fill (float c)
 		}
 		if ((c == 20.0f) || (c == 22.0f))
 		{
-			ternary_77484 = 1.0f;
+			ternary_77501 = 1.0f;
 		}
 		else
 		{
-			ternary_77484 = 2.0f;
+			ternary_77501 = 2.0f;
 		}
-		ternary = ternary_77484;
+		ternary = ternary_77501;
 		return QRET(ternary);
 	}
 	// if(c < 15) { return c - 3 * floor(c / 3); }
@@ -134,25 +134,25 @@ int VR_ACT_Name (float g_)
 	// if(g == 1) { return "nailgun"; }
 	if (g_ == 1.0f)
 	{
-		return QRET(QSTR(58991, "nailgun"));
+		return QRET(QSTR(58998, "nailgun"));
 	}
 	// if(g == 2) { return "nail pistol"; }
 	if (g_ == 2.0f)
 	{
-		return QRET(QSTR(72216, "nail pistol"));
+		return QRET(QSTR(72223, "nail pistol"));
 	}
 	// if(g == 3) { return "revolver"; }
 	if (g_ == 3.0f)
 	{
-		return QRET(QSTR(58159, "revolver"));
+		return QRET(QSTR(58166, "revolver"));
 	}
 	// if(g == 4) { return "Widowmaker"; }
 	if (g_ == 4.0f)
 	{
-		return QRET(QSTR(70365, "Widowmaker"));
+		return QRET(QSTR(70372, "Widowmaker"));
 	}
 	// return "shotgun";
-	return QRET(QSTR(58857, "shotgun"));
+	return QRET(QSTR(58864, "shotgun"));
 }
 
 // vr_ammocolor_test.qc:70
@@ -168,10 +168,10 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 	// self = p;
 	G->self = p;
 	// p.ammo_shells = p.ammo_nails = p.ammo_rockets = p.ammo_cells = 100;
-	QSETF(p, fld::ammo_cells, 781602, 100.0f);
-	QSETF(p, fld::ammo_rockets, 781604, 100.0f);
-	QSETF(p, fld::ammo_nails, 781606, 100.0f);
-	QSETF(p, fld::ammo_shells, 781608, 100.0f);
+	QSETF(p, fld::ammo_cells, 781616, 100.0f);
+	QSETF(p, fld::ammo_rockets, 781618, 100.0f);
+	QSETF(p, fld::ammo_nails, 781620, 100.0f);
+	QSETF(p, fld::ammo_shells, 781622, 100.0f);
 	// VRGiveEntWeapon(p, xHand, VR_ACT_Wid(g), 0, 0);
 	F(OFS_RETURN) = qc::VR_ACT_Wid(g_);
 	qc::VRGiveEntWeapon(p, xHand, F(OFS_RETURN), 0.0f, 0.0f);
@@ -184,7 +184,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 		if (inst != G->world)
 		{
 			// inst.wi_adup = inst.wi_adup | ad_IT_UPGRADE_SSG; // (AD's upgrade: the super shotgun is the Widowmaker)
-			QSETF(inst, fld::wi_adup, 781628, (float)((int)E(inst)->wi_adup | (int)G->VR_ATT_DAGGER_));
+			QSETF(inst, fld::wi_adup, 781642, (float)((int)E(inst)->wi_adup | (int)G->VR_ATT_DAGGER_));
 		}
 		// float size = VR_ClipSizeIn(p, xHand);
 	}
@@ -228,22 +228,22 @@ void VR_ACT_End ()
 		G->vr_act_prop = G->world;
 	}
 	// cvar_set("vr_ammo_color_probe", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(75632, "vr_ammo_color_probe"), QSTR(54929, "-1"));
+	QBUILTIN(qb::cvar_set, QSTR(75639, "vr_ammo_color_probe"), QSTR(54936, "-1"));
 	// cvar_set("vr_ammo_color_warn", ftos(vr_act_warn));
 	QBUILTIN(qb::ftos, G->vr_act_warn);
-	QBUILTIN(qb::cvar_set, QSTR(51542, "vr_ammo_color_warn"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51549, "vr_ammo_color_warn"), F(OFS_RETURN));
 	// cvar_set("vr_ammo_color_debug", ftos(vr_act_debug));
 	QBUILTIN(qb::ftos, G->vr_act_debug);
-	QBUILTIN(qb::cvar_set, QSTR(51537, "vr_ammo_color_debug"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51544, "vr_ammo_color_debug"), F(OFS_RETURN));
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_act_grip));
 	QBUILTIN(qb::ftos, G->vr_act_grip);
-	QBUILTIN(qb::cvar_set, QSTR(53380, "vr_weapon_grip_mode"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), F(OFS_RETURN));
 	// cvar_set("vr_wofs_wpntxtmode_37", ftos(vr_act_npText));
 	QBUILTIN(qb::ftos, G->vr_act_npText);
-	QBUILTIN(qb::cvar_set, QSTR(53387, "vr_wofs_wpntxtmode_37"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(53394, "vr_wofs_wpntxtmode_37"), F(OFS_RETURN));
 	// cvar_set("vr_wofs_wpntxtmode_39", ftos(vr_act_rvText));
 	QBUILTIN(qb::ftos, G->vr_act_rvText);
-	QBUILTIN(qb::cvar_set, QSTR(53388, "vr_wofs_wpntxtmode_39"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(53395, "vr_wofs_wpntxtmode_39"), F(OFS_RETURN));
 	// vr_act_case = -1;
 	G->vr_act_case = -1.0f;
 	// };
@@ -254,8 +254,8 @@ void VR_ACT_End ()
 void VR_ACT_Start ()
 {
 	QCPP_ENTERF(21733, 3);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
-	float c, g_, fill, warn, ternary_77487, ternary_77488, ternary_77489, ternary_77491, ternary_77492, t0;
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float c, g_, fill, warn, ternary_77504, ternary_77505, ternary_77506, ternary_77508, ternary_77509, t0;
 	int ternary, p, os;
 	// float c = vr_act_case;
 	c = G->vr_act_case;
@@ -273,41 +273,41 @@ void VR_ACT_Start ()
 	// cvar_set("vr_ammo_color_warn", warn ? "1" : "0");
 	if (warn != 0.0f)
 	{
-		ternary = QSTR(54846, "1");
+		ternary = QSTR(54853, "1");
 	}
 	else
 	{
-		ternary = QSTR(53518, "0");
+		ternary = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51542, "vr_ammo_color_warn"), ternary);
+	QBUILTIN(qb::cvar_set, QSTR(51549, "vr_ammo_color_warn"), ternary);
 	// vr_act_hand = (c == 15 || c == 16) ? cVR_OffHand : cVR_MainHand;
 	if ((c == 15.0f) || (c == 16.0f))
 	{
-		ternary_77487 = G->cVR_OffHand;
+		ternary_77504 = G->cVR_OffHand;
 	}
 	else
 	{
-		ternary_77487 = G->TRUE_;
+		ternary_77504 = G->TRUE_;
 	}
-	G->vr_act_hand = ternary_77487;
+	G->vr_act_hand = ternary_77504;
 	// vr_act_mode = c < 19 ? 0 : c < 22 ? 1 : 2;
 	if (c < 19.0f)
 	{
-		ternary_77488 = 0.0f;
+		ternary_77505 = 0.0f;
 	}
 	else
 	{
 		if (c < 22.0f)
 		{
-			ternary_77489 = 1.0f;
+			ternary_77506 = 1.0f;
 		}
 		else
 		{
-			ternary_77489 = 2.0f;
+			ternary_77506 = 2.0f;
 		}
-		ternary_77488 = ternary_77489;
+		ternary_77505 = ternary_77506;
 	}
-	G->vr_act_mode = ternary_77488;
+	G->vr_act_mode = ternary_77505;
 	// if(vr_act_prop != world) { remove(vr_act_prop); vr_act_prop = world; }
 	if (G->vr_act_prop != G->world)
 	{
@@ -315,15 +315,15 @@ void VR_ACT_Start ()
 		G->vr_act_prop = G->world;
 	}
 	// cvar_set("vr_ammo_color_probe", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(75632, "vr_ammo_color_probe"), QSTR(54929, "-1"));
+	QBUILTIN(qb::cvar_set, QSTR(75639, "vr_ammo_color_probe"), QSTR(54936, "-1"));
 	// cvar_set("vr_ammo_color_seen", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(51538, "vr_ammo_color_seen"), QSTR(54929, "-1"));
+	QBUILTIN(qb::cvar_set, QSTR(51545, "vr_ammo_color_seen"), QSTR(54936, "-1"));
 	// cvar_set("vr_ammo_color_seen2", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(51539, "vr_ammo_color_seen2"), QSTR(54929, "-1"));
+	QBUILTIN(qb::cvar_set, QSTR(51546, "vr_ammo_color_seen2"), QSTR(54936, "-1"));
 	// cvar_set("vr_ammo_color_seen3", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(51540, "vr_ammo_color_seen3"), QSTR(54929, "-1"));
+	QBUILTIN(qb::cvar_set, QSTR(51547, "vr_ammo_color_seen3"), QSTR(54936, "-1"));
 	// cvar_set("vr_ammo_color_seen4", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(51541, "vr_ammo_color_seen4"), QSTR(54929, "-1"));
+	QBUILTIN(qb::cvar_set, QSTR(51548, "vr_ammo_color_seen4"), QSTR(54936, "-1"));
 	// entity p = vr_act_player;
 	p = G->vr_act_player;
 	// if(vr_act_mode == 2)
@@ -334,28 +334,28 @@ void VR_ACT_Start ()
 		// vr_act_loaded = fill == 0 ? vr_act_size : fill == 1 ? max(1, floor(vr_act_size * 0.2)) : 0;
 		if (fill == 0.0f)
 		{
-			ternary_77491 = G->vr_act_size;
+			ternary_77508 = G->vr_act_size;
 		}
 		else
 		{
 			if (fill == 1.0f)
 			{
 				t0 = qbi::max_(1.0f, qbi::floor(G->vr_act_size * 0.200000003f));
-				ternary_77492 = t0;
+				ternary_77509 = t0;
 			}
 			else
 			{
-				ternary_77492 = 0.0f;
+				ternary_77509 = 0.0f;
 			}
-			ternary_77491 = ternary_77492;
+			ternary_77508 = ternary_77509;
 		}
-		G->vr_act_loaded = ternary_77491;
+		G->vr_act_loaded = ternary_77508;
 		// vr_act_prop = CreateThrownWeapon(p, WID_SHOTGUN, 0, WeaponInst_New(vr_act_loaded),
 		I(OFS_RETURN) = qc::WeaponInst_New(G->vr_act_loaded);
 		// p.origin + '0 0 30', '0 0 0', '0 0 0', '0 0 0', 0, 0, 0);
-		F(54552) = 0.0f;
-		F(54555) = 0.0f;
-		F(54598) = 0.0f;
+		F(54559) = 0.0f;
+		F(54562) = 0.0f;
+		F(54605) = 0.0f;
 		G->vr_act_prop = QCALLI(qc::CreateThrownWeapon, p, 4.0f, 0.0f, F(OFS_RETURN), E(p)->origin + glm::vec3(0.0f, 0.0f, 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// else
 		// vr_act_size = VR_ACT_Give(vr_act_hand, g, fill);
@@ -385,13 +385,13 @@ void VR_ACT_Start ()
 		// self = os;
 		G->self = os;
 		// cvar_set("vr_ammo_color_probe", "2"); // (the left hip's stat: body::LeftHip)
-		QBUILTIN(qb::cvar_set, QSTR(75632, "vr_ammo_color_probe"), QSTR(54918, "2"));
+		QBUILTIN(qb::cvar_set, QSTR(75639, "vr_ammo_color_probe"), QSTR(54925, "2"));
 	}
 	// if(g == 4 && vr_act_size <= 2)
 	if ((g_ == 4.0f) && (G->vr_act_size <= 2.0f))
 	{
 		// VR_Test_Print("ammocolor: SKIP the Widowmaker (AD's upgrades are not on here)\n");
-		qc::VR_Test_Print(QSTR(75633, "ammocolor: SKIP the Widowmaker (AD's upgrades are not on her..."));
+		qc::VR_Test_Print(QSTR(75640, "ammocolor: SKIP the Widowmaker (AD's upgrades are not on her..."));
 		// vr_act_case = vr_act_case + 3;
 		G->vr_act_case = G->vr_act_case + 3.0f;
 		// if(vr_act_case >= VR_ACT_CASES) { VR_ACT_End(); return; }
@@ -431,21 +431,21 @@ void VR_ACT_Start ()
 void VR_AmmoColor_TestFrame ()
 {
 	QCPP_ENTERF(21734, 2);
-	float req, seen, ternary, ternary_77485, ternary_77486, wantLoaded, ternary_77488, loaded, size, state, ok, t0, t1;
-	int what, ternary_77494, ternary_77495, ternary_77496, ternary_77497, ternary_77498;
+	float req, seen, ternary, ternary_77502, ternary_77503, wantLoaded, ternary_77505, loaded, size, state, ok, t0, t1;
+	int what, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515;
 	// float req = cvar_hget(cvarh_vr_ammocolor_test);
 	req = qbi::cvar_hget(G->cvarh_vr_ammocolor_test);
 	// if(req)
 	if (req != 0.0f)
 	{
 		// cvar_set("vr_ammocolor_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51547, "vr_ammocolor_test"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(51554, "vr_ammocolor_test"), QSTR(53525, "0"));
 		// vr_act_player = VR_Player();
-		G->vr_act_player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+		G->vr_act_player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// if(!vr_act_player) { bprint("ammocolor: no player\n"); return; }
 		if (!G->vr_act_player)
 		{
-			QBUILTIN(qb::bprint, QSTR(75634, "ammocolor: no player\n"));
+			QBUILTIN(qb::bprint, QSTR(75641, "ammocolor: no player\n"));
 			QCPP_LEAVE(); return;
 		}
 		// if(req == 2)
@@ -456,7 +456,7 @@ void VR_AmmoColor_TestFrame ()
 			// VR_ACT_Give(cVR_OffHand, 1, 2);
 			qc::VR_ACT_Give(G->cVR_OffHand, 1.0f, 2.0f);
 			// dprint("ammocolor: scene: a shotgun at a fifth in the main hand, an empty nailgun in the off hand\n");
-			QBUILTIN(qb::dprint, QSTR(75635, "ammocolor: scene: a shotgun at a fifth in the main hand, an ..."));
+			QBUILTIN(qb::dprint, QSTR(75642, "ammocolor: scene: a shotgun at a fifth in the main hand, an ..."));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -466,12 +466,12 @@ void VR_AmmoColor_TestFrame ()
 			// VR_ACT_Give(cVR_MainHand, 1, 2);
 			qc::VR_ACT_Give(G->TRUE_, 1.0f, 2.0f);
 			// dprint("ammocolor: scene: an empty nailgun in the main hand\n");
-			QBUILTIN(qb::dprint, QSTR(75636, "ammocolor: scene: an empty nailgun in the main hand\n"));
+			QBUILTIN(qb::dprint, QSTR(75643, "ammocolor: scene: an empty nailgun in the main hand\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// VR_Test_BeginFlags("ammocolor", VR_TEST_LOUD); // (broadcast: its verdict ends a run without developer 1)
-		qc::VR_Test_BeginFlags(QSTR(75637, "ammocolor"), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTR(75644, "ammocolor"), G->TRUE_);
 		// vr_act_warn = cvar_hget(cvarh_vr_ammo_color_warn);
 		G->vr_act_warn = qbi::cvar_hget(G->cvarh_vr_ammo_color_warn);
 		// vr_act_debug = cvar_hget(cvarh_vr_ammo_color_debug);
@@ -479,17 +479,17 @@ void VR_AmmoColor_TestFrame ()
 		// vr_act_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
 		G->vr_act_grip = qbi::cvar_hget(G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
-		QBUILTIN(qb::cvar_set, QSTR(53380, "vr_weapon_grip_mode"), QSTR(54846, "1"));
+		QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), QSTR(54853, "1"));
 		// vr_act_npText = cvar_hget(cvarh_vr_wofs_wpntxtmode_37);
 		G->vr_act_npText = qbi::cvar_hget(G->cvarh_vr_wofs_wpntxtmode_37);
 		// vr_act_rvText = cvar_hget(cvarh_vr_wofs_wpntxtmode_39);
 		G->vr_act_rvText = qbi::cvar_hget(G->cvarh_vr_wofs_wpntxtmode_39);
 		// cvar_set("vr_wofs_wpntxtmode_37", "1");
-		QBUILTIN(qb::cvar_set, QSTR(53387, "vr_wofs_wpntxtmode_37"), QSTR(54846, "1"));
+		QBUILTIN(qb::cvar_set, QSTR(53394, "vr_wofs_wpntxtmode_37"), QSTR(54853, "1"));
 		// cvar_set("vr_wofs_wpntxtmode_39", "1");
-		QBUILTIN(qb::cvar_set, QSTR(53388, "vr_wofs_wpntxtmode_39"), QSTR(54846, "1"));
+		QBUILTIN(qb::cvar_set, QSTR(53395, "vr_wofs_wpntxtmode_39"), QSTR(54853, "1"));
 		// cvar_set("vr_ammo_color_debug", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51537, "vr_ammo_color_debug"), QSTR(54846, "1"));
+		QBUILTIN(qb::cvar_set, QSTR(51544, "vr_ammo_color_debug"), QSTR(54853, "1"));
 		// vr_act_case = 0;
 		G->vr_act_case = 0.0f;
 		// VR_ACT_Start();
@@ -512,35 +512,35 @@ void VR_AmmoColor_TestFrame ()
 	{
 		if (G->vr_act_mode == 2.0f)
 		{
-			ternary_77485 = G->cvarh_vr_ammo_color_seen4;
+			ternary_77502 = G->cvarh_vr_ammo_color_seen4;
 			// vr_act_hand == cVR_OffHand ? cvarh_vr_ammo_color_seen2 : cvarh_vr_ammo_color_seen);
 		}
 		else
 		{
 			if (G->vr_act_hand == G->cVR_OffHand)
 			{
-				ternary_77486 = G->cvarh_vr_ammo_color_seen2;
+				ternary_77503 = G->cvarh_vr_ammo_color_seen2;
 			}
 			else
 			{
-				ternary_77486 = G->cvarh_vr_ammo_color_seen;
+				ternary_77503 = G->cvarh_vr_ammo_color_seen;
 			}
-			ternary_77485 = ternary_77486;
+			ternary_77502 = ternary_77503;
 		}
-		ternary = ternary_77485;
+		ternary = ternary_77502;
 	}
 	seen = qbi::cvar_hget(ternary);
 	// float wantLoaded = cvar_hget(cvarh_vr_ammo_color_warn) ? vr_act_loaded : 0;
 	t0 = qbi::cvar_hget(G->cvarh_vr_ammo_color_warn) != 0.0f;
 	if (QI(t0))
 	{
-		ternary_77488 = G->vr_act_loaded;
+		ternary_77505 = G->vr_act_loaded;
 	}
 	else
 	{
-		ternary_77488 = 0.0f;
+		ternary_77505 = 0.0f;
 	}
-	wantLoaded = ternary_77488;
+	wantLoaded = ternary_77505;
 	// float loaded = floor(seen / 10000);
 	loaded = qbi::floor(seen / 10000.0f);
 	// float size = floor((seen - loaded * 10000) / 10);
@@ -558,11 +558,11 @@ void VR_AmmoColor_TestFrame ()
 		{
 			// VR_ACT_Name(VR_ACT_Gun(vr_act_case)), seen));
 			I(OFS_RETURN) = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case));
-			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(75638, "ammocolor: FAIL case %g (%s): timed out, the readout at %g\n"), G->vr_act_case, F(OFS_RETURN), seen)));
+			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(75645, "ammocolor: FAIL case %g (%s): timed out, the readout at %g\n"), G->vr_act_case, F(OFS_RETURN), seen)));
 			// vr_test_fail = vr_test_fail + 1;
 			G->vr_test_fail = G->vr_test_fail + 1.0f;
 			// else
-			goto s782043;
+			goto s782057;
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -575,53 +575,53 @@ void VR_AmmoColor_TestFrame ()
 	t1 = F(OFS_RETURN);
 	if (G->vr_act_mode == 1.0f)
 	{
-		ternary_77494 = QSTR(75640, "holstered");
+		ternary_77511 = QSTR(75647, "holstered");
 	}
 	else
 	{
 		if (G->vr_act_mode == 2.0f)
 		{
-			ternary_77495 = QSTR(58563, "lying");
+			ternary_77512 = QSTR(58570, "lying");
 		}
 		else
 		{
 			if (G->vr_act_hand == G->cVR_OffHand)
 			{
-				ternary_77496 = QSTR(55889, "off hand");
+				ternary_77513 = QSTR(55896, "off hand");
 			}
 			else
 			{
-				ternary_77496 = QSTR(55890, "main hand");
+				ternary_77513 = QSTR(55897, "main hand");
 			}
-			ternary_77495 = ternary_77496;
+			ternary_77512 = ternary_77513;
 		}
-		ternary_77494 = ternary_77495;
+		ternary_77511 = ternary_77512;
 	}
-	what = QBUILTINI(qb::sprintf, QSTR(75639, "case %g: %s, %s, %g of %g loaded"), G->vr_act_case, t1, ternary_77494, G->vr_act_loaded, G->vr_act_size);
+	what = QBUILTINI(qb::sprintf, QSTR(75646, "case %g: %s, %s, %g of %g loaded"), G->vr_act_case, t1, ternary_77511, G->vr_act_loaded, G->vr_act_size);
 	// VR_Test_Print(sprintf("ammocolor: %s %s%s: state %g (want %g)\n", ok ? "PASS" : "FAIL", what,
 	if (ok != 0.0f)
 	{
-		ternary_77497 = QSTR(53499, "PASS");
+		ternary_77514 = QSTR(53506, "PASS");
 	}
 	else
 	{
-		ternary_77497 = QSTR(53500, "FAIL");
+		ternary_77514 = QSTR(53507, "FAIL");
 		// cvar_hget(cvarh_vr_ammo_color_warn) ? "" : ", the option off", state, vr_act_expect));
 	}
 	t0 = qbi::cvar_hget(G->cvarh_vr_ammo_color_warn) != 0.0f;
 	if (QI(t0))
 	{
-		ternary_77498 = QSTR(53418, "");
+		ternary_77515 = QSTR(53425, "");
 	}
 	else
 	{
-		ternary_77498 = QSTR(75642, ", the option off");
+		ternary_77515 = QSTR(75649, ", the option off");
 	}
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(75641, "ammocolor: %s %s%s: state %g (want %g)\n"), ternary_77497, what, ternary_77498, state, G->vr_act_expect)));
+	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(75648, "ammocolor: %s %s%s: state %g (want %g)\n"), ternary_77514, what, ternary_77515, state, G->vr_act_expect)));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
 	// vr_act_case = vr_act_case + 1;
-s782043:
+s782057:
 	G->vr_act_case = G->vr_act_case + 1.0f;
 	// if(vr_act_case >= VR_ACT_CASES)
 	if (G->vr_act_case >= G->IID_ROCKETS_)

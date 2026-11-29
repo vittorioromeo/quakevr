@@ -39,7 +39,7 @@ namespace qc
 float VR_AGSN_Dist (float c)
 {
 	QCPP_ENTERF(21182, 2);
-	float ternary, ternary_77484, ternary_77485, ternary_77486;
+	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// float(float c) VR_AGSN_Dist = { return c == 0 ? 120 : c == 1 ? 300 : c == 2 ? 110 : c == 3 ? 52 : 140; };
 	if (c == 0.0f)
 	{
@@ -48,29 +48,29 @@ float VR_AGSN_Dist (float c)
 	}
 	if (c == 1.0f)
 	{
-		ternary_77484 = 300.0f;
+		ternary_77501 = 300.0f;
 	}
 	else
 	{
 		if (c == 2.0f)
 		{
-			ternary_77485 = 110.0f;
+			ternary_77502 = 110.0f;
 		}
 		else
 		{
 			if (c == 3.0f)
 			{
-				ternary_77486 = 52.0f;
+				ternary_77503 = 52.0f;
 			}
 			else
 			{
-				ternary_77486 = 140.0f;
+				ternary_77503 = 140.0f;
 			}
-			ternary_77485 = ternary_77486;
+			ternary_77502 = ternary_77503;
 		}
-		ternary_77484 = ternary_77485;
+		ternary_77501 = ternary_77502;
 	}
-	ternary = ternary_77484;
+	ternary = ternary_77501;
 	return QRET(ternary);
 }
 
@@ -86,16 +86,16 @@ float VR_AGSN_Combat (float c)
 void VR_AGSN_Frame ()
 {
 	QCPP_ENTERF(21184, 8);
-	float t2 = F(77504); // (read before written on a path: the VM's slot)
+	float t2 = F(77521); // (read before written on a path: the VM's slot)
 	float c, trip, t0;
-	int p, src, g_, ternary, ternary_77493, ternary_77494, ternary_77496, ternary_77497, ternary_77498, t1;
+	int p, src, g_, ternary, ternary_77510, ternary_77511, ternary_77513, ternary_77514, ternary_77515, t1;
 	glm::vec3 at, spot, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player;
 	// float c = vr_agsn_case;
 	c = G->vr_agsn_case;
 	// p.flags = p.flags | FL_GODMODE;
-	QSETF(p, fld::flags, 736915, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	QSETF(p, fld::flags, 736929, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -104,16 +104,16 @@ void VR_AGSN_Frame ()
 		{
 			// cvar_set("vr_agrunt_dual_pickup", ftos(vr_agsn_keep_pickup));
 			QBUILTIN(qb::ftos, G->vr_agsn_keep_pickup);
-			QBUILTIN(qb::cvar_set, QSTR(51264, "vr_agrunt_dual_pickup"), F(OFS_RETURN));
+			QBUILTIN(qb::cvar_set, QSTR(51271, "vr_agrunt_dual_pickup"), F(OFS_RETURN));
 			// p.flags = p.flags - (p.flags & (FL_GODMODE | FL_NOTARGET));
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
-			QSETF(p, fld::flags, 736930, t0);
+			QSETF(p, fld::flags, 736944, t0);
 			// VR_Test_VerdictPart("test 211 over:");
-			qc::VR_Test_VerdictPart(QSTR(73686, "test 211 over:"));
+			qc::VR_Test_VerdictPart(QSTR(73693, "test 211 over:"));
 			// vr_agsn_case = 0;
 			G->vr_agsn_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -123,7 +123,7 @@ void VR_AGSN_Frame ()
 			// vr_agsn_keep_pickup = cvar_hget(cvarh_vr_agrunt_dual_pickup);
 			G->vr_agsn_keep_pickup = qbi::cvar_hget(G->cvarh_vr_agrunt_dual_pickup);
 			// cvar_set("vr_agrunt_dual_pickup", "1");
-			QBUILTIN(qb::cvar_set, QSTR(51264, "vr_agrunt_dual_pickup"), QSTR(54846, "1"));
+			QBUILTIN(qb::cvar_set, QSTR(51271, "vr_agrunt_dual_pickup"), QSTR(54853, "1"));
 		}
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
@@ -132,12 +132,12 @@ void VR_AGSN_Frame ()
 		if (QI(t0))
 		{
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(p, fld::flags, 736956, t0);
+			QSETF(p, fld::flags, 736970, t0);
 			// else { p.flags = p.flags | FL_NOTARGET; }
 		}
 		else
 		{
-			QSETF(p, fld::flags, 736961, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			QSETF(p, fld::flags, 736975, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 			// vr_agsn_g = VR_AGT_Spawn(WID_SHOTGUN, 260);
 		}
 		G->vr_agsn_g = qc::VR_AGT_Spawn(4.0f, 260.0f);
@@ -162,7 +162,7 @@ void VR_AGSN_Frame ()
 		// setorigin(vr_agsn_w, trace_endpos + '0 0 2');
 		QBUILTIN(qb::setorigin, G->vr_agsn_w, G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f));
 		// vr_agsn_w.velocity = '0 0 0';
-		QSETV3(G->vr_agsn_w, fld::velocity, 736997, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->vr_agsn_w, fld::velocity, 737011, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agsn_home = vr_agsn_g.origin;
 		G->vr_agsn_home = E(G->vr_agsn_g)->origin;
 		// vr_agsn_t0 = 0;
@@ -202,9 +202,9 @@ void VR_AGSN_Frame ()
 				// vr_agsn_gave = TRUE;
 				G->vr_agsn_gave = G->TRUE_;
 				// vr_agsn_w.weaponinst = world;
-				QSETI(G->vr_agsn_w, fld::weaponinst, 737023, G->world);
+				QSETI(G->vr_agsn_w, fld::weaponinst, 737037, G->world);
 				// vr_agsn_w.classname = "taken"; // (a freed entity keeps its classname: what a pick-up by another does)
-				QSETI(G->vr_agsn_w, fld::classname, 737025, QSTR(57358, "taken"));
+				QSETI(G->vr_agsn_w, fld::classname, 737039, QSTR(57365, "taken"));
 				// remove(vr_agsn_w); // (taken away by someone else)
 				QBUILTIN(qb::remove, G->vr_agsn_w);
 			}
@@ -236,7 +236,7 @@ void VR_AGSN_Frame ()
 			if (G->time >= G->vr_agt_until)
 			{
 				// VR_AGT_Check("second 4: never set out", FALSE);
-				qc::VR_AGT_Check(QSTR(73687, "second 4: never set out"), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTR(73694, "second 4: never set out"), G->cVR_OffHand);
 				// vr_agsn_case = c + 1;
 				G->vr_agsn_case = c + 1.0f;
 				// vr_agt_step = 0;
@@ -255,7 +255,7 @@ void VR_AGSN_Frame ()
 				// setorigin(g, vr_agsn_home); // (a hunter walks about and would pass the weapon: held where it stands, fire only)
 				QBUILTIN(qb::setorigin, g_, G->vr_agsn_home);
 				// g.velocity = '0 0 0';
-				QSETV3(g_, fld::velocity, 737061, glm::vec3(0.0f, 0.0f, 0.0f));
+				QSETV3(g_, fld::velocity, 737075, glm::vec3(0.0f, 0.0f, 0.0f));
 			}
 			// if(time >= vr_agt_until - 3) // (5 s: ten looks of its 0.5 s)
 			if (G->time >= (G->vr_agt_until - 3.0f))
@@ -263,32 +263,32 @@ void VR_AGSN_Frame ()
 				// c == 1 ? "idle, far" : "in a fight, past the combat range", VR_AGSN_Dist(c), vr_agsn_t0 ? "yes" : "no",
 				if (c == 1.0f)
 				{
-					ternary = QSTR(73689, "idle, far");
+					ternary = QSTR(73696, "idle, far");
 				}
 				else
 				{
-					ternary = QSTR(73690, "in a fight, past the combat range");
+					ternary = QSTR(73697, "in a fight, past the combat range");
 				}
 				F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
 				t1 = QI(F(OFS_RETURN));
 				if (G->vr_agsn_t0 != 0.0f)
 				{
-					ternary_77493 = QSTR(58121, "yes");
+					ternary_77510 = QSTR(58128, "yes");
 				}
 				else
 				{
-					ternary_77493 = QSTR(58122, "no");
+					ternary_77510 = QSTR(58129, "no");
 					// g.vr_ag_pickups, g.vr_ag_prop2 ? "full" : "empty"), !vr_agsn_t0 && g.vr_ag_pickups == 0 && !g.vr_ag_prop2);
 				}
 				if (E(g_)->vr_ag_prop2)
 				{
-					ternary_77494 = QSTR(57029, "full");
+					ternary_77511 = QSTR(57036, "full");
 				}
 				else
 				{
-					ternary_77494 = QSTR(57028, "empty");
+					ternary_77511 = QSTR(57035, "empty");
 				}
-				QBUILTIN(qb::sprintf, QSTR(73688, "second %g: %s weapon %.0f away left: set out %s, pickups %g,..."), c, ternary, t1, ternary_77493, E(g_)->vr_ag_pickups, ternary_77494);
+				QBUILTIN(qb::sprintf, QSTR(73695, "second %g: %s weapon %.0f away left: set out %s, pickups %g,..."), c, ternary, t1, ternary_77510, E(g_)->vr_ag_pickups, ternary_77511);
 				t0 = !G->vr_agsn_t0;
 				t1 = QI(F(OFS_RETURN));
 				if (QI(t0))
@@ -326,14 +326,14 @@ void VR_AGSN_Frame ()
 			// c, c == 0 ? "idle" : "in a fight", VR_AGSN_Dist(c), trip, g.vr_ag_prop2.netname),
 			if (c == 0.0f)
 			{
-				ternary_77496 = QSTR(56048, "idle");
+				ternary_77513 = QSTR(56055, "idle");
 			}
 			else
 			{
-				ternary_77496 = QSTR(73692, "in a fight");
+				ternary_77513 = QSTR(73699, "in a fight");
 			}
 			F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
-			QBUILTIN(qb::sprintf, QSTR(73691, "second %g: %s, %.0f away: took it up, the trip (downtime, no..."), c, ternary_77496, F(OFS_RETURN), trip, QF(E(E(g_)->vr_ag_prop2)->netname));
+			QBUILTIN(qb::sprintf, QSTR(73698, "second %g: %s, %.0f away: took it up, the trip (downtime, no..."), c, ternary_77513, F(OFS_RETURN), trip, QF(E(E(g_)->vr_ag_prop2)->netname));
 			// g.vr_ag_pickups == 1 && (c == 0 || trip < cvar_hget(cvarh_vr_agrunt_second_combat_time) + VR_AG_SECOND_TAKE + 0.5));
 			t0 = E(g_)->vr_ag_pickups == 1.0f;
 			t1 = QI(F(OFS_RETURN));
@@ -356,9 +356,9 @@ void VR_AGSN_Frame ()
 		{
 			// VR_AGT_Check(sprintf("second %g: %.0f away: not taken in time", c, VR_AGSN_Dist(c)), FALSE);
 			F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
-			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73693, "second %g: %.0f away: not taken in time"), c, F(OFS_RETURN));
+			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73700, "second %g: %.0f away: not taken in time"), c, F(OFS_RETURN));
 			F(OFS_PARM1) = G->cVR_OffHand;
-			QCPP_CALL(737164, 2, qct::VR_AGT_Check);
+			QCPP_CALL(737178, 2, qct::VR_AGT_Check);
 			// VR_AGT_Remove(g);
 			qc::VR_AGT_Remove(g_);
 			// vr_agsn_case = c + 1;
@@ -380,21 +380,21 @@ void VR_AGSN_Frame ()
 		// g.vr_ag_prop2 ? "full" : "empty", g.vr_ag_seek ? "still set" : "cleared"),
 		if (E(g_)->vr_ag_prop2)
 		{
-			ternary_77497 = QSTR(57029, "full");
+			ternary_77514 = QSTR(57036, "full");
 		}
 		else
 		{
-			ternary_77497 = QSTR(57028, "empty");
+			ternary_77514 = QSTR(57035, "empty");
 		}
 		if (E(g_)->vr_ag_seek)
 		{
-			ternary_77498 = QSTR(73695, "still set");
+			ternary_77515 = QSTR(73702, "still set");
 		}
 		else
 		{
-			ternary_77498 = QSTR(58766, "cleared");
+			ternary_77515 = QSTR(58773, "cleared");
 		}
-		QBUILTIN(qb::sprintf, QSTR(73694, "second 4: weapon taken away on the way: gave up (pickups %g,..."), E(g_)->vr_ag_pickups, ternary_77497, ternary_77498);
+		QBUILTIN(qb::sprintf, QSTR(73701, "second 4: weapon taken away on the way: gave up (pickups %g,..."), E(g_)->vr_ag_pickups, ternary_77514, ternary_77515);
 		// g.vr_ag_pickups == 0 && !g.vr_ag_prop2 && !g.vr_ag_seek);
 		t0 = E(g_)->vr_ag_pickups == 0.0f;
 		t1 = QI(F(OFS_RETURN));

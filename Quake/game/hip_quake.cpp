@@ -73,16 +73,16 @@ void earthquake_postthink ()
 		if (G->quakeactive == 0.0f)
 		{
 			// sound(self, CHAN_VOICE, "misc/quake.wav", 1, ATTN_NONE);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55489, "misc/quake.wav"), 1.0f, G->cVR_OffHand);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55496, "misc/quake.wav"), 1.0f, G->cVR_OffHand);
 			// quakeactive = 1;
 			G->quakeactive = 1.0f;
 		}
 		// if(self.flags & FL_ONGROUND)
-		if (!((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)) goto s375370;
+		if (!((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)) goto s375379;
 		// self.velocity = self.velocity + (random() * '0 0 150');
 		v0 = E(G->self)->velocity;
 		v1 = qbi::random() * glm::vec3(0.0f, 0.0f, 150.0f);
-		QSETV3(G->self, fld::velocity, 375358, v0 + v1);
+		QSETV3(G->self, fld::velocity, 375367, v0 + v1);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -90,12 +90,12 @@ void earthquake_postthink ()
 	if (G->quakeactive == 1.0f)
 	{
 		// sound(self, CHAN_VOICE, "misc/quakeend.wav", 1, ATTN_NONE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55490, "misc/quakeend.wav"), 1.0f, G->cVR_OffHand);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55497, "misc/quakeend.wav"), 1.0f, G->cVR_OffHand);
 		// quakeactive = 0;
 		G->quakeactive = 0.0f;
 	}
 	// };
-s375370:
+s375379:
 	QCPP_LEAVE(); return;
 }
 
@@ -105,7 +105,7 @@ void hip_earthquake_use ()
 	QCPP_ENTERF(7052, 2);
 	// EarthQuakeTime(self.dmg);
 	F(OFS_PARM0) = E(G->self)->dmg;
-	QCPP_CALL(375372, 1, qct::EarthQuakeTime);
+	QCPP_CALL(375381, 1, qct::EarthQuakeTime);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -122,20 +122,20 @@ void func_earthquake ()
 	// quakeactive = 0;
 	G->quakeactive = 0.0f;
 	// precache_sound("misc/quake.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55489, "misc/quake.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55496, "misc/quake.wav"));
 	// precache_sound("misc/quakeend.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55490, "misc/quakeend.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55497, "misc/quakeend.wav"));
 	// self.classname = "earthquake";
-	QSETI(G->self, fld::classname, 375379, QSTR(62258, "earthquake"));
+	QSETI(G->self, fld::classname, 375388, QSTR(62265, "earthquake"));
 	// self.use = hip_earthquake_use;
-	QSETI(G->self, fld::use, 375381, G->hip_earthquake_use);
+	QSETI(G->self, fld::use, 375390, G->hip_earthquake_use);
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 375383, G->SUB_Null);
+	QSETI(G->self, fld::think, 375392, G->SUB_Null);
 	// if(!self.dmg)
 	if (!QI(E(G->self)->dmg))
 	{
 		// self.dmg = 0.8;
-		QSETF(G->self, fld::dmg, 375387, 0.800000012f);
+		QSETF(G->self, fld::dmg, 375396, 0.800000012f);
 	}
 	// };
 	QCPP_LEAVE(); return;

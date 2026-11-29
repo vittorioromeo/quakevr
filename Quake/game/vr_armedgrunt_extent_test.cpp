@@ -62,7 +62,7 @@ void VR_AGXT_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		// p.flags = p.flags | FL_NOTARGET;
-		QSETF(p, fld::flags, 721717, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		QSETF(p, fld::flags, 721731, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agxt_keep = cvar_hget(cvarh_vr_gunmodelscale);
@@ -98,7 +98,7 @@ void VR_AGXT_Frame ()
 			if (G->time > G->vr_agxt_until)
 			{
 				// VR_AGT_Check("extent: timed out (no sword drawn)", FALSE);
-				qc::VR_AGT_Check(QSTR(73098, "extent: timed out (no sword drawn)"), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTR(73105, "extent: timed out (no sword drawn)"), G->cVR_OffHand);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -108,11 +108,11 @@ void VR_AGXT_Frame ()
 		// vr_agxt_front = VR_AGXT_Front(g.vr_ag_prop);
 		G->vr_agxt_front = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
 		// VR_AGT_Check(sprintf("extent: the sword's front end %g units along it", vr_agxt_front), vr_agxt_front > 4);
-		QBUILTIN(qb::sprintf, QSTR(73099, "extent: the sword's front end %g units along it"), G->vr_agxt_front);
+		QBUILTIN(qb::sprintf, QSTR(73106, "extent: the sword's front end %g units along it"), G->vr_agxt_front);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_agxt_front > 4.0f));
 		// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep * 1.5));
 		QBUILTIN(qb::ftos, G->vr_agxt_keep * 1.5f);
-		QBUILTIN(qb::cvar_set, QSTR(52406, "vr_gunmodelscale"), F(OFS_RETURN));
+		QBUILTIN(qb::cvar_set, QSTR(52413, "vr_gunmodelscale"), F(OFS_RETURN));
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
@@ -124,14 +124,14 @@ void VR_AGXT_Frame ()
 		// float f = VR_AGXT_Front(g.vr_ag_prop);
 		f = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
 		// vr_agxt_front, vr_agxt_front * 1.5), fabs(f - vr_agxt_front * 1.5) < vr_agxt_front * 0.1);
-		QBUILTIN(qb::sprintf, QSTR(73100, "extent: vr_gunmodelscale x1.5 mid-map, its front end %g (was..."), f, G->vr_agxt_front, G->vr_agxt_front * 1.5f);
+		QBUILTIN(qb::sprintf, QSTR(73107, "extent: vr_gunmodelscale x1.5 mid-map, its front end %g (was..."), f, G->vr_agxt_front, G->vr_agxt_front * 1.5f);
 		F(OFS_PARM0) = f - (G->vr_agxt_front * 1.5f);
 		t0 = F(OFS_RETURN);
-		QCPP_BUILTIN(721787, 1, 37); // fabs
+		QCPP_BUILTIN(721801, 1, 37); // fabs
 		qc::VR_AGT_Check(QI(t0), float(F(OFS_RETURN) < (G->vr_agxt_front * 0.100000001f)));
 		// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep));
 		QBUILTIN(qb::ftos, G->vr_agxt_keep);
-		QBUILTIN(qb::cvar_set, QSTR(52406, "vr_gunmodelscale"), F(OFS_RETURN));
+		QBUILTIN(qb::cvar_set, QSTR(52413, "vr_gunmodelscale"), F(OFS_RETURN));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// return;
@@ -143,7 +143,7 @@ void VR_AGXT_Frame ()
 		// float b = VR_AGXT_Front(g.vr_ag_prop);
 		b = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
 		// VR_AGT_Check(sprintf("extent: vr_gunmodelscale put back, its front end %g (expected %g)", b, vr_agxt_front),
-		QBUILTIN(qb::sprintf, QSTR(73101, "extent: vr_gunmodelscale put back, its front end %g (expecte..."), b, G->vr_agxt_front);
+		QBUILTIN(qb::sprintf, QSTR(73108, "extent: vr_gunmodelscale put back, its front end %g (expecte..."), b, G->vr_agxt_front);
 		// fabs(b - vr_agxt_front) < 0.01);
 		t0 = F(OFS_RETURN);
 		t1 = QI(qbi::fabs(b - G->vr_agxt_front) < 0.00999999978f);
@@ -155,7 +155,7 @@ void VR_AGXT_Frame ()
 	}
 	// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep));
 	QBUILTIN(qb::ftos, G->vr_agxt_keep);
-	QBUILTIN(qb::cvar_set, QSTR(52406, "vr_gunmodelscale"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(52413, "vr_gunmodelscale"), F(OFS_RETURN));
 	// if(g)
 	if (g_)
 	{
@@ -166,9 +166,9 @@ void VR_AGXT_Frame ()
 	G->vr_agt_grunt = G->world;
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-	QSETF(p, fld::flags, 721831, t0);
+	QSETF(p, fld::flags, 721845, t0);
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }

@@ -46,25 +46,25 @@ void VR_SKL_Begin ()
 {
 	QCPP_ENTERF(4240, 3);
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(59746, "skewerlist");
+	I(OFS_PARM0) = QSTR(59753, "skewerlist");
 	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(303011, 2, qct::VR_Test_BeginFlags);
+	QCPP_CALL(303020, 2, qct::VR_Test_BeginFlags);
 	// vr_eh_home = VR_Player().origin;
 	I(OFS_PARM0) = G->world;
 	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53476, "player");
-	QCPP_BUILTIN(303015, 3, 17); // find
+	I(OFS_PARM2) = QSTR(53483, "player");
+	QCPP_BUILTIN(303024, 3, 17); // find
 	G->vr_eh_home = E(I(OFS_RETURN))->origin;
 	// localcmd("vr_mock_hand_to_absolute 1\n");
-	I(OFS_PARM0) = QSTR(59503, "vr_mock_hand_to_absolute 1\n");
-	QCPP_BUILTIN(303018, 1, 39); // localcmd
+	I(OFS_PARM0) = QSTR(59510, "vr_mock_hand_to_absolute 1\n");
+	QCPP_BUILTIN(303027, 1, 39); // localcmd
 	// vr_et_on = 49;
 	G->vr_et_on = 49.0f;
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(303022, 1, qct::VR_ET_To);
+	QCPP_CALL(303031, 1, qct::VR_ET_To);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -87,19 +87,19 @@ int VR_SKL_StabInto (int p, int g_)
 	{
 		at = qc::VR_ETS_OnLine(0.0f);
 		// setmodel(g, "progs/gib1.mdl");
-		QBUILTIN(qb::setmodel, g_, QSTR(53695, "progs/gib1.mdl"));
+		QBUILTIN(qb::setmodel, g_, QSTR(53702, "progs/gib1.mdl"));
 		// setsize(g, '0 0 0', '0 0 0');
 		QBUILTIN(qb::setsize, g_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// g.movetype = MOVETYPE_NONE;
-		QSETF(g_, fld::movetype, 303043, 0.0f);
+		QSETF(g_, fld::movetype, 303052, 0.0f);
 		// g.solid = SOLID_NOT;
-		QSETF(g_, fld::solid, 303045, 0.0f);
+		QSETF(g_, fld::solid, 303054, 0.0f);
 		// g.think = SUB_Remove;
-		QSETI(g_, fld::think, 303047, G->SUB_Remove);
+		QSETI(g_, fld::think, 303056, G->SUB_Remove);
 		// g.ltime = time;
-		QSETF(g_, fld::ltime, 303049, G->time);
+		QSETF(g_, fld::ltime, 303058, G->time);
 		// g.nextthink = time + 10;
-		QSETF(g_, fld::nextthink, 303052, G->time + 10.0f);
+		QSETF(g_, fld::nextthink, 303061, G->time + 10.0f);
 		// VR_MakeGibGrabbable(g);
 		qc::VR_MakeGibGrabbable(g_);
 		// VR_Gib_MakeDestroyable(g, 1);
@@ -178,15 +178,15 @@ void VR_SKL_End ()
 {
 	QCPP_ENTERF(4245, 2);
 	// localcmd("-grabmain\n");
-	QBUILTIN(qb::localcmd, QSTR(59179, "-grabmain\n"));
+	QBUILTIN(qb::localcmd, QSTR(59186, "-grabmain\n"));
 	// VR_SKL_Gone(vr_skl_g1);
 	qc::VR_SKL_Gone(G->vr_skl_g1);
 	// VR_SKL_Gone(vr_skl_g2);
 	qc::VR_SKL_Gone(G->vr_skl_g2);
 	// VRSetHandEmpty(VR_Player(), cVR_MainHand);
-	F(OFS_PARM0) = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	F(OFS_PARM0) = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(303122, 2, qct::VRSetHandEmpty);
+	QCPP_CALL(303131, 2, qct::VRSetHandEmpty);
 	// vr_et_on = 0;
 	G->vr_et_on = 0.0f;
 	// if(vr_skl_save)
@@ -195,7 +195,7 @@ void VR_SKL_End ()
 		// vr_skl_save = 0;
 		G->vr_skl_save = 0.0f;
 		// bprint("skewerlist: ready\n");
-		QBUILTIN(qb::bprint, QSTR(59747, "skewerlist: ready\n"));
+		QBUILTIN(qb::bprint, QSTR(59754, "skewerlist: ready\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -209,7 +209,7 @@ void VR_SKL_End ()
 void VR_SKL_Step ()
 {
 	QCPP_ENTERF(4246, 5);
-	float t10 = F(85083); // (read before written on a path: the VM's slot)
+	float t10 = F(85100); // (read before written on a path: the VM's slot)
 	float t, s, k, k2, t0, t1, t4;
 	int p, none, hit, hit2, filler, e, hit3, again, e2, hit4, rest, ternary, hit5;
 	// entity p = self;
@@ -224,9 +224,9 @@ void VR_SKL_Step ()
 		// setorigin(p, vr_eh_home);
 		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 303140, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(p, fld::velocity, 303149, glm::vec3(0.0f, 0.0f, 0.0f));
 		// localcmd("+grabmain\n");
-		QBUILTIN(qb::localcmd, QSTR(59138, "+grabmain\n"));
+		QBUILTIN(qb::localcmd, QSTR(59145, "+grabmain\n"));
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// };
@@ -260,7 +260,7 @@ void VR_SKL_Step ()
 			t0 = (none == G->world) && (G->vr_skewer_walked == 0.0f);
 			t0 = t0 && (G->vr_skewer_head == G->world);
 			// sprintf("none skewered: a shot's walk visits nothing (%g visited)", vr_skewer_walked));
-			QBUILTIN(qb::sprintf, QSTR(59748, "none skewered: a shot's walk visits nothing (%g visited)"), G->vr_skewer_walked);
+			QBUILTIN(qb::sprintf, QSTR(59755, "none skewered: a shot's walk visits nothing (%g visited)"), G->vr_skewer_walked);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		}
 		// vr_skl_g1 = VR_SKL_Stab(p);
@@ -290,7 +290,7 @@ void VR_SKL_Step ()
 		{
 			t1 = E(G->vr_skl_g2)->vr_skewer_p == p;
 		}
-		qc::VR_Test_Check(float(t0 && t1), QSTR(59749, "two gibs on the blade"));
+		qc::VR_Test_Check(float(t0 && t1), QSTR(59756, "two gibs on the blade"));
 		// if(vr_skl_save)
 		if (G->vr_skl_save != 0.0f)
 		{
@@ -310,7 +310,7 @@ void VR_SKL_Step ()
 		// VR_Test_Check(hit == vr_skl_g1 && vr_skewer_rebuilds == vr_skl_reb,
 		t0 = (hit == G->vr_skl_g1) && (G->vr_skewer_rebuilds == G->vr_skl_reb);
 		// vr_skewer_rebuilds - vr_skl_reb));
-		QBUILTIN(qb::sprintf, QSTR(59750, "the head removed by the toolgun: a shot across the other hit..."), QF(E(hit)->classname), G->vr_skewer_rebuilds - G->vr_skl_reb);
+		QBUILTIN(qb::sprintf, QSTR(59757, "the head removed by the toolgun: a shot across the other hit..."), QF(E(hit)->classname), G->vr_skewer_rebuilds - G->vr_skl_reb);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_SKL_Gone(vr_skl_g1);
 		qc::VR_SKL_Gone(G->vr_skl_g1);
@@ -342,7 +342,7 @@ void VR_SKL_Step ()
 		hit2 = qc::VR_SKL_Shot(p, G->vr_skl_g1);
 		// VR_Test_Check(hit2 == vr_skl_g1, sprintf("one burst: a shot across the other hits it (%s)", hit2.classname));
 		t0 = hit2 == G->vr_skl_g1;
-		QBUILTIN(qb::sprintf, QSTR(59751, "one burst: a shot across the other hits it (%s)"), QF(E(hit2)->classname));
+		QBUILTIN(qb::sprintf, QSTR(59758, "one burst: a shot across the other hits it (%s)"), QF(E(hit2)->classname));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_SKL_Gone(vr_skl_g1);
 		qc::VR_SKL_Gone(G->vr_skl_g1);
@@ -392,7 +392,7 @@ void VR_SKL_Step ()
 			// entity e = spawn();
 			e = QBUILTINI(qb::spawn);
 			// e.classname = "vr_skl_filler";
-			QSETI(e, fld::classname, 303320, QSTR(59752, "vr_skl_filler"));
+			QSETI(e, fld::classname, 303329, QSTR(59759, "vr_skl_filler"));
 			// if(e == vr_skl_old) { filler = e; } else { e.think = SUB_Remove; e.nextthink = time + 0.1; }
 			if (e == G->vr_skl_old)
 			{
@@ -400,14 +400,14 @@ void VR_SKL_Step ()
 			}
 			else
 			{
-				QSETI(e, fld::think, 303326, G->SUB_Remove);
-				QSETF(e, fld::nextthink, 303329, G->time + 0.100000001f);
+				QSETI(e, fld::think, 303335, G->SUB_Remove);
+				QSETF(e, fld::nextthink, 303338, G->time + 0.100000001f);
 				// }
 			}
 			k = k + 1.0f;
 		}
 		// VR_Test_Check(filler != world, "the removed gib's edict used again");
-		qc::VR_Test_Check(float(filler != G->world), QSTR(59753, "the removed gib's edict used again"));
+		qc::VR_Test_Check(float(filler != G->world), QSTR(59760, "the removed gib's edict used again"));
 		// vr_skl_reb = vr_skewer_rebuilds;
 		G->vr_skl_reb = G->vr_skewer_rebuilds;
 		// entity hit3 = VR_SKL_Shot(p, vr_skl_g2);
@@ -420,7 +420,7 @@ void VR_SKL_Step ()
 		}
 		t0 = t0 && t1;
 		// vr_skewer_rebuilds - vr_skl_reb, hit3.classname));
-		QBUILTIN(qb::sprintf, QSTR(59754, "its edict reused: the walk made the list again (%g) and a sh..."), G->vr_skewer_rebuilds - G->vr_skl_reb, QF(E(hit3)->classname));
+		QBUILTIN(qb::sprintf, QSTR(59761, "its edict reused: the walk made the list again (%g) and a sh..."), G->vr_skewer_rebuilds - G->vr_skl_reb, QF(E(hit3)->classname));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(filler != world) { remove(filler); }
 		if (filler != G->world)
@@ -480,14 +480,14 @@ void VR_SKL_Step ()
 			}
 			else
 			{
-				QSETI(e2, fld::think, 303403, G->SUB_Remove);
-				QSETF(e2, fld::nextthink, 303406, G->time + 0.100000001f);
+				QSETI(e2, fld::think, 303412, G->SUB_Remove);
+				QSETF(e2, fld::nextthink, 303415, G->time + 0.100000001f);
 				// }
 			}
 			k2 = k2 + 1.0f;
 		}
 		// VR_Test_Check(again != world, "the removed gib's edict used again, for a new gib");
-		qc::VR_Test_Check(float(again != G->world), QSTR(59755, "the removed gib's edict used again, for a new gib"));
+		qc::VR_Test_Check(float(again != G->world), QSTR(59762, "the removed gib's edict used again, for a new gib"));
 		// if(again != world)
 		if (again != G->world)
 		{
@@ -512,7 +512,7 @@ void VR_SKL_Step ()
 		t0 = t0 && (G->vr_skewer_walked == 2.0f);
 		// vr_skewer_rebuilds - vr_skl_reb, vr_skewer_walked));
 		t1 = G->vr_skewer_rebuilds - G->vr_skl_reb;
-		QBUILTIN(qb::sprintf, QSTR(59756, "a loop (the reused edict skewered again): the walk made the ..."), t1, G->vr_skewer_walked);
+		QBUILTIN(qb::sprintf, QSTR(59763, "a loop (the reused edict skewered again): the walk made the ..."), t1, G->vr_skewer_walked);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// entity hit4 = VR_SKL_Shot(p, vr_skl_g2);
 		hit4 = qc::VR_SKL_Shot(p, G->vr_skl_g2);
@@ -522,7 +522,7 @@ void VR_SKL_Step ()
 		{
 			t1 = (hit4 == G->vr_skl_g1) || (hit4 == G->vr_skl_g2);
 		}
-		qc::VR_Test_Check(float(t0 && t1), QSTR(59757, "a shot across them hits one"));
+		qc::VR_Test_Check(float(t0 && t1), QSTR(59764, "a shot across them hits one"));
 		// entity rest = hit4 == vr_skl_g1 ? vr_skl_g2 : vr_skl_g1;
 		if (hit4 == G->vr_skl_g1)
 		{
@@ -538,7 +538,7 @@ void VR_SKL_Step ()
 		// VR_Test_Check(hit5 == rest && vr_skewer_rebuilds == vr_skl_reb + 1,
 		t0 = hit5 == rest && G->vr_skewer_rebuilds == (G->vr_skl_reb + 1.0f);
 		// sprintf("... a second across the other hits it, the list not made again (%g)", vr_skewer_rebuilds - vr_skl_reb));
-		QBUILTIN(qb::sprintf, QSTR(59758, "... a second across the other hits it, the list not made aga..."), G->vr_skewer_rebuilds - G->vr_skl_reb);
+		QBUILTIN(qb::sprintf, QSTR(59765, "... a second across the other hits it, the list not made aga..."), G->vr_skewer_rebuilds - G->vr_skl_reb);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_SKL_Gone(vr_skl_g1);
 		qc::VR_SKL_Gone(G->vr_skl_g1);
@@ -571,7 +571,7 @@ void VR_SKL_Step ()
 		{
 			t1 = E(G->vr_skl_g2)->vr_skewer_p == p;
 		}
-		qc::VR_Test_Check(float(t0 && t1), QSTR(59759, "two gibs on the blade again"));
+		qc::VR_Test_Check(float(t0 && t1), QSTR(59766, "two gibs on the blade again"));
 		// VRSetHandEmpty(p, cVR_MainHand); // (the blade gone: as a disconnect's or a death's, VR_Skewer_Find finds none)
 		qc::VRSetHandEmpty(p, G->TRUE_);
 		// VR_ET_To(16);
@@ -591,12 +591,12 @@ void VR_SKL_Step ()
 		// vr_skewer_head == world, sprintf("the blade gone: both fell off, the walk visits nothing (%g) and the list is empty",
 		t0 = t0 && (G->vr_skewer_head == G->world);
 		// vr_skewer_walked));
-		QBUILTIN(qb::sprintf, QSTR(59760, "the blade gone: both fell off, the walk visits nothing (%g) ..."), G->vr_skewer_walked);
+		QBUILTIN(qb::sprintf, QSTR(59767, "the blade gone: both fell off, the walk visits nothing (%g) ..."), G->vr_skewer_walked);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_skl_g1.nextthink = time + 0.05; // (their own fade: SUB_Remove)
-		QSETF(G->vr_skl_g1, fld::nextthink, 303541, G->time + 0.0500000007f);
+		QSETF(G->vr_skl_g1, fld::nextthink, 303550, G->time + 0.0500000007f);
 		// vr_skl_g2.nextthink = time + 0.05;
-		QSETF(G->vr_skl_g2, fld::nextthink, 303544, G->time + 0.0500000007f);
+		QSETF(G->vr_skl_g2, fld::nextthink, 303553, G->time + 0.0500000007f);
 		// VR_ET_To(17);
 		qc::VR_ET_To(17.0f);
 		// };
@@ -612,7 +612,7 @@ void VR_SKL_Step ()
 		t0 = !E(G->vr_skl_g1)->modelindex && !E(G->vr_skl_g2)->modelindex;
 		t0 = t0 && (G->vr_skewer_walked == 0.0f);
 		// sprintf("removed by their own fade: the walk still visits nothing (%g)", vr_skewer_walked));
-		QBUILTIN(qb::sprintf, QSTR(59761, "removed by their own fade: the walk still visits nothing (%g..."), G->vr_skewer_walked);
+		QBUILTIN(qb::sprintf, QSTR(59768, "removed by their own fade: the walk still visits nothing (%g..."), G->vr_skewer_walked);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_skl_g1 = world;
 		G->vr_skl_g1 = G->world;
@@ -627,7 +627,7 @@ void VR_SKL_Step ()
 	if ((s == 60.0f) && (t > 0.200000003f))
 	{
 		// bprint("skewerlist: ready\n");
-		QBUILTIN(qb::bprint, QSTR(59747, "skewerlist: ready\n"));
+		QBUILTIN(qb::bprint, QSTR(59754, "skewerlist: ready\n"));
 		// vr_et_on = 0; // (the gibs stay on the blade, the hand gripping: saved so)
 		G->vr_et_on = 0.0f;
 		// vr_skl_save = 0;
@@ -637,7 +637,7 @@ void VR_SKL_Step ()
 		// vr_skl_phase = 1;
 		G->vr_skl_phase = 1.0f;
 		// localcmd("save vr_skewerlist_test\nload vr_skewerlist_test\n");
-		QBUILTIN(qb::localcmd, QSTR(59762, "save vr_skewerlist_test\nload vr_skewerlist_test\n"));
+		QBUILTIN(qb::localcmd, QSTR(59769, "save vr_skewerlist_test\nload vr_skewerlist_test\n"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -647,31 +647,31 @@ void VR_SKL_Step ()
 void VR_SKL_AfterLoad ()
 {
 	QCPP_ENTERF(4247, 4);
-	int t1 = I(85045); // (read before written on a path: the VM's slot)
+	int t1 = I(85062); // (read before written on a path: the VM's slot)
 	int p, hit, rest, ternary, hit2, t0;
 	// vr_skl_phase = 0;
 	G->vr_skl_phase = 0.0f;
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(59746, "skewerlist"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(59753, "skewerlist"), G->TRUE_);
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// VR_Test_Check(vr_skl_g1.vr_skewer_p == p && vr_skl_g2.vr_skewer_p == p, "after the load, both gibs on the blade");
 	t0 = QI(E(G->vr_skl_g1)->vr_skewer_p == p);
 	if (t0)
 	{
 		t1 = QI(E(G->vr_skl_g2)->vr_skewer_p == p);
 	}
-	qc::VR_Test_Check(float(QF(t0) && QF(t1)), QSTR(59763, "after the load, both gibs on the blade"));
+	qc::VR_Test_Check(float(QF(t0) && QF(t1)), QSTR(59770, "after the load, both gibs on the blade"));
 	// VR_SKL_Shot(p, world);
 	qc::VR_SKL_Shot(p, G->world);
 	// VR_Test_Check(vr_skewer_walked == 2, sprintf("the list made at the load holds both (%g visited)", vr_skewer_walked));
 	t0 = QI(G->vr_skewer_walked == 2.0f);
-	QBUILTIN(qb::sprintf, QSTR(59764, "the list made at the load holds both (%g visited)"), G->vr_skewer_walked);
+	QBUILTIN(qb::sprintf, QSTR(59771, "the list made at the load holds both (%g visited)"), G->vr_skewer_walked);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// entity hit = VR_SKL_Shot(p, vr_skl_g2);
 	hit = qc::VR_SKL_Shot(p, G->vr_skl_g2);
 	// VR_Test_Check(hit == vr_skl_g1 || hit == vr_skl_g2, "a shot across them hits one");
-	qc::VR_Test_Check(float(float(hit == G->vr_skl_g1) || float(hit == G->vr_skl_g2)), QSTR(59757, "a shot across them hits one"));
+	qc::VR_Test_Check(float(float(hit == G->vr_skl_g1) || float(hit == G->vr_skl_g2)), QSTR(59764, "a shot across them hits one"));
 	// entity rest = hit == vr_skl_g1 ? vr_skl_g2 : vr_skl_g1;
 	if (hit == G->vr_skl_g1)
 	{
@@ -685,9 +685,9 @@ void VR_SKL_AfterLoad ()
 	// entity hit2 = VR_SKL_Shot(p, rest);
 	hit2 = qc::VR_SKL_Shot(p, rest);
 	// VR_Test_Check(hit2 == rest, "a second across the other hits it");
-	qc::VR_Test_Check(float(hit2 == rest), QSTR(59765, "a second across the other hits it"));
+	qc::VR_Test_Check(float(hit2 == rest), QSTR(59772, "a second across the other hits it"));
 	// localcmd("-grabmain\n");
-	QBUILTIN(qb::localcmd, QSTR(59179, "-grabmain\n"));
+	QBUILTIN(qb::localcmd, QSTR(59186, "-grabmain\n"));
 	// VR_SKL_Gone(vr_skl_g1);
 	qc::VR_SKL_Gone(G->vr_skl_g1);
 	// VR_SKL_Gone(vr_skl_g2);

@@ -87,19 +87,19 @@ void ad_precache_stonegibs ()
 	G->ad_gibstone = G->TRUE_;
 	// precache_model (ad_GIB1_STONE);   // New gib - arm/leg
 	I(OFS_PARM0) = G->ad_GIB1_STONE;
-	QCPP_BUILTIN(465459, 1, 19); // precache_model
+	QCPP_BUILTIN(465468, 1, 19); // precache_model
 	// precache_model (ad_GIB2_STONE);   // New gib - body
 	I(OFS_PARM0) = G->ad_GIB2_STONE;
-	QCPP_BUILTIN(465461, 1, 19); // precache_model
+	QCPP_BUILTIN(465470, 1, 19); // precache_model
 	// precache_model (ad_GIB3_STONE);   // New gib - slice
 	I(OFS_PARM0) = G->ad_GIB3_STONE;
-	QCPP_BUILTIN(465463, 1, 19); // precache_model
+	QCPP_BUILTIN(465472, 1, 19); // precache_model
 	// precache_model (ad_GIB4_STONE);   // New gib - small chunk/ball
 	I(OFS_PARM0) = G->ad_GIB4_STONE;
-	QCPP_BUILTIN(465465, 1, 19); // precache_model
+	QCPP_BUILTIN(465474, 1, 19); // precache_model
 	// precache_model (ad_GIB5_STONE);   // New gib - large chunk/ball
 	I(OFS_PARM0) = G->ad_GIB5_STONE;
-	QCPP_BUILTIN(465467, 1, 19); // precache_model
+	QCPP_BUILTIN(465476, 1, 19); // precache_model
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -112,19 +112,19 @@ void ad_precache_poisongibs ()
 	G->ad_gibpoison = G->TRUE_;
 	// precache_model (ad_GIB1_POISON);   // New gib - arm/leg
 	I(OFS_PARM0) = G->ad_GIB1_POISON;
-	QCPP_BUILTIN(465471, 1, 19); // precache_model
+	QCPP_BUILTIN(465480, 1, 19); // precache_model
 	// precache_model (ad_GIB2_POISON);   // New gib - body
 	I(OFS_PARM0) = G->ad_GIB2_POISON;
-	QCPP_BUILTIN(465473, 1, 19); // precache_model
+	QCPP_BUILTIN(465482, 1, 19); // precache_model
 	// precache_model (ad_GIB3_POISON);   // New gib - slice
 	I(OFS_PARM0) = G->ad_GIB3_POISON;
-	QCPP_BUILTIN(465475, 1, 19); // precache_model
+	QCPP_BUILTIN(465484, 1, 19); // precache_model
 	// precache_model (ad_GIB4_POISON);   // New gib - small chunk/ball
 	I(OFS_PARM0) = G->ad_GIB4_POISON;
-	QCPP_BUILTIN(465477, 1, 19); // precache_model
+	QCPP_BUILTIN(465486, 1, 19); // precache_model
 	// precache_model (ad_GIB5_POISON);   // New gib - large chunk/ball
 	I(OFS_PARM0) = G->ad_GIB5_POISON;
-	QCPP_BUILTIN(465479, 1, 19); // precache_model
+	QCPP_BUILTIN(465488, 1, 19); // precache_model
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -137,19 +137,19 @@ void ad_precache_bloodgibs ()
 	G->ad_gibblood = G->TRUE_;
 	// precache_model (ad_GIB1_BLOOD);   // New gib - arm/leg
 	I(OFS_PARM0) = G->ad_GIB1_BLOOD;
-	QCPP_BUILTIN(465483, 1, 19); // precache_model
+	QCPP_BUILTIN(465492, 1, 19); // precache_model
 	// precache_model (ad_GIB2_BLOOD);   // New gib - body
 	I(OFS_PARM0) = G->ad_GIB2_BLOOD;
-	QCPP_BUILTIN(465485, 1, 19); // precache_model
+	QCPP_BUILTIN(465494, 1, 19); // precache_model
 	// precache_model (ad_GIB3_BLOOD);   // New gib - slice
 	I(OFS_PARM0) = G->ad_GIB3_BLOOD;
-	QCPP_BUILTIN(465487, 1, 19); // precache_model
+	QCPP_BUILTIN(465496, 1, 19); // precache_model
 	// precache_model (ad_GIB4_BLOOD);   // New gib - small chunk/ball
 	I(OFS_PARM0) = G->ad_GIB4_BLOOD;
-	QCPP_BUILTIN(465489, 1, 19); // precache_model
+	QCPP_BUILTIN(465498, 1, 19); // precache_model
 	// precache_model (ad_GIB5_BLOOD);   // New gib - large chunk/ball
 	I(OFS_PARM0) = G->ad_GIB5_BLOOD;
-	QCPP_BUILTIN(465491, 1, 19); // precache_model
+	QCPP_BUILTIN(465500, 1, 19); // precache_model
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -205,7 +205,7 @@ void ad_DPP_blood_trail (int ad_gibent)
 	if ((float)((int)E(ad_gibent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// dprint("\b[GIB]\b Cannot add particle trail to player!\n");
-		QBUILTIN(qb::dprint, QSTR(67568, "..... Cannot add particle trail to player!\n"));
+		QBUILTIN(qb::dprint, QSTR(67575, "..... Cannot add particle trail to player!\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -214,7 +214,7 @@ void ad_DPP_blood_trail (int ad_gibent)
 	{
 		// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRSBLOOD);
 		QBUILTIN(qb::particleeffectnum, G->ad_DPP_TRSBLOOD);
-		QSETF(ad_gibent, fld::ad_traileffectnum, 465527, F(OFS_RETURN));
+		QSETF(ad_gibent, fld::ad_traileffectnum, 465536, F(OFS_RETURN));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -241,13 +241,13 @@ void ad_DPP_blood_trail (int ad_gibent)
 	{
 		// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRPBLOOD);
 		QBUILTIN(qb::particleeffectnum, G->ad_DPP_TRPBLOOD);
-		QSETF(ad_gibent, fld::ad_traileffectnum, 465547, F(OFS_RETURN));
+		QSETF(ad_gibent, fld::ad_traileffectnum, 465556, F(OFS_RETURN));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRBLOOD);
 	QBUILTIN(qb::particleeffectnum, G->ad_DPP_TRBLOOD);
-	QSETF(ad_gibent, fld::ad_traileffectnum, 465552, F(OFS_RETURN));
+	QSETF(ad_gibent, fld::ad_traileffectnum, 465561, F(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -333,7 +333,7 @@ glm::vec3 ad_DirectionForDamage (float ad_gibforce)
 		if (ad_gftype == G->CONTENT_LAVA_)
 		{
 			// if (self.target != "") ad_TargetMovedir(self, ad_FALSE);
-			if (QI(QCPP_SNE(E(G->self)->target, QSTR(53418, ""))))
+			if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 			{
 				qc::ad_TargetMovedir(G->self, G->cVR_OffHand);
 			}
@@ -382,13 +382,13 @@ void ad_RemoveGib ()
 {
 	QCPP_ENTERF(10084, 11);
 	// self.waitmin = ad_LARGE_TIMER;
-	QSETF(G->self, fld::waitmin, 465672, G->ad_LARGE_TIMER);
+	QSETF(G->self, fld::waitmin, 465681, G->ad_LARGE_TIMER);
 	// self.think = ad_model_fade;
-	QSETI(G->self, fld::think, 465674, G->ad_model_fade);
+	QSETI(G->self, fld::think, 465683, G->ad_model_fade);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 465677, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 465686, G->time + 0.100000001f);
 	// self.ltime = self.nextthink;
-	QSETF(G->self, fld::ltime, 465680, E(G->self)->nextthink);
+	QSETF(G->self, fld::ltime, 465689, E(G->self)->nextthink);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -397,7 +397,7 @@ void ad_RemoveGib ()
 void ad_CheckFloorGib ()
 {
 	QCPP_ENTERF(10085, 3);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
 	// if (self.ad_pain_finished > time) {
@@ -434,7 +434,7 @@ void ad_CheckFloorGib ()
 			if (E(G->self)->ad_walkframe > E(G->self)->ad_gibAnimfinal)
 			{
 				// self.ad_gibAnimfinal = 0;
-				QSETF(G->self, fld::ad_gibAnimfinal, 465724, 0.0f);
+				QSETF(G->self, fld::ad_gibAnimfinal, 465733, 0.0f);
 				// ad_RemoveGib();
 				qc::ad_RemoveGib();
 				// return;
@@ -442,14 +442,14 @@ void ad_CheckFloorGib ()
 			}
 			// self.frame = self.ad_gibAnimstart + self.ad_walkframe;
 			t0 = E(G->self)->ad_gibAnimstart + E(G->self)->ad_walkframe;
-			QSETF(G->self, fld::frame, 465731, t0);
+			QSETF(G->self, fld::frame, 465740, t0);
 			// self.ad_walkframe = self.ad_walkframe + 1;
-			QSETF(G->self, fld::ad_walkframe, 465735, E(G->self)->ad_walkframe + 1.0f);
+			QSETF(G->self, fld::ad_walkframe, 465744, E(G->self)->ad_walkframe + 1.0f);
 		}
 		// self.think = ad_CheckFloorGib;
-		QSETI(G->self, fld::think, 465737, G->ad_CheckFloorGib);
+		QSETI(G->self, fld::think, 465746, G->ad_CheckFloorGib);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 465740, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 465749, G->time + 0.100000001f);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -463,7 +463,7 @@ void ad_CheckFloorGib ()
 void ad_TouchGib ()
 {
 	QCPP_ENTERF(10086, 3);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_touchedvoid) return;    // Marked for removal
 	if (E(G->self)->ad_touchedvoid != 0.0f)
@@ -476,7 +476,7 @@ void ad_TouchGib ()
 		// ad_T_Damage (other, self, self, self.ad_gib1dmg, ad_DAMARMOR);
 		qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->ad_gib1dmg, G->TRUE_);
 		// self.ad_gib1dmg = 0;
-		QSETF(G->self, fld::ad_gib1dmg, 465762, 0.0f);
+		QSETF(G->self, fld::ad_gib1dmg, 465771, 0.0f);
 		// ad_SpawnExplosion(self.ad_gib1exp, self.origin, ad_SOUND_REXP3);
 		qc::ad_SpawnExplosion(E(G->self)->ad_gib1exp, E(G->self)->origin, G->ad_SOUND_REXP3);
 		// ad_entity_remove(self, 0.1);
@@ -503,14 +503,14 @@ void ad_TouchGib ()
 	t0 = G->time + 2.0f;
 	t1 = qbi::random() * 2.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::waitmin, 465788, t0);
+	QSETF(G->self, fld::waitmin, 465797, t0);
 	// if (self.ad_pain_finished > time + 0.1) {
 	if (E(G->self)->ad_pain_finished > (G->time + 0.100000001f))
 	{
 		// self.think = ad_CheckFloorGib;
-		QSETI(G->self, fld::think, 465794, G->ad_CheckFloorGib);
+		QSETI(G->self, fld::think, 465803, G->ad_CheckFloorGib);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 465797, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 465806, G->time + 0.100000001f);
 	}
 	// if (other.ad_classgroup == ad_CG_FUNCMOVER) {
 	if (E(G->other)->ad_classgroup == G->VR_BAT_MIN_SPEED_)
@@ -521,49 +521,49 @@ void ad_TouchGib ()
 			QCPP_LEAVE(); return;
 		}
 		// self.ad_waitmin2 = ad_LARGE_TIMER;
-		QSETF(G->self, fld::ad_waitmin2, 465806, G->ad_LARGE_TIMER);
+		QSETF(G->self, fld::ad_waitmin2, 465815, G->ad_LARGE_TIMER);
 	}
 	// if (self.noise == "") {
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
 		// self.volume = ad_ATTN_GIB;
-		QSETF(G->self, fld::volume, 465811, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::volume, 465820, G->VR_ATT_DAGGER_);
 		// self.noise = ad_SOUND_EMPTY;
-		QSETI(G->self, fld::noise, 465813, G->ad_SOUND_EMPTY);
+		QSETI(G->self, fld::noise, 465822, G->ad_SOUND_EMPTY);
 		// if (self.weapon > 0) {
 		if (E(G->self)->weapon > 0.0f)
 		{
 			// self.volume = ad_ATTN_NORM;
-			QSETF(G->self, fld::volume, 465818, G->TRUE_);
+			QSETF(G->self, fld::volume, 465827, G->TRUE_);
 			// if (self.weapon == ad_GIB_IMPACT_HEAVY) self.noise = ad_GIB_SOUND_HEAVY;
 			if (E(G->self)->weapon == G->TRUE_)
 			{
-				QSETI(G->self, fld::noise, 465823, G->ad_GIB_SOUND_HEAVY);
+				QSETI(G->self, fld::noise, 465832, G->ad_GIB_SOUND_HEAVY);
 				// else if (self.weapon == ad_GIB_IMPACT_METALA) self.noise = ad_GIB_SOUND_METALA;
 			}
 			else if (E(G->self)->weapon == G->IID_ANTIGRAV_)
 			{
-				QSETI(G->self, fld::noise, 465829, G->ad_GIB_SOUND_METALA);
+				QSETI(G->self, fld::noise, 465838, G->ad_GIB_SOUND_METALA);
 				// else if (self.weapon == ad_GIB_IMPACT_METALB) self.noise = ad_GIB_SOUND_METALB;
 			}
 			else if (E(G->self)->weapon == G->IID_EARTHQUAKE_)
 			{
-				QSETI(G->self, fld::noise, 465835, G->ad_GIB_SOUND_METALB);
+				QSETI(G->self, fld::noise, 465844, G->ad_GIB_SOUND_METALB);
 				// else if (self.weapon == ad_GIB_IMPACT_CHAIN) self.noise = ad_GIB_SOUND_CHAIN;
 			}
 			else if (E(G->self)->weapon == G->IID_V_SPHERE_)
 			{
-				QSETI(G->self, fld::noise, 465841, G->ad_GIB_SOUND_CHAIN);
+				QSETI(G->self, fld::noise, 465850, G->ad_GIB_SOUND_CHAIN);
 				// else if (self.weapon == ad_GIB_IMPACT_WOOD) self.noise = ad_GIB_SOUND_WOOD;
 			}
 			else if (E(G->self)->weapon == G->VR_MELEE_JUMP_)
 			{
-				QSETI(G->self, fld::noise, 465847, G->ad_GIB_SOUND_WOOD);
+				QSETI(G->self, fld::noise, 465856, G->ad_GIB_SOUND_WOOD);
 				// else if (self.weapon == ad_GIB_IMPACT_ACID) self.noise = ad_GIB_SOUND_ACID;
 			}
 			else if (E(G->self)->weapon == G->AID_LAVA_NAILS_)
 			{
-				QSETI(G->self, fld::noise, 465853, G->ad_GIB_SOUND_ACID);
+				QSETI(G->self, fld::noise, 465862, G->ad_GIB_SOUND_ACID);
 			}
 			// else {
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE) {
@@ -572,21 +572,21 @@ void ad_TouchGib ()
 		{
 			// self.lip = random() * 3;
 			t0 = qbi::random() * 3.0f;
-			QSETF(G->self, fld::lip, 465861, t0);
+			QSETF(G->self, fld::lip, 465870, t0);
 			// if (self.lip < 1) self.noise = ad_GIBHIT1_STONESOUND;
 			if (E(G->self)->lip < 1.0f)
 			{
-				QSETI(G->self, fld::noise, 465866, G->ad_GIBHIT1_STONESOUND);
+				QSETI(G->self, fld::noise, 465875, G->ad_GIBHIT1_STONESOUND);
 				// else if (self.lip < 2) self.noise = ad_GIBHIT3_STONESOUND;
 			}
 			else if (E(G->self)->lip < 2.0f)
 			{
-				QSETI(G->self, fld::noise, 465872, G->ad_GIBHIT3_STONESOUND);
+				QSETI(G->self, fld::noise, 465881, G->ad_GIBHIT3_STONESOUND);
 				// else self.noise = ad_GIBHIT5_STONESOUND;
 			}
 			else
 			{
-				QSETI(G->self, fld::noise, 465875, G->ad_GIBHIT5_STONESOUND);
+				QSETI(G->self, fld::noise, 465884, G->ad_GIBHIT5_STONESOUND);
 				// else if (self.ad_gibtype == ad_GIBTYPE_METAL) {
 			}
 		}
@@ -594,58 +594,58 @@ void ad_TouchGib ()
 		{
 			// self.lip = random() * 3;
 			t0 = qbi::random() * 3.0f;
-			QSETF(G->self, fld::lip, 465883, t0);
+			QSETF(G->self, fld::lip, 465892, t0);
 			// if (self.lip < 1) self.noise = ad_GIBHIT1_METALSOUND;
 			if (E(G->self)->lip < 1.0f)
 			{
-				QSETI(G->self, fld::noise, 465888, G->ad_GIBHIT1_METALSOUND);
+				QSETI(G->self, fld::noise, 465897, G->ad_GIBHIT1_METALSOUND);
 				// else if (self.lip < 2) self.noise = ad_GIBHIT3_METALSOUND;
 			}
 			else if (E(G->self)->lip < 2.0f)
 			{
-				QSETI(G->self, fld::noise, 465894, G->ad_GIBHIT3_METALSOUND);
+				QSETI(G->self, fld::noise, 465903, G->ad_GIBHIT3_METALSOUND);
 				// else self.noise = ad_GIBHIT5_METALSOUND;
 			}
 			else
 			{
-				QSETI(G->self, fld::noise, 465897, G->ad_GIBHIT5_METALSOUND);
+				QSETI(G->self, fld::noise, 465906, G->ad_GIBHIT5_METALSOUND);
 				// else if (self.noise != "") {
 			}
 		}
-		else if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53418, ""))))
+		else if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 		{
 			// self.lip = random() * 5;
 			t0 = qbi::random() * 5.0f;
-			QSETF(G->self, fld::lip, 465905, t0);
+			QSETF(G->self, fld::lip, 465914, t0);
 			// if (self.lip < 1) self.noise = ad_GIBHIT1_SOUND;
 			if (E(G->self)->lip < 1.0f)
 			{
-				QSETI(G->self, fld::noise, 465910, G->ad_GIBHIT1_SOUND);
+				QSETI(G->self, fld::noise, 465919, G->ad_GIBHIT1_SOUND);
 				// else if (self.lip < 2) self.noise = ad_GIBHIT2_SOUND;
 			}
 			else if (E(G->self)->lip < 2.0f)
 			{
-				QSETI(G->self, fld::noise, 465916, G->ad_GIBHIT2_SOUND);
+				QSETI(G->self, fld::noise, 465925, G->ad_GIBHIT2_SOUND);
 				// else if (self.lip < 3) self.noise = ad_GIBHIT3_SOUND;
 			}
 			else if (E(G->self)->lip < 3.0f)
 			{
-				QSETI(G->self, fld::noise, 465922, G->ad_GIBHIT3_SOUND);
+				QSETI(G->self, fld::noise, 465931, G->ad_GIBHIT3_SOUND);
 				// else if (self.lip < 4) self.noise = ad_GIBHIT4_SOUND;
 			}
 			else if (E(G->self)->lip < 4.0f)
 			{
-				QSETI(G->self, fld::noise, 465928, G->ad_GIBHIT4_SOUND);
+				QSETI(G->self, fld::noise, 465937, G->ad_GIBHIT4_SOUND);
 				// else self.noise = ad_GIBHIT5_SOUND;
 			}
 			else
 			{
-				QSETI(G->self, fld::noise, 465931, G->ad_GIBHIT5_SOUND);
+				QSETI(G->self, fld::noise, 465940, G->ad_GIBHIT5_SOUND);
 				// if (self.noise != "") sound(self, ad_CHAN_VOICE, self.noise, 1, self.volume);
 			}
 		}
 	}
-	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 	{
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), 1.0f, E(G->self)->volume);
 	}
@@ -668,30 +668,30 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		// ad_gibitem = spawn();
 		G->ad_gibitem = QBUILTINI(qb::spawn);
 		// ad_gibitem.owner = self;
-		QSETI(G->ad_gibitem, fld::owner, 465947, G->self);
+		QSETI(G->ad_gibitem, fld::owner, 465956, G->self);
 		// ad_gibitem.classname = "item_gib";
-		QSETI(G->ad_gibitem, fld::classname, 465949, QSTR(67569, "item_gib"));
+		QSETI(G->ad_gibitem, fld::classname, 465958, QSTR(67576, "item_gib"));
 		// ad_gibitem.ad_classtype = ad_CT_TEMPGIB;
-		QSETF(G->ad_gibitem, fld::ad_classtype, 465951, G->VR_SHOVE_FRICTION_);
+		QSETF(G->ad_gibitem, fld::ad_classtype, 465960, G->VR_SHOVE_FRICTION_);
 		// ad_gibitem.ad_classgroup = ad_CG_TEMPENT;
-		QSETF(G->ad_gibitem, fld::ad_classgroup, 465953, G->ad_CG_TEMPENT);
+		QSETF(G->ad_gibitem, fld::ad_classgroup, 465962, G->ad_CG_TEMPENT);
 		// ad_gibitem.frame = ad_gibitem.skin = 0;
-		QSETF(G->ad_gibitem, fld::skin, 465955, 0.0f);
-		QSETF(G->ad_gibitem, fld::frame, 465957, 0.0f);
+		QSETF(G->ad_gibitem, fld::skin, 465964, 0.0f);
+		QSETF(G->ad_gibitem, fld::frame, 465966, 0.0f);
 		// if (self.ad_gib1dmg > 0) ad_gibitem.ad_gib1dmg = self.ad_gib1dmg;
 		if (E(G->self)->ad_gib1dmg > 0.0f)
 		{
-			QSETF(G->ad_gibitem, fld::ad_gib1dmg, 465963, E(G->self)->ad_gib1dmg);
+			QSETF(G->ad_gibitem, fld::ad_gib1dmg, 465972, E(G->self)->ad_gib1dmg);
 		}
 		// if (self.ad_gib1exp > 0) ad_gibitem.ad_gib1exp = self.ad_gib1exp;
 		if (E(G->self)->ad_gib1exp > 0.0f)
 		{
-			QSETF(G->ad_gibitem, fld::ad_gib1exp, 465969, E(G->self)->ad_gib1exp);
+			QSETF(G->ad_gibitem, fld::ad_gib1exp, 465978, E(G->self)->ad_gib1exp);
 		}
 		// if (self.ad_gibtype) ad_gibitem.ad_gibtype = self.ad_gibtype;
 		if (E(G->self)->ad_gibtype != 0.0f)
 		{
-			QSETF(G->ad_gibitem, fld::ad_gibtype, 465975, E(G->self)->ad_gibtype);
+			QSETF(G->ad_gibitem, fld::ad_gibtype, 465984, E(G->self)->ad_gibtype);
 		}
 		// if (ad_ext_dppart) ad_DPP_blood_trail(ad_gibitem);
 		if (G->ad_ext_dppart != 0.0f)
@@ -705,17 +705,17 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB1_STONE;
 			if ((E(G->self)->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 465987, G->ad_GIB1_STONE);
+				QSETI(G->ad_gibitem, fld::mdl, 465996, G->ad_GIB1_STONE);
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB1_POISON;
 			}
 			else if ((E(G->self)->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 465994, G->ad_GIB1_POISON);
+				QSETI(G->ad_gibitem, fld::mdl, 466003, G->ad_GIB1_POISON);
 				// else ad_gibitem.mdl = ad_GIB1_BLOOD;
 			}
 			else
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 465997, G->ad_GIB1_BLOOD);
+				QSETI(G->ad_gibitem, fld::mdl, 466006, G->ad_GIB1_BLOOD);
 				// else if (ad_gib_no == 2) {
 			}
 			break;
@@ -723,17 +723,17 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB2_STONE;
 			if ((E(G->self)->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466006, G->ad_GIB2_STONE);
+				QSETI(G->ad_gibitem, fld::mdl, 466015, G->ad_GIB2_STONE);
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB2_POISON;
 			}
 			else if ((E(G->self)->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466013, G->ad_GIB2_POISON);
+				QSETI(G->ad_gibitem, fld::mdl, 466022, G->ad_GIB2_POISON);
 				// else ad_gibitem.mdl = ad_GIB2_BLOOD;
 			}
 			else
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466016, G->ad_GIB2_BLOOD);
+				QSETI(G->ad_gibitem, fld::mdl, 466025, G->ad_GIB2_BLOOD);
 				// else if (ad_gib_no == 3) {
 			}
 			break;
@@ -741,17 +741,17 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB3_STONE;
 			if ((E(G->self)->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466025, G->ad_GIB3_STONE);
+				QSETI(G->ad_gibitem, fld::mdl, 466034, G->ad_GIB3_STONE);
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB3_POISON;
 			}
 			else if ((E(G->self)->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466032, G->ad_GIB3_POISON);
+				QSETI(G->ad_gibitem, fld::mdl, 466041, G->ad_GIB3_POISON);
 				// else ad_gibitem.mdl = ad_GIB3_BLOOD;
 			}
 			else
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466035, G->ad_GIB3_BLOOD);
+				QSETI(G->ad_gibitem, fld::mdl, 466044, G->ad_GIB3_BLOOD);
 				// else if (ad_gib_no == 4) {
 			}
 			break;
@@ -759,17 +759,17 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB4_STONE;
 			if ((E(G->self)->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466044, G->ad_GIB4_STONE);
+				QSETI(G->ad_gibitem, fld::mdl, 466053, G->ad_GIB4_STONE);
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB4_POISON;
 			}
 			else if ((E(G->self)->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466051, G->ad_GIB4_POISON);
+				QSETI(G->ad_gibitem, fld::mdl, 466060, G->ad_GIB4_POISON);
 				// else ad_gibitem.mdl = ad_GIB4_BLOOD;
 			}
 			else
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466054, G->ad_GIB4_BLOOD);
+				QSETI(G->ad_gibitem, fld::mdl, 466063, G->ad_GIB4_BLOOD);
 				// else if (ad_gib_no == 5) {
 			}
 			break;
@@ -777,144 +777,144 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB5_STONE;
 			if ((E(G->self)->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466063, G->ad_GIB5_STONE);
+				QSETI(G->ad_gibitem, fld::mdl, 466072, G->ad_GIB5_STONE);
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB5_POISON;
 			}
 			else if ((E(G->self)->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466070, G->ad_GIB5_POISON);
+				QSETI(G->ad_gibitem, fld::mdl, 466079, G->ad_GIB5_POISON);
 				// else ad_gibitem.mdl = ad_GIB5_BLOOD;
 			}
 			else
 			{
-				QSETI(G->ad_gibitem, fld::mdl, 466073, G->ad_GIB5_BLOOD);
+				QSETI(G->ad_gibitem, fld::mdl, 466082, G->ad_GIB5_BLOOD);
 				// else if (ad_gib_no == 11) {
 			}
 			break;
 		case 11:
 			// ad_gibitem.mdl = self.ad_gib1mdl;
-			QSETI(G->ad_gibitem, fld::mdl, 466079, E(G->self)->ad_gib1mdl);
+			QSETI(G->ad_gibitem, fld::mdl, 466088, E(G->self)->ad_gib1mdl);
 			// if (self.ad_gib1sound == ad_GIB_IMPACT_CUSTOM) ad_gibitem.noise = self.ad_gib1soundx;
 			if (E(G->self)->ad_gib1sound == G->MG3_BASE_HEALTH_)
 			{
-				QSETI(G->ad_gibitem, fld::noise, 466085, E(G->self)->ad_gib1soundx);
+				QSETI(G->ad_gibitem, fld::noise, 466094, E(G->self)->ad_gib1soundx);
 				// else ad_gibitem.weapon = self.ad_gib1sound;
 			}
 			else
 			{
-				QSETF(G->ad_gibitem, fld::weapon, 466089, E(G->self)->ad_gib1sound);
+				QSETF(G->ad_gibitem, fld::weapon, 466098, E(G->self)->ad_gib1sound);
 				// if (self.ad_gib1skin > 0) ad_gibitem.skin = self.ad_gib1skin;
 			}
 			if (E(G->self)->ad_gib1skin > 0.0f)
 			{
-				QSETF(G->ad_gibitem, fld::skin, 466095, E(G->self)->ad_gib1skin);
+				QSETF(G->ad_gibitem, fld::skin, 466104, E(G->self)->ad_gib1skin);
 			}
 			// if (self.ad_gib1frame > 0) ad_gibitem.frame = rint(random()*self.ad_gib1frame);
 			if (E(G->self)->ad_gib1frame > 0.0f)
 			{
 				F(OFS_RETURN) = qbi::random();
 				F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * E(G->self)->ad_gib1frame);
-				QSETF(G->ad_gibitem, fld::frame, 466104, F(OFS_RETURN));
+				QSETF(G->ad_gibitem, fld::frame, 466113, F(OFS_RETURN));
 			}
 			// if (!(ad_CheckZeroVector(self.ad_gib1origin))) ad_gibitem.oldorigin = self.ad_gib1origin;
 			t0 = qc::ad_CheckZeroVector(E(G->self)->ad_gib1origin);
 			if (!QI(t0))
 			{
-				QSETV3(G->ad_gibitem, fld::oldorigin, 466111, E(G->self)->ad_gib1origin);
+				QSETV3(G->ad_gibitem, fld::oldorigin, 466120, E(G->self)->ad_gib1origin);
 			}
 			// else if (ad_gib_no == 12) {
 			break;
 		case 12:
 			// ad_gibitem.mdl = self.ad_gib2mdl;
-			QSETI(G->ad_gibitem, fld::mdl, 466117, E(G->self)->ad_gib2mdl);
+			QSETI(G->ad_gibitem, fld::mdl, 466126, E(G->self)->ad_gib2mdl);
 			// if (self.ad_gib2sound == ad_GIB_IMPACT_CUSTOM) ad_gibitem.noise = self.ad_gib2soundx;
 			if (E(G->self)->ad_gib2sound == G->MG3_BASE_HEALTH_)
 			{
-				QSETI(G->ad_gibitem, fld::noise, 466123, E(G->self)->ad_gib2soundx);
+				QSETI(G->ad_gibitem, fld::noise, 466132, E(G->self)->ad_gib2soundx);
 				// else ad_gibitem.weapon = self.ad_gib2sound;
 			}
 			else
 			{
-				QSETF(G->ad_gibitem, fld::weapon, 466127, E(G->self)->ad_gib2sound);
+				QSETF(G->ad_gibitem, fld::weapon, 466136, E(G->self)->ad_gib2sound);
 				// if (self.ad_gib2skin > 0) ad_gibitem.skin = self.ad_gib2skin;
 			}
 			if (E(G->self)->ad_gib2skin > 0.0f)
 			{
-				QSETF(G->ad_gibitem, fld::skin, 466133, E(G->self)->ad_gib2skin);
+				QSETF(G->ad_gibitem, fld::skin, 466142, E(G->self)->ad_gib2skin);
 			}
 			// if (self.ad_gib2frame > 0) ad_gibitem.frame = rint(random()*self.ad_gib2frame);
 			if (E(G->self)->ad_gib2frame > 0.0f)
 			{
 				F(OFS_RETURN) = qbi::random();
 				F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * E(G->self)->ad_gib2frame);
-				QSETF(G->ad_gibitem, fld::frame, 466142, F(OFS_RETURN));
+				QSETF(G->ad_gibitem, fld::frame, 466151, F(OFS_RETURN));
 			}
 			// if (!(ad_CheckZeroVector(self.ad_gib2origin))) ad_gibitem.oldorigin = self.ad_gib2origin;
 			t0 = qc::ad_CheckZeroVector(E(G->self)->ad_gib2origin);
 			if (!QI(t0))
 			{
-				QSETV3(G->ad_gibitem, fld::oldorigin, 466149, E(G->self)->ad_gib2origin);
+				QSETV3(G->ad_gibitem, fld::oldorigin, 466158, E(G->self)->ad_gib2origin);
 			}
 			// else if (ad_gib_no == 13) {
 			break;
 		case 13:
 			// ad_gibitem.mdl = self.ad_gib3mdl;
-			QSETI(G->ad_gibitem, fld::mdl, 466155, E(G->self)->ad_gib3mdl);
+			QSETI(G->ad_gibitem, fld::mdl, 466164, E(G->self)->ad_gib3mdl);
 			// if (self.ad_gib3sound == ad_GIB_IMPACT_CUSTOM) ad_gibitem.noise = self.ad_gib3soundx;
 			if (E(G->self)->ad_gib3sound == G->MG3_BASE_HEALTH_)
 			{
-				QSETI(G->ad_gibitem, fld::noise, 466161, E(G->self)->ad_gib3soundx);
+				QSETI(G->ad_gibitem, fld::noise, 466170, E(G->self)->ad_gib3soundx);
 				// else ad_gibitem.weapon = self.ad_gib3sound;
 			}
 			else
 			{
-				QSETF(G->ad_gibitem, fld::weapon, 466165, E(G->self)->ad_gib3sound);
+				QSETF(G->ad_gibitem, fld::weapon, 466174, E(G->self)->ad_gib3sound);
 				// if (self.ad_gib3skin > 0) ad_gibitem.skin = self.ad_gib3skin;
 			}
 			if (E(G->self)->ad_gib3skin > 0.0f)
 			{
-				QSETF(G->ad_gibitem, fld::skin, 466171, E(G->self)->ad_gib3skin);
+				QSETF(G->ad_gibitem, fld::skin, 466180, E(G->self)->ad_gib3skin);
 			}
 			// if (self.ad_gib3frame > 0) ad_gibitem.frame = rint(random()*self.ad_gib3frame);
 			if (E(G->self)->ad_gib3frame > 0.0f)
 			{
 				F(OFS_RETURN) = qbi::random();
 				F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * E(G->self)->ad_gib3frame);
-				QSETF(G->ad_gibitem, fld::frame, 466180, F(OFS_RETURN));
+				QSETF(G->ad_gibitem, fld::frame, 466189, F(OFS_RETURN));
 			}
 			// if (!(ad_CheckZeroVector(self.ad_gib3origin))) ad_gibitem.oldorigin = self.ad_gib3origin;
 			t0 = qc::ad_CheckZeroVector(E(G->self)->ad_gib3origin);
 			if (!QI(t0))
 			{
-				QSETV3(G->ad_gibitem, fld::oldorigin, 466187, E(G->self)->ad_gib3origin);
+				QSETV3(G->ad_gibitem, fld::oldorigin, 466196, E(G->self)->ad_gib3origin);
 			}
 			// else if (ad_gib_no == 14) {
 			break;
 		case 14:
 			// ad_gibitem.mdl = self.ad_gib4mdl;
-			QSETI(G->ad_gibitem, fld::mdl, 466193, E(G->self)->ad_gib4mdl);
+			QSETI(G->ad_gibitem, fld::mdl, 466202, E(G->self)->ad_gib4mdl);
 			// if (self.ad_gib4skin > 0) ad_gibitem.skin = self.ad_gib4skin;
 			if (E(G->self)->ad_gib4skin > 0.0f)
 			{
-				QSETF(G->ad_gibitem, fld::skin, 466199, E(G->self)->ad_gib4skin);
+				QSETF(G->ad_gibitem, fld::skin, 466208, E(G->self)->ad_gib4skin);
 			}
 			// else if (ad_gib_no == 15) {
 			break;
 		case 15:
 			// ad_gibitem.mdl = self.ad_gib5mdl;
-			QSETI(G->ad_gibitem, fld::mdl, 466205, E(G->self)->ad_gib5mdl);
+			QSETI(G->ad_gibitem, fld::mdl, 466214, E(G->self)->ad_gib5mdl);
 			// if (self.ad_gib5skin > 0) ad_gibitem.skin = self.ad_gib5skin;
 			if (E(G->self)->ad_gib5skin > 0.0f)
 			{
-				QSETF(G->ad_gibitem, fld::skin, 466211, E(G->self)->ad_gib5skin);
+				QSETF(G->ad_gibitem, fld::skin, 466220, E(G->self)->ad_gib5skin);
 			}
 			// else if (ad_gib_no == 25) {
 			break;
 		case 25:
 			// ad_gibitem.mdl = self.ad_headmdl;
-			QSETI(G->ad_gibitem, fld::mdl, 466217, E(G->self)->ad_headmdl);
+			QSETI(G->ad_gibitem, fld::mdl, 466226, E(G->self)->ad_headmdl);
 			// ad_gibitem.skin = self.skin;
-			QSETF(G->ad_gibitem, fld::skin, 466220, E(G->self)->skin);
+			QSETF(G->ad_gibitem, fld::skin, 466229, E(G->self)->skin);
 			break;
 		}
 		// if (self.ad_gibpartstyle > 0) {
@@ -923,67 +923,67 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibpartbase > 0) ad_gibitem.ad_gibpartbase = self.ad_gibpartbase;
 			if (E(G->self)->ad_gibpartbase > 0.0f)
 			{
-				QSETF(G->ad_gibitem, fld::ad_gibpartbase, 466229, E(G->self)->ad_gibpartbase);
+				QSETF(G->ad_gibitem, fld::ad_gibpartbase, 466238, E(G->self)->ad_gibpartbase);
 				// else ad_gibitem.ad_gibpartbase = 1;
 			}
 			else
 			{
-				QSETF(G->ad_gibitem, fld::ad_gibpartbase, 466232, 1.0f);
+				QSETF(G->ad_gibitem, fld::ad_gibpartbase, 466241, 1.0f);
 				// if (self.ad_gibpartrnd > 0) ad_gibitem.ad_gibpartrnd = self.ad_gibpartrnd;
 			}
 			if (E(G->self)->ad_gibpartrnd > 0.0f)
 			{
-				QSETF(G->ad_gibitem, fld::ad_gibpartrnd, 466238, E(G->self)->ad_gibpartrnd);
+				QSETF(G->ad_gibitem, fld::ad_gibpartrnd, 466247, E(G->self)->ad_gibpartrnd);
 				// else ad_gibitem.ad_gibpartrnd = 1;
 			}
 			else
 			{
-				QSETF(G->ad_gibitem, fld::ad_gibpartrnd, 466241, 1.0f);
+				QSETF(G->ad_gibitem, fld::ad_gibpartrnd, 466250, 1.0f);
 				// if (self.ad_gibpartlife > 0) ad_gibitem.ad_gibpartlife = self.ad_gibpartlife;
 			}
 			if (E(G->self)->ad_gibpartlife > 0.0f)
 			{
-				QSETF(G->ad_gibitem, fld::ad_gibpartlife, 466247, E(G->self)->ad_gibpartlife);
+				QSETF(G->ad_gibitem, fld::ad_gibpartlife, 466256, E(G->self)->ad_gibpartlife);
 				// else ad_gibitem.ad_gibpartlife = 0.5;
 			}
 			else
 			{
-				QSETF(G->ad_gibitem, fld::ad_gibpartlife, 466250, 0.5f);
+				QSETF(G->ad_gibitem, fld::ad_gibpartlife, 466259, 0.5f);
 				// if (self.ad_gibpartchance > 0) ad_gibitem.ad_gibpartchance = self.ad_gibpartchance;
 			}
 			if (E(G->self)->ad_gibpartchance > 0.0f)
 			{
-				QSETF(G->ad_gibitem, fld::ad_gibpartchance, 466256, E(G->self)->ad_gibpartchance);
+				QSETF(G->ad_gibitem, fld::ad_gibpartchance, 466265, E(G->self)->ad_gibpartchance);
 				// else ad_gibitem.ad_gibpartchance = 0.5;
 			}
 			else
 			{
-				QSETF(G->ad_gibitem, fld::ad_gibpartchance, 466259, 0.5f);
+				QSETF(G->ad_gibitem, fld::ad_gibpartchance, 466268, 0.5f);
 				// ad_gibitem.ad_gibpartoffset = self.ad_gibpartoffset;
 			}
-			QSETV3(G->ad_gibitem, fld::ad_gibpartoffset, 466262, E(G->self)->ad_gibpartoffset);
+			QSETV3(G->ad_gibitem, fld::ad_gibpartoffset, 466271, E(G->self)->ad_gibpartoffset);
 			// ad_gibitem.ad_gibpartstyle = self.ad_gibpartstyle;
-			QSETF(G->ad_gibitem, fld::ad_gibpartstyle, 466265, E(G->self)->ad_gibpartstyle);
+			QSETF(G->ad_gibitem, fld::ad_gibpartstyle, 466274, E(G->self)->ad_gibpartstyle);
 		}
 		// if (self.ad_gibAnimfinal > 0) {
 		if (E(G->self)->ad_gibAnimfinal > 0.0f)
 		{
 			// ad_gibitem.ad_walkframe = 0;
-			QSETF(G->ad_gibitem, fld::ad_walkframe, 466270, 0.0f);
+			QSETF(G->ad_gibitem, fld::ad_walkframe, 466279, 0.0f);
 			// ad_gibitem.ad_gibAnimstart = self.ad_gibAnimstart;
-			QSETF(G->ad_gibitem, fld::ad_gibAnimstart, 466273, E(G->self)->ad_gibAnimstart);
+			QSETF(G->ad_gibitem, fld::ad_gibAnimstart, 466282, E(G->self)->ad_gibAnimstart);
 			// ad_gibitem.ad_gibAnimfinal = self.ad_gibAnimfinal;
-			QSETF(G->ad_gibitem, fld::ad_gibAnimfinal, 466276, E(G->self)->ad_gibAnimfinal);
+			QSETF(G->ad_gibitem, fld::ad_gibAnimfinal, 466285, E(G->self)->ad_gibAnimfinal);
 			// ad_gibitem.ad_gibAnimTimer = time + self.ad_gibAnimTimer + random()*(self.ad_gibAnimTimer*2);
 			t0 = G->time + E(G->self)->ad_gibAnimTimer;
 			F(OFS_RETURN) = qbi::random();
 			t0 = t0 + (F(OFS_RETURN) * (E(G->self)->ad_gibAnimTimer * 2.0f));
-			QSETF(G->ad_gibitem, fld::ad_gibAnimTimer, 466285, t0);
+			QSETF(G->ad_gibitem, fld::ad_gibAnimTimer, 466294, t0);
 		}
 		// ad_gibitem.movetype = ad_MOVETYPE_BOUNCE;
-		QSETF(G->ad_gibitem, fld::movetype, 466287, G->MOVETYPE_BOUNCE_);
+		QSETF(G->ad_gibitem, fld::movetype, 466296, G->MOVETYPE_BOUNCE_);
 		// ad_gibitem.solid = ad_SOLID_TRIGGER;
-		QSETF(G->ad_gibitem, fld::solid, 466289, G->TRUE_);
+		QSETF(G->ad_gibitem, fld::solid, 466298, G->TRUE_);
 		// setmodel (ad_gibitem, ad_gibitem.mdl);
 		QBUILTIN(qb::setmodel, G->ad_gibitem, QF(E(G->ad_gibitem)->mdl));
 		// if (!(ad_CheckZeroVector(self.ad_gibmins)))
@@ -1002,33 +1002,33 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		if (ad_gib_no < 10.0f)
 		{
 			F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
-			QSETF(G->ad_gibitem, fld::frame, 466312, F(OFS_RETURN));
+			QSETF(G->ad_gibitem, fld::frame, 466321, F(OFS_RETURN));
 		}
 		// if (ad_gib_no == 25) {
 		if (ad_gib_no == 25.0f)
 		{
 			// ad_gibitem.oldorigin = self.origin;
-			QSETV3(G->ad_gibitem, fld::oldorigin, 466317, E(G->self)->origin);
+			QSETV3(G->ad_gibitem, fld::oldorigin, 466326, E(G->self)->origin);
 			// setorigin(ad_gibitem, ad_gibitem.oldorigin);
 			QBUILTIN(qb::setorigin, G->ad_gibitem, E(G->ad_gibitem)->oldorigin);
 			// ad_gibitem.velocity_x = 50 * ad_crandom();
 			t0 = 50.0f * qc::ad_crandom();
-			QSETF(G->ad_gibitem, fld::velocity_x, 466324, t0);
+			QSETF(G->ad_gibitem, fld::velocity_x, 466333, t0);
 			// ad_gibitem.velocity_y = 50 * ad_crandom();
 			t0 = 50.0f * qc::ad_crandom();
-			QSETF(G->ad_gibitem, fld::velocity_y, 466328, t0);
+			QSETF(G->ad_gibitem, fld::velocity_y, 466337, t0);
 			// ad_gibitem.velocity_z = 200 + 100 * random();
 			t0 = 100.0f * qbi::random();
-			QSETF(G->ad_gibitem, fld::velocity_z, 466333, 200.0f + t0);
+			QSETF(G->ad_gibitem, fld::velocity_z, 466342, 200.0f + t0);
 			// ad_gibitem.avelocity = '0 0 0';
-			QSETV3(G->ad_gibitem, fld::avelocity, 466335, glm::vec3(0.0f, 0.0f, 0.0f));
+			QSETV3(G->ad_gibitem, fld::avelocity, 466344, glm::vec3(0.0f, 0.0f, 0.0f));
 			// ad_gibitem.avelocity_y = 200 + random() * 200;
 			t0 = qbi::random() * 200.0f;
-			QSETF(G->ad_gibitem, fld::avelocity_y, 466340, 200.0f + t0);
+			QSETF(G->ad_gibitem, fld::avelocity_y, 466349, 200.0f + t0);
 			// ad_gibitem.angles_y = ad_gibitem.ideal_yaw = random() * 360;
 			t0 = qbi::random() * 360.0f;
-			QSETF(G->ad_gibitem, fld::ideal_yaw, 466344, t0);
-			QSETF(G->ad_gibitem, fld::angles_y, 466346, t0);
+			QSETF(G->ad_gibitem, fld::ideal_yaw, 466353, t0);
+			QSETF(G->ad_gibitem, fld::angles_y, 466355, t0);
 			// else {
 			// if (self.ad_classtype == ad_CT_MISCGIBF) ad_gibitem.oldorigin = self.origin;
 		}
@@ -1036,7 +1036,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		{
 			if (E(G->self)->ad_classtype == G->ad_CT_MISCGIBF)
 			{
-				QSETV3(G->ad_gibitem, fld::oldorigin, 466353, E(G->self)->origin);
+				QSETV3(G->ad_gibitem, fld::oldorigin, 466362, E(G->self)->origin);
 			}
 			// if (ad_CheckZeroVector(ad_gibitem.oldorigin)) {
 			t0 = qc::ad_CheckZeroVector(E(G->ad_gibitem)->oldorigin) != 0.0f;
@@ -1044,10 +1044,10 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			{
 				// ad_gibitem.oldorigin_x = ad_crandom()*(self.ad_bbmaxs_x*0.75);
 				F(OFS_RETURN) = qc::ad_crandom();
-				QSETF(G->ad_gibitem, fld::oldorigin, 466363, F(OFS_RETURN) * (E(G->self)->ad_bbmaxs.x * 0.75f));
+				QSETF(G->ad_gibitem, fld::oldorigin, 466372, F(OFS_RETURN) * (E(G->self)->ad_bbmaxs.x * 0.75f));
 				// ad_gibitem.oldorigin_y = ad_crandom()*(self.ad_bbmaxs_y*0.75);
 				F(OFS_RETURN) = qc::ad_crandom();
-				t1 = QCPP_ADDRESS(G->ad_gibitem, fld::oldorigin_y, 466369);
+				t1 = QCPP_ADDRESS(G->ad_gibitem, fld::oldorigin_y, 466378);
 				QCPP_STOREP(t1, QI(F(OFS_RETURN) * (E(G->self)->ad_bbmaxs.y * 0.75f)));
 				// if (self.ad_bbmaxs_z == 0 && self.ad_bbmins_z == 0) ad_gibitem.oldorigin_z = 0;
 				t0 = E(G->self)->ad_bbmaxs.z == 0.0f;
@@ -1057,7 +1057,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 				}
 				if (t0 && QF(t1))
 				{
-					QSETF(G->ad_gibitem, fld::oldorigin_z, 466378, 0.0f);
+					QSETF(G->ad_gibitem, fld::oldorigin_z, 466387, 0.0f);
 				}
 				// if (self.ad_bbmaxs_z < 8)
 				if (E(G->self)->ad_bbmaxs.z < 8.0f)
@@ -1065,38 +1065,38 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 					// ad_gibitem.oldorigin_z = 0 - (((self.ad_bbmaxs_z-self.ad_bbmins_z)*0.5)*random());
 					t0 = (E(G->self)->ad_bbmaxs.z - E(G->self)->ad_bbmins.z) * 0.5f;
 					t0 = t0 * qbi::random();
-					QSETF(G->ad_gibitem, fld::oldorigin_z, 466390, 0.0f - t0);
+					QSETF(G->ad_gibitem, fld::oldorigin_z, 466399, 0.0f - t0);
 					// else ad_gibitem.oldorigin_z = (random()*self.ad_bbmaxs_z)-12;
 				}
 				else
 				{
 					F(OFS_RETURN) = qbi::random();
-					QSETF(G->ad_gibitem, fld::oldorigin_z, 466397, (F(OFS_RETURN) * E(G->self)->ad_bbmaxs.z) + -12.0f);
+					QSETF(G->ad_gibitem, fld::oldorigin_z, 466406, (F(OFS_RETURN) * E(G->self)->ad_bbmaxs.z) + -12.0f);
 					// ad_gibitem.oldorigin = ad_gibitem.oldorigin + self.origin + self.ad_gib_ofs;
 				}
 				v0 = E(G->ad_gibitem)->oldorigin + E(G->self)->origin;
-				QSETV3(G->ad_gibitem, fld::oldorigin, 466404, v0 + E(G->self)->ad_gib_ofs);
+				QSETV3(G->ad_gibitem, fld::oldorigin, 466413, v0 + E(G->self)->ad_gib_ofs);
 			}
 			// setorigin(ad_gibitem, ad_gibitem.oldorigin);
 			QBUILTIN(qb::setorigin, G->ad_gibitem, E(G->ad_gibitem)->oldorigin);
 			// ad_gibitem.velocity = ad_DirectionForDamage(self.health);
 			QSETV(OFS_RETURN, qc::ad_DirectionForDamage(E(G->self)->health));
-			QSETV3(G->ad_gibitem, fld::velocity_x, 466411, QV(OFS_RETURN));
+			QSETV3(G->ad_gibitem, fld::velocity_x, 466420, QV(OFS_RETURN));
 			// ad_gibitem.angles_y = ad_gibitem.ideal_yaw = random() * 360;
 			t0 = qbi::random() * 360.0f;
-			QSETF(G->ad_gibitem, fld::ideal_yaw, 466415, t0);
-			QSETF(G->ad_gibitem, fld::angles_y, 466417, t0);
+			QSETF(G->ad_gibitem, fld::ideal_yaw, 466424, t0);
+			QSETF(G->ad_gibitem, fld::angles_y, 466426, t0);
 			// if (ad_gib_no < 10) ad_gibitem.avelocity = ad_vecrand(100,200,ad_FALSE);
 			if (ad_gib_no < 10.0f)
 			{
 				QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
-				QSETV3(G->ad_gibitem, fld::avelocity, 466425, QV(OFS_RETURN));
+				QSETV3(G->ad_gibitem, fld::avelocity, 466434, QV(OFS_RETURN));
 				// else ad_gibitem.avelocity = ad_crandom() * '0 300 0';
 			}
 			else
 			{
 				v0 = qc::ad_crandom() * glm::vec3(0.0f, 300.0f, 0.0f);
-				QSETV3(G->ad_gibitem, fld::avelocity, 466430, v0);
+				QSETV3(G->ad_gibitem, fld::avelocity, 466439, v0);
 				// if (pointcontents(ad_gibitem.oldorigin) == ad_CONTENT_WATER) {
 			}
 		}
@@ -1104,21 +1104,21 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		if (F(OFS_RETURN) == G->CONTENT_WATER_)
 		{
 			// ad_gibitem.gravity = 0.35;
-			QSETF(G->ad_gibitem, fld::gravity, 466436, 0.349999994f);
+			QSETF(G->ad_gibitem, fld::gravity, 466445, 0.349999994f);
 			// ad_gibitem.velocity_z = 0;
-			QSETF(G->ad_gibitem, fld::velocity_z, 466438, 0.0f);
+			QSETF(G->ad_gibitem, fld::velocity_z, 466447, 0.0f);
 		}
 		// ad_gibitem.touch = ad_TouchGib;
-		QSETI(G->ad_gibitem, fld::touch, 466440, G->ad_TouchGib);
+		QSETI(G->ad_gibitem, fld::touch, 466449, G->ad_TouchGib);
 		// ad_gibitem.nextthink = time + ad_GIB_FADETIME + random() * ad_GIB_FADETIME;
 		t0 = G->time + G->MOVETYPE_BOUNCE_;
 		F(OFS_RETURN) = qbi::random();
 		t0 = t0 + (F(OFS_RETURN) * G->MOVETYPE_BOUNCE_);
-		QSETF(G->ad_gibitem, fld::nextthink, 466446, t0);
+		QSETF(G->ad_gibitem, fld::nextthink, 466455, t0);
 		// ad_gibitem.ad_pain_finished = ad_gibitem.nextthink;
-		QSETF(G->ad_gibitem, fld::ad_pain_finished, 466449, E(G->ad_gibitem)->nextthink);
+		QSETF(G->ad_gibitem, fld::ad_pain_finished, 466458, E(G->ad_gibitem)->nextthink);
 		// ad_gibitem.think = ad_RemoveGib;
-		QSETI(G->ad_gibitem, fld::think, 466451, G->ad_RemoveGib);
+		QSETI(G->ad_gibitem, fld::think, 466460, G->ad_RemoveGib);
 		// VR_AD_GibThrown(ad_gibitem, ad_gib_no);
 		qc::VR_AD_GibThrown(G->ad_gibitem, ad_gib_no);
 		// ad_gib_qty = ad_gib_qty - 1;
@@ -1135,14 +1135,14 @@ void ad_monster_ThrowGib ()
 	QCPP_ENTERF(10088, 3);
 	int t0;
 	// self.ad_gibbed = ad_TRUE;  // Monster has offical gone to pieces ;)
-	QSETF(G->self, fld::ad_gibbed, 466459, G->TRUE_);
+	QSETF(G->self, fld::ad_gibbed, 466468, G->TRUE_);
 	// VR_AD_Gibbed();
 	qc::VR_AD_Gibbed();
 	// if (self.ad_classgroup == ad_CG_ZOMBIE)
 	if (E(G->self)->ad_classgroup == G->ad_CG_ZOMBIE)
 	{
 		// sound (self, ad_CHAN_VOICE, "zombie/z_gib.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55612, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_gibtype == ad_GIBTYPE_STONE)
 	}
 	else if (E(G->self)->ad_gibtype == G->TRUE_)
@@ -1155,7 +1155,7 @@ void ad_monster_ThrowGib ()
 	else
 	{
 		t0 = QI(qbi::random() * 4.0f);
-		QSETF(G->self, fld::lip, 466484, QF(t0));
+		QSETF(G->self, fld::lip, 466493, QF(t0));
 		// if (self.lip < 1) sound (self, ad_CHAN_VOICE, ad_GIB1_SOUND, 1, ad_ATTN_NORM);
 		if (E(G->self)->lip < 1.0f)
 		{
@@ -1185,22 +1185,22 @@ void ad_monster_ThrowGib ()
 		QCPP_LEAVE(); return;
 	}
 	// if (self.ad_gib1mdl != "") ad_ThrowGib(11, 1);
-	if (QI(QCPP_SNE(E(G->self)->ad_gib1mdl, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_gib1mdl, QSTR(53425, ""))))
 	{
 		qc::ad_ThrowGib(11.0f, 1.0f);
 	}
 	// if (self.ad_gib2mdl != "") ad_ThrowGib(12, 1);
-	if (QI(QCPP_SNE(E(G->self)->ad_gib2mdl, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_gib2mdl, QSTR(53425, ""))))
 	{
 		qc::ad_ThrowGib(12.0f, 1.0f);
 	}
 	// if (self.ad_gib3mdl != "") ad_ThrowGib(13, 1);
-	if (QI(QCPP_SNE(E(G->self)->ad_gib3mdl, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_gib3mdl, QSTR(53425, ""))))
 	{
 		qc::ad_ThrowGib(13.0f, 1.0f);
 	}
 	// if (self.ad_gib4mdl != "") ad_ThrowGib(14, 1);
-	if (QI(QCPP_SNE(E(G->self)->ad_gib4mdl, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_gib4mdl, QSTR(53425, ""))))
 	{
 		qc::ad_ThrowGib(14.0f, 1.0f);
 	}
@@ -1445,7 +1445,7 @@ void ad_monster_ThrowGib ()
 		qc::ad_ThrowGib(5.0f, QF(t0));
 		// if (self.ad_headmdl != "") {
 	}
-	if (QI(QCPP_SNE(E(G->self)->ad_headmdl, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_headmdl, QSTR(53425, ""))))
 	{
 		// if (self.max_health == ad_MON_NOGIBVELOCITY)
 		if (E(G->self)->max_health == G->MGH_HORDE_SQUAD_CAT_ERROR_)
@@ -1490,7 +1490,7 @@ void ad_monster_check_gib ()
 	// if (self.ad_gibondeath) self.health = self.ad_gibhealth;
 	if (E(G->self)->ad_gibondeath != 0.0f)
 	{
-		QSETF(G->self, fld::health, 466995, E(G->self)->ad_gibhealth);
+		QSETF(G->self, fld::health, 467004, E(G->self)->ad_gibhealth);
 	}
 	// if ( self.health < (self.ad_gibhealth + 1) || self.ad_gibondeath) {
 	t0 = E(G->self)->health < (E(G->self)->ad_gibhealth + 1.0f);
@@ -1511,7 +1511,7 @@ void ad_monster_flrbody_gib (int ad_onflr, float ad_impactdmg)
 	QCPP_ENTERF(10090, 9);
 	int ad_tself, ad_tother;
 	// ad_onflr.ad_bodyonflr = ad_string_null; // no more body gibbing
-	QSETI(ad_onflr, fld::ad_bodyonflr, 467007, G->ad_string_null);
+	QSETI(ad_onflr, fld::ad_bodyonflr, 467016, G->ad_string_null);
 	// ad_tself = self; ad_tother = other; // save self/other
 	ad_tself = G->self;
 	ad_tother = G->other;
@@ -1522,7 +1522,7 @@ void ad_monster_flrbody_gib (int ad_onflr, float ad_impactdmg)
 	if (E(ad_onflr)->ad_classgroup == G->ad_CG_ZOMBIE)
 	{
 		// self.health = 0;
-		QSETF(G->self, fld::health, 467016, 0.0f);
+		QSETF(G->self, fld::health, 467025, 0.0f);
 		// ad_Killed(ad_onflr, ad_tself);
 		qc::ad_Killed(ad_onflr, ad_tself);
 		// else {
@@ -1530,7 +1530,7 @@ void ad_monster_flrbody_gib (int ad_onflr, float ad_impactdmg)
 	}
 	else
 	{
-		QSETF(G->self, fld::max_health, 467022, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+		QSETF(G->self, fld::max_health, 467031, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 		// ad_monster_ThrowGib();   // throw parts
 		qc::ad_monster_ThrowGib();
 		// self = ad_tself; other = ad_tother; // switch back

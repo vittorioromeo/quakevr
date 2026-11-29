@@ -57,35 +57,35 @@ void tarbaby_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 398304, E(G->self)->cnt - 1.0f);
+		QSETF(G->self, fld::cnt, 398313, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 398312, E(G->self)->angles);
+		QSETV3(n, fld::angles, 398321, E(G->self)->angles);
 		// n.classname = "monster_tarbaby";
-		QSETI(n, fld::classname, 398314, QSTR(53514, "monster_tarbaby"));
+		QSETI(n, fld::classname, 398323, QSTR(53521, "monster_tarbaby"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 398317, E(G->self)->spawnflags);
+		QSETF(n, fld::spawnflags, 398326, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 398320, E(G->self)->target);
+		QSETI(n, fld::target, 398329, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 398323, E(G->self)->killtarget);
+		QSETI(n, fld::killtarget, 398332, E(G->self)->killtarget);
 		// n.health = 80;
-		QSETF(n, fld::health, 398325, 80.0f);
+		QSETF(n, fld::health, 398334, 80.0f);
 		// n.th_stand = tbaby_stand1;
-		QSETI(n, fld::th_stand, 398327, G->tbaby_stand1);
+		QSETI(n, fld::th_stand, 398336, G->tbaby_stand1);
 		// n.th_walk = tbaby_walk1;
-		QSETI(n, fld::th_walk, 398329, G->tbaby_walk1);
+		QSETI(n, fld::th_walk, 398338, G->tbaby_walk1);
 		// n.th_run = tbaby_run1;
-		QSETI(n, fld::th_run, 398331, G->tbaby_run1);
+		QSETI(n, fld::th_run, 398340, G->tbaby_run1);
 		// n.th_missile = tbaby_jump1;
-		QSETI(n, fld::th_missile, 398333, G->tbaby_jump1);
+		QSETI(n, fld::th_missile, 398342, G->tbaby_jump1);
 		// n.th_melee = tbaby_jump1;
-		QSETI(n, fld::th_melee, 398335, G->tbaby_jump1);
+		QSETI(n, fld::th_melee, 398344, G->tbaby_jump1);
 		// n.th_die = tbaby_die1;
-		QSETI(n, fld::th_die, 398337, G->tbaby_die1);
+		QSETI(n, fld::th_die, 398346, G->tbaby_die1);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -106,13 +106,13 @@ void tarbaby_start ()
 		n = G->self;
 		// n.distance = 200;
 	}
-	QSETF(n, fld::distance, 398354, 200.0f);
+	QSETF(n, fld::distance, 398363, 200.0f);
 	// n.solid = SOLID_SLIDEBOX;
-	QSETF(n, fld::solid, 398356, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::solid, 398365, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 398358, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::movetype, 398367, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/tarbaby.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(56443, "progs/tarbaby.mdl"));
+	QBUILTIN(qb::setmodel, n, QSTR(56450, "progs/tarbaby.mdl"));
 	// setsize(n, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, n, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self = n;

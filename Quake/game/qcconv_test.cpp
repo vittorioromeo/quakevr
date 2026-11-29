@@ -207,7 +207,7 @@ float qcconv_fuse_check (float n)
 	// e = qcconv_bench_ent;
 	e = G->qcconv_bench_ent;
 	// e.netname = "abc";
-	QSETI(e, fld::netname, 139063, QSTR(55047, "abc"));
+	QSETI(e, fld::netname, 139072, QSTR(55054, "abc"));
 	// while(i < n)
 	for (;;)
 	{
@@ -218,9 +218,9 @@ float qcconv_fuse_check (float n)
 		// y = n - i;
 		y = n - i;
 		// e.frags = x;
-		QSETF(e, fld::frags, 139069, x);
+		QSETF(e, fld::frags, 139078, x);
 		// e.oldorigin = v;
-		QSETV3(e, fld::oldorigin, 139071, v);
+		QSETV3(e, fld::oldorigin, 139080, v);
 		// v = e.oldorigin + '1 0 0';
 		v = E(e)->oldorigin + glm::vec3(1.0f, 0.0f, 0.0f);
 		// if(x > 3 && y < 40)
@@ -274,7 +274,7 @@ float qcconv_fuse_check (float n)
 			h = h + 2.0f;
 		}
 		// if(e.netname == "abc")
-		if (QCPP_SEQ(E(e)->netname, QSTR(55047, "abc")))
+		if (QCPP_SEQ(E(e)->netname, QSTR(55054, "abc")))
 		{
 			// h = h + 1;
 			h = h + 1.0f;

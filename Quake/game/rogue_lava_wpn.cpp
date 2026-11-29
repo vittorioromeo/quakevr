@@ -54,35 +54,35 @@ int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 	// newmis = spawn();
 	newmis = QBUILTINI(qb::spawn);
 	// newmis.owner = self;
-	QSETI(newmis, fld::owner, 382515, G->self);
+	QSETI(newmis, fld::owner, 382524, G->self);
 	// newmis.movetype = MOVETYPE_FLYMISSILE;
-	QSETF(newmis, fld::movetype, 382517, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	QSETF(newmis, fld::movetype, 382526, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// newmis.solid = SOLID_BBOX;
-	QSETF(newmis, fld::solid, 382519, G->VR_ATT_DAGGER_);
+	QSETF(newmis, fld::solid, 382528, G->VR_ATT_DAGGER_);
 	// newmis.angles = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(newmis, fld::angles, 382523, QV(OFS_RETURN));
+	QSETV3(newmis, fld::angles, 382532, QV(OFS_RETURN));
 	// newmis.touch = lavaspike_touch;
-	QSETI(newmis, fld::touch, 382525, G->lavaspike_touch);
+	QSETI(newmis, fld::touch, 382534, G->lavaspike_touch);
 	// newmis.classname = "lava_spike";
-	QSETI(newmis, fld::classname, 382527, QSTR(55212, "lava_spike"));
+	QSETI(newmis, fld::classname, 382536, QSTR(55219, "lava_spike"));
 	// newmis.think = SUB_Remove;
-	QSETI(newmis, fld::think, 382529, G->SUB_Remove);
+	QSETI(newmis, fld::think, 382538, G->SUB_Remove);
 	// newmis.nextthink = time + 6;
-	QSETF(newmis, fld::nextthink, 382532, G->time + 6.0f);
+	QSETF(newmis, fld::nextthink, 382541, G->time + 6.0f);
 	// newmis.effects = newmis.effects | EF_VERYDIMLIGHT;
-	QSETF(newmis, fld::effects, 382536, (float)((int)E(newmis)->effects | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	QSETF(newmis, fld::effects, 382545, (float)((int)E(newmis)->effects | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	// newmis.effects = newmis.effects | EF_LAVATRAIL;
-	QSETF(newmis, fld::effects, 382540, (float)((int)E(newmis)->effects | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	QSETF(newmis, fld::effects, 382549, (float)((int)E(newmis)->effects | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// setmodel(newmis, "progs/lspike.mdl");
-	QBUILTIN(qb::setmodel, newmis, QSTR(53419, "progs/lspike.mdl"));
+	QBUILTIN(qb::setmodel, newmis, QSTR(53426, "progs/lspike.mdl"));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
 	QBUILTIN(qb::setsize, newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin(newmis, org);
 	QBUILTIN(qb::setorigin, newmis, org);
 	// newmis.velocity = dir * VR_NailSpeed(); // QVR: as launch_spike's (1750 until round 23)
 	v0 = dir * qc::VR_NailSpeed();
-	QSETV3(newmis, fld::velocity, 382554, v0);
+	QSETV3(newmis, fld::velocity, 382563, v0);
 	// VR_ShotPush_Launch(newmis, QVR_SHOTPUSH_NAIL); // VR: pushes the prop it hits or flies through
 	qc::VR_ShotPush_Launch(newmis, G->VR_ATT_DAGGER_);
 	// return newmis;
@@ -96,7 +96,7 @@ void W_FireSuperLavaSpikes (float xHand)
 	int newmis;
 	glm::vec3 dir;
 	// sound(self, VRGetGunChannel(xHand), "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56724, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
 	qc::VRSetAttackFinished(xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 2);
@@ -111,17 +111,17 @@ void W_FireSuperLavaSpikes (float xHand)
 	qc::VR_ShotLaunched(newmis, xHand);
 	// newmis.velocity += vrProjectileVelocity(xHand, VR_PROJK_FAST);
 	QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->cVR_OffHand));
-	QSETV3(newmis, fld::velocity, 382601, E(newmis)->velocity + QV(OFS_RETURN));
+	QSETV3(newmis, fld::velocity, 382610, E(newmis)->velocity + QV(OFS_RETURN));
 	// newmis.touch = superlavaspike_touch;
-	QSETI(newmis, fld::touch, 382603, G->superlavaspike_touch);
+	QSETI(newmis, fld::touch, 382612, G->superlavaspike_touch);
 	// newmis.vr_shot_push_kind = QVR_SHOTPUSH_SUPERNAIL;
-	QSETF(newmis, fld::vr_shot_push_kind, 382605, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(newmis, fld::vr_shot_push_kind, 382614, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel(newmis, "progs/lspike.mdl");
-	QBUILTIN(qb::setmodel, newmis, QSTR(53419, "progs/lspike.mdl"));
+	QBUILTIN(qb::setmodel, newmis, QSTR(53426, "progs/lspike.mdl"));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
 	QBUILTIN(qb::setsize, newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 382614, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 382623, -2.0f);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
 	qc::VR_WeaponFired(xHand);
 	// VRGunHaptic(xHand, 0.05, 150, 1.0);
@@ -157,7 +157,7 @@ void W_FireLavaSpikes (float xHand, float ox)
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, VRGetGunChannel(xHand), "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56734, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
 	qc::VRSetAttackFinished(xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 1);
@@ -171,9 +171,9 @@ void W_FireLavaSpikes (float xHand, float ox)
 	qc::VR_ShotLaunched(newmis, xHand);
 	// newmis.velocity += vrProjectileVelocity(xHand, VR_PROJK_FAST);
 	QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->cVR_OffHand));
-	QSETV3(newmis, fld::velocity, 382700, E(newmis)->velocity + QV(OFS_RETURN));
+	QSETV3(newmis, fld::velocity, 382709, E(newmis)->velocity + QV(OFS_RETURN));
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 382702, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 382711, -2.0f);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
 	qc::VR_WeaponFired(xHand);
 	// VRGunHaptic(xHand, 0.05, 150, 1.0);
@@ -223,7 +223,7 @@ void lavaspike_touch ()
 		// VR_Burn_LavaNail(); // VR: yours set it on fire (vr_burning.qc)
 		qc::VR_Burn_LavaNail();
 		// if(other.classname == "player")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 		{
 			// T_Damage(other, self, self.owner, 9 * VR_WpnDmgScale(self.owner, cvarh_vr_dmg_lava_nail, 15)); // (Weapon Damage)
 			t0 = QI(9.0f * qc::VR_WpnDmgScale(QI(QF(E(G->self)->owner)), G->cvarh_vr_dmg_lava_nail, 15.0f));
@@ -231,7 +231,7 @@ void lavaspike_touch ()
 			// else // is a monster
 			// if(other.classname != "monster_lava_man")
 		}
-		else if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53852, "monster_lava_man"))))
+		else if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53859, "monster_lava_man"))))
 		{
 			// T_Damage(other, self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_lava_nail, 15));
 			F(OFS_RETURN) = qc::VR_WpnDmg(QI(QF(E(G->self)->owner)), G->cvarh_vr_dmg_lava_nail, 15.0f);
@@ -244,13 +244,13 @@ void lavaspike_touch ()
 	{
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// if(self.classname == "wizspike")
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(55216, "wizspike")))
+		if (QCPP_SEQ(E(G->self)->classname, QSTR(55223, "wizspike")))
 		{
 			// WriteByte(MSG_BROADCAST, TE_WIZSPIKE);
 			qc::WriteByte(G->cVR_OffHand, G->AID_PLASMA_);
 			// else if(self.classname == "knightspike")
 		}
-		else if (QCPP_SEQ(E(G->self)->classname, QSTR(55215, "knightspike")))
+		else if (QCPP_SEQ(E(G->self)->classname, QSTR(55222, "knightspike")))
 		{
 			// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
 			qc::WriteByte(G->cVR_OffHand, G->FL_CLIENT_);
@@ -313,12 +313,12 @@ void superlavaspike_touch ()
 		// VR_Burn_LavaNail(); // VR: yours set it on fire (vr_burning.qc)
 		qc::VR_Burn_LavaNail();
 		// if(other.classname == "player")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 		{
 			// old_armortype = other.armortype;
 			old_armortype = E(G->other)->armortype;
 			// other.armortype = other.armortype * 0.5;
-			QSETF(G->other, fld::armortype, 382838, E(G->other)->armortype * 0.5f);
+			QSETF(G->other, fld::armortype, 382847, E(G->other)->armortype * 0.5f);
 			// T_Damage(other, self, self.owner, 18 * VR_WpnDmgScale(self.owner, cvarh_vr_dmg_super_lava_nail, 30)); // (Weapon Damage)
 			t0 = QI(18.0f * qc::VR_WpnDmgScale(QI(QF(E(G->self)->owner)), G->cvarh_vr_dmg_super_lava_nail, 30.0f));
 			qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), QF(t0));
@@ -326,12 +326,12 @@ void superlavaspike_touch ()
 			if (E(G->other)->armortype != 0.0f)
 			{
 				// other.armortype = old_armortype;
-				QSETF(G->other, fld::armortype, 382853, old_armortype);
+				QSETF(G->other, fld::armortype, 382862, old_armortype);
 			}
 			// else        // is a monster, do 50% more damage
 			// if(other.classname != "monster_lava_man")
 		}
-		else if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53852, "monster_lava_man"))))
+		else if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53859, "monster_lava_man"))))
 		{
 			// T_Damage(other, self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_super_lava_nail, 30));
 			F(OFS_RETURN) = qc::VR_WpnDmg(QI(QF(E(G->self)->owner)), G->cvarh_vr_dmg_super_lava_nail, 30.0f);

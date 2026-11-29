@@ -55,14 +55,14 @@ void push_use ()
 	// dprint(ftos(x));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, x));
 	// dprint(", ");
-	QBUILTIN(qb::dprint, QSTR(54014, ", "));
+	QBUILTIN(qb::dprint, QSTR(54021, ", "));
 	// dprint(ftos(y));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, y));
 	// if(x > y)
 	if (x > y)
 	{
 		// dprint(" x move\n\n\n\n");
-		QBUILTIN(qb::dprint, QSTR(62251, " x move\n\n\n\n"));
+		QBUILTIN(qb::dprint, QSTR(62258, " x move\n\n\n\n"));
 		// if(other.velocity_x > 0)
 		if (E(G->other)->velocity.x > 0.0f)
 		{
@@ -80,7 +80,7 @@ void push_use ()
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(62252, " y move\n\n\n\n"));
+		QBUILTIN(qb::dprint, QSTR(62259, " y move\n\n\n\n"));
 		// if(other.velocity_y > 0)
 		if (E(G->other)->velocity.y > 0.0f)
 		{
@@ -112,15 +112,15 @@ void func_pushable ()
 	int new_;
 	glm::vec3 newsize;
 	// self.mangle = self.angles;
-	QSETV3(G->self, fld::mangle, 375262, E(G->self)->angles);
+	QSETV3(G->self, fld::mangle, 375271, E(G->self)->angles);
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 375264, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 375273, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "pushablewall";
-	QSETI(G->self, fld::classname, 375266, QSTR(62253, "pushablewall"));
+	QSETI(G->self, fld::classname, 375275, QSTR(62260, "pushablewall"));
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 375268, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 375277, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 375270, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 375279, G->AID_PLASMA_);
 	// setmodel(self, self.model);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// setorigin(self, self.origin);
@@ -128,37 +128,37 @@ void func_pushable ()
 	// setsize(self, self.mins, self.maxs);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->mins, E(G->self)->maxs);
 	// self.oldorigin = self.origin;
-	QSETV3(G->self, fld::oldorigin, 375283, E(G->self)->origin);
+	QSETV3(G->self, fld::oldorigin, 375292, E(G->self)->origin);
 	// new = spawn();
 	new_ = QBUILTINI(qb::spawn);
 	// new.owner = self;
-	QSETI(new_, fld::owner, 375287, G->self);
+	QSETI(new_, fld::owner, 375296, G->self);
 	// new.mangle = self.mangle;
-	QSETV3(new_, fld::mangle, 375290, E(G->self)->mangle);
+	QSETV3(new_, fld::mangle, 375299, E(G->self)->mangle);
 	// new.angles = self.angles;
-	QSETV3(new_, fld::angles, 375293, E(G->self)->angles);
+	QSETV3(new_, fld::angles, 375302, E(G->self)->angles);
 	// new.classname = "pushablewallproxy";
-	QSETI(new_, fld::classname, 375295, QSTR(62254, "pushablewallproxy"));
+	QSETI(new_, fld::classname, 375304, QSTR(62261, "pushablewallproxy"));
 	// new.solid = SOLID_BBOX;
-	QSETF(new_, fld::solid, 375297, G->VR_ATT_DAGGER_);
+	QSETF(new_, fld::solid, 375306, G->VR_ATT_DAGGER_);
 	// new.movetype = MOVETYPE_STEP;
-	QSETF(new_, fld::movetype, 375299, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(new_, fld::movetype, 375308, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// new.origin = (self.mins + self.maxs) * 0.5 + '0 0 1';
-	QSETV3(new_, fld::origin, 375306, ((E(G->self)->mins + E(G->self)->maxs) * 0.5f) + glm::vec3(0.0f, 0.0f, 1.0f));
+	QSETV3(new_, fld::origin, 375315, ((E(G->self)->mins + E(G->self)->maxs) * 0.5f) + glm::vec3(0.0f, 0.0f, 1.0f));
 	// newsize = (self.maxs - self.mins) * 0.5;
 	newsize = (E(G->self)->maxs - E(G->self)->mins) * 0.5f;
 	// new.mins = '-1 -1 0' - newsize;
-	QSETV3(new_, fld::mins, 375313, glm::vec3(-1.0f, -1.0f, 0.0f) - newsize);
+	QSETV3(new_, fld::mins, 375322, glm::vec3(-1.0f, -1.0f, 0.0f) - newsize);
 	// new.maxs = '1 1 -2' + newsize;
-	QSETV3(new_, fld::maxs, 375316, glm::vec3(1.0f, 1.0f, -2.0f) + newsize);
+	QSETV3(new_, fld::maxs, 375325, glm::vec3(1.0f, 1.0f, -2.0f) + newsize);
 	// setsize(new, new.mins, new.maxs);
 	QBUILTIN(qb::setsize, new_, E(new_)->mins, E(new_)->maxs);
 	// setorigin(new, new.origin);
 	QBUILTIN(qb::setorigin, new_, E(new_)->origin);
 	// new.oldorigin = new.origin;
-	QSETV3(new_, fld::oldorigin, 375326, E(new_)->origin);
+	QSETV3(new_, fld::oldorigin, 375335, E(new_)->origin);
 	// new.touch = push_use;
-	QSETI(new_, fld::touch, 375328, G->push_use);
+	QSETI(new_, fld::touch, 375337, G->push_use);
 	// };
 	QCPP_LEAVE(); return;
 }

@@ -55,7 +55,7 @@ float mod (float v, float m)
 	// if(m == 0) objerror("Illegal op: mod(x, 0)!");
 	if (m == 0.0f)
 	{
-		QBUILTIN(qb::objerror, QSTR(62962, "Illegal op: mod(x, 0)!"));
+		QBUILTIN(qb::objerror, QSTR(62969, "Illegal op: mod(x, 0)!"));
 	}
 	// if(fabs(v) < m) return v;
 	t0 = qbi::fabs(v) < m;
@@ -153,7 +153,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, QSTR(53518, "0"));
+		qc::stuffcmd(client, QSTR(53525, "0"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -161,7 +161,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 1.0f)
 	{
 		// stuffcmd(client, "1");
-		qc::stuffcmd(client, QSTR(54846, "1"));
+		qc::stuffcmd(client, QSTR(54853, "1"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -169,7 +169,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 2.0f)
 	{
 		// stuffcmd(client, "2");
-		qc::stuffcmd(client, QSTR(54918, "2"));
+		qc::stuffcmd(client, QSTR(54925, "2"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -177,7 +177,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 3.0f)
 	{
 		// stuffcmd(client, "3");
-		qc::stuffcmd(client, QSTR(54883, "3"));
+		qc::stuffcmd(client, QSTR(54890, "3"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -185,7 +185,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 4.0f)
 	{
 		// stuffcmd(client, "4");
-		qc::stuffcmd(client, QSTR(54983, "4"));
+		qc::stuffcmd(client, QSTR(54990, "4"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -193,7 +193,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 5.0f)
 	{
 		// stuffcmd(client, "5");
-		qc::stuffcmd(client, QSTR(60840, "5"));
+		qc::stuffcmd(client, QSTR(60847, "5"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -201,7 +201,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 6.0f)
 	{
 		// stuffcmd(client, "6");
-		qc::stuffcmd(client, QSTR(56378, "6"));
+		qc::stuffcmd(client, QSTR(56385, "6"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -209,7 +209,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 7.0f)
 	{
 		// stuffcmd(client, "7");
-		qc::stuffcmd(client, QSTR(58845, "7"));
+		qc::stuffcmd(client, QSTR(58852, "7"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -217,7 +217,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 8.0f)
 	{
 		// stuffcmd(client, "8");
-		qc::stuffcmd(client, QSTR(56216, "8"));
+		qc::stuffcmd(client, QSTR(56223, "8"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -225,7 +225,7 @@ void stuffcmd_digit (int client, float f)
 	if (d == 9.0f)
 	{
 		// stuffcmd(client, "9");
-		qc::stuffcmd(client, QSTR(62963, "9"));
+		qc::stuffcmd(client, QSTR(62970, "9"));
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -240,7 +240,7 @@ void stuffcmd_int (int client, float f, float numdigits)
 	if (f == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, QSTR(53518, "0"));
+		qc::stuffcmd(client, QSTR(53525, "0"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -248,7 +248,7 @@ void stuffcmd_int (int client, float f, float numdigits)
 	if (f < 0.0f)
 	{
 		// stuffcmd(client, "-");
-		qc::stuffcmd(client, QSTR(58143, "-"));
+		qc::stuffcmd(client, QSTR(58150, "-"));
 		// f = fabs(f);
 		f = qbi::fabs(f);
 	}
@@ -298,7 +298,7 @@ void stuffcmd_float (int client, float f)
 	if (f == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, QSTR(53518, "0"));
+		qc::stuffcmd(client, QSTR(53525, "0"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -316,12 +316,12 @@ void stuffcmd_float (int client, float f)
 	if (isNegative != 0.0f)
 	{
 		// stuffcmd(client, "-");
-		qc::stuffcmd(client, QSTR(58143, "-"));
+		qc::stuffcmd(client, QSTR(58150, "-"));
 	}
 	// stuffcmd_int(client, intpart, 0);
 	qc::stuffcmd_int(client, intpart, 0.0f);
 	// stuffcmd(client, ".");
-	qc::stuffcmd(client, QSTR(58840, "."));
+	qc::stuffcmd(client, QSTR(58847, "."));
 	// decpart = mod(f, 1);
 	decpart = qc::mod(f, 1.0f);
 	// decpart = decpart * 10000;
@@ -345,7 +345,7 @@ void dprint_digit (float f)
 	if (d == 0.0f)
 	{
 		// dprint("0");
-		QBUILTIN(qb::dprint, QSTR(53518, "0"));
+		QBUILTIN(qb::dprint, QSTR(53525, "0"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -353,7 +353,7 @@ void dprint_digit (float f)
 	if (d == 1.0f)
 	{
 		// dprint("1");
-		QBUILTIN(qb::dprint, QSTR(54846, "1"));
+		QBUILTIN(qb::dprint, QSTR(54853, "1"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -361,7 +361,7 @@ void dprint_digit (float f)
 	if (d == 2.0f)
 	{
 		// dprint("2");
-		QBUILTIN(qb::dprint, QSTR(54918, "2"));
+		QBUILTIN(qb::dprint, QSTR(54925, "2"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -369,7 +369,7 @@ void dprint_digit (float f)
 	if (d == 3.0f)
 	{
 		// dprint("3");
-		QBUILTIN(qb::dprint, QSTR(54883, "3"));
+		QBUILTIN(qb::dprint, QSTR(54890, "3"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -377,7 +377,7 @@ void dprint_digit (float f)
 	if (d == 4.0f)
 	{
 		// dprint("4");
-		QBUILTIN(qb::dprint, QSTR(54983, "4"));
+		QBUILTIN(qb::dprint, QSTR(54990, "4"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -385,7 +385,7 @@ void dprint_digit (float f)
 	if (d == 5.0f)
 	{
 		// dprint("5");
-		QBUILTIN(qb::dprint, QSTR(60840, "5"));
+		QBUILTIN(qb::dprint, QSTR(60847, "5"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -393,7 +393,7 @@ void dprint_digit (float f)
 	if (d == 6.0f)
 	{
 		// dprint("6");
-		QBUILTIN(qb::dprint, QSTR(56378, "6"));
+		QBUILTIN(qb::dprint, QSTR(56385, "6"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -401,7 +401,7 @@ void dprint_digit (float f)
 	if (d == 7.0f)
 	{
 		// dprint("7");
-		QBUILTIN(qb::dprint, QSTR(58845, "7"));
+		QBUILTIN(qb::dprint, QSTR(58852, "7"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -409,7 +409,7 @@ void dprint_digit (float f)
 	if (d == 8.0f)
 	{
 		// dprint("8");
-		QBUILTIN(qb::dprint, QSTR(56216, "8"));
+		QBUILTIN(qb::dprint, QSTR(56223, "8"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -417,7 +417,7 @@ void dprint_digit (float f)
 	if (d == 9.0f)
 	{
 		// dprint("9");
-		QBUILTIN(qb::dprint, QSTR(62963, "9"));
+		QBUILTIN(qb::dprint, QSTR(62970, "9"));
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -432,7 +432,7 @@ void dprint_int (float f, float numdigits)
 	if (f == 0.0f)
 	{
 		// dprint("0");
-		QBUILTIN(qb::dprint, QSTR(53518, "0"));
+		QBUILTIN(qb::dprint, QSTR(53525, "0"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -440,7 +440,7 @@ void dprint_int (float f, float numdigits)
 	if (f < 0.0f)
 	{
 		// dprint("-");
-		QBUILTIN(qb::dprint, QSTR(58143, "-"));
+		QBUILTIN(qb::dprint, QSTR(58150, "-"));
 		// f = fabs(f);
 		f = qbi::fabs(f);
 	}
@@ -490,7 +490,7 @@ void dprint_float (float f)
 	if (f == 0.0f)
 	{
 		// dprint("0");
-		QBUILTIN(qb::dprint, QSTR(53518, "0"));
+		QBUILTIN(qb::dprint, QSTR(53525, "0"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -508,12 +508,12 @@ void dprint_float (float f)
 	if (isNegative != 0.0f)
 	{
 		// dprint("-");
-		QBUILTIN(qb::dprint, QSTR(58143, "-"));
+		QBUILTIN(qb::dprint, QSTR(58150, "-"));
 	}
 	// dprint_int(intpart, 0);
 	qc::dprint_int(intpart, 0.0f);
 	// dprint(".");
-	QBUILTIN(qb::dprint, QSTR(58840, "."));
+	QBUILTIN(qb::dprint, QSTR(58847, "."));
 	// decpart = mod(f, 1);
 	decpart = qc::mod(f, 1.0f);
 	// decpart = decpart * 10000;
@@ -545,19 +545,19 @@ void dprint_str_v_str (int s1, glm::vec3 v, int s2)
 	// dprint(s1);
 	QBUILTIN(qb::dprint, s1);
 	// dprint("[");
-	QBUILTIN(qb::dprint, QSTR(62964, "["));
+	QBUILTIN(qb::dprint, QSTR(62971, "["));
 	// dprint_float(v_x);
 	qc::dprint_float(v.x);
 	// dprint(", ");
-	QBUILTIN(qb::dprint, QSTR(54014, ", "));
+	QBUILTIN(qb::dprint, QSTR(54021, ", "));
 	// dprint_float(v_y);
 	qc::dprint_float(v.y);
 	// dprint(", ");
-	QBUILTIN(qb::dprint, QSTR(54014, ", "));
+	QBUILTIN(qb::dprint, QSTR(54021, ", "));
 	// dprint_float(v_z);
 	qc::dprint_float(v.z);
 	// dprint("]");
-	QBUILTIN(qb::dprint, QSTR(62965, "]"));
+	QBUILTIN(qb::dprint, QSTR(62972, "]"));
 	// dprint(s2);
 	QBUILTIN(qb::dprint, s2);
 	// }
@@ -571,9 +571,9 @@ glm::vec3 SUB_RotatePoint (glm::vec3 point, glm::vec3 toAngles)
 	float oldZ;
 	glm::vec3 ang, noZ;
 	// dprint_str_v_str("rotating point ", point, " around angles");
-	qc::dprint_str_v_str(QSTR(62966, "rotating point "), point, QSTR(62967, " around angles"));
+	qc::dprint_str_v_str(QSTR(62973, "rotating point "), point, QSTR(62974, " around angles"));
 	// dprint_str_v_str(" ", toAngles, "\n");
-	qc::dprint_str_v_str(QSTR(53732, " "), toAngles, QSTR(53503, "\n"));
+	qc::dprint_str_v_str(QSTR(53739, " "), toAngles, QSTR(53510, "\n"));
 	// oldZ = point_z;
 	oldZ = point.z;
 	// noZ = point;
@@ -593,7 +593,7 @@ glm::vec3 SUB_RotatePoint (glm::vec3 point, glm::vec3 toAngles)
 	// noZ_z = oldZ;
 	noZ.z = oldZ;
 	// dprint_str_v_str("Got ", noZ, "\n");
-	qc::dprint_str_v_str(QSTR(62968, "Got "), noZ, QSTR(53503, "\n"));
+	qc::dprint_str_v_str(QSTR(62975, "Got "), noZ, QSTR(53510, "\n"));
 	// return noZ;
 	return QRET(noZ);
 }
@@ -642,27 +642,27 @@ void SUB_CalcMoveRotate (glm::vec3 tdest, float tspeed, glm::vec3 tangle, int fu
 	if (!QI(tspeed))
 	{
 		// objerror("No speed is defined!");
-		QBUILTIN(qb::objerror, QSTR(54039, "No speed is defined!"));
+		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
 	}
 	// self.think1 = func;
-	QSETI(G->self, fld::think1, 399634, func);
+	QSETI(G->self, fld::think1, 399643, func);
 	// self.finaldest = tdest;
-	QSETV3(G->self, fld::finaldest, 399636, tdest);
+	QSETV3(G->self, fld::finaldest, 399645, tdest);
 	// self.finalangle = tangle;
-	QSETV3(G->self, fld::finalangle, 399638, tangle);
+	QSETV3(G->self, fld::finalangle, 399647, tangle);
 	// self.think = SUB_CalcMoveRotateDone;
-	QSETI(G->self, fld::think, 399640, G->SUB_CalcMoveRotateDone);
+	QSETI(G->self, fld::think, 399649, G->SUB_CalcMoveRotateDone);
 	// if(tdest == self.origin)
 	if (qveq(tdest, E(G->self)->origin))
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 399645, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 399654, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.angles = tangle;
-		QSETV3(G->self, fld::angles, 399647, tangle);
+		QSETV3(G->self, fld::angles, 399656, tangle);
 		// self.avelocity = '0 0 0';
-		QSETV3(G->self, fld::avelocity, 399649, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::avelocity, 399658, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 399652, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 399661, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -708,20 +708,20 @@ void SUB_CalcMoveRotate (glm::vec3 tdest, float tspeed, glm::vec3 tangle, int fu
 	if (traveltime < 0.100000001f)
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 399686, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 399695, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 399689, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 399698, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + traveltime;
-	QSETF(G->self, fld::nextthink, 399693, G->time + traveltime);
+	QSETF(G->self, fld::nextthink, 399702, G->time + traveltime);
 	// self.velocity = vdestdelta * (1/traveltime);    // qcc won't take vec/float
 	v0 = vdestdelta * (1.0f / traveltime);
-	QSETV3(G->self, fld::velocity, 399697, v0);
+	QSETV3(G->self, fld::velocity, 399706, v0);
 	// self.avelocity = adestdelta * (1 / traveltime);
 	v0 = adestdelta * (1.0f / traveltime);
-	QSETV3(G->self, fld::avelocity, 399701, v0);
+	QSETV3(G->self, fld::avelocity, 399710, v0);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -737,27 +737,27 @@ void SUB_CalcMoveRotateTime (glm::vec3 tdest, float ttime, glm::vec3 tangle, int
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		QBUILTIN(qb::objerror, QSTR(62961, "No time is defined!"));
+		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
 	}
 	// self.think1 = func;
-	QSETI(G->self, fld::think1, 399707, func);
+	QSETI(G->self, fld::think1, 399716, func);
 	// self.finaldest = tdest;
-	QSETV3(G->self, fld::finaldest, 399709, tdest);
+	QSETV3(G->self, fld::finaldest, 399718, tdest);
 	// self.finalangle = tangle;
-	QSETV3(G->self, fld::finalangle, 399711, tangle);
+	QSETV3(G->self, fld::finalangle, 399720, tangle);
 	// self.think = SUB_CalcMoveRotateDone;
-	QSETI(G->self, fld::think, 399713, G->SUB_CalcMoveRotateDone);
+	QSETI(G->self, fld::think, 399722, G->SUB_CalcMoveRotateDone);
 	// if(tdest == self.origin)
 	if (qveq(tdest, E(G->self)->origin))
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 399718, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 399727, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.angles = tangle;
-		QSETV3(G->self, fld::angles, 399720, tangle);
+		QSETV3(G->self, fld::angles, 399729, tangle);
 		// self.avelocity = '0 0 0';
-		QSETV3(G->self, fld::avelocity, 399722, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::avelocity, 399731, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 399725, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 399734, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -800,13 +800,13 @@ void SUB_CalcMoveRotateTime (glm::vec3 tdest, float ttime, glm::vec3 tangle, int
 	// travelspeed = len / ttime;
 	travelspeed = len / ttime;
 	// self.nextthink = time + ttime;
-	QSETF(G->self, fld::nextthink, 399759, G->time + ttime);
+	QSETF(G->self, fld::nextthink, 399768, G->time + ttime);
 	// self.velocity = vdestdelta * (1/ttime);    // qcc won't take vec/float
 	v0 = vdestdelta * (1.0f / ttime);
-	QSETV3(G->self, fld::velocity, 399763, v0);
+	QSETV3(G->self, fld::velocity, 399772, v0);
 	// self.avelocity = adestdelta * (1 / ttime);
 	v0 = adestdelta * (1.0f / ttime);
-	QSETV3(G->self, fld::avelocity, 399767, v0);
+	QSETV3(G->self, fld::avelocity, 399776, v0);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -822,21 +822,21 @@ void SUB_CalcMoveTime (glm::vec3 tdest, float ttime, int func)
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		QBUILTIN(qb::objerror, QSTR(62961, "No time is defined!"));
+		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
 	}
 	// self.think1 = func;
-	QSETI(G->self, fld::think1, 399773, func);
+	QSETI(G->self, fld::think1, 399782, func);
 	// self.finaldest = tdest;
-	QSETV3(G->self, fld::finaldest, 399775, tdest);
+	QSETV3(G->self, fld::finaldest, 399784, tdest);
 	// self.think = SUB_CalcMoveRotateDone;
-	QSETI(G->self, fld::think, 399777, G->SUB_CalcMoveRotateDone);
+	QSETI(G->self, fld::think, 399786, G->SUB_CalcMoveRotateDone);
 	// if(tdest == self.origin)
 	if (qveq(tdest, E(G->self)->origin))
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 399782, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 399791, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 399785, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 399794, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -847,10 +847,10 @@ void SUB_CalcMoveTime (glm::vec3 tdest, float ttime, int func)
 	// travelspeed = len / ttime;
 	travelspeed = len / ttime;
 	// self.nextthink = time + ttime;
-	QSETF(G->self, fld::nextthink, 399795, G->time + ttime);
+	QSETF(G->self, fld::nextthink, 399804, G->time + ttime);
 	// self.velocity = vdestdelta * (1/ttime);    // qcc won't take vec/float
 	v0 = vdestdelta * (1.0f / ttime);
-	QSETV3(G->self, fld::velocity, 399799, v0);
+	QSETV3(G->self, fld::velocity, 399808, v0);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -862,13 +862,13 @@ void SUB_CalcMoveRotateDone ()
 	// setorigin(self, self.finaldest);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->finaldest);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 399805, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 399814, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.angles = self.finalangle;
-	QSETV3(G->self, fld::angles, 399808, E(G->self)->finalangle);
+	QSETV3(G->self, fld::angles, 399817, E(G->self)->finalangle);
 	// self.avelocity = '0 0 0';
-	QSETV3(G->self, fld::avelocity, 399810, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::avelocity, 399819, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 399812, -1.0f);
+	QSETF(G->self, fld::nextthink, 399821, -1.0f);
 	// if(self.think1)
 	if (E(G->self)->think1)
 	{
@@ -893,16 +893,16 @@ void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float c
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		QBUILTIN(qb::objerror, QSTR(62961, "No time is defined!"));
+		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
 	}
 	// self.think2 = func; //What to do when done
-	QSETI(G->self, fld::think2, 399824, func);
+	QSETI(G->self, fld::think2, 399833, func);
 	// self.numTicks = ttime * 10; //Number of interpolation points
-	QSETF(G->self, fld::numTicks, 399827, ttime * 10.0f);
+	QSETF(G->self, fld::numTicks, 399836, ttime * 10.0f);
 	// self.currentTick = 0;
-	QSETF(G->self, fld::currentTick, 399829, 0.0f);
+	QSETF(G->self, fld::currentTick, 399838, 0.0f);
 	// self.s_p0 = self.origin; //First point
-	QSETV3(G->self, fld::s_p0, 399832, E(G->self)->origin);
+	QSETV3(G->self, fld::s_p0, 399841, E(G->self)->origin);
 	// a = self.angles;
 	a = E(G->self)->angles;
 	// a_x = a_x * -1;
@@ -911,9 +911,9 @@ void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float c
 	QBUILTIN(qb::makevectors, a);
 	// tmp = v_forward * cpOffset;
 	// self.s_p1 = self.s_p0 + tmp; //Second point
-	QSETV3(G->self, fld::s_p1, 399841, E(G->self)->s_p0 + (G->v_forward * cpOffset));
+	QSETV3(G->self, fld::s_p1, 399850, E(G->self)->s_p0 + (G->v_forward * cpOffset));
 	// self.s_p3 = tdest; //Final point
-	QSETV3(G->self, fld::s_p3, 399843, tdest);
+	QSETV3(G->self, fld::s_p3, 399852, tdest);
 	// a = tangle;
 	a = tangle;
 	// a_x = a_x * -1;
@@ -922,13 +922,13 @@ void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float c
 	QBUILTIN(qb::makevectors, a);
 	// tmp = v_forward * cpOffset;
 	// self.s_p2 = self.s_p3 - tmp; //Third point
-	QSETV3(G->self, fld::s_p2, 399852, E(G->self)->s_p3 - (G->v_forward * cpOffset));
+	QSETV3(G->self, fld::s_p2, 399861, E(G->self)->s_p3 - (G->v_forward * cpOffset));
 	// self.angle_ofs = aOffset;
-	QSETV3(G->self, fld::angle_ofs, 399854, aOffset);
+	QSETV3(G->self, fld::angle_ofs, 399863, aOffset);
 	// self.s_finalangle = tangle;
-	QSETV3(G->self, fld::s_finalangle, 399856, tangle);
+	QSETV3(G->self, fld::s_finalangle, 399865, tangle);
 	// self.think = SUB_CalcMoveSplineTick;
-	QSETI(G->self, fld::think, 399858, G->SUB_CalcMoveSplineTick);
+	QSETI(G->self, fld::think, 399867, G->SUB_CalcMoveSplineTick);
 	// SUB_CalcMoveSplineTick();
 	qc::SUB_CalcMoveSplineTick();
 	// }
@@ -949,16 +949,16 @@ void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		QBUILTIN(qb::objerror, QSTR(62961, "No time is defined!"));
+		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
 	}
 	// self.think2 = func; //What to do when done
-	QSETI(G->self, fld::think2, 399867, func);
+	QSETI(G->self, fld::think2, 399876, func);
 	// self.numTicks = ttime * 10; //Number of interpolation points
-	QSETF(G->self, fld::numTicks, 399870, ttime * 10.0f);
+	QSETF(G->self, fld::numTicks, 399879, ttime * 10.0f);
 	// self.currentTick = 0;
-	QSETF(G->self, fld::currentTick, 399872, 0.0f);
+	QSETF(G->self, fld::currentTick, 399881, 0.0f);
 	// self.s_p0 = self.origin; //First point
-	QSETV3(G->self, fld::s_p0, 399875, E(G->self)->origin);
+	QSETV3(G->self, fld::s_p0, 399884, E(G->self)->origin);
 	// a = self.oldorigin;
 	a = E(G->self)->oldorigin;
 	// a_x = a_x * -1;
@@ -967,9 +967,9 @@ void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime
 	QBUILTIN(qb::makevectors, a);
 	// tmp = v_forward * cpOffset;
 	// self.s_p1 = self.s_p0 + tmp; //Second point
-	QSETV3(G->self, fld::s_p1, 399884, E(G->self)->s_p0 + (G->v_forward * cpOffset));
+	QSETV3(G->self, fld::s_p1, 399893, E(G->self)->s_p0 + (G->v_forward * cpOffset));
 	// self.s_p3 = tdest; //Final point
-	QSETV3(G->self, fld::s_p3, 399886, tdest);
+	QSETV3(G->self, fld::s_p3, 399895, tdest);
 	// a = tangle;
 	a = tangle;
 	// a_x = a_x * -1;
@@ -978,11 +978,11 @@ void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime
 	QBUILTIN(qb::makevectors, a);
 	// tmp = v_forward * cpOffset;
 	// self.s_p2 = self.s_p3 - tmp; //Third point
-	QSETV3(G->self, fld::s_p2, 399895, E(G->self)->s_p3 - (G->v_forward * cpOffset));
+	QSETV3(G->self, fld::s_p2, 399904, E(G->self)->s_p3 - (G->v_forward * cpOffset));
 	// self.s_finalangle = tangle;
-	QSETV3(G->self, fld::s_finalangle, 399897, tangle);
+	QSETV3(G->self, fld::s_finalangle, 399906, tangle);
 	// self.think = SUB_CalcMoveSplineTick_norotate;
-	QSETI(G->self, fld::think, 399899, G->SUB_CalcMoveSplineTick_norotate);
+	QSETI(G->self, fld::think, 399908, G->SUB_CalcMoveSplineTick_norotate);
 	// SUB_CalcMoveSplineTick_norotate();
 	qc::SUB_CalcMoveSplineTick_norotate();
 	// }
@@ -995,7 +995,7 @@ void SUB_CalcMoveSplineTick ()
 	QCPP_ENTERF(8458, 8);
 	glm::vec3 nextOrigin, nextAngle;
 	// self.currentTick = self.currentTick + 1;
-	QSETF(G->self, fld::currentTick, 399905, E(G->self)->currentTick + 1.0f);
+	QSETF(G->self, fld::currentTick, 399914, E(G->self)->currentTick + 1.0f);
 	// if(self.currentTick < self.numTicks){
 	if (E(G->self)->currentTick < E(G->self)->numTicks)
 	{
@@ -1024,7 +1024,7 @@ void SUB_CalcMoveSplineTick_norotate ()
 	QCPP_ENTERF(8459, 8);
 	glm::vec3 nextOrigin;
 	// self.currentTick = self.currentTick + 1;
-	QSETF(G->self, fld::currentTick, 399931, E(G->self)->currentTick + 1.0f);
+	QSETF(G->self, fld::currentTick, 399940, E(G->self)->currentTick + 1.0f);
 	// if(self.currentTick < self.numTicks){
 	if (E(G->self)->currentTick < E(G->self)->numTicks)
 	{
@@ -1051,20 +1051,20 @@ void SUB_CalcMoveSplineDone ()
 	// setorigin(self, self.s_p3);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->s_p3);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 399953, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 399962, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.angles = self.s_finalangle;
-	QSETV3(G->self, fld::angles, 399956, E(G->self)->s_finalangle);
+	QSETV3(G->self, fld::angles, 399965, E(G->self)->s_finalangle);
 	// self.avelocity = '0 0 0';
-	QSETV3(G->self, fld::avelocity, 399958, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::avelocity, 399967, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 399960, -1.0f);
+	QSETF(G->self, fld::nextthink, 399969, -1.0f);
 	// if(self.think2){
 	if (E(G->self)->think2)
 	{
 		// doIt = self.think2;
 		doIt = E(G->self)->think2;
 		// self.think2 = SUB_Null;
-		QSETI(G->self, fld::think2, 399965, G->SUB_Null);
+		QSETI(G->self, fld::think2, 399974, G->SUB_Null);
 		// doIt();
 		QCALLD(doIt);
 	}
@@ -1080,18 +1080,18 @@ void SUB_CalcMoveSplineDone_norotate ()
 	// setorigin(self, self.s_p3);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->s_p3);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 399972, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 399981, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.oldorigin = self.s_finalangle;
-	QSETV3(G->self, fld::oldorigin, 399975, E(G->self)->s_finalangle);
+	QSETV3(G->self, fld::oldorigin, 399984, E(G->self)->s_finalangle);
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 399977, -1.0f);
+	QSETF(G->self, fld::nextthink, 399986, -1.0f);
 	// if(self.think2){
 	if (E(G->self)->think2)
 	{
 		// doIt = self.think2;
 		doIt = E(G->self)->think2;
 		// self.think2 = SUB_Null;
-		QSETI(G->self, fld::think2, 399982, G->SUB_Null);
+		QSETI(G->self, fld::think2, 399991, G->SUB_Null);
 		// doIt();
 		QCALLD(doIt);
 	}
@@ -1233,15 +1233,15 @@ void SUB_DoLater (int func, float later)
 	// tmp = spawn();
 	t0 = QBUILTINI(qb::spawn);
 	// tmp.think1 = func;
-	QSETI(t0, fld::think1, 400083, func);
+	QSETI(t0, fld::think1, 400092, func);
 	// tmp.enemy = self;
-	QSETI(t0, fld::enemy, 400085, G->self);
+	QSETI(t0, fld::enemy, 400094, G->self);
 	// tmp.movetarget = activator;
-	QSETI(t0, fld::movetarget, 400087, G->activator);
+	QSETI(t0, fld::movetarget, 400096, G->activator);
 	// tmp.think = SUB_DoLater_think;
-	QSETI(t0, fld::think, 400089, G->SUB_DoLater_think);
+	QSETI(t0, fld::think, 400098, G->SUB_DoLater_think);
 	// tmp.nextthink = time + later;
-	QSETF(t0, fld::nextthink, 400092, G->time + later);
+	QSETF(t0, fld::nextthink, 400101, G->time + later);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1276,13 +1276,13 @@ void SUB_DoLaterSelf (int func, float later)
 		QCPP_LEAVE(); return;
 	}
 	// self.think1 = func;
-	QSETI(G->self, fld::think1, 400105, func);
+	QSETI(G->self, fld::think1, 400114, func);
 	// self.movetarget = activator;
-	QSETI(G->self, fld::movetarget, 400107, G->activator);
+	QSETI(G->self, fld::movetarget, 400116, G->activator);
 	// self.think = SUB_DoLaterSelf_think;
-	QSETI(G->self, fld::think, 400109, G->SUB_DoLaterSelf_think);
+	QSETI(G->self, fld::think, 400118, G->SUB_DoLaterSelf_think);
 	// self.nextthink = time + later;
-	QSETF(G->self, fld::nextthink, 400112, G->time + later);
+	QSETF(G->self, fld::nextthink, 400121, G->time + later);
 	// }
 	QCPP_LEAVE(); return;
 }

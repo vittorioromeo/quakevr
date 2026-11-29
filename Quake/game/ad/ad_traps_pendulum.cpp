@@ -69,7 +69,7 @@ namespace qc
 // ad/ad_traps_pendulum.qc:20
 void ArrayGet_ad_pend_short (float __indexg)
 {
-	QCPP_ENTERF(24983, 2);
+	QCPP_ENTERF(24988, 2);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(__indexg < 0.0f))
 	{
@@ -199,14 +199,14 @@ void ArrayGet_ad_pend_short (float __indexg)
 			QCPP_RETURNG(g::ad_pend_short + 75); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
 	QCPP_RETURNG(g::ad_pend_short + 75); return;
 }
 
 // ad/ad_traps_pendulum.qc:20
 void ArraySet_ad_pend_short (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24984, 2);
+	QCPP_ENTERF(24989, 2);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(indexs___ < 0.0f))
 	{
@@ -365,14 +365,14 @@ void ArraySet_ad_pend_short (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // ad/ad_traps_pendulum.qc:20
 void ArrayGet_ad_pend_Y (float __indexg)
 {
-	QCPP_ENTERF(24985, 2);
+	QCPP_ENTERF(24990, 2);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(__indexg < 0.0f))
 	{
@@ -502,14 +502,14 @@ void ArrayGet_ad_pend_Y (float __indexg)
 			QCPP_RETURNG(g::ad_pend_Y + 75); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
 	QCPP_RETURNG(g::ad_pend_Y + 75); return;
 }
 
 // ad/ad_traps_pendulum.qc:20
 void ArraySet_ad_pend_X (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24986, 2);
+	QCPP_ENTERF(24991, 2);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(indexs___ < 0.0f))
 	{
@@ -668,14 +668,14 @@ void ArraySet_ad_pend_X (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // ad/ad_traps_pendulum.qc:20
 void ArrayGet_ad_pend_X (float __indexg)
 {
-	QCPP_ENTERF(24987, 2);
+	QCPP_ENTERF(24992, 2);
 	// vector ad_pend_X[26], ad_pend_Y[26], ad_pend_short[26];
 	if (!(__indexg < 0.0f))
 	{
@@ -805,7 +805,7 @@ void ArrayGet_ad_pend_X (float __indexg)
 			QCPP_RETURNG(g::ad_pend_X + 75); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
 	QCPP_RETURNG(g::ad_pend_X + 75); return;
 }
 
@@ -929,7 +929,7 @@ void ad_trap_pendsize (float ad_frame_seq)
 	QCPP_ENTERF(11383, 7);
 	float t0;
 	// self.cnt = ad_frame_seq * 2;
-	QSETF(G->self, fld::cnt, 535555, ad_frame_seq * 2.0f);
+	QSETF(G->self, fld::cnt, 535564, ad_frame_seq * 2.0f);
 	// if (self.spawnflags & ad_PEND_SHORT) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
@@ -937,13 +937,13 @@ void ad_trap_pendsize (float ad_frame_seq)
 		if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 		{
 			qc::ArrayGet_ad_pend_short(((G->IID_HORN_OF_CONJURING_ + ad_frame_seq) * 3.0f) / 3.0f);
-			QSETV3(G->self, fld::view_ofs, 535569, QV(OFS_RETURN));
+			QSETV3(G->self, fld::view_ofs, 535578, QV(OFS_RETURN));
 			// else self.view_ofs = ad_pend_short[ad_frame_seq];
 		}
 		else
 		{
 			qc::ArrayGet_ad_pend_short((ad_frame_seq * 3.0f) / 3.0f);
-			QSETV3(G->self, fld::view_ofs, 535575, QV(OFS_RETURN));
+			QSETV3(G->self, fld::view_ofs, 535584, QV(OFS_RETURN));
 			// if (self.spawnflags & ad_PEND_XSWING) {
 		}
 	}
@@ -951,20 +951,20 @@ void ad_trap_pendsize (float ad_frame_seq)
 	{
 		// self.pos1 = ad_pend_X[self.cnt] + self.view_ofs;
 		qc::ArrayGet_ad_pend_X((E(G->self)->cnt * 3.0f) / 3.0f);
-		QSETV3(G->self, fld::pos1, 535587, QV(OFS_RETURN) + E(G->self)->view_ofs);
+		QSETV3(G->self, fld::pos1, 535596, QV(OFS_RETURN) + E(G->self)->view_ofs);
 		// self.pos2 = ad_pend_X[self.cnt + 1] + self.view_ofs;
 		qc::ArrayGet_ad_pend_X(((E(G->self)->cnt + 1.0f) * 3.0f) / 3.0f);
-		QSETV3(G->self, fld::pos2, 535596, QV(OFS_RETURN) + E(G->self)->view_ofs);
+		QSETV3(G->self, fld::pos2, 535605, QV(OFS_RETURN) + E(G->self)->view_ofs);
 		// else {
 		// self.pos1 = ad_pend_Y[self.cnt] + self.view_ofs;
 	}
 	else
 	{
 		qc::ArrayGet_ad_pend_Y((E(G->self)->cnt * 3.0f) / 3.0f);
-		QSETV3(G->self, fld::pos1, 535605, QV(OFS_RETURN) + E(G->self)->view_ofs);
+		QSETV3(G->self, fld::pos1, 535614, QV(OFS_RETURN) + E(G->self)->view_ofs);
 		// self.pos2 = ad_pend_Y[self.cnt + 1] + self.view_ofs;
 		qc::ArrayGet_ad_pend_Y(((E(G->self)->cnt + 1.0f) * 3.0f) / 3.0f);
-		QSETV3(G->self, fld::pos2, 535614, QV(OFS_RETURN) + E(G->self)->view_ofs);
+		QSETV3(G->self, fld::pos2, 535623, QV(OFS_RETURN) + E(G->self)->view_ofs);
 		// setsize( self, self.pos1, self.pos2 );
 	}
 	QBUILTIN(qb::setsize, G->self, E(G->self)->pos1, E(G->self)->pos2);
@@ -973,9 +973,9 @@ void ad_trap_pendsize (float ad_frame_seq)
 	{
 		// self.cnt = 0.05 + (fabs(ad_PEND_MIDFRAME - (ad_frame_seq + 1)) * 0.02);
 		t0 = qbi::fabs(G->AID_PLASMA_ - (ad_frame_seq + 1.0f)) * 0.0199999996f;
-		QSETF(G->self, fld::cnt, 535627, 0.0500000007f + t0);
+		QSETF(G->self, fld::cnt, 535636, 0.0500000007f + t0);
 		// self.nextthink = time + self.cnt;
-		QSETF(G->self, fld::nextthink, 535631, G->time + E(G->self)->cnt);
+		QSETF(G->self, fld::nextthink, 535640, G->time + E(G->self)->cnt);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1010,19 +1010,19 @@ void ad_pend_swing1 ()
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle1;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
-		QSETI(G->self, fld::think, 535643, G->ad_pend_idle1);
+		QSETI(G->self, fld::think, 535652, G->ad_pend_idle1);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.state == ad_STATE_OFF) self.think = ad_pend_idle1;
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
-		QSETI(G->self, fld::think, 535649, G->ad_pend_idle1);
+		QSETI(G->self, fld::think, 535658, G->ad_pend_idle1);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.count = self.count + 1;
-	QSETF(G->self, fld::count, 535654, E(G->self)->count + 1.0f);
+	QSETF(G->self, fld::count, 535663, E(G->self)->count + 1.0f);
 	// if (self.spawnflags & ad_PEND_ONESWING && self.count > 2) {
 	t0 = (float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_);
 	t1 = QI(t0 != 0.0f);
@@ -1033,16 +1033,16 @@ void ad_pend_swing1 ()
 	if (t0 && QF(t1))
 	{
 		// self.state = ad_STATE_OFF;
-		QSETF(G->self, fld::state, 535664, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::state, 535673, G->VR_ATT_DAGGER_);
 		// self.think = ad_pend_idle1;
-		QSETI(G->self, fld::think, 535666, G->ad_pend_idle1);
+		QSETI(G->self, fld::think, 535675, G->ad_pend_idle1);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_trap_pendsize(0); // Move bbox to frame 0
 	qc::ad_trap_pendsize(0.0f);
 	// self.aflag = 1;  // Direction of pendulum blade (touch function)
-	QSETF(G->self, fld::aflag, 535671, 1.0f);
+	QSETF(G->self, fld::aflag, 535680, 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1054,7 +1054,7 @@ void ad_pend_swing2 ()
 	// void() ad_pend_swing2 =[ $pend_frame2, ad_pend_swing3 ] { ad_trap_pendsize(1);};
 	QCPP_STATE(1.0f, G->ad_pend_swing3);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(535676, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535685, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1065,7 +1065,7 @@ void ad_pend_swing3 ()
 	// void() ad_pend_swing3 =[ $pend_frame3, ad_pend_swing4 ] { ad_trap_pendsize(2);};
 	QCPP_STATE(2.0f, G->ad_pend_swing4);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(535680, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535689, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1076,14 +1076,14 @@ void ad_pend_swing4 ()
 	// void() ad_pend_swing4 =[ $pend_frame4, ad_pend_swing5 ] { ad_trap_pendsize(3);
 	QCPP_STATE(3.0f, G->ad_pend_swing5);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(535684, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535693, 1, qct::ad_trap_pendsize);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F(OFS_PARM2) = QF(E(G->self)->noise1);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 0.5f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(535690, 5, qct::sound);
+	QCPP_CALL(535699, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1094,7 +1094,7 @@ void ad_pend_swing5 ()
 	// void() ad_pend_swing5 =[ $pend_frame5,  ad_pend_swing6 ] {ad_trap_pendsize(4);};
 	QCPP_STATE(4.0f, G->ad_pend_swing6);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(535694, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535703, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1105,7 +1105,7 @@ void ad_pend_swing6 ()
 	// void() ad_pend_swing6 =[ $pend_frame6,  ad_pend_swing7 ] {ad_trap_pendsize(5);};
 	QCPP_STATE(5.0f, G->ad_pend_swing7);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(535698, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535707, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1116,7 +1116,7 @@ void ad_pend_swing7 ()
 	// void() ad_pend_swing7 =[ $pend_frame7,  ad_pend_swing8 ] {ad_trap_pendsize(6);};
 	QCPP_STATE(6.0f, G->ad_pend_swing8);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(535702, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535711, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1127,7 +1127,7 @@ void ad_pend_swing8 ()
 	// void() ad_pend_swing8 =[ $pend_frame8,  ad_pend_swing9 ] {ad_trap_pendsize(7);};
 	QCPP_STATE(7.0f, G->ad_pend_swing9);
 	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(535706, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535715, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1138,7 +1138,7 @@ void ad_pend_swing9 ()
 	// void() ad_pend_swing9 =[ $pend_frame9,  ad_pend_swing10 ] {ad_trap_pendsize(8);};
 	QCPP_STATE(8.0f, G->ad_pend_swing10);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(535710, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535719, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1149,7 +1149,7 @@ void ad_pend_swing10 ()
 	// void() ad_pend_swing10 =[ $pend_frame10, ad_pend_swing11 ] {ad_trap_pendsize(9);};
 	QCPP_STATE(9.0f, G->ad_pend_swing11);
 	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(535714, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535723, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1160,7 +1160,7 @@ void ad_pend_swing11 ()
 	// void() ad_pend_swing11 =[ $pend_frame11, ad_pend_swing12 ] {ad_trap_pendsize(10);};
 	QCPP_STATE(10.0f, G->ad_pend_swing12);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(535718, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535727, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1171,7 +1171,7 @@ void ad_pend_swing12 ()
 	// void() ad_pend_swing12 =[ $pend_frame12, ad_pend_swing13 ] {ad_trap_pendsize(11);};
 	QCPP_STATE(11.0f, G->ad_pend_swing13);
 	F(OFS_PARM0) = 11.0f;
-	QCPP_CALL(535722, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535731, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1182,7 +1182,7 @@ void ad_pend_swing13 ()
 	// void() ad_pend_swing13 =[ $pend_frame13, ad_pend_swing21 ] {ad_trap_pendsize(12);};
 	QCPP_STATE(12.0f, G->ad_pend_swing21);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(535726, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535735, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1197,19 +1197,19 @@ void ad_pend_swing21 ()
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle21;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
-		QSETI(G->self, fld::think, 535733, G->ad_pend_idle21);
+		QSETI(G->self, fld::think, 535742, G->ad_pend_idle21);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.state == ad_STATE_OFF) self.think = ad_pend_idle21;
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
-		QSETI(G->self, fld::think, 535739, G->ad_pend_idle21);
+		QSETI(G->self, fld::think, 535748, G->ad_pend_idle21);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.count = self.count + 1;
-	QSETF(G->self, fld::count, 535744, E(G->self)->count + 1.0f);
+	QSETF(G->self, fld::count, 535753, E(G->self)->count + 1.0f);
 	// if (self.spawnflags & ad_PEND_ONESWING && self.count > 2) {
 	t0 = (float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_);
 	t1 = QI(t0 != 0.0f);
@@ -1220,16 +1220,16 @@ void ad_pend_swing21 ()
 	if (t0 && QF(t1))
 	{
 		// self.state = ad_STATE_OFF;
-		QSETF(G->self, fld::state, 535754, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::state, 535763, G->VR_ATT_DAGGER_);
 		// self.think = ad_pend_idle21;
-		QSETI(G->self, fld::think, 535756, G->ad_pend_idle21);
+		QSETI(G->self, fld::think, 535765, G->ad_pend_idle21);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_trap_pendsize(12); // Move bbox to frame 12
 	qc::ad_trap_pendsize(12.0f);
 	// self.aflag = -1;  // Direction of pendulum blade (touch function)
-	QSETF(G->self, fld::aflag, 535761, -1.0f);
+	QSETF(G->self, fld::aflag, 535770, -1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1241,7 +1241,7 @@ void ad_pend_swing22 ()
 	// void() ad_pend_swing22 =[ $pend_frame12, ad_pend_swing23 ] {ad_trap_pendsize(11);};
 	QCPP_STATE(11.0f, G->ad_pend_swing23);
 	F(OFS_PARM0) = 11.0f;
-	QCPP_CALL(535766, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535775, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1252,7 +1252,7 @@ void ad_pend_swing23 ()
 	// void() ad_pend_swing23 =[ $pend_frame11, ad_pend_swing24 ] {ad_trap_pendsize(10);};
 	QCPP_STATE(10.0f, G->ad_pend_swing24);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(535770, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535779, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1263,14 +1263,14 @@ void ad_pend_swing24 ()
 	// void() ad_pend_swing24 =[ $pend_frame10, ad_pend_swing25 ] {ad_trap_pendsize(9);
 	QCPP_STATE(9.0f, G->ad_pend_swing25);
 	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(535774, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535783, 1, qct::ad_trap_pendsize);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F(OFS_PARM2) = QF(E(G->self)->noise1);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 0.5f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(535780, 5, qct::sound);
+	QCPP_CALL(535789, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1281,7 +1281,7 @@ void ad_pend_swing25 ()
 	// void() ad_pend_swing25 =[ $pend_frame9, ad_pend_swing26 ] {ad_trap_pendsize(8);};
 	QCPP_STATE(8.0f, G->ad_pend_swing26);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(535784, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535793, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1292,7 +1292,7 @@ void ad_pend_swing26 ()
 	// void() ad_pend_swing26 =[ $pend_frame8, ad_pend_swing27 ] {ad_trap_pendsize(7);};
 	QCPP_STATE(7.0f, G->ad_pend_swing27);
 	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(535788, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535797, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1303,7 +1303,7 @@ void ad_pend_swing27 ()
 	// void() ad_pend_swing27 =[ $pend_frame7, ad_pend_swing28 ] {ad_trap_pendsize(6);};
 	QCPP_STATE(6.0f, G->ad_pend_swing28);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(535792, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535801, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1314,7 +1314,7 @@ void ad_pend_swing28 ()
 	// void() ad_pend_swing28 =[ $pend_frame6, ad_pend_swing29 ] {ad_trap_pendsize(5);};
 	QCPP_STATE(5.0f, G->ad_pend_swing29);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(535796, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535805, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1325,7 +1325,7 @@ void ad_pend_swing29 ()
 	// void() ad_pend_swing29 =[ $pend_frame5, ad_pend_swing30 ] {ad_trap_pendsize(4);};
 	QCPP_STATE(4.0f, G->ad_pend_swing30);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(535800, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535809, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1336,7 +1336,7 @@ void ad_pend_swing30 ()
 	// void() ad_pend_swing30 =[ $pend_frame4, ad_pend_swing31 ] {ad_trap_pendsize(3);};
 	QCPP_STATE(3.0f, G->ad_pend_swing31);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(535804, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535813, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1347,7 +1347,7 @@ void ad_pend_swing31 ()
 	// void() ad_pend_swing31 =[ $pend_frame3, ad_pend_swing32 ] {ad_trap_pendsize(2);};
 	QCPP_STATE(2.0f, G->ad_pend_swing32);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(535808, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535817, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1358,7 +1358,7 @@ void ad_pend_swing32 ()
 	// void() ad_pend_swing32 =[ $pend_frame2, ad_pend_swing33 ] {ad_trap_pendsize(1);};
 	QCPP_STATE(1.0f, G->ad_pend_swing33);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(535812, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535821, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1369,7 +1369,7 @@ void ad_pend_swing33 ()
 	// void() ad_pend_swing33 =[ $pend_frame1, ad_pend_swing1 ] {ad_trap_pendsize(0);};
 	QCPP_STATE(0.0f, G->ad_pend_swing1);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(535816, 1, qct::ad_trap_pendsize);
+	QCPP_CALL(535825, 1, qct::ad_trap_pendsize);
 	QCPP_LEAVE(); return;
 }
 
@@ -1402,7 +1402,7 @@ void ad_trap_pendulum_touch ()
 	// if (self.waitmin > 0) self.ad_attack_finished = time + self.waitmin;
 	if (E(G->self)->waitmin > 0.0f)
 	{
-		QSETF(G->self, fld::ad_attack_finished, 535846, G->time + E(G->self)->waitmin);
+		QSETF(G->self, fld::ad_attack_finished, 535855, G->time + E(G->self)->waitmin);
 	}
 	// if (self.ad_pain_finished < time) {
 	if (E(G->self)->ad_pain_finished < G->time)
@@ -1410,7 +1410,7 @@ void ad_trap_pendulum_touch ()
 		// sound ( self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise2)), 1.0f, G->TRUE_);
 		// self.ad_pain_finished = time + 1;
-		QSETF(G->self, fld::ad_pain_finished, 535858, G->time + 1.0f);
+		QSETF(G->self, fld::ad_pain_finished, 535867, G->time + 1.0f);
 	}
 	// if (other.flags & ad_FL_MONSTER)
 	if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1427,15 +1427,15 @@ void ad_trap_pendulum_touch ()
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		QSETF(G->other, fld::velocity_x, 535885, E(G->self)->aflag * 250.0f);
+		QSETF(G->other, fld::velocity_x, 535894, E(G->self)->aflag * 250.0f);
 		// else other.velocity_y = self.aflag * 250;
 	}
 	else
 	{
-		QSETF(G->other, fld::velocity_y, 535890, E(G->self)->aflag * 250.0f);
+		QSETF(G->other, fld::velocity_y, 535899, E(G->self)->aflag * 250.0f);
 		// other.velocity_z = 200;  // Little upward lift
 	}
-	QSETF(G->other, fld::velocity_z, 535892, 200.0f);
+	QSETF(G->other, fld::velocity_z, 535901, 200.0f);
 	// ad_SpawnMeatSpray (other, other, ad_crandom() * 200);
 	t0 = qc::ad_crandom() * 200.0f;
 	qc::ad_SpawnMeatSpray(G->other, G->other, t0);
@@ -1447,10 +1447,10 @@ void ad_trap_pendulum_touch ()
 void ad_trap_pendulum_fire ()
 {
 	QCPP_ENTERF(11413, 5);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.count = 0;
-	QSETF(G->self, fld::count, 535901, 0.0f);
+	QSETF(G->self, fld::count, 535910, 0.0f);
 	// if (self.frame != 0 && self.frame != ad_PEND_MAXFRAME)
 	t0 = QI(E(G->self)->frame != 0.0f);
 	if (t0)
@@ -1460,21 +1460,21 @@ void ad_trap_pendulum_fire ()
 	if (QF(t0) && t1)
 	{
 		// self.frame = self.ad_frame_override;
-		QSETF(G->self, fld::frame, 535911, E(G->self)->ad_frame_override);
+		QSETF(G->self, fld::frame, 535920, E(G->self)->ad_frame_override);
 	}
 	// if (self.frame == 0) self.think = ad_pend_swing1;
 	if (E(G->self)->frame == 0.0f)
 	{
-		QSETI(G->self, fld::think, 535916, G->ad_pend_swing1);
+		QSETI(G->self, fld::think, 535925, G->ad_pend_swing1);
 		// else self.think = ad_pend_swing13;
 	}
 	else
 	{
-		QSETI(G->self, fld::think, 535919, G->ad_pend_swing13);
+		QSETI(G->self, fld::think, 535928, G->ad_pend_swing13);
 		// self.nextthink = time + 0.01 + self.wait;
 	}
 	t0 = QI((G->time + 0.00999999978f) + E(G->self)->wait);
-	QSETF(G->self, fld::nextthink, 535924, QF(t0));
+	QSETF(G->self, fld::nextthink, 535933, QF(t0));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1487,9 +1487,9 @@ void ad_trap_pendulum_use ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_ENT_STARTOFF;
-		QSETF(G->self, fld::spawnflags, 535933, E(G->self)->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		QSETF(G->self, fld::spawnflags, 535942, E(G->self)->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// self.state = ad_STATE_OFF; // use toggle function
-		QSETF(G->self, fld::state, 535935, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::state, 535944, G->VR_ATT_DAGGER_);
 		// self.ad_estate_on();  // switch on
 		QCALLD(E(G->self)->ad_estate_on);
 	}
@@ -1502,14 +1502,14 @@ void ad_trap_pendulum_use ()
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
 		// self.state = ad_STATE_ON;
-		QSETF(G->self, fld::state, 535947, G->TRUE_);
+		QSETF(G->self, fld::state, 535956, G->TRUE_);
 		// ad_trap_pendulum_fire();
 		qc::ad_trap_pendulum_fire();
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else self.state = ad_STATE_OFF;
-	QSETF(G->self, fld::state, 535951, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 535960, G->VR_ATT_DAGGER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1519,11 +1519,11 @@ void ad_trap_pendulum_on ()
 {
 	QCPP_ENTERF(11415, 9);
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 535954, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 535963, G->TRUE_);
 	// self.solid = ad_SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 535956, G->TRUE_);
+	QSETF(G->self, fld::solid, 535965, G->TRUE_);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 535958, 0.0f);
+	QSETF(G->self, fld::movetype, 535967, 0.0f);
 	// setmodel (self, self.mdl);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
 	// setsize (self, self.mins , self.maxs);
@@ -1539,19 +1539,19 @@ void ad_trap_pendulum_off ()
 {
 	QCPP_ENTERF(11416, 9);
 	// self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 535970, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 535979, G->VR_ATT_DAGGER_);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 535972, 0.0f);
+	QSETF(G->self, fld::movetype, 535981, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 535974, 0.0f);
+	QSETF(G->self, fld::solid, 535983, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// self.frame = self.ad_frame_override;
-	QSETF(G->self, fld::frame, 535980, E(G->self)->ad_frame_override);
+	QSETF(G->self, fld::frame, 535989, E(G->self)->ad_frame_override);
 	// self.state = ad_STATE_OFF;
-	QSETF(G->self, fld::state, 535982, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 535991, G->VR_ATT_DAGGER_);
 	// self.think = ad_SUB_Null;
-	QSETI(G->self, fld::think, 535984, G->ad_SUB_Null);
+	QSETI(G->self, fld::think, 535993, G->ad_SUB_Null);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1561,7 +1561,7 @@ void ad_trap_pendulum_disable ()
 {
 	QCPP_ENTERF(11417, 3);
 	// self.state = ad_STATE_OFF;
-	QSETF(G->self, fld::state, 535987, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 535996, G->VR_ATT_DAGGER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1573,94 +1573,94 @@ void ad_trap_pendlong ()
 	// if (self.spawnflags & ad_PEND_SHORT) self.mdl = "progs/trap_pendshort.mdl";
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
-		QSETI(G->self, fld::mdl, 535994, QSTR(68640, "progs/trap_pendshort.mdl"));
+		QSETI(G->self, fld::mdl, 536003, QSTR(68647, "progs/trap_pendshort.mdl"));
 		// else self.mdl = "progs/trap_pendlong.mdl";
 	}
 	else
 	{
-		QSETI(G->self, fld::mdl, 535997, QSTR(68641, "progs/trap_pendlong.mdl"));
+		QSETI(G->self, fld::mdl, 536006, QSTR(68648, "progs/trap_pendlong.mdl"));
 		// precache_model (self.mdl);
 	}
 	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
 	// self.view_ofs = '0 0 -108'; // Offset bbox vectors (new model different location)
-	QSETV3(G->self, fld::view_ofs, 536001, glm::vec3(0.0f, 0.0f, -108.0f));
+	QSETV3(G->self, fld::view_ofs, 536010, glm::vec3(0.0f, 0.0f, -108.0f));
 	// self.oldorigin = '0 0 0'; // Entity is correct location
-	QSETV3(G->self, fld::oldorigin, 536003, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::oldorigin, 536012, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.noise1 = "traps/pend_swing.wav";
-	QSETI(G->self, fld::noise1, 536005, QSTR(68645, "traps/pend_swing.wav"));
+	QSETI(G->self, fld::noise1, 536014, QSTR(68652, "traps/pend_swing.wav"));
 	// self.noise2 = "traps/pend_hit.wav";
-	QSETI(G->self, fld::noise2, 536007, QSTR(68646, "traps/pend_hit.wav"));
+	QSETI(G->self, fld::noise2, 536016, QSTR(68653, "traps/pend_hit.wav"));
 	// precache_sound (self.noise1);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
 	// precache_sound (self.noise2);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise2));
 	// self.ad_classtype = ad_CT_PENDULUM;
-	QSETF(G->self, fld::ad_classtype, 536013, G->ad_CT_PENDULUM);
+	QSETF(G->self, fld::ad_classtype, 536022, G->ad_CT_PENDULUM);
 	// if (self.dmg == 0) self.dmg = 5; // Default touch damage
 	if (E(G->self)->dmg == 0.0f)
 	{
-		QSETF(G->self, fld::dmg, 536018, 5.0f);
+		QSETF(G->self, fld::dmg, 536027, 5.0f);
 	}
 	// if (self.dmg < 0) self.dmg = 0;  // Use -1 for no damage option
 	if (E(G->self)->dmg < 0.0f)
 	{
-		QSETF(G->self, fld::dmg, 536023, 0.0f);
+		QSETF(G->self, fld::dmg, 536032, 0.0f);
 	}
 	// if (self.wait <= 0) self.wait = 0; // Default starting delay
 	if (E(G->self)->wait <= 0.0f)
 	{
-		QSETF(G->self, fld::wait, 536028, 0.0f);
+		QSETF(G->self, fld::wait, 536037, 0.0f);
 	}
 	// if (!self.waitmin) self.waitmin = 0.5; // Damage throttle
 	if (!QI(E(G->self)->waitmin))
 	{
-		QSETF(G->self, fld::waitmin, 536032, 0.5f);
+		QSETF(G->self, fld::waitmin, 536041, 0.5f);
 	}
 	// self.state = ad_STATE_OFF;
-	QSETF(G->self, fld::state, 536034, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 536043, G->VR_ATT_DAGGER_);
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[PENDULUM]\b missing targetname, cannot be triggered!\n");
-		QBUILTIN(qb::dprint, QSTR(68647, ".......... missing targetname, cannot be triggered!\n"));
+		QBUILTIN(qb::dprint, QSTR(68654, ".......... missing targetname, cannot be triggered!\n"));
 	}
 	// if (self.spawnflags & ad_PEND_XSWING) self.angles = '0 270 0';
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		QSETV3(G->self, fld::angles, 536045, glm::vec3(0.0f, 270.0f, 0.0f));
+		QSETV3(G->self, fld::angles, 536054, glm::vec3(0.0f, 270.0f, 0.0f));
 		// else self.angles = '0 0 0';
 	}
 	else
 	{
-		QSETV3(G->self, fld::angles, 536048, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::angles, 536057, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if (self.spawnflags & ad_PEND_REVERSE) self.ad_frame_override = ad_PEND_MAXFRAME;
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
-		QSETF(G->self, fld::ad_frame_override, 536054, G->IID_EMPATHY_SHIELDS_);
+		QSETF(G->self, fld::ad_frame_override, 536063, G->IID_EMPATHY_SHIELDS_);
 		// else self.ad_frame_override = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_frame_override, 536057, 0.0f);
+		QSETF(G->self, fld::ad_frame_override, 536066, 0.0f);
 		// self.frame = self.ad_frame_override;
 	}
-	QSETF(G->self, fld::frame, 536060, E(G->self)->ad_frame_override);
+	QSETF(G->self, fld::frame, 536069, E(G->self)->ad_frame_override);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 536065, G->ad_entity_state_use);
+		QSETI(G->self, fld::use, 536074, G->ad_entity_state_use);
 	}
 	// self.ad_estate_on = ad_trap_pendulum_on;
-	QSETI(G->self, fld::ad_estate_on, 536067, G->ad_trap_pendulum_on);
+	QSETI(G->self, fld::ad_estate_on, 536076, G->ad_trap_pendulum_on);
 	// self.ad_estate_off = ad_trap_pendulum_off;
-	QSETI(G->self, fld::ad_estate_off, 536069, G->ad_trap_pendulum_off);
+	QSETI(G->self, fld::ad_estate_off, 536078, G->ad_trap_pendulum_off);
 	// self.ad_estate_use = ad_trap_pendulum_use;
-	QSETI(G->self, fld::ad_estate_use, 536071, G->ad_trap_pendulum_use);
+	QSETI(G->self, fld::ad_estate_use, 536080, G->ad_trap_pendulum_use);
 	// self.ad_estate_disable = ad_trap_pendulum_disable;
-	QSETI(G->self, fld::ad_estate_disable, 536073, G->ad_trap_pendulum_disable);
+	QSETI(G->self, fld::ad_estate_disable, 536082, G->ad_trap_pendulum_disable);
 	// self.touch = ad_trap_pendulum_touch;
-	QSETI(G->self, fld::touch, 536075, G->ad_trap_pendulum_touch);
+	QSETI(G->self, fld::touch, 536084, G->ad_trap_pendulum_touch);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -1679,7 +1679,7 @@ void ad_trap_pendlongx ()
 {
 	QCPP_ENTERF(11419, 5);
 	// self.spawnflags = self.spawnflags | ad_PEND_XSWING;
-	QSETF(G->self, fld::spawnflags, 536089, (float)((int)E(G->self)->spawnflags | (int)G->FL_MONSTER_));
+	QSETF(G->self, fld::spawnflags, 536098, (float)((int)E(G->self)->spawnflags | (int)G->FL_MONSTER_));
 	// ad_trap_pendlong();
 	qc::ad_trap_pendlong();
 	// }
@@ -1691,7 +1691,7 @@ void ad_trap_pendshort ()
 {
 	QCPP_ENTERF(11420, 5);
 	// self.spawnflags = self.spawnflags | ad_PEND_SHORT;
-	QSETF(G->self, fld::spawnflags, 536095, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	QSETF(G->self, fld::spawnflags, 536104, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	// ad_trap_pendlong();
 	qc::ad_trap_pendlong();
 	// }
@@ -1703,9 +1703,9 @@ void ad_trap_pendshortx ()
 {
 	QCPP_ENTERF(11421, 9);
 	// self.spawnflags = self.spawnflags | ad_PEND_SHORT;
-	QSETF(G->self, fld::spawnflags, 536101, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	QSETF(G->self, fld::spawnflags, 536110, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	// self.spawnflags = self.spawnflags | ad_PEND_XSWING;
-	QSETF(G->self, fld::spawnflags, 536105, (float)((int)E(G->self)->spawnflags | (int)G->FL_MONSTER_));
+	QSETF(G->self, fld::spawnflags, 536114, (float)((int)E(G->self)->spawnflags | (int)G->FL_MONSTER_));
 	// ad_trap_pendlong();
 	qc::ad_trap_pendlong();
 	// }

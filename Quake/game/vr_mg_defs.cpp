@@ -79,7 +79,7 @@ void MG_RegisterFrameTickEntity (int ent)
 {
 	QCPP_ENTERF(1700, 3);
 	// void(entity ent) MG_RegisterFrameTickEntity = { ent.MG_registered = TRUE; };
-	QSETF(ent, fld::MG_registered, 147526, G->TRUE_);
+	QSETF(ent, fld::MG_registered, 147535, G->TRUE_);
 	QCPP_LEAVE(); return;
 }
 
@@ -88,7 +88,7 @@ void MG_RemoveFrameTickEntity (int ent)
 {
 	QCPP_ENTERF(1701, 3);
 	// void(entity ent) MG_RemoveFrameTickEntity = { ent.MG_registered = FALSE; };
-	QSETF(ent, fld::MG_registered, 147529, 0.0f);
+	QSETF(ent, fld::MG_registered, 147538, 0.0f);
 	QCPP_LEAVE(); return;
 }
 

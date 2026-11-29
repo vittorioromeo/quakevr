@@ -28,7 +28,7 @@ namespace qc
 // vr_fields.qc:218
 void ArrayGet_holsterhover (float __indexg)
 {
-	QCPP_ENTERF(24835, 2);
+	QCPP_ENTERF(24840, 2);
 	// .float holsterhover[6];
 	if (!(__indexg < 0.0f))
 	{
@@ -60,7 +60,7 @@ void ArrayGet_holsterhover (float __indexg)
 			QCPP_RETURNG(g::holsterhover + 5); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
 	QCPP_RETURNG(g::holsterhover + 5); return;
 }
 
@@ -68,7 +68,7 @@ void ArrayGet_holsterhover (float __indexg)
 // vr_fields.qc:219
 void ArrayGet_holsterprevhover (float __indexg)
 {
-	QCPP_ENTERF(24861, 2);
+	QCPP_ENTERF(24866, 2);
 	// .float holsterprevhover[6];
 	if (!(__indexg < 0.0f))
 	{
@@ -100,7 +100,7 @@ void ArrayGet_holsterprevhover (float __indexg)
 			QCPP_RETURNG(g::holsterprevhover + 5); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
 	QCPP_RETURNG(g::holsterprevhover + 5); return;
 }
 } // namespace qc

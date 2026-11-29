@@ -30,7 +30,7 @@ namespace qc
 // vr_rules_numbers.qc:21
 void ArrayGet_VR_RN (float __indexg)
 {
-	QCPP_ENTERF(24774, 2);
+	QCPP_ENTERF(24779, 2);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -272,7 +272,7 @@ void ArrayGet_VR_RN (float __indexg)
 			QCPP_RETURNG(g::VR_RN_ + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::VR_RN_ + 47); return;
 }
 
@@ -298,7 +298,7 @@ float VR_RN_Row ()
 float VR_RN_ArmorType (float xTier)
 {
 	QCPP_ENTERF(783, 1);
-	float ternary, ternary_77496, t0;
+	float ternary, ternary_77513, t0;
 	[[maybe_unused]] glm::vec3 v5;
 	[[maybe_unused]] glm::vec3 v6;
 	[[maybe_unused]] glm::vec3 v7;
@@ -326,13 +326,13 @@ float VR_RN_ArmorType (float xTier)
 	}
 	if (xTier == 1.0f)
 	{
-		ternary_77496 = v0.y;
+		ternary_77513 = v0.y;
 	}
 	else
 	{
-		ternary_77496 = v0.x;
+		ternary_77513 = v0.x;
 	}
-	ternary = ternary_77496;
+	ternary = ternary_77513;
 	return QRET(ternary);
 }
 
@@ -340,7 +340,7 @@ float VR_RN_ArmorType (float xTier)
 float VR_RN_ArmorTake (int xPlayer, float xType, float xValue)
 {
 	QCPP_ENTERF(784, 1);
-	float have, type, ternary, ternary_77500, ternary_77501, ternary_77502, t0;
+	float have, type, ternary, ternary_77517, ternary_77518, ternary_77519, t0;
 	[[maybe_unused]] glm::vec3 v6;
 	[[maybe_unused]] glm::vec3 v7;
 	glm::vec3 v0, v1, v4, v5;
@@ -378,11 +378,11 @@ float VR_RN_ArmorTake (int xPlayer, float xType, float xValue)
 		// return ((type * have) >= (xType * xValue)) ? 0 : xValue;
 		if ((type * have) >= (xType * xValue))
 		{
-			ternary_77500 = 0.0f;
-			return QRET(ternary_77500);
+			ternary_77517 = 0.0f;
+			return QRET(ternary_77517);
 		}
-		ternary_77500 = xValue;
-		return QRET(ternary_77500);
+		ternary_77517 = xValue;
+		return QRET(ternary_77517);
 	}
 	// if(xType < type)
 	if (xType < type)
@@ -401,14 +401,14 @@ float VR_RN_ArmorTake (int xPlayer, float xType, float xValue)
 		}
 		// if(xType == n.armorYellow && type == n.armorRed && have > 100) return 0;
 		t0 = (xType == v0.y) && (type == v0.z);
-		if (!(t0 && (have > 100.0f))) goto s97329;
+		if (!(t0 && (have > 100.0f))) goto s97338;
 		return QRET(0.0f);
 	}
 	// else if(xType == type)
 	if (xType == type)
 	{
 		// if(xValue <= have) return 0;
-		if (!(xValue <= have)) goto s97329;
+		if (!(xValue <= have)) goto s97338;
 		return QRET(0.0f);
 	}
 	// else if(xValue < have)
@@ -418,24 +418,24 @@ float VR_RN_ArmorTake (int xPlayer, float xType, float xValue)
 		if ((xType == v0.z) && (type == v0.x))
 		{
 			t0 = qbi::floor(((xValue * 3.0f) + have) / 4.0f);
-			ternary_77501 = t0;
+			ternary_77518 = t0;
 		}
 		else
 		{
-			ternary_77501 = qbi::floor((xValue + have) / 2.0f);
+			ternary_77518 = qbi::floor((xValue + have) / 2.0f);
 		}
-		xValue = ternary_77501;
+		xValue = ternary_77518;
 	}
 	// return n.armorMax > 0 ? min(xValue, n.armorMax) : xValue;
-s97329:
+s97338:
 	if (v1.y > 0.0f)
 	{
 		t0 = qbi::min_(xValue, v1.y);
-		ternary_77502 = t0;
-		return QRET(ternary_77502);
+		ternary_77519 = t0;
+		return QRET(ternary_77519);
 	}
-	ternary_77502 = xValue;
-	return QRET(ternary_77502);
+	ternary_77519 = xValue;
+	return QRET(ternary_77519);
 }
 
 // vr_rules_numbers.qc:87
@@ -452,7 +452,7 @@ float VR_RN_MegaRot (int xPlayer)
 		return QRET(0.0f);
 	}
 	// xPlayer.vr_rn_rot = time + 5;
-	QSETF(xPlayer, fld::vr_rn_rot, 97347, G->time + 5.0f);
+	QSETF(xPlayer, fld::vr_rn_rot, 97356, G->time + 5.0f);
 	// VR_ItemUtil_EntAddItem(xPlayer, IID_SUPERHEALTH);
 	qc::VR_ItemUtil_EntAddItem(xPlayer, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// return TRUE;
@@ -473,14 +473,14 @@ void VR_RN_PlayerFrame ()
 	if (E(G->self)->health > E(G->self)->max_health)
 	{
 		// self.health = self.health - 1;
-		QSETF(G->self, fld::health, 97367, E(G->self)->health - 1.0f);
+		QSETF(G->self, fld::health, 97376, E(G->self)->health - 1.0f);
 		// self.vr_rn_rot = time + 1;
-		QSETF(G->self, fld::vr_rn_rot, 97370, G->time + 1.0f);
+		QSETF(G->self, fld::vr_rn_rot, 97379, G->time + 1.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_rn_rot = 0;
-	QSETF(G->self, fld::vr_rn_rot, 97373, 0.0f);
+	QSETF(G->self, fld::vr_rn_rot, 97382, 0.0f);
 	// VR_ItemUtil_EntDelItem(self, IID_SUPERHEALTH);
 	qc::VR_ItemUtil_EntDelItem(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
@@ -515,7 +515,7 @@ float VR_RN_KeyTake (int xPlayer, float xIid, float xHad)
 	{
 		// xPlayer.worldtype = xPlayer.worldtype - extra * unit; // (a stale count from keys lost otherwise)
 		t0 = E(xPlayer)->worldtype - (extra * unit);
-		QSETF(xPlayer, fld::worldtype, 97399, t0);
+		QSETF(xPlayer, fld::worldtype, 97408, t0);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -529,7 +529,7 @@ float VR_RN_KeyTake (int xPlayer, float xIid, float xHad)
 		return QRET(0.0f);
 	}
 	// xPlayer.worldtype = xPlayer.worldtype + unit;
-	QSETF(xPlayer, fld::worldtype, 97412, E(xPlayer)->worldtype + unit);
+	QSETF(xPlayer, fld::worldtype, 97421, E(xPlayer)->worldtype + unit);
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -594,30 +594,30 @@ void VR_RN_MonsterNumbers (int e)
 	v6 = v10;
 	v7 = v11;
 	// if(e.classname == "monster_army" && e.health == q.hpArmy) e.health = n.hpArmy;
-	if (QCPP_SEQ(E(e)->classname, QSTR(53644, "monster_army")) && E(e)->health == v2.y)
+	if (QCPP_SEQ(E(e)->classname, QSTR(53651, "monster_army")) && E(e)->health == v2.y)
 	{
-		QSETF(e, fld::health, 97485, v6.y);
+		QSETF(e, fld::health, 97494, v6.y);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if(e.classname == "monster_dog" && e.health == q.hpDog) e.health = n.hpDog;
-	if (QCPP_SEQ(E(e)->classname, QSTR(53512, "monster_dog")) && E(e)->health == v2.z)
+	if (QCPP_SEQ(E(e)->classname, QSTR(53519, "monster_dog")) && E(e)->health == v2.z)
 	{
-		QSETF(e, fld::health, 97495, v6.z);
+		QSETF(e, fld::health, 97504, v6.z);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if(e.classname == "monster_fish" && e.health == q.hpFish) e.health = n.hpFish;
-	if (QCPP_SEQ(E(e)->classname, QSTR(53516, "monster_fish")) && E(e)->health == v3.x)
+	if (QCPP_SEQ(E(e)->classname, QSTR(53523, "monster_fish")) && E(e)->health == v3.x)
 	{
-		QSETF(e, fld::health, 97505, v7.x);
+		QSETF(e, fld::health, 97514, v7.x);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if(e.classname == "monster_knight" && e.health == q.hpKnight) e.health = n.hpKnight;
-	if (QCPP_SEQ(E(e)->classname, QSTR(53517, "monster_knight")) && E(e)->health == v3.y)
+	if (QCPP_SEQ(E(e)->classname, QSTR(53524, "monster_knight")) && E(e)->health == v3.y)
 	{
-		QSETF(e, fld::health, 97515, v7.y);
+		QSETF(e, fld::health, 97524, v7.y);
 	}
 	// };
 	QCPP_LEAVE(); return;

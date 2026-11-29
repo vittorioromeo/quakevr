@@ -50,12 +50,12 @@ void earthquake_rumble ()
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NONE);
-	I(OFS_RETURN) = qc::VR_SoundOr(QSTR(62356, "equake/rumble.wav"), QSTR(55489, "misc/quake.wav"), QSTR(62357, "sound/equake/rumble.wav"));
+	I(OFS_RETURN) = qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"));
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->cVR_OffHand);
 	// self.think = earthquake_rumble;
-	QSETI(G->self, fld::think, 380928, G->earthquake_rumble);
+	QSETI(G->self, fld::think, 380937, G->earthquake_rumble);
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 380931, G->time + 1.0f);
+	QSETF(G->self, fld::nextthink, 380940, G->time + 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -71,13 +71,13 @@ void start_earthquake ()
 	{
 		// self.attack_finished = time + random() * self.delay;
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::attack_finished, 380943, G->time + (F(OFS_RETURN) * E(G->self)->delay));
+		QSETF(G->self, fld::attack_finished, 380952, G->time + (F(OFS_RETURN) * E(G->self)->delay));
 		// else
 		// self.attack_finished = time + self.delay;
 	}
 	else
 	{
-		QSETF(G->self, fld::attack_finished, 380948, G->time + E(G->self)->delay);
+		QSETF(G->self, fld::attack_finished, 380957, G->time + E(G->self)->delay);
 		// earthquake_rumble();
 	}
 	qc::earthquake_rumble();
@@ -92,18 +92,18 @@ void stop_earthquake ()
 	// earthquake_active = 0;
 	G->earthquake_active = 0.0f;
 	// self.think = start_earthquake;
-	QSETI(G->self, fld::think, 380953, G->start_earthquake);
+	QSETI(G->self, fld::think, 380962, G->start_earthquake);
 	// if(self.spawnflags & EQ_RANDOM)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.nextthink = time + random() * self.wait;
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::nextthink, 380963, G->time + (F(OFS_RETURN) * E(G->self)->wait));
+		QSETF(G->self, fld::nextthink, 380972, G->time + (F(OFS_RETURN) * E(G->self)->wait));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + self.wait;
-	QSETF(G->self, fld::nextthink, 380968, G->time + E(G->self)->wait);
+	QSETF(G->self, fld::nextthink, 380977, G->time + E(G->self)->wait);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -129,22 +129,22 @@ void earthquake ()
 	if (!QI(E(G->self)->delay))
 	{
 		// self.delay = 20;
-		QSETF(G->self, fld::delay, 380973, 20.0f);
+		QSETF(G->self, fld::delay, 380982, 20.0f);
 	}
 	// if(!self.wait)
 	if (!QI(E(G->self)->wait))
 	{
 		// self.wait = 60;
-		QSETF(G->self, fld::wait, 380977, 60.0f);
+		QSETF(G->self, fld::wait, 380986, 60.0f);
 	}
 	// if(!self.weapon)
 	if (!QI(E(G->self)->weapon))
 	{
 		// self.weapon = 40;
-		QSETF(G->self, fld::weapon, 380981, 40.0f);
+		QSETF(G->self, fld::weapon, 380990, 40.0f);
 	}
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
-	QBUILTIN(qb::precache_sound, QF(qc::VR_SoundOr(QSTR(62356, "equake/rumble.wav"), QSTR(55489, "misc/quake.wav"), QSTR(62357, "sound/equake/rumble.wav"))));
+	QBUILTIN(qb::precache_sound, QF(qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"))));
 	// earthquake_active = 0;
 	G->earthquake_active = 0.0f;
 	// earthquake_intensity = self.weapon * 0.5;
@@ -152,9 +152,9 @@ void earthquake ()
 	// setsize(self, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.think = stop_earthquake;
-	QSETI(G->self, fld::think, 380996, G->stop_earthquake);
+	QSETI(G->self, fld::think, 381005, G->stop_earthquake);
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 380999, G->time + 1.0f);
+	QSETF(G->self, fld::nextthink, 381008, G->time + 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -171,13 +171,13 @@ void earthquake_touch ()
 		if (E(G->self)->attack_finished < G->time)
 		{
 			// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NORM);
-			I(OFS_RETURN) = qc::VR_SoundOr(QSTR(62356, "equake/rumble.wav"), QSTR(55489, "misc/quake.wav"), QSTR(62357, "sound/equake/rumble.wav"));
+			I(OFS_RETURN) = qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"));
 			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 			// self.attack_finished = time + 1;
-			QSETF(G->self, fld::attack_finished, 381019, G->time + 1.0f);
+			QSETF(G->self, fld::attack_finished, 381028, G->time + 1.0f);
 		}
 		// if(other.classname == "player")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 		{
 			// if(other.flags & FL_ONGROUND)
 			if ((float)((int)E(G->other)->flags & (int)G->FL_ONGROUND_) != 0.0f)
@@ -189,7 +189,7 @@ void earthquake_touch ()
 				t0 = t0 + ((F(OFS_RETURN) * E(G->self)->weapon) * 2.0f);
 				// self.weapon;
 				t0 = t0 - E(G->self)->weapon;
-				QSETF(G->other, fld::velocity_x, 381036, t0);
+				QSETF(G->other, fld::velocity_x, 381045, t0);
 				// other.velocity_y = other.velocity_y +
 				t0 = E(G->other)->velocity.y;
 				// (random() * self.weapon * 2) -
@@ -197,7 +197,7 @@ void earthquake_touch ()
 				t0 = t0 + ((F(OFS_RETURN) * E(G->self)->weapon) * 2.0f);
 				// self.weapon;
 				t0 = t0 - E(G->self)->weapon;
-				QSETF(G->other, fld::velocity_y, 381046, t0);
+				QSETF(G->other, fld::velocity_y, 381055, t0);
 				// other.velocity_z = other.velocity_z +
 				t0 = E(G->other)->velocity.z;
 				// (random() * self.weapon * 2) -
@@ -205,7 +205,7 @@ void earthquake_touch ()
 				t0 = t0 + ((F(OFS_RETURN) * E(G->self)->weapon) * 2.0f);
 				// self.weapon;
 				t0 = t0 - E(G->self)->weapon;
-				QSETF(G->other, fld::velocity_z, 381056, t0);
+				QSETF(G->other, fld::velocity_z, 381065, t0);
 			}
 			// };
 		}
@@ -218,7 +218,7 @@ void rogue_earthquake_use ()
 {
 	QCPP_ENTERF(7249, 5);
 	// self.delay = !self.delay;
-	QSETF(G->self, fld::delay, 381061, !E(G->self)->delay);
+	QSETF(G->self, fld::delay, 381070, !E(G->self)->delay);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -238,26 +238,26 @@ void trigger_earthquake ()
 {
 	QCPP_ENTERF(7250, 4);
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
-	QBUILTIN(qb::precache_sound, QF(qc::VR_SoundOr(QSTR(62356, "equake/rumble.wav"), QSTR(55489, "misc/quake.wav"), QSTR(62357, "sound/equake/rumble.wav"))));
+	QBUILTIN(qb::precache_sound, QF(qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"))));
 	// if(!self.weapon)
 	if (!QI(E(G->self)->weapon))
 	{
 		// self.weapon = 40;
-		QSETF(G->self, fld::weapon, 381072, 40.0f);
+		QSETF(G->self, fld::weapon, 381081, 40.0f);
 	}
 	// self.weapon = self.weapon * 0.5;
-	QSETF(G->self, fld::weapon, 381076, E(G->self)->weapon * 0.5f);
+	QSETF(G->self, fld::weapon, 381085, E(G->self)->weapon * 0.5f);
 	// self.delay = 1;
-	QSETF(G->self, fld::delay, 381078, 1.0f);
+	QSETF(G->self, fld::delay, 381087, 1.0f);
 	// self.touch = earthquake_touch;
-	QSETI(G->self, fld::touch, 381080, G->earthquake_touch);
+	QSETI(G->self, fld::touch, 381089, G->earthquake_touch);
 	// if(self.targetname != NULLSTR)
 	if (QI(QCPP_SNE(E(G->self)->targetname, I(616))))
 	{
 		// self.use = rogue_earthquake_use;
-		QSETI(G->self, fld::use, 381085, G->rogue_earthquake_use);
+		QSETI(G->self, fld::use, 381094, G->rogue_earthquake_use);
 		// self.delay = 0;
-		QSETF(G->self, fld::delay, 381087, 0.0f);
+		QSETF(G->self, fld::delay, 381096, 0.0f);
 	}
 	// InitTrigger();
 	qc::InitTrigger();
@@ -271,13 +271,13 @@ void kill_earthquake ()
 	QCPP_ENTERF(7251, 3);
 	int eq;
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// eq = find(world, classname, "earthquake");
-	eq = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62258, "earthquake"));
+	eq = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62265, "earthquake"));
 	// if(eq != world)
 	if (eq != G->world)
 	{
@@ -298,7 +298,7 @@ void trigger_earthquake_kill ()
 {
 	QCPP_ENTERF(7252, 3);
 	// self.touch = kill_earthquake;
-	QSETI(G->self, fld::touch, 381106, G->kill_earthquake);
+	QSETI(G->self, fld::touch, 381115, G->kill_earthquake);
 	// InitTrigger();
 	qc::InitTrigger();
 	// };

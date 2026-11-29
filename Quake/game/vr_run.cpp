@@ -85,7 +85,7 @@ void VR_Run_ItemSpawned ()
 {
 	QCPP_ENTERF(2945, 1);
 	// VR_RunPickups_ItemSpawned();
-	QCPP_CALL(202973, 0, qct::VR_RunPickups_ItemSpawned);
+	QCPP_CALL(202982, 0, qct::VR_RunPickups_ItemSpawned);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -113,7 +113,7 @@ float VR_Run_Respawn ()
 {
 	QCPP_ENTERF(2948, 1);
 	// return VR_RunIronman_Respawn();
-	QCPP_CALL(202981, 0, qct::VR_RunIronman_Respawn);
+	QCPP_CALL(202990, 0, qct::VR_RunIronman_Respawn);
 	return QRET(F(OFS_RETURN));
 }
 
@@ -129,13 +129,13 @@ float VR_Run_MonsterSpawning ()
 		return QRET(0.0f);
 	}
 	// self.vr_run_mapclass = self.classname;
-	QSETI(G->self, fld::vr_run_mapclass, 202988, E(G->self)->classname);
+	QSETI(G->self, fld::vr_run_mapclass, 202997, E(G->self)->classname);
 	// VR_RunEnemyRandom_Swap();
 	qc::VR_RunEnemyRandom_Swap();
 	// self.vr_run_kind = self.classname;
-	QSETI(G->self, fld::vr_run_kind, 202992, E(G->self)->classname);
+	QSETI(G->self, fld::vr_run_kind, 203001, E(G->self)->classname);
 	// self.vr_run_kindflags = self.spawnflags;
-	QSETF(G->self, fld::vr_run_kindflags, 202995, E(G->self)->spawnflags);
+	QSETF(G->self, fld::vr_run_kindflags, 203004, E(G->self)->spawnflags);
 	// return VR_RunEnemyCount_Copies();
 	return QRET(qc::VR_RunEnemyCount_Copies());
 }
@@ -148,12 +148,12 @@ float VR_Run_MonsterCopy (float k)
 	// entity orig = other;
 	orig = G->other;
 	// if(orig.vr_run_kind == "") return FALSE; // (gone: its edict another's now)
-	if (QCPP_SEQ(E(orig)->vr_run_kind, QSTR(53418, "")))
+	if (QCPP_SEQ(E(orig)->vr_run_kind, QSTR(53425, "")))
 	{
 		return QRET(0.0f);
 	}
 	// self.vr_run_mapclass = self.classname;
-	QSETI(G->self, fld::vr_run_mapclass, 203005, E(G->self)->classname);
+	QSETI(G->self, fld::vr_run_mapclass, 203014, E(G->self)->classname);
 	// if(self.classname != orig.vr_run_kind)
 	if (QI(QCPP_SNE(E(G->self)->classname, E(orig)->vr_run_kind)))
 	{
@@ -161,7 +161,7 @@ float VR_Run_MonsterCopy (float k)
 		qc::VR_RunEnemyRandom_Become(QI(QF(E(orig)->vr_run_kind)), E(orig)->vr_run_kindflags);
 	}
 	// self.vr_run_kind = self.classname;
-	QSETI(G->self, fld::vr_run_kind, 203015, E(G->self)->classname);
+	QSETI(G->self, fld::vr_run_kind, 203024, E(G->self)->classname);
 	// return VR_RunEnemyCount_Place(k, orig);
 	return QRET(qc::VR_RunEnemyCount_Place(k, orig));
 }
@@ -183,7 +183,7 @@ float VR_Run_EnemiesChains ()
 {
 	QCPP_ENTERF(2952, 1);
 	// float() VR_Run_EnemiesChains = { return VR_RunEnemyCount_Chains(); };
-	QCPP_CALL(203030, 0, qct::VR_RunEnemyCount_Chains);
+	QCPP_CALL(203039, 0, qct::VR_RunEnemyCount_Chains);
 	return QRET(F(OFS_RETURN));
 }
 
@@ -192,12 +192,12 @@ float VR_Run_HubAsks (int trig)
 {
 	QCPP_ENTERF(2953, 2);
 	float inside, t0;
-	int t1 = I(81427); // (read before written on a path: the VM's slot)
+	int t1 = I(81444); // (read before written on a path: the VM's slot)
 	// if(mapname != "vrstart" || trig.map != "start" || deathmatch || coop) return FALSE;
-	t0 = QCPP_SNE(G->mapname, QSTR(56526, "vrstart"));
+	t0 = QCPP_SNE(G->mapname, QSTR(56533, "vrstart"));
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(trig)->map, QSTR(54058, "start")));
+		t1 = QI(QCPP_SNE(E(trig)->map, QSTR(54065, "start")));
 	}
 	if (((t0 || QF(t1)) || G->deathmatch) || G->coop)
 	{
@@ -208,7 +208,7 @@ float VR_Run_HubAsks (int trig)
 	if (QI(t0))
 	{
 		// cvar_set("vr_run_hubgo", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53051, "vr_run_hubgo"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(53058, "vr_run_hubgo"), QSTR(53525, "0"));
 		// return FALSE;
 		return QRET(0.0f);
 	}
@@ -225,7 +225,7 @@ float VR_Run_HubAsks (int trig)
 	// if(!inside) localcmd("vr_runsetup hub\n");
 	if (!QI(inside))
 	{
-		QBUILTIN(qb::localcmd, QSTR(57065, "vr_runsetup hub\n"));
+		QBUILTIN(qb::localcmd, QSTR(57072, "vr_runsetup hub\n"));
 	}
 	// return TRUE;
 	return QRET(G->TRUE_);
@@ -235,15 +235,15 @@ float VR_Run_HubAsks (int trig)
 float VR_Run_TestCheck (float w, float g_, float m)
 {
 	QCPP_ENTERF(2954, 4);
-	float t1 = F(81427); // (read before written on a path: the VM's slot)
+	float t1 = F(81444); // (read before written on a path: the VM's slot)
 	float ok, sg, sm, load, noShotgun, noAxe, gunHolster, meleeHolster, ternary, t0;
 	int p;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(!p) { dprint("vr_run_check: no player\n"); return FALSE; }
 	if (!p)
 	{
-		QBUILTIN(qb::dprint, QSTR(57066, "vr_run_check: no player\n"));
+		QBUILTIN(qb::dprint, QSTR(57073, "vr_run_check: no player\n"));
 		return QRET(0.0f);
 	}
 	// float ok = TRUE;
@@ -359,7 +359,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	if (!QI(load))
 	{
 		ok = G->cVR_OffHand;
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57067, "vr_run_check: loadout not start gun/melee %g (items %g, hols..."), w, E(p)->items, E(p)->holsterweapon2, E(p)->holsterweapon3));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57074, "vr_run_check: loadout not start gun/melee %g (items %g, hols..."), w, E(p)->items, E(p)->holsterweapon2, E(p)->holsterweapon3));
 	}
 	// if((VR_Run_Damage(p, world, 10) != (g ? 20 : 10)) || (VR_Run_Damage(world, p, 10) != 10))
 	F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world, 10.0f);
@@ -377,7 +377,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		// { ok = FALSE; bprint(sprintf("vr_run_check: a 10 hit does %g, glass cannon %g\n", VR_Run_Damage(p, world, 10), g)); }
 		ok = G->cVR_OffHand;
 		F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world, 10.0f);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57068, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), F(OFS_RETURN), g_));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57075, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), F(OFS_RETURN), g_));
 	}
 	// if((VR_Run_RefusesFire(WID_SHOTGUN) != m) || (VR_Run_RefusesPickup(WID_REVOLVER) != m) || VR_Run_RefusesFire(WID_AXE))
 	if ((qc::VR_Run_RefusesFire(4.0f) != m || qc::VR_Run_RefusesPickup(31.0f) != m) || qc::VR_Run_RefusesFire(2.0f))
@@ -385,7 +385,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		// { ok = FALSE; bprint(sprintf("vr_run_check: guns refused %g, melee only %g\n", VR_Run_RefusesFire(WID_SHOTGUN), m)); }
 		ok = G->cVR_OffHand;
 		F(OFS_RETURN) = qc::VR_Run_RefusesFire(4.0f);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57069, "vr_run_check: guns refused %g, melee only %g\n"), F(OFS_RETURN), m));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57076, "vr_run_check: guns refused %g, melee only %g\n"), F(OFS_RETURN), m));
 	}
 	// return ok;
 	return QRET(ok);

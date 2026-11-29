@@ -63,24 +63,24 @@ int VR_Grab_Name (float xKind)
 	if (xKind == G->IID_HORN_OF_CONJURING_)
 	{
 		// return "torch";
-		return QRET(QSTR(53488, "torch"));
+		return QRET(QSTR(53495, "torch"));
 	}
 	// if(xKind == VR_GRAB_GRENADE_POUCH)
 	if (xKind == G->VR_GRAB_GRENADE_POUCH_)
 	{
 		// return "grenade pouch";
-		return QRET(QSTR(53489, "grenade pouch"));
+		return QRET(QSTR(53496, "grenade pouch"));
 	}
 	// if(xKind == VR_GRAB_AMMO_POUCH)
 	if (xKind == G->VR_GRAB_AMMO_POUCH_)
 	{
 		// return "ammo pouch";
-		return QRET(QSTR(53490, "ammo pouch"));
+		return QRET(QSTR(53497, "ammo pouch"));
 	}
 	// return xKind == VR_GRAB_NONE ? "none" : ftos(xKind);
 	if (xKind == G->cVR_OffHand)
 	{
-		ternary = QSTR(53491, "none");
+		ternary = QSTR(53498, "none");
 		return QRET(ternary);
 	}
 	ternary = QBUILTINI(qb::ftos, xKind);
@@ -92,7 +92,7 @@ float VR_Grab_Answers (float xHand, float xKind)
 {
 	QCPP_ENTERF(539, 3);
 	float kind, t1;
-	int ternary, ternary_77486, ternary_77487;
+	int ternary, ternary_77503, ternary_77504;
 	// float kind = VR_Grab_Query(xHand, xKind);
 	kind = qc::VR_Grab_Query(xHand, xKind);
 	// if(kind != VR_GRAB_NONE && cvar_hget(cvarh_vr_debug_grab))
@@ -101,34 +101,34 @@ float VR_Grab_Answers (float xHand, float xKind)
 		// bprint(sprintf("grabquery: %s hand, %s (%s, %.1f u)%s\n", xHand == cVR_MainHand ? "main" : "off", VR_Grab_Name(kind),
 		if (xHand == G->TRUE_)
 		{
-			ternary = QSTR(53493, "main");
+			ternary = QSTR(53500, "main");
 		}
 		else
 		{
-			ternary = QSTR(53494, "off");
+			ternary = QSTR(53501, "off");
 		}
 		I(OFS_RETURN) = qc::VR_Grab_Name(kind);
 		// vr_grab_ent == world ? "made" : vr_grab_ent.classname, vr_grab_dist,
 		t1 = F(OFS_RETURN);
 		if (G->vr_grab_ent == G->world)
 		{
-			ternary_77486 = QSTR(53495, "made");
+			ternary_77503 = QSTR(53502, "made");
 		}
 		else
 		{
-			ternary_77486 = E(G->vr_grab_ent)->classname;
+			ternary_77503 = E(G->vr_grab_ent)->classname;
 			// kind == xKind ? "" : sprintf(", not the %s's", VR_Grab_Name(xKind))));
 		}
 		if (kind == xKind)
 		{
-			ternary_77487 = QSTR(53418, "");
+			ternary_77504 = QSTR(53425, "");
 		}
 		else
 		{
 			I(OFS_RETURN) = qc::VR_Grab_Name(xKind);
-			ternary_77487 = QBUILTINI(qb::sprintf, QSTR(53496, ", not the %s's"), F(OFS_RETURN));
+			ternary_77504 = QBUILTINI(qb::sprintf, QSTR(53503, ", not the %s's"), F(OFS_RETURN));
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53492, "grabquery: %s hand, %s (%s, %.1f u)%s\n"), ternary, t1, ternary_77486, G->vr_grab_dist, ternary_77487));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53499, "grabquery: %s hand, %s (%s, %.1f u)%s\n"), ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));
 	}
 	// return kind == xKind;
 	return QRET(kind == xKind);

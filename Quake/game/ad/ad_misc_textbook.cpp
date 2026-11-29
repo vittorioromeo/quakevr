@@ -446,11 +446,11 @@ void ad_book_idlec20 ()
 void ad_book_closed1 ()
 {
 	QCPP_ENTERF(11296, 4);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// void() ad_book_closed1 = [$closed1, ad_book_closed2 ] {self.state = ad_MISCBOOK_CLOSED;
 	QCPP_STATE(0.0f, G->ad_book_closed2);
-	QSETF(G->self, fld::state, 532493, G->TRUE_);
+	QSETF(G->self, fld::state, 532502, G->TRUE_);
 	// if (random() < 0.1 && self.ad_search_time < time) {
 	t0 = QI(qbi::random() < 0.100000001f);
 	if (t0)
@@ -463,9 +463,9 @@ void ad_book_closed1 ()
 		t0 = QI(G->time + 2.0f);
 		t1 = qbi::random() * 5.0f;
 		t0 = QI(QF(t0) + t1);
-		QSETF(G->self, fld::ad_search_time, 532506, QF(t0));
+		QSETF(G->self, fld::ad_search_time, 532515, QF(t0));
 		// self.lefty = 1 - self.lefty;
-		QSETF(G->self, fld::lefty, 532510, 1.0f - E(G->self)->lefty);
+		QSETF(G->self, fld::lefty, 532519, 1.0f - E(G->self)->lefty);
 		// if (self.lefty > 0) ad_book_idleb1(); // Turn left and right
 		if (E(G->self)->lefty > 0.0f)
 		{
@@ -570,12 +570,12 @@ void ad_book_closing1 ()
 	// void() ad_book_closing1 = [$opening10, ad_book_closing2 ] {
 	QCPP_STATE(59.0f, G->ad_book_closing2);
 	// self.state = ad_MISCBOOK_CLOSING;
-	QSETF(G->self, fld::state, 532538, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::state, 532547, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_search_time = time + 2 + (random()*5);
 	t0 = QI(G->time + 2.0f);
 	t1 = qbi::random() * 5.0f;
 	t0 = QI(QF(t0) + t1);
-	QSETF(G->self, fld::ad_search_time, 532544, QF(t0));
+	QSETF(G->self, fld::ad_search_time, 532553, QF(t0));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -667,7 +667,7 @@ void ad_book_stayopen1 ()
 	QCPP_ENTERF(11316, 4);
 	// void() ad_book_stayopen1 = [$open1, ad_book_stayopen2 ] {self.state = ad_MISCBOOK_STAYOPEN;};
 	QCPP_STATE(60.0f, G->ad_book_stayopen2);
-	QSETF(G->self, fld::state, 532566, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+	QSETF(G->self, fld::state, 532575, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	QCPP_LEAVE(); return;
 }
 
@@ -762,9 +762,9 @@ void ad_book_finish ()
 	if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.enemy.ad_suppressCenterPrint = ad_FALSE;
-		QSETF(E(G->self)->enemy, fld::ad_suppressCenterPrint, 532595, 0.0f);
+		QSETF(E(G->self)->enemy, fld::ad_suppressCenterPrint, 532604, 0.0f);
 		// ad_centerprint(self.enemy, "");
-		qc::ad_centerprint(QI(QF(E(G->self)->enemy)), QSTR(53418, ""));
+		qc::ad_centerprint(QI(QF(E(G->self)->enemy)), QSTR(53425, ""));
 	}
 	// if (self.ad_pain_finished > 0) ad_book_stayopen1();
 	if (E(G->self)->ad_pain_finished > 0.0f)
@@ -785,7 +785,7 @@ void ad_book_open1 ()
 	QCPP_ENTERF(11327, 4);
 	// void() ad_book_open1 = [$open1, ad_book_open2 ] {self.state = ad_MISCBOOK_OPEN;};
 	QCPP_STATE(60.0f, G->ad_book_open2);
-	QSETF(G->self, fld::state, 532608, G->FL_CLIENT_);
+	QSETF(G->self, fld::state, 532617, G->FL_CLIENT_);
 	QCPP_LEAVE(); return;
 }
 
@@ -896,7 +896,7 @@ void ad_book_opening1 ()
 	QCPP_ENTERF(11337, 4);
 	// void() ad_book_opening1 = [$opening1, ad_book_opening2 ] {self.state = ad_MISCBOOK_OPENING;};
 	QCPP_STATE(50.0f, G->ad_book_opening2);
-	QSETF(G->self, fld::state, 532650, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 532659, G->VR_ATT_DAGGER_);
 	QCPP_LEAVE(); return;
 }
 
@@ -993,22 +993,22 @@ void ad_info_book_fade ()
 	}
 	// self.lip = self.lip + (self.height * 4);
 	t0 = E(G->self)->lip + (E(G->self)->height * 4.0f);
-	t1 = QF(QCPP_ADDRESS(G->self, fld::lip, 532680));
+	t1 = QF(QCPP_ADDRESS(G->self, fld::lip, 532689));
 	QCPP_STOREP(QI(t1), QI(t0));
 	// if (self.lip <= 0) self.lip = 0;
 	if (E(G->self)->lip <= 0.0f)
 	{
-		QSETF(G->self, fld::lip, 532685, 0.0f);
+		QSETF(G->self, fld::lip, 532694, 0.0f);
 		// else if (self.lip >= ad_MISCBOOK_FADEOUT) self.lip = ad_MISCBOOK_FADEOUT;
 	}
 	else if (E(G->self)->lip >= G->QVR_WPNFLAG_SSG_SPENT_)
 	{
-		QSETF(G->self, fld::lip, 532691, G->QVR_WPNFLAG_SSG_SPENT_);
+		QSETF(G->self, fld::lip, 532700, G->QVR_WPNFLAG_SSG_SPENT_);
 		// else self.nextthink = time + ad_MISCBOOK_LOOPADVANCE;
 	}
 	else
 	{
-		t1 = QF(QCPP_ADDRESS(G->self, fld::nextthink, 532695));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::nextthink, 532704));
 		QCPP_STOREP(QI(t1), QI(G->time + G->ad_FADEMODEL_TIME));
 		// if ((!self.enemy.ad_cshift_upd) && ((self.enemy.items & ad_ALL_ITARTIFACTS) == 0)) {
 	}
@@ -1026,12 +1026,12 @@ void ad_info_book_fade ()
 			QCPP_LEAVE(); return;
 		}
 		// stuffcmd(self.enemy, "v_cshift 0 0 0 ");
-		qc::stuffcmd(QI(QF(E(G->self)->enemy)), QSTR(68532, "v_cshift 0 0 0 "));
+		qc::stuffcmd(QI(QF(E(G->self)->enemy)), QSTR(68539, "v_cshift 0 0 0 "));
 		// stuffcmd(self.enemy, ftos(self.lip));
 		QBUILTIN(qb::ftos, E(G->self)->lip);
 		qc::stuffcmd(QI(QF(E(G->self)->enemy)), QI(F(OFS_RETURN)));
 		// stuffcmd(self.enemy, "\n");
-		qc::stuffcmd(QI(QF(E(G->self)->enemy)), QSTR(53503, "\n"));
+		qc::stuffcmd(QI(QF(E(G->self)->enemy)), QSTR(53510, "\n"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1042,7 +1042,7 @@ void ad_info_book_fadesetup (float ad_fadedir)
 {
 	QCPP_ENTERF(11348, 4);
 	float t0;
-	int t1 = I(86457); // (read before written on a path: the VM's slot)
+	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -1072,15 +1072,15 @@ void ad_info_book_fadesetup (float ad_fadedir)
 			QCPP_LEAVE(); return;
 		}
 		// self.ad_attachment.enemy = self.enemy;
-		QSETI(E(G->self)->ad_attachment, fld::enemy, 532752, E(G->self)->enemy);
+		QSETI(E(G->self)->ad_attachment, fld::enemy, 532761, E(G->self)->enemy);
 		// self.ad_attachment.height = ad_fadedir;
-		QSETF(E(G->self)->ad_attachment, fld::height, 532755, ad_fadedir);
+		QSETF(E(G->self)->ad_attachment, fld::height, 532764, ad_fadedir);
 		// self.ad_attachment.think = ad_info_book_fade;
-		QSETI(E(G->self)->ad_attachment, fld::think, 532758, G->ad_info_book_fade);
+		QSETI(E(G->self)->ad_attachment, fld::think, 532767, G->ad_info_book_fade);
 		// self.ad_attachment.nextthink = time + ad_MISCBOOK_LOOPADVANCE;
-		QSETF(E(G->self)->ad_attachment, fld::nextthink, 532762, G->time + G->ad_FADEMODEL_TIME);
+		QSETF(E(G->self)->ad_attachment, fld::nextthink, 532771, G->time + G->ad_FADEMODEL_TIME);
 		// self.ad_attachment.ltime = self.ad_attachment.nextthink;
-		QSETF(E(G->self)->ad_attachment, fld::ltime, 532767, E(E(G->self)->ad_attachment)->nextthink);
+		QSETF(E(G->self)->ad_attachment, fld::ltime, 532776, E(E(G->self)->ad_attachment)->nextthink);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1096,58 +1096,58 @@ void ad_info_book_displaystory ()
 	{
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MISCBOOK_STORY);
 		t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_);
-		t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 532778));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 532787));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// if (self.ad_attachment.ad_estate == ad_ESTATE_OFF) {
 		if (E(E(G->self)->ad_attachment)->ad_estate == G->VR_ATT_DAGGER_)
 		{
 			// self.message = "Story controller broken!\n\n";
-			QSETI(G->self, fld::message, 532784, QSTR(68533, "Story controller broken!\n\n"));
+			QSETI(G->self, fld::message, 532793, QSTR(68540, "Story controller broken!\n\n"));
 			// else {
 			// self.message = self.ad_attachment.ad_oldenemy.message;
 		}
 		else
 		{
-			QSETI(G->self, fld::message, 532790, E(E(E(G->self)->ad_attachment)->ad_oldenemy)->message);
+			QSETI(G->self, fld::message, 532799, E(E(E(G->self)->ad_attachment)->ad_oldenemy)->message);
 			// self.ad_message2 = self.ad_attachment.ad_oldenemy.ad_message2;
-			QSETI(G->self, fld::ad_message2, 532795, E(E(E(G->self)->ad_attachment)->ad_oldenemy)->ad_message2);
+			QSETI(G->self, fld::ad_message2, 532804, E(E(E(G->self)->ad_attachment)->ad_oldenemy)->ad_message2);
 			// self.ad_message3 = self.ad_attachment.ad_oldenemy.ad_message3;
-			QSETI(G->self, fld::ad_message3, 532800, E(E(E(G->self)->ad_attachment)->ad_oldenemy)->ad_message3);
+			QSETI(G->self, fld::ad_message3, 532809, E(E(E(G->self)->ad_attachment)->ad_oldenemy)->ad_message3);
 			// self.ad_message4 = self.ad_attachment.ad_oldenemy.ad_message4;
-			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_message4, 532805));
+			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_message4, 532814));
 			QCPP_STOREP(QI(t1), E(E(E(G->self)->ad_attachment)->ad_oldenemy)->ad_message4);
 			// if (self.ad_message3 != "" && self.ad_message4 != "") self.cnt = 2;
 		}
-		t0 = QCPP_SNE(E(G->self)->ad_message3, QSTR(53418, ""));
+		t0 = QCPP_SNE(E(G->self)->ad_message3, QSTR(53425, ""));
 		if (QI(t0))
 		{
-			t1 = QCPP_SNE(E(G->self)->ad_message4, QSTR(53418, ""));
+			t1 = QCPP_SNE(E(G->self)->ad_message4, QSTR(53425, ""));
 		}
 		if (t0 && t1)
 		{
-			QSETF(G->self, fld::cnt, 532814, 2.0f);
+			QSETF(G->self, fld::cnt, 532823, 2.0f);
 			// else if (self.ad_message3 != "") self.cnt = 1;
 		}
-		else if (QI(QCPP_SNE(E(G->self)->ad_message3, QSTR(53418, ""))))
+		else if (QI(QCPP_SNE(E(G->self)->ad_message3, QSTR(53425, ""))))
 		{
-			QSETF(G->self, fld::cnt, 532820, 1.0f);
+			QSETF(G->self, fld::cnt, 532829, 1.0f);
 			// else self.cnt = 0;
 		}
 		else
 		{
-			QSETF(G->self, fld::cnt, 532823, 0.0f);
+			QSETF(G->self, fld::cnt, 532832, 0.0f);
 			// if (self.ad_attachment.height < self.ad_attachment.count) {
 		}
 		if (E(E(G->self)->ad_attachment)->height < E(E(G->self)->ad_attachment)->count)
 		{
 			// self.ad_attachment.count = self.ad_attachment.count + 1;
-			QSETF(E(G->self)->ad_attachment, fld::count, 532835, E(E(G->self)->ad_attachment)->count + 1.0f);
+			QSETF(E(G->self)->ad_attachment, fld::count, 532844, E(E(G->self)->ad_attachment)->count + 1.0f);
 			// self.ad_attachment.ad_oldenemy = self.ad_attachment.ad_oldenemy.ad_oldenemy;
-			QSETI(E(G->self)->ad_attachment, fld::ad_oldenemy, 532841, E(E(E(G->self)->ad_attachment)->ad_oldenemy)->ad_oldenemy);
+			QSETI(E(G->self)->ad_attachment, fld::ad_oldenemy, 532850, E(E(E(G->self)->ad_attachment)->ad_oldenemy)->ad_oldenemy);
 		}
 		// self.enemy.ad_suppressCenterPrint = ad_TRUE;
 	}
-	QSETF(E(G->self)->enemy, fld::ad_suppressCenterPrint, 532844, G->TRUE_);
+	QSETF(E(G->self)->enemy, fld::ad_suppressCenterPrint, 532853, G->TRUE_);
 	// if (self.cnt == 1) ad_centerprint_msg3(self.enemy, self.message, self.ad_message2, self.ad_message3);
 	if (E(G->self)->cnt == 1.0f)
 	{
@@ -1164,12 +1164,12 @@ void ad_info_book_displaystory ()
 		QBUILTIN(qb::ad_centerprint_msg, QF(E(G->self)->enemy), QF(E(G->self)->message), QF(E(G->self)->ad_message2));
 		// if (self.target != "") {
 	}
-	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
 		// ad_trigger_strs(self.target, self.enemy);
 		qc::ad_trigger_strs(QI(QF(E(G->self)->target)), QI(QF(E(G->self)->enemy)));
 		// self.target = "";
-		QSETI(G->self, fld::target, 532875, QSTR(53418, ""));
+		QSETI(G->self, fld::target, 532884, QSTR(53425, ""));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1179,7 +1179,7 @@ void ad_info_book_displaystory ()
 void ad_info_book_touch ()
 {
 	QCPP_ENTERF(11350, 4);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_book_yaw, ad_book_angle1, ad_book_angle2, ad_play_yaw, ad_play_angle;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1212,7 +1212,7 @@ void ad_info_book_touch ()
 		QCPP_LEAVE(); return;
 	}
 	// self.enemy = other;
-	QSETI(G->self, fld::enemy, 532902, G->other);
+	QSETI(G->self, fld::enemy, 532911, G->other);
 	// if (self.spawnflags & ad_MISCBOOK_ANGLEONLY) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
@@ -1242,7 +1242,7 @@ void ad_info_book_touch ()
 		if (E(G->self)->state == G->TRUE_)
 		{
 			// self.wait = time + 1.3;
-			QSETF(G->self, fld::wait, 532957, G->time + 1.29999995f);
+			QSETF(G->self, fld::wait, 532966, G->time + 1.29999995f);
 			// ad_book_opening1();
 			qc::ad_book_opening1();
 			// };
@@ -1254,9 +1254,9 @@ void ad_info_book_touch ()
 			// ad_info_book_fadesetup(1);
 			qc::ad_info_book_fadesetup(1.0f);
 			// self.wait = time + 0.3;
-			QSETF(G->self, fld::wait, 532967, G->time + 0.300000012f);
+			QSETF(G->self, fld::wait, 532976, G->time + 0.300000012f);
 			// self.ad_attack_finished = time + 0.2;
-			QSETF(G->self, fld::ad_attack_finished, 532970, G->time + 0.200000003f);
+			QSETF(G->self, fld::ad_attack_finished, 532979, G->time + 0.200000003f);
 			// ad_book_open1();
 			qc::ad_book_open1();
 			// };
@@ -1266,13 +1266,13 @@ void ad_info_book_touch ()
 		if (E(G->self)->state == G->FL_CLIENT_ && E(G->self)->ad_pain_finished == G->cVR_OffHand)
 		{
 			// self.ad_pain_finished = ad_TRUE;
-			QSETF(G->self, fld::ad_pain_finished, 532981, G->TRUE_);
+			QSETF(G->self, fld::ad_pain_finished, 532990, G->TRUE_);
 			// ad_info_book_fadesetup(1);
 			qc::ad_info_book_fadesetup(1.0f);
 			// self.wait = time + 0.3;
-			QSETF(G->self, fld::wait, 532986, G->time + 0.300000012f);
+			QSETF(G->self, fld::wait, 532995, G->time + 0.300000012f);
 			// self.ad_attack_finished = time + 0.2;
-			QSETF(G->self, fld::ad_attack_finished, 532989, G->time + 0.200000003f);
+			QSETF(G->self, fld::ad_attack_finished, 532998, G->time + 0.200000003f);
 			// if (self.ad_part_emitter) ad_misc_particle_update(self.ad_part_emitter, ad_PARTICLE_STYLE_OPENBOOK);
 			if (E(G->self)->ad_part_emitter)
 			{
@@ -1289,12 +1289,12 @@ void ad_info_book_touch ()
 			// ad_info_book_fadesetup(1);
 			qc::ad_info_book_fadesetup(1.0f);
 			// self.wait = time + 0.3;
-			QSETF(G->self, fld::wait, 533004, G->time + 0.300000012f);
+			QSETF(G->self, fld::wait, 533013, G->time + 0.300000012f);
 			// if (self.ad_attack_finished < time) {
 			if (E(G->self)->ad_attack_finished < G->time)
 			{
 				// self.ad_attack_finished = time + 0.2;
-				QSETF(G->self, fld::ad_attack_finished, 533010, G->time + 0.200000003f);
+				QSETF(G->self, fld::ad_attack_finished, 533019, G->time + 0.200000003f);
 				// ad_info_book_displaystory();
 				qc::ad_info_book_displaystory();
 			}
@@ -1310,18 +1310,18 @@ void ad_info_book_on ()
 	QCPP_ENTERF(11351, 9);
 	int t0, t1;
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 533014, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 533023, G->TRUE_);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 533016, 0.0f);
+	QSETF(G->self, fld::movetype, 533025, 0.0f);
 	// self.solid = ad_SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 533018, G->TRUE_);
+	QSETF(G->self, fld::solid, 533027, G->TRUE_);
 	// if ( !(self.spawnflags & ad_MISCBOOK_NOMODEL) ) {
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_)))
 	{
 		// setmodel (self, self.mdl);
 		QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
 		// self.skin = self.ad_exactskin;
-		QSETF(G->self, fld::skin, 533027, E(G->self)->ad_exactskin);
+		QSETF(G->self, fld::skin, 533036, E(G->self)->ad_exactskin);
 	}
 	// if (self.ad_part_emitter) ad_misc_particle_on(self.ad_part_emitter);
 	if (E(G->self)->ad_part_emitter)
@@ -1329,7 +1329,7 @@ void ad_info_book_on ()
 		qc::ad_misc_particle_on(QI(QF(E(G->self)->ad_part_emitter)));
 	}
 	// self.touch = ad_info_book_touch;
-	QSETI(G->self, fld::touch, 533033, G->ad_info_book_touch);
+	QSETI(G->self, fld::touch, 533042, G->ad_info_book_touch);
 	// setsize (self, self.pos1, self.pos2);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->pos1, E(G->self)->pos2);
 	// if ( !(self.spawnflags & ad_MISCBOOK_NOMODEL) ) {
@@ -1341,12 +1341,12 @@ void ad_info_book_on ()
 			// if (self.spawnflags & ad_MISCBOOK_COLLISION) self.ad_attachment2.solid = ad_SOLID_BBOX;
 			if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 			{
-				QSETF(E(G->self)->ad_attachment2, fld::solid, 533049, G->VR_ATT_DAGGER_);
+				QSETF(E(G->self)->ad_attachment2, fld::solid, 533058, G->VR_ATT_DAGGER_);
 				// else self.ad_attachment2.solid = ad_SOLID_NOT;
 			}
 			else
 			{
-				QSETF(E(G->self)->ad_attachment2, fld::solid, 533053, 0.0f);
+				QSETF(E(G->self)->ad_attachment2, fld::solid, 533062, 0.0f);
 				// setmodel (self.ad_attachment2, self.noise1);
 			}
 			QBUILTIN(qb::setmodel, QF(E(G->self)->ad_attachment2), QF(E(G->self)->noise1));
@@ -1355,7 +1355,7 @@ void ad_info_book_on ()
 		t0 = QI(G->time + 5.0f);
 		t1 = QI(qbi::random() * 5.0f);
 		t0 = QI(QF(t0) + QF(t1));
-		QSETF(G->self, fld::ad_search_time, 533062, QF(t0));
+		QSETF(G->self, fld::ad_search_time, 533071, QF(t0));
 		// if (self.state == ad_MISCBOOK_CLOSED) ad_book_closed1();
 		if (E(G->self)->state == G->TRUE_)
 		{
@@ -1376,14 +1376,14 @@ void ad_info_book_off ()
 	QCPP_ENTERF(11352, 7);
 	int t0, t1;
 	// self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 533071, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 533080, G->VR_ATT_DAGGER_);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 533073, 0.0f);
+	QSETF(G->self, fld::solid, 533082, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// self.touch = self.think = ad_SUB_Null;
-	QSETI(G->self, fld::think, 533078, G->ad_SUB_Null);
-	QSETI(G->self, fld::touch, 533080, G->ad_SUB_Null);
+	QSETI(G->self, fld::think, 533087, G->ad_SUB_Null);
+	QSETI(G->self, fld::touch, 533089, G->ad_SUB_Null);
 	// if (self.ad_attachment) {
 	if (E(G->self)->ad_attachment)
 	{
@@ -1391,7 +1391,7 @@ void ad_info_book_off ()
 		if (E(E(G->self)->ad_attachment)->lip != 0.0f)
 		{
 			// self.ad_attachment.lip = 0;
-			t1 = QCPP_ADDRESS(E(G->self)->ad_attachment, fld::lip, 533089);
+			t1 = QCPP_ADDRESS(E(G->self)->ad_attachment, fld::lip, 533098);
 			QCPP_STOREP(t1, I(616));
 			// if ((!self.enemy.ad_cshift_upd) && ((self.enemy.items & ad_ALL_ITARTIFACTS) == 0)) {
 			t0 = QI(!E(E(G->self)->enemy)->ad_cshift_upd);
@@ -1410,9 +1410,9 @@ void ad_info_book_off ()
 	if (E(G->self)->ad_attachment2)
 	{
 		// setmodel(self.ad_attachment2, "");
-		QBUILTIN(qb::setmodel, QF(E(G->self)->ad_attachment2), QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, QF(E(G->self)->ad_attachment2), QSTR(53425, ""));
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
-		QSETF(E(G->self)->ad_attachment2, fld::solid, 533112, 0.0f);
+		QSETF(E(G->self)->ad_attachment2, fld::solid, 533121, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1425,48 +1425,48 @@ void ad_info_book_setup ()
 	int t0, t1;
 	// self.ad_attachment = spawn();
 	QBUILTIN(qb::spawn);
-	QSETI(G->self, fld::ad_attachment, 533116, I(OFS_RETURN));
+	QSETI(G->self, fld::ad_attachment, 533125, I(OFS_RETURN));
 	// self.ad_attachment.owner = self;
-	QSETI(E(G->self)->ad_attachment, fld::owner, 533119, G->self);
+	QSETI(E(G->self)->ad_attachment, fld::owner, 533128, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_CONTROL;
-	QSETF(E(G->self)->ad_attachment, fld::ad_classtype, 533122, G->MIN_CHARMER_DISTANCE_);
+	QSETF(E(G->self)->ad_attachment, fld::ad_classtype, 533131, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	t1 = QCPP_ADDRESS(E(G->self)->ad_attachment, fld::movetype, 533125);
+	t1 = QCPP_ADDRESS(E(G->self)->ad_attachment, fld::movetype, 533134);
 	QCPP_STOREP(t1, I(616));
 	// setorigin(self.ad_attachment,self.origin + '0 0 32');
 	QBUILTIN(qb::setorigin, QF(E(G->self)->ad_attachment), E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, QF(E(G->self)->ad_attachment), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (self.mdl != "" && self.noise1 != "") {
-	t0 = QI(QCPP_SNE(E(G->self)->mdl, QSTR(53418, "")));
+	t0 = QI(QCPP_SNE(E(G->self)->mdl, QSTR(53425, "")));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(G->self)->noise1, QSTR(53418, "")));
+		t1 = QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, "")));
 	}
 	if (QF(t0) && QF(t1))
 	{
 		// self.ad_attachment2 = spawn();
 		QBUILTIN(qb::spawn);
-		QSETI(G->self, fld::ad_attachment2, 533144, I(OFS_RETURN));
+		QSETI(G->self, fld::ad_attachment2, 533153, I(OFS_RETURN));
 		// self.ad_attachment2.owner = self;
-		QSETI(E(G->self)->ad_attachment2, fld::owner, 533147, G->self);
+		QSETI(E(G->self)->ad_attachment2, fld::owner, 533156, G->self);
 		// self.ad_attachment2.ad_classtype = ad_CT_MISCMODEL;
-		QSETF(E(G->self)->ad_attachment2, fld::ad_classtype, 533150, G->ad_CT_MISCMODEL);
+		QSETF(E(G->self)->ad_attachment2, fld::ad_classtype, 533159, G->ad_CT_MISCMODEL);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;
-		QSETF(E(G->self)->ad_attachment2, fld::movetype, 533153, 0.0f);
+		QSETF(E(G->self)->ad_attachment2, fld::movetype, 533162, 0.0f);
 		// traceline (self.origin, self.origin + '0 0 -512', ad_TRUE, self);
 		QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, -512.0f), G->TRUE_, G->self);
 		// self.origin = trace_endpos + '0 0 32';
-		QSETV3(G->self, fld::origin, 533163, G->trace_endpos + glm::vec3(0.0f, 0.0f, 32.0f));
+		QSETV3(G->self, fld::origin, 533172, G->trace_endpos + glm::vec3(0.0f, 0.0f, 32.0f));
 		// setorigin(self.ad_attachment2, self.origin);
 		QBUILTIN(qb::setorigin, QF(E(G->self)->ad_attachment2), E(G->self)->origin);
 		// self.ad_attachment2.angles = self.angles;
-		t1 = QCPP_ADDRESS(E(G->self)->ad_attachment2, fld::angles, 533170);
+		t1 = QCPP_ADDRESS(E(G->self)->ad_attachment2, fld::angles, 533179);
 		QCPP_STOREPV3(t1, E(G->self)->angles);
 		// if (self.spawnflags & ad_MISCBOOK_PLINTH2) self.origin = self.origin + '0 0 4';
 		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			QSETV3(G->self, fld::origin, 533178, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 4.0f));
+			QSETV3(G->self, fld::origin, 533187, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 4.0f));
 		}
 		// if (self.ad_randomskin > 1)
 	}
@@ -1475,63 +1475,63 @@ void ad_info_book_setup ()
 		// self.ad_exactskin = rint(random()*(self.ad_randomskin-1));
 		F(OFS_RETURN) = qbi::random();
 		F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * (E(G->self)->ad_randomskin + -1.0f));
-		QSETF(G->self, fld::ad_exactskin, 533188, F(OFS_RETURN));
+		QSETF(G->self, fld::ad_exactskin, 533197, F(OFS_RETURN));
 	}
 	// if (self.ad_exactskin < 1) self.ad_exactskin = 0;
 	if (E(G->self)->ad_exactskin < 1.0f)
 	{
-		QSETF(G->self, fld::ad_exactskin, 533193, 0.0f);
+		QSETF(G->self, fld::ad_exactskin, 533202, 0.0f);
 	}
 	// if (self.ad_exactskin >= 6) self.style = ad_MISCBOOK_RED;
 	if (E(G->self)->ad_exactskin >= 6.0f)
 	{
-		QSETF(G->self, fld::style, 533198, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::style, 533207, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// else if (self.ad_exactskin >= 4) self.style = ad_MISCBOOK_BLUE;
 	}
 	else if (E(G->self)->ad_exactskin >= 4.0f)
 	{
-		QSETF(G->self, fld::style, 533204, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::style, 533213, G->VR_ATT_DAGGER_);
 		// else self.style = ad_MISCBOOK_GREEN;
 	}
 	else
 	{
-		QSETF(G->self, fld::style, 533207, G->TRUE_);
+		QSETF(G->self, fld::style, 533216, G->TRUE_);
 		// if (ad_CheckZeroVector(self.v_angle)) self.v_angle = '30 60 0';
 	}
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->v_angle) != 0.0f);
 	if (t0)
 	{
-		QSETV3(G->self, fld::v_angle, 533213, glm::vec3(30.0f, 60.0f, 0.0f));
+		QSETV3(G->self, fld::v_angle, 533222, glm::vec3(30.0f, 60.0f, 0.0f));
 	}
 	// if (self.angles_y == 0) self.angles_y = 360;
 	if (E(G->self)->angles.y == 0.0f)
 	{
-		QSETF(G->self, fld::angles_y, 533218, 360.0f);
+		QSETF(G->self, fld::angles_y, 533227, 360.0f);
 	}
 	// if (self.spawnflags & ad_MISCBOOK_STORY) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.message = "Waiting for story!";
-		QSETI(G->self, fld::message, 533224, QSTR(68540, "Waiting for story!"));
+		QSETI(G->self, fld::message, 533233, QSTR(68547, "Waiting for story!"));
 		// self.ad_message2 = "";
-		QSETI(G->self, fld::ad_message2, 533226, QSTR(53418, ""));
+		QSETI(G->self, fld::ad_message2, 533235, QSTR(53425, ""));
 		// self.ad_message3 = ""; self.ad_message4 = "";
-		QSETI(G->self, fld::ad_message3, 533228, QSTR(53418, ""));
-		QSETI(G->self, fld::ad_message4, 533230, QSTR(53418, ""));
+		QSETI(G->self, fld::ad_message3, 533237, QSTR(53425, ""));
+		QSETI(G->self, fld::ad_message4, 533239, QSTR(53425, ""));
 		// self.cnt = 0;
-		QSETF(G->self, fld::cnt, 533232, 0.0f);
+		QSETF(G->self, fld::cnt, 533241, 0.0f);
 		// self.ad_attachment = find(world, targetname, self.ad_target2);
 		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->ad_target2));
-		QSETI(G->self, fld::ad_attachment, 533238, I(OFS_RETURN));
+		QSETI(G->self, fld::ad_attachment, 533247, I(OFS_RETURN));
 		// if (!self.ad_attachment || self.ad_attachment.ad_classtype != ad_CT_STORYCONTROL)
 		t0 = QI(QCPP_ENOT(E(G->self)->ad_attachment));
 		if (!t0)
 		{
 			t1 = QI(E(E(G->self)->ad_attachment)->ad_classtype != G->VR_TRAILER_CLEAN_RADIUS_);
 		}
-		if (!(QF(t0) || QF(t1))) goto s533285;
+		if (!(QF(t0) || QF(t1))) goto s533294;
 		// dprint("\b[STORYBOOK]\b Missing controller!\n");
-		QBUILTIN(qb::dprint, QSTR(68541, "........... Missing controller!\n"));
+		QBUILTIN(qb::dprint, QSTR(68548, "........... Missing controller!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -1540,50 +1540,50 @@ void ad_info_book_setup ()
 		QCPP_LEAVE(); return;
 	}
 	// if (self.message == "") self.message = "\b--[ Dark Elder Magic ]--\b\n\n";
-	if (QCPP_SEQ(E(G->self)->message, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->message, QSTR(53425, "")))
 	{
-		QSETI(G->self, fld::message, 533260, QSTR(68542, "........................\n\n"));
+		QSETI(G->self, fld::message, 533269, QSTR(68549, "........................\n\n"));
 	}
 	// if (self.ad_message2 == "") self.ad_message2 = "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types o
-	if (QCPP_SEQ(E(G->self)->ad_message2, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->ad_message2, QSTR(53425, "")))
 	{
-		QSETI(G->self, fld::ad_message2, 533265, QSTR(68543, "Despite the awful might of the Elder\nWorld, you have achieve..."));
+		QSETI(G->self, fld::ad_message2, 533274, QSTR(68550, "Despite the awful might of the Elder\nWorld, you have achieve..."));
 	}
 	// if (self.ad_message3 != "" && self.ad_message4 != "") self.cnt = 2;
-	t0 = QI(QCPP_SNE(E(G->self)->ad_message3, QSTR(53418, "")));
+	t0 = QI(QCPP_SNE(E(G->self)->ad_message3, QSTR(53425, "")));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(G->self)->ad_message4, QSTR(53418, "")));
+		t1 = QI(QCPP_SNE(E(G->self)->ad_message4, QSTR(53425, "")));
 	}
 	if (QF(t0) && QF(t1))
 	{
-		QSETF(G->self, fld::cnt, 533274, 2.0f);
+		QSETF(G->self, fld::cnt, 533283, 2.0f);
 		// else if (self.ad_message3 != "") self.cnt = 1;
 	}
-	else if (QI(QCPP_SNE(E(G->self)->ad_message3, QSTR(53418, ""))))
+	else if (QI(QCPP_SNE(E(G->self)->ad_message3, QSTR(53425, ""))))
 	{
-		QSETF(G->self, fld::cnt, 533280, 1.0f);
+		QSETF(G->self, fld::cnt, 533289, 1.0f);
 		// else self.cnt = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::cnt, 533283, 0.0f);
+		QSETF(G->self, fld::cnt, 533292, 0.0f);
 		// if ( !(self.spawnflags & ad_MISCBOOK_NOMODEL) ) {
 	}
-s533285:
+s533294:
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_)))
 	{
 		// self.ad_part_active = ad_PARTICLE_STYLE_BOOK;
-		QSETF(G->self, fld::ad_part_active, 533288, G->MG3_BASE_HEALTH_);
+		QSETF(G->self, fld::ad_part_active, 533297, G->MG3_BASE_HEALTH_);
 		// if (self.spawnflags & ad_ENT_STARTOFF) self.count = ad_PARTICLE_START_OFF;
 		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 		{
-			QSETF(G->self, fld::count, 533294, G->TRUE_);
+			QSETF(G->self, fld::count, 533303, G->TRUE_);
 			// else self.count = ad_PARTICLE_START_ON;
 		}
 		else
 		{
-			QSETF(G->self, fld::count, 533297, G->VR_ATT_DAGGER_);
+			QSETF(G->self, fld::count, 533306, G->VR_ATT_DAGGER_);
 			// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
 		}
 		F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
@@ -1599,19 +1599,19 @@ s533285:
 			{
 				// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.count);
 				I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, E(G->self)->count);
-				QSETI(G->self, fld::ad_part_emitter, 533316, I(OFS_RETURN));
+				QSETI(G->self, fld::ad_part_emitter, 533325, I(OFS_RETURN));
 			}
 			// if (self.targetname != "") self.use = ad_entity_state_use;
 		}
 	}
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 533321, G->ad_entity_state_use);
+		QSETI(G->self, fld::use, 533330, G->ad_entity_state_use);
 	}
 	// self.ad_estate_on = ad_info_book_on;
-	QSETI(G->self, fld::ad_estate_on, 533323, G->ad_info_book_on);
+	QSETI(G->self, fld::ad_estate_on, 533332, G->ad_info_book_on);
 	// self.ad_estate_off = ad_info_book_off;
-	QSETI(G->self, fld::ad_estate_off, 533325, G->ad_info_book_off);
+	QSETI(G->self, fld::ad_estate_off, 533334, G->ad_info_book_off);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -1632,53 +1632,53 @@ void ad_misc_textbook ()
 	float t1;
 	int t0;
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 533337, 0.0f);
+	QSETF(G->self, fld::movetype, 533346, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 533339, 0.0f);
+	QSETF(G->self, fld::solid, 533348, 0.0f);
 	// self.ad_classtype = ad_CT_STORYBOOK;
-	QSETF(G->self, fld::ad_classtype, 533341, G->ad_CT_STORYBOOK);
+	QSETF(G->self, fld::ad_classtype, 533350, G->ad_CT_STORYBOOK);
 	// if (ad_CheckZeroVector(self.pos1)) self.pos1 = '-48 -48 -32';
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->pos1) != 0.0f);
 	if (t0)
 	{
-		QSETV3(G->self, fld::pos1, 533347, glm::vec3(-48.0f, -48.0f, -32.0f));
+		QSETV3(G->self, fld::pos1, 533356, glm::vec3(-48.0f, -48.0f, -32.0f));
 	}
 	// if (ad_CheckZeroVector(self.pos2)) self.pos2 = '48 48 32';
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->pos2) != 0.0f);
 	if (t0)
 	{
-		QSETV3(G->self, fld::pos2, 533353, glm::vec3(48.0f, 48.0f, 32.0f));
+		QSETV3(G->self, fld::pos2, 533362, glm::vec3(48.0f, 48.0f, 32.0f));
 	}
 	// self.takedamage = ad_DAMAGE_NO; // No damage from anything
-	QSETF(G->self, fld::takedamage, 533355, 0.0f);
+	QSETF(G->self, fld::takedamage, 533364, 0.0f);
 	// if (self.spawnflags & ad_MISCBOOK_NOMODEL) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.mdl = "";
-		QSETI(G->self, fld::mdl, 533361, QSTR(53418, ""));
+		QSETI(G->self, fld::mdl, 533370, QSTR(53425, ""));
 		// self.state = ad_MISCBOOK_STAYOPEN; // no book animation
-		QSETF(G->self, fld::state, 533363, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		QSETF(G->self, fld::state, 533372, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		// self.ad_pain_finished = ad_TRUE;  // No read delay
-		QSETF(G->self, fld::ad_pain_finished, 533365, G->TRUE_);
+		QSETF(G->self, fld::ad_pain_finished, 533374, G->TRUE_);
 		// else {
 		// self.state = ad_MISCBOOK_CLOSED; // Current state
 	}
 	else
 	{
-		QSETF(G->self, fld::state, 533368, G->TRUE_);
+		QSETF(G->self, fld::state, 533377, G->TRUE_);
 		// self.ad_pain_finished = ad_FALSE;  // Book not read yet
-		QSETF(G->self, fld::ad_pain_finished, 533370, 0.0f);
+		QSETF(G->self, fld::ad_pain_finished, 533379, 0.0f);
 		// self.mdl = "progs/misc_textbook.mdl";
-		QSETI(G->self, fld::mdl, 533372, QSTR(68550, "progs/misc_textbook.mdl"));
+		QSETI(G->self, fld::mdl, 533381, QSTR(68557, "progs/misc_textbook.mdl"));
 		// precache_model (self.mdl);
 		QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
 		// self.noise1 = "";
-		QSETI(G->self, fld::noise1, 533376, QSTR(53418, ""));
+		QSETI(G->self, fld::noise1, 533385, QSTR(53425, ""));
 		// if (self.spawnflags & ad_MISCBOOK_PLINTH1) {
 		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// self.noise1 = "progs/misc_plinth1.mdl";
-			QSETI(G->self, fld::noise1, 533382, QSTR(68551, "progs/misc_plinth1.mdl"));
+			QSETI(G->self, fld::noise1, 533391, QSTR(68558, "progs/misc_plinth1.mdl"));
 			// precache_model(self.noise1);
 			QBUILTIN(qb::precache_model, QF(E(G->self)->noise1));
 			// else if (self.spawnflags & ad_MISCBOOK_PLINTH2) {
@@ -1686,7 +1686,7 @@ void ad_misc_textbook ()
 		else if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			// self.noise1 = "progs/misc_plinth2.mdl";
-			QSETI(G->self, fld::noise1, 533391, QSTR(68552, "progs/misc_plinth2.mdl"));
+			QSETI(G->self, fld::noise1, 533400, QSTR(68559, "progs/misc_plinth2.mdl"));
 			// precache_model(self.noise1);
 			QBUILTIN(qb::precache_model, QF(E(G->self)->noise1));
 		}
@@ -1695,9 +1695,9 @@ void ad_misc_textbook ()
 	t0 = QI(G->time + 0.100000001f);
 	t1 = qbi::random() * 0.400000006f;
 	t0 = QI(QF(t0) + t1);
-	QSETF(G->self, fld::nextthink, 533399, QF(t0));
+	QSETF(G->self, fld::nextthink, 533408, QF(t0));
 	// self.think = ad_info_book_setup;
-	QSETI(G->self, fld::think, 533401, G->ad_info_book_setup);
+	QSETI(G->self, fld::think, 533410, G->ad_info_book_setup);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1713,7 +1713,7 @@ void ad_info_bookcont_setup ()
 	if (!ad_storychap)
 	{
 		// dprint("\b[STORYCTRL]\b Missing start chapter!\n");
-		QBUILTIN(qb::dprint, QSTR(68553, "........... Missing start chapter!\n"));
+		QBUILTIN(qb::dprint, QSTR(68560, "........... Missing start chapter!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// return;
@@ -1723,7 +1723,7 @@ void ad_info_bookcont_setup ()
 	if (E(ad_storychap)->ad_classtype != G->ad_CG_DCAPTAIN)
 	{
 		// dprint("\b[STORYCTRL]\b First chapter wrong entity!\n");
-		QBUILTIN(qb::dprint, QSTR(68554, "........... First chapter wrong entity!\n"));
+		QBUILTIN(qb::dprint, QSTR(68561, "........... First chapter wrong entity!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// return;
@@ -1732,9 +1732,9 @@ void ad_info_bookcont_setup ()
 	// ad_prevchap = self; // Start controller at chapter 1
 	ad_prevchap = G->self;
 	// self.count = 0;  // Total chapters in story
-	QSETF(G->self, fld::count, 533426, 0.0f);
+	QSETF(G->self, fld::count, 533435, 0.0f);
 	// self.height = 1; // Current chapter in story
-	QSETF(G->self, fld::height, 533428, 1.0f);
+	QSETF(G->self, fld::height, 533437, 1.0f);
 	// while (ad_storychap) {
 	for (;;)
 	{
@@ -1743,13 +1743,13 @@ void ad_info_bookcont_setup ()
 		// ad_spawn_marker(ad_storychap.origin, ad_SPNMARK_BLUE);
 		qc::ad_spawn_marker(E(ad_storychap)->origin, G->TRUE_);
 		// ad_prevchap.ad_oldenemy = ad_storychap;
-		QSETI(ad_prevchap, fld::ad_oldenemy, 533434, ad_storychap);
+		QSETI(ad_prevchap, fld::ad_oldenemy, 533443, ad_storychap);
 		// ad_prevchap = ad_storychap;
 		ad_prevchap = ad_storychap;
 		// self.count = self.count + 1;
-		QSETF(G->self, fld::count, 533439, E(G->self)->count + 1.0f);
+		QSETF(G->self, fld::count, 533448, E(G->self)->count + 1.0f);
 		// if (ad_prevchap.target == "") ad_storychap = world;
-		if (QCPP_SEQ(E(ad_prevchap)->target, QSTR(53418, "")))
+		if (QCPP_SEQ(E(ad_prevchap)->target, QSTR(53425, "")))
 		{
 			ad_storychap = G->world;
 			// else ad_storychap = find(world, targetname, ad_prevchap.target);
@@ -1759,17 +1759,17 @@ void ad_info_bookcont_setup ()
 	}
 	// }
 	// ad_prevchap.ad_oldenemy = ad_prevchap;
-	QSETI(ad_prevchap, fld::ad_oldenemy, 533452, ad_prevchap);
+	QSETI(ad_prevchap, fld::ad_oldenemy, 533461, ad_prevchap);
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 533454, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 533463, G->TRUE_);
 	// ad_spawn_marker(self.origin, ad_SPNMARK_GREEN);
 	qc::ad_spawn_marker(E(G->self)->origin, G->VR_ATT_DAGGER_);
 	// dprint("\b[STORYCTRL]\b Chapters found (");
-	QBUILTIN(qb::dprint, QSTR(68555, "........... Chapters found ("));
+	QBUILTIN(qb::dprint, QSTR(68562, "........... Chapters found ("));
 	// dprint(ftos(self.count));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->self)->count));
 	// dprint(")\n");
-	QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1780,18 +1780,18 @@ void ad_misc_textstoryctrl ()
 	QCPP_ENTERF(11356, 11);
 	int t0;
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 533468, 0.0f);
+	QSETF(G->self, fld::movetype, 533477, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 533470, 0.0f);
+	QSETF(G->self, fld::solid, 533479, 0.0f);
 	// self.ad_classtype = ad_CT_STORYCONTROL;
-	QSETF(G->self, fld::ad_classtype, 533472, G->VR_TRAILER_CLEAN_RADIUS_);
+	QSETF(G->self, fld::ad_classtype, 533481, G->VR_TRAILER_CLEAN_RADIUS_);
 	// self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 533474, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 533483, G->VR_ATT_DAGGER_);
 	// if (self.target == "") {
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
 	{
 		// dprint("\b[STORYCTRL]\b Missing story start!\n");
-		QBUILTIN(qb::dprint, QSTR(68556, "........... Missing story start!\n"));
+		QBUILTIN(qb::dprint, QSTR(68563, "........... Missing story start!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// return;
@@ -1800,9 +1800,9 @@ void ad_misc_textstoryctrl ()
 	// self.nextthink = time + 1 + random();
 	t0 = QI(G->time + 1.0f);
 	t0 = QI(QF(t0) + qbi::random());
-	QSETF(G->self, fld::nextthink, 533488, QF(t0));
+	QSETF(G->self, fld::nextthink, 533497, QF(t0));
 	// self.think = ad_info_bookcont_setup;
-	QSETI(G->self, fld::think, 533490, G->ad_info_bookcont_setup);
+	QSETI(G->self, fld::think, 533499, G->ad_info_bookcont_setup);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1812,11 +1812,11 @@ void ad_misc_textstory ()
 {
 	QCPP_ENTERF(11357, 7);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 533493, 0.0f);
+	QSETF(G->self, fld::movetype, 533502, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 533495, 0.0f);
+	QSETF(G->self, fld::solid, 533504, 0.0f);
 	// self.ad_classtype = ad_CT_STORYCHAPTER;
-	QSETF(G->self, fld::ad_classtype, 533497, G->ad_CG_DCAPTAIN);
+	QSETF(G->self, fld::ad_classtype, 533506, G->ad_CG_DCAPTAIN);
 	// };
 	QCPP_LEAVE(); return;
 }

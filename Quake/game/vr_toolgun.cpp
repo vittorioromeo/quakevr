@@ -34,112 +34,112 @@ void VR_Toolgun_Precache ()
 	QCPP_ENTERF(3564, 2);
 	bool t0;
 	// precache_model("progs/v_toolgun.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54133, "progs/v_toolgun.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(54140, "progs/v_toolgun.mdl"));
 	// precache_model("progs/flame.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56712, "progs/flame.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(56719, "progs/flame.mdl"));
 	// precache_model("progs/flame2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55316, "progs/flame2.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(55323, "progs/flame2.mdl"));
 	// precache_model("progs/vrtorch.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55265, "progs/vrtorch.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(55272, "progs/vrtorch.mdl"));
 	// if(VR_Has("progs/candle.mdl")) { precache_model("progs/candle.mdl"); }
-	t0 = qc::VR_Has(QSTR(58124, "progs/candle.mdl")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(58131, "progs/candle.mdl")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(58124, "progs/candle.mdl"));
+		QBUILTIN(qb::precache_model, QSTR(58131, "progs/candle.mdl"));
 	}
 	// if(VR_Has("progs/lantern.mdl")) { precache_model("progs/lantern.mdl"); }
-	t0 = qc::VR_Has(QSTR(58125, "progs/lantern.mdl")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(58132, "progs/lantern.mdl")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(58125, "progs/lantern.mdl"));
+		QBUILTIN(qb::precache_model, QSTR(58132, "progs/lantern.mdl"));
 	}
 	// precache_sound("vr/torch_pull.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55266, "vr/torch_pull.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55273, "vr/torch_pull.wav"));
 	// precache_sound("vr/torch_out.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55278, "vr/torch_out.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55285, "vr/torch_out.wav"));
 	// precache_sound("vr/torch_light.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55284, "vr/torch_light.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55291, "vr/torch_light.wav"));
 	// precache_sound("vr/torch_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55271, "vr/torch_hit.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55278, "vr/torch_hit.wav"));
 	// precache_sound("vr/nail_sizzle1.wav"); // (also fire put out by water: vr_burning.qc VR_Burn_Doused)
-	QBUILTIN(qb::precache_sound, QSTR(55317, "vr/nail_sizzle1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55324, "vr/nail_sizzle1.wav"));
 	// precache_sound("vr/nail_sizzle2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55318, "vr/nail_sizzle2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55325, "vr/nail_sizzle2.wav"));
 	// precache_sound("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54319, "misc/null.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
 	// precache_model("maps/b_bh10.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53876, "maps/b_bh10.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53883, "maps/b_bh10.bsp"));
 	// precache_model("maps/b_bh25.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53886, "maps/b_bh25.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53893, "maps/b_bh25.bsp"));
 	// precache_model("maps/b_bh100.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53881, "maps/b_bh100.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53888, "maps/b_bh100.bsp"));
 	// precache_model("maps/b_shell0.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53942, "maps/b_shell0.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53949, "maps/b_shell0.bsp"));
 	// precache_model("maps/b_shell1.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53943, "maps/b_shell1.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53950, "maps/b_shell1.bsp"));
 	// precache_model("maps/b_nail0.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53947, "maps/b_nail0.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53954, "maps/b_nail0.bsp"));
 	// precache_model("maps/b_nail1.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53948, "maps/b_nail1.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53955, "maps/b_nail1.bsp"));
 	// precache_model("maps/b_rock0.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53951, "maps/b_rock0.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53958, "maps/b_rock0.bsp"));
 	// precache_model("maps/b_rock1.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53952, "maps/b_rock1.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53959, "maps/b_rock1.bsp"));
 	// precache_model("maps/b_batt0.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53956, "maps/b_batt0.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53963, "maps/b_batt0.bsp"));
 	// precache_model("maps/b_batt1.bsp");
-	QBUILTIN(qb::precache_model, QSTR(53955, "maps/b_batt1.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(53962, "maps/b_batt1.bsp"));
 	// precache_model("maps/b_explob.bsp");
-	QBUILTIN(qb::precache_model, QSTR(56719, "maps/b_explob.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(56726, "maps/b_explob.bsp"));
 	// precache_model("maps/b_exbox2.bsp");
-	QBUILTIN(qb::precache_model, QSTR(56721, "maps/b_exbox2.bsp"));
+	QBUILTIN(qb::precache_model, QSTR(56728, "maps/b_exbox2.bsp"));
 	// if(VR_Has("maps/b_lnail0.bsp")) { precache_model("maps/b_lnail0.bsp"); }
-	t0 = qc::VR_Has(QSTR(53949, "maps/b_lnail0.bsp")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(53956, "maps/b_lnail0.bsp")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(53949, "maps/b_lnail0.bsp"));
+		QBUILTIN(qb::precache_model, QSTR(53956, "maps/b_lnail0.bsp"));
 	}
 	// if(VR_Has("maps/b_lnail1.bsp")) { precache_model("maps/b_lnail1.bsp"); }
-	t0 = qc::VR_Has(QSTR(53950, "maps/b_lnail1.bsp")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(53957, "maps/b_lnail1.bsp")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(53950, "maps/b_lnail1.bsp"));
+		QBUILTIN(qb::precache_model, QSTR(53957, "maps/b_lnail1.bsp"));
 	}
 	// if(VR_Has("maps/b_mrock0.bsp")) { precache_model("maps/b_mrock0.bsp"); }
-	t0 = qc::VR_Has(QSTR(53954, "maps/b_mrock0.bsp")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(53961, "maps/b_mrock0.bsp")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(53954, "maps/b_mrock0.bsp"));
+		QBUILTIN(qb::precache_model, QSTR(53961, "maps/b_mrock0.bsp"));
 	}
 	// if(VR_Has("maps/b_mrock1.bsp")) { precache_model("maps/b_mrock1.bsp"); }
-	t0 = qc::VR_Has(QSTR(53953, "maps/b_mrock1.bsp")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(53960, "maps/b_mrock1.bsp")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(53953, "maps/b_mrock1.bsp"));
+		QBUILTIN(qb::precache_model, QSTR(53960, "maps/b_mrock1.bsp"));
 	}
 	// if(VR_Has("maps/b_plas0.bsp")) { precache_model("maps/b_plas0.bsp"); }
-	t0 = qc::VR_Has(QSTR(53958, "maps/b_plas0.bsp")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(53965, "maps/b_plas0.bsp")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(53958, "maps/b_plas0.bsp"));
+		QBUILTIN(qb::precache_model, QSTR(53965, "maps/b_plas0.bsp"));
 	}
 	// if(VR_Has("maps/b_plas1.bsp")) { precache_model("maps/b_plas1.bsp"); }
-	t0 = qc::VR_Has(QSTR(53957, "maps/b_plas1.bsp")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(53964, "maps/b_plas1.bsp")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(53957, "maps/b_plas1.bsp"));
+		QBUILTIN(qb::precache_model, QSTR(53964, "maps/b_plas1.bsp"));
 	}
 	// if(VR_Has("maps/ad_brk/rock01.bsp")) { precache_model("maps/ad_brk/rock01.bsp"); }
-	t0 = qc::VR_Has(QSTR(58126, "maps/ad_brk/rock01.bsp")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(58133, "maps/ad_brk/rock01.bsp")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(58126, "maps/ad_brk/rock01.bsp"));
+		QBUILTIN(qb::precache_model, QSTR(58133, "maps/ad_brk/rock01.bsp"));
 	}
 	// if(VR_Has("maps/ad_brk/rock02.bsp")) { precache_model("maps/ad_brk/rock02.bsp"); }
-	t0 = qc::VR_Has(QSTR(58127, "maps/ad_brk/rock02.bsp")) != 0.0f;
+	t0 = qc::VR_Has(QSTR(58134, "maps/ad_brk/rock02.bsp")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::precache_model, QSTR(58127, "maps/ad_brk/rock02.bsp"));
+		QBUILTIN(qb::precache_model, QSTR(58134, "maps/ad_brk/rock02.bsp"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -180,9 +180,9 @@ void VR_SpawnLive_Finish ()
 		if (E(G->self)->think2 == G->VR_PickupObj_Place)
 		{
 			// self.think2 = SUB_Null;
-			QSETI(G->self, fld::think2, 242689, G->SUB_Null);
+			QSETI(G->self, fld::think2, 242698, G->SUB_Null);
 			// self.nextthink2 = 0;
-			QSETF(G->self, fld::nextthink2, 242691, 0.0f);
+			QSETF(G->self, fld::nextthink2, 242700, 0.0f);
 		}
 		// };
 	}
@@ -212,9 +212,9 @@ void weapon_toolgun ()
 	// WeaponIdToThrowDamage(WID_TOOLGUN));
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(19.0f);
-	F(54552) = G->cVR_OffHand;
-	F(54555) = G->cVR_OffHand;
-	F(54598) = F(OFS_RETURN);
+	F(54559) = G->cVR_OffHand;
+	F(54562) = G->cVR_OffHand;
+	F(54605) = F(OFS_RETURN);
 	QCALL(qc::CreateThrownWeapon, G->self, 19.0f, 0.0f, t0, E(G->self)->origin, a, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
@@ -226,8 +226,8 @@ void weapon_toolgun ()
 void VR_Toolgun_SpawnInHolster ()
 {
 	QCPP_ENTERF(3567, 2);
-	float t1 = F(82956); // (read before written on a path: the VM's slot)
-	float order0, order1, order2, order3, order4, order5, empty, i, hs, ternary, ternary_77492, ternary_77493, ternary_77494, ternary_77495, w, t0;
+	float t1 = F(82973); // (read before written on a path: the VM's slot)
+	float order0, order1, order2, order3, order4, order5, empty, i, hs, ternary, ternary_77509, ternary_77510, ternary_77511, ternary_77512, w, t0;
 	// if(!cvar_hget(cvarh_vr_debug_spawn_toolgun) || getWeaponMode() != QVR_WEAPONMODE_IMMERSIVE)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_debug_spawn_toolgun);
 	if (!QI(t0))
@@ -276,37 +276,37 @@ void VR_Toolgun_SpawnInHolster ()
 		{
 			if (i == 1.0f)
 			{
-				ternary_77492 = order1;
+				ternary_77509 = order1;
 			}
 			else
 			{
 				if (i == 2.0f)
 				{
-					ternary_77493 = order2;
+					ternary_77510 = order2;
 				}
 				else
 				{
 					if (i == 3.0f)
 					{
-						ternary_77494 = order3;
+						ternary_77511 = order3;
 					}
 					else
 					{
 						if (i == 4.0f)
 						{
-							ternary_77495 = order4;
+							ternary_77512 = order4;
 						}
 						else
 						{
-							ternary_77495 = order5;
+							ternary_77512 = order5;
 						}
-						ternary_77494 = ternary_77495;
+						ternary_77511 = ternary_77512;
 					}
-					ternary_77493 = ternary_77494;
+					ternary_77510 = ternary_77511;
 				}
-				ternary_77492 = ternary_77493;
+				ternary_77509 = ternary_77510;
 			}
-			ternary = ternary_77492;
+			ternary = ternary_77509;
 		}
 		hs = ternary;
 		// float w = getHolsterWeapon(hs);
@@ -330,7 +330,7 @@ void VR_Toolgun_SpawnInHolster ()
 	if (empty < 0.0f)
 	{
 		// dprint("toolgun: every holster taken: none put in one\n");
-		QBUILTIN(qb::dprint, QSTR(58128, "toolgun: every holster taken: none put in one\n"));
+		QBUILTIN(qb::dprint, QSTR(58135, "toolgun: every holster taken: none put in one\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -345,7 +345,7 @@ void VR_Toolgun_SpawnInHolster ()
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
 	qc::VRSetEntHolsterWeaponInst(G->self, empty, QI(F(OFS_RETURN)));
 	// dprint(sprintf("toolgun: put in holster %g (vr_debug_spawn_toolgun)\n", empty));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58129, "toolgun: put in holster %g (vr_debug_spawn_toolgun)\n"), empty));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58136, "toolgun: put in holster %g (vr_debug_spawn_toolgun)\n"), empty));
 	// };
 	QCPP_LEAVE(); return;
 }

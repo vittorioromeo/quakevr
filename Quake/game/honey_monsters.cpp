@@ -51,7 +51,7 @@ void monster_add_to_counter ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = QCPP_SEQ(E(G->self)->classname, QSTR(53628, "monster_zombie"));
+		t1 = QCPP_SEQ(E(G->self)->classname, QSTR(53635, "monster_zombie"));
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -76,7 +76,7 @@ void monster_add_to_counter ()
 			// total_monsters = total_monsters + self.cnt + 1;
 			G->total_monsters = (G->total_monsters + E(G->self)->cnt) + 1.0f;
 			// }else{
-			goto s398561;
+			goto s398570;
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -84,7 +84,7 @@ void monster_add_to_counter ()
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// }
-s398561:
+s398570:
 	QCPP_LEAVE(); return;
 }
 
@@ -94,9 +94,9 @@ void monster_SPAWNFLAG_REMOVE_CORPSE ()
 	QCPP_ENTERF(8404, 2);
 	// VR_Head_StopFlies(self); // QVR: a head's flies would loop on where it lay
 	I(OFS_PARM0) = G->self;
-	QCPP_CALL(398563, 1, qct::VR_Head_StopFlies);
+	QCPP_CALL(398572, 1, qct::VR_Head_StopFlies);
 	// SUB_Remove();
-	QCPP_CALL(398564, 0, qct::SUB_Remove);
+	QCPP_CALL(398573, 0, qct::SUB_Remove);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -119,7 +119,7 @@ void monster_check_remove_corpse ()
 		QCPP_LEAVE(); return;
 	}
 	// player = VR_Player();
-	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while (player)
 	for (;;)
 	{
@@ -130,14 +130,14 @@ void monster_check_remove_corpse ()
 		if (QI(t0))
 		{
 			// self.think = monster_check_remove_corpse;
-			QSETI(G->self, fld::think, 398587, G->monster_check_remove_corpse);
+			QSETI(G->self, fld::think, 398596, G->monster_check_remove_corpse);
 			// self.nextthink = time + 5;
-			QSETF(G->self, fld::nextthink, 398590, G->time + 5.0f);
+			QSETF(G->self, fld::nextthink, 398599, G->time + 5.0f);
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// player = VR_NextPlayer(player);
-		player = QBUILTINI(qb::find, player, fld::classname, QSTR(53476, "player"));
+		player = QBUILTINI(qb::find, player, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// monster_SPAWNFLAG_REMOVE_CORPSE();

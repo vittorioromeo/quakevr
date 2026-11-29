@@ -59,23 +59,23 @@ void setFog (int client, float density, glm::vec3 color)
 {
 	QCPP_ENTERF(8319, 3);
 	// stuffcmd(client, "\nfog ");
-	qc::stuffcmd(client, QSTR(62813, "\nfog "));
+	qc::stuffcmd(client, QSTR(62820, "\nfog "));
 	// stuffcmd_float(client, density);
 	qc::stuffcmd_float(client, density);
 	// stuffcmd(client, " ");
-	qc::stuffcmd(client, QSTR(53732, " "));
+	qc::stuffcmd(client, QSTR(53739, " "));
 	// stuffcmd_float(client, color_x);
 	qc::stuffcmd_float(client, color.x);
 	// stuffcmd(client, " ");
-	qc::stuffcmd(client, QSTR(53732, " "));
+	qc::stuffcmd(client, QSTR(53739, " "));
 	// stuffcmd_float(client, color_y);
 	qc::stuffcmd_float(client, color.y);
 	// stuffcmd(client, " ");
-	qc::stuffcmd(client, QSTR(53732, " "));
+	qc::stuffcmd(client, QSTR(53739, " "));
 	// stuffcmd_float(client, color_z);
 	qc::stuffcmd_float(client, color.z);
 	// stuffcmd(client, "\n");
-	qc::stuffcmd(client, QSTR(53503, "\n"));
+	qc::stuffcmd(client, QSTR(53510, "\n"));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -96,26 +96,26 @@ void fog_updateAll ()
 	// entity c = self;
 	c = G->self;
 	// c.fog_current_color = fog_global_color;
-	QSETV3(c, fld::fog_current_color, 395239, G->fog_global_color);
+	QSETV3(c, fld::fog_current_color, 395248, G->fog_global_color);
 	// c.fog_current_density = fog_global_density;
-	QSETF(c, fld::fog_current_density, 395241, G->fog_global_density);
+	QSETF(c, fld::fog_current_density, 395250, G->fog_global_density);
 	// c.fog_local_fraction = c.fog_local_fraction + c.fog_local_fractionStep;
 	t0 = E(c)->fog_local_fraction + E(c)->fog_local_fractionStep;
-	QSETF(c, fld::fog_local_fraction, 395246, t0);
+	QSETF(c, fld::fog_local_fraction, 395255, t0);
 	// c.fog_local_fraction = clamp(c.fog_local_fraction, 0, 1);
 	F(OFS_RETURN) = qc::clamp(E(c)->fog_local_fraction, 0.0f, 1.0f);
-	QSETF(c, fld::fog_local_fraction, 395252, F(OFS_RETURN));
+	QSETF(c, fld::fog_local_fraction, 395261, F(OFS_RETURN));
 	// if(c.fog_local_fraction >= 1){ //Local fog is in full effect
 	if (E(c)->fog_local_fraction >= 1.0f)
 	{
 		// c.fog_current_color = c.fog_local_color;
-		QSETV3(c, fld::fog_current_color, 395258, E(c)->fog_local_color);
+		QSETV3(c, fld::fog_current_color, 395267, E(c)->fog_local_color);
 		// c.fog_current_density = c.fog_local_density;
-		QSETF(c, fld::fog_current_density, 395261, E(c)->fog_local_density);
+		QSETF(c, fld::fog_current_density, 395270, E(c)->fog_local_density);
 		// c.fog_local_colorBase = fog_global_color;
-		QSETV3(c, fld::fog_local_colorBase, 395263, G->fog_global_color);
+		QSETV3(c, fld::fog_local_colorBase, 395272, G->fog_global_color);
 		// c.fog_local_densityBase = fog_global_density;
-		QSETF(c, fld::fog_local_densityBase, 395265, G->fog_global_density);
+		QSETF(c, fld::fog_local_densityBase, 395274, G->fog_global_density);
 		// }else if(c.fog_local_fraction <= 0){ //No local fog at all
 	}
 	else if (E(c)->fog_local_fraction <= 0.0f)
@@ -128,35 +128,35 @@ void fog_updateAll ()
 	else
 	{
 		F(OFS_RETURN) = qc::tween_f(E(c)->fog_local_densityBase, E(c)->fog_local_density, E(c)->fog_local_fraction);
-		QSETF(c, fld::fog_current_density, 395277, F(OFS_RETURN));
+		QSETF(c, fld::fog_current_density, 395286, F(OFS_RETURN));
 		// c.fog_current_color = tween_v(c.fog_local_colorBase, c.fog_local_color, c.fog_local_fraction);
 		QSETV(OFS_RETURN, qc::tween_v(E(c)->fog_local_colorBase, E(c)->fog_local_color, E(c)->fog_local_fraction));
-		QSETV3(c, fld::fog_current_color, 395283, QV(OFS_RETURN));
+		QSETV3(c, fld::fog_current_color, 395292, QV(OFS_RETURN));
 		// c.fog_local_colorCurrent = c.fog_current_color;
 	}
-	QSETV3(c, fld::fog_local_colorCurrent, 395286, E(c)->fog_current_color);
+	QSETV3(c, fld::fog_local_colorCurrent, 395295, E(c)->fog_current_color);
 	// c.fog_local_densityCurrent = c.fog_current_density;
-	QSETF(c, fld::fog_local_densityCurrent, 395289, E(c)->fog_current_density);
+	QSETF(c, fld::fog_local_densityCurrent, 395298, E(c)->fog_current_density);
 	// if(c.fog_override_fractionStep != FOG_OVERRIDE_DIRECT_CONTROL){
 	if (E(c)->fog_override_fractionStep != G->FOG_OVERRIDE_DIRECT_CONTROL_)
 	{
 		// c.fog_override_fraction = c.fog_override_fraction + c.fog_override_fractionStep;
 		t0 = E(c)->fog_override_fraction + E(c)->fog_override_fractionStep;
-		QSETF(c, fld::fog_override_fraction, 395297, t0);
+		QSETF(c, fld::fog_override_fraction, 395306, t0);
 		// c.fog_override_fraction = clamp(c.fog_override_fraction, 0, 1);
 		F(OFS_RETURN) = qc::clamp(E(c)->fog_override_fraction, 0.0f, 1.0f);
-		QSETF(c, fld::fog_override_fraction, 395303, F(OFS_RETURN));
+		QSETF(c, fld::fog_override_fraction, 395312, F(OFS_RETURN));
 		// if(c.fog_override_fraction >= 1){ //override fog is in full effect
 		if (E(c)->fog_override_fraction >= 1.0f)
 		{
 			// c.fog_current_color = c.fog_override_color;
-			QSETV3(c, fld::fog_current_color, 395309, E(c)->fog_override_color);
+			QSETV3(c, fld::fog_current_color, 395318, E(c)->fog_override_color);
 			// c.fog_current_density = c.fog_override_density;
-			QSETF(c, fld::fog_current_density, 395312, E(c)->fog_override_density);
+			QSETF(c, fld::fog_current_density, 395321, E(c)->fog_override_density);
 			// c.fog_override_colorBase = c.fog_local_colorCurrent;
-			QSETV3(c, fld::fog_override_colorBase, 395315, E(c)->fog_local_colorCurrent);
+			QSETV3(c, fld::fog_override_colorBase, 395324, E(c)->fog_local_colorCurrent);
 			// c.fog_override_densityBase = c.fog_local_densityCurrent;
-			QSETF(c, fld::fog_override_densityBase, 395318, E(c)->fog_local_densityCurrent);
+			QSETF(c, fld::fog_override_densityBase, 395327, E(c)->fog_local_densityCurrent);
 			// }else if(c.fog_override_fraction <= 0){
 		}
 		else if (E(c)->fog_override_fraction <= 0.0f)
@@ -169,10 +169,10 @@ void fog_updateAll ()
 		else
 		{
 			QSETV(OFS_RETURN, qc::tween_v(E(c)->fog_override_colorBase, E(c)->fog_override_color, E(c)->fog_override_fraction));
-			QSETV3(c, fld::fog_current_color, 395330, QV(OFS_RETURN));
+			QSETV3(c, fld::fog_current_color, 395339, QV(OFS_RETURN));
 			// c.fog_current_density = tween_f(c.fog_override_densityBase, c.fog_override_density, c.fog_override_fraction);
 			F(OFS_RETURN) = qc::tween_f(E(c)->fog_override_densityBase, E(c)->fog_override_density, E(c)->fog_override_fraction);
-			QSETF(c, fld::fog_current_density, 395336, F(OFS_RETURN));
+			QSETF(c, fld::fog_current_density, 395345, F(OFS_RETURN));
 			// }else{
 			// c.fog_current_color = tween_v(c.fog_override_colorBase, c.fog_override_color, c.fog_override_fractionControl);
 		}
@@ -180,10 +180,10 @@ void fog_updateAll ()
 	else
 	{
 		QSETV(OFS_RETURN, qc::tween_v(E(c)->fog_override_colorBase, E(c)->fog_override_color, E(c)->fog_override_fractionControl));
-		QSETV3(c, fld::fog_current_color, 395343, QV(OFS_RETURN));
+		QSETV3(c, fld::fog_current_color, 395352, QV(OFS_RETURN));
 		// c.fog_current_density = tween_f(c.fog_override_densityBase, c.fog_override_density, c.fog_override_fractionControl);
 		F(OFS_RETURN) = qc::tween_f(E(c)->fog_override_densityBase, E(c)->fog_override_density, E(c)->fog_override_fractionControl);
-		QSETF(c, fld::fog_current_density, 395349, F(OFS_RETURN));
+		QSETF(c, fld::fog_current_density, 395358, F(OFS_RETURN));
 		// setFog(c, c.fog_current_density, c.fog_current_color);
 	}
 	qc::setFog(c, E(c)->fog_current_density, E(c)->fog_current_color);
@@ -195,7 +195,7 @@ void fog_updateAll ()
 void fog_setLocal (int c, glm::vec3 color, float density, float duration)
 {
 	QCPP_ENTERF(8321, 3);
-	float t1 = F(86350); // (read before written on a path: the VM's slot)
+	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(self == c.fog_local_owner) return;
 	if (G->self == E(c)->fog_local_owner)
@@ -203,7 +203,7 @@ void fog_setLocal (int c, glm::vec3 color, float density, float duration)
 		QCPP_LEAVE(); return;
 	}
 	// c.fog_local_owner = self;
-	QSETI(c, fld::fog_local_owner, 395360, G->self);
+	QSETI(c, fld::fog_local_owner, 395369, G->self);
 	// if(!(c.fog_local_color == color && c.fog_local_density == density)){
 	t0 = QI(qveq(E(c)->fog_local_color, color));
 	if (t0)
@@ -213,22 +213,22 @@ void fog_setLocal (int c, glm::vec3 color, float density, float duration)
 	if (!(QF(t0) && t1))
 	{
 		// c.fog_local_color = color;
-		QSETV3(c, fld::fog_local_color, 395369, color);
+		QSETV3(c, fld::fog_local_color, 395378, color);
 		// c.fog_local_density = density;
-		QSETF(c, fld::fog_local_density, 395371, density);
+		QSETF(c, fld::fog_local_density, 395380, density);
 		// c.fog_local_colorBase = c.fog_local_colorCurrent;
-		QSETV3(c, fld::fog_local_colorBase, 395374, E(c)->fog_local_colorCurrent);
+		QSETV3(c, fld::fog_local_colorBase, 395383, E(c)->fog_local_colorCurrent);
 		// c.fog_local_densityBase = c.fog_local_densityCurrent;
-		QSETF(c, fld::fog_local_densityBase, 395377, E(c)->fog_local_densityCurrent);
+		QSETF(c, fld::fog_local_densityBase, 395386, E(c)->fog_local_densityCurrent);
 		// c.fog_local_fraction = 0;
-		QSETF(c, fld::fog_local_fraction, 395379, 0.0f);
+		QSETF(c, fld::fog_local_fraction, 395388, 0.0f);
 	}
 	// c.fog_local_fractionStep = 0.05 / duration; //FIXME: This magic number should actually be tied to the framerate somehow
-	QSETF(c, fld::fog_local_fractionStep, 395382, 0.0500000007f / duration);
+	QSETF(c, fld::fog_local_fractionStep, 395391, 0.0500000007f / duration);
 	// if(c.fog_local_fractionStep <= 0) c.fog_local_fractionStep = 0.05;
 	if (E(c)->fog_local_fractionStep <= 0.0f)
 	{
-		QSETF(c, fld::fog_local_fractionStep, 395387, 0.0500000007f);
+		QSETF(c, fld::fog_local_fractionStep, 395396, 0.0500000007f);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -244,11 +244,11 @@ void fog_releaseLocal (int c)
 		QCPP_LEAVE(); return;
 	}
 	// c.fog_local_owner = world;
-	QSETI(c, fld::fog_local_owner, 395394, G->world);
+	QSETI(c, fld::fog_local_owner, 395403, G->world);
 	// if(c.fog_local_fractionStep > 0) c.fog_local_fractionStep = c.fog_local_fractionStep * -1;
 	if (E(c)->fog_local_fractionStep > 0.0f)
 	{
-		QSETF(c, fld::fog_local_fractionStep, 395401, E(c)->fog_local_fractionStep * -1.0f);
+		QSETF(c, fld::fog_local_fractionStep, 395410, E(c)->fog_local_fractionStep * -1.0f);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -259,42 +259,42 @@ void fog_setOverride (int c, glm::vec3 color, float density, float startAt, floa
 {
 	QCPP_ENTERF(8323, 14);
 	// c.fog_override_owner = self;
-	QSETI(c, fld::fog_override_owner, 395404, G->self);
+	QSETI(c, fld::fog_override_owner, 395413, G->self);
 	// c.fog_override_color = color;
-	QSETV3(c, fld::fog_override_color, 395406, color);
+	QSETV3(c, fld::fog_override_color, 395415, color);
 	// c.fog_override_density = density;
-	QSETF(c, fld::fog_override_density, 395408, density);
+	QSETF(c, fld::fog_override_density, 395417, density);
 	// c.fog_override_colorBase = c.fog_current_color;
-	QSETV3(c, fld::fog_override_colorBase, 395411, E(c)->fog_current_color);
+	QSETV3(c, fld::fog_override_colorBase, 395420, E(c)->fog_current_color);
 	// c.fog_override_densityBase = c.fog_current_density;
-	QSETF(c, fld::fog_override_densityBase, 395414, E(c)->fog_current_density);
+	QSETF(c, fld::fog_override_densityBase, 395423, E(c)->fog_current_density);
 	// if(startAt != -1)
 	if (startAt != -1.0f)
 	{
 		// c.fog_override_fraction = startAt;
-		QSETF(c, fld::fog_override_fraction, 395418, startAt);
+		QSETF(c, fld::fog_override_fraction, 395427, startAt);
 		// else
 		// c.fog_override_fraction = 0;
 	}
 	else
 	{
-		QSETF(c, fld::fog_override_fraction, 395421, 0.0f);
+		QSETF(c, fld::fog_override_fraction, 395430, 0.0f);
 		// if(duration){
 	}
 	if (duration != 0.0f)
 	{
 		// c.fog_override_fractionStep = 0.05 / duration; //FIXME: This magic number should actually be tied to the framerate somehow
-		QSETF(c, fld::fog_override_fractionStep, 395426, 0.0500000007f / duration);
+		QSETF(c, fld::fog_override_fractionStep, 395435, 0.0500000007f / duration);
 		// if(c.fog_override_fractionStep <= 0) c.fog_override_fractionStep = 0.05;
-		if (!(E(c)->fog_override_fractionStep <= 0.0f)) goto s395436;
-		QSETF(c, fld::fog_override_fractionStep, 395431, 0.0500000007f);
+		if (!(E(c)->fog_override_fractionStep <= 0.0f)) goto s395445;
+		QSETF(c, fld::fog_override_fractionStep, 395440, 0.0500000007f);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// c.fog_override_fractionStep = 0.05;
-	QSETF(c, fld::fog_override_fractionStep, 395434, 0.0500000007f);
+	QSETF(c, fld::fog_override_fractionStep, 395443, 0.0500000007f);
 	// }
-s395436:
+s395445:
 	QCPP_LEAVE(); return;
 }
 
@@ -309,18 +309,18 @@ void fog_releaseOverride (int c)
 		QCPP_LEAVE(); return;
 	}
 	// c.fog_override_owner = world;
-	QSETI(c, fld::fog_override_owner, 395441, G->world);
+	QSETI(c, fld::fog_override_owner, 395450, G->world);
 	// if(c.fog_override_fractionStep == FOG_OVERRIDE_DIRECT_CONTROL) c.fog_override_fractionStep = -0.05;
 	if (E(c)->fog_override_fractionStep == G->FOG_OVERRIDE_DIRECT_CONTROL_)
 	{
-		QSETF(c, fld::fog_override_fractionStep, 395446, -0.0500000007f);
+		QSETF(c, fld::fog_override_fractionStep, 395455, -0.0500000007f);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(c.fog_override_fractionStep > 0) c.fog_override_fractionStep = c.fog_override_fractionStep * -1;
 	if (E(c)->fog_override_fractionStep > 0.0f)
 	{
-		QSETF(c, fld::fog_override_fractionStep, 395454, E(c)->fog_override_fractionStep * -1.0f);
+		QSETF(c, fld::fog_override_fractionStep, 395463, E(c)->fog_override_fractionStep * -1.0f);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -336,21 +336,21 @@ void fog_setOverrideConditional (int c, glm::vec3 color, float density, float cu
 		QCPP_LEAVE(); return;
 	}
 	// c.fog_override_owner = self;
-	QSETI(c, fld::fog_override_owner, 395461, G->self);
+	QSETI(c, fld::fog_override_owner, 395470, G->self);
 	// c.fog_override_color = color;
-	QSETV3(c, fld::fog_override_color, 395463, color);
+	QSETV3(c, fld::fog_override_color, 395472, color);
 	// c.fog_override_density = density;
-	QSETF(c, fld::fog_override_density, 395465, density);
+	QSETF(c, fld::fog_override_density, 395474, density);
 	// c.fog_override_colorBase = c.fog_current_color;
-	QSETV3(c, fld::fog_override_colorBase, 395468, E(c)->fog_current_color);
+	QSETV3(c, fld::fog_override_colorBase, 395477, E(c)->fog_current_color);
 	// c.fog_override_densityBase = c.fog_current_density;
-	QSETF(c, fld::fog_override_densityBase, 395471, E(c)->fog_current_density);
+	QSETF(c, fld::fog_override_densityBase, 395480, E(c)->fog_current_density);
 	// c.fog_override_fraction = currentFraction;
-	QSETF(c, fld::fog_override_fraction, 395473, currentFraction);
+	QSETF(c, fld::fog_override_fraction, 395482, currentFraction);
 	// c.fog_override_fractionStep = FOG_OVERRIDE_DIRECT_CONTROL;
-	QSETF(c, fld::fog_override_fractionStep, 395475, G->FOG_OVERRIDE_DIRECT_CONTROL_);
+	QSETF(c, fld::fog_override_fractionStep, 395484, G->FOG_OVERRIDE_DIRECT_CONTROL_);
 	// c.fog_override_fractionControl = currentFraction;
-	QSETF(c, fld::fog_override_fractionControl, 395477, currentFraction);
+	QSETF(c, fld::fog_override_fractionControl, 395486, currentFraction);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -366,7 +366,7 @@ void fog_setOverrideFraction (int c, float fraction)
 	}
 	// c.fog_override_fractionControl = clamp(fraction, 0, 1);
 	F(OFS_RETURN) = qc::clamp(fraction, 0.0f, 1.0f);
-	QSETF(c, fld::fog_override_fractionControl, 395488, F(OFS_RETURN));
+	QSETF(c, fld::fog_override_fractionControl, 395497, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -377,7 +377,7 @@ void fogcontroller_linkgroups ()
 	QCPP_ENTERF(8327, 4);
 	int t, starte;
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 395491, G->SUB_Null);
+	QSETI(G->self, fld::think, 395500, G->SUB_Null);
 	// if(self.oldenemy)
 	if (E(G->self)->oldenemy)
 	{
@@ -387,12 +387,12 @@ void fogcontroller_linkgroups ()
 	// foggroup_cnt = foggroup_cnt + 1;
 	G->foggroup_cnt = G->foggroup_cnt + 1.0f;
 	// self.cnt = foggroup_cnt;
-	QSETF(G->self, fld::cnt, 395497, G->foggroup_cnt);
+	QSETF(G->self, fld::cnt, 395506, G->foggroup_cnt);
 	// if(self.targetname == "")
-	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")))
 	{
 		// self.owner = self;
-		QSETI(G->self, fld::owner, 395502, G->self);
+		QSETI(G->self, fld::owner, 395511, G->self);
 		// return;        // not in a group
 		QCPP_LEAVE(); return;
 	}
@@ -404,21 +404,21 @@ void fogcontroller_linkgroups ()
 	for (;;)
 	{
 		QCPP_LOOP(5);
-		QSETI(G->self, fld::owner, 395507, starte);
+		QSETI(G->self, fld::owner, 395516, starte);
 		// if(self.view_ofs) starte.view_ofs = self.view_ofs; //Target Color
 		if (!qvnot(E(G->self)->view_ofs))
 		{
-			QSETV3(starte, fld::view_ofs, 395513, E(G->self)->view_ofs);
+			QSETV3(starte, fld::view_ofs, 395522, E(G->self)->view_ofs);
 		}
 		// if(self.ideal_yaw) starte.ideal_yaw = self.ideal_yaw; //Target Density
 		if (E(G->self)->ideal_yaw != 0.0f)
 		{
-			QSETF(starte, fld::ideal_yaw, 395519, E(G->self)->ideal_yaw);
+			QSETF(starte, fld::ideal_yaw, 395528, E(G->self)->ideal_yaw);
 		}
 		// if(self.attack_finished) starte.attack_finished = self.attack_finished; //Duration
 		if (E(G->self)->attack_finished != 0.0f)
 		{
-			QSETF(starte, fld::attack_finished, 395525, E(G->self)->attack_finished);
+			QSETF(starte, fld::attack_finished, 395534, E(G->self)->attack_finished);
 		}
 		// t = find(t, targetname, self.targetname);
 		t = QBUILTINI(qb::find, t, fld::targetname, QF(E(G->self)->targetname));
@@ -426,20 +426,20 @@ void fogcontroller_linkgroups ()
 		if (!t)
 		{
 			// self.oldenemy = starte;        // make the chain a loop
-			QSETI(G->self, fld::oldenemy, 395533, starte);
+			QSETI(G->self, fld::oldenemy, 395542, starte);
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// if(t.classname == "trigger_fogcontroller"){
-		if (!QCPP_SEQ(E(t)->classname, QSTR(56523, "trigger_fogcontroller"))) continue;
+		if (!QCPP_SEQ(E(t)->classname, QSTR(56530, "trigger_fogcontroller"))) continue;
 		// if(t.oldenemy)
 		if (E(t)->oldenemy)
 		{
 			// objerror ("cross connected fogcontrollers");
-			QBUILTIN(qb::objerror, QSTR(62814, "cross connected fogcontrollers"));
+			QBUILTIN(qb::objerror, QSTR(62821, "cross connected fogcontrollers"));
 		}
 		// self.oldenemy = t;
-		QSETI(G->self, fld::oldenemy, 395543, t);
+		QSETI(G->self, fld::oldenemy, 395552, t);
 		// self = t;
 		G->self = t;
 	}
@@ -515,7 +515,7 @@ float trigger_touching_group (int o)
 	// self = starte;
 	G->self = starte;
 	// touching = trigger_touching(o);
-s395588:
+s395597:
 	QCPP_LOOP(2);
 	touching = qc::trigger_touching(o);
 	// if(touching) break;
@@ -527,7 +527,7 @@ s395588:
 	{
 		G->self = E(G->self)->oldenemy;
 		// }while(self != starte && self != world);
-		if ((G->self != starte) && (G->self != G->world)) goto s395588;
+		if ((G->self != starte) && (G->self != G->world)) goto s395597;
 		// self = oself;
 	}
 	G->self = oself;
@@ -545,14 +545,14 @@ void fogcontroller_think ()
 	if (QI(t0))
 	{
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 395606, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 395615, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// fog_releaseLocal(self.enemy);
 	qc::fog_releaseLocal(QI(QF(E(G->self)->enemy)));
 	// self.state = 0;
-	QSETF(G->self, fld::state, 395611, 0.0f);
+	QSETF(G->self, fld::state, 395620, 0.0f);
 	// foggroup_current = 0;
 	G->foggroup_current = 0.0f;
 	// };
@@ -564,13 +564,13 @@ void fogcontroller_enable ()
 {
 	QCPP_ENTERF(8331, 7);
 	// self.state = 1;
-	QSETF(G->self, fld::state, 395615, 1.0f);
+	QSETF(G->self, fld::state, 395624, 1.0f);
 	// fog_setLocal(self.enemy, self.view_ofs, self.ideal_yaw, self.attack_finished);
 	qc::fog_setLocal(QI(QF(E(G->self)->enemy)), E(G->self)->view_ofs, E(G->self)->ideal_yaw, E(G->self)->attack_finished);
 	// self.think = fogcontroller_think;
-	QSETI(G->self, fld::think, 395622, G->fogcontroller_think);
+	QSETI(G->self, fld::think, 395631, G->fogcontroller_think);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 395625, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 395634, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -582,7 +582,7 @@ void fogcontroller_touch ()
 	float t1;
 	int t0;
 	// if(other.classname != "player") return;
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		QCPP_LEAVE(); return;
 	}
@@ -605,7 +605,7 @@ void fogcontroller_touch ()
 	// foggroup_current = self.cnt;
 	G->foggroup_current = E(G->self)->cnt;
 	// self.enemy = other;
-	QSETI(G->self, fld::enemy, 395644, G->other);
+	QSETI(G->self, fld::enemy, 395653, G->other);
 	// fogcontroller_enable();
 	qc::fogcontroller_enable();
 	// };
@@ -626,24 +626,24 @@ void trigger_fogcontroller ()
 	// if(!self.view_ofs) self.view_ofs = '1 0 0'; //Target Color
 	if (qvnot(E(G->self)->view_ofs))
 	{
-		QSETV3(G->self, fld::view_ofs, 395651, glm::vec3(1.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::view_ofs, 395660, glm::vec3(1.0f, 0.0f, 0.0f));
 	}
 	// if(!self.ideal_yaw) self.ideal_yaw = 0.5; //Target Density
 	if (!QI(E(G->self)->ideal_yaw))
 	{
-		QSETF(G->self, fld::ideal_yaw, 395655, 0.5f);
+		QSETF(G->self, fld::ideal_yaw, 395664, 0.5f);
 	}
 	// if(!self.attack_finished) self.attack_finished = 1; //Duration
 	if (!QI(E(G->self)->attack_finished))
 	{
-		QSETF(G->self, fld::attack_finished, 395659, 1.0f);
+		QSETF(G->self, fld::attack_finished, 395668, 1.0f);
 	}
 	// self.touch = fogcontroller_touch;
-	QSETI(G->self, fld::touch, 395661, G->fogcontroller_touch);
+	QSETI(G->self, fld::touch, 395670, G->fogcontroller_touch);
 	// self.think = fogcontroller_linkgroups;
-	QSETI(G->self, fld::think, 395663, G->fogcontroller_linkgroups);
+	QSETI(G->self, fld::think, 395672, G->fogcontroller_linkgroups);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 395666, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 395675, G->time + 0.100000001f);
 	// InitTrigger();
 	qc::InitTrigger();
 	// };

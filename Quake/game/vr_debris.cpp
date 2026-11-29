@@ -51,53 +51,53 @@ void VR_Debris_Precache ()
 	// vr_debris_done = FALSE;
 	G->vr_debris_done = G->cVR_OffHand;
 	// precache_model("progs/vr_rock1.mdl");
-	I(OFS_PARM0) = QSTR(53705, "progs/vr_rock1.mdl");
-	QCPP_BUILTIN(139163, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(53712, "progs/vr_rock1.mdl");
+	QCPP_BUILTIN(139172, 1, 19); // precache_model
 	// precache_model("progs/vr_rock2.mdl");
-	I(OFS_PARM0) = QSTR(53706, "progs/vr_rock2.mdl");
-	QCPP_BUILTIN(139165, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(53713, "progs/vr_rock2.mdl");
+	QCPP_BUILTIN(139174, 1, 19); // precache_model
 	// precache_model("progs/vr_rock3.mdl");
-	I(OFS_PARM0) = QSTR(53707, "progs/vr_rock3.mdl");
-	QCPP_BUILTIN(139167, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(53714, "progs/vr_rock3.mdl");
+	QCPP_BUILTIN(139176, 1, 19); // precache_model
 	// precache_model("progs/vr_rock4.mdl");
-	I(OFS_PARM0) = QSTR(55049, "progs/vr_rock4.mdl");
-	QCPP_BUILTIN(139169, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55056, "progs/vr_rock4.mdl");
+	QCPP_BUILTIN(139178, 1, 19); // precache_model
 	// precache_model("progs/vr_rock5.mdl");
-	I(OFS_PARM0) = QSTR(55050, "progs/vr_rock5.mdl");
-	QCPP_BUILTIN(139171, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55057, "progs/vr_rock5.mdl");
+	QCPP_BUILTIN(139180, 1, 19); // precache_model
 	// precache_model("progs/vr_brick1.mdl");
-	I(OFS_PARM0) = QSTR(55051, "progs/vr_brick1.mdl");
-	QCPP_BUILTIN(139173, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55058, "progs/vr_brick1.mdl");
+	QCPP_BUILTIN(139182, 1, 19); // precache_model
 	// precache_model("progs/vr_brick2.mdl");
-	I(OFS_PARM0) = QSTR(55052, "progs/vr_brick2.mdl");
-	QCPP_BUILTIN(139175, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55059, "progs/vr_brick2.mdl");
+	QCPP_BUILTIN(139184, 1, 19); // precache_model
 	// precache_model("progs/vr_brick3.mdl");
-	I(OFS_PARM0) = QSTR(55053, "progs/vr_brick3.mdl");
-	QCPP_BUILTIN(139177, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55060, "progs/vr_brick3.mdl");
+	QCPP_BUILTIN(139186, 1, 19); // precache_model
 	// precache_model("progs/vr_brick4.mdl");
-	I(OFS_PARM0) = QSTR(55054, "progs/vr_brick4.mdl");
-	QCPP_BUILTIN(139179, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55061, "progs/vr_brick4.mdl");
+	QCPP_BUILTIN(139188, 1, 19); // precache_model
 	// precache_model("progs/vr_explosion_debris.mdl"); // an explosion's chunks (the engine's: vr_explosiondebris.cpp)
-	I(OFS_PARM0) = QSTR(55055, "progs/vr_explosion_debris.mdl");
-	QCPP_BUILTIN(139181, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55062, "progs/vr_explosion_debris.mdl");
+	QCPP_BUILTIN(139190, 1, 19); // precache_model
 	// precache_sound("vr/rock1.wav"); // a stone's thud (Misc/quakevr/make_sounds.py)
-	I(OFS_PARM0) = QSTR(55056, "vr/rock1.wav");
-	QCPP_BUILTIN(139183, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55063, "vr/rock1.wav");
+	QCPP_BUILTIN(139192, 1, 18); // precache_sound
 	// precache_sound("vr/rock2.wav");
-	I(OFS_PARM0) = QSTR(55057, "vr/rock2.wav");
-	QCPP_BUILTIN(139185, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55064, "vr/rock2.wav");
+	QCPP_BUILTIN(139194, 1, 18); // precache_sound
 	// precache_sound("vr/rock3.wav");
-	I(OFS_PARM0) = QSTR(55058, "vr/rock3.wav");
-	QCPP_BUILTIN(139187, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55065, "vr/rock3.wav");
+	QCPP_BUILTIN(139196, 1, 18); // precache_sound
 	// precache_sound("vr/brick1.wav"); // a brick's clack
-	I(OFS_PARM0) = QSTR(55059, "vr/brick1.wav");
-	QCPP_BUILTIN(139189, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55066, "vr/brick1.wav");
+	QCPP_BUILTIN(139198, 1, 18); // precache_sound
 	// precache_sound("vr/brick2.wav");
-	I(OFS_PARM0) = QSTR(55060, "vr/brick2.wav");
-	QCPP_BUILTIN(139191, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55067, "vr/brick2.wav");
+	QCPP_BUILTIN(139200, 1, 18); // precache_sound
 	// precache_sound("vr/brick3.wav");
-	I(OFS_PARM0) = QSTR(55061, "vr/brick3.wav");
-	QCPP_BUILTIN(139193, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55068, "vr/brick3.wav");
+	QCPP_BUILTIN(139202, 1, 18); // precache_sound
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -107,7 +107,7 @@ int VR_Debris_Sound (int e)
 {
 	QCPP_ENTERF(1532, 1);
 	float k;
-	int ternary, ternary_77485, ternary_77486, ternary_77487;
+	int ternary, ternary_77502, ternary_77503, ternary_77504;
 	// float k = floor(random() * 3);
 	k = qbi::floor(qbi::random() * 3.0f);
 	// if(e.vr_debris == 2)
@@ -116,36 +116,36 @@ int VR_Debris_Sound (int e)
 		// return k < 1 ? "vr/brick1.wav" : (k < 2 ? "vr/brick2.wav" : "vr/brick3.wav");
 		if (k < 1.0f)
 		{
-			ternary = QSTR(55059, "vr/brick1.wav");
+			ternary = QSTR(55066, "vr/brick1.wav");
 			return QRET(ternary);
 		}
 		if (k < 2.0f)
 		{
-			ternary_77485 = QSTR(55060, "vr/brick2.wav");
+			ternary_77502 = QSTR(55067, "vr/brick2.wav");
 		}
 		else
 		{
-			ternary_77485 = QSTR(55061, "vr/brick3.wav");
+			ternary_77502 = QSTR(55068, "vr/brick3.wav");
 		}
-		ternary = ternary_77485;
+		ternary = ternary_77502;
 		return QRET(ternary);
 	}
 	// return k < 1 ? "vr/rock1.wav" : (k < 2 ? "vr/rock2.wav" : "vr/rock3.wav");
 	if (k < 1.0f)
 	{
-		ternary_77486 = QSTR(55056, "vr/rock1.wav");
-		return QRET(ternary_77486);
+		ternary_77503 = QSTR(55063, "vr/rock1.wav");
+		return QRET(ternary_77503);
 	}
 	if (k < 2.0f)
 	{
-		ternary_77487 = QSTR(55057, "vr/rock2.wav");
+		ternary_77504 = QSTR(55064, "vr/rock2.wav");
 	}
 	else
 	{
-		ternary_77487 = QSTR(55058, "vr/rock3.wav");
+		ternary_77504 = QSTR(55065, "vr/rock3.wav");
 	}
-	ternary_77486 = ternary_77487;
-	return QRET(ternary_77486);
+	ternary_77503 = ternary_77504;
+	return QRET(ternary_77503);
 }
 
 // vr_debris.qc:49
@@ -168,12 +168,12 @@ void VR_Debris_Impact (float xSpeed)
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_debris_sound = time;
-	QSETF(G->self, fld::vr_debris_sound, 139235, G->time);
+	QSETF(G->self, fld::vr_debris_sound, 139244, G->time);
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("debris: %s knocks at %.1f m/s\n", self.classname, xSpeed));
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55062, "debris: %s knocks at %.1f m/s\n"), QF(E(G->self)->classname), xSpeed));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55069, "debris: %s knocks at %.1f m/s\n"), QF(E(G->self)->classname), xSpeed));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -184,7 +184,7 @@ void VR_Debris_Touch ()
 {
 	QCPP_ENTERF(1535, 1);
 	// forcegrabbable_touch();
-	QCPP_CALL(139248, 0, qct::forcegrabbable_touch);
+	QCPP_CALL(139257, 0, qct::forcegrabbable_touch);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -197,29 +197,29 @@ void VR_Debris_Setup (int e, float kind)
 	// e.classname = kind == 2 ? "vr_brick" : "vr_rock";
 	if (kind == 2.0f)
 	{
-		ternary = QSTR(55063, "vr_brick");
+		ternary = QSTR(55070, "vr_brick");
 	}
 	else
 	{
-		ternary = QSTR(55064, "vr_rock");
+		ternary = QSTR(55071, "vr_rock");
 	}
-	QSETI(e, fld::classname, 139255, ternary);
+	QSETI(e, fld::classname, 139264, ternary);
 	// e.vr_debris = kind;
-	QSETF(e, fld::vr_debris, 139257, kind);
+	QSETF(e, fld::vr_debris, 139266, kind);
 	// e.movetype = MOVETYPE_TOSS;
-	QSETF(e, fld::movetype, 139259, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(e, fld::movetype, 139268, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// e.solid = SOLID_NOT_BUT_TOUCHABLE;
-	QSETF(e, fld::solid, 139261, G->AID_LAVA_NAILS_);
+	QSETF(e, fld::solid, 139270, G->AID_LAVA_NAILS_);
 	// e.flags = e.flags | FL_FORCEGRABBABLE | FL_EASYHANDTOUCH;
-	QSETF(e, fld::flags, 139266, (float)((int)(float)((int)E(e)->flags | (int)G->FL_FORCEGRABBABLE_) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	QSETF(e, fld::flags, 139275, (float)((int)(float)((int)E(e)->flags | (int)G->FL_FORCEGRABBABLE_) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
 	// e.touch = VR_Debris_Touch;
-	QSETI(e, fld::touch, 139268, G->VR_Debris_Touch);
+	QSETI(e, fld::touch, 139277, G->VR_Debris_Touch);
 	// e.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	QSETI(e, fld::handtouch, 139270, G->SUB_Null);
+	QSETI(e, fld::handtouch, 139279, G->SUB_Null);
 	// e.throwhit = QVR_THROWHIT_HIT;
-	QSETF(e, fld::throwhit, 139272, G->TRUE_);
+	QSETF(e, fld::throwhit, 139281, G->TRUE_);
 	// e.owner = world;
-	QSETI(e, fld::owner, 139274, G->world);
+	QSETI(e, fld::owner, 139283, G->world);
 	// SetThrownWeaponDealDamage(e, FALSE);
 	qc::SetThrownWeaponDealDamage(e, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(e, FALSE);
@@ -227,7 +227,7 @@ void VR_Debris_Setup (int e, float kind)
 	// VR_Carry_Setup(e); // carried, nudged, thrown; a rigid body (vr_rigid 1)
 	qc::VR_Carry_Setup(e);
 	// e.vr_impact = VR_Debris_Impact;
-	QSETI(e, fld::vr_impact, 139284, G->VR_Debris_Impact);
+	QSETI(e, fld::vr_impact, 139293, G->VR_Debris_Impact);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -245,10 +245,10 @@ void vr_debris_piece ()
 	QCPP_ENTERF(1537, 3);
 	float kind;
 	// if(self.model == "")
-	if (QCPP_SEQ(E(G->self)->model, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->model, QSTR(53425, "")))
 	{
 		// self.model = "progs/vr_rock1.mdl";
-		QSETI(G->self, fld::model, 139290, QSTR(53705, "progs/vr_rock1.mdl"));
+		QSETI(G->self, fld::model, 139299, QSTR(53712, "progs/vr_rock1.mdl"));
 	}
 	// setmodel(self, self.model); // (precached: VR_Debris_Precache)
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
@@ -262,7 +262,7 @@ void vr_debris_piece ()
 	if (!QI(kind))
 	{
 		// dprint(sprintf("vr_debris_piece at %v: %s is not a rock or a brick\n", self.origin, self.model));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55068, "vr_debris_piece at %v: %s is not a rock or a brick\n"), E(G->self)->origin, QF(E(G->self)->model)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55075, "vr_debris_piece at %v: %s is not a rock or a brick\n"), E(G->self)->origin, QF(E(G->self)->model)));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;

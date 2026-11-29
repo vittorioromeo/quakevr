@@ -473,8 +473,8 @@ void old_thrash1 ()
 	// void() old_thrash1        =[ $shake1,  old_thrash2       ] {lightstyle(0, "m");};
 	QCPP_STATE(46.0f, G->old_thrash2);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55412, "m");
-	QCPP_BUILTIN(360395, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55419, "m");
+	QCPP_BUILTIN(360404, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -485,8 +485,8 @@ void old_thrash2 ()
 	// void() old_thrash2        =[      $shake2,  old_thrash3       ] {lightstyle(0, "k");};
 	QCPP_STATE(47.0f, G->old_thrash3);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55410, "k");
-	QCPP_BUILTIN(360400, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55417, "k");
+	QCPP_BUILTIN(360409, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -497,8 +497,8 @@ void old_thrash3 ()
 	// void() old_thrash3        =[      $shake3,  old_thrash4       ] {lightstyle(0, "k");};
 	QCPP_STATE(48.0f, G->old_thrash4);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55410, "k");
-	QCPP_BUILTIN(360405, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55417, "k");
+	QCPP_BUILTIN(360414, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -509,8 +509,8 @@ void old_thrash4 ()
 	// void() old_thrash4        =[      $shake4,  old_thrash5       ] {lightstyle(0, "i");};
 	QCPP_STATE(49.0f, G->old_thrash5);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55408, "i");
-	QCPP_BUILTIN(360410, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55415, "i");
+	QCPP_BUILTIN(360419, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -521,8 +521,8 @@ void old_thrash5 ()
 	// void() old_thrash5        =[      $shake5,  old_thrash6       ] {lightstyle(0, "g");};
 	QCPP_STATE(50.0f, G->old_thrash6);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55406, "g");
-	QCPP_BUILTIN(360415, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55413, "g");
+	QCPP_BUILTIN(360424, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -533,8 +533,8 @@ void old_thrash6 ()
 	// void() old_thrash6        =[      $shake6,  old_thrash7       ] {lightstyle(0, "e");};
 	QCPP_STATE(51.0f, G->old_thrash7);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55404, "e");
-	QCPP_BUILTIN(360420, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55411, "e");
+	QCPP_BUILTIN(360429, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -545,8 +545,8 @@ void old_thrash7 ()
 	// void() old_thrash7        =[      $shake7,  old_thrash8       ] {lightstyle(0, "c");};
 	QCPP_STATE(52.0f, G->old_thrash8);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55402, "c");
-	QCPP_BUILTIN(360425, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55409, "c");
+	QCPP_BUILTIN(360434, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -557,8 +557,8 @@ void old_thrash8 ()
 	// void() old_thrash8        =[      $shake8,  old_thrash9       ] {lightstyle(0, "a");};
 	QCPP_STATE(53.0f, G->old_thrash9);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55400, "a");
-	QCPP_BUILTIN(360430, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55407, "a");
+	QCPP_BUILTIN(360439, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -569,8 +569,8 @@ void old_thrash9 ()
 	// void() old_thrash9        =[      $shake9,  old_thrash10      ] {lightstyle(0, "c");};
 	QCPP_STATE(54.0f, G->old_thrash10);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55402, "c");
-	QCPP_BUILTIN(360435, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55409, "c");
+	QCPP_BUILTIN(360444, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -581,8 +581,8 @@ void old_thrash10 ()
 	// void() old_thrash10       =[      $shake10, old_thrash11      ] {lightstyle(0, "e");};
 	QCPP_STATE(55.0f, G->old_thrash11);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55404, "e");
-	QCPP_BUILTIN(360440, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55411, "e");
+	QCPP_BUILTIN(360449, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -593,8 +593,8 @@ void old_thrash11 ()
 	// void() old_thrash11       =[      $shake11, old_thrash12      ] {lightstyle(0, "g");};
 	QCPP_STATE(56.0f, G->old_thrash12);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55406, "g");
-	QCPP_BUILTIN(360445, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55413, "g");
+	QCPP_BUILTIN(360454, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -605,8 +605,8 @@ void old_thrash12 ()
 	// void() old_thrash12       =[      $shake12, old_thrash13      ] {lightstyle(0, "i");};
 	QCPP_STATE(57.0f, G->old_thrash13);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55408, "i");
-	QCPP_BUILTIN(360450, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55415, "i");
+	QCPP_BUILTIN(360459, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -617,8 +617,8 @@ void old_thrash13 ()
 	// void() old_thrash13       =[      $shake13, old_thrash14      ] {lightstyle(0, "k");};
 	QCPP_STATE(58.0f, G->old_thrash14);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55410, "k");
-	QCPP_BUILTIN(360455, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55417, "k");
+	QCPP_BUILTIN(360464, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -629,8 +629,8 @@ void old_thrash14 ()
 	// void() old_thrash14       =[      $shake14, old_thrash15      ] {lightstyle(0, "m");};
 	QCPP_STATE(59.0f, G->old_thrash15);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55412, "m");
-	QCPP_BUILTIN(360460, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55419, "m");
+	QCPP_BUILTIN(360469, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -640,14 +640,14 @@ void old_thrash15 ()
 	QCPP_ENTERF(5814, 4);
 	// void() old_thrash15       =[      $shake15, old_thrash16      ] {lightstyle(0, "m");
 	QCPP_STATE(60.0f, G->old_thrash16);
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55412, "m"));
+	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
 	// self.cnt = self.cnt + 1;
-	QSETF(G->self, fld::cnt, 360468, E(G->self)->cnt + 1.0f);
+	QSETF(G->self, fld::cnt, 360477, E(G->self)->cnt + 1.0f);
 	// if(self.cnt != 3)
 	if (E(G->self)->cnt != 3.0f)
 	{
 		// self.think = old_thrash1;
-		QSETI(G->self, fld::think, 360473, G->old_thrash1);
+		QSETI(G->self, fld::think, 360482, G->old_thrash1);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -660,8 +660,8 @@ void old_thrash16 ()
 	// void() old_thrash16       =[      $shake16, old_thrash17      ] {lightstyle(0, "g");};
 	QCPP_STATE(61.0f, G->old_thrash17);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55406, "g");
-	QCPP_BUILTIN(360479, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55413, "g");
+	QCPP_BUILTIN(360488, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -672,8 +672,8 @@ void old_thrash17 ()
 	// void() old_thrash17       =[      $shake17, old_thrash18      ] {lightstyle(0, "c");};
 	QCPP_STATE(62.0f, G->old_thrash18);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55402, "c");
-	QCPP_BUILTIN(360484, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55409, "c");
+	QCPP_BUILTIN(360493, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -684,8 +684,8 @@ void old_thrash18 ()
 	// void() old_thrash18       =[      $shake18, old_thrash19      ] {lightstyle(0, "b");};
 	QCPP_STATE(63.0f, G->old_thrash19);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55401, "b");
-	QCPP_BUILTIN(360489, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55408, "b");
+	QCPP_BUILTIN(360498, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -696,8 +696,8 @@ void old_thrash19 ()
 	// void() old_thrash19       =[      $shake19, old_thrash20      ] {lightstyle(0, "a");};
 	QCPP_STATE(64.0f, G->old_thrash20);
 	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55400, "a");
-	QCPP_BUILTIN(360494, 2, 31); // lightstyle
+	I(OFS_PARM1) = QSTR(55407, "a");
+	QCPP_BUILTIN(360503, 2, 31); // lightstyle
 	QCPP_LEAVE(); return;
 }
 
@@ -707,7 +707,7 @@ void old_thrash20 ()
 	QCPP_ENTERF(5819, 2);
 	// void() old_thrash20       =[      $shake20, old_thrash20      ] {finale_4();};
 	QCPP_STATE(65.0f, G->old_thrash20);
-	QCPP_CALL(360497, 0, qct::finale_4);
+	QCPP_CALL(360506, 0, qct::finale_4);
 	QCPP_LEAVE(); return;
 }
 
@@ -726,66 +726,66 @@ void finale_1 ()
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// pos = find(world, classname, "info_intermission");
-	pos = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56495, "info_intermission"));
+	pos = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56502, "info_intermission"));
 	// if(!pos)
 	if (!pos)
 	{
 		// error ("no info_intermission");
-		QBUILTIN(qb::error, QSTR(61995, "no info_intermission"));
+		QBUILTIN(qb::error, QSTR(62002, "no info_intermission"));
 	}
 	// pl = find(world, classname, "misc_teleporttrain");
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61996, "misc_teleporttrain"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62003, "misc_teleporttrain"));
 	// if(!pl)
 	if (!pl)
 	{
 		// error ("no teleporttrain");
-		QBUILTIN(qb::error, QSTR(61997, "no teleporttrain"));
+		QBUILTIN(qb::error, QSTR(62004, "no teleporttrain"));
 	}
 	// remove(pl);
 	QBUILTIN(qb::remove, pl);
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53418, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
 	// pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while(pl != world)
 	for (;;)
 	{
 		QCPP_LOOP(2);
 		if (!(pl != G->world)) break;
 		// pl.view_ofs = '0 0 0';
-		QSETV3(pl, fld::view_ofs, 360536, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(pl, fld::view_ofs, 360545, glm::vec3(0.0f, 0.0f, 0.0f));
 		// pl.angles = other.v_angle = pos.mangle;
 		v0 = E(pos)->mangle;
-		QSETV3(G->other, fld::v_angle, 360539, v0);
-		QSETV3(pl, fld::angles, 360541, v0);
+		QSETV3(G->other, fld::v_angle, 360548, v0);
+		QSETV3(pl, fld::angles, 360550, v0);
 		// pl.fixangle = TRUE;        // turn this way immediately
-		QSETF(pl, fld::fixangle, 360543, G->TRUE_);
+		QSETF(pl, fld::fixangle, 360552, G->TRUE_);
 		// pl.map = self.map;
-		QSETI(pl, fld::map, 360546, E(G->self)->map);
+		QSETI(pl, fld::map, 360555, E(G->self)->map);
 		// pl.nextthink = time + 0.5;
-		QSETF(pl, fld::nextthink, 360549, G->time + 0.5f);
+		QSETF(pl, fld::nextthink, 360558, G->time + 0.5f);
 		// pl.takedamage = DAMAGE_NO;
-		QSETF(pl, fld::takedamage, 360551, 0.0f);
+		QSETF(pl, fld::takedamage, 360560, 0.0f);
 		// pl.solid = SOLID_NOT;
-		QSETF(pl, fld::solid, 360553, 0.0f);
+		QSETF(pl, fld::solid, 360562, 0.0f);
 		// pl.movetype = MOVETYPE_NONE;
-		QSETF(pl, fld::movetype, 360555, 0.0f);
+		QSETF(pl, fld::movetype, 360564, 0.0f);
 		// pl.modelindex = 0;
-		QSETF(pl, fld::modelindex, 360557, 0.0f);
+		QSETF(pl, fld::modelindex, 360566, 0.0f);
 		// setorigin(pl, pos.origin);
 		QBUILTIN(qb::setorigin, pl, E(pos)->origin);
 		// pl = VR_NextPlayer(pl);
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53476, "player"));
+		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// timer = spawn();
 	timer = QBUILTINI(qb::spawn);
 	// timer.nextthink = time + 1;
-	QSETF(timer, fld::nextthink, 360571, G->time + 1.0f);
+	QSETF(timer, fld::nextthink, 360580, G->time + 1.0f);
 	// timer.think = finale_2;
-	QSETI(timer, fld::think, 360573, G->finale_2);
+	QSETI(timer, fld::think, 360582, G->finale_2);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -804,11 +804,11 @@ void finale_2 ()
 	// WriteVec3(MSG_BROADCAST, o);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, o);
 	// sound(shub, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTR(56847, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 	// self.nextthink = time + 2;
-	QSETF(G->self, fld::nextthink, 360594, G->time + 2.0f);
+	QSETF(G->self, fld::nextthink, 360603, G->time + 2.0f);
 	// self.think = finale_3;
-	QSETI(G->self, fld::think, 360596, G->finale_3);
+	QSETI(G->self, fld::think, 360605, G->finale_3);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -818,11 +818,11 @@ void finale_3 ()
 {
 	QCPP_ENTERF(5822, 8);
 	// shub.think = old_thrash1;
-	QSETI(G->shub, fld::think, 360599, G->old_thrash1);
+	QSETI(G->shub, fld::think, 360608, G->old_thrash1);
 	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
-	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTR(62001, "boss2/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTR(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(62002, "abcdefghijklmlkjihgfedcb"));
+	QBUILTIN(qb::lightstyle, 0.0f, QSTR(62009, "abcdefghijklmlkjihgfedcb"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -835,7 +835,7 @@ void finale_4 ()
 	int n;
 	glm::vec3 oldo;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62003, "boss2/pop2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
 	// oldo = self.origin;
 	oldo = E(G->self)->origin;
 	// z = 16;
@@ -860,30 +860,30 @@ void finale_4 ()
 				QCPP_LOOP(2);
 				if (!(y <= 64.0f)) break;
 				// self.origin_x = oldo_x + x;
-				QSETF(G->self, fld::origin_x, 360628, oldo.x + x);
+				QSETF(G->self, fld::origin_x, 360637, oldo.x + x);
 				// self.origin_y = oldo_y + y;
-				QSETF(G->self, fld::origin_y, 360631, oldo.y + y);
+				QSETF(G->self, fld::origin_y, 360640, oldo.y + y);
 				// self.origin_z = oldo_z + z;
-				QSETF(G->self, fld::origin_z, 360634, oldo.z + z);
+				QSETF(G->self, fld::origin_z, 360643, oldo.z + z);
 				// r = random();
 				r = qbi::random();
 				// if(r < 0.3)
 				if (r < 0.300000012f)
 				{
 					// ThrowGib("progs/gib1.mdl", -999);
-					qc::ThrowGib(QSTR(53695, "progs/gib1.mdl"), -999.0f);
+					qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), -999.0f);
 					// else if(r < 0.6)
 				}
 				else if (r < 0.600000024f)
 				{
 					// ThrowGib("progs/gib2.mdl", -999);
-					qc::ThrowGib(QSTR(53696, "progs/gib2.mdl"), -999.0f);
+					qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), -999.0f);
 					// else
 					// ThrowGib("progs/gib3.mdl", -999);
 				}
 				else
 				{
-					qc::ThrowGib(QSTR(53697, "progs/gib3.mdl"), -999.0f);
+					qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), -999.0f);
 					// y = y + 32;
 				}
 				y = y + 32.0f;
@@ -900,19 +900,19 @@ void finale_4 ()
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(62005, "Congratulations and well done! You have\nbeaten the hideous S..."));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(62012, "Congratulations and well done! You have\nbeaten the hideous S..."));
 	// n = spawn();
 	n = QBUILTINI(qb::spawn);
 	// setmodel(n, "progs/player.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(55475, "progs/player.mdl"));
+	QBUILTIN(qb::setmodel, n, QSTR(55482, "progs/player.mdl"));
 	// oldo = oldo - '32 264 0';
 	oldo = oldo - glm::vec3(32.0f, 264.0f, 0.0f);
 	// setorigin(n, oldo);
 	QBUILTIN(qb::setorigin, n, oldo);
 	// n.angles = '0 290 0';
-	QSETV3(n, fld::angles, 360674, glm::vec3(0.0f, 290.0f, 0.0f));
+	QSETV3(n, fld::angles, 360683, glm::vec3(0.0f, 290.0f, 0.0f));
 	// n.frame = 1;
-	QSETF(n, fld::frame, 360676, 1.0f);
+	QSETF(n, fld::frame, 360685, 1.0f);
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
@@ -922,7 +922,7 @@ void finale_4 ()
 	// WriteByte(MSG_ALL, 3);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
 	// lightstyle(0, "m");
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55412, "m"));
+	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -932,7 +932,7 @@ void nopain (int, float)
 {
 	QCPP_ENTERF(5824, 3);
 	// self.health = 40000;
-	QSETF(G->self, fld::health, 360693, 40000.0f);
+	QSETF(G->self, fld::health, 360702, 40000.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -959,35 +959,35 @@ void monster_oldone ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model2("progs/oldone.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(62013, "progs/oldone.mdl"));
+	QBUILTIN(qb::precache_model2, QSTR(62020, "progs/oldone.mdl"));
 	// precache_sound2("boss2/death.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62001, "boss2/death.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(62008, "boss2/death.wav"));
 	// precache_sound2("boss2/idle.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62014, "boss2/idle.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(62021, "boss2/idle.wav"));
 	// precache_sound2("boss2/sight.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53655, "boss2/sight.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53662, "boss2/sight.wav"));
 	// precache_sound2("boss2/pop2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62003, "boss2/pop2.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(62010, "boss2/pop2.wav"));
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 360715, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 360724, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 360717, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 360726, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/oldone.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62013, "progs/oldone.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(62020, "progs/oldone.mdl"));
 	// setsize(self, '-160 -128 -24', '160 128 256');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-160.0f, -128.0f, -24.0f), glm::vec3(160.0f, 128.0f, 256.0f));
 	// self.health = 40000;        // kill by telefrag
-	QSETF(G->self, fld::health, 360726, 40000.0f);
+	QSETF(G->self, fld::health, 360735, 40000.0f);
 	// self.think = old_idle1;
-	QSETI(G->self, fld::think, 360728, G->old_idle1);
+	QSETI(G->self, fld::think, 360737, G->old_idle1);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 360731, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 360740, G->time + 0.100000001f);
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 360733, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 360742, G->TRUE_);
 	// self.th_pain = nopain;
-	QSETI(G->self, fld::th_pain, 360735, G->nopain);
+	QSETI(G->self, fld::th_pain, 360744, G->nopain);
 	// self.th_die = finale_1;
-	QSETI(G->self, fld::th_die, 360737, G->finale_1);
+	QSETI(G->self, fld::th_die, 360746, G->finale_1);
 	// shub = self;
 	G->shub = G->self;
 	// total_monsters = total_monsters + 1;

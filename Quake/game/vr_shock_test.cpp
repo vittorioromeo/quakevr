@@ -47,9 +47,9 @@ void VR_Shock_TestFrame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_shock_hit_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53077, "vr_shock_hit_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(53084, "vr_shock_hit_test"), QSTR(53525, "0"));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
 	if (p == G->world)
 	{
@@ -91,7 +91,7 @@ void VR_Shock_TestFrame ()
 	if (best == G->world)
 	{
 		// bprint("shockhittest: no monster near\n");
-		QBUILTIN(qb::bprint, QSTR(58681, "shockhittest: no monster near\n"));
+		QBUILTIN(qb::bprint, QSTR(58688, "shockhittest: no monster near\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -115,11 +115,11 @@ void VR_Shock_TestFrame ()
 		qc::T_Damage(best, p, p, F(OFS_RETURN));
 		// best.health, before, max(0, best.vr_shock_until - time)));
 		F(OFS_RETURN) = qbi::max_(0.0f, E(best)->vr_shock_until - G->time);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58682, "shockhittest: plain kill of %s: alive_before=%g health=%g sh..."), QF(E(best)->classname), alive, E(best)->health, before, F(OFS_RETURN)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58689, "shockhittest: plain kill of %s: alive_before=%g health=%g sh..."), QF(E(best)->classname), alive, E(best)->health, before, F(OFS_RETURN)));
 		// bprint(sprintf(" (whole from the last bolt %g, %g s ago) carried=%g\n", cvar_hget(cvarh_vr_shock_death_time),
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_shock_death_time);
 		// time - best.vr_shock_bolt, vr_shock_carried - carried));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58683, " (whole from the last bolt %g, %g s ago) carried=%g\n"), F(OFS_RETURN), G->time - E(best)->vr_shock_bolt, G->vr_shock_carried - carried));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58690, " (whole from the last bolt %g, %g s ago) carried=%g\n"), F(OFS_RETURN), G->time - E(best)->vr_shock_bolt, G->vr_shock_carried - carried));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -163,10 +163,10 @@ void VR_Shock_TestFrame ()
 	// self = oself;
 	G->self = oself;
 	// alive, best.health, best.vr_corpse));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58684, "shockhittest: target=%s at=%v alive_before=%g health=%g corp..."), QF(E(best)->classname), E(best)->origin, alive, E(best)->health, E(best)->vr_corpse));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58691, "shockhittest: target=%s at=%v alive_before=%g health=%g corp..."), QF(E(best)->classname), E(best)->origin, alive, E(best)->health, E(best)->vr_corpse));
 	// max(0, best.vr_shock_until - time), vr_shock_sent - sent, vr_shock_burnt - burnt, vr_wound_sent - wounds, time));
 	F(OFS_RETURN) = qbi::max_(0.0f, E(best)->vr_shock_until - G->time);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58685, "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_wou..."), F(OFS_RETURN), G->vr_shock_sent - sent, G->vr_shock_burnt - burnt, G->vr_wound_sent - wounds, G->time));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58692, "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_wou..."), F(OFS_RETURN), G->vr_shock_sent - sent, G->vr_shock_burnt - burnt, G->vr_wound_sent - wounds, G->time));
 	// };
 	QCPP_LEAVE(); return;
 }

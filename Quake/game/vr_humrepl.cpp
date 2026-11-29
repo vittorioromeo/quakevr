@@ -149,52 +149,52 @@ int VR_HUM_ClassName (float v)
 	// if(v == VR_HUM_V_ROCKET)     { return "monster_army_rocket"; }
 	if (v == G->TRUE_)
 	{
-		return QRET(QSTR(57082, "monster_army_rocket"));
+		return QRET(QSTR(57089, "monster_army_rocket"));
 	}
 	// if(v == VR_HUM_V_GRENADE)    { return "monster_army_grenade"; }
 	if (v == G->VR_ATT_DAGGER_)
 	{
-		return QRET(QSTR(57078, "monster_army_grenade"));
+		return QRET(QSTR(57085, "monster_army_grenade"));
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return "monster_army_plasma"; }
 	if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(57083, "monster_army_plasma"));
+		return QRET(QSTR(57090, "monster_army_plasma"));
 	}
 	// if(v == VR_HUM_V_DEFENDER)   { return "monster_defender"; }
 	if (v == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(57079, "monster_defender"));
+		return QRET(QSTR(57086, "monster_defender"));
 	}
 	// if(v == VR_HUM_V_ELIMINATOR) { return "monster_eliminator"; }
 	if (v == G->AID_LAVA_NAILS_)
 	{
-		return QRET(QSTR(57084, "monster_eliminator"));
+		return QRET(QSTR(57091, "monster_eliminator"));
 	}
 	// if(v == VR_HUM_V_PYRO)       { return "monster_pyro"; }
 	if (v == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QRET(QSTR(57085, "monster_pyro"));
+		return QRET(QSTR(57092, "monster_pyro"));
 	}
 	// if(v == VR_HUM_V_FUMIGATOR)  { return "monster_fumigator"; }
 	if (v == G->AID_PLASMA_)
 	{
-		return QRET(QSTR(57108, "monster_fumigator"));
+		return QRET(QSTR(57115, "monster_fumigator"));
 	}
 	// if(v == VR_HUM_V_DGUARD)     { return "monster_dguard"; }
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return QRET(QSTR(57072, "monster_dguard"));
+		return QRET(QSTR(57079, "monster_dguard"));
 	}
 	// return "monster_dcrossbow";
-	return QRET(QSTR(57071, "monster_dcrossbow"));
+	return QRET(QSTR(57078, "monster_dcrossbow"));
 }
 
 // vr_humrepl.qc:90
 float VR_HUM_On (float v)
 {
 	QCPP_ENTERF(20521, 2);
-	float t1 = F(87652); // (read before written on a path: the VM's slot)
+	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_agrunt_repl_variants) || !cvar_hget(cvarh_vr_agrunt_repl) || !VR_AGR_InScope())
 	t0 = !qbi::cvar_hget(G->cvarh_vr_agrunt_repl_variants);
@@ -232,7 +232,7 @@ float VR_HUM_On (float v)
 float VR_HUM_Replace (float v)
 {
 	QCPP_ENTERF(20522, 10);
-	float kind, hp, ternary, ternary_77486, t0, t1;
+	float kind, hp, ternary, ternary_77503, t0, t1;
 	int me;
 	// if(vr_am_spawning || vr_agr_hold > 0 || self.vr_mg3_infected || v < 1 || v >= VR_HUM_V_COUNT || !VR_HUM_On(v))
 	t0 = (G->vr_am_spawning || (G->vr_agr_hold > 0.0f)) || E(G->self)->vr_mg3_infected;
@@ -263,29 +263,29 @@ float VR_HUM_Replace (float v)
 	// VR_AM_Row(kind);
 	qc::VR_AM_Row(kind);
 	// self.classname = vr_am_classname; // (its row's monster from now on: monster_army, monster_enforcer, monster_knight)
-	QSETI(G->self, fld::classname, 689781, G->vr_am_classname);
+	QSETI(G->self, fld::classname, 689795, G->vr_am_classname);
 	// self.vr_agr = 1;                  // (a replacement: its map's trigger-spawn keys kept, VR_AM_Spawn)
-	QSETF(G->self, fld::vr_agr, 689783, 1.0f);
+	QSETF(G->self, fld::vr_agr, 689797, 1.0f);
 	// self.vr_hum_variant = v;
-	QSETF(G->self, fld::vr_hum_variant, 689785, v);
+	QSETF(G->self, fld::vr_hum_variant, 689799, v);
 	// self.weapon = VR_HUM_Weapon(v);
 	F(OFS_RETURN) = qc::VR_HUM_Weapon(v);
-	QSETF(G->self, fld::weapon, 689789, F(OFS_RETURN));
+	QSETF(G->self, fld::weapon, 689803, F(OFS_RETURN));
 	// self.weaponflags = v == VR_HUM_V_DGUARD ? VR_ADMelee_Flags(VR_ADMELEE_DGUARD) : 0;
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
 		t0 = qc::VR_ADMelee_Flags(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		ternary_77486 = t0;
+		ternary_77503 = t0;
 	}
 	else
 	{
-		ternary_77486 = 0.0f;
+		ternary_77503 = 0.0f;
 	}
-	QSETF(G->self, fld::weaponflags, 689799, ternary_77486);
+	QSETF(G->self, fld::weaponflags, 689813, ternary_77503);
 	// self.weapon2 = 0;
-	QSETF(G->self, fld::weapon2, 689801, 0.0f);
+	QSETF(G->self, fld::weapon2, 689815, 0.0f);
 	// self.weaponflags2 = 0;
-	QSETF(G->self, fld::weaponflags2, 689803, 0.0f);
+	QSETF(G->self, fld::weaponflags2, 689817, 0.0f);
 	// entity me = self;
 	me = G->self;
 	// VR_AM_Spawn(kind);
@@ -294,12 +294,12 @@ float VR_HUM_Replace (float v)
 	if (E(me)->vr_ag != 0.0f)
 	{
 		// me.health = hp;
-		QSETF(me, fld::health, 689811, hp);
+		QSETF(me, fld::health, 689825, hp);
 		// if(me.max_health > 0)
 		if (E(me)->max_health > 0.0f)
 		{
 			// me.max_health = hp;
-			QSETF(me, fld::max_health, 689816, hp);
+			QSETF(me, fld::max_health, 689830, hp);
 		}
 		// vr_hum_made = vr_hum_made + 1;
 		G->vr_hum_made = G->vr_hum_made + 1.0f;
@@ -399,8 +399,8 @@ float VR_HUM_Category (int e, float wid, float fl)
 void VR_HUM_Look (int e)
 {
 	QCPP_ENTERF(20524, 2);
-	float t1 = F(87652); // (read before written on a path: the VM's slot)
-	float c1, ternary, c2, ternary_77486, c, ternary_77488;
+	float t1 = F(87669); // (read before written on a path: the VM's slot)
+	float c1, ternary, c2, ternary_77503, c, ternary_77505;
 	int t0;
 	// float c1 = e.vr_ag_prop ? VR_HUM_Category(e, e.vr_ag_wid, e.vr_ag_wflags) : 0;
 	if (E(e)->vr_ag_prop)
@@ -417,13 +417,13 @@ void VR_HUM_Look (int e)
 	if (E(e)->vr_ag_prop2)
 	{
 		t0 = QI(qc::VR_HUM_Category(e, E(e)->vr_ag_wid2, E(e)->vr_ag_wflags2));
-		ternary_77486 = QF(t0);
+		ternary_77503 = QF(t0);
 	}
 	else
 	{
-		ternary_77486 = 0.0f;
+		ternary_77503 = 0.0f;
 	}
-	c2 = ternary_77486;
+	c2 = ternary_77503;
 	// float c = c1;
 	c = c1;
 	// if(c == 0 || (c == VR_HUM_CAT_MELEE && c2 != 0 && c2 != VR_HUM_CAT_MELEE))
@@ -446,13 +446,13 @@ void VR_HUM_Look (int e)
 	}
 	if (QF(t0) && t1)
 	{
-		ternary_77488 = (E(e)->vr_ag_kind * 16.0f) + c;
+		ternary_77505 = (E(e)->vr_ag_kind * 16.0f) + c;
 	}
 	else
 	{
-		ternary_77488 = 0.0f;
+		ternary_77505 = 0.0f;
 	}
-	QSETF(e, fld::vr_hum_look, 689933, ternary_77488);
+	QSETF(e, fld::vr_hum_look, 689947, ternary_77505);
 	// VR_Attr_Look(e); // (an elite's bit kept: vr_attrs.qc)
 	qc::VR_Attr_Look(e);
 	// };

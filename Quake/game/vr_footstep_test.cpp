@@ -53,7 +53,7 @@ glm::vec3 VR_FST_Way ()
 	int p;
 	glm::vec3 best, d;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// vector best = '1 0 0';
 	best = glm::vec3(1.0f, 0.0f, 0.0f);
 	// float most = 0;
@@ -160,40 +160,40 @@ int VR_FST_Class ()
 	// if(vr_fst_case == 1) { return "monster_army"; }
 	if (G->vr_fst_case == 1.0f)
 	{
-		return QRET(QSTR(53644, "monster_army"));
+		return QRET(QSTR(53651, "monster_army"));
 	}
 	// if(vr_fst_case == 2) { return "monster_enforcer"; }
 	if (G->vr_fst_case == 2.0f)
 	{
-		return QRET(QSTR(53639, "monster_enforcer"));
+		return QRET(QSTR(53646, "monster_enforcer"));
 	}
 	// if(vr_fst_case == 3) { return "monster_knight"; }
 	if (G->vr_fst_case == 3.0f)
 	{
-		return QRET(QSTR(53517, "monster_knight"));
+		return QRET(QSTR(53524, "monster_knight"));
 	}
 	// if(vr_fst_case == 4) { return "monster_hell_knight"; }
 	if (G->vr_fst_case == 4.0f)
 	{
-		return QRET(QSTR(53631, "monster_hell_knight"));
+		return QRET(QSTR(53638, "monster_hell_knight"));
 	}
 	// if(vr_fst_case == 5) { return "monster_zombie"; }
 	if (G->vr_fst_case == 5.0f)
 	{
-		return QRET(QSTR(53628, "monster_zombie"));
+		return QRET(QSTR(53635, "monster_zombie"));
 	}
 	// if(vr_fst_case == 6) { return "monster_ogre"; }
 	if (G->vr_fst_case == 6.0f)
 	{
-		return QRET(QSTR(53617, "monster_ogre"));
+		return QRET(QSTR(53624, "monster_ogre"));
 	}
 	// if(vr_fst_case == 7) { return "monster_demon1"; }
 	if (G->vr_fst_case == 7.0f)
 	{
-		return QRET(QSTR(53513, "monster_demon1"));
+		return QRET(QSTR(53520, "monster_demon1"));
 	}
 	// return "monster_shambler";
-	return QRET(QSTR(53623, "monster_shambler"));
+	return QRET(QSTR(53630, "monster_shambler"));
 }
 
 // vr_footstep_test.qc:75
@@ -229,13 +229,13 @@ void VR_FST_Next ()
 	G->self = QBUILTINI(qb::spawn);
 	// self.classname = VR_FST_Class();
 	I(OFS_RETURN) = qc::VR_FST_Class();
-	QSETI(G->self, fld::classname, 741901, I(OFS_RETURN));
+	QSETI(G->self, fld::classname, 741915, I(OFS_RETURN));
 	// setorigin(self, VR_FST_At(120));
 	QSETV(OFS_RETURN, qc::VR_FST_At(120.0f));
 	QBUILTIN(qb::setorigin, G->self, QV(OFS_RETURN));
 	// self.angles_y = vectoyaw(vr_fst_way);
 	QBUILTIN(qb::vectoyaw, G->vr_fst_way);
-	QSETF(G->self, fld::angles_y, 741910, F(OFS_RETURN));
+	QSETF(G->self, fld::angles_y, 741924, F(OFS_RETURN));
 	// if(!VR_FST_Spawn())
 	t0 = qc::VR_FST_Spawn();
 	if (!QI(t0))
@@ -275,7 +275,7 @@ void VR_Footstep_TestFrame ()
 		QCPP_LEAVE(); return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(!p)
 	if (!p)
 	{
@@ -286,7 +286,7 @@ void VR_Footstep_TestFrame ()
 	if (!G->vr_fst_goal)
 	{
 		// p.flags = p.flags | FL_NOTARGET | FL_GODMODE;
-		QSETF(p, fld::flags, 741942, (float)((int)(float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		QSETF(p, fld::flags, 741956, (float)((int)(float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// vr_fst_home = p.origin;
 		G->vr_fst_home = E(p)->origin;
 		// vr_fst_way = VR_FST_Way();
@@ -294,17 +294,17 @@ void VR_Footstep_TestFrame ()
 		// vr_fst_goal = spawn();
 		G->vr_fst_goal = QBUILTINI(qb::spawn);
 		// vr_fst_goal.classname = "vr_fst_goal";
-		QSETI(G->vr_fst_goal, fld::classname, 741949, QSTR(73838, "vr_fst_goal"));
+		QSETI(G->vr_fst_goal, fld::classname, 741963, QSTR(73845, "vr_fst_goal"));
 		// vr_fst_prey = spawn();
 		G->vr_fst_prey = QBUILTINI(qb::spawn);
 		// vr_fst_prey.classname = "vr_fst_prey";
-		QSETI(G->vr_fst_prey, fld::classname, 741953, QSTR(73839, "vr_fst_prey"));
+		QSETI(G->vr_fst_prey, fld::classname, 741967, QSTR(73846, "vr_fst_prey"));
 		// vr_fst_prey.health = 100;
-		QSETF(G->vr_fst_prey, fld::health, 741955, 100.0f);
+		QSETF(G->vr_fst_prey, fld::health, 741969, 100.0f);
 		// vr_fst_prey.takedamage = DAMAGE_NO;
-		QSETF(G->vr_fst_prey, fld::takedamage, 741957, 0.0f);
+		QSETF(G->vr_fst_prey, fld::takedamage, 741971, 0.0f);
 		// vr_fst_prey.flags = FL_NOTARGET;
-		QSETF(G->vr_fst_prey, fld::flags, 741959, G->VR_HANDGUARD_MAIN_);
+		QSETF(G->vr_fst_prey, fld::flags, 741973, G->VR_HANDGUARD_MAIN_);
 		// vr_fst_case = 0;
 		G->vr_fst_case = 0.0f;
 		// if(req == 2)
@@ -312,7 +312,7 @@ void VR_Footstep_TestFrame ()
 		{
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(p, fld::flags, 741968, t0);
+			QSETF(p, fld::flags, 741982, t0);
 			// for(float i = 0; i < 32; i = i + 1)
 			i = 0.0f;
 			for (;;)
@@ -324,7 +324,7 @@ void VR_Footstep_TestFrame ()
 				// self = spawn();
 				G->self = QBUILTINI(qb::spawn);
 				// self.classname = "monster_army";
-				QSETI(G->self, fld::classname, 741976, QSTR(53644, "monster_army"));
+				QSETI(G->self, fld::classname, 741990, QSTR(53651, "monster_army"));
 				// setorigin(self, VR_FST_At(200 + floor(i / 6) * 48) + '0 1 0' * ((i - floor(i / 6) * 6) * 40 - 100));
 				t0 = qbi::floor(i / 6.0f) * 48.0f;
 				QSETV(OFS_RETURN, qc::VR_FST_At(200.0f + t0));
@@ -375,7 +375,7 @@ void VR_Footstep_TestFrame ()
 			// vr_fst_case = 1001;
 			G->vr_fst_case = 1001.0f;
 			// localcmd("vr_footstep_info\nvr_footstep_report\n");
-			QBUILTIN(qb::localcmd, QSTR(73841, "vr_footstep_info\nvr_footstep_report\n"));
+			QBUILTIN(qb::localcmd, QSTR(73848, "vr_footstep_info\nvr_footstep_report\n"));
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -384,9 +384,9 @@ void VR_Footstep_TestFrame ()
 	if ((req >= 100.0f) && QF(G->vr_fst_mon))
 	{
 		// p.movetype = MOVETYPE_NOCLIP; // (held there through whatever is in the way)
-		QSETF(p, fld::movetype, 742026, G->FL_CLIENT_);
+		QSETF(p, fld::movetype, 742040, G->FL_CLIENT_);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 742028, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(p, fld::velocity, 742042, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(p, vr_fst_mon.origin - vr_fst_way * req);
 		QBUILTIN(qb::setorigin, p, E(G->vr_fst_mon)->origin - (G->vr_fst_way * req));
 	}
@@ -419,18 +419,18 @@ void VR_Footstep_TestFrame ()
 		QSETV(OFS_RETURN, qc::VR_FST_At(2000.0f));
 		QBUILTIN(qb::setorigin, G->vr_fst_goal, QV(OFS_RETURN));
 		// vr_fst_goal.solid = SOLID_NOT;
-		QSETF(G->vr_fst_goal, fld::solid, 742053, 0.0f);
+		QSETF(G->vr_fst_goal, fld::solid, 742067, 0.0f);
 		// self = vr_fst_mon;
 		G->self = G->vr_fst_mon;
 		// self.goalentity = vr_fst_goal;
-		QSETI(G->self, fld::goalentity, 742056, G->vr_fst_goal);
+		QSETI(G->self, fld::goalentity, 742070, G->vr_fst_goal);
 		// self.movetarget = vr_fst_goal;
-		QSETI(G->self, fld::movetarget, 742058, G->vr_fst_goal);
+		QSETI(G->self, fld::movetarget, 742072, G->vr_fst_goal);
 		// self.ideal_yaw = vectoyaw(vr_fst_way);
 		QBUILTIN(qb::vectoyaw, G->vr_fst_way);
-		QSETF(G->self, fld::ideal_yaw, 742062, F(OFS_RETURN));
+		QSETF(G->self, fld::ideal_yaw, 742076, F(OFS_RETURN));
 		// self.pausetime = 0;
-		QSETF(G->self, fld::pausetime, 742064, 0.0f);
+		QSETF(G->self, fld::pausetime, 742078, 0.0f);
 		// self.th_walk();
 		QCALLD(E(G->self)->th_walk);
 		// self = oldself;
@@ -450,11 +450,11 @@ void VR_Footstep_TestFrame ()
 		// self = vr_fst_mon;
 		G->self = G->vr_fst_mon;
 		// self.enemy = vr_fst_prey;
-		QSETI(G->self, fld::enemy, 742081, G->vr_fst_prey);
+		QSETI(G->self, fld::enemy, 742095, G->vr_fst_prey);
 		// self.goalentity = vr_fst_prey;
-		QSETI(G->self, fld::goalentity, 742083, G->vr_fst_prey);
+		QSETI(G->self, fld::goalentity, 742097, G->vr_fst_prey);
 		// self.show_hostile = 0;
-		QSETF(G->self, fld::show_hostile, 742085, 0.0f);
+		QSETF(G->self, fld::show_hostile, 742099, 0.0f);
 		// self.th_run();
 		QCALLD(E(G->self)->th_run);
 		// self = oldself;

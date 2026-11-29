@@ -67,7 +67,7 @@ float isSpawnPointEmpty (int thePoint)
 	// start = neighbors;
 	start = neighbors;
 	// while (neighbors)
-s389656:
+s389665:
 	QCPP_LOOP(1);
 	if (neighbors)
 	{
@@ -81,7 +81,7 @@ s389656:
 				return QRET(0.0f);
 			}
 			// else if(neighbors.classname == "player")
-			if (QCPP_SEQ(E(neighbors)->classname, QSTR(53476, "player")))
+			if (QCPP_SEQ(E(neighbors)->classname, QSTR(53483, "player")))
 			{
 				// return 0;
 				return QRET(0.0f);
@@ -96,7 +96,7 @@ s389656:
 		}
 		neighbors = E(neighbors)->chain;
 		// if(neighbors == start)
-		if (!(neighbors == start)) goto s389656;
+		if (!(neighbors == start)) goto s389665;
 		// return 1;
 		return QRET(1.0f);
 	}
@@ -119,7 +119,7 @@ int overlord_find_dest3 ()
 	// theDist=0;
 	theDist = 0.0f;
 	// thePlayer=VR_Player();
-	thePlayer = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	thePlayer = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// curDest=world;
 	curDest = G->world;
 	// makevectors(thePlayer.angles);
@@ -128,7 +128,7 @@ int overlord_find_dest3 ()
 	for (;;)
 	{
 		QCPP_LOOP(4);
-		curDest = QBUILTINI(qb::find, curDest, fld::classname, QSTR(62645, "info_overlord_destination"));
+		curDest = QBUILTINI(qb::find, curDest, fld::classname, QSTR(62652, "info_overlord_destination"));
 		// if(curDest == world)
 		if (curDest == G->world)
 		{
@@ -180,7 +180,7 @@ int overlord_find_dest ()
 	int curDest, lastDest;
 	bool t0;
 	// curDest = find(world, classname, "info_overlord_destination");
-	curDest = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62645, "info_overlord_destination"));
+	curDest = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62652, "info_overlord_destination"));
 	// if(curDest != world)
 	if (curDest != G->world)
 	{
@@ -192,11 +192,11 @@ int overlord_find_dest ()
 		for (;;)
 		{
 			QCPP_LOOP(2);
-			if (!(loopCount > 1.0f)) goto s389757;
+			if (!(loopCount > 1.0f)) goto s389766;
 			// curDest = nextent (curDest);
 			curDest = QBUILTINI(qb::nextent, curDest);
 			// curDest = find(curDest, classname, "info_overlord_destination");
-			curDest = QBUILTINI(qb::find, curDest, fld::classname, QSTR(62645, "info_overlord_destination"));
+			curDest = QBUILTINI(qb::find, curDest, fld::classname, QSTR(62652, "info_overlord_destination"));
 			// if(curDest != world)
 			if (!(curDest != G->world)) break;
 			// if(isSpawnPointEmpty(curDest))
@@ -217,7 +217,7 @@ int overlord_find_dest ()
 		// return lastDest;
 		return QRET(lastDest);
 		// return curDest;
-s389757:
+s389766:
 		return QRET(curDest);
 	}
 	// return curDest;
@@ -267,7 +267,7 @@ void overlord_teleport ()
 	QBUILTIN(qb::setorigin, G->self, E(theDest)->origin);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
 	t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
-	QSETF(G->self, fld::flags, 389792, t0);
+	QSETF(G->self, fld::flags, 389801, t0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -278,7 +278,7 @@ void overlord_stand1 ()
 	QCPP_ENTERF(8018, 2);
 	// void()  overlord_stand1 =[    $s_wtwk01,    overlord_stand1 ] { ai_stand();};
 	QCPP_STATE(1.0f, G->overlord_stand1);
-	QCPP_CALL(389796, 0, qct::ai_stand);
+	QCPP_CALL(389805, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -289,7 +289,7 @@ void overlord_walk01 ()
 	// void()    overlord_walk01 =[    $s_wtwk01,    overlord_walk02 ] { ai_walk(8); };
 	QCPP_STATE(1.0f, G->overlord_walk02);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389800, 1, qct::ai_walk);
+	QCPP_CALL(389809, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -300,7 +300,7 @@ void overlord_walk02 ()
 	// void()    overlord_walk02 =[    $s_wtwk02,    overlord_walk03 ] { ai_walk(8); };
 	QCPP_STATE(2.0f, G->overlord_walk03);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389804, 1, qct::ai_walk);
+	QCPP_CALL(389813, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -311,7 +311,7 @@ void overlord_walk03 ()
 	// void()    overlord_walk03 =[    $s_wtwk03,    overlord_walk04 ] { ai_walk(8); };
 	QCPP_STATE(3.0f, G->overlord_walk04);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389808, 1, qct::ai_walk);
+	QCPP_CALL(389817, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -322,7 +322,7 @@ void overlord_walk04 ()
 	// void()    overlord_walk04 =[    $s_wtwk04,    overlord_walk05 ] { ai_walk(8); };
 	QCPP_STATE(4.0f, G->overlord_walk05);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389812, 1, qct::ai_walk);
+	QCPP_CALL(389821, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -333,7 +333,7 @@ void overlord_walk05 ()
 	// void()    overlord_walk05 =[    $s_wtwk05,    overlord_walk06 ] { ai_walk(8); };
 	QCPP_STATE(5.0f, G->overlord_walk06);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389816, 1, qct::ai_walk);
+	QCPP_CALL(389825, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -344,7 +344,7 @@ void overlord_walk06 ()
 	// void()    overlord_walk06 =[    $s_wtwk06,    overlord_walk07 ] { ai_walk(8); };
 	QCPP_STATE(6.0f, G->overlord_walk07);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389820, 1, qct::ai_walk);
+	QCPP_CALL(389829, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -355,7 +355,7 @@ void overlord_walk07 ()
 	// void()    overlord_walk07 =[    $s_wtwk07,    overlord_walk08 ] { ai_walk(8); };
 	QCPP_STATE(7.0f, G->overlord_walk08);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389824, 1, qct::ai_walk);
+	QCPP_CALL(389833, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -366,7 +366,7 @@ void overlord_walk08 ()
 	// void()    overlord_walk08 =[    $s_wtwk08,    overlord_walk09 ] { ai_walk(8); };
 	QCPP_STATE(8.0f, G->overlord_walk09);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389828, 1, qct::ai_walk);
+	QCPP_CALL(389837, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -377,7 +377,7 @@ void overlord_walk09 ()
 	// void()    overlord_walk09 =[    $s_wtwk09,    overlord_walk10 ] { ai_walk(8); };
 	QCPP_STATE(9.0f, G->overlord_walk10);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389832, 1, qct::ai_walk);
+	QCPP_CALL(389841, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -388,7 +388,7 @@ void overlord_walk10 ()
 	// void()    overlord_walk10 =[    $s_wtwk10,    overlord_walk11 ] { ai_walk(8); };
 	QCPP_STATE(10.0f, G->overlord_walk11);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389836, 1, qct::ai_walk);
+	QCPP_CALL(389845, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -399,7 +399,7 @@ void overlord_walk11 ()
 	// void()    overlord_walk11 =[    $s_wtwk11,    overlord_walk12 ] { ai_walk(8); };
 	QCPP_STATE(11.0f, G->overlord_walk12);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389840, 1, qct::ai_walk);
+	QCPP_CALL(389849, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -410,7 +410,7 @@ void overlord_walk12 ()
 	// void()    overlord_walk12 =[    $s_wtwk12,    overlord_walk13 ] { ai_walk(8); };
 	QCPP_STATE(12.0f, G->overlord_walk13);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389844, 1, qct::ai_walk);
+	QCPP_CALL(389853, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -421,7 +421,7 @@ void overlord_walk13 ()
 	// void()    overlord_walk13 =[    $s_wtwk13,    overlord_walk14 ] { ai_walk(8); };
 	QCPP_STATE(13.0f, G->overlord_walk14);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389848, 1, qct::ai_walk);
+	QCPP_CALL(389857, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -432,7 +432,7 @@ void overlord_walk14 ()
 	// void()    overlord_walk14 =[    $s_wtwk14,    overlord_walk15 ] { ai_walk(8); };
 	QCPP_STATE(14.0f, G->overlord_walk15);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389852, 1, qct::ai_walk);
+	QCPP_CALL(389861, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -443,7 +443,7 @@ void overlord_walk15 ()
 	// void()    overlord_walk15 =[    $s_wtwk15,    overlord_walk01 ] { ai_walk(8); };
 	QCPP_STATE(15.0f, G->overlord_walk01);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(389856, 1, qct::ai_walk);
+	QCPP_CALL(389865, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -454,7 +454,7 @@ void overlord_run01 ()
 	// void()    overlord_run01 =[ $s_wtwk01,    overlord_run02 ] { ai_run(12); };
 	QCPP_STATE(1.0f, G->overlord_run02);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389860, 1, qct::ai_run);
+	QCPP_CALL(389869, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -465,7 +465,7 @@ void overlord_run02 ()
 	// void()    overlord_run02 =[ $s_wtwk02,    overlord_run03 ] { ai_run(12); };
 	QCPP_STATE(2.0f, G->overlord_run03);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389864, 1, qct::ai_run);
+	QCPP_CALL(389873, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -476,7 +476,7 @@ void overlord_run03 ()
 	// void()    overlord_run03 =[ $s_wtwk03,    overlord_run04 ] { ai_run(12); };
 	QCPP_STATE(3.0f, G->overlord_run04);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389868, 1, qct::ai_run);
+	QCPP_CALL(389877, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -487,7 +487,7 @@ void overlord_run04 ()
 	// void()    overlord_run04 =[ $s_wtwk04,    overlord_run05 ] { ai_run(12); };
 	QCPP_STATE(4.0f, G->overlord_run05);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389872, 1, qct::ai_run);
+	QCPP_CALL(389881, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -498,7 +498,7 @@ void overlord_run05 ()
 	// void()    overlord_run05 =[ $s_wtwk05,    overlord_run06 ] { ai_run(12); };
 	QCPP_STATE(5.0f, G->overlord_run06);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389876, 1, qct::ai_run);
+	QCPP_CALL(389885, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -509,7 +509,7 @@ void overlord_run06 ()
 	// void()    overlord_run06 =[ $s_wtwk06,    overlord_run07 ] { ai_run(12); };
 	QCPP_STATE(6.0f, G->overlord_run07);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389880, 1, qct::ai_run);
+	QCPP_CALL(389889, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -520,7 +520,7 @@ void overlord_run07 ()
 	// void()    overlord_run07 =[ $s_wtwk07,    overlord_run08 ] { ai_run(12); };
 	QCPP_STATE(7.0f, G->overlord_run08);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389884, 1, qct::ai_run);
+	QCPP_CALL(389893, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -531,7 +531,7 @@ void overlord_run08 ()
 	// void()    overlord_run08 =[ $s_wtwk08,    overlord_run09 ] { ai_run(12); };
 	QCPP_STATE(8.0f, G->overlord_run09);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389888, 1, qct::ai_run);
+	QCPP_CALL(389897, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -542,7 +542,7 @@ void overlord_run09 ()
 	// void()    overlord_run09 =[ $s_wtwk09,    overlord_run10 ] { ai_run(12); };
 	QCPP_STATE(9.0f, G->overlord_run10);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389892, 1, qct::ai_run);
+	QCPP_CALL(389901, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -553,7 +553,7 @@ void overlord_run10 ()
 	// void()    overlord_run10 =[ $s_wtwk10,    overlord_run11 ] { ai_run(12); };
 	QCPP_STATE(10.0f, G->overlord_run11);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389896, 1, qct::ai_run);
+	QCPP_CALL(389905, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -564,7 +564,7 @@ void overlord_run11 ()
 	// void()    overlord_run11 =[ $s_wtwk11,    overlord_run12 ] { ai_run(12); };
 	QCPP_STATE(11.0f, G->overlord_run12);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389900, 1, qct::ai_run);
+	QCPP_CALL(389909, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -575,7 +575,7 @@ void overlord_run12 ()
 	// void()    overlord_run12 =[ $s_wtwk12,    overlord_run13 ] { ai_run(12); };
 	QCPP_STATE(12.0f, G->overlord_run13);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389904, 1, qct::ai_run);
+	QCPP_CALL(389913, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -586,7 +586,7 @@ void overlord_run13 ()
 	// void()    overlord_run13 =[ $s_wtwk13,    overlord_run14 ] { ai_run(12); };
 	QCPP_STATE(13.0f, G->overlord_run14);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389908, 1, qct::ai_run);
+	QCPP_CALL(389917, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -597,7 +597,7 @@ void overlord_run14 ()
 	// void()    overlord_run14 =[ $s_wtwk14,    overlord_run15 ] { ai_run(12); };
 	QCPP_STATE(14.0f, G->overlord_run15);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389912, 1, qct::ai_run);
+	QCPP_CALL(389921, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -608,7 +608,7 @@ void overlord_run15 ()
 	// void()    overlord_run15 =[ $s_wtwk15,    overlord_run01 ] { ai_run(12); };
 	QCPP_STATE(15.0f, G->overlord_run01);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389916, 1, qct::ai_run);
+	QCPP_CALL(389925, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -619,7 +619,7 @@ void overlord_at_a01 ()
 	// void()    overlord_at_a01 =[    $s_wtaa01, overlord_at_a02 ] { ai_charge(12);};
 	QCPP_STATE(16.0f, G->overlord_at_a02);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389920, 1, qct::ai_charge);
+	QCPP_CALL(389929, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -630,7 +630,7 @@ void overlord_at_a02 ()
 	// void()    overlord_at_a02 =[    $s_wtaa02, overlord_at_a03 ] { ai_charge(12);};
 	QCPP_STATE(17.0f, G->overlord_at_a03);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389924, 1, qct::ai_charge);
+	QCPP_CALL(389933, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -641,7 +641,7 @@ void overlord_at_a03 ()
 	// void()    overlord_at_a03 =[    $s_wtaa03, overlord_at_a04 ] { ai_charge(12);};
 	QCPP_STATE(18.0f, G->overlord_at_a04);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389928, 1, qct::ai_charge);
+	QCPP_CALL(389937, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -652,7 +652,7 @@ void overlord_at_a04 ()
 	// void()    overlord_at_a04 =[    $s_wtaa04, overlord_at_a05 ] { ai_charge(12);};
 	QCPP_STATE(19.0f, G->overlord_at_a05);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389932, 1, qct::ai_charge);
+	QCPP_CALL(389941, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -663,7 +663,7 @@ void overlord_at_a05 ()
 	// void()    overlord_at_a05 =[    $s_wtaa05, overlord_at_a06 ] { ai_charge(12);};
 	QCPP_STATE(20.0f, G->overlord_at_a06);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389936, 1, qct::ai_charge);
+	QCPP_CALL(389945, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -674,7 +674,7 @@ void overlord_at_a06 ()
 	// void()    overlord_at_a06 =[    $s_wtaa06, overlord_at_a07 ] { ai_charge(12);};
 	QCPP_STATE(21.0f, G->overlord_at_a07);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389940, 1, qct::ai_charge);
+	QCPP_CALL(389949, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -684,7 +684,7 @@ void overlord_at_a07 ()
 	QCPP_ENTERF(8055, 2);
 	// void()  overlord_at_a07 =[  $s_wtaa07, overlord_at_a08 ] {overlord_smash();};
 	QCPP_STATE(22.0f, G->overlord_at_a08);
-	QCPP_CALL(389943, 0, qct::overlord_smash);
+	QCPP_CALL(389952, 0, qct::overlord_smash);
 	QCPP_LEAVE(); return;
 }
 
@@ -695,7 +695,7 @@ void overlord_at_a08 ()
 	// void()    overlord_at_a08 =[    $s_wtaa08, overlord_at_a09 ] { ai_charge(12);};
 	QCPP_STATE(23.0f, G->overlord_at_a09);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389947, 1, qct::ai_charge);
+	QCPP_CALL(389956, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -706,7 +706,7 @@ void overlord_at_a09 ()
 	// void()    overlord_at_a09 =[    $s_wtaa09, overlord_at_a10 ] { ai_charge(12);};
 	QCPP_STATE(24.0f, G->overlord_at_a10);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389951, 1, qct::ai_charge);
+	QCPP_CALL(389960, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -717,7 +717,7 @@ void overlord_at_a10 ()
 	// void()    overlord_at_a10 =[    $s_wtaa10, overlord_run01 ] { ai_charge(12);};
 	QCPP_STATE(25.0f, G->overlord_run01);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389955, 1, qct::ai_charge);
+	QCPP_CALL(389964, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -728,7 +728,7 @@ void overlord_at_b01 ()
 	// void()    overlord_at_b01 =[    $s_wtab01,    overlord_at_b02 ] { ai_charge(12);};
 	QCPP_STATE(26.0f, G->overlord_at_b02);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389959, 1, qct::ai_charge);
+	QCPP_CALL(389968, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -739,7 +739,7 @@ void overlord_at_b02 ()
 	// void()    overlord_at_b02 =[    $s_wtab02,    overlord_at_b03 ] { ai_charge(12);};
 	QCPP_STATE(27.0f, G->overlord_at_b03);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389963, 1, qct::ai_charge);
+	QCPP_CALL(389972, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -750,7 +750,7 @@ void overlord_at_b03 ()
 	// void()    overlord_at_b03 =[    $s_wtab03,    overlord_at_b04 ] { ai_charge(12);};
 	QCPP_STATE(28.0f, G->overlord_at_b04);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389967, 1, qct::ai_charge);
+	QCPP_CALL(389976, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -761,7 +761,7 @@ void overlord_at_b04 ()
 	// void()    overlord_at_b04 =[    $s_wtab04,    overlord_at_b05 ] { ai_charge(12);};
 	QCPP_STATE(29.0f, G->overlord_at_b05);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389971, 1, qct::ai_charge);
+	QCPP_CALL(389980, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -772,7 +772,7 @@ void overlord_at_b05 ()
 	// void()    overlord_at_b05 =[    $s_wtab05,    overlord_at_b06 ] { ai_charge(12);};
 	QCPP_STATE(30.0f, G->overlord_at_b06);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389975, 1, qct::ai_charge);
+	QCPP_CALL(389984, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -783,7 +783,7 @@ void overlord_at_b06 ()
 	// void()  overlord_at_b06 =[  $s_wtab06,  overlord_at_b07 ] { ai_charge(12);};
 	QCPP_STATE(31.0f, G->overlord_at_b07);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389979, 1, qct::ai_charge);
+	QCPP_CALL(389988, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -794,7 +794,7 @@ void overlord_at_b07 ()
 	// void()    overlord_at_b07 =[    $s_wtab07,    overlord_at_b08 ] { ai_charge(12);};
 	QCPP_STATE(32.0f, G->overlord_at_b08);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389983, 1, qct::ai_charge);
+	QCPP_CALL(389992, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -804,7 +804,7 @@ void overlord_at_b08 ()
 	QCPP_ENTERF(8066, 2);
 	// void()  overlord_at_b08 =[  $s_wtab08,  overlord_at_b09 ] {overlord_smash();};
 	QCPP_STATE(33.0f, G->overlord_at_b09);
-	QCPP_CALL(389986, 0, qct::overlord_smash);
+	QCPP_CALL(389995, 0, qct::overlord_smash);
 	QCPP_LEAVE(); return;
 }
 
@@ -815,7 +815,7 @@ void overlord_at_b09 ()
 	// void()    overlord_at_b09 =[    $s_wtab09,    overlord_at_b10 ] { ai_charge(12);};
 	QCPP_STATE(34.0f, G->overlord_at_b10);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389990, 1, qct::ai_charge);
+	QCPP_CALL(389999, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -826,7 +826,7 @@ void overlord_at_b10 ()
 	// void()    overlord_at_b10 =[    $s_wtab10,    overlord_at_b11 ] { ai_charge(12);};
 	QCPP_STATE(35.0f, G->overlord_at_b11);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389994, 1, qct::ai_charge);
+	QCPP_CALL(390003, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -837,7 +837,7 @@ void overlord_at_b11 ()
 	// void()    overlord_at_b11 =[    $s_wtab11,    overlord_at_b12 ] { ai_charge(12);};
 	QCPP_STATE(36.0f, G->overlord_at_b12);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(389998, 1, qct::ai_charge);
+	QCPP_CALL(390007, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -848,7 +848,7 @@ void overlord_at_b12 ()
 	// void()    overlord_at_b12 =[    $s_wtab12,    overlord_at_b13 ] { ai_charge(12);};
 	QCPP_STATE(37.0f, G->overlord_at_b13);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390002, 1, qct::ai_charge);
+	QCPP_CALL(390011, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -859,7 +859,7 @@ void overlord_at_b13 ()
 	// void()    overlord_at_b13 =[    $s_wtab13,    overlord_at_b14 ] { ai_charge(12);};
 	QCPP_STATE(38.0f, G->overlord_at_b14);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390006, 1, qct::ai_charge);
+	QCPP_CALL(390015, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -870,7 +870,7 @@ void overlord_at_b14 ()
 	// void()    overlord_at_b14 =[    $s_wtab14,    overlord_run01 ] { ai_charge(12);};
 	QCPP_STATE(39.0f, G->overlord_run01);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390010, 1, qct::ai_charge);
+	QCPP_CALL(390019, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -881,7 +881,7 @@ void overlord_at_c01 ()
 	// void()    overlord_at_c01 =[    $s_wtac01,    overlord_at_c02 ] { ai_charge(12);};
 	QCPP_STATE(40.0f, G->overlord_at_c02);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390014, 1, qct::ai_charge);
+	QCPP_CALL(390023, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -892,7 +892,7 @@ void overlord_at_c02 ()
 	// void()    overlord_at_c02 =[    $s_wtac02,    overlord_at_c03 ] { ai_charge(12);};
 	QCPP_STATE(41.0f, G->overlord_at_c03);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390018, 1, qct::ai_charge);
+	QCPP_CALL(390027, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -903,7 +903,7 @@ void overlord_at_c03 ()
 	// void()    overlord_at_c03 =[    $s_wtac03,    overlord_at_c04 ] { ai_charge(12);};
 	QCPP_STATE(42.0f, G->overlord_at_c04);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390022, 1, qct::ai_charge);
+	QCPP_CALL(390031, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -914,7 +914,7 @@ void overlord_at_c04 ()
 	// void()    overlord_at_c04 =[    $s_wtac04,    overlord_at_c05 ] { ai_charge(12);};
 	QCPP_STATE(43.0f, G->overlord_at_c05);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390026, 1, qct::ai_charge);
+	QCPP_CALL(390035, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -925,7 +925,7 @@ void overlord_at_c05 ()
 	// void()    overlord_at_c05 =[    $s_wtac05,    overlord_at_c06 ] { ai_charge(12);};
 	QCPP_STATE(44.0f, G->overlord_at_c06);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390030, 1, qct::ai_charge);
+	QCPP_CALL(390039, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -935,7 +935,7 @@ void overlord_at_c06 ()
 	QCPP_ENTERF(8078, 2);
 	// void()  overlord_at_c06 =[  $s_wtac06,  overlord_at_c07 ] {overlord_smash();};
 	QCPP_STATE(45.0f, G->overlord_at_c07);
-	QCPP_CALL(390033, 0, qct::overlord_smash);
+	QCPP_CALL(390042, 0, qct::overlord_smash);
 	QCPP_LEAVE(); return;
 }
 
@@ -946,7 +946,7 @@ void overlord_at_c07 ()
 	// void()    overlord_at_c07 =[    $s_wtac07,    overlord_at_c08 ] { ai_charge(12);};
 	QCPP_STATE(46.0f, G->overlord_at_c08);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390037, 1, qct::ai_charge);
+	QCPP_CALL(390046, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -957,7 +957,7 @@ void overlord_at_c08 ()
 	// void()    overlord_at_c08 =[    $s_wtac08,    overlord_at_c09 ] { ai_charge(12);};
 	QCPP_STATE(47.0f, G->overlord_at_c09);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390041, 1, qct::ai_charge);
+	QCPP_CALL(390050, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -968,7 +968,7 @@ void overlord_at_c09 ()
 	// void()    overlord_at_c09 =[    $s_wtac09,    overlord_at_c10 ] { ai_charge(12);};
 	QCPP_STATE(48.0f, G->overlord_at_c10);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390045, 1, qct::ai_charge);
+	QCPP_CALL(390054, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -979,7 +979,7 @@ void overlord_at_c10 ()
 	// void()    overlord_at_c10 =[    $s_wtac10,    overlord_at_c11 ] { ai_charge(12);};
 	QCPP_STATE(49.0f, G->overlord_at_c11);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390049, 1, qct::ai_charge);
+	QCPP_CALL(390058, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -989,7 +989,7 @@ void overlord_at_c11 ()
 	QCPP_ENTERF(8083, 2);
 	// void()  overlord_at_c11 =[  $s_wtac11,  overlord_at_c12 ] {overlord_smash();};
 	QCPP_STATE(50.0f, G->overlord_at_c12);
-	QCPP_CALL(390052, 0, qct::overlord_smash);
+	QCPP_CALL(390061, 0, qct::overlord_smash);
 	QCPP_LEAVE(); return;
 }
 
@@ -1000,7 +1000,7 @@ void overlord_at_c12 ()
 	// void()    overlord_at_c12 =[    $s_wtac12,    overlord_at_c13 ] { ai_charge(12);};
 	QCPP_STATE(51.0f, G->overlord_at_c13);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390056, 1, qct::ai_charge);
+	QCPP_CALL(390065, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1011,7 +1011,7 @@ void overlord_at_c13 ()
 	// void()    overlord_at_c13 =[    $s_wtac13,    overlord_at_c14 ] { ai_charge(12);};
 	QCPP_STATE(52.0f, G->overlord_at_c14);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390060, 1, qct::ai_charge);
+	QCPP_CALL(390069, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1022,7 +1022,7 @@ void overlord_at_c14 ()
 	// void()    overlord_at_c14 =[    $s_wtac14,    overlord_run01 ] { ai_charge(12);};
 	QCPP_STATE(53.0f, G->overlord_run01);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390064, 1, qct::ai_charge);
+	QCPP_CALL(390073, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1061,7 +1061,7 @@ void overlord_smash ()
 	t0 = QI(qbi::random() * 10.0f);
 	smashDmg = 20.0f + QF(t0);
 	// sound(self, CHAN_WEAPON, "s_wrath/smash.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(62646, "s_wrath/smash.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(62653, "s_wrath/smash.wav"), 1.0f, G->TRUE_);
 	// T_Damage(self.enemy, self, self, smashDmg);
 	qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, smashDmg);
 	// delta = normalize(self.enemy.origin - self.origin + self.enemy.view_ofs);
@@ -1110,7 +1110,7 @@ void overlord_msl_a01 ()
 	// void() overlord_msl_a01 =[ $s_wtba01, overlord_msl_a02 ] { ai_charge(12);};
 	QCPP_STATE(54.0f, G->overlord_msl_a02);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390135, 1, qct::ai_charge);
+	QCPP_CALL(390144, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1121,7 +1121,7 @@ void overlord_msl_a02 ()
 	// void() overlord_msl_a02 =[ $s_wtba02, overlord_msl_a03 ] { ai_charge(12);};
 	QCPP_STATE(55.0f, G->overlord_msl_a03);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390139, 1, qct::ai_charge);
+	QCPP_CALL(390148, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1132,7 +1132,7 @@ void overlord_msl_a03 ()
 	// void() overlord_msl_a03 =[ $s_wtba03, overlord_msl_a04 ] { ai_charge(12);};
 	QCPP_STATE(56.0f, G->overlord_msl_a04);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390143, 1, qct::ai_charge);
+	QCPP_CALL(390152, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1143,7 +1143,7 @@ void overlord_msl_a04 ()
 	// void() overlord_msl_a04 =[ $s_wtba04, overlord_msl_a05 ] { ai_charge(12);};
 	QCPP_STATE(57.0f, G->overlord_msl_a05);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390147, 1, qct::ai_charge);
+	QCPP_CALL(390156, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1154,7 +1154,7 @@ void overlord_msl_a05 ()
 	// void() overlord_msl_a05 =[ $s_wtba05, overlord_msl_a06 ] { ai_charge(12);};
 	QCPP_STATE(58.0f, G->overlord_msl_a06);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390151, 1, qct::ai_charge);
+	QCPP_CALL(390160, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1165,7 +1165,7 @@ void overlord_msl_a06 ()
 	// void() overlord_msl_a06 =[ $s_wtba06, overlord_msl_a07 ] {WrathMissile(4);};
 	QCPP_STATE(59.0f, G->overlord_msl_a07);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(390155, 1, qct::WrathMissile);
+	QCPP_CALL(390164, 1, qct::WrathMissile);
 	QCPP_LEAVE(); return;
 }
 
@@ -1176,7 +1176,7 @@ void overlord_msl_a07 ()
 	// void() overlord_msl_a07 =[ $s_wtba07, overlord_msl_a08 ] { ai_charge(12);};
 	QCPP_STATE(60.0f, G->overlord_msl_a08);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390159, 1, qct::ai_charge);
+	QCPP_CALL(390168, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1187,7 +1187,7 @@ void overlord_msl_a08 ()
 	// void() overlord_msl_a08 =[ $s_wtba08, overlord_msl_a09 ] { ai_charge(12);};
 	QCPP_STATE(61.0f, G->overlord_msl_a09);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390163, 1, qct::ai_charge);
+	QCPP_CALL(390172, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1198,7 +1198,7 @@ void overlord_msl_a09 ()
 	// void() overlord_msl_a09 =[ $s_wtba09, overlord_msl_a10 ] { ai_charge(12);};
 	QCPP_STATE(62.0f, G->overlord_msl_a10);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390167, 1, qct::ai_charge);
+	QCPP_CALL(390176, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1209,7 +1209,7 @@ void overlord_msl_a10 ()
 	// void() overlord_msl_a10 =[ $s_wtba10, overlord_msl_a11 ] { ai_charge(12);};
 	QCPP_STATE(63.0f, G->overlord_msl_a11);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390171, 1, qct::ai_charge);
+	QCPP_CALL(390180, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1220,7 +1220,7 @@ void overlord_msl_a11 ()
 	// void() overlord_msl_a11 =[ $s_wtba11, overlord_msl_a12 ] { ai_charge(12);};
 	QCPP_STATE(64.0f, G->overlord_msl_a12);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(390175, 1, qct::ai_charge);
+	QCPP_CALL(390184, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1230,7 +1230,7 @@ void overlord_msl_a12 ()
 	QCPP_ENTERF(8100, 2);
 	// void() overlord_msl_a12 =[ $s_wtba12, overlord_run01 ] {overlord_teleport();};
 	QCPP_STATE(65.0f, G->overlord_run01);
-	QCPP_CALL(390178, 0, qct::overlord_teleport);
+	QCPP_CALL(390187, 0, qct::overlord_teleport);
 	QCPP_LEAVE(); return;
 }
 
@@ -1271,7 +1271,7 @@ void overlord_pn_a03 ()
 	QCPP_ENTERF(8104, 2);
 	// void()  overlord_pn_a03 =[  $s_wtpa03,  overlord_pn_a04 ] {overlord_teleport();};
 	QCPP_STATE(68.0f, G->overlord_pn_a04);
-	QCPP_CALL(390189, 0, qct::overlord_teleport);
+	QCPP_CALL(390198, 0, qct::overlord_teleport);
 	QCPP_LEAVE(); return;
 }
 
@@ -1335,7 +1335,7 @@ void overlord_pn_b03 ()
 	QCPP_ENTERF(8111, 2);
 	// void()  overlord_pn_b03 =[  $s_wtpb03,  overlord_pn_b04 ] {overlord_teleport();};
 	QCPP_STATE(82.0f, G->overlord_pn_b04);
-	QCPP_CALL(390204, 0, qct::overlord_teleport);
+	QCPP_CALL(390213, 0, qct::overlord_teleport);
 	QCPP_LEAVE(); return;
 }
 
@@ -1407,9 +1407,9 @@ void overlord_pain (int, float)
 		qc::overlord_pn_b01();
 		// self.pain_finished = time + 2;
 	}
-	QSETF(G->self, fld::pain_finished, 390229, G->time + 2.0f);
+	QSETF(G->self, fld::pain_finished, 390238, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62647, "wrath/wpain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62654, "wrath/wpain.wav"), 1.0f, G->TRUE_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1434,7 +1434,7 @@ void ol_toss (int gibName)
 	// myGib = StartGib (gibName);
 	myGib = qc::StartGib(gibName);
 	// myGib.velocity = flingVelocity;
-	QSETV3(myGib, fld::velocity, 390256, flingVelocity);
+	QSETV3(myGib, fld::velocity, 390265, flingVelocity);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1445,7 +1445,7 @@ void overlord_die01 ()
 	QCPP_ENTERF(8118, 5);
 	// void()    overlord_die01 =[ $s_wtdt01, overlord_die02 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(91.0f, G->overlord_die02);
-	QSETF(G->self, fld::nextthink, 390261, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390270, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1456,8 +1456,8 @@ void overlord_die02 ()
 	// void()    overlord_die02 =[ $s_wtdt02, overlord_die03 ]
 	QCPP_STATE(92.0f, G->overlord_die03);
 	// { self.flags = self.flags | FL_FLY; self.nextthink = time +0.05;};
-	QSETF(G->self, fld::flags, 390267, (float)((int)E(G->self)->flags | (int)G->TRUE_));
-	QSETF(G->self, fld::nextthink, 390270, G->time + 0.0500000007f);
+	QSETF(G->self, fld::flags, 390276, (float)((int)E(G->self)->flags | (int)G->TRUE_));
+	QSETF(G->self, fld::nextthink, 390279, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1467,7 +1467,7 @@ void overlord_die03 ()
 	QCPP_ENTERF(8120, 5);
 	// void()    overlord_die03 =[ $s_wtdt03, overlord_die04 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(93.0f, G->overlord_die04);
-	QSETF(G->self, fld::nextthink, 390275, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390284, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1477,7 +1477,7 @@ void overlord_die04 ()
 	QCPP_ENTERF(8121, 5);
 	// void()    overlord_die04 =[ $s_wtdt04, overlord_die05 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(94.0f, G->overlord_die05);
-	QSETF(G->self, fld::nextthink, 390280, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390289, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1487,7 +1487,7 @@ void overlord_die05 ()
 	QCPP_ENTERF(8122, 5);
 	// void()    overlord_die05 =[ $s_wtdt05, overlord_die06 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(95.0f, G->overlord_die06);
-	QSETF(G->self, fld::nextthink, 390285, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390294, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1497,7 +1497,7 @@ void overlord_die06 ()
 	QCPP_ENTERF(8123, 5);
 	// void()    overlord_die06 =[ $s_wtdt06, overlord_die07 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(96.0f, G->overlord_die07);
-	QSETF(G->self, fld::nextthink, 390290, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390299, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1507,7 +1507,7 @@ void overlord_die07 ()
 	QCPP_ENTERF(8124, 5);
 	// void()    overlord_die07 =[ $s_wtdt07, overlord_die08 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(97.0f, G->overlord_die08);
-	QSETF(G->self, fld::nextthink, 390295, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390304, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1517,7 +1517,7 @@ void overlord_die08 ()
 	QCPP_ENTERF(8125, 5);
 	// void()    overlord_die08 =[ $s_wtdt08, overlord_die09 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(98.0f, G->overlord_die09);
-	QSETF(G->self, fld::nextthink, 390300, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390309, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1527,7 +1527,7 @@ void overlord_die09 ()
 	QCPP_ENTERF(8126, 5);
 	// void()    overlord_die09 =[ $s_wtdt09, overlord_die10 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(99.0f, G->overlord_die10);
-	QSETF(G->self, fld::nextthink, 390305, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390314, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1537,7 +1537,7 @@ void overlord_die10 ()
 	QCPP_ENTERF(8127, 5);
 	// void()    overlord_die10 =[ $s_wtdt09, overlord_die11 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(99.0f, G->overlord_die11);
-	QSETF(G->self, fld::nextthink, 390310, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390319, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1547,7 +1547,7 @@ void overlord_die11 ()
 	QCPP_ENTERF(8128, 5);
 	// void()    overlord_die11 =[ $s_wtdt10, overlord_die12 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(100.0f, G->overlord_die12);
-	QSETF(G->self, fld::nextthink, 390315, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390324, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1557,7 +1557,7 @@ void overlord_die12 ()
 	QCPP_ENTERF(8129, 5);
 	// void()    overlord_die12 =[ $s_wtdt11, overlord_die13 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(101.0f, G->overlord_die13);
-	QSETF(G->self, fld::nextthink, 390320, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390329, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1567,7 +1567,7 @@ void overlord_die13 ()
 	QCPP_ENTERF(8130, 5);
 	// void()    overlord_die13 =[ $s_wtdt12, overlord_die14 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(102.0f, G->overlord_die14);
-	QSETF(G->self, fld::nextthink, 390325, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390334, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1577,7 +1577,7 @@ void overlord_die14 ()
 	QCPP_ENTERF(8131, 5);
 	// void()    overlord_die14 =[ $s_wtdt13, overlord_die15 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(103.0f, G->overlord_die15);
-	QSETF(G->self, fld::nextthink, 390330, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390339, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1587,7 +1587,7 @@ void overlord_die15 ()
 	QCPP_ENTERF(8132, 5);
 	// void()    overlord_die15 =[ $s_wtdt14, overlord_die16 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(104.0f, G->overlord_die16);
-	QSETF(G->self, fld::nextthink, 390335, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390344, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1597,7 +1597,7 @@ void overlord_die16 ()
 	QCPP_ENTERF(8133, 5);
 	// void()    overlord_die16 =[ $s_wtdt15, overlord_die17 ] {self.nextthink = time +0.05;};
 	QCPP_STATE(105.0f, G->overlord_die17);
-	QSETF(G->self, fld::nextthink, 390340, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 390349, G->time + 0.0500000007f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1608,7 +1608,7 @@ void overlord_die17 ()
 	// void()    overlord_die17 =[ $s_wtdt16, overlord_die18 ]
 	QCPP_STATE(106.0f, G->overlord_die18);
 	// self.model = "";
-	QSETI(G->self, fld::model, 390344, QSTR(53418, ""));
+	QSETI(G->self, fld::model, 390353, QSTR(53425, ""));
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
@@ -1620,17 +1620,17 @@ void overlord_die17 ()
 	// WriteByte(MSG_BROADCAST, 4);
 	qc::WriteByte(G->cVR_OffHand, 4.0f);
 	// ol_toss("progs/s_wrtgb2.mdl");
-	qc::ol_toss(QSTR(62648, "progs/s_wrtgb2.mdl"));
+	qc::ol_toss(QSTR(62655, "progs/s_wrtgb2.mdl"));
 	// ol_toss("progs/s_wrtgb3.mdl");
-	qc::ol_toss(QSTR(62649, "progs/s_wrtgb3.mdl"));
+	qc::ol_toss(QSTR(62656, "progs/s_wrtgb3.mdl"));
 	// ol_toss("progs/wrthgib1.mdl");
-	qc::ol_toss(QSTR(62650, "progs/wrthgib1.mdl"));
+	qc::ol_toss(QSTR(62657, "progs/wrthgib1.mdl"));
 	// ol_toss("progs/wrthgib2.mdl");
-	qc::ol_toss(QSTR(62651, "progs/wrthgib2.mdl"));
+	qc::ol_toss(QSTR(62658, "progs/wrthgib2.mdl"));
 	// ol_toss("progs/wrthgib3.mdl");
-	qc::ol_toss(QSTR(62652, "progs/wrthgib3.mdl"));
+	qc::ol_toss(QSTR(62659, "progs/wrthgib3.mdl"));
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 390372, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 390381, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1660,17 +1660,17 @@ void overlord_die18 ()
 		QCPP_LOOP(2);
 		if (!(counter > 0.0f)) break;
 		// ol_toss("progs/gib1.mdl");
-		qc::ol_toss(QSTR(53695, "progs/gib1.mdl"));
+		qc::ol_toss(QSTR(53702, "progs/gib1.mdl"));
 		// ol_toss("progs/gib2.mdl");
-		qc::ol_toss(QSTR(53696, "progs/gib2.mdl"));
+		qc::ol_toss(QSTR(53703, "progs/gib2.mdl"));
 		// ol_toss("progs/gib3.mdl");
-		qc::ol_toss(QSTR(53697, "progs/gib3.mdl"));
+		qc::ol_toss(QSTR(53704, "progs/gib3.mdl"));
 		// counter = counter - 1;
 		counter = counter - 1.0f;
 	}
 	// }
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 390403, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 390412, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1700,11 +1700,11 @@ void overlord_die19 ()
 		QCPP_LOOP(2);
 		if (!(counter > 0.0f)) break;
 		// ol_toss("progs/gib1.mdl");
-		qc::ol_toss(QSTR(53695, "progs/gib1.mdl"));
+		qc::ol_toss(QSTR(53702, "progs/gib1.mdl"));
 		// ol_toss("progs/gib2.mdl");
-		qc::ol_toss(QSTR(53696, "progs/gib2.mdl"));
+		qc::ol_toss(QSTR(53703, "progs/gib2.mdl"));
 		// ol_toss("progs/gib3.mdl");
-		qc::ol_toss(QSTR(53697, "progs/gib3.mdl"));
+		qc::ol_toss(QSTR(53704, "progs/gib3.mdl"));
 		// counter = counter - 1;
 		counter = counter - 1.0f;
 	}
@@ -1726,17 +1726,17 @@ void monster_super_wrath ()
 	QCPP_ENTERF(8137, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/s_wrath.mdl", "progs/s_wrtgb1.mdl", "progs/s_wrtgb2.mdl", "progs/s_wrtgb3.mdl") && VR_Has4("progs/w_ball.mdl", "progs/wr
-	t0 = qc::VR_Has4(QSTR(56448, "progs/s_wrath.mdl"), QSTR(62653, "progs/s_wrtgb1.mdl"), QSTR(62648, "progs/s_wrtgb2.mdl"), QSTR(62649, "progs/s_wrtgb3.mdl"));
+	t0 = qc::VR_Has4(QSTR(56455, "progs/s_wrath.mdl"), QSTR(62660, "progs/s_wrtgb1.mdl"), QSTR(62655, "progs/s_wrtgb2.mdl"), QSTR(62656, "progs/s_wrtgb3.mdl"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62654, "progs/w_ball.mdl"), QSTR(62650, "progs/wrthgib1.mdl"), QSTR(62651, "progs/wrthgib2.mdl"), QSTR(62652, "progs/wrthgib3.mdl"));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(62661, "progs/w_ball.mdl"), QSTR(62657, "progs/wrthgib1.mdl"), QSTR(62658, "progs/wrthgib2.mdl"), QSTR(62659, "progs/wrthgib3.mdl"));
 	}
-	t0 = (t0 && F(OFS_RETURN)) && qc::VR_Has4(QSTR(62655, "sound/s_wrath/smash.wav"), QSTR(62656, "sound/wrath/watt.wav"), QSTR(62657, "sound/wrath/wdthc.wav"), QSTR(62658, "sound/wrath/wpain.wav"));
+	t0 = (t0 && F(OFS_RETURN)) && qc::VR_Has4(QSTR(62662, "sound/s_wrath/smash.wav"), QSTR(62663, "sound/wrath/watt.wav"), QSTR(62664, "sound/wrath/wdthc.wav"), QSTR(62665, "sound/wrath/wpain.wav"));
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62659, "sound/wrath/wsee.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, ""));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(62666, "sound/wrath/wsee.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -1750,59 +1750,59 @@ void monster_super_wrath ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/s_wrath.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56448, "progs/s_wrath.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(56455, "progs/s_wrath.mdl"));
 	// precache_model("progs/s_wrtgb1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62653, "progs/s_wrtgb1.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62660, "progs/s_wrtgb1.mdl"));
 	// precache_model("progs/s_wrtgb2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62648, "progs/s_wrtgb2.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62655, "progs/s_wrtgb2.mdl"));
 	// precache_model("progs/s_wrtgb3.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62649, "progs/s_wrtgb3.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62656, "progs/s_wrtgb3.mdl"));
 	// precache_model("progs/wrthgib1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62650, "progs/wrthgib1.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62657, "progs/wrthgib1.mdl"));
 	// precache_model("progs/wrthgib2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62651, "progs/wrthgib2.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62658, "progs/wrthgib2.mdl"));
 	// precache_model("progs/wrthgib3.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62652, "progs/wrthgib3.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62659, "progs/wrthgib3.mdl"));
 	// precache_model("progs/w_ball.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62654, "progs/w_ball.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62661, "progs/w_ball.mdl"));
 	// precache_sound("wrath/wsee.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53638, "wrath/wsee.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53645, "wrath/wsee.wav"));
 	// precache_sound("wrath/watt.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62660, "wrath/watt.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62667, "wrath/watt.wav"));
 	// precache_sound("wrath/wpain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62647, "wrath/wpain.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62654, "wrath/wpain.wav"));
 	// precache_sound("wrath/wdthc.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62661, "wrath/wdthc.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62668, "wrath/wdthc.wav"));
 	// precache_sound("s_wrath/smash.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62646, "s_wrath/smash.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62653, "s_wrath/smash.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 390501, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 390510, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 390503, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 390512, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/s_wrath.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56448, "progs/s_wrath.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(56455, "progs/s_wrath.mdl"));
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.health = 1000;
-	QSETF(G->self, fld::health, 390512, 1000.0f);
+	QSETF(G->self, fld::health, 390521, 1000.0f);
 	// self.pain_finished = 0;
-	QSETF(G->self, fld::pain_finished, 390514, 0.0f);
+	QSETF(G->self, fld::pain_finished, 390523, 0.0f);
 	// self.th_stand = overlord_stand1;
-	QSETI(G->self, fld::th_stand, 390516, G->overlord_stand1);
+	QSETI(G->self, fld::th_stand, 390525, G->overlord_stand1);
 	// self.th_walk = overlord_walk01;
-	QSETI(G->self, fld::th_walk, 390518, G->overlord_walk01);
+	QSETI(G->self, fld::th_walk, 390527, G->overlord_walk01);
 	// self.th_run = overlord_run01;
-	QSETI(G->self, fld::th_run, 390520, G->overlord_run01);
+	QSETI(G->self, fld::th_run, 390529, G->overlord_run01);
 	// self.th_missile = overlord_missile;
-	QSETI(G->self, fld::th_missile, 390522, G->overlord_missile);
+	QSETI(G->self, fld::th_missile, 390531, G->overlord_missile);
 	// self.th_melee = overlord_melee;
-	QSETI(G->self, fld::th_melee, 390524, G->overlord_melee);
+	QSETI(G->self, fld::th_melee, 390533, G->overlord_melee);
 	// self.th_pain = overlord_pain;
-	QSETI(G->self, fld::th_pain, 390526, G->overlord_pain);
+	QSETI(G->self, fld::th_pain, 390535, G->overlord_pain);
 	// self.th_die = overlord_die02;
-	QSETI(G->self, fld::th_die, 390528, G->overlord_die02);
+	QSETI(G->self, fld::th_die, 390537, G->overlord_die02);
 	// flymonster_start();
 	qc::flymonster_start();
 	// };
@@ -1819,13 +1819,13 @@ void info_overlord_destination ()
 {
 	QCPP_ENTERF(8138, 12);
 	// self.mangle = self.angles;
-	QSETV3(G->self, fld::mangle, 390533, E(G->self)->angles);
+	QSETV3(G->self, fld::mangle, 390542, E(G->self)->angles);
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 390535, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 390544, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.model = "";
-	QSETI(G->self, fld::model, 390537, QSTR(53418, ""));
+	QSETI(G->self, fld::model, 390546, QSTR(53425, ""));
 	// self.origin = self.origin + '0 0 27';
-	QSETV3(G->self, fld::origin, 390541, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 27.0f));
+	QSETV3(G->self, fld::origin, 390550, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 27.0f));
 	// };
 	QCPP_LEAVE(); return;
 }

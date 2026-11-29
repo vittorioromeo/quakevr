@@ -108,11 +108,11 @@ void DW_Tick ()
 		f = E(G->self)->dw_f0;
 	}
 	// self.frame = f;
-	QSETF(G->self, fld::frame, 827291, f);
+	QSETF(G->self, fld::frame, 827305, f);
 	// self.think = DW_Tick;
-	QSETI(G->self, fld::think, 827293, G->DW_Tick);
+	QSETI(G->self, fld::think, 827307, G->DW_Tick);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 827296, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 827310, G->time + 0.100000001f);
 	// float id = self.dw_seqid;
 	id = E(G->self)->dw_seqid;
 	// if(self.dw_ai == DW_AI_STAND)       { ai_stand(); }
@@ -155,21 +155,21 @@ void DW_Seq (float f0, float f1, float kind, float dist, int ev, int after)
 {
 	QCPP_ENTERF(24492, 20);
 	// self.dw_seqid = self.dw_seqid + 1;
-	QSETF(G->self, fld::dw_seqid, 827336, E(G->self)->dw_seqid + 1.0f);
+	QSETF(G->self, fld::dw_seqid, 827350, E(G->self)->dw_seqid + 1.0f);
 	// self.dw_f0 = f0;
-	QSETF(G->self, fld::dw_f0, 827338, f0);
+	QSETF(G->self, fld::dw_f0, 827352, f0);
 	// self.dw_f1 = f1;
-	QSETF(G->self, fld::dw_f1, 827340, f1);
+	QSETF(G->self, fld::dw_f1, 827354, f1);
 	// self.dw_ai = kind;
-	QSETF(G->self, fld::dw_ai, 827342, kind);
+	QSETF(G->self, fld::dw_ai, 827356, kind);
 	// self.dw_dist = dist;
-	QSETF(G->self, fld::dw_dist, 827344, dist);
+	QSETF(G->self, fld::dw_dist, 827358, dist);
 	// self.dw_ev = ev;
-	QSETI(G->self, fld::dw_ev, 827346, ev);
+	QSETI(G->self, fld::dw_ev, 827360, ev);
 	// self.dw_after = after;
-	QSETI(G->self, fld::dw_after, 827348, after);
+	QSETI(G->self, fld::dw_after, 827362, after);
 	// self.frame = f0 - 1;
-	QSETF(G->self, fld::frame, 827351, f0 - 1.0f);
+	QSETF(G->self, fld::frame, 827365, f0 - 1.0f);
 	// DW_Tick();
 	qc::DW_Tick();
 	// };
@@ -181,7 +181,7 @@ void DW_Lie ()
 {
 	QCPP_ENTERF(24493, 3);
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 827355, -1.0f);
+	QSETF(G->self, fld::nextthink, 827369, -1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -203,7 +203,7 @@ void DW_UseNamed (int t)
 	float keepDelay;
 	int keep, kill, ternary;
 	// if(t == "") { return; }
-	if (QCPP_SEQ(t, QSTR(53418, "")))
+	if (QCPP_SEQ(t, QSTR(53425, "")))
 	{
 		QCPP_LEAVE(); return;
 	}
@@ -214,13 +214,13 @@ void DW_UseNamed (int t)
 	// float keepDelay = self.delay;
 	keepDelay = E(G->self)->delay;
 	// self.target = t;
-	QSETI(G->self, fld::target, 827367, t);
+	QSETI(G->self, fld::target, 827381, t);
 	// self.killtarget = string_null;
-	QSETI(G->self, fld::killtarget, 827369, G->string_null);
+	QSETI(G->self, fld::killtarget, 827383, G->string_null);
 	// self.delay = 0;
-	QSETF(G->self, fld::delay, 827371, 0.0f);
+	QSETF(G->self, fld::delay, 827385, 0.0f);
 	// activator = self.enemy.classname == "player" ? self.enemy : activator;
-	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53476, "player")))
+	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player")))
 	{
 		ternary = E(G->self)->enemy;
 	}
@@ -232,11 +232,11 @@ void DW_UseNamed (int t)
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.target = keep;
-	QSETI(G->self, fld::target, 827382, keep);
+	QSETI(G->self, fld::target, 827396, keep);
 	// self.killtarget = kill;
-	QSETI(G->self, fld::killtarget, 827384, kill);
+	QSETI(G->self, fld::killtarget, 827398, kill);
 	// self.delay = keepDelay;
-	QSETF(G->self, fld::delay, 827386, keepDelay);
+	QSETF(G->self, fld::delay, 827400, keepDelay);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -265,7 +265,7 @@ void DW_Boom (glm::vec3 org)
 void DW_MissileTouch ()
 {
 	QCPP_ENTERF(24497, 3);
-	int t1 = I(87855); // (read before written on a path: the VM's slot)
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0, t2;
 	// if(other == self.owner || (other.owner == self.owner && other.classname == self.classname)) { return; }
 	t0 = QI(G->other == E(G->self)->owner);
@@ -309,7 +309,7 @@ void DW_MissileTouch ()
 		qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), E(G->self)->cnt, G->other);
 	}
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55479, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// DW_Boom(self.origin);
 	qc::DW_Boom(E(G->self)->origin);
 	// remove(self);
@@ -325,7 +325,7 @@ void DW_MissileBurst ()
 	// other = world;
 	G->other = G->world;
 	// DW_MissileTouch();
-	QCPP_CALL(827459, 0, qct::DW_MissileTouch);
+	QCPP_CALL(827473, 0, qct::DW_MissileTouch);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -338,15 +338,15 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splas
 	// entity m = spawn();
 	m = QBUILTINI(qb::spawn);
 	// m.owner = self;
-	QSETI(m, fld::owner, 827463, G->self);
+	QSETI(m, fld::owner, 827477, G->self);
 	// m.enemy = self.enemy;
-	QSETI(m, fld::enemy, 827466, E(G->self)->enemy);
+	QSETI(m, fld::enemy, 827480, E(G->self)->enemy);
 	// m.classname = "dw_missile";
-	QSETI(m, fld::classname, 827468, QSTR(76137, "dw_missile"));
+	QSETI(m, fld::classname, 827482, QSTR(76144, "dw_missile"));
 	// m.movetype = MOVETYPE_FLYMISSILE;
-	QSETF(m, fld::movetype, 827470, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	QSETF(m, fld::movetype, 827484, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// m.solid = SOLID_BBOX;
-	QSETF(m, fld::solid, 827472, G->VR_ATT_DAGGER_);
+	QSETF(m, fld::solid, 827486, G->VR_ATT_DAGGER_);
 	// setmodel(m, mdl);
 	QBUILTIN(qb::setmodel, m, mdl);
 	// setsize(m, '0 0 0', '0 0 0');
@@ -354,22 +354,22 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splas
 	// setorigin(m, org);
 	QBUILTIN(qb::setorigin, m, org);
 	// m.velocity = vel;
-	QSETV3(m, fld::velocity, 827484, vel);
+	QSETV3(m, fld::velocity, 827498, vel);
 	// m.angles = vectoangles(vel);
 	QBUILTIN(qb::vectoangles, vel);
-	QSETV3(m, fld::angles, 827488, QV(OFS_RETURN));
+	QSETV3(m, fld::angles, 827502, QV(OFS_RETURN));
 	// m.dmg = direct;
-	QSETF(m, fld::dmg, 827490, direct);
+	QSETF(m, fld::dmg, 827504, direct);
 	// m.cnt = splash;
-	QSETF(m, fld::cnt, 827492, splash);
+	QSETF(m, fld::cnt, 827506, splash);
 	// m.touch = DW_MissileTouch;
-	QSETI(m, fld::touch, 827494, G->DW_MissileTouch);
+	QSETI(m, fld::touch, 827508, G->DW_MissileTouch);
 	// m.think = DW_MissileBurst;
-	QSETI(m, fld::think, 827496, G->DW_MissileBurst);
+	QSETI(m, fld::think, 827510, G->DW_MissileBurst);
 	// m.nextthink = time + life;
-	QSETF(m, fld::nextthink, 827499, G->time + life);
+	QSETF(m, fld::nextthink, 827513, G->time + life);
 	// m.attack_finished = time + life;
-	QSETF(m, fld::attack_finished, 827502, G->time + life);
+	QSETF(m, fld::attack_finished, 827516, G->time + life);
 	// VR_AI_Tag(m);
 	qc::VR_AI_Tag(m);
 	// return m;
@@ -392,9 +392,9 @@ void DW_MissileHome ()
 		QCPP_LEAVE(); return;
 	}
 	// self.think = DW_MissileHome;
-	QSETI(G->self, fld::think, 827512, G->DW_MissileHome);
+	QSETI(G->self, fld::think, 827526, G->DW_MissileHome);
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 827515);
+	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 827529);
 	QCPP_STOREP(t1, QI(G->time + 0.100000001f));
 	// if(time > self.pain_finished || !self.enemy || self.enemy.health <= 0) { return; }
 	t0 = G->time > E(G->self)->pain_finished;
@@ -421,10 +421,10 @@ void DW_MissileHome ()
 	// self.velocity = normalize(have + want * turn) * self.lip;
 	QSETV(OFS_RETURN, qbi::normalize(have + (want * turn)));
 	v0 = QV(OFS_RETURN) * E(G->self)->lip;
-	QSETV3(G->self, fld::velocity, 827549, v0);
+	QSETV3(G->self, fld::velocity, 827563, v0);
 	// self.angles = vectoangles(self.velocity);
 	QBUILTIN(qb::vectoangles, E(G->self)->velocity);
-	QSETV3(G->self, fld::angles, 827553, QV(OFS_RETURN));
+	QSETV3(G->self, fld::angles, 827567, QV(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -486,7 +486,7 @@ float DW_BruteCheckAttack ()
 	if (G->enemy_range == G->cVR_OffHand && qc::CanDamage(QI(QF(E(G->self)->enemy)), G->self))
 	{
 		// self.attack_state = AS_MELEE;
-		QSETF(G->self, fld::attack_state, 827610, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::attack_state, 827624, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -507,7 +507,7 @@ float DW_BruteCheckAttack ()
 		return QRET(0.0f);
 	}
 	// self.attack_state = AS_MISSILE;
-	QSETF(G->self, fld::attack_state, 827628, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::attack_state, 827642, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -526,7 +526,7 @@ float DW_ConstructCheckAttack ()
 	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.attack_state = AS_STRAIGHT;
-		QSETF(G->self, fld::attack_state, 827639, G->TRUE_);
+		QSETF(G->self, fld::attack_state, 827653, G->TRUE_);
 		// return FALSE;
 		return QRET(0.0f);
 	}
@@ -537,7 +537,7 @@ float DW_ConstructCheckAttack ()
 		return QRET(0.0f);
 	}
 	// self.attack_state = AS_MISSILE;
-	QSETF(G->self, fld::attack_state, 827648, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::attack_state, 827662, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -585,11 +585,11 @@ void DW_MonsterRow ()
 	if (m == G->VR_ATT_DAGGER_)
 	{
 		// cvarh_vr_knockdown_chance_shambler, 211, 199, 233, 221);
-		F(54552) = 233.0f;
-		F(54555) = 221.0f;
+		F(54559) = 233.0f;
+		F(54562) = 221.0f;
 		QCALL(qc::VR_AD_MonKd, 34.0f, 5.0f, 61.0f, 10.0f, G->cvarh_vr_corpse_health_shambler, G->cvarh_vr_knockdown_chance_shambler, 211.0f, 199.0f);
 		// self.ad_headmdl = "progs/e2/h_brute.mdl";
-		QSETI(G->self, fld::ad_headmdl, 827688, QSTR(76141, "progs/e2/h_brute.mdl"));
+		QSETI(G->self, fld::ad_headmdl, 827702, QSTR(76148, "progs/e2/h_brute.mdl"));
 		// };
 		QCPP_LEAVE(); return;
 	}

@@ -56,7 +56,7 @@ namespace qc
 void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, int cu_ignore, float cu_traceflags)
 {
 	QCPP_ENTERF(22046, 8);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_traces, cu_nomonsters, cu_t_allsolid, cu_t_startsolid, cu_t_inopen, cu_t_inwater, cu_lastfrac, t0;
 	int cu_ig, cu_lastent;
 	glm::vec3 cu_src, cu_lastend;
@@ -87,31 +87,31 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, int cu_ignore, float c
 	if (G->cu_trace_debug != 0.0f)
 	{
 		// dprint("tracing from ");
-		QBUILTIN(qb::dprint, QSTR(75767, "tracing from "));
+		QBUILTIN(qb::dprint, QSTR(75774, "tracing from "));
 		// cu_dprint_vector(cu_src);
 		qc::cu_dprint_vector(cu_src);
 		// dprint( " to ");
-		QBUILTIN(qb::dprint, QSTR(75768, " to "));
+		QBUILTIN(qb::dprint, QSTR(75775, " to "));
 		// cu_dprint_vector(cu_end);
 		qc::cu_dprint_vector(cu_end);
 		// dprint("\n");
-		QBUILTIN(qb::dprint, QSTR(53503, "\n"));
+		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 	}
 	// if (cu_trace_debug)
-s791665:
+s791679:
 	QCPP_LOOP(2);
 	if (G->cu_trace_debug != 0.0f)
 	{
 		// dprint("  trace ");
-		QBUILTIN(qb::dprint, QSTR(75769, "  trace "));
+		QBUILTIN(qb::dprint, QSTR(75776, "  trace "));
 		// cu_dprint_vector(cu_src);
 		qc::cu_dprint_vector(cu_src);
 		// dprint( " to ");
-		QBUILTIN(qb::dprint, QSTR(75768, " to "));
+		QBUILTIN(qb::dprint, QSTR(75775, " to "));
 		// cu_dprint_vector(cu_end);
 		qc::cu_dprint_vector(cu_end);
 		// dprint("\n");
-		QBUILTIN(qb::dprint, QSTR(53503, "\n"));
+		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 	}
 	// traceline (cu_src, cu_end, cu_nomonsters, cu_ig);
 	QBUILTIN(qb::traceline, cu_src, cu_end, cu_nomonsters, cu_ig);
@@ -173,7 +173,7 @@ s791665:
 			// if (cu_trace_debug) cu_dprint3("    hit ", trace_ent.classname, ", trying again\n");
 			if (G->cu_trace_debug != 0.0f)
 			{
-				qc::cu_dprint3(QSTR(75770, "    hit "), QI(QF(E(G->trace_ent)->classname)), QSTR(75771, ", trying again\n"));
+				qc::cu_dprint3(QSTR(75777, "    hit "), QI(QF(E(G->trace_ent)->classname)), QSTR(75778, ", trying again\n"));
 			}
 			// else cu_ig = world;
 		}
@@ -188,7 +188,7 @@ s791665:
 	{
 		if (G->cu_trace_debug != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(75772, "  trace started solid!\n"));
+			QBUILTIN(qb::dprint, QSTR(75779, "  trace started solid!\n"));
 		}
 		// trace_endpos = cu_lastend;
 		G->trace_endpos = cu_lastend;
@@ -198,12 +198,12 @@ s791665:
 	}
 	cu_traces = cu_traces + 1.0f;
 	// } while (cu_ig != world); // true if we hit a wall or hit nothing
-	if (cu_ig != G->world) goto s791665;
+	if (cu_ig != G->world) goto s791679;
 	// if (cu_trace_debug) cu_dprint3("trace complete after ", ftos(cu_traces), " traces \n");
 	if (G->cu_trace_debug != 0.0f)
 	{
 		QBUILTIN(qb::ftos, cu_traces);
-		qc::cu_dprint3(QSTR(75773, "trace complete after "), QI(F(OFS_RETURN)), QSTR(75774, " traces \n"));
+		qc::cu_dprint3(QSTR(75780, "trace complete after "), QI(F(OFS_RETURN)), QSTR(75781, " traces \n"));
 	}
 	// float cu_lastfrac = vlen(cu_start - trace_endpos) / vlen(cu_start - cu_end);
 	t0 = qbi::vlen(cu_start - G->trace_endpos);
@@ -239,25 +239,25 @@ s791665:
 		if (G->trace_ent)
 		{
 			// cu_dprint3("  entity: ", trace_ent.classname, "\n");
-			qc::cu_dprint3(QSTR(75775, "  entity: "), QI(QF(E(G->trace_ent)->classname)), QSTR(53503, "\n"));
+			qc::cu_dprint3(QSTR(75782, "  entity: "), QI(QF(E(G->trace_ent)->classname)), QSTR(53510, "\n"));
 		}
 		// cu_dprint3("  end: ", vtos(trace_endpos), "\n");
 		QBUILTIN(qb::vtos, G->trace_endpos);
-		qc::cu_dprint3(QSTR(75776, "  end: "), QI(F(OFS_RETURN)), QSTR(53503, "\n"));
+		qc::cu_dprint3(QSTR(75783, "  end: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// cu_dprint3("  fraction: ", ftos(trace_fraction*100), "%\n");
 		QBUILTIN(qb::ftos, G->trace_fraction * 100.0f);
-		qc::cu_dprint3(QSTR(75777, "  fraction: "), QI(F(OFS_RETURN)), QSTR(75778, "%\n"));
+		qc::cu_dprint3(QSTR(75784, "  fraction: "), QI(F(OFS_RETURN)), QSTR(75785, "%\n"));
 		// cu_dprint3("  startsolid: ", ftos(trace_startsolid), "\n");
 		QBUILTIN(qb::ftos, G->trace_startsolid);
-		qc::cu_dprint3(QSTR(75779, "  startsolid: "), QI(F(OFS_RETURN)), QSTR(53503, "\n"));
+		qc::cu_dprint3(QSTR(75786, "  startsolid: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// cu_dprint3("  allsolid: ", ftos(trace_allsolid), "\n");
 		QBUILTIN(qb::ftos, G->trace_allsolid);
-		qc::cu_dprint3(QSTR(75780, "  allsolid: "), QI(F(OFS_RETURN)), QSTR(53503, "\n"));
+		qc::cu_dprint3(QSTR(75787, "  allsolid: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// cu_dprint3("  inopen: ", ftos(trace_inopen), "\n");
 		QBUILTIN(qb::ftos, G->trace_inopen);
-		qc::cu_dprint3(QSTR(75781, "  inopen: "), QI(F(OFS_RETURN)), QSTR(53503, "\n"));
+		qc::cu_dprint3(QSTR(75788, "  inopen: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// dprint("----------\n");
-		QBUILTIN(qb::dprint, QSTR(75782, "----------\n"));
+		QBUILTIN(qb::dprint, QSTR(75789, "----------\n"));
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -270,13 +270,13 @@ void cu_projectile_passthru_think ()
 	glm::vec3 v0, v1;
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 	F(OFS_RETURN) = qc::cu_not(E(G->self)->flags, G->FL_ONGROUND_);
-	QSETF(G->self, fld::flags, 791823, F(OFS_RETURN));
+	QSETF(G->self, fld::flags, 791837, F(OFS_RETURN));
 	// self.velocity = self.cu_oldvelocity;
-	QSETV3(G->self, fld::velocity, 791826, E(G->self)->cu_oldvelocity);
+	QSETV3(G->self, fld::velocity, 791840, E(G->self)->cu_oldvelocity);
 	// self.think = self.cu_think1;
-	QSETI(G->self, fld::think, 791829, E(G->self)->cu_think1);
+	QSETI(G->self, fld::think, 791843, E(G->self)->cu_think1);
 	// self.nextthink = self.cu_pain_finished;
-	QSETF(G->self, fld::nextthink, 791832, E(G->self)->cu_pain_finished);
+	QSETF(G->self, fld::nextthink, 791846, E(G->self)->cu_pain_finished);
 	// setorigin(self, self.origin + normalize(self.velocity) * 0.1);
 	v0 = E(G->self)->origin;
 	v1 = qbi::normalize(E(G->self)->velocity) * 0.100000001f;
@@ -301,25 +301,25 @@ void cu_projectile_toss_think ()
 	if (qveq(E(G->self)->velocity, G->VEC_ORIGIN_))
 	{
 		// self.think = self.cu_th_die;
-		QSETI(G->self, fld::think, 791853, E(G->self)->cu_th_die);
+		QSETI(G->self, fld::think, 791867, E(G->self)->cu_th_die);
 		// self.nextthink = self.cu_lifetime_finished;
-		QSETF(G->self, fld::nextthink, 791856, E(G->self)->cu_lifetime_finished);
+		QSETF(G->self, fld::nextthink, 791870, E(G->self)->cu_lifetime_finished);
 		// self.cu_th_die = cu_SUB_Null;
-		QSETI(G->self, fld::cu_th_die, 791858, G->cu_SUB_Null);
+		QSETI(G->self, fld::cu_th_die, 791872, G->cu_SUB_Null);
 		// self.cu_lifetime_finished = 0;
-		QSETF(G->self, fld::cu_lifetime_finished, 791860, 0.0f);
+		QSETF(G->self, fld::cu_lifetime_finished, 791874, 0.0f);
 		// self.solid = cu_SOLID_NOT;
-		QSETF(G->self, fld::solid, 791862, 0.0f);
+		QSETF(G->self, fld::solid, 791876, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 	F(OFS_RETURN) = qc::cu_not(E(G->self)->flags, G->FL_ONGROUND_);
-	QSETF(G->self, fld::flags, 791868, F(OFS_RETURN));
+	QSETF(G->self, fld::flags, 791882, F(OFS_RETURN));
 	// self.cu_oldvelocity = self.velocity;
-	QSETV3(G->self, fld::cu_oldvelocity, 791871, E(G->self)->velocity);
+	QSETV3(G->self, fld::cu_oldvelocity, 791885, E(G->self)->velocity);
 	// self.nextthink = time + 0.05; // 10hz is probably enough, but 20hz is surely twice as good
-	QSETF(G->self, fld::nextthink, 791874, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 791888, G->time + 0.0500000007f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -328,10 +328,10 @@ void cu_projectile_toss_think ()
 float cu_projectile_valid_passthru ()
 {
 	QCPP_ENTERF(22049, 3);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.cu_type == "gib")
-	if (QCPP_SEQ(E(G->self)->cu_type, QSTR(54294, "gib")))
+	if (QCPP_SEQ(E(G->self)->cu_type, QSTR(54301, "gib")))
 	{
 		// if (other.movetype == cu_MOVETYPE_PUSH || other.solid == cu_SOLID_BSP)
 		t0 = QI(E(G->other)->movetype == G->AID_PLASMA_);
@@ -382,15 +382,15 @@ void cu_projectile_passthru ()
 {
 	QCPP_ENTERF(22050, 13);
 	// self.owner = other;
-	QSETI(G->self, fld::owner, 791911, G->other);
+	QSETI(G->self, fld::owner, 791925, G->other);
 	// self.cu_think1 = self.think;
-	QSETI(G->self, fld::cu_think1, 791914, E(G->self)->think);
+	QSETI(G->self, fld::cu_think1, 791928, E(G->self)->think);
 	// self.cu_pain_finished = self.nextthink;
-	QSETF(G->self, fld::cu_pain_finished, 791917, E(G->self)->nextthink);
+	QSETF(G->self, fld::cu_pain_finished, 791931, E(G->self)->nextthink);
 	// self.think = cu_projectile_passthru_think;
-	QSETI(G->self, fld::think, 791919, G->cu_projectile_passthru_think);
+	QSETI(G->self, fld::think, 791933, G->cu_projectile_passthru_think);
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 791921, G->time);
+	QSETF(G->self, fld::nextthink, 791935, G->time);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -411,7 +411,7 @@ float cu_CheckProjectilePassthru ()
 		return QRET(0.0f);
 	}
 	// if (other.classname == "func_void")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(75701, "func_void")))
+	if (QCPP_SEQ(E(G->other)->classname, QSTR(75708, "func_void")))
 	{
 		// cu_SUB_RemoveSoon();
 		qc::cu_SUB_RemoveSoon();
@@ -436,7 +436,7 @@ void cu_projectile_touch_null ()
 {
 	QCPP_ENTERF(22052, 1);
 	// void() cu_projectile_touch_null = { cu_CheckProjectilePassthru(); }
-	QCPP_CALL(791941, 0, qct::cu_CheckProjectilePassthru);
+	QCPP_CALL(791955, 0, qct::cu_CheckProjectilePassthru);
 	QCPP_LEAVE(); return;
 }
 
@@ -471,34 +471,34 @@ int cu_launch_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, int cu_cname)
 	// cu_prj = spawn();
 	cu_prj = QBUILTINI(qb::spawn);
 	// cu_prj.owner = cu_prj.cu_trueowner = self;
-	QSETI(cu_prj, fld::cu_trueowner, 791963, G->self);
-	QSETI(cu_prj, fld::owner, 791965, G->self);
+	QSETI(cu_prj, fld::cu_trueowner, 791977, G->self);
+	QSETI(cu_prj, fld::owner, 791979, G->self);
 	// cu_prj.movetype = cu_MOVETYPE_FLYMISSILE;
-	QSETF(cu_prj, fld::movetype, 791967, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	QSETF(cu_prj, fld::movetype, 791981, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// cu_prj.solid = cu_SOLID_BBOX;
-	QSETF(cu_prj, fld::solid, 791969, G->VR_ATT_DAGGER_);
+	QSETF(cu_prj, fld::solid, 791983, G->VR_ATT_DAGGER_);
 	// cu_prj.angles = vectoangles(cu_vel);
 	QBUILTIN(qb::vectoangles, cu_vel);
-	QSETV3(cu_prj, fld::angles, 791973, QV(OFS_RETURN));
+	QSETV3(cu_prj, fld::angles, 791987, QV(OFS_RETURN));
 	// cu_prj.cu_type = "spike";
-	QSETI(cu_prj, fld::cu_type, 791975, QSTR(55211, "spike"));
+	QSETI(cu_prj, fld::cu_type, 791989, QSTR(55218, "spike"));
 	// cu_prj.touch = cu_projectile_touch_null;
-	QSETI(cu_prj, fld::touch, 791977, G->cu_projectile_touch_null);
+	QSETI(cu_prj, fld::touch, 791991, G->cu_projectile_touch_null);
 	// cu_prj.cu_th_die = cu_SUB_Remove;
-	QSETI(cu_prj, fld::cu_th_die, 791979, G->cu_SUB_Remove);
+	QSETI(cu_prj, fld::cu_th_die, 791993, G->cu_SUB_Remove);
 	// cu_prj.think = cu_SUB_Remove;
-	QSETI(cu_prj, fld::think, 791981, G->cu_SUB_Remove);
+	QSETI(cu_prj, fld::think, 791995, G->cu_SUB_Remove);
 	// cu_prj.nextthink = time + 6;
-	QSETF(cu_prj, fld::nextthink, 791984, G->time + 6.0f);
+	QSETF(cu_prj, fld::nextthink, 791998, G->time + 6.0f);
 	// setsize (cu_prj, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, cu_prj, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin (cu_prj, cu_org);
 	QBUILTIN(qb::setorigin, cu_prj, cu_org);
 	// cu_prj.velocity = cu_prj.cu_oldvelocity = cu_vel;
-	QSETV3(cu_prj, fld::cu_oldvelocity, 791993, cu_vel);
-	QSETV3(cu_prj, fld::velocity, 791995, cu_vel);
+	QSETV3(cu_prj, fld::cu_oldvelocity, 792007, cu_vel);
+	QSETV3(cu_prj, fld::velocity, 792009, cu_vel);
 	// cu_prj.classname = cu_cname;
-	QSETI(cu_prj, fld::classname, 791997, cu_cname);
+	QSETI(cu_prj, fld::classname, 792011, cu_cname);
 	// return cu_prj;
 	return QRET(cu_prj);
 }
@@ -511,19 +511,19 @@ int cu_toss_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, int cu_cname)
 	// cu_g = cu_launch_projectile(cu_org, cu_vel, cu_cname);
 	cu_g = qc::cu_launch_projectile(cu_org, cu_vel, cu_cname);
 	// cu_g.movetype = cu_MOVETYPE_BOUNCE;
-	QSETF(cu_g, fld::movetype, 792005, G->MOVETYPE_BOUNCE_);
+	QSETF(cu_g, fld::movetype, 792019, G->MOVETYPE_BOUNCE_);
 	// cu_g.cu_type = "grenade";
-	QSETI(cu_g, fld::cu_type, 792007, QSTR(53552, "grenade"));
+	QSETI(cu_g, fld::cu_type, 792021, QSTR(53559, "grenade"));
 	// cu_g.think = cu_projectile_toss_think;
-	QSETI(cu_g, fld::think, 792009, G->cu_projectile_toss_think);
+	QSETI(cu_g, fld::think, 792023, G->cu_projectile_toss_think);
 	// cu_g.nextthink = time;
-	QSETF(cu_g, fld::nextthink, 792011, G->time);
+	QSETF(cu_g, fld::nextthink, 792025, G->time);
 	// cu_g.touch = cu_projectile_touch_null;
-	QSETI(cu_g, fld::touch, 792013, G->cu_projectile_touch_null);
+	QSETI(cu_g, fld::touch, 792027, G->cu_projectile_touch_null);
 	// cu_g.cu_th_die = cu_SUB_Remove;
-	QSETI(cu_g, fld::cu_th_die, 792015, G->cu_SUB_Remove);
+	QSETI(cu_g, fld::cu_th_die, 792029, G->cu_SUB_Remove);
 	// cu_g.cu_lifetime_finished = time + 6;
-	QSETF(cu_g, fld::cu_lifetime_finished, 792018, G->time + 6.0f);
+	QSETF(cu_g, fld::cu_lifetime_finished, 792032, G->time + 6.0f);
 	// return cu_g;
 	return QRET(cu_g);
 }
@@ -534,13 +534,13 @@ int cu_launch_nail (glm::vec3 cu_org, glm::vec3 cu_vel)
 	QCPP_ENTERF(22056, 4);
 	int cu_spike;
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "spike");
-	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTR(55211, "spike"));
+	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTR(55218, "spike"));
 	// cu_spike.touch = cu_spike_touch;
-	QSETI(cu_spike, fld::touch, 792026, G->cu_spike_touch);
+	QSETI(cu_spike, fld::touch, 792040, G->cu_spike_touch);
 	// cu_SUB_ChangeModel (cu_spike, "progs/spike.mdl");
-	qc::cu_SUB_ChangeModel(cu_spike, QSTR(57010, "progs/spike.mdl"));
+	qc::cu_SUB_ChangeModel(cu_spike, QSTR(57017, "progs/spike.mdl"));
 	// cu_spike.dmg = 9;
-	QSETF(cu_spike, fld::dmg, 792031, 9.0f);
+	QSETF(cu_spike, fld::dmg, 792045, 9.0f);
 	// return cu_spike;
 	return QRET(cu_spike);
 }
@@ -551,17 +551,17 @@ int cu_launch_laser (glm::vec3 cu_org, glm::vec3 cu_vel)
 	QCPP_ENTERF(22057, 4);
 	int cu_spike;
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "laser");
-	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTR(55213, "laser"));
+	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTR(55220, "laser"));
 	// cu_spike.touch = cu_spike_touch;
-	QSETI(cu_spike, fld::touch, 792039, G->cu_spike_touch);
+	QSETI(cu_spike, fld::touch, 792053, G->cu_spike_touch);
 	// cu_spike.effects = cu_EF_DIMLIGHT;
-	QSETF(cu_spike, fld::effects, 792041, G->FL_CLIENT_);
+	QSETF(cu_spike, fld::effects, 792055, G->FL_CLIENT_);
 	// cu_spike.movetype = cu_MOVETYPE_FLY; // enforcer lasers aren't FLYMISSILE in id106
-	QSETF(cu_spike, fld::movetype, 792043, G->AID_LAVA_NAILS_);
+	QSETF(cu_spike, fld::movetype, 792057, G->AID_LAVA_NAILS_);
 	// cu_SUB_ChangeModel (cu_spike, "progs/laser.mdl");
-	qc::cu_SUB_ChangeModel(cu_spike, QSTR(55580, "progs/laser.mdl"));
+	qc::cu_SUB_ChangeModel(cu_spike, QSTR(55587, "progs/laser.mdl"));
 	// cu_spike.dmg = 12;
-	QSETF(cu_spike, fld::dmg, 792048, 12.0f);
+	QSETF(cu_spike, fld::dmg, 792062, 12.0f);
 	// return cu_spike;
 	return QRET(cu_spike);
 }
@@ -572,15 +572,15 @@ int cu_launch_rocket (glm::vec3 cu_org, glm::vec3 cu_vel)
 	QCPP_ENTERF(22058, 4);
 	int cu_missile;
 	// cu_missile = cu_launch_projectile(cu_org, cu_vel, "rocket"); // FLYMISSILE
-	cu_missile = qc::cu_launch_projectile(cu_org, cu_vel, QSTR(53551, "rocket"));
+	cu_missile = qc::cu_launch_projectile(cu_org, cu_vel, QSTR(53558, "rocket"));
 	// cu_missile.dmg = 100;
-	QSETF(cu_missile, fld::dmg, 792056, 100.0f);
+	QSETF(cu_missile, fld::dmg, 792070, 100.0f);
 	// cu_missile.touch = cu_T_MissileTouch;
-	QSETI(cu_missile, fld::touch, 792058, G->cu_T_MissileTouch);
+	QSETI(cu_missile, fld::touch, 792072, G->cu_T_MissileTouch);
 	// cu_missile.cu_type = "missile";
-	QSETI(cu_missile, fld::cu_type, 792060, QSTR(55208, "missile"));
+	QSETI(cu_missile, fld::cu_type, 792074, QSTR(55215, "missile"));
 	// cu_SUB_ChangeModel (cu_missile, "progs/missile.mdl");
-	qc::cu_SUB_ChangeModel(cu_missile, QSTR(56732, "progs/missile.mdl"));
+	qc::cu_SUB_ChangeModel(cu_missile, QSTR(56739, "progs/missile.mdl"));
 	// return cu_missile;
 	return QRET(cu_missile);
 }
@@ -593,11 +593,11 @@ int cu_launch_lavamissile (glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_missile = cu_launch_rocket(cu_org, cu_vel); // FLYMISSILE
 	cu_missile = qc::cu_launch_rocket(cu_org, cu_vel);
 	// cu_missile.classname = "lavaball";
-	QSETI(cu_missile, fld::classname, 792070, QSTR(56726, "lavaball"));
+	QSETI(cu_missile, fld::classname, 792084, QSTR(56733, "lavaball"));
 	// cu_missile.avelocity = '200 200 200';
-	QSETV3(cu_missile, fld::avelocity, 792072, glm::vec3(200.0f, 200.0f, 200.0f));
+	QSETV3(cu_missile, fld::avelocity, 792086, glm::vec3(200.0f, 200.0f, 200.0f));
 	// cu_SUB_ChangeModel (cu_missile, "progs/lavaball.mdl");
-	qc::cu_SUB_ChangeModel(cu_missile, QSTR(56714, "progs/lavaball.mdl"));
+	qc::cu_SUB_ChangeModel(cu_missile, QSTR(56721, "progs/lavaball.mdl"));
 	// return cu_missile;
 	return QRET(cu_missile);
 }
@@ -608,13 +608,13 @@ int cu_launch_grenade (glm::vec3 cu_org, glm::vec3 cu_vel)
 	QCPP_ENTERF(22060, 4);
 	int cu_grenade;
 	// cu_grenade = cu_toss_projectile(cu_org, cu_vel, "grenade");
-	cu_grenade = qc::cu_toss_projectile(cu_org, cu_vel, QSTR(53552, "grenade"));
+	cu_grenade = qc::cu_toss_projectile(cu_org, cu_vel, QSTR(53559, "grenade"));
 	// cu_grenade.cu_lifetime_finished = time + 2.5;
-	QSETF(cu_grenade, fld::cu_lifetime_finished, 792084, G->time + 2.5f);
+	QSETF(cu_grenade, fld::cu_lifetime_finished, 792098, G->time + 2.5f);
 	// cu_grenade.avelocity = '300 300 300';
-	QSETV3(cu_grenade, fld::avelocity, 792086, glm::vec3(300.0f, 300.0f, 300.0f));
+	QSETV3(cu_grenade, fld::avelocity, 792100, glm::vec3(300.0f, 300.0f, 300.0f));
 	// cu_SUB_ChangeModel (cu_grenade, "progs/grenade.mdl");
-	qc::cu_SUB_ChangeModel(cu_grenade, QSTR(54207, "progs/grenade.mdl"));
+	qc::cu_SUB_ChangeModel(cu_grenade, QSTR(54214, "progs/grenade.mdl"));
 	// return cu_grenade;
 	return QRET(cu_grenade);
 }
@@ -629,7 +629,7 @@ void cu_GrenadeHandlePhysics ()
 	if (E(G->self)->count == G->cu_framecount)
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 792095, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 792109, glm::vec3(0.0f, 0.0f, 0.0f));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -696,17 +696,17 @@ void cu_GrenadeForceBounceThink ()
 		QCPP_LEAVE(); return;
 	}
 	// self.think = self.cu_think1;
-	QSETI(G->self, fld::think, 792144, E(G->self)->cu_think1);
+	QSETI(G->self, fld::think, 792158, E(G->self)->cu_think1);
 	// self.nextthink = self.pausetime;
-	QSETF(G->self, fld::nextthink, 792147, E(G->self)->pausetime);
+	QSETF(G->self, fld::nextthink, 792161, E(G->self)->pausetime);
 	// self.velocity = self.pos1;
-	QSETV3(G->self, fld::velocity, 792150, E(G->self)->pos1);
+	QSETV3(G->self, fld::velocity, 792164, E(G->self)->pos1);
 	// self.avelocity = '300 300 300';
-	QSETV3(G->self, fld::avelocity, 792152, glm::vec3(300.0f, 300.0f, 300.0f));
+	QSETV3(G->self, fld::avelocity, 792166, glm::vec3(300.0f, 300.0f, 300.0f));
 	// self.flags = self.flags & (-1 - cu_FL_ONGROUND);
-	QSETF(G->self, fld::flags, 792156, (float)((int)E(G->self)->flags & (int)-513.0f));
+	QSETF(G->self, fld::flags, 792170, (float)((int)E(G->self)->flags & (int)-513.0f));
 	// self.count = cu_framecount;
-	QSETF(G->self, fld::count, 792158, G->cu_framecount);
+	QSETF(G->self, fld::count, 792172, G->cu_framecount);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -717,17 +717,17 @@ void cu_GrenadeForceBounce (glm::vec3 cu_normal)
 	QCPP_ENTERF(22063, 5);
 	// self.velocity = cu_reflect(-self.velocity, cu_normal, 2-cu_GRENADE_BACKOFF);
 	QSETV(OFS_RETURN, qc::cu_reflect(glm::vec3(0.0f, 0.0f, 0.0f) - E(G->self)->velocity, cu_normal, 0.5f));
-	QSETV3(G->self, fld::velocity, 792166, QV(OFS_RETURN));
+	QSETV3(G->self, fld::velocity, 792180, QV(OFS_RETURN));
 	// self.pos1 = self.velocity;
-	QSETV3(G->self, fld::pos1, 792169, E(G->self)->velocity);
+	QSETV3(G->self, fld::pos1, 792183, E(G->self)->velocity);
 	// self.cu_think1 = self.think;
-	QSETI(G->self, fld::cu_think1, 792172, E(G->self)->think);
+	QSETI(G->self, fld::cu_think1, 792186, E(G->self)->think);
 	// self.pausetime = self.nextthink;
-	QSETF(G->self, fld::pausetime, 792175, E(G->self)->nextthink);
+	QSETF(G->self, fld::pausetime, 792189, E(G->self)->nextthink);
 	// self.think = cu_GrenadeForceBounceThink;
-	QSETI(G->self, fld::think, 792177, G->cu_GrenadeForceBounceThink);
+	QSETI(G->self, fld::think, 792191, G->cu_GrenadeForceBounceThink);
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 792179, G->time);
+	QSETF(G->self, fld::nextthink, 792193, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }

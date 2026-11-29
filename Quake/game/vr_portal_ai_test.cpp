@@ -54,8 +54,8 @@ namespace qc
 void VR_AI_TestFrame ()
 {
 	QCPP_ENTERF(575, 2);
-	float t1 = F(77506); // (read before written on a path: the VM's slot)
-	float ask, nearest, distance, ternary, ternary_77488, pvs, physical, found, projectiles, pending, t0;
+	float t1 = F(77523); // (read before written on a path: the VM's slot)
+	float ask, nearest, distance, ternary, ternary_77505, pvs, physical, found, projectiles, pending, t0;
 	int player, m, e, blocker, block, trigger, destination;
 	glm::vec3 point, v0, v1;
 	// float ask = cvar_hget(cvarh_vr_portals_ai_test);
@@ -66,7 +66,7 @@ void VR_AI_TestFrame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_portals_ai_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(52790, "vr_portals_ai_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(52797, "vr_portals_ai_test"), QSTR(53525, "0"));
 	// entity player = self;
 	player = G->self;
 	// if(ask == 1)
@@ -110,7 +110,7 @@ void VR_AI_TestFrame ()
 		// if(vr_ai_test_monster == world) { bprint("portalaitest: no monster\n"); return; }
 		if (G->vr_ai_test_monster == G->world)
 		{
-			QBUILTIN(qb::bprint, QSTR(53522, "portalaitest: no monster\n"));
+			QBUILTIN(qb::bprint, QSTR(53529, "portalaitest: no monster\n"));
 			QCPP_LEAVE(); return;
 		}
 		// vr_ai_test_origin = vr_ai_test_monster.origin;
@@ -126,13 +126,13 @@ void VR_AI_TestFrame ()
 		}
 		G->vr_ai_test_yaw = ternary;
 		// bprint(sprintf("portalaitest: monster=%s origin=%v eye=%v eligible_weapon=%g\n", vr_ai_test_monster.classname, vr_ai_test_monster.origin, vr_ai_test_monster.vie
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53523, "portalaitest: monster=%s origin=%v eye=%v eligible_weapon=%g..."), QF(E(G->vr_ai_test_monster)->classname), E(G->vr_ai_test_monster)->origin, E(G->vr_ai_test_monster)->view_ofs, float(E(G->vr_ai_test_monster)->th_missile != G->SUB_Null)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53530, "portalaitest: monster=%s origin=%v eye=%v eligible_weapon=%g..."), QF(E(G->vr_ai_test_monster)->classname), E(G->vr_ai_test_monster)->origin, E(G->vr_ai_test_monster)->view_ofs, float(E(G->vr_ai_test_monster)->th_missile != G->SUB_Null)));
 		// player.health = 1000;
-		QSETF(player, fld::health, 86055, 1000.0f);
+		QSETF(player, fld::health, 86064, 1000.0f);
 		// precache_model("progs/w_spike.mdl");
-		QBUILTIN(qb::precache_model, QSTR(53524, "progs/w_spike.mdl"));
+		QBUILTIN(qb::precache_model, QSTR(53531, "progs/w_spike.mdl"));
 		// precache_sound("wizard/wattack.wav");
-		QBUILTIN(qb::precache_sound, QSTR(53525, "wizard/wattack.wav"));
+		QBUILTIN(qb::precache_sound, QSTR(53532, "wizard/wattack.wav"));
 	}
 	// if(vr_ai_test_monster == world) { return; }
 	if (G->vr_ai_test_monster == G->world)
@@ -147,20 +147,20 @@ void VR_AI_TestFrame ()
 	if (t0 || t1)
 	{
 		// self.enemy = world; self.vr_ai_target = world; self.vr_ai_gate = 0;
-		QSETI(G->self, fld::enemy, 86071, G->world);
-		QSETI(G->self, fld::vr_ai_target, 86073, G->world);
-		QSETF(G->self, fld::vr_ai_gate, 86075, 0.0f);
+		QSETI(G->self, fld::enemy, 86080, G->world);
+		QSETI(G->self, fld::vr_ai_target, 86082, G->world);
+		QSETF(G->self, fld::vr_ai_gate, 86084, 0.0f);
 		// self.angles_y = ask == 16 ? anglemod(vr_ai_test_yaw + 180) : vr_ai_test_yaw;
 		if (ask == 16.0f)
 		{
 			t0 = QBUILTINF(qb::anglemod, G->vr_ai_test_yaw + 180.0f);
-			ternary_77488 = t0;
+			ternary_77505 = t0;
 		}
 		else
 		{
-			ternary_77488 = G->vr_ai_test_yaw;
+			ternary_77505 = G->vr_ai_test_yaw;
 		}
-		QSETF(G->self, fld::angles_y, 86085, ternary_77488);
+		QSETF(G->self, fld::angles_y, 86094, ternary_77505);
 		// sight_entity = world; sight_entity_time = -100;
 		G->sight_entity = G->world;
 		G->sight_entity_time = -100.0f;
@@ -177,10 +177,10 @@ void VR_AI_TestFrame ()
 		F(OFS_RETURN) = qc::range(player);
 		t1 = F(OFS_RETURN);
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(player));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53527, "portalaitest: found=%g enemy_player=%g physical=%g pvs=%g ga..."), found, t0, physical, pvs, E(G->self)->vr_ai_gate, t1, QV(OFS_RETURN)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53534, "portalaitest: found=%g enemy_player=%g physical=%g pvs=%g ga..."), found, t0, physical, pvs, E(G->self)->vr_ai_gate, t1, QV(OFS_RETURN)));
 		// self.think = SUB_Null; self.nextthink = -1;
-		QSETI(G->self, fld::think, 86121, G->SUB_Null);
-		QSETF(G->self, fld::nextthink, 86123, -1.0f);
+		QSETI(G->self, fld::think, 86130, G->SUB_Null);
+		QSETF(G->self, fld::nextthink, 86132, -1.0f);
 		// else if(ask == 2) { makevectors(self.angles); EnemyFireBullets(1, v_forward, '0 0 0'); }
 	}
 	else if (ask == 2.0f)
@@ -242,7 +242,7 @@ void VR_AI_TestFrame ()
 		}
 		// player.health, projectiles, pending, vlen(self.origin - vr_ai_test_origin), self.enemy == player, self.vr_ai_gate));
 		F(OFS_RETURN) = qbi::vlen(E(G->self)->origin - G->vr_ai_test_origin);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53528, "portalaitest: health=%g projectiles=%g pending=%g moved=%.2f..."), E(player)->health, projectiles, pending, F(OFS_RETURN), float(E(G->self)->enemy == player), E(G->self)->vr_ai_gate));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53535, "portalaitest: health=%g projectiles=%g pending=%g moved=%.2f..."), E(player)->health, projectiles, pending, F(OFS_RETURN), float(E(G->self)->enemy == player), E(G->self)->vr_ai_gate));
 		// else if(ask == 8 || ask == 9)
 	}
 	else
@@ -252,10 +252,10 @@ void VR_AI_TestFrame ()
 		{
 			// entity blocker = spawn(); blocker.classname = "portal_ai_blocker";
 			blocker = QBUILTINI(qb::spawn);
-			QSETI(blocker, fld::classname, 86198, QSTR(53529, "portal_ai_blocker"));
+			QSETI(blocker, fld::classname, 86207, QSTR(53536, "portal_ai_blocker"));
 			// blocker.solid = SOLID_BBOX; blocker.movetype = MOVETYPE_NONE;
-			QSETF(blocker, fld::solid, 86200, G->VR_ATT_DAGGER_);
-			QSETF(blocker, fld::movetype, 86202, 0.0f);
+			QSETF(blocker, fld::solid, 86209, G->VR_ATT_DAGGER_);
+			QSETF(blocker, fld::movetype, 86211, 0.0f);
 			// setsize(blocker, '-12 -12 -12', '12 12 12');
 			QBUILTIN(qb::setsize, blocker, glm::vec3(-12.0f, -12.0f, -12.0f), glm::vec3(12.0f, 12.0f, 12.0f));
 			// if(ask == 8)
@@ -279,7 +279,7 @@ void VR_AI_TestFrame ()
 			}
 			QBUILTIN(qb::setorigin, blocker, point);
 			// bprint(sprintf("portalaitest: blocker=%g at=%v\n", ask, point));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53536, "portalaitest: blocker=%g at=%v\n"), ask, point));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53543, "portalaitest: blocker=%g at=%v\n"), ask, point));
 			// else if(ask == 10)
 		}
 		else
@@ -287,14 +287,14 @@ void VR_AI_TestFrame ()
 			if (ask == 10.0f)
 			{
 				// for(entity block = find(world, classname, "portal_ai_blocker"); block != world;
-				block = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53529, "portal_ai_blocker"));
+				block = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53536, "portal_ai_blocker"));
 				for (;;)
 				{
 					QCPP_LOOP(2);
-					if (!(block != G->world)) goto s86338;
+					if (!(block != G->world)) goto s86347;
 					// block = find(world, classname, "portal_ai_blocker")) { remove(block); }
 					QBUILTIN(qb::remove, block);
-					block = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53529, "portal_ai_blocker"));
+					block = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53536, "portal_ai_blocker"));
 				}
 			}
 			// else if(ask == 11)
@@ -305,14 +305,14 @@ void VR_AI_TestFrame ()
 				// VR_AI_ShotReady(self.origin + '128 0 16')));
 				t0 = F(OFS_RETURN);
 				F(OFS_RETURN) = qc::VR_AI_ShotReady(E(G->self)->origin + glm::vec3(128.0f, 0.0f, 16.0f));
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53537, "portalaitest: muzzle_clear=%g edge_clear=%g\n"), t0, F(OFS_RETURN)));
+				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53544, "portalaitest: muzzle_clear=%g edge_clear=%g\n"), t0, F(OFS_RETURN)));
 				// else if(ask == 12)
 			}
 			else if (ask == 12.0f)
 			{
 				// self.think = self.th_run; self.nextthink = time + 0.1;
-				QSETI(G->self, fld::think, 86281, E(G->self)->th_run);
-				QSETF(G->self, fld::nextthink, 86284, G->time + 0.100000001f);
+				QSETI(G->self, fld::think, 86290, E(G->self)->th_run);
+				QSETF(G->self, fld::nextthink, 86293, G->time + 0.100000001f);
 				// else if(ask == 18)
 			}
 			else
@@ -320,11 +320,11 @@ void VR_AI_TestFrame ()
 				if (ask == 18.0f)
 				{
 					// for(entity trigger = find(world, classname, "trigger_teleport"); trigger != world;
-					trigger = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53544, "trigger_teleport"));
+					trigger = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53551, "trigger_teleport"));
 					for (;;)
 					{
 						QCPP_LOOP(2);
-						if (!(trigger != G->world)) goto s86338;
+						if (!(trigger != G->world)) goto s86347;
 						// if(trigger.absmin_x > 544 || trigger.absmax_x < 544 ||
 						t0 = E(trigger)->absmin.x > 544.0f;
 						if (!QI(t0))
@@ -351,26 +351,26 @@ void VR_AI_TestFrame ()
 							destination = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(trigger)->target));
 							// setorigin(destination, '400 400 28'); destination.mangle_y = 180;
 							QBUILTIN(qb::setorigin, destination, glm::vec3(400.0f, 400.0f, 28.0f));
-							QSETF(destination, fld::mangle_y, 86320, 180.0f);
+							QSETF(destination, fld::mangle_y, 86329, 180.0f);
 							// bprint("portalaitest: rotated destination\n"); break;
-							QBUILTIN(qb::bprint, QSTR(53550, "portalaitest: rotated destination\n"));
-							goto s86338;
+							QBUILTIN(qb::bprint, QSTR(53557, "portalaitest: rotated destination\n"));
+							goto s86347;
 							// }
 						}
-						trigger = QBUILTINI(qb::find, trigger, fld::classname, QSTR(53544, "trigger_teleport"));
+						trigger = QBUILTINI(qb::find, trigger, fld::classname, QSTR(53551, "trigger_teleport"));
 					}
 				}
 				// else if(ask == 13) { self.think = SUB_Null; self.nextthink = -1; }
 				if (ask == 13.0f)
 				{
-					QSETI(G->self, fld::think, 86334, G->SUB_Null);
-					QSETF(G->self, fld::nextthink, 86336, -1.0f);
+					QSETI(G->self, fld::think, 86343, G->SUB_Null);
+					QSETF(G->self, fld::nextthink, 86345, -1.0f);
 				}
 				// self = player;
 			}
 		}
 	}
-s86338:
+s86347:
 	G->self = player;
 	// };
 	QCPP_LEAVE(); return;

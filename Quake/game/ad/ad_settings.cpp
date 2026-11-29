@@ -77,16 +77,16 @@ void ad_display_version ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 451848, 0.0f);
+	QSETF(G->self, fld::impulse, 451857, 0.0f);
 	// sprint(self,"\b[INFO]\b Arcane Dimensions V");
-	qc::sprint(G->self, QSTR(67082, "...... Arcane Dimensions V"));
+	qc::sprint(G->self, QSTR(67089, "...... Arcane Dimensions V"));
 	// ad_lftos(self, ad_mod_version, 1, 2, ad_BUFFER_SPRINT);
 	qc::ad_lftos(G->self, G->ad_mod_version, 1.0f, 2.0f, G->VR_ATT_DAGGER_);
 	// if (ad_mod_patch > 0) {
 	if (G->ad_mod_patch > 0.0f)
 	{
 		// sprint(self, " Patch ");
-		qc::sprint(G->self, QSTR(67083, " Patch "));
+		qc::sprint(G->self, QSTR(67090, " Patch "));
 		// sprint(self, ftos(rint(ad_mod_patch)));
 		QBUILTIN(qb::ftos, qbi::rint(G->ad_mod_patch));
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
@@ -95,15 +95,15 @@ void ad_display_version ()
 	if (G->ad_mod_beta > 0.0f)
 	{
 		// sprint(self, " (Beta");
-		qc::sprint(G->self, QSTR(67084, " (Beta"));
+		qc::sprint(G->self, QSTR(67091, " (Beta"));
 		// sprint(self, ftos(rint(ad_mod_beta)));
 		QBUILTIN(qb::ftos, qbi::rint(G->ad_mod_beta));
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// sprint(self, ")");
-		qc::sprint(G->self, QSTR(66949, ")"));
+		qc::sprint(G->self, QSTR(66956, ")"));
 	}
 	// sprint(self, " \n");
-	qc::sprint(G->self, QSTR(67085, " \n"));
+	qc::sprint(G->self, QSTR(67092, " \n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -120,17 +120,17 @@ void ad_display_playinfo ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 451894, 0.0f);
+	QSETF(G->self, fld::impulse, 451903, 0.0f);
 	// sprint(self,"\b[INFO]\b Org ("); sprint(self,vtos(self.origin));
-	qc::sprint(G->self, QSTR(67086, "...... Org ("));
+	qc::sprint(G->self, QSTR(67093, "...... Org ("));
 	QBUILTIN(qb::vtos, E(G->self)->origin);
 	qc::sprint(G->self, QI(F(OFS_RETURN)));
 	// sprint(self,") Ang ("); sprint(self,vtos(self.v_angle));
-	qc::sprint(G->self, QSTR(67087, ") Ang ("));
+	qc::sprint(G->self, QSTR(67094, ") Ang ("));
 	QBUILTIN(qb::vtos, E(G->self)->v_angle);
 	qc::sprint(G->self, QI(F(OFS_RETURN)));
 	// sprint(self,")\n");
-	qc::sprint(G->self, QSTR(62824, ")\n"));
+	qc::sprint(G->self, QSTR(62831, ")\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -140,10 +140,10 @@ void ad_display_customkeys ()
 {
 	QCPP_ENTERF(9904, 1);
 	float ad_ckey_count, t0;
-	int ad_ckey_str1 = I(77095); // (read before written on a path: the VM's slot)
-	int ad_ckey_str2 = I(77096); // (read before written on a path: the VM's slot)
-	int ad_ckey_str3 = I(77097); // (read before written on a path: the VM's slot)
-	int ad_ckey_str4 = I(77098); // (read before written on a path: the VM's slot)
+	int ad_ckey_str1 = I(77112); // (read before written on a path: the VM's slot)
+	int ad_ckey_str2 = I(77113); // (read before written on a path: the VM's slot)
+	int ad_ckey_str3 = I(77114); // (read before written on a path: the VM's slot)
+	int ad_ckey_str4 = I(77115); // (read before written on a path: the VM's slot)
 	// if (ad_impulse_playeronly()) return;  // Player only
 	t0 = qc::ad_impulse_playeronly() != 0.0f;
 	if (QI(t0))
@@ -151,7 +151,7 @@ void ad_display_customkeys ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 451920, 0.0f);
+	QSETF(G->self, fld::impulse, 451929, 0.0f);
 	// if (self.ad_moditems & ad_IT_CKEYALL) {
 	if ((float)((int)E(G->self)->ad_moditems & (int)G->ad_IT_CKEYALL) != 0.0f)
 	{
@@ -231,19 +231,19 @@ void ad_display_customkeys ()
 		if (ad_ckey_count == 4.0f)
 		{
 			// ad_centerprint7 (self, "-[ \bArcane Key Inventory\b ]-\nYou have the following\n\n", ad_ckey_str1, "\n", ad_ckey_str2, "\n", ad_ckey_str3, ad_ckey_str4);
-			qc::ad_centerprint7(G->self, QSTR(67088, "-[ .................... ]-\nYou have the following\n\n"), ad_ckey_str1, QSTR(53503, "\n"), ad_ckey_str2, QSTR(53503, "\n"), ad_ckey_str3, ad_ckey_str4);
+			qc::ad_centerprint7(G->self, QSTR(67095, "-[ .................... ]-\nYou have the following\n\n"), ad_ckey_str1, QSTR(53510, "\n"), ad_ckey_str2, QSTR(53510, "\n"), ad_ckey_str3, ad_ckey_str4);
 			// else
-			goto s452000;
+			goto s452009;
 		}
 		// ad_centerprint7 (self, "-[ \bArcane Key Inventory\b ]-\nYou have the following\n\n", ad_ckey_str1, "\n", ad_ckey_str2, "\n", ad_ckey_str3, "\n");
-		qc::ad_centerprint7(G->self, QSTR(67088, "-[ .................... ]-\nYou have the following\n\n"), ad_ckey_str1, QSTR(53503, "\n"), ad_ckey_str2, QSTR(53503, "\n"), ad_ckey_str3, QSTR(53503, "\n"));
+		qc::ad_centerprint7(G->self, QSTR(67095, "-[ .................... ]-\nYou have the following\n\n"), ad_ckey_str1, QSTR(53510, "\n"), ad_ckey_str2, QSTR(53510, "\n"), ad_ckey_str3, QSTR(53510, "\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_centerprint(self, "-[ \bArcane Key Inventory\b ]-\n\nIs Empty!\n");
-	qc::ad_centerprint(G->self, QSTR(67089, "-[ .................... ]-\n\nIs Empty!\n"));
+	qc::ad_centerprint(G->self, QSTR(67096, "-[ .................... ]-\n\nIs Empty!\n"));
 	// };
-s452000:
+s452009:
 	QCPP_LEAVE(); return;
 }
 
@@ -262,22 +262,22 @@ void ad_CycleThroughHuds ()
 	if (E(G->self)->ad_ext_csqc == G->cVR_OffHand)
 	{
 		// sprint(self, "[IMPULSE] Custom HUDS not supported!\n");
-		qc::sprint(G->self, QSTR(67090, "[IMPULSE] Custom HUDS not supported!\n"));
+		qc::sprint(G->self, QSTR(67097, "[IMPULSE] Custom HUDS not supported!\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// if (cvar("cl_nocsqc") == 1 || cvar("scratch1") < 0) {
-	if (QBUILTINF(qb::cvar, QSTR(67091, "cl_nocsqc")) == 1.0f || QBUILTINF(qb::cvar, QSTR(51096, "scratch1")) < 0.0f)
+	if (QBUILTINF(qb::cvar, QSTR(67098, "cl_nocsqc")) == 1.0f || QBUILTINF(qb::cvar, QSTR(51103, "scratch1")) < 0.0f)
 	{
 		// sprint(self, "[IMPULSE] Custom HUDS are disabled!\n");
-		qc::sprint(G->self, QSTR(67092, "[IMPULSE] Custom HUDS are disabled!\n"));
+		qc::sprint(G->self, QSTR(67099, "[IMPULSE] Custom HUDS are disabled!\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 452025, 0.0f);
+	QSETF(G->self, fld::impulse, 452034, 0.0f);
 	// ad_hudact = cvar("scratch1");
-	ad_hudact = QBUILTINF(qb::cvar, QSTR(51096, "scratch1"));
+	ad_hudact = QBUILTINF(qb::cvar, QSTR(51103, "scratch1"));
 	// ad_hudact = ad_hudact + 1;
 	ad_hudact = ad_hudact + 1.0f;
 	// if (ad_hudact > 9) ad_hudact = 0;
@@ -287,72 +287,72 @@ void ad_CycleThroughHuds ()
 	}
 	// cvar_set("scratch1", ftos(ad_hudact));
 	QBUILTIN(qb::ftos, ad_hudact);
-	QBUILTIN(qb::cvar_set, QSTR(51096, "scratch1"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51103, "scratch1"), F(OFS_RETURN));
 	// if (ad_hudact == 1) ad_centerprint(self, "1 = Inventory Around middle\n");
 	if (ad_hudact == 1.0f)
 	{
-		qc::ad_centerprint(G->self, QSTR(67093, "1 = Inventory Around middle\n"));
+		qc::ad_centerprint(G->self, QSTR(67100, "1 = Inventory Around middle\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (ad_hudact == 2) ad_centerprint(self, "2 = Inventory on Screen Sides\n");
 	if (ad_hudact == 2.0f)
 	{
-		qc::ad_centerprint(G->self, QSTR(67094, "2 = Inventory on Screen Sides\n"));
+		qc::ad_centerprint(G->self, QSTR(67101, "2 = Inventory on Screen Sides\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (ad_hudact == 3) ad_centerprint(self, "3 = Blank\n");
 	if (ad_hudact == 3.0f)
 	{
-		qc::ad_centerprint(G->self, QSTR(67095, "3 = Blank\n"));
+		qc::ad_centerprint(G->self, QSTR(67102, "3 = Blank\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (ad_hudact == 4) ad_centerprint(self, "4 = Classic Doom Inspired!\n");
 	if (ad_hudact == 4.0f)
 	{
-		qc::ad_centerprint(G->self, QSTR(67096, "4 = Classic Doom Inspired!\n"));
+		qc::ad_centerprint(G->self, QSTR(67103, "4 = Classic Doom Inspired!\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (ad_hudact == 5) ad_centerprint(self, "5 = Quake Champions Inspired!\n");
 	if (ad_hudact == 5.0f)
 	{
-		qc::ad_centerprint(G->self, QSTR(67097, "5 = Quake Champions Inspired!\n"));
+		qc::ad_centerprint(G->self, QSTR(67104, "5 = Quake Champions Inspired!\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (ad_hudact == 6) ad_centerprint(self, "6 = Extra Wide Single Bar\n");
 	if (ad_hudact == 6.0f)
 	{
-		qc::ad_centerprint(G->self, QSTR(67098, "6 = Extra Wide Single Bar\n"));
+		qc::ad_centerprint(G->self, QSTR(67105, "6 = Extra Wide Single Bar\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (ad_hudact == 7) ad_centerprint(self, "7 = Clustered Around Crosshair\n");
 	if (ad_hudact == 7.0f)
 	{
-		qc::ad_centerprint(G->self, QSTR(67099, "7 = Clustered Around Crosshair\n"));
+		qc::ad_centerprint(G->self, QSTR(67106, "7 = Clustered Around Crosshair\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (ad_hudact == 8) ad_centerprint(self, "8 = Blank\n");
 	if (ad_hudact == 8.0f)
 	{
-		qc::ad_centerprint(G->self, QSTR(67100, "8 = Blank\n"));
+		qc::ad_centerprint(G->self, QSTR(67107, "8 = Blank\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (ad_hudact == 9) ad_centerprint(self, "9 = Blank\n");
 	if (ad_hudact == 9.0f)
 	{
-		qc::ad_centerprint(G->self, QSTR(67101, "9 = Blank\n"));
+		qc::ad_centerprint(G->self, QSTR(67108, "9 = Blank\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else ad_centerprint(self, "0 = Classic Quake HUD!\n");
-	qc::ad_centerprint(G->self, QSTR(67102, "0 = Classic Quake HUD!\n"));
+	qc::ad_centerprint(G->self, QSTR(67109, "0 = Classic Quake HUD!\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -365,11 +365,11 @@ float ad_impulse_playeronly ()
 	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_CLIENT_)))
 	{
 		// dprint("[Impulse ");
-		QBUILTIN(qb::dprint, QSTR(67103, "[Impulse "));
+		QBUILTIN(qb::dprint, QSTR(67110, "[Impulse "));
 		// dprint(ftos(self.impulse));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->self)->impulse));
 		// dprint("] only works for \bThe Player!\b\n");
-		QBUILTIN(qb::dprint, QSTR(67104, "] only works for ...........\n"));
+		QBUILTIN(qb::dprint, QSTR(67111, "] only works for ...........\n"));
 		// return ad_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -385,12 +385,12 @@ float ad_impulse_devonlymode ()
 	if (G->ad_developer == G->cVR_OffHand)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTR(67103, "[Impulse "));
+		qc::sprint(G->self, QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
 		QBUILTIN(qb::ftos, E(G->self)->impulse);
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// sprint(self, "] only works in \bDeveloper\b mode!\n");
-		qc::sprint(G->self, QSTR(67105, "] only works in ......... mode!\n"));
+		qc::sprint(G->self, QSTR(67112, "] only works in ......... mode!\n"));
 		// return ad_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -411,14 +411,14 @@ void ad_impulse_notvalid ()
 	if (E(G->self)->impulse > 0.0f)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTR(67103, "[Impulse "));
+		qc::sprint(G->self, QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
 		QBUILTIN(qb::ftos, E(G->self)->impulse);
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// sprint(self, "] does not work at the moment!\n");
-		qc::sprint(G->self, QSTR(67106, "] does not work at the moment!\n"));
+		qc::sprint(G->self, QSTR(67113, "] does not work at the moment!\n"));
 		// self.impulse = 0;
-		QSETF(G->self, fld::impulse, 452143, 0.0f);
+		QSETF(G->self, fld::impulse, 452152, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -432,12 +432,12 @@ float ad_impulse_activecameras ()
 	if (G->ad_intermission_running > 0.0f)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTR(67103, "[Impulse "));
+		qc::sprint(G->self, QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
 		QBUILTIN(qb::ftos, E(G->self)->impulse);
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// sprint(self, "] cannot work, \bIntermission\b active!\n");
-		qc::sprint(G->self, QSTR(67107, "] cannot work, ............ active!\n"));
+		qc::sprint(G->self, QSTR(67114, "] cannot work, ............ active!\n"));
 		// return ad_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -445,12 +445,12 @@ float ad_impulse_activecameras ()
 	if (G->ad_cinematic_running > 0.0f)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTR(67103, "[Impulse "));
+		qc::sprint(G->self, QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
 		QBUILTIN(qb::ftos, E(G->self)->impulse);
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// sprint(self, "] cannot work, \bCinematic\b active!\n");
-		qc::sprint(G->self, QSTR(67108, "] cannot work, ......... active!\n"));
+		qc::sprint(G->self, QSTR(67115, "] cannot work, ......... active!\n"));
 		// return ad_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -466,12 +466,12 @@ float ad_impulse_dmcoopmode ()
 	if ((G->deathmatch > 0.0f) || (G->coop > 0.0f))
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTR(67103, "[Impulse "));
+		qc::sprint(G->self, QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
 		QBUILTIN(qb::ftos, E(G->self)->impulse);
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// sprint(self, "] does not work in \bDM\b or \bCoop\b mode!\n");
-		qc::sprint(G->self, QSTR(67109, "] does not work in .. or .... mode!\n"));
+		qc::sprint(G->self, QSTR(67116, "] does not work in .. or .... mode!\n"));
 		// return ad_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -487,12 +487,12 @@ float ad_impulse_cooponlymode ()
 	if (G->coop == G->cVR_OffHand)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTR(67103, "[Impulse "));
+		qc::sprint(G->self, QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
 		QBUILTIN(qb::ftos, E(G->self)->impulse);
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// sprint(self, "] only works in \bCoop\b mode!\n");
-		qc::sprint(G->self, QSTR(67110, "] only works in .... mode!\n"));
+		qc::sprint(G->self, QSTR(67117, "] only works in .... mode!\n"));
 		// return ad_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -508,12 +508,12 @@ float ad_impulse_skill03only ()
 	if ((G->ad_skill < 0.0f) || (G->ad_skill > G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTR(67103, "[Impulse "));
+		qc::sprint(G->self, QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
 		QBUILTIN(qb::ftos, E(G->self)->impulse);
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// sprint(self, "] skill lvl out of range!\n");
-		qc::sprint(G->self, QSTR(67111, "] skill lvl out of range!\n"));
+		qc::sprint(G->self, QSTR(67118, "] skill lvl out of range!\n"));
 		// return ad_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -841,7 +841,7 @@ void ad_ImpulseCommands ()
 		qc::ad_QuadDamageCheat();
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 452551, 0.0f);
+	QSETF(G->self, fld::impulse, 452560, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -876,31 +876,31 @@ void ad_sycn_worldspawn ()
 	QCPP_ENTERF(9915, 2);
 	bool t0;
 	// if (cvar("saved1") > 0) ad_update_worldspawn(ad_SVR_SPRPARTON, ad_TRUE);
-	t0 = QBUILTINF(qb::cvar, QSTR(51092, "saved1")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51099, "saved1")) > 0.0f;
 	if (t0)
 	{
 		qc::ad_update_worldspawn(G->FL_ONGROUND_, G->TRUE_);
 	}
 	// if (cvar("saved2") > 0) ad_update_worldspawn(ad_SVR_FOOTSTEP, ad_TRUE);
-	t0 = QBUILTINF(qb::cvar, QSTR(51093, "saved2")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51100, "saved2")) > 0.0f;
 	if (t0)
 	{
 		qc::ad_update_worldspawn(G->QVR_VRBITS0_MAINHAND_SECONDARY_, G->TRUE_);
 	}
 	// if (cvar("saved3") > 0) ad_update_worldspawn(ad_SVR_SHOTGCASE, ad_TRUE);
-	t0 = QBUILTINF(qb::cvar, QSTR(51094, "saved3")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51101, "saved3")) > 0.0f;
 	if (t0)
 	{
 		qc::ad_update_worldspawn(G->QVR_VRBITS0_MAINHAND_BUSY_, G->TRUE_);
 	}
 	// if (cvar("saved4") > 0) ad_update_worldspawn(ad_SVR_SHOTGPROJ, ad_TRUE);
-	t0 = QBUILTINF(qb::cvar, QSTR(51095, "saved4")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51102, "saved4")) > 0.0f;
 	if (t0)
 	{
 		qc::ad_update_worldspawn(G->SPAWNFLAG_SF_AI_BBOX_CHECK_, G->TRUE_);
 	}
 	// if (cvar("scratch4") > 0) VR_AD_SetSkill(ad_SKILL_EVIL);
-	t0 = QBUILTINF(qb::cvar, QSTR(51099, "scratch4")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51106, "scratch4")) > 0.0f;
 	if (t0)
 	{
 		qc::VR_AD_SetSkill(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -932,7 +932,7 @@ void ad_sync_serverflags ()
 	if ((float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
 		// dprint("\b[SERVERFLAG]\b MAP LOAD reset/sync\n");
-		QBUILTIN(qb::dprint, QSTR(67112, "............ MAP LOAD reset/sync\n"));
+		QBUILTIN(qb::dprint, QSTR(67119, "............ MAP LOAD reset/sync\n"));
 		// ad_checkflag = (serverflags & ad_SVR_RUNEFLAG) + (ad_temp1flag & ad_SVR_WORLDFLAG) + (ad_configflag & ad_SVR_HIGHFLAG);
 		t0 = (float)((int)G->serverflags & (int)G->ad_SVR_RUNEFLAG) + (float)((int)G->ad_temp1flag & (int)G->ad_SVR_WORLDFLAG);
 		ad_checkflag = t0 + (float)((int)G->ad_configflag & (int)G->ad_SVR_HIGHFLAG);
@@ -975,12 +975,12 @@ void ad_update_configflag (float ad_regbitflag, float ad_regbitvalue)
 	if ((float)((int)ad_regbitflag & (int)G->ad_SVR_HIGHFLAG) != 0.0f)
 	{
 		// dprint("\b[TEMP1]\b Changing ("); dprint(ftos(ad_regbitflag));
-		QBUILTIN(qb::dprint, QSTR(67113, "....... Changing ("));
+		QBUILTIN(qb::dprint, QSTR(67120, "....... Changing ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_regbitflag));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// ad_temp1flag = cvar("temp1");
-		G->ad_temp1flag = QBUILTINF(qb::cvar, QSTR(51108, "temp1"));
+		G->ad_temp1flag = QBUILTINF(qb::cvar, QSTR(51115, "temp1"));
 		// if (ad_regbitvalue > 0) ad_temp1flag = ad_temp1flag | ad_regbitflag;
 		if (ad_regbitvalue > 0.0f)
 		{
@@ -993,7 +993,7 @@ void ad_update_configflag (float ad_regbitflag, float ad_regbitvalue)
 			// cvar_set("temp1", ftos(ad_temp1flag));
 		}
 		QBUILTIN(qb::ftos, G->ad_temp1flag);
-		QBUILTIN(qb::cvar_set, QSTR(51108, "temp1"), F(OFS_RETURN));
+		QBUILTIN(qb::cvar_set, QSTR(51115, "temp1"), F(OFS_RETURN));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1021,14 +1021,14 @@ void ad_showbits_configflag ()
 	QCPP_ENTERF(9920, 2);
 	float ad_loopcnt, ad_bitcnt;
 	// dprint("\n\b[CONFIG]\b Configflag (");
-	QBUILTIN(qb::dprint, QSTR(67114, "\n........ Configflag ("));
+	QBUILTIN(qb::dprint, QSTR(67121, "\n........ Configflag ("));
 	// dprint(ftos(ad_configflag)); dprint(")\n");
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_configflag));
-	QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	// dprint("--------------------------------------\n");
-	QBUILTIN(qb::dprint, QSTR(67115, "--------------------------------------\n"));
+	QBUILTIN(qb::dprint, QSTR(67122, "--------------------------------------\n"));
 	// dprint("\bBitflag V Description\b\n");
-	QBUILTIN(qb::dprint, QSTR(67116, ".....................\n"));
+	QBUILTIN(qb::dprint, QSTR(67123, ".....................\n"));
 	// ad_loopcnt = 0;
 	ad_loopcnt = 0.0f;
 	// while (ad_loopcnt < 23) {
@@ -1051,110 +1051,110 @@ void ad_showbits_configflag ()
 		// if (ad_configflag & ad_bitcnt) dprint(" 1 ");
 		if ((float)((int)G->ad_configflag & (int)ad_bitcnt) != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(67117, " 1 "));
+			QBUILTIN(qb::dprint, QSTR(67124, " 1 "));
 			// else dprint(" 0 ");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67118, " 0 "));
+			QBUILTIN(qb::dprint, QSTR(67125, " 0 "));
 			// if (ad_loopcnt == 0) dprint("Rune 1\n");
 		}
 		switch (qcpp_case(ad_loopcnt))
 		{
 		case 0:
-			QBUILTIN(qb::dprint, QSTR(67119, "Rune 1\n"));
+			QBUILTIN(qb::dprint, QSTR(67126, "Rune 1\n"));
 			// else if (ad_loopcnt == 1) dprint("Rune 2\n");
 			break;
 		case 1:
-			QBUILTIN(qb::dprint, QSTR(67120, "Rune 2\n"));
+			QBUILTIN(qb::dprint, QSTR(67127, "Rune 2\n"));
 			// else if (ad_loopcnt == 2) dprint("Rune 3\n");
 			break;
 		case 2:
-			QBUILTIN(qb::dprint, QSTR(67121, "Rune 3\n"));
+			QBUILTIN(qb::dprint, QSTR(67128, "Rune 3\n"));
 			// else if (ad_loopcnt == 3) dprint("Rune 4\n");
 			break;
 		case 3:
-			QBUILTIN(qb::dprint, QSTR(67122, "Rune 4\n"));
+			QBUILTIN(qb::dprint, QSTR(67129, "Rune 4\n"));
 			// else if (ad_loopcnt == 4) dprint("Spawn bit 1\n");
 			break;
 		case 4:
-			QBUILTIN(qb::dprint, QSTR(67123, "Spawn bit 1\n"));
+			QBUILTIN(qb::dprint, QSTR(67130, "Spawn bit 1\n"));
 			// else if (ad_loopcnt == 5) dprint("Spawn bit 2\n");
 			break;
 		case 5:
-			QBUILTIN(qb::dprint, QSTR(67124, "Spawn bit 2\n"));
+			QBUILTIN(qb::dprint, QSTR(67131, "Spawn bit 2\n"));
 			// else if (ad_loopcnt == 6) dprint("Spawn bit 3\n");
 			break;
 		case 6:
-			QBUILTIN(qb::dprint, QSTR(67125, "Spawn bit 3\n"));
+			QBUILTIN(qb::dprint, QSTR(67132, "Spawn bit 3\n"));
 			// else if (ad_loopcnt == 7) dprint("Serverflag has active data\n\n");
 			break;
 		case 7:
-			QBUILTIN(qb::dprint, QSTR(67126, "Serverflag has active data\n\n"));
+			QBUILTIN(qb::dprint, QSTR(67133, "Serverflag has active data\n\n"));
 			// else if (ad_loopcnt == 8) dprint("Ammo/HP item are offset\n");
 			break;
 		case 8:
-			QBUILTIN(qb::dprint, QSTR(67127, "Ammo/HP item are offset\n"));
+			QBUILTIN(qb::dprint, QSTR(67134, "Ammo/HP item are offset\n"));
 			// else if (ad_loopcnt == 9) dprint("Always use sprite particles\n");
 			break;
 		case 9:
-			QBUILTIN(qb::dprint, QSTR(67128, "Always use sprite particles\n"));
+			QBUILTIN(qb::dprint, QSTR(67135, "Always use sprite particles\n"));
 			// else if (ad_loopcnt == 10) dprint("Turn ON particle system\n");
 			break;
 		case 10:
-			QBUILTIN(qb::dprint, QSTR(67129, "Turn ON particle system\n"));
+			QBUILTIN(qb::dprint, QSTR(67136, "Turn ON particle system\n"));
 			// else if (ad_loopcnt == 11) dprint("Turn OFF Dev helpers\n\n");
 			break;
 		case 11:
-			QBUILTIN(qb::dprint, QSTR(67130, "Turn OFF Dev helpers\n\n"));
+			QBUILTIN(qb::dprint, QSTR(67137, "Turn OFF Dev helpers\n\n"));
 			// else if (ad_loopcnt == 12) dprint("Shadow Axe\n");
 			break;
 		case 12:
-			QBUILTIN(qb::dprint, QSTR(67131, "Shadow Axe\n"));
+			QBUILTIN(qb::dprint, QSTR(67138, "Shadow Axe\n"));
 			// else if (ad_loopcnt == 13) dprint("Widowmaker\n");
 			break;
 		case 13:
-			QBUILTIN(qb::dprint, QSTR(67132, "Widowmaker\n"));
+			QBUILTIN(qb::dprint, QSTR(67139, "Widowmaker\n"));
 			// else if (ad_loopcnt == 14) dprint("Plasma Gun\n");
 			break;
 		case 14:
-			QBUILTIN(qb::dprint, QSTR(67133, "Plasma Gun\n"));
+			QBUILTIN(qb::dprint, QSTR(67140, "Plasma Gun\n"));
 			// else if (ad_loopcnt == 15) dprint("Grapple Hook\n\n");
 			break;
 		case 15:
-			QBUILTIN(qb::dprint, QSTR(67134, "Grapple Hook\n\n"));
+			QBUILTIN(qb::dprint, QSTR(67141, "Grapple Hook\n\n"));
 			// else if (ad_loopcnt == 16) dprint("--\n");
 			break;
 		case 16:
-			QBUILTIN(qb::dprint, QSTR(67135, "--\n"));
+			QBUILTIN(qb::dprint, QSTR(67142, "--\n"));
 			// else if (ad_loopcnt == 17) dprint("Shotgun projectiles\n");
 			break;
 		case 17:
-			QBUILTIN(qb::dprint, QSTR(67136, "Shotgun projectiles\n"));
+			QBUILTIN(qb::dprint, QSTR(67143, "Shotgun projectiles\n"));
 			// else if (ad_loopcnt == 18) dprint("Shotgun casings\n");
 			break;
 		case 18:
-			QBUILTIN(qb::dprint, QSTR(67137, "Shotgun casings\n"));
+			QBUILTIN(qb::dprint, QSTR(67144, "Shotgun casings\n"));
 			// else if (ad_loopcnt == 19) dprint("Z aware monsters\n");
 			break;
 		case 19:
-			QBUILTIN(qb::dprint, QSTR(67138, "Z aware monsters\n"));
+			QBUILTIN(qb::dprint, QSTR(67145, "Z aware monsters\n"));
 			// else if (ad_loopcnt == 20) dprint("Enemy/player footsteps\n");
 			break;
 		case 20:
-			QBUILTIN(qb::dprint, QSTR(67139, "Enemy/player footsteps\n"));
+			QBUILTIN(qb::dprint, QSTR(67146, "Enemy/player footsteps\n"));
 			// else if (ad_loopcnt == 21) dprint("MWheel NG/SNG Skip\n");
 			break;
 		case 21:
-			QBUILTIN(qb::dprint, QSTR(67140, "MWheel NG/SNG Skip\n"));
+			QBUILTIN(qb::dprint, QSTR(67147, "MWheel NG/SNG Skip\n"));
 			// else if (ad_loopcnt == 22) dprint("Monster Liquid damage\n");
 			break;
 		case 22:
-			QBUILTIN(qb::dprint, QSTR(67141, "Monster Liquid damage\n"));
+			QBUILTIN(qb::dprint, QSTR(67148, "Monster Liquid damage\n"));
 			// else if (ad_loopcnt == 23) dprint("--\n");
 			break;
 		case 23:
-			QBUILTIN(qb::dprint, QSTR(67135, "--\n"));
+			QBUILTIN(qb::dprint, QSTR(67142, "--\n"));
 			break;
 		}
 		// ad_loopcnt = ad_loopcnt + 1;
@@ -1162,7 +1162,7 @@ void ad_showbits_configflag ()
 	}
 	// }
 	// dprint("-----------------------------------\n");
-	QBUILTIN(qb::dprint, QSTR(67142, "-----------------------------------\n"));
+	QBUILTIN(qb::dprint, QSTR(67149, "-----------------------------------\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1176,7 +1176,7 @@ void ad_sync_configflag ()
 	if ((float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
 		// dprint("\b[SERVERFLAG]\b LIVE data detected\n");
-		QBUILTIN(qb::dprint, QSTR(67143, "............ LIVE data detected\n"));
+		QBUILTIN(qb::dprint, QSTR(67150, "............ LIVE data detected\n"));
 		// ad_checkflag = (serverflags & ad_SVR_LOWFLAG) + (ad_configflag & ad_SVR_HIGHFLAG);
 		ad_checkflag = (float)((int)G->serverflags & (int)G->GH_TAG_MAX_) + (float)((int)G->ad_configflag & (int)G->ad_SVR_HIGHFLAG);
 		// ad_configflag = serverflags = ad_checkflag | ad_SVR_LIVE;
@@ -1186,7 +1186,7 @@ void ad_sync_configflag ()
 		QCPP_LEAVE(); return;
 	}
 	// dprint("\b[SERVERFLAG]\b new game detected\n");
-	QBUILTIN(qb::dprint, QSTR(67144, "............ new game detected\n"));
+	QBUILTIN(qb::dprint, QSTR(67151, "............ new game detected\n"));
 	// serverflags =  ad_configflag | ad_SVR_LIVE;
 	G->serverflags = (float)((int)G->ad_configflag | (int)G->VR_HANDGUARD_MAIN_);
 	// };
@@ -1204,7 +1204,7 @@ void ad_display_configflag ()
 		QCPP_LEAVE(); return;
 	}
 	// dprint("\n\b[CONFIG]\b MOD Settings (");
-	QBUILTIN(qb::dprint, QSTR(67145, "\n........ MOD Settings ("));
+	QBUILTIN(qb::dprint, QSTR(67152, "\n........ MOD Settings ("));
 	// if (ad_configflag & ad_SVR_LIVE) dprint(ftos(ad_configflag-ad_SVR_LIVE));
 	if ((float)((int)G->ad_configflag & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
@@ -1218,25 +1218,25 @@ void ad_display_configflag ()
 	}
 	if ((float)((int)G->ad_configflag & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67146, ") L\n"));
+		QBUILTIN(qb::dprint, QSTR(67153, ") L\n"));
 		// else dprint(")\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// dprint("--------------------------------------\n");
 	}
-	QBUILTIN(qb::dprint, QSTR(67115, "--------------------------------------\n"));
+	QBUILTIN(qb::dprint, QSTR(67122, "--------------------------------------\n"));
 	// if (ad_query_configflag(ad_SVR_PARTICLES)) dprint("+ Particle System enabled\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67147, "+ Particle System enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67154, "+ Particle System enabled\n"));
 		// else dprint("- Particle System disabled\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67148, "- Particle System disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67155, "- Particle System disabled\n"));
 		// if (ad_query_configflag(ad_SVR_SPRPARTON) || world.ad_sprite_particles == ad_TRUE)
 	}
 	t0 = qc::ad_query_configflag(G->FL_ONGROUND_);
@@ -1248,111 +1248,111 @@ void ad_display_configflag ()
 	if (t0 || t1)
 	{
 		// dprint("* Sprite/Dot particles ONLY\n");
-		QBUILTIN(qb::dprint, QSTR(67149, "* Sprite/Dot particles ONLY\n"));
+		QBUILTIN(qb::dprint, QSTR(67156, "* Sprite/Dot particles ONLY\n"));
 	}
 	// if (ad_query_weathersystem() == ad_TRUE) dprint("+ Weather System enabled\n");
 	F(OFS_RETURN) = qc::ad_query_weathersystem();
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67150, "+ Weather System enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67157, "+ Weather System enabled\n"));
 		// else dprint("- Weather System disabled\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67151, "- Weather System disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67158, "- Weather System disabled\n"));
 		// if (ad_ext_active) {
 	}
 	if (G->ad_ext_active != 0.0f)
 	{
 		// if (cvar("cl_nocsqc") == 1) dprint("- Client Server QC HUD disabled\n");
-		t0 = QBUILTINF(qb::cvar, QSTR(67091, "cl_nocsqc")) == 1.0f;
+		t0 = QBUILTINF(qb::cvar, QSTR(67098, "cl_nocsqc")) == 1.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QSTR(67152, "- Client Server QC HUD disabled\n"));
+			QBUILTIN(qb::dprint, QSTR(67159, "- Client Server QC HUD disabled\n"));
 			// else if (self.ad_ext_csqc > 0) dprint("+ Client Server QC HUD enabled\n");
 		}
 		else if (E(G->self)->ad_ext_csqc > 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(67153, "+ Client Server QC HUD enabled\n"));
+			QBUILTIN(qb::dprint, QSTR(67160, "+ Client Server QC HUD enabled\n"));
 		}
 		// else dprint("* Server side engine HUD active\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67154, "* Server side engine HUD active\n"));
+		QBUILTIN(qb::dprint, QSTR(67161, "* Server side engine HUD active\n"));
 		// if (cvar("scratch1") > 0) {
 	}
-	t0 = QBUILTINF(qb::cvar, QSTR(51096, "scratch1")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51103, "scratch1")) > 0.0f;
 	if (QI(t0))
 	{
 		// dprint("+ Scratch1 CSQC Hud (");
-		QBUILTIN(qb::dprint, QSTR(67155, "+ Scratch1 CSQC Hud ("));
+		QBUILTIN(qb::dprint, QSTR(67162, "+ Scratch1 CSQC Hud ("));
 		// dprint(ftos(cvar("scratch1")));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, QBUILTINF(qb::cvar, QSTR(51096, "scratch1"))));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, QBUILTINF(qb::cvar, QSTR(51103, "scratch1"))));
 		// dprint(") active\n");
-		QBUILTIN(qb::dprint, QSTR(67156, ") active\n"));
+		QBUILTIN(qb::dprint, QSTR(67163, ") active\n"));
 	}
 	// if (cvar("scratch2") > 0) {
-	t0 = QBUILTINF(qb::cvar, QSTR(51097, "scratch2")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51104, "scratch2")) > 0.0f;
 	if (QI(t0))
 	{
 		// dprint("+ Scratch2 Seed (");
-		QBUILTIN(qb::dprint, QSTR(67157, "+ Scratch2 Seed ("));
+		QBUILTIN(qb::dprint, QSTR(67164, "+ Scratch2 Seed ("));
 		// dprint(ftos(cvar("scratch2")));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, QBUILTINF(qb::cvar, QSTR(51097, "scratch2"))));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, QBUILTINF(qb::cvar, QSTR(51104, "scratch2"))));
 		// dprint(") active\n");
-		QBUILTIN(qb::dprint, QSTR(67156, ") active\n"));
+		QBUILTIN(qb::dprint, QSTR(67163, ") active\n"));
 	}
 	// if (cvar("scratch3") > 0) {
-	t0 = QBUILTINF(qb::cvar, QSTR(51098, "scratch3")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51105, "scratch3")) > 0.0f;
 	if (QI(t0))
 	{
 		// dprint("+ Scratch3 Chaos mode (");
-		QBUILTIN(qb::dprint, QSTR(67158, "+ Scratch3 Chaos mode ("));
+		QBUILTIN(qb::dprint, QSTR(67165, "+ Scratch3 Chaos mode ("));
 		// dprint(ftos(cvar("scratch3")));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, QBUILTINF(qb::cvar, QSTR(51098, "scratch3"))));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, QBUILTINF(qb::cvar, QSTR(51105, "scratch3"))));
 		// dprint(") active\n");
-		QBUILTIN(qb::dprint, QSTR(67156, ") active\n"));
+		QBUILTIN(qb::dprint, QSTR(67163, ") active\n"));
 	}
 	// if (cvar("scratch4") > 0) dprint("+ Scratch4 Skill 4 (EVIL) enabled\n");
-	t0 = QBUILTINF(qb::cvar, QSTR(51099, "scratch4")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51106, "scratch4")) > 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67159, "+ Scratch4 Skill 4 (EVIL) enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67166, "+ Scratch4 Skill 4 (EVIL) enabled\n"));
 	}
 	// if (cvar("saved1") > 0) dprint("- Saved1 Sprite Particles enabled\n");
-	t0 = QBUILTINF(qb::cvar, QSTR(51092, "saved1")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51099, "saved1")) > 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67160, "- Saved1 Sprite Particles enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67167, "- Saved1 Sprite Particles enabled\n"));
 	}
 	// if (cvar("saved2") > 0) dprint("- Saved2 Enemy/player footsteps off\n");
-	t0 = QBUILTINF(qb::cvar, QSTR(51093, "saved2")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51100, "saved2")) > 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67161, "- Saved2 Enemy/player footsteps off\n"));
+		QBUILTIN(qb::dprint, QSTR(67168, "- Saved2 Enemy/player footsteps off\n"));
 	}
 	// if (cvar("saved3") > 0) dprint("- Saved3 Shotgun casings disabled\n");
-	t0 = QBUILTINF(qb::cvar, QSTR(51094, "saved3")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51101, "saved3")) > 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67162, "- Saved3 Shotgun casings disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67169, "- Saved3 Shotgun casings disabled\n"));
 	}
 	// if (cvar("saved4") > 0) dprint("- Saved4 Shotgun Projectiles disabled\n");
-	t0 = QBUILTINF(qb::cvar, QSTR(51095, "saved4")) > 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51102, "saved4")) > 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67163, "- Saved4 Shotgun Projectiles disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67170, "- Saved4 Shotgun Projectiles disabled\n"));
 	}
 	// if (world.ad_upgrade_axe < 0) dprint("W Axe Upg Removed on Worldspawn\n");
 	if (E(G->world)->ad_upgrade_axe < 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67164, "W Axe Upg Removed on Worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67171, "W Axe Upg Removed on Worldspawn\n"));
 		// else if (world.ad_upgrade_axe > 0) dprint("W Axe Upg Added on Worldspawn\n");
 	}
 	else if (E(G->world)->ad_upgrade_axe > 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67165, "W Axe Upg Added on Worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67172, "W Axe Upg Added on Worldspawn\n"));
 		// else if (ad_query_temp1flag(ad_SVR_UPDAXE)) dprint("* Axe Upgrade in quake.rc\n");
 	}
 	else
@@ -1360,7 +1360,7 @@ void ad_display_configflag ()
 		t0 = qc::ad_query_temp1flag(G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QSTR(67166, "* Axe Upgrade in quake.rc\n"));
+			QBUILTIN(qb::dprint, QSTR(67173, "* Axe Upgrade in quake.rc\n"));
 			// else if (ad_query_configflag(ad_SVR_UPDAXE)) dprint("+ Axe Upgrade from inventory\n");
 		}
 		else
@@ -1368,39 +1368,39 @@ void ad_display_configflag ()
 			t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f;
 			if (QI(t0))
 			{
-				QBUILTIN(qb::dprint, QSTR(67167, "+ Axe Upgrade from inventory\n"));
+				QBUILTIN(qb::dprint, QSTR(67174, "+ Axe Upgrade from inventory\n"));
 				// else dprint("- NO Axe upgrade detected\n");
 			}
 			else
 			{
-				QBUILTIN(qb::dprint, QSTR(67168, "- NO Axe upgrade detected\n"));
+				QBUILTIN(qb::dprint, QSTR(67175, "- NO Axe upgrade detected\n"));
 				// if (world.ad_upgrade_ghook < 0) dprint("W GHook Removed on Worldspawn\n");
 			}
 		}
 	}
 	if (E(G->world)->ad_upgrade_ghook < 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67169, "W GHook Removed on Worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67176, "W GHook Removed on Worldspawn\n"));
 		// else if (world.ad_upgrade_ghook > 0) dprint("W GHook Added on Worldspawn\n");
 	}
 	else if (E(G->world)->ad_upgrade_ghook > 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67170, "W GHook Added on Worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67177, "W GHook Added on Worldspawn\n"));
 		// else dprint("- NO Grapple Hook detected\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67171, "- NO Grapple Hook detected\n"));
+		QBUILTIN(qb::dprint, QSTR(67178, "- NO Grapple Hook detected\n"));
 		// if (world.ad_upgrade_ssg < 0) dprint("W SSG Upg Removed on Worldspawn\n");
 	}
 	if (E(G->world)->ad_upgrade_ssg < 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67172, "W SSG Upg Removed on Worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67179, "W SSG Upg Removed on Worldspawn\n"));
 		// else if (world.ad_upgrade_ssg > 0) dprint("W SSG Upg Added on Worldspawn\n");
 	}
 	else if (E(G->world)->ad_upgrade_ssg > 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67173, "W SSG Upg Added on Worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67180, "W SSG Upg Added on Worldspawn\n"));
 		// else if (ad_query_temp1flag(ad_SVR_UPDSSG)) dprint("* SSG Upgrade in quake.rc\n");
 	}
 	else
@@ -1408,7 +1408,7 @@ void ad_display_configflag ()
 		t0 = qc::ad_query_temp1flag(G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QSTR(67174, "* SSG Upgrade in quake.rc\n"));
+			QBUILTIN(qb::dprint, QSTR(67181, "* SSG Upgrade in quake.rc\n"));
 			// else if (ad_query_configflag(ad_SVR_UPDSSG)) dprint("+ SSG Upgrade from inventory\n");
 		}
 		else
@@ -1416,24 +1416,24 @@ void ad_display_configflag ()
 			t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f;
 			if (QI(t0))
 			{
-				QBUILTIN(qb::dprint, QSTR(67175, "+ SSG Upgrade from inventory\n"));
+				QBUILTIN(qb::dprint, QSTR(67182, "+ SSG Upgrade from inventory\n"));
 				// else dprint("- NO SSG upgrade detected\n");
 			}
 			else
 			{
-				QBUILTIN(qb::dprint, QSTR(67176, "- NO SSG upgrade detected\n"));
+				QBUILTIN(qb::dprint, QSTR(67183, "- NO SSG upgrade detected\n"));
 				// if (world.ad_upgrade_lg < 0) dprint("W LG Upg Removed on Worldspawn\n");
 			}
 		}
 	}
 	if (E(G->world)->ad_upgrade_lg < 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67177, "W LG Upg Removed on Worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67184, "W LG Upg Removed on Worldspawn\n"));
 		// else if (world.ad_upgrade_lg > 0) dprint("W LG Upg Added on Worldspawn\n");
 	}
 	else if (E(G->world)->ad_upgrade_lg > 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67178, "W LG Upg Added on Worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67185, "W LG Upg Added on Worldspawn\n"));
 		// else if (ad_query_temp1flag(ad_SVR_UPDLG)) dprint("* LG Upgrade in quake.rc\n");
 	}
 	else
@@ -1441,7 +1441,7 @@ void ad_display_configflag ()
 		t0 = qc::ad_query_temp1flag(G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QSTR(67179, "* LG Upgrade in quake.rc\n"));
+			QBUILTIN(qb::dprint, QSTR(67186, "* LG Upgrade in quake.rc\n"));
 			// else if (ad_query_configflag(ad_SVR_UPDLG)) dprint("+ LG Upgrade from inventory\n");
 		}
 		else
@@ -1449,19 +1449,19 @@ void ad_display_configflag ()
 			t0 = qc::ad_query_configflag(G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f;
 			if (QI(t0))
 			{
-				QBUILTIN(qb::dprint, QSTR(67180, "+ LG Upgrade from inventory\n"));
+				QBUILTIN(qb::dprint, QSTR(67187, "+ LG Upgrade from inventory\n"));
 				// else dprint("- NO LG upgrade detected\n");
 			}
 			else
 			{
-				QBUILTIN(qb::dprint, QSTR(67181, "- NO LG upgrade detected\n"));
+				QBUILTIN(qb::dprint, QSTR(67188, "- NO LG upgrade detected\n"));
 				// if (world.ad_no_sgprojectile > 0) dprint("W SG Projs Disabled on worldspawn\n");
 			}
 		}
 	}
 	if (E(G->world)->ad_no_sgprojectile > 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67182, "W SG Projs Disabled on worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67189, "W SG Projs Disabled on worldspawn\n"));
 		// else if (ad_query_configflag(ad_SVR_SHOTGPROJ)) dprint("- Shotgun hitscan system\n");
 	}
 	else
@@ -1469,18 +1469,18 @@ void ad_display_configflag ()
 		t0 = qc::ad_query_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QSTR(67183, "- Shotgun hitscan system\n"));
+			QBUILTIN(qb::dprint, QSTR(67190, "- Shotgun hitscan system\n"));
 			// else dprint("+ Shotgun projectiles system\n");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67184, "+ Shotgun projectiles system\n"));
+			QBUILTIN(qb::dprint, QSTR(67191, "+ Shotgun projectiles system\n"));
 			// if (world.ad_no_sgcasing > 0) dprint("W SG Casing Disabled on worldspawn\n");
 		}
 	}
 	if (E(G->world)->ad_no_sgcasing > 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67185, "W SG Casing Disabled on worldspawn\n"));
+		QBUILTIN(qb::dprint, QSTR(67192, "W SG Casing Disabled on worldspawn\n"));
 		// else if (ad_query_configflag(ad_SVR_SHOTGCASE)) dprint("- Shotgun casing disabled\n");
 	}
 	else
@@ -1488,358 +1488,358 @@ void ad_display_configflag ()
 		t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QSTR(67186, "- Shotgun casing disabled\n"));
+			QBUILTIN(qb::dprint, QSTR(67193, "- Shotgun casing disabled\n"));
 			// else dprint("+ Shotgun casing enabled\n");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67187, "+ Shotgun casing enabled\n"));
+			QBUILTIN(qb::dprint, QSTR(67194, "+ Shotgun casing enabled\n"));
 			// if (ad_playerprojsize == 0) dprint("+ Large Projectile Collision\n");
 		}
 	}
 	if (G->ad_playerprojsize == 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67188, "+ Large Projectile Collision\n"));
+		QBUILTIN(qb::dprint, QSTR(67195, "+ Large Projectile Collision\n"));
 		// else dprint("- Small Projectile Collision\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67189, "- Small Projectile Collision\n"));
+		QBUILTIN(qb::dprint, QSTR(67196, "- Small Projectile Collision\n"));
 		// if (!ad_CheckZeroVector(world.ad_plasmagun_dmg)) {
 	}
 	t0 = qc::ad_CheckZeroVector(E(G->world)->ad_plasmagun_dmg);
 	if (!QI(t0))
 	{
 		// dprint("+ Plasma gun damage ("); dprint(ftos(rint(ad_map_plasmagundmg_x)));
-		QBUILTIN(qb::dprint, QSTR(67190, "+ Plasma gun damage ("));
+		QBUILTIN(qb::dprint, QSTR(67197, "+ Plasma gun damage ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, qbi::rint(G->ad_map_plasmagundmg.x)));
 		// dprint(" "); dprint(ftos(rint(ad_map_plasmagundmg_y)));
-		QBUILTIN(qb::dprint, QSTR(53732, " "));
+		QBUILTIN(qb::dprint, QSTR(53739, " "));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, qbi::rint(G->ad_map_plasmagundmg.y)));
 		// dprint(" "); dprint(ftos(rint(ad_map_plasmagundmg_z)));
-		QBUILTIN(qb::dprint, QSTR(53732, " "));
+		QBUILTIN(qb::dprint, QSTR(53739, " "));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, qbi::rint(G->ad_map_plasmagundmg.z)));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (!ad_CheckZeroVector(world.ad_player_health)) {
 	t0 = qc::ad_CheckZeroVector(E(G->world)->ad_player_health);
 	if (!QI(t0))
 	{
 		// dprint("+ Player Max HP ("); dprint(ftos(rint(world.ad_player_health_x)));
-		QBUILTIN(qb::dprint, QSTR(67191, "+ Player Max HP ("));
+		QBUILTIN(qb::dprint, QSTR(67198, "+ Player Max HP ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, qbi::rint(E(G->world)->ad_player_health.x)));
 		// dprint(" "); dprint(ftos(rint(world.ad_player_health_y)));
-		QBUILTIN(qb::dprint, QSTR(53732, " "));
+		QBUILTIN(qb::dprint, QSTR(53739, " "));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, qbi::rint(E(G->world)->ad_player_health.y)));
 		// dprint(") Skill ("); dprint(ftos(rint(world.ad_player_health_z)));
-		QBUILTIN(qb::dprint, QSTR(67192, ") Skill ("));
+		QBUILTIN(qb::dprint, QSTR(67199, ") Skill ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, qbi::rint(E(G->world)->ad_player_health.z)));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (!ad_CheckZeroVector(world.ad_bleeding_dmg)) {
 	t0 = qc::ad_CheckZeroVector(E(G->world)->ad_bleeding_dmg);
 	if (!QI(t0))
 	{
 		// dprint("+ Bleeding %/HoT/Pause (");
-		QBUILTIN(qb::dprint, QSTR(67193, "+ Bleeding %/HoT/Pause ("));
+		QBUILTIN(qb::dprint, QSTR(67200, "+ Bleeding %/HoT/Pause ("));
 		// ad_lftos(self, world.ad_bleeding_dmg_x, 1, 2, ad_BUFFER_DPRINT);
 		qc::ad_lftos(G->self, E(G->world)->ad_bleeding_dmg.x, 1.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(" "); dprint(ftos(world.ad_bleeding_dmg_y));
-		QBUILTIN(qb::dprint, QSTR(53732, " "));
+		QBUILTIN(qb::dprint, QSTR(53739, " "));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->world)->ad_bleeding_dmg.y));
 		// dprint(" "); dprint(ftos(world.ad_bleeding_dmg_z));
-		QBUILTIN(qb::dprint, QSTR(53732, " "));
+		QBUILTIN(qb::dprint, QSTR(53739, " "));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->world)->ad_bleeding_dmg.z));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (ad_query_configflag(ad_SVR_ITEMOFFSET)) dprint("+ All items use center origin\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67194, "+ All items use center origin\n"));
+		QBUILTIN(qb::dprint, QSTR(67201, "+ All items use center origin\n"));
 		// else dprint("- All items use corner origin\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67195, "- All items use corner origin\n"));
+		QBUILTIN(qb::dprint, QSTR(67202, "- All items use corner origin\n"));
 		// dprint("+ All items are randomly rotated\n");
 	}
-	QBUILTIN(qb::dprint, QSTR(67196, "+ All items are randomly rotated\n"));
+	QBUILTIN(qb::dprint, QSTR(67203, "+ All items are randomly rotated\n"));
 	// if (ad_autoaim_cvar >= 1) dprint("+ Player weapon autoaim disabled\n");
 	if (G->ad_autoaim_cvar >= 1.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67197, "+ Player weapon autoaim disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67204, "+ Player weapon autoaim disabled\n"));
 		// else dprint("- Player weapon autoaim enabled\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67198, "- Player weapon autoaim enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67205, "- Player weapon autoaim enabled\n"));
 		// if (ad_query_configflag(ad_SVR_ZAWARE)) dprint("- Z Aware Monster combat disabled\n");
 	}
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67199, "- Z Aware Monster combat disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67206, "- Z Aware Monster combat disabled\n"));
 		// else dprint("+ Z Aware Monster combat enabled\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67200, "+ Z Aware Monster combat enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67207, "+ Z Aware Monster combat enabled\n"));
 		// if (ad_query_configflag(ad_SVR_FOOTSTEP)) dprint("- footstep sounds disabled\n");
 	}
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67201, "- footstep sounds disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67208, "- footstep sounds disabled\n"));
 		// else dprint("+ footstep sounds enabled\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67202, "+ footstep sounds enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67209, "+ footstep sounds enabled\n"));
 		// if (ad_query_configflag(ad_SVR_LIQDAM)) dprint("- monster liquid damage disabled\n");
 	}
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67203, "- monster liquid damage disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67210, "- monster liquid damage disabled\n"));
 		// else dprint("+ monster liquid damage enabled\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67204, "+ monster liquid damage enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67211, "+ monster liquid damage enabled\n"));
 		// if (ad_query_configflag(ad_SVR_DEVHELPER)) dprint("- Dev helpers (mark/arrow) disabled\n");
 	}
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67205, "- Dev helpers (mark/arrow) disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67212, "- Dev helpers (mark/arrow) disabled\n"));
 		// else dprint("+ Dev helpers (mark/arrow) enabled\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67206, "+ Dev helpers (mark/arrow) enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67213, "+ Dev helpers (mark/arrow) enabled\n"));
 		// if (ad_query_configflag(ad_SVR_MWHEELSKIP)) dprint("- MWheel ng/sng skip disabled\n");
 	}
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(67207, "- MWheel ng/sng skip disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67214, "- MWheel ng/sng skip disabled\n"));
 		// else dprint("+ MWheel ng/sng skip enabled\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67208, "+ MWheel ng/sng skip enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67215, "+ MWheel ng/sng skip enabled\n"));
 		// if (ad_map_bodyfadeaway > 0) dprint("+ Monster dead body fade away\n");
 	}
 	if (G->ad_map_bodyfadeaway > 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67209, "+ Monster dead body fade away\n"));
+		QBUILTIN(qb::dprint, QSTR(67216, "+ Monster dead body fade away\n"));
 		// else dprint("- No fade away for monster bodies\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67210, "- No fade away for monster bodies\n"));
+		QBUILTIN(qb::dprint, QSTR(67217, "- No fade away for monster bodies\n"));
 		// if (ad_map_bodyflrcheck > 0) dprint("+ Monster dead body check floor\n");
 	}
 	if (G->ad_map_bodyflrcheck > 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67211, "+ Monster dead body check floor\n"));
+		QBUILTIN(qb::dprint, QSTR(67218, "+ Monster dead body check floor\n"));
 		// else dprint("- No floor checks for monster bodies\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67212, "- No floor checks for monster bodies\n"));
+		QBUILTIN(qb::dprint, QSTR(67219, "- No floor checks for monster bodies\n"));
 		// if (ad_map_passivestate > 0) dprint("+ All monsters start in passive mode\n");
 	}
 	if (G->ad_map_passivestate > 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67213, "+ All monsters start in passive mode\n"));
+		QBUILTIN(qb::dprint, QSTR(67220, "+ All monsters start in passive mode\n"));
 	}
 	// if (world.ad_ckeyhint == ad_TRUE) dprint("- Arcane Key Inventory Msg disabled\n");
 	if (E(G->world)->ad_ckeyhint == G->TRUE_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67214, "- Arcane Key Inventory Msg disabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67221, "- Arcane Key Inventory Msg disabled\n"));
 		// else dprint("+ Arcane Key Inventory Msg enabled\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67215, "+ Arcane Key Inventory Msg enabled\n"));
+		QBUILTIN(qb::dprint, QSTR(67222, "+ Arcane Key Inventory Msg enabled\n"));
 		// if (ad_map_notrackondeath == ad_TRUE) dprint("+ No missile tracking on death\n");
 	}
 	if (G->ad_map_notrackondeath == G->TRUE_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67216, "+ No missile tracking on death\n"));
+		QBUILTIN(qb::dprint, QSTR(67223, "+ No missile tracking on death\n"));
 		// else dprint("- Missile tracking uses default\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67217, "- Missile tracking uses default\n"));
+		QBUILTIN(qb::dprint, QSTR(67224, "- Missile tracking uses default\n"));
 		// if (!ad_CheckZeroVector(world.ad_hazard_dmg)) {
 	}
 	t0 = qc::ad_CheckZeroVector(E(G->world)->ad_hazard_dmg);
 	if (!QI(t0))
 	{
 		// dprint("+ Hazard dmg Wa ("); dprint(ftos(ad_map_hazarddmg_x));
-		QBUILTIN(qb::dprint, QSTR(67218, "+ Hazard dmg Wa ("));
+		QBUILTIN(qb::dprint, QSTR(67225, "+ Hazard dmg Wa ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_map_hazarddmg_x));
 		// dprint(") Sl ("); dprint(ftos(ad_map_hazarddmg_y));
-		QBUILTIN(qb::dprint, QSTR(67219, ") Sl ("));
+		QBUILTIN(qb::dprint, QSTR(67226, ") Sl ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_map_hazarddmg_y));
 		// dprint(") La ("); dprint(ftos(ad_map_hazarddmg_z));
-		QBUILTIN(qb::dprint, QSTR(67220, ") La ("));
+		QBUILTIN(qb::dprint, QSTR(67227, ") La ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_map_hazarddmg_z));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (ad_map_jumpheight != ad_DEF_JUMPHEIGHT) {
 	if (G->ad_map_jumpheight != G->ad_DEF_JUMPHEIGHT)
 	{
 		// dprint("+ Player jump height (");
-		QBUILTIN(qb::dprint, QSTR(67221, "+ Player jump height ("));
+		QBUILTIN(qb::dprint, QSTR(67228, "+ Player jump height ("));
 		// dprint(ftos(ad_map_jumpheight)); dprint(")\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_map_jumpheight));
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (world.ad_fall_speedlow) {
 	if (E(G->world)->ad_fall_speedlow != 0.0f)
 	{
 		// dprint("+ Player Fall Speed Low (");
-		QBUILTIN(qb::dprint, QSTR(67222, "+ Player Fall Speed Low ("));
+		QBUILTIN(qb::dprint, QSTR(67229, "+ Player Fall Speed Low ("));
 		// dprint(ftos(ad_map_fallspeedlow)); dprint(")\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_map_fallspeedlow));
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (world.ad_fall_speedhigh) {
 	if (E(G->world)->ad_fall_speedhigh != 0.0f)
 	{
 		// dprint("+ Player Fall Speed High (");
-		QBUILTIN(qb::dprint, QSTR(67223, "+ Player Fall Speed High ("));
+		QBUILTIN(qb::dprint, QSTR(67230, "+ Player Fall Speed High ("));
 		// dprint(ftos(ad_map_fallspeedhigh)); dprint(")\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_map_fallspeedhigh));
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (world.ad_fall_dmg) {
 	if (E(G->world)->ad_fall_dmg != 0.0f)
 	{
 		// dprint("+ Player Fall Damage (");
-		QBUILTIN(qb::dprint, QSTR(67224, "+ Player Fall Damage ("));
+		QBUILTIN(qb::dprint, QSTR(67231, "+ Player Fall Damage ("));
 		// dprint(ftos(ad_map_falldmg)); dprint(")\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_map_falldmg));
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (world.ad_fall_dmgwater) {
 	if (E(G->world)->ad_fall_dmgwater != 0.0f)
 	{
 		// dprint("+ Player Fall Water Damage (");
-		QBUILTIN(qb::dprint, QSTR(67225, "+ Player Fall Water Damage ("));
+		QBUILTIN(qb::dprint, QSTR(67232, "+ Player Fall Water Damage ("));
 		// dprint(ftos(ad_map_falldmgwater)); dprint(")\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_map_falldmgwater));
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (ad_fog_active && ad_fog_control) {
 	if (G->ad_fog_active && QF(G->ad_fog_control))
 	{
 		// dprint("+ Gfog (");
-		QBUILTIN(qb::dprint, QSTR(67226, "+ Gfog ("));
+		QBUILTIN(qb::dprint, QSTR(67233, "+ Gfog ("));
 		// ad_lftos(self, ad_fog_control.ad_fog_currden, 2,3, ad_BUFFER_DPRINT); dprint(")(");
 		qc::ad_lftos(G->self, E(G->ad_fog_control)->ad_fog_currden, 2.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		QBUILTIN(qb::dprint, QSTR(67227, ")("));
+		QBUILTIN(qb::dprint, QSTR(67234, ")("));
 		// ad_lftos(self, ad_fog_control.ad_fog_currcol_x, 1,3, ad_BUFFER_DPRINT); dprint(" ");
 		qc::ad_lftos(G->self, E(G->ad_fog_control)->ad_fog_currcol.x, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		QBUILTIN(qb::dprint, QSTR(53732, " "));
+		QBUILTIN(qb::dprint, QSTR(53739, " "));
 		// ad_lftos(self, ad_fog_control.ad_fog_currcol_y, 1,3, ad_BUFFER_DPRINT); dprint(" ");
 		qc::ad_lftos(G->self, E(G->ad_fog_control)->ad_fog_currcol.y, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		QBUILTIN(qb::dprint, QSTR(53732, " "));
+		QBUILTIN(qb::dprint, QSTR(53739, " "));
 		// ad_lftos(self, ad_fog_control.ad_fog_currcol_z, 1,3, ad_BUFFER_DPRINT); dprint(")\n");
 		qc::ad_lftos(G->self, E(G->ad_fog_control)->ad_fog_currcol.z, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// else dprint("* Global fog default not defined\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67228, "* Global fog default not defined\n"));
+		QBUILTIN(qb::dprint, QSTR(67235, "* Global fog default not defined\n"));
 		// if (ad_skyfog_active && ad_skyfog_control) {
 	}
 	if (G->ad_skyfog_active && QF(G->ad_skyfog_control))
 	{
 		// dprint("+ Skyfog density changed (");
-		QBUILTIN(qb::dprint, QSTR(67229, "+ Skyfog density changed ("));
+		QBUILTIN(qb::dprint, QSTR(67236, "+ Skyfog density changed ("));
 		// ad_lftos(self, ad_skyfog_control.ad_skyfog_currden, 1,3, ad_BUFFER_DPRINT);
 		qc::ad_lftos(G->self, E(G->ad_skyfog_control)->ad_skyfog_currden, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// else dprint("* Sky fog default not defined\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67230, "* Sky fog default not defined\n"));
+		QBUILTIN(qb::dprint, QSTR(67237, "* Sky fog default not defined\n"));
 		// if (ad_liquid_alpha != 1) {
 	}
 	if (G->ad_liquid_alpha != 1.0f)
 	{
 		// dprint("+ Water Alpha has changed (");
-		QBUILTIN(qb::dprint, QSTR(67231, "+ Water Alpha has changed ("));
+		QBUILTIN(qb::dprint, QSTR(67238, "+ Water Alpha has changed ("));
 		// ad_lftos(self, ad_liquid_alpha, 0,3, ad_BUFFER_DPRINT); dprint(")\n");
 		qc::ad_lftos(G->self, G->ad_liquid_alpha, 0.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (ad_map_gravity != ad_DEF_GRAVITY) {
 	if (G->ad_map_gravity != G->ad_DEF_GRAVITY)
 	{
 		// dprint("+ Map gravity has changed (");
-		QBUILTIN(qb::dprint, QSTR(67232, "+ Map gravity has changed ("));
+		QBUILTIN(qb::dprint, QSTR(67239, "+ Map gravity has changed ("));
 		// dprint(ftos(ad_map_gravity)); dprint(")\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_map_gravity));
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// dprint("+ Lightstyle compiler lights at (");
-	QBUILTIN(qb::dprint, QSTR(67233, "+ Lightstyle compiler lights at ("));
+	QBUILTIN(qb::dprint, QSTR(67240, "+ Lightstyle compiler lights at ("));
 	// dprint(ftos(ad_mapstyle_start)); dprint(")\n");
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_mapstyle_start));
-	QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	// if (ad_engine == ad_ENG_DPEXT) {
 	if (G->ad_engine == G->VR_ATT_DAGGER_)
 	{
 		// dprint("+ DP features ( ");
-		QBUILTIN(qb::dprint, QSTR(67234, "+ DP features ( "));
+		QBUILTIN(qb::dprint, QSTR(67241, "+ DP features ( "));
 		// if (ad_ext_dpfog) dprint("FOG ");
 		if (G->ad_ext_dpfog != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(67235, "FOG "));
+			QBUILTIN(qb::dprint, QSTR(67242, "FOG "));
 		}
 		// if (ad_ext_dpsurf) dprint("SURF ");
 		if (G->ad_ext_dpsurf != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(67236, "SURF "));
+			QBUILTIN(qb::dprint, QSTR(67243, "SURF "));
 		}
 		// if (ad_ext_dprain) dprint("RAIN ");
 		if (G->ad_ext_dprain != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(67237, "RAIN "));
+			QBUILTIN(qb::dprint, QSTR(67244, "RAIN "));
 		}
 		// if (ad_ext_dpsnow) dprint("SNOW ");
 		if (G->ad_ext_dpsnow != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(67238, "SNOW "));
+			QBUILTIN(qb::dprint, QSTR(67245, "SNOW "));
 		}
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (ad_engine == ad_ENG_DPEXT && ad_ext_fteskin) {
 	if ((G->ad_engine == G->VR_ATT_DAGGER_) && G->ad_ext_fteskin)
 	{
 		// dprint("+ FTE features ( ");
-		QBUILTIN(qb::dprint, QSTR(67239, "+ FTE features ( "));
+		QBUILTIN(qb::dprint, QSTR(67246, "+ FTE features ( "));
 		// if (ad_ext_fteskin) dprint("SKIN/LADDER ");
 		if (G->ad_ext_fteskin != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(67240, "SKIN/LADDER "));
+			QBUILTIN(qb::dprint, QSTR(67247, "SKIN/LADDER "));
 		}
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (coop > 0) {
 	if (G->coop > 0.0f)
@@ -1847,46 +1847,46 @@ void ad_display_configflag ()
 		// if (ad_coop_weapons == ad_FALSE) dprint("+ COOP weapons respawn TRUE\n");
 		if (G->ad_coop_weapons == G->cVR_OffHand)
 		{
-			QBUILTIN(qb::dprint, QSTR(67241, "+ COOP weapons respawn TRUE\n"));
+			QBUILTIN(qb::dprint, QSTR(67248, "+ COOP weapons respawn TRUE\n"));
 			// else dprint("- COOP weapons respawn FALSE\n");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67242, "- COOP weapons respawn FALSE\n"));
+			QBUILTIN(qb::dprint, QSTR(67249, "- COOP weapons respawn FALSE\n"));
 			// if (ad_coop_ammoboxes == ad_FALSE) dprint("- COOP ammo boxes respawn FALSE\n");
 		}
 		if (G->ad_coop_ammoboxes == G->cVR_OffHand)
 		{
-			QBUILTIN(qb::dprint, QSTR(67243, "- COOP ammo boxes respawn FALSE\n"));
+			QBUILTIN(qb::dprint, QSTR(67250, "- COOP ammo boxes respawn FALSE\n"));
 			// else dprint("+ COOP ammo boxes respawn TRUE\n");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67244, "+ COOP ammo boxes respawn TRUE\n"));
+			QBUILTIN(qb::dprint, QSTR(67251, "+ COOP ammo boxes respawn TRUE\n"));
 			// if (ad_coop_health == ad_FALSE) dprint("- COOP health packs respawn FALSE\n");
 		}
 		if (G->ad_coop_health == G->cVR_OffHand)
 		{
-			QBUILTIN(qb::dprint, QSTR(67245, "- COOP health packs respawn FALSE\n"));
+			QBUILTIN(qb::dprint, QSTR(67252, "- COOP health packs respawn FALSE\n"));
 			// else dprint("+ COOP health packs respawn TRUE\n");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67246, "+ COOP health packs respawn TRUE\n"));
+			QBUILTIN(qb::dprint, QSTR(67253, "+ COOP health packs respawn TRUE\n"));
 			// if (ad_coop_powerups == ad_FALSE) dprint("- COOP powerups respawn FALSE\n");
 		}
 		if (G->ad_coop_powerups == G->cVR_OffHand)
 		{
-			QBUILTIN(qb::dprint, QSTR(67247, "- COOP powerups respawn FALSE\n"));
+			QBUILTIN(qb::dprint, QSTR(67254, "- COOP powerups respawn FALSE\n"));
 			// else dprint("+ COOP powerups respawn TRUE\n");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67248, "+ COOP powerups respawn TRUE\n"));
+			QBUILTIN(qb::dprint, QSTR(67255, "+ COOP powerups respawn TRUE\n"));
 			// dprint("--------------------------------------\n");
 		}
 	}
-	QBUILTIN(qb::dprint, QSTR(67115, "--------------------------------------\n"));
+	QBUILTIN(qb::dprint, QSTR(67122, "--------------------------------------\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1915,10 +1915,10 @@ void ad_givesigil (float ad_sigil_bit)
 		QCPP_LEAVE(); return;
 	}
 	// dprint("\b[SIGIL]\b Server updated (");
-	QBUILTIN(qb::dprint, QSTR(67249, "....... Server updated ("));
+	QBUILTIN(qb::dprint, QSTR(67256, "....... Server updated ("));
 	// dprint(ftos(ad_sigil_bit)); dprint(")\n");
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_sigil_bit));
-	QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	// if (ad_sigil_bit & ad_SVR_RUNE_KEY1) ad_update_configflag(ad_SVR_RUNE_KEY1,ad_TRUE);
 	if ((float)((int)ad_sigil_bit & (int)G->TRUE_) != 0.0f)
 	{
@@ -1967,19 +1967,19 @@ void ad_givekey (float ad_key_bit)
 		QCPP_LEAVE(); return;
 	}
 	// dprint("\b[KEYS]\b Inventory updated (");
-	QBUILTIN(qb::dprint, QSTR(67250, "...... Inventory updated ("));
+	QBUILTIN(qb::dprint, QSTR(67257, "...... Inventory updated ("));
 	// dprint(ftos(ad_key_bit)); dprint(")\n");
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_key_bit));
-	QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	// if (ad_key_bit & ad_IT_KEY1) self.items = self.items | ad_IT_KEY1;
 	if ((float)((int)ad_key_bit & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
 	{
-		QSETF(G->self, fld::items, 453616, (float)((int)E(G->self)->items | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+		QSETF(G->self, fld::items, 453625, (float)((int)E(G->self)->items | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 	}
 	// if (ad_key_bit & ad_IT_KEY2) self.items = self.items | ad_IT_KEY2;
 	if ((float)((int)ad_key_bit & (int)G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f)
 	{
-		QSETF(G->self, fld::items, 453623, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
+		QSETF(G->self, fld::items, 453632, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -2003,7 +2003,7 @@ void ad_toggleautoaim ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453634, 0.0f);
+	QSETF(G->self, fld::impulse, 453643, 0.0f);
 	// if (ad_autoaim_cvar >= 1) ad_autoaim_cvar = 0.93;
 	if (G->ad_autoaim_cvar >= 1.0f)
 	{
@@ -2016,18 +2016,18 @@ void ad_toggleautoaim ()
 		// cvar_set("sv_aim", ftos(ad_autoaim_cvar));
 	}
 	QBUILTIN(qb::ftos, G->ad_autoaim_cvar);
-	QBUILTIN(qb::cvar_set, QSTR(51102, "sv_aim"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51109, "sv_aim"), F(OFS_RETURN));
 	// sprint(self, "\b[Impulse]\b Auto aim state (");
-	qc::sprint(G->self, QSTR(67251, "......... Auto aim state ("));
+	qc::sprint(G->self, QSTR(67258, "......... Auto aim state ("));
 	// if (ad_autoaim_cvar < 1) sprint(self, "ON)\n");
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
-		qc::sprint(G->self, QSTR(67252, "ON)\n"));
+		qc::sprint(G->self, QSTR(67259, "ON)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "OFF)\n");
-	qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+	qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2050,7 +2050,7 @@ void ad_toggleprojsize ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453667, 0.0f);
+	QSETF(G->self, fld::impulse, 453676, 0.0f);
 	// if (ad_playerprojsize == 1) ad_playerprojsize = 0;
 	if (G->ad_playerprojsize == 1.0f)
 	{
@@ -2062,16 +2062,16 @@ void ad_toggleprojsize ()
 		G->ad_playerprojsize = 1.0f;
 		// sprint(self, "\b[Impulse]\b Player proj size (");
 	}
-	qc::sprint(G->self, QSTR(67254, "......... Player proj size ("));
+	qc::sprint(G->self, QSTR(67261, "......... Player proj size ("));
 	// if (ad_playerprojsize == 1) sprint(self, "SMALL)\n");
 	if (G->ad_playerprojsize == 1.0f)
 	{
-		qc::sprint(G->self, QSTR(67255, "SMALL)\n"));
+		qc::sprint(G->self, QSTR(67262, "SMALL)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "LARGE)\n");
-	qc::sprint(G->self, QSTR(67256, "LARGE)\n"));
+	qc::sprint(G->self, QSTR(67263, "LARGE)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2094,7 +2094,7 @@ void ad_togglezaware ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453695, 0.0f);
+	QSETF(G->self, fld::impulse, 453704, 0.0f);
 	// if (ad_query_configflag(ad_SVR_ZAWARE)) ad_update_configflag(ad_SVR_ZAWARE, ad_FALSE);
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f;
 	if (QI(t0))
@@ -2107,17 +2107,17 @@ void ad_togglezaware ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_SECONDARY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Z Aware Monsters (");
 	}
-	qc::sprint(G->self, QSTR(67257, "......... Z Aware Monsters ("));
+	qc::sprint(G->self, QSTR(67264, "......... Z Aware Monsters ("));
 	// if (ad_query_configflag(ad_SVR_ZAWARE)) sprint(self, "Disabled)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTR(67258, "Disabled)\n"));
+		qc::sprint(G->self, QSTR(67265, "Disabled)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "Enabled)\n");
-	qc::sprint(G->self, QSTR(67259, "Enabled)\n"));
+	qc::sprint(G->self, QSTR(67266, "Enabled)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2140,27 +2140,27 @@ void ad_togglepixels ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453731, 0.0f);
+	QSETF(G->self, fld::impulse, 453740, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b texture filtering (");
-	qc::sprint(G->self, QSTR(67260, ".......... texture filtering ("));
+	qc::sprint(G->self, QSTR(67267, ".......... texture filtering ("));
 	// if (ad_pixelmode == ad_TRUE) {
 	if (G->ad_pixelmode == G->TRUE_)
 	{
 		// ad_pixelmode = ad_FALSE;
 		G->ad_pixelmode = G->cVR_OffHand;
 		// stuffcmd(self, "\ngl_texturemode GL_LINEAR_MIPMAP_LINEAR\n");
-		qc::stuffcmd(G->self, QSTR(67261, "\ngl_texturemode GL_LINEAR_MIPMAP_LINEAR\n"));
+		qc::stuffcmd(G->self, QSTR(67268, "\ngl_texturemode GL_LINEAR_MIPMAP_LINEAR\n"));
 		// sprint(self, "blurry)\n");
-		qc::sprint(G->self, QSTR(67262, "blurry)\n"));
+		qc::sprint(G->self, QSTR(67269, "blurry)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_pixelmode = ad_TRUE;
 	G->ad_pixelmode = G->TRUE_;
 	// stuffcmd(self, "\ngl_texturemode GL_NEAREST_MIPMAP_LINEAR\n");
-	qc::stuffcmd(G->self, QSTR(67263, "\ngl_texturemode GL_NEAREST_MIPMAP_LINEAR\n"));
+	qc::stuffcmd(G->self, QSTR(67270, "\ngl_texturemode GL_NEAREST_MIPMAP_LINEAR\n"));
 	// sprint(self, "crispy)\n");
-	qc::sprint(G->self, QSTR(67264, "crispy)\n"));
+	qc::sprint(G->self, QSTR(67271, "crispy)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2183,7 +2183,7 @@ void ad_togglefootstep ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453762, 0.0f);
+	QSETF(G->self, fld::impulse, 453771, 0.0f);
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP)) ad_update_configflag(ad_SVR_FOOTSTEP, ad_FALSE);
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f;
 	if (QI(t0))
@@ -2196,17 +2196,17 @@ void ad_togglefootstep ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_SECONDARY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b footsteps (");
 	}
-	qc::sprint(G->self, QSTR(67265, "......... footsteps ("));
+	qc::sprint(G->self, QSTR(67272, "......... footsteps ("));
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2229,7 +2229,7 @@ void ad_toggleliquiddmg ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453798, 0.0f);
+	QSETF(G->self, fld::impulse, 453807, 0.0f);
 	// if (ad_query_configflag(ad_SVR_LIQDAM)) ad_update_configflag(ad_SVR_LIQDAM, ad_FALSE);
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f;
 	if (QI(t0))
@@ -2242,17 +2242,17 @@ void ad_toggleliquiddmg ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_PRIMARY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Monster Liquid Damage (");
 	}
-	qc::sprint(G->self, QSTR(67266, "......... Monster Liquid Damage ("));
+	qc::sprint(G->self, QSTR(67273, "......... Monster Liquid Damage ("));
 	// if (ad_query_configflag(ad_SVR_LIQDAM)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2275,7 +2275,7 @@ void ad_toggleshotgunproj ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453834, 0.0f);
+	QSETF(G->self, fld::impulse, 453843, 0.0f);
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ)) ad_update_configflag(ad_SVR_SHOTGPROJ, ad_FALSE);
 	t0 = qc::ad_query_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
 	if (QI(t0))
@@ -2288,17 +2288,17 @@ void ad_toggleshotgunproj ()
 		qc::ad_update_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Shotgun Projectiles (");
 	}
-	qc::sprint(G->self, QSTR(67267, "......... Shotgun Projectiles ("));
+	qc::sprint(G->self, QSTR(67274, "......... Shotgun Projectiles ("));
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2321,7 +2321,7 @@ void ad_toggleshotguncase ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453870, 0.0f);
+	QSETF(G->self, fld::impulse, 453879, 0.0f);
 	// if (ad_query_configflag(ad_SVR_SHOTGCASE)) ad_update_configflag(ad_SVR_SHOTGCASE, ad_FALSE);
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f;
 	if (QI(t0))
@@ -2334,17 +2334,17 @@ void ad_toggleshotguncase ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_BUSY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Shotgun Casing (");
 	}
-	qc::sprint(G->self, QSTR(67268, "......... Shotgun Casing ("));
+	qc::sprint(G->self, QSTR(67275, "......... Shotgun Casing ("));
 	// if (ad_query_configflag(ad_SVR_SHOTGCASE)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2367,7 +2367,7 @@ void ad_togglenomwheelskip ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453906, 0.0f);
+	QSETF(G->self, fld::impulse, 453915, 0.0f);
 	// if (ad_query_configflag(ad_SVR_MWHEELSKIP)) ad_update_configflag(ad_SVR_MWHEELSKIP, ad_FALSE);
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f;
 	if (QI(t0))
@@ -2380,17 +2380,17 @@ void ad_togglenomwheelskip ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_PRIMARY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Mouse Wheel NG/SNG skip (");
 	}
-	qc::sprint(G->self, QSTR(67269, "......... Mouse Wheel NG/SNG skip ("));
+	qc::sprint(G->self, QSTR(67276, "......... Mouse Wheel NG/SNG skip ("));
 	// if (ad_query_configflag(ad_SVR_MWHEELSKIP)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2413,7 +2413,7 @@ void ad_toggletrackmissile ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453942, 0.0f);
+	QSETF(G->self, fld::impulse, 453951, 0.0f);
 	// if (ad_map_notrackondeath == ad_TRUE) ad_map_notrackondeath = ad_FALSE;
 	if (G->ad_map_notrackondeath == G->TRUE_)
 	{
@@ -2425,16 +2425,16 @@ void ad_toggletrackmissile ()
 		G->ad_map_notrackondeath = G->TRUE_;
 		// sprint(self, "\b[Impulse]\b Tracking Missiles (");
 	}
-	qc::sprint(G->self, QSTR(67270, "......... Tracking Missiles ("));
+	qc::sprint(G->self, QSTR(67277, "......... Tracking Missiles ("));
 	// if (ad_map_notrackondeath == ad_FALSE) sprint(self, "OFF)\n");
 	if (G->ad_map_notrackondeath == G->cVR_OffHand)
 	{
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2463,23 +2463,23 @@ void ad_togglecoopartifacts ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 453974, 0.0f);
+	QSETF(G->self, fld::impulse, 453983, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Drop Artifacts (");
-	qc::sprint(G->self, QSTR(67271, ".......... COOP Drop Artifacts ("));
+	qc::sprint(G->self, QSTR(67278, ".......... COOP Drop Artifacts ("));
 	// if (ad_coop_artifacts == ad_TRUE) {
 	if (G->ad_coop_artifacts == G->TRUE_)
 	{
 		// ad_coop_artifacts = ad_FALSE;
 		G->ad_coop_artifacts = G->cVR_OffHand;
 		// sprint(self, "OFF)\n");
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_coop_artifacts = ad_TRUE;
 	G->ad_coop_artifacts = G->TRUE_;
 	// sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2508,23 +2508,23 @@ void ad_togglecoopweapons ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454003, 0.0f);
+	QSETF(G->self, fld::impulse, 454012, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Weapons Respawn (");
-	qc::sprint(G->self, QSTR(67272, ".......... COOP Weapons Respawn ("));
+	qc::sprint(G->self, QSTR(67279, ".......... COOP Weapons Respawn ("));
 	// if (ad_coop_weapons == ad_TRUE) {
 	if (G->ad_coop_weapons == G->TRUE_)
 	{
 		// ad_coop_weapons = ad_FALSE;
 		G->ad_coop_weapons = G->cVR_OffHand;
 		// sprint(self, "ON)\n");
-		qc::sprint(G->self, QSTR(67252, "ON)\n"));
+		qc::sprint(G->self, QSTR(67259, "ON)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_coop_weapons = ad_TRUE;
 	G->ad_coop_weapons = G->TRUE_;
 	// sprint(self, "OFF)\n");
-	qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+	qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2553,23 +2553,23 @@ void ad_togglecoopammoboxes ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454032, 0.0f);
+	QSETF(G->self, fld::impulse, 454041, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Ammo Boxes Respawn (");
-	qc::sprint(G->self, QSTR(67273, ".......... COOP Ammo Boxes Respawn ("));
+	qc::sprint(G->self, QSTR(67280, ".......... COOP Ammo Boxes Respawn ("));
 	// if (ad_coop_ammoboxes == ad_TRUE) {
 	if (G->ad_coop_ammoboxes == G->TRUE_)
 	{
 		// ad_coop_ammoboxes = ad_FALSE;
 		G->ad_coop_ammoboxes = G->cVR_OffHand;
 		// sprint(self, "OFF)\n");
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_coop_ammoboxes = ad_TRUE;
 	G->ad_coop_ammoboxes = G->TRUE_;
 	// sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2598,23 +2598,23 @@ void ad_togglecoophealth ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454061, 0.0f);
+	QSETF(G->self, fld::impulse, 454070, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Health Packs Respawn (");
-	qc::sprint(G->self, QSTR(67274, ".......... COOP Health Packs Respawn ("));
+	qc::sprint(G->self, QSTR(67281, ".......... COOP Health Packs Respawn ("));
 	// if (ad_coop_health == ad_TRUE) {
 	if (G->ad_coop_health == G->TRUE_)
 	{
 		// ad_coop_health = ad_FALSE;
 		G->ad_coop_health = G->cVR_OffHand;
 		// sprint(self, "OFF)\n");
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_coop_health = ad_TRUE;
 	G->ad_coop_health = G->TRUE_;
 	// sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2643,23 +2643,23 @@ void ad_togglecooppowerups ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454090, 0.0f);
+	QSETF(G->self, fld::impulse, 454099, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Powerups Respawn (");
-	qc::sprint(G->self, QSTR(67275, ".......... COOP Powerups Respawn ("));
+	qc::sprint(G->self, QSTR(67282, ".......... COOP Powerups Respawn ("));
 	// if (ad_coop_powerups == ad_TRUE) {
 	if (G->ad_coop_powerups == G->TRUE_)
 	{
 		// ad_coop_powerups = ad_FALSE;
 		G->ad_coop_powerups = G->cVR_OffHand;
 		// sprint(self, "OFF)\n");
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// ad_coop_powerups = ad_TRUE;
 	G->ad_coop_powerups = G->TRUE_;
 	// sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2703,7 +2703,7 @@ void ad_toggleweather ()
 	if (!QI(G->ad_ext_active))
 	{
 		// sprint(self,"\b[Impulse]\b Engine does not support weather.\n");
-		qc::sprint(G->self, QSTR(67276, "......... Engine does not support weather.\n"));
+		qc::sprint(G->self, QSTR(67283, "......... Engine does not support weather.\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -2711,12 +2711,12 @@ void ad_toggleweather ()
 	if ((!G->ad_ext_dprain) || (!G->ad_ext_dpsnow))
 	{
 		// sprint(self,"\b[Impulse]\b Weather particles not available.\n");
-		qc::sprint(G->self, QSTR(67277, "......... Weather particles not available.\n"));
+		qc::sprint(G->self, QSTR(67284, "......... Weather particles not available.\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454136, 0.0f);
+	QSETF(G->self, fld::impulse, 454145, 0.0f);
 	// if (ad_weathersys == ad_TRUE) ad_weathersys = ad_FALSE;
 	if (G->ad_weathersys == G->TRUE_)
 	{
@@ -2728,29 +2728,29 @@ void ad_toggleweather ()
 		G->ad_weathersys = G->TRUE_;
 		// sprint(self, "\b[Impulse]\b Particle weather system (");
 	}
-	qc::sprint(G->self, QSTR(67278, "......... Particle weather system ("));
+	qc::sprint(G->self, QSTR(67285, "......... Particle weather system ("));
 	// if (ad_weathersys == ad_FALSE) sprint(self, "OFF)\n");
 	if (G->ad_weathersys == G->cVR_OffHand)
 	{
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// else sprint(self, "ON)\n");
 	}
 	else
 	{
-		qc::sprint(G->self, QSTR(67252, "ON)\n"));
+		qc::sprint(G->self, QSTR(67259, "ON)\n"));
 		// if (ad_checkextension("FTE_SV_POINTPARTICLES"))
 	}
-	t0 = QBUILTINF(qb::ad_checkextension, QSTR(67279, "FTE_SV_POINTPARTICLES")) != 0.0f;
+	t0 = QBUILTINF(qb::ad_checkextension, QSTR(67286, "FTE_SV_POINTPARTICLES")) != 0.0f;
 	if (QI(t0))
 	{
 		// if (ad_weathersys == ad_TRUE) stuffcmd(self, "\nr_part_rain 1\n");
 		if (G->ad_weathersys == G->TRUE_)
 		{
-			qc::stuffcmd(G->self, QSTR(67280, "\nr_part_rain 1\n"));
+			qc::stuffcmd(G->self, QSTR(67287, "\nr_part_rain 1\n"));
 			// else stuffcmd(self, "\nr_part_rain 0\n");
-			goto s454184;
+			goto s454193;
 		}
-		qc::stuffcmd(G->self, QSTR(67281, "\nr_part_rain 0\n"));
+		qc::stuffcmd(G->self, QSTR(67288, "\nr_part_rain 0\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -2758,18 +2758,18 @@ void ad_toggleweather ()
 	if (G->ad_weathersys == G->TRUE_)
 	{
 		// stuffcmd(self, "\ncl_particles_rain 1\n");
-		qc::stuffcmd(G->self, QSTR(67282, "\ncl_particles_rain 1\n"));
+		qc::stuffcmd(G->self, QSTR(67289, "\ncl_particles_rain 1\n"));
 		// stuffcmd(self, "\ncl_particles_snow 1\n");
-		qc::stuffcmd(G->self, QSTR(67283, "\ncl_particles_snow 1\n"));
+		qc::stuffcmd(G->self, QSTR(67290, "\ncl_particles_snow 1\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// stuffcmd(self, "\ncl_particles_rain 0\n");
-	qc::stuffcmd(G->self, QSTR(67284, "\ncl_particles_rain 0\n"));
+	qc::stuffcmd(G->self, QSTR(67291, "\ncl_particles_rain 0\n"));
 	// stuffcmd(self, "\ncl_particles_snow 0\n");
-	qc::stuffcmd(G->self, QSTR(67285, "\ncl_particles_snow 0\n"));
+	qc::stuffcmd(G->self, QSTR(67292, "\ncl_particles_snow 0\n"));
 	// };
-s454184:
+s454193:
 	QCPP_LEAVE(); return;
 }
 
@@ -2791,7 +2791,7 @@ void ad_togglebodyremoval ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454193, 0.0f);
+	QSETF(G->self, fld::impulse, 454202, 0.0f);
 	// if (ad_map_bodyfadeaway > 0) ad_map_bodyfadeaway = 0;
 	if (G->ad_map_bodyfadeaway > 0.0f)
 	{
@@ -2803,16 +2803,16 @@ void ad_togglebodyremoval ()
 		G->ad_map_bodyfadeaway = 5.0f;
 		// sprint(self, "\b[Impulse]\b Monster body removal (");
 	}
-	qc::sprint(G->self, QSTR(67286, "......... Monster body removal ("));
+	qc::sprint(G->self, QSTR(67293, "......... Monster body removal ("));
 	// if (ad_map_bodyfadeaway > 0) sprint(self, "ON)\n");
 	if (G->ad_map_bodyfadeaway > 0.0f)
 	{
-		qc::sprint(G->self, QSTR(67252, "ON)\n"));
+		qc::sprint(G->self, QSTR(67259, "ON)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "OFF)\n");
-	qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+	qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2835,20 +2835,20 @@ void ad_togglenotargetblock ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454221, 0.0f);
+	QSETF(G->self, fld::impulse, 454230, 0.0f);
 	// ad_map_notargetblock =  1 - ad_map_notargetblock;
 	G->ad_map_notargetblock = 1.0f - G->ad_map_notargetblock;
 	// sprint(self, "\b[Impulse]\b notarget item block (");
-	qc::sprint(G->self, QSTR(67287, "......... notarget item block ("));
+	qc::sprint(G->self, QSTR(67294, "......... notarget item block ("));
 	// if (ad_map_notargetblock > 0) sprint(self, "OFF)\n");
 	if (G->ad_map_notargetblock > 0.0f)
 	{
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2871,7 +2871,7 @@ void ad_display_randomizer ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454245, 0.0f);
+	QSETF(G->self, fld::impulse, 454254, 0.0f);
 	// ad_displaycenter_randomseed();
 	qc::ad_displaycenter_randomseed();
 	// };
@@ -2896,7 +2896,7 @@ void ad_display_randflags ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454257, 0.0f);
+	QSETF(G->self, fld::impulse, 454266, 0.0f);
 	// ad_displaydebug_randflags();
 	qc::ad_displaydebug_randflags();
 	// };
@@ -2921,7 +2921,7 @@ void ad_display_randupgrade ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454269, 0.0f);
+	QSETF(G->self, fld::impulse, 454278, 0.0f);
 	// ad_displaydebug_weaponupgrades();
 	qc::ad_displaydebug_weaponupgrades();
 	// };
@@ -2946,7 +2946,7 @@ void ad_reset_randomizer ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454281, 0.0f);
+	QSETF(G->self, fld::impulse, 454290, 0.0f);
 	// ad_rnd_ResetRandomSeed(ad_RND_ACTIVERESET);
 	qc::ad_rnd_ResetRandomSeed(G->SPAWNFLAG_SF_SILENT_WAKEUP_);
 	// };
@@ -2984,53 +2984,53 @@ void ad_togglehpmax (float ad_hpshift)
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454302, 0.0f);
+	QSETF(G->self, fld::impulse, 454311, 0.0f);
 	// if (self.ad_tog_health <= 0) self.ad_tog_health = 1;
 	if (E(G->self)->ad_tog_health <= 0.0f)
 	{
-		QSETF(G->self, fld::ad_tog_health, 454307, 1.0f);
+		QSETF(G->self, fld::ad_tog_health, 454316, 1.0f);
 	}
 	// sprint(self, "\b[Impulse]\b Max HP/Mega (");
-	qc::sprint(G->self, QSTR(67288, "......... Max HP/Mega ("));
+	qc::sprint(G->self, QSTR(67295, "......... Max HP/Mega ("));
 	// sprint(self, ftos(ad_HEAL_PLAYMAX * self.ad_tog_health));
 	QBUILTIN(qb::ftos, G->VR_SHOVE_MINSPEED_ * E(G->self)->ad_tog_health);
 	qc::sprint(G->self, QI(F(OFS_RETURN)));
 	// self.ad_tog_health = self.ad_tog_health - ad_hpshift;
-	QSETF(G->self, fld::ad_tog_health, 454320, E(G->self)->ad_tog_health - ad_hpshift);
+	QSETF(G->self, fld::ad_tog_health, 454329, E(G->self)->ad_tog_health - ad_hpshift);
 	// if (self.ad_tog_health <= 0) self.ad_tog_health = 1;
 	if (E(G->self)->ad_tog_health <= 0.0f)
 	{
-		QSETF(G->self, fld::ad_tog_health, 454325, 1.0f);
+		QSETF(G->self, fld::ad_tog_health, 454334, 1.0f);
 	}
 	// sprint(self, ") - (");
-	qc::sprint(G->self, QSTR(67289, ") - ("));
+	qc::sprint(G->self, QSTR(67296, ") - ("));
 	// sprint(self, ftos(ad_HEAL_PLAYMAX * self.ad_tog_health));
 	QBUILTIN(qb::ftos, G->VR_SHOVE_MINSPEED_ * E(G->self)->ad_tog_health);
 	qc::sprint(G->self, QI(F(OFS_RETURN)));
 	// sprint(self, ")\n");
-	qc::sprint(G->self, QSTR(62824, ")\n"));
+	qc::sprint(G->self, QSTR(62831, ")\n"));
 	// ad_playent = find(world, classname, "player");
-	ad_playent = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	ad_playent = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while (ad_playent) {
 	for (;;)
 	{
 		QCPP_LOOP(1);
 		if (!ad_playent) break;
 		// ad_playent.ad_tog_health = self.ad_tog_health;
-		QSETF(ad_playent, fld::ad_tog_health, 454346, E(G->self)->ad_tog_health);
+		QSETF(ad_playent, fld::ad_tog_health, 454355, E(G->self)->ad_tog_health);
 		// ad_playent.max_health = ad_HEAL_PLAYMAX * ad_playent.ad_tog_health;
-		QSETF(ad_playent, fld::max_health, 454350, G->VR_SHOVE_MINSPEED_ * E(ad_playent)->ad_tog_health);
+		QSETF(ad_playent, fld::max_health, 454359, G->VR_SHOVE_MINSPEED_ * E(ad_playent)->ad_tog_health);
 		// ad_playent.ad_mega_health = ad_HEAL_MEGAMAX * ad_playent.ad_tog_health;
-		QSETF(ad_playent, fld::ad_mega_health, 454354, G->VR_THROW_MISSILE_SPEED_ * E(ad_playent)->ad_tog_health);
+		QSETF(ad_playent, fld::ad_mega_health, 454363, G->VR_THROW_MISSILE_SPEED_ * E(ad_playent)->ad_tog_health);
 		// if (ad_playent.max_health <= 0) ad_playent.max_health = ad_HEAL_PLAYMAX;
 		if (E(ad_playent)->max_health <= 0.0f)
 		{
-			QSETF(ad_playent, fld::max_health, 454359, G->VR_SHOVE_MINSPEED_);
+			QSETF(ad_playent, fld::max_health, 454368, G->VR_SHOVE_MINSPEED_);
 		}
 		// if (ad_playent.ad_mega_health <= 0) ad_playent.ad_mega_health = ad_HEAL_MEGAMAX;
 		if (E(ad_playent)->ad_mega_health <= 0.0f)
 		{
-			QSETF(ad_playent, fld::ad_mega_health, 454364, G->VR_THROW_MISSILE_SPEED_);
+			QSETF(ad_playent, fld::ad_mega_health, 454373, G->VR_THROW_MISSILE_SPEED_);
 		}
 		// if (ad_playent.health > ad_playent.max_health) {
 		if (E(ad_playent)->health > E(ad_playent)->max_health)
@@ -3038,10 +3038,10 @@ void ad_togglehpmax (float ad_hpshift)
 			// ad_T_Damage(ad_playent, world, world, 1, ad_NOARMOR);
 			qc::ad_T_Damage(ad_playent, G->world, G->world, 1.0f, G->VR_ATT_DAGGER_);
 			// ad_playent.health = ad_playent.max_health;
-			QSETF(ad_playent, fld::health, 454377, E(ad_playent)->max_health);
+			QSETF(ad_playent, fld::health, 454386, E(ad_playent)->max_health);
 		}
 		// ad_playent = find(ad_playent, classname, "player");
-		ad_playent = QBUILTINI(qb::find, ad_playent, fld::classname, QSTR(53476, "player"));
+		ad_playent = QBUILTINI(qb::find, ad_playent, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// };
@@ -3078,14 +3078,14 @@ void ad_toggleupgradeaxe ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454402, 0.0f);
+	QSETF(G->self, fld::impulse, 454411, 0.0f);
 	// if (self.ad_moditems & ad_IT_UPGRADE_AXE) {
 	if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
 		// dprint("\b[Impulse]\b Shadow Axe Removed\n");
-		QBUILTIN(qb::dprint, QSTR(67290, "......... Shadow Axe Removed\n"));
+		QBUILTIN(qb::dprint, QSTR(67297, "......... Shadow Axe Removed\n"));
 		// self.ad_moditems = self.ad_moditems - ad_IT_UPGRADE_AXE;
-		QSETF(G->self, fld::ad_moditems, 454412, E(G->self)->ad_moditems - G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		QSETF(G->self, fld::ad_moditems, 454421, E(G->self)->ad_moditems - G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		// ad_update_configflag(ad_SVR_UPDAXE, ad_FALSE);
 		qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, G->cVR_OffHand);
 		// else {
@@ -3096,21 +3096,21 @@ void ad_toggleupgradeaxe ()
 		if ((float)((int)E(G->self)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 		{
 			// dprint ("\b[Impulse]\b Removing Grapple Hook!\n");
-			QBUILTIN(qb::dprint, QSTR(67291, "......... Removing Grapple Hook!\n"));
+			QBUILTIN(qb::dprint, QSTR(67298, "......... Removing Grapple Hook!\n"));
 			// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_UPGRADE_GHOOK);
 			t0 = E(G->self)->ad_moditems - (float)((int)E(G->self)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_);
-			QSETF(G->self, fld::ad_moditems, 454428, t0);
+			QSETF(G->self, fld::ad_moditems, 454437, t0);
 			// ad_update_configflag(ad_SVR_UPDGHOOK, ad_FALSE);
 			qc::ad_update_configflag(G->FL_FORCEGRABBABLE_, G->cVR_OffHand);
 		}
 		// dprint("\b[Impulse]\b Shadow Axe Added\n");
-		QBUILTIN(qb::dprint, QSTR(67292, "......... Shadow Axe Added\n"));
+		QBUILTIN(qb::dprint, QSTR(67299, "......... Shadow Axe Added\n"));
 		// self.ad_moditems = self.ad_moditems | ad_IT_UPGRADE_AXE;
-		QSETF(G->self, fld::ad_moditems, 454437, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+		QSETF(G->self, fld::ad_moditems, 454446, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 		// ad_update_configflag(ad_SVR_UPDAXE, ad_TRUE);
 		qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, G->TRUE_);
 		// self.weapon = ad_IT_AXE;
-		QSETF(G->self, fld::weapon, 454442, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		QSETF(G->self, fld::weapon, 454451, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		// if (self.weapon == ad_IT_AXE) ad_W_SetCurrentAmmo(self);
 	}
 	if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
@@ -3151,7 +3151,7 @@ void ad_toggleupgradehook ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454466, 0.0f);
+	QSETF(G->self, fld::impulse, 454475, 0.0f);
 	// if (!self.ad_hookent) ad_GrappleHook_Setup();
 	if (!E(G->self)->ad_hookent)
 	{
@@ -3164,17 +3164,17 @@ void ad_toggleupgradehook ()
 		if (E(G->self)->ad_gh_hookstyle == G->cVR_OffHand)
 		{
 			// self.ad_gh_hookstyle = ad_GNC_HOOKBOOST;
-			QSETF(G->self, fld::ad_gh_hookstyle, 454478, G->TRUE_);
+			QSETF(G->self, fld::ad_gh_hookstyle, 454487, G->TRUE_);
 			// dprint("\b[Impulse]\b BOOST Grapple Hook Style\n");
-			QBUILTIN(qb::dprint, QSTR(67293, "......... BOOST Grapple Hook Style\n"));
+			QBUILTIN(qb::dprint, QSTR(67300, "......... BOOST Grapple Hook Style\n"));
 			// else {
 			// dprint("\b[Impulse]\b Grapple Hook Removed!\n");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67294, "......... Grapple Hook Removed!\n"));
+			QBUILTIN(qb::dprint, QSTR(67301, "......... Grapple Hook Removed!\n"));
 			// self.ad_moditems = self.ad_moditems - ad_IT_UPGRADE_GHOOK;
-			QSETF(G->self, fld::ad_moditems, 454487, E(G->self)->ad_moditems - G->VR_HANDGUARD_MAIN_);
+			QSETF(G->self, fld::ad_moditems, 454496, E(G->self)->ad_moditems - G->VR_HANDGUARD_MAIN_);
 			// ad_update_configflag(ad_SVR_UPDGHOOK, ad_FALSE);
 			qc::ad_update_configflag(G->FL_FORCEGRABBABLE_, G->cVR_OffHand);
 			// else {
@@ -3186,23 +3186,23 @@ void ad_toggleupgradehook ()
 		if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 		{
 			// dprint("\b[Impulse]\b Removing Shadow Axe!\n");
-			QBUILTIN(qb::dprint, QSTR(67295, "......... Removing Shadow Axe!\n"));
+			QBUILTIN(qb::dprint, QSTR(67302, "......... Removing Shadow Axe!\n"));
 			// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_UPGRADE_AXE);
 			t0 = E(G->self)->ad_moditems - (float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
-			QSETF(G->self, fld::ad_moditems, 454503, t0);
+			QSETF(G->self, fld::ad_moditems, 454512, t0);
 			// ad_update_configflag(ad_SVR_UPDAXE, ad_FALSE);
 			qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, G->cVR_OffHand);
 		}
 		// dprint("\b[Impulse]\b LINE Grapple Hook Added\n");
-		QBUILTIN(qb::dprint, QSTR(67296, "......... LINE Grapple Hook Added\n"));
+		QBUILTIN(qb::dprint, QSTR(67303, "......... LINE Grapple Hook Added\n"));
 		// self.ad_moditems = self.ad_moditems | ad_IT_UPGRADE_GHOOK;
-		QSETF(G->self, fld::ad_moditems, 454512, (float)((int)E(G->self)->ad_moditems | (int)G->VR_HANDGUARD_MAIN_));
+		QSETF(G->self, fld::ad_moditems, 454521, (float)((int)E(G->self)->ad_moditems | (int)G->VR_HANDGUARD_MAIN_));
 		// self.ad_gh_hookstyle = ad_GNC_HOOKLINE;
-		QSETF(G->self, fld::ad_gh_hookstyle, 454514, 0.0f);
+		QSETF(G->self, fld::ad_gh_hookstyle, 454523, 0.0f);
 		// ad_update_configflag(ad_SVR_UPDGHOOK, ad_TRUE);
 		qc::ad_update_configflag(G->FL_FORCEGRABBABLE_, G->TRUE_);
 		// self.weapon = ad_IT_AXE;
-		QSETF(G->self, fld::weapon, 454519, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		QSETF(G->self, fld::weapon, 454528, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		// ad_GrappleHook_Display();
 	}
 	qc::ad_GrappleHook_Display();
@@ -3242,24 +3242,24 @@ void ad_toggleupgradessg ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454541, 0.0f);
+	QSETF(G->self, fld::impulse, 454550, 0.0f);
 	// if (self.ad_moditems & ad_IT_UPGRADE_SSG) {
 	if ((float)((int)E(G->self)->ad_moditems & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// dprint("\b[Impulse]\b Widowmaker Shotgun Removed\n");
-		QBUILTIN(qb::dprint, QSTR(67297, "......... Widowmaker Shotgun Removed\n"));
+		QBUILTIN(qb::dprint, QSTR(67304, "......... Widowmaker Shotgun Removed\n"));
 		// self.ad_moditems = self.ad_moditems - ad_IT_UPGRADE_SSG;
-		QSETF(G->self, fld::ad_moditems, 454551, E(G->self)->ad_moditems - G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::ad_moditems, 454560, E(G->self)->ad_moditems - G->VR_ATT_DAGGER_);
 		// else {
 		// dprint("\b[Impulse]\b Widowmaker Shotgun Added\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67298, "......... Widowmaker Shotgun Added\n"));
+		QBUILTIN(qb::dprint, QSTR(67305, "......... Widowmaker Shotgun Added\n"));
 		// self.ad_moditems = self.ad_moditems | ad_IT_UPGRADE_SSG;
-		QSETF(G->self, fld::ad_moditems, 454558, (float)((int)E(G->self)->ad_moditems | (int)G->VR_ATT_DAGGER_));
+		QSETF(G->self, fld::ad_moditems, 454567, (float)((int)E(G->self)->ad_moditems | (int)G->VR_ATT_DAGGER_));
 		// self.weapon = ad_IT_SUPER_SHOTGUN;
-		QSETF(G->self, fld::weapon, 454560, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::weapon, 454569, G->VR_ATT_DAGGER_);
 		// ad_W_SetCurrentAmmo(self);
 	}
 	qc::ad_W_SetCurrentAmmo(G->self);
@@ -3297,24 +3297,24 @@ void ad_toggleupgradelg ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454581, 0.0f);
+	QSETF(G->self, fld::impulse, 454590, 0.0f);
 	// if (self.ad_moditems & ad_IT_UPGRADE_LG) {
 	if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// dprint("\b[Impulse]\b Plasma Gun Removed\n");
-		QBUILTIN(qb::dprint, QSTR(67299, "......... Plasma Gun Removed\n"));
+		QBUILTIN(qb::dprint, QSTR(67306, "......... Plasma Gun Removed\n"));
 		// self.ad_moditems = self.ad_moditems - ad_IT_UPGRADE_LG;
-		QSETF(G->self, fld::ad_moditems, 454591, E(G->self)->ad_moditems - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		QSETF(G->self, fld::ad_moditems, 454600, E(G->self)->ad_moditems - G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// else {
 		// dprint("\b[Impulse]\b Plasma Gun Added\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67300, "......... Plasma Gun Added\n"));
+		QBUILTIN(qb::dprint, QSTR(67307, "......... Plasma Gun Added\n"));
 		// self.ad_moditems = self.ad_moditems | ad_IT_UPGRADE_LG;
-		QSETF(G->self, fld::ad_moditems, 454598, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		QSETF(G->self, fld::ad_moditems, 454607, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// self.weapon = ad_IT_LIGHTNING;
-		QSETF(G->self, fld::weapon, 454600, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		QSETF(G->self, fld::weapon, 454609, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// ad_W_SetCurrentAmmo(self);
 	}
 	qc::ad_W_SetCurrentAmmo(G->self);
@@ -3346,7 +3346,7 @@ void ad_toggledevhelpers ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454617, 0.0f);
+	QSETF(G->self, fld::impulse, 454626, 0.0f);
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) ad_update_configflag(ad_SVR_DEVHELPER, ad_FALSE);
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f;
 	if (QI(t0))
@@ -3359,17 +3359,17 @@ void ad_toggledevhelpers ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Dev Helpers are (");
 	}
-	qc::sprint(G->self, QSTR(67301, "......... Dev Helpers are ("));
+	qc::sprint(G->self, QSTR(67308, "......... Dev Helpers are ("));
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTR(67253, "OFF)\n"));
+		qc::sprint(G->self, QSTR(67260, "OFF)\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTR(67252, "ON)\n"));
+	qc::sprint(G->self, QSTR(67259, "ON)\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3398,7 +3398,7 @@ void ad_CycleParticleDebug ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454657, 0.0f);
+	QSETF(G->self, fld::impulse, 454666, 0.0f);
 	// ad_part_debug = ad_part_debug + 1;
 	G->ad_part_debug = G->ad_part_debug + 1.0f;
 	// if (ad_part_debug > ad_PARTICLE_DEBUGMAX) ad_part_debug = 0;
@@ -3407,12 +3407,12 @@ void ad_CycleParticleDebug ()
 		G->ad_part_debug = 0.0f;
 	}
 	// sprint(self, "\b[Impulse]\b Particle debug level (");
-	qc::sprint(G->self, QSTR(67302, "......... Particle debug level ("));
+	qc::sprint(G->self, QSTR(67309, "......... Particle debug level ("));
 	// sprint(self, ftos(ad_part_debug));
 	QBUILTIN(qb::ftos, G->ad_part_debug);
 	qc::sprint(G->self, QI(F(OFS_RETURN)));
 	// sprint(self, ")\n");
-	qc::sprint(G->self, QSTR(62824, ")\n"));
+	qc::sprint(G->self, QSTR(62831, ")\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3447,26 +3447,26 @@ void ad_CheatCommand ()
 		QCPP_LEAVE(); return;
 	}
 	// dprint("\b[Impulse 9]\b Weapon Cheat Command\n");
-	QBUILTIN(qb::dprint, QSTR(67303, "........... Weapon Cheat Command\n"));
+	QBUILTIN(qb::dprint, QSTR(67310, "........... Weapon Cheat Command\n"));
 	// dprint("- Use Impulse 245 to get silver/gold keys!\n");
-	QBUILTIN(qb::dprint, QSTR(67304, "- Use Impulse 245 to get silver/gold keys!\n"));
+	QBUILTIN(qb::dprint, QSTR(67311, "- Use Impulse 245 to get silver/gold keys!\n"));
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454695, 0.0f);
+	QSETF(G->self, fld::impulse, 454704, 0.0f);
 	// self.ammo_rockets = 75;
-	QSETF(G->self, fld::ammo_rockets, 454697, 75.0f);
+	QSETF(G->self, fld::ammo_rockets, 454706, 75.0f);
 	// self.ammo_nails = 150;
-	QSETF(G->self, fld::ammo_nails, 454699, 150.0f);
+	QSETF(G->self, fld::ammo_nails, 454708, 150.0f);
 	// self.ammo_shells = 150;
-	QSETF(G->self, fld::ammo_shells, 454701, 150.0f);
+	QSETF(G->self, fld::ammo_shells, 454710, 150.0f);
 	// self.ammo_cells = 150;
-	QSETF(G->self, fld::ammo_cells, 454703, 150.0f);
+	QSETF(G->self, fld::ammo_cells, 454712, 150.0f);
 	// self.items = self.items | ad_IT_AXE | ad_IT_SHOTGUN | ad_IT_SUPER_SHOTGUN | ad_IT_NAILGUN |
 	// ad_IT_SUPER_NAILGUN | ad_IT_GRENADE_LAUNCHER | ad_IT_ROCKET_LAUNCHER | ad_IT_LIGHTNING;
-	QSETF(G->self, fld::items, 454714, (float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) | (int)G->TRUE_) | (int)G->VR_ATT_DAGGER_) | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) | (int)G->FL_CLIENT_) | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) | (int)G->FL_MONSTER_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	QSETF(G->self, fld::items, 454723, (float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) | (int)G->TRUE_) | (int)G->VR_ATT_DAGGER_) | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) | (int)G->FL_CLIENT_) | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) | (int)G->FL_MONSTER_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// self.items = self.items | ad_IT_ARMOR1;
-	QSETF(G->self, fld::items, 454718, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	QSETF(G->self, fld::items, 454727, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
 	// self.weapon = ad_IT_LIGHTNING;
-	QSETF(G->self, fld::weapon, 454720, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	QSETF(G->self, fld::weapon, 454729, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	// ad_W_SetCurrentAmmo (self);
 	qc::ad_W_SetCurrentAmmo(G->self);
 	// };
@@ -3509,15 +3509,15 @@ void ad_AirTankCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454745, 0.0f);
+	QSETF(G->self, fld::impulse, 454754, 0.0f);
 	// dprint("\b[Impulse 247]\b Air Tank Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67305, "............. Air Tank Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67312, "............. Air Tank Cheat\n"));
 	// self.ad_airtank_time = 1;
-	QSETF(G->self, fld::ad_airtank_time, 454749, 1.0f);
+	QSETF(G->self, fld::ad_airtank_time, 454758, 1.0f);
 	// self.ad_airtank_finished = ad_POWERUP_VANIA; // Infinite
-	QSETF(G->self, fld::ad_airtank_finished, 454751, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	QSETF(G->self, fld::ad_airtank_finished, 454760, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTAIRTANK;
-	QSETF(G->self, fld::ad_moditems, 454755, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
+	QSETF(G->self, fld::ad_moditems, 454764, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3558,15 +3558,15 @@ void ad_LavaShieldCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454778, 0.0f);
+	QSETF(G->self, fld::impulse, 454787, 0.0f);
 	// dprint("\b[Impulse 246]\b Lava Shield Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67306, "............. Lava Shield Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67313, "............. Lava Shield Cheat\n"));
 	// self.ad_lavashield_time = 1;
-	QSETF(G->self, fld::ad_lavashield_time, 454782, 1.0f);
+	QSETF(G->self, fld::ad_lavashield_time, 454791, 1.0f);
 	// self.ad_lavashield_finished = ad_POWERUP_VANIA; // Infinite
-	QSETF(G->self, fld::ad_lavashield_finished, 454784, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	QSETF(G->self, fld::ad_lavashield_finished, 454793, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTLAVASHIELD;
-	QSETF(G->self, fld::ad_moditems, 454788, (float)((int)E(G->self)->ad_moditems | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+	QSETF(G->self, fld::ad_moditems, 454797, (float)((int)E(G->self)->ad_moditems | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3607,15 +3607,15 @@ void ad_BlastBeltCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454811, 0.0f);
+	QSETF(G->self, fld::impulse, 454820, 0.0f);
 	// dprint("\b[Impulse 248]\b Blast Belt Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67307, "............. Blast Belt Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67314, "............. Blast Belt Cheat\n"));
 	// self.ad_blastbelt_time = 1;
-	QSETF(G->self, fld::ad_blastbelt_time, 454815, 1.0f);
+	QSETF(G->self, fld::ad_blastbelt_time, 454824, 1.0f);
 	// self.ad_blastbelt_finished = ad_POWERUP_VANIA; // Infinite
-	QSETF(G->self, fld::ad_blastbelt_finished, 454817, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	QSETF(G->self, fld::ad_blastbelt_finished, 454826, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTBLASTBELT;
-	QSETF(G->self, fld::ad_moditems, 454821, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+	QSETF(G->self, fld::ad_moditems, 454830, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3656,21 +3656,21 @@ void ad_JumpBootsCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454844, 0.0f);
+	QSETF(G->self, fld::impulse, 454853, 0.0f);
 	// dprint("\b[Impulse 249]\b Endless Jump Boots Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67308, "............. Endless Jump Boots Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67315, "............. Endless Jump Boots Cheat\n"));
 	// self.ad_jumpboots_time = 1;
-	QSETF(G->self, fld::ad_jumpboots_time, 454848, 1.0f);
+	QSETF(G->self, fld::ad_jumpboots_time, 454857, 1.0f);
 	// self.ad_jumpboots_airmax = -1;   // Endless jumping
-	QSETF(G->self, fld::ad_jumpboots_airmax, 454850, -1.0f);
+	QSETF(G->self, fld::ad_jumpboots_airmax, 454859, -1.0f);
 	// self.ad_jumpboots_height = ad_ART_JUMPHEIGHT;
-	QSETF(G->self, fld::ad_jumpboots_height, 454852, G->ad_ART_JUMPHEIGHT);
+	QSETF(G->self, fld::ad_jumpboots_height, 454861, G->ad_ART_JUMPHEIGHT);
 	// self.ad_jumpboots_forward = 0;
-	QSETF(G->self, fld::ad_jumpboots_forward, 454854, 0.0f);
+	QSETF(G->self, fld::ad_jumpboots_forward, 454863, 0.0f);
 	// self.ad_jumpboots_finished = ad_POWERUP_VANIA; // Infinite
-	QSETF(G->self, fld::ad_jumpboots_finished, 454856, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	QSETF(G->self, fld::ad_jumpboots_finished, 454865, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTJUMPBOOTS;
-	QSETF(G->self, fld::ad_moditems, 454860, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+	QSETF(G->self, fld::ad_moditems, 454869, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3711,17 +3711,17 @@ void ad_SharpshooterCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454883, 0.0f);
+	QSETF(G->self, fld::impulse, 454892, 0.0f);
 	// dprint("\b[Impulse 250]\b Sharp Shooter Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67309, "............. Sharp Shooter Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67316, "............. Sharp Shooter Cheat\n"));
 	// self.ad_sharpshoot_time = 1;
-	QSETF(G->self, fld::ad_sharpshoot_time, 454887, 1.0f);
+	QSETF(G->self, fld::ad_sharpshoot_time, 454896, 1.0f);
 	// self.ad_sharpshoot_finished = time + ad_POWERUP_TIMER;
-	QSETF(G->self, fld::ad_sharpshoot_finished, 454890, G->time + G->IID_LAVA_NAILGUN_);
+	QSETF(G->self, fld::ad_sharpshoot_finished, 454899, G->time + G->IID_LAVA_NAILGUN_);
 	// self.items = self.items | ad_IT_QUAD;
-	QSETF(G->self, fld::items, 454894, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	QSETF(G->self, fld::items, 454903, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTSHARP;
-	QSETF(G->self, fld::ad_moditems, 454898, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
+	QSETF(G->self, fld::ad_moditems, 454907, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3762,17 +3762,17 @@ void ad_NailPiercerCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454921, 0.0f);
+	QSETF(G->self, fld::impulse, 454930, 0.0f);
 	// dprint("\b[Impulse 251]\b Nail Piercer Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67310, "............. Nail Piercer Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67317, "............. Nail Piercer Cheat\n"));
 	// self.ad_nailpiercer_time = 1;
-	QSETF(G->self, fld::ad_nailpiercer_time, 454925, 1.0f);
+	QSETF(G->self, fld::ad_nailpiercer_time, 454934, 1.0f);
 	// self.ad_nailpiercer_finished = time + ad_POWERUP_TIMER;
-	QSETF(G->self, fld::ad_nailpiercer_finished, 454928, G->time + G->IID_LAVA_NAILGUN_);
+	QSETF(G->self, fld::ad_nailpiercer_finished, 454937, G->time + G->IID_LAVA_NAILGUN_);
 	// self.items = self.items | ad_IT_QUAD;
-	QSETF(G->self, fld::items, 454932, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	QSETF(G->self, fld::items, 454941, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTPIERCE;
-	QSETF(G->self, fld::ad_moditems, 454936, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	QSETF(G->self, fld::ad_moditems, 454945, (float)((int)E(G->self)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3813,15 +3813,15 @@ void ad_EnvSuitCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454959, 0.0f);
+	QSETF(G->self, fld::impulse, 454968, 0.0f);
 	// dprint("\b[Impulse 252]\b Environmental Suit Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67311, "............. Environmental Suit Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67318, "............. Environmental Suit Cheat\n"));
 	// self.ad_rad_time = 1;
-	QSETF(G->self, fld::ad_rad_time, 454963, 1.0f);
+	QSETF(G->self, fld::ad_rad_time, 454972, 1.0f);
 	// self.ad_radsuit_finished = time + ad_POWERUP_TIMER;
-	QSETF(G->self, fld::ad_radsuit_finished, 454966, G->time + G->IID_LAVA_NAILGUN_);
+	QSETF(G->self, fld::ad_radsuit_finished, 454975, G->time + G->IID_LAVA_NAILGUN_);
 	// self.items = self.items | ad_IT_SUIT;
-	QSETF(G->self, fld::items, 454970, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
+	QSETF(G->self, fld::items, 454979, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3862,15 +3862,15 @@ void ad_PentagramCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 454993, 0.0f);
+	QSETF(G->self, fld::impulse, 455002, 0.0f);
 	// dprint("\b[Impulse 253]\b Pentagram of Protection Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67312, "............. Pentagram of Protection Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67319, "............. Pentagram of Protection Cheat\n"));
 	// self.ad_invincible_time = 1;
-	QSETF(G->self, fld::ad_invincible_time, 454997, 1.0f);
+	QSETF(G->self, fld::ad_invincible_time, 455006, 1.0f);
 	// self.ad_invincible_finished = time + ad_POWERUP_TIMER;
-	QSETF(G->self, fld::ad_invincible_finished, 455000, G->time + G->IID_LAVA_NAILGUN_);
+	QSETF(G->self, fld::ad_invincible_finished, 455009, G->time + G->IID_LAVA_NAILGUN_);
 	// self.items = self.items | ad_IT_INVULNERABILITY;
-	QSETF(G->self, fld::items, 455004, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+	QSETF(G->self, fld::items, 455013, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3911,15 +3911,15 @@ void ad_InvisibleCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 455027, 0.0f);
+	QSETF(G->self, fld::impulse, 455036, 0.0f);
 	// dprint("\b[Impulse 254]\b Ring of Shadows Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67313, "............. Ring of Shadows Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67320, "............. Ring of Shadows Cheat\n"));
 	// self.ad_invisible_time = 1;
-	QSETF(G->self, fld::ad_invisible_time, 455031, 1.0f);
+	QSETF(G->self, fld::ad_invisible_time, 455040, 1.0f);
 	// self.ad_invisible_finished = time + ad_POWERUP_TIMER;
-	QSETF(G->self, fld::ad_invisible_finished, 455034, G->time + G->IID_LAVA_NAILGUN_);
+	QSETF(G->self, fld::ad_invisible_finished, 455043, G->time + G->IID_LAVA_NAILGUN_);
 	// self.items = self.items | ad_IT_INVISIBILITY;
-	QSETF(G->self, fld::items, 455038, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+	QSETF(G->self, fld::items, 455047, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3960,15 +3960,15 @@ void ad_QuadDamageCheat ()
 		QCPP_LEAVE(); return;
 	}
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 455061, 0.0f);
+	QSETF(G->self, fld::impulse, 455070, 0.0f);
 	// dprint("\b[Impulse 255]\b Quad Damage Cheat\n");
-	QBUILTIN(qb::dprint, QSTR(67314, "............. Quad Damage Cheat\n"));
+	QBUILTIN(qb::dprint, QSTR(67321, "............. Quad Damage Cheat\n"));
 	// self.super_time = 1;
-	QSETF(G->self, fld::super_time, 455065, 1.0f);
+	QSETF(G->self, fld::super_time, 455074, 1.0f);
 	// self.super_damage_finished = time + ad_POWERUP_TIMER;
-	QSETF(G->self, fld::super_damage_finished, 455068, G->time + G->IID_LAVA_NAILGUN_);
+	QSETF(G->self, fld::super_damage_finished, 455077, G->time + G->IID_LAVA_NAILGUN_);
 	// self.items = self.items | ad_IT_QUAD;
-	QSETF(G->self, fld::items, 455072, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	QSETF(G->self, fld::items, 455081, (float)((int)E(G->self)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 	// };
 	QCPP_LEAVE(); return;
 }

@@ -52,8 +52,8 @@ namespace qc
 // vr_impacts_test.qc:112
 void ArraySet_spots (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24924, 2);
-	constexpr int l_spots = 77498;
+	QCPP_ENTERF(24929, 2);
+	constexpr int l_spots = 77515;
 	// vector spots[7];
 	if (!(indexs___ < 0.0f))
 	{
@@ -99,15 +99,15 @@ void ArraySet_spots (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_impacts_test.qc:112
 void ArrayGet_spots (float __indexg)
 {
-	QCPP_ENTERF(24925, 2);
-	constexpr int l_spots = 77498;
+	QCPP_ENTERF(24930, 2);
+	constexpr int l_spots = 77515;
 	// vector spots[7];
 	if (!(__indexg < 0.0f))
 	{
@@ -143,15 +143,15 @@ void ArrayGet_spots (float __indexg)
 			QCPP_RETURNG(l_spots + 18); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(l_spots + 18); return;
 }
 
 // vr_impacts_test.qc:111
 void ArraySet_targets (float indexs___, int value___)
 {
-	QCPP_ENTERF(24926, 2);
-	constexpr int l_targets = 77491;
+	QCPP_ENTERF(24931, 2);
+	constexpr int l_targets = 77508;
 	// entity targets[7];
 	if (!(indexs___ < 0.0f))
 	{
@@ -197,15 +197,15 @@ void ArraySet_targets (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_impacts_test.qc:111
 void ArrayGet_targets (float __indexg)
 {
-	QCPP_ENTERF(24927, 2);
-	constexpr int l_targets = 77491;
+	QCPP_ENTERF(24932, 2);
+	constexpr int l_targets = 77508;
 	// entity targets[7];
 	if (!(__indexg < 0.0f))
 	{
@@ -241,15 +241,15 @@ void ArrayGet_targets (float __indexg)
 			QCPP_RETURNG(l_targets + 6); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(l_targets + 6); return;
 }
 
 // vr_impacts_test.qc:112
-void ArrayGet_spots_24928 (float __indexg)
+void ArrayGet_spots_24933 (float __indexg)
 {
-	QCPP_ENTERF(24928, 2);
-	constexpr int l_spots = 77498;
+	QCPP_ENTERF(24933, 2);
+	constexpr int l_spots = 77515;
 	// vector spots[7];
 	if (!(__indexg < 0.0f))
 	{
@@ -285,15 +285,15 @@ void ArrayGet_spots_24928 (float __indexg)
 			QCPP_RETURNG(l_spots + 18); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(l_spots + 18); return;
 }
 
 // vr_impacts_test.qc:111
-void ArrayGet_targets_24929 (float __indexg)
+void ArrayGet_targets_24934 (float __indexg)
 {
-	QCPP_ENTERF(24929, 2);
-	constexpr int l_targets = 77491;
+	QCPP_ENTERF(24934, 2);
+	constexpr int l_targets = 77508;
 	// entity targets[7];
 	if (!(__indexg < 0.0f))
 	{
@@ -329,7 +329,7 @@ void ArrayGet_targets_24929 (float __indexg)
 			QCPP_RETURNG(l_targets + 6); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(l_targets + 6); return;
 }
 
@@ -338,7 +338,7 @@ void ArrayGet_targets_24929 (float __indexg)
 int VR_ImpTest_Target (float i, glm::vec3 xAt)
 {
 	QCPP_ENTERF(4688, 2);
-	int e, ternary, ternary_77488, ternary_77489, ternary_77490, ternary_77491;
+	int e, ternary, ternary_77505, ternary_77506, ternary_77507, ternary_77508;
 	// if(i == 0)
 	if (i == 0.0f)
 	{
@@ -350,54 +350,54 @@ int VR_ImpTest_Target (float i, glm::vec3 xAt)
 	// e.classname = i == 1 ? "vr_crate_piece" : (i == 2 ? "misc_explobox" : (i == 3 ? "vr_imptest_flesh" :
 	if (i == 1.0f)
 	{
-		ternary = QSTR(55112, "vr_crate_piece");
+		ternary = QSTR(55119, "vr_crate_piece");
 	}
 	else
 	{
 		if (i == 2.0f)
 		{
-			ternary_77488 = QSTR(55107, "misc_explobox");
+			ternary_77505 = QSTR(55114, "misc_explobox");
 		}
 		else
 		{
 			if (i == 3.0f)
 			{
-				ternary_77489 = QSTR(61279, "vr_imptest_flesh");
+				ternary_77506 = QSTR(61286, "vr_imptest_flesh");
 				// (i == 4 ? "monster_knight" : (i == 5 ? "light_torch_small_walltorch" : "vr_imptest_grenade"))));
 			}
 			else
 			{
 				if (i == 4.0f)
 				{
-					ternary_77490 = QSTR(53517, "monster_knight");
+					ternary_77507 = QSTR(53524, "monster_knight");
 				}
 				else
 				{
 					if (i == 5.0f)
 					{
-						ternary_77491 = QSTR(55263, "light_torch_small_walltorch");
+						ternary_77508 = QSTR(55270, "light_torch_small_walltorch");
 					}
 					else
 					{
-						ternary_77491 = QSTR(61280, "vr_imptest_grenade");
+						ternary_77508 = QSTR(61287, "vr_imptest_grenade");
 					}
-					ternary_77490 = ternary_77491;
+					ternary_77507 = ternary_77508;
 				}
-				ternary_77489 = ternary_77490;
+				ternary_77506 = ternary_77507;
 			}
-			ternary_77488 = ternary_77489;
+			ternary_77505 = ternary_77506;
 		}
-		ternary = ternary_77488;
+		ternary = ternary_77505;
 	}
-	QSETI(e, fld::classname, 342745, ternary);
+	QSETI(e, fld::classname, 342754, ternary);
 	// if(i == 6)
 	if (i == 6.0f)
 	{
 		// e.vr_shootnade = 1;
-		QSETF(e, fld::vr_shootnade, 342749, 1.0f);
+		QSETF(e, fld::vr_shootnade, 342758, 1.0f);
 	}
 	// e.takedamage = DAMAGE_YES;
-	QSETF(e, fld::takedamage, 342751, G->TRUE_);
+	QSETF(e, fld::takedamage, 342760, G->TRUE_);
 	// setorigin(e, xAt);
 	QBUILTIN(qb::setorigin, e, xAt);
 	// return e;
@@ -418,13 +418,13 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 	// bprint(sprintf("imptest: ladder %g on %s\n", k, t == world ? "world" : t.classname));
 	if (t == G->world)
 	{
-		ternary = QSTR(58099, "world");
+		ternary = QSTR(58106, "world");
 	}
 	else
 	{
 		ternary = E(t)->classname;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61281, "imptest: ladder %g on %s\n"), k, ternary));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61288, "imptest: ladder %g on %s\n"), k, ternary));
 	// entity oself = self;
 	oself = G->self;
 	// if(k == 1)
@@ -451,11 +451,11 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// entity m = spawn();
 		m = QBUILTINI(qb::spawn);
 		// m.classname = "vr_imptest_nail";
-		QSETI(m, fld::classname, 342789, QSTR(61282, "vr_imptest_nail"));
+		QSETI(m, fld::classname, 342798, QSTR(61289, "vr_imptest_nail"));
 		// setorigin(m, at - dir * 4);
 		QBUILTIN(qb::setorigin, m, at - (dir * 4.0f));
 		// m.velocity = dir * 1000;
-		QSETV3(m, fld::velocity, 342797, dir * 1000.0f);
+		QSETV3(m, fld::velocity, 342806, dir * 1000.0f);
 		// trace_plane_normal = -dir;
 		G->trace_plane_normal = glm::vec3(0.0f, 0.0f, 0.0f) - dir;
 		// self = m;
@@ -485,7 +485,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// float fl = VR_HitNonFlesh(t, at, dir, 15);
 		fl = qc::VR_HitNonFlesh(t, at, dir, 15.0f);
 		// bprint(sprintf("imptest: nonflesh %g\n", fl));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61283, "imptest: nonflesh %g\n"), fl));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61290, "imptest: nonflesh %g\n"), fl));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -509,11 +509,11 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 	if (k == 7.0f)
 	{
 		// bprint(sprintf("imptest: melee sound blade %s, blunt %s\n", VR_Melee_HitSoundOn(t, "player/axhit1.wav", TRUE),
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(t, QSTR(61166, "player/axhit1.wav"), G->TRUE_);
+		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(t, QSTR(61173, "player/axhit1.wav"), G->TRUE_);
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
 		t0 = F(OFS_RETURN);
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(t, QSTR(53739, "fisthit.wav"), G->cVR_OffHand);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61284, "imptest: melee sound blade %s, blunt %s\n"), t0, F(OFS_RETURN)));
+		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(t, QSTR(53746, "fisthit.wav"), G->cVR_OffHand);
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, F(OFS_RETURN)));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -534,67 +534,67 @@ void VR_ImpTest_Frame ()
 	qcvm_t *const vm = qcvm;
 	float *const qg = vm->globals;
 	QCCpp_EnterFn (vm, 4690);
-	constexpr int l_ask = 77482;
+	constexpr int l_ask = 77499;
 	constexpr int l_return = 1;
-	constexpr int l_p = 77483;
-	constexpr int l_locked_8383 = 77524;
-	constexpr int l_dbg = 77484;
-	constexpr int l_fwd = 77485;
-	constexpr int l_right = 77488;
-	constexpr int l_i = 77519;
-	constexpr int l_locked_8360 = 77521;
-	constexpr int l_k = 77520;
+	constexpr int l_p = 77500;
+	constexpr int l_locked_8383 = 77541;
+	constexpr int l_dbg = 77501;
+	constexpr int l_fwd = 77502;
+	constexpr int l_right = 77505;
+	constexpr int l_i = 77536;
+	constexpr int l_locked_8360 = 77538;
+	constexpr int l_k = 77537;
 	// float ask = cvar_hget(cvarh_vr_impact_qc_test);
-	QCPP_COUNT(2, 342874);
+	QCPP_COUNT(2, 342883);
 	I(g::parm0) = I(g::cvarh_vr_impact_qc_test);
-	QCPP_BUILTIN(342875, 1, 241); // cvar_hget
-	QCPP_COUNT(2, 342876);
+	QCPP_BUILTIN(342884, 1, 241); // cvar_hget
+	QCPP_COUNT(2, 342885);
 	I(l_ask) = I(l_return);
 	// if(!ask)
 	if (!I(l_ask))
 	{
 		// return;
-		QCPP_COUNT(1, 342878);
-		QCPP_RETURN(0, 342878); return;
+		QCPP_COUNT(1, 342887);
+		QCPP_RETURN(0, 342887); return;
 	}
 	// cvar_set("vr_impact_qc_test", "0");
-	QCPP_COUNT(3, 342879);
+	QCPP_COUNT(3, 342888);
 	F(g::parm0) = 4.04821113e-41f;
 	F(g::parm1) = 9.10143353e-42f;
-	QCPP_BUILTIN(342881, 2, 49); // cvar_set
+	QCPP_BUILTIN(342890, 2, 49); // cvar_set
 	// entity p = VR_Player();
-	QCPP_COUNT(4, 342882);
+	QCPP_COUNT(4, 342891);
 	I(g::parm0) = I(g::world);
 	I(g::parm1) = I(g::classname);
 	F(g::parm2) = 6.16571324e-41f;
-	QCPP_BUILTIN(342885, 3, 17); // find
-	QCPP_COUNT(3, 342886);
+	QCPP_BUILTIN(342894, 3, 17); // find
+	QCPP_COUNT(3, 342895);
 	I(l_p) = I(l_return);
 	// if(p == world)
 	F(l_locked_8383) = I(l_p) == I(g::world);
 	if (I(l_locked_8383))
 	{
 		// return;
-		QCPP_COUNT(1, 342889);
-		QCPP_RETURN(0, 342889); return;
+		QCPP_COUNT(1, 342898);
+		QCPP_RETURN(0, 342898); return;
 	}
 	// float dbg = cvar_hget(cvarh_vr_debug_impacts);
-	QCPP_COUNT(2, 342890);
+	QCPP_COUNT(2, 342899);
 	I(g::parm0) = I(g::cvarh_vr_debug_impacts);
-	QCPP_BUILTIN(342891, 1, 241); // cvar_hget
-	QCPP_COUNT(4, 342892);
+	QCPP_BUILTIN(342900, 1, 241); // cvar_hget
+	QCPP_COUNT(4, 342901);
 	I(l_dbg) = I(l_return);
 	// cvar_set("vr_debug_impacts", "1");
 	F(g::parm0) = 2.14160444e-41f;
 	F(g::parm1) = 1.01564711e-40f;
-	QCPP_BUILTIN(342895, 2, 49); // cvar_set
+	QCPP_BUILTIN(342904, 2, 49); // cvar_set
 	// makevectors('0 1 0' * p.angles_y);
-	QCPP_COUNT(3, 342896);
+	QCPP_COUNT(3, 342905);
 	I(l_locked_8383) = QCPP_LOAD(I(l_p), fld::angles_y);
-	QCPP_MULVF(g::parm0, 53607, l_locked_8383);
-	QCPP_BUILTIN(342898, 1, 2); // makevectors
+	QCPP_MULVF(g::parm0, 53614, l_locked_8383);
+	QCPP_BUILTIN(342907, 1, 2); // makevectors
 	// vector fwd = v_forward;
-	QCPP_COUNT(3, 342899);
+	QCPP_COUNT(3, 342908);
 	QCPP_VSTORE(l_fwd, g::v_forward);
 	// vector right = v_right;
 	QCPP_VSTORE(l_right, g::v_right);
@@ -602,133 +602,133 @@ void VR_ImpTest_Frame ()
 	F(l_i) = 0.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 342902);
+		QCPP_COUNT(2, 342911);
 		F(l_locked_8383) = F(l_i) < F(g::VR_IMPTEST_TARGETS_);
 		if (!I(l_locked_8383)) break;
 		// spots[i] = p.origin + fwd * 96 + right * (i - 3) * 20 + '0 0 18';
-		QCPP_COUNT(12, 342904);
+		QCPP_COUNT(12, 342913);
 		F(l_locked_8383) = F(l_i) * 3.0f;
 		QCPP_LOADV(l_locked_8360, I(l_p), fld::origin);
-		QCPP_MULVF(86210, l_fwd, 1263);
-		QCPP_VADD(l_locked_8360, l_locked_8360, 86210);
-		F(86233) = F(l_i) - 3.0f;
-		QCPP_MULVF(86210, l_right, 86233);
-		QCPP_MULVF(86210, 86210, 692);
-		QCPP_VADD(l_locked_8360, l_locked_8360, 86210);
-		QCPP_VADD(l_locked_8360, l_locked_8360, 55780);
+		QCPP_MULVF(86227, l_fwd, 1263);
+		QCPP_VADD(l_locked_8360, l_locked_8360, 86227);
+		F(86250) = F(l_i) - 3.0f;
+		QCPP_MULVF(86227, l_right, 86250);
+		QCPP_MULVF(86227, 86227, 692);
+		QCPP_VADD(l_locked_8360, l_locked_8360, 86227);
+		QCPP_VADD(l_locked_8360, l_locked_8360, 55787);
 		F(g::parm0) = F(l_locked_8383) / 3.0f;
 		QCPP_VSTORE(g::parm1, l_locked_8360);
-		QCPP_CALL(342915, 2, qct::ArraySet_spots);
+		QCPP_CALL(342924, 2, qct::ArraySet_spots);
 		// targets[i] = VR_ImpTest_Target(i, spots[i]);
-		QCPP_COUNT(3, 342916);
+		QCPP_COUNT(3, 342925);
 		F(l_locked_8383) = F(l_i) * 3.0f;
 		F(g::parm0) = F(l_locked_8383) / 3.0f;
-		QCPP_CALL(342918, 1, qct::ArrayGet_spots);
-		QCPP_COUNT(3, 342919);
+		QCPP_CALL(342927, 1, qct::ArrayGet_spots);
+		QCPP_COUNT(3, 342928);
 		I(g::parm0) = I(l_i);
 		QCPP_VSTORE(g::parm1, l_return);
-		QCPP_CALL(342921, 2, qct::VR_ImpTest_Target);
-		QCPP_COUNT(4, 342922);
+		QCPP_CALL(342930, 2, qct::VR_ImpTest_Target);
+		QCPP_COUNT(4, 342931);
 		I(g::parm0) = I(l_i);
 		I(g::parm1) = I(g::return_);
 		I(l_locked_8383) = I(g::return_);
-		QCPP_CALL(342925, 2, qct::ArraySet_targets);
+		QCPP_CALL(342934, 2, qct::ArraySet_targets);
 		// }
-		QCPP_COUNT(2, 342926);
+		QCPP_COUNT(2, 342935);
 		F(l_i) = F(l_i) + 1.0f;
 	}
 	// vr_imptest_calls = 0;
-	QCPP_COUNT(2, 342928);
+	QCPP_COUNT(2, 342937);
 	F(g::vr_imptest_calls) = 0.0f;
 	// for(k = 1; k <= 8; k++)
 	F(l_k) = 1.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 342930);
+		QCPP_COUNT(2, 342939);
 		F(l_locked_8383) = F(l_k) <= 8.0f;
 		if (!I(l_locked_8383)) break;
 		// if(ask == 9 || ask == k)
-		QCPP_COUNT(4, 342932);
+		QCPP_COUNT(4, 342941);
 		F(l_locked_8383) = F(l_ask) == 9.0f;
-		F(86233) = F(l_ask) == F(l_k);
-		F(l_locked_8383) = F(l_locked_8383) || F(86233);
+		F(86250) = F(l_ask) == F(l_k);
+		F(l_locked_8383) = F(l_locked_8383) || F(86250);
 		if (I(l_locked_8383))
 		{
 			// for(i = 0; i < VR_IMPTEST_TARGETS; i++)
-			QCPP_COUNT(1, 342936);
+			QCPP_COUNT(1, 342945);
 			F(l_i) = 0.0f;
 			for (;;)
 			{
-				QCPP_COUNT(2, 342937);
+				QCPP_COUNT(2, 342946);
 				F(l_locked_8383) = F(l_i) < F(g::VR_IMPTEST_TARGETS_);
 				if (!I(l_locked_8383)) break;
 				// makevectors('0 1 0' * p.angles_y);
-				QCPP_COUNT(3, 342939);
+				QCPP_COUNT(3, 342948);
 				I(l_locked_8383) = QCPP_LOAD(I(l_p), fld::angles_y);
-				QCPP_MULVF(g::parm0, 53607, l_locked_8383);
-				QCPP_BUILTIN(342941, 1, 2); // makevectors
+				QCPP_MULVF(g::parm0, 53614, l_locked_8383);
+				QCPP_BUILTIN(342950, 1, 2); // makevectors
 				// VR_ImpTest_One(k, targets[i], spots[i], p);
-				QCPP_COUNT(2, 342942);
+				QCPP_COUNT(2, 342951);
 				I(g::parm0) = I(l_i);
-				QCPP_CALL(342943, 1, qct::ArrayGet_targets);
-				QCPP_COUNT(4, 342944);
+				QCPP_CALL(342952, 1, qct::ArrayGet_targets);
+				QCPP_COUNT(4, 342953);
 				F(l_locked_8383) = F(l_i) * 3.0f;
 				F(g::parm0) = F(l_locked_8383) / 3.0f;
 				I(l_locked_8383) = I(g::return_);
-				QCPP_CALL(342947, 1, qct::ArrayGet_spots_24928);
-				QCPP_COUNT(5, 342948);
+				QCPP_CALL(342956, 1, qct::ArrayGet_spots_24933);
+				QCPP_COUNT(5, 342957);
 				I(g::parm0) = I(l_k);
 				I(g::parm1) = I(l_locked_8383);
 				QCPP_VSTORE(g::parm2, l_return);
 				I(g::parm3) = I(l_p);
-				QCPP_CALL(342952, 4, qct::VR_ImpTest_One);
+				QCPP_CALL(342961, 4, qct::VR_ImpTest_One);
 				// }
-				QCPP_COUNT(2, 342953);
+				QCPP_COUNT(2, 342962);
 				F(l_i) = F(l_i) + 1.0f;
 			}
 		}
 		// }
-		QCPP_COUNT(2, 342955);
+		QCPP_COUNT(2, 342964);
 		F(l_k) = F(l_k) + 1.0f;
 	}
 	// for(i = 1; i < VR_IMPTEST_TARGETS; i++)
-	QCPP_COUNT(1, 342957);
+	QCPP_COUNT(1, 342966);
 	F(l_i) = 1.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 342958);
+		QCPP_COUNT(2, 342967);
 		F(l_locked_8383) = F(l_i) < F(g::VR_IMPTEST_TARGETS_);
 		if (!I(l_locked_8383)) break;
 		// remove(targets[i]);
-		QCPP_COUNT(2, 342960);
+		QCPP_COUNT(2, 342969);
 		I(g::parm0) = I(l_i);
-		QCPP_CALL(342961, 1, qct::ArrayGet_targets_24929);
-		QCPP_COUNT(2, 342962);
+		QCPP_CALL(342970, 1, qct::ArrayGet_targets_24934);
+		QCPP_COUNT(2, 342971);
 		I(g::parm0) = I(l_return);
-		QCPP_BUILTIN(342963, 1, 14); // remove
+		QCPP_BUILTIN(342972, 1, 14); // remove
 		// }
-		QCPP_COUNT(2, 342964);
+		QCPP_COUNT(2, 342973);
 		F(l_i) = F(l_i) + 1.0f;
 	}
 	// cvar_set("vr_debug_impacts", ftos(dbg));
-	QCPP_COUNT(2, 342966);
+	QCPP_COUNT(2, 342975);
 	I(g::parm0) = I(l_dbg);
-	QCPP_BUILTIN(342967, 1, 23); // ftos
-	QCPP_COUNT(3, 342968);
+	QCPP_BUILTIN(342976, 1, 23); // ftos
+	QCPP_COUNT(3, 342977);
 	F(g::parm0) = 2.14160444e-41f;
 	I(g::parm1) = I(l_return);
-	QCPP_BUILTIN(342970, 2, 49); // cvar_set
+	QCPP_BUILTIN(342979, 2, 49); // cvar_set
 	// bprint(sprintf("imptest: %g calls\n", vr_imptest_calls));
-	QCPP_COUNT(3, 342971);
+	QCPP_COUNT(3, 342980);
 	F(g::parm0) = 4.02311388e-40f;
 	I(g::parm1) = I(g::vr_imptest_calls);
-	QCPP_BUILTIN(342973, 2, 65); // sprintf
-	QCPP_COUNT(2, 342974);
+	QCPP_BUILTIN(342982, 2, 65); // sprintf
+	QCPP_COUNT(2, 342983);
 	I(g::parm0) = I(l_return);
-	QCPP_BUILTIN(342975, 1, 21); // bprint
+	QCPP_BUILTIN(342984, 1, 21); // bprint
 	// };
-	QCPP_COUNT(1, 342976);
-	QCPP_RETURN(0, 342976); return;
+	QCPP_COUNT(1, 342985);
+	QCPP_RETURN(0, 342985); return;
 }
 } // namespace qc
 
@@ -757,15 +757,15 @@ void ArrayGet_targets ()
 	float *const qg = qcvm->globals;
 	qc::ArrayGet_targets (F(OFS_PARM0));
 }
-void ArrayGet_spots_24928 ()
+void ArrayGet_spots_24933 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ArrayGet_spots_24928 (F(OFS_PARM0));
+	qc::ArrayGet_spots_24933 (F(OFS_PARM0));
 }
-void ArrayGet_targets_24929 ()
+void ArrayGet_targets_24934 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ArrayGet_targets_24929 (F(OFS_PARM0));
+	qc::ArrayGet_targets_24934 (F(OFS_PARM0));
 }
 void VR_ImpTest_Target ()
 {

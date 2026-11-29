@@ -57,32 +57,32 @@ void VR_DeathDoll_Precache ()
 	QCPP_ENTERF(2301, 2);
 	float t0;
 	// if(fileexists("progs/vrdoll_lean.mdl") && fileexists("progs/vrdoll.mdl") && fileexists("progs/vrdoll_brawny.mdl") &&
-	t0 = QBUILTINF(qb::fileexists, QSTR(56483, "progs/vrdoll_lean.mdl"));
+	t0 = QBUILTINF(qb::fileexists, QSTR(56490, "progs/vrdoll_lean.mdl"));
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, QSTR(56484, "progs/vrdoll.mdl"));
+		QBUILTIN(qb::fileexists, QSTR(56491, "progs/vrdoll.mdl"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		QBUILTIN(qb::fileexists, QSTR(56485, "progs/vrdoll_brawny.mdl"));
+		QBUILTIN(qb::fileexists, QSTR(56492, "progs/vrdoll_brawny.mdl"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
 		// fileexists("progs/vrdoll_fem.mdl"))
-		QBUILTIN(qb::fileexists, QSTR(56486, "progs/vrdoll_fem.mdl"));
+		QBUILTIN(qb::fileexists, QSTR(56493, "progs/vrdoll_fem.mdl"));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// precache_model("progs/vrdoll_lean.mdl");
-		QBUILTIN(qb::precache_model, QSTR(56483, "progs/vrdoll_lean.mdl"));
+		QBUILTIN(qb::precache_model, QSTR(56490, "progs/vrdoll_lean.mdl"));
 		// precache_model("progs/vrdoll.mdl");
-		QBUILTIN(qb::precache_model, QSTR(56484, "progs/vrdoll.mdl"));
+		QBUILTIN(qb::precache_model, QSTR(56491, "progs/vrdoll.mdl"));
 		// precache_model("progs/vrdoll_brawny.mdl");
-		QBUILTIN(qb::precache_model, QSTR(56485, "progs/vrdoll_brawny.mdl"));
+		QBUILTIN(qb::precache_model, QSTR(56492, "progs/vrdoll_brawny.mdl"));
 		// precache_model("progs/vrdoll_fem.mdl");
-		QBUILTIN(qb::precache_model, QSTR(56486, "progs/vrdoll_fem.mdl"));
+		QBUILTIN(qb::precache_model, QSTR(56493, "progs/vrdoll_fem.mdl"));
 		// vr_deathdoll_models = TRUE;
 		G->vr_deathdoll_models = G->TRUE_;
 	}
@@ -112,30 +112,30 @@ float VR_DeathDoll_Avatar (int b, int p)
 	// if(ab_x < 1)      { setmodel(b, "progs/vrdoll_lean.mdl"); }
 	if (ab.x < 1.0f)
 	{
-		QBUILTIN(qb::setmodel, b, QSTR(56483, "progs/vrdoll_lean.mdl"));
+		QBUILTIN(qb::setmodel, b, QSTR(56490, "progs/vrdoll_lean.mdl"));
 		// else if(ab_x < 2) { setmodel(b, "progs/vrdoll.mdl"); }
 	}
 	else if (ab.x < 2.0f)
 	{
-		QBUILTIN(qb::setmodel, b, QSTR(56484, "progs/vrdoll.mdl"));
+		QBUILTIN(qb::setmodel, b, QSTR(56491, "progs/vrdoll.mdl"));
 		// else if(ab_x < 3) { setmodel(b, "progs/vrdoll_brawny.mdl"); }
 	}
 	else if (ab.x < 3.0f)
 	{
-		QBUILTIN(qb::setmodel, b, QSTR(56485, "progs/vrdoll_brawny.mdl"));
+		QBUILTIN(qb::setmodel, b, QSTR(56492, "progs/vrdoll_brawny.mdl"));
 		// else              { setmodel(b, "progs/vrdoll_fem.mdl"); }
 	}
 	else
 	{
-		QBUILTIN(qb::setmodel, b, QSTR(56486, "progs/vrdoll_fem.mdl"));
+		QBUILTIN(qb::setmodel, b, QSTR(56493, "progs/vrdoll_fem.mdl"));
 		// setsize(b, VEC_HULL_MIN, VEC_HULL_MAX);
 	}
 	QBUILTIN(qb::setsize, b, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// b.model_scale = '1 1 1' * (ab_y - 1); // (an offset from 1: the engine's ragdoll and drawing scale)
 	v0 = glm::vec3(1.0f, 1.0f, 1.0f) * (ab.y - 1.0f);
-	QSETV3(b, fld::model_scale, 178925, v0);
+	QSETV3(b, fld::model_scale, 178934, v0);
 	// b.frame = 0;
-	QSETF(b, fld::frame, 178927, 0.0f);
+	QSETF(b, fld::frame, 178936, 0.0f);
 	// if(ab_y > 1)
 	if (ab.y > 1.0f)
 	{
@@ -150,7 +150,7 @@ float VR_DeathDoll_Avatar (int b, int p)
 float VR_DeathDoll_Has (int p)
 {
 	QCPP_ENTERF(2303, 3);
-	int t1 = I(80700); // (read before written on a path: the VM's slot)
+	int t1 = I(80717); // (read before written on a path: the VM's slot)
 	int t0;
 	// return p.vr_deathdoll_body != world && p.vr_deathdoll_body.vr_deathdoll == p;
 	t0 = QI(E(p)->vr_deathdoll_body != G->world);
@@ -165,7 +165,7 @@ float VR_DeathDoll_Has (int p)
 float VR_DeathDoll_InUse (int b)
 {
 	QCPP_ENTERF(2304, 3);
-	int t1 = I(80700); // (read before written on a path: the VM's slot)
+	int t1 = I(80717); // (read before written on a path: the VM's slot)
 	int t0;
 	// return b.vr_deathdoll != world && b.vr_deathdoll.health <= 0 && b.vr_deathdoll.vr_deathdoll_body == b;
 	t0 = QI(E(b)->vr_deathdoll != G->world);
@@ -186,19 +186,19 @@ void VR_DeathDoll_Anim ()
 {
 	QCPP_ENTERF(2305, 7);
 	// self.frame = self.vr_deathdoll_next;
-	QSETF(G->self, fld::frame, 178961, E(G->self)->vr_deathdoll_next);
+	QSETF(G->self, fld::frame, 178970, E(G->self)->vr_deathdoll_next);
 	// if(self.vr_deathdoll_next >= self.vr_deathdoll_last)
 	if (E(G->self)->vr_deathdoll_next >= E(G->self)->vr_deathdoll_last)
 	{
 		// self.think = SUB_Null;
-		QSETI(G->self, fld::think, 178967, G->SUB_Null);
+		QSETI(G->self, fld::think, 178976, G->SUB_Null);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_deathdoll_next = self.vr_deathdoll_next + 1;
-	QSETF(G->self, fld::vr_deathdoll_next, 178972, E(G->self)->vr_deathdoll_next + 1.0f);
+	QSETF(G->self, fld::vr_deathdoll_next, 178981, E(G->self)->vr_deathdoll_next + 1.0f);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 178975, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 178984, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -207,7 +207,7 @@ void VR_DeathDoll_Anim ()
 float VR_DeathDoll_Make (int p)
 {
 	QCPP_ENTERF(2306, 2);
-	float t1 = F(80700); // (read before written on a path: the VM's slot)
+	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float first, last, i, t0;
 	int b;
 	glm::vec3 v0, v1;
@@ -220,19 +220,19 @@ float VR_DeathDoll_Make (int p)
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
 	// b.classname = "player_body";
-	QSETI(b, fld::classname, 178989, QSTR(56487, "player_body"));
+	QSETI(b, fld::classname, 178998, QSTR(56494, "player_body"));
 	// setmodel(b, "progs/player.mdl");
-	QBUILTIN(qb::setmodel, b, QSTR(55475, "progs/player.mdl"));
+	QBUILTIN(qb::setmodel, b, QSTR(55482, "progs/player.mdl"));
 	// setsize(b, VEC_HULL_MIN, VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, b, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// setorigin(b, p.origin);
 	QBUILTIN(qb::setorigin, b, E(p)->origin);
 	// b.angles = '0 0 0';
-	QSETV3(b, fld::angles, 179001, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(b, fld::angles, 179010, glm::vec3(0.0f, 0.0f, 0.0f));
 	// b.angles_y = p.angles_y;
-	QSETF(b, fld::angles_y, 179004, E(p)->angles.y);
+	QSETF(b, fld::angles_y, 179013, E(p)->angles.y);
 	// b.frame = p.frame;
-	QSETF(b, fld::frame, 179007, E(p)->frame);
+	QSETF(b, fld::frame, 179016, E(p)->frame);
 	// if(p.modelindex != b.modelindex || b.frame > 142)
 	t1 = E(b)->modelindex;
 	t0 = E(p)->modelindex != t1;
@@ -243,20 +243,20 @@ float VR_DeathDoll_Make (int p)
 	if (t0 || t1)
 	{
 		// b.frame = 12; // (the eyes', the hammer's: standing)
-		QSETF(b, fld::frame, 179017, 12.0f);
+		QSETF(b, fld::frame, 179026, 12.0f);
 	}
 	// b.skin = p.skin;
-	QSETF(b, fld::skin, 179020, E(p)->skin);
+	QSETF(b, fld::skin, 179029, E(p)->skin);
 	// b.colormap = p.colormap;
-	QSETF(b, fld::colormap, 179023, E(p)->colormap);
+	QSETF(b, fld::colormap, 179032, E(p)->colormap);
 	// b.movetype = MOVETYPE_TOSS;
-	QSETF(b, fld::movetype, 179025, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(b, fld::movetype, 179034, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// b.flags = FL_MONSTER; // (a dead monster's body to the engine: its ragdoll, its corpse)
-	QSETF(b, fld::flags, 179027, G->FL_MONSTER_);
+	QSETF(b, fld::flags, 179036, G->FL_MONSTER_);
 	// b.health = -1;
-	QSETF(b, fld::health, 179029, -1.0f);
+	QSETF(b, fld::health, 179038, -1.0f);
 	// b.velocity = p.velocity;
-	QSETV3(b, fld::velocity, 179032, E(p)->velocity);
+	QSETV3(b, fld::velocity, 179041, E(p)->velocity);
 	// if(p.vr_deathdoll_pushtime == time)
 	if (E(p)->vr_deathdoll_pushtime == G->time)
 	{
@@ -265,7 +265,7 @@ float VR_DeathDoll_Make (int p)
 		v1 = E(p)->vr_deathdoll_push;
 		t0 = qbi::cvar_hget(G->cvarh_vr_death_ragdoll_push) - 1.0f;
 		v0 = v0 + (v1 * t0);
-		QSETV3(b, fld::velocity, 179044, v0);
+		QSETV3(b, fld::velocity, 179053, v0);
 	}
 	// if(vlen(b.velocity) > VR_DEATHDOLL_MAXSPEED)
 	F(OFS_RETURN) = qbi::vlen(E(b)->velocity);
@@ -273,16 +273,16 @@ float VR_DeathDoll_Make (int p)
 	{
 		// b.velocity = normalize(b.velocity) * VR_DEATHDOLL_MAXSPEED;
 		QSETV(OFS_RETURN, qbi::normalize(E(b)->velocity));
-		QSETV3(b, fld::velocity, 179053, QV(OFS_RETURN) * G->GH_HOLD_SPEED_);
+		QSETV3(b, fld::velocity, 179062, QV(OFS_RETURN) * G->GH_HOLD_SPEED_);
 	}
 	// b.vr_deathdoll = p;
-	QSETI(b, fld::vr_deathdoll, 179055, p);
+	QSETI(b, fld::vr_deathdoll, 179064, p);
 	// b.vr_corpse_since = time;
-	QSETF(b, fld::vr_corpse_since, 179057, G->time);
+	QSETF(b, fld::vr_corpse_since, 179066, G->time);
 	// b.vr_pp_type = p.vr_pp_type;
-	QSETF(b, fld::vr_pp_type, 179060, E(p)->vr_pp_type);
+	QSETF(b, fld::vr_pp_type, 179069, E(p)->vr_pp_type);
 	// b.vr_pp_mask = p.vr_pp_mask;
-	QSETF(b, fld::vr_pp_mask, 179063, E(p)->vr_pp_mask);
+	QSETF(b, fld::vr_pp_mask, 179072, E(p)->vr_pp_mask);
 	// float first = 41;
 	first = 41.0f;
 	// float last = 49;
@@ -324,32 +324,32 @@ float VR_DeathDoll_Make (int p)
 			// b.vr_deathdoll_next = first;
 		}
 	}
-	QSETF(b, fld::vr_deathdoll_next, 179096, first);
+	QSETF(b, fld::vr_deathdoll_next, 179105, first);
 	// b.vr_deathdoll_last = last;
-	QSETF(b, fld::vr_deathdoll_last, 179098, last);
+	QSETF(b, fld::vr_deathdoll_last, 179107, last);
 	// b.think = VR_DeathDoll_Anim;
-	QSETI(b, fld::think, 179100, G->VR_DeathDoll_Anim);
+	QSETI(b, fld::think, 179109, G->VR_DeathDoll_Anim);
 	// b.nextthink = time + 0.1;
-	QSETF(b, fld::nextthink, 179103, G->time + 0.100000001f);
+	QSETF(b, fld::nextthink, 179112, G->time + 0.100000001f);
 	// if(VR_DeathDoll_Avatar(b, p))
 	t0 = qc::VR_DeathDoll_Avatar(b, p) != 0.0f;
 	if (QI(t0))
 	{
 		// b.think = SUB_Null; // (one frame, no death animation: a client drawing no ragdoll draws it standing)
-		QSETI(b, fld::think, 179110, G->SUB_Null);
+		QSETI(b, fld::think, 179119, G->SUB_Null);
 		// b.nextthink = 0;
-		QSETF(b, fld::nextthink, 179112, 0.0f);
+		QSETF(b, fld::nextthink, 179121, 0.0f);
 	}
 	// VR_Corpse_Arm(b); // (a corpse lying still: the engine's ragdoll at once, gibbed by enough damage)
 	qc::VR_Corpse_Arm(b);
 	// b.solid = SOLID_NOT_BUT_TOUCHABLE;
-	QSETF(b, fld::solid, 179116, G->AID_LAVA_NAILS_);
+	QSETF(b, fld::solid, 179125, G->AID_LAVA_NAILS_);
 	// setorigin(b, b.origin);
 	QBUILTIN(qb::setorigin, b, E(b)->origin);
 	// p.vr_deathdoll_body = b;
-	QSETI(p, fld::vr_deathdoll_body, 179121, b);
+	QSETI(p, fld::vr_deathdoll_body, 179130, b);
 	// dprint(sprintf("deathdoll: %s's body made, moving %v\n", p.netname, b.velocity));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56490, "deathdoll: %s's body made, moving %v\n"), QF(E(p)->netname), E(b)->velocity));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56497, "deathdoll: %s's body made, moving %v\n"), QF(E(p)->netname), E(b)->velocity));
 	// return TRUE;
 	return QRET(G->TRUE_);
 }

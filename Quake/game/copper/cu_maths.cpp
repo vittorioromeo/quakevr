@@ -380,7 +380,7 @@ glm::vec3 cu_vec_scale (glm::vec3 cu_a, glm::vec3 cu_b)
 float cu_is_angular (glm::vec3 cu_ang)
 {
 	QCPP_ENTERF(21760, 2);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (fabs(cu_ang_x) > 1 || fabs(cu_ang_y) > 1 || fabs(cu_ang_z) > 1);
 	t0 = qbi::fabs(cu_ang.x) > 1.0f;
@@ -479,7 +479,7 @@ float cu_cycle (float cu_a, float cu_limit)
 float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 {
 	QCPP_ENTERF(21768, 5);
-	float cu_oldtheta = F(77304); // (read before written on a path: the VM's slot)
+	float cu_oldtheta = F(77321); // (read before written on a path: the VM's slot)
 	float cu_a, cu_b, cu_c, y, z, cu_theta, cu_tan_theta, t0;
 	// cu_theta = cu_th;
 	cu_theta = cu_th;
@@ -520,7 +520,7 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 		for (;;)
 		{
 			QCPP_LOOP(2);
-			if (!(cu_theta > 90.0f)) goto s782362;
+			if (!(cu_theta > 90.0f)) goto s782376;
 			// cu_theta = cu_theta - 180;
 			cu_theta = cu_theta - 180.0f;
 		}
@@ -528,7 +528,7 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 	// cu_theta = cu_BAD_THETA;
 	cu_theta = G->cu_BAD_THETA;
 	// return cu_theta;
-s782362:
+s782376:
 	return QRET(cu_theta);
 }
 
@@ -623,11 +623,11 @@ float cu_sqrt (float cu_num)
 		cu_apr = 1.0f;
 		// cu_apr = (cu_num + (cu_apr * cu_apr)) / (2 * cu_apr);
 	}
-s782399:
+s782413:
 	QCPP_LOOP(7);
 	cu_apr = (cu_num + (cu_apr * cu_apr)) / (2.0f * cu_apr);
 	// while (fabs((cu_apr * cu_apr) - cu_num) > (cu_num * cu_mathlib_accuracy));
-	if (qbi::fabs((cu_apr * cu_apr) - cu_num) > (cu_num * G->cu_mathlib_accuracy)) goto s782399;
+	if (qbi::fabs((cu_apr * cu_apr) - cu_num) > (cu_num * G->cu_mathlib_accuracy)) goto s782413;
 	// return cu_apr;
 	return QRET(cu_apr);
 }

@@ -32,9 +32,9 @@ namespace qc
 int VR_Ogre_FriendOnLob (float deg)
 {
 	QCPP_ENTERF(20064, 1);
-	float i, ternary, ternary_77492;
+	float i, ternary, ternary_77509;
 	int probe;
-	glm::vec3 vel, ternary_77489;
+	glm::vec3 vel, ternary_77506;
 	bool t0;
 	// entity probe = spawn();
 	probe = QBUILTINI(qb::spawn);
@@ -61,21 +61,21 @@ int VR_Ogre_FriendOnLob (float deg)
 		// VR_AG_ArcBurst(self.origin, i == 0 ? vel : VR_AG_Rotate(vel, '0 0 1', i == 1 ? deg : -deg), FALSE);
 		if (i == 0.0f)
 		{
-			ternary_77489 = vel;
+			ternary_77506 = vel;
 		}
 		else
 		{
 			if (i == 1.0f)
 			{
-				ternary_77492 = deg;
+				ternary_77509 = deg;
 			}
 			else
 			{
-				ternary_77492 = 0.0f - deg;
+				ternary_77509 = 0.0f - deg;
 			}
-			ternary_77489 = qc::VR_AG_Rotate(vel, glm::vec3(0.0f, 0.0f, 1.0f), ternary_77492);
+			ternary_77506 = qc::VR_AG_Rotate(vel, glm::vec3(0.0f, 0.0f, 1.0f), ternary_77509);
 		}
-		qc::VR_AG_ArcBurst(E(G->self)->origin, ternary_77489, G->cVR_OffHand);
+		qc::VR_AG_ArcBurst(E(G->self)->origin, ternary_77506, G->cVR_OffHand);
 		// if(VR_AI_IsFriend(vr_ag_arc_hit))
 		t0 = qc::VR_AI_IsFriend(G->vr_ag_arc_hit) != 0.0f;
 		if (t0)
@@ -94,7 +94,7 @@ int VR_Ogre_FriendOnLob (float deg)
 int VR_Ogre_FriendInWay ()
 {
 	QCPP_ENTERF(20065, 3);
-	float t1 = F(87025); // (read before written on a path: the VM's slot)
+	float t1 = F(87042); // (read before written on a path: the VM's slot)
 	float deg, d, ternary;
 	int t0;
 	glm::vec3 v0;
@@ -166,13 +166,13 @@ float VR_Ogre_FriendHold ()
 	// vr_ogre_ff_held = vr_ogre_ff_held + 1;
 	G->vr_ogre_ff_held = G->vr_ogre_ff_held + 1.0f;
 	// self.vr_mg3_volley = 0; // (a rocket ogre's: a new one next time)
-	QSETF(G->self, fld::vr_mg3_volley, 657704, 0.0f);
+	QSETF(G->self, fld::vr_mg3_volley, 657718, 0.0f);
 	// self.attack_finished = self.vr_ag_ff_until; // (no shot went: its next try when the step is done, not its next attack's time)
-	QSETF(G->self, fld::attack_finished, 657707, E(G->self)->vr_ag_ff_until);
+	QSETF(G->self, fld::attack_finished, 657721, E(G->self)->vr_ag_ff_until);
 	// self.attack_state = AS_SLIDING;
-	QSETF(G->self, fld::attack_state, 657709, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::attack_state, 657723, G->VR_ATT_DAGGER_);
 	// self.think = self.th_run;
-	QSETI(G->self, fld::think, 657712, E(G->self)->th_run);
+	QSETI(G->self, fld::think, 657726, E(G->self)->th_run);
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -181,7 +181,7 @@ float VR_Ogre_FriendHold ()
 void VR_Ogre_FriendStepOver ()
 {
 	QCPP_ENTERF(20067, 3);
-	float t1 = F(87025); // (read before written on a path: the VM's slot)
+	float t1 = F(87042); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.vr_ag_ff_until > 0 && time >= self.vr_ag_ff_until && self.attack_state == AS_SLIDING)
 	t0 = E(G->self)->vr_ag_ff_until > 0.0f;
@@ -192,9 +192,9 @@ void VR_Ogre_FriendStepOver ()
 	if ((t0 && t1) && E(G->self)->attack_state == G->VR_ATT_DAGGER_)
 	{
 		// self.attack_state = AS_STRAIGHT;
-		QSETF(G->self, fld::attack_state, 657726, G->TRUE_);
+		QSETF(G->self, fld::attack_state, 657740, G->TRUE_);
 		// self.vr_ag_ff_until = 0;
-		QSETF(G->self, fld::vr_ag_ff_until, 657728, 0.0f);
+		QSETF(G->self, fld::vr_ag_ff_until, 657742, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;

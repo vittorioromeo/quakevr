@@ -55,7 +55,7 @@ void ad_movetogoal (float ad_step)
 {
 	QCPP_ENTERF(9686, 6);
 	// self.ad_lastorigin = self.origin;
-	QSETV3(G->self, fld::ad_lastorigin, 443771, E(G->self)->origin);
+	QSETV3(G->self, fld::ad_lastorigin, 443780, E(G->self)->origin);
 	// if (self.ad_attack_state == ad_AS_TURRET) return;
 	if (E(G->self)->ad_attack_state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
@@ -90,11 +90,11 @@ void ad_centerprint (int ad_client, int ad_s1)
 		QCPP_LEAVE(); return;
 	}
 	// sprint(ad_client, "(centerprint) ");
-	qc::sprint(ad_client, QSTR(66904, "(centerprint) "));
+	qc::sprint(ad_client, QSTR(66911, "(centerprint) "));
 	// sprint(ad_client, ad_s1);
 	qc::sprint(ad_client, ad_s1);
 	// sprint(ad_client, "\n");
-	qc::sprint(ad_client, QSTR(53503, "\n"));
+	qc::sprint(ad_client, QSTR(53510, "\n"));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -112,7 +112,7 @@ void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
 		QCPP_LEAVE(); return;
 	}
 	// sprint(ad_client, "(centerprint) ");
-	qc::sprint(ad_client, QSTR(66904, "(centerprint) "));
+	qc::sprint(ad_client, QSTR(66911, "(centerprint) "));
 	// sprint(ad_client, ad_s1);
 	qc::sprint(ad_client, ad_s1);
 	// sprint(ad_client, ad_s2);
@@ -120,7 +120,7 @@ void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
 	// sprint(ad_client, ad_s3);
 	qc::sprint(ad_client, ad_s3);
 	// sprint(ad_client, "\n");
-	qc::sprint(ad_client, QSTR(53503, "\n"));
+	qc::sprint(ad_client, QSTR(53510, "\n"));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -138,7 +138,7 @@ void ad_centerprint7 (int ad_client, int ad_s1, int ad_s2, int ad_s3, int ad_s4,
 		QCPP_LEAVE(); return;
 	}
 	// sprint(ad_client, "(centerprint) ");
-	qc::sprint(ad_client, QSTR(66904, "(centerprint) "));
+	qc::sprint(ad_client, QSTR(66911, "(centerprint) "));
 	// sprint(ad_client, ad_s1);
 	qc::sprint(ad_client, ad_s1);
 	// sprint(ad_client, ad_s2);
@@ -154,7 +154,7 @@ void ad_centerprint7 (int ad_client, int ad_s1, int ad_s2, int ad_s3, int ad_s4,
 	// sprint(ad_client, ad_s7);
 	qc::sprint(ad_client, ad_s7);
 	// sprint(ad_client, "\n");
-	qc::sprint(ad_client, QSTR(53503, "\n"));
+	qc::sprint(ad_client, QSTR(53510, "\n"));
 	// }
 	QCPP_LEAVE(); return;
 }

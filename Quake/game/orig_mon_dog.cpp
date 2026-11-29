@@ -139,21 +139,21 @@ void Dog_JumpTouch ()
 		if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// self.touch = SUB_Null;
-			QSETI(G->self, fld::touch, 355378, G->SUB_Null);
+			QSETI(G->self, fld::touch, 355387, G->SUB_Null);
 			// self.think = dog_leap1;
-			QSETI(G->self, fld::think, 355380, G->dog_leap1);
+			QSETI(G->self, fld::think, 355389, G->dog_leap1);
 			// self.nextthink = time + 0.1;
-			QSETF(G->self, fld::nextthink, 355383, G->time + 0.100000001f);
+			QSETF(G->self, fld::nextthink, 355392, G->time + 0.100000001f);
 		}
 		// return;    // not on ground yet
 		QCPP_LEAVE(); return;
 	}
 	// self.touch = SUB_Null;
-	QSETI(G->self, fld::touch, 355386, G->SUB_Null);
+	QSETI(G->self, fld::touch, 355395, G->SUB_Null);
 	// self.think = dog_run1;
-	QSETI(G->self, fld::think, 355388, G->dog_run1);
+	QSETI(G->self, fld::think, 355397, G->dog_run1);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 355391, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 355400, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -164,7 +164,7 @@ void dog_stand1 ()
 	QCPP_ENTERF(5018, 2);
 	// void() dog_stand1    =[    $stand1,    dog_stand2    ] {ai_stand();};
 	QCPP_STATE(69.0f, G->dog_stand2);
-	QCPP_CALL(355395, 0, qct::ai_stand);
+	QCPP_CALL(355404, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -174,7 +174,7 @@ void dog_stand2 ()
 	QCPP_ENTERF(5019, 2);
 	// void() dog_stand2    =[    $stand2,    dog_stand3    ] {ai_stand();};
 	QCPP_STATE(70.0f, G->dog_stand3);
-	QCPP_CALL(355398, 0, qct::ai_stand);
+	QCPP_CALL(355407, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -184,7 +184,7 @@ void dog_stand3 ()
 	QCPP_ENTERF(5020, 2);
 	// void() dog_stand3    =[    $stand3,    dog_stand4    ] {ai_stand();};
 	QCPP_STATE(71.0f, G->dog_stand4);
-	QCPP_CALL(355401, 0, qct::ai_stand);
+	QCPP_CALL(355410, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -194,7 +194,7 @@ void dog_stand4 ()
 	QCPP_ENTERF(5021, 2);
 	// void() dog_stand4    =[    $stand4,    dog_stand5    ] {ai_stand();};
 	QCPP_STATE(72.0f, G->dog_stand5);
-	QCPP_CALL(355404, 0, qct::ai_stand);
+	QCPP_CALL(355413, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -204,7 +204,7 @@ void dog_stand5 ()
 	QCPP_ENTERF(5022, 2);
 	// void() dog_stand5    =[    $stand5,    dog_stand6    ] {ai_stand();};
 	QCPP_STATE(73.0f, G->dog_stand6);
-	QCPP_CALL(355407, 0, qct::ai_stand);
+	QCPP_CALL(355416, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -214,7 +214,7 @@ void dog_stand6 ()
 	QCPP_ENTERF(5023, 2);
 	// void() dog_stand6    =[    $stand6,    dog_stand7    ] {ai_stand();};
 	QCPP_STATE(74.0f, G->dog_stand7);
-	QCPP_CALL(355410, 0, qct::ai_stand);
+	QCPP_CALL(355419, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -224,7 +224,7 @@ void dog_stand7 ()
 	QCPP_ENTERF(5024, 2);
 	// void() dog_stand7    =[    $stand7,    dog_stand8    ] {ai_stand();};
 	QCPP_STATE(75.0f, G->dog_stand8);
-	QCPP_CALL(355413, 0, qct::ai_stand);
+	QCPP_CALL(355422, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -234,7 +234,7 @@ void dog_stand8 ()
 	QCPP_ENTERF(5025, 2);
 	// void() dog_stand8    =[    $stand8,    dog_stand9    ] {ai_stand();};
 	QCPP_STATE(76.0f, G->dog_stand9);
-	QCPP_CALL(355416, 0, qct::ai_stand);
+	QCPP_CALL(355425, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -244,7 +244,7 @@ void dog_stand9 ()
 	QCPP_ENTERF(5026, 2);
 	// void() dog_stand9    =[    $stand9,    dog_stand1    ] {ai_stand();};
 	QCPP_STATE(77.0f, G->dog_stand1);
-	QCPP_CALL(355419, 0, qct::ai_stand);
+	QCPP_CALL(355428, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -260,7 +260,7 @@ void dog_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "dog/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55564, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(8);};
 	qc::ai_walk(8.0f);
@@ -274,7 +274,7 @@ void dog_walk2 ()
 	// void() dog_walk2    =[    $walk2 ,    dog_walk3    ] {ai_walk(8);};
 	QCPP_STATE(79.0f, G->dog_walk3);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355436, 1, qct::ai_walk);
+	QCPP_CALL(355445, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -285,7 +285,7 @@ void dog_walk3 ()
 	// void() dog_walk3    =[    $walk3 ,    dog_walk4    ] {ai_walk(8);};
 	QCPP_STATE(80.0f, G->dog_walk4);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355440, 1, qct::ai_walk);
+	QCPP_CALL(355449, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -296,7 +296,7 @@ void dog_walk4 ()
 	// void() dog_walk4    =[    $walk4 ,    dog_walk5    ] {ai_walk(8);};
 	QCPP_STATE(81.0f, G->dog_walk5);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355444, 1, qct::ai_walk);
+	QCPP_CALL(355453, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -307,7 +307,7 @@ void dog_walk5 ()
 	// void() dog_walk5    =[    $walk5 ,    dog_walk6    ] {ai_walk(8);};
 	QCPP_STATE(82.0f, G->dog_walk6);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355448, 1, qct::ai_walk);
+	QCPP_CALL(355457, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -318,7 +318,7 @@ void dog_walk6 ()
 	// void() dog_walk6    =[    $walk6 ,    dog_walk7    ] {ai_walk(8);};
 	QCPP_STATE(83.0f, G->dog_walk7);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355452, 1, qct::ai_walk);
+	QCPP_CALL(355461, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -329,7 +329,7 @@ void dog_walk7 ()
 	// void() dog_walk7    =[    $walk7 ,    dog_walk8    ] {ai_walk(8);};
 	QCPP_STATE(84.0f, G->dog_walk8);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355456, 1, qct::ai_walk);
+	QCPP_CALL(355465, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -340,7 +340,7 @@ void dog_walk8 ()
 	// void() dog_walk8    =[    $walk8 ,    dog_walk1    ] {ai_walk(8);};
 	QCPP_STATE(85.0f, G->dog_walk1);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355460, 1, qct::ai_walk);
+	QCPP_CALL(355469, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -356,7 +356,7 @@ void dog_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "dog/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55564, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(16);};
 	qc::ai_run(16.0f);
@@ -370,7 +370,7 @@ void dog_run2 ()
 	// void() dog_run2        =[    $run2  ,    dog_run3    ] {ai_run(32);};
 	QCPP_STATE(49.0f, G->dog_run3);
 	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355477, 1, qct::ai_run);
+	QCPP_CALL(355486, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -381,7 +381,7 @@ void dog_run3 ()
 	// void() dog_run3        =[    $run3  ,    dog_run4    ] {ai_run(32);};
 	QCPP_STATE(50.0f, G->dog_run4);
 	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355481, 1, qct::ai_run);
+	QCPP_CALL(355490, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -392,7 +392,7 @@ void dog_run4 ()
 	// void() dog_run4        =[    $run4  ,    dog_run5    ] {ai_run(20);};
 	QCPP_STATE(51.0f, G->dog_run5);
 	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(355485, 1, qct::ai_run);
+	QCPP_CALL(355494, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -403,7 +403,7 @@ void dog_run5 ()
 	// void() dog_run5        =[    $run5  ,    dog_run6    ] {ai_run(64);};
 	QCPP_STATE(52.0f, G->dog_run6);
 	F(OFS_PARM0) = 64.0f;
-	QCPP_CALL(355489, 1, qct::ai_run);
+	QCPP_CALL(355498, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -414,7 +414,7 @@ void dog_run6 ()
 	// void() dog_run6        =[    $run6  ,    dog_run7    ] {ai_run(32);};
 	QCPP_STATE(53.0f, G->dog_run7);
 	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355493, 1, qct::ai_run);
+	QCPP_CALL(355502, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -425,7 +425,7 @@ void dog_run7 ()
 	// void() dog_run7        =[    $run7  ,    dog_run8    ] {ai_run(16);};
 	QCPP_STATE(54.0f, G->dog_run8);
 	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(355497, 1, qct::ai_run);
+	QCPP_CALL(355506, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -436,7 +436,7 @@ void dog_run8 ()
 	// void() dog_run8        =[    $run8  ,    dog_run9    ] {ai_run(32);};
 	QCPP_STATE(55.0f, G->dog_run9);
 	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355501, 1, qct::ai_run);
+	QCPP_CALL(355510, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -447,7 +447,7 @@ void dog_run9 ()
 	// void() dog_run9        =[    $run9  ,    dog_run10    ] {ai_run(32);};
 	QCPP_STATE(56.0f, G->dog_run10);
 	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355505, 1, qct::ai_run);
+	QCPP_CALL(355514, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -458,7 +458,7 @@ void dog_run10 ()
 	// void() dog_run10    =[    $run10  ,    dog_run11    ] {ai_run(20);};
 	QCPP_STATE(57.0f, G->dog_run11);
 	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(355509, 1, qct::ai_run);
+	QCPP_CALL(355518, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -469,7 +469,7 @@ void dog_run11 ()
 	// void() dog_run11    =[    $run11  ,    dog_run12    ] {ai_run(64);};
 	QCPP_STATE(58.0f, G->dog_run12);
 	F(OFS_PARM0) = 64.0f;
-	QCPP_CALL(355513, 1, qct::ai_run);
+	QCPP_CALL(355522, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -480,7 +480,7 @@ void dog_run12 ()
 	// void() dog_run12    =[    $run12  ,    dog_run1    ] {ai_run(32);};
 	QCPP_STATE(59.0f, G->dog_run1);
 	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355517, 1, qct::ai_run);
+	QCPP_CALL(355526, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -491,7 +491,7 @@ void dog_atta1 ()
 	// void() dog_atta1    =[    $attack1,    dog_atta2    ] {ai_charge(10);};
 	QCPP_STATE(0.0f, G->dog_atta2);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355521, 1, qct::ai_charge);
+	QCPP_CALL(355530, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -502,7 +502,7 @@ void dog_atta2 ()
 	// void() dog_atta2    =[    $attack2,    dog_atta3    ] {ai_charge(10);};
 	QCPP_STATE(1.0f, G->dog_atta3);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355525, 1, qct::ai_charge);
+	QCPP_CALL(355534, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -513,7 +513,7 @@ void dog_atta3 ()
 	// void() dog_atta3    =[    $attack3,    dog_atta4    ] {ai_charge(10);};
 	QCPP_STATE(2.0f, G->dog_atta4);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355529, 1, qct::ai_charge);
+	QCPP_CALL(355538, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -526,12 +526,12 @@ void dog_atta4 ()
 	// sound(self, CHAN_VOICE, "dog/dattack1.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55561, "dog/dattack1.wav");
+	I(OFS_PARM2) = QSTR(55568, "dog/dattack1.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(355537, 5, qct::sound);
+	QCPP_CALL(355546, 5, qct::sound);
 	// dog_bite();};
-	QCPP_CALL(355538, 0, qct::dog_bite);
+	QCPP_CALL(355547, 0, qct::dog_bite);
 	QCPP_LEAVE(); return;
 }
 
@@ -542,7 +542,7 @@ void dog_atta5 ()
 	// void() dog_atta5    =[    $attack5,    dog_atta6    ] {ai_charge(10);};
 	QCPP_STATE(4.0f, G->dog_atta6);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355542, 1, qct::ai_charge);
+	QCPP_CALL(355551, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -553,7 +553,7 @@ void dog_atta6 ()
 	// void() dog_atta6    =[    $attack6,    dog_atta7    ] {ai_charge(10);};
 	QCPP_STATE(5.0f, G->dog_atta7);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355546, 1, qct::ai_charge);
+	QCPP_CALL(355555, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -564,7 +564,7 @@ void dog_atta7 ()
 	// void() dog_atta7    =[    $attack7,    dog_atta8    ] {ai_charge(10);};
 	QCPP_STATE(6.0f, G->dog_atta8);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355550, 1, qct::ai_charge);
+	QCPP_CALL(355559, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -575,7 +575,7 @@ void dog_atta8 ()
 	// void() dog_atta8    =[    $attack8,    dog_run1    ] {ai_charge(10);};
 	QCPP_STATE(7.0f, G->dog_run1);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355554, 1, qct::ai_charge);
+	QCPP_CALL(355563, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -585,7 +585,7 @@ void dog_leap1 ()
 	QCPP_ENTERF(5055, 2);
 	// void() dog_leap1    =[    $leap1,        dog_leap2    ] {ai_face();};
 	QCPP_STATE(60.0f, G->dog_leap2);
-	QCPP_CALL(355557, 0, qct::ai_face);
+	QCPP_CALL(355566, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -598,18 +598,18 @@ void dog_leap2 ()
 	// ai_face();
 	qc::ai_face();
 	// self.touch = Dog_JumpTouch;
-	QSETI(G->self, fld::touch, 355561, G->Dog_JumpTouch);
+	QSETI(G->self, fld::touch, 355570, G->Dog_JumpTouch);
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
 	// self.origin_z = self.origin_z + 1;
-	QSETF(G->self, fld::origin_z, 355567, E(G->self)->origin.z + 1.0f);
+	QSETF(G->self, fld::origin_z, 355576, E(G->self)->origin.z + 1.0f);
 	// self.velocity = v_forward * 300 + '0 0 200';
-	QSETV3(G->self, fld::velocity, 355571, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
+	QSETV3(G->self, fld::velocity, 355580, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
 	// if(self.flags & FL_ONGROUND)
 	if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
 		// self.flags = self.flags - FL_ONGROUND;
-		QSETF(G->self, fld::flags, 355579, E(G->self)->flags - G->FL_ONGROUND_);
+		QSETF(G->self, fld::flags, 355588, E(G->self)->flags - G->FL_ONGROUND_);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -757,7 +757,7 @@ void dog_painb3 ()
 	// void() dog_painb3    =[    $painb3 ,    dog_painb4    ] {ai_pain(4);};
 	QCPP_STATE(34.0f, G->dog_painb4);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(355614, 1, qct::ai_pain);
+	QCPP_CALL(355623, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -768,7 +768,7 @@ void dog_painb4 ()
 	// void() dog_painb4    =[    $painb4 ,    dog_painb5    ] {ai_pain(12);};
 	QCPP_STATE(35.0f, G->dog_painb5);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(355618, 1, qct::ai_pain);
+	QCPP_CALL(355627, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -779,7 +779,7 @@ void dog_painb5 ()
 	// void() dog_painb5    =[    $painb5 ,    dog_painb6    ] {ai_pain(12);};
 	QCPP_STATE(36.0f, G->dog_painb6);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(355622, 1, qct::ai_pain);
+	QCPP_CALL(355631, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -790,7 +790,7 @@ void dog_painb6 ()
 	// void() dog_painb6    =[    $painb6 ,    dog_painb7    ] {ai_pain(2);};
 	QCPP_STATE(37.0f, G->dog_painb7);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(355626, 1, qct::ai_pain);
+	QCPP_CALL(355635, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -810,7 +810,7 @@ void dog_painb8 ()
 	// void() dog_painb8    =[    $painb8 ,    dog_painb9    ] {ai_pain(4);};
 	QCPP_STATE(39.0f, G->dog_painb9);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(355632, 1, qct::ai_pain);
+	QCPP_CALL(355641, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -830,7 +830,7 @@ void dog_painb10 ()
 	// void() dog_painb10    =[    $painb10 ,    dog_painb11    ] {ai_pain(10);};
 	QCPP_STATE(41.0f, G->dog_painb11);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355638, 1, qct::ai_pain);
+	QCPP_CALL(355647, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -894,7 +894,7 @@ void dog_pain (int, float)
 	QCPP_ENTERF(5086, 6);
 	bool t0;
 	// sound(self, CHAN_VOICE, "dog/dpain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55563, "dog/dpain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55570, "dog/dpain1.wav"), 1.0f, G->TRUE_);
 	// if(random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (t0)
@@ -988,7 +988,7 @@ void dog_die9 ()
 	QCPP_ENTERF(5095, 2);
 	// void() dog_die9        =[    $death9,    dog_die9    ] { monster_check_remove_corpse(); };
 	QCPP_STATE(16.0f, G->dog_die9);
-	QCPP_CALL(355682, 0, qct::monster_check_remove_corpse);
+	QCPP_CALL(355691, 0, qct::monster_check_remove_corpse);
 	QCPP_LEAVE(); return;
 }
 
@@ -1070,7 +1070,7 @@ void dog_dieb9 ()
 	QCPP_ENTERF(5104, 2);
 	// void() dog_dieb9        =[    $deathb9,    dog_dieb9    ] { monster_check_remove_corpse(); };
 	QCPP_STATE(25.0f, G->dog_dieb9);
-	QCPP_CALL(355701, 0, qct::monster_check_remove_corpse);
+	QCPP_CALL(355710, 0, qct::monster_check_remove_corpse);
 	QCPP_LEAVE(); return;
 }
 
@@ -1091,22 +1091,22 @@ void dog_die ()
 	if (E(G->self)->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53738, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53697, "progs/gib3.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53697, "progs/gib3.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53697, "progs/gib3.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
 		// ThrowHead ("progs/h_dog.mdl", self.health);
-		qc::ThrowHead(QSTR(53700, "progs/h_dog.mdl"), E(G->self)->health);
+		qc::ThrowHead(QSTR(53707, "progs/h_dog.mdl"), E(G->self)->health);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, CHAN_VOICE, "dog/ddeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55562, "dog/ddeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 355736, 0.0f);
+	QSETF(G->self, fld::solid, 355745, 0.0f);
 	// if(random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1130,7 +1130,7 @@ float CheckDogMelee ()
 	if (G->enemy_range == G->cVR_OffHand && !qc::VR_NAV_MeleeOff())
 	{
 		// self.attack_state = AS_MELEE;
-		QSETF(G->self, fld::attack_state, 355751, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::attack_state, 355760, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -1207,7 +1207,7 @@ float DogCheckAttack ()
 	if (QI(t0))
 	{
 		// self.attack_state = AS_MELEE;
-		QSETF(G->self, fld::attack_state, 355819, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::attack_state, 355828, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -1216,7 +1216,7 @@ float DogCheckAttack ()
 	if (QI(t0))
 	{
 		// self.attack_state = AS_MISSILE;
-		QSETF(G->self, fld::attack_state, 355825, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::attack_state, 355834, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -1231,7 +1231,7 @@ float DogCheckAttack ()
 void monster_dog ()
 {
 	QCPP_ENTERF(5109, 1);
-	float t1 = F(86257); // (read before written on a path: the VM's slot)
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
 	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
@@ -1248,19 +1248,19 @@ void monster_dog ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/h_dog.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53700, "progs/h_dog.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53707, "progs/h_dog.mdl"));
 	// precache_model("progs/dog.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55462, "progs/dog.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(55469, "progs/dog.mdl"));
 	// precache_sound("dog/dattack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55561, "dog/dattack1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55568, "dog/dattack1.wav"));
 	// precache_sound("dog/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55562, "dog/ddeath.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55569, "dog/ddeath.wav"));
 	// precache_sound("dog/dpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55563, "dog/dpain1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55570, "dog/dpain1.wav"));
 	// precache_sound("dog/dsight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53630, "dog/dsight.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53637, "dog/dsight.wav"));
 	// precache_sound("dog/idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55564, "dog/idle.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55571, "dog/idle.wav"));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1270,40 +1270,40 @@ void monster_dog ()
 	if ((t0 && t1) && !E(G->self)->cnt)
 	{
 		// self.cnt = -1;
-		QSETF(G->self, fld::cnt, 355863, -1.0f);
+		QSETF(G->self, fld::cnt, 355872, -1.0f);
 	}
 	// self.health = 25;
-	QSETF(G->self, fld::health, 355865, 25.0f);
+	QSETF(G->self, fld::health, 355874, 25.0f);
 	// self.th_stand = dog_stand1;
-	QSETI(G->self, fld::th_stand, 355867, G->dog_stand1);
+	QSETI(G->self, fld::th_stand, 355876, G->dog_stand1);
 	// self.th_walk = dog_walk1;
-	QSETI(G->self, fld::th_walk, 355869, G->dog_walk1);
+	QSETI(G->self, fld::th_walk, 355878, G->dog_walk1);
 	// self.th_run = dog_run1;
-	QSETI(G->self, fld::th_run, 355871, G->dog_run1);
+	QSETI(G->self, fld::th_run, 355880, G->dog_run1);
 	// self.th_pain = dog_pain;
-	QSETI(G->self, fld::th_pain, 355873, G->dog_pain);
+	QSETI(G->self, fld::th_pain, 355882, G->dog_pain);
 	// self.th_die = dog_die;
-	QSETI(G->self, fld::th_die, 355875, G->dog_die);
+	QSETI(G->self, fld::th_die, 355884, G->dog_die);
 	// self.th_melee = dog_atta1;
-	QSETI(G->self, fld::th_melee, 355877, G->dog_atta1);
+	QSETI(G->self, fld::th_melee, 355886, G->dog_atta1);
 	// self.th_missile = dog_leap1;
-	QSETI(G->self, fld::th_missile, 355879, G->dog_leap1);
+	QSETI(G->self, fld::th_missile, 355888, G->dog_leap1);
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags() && (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
 	{
 		// self.use = dog_start;
-		QSETI(G->self, fld::use, 355889, G->dog_start);
+		QSETI(G->self, fld::use, 355898, G->dog_start);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 355892, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 355901, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 355894, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 355903, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/dog.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55462, "progs/dog.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(55469, "progs/dog.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 16');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_dog, $painb9, dog_painb9); // VR: knocked down (vr_knockdown.qc): rolled over: painb9 on rises

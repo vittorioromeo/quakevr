@@ -85,18 +85,18 @@ float VR_Tut_CornerOrigin (int cls_)
 	QCPP_ENTERF(2674, 10);
 	float t0;
 	// return cls == "item_shells" || cls == "item_spikes" || cls == "item_rockets" || cls == "item_cells" ||
-	t0 = QCPP_SEQ(cls_, QSTR(51074, "item_shells")) || QCPP_SEQ(cls_, QSTR(51075, "item_spikes"));
-	t0 = t0 || QCPP_SEQ(cls_, QSTR(51076, "item_rockets"));
-	t0 = t0 || QCPP_SEQ(cls_, QSTR(51080, "item_cells"));
+	t0 = QCPP_SEQ(cls_, QSTR(51081, "item_shells")) || QCPP_SEQ(cls_, QSTR(51082, "item_spikes"));
+	t0 = t0 || QCPP_SEQ(cls_, QSTR(51083, "item_rockets"));
+	t0 = t0 || QCPP_SEQ(cls_, QSTR(51087, "item_cells"));
 	// cls == "item_health";
-	return QRET(t0 || QCPP_SEQ(cls_, QSTR(54256, "item_health")));
+	return QRET(t0 || QCPP_SEQ(cls_, QSTR(54263, "item_health")));
 }
 
 // vr_tutorial.qc:33
 int VR_Tut_Make (int cls_, glm::vec3 at, float xFlags, int xModel, glm::vec3 xAngles)
 {
 	QCPP_ENTERF(2675, 2);
-	float t1 = F(80776); // (read before written on a path: the VM's slot)
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float ok, item;
 	int oself, e, t0;
 	// entity oself = self;
@@ -106,11 +106,11 @@ int VR_Tut_Make (int cls_, glm::vec3 at, float xFlags, int xModel, glm::vec3 xAn
 	// self = e;
 	G->self = e;
 	// e.classname = cls;
-	QSETI(e, fld::classname, 190730, cls_);
+	QSETI(e, fld::classname, 190739, cls_);
 	// e.spawnflags = xFlags;
-	QSETF(e, fld::spawnflags, 190732, xFlags);
+	QSETF(e, fld::spawnflags, 190741, xFlags);
 	// e.angles = xAngles;
-	QSETV3(e, fld::angles, 190734, xAngles);
+	QSETV3(e, fld::angles, 190743, xAngles);
 	// if(VR_Tut_CornerOrigin(cls))
 	t0 = QI(qc::VR_Tut_CornerOrigin(cls_) != 0.0f);
 	if (t0)
@@ -121,8 +121,8 @@ int VR_Tut_Make (int cls_, glm::vec3 at, float xFlags, int xModel, glm::vec3 xAn
 	}
 	else
 	{
-		t1 = QCPP_SEQ(cls_, QSTR(56863, "item_key2"));
-		if (QCPP_SEQ(cls_, QSTR(56862, "item_key1")) || t1)
+		t1 = QCPP_SEQ(cls_, QSTR(56870, "item_key2"));
+		if (QCPP_SEQ(cls_, QSTR(56869, "item_key1")) || t1)
 		{
 			// setorigin(e, at + '0 0 24'); // (a key's box: -24 .. 32 about its origin)
 			QBUILTIN(qb::setorigin, e, at + glm::vec3(0.0f, 0.0f, 24.0f));
@@ -139,89 +139,89 @@ int VR_Tut_Make (int cls_, glm::vec3 at, float xFlags, int xModel, glm::vec3 xAn
 	// float item = TRUE;
 	item = G->TRUE_;
 	// if(cls == "item_shells")         { item_shells(); }
-	if (QCPP_SEQ(cls_, QSTR(51074, "item_shells")))
+	if (QCPP_SEQ(cls_, QSTR(51081, "item_shells")))
 	{
 		qc::item_shells();
 		// else if(cls == "item_spikes")         { item_spikes(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(51075, "item_spikes")))
+	else if (QCPP_SEQ(cls_, QSTR(51082, "item_spikes")))
 	{
 		qc::item_spikes();
 		// else if(cls == "item_rockets")        { item_rockets(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(51076, "item_rockets")))
+	else if (QCPP_SEQ(cls_, QSTR(51083, "item_rockets")))
 	{
 		qc::item_rockets();
 		// else if(cls == "item_cells")          { item_cells(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(51080, "item_cells")))
+	else if (QCPP_SEQ(cls_, QSTR(51087, "item_cells")))
 	{
 		qc::item_cells();
 		// else if(cls == "item_health")         { item_health(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(54256, "item_health")))
+	else if (QCPP_SEQ(cls_, QSTR(54263, "item_health")))
 	{
 		qc::item_health();
 		// else if(cls == "item_key1")           { item_key1(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(56862, "item_key1")))
+	else if (QCPP_SEQ(cls_, QSTR(56869, "item_key1")))
 	{
 		qc::item_key1();
 		// else if(cls == "item_key2")           { item_key2(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(56863, "item_key2")))
+	else if (QCPP_SEQ(cls_, QSTR(56870, "item_key2")))
 	{
 		qc::item_key2();
 		// else if(cls == "weapon_shotgun")      { weapon_shotgun(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(54086, "weapon_shotgun")))
+	else if (QCPP_SEQ(cls_, QSTR(54093, "weapon_shotgun")))
 	{
 		qc::weapon_shotgun();
 		// else if(cls == "weapon_supershotgun") { weapon_supershotgun(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(54089, "weapon_supershotgun")))
+	else if (QCPP_SEQ(cls_, QSTR(54096, "weapon_supershotgun")))
 	{
 		qc::weapon_supershotgun();
 		// else if(cls == "weapon_nailgun")      { weapon_nailgun(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(54092, "weapon_nailgun")))
+	else if (QCPP_SEQ(cls_, QSTR(54099, "weapon_nailgun")))
 	{
 		qc::weapon_nailgun();
 		// else if(cls == "weapon_supernailgun") { weapon_supernailgun(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(54096, "weapon_supernailgun")))
+	else if (QCPP_SEQ(cls_, QSTR(54103, "weapon_supernailgun")))
 	{
 		qc::weapon_supernailgun();
 		// else if(cls == "weapon_axe")          { weapon_axe(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(54079, "weapon_axe")))
+	else if (QCPP_SEQ(cls_, QSTR(54086, "weapon_axe")))
 	{
 		qc::weapon_axe();
 		// else if(cls == "weapon_knight_sword") { weapon_knight_sword(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(54118, "weapon_knight_sword")))
+	else if (QCPP_SEQ(cls_, QSTR(54125, "weapon_knight_sword")))
 	{
 		qc::weapon_knight_sword();
 		// else if(cls == "weapon_dagger")       { weapon_dagger(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(56864, "weapon_dagger")))
+	else if (QCPP_SEQ(cls_, QSTR(56871, "weapon_dagger")))
 	{
 		qc::weapon_dagger();
 		// else if(cls == "item_armor1")         { item_armor1(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(51081, "item_armor1")))
+	else if (QCPP_SEQ(cls_, QSTR(51088, "item_armor1")))
 	{
 		qc::item_armor1();
 		// else if(cls == "vr_debris_piece")     { e.model = xModel; item = FALSE; vr_debris_piece(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(56865, "vr_debris_piece")))
+	else if (QCPP_SEQ(cls_, QSTR(56872, "vr_debris_piece")))
 	{
-		QSETI(e, fld::model, 190821, xModel);
+		QSETI(e, fld::model, 190830, xModel);
 		item = G->cVR_OffHand;
 		qc::vr_debris_piece();
 		// else if(cls == "vr_crate")            { item = FALSE; vr_crate(); }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(55161, "vr_crate")))
+	else if (QCPP_SEQ(cls_, QSTR(55168, "vr_crate")))
 	{
 		item = G->cVR_OffHand;
 		qc::vr_crate();
@@ -271,22 +271,22 @@ int VR_Tut_Make (int cls_, glm::vec3 at, float xFlags, int xModel, glm::vec3 xAn
 void VR_Tut_Precache (int cls_, int xModel)
 {
 	QCPP_ENTERF(2676, 8);
-	float ternary, ternary_77485, t0;
+	float ternary, ternary_77502, t0;
 	int e;
 	// if(cls == NULLSTR || cls == "none" || cls == "vr_debris_piece" || cls == "vr_crate")
-	t0 = QCPP_SEQ(cls_, I(616)) || QCPP_SEQ(cls_, QSTR(53491, "none"));
-	t0 = t0 || QCPP_SEQ(cls_, QSTR(56865, "vr_debris_piece"));
-	if (t0 || QCPP_SEQ(cls_, QSTR(55161, "vr_crate")))
+	t0 = QCPP_SEQ(cls_, I(616)) || QCPP_SEQ(cls_, QSTR(53498, "none"));
+	t0 = t0 || QCPP_SEQ(cls_, QSTR(56872, "vr_debris_piece"));
+	if (t0 || QCPP_SEQ(cls_, QSTR(55168, "vr_crate")))
 	{
 		// return; // (the rocks, the bricks and the crates are always precached)
 		QCPP_LEAVE(); return;
 	}
 	// if(cls == "weapon_axe" || cls == "weapon_knight_sword" || cls == "weapon_dagger")
-	t0 = QCPP_SEQ(cls_, QSTR(54079, "weapon_axe")) || QCPP_SEQ(cls_, QSTR(54118, "weapon_knight_sword"));
-	if (t0 || QCPP_SEQ(cls_, QSTR(56864, "weapon_dagger")))
+	t0 = QCPP_SEQ(cls_, QSTR(54086, "weapon_axe")) || QCPP_SEQ(cls_, QSTR(54125, "weapon_knight_sword"));
+	if (t0 || QCPP_SEQ(cls_, QSTR(56871, "weapon_dagger")))
 	{
 		// precache_model(WeaponIdToModel(cls == "weapon_axe" ? WID_AXE : WID_SWORD,
-		if (QCPP_SEQ(cls_, QSTR(54079, "weapon_axe")))
+		if (QCPP_SEQ(cls_, QSTR(54086, "weapon_axe")))
 		{
 			ternary = 2.0f;
 		}
@@ -295,16 +295,16 @@ void VR_Tut_Precache (int cls_, int xModel)
 			ternary = 13.0f;
 			// cls == "weapon_dagger" ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0));
 		}
-		if (QCPP_SEQ(cls_, QSTR(56864, "weapon_dagger")))
+		if (QCPP_SEQ(cls_, QSTR(56871, "weapon_dagger")))
 		{
 			t0 = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-			ternary_77485 = t0;
+			ternary_77502 = t0;
 		}
 		else
 		{
-			ternary_77485 = 0.0f;
+			ternary_77502 = 0.0f;
 		}
-		QBUILTIN(qb::precache_model, QF(qc::WeaponIdToModel(ternary, ternary_77485)));
+		QBUILTIN(qb::precache_model, QF(qc::WeaponIdToModel(ternary, ternary_77502)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -328,11 +328,11 @@ void VR_Tut_Precache (int cls_, int xModel)
 void trigger_vr_health_gate_touch ()
 {
 	QCPP_ENTERF(2677, 3);
-	float t1 = F(80776); // (read before written on a path: the VM's slot)
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float need, ternary;
 	int t0;
 	// if(other.classname != "player" || other.health <= 0)
-	t0 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53476, "player")));
+	t0 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player")));
 	if (!t0)
 	{
 		t1 = E(G->other)->health <= 0.0f;
@@ -360,13 +360,13 @@ void trigger_vr_health_gate_touch ()
 		// SUB_UseTargets();
 		qc::SUB_UseTargets();
 		// self.touch = SUB_Null;
-		QSETI(G->self, fld::touch, 190924, G->SUB_Null);
+		QSETI(G->self, fld::touch, 190933, G->SUB_Null);
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 190926, 0.0f);
+		QSETF(G->self, fld::solid, 190935, 0.0f);
 		// self.think = SUB_Remove;
-		QSETI(G->self, fld::think, 190928, G->SUB_Remove);
+		QSETI(G->self, fld::think, 190937, G->SUB_Remove);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 190931, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 190940, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -381,7 +381,7 @@ void trigger_vr_health_gate_touch ()
 		// centerprint(other, self.message);
 		qc::centerprint(G->other, QI(QF(E(G->self)->message)));
 		// self.attack_finished = time + 2;
-		QSETF(G->self, fld::attack_finished, 190945, G->time + 2.0f);
+		QSETF(G->self, fld::attack_finished, 190954, G->time + 2.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -398,7 +398,7 @@ void trigger_vr_health_gate ()
 	// InitTrigger();
 	qc::InitTrigger();
 	// self.touch = trigger_vr_health_gate_touch;
-	QSETI(G->self, fld::touch, 190949, G->trigger_vr_health_gate_touch);
+	QSETI(G->self, fld::touch, 190958, G->trigger_vr_health_gate_touch);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -407,7 +407,7 @@ void trigger_vr_health_gate ()
 float VR_Spawner_Alive (int xSpawner)
 {
 	QCPP_ENTERF(2679, 3);
-	float t1 = F(80776); // (read before written on a path: the VM's slot)
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float n;
 	int e, t0;
 	// float n = 0;
@@ -450,12 +450,12 @@ float VR_Spawner_Alive (int xSpawner)
 void VR_Spawner_Rouse (int xSpawner)
 {
 	QCPP_ENTERF(2680, 4);
-	float t1 = F(80776); // (read before written on a path: the VM's slot)
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	int p, e, oself, t0;
 	// entity p = xSpawner.vr_spawn_by;
 	p = E(xSpawner)->vr_spawn_by;
 	// if(p.classname != "player" || p.health <= 0 || (p.flags & FL_NOTARGET))
-	t0 = QI(QCPP_SNE(E(p)->classname, QSTR(53476, "player")));
+	t0 = QI(QCPP_SNE(E(p)->classname, QSTR(53483, "player")));
 	if (!t0)
 	{
 		t1 = E(p)->health <= 0.0f;
@@ -507,7 +507,7 @@ void VR_Spawner_Rouse (int xSpawner)
 			// self = e;
 			G->self = e;
 			// self.enemy = p;
-			QSETI(G->self, fld::enemy, 191018, p);
+			QSETI(G->self, fld::enemy, 191027, p);
 			// FoundTarget();
 			qc::FoundTarget();
 			// self = oself;
@@ -524,7 +524,7 @@ void VR_Spawner_Rouse (int xSpawner)
 void VR_Spawner_Unstrand (int xSpawner)
 {
 	QCPP_ENTERF(2681, 4);
-	float t2 = F(80776); // (read before written on a path: the VM's slot)
+	float t2 = F(80793); // (read before written on a path: the VM's slot)
 	float seen, clear, t3;
 	int p, e, o, t1;
 	glm::vec3 org, v0;
@@ -567,7 +567,7 @@ void VR_Spawner_Unstrand (int xSpawner)
 			t1 = QI(!seen);
 			if (t1)
 			{
-				t2 = QCPP_SEQ(E(p)->classname, QSTR(53476, "player"));
+				t2 = QCPP_SEQ(E(p)->classname, QSTR(53483, "player"));
 			}
 			t1 = QI(QF(t1) && t2);
 			if (t1)
@@ -591,7 +591,7 @@ void VR_Spawner_Unstrand (int xSpawner)
 			if (seen || QF(t1))
 			{
 				// e.vr_spawn_seen = time;
-				QSETF(e, fld::vr_spawn_seen, 191081, G->time);
+				QSETF(e, fld::vr_spawn_seen, 191090, G->time);
 				// continue;
 				// if(time - e.vr_spawn_seen < VR_SPAWNER_STRANDED)
 			}
@@ -622,7 +622,7 @@ void VR_Spawner_Unstrand (int xSpawner)
 						t2 = t2 && t3;
 						if (!QI(t2))
 						{
-							t3 = QCPP_SEQ(E(o)->classname, QSTR(53476, "player"));
+							t3 = QCPP_SEQ(E(o)->classname, QSTR(53483, "player"));
 						}
 						t2 = t2 || t3;
 					}
@@ -642,21 +642,21 @@ void VR_Spawner_Unstrand (int xSpawner)
 				}
 				else
 				{
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56866, "spawner %s: its %s stranded out of sight at %v: back at %v\n"), QF(E(xSpawner)->targetname), QF(E(e)->classname), E(e)->origin, org));
+					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56873, "spawner %s: its %s stranded out of sight at %v: back at %v\n"), QF(E(xSpawner)->targetname), QF(E(e)->classname), E(e)->origin, org));
 					// spawn_tfog(e.origin);
 					qc::spawn_tfog(E(e)->origin);
 					// setorigin(e, org);
 					QBUILTIN(qb::setorigin, e, org);
 					// e.velocity = '0 0 0';
-					QSETV3(e, fld::velocity, 191128, glm::vec3(0.0f, 0.0f, 0.0f));
+					QSETV3(e, fld::velocity, 191137, glm::vec3(0.0f, 0.0f, 0.0f));
 					// e.flags = e.flags - (e.flags & FL_ONGROUND);
 					t1 = QI(E(e)->flags - (float)((int)E(e)->flags & (int)G->FL_ONGROUND_));
-					t2 = QF(QCPP_ADDRESS(e, fld::flags, 191134));
+					t2 = QF(QCPP_ADDRESS(e, fld::flags, 191143));
 					QCPP_STOREP(QI(t2), t1);
 					// spawn_tfog(org);
 					qc::spawn_tfog(org);
 					// e.vr_spawn_seen = time;
-					QSETF(e, fld::vr_spawn_seen, 191138, G->time);
+					QSETF(e, fld::vr_spawn_seen, 191147, G->time);
 					// }
 				}
 			}
@@ -671,7 +671,7 @@ void VR_Spawner_Unstrand (int xSpawner)
 void VR_Spawner_Make ()
 {
 	QCPP_ENTERF(2682, 5);
-	float t1 = F(80776); // (read before written on a path: the VM's slot)
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	float t0;
 	int sp, e;
 	glm::vec3 org;
@@ -695,7 +695,7 @@ void VR_Spawner_Make ()
 		t0 = t0 && t1;
 		if (!QI(t0))
 		{
-			t1 = QCPP_SEQ(E(e)->classname, QSTR(53476, "player"));
+			t1 = QCPP_SEQ(E(e)->classname, QSTR(53483, "player"));
 		}
 		if (t0 || t1)
 		{
@@ -708,18 +708,18 @@ void VR_Spawner_Make ()
 	// self = spawn();
 	G->self = QBUILTINI(qb::spawn);
 	// self.spawnflags = 0;
-	QSETF(G->self, fld::spawnflags, 191169, 0.0f);
+	QSETF(G->self, fld::spawnflags, 191178, 0.0f);
 	// self.angles = sp.angles;
-	QSETV3(G->self, fld::angles, 191172, E(sp)->angles);
+	QSETV3(G->self, fld::angles, 191181, E(sp)->angles);
 	// setorigin(self, org);
 	QBUILTIN(qb::setorigin, G->self, org);
 	// if(sp.weapon == 0 && sp.vr_spawn_arm != 0)
 	if (E(sp)->weapon == 0.0f && E(sp)->vr_spawn_arm != 0.0f)
 	{
 		// self.classname = "monster_vr_grunt";
-		QSETI(G->self, fld::classname, 191184, QSTR(56867, "monster_vr_grunt"));
+		QSETI(G->self, fld::classname, 191193, QSTR(56874, "monster_vr_grunt"));
 		// self.weapon = sp.vr_spawn_arm;
-		QSETF(G->self, fld::weapon, 191187, E(sp)->vr_spawn_arm);
+		QSETF(G->self, fld::weapon, 191196, E(sp)->vr_spawn_arm);
 		// monster_vr_grunt();
 		qc::monster_vr_grunt();
 		// else
@@ -732,17 +732,17 @@ void VR_Spawner_Make ()
 	}
 	QBUILTIN(qb::setorigin, G->self, org);
 	// self.vr_spawner = sp;
-	QSETI(G->self, fld::vr_spawner, 191196, sp);
+	QSETI(G->self, fld::vr_spawner, 191205, sp);
 	// self = sp;
 	G->self = sp;
 	// spawn_tfog(org);
 	qc::spawn_tfog(org);
 	// sp.vr_spawn_left--;
-	QSETF(sp, fld::vr_spawn_left, 191203, E(sp)->vr_spawn_left + -1.0f);
+	QSETF(sp, fld::vr_spawn_left, 191212, E(sp)->vr_spawn_left + -1.0f);
 	// dprint(sprintf("spawner %s: made a %s at %v, %g to come\n", sp.targetname, VR_EnemyDispenser_Model(sp.weapon), org,
 	I(OFS_RETURN) = qc::VR_EnemyDispenser_Model(E(sp)->weapon);
 	// sp.vr_spawn_left));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56868, "spawner %s: made a %s at %v, %g to come\n"), QF(E(sp)->targetname), F(OFS_RETURN), org, E(sp)->vr_spawn_left));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56875, "spawner %s: made a %s at %v, %g to come\n"), QF(E(sp)->targetname), F(OFS_RETURN), org, E(sp)->vr_spawn_left));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -754,7 +754,7 @@ void func_vr_spawner_think ()
 	float before, t0;
 	int t1;
 	// self.nextthink = time + 0.25;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 191217);
+	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 191226);
 	QCPP_STOREP(t1, QI(G->time + 0.25f));
 	// if(self.vr_spawn_left > 0 && time >= self.attack_finished)
 	t0 = E(G->self)->vr_spawn_left > 0.0f;
@@ -772,7 +772,7 @@ void func_vr_spawner_think ()
 		if (E(G->self)->vr_spawn_left < before)
 		{
 			// self.attack_finished = time + self.wait;
-			QSETF(G->self, fld::attack_finished, 191233, G->time + E(G->self)->wait);
+			QSETF(G->self, fld::attack_finished, 191242, G->time + E(G->self)->wait);
 		}
 		// if(self.spawnflags & 2)
 	}
@@ -793,13 +793,13 @@ void func_vr_spawner_think ()
 	if (t0 && QF(t1))
 	{
 		// self.vr_spawn_armed = 0;
-		QSETF(G->self, fld::vr_spawn_armed, 191253, 0.0f);
+		QSETF(G->self, fld::vr_spawn_armed, 191262, 0.0f);
 		// self.nextthink = 0;
-		QSETF(G->self, fld::nextthink, 191255, 0.0f);
+		QSETF(G->self, fld::nextthink, 191264, 0.0f);
 		// activator = self.vr_spawn_by;
 		G->activator = E(G->self)->vr_spawn_by;
 		// dprint(sprintf("spawner %s: all dead, fires %s\n", self.targetname, self.target));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56869, "spawner %s: all dead, fires %s\n"), QF(E(G->self)->targetname), QF(E(G->self)->target)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56876, "spawner %s: all dead, fires %s\n"), QF(E(G->self)->targetname), QF(E(G->self)->target)));
 		// SUB_UseTargets();
 		qc::SUB_UseTargets();
 	}
@@ -822,7 +822,7 @@ void func_vr_spawner_use ()
 	if (t0 && t1)
 	{
 		// if(activator.classname == "player" && self.message != NULLSTR)
-		if (QCPP_SEQ(E(G->activator)->classname, QSTR(53476, "player")) && QCPP_SNE(E(G->self)->message, I(616)))
+		if (QCPP_SEQ(E(G->activator)->classname, QSTR(53483, "player")) && QCPP_SNE(E(G->self)->message, I(616)))
 		{
 			// centerprint(activator, self.message);
 			qc::centerprint(G->activator, QI(QF(E(G->self)->message)));
@@ -831,27 +831,27 @@ void func_vr_spawner_use ()
 		QCPP_LEAVE(); return;
 	}
 	// if(activator.classname == "player")
-	if (QCPP_SEQ(E(G->activator)->classname, QSTR(53476, "player")))
+	if (QCPP_SEQ(E(G->activator)->classname, QSTR(53483, "player")))
 	{
 		// self.vr_spawn_by = activator;
-		QSETI(G->self, fld::vr_spawn_by, 191293, G->activator);
+		QSETI(G->self, fld::vr_spawn_by, 191302, G->activator);
 		// else if(self.vr_spawn_by == world)
 	}
 	else if (E(G->self)->vr_spawn_by == G->world)
 	{
 		// self.vr_spawn_by = VR_Player();
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53476, "player"));
-		QSETI(G->self, fld::vr_spawn_by, 191303, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		QSETI(G->self, fld::vr_spawn_by, 191312, I(OFS_RETURN));
 	}
 	// self.vr_spawn_left = self.vr_spawn_left + self.count;
 	t0 = E(G->self)->vr_spawn_left + E(G->self)->count;
-	QSETF(G->self, fld::vr_spawn_left, 191308, t0);
+	QSETF(G->self, fld::vr_spawn_left, 191317, t0);
 	// self.vr_spawn_armed = 1;
-	QSETF(G->self, fld::vr_spawn_armed, 191310, 1.0f);
+	QSETF(G->self, fld::vr_spawn_armed, 191319, 1.0f);
 	// self.think = func_vr_spawner_think;
-	QSETI(G->self, fld::think, 191312, G->func_vr_spawner_think);
+	QSETI(G->self, fld::think, 191321, G->func_vr_spawner_think);
 	// self.nextthink = time + 0.05;
-	QSETF(G->self, fld::nextthink, 191315, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 191324, G->time + 0.0500000007f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -908,20 +908,20 @@ void func_vr_spawner ()
 	if (E(G->self)->count <= 0.0f)
 	{
 		// self.count = 1;
-		QSETF(G->self, fld::count, 191341, 1.0f);
+		QSETF(G->self, fld::count, 191350, 1.0f);
 	}
 	// if(!self.wait)
 	if (!QI(E(G->self)->wait))
 	{
 		// self.wait = 0.5;
-		QSETF(G->self, fld::wait, 191345, 0.5f);
+		QSETF(G->self, fld::wait, 191354, 0.5f);
 	}
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 191347, 0.0f);
+	QSETF(G->self, fld::movetype, 191356, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 191349, 0.0f);
+	QSETF(G->self, fld::solid, 191358, 0.0f);
 	// self.use = func_vr_spawner_use;
-	QSETI(G->self, fld::use, 191351, G->func_vr_spawner_use);
+	QSETI(G->self, fld::use, 191360, G->func_vr_spawner_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -931,7 +931,7 @@ void func_vr_target_die ()
 {
 	QCPP_ENTERF(2686, 9);
 	float k;
-	int ternary, ternary_77490;
+	int ternary, ternary_77507;
 	glm::vec3 mid, dir;
 	// vector mid = (self.absmin + self.absmax) * 0.5;
 	mid = (E(G->self)->absmin + E(G->self)->absmax) * 0.5f;
@@ -952,19 +952,19 @@ void func_vr_target_die ()
 	// sound(self, CHAN_AUTO, k < 1 ? "vr/crate_break1.wav" : (k < 2 ? "vr/crate_break2.wav" : "vr/crate_break3.wav"),
 	if (k < 1.0f)
 	{
-		ternary = QSTR(55090, "vr/crate_break1.wav");
+		ternary = QSTR(55097, "vr/crate_break1.wav");
 	}
 	else
 	{
 		if (k < 2.0f)
 		{
-			ternary_77490 = QSTR(55091, "vr/crate_break2.wav");
+			ternary_77507 = QSTR(55098, "vr/crate_break2.wav");
 		}
 		else
 		{
-			ternary_77490 = QSTR(55092, "vr/crate_break3.wav");
+			ternary_77507 = QSTR(55099, "vr/crate_break3.wav");
 		}
-		ternary = ternary_77490;
+		ternary = ternary_77507;
 		// VR_Crate_Volume(1, cvar_hget(cvarh_vr_crate_break_volume)),
 	}
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_crate_break_volume);
@@ -974,27 +974,27 @@ void func_vr_target_die ()
 	// particle2(mid, dir, QVR_PARTICLE_PRESET_WOODDUST, 24);
 	QBUILTIN(qb::particle2, mid, dir, G->VR_GRAB_AMMO_POUCH_, 24.0f);
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 191402, 0.0f);
+	QSETF(G->self, fld::takedamage, 191411, 0.0f);
 	// self.th_die = SUB_Null;
-	QSETI(G->self, fld::th_die, 191404, G->SUB_Null);
+	QSETI(G->self, fld::th_die, 191413, G->SUB_Null);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 191406, 0.0f);
+	QSETF(G->self, fld::solid, 191415, 0.0f);
 	// self.vr_cratekind = 1; // (a small crate's splinters: VR_Crate_Pieces reads its kind, box and skin)
-	QSETF(G->self, fld::vr_cratekind, 191408, 1.0f);
+	QSETF(G->self, fld::vr_cratekind, 191417, 1.0f);
 	// self.skin = 2;
-	QSETF(G->self, fld::skin, 191410, 2.0f);
+	QSETF(G->self, fld::skin, 191419, 2.0f);
 	// VR_Crate_Pieces(self, mid, dir);
 	qc::VR_Crate_Pieces(G->self, mid, dir);
 	// self.vr_cratekind = 0;
-	QSETF(G->self, fld::vr_cratekind, 191416, 0.0f);
+	QSETF(G->self, fld::vr_cratekind, 191425, 0.0f);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 191418, G->string_null);
+	QSETI(G->self, fld::model, 191427, G->string_null);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 191420, 0.0f);
+	QSETF(G->self, fld::modelindex, 191429, 0.0f);
 	// self.think = SUB_Remove;
-	QSETI(G->self, fld::think, 191422, G->SUB_Remove);
+	QSETI(G->self, fld::think, 191431, G->SUB_Remove);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 191425, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 191434, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1008,9 +1008,9 @@ void func_vr_target ()
 {
 	QCPP_ENTERF(2687, 7);
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 191428, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 191437, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 191430, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 191439, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// setmodel(self, self.model);
@@ -1019,16 +1019,16 @@ void func_vr_target ()
 	if (E(G->self)->health <= 0.0f)
 	{
 		// self.health = 10;
-		QSETF(G->self, fld::health, 191441, 10.0f);
+		QSETF(G->self, fld::health, 191450, 10.0f);
 	}
 	// self.max_health = self.health;
-	QSETF(G->self, fld::max_health, 191444, E(G->self)->health);
+	QSETF(G->self, fld::max_health, 191453, E(G->self)->health);
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 191446, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 191455, G->TRUE_);
 	// self.th_pain = SUB_NullPain;
-	QSETI(G->self, fld::th_pain, 191448, G->SUB_NullPain);
+	QSETI(G->self, fld::th_pain, 191457, G->SUB_NullPain);
 	// self.th_die = func_vr_target_die;
-	QSETI(G->self, fld::th_die, 191450, G->func_vr_target_die);
+	QSETI(G->self, fld::th_die, 191459, G->func_vr_target_die);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1038,16 +1038,16 @@ void trap_vr_shooter_use ()
 {
 	QCPP_ENTERF(2688, 3);
 	float flight;
-	int p, ternary, ternary_77487, g_, s, t0;
+	int p, ternary, ternary_77504, g_, s, t0;
 	glm::vec3 at, dir, v0;
 	// entity p = activator.classname == "player" ? activator : VR_Player();
-	if (QCPP_SEQ(E(G->activator)->classname, QSTR(53476, "player")))
+	if (QCPP_SEQ(E(G->activator)->classname, QSTR(53483, "player")))
 	{
 		ternary = G->activator;
 	}
 	else
 	{
-		ternary = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+		ternary = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	}
 	p = ternary;
 	// if(p == world)
@@ -1061,49 +1061,49 @@ void trap_vr_shooter_use ()
 	// dprint(sprintf("trap_vr_shooter %s: a %s at %v\n", self.targetname, self.style == 1 ? "grenade" : "spike", at));
 	if (E(G->self)->style == 1.0f)
 	{
-		ternary_77487 = QSTR(53552, "grenade");
+		ternary_77504 = QSTR(53559, "grenade");
 	}
 	else
 	{
-		ternary_77487 = QSTR(55211, "spike");
+		ternary_77504 = QSTR(55218, "spike");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56870, "trap_vr_shooter %s: a %s at %v\n"), QF(E(G->self)->targetname), ternary_77487, at));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56877, "trap_vr_shooter %s: a %s at %v\n"), QF(E(G->self)->targetname), ternary_77504, at));
 	// if(self.style == 1)
 	if (E(G->self)->style == 1.0f)
 	{
 		// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(56871, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 		// entity g = spawn();
 		g_ = QBUILTINI(qb::spawn);
 		// g.owner = self;
-		QSETI(g_, fld::owner, 191493, G->self);
+		QSETI(g_, fld::owner, 191502, G->self);
 		// g.movetype = MOVETYPE_BOUNCE;
-		QSETF(g_, fld::movetype, 191495, G->MOVETYPE_BOUNCE_);
+		QSETF(g_, fld::movetype, 191504, G->MOVETYPE_BOUNCE_);
 		// g.solid = SOLID_BBOX;
-		QSETF(g_, fld::solid, 191497, G->VR_ATT_DAGGER_);
+		QSETF(g_, fld::solid, 191506, G->VR_ATT_DAGGER_);
 		// g.classname = "ogre_grenade";
-		QSETI(g_, fld::classname, 191499, QSTR(56872, "ogre_grenade"));
+		QSETI(g_, fld::classname, 191508, QSTR(56879, "ogre_grenade"));
 		// float flight = 1;
 		flight = 1.0f;
 		// g.velocity = (at - self.origin) * (1 / flight) + '0 0 1' * (0.5 * cvar_hget(cvarh_sv_gravity) * flight);
 		v0 = (at - E(G->self)->origin) * (1.0f / flight);
 		t0 = QI(0.5f * qbi::cvar_hget(G->cvarh_sv_gravity));
 		v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * (QF(t0) * flight));
-		QSETV3(g_, fld::velocity, 191512, v0);
+		QSETV3(g_, fld::velocity, 191521, v0);
 		// g.avelocity = '300 300 300';
-		QSETV3(g_, fld::avelocity, 191514, glm::vec3(300.0f, 300.0f, 300.0f));
+		QSETV3(g_, fld::avelocity, 191523, glm::vec3(300.0f, 300.0f, 300.0f));
 		// g.angles = vectoangles(g.velocity);
 		QBUILTIN(qb::vectoangles, E(g_)->velocity);
-		QSETV3(g_, fld::angles, 191518, QV(OFS_RETURN));
+		QSETV3(g_, fld::angles, 191527, QV(OFS_RETURN));
 		// g.touch = OgreGrenadeTouch;
-		QSETI(g_, fld::touch, 191520, G->OgreGrenadeTouch);
+		QSETI(g_, fld::touch, 191529, G->OgreGrenadeTouch);
 		// g.nextthink = time + VR_Grenade_Fuse();
 		F(OFS_RETURN) = qc::VR_Grenade_Fuse();
-		QSETF(g_, fld::nextthink, 191524, G->time + F(OFS_RETURN));
+		QSETF(g_, fld::nextthink, 191533, G->time + F(OFS_RETURN));
 		// g.think = OgreGrenadeExplode;
-		QSETI(g_, fld::think, 191526, G->OgreGrenadeExplode);
+		QSETI(g_, fld::think, 191535, G->OgreGrenadeExplode);
 		// setmodel(g, "progs/grenade.mdl");
-		QBUILTIN(qb::setmodel, g_, QSTR(54207, "progs/grenade.mdl"));
+		QBUILTIN(qb::setmodel, g_, QSTR(54214, "progs/grenade.mdl"));
 		// setsize(g, '0 0 0', '0 0 0');
 		QBUILTIN(qb::setsize, g_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(g, self.origin);
@@ -1116,13 +1116,13 @@ void trap_vr_shooter_use ()
 	// vector dir = normalize(at - self.origin);
 	dir = qbi::normalize(at - E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56724, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// entity s = launch_spike(self.origin, dir);
 	s = qc::launch_spike(E(G->self)->origin, dir);
 	// s.velocity = dir * 500;
-	QSETV3(s, fld::velocity, 191561, dir * 500.0f);
+	QSETV3(s, fld::velocity, 191570, dir * 500.0f);
 	// s.vr_foeshot = TRUE; // (an enemy's shot though no monster fired it: a swing bats it back, VR_Deflect_IsProjectile)
-	QSETF(s, fld::vr_foeshot, 191563, G->TRUE_);
+	QSETF(s, fld::vr_foeshot, 191572, G->TRUE_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1137,17 +1137,17 @@ void trap_vr_shooter ()
 {
 	QCPP_ENTERF(2689, 2);
 	// precache_model("progs/grenade.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54207, "progs/grenade.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(54214, "progs/grenade.mdl"));
 	// precache_sound("weapons/grenade.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56871, "weapons/grenade.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56878, "weapons/grenade.wav"));
 	// precache_sound("weapons/spike2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56724, "weapons/spike2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56731, "weapons/spike2.wav"));
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 191572, 0.0f);
+	QSETF(G->self, fld::movetype, 191581, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 191574, 0.0f);
+	QSETF(G->self, fld::solid, 191583, 0.0f);
 	// self.use = trap_vr_shooter_use;
-	QSETI(G->self, fld::use, 191576, G->trap_vr_shooter_use);
+	QSETI(G->self, fld::use, 191585, G->trap_vr_shooter_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1156,9 +1156,9 @@ void trap_vr_shooter ()
 float VR_Restock_Near (int xRestock)
 {
 	QCPP_ENTERF(2690, 5);
-	float t2 = F(80777); // (read before written on a path: the VM's slot)
+	float t2 = F(80794); // (read before written on a path: the VM's slot)
 	float n, wid, wkind, wflags, t0;
-	int t1 = I(80776); // (read before written on a path: the VM's slot)
+	int t1 = I(80793); // (read before written on a path: the VM's slot)
 	int cls_, cls2, e;
 	glm::vec3 v0;
 	// float n = 0;
@@ -1168,12 +1168,12 @@ float VR_Restock_Near (int xRestock)
 	// string cls2 = cls;
 	cls2 = cls_;
 	// if(cls == "vr_debris_piece")
-	if (QCPP_SEQ(cls_, QSTR(56865, "vr_debris_piece")))
+	if (QCPP_SEQ(cls_, QSTR(56872, "vr_debris_piece")))
 	{
 		// cls = "vr_rock";
-		cls_ = QSTR(55064, "vr_rock");
+		cls_ = QSTR(55071, "vr_rock");
 		// cls2 = "vr_brick";
-		cls2 = QSTR(55063, "vr_brick");
+		cls2 = QSTR(55070, "vr_brick");
 	}
 	// float wid = 0;
 	wid = 0.0f;
@@ -1182,17 +1182,17 @@ float VR_Restock_Near (int xRestock)
 	// float wflags = 0;
 	wflags = 0.0f;
 	// if(cls == "weapon_axe") { wid = WID_AXE; }
-	if (QCPP_SEQ(cls_, QSTR(54079, "weapon_axe")))
+	if (QCPP_SEQ(cls_, QSTR(54086, "weapon_axe")))
 	{
 		wid = 2.0f;
 		// else if(cls == "weapon_knight_sword") { wid = WID_SWORD; }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(54118, "weapon_knight_sword")))
+	else if (QCPP_SEQ(cls_, QSTR(54125, "weapon_knight_sword")))
 	{
 		wid = 13.0f;
 		// else if(cls == "weapon_dagger") { wid = WID_SWORD; wflags = wkind; }
 	}
-	else if (QCPP_SEQ(cls_, QSTR(56864, "weapon_dagger")))
+	else if (QCPP_SEQ(cls_, QSTR(56871, "weapon_dagger")))
 	{
 		wid = 13.0f;
 		wflags = wkind;
@@ -1201,7 +1201,7 @@ float VR_Restock_Near (int xRestock)
 	if (wid != 0.0f)
 	{
 		// cls = "thrown_weapon";
-		cls_ = QSTR(53755, "thrown_weapon");
+		cls_ = QSTR(53762, "thrown_weapon");
 		// cls2 = cls;
 		cls2 = cls_;
 	}
@@ -1272,7 +1272,7 @@ void VR_Restock_Put ()
 	if (QI(t0))
 	{
 		// dprint(sprintf("restock: %g %s near %v (of %g)\n", near, self.contents, self.origin, self.count));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56876, "restock: %g %s near %v (of %g)\n"), near_, QF(E(G->self)->contents), E(G->self)->origin, E(G->self)->count));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56883, "restock: %g %s near %v (of %g)\n"), near_, QF(E(G->self)->contents), E(G->self)->origin, E(G->self)->count));
 	}
 	// if(near >= self.count)
 	if (near_ >= E(G->self)->count)
@@ -1286,14 +1286,14 @@ void VR_Restock_Put ()
 	if (e != G->world)
 	{
 		// sound(self, CHAN_VOICE, "items/itembk2.wav", 0.6, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53870, "items/itembk2.wav"), 0.600000024f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53877, "items/itembk2.wav"), 0.600000024f, G->TRUE_);
 		// dprint(sprintf("restock: a new %s at %v (%g were near)\n", self.contents, self.origin, near));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56877, "restock: a new %s at %v (%g were near)\n"), QF(E(G->self)->contents), E(G->self)->origin, near_));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56884, "restock: a new %s at %v (%g were near)\n"), QF(E(G->self)->contents), E(G->self)->origin, near_));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// dprint(sprintf("restock: a new %s at %v could not be made\n", self.contents, self.origin));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56878, "restock: a new %s at %v could not be made\n"), QF(E(G->self)->contents), E(G->self)->origin));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56885, "restock: a new %s at %v could not be made\n"), QF(E(G->self)->contents), E(G->self)->origin));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1305,7 +1305,7 @@ void func_vr_restock_think ()
 	// VR_Restock_Put();
 	qc::VR_Restock_Put();
 	// self.nextthink = time + self.wait;
-	QSETF(G->self, fld::nextthink, 191709, G->time + E(G->self)->wait);
+	QSETF(G->self, fld::nextthink, 191718, G->time + E(G->self)->wait);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1315,7 +1315,7 @@ void func_vr_restock_use ()
 {
 	QCPP_ENTERF(2693, 1);
 	// VR_Restock_Put();
-	QCPP_CALL(191712, 0, qct::VR_Restock_Put);
+	QCPP_CALL(191721, 0, qct::VR_Restock_Put);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1333,7 +1333,7 @@ void func_vr_restock ()
 {
 	QCPP_ENTERF(2694, 3);
 	float t0;
-	int t1 = I(80776); // (read before written on a path: the VM's slot)
+	int t1 = I(80793); // (read before written on a path: the VM's slot)
 	// if(deathmatch || coop || self.contents == NULLSTR)
 	t0 = G->deathmatch || G->coop;
 	if (!QI(t0))
@@ -1348,42 +1348,42 @@ void func_vr_restock ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_sound("items/itembk2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53870, "items/itembk2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53877, "items/itembk2.wav"));
 	// VR_Tut_Precache(self.contents, self.model);
 	qc::VR_Tut_Precache(QI(QF(E(G->self)->contents)), QI(QF(E(G->self)->model)));
 	// if(self.count <= 0)
 	if (E(G->self)->count <= 0.0f)
 	{
 		// self.count = 1;
-		QSETF(G->self, fld::count, 191732, 1.0f);
+		QSETF(G->self, fld::count, 191741, 1.0f);
 	}
 	// if(self.distance <= 0)
 	if (E(G->self)->distance <= 0.0f)
 	{
 		// self.distance = 96;
-		QSETF(G->self, fld::distance, 191737, 96.0f);
+		QSETF(G->self, fld::distance, 191746, 96.0f);
 	}
 	// if(!self.wait)
 	if (!QI(E(G->self)->wait))
 	{
 		// self.wait = 5;
-		QSETF(G->self, fld::wait, 191741, 5.0f);
+		QSETF(G->self, fld::wait, 191750, 5.0f);
 	}
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 191743, 0.0f);
+	QSETF(G->self, fld::movetype, 191752, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 191745, 0.0f);
+	QSETF(G->self, fld::solid, 191754, 0.0f);
 	// self.use = func_vr_restock_use;
-	QSETI(G->self, fld::use, 191747, G->func_vr_restock_use);
+	QSETI(G->self, fld::use, 191756, G->func_vr_restock_use);
 	// if(self.wait > 0)
 	if (E(G->self)->wait > 0.0f)
 	{
 		// self.think = func_vr_restock_think;
-		QSETI(G->self, fld::think, 191752, G->func_vr_restock_think);
+		QSETI(G->self, fld::think, 191761, G->func_vr_restock_think);
 		// self.nextthink = time + self.wait + random();
 		t0 = G->time + E(G->self)->wait;
 		t0 = t0 + qbi::random();
-		QSETF(G->self, fld::nextthink, 191758, t0);
+		QSETF(G->self, fld::nextthink, 191767, t0);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1395,8 +1395,8 @@ int VR_Checkpoint_SaveName ()
 	QCPP_ENTERF(2695, 3);
 	// return strcat(mapname, "_checkpoint");
 	I(OFS_PARM0) = G->mapname;
-	I(OFS_PARM1) = QSTR(56879, "_checkpoint");
-	QCPP_BUILTIN(191763, 2, 9630); // strcat
+	I(OFS_PARM1) = QSTR(56886, "_checkpoint");
+	QCPP_BUILTIN(191772, 2, 9630); // strcat
 	return QRET(I(OFS_RETURN));
 }
 
@@ -1413,11 +1413,11 @@ void VR_Checkpoint_Take ()
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_cp_taken = time + 0.001;
-	QSETF(G->self, fld::vr_cp_taken, 191770, G->time + 0.00100000005f);
+	QSETF(G->self, fld::vr_cp_taken, 191779, G->time + 0.00100000005f);
 	// self.nextthink = 0;
-	QSETF(G->self, fld::nextthink, 191772, 0.0f);
+	QSETF(G->self, fld::nextthink, 191781, 0.0f);
 	// dprint(sprintf("checkpoint %s taken at %g\n", self.targetname, time));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56880, "checkpoint %s taken at %g\n"), QF(E(G->self)->targetname), G->time));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56887, "checkpoint %s taken at %g\n"), QF(E(G->self)->targetname), G->time));
 	// if((self.spawnflags & VR_CP_SAVE) && !coop && !deathmatch)
 	t0 = (float)((int)E(G->self)->spawnflags & (int)G->TRUE_);
 	t0 = t0 && (!G->coop);
@@ -1425,9 +1425,9 @@ void VR_Checkpoint_Take ()
 	{
 		// localcmd(sprintf("save %s\n", VR_Checkpoint_SaveName()));
 		I(OFS_RETURN) = qc::VR_Checkpoint_SaveName();
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(56881, "save %s\n"), F(OFS_RETURN)));
+		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(56888, "save %s\n"), F(OFS_RETURN)));
 		// entity p = VR_Player();
-		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// if(self.message != NULLSTR && p != world)
 		if (QCPP_SNE(E(G->self)->message, I(616)) && (p != G->world))
 		{
@@ -1446,7 +1446,7 @@ void info_vr_checkpoint_think ()
 	float t0;
 	int e, t1;
 	// self.nextthink = time + 0.25;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 191809);
+	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 191818);
 	QCPP_STOREP(t1, QI(G->time + 0.25f));
 	// for(entity e = findradius(self.origin, self.distance); e; e = e.chain)
 	e = QBUILTINI(qb::findradius, E(G->self)->origin, E(G->self)->distance);
@@ -1455,7 +1455,7 @@ void info_vr_checkpoint_think ()
 		QCPP_LOOP(1);
 		if (!e) break;
 		// if(e.classname == "player" && e.health > 0)
-		t0 = QCPP_SEQ(E(e)->classname, QSTR(53476, "player"));
+		t0 = QCPP_SEQ(E(e)->classname, QSTR(53483, "player"));
 		if (QI(t0))
 		{
 			t1 = QI(E(e)->health > 0.0f);
@@ -1479,7 +1479,7 @@ void info_vr_checkpoint_use ()
 {
 	QCPP_ENTERF(2698, 1);
 	// VR_Checkpoint_Take();
-	QCPP_CALL(191828, 0, qct::VR_Checkpoint_Take);
+	QCPP_CALL(191837, 0, qct::VR_Checkpoint_Take);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1501,21 +1501,21 @@ void info_vr_checkpoint ()
 	if (E(G->self)->distance <= 0.0f)
 	{
 		// self.distance = 96;
-		QSETF(G->self, fld::distance, 191833, 96.0f);
+		QSETF(G->self, fld::distance, 191842, 96.0f);
 	}
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 191835, 0.0f);
+	QSETF(G->self, fld::movetype, 191844, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 191837, 0.0f);
+	QSETF(G->self, fld::solid, 191846, 0.0f);
 	// self.use = info_vr_checkpoint_use;
-	QSETI(G->self, fld::use, 191839, G->info_vr_checkpoint_use);
+	QSETI(G->self, fld::use, 191848, G->info_vr_checkpoint_use);
 	// self.think = info_vr_checkpoint_think;
-	QSETI(G->self, fld::think, 191841, G->info_vr_checkpoint_think);
+	QSETI(G->self, fld::think, 191850, G->info_vr_checkpoint_think);
 	// self.nextthink = time + 0.5 + random() * 0.25;
 	t0 = G->time + 0.5f;
 	t1 = qbi::random() * 0.25f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::nextthink, 191847, t0);
+	QSETF(G->self, fld::nextthink, 191856, t0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1530,7 +1530,7 @@ int VR_Checkpoint_Latest ()
 	// entity best = world;
 	best = G->world;
 	// for(entity e = find(world, classname, "info_vr_checkpoint"); e; e = find(e, classname, "info_vr_checkpoint"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56882, "info_vr_checkpoint"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56889, "info_vr_checkpoint"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -1548,7 +1548,7 @@ int VR_Checkpoint_Latest ()
 			best = e;
 		}
 		// }
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56882, "info_vr_checkpoint"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56889, "info_vr_checkpoint"));
 	}
 	// return best;
 	return QRET(best);
@@ -1569,7 +1569,7 @@ float VR_Checkpoint_Respawn ()
 		return QRET(0.0f);
 	}
 	// string save = strcat(VR_Checkpoint_SaveName(), ".sav");
-	save = QBUILTINI(qb::strcat, QF(qc::VR_Checkpoint_SaveName()), QSTR(56883, ".sav"));
+	save = QBUILTINI(qb::strcat, QF(qc::VR_Checkpoint_SaveName()), QSTR(56890, ".sav"));
 	// if((cp.spawnflags & VR_CP_SAVE) && fileexists(save))
 	t0 = (float)((int)E(cp)->spawnflags & (int)G->TRUE_);
 	if (t0 != 0.0f)
@@ -1584,10 +1584,10 @@ float VR_Checkpoint_Respawn ()
 			// vr_cp_loading = TRUE;
 			G->vr_cp_loading = G->TRUE_;
 			// dprint(sprintf("checkpoint: %s, loading %s\n", cp.targetname, save));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56884, "checkpoint: %s, loading %s\n"), QF(E(cp)->targetname), save));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56891, "checkpoint: %s, loading %s\n"), QF(E(cp)->targetname), save));
 			// localcmd(sprintf("load %s\n", VR_Checkpoint_SaveName()));
 			I(OFS_RETURN) = qc::VR_Checkpoint_SaveName();
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(56885, "load %s\n"), F(OFS_RETURN)));
+			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(56892, "load %s\n"), F(OFS_RETURN)));
 		}
 		// return TRUE;
 		return QRET(G->TRUE_);
@@ -1599,9 +1599,9 @@ float VR_Checkpoint_Respawn ()
 	// PutClientInServer();
 	qc::PutClientInServer();
 	// self.items = self.items | keys;
-	QSETF(G->self, fld::items, 191918, (float)((int)E(G->self)->items | (int)keys));
+	QSETF(G->self, fld::items, 191927, (float)((int)E(G->self)->items | (int)keys));
 	// dprint(sprintf("checkpoint: back at %v\n", self.origin));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56887, "checkpoint: back at %v\n"), E(G->self)->origin));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56894, "checkpoint: back at %v\n"), E(G->self)->origin));
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -1614,7 +1614,7 @@ void target_vr_music_use ()
 	// float want = self.sounds;
 	want = E(G->self)->sounds;
 	// if(self.music_folder != "" && want)
-	if (QCPP_SNE(E(G->self)->music_folder, QSTR(53418, "")) && want)
+	if (QCPP_SNE(E(G->self)->music_folder, QSTR(53425, "")) && want)
 	{
 		// want = campaignmusic(self.music_folder, self.sounds);
 		want = QBUILTINF(qb::campaignmusic, QF(E(G->self)->music_folder), E(G->self)->sounds);
@@ -1622,7 +1622,7 @@ void target_vr_music_use ()
 		if (!QI(want))
 		{
 			// dprint(sprintf("music: no %s track %g, unchanged at %g\n", self.music_folder, self.sounds, time));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56888, "music: no %s track %g, unchanged at %g\n"), QF(E(G->self)->music_folder), E(G->self)->sounds, G->time));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56895, "music: no %s track %g, unchanged at %g\n"), QF(E(G->self)->music_folder), E(G->self)->sounds, G->time));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1646,7 +1646,7 @@ void target_vr_music_use ()
 	// WriteByte(MSG_ALL, track);
 	qc::WriteByte(G->VR_ATT_DAGGER_, track);
 	// dprint(sprintf("music: track %g at %g\n", track, time));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56889, "music: track %g at %g\n"), track, G->time));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56896, "music: track %g at %g\n"), track, G->time));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1663,7 +1663,7 @@ void target_vr_music ()
 {
 	QCPP_ENTERF(2703, 3);
 	// self.use = target_vr_music_use;
-	QSETI(G->self, fld::use, 191967, G->target_vr_music_use);
+	QSETI(G->self, fld::use, 191976, G->target_vr_music_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1677,7 +1677,7 @@ void target_vr_message_think ()
 	// float sent = FALSE;
 	sent = 0.0f;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -1688,25 +1688,25 @@ void target_vr_message_think ()
 			// viewmessage(p, self.message, self.wait);
 			QBUILTIN(qb::viewmessage, p, QF(E(G->self)->message), E(G->self)->wait);
 			// sound(p, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-			qc::sound(p, G->VR_ATT_DAGGER_, QSTR(54043, "misc/talk.wav"), 1.0f, G->TRUE_);
+			qc::sound(p, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 			// sent = TRUE;
 			sent = G->TRUE_;
 		}
 		// }
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53476, "player"));
+		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// if(sent)
 	if (sent != 0.0f)
 	{
 		// dprint(sprintf("message: sent at %g, for %g s\n", time, self.wait));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56890, "message: sent at %g, for %g s\n"), G->time, E(G->self)->wait));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56897, "message: sent at %g, for %g s\n"), G->time, E(G->self)->wait));
 		// self.nextthink = 0; // (kept, not removed: the edicts the game spawns later stay where they were)
-		QSETF(G->self, fld::nextthink, 192006, 0.0f);
+		QSETF(G->self, fld::nextthink, 192015, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.1; // no player yet
-	QSETF(G->self, fld::nextthink, 192010, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 192019, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1716,9 +1716,9 @@ void target_vr_message_use ()
 {
 	QCPP_ENTERF(2705, 6);
 	// self.think = target_vr_message_think;
-	QSETI(G->self, fld::think, 192013, G->target_vr_message_think);
+	QSETI(G->self, fld::think, 192022, G->target_vr_message_think);
 	// self.nextthink = time + 0.05;
-	QSETF(G->self, fld::nextthink, 192016, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 192025, G->time + 0.0500000007f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1738,15 +1738,15 @@ void target_vr_message ()
 	if (E(G->self)->wait <= 0.0f)
 	{
 		// self.wait = 8;
-		QSETF(G->self, fld::wait, 192022, 8.0f);
+		QSETF(G->self, fld::wait, 192031, 8.0f);
 	}
 	// self.use = target_vr_message_use;
-	QSETI(G->self, fld::use, 192024, G->target_vr_message_use);
+	QSETI(G->self, fld::use, 192033, G->target_vr_message_use);
 	// if(self.targetname == "")
-	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")))
 	{
 		// self.think = target_vr_message_think;
-		QSETI(G->self, fld::think, 192029, G->target_vr_message_think);
+		QSETI(G->self, fld::think, 192038, G->target_vr_message_think);
 		// self.nextthink = time + (self.delay > 0 ? self.delay : 1);
 		if (E(G->self)->delay > 0.0f)
 		{
@@ -1756,7 +1756,7 @@ void target_vr_message ()
 		{
 			ternary = 1.0f;
 		}
-		QSETF(G->self, fld::nextthink, 192038, G->time + ternary);
+		QSETF(G->self, fld::nextthink, 192047, G->time + ternary);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1769,7 +1769,7 @@ void VR_Tutorial_Frame ()
 	float n, t0;
 	int cp, p, oself;
 	// if(mapname != "vrtutorial")
-	if (QI(QCPP_SNE(G->mapname, QSTR(54057, "vrtutorial"))))
+	if (QI(QCPP_SNE(G->mapname, QSTR(54064, "vrtutorial"))))
 	{
 		// return;
 		QCPP_LEAVE(); return;
@@ -1795,10 +1795,10 @@ void VR_Tutorial_Frame ()
 	// vr_tut_goto_seen = n;
 	G->vr_tut_goto_seen = n;
 	// entity cp = find(world, targetname, sprintf("cp%g", n));
-	QBUILTIN(qb::sprintf, QSTR(56891, "cp%g"), n);
+	QBUILTIN(qb::sprintf, QSTR(56898, "cp%g"), n);
 	cp = QBUILTINI(qb::find, G->world, fld::targetname, F(OFS_RETURN));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(cp == world || p == world)
 	if ((cp == G->world) || (p == G->world))
 	{
@@ -1816,16 +1816,16 @@ void VR_Tutorial_Frame ()
 	// setorigin(p, cp.origin);
 	QBUILTIN(qb::setorigin, p, E(cp)->origin);
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 192080, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(p, fld::velocity, 192089, glm::vec3(0.0f, 0.0f, 0.0f));
 	// p.angles = cp.angles;
-	QSETV3(p, fld::angles, 192083, E(cp)->angles);
+	QSETV3(p, fld::angles, 192092, E(cp)->angles);
 	// p.fixangle = TRUE;
-	QSETF(p, fld::fixangle, 192085, G->TRUE_);
+	QSETF(p, fld::fixangle, 192094, G->TRUE_);
 	// p.flags = p.flags - (p.flags & FL_ONGROUND);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->FL_ONGROUND_);
-	QSETF(p, fld::flags, 192091, t0);
+	QSETF(p, fld::flags, 192100, t0);
 	// dprint(sprintf("tutorial: to lesson %g at %v\n", n, cp.origin));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56892, "tutorial: to lesson %g at %v\n"), n, E(cp)->origin));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56899, "tutorial: to lesson %g at %v\n"), n, E(cp)->origin));
 	// };
 	QCPP_LEAVE(); return;
 }

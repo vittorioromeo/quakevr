@@ -96,7 +96,7 @@ void VR_DamageCredit_SetWeapon (int xDealer, float wid)
 	QCPP_ENTERF(561, 2);
 	// xDealer.damage_weapon = WeaponIdToDamageCredit(wid);
 	F(OFS_RETURN) = qc::WeaponIdToDamageCredit(wid);
-	QSETF(xDealer, fld::damage_weapon, 85689, F(OFS_RETURN));
+	QSETF(xDealer, fld::damage_weapon, 85698, F(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -116,7 +116,7 @@ void VR_DamageCredit_Inherit (int xDealer, int xFrom)
 {
 	QCPP_ENTERF(563, 4);
 	// xDealer.damage_weapon = xFrom.damage_weapon;
-	QSETF(xDealer, fld::damage_weapon, 85704, E(xFrom)->damage_weapon);
+	QSETF(xDealer, fld::damage_weapon, 85713, E(xFrom)->damage_weapon);
 	// };
 	QCPP_LEAVE(); return;
 }

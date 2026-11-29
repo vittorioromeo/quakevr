@@ -248,10 +248,10 @@ void VRSetMeleeHitSoundPlayed (float xHand, float xValue)
 	QCPP_ENTERF(409, 2);
 	if (xHand == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::offhand_melee_hit_sound_played, 83664, xValue);
+		QSETF(G->self, fld::offhand_melee_hit_sound_played, 83673, xValue);
 		QCPP_LEAVE(); return;
 	}
-	QSETF(G->self, fld::melee_hit_sound_played, 83667, xValue);
+	QSETF(G->self, fld::melee_hit_sound_played, 83676, xValue);
 	QCPP_LEAVE(); return;
 }
 
@@ -321,10 +321,10 @@ void VRSetAttackFinished (float xHand, float xValue)
 	QCPP_ENTERF(415, 2);
 	if (xHand == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::offhand_attack_finished, 83725, xValue);
+		QSETF(G->self, fld::offhand_attack_finished, 83734, xValue);
 		QCPP_LEAVE(); return;
 	}
-	QSETF(G->self, fld::attack_finished, 83728, xValue);
+	QSETF(G->self, fld::attack_finished, 83737, xValue);
 	QCPP_LEAVE(); return;
 }
 
@@ -345,10 +345,10 @@ void VRSetWeaponFrame (float xHand, float xValue)
 	QCPP_ENTERF(417, 2);
 	if (xHand == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::weaponframe2, 83741, xValue);
+		QSETF(G->self, fld::weaponframe2, 83750, xValue);
 		QCPP_LEAVE(); return;
 	}
-	QSETF(G->self, fld::weaponframe, 83744, xValue);
+	QSETF(G->self, fld::weaponframe, 83753, xValue);
 	QCPP_LEAVE(); return;
 }
 
@@ -359,10 +359,10 @@ void VRSetAmmoCounter (float xHand, float xValue)
 	QCPP_ENTERF(418, 2);
 	if (xHand == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::ammocounter2, 83749, xValue);
+		QSETF(G->self, fld::ammocounter2, 83758, xValue);
 		QCPP_LEAVE(); return;
 	}
-	QSETF(G->self, fld::ammocounter, 83752, xValue);
+	QSETF(G->self, fld::ammocounter, 83761, xValue);
 	QCPP_LEAVE(); return;
 }
 
@@ -383,10 +383,10 @@ void VRSetWeaponFlags (float xHand, float xValue)
 	QCPP_ENTERF(420, 2);
 	if (xHand == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::weaponflags2, 83765, xValue);
+		QSETF(G->self, fld::weaponflags2, 83774, xValue);
 		QCPP_LEAVE(); return;
 	}
-	QSETF(G->self, fld::weaponflags, 83768, xValue);
+	QSETF(G->self, fld::weaponflags, 83777, xValue);
 	QCPP_LEAVE(); return;
 }
 
@@ -397,10 +397,10 @@ void VRSetWeaponClipSize (float xHand, float xValue)
 	QCPP_ENTERF(421, 2);
 	if (xHand == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::weaponclipsize2, 83773, xValue);
+		QSETF(G->self, fld::weaponclipsize2, 83782, xValue);
 		QCPP_LEAVE(); return;
 	}
-	QSETF(G->self, fld::weaponclipsize, 83776, xValue);
+	QSETF(G->self, fld::weaponclipsize, 83785, xValue);
 	QCPP_LEAVE(); return;
 }
 
@@ -421,10 +421,10 @@ void VRSetLavaGunFired (float xHand, float xValue)
 	QCPP_ENTERF(423, 2);
 	if (xHand == G->cVR_OffHand)
 	{
-		QSETF(G->self, fld::offHandLavaGunFired, 83789, xValue);
+		QSETF(G->self, fld::offHandLavaGunFired, 83798, xValue);
 		QCPP_LEAVE(); return;
 	}
-	QSETF(G->self, fld::mainHandLavaGunFired, 83792, xValue);
+	QSETF(G->self, fld::mainHandLavaGunFired, 83801, xValue);
 	QCPP_LEAVE(); return;
 }
 
@@ -555,12 +555,12 @@ void VRPassEntWeapon (int e, float xHand, float v)
 	// if(xHand == cVR_OffHand) e.weapon2 = v;
 	if (xHand == G->cVR_OffHand)
 	{
-		QSETF(e, fld::weapon2, 83900, v);
+		QSETF(e, fld::weapon2, 83909, v);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else                     e.weapon = v;
-	QSETF(e, fld::weapon, 83903, v);
+	QSETF(e, fld::weapon, 83912, v);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -600,12 +600,12 @@ void VRSetEntWeaponFlags (int e, float xHand, float v)
 	// if(xHand == cVR_OffHand) e.weaponflags2 = v;
 	if (xHand == G->cVR_OffHand)
 	{
-		QSETF(e, fld::weaponflags2, 83927, v);
+		QSETF(e, fld::weaponflags2, 83936, v);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else                     e.weaponflags = v;
-	QSETF(e, fld::weaponflags, 83930, v);
+	QSETF(e, fld::weaponflags, 83939, v);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -638,11 +638,11 @@ int VRGetEntWeaponPtr (int e, float xHand)
 	// if(xHand == cVR_OffHand) return &e.weapon2;
 	if (xHand == G->cVR_OffHand)
 	{
-		t0 = QF(QCPP_ADDRESS(e, fld::weapon2, 83951));
+		t0 = QF(QCPP_ADDRESS(e, fld::weapon2, 83960));
 		return QRET(QI(t0));
 	}
 	// else                     return &e.weapon;
-	t0 = QF(QCPP_ADDRESS(e, fld::weapon, 83953));
+	t0 = QF(QCPP_ADDRESS(e, fld::weapon, 83962));
 	return QRET(QI(t0));
 }
 
@@ -654,11 +654,11 @@ int VRGetEntWeaponFlagsPtr (int e, float xHand)
 	// if(xHand == cVR_OffHand) return &e.weaponflags2;
 	if (xHand == G->cVR_OffHand)
 	{
-		t0 = QF(QCPP_ADDRESS(e, fld::weaponflags2, 83957));
+		t0 = QF(QCPP_ADDRESS(e, fld::weaponflags2, 83966));
 		return QRET(QI(t0));
 	}
 	// else                     return &e.weaponflags;
-	t0 = QF(QCPP_ADDRESS(e, fld::weaponflags, 83959));
+	t0 = QF(QCPP_ADDRESS(e, fld::weaponflags, 83968));
 	return QRET(QI(t0));
 }
 
@@ -889,7 +889,7 @@ void VRSetTeleporting (int ent, float value)
 	QCPP_ENTERF(463, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_TELEPORTING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->TRUE_, value);
-	QSETF(ent, fld::vrbits0, 84145, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84154, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -900,7 +900,7 @@ void VRSetOffHandGrabbingBit (int ent, float value)
 	QCPP_ENTERF(464, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_OFFHAND_GRABBING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->VR_ATT_DAGGER_, value);
-	QSETF(ent, fld::vrbits0, 84152, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84161, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -911,7 +911,7 @@ void VRSetOffHandPrevGrabbingBit (int ent, float value)
 	QCPP_ENTERF(465, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_OFFHAND_PREVGRABBING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, value);
-	QSETF(ent, fld::vrbits0, 84159, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84168, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -922,7 +922,7 @@ void VRSetMainHandGrabbingBit (int ent, float value)
 	QCPP_ENTERF(466, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_MAINHAND_GRABBING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->FL_CLIENT_, value);
-	QSETF(ent, fld::vrbits0, 84166, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84175, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -933,7 +933,7 @@ void VRSetMainHandPrevGrabbingBit (int ent, float value)
 	QCPP_ENTERF(467, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_MAINHAND_PREVGRABBING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, value);
-	QSETF(ent, fld::vrbits0, 84173, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84182, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -944,7 +944,7 @@ void VRSet2HAiming (int ent, float value)
 	QCPP_ENTERF(468, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_2H_AIMING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->FL_MONSTER_, value);
-	QSETF(ent, fld::vrbits0, 84180, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84189, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -955,7 +955,7 @@ void VRSetOffHandReloadFlickingBit (int ent, float value)
 	QCPP_ENTERF(469, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_OFFHAND_RELOADFLICKING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_, value);
-	QSETF(ent, fld::vrbits0, 84187, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84196, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -966,7 +966,7 @@ void VRSetOffHandPrevReloadFlickingBit (int ent, float value)
 	QCPP_ENTERF(470, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, value);
-	QSETF(ent, fld::vrbits0, 84194, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84203, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -977,7 +977,7 @@ void VRSetMainHandReloadFlickingBit (int ent, float value)
 	QCPP_ENTERF(471, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_MAINHAND_RELOADFLICKING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, value);
-	QSETF(ent, fld::vrbits0, 84201, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84210, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -988,7 +988,7 @@ void VRSetMainHandPrevReloadFlickingBit (int ent, float value)
 	QCPP_ENTERF(472, 4);
 	// ent.vrbits0 = VRSetBit(ent.vrbits0, QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING, value);
 	F(OFS_RETURN) = qc::VRSetBit(E(ent)->vrbits0, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_, value);
-	QSETF(ent, fld::vrbits0, 84208, F(OFS_RETURN));
+	QSETF(ent, fld::vrbits0, 84217, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1023,7 +1023,7 @@ float VR_HandMotionTracked (int p, float xHand)
 float VR_HandButtonSwing (int p, float xHand)
 {
 	QCPP_ENTERF(475, 2);
-	float t1 = F(77881); // (read before written on a path: the VM's slot)
+	float t1 = F(77898); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (xHand == cVR_MainHand) && !p.ishuman && (p.vr_botswing_ph == 1);
 	t0 = xHand == G->TRUE_;
@@ -1082,7 +1082,7 @@ float VR_HandMotionAction (int p, float xHand)
 float VR_HandTwoFisted (int p, float xHand)
 {
 	QCPP_ENTERF(478, 2);
-	float t1 = F(77885); // (read before written on a path: the VM's slot)
+	float t1 = F(77902); // (read before written on a path: the VM's slot)
 	float t0;
 	// return xHand == cVR_MainHand && (p.handsynth & VR_HANDTWOFIST) && (p.handsynth & VR_HANDACTION_MAIN);
 	t0 = xHand == G->TRUE_;
@@ -1102,7 +1102,7 @@ float VR_HandTwoFisted (int p, float xHand)
 float VR_FlatGuardHand (int p)
 {
 	QCPP_ENTERF(479, 2);
-	float t1 = F(77885); // (read before written on a path: the VM's slot)
+	float t1 = F(77902); // (read before written on a path: the VM's slot)
 	float ternary, t0, t2;
 	// if(!VR_FlatPlay(p) && !((p.flags & FL_CLIENT) && !p.ishuman)) // (a bot's guard too: MP bots phase 1, bot_parry_frame)
 	t0 = !qc::VR_FlatPlay(p);
@@ -1141,8 +1141,8 @@ float VR_FlatGuardHand (int p)
 float VR_FlatFistGuard (int p)
 {
 	QCPP_ENTERF(480, 2);
-	float t5 = F(77889); // (read before written on a path: the VM's slot)
-	float t8 = F(77892); // (read before written on a path: the VM's slot)
+	float t5 = F(77906); // (read before written on a path: the VM's slot)
+	float t8 = F(77909); // (read before written on a path: the VM's slot)
 	float t0, t1, t6;
 	// return VR_FlatPlay(p) && (p.handsynth & VR_HANDGUARD_MAIN) && (p.handsynth & VR_HANDGUARD_OFF) &&
 	t0 = qc::VR_FlatPlay(p);
@@ -1176,7 +1176,7 @@ float VR_FlatFistGuard (int p)
 float VRIsWeaponReloadingEnabled (int ent)
 {
 	QCPP_ENTERF(481, 2);
-	float t1 = F(77892); // (read before written on a path: the VM's slot)
+	float t1 = F(77909); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(VR_FlatPlay(ent))
 	t0 = qc::VR_FlatPlay(ent) != 0.0f;
@@ -1273,7 +1273,7 @@ float VRIsWeaponReloadingEnabledFor (int ent, float xHand)
 float VRIsWeaponReloadFlickingEnabledFor (int ent, float xHand)
 {
 	QCPP_ENTERF(485, 3);
-	float t5 = F(77900); // (read before written on a path: the VM's slot)
+	float t5 = F(77917); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	// return VRIsWeaponReloadingEnabledFor(ent, xHand) && !VR_FlatPlay(ent) && // (flat: R and the empty clip only)
 	t0 = qc::VRIsWeaponReloadingEnabledFor(ent, xHand);
@@ -1301,7 +1301,7 @@ float VRIsWeaponReloadFlickingEnabledFor (int ent, float xHand)
 float VR_OwnerSpared (int xOther)
 {
 	QCPP_ENTERF(486, 3);
-	float t1 = F(77900); // (read before written on a path: the VM's slot)
+	float t1 = F(77917); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(xOther == self.owner)
 	if (xOther == E(G->self)->owner)
@@ -1338,8 +1338,8 @@ int VR_Player ()
 	// inline entity() VR_Player = { return find(world, classname, "player"); };
 	I(OFS_PARM0) = G->world;
 	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53476, "player");
-	QCPP_BUILTIN(84448, 3, 17); // find
+	I(OFS_PARM2) = QSTR(53483, "player");
+	QCPP_BUILTIN(84457, 3, 17); // find
 	return QRET(I(OFS_RETURN));
 }
 
@@ -1348,7 +1348,7 @@ int VR_NextPlayer (int p)
 {
 	QCPP_ENTERF(488, 4);
 	// inline entity(entity p) VR_NextPlayer = { return find(p, classname, "player"); };
-	return QRET(QBUILTINI(qb::find, p, fld::classname, QSTR(53476, "player")));
+	return QRET(QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player")));
 }
 
 // vr_util.qc:718
@@ -1357,7 +1357,7 @@ int VR_PlayerAlive ()
 	QCPP_ENTERF(489, 4);
 	int p;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while(p)
 	for (;;)
 	{
@@ -1369,7 +1369,7 @@ int VR_PlayerAlive ()
 			return QRET(p);
 		}
 		// p = VR_NextPlayer(p);
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53476, "player"));
+		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// return world;
@@ -1571,14 +1571,14 @@ float VR_SegmentDistance (glm::vec3 xA0, glm::vec3 xA1, glm::vec3 xB0, glm::vec3
 float VR_Rope_IsChain (int e)
 {
 	QCPP_ENTERF(499, 3);
-	float t2 = F(77901); // (read before written on a path: the VM's slot)
-	int t1 = I(77900); // (read before written on a path: the VM's slot)
+	float t2 = F(77918); // (read before written on a path: the VM's slot)
+	int t1 = I(77917); // (read before written on a path: the VM's slot)
 	int t0;
 	// return e.classname == "vr_chain" || (e.classname == "vr_rope" && e.rope_style >= 1);
-	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53478, "vr_chain")));
+	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53485, "vr_chain")));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53479, "vr_rope")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53486, "vr_rope")));
 		if (t1)
 		{
 			t2 = E(e)->rope_style >= 1.0f;
@@ -1592,23 +1592,23 @@ float VR_Rope_IsChain (int e)
 float VR_Rope_Is (int e)
 {
 	QCPP_ENTERF(500, 3);
-	int t1 = I(77900); // (read before written on a path: the VM's slot)
+	int t1 = I(77917); // (read before written on a path: the VM's slot)
 	int t0;
 	// return e.classname == "vr_rope" || e.classname == "vr_chain" || e.classname == "vr_pole" || e.classname == "vr_pole_solid";
-	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53479, "vr_rope")));
+	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53486, "vr_rope")));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53478, "vr_chain")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53485, "vr_chain")));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53480, "vr_pole")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53487, "vr_pole")));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53481, "vr_pole_solid")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53488, "vr_pole_solid")));
 	}
 	return QRET(QF(t0) || QF(t1));
 }

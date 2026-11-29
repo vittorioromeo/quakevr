@@ -42,7 +42,7 @@ float VR_RunStartMelee_Choice ()
 	QCPP_ENTERF(2956, 2);
 	// return cvar_hget(cvarh_vr_run_startmelee);
 	F(OFS_PARM0) = G->cvarh_vr_run_startmelee;
-	QCPP_BUILTIN(203237, 1, 241); // cvar_hget
+	QCPP_BUILTIN(203246, 1, 241); // cvar_hget
 	return QRET(F(OFS_RETURN));
 }
 
@@ -114,7 +114,7 @@ void VR_RunStartWeapon_NewParms ()
 			// parm36 = min(WeaponIdToBaseClipSize(parm14), parm4);
 			F(OFS_PARM0) = qc::WeaponIdToBaseClipSize(G->parm14);
 			F(OFS_PARM1) = G->parm4;
-			QCPP_BUILTIN(203288, 2, 57); // min
+			QCPP_BUILTIN(203297, 2, 57); // min
 			G->parm36 = F(OFS_RETURN);
 			// parm4 = parm4 - parm36;
 			G->parm4 = G->parm4 - G->parm36;

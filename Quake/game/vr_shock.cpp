@@ -33,7 +33,7 @@ namespace qc
 void VR_Shock_Burns (int t, float n)
 {
 	QCPP_ENTERF(4011, 2);
-	float t12 = F(83968); // (read before written on a path: the VM's slot)
+	float t12 = F(83985); // (read before written on a path: the VM's slot)
 	float reach, lying, i, a, t0;
 	glm::vec3 mid, size, at, dir;
 	// if(n <= 0 || !VR_Wound_Takes(t))
@@ -129,16 +129,16 @@ void VR_Shock_Crackle (int t)
 		QCPP_LEAVE(); return;
 	}
 	// t.vr_shock_crackle = time;
-	QSETF(t, fld::vr_shock_crackle, 271838, G->time);
+	QSETF(t, fld::vr_shock_crackle, 271847, G->time);
 	// sound(t, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
 	F(OFS_RETURN) = qbi::min_(1.0f, vol);
-	qc::sound(t, G->cVR_OffHand, QSTR(55492, "misc/power.wav"), F(OFS_RETURN), G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, QSTR(55499, "misc/power.wav"), F(OFS_RETURN), G->TRUE_);
 	// dprint("shock: "); dprint(t.classname); dprint(" crackles, volume "); dprint(ftos(min(1, vol))); dprint("\n");
-	QBUILTIN(qb::dprint, QSTR(58679, "shock: "));
+	QBUILTIN(qb::dprint, QSTR(58686, "shock: "));
 	QBUILTIN(qb::dprint, QF(E(t)->classname));
-	QBUILTIN(qb::dprint, QSTR(58680, " crackles, volume "));
+	QBUILTIN(qb::dprint, QSTR(58687, " crackles, volume "));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, qbi::min_(1.0f, vol)));
-	QBUILTIN(qb::dprint, QSTR(53503, "\n"));
+	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -199,7 +199,7 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 		}
 		// t.vr_shock_bolt = time;
 	}
-	QSETF(t, fld::vr_shock_bolt, 271927, G->time);
+	QSETF(t, fld::vr_shock_bolt, 271936, G->time);
 	// if(t.health > 0)
 	if (E(t)->health > 0.0f)
 	{
@@ -217,9 +217,9 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 	// vr_shock_sent++;
 	G->vr_shock_sent = G->vr_shock_sent + 1.0f;
 	// t.vr_shock_until = time + len;
-	QSETF(t, fld::vr_shock_until, 271946, G->time + len);
+	QSETF(t, fld::vr_shock_until, 271955, G->time + len);
 	// t.vr_shock_len = len;
-	QSETF(t, fld::vr_shock_len, 271948, len);
+	QSETF(t, fld::vr_shock_len, 271957, len);
 	// if(t.health <= 0)
 	if (E(t)->health <= 0.0f)
 	{
@@ -234,7 +234,7 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 void VR_Shock_Killed (int t)
 {
 	QCPP_ENTERF(4014, 3);
-	float t1 = F(83968); // (read before written on a path: the VM's slot)
+	float t1 = F(83985); // (read before written on a path: the VM's slot)
 	float left, t0;
 	// if(t.vr_shock_until <= time || !(t.flags & FL_MONSTER) || !cvar_hget(cvarh_vr_shock_death))
 	t0 = E(t)->vr_shock_until <= G->time;
@@ -262,10 +262,10 @@ void VR_Shock_Killed (int t)
 	// vr_shock_carried++;
 	G->vr_shock_carried = G->vr_shock_carried + 1.0f;
 	// t.vr_shock_until = time + left;
-	QSETF(t, fld::vr_shock_until, 271985, G->time + left);
+	QSETF(t, fld::vr_shock_until, 271994, G->time + left);
 	// t.vr_shock_len = cvar_hget(cvarh_vr_shock_death_time); // (= time + left - bolt)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_shock_death_time);
-	QSETF(t, fld::vr_shock_len, 271989, F(OFS_RETURN));
+	QSETF(t, fld::vr_shock_len, 271998, F(OFS_RETURN));
 	// VR_Shock_Crackle(t);
 	qc::VR_Shock_Crackle(t);
 	// };

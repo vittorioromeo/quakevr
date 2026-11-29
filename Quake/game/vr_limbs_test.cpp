@@ -67,7 +67,7 @@ float VR_Limb_TestCount ()
 	// float n = 0;
 	n = 0.0f;
 	// for(entity e = find(world, classname, "vr_limb"); e; e = find(e, classname, "vr_limb"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57274, "vr_limb"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57281, "vr_limb"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -75,7 +75,7 @@ float VR_Limb_TestCount ()
 		// n++;
 		n = n + 1.0f;
 		// }
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(57274, "vr_limb"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(57281, "vr_limb"));
 	}
 	// return n;
 	return QRET(n);
@@ -90,7 +90,7 @@ float VR_Limb_TestSmallGibs ()
 	// float n = 0;
 	n = 0.0f;
 	// for(entity e = find(world, classname, "vr_smallgib"); e; e = find(e, classname, "vr_smallgib"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55198, "vr_smallgib"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55205, "vr_smallgib"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -98,7 +98,7 @@ float VR_Limb_TestSmallGibs ()
 		// n++;
 		n = n + 1.0f;
 		// }
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55198, "vr_smallgib"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55205, "vr_smallgib"));
 	}
 	// return n;
 	return QRET(n);
@@ -113,7 +113,7 @@ float VR_Limb_TestFountains ()
 	// float n = 0;
 	n = 0.0f;
 	// for(entity e = find(world, classname, "vr_decap_fountain"); e; e = find(e, classname, "vr_decap_fountain"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(51821, "vr_decap_fountain"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(51828, "vr_decap_fountain"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -129,7 +129,7 @@ float VR_Limb_TestFountains ()
 		}
 		n = n + ternary;
 		// }
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(51821, "vr_decap_fountain"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(51828, "vr_decap_fountain"));
 	}
 	// return n;
 	return QRET(n);
@@ -139,7 +139,7 @@ float VR_Limb_TestFountains ()
 int VR_Limb_TestTarget (float xLive)
 {
 	QCPP_ENTERF(3516, 5);
-	float t2 = F(82817); // (read before written on a path: the VM's slot)
+	float t2 = F(82834); // (read before written on a path: the VM's slot)
 	float bestDist, ternary, d, t0, t1;
 	int best, e;
 	// entity best = world;
@@ -273,10 +273,10 @@ float VR_Limb_TestBone (int m)
 void VR_Limb_TestLookAtCut (float xTest)
 {
 	QCPP_ENTERF(3518, 3);
-	float t7 = F(82815); // (read before written on a path: the VM's slot)
-	float stumps, ternary_77497, b, k, ternary_77500, ternary_77510, ternary_77511, bestDot, d, t0;
+	float t7 = F(82832); // (read before written on a path: the VM's slot)
+	float stumps, ternary_77514, b, k, ternary_77517, ternary_77527, ternary_77528, bestDot, d, t0;
 	int m, h;
-	glm::vec3 ternary, fwd, eye, ternary_77492, at, out, face, best, ang, v0;
+	glm::vec3 ternary, fwd, eye, ternary_77509, at, out, face, best, ang, v0;
 	// makevectors(self.headpos != '0 0 0' ? self.v_viewangle : self.v_angle); // (where you look: your head, not your aim)
 	if (qvne(E(G->self)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -292,13 +292,13 @@ void VR_Limb_TestLookAtCut (float xTest)
 	// vector eye = self.headpos != '0 0 0' ? self.headpos : self.origin + self.view_ofs;
 	if (qvne(E(G->self)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
-		ternary_77492 = E(G->self)->headpos;
+		ternary_77509 = E(G->self)->headpos;
 	}
 	else
 	{
-		ternary_77492 = E(G->self)->origin + E(G->self)->view_ofs;
+		ternary_77509 = E(G->self)->origin + E(G->self)->view_ofs;
 	}
-	eye = ternary_77492;
+	eye = ternary_77509;
 	// if(xTest == 39)
 	if (xTest == 39.0f)
 	{
@@ -313,13 +313,13 @@ void VR_Limb_TestLookAtCut (float xTest)
 		if (t0 && F(OFS_RETURN))
 		{
 			t0 = QBUILTINF(qb::ragdolllimbs, m, 2.0f);
-			ternary_77497 = t0;
+			ternary_77514 = t0;
 		}
 		else
 		{
-			ternary_77497 = 0.0f;
+			ternary_77514 = 0.0f;
 		}
-		stumps = ternary_77497;
+		stumps = ternary_77514;
 		// float b = -1;
 		b = -1.0f;
 		// for(float k = 1; k < VR_LIMB_JOINTS && b < 0; k++)
@@ -332,13 +332,13 @@ void VR_Limb_TestLookAtCut (float xTest)
 			t0 = (float)((int)stumps & (int)qc::VR_Limb_Bit(k));
 			if (t0 != 0.0f)
 			{
-				ternary_77500 = k;
+				ternary_77517 = k;
 			}
 			else
 			{
-				ternary_77500 = -1.0f;
+				ternary_77517 = -1.0f;
 			}
-			b = ternary_77500;
+			b = ternary_77517;
 			// }
 			k = k + 1.0f;
 		}
@@ -346,7 +346,7 @@ void VR_Limb_TestLookAtCut (float xTest)
 		if (b < 0.0f)
 		{
 			// VR_Gore_Print("limbtest: 39 look: no corpse with a stump near\n");
-			qc::VR_Gore_Print(QSTR(58027, "limbtest: 39 look: no corpse with a stump near\n"));
+			qc::VR_Gore_Print(QSTR(58034, "limbtest: 39 look: no corpse with a stump near\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -359,45 +359,45 @@ void VR_Limb_TestLookAtCut (float xTest)
 		// face_x = (self.headpos != '0 0 0') ? self.v_viewangle_x : self.v_angle_x;
 		if (qvne(E(G->self)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
-			ternary_77510 = E(G->self)->v_viewangle.x;
+			ternary_77527 = E(G->self)->v_viewangle.x;
 		}
 		else
 		{
-			ternary_77510 = E(G->self)->v_angle.x;
+			ternary_77527 = E(G->self)->v_angle.x;
 		}
-		face.x = ternary_77510;
+		face.x = ternary_77527;
 		// face_y = (fabs(out_x) + fabs(out_y) > 0.05) ? vectoyaw(out * -1) : self.v_angle_y;
 		t0 = qbi::fabs(out.x);
 		t0 = t0 + qbi::fabs(out.y);
 		if (t0 > 0.0500000007f)
 		{
 			t0 = QBUILTINF(qb::vectoyaw, out * -1.0f);
-			ternary_77511 = t0;
+			ternary_77528 = t0;
 		}
 		else
 		{
-			ternary_77511 = E(G->self)->v_angle.y;
+			ternary_77528 = E(G->self)->v_angle.y;
 		}
-		face.y = ternary_77511;
+		face.y = ternary_77528;
 		// self.angles = '0 1 0' * face_y;
-		QSETV3(G->self, fld::angles, 238936, glm::vec3(0.0f, 1.0f, 0.0f) * face.y);
+		QSETV3(G->self, fld::angles, 238945, glm::vec3(0.0f, 1.0f, 0.0f) * face.y);
 		// self.fixangle = TRUE;
-		QSETF(G->self, fld::fixangle, 238938, G->TRUE_);
+		QSETF(G->self, fld::fixangle, 238947, G->TRUE_);
 		// makevectors(face);
 		QBUILTIN(qb::makevectors, face);
 		// fwd = v_forward;
 		fwd = G->v_forward;
 		// self.movetype = MOVETYPE_NOCLIP;
-		QSETF(G->self, fld::movetype, 238943, G->FL_CLIENT_);
+		QSETF(G->self, fld::movetype, 238952, G->FL_CLIENT_);
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 238945, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 238954, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(self, at - fwd * 14 - (eye - self.origin));
 		QBUILTIN(qb::setorigin, G->self, (at - (fwd * 14.0f)) - (eye - E(G->self)->origin));
 		// b, at, ragdollcut(m, 5, b), ragdollcut(m, 5, b) * fwd * -1));
 		QBUILTIN(qb::ragdollcut, m, 5.0f, b);
 		v0 = QV(OFS_RETURN);
 		t0 = qdot(QBUILTINV(qb::ragdollcut, m, 5.0f, b), fwd);
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58028, "limbtest: 39 look at %s's stump (joint %g) at %v, facing %v ..."), QF(E(m)->classname), b, at, v0, t0 * -1.0f)));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58035, "limbtest: 39 look at %s's stump (joint %g) at %v, facing %v ..."), QF(E(m)->classname), b, at, v0, t0 * -1.0f)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -407,12 +407,12 @@ void VR_Limb_TestLookAtCut (float xTest)
 	t0 = h == G->world;
 	if (!QI(t0))
 	{
-		t7 = QCPP_SNE(E(h)->classname, QSTR(57274, "vr_limb"));
+		t7 = QCPP_SNE(E(h)->classname, QSTR(57281, "vr_limb"));
 	}
 	t0 = t0 || t7;
 	if (!QI(t0))
 	{
-		t7 = QCPP_SEQ(E(h)->model, QSTR(53418, ""));
+		t7 = QCPP_SEQ(E(h)->model, QSTR(53425, ""));
 	}
 	t0 = t0 || t7;
 	if (!QI(t0))
@@ -422,7 +422,7 @@ void VR_Limb_TestLookAtCut (float xTest)
 	if (t0 || t7)
 	{
 		// VR_Gore_Print("limbtest: 40 look: no limb thrown\n");
-		qc::VR_Gore_Print(QSTR(58029, "limbtest: 40 look: no limb thrown\n"));
+		qc::VR_Gore_Print(QSTR(58036, "limbtest: 40 look: no limb thrown\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -462,25 +462,25 @@ void VR_Limb_TestLookAtCut (float xTest)
 		ang.x = ang.x + 15.0f;
 	}
 	// h.movetype = MOVETYPE_NONE;
-	QSETF(h, fld::movetype, 239019, 0.0f);
+	QSETF(h, fld::movetype, 239028, 0.0f);
 	// h.velocity = '0 0 0';
-	QSETV3(h, fld::velocity, 239021, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(h, fld::velocity, 239030, glm::vec3(0.0f, 0.0f, 0.0f));
 	// h.avelocity = '0 0 0';
-	QSETV3(h, fld::avelocity, 239023, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(h, fld::avelocity, 239032, glm::vec3(0.0f, 0.0f, 0.0f));
 	// h.vr_rigid = 0;
-	QSETF(h, fld::vr_rigid, 239025, 0.0f);
+	QSETF(h, fld::vr_rigid, 239034, 0.0f);
 	// h.vr_spin = '0 0 0';
-	QSETV3(h, fld::vr_spin, 239027, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(h, fld::vr_spin, 239036, glm::vec3(0.0f, 0.0f, 0.0f));
 	// h.nextthink = time + 120;
-	QSETF(h, fld::nextthink, 239030, G->time + 120.0f);
+	QSETF(h, fld::nextthink, 239039, G->time + 120.0f);
 	// h.angles = best;
-	QSETV3(h, fld::angles, 239032, best);
+	QSETV3(h, fld::angles, 239041, best);
 	// setorigin(h, eye + fwd * 10 - modelpoint(h, best, h.vr_limb_end));
 	v0 = eye + (fwd * 10.0f);
 	v0 = v0 - QBUILTINV(qb::modelpoint, h, best, E(h)->vr_limb_end);
 	QBUILTIN(qb::setorigin, h, v0);
 	// VR_Gore_Print(sprintf("limbtest: 40 look at %s's cap at %v (%.2f to the view)\n", h.model, eye + fwd * 10, bestDot));
-	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58030, "limbtest: 40 look at %s's cap at %v (%.2f to the view)\n"), QF(E(h)->model), eye + (fwd * 10.0f), bestDot)));
+	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58037, "limbtest: 40 look at %s's cap at %v (%.2f to the view)\n"), QF(E(h)->model), eye + (fwd * 10.0f), bestDot)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -509,12 +509,12 @@ void VR_Limb_TestReport (int m, int xWhat, float xCuts, float xPops, float xLimb
 	t1 = G->vr_limb_pops - xPops;
 	t2 = qc::VR_Limb_TestCount();
 	t5 = qc::VR_Limb_TestFountains() - xFountains;
-	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58031, "limbtest: %s on %s: cut %g popped %g, limbs %g -> %g, founta..."), xWhat, QF(E(m)->classname), t0, t1, xLimbs, t2, t5)));
+	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58038, "limbtest: %s on %s: cut %g popped %g, limbs %g -> %g, founta..."), xWhat, QF(E(m)->classname), t0, t1, xLimbs, t2, t5)));
 	// VR_Gore_Print(sprintf(", health %g ragdoll %g parts %g cut %g gib %g small gibs +%g\n", m.health, isragdoll(m), parts_z, parts_x,
 	// m.vr_gib, VR_Limb_TestSmallGibs() - vr_limb_test_sgibs));
 	t0 = QBUILTINF(qb::isragdoll, m);
 	F(OFS_RETURN) = qc::VR_Limb_TestSmallGibs();
-	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58032, ", health %g ragdoll %g parts %g cut %g gib %g small gibs +%g..."), E(m)->health, t0, parts.z, parts.x, E(m)->vr_gib, F(OFS_RETURN) - G->vr_limb_test_sgibs)));
+	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58039, ", health %g ragdoll %g parts %g cut %g gib %g small gibs +%g..."), E(m)->health, t0, parts.z, parts.x, E(m)->vr_gib, F(OFS_RETURN) - G->vr_limb_test_sgibs)));
 	// if(vr_limb_cuts > xCuts && vr_limb_last != world)
 	if ((G->vr_limb_cuts > xCuts) && (G->vr_limb_last != G->world))
 	{
@@ -523,7 +523,7 @@ void VR_Limb_TestReport (int m, int xWhat, float xCuts, float xPops, float xLimb
 		// vlen(h.velocity), vlen(h.vr_spin), h.vr_gib, h.vr_rigid, h.solid));
 		t0 = qbi::vlen(E(h)->velocity);
 		F(OFS_RETURN) = qbi::vlen(E(h)->vr_spin);
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58033, "limbtest: limb %s at %v, %.0f u/s, spin %.1f, gib %g rigid %..."), QF(E(h)->model), E(h)->origin, t0, F(OFS_RETURN), E(h)->vr_gib, E(h)->vr_rigid, E(h)->solid)));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58040, "limbtest: limb %s at %v, %.0f u/s, spin %.1f, gib %g rigid %..."), QF(E(h)->model), E(h)->origin, t0, F(OFS_RETURN), E(h)->vr_gib, E(h)->vr_rigid, E(h)->solid)));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -533,12 +533,12 @@ void VR_Limb_TestReport (int m, int xWhat, float xCuts, float xPops, float xLimb
 void VR_Limb_Test (float xTest)
 {
 	QCPP_ENTERF(3520, 3);
-	float ternary_77578 = F(77578); // (read before written on a path: the VM's slot)
-	float t3 = F(77617); // (read before written on a path: the VM's slot)
-	float t4 = F(77627); // (read before written on a path: the VM's slot)
-	float cuts, pops, limbs, fountains, b, all, oldLimb, k, won, i, ternary, ternary_77499, nf, dup, top, topShare, ternary_77519, wb, ternary_77521, wp, ternary_77527, hpBefore, gibBefore, oldWeapon, cutOk, kind, ternary_77534, mult, hp_77536, hit, ternary_77538, ternary_77539, damage, ternary_77541, cutN, popN, bodyKept, ok, hb, hyaw, lb, ternary_77556, lpops, lrolls, clear, w, wa, ternary_77574, ternary_77575, ternary_77576, ternary_77577, most, j, ternary_77586, ternary_77587, n, step, pick, pool, ternary_77600, ok_77601, headOk, ternary_77603, mapped, ternary_77611, ternary_77613, t0, t1;
-	int m, ternary_77498, f, pc, e, o, line, ternary_77518, ternary_77522, impact, ternary_77546, shooter, oself, bolt, ternary_77579, ternary_77580, e_77581, inSolid, h, lm, t, what, blast, ternary_77610, ternary_77612, t2;
-	glm::vec3 parts, sp, hp, lp, at, animated, standing, la, ternary_77560, bd, p, vel, at_77604, v0, v1, v2, v4, v6, v7;
+	float ternary_77595 = F(77595); // (read before written on a path: the VM's slot)
+	float t3 = F(77634); // (read before written on a path: the VM's slot)
+	float t4 = F(77644); // (read before written on a path: the VM's slot)
+	float cuts, pops, limbs, fountains, b, all, oldLimb, k, won, i, ternary, ternary_77516, nf, dup, top, topShare, ternary_77536, wb, ternary_77538, wp, ternary_77544, hpBefore, gibBefore, oldWeapon, cutOk, kind, ternary_77551, mult, hp_77553, hit, ternary_77555, ternary_77556, damage, ternary_77558, cutN, popN, bodyKept, ok, hb, hyaw, lb, ternary_77573, lpops, lrolls, clear, w, wa, ternary_77591, ternary_77592, ternary_77593, ternary_77594, most, j, ternary_77603, ternary_77604, n, step, pick, pool, ternary_77617, ok_77618, headOk, ternary_77620, mapped, ternary_77628, ternary_77630, t0, t1;
+	int m, ternary_77515, f, pc, e, o, line, ternary_77535, ternary_77539, impact, ternary_77563, shooter, oself, bolt, ternary_77596, ternary_77597, e_77598, inSolid, h, lm, t, what, blast, ternary_77627, ternary_77629, t2;
+	glm::vec3 parts, sp, hp, lp, at, animated, standing, la, ternary_77577, bd, p, vel, at_77621, v0, v1, v2, v4, v6, v7;
 	// float cuts = vr_limb_cuts;
 	cuts = G->vr_limb_cuts;
 	// float pops = vr_limb_pops;
@@ -585,7 +585,7 @@ void VR_Limb_Test (float xTest)
 				// vr_decap_chance = 0.5;
 				G->vr_decap_chance = 0.5f;
 				// vr_decap_why = "test";
-				G->vr_decap_why = QSTR(54843, "test");
+				G->vr_decap_why = QSTR(54850, "test");
 				// won = won + VR_Decap_Roll(self);
 				won = won + qc::VR_Decap_Roll(G->self);
 				// }
@@ -594,23 +594,23 @@ void VR_Limb_Test (float xTest)
 			// VR_Gore_Print(sprintf("limbtest: 8 %s at chance 0.5 x scale %g: %g of 2000 (%.3f)\n", k ? "limb" : "head",
 			if (k != 0.0f)
 			{
-				ternary_77498 = QSTR(58035, "limb");
+				ternary_77515 = QSTR(58042, "limb");
 			}
 			else
 			{
-				ternary_77498 = QSTR(57782, "head");
+				ternary_77515 = QSTR(57789, "head");
 				// cvar_hget(k ? cvarh_vr_limbs_chance_scale : cvarh_vr_decap_chance_scale), won, won / 2000));
 			}
 			if (k != 0.0f)
 			{
-				ternary_77499 = G->cvarh_vr_limbs_chance_scale;
+				ternary_77516 = G->cvarh_vr_limbs_chance_scale;
 			}
 			else
 			{
-				ternary_77499 = G->cvarh_vr_decap_chance_scale;
+				ternary_77516 = G->cvarh_vr_decap_chance_scale;
 			}
-			F(OFS_RETURN) = qbi::cvar_hget(ternary_77499);
-			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58034, "limbtest: 8 %s at chance 0.5 x scale %g: %g of 2000 (%.3f)\n"), ternary_77498, F(OFS_RETURN), won, won / 2000.0f)));
+			F(OFS_RETURN) = qbi::cvar_hget(ternary_77516);
+			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58041, "limbtest: 8 %s at chance 0.5 x scale %g: %g of 2000 (%.3f)\n"), ternary_77515, F(OFS_RETURN), won, won / 2000.0f)));
 			// }
 			k = k + 1.0f;
 		}
@@ -625,7 +625,7 @@ void VR_Limb_Test (float xTest)
 		// float nf = 0;
 		nf = 0.0f;
 		// for(entity f = find(world, classname, "vr_limb_fountain"); f; f = find(f, classname, "vr_limb_fountain"))
-		f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57841, "vr_limb_fountain"));
+		f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57848, "vr_limb_fountain"));
 		for (;;)
 		{
 			QCPP_LOOP(1);
@@ -638,17 +638,17 @@ void VR_Limb_Test (float xTest)
 			// f.vr_limb_bone, time - f.ltime, f.wait, sp, vlen(sp - pc.origin)));
 			t0 = G->time - E(f)->ltime;
 			F(OFS_RETURN) = qbi::vlen(sp - E(pc)->origin);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58036, "limbtest: 18 fountain of %s (joint %g) age %.2f of %.2f: spo..."), QF(E(pc)->model), E(f)->vr_limb_bone, t0, E(f)->wait, sp, F(OFS_RETURN)));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58043, "limbtest: 18 fountain of %s (joint %g) age %.2f of %.2f: spo..."), QF(E(pc)->model), E(f)->vr_limb_bone, t0, E(f)->wait, sp, F(OFS_RETURN)));
 			// vlen(pc.velocity), pc.vr_prop_mass));
 			F(OFS_RETURN) = qbi::vlen(E(pc)->velocity);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58037, ", born %.2f from the stump's joint; piece at %v %.0f u/s, %...."), E(f)->dmg, E(pc)->origin, F(OFS_RETURN), E(pc)->vr_prop_mass));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58044, ", born %.2f from the stump's joint; piece at %v %.0f u/s, %...."), E(f)->dmg, E(pc)->origin, F(OFS_RETURN), E(pc)->vr_prop_mass));
 			// nf++;
 			nf = nf + 1.0f;
 			// }
-			f = QBUILTINI(qb::find, f, fld::classname, QSTR(57841, "vr_limb_fountain"));
+			f = QBUILTINI(qb::find, f, fld::classname, QSTR(57848, "vr_limb_fountain"));
 		}
 		// bprint(sprintf("limbtest: 18 %g fountains, %g drops thrown in all\n", nf, vr_limb_endspurts));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58038, "limbtest: 18 %g fountains, %g drops thrown in all\n"), nf, G->vr_limb_endspurts));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58045, "limbtest: 18 %g fountains, %g drops thrown in all\n"), nf, G->vr_limb_endspurts));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -726,7 +726,7 @@ void VR_Limb_Test (float xTest)
 					topShare = 0.0f;
 					// cvar_hget(cvarh_vr_limbs_mass_scale), hp_x, hp_z * 100);
 					F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_limbs_mass_scale);
-					line = QBUILTINI(qb::sprintf, QSTR(58039, "limbtest: 19 %s (ragdoll %.0f kg, x%g): head %.1f kg %.1f%%"), QF(E(e)->classname), hp.y, F(OFS_RETURN), hp.x, hp.z * 100.0f);
+					line = QBUILTINI(qb::sprintf, QSTR(58046, "limbtest: 19 %s (ragdoll %.0f kg, x%g): head %.1f kg %.1f%%"), QF(E(e)->classname), hp.y, F(OFS_RETURN), hp.x, hp.z * 100.0f);
 					// all = ragdolllimbs(e, 0);
 					all = QBUILTINF(qb::ragdolllimbs, e, 0.0f);
 					// for(b = 1; b < VR_LIMB_JOINTS; b++)
@@ -745,31 +745,31 @@ void VR_Limb_Test (float xTest)
 							t0 = (float)((int)top & (int)qc::VR_Limb_Bit(b));
 							if (t0 != 0.0f)
 							{
-								ternary_77518 = QSTR(55115, "*");
+								ternary_77535 = QSTR(55122, "*");
 							}
 							else
 							{
-								ternary_77518 = QSTR(53418, "");
+								ternary_77535 = QSTR(53425, "");
 							}
-							QBUILTIN(qb::sprintf, QSTR(58040, ", %g%s %.1f kg %.1f%%"), b, ternary_77518, lp.x, lp.z * 100.0f);
+							QBUILTIN(qb::sprintf, QSTR(58047, ", %g%s %.1f kg %.1f%%"), b, ternary_77535, lp.x, lp.z * 100.0f);
 							line = QBUILTINI(qb::strcat, line, F(OFS_RETURN));
 							// topShare = topShare + ((top & VR_Limb_Bit(b)) ? lp_z : 0);
 							t0 = (float)((int)top & (int)qc::VR_Limb_Bit(b));
 							if (t0 != 0.0f)
 							{
-								ternary_77519 = lp.z;
+								ternary_77536 = lp.z;
 							}
 							else
 							{
-								ternary_77519 = 0.0f;
+								ternary_77536 = 0.0f;
 							}
-							topShare = topShare + ternary_77519;
+							topShare = topShare + ternary_77536;
 						}
 						// }
 						b = b + 1.0f;
 					}
 					// bprint(sprintf("%s; whole limbs (*) and head %.1f%% of it\n", line, (topShare + hp_z) * 100));
-					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58041, "%s; whole limbs (*) and head %.1f%% of it\n"), line, (topShare + hp.z) * 100.0f));
+					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58048, "%s; whole limbs (*) and head %.1f%% of it\n"), line, (topShare + hp.z) * 100.0f));
 					// }
 				}
 			}
@@ -801,7 +801,7 @@ void VR_Limb_Test (float xTest)
 		if (m == G->world)
 		{
 			// bprint("limbtest: 29: no corpse with limbs near\n");
-			QBUILTIN(qb::bprint, QSTR(58042, "limbtest: 29: no corpse with limbs near\n"));
+			QBUILTIN(qb::bprint, QSTR(58049, "limbtest: 29: no corpse with limbs near\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -813,26 +813,26 @@ void VR_Limb_Test (float xTest)
 		// b = wb > 0 ? wb : b;
 		if (wb > 0.0f)
 		{
-			ternary_77521 = wb;
+			ternary_77538 = wb;
 		}
 		else
 		{
-			ternary_77521 = b;
+			ternary_77538 = b;
 		}
-		b = ternary_77521;
+		b = ternary_77538;
 		// m.vr_limb_corpse_dmg[b], m.vr_limb_corpse_dmg[0], m.vr_limb_corpse_dmg[b] > 0 ? "PASS" : "FAIL"));
 		qc::ArrayGet_vr_limb_corpse_dmg(b);
 		t0 = F(OFS_RETURN);
 		t1 = QCPP_LOADF(m, (qc::ArrayGet_vr_limb_corpse_dmg(b), I(OFS_RETURN)));
 		if (t1 > 0.0f)
 		{
-			ternary_77522 = QSTR(53499, "PASS");
+			ternary_77539 = QSTR(53506, "PASS");
 		}
 		else
 		{
-			ternary_77522 = QSTR(53500, "FAIL");
+			ternary_77539 = QSTR(53507, "FAIL");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58043, "limbtest: 29 %s joint %g stored worn damage %.1f (joint 0 %...."), QF(E(m)->classname), b, QCPP_LOADF(m, QI(t0)), E(m)->vr_limb_corpse_dmg_0_, ternary_77522));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58050, "limbtest: 29 %s joint %g stored worn damage %.1f (joint 0 %...."), QF(E(m)->classname), b, QCPP_LOADF(m, QI(t0)), E(m)->vr_limb_corpse_dmg_0_, ternary_77539));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -845,7 +845,7 @@ void VR_Limb_Test (float xTest)
 		if (m == G->world)
 		{
 			// bprint("limbtest: corpse impact: no corpse with limbs near\n");
-			QBUILTIN(qb::bprint, QSTR(58044, "limbtest: corpse impact: no corpse with limbs near\n"));
+			QBUILTIN(qb::bprint, QSTR(58051, "limbtest: corpse impact: no corpse with limbs near\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -861,13 +861,13 @@ void VR_Limb_Test (float xTest)
 			// b = wp > 0 ? wp : b;
 			if (wp > 0.0f)
 			{
-				ternary_77527 = wp;
+				ternary_77544 = wp;
 			}
 			else
 			{
-				ternary_77527 = b;
+				ternary_77544 = b;
 			}
-			b = ternary_77527;
+			b = ternary_77544;
 		}
 		// float hpBefore = m.vr_corpse_hp;
 		hpBefore = E(m)->vr_corpse_hp;
@@ -888,7 +888,7 @@ void VR_Limb_Test (float xTest)
 			// VRSetEntWeapon(self, cVR_MainHand, oldWeapon);
 			qc::VRSetEntWeapon(G->self, G->TRUE_, oldWeapon);
 			// VR_Gore_Print(sprintf("limbtest: 27 axe corpse slash %g\n", cutOk));
-			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58045, "limbtest: 27 axe corpse slash %g\n"), cutOk)));
+			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58052, "limbtest: 27 axe corpse slash %g\n"), cutOk)));
 			// else
 			// entity impact = self;
 		}
@@ -901,30 +901,30 @@ void VR_Limb_Test (float xTest)
 				// impact = spawn();
 				impact = QBUILTINI(qb::spawn);
 				// impact.classname = "vr_limbtest_prop";
-				QSETI(impact, fld::classname, 239506, QSTR(58046, "vr_limbtest_prop"));
+				QSETI(impact, fld::classname, 239515, QSTR(58053, "vr_limbtest_prop"));
 				// impact.vr_gib = TRUE; // a physical thing: QVR_CDMG_PROPS, as a thrown brick
-				QSETF(impact, fld::vr_gib, 239508, G->TRUE_);
+				QSETF(impact, fld::vr_gib, 239517, G->TRUE_);
 				// setorigin(impact, at);
 				QBUILTIN(qb::setorigin, impact, at);
 				// impact.velocity = v_forward * 300;
-				QSETV3(impact, fld::velocity, 239514, G->v_forward * 300.0f);
+				QSETV3(impact, fld::velocity, 239523, G->v_forward * 300.0f);
 			}
 			// float kind = xTest == 26 ? QVR_CDMG_PROPS : QVR_CDMG_BLUNT;
 			if (xTest == 26.0f)
 			{
-				ternary_77534 = G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+				ternary_77551 = G->QVR_HS_RIGHT_UPPER_HOLSTER_;
 			}
 			else
 			{
-				ternary_77534 = G->AID_LAVA_NAILS_;
+				ternary_77551 = G->AID_LAVA_NAILS_;
 			}
-			kind = ternary_77534;
+			kind = ternary_77551;
 			// float mult = VR_Corpse_DamageKindMult(kind);
 			mult = qc::VR_Corpse_DamageKindMult(kind);
 			// VR_Corpse_Parts(m);
 			qc::VR_Corpse_Parts(m);
 			// float hp = VR_Corpse_Health();
-			hp_77536 = qc::VR_Corpse_Health();
+			hp_77553 = qc::VR_Corpse_Health();
 			// if(xTest == 25)
 			if (xTest == 25.0f)
 			{
@@ -939,33 +939,33 @@ void VR_Limb_Test (float xTest)
 				t3 = xTest == 28.0f;
 				if ((xTest == 25.0f) || t3)
 				{
-					ternary_77538 = 1.0f;
+					ternary_77555 = 1.0f;
 				}
 				else
 				{
-					ternary_77538 = 2.0f;
+					ternary_77555 = 2.0f;
 				}
-				if (!(hit < ternary_77538)) break;
+				if (!(hit < ternary_77555)) break;
 				// VR_Hit_Begin(xTest == 26 ? QVR_HITKIND_NONE : QVR_HITKIND_MELEE, -1, at, v_forward);
 				if (xTest == 26.0f)
 				{
-					ternary_77539 = G->cVR_OffHand;
+					ternary_77556 = G->cVR_OffHand;
 				}
 				else
 				{
-					ternary_77539 = G->TRUE_;
+					ternary_77556 = G->TRUE_;
 				}
-				qc::VR_Hit_Begin(ternary_77539, -1.0f, at, G->v_forward);
+				qc::VR_Hit_Begin(ternary_77556, -1.0f, at, G->v_forward);
 				// float damage = hp * (xTest == 25 ? 10 : 0.6) * VR_Corpse_PositionalFactor(m) / max(0.001, mult);
 				if (xTest == 25.0f)
 				{
-					ternary_77541 = 10.0f;
+					ternary_77558 = 10.0f;
 				}
 				else
 				{
-					ternary_77541 = 0.600000024f;
+					ternary_77558 = 0.600000024f;
 				}
-				t2 = QI(hp_77536 * ternary_77541);
+				t2 = QI(hp_77553 * ternary_77558);
 				t2 = QI(QF(t2) * qc::VR_Corpse_PositionalFactor(m));
 				damage = QF(t2) / qbi::max_(0.00100000005f, mult);
 				// T_Damage(m, impact, self, damage);
@@ -983,9 +983,9 @@ void VR_Limb_Test (float xTest)
 			}
 			// VR_Gore_Print(sprintf("limbtest: %g corpse hp %.1f -> %.1f, joint %g\n", xTest, hpBefore, m.vr_corpse_hp, b));
 		}
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58047, "limbtest: %g corpse hp %.1f -> %.1f, joint %g\n"), xTest, hpBefore, E(m)->vr_corpse_hp, b)));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58054, "limbtest: %g corpse hp %.1f -> %.1f, joint %g\n"), xTest, hpBefore, E(m)->vr_corpse_hp, b)));
 		// VR_Limb_TestReport(m, "corpse impact", cuts, pops, limbs, fountains);
-		qc::VR_Limb_TestReport(m, QSTR(58048, "corpse impact"), cuts, pops, limbs, fountains);
+		qc::VR_Limb_TestReport(m, QSTR(58055, "corpse impact"), cuts, pops, limbs, fountains);
 		// float cutN = vr_limb_cuts - cuts;
 		cutN = G->vr_limb_cuts - cuts;
 		// float popN = vr_limb_pops - pops;
@@ -1030,14 +1030,14 @@ void VR_Limb_Test (float xTest)
 		}
 		if (ok != 0.0f)
 		{
-			ternary_77546 = QSTR(53499, "PASS");
+			ternary_77563 = QSTR(53506, "PASS");
 		}
 		else
 		{
-			ternary_77546 = QSTR(53500, "FAIL");
+			ternary_77563 = QSTR(53507, "FAIL");
 			// cutN, popN, hpBefore, m.vr_corpse_hp));
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58049, "limbtest: %g corpse impact %s (cut %g popped %g, hp %.1f -> ..."), xTest, ternary_77546, cutN, popN, hpBefore, E(m)->vr_corpse_hp));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58056, "limbtest: %g corpse impact %s (cut %g popped %g, hp %.1f -> ..."), xTest, ternary_77563, cutN, popN, hpBefore, E(m)->vr_corpse_hp));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1050,7 +1050,7 @@ void VR_Limb_Test (float xTest)
 		if (m == G->world)
 		{
 			// bprint(sprintf("limbtest: %g: no living monster with limbs near\n", xTest));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58050, "limbtest: %g: no living monster with limbs near\n"), xTest));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58057, "limbtest: %g: no living monster with limbs near\n"), xTest));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1058,15 +1058,15 @@ void VR_Limb_Test (float xTest)
 		if (xTest == 22.0f)
 		{
 			// m.frame = 17;
-			QSETF(m, fld::frame, 239666, 17.0f);
+			QSETF(m, fld::frame, 239675, 17.0f);
 			// m.think = SUB_Null;
-			QSETI(m, fld::think, 239668, G->SUB_Null);
+			QSETI(m, fld::think, 239677, G->SUB_Null);
 			// m.nextthink = 0;
-			QSETF(m, fld::nextthink, 239670, 0.0f);
+			QSETF(m, fld::nextthink, 239679, 0.0f);
 			// m.velocity = '0 0 0';
-			QSETV3(m, fld::velocity, 239672, glm::vec3(0.0f, 0.0f, 0.0f));
+			QSETV3(m, fld::velocity, 239681, glm::vec3(0.0f, 0.0f, 0.0f));
 			// bprint(sprintf("limbtest: 22 %s held in frame %g\n", m.classname, m.frame));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58051, "limbtest: 22 %s held in frame %g\n"), QF(E(m)->classname), E(m)->frame));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58058, "limbtest: 22 %s held in frame %g\n"), QF(E(m)->classname), E(m)->frame));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1079,7 +1079,7 @@ void VR_Limb_Test (float xTest)
 		if (!t2)
 		{
 			// bprint(sprintf("limbtest: 23 %s has no head zone\n", m.classname));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58052, "limbtest: 23 %s has no head zone\n"), QF(E(m)->classname)));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58059, "limbtest: 23 %s has no head zone\n"), QF(E(m)->classname)));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1096,7 +1096,7 @@ void VR_Limb_Test (float xTest)
 		standing = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * G->xHeadUp);
 		// m.classname, m.frame, animated, standing, vlen(animated - standing)));
 		F(OFS_RETURN) = qbi::vlen(animated - standing);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58053, "limbtest: 23 %s frame %g: its head as animated %v, its stand..."), QF(E(m)->classname), E(m)->frame, animated, standing, F(OFS_RETURN)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58060, "limbtest: 23 %s frame %g: its head as animated %v, its stand..."), QF(E(m)->classname), E(m)->frame, animated, standing, F(OFS_RETURN)));
 		// VR_Decap_OnMeleeHead(m, animated, '0 0 0'), VR_Decap_OnMeleeHead(m, standing, '0 0 0'),
 		F(OFS_RETURN) = qc::VR_Decap_OnMeleeHead(m, animated, glm::vec3(0.0f, 0.0f, 0.0f));
 		t2 = QI(F(OFS_RETURN));
@@ -1106,13 +1106,13 @@ void VR_Limb_Test (float xTest)
 		F(OFS_RETURN) = qc::VR_Decap_OnHead(m, animated, glm::vec3(0.0f, 0.0f, 0.0f));
 		t4 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_Decap_OnHead(m, standing, glm::vec3(0.0f, 0.0f, 0.0f));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58054, "limbtest: 23 melee beheading zone: animated %g, standing %g;..."), t2, t3, t4, F(OFS_RETURN)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58061, "limbtest: 23 melee beheading zone: animated %g, standing %g;..."), t2, t3, t4, F(OFS_RETURN)));
 		// bprint(sprintf("; limb joint: animated %g, standing %g (head bone %g)\n", ragdolllimb(m, animated),
 		QBUILTIN(qb::ragdolllimb, m, animated);
 		// ragdolllimb(m, standing), hb));
 		t2 = QI(F(OFS_RETURN));
 		QBUILTIN(qb::ragdolllimb, m, standing);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58055, "; limb joint: animated %g, standing %g (head bone %g)\n"), t2, F(OFS_RETURN), hb));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58062, "; limb joint: animated %g, standing %g (head bone %g)\n"), t2, F(OFS_RETURN), hb));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1125,7 +1125,7 @@ void VR_Limb_Test (float xTest)
 		if (m == G->world)
 		{
 			// bprint(sprintf("limbtest: %g: no living monster with limbs near\n", xTest));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58050, "limbtest: %g: no living monster with limbs near\n"), xTest));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58057, "limbtest: %g: no living monster with limbs near\n"), xTest));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1133,34 +1133,34 @@ void VR_Limb_Test (float xTest)
 		if (xTest == 20.0f)
 		{
 			t2 = QI(QBUILTINF(qb::ragdolllimbs, m, 3.0f));
-			ternary_77556 = QF(t2);
+			ternary_77573 = QF(t2);
 		}
 		else
 		{
-			ternary_77556 = qc::VR_Limb_TestBone(m);
+			ternary_77573 = qc::VR_Limb_TestBone(m);
 		}
-		lb = ternary_77556;
+		lb = ternary_77573;
 		// vector la = (xTest == 20) ? limbplace(m, lb, 3) : limbplace(m, lb, 0);
 		if (xTest == 20.0f)
 		{
 			v0 = QBUILTINV(qb::limbplace, m, lb, 3.0f);
-			ternary_77560 = v0;
+			ternary_77577 = v0;
 		}
 		else
 		{
-			ternary_77560 = QBUILTINV(qb::limbplace, m, lb, 0.0f);
+			ternary_77577 = QBUILTINV(qb::limbplace, m, lb, 0.0f);
 		}
-		la = ternary_77560;
+		la = ternary_77577;
 		// float lpops = vr_decap_pops;
 		lpops = G->vr_decap_pops;
 		// float lrolls = vr_decap_rolls;
 		lrolls = G->vr_decap_rolls;
 		// m.health = 1;
-		QSETF(m, fld::health, 239821, 1.0f);
+		QSETF(m, fld::health, 239830, 1.0f);
 		// entity shooter = spawn();
 		shooter = QBUILTINI(qb::spawn);
 		// shooter.classname = "monster_enforcer";
-		QSETI(shooter, fld::classname, 239825, QSTR(53639, "monster_enforcer"));
+		QSETI(shooter, fld::classname, 239834, QSTR(53646, "monster_enforcer"));
 		// setorigin(shooter, la);
 		QBUILTIN(qb::setorigin, shooter, la);
 		// entity oself = self;
@@ -1187,42 +1187,42 @@ void VR_Limb_Test (float xTest)
 			if (w < 8.0f)
 			{
 				t2 = QI(qbi::cos(wa));
-				ternary_77574 = QF(t2);
+				ternary_77591 = QF(t2);
 			}
 			else
 			{
-				ternary_77574 = 0.0f;
+				ternary_77591 = 0.0f;
 			}
-			bd.x = ternary_77574;
+			bd.x = ternary_77591;
 			// bd_y = (w < 8) ? sin(wa) : 0;
 			if (w < 8.0f)
 			{
 				t2 = QI(qbi::sin(wa));
-				ternary_77575 = QF(t2);
+				ternary_77592 = QF(t2);
 			}
 			else
 			{
-				ternary_77575 = 0.0f;
+				ternary_77592 = 0.0f;
 			}
-			bd.y = ternary_77575;
+			bd.y = ternary_77592;
 			// bd_z = (w < 8) ? 0 : ((w == 8) ? -1 : 1);
 			if (w < 8.0f)
 			{
-				ternary_77576 = 0.0f;
+				ternary_77593 = 0.0f;
 			}
 			else
 			{
 				if (w == 8.0f)
 				{
-					ternary_77577 = -1.0f;
+					ternary_77594 = -1.0f;
 				}
 				else
 				{
-					ternary_77577 = 1.0f;
+					ternary_77594 = 1.0f;
 				}
-				ternary_77576 = ternary_77577;
+				ternary_77593 = ternary_77594;
 			}
-			bd.z = ternary_77576;
+			bd.z = ternary_77593;
 			// VR_TouchTrace(la - bd * 64, la + bd * 16);
 			qc::VR_TouchTrace(la - (bd * 64.0f), la + (bd * 16.0f));
 			// clear = ((trace_ent == m) && ((xTest == 20) ? VR_Decap_OnHead(m, trace_endpos, bd) : (VR_Limb_At(m, trace_endpos) == lb && !VR_Decap_OnHead(m, trace_endpos, bd)
@@ -1232,7 +1232,7 @@ void VR_Limb_Test (float xTest)
 				if (xTest == 20.0f)
 				{
 					t3 = qc::VR_Decap_OnHead(m, G->trace_endpos, bd);
-					ternary_77578 = t3;
+					ternary_77595 = t3;
 				}
 				else
 				{
@@ -1241,10 +1241,10 @@ void VR_Limb_Test (float xTest)
 					{
 						t4 = !qc::VR_Decap_OnHead(m, G->trace_endpos, bd);
 					}
-					ternary_77578 = t3 && t4;
+					ternary_77595 = t3 && t4;
 				}
 			}
-			clear = QF(t2) && ternary_77578;
+			clear = QF(t2) && ternary_77595;
 			// }
 			w = w + 1.0f;
 		}
@@ -1253,21 +1253,21 @@ void VR_Limb_Test (float xTest)
 		// setorigin(bolt, trace_endpos - bd * 2);
 		QBUILTIN(qb::setorigin, bolt, G->trace_endpos - (bd * 2.0f));
 		// bolt.velocity = bd * 600;
-		QSETV3(bolt, fld::velocity, 239917, bd * 600.0f);
+		QSETV3(bolt, fld::velocity, 239926, bd * 600.0f);
 		// other = m;
 		G->other = m;
 		// dprint(sprintf("limbtest: %g bolt going %v (%s): its line meets %s at %v (limb %g)\n", xTest, bd, clear ? "clear" : "no clear line",
 		if (clear != 0.0f)
 		{
-			ternary_77579 = QSTR(58057, "clear");
+			ternary_77596 = QSTR(58064, "clear");
 		}
 		else
 		{
-			ternary_77579 = QSTR(58058, "no clear line");
+			ternary_77596 = QSTR(58065, "no clear line");
 			// trace_ent.classname, trace_endpos, ragdolllimb(m, trace_endpos)));
 		}
 		QBUILTIN(qb::ragdolllimb, m, G->trace_endpos);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58056, "limbtest: %g bolt going %v (%s): its line meets %s at %v (li..."), xTest, bd, ternary_77579, QF(E(G->trace_ent)->classname), G->trace_endpos, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58063, "limbtest: %g bolt going %v (%s): its line meets %s at %v (li..."), xTest, bd, ternary_77596, QF(E(G->trace_ent)->classname), G->trace_endpos, F(OFS_RETURN)));
 		// Laser_Touch();
 		qc::Laser_Touch();
 		// self = oself;
@@ -1277,17 +1277,17 @@ void VR_Limb_Test (float xTest)
 		// (xTest == 20) ? "head" : "limb", lb, ragdolllimb(m, la), m.health));
 		if (xTest == 20.0f)
 		{
-			ternary_77580 = QSTR(57782, "head");
+			ternary_77597 = QSTR(57789, "head");
 		}
 		else
 		{
-			ternary_77580 = QSTR(58035, "limb");
+			ternary_77597 = QSTR(58042, "limb");
 		}
 		QBUILTIN(qb::ragdolllimb, m, la);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58059, "limbtest: %g laser at %s's %s (joint %g, maps to %g): health..."), xTest, QF(E(m)->classname), ternary_77580, lb, F(OFS_RETURN), E(m)->health));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58066, "limbtest: %g laser at %s's %s (joint %g, maps to %g): health..."), xTest, QF(E(m)->classname), ternary_77597, lb, F(OFS_RETURN), E(m)->health));
 		// bprint(sprintf(", head popped %g, limbs popped %g, rolls %g\n", vr_decap_pops - lpops, vr_limb_pops - pops,
 		// vr_decap_rolls - lrolls));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58060, ", head popped %g, limbs popped %g, rolls %g\n"), G->vr_decap_pops - lpops, G->vr_limb_pops - pops, G->vr_decap_rolls - lrolls));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58067, ", head popped %g, limbs popped %g, rolls %g\n"), G->vr_decap_pops - lpops, G->vr_limb_pops - pops, G->vr_decap_rolls - lrolls));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1295,25 +1295,25 @@ void VR_Limb_Test (float xTest)
 	if (xTest == 17.0f)
 	{
 		// for(entity e = find(world, classname, "vr_limb"); e; e = find(e, classname, "vr_limb"))
-		e_77581 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57274, "vr_limb"));
+		e_77598 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57281, "vr_limb"));
 		for (;;)
 		{
 			QCPP_LOOP(1);
-			if (!e_77581) break;
+			if (!e_77598) break;
 			// string inSolid = "";
-			inSolid = QSTR(53418, "");
+			inSolid = QSTR(53425, "");
 			// if(pointcontents(e.origin) == CONTENT_SOLID)
-			QBUILTIN(qb::pointcontents, E(e_77581)->origin);
+			QBUILTIN(qb::pointcontents, E(e_77598)->origin);
 			if (F(OFS_RETURN) == G->CONTENT_SOLID_)
 			{
 				// inSolid = " (in the world's solid)";
-				inSolid = QSTR(58061, " (in the world's solid)");
+				inSolid = QSTR(58068, " (in the world's solid)");
 			}
 			// VR_Gore_Print(sprintf("limbtest: 17 %s at %v, %.0f u/s%s\n", e.model, e.origin, vlen(e.velocity), inSolid));
-			F(OFS_RETURN) = qbi::vlen(E(e_77581)->velocity);
-			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58062, "limbtest: 17 %s at %v, %.0f u/s%s\n"), QF(E(e_77581)->model), E(e_77581)->origin, F(OFS_RETURN), inSolid)));
+			F(OFS_RETURN) = qbi::vlen(E(e_77598)->velocity);
+			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58069, "limbtest: 17 %s at %v, %.0f u/s%s\n"), QF(E(e_77598)->model), E(e_77598)->origin, F(OFS_RETURN), inSolid)));
 			// }
-			e_77581 = QBUILTINI(qb::find, e_77581, fld::classname, QSTR(57274, "vr_limb"));
+			e_77598 = QBUILTINI(qb::find, e_77598, fld::classname, QSTR(57281, "vr_limb"));
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -1333,7 +1333,7 @@ void VR_Limb_Test (float xTest)
 		F(OFS_RETURN) = qbi::vlen(QBUILTINV(qb::limbplace, m, 0.0f, 2.0f));
 		t2 = QI(F(OFS_RETURN));
 		QBUILTIN(qb::isragdoll, m);
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58063, "limbtest: 16 %s's body at %.0f u/s (ragdoll %g)\n"), QF(E(m)->classname), t2, F(OFS_RETURN))));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58070, "limbtest: 16 %s's body at %.0f u/s (ragdoll %g)\n"), QF(E(m)->classname), t2, F(OFS_RETURN))));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1347,12 +1347,12 @@ void VR_Limb_Test (float xTest)
 		t2 = QI(h == G->world);
 		if (!t2)
 		{
-			t3 = QCPP_SNE(E(h)->classname, QSTR(57274, "vr_limb"));
+			t3 = QCPP_SNE(E(h)->classname, QSTR(57281, "vr_limb"));
 		}
 		if (QF(t2) || t3)
 		{
 			// VR_Gore_Print("limbtest: no limb thrown\n");
-			qc::VR_Gore_Print(QSTR(58064, "limbtest: no limb thrown\n"));
+			qc::VR_Gore_Print(QSTR(58071, "limbtest: no limb thrown\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1362,15 +1362,15 @@ void VR_Limb_Test (float xTest)
 			// setorigin(h, self.origin + v_forward * 16 + '0 0 8');
 			QBUILTIN(qb::setorigin, h, (E(G->self)->origin + (G->v_forward * 16.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 			// h.velocity = '0 0 0';
-			QSETV3(h, fld::velocity, 240052, glm::vec3(0.0f, 0.0f, 0.0f));
+			QSETV3(h, fld::velocity, 240061, glm::vec3(0.0f, 0.0f, 0.0f));
 			// h.vr_spin = '0 0 0';
-			QSETV3(h, fld::vr_spin, 240054, glm::vec3(0.0f, 0.0f, 0.0f));
+			QSETV3(h, fld::vr_spin, 240063, glm::vec3(0.0f, 0.0f, 0.0f));
 			// h.movetype = MOVETYPE_NONE;
-			QSETF(h, fld::movetype, 240056, 0.0f);
+			QSETF(h, fld::movetype, 240065, 0.0f);
 			// h.vr_rigid = 0;
-			QSETF(h, fld::vr_rigid, 240058, 0.0f);
+			QSETF(h, fld::vr_rigid, 240067, 0.0f);
 			// VR_Gore_Print(sprintf("limbtest: 14 %s brought before you at %v (you at %v)\n", h.model, h.origin, self.origin));
-			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58065, "limbtest: 14 %s brought before you at %v (you at %v)\n"), QF(E(h)->model), E(h)->origin, E(G->self)->origin)));
+			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58072, "limbtest: 14 %s brought before you at %v (you at %v)\n"), QF(E(h)->model), E(h)->origin, E(G->self)->origin)));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1383,7 +1383,7 @@ void VR_Limb_Test (float xTest)
 		v7 = (E(G->self)->handpos * 0.0f) + (E(G->self)->offhandpos * 1.0f);
 		F(OFS_RETURN) = qbi::vlen(v7 - E(h)->origin);
 		F(OFS_RETURN) = qbi::min_(t4, F(OFS_RETURN));
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58066, "limbtest: 15 %s held %g (by %s), at %v, a hand %.1f units fr..."), QF(E(h)->model), t2, QF(E(QI(t3))->classname), E(h)->origin, F(OFS_RETURN))));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58073, "limbtest: 15 %s held %g (by %s), at %v, a hand %.1f units fr..."), QF(E(h)->model), t2, QF(E(QI(t3))->classname), E(h)->origin, F(OFS_RETURN))));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1398,7 +1398,7 @@ void VR_Limb_Test (float xTest)
 		if (m == G->world)
 		{
 			// VR_Gore_Print("limbtest: 11: no monster near\n");
-			qc::VR_Gore_Print(QSTR(58067, "limbtest: 11: no monster near\n"));
+			qc::VR_Gore_Print(QSTR(58074, "limbtest: 11: no monster near\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1421,33 +1421,33 @@ void VR_Limb_Test (float xTest)
 		// VR_Gore_Print(sprintf("limbtest: 11 threw %g limbs, Most Limbs %g: %g lie about\n", most * 2, most, VR_Limb_TestCount()));
 		t2 = QI(most * 2.0f);
 		F(OFS_RETURN) = qc::VR_Limb_TestCount();
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58068, "limbtest: 11 threw %g limbs, Most Limbs %g: %g lie about\n"), t2, most, F(OFS_RETURN))));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58075, "limbtest: 11 threw %g limbs, Most Limbs %g: %g lie about\n"), t2, most, F(OFS_RETURN))));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// m = VR_Limb_TestTarget((xTest == 2 || xTest == 3) ? 0 : ((xTest == 1 || xTest == 13) ? -1 : 1));
 	if ((xTest == 2.0f) || (xTest == 3.0f))
 	{
-		ternary_77586 = 0.0f;
+		ternary_77603 = 0.0f;
 	}
 	else
 	{
 		if ((xTest == 1.0f) || (xTest == 13.0f))
 		{
-			ternary_77587 = -1.0f;
+			ternary_77604 = -1.0f;
 		}
 		else
 		{
-			ternary_77587 = 1.0f;
+			ternary_77604 = 1.0f;
 		}
-		ternary_77586 = ternary_77587;
+		ternary_77603 = ternary_77604;
 	}
-	m = qc::VR_Limb_TestTarget(ternary_77586);
+	m = qc::VR_Limb_TestTarget(ternary_77603);
 	// if(m == world)
 	if (m == G->world)
 	{
 		// VR_Gore_Print(sprintf("limbtest: %g: no monster with limbs near\n", xTest));
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58069, "limbtest: %g: no monster with limbs near\n"), xTest)));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58076, "limbtest: %g: no monster with limbs near\n"), xTest)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1475,9 +1475,9 @@ void VR_Limb_Test (float xTest)
 			{
 				lm = QBUILTINI(qb::limbmodel, m, b);
 				// VR_Gore_Print(sprintf("limbtest: 1 %s limb %g: %s\n", m.classname, b, lm));
-				qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58070, "limbtest: 1 %s limb %g: %s\n"), QF(E(m)->classname), b, lm)));
+				qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58077, "limbtest: 1 %s limb %g: %s\n"), QF(E(m)->classname), b, lm)));
 				// if(lm != "")
-				if (QI(QCPP_SNE(lm, QSTR(53418, ""))))
+				if (QI(QCPP_SNE(lm, QSTR(53425, ""))))
 				{
 					// entity t = VR_Limb_Throw(m, lm, b, self.origin + self.view_ofs + v_forward * 48 + v_right * (n * 12 - 50) - '0 0 6', '0 0 0',
 					v6 = E(G->self)->origin + E(G->self)->view_ofs;
@@ -1485,9 +1485,9 @@ void VR_Limb_Test (float xTest)
 					// '0 0 0', '0 0 0');
 					t = qc::VR_Limb_Throw(m, lm, b, (v6 + (G->v_right * ((n * 12.0f) - 50.0f))) - glm::vec3(0.0f, 0.0f, 6.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 					// t.movetype = MOVETYPE_NONE; // (they hang there to be looked at)
-					QSETF(t, fld::movetype, 240225, 0.0f);
+					QSETF(t, fld::movetype, 240234, 0.0f);
 					// t.vr_rigid = 0;
-					QSETF(t, fld::vr_rigid, 240227, 0.0f);
+					QSETF(t, fld::vr_rigid, 240236, 0.0f);
 					// n++;
 					n = n + 1.0f;
 				}
@@ -1517,7 +1517,7 @@ void VR_Limb_Test (float xTest)
 				p = QBUILTINV(qb::limbplace, m, b, 3.0f);
 				// VR_Gore_Print(sprintf("limbtest: 13 %s limb %g middle %v maps to %g\n", m.classname, b, p, ragdolllimb(m, p)));
 				QBUILTIN(qb::ragdolllimb, m, p);
-				qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58071, "limbtest: 13 %s limb %g middle %v maps to %g\n"), QF(E(m)->classname), b, p, F(OFS_RETURN))));
+				qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58078, "limbtest: 13 %s limb %g middle %v maps to %g\n"), QF(E(m)->classname), b, p, F(OFS_RETURN))));
 			}
 			// }
 			b = b + 1.0f;
@@ -1550,13 +1550,13 @@ void VR_Limb_Test (float xTest)
 			if (xTest == 3.0f)
 			{
 				t2 = QI(qc::VR_Limb_TopJoints(m));
-				ternary_77600 = QF(t2);
+				ternary_77617 = QF(t2);
 			}
 			else
 			{
-				ternary_77600 = all;
+				ternary_77617 = all;
 			}
-			pool = ternary_77600;
+			pool = ternary_77617;
 			// for(b = 1; b < VR_LIMB_JOINTS; b++)
 			b = 1.0f;
 			for (;;)
@@ -1580,13 +1580,13 @@ void VR_Limb_Test (float xTest)
 				b = b + 1.0f;
 			}
 			// float ok = VR_Limb_Cut(m, self, vel, QVR_DECAP_SWING, pick, FALSE);
-			ok_77601 = qc::VR_Limb_Cut(m, G->self, vel, G->TRUE_, pick, G->cVR_OffHand);
+			ok_77618 = qc::VR_Limb_Cut(m, G->self, vel, G->TRUE_, pick, G->cVR_OffHand);
 			// parts = ragdollcut(m, 7);
 			parts = QBUILTINV(qb::ragdollcut, m, 7.0f);
 			// parts_x, vr_limb_last.model));
-			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58072, "limbtest: %g cut limb %g: %g, parts left %g, cut bones %g, m..."), xTest, pick, ok_77601, parts.z, parts.x, QF(E(G->vr_limb_last)->model))));
+			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58079, "limbtest: %g cut limb %g: %g, parts left %g, cut bones %g, m..."), xTest, pick, ok_77618, parts.z, parts.x, QF(E(G->vr_limb_last)->model))));
 			// if(!ok)
-			if (!QI(ok_77601))
+			if (!QI(ok_77618))
 			{
 				// break;
 				break;
@@ -1599,36 +1599,36 @@ void VR_Limb_Test (float xTest)
 		if (t2)
 		{
 			t2 = QI(qc::VR_Decap_Cut(m, G->self, vel, G->TRUE_));
-			ternary_77603 = QF(t2);
+			ternary_77620 = QF(t2);
 		}
 		else
 		{
-			ternary_77603 = 0.0f;
+			ternary_77620 = 0.0f;
 		}
-		headOk = ternary_77603;
+		headOk = ternary_77620;
 		// parts = ragdollcut(m, 7);
 		parts = QBUILTINV(qb::ragdollcut, m, 7.0f);
 		// ragdolllimbs(m, 0)));
 		QBUILTIN(qb::ragdolllimbs, m, 0.0f);
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58073, "limbtest: %g done: head %g, parts left %g (the torso), limbs..."), xTest, headOk, parts.z, F(OFS_RETURN))));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58080, "limbtest: %g done: head %g, parts left %g (the torso), limbs..."), xTest, headOk, parts.z, F(OFS_RETURN))));
 		// VR_Limb_TestReport(m, "dismembered", cuts, pops, limbs, fountains);
-		qc::VR_Limb_TestReport(m, QSTR(58074, "dismembered"), cuts, pops, limbs, fountains);
+		qc::VR_Limb_TestReport(m, QSTR(58081, "dismembered"), cuts, pops, limbs, fountains);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// b = VR_Limb_TestBone(m);
 	b = qc::VR_Limb_TestBone(m);
 	// vector at = limbplace(m, b, 3); // (a point on its surface)
-	at_77604 = QBUILTINV(qb::limbplace, m, b, 3.0f);
+	at_77621 = QBUILTINV(qb::limbplace, m, b, 3.0f);
 	// float mapped = ragdolllimb(m, at);
-	mapped = QBUILTINF(qb::ragdolllimb, m, at_77604);
+	mapped = QBUILTINF(qb::ragdolllimb, m, at_77621);
 	// string what = "";
-	what = QSTR(53418, "");
+	what = QSTR(53425, "");
 	// if(xTest == 10)
 	if (xTest == 10.0f)
 	{
 		// what = "gibbed";
-		what = QSTR(57812, "gibbed");
+		what = QSTR(57819, "gibbed");
 		// T_Damage(m, self, self, 1000);
 		qc::T_Damage(m, G->self, G->self, 1000.0f);
 		// else if(xTest == 9)
@@ -1636,14 +1636,14 @@ void VR_Limb_Test (float xTest)
 	else if (xTest == 9.0f)
 	{
 		// what = "an explosion by a limb";
-		what = QSTR(58075, "an explosion by a limb");
+		what = QSTR(58082, "an explosion by a limb");
 		// m.health = 1;
-		QSETF(m, fld::health, 240392, 1.0f);
+		QSETF(m, fld::health, 240401, 1.0f);
 		// entity blast = spawn();
 		blast = QBUILTINI(qb::spawn);
 		// setorigin(blast, at + normalize(at - (m.origin + '0 0 8')) * 12);
-		v6 = qbi::normalize(at_77604 - (E(m)->origin + glm::vec3(0.0f, 0.0f, 8.0f))) * 12.0f;
-		QBUILTIN(qb::setorigin, blast, at_77604 + v6);
+		v6 = qbi::normalize(at_77621 - (E(m)->origin + glm::vec3(0.0f, 0.0f, 8.0f))) * 12.0f;
+		QBUILTIN(qb::setorigin, blast, at_77621 + v6);
 		// T_RadiusDamage(blast, self, 60, world);
 		qc::T_RadiusDamage(blast, G->self, 60.0f, G->world);
 		// remove(blast);
@@ -1655,45 +1655,45 @@ void VR_Limb_Test (float xTest)
 		// what = (xTest == 6) ? "a shotgun blast at a limb" : "a lightning bolt at a limb";
 		if (xTest == 6.0f)
 		{
-			ternary_77610 = QSTR(58076, "a shotgun blast at a limb");
+			ternary_77627 = QSTR(58083, "a shotgun blast at a limb");
 		}
 		else
 		{
-			ternary_77610 = QSTR(58077, "a lightning bolt at a limb");
+			ternary_77627 = QSTR(58084, "a lightning bolt at a limb");
 		}
-		what = ternary_77610;
+		what = ternary_77627;
 		// m.health = 1;
-		QSETF(m, fld::health, 240423, 1.0f);
+		QSETF(m, fld::health, 240432, 1.0f);
 		// if(VR_Limb_IsZombie(m))
 		t2 = QI(qc::VR_Limb_IsZombie(m) != 0.0f);
 		if (t2)
 		{
 			// m.health = 60;
-			QSETF(m, fld::health, 240429, 60.0f);
+			QSETF(m, fld::health, 240438, 60.0f);
 		}
 		// VR_Decap_TestShot(xTest == 6 ? QVR_DECAP_SHOTGUN : QVR_DECAP_LIGHTNING, at);
 		if (xTest == 6.0f)
 		{
-			ternary_77611 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			ternary_77628 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 		}
 		else
 		{
-			ternary_77611 = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+			ternary_77628 = G->QVR_HS_RIGHT_HIP_HOLSTER_;
 		}
-		qc::VR_Decap_TestShot(ternary_77611, at_77604);
+		qc::VR_Decap_TestShot(ternary_77628, at_77621);
 		// else if(xTest == 5)
 	}
 	else if (xTest == 5.0f)
 	{
 		// what = "a fist at a limb";
-		what = QSTR(58078, "a fist at a limb");
+		what = QSTR(58085, "a fist at a limb");
 		// m.health = 1;
-		QSETF(m, fld::health, 240443, 1.0f);
+		QSETF(m, fld::health, 240452, 1.0f);
 		// VR_Decap_TestBlow(at, VR_MTHING_FIST, VR_MKIND_POMMEL, 0.7, 0, 8);
-		qc::VR_Decap_TestBlow(at_77604, G->cVR_OffHand, G->VR_ATT_DAGGER_, 0.699999988f, 0.0f, 8.0f);
+		qc::VR_Decap_TestBlow(at_77621, G->cVR_OffHand, G->VR_ATT_DAGGER_, 0.699999988f, 0.0f, 8.0f);
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
-		QSETV(OFS_RETURN, qbi::normalize(at_77604 - E(G->self)->origin));
-		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at_77604, QV(OFS_RETURN));
+		QSETV(OFS_RETURN, qbi::normalize(at_77621 - E(G->self)->origin));
+		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at_77621, QV(OFS_RETURN));
 		// T_Damage_VRMelee(m, self, self, 30);
 		qc::T_Damage_VRMelee(m, G->self, G->self, 30.0f);
 		// VR_Hit_End();
@@ -1705,39 +1705,39 @@ void VR_Limb_Test (float xTest)
 	{
 		if (xTest == 12.0f)
 		{
-			ternary_77612 = QSTR(58079, "a slash at a limb at full health");
+			ternary_77629 = QSTR(58086, "a slash at a limb at full health");
 		}
 		else
 		{
-			ternary_77612 = QSTR(58080, "a sword's slash at a limb");
+			ternary_77629 = QSTR(58087, "a sword's slash at a limb");
 		}
-		what = ternary_77612;
+		what = ternary_77629;
 		// if(xTest != 12)
 		if (xTest != 12.0f)
 		{
 			// m.health = 1;
-			QSETF(m, fld::health, 240475, 1.0f);
+			QSETF(m, fld::health, 240484, 1.0f);
 		}
 		// VR_Decap_TestBlow(at, VR_MTHING_SWORD, VR_MKIND_SLASH, 0.7, 0, 8);
-		qc::VR_Decap_TestBlow(at_77604, G->TRUE_, G->cVR_OffHand, 0.699999988f, 0.0f, 8.0f);
+		qc::VR_Decap_TestBlow(at_77621, G->TRUE_, G->cVR_OffHand, 0.699999988f, 0.0f, 8.0f);
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
-		QSETV(OFS_RETURN, qbi::normalize(at_77604 - E(G->self)->origin));
-		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at_77604, QV(OFS_RETURN));
+		QSETV(OFS_RETURN, qbi::normalize(at_77621 - E(G->self)->origin));
+		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at_77621, QV(OFS_RETURN));
 		// T_Damage_VRMelee(m, self, self, (xTest == 12) ? 10 : 30);
 		if (xTest == 12.0f)
 		{
-			ternary_77613 = 10.0f;
+			ternary_77630 = 10.0f;
 		}
 		else
 		{
-			ternary_77613 = 30.0f;
+			ternary_77630 = 30.0f;
 		}
-		qc::T_Damage_VRMelee(m, G->self, G->self, ternary_77613);
+		qc::T_Damage_VRMelee(m, G->self, G->self, ternary_77630);
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// VR_Gore_Print(sprintf("limbtest: %g at limb %g (maps to %g)\n", xTest, b, mapped));
 	}
-	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58081, "limbtest: %g at limb %g (maps to %g)\n"), xTest, b, mapped)));
+	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(58088, "limbtest: %g at limb %g (maps to %g)\n"), xTest, b, mapped)));
 	// VR_Limb_TestReport(m, what, cuts, pops, limbs, fountains);
 	qc::VR_Limb_TestReport(m, what, cuts, pops, limbs, fountains);
 	// };
@@ -1759,9 +1759,9 @@ void VR_TestCut_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_test_cut", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53279, "vr_test_cut"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(53286, "vr_test_cut"), QSTR(53525, "0"));
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(pl == world)
 	if (pl == G->world)
 	{
@@ -1784,8 +1784,8 @@ void VR_TestCut_Frame ()
 void VR_TestCut (float want)
 {
 	QCPP_ENTERF(3522, 3);
-	float dead, n, ternary, ternary_77487, b, b2, ternary_77491, ternary_77492, ok, ternary_77497, t0;
-	int m, ternary_77488, ternary_77501, ternary_77502, ternary_77503;
+	float dead, n, ternary, ternary_77504, b, b2, ternary_77508, ternary_77509, ok, ternary_77514, t0;
+	int m, ternary_77505, ternary_77518, ternary_77519, ternary_77520;
 	glm::vec3 vel, at;
 	// float dead = (want > 10);
 	dead = want > 10.0f;
@@ -1802,26 +1802,26 @@ void VR_TestCut (float want)
 	// entity m = VR_Limb_TestTarget(dead ? 0 : 1);
 	if (dead != 0.0f)
 	{
-		ternary_77487 = 0.0f;
+		ternary_77504 = 0.0f;
 	}
 	else
 	{
-		ternary_77487 = 1.0f;
+		ternary_77504 = 1.0f;
 	}
-	m = qc::VR_Limb_TestTarget(ternary_77487);
+	m = qc::VR_Limb_TestTarget(ternary_77504);
 	// if(m == world)
 	if (m == G->world)
 	{
 		// bprint(sprintf("test cut: no %s monster with limbs near\n", dead ? "dead" : "live"));
 		if (dead != 0.0f)
 		{
-			ternary_77488 = QSTR(54769, "dead");
+			ternary_77505 = QSTR(54776, "dead");
 		}
 		else
 		{
-			ternary_77488 = QSTR(57494, "live");
+			ternary_77505 = QSTR(57501, "live");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58082, "test cut: no %s monster with limbs near\n"), ternary_77488));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58089, "test cut: no %s monster with limbs near\n"), ternary_77505));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1849,27 +1849,27 @@ void VR_TestCut (float want)
 	{
 		if (n <= 4.0f)
 		{
-			ternary_77491 = n - 1.0f;
+			ternary_77508 = n - 1.0f;
 		}
 		else
 		{
 			if (n == 6.0f)
 			{
-				ternary_77492 = 4.0f;
+				ternary_77509 = 4.0f;
 			}
 			else
 			{
-				ternary_77492 = 6.0f;
+				ternary_77509 = 6.0f;
 			}
-			ternary_77491 = ternary_77492;
+			ternary_77508 = ternary_77509;
 		}
-		b = QBUILTINF(qb::ragdolllimbs, m, 6.0f, ternary_77491);
+		b = QBUILTINF(qb::ragdolllimbs, m, 6.0f, ternary_77508);
 		// if(b <= 0)
 	}
 	if (b <= 0.0f)
 	{
 		// bprint(sprintf("test cut: %s has no such limb (%g)\n", m.classname, n));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58083, "test cut: %s has no such limb (%g)\n"), QF(E(m)->classname), n));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58090, "test cut: %s has no such limb (%g)\n"), QF(E(m)->classname), n));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1884,13 +1884,13 @@ void VR_TestCut (float want)
 		if (n == 8.0f)
 		{
 			t0 = qc::VR_Decap_Cut(m, G->self, vel, G->TRUE_);
-			ternary_77497 = t0;
+			ternary_77514 = t0;
 		}
 		else
 		{
-			ternary_77497 = qc::VR_Limb_Cut(m, G->self, vel, G->TRUE_, b, G->cVR_OffHand);
+			ternary_77514 = qc::VR_Limb_Cut(m, G->self, vel, G->TRUE_, b, G->cVR_OffHand);
 		}
-		ok = ternary_77497;
+		ok = ternary_77514;
 		// else
 		// vector at = limbplace(m, b, 3);
 	}
@@ -1898,7 +1898,7 @@ void VR_TestCut (float want)
 	{
 		at = QBUILTINV(qb::limbplace, m, b, 3.0f);
 		// m.health = 1;
-		QSETF(m, fld::health, 240646, 1.0f);
+		QSETF(m, fld::health, 240655, 1.0f);
 		// if(n == 8)
 		if (n == 8.0f)
 		{
@@ -1935,31 +1935,31 @@ void VR_TestCut (float want)
 	// bprint(sprintf("test cut: %s (%s) at %v: %g joint %g%s: %s\n", m.classname, dead ? "dead" : "live",
 	if (dead != 0.0f)
 	{
-		ternary_77501 = QSTR(54769, "dead");
+		ternary_77518 = QSTR(54776, "dead");
 	}
 	else
 	{
-		ternary_77501 = QSTR(57494, "live");
+		ternary_77518 = QSTR(57501, "live");
 		// m.origin, n, b, (b2 > 0) ? sprintf(" and %g", b2) : "", ok ? "cut" : "NOT cut"));
 	}
 	if (b2 > 0.0f)
 	{
-		t0 = QBUILTINF(qb::sprintf, QSTR(58085, " and %g"), b2);
-		ternary_77502 = QI(t0);
+		t0 = QBUILTINF(qb::sprintf, QSTR(58092, " and %g"), b2);
+		ternary_77519 = QI(t0);
 	}
 	else
 	{
-		ternary_77502 = QSTR(53418, "");
+		ternary_77519 = QSTR(53425, "");
 	}
 	if (ok != 0.0f)
 	{
-		ternary_77503 = QSTR(54492, "cut");
+		ternary_77520 = QSTR(54499, "cut");
 	}
 	else
 	{
-		ternary_77503 = QSTR(58086, "NOT cut");
+		ternary_77520 = QSTR(58093, "NOT cut");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58084, "test cut: %s (%s) at %v: %g joint %g%s: %s\n"), QF(E(m)->classname), ternary_77501, E(m)->origin, n, b, ternary_77502, ternary_77503));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58091, "test cut: %s (%s) at %v: %g joint %g%s: %s\n"), QF(E(m)->classname), ternary_77518, E(m)->origin, n, b, ternary_77519, ternary_77520));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1982,9 +1982,9 @@ void VR_Limb_TestFrame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_limb_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(52604, "vr_limb_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(52611, "vr_limb_test"), QSTR(53525, "0"));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
 	if (p == G->world)
 	{
@@ -2018,7 +2018,7 @@ void VR_Limb_TestFrame ()
 void VR_Gore_TestCrowd (float xTest, float xDecap)
 {
 	QCPP_ENTERF(3524, 2);
-	float t1 = F(82818); // (read before written on a path: the VM's slot)
+	float t1 = F(82835); // (read before written on a path: the VM's slot)
 	float radius, cuts, pops, heads, headPops, n, t0;
 	int m, ternary;
 	// float radius = cvar_hget(cvarh_vr_gore_test_crowd);
@@ -2080,18 +2080,18 @@ void VR_Gore_TestCrowd (float xTest, float xDecap)
 	// xDecap ? "vr_decap_test" : "vr_limb_test", xTest, n, radius, vr_limb_cuts - cuts, vr_limb_pops - pops,
 	if (xDecap != 0.0f)
 	{
-		ternary = QSTR(51865, "vr_decap_test");
+		ternary = QSTR(51872, "vr_decap_test");
 	}
 	else
 	{
-		ternary = QSTR(52604, "vr_limb_test");
+		ternary = QSTR(52611, "vr_limb_test");
 	}
 	// vr_decap_count - heads));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58087, "goretest: crowd %s %g on %g monsters within %g: limbs cut %g..."), ternary, xTest, n, radius, G->vr_limb_cuts - cuts, G->vr_limb_pops - pops, G->vr_decap_count - heads));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58094, "goretest: crowd %s %g on %g monsters within %g: limbs cut %g..."), ternary, xTest, n, radius, G->vr_limb_cuts - cuts, G->vr_limb_pops - pops, G->vr_decap_count - heads));
 	// bprint(sprintf(" popped %g; limbs lying %g\n", vr_decap_pops - headPops, VR_Limb_TestCount()));
 	t0 = G->vr_decap_pops - headPops;
 	F(OFS_RETURN) = qc::VR_Limb_TestCount();
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58088, " popped %g; limbs lying %g\n"), t0, F(OFS_RETURN)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58095, " popped %g; limbs lying %g\n"), t0, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }

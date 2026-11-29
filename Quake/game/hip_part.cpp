@@ -71,7 +71,7 @@ void particlefield_XZ ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ltime = time + 0.25;
-	QSETF(G->self, fld::ltime, 374824, G->time + 0.25f);
+	QSETF(G->self, fld::ltime, 374833, G->time + 0.25f);
 	// if(self.noise != NULLSTR)
 	if (QI(QCPP_SNE(E(G->self)->noise, I(616))))
 	{
@@ -142,7 +142,7 @@ void particlefield_YZ ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ltime = time + 0.25;
-	QSETF(G->self, fld::ltime, 374875, G->time + 0.25f);
+	QSETF(G->self, fld::ltime, 374884, G->time + 0.25f);
 	// if(self.noise != NULLSTR)
 	if (QI(QCPP_SNE(E(G->self)->noise, I(616))))
 	{
@@ -213,7 +213,7 @@ void particlefield_XY ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ltime = time + 0.25;
-	QSETF(G->self, fld::ltime, 374926, G->time + 0.25f);
+	QSETF(G->self, fld::ltime, 374935, G->time + 0.25f);
 	// if(self.noise != NULLSTR)
 	if (QI(QCPP_SNE(E(G->self)->noise, I(616))))
 	{
@@ -284,7 +284,7 @@ void particlefield_touch ()
 		QCPP_LEAVE(); return;
 	}
 	// self.attack_finished = time + 0.5;
-	QSETF(G->self, fld::attack_finished, 374976, G->time + 0.5f);
+	QSETF(G->self, fld::attack_finished, 374985, G->time + 0.5f);
 	// T_Damage(other, self, self, self.dmg);
 	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
 	// };
@@ -314,38 +314,38 @@ void func_particlefield ()
 	if (!QI(E(G->self)->color))
 	{
 		// self.color = 192;
-		QSETF(G->self, fld::color, 374986, 192.0f);
+		QSETF(G->self, fld::color, 374995, 192.0f);
 	}
 	// if(self.count == 0)
 	if (E(G->self)->count == 0.0f)
 	{
 		// self.count = 2;
-		QSETF(G->self, fld::count, 374991, 2.0f);
+		QSETF(G->self, fld::count, 375000, 2.0f);
 	}
 	// self.classname = "particlefield";
-	QSETI(G->self, fld::classname, 374993, QSTR(62243, "particlefield"));
+	QSETI(G->self, fld::classname, 375002, QSTR(62250, "particlefield"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 374995, 0.0f);
+	QSETF(G->self, fld::solid, 375004, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 374997, 0.0f);
+	QSETF(G->self, fld::movetype, 375006, 0.0f);
 	// setmodel(self, self.model);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 375002, G->string_null);
+	QSETI(G->self, fld::model, 375011, G->string_null);
 	// self.origin = (self.mins + self.maxs) * 0.5;
-	QSETV3(G->self, fld::origin, 375008, (E(G->self)->mins + E(G->self)->maxs) * 0.5f);
+	QSETV3(G->self, fld::origin, 375017, (E(G->self)->mins + E(G->self)->maxs) * 0.5f);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// self.dest = self.maxs - self.mins - '16 16 16';
-	QSETV3(G->self, fld::dest, 375017, (E(G->self)->maxs - E(G->self)->mins) - glm::vec3(16.0f, 16.0f, 16.0f));
+	QSETV3(G->self, fld::dest, 375026, (E(G->self)->maxs - E(G->self)->mins) - glm::vec3(16.0f, 16.0f, 16.0f));
 	// self.dest1 = self.mins + '8 8 8' - self.origin;
-	QSETV3(G->self, fld::dest1, 375023, (E(G->self)->mins + glm::vec3(8.0f, 8.0f, 8.0f)) - E(G->self)->origin);
+	QSETV3(G->self, fld::dest1, 375032, (E(G->self)->mins + glm::vec3(8.0f, 8.0f, 8.0f)) - E(G->self)->origin);
 	// self.dest2 = self.maxs + '7.9 7.9 7.9' - self.origin;
-	QSETV3(G->self, fld::dest2, 375029, (E(G->self)->maxs + glm::vec3(7.9000001f, 7.9000001f, 7.9000001f)) - E(G->self)->origin);
+	QSETV3(G->self, fld::dest2, 375038, (E(G->self)->maxs + glm::vec3(7.9000001f, 7.9000001f, 7.9000001f)) - E(G->self)->origin);
 	// setsize(self, self.mins, self.maxs);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->mins, E(G->self)->maxs);
 	// self.touch = particlefield_touch;
-	QSETI(G->self, fld::touch, 375035, G->particlefield_touch);
+	QSETI(G->self, fld::touch, 375044, G->particlefield_touch);
 	// if(self.dest_x > self.dest_z)
 	if (E(G->self)->dest.x > E(G->self)->dest.z)
 	{
@@ -353,19 +353,19 @@ void func_particlefield ()
 		if (E(G->self)->dest.y > E(G->self)->dest.z)
 		{
 			// self.use = particlefield_XY;
-			QSETI(G->self, fld::use, 375045, G->particlefield_XY);
+			QSETI(G->self, fld::use, 375054, G->particlefield_XY);
 			// self.dest1_z = (self.dest1_z + self.dest2_z) / 2;
 			t0 = (E(G->self)->dest1.z + E(G->self)->dest2.z) / 2.0f;
-			QSETF(G->self, fld::dest1_z, 375051, t0);
+			QSETF(G->self, fld::dest1_z, 375060, t0);
 			// else
 			// self.use = particlefield_XZ;
 		}
 		else
 		{
-			QSETI(G->self, fld::use, 375054, G->particlefield_XZ);
+			QSETI(G->self, fld::use, 375063, G->particlefield_XZ);
 			// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 			t0 = (E(G->self)->dest1.y + E(G->self)->dest2.y) / 2.0f;
-			QSETF(G->self, fld::dest1_y, 375060, t0);
+			QSETF(G->self, fld::dest1_y, 375069, t0);
 			// else
 			// if(self.dest_y > self.dest_x)
 		}
@@ -373,19 +373,19 @@ void func_particlefield ()
 	else if (E(G->self)->dest.y > E(G->self)->dest.x)
 	{
 		// self.use = particlefield_YZ;
-		QSETI(G->self, fld::use, 375067, G->particlefield_YZ);
+		QSETI(G->self, fld::use, 375076, G->particlefield_YZ);
 		// self.dest1_x = (self.dest1_x + self.dest2_x) / 2;
 		t0 = (E(G->self)->dest1.x + E(G->self)->dest2.x) / 2.0f;
-		QSETF(G->self, fld::dest1, 375073, t0);
+		QSETF(G->self, fld::dest1, 375082, t0);
 		// else
 		// self.use = particlefield_XZ;
 	}
 	else
 	{
-		QSETI(G->self, fld::use, 375076, G->particlefield_XZ);
+		QSETI(G->self, fld::use, 375085, G->particlefield_XZ);
 		// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 		t0 = (E(G->self)->dest1.y + E(G->self)->dest2.y) / 2.0f;
-		QSETF(G->self, fld::dest1_y, 375082, t0);
+		QSETF(G->self, fld::dest1_y, 375091, t0);
 		// if(self.noise != NULLSTR)
 	}
 	if (QI(QCPP_SNE(E(G->self)->noise, I(616))))
@@ -394,7 +394,7 @@ void func_particlefield ()
 		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	}
 	// self.ltime = time;
-	QSETF(G->self, fld::ltime, 375089, G->time);
+	QSETF(G->self, fld::ltime, 375098, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -416,7 +416,7 @@ void blocker_touch ()
 		QCPP_LEAVE(); return;
 	}
 	// self.attack_finished = time + 0.5;
-	QSETF(G->self, fld::attack_finished, 375100, G->time + 0.5f);
+	QSETF(G->self, fld::attack_finished, 375109, G->time + 0.5f);
 	// T_Damage(other, self, self, self.dmg);
 	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
 	// };
@@ -431,7 +431,7 @@ void blocker_use ()
 	if (!QI(E(G->self)->state))
 	{
 		// self.state = 1;
-		QSETF(G->self, fld::state, 375110, 1.0f);
+		QSETF(G->self, fld::state, 375119, 1.0f);
 		// setorigin(self, self.origin - '8000 8000 8000');
 		QBUILTIN(qb::setorigin, G->self, E(G->self)->origin - glm::vec3(8000.0f, 8000.0f, 8000.0f));
 		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
@@ -440,7 +440,7 @@ void blocker_use ()
 		QCPP_LEAVE(); return;
 	}
 	// self.state = 0;
-	QSETF(G->self, fld::state, 375124, 0.0f);
+	QSETF(G->self, fld::state, 375133, 0.0f);
 	// setorigin(self, self.origin + '8000 8000 8000');
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
@@ -463,11 +463,11 @@ void func_togglewall ()
 {
 	QCPP_ENTERF(7045, 10);
 	// self.classname = "togglewall";
-	QSETI(G->self, fld::classname, 375138, QSTR(62250, "togglewall"));
+	QSETI(G->self, fld::classname, 375147, QSTR(62257, "togglewall"));
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 375140, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 375149, G->AID_PLASMA_);
 	// self.mdl = self.model;
-	QSETI(G->self, fld::mdl, 375143, E(G->self)->model);
+	QSETI(G->self, fld::mdl, 375152, E(G->self)->model);
 	// setmodel(self, self.model);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// setsize(self, self.mins, self.maxs);
@@ -475,43 +475,43 @@ void func_togglewall ()
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// self.touch = blocker_touch;
-	QSETI(G->self, fld::touch, 375155, G->blocker_touch);
+	QSETI(G->self, fld::touch, 375164, G->blocker_touch);
 	// self.use = blocker_use;
-	QSETI(G->self, fld::use, 375157, G->blocker_use);
+	QSETI(G->self, fld::use, 375166, G->blocker_use);
 	// self.vr_monster_avoid = self.dmg > 0; // QVR: monsters keep off a hurting one (the engine's SV_movestep; defs.qc)
-	QSETF(G->self, fld::vr_monster_avoid, 375161, E(G->self)->dmg > 0.0f);
+	QSETF(G->self, fld::vr_monster_avoid, 375170, E(G->self)->dmg > 0.0f);
 	// if(!self.noise)
 	if (QCPP_SNOT(E(G->self)->noise))
 	{
 		// self.noise = ("misc/null.wav");
-		QSETI(G->self, fld::noise, 375166, QSTR(54319, "misc/null.wav"));
+		QSETI(G->self, fld::noise, 375175, QSTR(54326, "misc/null.wav"));
 	}
 	// if(!self.noise1)
 	if (QCPP_SNOT(E(G->self)->noise1))
 	{
 		// self.noise1 = ("misc/null.wav");
-		QSETI(G->self, fld::noise1, 375171, QSTR(54319, "misc/null.wav"));
+		QSETI(G->self, fld::noise1, 375180, QSTR(54326, "misc/null.wav"));
 	}
 	// precache_sound(self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// precache_sound(self.noise1);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 375177, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 375186, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 375179, G->string_null);
+	QSETI(G->self, fld::model, 375188, G->string_null);
 	// if(self.spawnflags & START_OFF)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.state = 0;
-		QSETF(G->self, fld::state, 375185, 0.0f);
+		QSETF(G->self, fld::state, 375194, 0.0f);
 		// setorigin(self, self.origin + '8000 8000 8000');
 		QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.state = 1;
-	QSETF(G->self, fld::state, 375193, 1.0f);
+	QSETF(G->self, fld::state, 375202, 1.0f);
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise1)), 1.0f, G->TRUE_);
 	// };

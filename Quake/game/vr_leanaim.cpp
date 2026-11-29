@@ -57,7 +57,7 @@ float VR_Lean_Weight (float i)
 float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 {
 	QCPP_ENTERF(607, 5);
-	float seen, total, bestw, share, i, ternary_77501, w, ternary_77503;
+	float seen, total, bestw, share, i, ternary_77518, w, ternary_77520;
 	glm::vec3 q, ternary, p, v0;
 	// float seen = 0;
 	seen = 0.0f;
@@ -87,13 +87,13 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 		// vector p = playerbodypoint(t, (i > 0 && share == 1) ? i + 16 : i);
 		if ((i > 0.0f) && (share == 1.0f))
 		{
-			ternary_77501 = i + 16.0f;
+			ternary_77518 = i + 16.0f;
 		}
 		else
 		{
-			ternary_77501 = i;
+			ternary_77518 = i;
 		}
-		p = QBUILTINV(qb::playerbodypoint, t, ternary_77501);
+		p = QBUILTINV(qb::playerbodypoint, t, ternary_77518);
 		// if(i > 0 && share == 2)
 		if ((i > 0.0f) && (share == 2.0f))
 		{
@@ -132,18 +132,18 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 	// return total > 0 ? seen / total : 0;
 	if (total > 0.0f)
 	{
-		ternary_77503 = seen / total;
-		return QRET(ternary_77503);
+		ternary_77520 = seen / total;
+		return QRET(ternary_77520);
 	}
-	ternary_77503 = 0.0f;
-	return QRET(ternary_77503);
+	ternary_77520 = 0.0f;
+	return QRET(ternary_77520);
 }
 
 // vr_leanaim.qc:79
 float VR_Lean_Sight (int client, glm::vec3 spot1)
 {
 	QCPP_ENTERF(608, 2);
-	float t1 = F(77981); // (read before written on a path: the VM's slot)
+	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float expo, t0;
 	// if(!cvar_hget(cvarh_vr_monster_lean) || !(self.flags & FL_MONSTER) || client.classname != "player" ||
 	t0 = !qbi::cvar_hget(G->cvarh_vr_monster_lean);
@@ -154,7 +154,7 @@ float VR_Lean_Sight (int client, glm::vec3 spot1)
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		t1 = QCPP_SNE(E(client)->classname, QSTR(53476, "player"));
+		t1 = QCPP_SNE(E(client)->classname, QSTR(53483, "player"));
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -179,12 +179,12 @@ float VR_Lean_Sight (int client, glm::vec3 spot1)
 	if ((G->time - E(G->self)->vr_lean_seen) > G->TRUE_)
 	{
 		// self.vr_lean_since = time; // (a new exposure)
-		QSETF(G->self, fld::vr_lean_since, 86891, G->time);
+		QSETF(G->self, fld::vr_lean_since, 86900, G->time);
 	}
 	// self.vr_lean_seen = time;
-	QSETF(G->self, fld::vr_lean_seen, 86893, G->time);
+	QSETF(G->self, fld::vr_lean_seen, 86902, G->time);
 	// self.vr_lean_expo = expo;
-	QSETF(G->self, fld::vr_lean_expo, 86895, expo);
+	QSETF(G->self, fld::vr_lean_expo, 86904, expo);
 	// return time - self.vr_lean_since >= cvar_hget(cvarh_vr_monster_lean_react);
 	t0 = G->time - E(G->self)->vr_lean_since;
 	t0 = t0 >= qbi::cvar_hget(G->cvarh_vr_monster_lean_react);
@@ -195,7 +195,7 @@ float VR_Lean_Sight (int client, glm::vec3 spot1)
 float VR_Lean_Clear (int targ)
 {
 	QCPP_ENTERF(609, 3);
-	float t1 = F(77484); // (read before written on a path: the VM's slot)
+	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	int t0;
 	// return targ == self.enemy && self.vr_lean_seen == time && time - self.vr_lean_since >= cvar_hget(cvarh_vr_monster_lean_react);
 	t0 = QI(targ == E(G->self)->enemy);
@@ -243,7 +243,7 @@ glm::vec3 VR_Lean_Aim (int m, glm::vec3 dir, float lobbed)
 	t9 = t9 || t10;
 	if (!QI(t9))
 	{
-		t10 = QCPP_SNE(E(t)->classname, QSTR(53476, "player"));
+		t10 = QCPP_SNE(E(t)->classname, QSTR(53483, "player"));
 	}
 	t9 = t9 || t10;
 	if (!QI(t9))
@@ -280,7 +280,7 @@ glm::vec3 VR_Lean_Aim (int m, glm::vec3 dir, float lobbed)
 		return QRET(dir);
 	}
 	// m.vr_lean_expo = expo;
-	QSETF(m, fld::vr_lean_expo, 86980, expo);
+	QSETF(m, fld::vr_lean_expo, 86989, expo);
 	// vr_lean_reaims = vr_lean_reaims + 1;
 	G->vr_lean_reaims = G->vr_lean_reaims + 1.0f;
 	// vector to = normalize(vr_lean_best - eye);

@@ -43,7 +43,7 @@ void VR_MonstersTest_Run (float xRequest)
 	int p, oself, oother, oact, e;
 	glm::vec3 v0;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// float live = 0, dead = 0, awake = 0, waiting = 0, acted = 0;
 	live = 0.0f;
 	dead = 0.0f;
@@ -146,7 +146,7 @@ void VR_MonstersTest_Run (float xRequest)
 						// self = e;
 						G->self = e;
 						// self.enemy = p;
-						QSETI(G->self, fld::enemy, 351576, p);
+						QSETI(G->self, fld::enemy, 351585, p);
 						// FoundTarget();
 						qc::FoundTarget();
 						// acted++;
@@ -180,7 +180,7 @@ void VR_MonstersTest_Run (float xRequest)
 						sees = G->trace_fraction == 1.0f;
 					}
 					// e.enemy.classname, sees));
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61815, "monsterstest: %s at %v enemy %s sees the player %g\n"), QF(E(e)->classname), E(e)->origin, QF(E(E(e)->enemy)->classname), sees));
+					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61822, "monsterstest: %s at %v enemy %s sees the player %g\n"), QF(E(e)->classname), E(e)->origin, QF(E(E(e)->enemy)->classname), sees));
 				}
 				// if(e.enemy)
 				if (E(e)->enemy)
@@ -200,7 +200,7 @@ void VR_MonstersTest_Run (float xRequest)
 	// activator = oact;
 	G->activator = oact;
 	// awake, dead, waiting, acted));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61816, "monsterstest: request %g map %s live %g awake %g dead %g wai..."), xRequest, G->mapname, live, awake, dead, waiting, acted));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61823, "monsterstest: request %g map %s live %g awake %g dead %g wai..."), xRequest, G->mapname, live, awake, dead, waiting, acted));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -209,12 +209,12 @@ void VR_MonstersTest_Run (float xRequest)
 void VR_MonstersTest_HitProbe ()
 {
 	QCPP_ENTERF(4788, 4);
-	float t2 = F(86257); // (read before written on a path: the VM's slot)
+	float t2 = F(86274); // (read before written on a path: the VM's slot)
 	float best, from, last, open, hits, z, k, t0;
 	int p, m, e;
 	glm::vec3 dir, a, b, v0;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// entity m = world;
 	m = G->world;
 	// float best = 3000;
@@ -245,7 +245,7 @@ void VR_MonstersTest_HitProbe ()
 	if (m == G->world)
 	{
 		// bprint("hitprobe: no monster near\n");
-		QBUILTIN(qb::bprint, QSTR(61817, "hitprobe: no monster near\n"));
+		QBUILTIN(qb::bprint, QSTR(61824, "hitprobe: no monster near\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -306,7 +306,7 @@ void VR_MonstersTest_HitProbe ()
 		else if (open != 0.0f)
 		{
 			// bprint(sprintf("hitprobe:   hit from %g to %g\n", from, last));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61818, "hitprobe:   hit from %g to %g\n"), from, last));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61825, "hitprobe:   hit from %g to %g\n"), from, last));
 			// open = FALSE;
 			open = G->cVR_OffHand;
 		}
@@ -317,10 +317,10 @@ void VR_MonstersTest_HitProbe ()
 	if (open != 0.0f)
 	{
 		// bprint(sprintf("hitprobe:   hit from %g to %g\n", from, last));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61818, "hitprobe:   hit from %g to %g\n"), from, last));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61825, "hitprobe:   hit from %g to %g\n"), from, last));
 	}
 	// m.origin, m.solid, best, m.mins_z, m.maxs_z, hits));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61819, "hitprobe: %s at %v (solid %g, %.0f away) box z %g..%g: %g hi..."), QF(E(m)->classname), E(m)->origin, E(m)->solid, best, E(m)->mins.z, E(m)->maxs.z, hits));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61826, "hitprobe: %s at %v (solid %g, %.0f away) box z %g..%g: %g hi..."), QF(E(m)->classname), E(m)->origin, E(m)->solid, best, E(m)->mins.z, E(m)->maxs.z, hits));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -339,7 +339,7 @@ void VR_MonstersTest_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_test_monsters", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53317, "vr_test_monsters"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(53324, "vr_test_monsters"), QSTR(53525, "0"));
 	// if(request == 5)
 	if (request == 5.0f)
 	{

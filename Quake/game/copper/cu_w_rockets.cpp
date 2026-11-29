@@ -46,7 +46,7 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 		QCPP_LEAVE(); return;
 	}
 	// cu_head = cu_findradiusplus(cu_org + '0 0 16', cu_rad, cu_type, "zombie");
-	cu_head = qc::cu_findradiusplus(cu_org + glm::vec3(0.0f, 0.0f, 16.0f), cu_rad, fld::cu_type, QSTR(55620, "zombie"));
+	cu_head = qc::cu_findradiusplus(cu_org + glm::vec3(0.0f, 0.0f, 16.0f), cu_rad, fld::cu_type, QSTR(55627, "zombie"));
 	// while(cu_head)
 	for (;;)
 	{
@@ -91,7 +91,7 @@ void cu_T_ExplosiveTouch ()
 {
 	QCPP_ENTERF(22102, 3);
 	// if (other.classname == "monster_shambler")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53623, "monster_shambler")))
+	if (QCPP_SEQ(E(G->other)->classname, QSTR(53630, "monster_shambler")))
 	{
 		// cu_BecomeWeakExplosion();
 		qc::cu_BecomeWeakExplosion();
@@ -155,7 +155,7 @@ void cu_T_MissileTouch ()
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
-	QSETV3(G->self, fld::origin, 793729, v0 - v1);
+	QSETV3(G->self, fld::origin, 793743, v0 - v1);
 	// cu_T_ExplosiveTouch();
 	qc::cu_T_ExplosiveTouch();
 	// }
@@ -171,12 +171,12 @@ void cu_W_FireRocket ()
 	glm::vec3 cu_loc;
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
 	t0 = E(G->self)->ammo_rockets - 1.0f;
-	QSETF(G->self, fld::ammo_rockets, 793735, t0);
-	QSETF(G->self, fld::currentammo, 793737, t0);
+	QSETF(G->self, fld::ammo_rockets, 793749, t0);
+	QSETF(G->self, fld::currentammo, 793751, t0);
 	// sound (self, cu_CHAN_WEAPON, "weapons/sgun1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56730, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 793745, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 793759, -2.0f);
 	// makevectors (self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// cu_loc = self.origin + v_forward * 8 + '0 0 16';
@@ -184,7 +184,7 @@ void cu_W_FireRocket ()
 	// cu_missile = cu_launch_rocket( cu_loc, v_forward * 1000 );
 	cu_missile = qc::cu_launch_rocket(cu_loc, G->v_forward * 1000.0f);
 	// self.cu_attack_finished = time + 0.8;
-	QSETF(G->self, fld::cu_attack_finished, 793759, G->time + 0.800000012f);
+	QSETF(G->self, fld::cu_attack_finished, 793773, G->time + 0.800000012f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -199,9 +199,9 @@ void cu_GrenadeExplode ()
 	F(OFS_PARM2) = 120.0f;
 	I(OFS_PARM3) = G->world;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(793767, 5, qct::cu_T_RadiusDamage);
+	QCPP_CALL(793781, 5, qct::cu_T_RadiusDamage);
 	// cu_BecomeExplosion ();
-	QCPP_CALL(793768, 0, qct::cu_BecomeExplosion);
+	QCPP_CALL(793782, 0, qct::cu_BecomeExplosion);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -226,7 +226,7 @@ void cu_GrenadeTouch ()
 	if (E(G->other)->takedamage == G->VR_ATT_DAGGER_)
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 793781, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 793795, glm::vec3(0.0f, 0.0f, 0.0f));
 		// cu_T_MissileExplode();
 		qc::cu_T_MissileExplode();
 		// cu_T_ExplosiveTouch();
@@ -237,12 +237,12 @@ void cu_GrenadeTouch ()
 	// cu_GrenadeHandlePhysics();
 	qc::cu_GrenadeHandlePhysics();
 	// sound (self, cu_CHAN_WEAPON, "weapons/bounce.wav", 1, cu_ATTN_NORM); // bounce sound
-	qc::sound(G->self, G->TRUE_, QSTR(54636, "weapons/bounce.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
 	// if (self.velocity == '0 0 0')
 	if (qveq(E(G->self)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// self.avelocity = '0 0 0';
-		QSETV3(G->self, fld::avelocity, 793796, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::avelocity, 793810, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -257,12 +257,12 @@ void cu_W_FireGrenade ()
 	glm::vec3 cu_gvel, v0;
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
 	t1 = E(G->self)->ammo_rockets - 1.0f;
-	QSETF(G->self, fld::ammo_rockets, 793801, t1);
-	QSETF(G->self, fld::currentammo, 793803, t1);
+	QSETF(G->self, fld::ammo_rockets, 793815, t1);
+	QSETF(G->self, fld::currentammo, 793817, t1);
 	// sound (self, cu_CHAN_WEAPON, "weapons/grenade.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56871, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 793811, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 793825, -2.0f);
 	// makevectors (self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// cu_base = 200;
@@ -290,11 +290,11 @@ void cu_W_FireGrenade ()
 	}
 	cu_g = qc::cu_launch_grenade(E(G->self)->origin, cu_gvel);
 	// self.cu_attack_finished = time + 0.6;
-	QSETF(G->self, fld::cu_attack_finished, 793844, G->time + 0.600000024f);
+	QSETF(G->self, fld::cu_attack_finished, 793858, G->time + 0.600000024f);
 	// cu_g.touch = cu_GrenadeTouch;
-	QSETI(cu_g, fld::touch, 793846, G->cu_GrenadeTouch);
+	QSETI(cu_g, fld::touch, 793860, G->cu_GrenadeTouch);
 	// cu_g.cu_th_die = cu_GrenadeExplode;
-	QSETI(cu_g, fld::cu_th_die, 793848, G->cu_GrenadeExplode);
+	QSETI(cu_g, fld::cu_th_die, 793862, G->cu_GrenadeExplode);
 	// }
 	QCPP_LEAVE(); return;
 }

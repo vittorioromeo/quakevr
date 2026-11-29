@@ -33,7 +33,7 @@ namespace qc
 float VR_SelfShot_On (int pl)
 {
 	QCPP_ENTERF(527, 2);
-	float t4 = F(77903); // (read before written on a path: the VM's slot)
+	float t4 = F(77920); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	// return cvar_hget(cvarh_vr_selfshot) && (pl.flags & FL_CLIENT) && VRHandsTracked(pl) && !VR_FlatPlay(pl);
 	t0 = qbi::cvar_hget(G->cvarh_vr_selfshot);
@@ -117,7 +117,7 @@ void VR_SelfShot_Note (int pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float
 	if (t0)
 	{
 		// dprint(sprintf("selfshot: hand %g hit part %g at %v going %v\n", xHand, xPart, xAt, xDir));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53484, "selfshot: hand %g hit part %g at %v going %v\n"), xHand, xPart, xAt, xDir));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53491, "selfshot: hand %g hit part %g at %v going %v\n"), xHand, xPart, xAt, xDir));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -142,7 +142,7 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 			t0 = qbi::cvar_hget(G->cvarh_vr_selfshot);
 			t4 = !(!(float)((int)E(pl)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
 			F(OFS_RETURN) = qc::VR_FlatPlay(pl);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53485, "selfshot: off (option %g, tracked %g, flat %g)\n"), t0, t4, F(OFS_RETURN)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53492, "selfshot: off (option %g, tracked %g, flat %g)\n"), t0, t4, F(OFS_RETURN)));
 		}
 		// return FALSE;
 		return QRET(0.0f);
@@ -155,7 +155,7 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 	if (QI(t0))
 	{
 		// dprint(sprintf("selfshot: hand %g segment %v .. %v: %g\n", xHand, xFrom, xTo, f));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53486, "selfshot: hand %g segment %v .. %v: %g\n"), xHand, xFrom, xTo, f));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53493, "selfshot: hand %g segment %v .. %v: %g\n"), xHand, xFrom, xTo, f));
 	}
 	// if(f < 0)
 	if (f < 0.0f)
@@ -177,7 +177,7 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::vec3 xDir)
 {
 	QCPP_ENTERF(532, 4);
-	float t1 = F(77909); // (read before written on a path: the VM's slot)
+	float t1 = F(77926); // (read before written on a path: the VM's slot)
 	float from, to, t0;
 	glm::vec3 v0;
 	// if(!(self.flags & FL_CLIENT) || portal_crossings() > 0)
@@ -200,7 +200,7 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 	if (QI(t0))
 	{
 		// dprint(sprintf("selfshot: pellet from %g to %g (struck %s)\n", from, to, trace_ent.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53487, "selfshot: pellet from %g to %g (struck %s)\n"), from, to, QF(E(G->trace_ent)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53494, "selfshot: pellet from %g to %g (struck %s)\n"), from, to, QF(E(G->trace_ent)->classname)));
 	}
 	// if(to <= from ||!VR_SelfShot_Segment(self, xHand, xSrc + xDir * max(0, from), trace_endpos))
 	t0 = to <= from;
@@ -244,9 +244,9 @@ void VR_SelfShot_Launched (int xMissile, float xHand)
 	{
 		ternary = 0.0f;
 	}
-	QSETF(xMissile, fld::vr_ss_skip, 85086, ternary);
+	QSETF(xMissile, fld::vr_ss_skip, 85095, ternary);
 	// xMissile.vr_ss_struck = 0;
-	QSETF(xMissile, fld::vr_ss_struck, 85088, 0.0f);
+	QSETF(xMissile, fld::vr_ss_struck, 85097, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }

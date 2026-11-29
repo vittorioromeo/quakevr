@@ -67,9 +67,9 @@ void VR_TestKill_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_test_kill", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53305, "vr_test_kill"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(53312, "vr_test_kill"), QSTR(53525, "0"));
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// entity best = world;
 	best = G->world;
 	// float bestD = 100000;
@@ -121,7 +121,7 @@ void VR_TestKill_Frame ()
 	if (best == G->world)
 	{
 		// dprint("test kill: no live monster\n");
-		QBUILTIN(qb::dprint, QSTR(53832, "test kill: no live monster\n"));
+		QBUILTIN(qb::dprint, QSTR(53839, "test kill: no live monster\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -181,13 +181,13 @@ void VR_TestKill_Frame ()
 		qc::VR_Hit_SetZone(best, part, at);
 	}
 	// dprint(sprintf("test kill: %s at %v struck %g at %v\n", best.classname, best.origin, part, at));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53835, "test kill: %s at %v struck %g at %v\n"), QF(E(best)->classname), E(best)->origin, part, at));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53842, "test kill: %s at %v struck %g at %v\n"), QF(E(best)->classname), E(best)->origin, part, at));
 	// best.health = 1;
-	QSETF(best, fld::health, 95400, 1.0f);
+	QSETF(best, fld::health, 95409, 1.0f);
 	// best.vr_ar_type = 0;
-	QSETF(best, fld::vr_ar_type, 95402, 0.0f);
+	QSETF(best, fld::vr_ar_type, 95411, 0.0f);
 	// best.vr_ar_mask = 0;
-	QSETF(best, fld::vr_ar_mask, 95404, 0.0f);
+	QSETF(best, fld::vr_ar_mask, 95413, 0.0f);
 	// T_Damage(best, pl, pl, 20);
 	qc::T_Damage(best, pl, pl, 20.0f);
 	// VR_Hit_End();
@@ -214,9 +214,9 @@ void VR_TestHurt_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_test_hurt", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53304, "vr_test_hurt"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(53311, "vr_test_hurt"), QSTR(53525, "0"));
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// entity best = world;
 	best = G->world;
 	// float bestD = 100000;
@@ -268,7 +268,7 @@ void VR_TestHurt_Frame ()
 	if (best == G->world)
 	{
 		// dprint("test hurt: no live monster\n");
-		QBUILTIN(qb::dprint, QSTR(53836, "test hurt: no live monster\n"));
+		QBUILTIN(qb::dprint, QSTR(53843, "test hurt: no live monster\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -288,7 +288,7 @@ void VR_TestHurt_Frame ()
 	away.z = 0.0f;
 	// vlen(away)));
 	F(OFS_RETURN) = qbi::vlen(away);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53837, "test hurt: %s %g damage, health %g -> %g, %.1f u away\n"), QF(E(best)->classname), dmg, before, E(best)->health, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53844, "test hurt: %s %g damage, health %g -> %g, %.1f u away\n"), QF(E(best)->classname), dmg, before, E(best)->health, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }

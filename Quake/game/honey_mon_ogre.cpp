@@ -67,39 +67,39 @@ void ogre_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 397849, E(G->self)->cnt - 1.0f);
+		QSETF(G->self, fld::cnt, 397858, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 397857, E(G->self)->angles);
+		QSETV3(n, fld::angles, 397866, E(G->self)->angles);
 		// n.classname = self.classname;
-		QSETI(n, fld::classname, 397860, E(G->self)->classname);
+		QSETI(n, fld::classname, 397869, E(G->self)->classname);
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 397863, E(G->self)->spawnflags);
+		QSETF(n, fld::spawnflags, 397872, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 397866, E(G->self)->target);
+		QSETI(n, fld::target, 397875, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 397869, E(G->self)->killtarget);
+		QSETI(n, fld::killtarget, 397878, E(G->self)->killtarget);
 		// n.wad = self.wad;
-		QSETI(n, fld::wad, 397872, E(G->self)->wad);
+		QSETI(n, fld::wad, 397881, E(G->self)->wad);
 		// n.health = 200;
-		QSETF(n, fld::health, 397874, 200.0f);
+		QSETF(n, fld::health, 397883, 200.0f);
 		// n.th_stand = ogre_stand1;
-		QSETI(n, fld::th_stand, 397876, G->ogre_stand1);
+		QSETI(n, fld::th_stand, 397885, G->ogre_stand1);
 		// n.th_walk = ogre_walk1;
-		QSETI(n, fld::th_walk, 397878, G->ogre_walk1);
+		QSETI(n, fld::th_walk, 397887, G->ogre_walk1);
 		// n.th_run = ogre_run1;
-		QSETI(n, fld::th_run, 397880, G->ogre_run1);
+		QSETI(n, fld::th_run, 397889, G->ogre_run1);
 		// n.th_die = ogre_die;
-		QSETI(n, fld::th_die, 397882, G->ogre_die);
+		QSETI(n, fld::th_die, 397891, G->ogre_die);
 		// n.th_melee = ogre_melee;
-		QSETI(n, fld::th_melee, 397884, G->ogre_melee);
+		QSETI(n, fld::th_melee, 397893, G->ogre_melee);
 		// n.th_missile = ogre_nail1;
-		QSETI(n, fld::th_missile, 397886, G->ogre_nail1);
+		QSETI(n, fld::th_missile, 397895, G->ogre_nail1);
 		// n.th_pain = ogre_pain;
-		QSETI(n, fld::th_pain, 397888, G->ogre_pain);
+		QSETI(n, fld::th_pain, 397897, G->ogre_pain);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -120,9 +120,9 @@ void ogre_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 397905, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::solid, 397914, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 397907, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::movetype, 397916, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, n.wad);
 	QBUILTIN(qb::setmodel, n, QF(E(n)->wad));
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
@@ -143,13 +143,13 @@ void ogre_start ()
 float VR_IsHoneyMarksman (int e)
 {
 	QCPP_ENTERF(8391, 3);
-	int t1 = I(86350); // (read before written on a path: the VM's slot)
+	int t1 = I(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// float(entity e) VR_IsHoneyMarksman = { return e.classname == "monster_ogre_marksman" && e.wad == "progs/mogre.mdl"; };
-	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53658, "monster_ogre_marksman")));
+	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53665, "monster_ogre_marksman")));
 	if (t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->wad, QSTR(62840, "progs/mogre.mdl")));
+		t1 = QI(QCPP_SEQ(E(e)->wad, QSTR(62847, "progs/mogre.mdl")));
 	}
 	return QRET(QF(t0) && QF(t1));
 }
@@ -158,7 +158,7 @@ float VR_IsHoneyMarksman (int e)
 void monster_ogre_marksman ()
 {
 	QCPP_ENTERF(8392, 1);
-	float t1 = F(77484); // (read before written on a path: the VM's slot)
+	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float honeyMap, t0;
 	// float honeyMap = !MG_WorldCampaign() && (cvar_hget(cvarh_vr_honey_context) || VR_GameUtil_InHoneyMap());
 	t0 = !qc::MG_WorldCampaign();
@@ -176,21 +176,21 @@ void monster_ogre_marksman ()
 	t0 = !honeyMap;
 	if (!QI(t0))
 	{
-		t1 = !qc::VR_Has(QSTR(62840, "progs/mogre.mdl"));
+		t1 = !qc::VR_Has(QSTR(62847, "progs/mogre.mdl"));
 	}
-	if ((t0 || t1) || !qc::VR_Has(QSTR(62841, "progs/s_light2.spr")))
+	if ((t0 || t1) || !qc::VR_Has(QSTR(62848, "progs/s_light2.spr")))
 	{
 		// self.wad = "progs/ogre.mdl";
-		QSETI(G->self, fld::wad, 397951, QSTR(55353, "progs/ogre.mdl"));
+		QSETI(G->self, fld::wad, 397960, QSTR(55360, "progs/ogre.mdl"));
 		// monster_ogre_real();
 		qc::monster_ogre_real();
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.wad = "progs/mogre.mdl";
-	QSETI(G->self, fld::wad, 397955, QSTR(62840, "progs/mogre.mdl"));
+	QSETI(G->self, fld::wad, 397964, QSTR(62847, "progs/mogre.mdl"));
 	// precache_model("progs/s_light2.spr");
-	QBUILTIN(qb::precache_model, QSTR(62841, "progs/s_light2.spr"));
+	QBUILTIN(qb::precache_model, QSTR(62848, "progs/s_light2.spr"));
 	// monster_ogre_real();
 	qc::monster_ogre_real();
 	// };
@@ -274,23 +274,23 @@ void ogre_spawncrown ()
 	// tf = spawn();
 	tf = QBUILTINI(qb::spawn);
 	// tf.owner = self;
-	QSETI(tf, fld::owner, 398024, G->self);
+	QSETI(tf, fld::owner, 398033, G->self);
 	// tf.alpha = 0.6;
-	QSETF(tf, fld::alpha, 398026, 0.600000024f);
+	QSETF(tf, fld::alpha, 398035, 0.600000024f);
 	// tf.movetype = MOVETYPE_NOCLIP;
-	QSETF(tf, fld::movetype, 398028, G->FL_CLIENT_);
+	QSETF(tf, fld::movetype, 398037, G->FL_CLIENT_);
 	// setmodel(tf,"progs/s_light2.spr");
-	QBUILTIN(qb::setmodel, tf, QSTR(62841, "progs/s_light2.spr"));
+	QBUILTIN(qb::setmodel, tf, QSTR(62848, "progs/s_light2.spr"));
 	// setorigin(tf, self.origin);
 	QBUILTIN(qb::setorigin, tf, E(G->self)->origin);
 	// tf.oldorigin = self.angles;
-	QSETV3(tf, fld::oldorigin, 398037, E(G->self)->angles);
+	QSETV3(tf, fld::oldorigin, 398046, E(G->self)->angles);
 	// tf.nextthink = time + 0.2;
-	QSETF(tf, fld::nextthink, 398040, G->time + 0.200000003f);
+	QSETF(tf, fld::nextthink, 398049, G->time + 0.200000003f);
 	// tf.think = ogre_crown_update;
-	QSETI(tf, fld::think, 398042, G->ogre_crown_update);
+	QSETI(tf, fld::think, 398051, G->ogre_crown_update);
 	// self.trigger_field = tf;
-	QSETI(G->self, fld::trigger_field, 398044, tf);
+	QSETI(G->self, fld::trigger_field, 398053, tf);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -315,7 +315,7 @@ void ogre_crown_die ()
 	// WriteVec3(MSG_BROADCAST, tf.origin);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(tf)->origin);
 	// self.trigger_field = world;
-	QSETI(G->self, fld::trigger_field, 398060, G->world);
+	QSETI(G->self, fld::trigger_field, 398069, G->world);
 	// remove(tf);
 	QBUILTIN(qb::remove, tf);
 	// }

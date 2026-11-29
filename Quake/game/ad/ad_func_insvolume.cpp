@@ -82,7 +82,7 @@ float ad_func_insvolume_check (int ad_targ)
 	// if (ad_targ.ad_estate & ad_ESTATE_BLOCK) { ad_targ.ad_touching = world; return ad_TRUE; }
 	if ((float)((int)E(ad_targ)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
-		QSETI(ad_targ, fld::ad_touching, 523382, G->world);
+		QSETI(ad_targ, fld::ad_touching, 523391, G->world);
 		return QRET(G->TRUE_);
 	}
 	// if (ad_targ.flags & ad_FL_MONSTER) {
@@ -97,7 +97,7 @@ float ad_func_insvolume_check (int ad_targ)
 		if (QF(t0) && QF(t7))
 		{
 			// ad_targ.ad_touching = world;
-			QSETI(ad_targ, fld::ad_touching, 523397, G->world);
+			QSETI(ad_targ, fld::ad_touching, 523406, G->world);
 			// return ad_TRUE;
 			return QRET(G->TRUE_);
 		}
@@ -108,7 +108,7 @@ float ad_func_insvolume_check (int ad_targ)
 		// self.owner.ad_pos3 = ad_bmodel_origin(ad_targ);
 		t0 = E(G->self)->owner;
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(ad_targ));
-		t7 = QCPP_ADDRESS(t0, fld::ad_pos3, 523406);
+		t7 = QCPP_ADDRESS(t0, fld::ad_pos3, 523415);
 		QCPP_STOREPV3(t7, QV(OFS_RETURN));
 		// ad_targ_mins = self.owner.ad_pos3 - (ad_targ.size*0.5);
 		ad_targ_mins = E(E(G->self)->owner)->ad_pos3 - (E(ad_targ)->size * 0.5f);
@@ -119,7 +119,7 @@ float ad_func_insvolume_check (int ad_targ)
 	}
 	else
 	{
-		t7 = QCPP_ADDRESS(E(G->self)->owner, fld::ad_pos3, 523421);
+		t7 = QCPP_ADDRESS(E(G->self)->owner, fld::ad_pos3, 523430);
 		QCPP_STOREPV3(t7, E(ad_targ)->origin);
 		// ad_targ_mins = self.owner.ad_pos3 + ad_targ.mins;
 		ad_targ_mins = E(E(G->self)->owner)->ad_pos3 + E(ad_targ)->mins;
@@ -141,9 +141,9 @@ float ad_func_insvolume_check (int ad_targ)
 	if (QF(t0) || QF(t7))
 	{
 		// ad_targ.ad_touching = world;
-		QSETI(ad_targ, fld::ad_touching, 523445, G->world);
+		QSETI(ad_targ, fld::ad_touching, 523454, G->world);
 		// self.owner.ad_targetnumber = ad_NEGATIVE;
-		QSETF(E(G->self)->owner, fld::ad_targetnumber, 523448, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+		QSETF(E(G->self)->owner, fld::ad_targetnumber, 523457, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 		// return ad_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -162,9 +162,9 @@ float ad_func_insvolume_check (int ad_targ)
 	if (QF(t0) || QF(t7))
 	{
 		// ad_targ.ad_touching = world;
-		QSETI(ad_targ, fld::ad_touching, 523465, G->world);
+		QSETI(ad_targ, fld::ad_touching, 523474, G->world);
 		// self.owner.ad_targetnumber = ad_NEGATIVE;
-		QSETF(E(G->self)->owner, fld::ad_targetnumber, 523468, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+		QSETF(E(G->self)->owner, fld::ad_targetnumber, 523477, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 		// return ad_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -199,7 +199,7 @@ float ad_func_insvolume_check (int ad_targ)
 		return QRET(0.0f);
 	}
 	// self.owner.ad_targetnumber = ad_TRUE;
-	QSETF(E(G->self)->owner, fld::ad_targetnumber, 523502, G->TRUE_);
+	QSETF(E(G->self)->owner, fld::ad_targetnumber, 523511, G->TRUE_);
 	// return ad_FALSE;
 	return QRET(0.0f);
 }
@@ -211,40 +211,40 @@ void ad_func_insvolume_add (int ad_targ)
 	// if (self.ad_tno1 == world) { self.ad_tno1 = ad_targ; ad_targ.ad_touching = self; }
 	if (E(G->self)->ad_tno1 == G->world)
 	{
-		QSETI(G->self, fld::ad_tno1, 523508, ad_targ);
-		QSETI(ad_targ, fld::ad_touching, 523510, G->self);
+		QSETI(G->self, fld::ad_tno1, 523517, ad_targ);
+		QSETI(ad_targ, fld::ad_touching, 523519, G->self);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.ad_tno2 == world) { self.ad_tno2 = ad_targ; ad_targ.ad_touching = self; }
 	if (E(G->self)->ad_tno2 == G->world)
 	{
-		QSETI(G->self, fld::ad_tno2, 523516, ad_targ);
-		QSETI(ad_targ, fld::ad_touching, 523518, G->self);
+		QSETI(G->self, fld::ad_tno2, 523525, ad_targ);
+		QSETI(ad_targ, fld::ad_touching, 523527, G->self);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.ad_tno3 == world) { self.ad_tno3 = ad_targ; ad_targ.ad_touching = self; }
 	if (E(G->self)->ad_tno3 == G->world)
 	{
-		QSETI(G->self, fld::ad_tno3, 523524, ad_targ);
-		QSETI(ad_targ, fld::ad_touching, 523526, G->self);
+		QSETI(G->self, fld::ad_tno3, 523533, ad_targ);
+		QSETI(ad_targ, fld::ad_touching, 523535, G->self);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.ad_tno4 == world) { self.ad_tno4 = ad_targ; ad_targ.ad_touching = self; }
 	if (E(G->self)->ad_tno4 == G->world)
 	{
-		QSETI(G->self, fld::ad_tno4, 523532, ad_targ);
-		QSETI(ad_targ, fld::ad_touching, 523534, G->self);
+		QSETI(G->self, fld::ad_tno4, 523541, ad_targ);
+		QSETI(ad_targ, fld::ad_touching, 523543, G->self);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.ad_tno5 == world) { self.ad_tno5 = ad_targ; ad_targ.ad_touching = self; }
 	if (E(G->self)->ad_tno5 == G->world)
 	{
-		QSETI(G->self, fld::ad_tno5, 523540, ad_targ);
-		QSETI(ad_targ, fld::ad_touching, 523542, G->self);
+		QSETI(G->self, fld::ad_tno5, 523549, ad_targ);
+		QSETI(ad_targ, fld::ad_touching, 523551, G->self);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -252,9 +252,9 @@ void ad_func_insvolume_add (int ad_targ)
 	if (E(G->self)->ad_pain_finished < G->time)
 	{
 		// self.ad_pain_finished = time + 3;
-		QSETF(G->self, fld::ad_pain_finished, 523549, G->time + 3.0f);
+		QSETF(G->self, fld::ad_pain_finished, 523558, G->time + 3.0f);
 		// dprint("\b[INSVOL]\b More than 5 entities touching!\n");
-		QBUILTIN(qb::dprint, QSTR(68414, "........ More than 5 entities touching!\n"));
+		QBUILTIN(qb::dprint, QSTR(68421, "........ More than 5 entities touching!\n"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -277,7 +277,7 @@ void ad_func_insvolume_touch ()
 		QCPP_LEAVE(); return;
 	}
 	// if (self.ad_message2 != "") {
-	if (QI(QCPP_SNE(E(G->self)->ad_message2, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_message2, QSTR(53425, ""))))
 	{
 		// if (self.ad_message2 != other.targetname) return;
 		if (QI(QCPP_SNE(E(G->self)->ad_message2, E(G->other)->targetname)))
@@ -286,7 +286,7 @@ void ad_func_insvolume_touch ()
 		}
 		// self.lefty = ad_FALSE;
 	}
-	QSETF(G->self, fld::lefty, 523571, 0.0f);
+	QSETF(G->self, fld::lefty, 523580, 0.0f);
 	// if (self.spawnflags & ad_FUNC_INSVOLPLAYER && other.flags & ad_FL_CLIENT)
 	t0 = (float)((int)E(G->self)->spawnflags & (int)G->TRUE_);
 	t1 = QI(t0 != 0.0f);
@@ -297,7 +297,7 @@ void ad_func_insvolume_touch ()
 	if (t0 && QF(t1))
 	{
 		// self.lefty = ad_TRUE;
-		QSETF(G->self, fld::lefty, 523581, G->TRUE_);
+		QSETF(G->self, fld::lefty, 523590, G->TRUE_);
 		// else if (self.spawnflags & ad_FUNC_INSVOLMONSTER && other.flags & ad_FL_MONSTER) {
 	}
 	else
@@ -313,7 +313,7 @@ void ad_func_insvolume_touch ()
 			// if (self.ad_no_deadbody == 0) self.lefty = ad_TRUE;
 			if (E(G->self)->ad_no_deadbody == 0.0f)
 			{
-				QSETF(G->self, fld::lefty, 523595, G->TRUE_);
+				QSETF(G->self, fld::lefty, 523604, G->TRUE_);
 				// else if (self.ad_no_deadbody == 1 && other.health > 0)
 			}
 			else
@@ -326,7 +326,7 @@ void ad_func_insvolume_touch ()
 				if (t0 && QF(t1))
 				{
 					// self.lefty = ad_TRUE;
-					QSETF(G->self, fld::lefty, 523605, G->TRUE_);
+					QSETF(G->self, fld::lefty, 523614, G->TRUE_);
 				}
 				// else if (self.spawnflags & ad_FUNC_INSVOLITEM && other.flags & ad_FL_ITEM)
 			}
@@ -342,7 +342,7 @@ void ad_func_insvolume_touch ()
 			if (t0 && QF(t1))
 			{
 				// self.lefty = ad_TRUE;
-				QSETF(G->self, fld::lefty, 523616, G->TRUE_);
+				QSETF(G->self, fld::lefty, 523625, G->TRUE_);
 				// else if (self.spawnflags & ad_FUNC_INSVOLPUSHABLE && other.ad_classtype == ad_CT_FUNCPUSHABLE)
 			}
 			else
@@ -356,7 +356,7 @@ void ad_func_insvolume_touch ()
 				if (t0 && QF(t1))
 				{
 					// self.lefty = ad_TRUE;
-					QSETF(G->self, fld::lefty, 523627, G->TRUE_);
+					QSETF(G->self, fld::lefty, 523636, G->TRUE_);
 				}
 				// if (self.lefty == ad_FALSE) return;
 			}
@@ -388,13 +388,13 @@ void ad_func_insvolume_on ()
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	QSETF(G->self, fld::spawnflags, 523647, t0);
+	QSETF(G->self, fld::spawnflags, 523656, t0);
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 523649, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 523658, G->TRUE_);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 523651, 0.0f);
+	QSETF(G->self, fld::movetype, 523660, 0.0f);
 	// self.solid = ad_SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 523653, G->TRUE_);
+	QSETF(G->self, fld::solid, 523662, G->TRUE_);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// };
@@ -411,11 +411,11 @@ void ad_func_insvolume_off ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 523664, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 523673, G->VR_ATT_DAGGER_);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 523666, 0.0f);
+	QSETF(G->self, fld::movetype, 523675, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 523668, 0.0f);
+	QSETF(G->self, fld::solid, 523677, 0.0f);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// };
@@ -428,11 +428,11 @@ void ad_func_insvolume_controller_think ()
 	QCPP_ENTERF(11089, 13);
 	int t0, t1;
 	// self.think = ad_func_insvolume_controller_think;
-	QSETI(G->self, fld::think, 523675, G->ad_func_insvolume_controller_think);
+	QSETI(G->self, fld::think, 523684, G->ad_func_insvolume_controller_think);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 523678, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 523687, G->time + 0.100000001f);
 	// self.owner.ad_targetnumber = ad_FALSE;
-	t1 = QCPP_ADDRESS(E(G->self)->owner, fld::ad_targetnumber, 523681);
+	t1 = QCPP_ADDRESS(E(G->self)->owner, fld::ad_targetnumber, 523690);
 	QCPP_STOREP(t1, I(616));
 	// if (self.owner.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(E(G->self)->owner)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -468,42 +468,42 @@ void ad_func_insvolume_controller_think ()
 		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(QF(E(E(G->self)->owner)->ad_tno1)));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			QSETI(E(G->self)->owner, fld::ad_tno1, 523719, G->world);
+			QSETI(E(G->self)->owner, fld::ad_tno1, 523728, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno2) == ad_TRUE) self.owner.ad_tno2 = world;
 		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(QF(E(E(G->self)->owner)->ad_tno2)));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			QSETI(E(G->self)->owner, fld::ad_tno2, 523727, G->world);
+			QSETI(E(G->self)->owner, fld::ad_tno2, 523736, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno3) == ad_TRUE) self.owner.ad_tno3 = world;
 		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(QF(E(E(G->self)->owner)->ad_tno3)));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			QSETI(E(G->self)->owner, fld::ad_tno3, 523735, G->world);
+			QSETI(E(G->self)->owner, fld::ad_tno3, 523744, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno4) == ad_TRUE) self.owner.ad_tno4 = world;
 		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(QF(E(E(G->self)->owner)->ad_tno4)));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			QSETI(E(G->self)->owner, fld::ad_tno4, 523743, G->world);
+			QSETI(E(G->self)->owner, fld::ad_tno4, 523752, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno5) == ad_TRUE) self.owner.ad_tno5 = world;
 		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(QF(E(E(G->self)->owner)->ad_tno5)));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			QSETI(E(G->self)->owner, fld::ad_tno5, 523751, G->world);
+			QSETI(E(G->self)->owner, fld::ad_tno5, 523760, G->world);
 		}
 		// if (self.owner.ad_targetnumber == ad_TRUE) {
 		if (E(E(G->self)->owner)->ad_targetnumber == G->TRUE_)
 		{
 			// if (self.owner.target != "") {
-			if (!QI(QCPP_SNE(E(E(G->self)->owner)->target, QSTR(53418, "")))) goto s523801;
+			if (!QI(QCPP_SNE(E(E(G->self)->owner)->target, QSTR(53425, "")))) goto s523810;
 			// ad_trigger_strs(self.owner.target, self.owner);
 			qc::ad_trigger_strs(QI(QF(E(E(G->self)->owner)->target)), QI(QF(E(G->self)->owner)));
 			// if (self.owner.wait < 0) self.owner.target = "";
-			if (!(E(E(G->self)->owner)->wait < 0.0f)) goto s523801;
-			QSETI(E(G->self)->owner, fld::target, 523770, QSTR(53418, ""));
+			if (!(E(E(G->self)->owner)->wait < 0.0f)) goto s523810;
+			QSETI(E(G->self)->owner, fld::target, 523779, QSTR(53425, ""));
 			// };
 			QCPP_LEAVE(); return;
 		}
@@ -511,24 +511,24 @@ void ad_func_insvolume_controller_think ()
 		if (E(E(G->self)->owner)->ad_targetnumber == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			// if (self.owner.message != "") {
-			if (!QI(QCPP_SNE(E(E(G->self)->owner)->message, QSTR(53418, "")))) goto s523801;
+			if (!QI(QCPP_SNE(E(E(G->self)->owner)->message, QSTR(53425, "")))) goto s523810;
 			// ad_trigger_strs(self.owner.message, self.owner);
 			qc::ad_trigger_strs(QI(QF(E(E(G->self)->owner)->message)), QI(QF(E(G->self)->owner)));
 			// if (self.owner.wait < 0) self.owner.message = "";
-			if (!(E(E(G->self)->owner)->wait < 0.0f)) goto s523801;
-			QSETI(E(G->self)->owner, fld::message, 523790, QSTR(53418, ""));
+			if (!(E(E(G->self)->owner)->wait < 0.0f)) goto s523810;
+			QSETI(E(G->self)->owner, fld::message, 523799, QSTR(53425, ""));
 			// };
 			QCPP_LEAVE(); return;
 		}
 		// if (self.owner.ad_target2 != "") {
-		if (QI(QCPP_SNE(E(E(G->self)->owner)->ad_target2, QSTR(53418, ""))))
+		if (QI(QCPP_SNE(E(E(G->self)->owner)->ad_target2, QSTR(53425, ""))))
 		{
 			// ad_trigger_strs(self.owner.ad_target2, self.owner);
 			qc::ad_trigger_strs(QI(QF(E(E(G->self)->owner)->ad_target2)), QI(QF(E(G->self)->owner)));
 		}
 		// };
 	}
-s523801:
+s523810:
 	QCPP_LEAVE(); return;
 }
 
@@ -541,28 +541,28 @@ void ad_func_insvolume_controller_setup ()
 	if (!E(G->self)->ad_attachment)
 	{
 		QBUILTIN(qb::spawn);
-		QSETI(G->self, fld::ad_attachment, 523805, I(OFS_RETURN));
+		QSETI(G->self, fld::ad_attachment, 523814, I(OFS_RETURN));
 	}
 	// self.ad_attachment.owner = self;
-	QSETI(E(G->self)->ad_attachment, fld::owner, 523808, G->self);
+	QSETI(E(G->self)->ad_attachment, fld::owner, 523817, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_CONTROL;
-	QSETF(E(G->self)->ad_attachment, fld::ad_classtype, 523811, G->MIN_CHARMER_DISTANCE_);
+	QSETF(E(G->self)->ad_attachment, fld::ad_classtype, 523820, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	QSETF(E(G->self)->ad_attachment, fld::movetype, 523814, 0.0f);
+	QSETF(E(G->self)->ad_attachment, fld::movetype, 523823, 0.0f);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	QSETF(E(G->self)->ad_attachment, fld::solid, 523817, 0.0f);
+	QSETF(E(G->self)->ad_attachment, fld::solid, 523826, 0.0f);
 	// self.oldorigin = ad_bmodel_origin(self);
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-	QSETV3(G->self, fld::oldorigin, 523821, QV(OFS_RETURN));
+	QSETV3(G->self, fld::oldorigin, 523830, QV(OFS_RETURN));
 	// setorigin(self.ad_attachment, self.oldorigin + '0 0 32');
 	QBUILTIN(qb::setorigin, QF(E(G->self)->ad_attachment), E(G->self)->oldorigin + glm::vec3(0.0f, 0.0f, 32.0f));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, QF(E(G->self)->ad_attachment), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_attachment.think = ad_func_insvolume_controller_think;
-	QSETI(E(G->self)->ad_attachment, fld::think, 523833, G->ad_func_insvolume_controller_think);
+	QSETI(E(G->self)->ad_attachment, fld::think, 523842, G->ad_func_insvolume_controller_think);
 	// self.ad_attachment.nextthink = time + 0.1 + self.delay;
 	t1 = QI((G->time + 0.100000001f) + E(G->self)->delay);
-	QSETF(E(G->self)->ad_attachment, fld::nextthink, 523839, QF(t1));
+	QSETF(E(G->self)->ad_attachment, fld::nextthink, 523848, QF(t1));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -579,41 +579,41 @@ void ad_func_insidevolume ()
 		QCPP_LEAVE(); return;
 	}
 	// self.angles = '0 0 0'; self.movedir = '0 0 0';
-	QSETV3(G->self, fld::angles, 523846, glm::vec3(0.0f, 0.0f, 0.0f));
-	QSETV3(G->self, fld::movedir, 523848, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 523855, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::movedir, 523857, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.ad_classtype = ad_CT_FUNCINSVOLUME;
-	QSETF(G->self, fld::ad_classtype, 523850, G->ad_CT_FUNCINSVOLUME);
+	QSETF(G->self, fld::ad_classtype, 523859, G->ad_CT_FUNCINSVOLUME);
 	// self.ad_nodebuginfo = ad_TRUE;
-	QSETF(G->self, fld::ad_nodebuginfo, 523852, G->TRUE_);
+	QSETF(G->self, fld::ad_nodebuginfo, 523861, G->TRUE_);
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger();
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// self.pos1 = self.size * 0.5;
-	QSETV3(G->self, fld::pos1, 523861, E(G->self)->size * 0.5f);
+	QSETV3(G->self, fld::pos1, 523870, E(G->self)->size * 0.5f);
 	// self.pos2 = ad_bmodel_origin(self);
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-	QSETV3(G->self, fld::pos2, 523865, QV(OFS_RETURN));
+	QSETV3(G->self, fld::pos2, 523874, QV(OFS_RETURN));
 	// self.dest1 = self.pos2 - self.pos1;
-	QSETV3(G->self, fld::dest1, 523870, E(G->self)->pos2 - E(G->self)->pos1);
+	QSETV3(G->self, fld::dest1, 523879, E(G->self)->pos2 - E(G->self)->pos1);
 	// self.dest2 = self.pos2 + self.pos1;
-	QSETV3(G->self, fld::dest2, 523875, E(G->self)->pos2 + E(G->self)->pos1);
+	QSETV3(G->self, fld::dest2, 523884, E(G->self)->pos2 + E(G->self)->pos1);
 	// self.health = self.max_health = 0;
-	QSETF(G->self, fld::max_health, 523877, 0.0f);
-	QSETF(G->self, fld::health, 523879, 0.0f);
+	QSETF(G->self, fld::max_health, 523886, 0.0f);
+	QSETF(G->self, fld::health, 523888, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 523881, 0.0f);
+	QSETF(G->self, fld::takedamage, 523890, 0.0f);
 	// if (self.delay < 0) self.delay = 0;
 	if (E(G->self)->delay < 0.0f)
 	{
-		QSETF(G->self, fld::delay, 523886, 0.0f);
+		QSETF(G->self, fld::delay, 523895, 0.0f);
 	}
 	// self.ad_tno1 = self.ad_tno2 = self.ad_tno3 = self.ad_tno4 = self.ad_tno5 = world;
-	QSETI(G->self, fld::ad_tno5, 523888, G->world);
-	QSETI(G->self, fld::ad_tno4, 523890, G->world);
-	QSETI(G->self, fld::ad_tno3, 523892, G->world);
-	QSETI(G->self, fld::ad_tno2, 523894, G->world);
-	QSETI(G->self, fld::ad_tno1, 523896, G->world);
+	QSETI(G->self, fld::ad_tno5, 523897, G->world);
+	QSETI(G->self, fld::ad_tno4, 523899, G->world);
+	QSETI(G->self, fld::ad_tno3, 523901, G->world);
+	QSETI(G->self, fld::ad_tno2, 523903, G->world);
+	QSETI(G->self, fld::ad_tno1, 523905, G->world);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -627,16 +627,16 @@ void ad_func_insidevolume ()
 		QCPP_LEAVE(); return;
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 523909, G->ad_entity_state_use);
+		QSETI(G->self, fld::use, 523918, G->ad_entity_state_use);
 	}
 	// self.ad_estate_on = ad_func_insvolume_on;
-	QSETI(G->self, fld::ad_estate_on, 523911, G->ad_func_insvolume_on);
+	QSETI(G->self, fld::ad_estate_on, 523920, G->ad_func_insvolume_on);
 	// self.ad_estate_off = ad_func_insvolume_off;
-	QSETI(G->self, fld::ad_estate_off, 523913, G->ad_func_insvolume_off);
+	QSETI(G->self, fld::ad_estate_off, 523922, G->ad_func_insvolume_off);
 	// self.touch = ad_func_insvolume_touch;
-	QSETI(G->self, fld::touch, 523915, G->ad_func_insvolume_touch);
+	QSETI(G->self, fld::touch, 523924, G->ad_func_insvolume_touch);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -648,9 +648,9 @@ void ad_func_insidevolume ()
 		QCALLD(E(G->self)->ad_estate_on);
 		// self.think = ad_func_insvolume_controller_setup;
 	}
-	QSETI(G->self, fld::think, 523926, G->ad_func_insvolume_controller_setup);
+	QSETI(G->self, fld::think, 523935, G->ad_func_insvolume_controller_setup);
 	// self.nextthink = time + 0.2;
-	QSETF(G->self, fld::nextthink, 523929, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 523938, G->time + 0.200000003f);
 	// };
 	QCPP_LEAVE(); return;
 }

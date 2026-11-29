@@ -54,7 +54,7 @@ void mummy_stand1 ()
 	QCPP_ENTERF(7724, 2);
 	// void() mummy_stand1    =[  $stand1,        mummy_stand2   ] {ai_stand();};
 	QCPP_STATE(0.0f, G->mummy_stand2);
-	QCPP_CALL(386000, 0, qct::ai_stand);
+	QCPP_CALL(386009, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -64,7 +64,7 @@ void mummy_stand2 ()
 	QCPP_ENTERF(7725, 2);
 	// void() mummy_stand2    =[  $stand2,        mummy_stand3   ] {ai_stand();};
 	QCPP_STATE(1.0f, G->mummy_stand3);
-	QCPP_CALL(386003, 0, qct::ai_stand);
+	QCPP_CALL(386012, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -74,7 +74,7 @@ void mummy_stand3 ()
 	QCPP_ENTERF(7726, 2);
 	// void() mummy_stand3    =[  $stand3,        mummy_stand4   ] {ai_stand();};
 	QCPP_STATE(2.0f, G->mummy_stand4);
-	QCPP_CALL(386006, 0, qct::ai_stand);
+	QCPP_CALL(386015, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -84,7 +84,7 @@ void mummy_stand4 ()
 	QCPP_ENTERF(7727, 2);
 	// void() mummy_stand4    =[  $stand4,        mummy_stand5   ] {ai_stand();};
 	QCPP_STATE(3.0f, G->mummy_stand5);
-	QCPP_CALL(386009, 0, qct::ai_stand);
+	QCPP_CALL(386018, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -94,7 +94,7 @@ void mummy_stand5 ()
 	QCPP_ENTERF(7728, 2);
 	// void() mummy_stand5    =[  $stand5,        mummy_stand6   ] {ai_stand();};
 	QCPP_STATE(4.0f, G->mummy_stand6);
-	QCPP_CALL(386012, 0, qct::ai_stand);
+	QCPP_CALL(386021, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -104,7 +104,7 @@ void mummy_stand6 ()
 	QCPP_ENTERF(7729, 2);
 	// void() mummy_stand6    =[  $stand6,        mummy_stand7   ] {ai_stand();};
 	QCPP_STATE(5.0f, G->mummy_stand7);
-	QCPP_CALL(386015, 0, qct::ai_stand);
+	QCPP_CALL(386024, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -114,7 +114,7 @@ void mummy_stand7 ()
 	QCPP_ENTERF(7730, 2);
 	// void() mummy_stand7    =[  $stand7,        mummy_stand8   ] {ai_stand();};
 	QCPP_STATE(6.0f, G->mummy_stand8);
-	QCPP_CALL(386018, 0, qct::ai_stand);
+	QCPP_CALL(386027, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -124,7 +124,7 @@ void mummy_stand8 ()
 	QCPP_ENTERF(7731, 2);
 	// void() mummy_stand8    =[  $stand8,        mummy_stand9   ] {ai_stand();};
 	QCPP_STATE(7.0f, G->mummy_stand9);
-	QCPP_CALL(386021, 0, qct::ai_stand);
+	QCPP_CALL(386030, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -134,7 +134,7 @@ void mummy_stand9 ()
 	QCPP_ENTERF(7732, 2);
 	// void() mummy_stand9    =[  $stand9,        mummy_stand10  ] {ai_stand();};
 	QCPP_STATE(8.0f, G->mummy_stand10);
-	QCPP_CALL(386024, 0, qct::ai_stand);
+	QCPP_CALL(386033, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -144,7 +144,7 @@ void mummy_stand10 ()
 	QCPP_ENTERF(7733, 2);
 	// void() mummy_stand10   =[  $stand10,       mummy_stand11  ] {ai_stand();};
 	QCPP_STATE(9.0f, G->mummy_stand11);
-	QCPP_CALL(386027, 0, qct::ai_stand);
+	QCPP_CALL(386036, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -154,7 +154,7 @@ void mummy_stand11 ()
 	QCPP_ENTERF(7734, 2);
 	// void() mummy_stand11   =[  $stand11,       mummy_stand12  ] {ai_stand();};
 	QCPP_STATE(10.0f, G->mummy_stand12);
-	QCPP_CALL(386030, 0, qct::ai_stand);
+	QCPP_CALL(386039, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -164,7 +164,7 @@ void mummy_stand12 ()
 	QCPP_ENTERF(7735, 2);
 	// void() mummy_stand12   =[  $stand12,       mummy_stand13  ] {ai_stand();};
 	QCPP_STATE(11.0f, G->mummy_stand13);
-	QCPP_CALL(386033, 0, qct::ai_stand);
+	QCPP_CALL(386042, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -174,7 +174,7 @@ void mummy_stand13 ()
 	QCPP_ENTERF(7736, 2);
 	// void() mummy_stand13   =[  $stand13,       mummy_stand14  ] {ai_stand();};
 	QCPP_STATE(12.0f, G->mummy_stand14);
-	QCPP_CALL(386036, 0, qct::ai_stand);
+	QCPP_CALL(386045, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -184,7 +184,7 @@ void mummy_stand14 ()
 	QCPP_ENTERF(7737, 2);
 	// void() mummy_stand14   =[  $stand14,       mummy_stand15  ] {ai_stand();};
 	QCPP_STATE(13.0f, G->mummy_stand15);
-	QCPP_CALL(386039, 0, qct::ai_stand);
+	QCPP_CALL(386048, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -194,7 +194,7 @@ void mummy_stand15 ()
 	QCPP_ENTERF(7738, 2);
 	// void() mummy_stand15   =[  $stand15,       mummy_stand1   ] {ai_stand();};
 	QCPP_STATE(14.0f, G->mummy_stand1);
-	QCPP_CALL(386042, 0, qct::ai_stand);
+	QCPP_CALL(386051, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -205,7 +205,7 @@ void mummy_walk1 ()
 	// void() mummy_walk1     =[  $walk1,     mummy_walk2    ] {ai_walk(0);};
 	QCPP_STATE(15.0f, G->mummy_walk2);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386046, 1, qct::ai_walk);
+	QCPP_CALL(386055, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -216,7 +216,7 @@ void mummy_walk2 ()
 	// void() mummy_walk2     =[  $walk2,     mummy_walk3    ] {ai_walk(3);};
 	QCPP_STATE(16.0f, G->mummy_walk3);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(386050, 1, qct::ai_walk);
+	QCPP_CALL(386059, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -227,7 +227,7 @@ void mummy_walk3 ()
 	// void() mummy_walk3     =[  $walk3,     mummy_walk4    ] {ai_walk(5);};
 	QCPP_STATE(17.0f, G->mummy_walk4);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(386054, 1, qct::ai_walk);
+	QCPP_CALL(386063, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -238,7 +238,7 @@ void mummy_walk4 ()
 	// void() mummy_walk4     =[  $walk4,     mummy_walk5    ] {ai_walk(4);};
 	QCPP_STATE(18.0f, G->mummy_walk5);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(386058, 1, qct::ai_walk);
+	QCPP_CALL(386067, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -249,7 +249,7 @@ void mummy_walk5 ()
 	// void() mummy_walk5     =[  $walk5,     mummy_walk6    ] {ai_walk(2);};
 	QCPP_STATE(19.0f, G->mummy_walk6);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(386062, 1, qct::ai_walk);
+	QCPP_CALL(386071, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -260,7 +260,7 @@ void mummy_walk6 ()
 	// void() mummy_walk6     =[  $walk6,     mummy_walk7    ] {ai_walk(0);};
 	QCPP_STATE(20.0f, G->mummy_walk7);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386066, 1, qct::ai_walk);
+	QCPP_CALL(386075, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -271,7 +271,7 @@ void mummy_walk7 ()
 	// void() mummy_walk7     =[  $walk7,     mummy_walk8    ] {ai_walk(0);};
 	QCPP_STATE(21.0f, G->mummy_walk8);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386070, 1, qct::ai_walk);
+	QCPP_CALL(386079, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -282,7 +282,7 @@ void mummy_walk8 ()
 	// void() mummy_walk8     =[  $walk8,     mummy_walk9    ] {ai_walk(0);};
 	QCPP_STATE(22.0f, G->mummy_walk9);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386074, 1, qct::ai_walk);
+	QCPP_CALL(386083, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -293,7 +293,7 @@ void mummy_walk9 ()
 	// void() mummy_walk9     =[  $walk9,     mummy_walk10   ] {ai_walk(0);};
 	QCPP_STATE(23.0f, G->mummy_walk10);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386078, 1, qct::ai_walk);
+	QCPP_CALL(386087, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -304,7 +304,7 @@ void mummy_walk10 ()
 	// void() mummy_walk10    =[  $walk10,    mummy_walk11   ] {ai_walk(0);};
 	QCPP_STATE(24.0f, G->mummy_walk11);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386082, 1, qct::ai_walk);
+	QCPP_CALL(386091, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -315,7 +315,7 @@ void mummy_walk11 ()
 	// void() mummy_walk11    =[  $walk11,    mummy_walk12   ] {ai_walk(3);};
 	QCPP_STATE(25.0f, G->mummy_walk12);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(386086, 1, qct::ai_walk);
+	QCPP_CALL(386095, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -326,7 +326,7 @@ void mummy_walk12 ()
 	// void() mummy_walk12    =[  $walk12,    mummy_walk13   ] {ai_walk(4);};
 	QCPP_STATE(26.0f, G->mummy_walk13);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(386090, 1, qct::ai_walk);
+	QCPP_CALL(386099, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -337,7 +337,7 @@ void mummy_walk13 ()
 	// void() mummy_walk13    =[  $walk13,    mummy_walk14   ] {ai_walk(2);};
 	QCPP_STATE(27.0f, G->mummy_walk14);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(386094, 1, qct::ai_walk);
+	QCPP_CALL(386103, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -348,7 +348,7 @@ void mummy_walk14 ()
 	// void() mummy_walk14    =[  $walk14,    mummy_walk15   ] {ai_walk(0);};
 	QCPP_STATE(28.0f, G->mummy_walk15);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386098, 1, qct::ai_walk);
+	QCPP_CALL(386107, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -359,7 +359,7 @@ void mummy_walk15 ()
 	// void() mummy_walk15    =[  $walk15,    mummy_walk16   ] {ai_walk(0);};
 	QCPP_STATE(29.0f, G->mummy_walk16);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386102, 1, qct::ai_walk);
+	QCPP_CALL(386111, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -370,7 +370,7 @@ void mummy_walk16 ()
 	// void() mummy_walk16    =[  $walk16,    mummy_walk17   ] {ai_walk(0);};
 	QCPP_STATE(30.0f, G->mummy_walk17);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386106, 1, qct::ai_walk);
+	QCPP_CALL(386115, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -381,7 +381,7 @@ void mummy_walk17 ()
 	// void() mummy_walk17    =[  $walk17,    mummy_walk18   ] {ai_walk(0);};
 	QCPP_STATE(31.0f, G->mummy_walk18);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386110, 1, qct::ai_walk);
+	QCPP_CALL(386119, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -392,7 +392,7 @@ void mummy_walk18 ()
 	// void() mummy_walk18    =[  $walk18,    mummy_walk19   ] {ai_walk(0);};
 	QCPP_STATE(32.0f, G->mummy_walk19);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386114, 1, qct::ai_walk);
+	QCPP_CALL(386123, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -410,7 +410,7 @@ void mummy_walk19 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -423,7 +423,7 @@ void mummy_run1 ()
 	// void() mummy_run1      =[  $run1,      mummy_run2 ] {ai_run(2);self.inpain = 0;};
 	QCPP_STATE(34.0f, G->mummy_run2);
 	qc::ai_run(2.0f);
-	QSETF(G->self, fld::inpain, 386132, 0.0f);
+	QSETF(G->self, fld::inpain, 386141, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -434,7 +434,7 @@ void mummy_run2 ()
 	// void() mummy_run2      =[  $run2,      mummy_run3 ] {ai_run(2);};
 	QCPP_STATE(35.0f, G->mummy_run3);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(386137, 1, qct::ai_run);
+	QCPP_CALL(386146, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -445,7 +445,7 @@ void mummy_run3 ()
 	// void() mummy_run3      =[  $run3,      mummy_run4 ] {ai_run(0);};
 	QCPP_STATE(36.0f, G->mummy_run4);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386141, 1, qct::ai_run);
+	QCPP_CALL(386150, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -456,7 +456,7 @@ void mummy_run4 ()
 	// void() mummy_run4      =[  $run4,      mummy_run5 ] {ai_run(2);};
 	QCPP_STATE(37.0f, G->mummy_run5);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(386145, 1, qct::ai_run);
+	QCPP_CALL(386154, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -467,7 +467,7 @@ void mummy_run5 ()
 	// void() mummy_run5      =[  $run5,      mummy_run6 ] {ai_run(4);};
 	QCPP_STATE(38.0f, G->mummy_run6);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(386149, 1, qct::ai_run);
+	QCPP_CALL(386158, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -478,7 +478,7 @@ void mummy_run6 ()
 	// void() mummy_run6      =[  $run6,      mummy_run7 ] {ai_run(6);};
 	QCPP_STATE(39.0f, G->mummy_run7);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(386153, 1, qct::ai_run);
+	QCPP_CALL(386162, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -489,7 +489,7 @@ void mummy_run7 ()
 	// void() mummy_run7      =[  $run7,      mummy_run8 ] {ai_run(8);};
 	QCPP_STATE(40.0f, G->mummy_run8);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(386157, 1, qct::ai_run);
+	QCPP_CALL(386166, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -500,7 +500,7 @@ void mummy_run8 ()
 	// void() mummy_run8      =[  $run8,      mummy_run9 ] {ai_run(8);};
 	QCPP_STATE(41.0f, G->mummy_run9);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(386161, 1, qct::ai_run);
+	QCPP_CALL(386170, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -511,7 +511,7 @@ void mummy_run9 ()
 	// void() mummy_run9      =[  $run9,      mummy_run10    ] {ai_run(4);};
 	QCPP_STATE(42.0f, G->mummy_run10);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(386165, 1, qct::ai_run);
+	QCPP_CALL(386174, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -522,7 +522,7 @@ void mummy_run10 ()
 	// void() mummy_run10     =[  $run10,     mummy_run11    ] {ai_run(0);};
 	QCPP_STATE(43.0f, G->mummy_run11);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386169, 1, qct::ai_run);
+	QCPP_CALL(386178, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -533,7 +533,7 @@ void mummy_run11 ()
 	// void() mummy_run11     =[  $run11,     mummy_run12    ] {ai_run(0);};
 	QCPP_STATE(44.0f, G->mummy_run12);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386173, 1, qct::ai_run);
+	QCPP_CALL(386182, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -544,7 +544,7 @@ void mummy_run12 ()
 	// void() mummy_run12     =[  $run12,     mummy_run13    ] {ai_run(0);};
 	QCPP_STATE(45.0f, G->mummy_run13);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(386177, 1, qct::ai_run);
+	QCPP_CALL(386186, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -555,7 +555,7 @@ void mummy_run13 ()
 	// void() mummy_run13     =[  $run13,     mummy_run14    ] {ai_run(4);};
 	QCPP_STATE(46.0f, G->mummy_run14);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(386181, 1, qct::ai_run);
+	QCPP_CALL(386190, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -566,7 +566,7 @@ void mummy_run14 ()
 	// void() mummy_run14     =[  $run14,     mummy_run15    ] {ai_run(8);};
 	QCPP_STATE(47.0f, G->mummy_run15);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(386185, 1, qct::ai_run);
+	QCPP_CALL(386194, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -577,7 +577,7 @@ void mummy_run15 ()
 	// void() mummy_run15     =[  $run15,     mummy_run16    ] {ai_run(12);};
 	QCPP_STATE(48.0f, G->mummy_run16);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(386189, 1, qct::ai_run);
+	QCPP_CALL(386198, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -588,7 +588,7 @@ void mummy_run16 ()
 	// void() mummy_run16     =[  $run16,     mummy_run17    ] {ai_run(14);};
 	QCPP_STATE(49.0f, G->mummy_run17);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(386193, 1, qct::ai_run);
+	QCPP_CALL(386202, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -599,7 +599,7 @@ void mummy_run17 ()
 	// void() mummy_run17     =[  $run17,     mummy_run18    ] {ai_run(6);};
 	QCPP_STATE(50.0f, G->mummy_run18);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(386197, 1, qct::ai_run);
+	QCPP_CALL(386206, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -617,14 +617,14 @@ void mummy_run18 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// if(random() > 0.8)
 	t0 = qbi::random() > 0.800000012f;
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55610, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55617, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -653,7 +653,7 @@ void mummyGrenadeTouch ()
 		// T_Damage(other, self, self.owner, mummyDamage);
 		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), mummyDamage);
 		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(55616, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
 		// VR_Proj_End();
 		qc::VR_Proj_End();
 		// remove(self);
@@ -662,13 +662,13 @@ void mummyGrenadeTouch ()
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, CHAN_WEAPON, "zombie/z_miss.wav", 1, ATTN_NORM);   // bounce sound
-	qc::sound(G->self, G->TRUE_, QSTR(55190, "zombie/z_miss.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(55197, "zombie/z_miss.wav"), 1.0f, G->TRUE_);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 386255, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 386264, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.avelocity = '0 0 0';
-	QSETV3(G->self, fld::avelocity, 386257, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::avelocity, 386266, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Remove;
-	QSETI(G->self, fld::touch, 386259, G->SUB_Remove);
+	QSETI(G->self, fld::touch, 386268, G->SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -680,17 +680,17 @@ void mummyFireGrenade (glm::vec3 st)
 	int missile, t0;
 	glm::vec3 org, v0;
 	// sound(self, CHAN_WEAPON, "zombie/z_shot1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55611, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
-	QSETI(missile, fld::owner, 386270, G->self);
+	QSETI(missile, fld::owner, 386279, G->self);
 	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag(missile);
 	// missile.movetype = MOVETYPE_BOUNCE;
-	QSETF(missile, fld::movetype, 386274, G->MOVETYPE_BOUNCE_);
+	QSETF(missile, fld::movetype, 386283, G->MOVETYPE_BOUNCE_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 386276, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 386285, G->VR_ATT_DAGGER_);
 	// org = self.origin + st_x * v_forward + st_y * v_right + (st_z - 24) * v_up;
 	v0 = E(G->self)->origin + (st.x * G->v_forward);
 	v0 = v0 + (st.y * G->v_right);
@@ -706,24 +706,24 @@ void mummyFireGrenade (glm::vec3 st)
 	}
 	// missile.velocity = normalize(VR_AI_Origin(self.enemy) - org);
 	QSETV(OFS_RETURN, qbi::normalize(qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))) - org));
-	QSETV3(missile, fld::velocity, 386299, QV(OFS_RETURN));
+	QSETV3(missile, fld::velocity, 386308, QV(OFS_RETURN));
 	// missile.velocity = missile.velocity * 600;
-	QSETV3(missile, fld::velocity, 386303, E(missile)->velocity * 600.0f);
+	QSETV3(missile, fld::velocity, 386312, E(missile)->velocity * 600.0f);
 	// missile.velocity_z = 200;
-	QSETF(missile, fld::velocity_z, 386305, 200.0f);
+	QSETF(missile, fld::velocity_z, 386314, 200.0f);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
-	QSETV3(missile, fld::velocity, 386310, QV(OFS_RETURN));
+	QSETV3(missile, fld::velocity, 386319, QV(OFS_RETURN));
 	// missile.avelocity = '3000 1000 2000';
-	QSETV3(missile, fld::avelocity, 386312, glm::vec3(3000.0f, 1000.0f, 2000.0f));
+	QSETV3(missile, fld::avelocity, 386321, glm::vec3(3000.0f, 1000.0f, 2000.0f));
 	// missile.touch = mummyGrenadeTouch;
-	QSETI(missile, fld::touch, 386314, G->mummyGrenadeTouch);
+	QSETI(missile, fld::touch, 386323, G->mummyGrenadeTouch);
 	// missile.nextthink = time + 2.5;
-	QSETF(missile, fld::nextthink, 386317, G->time + 2.5f);
+	QSETF(missile, fld::nextthink, 386326, G->time + 2.5f);
 	// missile.think = SUB_Remove;
-	QSETI(missile, fld::think, 386319, G->SUB_Remove);
+	QSETI(missile, fld::think, 386328, G->SUB_Remove);
 	// setmodel(missile, "progs/zom_gib.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(55609, "progs/zom_gib.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(55616, "progs/zom_gib.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, org);
@@ -738,7 +738,7 @@ void mummy_atta1 ()
 	QCPP_ENTERF(7778, 2);
 	// void() mummy_atta1     =[  $atta1,     mummy_atta2    ] {ai_face();};
 	QCPP_STATE(52.0f, G->mummy_atta2);
-	QCPP_CALL(386333, 0, qct::ai_face);
+	QCPP_CALL(386342, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -748,7 +748,7 @@ void mummy_atta2 ()
 	QCPP_ENTERF(7779, 2);
 	// void() mummy_atta2     =[  $atta2,     mummy_atta3    ] {ai_face();};
 	QCPP_STATE(53.0f, G->mummy_atta3);
-	QCPP_CALL(386336, 0, qct::ai_face);
+	QCPP_CALL(386345, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -758,7 +758,7 @@ void mummy_atta3 ()
 	QCPP_ENTERF(7780, 2);
 	// void() mummy_atta3     =[  $atta3,     mummy_atta4    ] {ai_face();};
 	QCPP_STATE(54.0f, G->mummy_atta4);
-	QCPP_CALL(386339, 0, qct::ai_face);
+	QCPP_CALL(386348, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -768,7 +768,7 @@ void mummy_atta4 ()
 	QCPP_ENTERF(7781, 2);
 	// void() mummy_atta4     =[  $atta4,     mummy_atta5    ] {ai_face();};
 	QCPP_STATE(55.0f, G->mummy_atta5);
-	QCPP_CALL(386342, 0, qct::ai_face);
+	QCPP_CALL(386351, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -778,7 +778,7 @@ void mummy_atta5 ()
 	QCPP_ENTERF(7782, 2);
 	// void() mummy_atta5     =[  $atta5,     mummy_atta6    ] {ai_face();};
 	QCPP_STATE(56.0f, G->mummy_atta6);
-	QCPP_CALL(386345, 0, qct::ai_face);
+	QCPP_CALL(386354, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -788,7 +788,7 @@ void mummy_atta6 ()
 	QCPP_ENTERF(7783, 2);
 	// void() mummy_atta6     =[  $atta6,     mummy_atta7    ] {ai_face();};
 	QCPP_STATE(57.0f, G->mummy_atta7);
-	QCPP_CALL(386348, 0, qct::ai_face);
+	QCPP_CALL(386357, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -798,7 +798,7 @@ void mummy_atta7 ()
 	QCPP_ENTERF(7784, 2);
 	// void() mummy_atta7     =[  $atta7,     mummy_atta8    ] {ai_face();};
 	QCPP_STATE(58.0f, G->mummy_atta8);
-	QCPP_CALL(386351, 0, qct::ai_face);
+	QCPP_CALL(386360, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -808,7 +808,7 @@ void mummy_atta8 ()
 	QCPP_ENTERF(7785, 2);
 	// void() mummy_atta8     =[  $atta8,     mummy_atta9    ] {ai_face();};
 	QCPP_STATE(59.0f, G->mummy_atta9);
-	QCPP_CALL(386354, 0, qct::ai_face);
+	QCPP_CALL(386363, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -818,7 +818,7 @@ void mummy_atta9 ()
 	QCPP_ENTERF(7786, 2);
 	// void() mummy_atta9     =[  $atta9,     mummy_atta10   ] {ai_face();};
 	QCPP_STATE(60.0f, G->mummy_atta10);
-	QCPP_CALL(386357, 0, qct::ai_face);
+	QCPP_CALL(386366, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -828,7 +828,7 @@ void mummy_atta10 ()
 	QCPP_ENTERF(7787, 2);
 	// void() mummy_atta10    =[  $atta10,    mummy_atta11   ] {ai_face();};
 	QCPP_STATE(61.0f, G->mummy_atta11);
-	QCPP_CALL(386360, 0, qct::ai_face);
+	QCPP_CALL(386369, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -838,7 +838,7 @@ void mummy_atta11 ()
 	QCPP_ENTERF(7788, 2);
 	// void() mummy_atta11    =[  $atta11,    mummy_atta12   ] {ai_face();};
 	QCPP_STATE(62.0f, G->mummy_atta12);
-	QCPP_CALL(386363, 0, qct::ai_face);
+	QCPP_CALL(386372, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -848,7 +848,7 @@ void mummy_atta12 ()
 	QCPP_ENTERF(7789, 2);
 	// void() mummy_atta12    =[  $atta12,    mummy_atta13   ] {ai_face();};
 	QCPP_STATE(63.0f, G->mummy_atta13);
-	QCPP_CALL(386366, 0, qct::ai_face);
+	QCPP_CALL(386375, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -859,9 +859,9 @@ void mummy_atta13 ()
 	// void() mummy_atta13    =[  $atta13,    mummy_run1 ]
 	QCPP_STATE(64.0f, G->mummy_run1);
 	// { ai_face(); mummyFireGrenade('-10 -22 30'); };
-	QCPP_CALL(386369, 0, qct::ai_face);
+	QCPP_CALL(386378, 0, qct::ai_face);
 	QSETV(OFS_PARM0, glm::vec3(-10.0f, -22.0f, 30.0f));
-	QCPP_CALL(386371, 1, qct::mummyFireGrenade);
+	QCPP_CALL(386380, 1, qct::mummyFireGrenade);
 	QCPP_LEAVE(); return;
 }
 
@@ -871,7 +871,7 @@ void mummy_attb1 ()
 	QCPP_ENTERF(7791, 2);
 	// void() mummy_attb1     =[  $attb1,     mummy_attb2    ] {ai_face();};
 	QCPP_STATE(65.0f, G->mummy_attb2);
-	QCPP_CALL(386374, 0, qct::ai_face);
+	QCPP_CALL(386383, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -881,7 +881,7 @@ void mummy_attb2 ()
 	QCPP_ENTERF(7792, 2);
 	// void() mummy_attb2     =[  $attb2,     mummy_attb3    ] {ai_face();};
 	QCPP_STATE(66.0f, G->mummy_attb3);
-	QCPP_CALL(386377, 0, qct::ai_face);
+	QCPP_CALL(386386, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -891,7 +891,7 @@ void mummy_attb3 ()
 	QCPP_ENTERF(7793, 2);
 	// void() mummy_attb3     =[  $attb3,     mummy_attb4    ] {ai_face();};
 	QCPP_STATE(67.0f, G->mummy_attb4);
-	QCPP_CALL(386380, 0, qct::ai_face);
+	QCPP_CALL(386389, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -901,7 +901,7 @@ void mummy_attb4 ()
 	QCPP_ENTERF(7794, 2);
 	// void() mummy_attb4     =[  $attb4,     mummy_attb5    ] {ai_face();};
 	QCPP_STATE(68.0f, G->mummy_attb5);
-	QCPP_CALL(386383, 0, qct::ai_face);
+	QCPP_CALL(386392, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -911,7 +911,7 @@ void mummy_attb5 ()
 	QCPP_ENTERF(7795, 2);
 	// void() mummy_attb5     =[  $attb5,     mummy_attb6    ] {ai_face();};
 	QCPP_STATE(69.0f, G->mummy_attb6);
-	QCPP_CALL(386386, 0, qct::ai_face);
+	QCPP_CALL(386395, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -921,7 +921,7 @@ void mummy_attb6 ()
 	QCPP_ENTERF(7796, 2);
 	// void() mummy_attb6     =[  $attb6,     mummy_attb7    ] {ai_face();};
 	QCPP_STATE(70.0f, G->mummy_attb7);
-	QCPP_CALL(386389, 0, qct::ai_face);
+	QCPP_CALL(386398, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -931,7 +931,7 @@ void mummy_attb7 ()
 	QCPP_ENTERF(7797, 2);
 	// void() mummy_attb7     =[  $attb7,     mummy_attb8    ] {ai_face();};
 	QCPP_STATE(71.0f, G->mummy_attb8);
-	QCPP_CALL(386392, 0, qct::ai_face);
+	QCPP_CALL(386401, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -941,7 +941,7 @@ void mummy_attb8 ()
 	QCPP_ENTERF(7798, 2);
 	// void() mummy_attb8     =[  $attb8,     mummy_attb9    ] {ai_face();};
 	QCPP_STATE(72.0f, G->mummy_attb9);
-	QCPP_CALL(386395, 0, qct::ai_face);
+	QCPP_CALL(386404, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -951,7 +951,7 @@ void mummy_attb9 ()
 	QCPP_ENTERF(7799, 2);
 	// void() mummy_attb9     =[  $attb9,     mummy_attb10   ] {ai_face();};
 	QCPP_STATE(73.0f, G->mummy_attb10);
-	QCPP_CALL(386398, 0, qct::ai_face);
+	QCPP_CALL(386407, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -961,7 +961,7 @@ void mummy_attb10 ()
 	QCPP_ENTERF(7800, 2);
 	// void() mummy_attb10    =[  $attb10,    mummy_attb11   ] {ai_face();};
 	QCPP_STATE(74.0f, G->mummy_attb11);
-	QCPP_CALL(386401, 0, qct::ai_face);
+	QCPP_CALL(386410, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -971,7 +971,7 @@ void mummy_attb11 ()
 	QCPP_ENTERF(7801, 2);
 	// void() mummy_attb11    =[  $attb11,    mummy_attb12   ] {ai_face();};
 	QCPP_STATE(75.0f, G->mummy_attb12);
-	QCPP_CALL(386404, 0, qct::ai_face);
+	QCPP_CALL(386413, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -981,7 +981,7 @@ void mummy_attb12 ()
 	QCPP_ENTERF(7802, 2);
 	// void() mummy_attb12    =[  $attb12,    mummy_attb13   ] {ai_face();};
 	QCPP_STATE(76.0f, G->mummy_attb13);
-	QCPP_CALL(386407, 0, qct::ai_face);
+	QCPP_CALL(386416, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -991,7 +991,7 @@ void mummy_attb13 ()
 	QCPP_ENTERF(7803, 2);
 	// void() mummy_attb13    =[  $attb13,    mummy_attb14   ] {ai_face();};
 	QCPP_STATE(77.0f, G->mummy_attb14);
-	QCPP_CALL(386410, 0, qct::ai_face);
+	QCPP_CALL(386419, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1002,9 +1002,9 @@ void mummy_attb14 ()
 	// void() mummy_attb14    =[  $attb13,    mummy_run1 ]
 	QCPP_STATE(77.0f, G->mummy_run1);
 	// { ai_face(); mummyFireGrenade('-10 -24 29'); };
-	QCPP_CALL(386413, 0, qct::ai_face);
+	QCPP_CALL(386422, 0, qct::ai_face);
 	QSETV(OFS_PARM0, glm::vec3(-10.0f, -24.0f, 29.0f));
-	QCPP_CALL(386415, 1, qct::mummyFireGrenade);
+	QCPP_CALL(386424, 1, qct::mummyFireGrenade);
 	QCPP_LEAVE(); return;
 }
 
@@ -1014,7 +1014,7 @@ void mummy_attc1 ()
 	QCPP_ENTERF(7805, 2);
 	// void() mummy_attc1     =[  $attc1,     mummy_attc2    ] {ai_face();};
 	QCPP_STATE(79.0f, G->mummy_attc2);
-	QCPP_CALL(386418, 0, qct::ai_face);
+	QCPP_CALL(386427, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1024,7 +1024,7 @@ void mummy_attc2 ()
 	QCPP_ENTERF(7806, 2);
 	// void() mummy_attc2     =[  $attc2,     mummy_attc3    ] {ai_face();};
 	QCPP_STATE(80.0f, G->mummy_attc3);
-	QCPP_CALL(386421, 0, qct::ai_face);
+	QCPP_CALL(386430, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1034,7 +1034,7 @@ void mummy_attc3 ()
 	QCPP_ENTERF(7807, 2);
 	// void() mummy_attc3     =[  $attc3,     mummy_attc4    ] {ai_face();};
 	QCPP_STATE(81.0f, G->mummy_attc4);
-	QCPP_CALL(386424, 0, qct::ai_face);
+	QCPP_CALL(386433, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1044,7 +1044,7 @@ void mummy_attc4 ()
 	QCPP_ENTERF(7808, 2);
 	// void() mummy_attc4     =[  $attc4,     mummy_attc5    ] {ai_face();};
 	QCPP_STATE(82.0f, G->mummy_attc5);
-	QCPP_CALL(386427, 0, qct::ai_face);
+	QCPP_CALL(386436, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1054,7 +1054,7 @@ void mummy_attc5 ()
 	QCPP_ENTERF(7809, 2);
 	// void() mummy_attc5     =[  $attc5,     mummy_attc6    ] {ai_face();};
 	QCPP_STATE(83.0f, G->mummy_attc6);
-	QCPP_CALL(386430, 0, qct::ai_face);
+	QCPP_CALL(386439, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1064,7 +1064,7 @@ void mummy_attc6 ()
 	QCPP_ENTERF(7810, 2);
 	// void() mummy_attc6     =[  $attc6,     mummy_attc7    ] {ai_face();};
 	QCPP_STATE(84.0f, G->mummy_attc7);
-	QCPP_CALL(386433, 0, qct::ai_face);
+	QCPP_CALL(386442, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1074,7 +1074,7 @@ void mummy_attc7 ()
 	QCPP_ENTERF(7811, 2);
 	// void() mummy_attc7     =[  $attc7,     mummy_attc8    ] {ai_face();};
 	QCPP_STATE(85.0f, G->mummy_attc8);
-	QCPP_CALL(386436, 0, qct::ai_face);
+	QCPP_CALL(386445, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1084,7 +1084,7 @@ void mummy_attc8 ()
 	QCPP_ENTERF(7812, 2);
 	// void() mummy_attc8     =[  $attc8,     mummy_attc9    ] {ai_face();};
 	QCPP_STATE(86.0f, G->mummy_attc9);
-	QCPP_CALL(386439, 0, qct::ai_face);
+	QCPP_CALL(386448, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1094,7 +1094,7 @@ void mummy_attc9 ()
 	QCPP_ENTERF(7813, 2);
 	// void() mummy_attc9     =[  $attc9,     mummy_attc10   ] {ai_face();};
 	QCPP_STATE(87.0f, G->mummy_attc10);
-	QCPP_CALL(386442, 0, qct::ai_face);
+	QCPP_CALL(386451, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1104,7 +1104,7 @@ void mummy_attc10 ()
 	QCPP_ENTERF(7814, 2);
 	// void() mummy_attc10    =[  $attc10,    mummy_attc11   ] {ai_face();};
 	QCPP_STATE(88.0f, G->mummy_attc11);
-	QCPP_CALL(386445, 0, qct::ai_face);
+	QCPP_CALL(386454, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1114,7 +1114,7 @@ void mummy_attc11 ()
 	QCPP_ENTERF(7815, 2);
 	// void() mummy_attc11    =[  $attc11,    mummy_attc12   ] {ai_face();};
 	QCPP_STATE(89.0f, G->mummy_attc12);
-	QCPP_CALL(386448, 0, qct::ai_face);
+	QCPP_CALL(386457, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1125,9 +1125,9 @@ void mummy_attc12 ()
 	// void() mummy_attc12    =[  $attc12,    mummy_run1     ]
 	QCPP_STATE(90.0f, G->mummy_run1);
 	// { ai_face(); mummyFireGrenade('-12 -19 29'); };
-	QCPP_CALL(386451, 0, qct::ai_face);
+	QCPP_CALL(386460, 0, qct::ai_face);
 	QSETV(OFS_PARM0, glm::vec3(-12.0f, -19.0f, 29.0f));
-	QCPP_CALL(386453, 1, qct::mummyFireGrenade);
+	QCPP_CALL(386462, 1, qct::mummyFireGrenade);
 	QCPP_LEAVE(); return;
 }
 
@@ -1169,10 +1169,10 @@ void mummy_paina1 ()
 	// {sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);};
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55613, "zombie/z_pain.wav");
+	I(OFS_PARM2) = QSTR(55620, "zombie/z_pain.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(386473, 5, qct::sound);
+	QCPP_CALL(386482, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1183,7 +1183,7 @@ void mummy_paina2 ()
 	// void() mummy_paina2    =[  $paina2,    mummy_paina3   ] {ai_painforward(3);};
 	QCPP_STATE(92.0f, G->mummy_paina3);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(386477, 1, qct::ai_painforward);
+	QCPP_CALL(386486, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1194,7 +1194,7 @@ void mummy_paina3 ()
 	// void() mummy_paina3    =[  $paina3,    mummy_paina4   ] {ai_painforward(1);};
 	QCPP_STATE(93.0f, G->mummy_paina4);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386481, 1, qct::ai_painforward);
+	QCPP_CALL(386490, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1205,7 +1205,7 @@ void mummy_paina4 ()
 	// void() mummy_paina4    =[  $paina4,    mummy_paina5   ] {ai_pain(1);};
 	QCPP_STATE(94.0f, G->mummy_paina5);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386485, 1, qct::ai_pain);
+	QCPP_CALL(386494, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1216,7 +1216,7 @@ void mummy_paina5 ()
 	// void() mummy_paina5    =[  $paina5,    mummy_paina6   ] {ai_pain(3);};
 	QCPP_STATE(95.0f, G->mummy_paina6);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(386489, 1, qct::ai_pain);
+	QCPP_CALL(386498, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1227,7 +1227,7 @@ void mummy_paina6 ()
 	// void() mummy_paina6    =[  $paina6,    mummy_paina7   ] {ai_pain(1);};
 	QCPP_STATE(96.0f, G->mummy_paina7);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386493, 1, qct::ai_pain);
+	QCPP_CALL(386502, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1294,10 +1294,10 @@ void mummy_painb1 ()
 	// {sound(self, CHAN_VOICE, "zombie/z_pain1.wav", 1, ATTN_NORM);};
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55614, "zombie/z_pain1.wav");
+	I(OFS_PARM2) = QSTR(55621, "zombie/z_pain1.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(386513, 5, qct::sound);
+	QCPP_CALL(386522, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1308,7 +1308,7 @@ void mummy_painb2 ()
 	// void() mummy_painb2    =[  $painb2,    mummy_painb3   ] {ai_pain(2);};
 	QCPP_STATE(104.0f, G->mummy_painb3);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(386517, 1, qct::ai_pain);
+	QCPP_CALL(386526, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1319,7 +1319,7 @@ void mummy_painb3 ()
 	// void() mummy_painb3    =[  $painb3,    mummy_painb4   ] {ai_pain(8);};
 	QCPP_STATE(105.0f, G->mummy_painb4);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(386521, 1, qct::ai_pain);
+	QCPP_CALL(386530, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1330,7 +1330,7 @@ void mummy_painb4 ()
 	// void() mummy_painb4    =[  $painb4,    mummy_painb5   ] {ai_pain(6);};
 	QCPP_STATE(106.0f, G->mummy_painb5);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(386525, 1, qct::ai_pain);
+	QCPP_CALL(386534, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1341,7 +1341,7 @@ void mummy_painb5 ()
 	// void() mummy_painb5    =[  $painb5,    mummy_painb6   ] {ai_pain(2);};
 	QCPP_STATE(107.0f, G->mummy_painb6);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(386529, 1, qct::ai_pain);
+	QCPP_CALL(386538, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1381,10 +1381,10 @@ void mummy_painb9 ()
 	// {sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);};
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	I(OFS_PARM2) = QSTR(55615, "zombie/z_fall.wav");
+	I(OFS_PARM2) = QSTR(55622, "zombie/z_fall.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(386543, 5, qct::sound);
+	QCPP_CALL(386552, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1530,7 +1530,7 @@ void mummy_painb25 ()
 	// void() mummy_painb25   =[  $painb25,   mummy_painb26  ] {ai_painforward(1);};
 	QCPP_STATE(127.0f, G->mummy_painb26);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386577, 1, qct::ai_painforward);
+	QCPP_CALL(386586, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1570,10 +1570,10 @@ void mummy_painc1 ()
 	// {sound(self, CHAN_VOICE, "zombie/z_pain1.wav", 1, ATTN_NORM);};
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55614, "zombie/z_pain1.wav");
+	I(OFS_PARM2) = QSTR(55621, "zombie/z_pain1.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(386591, 5, qct::sound);
+	QCPP_CALL(386600, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1593,7 +1593,7 @@ void mummy_painc3 ()
 	// void() mummy_painc3    =[  $painc3,    mummy_painc4   ] {ai_pain(3);};
 	QCPP_STATE(133.0f, G->mummy_painc4);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(386597, 1, qct::ai_pain);
+	QCPP_CALL(386606, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1604,7 +1604,7 @@ void mummy_painc4 ()
 	// void() mummy_painc4    =[  $painc4,    mummy_painc5   ] {ai_pain(1);};
 	QCPP_STATE(134.0f, G->mummy_painc5);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386601, 1, qct::ai_pain);
+	QCPP_CALL(386610, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1669,7 +1669,7 @@ void mummy_painc11 ()
 	// void() mummy_painc11   =[  $painc11,   mummy_painc12  ] {ai_painforward(1);};
 	QCPP_STATE(141.0f, G->mummy_painc12);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386617, 1, qct::ai_painforward);
+	QCPP_CALL(386626, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1680,7 +1680,7 @@ void mummy_painc12 ()
 	// void() mummy_painc12   =[  $painc12,   mummy_painc13  ] {ai_painforward(1);};
 	QCPP_STATE(142.0f, G->mummy_painc13);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386621, 1, qct::ai_painforward);
+	QCPP_CALL(386630, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1747,10 +1747,10 @@ void mummy_paind1 ()
 	// {sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);};
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55613, "zombie/z_pain.wav");
+	I(OFS_PARM2) = QSTR(55620, "zombie/z_pain.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(386641, 5, qct::sound);
+	QCPP_CALL(386650, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1824,7 +1824,7 @@ void mummy_paind9 ()
 	// void() mummy_paind9    =[  $paind9,    mummy_paind10  ] {ai_pain(1);};
 	QCPP_STATE(157.0f, G->mummy_paind10);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386659, 1, qct::ai_pain);
+	QCPP_CALL(386668, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1873,10 +1873,10 @@ void mummy_paine1 ()
 	// { sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM); };
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55613, "zombie/z_pain.wav");
+	I(OFS_PARM2) = QSTR(55620, "zombie/z_pain.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(386675, 5, qct::sound);
+	QCPP_CALL(386684, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1887,7 +1887,7 @@ void mummy_paine2 ()
 	// void() mummy_paine2    =[  $paine2,    mummy_paine3   ] {ai_pain(8);};
 	QCPP_STATE(163.0f, G->mummy_paine3);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(386679, 1, qct::ai_pain);
+	QCPP_CALL(386688, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1898,7 +1898,7 @@ void mummy_paine3 ()
 	// void() mummy_paine3    =[  $paine3,    mummy_paine4   ] {ai_pain(5);};
 	QCPP_STATE(164.0f, G->mummy_paine4);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(386683, 1, qct::ai_pain);
+	QCPP_CALL(386692, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1909,7 +1909,7 @@ void mummy_paine4 ()
 	// void() mummy_paine4    =[  $paine4,    mummy_paine5   ] {ai_pain(3);};
 	QCPP_STATE(165.0f, G->mummy_paine5);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(386687, 1, qct::ai_pain);
+	QCPP_CALL(386696, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1920,7 +1920,7 @@ void mummy_paine5 ()
 	// void() mummy_paine5    =[  $paine5,    mummy_paine6   ] {ai_pain(1);};
 	QCPP_STATE(166.0f, G->mummy_paine6);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386691, 1, qct::ai_pain);
+	QCPP_CALL(386700, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1931,7 +1931,7 @@ void mummy_paine6 ()
 	// void() mummy_paine6    =[  $paine6,    mummy_paine7   ] {ai_pain(2);};
 	QCPP_STATE(167.0f, G->mummy_paine7);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(386695, 1, qct::ai_pain);
+	QCPP_CALL(386704, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1942,7 +1942,7 @@ void mummy_paine7 ()
 	// void() mummy_paine7    =[  $paine7,    mummy_paine8   ] {ai_pain(1);};
 	QCPP_STATE(168.0f, G->mummy_paine8);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386699, 1, qct::ai_pain);
+	QCPP_CALL(386708, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1953,7 +1953,7 @@ void mummy_paine8 ()
 	// void() mummy_paine8    =[  $paine8,    mummy_paine9   ] {ai_pain(1);};
 	QCPP_STATE(169.0f, G->mummy_paine9);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386703, 1, qct::ai_pain);
+	QCPP_CALL(386712, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1964,7 +1964,7 @@ void mummy_paine9 ()
 	// void() mummy_paine9    =[  $paine9,    mummy_paine10  ] {ai_pain(2);};
 	QCPP_STATE(170.0f, G->mummy_paine10);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(386707, 1, qct::ai_pain);
+	QCPP_CALL(386716, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1977,12 +1977,12 @@ void mummy_paine10 ()
 	// sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	I(OFS_PARM2) = QSTR(55615, "zombie/z_fall.wav");
+	I(OFS_PARM2) = QSTR(55622, "zombie/z_fall.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(386715, 5, qct::sound);
+	QCPP_CALL(386724, 5, qct::sound);
 	// zombie_lie(); // QVR: lying in reach of shots (orig_mon_zombie.qc; stock: not solid)
-	QCPP_CALL(386716, 0, qct::zombie_lie);
+	QCPP_CALL(386725, 0, qct::zombie_lie);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1994,7 +1994,7 @@ void mummy_paine11 ()
 	// void() mummy_paine11   =[  $paine11,   mummy_paine12  ]
 	QCPP_STATE(172.0f, G->mummy_paine12);
 	// { self.nextthink = self.nextthink + 5; };
-	QSETF(G->self, fld::nextthink, 386721, E(G->self)->nextthink + 5.0f);
+	QSETF(G->self, fld::nextthink, 386730, E(G->self)->nextthink + 5.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2006,17 +2006,17 @@ void mummy_paine12 ()
 	// void() mummy_paine12   =[  $paine12,   mummy_paine13  ]
 	QCPP_STATE(173.0f, G->mummy_paine13);
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 386735, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 386744, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(!walkmove(0, 0))
 	t0 = QI(QBUILTINF(qb::walkmove, 0.0f, 0.0f));
 	if (!t0)
 	{
 		// self.think = mummy_paine11;
-		QSETI(G->self, fld::think, 386742, G->mummy_paine11);
+		QSETI(G->self, fld::think, 386751, G->mummy_paine11);
 		// zombie_lie(); // QVR: waiting for room, solid (stock: not solid, out of reach for good if it never fit)
 		qc::zombie_lie();
 		// return;
@@ -2141,7 +2141,7 @@ void mummy_paine25 ()
 	// void() mummy_paine25   =[  $paine25,   mummy_paine26  ] {ai_painforward(5);};
 	QCPP_STATE(186.0f, G->mummy_paine26);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(386773, 1, qct::ai_painforward);
+	QCPP_CALL(386782, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2152,7 +2152,7 @@ void mummy_paine26 ()
 	// void() mummy_paine26   =[  $paine26,   mummy_paine27  ] {ai_painforward(3);};
 	QCPP_STATE(187.0f, G->mummy_paine27);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(386777, 1, qct::ai_painforward);
+	QCPP_CALL(386786, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2163,7 +2163,7 @@ void mummy_paine27 ()
 	// void() mummy_paine27   =[  $paine27,   mummy_paine28  ] {ai_painforward(1);};
 	QCPP_STATE(188.0f, G->mummy_paine28);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386781, 1, qct::ai_painforward);
+	QCPP_CALL(386790, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2174,7 +2174,7 @@ void mummy_paine28 ()
 	// void() mummy_paine28   =[  $paine28,   mummy_paine29  ] {ai_pain(1);};
 	QCPP_STATE(189.0f, G->mummy_paine29);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(386785, 1, qct::ai_pain);
+	QCPP_CALL(386794, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2202,17 +2202,17 @@ void mummy_die ()
 {
 	QCPP_ENTERF(7919, 8);
 	// self.health = -35;
-	QSETF(G->self, fld::health, 386791, -35.0f);
+	QSETF(G->self, fld::health, 386800, -35.0f);
 	// sound(self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55612, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
 	// ThrowHead ("progs/h_zombie.mdl", self.health);
-	qc::ThrowHead(QSTR(53713, "progs/h_zombie.mdl"), E(G->self)->health);
+	qc::ThrowHead(QSTR(53720, "progs/h_zombie.mdl"), E(G->self)->health);
 	// ThrowGib("progs/gib1.mdl", self.health);
-	qc::ThrowGib(QSTR(53695, "progs/gib1.mdl"), E(G->self)->health);
+	qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), E(G->self)->health);
 	// ThrowGib("progs/gib2.mdl", self.health);
-	qc::ThrowGib(QSTR(53696, "progs/gib2.mdl"), E(G->self)->health);
+	qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), E(G->self)->health);
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(QSTR(53697, "progs/gib3.mdl"), E(G->self)->health);
+	qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2237,7 +2237,7 @@ void mummy_pain (int, float)
 		QCPP_LEAVE(); return;
 	}
 	// self.pain_finished = time + 2.5;
-	QSETF(G->self, fld::pain_finished, 386822, G->time + 2.5f);
+	QSETF(G->self, fld::pain_finished, 386831, G->time + 2.5f);
 	// if(r < 0.06)
 	if (r < 0.0599999987f)
 	{
@@ -2274,7 +2274,7 @@ void mummy_sleep ()
 	QCPP_ENTERF(7921, 2);
 	// void() mummy_sleep = [ $paine11, mummy_sleep ] { ai_stand(); };
 	QCPP_STATE(172.0f, G->mummy_sleep);
-	QCPP_CALL(386839, 0, qct::ai_stand);
+	QCPP_CALL(386848, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -2283,15 +2283,15 @@ void mummy_wake ()
 {
 	QCPP_ENTERF(7922, 11);
 	// self.th_stand = mummy_stand1;
-	QSETI(G->self, fld::th_stand, 386841, G->mummy_stand1);
+	QSETI(G->self, fld::th_stand, 386850, G->mummy_stand1);
 	// self.th_walk = mummy_walk1;
-	QSETI(G->self, fld::th_walk, 386843, G->mummy_walk1);
+	QSETI(G->self, fld::th_walk, 386852, G->mummy_walk1);
 	// self.th_pain = mummy_pain;
-	QSETI(G->self, fld::th_pain, 386845, G->mummy_pain);
+	QSETI(G->self, fld::th_pain, 386854, G->mummy_pain);
 	// self.th_run = mummy_run1;
-	QSETI(G->self, fld::th_run, 386847, G->mummy_run1);
+	QSETI(G->self, fld::th_run, 386856, G->mummy_run1);
 	// self.th_missile = mummy_missile;
-	QSETI(G->self, fld::th_missile, 386849, G->mummy_missile);
+	QSETI(G->self, fld::th_missile, 386858, G->mummy_missile);
 	// mummy_paine12();
 	qc::mummy_paine12();
 	// };
@@ -2309,17 +2309,17 @@ void monster_mummy ()
 	QCPP_ENTERF(7923, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/mummy.mdl", "sound/zombie/idle_w2.wav", "sound/zombie/z_fall.wav", "sound/zombie/z_gib.wav") && VR_Has4("sound/zombie/z_
-	t0 = qc::VR_Has4(QSTR(56446, "progs/mummy.mdl"), QSTR(62419, "sound/zombie/idle_w2.wav"), QSTR(62420, "sound/zombie/z_fall.wav"), QSTR(62421, "sound/zombie/z_gib.wav"));
+	t0 = qc::VR_Has4(QSTR(56453, "progs/mummy.mdl"), QSTR(62426, "sound/zombie/idle_w2.wav"), QSTR(62427, "sound/zombie/z_fall.wav"), QSTR(62428, "sound/zombie/z_gib.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62422, "sound/zombie/z_hit.wav"), QSTR(62423, "sound/zombie/z_idle.wav"), QSTR(62424, "sound/zombie/z_idle1.wav"), QSTR(62425, "sound/zombie/z_miss.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(62429, "sound/zombie/z_hit.wav"), QSTR(62430, "sound/zombie/z_idle.wav"), QSTR(62431, "sound/zombie/z_idle1.wav"), QSTR(62432, "sound/zombie/z_miss.wav"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62426, "sound/zombie/z_pain.wav"), QSTR(62427, "sound/zombie/z_pain1.wav"), QSTR(62428, "sound/zombie/z_shot1.wav"), QSTR(53418, ""));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(62433, "sound/zombie/z_pain.wav"), QSTR(62434, "sound/zombie/z_pain1.wav"), QSTR(62435, "sound/zombie/z_shot1.wav"), QSTR(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -2335,83 +2335,83 @@ void monster_mummy ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/mummy.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56446, "progs/mummy.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(56453, "progs/mummy.mdl"));
 	// precache_model("progs/h_zombie.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53713, "progs/h_zombie.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53720, "progs/h_zombie.mdl"));
 	// precache_model("progs/zom_gib.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55609, "progs/zom_gib.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(55616, "progs/zom_gib.mdl"));
 	// precache_sound("zombie/z_idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53629, "zombie/z_idle.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53636, "zombie/z_idle.wav"));
 	// precache_sound("zombie/z_idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55610, "zombie/z_idle1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55617, "zombie/z_idle1.wav"));
 	// precache_sound("zombie/z_shot1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55611, "zombie/z_shot1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55618, "zombie/z_shot1.wav"));
 	// precache_sound("zombie/z_gib.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55612, "zombie/z_gib.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55619, "zombie/z_gib.wav"));
 	// precache_sound("zombie/z_pain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55613, "zombie/z_pain.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55620, "zombie/z_pain.wav"));
 	// precache_sound("zombie/z_pain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55614, "zombie/z_pain1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55621, "zombie/z_pain1.wav"));
 	// precache_sound("zombie/z_fall.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55615, "zombie/z_fall.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55622, "zombie/z_fall.wav"));
 	// precache_sound("zombie/z_miss.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55190, "zombie/z_miss.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55197, "zombie/z_miss.wav"));
 	// precache_sound("zombie/z_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55616, "zombie/z_hit.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
 	// precache_sound("zombie/idle_w2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55617, "zombie/idle_w2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55624, "zombie/idle_w2.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 386915, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 386924, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 386917, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 386926, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/mummy.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56446, "progs/mummy.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(56453, "progs/mummy.mdl"));
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// if(self.spawnflags & MUMMY_STRONG)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.health = 1000;
-		QSETF(G->self, fld::health, 386930, 1000.0f);
+		QSETF(G->self, fld::health, 386939, 1000.0f);
 		// else
 		// self.health = 500;
 	}
 	else
 	{
-		QSETF(G->self, fld::health, 386933, 500.0f);
+		QSETF(G->self, fld::health, 386942, 500.0f);
 		// self.th_stand = mummy_stand1;
 	}
-	QSETI(G->self, fld::th_stand, 386935, G->mummy_stand1);
+	QSETI(G->self, fld::th_stand, 386944, G->mummy_stand1);
 	// self.th_walk = mummy_walk1;
-	QSETI(G->self, fld::th_walk, 386937, G->mummy_walk1);
+	QSETI(G->self, fld::th_walk, 386946, G->mummy_walk1);
 	// self.th_run = mummy_run1;
-	QSETI(G->self, fld::th_run, 386939, G->mummy_run1);
+	QSETI(G->self, fld::th_run, 386948, G->mummy_run1);
 	// self.th_pain = mummy_pain;
-	QSETI(G->self, fld::th_pain, 386941, G->mummy_pain);
+	QSETI(G->self, fld::th_pain, 386950, G->mummy_pain);
 	// self.th_die = mummy_die;
-	QSETI(G->self, fld::th_die, 386943, G->mummy_die);
+	QSETI(G->self, fld::th_die, 386952, G->mummy_die);
 	// self.th_missile = mummy_missile;
-	QSETI(G->self, fld::th_missile, 386945, G->mummy_missile);
+	QSETI(G->self, fld::th_missile, 386954, G->mummy_missile);
 	// if(self.spawnflags & SPAWN_LYING)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-16 -16 -24', '16 16 -16');
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 386955, 0.0f);
+		QSETF(G->self, fld::solid, 386964, 0.0f);
 		// self.th_stand = mummy_sleep;
-		QSETI(G->self, fld::th_stand, 386957, G->mummy_sleep);
+		QSETI(G->self, fld::th_stand, 386966, G->mummy_sleep);
 		// self.th_run = mummy_wake;
-		QSETI(G->self, fld::th_run, 386959, G->mummy_wake);
+		QSETI(G->self, fld::th_run, 386968, G->mummy_wake);
 		// self.th_walk = mummy_wake;
-		QSETI(G->self, fld::th_walk, 386961, G->mummy_wake);
+		QSETI(G->self, fld::th_walk, 386970, G->mummy_wake);
 		// self.th_pain = asPainFn(mummy_wake);
 		I(OFS_RETURN) = qc::asPainFn(G->mummy_wake);
-		QSETI(G->self, fld::th_pain, 386965, I(OFS_RETURN));
+		QSETI(G->self, fld::th_pain, 386974, I(OFS_RETURN));
 		// self.th_missile = mummy_wake;
-		QSETI(G->self, fld::th_missile, 386967, G->mummy_wake);
+		QSETI(G->self, fld::th_missile, 386976, G->mummy_wake);
 		// walkmonster_start();
 		qc::walkmonster_start();
 		// };

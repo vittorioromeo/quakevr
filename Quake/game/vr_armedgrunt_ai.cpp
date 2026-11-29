@@ -29,7 +29,7 @@ namespace qc
 float VR_AGAI_Skill (float easy, float hard, float nightmare)
 {
 	QCPP_ENTERF(19881, 2);
-	float m, ternary, ternary_77487, ternary_77488;
+	float m, ternary, ternary_77504, ternary_77505;
 	// float m = skill < 1 ? easy : skill < 2 ? 1 : skill < 3 ? hard : nightmare;
 	if (G->skill < 1.0f)
 	{
@@ -39,21 +39,21 @@ float VR_AGAI_Skill (float easy, float hard, float nightmare)
 	{
 		if (G->skill < 2.0f)
 		{
-			ternary_77487 = 1.0f;
+			ternary_77504 = 1.0f;
 		}
 		else
 		{
 			if (G->skill < 3.0f)
 			{
-				ternary_77488 = hard;
+				ternary_77505 = hard;
 			}
 			else
 			{
-				ternary_77488 = nightmare;
+				ternary_77505 = nightmare;
 			}
-			ternary_77487 = ternary_77488;
+			ternary_77504 = ternary_77505;
 		}
-		ternary = ternary_77487;
+		ternary = ternary_77504;
 	}
 	m = ternary;
 	// return max(0, 1 + cvar_hget(cvarh_vr_agrunt_ai_skill) * (m - 1));
@@ -225,14 +225,14 @@ void VR_AGAI_React ()
 	if (G->skill != 3.0f)
 	{
 		// self.attack_finished = time + r;
-		QSETF(G->self, fld::attack_finished, 649951, G->time + r);
+		QSETF(G->self, fld::attack_finished, 649965, G->time + r);
 		// else if(r > 0)
 	}
 	else if (r > 0.0f)
 	{
 		// self.attack_finished = max(self.attack_finished, time + r);
 		F(OFS_RETURN) = qbi::max_(E(G->self)->attack_finished, G->time + r);
-		QSETF(G->self, fld::attack_finished, 649960, F(OFS_RETURN));
+		QSETF(G->self, fld::attack_finished, 649974, F(OFS_RETURN));
 	}
 	// vr_agai_reacts = vr_agai_reacts + 1;
 	G->vr_agai_reacts = G->vr_agai_reacts + 1.0f;

@@ -34,13 +34,13 @@ void VR_RigSeq_Play (int m, int seq)
 {
 	QCPP_ENTERF(19846, 9);
 	// m.vr_rigseq = seq;
-	QSETI(m, fld::vr_rigseq, 648735, seq);
+	QSETI(m, fld::vr_rigseq, 648749, seq);
 	// m.vr_rigseq_t0 = time;
-	QSETF(m, fld::vr_rigseq_t0, 648737, G->time);
+	QSETF(m, fld::vr_rigseq_t0, 648751, G->time);
 	// m.vr_rigseq_len = 0; // (not known yet: the engine says at the frame's end)
-	QSETF(m, fld::vr_rigseq_len, 648739, 0.0f);
+	QSETF(m, fld::vr_rigseq_len, 648753, 0.0f);
 	// m.vr_rigseq_frame = -1;
-	QSETF(m, fld::vr_rigseq_frame, 648741, -1.0f);
+	QSETF(m, fld::vr_rigseq_frame, 648755, -1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -50,7 +50,7 @@ void VR_RigSeq_Stop (int m)
 {
 	QCPP_ENTERF(19847, 3);
 	// m.vr_rigseq = "-";
-	QSETI(m, fld::vr_rigseq, 648744, QSTR(58143, "-"));
+	QSETI(m, fld::vr_rigseq, 648758, QSTR(58150, "-"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -59,7 +59,7 @@ void VR_RigSeq_Stop (int m)
 void VR_RigStudio_Remove (int m)
 {
 	QCPP_ENTERF(19848, 2);
-	float t1 = F(86964); // (read before written on a path: the VM's slot)
+	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float pass, mine, t0;
 	int e, o, ternary;
 	// if(m == world || (m.flags & FL_CLIENT))
@@ -114,17 +114,17 @@ void VR_RigStudio_Remove (int m)
 			{
 				// if(e.classname == "vr_ag_weapon" && e.weaponinst && e.weaponinst.classname == "weapon_inst")
 				t1 = QF(E(e)->weaponinst);
-				t0 = QCPP_SEQ(E(e)->classname, QSTR(54156, "vr_ag_weapon")) && t1;
+				t0 = QCPP_SEQ(E(e)->classname, QSTR(54163, "vr_ag_weapon")) && t1;
 				if (QI(t0))
 				{
-					t1 = QCPP_SEQ(E(E(e)->weaponinst)->classname, QSTR(53463, "weapon_inst"));
+					t1 = QCPP_SEQ(E(E(e)->weaponinst)->classname, QSTR(53470, "weapon_inst"));
 				}
 				if (t0 && t1)
 				{
 					// remove(e.weaponinst);
 					QBUILTIN(qb::remove, QF(E(e)->weaponinst));
 					// e.weaponinst = world;
-					QSETI(e, fld::weaponinst, 648793, G->world);
+					QSETI(e, fld::weaponinst, 648807, G->world);
 				}
 				// VR_Scene_Remove(e);
 				qc::VR_Scene_Remove(e);
@@ -142,7 +142,7 @@ void VR_RigStudio_Remove (int m)
 		// remove(m.vr_wp_pack);
 		QBUILTIN(qb::remove, QF(E(m)->vr_wp_pack));
 		// m.vr_wp_pack = world;
-		QSETI(m, fld::vr_wp_pack, 648807, G->world);
+		QSETI(m, fld::vr_wp_pack, 648821, G->world);
 	}
 	// VR_Scene_Remove(m);
 	qc::VR_Scene_Remove(m);

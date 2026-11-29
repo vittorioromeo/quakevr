@@ -96,11 +96,11 @@ void cu_W_FireNailgun ()
 	// makevectors( cu_v );
 	QBUILTIN(qb::makevectors, cu_v);
 	// sound (self, cu_CHAN_WEAPON, "weapons/rocket1i.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56734, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
 	t2 = E(G->self)->ammo_nails - 1.0f;
-	QSETF(G->self, fld::ammo_nails, 793910, t2);
-	QSETF(G->self, fld::currentammo, 793912, t2);
+	QSETF(G->self, fld::ammo_nails, 793924, t2);
+	QSETF(G->self, fld::currentammo, 793926, t2);
 	// cu_offset = cu_VEC_ORIGIN;
 	cu_offset = G->VEC_ORIGIN_;
 	// if ( cu_mod( self.cu_cnt, 2 ) ) cu_offset_x = -2.5;
@@ -119,7 +119,7 @@ void cu_W_FireNailgun ()
 	// cu_launch_nail(cu_org, cu_dir * 1996);
 	qc::cu_launch_nail(cu_org, cu_dir * 1996.0f);
 	// self.cu_attack_finished += 0.09;
-	QSETF(G->self, fld::cu_attack_finished, 793932, E(G->self)->cu_attack_finished + 0.0900000036f);
+	QSETF(G->self, fld::cu_attack_finished, 793946, E(G->self)->cu_attack_finished + 0.0900000036f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -129,7 +129,7 @@ void cu_spike_unfatten ()
 {
 	QCPP_ENTERF(22113, 3);
 	// void() cu_spike_unfatten = { self.movetype = cu_MOVETYPE_FLY; }
-	QSETF(G->self, fld::movetype, 793935, G->AID_LAVA_NAILS_);
+	QSETF(G->self, fld::movetype, 793949, G->AID_LAVA_NAILS_);
 	QCPP_LEAVE(); return;
 }
 
@@ -139,14 +139,14 @@ void cu_W_FirePerforator ()
 	QCPP_ENTERF(22114, 6);
 	float t0;
 	int cu_spike1, cu_spike2;
-	glm::vec3 cu_offset = QV(77345); // (read before written on a path: the VM's slot)
+	glm::vec3 cu_offset = QV(77362); // (read before written on a path: the VM's slot)
 	glm::vec3 v0, v1;
 	// sound (self, cu_CHAN_WEAPON, "weapons/spike2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56724, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 2;
 	t0 = E(G->self)->ammo_nails - 2.0f;
-	QSETF(G->self, fld::ammo_nails, 793946, t0);
-	QSETF(G->self, fld::currentammo, 793948, t0);
+	QSETF(G->self, fld::ammo_nails, 793960, t0);
+	QSETF(G->self, fld::currentammo, 793962, t0);
 	// if (cu_mod(self.cu_cnt, 4) == 0) cu_offset = '0 0 1.25';
 	t0 = qc::cu_mod(E(G->self)->cu_cnt, 4.0f) == 0.0f;
 	if (QI(t0))
@@ -193,27 +193,27 @@ void cu_W_FirePerforator ()
 	t0 = qbi::random() * 30.0f;
 	cu_spike2 = qc::cu_launch_nail(v0, v1 * (1020.0f + t0));
 	// cu_spike1.think = cu_spike_unfatten;
-	QSETI(cu_spike1, fld::think, 794007, G->cu_spike_unfatten);
+	QSETI(cu_spike1, fld::think, 794021, G->cu_spike_unfatten);
 	// cu_spike2.think = cu_spike_unfatten;
-	QSETI(cu_spike2, fld::think, 794009, G->cu_spike_unfatten);
+	QSETI(cu_spike2, fld::think, 794023, G->cu_spike_unfatten);
 	// cu_spike1.nextthink = time + 0.25;
-	QSETF(cu_spike1, fld::nextthink, 794012, G->time + 0.25f);
+	QSETF(cu_spike1, fld::nextthink, 794026, G->time + 0.25f);
 	// cu_spike2.nextthink = time + 0.3;
-	QSETF(cu_spike2, fld::nextthink, 794015, G->time + 0.300000012f);
+	QSETF(cu_spike2, fld::nextthink, 794029, G->time + 0.300000012f);
 	// self.cu_attack_finished += 0.09;
-	QSETF(G->self, fld::cu_attack_finished, 794019, E(G->self)->cu_attack_finished + 0.0900000036f);
+	QSETF(G->self, fld::cu_attack_finished, 794033, E(G->self)->cu_attack_finished + 0.0900000036f);
 	// if (cu_has_quad(self))
 	t0 = qc::cu_has_quad(G->self) != 0.0f;
 	if (QI(t0))
 	{
 		// cu_spike2.dmg = 18;
-		QSETF(cu_spike2, fld::dmg, 794025, 18.0f);
+		QSETF(cu_spike2, fld::dmg, 794039, 18.0f);
 		// cu_spike1.dmg = 18;
-		QSETF(cu_spike1, fld::dmg, 794027, 18.0f);
+		QSETF(cu_spike1, fld::dmg, 794041, 18.0f);
 		// cu_spike2.cu_buddy = cu_spike1;
-		QSETI(cu_spike2, fld::cu_buddy, 794029, cu_spike1);
+		QSETI(cu_spike2, fld::cu_buddy, 794043, cu_spike1);
 		// cu_spike1.cu_buddy = cu_spike2;
-		QSETI(cu_spike1, fld::cu_buddy, 794031, cu_spike2);
+		QSETI(cu_spike1, fld::cu_buddy, 794045, cu_spike2);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -232,7 +232,7 @@ void cu_W_FireSpikes ()
 		QCPP_LEAVE(); return;
 	}
 	// self.cu_attack_finished = time;
-	QSETF(G->self, fld::cu_attack_finished, 794048, G->time);
+	QSETF(G->self, fld::cu_attack_finished, 794062, G->time);
 	// if (self.ammo_nails >= 2 && self.weapon == cu_IT_SUPER_NAILGUN)
 	if (E(G->self)->ammo_nails >= 2.0f && E(G->self)->weapon == G->FL_CLIENT_)
 	{
@@ -246,10 +246,10 @@ void cu_W_FireSpikes ()
 		qc::cu_W_FireNailgun();
 		// self.punchangle_x = -2;
 	}
-	QSETF(G->self, fld::punchangle_x, 794060, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 794074, -2.0f);
 	// self.cu_cnt = cu_cycle(self.cu_cnt,8);
 	F(OFS_RETURN) = qc::cu_cycle(E(G->self)->cu_cnt, 8.0f);
-	QSETF(G->self, fld::cu_cnt, 794065, F(OFS_RETURN));
+	QSETF(G->self, fld::cu_cnt, 794079, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -317,22 +317,22 @@ void cu_spike_touch ()
 			qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 			// switch(self.classname)
 			t0 = QF(E(G->self)->classname);
-			goto s794128;
+			goto s794142;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_WIZSPIKE); break;
-s794112:
+s794126:
 			QCPP_LOOP(3);
 			qc::WriteByte(G->cVR_OffHand, G->AID_PLASMA_);
-			goto s794135;
+			goto s794149;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_KNIGHTSPIKE); break;
-s794116:
+s794130:
 			QCPP_LOOP(3);
 			qc::WriteByte(G->cVR_OffHand, G->FL_CLIENT_);
-			goto s794135;
+			goto s794149;
 			// WriteByte(cu_MSG_BROADCAST, cu_TE_GUNSHOT); break;
-s794120:
+s794134:
 			QCPP_LOOP(3);
 			qc::WriteByte(G->cVR_OffHand, G->VR_ATT_DAGGER_);
-			goto s794135;
+			goto s794149;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_SPIKE);
 			for (;;)
 			{
@@ -341,13 +341,13 @@ s794120:
 				// }
 				break;
 				// switch(self.classname)
-s794128:
-				if (QCPP_SEQ(QI(t0), QSTR(55216, "wizspike"))) goto s794112;
-				if (QCPP_SEQ(QI(t0), QSTR(55215, "knightspike"))) goto s794116;
-				if (QCPP_SEQ(QI(t0), QSTR(55213, "laser"))) goto s794120;
+s794142:
+				if (QCPP_SEQ(QI(t0), QSTR(55223, "wizspike"))) goto s794126;
+				if (QCPP_SEQ(QI(t0), QSTR(55222, "knightspike"))) goto s794130;
+				if (QCPP_SEQ(QI(t0), QSTR(55220, "laser"))) goto s794134;
 			}
 			// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
-s794135:
+s794149:
 			qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.x);
 			// WriteCoord (cu_MSG_BROADCAST, self.origin_y);
 			qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.y);
@@ -355,10 +355,10 @@ s794135:
 			qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 			// if (self.classname == "laser")
 		}
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(55213, "laser")))
+		if (QCPP_SEQ(E(G->self)->classname, QSTR(55220, "laser")))
 		{
 			// sound (self, cu_CHAN_WEAPON, "enforcer/enfstop.wav", 1, cu_ATTN_STATIC);
-			qc::sound(G->self, G->TRUE_, QSTR(55583, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->TRUE_, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// particle (self.origin, self.velocity*-0.01, 235, 15);
 			QBUILTIN(qb::particle, E(G->self)->origin, E(G->self)->velocity * -0.00999999978f, 235.0f, 15.0f);
 		}
@@ -367,7 +367,7 @@ s794135:
 	if (E(G->self)->cu_buddy)
 	{
 		// self.cu_buddy.dmg = 0;
-		QSETF(E(G->self)->cu_buddy, fld::dmg, 794163, 0.0f);
+		QSETF(E(G->self)->cu_buddy, fld::dmg, 794177, 0.0f);
 	}
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);

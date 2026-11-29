@@ -57,7 +57,7 @@ void sknight_spears_do (int call)
 	// oself = self;
 	oself = G->self;
 	// self = find(world, classname, "spear");
-	G->self = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59874, "spear"));
+	G->self = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59881, "spear"));
 	// while(self){
 	for (;;)
 	{
@@ -66,7 +66,7 @@ void sknight_spears_do (int call)
 		// call();
 		QCALLD(call);
 		// self = find(self, classname, "spear");
-		G->self = QBUILTINI(qb::find, G->self, fld::classname, QSTR(59874, "spear"));
+		G->self = QBUILTINI(qb::find, G->self, fld::classname, QSTR(59881, "spear"));
 	}
 	// }
 	// self = oself;
@@ -82,7 +82,7 @@ void sknight_spears_do_if (int conditional, int call)
 	int spear, oself;
 	bool t0;
 	// spear = find(world, classname, "spear");
-	spear = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59874, "spear"));
+	spear = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59881, "spear"));
 	// oself = self;
 	oself = G->self;
 	// while(spear){
@@ -100,7 +100,7 @@ void sknight_spears_do_if (int conditional, int call)
 			QCALLD(call);
 		}
 		// spear = find(spear, classname, "spear");
-		spear = QBUILTINI(qb::find, spear, fld::classname, QSTR(59874, "spear"));
+		spear = QBUILTINI(qb::find, spear, fld::classname, QSTR(59881, "spear"));
 	}
 	// }
 	// self = oself;
@@ -115,7 +115,7 @@ void sknight_spears_do_if_not (int conditional, int call)
 	QCPP_ENTERF(8409, 4);
 	int spear, oself;
 	// spear = find(world, classname, "spear");
-	spear = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59874, "spear"));
+	spear = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59881, "spear"));
 	// oself = self;
 	oself = G->self;
 	// while(spear){
@@ -133,7 +133,7 @@ void sknight_spears_do_if_not (int conditional, int call)
 			QCALLD(call);
 		}
 		// spear = find(spear, classname, "spear");
-		spear = QBUILTINI(qb::find, spear, fld::classname, QSTR(59874, "spear"));
+		spear = QBUILTINI(qb::find, spear, fld::classname, QSTR(59881, "spear"));
 	}
 	// }
 	// self = oself;
@@ -148,10 +148,10 @@ float IS_PARENTED_ ()
 	QCPP_ENTERF(8410, 3);
 	int t0;
 	// return (self.classname == "spear") && (self.flags = SPEAR_STATE_PARENTED);
-	t0 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(59874, "spear")));
+	t0 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(59881, "spear")));
 	if (t0)
 	{
-		QSETF(G->self, fld::flags, 398817, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::flags, 398826, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	return QRET(QF(t0) && G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 }
@@ -229,7 +229,7 @@ void sknight_move_spears (glm::vec3 offset)
 {
 	QCPP_ENTERF(8416, 4);
 	// self.dest = offset;
-	QSETV3(G->self, fld::dest, 398873, offset);
+	QSETV3(G->self, fld::dest, 398882, offset);
 	// sknight_spears_do(sknight_move_spears_think);
 	qc::sknight_spears_do(G->sknight_move_spears_think);
 	// }
@@ -307,7 +307,7 @@ void sknight_star_attack_end ()
 	// sknight_spears_do(sknight_star_attack_end_think);
 	qc::sknight_spears_do(G->sknight_star_attack_end_think);
 	// self.state = SK_STATE_DOWN;
-	QSETF(G->self, fld::state, 398926, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 398935, G->VR_ATT_DAGGER_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -342,7 +342,7 @@ void sknight_star_attack_begin ()
 	// sknight_spears_do(sknight_star_attack_begin_think);
 	qc::sknight_spears_do(G->sknight_star_attack_begin_think);
 	// self.state = SK_STATE_SATTACK;
-	QSETF(G->self, fld::state, 398952, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::state, 398961, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -366,19 +366,19 @@ void sknight_setup_spears (int sknight)
 		// spear = spawn();
 		spear = QBUILTINI(qb::spawn);
 		// spear.classname = "spear";
-		QSETI(spear, fld::classname, 398961, QSTR(59874, "spear"));
+		QSETI(spear, fld::classname, 398970, QSTR(59881, "spear"));
 		// spear.cnt = i;
-		QSETF(spear, fld::cnt, 398963, i);
+		QSETF(spear, fld::cnt, 398972, i);
 		// spear.solid = SOLID_NOT;
-		QSETF(spear, fld::solid, 398965, 0.0f);
+		QSETF(spear, fld::solid, 398974, 0.0f);
 		// spear.movetype = MOVETYPE_NOCLIP;
-		QSETF(spear, fld::movetype, 398967, G->FL_CLIENT_);
+		QSETF(spear, fld::movetype, 398976, G->FL_CLIENT_);
 		// spear.owner = sknight;
-		QSETI(spear, fld::owner, 398969, sknight);
+		QSETI(spear, fld::owner, 398978, sknight);
 		// spear.flags = SPEAR_STATE_PARENTED;
-		QSETF(spear, fld::flags, 398971, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(spear, fld::flags, 398980, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// setmodel(spear, "progs/spear.mdl");
-		QBUILTIN(qb::setmodel, spear, QSTR(62954, "progs/spear.mdl"));
+		QBUILTIN(qb::setmodel, spear, QSTR(62961, "progs/spear.mdl"));
 		// setsize(spear, '-1 -1 -34', '1 1 37');
 		QBUILTIN(qb::setsize, spear, glm::vec3(-1.0f, -1.0f, -34.0f), glm::vec3(1.0f, 1.0f, 37.0f));
 		// i = i + 1;
@@ -401,26 +401,26 @@ void sknight_die ()
 	if (E(G->self)->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53738, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_hellkn.mdl", self.health);
-		qc::ThrowHead(QSTR(53703, "progs/h_hellkn.mdl"), E(G->self)->health);
+		qc::ThrowHead(QSTR(53710, "progs/h_hellkn.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTR(53695, "progs/gib1.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTR(53696, "progs/gib2.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53697, "progs/gib3.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
 		// }else{
 		// sound(self, CHAN_VOICE, "hknight/death1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55555, "hknight/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
 		// self.think = SUB_Null;
 	}
-	QSETI(G->self, fld::think, 399015, G->SUB_Null);
+	QSETI(G->self, fld::think, 399024, G->SUB_Null);
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 399017, -1.0f);
+	QSETF(G->self, fld::nextthink, 399026, -1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -442,37 +442,37 @@ void monster_sknight ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model2("progs/hknight.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55465, "progs/hknight.mdl"));
+	QBUILTIN(qb::precache_model2, QSTR(55472, "progs/hknight.mdl"));
 	// precache_model2("progs/k_spike.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55553, "progs/k_spike.mdl"));
+	QBUILTIN(qb::precache_model2, QSTR(55560, "progs/k_spike.mdl"));
 	// precache_model2("progs/h_hellkn.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(53703, "progs/h_hellkn.mdl"));
+	QBUILTIN(qb::precache_model2, QSTR(53710, "progs/h_hellkn.mdl"));
 	// precache_model2("progs/spear.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(62954, "progs/spear.mdl"));
+	QBUILTIN(qb::precache_model2, QSTR(62961, "progs/spear.mdl"));
 	// precache_model2("progs/s_light.spr");
-	QBUILTIN(qb::precache_model2, QSTR(56711, "progs/s_light.spr"));
+	QBUILTIN(qb::precache_model2, QSTR(56718, "progs/s_light.spr"));
 	// precache_model2("progs/s_bubble.spr");
-	QBUILTIN(qb::precache_model2, QSTR(56735, "progs/s_bubble.spr"));
+	QBUILTIN(qb::precache_model2, QSTR(56742, "progs/s_bubble.spr"));
 	// precache_sound2("hknight/attack1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55554, "hknight/attack1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55561, "hknight/attack1.wav"));
 	// precache_sound2("hknight/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55555, "hknight/death1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55562, "hknight/death1.wav"));
 	// precache_sound2("hknight/pain1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55556, "hknight/pain1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55563, "hknight/pain1.wav"));
 	// precache_sound2("hknight/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53632, "hknight/sight1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53639, "hknight/sight1.wav"));
 	// precache_sound("hknight/hit.wav");        // used by C code, so don't sound2
-	QBUILTIN(qb::precache_sound, QSTR(55557, "hknight/hit.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55564, "hknight/hit.wav"));
 	// precache_sound2("hknight/slash1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55558, "hknight/slash1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55565, "hknight/slash1.wav"));
 	// precache_sound2("hknight/idle.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55559, "hknight/idle.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55566, "hknight/idle.wav"));
 	// precache_sound2("hknight/grunt.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55560, "hknight/grunt.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55567, "hknight/grunt.wav"));
 	// precache_sound("knight/sword1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54506, "knight/sword1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54513, "knight/sword1.wav"));
 	// precache_sound("knight/sword2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54230, "knight/sword2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54237, "knight/sword2.wav"));
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && !self.cnt){
 	t0 = (float)((int)E(G->self)->spawnflags & (int)G->FL_FORCEGRABBABLE_);
 	t1 = t0 != 0.0f;
@@ -483,39 +483,39 @@ void monster_sknight ()
 	if (t0 && t1)
 	{
 		// self.cnt = -1;
-		QSETF(G->self, fld::cnt, 399065, -1.0f);
+		QSETF(G->self, fld::cnt, 399074, -1.0f);
 	}
 	// self.health = 250;
-	QSETF(G->self, fld::health, 399067, 250.0f);
+	QSETF(G->self, fld::health, 399076, 250.0f);
 	// self.th_stand = hknight_stand1;
-	QSETI(G->self, fld::th_stand, 399069, G->hknight_stand1);
+	QSETI(G->self, fld::th_stand, 399078, G->hknight_stand1);
 	// self.th_walk = SUB_Null;
-	QSETI(G->self, fld::th_walk, 399071, G->SUB_Null);
+	QSETI(G->self, fld::th_walk, 399080, G->SUB_Null);
 	// self.th_run = hknight_run1;
-	QSETI(G->self, fld::th_run, 399073, G->hknight_run1);
+	QSETI(G->self, fld::th_run, 399082, G->hknight_run1);
 	// self.th_melee = SUB_Null;
-	QSETI(G->self, fld::th_melee, 399075, G->SUB_Null);
+	QSETI(G->self, fld::th_melee, 399084, G->SUB_Null);
 	// self.th_missile = hknight_magicc1;
-	QSETI(G->self, fld::th_missile, 399077, G->hknight_magicc1);
+	QSETI(G->self, fld::th_missile, 399086, G->hknight_magicc1);
 	// self.th_pain = SUB_NullPain;
-	QSETI(G->self, fld::th_pain, 399079, G->SUB_NullPain);
+	QSETI(G->self, fld::th_pain, 399088, G->SUB_NullPain);
 	// self.th_die = hknight_die;
-	QSETI(G->self, fld::th_die, 399081, G->hknight_die);
+	QSETI(G->self, fld::th_die, 399090, G->hknight_die);
 	// self.state = SK_STATE_SLEEPING;
-	QSETF(G->self, fld::state, 399083, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::state, 399092, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// sknight_setup_spears(self);
 	qc::sknight_setup_spears(G->self);
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 399087, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 399096, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(self.targetname != NULLSTR)
 	if (QI(QCPP_SNE(E(G->self)->targetname, I(616))))
 	{
 		// total_monsters = total_monsters + 1;
 		G->total_monsters = G->total_monsters + 1.0f;
 		// self.movetype = MOVETYPE_STEP;
-		QSETF(G->self, fld::movetype, 399093, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::movetype, 399102, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.use = flymonster_start;
-		QSETI(G->self, fld::use, 399095, G->flymonster_start);
+		QSETI(G->self, fld::use, 399104, G->flymonster_start);
 		// else
 		// flymonster_start();
 	}
@@ -524,7 +524,7 @@ void monster_sknight ()
 		qc::flymonster_start();
 		// setmodel(self, "progs/hknight.mdl");
 	}
-	QBUILTIN(qb::setmodel, G->self, QSTR(55465, "progs/hknight.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(55472, "progs/hknight.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// };

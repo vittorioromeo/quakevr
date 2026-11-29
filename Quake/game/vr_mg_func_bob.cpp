@@ -45,10 +45,10 @@ glm::vec3 MG_func_bob_GetPositionForAngle (float an)
 	float dd, ddc;
 	glm::vec3 offs;
 	// self.count += (an);
-	QSETF(G->self, fld::count, 148660, E(G->self)->count + an);
+	QSETF(G->self, fld::count, 148669, E(G->self)->count + an);
 	// self.count = MG_mod(self.count, 360);
 	F(OFS_RETURN) = qc::MG_mod(E(G->self)->count, 360.0f);
-	QSETF(G->self, fld::count, 148665, F(OFS_RETURN));
+	QSETF(G->self, fld::count, 148674, F(OFS_RETURN));
 	// float dd = MG_sin(self.count);
 	dd = qc::MG_sin(E(G->self)->count);
 	// vector offs = self.dest * dd;
@@ -77,7 +77,7 @@ void MG_func_bob_blocked ()
 	// T_Damage(other, self, self, self.dmg);
 	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
 	// self.attack_finished = time + 0.5;
-	QSETF(G->self, fld::attack_finished, 148692, G->time + 0.5f);
+	QSETF(G->self, fld::attack_finished, 148701, G->time + 0.5f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -105,9 +105,9 @@ void MG_func_bob_think ()
 	// vector diff = offs - self.origin;
 	diff = offs - E(G->self)->origin;
 	// self.velocity = diff * (1/FUNC_BOB_THINKINTERVAL);
-	QSETV3(G->self, fld::velocity, 148710, diff * 20.0f);
+	QSETV3(G->self, fld::velocity, 148719, diff * 20.0f);
 	// self.nextthink = self.ltime + FUNC_BOB_THINKINTERVAL;
-	QSETF(G->self, fld::nextthink, 148714, E(G->self)->ltime + G->VR_MELEE_FREE_GRIP_);
+	QSETF(G->self, fld::nextthink, 148723, E(G->self)->ltime + G->VR_MELEE_FREE_GRIP_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -123,9 +123,9 @@ void MG_func_bob_use ()
 		if (E(G->self)->solid != 0.0f)
 		{
 			// self.velocity = '0 0 0';
-			QSETV3(G->self, fld::velocity, 148723, glm::vec3(0.0f, 0.0f, 0.0f));
+			QSETV3(G->self, fld::velocity, 148732, glm::vec3(0.0f, 0.0f, 0.0f));
 			// self.nextthink = -1;
-			QSETF(G->self, fld::nextthink, 148725, -1.0f);
+			QSETF(G->self, fld::nextthink, 148734, -1.0f);
 			// else
 			// MG_RemoveFrameTickEntity(self);
 		}
@@ -148,7 +148,7 @@ void MG_func_bob_use ()
 		qc::MG_RegisterFrameTickEntity(G->self);
 		// self.state = 1 - self.state;
 	}
-	QSETF(G->self, fld::state, 148740, 1.0f - E(G->self)->state);
+	QSETF(G->self, fld::state, 148749, 1.0f - E(G->self)->state);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -171,45 +171,45 @@ void func_bob ()
 	// if(!self.dest) self.dest = '0 0 64';
 	if (qvnot(E(G->self)->dest))
 	{
-		QSETV3(G->self, fld::dest, 148756, glm::vec3(0.0f, 0.0f, 64.0f));
+		QSETV3(G->self, fld::dest, 148765, glm::vec3(0.0f, 0.0f, 64.0f));
 	}
 	// if(!self.wait) self.wait = 10;
 	if (!QI(E(G->self)->wait))
 	{
-		QSETF(G->self, fld::wait, 148760, 10.0f);
+		QSETF(G->self, fld::wait, 148769, 10.0f);
 	}
 	// if(!self.dmg) self.dmg = 1;
 	if (!QI(E(G->self)->dmg))
 	{
-		QSETF(G->self, fld::dmg, 148764, 1.0f);
+		QSETF(G->self, fld::dmg, 148773, 1.0f);
 	}
 	// self.avelocity_x = 360 / self.wait;
-	QSETF(G->self, fld::avelocity_x, 148768, 360.0f / E(G->self)->wait);
+	QSETF(G->self, fld::avelocity_x, 148777, 360.0f / E(G->self)->wait);
 	// self.count = 360 * self.delay;
-	QSETF(G->self, fld::count, 148772, 360.0f * E(G->self)->delay);
+	QSETF(G->self, fld::count, 148781, 360.0f * E(G->self)->delay);
 	// self.use = MG_func_bob_use;
-	QSETI(G->self, fld::use, 148774, G->MG_func_bob_use);
+	QSETI(G->self, fld::use, 148783, G->MG_func_bob_use);
 	// self.MG_tick = MG_func_bob_tick;
-	QSETI(G->self, fld::MG_tick, 148776, G->MG_func_bob_tick);
+	QSETI(G->self, fld::MG_tick, 148785, G->MG_func_bob_tick);
 	// self.think = MG_func_bob_think;
-	QSETI(G->self, fld::think, 148778, G->MG_func_bob_think);
+	QSETI(G->self, fld::think, 148787, G->MG_func_bob_think);
 	// self.blocked = MG_func_bob_blocked;
-	QSETI(G->self, fld::blocked, 148780, G->MG_func_bob_blocked);
+	QSETI(G->self, fld::blocked, 148789, G->MG_func_bob_blocked);
 	// if(self.spawnflags & FUNC_BOB_NONSOLID)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_NONE;
-		QSETF(G->self, fld::movetype, 148786, 0.0f);
+		QSETF(G->self, fld::movetype, 148795, 0.0f);
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 148788, 0.0f);
+		QSETF(G->self, fld::solid, 148797, 0.0f);
 		// else
 		// self.movetype = MOVETYPE_PUSH;
 	}
 	else
 	{
-		QSETF(G->self, fld::movetype, 148791, G->AID_PLASMA_);
+		QSETF(G->self, fld::movetype, 148800, G->AID_PLASMA_);
 		// self.solid = SOLID_BSP;
-		QSETF(G->self, fld::solid, 148793, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::solid, 148802, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setorigin(self, self.origin); // link after setting collision type, even while stopped
 	}
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);

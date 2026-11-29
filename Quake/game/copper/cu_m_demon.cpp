@@ -63,7 +63,7 @@ void cu_demon1_stand1 ()
 	QCPP_ENTERF(22927, 2);
 	// void() cu_demon1_stand1 =[ $stand1, cu_demon1_stand2 ] {cu_ai_stand();}
 	QCPP_STATE(0.0f, G->cu_demon1_stand2);
-	QCPP_CALL(816121, 0, qct::cu_ai_stand);
+	QCPP_CALL(816135, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -73,7 +73,7 @@ void cu_demon1_stand2 ()
 	QCPP_ENTERF(22928, 2);
 	// void() cu_demon1_stand2 =[ $stand2, cu_demon1_stand3 ] {cu_ai_stand();}
 	QCPP_STATE(1.0f, G->cu_demon1_stand3);
-	QCPP_CALL(816124, 0, qct::cu_ai_stand);
+	QCPP_CALL(816138, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -83,7 +83,7 @@ void cu_demon1_stand3 ()
 	QCPP_ENTERF(22929, 2);
 	// void() cu_demon1_stand3 =[ $stand3, cu_demon1_stand4 ] {cu_ai_stand();}
 	QCPP_STATE(2.0f, G->cu_demon1_stand4);
-	QCPP_CALL(816127, 0, qct::cu_ai_stand);
+	QCPP_CALL(816141, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -93,7 +93,7 @@ void cu_demon1_stand4 ()
 	QCPP_ENTERF(22930, 2);
 	// void() cu_demon1_stand4 =[ $stand4, cu_demon1_stand5 ] {cu_ai_stand();}
 	QCPP_STATE(3.0f, G->cu_demon1_stand5);
-	QCPP_CALL(816130, 0, qct::cu_ai_stand);
+	QCPP_CALL(816144, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -103,7 +103,7 @@ void cu_demon1_stand5 ()
 	QCPP_ENTERF(22931, 2);
 	// void() cu_demon1_stand5 =[ $stand5, cu_demon1_stand6 ] {cu_ai_stand();}
 	QCPP_STATE(4.0f, G->cu_demon1_stand6);
-	QCPP_CALL(816133, 0, qct::cu_ai_stand);
+	QCPP_CALL(816147, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -113,7 +113,7 @@ void cu_demon1_stand6 ()
 	QCPP_ENTERF(22932, 2);
 	// void() cu_demon1_stand6 =[ $stand6, cu_demon1_stand7 ] {cu_ai_stand();}
 	QCPP_STATE(5.0f, G->cu_demon1_stand7);
-	QCPP_CALL(816136, 0, qct::cu_ai_stand);
+	QCPP_CALL(816150, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -123,7 +123,7 @@ void cu_demon1_stand7 ()
 	QCPP_ENTERF(22933, 2);
 	// void() cu_demon1_stand7 =[ $stand7, cu_demon1_stand8 ] {cu_ai_stand();}
 	QCPP_STATE(6.0f, G->cu_demon1_stand8);
-	QCPP_CALL(816139, 0, qct::cu_ai_stand);
+	QCPP_CALL(816153, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -133,7 +133,7 @@ void cu_demon1_stand8 ()
 	QCPP_ENTERF(22934, 2);
 	// void() cu_demon1_stand8 =[ $stand8, cu_demon1_stand9 ] {cu_ai_stand();}
 	QCPP_STATE(7.0f, G->cu_demon1_stand9);
-	QCPP_CALL(816142, 0, qct::cu_ai_stand);
+	QCPP_CALL(816156, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -143,7 +143,7 @@ void cu_demon1_stand9 ()
 	QCPP_ENTERF(22935, 2);
 	// void() cu_demon1_stand9 =[ $stand9, cu_demon1_stand10 ] {cu_ai_stand();}
 	QCPP_STATE(8.0f, G->cu_demon1_stand10);
-	QCPP_CALL(816145, 0, qct::cu_ai_stand);
+	QCPP_CALL(816159, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -153,7 +153,7 @@ void cu_demon1_stand10 ()
 	QCPP_ENTERF(22936, 2);
 	// void() cu_demon1_stand10 =[ $stand10, cu_demon1_stand11 ] {cu_ai_stand();}
 	QCPP_STATE(9.0f, G->cu_demon1_stand11);
-	QCPP_CALL(816148, 0, qct::cu_ai_stand);
+	QCPP_CALL(816162, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -163,7 +163,7 @@ void cu_demon1_stand11 ()
 	QCPP_ENTERF(22937, 2);
 	// void() cu_demon1_stand11 =[ $stand11, cu_demon1_stand12 ] {cu_ai_stand();}
 	QCPP_STATE(10.0f, G->cu_demon1_stand12);
-	QCPP_CALL(816151, 0, qct::cu_ai_stand);
+	QCPP_CALL(816165, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -173,7 +173,7 @@ void cu_demon1_stand12 ()
 	QCPP_ENTERF(22938, 2);
 	// void() cu_demon1_stand12 =[ $stand12, cu_demon1_stand13 ] {cu_ai_stand();}
 	QCPP_STATE(11.0f, G->cu_demon1_stand13);
-	QCPP_CALL(816154, 0, qct::cu_ai_stand);
+	QCPP_CALL(816168, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -183,7 +183,7 @@ void cu_demon1_stand13 ()
 	QCPP_ENTERF(22939, 2);
 	// void() cu_demon1_stand13 =[ $stand13, cu_demon1_stand1 ] {cu_ai_stand();}
 	QCPP_STATE(12.0f, G->cu_demon1_stand1);
-	QCPP_CALL(816157, 0, qct::cu_ai_stand);
+	QCPP_CALL(816171, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -199,7 +199,7 @@ void cu_demon1_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "demon/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55569, "demon/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55576, "demon/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(8);
 	qc::cu_ai_walk(8.0f);
@@ -214,7 +214,7 @@ void cu_demon1_walk2 ()
 	// void() cu_demon1_walk2 =[ $walk2,  cu_demon1_walk3 ] {cu_ai_walk(6);}
 	QCPP_STATE(14.0f, G->cu_demon1_walk3);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(816174, 1, qct::cu_ai_walk);
+	QCPP_CALL(816188, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -225,7 +225,7 @@ void cu_demon1_walk3 ()
 	// void() cu_demon1_walk3 =[ $walk3,  cu_demon1_walk4 ] {cu_ai_walk(6);}
 	QCPP_STATE(15.0f, G->cu_demon1_walk4);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(816178, 1, qct::cu_ai_walk);
+	QCPP_CALL(816192, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -236,7 +236,7 @@ void cu_demon1_walk4 ()
 	// void() cu_demon1_walk4 =[ $walk4,  cu_demon1_walk5 ] {cu_ai_walk(7);}
 	QCPP_STATE(16.0f, G->cu_demon1_walk5);
 	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(816182, 1, qct::cu_ai_walk);
+	QCPP_CALL(816196, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -247,7 +247,7 @@ void cu_demon1_walk5 ()
 	// void() cu_demon1_walk5 =[ $walk5,  cu_demon1_walk6 ] {cu_ai_walk(4);}
 	QCPP_STATE(17.0f, G->cu_demon1_walk6);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(816186, 1, qct::cu_ai_walk);
+	QCPP_CALL(816200, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -258,7 +258,7 @@ void cu_demon1_walk6 ()
 	// void() cu_demon1_walk6 =[ $walk6,  cu_demon1_walk7 ] {cu_ai_walk(6);}
 	QCPP_STATE(18.0f, G->cu_demon1_walk7);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(816190, 1, qct::cu_ai_walk);
+	QCPP_CALL(816204, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -269,7 +269,7 @@ void cu_demon1_walk7 ()
 	// void() cu_demon1_walk7 =[ $walk7,  cu_demon1_walk8 ] {cu_ai_walk(10);}
 	QCPP_STATE(19.0f, G->cu_demon1_walk8);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(816194, 1, qct::cu_ai_walk);
+	QCPP_CALL(816208, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -280,7 +280,7 @@ void cu_demon1_walk8 ()
 	// void() cu_demon1_walk8 =[ $walk8,  cu_demon1_walk1 ] {cu_ai_walk(10);}
 	QCPP_STATE(20.0f, G->cu_demon1_walk1);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(816198, 1, qct::cu_ai_walk);
+	QCPP_CALL(816212, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -333,10 +333,10 @@ void cu_demon1_run1 ()
 	QCPP_ENTERF(22949, 2);
 	// void() cu_demon1_run1 = [ $run1, cu_demon1_run2 ] { cu_nmfast();
 	QCPP_STATE(21.0f, G->cu_demon1_run2);
-	QCPP_CALL(816229, 0, qct::cu_nmfast);
+	QCPP_CALL(816243, 0, qct::cu_nmfast);
 	// cu_ai_run(20);
 	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(816231, 1, qct::cu_ai_run);
+	QCPP_CALL(816245, 1, qct::cu_ai_run);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -347,9 +347,9 @@ void cu_demon1_run2 ()
 	QCPP_ENTERF(22950, 2);
 	// void() cu_demon1_run2 = [ $run2, cu_demon1_run3 ] { cu_nmfast(); cu_ai_run(15);}
 	QCPP_STATE(22.0f, G->cu_demon1_run3);
-	QCPP_CALL(816234, 0, qct::cu_nmfast);
+	QCPP_CALL(816248, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(816236, 1, qct::cu_ai_run);
+	QCPP_CALL(816250, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -359,9 +359,9 @@ void cu_demon1_run3 ()
 	QCPP_ENTERF(22951, 2);
 	// void() cu_demon1_run3 = [ $run3, cu_demon1_run4 ] { cu_nmfast(); cu_ai_run(36);}
 	QCPP_STATE(23.0f, G->cu_demon1_run4);
-	QCPP_CALL(816239, 0, qct::cu_nmfast);
+	QCPP_CALL(816253, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 36.0f;
-	QCPP_CALL(816241, 1, qct::cu_ai_run);
+	QCPP_CALL(816255, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -371,9 +371,9 @@ void cu_demon1_run4 ()
 	QCPP_ENTERF(22952, 2);
 	// void() cu_demon1_run4 = [ $run4, cu_demon1_run5 ] { cu_nmfast(); cu_ai_run(20);}
 	QCPP_STATE(24.0f, G->cu_demon1_run5);
-	QCPP_CALL(816244, 0, qct::cu_nmfast);
+	QCPP_CALL(816258, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(816246, 1, qct::cu_ai_run);
+	QCPP_CALL(816260, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -383,9 +383,9 @@ void cu_demon1_run5 ()
 	QCPP_ENTERF(22953, 2);
 	// void() cu_demon1_run5 = [ $run5, cu_demon1_run6 ] { cu_nmfast(); cu_ai_run(15);}
 	QCPP_STATE(25.0f, G->cu_demon1_run6);
-	QCPP_CALL(816249, 0, qct::cu_nmfast);
+	QCPP_CALL(816263, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(816251, 1, qct::cu_ai_run);
+	QCPP_CALL(816265, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -401,7 +401,7 @@ void cu_demon1_run6 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "demon/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55569, "demon/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55576, "demon/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -413,10 +413,10 @@ void cu_demon1_charge1 ()
 	QCPP_ENTERF(22955, 2);
 	// void() cu_demon1_charge1 =[ $run1, cu_demon1_charge2 ] {cu_nmfast(); cu_ai_rush(20); cu_DemonCheckAttack();}
 	QCPP_STATE(21.0f, G->cu_demon1_charge2);
-	QCPP_CALL(816272, 0, qct::cu_nmfast);
+	QCPP_CALL(816286, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(816274, 1, qct::cu_ai_rush);
-	QCPP_CALL(816275, 0, qct::cu_DemonCheckAttack);
+	QCPP_CALL(816288, 1, qct::cu_ai_rush);
+	QCPP_CALL(816289, 0, qct::cu_DemonCheckAttack);
 	QCPP_LEAVE(); return;
 }
 
@@ -426,10 +426,10 @@ void cu_demon1_charge2 ()
 	QCPP_ENTERF(22956, 2);
 	// void() cu_demon1_charge2 =[ $run2, cu_demon1_charge3 ] {cu_nmfast(); cu_ai_rush(15); cu_DemonCheckAttack();}
 	QCPP_STATE(22.0f, G->cu_demon1_charge3);
-	QCPP_CALL(816278, 0, qct::cu_nmfast);
+	QCPP_CALL(816292, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(816280, 1, qct::cu_ai_rush);
-	QCPP_CALL(816281, 0, qct::cu_DemonCheckAttack);
+	QCPP_CALL(816294, 1, qct::cu_ai_rush);
+	QCPP_CALL(816295, 0, qct::cu_DemonCheckAttack);
 	QCPP_LEAVE(); return;
 }
 
@@ -439,10 +439,10 @@ void cu_demon1_charge3 ()
 	QCPP_ENTERF(22957, 2);
 	// void() cu_demon1_charge3 =[ $run3, cu_demon1_charge4 ] {cu_nmfast(); cu_ai_rush(36); cu_DemonCheckAttack();}
 	QCPP_STATE(23.0f, G->cu_demon1_charge4);
-	QCPP_CALL(816284, 0, qct::cu_nmfast);
+	QCPP_CALL(816298, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 36.0f;
-	QCPP_CALL(816286, 1, qct::cu_ai_rush);
-	QCPP_CALL(816287, 0, qct::cu_DemonCheckAttack);
+	QCPP_CALL(816300, 1, qct::cu_ai_rush);
+	QCPP_CALL(816301, 0, qct::cu_DemonCheckAttack);
 	QCPP_LEAVE(); return;
 }
 
@@ -452,10 +452,10 @@ void cu_demon1_charge4 ()
 	QCPP_ENTERF(22958, 2);
 	// void() cu_demon1_charge4 =[ $run4, cu_demon1_charge5 ] {cu_nmfast(); cu_ai_rush(20); cu_DemonCheckAttack();}
 	QCPP_STATE(24.0f, G->cu_demon1_charge5);
-	QCPP_CALL(816290, 0, qct::cu_nmfast);
+	QCPP_CALL(816304, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(816292, 1, qct::cu_ai_rush);
-	QCPP_CALL(816293, 0, qct::cu_DemonCheckAttack);
+	QCPP_CALL(816306, 1, qct::cu_ai_rush);
+	QCPP_CALL(816307, 0, qct::cu_DemonCheckAttack);
 	QCPP_LEAVE(); return;
 }
 
@@ -465,10 +465,10 @@ void cu_demon1_charge5 ()
 	QCPP_ENTERF(22959, 2);
 	// void() cu_demon1_charge5 =[ $run5, cu_demon1_charge6 ] {cu_nmfast(); cu_ai_rush(15); cu_DemonCheckAttack();}
 	QCPP_STATE(25.0f, G->cu_demon1_charge6);
-	QCPP_CALL(816296, 0, qct::cu_nmfast);
+	QCPP_CALL(816310, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(816298, 1, qct::cu_ai_rush);
-	QCPP_CALL(816299, 0, qct::cu_DemonCheckAttack);
+	QCPP_CALL(816312, 1, qct::cu_ai_rush);
+	QCPP_CALL(816313, 0, qct::cu_DemonCheckAttack);
 	QCPP_LEAVE(); return;
 }
 
@@ -478,10 +478,10 @@ void cu_demon1_charge6 ()
 	QCPP_ENTERF(22960, 2);
 	// void() cu_demon1_charge6 =[ $run6, cu_demon1_run1 ]   {cu_nmfast(); cu_ai_rush(36); cu_DemonCheckAttack();}
 	QCPP_STATE(26.0f, G->cu_demon1_run1);
-	QCPP_CALL(816302, 0, qct::cu_nmfast);
+	QCPP_CALL(816316, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 36.0f;
-	QCPP_CALL(816304, 1, qct::cu_ai_rush);
-	QCPP_CALL(816305, 0, qct::cu_DemonCheckAttack);
+	QCPP_CALL(816318, 1, qct::cu_ai_rush);
+	QCPP_CALL(816319, 0, qct::cu_DemonCheckAttack);
 	QCPP_LEAVE(); return;
 }
 
@@ -491,7 +491,7 @@ void cu_demon1_pain1 ()
 	QCPP_ENTERF(22961, 2);
 	// void() cu_demon1_pain1 =[ $pain1, cu_demon1_pain2 ] {cu_nmfast();}
 	QCPP_STATE(39.0f, G->cu_demon1_pain2);
-	QCPP_CALL(816308, 0, qct::cu_nmfast);
+	QCPP_CALL(816322, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -501,7 +501,7 @@ void cu_demon1_pain2 ()
 	QCPP_ENTERF(22962, 2);
 	// void() cu_demon1_pain2 =[ $pain2, cu_demon1_pain3 ] {cu_nmfast();}
 	QCPP_STATE(40.0f, G->cu_demon1_pain3);
-	QCPP_CALL(816311, 0, qct::cu_nmfast);
+	QCPP_CALL(816325, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -511,7 +511,7 @@ void cu_demon1_pain3 ()
 	QCPP_ENTERF(22963, 2);
 	// void() cu_demon1_pain3 =[ $pain3, cu_demon1_pain4 ] {cu_nmfast();}
 	QCPP_STATE(41.0f, G->cu_demon1_pain4);
-	QCPP_CALL(816314, 0, qct::cu_nmfast);
+	QCPP_CALL(816328, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -521,7 +521,7 @@ void cu_demon1_pain4 ()
 	QCPP_ENTERF(22964, 2);
 	// void() cu_demon1_pain4 =[ $pain4, cu_demon1_pain5 ] {cu_nmfast();}
 	QCPP_STATE(42.0f, G->cu_demon1_pain5);
-	QCPP_CALL(816317, 0, qct::cu_nmfast);
+	QCPP_CALL(816331, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -531,7 +531,7 @@ void cu_demon1_pain5 ()
 	QCPP_ENTERF(22965, 2);
 	// void() cu_demon1_pain5 =[ $pain5, cu_demon1_pain6 ] {cu_nmfast();}
 	QCPP_STATE(43.0f, G->cu_demon1_pain6);
-	QCPP_CALL(816320, 0, qct::cu_nmfast);
+	QCPP_CALL(816334, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -541,7 +541,7 @@ void cu_demon1_pain6 ()
 	QCPP_ENTERF(22966, 2);
 	// void() cu_demon1_pain6 =[ $pain6, cu_demon1_run1 ] {cu_nmfast();}
 	QCPP_STATE(44.0f, G->cu_demon1_run1);
-	QCPP_CALL(816323, 0, qct::cu_nmfast);
+	QCPP_CALL(816337, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -572,7 +572,7 @@ void cu_demon1_pain (int, float cu_damage)
 	// cu_PainFinished(1);
 	qc::cu_PainFinished(1.0f);
 	// sound (self, cu_CHAN_VOICE, "demon/dpain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55568, "demon/dpain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55575, "demon/dpain1.wav"), 1.0f, G->TRUE_);
 	// cu_demon1_pain1 ();
 	qc::cu_demon1_pain1();
 	// }
@@ -588,10 +588,10 @@ void cu_demon1_die1 ()
 	// sound (self, cu_CHAN_VOICE, "demon/ddeath.wav", 1, cu_ATTN_NORM);}
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55565, "demon/ddeath.wav");
+	I(OFS_PARM2) = QSTR(55572, "demon/ddeath.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(816354, 5, qct::sound);
+	QCPP_CALL(816368, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -619,7 +619,7 @@ void cu_demon1_die4 ()
 	QCPP_ENTERF(22971, 4);
 	// void() cu_demon1_die4  =[ $death4,  cu_demon1_die5 ] {self.solid = cu_SOLID_NOT;}
 	QCPP_STATE(48.0f, G->cu_demon1_die5);
-	QSETF(G->self, fld::solid, 816361, 0.0f);
+	QSETF(G->self, fld::solid, 816375, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -676,7 +676,7 @@ void cu_demon_die ()
 	if (E(G->self)->health < -80.0f)
 	{
 		// cu_Gib ("progs/h_demon.mdl", self.health);
-		qc::cu_Gib(QSTR(53701, "progs/h_demon.mdl"), E(G->self)->health);
+		qc::cu_Gib(QSTR(53708, "progs/h_demon.mdl"), E(G->self)->health);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -714,7 +714,7 @@ void cu_demon1_jump1 ()
 	// cu_ai_attack_finished(0.5);
 	qc::cu_ai_attack_finished(0.5f);
 	// sound (self, cu_CHAN_VOICE, "demon/djump.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55567, "demon/djump.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55574, "demon/djump.wav"), 1.0f, G->TRUE_);
 	// cu_nmfast();
 	qc::cu_nmfast();
 	// }
@@ -727,8 +727,8 @@ void cu_demon1_jump2 ()
 	QCPP_ENTERF(22980, 2);
 	// void() cu_demon1_jump2 =[ $leap2,  cu_demon1_jump3 ] {cu_nmfast(); cu_ai_face();}
 	QCPP_STATE(28.0f, G->cu_demon1_jump3);
-	QCPP_CALL(816402, 0, qct::cu_nmfast);
-	QCPP_CALL(816403, 0, qct::cu_ai_face);
+	QCPP_CALL(816416, 0, qct::cu_nmfast);
+	QCPP_CALL(816417, 0, qct::cu_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -738,8 +738,8 @@ void cu_demon1_jump3 ()
 	QCPP_ENTERF(22981, 2);
 	// void() cu_demon1_jump3 =[ $leap3,  cu_demon1_jump4 ] {cu_nmfast(); cu_ai_face();}
 	QCPP_STATE(29.0f, G->cu_demon1_jump4);
-	QCPP_CALL(816406, 0, qct::cu_nmfast);
-	QCPP_CALL(816407, 0, qct::cu_ai_face);
+	QCPP_CALL(816420, 0, qct::cu_nmfast);
+	QCPP_CALL(816421, 0, qct::cu_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -750,11 +750,11 @@ void cu_demon1_jump4 ()
 	// void() cu_demon1_jump4 =[ $leap4,  cu_demon1_jump5 ]
 	QCPP_STATE(30.0f, G->cu_demon1_jump5);
 	// cu_nmfast();
-	QCPP_CALL(816410, 0, qct::cu_nmfast);
+	QCPP_CALL(816424, 0, qct::cu_nmfast);
 	// cu_ai_face();
-	QCPP_CALL(816411, 0, qct::cu_ai_face);
+	QCPP_CALL(816425, 0, qct::cu_ai_face);
 	// cu_Demon_Jump();
-	QCPP_CALL(816412, 0, qct::cu_Demon_Jump);
+	QCPP_CALL(816426, 0, qct::cu_Demon_Jump);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -765,7 +765,7 @@ void cu_demon1_jump5 ()
 	QCPP_ENTERF(22983, 2);
 	// void() cu_demon1_jump5 =[ $leap5,  cu_demon1_jump6 ] {cu_nmfast();}
 	QCPP_STATE(31.0f, G->cu_demon1_jump6);
-	QCPP_CALL(816415, 0, qct::cu_nmfast);
+	QCPP_CALL(816429, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -775,7 +775,7 @@ void cu_demon1_jump6 ()
 	QCPP_ENTERF(22984, 2);
 	// void() cu_demon1_jump6 =[ $leap6,  cu_demon1_jump7 ] {cu_nmfast();}
 	QCPP_STATE(32.0f, G->cu_demon1_jump7);
-	QCPP_CALL(816418, 0, qct::cu_nmfast);
+	QCPP_CALL(816432, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -785,7 +785,7 @@ void cu_demon1_jump7 ()
 	QCPP_ENTERF(22985, 2);
 	// void() cu_demon1_jump7 =[ $leap7,  cu_demon1_jump8 ] {cu_nmfast();}
 	QCPP_STATE(33.0f, G->cu_demon1_jump8);
-	QCPP_CALL(816421, 0, qct::cu_nmfast);
+	QCPP_CALL(816435, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -795,7 +795,7 @@ void cu_demon1_jump8 ()
 	QCPP_ENTERF(22986, 2);
 	// void() cu_demon1_jump8 =[  $leap8,  cu_demon1_jump9 ] {cu_nmfast();}
 	QCPP_STATE(34.0f, G->cu_demon1_jump9);
-	QCPP_CALL(816424, 0, qct::cu_nmfast);
+	QCPP_CALL(816438, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -805,7 +805,7 @@ void cu_demon1_jump9 ()
 	QCPP_ENTERF(22987, 2);
 	// void() cu_demon1_jump9 =[  $leap9,  cu_demon1_jump10 ] {cu_nmfast();}
 	QCPP_STATE(35.0f, G->cu_demon1_jump10);
-	QCPP_CALL(816427, 0, qct::cu_nmfast);
+	QCPP_CALL(816441, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -817,9 +817,9 @@ void cu_demon1_jump10 ()
 	QCPP_STATE(36.0f, G->cu_demon1_airthink);
 	qc::cu_nmfast();
 	// self.oldorigin = self.origin;
-	QSETV3(G->self, fld::oldorigin, 816432, E(G->self)->origin);
+	QSETV3(G->self, fld::oldorigin, 816446, E(G->self)->origin);
 	// self.cu_lifetime_finished = time + 3;
-	QSETF(G->self, fld::cu_lifetime_finished, 816435, G->time + 3.0f);
+	QSETF(G->self, fld::cu_lifetime_finished, 816449, G->time + 3.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -830,7 +830,7 @@ void cu_demon1_jump11 ()
 	QCPP_ENTERF(22989, 2);
 	// void() cu_demon1_jump11 =[  $leap11, cu_demon1_jump12 ] {cu_nmfast();}
 	QCPP_STATE(37.0f, G->cu_demon1_jump12);
-	QCPP_CALL(816439, 0, qct::cu_nmfast);
+	QCPP_CALL(816453, 0, qct::cu_nmfast);
 	QCPP_LEAVE(); return;
 }
 
@@ -840,8 +840,8 @@ void cu_demon1_jump12 ()
 	QCPP_ENTERF(22990, 2);
 	// void() cu_demon1_jump12 =[  $leap12, cu_demon1_run1 ] {cu_nmfast();cu_ai_face();}
 	QCPP_STATE(38.0f, G->cu_demon1_run1);
-	QCPP_CALL(816442, 0, qct::cu_nmfast);
-	QCPP_CALL(816443, 0, qct::cu_ai_face);
+	QCPP_CALL(816456, 0, qct::cu_nmfast);
+	QCPP_CALL(816457, 0, qct::cu_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -851,9 +851,9 @@ void cu_demon1_airthink ()
 	QCPP_ENTERF(22991, 8);
 	int t0, t1;
 	// self.think = cu_demon1_airthink;
-	QSETI(G->self, fld::think, 816445, G->cu_demon1_airthink);
+	QSETI(G->self, fld::think, 816459, G->cu_demon1_airthink);
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 816448);
+	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 816462);
 	QCPP_STOREP(t1, QI(G->time + 0.100000001f));
 	// if (time >= self.cu_lifetime_finished)
 	if (G->time >= E(G->self)->cu_lifetime_finished)
@@ -877,7 +877,7 @@ void cu_demon1_airthink ()
 		QCPP_LEAVE(); return;
 	}
 	// self.oldorigin = self.origin;
-	QSETV3(G->self, fld::oldorigin, 816466, E(G->self)->origin);
+	QSETV3(G->self, fld::oldorigin, 816480, E(G->self)->origin);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -893,7 +893,7 @@ void cu_Demon_JumpTouchGround ()
 		QCPP_LEAVE(); return;
 	}
 	// self.touch = cu_SUB_Null;
-	QSETI(G->self, fld::touch, 816473, G->cu_SUB_Null);
+	QSETI(G->self, fld::touch, 816487, G->cu_SUB_Null);
 	// if (checkbottom(self))  // safely on ground
 	t0 = QBUILTINF(qb::checkbottom, G->self) != 0.0f;
 	if (QI(t0))
@@ -910,9 +910,9 @@ void cu_Demon_JumpTouchGround ()
 		QCPP_LEAVE(); return;
 	}
 	// self.think = cu_demon1_jump1;
-	QSETI(G->self, fld::think, 816486, G->cu_demon1_jump1);
+	QSETI(G->self, fld::think, 816500, G->cu_demon1_jump1);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 816489, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 816503, G->time + 0.100000001f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -921,7 +921,7 @@ void cu_Demon_JumpTouchGround ()
 void cu_Demon_JumpTouch ()
 {
 	QCPP_ENTERF(22993, 3);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_ldmg, t0;
 	// if (self.health <= 0)
 	if (E(G->self)->health <= 0.0f)
@@ -937,7 +937,7 @@ void cu_Demon_JumpTouch ()
 		if (QI(t0))
 		{
 			// if (other.classname != "player" || time > self.cu_touch_time) // fix for landing on the player's head
-			t0 = QCPP_SNE(E(G->other)->classname, QSTR(53476, "player"));
+			t0 = QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"));
 			if (!QI(t0))
 			{
 				t1 = G->time > E(G->self)->cu_touch_time;
@@ -945,10 +945,10 @@ void cu_Demon_JumpTouch ()
 			if (t0 || t1)
 			{
 				// if (other.classname == "player")
-				if (QCPP_SEQ(E(G->other)->classname, QSTR(53476, "player")))
+				if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 				{
 					// self.cu_touch_time = time + 0.2;
-					QSETF(G->self, fld::cu_touch_time, 816514, G->time + 0.200000003f);
+					QSETF(G->self, fld::cu_touch_time, 816528, G->time + 0.200000003f);
 				}
 				// cu_ldmg = 40 + 10 * random();
 				t0 = 10.0f * qbi::random();
@@ -974,26 +974,26 @@ void cu_Demon_Jump ()
 	// if (!self.speed) self.speed = cu_DEMON_LEAP_VEL;
 	if (!QI(E(G->self)->speed))
 	{
-		QSETF(G->self, fld::speed, 816531, G->ad_CG_OGRE);
+		QSETF(G->self, fld::speed, 816545, G->ad_CG_OGRE);
 	}
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
 	// cu_leap = cu_SinCos(self.height);
 	cu_leap = qc::cu_SinCos(E(G->self)->height);
 	// self.velocity = v_forward * cu_leap_y;
-	QSETV3(G->self, fld::velocity, 816539, G->v_forward * cu_leap.y);
+	QSETV3(G->self, fld::velocity, 816553, G->v_forward * cu_leap.y);
 	// self.velocity_z = cu_leap_x;
-	QSETF(G->self, fld::velocity_z, 816541, cu_leap.x);
+	QSETF(G->self, fld::velocity_z, 816555, cu_leap.x);
 	// self.velocity *= self.speed;
 	v0 = E(G->self)->velocity * E(G->self)->speed;
-	QSETV3(G->self, fld::velocity, 816546, v0);
+	QSETV3(G->self, fld::velocity, 816560, v0);
 	// self.touch = cu_Demon_JumpTouch;
-	QSETI(G->self, fld::touch, 816548, G->cu_Demon_JumpTouch);
+	QSETI(G->self, fld::touch, 816562, G->cu_Demon_JumpTouch);
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 	F(OFS_RETURN) = qc::cu_not(E(G->self)->flags, G->FL_ONGROUND_);
-	QSETF(G->self, fld::flags, 816553, F(OFS_RETURN));
+	QSETF(G->self, fld::flags, 816567, F(OFS_RETURN));
 	// self.height = 0;
-	QSETF(G->self, fld::height, 816555, 0.0f);
+	QSETF(G->self, fld::height, 816569, 0.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1002,8 +1002,8 @@ void cu_Demon_Jump ()
 float cu_Demon_JumpSweep (glm::vec3 cu_attack, float cu_ang)
 {
 	QCPP_ENTERF(22995, 3);
-	float cu_headfails = F(77467); // (read before written on a path: the VM's slot)
-	float cu_stepfails = F(77468); // (read before written on a path: the VM's slot)
+	float cu_headfails = F(77484); // (read before written on a path: the VM's slot)
+	float cu_stepfails = F(77485); // (read before written on a path: the VM's slot)
 	float cu_sweepdist, x, y, z;
 	glm::vec3 cu_corner, cu_wmins, cu_dir, cu_arc, cu_hullsize;
 	// float cu_sweepdist = 160;
@@ -1117,9 +1117,9 @@ float cu_CheckDemonJumpClearance (glm::vec3 cu_attack)
 		if (t0 && t1)
 		{
 			// self.speed += 25;
-			QSETF(G->self, fld::speed, 816650, E(G->self)->speed + 25.0f);
+			QSETF(G->self, fld::speed, 816664, E(G->self)->speed + 25.0f);
 			// self.height -= 10;
-			QSETF(G->self, fld::height, 816654, E(G->self)->height - 10.0f);
+			QSETF(G->self, fld::height, 816668, E(G->self)->height - 10.0f);
 			// cu_try = cu_Demon_JumpSweep(cu_attack, self.height);
 			cu_try = qc::cu_Demon_JumpSweep(cu_attack, E(G->self)->height);
 			// else if (cu_try == cu_DEMON_BLOCKED_TOE && self.height <= 35)
@@ -1132,9 +1132,9 @@ float cu_CheckDemonJumpClearance (glm::vec3 cu_attack)
 		}
 		if (!(t0 && t1)) break;
 		// self.height += 10;
-		QSETF(G->self, fld::height, 816669, E(G->self)->height + 10.0f);
+		QSETF(G->self, fld::height, 816683, E(G->self)->height + 10.0f);
 		// self.speed -= 25;
-		QSETF(G->self, fld::speed, 816673, E(G->self)->speed - 25.0f);
+		QSETF(G->self, fld::speed, 816687, E(G->self)->speed - 25.0f);
 		// cu_try = cu_Demon_JumpSweep(cu_attack, self.height);
 		cu_try = qc::cu_Demon_JumpSweep(cu_attack, E(G->self)->height);
 	}
@@ -1146,7 +1146,7 @@ float cu_CheckDemonJumpClearance (glm::vec3 cu_attack)
 		return QRET(G->TRUE_);
 	}
 	// self.height = 0;
-	QSETF(G->self, fld::height, 816685, 0.0f);
+	QSETF(G->self, fld::height, 816699, 0.0f);
 	// return cu_FALSE;
 	return QRET(0.0f);
 }
@@ -1155,7 +1155,7 @@ float cu_CheckDemonJumpClearance (glm::vec3 cu_attack)
 float cu_CheckDemonJump ()
 {
 	QCPP_ENTERF(22997, 3);
-	float t5 = F(87855); // (read before written on a path: the VM's slot)
+	float t5 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_d, cu_ang, t4;
 	glm::vec3 cu_org, cu_dir, cu_tgt, angles;
 	// if (!(self.flags & cu_FL_ONGROUND))
@@ -1257,18 +1257,18 @@ float cu_CheckDemonJump ()
 		return QRET(0.0f);
 	}
 	// self.speed = cu_DEMON_LEAP_VEL;
-	QSETF(G->self, fld::speed, 816791, G->ad_CG_OGRE);
+	QSETF(G->self, fld::speed, 816805, G->ad_CG_OGRE);
 	// if (cu_ang < 8)
 	if (cu_ang < 8.0f)
 	{
 		// self.speed -= (8-cu_ang) * 15; // super rough
 		t4 = E(G->self)->speed - ((8.0f - cu_ang) * 15.0f);
-		QSETF(G->self, fld::speed, 816799, t4);
+		QSETF(G->self, fld::speed, 816813, t4);
 		// cu_ang = 16 - cu_ang;
 		cu_ang = 16.0f - cu_ang;
 	}
 	// self.height = cu_ang;
-	QSETF(G->self, fld::height, 816802, cu_ang);
+	QSETF(G->self, fld::height, 816816, cu_ang);
 	// return cu_CheckDemonJumpClearance(cu_dir);
 	return QRET(qc::cu_CheckDemonJumpClearance(cu_dir));
 }
@@ -1279,9 +1279,9 @@ void cu_demon1_atta1 ()
 	QCPP_ENTERF(22998, 2);
 	// void() cu_demon1_atta1 = [ $attacka1, cu_demon1_atta2 ] {cu_nmfast(); cu_ai_charge(4);}
 	QCPP_STATE(54.0f, G->cu_demon1_atta2);
-	QCPP_CALL(816808, 0, qct::cu_nmfast);
+	QCPP_CALL(816822, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(816810, 1, qct::cu_ai_charge);
+	QCPP_CALL(816824, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1291,9 +1291,9 @@ void cu_demon1_atta2 ()
 	QCPP_ENTERF(22999, 2);
 	// void() cu_demon1_atta2 = [ $attacka2, cu_demon1_atta3 ] {cu_nmfast(); cu_ai_charge(0);}
 	QCPP_STATE(55.0f, G->cu_demon1_atta3);
-	QCPP_CALL(816813, 0, qct::cu_nmfast);
+	QCPP_CALL(816827, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(816815, 1, qct::cu_ai_charge);
+	QCPP_CALL(816829, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1303,9 +1303,9 @@ void cu_demon1_atta3 ()
 	QCPP_ENTERF(23000, 2);
 	// void() cu_demon1_atta3 = [ $attacka3, cu_demon1_atta4 ] {cu_nmfast(); cu_ai_charge(0);}
 	QCPP_STATE(56.0f, G->cu_demon1_atta4);
-	QCPP_CALL(816818, 0, qct::cu_nmfast);
+	QCPP_CALL(816832, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(816820, 1, qct::cu_ai_charge);
+	QCPP_CALL(816834, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1315,9 +1315,9 @@ void cu_demon1_atta4 ()
 	QCPP_ENTERF(23001, 2);
 	// void() cu_demon1_atta4 = [ $attacka4, cu_demon1_atta5 ] {cu_nmfast(); cu_ai_charge(1);}
 	QCPP_STATE(57.0f, G->cu_demon1_atta5);
-	QCPP_CALL(816823, 0, qct::cu_nmfast);
+	QCPP_CALL(816837, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(816825, 1, qct::cu_ai_charge);
+	QCPP_CALL(816839, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1327,11 +1327,11 @@ void cu_demon1_atta5 ()
 	QCPP_ENTERF(23002, 2);
 	// void() cu_demon1_atta5 = [ $attacka5, cu_demon1_atta6 ] {cu_nmfast(); cu_ai_charge(2); cu_Demon_Melee(200);}
 	QCPP_STATE(58.0f, G->cu_demon1_atta6);
-	QCPP_CALL(816828, 0, qct::cu_nmfast);
+	QCPP_CALL(816842, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(816830, 1, qct::cu_ai_charge);
+	QCPP_CALL(816844, 1, qct::cu_ai_charge);
 	F(OFS_PARM0) = 200.0f;
-	QCPP_CALL(816832, 1, qct::cu_Demon_Melee);
+	QCPP_CALL(816846, 1, qct::cu_Demon_Melee);
 	QCPP_LEAVE(); return;
 }
 
@@ -1341,9 +1341,9 @@ void cu_demon1_atta6 ()
 	QCPP_ENTERF(23003, 2);
 	// void() cu_demon1_atta6 = [ $attacka6, cu_demon1_atta7 ] {cu_nmfast(); cu_ai_charge(1);}
 	QCPP_STATE(59.0f, G->cu_demon1_atta7);
-	QCPP_CALL(816835, 0, qct::cu_nmfast);
+	QCPP_CALL(816849, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(816837, 1, qct::cu_ai_charge);
+	QCPP_CALL(816851, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1353,9 +1353,9 @@ void cu_demon1_atta7 ()
 	QCPP_ENTERF(23004, 2);
 	// void() cu_demon1_atta7 = [ $attacka7, cu_demon1_atta8 ] {cu_nmfast(); cu_ai_charge(6);}
 	QCPP_STATE(60.0f, G->cu_demon1_atta8);
-	QCPP_CALL(816840, 0, qct::cu_nmfast);
+	QCPP_CALL(816854, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(816842, 1, qct::cu_ai_charge);
+	QCPP_CALL(816856, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1365,9 +1365,9 @@ void cu_demon1_atta8 ()
 	QCPP_ENTERF(23005, 2);
 	// void() cu_demon1_atta8 = [ $attacka8, cu_demon1_atta9 ] {cu_nmfast(); cu_ai_charge(8);}
 	QCPP_STATE(61.0f, G->cu_demon1_atta9);
-	QCPP_CALL(816845, 0, qct::cu_nmfast);
+	QCPP_CALL(816859, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(816847, 1, qct::cu_ai_charge);
+	QCPP_CALL(816861, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1377,9 +1377,9 @@ void cu_demon1_atta9 ()
 	QCPP_ENTERF(23006, 2);
 	// void() cu_demon1_atta9 = [ $attacka9, cu_demon1_atta10 ] {cu_nmfast(); cu_ai_charge(4);}
 	QCPP_STATE(62.0f, G->cu_demon1_atta10);
-	QCPP_CALL(816850, 0, qct::cu_nmfast);
+	QCPP_CALL(816864, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(816852, 1, qct::cu_ai_charge);
+	QCPP_CALL(816866, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1389,9 +1389,9 @@ void cu_demon1_atta10 ()
 	QCPP_ENTERF(23007, 2);
 	// void() cu_demon1_atta10 = [ $attacka10, cu_demon1_atta11 ] {cu_nmfast(); cu_ai_charge(2);}
 	QCPP_STATE(63.0f, G->cu_demon1_atta11);
-	QCPP_CALL(816855, 0, qct::cu_nmfast);
+	QCPP_CALL(816869, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(816857, 1, qct::cu_ai_charge);
+	QCPP_CALL(816871, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1401,9 +1401,9 @@ void cu_demon1_atta11 ()
 	QCPP_ENTERF(23008, 2);
 	// void() cu_demon1_atta11 = [ $attacka11, cu_demon1_atta12 ] {cu_nmfast(); cu_Demon_Melee(-200);}
 	QCPP_STATE(64.0f, G->cu_demon1_atta12);
-	QCPP_CALL(816860, 0, qct::cu_nmfast);
+	QCPP_CALL(816874, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = -200.0f;
-	QCPP_CALL(816862, 1, qct::cu_Demon_Melee);
+	QCPP_CALL(816876, 1, qct::cu_Demon_Melee);
 	QCPP_LEAVE(); return;
 }
 
@@ -1413,9 +1413,9 @@ void cu_demon1_atta12 ()
 	QCPP_ENTERF(23009, 2);
 	// void() cu_demon1_atta12 = [ $attacka12, cu_demon1_atta13 ] {cu_nmfast(); cu_ai_charge(5);}
 	QCPP_STATE(65.0f, G->cu_demon1_atta13);
-	QCPP_CALL(816865, 0, qct::cu_nmfast);
+	QCPP_CALL(816879, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(816867, 1, qct::cu_ai_charge);
+	QCPP_CALL(816881, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1425,9 +1425,9 @@ void cu_demon1_atta13 ()
 	QCPP_ENTERF(23010, 2);
 	// void() cu_demon1_atta13 = [ $attacka13, cu_demon1_atta14 ] {cu_nmfast(); cu_ai_charge(8);}
 	QCPP_STATE(66.0f, G->cu_demon1_atta14);
-	QCPP_CALL(816870, 0, qct::cu_nmfast);
+	QCPP_CALL(816884, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(816872, 1, qct::cu_ai_charge);
+	QCPP_CALL(816886, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1437,9 +1437,9 @@ void cu_demon1_atta14 ()
 	QCPP_ENTERF(23011, 2);
 	// void() cu_demon1_atta14 = [ $attacka14, cu_demon1_atta15 ] {cu_nmfast(); cu_ai_charge(4);}
 	QCPP_STATE(67.0f, G->cu_demon1_atta15);
-	QCPP_CALL(816875, 0, qct::cu_nmfast);
+	QCPP_CALL(816889, 0, qct::cu_nmfast);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(816877, 1, qct::cu_ai_charge);
+	QCPP_CALL(816891, 1, qct::cu_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1458,7 +1458,7 @@ void cu_demon1_atta15 ()
 	t0 = qc::cu_CheckDemonMelee() != 0.0f;
 	if (QI(t0))
 	{
-		QSETI(G->self, fld::think, 816889, G->cu_demon1_atta1);
+		QSETI(G->self, fld::think, 816903, G->cu_demon1_atta1);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -1522,7 +1522,7 @@ void cu_Demon_Melee (float cu_side)
 		QCPP_LEAVE(); return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "demon/dhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55566, "demon/dhit2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(55573, "demon/dhit2.wav"), 1.0f, G->TRUE_);
 	// cu_ldmg = 10 + 5*random();
 	t0 = QI(5.0f * qbi::random());
 	cu_ldmg = 10.0f + QF(t0);
@@ -1559,7 +1559,7 @@ float cu_DemonCheckAttack ()
 	if (QI(t0))
 	{
 		// self.cu_attack_state = cu_AS_MELEE;
-		QSETF(G->self, fld::cu_attack_state, 816966, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::cu_attack_state, 816980, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -1568,14 +1568,14 @@ float cu_DemonCheckAttack ()
 	if (QI(t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
-		QSETF(G->self, fld::cu_attack_state, 816972, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::cu_attack_state, 816986, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
 	// self.speed = cu_DEMON_LEAP_VEL;
-	QSETF(G->self, fld::speed, 816975, G->ad_CG_OGRE);
+	QSETF(G->self, fld::speed, 816989, G->ad_CG_OGRE);
 	// self.height = 0;
-	QSETF(G->self, fld::height, 816977, 0.0f);
+	QSETF(G->self, fld::height, 816991, 0.0f);
 	// return cu_FALSE;
 	return QRET(0.0f);
 }
@@ -1585,40 +1585,40 @@ void cu_monster_demon_spawn ()
 {
 	QCPP_ENTERF(23016, 7);
 	// self.classname = "monster_demon1";
-	QSETI(G->self, fld::classname, 816980, QSTR(53513, "monster_demon1"));
+	QSETI(G->self, fld::classname, 816994, QSTR(53520, "monster_demon1"));
 	// self.solid = cu_SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 816982, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 816996, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/demon.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55461, "progs/demon.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(55468, "progs/demon.mdl"));
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
 	// self.health = 300;
-	QSETF(G->self, fld::health, 816991, 300.0f);
+	QSETF(G->self, fld::health, 817005, 300.0f);
 	// self.yaw_speed = 30;
-	QSETF(G->self, fld::yaw_speed, 816993, 30.0f);
+	QSETF(G->self, fld::yaw_speed, 817007, 30.0f);
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
-	QSETF(G->self, fld::cu_customflags, 816997, (float)((int)E(G->self)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+	QSETF(G->self, fld::cu_customflags, 817011, (float)((int)E(G->self)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 	// self.cu_th_stand = cu_demon1_stand1;
-	QSETI(G->self, fld::cu_th_stand, 816999, G->cu_demon1_stand1);
+	QSETI(G->self, fld::cu_th_stand, 817013, G->cu_demon1_stand1);
 	// self.cu_th_walk = cu_demon1_walk1;
-	QSETI(G->self, fld::cu_th_walk, 817001, G->cu_demon1_walk1);
+	QSETI(G->self, fld::cu_th_walk, 817015, G->cu_demon1_walk1);
 	// self.cu_th_run = cu_demon1_run1;
-	QSETI(G->self, fld::cu_th_run, 817003, G->cu_demon1_run1);
+	QSETI(G->self, fld::cu_th_run, 817017, G->cu_demon1_run1);
 	// self.cu_th_die = cu_demon_die;
-	QSETI(G->self, fld::cu_th_die, 817005, G->cu_demon_die);
+	QSETI(G->self, fld::cu_th_die, 817019, G->cu_demon_die);
 	// self.cu_th_melee = cu_demon1_atta1;
-	QSETI(G->self, fld::cu_th_melee, 817007, G->cu_demon1_atta1);
+	QSETI(G->self, fld::cu_th_melee, 817021, G->cu_demon1_atta1);
 	// self.cu_th_missile = cu_demon1_jump1;
-	QSETI(G->self, fld::cu_th_missile, 817009, G->cu_demon1_jump1);
+	QSETI(G->self, fld::cu_th_missile, 817023, G->cu_demon1_jump1);
 	// self.cu_th_pain = cu_demon1_pain;
-	QSETI(G->self, fld::cu_th_pain, 817011, G->cu_demon1_pain);
+	QSETI(G->self, fld::cu_th_pain, 817025, G->cu_demon1_pain);
 	// self.cu_th_checkattack = cu_DemonCheckAttack;
-	QSETI(G->self, fld::cu_th_checkattack, 817013, G->cu_DemonCheckAttack);
+	QSETI(G->self, fld::cu_th_checkattack, 817027, G->cu_DemonCheckAttack);
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was eviscerated by a Fiend";
-		QSETI(G->self, fld::deathtype, 817018, QSTR(76045, "was eviscerated by a Fiend"));
+		QSETI(G->self, fld::deathtype, 817032, QSTR(76052, "was eviscerated by a Fiend"));
 	}
 	// cu_walkmonster_start();
 	qc::cu_walkmonster_start();
@@ -1632,7 +1632,7 @@ void cu_monster_demon_spawner ()
 	QCPP_ENTERF(23017, 2);
 	// void() cu_monster_demon_spawner = {cu_mon_spawner_use(cu_monster_demon_spawn);}
 	I(OFS_PARM0) = G->cu_monster_demon_spawn;
-	QCPP_CALL(817023, 1, qct::cu_mon_spawner_use);
+	QCPP_CALL(817037, 1, qct::cu_mon_spawner_use);
 	QCPP_LEAVE(); return;
 }
 
@@ -1677,25 +1677,25 @@ void cu_monster_demon1 ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model ("progs/demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55461, "progs/demon.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(55468, "progs/demon.mdl"));
 	// precache_model ("progs/h_demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53701, "progs/h_demon.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53708, "progs/h_demon.mdl"));
 	// precache_sound ("demon/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55565, "demon/ddeath.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55572, "demon/ddeath.wav"));
 	// precache_sound ("demon/dhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55566, "demon/dhit2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55573, "demon/dhit2.wav"));
 	// precache_sound ("demon/djump.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55567, "demon/djump.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55574, "demon/djump.wav"));
 	// precache_sound ("demon/dpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55568, "demon/dpain1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55575, "demon/dpain1.wav"));
 	// precache_sound ("demon/idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55569, "demon/idle1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55576, "demon/idle1.wav"));
 	// precache_sound ("demon/sight2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53625, "demon/sight2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53632, "demon/sight2.wav"));
 	// precache_sound ("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54319, "misc/null.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
 	// self.health = 300;
-	QSETF(G->self, fld::health, 817056, 300.0f);
+	QSETF(G->self, fld::health, 817070, 300.0f);
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_demon_spawner ) ) return;

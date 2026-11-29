@@ -34,9 +34,9 @@ void VR_HostErrorTest_Raise ()
 	// entity e = world;
 	e = G->world;
 	// dprint("vr_hosterror_test: QuakeC writes a field of the world: a QuakeC error\n");
-	QBUILTIN(qb::dprint, QSTR(58626, "vr_hosterror_test: QuakeC writes a field of the world: a Qua..."));
+	QBUILTIN(qb::dprint, QSTR(58633, "vr_hosterror_test: QuakeC writes a field of the world: a Qua..."));
 	// e.frags = e.frags + 1;
-	QSETF(e, fld::frags, 269099, E(e)->frags + 1.0f);
+	QSETF(e, fld::frags, 269108, E(e)->frags + 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }

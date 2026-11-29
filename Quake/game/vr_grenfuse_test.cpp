@@ -65,17 +65,17 @@ void VR_GFT_End ()
 	int p;
 	// cvar_set("vr_grenade_catch", ftos(vr_gft_catch)); // (cvars set at once: a localcmd waits behind the run's script)
 	QBUILTIN(qb::ftos, G->vr_gft_catch);
-	QBUILTIN(qb::cvar_set, QSTR(52386, "vr_grenade_catch"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(52393, "vr_grenade_catch"), F(OFS_RETURN));
 	// cvar_set("vr_grenade_countdown", ftos(vr_gft_count));
 	QBUILTIN(qb::ftos, G->vr_gft_count);
-	QBUILTIN(qb::cvar_set, QSTR(52389, "vr_grenade_countdown"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(52396, "vr_grenade_countdown"), F(OFS_RETURN));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p != world)
 	if (p != G->world)
 	{
 		// p.takedamage = vr_gft_dmg;
-		QSETF(p, fld::takedamage, 329799, G->vr_gft_dmg);
+		QSETF(p, fld::takedamage, 329808, G->vr_gft_dmg);
 	}
 	// if(vr_gft_shooter != world)
 	if (G->vr_gft_shooter != G->world)
@@ -98,7 +98,7 @@ void VR_GFT_End ()
 	// vr_gft_on = 0;
 	G->vr_gft_on = 0.0f;
 	// cvar_set("vr_grenfuse_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(52400, "vr_grenfuse_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(52407, "vr_grenfuse_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -110,25 +110,25 @@ int VR_GFT_Name (float c)
 	// if(c == 0) { return "hand grenade"; }
 	if (c == 0.0f)
 	{
-		return QRET(QSTR(60727, "hand grenade"));
+		return QRET(QSTR(60734, "hand grenade"));
 	}
 	// if(c == 1) { return "launcher grenade"; }
 	if (c == 1.0f)
 	{
-		return QRET(QSTR(60728, "launcher grenade"));
+		return QRET(QSTR(60735, "launcher grenade"));
 	}
 	// if(c == 2) { return "ogre grenade"; }
 	if (c == 2.0f)
 	{
-		return QRET(QSTR(60729, "ogre grenade"));
+		return QRET(QSTR(60736, "ogre grenade"));
 	}
 	// if(c == 4) { return "launcher grenade grabbed mid-air"; }
 	if (c == 4.0f)
 	{
-		return QRET(QSTR(60730, "launcher grenade grabbed mid-air"));
+		return QRET(QSTR(60737, "launcher grenade grabbed mid-air"));
 	}
 	// return "launcher grenade, countdown off";
-	return QRET(QSTR(60731, "launcher grenade, countdown off"));
+	return QRET(QSTR(60738, "launcher grenade, countdown off"));
 }
 
 // vr_grenfuse_test.qc:82
@@ -166,9 +166,9 @@ int VR_GFT_Launch (int p)
 		QSETV(OFS_RETURN, qc::VR_GFT_Ahead(p, 160.0f));
 		g_ = qc::VR_HandGrenade_Make(p, 8.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
 		// g.velocity = '0 0 0';
-		QSETV3(g_, fld::velocity, 329865, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(g_, fld::velocity, 329874, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_HandGrenade_Arm(g, cVR_MainHand, "the test's pin");
-		qc::VR_HandGrenade_Arm(g_, G->TRUE_, QSTR(60732, "the test's pin"));
+		qc::VR_HandGrenade_Arm(g_, G->TRUE_, QSTR(60739, "the test's pin"));
 		// return g;
 		return QRET(g_);
 	}
@@ -188,24 +188,24 @@ int VR_GFT_Launch (int p)
 	// vr_gft_target = spawn();
 	G->vr_gft_target = QBUILTINI(qb::spawn);
 	// vr_gft_target.classname = "info_test_target";
-	QSETI(G->vr_gft_target, fld::classname, 329893, QSTR(60733, "info_test_target"));
+	QSETI(G->vr_gft_target, fld::classname, 329902, QSTR(60740, "info_test_target"));
 	// vr_gft_target.health = 100;
-	QSETF(G->vr_gft_target, fld::health, 329895, 100.0f);
+	QSETF(G->vr_gft_target, fld::health, 329904, 100.0f);
 	// setorigin(vr_gft_target, far);
 	QBUILTIN(qb::setorigin, G->vr_gft_target, far_);
 	// vr_gft_shooter = spawn();
 	G->vr_gft_shooter = QBUILTINI(qb::spawn);
 	// vr_gft_shooter.classname = "monster_test_shooter";
-	QSETI(G->vr_gft_shooter, fld::classname, 329902, QSTR(57599, "monster_test_shooter"));
+	QSETI(G->vr_gft_shooter, fld::classname, 329911, QSTR(57606, "monster_test_shooter"));
 	// vr_gft_shooter.flags = FL_MONSTER;
-	QSETF(G->vr_gft_shooter, fld::flags, 329904, G->FL_MONSTER_);
+	QSETF(G->vr_gft_shooter, fld::flags, 329913, G->FL_MONSTER_);
 	// vr_gft_shooter.enemy = vr_gft_target;
-	QSETI(G->vr_gft_shooter, fld::enemy, 329906, G->vr_gft_target);
+	QSETI(G->vr_gft_shooter, fld::enemy, 329915, G->vr_gft_target);
 	// setorigin(vr_gft_shooter, near + '0 0 24');
 	QBUILTIN(qb::setorigin, G->vr_gft_shooter, near_ + glm::vec3(0.0f, 0.0f, 24.0f));
 	// vr_gft_shooter.angles = vectoangles(far - near);
 	QBUILTIN(qb::vectoangles, far_ - near_);
-	QSETV3(G->vr_gft_shooter, fld::angles, 329914, QV(OFS_RETURN));
+	QSETV3(G->vr_gft_shooter, fld::angles, 329923, QV(OFS_RETURN));
 	// entity oldSelf = self;
 	oldSelf = G->self;
 	// self = vr_gft_shooter;
@@ -238,7 +238,7 @@ float VR_GFT_Gone (int g_)
 {
 	QCPP_ENTERF(4525, 3);
 	float t0;
-	int t1 = I(85979); // (read before written on a path: the VM's slot)
+	int t1 = I(85996); // (read before written on a path: the VM's slot)
 	// return !g.vr_grenade || g.think != VR_Grenade_Think;
 	t0 = !E(g_)->vr_grenade;
 	if (!QI(t0))
@@ -253,7 +253,7 @@ void VR_GFT_Run (int p)
 {
 	QCPP_ENTERF(4526, 1);
 	float fuse, dt, ticks, lo, hi, t0, t1;
-	int n, ternary, ternary_77486, ternary_77489;
+	int n, ternary, ternary_77503, ternary_77506;
 	// float fuse = VR_Grenade_Fuse();
 	fuse = qc::VR_Grenade_Fuse();
 	// string n = VR_GFT_Name(vr_gft_case);
@@ -263,7 +263,7 @@ void VR_GFT_Run (int p)
 	{
 		// p.ammo_rockets = max(p.ammo_rockets, 10);
 		F(OFS_RETURN) = qbi::max_(E(p)->ammo_rockets, 10.0f);
-		QSETF(p, fld::ammo_rockets, 329952, F(OFS_RETURN));
+		QSETF(p, fld::ammo_rockets, 329961, F(OFS_RETURN));
 		// VR_GFT_To(1, 2);
 		qc::VR_GFT_To(1.0f, 2.0f);
 		// return;
@@ -275,13 +275,13 @@ void VR_GFT_Run (int p)
 		// cvar_set("vr_grenade_countdown", vr_gft_case == 3 ? "0" : "1");
 		if (G->vr_gft_case == 3.0f)
 		{
-			ternary = QSTR(53518, "0");
+			ternary = QSTR(53525, "0");
 		}
 		else
 		{
-			ternary = QSTR(54846, "1");
+			ternary = QSTR(54853, "1");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(52389, "vr_grenade_countdown"), ternary);
+		QBUILTIN(qb::cvar_set, QSTR(52396, "vr_grenade_countdown"), ternary);
 		// vr_gft_ticks0 = vr_gren_ticks;
 		G->vr_gft_ticks0 = G->vr_gren_ticks;
 		// vr_gft_arm = time;
@@ -294,7 +294,7 @@ void VR_GFT_Run (int p)
 		if (G->vr_gft_g == G->world)
 		{
 			// VR_Test_Check(FALSE, sprintf("%s: none made", n));
-			QBUILTIN(qb::sprintf, QSTR(60734, "%s: none made"), n);
+			QBUILTIN(qb::sprintf, QSTR(60741, "%s: none made"), n);
 			qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 			// VR_GFT_End();
 			qc::VR_GFT_End();
@@ -306,7 +306,7 @@ void VR_GFT_Run (int p)
 		{
 			// VR_Test_Check(!vr_gft_g.vr_gren_lit, sprintf("%s: not lit as it is thrown", n));
 			t0 = !E(G->vr_gft_g)->vr_gren_lit;
-			QBUILTIN(qb::sprintf, QSTR(60735, "%s: not lit as it is thrown"), n);
+			QBUILTIN(qb::sprintf, QSTR(60742, "%s: not lit as it is thrown"), n);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// else
 			// vr_gft_case == 0 ? "armed" : "thrown"));
@@ -315,18 +315,18 @@ void VR_GFT_Run (int p)
 		{
 			if (G->vr_gft_case == 0.0f)
 			{
-				ternary_77486 = QSTR(57464, "armed");
+				ternary_77503 = QSTR(57471, "armed");
 			}
 			else
 			{
-				ternary_77486 = QSTR(55234, "thrown");
+				ternary_77503 = QSTR(55241, "thrown");
 			}
-			QBUILTIN(qb::sprintf, QSTR(60736, "%s: lit as it is %s (the fizz, the countdown)"), n, ternary_77486);
+			QBUILTIN(qb::sprintf, QSTR(60743, "%s: lit as it is %s (the fizz, the countdown)"), n, ternary_77503);
 			qc::VR_Test_Check(E(G->vr_gft_g)->vr_gren_lit, QI(F(OFS_RETURN)));
 			// VR_Test_Check(fabs(vr_gft_g.vr_gren_full - fuse) < 0.001, sprintf("%s: its ticks timed to its %.2f s fuse (%.2f s)",
 			t0 = qbi::fabs(E(G->vr_gft_g)->vr_gren_full - fuse) < 0.00100000005f;
 			// n, fuse, vr_gft_g.vr_gren_full));
-			QBUILTIN(qb::sprintf, QSTR(60737, "%s: its ticks timed to its %.2f s fuse (%.2f s)"), n, fuse, E(G->vr_gft_g)->vr_gren_full);
+			QBUILTIN(qb::sprintf, QSTR(60744, "%s: its ticks timed to its %.2f s fuse (%.2f s)"), n, fuse, E(G->vr_gft_g)->vr_gren_full);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_GFT_To(2, 0);
 		}
@@ -360,7 +360,7 @@ void VR_GFT_Run (int p)
 			// vr_gft_rearm0 = vr_gren_rearms;
 			G->vr_gft_rearm0 = G->vr_gren_rearms;
 			// vr_gft_g.carry_player = p; // (the grenade's tick sees the hand: no grip in the mock, so no real carry)
-			QSETI(G->vr_gft_g, fld::carry_player, 330042, p);
+			QSETI(G->vr_gft_g, fld::carry_player, 330051, p);
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -378,7 +378,7 @@ void VR_GFT_Run (int p)
 		if (t0 && t1)
 		{
 			// vr_gft_g.carry_player = world; // (the catch seen: it flies on, as if thrown again)
-			QSETI(G->vr_gft_g, fld::carry_player, 330056, G->world);
+			QSETI(G->vr_gft_g, fld::carry_player, 330065, G->world);
 		}
 		// if(!VR_GFT_Gone(vr_gft_g))
 		t0 = qc::VR_GFT_Gone(G->vr_gft_g);
@@ -395,18 +395,18 @@ void VR_GFT_Run (int p)
 		if (G->vr_gft_case == 4.0f)
 		{
 			// VR_Test_Check(vr_gft_grab, sprintf("%s: grabbed at %.1f s", n, VR_GFT_GRABAT));
-			QBUILTIN(qb::sprintf, QSTR(60739, "%s: grabbed at %.1f s"), n, G->VR_MELEE_GUN_LAND_);
+			QBUILTIN(qb::sprintf, QSTR(60746, "%s: grabbed at %.1f s"), n, G->VR_MELEE_GUN_LAND_);
 			qc::VR_Test_Check(G->vr_gft_grab, QI(F(OFS_RETURN)));
 			// VR_Test_Check(vr_gren_rearms - vr_gft_rearm0 == 1, sprintf("%s: the restart cue played once (%g)", n,
 			t0 = (G->vr_gren_rearms - G->vr_gft_rearm0) == 1.0f;
 			// vr_gren_rearms - vr_gft_rearm0));
 			t1 = G->vr_gren_rearms - G->vr_gft_rearm0;
-			QBUILTIN(qb::sprintf, QSTR(60740, "%s: the restart cue played once (%g)"), n, t1);
+			QBUILTIN(qb::sprintf, QSTR(60747, "%s: the restart cue played once (%g)"), n, t1);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(ticks <= vr_gft_tk1 + 1, sprintf("%s: one tick stream, not two (%g ticks vs %g in a plain fuse)", n,
 			t0 = ticks <= (G->vr_gft_tk1 + 1.0f);
 			// ticks, vr_gft_tk1));
-			QBUILTIN(qb::sprintf, QSTR(60741, "%s: one tick stream, not two (%g ticks vs %g in a plain fuse..."), n, ticks, G->vr_gft_tk1);
+			QBUILTIN(qb::sprintf, QSTR(60748, "%s: one tick stream, not two (%g ticks vs %g in a plain fuse..."), n, ticks, G->vr_gft_tk1);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		}
 		// VR_Test_Check(dt >= fuse - 0.001 && dt <= fuse + 2 * VR_GFT_FRAME, sprintf("%s: went off %.3f s after it was %s (the fuse %.2f s)",
@@ -414,20 +414,20 @@ void VR_GFT_Run (int p)
 		// n, dt, vr_gft_case == 0 ? "armed" : "thrown", fuse));
 		if (G->vr_gft_case == 0.0f)
 		{
-			ternary_77489 = QSTR(57464, "armed");
+			ternary_77506 = QSTR(57471, "armed");
 		}
 		else
 		{
-			ternary_77489 = QSTR(55234, "thrown");
+			ternary_77506 = QSTR(55241, "thrown");
 		}
-		QBUILTIN(qb::sprintf, QSTR(60743, "%s: went off %.3f s after it was %s (the fuse %.2f s)"), n, dt, ternary_77489, fuse);
+		QBUILTIN(qb::sprintf, QSTR(60750, "%s: went off %.3f s after it was %s (the fuse %.2f s)"), n, dt, ternary_77506, fuse);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(vr_gft_case == 3)
 		if (G->vr_gft_case == 3.0f)
 		{
 			// VR_Test_Check(ticks == 0, sprintf("%s: no ticks (%g)", n, ticks));
 			t0 = ticks == 0.0f;
-			QBUILTIN(qb::sprintf, QSTR(60744, "%s: no ticks (%g)"), n, ticks);
+			QBUILTIN(qb::sprintf, QSTR(60751, "%s: no ticks (%g)"), n, ticks);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// else
 			// VR_Test_Check(ticks >= VR_GFT_TICKS, sprintf("%s: its countdown ticked %g times", n, ticks));
@@ -435,7 +435,7 @@ void VR_GFT_Run (int p)
 		else
 		{
 			t0 = ticks >= G->AID_LAVA_NAILS_;
-			QBUILTIN(qb::sprintf, QSTR(60745, "%s: its countdown ticked %g times"), n, ticks);
+			QBUILTIN(qb::sprintf, QSTR(60752, "%s: its countdown ticked %g times"), n, ticks);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// if(vr_gft_case == 0) { vr_gft_dt0 = dt; vr_gft_tk0 = ticks; }
 		}
@@ -478,7 +478,7 @@ void VR_GFT_Run (int p)
 	// VR_Test_Check(hi - lo <= VR_GFT_FRAME, sprintf("hand, launcher and ogre grenades go off within a frame of each other (%.3f, %.3f, %.3f s)",
 	t0 = (hi - lo) <= G->VR_GFT_FRAME_;
 	// vr_gft_dt0, vr_gft_dt1, vr_gft_dt2));
-	QBUILTIN(qb::sprintf, QSTR(60746, "hand, launcher and ogre grenades go off within a frame of ea..."), G->vr_gft_dt0, G->vr_gft_dt1, G->vr_gft_dt2);
+	QBUILTIN(qb::sprintf, QSTR(60753, "hand, launcher and ogre grenades go off within a frame of ea..."), G->vr_gft_dt0, G->vr_gft_dt1, G->vr_gft_dt2);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// lo = min(vr_gft_tk0, min(vr_gft_tk1, vr_gft_tk2));
 	lo = qbi::min_(G->vr_gft_tk0, qbi::min_(G->vr_gft_tk1, G->vr_gft_tk2));
@@ -486,7 +486,7 @@ void VR_GFT_Run (int p)
 	hi = qbi::max_(G->vr_gft_tk0, qbi::max_(G->vr_gft_tk1, G->vr_gft_tk2));
 	// VR_Test_Check(hi - lo <= 1, sprintf("and tick alike (%g, %g, %g ticks)", vr_gft_tk0, vr_gft_tk1, vr_gft_tk2));
 	t0 = (hi - lo) <= 1.0f;
-	QBUILTIN(qb::sprintf, QSTR(60747, "and tick alike (%g, %g, %g ticks)"), G->vr_gft_tk0, G->vr_gft_tk1, G->vr_gft_tk2);
+	QBUILTIN(qb::sprintf, QSTR(60754, "and tick alike (%g, %g, %g ticks)"), G->vr_gft_tk0, G->vr_gft_tk1, G->vr_gft_tk2);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_GFT_End();
 	qc::VR_GFT_End();
@@ -509,7 +509,7 @@ void VR_GrenFuseTest_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
 	if (p == G->world)
 	{
@@ -520,7 +520,7 @@ void VR_GrenFuseTest_Frame ()
 	if (G->vr_gft_on != ask)
 	{
 		// VR_Test_Begin("grenfuse");
-		qc::VR_Test_Begin(QSTR(60748, "grenfuse"));
+		qc::VR_Test_Begin(QSTR(60755, "grenfuse"));
 		// vr_gft_on = ask;
 		G->vr_gft_on = ask;
 		// vr_gft_case = 0;
@@ -532,9 +532,9 @@ void VR_GrenFuseTest_Frame ()
 		// vr_gft_dmg = p.takedamage;
 		G->vr_gft_dmg = E(p)->takedamage;
 		// p.takedamage = DAMAGE_NO;
-		QSETF(p, fld::takedamage, 330234, 0.0f);
+		QSETF(p, fld::takedamage, 330243, 0.0f);
 		// cvar_set("vr_grenade_catch", "2");
-		QBUILTIN(qb::cvar_set, QSTR(52386, "vr_grenade_catch"), QSTR(54918, "2"));
+		QBUILTIN(qb::cvar_set, QSTR(52393, "vr_grenade_catch"), QSTR(54925, "2"));
 		// VR_GFT_To(0, 2);
 		qc::VR_GFT_To(0.0f, 2.0f);
 	}
@@ -550,7 +550,7 @@ void VR_GrenFuseTest_Frame ()
 	if ((G->time - G->vr_gft_t0) > G->FL_CLIENT_)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %g, state %g", vr_gft_case, vr_gft_s));
-		QBUILTIN(qb::sprintf, QSTR(60749, "timed out: case %g, state %g"), G->vr_gft_case, G->vr_gft_s);
+		QBUILTIN(qb::sprintf, QSTR(60756, "timed out: case %g, state %g"), G->vr_gft_case, G->vr_gft_s);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_GFT_End();
 		qc::VR_GFT_End();

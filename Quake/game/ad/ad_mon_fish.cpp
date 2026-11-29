@@ -73,7 +73,7 @@ void ad_f_swim ()
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 538986, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 538995, G->time + 0.100000001f);
 	// if (self.ad_walkframe == 1) ad_monster_idle_sound();
 	if (E(G->self)->ad_walkframe == 1.0f)
 	{
@@ -82,28 +82,28 @@ void ad_f_swim ()
 	// if (self.state == ad_FISH_RUN) self.ad_walkframe = self.ad_walkframe + 2;
 	if (E(G->self)->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		QSETF(G->self, fld::ad_walkframe, 538997, E(G->self)->ad_walkframe + 2.0f);
+		QSETF(G->self, fld::ad_walkframe, 539006, E(G->self)->ad_walkframe + 2.0f);
 		// else self.ad_walkframe = self.ad_walkframe + 1;
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_walkframe, 539002, E(G->self)->ad_walkframe + 1.0f);
+		QSETF(G->self, fld::ad_walkframe, 539011, E(G->self)->ad_walkframe + 1.0f);
 		// if (self.spawnflags & ad_MON_FISH_SMALL)
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.frame = $swimS1 + self.ad_walkframe;
-		QSETF(G->self, fld::frame, 539010, 105.0f + E(G->self)->ad_walkframe);
+		QSETF(G->self, fld::frame, 539019, 105.0f + E(G->self)->ad_walkframe);
 		// else self.frame = $swim1 + self.ad_walkframe;
 	}
 	else
 	{
-		QSETF(G->self, fld::frame, 539015, 39.0f + E(G->self)->ad_walkframe);
+		QSETF(G->self, fld::frame, 539024, 39.0f + E(G->self)->ad_walkframe);
 		// if (self.ad_walkframe > 17) self.ad_walkframe = 0;
 	}
 	if (E(G->self)->ad_walkframe > 17.0f)
 	{
-		QSETF(G->self, fld::ad_walkframe, 539020, 0.0f);
+		QSETF(G->self, fld::ad_walkframe, 539029, 0.0f);
 	}
 	// if (self.state == ad_FISH_STAND) ad_ai_stand();
 	if (E(G->self)->state == G->TRUE_)
@@ -131,7 +131,7 @@ void ad_f_stand1 ()
 	QCPP_ENTERF(11680, 2);
 	// void() ad_f_stand1 = [ $swim1, ad_f_swim ] { ad_ai_stand();};
 	QCPP_STATE(39.0f, G->ad_f_swim);
-	QCPP_CALL(539037, 0, qct::ad_ai_stand);
+	QCPP_CALL(539046, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -141,7 +141,7 @@ void ad_f_standS1 ()
 	QCPP_ENTERF(11681, 2);
 	// void() ad_f_standS1 = [ $swimS1, ad_f_swim ] { ad_ai_stand(); };
 	QCPP_STATE(105.0f, G->ad_f_swim);
-	QCPP_CALL(539040, 0, qct::ad_ai_stand);
+	QCPP_CALL(539049, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -150,8 +150,8 @@ void ad_f_stand ()
 {
 	QCPP_ENTERF(11682, 8);
 	// self.ad_walkframe = 0; self.state = ad_FISH_STAND;
-	QSETF(G->self, fld::ad_walkframe, 539042, 0.0f);
-	QSETF(G->self, fld::state, 539044, G->TRUE_);
+	QSETF(G->self, fld::ad_walkframe, 539051, 0.0f);
+	QSETF(G->self, fld::state, 539053, G->TRUE_);
 	// if (self.spawnflags & ad_MON_FISH_SMALL) ad_f_standS1();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -172,7 +172,7 @@ void ad_f_walk1 ()
 	// void() ad_f_walk1 = [ $swim1, ad_f_swim ] { ad_ai_walk(self.ad_move_state_y);};
 	QCPP_STATE(39.0f, G->ad_f_swim);
 	F(OFS_PARM0) = E(G->self)->ad_move_state.y;
-	QCPP_CALL(539056, 1, qct::ad_ai_walk);
+	QCPP_CALL(539065, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -183,7 +183,7 @@ void ad_f_walkS1 ()
 	// void() ad_f_walkS1 = [ $swimS1, ad_f_swim ] { ad_ai_walk(self.ad_move_state_y);};
 	QCPP_STATE(105.0f, G->ad_f_swim);
 	F(OFS_PARM0) = E(G->self)->ad_move_state.y;
-	QCPP_CALL(539060, 1, qct::ad_ai_walk);
+	QCPP_CALL(539069, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -192,8 +192,8 @@ void ad_f_walk ()
 {
 	QCPP_ENTERF(11685, 8);
 	// self.ad_walkframe = 0; self.state = ad_FISH_WALK;
-	QSETF(G->self, fld::ad_walkframe, 539062, 0.0f);
-	QSETF(G->self, fld::state, 539064, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_walkframe, 539071, 0.0f);
+	QSETF(G->self, fld::state, 539073, G->VR_ATT_DAGGER_);
 	// if (self.spawnflags & ad_MON_FISH_SMALL) ad_f_walkS1();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -214,7 +214,7 @@ void ad_f_run1 ()
 	// void() ad_f_run1 = [ $swim1, ad_f_swim ] { ad_ai_run(self.ad_move_state_z);};
 	QCPP_STATE(39.0f, G->ad_f_swim);
 	F(OFS_PARM0) = E(G->self)->ad_move_state.z;
-	QCPP_CALL(539076, 1, qct::ad_ai_run);
+	QCPP_CALL(539085, 1, qct::ad_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -225,7 +225,7 @@ void ad_f_runS1 ()
 	// void() ad_f_runS1 = [ $swimS1, ad_f_swim ] { ad_ai_run(self.ad_move_state_z);};
 	QCPP_STATE(105.0f, G->ad_f_swim);
 	F(OFS_PARM0) = E(G->self)->ad_move_state.z;
-	QCPP_CALL(539080, 1, qct::ad_ai_run);
+	QCPP_CALL(539089, 1, qct::ad_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -234,8 +234,8 @@ void ad_f_run ()
 {
 	QCPP_ENTERF(11688, 8);
 	// self.ad_walkframe = 0; self.state = ad_FISH_RUN;
-	QSETF(G->self, fld::ad_walkframe, 539082, 0.0f);
-	QSETF(G->self, fld::state, 539084, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::ad_walkframe, 539091, 0.0f);
+	QSETF(G->self, fld::state, 539093, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// if (self.spawnflags & ad_MON_FISH_SMALL) ad_f_runS1();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -266,7 +266,7 @@ void ad_fish_melee ()
 	F(OFS_PARM0) = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
 	F(OFS_PARM1) = G->cVR_OffHand;
 	F(OFS_PARM2) = G->cVR_OffHand;
-	QCPP_CALL(539105, 3, qct::VR_MeleeBlow);
+	QCPP_CALL(539114, 3, qct::VR_MeleeBlow);
 	if (!QI(F(OFS_RETURN)))
 	{
 		QCPP_LEAVE(); return;
@@ -282,7 +282,7 @@ void ad_fish_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// sound (self, ad_CHAN_VOICE, "fish/bite.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61959, "fish/bite.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61966, "fish/bite.wav"), 1.0f, G->TRUE_);
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ad_ldmg, G->TRUE_);
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
@@ -308,26 +308,26 @@ void ad_f_attack2 ()
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 539147, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 539156, G->time + 0.100000001f);
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	QSETF(G->self, fld::ad_walkframe, 539151, E(G->self)->ad_walkframe + 1.0f);
+	QSETF(G->self, fld::ad_walkframe, 539160, E(G->self)->ad_walkframe + 1.0f);
 	// if (self.spawnflags & ad_MON_FISH_SMALL)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.frame = $attackS1 + self.ad_walkframe;
-		t1 = QCPP_ADDRESS(G->self, fld::frame, 539159);
+		t1 = QCPP_ADDRESS(G->self, fld::frame, 539168);
 		QCPP_STOREP(t1, QI(66.0f + E(G->self)->ad_walkframe));
 		// else self.frame = $attack1 + self.ad_walkframe;
 	}
 	else
 	{
-		t1 = QCPP_ADDRESS(G->self, fld::frame, 539163);
+		t1 = QCPP_ADDRESS(G->self, fld::frame, 539172);
 		QCPP_STOREP(t1, QI(E(G->self)->ad_walkframe));
 		// if (self.ad_walkframe > 17) self.think = self.ad_th_run;
 	}
 	if (E(G->self)->ad_walkframe > 17.0f)
 	{
-		t1 = QCPP_ADDRESS(G->self, fld::think, 539169);
+		t1 = QCPP_ADDRESS(G->self, fld::think, 539178);
 		QCPP_STOREP(t1, E(G->self)->ad_th_run);
 	}
 	// if (self.ad_walkframe == 2 || self.ad_walkframe == 8 || self.ad_walkframe == 14)
@@ -377,7 +377,7 @@ void ad_f_attack ()
 {
 	QCPP_ENTERF(11693, 4);
 	// self.ad_walkframe = 0;
-	QSETF(G->self, fld::ad_walkframe, 539191, 0.0f);
+	QSETF(G->self, fld::ad_walkframe, 539200, 0.0f);
 	// ad_ai_charge(self.ad_move_state_y);
 	qc::ad_ai_charge(E(G->self)->ad_move_state.y);
 	// if (self.spawnflags & ad_MON_FISH_SMALL) ad_f_attackS1();
@@ -398,24 +398,24 @@ void ad_f_pain2 ()
 {
 	QCPP_ENTERF(11694, 11);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 539204, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 539213, G->time + 0.100000001f);
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	QSETF(G->self, fld::ad_walkframe, 539208, E(G->self)->ad_walkframe + 1.0f);
+	QSETF(G->self, fld::ad_walkframe, 539217, E(G->self)->ad_walkframe + 1.0f);
 	// if (self.spawnflags & ad_MON_FISH_SMALL)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.frame = $painS1 + self.ad_walkframe;
-		QSETF(G->self, fld::frame, 539216, 123.0f + E(G->self)->ad_walkframe);
+		QSETF(G->self, fld::frame, 539225, 123.0f + E(G->self)->ad_walkframe);
 		// else self.frame = $pain1 + self.ad_walkframe;
 	}
 	else
 	{
-		QSETF(G->self, fld::frame, 539221, 57.0f + E(G->self)->ad_walkframe);
+		QSETF(G->self, fld::frame, 539230, 57.0f + E(G->self)->ad_walkframe);
 		// if (self.ad_walkframe > 8) self.think = self.ad_th_run;
 	}
 	if (E(G->self)->ad_walkframe > 8.0f)
 	{
-		QSETI(G->self, fld::think, 539227, E(G->self)->ad_th_run);
+		QSETI(G->self, fld::think, 539236, E(G->self)->ad_th_run);
 	}
 	// if (self.ad_walkframe > 1) ad_ai_pain(self.ad_move_state_y/2);
 	if (E(G->self)->ad_walkframe > 1.0f)
@@ -454,7 +454,7 @@ void ad_fish_pain (int, int, float)
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_walkframe = 0;
-	QSETF(G->self, fld::ad_walkframe, 539244, 0.0f);
+	QSETF(G->self, fld::ad_walkframe, 539253, 0.0f);
 	// if (self.spawnflags & ad_MON_FISH_SMALL) ad_f_painS1();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -473,7 +473,7 @@ void ad_f_deathend ()
 {
 	QCPP_ENTERF(11698, 1);
 	// void() ad_f_deathend = { ad_monster_deadbody_check(); };
-	QCPP_CALL(539254, 0, qct::ad_monster_deadbody_check);
+	QCPP_CALL(539263, 0, qct::ad_monster_deadbody_check);
 	QCPP_LEAVE(); return;
 }
 
@@ -482,19 +482,19 @@ void ad_f_death2 ()
 {
 	QCPP_ENTERF(11699, 11);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 539257, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 539266, G->time + 0.100000001f);
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	QSETF(G->self, fld::ad_walkframe, 539261, E(G->self)->ad_walkframe + 1.0f);
+	QSETF(G->self, fld::ad_walkframe, 539270, E(G->self)->ad_walkframe + 1.0f);
 	// if (self.spawnflags & ad_MON_FISH_SMALL)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.frame = $deathS1 + self.ad_walkframe;
-		QSETF(G->self, fld::frame, 539269, 84.0f + E(G->self)->ad_walkframe);
+		QSETF(G->self, fld::frame, 539278, 84.0f + E(G->self)->ad_walkframe);
 		// else self.frame = $death1 + self.ad_walkframe;
 	}
 	else
 	{
-		QSETF(G->self, fld::frame, 539274, 18.0f + E(G->self)->ad_walkframe);
+		QSETF(G->self, fld::frame, 539283, 18.0f + E(G->self)->ad_walkframe);
 		// if (self.ad_walkframe < 3) ad_monster_check_gib();
 	}
 	if (E(G->self)->ad_walkframe < 3.0f)
@@ -504,7 +504,7 @@ void ad_f_death2 ()
 	// if (self.ad_walkframe > 2) self.solid = ad_SOLID_NOT;
 	if (E(G->self)->ad_walkframe > 2.0f)
 	{
-		QSETF(G->self, fld::solid, 539283, 0.0f);
+		QSETF(G->self, fld::solid, 539292, 0.0f);
 	}
 	// if (self.ad_walkframe == 19) ad_monster_death_postcheck();
 	if (E(G->self)->ad_walkframe == 19.0f)
@@ -546,7 +546,7 @@ void ad_fish_die ()
 	QBUILTIN(qb::pointcontents, E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_WATER_)
 	{
-		QSETF(G->self, fld::gravity, 539302, 0.25f);
+		QSETF(G->self, fld::gravity, 539311, 0.25f);
 	}
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -554,9 +554,9 @@ void ad_fish_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// self.ad_walkframe = 0;
-		QSETF(G->self, fld::ad_walkframe, 539307, 0.0f);
+		QSETF(G->self, fld::ad_walkframe, 539316, 0.0f);
 		// sound (self, ad_CHAN_VOICE, "fish/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61960, "fish/death.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61967, "fish/death.wav"), 1.0f, G->TRUE_);
 		// if (self.spawnflags & ad_MON_FISH_SMALL) ad_f_deathS1();
 		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
@@ -588,78 +588,78 @@ void ad_monster_fish ()
 		QCPP_LEAVE(); return;
 	}
 	// self.mdl = "progs/mon_fish.mdl"; // Using new model
-	QSETI(G->self, fld::mdl, 539331, QSTR(68701, "progs/mon_fish.mdl"));
+	QSETI(G->self, fld::mdl, 539340, QSTR(68708, "progs/mon_fish.mdl"));
 	// precache_model (self.mdl);
 	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
 	// self.ad_idle_sound = "fish/idle.wav";
-	QSETI(G->self, fld::ad_idle_sound, 539335, QSTR(61958, "fish/idle.wav"));
+	QSETI(G->self, fld::ad_idle_sound, 539344, QSTR(61965, "fish/idle.wav"));
 	// self.ad_sight_sound = self.ad_idle_sound;
-	QSETI(G->self, fld::ad_sight_sound, 539338, E(G->self)->ad_idle_sound);
+	QSETI(G->self, fld::ad_sight_sound, 539347, E(G->self)->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_idle_sound));
 	// precache_sound ("fish/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61960, "fish/death.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(61967, "fish/death.wav"));
 	// precache_sound ("fish/bite.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61959, "fish/bite.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(61966, "fish/bite.wav"));
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
 		// ad_precache_poisongibs();   // precache gibs
 		qc::ad_precache_poisongibs();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		QSETF(G->self, fld::ad_gibtype, 539350, G->MOVETYPE_BOUNCE_);
+		QSETF(G->self, fld::ad_gibtype, 539359, G->MOVETYPE_BOUNCE_);
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	QSETF(G->self, fld::solid, 539352, 0.0f);
+	QSETF(G->self, fld::solid, 539361, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	QSETF(G->self, fld::movetype, 539354, 0.0f);
+	QSETF(G->self, fld::movetype, 539363, 0.0f);
 	// self.ad_gibhealth = -10;
-	QSETF(G->self, fld::ad_gibhealth, 539356, -10.0f);
+	QSETF(G->self, fld::ad_gibhealth, 539365, -10.0f);
 	// self.ad_gibbed = ad_FALSE;
-	QSETF(G->self, fld::ad_gibbed, 539358, 0.0f);
+	QSETF(G->self, fld::ad_gibbed, 539367, 0.0f);
 	// self.ad_pain_flinch = 1;    // Always in pain
-	QSETF(G->self, fld::ad_pain_flinch, 539360, 1.0f);
+	QSETF(G->self, fld::ad_pain_flinch, 539369, 1.0f);
 	// self.ad_steptype = ad_FS_FLYING;   // It has fins!?!
-	QSETF(G->self, fld::ad_steptype, 539362, G->MOVETYPE_BOUNCE_);
+	QSETF(G->self, fld::ad_steptype, 539371, G->MOVETYPE_BOUNCE_);
 	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound
-	QSETF(G->self, fld::ad_blockudeath, 539364, G->TRUE_);
+	QSETF(G->self, fld::ad_blockudeath, 539373, G->TRUE_);
 	// self.ad_meleeoffset = '24 0 -8';  // Bite attack offset
-	QSETV3(G->self, fld::ad_meleeoffset, 539366, glm::vec3(24.0f, 0.0f, -8.0f));
+	QSETV3(G->self, fld::ad_meleeoffset, 539375, glm::vec3(24.0f, 0.0f, -8.0f));
 	// self.height = 0;     // reset enemytarget tracking
-	QSETF(G->self, fld::height, 539368, 0.0f);
+	QSETF(G->self, fld::height, 539377, 0.0f);
 	// if (!self.ad_exactskin) self.ad_randomskin = 4;
 	if (!QI(E(G->self)->ad_exactskin))
 	{
-		QSETF(G->self, fld::ad_randomskin, 539372, 4.0f);
+		QSETF(G->self, fld::ad_randomskin, 539381, 4.0f);
 	}
 	// self.ad_deathstring = " was fed to the Rotfish\n";
-	QSETI(G->self, fld::ad_deathstring, 539374, QSTR(56592, " was fed to the Rotfish\n"));
+	QSETI(G->self, fld::ad_deathstring, 539383, QSTR(56599, " was fed to the Rotfish\n"));
 	// if (self.spawnflags & ad_MON_LIQUIDBLOCK) self.ad_liquidblock = ad_TRUE;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
-		QSETF(G->self, fld::ad_liquidblock, 539380, G->TRUE_);
+		QSETF(G->self, fld::ad_liquidblock, 539389, G->TRUE_);
 	}
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
-	QSETF(G->self, fld::ad_resist_nails, 539382, 0.0f);
-	QSETF(G->self, fld::ad_resist_shells, 539384, 0.0f);
+	QSETF(G->self, fld::ad_resist_nails, 539391, 0.0f);
+	QSETF(G->self, fld::ad_resist_shells, 539393, 0.0f);
 	// self.ad_resist_rockets = self.ad_resist_cells = 0;
-	QSETF(G->self, fld::ad_resist_cells, 539386, 0.0f);
-	QSETF(G->self, fld::ad_resist_rockets, 539388, 0.0f);
+	QSETF(G->self, fld::ad_resist_cells, 539395, 0.0f);
+	QSETF(G->self, fld::ad_resist_rockets, 539397, 0.0f);
 	// if (self.spawnflags & ad_MON_FISH_SMALL) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_FISHS;
 		if (E(G->self)->ad_bboxtype < 1.0f)
 		{
-			QSETF(G->self, fld::ad_bboxtype, 539397, G->FL_MONSTER_);
+			QSETF(G->self, fld::ad_bboxtype, 539406, G->FL_MONSTER_);
 		}
 		// if (self.health < 1) self.health = ad_HP_MONFISH/2;
 		if (E(G->self)->health < 1.0f)
 		{
-			QSETF(G->self, fld::health, 539402, 12.5f);
+			QSETF(G->self, fld::health, 539411, 12.5f);
 		}
 		// self.ad_move_state = '0 8 12';
-		QSETV3(G->self, fld::ad_move_state, 539404, glm::vec3(0.0f, 8.0f, 12.0f));
+		QSETV3(G->self, fld::ad_move_state, 539413, glm::vec3(0.0f, 8.0f, 12.0f));
 		// else {
 		// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_FISH;
 	}
@@ -667,36 +667,36 @@ void ad_monster_fish ()
 	{
 		if (E(G->self)->ad_bboxtype < 1.0f)
 		{
-			QSETF(G->self, fld::ad_bboxtype, 539410, G->IID_LAVA_NAILGUN_);
+			QSETF(G->self, fld::ad_bboxtype, 539419, G->IID_LAVA_NAILGUN_);
 		}
 		// if (self.health < 1) self.health = ad_HP_MONFISH;
 		if (E(G->self)->health < 1.0f)
 		{
-			QSETF(G->self, fld::health, 539415, G->IID_ROCKETS_);
+			QSETF(G->self, fld::health, 539424, G->IID_ROCKETS_);
 		}
 		// self.ad_move_state = '0 8 12';
-		QSETV3(G->self, fld::ad_move_state, 539417, glm::vec3(0.0f, 8.0f, 12.0f));
+		QSETV3(G->self, fld::ad_move_state, 539426, glm::vec3(0.0f, 8.0f, 12.0f));
 		// self.ad_th_checkattack = ad_FishCheckAttack;
 	}
-	QSETI(G->self, fld::ad_th_checkattack, 539419, G->ad_FishCheckAttack);
+	QSETI(G->self, fld::ad_th_checkattack, 539428, G->ad_FishCheckAttack);
 	// self.ad_th_stand = ad_f_stand;
-	QSETI(G->self, fld::ad_th_stand, 539421, G->ad_f_stand);
+	QSETI(G->self, fld::ad_th_stand, 539430, G->ad_f_stand);
 	// self.ad_th_walk = ad_f_walk;
-	QSETI(G->self, fld::ad_th_walk, 539423, G->ad_f_walk);
+	QSETI(G->self, fld::ad_th_walk, 539432, G->ad_f_walk);
 	// self.ad_th_run = ad_f_run;
-	QSETI(G->self, fld::ad_th_run, 539425, G->ad_f_run);
+	QSETI(G->self, fld::ad_th_run, 539434, G->ad_f_run);
 	// self.ad_th_die = ad_fish_die;
-	QSETI(G->self, fld::ad_th_die, 539427, G->ad_fish_die);
+	QSETI(G->self, fld::ad_th_die, 539436, G->ad_fish_die);
 	// self.ad_th_pain = ad_fish_pain;
-	QSETI(G->self, fld::ad_th_pain, 539429, G->ad_fish_pain);
+	QSETI(G->self, fld::ad_th_pain, 539438, G->ad_fish_pain);
 	// self.ad_th_melee = ad_f_attack;
-	QSETI(G->self, fld::ad_th_melee, 539431, G->ad_f_attack);
+	QSETI(G->self, fld::ad_th_melee, 539440, G->ad_f_attack);
 	// self.ad_classtype = ad_CT_MONFISH;
-	QSETF(G->self, fld::ad_classtype, 539433, G->ad_CT_MONFISH);
+	QSETF(G->self, fld::ad_classtype, 539442, G->ad_CT_MONFISH);
 	// self.ad_classgroup = ad_CG_FISH;
-	QSETF(G->self, fld::ad_classgroup, 539435, G->ad_CG_FISH);
+	QSETF(G->self, fld::ad_classgroup, 539444, G->ad_CG_FISH);
 	// self.ad_classmove = ad_MON_MOVESWIM;
-	QSETF(G->self, fld::ad_classmove, 539437, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::ad_classmove, 539446, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_monster_start();
 	qc::ad_monster_start();
 	// };

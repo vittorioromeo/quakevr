@@ -36,13 +36,13 @@ void ad_func_spawn ()
 		QCPP_LEAVE(); return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		QBUILTIN(qb::dprint, QSTR(66940, "............ ("));
+		QBUILTIN(qb::dprint, QSTR(66947, "............ ("));
 		QBUILTIN(qb::dprint, QF(E(G->self)->ad_spawnclassname));
 		// dprint(") - Missing targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(66941, ") - Missing targetname!\n"));
+		QBUILTIN(qb::dprint, QSTR(66948, ") - Missing targetname!\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
@@ -52,25 +52,25 @@ void ad_func_spawn ()
 	if (!E(G->self)->ad_spawnfunction)
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		QBUILTIN(qb::dprint, QSTR(66940, "............ ("));
+		QBUILTIN(qb::dprint, QSTR(66947, "............ ("));
 		QBUILTIN(qb::dprint, QF(E(G->self)->ad_spawnclassname));
 		// dprint(") - Random monster not supported!\n");
-		QBUILTIN(qb::dprint, QSTR(66942, ") - Random monster not supported!\n"));
+		QBUILTIN(qb::dprint, QSTR(66949, ") - Random monster not supported!\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.spawnflags = self.spawnflags | ad_MON_SPAWN_DELAY;
-	QSETF(G->self, fld::spawnflags, 447713, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	QSETF(G->self, fld::spawnflags, 447722, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if (self.ad_spawnsilent)
 	if (E(G->self)->ad_spawnsilent != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | ad_MON_SPAWN_NOIDLE;
-		QSETF(G->self, fld::spawnflags, 447720, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		QSETF(G->self, fld::spawnflags, 447729, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	}
 	// self.classname = self.ad_spawnclassname;
-	QSETI(G->self, fld::classname, 447723, E(G->self)->ad_spawnclassname);
+	QSETI(G->self, fld::classname, 447732, E(G->self)->ad_spawnclassname);
 	// self.ad_spawnfunction();
 	QCALLD(E(G->self)->ad_spawnfunction);
 	// }

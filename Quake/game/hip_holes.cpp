@@ -54,7 +54,7 @@ void wallsprite ()
 	if (QCPP_SNOT(E(G->self)->model))
 	{
 		// self.model = "progs/s_blood1.spr";
-		QSETI(G->self, fld::model, 367089, QSTR(62092, "progs/s_blood1.spr"));
+		QSETI(G->self, fld::model, 367098, QSTR(62099, "progs/s_blood1.spr"));
 	}
 	// precache_model(self.model);
 	QBUILTIN(qb::precache_model, QF(E(G->self)->model));
@@ -64,13 +64,13 @@ void wallsprite ()
 	if (qveq(E(G->self)->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
 	{
 		// self.angles = '-90 0 0';
-		QSETV3(G->self, fld::angles, 367099, glm::vec3(-90.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::angles, 367108, glm::vec3(-90.0f, 0.0f, 0.0f));
 		// else if(self.angles == '0 -2 0')
 	}
 	else if (qveq(E(G->self)->angles, glm::vec3(0.0f, -2.0f, 0.0f)))
 	{
 		// self.angles = '90 0 0';
-		QSETV3(G->self, fld::angles, 367105, glm::vec3(90.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::angles, 367114, glm::vec3(90.0f, 0.0f, 0.0f));
 	}
 	// makeforward(self.angles);
 	QBUILTIN(qb::makeforward, E(G->self)->angles);
@@ -87,8 +87,8 @@ void InitBulletHoles ()
 {
 	QCPP_ENTERF(6517, 2);
 	// precache_model("progs/s_bullet.spr");
-	I(OFS_PARM0) = QSTR(62096, "progs/s_bullet.spr");
-	QCPP_BUILTIN(367119, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(62103, "progs/s_bullet.spr");
+	QCPP_BUILTIN(367128, 1, 19); // precache_model
 	// bulletholes = nullentity;
 	G->bulletholes = G->nullentity;
 	// lastbullet = nullentity;
@@ -110,15 +110,15 @@ void remove_bullethole ()
 	if (G->bulletholes == G->nullentity)
 	{
 		// objerror("remove_bullethole: bulletholes == nullentity! ");
-		QBUILTIN(qb::objerror, QSTR(62097, "remove_bullethole: bulletholes == nullentity! "));
+		QBUILTIN(qb::objerror, QSTR(62104, "remove_bullethole: bulletholes == nullentity! "));
 	}
 	// ent = bulletholes;
 	ent = G->bulletholes;
 	// if(ent.classname != "bullethole")
-	if (QI(QCPP_SNE(E(ent)->classname, QSTR(62098, "bullethole"))))
+	if (QI(QCPP_SNE(E(ent)->classname, QSTR(62105, "bullethole"))))
 	{
 		// objerror("remove_bullethole: Tried to remove non-bullethole!");
-		QBUILTIN(qb::objerror, QSTR(62099, "remove_bullethole: Tried to remove non-bullethole!"));
+		QBUILTIN(qb::objerror, QSTR(62106, "remove_bullethole: Tried to remove non-bullethole!"));
 	}
 	// bulletholes = bulletholes.lastvictim;
 	G->bulletholes = E(G->bulletholes)->lastvictim;
@@ -146,15 +146,15 @@ void placebullethole (glm::vec3 pos)
 	// new = spawn();
 	new_ = QBUILTINI(qb::spawn);
 	// new.owner = new;
-	QSETI(new_, fld::owner, 367145, new_);
+	QSETI(new_, fld::owner, 367154, new_);
 	// new.movetype = MOVETYPE_NONE;
-	QSETF(new_, fld::movetype, 367147, 0.0f);
+	QSETF(new_, fld::movetype, 367156, 0.0f);
 	// new.solid = SOLID_NOT;
-	QSETF(new_, fld::solid, 367149, 0.0f);
+	QSETF(new_, fld::solid, 367158, 0.0f);
 	// new.classname = "bullethole";
-	QSETI(new_, fld::classname, 367151, QSTR(62098, "bullethole"));
+	QSETI(new_, fld::classname, 367160, QSTR(62105, "bullethole"));
 	// setmodel(new, "progs/s_bullet.spr");
-	QBUILTIN(qb::setmodel, new_, QSTR(62096, "progs/s_bullet.spr"));
+	QBUILTIN(qb::setmodel, new_, QSTR(62103, "progs/s_bullet.spr"));
 	// setsize(new, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, new_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// norm = trace_plane_normal;
@@ -165,9 +165,9 @@ void placebullethole (glm::vec3 pos)
 	norm.y = 0.0f - norm.y;
 	// new.angles = vectoangles(norm);
 	QBUILTIN(qb::vectoangles, norm);
-	QSETV3(new_, fld::angles, 367165, QV(OFS_RETURN));
+	QSETV3(new_, fld::angles, 367174, QV(OFS_RETURN));
 	// new.angles_z = lastbulletholeroll;
-	QSETF(new_, fld::angles_z, 367167, G->lastbulletholeroll);
+	QSETF(new_, fld::angles_z, 367176, G->lastbulletholeroll);
 	// lastbulletholeroll = lastbulletholeroll + 35 + 15 * random();
 	t2 = QI(G->lastbulletholeroll + 35.0f);
 	t3 = 15.0f * qbi::random();
@@ -183,12 +183,12 @@ void placebullethole (glm::vec3 pos)
 	// setorigin(new, pos - (v_forward * (0.03 + new.angles_z / 450)));
 	QBUILTIN(qb::setorigin, new_, pos - (G->v_forward * (0.0299999993f + (E(new_)->angles.z / 450.0f))));
 	// new.think = remove_bullethole;
-	QSETI(new_, fld::think, 367186, G->remove_bullethole);
+	QSETI(new_, fld::think, 367195, G->remove_bullethole);
 	// new.nextthink = time + 250 + (150 * random());
 	t2 = QI(G->time + 250.0f);
 	t3 = 150.0f * qbi::random();
 	t2 = QI(QF(t2) + t3);
-	QSETF(new_, fld::nextthink, 367192, QF(t2));
+	QSETF(new_, fld::nextthink, 367201, QF(t2));
 	// numbulletholes = numbulletholes + 1;
 	G->numbulletholes = G->numbulletholes + 1.0f;
 	// if(numbulletholes > 64)
@@ -201,7 +201,7 @@ void placebullethole (glm::vec3 pos)
 	if (G->lastbullet != G->nullentity)
 	{
 		// lastbullet.lastvictim = new;
-		QSETI(G->lastbullet, fld::lastvictim, 367200, new_);
+		QSETI(G->lastbullet, fld::lastvictim, 367209, new_);
 		// else
 		// bulletholes = new;
 	}
@@ -210,7 +210,7 @@ void placebullethole (glm::vec3 pos)
 		G->bulletholes = new_;
 		// new.lastvictim = nullentity;
 	}
-	QSETI(new_, fld::lastvictim, 367204, G->nullentity);
+	QSETI(new_, fld::lastvictim, 367213, G->nullentity);
 	// lastbullet = new;
 	G->lastbullet = new_;
 	// };

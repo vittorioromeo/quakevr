@@ -225,11 +225,11 @@ void ad_SUB_switchEnemyTarget ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_enemytarget.state = ad_STATE_OFF;
-	QSETF(E(G->self)->ad_enemytarget, fld::state, 467187, G->VR_ATT_DAGGER_);
+	QSETF(E(G->self)->ad_enemytarget, fld::state, 467196, G->VR_ATT_DAGGER_);
 	// self.enemy = self.ad_enemytarget.enemy;
-	QSETI(G->self, fld::enemy, 467191, E(E(G->self)->ad_enemytarget)->enemy);
+	QSETI(G->self, fld::enemy, 467200, E(E(G->self)->ad_enemytarget)->enemy);
 	// self.ad_enemytargetlock = time + 2;
-	QSETF(G->self, fld::ad_enemytargetlock, 467194, G->time + 2.0f);
+	QSETF(G->self, fld::ad_enemytargetlock, 467203, G->time + 2.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -244,11 +244,11 @@ void ad_SUB_removeEnemyTarget (int ad_targ)
 		QCPP_LEAVE(); return;
 	}
 	// ad_targ.ad_enemytarget.state = ad_STATE_OFF;
-	QSETF(E(ad_targ)->ad_enemytarget, fld::state, 467203, G->VR_ATT_DAGGER_);
+	QSETF(E(ad_targ)->ad_enemytarget, fld::state, 467212, G->VR_ATT_DAGGER_);
 	// ad_targ.ad_enemytarget.think = ad_SUB_Remove;
-	QSETI(E(ad_targ)->ad_enemytarget, fld::think, 467206, G->ad_SUB_Remove);
+	QSETI(E(ad_targ)->ad_enemytarget, fld::think, 467215, G->ad_SUB_Remove);
 	// ad_targ.ad_enemytarget.nextthink = time + 0.1;
-	QSETF(E(ad_targ)->ad_enemytarget, fld::nextthink, 467210, G->time + 0.100000001f);
+	QSETF(E(ad_targ)->ad_enemytarget, fld::nextthink, 467219, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -257,17 +257,17 @@ void ad_SUB_removeEnemyTarget (int ad_targ)
 void ad_SUB_updateEnemyTarget ()
 {
 	QCPP_ENTERF(10100, 4);
-	int t1 = I(86457); // (read before written on a path: the VM's slot)
+	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.owner.health < 1) {
 	if (E(E(G->self)->owner)->health < 1.0f)
 	{
 		// self.state = ad_STATE_OFF;
-		QSETF(G->self, fld::state, 467217, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::state, 467226, G->VR_ATT_DAGGER_);
 		// self.think = ad_SUB_Remove;
-		QSETI(G->self, fld::think, 467219, G->ad_SUB_Remove);
+		QSETI(G->self, fld::think, 467228, G->ad_SUB_Remove);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 467222, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 467231, G->time + 0.100000001f);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -275,7 +275,7 @@ void ad_SUB_updateEnemyTarget ()
 	if (E(E(G->self)->enemy)->health < 1.0f)
 	{
 		// self.state = ad_STATE_OFF;
-		QSETF(G->self, fld::state, 467229, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::state, 467238, G->VR_ATT_DAGGER_);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -294,16 +294,16 @@ void ad_SUB_updateEnemyTarget ()
 			t0 = QI(G->time + E(G->self)->wait);
 			F(OFS_RETURN) = qbi::random();
 			t0 = QI(QF(t0) + (F(OFS_RETURN) * E(G->self)->wait));
-			QSETF(G->self, fld::waitmin, 467248, QF(t0));
+			QSETF(G->self, fld::waitmin, 467257, QF(t0));
 			// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
 			F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
 			F(OFS_PARM1) = G->cVR_OffHand;
-			QCPP_CALL(467253, 2, qct::ad_range_distance);
-			QSETF(G->self, fld::ad_enemydist, 467254, F(OFS_RETURN));
+			QCPP_CALL(467262, 2, qct::ad_range_distance);
+			QSETF(G->self, fld::ad_enemydist, 467263, F(OFS_RETURN));
 			// if (self.ad_enemydist < ad_MONAI_ABOVEMELEE) self.view_ofs_z = self.height;
 			if (E(G->self)->ad_enemydist < G->TOOCLOSE_CHARMER_DISTANCE_)
 			{
-				t1 = QCPP_ADDRESS(G->self, fld::view_ofs_z, 467260);
+				t1 = QCPP_ADDRESS(G->self, fld::view_ofs_z, 467269);
 				QCPP_STOREP(t1, QI(E(G->self)->height));
 				// else self.view_ofs_z = (self.height*0.25) + ((self.height*0.75) * random());
 			}
@@ -313,13 +313,13 @@ void ad_SUB_updateEnemyTarget ()
 				t1 = QI(E(G->self)->height * 0.75f);
 				t1 = QI(QF(t1) * qbi::random());
 				t0 = QI(QF(t0) + QF(t1));
-				t1 = QCPP_ADDRESS(G->self, fld::view_ofs_z, 467270);
+				t1 = QCPP_ADDRESS(G->self, fld::view_ofs_z, 467279);
 				QCPP_STOREP(t1, t0);
 				// self.lip = pointcontents(self.enemy.origin + self.view_ofs);
 			}
 		}
 		QBUILTIN(qb::pointcontents, E(E(G->self)->enemy)->origin + E(G->self)->view_ofs);
-		QSETF(G->self, fld::lip, 467277, F(OFS_RETURN));
+		QSETF(G->self, fld::lip, 467286, F(OFS_RETURN));
 		// if (self.lip == ad_CONTENT_SOLID || self.lip == ad_CONTENT_SKY) {
 		t0 = QI(E(G->self)->lip == G->CONTENT_SOLID_);
 		if (!t0)
@@ -339,9 +339,9 @@ void ad_SUB_updateEnemyTarget ()
 			QBUILTIN(qb::setorigin, G->self, E(E(G->self)->enemy)->origin + E(G->self)->view_ofs);
 			// self.think = ad_SUB_updateEnemyTarget;
 		}
-		QSETI(G->self, fld::think, 467307, G->ad_SUB_updateEnemyTarget);
+		QSETI(G->self, fld::think, 467316, G->ad_SUB_updateEnemyTarget);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 467310, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 467319, G->time + 0.100000001f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -367,9 +367,9 @@ float ad_SUB_setupEnemyTarget (int ad_targ, float ad_zoffset, float ad_rndtimer)
 			return QRET(0.0f);
 		}
 		// self.ad_enemytarget.state = ad_STATE_OFF;
-		QSETF(E(G->self)->ad_enemytarget, fld::state, 467324, G->VR_ATT_DAGGER_);
+		QSETF(E(G->self)->ad_enemytarget, fld::state, 467333, G->VR_ATT_DAGGER_);
 		// self.enemy = self.ad_enemytarget.enemy;
-		QSETI(G->self, fld::enemy, 467328, E(E(G->self)->ad_enemytarget)->enemy);
+		QSETI(G->self, fld::enemy, 467337, E(E(G->self)->ad_enemytarget)->enemy);
 		// return ad_FALSE;
 		return QRET(0.0f);
 	}
@@ -378,11 +378,11 @@ float ad_SUB_setupEnemyTarget (int ad_targ, float ad_zoffset, float ad_rndtimer)
 	{
 		// self.ad_enemytarget = spawn();
 		QBUILTIN(qb::spawn);
-		QSETI(G->self, fld::ad_enemytarget, 467334, I(OFS_RETURN));
+		QSETI(G->self, fld::ad_enemytarget, 467343, I(OFS_RETURN));
 		// self.ad_enemytarget.owner = self;
-		QSETI(E(G->self)->ad_enemytarget, fld::owner, 467337, G->self);
+		QSETI(E(G->self)->ad_enemytarget, fld::owner, 467346, G->self);
 		// self.ad_enemytarget.ad_classtype = ad_CT_ENEMYTARGET;
-		t1 = QCPP_ADDRESS(E(G->self)->ad_enemytarget, fld::ad_classtype, 467340);
+		t1 = QCPP_ADDRESS(E(G->self)->ad_enemytarget, fld::ad_classtype, 467349);
 		QCPP_STOREP(t1, QI(G->VR_GRENSHOT_KNOCK_MIN_));
 		// if (ad_developer > 0 && !ad_query_configflag(ad_SVR_DEVHELPER)) {
 		t0 = G->ad_developer > 0.0f;
@@ -393,50 +393,50 @@ float ad_SUB_setupEnemyTarget (int ad_targ, float ad_zoffset, float ad_rndtimer)
 		if (t0 && QF(t1))
 		{
 			// self.ad_enemytarget.mdl = ad_MODEL_BROKEN;
-			QSETI(E(G->self)->ad_enemytarget, fld::mdl, 467350, G->ad_MODEL_BROKEN);
+			QSETI(E(G->self)->ad_enemytarget, fld::mdl, 467359, G->ad_MODEL_BROKEN);
 			// self.ad_enemytarget.skin = ad_SPNMARK_PURPLE;
-			QSETF(E(G->self)->ad_enemytarget, fld::skin, 467353, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			QSETF(E(G->self)->ad_enemytarget, fld::skin, 467362, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// setmodel(self.ad_enemytarget, self.ad_enemytarget.mdl);
 			QBUILTIN(qb::setmodel, QF(E(G->self)->ad_enemytarget), QF(E(E(G->self)->ad_enemytarget)->mdl));
 		}
 		// setsize (self.ad_enemytarget, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		QBUILTIN(qb::setsize, QF(E(G->self)->ad_enemytarget), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_enemytarget.movetype = ad_MOVETYPE_NONE;
-		QSETF(E(G->self)->ad_enemytarget, fld::movetype, 467364, 0.0f);
+		QSETF(E(G->self)->ad_enemytarget, fld::movetype, 467373, 0.0f);
 		// self.ad_enemytarget.solid = ad_SOLID_NOT;
-		QSETF(E(G->self)->ad_enemytarget, fld::solid, 467367, 0.0f);
+		QSETF(E(G->self)->ad_enemytarget, fld::solid, 467376, 0.0f);
 		// self.ad_enemytarget.health = ad_LARGE_TIMER;
-		QSETF(E(G->self)->ad_enemytarget, fld::health, 467370, G->ad_LARGE_TIMER);
+		QSETF(E(G->self)->ad_enemytarget, fld::health, 467379, G->ad_LARGE_TIMER);
 		// self.ad_enemytarget.takedamage = ad_DAMAGE_YES;
-		QSETF(E(G->self)->ad_enemytarget, fld::takedamage, 467373, G->TRUE_);
+		QSETF(E(G->self)->ad_enemytarget, fld::takedamage, 467382, G->TRUE_);
 	}
 	// if (ad_targ.flags & ad_FL_MONSTER) self.ad_enemytarget.wait = 0;
 	if ((float)((int)E(ad_targ)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		QSETF(E(G->self)->ad_enemytarget, fld::wait, 467380, 0.0f);
+		QSETF(E(G->self)->ad_enemytarget, fld::wait, 467389, 0.0f);
 		// else if (self.ad_bossflag) self.ad_enemytarget.wait = 0;
 	}
 	else if (E(G->self)->ad_bossflag != 0.0f)
 	{
-		QSETF(E(G->self)->ad_enemytarget, fld::wait, 467387, 0.0f);
+		QSETF(E(G->self)->ad_enemytarget, fld::wait, 467396, 0.0f);
 		// else self.ad_enemytarget.wait = ad_rndtimer;
 	}
 	else
 	{
-		QSETF(E(G->self)->ad_enemytarget, fld::wait, 467391, ad_rndtimer);
+		QSETF(E(G->self)->ad_enemytarget, fld::wait, 467400, ad_rndtimer);
 		// self.ad_enemytarget.state = ad_STATE_ON;
 	}
-	QSETF(E(G->self)->ad_enemytarget, fld::state, 467394, G->TRUE_);
+	QSETF(E(G->self)->ad_enemytarget, fld::state, 467403, G->TRUE_);
 	// self.ad_enemytarget.height = self.ad_enemytarget.view_ofs_z = ad_zoffset;
 	t0 = QF(E(G->self)->ad_enemytarget);
-	QSETF(E(G->self)->ad_enemytarget, fld::view_ofs_z, 467398, ad_zoffset);
-	QSETF(QI(t0), fld::height, 467400, ad_zoffset);
+	QSETF(E(G->self)->ad_enemytarget, fld::view_ofs_z, 467407, ad_zoffset);
+	QSETF(QI(t0), fld::height, 467409, ad_zoffset);
 	// self.ad_enemytarget.enemy = ad_targ;
-	QSETI(E(G->self)->ad_enemytarget, fld::enemy, 467403, ad_targ);
+	QSETI(E(G->self)->ad_enemytarget, fld::enemy, 467412, ad_targ);
 	// self.ad_enemytarget.think = ad_SUB_updateEnemyTarget;
-	QSETI(E(G->self)->ad_enemytarget, fld::think, 467406, G->ad_SUB_updateEnemyTarget);
+	QSETI(E(G->self)->ad_enemytarget, fld::think, 467415, G->ad_SUB_updateEnemyTarget);
 	// self.ad_enemytarget.nextthink = time + 0.1;
-	QSETF(E(G->self)->ad_enemytarget, fld::nextthink, 467410, G->time + 0.100000001f);
+	QSETF(E(G->self)->ad_enemytarget, fld::nextthink, 467419, G->time + 0.100000001f);
 	// return ad_TRUE;
 	return QRET(G->TRUE_);
 }

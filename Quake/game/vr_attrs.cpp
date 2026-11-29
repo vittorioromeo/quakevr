@@ -41,15 +41,15 @@ int VR_Attr_Name (float bit)
 	// if(bit == VR_ATTR_INFECTED) { return "infected"; }
 	if (bit == G->TRUE_)
 	{
-		return QRET(QSTR(71469, "infected"));
+		return QRET(QSTR(71476, "infected"));
 	}
 	// if(bit == VR_ATTR_ELITE) { return "elite"; }
 	if (bit == G->VR_ATT_DAGGER_)
 	{
-		return QRET(QSTR(61598, "elite"));
+		return QRET(QSTR(61605, "elite"));
 	}
 	// return "";
-	return QRET(QSTR(53418, ""));
+	return QRET(QSTR(53425, ""));
 }
 
 // vr_attrs.qc:27
@@ -206,7 +206,7 @@ float VR_Attr_Mult (int e, float stat)
 float VR_Attr_ShrugsPain (int e)
 {
 	QCPP_ENTERF(19871, 3);
-	float t1 = F(86964); // (read before written on a path: the VM's slot)
+	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float m, t0;
 	// float m = VR_Attr_Mult(e, VR_ATTR_ST_PAIN);
 	m = qc::VR_Attr_Mult(e, G->QVR_HS_RIGHT_HIP_HOLSTER_);
@@ -240,7 +240,7 @@ void VR_Attr_Look (int e)
 		{
 			ternary = E(e)->vr_ag_kind * 16.0f;
 		}
-		QSETF(e, fld::vr_hum_look, 649494, ternary + G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		QSETF(e, fld::vr_hum_look, 649508, ternary + G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -257,7 +257,7 @@ void VR_Attr_Look (int e)
 		look = 0.0f;
 	}
 	// e.vr_hum_look = look;
-	QSETF(e, fld::vr_hum_look, 649505, look);
+	QSETF(e, fld::vr_hum_look, 649519, look);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -291,7 +291,7 @@ void VR_Attr_Gain (int e, float bit, float on)
 		// e.health = max(1, ceil(e.health * h));
 		F(OFS_RETURN) = qbi::ceil(E(e)->health * h);
 		F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
-		QSETF(e, fld::health, 649531, F(OFS_RETURN));
+		QSETF(e, fld::health, 649545, F(OFS_RETURN));
 	}
 	// if(e.max_health > 0)
 	if (E(e)->max_health > 0.0f)
@@ -299,7 +299,7 @@ void VR_Attr_Gain (int e, float bit, float on)
 		// e.max_health = max(1, ceil(e.max_health * h));
 		F(OFS_RETURN) = qbi::ceil(E(e)->max_health * h);
 		F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
-		QSETF(e, fld::max_health, 649542, F(OFS_RETURN));
+		QSETF(e, fld::max_health, 649556, F(OFS_RETURN));
 	}
 	// e.yaw_speed = (e.yaw_speed ? e.yaw_speed : 20) * t; // (20: walkmonster_start_go's own when none was set)
 	if (E(e)->yaw_speed != 0.0f)
@@ -310,7 +310,7 @@ void VR_Attr_Gain (int e, float bit, float on)
 	{
 		ternary = 20.0f;
 	}
-	QSETF(e, fld::yaw_speed, 649551, ternary * t);
+	QSETF(e, fld::yaw_speed, 649565, ternary * t);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -332,7 +332,7 @@ void VR_Attr_Set (int e, float bit, float on)
 		if (on && t0)
 		{
 			// e.vr_mg3_infected = MG3_INFECTED_ZOMBIE;
-			QSETF(e, fld::vr_mg3_infected, 649562, G->TRUE_);
+			QSETF(e, fld::vr_mg3_infected, 649576, G->TRUE_);
 			// VR_Infect_Precache(MG3_INFECTED_ZOMBIE);
 			qc::VR_Infect_Precache(G->TRUE_);
 			// return;
@@ -342,7 +342,7 @@ void VR_Attr_Set (int e, float bit, float on)
 		if (!QI(on))
 		{
 			// e.vr_mg3_infected = 0;
-			QSETF(e, fld::vr_mg3_infected, 649568, 0.0f);
+			QSETF(e, fld::vr_mg3_infected, 649582, 0.0f);
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -353,7 +353,7 @@ void VR_Attr_Set (int e, float bit, float on)
 	if (on && (!had))
 	{
 		// e.vr_attrs = e.vr_attrs | bit;
-		QSETF(e, fld::vr_attrs, 649580, (float)((int)E(e)->vr_attrs | (int)bit));
+		QSETF(e, fld::vr_attrs, 649594, (float)((int)E(e)->vr_attrs | (int)bit));
 		// VR_Attr_Gain(e, bit, TRUE);
 		qc::VR_Attr_Gain(e, bit, G->TRUE_);
 		// else if(!on && had)
@@ -361,7 +361,7 @@ void VR_Attr_Set (int e, float bit, float on)
 	else if ((!on) && had)
 	{
 		// e.vr_attrs = e.vr_attrs - bit;
-		QSETF(e, fld::vr_attrs, 649592, E(e)->vr_attrs - bit);
+		QSETF(e, fld::vr_attrs, 649606, E(e)->vr_attrs - bit);
 		// VR_Attr_Gain(e, bit, FALSE);
 		qc::VR_Attr_Gain(e, bit, G->cVR_OffHand);
 	}
@@ -410,7 +410,7 @@ void VR_Attr_Spawned (int e)
 	// float keyed = e.vr_attrs; // (a map's "vr_attrs" key: taken up as given now, with its gains)
 	keyed = E(e)->vr_attrs;
 	// e.vr_attrs = 0;
-	QSETF(e, fld::vr_attrs, 649624, 0.0f);
+	QSETF(e, fld::vr_attrs, 649638, 0.0f);
 	// for(bit = 1; bit <= VR_ATTR_LAST; bit = bit * 2)
 	bit = 1.0f;
 	for (;;)
@@ -447,7 +447,7 @@ void VR_Attr_Spawned (int e)
 		// VR_Attr_Set(e, VR_ATTR_ELITE, TRUE);
 		qc::VR_Attr_Set(e, G->VR_ATT_DAGGER_, G->TRUE_);
 		// dprint(sprintf("elite: %s rolled elite (skill %g)\n", e.classname, skill));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71470, "elite: %s rolled elite (skill %g)\n"), QF(E(e)->classname), G->skill));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71477, "elite: %s rolled elite (skill %g)\n"), QF(E(e)->classname), G->skill));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -485,14 +485,14 @@ int VR_Attr_UiName (float i)
 void VR_Attr_Cmd (float bit, float on, int m)
 {
 	QCPP_ENTERF(19880, 1);
-	float t1 = F(86964); // (read before written on a path: the VM's slot)
+	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float best, t0;
 	int p, e, ternary;
 	// if(!m)
 	if (!m)
 	{
 		// entity p = VR_Player();
-		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// float best = 999999;
 		best = 999999.0f;
 		// for(e = nextent(world); e; e = nextent(e))
@@ -528,7 +528,7 @@ void VR_Attr_Cmd (float bit, float on, int m)
 	if (QCPP_ENOT(m) || !(float)((int)E(m)->flags & (int)G->FL_MONSTER_))
 	{
 		// bprint("vr_attr_set: no monster there\n");
-		QBUILTIN(qb::bprint, QSTR(71471, "vr_attr_set: no monster there\n"));
+		QBUILTIN(qb::bprint, QSTR(71478, "vr_attr_set: no monster there\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -537,17 +537,17 @@ void VR_Attr_Cmd (float bit, float on, int m)
 	// bprint(sprintf("vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n", m.classname, on ? "now" : "no longer",
 	if (on != 0.0f)
 	{
-		ternary = QSTR(71473, "now");
+		ternary = QSTR(71480, "now");
 	}
 	else
 	{
-		ternary = QSTR(71474, "no longer");
+		ternary = QSTR(71481, "no longer");
 		// VR_Attr_Name(bit), VR_Attrs(m), m.vr_hum_look, m.health));
 	}
 	I(OFS_RETURN) = qc::VR_Attr_Name(bit);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_Attrs(m);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71472, "vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n"), QF(E(m)->classname), ternary, t0, F(OFS_RETURN), E(m)->vr_hum_look, E(m)->health));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71479, "vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n"), QF(E(m)->classname), ternary, t0, F(OFS_RETURN), E(m)->vr_hum_look, E(m)->health));
 	// };
 	QCPP_LEAVE(); return;
 }

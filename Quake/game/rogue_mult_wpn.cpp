@@ -59,7 +59,7 @@ void MiniGrenadeExplode ()
 {
 	QCPP_ENTERF(7705, 4);
 	// if(self.owner.classname == "player")
-	if (QCPP_SEQ(E(E(G->self)->owner)->classname, QSTR(53476, "player")))
+	if (QCPP_SEQ(E(E(G->self)->owner)->classname, QSTR(53483, "player")))
 	{
 		// T_RadiusDamage(self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_multi_grenade, 90), world); // (Weapon Damage)
 		F(OFS_RETURN) = qc::VR_WpnDmg(QI(QF(E(G->self)->owner)), G->cvarh_vr_dmg_multi_grenade, 90.0f);
@@ -96,47 +96,47 @@ void MiniGrenadeLaunch (float offsetAngle)
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self.owner;
-	QSETI(missile, fld::owner, 385037, E(G->self)->owner);
+	QSETI(missile, fld::owner, 385046, E(G->self)->owner);
 	// VR_DamageCredit_Inherit(missile, self); // (a bomblet's credit: its multi grenade's)
 	qc::VR_DamageCredit_Inherit(missile, G->self);
 	// missile.movetype = MOVETYPE_BOUNCE;
-	QSETF(missile, fld::movetype, 385042, G->MOVETYPE_BOUNCE_);
+	QSETF(missile, fld::movetype, 385051, G->MOVETYPE_BOUNCE_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 385044, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 385053, G->VR_ATT_DAGGER_);
 	// missile.classname = "MiniGrenade";
-	QSETI(missile, fld::classname, 385046, QSTR(55210, "MiniGrenade"));
+	QSETI(missile, fld::classname, 385055, QSTR(55217, "MiniGrenade"));
 	// missile.v_angle = self.v_angle;
-	QSETV3(missile, fld::v_angle, 385049, E(G->self)->v_angle);
+	QSETV3(missile, fld::v_angle, 385058, E(G->self)->v_angle);
 	// missile.v_angle_y = missile.v_angle_y + offsetAngle;
-	QSETF(missile, fld::v_angle_y, 385053, E(missile)->v_angle.y + offsetAngle);
+	QSETF(missile, fld::v_angle_y, 385062, E(missile)->v_angle.y + offsetAngle);
 	// makevectors(missile.v_angle);
 	QBUILTIN(qb::makevectors, E(missile)->v_angle);
 	// missile.velocity = v_forward*100 + v_up*400;
-	QSETV3(missile, fld::velocity, 385060, (G->v_forward * 100.0f) + (G->v_up * 400.0f));
+	QSETV3(missile, fld::velocity, 385069, (G->v_forward * 100.0f) + (G->v_up * 400.0f));
 	// tempRand = (crandom()*60) - 30;
 	t1 = QI(qc::crandom() * 60.0f);
 	// missile.velocity += tempRand * v_forward;
 	v0 = E(missile)->velocity + ((QF(t1) - 30.0f) * G->v_forward);
-	QSETV3(missile, fld::velocity, 385068, v0);
+	QSETV3(missile, fld::velocity, 385077, v0);
 	// tempRand = (crandom()*40) - 20;
 	t1 = QI(qc::crandom() * 40.0f);
 	// missile.velocity += tempRand * v_right;
 	v0 = E(missile)->velocity + ((QF(t1) - 20.0f) * G->v_right);
-	QSETV3(missile, fld::velocity, 385076, v0);
+	QSETV3(missile, fld::velocity, 385085, v0);
 	// tempRand = (crandom()*60) - 30;
 	t1 = QI(qc::crandom() * 60.0f);
 	// missile.velocity += tempRand * v_up;
 	v0 = E(missile)->velocity + ((QF(t1) - 30.0f) * G->v_up);
-	QSETV3(missile, fld::velocity, 385084, v0);
+	QSETV3(missile, fld::velocity, 385093, v0);
 	// missile.avelocity = '300 300 300';
-	QSETV3(missile, fld::avelocity, 385086, glm::vec3(300.0f, 300.0f, 300.0f));
+	QSETV3(missile, fld::avelocity, 385095, glm::vec3(300.0f, 300.0f, 300.0f));
 	// missile.angles = vectoangles(missile.velocity);
 	QBUILTIN(qb::vectoangles, E(missile)->velocity);
-	QSETV3(missile, fld::angles, 385090, QV(OFS_RETURN));
+	QSETV3(missile, fld::angles, 385099, QV(OFS_RETURN));
 	// missile.touch = MultiGrenadeTouch;
-	QSETI(missile, fld::touch, 385092, G->MultiGrenadeTouch);
+	QSETI(missile, fld::touch, 385101, G->MultiGrenadeTouch);
 	// setmodel(missile, "progs/mervup.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(54208, "progs/mervup.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(54215, "progs/mervup.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin);
@@ -145,9 +145,9 @@ void MiniGrenadeLaunch (float offsetAngle)
 	t1 = QI(G->time + 1.0f);
 	t2 = QI(qc::crandom() * 0.5f);
 	t1 = QI(QF(t1) + QF(t2));
-	QSETF(missile, fld::nextthink, 385108, QF(t1));
+	QSETF(missile, fld::nextthink, 385117, QF(t1));
 	// missile.think = MiniGrenadeExplode;
-	QSETI(missile, fld::think, 385110, G->MiniGrenadeExplode);
+	QSETI(missile, fld::think, 385119, G->MiniGrenadeExplode);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -158,22 +158,22 @@ void MultiGrenadeExplode ()
 	QCPP_ENTERF(7707, 2);
 	// MiniGrenadeLaunch(0);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(385114, 1, qct::MiniGrenadeLaunch);
+	QCPP_CALL(385123, 1, qct::MiniGrenadeLaunch);
 	// MiniGrenadeLaunch(72);
 	F(OFS_PARM0) = 72.0f;
-	QCPP_CALL(385116, 1, qct::MiniGrenadeLaunch);
+	QCPP_CALL(385125, 1, qct::MiniGrenadeLaunch);
 	// MiniGrenadeLaunch(144);
 	F(OFS_PARM0) = 144.0f;
-	QCPP_CALL(385118, 1, qct::MiniGrenadeLaunch);
+	QCPP_CALL(385127, 1, qct::MiniGrenadeLaunch);
 	// MiniGrenadeLaunch(216);
 	F(OFS_PARM0) = 216.0f;
-	QCPP_CALL(385120, 1, qct::MiniGrenadeLaunch);
+	QCPP_CALL(385129, 1, qct::MiniGrenadeLaunch);
 	// MiniGrenadeLaunch(288);
 	F(OFS_PARM0) = 288.0f;
-	QCPP_CALL(385122, 1, qct::MiniGrenadeLaunch);
+	QCPP_CALL(385131, 1, qct::MiniGrenadeLaunch);
 	// remove(self);
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(385124, 1, 14); // remove
+	QCPP_BUILTIN(385133, 1, 14); // remove
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -192,7 +192,7 @@ void MultiGrenadeTouch ()
 	if (E(G->other)->takedamage == G->VR_ATT_DAGGER_)
 	{
 		// if(self.classname == "MiniGrenade")
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(55210, "MiniGrenade")))
+		if (QCPP_SEQ(E(G->self)->classname, QSTR(55217, "MiniGrenade")))
 		{
 			// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 			qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
@@ -202,7 +202,7 @@ void MultiGrenadeTouch ()
 			QCPP_LEAVE(); return;
 		}
 		// if(self.owner.classname == "player")
-		if (QCPP_SEQ(E(E(G->self)->owner)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(E(G->self)->owner)->classname, QSTR(53483, "player")))
 		{
 			// GrenadeExplode();
 			qc::GrenadeExplode();
@@ -215,12 +215,12 @@ void MultiGrenadeTouch ()
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, CHAN_WEAPON, "weapons/bounce.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(54636, "weapons/bounce.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
 	// if(self.velocity == '0 0 0')
 	if (qveq(E(G->self)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// self.avelocity = '0 0 0';
-		QSETV3(G->self, fld::avelocity, 385158, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::avelocity, 385167, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -235,19 +235,19 @@ void W_FireMultiGrenade (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_MULTI_ROCKETS, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56871, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 385175, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 385184, -2.0f);
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
-	QSETI(missile, fld::owner, 385179, G->self);
+	QSETI(missile, fld::owner, 385188, G->self);
 	// missile.movetype = MOVETYPE_BOUNCE;
-	QSETF(missile, fld::movetype, 385181, G->MOVETYPE_BOUNCE_);
+	QSETF(missile, fld::movetype, 385190, G->MOVETYPE_BOUNCE_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 385183, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 385192, G->VR_ATT_DAGGER_);
 	// missile.classname = "MultiGrenade";
-	QSETI(missile, fld::classname, 385185, QSTR(54659, "MultiGrenade"));
+	QSETI(missile, fld::classname, 385194, QSTR(54666, "MultiGrenade"));
 	// tmpAngles = VRGetWeaponFireRot(xHand);
 	v0 = qc::VRGetWeaponFireRot(xHand);
 	// makevectors(tmpAngles);
@@ -263,17 +263,17 @@ void W_FireMultiGrenade (float xHand)
 			F(OFS_RETURN) = qc::crandom();
 			v1 = v1 + ((F(OFS_RETURN) * G->v_right) * 10.0f);
 			F(OFS_RETURN) = qc::crandom();
-			QSETV3(missile, fld::velocity, 385208, v1 + ((F(OFS_RETURN) * G->v_up) * 10.0f));
+			QSETV3(missile, fld::velocity, 385217, v1 + ((F(OFS_RETURN) * G->v_up) * 10.0f));
 			// else
 			// missile.velocity = v_forward * 600;
 		}
 		else
 		{
-			QSETV3(missile, fld::velocity, 385212, G->v_forward * 600.0f);
+			QSETV3(missile, fld::velocity, 385221, G->v_forward * 600.0f);
 			// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_LOBBED);
 		}
 		QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->TRUE_));
-		QSETV3(missile, fld::velocity, 385219, E(missile)->velocity + QV(OFS_RETURN));
+		QSETV3(missile, fld::velocity, 385228, E(missile)->velocity + QV(OFS_RETURN));
 		// else
 		// if(tmpAngles_x)
 	}
@@ -284,29 +284,29 @@ void W_FireMultiGrenade (float xHand)
 		F(OFS_RETURN) = qc::crandom();
 		v1 = v1 + ((F(OFS_RETURN) * G->v_right) * 10.0f);
 		F(OFS_RETURN) = qc::crandom();
-		QSETV3(missile, fld::velocity, 385235, v1 + ((F(OFS_RETURN) * G->v_up) * 10.0f));
+		QSETV3(missile, fld::velocity, 385244, v1 + ((F(OFS_RETURN) * G->v_up) * 10.0f));
 		// else
 		// missile.velocity = v_forward * 600;
 	}
 	else
 	{
-		QSETV3(missile, fld::velocity, 385239, G->v_forward * 600.0f);
+		QSETV3(missile, fld::velocity, 385248, G->v_forward * 600.0f);
 		// missile.velocity_z = 200;
-		QSETF(missile, fld::velocity_z, 385241, 200.0f);
+		QSETF(missile, fld::velocity_z, 385250, 200.0f);
 		// missile.avelocity = '300 300 300';
 	}
-	QSETV3(missile, fld::avelocity, 385243, glm::vec3(300.0f, 300.0f, 300.0f));
+	QSETV3(missile, fld::avelocity, 385252, glm::vec3(300.0f, 300.0f, 300.0f));
 	// missile.angles = vectoangles(missile.velocity);
 	QBUILTIN(qb::vectoangles, E(missile)->velocity);
-	QSETV3(missile, fld::angles, 385247, QV(OFS_RETURN));
+	QSETV3(missile, fld::angles, 385256, QV(OFS_RETURN));
 	// missile.touch = MultiGrenadeTouch;
-	QSETI(missile, fld::touch, 385249, G->MultiGrenadeTouch);
+	QSETI(missile, fld::touch, 385258, G->MultiGrenadeTouch);
 	// missile.nextthink = time + 1;
-	QSETF(missile, fld::nextthink, 385252, G->time + 1.0f);
+	QSETF(missile, fld::nextthink, 385261, G->time + 1.0f);
 	// missile.think = MultiGrenadeExplode;
-	QSETI(missile, fld::think, 385254, G->MultiGrenadeExplode);
+	QSETI(missile, fld::think, 385263, G->MultiGrenadeExplode);
 	// setmodel(missile, "progs/mervup.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(54208, "progs/mervup.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(54215, "progs/mervup.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, VRGetMuzzlePos(xHand));
@@ -347,7 +347,7 @@ void MultiRocketExplode ()
 			damg = damg * 0.5f;
 		}
 		// if(other.classname == "monster_dragon")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53653, "monster_dragon")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(53660, "monster_dragon")))
 		{
 			// damg = damg * 0.5;    // mostly immune
 			damg = damg * 0.5f;
@@ -360,7 +360,7 @@ void MultiRocketExplode ()
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
-	QSETV3(G->self, fld::origin, 385334, v0 - v1);
+	QSETV3(G->self, fld::origin, 385343, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -423,11 +423,11 @@ void HomingMissileThink ()
 	QSETV(OFS_RETURN, qc::VR_AI_HomePoint(E(E(G->self)->enemy)->origin));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.velocity = dir * 1000;
-	QSETV3(G->self, fld::velocity, 385383, dir * 1000.0f);
+	QSETV3(G->self, fld::velocity, 385392, dir * 1000.0f);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 385386, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 385395, G->time + 0.100000001f);
 	// self.think = HomingMissileThink;
-	QSETI(G->self, fld::think, 385388, G->HomingMissileThink);
+	QSETI(G->self, fld::think, 385397, G->HomingMissileThink);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -451,9 +451,9 @@ void HomingMissileAcquire ()
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// self.velocity = aim(self, 1000);
 	QSETV(OFS_RETURN, qc::aim(G->self, 1000.0f));
-	QSETV3(G->self, fld::velocity, 385402, QV(OFS_RETURN));
+	QSETV3(G->self, fld::velocity, 385411, QV(OFS_RETURN));
 	// self.velocity = self.velocity * 1000;
-	QSETV3(G->self, fld::velocity, 385406, E(G->self)->velocity * 1000.0f);
+	QSETV3(G->self, fld::velocity, 385415, E(G->self)->velocity * 1000.0f);
 	// aimangle = self.origin + self.velocity;
 	aimangle = E(G->self)->origin + E(G->self)->velocity;
 	// traceline(self.origin, aimangle, FALSE, self);
@@ -465,7 +465,7 @@ void HomingMissileAcquire ()
 		if ((float)((int)E(G->trace_ent)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
 			// self.enemy = trace_ent;
-			QSETI(G->self, fld::enemy, 385422, G->trace_ent);
+			QSETI(G->self, fld::enemy, 385431, G->trace_ent);
 			// HomingMissileThink();
 			qc::HomingMissileThink();
 			// return;
@@ -473,16 +473,16 @@ void HomingMissileAcquire ()
 		}
 		// self.velocity = oldVelocity;
 	}
-	QSETV3(G->self, fld::velocity, 385426, oldVelocity);
+	QSETV3(G->self, fld::velocity, 385435, oldVelocity);
 	// self.v_angle = vectoangles (self.velocity);
 	QBUILTIN(qb::vectoangles, E(G->self)->velocity);
-	QSETV3(G->self, fld::v_angle, 385430, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 385439, QV(OFS_RETURN));
 	// self.angles = self.v_angle;
-	QSETV3(G->self, fld::angles, 385433, E(G->self)->v_angle);
+	QSETV3(G->self, fld::angles, 385442, E(G->self)->v_angle);
 	// self.think = HomingMissileAcquire;
-	QSETI(G->self, fld::think, 385435, G->HomingMissileAcquire);
+	QSETI(G->self, fld::think, 385444, G->HomingMissileAcquire);
 	// self.nextthink = time + 0.2;
-	QSETF(G->self, fld::nextthink, 385438, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 385447, G->time + 0.200000003f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -496,32 +496,32 @@ void MultiRocketLaunch (float xHand, float offset, float frameNum)
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
-	QSETI(missile, fld::owner, 385443, G->self);
+	QSETI(missile, fld::owner, 385452, G->self);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
-	QSETF(missile, fld::movetype, 385445, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	QSETF(missile, fld::movetype, 385454, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 385447, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 385456, G->VR_ATT_DAGGER_);
 	// missile.classname = "MultiRocket";
-	QSETI(missile, fld::classname, 385449, QSTR(55209, "MultiRocket"));
+	QSETI(missile, fld::classname, 385458, QSTR(55216, "MultiRocket"));
 	// missile.delay = time + 4;
-	QSETF(missile, fld::delay, 385452, G->time + 4.0f);
+	QSETF(missile, fld::delay, 385461, G->time + 4.0f);
 	// missile.frame = frameNum;
-	QSETF(missile, fld::frame, 385454, frameNum);
+	QSETF(missile, fld::frame, 385463, frameNum);
 	// missile.touch = MultiRocketTouch;
-	QSETI(missile, fld::touch, 385456, G->MultiRocketTouch);
+	QSETI(missile, fld::touch, 385465, G->MultiRocketTouch);
 	// missile.effects = missile.effects | EF_MINIROCKET;
-	QSETF(missile, fld::effects, 385460, (float)((int)E(missile)->effects | (int)G->FL_MONSTER_));
+	QSETF(missile, fld::effects, 385469, (float)((int)E(missile)->effects | (int)G->FL_MONSTER_));
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
 		// setmodel(missile, "progs/rockup_d.mdl");
-		QBUILTIN(qb::setmodel, missile, QSTR(53421, "progs/rockup_d.mdl"));
+		QBUILTIN(qb::setmodel, missile, QSTR(53428, "progs/rockup_d.mdl"));
 		// else
 		// setmodel(missile, "progs/rockup.mdl");
 	}
 	else
 	{
-		QBUILTIN(qb::setmodel, missile, QSTR(53420, "progs/rockup.mdl"));
+		QBUILTIN(qb::setmodel, missile, QSTR(53427, "progs/rockup.mdl"));
 		// setsize(missile, '0 0 0', '0 0 0');
 	}
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
@@ -540,32 +540,32 @@ void MultiRocketLaunch (float xHand, float offset, float frameNum)
 		QBUILTIN(qb::makevectors, aimangle);
 		// missile.velocity = VRGetWeaponFireRotFwd(xHand) * 1000;
 		v3 = qc::VRGetWeaponFireRotFwd(xHand) * 1000.0f;
-		QSETV3(missile, fld::velocity, 385502, v3);
+		QSETV3(missile, fld::velocity, 385511, v3);
 		// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
 		QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
-		QSETV3(missile, fld::velocity, 385509, E(missile)->velocity + QV(OFS_RETURN));
+		QSETV3(missile, fld::velocity, 385518, E(missile)->velocity + QV(OFS_RETURN));
 		// missile.angles = vectoangles(missile.velocity);
 		QBUILTIN(qb::vectoangles, E(missile)->velocity);
-		QSETV3(missile, fld::angles, 385513, QV(OFS_RETURN));
+		QSETV3(missile, fld::angles, 385522, QV(OFS_RETURN));
 		// missile.think = MultiRocketExplode;
-		QSETI(missile, fld::think, 385515, G->MultiRocketExplode);
+		QSETI(missile, fld::think, 385524, G->MultiRocketExplode);
 		// missile.nextthink = time + 4;
-		QSETF(missile, fld::nextthink, 385518, G->time + 4.0f);
+		QSETF(missile, fld::nextthink, 385527, G->time + 4.0f);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// makevectors(VRGetWeaponFireRot(xHand));
 	QBUILTIN(qb::makevectors, qc::VRGetWeaponFireRot(xHand));
 	// missile.velocity = v_forward * 1000 - v_right*offset*8;
-	QSETV3(missile, fld::velocity, 385529, (G->v_forward * 1000.0f) - ((G->v_right * offset) * 8.0f));
+	QSETV3(missile, fld::velocity, 385538, (G->v_forward * 1000.0f) - ((G->v_right * offset) * 8.0f));
 	// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
 	QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
-	QSETV3(missile, fld::velocity, 385536, E(missile)->velocity + QV(OFS_RETURN));
+	QSETV3(missile, fld::velocity, 385545, E(missile)->velocity + QV(OFS_RETURN));
 	// missile.angles = vectoangles(missile.velocity);
 	QBUILTIN(qb::vectoangles, E(missile)->velocity);
-	QSETV3(missile, fld::angles, 385540, QV(OFS_RETURN));
+	QSETV3(missile, fld::angles, 385549, QV(OFS_RETURN));
 	// missile.v_angle = self.v_angle;
-	QSETV3(missile, fld::v_angle, 385543, E(G->self)->v_angle);
+	QSETV3(missile, fld::v_angle, 385552, E(G->self)->v_angle);
 	// aimangle = missile.origin + missile.velocity;
 	aimangle = E(missile)->origin + E(missile)->velocity;
 	// traceline(missile.origin, aimangle, FALSE, self);
@@ -577,17 +577,17 @@ void MultiRocketLaunch (float xHand, float offset, float frameNum)
 		if ((float)((int)E(G->trace_ent)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
 			// missile.enemy = trace_ent;
-			QSETI(missile, fld::enemy, 385559, G->trace_ent);
+			QSETI(missile, fld::enemy, 385568, G->trace_ent);
 			// missile.think = HomingMissileThink;
-			QSETI(missile, fld::think, 385561, G->HomingMissileThink);
+			QSETI(missile, fld::think, 385570, G->HomingMissileThink);
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// missile.think = HomingMissileAcquire;
 	}
-	QSETI(missile, fld::think, 385564, G->HomingMissileAcquire);
+	QSETI(missile, fld::think, 385573, G->HomingMissileAcquire);
 	// missile.nextthink = time + 0.1;
-	QSETF(missile, fld::nextthink, 385567, G->time + 0.100000001f);
+	QSETF(missile, fld::nextthink, 385576, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -599,9 +599,9 @@ void W_FireMultiRocket (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_MULTI_ROCKETS, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56730, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 385584, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 385593, -2.0f);
 	// MultiRocketLaunch(xHand, -10, 2);
 	qc::MultiRocketLaunch(xHand, -10.0f, 2.0f);
 	// MultiRocketLaunch(xHand, -5, 3);
@@ -650,13 +650,13 @@ void PlasmaDamage (glm::vec3 p1, glm::vec3 p2, int from, float damage)
 		// T_Damage(trace_ent, from, from.owner, damage);
 		qc::T_Damage(G->trace_ent, from, QI(QF(E(from)->owner)), damage);
 		// if(self.classname == "player")
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(G->self)->classname, QSTR(53483, "player")))
 		{
 			// if(other.classname == "player")
-			if (QCPP_SEQ(E(G->other)->classname, QSTR(53476, "player")))
+			if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 			{
 				// trace_ent.velocity_z = trace_ent.velocity_z + 400;
-				QSETF(G->trace_ent, fld::velocity_z, 385644, E(G->trace_ent)->velocity.z + 400.0f);
+				QSETF(G->trace_ent, fld::velocity_z, 385653, E(G->trace_ent)->velocity.z + 400.0f);
 			}
 			// e1 = trace_ent;
 		}
@@ -707,7 +707,7 @@ void PlasmaDischarge (int current, float doDamage)
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(57005, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 	// if(doDamage == 1)
 	if (doDamage == 1.0f)
 	{
@@ -732,7 +732,7 @@ void PlasmaGroundOut ()
 	// start = current;
 	start = current;
 	// while(monstersHit < 6)
-s385734:
+s385743:
 	QCPP_LOOP(2);
 	if (monstersHit < 6.0f)
 	{
@@ -741,7 +741,7 @@ s385734:
 		t1 = t0 != 0.0f;
 		if (!QI(t1))
 		{
-			t1 = QCPP_SEQ(E(current)->classname, QSTR(53476, "player"));
+			t1 = QCPP_SEQ(E(current)->classname, QSTR(53483, "player"));
 		}
 		if (t0 || t1)
 		{
@@ -769,7 +769,7 @@ s385734:
 		}
 		current = E(current)->chain;
 		// if(start == current || !current)
-		if (!((start == current) || QCPP_ENOT(current))) goto s385734;
+		if (!((start == current) || QCPP_ENOT(current))) goto s385743;
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -804,7 +804,7 @@ void PlasmaTouch ()
 	t0 = QI(qbi::random() * 20.0f);
 	damg = (80.0f + QF(t0)) * plasmaScale;
 	// sound(self, CHAN_WEAPON, "plasma/explode.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(61172, "plasma/explode.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(61179, "plasma/explode.wav"), 1.0f, G->TRUE_);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, damg); // VR: every projectile's hit (weapons.qc: its blast pops and pushes)
 	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, damg);
 	// if(other.health)
@@ -847,7 +847,7 @@ void PlasmaThink ()
 {
 	QCPP_ENTERF(7720, 8);
 	// self.nextthink = time + 0.01;
-	QSETF(G->self, fld::nextthink, 385844, G->time + 0.00999999978f);
+	QSETF(G->self, fld::nextthink, 385853, G->time + 0.00999999978f);
 	// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_LIGHTNING, 25);
 	QBUILTIN(qb::particle2, E(G->self)->origin, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 25.0f);
 	// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 3);
@@ -868,15 +868,15 @@ void PlasmaLaunch ()
 	QCPP_ENTERF(7721, 2);
 	// self.velocity = normalize(self.velocity);
 	QSETV(OFS_RETURN, qbi::normalize(E(G->self)->velocity));
-	QSETV3(G->self, fld::velocity, 385863, QV(OFS_RETURN));
+	QSETV3(G->self, fld::velocity, 385872, QV(OFS_RETURN));
 	// self.velocity = self.velocity * 1250;
-	QSETV3(G->self, fld::velocity, 385867, E(G->self)->velocity * 1250.0f);
+	QSETV3(G->self, fld::velocity, 385876, E(G->self)->velocity * 1250.0f);
 	// self.lip = time + 5; // deletion time
-	QSETF(G->self, fld::lip, 385870, G->time + 5.0f);
+	QSETF(G->self, fld::lip, 385879, G->time + 5.0f);
 	// self.think = PlasmaThink;
-	QSETI(G->self, fld::think, 385872, G->PlasmaThink);
+	QSETI(G->self, fld::think, 385881, G->PlasmaThink);
 	// self.nextthink = time + 0.01;
-	QSETF(G->self, fld::nextthink, 385875, G->time + 0.00999999978f);
+	QSETF(G->self, fld::nextthink, 385884, G->time + 0.00999999978f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -889,36 +889,36 @@ int launch_plasma (glm::vec3 org, glm::vec3 dir)
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
-	QSETI(missile, fld::owner, 385880, G->self);
+	QSETI(missile, fld::owner, 385889, G->self);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
-	QSETF(missile, fld::movetype, 385882, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	QSETF(missile, fld::movetype, 385891, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 385884, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 385893, G->VR_ATT_DAGGER_);
 	// missile.classname = "plasma";
-	QSETI(missile, fld::classname, 385886, QSTR(53553, "plasma"));
+	QSETI(missile, fld::classname, 385895, QSTR(53560, "plasma"));
 	// missile.velocity = dir * 0.01;
-	QSETV3(missile, fld::velocity, 385889, dir * 0.00999999978f);
+	QSETV3(missile, fld::velocity, 385898, dir * 0.00999999978f);
 	// missile.avelocity = '300 300 300';
-	QSETV3(missile, fld::avelocity, 385891, glm::vec3(300.0f, 300.0f, 300.0f));
+	QSETV3(missile, fld::avelocity, 385900, glm::vec3(300.0f, 300.0f, 300.0f));
 	// missile.angles = vectoangles(missile.velocity);
 	QBUILTIN(qb::vectoangles, E(missile)->velocity);
-	QSETV3(missile, fld::angles, 385895, QV(OFS_RETURN));
+	QSETV3(missile, fld::angles, 385904, QV(OFS_RETURN));
 	// missile.touch = PlasmaTouch;
-	QSETI(missile, fld::touch, 385897, G->PlasmaTouch);
+	QSETI(missile, fld::touch, 385906, G->PlasmaTouch);
 	// setmodel(missile, "progs/plasma.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(53422, "progs/plasma.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(53429, "progs/plasma.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, org);
 	QBUILTIN(qb::setorigin, missile, org);
 	// sound(missile, CHAN_WEAPON, "plasma/flight.wav", 1, ATTN_NORM);
-	qc::sound(missile, G->TRUE_, QSTR(61173, "plasma/flight.wav"), 1.0f, G->TRUE_);
+	qc::sound(missile, G->TRUE_, QSTR(61180, "plasma/flight.wav"), 1.0f, G->TRUE_);
 	// missile.effects = EF_BRIGHTLIGHT;
-	QSETF(missile, fld::effects, 385915, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(missile, fld::effects, 385924, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// missile.think = PlasmaLaunch;
-	QSETI(missile, fld::think, 385917, G->PlasmaLaunch);
+	QSETI(missile, fld::think, 385926, G->PlasmaLaunch);
 	// missile.nextthink = time + 0.1;
-	QSETF(missile, fld::nextthink, 385920, G->time + 0.100000001f);
+	QSETF(missile, fld::nextthink, 385929, G->time + 0.100000001f);
 	// particle2(missile.origin, '0 0 0', QVR_PARTICLE_PRESET_LIGHTNING, 25);
 	QBUILTIN(qb::particle2, E(missile)->origin, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 25.0f);
 	// particle2(missile.origin, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 3);
@@ -946,7 +946,7 @@ void W_FirePlasma (float xHand)
 		// cells = self.ammo_plasma;
 		cells = E(G->self)->ammo_plasma;
 		// self.ammo_plasma = 0;
-		QSETF(G->self, fld::ammo_plasma, 385942, 0.0f);
+		QSETF(G->self, fld::ammo_plasma, 385951, 0.0f);
 		// discharged = 1;
 		G->discharged = 1.0f;
 		// VR_DamageCredit_FromHand(self, self, xHand); // (the discharge's inflictor: the player)
@@ -963,13 +963,13 @@ void W_FirePlasma (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_PLASMA, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->AID_PLASMA_, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "plasma/fire.wav", 0.5, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(61174, "plasma/fire.wav"), 0.5f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(61181, "plasma/fire.wav"), 0.5f, G->TRUE_);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
 	qc::VR_WeaponFired(xHand);
 	// VRGunHaptic(xHand, 0.5, 75, 1.0);
 	qc::VRGunHaptic(xHand, 0.5f, 75.0f, 1.0f);
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 385979, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 385988, -2.0f);
 	// makevectors(VRGetWeaponFireRot(xHand));
 	QBUILTIN(qb::makevectors, qc::VRGetWeaponFireRot(xHand));
 	// dir = v_forward;

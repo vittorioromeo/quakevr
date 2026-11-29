@@ -50,13 +50,13 @@ void ai_orbit (int destEnt, float radius, glm::vec3 offset)
 	if (E(G->self)->orbitPosition > 3.0f)
 	{
 		// self.orbitPosition = 0;
-		QSETF(G->self, fld::orbitPosition, 386976, 0.0f);
+		QSETF(G->self, fld::orbitPosition, 386985, 0.0f);
 		// else if(self.orbitPosition < 0)
 	}
 	else if (E(G->self)->orbitPosition < 0.0f)
 	{
 		// self.orbitPosition = 0;
-		QSETF(G->self, fld::orbitPosition, 386982, 0.0f);
+		QSETF(G->self, fld::orbitPosition, 386991, 0.0f);
 	}
 	// traceline (self.origin, destEnt.origin + offset, TRUE, world);
 	QBUILTIN(qb::traceline, E(G->self)->origin, E(destEnt)->origin + offset, G->TRUE_, G->world);
@@ -66,7 +66,7 @@ void ai_orbit (int destEnt, float radius, glm::vec3 offset)
 		// setorigin(self, destEnt.origin + offset);
 		QBUILTIN(qb::setorigin, G->self, E(destEnt)->origin + offset);
 		// self.orbitPosition = self.orbitPosition + 1;
-		QSETF(G->self, fld::orbitPosition, 387000, E(G->self)->orbitPosition + 1.0f);
+		QSETF(G->self, fld::orbitPosition, 387009, E(G->self)->orbitPosition + 1.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -107,7 +107,7 @@ void ai_orbit (int destEnt, float radius, glm::vec3 offset)
 	if (dist < 8.0f)
 	{
 		// self.orbitPosition = self.orbitPosition + 1;
-		QSETF(G->self, fld::orbitPosition, 387042, E(G->self)->orbitPosition + 1.0f);
+		QSETF(G->self, fld::orbitPosition, 387051, E(G->self)->orbitPosition + 1.0f);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -116,17 +116,17 @@ void ai_orbit (int destEnt, float radius, glm::vec3 offset)
 	{
 		// self.velocity = normalize(dir);
 		QSETV(OFS_RETURN, qbi::normalize(dir));
-		QSETV3(G->self, fld::velocity, 387049, QV(OFS_RETURN));
+		QSETV3(G->self, fld::velocity, 387058, QV(OFS_RETURN));
 		// self.velocity = self.velocity * 150;
-		QSETV3(G->self, fld::velocity, 387053, E(G->self)->velocity * 150.0f);
+		QSETV3(G->self, fld::velocity, 387062, E(G->self)->velocity * 150.0f);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.velocity = normalize(dir);
 	QSETV(OFS_RETURN, qbi::normalize(dir));
-	QSETV3(G->self, fld::velocity, 387058, QV(OFS_RETURN));
+	QSETV3(G->self, fld::velocity, 387067, QV(OFS_RETURN));
 	// self.velocity = self.velocity * 500;
-	QSETV3(G->self, fld::velocity, 387062, E(G->self)->velocity * 500.0f);
+	QSETV3(G->self, fld::velocity, 387071, E(G->self)->velocity * 500.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -141,7 +141,7 @@ void ai_track (int destEnt, float trackSpeed)
 	// dir = normalize(dir - self.origin);
 	dir = qbi::normalize(dir - E(G->self)->origin);
 	// self.velocity = dir * trackSpeed;
-	QSETV3(G->self, fld::velocity, 387073, dir * trackSpeed);
+	QSETV3(G->self, fld::velocity, 387082, dir * trackSpeed);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -155,51 +155,51 @@ void AccelerateGib (int gibname, float)
 	// new = spawn();
 	new_ = QBUILTINI(qb::spawn);
 	// new.origin = self.origin;
-	QSETV3(new_, fld::origin, 387079, E(G->self)->origin);
+	QSETV3(new_, fld::origin, 387088, E(G->self)->origin);
 	// setmodel(new, gibname);
 	QBUILTIN(qb::setmodel, new_, gibname);
 	// setsize(new, '-8 -8 -8', '8 8 8');
 	QBUILTIN(qb::setsize, new_, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// new.velocity = -1.25 * self.velocity;
-	QSETV3(new_, fld::velocity, 387090, -1.25f * E(G->self)->velocity);
+	QSETV3(new_, fld::velocity, 387099, -1.25f * E(G->self)->velocity);
 	// makevectors(new.velocity);
 	QBUILTIN(qb::makevectors, E(new_)->velocity);
 	// offset1 = random() * 300 - 150;
 	t0 = QI(qbi::random() * 300.0f);
 	offset1 = QF(t0) - 150.0f;
 	// new.velocity = new.velocity + v_right * offset1;
-	QSETV3(new_, fld::velocity, 387100, E(new_)->velocity + (G->v_right * offset1));
+	QSETV3(new_, fld::velocity, 387109, E(new_)->velocity + (G->v_right * offset1));
 	// offset1 = random() * 300 - 150;
 	t0 = QI(qbi::random() * 300.0f);
 	offset1 = QF(t0) - 150.0f;
 	// new.velocity = new.velocity + v_up * offset1;
-	QSETV3(new_, fld::velocity, 387108, E(new_)->velocity + (G->v_up * offset1));
+	QSETV3(new_, fld::velocity, 387117, E(new_)->velocity + (G->v_up * offset1));
 	// new.movetype = MOVETYPE_BOUNCE;
-	QSETF(new_, fld::movetype, 387110, G->MOVETYPE_BOUNCE_);
+	QSETF(new_, fld::movetype, 387119, G->MOVETYPE_BOUNCE_);
 	// new.solid = SOLID_NOT;
-	QSETF(new_, fld::solid, 387112, 0.0f);
+	QSETF(new_, fld::solid, 387121, 0.0f);
 	// new.avelocity_x = random()*600;
 	t0 = QI(qbi::random() * 600.0f);
-	QSETF(new_, fld::avelocity_x, 387116, QF(t0));
+	QSETF(new_, fld::avelocity_x, 387125, QF(t0));
 	// new.avelocity_y = random()*600;
 	t0 = QI(qbi::random() * 600.0f);
-	QSETF(new_, fld::avelocity_y, 387120, QF(t0));
+	QSETF(new_, fld::avelocity_y, 387129, QF(t0));
 	// new.avelocity_z = random()*600;
 	t0 = QI(qbi::random() * 600.0f);
-	QSETF(new_, fld::avelocity_z, 387124, QF(t0));
+	QSETF(new_, fld::avelocity_z, 387133, QF(t0));
 	// new.think = SUB_Remove;
-	QSETI(new_, fld::think, 387126, G->SUB_Remove);
+	QSETI(new_, fld::think, 387135, G->SUB_Remove);
 	// new.ltime = time;
-	QSETF(new_, fld::ltime, 387128, G->time);
+	QSETF(new_, fld::ltime, 387137, G->time);
 	// new.nextthink = time + 10 + random()*10;
 	t0 = QI(G->time + 10.0f);
 	t1 = QI(qbi::random() * 10.0f);
 	t0 = QI(QF(t0) + QF(t1));
-	QSETF(new_, fld::nextthink, 387134, QF(t0));
+	QSETF(new_, fld::nextthink, 387143, QF(t0));
 	// new.frame = 0;
-	QSETF(new_, fld::frame, 387136, 0.0f);
+	QSETF(new_, fld::frame, 387145, 0.0f);
 	// new.flags = 0;
-	QSETF(new_, fld::flags, 387138, 0.0f);
+	QSETF(new_, fld::flags, 387147, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -214,11 +214,11 @@ void ViolentDeath (float gibCount)
 		QCPP_LOOP(2);
 		if (!(gibCount > 0.0f)) break;
 		// AccelerateGib ("progs/gib1.mdl", (-4 * gibCount));
-		qc::AccelerateGib(QSTR(53695, "progs/gib1.mdl"), -4.0f * gibCount);
+		qc::AccelerateGib(QSTR(53702, "progs/gib1.mdl"), -4.0f * gibCount);
 		// AccelerateGib ("progs/gib2.mdl", (-6 * gibCount));
-		qc::AccelerateGib(QSTR(53696, "progs/gib2.mdl"), -6.0f * gibCount);
+		qc::AccelerateGib(QSTR(53703, "progs/gib2.mdl"), -6.0f * gibCount);
 		// AccelerateGib ("progs/gib3.mdl", (-8 * gibCount));
-		qc::AccelerateGib(QSTR(53697, "progs/gib3.mdl"), -8.0f * gibCount);
+		qc::AccelerateGib(QSTR(53704, "progs/gib3.mdl"), -8.0f * gibCount);
 		// gibCount = gibCount - 3;
 		gibCount = gibCount - 3.0f;
 	}
@@ -236,28 +236,28 @@ int StartGib (int gibname)
 	// new = spawn();
 	new_ = QBUILTINI(qb::spawn);
 	// new.origin = self.origin;
-	QSETV3(new_, fld::origin, 387161, E(G->self)->origin);
+	QSETV3(new_, fld::origin, 387170, E(G->self)->origin);
 	// setmodel(new, gibname);
 	QBUILTIN(qb::setmodel, new_, gibname);
 	// setsize(new, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, new_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// new.movetype = MOVETYPE_BOUNCE;
-	QSETF(new_, fld::movetype, 387170, G->MOVETYPE_BOUNCE_);
+	QSETF(new_, fld::movetype, 387179, G->MOVETYPE_BOUNCE_);
 	// new.solid = SOLID_NOT;
-	QSETF(new_, fld::solid, 387172, 0.0f);
+	QSETF(new_, fld::solid, 387181, 0.0f);
 	// new.think = SUB_Remove;
-	QSETI(new_, fld::think, 387174, G->SUB_Remove);
+	QSETI(new_, fld::think, 387183, G->SUB_Remove);
 	// new.ltime = time;
-	QSETF(new_, fld::ltime, 387176, G->time);
+	QSETF(new_, fld::ltime, 387185, G->time);
 	// new.nextthink = time + 10 + random()*10;
 	t0 = QI(G->time + 10.0f);
 	t1 = qbi::random() * 10.0f;
 	t0 = QI(QF(t0) + t1);
-	QSETF(new_, fld::nextthink, 387182, QF(t0));
+	QSETF(new_, fld::nextthink, 387191, QF(t0));
 	// new.frame = 0;
-	QSETF(new_, fld::frame, 387184, 0.0f);
+	QSETF(new_, fld::frame, 387193, 0.0f);
 	// new.flags = 0;
-	QSETF(new_, fld::flags, 387186, 0.0f);
+	QSETF(new_, fld::flags, 387195, 0.0f);
 	// return new;
 	return QRET(new_);
 }

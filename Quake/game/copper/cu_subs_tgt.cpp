@@ -97,15 +97,15 @@ void cu_SUB_CopyTargets (int cu_to)
 		QCPP_LEAVE(); return;
 	}
 	// cu_to.target = self.target;
-	QSETI(cu_to, fld::target, 784177, E(G->self)->target);
+	QSETI(cu_to, fld::target, 784191, E(G->self)->target);
 	// cu_to.cu_target2 = self.cu_target2;
-	QSETI(cu_to, fld::cu_target2, 784180, E(G->self)->cu_target2);
+	QSETI(cu_to, fld::cu_target2, 784194, E(G->self)->cu_target2);
 	// cu_to.cu_target3 = self.cu_target3;
-	QSETI(cu_to, fld::cu_target3, 784183, E(G->self)->cu_target3);
+	QSETI(cu_to, fld::cu_target3, 784197, E(G->self)->cu_target3);
 	// cu_to.cu_target4 = self.cu_target4;
-	QSETI(cu_to, fld::cu_target4, 784186, E(G->self)->cu_target4);
+	QSETI(cu_to, fld::cu_target4, 784200, E(G->self)->cu_target4);
 	// cu_to.killtarget = self.killtarget;
-	QSETI(cu_to, fld::killtarget, 784189, E(G->self)->killtarget);
+	QSETI(cu_to, fld::killtarget, 784203, E(G->self)->killtarget);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -123,7 +123,7 @@ void cu_SUB_AddTarget (int cu_to, int cu_tname)
 	if (QCPP_SEQ(E(cu_to)->target, G->cu_string_null))
 	{
 		// cu_to.target = cu_tname;
-		QSETI(cu_to, fld::target, 784198, cu_tname);
+		QSETI(cu_to, fld::target, 784212, cu_tname);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -131,7 +131,7 @@ void cu_SUB_AddTarget (int cu_to, int cu_tname)
 	if (QCPP_SEQ(E(cu_to)->cu_target2, G->cu_string_null))
 	{
 		// cu_to.cu_target2 = cu_tname;
-		QSETI(cu_to, fld::cu_target2, 784204, cu_tname);
+		QSETI(cu_to, fld::cu_target2, 784218, cu_tname);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -139,7 +139,7 @@ void cu_SUB_AddTarget (int cu_to, int cu_tname)
 	if (QCPP_SEQ(E(cu_to)->cu_target3, G->cu_string_null))
 	{
 		// cu_to.cu_target3 = cu_tname;
-		QSETI(cu_to, fld::cu_target3, 784210, cu_tname);
+		QSETI(cu_to, fld::cu_target3, 784224, cu_tname);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -147,12 +147,12 @@ void cu_SUB_AddTarget (int cu_to, int cu_tname)
 	if (QCPP_SEQ(E(cu_to)->cu_target4, G->cu_string_null))
 	{
 		// cu_to.cu_target4 = cu_tname;
-		QSETI(cu_to, fld::cu_target4, 784216, cu_tname);
+		QSETI(cu_to, fld::cu_target4, 784230, cu_tname);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// cu_dprint3("\bwarning:\b no room to add target to ", cu_to.classname, "\n");
-	qc::cu_dprint3(QSTR(75659, "........ no room to add target to "), QI(QF(E(cu_to)->classname)), QSTR(53503, "\n"));
+	qc::cu_dprint3(QSTR(75666, "........ no room to add target to "), QI(QF(E(cu_to)->classname)), QSTR(53510, "\n"));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -197,12 +197,12 @@ void cu_SUB_MergeTargets (int cu_to)
 		if (QI(QCPP_SNE(E(cu_to)->killtarget, G->cu_string_null)))
 		{
 			// cu_dprint3("\bwarning:\b no room to add killtarget to ", cu_to.classname, "\n");
-			qc::cu_dprint3(QSTR(75660, "........ no room to add killtarget to "), QI(QF(E(cu_to)->classname)), QSTR(53503, "\n"));
+			qc::cu_dprint3(QSTR(75667, "........ no room to add killtarget to "), QI(QF(E(cu_to)->classname)), QSTR(53510, "\n"));
 			// }
 			QCPP_LEAVE(); return;
 		}
 		// cu_to.killtarget = self.killtarget;
-		QSETI(cu_to, fld::killtarget, 784263, E(G->self)->killtarget);
+		QSETI(cu_to, fld::killtarget, 784277, E(G->self)->killtarget);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -215,12 +215,12 @@ void cu_DelayThink ()
 	// cu_activator = self.enemy;
 	G->cu_activator = E(G->self)->enemy;
 	// cu_SUB_PrintMessage();
-	QCPP_CALL(784267, 0, qct::cu_SUB_PrintMessage);
+	QCPP_CALL(784281, 0, qct::cu_SUB_PrintMessage);
 	// cu_SUB_UseTargetsGo();
-	QCPP_CALL(784268, 0, qct::cu_SUB_UseTargetsGo);
+	QCPP_CALL(784282, 0, qct::cu_SUB_UseTargetsGo);
 	// remove(self);
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(784270, 1, 14); // remove
+	QCPP_BUILTIN(784284, 1, 14); // remove
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -232,10 +232,10 @@ void cu_DelayThinkSilent ()
 	// cu_activator = self.enemy;
 	G->cu_activator = E(G->self)->enemy;
 	// cu_SUB_UseTargetsGo();
-	QCPP_CALL(784273, 0, qct::cu_SUB_UseTargetsGo);
+	QCPP_CALL(784287, 0, qct::cu_SUB_UseTargetsGo);
 	// remove(self);
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(784275, 1, 14); // remove
+	QCPP_BUILTIN(784289, 1, 14); // remove
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -247,10 +247,10 @@ void cu_DelayThinkRandom ()
 	// cu_activator = self.enemy;
 	G->cu_activator = E(G->self)->enemy;
 	// cu_SUB_UseRandomTarget ();
-	QCPP_CALL(784278, 0, qct::cu_SUB_UseRandomTarget);
+	QCPP_CALL(784292, 0, qct::cu_SUB_UseRandomTarget);
 	// remove(self);
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(784280, 1, 14); // remove
+	QCPP_BUILTIN(784294, 1, 14); // remove
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -263,21 +263,21 @@ int cu_SUB_UseTargetsDelay (int cu_delayedthink)
 	// cu_t = spawn();
 	cu_t = QBUILTINI(qb::spawn);
 	// cu_t.classname = "DelayedUse";
-	QSETI(cu_t, fld::classname, 784284, QSTR(54042, "DelayedUse"));
+	QSETI(cu_t, fld::classname, 784298, QSTR(54049, "DelayedUse"));
 	// cu_t.nextthink = time + self.delay;
-	QSETF(cu_t, fld::nextthink, 784288, G->time + E(G->self)->delay);
+	QSETF(cu_t, fld::nextthink, 784302, G->time + E(G->self)->delay);
 	// cu_t.think = cu_delayedthink;
-	QSETI(cu_t, fld::think, 784290, cu_delayedthink);
+	QSETI(cu_t, fld::think, 784304, cu_delayedthink);
 	// cu_t.enemy = cu_activator;
-	QSETI(cu_t, fld::enemy, 784292, G->cu_activator);
+	QSETI(cu_t, fld::enemy, 784306, G->cu_activator);
 	// cu_t.message = self.message;
-	QSETI(cu_t, fld::message, 784295, E(G->self)->message);
+	QSETI(cu_t, fld::message, 784309, E(G->self)->message);
 	// cu_t.noise = self.noise;
-	QSETI(cu_t, fld::noise, 784298, E(G->self)->noise);
+	QSETI(cu_t, fld::noise, 784312, E(G->self)->noise);
 	// cu_SUB_CopyTargets(cu_t);
 	qc::cu_SUB_CopyTargets(cu_t);
 	// cu_t.cu_cnt = self.cu_cnt;
-	QSETF(cu_t, fld::cu_cnt, 784303, E(G->self)->cu_cnt);
+	QSETF(cu_t, fld::cu_cnt, 784317, E(G->self)->cu_cnt);
 	// return cu_t;
 	return QRET(cu_t);
 }
@@ -286,8 +286,8 @@ int cu_SUB_UseTargetsDelay (int cu_delayedthink)
 void cu_SUB_PrintMessage ()
 {
 	QCPP_ENTERF(21854, 3);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
-	float t2 = F(87856); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t2 = F(87873); // (read before written on a path: the VM's slot)
 	int cu_client, t0;
 	// if (self.message == cu_string_null)
 	if (QCPP_SEQ(E(G->self)->message, G->cu_string_null))
@@ -298,9 +298,9 @@ void cu_SUB_PrintMessage ()
 	// entity cu_client = world;
 	cu_client = G->world;
 	// cu_dprint5("Printing message '",self.message,"' to ",cu_activator.classname," ...\n");
-	qc::cu_dprint5(QSTR(75661, "Printing message '"), QI(QF(E(G->self)->message)), QSTR(75662, "' to "), QI(QF(E(G->cu_activator)->classname)), QSTR(75663, " ...\n"));
+	qc::cu_dprint5(QSTR(75668, "Printing message '"), QI(QF(E(G->self)->message)), QSTR(75669, "' to "), QI(QF(E(G->cu_activator)->classname)), QSTR(75670, " ...\n"));
 	// if (cu_activator.classname == "player")
-	if (QCPP_SEQ(E(G->cu_activator)->classname, QSTR(53476, "player")))
+	if (QCPP_SEQ(E(G->cu_activator)->classname, QSTR(53483, "player")))
 	{
 		// cu_centerprintlocal(cu_activator, self.message);
 		qc::cu_centerprintlocal(G->cu_activator, QI(QF(E(G->self)->message)));
@@ -320,9 +320,9 @@ void cu_SUB_PrintMessage ()
 		{
 			t1 = E(G->self)->sounds != -1.0f;
 		}
-		if (!(QF(t0) && t1)) goto s784378;
+		if (!(QF(t0) && t1)) goto s784392;
 		// sound (cu_activator, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, QSTR(54043, "misc/talk.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -349,7 +349,7 @@ void cu_SUB_PrintMessage ()
 		if (QF(t0) && t1)
 		{
 			// sound (cu_client, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-			qc::sound(cu_client, G->VR_ATT_DAGGER_, QSTR(54043, "misc/talk.wav"), 1.0f, G->TRUE_);
+			qc::sound(cu_client, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 		}
 		// if (!coop) break;
 		if (!QI(G->coop))
@@ -362,7 +362,7 @@ void cu_SUB_PrintMessage ()
 	}
 	// }
 	// }
-s784378:
+s784392:
 	QCPP_LEAVE(); return;
 }
 
@@ -453,17 +453,17 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 	// cu_t = spawn();
 	cu_t = QBUILTINI(qb::spawn);
 	// cu_t.classname = "DelayedUse";
-	QSETI(cu_t, fld::classname, 784423, QSTR(54042, "DelayedUse"));
+	QSETI(cu_t, fld::classname, 784437, QSTR(54049, "DelayedUse"));
 	// cu_t.nextthink = time + self.delay;
-	QSETF(cu_t, fld::nextthink, 784427, G->time + E(G->self)->delay);
+	QSETF(cu_t, fld::nextthink, 784441, G->time + E(G->self)->delay);
 	// cu_t.think = cu_SUB_UseTargetsGo;
-	QSETI(cu_t, fld::think, 784429, G->cu_SUB_UseTargetsGo);
+	QSETI(cu_t, fld::think, 784443, G->cu_SUB_UseTargetsGo);
 	// cu_t.enemy = cu_activator;
-	QSETI(cu_t, fld::enemy, 784431, G->cu_activator);
+	QSETI(cu_t, fld::enemy, 784445, G->cu_activator);
 	// cu_t.message = self.message;
-	QSETI(cu_t, fld::message, 784434, E(G->self)->message);
+	QSETI(cu_t, fld::message, 784448, E(G->self)->message);
 	// cu_t.target = self.cu_fld;
-	QSETI(cu_t, fld::target, 784437, QCPP_LOAD(G->self, cu_fld));
+	QSETI(cu_t, fld::target, 784451, QCPP_LOAD(G->self, cu_fld));
 	// return cu_TRUE;
 	return QRET(G->TRUE_);
 }
@@ -479,9 +479,9 @@ void cu_SUB_UseTargetsByField (int cu_fld)
 		QCPP_LEAVE(); return;
 	}
 	// cu_dprint5(cu_activator.classname," caused ",self.classname," to fire target '",self.cu_fld);
-	qc::cu_dprint5(QI(QF(E(G->cu_activator)->classname)), QSTR(75664, " caused "), QI(QF(E(G->self)->classname)), QSTR(75665, " to fire target '"), QI(QCPP_LOADF(G->self, cu_fld)));
+	qc::cu_dprint5(QI(QF(E(G->cu_activator)->classname)), QSTR(75671, " caused "), QI(QF(E(G->self)->classname)), QSTR(75672, " to fire target '"), QI(QCPP_LOADF(G->self, cu_fld)));
 	// dprint("'\n");
-	QBUILTIN(qb::dprint, QSTR(54067, "'\n"));
+	QBUILTIN(qb::dprint, QSTR(54074, "'\n"));
 	// cu_act = cu_activator;
 	cu_act = G->cu_activator;
 	// cu_t = world;
@@ -492,20 +492,20 @@ void cu_SUB_UseTargetsByField (int cu_fld)
 		// cu_curTgt = self.cu_fld;
 		G->cu_curTgt = QCPP_LOAD(G->self, cu_fld);
 		// cu_t = cu_SUB_UseNextTarget( cu_t, self.cu_fld );
-s784458:
+s784472:
 		QCPP_LOOP(3);
 		cu_t = qc::cu_SUB_UseNextTarget(cu_t, QI(QCPP_LOADF(G->self, cu_fld)));
 		// cu_activator = cu_act;
 		G->cu_activator = cu_act;
 		// if (!cu_t)
-		if (cu_t) goto s784458;
+		if (cu_t) goto s784472;
 		// cu_curTgt = cu_string_null;
 		G->cu_curTgt = G->cu_string_null;
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// cu_dprint3("\bwarning:\b circular tname reference: ", cu_curTgt, ", skipping\n");
-	qc::cu_dprint3(QSTR(75666, "........ circular tname reference: "), G->cu_curTgt, QSTR(75667, ", skipping\n"));
+	qc::cu_dprint3(QSTR(75673, "........ circular tname reference: "), G->cu_curTgt, QSTR(75674, ", skipping\n"));
 	// cu_curTgt = cu_string_null;
 	G->cu_curTgt = G->cu_string_null;
 	// }
@@ -524,9 +524,9 @@ void cu_SUB_KillTargets (int cu_tname)
 		QCPP_LEAVE(); return;
 	}
 	// cu_dprint5(cu_activator.classname," caused ",self.classname," to \bkill\b target '",cu_tname);
-	qc::cu_dprint5(QI(QF(E(G->cu_activator)->classname)), QSTR(75664, " caused "), QI(QF(E(G->self)->classname)), QSTR(75668, " to .... target '"), cu_tname);
+	qc::cu_dprint5(QI(QF(E(G->cu_activator)->classname)), QSTR(75671, " caused "), QI(QF(E(G->self)->classname)), QSTR(75675, " to .... target '"), cu_tname);
 	// dprint("'\n");
-	QBUILTIN(qb::dprint, QSTR(54067, "'\n"));
+	QBUILTIN(qb::dprint, QSTR(54074, "'\n"));
 	// entity cu_t = world;
 	cu_t = G->world;
 	// cu_t = find (cu_t, targetname, cu_tname);
@@ -550,12 +550,12 @@ void cu_SUB_KillTargets (int cu_tname)
 int cu_SUB_UseCheck (float cu_hush)
 {
 	QCPP_ENTERF(21860, 2);
-	int cu_dly = I(77306); // (read before written on a path: the VM's slot)
+	int cu_dly = I(77323); // (read before written on a path: the VM's slot)
 	// if (cu_activator == world)
 	if (G->cu_activator == G->world)
 	{
 		// cu_dprint3("  \bwarning:\b  Activator was null!\n  user (self): ", self.classname, ", using player 1\n");
-		qc::cu_dprint3(QSTR(75669, "  ........  Activator was null!\n  user (self): "), QI(QF(E(G->self)->classname)), QSTR(75670, ", using player 1\n"));
+		qc::cu_dprint3(QSTR(75676, "  ........  Activator was null!\n  user (self): "), QI(QF(E(G->self)->classname)), QSTR(75677, ", using player 1\n"));
 		// cu_activator = nextent(world);
 		G->cu_activator = QBUILTINI(qb::nextent, G->world);
 	}
@@ -581,7 +581,7 @@ int cu_SUB_UseCheck (float cu_hush)
 void cu_SUB_UseTargetsGo ()
 {
 	QCPP_ENTERF(21861, 3);
-	int t1 = I(87855); // (read before written on a path: the VM's slot)
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.target == cu_string_null &&
 	t0 = QI(QCPP_SEQ(E(G->self)->target, G->cu_string_null));
@@ -620,7 +620,7 @@ void cu_SUB_UseTargetsGo ()
 		if (QCPP_SEQ(E(G->self)->killtarget, E(G->self)->targetname))
 		{
 			// cu_dprint5("\bwarning:\b ", self.classname, " killtargets itself! (", self.killtarget, ")\n");
-			qc::cu_dprint5(QSTR(75652, "........ "), QI(QF(E(G->self)->classname)), QSTR(75671, " killtargets itself! ("), QI(QF(E(G->self)->killtarget)), QSTR(62824, ")\n"));
+			qc::cu_dprint5(QSTR(75659, "........ "), QI(QF(E(G->self)->classname)), QSTR(75678, " killtargets itself! ("), QI(QF(E(G->self)->killtarget)), QSTR(62831, ")\n"));
 		}
 		// if (self.killtarget == self.target ||
 		t1 = E(G->self)->target;
@@ -645,7 +645,7 @@ void cu_SUB_UseTargetsGo ()
 		if (QF(t0) || QF(t1))
 		{
 			// cu_dprint5("\bwarning:\b ", self.classname, " targets and killtargets the same targetname (", self.killtarget, ")\n");
-			qc::cu_dprint5(QSTR(75652, "........ "), QI(QF(E(G->self)->classname)), QSTR(75672, " targets and killtargets the same targetname ("), QI(QF(E(G->self)->killtarget)), QSTR(62824, ")\n"));
+			qc::cu_dprint5(QSTR(75659, "........ "), QI(QF(E(G->self)->classname)), QSTR(75679, " targets and killtargets the same targetname ("), QI(QF(E(G->self)->killtarget)), QSTR(62831, ")\n"));
 		}
 		// cu_SUB_KillTargets(self.killtarget);
 	}
@@ -704,7 +704,7 @@ int cu_SUB_PlayerizeActivator ()
 {
 	QCPP_ENTERF(21864, 3);
 	// if (cu_activator.classname == "player")
-	if (QCPP_SEQ(E(G->cu_activator)->classname, QSTR(53476, "player")))
+	if (QCPP_SEQ(E(G->cu_activator)->classname, QSTR(53483, "player")))
 	{
 		// return cu_activator;
 		return QRET(G->cu_activator);
@@ -713,13 +713,13 @@ int cu_SUB_PlayerizeActivator ()
 	if ((float)((int)E(G->cu_activator)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// if (cu_activator.enemy.classname == "player")
-		if (QCPP_SEQ(E(E(G->cu_activator)->enemy)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(E(G->cu_activator)->enemy)->classname, QSTR(53483, "player")))
 		{
 			// return cu_activator.enemy;
 			return QRET(E(G->cu_activator)->enemy);
 		}
 		// if (cu_activator.cu_oldenemy.classname == "player")
-		if (QCPP_SEQ(E(E(G->cu_activator)->cu_oldenemy)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(E(G->cu_activator)->cu_oldenemy)->classname, QSTR(53483, "player")))
 		{
 			// return cu_activator.cu_oldenemy;
 			return QRET(E(G->cu_activator)->cu_oldenemy);
@@ -734,7 +734,7 @@ void cu_SUB_UseRandomTarget ()
 {
 	QCPP_ENTERF(21865, 3);
 	float cu_randy, t0;
-	int t1 = I(87855); // (read before written on a path: the VM's slot)
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int cu_t, cu_act, cu_otemp, cu_stemp;
 	// if (self.delay)
 	if (E(G->self)->delay != 0.0f)
@@ -878,7 +878,7 @@ void cu_SUB_UseRandomTarget ()
 		// cu_t = world;
 		cu_t = G->world;
 		// cu_t = find (cu_t, targetname, self.killtarget);
-s784726:
+s784740:
 		QCPP_LOOP(4);
 		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, QF(E(G->self)->killtarget));
 		// cu_randy = cu_randy - 1;
@@ -890,7 +890,7 @@ s784726:
 		}
 		else
 		{
-			if (cu_randy > 0.0f) goto s784726;
+			if (cu_randy > 0.0f) goto s784740;
 			// cu_RemoveTarget(cu_t);
 		}
 		qc::cu_RemoveTarget(cu_t);
@@ -980,9 +980,9 @@ void cu_SUB_CountTargets ()
 	}
 	// }
 	// self.cu_cnt = cu_i;
-	QSETF(G->self, fld::cu_cnt, 784792, cu_i);
+	QSETF(G->self, fld::cu_cnt, 784806, cu_i);
 	// self.frags = 0;
-	QSETF(G->self, fld::frags, 784794, 0.0f);
+	QSETF(G->self, fld::frags, 784808, 0.0f);
 	// cu_t = world;
 	cu_t = G->world;
 	// while (self.killtarget != cu_string_null)
@@ -999,7 +999,7 @@ void cu_SUB_CountTargets ()
 			QCPP_LEAVE(); return;
 		}
 		// self.frags += 1;
-		QSETF(G->self, fld::frags, 784809, E(G->self)->frags + 1.0f);
+		QSETF(G->self, fld::frags, 784823, E(G->self)->frags + 1.0f);
 	}
 	// }
 	// }
@@ -1010,32 +1010,32 @@ void cu_SUB_CountTargets ()
 float cu_SUB_VerifyTrigger (int cu_tg)
 {
 	QCPP_ENTERF(21867, 3);
-	int t1 = I(87855); // (read before written on a path: the VM's slot)
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (cu_tg.classname == "light" ||
-	t0 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(56708, "light")));
+	t0 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(56715, "light")));
 	if (!t0)
 	{
 		// cu_tg.classname == "trap_shooter" ||
-		t1 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(56599, "trap_shooter")));
+		t1 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(56606, "trap_shooter")));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
 		// cu_tg.classname == "target_drop" ||
-		t1 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(75673, "target_drop")));
+		t1 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(75680, "target_drop")));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
 		// cu_tg.classname == "target_fade" ||
-		t1 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(75674, "target_fade")));
+		t1 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(75681, "target_fade")));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
 		// cu_tg.classname == "trap_spikeshooter")
-		t1 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(56601, "trap_spikeshooter")));
+		t1 = QI(QCPP_SEQ(E(cu_tg)->classname, QSTR(56608, "trap_spikeshooter")));
 	}
 	if (QF(t0) || QF(t1))
 	{
@@ -1057,7 +1057,7 @@ float cu_SUB_VerifyTriggerable ()
 {
 	QCPP_ENTERF(21868, 3);
 	float cu_validTriggerers;
-	int t1 = I(87855); // (read before written on a path: the VM's slot)
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int cu_tg, t0;
 	// if (self.targetname == cu_string_null) return cu_FALSE;
 	if (QCPP_SEQ(E(G->self)->targetname, G->cu_string_null))
@@ -1068,7 +1068,7 @@ float cu_SUB_VerifyTriggerable ()
 	t0 = QI(E(G->self)->use == G->cu_SUB_regen);
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(75675, "info_notnull")));
+		t1 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(75682, "info_notnull")));
 	}
 	if (QF(t0) || QF(t1))
 	{

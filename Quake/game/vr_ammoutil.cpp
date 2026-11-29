@@ -69,7 +69,7 @@ float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 		return QRET(G->IID_PLASMA_AMMO_);
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54044, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemId' at 18\nExpres..."));
+	QBUILTIN(qb::bprint, QSTR(54051, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemId' at 18\nExpres..."));
 	// return 0;
 	return QRET(0.0f);
 }
@@ -121,7 +121,7 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (int xEnt, float xAid)
 		return QRET(E(xEnt)->ammo_plasma);
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54045, "Assertion failure!\n'VR_AmmoUtil_GetAmmoCountByAmmoId' at 34\n..."));
+	QBUILTIN(qb::bprint, QSTR(54052, "Assertion failure!\n'VR_AmmoUtil_GetAmmoCountByAmmoId' at 34\n..."));
 	// return 0;
 	return QRET(0.0f);
 }
@@ -140,47 +140,47 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 	// if(xAid == AID_SHELLS)        { xEnt.ammo_shells = xValue; return; }
 	if (xAid == G->TRUE_)
 	{
-		QSETF(xEnt, fld::ammo_shells, 101531, xValue);
+		QSETF(xEnt, fld::ammo_shells, 101540, xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_NAILS)         { xEnt.ammo_nails = xValue; return; }
 	if (xAid == G->VR_ATT_DAGGER_)
 	{
-		QSETF(xEnt, fld::ammo_nails, 101536, xValue);
+		QSETF(xEnt, fld::ammo_nails, 101545, xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_ROCKETS)       { xEnt.ammo_rockets = xValue; return; }
 	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		QSETF(xEnt, fld::ammo_rockets, 101541, xValue);
+		QSETF(xEnt, fld::ammo_rockets, 101550, xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_CELLS)         { xEnt.ammo_cells = xValue; return; }
 	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		QSETF(xEnt, fld::ammo_cells, 101546, xValue);
+		QSETF(xEnt, fld::ammo_cells, 101555, xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_LAVA_NAILS)    { xEnt.ammo_lava_nails = xValue; return; }
 	if (xAid == G->AID_LAVA_NAILS_)
 	{
-		QSETF(xEnt, fld::ammo_lava_nails, 101551, xValue);
+		QSETF(xEnt, fld::ammo_lava_nails, 101560, xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { xEnt.ammo_multi_rockets = xValue; return; }
 	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		QSETF(xEnt, fld::ammo_multi_rockets, 101556, xValue);
+		QSETF(xEnt, fld::ammo_multi_rockets, 101565, xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_PLASMA)        { xEnt.ammo_plasma = xValue; return; }
 	if (xAid == G->AID_PLASMA_)
 	{
-		QSETF(xEnt, fld::ammo_plasma, 101561, xValue);
+		QSETF(xEnt, fld::ammo_plasma, 101570, xValue);
 		QCPP_LEAVE(); return;
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54046, "Assertion failure!\n'VR_AmmoUtil_SetAmmoCountByAmmoId' at 50\n..."));
+	QBUILTIN(qb::bprint, QSTR(54053, "Assertion failure!\n'VR_AmmoUtil_SetAmmoCountByAmmoId' at 50\n..."));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -199,47 +199,47 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 	// if(xAid == AID_SHELLS)        { xEnt.ammo_shells = xEnt.ammo_shells + xValue; return; }
 	if (xAid == G->TRUE_)
 	{
-		QSETF(xEnt, fld::ammo_shells, 101576, E(xEnt)->ammo_shells + xValue);
+		QSETF(xEnt, fld::ammo_shells, 101585, E(xEnt)->ammo_shells + xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_NAILS)         { xEnt.ammo_nails = xEnt.ammo_nails + xValue; return; }
 	if (xAid == G->VR_ATT_DAGGER_)
 	{
-		QSETF(xEnt, fld::ammo_nails, 101583, E(xEnt)->ammo_nails + xValue);
+		QSETF(xEnt, fld::ammo_nails, 101592, E(xEnt)->ammo_nails + xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_ROCKETS)       { xEnt.ammo_rockets = xEnt.ammo_rockets + xValue; return; }
 	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		QSETF(xEnt, fld::ammo_rockets, 101590, E(xEnt)->ammo_rockets + xValue);
+		QSETF(xEnt, fld::ammo_rockets, 101599, E(xEnt)->ammo_rockets + xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_CELLS)         { xEnt.ammo_cells = xEnt.ammo_cells + xValue; return; }
 	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		QSETF(xEnt, fld::ammo_cells, 101597, E(xEnt)->ammo_cells + xValue);
+		QSETF(xEnt, fld::ammo_cells, 101606, E(xEnt)->ammo_cells + xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_LAVA_NAILS)    { xEnt.ammo_lava_nails = xEnt.ammo_lava_nails + xValue; return; }
 	if (xAid == G->AID_LAVA_NAILS_)
 	{
-		QSETF(xEnt, fld::ammo_lava_nails, 101604, E(xEnt)->ammo_lava_nails + xValue);
+		QSETF(xEnt, fld::ammo_lava_nails, 101613, E(xEnt)->ammo_lava_nails + xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { xEnt.ammo_multi_rockets = xEnt.ammo_multi_rockets + xValue; return; }
 	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		QSETF(xEnt, fld::ammo_multi_rockets, 101611, E(xEnt)->ammo_multi_rockets + xValue);
+		QSETF(xEnt, fld::ammo_multi_rockets, 101620, E(xEnt)->ammo_multi_rockets + xValue);
 		QCPP_LEAVE(); return;
 	}
 	// if(xAid == AID_PLASMA)        { xEnt.ammo_plasma = xEnt.ammo_plasma + xValue; return; }
 	if (xAid == G->AID_PLASMA_)
 	{
-		QSETF(xEnt, fld::ammo_plasma, 101618, E(xEnt)->ammo_plasma + xValue);
+		QSETF(xEnt, fld::ammo_plasma, 101627, E(xEnt)->ammo_plasma + xValue);
 		QCPP_LEAVE(); return;
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54047, "Assertion failure!\n'VR_AmmoUtil_AddAmmoCountByAmmoId' at 65\n..."));
+	QBUILTIN(qb::bprint, QSTR(54054, "Assertion failure!\n'VR_AmmoUtil_AddAmmoCountByAmmoId' at 65\n..."));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -284,7 +284,7 @@ int VR_AmmoUtil_AmmoIdToItemName (float xAid)
 		return QRET(G->ITEM_NAME_PLASMA_);
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54048, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\nExpr..."));
+	QBUILTIN(qb::bprint, QSTR(54055, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\nExpr..."));
 	// return NULLSTR;
 	return QRET(I(616));
 }
@@ -296,40 +296,40 @@ int VR_AmmoUtil_AmmoIdToNetname (float xAid)
 	// if(xAid == AID_SHELLS)        { return "shells"; }
 	if (xAid == G->TRUE_)
 	{
-		return QRET(QSTR(54049, "shells"));
+		return QRET(QSTR(54056, "shells"));
 	}
 	// if(xAid == AID_NAILS)         { return "nails"; }
 	if (xAid == G->VR_ATT_DAGGER_)
 	{
-		return QRET(QSTR(54050, "nails"));
+		return QRET(QSTR(54057, "nails"));
 	}
 	// if(xAid == AID_ROCKETS)       { return "rockets"; }
 	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(54051, "rockets"));
+		return QRET(QSTR(54058, "rockets"));
 	}
 	// if(xAid == AID_CELLS)         { return "cells"; }
 	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(54052, "cells"));
+		return QRET(QSTR(54059, "cells"));
 	}
 	// if(xAid == AID_LAVA_NAILS)    { return "lava nails"; }
 	if (xAid == G->AID_LAVA_NAILS_)
 	{
-		return QRET(QSTR(54053, "lava nails"));
+		return QRET(QSTR(54060, "lava nails"));
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { return "multi rockets"; }
 	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QRET(QSTR(54054, "multi rockets"));
+		return QRET(QSTR(54061, "multi rockets"));
 	}
 	// if(xAid == AID_PLASMA)        { return "plasma"; }
 	if (xAid == G->AID_PLASMA_)
 	{
-		return QRET(QSTR(53553, "plasma"));
+		return QRET(QSTR(53560, "plasma"));
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54055, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToNetname' at 92\nExpre..."));
+	QBUILTIN(qb::bprint, QSTR(54062, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToNetname' at 92\nExpre..."));
 	// return NULLSTR;
 	return QRET(I(616));
 }
@@ -346,7 +346,7 @@ void VR_AmmoUtil_DelAmmoCountByAmmoId (int xEnt, float xAid, float xValue)
 	if (QI(t0))
 	{
 		// bprint("ERROR: ammo count less than zero!\n");
-		QBUILTIN(qb::bprint, QSTR(54056, "ERROR: ammo count less than zero!\n"));
+		QBUILTIN(qb::bprint, QSTR(54063, "ERROR: ammo count less than zero!\n"));
 	}
 	// }
 	QCPP_LEAVE(); return;

@@ -142,11 +142,11 @@ namespace qc
 float VR_AGK_TugStretch (int g_)
 {
 	QCPP_ENTERF(20068, 5);
-	float dt, want, ternary, step, ternary_77487, w, t0;
+	float dt, want, ternary, step, ternary_77504, w, t0;
 	// float dt = min(0.1, max(0, time - g.vr_agk_tugt));
 	dt = qbi::min_(0.100000001f, qbi::max_(0.0f, G->time - E(g_)->vr_agk_tugt));
 	// g.vr_agk_tugt = time;
-	QSETF(g_, fld::vr_agk_tugt, 657740, G->time);
+	QSETF(g_, fld::vr_agk_tugt, 657754, G->time);
 	// float want = g.vr_ag_tug_pl ? 1 : 0;
 	if (E(g_)->vr_ag_tug_pl)
 	{
@@ -163,13 +163,13 @@ float VR_AGK_TugStretch (int g_)
 	if (want > E(g_)->vr_agk_tugw)
 	{
 		t0 = qbi::min_(want, E(g_)->vr_agk_tugw + step);
-		ternary_77487 = t0;
+		ternary_77504 = t0;
 	}
 	else
 	{
-		ternary_77487 = qbi::max_(want, E(g_)->vr_agk_tugw - step);
+		ternary_77504 = qbi::max_(want, E(g_)->vr_agk_tugw - step);
 	}
-	QSETF(g_, fld::vr_agk_tugw, 657766, ternary_77487);
+	QSETF(g_, fld::vr_agk_tugw, 657780, ternary_77504);
 	// float w = g.vr_agk_tugw * g.vr_agk_tugw * (3 - 2 * g.vr_agk_tugw); // (smooth)
 	t0 = E(g_)->vr_agk_tugw * E(g_)->vr_agk_tugw;
 	w = t0 * (3.0f - (2.0f * E(g_)->vr_agk_tugw));
@@ -294,7 +294,7 @@ float VR_AGH_Code (int p)
 {
 	QCPP_ENTERF(20076, 5);
 	float wid, k, ternary, t0;
-	int t1 = I(87025); // (read before written on a path: the VM's slot)
+	int t1 = I(87042); // (read before written on a path: the VM's slot)
 	// float wid = p.weapon;
 	wid = E(p)->weapon;
 	// if(vr_ad_data && p.weaponinst && p.weaponinst.wi_adup)
@@ -412,7 +412,7 @@ float VR_AGP_TwoHanded (int p)
 float VR_AGP_Speed (int g_)
 {
 	QCPP_ENTERF(20080, 5);
-	float t2 = F(87026); // (read before written on a path: the VM's slot)
+	float t2 = F(87043); // (read before written on a path: the VM's slot)
 	float sp, ternary, t0, t1;
 	// float sp = g.vr_ag_act_speed;
 	sp = E(g_)->vr_ag_act_speed;
@@ -443,7 +443,7 @@ float VR_AGP_Speed (int g_)
 void VR_AGP_Times (int g_)
 {
 	QCPP_ENTERF(20081, 4);
-	float k, ternary, ternary_77485, ternary_77486, ternary_77487, ternary_77488, heavy, ternary_77490, ternary_77491, ternary_77492, sp, t0;
+	float k, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, heavy, ternary_77507, ternary_77508, ternary_77509, sp, t0;
 	// vr_agp_th = 0;
 	G->vr_agp_th = 0.0f;
 	// if(g.vr_ag_act == VR_AGP_PUNCH)
@@ -460,43 +460,43 @@ void VR_AGP_Times (int g_)
 		{
 			if (k == 1.0f)
 			{
-				ternary_77485 = 0.119999997f;
+				ternary_77502 = 0.119999997f;
 			}
 			else
 			{
-				ternary_77485 = 0.140000001f;
+				ternary_77502 = 0.140000001f;
 			}
-			ternary = ternary_77485;
+			ternary = ternary_77502;
 		}
 		G->vr_agp_tw = ternary;
 		// vr_agp_ts = k == 0 ? 0.1 : k == 1 ? 0.11 : 0.13;
 		if (k == 0.0f)
 		{
-			ternary_77486 = 0.100000001f;
+			ternary_77503 = 0.100000001f;
 		}
 		else
 		{
 			if (k == 1.0f)
 			{
-				ternary_77487 = 0.109999999f;
+				ternary_77504 = 0.109999999f;
 			}
 			else
 			{
-				ternary_77487 = 0.129999995f;
+				ternary_77504 = 0.129999995f;
 			}
-			ternary_77486 = ternary_77487;
+			ternary_77503 = ternary_77504;
 		}
-		G->vr_agp_ts = ternary_77486;
+		G->vr_agp_ts = ternary_77503;
 		// vr_agp_tr = k == 0 ? 0.18 : 0.24;
 		if (k == 0.0f)
 		{
-			ternary_77488 = 0.180000007f;
+			ternary_77505 = 0.180000007f;
 		}
 		else
 		{
-			ternary_77488 = 0.239999995f;
+			ternary_77505 = 0.239999995f;
 		}
-		G->vr_agp_tr = ternary_77488;
+		G->vr_agp_tr = ternary_77505;
 		// else if(g.vr_ag_act == VR_AGP_SAW)
 	}
 	else if (E(g_)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -557,33 +557,33 @@ void VR_AGP_Times (int g_)
 		// vr_agp_tw = heavy ? 0.36 : 0.28;
 		if (heavy != 0.0f)
 		{
-			ternary_77490 = 0.360000014f;
+			ternary_77507 = 0.360000014f;
 		}
 		else
 		{
-			ternary_77490 = 0.280000001f;
+			ternary_77507 = 0.280000001f;
 		}
-		G->vr_agp_tw = ternary_77490;
+		G->vr_agp_tw = ternary_77507;
 		// vr_agp_ts = heavy ? 0.18 : 0.15;
 		if (heavy != 0.0f)
 		{
-			ternary_77491 = 0.180000007f;
+			ternary_77508 = 0.180000007f;
 		}
 		else
 		{
-			ternary_77491 = 0.150000006f;
+			ternary_77508 = 0.150000006f;
 		}
-		G->vr_agp_ts = ternary_77491;
+		G->vr_agp_ts = ternary_77508;
 		// vr_agp_tr = heavy ? 0.36 : 0.3;
 		if (heavy != 0.0f)
 		{
-			ternary_77492 = 0.360000014f;
+			ternary_77509 = 0.360000014f;
 		}
 		else
 		{
-			ternary_77492 = 0.300000012f;
+			ternary_77509 = 0.300000012f;
 		}
-		G->vr_agp_tr = ternary_77492;
+		G->vr_agp_tr = ternary_77509;
 		// float sp = VR_AGP_Speed(g);
 	}
 	sp = qc::VR_AGP_Speed(g_);
@@ -673,7 +673,7 @@ float VR_AGP_CastSide (int g_)
 {
 	QCPP_ENTERF(20085, 2);
 	float ternary;
-	int t1 = I(87025); // (read before written on a path: the VM's slot)
+	int t1 = I(87042); // (read before written on a path: the VM's slot)
 	int t0;
 	// return (g.vr_ag_prop && g.vr_ag_prop.vr_ag_left) ? 0 : 1;
 	t0 = E(g_)->vr_ag_prop;
@@ -726,7 +726,7 @@ glm::vec3 VR_AGP_Palm (int g_)
 void VR_AGP_CastTick ()
 {
 	QCPP_ENTERF(20087, 3);
-	float t1 = F(87025); // (read before written on a path: the VM's slot)
+	float t1 = F(87042); // (read before written on a path: the VM's slot)
 	float t0;
 	int g_;
 	// entity g = self.owner;
@@ -758,9 +758,9 @@ void VR_AGP_CastTick ()
 	QSETV(OFS_RETURN, qc::VR_AGP_Palm(g_));
 	qc::VR_AGP_CastShot(g_, QV(OFS_RETURN), E(G->self)->cnt);
 	// self.cnt = self.cnt + 1;
-	QSETF(G->self, fld::cnt, 658200, E(G->self)->cnt + 1.0f);
+	QSETF(G->self, fld::cnt, 658214, E(G->self)->cnt + 1.0f);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 658203, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 658217, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -772,7 +772,7 @@ void VR_AGP_CastVolley (int g_, glm::vec3 org, glm::vec3 grip, float by)
 	int c;
 	glm::vec3 ternary, v0;
 	// g.vr_ag_act_cast = 2;
-	QSETF(g_, fld::vr_ag_act_cast, 658206, 2.0f);
+	QSETF(g_, fld::vr_ag_act_cast, 658220, 2.0f);
 	// if(!g.enemy)
 	if (!E(g_)->enemy)
 	{
@@ -784,19 +784,19 @@ void VR_AGP_CastVolley (int g_, glm::vec3 org, glm::vec3 grip, float by)
 	// entity c = spawn();
 	c = QBUILTINI(qb::spawn);
 	// c.classname = "vr_ag_caster";
-	QSETI(c, fld::classname, 658217, QSTR(71533, "vr_ag_caster"));
+	QSETI(c, fld::classname, 658231, QSTR(71540, "vr_ag_caster"));
 	// c.owner = g;
-	QSETI(c, fld::owner, 658219, g_);
+	QSETI(c, fld::owner, 658233, g_);
 	// c.cnt = -1;
-	QSETF(c, fld::cnt, 658221, -1.0f);
+	QSETF(c, fld::cnt, 658235, -1.0f);
 	// c.weapon = by;
-	QSETF(c, fld::weapon, 658223, by);
+	QSETF(c, fld::weapon, 658237, by);
 	// c.view_ofs = org - g.origin;
-	QSETV3(c, fld::view_ofs, 658227, org - E(g_)->origin);
+	QSETV3(c, fld::view_ofs, 658241, org - E(g_)->origin);
 	// c.think = VR_AGP_CastTick;
-	QSETI(c, fld::think, 658229, G->VR_AGP_CastTick);
+	QSETI(c, fld::think, 658243, G->VR_AGP_CastTick);
 	// c.nextthink = time + 0.1;
-	QSETF(c, fld::nextthink, 658232, G->time + 0.100000001f);
+	QSETF(c, fld::nextthink, 658246, G->time + 0.100000001f);
 	// vr_am_casts = vr_am_casts + 1;
 	G->vr_am_casts = G->vr_am_casts + 1.0f;
 	// vr_am_cast_org = org;
@@ -818,7 +818,7 @@ void VR_AGP_CastVolley (int g_, glm::vec3 org, glm::vec3 grip, float by)
 	G->vr_am_cast_by = by;
 	// VR_AG_Log(sprintf("agp: cast its fireballs from its palm at %v, %.0f from its shoulder", org, vlen(org - grip)));
 	F(OFS_RETURN) = qbi::vlen(org - grip);
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71534, "agp: cast its fireballs from its palm at %v, %.0f from its s..."), org, F(OFS_RETURN))));
+	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71541, "agp: cast its fireballs from its palm at %v, %.0f from its s..."), org, F(OFS_RETURN))));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -827,7 +827,7 @@ void VR_AGP_CastVolley (int g_, glm::vec3 org, glm::vec3 grip, float by)
 float VR_AGP_Bayonet (int p)
 {
 	QCPP_ENTERF(20089, 1);
-	float t0 = F(77483); // (read before written on a path: the VM's slot)
+	float t0 = F(77500); // (read before written on a path: the VM's slot)
 	// return p && VR_AG_Class(p.weapon) != VR_AG_CLASS_MELEE && VR_Attach_Strikes(VR_Attach_Of(p.weaponinst));
 	if (p)
 	{
@@ -869,7 +869,7 @@ void VR_AGP_BayonetStab (float xHand)
 	// vector way = normalize(self.handvel);
 	way = qbi::normalize(E(G->self)->handvel);
 	// self.muzzlepos = self.muzzlepos + way * 6.5; // (the blade's tip, past the muzzle: ATTACHMENTS.md, "The bayonet")
-	QSETV3(G->self, fld::muzzlepos, 658290, E(G->self)->muzzlepos + (way * 6.5f));
+	QSETV3(G->self, fld::muzzlepos, 658304, E(G->self)->muzzlepos + (way * 6.5f));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 14))
 	t0 = qc::VRDoMeleeAttackTracelineFor(xHand, 22.0f, 14.0f);
 	if (!QI(t0))
@@ -883,7 +883,7 @@ void VR_AGP_BayonetStab (float xHand)
 	if (E(G->trace_ent)->takedamage != 0.0f)
 	{
 		// trace_ent.axhitme = 1;
-		QSETF(G->trace_ent, fld::axhitme, 658304, 1.0f);
+		QSETF(G->trace_ent, fld::axhitme, 658318, 1.0f);
 		// entity victim = trace_ent; // (T_Damage may trace: an explosive box blowing up)
 		victim = G->trace_ent;
 		// vr_agp_stabs = vr_agp_stabs + 1;
@@ -901,7 +901,7 @@ void VR_AGP_BayonetStab (float xHand)
 		}
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "knight/sword2.wav", TRUE), 1.0, ATTN_NORM);
 		t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(victim, QSTR(54230, "knight/sword2.wav"), G->TRUE_);
+		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(victim, QSTR(54237, "knight/sword2.wav"), G->TRUE_);
 		qc::VR_SoundVaried(G->self, t4, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 		// return;
 		QCPP_LEAVE(); return;
@@ -909,7 +909,7 @@ void VR_AGP_BayonetStab (float xHand)
 	// VR_Melee_WallMark(xHand, xdmg, FALSE); // (a wall: a stab's mark, as a sword's point leaves)
 	qc::VR_Melee_WallMark(xHand, xdmg, G->cVR_OffHand);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(53740, "player/axhit2.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -918,16 +918,16 @@ void VR_AGP_BayonetStab (float xHand)
 void VR_AGP_Strike (int g_, int p, glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_ENTERF(20092, 3);
-	float kl, ternary_77492, ternary_77503, h, ternary_77512, ternary_77513, wid, cells, t0;
-	int t2 = I(87031); // (read before written on a path: the VM's slot)
-	int ternary, t, oldself, ternary_77514, ternary_77517;
-	glm::vec3 kr, ternary_77496, ternary_77499, a, ternary_77509, v0;
+	float kl, ternary_77509, ternary_77520, h, ternary_77529, ternary_77530, wid, cells, t0;
+	int t2 = I(87048); // (read before written on a path: the VM's slot)
+	int ternary, t, oldself, ternary_77531, ternary_77534;
+	glm::vec3 kr, ternary_77513, ternary_77516, a, ternary_77526, v0;
 	// if(!VR_AG_BlowLands(g, p))
 	t0 = qc::VR_AG_BlowLands(g_, p);
 	if (!QI(t0))
 	{
 		// g.vr_ag_strikes = g.vr_ag_strikes + 1;
-		QSETF(g_, fld::vr_ag_strikes, 658360, E(g_)->vr_ag_strikes + 1.0f);
+		QSETF(g_, fld::vr_ag_strikes, 658374, E(g_)->vr_ag_strikes + 1.0f);
 		// vr_agp_events = vr_agp_events + 1;
 		G->vr_agp_events = G->vr_agp_events + 1.0f;
 		// VR_AG_Log(sprintf("agp: %s blow at %s: outside its arc or reach, missed", p ? p.netname : "a fist's",
@@ -937,10 +937,10 @@ void VR_AGP_Strike (int g_, int p, glm::vec3 from, glm::vec3 dir)
 		}
 		else
 		{
-			ternary = QSTR(71536, "a fist's");
+			ternary = QSTR(71543, "a fist's");
 			// g.enemy.classname));
 		}
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71535, "agp: %s blow at %s: outside its arc or reach, missed"), ternary, QF(E(E(g_)->enemy)->classname))));
+		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71542, "agp: %s blow at %s: outside its arc or reach, missed"), ternary, QF(E(E(g_)->enemy)->classname))));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -960,7 +960,7 @@ void VR_AGP_Strike (int g_, int p, glm::vec3 from, glm::vec3 dir)
 		// float kl = p ? p.vr_ag_left : (g.vr_ag_act_kind == 0 || g.vr_ag_act_kind == 2);
 		if (p)
 		{
-			ternary_77492 = E(p)->vr_ag_left;
+			ternary_77509 = E(p)->vr_ag_left;
 		}
 		else
 		{
@@ -969,31 +969,31 @@ void VR_AGP_Strike (int g_, int p, glm::vec3 from, glm::vec3 dir)
 			{
 				t2 = QI(E(g_)->vr_ag_act_kind == 2.0f);
 			}
-			ternary_77492 = t0 || QF(t2);
+			ternary_77509 = t0 || QF(t2);
 		}
-		kl = ternary_77492;
+		kl = ternary_77509;
 		// vector kr = kl ? vr_agk_lr : vr_agk_rr;
 		if (kl != 0.0f)
 		{
-			ternary_77496 = G->vr_agk_lr;
+			ternary_77513 = G->vr_agk_lr;
 		}
 		else
 		{
-			ternary_77496 = G->vr_agk_rr;
+			ternary_77513 = G->vr_agk_rr;
 		}
-		kr = ternary_77496;
+		kr = ternary_77513;
 		// VR_AGP_Body(g);
 		qc::VR_AGP_Body(g_);
 		// from = from + VR_AGP_ToWorld(kl ? vr_agk_lp : vr_agk_rp);
 		if (kl != 0.0f)
 		{
-			ternary_77499 = G->vr_agk_lp;
+			ternary_77516 = G->vr_agk_lp;
 		}
 		else
 		{
-			ternary_77499 = G->vr_agk_rp;
+			ternary_77516 = G->vr_agk_rp;
 		}
-		from = from + qc::VR_AGP_ToWorld(ternary_77499);
+		from = from + qc::VR_AGP_ToWorld(ternary_77516);
 		// if(vlen(kr) > 0.01)
 		t0 = qbi::vlen(kr) > 0.00999999978f;
 		if (QI(t0))
@@ -1015,13 +1015,13 @@ void VR_AGP_Strike (int g_, int p, glm::vec3 from, glm::vec3 dir)
 		v0 = QV(OFS_RETURN);
 		if ((float)((int)E(t)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			ternary_77503 = 8.0f;
+			ternary_77520 = 8.0f;
 		}
 		else
 		{
-			ternary_77503 = (E(t)->mins.z + E(t)->maxs.z) * 0.5f;
+			ternary_77520 = (E(t)->mins.z + E(t)->maxs.z) * 0.5f;
 		}
-		dir = qbi::normalize((v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * ternary_77503)) - from);
+		dir = qbi::normalize((v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * ternary_77520)) - from);
 	}
 	// entity oldself = self;
 	oldself = G->self;
@@ -1032,29 +1032,29 @@ void VR_AGP_Strike (int g_, int p, glm::vec3 from, glm::vec3 dir)
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// self.handpos = from;
-	QSETV3(G->self, fld::handpos, 658450, from);
+	QSETV3(G->self, fld::handpos, 658464, from);
 	// vector a = vectoangles(dir);
 	a = QBUILTINV(qb::vectoangles, dir);
 	// a_x = -a_x;
 	a.x = 0.0f - a.x;
 	// self.handrot = a;
-	QSETV3(G->self, fld::handrot, 658456, a);
+	QSETV3(G->self, fld::handrot, 658470, a);
 	// self.shotrot = '0 0 0';
-	QSETV3(G->self, fld::shotrot, 658458, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::shotrot, 658472, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.handvel = dir * 300;
-	QSETV3(G->self, fld::handvel, 658461, dir * 300.0f);
+	QSETV3(G->self, fld::handvel, 658475, dir * 300.0f);
 	// self.muzzlepos = p ? weaponmuzzle(p) : from + dir * 4;
 	if (p)
 	{
 		v0 = qc::weaponmuzzle(p);
-		ternary_77509 = v0;
+		ternary_77526 = v0;
 	}
 	else
 	{
-		ternary_77509 = from + (dir * 4.0f);
+		ternary_77526 = from + (dir * 4.0f);
 	}
-	t0 = QF(QCPP_ADDRESS(G->self, fld::muzzlepos, 658471));
-	QCPP_STOREPV3(QI(t0), ternary_77509);
+	t0 = QF(QCPP_ADDRESS(G->self, fld::muzzlepos, 658485));
+	QCPP_STOREPV3(QI(t0), ternary_77526);
 	// if(p && vlen(self.muzzlepos - from) < 4)
 	if (p)
 	{
@@ -1063,38 +1063,38 @@ void VR_AGP_Strike (int g_, int p, glm::vec3 from, glm::vec3 dir)
 	if (QF(p) && t0)
 	{
 		// self.muzzlepos = from + dir * 24;
-		QSETV3(G->self, fld::muzzlepos, 658482, from + (dir * 24.0f));
+		QSETV3(G->self, fld::muzzlepos, 658496, from + (dir * 24.0f));
 	}
 	// self.weapon = p ? p.weapon : WID_FIST;
 	if (p)
 	{
-		ternary_77512 = E(p)->weapon;
+		ternary_77529 = E(p)->weapon;
 	}
 	else
 	{
-		ternary_77512 = 0.0f;
+		ternary_77529 = 0.0f;
 	}
-	QSETF(G->self, fld::weapon, 658488, ternary_77512);
+	QSETF(G->self, fld::weapon, 658502, ternary_77529);
 	// self.weaponflags = p ? p.weaponflags : 0;
 	if (p)
 	{
-		ternary_77513 = E(p)->weaponflags;
+		ternary_77530 = E(p)->weaponflags;
 	}
 	else
 	{
-		ternary_77513 = 0.0f;
+		ternary_77530 = 0.0f;
 	}
-	QSETF(G->self, fld::weaponflags, 658494, ternary_77513);
+	QSETF(G->self, fld::weaponflags, 658508, ternary_77530);
 	// self.weaponinst = p ? p.weaponinst : world;
 	if (p)
 	{
-		ternary_77514 = E(p)->weaponinst;
+		ternary_77531 = E(p)->weaponinst;
 	}
 	else
 	{
-		ternary_77514 = G->world;
+		ternary_77531 = G->world;
 	}
-	QSETI(G->self, fld::weaponinst, 658500, ternary_77514);
+	QSETI(G->self, fld::weaponinst, 658514, ternary_77531);
 	// makevectors(a);
 	QBUILTIN(qb::makevectors, a);
 	// VRSetMeleeHitSoundPlayed(h, FALSE);
@@ -1104,7 +1104,7 @@ void VR_AGP_Strike (int g_, int p, glm::vec3 from, glm::vec3 dir)
 	// float cells = self.ammo_cells;
 	cells = E(G->self)->ammo_cells;
 	// self.ammo_cells = 0; // (Mjolnir as the hammer: no lightning)
-	QSETF(G->self, fld::ammo_cells, 658509, 0.0f);
+	QSETF(G->self, fld::ammo_cells, 658523, 0.0f);
 	// if(wid == WID_MJOLNIR)             { HIP_FireMjolnir(h); }
 	switch (qcpp_case(wid))
 	{
@@ -1149,24 +1149,24 @@ void VR_AGP_Strike (int g_, int p, glm::vec3 from, glm::vec3 dir)
 		}
 		break;
 	}
-	QSETF(G->self, fld::ammo_cells, 658558, cells);
+	QSETF(G->self, fld::ammo_cells, 658572, cells);
 	// self.weaponinst = world;
-	QSETI(G->self, fld::weaponinst, 658560, G->world);
+	QSETI(G->self, fld::weaponinst, 658574, G->world);
 	// self.vr_ag_strikes = self.vr_ag_strikes + 1;
-	QSETF(G->self, fld::vr_ag_strikes, 658564, E(G->self)->vr_ag_strikes + 1.0f);
+	QSETF(G->self, fld::vr_ag_strikes, 658578, E(G->self)->vr_ag_strikes + 1.0f);
 	// vr_agp_events = vr_agp_events + 1;
 	G->vr_agp_events = G->vr_agp_events + 1.0f;
 	// VR_AG_Log(sprintf("agp: %s blow (%s) at %s", p ? p.netname : "a fist's", vtos(from), self.enemy.classname));
 	if (p)
 	{
-		ternary_77517 = E(p)->netname;
+		ternary_77534 = E(p)->netname;
 	}
 	else
 	{
-		ternary_77517 = QSTR(71536, "a fist's");
+		ternary_77534 = QSTR(71543, "a fist's");
 	}
 	QBUILTIN(qb::vtos, from);
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71537, "agp: %s blow (%s) at %s"), ternary_77517, F(OFS_RETURN), QF(E(E(G->self)->enemy)->classname))));
+	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71544, "agp: %s blow (%s) at %s"), ternary_77534, F(OFS_RETURN), QF(E(E(G->self)->enemy)->classname))));
 	// vr_drp_w = world;
 	G->vr_drp_w = G->world;
 	// self = oldself;
@@ -1181,7 +1181,7 @@ void VR_AGP_Fists (int g_, glm::vec3)
 	QCPP_ENTERF(20093, 2);
 	float ternary, k, s, kind, left, m, u, pe, u2, kg, t2;
 	int t0;
-	glm::vec3 r, l, sh, ternary_77500, guard, ternary_77506, tl, d, hit, wind, ctl, ternary_77524, ternary_77527, fist, fw, v0, v2, v3, v4, v7;
+	glm::vec3 r, l, sh, ternary_77517, guard, ternary_77523, tl, d, hit, wind, ctl, ternary_77541, ternary_77544, fist, fw, v0, v2, v3, v4, v7;
 	// g.vr_ag_readyw = VR_AGP_Ease(g.vr_ag_readyw, g.enemy ? 0.75 : 0, 3);
 	if (E(g_)->enemy)
 	{
@@ -1192,7 +1192,7 @@ void VR_AGP_Fists (int g_, glm::vec3)
 		ternary = 0.0f;
 	}
 	F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_ag_readyw, ternary, 3.0f);
-	QSETF(g_, fld::vr_ag_readyw, 658593, F(OFS_RETURN));
+	QSETF(g_, fld::vr_ag_readyw, 658607, F(OFS_RETURN));
 	// float k = g.vr_ag_readyw;
 	k = E(g_)->vr_ag_readyw;
 	// vector r = VR_AGP_GUARD_R;
@@ -1213,23 +1213,23 @@ void VR_AGP_Fists (int g_, glm::vec3)
 		// vector sh = left ? VR_AGP_SHOULDER_L : VR_AGP_SHOULDER_R;
 		if (left != 0.0f)
 		{
-			ternary_77500 = G->VR_AGP_SHOULDER_L_;
+			ternary_77517 = G->VR_AGP_SHOULDER_L_;
 		}
 		else
 		{
-			ternary_77500 = G->VR_AGP_SHOULDER_R_;
+			ternary_77517 = G->VR_AGP_SHOULDER_R_;
 		}
-		sh = ternary_77500;
+		sh = ternary_77517;
 		// vector guard = left ? l : r;
 		if (left != 0.0f)
 		{
-			ternary_77506 = l;
+			ternary_77523 = l;
 		}
 		else
 		{
-			ternary_77506 = r;
+			ternary_77523 = r;
 		}
-		guard = ternary_77506;
+		guard = ternary_77523;
 		// vector tl = VR_AGP_TargetLocal(g);
 		tl = qc::VR_AGP_TargetLocal(g_);
 		// if(kind == 4)
@@ -1245,7 +1245,7 @@ void VR_AGP_Fists (int g_, glm::vec3)
 		v0 = QV(OFS_RETURN);
 		F(OFS_PARM0) = qbi::vlen(d) - 2.0f;
 		F(OFS_PARM1) = G->MGP_POISE_;
-		QCPP_BUILTIN(658635, 2, 57); // min
+		QCPP_BUILTIN(658649, 2, 57); // min
 		hit = sh + (v0 * F(OFS_RETURN));
 		// vector wind = guard - '3 0 0';
 		wind = guard - glm::vec3(3.0f, 0.0f, 0.0f);
@@ -1257,23 +1257,23 @@ void VR_AGP_Fists (int g_, glm::vec3)
 			// wind = guard + (left ? '-4 8 0' : '-4 -8 0');
 			if (left != 0.0f)
 			{
-				ternary_77524 = glm::vec3(-4.0f, 8.0f, 0.0f);
+				ternary_77541 = glm::vec3(-4.0f, 8.0f, 0.0f);
 			}
 			else
 			{
-				ternary_77524 = glm::vec3(-4.0f, -8.0f, 0.0f);
+				ternary_77541 = glm::vec3(-4.0f, -8.0f, 0.0f);
 			}
-			wind = guard + ternary_77524;
+			wind = guard + ternary_77541;
 			// ctl = sh + (left ? '12 12 3' : '12 -12 3');
 			if (left != 0.0f)
 			{
-				ternary_77527 = glm::vec3(12.0f, 12.0f, 3.0f);
+				ternary_77544 = glm::vec3(12.0f, 12.0f, 3.0f);
 			}
 			else
 			{
-				ternary_77527 = glm::vec3(12.0f, -12.0f, 3.0f);
+				ternary_77544 = glm::vec3(12.0f, -12.0f, 3.0f);
 			}
-			ctl = sh + ternary_77527;
+			ctl = sh + ternary_77544;
 			// else if(kind == 4)
 		}
 		else if (kind == 4.0f)
@@ -1310,7 +1310,7 @@ void VR_AGP_Fists (int g_, glm::vec3)
 			if ((!E(g_)->vr_ag_act_hit) && (u >= 0.800000012f))
 			{
 				// g.vr_ag_act_hit = 1;
-				QSETF(g_, fld::vr_ag_act_hit, 658699, 1.0f);
+				QSETF(g_, fld::vr_ag_act_hit, 658713, 1.0f);
 				// VR_AGP_Body(g);
 				qc::VR_AGP_Body(g_);
 				// vector fw = VR_AGP_ToWorld(fist - wind);
@@ -1435,7 +1435,7 @@ glm::vec3 VR_AGP_Mirror (glm::vec3 v)
 float VR_AGP_RightSwings (int g_)
 {
 	QCPP_ENTERF(20096, 3);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
 	int t0;
 	// float(entity g) VR_AGP_RightSwings = { return !g.vr_ag_prop2 || g.vr_ag_act_hand != 1; };
 	t0 = QI(QCPP_ENOT(E(g_)->vr_ag_prop2));
@@ -1450,7 +1450,7 @@ float VR_AGP_RightSwings (int g_)
 float VR_AGP_SwingOneHand (int g_, int p)
 {
 	QCPP_ENTERF(20097, 4);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
 	float t0;
 	// return g.vr_ag_act == VR_AGP_SWING && p && p.weapon != WID_CHAINSAW &&
 	t0 = (E(g_)->vr_ag_act == G->VR_ATT_DAGGER_) && QF(p);
@@ -1489,15 +1489,15 @@ glm::vec3 VR_AGP_PoleAim (glm::vec3 tl)
 void VR_AGP_Melee (int g_, int p)
 {
 	QCPP_ENTERF(20099, 4);
-	float saw, pole, ternary_77498, rk, two, s, pts, pu, pu1, pu2, dz, kind, tStrike, u, u1, u3, u2, span, t0;
-	glm::vec3 ready, ternary, readyFw, ternary_77495, sawCarry, sawCarryFw, ternary_77507, ternary_77510, pos, fw, edge, pfw, pback, pout, tl, w, wfw, c, e, efw, cfw, from, v3, v9, v13, v15, v18;
+	float saw, pole, ternary_77515, rk, two, s, pts, pu, pu1, pu2, dz, kind, tStrike, u, u1, u3, u2, span, t0;
+	glm::vec3 ready, ternary, readyFw, ternary_77512, sawCarry, sawCarryFw, ternary_77524, ternary_77527, pos, fw, edge, pfw, pback, pout, tl, w, wfw, c, e, efw, cfw, from, v3, v9, v13, v15, v18;
 	// float saw = p.weapon == WID_CHAINSAW;
 	saw = E(p)->weapon == 14.0f;
 	// float pole = !saw && VR_AGP_Pole(p);
 	pole = !saw && qc::VR_AGP_Pole(p);
 	// g.vr_ag_readyw = VR_AGP_Ease(g.vr_ag_readyw, 0.7, 3);
 	F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_ag_readyw, 0.699999988f, 3.0f);
-	QSETF(g_, fld::vr_ag_readyw, 658853, F(OFS_RETURN));
+	QSETF(g_, fld::vr_ag_readyw, 658867, F(OFS_RETURN));
 	// vector ready = saw ? VR_AGP_SAW_READY : VR_AGP_READY;
 	if (saw != 0.0f)
 	{
@@ -1511,24 +1511,24 @@ void VR_AGP_Melee (int g_, int p)
 	// vector readyFw = normalize(saw ? VR_AGP_SAW_FW : VR_AGP_READY_FW);
 	if (saw != 0.0f)
 	{
-		ternary_77495 = G->VR_AGP_SAW_FW_;
+		ternary_77512 = G->VR_AGP_SAW_FW_;
 	}
 	else
 	{
-		ternary_77495 = G->VR_AGP_READY_FW_;
+		ternary_77512 = G->VR_AGP_READY_FW_;
 	}
-	readyFw = qbi::normalize(ternary_77495);
+	readyFw = qbi::normalize(ternary_77512);
 	// g.vr_agp_rdy = VR_AGP_Ease(g.vr_agp_rdy, g.enemy ? 1 : 0, 2.5);
 	if (E(g_)->enemy)
 	{
-		ternary_77498 = 1.0f;
+		ternary_77515 = 1.0f;
 	}
 	else
 	{
-		ternary_77498 = 0.0f;
+		ternary_77515 = 0.0f;
 	}
-	F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_agp_rdy, ternary_77498, 2.5f);
-	QSETF(g_, fld::vr_agp_rdy, 658878, F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_agp_rdy, ternary_77515, 2.5f);
+	QSETF(g_, fld::vr_agp_rdy, 658892, F(OFS_RETURN));
 	// float rk = VR_Smooth(g.vr_agp_rdy);
 	rk = qc::VR_Smooth(E(g_)->vr_agp_rdy);
 	// float two = VR_AGP_TwoHanded(p);
@@ -1568,23 +1568,23 @@ void VR_AGP_Melee (int g_, int p)
 	{
 		if (two != 0.0f)
 		{
-			ternary_77507 = G->VR_AGP_PORT_;
+			ternary_77524 = G->VR_AGP_PORT_;
 		}
 		else
 		{
-			ternary_77507 = G->VR_AGP_CARRY_R_;
+			ternary_77524 = G->VR_AGP_CARRY_R_;
 		}
-		ready = ternary_77507 + ((ready - ternary_77507) * rk);
+		ready = ternary_77524 + ((ready - ternary_77524) * rk);
 		// readyFw = VR_AGP_Nlerp(normalize(two ? VR_AGP_PORT_FW : VR_AGP_CARRY_R_FW), readyFw, rk);
 		if (two != 0.0f)
 		{
-			ternary_77510 = G->VR_AGP_PORT_FW_;
+			ternary_77527 = G->VR_AGP_PORT_FW_;
 		}
 		else
 		{
-			ternary_77510 = G->VR_AGP_CARRY_R_FW_;
+			ternary_77527 = G->VR_AGP_CARRY_R_FW_;
 		}
-		readyFw = qc::VR_AGP_Nlerp(qbi::normalize(ternary_77510), readyFw, rk);
+		readyFw = qc::VR_AGP_Nlerp(qbi::normalize(ternary_77527), readyFw, rk);
 		// vector pos = ready;
 	}
 	pos = ready;
@@ -1642,7 +1642,7 @@ void VR_AGP_Melee (int g_, int p)
 			if ((!E(g_)->vr_ag_act_hit) && (pu1 >= 0.550000012f))
 			{
 				// g.vr_ag_act_hit = 1;
-				QSETF(g_, fld::vr_ag_act_hit, 659002, 1.0f);
+				QSETF(g_, fld::vr_ag_act_hit, 659016, 1.0f);
 				// VR_AGP_Body(g);
 				qc::VR_AGP_Body(g_);
 				// VR_AGP_Strike(g, p, g.origin + VR_AGP_ToWorld(pos), normalize(VR_AGP_ToWorld(pfw)));
@@ -1755,7 +1755,7 @@ void VR_AGP_Melee (int g_, int p)
 				if (t0 && (!saw))
 				{
 					// g.vr_ag_act_hit = 1;
-					QSETF(g_, fld::vr_ag_act_hit, 659145, 1.0f);
+					QSETF(g_, fld::vr_ag_act_hit, 659159, 1.0f);
 					// VR_AGP_Body(g);
 					qc::VR_AGP_Body(g_);
 					// vector from = g.origin + VR_AGP_ToWorld(pos);
@@ -1880,7 +1880,7 @@ void VR_AGP_Melee (int g_, int p)
 void VR_AGP_MeleeLeft (int g_, int p)
 {
 	QCPP_ENTERF(20100, 2);
-	float t4 = F(87031); // (read before written on a path: the VM's slot)
+	float t4 = F(87048); // (read before written on a path: the VM's slot)
 	float r, s, dz, tStrike, u, u1, u2, t3;
 	glm::vec3 carry, carryFw, pos, readyFw, fw, ready, edge, tl, w, wfw, c, e, efw, cfw, v2, v4;
 	// float r = VR_Smooth(g.vr_agp_rdy);
@@ -1964,7 +1964,7 @@ void VR_AGP_MeleeLeft (int g_, int p)
 			if (t3 && (u1 >= 0.550000012f))
 			{
 				// g.vr_ag_act_hitl = 1;
-				QSETF(g_, fld::vr_ag_act_hitl, 659405, 1.0f);
+				QSETF(g_, fld::vr_ag_act_hitl, 659419, 1.0f);
 				// VR_AGP_Body(g);
 				qc::VR_AGP_Body(g_);
 				// VR_AGP_Strike(g, p, g.origin + VR_AGP_ToWorld(pos), normalize(VR_AGP_ToWorld(tl - pos)));
@@ -1973,7 +1973,7 @@ void VR_AGP_MeleeLeft (int g_, int p)
 				QSETV(OFS_RETURN, qbi::normalize(qc::VR_AGP_ToWorld(tl - pos)));
 				qc::VR_AGP_Strike(g_, p, v4, QV(OFS_RETURN));
 				// g.vr_ag_strikes_l = g.vr_ag_strikes_l + 1;
-				QSETF(g_, fld::vr_ag_strikes_l, 659424, E(g_)->vr_ag_strikes_l + 1.0f);
+				QSETF(g_, fld::vr_ag_strikes_l, 659438, E(g_)->vr_ag_strikes_l + 1.0f);
 			}
 			// else
 			// float u2 = VR_Smooth((s - tStrike) / vr_agp_tr);
@@ -2010,9 +2010,9 @@ void VR_AGP_MeleeLeft (int g_, int p)
 void VR_AGP_Saw (int g_, int p)
 {
 	QCPP_ENTERF(20101, 5);
-	float t2 = F(87031); // (read before written on a path: the VM's slot)
-	float act, s, revving, cutting, ternary, want, ternary_77491, ternary_77492, ternary_77494, ternary_77497, t0, t1;
-	int inst, oldself, ternary_77495, ternary_77496;
+	float t2 = F(87048); // (read before written on a path: the VM's slot)
+	float act, s, revving, cutting, ternary, want, ternary_77508, ternary_77509, ternary_77511, ternary_77514, t0, t1;
+	int inst, oldself, ternary_77512, ternary_77513;
 	glm::vec3 at;
 	// entity inst = p.weaponinst;
 	inst = E(p)->weaponinst;
@@ -2046,7 +2046,7 @@ void VR_AGP_Saw (int g_, int p)
 	if (t0 && t2)
 	{
 		// g.vr_ag_saw_fought = 1; // (alerted to you, its engine running: dropped later, running: VR_AG_DropHeld)
-		QSETF(g_, fld::vr_ag_saw_fought, 659498, 1.0f);
+		QSETF(g_, fld::vr_ag_saw_fought, 659512, 1.0f);
 	}
 	// if(inst.wi_clip > 0)
 	if (E(inst)->wi_clip > 0.0f)
@@ -2067,26 +2067,26 @@ void VR_AGP_Saw (int g_, int p)
 		}
 		t2 = G->frametime * (t1 + ternary);
 		F(OFS_RETURN) = qbi::max_(0.0f, t0 - t2);
-		QSETF(inst, fld::wi_clip, 659521, F(OFS_RETURN));
+		QSETF(inst, fld::wi_clip, 659535, F(OFS_RETURN));
 	}
 	// float want = inst.wi_clip <= 0 ? VR_SAW_LOOP_NONE : revving ? VR_SAW_LOOP_RUN : VR_SAW_LOOP_IDLE;
 	if (E(inst)->wi_clip <= 0.0f)
 	{
-		ternary_77491 = G->cVR_OffHand;
+		ternary_77508 = G->cVR_OffHand;
 	}
 	else
 	{
 		if (revving != 0.0f)
 		{
-			ternary_77492 = G->VR_ATT_DAGGER_;
+			ternary_77509 = G->VR_ATT_DAGGER_;
 		}
 		else
 		{
-			ternary_77492 = G->TRUE_;
+			ternary_77509 = G->TRUE_;
 		}
-		ternary_77491 = ternary_77492;
+		ternary_77508 = ternary_77509;
 	}
-	want = ternary_77491;
+	want = ternary_77508;
 	// if(cutting && inst.wi_clip > 0 && time >= g.vr_ag_saw_next && g.vr_ag_act_hit != 2) // (2: a test holding the pose)
 	t0 = cutting != 0.0f;
 	if (QI(t0))
@@ -2106,23 +2106,23 @@ void VR_AGP_Saw (int g_, int p)
 	if (t0 && t2)
 	{
 		// g.vr_ag_saw_next = time + VR_SAW_TICK;
-		QSETF(g_, fld::vr_ag_saw_next, 659550, G->time + G->VR_MELEE_RELOAD_FROM_);
+		QSETF(g_, fld::vr_ag_saw_next, 659564, G->time + G->VR_MELEE_RELOAD_FROM_);
 		// entity oldself = self;
 		oldself = G->self;
 		// self = g;
 		G->self = g_;
 		// self.handpos = p.origin;
-		QSETV3(G->self, fld::handpos, 659555, E(p)->origin);
+		QSETV3(G->self, fld::handpos, 659569, E(p)->origin);
 		// self.muzzlepos = weaponmuzzle(p);
 		QSETV(OFS_RETURN, qc::weaponmuzzle(p));
-		QSETV3(G->self, fld::muzzlepos, 659559, QV(OFS_RETURN));
+		QSETV3(G->self, fld::muzzlepos, 659573, QV(OFS_RETURN));
 		// self.weapon = WID_CHAINSAW;
-		QSETF(G->self, fld::weapon, 659561, 14.0f);
+		QSETF(G->self, fld::weapon, 659575, 14.0f);
 		// self.weaponflags = p.weaponflags | QVR_WPNFLAG_SAW_RUNNING;
-		t2 = QF(QCPP_ADDRESS(G->self, fld::weaponflags, 659565));
+		t2 = QF(QCPP_ADDRESS(G->self, fld::weaponflags, 659579));
 		QCPP_STOREP(QI(t2), QI((float)((int)E(p)->weaponflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
 		// self.weaponinst = inst;
-		QSETI(G->self, fld::weaponinst, 659567, inst);
+		QSETI(G->self, fld::weaponinst, 659581, inst);
 		// makevectors(p.v_angle);
 		QBUILTIN(qb::makevectors, E(p)->v_angle);
 		// if(VR_Chainsaw_Cut(cVR_MainHand))
@@ -2134,21 +2134,21 @@ void VR_AGP_Saw (int g_, int p)
 			// g.vr_ag_saw_snd = g.vr_ag_saw_snd == VR_SAW_LOOP_CUT ? VR_SAW_LOOP_CUT : -1; // (the cut's loop, at once)
 			if (E(g_)->vr_ag_saw_snd == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
-				ternary_77494 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				ternary_77511 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			}
 			else
 			{
-				ternary_77494 = -1.0f;
+				ternary_77511 = -1.0f;
 			}
-			QSETF(g_, fld::vr_ag_saw_snd, 659582, ternary_77494);
+			QSETF(g_, fld::vr_ag_saw_snd, 659596, ternary_77511);
 			// vr_agp_events = vr_agp_events + 1;
 			G->vr_agp_events = G->vr_agp_events + 1.0f;
 			// self.vr_ag_strikes = self.vr_ag_strikes + 1;
-			t2 = QF(QCPP_ADDRESS(G->self, fld::vr_ag_strikes, 659587));
+			t2 = QF(QCPP_ADDRESS(G->self, fld::vr_ag_strikes, 659601));
 			QCPP_STOREP(QI(t2), QI(E(G->self)->vr_ag_strikes + 1.0f));
 		}
 		// self.weaponinst = world;
-		QSETI(G->self, fld::weaponinst, 659589, G->world);
+		QSETI(G->self, fld::weaponinst, 659603, G->world);
 		// self = oldself;
 		G->self = oldself;
 		// else if(g.vr_ag_saw_snd == VR_SAW_LOOP_CUT && cutting)
@@ -2165,7 +2165,7 @@ void VR_AGP_Saw (int g_, int p)
 		if (want == G->cVR_OffHand && E(g_)->vr_ag_saw_snd > 0.0f)
 		{
 			// sound(p, CHAN_WEAPON, "vr/saw_stall.wav", 1, ATTN_NORM);
-			qc::sound(p, G->TRUE_, QSTR(57682, "vr/saw_stall.wav"), 1.0f, G->TRUE_);
+			qc::sound(p, G->TRUE_, QSTR(57689, "vr/saw_stall.wav"), 1.0f, G->TRUE_);
 			// else if(want != VR_SAW_LOOP_NONE)
 		}
 		else if (want != G->cVR_OffHand)
@@ -2173,25 +2173,25 @@ void VR_AGP_Saw (int g_, int p)
 			// sound(p, CHAN_WEAPON, want == VR_SAW_LOOP_CUT ? "vr/saw_cut.wav" : want == VR_SAW_LOOP_RUN ? "vr/saw_run.wav" :
 			if (want == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
-				ternary_77495 = QSTR(57681, "vr/saw_cut.wav");
+				ternary_77512 = QSTR(57688, "vr/saw_cut.wav");
 			}
 			else
 			{
 				if (want == G->VR_ATT_DAGGER_)
 				{
-					ternary_77496 = QSTR(57680, "vr/saw_run.wav");
+					ternary_77513 = QSTR(57687, "vr/saw_run.wav");
 					// "vr/saw_idle.wav", 1, ATTN_NORM);
 				}
 				else
 				{
-					ternary_77496 = QSTR(57679, "vr/saw_idle.wav");
+					ternary_77513 = QSTR(57686, "vr/saw_idle.wav");
 				}
-				ternary_77495 = ternary_77496;
+				ternary_77512 = ternary_77513;
 			}
-			qc::sound(p, G->TRUE_, ternary_77495, 1.0f, G->TRUE_);
+			qc::sound(p, G->TRUE_, ternary_77512, 1.0f, G->TRUE_);
 		}
 		// g.vr_ag_saw_snd = want;
-		QSETF(g_, fld::vr_ag_saw_snd, 659632, want);
+		QSETF(g_, fld::vr_ag_saw_snd, 659646, want);
 	}
 	// if(want != VR_SAW_LOOP_NONE && time >= g.vr_ag_saw_puff)
 	if (want != G->cVR_OffHand && G->time >= E(g_)->vr_ag_saw_puff)
@@ -2199,13 +2199,13 @@ void VR_AGP_Saw (int g_, int p)
 		// g.vr_ag_saw_puff = time + (revving ? 0.12 : 0.35);
 		if (revving != 0.0f)
 		{
-			ternary_77497 = 0.119999997f;
+			ternary_77514 = 0.119999997f;
 		}
 		else
 		{
-			ternary_77497 = 0.349999994f;
+			ternary_77514 = 0.349999994f;
 		}
-		QSETF(g_, fld::vr_ag_saw_puff, 659646, G->time + ternary_77497);
+		QSETF(g_, fld::vr_ag_saw_puff, 659660, G->time + ternary_77514);
 		// vector at = modelpoint(p, p.angles, VR_SAW_EXHAUST);
 		at = QBUILTINV(qb::modelpoint, p, E(p)->angles, G->VR_SAW_EXHAUST_);
 		// particle2(p.origin + at, '0 0 20', QVR_PARTICLE_PRESET_SAWSMOKE, 1);
@@ -2226,18 +2226,18 @@ void VR_AGP_Geo (int p)
 		QCPP_LEAVE(); return;
 	}
 	// p.vr_agp_geo = 1;
-	QSETF(p, fld::vr_agp_geo, 659664, 1.0f);
+	QSETF(p, fld::vr_agp_geo, 659678, 1.0f);
 	// p.vr_agp_muz = weapondrawnpose(p, 0, 8);
 	QBUILTIN(qb::weapondrawnpose, p, 0.0f, 8.0f);
-	QSETV3(p, fld::vr_agp_muz, 659670, QV(OFS_RETURN));
+	QSETV3(p, fld::vr_agp_muz, 659684, QV(OFS_RETURN));
 	// p.vr_agp_butt = weapondrawnpose(p, 0, 9);
 	QBUILTIN(qb::weapondrawnpose, p, 0.0f, 9.0f);
-	QSETV3(p, fld::vr_agp_butt, 659676, QV(OFS_RETURN));
+	QSETV3(p, fld::vr_agp_butt, 659690, QV(OFS_RETURN));
 	// p.vr_agp_sec = weapondrawnpose(p, 0, 10);
 	QBUILTIN(qb::weapondrawnpose, p, 0.0f, 10.0f);
-	QSETV3(p, fld::vr_agp_sec, 659682, QV(OFS_RETURN));
+	QSETV3(p, fld::vr_agp_sec, 659696, QV(OFS_RETURN));
 	// VR_AG_Log(sprintf("agarms: %s muzzle %v butt %v second %v", p.netname, p.vr_agp_muz, p.vr_agp_butt, p.vr_agp_sec));
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71629, "agarms: %s muzzle %v butt %v second %v"), QF(E(p)->netname), E(p)->vr_agp_muz, E(p)->vr_agp_butt, E(p)->vr_agp_sec)));
+	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71636, "agarms: %s muzzle %v butt %v second %v"), QF(E(p)->netname), E(p)->vr_agp_muz, E(p)->vr_agp_butt, E(p)->vr_agp_sec)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2246,7 +2246,7 @@ void VR_AGP_Geo (int p)
 float VR_AGP_Long (int p)
 {
 	QCPP_ENTERF(20103, 2);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
 	float t0;
 	// VR_AGP_Geo(p);
 	qc::VR_AGP_Geo(p);
@@ -2471,7 +2471,7 @@ glm::vec3 VR_AGP_SawReach (int p, glm::vec3 at, glm::vec3 fw)
 void VR_AGP_Orient (glm::vec3 t, glm::vec3 b, glm::vec3 r, glm::vec3 hint)
 {
 	QCPP_ENTERF(20109, 2);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
 	float ang, t0;
 	glm::vec3 x0, z0, r0, rp, hp;
 	// b = normalize(b);
@@ -2546,7 +2546,7 @@ glm::vec3 VR_AGP_RunBob (int g_)
 		ternary = 0.0f;
 	}
 	F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_agp_runw, ternary, 4.0f);
-	QSETF(g_, fld::vr_agp_runw, 660014, F(OFS_RETURN));
+	QSETF(g_, fld::vr_agp_runw, 660028, F(OFS_RETURN));
 	// float ph = time * 1.25 * 6.2832;
 	ph = (G->time * 1.25f) * 6.28319979f;
 	// return '0 0 1' * (0.8 * g.vr_agp_runw * sin(ph * 2)) + '0 1 0' * (0.6 * g.vr_agp_runw * sin(ph));
@@ -2588,7 +2588,7 @@ void VR_AGP_BladeHand (int p, glm::vec3 fw, glm::vec3 edge)
 glm::vec3 VR_AGP_Hang (float left)
 {
 	QCPP_ENTERF(20113, 2);
-	glm::vec3 sh, ternary, d, ternary_77492;
+	glm::vec3 sh, ternary, d, ternary_77509;
 	// vector sh = left ? vr_am_sh_l : vr_am_sh_r;
 	if (left != 0.0f)
 	{
@@ -2602,13 +2602,13 @@ glm::vec3 VR_AGP_Hang (float left)
 	// vector d = normalize(left ? '0.3 0.15 -1' : '0.3 -0.15 -1');
 	if (left != 0.0f)
 	{
-		ternary_77492 = glm::vec3(0.300000012f, 0.150000006f, -1.0f);
+		ternary_77509 = glm::vec3(0.300000012f, 0.150000006f, -1.0f);
 	}
 	else
 	{
-		ternary_77492 = glm::vec3(0.300000012f, -0.150000006f, -1.0f);
+		ternary_77509 = glm::vec3(0.300000012f, -0.150000006f, -1.0f);
 	}
-	d = qbi::normalize(ternary_77492);
+	d = qbi::normalize(ternary_77509);
 	// return sh + d * (0.8 * vr_am_arm + 2.5); // (its elbow bent as at rest)
 	return QRET(sh + (d * ((0.800000012f * G->vr_am_arm) + 2.5f)));
 }
@@ -2618,7 +2618,7 @@ void VR_AGP_ArmsOne (int, int p, float left, float a, glm::vec3 tl)
 {
 	QCPP_ENTERF(20114, 2);
 	float reach;
-	glm::vec3 sh, ternary, side, ternary_77499, sh2, hold, low, at, d, v2, v3;
+	glm::vec3 sh, ternary, side, ternary_77516, sh2, hold, low, at, d, v2, v3;
 	// VR_AGP_Geo(p);
 	qc::VR_AGP_Geo(p);
 	// vector sh = left ? vr_am_sh_l : vr_am_sh_r;
@@ -2636,13 +2636,13 @@ void VR_AGP_ArmsOne (int, int p, float left, float a, glm::vec3 tl)
 	// vector side = left ? '0 1 0' : '0 -1 0';
 	if (left != 0.0f)
 	{
-		ternary_77499 = glm::vec3(0.0f, 1.0f, 0.0f);
+		ternary_77516 = glm::vec3(0.0f, 1.0f, 0.0f);
 	}
 	else
 	{
-		ternary_77499 = glm::vec3(0.0f, -1.0f, 0.0f);
+		ternary_77516 = glm::vec3(0.0f, -1.0f, 0.0f);
 	}
-	side = ternary_77499;
+	side = ternary_77516;
 	// vector sh2 = sh - '0 0 3' * (vr_am_arm / 16.7); // (the gun's sights at its eyes' line, the hand below them)
 	sh2 = sh - (glm::vec3(0.0f, 0.0f, 3.0f) * (G->vr_am_arm / 16.7000008f));
 	// vector hold = sh2 + normalize(tl - sh2) * (0.85 * reach);
@@ -2739,16 +2739,16 @@ glm::vec3 VR_AGP_SecondReach (int p, glm::vec3 at, float most)
 void VR_AGP_ArmsGun (int g_, int p, int pL)
 {
 	QCPP_ENTERF(20116, 2);
-	float t4 = F(87031); // (read before written on a path: the VM's slot)
-	float ternary, ternary_77486, a, fl, ty, ternary_77496, scale, sh, most, k, ternary_77525, ternary_77529, kk, ternary_77531, hk, rl, ternary_77534, s, u, ternary_77546, kl, kkl, t0;
-	glm::vec3 tl, ternary_77491, gR, fwR, upR, g0, butt, pocket, d, fromSh, right, belt, magL, mag, gL, fwL, upL, rightL, v0, v1, v3, v9;
+	float t4 = F(87048); // (read before written on a path: the VM's slot)
+	float ternary, ternary_77503, a, fl, ty, ternary_77513, scale, sh, most, k, ternary_77542, ternary_77546, kk, ternary_77548, hk, rl, ternary_77551, s, u, ternary_77563, kl, kkl, t0;
+	glm::vec3 tl, ternary_77508, gR, fwR, upR, g0, butt, pocket, d, fromSh, right, belt, magL, mag, gL, fwL, upL, rightL, v0, v1, v3, v9;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// if(g.vr_ag_aim != '0 0 0')
 	if (qvne(E(g_)->vr_ag_aim, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// g.vr_ag_aimdir = g.vr_ag_aim;
-		QSETV3(g_, fld::vr_ag_aimdir, 660190, E(g_)->vr_ag_aim);
+		QSETV3(g_, fld::vr_ag_aimdir, 660204, E(g_)->vr_ag_aim);
 	}
 	// g.vr_ag_aimw = VR_AGP_Ease(g.vr_ag_aimw, g.vr_ag_aim != '0 0 0' ? 1 : 0, g.vr_ag_aim != '0 0 0' ? 7 : 4);
 	if (qvne(E(g_)->vr_ag_aim, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -2761,14 +2761,14 @@ void VR_AGP_ArmsGun (int g_, int p, int pL)
 	}
 	if (qvne(E(g_)->vr_ag_aim, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
-		ternary_77486 = 7.0f;
+		ternary_77503 = 7.0f;
 	}
 	else
 	{
-		ternary_77486 = 4.0f;
+		ternary_77503 = 4.0f;
 	}
-	F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_ag_aimw, ternary, ternary_77486);
-	QSETF(g_, fld::vr_ag_aimw, 660208, F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_ag_aimw, ternary, ternary_77503);
+	QSETF(g_, fld::vr_ag_aimw, 660222, F(OFS_RETURN));
 	// float a = VR_Smooth(g.vr_ag_aimw);
 	a = qc::VR_Smooth(E(g_)->vr_ag_aimw);
 	// VR_AGP_Body(g);
@@ -2777,13 +2777,13 @@ void VR_AGP_ArmsGun (int g_, int p, int pL)
 	if (E(g_)->enemy)
 	{
 		v0 = qc::VR_AGP_TargetLocal(g_);
-		ternary_77491 = v0;
+		ternary_77508 = v0;
 	}
 	else
 	{
-		ternary_77491 = glm::vec3(200.0f, 0.0f, 10.0f);
+		ternary_77508 = glm::vec3(200.0f, 0.0f, 10.0f);
 	}
-	tl = ternary_77491;
+	tl = ternary_77508;
 	// if(g.vr_ag_aimdir != '0 0 0' && p)
 	if (qvne(E(g_)->vr_ag_aimdir, glm::vec3(0.0f, 0.0f, 0.0f)) && QF(p))
 	{
@@ -2811,13 +2811,13 @@ void VR_AGP_ArmsGun (int g_, int p, int pL)
 		// float ty = tl_y > 0 ? 0.5 : -0.5;
 		if (tl.y > 0.0f)
 		{
-			ternary_77496 = 0.5f;
+			ternary_77513 = 0.5f;
 		}
 		else
 		{
-			ternary_77496 = -0.5f;
+			ternary_77513 = -0.5f;
 		}
-		ty = ternary_77496;
+		ty = ternary_77513;
 		// tl_x = fl * 0.866;
 		tl.x = fl * 0.865999997f;
 		// tl_y = fl * ty;
@@ -2906,13 +2906,13 @@ void VR_AGP_ArmsGun (int g_, int p, int pL)
 	// float k = 1 - (time - (pL ? p.vr_ag_kick_at : g.vr_ag_kick_at)) / 0.2;
 	if (pL)
 	{
-		ternary_77525 = E(p)->vr_ag_kick_at;
+		ternary_77542 = E(p)->vr_ag_kick_at;
 	}
 	else
 	{
-		ternary_77525 = E(g_)->vr_ag_kick_at;
+		ternary_77542 = E(g_)->vr_ag_kick_at;
 	}
-	k = 1.0f - ((G->time - ternary_77525) / 0.200000003f);
+	k = 1.0f - ((G->time - ternary_77542) / 0.200000003f);
 	// vector right = VR_Cross(fwR, upR);
 	right = qc::VR_Cross(fwR, upR);
 	// if(k > 0 && (pL ? p.vr_ag_kick_at : g.vr_ag_kick_at) > 0)
@@ -2921,13 +2921,13 @@ void VR_AGP_ArmsGun (int g_, int p, int pL)
 	{
 		if (pL)
 		{
-			ternary_77529 = E(p)->vr_ag_kick_at;
+			ternary_77546 = E(p)->vr_ag_kick_at;
 		}
 		else
 		{
-			ternary_77529 = E(g_)->vr_ag_kick_at;
+			ternary_77546 = E(g_)->vr_ag_kick_at;
 		}
-		t4 = ternary_77529 > 0.0f;
+		t4 = ternary_77546 > 0.0f;
 	}
 	if (t0 && t4)
 	{
@@ -2936,13 +2936,13 @@ void VR_AGP_ArmsGun (int g_, int p, int pL)
 		t4 = qc::VR_AG_Class(E(p)->weapon) == 3.0f;
 		if (QI(t4))
 		{
-			ternary_77531 = 1.5f;
+			ternary_77548 = 1.5f;
 		}
 		else
 		{
-			ternary_77531 = 1.0f;
+			ternary_77548 = 1.0f;
 		}
-		kk = t0 * ternary_77531;
+		kk = t0 * ternary_77548;
 		// gR = gR - fwR * (3 * kk) + '0 0 1' * kk;
 		gR = (gR - (fwR * (3.0f * kk))) + (glm::vec3(0.0f, 0.0f, 1.0f) * kk);
 		// fwR = VR_AG_Rotate(fwR, right, 12 * kk);
@@ -2965,13 +2965,13 @@ void VR_AGP_ArmsGun (int g_, int p, int pL)
 	{
 		t0 = G->time - E(g_)->vr_agp_rl_at;
 		F(OFS_RETURN) = qc::VR_AG_ReloadTime(g_);
-		ternary_77534 = t0 / qbi::max_(0.100000001f, F(OFS_RETURN));
+		ternary_77551 = t0 / qbi::max_(0.100000001f, F(OFS_RETURN));
 	}
 	else
 	{
-		ternary_77534 = -1.0f;
+		ternary_77551 = -1.0f;
 	}
-	rl = ternary_77534;
+	rl = ternary_77551;
 	// if((rl >= 0) && (rl <= 1) && (!pL))
 	t0 = (rl >= 0.0f) && (rl <= 1.0f);
 	t4 = QCPP_ENOT(pL);
@@ -3012,13 +3012,13 @@ void VR_AGP_ArmsGun (int g_, int p, int pL)
 		if (rl < 0.400000006f)
 		{
 			t0 = qc::VR_Smooth(rl / 0.400000006f);
-			ternary_77546 = t0;
+			ternary_77563 = t0;
 		}
 		else
 		{
-			ternary_77546 = 1.0f - qc::VR_Smooth((rl - 0.400000006f) / 0.449999988f);
+			ternary_77563 = 1.0f - qc::VR_Smooth((rl - 0.400000006f) / 0.449999988f);
 		}
-		u = ternary_77546;
+		u = ternary_77563;
 		// vr_agp_flags = vr_agp_flags | VR_AGP_LEFT;
 		G->vr_agp_flags = (float)((int)G->vr_agp_flags | (int)G->VR_ATT_DAGGER_);
 		// vr_agp_wl = 1;
@@ -3137,7 +3137,7 @@ void VR_AGP_WriteShorts (glm::vec3 v, float per)
 void VR_AGP_Phase (int g_)
 {
 	QCPP_ENTERF(20120, 2);
-	float s, tS, punch, follow, ternary, h, ternary_77489, u, ternary_77491, ternary_77492, t0;
+	float s, tS, punch, follow, ternary, h, ternary_77506, u, ternary_77508, ternary_77509, t0;
 	// VR_AGP_Times(g);
 	qc::VR_AGP_Times(g_);
 	// float s = time - g.vr_ag_act_at;
@@ -3159,13 +3159,13 @@ void VR_AGP_Phase (int g_)
 	// float h = punch ? 0.8 : 0.55;                      // (the blow: VR_AGP_Fists', VR_AGP_Melee's)
 	if (punch != 0.0f)
 	{
-		ternary_77489 = 0.800000012f;
+		ternary_77506 = 0.800000012f;
 	}
 	else
 	{
-		ternary_77489 = 0.550000012f;
+		ternary_77506 = 0.550000012f;
 	}
-	h = ternary_77489;
+	h = ternary_77506;
 	// vr_agp_ww = 0;
 	G->vr_agp_ww = 0.0f;
 	// vr_agp_wf = 0;
@@ -3195,27 +3195,27 @@ void VR_AGP_Phase (int g_)
 			// vr_agp_ww = punch ? 1 - VR_Smooth(u / h) : cos(1.5708 * u / h); // (fastest as it passes the blow)
 			if (punch != 0.0f)
 			{
-				ternary_77491 = 1.0f - qc::VR_Smooth(u / h);
+				ternary_77508 = 1.0f - qc::VR_Smooth(u / h);
 			}
 			else
 			{
-				ternary_77491 = qbi::cos((1.57079995f * u) / h);
+				ternary_77508 = qbi::cos((1.57079995f * u) / h);
 			}
-			G->vr_agp_ww = ternary_77491;
+			G->vr_agp_ww = ternary_77508;
 			// else
-			goto s660733;
+			goto s660747;
 		}
 		// vr_agp_wf = follow * (punch ? VR_Smooth((u - h) / (1 - h)) : sin(1.5708 * (u - h) / (1 - h)));
 		if (punch != 0.0f)
 		{
 			t0 = qc::VR_Smooth((u - h) / (1.0f - h));
-			ternary_77492 = t0;
+			ternary_77509 = t0;
 		}
 		else
 		{
-			ternary_77492 = qbi::sin((1.57079995f * (u - h)) / (1.0f - h));
+			ternary_77509 = qbi::sin((1.57079995f * (u - h)) / (1.0f - h));
 		}
-		G->vr_agp_wf = follow * ternary_77492;
+		G->vr_agp_wf = follow * ternary_77509;
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -3232,7 +3232,7 @@ void VR_AGP_Phase (int g_)
 	t0 = 1.0f - qc::VR_Smooth(t0 / qbi::max_(G->vr_agp_tr, 0.00999999978f));
 	G->vr_agp_wf = follow * t0;
 	// };
-s660733:
+s660747:
 	QCPP_LEAVE(); return;
 }
 
@@ -3240,7 +3240,7 @@ s660733:
 float VR_AGP_TorsoNow (int g_)
 {
 	QCPP_ENTERF(20121, 12);
-	float act, torso, shoulder, left, both, kind, v, a, v2, b, side, ternary, twist, ternary_77508, t0;
+	float act, torso, shoulder, left, both, kind, v, a, v2, b, side, ternary, twist, ternary_77525, t0;
 	glm::vec3 w, f, draw, elbow, v0;
 	// vr_agp_tq = '0 0 0';
 	G->vr_agp_tq = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -3403,13 +3403,13 @@ float VR_AGP_TorsoNow (int g_)
 	// float twist = both ? 0 : 1;
 	if (both != 0.0f)
 	{
-		ternary_77508 = 0.0f;
+		ternary_77525 = 0.0f;
 	}
 	else
 	{
-		ternary_77508 = 1.0f;
+		ternary_77525 = 1.0f;
 	}
-	twist = ternary_77508;
+	twist = ternary_77525;
 	// vr_agp_tq_x = (w_x * vr_agp_ww + f_x * vr_agp_wf) * a * torso * side * twist;
 	G->vr_agp_tq.x = (((((w.x * G->vr_agp_ww) + (f.x * G->vr_agp_wf)) * a) * torso) * side) * twist;
 	// vr_agp_tq_y = (w_y * vr_agp_ww + f_y * vr_agp_wf) * b * torso;
@@ -3578,7 +3578,7 @@ glm::vec3 VR_AGP_TurnPose (int g_, glm::vec3 posL, glm::vec3 handL)
 float VR_AGK_Class (int g_, int p)
 {
 	QCPP_ENTERF(20124, 1);
-	float c, ternary, ternary_77486, ternary_77487, ternary_77491;
+	float c, ternary, ternary_77503, ternary_77504, ternary_77508;
 	int t0;
 	glm::vec3 h;
 	// if(!p)
@@ -3618,20 +3618,20 @@ float VR_AGK_Class (int g_, int p)
 		// return p.weapon == WID_CHAINSAW ? VR_AGK_SAW : (VR_AGP_TwoHanded(p) ? VR_AGK_MELEE2 : VR_AGK_MELEE);
 		if (E(p)->weapon == 14.0f)
 		{
-			ternary_77486 = 4.0f;
-			return QRET(ternary_77486);
+			ternary_77503 = 4.0f;
+			return QRET(ternary_77503);
 		}
 		t0 = QI(qc::VR_AGP_TwoHanded(p) != 0.0f);
 		if (t0)
 		{
-			ternary_77487 = 3.0f;
+			ternary_77504 = 3.0f;
 		}
 		else
 		{
-			ternary_77487 = 2.0f;
+			ternary_77504 = 2.0f;
 		}
-		ternary_77486 = ternary_77487;
-		return QRET(ternary_77486);
+		ternary_77503 = ternary_77504;
+		return QRET(ternary_77503);
 	}
 	// vector h = weapondrawnpose(world, VR_AM_PoseKind(g.vr_ag_kind) * 1000 + VR_AGH_Code(p), 24);
 	t0 = QI(qc::VR_AM_PoseKind(E(g_)->vr_ag_kind) * 1000.0f);
@@ -3640,11 +3640,11 @@ float VR_AGK_Class (int g_, int p)
 	// return h_z ? h_z : VR_AGK_GUN;
 	if (h.z != 0.0f)
 	{
-		ternary_77491 = h.z;
-		return QRET(ternary_77491);
+		ternary_77508 = h.z;
+		return QRET(ternary_77508);
 	}
-	ternary_77491 = 1.0f;
-	return QRET(ternary_77491);
+	ternary_77508 = 1.0f;
+	return QRET(ternary_77508);
 }
 
 // vr_armedgrunt_pose.qc:1650
@@ -3831,7 +3831,7 @@ void VR_AGK_AddBlend (float code, float mirror)
 void VR_AGK_Keys (int g_, int p)
 {
 	QCPP_ENTERF(20130, 17);
-	float cls_, base, wc, sc, ternary, ternary_77492, wp, wa, wrun, mp, mr, mc, act, k, pose, mir, ternary_77503, ternary_77504, ternary_77505, ternary_77506, sb, wka, ternary_77512, wkb, ternary_77514, ph, ternary_77516, ms, t0, t2;
+	float cls_, base, wc, sc, ternary, ternary_77509, wp, wa, wrun, mp, mr, mc, act, k, pose, mir, ternary_77520, ternary_77521, ternary_77522, ternary_77523, sb, wka, ternary_77529, wkb, ternary_77531, ph, ternary_77533, ms, t0, t2;
 	glm::vec3 st, rp0;
 	// vr_agk_rp = '0 0 0';
 	G->vr_agk_rp = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -3890,15 +3890,15 @@ void VR_AGK_Keys (int g_, int p)
 		{
 			if (sc < (G->vr_agp_tw + G->vr_agp_ts))
 			{
-				ternary_77492 = 1.0f;
+				ternary_77509 = 1.0f;
 				// 1 - VR_Smooth((sc - vr_agp_tw - vr_agp_ts) / max(vr_agp_tr, 0.01));
 			}
 			else
 			{
 				t0 = (sc - G->vr_agp_tw) - G->vr_agp_ts;
-				ternary_77492 = 1.0f - qc::VR_Smooth(t0 / qbi::max_(G->vr_agp_tr, 0.00999999978f));
+				ternary_77509 = 1.0f - qc::VR_Smooth(t0 / qbi::max_(G->vr_agp_tr, 0.00999999978f));
 			}
-			ternary = ternary_77492;
+			ternary = ternary_77509;
 		}
 		wc = ternary;
 	}
@@ -4029,29 +4029,29 @@ void VR_AGK_Keys (int g_, int p)
 			// pose = k == 0 ? VR_AGK_JAB : k == 1 ? VR_AGK_CROSS : k == 4 ? VR_AGK_UPPERCUT : VR_AGK_HOOK;
 			if (k == 0.0f)
 			{
-				ternary_77503 = 10.0f;
+				ternary_77520 = 10.0f;
 			}
 			else
 			{
 				if (k == 1.0f)
 				{
-					ternary_77504 = 11.0f;
+					ternary_77521 = 11.0f;
 				}
 				else
 				{
 					if (k == 4.0f)
 					{
-						ternary_77505 = 13.0f;
+						ternary_77522 = 13.0f;
 					}
 					else
 					{
-						ternary_77505 = 12.0f;
+						ternary_77522 = 12.0f;
 					}
-					ternary_77504 = ternary_77505;
+					ternary_77521 = ternary_77522;
 				}
-				ternary_77503 = ternary_77504;
+				ternary_77520 = ternary_77521;
 			}
-			pose = ternary_77503;
+			pose = ternary_77520;
 			// mir = k == 2; // (a left hook: the right's mirrored)
 			mir = k == 2.0f;
 			// else if(act == VR_AGP_SWING)
@@ -4061,13 +4061,13 @@ void VR_AGK_Keys (int g_, int p)
 			// pose = cls == VR_AGK_POLE ? VR_AGK_THRUST : VR_AGK_OVERHEAD + min(3, k); // (a pole weapon: its one thrust)
 			if (cls_ == 22.0f)
 			{
-				ternary_77506 = 14.0f;
+				ternary_77523 = 14.0f;
 			}
 			else
 			{
-				ternary_77506 = 14.0f + qbi::min_(3.0f, k);
+				ternary_77523 = 14.0f + qbi::min_(3.0f, k);
 			}
-			pose = ternary_77506;
+			pose = ternary_77523;
 			// if(g.vr_ag_prop2 && g.vr_ag_act_hand == 2)
 			t0 = QF(E(g_)->vr_ag_prop2);
 			if (QI(t0))
@@ -4135,23 +4135,23 @@ void VR_AGK_Keys (int g_, int p)
 		// float wka = vr_agk_ba >= 0 ? 1 - vr_agk_bf : 0;
 		if (G->vr_agk_ba >= 0.0f)
 		{
-			ternary_77512 = 1.0f - G->vr_agk_bf;
+			ternary_77529 = 1.0f - G->vr_agk_bf;
 		}
 		else
 		{
-			ternary_77512 = 0.0f;
+			ternary_77529 = 0.0f;
 		}
-		wka = ternary_77512;
+		wka = ternary_77529;
 		// float wkb = vr_agk_bb >= 0 ? vr_agk_bf : 0;
 		if (G->vr_agk_bb >= 0.0f)
 		{
-			ternary_77514 = G->vr_agk_bf;
+			ternary_77531 = G->vr_agk_bf;
 		}
 		else
 		{
-			ternary_77514 = 0.0f;
+			ternary_77531 = 0.0f;
 		}
-		wkb = ternary_77514;
+		wkb = ternary_77531;
 		// if(vr_agk_gun && wka + wkb >= 0.5)
 		t0 = G->vr_agk_gun != 0.0f;
 		if (QI(t0))
@@ -4163,13 +4163,13 @@ void VR_AGK_Keys (int g_, int p)
 			// float ph = wkb > wka ? vr_agk_bb : vr_agk_ba;
 			if (wkb > wka)
 			{
-				ternary_77516 = G->vr_agk_bb;
+				ternary_77533 = G->vr_agk_bb;
 			}
 			else
 			{
-				ternary_77516 = G->vr_agk_ba;
+				ternary_77533 = G->vr_agk_ba;
 			}
-			ph = ternary_77516;
+			ph = ternary_77533;
 			// float ms = VR_AGK_Mode(sb + ph);
 			ms = qc::VR_AGK_Mode(sb + ph);
 			// if(ms)
@@ -4225,9 +4225,9 @@ void VR_AGK_TellTimes (int g_)
 	v0.x = G->vr_agp_tw;
 	v0.y = G->vr_agp_ts;
 	v0.z = G->vr_agp_th;
-	QSETV3(g_, fld::vr_rs_times, 661632, v0);
+	QSETV3(g_, fld::vr_rs_times, 661646, v0);
 	// g.vr_rs_trec = vr_agp_tr;
-	QSETF(g_, fld::vr_rs_trec, 661634, G->vr_agp_tr);
+	QSETF(g_, fld::vr_rs_trec, 661648, G->vr_agp_tr);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -4236,9 +4236,9 @@ void VR_AGK_TellTimes (int g_)
 void VR_AGK_Hold (int g_, int p)
 {
 	QCPP_ENTERF(20134, 4);
-	float pose, cls_, was, gun, aimed, ternary, ternary_77497, ternary_77498, ternary_77499, ternary_77500, ternary_77501, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, play;
-	int ternary_77490, t0;
-	glm::vec3 ternary_77491, ternary_77494, tl, v0;
+	float pose, cls_, was, gun, aimed, ternary, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, ternary_77522, ternary_77523, ternary_77524, ternary_77525, ternary_77526, ternary_77527, ternary_77528, ternary_77529, ternary_77530, ternary_77531, ternary_77532, ternary_77533, play;
+	int ternary_77507, t0;
+	glm::vec3 ternary_77508, ternary_77511, tl, v0;
 	// float pose = vr_agk_hpose;
 	pose = G->vr_agk_hpose;
 	// float cls = VR_AGK_Class(g, p);
@@ -4246,7 +4246,7 @@ void VR_AGK_Hold (int g_, int p)
 	// float was = g.vr_agk_held;
 	was = E(g_)->vr_agk_held;
 	// g.vr_agk_held = 1;
-	QSETF(g_, fld::vr_agk_held, 661643, 1.0f);
+	QSETF(g_, fld::vr_agk_held, 661657, 1.0f);
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// makevectors([0, g.angles_y, 0]);
@@ -4257,7 +4257,7 @@ void VR_AGK_Hold (int g_, int p)
 		// vr_agk_tgt = spawn();
 		G->vr_agk_tgt = QBUILTINI(qb::spawn);
 		// vr_agk_tgt.classname = "vr_agk_target";
-		QSETI(G->vr_agk_tgt, fld::classname, 661653, QSTR(71765, "vr_agk_target"));
+		QSETI(G->vr_agk_tgt, fld::classname, 661667, QSTR(71772, "vr_agk_target"));
 	}
 	// float gun = VR_AGK_IsGun(cls);
 	gun = qc::VR_AGK_IsGun(cls_);
@@ -4284,23 +4284,23 @@ void VR_AGK_Hold (int g_, int p)
 	// g.enemy = aimed ? vr_agk_tgt : world;
 	if (aimed != 0.0f)
 	{
-		ternary_77490 = G->vr_agk_tgt;
+		ternary_77507 = G->vr_agk_tgt;
 	}
 	else
 	{
-		ternary_77490 = G->world;
+		ternary_77507 = G->world;
 	}
-	QSETI(g_, fld::enemy, 661686, ternary_77490);
+	QSETI(g_, fld::enemy, 661700, ternary_77507);
 	// g.vr_ag_aim = (aimed && gun) ? v_forward : '0 0 0';
 	if (aimed && gun)
 	{
-		ternary_77491 = G->v_forward;
+		ternary_77508 = G->v_forward;
 	}
 	else
 	{
-		ternary_77491 = glm::vec3(0.0f, 0.0f, 0.0f);
+		ternary_77508 = glm::vec3(0.0f, 0.0f, 0.0f);
 	}
-	QSETV3(g_, fld::vr_ag_aim, 661694, ternary_77491);
+	QSETV3(g_, fld::vr_ag_aim, 661708, ternary_77508);
 	// if(aimed && gun && g.vr_rs_aimon)
 	if ((aimed && gun) && E(g_)->vr_rs_aimon)
 	{
@@ -4308,94 +4308,94 @@ void VR_AGK_Hold (int g_, int p)
 		v0 = E(g_)->vr_rs_aim;
 		if (p)
 		{
-			ternary_77494 = E(p)->origin;
+			ternary_77511 = E(p)->origin;
 		}
 		else
 		{
-			ternary_77494 = E(g_)->origin;
+			ternary_77511 = E(g_)->origin;
 		}
-		QSETV(OFS_RETURN, qbi::normalize(v0 - ternary_77494));
-		QSETV3(g_, fld::vr_ag_aim, 661708, QV(OFS_RETURN));
+		QSETV(OFS_RETURN, qbi::normalize(v0 - ternary_77511));
+		QSETV3(g_, fld::vr_ag_aim, 661722, QV(OFS_RETURN));
 	}
 	// g.vr_ag_aimw = aimed ? 1 : 0;
 	if (aimed != 0.0f)
 	{
-		ternary_77497 = 1.0f;
+		ternary_77514 = 1.0f;
 	}
 	else
 	{
-		ternary_77497 = 0.0f;
+		ternary_77514 = 0.0f;
 	}
-	QSETF(g_, fld::vr_ag_aimw, 661715, ternary_77497);
+	QSETF(g_, fld::vr_ag_aimw, 661729, ternary_77514);
 	// g.vr_agp_rdy = aimed ? 1 : 0;
 	if (aimed != 0.0f)
 	{
-		ternary_77498 = 1.0f;
+		ternary_77515 = 1.0f;
 	}
 	else
 	{
-		ternary_77498 = 0.0f;
+		ternary_77515 = 0.0f;
 	}
-	QSETF(g_, fld::vr_agp_rdy, 661722, ternary_77498);
+	QSETF(g_, fld::vr_agp_rdy, 661736, ternary_77515);
 	// g.vr_ag_readyw = cls == VR_AGK_FISTS ? (aimed ? 0.75 : 0) : 0.7;
 	if (cls_ == 0.0f)
 	{
 		if (aimed != 0.0f)
 		{
-			ternary_77499 = 0.75f;
+			ternary_77516 = 0.75f;
 		}
 		else
 		{
-			ternary_77499 = 0.0f;
+			ternary_77516 = 0.0f;
 		}
-		ternary_77500 = ternary_77499;
+		ternary_77517 = ternary_77516;
 	}
 	else
 	{
-		ternary_77500 = 0.699999988f;
+		ternary_77517 = 0.699999988f;
 	}
-	QSETF(g_, fld::vr_ag_readyw, 661734, ternary_77500);
+	QSETF(g_, fld::vr_ag_readyw, 661748, ternary_77517);
 	// g.vr_agp_runw = pose == 2 ? 1 : 0;
 	if (pose == 2.0f)
 	{
-		ternary_77501 = 1.0f;
+		ternary_77518 = 1.0f;
 	}
 	else
 	{
-		ternary_77501 = 0.0f;
+		ternary_77518 = 0.0f;
 	}
-	QSETF(g_, fld::vr_agp_runw, 661741, ternary_77501);
+	QSETF(g_, fld::vr_agp_runw, 661755, ternary_77518);
 	// if(pose == 2)
 	if (pose == 2.0f)
 	{
 		// g.frame = vr_am_f_run + 2;
-		QSETF(g_, fld::frame, 661746, G->vr_am_f_run + 2.0f);
+		QSETF(g_, fld::frame, 661760, G->vr_am_f_run + 2.0f);
 	}
 	// if(pose == 3 && p)
 	if ((pose == 3.0f) && QF(p))
 	{
 		// g.frame = vr_am_f_take + max(1, vr_am_n_take) - 1;
 		F(OFS_RETURN) = qbi::max_(1.0f, G->vr_am_n_take);
-		QSETF(g_, fld::frame, 661756, (G->vr_am_f_take + F(OFS_RETURN)) - 1.0f);
+		QSETF(g_, fld::frame, 661770, (G->vr_am_f_take + F(OFS_RETURN)) - 1.0f);
 		// g.vr_ag_took_at = time - 5;
-		QSETF(g_, fld::vr_ag_took_at, 661759, G->time - 5.0f);
+		QSETF(g_, fld::vr_ag_took_at, 661773, G->time - 5.0f);
 		// g.vr_ag_took_grab = time - 0.001;
-		QSETF(g_, fld::vr_ag_took_grab, 661762, G->time - 0.00100000005f);
+		QSETF(g_, fld::vr_ag_took_grab, 661776, G->time - 0.00100000005f);
 		// g.vr_ag_took_done = 1; // (its weapon in its hand already: no take run, VR_AG_PlaceProp)
-		QSETF(g_, fld::vr_ag_took_done, 661764, 1.0f);
+		QSETF(g_, fld::vr_ag_took_done, 661778, 1.0f);
 		// g.vr_ag_took_org = g.origin + v_forward * 18 + v_right * 4 + '0 0 -22';
 		v0 = E(g_)->origin + (G->v_forward * 18.0f);
-		QSETV3(g_, fld::vr_ag_took_org, 661772, (v0 + (G->v_right * 4.0f)) + glm::vec3(0.0f, 0.0f, -22.0f));
+		QSETV3(g_, fld::vr_ag_took_org, 661786, (v0 + (G->v_right * 4.0f)) + glm::vec3(0.0f, 0.0f, -22.0f));
 		// g.vr_ag_took_fw = v_forward;
-		QSETV3(g_, fld::vr_ag_took_fw, 661774, G->v_forward);
+		QSETV3(g_, fld::vr_ag_took_fw, 661788, G->v_forward);
 		// g.vr_ag_took_up = '0 0 1';
-		QSETV3(g_, fld::vr_ag_took_up, 661776, glm::vec3(0.0f, 0.0f, 1.0f));
+		QSETV3(g_, fld::vr_ag_took_up, 661790, glm::vec3(0.0f, 0.0f, 1.0f));
 		// else
 		// g.vr_ag_took_at = 0;
 	}
 	else
 	{
-		QSETF(g_, fld::vr_ag_took_at, 661779, 0.0f);
+		QSETF(g_, fld::vr_ag_took_at, 661793, 0.0f);
 		// vector tl = weapondrawnpose(g, -1, 19);
 	}
 	tl = QBUILTINV(qb::weapondrawnpose, g_, -1.0f, 19.0f);
@@ -4403,15 +4403,15 @@ void VR_AGK_Hold (int g_, int p)
 	if (pose == 4.0f)
 	{
 		// g.vr_ag_act = VR_AGP_CAST;
-		QSETF(g_, fld::vr_ag_act, 661788, G->AID_LAVA_NAILS_);
+		QSETF(g_, fld::vr_ag_act, 661802, G->AID_LAVA_NAILS_);
 		// g.vr_ag_act_at = time - VR_AGP_CAST_RAISE - 0.01;
-		QSETF(g_, fld::vr_ag_act_at, 661792, (G->time - G->VR_BLADE_FROM_CLUB_) - 0.00999999978f);
+		QSETF(g_, fld::vr_ag_act_at, 661806, (G->time - G->VR_BLADE_FROM_CLUB_) - 0.00999999978f);
 		// g.vr_ag_act_hit = 2;
-		QSETF(g_, fld::vr_ag_act_hit, 661794, 2.0f);
+		QSETF(g_, fld::vr_ag_act_hit, 661808, 2.0f);
 		// g.vr_ag_act_tick = time;
-		QSETF(g_, fld::vr_ag_act_tick, 661796, G->time);
+		QSETF(g_, fld::vr_ag_act_tick, 661810, G->time);
 		// g.vr_ag_act_speed = 1;
-		QSETF(g_, fld::vr_ag_act_speed, 661798, 1.0f);
+		QSETF(g_, fld::vr_ag_act_speed, 661812, 1.0f);
 		// VR_AGP_Times(g);
 		qc::VR_AGP_Times(g_);
 		// VR_AGK_TellTimes(g);
@@ -4420,150 +4420,150 @@ void VR_AGK_Hold (int g_, int p)
 		if (tl.z != 0.0f)
 		{
 			// g.vr_ag_act_at = time - tl_y;
-			QSETF(g_, fld::vr_ag_act_at, 661807, G->time - tl.y);
+			QSETF(g_, fld::vr_ag_act_at, 661821, G->time - tl.y);
 		}
 		// else if(g.vr_ag_act == VR_AGP_CAST)
 	}
 	else if (E(g_)->vr_ag_act == G->AID_LAVA_NAILS_)
 	{
 		// g.vr_ag_act = 0;
-		QSETF(g_, fld::vr_ag_act, 661813, 0.0f);
+		QSETF(g_, fld::vr_ag_act, 661827, 0.0f);
 	}
 	// if(pose < 10)
 	if (pose < 10.0f)
 	{
 		// g.vr_agk_play = vr_agk_hplay;
-		QSETF(g_, fld::vr_agk_play, 661817, G->vr_agk_hplay);
+		QSETF(g_, fld::vr_agk_play, 661831, G->vr_agk_hplay);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// g.vr_ag_act = pose == 20 ? VR_AGP_SHOVE : pose == VR_AGK_BAYONET ? VR_AGP_THRUST : pose <= 13 ? VR_AGP_PUNCH :
 	if (pose == 20.0f)
 	{
-		ternary_77505 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		ternary_77522 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	else
 	{
 		if (pose == 21.0f)
 		{
-			ternary_77506 = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+			ternary_77523 = G->QVR_HS_RIGHT_HIP_HOLSTER_;
 		}
 		else
 		{
 			if (pose <= 13.0f)
 			{
-				ternary_77507 = G->TRUE_;
+				ternary_77524 = G->TRUE_;
 				// pose == 18 ? VR_AGP_SAW : VR_AGP_SWING;
 			}
 			else
 			{
 				if (pose == 18.0f)
 				{
-					ternary_77508 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+					ternary_77525 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 				}
 				else
 				{
-					ternary_77508 = G->VR_ATT_DAGGER_;
+					ternary_77525 = G->VR_ATT_DAGGER_;
 				}
-				ternary_77507 = ternary_77508;
+				ternary_77524 = ternary_77525;
 			}
-			ternary_77506 = ternary_77507;
+			ternary_77523 = ternary_77524;
 		}
-		ternary_77505 = ternary_77506;
+		ternary_77522 = ternary_77523;
 	}
-	QSETF(g_, fld::vr_ag_act, 661840, ternary_77505);
+	QSETF(g_, fld::vr_ag_act, 661854, ternary_77522);
 	// g.vr_ag_act_kind = pose == 10 ? 0 : pose == 11 ? 1 : pose == 12 ? 3 : pose == 13 ? 4 : pose == 18 ? 0 : pose == 19 ? 2 :
 	if (pose == 10.0f)
 	{
-		ternary_77509 = 0.0f;
+		ternary_77526 = 0.0f;
 	}
 	else
 	{
 		if (pose == 11.0f)
 		{
-			ternary_77510 = 1.0f;
+			ternary_77527 = 1.0f;
 		}
 		else
 		{
 			if (pose == 12.0f)
 			{
-				ternary_77511 = 3.0f;
+				ternary_77528 = 3.0f;
 			}
 			else
 			{
 				if (pose == 13.0f)
 				{
-					ternary_77512 = 4.0f;
+					ternary_77529 = 4.0f;
 				}
 				else
 				{
 					if (pose == 18.0f)
 					{
-						ternary_77513 = 0.0f;
+						ternary_77530 = 0.0f;
 					}
 					else
 					{
 						if (pose == 19.0f)
 						{
-							ternary_77514 = 2.0f;
+							ternary_77531 = 2.0f;
 							// pose >= 20 ? 0 : pose - 14;
 						}
 						else
 						{
 							if (pose >= 20.0f)
 							{
-								ternary_77515 = 0.0f;
+								ternary_77532 = 0.0f;
 							}
 							else
 							{
-								ternary_77515 = pose - 14.0f;
+								ternary_77532 = pose - 14.0f;
 							}
-							ternary_77514 = ternary_77515;
+							ternary_77531 = ternary_77532;
 						}
-						ternary_77513 = ternary_77514;
+						ternary_77530 = ternary_77531;
 					}
-					ternary_77512 = ternary_77513;
+					ternary_77529 = ternary_77530;
 				}
-				ternary_77511 = ternary_77512;
+				ternary_77528 = ternary_77529;
 			}
-			ternary_77510 = ternary_77511;
+			ternary_77527 = ternary_77528;
 		}
-		ternary_77509 = ternary_77510;
+		ternary_77526 = ternary_77527;
 	}
-	QSETF(g_, fld::vr_ag_act_kind, 661877, ternary_77509);
+	QSETF(g_, fld::vr_ag_act_kind, 661891, ternary_77526);
 	// g.vr_ag_act_hand = pose == 19 ? 2 : 0;
 	if (pose == 19.0f)
 	{
-		ternary_77516 = 2.0f;
+		ternary_77533 = 2.0f;
 	}
 	else
 	{
-		ternary_77516 = 0.0f;
+		ternary_77533 = 0.0f;
 	}
-	QSETF(g_, fld::vr_ag_act_hand, 661884, ternary_77516);
+	QSETF(g_, fld::vr_ag_act_hand, 661898, ternary_77533);
 	// g.vr_ag_act_var = 0.5;
-	QSETF(g_, fld::vr_ag_act_var, 661886, 0.5f);
+	QSETF(g_, fld::vr_ag_act_var, 661900, 0.5f);
 	// g.vr_ag_act_hit = 2; // (no blow dealt, no cut)
-	QSETF(g_, fld::vr_ag_act_hit, 661888, 2.0f);
+	QSETF(g_, fld::vr_ag_act_hit, 661902, 2.0f);
 	// g.vr_ag_act_hitl = 1;
-	QSETF(g_, fld::vr_ag_act_hitl, 661890, 1.0f);
+	QSETF(g_, fld::vr_ag_act_hitl, 661904, 1.0f);
 	// g.vr_ag_act_tick = time;
-	QSETF(g_, fld::vr_ag_act_tick, 661892, G->time);
+	QSETF(g_, fld::vr_ag_act_tick, 661906, G->time);
 	// if(tl_z)
 	if (tl.z != 0.0f)
 	{
 		// g.vr_ag_act_speed = 1;
-		QSETF(g_, fld::vr_ag_act_speed, 661896, 1.0f);
+		QSETF(g_, fld::vr_ag_act_speed, 661910, 1.0f);
 		// VR_AGP_Times(g);
 		qc::VR_AGP_Times(g_);
 		// VR_AGK_TellTimes(g);
 		qc::VR_AGK_TellTimes(g_);
 		// g.vr_ag_act_at = time - tl_y;
-		QSETF(g_, fld::vr_ag_act_at, 661903, G->time - tl.y);
+		QSETF(g_, fld::vr_ag_act_at, 661917, G->time - tl.y);
 		// g.vr_agk_play = vr_agk_hplay;
-		QSETF(g_, fld::vr_agk_play, 661905, G->vr_agk_hplay);
+		QSETF(g_, fld::vr_agk_play, 661919, G->vr_agk_hplay);
 		// g.vr_agk_play_end = 0;
-		QSETF(g_, fld::vr_agk_play_end, 661907, 0.0f);
+		QSETF(g_, fld::vr_agk_play_end, 661921, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -4583,7 +4583,7 @@ void VR_AGK_Hold (int g_, int p)
 	if (play || QF(t0))
 	{
 		// g.vr_ag_act_speed = tl_x;
-		QSETF(g_, fld::vr_ag_act_speed, 661921, tl.x);
+		QSETF(g_, fld::vr_ag_act_speed, 661935, tl.x);
 	}
 	// VR_AGP_Times(g);
 	qc::VR_AGP_Times(g_);
@@ -4591,19 +4591,19 @@ void VR_AGK_Hold (int g_, int p)
 	if (play != 0.0f)
 	{
 		// g.vr_ag_act_at = time; // (Play: the strike from its start, in place)
-		QSETF(g_, fld::vr_ag_act_at, 661927, G->time);
+		QSETF(g_, fld::vr_ag_act_at, 661941, G->time);
 		// g.vr_agk_play_end = time + VR_AGP_Length(g) + 0.4;
 		F(OFS_RETURN) = qc::VR_AGP_Length(g_);
-		QSETF(g_, fld::vr_agk_play_end, 661933, (G->time + F(OFS_RETURN)) + 0.400000006f);
+		QSETF(g_, fld::vr_agk_play_end, 661947, (G->time + F(OFS_RETURN)) + 0.400000006f);
 		// dprint(sprintf("agk: the studio plays its strike (pose %g) at %.2fx: %.3f s\n", pose, VR_AGP_Speed(g),
 		F(OFS_RETURN) = qc::VR_AGP_Speed(g_);
 		// VR_AGP_Length(g)));
 		t0 = QI(F(OFS_RETURN));
 		F(OFS_RETURN) = qc::VR_AGP_Length(g_);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71769, "agk: the studio plays its strike (pose %g) at %.2fx: %.3f s\n"), pose, t0, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71776, "agk: the studio plays its strike (pose %g) at %.2fx: %.3f s\n"), pose, t0, F(OFS_RETURN)));
 	}
 	// g.vr_agk_play = vr_agk_hplay;
-	QSETF(g_, fld::vr_agk_play, 661947, G->vr_agk_hplay);
+	QSETF(g_, fld::vr_agk_play, 661961, G->vr_agk_hplay);
 	// if(time >= g.vr_agk_play_end)
 	if (G->time >= E(g_)->vr_agk_play_end)
 	{
@@ -4612,7 +4612,7 @@ void VR_AGK_Hold (int g_, int p)
 		t0 = QI(QF(t0) + (cls_ * 1000.0f));
 		// vr_agk_hphase);
 		F(OFS_RETURN) = qc::VR_AGK_KeyTime((QF(t0) + (pose * 10.0f)) + G->vr_agk_hphase);
-		QSETF(g_, fld::vr_ag_act_at, 661962, G->time - F(OFS_RETURN));
+		QSETF(g_, fld::vr_ag_act_at, 661976, G->time - F(OFS_RETURN));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -4623,17 +4623,17 @@ void VR_AGK_Release (int g_)
 {
 	QCPP_ENTERF(20135, 2);
 	// dprint("agk: the studio's hold let go (its Swing stopped, its pose dropped)\n");
-	QBUILTIN(qb::dprint, QSTR(71770, "agk: the studio's hold let go (its Swing stopped, its pose d..."));
+	QBUILTIN(qb::dprint, QSTR(71777, "agk: the studio's hold let go (its Swing stopped, its pose d..."));
 	// g.vr_agk_held = 0;
-	QSETF(g_, fld::vr_agk_held, 661967, 0.0f);
+	QSETF(g_, fld::vr_agk_held, 661981, 0.0f);
 	// g.vr_ag_took_at = 0;
-	QSETF(g_, fld::vr_ag_took_at, 661969, 0.0f);
+	QSETF(g_, fld::vr_ag_took_at, 661983, 0.0f);
 	// g.vr_ag_act = 0;
-	QSETF(g_, fld::vr_ag_act, 661971, 0.0f);
+	QSETF(g_, fld::vr_ag_act, 661985, 0.0f);
 	// g.vr_ag_aim = '0 0 0';
-	QSETV3(g_, fld::vr_ag_aim, 661973, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(g_, fld::vr_ag_aim, 661987, glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.enemy = world;
-	QSETI(g_, fld::enemy, 661975, G->world);
+	QSETI(g_, fld::enemy, 661989, G->world);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -4643,7 +4643,7 @@ void VR_AGK_TargetPain (int, float)
 {
 	QCPP_ENTERF(20136, 3);
 	// void(entity attacker, float damage) VR_AGK_TargetPain = { self.health = 100000; };
-	QSETF(G->self, fld::health, 661978, 100000.0f);
+	QSETF(G->self, fld::health, 661992, 100000.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -4652,7 +4652,7 @@ void VR_AGK_TargetDie ()
 {
 	QCPP_ENTERF(20137, 3);
 	// void() VR_AGK_TargetDie = { self.health = 100000; }; // (th_die is a void(): no arguments)
-	QSETF(G->self, fld::health, 661981, 100000.0f);
+	QSETF(G->self, fld::health, 661995, 100000.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -4666,26 +4666,26 @@ int VR_AGK_LiveTarget ()
 		// vr_agk_ltgt = spawn();
 		G->vr_agk_ltgt = QBUILTINI(qb::spawn);
 		// vr_agk_ltgt.classname = "vr_agk_live_target";
-		QSETI(G->vr_agk_ltgt, fld::classname, 661987, QSTR(71771, "vr_agk_live_target"));
+		QSETI(G->vr_agk_ltgt, fld::classname, 662001, QSTR(71778, "vr_agk_live_target"));
 		// vr_agk_ltgt.netname = "the Pose Studio's target";
-		QSETI(G->vr_agk_ltgt, fld::netname, 661989, QSTR(71772, "the Pose Studio's target"));
+		QSETI(G->vr_agk_ltgt, fld::netname, 662003, QSTR(71779, "the Pose Studio's target"));
 		// vr_agk_ltgt.solid = SOLID_BBOX; // (its AI shoots only with a clear shot at it: CheckAttack)
-		QSETF(G->vr_agk_ltgt, fld::solid, 661991, G->VR_ATT_DAGGER_);
+		QSETF(G->vr_agk_ltgt, fld::solid, 662005, G->VR_ATT_DAGGER_);
 		// vr_agk_ltgt.movetype = MOVETYPE_NONE;
-		QSETF(G->vr_agk_ltgt, fld::movetype, 661993, 0.0f);
+		QSETF(G->vr_agk_ltgt, fld::movetype, 662007, 0.0f);
 		// vr_agk_ltgt.takedamage = DAMAGE_AIM;
-		QSETF(G->vr_agk_ltgt, fld::takedamage, 661995, G->VR_ATT_DAGGER_);
+		QSETF(G->vr_agk_ltgt, fld::takedamage, 662009, G->VR_ATT_DAGGER_);
 		// vr_agk_ltgt.th_pain = VR_AGK_TargetPain;
-		QSETI(G->vr_agk_ltgt, fld::th_pain, 661997, G->VR_AGK_TargetPain);
+		QSETI(G->vr_agk_ltgt, fld::th_pain, 662011, G->VR_AGK_TargetPain);
 		// vr_agk_ltgt.th_die = VR_AGK_TargetDie;
-		QSETI(G->vr_agk_ltgt, fld::th_die, 661999, G->VR_AGK_TargetDie);
+		QSETI(G->vr_agk_ltgt, fld::th_die, 662013, G->VR_AGK_TargetDie);
 		// vr_agk_ltgt.view_ofs = '0 0 22';
-		QSETV3(G->vr_agk_ltgt, fld::view_ofs, 662001, glm::vec3(0.0f, 0.0f, 22.0f));
+		QSETV3(G->vr_agk_ltgt, fld::view_ofs, 662015, glm::vec3(0.0f, 0.0f, 22.0f));
 		// setsize(vr_agk_ltgt, '-8 -8 -24', '8 8 24');
 		QBUILTIN(qb::setsize, G->vr_agk_ltgt, glm::vec3(-8.0f, -8.0f, -24.0f), glm::vec3(8.0f, 8.0f, 24.0f));
 	}
 	// vr_agk_ltgt.health = 100000;
-	QSETF(G->vr_agk_ltgt, fld::health, 662007, 100000.0f);
+	QSETF(G->vr_agk_ltgt, fld::health, 662021, 100000.0f);
 	// return vr_agk_ltgt;
 	return QRET(G->vr_agk_ltgt);
 }
@@ -4696,38 +4696,38 @@ void VR_AGK_LiveEnd (int g_)
 	QCPP_ENTERF(20139, 11);
 	int pl, t0;
 	// g.vr_agk_live = 0;
-	QSETF(g_, fld::vr_agk_live, 662010, 0.0f);
+	QSETF(g_, fld::vr_agk_live, 662024, 0.0f);
 	// g.enemy = world;
-	QSETI(g_, fld::enemy, 662012, G->world);
+	QSETI(g_, fld::enemy, 662026, G->world);
 	// g.vr_ag_act = 0;
-	QSETF(g_, fld::vr_ag_act, 662014, 0.0f);
+	QSETF(g_, fld::vr_ag_act, 662028, 0.0f);
 	// g.velocity = '0 0 0';
-	QSETV3(g_, fld::velocity, 662016, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(g_, fld::velocity, 662030, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(g, g.vr_agk_home);
 	QBUILTIN(qb::setorigin, g_, E(g_)->vr_agk_home);
 	// g.angles_y = g.vr_agk_home_yaw;
-	QSETF(g_, fld::angles_y, 662022, E(g_)->vr_agk_home_yaw);
+	QSETF(g_, fld::angles_y, 662036, E(g_)->vr_agk_home_yaw);
 	// if(g.vr_agk_live_hp > 0)
 	if (E(g_)->vr_agk_live_hp > 0.0f)
 	{
 		// g.health = g.vr_agk_live_hp;
-		QSETF(g_, fld::health, 662028, E(g_)->vr_agk_live_hp);
+		QSETF(g_, fld::health, 662042, E(g_)->vr_agk_live_hp);
 	}
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(pl && (vr_agk_live_cheats & 1))
 	if (QF(pl) && (float)((int)G->vr_agk_live_cheats & (int)1.0f))
 	{
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE);
 		t0 = QI(E(pl)->flags - (float)((int)E(pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
-		QSETF(pl, fld::flags, 662042, QF(t0));
+		QSETF(pl, fld::flags, 662056, QF(t0));
 	}
 	// if(pl && (vr_agk_live_cheats & 2))
 	if (QF(pl) && (float)((int)G->vr_agk_live_cheats & (int)2.0f))
 	{
 		// pl.flags = pl.flags - (pl.flags & FL_NOTARGET);
 		t0 = QI(E(pl)->flags - (float)((int)E(pl)->flags & (int)G->VR_HANDGUARD_MAIN_));
-		QSETF(pl, fld::flags, 662051, QF(t0));
+		QSETF(pl, fld::flags, 662065, QF(t0));
 	}
 	// vr_agk_live_cheats = 0;
 	G->vr_agk_live_cheats = 0.0f;
@@ -4745,9 +4745,9 @@ void VR_AGK_LiveEnd (int g_)
 void VR_AGK_Live (int g_, int p, float loop)
 {
 	QCPP_ENTERF(20140, 3);
-	float t1 = F(77512); // (read before written on a path: the VM's slot)
-	float t2 = F(87032); // (read before written on a path: the VM's slot)
-	float len, ternary, ternary_77490, ternary_77491, ternary_77492, s, u, ternary_77495, ternary_77496, ternary_77497, a, ternary_77508, ternary_77509, ternary_77510, t0;
+	float t1 = F(77529); // (read before written on a path: the VM's slot)
+	float t2 = F(87049); // (read before written on a path: the VM's slot)
+	float len, ternary, ternary_77507, ternary_77508, ternary_77509, s, u, ternary_77512, ternary_77513, ternary_77514, a, ternary_77525, ternary_77526, ternary_77527, t0;
 	int tg, oldself, pl;
 	glm::vec3 home, far_, at, v0;
 	// if(g.vr_agk_live_t == time)
@@ -4757,7 +4757,7 @@ void VR_AGK_Live (int g_, int p, float loop)
 		QCPP_LEAVE(); return;
 	}
 	// g.vr_agk_live_t = time;
-	QSETF(g_, fld::vr_agk_live_t, 662065, G->time);
+	QSETF(g_, fld::vr_agk_live_t, 662079, G->time);
 	// entity tg = VR_AGK_LiveTarget();
 	tg = qc::VR_AGK_LiveTarget();
 	// if(!g.vr_agk_live || g.vr_agk_live_n != vr_agk_hplay)
@@ -4772,16 +4772,16 @@ void VR_AGK_Live (int g_, int p, float loop)
 		if (!QI(E(g_)->vr_agk_live))
 		{
 			// g.vr_agk_home = g.origin;
-			QSETV3(g_, fld::vr_agk_home, 662079, E(g_)->origin);
+			QSETV3(g_, fld::vr_agk_home, 662093, E(g_)->origin);
 			// g.vr_agk_home_yaw = g.angles_y;
-			QSETF(g_, fld::vr_agk_home_yaw, 662082, E(g_)->angles.y);
+			QSETF(g_, fld::vr_agk_home_yaw, 662096, E(g_)->angles.y);
 			// g.vr_agk_live_hp = g.health;
-			QSETF(g_, fld::vr_agk_live_hp, 662085, E(g_)->health);
+			QSETF(g_, fld::vr_agk_live_hp, 662099, E(g_)->health);
 			// g.vr_agk_live_armed = g.vr_ag_prop != world;
 			t0 = E(g_)->vr_ag_prop != G->world;
-			QSETF(g_, fld::vr_agk_live_armed, 662089, t0);
+			QSETF(g_, fld::vr_agk_live_armed, 662103, t0);
 			// entity pl = VR_Player();
-			pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+			pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 			// if(pl && !(pl.flags & FL_GODMODE))
 			if (pl)
 			{
@@ -4792,7 +4792,7 @@ void VR_AGK_Live (int g_, int p, float loop)
 			{
 				// pl.flags = pl.flags | FL_GODMODE;
 				t0 = (float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-				QSETF(pl, fld::flags, 662104, t0);
+				QSETF(pl, fld::flags, 662118, t0);
 				// vr_agk_live_cheats = vr_agk_live_cheats | 1;
 				G->vr_agk_live_cheats = (float)((int)G->vr_agk_live_cheats | (int)1.0f);
 			}
@@ -4804,7 +4804,7 @@ void VR_AGK_Live (int g_, int p, float loop)
 			if (QF(pl) && t0)
 			{
 				// pl.flags = pl.flags | FL_NOTARGET;
-				QSETF(pl, fld::flags, 662115, (float)((int)E(pl)->flags | (int)G->VR_HANDGUARD_MAIN_));
+				QSETF(pl, fld::flags, 662129, (float)((int)E(pl)->flags | (int)G->VR_HANDGUARD_MAIN_));
 				// vr_agk_live_cheats = vr_agk_live_cheats | 2;
 				G->vr_agk_live_cheats = (float)((int)G->vr_agk_live_cheats | (int)2.0f);
 			}
@@ -4824,17 +4824,17 @@ void VR_AGK_Live (int g_, int p, float loop)
 			}
 			// g.vr_agk_live = 1;
 		}
-		QSETF(g_, fld::vr_agk_live, 662128, 1.0f);
+		QSETF(g_, fld::vr_agk_live, 662142, 1.0f);
 		// g.vr_agk_live_n = vr_agk_hplay;
-		QSETF(g_, fld::vr_agk_live_n, 662130, G->vr_agk_hplay);
+		QSETF(g_, fld::vr_agk_live_n, 662144, G->vr_agk_hplay);
 		// g.vr_agk_live_at = time;
-		QSETF(g_, fld::vr_agk_live_at, 662132, G->time);
+		QSETF(g_, fld::vr_agk_live_at, 662146, G->time);
 		// g.vr_agk_live_hits = 0;
-		QSETF(g_, fld::vr_agk_live_hits, 662134, 0.0f);
+		QSETF(g_, fld::vr_agk_live_hits, 662148, 0.0f);
 		// g.vr_agk_live_knock = 0;
-		QSETF(g_, fld::vr_agk_live_knock, 662136, 0.0f);
+		QSETF(g_, fld::vr_agk_live_knock, 662150, 0.0f);
 		// g.nextthink = time + 0.05; // (its AI on again)
-		t1 = QF(QCPP_ADDRESS(g_, fld::nextthink, 662139));
+		t1 = QF(QCPP_ADDRESS(g_, fld::nextthink, 662153));
 		QCPP_STOREP(QI(t1), QI(G->time + 0.0500000007f));
 	}
 	// float len = loop == 0 ? 19 : loop == 2 ? 3 : loop == 4 ? 3.5 : loop == 5 ? 5 : 7;
@@ -4846,29 +4846,29 @@ void VR_AGK_Live (int g_, int p, float loop)
 	{
 		if (loop == 2.0f)
 		{
-			ternary_77490 = 3.0f;
+			ternary_77507 = 3.0f;
 		}
 		else
 		{
 			if (loop == 4.0f)
 			{
-				ternary_77491 = 3.5f;
+				ternary_77508 = 3.5f;
 			}
 			else
 			{
 				if (loop == 5.0f)
 				{
-					ternary_77492 = 5.0f;
+					ternary_77509 = 5.0f;
 				}
 				else
 				{
-					ternary_77492 = 7.0f;
+					ternary_77509 = 7.0f;
 				}
-				ternary_77491 = ternary_77492;
+				ternary_77508 = ternary_77509;
 			}
-			ternary_77490 = ternary_77491;
+			ternary_77507 = ternary_77508;
 		}
-		ternary = ternary_77490;
+		ternary = ternary_77507;
 	}
 	len = ternary;
 	// float s = time - g.vr_agk_live_at;
@@ -4877,13 +4877,13 @@ void VR_AGK_Live (int g_, int p, float loop)
 	if (s >= len)
 	{
 		// g.vr_agk_live_at = time;
-		QSETF(g_, fld::vr_agk_live_at, 662166, G->time);
+		QSETF(g_, fld::vr_agk_live_at, 662180, G->time);
 		// s = 0;
 		s = 0.0f;
 		// g.vr_agk_live_hits = 0;
-		QSETF(g_, fld::vr_agk_live_hits, 662169, 0.0f);
+		QSETF(g_, fld::vr_agk_live_hits, 662183, 0.0f);
 		// g.vr_agk_live_knock = 0;
-		QSETF(g_, fld::vr_agk_live_knock, 662171, 0.0f);
+		QSETF(g_, fld::vr_agk_live_knock, 662185, 0.0f);
 		// if(g.vr_ag_prop || !g.vr_agk_live_armed)
 		t0 = QF(E(g_)->vr_ag_prop);
 		if (!QI(t0))
@@ -4899,29 +4899,29 @@ void VR_AGK_Live (int g_, int p, float loop)
 	}
 	if (loop == 3.0f)
 	{
-		ternary_77495 = 8.0f;
+		ternary_77512 = 8.0f;
 	}
 	else
 	{
 		if (loop == 4.0f)
 		{
-			ternary_77496 = 9.5f + s;
+			ternary_77513 = 9.5f + s;
 		}
 		else
 		{
 			if (loop == 5.0f)
 			{
-				ternary_77497 = 15.0f + s;
+				ternary_77514 = 15.0f + s;
 			}
 			else
 			{
-				ternary_77497 = s;
+				ternary_77514 = s;
 			}
-			ternary_77496 = ternary_77497;
+			ternary_77513 = ternary_77514;
 		}
-		ternary_77495 = ternary_77496;
+		ternary_77512 = ternary_77513;
 	}
-	u = ternary_77495;
+	u = ternary_77512;
 	// if(loop == 2 && s == 0 && p && p.weaponinst && VR_AG_ClipOf(p.weapon, p.weaponinst) > 0)
 	t0 = ((loop == 2.0f) && (s == 0.0f)) && QF(p);
 	t1 = QF(E(p)->weaponinst);
@@ -4933,13 +4933,13 @@ void VR_AGK_Live (int g_, int p, float loop)
 	if (t0 && t1)
 	{
 		// p.weaponinst.wi_clip = 0; // (its next shot a reload)
-		QSETF(E(p)->weaponinst, fld::wi_clip, 662212, 0.0f);
+		QSETF(E(p)->weaponinst, fld::wi_clip, 662226, 0.0f);
 	}
 	// g.health = 1000;
-	QSETF(g_, fld::health, 662214, 1000.0f);
+	QSETF(g_, fld::health, 662228, 1000.0f);
 	// g.vr_ag_reserve = max(g.vr_ag_reserve, 50);
 	F(OFS_RETURN) = qbi::max_(E(g_)->vr_ag_reserve, 50.0f);
-	QSETF(g_, fld::vr_ag_reserve, 662219, F(OFS_RETURN));
+	QSETF(g_, fld::vr_ag_reserve, 662233, F(OFS_RETURN));
 	// vector home = g.vr_agk_home;
 	home = E(g_)->vr_agk_home;
 	// makevectors([0, g.vr_agk_home_yaw, 0]);
@@ -4954,22 +4954,22 @@ void VR_AGK_Live (int g_, int p, float loop)
 		// float a = u * (u < 3.5 ? 50 : -50) + (u < 3.5 ? 0 : 350);
 		if (u < 3.5f)
 		{
-			ternary_77508 = 50.0f;
+			ternary_77525 = 50.0f;
 		}
 		else
 		{
-			ternary_77508 = -50.0f;
+			ternary_77525 = -50.0f;
 		}
-		t0 = u * ternary_77508;
+		t0 = u * ternary_77525;
 		if (u < 3.5f)
 		{
-			ternary_77509 = 0.0f;
+			ternary_77526 = 0.0f;
 		}
 		else
 		{
-			ternary_77509 = 350.0f;
+			ternary_77526 = 350.0f;
 		}
-		a = t0 + ternary_77509;
+		a = t0 + ternary_77526;
 		// makevectors([0, a, 0]);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * a);
 		// at = home + v_forward * 220 + '0 0 1' * (130 * sin(u * 0.9));
@@ -5000,13 +5000,13 @@ void VR_AGK_Live (int g_, int p, float loop)
 		v0 = E(g_)->origin;
 		if (u < 15.0f)
 		{
-			ternary_77510 = 160.0f;
+			ternary_77527 = 160.0f;
 		}
 		else
 		{
-			ternary_77510 = 300.0f;
+			ternary_77527 = 300.0f;
 		}
-		at = v0 + (G->v_forward * ternary_77510);
+		at = v0 + (G->v_forward * ternary_77527);
 		// setorigin(tg, at);
 	}
 	QBUILTIN(qb::setorigin, tg, at);
@@ -5018,7 +5018,7 @@ void VR_AGK_Live (int g_, int p, float loop)
 		// self = g;
 		G->self = g_;
 		// self.enemy = tg;
-		QSETI(G->self, fld::enemy, 662294, tg);
+		QSETI(G->self, fld::enemy, 662308, tg);
 		// FoundTarget();
 		qc::FoundTarget();
 		// self = oldself;
@@ -5041,12 +5041,12 @@ void VR_AGK_Live (int g_, int p, float loop)
 	if (t0 && t1)
 	{
 		// g.vr_agk_live_hits = g.vr_agk_live_hits + 1;
-		t1 = QF(QCPP_ADDRESS(g_, fld::vr_agk_live_hits, 662316));
+		t1 = QF(QCPP_ADDRESS(g_, fld::vr_agk_live_hits, 662330));
 		QCPP_STOREP(QI(t1), QI(E(g_)->vr_agk_live_hits + 1.0f));
 		// T_Damage(g, tg, tg, 3);
 		qc::T_Damage(g_, tg, tg, 3.0f);
 		// g.health = 1000;
-		QSETF(g_, fld::health, 662323, 1000.0f);
+		QSETF(g_, fld::health, 662337, 1000.0f);
 	}
 	// if(u >= 15 && !g.vr_agk_live_knock && g.vr_ag_prop)
 	t0 = u >= 15.0f && !E(g_)->vr_agk_live_knock;
@@ -5054,11 +5054,11 @@ void VR_AGK_Live (int g_, int p, float loop)
 	if (t0 && t1)
 	{
 		// g.vr_agk_live_knock = 1;
-		QSETF(g_, fld::vr_agk_live_knock, 662333, 1.0f);
+		QSETF(g_, fld::vr_agk_live_knock, 662347, 1.0f);
 		// makevectors([0, g.angles_y + 60, 0]);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * (E(g_)->angles.y + 60.0f));
 		// VR_AG_Disarm(g, v_forward, 120, "the Pose Studio");
-		qc::VR_AG_Disarm(g_, G->v_forward, 120.0f, QSTR(71775, "the Pose Studio"));
+		qc::VR_AG_Disarm(g_, G->v_forward, 120.0f, QSTR(71782, "the Pose Studio"));
 	}
 	// if(!g.vr_agk_live_knock && (g.vr_ag_prop || !g.vr_agk_live_armed))
 	t0 = !E(g_)->vr_agk_live_knock;
@@ -5076,7 +5076,7 @@ void VR_AGK_Live (int g_, int p, float loop)
 		// setorigin(g, home);
 		QBUILTIN(qb::setorigin, g_, home);
 		// g.velocity = '0 0 0';
-		QSETV3(g_, fld::velocity, 662357, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(g_, fld::velocity, 662371, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -5175,7 +5175,7 @@ float VR_AGP_LodIdle (int g_, float still)
 float VR_AGP_Lod (int g_, float still)
 {
 	QCPP_ENTERF(20143, 2);
-	float skip, lodFrames, every, ternary, ternary_77488, t0, t1;
+	float skip, lodFrames, every, ternary, ternary_77505, t0, t1;
 	// float skip = (cvar_hget(cvarh_vr_agrunt_pose_lod) && g.vr_agp_rdy <= 0 && VR_AGP_LodIdle(g, still));
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_pose_lod);
 	t1 = t0 != 0.0f;
@@ -5224,28 +5224,28 @@ float VR_AGP_Lod (int g_, float still)
 	if (skip != 0.0f)
 	{
 		// g.vr_agp_lod_skip = g.vr_agp_lod_skip + 1;
-		QSETF(g_, fld::vr_agp_lod_skip, 662475, E(g_)->vr_agp_lod_skip + 1.0f);
+		QSETF(g_, fld::vr_agp_lod_skip, 662489, E(g_)->vr_agp_lod_skip + 1.0f);
 		// return skip;
 		return QRET(skip);
 	}
 	// vr_agp_lod_dt = (g.vr_agp_lod_skip > 0 && g.vr_agp_lod_pose > 0) ? time - g.vr_agp_lod_pose : 0;
 	if (E(g_)->vr_agp_lod_skip > 0.0f && E(g_)->vr_agp_lod_pose > 0.0f)
 	{
-		ternary_77488 = G->time - E(g_)->vr_agp_lod_pose;
+		ternary_77505 = G->time - E(g_)->vr_agp_lod_pose;
 	}
 	else
 	{
-		ternary_77488 = 0.0f;
+		ternary_77505 = 0.0f;
 	}
-	G->vr_agp_lod_dt = ternary_77488;
+	G->vr_agp_lod_dt = ternary_77505;
 	// g.vr_agp_lod_skip = 0;
-	QSETF(g_, fld::vr_agp_lod_skip, 662490, 0.0f);
+	QSETF(g_, fld::vr_agp_lod_skip, 662504, 0.0f);
 	// g.vr_agp_lod_en = g.enemy;
-	QSETI(g_, fld::vr_agp_lod_en, 662493, E(g_)->enemy);
+	QSETI(g_, fld::vr_agp_lod_en, 662507, E(g_)->enemy);
 	// g.vr_agp_lod_pose = time;
-	QSETF(g_, fld::vr_agp_lod_pose, 662495, G->time);
+	QSETF(g_, fld::vr_agp_lod_pose, 662509, G->time);
 	// g.vr_agp_lod_org = g.origin;
-	QSETV3(g_, fld::vr_agp_lod_org, 662498, E(g_)->origin);
+	QSETV3(g_, fld::vr_agp_lod_org, 662512, E(g_)->origin);
 	// return skip;
 	return QRET(skip);
 }
@@ -5255,7 +5255,7 @@ void VR_AGP_LodCarry (int g_, int p)
 {
 	QCPP_ENTERF(20144, 5);
 	float t0;
-	int t1 = I(87031); // (read before written on a path: the VM's slot)
+	int t1 = I(87048); // (read before written on a path: the VM's slot)
 	glm::vec3 moved;
 	// vector moved = g.origin - g.vr_agp_lod_org;
 	moved = E(g_)->origin - E(g_)->vr_agp_lod_org;
@@ -5276,7 +5276,7 @@ void VR_AGP_LodCarry (int g_, int p)
 			QBUILTIN(qb::setorigin, QF(E(g_)->vr_ag_prop2), E(E(g_)->vr_ag_prop2)->origin + moved);
 		}
 		// g.vr_agp_lod_org = g.origin;
-		QSETV3(g_, fld::vr_agp_lod_org, 662524, E(g_)->origin);
+		QSETV3(g_, fld::vr_agp_lod_org, 662538, E(g_)->origin);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -5288,7 +5288,7 @@ void VR_AGP_CastLands (int g_)
 	QCPP_ENTERF(20145, 7);
 	glm::vec3 v0;
 	// g.vr_ag_act_hit = 1;
-	QSETF(g_, fld::vr_ag_act_hit, 662527, 1.0f);
+	QSETF(g_, fld::vr_ag_act_hit, 662541, 1.0f);
 	// if(g.vr_ag_act_cast == 1 && g.enemy)
 	if ((E(g_)->vr_ag_act_cast == 1.0f) && QF(E(g_)->enemy))
 	{
@@ -5309,11 +5309,11 @@ void VR_AGP_ShoveLands (int g_)
 	QCPP_ENTERF(20146, 11);
 	int shoveSelf;
 	// g.vr_ag_act_hit = 1;
-	QSETF(g_, fld::vr_ag_act_hit, 662549, 1.0f);
+	QSETF(g_, fld::vr_ag_act_hit, 662563, 1.0f);
 	// g.vr_ag_shove_s = time - g.vr_ag_act_at;
-	QSETF(g_, fld::vr_ag_shove_s, 662553, G->time - E(g_)->vr_ag_act_at);
+	QSETF(g_, fld::vr_ag_shove_s, 662567, G->time - E(g_)->vr_ag_act_at);
 	// VR_AG_Log(sprintf("agp: shove lands %.3f s in (wind-up %.2f, push %.2f)", g.vr_ag_shove_s, vr_agp_tw, vr_agp_ts));
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71776, "agp: shove lands %.3f s in (wind-up %.2f, push %.2f)"), E(g_)->vr_ag_shove_s, G->vr_agp_tw, G->vr_agp_ts)));
+	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71783, "agp: shove lands %.3f s in (wind-up %.2f, push %.2f)"), E(g_)->vr_ag_shove_s, G->vr_agp_tw, G->vr_agp_ts)));
 	// entity shoveSelf = self;
 	shoveSelf = G->self;
 	// self = g;
@@ -5330,7 +5330,7 @@ void VR_AGP_ShoveLands (int g_)
 void VR_AGP_ThrustPose (int g_, int p)
 {
 	QCPP_ENTERF(20147, 2);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
 	float s, tS, on, u1, t0;
 	glm::vec3 grip, way, wy, wz, fw0, at, fw, up, v0;
 	// VR_AGP_Times(g);
@@ -5390,7 +5390,7 @@ void VR_AGP_ThrustPose (int g_, int p)
 		if (t0 && t1)
 		{
 			// g.vr_ag_act_hit = 1;
-			QSETF(g_, fld::vr_ag_act_hit, 662623, 1.0f);
+			QSETF(g_, fld::vr_ag_act_hit, 662637, 1.0f);
 			// vector at = grip + way * vr_agk_thr_rp_x + wy * vr_agk_thr_rp_y + wz * vr_agk_thr_rp_z;
 			v0 = (grip + (way * G->vr_agk_thr_rp.x)) + (wy * G->vr_agk_thr_rp.y);
 			at = v0 + (wz * G->vr_agk_thr_rp.z);
@@ -5464,9 +5464,9 @@ void VR_AGP_Pose (int g_, int p)
 void VR_AGP_PoseQC (int g_, int p)
 {
 	QCPP_ENTERF(20149, 2);
-	float frozen, c, ternary_77512, bladeL, gunHands, ternary_77515, offMode, ternary_77517, keepWR, keepFl, most, reaching, takeBend, takeW, u, dk, ternary_77554, ternary_77555, d, body, keyBody, aw, share, ke, rlp, ternary_77572, rs, ternary_77587, ternary_77588, reach, shstretch, offFl, stf, stretchB, sendFl, ternary_77616, ternary_77617, takeB, ternary_77619, ternary_77621, t0;
-	int pL, pa, pb, ternary, ternary_77507, ternary_77518, ternary_77586, ternary_77620, ternary_77622, t13;
-	glm::vec3 hand, rear, muzzle, gx, gz, gy, handL, keepFwR, keepUpR, keepVR, bob, moved, grip, fromSh, posL, lay, tw, al, tq, ternary_77574, kax, shaft, kaxl, a, meet, ternary_77595, sh, met, al_77605, shturn, f, v0, v1;
+	float frozen, c, ternary_77529, bladeL, gunHands, ternary_77532, offMode, ternary_77534, keepWR, keepFl, most, reaching, takeBend, takeW, u, dk, ternary_77571, ternary_77572, d, body, keyBody, aw, share, ke, rlp, ternary_77589, rs, ternary_77604, ternary_77605, reach, shstretch, offFl, stf, stretchB, sendFl, ternary_77633, ternary_77634, takeB, ternary_77636, ternary_77638, t0;
+	int pL, pa, pb, ternary, ternary_77524, ternary_77535, ternary_77603, ternary_77637, ternary_77639, t13;
+	glm::vec3 hand, rear, muzzle, gx, gz, gy, handL, keepFwR, keepUpR, keepVR, bob, moved, grip, fromSh, posL, lay, tw, al, tq, ternary_77591, kax, shaft, kaxl, a, meet, ternary_77612, sh, met, al_77622, shturn, f, v0, v1;
 	// vr_agk_hpose = -1;
 	G->vr_agk_hpose = -1.0f;
 	// if(!vr_agp_quiet)
@@ -5489,13 +5489,13 @@ void VR_AGP_PoseQC (int g_, int p)
 	if (frozen != 0.0f)
 	{
 		// g.nextthink = time + 0.5;
-		QSETF(g_, fld::nextthink, 662721, G->time + 0.5f);
+		QSETF(g_, fld::nextthink, 662735, G->time + 0.5f);
 		// g.enemy = world;
-		QSETI(g_, fld::enemy, 662723, G->world);
+		QSETI(g_, fld::enemy, 662737, G->world);
 		// g.vr_ag_act = 0;
-		QSETF(g_, fld::vr_ag_act, 662725, 0.0f);
+		QSETF(g_, fld::vr_ag_act, 662739, 0.0f);
 		// g.velocity = '0 0 0';
-		QSETV3(g_, fld::velocity, 662727, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(g_, fld::velocity, 662741, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(!(g == vr_as_subject && cvar_hget(cvarh_vr_armourstudio_anim)))
 		t0 = g_ == G->vr_as_subject;
 		if (QI(t0))
@@ -5506,7 +5506,7 @@ void VR_AGP_PoseQC (int g_, int p)
 		{
 			// g.frame = VR_AM_StandFrame(g, 0);
 			F(OFS_RETURN) = qc::VR_AM_StandFrame(g_, 0.0f);
-			QSETF(g_, fld::frame, 662738, F(OFS_RETURN));
+			QSETF(g_, fld::frame, 662752, F(OFS_RETURN));
 		}
 		// if(frozen && vr_agk_hpose >= 0 && vr_agk_hpose < 100)
 	}
@@ -5580,7 +5580,7 @@ void VR_AGP_PoseQC (int g_, int p)
 	if (t0 && QF(t13))
 	{
 		// g.vr_ag_act = 0; // (its attack's frames stopped: a pain, a knockdown)
-		QSETF(g_, fld::vr_ag_act, 662818, 0.0f);
+		QSETF(g_, fld::vr_ag_act, 662832, 0.0f);
 	}
 	// if(g.vr_ag_act == VR_AGP_CAST && !vr_agp_quiet && !g.vr_ag_act_hit && time - g.vr_ag_act_tick < 0.15)
 	t13 = QI(!G->vr_agp_quiet);
@@ -5650,13 +5650,13 @@ void VR_AGP_PoseQC (int g_, int p)
 		// pL = pa.vr_ag_left ? pa : pb;
 		if (E(pa)->vr_ag_left != 0.0f)
 		{
-			ternary_77507 = pa;
+			ternary_77524 = pa;
 		}
 		else
 		{
-			ternary_77507 = pb;
+			ternary_77524 = pb;
 		}
-		pL = ternary_77507;
+		pL = ternary_77524;
 	}
 	// VR_AGP_Body(g);
 	qc::VR_AGP_Body(g_);
@@ -5684,13 +5684,13 @@ void VR_AGP_PoseQC (int g_, int p)
 	if (p)
 	{
 		t0 = qc::VR_AG_Class(E(p)->weapon);
-		ternary_77512 = t0;
+		ternary_77529 = t0;
 	}
 	else
 	{
-		ternary_77512 = 0.0f;
+		ternary_77529 = 0.0f;
 	}
-	c = ternary_77512;
+	c = ternary_77529;
 	// VR_AGP_Demo(g, c);
 	qc::VR_AGP_Demo(g_, c);
 	// VR_AGK_Keys(g, p); // (the Pose Studio's keys: laid on below; the blows' lines moved with them, VR_AGP_Strike)
@@ -5784,23 +5784,23 @@ void VR_AGP_PoseQC (int g_, int p)
 			// float gunHands = pL ? 0 : VR_AGH_Hands(g, p);
 			if (pL)
 			{
-				ternary_77515 = 0.0f;
+				ternary_77532 = 0.0f;
 			}
 			else
 			{
-				ternary_77515 = qc::VR_AGH_Hands(g_, p);
+				ternary_77532 = qc::VR_AGH_Hands(g_, p);
 			}
-			gunHands = ternary_77515;
+			gunHands = ternary_77532;
 			// float offMode = pL ? 0 : vr_agk_mode;
 			if (pL)
 			{
-				ternary_77517 = 0.0f;
+				ternary_77534 = 0.0f;
 			}
 			else
 			{
-				ternary_77517 = G->vr_agk_mode;
+				ternary_77534 = G->vr_agk_mode;
 			}
-			offMode = ternary_77517;
+			offMode = ternary_77534;
 			// if(offMode == VR_AGK_OFF_GUN)
 			if (offMode == 1.0f)
 			{
@@ -5812,13 +5812,13 @@ void VR_AGP_PoseQC (int g_, int p)
 			// VR_AGP_ArmsGun(g, p, bladeL ? world : pL);
 			if (bladeL != 0.0f)
 			{
-				ternary_77518 = G->world;
+				ternary_77535 = G->world;
 			}
 			else
 			{
-				ternary_77518 = pL;
+				ternary_77535 = pL;
 			}
-			qc::VR_AGP_ArmsGun(g_, p, ternary_77518);
+			qc::VR_AGP_ArmsGun(g_, p, ternary_77535);
 			// vr_agp_onehand = 0;
 			G->vr_agp_onehand = 0.0f;
 			// if(g.vr_ag_act == VR_AGP_THRUST && !pL)
@@ -5956,7 +5956,7 @@ void VR_AGP_PoseQC (int g_, int p)
 		if ((u >= 1.0f) && (!G->vr_agp_quiet))
 		{
 			// g.vr_ag_took_at = 0;
-			QSETF(g_, fld::vr_ag_took_at, 663145, 0.0f);
+			QSETF(g_, fld::vr_ag_took_at, 663159, 0.0f);
 		}
 		// u = u * u * (3 - 2 * u);
 		u = (u * u) * (3.0f - (2.0f * u));
@@ -5972,24 +5972,24 @@ void VR_AGP_PoseQC (int g_, int p)
 		if (G->time < E(g_)->vr_ag_took_grab)
 		{
 			t13 = QI(3.0f - (2.0f * dk));
-			ternary_77554 = (dk * dk) * QF(t13);
+			ternary_77571 = (dk * dk) * QF(t13);
 		}
 		else
 		{
-			ternary_77554 = 1.0f - u;
+			ternary_77571 = 1.0f - u;
 		}
-		takeW = ternary_77554;
+		takeW = ternary_77571;
 		// takeBend = cvar_hget(cvar_hget(cvarh_vr_aglegs) ? cvarh_vr_agrunt_take_bend_kneel : cvarh_vr_agrunt_take_bend) * takeW;
 		t0 = qbi::cvar_hget(G->cvarh_vr_aglegs) != 0.0f;
 		if (QI(t0))
 		{
-			ternary_77555 = G->cvarh_vr_agrunt_take_bend_kneel;
+			ternary_77572 = G->cvarh_vr_agrunt_take_bend_kneel;
 		}
 		else
 		{
-			ternary_77555 = G->cvarh_vr_agrunt_take_bend;
+			ternary_77572 = G->cvarh_vr_agrunt_take_bend;
 		}
-		takeBend = qbi::cvar_hget(ternary_77555) * takeW;
+		takeBend = qbi::cvar_hget(ternary_77572) * takeW;
 		// if(!pL && time < g.vr_ag_took_grab)
 		t0 = QCPP_ENOT(pL);
 		if (QI(t0))
@@ -6148,10 +6148,10 @@ void VR_AGP_PoseQC (int g_, int p)
 		}
 		// g.vr_agp_twist_x = VR_AGP_Ease(g.vr_agp_twist_x, tw_x, 60);
 		F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_agp_twist.x, tw.x, 60.0f);
-		QSETF(g_, fld::vr_agp_twist_x, 663364, F(OFS_RETURN));
+		QSETF(g_, fld::vr_agp_twist_x, 663378, F(OFS_RETURN));
 		// g.vr_agp_twist_y = VR_AGP_Ease(g.vr_agp_twist_y, tw_y, 60);
 		F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_agp_twist.y, tw.y, 60.0f);
-		QSETF(g_, fld::vr_agp_twist_y, 663370, F(OFS_RETURN));
+		QSETF(g_, fld::vr_agp_twist_y, 663384, F(OFS_RETURN));
 		// vector tq = [g.vr_agp_twist_x, g.vr_agp_twist_y, 0];
 		v0.x = E(g_)->vr_agp_twist.x;
 		v0.y = E(g_)->vr_agp_twist.y;
@@ -6177,13 +6177,13 @@ void VR_AGP_PoseQC (int g_, int p)
 		{
 			t0 = G->time - E(g_)->vr_agp_rl_at;
 			F(OFS_RETURN) = qc::VR_AG_ReloadTime(g_);
-			ternary_77572 = t0 / qbi::max_(0.100000001f, F(OFS_RETURN));
+			ternary_77589 = t0 / qbi::max_(0.100000001f, F(OFS_RETURN));
 		}
 		else
 		{
-			ternary_77572 = -1.0f;
+			ternary_77589 = -1.0f;
 		}
-		rlp = ternary_77572;
+		rlp = ternary_77589;
 		// if(rlp >= 0 && rlp <= 1)
 		t13 = QI(rlp <= 1.0f);
 		if ((rlp >= 0.0f) && QF(t13))
@@ -6201,13 +6201,13 @@ void VR_AGP_PoseQC (int g_, int p)
 			// vr_agp_tq = (vr_agp_flags & VR_AGP_BODY) ? vr_agp_tq + tq : tq;
 			if ((float)((int)G->vr_agp_flags & (int)G->FL_MONSTER_) != 0.0f)
 			{
-				ternary_77574 = G->vr_agp_tq + tq;
+				ternary_77591 = G->vr_agp_tq + tq;
 			}
 			else
 			{
-				ternary_77574 = tq;
+				ternary_77591 = tq;
 			}
-			G->vr_agp_tq = ternary_77574;
+			G->vr_agp_tq = ternary_77591;
 			// vr_agp_flags = vr_agp_flags | VR_AGP_BODY;
 			G->vr_agp_flags = (float)((int)G->vr_agp_flags | (int)G->FL_MONSTER_);
 			// body = TRUE;
@@ -6335,14 +6335,14 @@ void VR_AGP_PoseQC (int g_, int p)
 		// dprint(sprintf("agpose %s act %g kind %g s %.3f wr %.2f grip %v", p ? p.netname : "fists", g.vr_ag_act,
 		if (p)
 		{
-			ternary_77586 = E(p)->netname;
+			ternary_77603 = E(p)->netname;
 		}
 		else
 		{
-			ternary_77586 = QSTR(55230, "fists");
+			ternary_77603 = QSTR(55237, "fists");
 			// g.vr_ag_act_kind, time - g.vr_ag_act_at, vr_agp_wr, posL)); // (sprintf: 7 arguments at most)
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71777, "agpose %s act %g kind %g s %.3f wr %.2f grip %v"), ternary_77586, E(g_)->vr_ag_act, E(g_)->vr_ag_act_kind, G->time - E(g_)->vr_ag_act_at, G->vr_agp_wr, posL));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71784, "agpose %s act %g kind %g s %.3f wr %.2f grip %v"), ternary_77603, E(g_)->vr_ag_act, E(g_)->vr_ag_act_kind, G->time - E(g_)->vr_ag_act_at, G->vr_agp_wr, posL));
 		// dprint(sprintf(" fw %v up %v torso %v wind %.2f follow %.2f\n", VR_AGP_ToLocal(vr_agp_fw), VR_AGP_ToLocal(vr_agp_up),
 		QSETV(OFS_RETURN, qc::VR_AGP_ToLocal(G->vr_agp_fw));
 		v0 = QV(OFS_RETURN);
@@ -6351,21 +6351,21 @@ void VR_AGP_PoseQC (int g_, int p)
 		v1 = QV(OFS_RETURN);
 		if (body != 0.0f)
 		{
-			ternary_77587 = G->vr_agp_ww;
+			ternary_77604 = G->vr_agp_ww;
 		}
 		else
 		{
-			ternary_77587 = 0.0f;
+			ternary_77604 = 0.0f;
 		}
 		if (body != 0.0f)
 		{
-			ternary_77588 = G->vr_agp_wf;
+			ternary_77605 = G->vr_agp_wf;
 		}
 		else
 		{
-			ternary_77588 = 0.0f;
+			ternary_77605 = 0.0f;
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71778, " fw %v up %v torso %v wind %.2f follow %.2f\n"), v0, v1, G->vr_agp_tq, ternary_77587, ternary_77588));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71785, " fw %v up %v torso %v wind %.2f follow %.2f\n"), v0, v1, G->vr_agp_tq, ternary_77604, ternary_77605));
 	}
 	// if(p)
 	if (p)
@@ -6373,15 +6373,15 @@ void VR_AGP_PoseQC (int g_, int p)
 		// vector a = VR_AxeStick_Angles(vr_agp_fw, vr_agp_up);
 		a = qc::VR_AxeStick_Angles(G->vr_agp_fw, G->vr_agp_up);
 		// p.v_angle = a;
-		QSETV3(p, fld::v_angle, 663597, a);
+		QSETV3(p, fld::v_angle, 663611, a);
 		// p.angles = a;
-		QSETV3(p, fld::angles, 663599, a);
+		QSETV3(p, fld::angles, 663613, a);
 		// p.angles_x = -a_x; // (a model's pitch)
-		QSETF(p, fld::angles, 663602, 0.0f - a.x);
+		QSETF(p, fld::angles, 663616, 0.0f - a.x);
 		// p.vr_ag_pfw = vr_agp_fw; // (a ragdoll's weapon rides its limb from here: VR_AG_RagProp)
-		QSETV3(p, fld::vr_ag_pfw, 663604, G->vr_agp_fw);
+		QSETV3(p, fld::vr_ag_pfw, 663618, G->vr_agp_fw);
 		// p.vr_ag_pup = vr_agp_up;
-		QSETV3(p, fld::vr_ag_pup, 663606, G->vr_agp_up);
+		QSETV3(p, fld::vr_ag_pup, 663620, G->vr_agp_up);
 		// setorigin(p, g.origin + VR_AGP_ToWorld(posL));
 		v0 = E(g_)->origin;
 		v0 = v0 + qc::VR_AGP_ToWorld(posL);
@@ -6389,13 +6389,13 @@ void VR_AGP_PoseQC (int g_, int p)
 		// vector meet = reaching ? '0 0 0' : VR_AGPar_Meet(g, p);
 		if (reaching != 0.0f)
 		{
-			ternary_77595 = glm::vec3(0.0f, 0.0f, 0.0f);
+			ternary_77612 = glm::vec3(0.0f, 0.0f, 0.0f);
 		}
 		else
 		{
-			ternary_77595 = qc::VR_AGPar_Meet(g_, p);
+			ternary_77612 = qc::VR_AGPar_Meet(g_, p);
 		}
-		meet = ternary_77595;
+		meet = ternary_77612;
 		// if(meet != '0 0 0')
 		if (qvne(meet, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
@@ -6432,17 +6432,17 @@ void VR_AGP_PoseQC (int g_, int p)
 		if ((float)((int)G->vr_agp_flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
 			// vector al = VR_AxeStick_Angles(vr_agp_fwl, vr_agp_upl);
-			al_77605 = qc::VR_AxeStick_Angles(G->vr_agp_fwl, G->vr_agp_upl);
+			al_77622 = qc::VR_AxeStick_Angles(G->vr_agp_fwl, G->vr_agp_upl);
 			// pL.v_angle = al;
-			QSETV3(pL, fld::v_angle, 663663, al_77605);
+			QSETV3(pL, fld::v_angle, 663677, al_77622);
 			// pL.angles = al;
-			QSETV3(pL, fld::angles, 663665, al_77605);
+			QSETV3(pL, fld::angles, 663679, al_77622);
 			// pL.angles_x = -al_x;
-			QSETF(pL, fld::angles, 663668, 0.0f - al_77605.x);
+			QSETF(pL, fld::angles, 663682, 0.0f - al_77622.x);
 			// pL.vr_ag_pfw = vr_agp_fwl;
-			QSETV3(pL, fld::vr_ag_pfw, 663670, G->vr_agp_fwl);
+			QSETV3(pL, fld::vr_ag_pfw, 663684, G->vr_agp_fwl);
 			// pL.vr_ag_pup = vr_agp_upl;
-			QSETV3(pL, fld::vr_ag_pup, 663672, G->vr_agp_upl);
+			QSETV3(pL, fld::vr_ag_pup, 663686, G->vr_agp_upl);
 			// setorigin(pL, g.origin + VR_AGP_ToWorld(handL * vr_agp_wl + vr_agp_vl)); // (wl: vr_agarms' anchor; 0 before)
 			v0 = E(g_)->origin;
 			v0 = v0 + qc::VR_AGP_ToWorld((handL * G->vr_agp_wl) + G->vr_agp_vl);
@@ -6558,22 +6558,22 @@ void VR_AGP_PoseQC (int g_, int p)
 		// offFl = offFl | ((vr_agp_flags & VR_AGP_FREE) ? 1 : 0) | ((vr_agp_flags & VR_AGP_TWO) ? 2 : 0);
 		if ((float)((int)G->vr_agp_flags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			ternary_77616 = 1.0f;
+			ternary_77633 = 1.0f;
 		}
 		else
 		{
-			ternary_77616 = 0.0f;
+			ternary_77633 = 0.0f;
 		}
-		t0 = (float)((int)offFl | (int)ternary_77616);
+		t0 = (float)((int)offFl | (int)ternary_77633);
 		if ((float)((int)G->vr_agp_flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
-			ternary_77617 = 2.0f;
+			ternary_77634 = 2.0f;
 		}
 		else
 		{
-			ternary_77617 = 0.0f;
+			ternary_77634 = 0.0f;
 		}
-		offFl = (float)((int)t0 | (int)ternary_77617);
+		offFl = (float)((int)t0 | (int)ternary_77634);
 		// sendFl = sendFl | VR_AGP_FREE | VR_AGP_TWO;
 		sendFl = (float)((int)(float)((int)sendFl | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	}
@@ -6591,34 +6591,34 @@ void VR_AGP_PoseQC (int g_, int p)
 			t0 = qbi::rint(qbi::min_(1.0f, qbi::max_(0.0f, takeW)) * 127.0f);
 			if (pL)
 			{
-				ternary_77619 = 128.0f;
+				ternary_77636 = 128.0f;
 			}
 			else
 			{
-				ternary_77619 = 0.0f;
+				ternary_77636 = 0.0f;
 			}
-			takeB = t0 + ternary_77619;
+			takeB = t0 + ternary_77636;
 		}
 		// if(agposesend(g, reaching ? world : p, pL, sendFl + offFl * 256 + (body ? 65536 : 0), stretchB + takeB * 256, gx, gy, gz))
 	}
 	if (reaching != 0.0f)
 	{
-		ternary_77620 = G->world;
+		ternary_77637 = G->world;
 	}
 	else
 	{
-		ternary_77620 = p;
+		ternary_77637 = p;
 	}
 	t0 = sendFl + (offFl * 256.0f);
 	if (body != 0.0f)
 	{
-		ternary_77621 = 65536.0f;
+		ternary_77638 = 65536.0f;
 	}
 	else
 	{
-		ternary_77621 = 0.0f;
+		ternary_77638 = 0.0f;
 	}
-	t0 = QBUILTINF(qb::agposesend, g_, ternary_77620, pL, t0 + ternary_77621, stretchB + (takeB * 256.0f), gx, gy, gz) != 0.0f;
+	t0 = QBUILTINF(qb::agposesend, g_, ternary_77637, pL, t0 + ternary_77638, stretchB + (takeB * 256.0f), gx, gy, gz) != 0.0f;
 	if (QI(t0))
 	{
 		// return;
@@ -6633,13 +6633,13 @@ void VR_AGP_PoseQC (int g_, int p)
 	// WriteEntity(MSG_BROADCAST, reaching ? world : p);
 	if (reaching != 0.0f)
 	{
-		ternary_77622 = G->world;
+		ternary_77639 = G->world;
 	}
 	else
 	{
-		ternary_77622 = p;
+		ternary_77639 = p;
 	}
-	qc::WriteEntity(G->cVR_OffHand, ternary_77622);
+	qc::WriteEntity(G->cVR_OffHand, ternary_77639);
 	// WriteByte(MSG_BROADCAST, sendFl);
 	qc::WriteByte(G->cVR_OffHand, sendFl);
 	// WriteByte(MSG_BROADCAST, rint(min(1, max(0, vr_agp_wr)) * 255));
@@ -6746,7 +6746,7 @@ void VR_AGP_PoserThink ()
 {
 	QCPP_ENTERF(20150, 3);
 	float keepFt, t0;
-	int t1 = I(87031); // (read before written on a path: the VM's slot)
+	int t1 = I(87048); // (read before written on a path: the VM's slot)
 	int g_;
 	// entity g = self.owner;
 	g_ = E(G->self)->owner;
@@ -6776,7 +6776,7 @@ void VR_AGP_PoserThink ()
 		// if(g.vr_ag_poser == self) { g.vr_ag_poser = world; }
 		if (E(g_)->vr_ag_poser == G->self)
 		{
-			QSETI(g_, fld::vr_ag_poser, 664019, G->world);
+			QSETI(g_, fld::vr_ag_poser, 664033, G->world);
 		}
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
@@ -6784,7 +6784,7 @@ void VR_AGP_PoserThink ()
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 664024, G->time);
+	QSETF(G->self, fld::nextthink, 664038, G->time);
 	// if(g.vr_ag_prop || g.vr_knockdown)
 	if (QF(E(g_)->vr_ag_prop) || E(g_)->vr_knockdown)
 	{
@@ -6833,15 +6833,15 @@ void VR_AGP_Spawn (int g_)
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// e.classname = "vr_ag_poser";
-	QSETI(e, fld::classname, 664057, QSTR(71779, "vr_ag_poser"));
+	QSETI(e, fld::classname, 664071, QSTR(71786, "vr_ag_poser"));
 	// e.owner = g;
-	QSETI(e, fld::owner, 664059, g_);
+	QSETI(e, fld::owner, 664073, g_);
 	// e.think = VR_AGP_PoserThink;
-	QSETI(e, fld::think, 664061, G->VR_AGP_PoserThink);
+	QSETI(e, fld::think, 664075, G->VR_AGP_PoserThink);
 	// e.nextthink = time;
-	QSETF(e, fld::nextthink, 664063, G->time);
+	QSETF(e, fld::nextthink, 664077, G->time);
 	// g.vr_ag_poser = e;
-	QSETI(g_, fld::vr_ag_poser, 664065, e);
+	QSETI(g_, fld::vr_ag_poser, 664079, e);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -6852,7 +6852,7 @@ void vr_agp_act ()
 	QCPP_ENTERF(20152, 2);
 	// void() vr_agp_act = [0, vr_agp_act] { VR_AGP_Frame(); };
 	QCPP_STATE(0.0f, G->vr_agp_act);
-	QCPP_CALL(664069, 0, qct::VR_AGP_Frame);
+	QCPP_CALL(664083, 0, qct::VR_AGP_Frame);
 	QCPP_LEAVE(); return;
 }
 
@@ -6860,15 +6860,15 @@ void vr_agp_act ()
 void VR_AGP_Begin (float act)
 {
 	QCPP_ENTERF(20153, 7);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
-	float last, r, kind, ternary, ternary_77487, ternary_77488, ternary_77489, wasLeft, ternary_77491, ternary_77492, ternary_77493, ternary_77494, k2, hand, ternary_77497, ternary_77498, blade;
-	int w, ternary_77501, t0;
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
+	float last, r, kind, ternary, ternary_77504, ternary_77505, ternary_77506, wasLeft, ternary_77508, ternary_77509, ternary_77510, ternary_77511, k2, hand, ternary_77514, ternary_77515, blade;
+	int w, ternary_77518, t0;
 	// float last = self.vr_ag_act_kind;
 	last = E(G->self)->vr_ag_act_kind;
 	// self.vr_ag_act = act;
-	QSETF(G->self, fld::vr_ag_act, 664072, act);
+	QSETF(G->self, fld::vr_ag_act, 664086, act);
 	// self.vr_ag_act_cast = 0;
-	QSETF(G->self, fld::vr_ag_act_cast, 664074, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_cast, 664088, 0.0f);
 	// if(act == VR_AGP_PUNCH)
 	if (act == G->TRUE_)
 	{
@@ -6883,29 +6883,29 @@ void VR_AGP_Begin (float act)
 		{
 			if (r < 0.550000012f)
 			{
-				ternary_77487 = 1.0f;
+				ternary_77504 = 1.0f;
 			}
 			else
 			{
 				if (r < 0.720000029f)
 				{
-					ternary_77488 = 2.0f;
+					ternary_77505 = 2.0f;
 				}
 				else
 				{
 					if (r < 0.899999976f)
 					{
-						ternary_77489 = 3.0f;
+						ternary_77506 = 3.0f;
 					}
 					else
 					{
-						ternary_77489 = 4.0f;
+						ternary_77506 = 4.0f;
 					}
-					ternary_77488 = ternary_77489;
+					ternary_77505 = ternary_77506;
 				}
-				ternary_77487 = ternary_77488;
+				ternary_77504 = ternary_77505;
 			}
-			ternary = ternary_77487;
+			ternary = ternary_77504;
 		}
 		kind = ternary;
 		// if(self.vr_ag_act_combo > 0)
@@ -6919,40 +6919,40 @@ void VR_AGP_Begin (float act)
 				t0 = QI(qbi::random() < 0.600000024f);
 				if (t0)
 				{
-					ternary_77491 = 1.0f;
+					ternary_77508 = 1.0f;
 				}
 				else
 				{
 					t0 = QI(qbi::random() < 0.5f);
 					if (t0)
 					{
-						ternary_77492 = 3.0f;
+						ternary_77509 = 3.0f;
 					}
 					else
 					{
-						ternary_77492 = 4.0f;
+						ternary_77509 = 4.0f;
 					}
-					ternary_77491 = ternary_77492;
+					ternary_77508 = ternary_77509;
 				}
-				ternary_77493 = ternary_77491;
+				ternary_77510 = ternary_77508;
 			}
 			else
 			{
 				t0 = QI(qbi::random() < 0.600000024f);
 				if (t0)
 				{
-					ternary_77494 = 0.0f;
+					ternary_77511 = 0.0f;
 				}
 				else
 				{
-					ternary_77494 = 2.0f;
+					ternary_77511 = 2.0f;
 				}
-				ternary_77493 = ternary_77494;
+				ternary_77510 = ternary_77511;
 			}
-			kind = ternary_77493;
+			kind = ternary_77510;
 		}
 		// self.vr_ag_act_kind = kind;
-		QSETF(G->self, fld::vr_ag_act_kind, 664131, kind);
+		QSETF(G->self, fld::vr_ag_act_kind, 664145, kind);
 		// else if(act == VR_AGP_SWING)
 	}
 	else if (act == G->VR_ATT_DAGGER_)
@@ -6968,7 +6968,7 @@ void VR_AGP_Begin (float act)
 		}
 		// self.vr_ag_act_kind = min(3, k2);
 		F(OFS_RETURN) = qbi::min_(3.0f, k2);
-		QSETF(G->self, fld::vr_ag_act_kind, 664151, F(OFS_RETURN));
+		QSETF(G->self, fld::vr_ag_act_kind, 664165, F(OFS_RETURN));
 		// float hand = 0;
 		hand = 0.0f;
 		// if(self.vr_ag_prop2 && VR_AG_Class(self.vr_ag_wid2) != VR_AG_CLASS_MELEE)
@@ -6982,13 +6982,13 @@ void VR_AGP_Begin (float act)
 			// hand = self.vr_ag_prop.vr_ag_left ? 1 : 0; // (a gun and an axe: the blade's hand alone)
 			if (E(E(G->self)->vr_ag_prop)->vr_ag_left != 0.0f)
 			{
-				ternary_77497 = 1.0f;
+				ternary_77514 = 1.0f;
 			}
 			else
 			{
-				ternary_77497 = 0.0f;
+				ternary_77514 = 0.0f;
 			}
-			hand = ternary_77497;
+			hand = ternary_77514;
 			// else if(self.vr_ag_prop2)
 		}
 		else if (E(G->self)->vr_ag_prop2)
@@ -6996,13 +6996,13 @@ void VR_AGP_Begin (float act)
 			// hand = self.vr_ag_act_hand == 0 ? 1 : 0;
 			if (E(G->self)->vr_ag_act_hand == 0.0f)
 			{
-				ternary_77498 = 1.0f;
+				ternary_77515 = 1.0f;
 			}
 			else
 			{
-				ternary_77498 = 0.0f;
+				ternary_77515 = 0.0f;
 			}
-			hand = ternary_77498;
+			hand = ternary_77515;
 			// if(random() < 0.25)
 			t0 = QI(qbi::random() < 0.25f);
 			if (t0)
@@ -7012,34 +7012,34 @@ void VR_AGP_Begin (float act)
 			}
 			// self.vr_ag_act_hand = hand;
 		}
-		QSETF(G->self, fld::vr_ag_act_hand, 664183, hand);
+		QSETF(G->self, fld::vr_ag_act_hand, 664197, hand);
 		// else
 		// self.vr_ag_act_kind = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::vr_ag_act_kind, 664186, 0.0f);
+		QSETF(G->self, fld::vr_ag_act_kind, 664200, 0.0f);
 		// self.vr_ag_act_at = time;
 	}
-	QSETF(G->self, fld::vr_ag_act_at, 664188, G->time);
+	QSETF(G->self, fld::vr_ag_act_at, 664202, G->time);
 	// self.vr_ag_act_speed = min(1, max(0.1, cvar_hget(cvarh_vr_agrunt_melee_speed))) * VR_Attr_Mult(self, VR_ATTR_ST_MELEE);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_melee_speed);
 	F(OFS_RETURN) = qbi::max_(0.100000001f, F(OFS_RETURN));
 	t0 = QI(qbi::min_(1.0f, F(OFS_RETURN)));
 	t0 = QI(QF(t0) * qc::VR_Attr_Mult(G->self, G->AID_LAVA_NAILS_));
-	t1 = QF(QCPP_ADDRESS(G->self, fld::vr_ag_act_speed, 664203));
+	t1 = QF(QCPP_ADDRESS(G->self, fld::vr_ag_act_speed, 664217));
 	QCPP_STOREP(QI(t1), t0);
 	// self.vr_ag_act_var = random();
 	F(OFS_RETURN) = qbi::random();
-	QSETF(G->self, fld::vr_ag_act_var, 664206, F(OFS_RETURN));
+	QSETF(G->self, fld::vr_ag_act_var, 664220, F(OFS_RETURN));
 	// self.vr_ag_act_hit = 0;
-	QSETF(G->self, fld::vr_ag_act_hit, 664208, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_hit, 664222, 0.0f);
 	// self.vr_ag_act_hitl = 0;
-	QSETF(G->self, fld::vr_ag_act_hitl, 664210, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_hitl, 664224, 0.0f);
 	// self.vr_ag_act_tick = time;
-	QSETF(G->self, fld::vr_ag_act_tick, 664212, G->time);
+	QSETF(G->self, fld::vr_ag_act_tick, 664226, G->time);
 	// self.vr_ag_aim = '0 0 0';
-	QSETV3(G->self, fld::vr_ag_aim, 664214, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::vr_ag_aim, 664228, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(act == VR_AGP_SWING)
 	if (act == G->VR_ATT_DAGGER_)
 	{
@@ -7053,13 +7053,13 @@ void VR_AGP_Begin (float act)
 		// string w = blade ? "knight/sword1.wav" : "weapons/ax1.wav";
 		if (blade != 0.0f)
 		{
-			ternary_77501 = QSTR(54506, "knight/sword1.wav");
+			ternary_77518 = QSTR(54513, "knight/sword1.wav");
 		}
 		else
 		{
-			ternary_77501 = QSTR(54505, "weapons/ax1.wav");
+			ternary_77518 = QSTR(54512, "weapons/ax1.wav");
 		}
-		w = ternary_77501;
+		w = ternary_77518;
 		// VR_SoundVaried(self, CHAN_WEAPON, w, 1, ATTN_NORM); // (the swing's whoosh; its hit sounds are the weapon's)
 		qc::VR_SoundVaried(G->self, G->TRUE_, w, 1.0f, G->TRUE_);
 	}
@@ -7073,12 +7073,12 @@ void VR_AGP_Begin (float act)
 void VR_AGP_ShoveAim (int g_)
 {
 	QCPP_ENTERF(20154, 6);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
 	int p, t0;
 	// entity p = g.vr_ag_prop;
 	p = E(g_)->vr_ag_prop;
 	// g.vr_ag_aim = '0 0 0';
-	QSETV3(g_, fld::vr_ag_aim, 664240, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(g_, fld::vr_ag_aim, 664254, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(p && g.enemy && VR_AG_Class(p.weapon) != VR_AG_CLASS_MELEE)
 	t0 = QI(QF(p) && QF(E(g_)->enemy));
 	if (t0)
@@ -7090,7 +7090,7 @@ void VR_AGP_ShoveAim (int g_)
 		// makevectors([0, g.angles_y, 0]);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 		// g.vr_ag_aim = v_forward; // (straight ahead: ai_face turns it to you)
-		QSETV3(g_, fld::vr_ag_aim, 664253, G->v_forward);
+		QSETV3(g_, fld::vr_ag_aim, 664267, G->v_forward);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -7112,26 +7112,26 @@ void VR_AGP_Shove ()
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_ag_act = VR_AGP_SHOVE;
-	QSETF(G->self, fld::vr_ag_act, 664262, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::vr_ag_act, 664276, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.vr_ag_act_cast = 0;
-	QSETF(G->self, fld::vr_ag_act_cast, 664264, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_cast, 664278, 0.0f);
 	// self.vr_ag_act_kind = 0;
-	QSETF(G->self, fld::vr_ag_act_kind, 664266, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_kind, 664280, 0.0f);
 	// self.vr_ag_act_hand = 0;
-	QSETF(G->self, fld::vr_ag_act_hand, 664268, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_hand, 664282, 0.0f);
 	// self.vr_ag_act_at = time;
-	QSETF(G->self, fld::vr_ag_act_at, 664270, G->time);
+	QSETF(G->self, fld::vr_ag_act_at, 664284, G->time);
 	// self.vr_ag_act_var = random();
 	F(OFS_RETURN) = qbi::random();
-	QSETF(G->self, fld::vr_ag_act_var, 664273, F(OFS_RETURN));
+	QSETF(G->self, fld::vr_ag_act_var, 664287, F(OFS_RETURN));
 	// self.vr_ag_act_hit = 0;
-	QSETF(G->self, fld::vr_ag_act_hit, 664275, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_hit, 664289, 0.0f);
 	// self.vr_ag_act_hitl = 1; // (no left blow)
-	QSETF(G->self, fld::vr_ag_act_hitl, 664277, 1.0f);
+	QSETF(G->self, fld::vr_ag_act_hitl, 664291, 1.0f);
 	// self.vr_ag_act_tick = time;
-	QSETF(G->self, fld::vr_ag_act_tick, 664279, G->time);
+	QSETF(G->self, fld::vr_ag_act_tick, 664293, G->time);
 	// self.vr_ag_demo = 0;
-	QSETF(G->self, fld::vr_ag_demo, 664281, 0.0f);
+	QSETF(G->self, fld::vr_ag_demo, 664295, 0.0f);
 	// VR_AGP_ShoveAim(self);
 	qc::VR_AGP_ShoveAim(G->self);
 	// VR_AG_Log(sprintf("agp: shove starts (%s)", self.vr_ag_prop ? self.vr_ag_prop.netname : "fists"));
@@ -7141,9 +7141,9 @@ void VR_AGP_Shove ()
 	}
 	else
 	{
-		ternary = QSTR(55230, "fists");
+		ternary = QSTR(55237, "fists");
 	}
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71780, "agp: shove starts (%s)"), ternary)));
+	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71787, "agp: shove starts (%s)"), ternary)));
 	// vr_agp_act();
 	qc::vr_agp_act();
 	// };
@@ -7158,28 +7158,28 @@ void VR_AGP_Cast ()
 	// entity p = self.vr_ag_prop;
 	p = E(G->self)->vr_ag_prop;
 	// self.vr_ag_act = VR_AGP_CAST;
-	QSETF(G->self, fld::vr_ag_act, 664299, G->AID_LAVA_NAILS_);
+	QSETF(G->self, fld::vr_ag_act, 664313, G->AID_LAVA_NAILS_);
 	// self.vr_ag_act_cast = 1;
-	QSETF(G->self, fld::vr_ag_act_cast, 664301, 1.0f);
+	QSETF(G->self, fld::vr_ag_act_cast, 664315, 1.0f);
 	// self.vr_ag_act_kind = 0;
-	QSETF(G->self, fld::vr_ag_act_kind, 664303, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_kind, 664317, 0.0f);
 	// self.vr_ag_act_hand = 0;
-	QSETF(G->self, fld::vr_ag_act_hand, 664305, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_hand, 664319, 0.0f);
 	// self.vr_ag_act_at = time;
-	QSETF(G->self, fld::vr_ag_act_at, 664307, G->time);
+	QSETF(G->self, fld::vr_ag_act_at, 664321, G->time);
 	// self.vr_ag_act_speed = 1;
-	QSETF(G->self, fld::vr_ag_act_speed, 664309, 1.0f);
+	QSETF(G->self, fld::vr_ag_act_speed, 664323, 1.0f);
 	// self.vr_ag_act_var = random();
 	F(OFS_RETURN) = qbi::random();
-	QSETF(G->self, fld::vr_ag_act_var, 664312, F(OFS_RETURN));
+	QSETF(G->self, fld::vr_ag_act_var, 664326, F(OFS_RETURN));
 	// self.vr_ag_act_hit = 0;
-	QSETF(G->self, fld::vr_ag_act_hit, 664314, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_hit, 664328, 0.0f);
 	// self.vr_ag_act_hitl = 1; // (no left blow)
-	QSETF(G->self, fld::vr_ag_act_hitl, 664316, 1.0f);
+	QSETF(G->self, fld::vr_ag_act_hitl, 664330, 1.0f);
 	// self.vr_ag_act_tick = time;
-	QSETF(G->self, fld::vr_ag_act_tick, 664318, G->time);
+	QSETF(G->self, fld::vr_ag_act_tick, 664332, G->time);
 	// self.vr_ag_demo = 0;
-	QSETF(G->self, fld::vr_ag_demo, 664320, 0.0f);
+	QSETF(G->self, fld::vr_ag_demo, 664334, 0.0f);
 	// VR_AGP_ShoveAim(self); // (a gun kept at you)
 	qc::VR_AGP_ShoveAim(G->self);
 	// VR_AG_Log(sprintf("agp: casting (%s)", p ? p.netname : "fists"));
@@ -7189,9 +7189,9 @@ void VR_AGP_Cast ()
 	}
 	else
 	{
-		ternary = QSTR(55230, "fists");
+		ternary = QSTR(55237, "fists");
 	}
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71781, "agp: casting (%s)"), ternary)));
+	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71788, "agp: casting (%s)"), ternary)));
 	// vr_agp_act();
 	qc::vr_agp_act();
 	// };
@@ -7207,7 +7207,7 @@ void VR_AGP_Thrust ()
 	// VR_AGP_ShoveAim(self); // (its gun at you: its aimed hold under the thrust)
 	qc::VR_AGP_ShoveAim(G->self);
 	// VR_AG_Log(sprintf("agp: bayonet thrust starts (%s)", self.vr_ag_prop.netname));
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71782, "agp: bayonet thrust starts (%s)"), QF(E(E(G->self)->vr_ag_prop)->netname))));
+	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71789, "agp: bayonet thrust starts (%s)"), QF(E(E(G->self)->vr_ag_prop)->netname))));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -7217,7 +7217,7 @@ void VR_AGP_Attack ()
 {
 	QCPP_ENTERF(20158, 3);
 	float t0;
-	int t1 = I(87031); // (read before written on a path: the VM's slot)
+	int t1 = I(87048); // (read before written on a path: the VM's slot)
 	int p;
 	// entity p = self.vr_ag_prop;
 	p = E(G->self)->vr_ag_prop;
@@ -7264,7 +7264,7 @@ void VR_AGP_Attack ()
 	if (!p)
 	{
 		// self.vr_ag_act_combo = 0;
-		QSETF(G->self, fld::vr_ag_act_combo, 664376, 0.0f);
+		QSETF(G->self, fld::vr_ag_act_combo, 664390, 0.0f);
 		// VR_AGP_Begin(VR_AGP_PUNCH);
 		qc::VR_AGP_Begin(G->TRUE_);
 		// };
@@ -7280,11 +7280,11 @@ void VR_AGP_Attack ()
 void VR_AGP_Frame ()
 {
 	QCPP_ENTERF(20159, 5);
-	float demo, s, sp, step, ternary, ternary_77487, keep, ternary_77489, ternary_77490, was, t1;
+	float demo, s, sp, step, ternary, ternary_77504, keep, ternary_77506, ternary_77507, was, t1;
 	int t0;
 	glm::vec3 to;
 	// self.vr_ag_act_tick = time;
-	QSETF(G->self, fld::vr_ag_act_tick, 664383, G->time);
+	QSETF(G->self, fld::vr_ag_act_tick, 664397, G->time);
 	// float demo = self.vr_ag_demo && !self.enemy; // (vr_agrunt_strike_demo's: at the air, standing)
 	t0 = QI(E(G->self)->vr_ag_demo);
 	t1 = QF(t0) != 0.0f;
@@ -7334,7 +7334,7 @@ void VR_AGP_Frame ()
 	// self.frame = VR_AM_StandFrame(self, floor(s * sp * 10)); // (its stand frames: its legs under the arms)
 	F(OFS_RETURN) = qbi::floor((s * sp) * 10.0f);
 	F(OFS_RETURN) = qc::VR_AM_StandFrame(G->self, F(OFS_RETURN));
-	QSETF(G->self, fld::frame, 664423, F(OFS_RETURN));
+	QSETF(G->self, fld::frame, 664437, F(OFS_RETURN));
 	// if(self.vr_ag_act == VR_AGP_SHOVE || self.vr_ag_act == VR_AGP_CAST)
 	t0 = QI(E(G->self)->vr_ag_act == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	if (!t0)
@@ -7379,19 +7379,19 @@ void VR_AGP_Frame ()
 				// step = cvar_hget(s < vr_agp_tw ? cvarh_vr_agrunt_thrust_step_draw : cvarh_vr_agrunt_thrust_step_drive) * sp;
 				if (s < G->vr_agp_tw)
 				{
-					ternary_77487 = G->cvarh_vr_agrunt_thrust_step_draw;
+					ternary_77504 = G->cvarh_vr_agrunt_thrust_step_draw;
 				}
 				else
 				{
-					ternary_77487 = G->cvarh_vr_agrunt_thrust_step_drive;
+					ternary_77504 = G->cvarh_vr_agrunt_thrust_step_drive;
 				}
-				step = qbi::cvar_hget(ternary_77487) * sp;
+				step = qbi::cvar_hget(ternary_77504) * sp;
 			}
 			// float keep = self.vr_ag_act == VR_AGP_SWING ? VR_AG_MeleeStandoff(self) :
 			if (E(G->self)->vr_ag_act == G->VR_ATT_DAGGER_)
 			{
 				t0 = QI(qc::VR_AG_MeleeStandoff(G->self));
-				ternary_77489 = QF(t0);
+				ternary_77506 = QF(t0);
 				// self.vr_ag_act == VR_AGP_THRUST ? cvar_hget(cvarh_vr_agrunt_thrust_keep) : 0;
 			}
 			else
@@ -7399,15 +7399,15 @@ void VR_AGP_Frame ()
 				if (E(G->self)->vr_ag_act == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 				{
 					t0 = QI(qbi::cvar_hget(G->cvarh_vr_agrunt_thrust_keep));
-					ternary_77490 = QF(t0);
+					ternary_77507 = QF(t0);
 				}
 				else
 				{
-					ternary_77490 = 0.0f;
+					ternary_77507 = 0.0f;
 				}
-				ternary_77489 = ternary_77490;
+				ternary_77506 = ternary_77507;
 			}
-			keep = ternary_77489;
+			keep = ternary_77506;
 			// if(keep > 0)
 			if (keep > 0.0f)
 			{
@@ -7446,7 +7446,7 @@ void VR_AGP_Frame ()
 	}
 	was = E(G->self)->vr_ag_act;
 	// self.vr_ag_act = 0;
-	QSETF(G->self, fld::vr_ag_act, 664516, 0.0f);
+	QSETF(G->self, fld::vr_ag_act, 664530, 0.0f);
 	// if(self.vr_ag_act_cast)
 	if (E(G->self)->vr_ag_act_cast != 0.0f)
 	{
@@ -7454,7 +7454,7 @@ void VR_AGP_Frame ()
 		was = -1.0f;
 	}
 	// self.vr_ag_act_cast = 0;
-	QSETF(G->self, fld::vr_ag_act_cast, 664522, 0.0f);
+	QSETF(G->self, fld::vr_ag_act_cast, 664536, 0.0f);
 	// if(was == VR_AGP_PUNCH && self.enemy && self.enemy.health > 0 && self.vr_ag_act_combo < 2 && random() < 0.55 &&
 	t1 = QF(E(G->self)->enemy);
 	t0 = QI((was == G->TRUE_) && t1);
@@ -7482,7 +7482,7 @@ void VR_AGP_Frame ()
 	if (QF(t0) && t1)
 	{
 		// self.vr_ag_act_combo = self.vr_ag_act_combo + 1;
-		QSETF(G->self, fld::vr_ag_act_combo, 664551, E(G->self)->vr_ag_act_combo + 1.0f);
+		QSETF(G->self, fld::vr_ag_act_combo, 664565, E(G->self)->vr_ag_act_combo + 1.0f);
 		// VR_AGP_Begin(VR_AGP_PUNCH);
 		qc::VR_AGP_Begin(G->TRUE_);
 		// return;
@@ -7526,14 +7526,14 @@ void VR_AGP_Frame ()
 	if (demo != 0.0f)
 	{
 		// self.vr_ag_demo = 0;
-		QSETF(G->self, fld::vr_ag_demo, 664591, 0.0f);
+		QSETF(G->self, fld::vr_ag_demo, 664605, 0.0f);
 		// self.th_stand();
 		QCALLD(E(G->self)->th_stand);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_ag_demo = 0;
-	QSETF(G->self, fld::vr_ag_demo, 664596, 0.0f);
+	QSETF(G->self, fld::vr_ag_demo, 664610, 0.0f);
 	// VR_AG_AfterAttack();
 	qc::VR_AG_AfterAttack();
 	// };
@@ -7584,7 +7584,7 @@ void VR_AGP_Demo (int g_, float c)
 		// g.vr_ag_demo_next = time + 1 + random();
 		t0 = G->time + 1.0f;
 		t0 = t0 + qbi::random();
-		QSETF(g_, fld::vr_ag_demo_next, 664636, t0);
+		QSETF(g_, fld::vr_ag_demo_next, 664650, t0);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -7598,19 +7598,19 @@ void VR_AGP_Demo (int g_, float c)
 	t0 = G->time + 1.60000002f;
 	t1 = QI(qbi::random() * 0.800000012f);
 	t0 = t0 + QF(t1);
-	QSETF(g_, fld::vr_ag_demo_next, 664647, t0);
+	QSETF(g_, fld::vr_ag_demo_next, 664661, t0);
 	// entity oldself = self;
 	oldself = G->self;
 	// self = g;
 	G->self = g_;
 	// self.vr_ag_demo = 1;
-	QSETF(G->self, fld::vr_ag_demo, 664651, 1.0f);
+	QSETF(G->self, fld::vr_ag_demo, 664665, 1.0f);
 	// VR_AGP_Attack();
 	qc::VR_AGP_Attack();
 	// self.vr_ag_act_hit = 2; // (no blow dealt: the air, never a neighbour in the row)
-	QSETF(G->self, fld::vr_ag_act_hit, 664654, 2.0f);
+	QSETF(G->self, fld::vr_ag_act_hit, 664668, 2.0f);
 	// self.vr_ag_act_hitl = 1;
-	QSETF(G->self, fld::vr_ag_act_hitl, 664656, 1.0f);
+	QSETF(G->self, fld::vr_ag_act_hitl, 664670, 1.0f);
 	// self = oldself;
 	G->self = oldself;
 	// };

@@ -53,9 +53,9 @@ void spawn_think ()
 {
 	QCPP_ENTERF(7091, 6);
 	// self.think = spawn_think;
-	QSETI(G->self, fld::think, 376965, G->spawn_think);
+	QSETI(G->self, fld::think, 376974, G->spawn_think);
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 376968, G->time + 1.0f);
+	QSETF(G->self, fld::nextthink, 376977, G->time + 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -80,19 +80,19 @@ void spawn_use ()
 		spawnentity = E(G->self)->spawnmaster;
 		// spawnentity.model = spawnentity.spawnmodel;
 	}
-	QSETI(spawnentity, fld::model, 376983, E(spawnentity)->spawnmodel);
+	QSETI(spawnentity, fld::model, 376992, E(spawnentity)->spawnmodel);
 	// spawnentity.solid = spawnentity.spawnsolidtype;
-	QSETF(spawnentity, fld::solid, 376986, E(spawnentity)->spawnsolidtype);
+	QSETF(spawnentity, fld::solid, 376995, E(spawnentity)->spawnsolidtype);
 	// spawnentity.think = spawnentity.spawnthink;
-	QSETI(spawnentity, fld::think, 376989, E(spawnentity)->spawnthink);
+	QSETI(spawnentity, fld::think, 376998, E(spawnentity)->spawnthink);
 	// setmodel(spawnentity, spawnentity.model);
 	QBUILTIN(qb::setmodel, spawnentity, QF(E(spawnentity)->model));
 	// setorigin(spawnentity, spawnentity.origin);
 	QBUILTIN(qb::setorigin, spawnentity, E(spawnentity)->origin);
 	// spawnentity.mins = spawnentity.spawnmins;
-	QSETV3(spawnentity, fld::mins, 376998, E(spawnentity)->spawnmins);
+	QSETV3(spawnentity, fld::mins, 377007, E(spawnentity)->spawnmins);
 	// spawnentity.maxs = spawnentity.spawnmaxs;
-	QSETV3(spawnentity, fld::maxs, 377001, E(spawnentity)->spawnmaxs);
+	QSETV3(spawnentity, fld::maxs, 377010, E(spawnentity)->spawnmaxs);
 	// setsize(spawnentity, spawnentity.mins, spawnentity.maxs);
 	QBUILTIN(qb::setsize, spawnentity, E(spawnentity)->mins, E(spawnentity)->maxs);
 	// if(self.spawnsilent == 0)
@@ -105,9 +105,9 @@ void spawn_use ()
 	if (G->horn_active != 0.0f)
 	{
 		// spawnentity.charmer = horn_charmer;
-		QSETI(spawnentity, fld::charmer, 377014, G->horn_charmer);
+		QSETI(spawnentity, fld::charmer, 377023, G->horn_charmer);
 		// spawnentity.charmed = 1;
-		QSETF(spawnentity, fld::charmed, 377016, 1.0f);
+		QSETF(spawnentity, fld::charmed, 377025, 1.0f);
 	}
 	// if(spawnentity.flags & FL_MONSTER)
 	if ((float)((int)E(spawnentity)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -128,7 +128,7 @@ void spawn_use ()
 		if (G->horn_active != 0.0f)
 		{
 			// spawnentity.effects = spawnentity.effects | EF_DIMLIGHT;
-			QSETF(spawnentity, fld::effects, 377041, (float)((int)E(spawnentity)->effects | (int)G->FL_CLIENT_));
+			QSETF(spawnentity, fld::effects, 377050, (float)((int)E(spawnentity)->effects | (int)G->FL_CLIENT_));
 		}
 		// if((self.spawnmulti == 0) && (horn_active == 0))
 	}
@@ -177,33 +177,33 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self);
 		// self.spawnfunction = monster_dog;
-		QSETI(G->self, fld::spawnfunction, 377065, G->monster_dog);
+		QSETI(G->self, fld::spawnfunction, 377074, G->monster_dog);
 		// self.spawnclassname = "monster_dog";
-		QSETI(G->self, fld::spawnclassname, 377067, QSTR(53512, "monster_dog"));
+		QSETI(G->self, fld::spawnclassname, 377076, QSTR(53519, "monster_dog"));
 		// self.classname = self.spawnclassname;
-		QSETI(G->self, fld::classname, 377070, E(G->self)->spawnclassname);
+		QSETI(G->self, fld::classname, 377079, E(G->self)->spawnclassname);
 		// self.spawnfunction();
 		QCALLD(E(G->self)->spawnfunction);
 		// self.spawnmodel = self.model;
-		QSETI(G->self, fld::spawnmodel, 377075, E(G->self)->model);
+		QSETI(G->self, fld::spawnmodel, 377084, E(G->self)->model);
 		// self.spawnmins = self.mins;
-		QSETV3(G->self, fld::spawnmins, 377078, E(G->self)->mins);
+		QSETV3(G->self, fld::spawnmins, 377087, E(G->self)->mins);
 		// self.spawnmaxs = self.maxs;
-		QSETV3(G->self, fld::spawnmaxs, 377081, E(G->self)->maxs);
+		QSETV3(G->self, fld::spawnmaxs, 377090, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
-		QSETF(G->self, fld::spawnsolidtype, 377091, E(G->self)->solid);
+		QSETF(G->self, fld::spawnsolidtype, 377100, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 377093, 0.0f);
+		QSETF(G->self, fld::solid, 377102, 0.0f);
 		// self.spawnthink = self.think;
-		QSETI(G->self, fld::spawnthink, 377096, E(G->self)->think);
+		QSETI(G->self, fld::spawnthink, 377105, E(G->self)->think);
 		// self.think = spawn_think;
-		QSETI(G->self, fld::think, 377098, G->spawn_think);
+		QSETI(G->self, fld::think, 377107, G->spawn_think);
 		// self.nextthink = time + 1;
-		QSETF(G->self, fld::nextthink, 377101, G->time + 1.0f);
+		QSETF(G->self, fld::nextthink, 377110, G->time + 1.0f);
 		// if(spawnchance<0.5 && monster==tempself)
 		if ((spawnchance < 0.5f) && (monster == t0))
 		{
@@ -215,33 +215,33 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self);
 		// self.spawnfunction = monster_ogre;
-		QSETI(G->self, fld::spawnfunction, 377113, G->monster_ogre);
+		QSETI(G->self, fld::spawnfunction, 377122, G->monster_ogre);
 		// self.spawnclassname = "monster_ogre";
-		QSETI(G->self, fld::spawnclassname, 377115, QSTR(53617, "monster_ogre"));
+		QSETI(G->self, fld::spawnclassname, 377124, QSTR(53624, "monster_ogre"));
 		// self.classname = self.spawnclassname;
-		QSETI(G->self, fld::classname, 377118, E(G->self)->spawnclassname);
+		QSETI(G->self, fld::classname, 377127, E(G->self)->spawnclassname);
 		// self.spawnfunction();
 		QCALLD(E(G->self)->spawnfunction);
 		// self.spawnmodel = self.model;
-		QSETI(G->self, fld::spawnmodel, 377123, E(G->self)->model);
+		QSETI(G->self, fld::spawnmodel, 377132, E(G->self)->model);
 		// self.spawnmins = self.mins;
-		QSETV3(G->self, fld::spawnmins, 377126, E(G->self)->mins);
+		QSETV3(G->self, fld::spawnmins, 377135, E(G->self)->mins);
 		// self.spawnmaxs = self.maxs;
-		QSETV3(G->self, fld::spawnmaxs, 377129, E(G->self)->maxs);
+		QSETV3(G->self, fld::spawnmaxs, 377138, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
-		QSETF(G->self, fld::spawnsolidtype, 377139, E(G->self)->solid);
+		QSETF(G->self, fld::spawnsolidtype, 377148, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 377141, 0.0f);
+		QSETF(G->self, fld::solid, 377150, 0.0f);
 		// self.spawnthink = self.think;
-		QSETI(G->self, fld::spawnthink, 377144, E(G->self)->think);
+		QSETI(G->self, fld::spawnthink, 377153, E(G->self)->think);
 		// self.think = spawn_think;
-		QSETI(G->self, fld::think, 377146, G->spawn_think);
+		QSETI(G->self, fld::think, 377155, G->spawn_think);
 		// self.nextthink = time + 1;
-		QSETF(G->self, fld::nextthink, 377149, G->time + 1.0f);
+		QSETF(G->self, fld::nextthink, 377158, G->time + 1.0f);
 		// if(spawnchance<0.8 && monster==tempself)
 		if ((spawnchance < 0.800000012f) && (monster == t0))
 		{
@@ -253,33 +253,33 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self);
 		// self.spawnfunction = monster_demon1;
-		QSETI(G->self, fld::spawnfunction, 377161, G->monster_demon1);
+		QSETI(G->self, fld::spawnfunction, 377170, G->monster_demon1);
 		// self.spawnclassname = "monster_demon1";
-		QSETI(G->self, fld::spawnclassname, 377163, QSTR(53513, "monster_demon1"));
+		QSETI(G->self, fld::spawnclassname, 377172, QSTR(53520, "monster_demon1"));
 		// self.classname = self.spawnclassname;
-		QSETI(G->self, fld::classname, 377166, E(G->self)->spawnclassname);
+		QSETI(G->self, fld::classname, 377175, E(G->self)->spawnclassname);
 		// self.spawnfunction();
 		QCALLD(E(G->self)->spawnfunction);
 		// self.spawnmodel = self.model;
-		QSETI(G->self, fld::spawnmodel, 377171, E(G->self)->model);
+		QSETI(G->self, fld::spawnmodel, 377180, E(G->self)->model);
 		// self.spawnmins = self.mins;
-		QSETV3(G->self, fld::spawnmins, 377174, E(G->self)->mins);
+		QSETV3(G->self, fld::spawnmins, 377183, E(G->self)->mins);
 		// self.spawnmaxs = self.maxs;
-		QSETV3(G->self, fld::spawnmaxs, 377177, E(G->self)->maxs);
+		QSETV3(G->self, fld::spawnmaxs, 377186, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
-		QSETF(G->self, fld::spawnsolidtype, 377187, E(G->self)->solid);
+		QSETF(G->self, fld::spawnsolidtype, 377196, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 377189, 0.0f);
+		QSETF(G->self, fld::solid, 377198, 0.0f);
 		// self.spawnthink = self.think;
-		QSETI(G->self, fld::spawnthink, 377192, E(G->self)->think);
+		QSETI(G->self, fld::spawnthink, 377201, E(G->self)->think);
 		// self.think = spawn_think;
-		QSETI(G->self, fld::think, 377194, G->spawn_think);
+		QSETI(G->self, fld::think, 377203, G->spawn_think);
 		// self.nextthink = time + 1;
-		QSETF(G->self, fld::nextthink, 377197, G->time + 1.0f);
+		QSETF(G->self, fld::nextthink, 377206, G->time + 1.0f);
 		// if(spawnchance<0.92 && monster==tempself)
 		if ((spawnchance < 0.920000017f) && (monster == t0))
 		{
@@ -291,33 +291,33 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self);
 		// self.spawnfunction = monster_zombie;
-		QSETI(G->self, fld::spawnfunction, 377209, G->monster_zombie);
+		QSETI(G->self, fld::spawnfunction, 377218, G->monster_zombie);
 		// self.spawnclassname = "monster_zombie";
-		QSETI(G->self, fld::spawnclassname, 377211, QSTR(53628, "monster_zombie"));
+		QSETI(G->self, fld::spawnclassname, 377220, QSTR(53635, "monster_zombie"));
 		// self.classname = self.spawnclassname;
-		QSETI(G->self, fld::classname, 377214, E(G->self)->spawnclassname);
+		QSETI(G->self, fld::classname, 377223, E(G->self)->spawnclassname);
 		// self.spawnfunction();
 		QCALLD(E(G->self)->spawnfunction);
 		// self.spawnmodel = self.model;
-		QSETI(G->self, fld::spawnmodel, 377219, E(G->self)->model);
+		QSETI(G->self, fld::spawnmodel, 377228, E(G->self)->model);
 		// self.spawnmins = self.mins;
-		QSETV3(G->self, fld::spawnmins, 377222, E(G->self)->mins);
+		QSETV3(G->self, fld::spawnmins, 377231, E(G->self)->mins);
 		// self.spawnmaxs = self.maxs;
-		QSETV3(G->self, fld::spawnmaxs, 377225, E(G->self)->maxs);
+		QSETV3(G->self, fld::spawnmaxs, 377234, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
-		QSETF(G->self, fld::spawnsolidtype, 377235, E(G->self)->solid);
+		QSETF(G->self, fld::spawnsolidtype, 377244, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 377237, 0.0f);
+		QSETF(G->self, fld::solid, 377246, 0.0f);
 		// self.spawnthink = self.think;
-		QSETI(G->self, fld::spawnthink, 377240, E(G->self)->think);
+		QSETI(G->self, fld::spawnthink, 377249, E(G->self)->think);
 		// self.think = spawn_think;
-		QSETI(G->self, fld::think, 377242, G->spawn_think);
+		QSETI(G->self, fld::think, 377251, G->spawn_think);
 		// self.nextthink = time + 1;
-		QSETF(G->self, fld::nextthink, 377245, G->time + 1.0f);
+		QSETF(G->self, fld::nextthink, 377254, G->time + 1.0f);
 		// if(spawnchance<0.97 && monster==tempself)
 		if ((spawnchance < 0.970000029f) && (monster == t0))
 		{
@@ -329,33 +329,33 @@ void func_spawn ()
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self);
 		// self.spawnfunction = monster_shambler;
-		QSETI(G->self, fld::spawnfunction, 377257, G->monster_shambler);
+		QSETI(G->self, fld::spawnfunction, 377266, G->monster_shambler);
 		// self.spawnclassname = "monster_shambler";
-		QSETI(G->self, fld::spawnclassname, 377259, QSTR(53623, "monster_shambler"));
+		QSETI(G->self, fld::spawnclassname, 377268, QSTR(53630, "monster_shambler"));
 		// self.classname = self.spawnclassname;
-		QSETI(G->self, fld::classname, 377262, E(G->self)->spawnclassname);
+		QSETI(G->self, fld::classname, 377271, E(G->self)->spawnclassname);
 		// self.spawnfunction();
 		QCALLD(E(G->self)->spawnfunction);
 		// self.spawnmodel = self.model;
-		QSETI(G->self, fld::spawnmodel, 377267, E(G->self)->model);
+		QSETI(G->self, fld::spawnmodel, 377276, E(G->self)->model);
 		// self.spawnmins = self.mins;
-		QSETV3(G->self, fld::spawnmins, 377270, E(G->self)->mins);
+		QSETV3(G->self, fld::spawnmins, 377279, E(G->self)->mins);
 		// self.spawnmaxs = self.maxs;
-		QSETV3(G->self, fld::spawnmaxs, 377273, E(G->self)->maxs);
+		QSETV3(G->self, fld::spawnmaxs, 377282, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
-		QSETF(G->self, fld::spawnsolidtype, 377283, E(G->self)->solid);
+		QSETF(G->self, fld::spawnsolidtype, 377292, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 377285, 0.0f);
+		QSETF(G->self, fld::solid, 377294, 0.0f);
 		// self.spawnthink = self.think;
-		QSETI(G->self, fld::spawnthink, 377288, E(G->self)->think);
+		QSETI(G->self, fld::spawnthink, 377297, E(G->self)->think);
 		// self.think = spawn_think;
-		QSETI(G->self, fld::think, 377290, G->spawn_think);
+		QSETI(G->self, fld::think, 377299, G->spawn_think);
 		// self.nextthink = time + 1;
-		QSETF(G->self, fld::nextthink, 377293, G->time + 1.0f);
+		QSETF(G->self, fld::nextthink, 377302, G->time + 1.0f);
 		// if(monster==tempself)
 		if (monster == t0)
 		{
@@ -378,10 +378,10 @@ void func_spawn ()
 		if (QCPP_SEQ(E(G->self)->spawnclassname, G->string_null))
 		{
 			// objerror("No spawnclassname defined");
-			QBUILTIN(qb::objerror, QSTR(62280, "No spawnclassname defined"));
+			QBUILTIN(qb::objerror, QSTR(62287, "No spawnclassname defined"));
 		}
 		// self.classname = self.spawnclassname;
-		QSETI(G->self, fld::classname, 377312, E(G->self)->spawnclassname);
+		QSETI(G->self, fld::classname, 377321, E(G->self)->spawnclassname);
 		// self.spawnfunction();
 		QCALLD(E(G->self)->spawnfunction);
 		// if(self.spawnmulti != 0)
@@ -391,27 +391,27 @@ void func_spawn ()
 			G->total_monsters = t2;
 		}
 		// self.spawnmodel = self.model;
-		QSETI(G->self, fld::spawnmodel, 377321, E(G->self)->model);
+		QSETI(G->self, fld::spawnmodel, 377330, E(G->self)->model);
 		// self.spawnmins = self.mins;
-		QSETV3(G->self, fld::spawnmins, 377324, E(G->self)->mins);
+		QSETV3(G->self, fld::spawnmins, 377333, E(G->self)->mins);
 		// self.spawnmaxs = self.maxs;
-		QSETV3(G->self, fld::spawnmaxs, 377327, E(G->self)->maxs);
+		QSETV3(G->self, fld::spawnmaxs, 377336, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 		// self.model = "";
-		QSETI(G->self, fld::model, 377332, QSTR(53418, ""));
+		QSETI(G->self, fld::model, 377341, QSTR(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
-		QSETF(G->self, fld::spawnsolidtype, 377339, E(G->self)->solid);
+		QSETF(G->self, fld::spawnsolidtype, 377348, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 377341, 0.0f);
+		QSETF(G->self, fld::solid, 377350, 0.0f);
 		// self.spawnthink = self.think;
-		QSETI(G->self, fld::spawnthink, 377344, E(G->self)->think);
+		QSETI(G->self, fld::spawnthink, 377353, E(G->self)->think);
 		// self.think = spawn_think;
-		QSETI(G->self, fld::think, 377346, G->spawn_think);
+		QSETI(G->self, fld::think, 377355, G->spawn_think);
 		// self.nextthink = time + 1;
-		QSETF(G->self, fld::nextthink, 377349, G->time + 1.0f);
+		QSETF(G->self, fld::nextthink, 377358, G->time + 1.0f);
 		// monster = self;
 		monster = G->self;
 		// self = tempself;
@@ -420,19 +420,19 @@ void func_spawn ()
 	// deathmatch = tempdeathmatch;
 	G->deathmatch = t1;
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 377354, 0.0f);
+	QSETF(G->self, fld::solid, 377363, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 377356, 0.0f);
+	QSETF(G->self, fld::movetype, 377365, 0.0f);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 377358, 0.0f);
+	QSETF(G->self, fld::modelindex, 377367, 0.0f);
 	// self.model = "";
-	QSETI(G->self, fld::model, 377360, QSTR(53418, ""));
+	QSETI(G->self, fld::model, 377369, QSTR(53425, ""));
 	// setmodel(self, self.model);  // set size and link into world
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// self.use = spawn_use;
-	QSETI(G->self, fld::use, 377365, G->spawn_use);
+	QSETI(G->self, fld::use, 377374, G->spawn_use);
 	// self.spawnmaster = monster;
-	QSETI(G->self, fld::spawnmaster, 377367, monster);
+	QSETI(G->self, fld::spawnmaster, 377376, monster);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -452,7 +452,7 @@ void func_spawn_small ()
 {
 	QCPP_ENTERF(7094, 1);
 	// func_spawn();
-	QCPP_CALL(377370, 0, qct::func_spawn);
+	QCPP_CALL(377379, 0, qct::func_spawn);
 	// };
 	QCPP_LEAVE(); return;
 }

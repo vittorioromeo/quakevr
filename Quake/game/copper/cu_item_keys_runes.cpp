@@ -71,12 +71,12 @@ void cu_key_sprint_name (int cu_cl, float cu_gold)
 	// if (cu_gold) sprint(cu_cl, " Gold ");
 	if (cu_gold != 0.0f)
 	{
-		qc::sprint(cu_cl, QSTR(75743, " Gold "));
+		qc::sprint(cu_cl, QSTR(75750, " Gold "));
 		// else sprint(cu_cl, " Silver ");
 	}
 	else
 	{
-		qc::sprint(cu_cl, QSTR(75744, " Silver "));
+		qc::sprint(cu_cl, QSTR(75751, " Silver "));
 		// sprint(cu_cl, cu_keyType);
 	}
 	qc::sprint(cu_cl, G->cu_keyType);
@@ -92,13 +92,13 @@ float cu_key_give_silver (int cu_cl)
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_)))
 	{
 		// sprint (cu_cl, "You got the");
-		qc::sprint(cu_cl, QSTR(75745, "You got the"));
+		qc::sprint(cu_cl, QSTR(75752, "You got the"));
 		// cu_key_sprint_name(cu_cl, cu_FALSE);
 		qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 		// sprint (cu_cl, "\n");
-		qc::sprint(cu_cl, QSTR(53503, "\n"));
+		qc::sprint(cu_cl, QSTR(53510, "\n"));
 		// cu_cl.items |= cu_IT_KEY1;
-		QSETF(cu_cl, fld::items, 790572, (float)((int)E(cu_cl)->items | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+		QSETF(cu_cl, fld::items, 790586, (float)((int)E(cu_cl)->items | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -109,16 +109,16 @@ float cu_key_give_silver (int cu_cl)
 		return QRET(0.0f);
 	}
 	// cu_cl.worldtype += 1;
-	QSETF(cu_cl, fld::worldtype, 790582, E(cu_cl)->worldtype + 1.0f);
+	QSETF(cu_cl, fld::worldtype, 790596, E(cu_cl)->worldtype + 1.0f);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75746, "You have "));
+	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_key_count_silver(cu_cl)));
 	QBUILTIN(qb::ftos, qc::cu_key_count_silver(cu_cl));
 	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// sprint (cu_cl, "s\n");
-	qc::sprint(cu_cl, QSTR(75747, "s\n"));
+	qc::sprint(cu_cl, QSTR(75754, "s\n"));
 	// return cu_TRUE;
 	return QRET(G->TRUE_);
 }
@@ -139,16 +139,16 @@ float cu_key_take_silver (int cu_cl)
 	{
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY1);
 		F(OFS_RETURN) = qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
-		QSETF(cu_cl, fld::items, 790612, F(OFS_RETURN));
+		QSETF(cu_cl, fld::items, 790626, F(OFS_RETURN));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
 	// cu_cl.worldtype -= 1;
-	QSETF(cu_cl, fld::worldtype, 790617, E(cu_cl)->worldtype - 1.0f);
+	QSETF(cu_cl, fld::worldtype, 790631, E(cu_cl)->worldtype - 1.0f);
 	// float cu_keys = cu_key_count_silver(cu_cl);
 	cu_keys = qc::cu_key_count_silver(cu_cl);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75746, "You have "));
+	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
 	QBUILTIN(qb::ftos, cu_keys);
 	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
@@ -158,12 +158,12 @@ float cu_key_take_silver (int cu_cl)
 	if (cu_keys > 1.0f)
 	{
 		// sprint (cu_cl, "s left\n");
-		qc::sprint(cu_cl, QSTR(75748, "s left\n"));
+		qc::sprint(cu_cl, QSTR(75755, "s left\n"));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
 	// sprint (cu_cl, " left\n");
-	qc::sprint(cu_cl, QSTR(54318, " left\n"));
+	qc::sprint(cu_cl, QSTR(54325, " left\n"));
 	// return cu_TRUE;
 	return QRET(G->TRUE_);
 }
@@ -186,19 +186,19 @@ float cu_key_take_silvers (int cu_cl, float cu_num)
 	{
 		// cu_cl.worldtype -= cu_num - 1;
 		t0 = E(cu_cl)->worldtype - (cu_num - 1.0f);
-		QSETF(cu_cl, fld::worldtype, 790654, t0);
+		QSETF(cu_cl, fld::worldtype, 790668, t0);
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY1);
 		F(OFS_RETURN) = qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
-		QSETF(cu_cl, fld::items, 790659, F(OFS_RETURN));
+		QSETF(cu_cl, fld::items, 790673, F(OFS_RETURN));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
 	// cu_cl.worldtype -= cu_num;
-	QSETF(cu_cl, fld::worldtype, 790664, E(cu_cl)->worldtype - cu_num);
+	QSETF(cu_cl, fld::worldtype, 790678, E(cu_cl)->worldtype - cu_num);
 	// cu_keys = cu_key_count_silver(cu_cl);
 	cu_keys = qc::cu_key_count_silver(cu_cl);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75746, "You have "));
+	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
 	QBUILTIN(qb::ftos, cu_keys);
 	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
@@ -208,12 +208,12 @@ float cu_key_take_silvers (int cu_cl, float cu_num)
 	if (cu_keys > 1.0f)
 	{
 		// sprint (cu_cl, "s left\n");
-		qc::sprint(cu_cl, QSTR(75748, "s left\n"));
+		qc::sprint(cu_cl, QSTR(75755, "s left\n"));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
 	// sprint (cu_cl, " left\n");
-	qc::sprint(cu_cl, QSTR(54318, " left\n"));
+	qc::sprint(cu_cl, QSTR(54325, " left\n"));
 	// return cu_TRUE;
 	return QRET(G->TRUE_);
 }
@@ -226,13 +226,13 @@ float cu_key_give_gold (int cu_cl)
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->QVR_VRBITS0_MAINHAND_BUSY_)))
 	{
 		// sprint (cu_cl, "You got the");
-		qc::sprint(cu_cl, QSTR(75745, "You got the"));
+		qc::sprint(cu_cl, QSTR(75752, "You got the"));
 		// cu_key_sprint_name(cu_cl, cu_TRUE);
 		qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 		// sprint (cu_cl, "\n");
-		qc::sprint(cu_cl, QSTR(53503, "\n"));
+		qc::sprint(cu_cl, QSTR(53510, "\n"));
 		// cu_cl.items |= cu_IT_KEY2;
-		QSETF(cu_cl, fld::items, 790704, (float)((int)E(cu_cl)->items | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
+		QSETF(cu_cl, fld::items, 790718, (float)((int)E(cu_cl)->items | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -243,16 +243,16 @@ float cu_key_give_gold (int cu_cl)
 		return QRET(0.0f);
 	}
 	// cu_cl.worldtype += 16;
-	QSETF(cu_cl, fld::worldtype, 790714, E(cu_cl)->worldtype + 16.0f);
+	QSETF(cu_cl, fld::worldtype, 790728, E(cu_cl)->worldtype + 16.0f);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75746, "You have "));
+	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_key_count_gold(cu_cl)));
 	QBUILTIN(qb::ftos, qc::cu_key_count_gold(cu_cl));
 	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// sprint (cu_cl, "s\n");
-	qc::sprint(cu_cl, QSTR(75747, "s\n"));
+	qc::sprint(cu_cl, QSTR(75754, "s\n"));
 	// return cu_TRUE;
 	return QRET(G->TRUE_);
 }
@@ -273,16 +273,16 @@ float cu_key_take_gold (int cu_cl)
 	{
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY2);
 		F(OFS_RETURN) = qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_);
-		QSETF(cu_cl, fld::items, 790744, F(OFS_RETURN));
+		QSETF(cu_cl, fld::items, 790758, F(OFS_RETURN));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
 	// cu_cl.worldtype -= 16;
-	QSETF(cu_cl, fld::worldtype, 790749, E(cu_cl)->worldtype - 16.0f);
+	QSETF(cu_cl, fld::worldtype, 790763, E(cu_cl)->worldtype - 16.0f);
 	// float cu_keys = cu_key_count_gold(cu_cl);
 	cu_keys = qc::cu_key_count_gold(cu_cl);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75746, "You have "));
+	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
 	QBUILTIN(qb::ftos, cu_keys);
 	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
@@ -292,12 +292,12 @@ float cu_key_take_gold (int cu_cl)
 	if (cu_keys > 1.0f)
 	{
 		// sprint (cu_cl, "s left\n");
-		qc::sprint(cu_cl, QSTR(75748, "s left\n"));
+		qc::sprint(cu_cl, QSTR(75755, "s left\n"));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
 	// sprint (cu_cl, " left\n");
-	qc::sprint(cu_cl, QSTR(54318, " left\n"));
+	qc::sprint(cu_cl, QSTR(54325, " left\n"));
 	// return cu_TRUE;
 	return QRET(G->TRUE_);
 }
@@ -320,20 +320,20 @@ float cu_key_take_golds (int cu_cl, float cu_num)
 	{
 		// cu_cl.worldtype -= 16 * (cu_num - 1);
 		t0 = E(cu_cl)->worldtype - (16.0f * (cu_num - 1.0f));
-		QSETF(cu_cl, fld::worldtype, 790787, t0);
+		QSETF(cu_cl, fld::worldtype, 790801, t0);
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY2);
 		F(OFS_RETURN) = qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_);
-		QSETF(cu_cl, fld::items, 790792, F(OFS_RETURN));
+		QSETF(cu_cl, fld::items, 790806, F(OFS_RETURN));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
 	// cu_cl.worldtype -= 16 * cu_num;
 	t0 = E(cu_cl)->worldtype - (16.0f * cu_num);
-	QSETF(cu_cl, fld::worldtype, 790798, t0);
+	QSETF(cu_cl, fld::worldtype, 790812, t0);
 	// cu_keys = cu_key_count_gold(cu_cl);
 	cu_keys = qc::cu_key_count_gold(cu_cl);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75746, "You have "));
+	qc::sprint(cu_cl, QSTR(75753, "You have "));
 	// sprint (cu_cl, ftos(cu_keys));
 	QBUILTIN(qb::ftos, cu_keys);
 	qc::sprint(cu_cl, QI(F(OFS_RETURN)));
@@ -343,12 +343,12 @@ float cu_key_take_golds (int cu_cl, float cu_num)
 	if (cu_keys > 1.0f)
 	{
 		// sprint (cu_cl, "s left\n");
-		qc::sprint(cu_cl, QSTR(75748, "s left\n"));
+		qc::sprint(cu_cl, QSTR(75755, "s left\n"));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
 	// sprint (cu_cl, " left\n");
-	qc::sprint(cu_cl, QSTR(54318, " left\n"));
+	qc::sprint(cu_cl, QSTR(54325, " left\n"));
 	// return cu_TRUE;
 	return QRET(G->TRUE_);
 }
@@ -386,11 +386,11 @@ void cu_key_touch ()
 	// sound (other, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
 	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53890, "bf\n"));
+	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// self.solid = cu_SOLID_NOT;
-	QSETF(G->self, fld::solid, 790853, 0.0f);
+	QSETF(G->self, fld::solid, 790867, 0.0f);
 	// self.model = cu_string_null;
-	QSETI(G->self, fld::model, 790855, G->cu_string_null);
+	QSETI(G->self, fld::model, 790869, G->cu_string_null);
 	// cu_activator = other;
 	G->cu_activator = G->other;
 	// cu_SUB_UseTargets();    // fire all targets / killtargets
@@ -407,16 +407,16 @@ int cu_key_sound ()
 	if (E(G->world)->worldtype == 1.0f)
 	{
 		// return "misc/runekey.wav";
-		return QRET(QSTR(53961, "misc/runekey.wav"));
+		return QRET(QSTR(53968, "misc/runekey.wav"));
 	}
 	// if (world.worldtype == 2)
 	if (E(G->world)->worldtype == 2.0f)
 	{
 		// return "misc/basekey.wav";
-		return QRET(QSTR(53962, "misc/basekey.wav"));
+		return QRET(QSTR(53969, "misc/basekey.wav"));
 	}
 	// return "misc/medkey.wav";
-	return QRET(QSTR(53960, "misc/medkey.wav"));
+	return QRET(QSTR(53967, "misc/medkey.wav"));
 }
 
 // copper/cu_item_keys_runes.qc:237
@@ -429,7 +429,7 @@ void cu_key_setsounds ()
 	// cu_precache_sound_safe (cu_key);
 	qc::cu_precache_sound_safe(cu_key);
 	// self.noise = cu_key;
-	QSETI(G->self, fld::noise, 790873, cu_key);
+	QSETI(G->self, fld::noise, 790887, cu_key);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -456,41 +456,41 @@ void cu_item_key1 ()
 	{
 	case 0:
 		// cu_precache_model_safe ("progs/m_key.mdl");
-		qc::cu_precache_model_safe(QSTR(75749, "progs/m_key.mdl"));
+		qc::cu_precache_model_safe(QSTR(75756, "progs/m_key.mdl"));
 		// setmodel (self, "progs/m_key.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(75749, "progs/m_key.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(75756, "progs/m_key.mdl"));
 		// cu_keyType = "Key";
-		G->cu_keyType = QSTR(75750, "Key");
+		G->cu_keyType = QSTR(75757, "Key");
 		// self.skin = 0;
-		QSETF(G->self, fld::skin, 790889, 0.0f);
+		QSETF(G->self, fld::skin, 790903, 0.0f);
 		// else if (world.worldtype == 1)
 		break;
 	case 1:
 		// cu_precache_model_safe ("progs/r_key.mdl");
-		qc::cu_precache_model_safe(QSTR(75751, "progs/r_key.mdl"));
+		qc::cu_precache_model_safe(QSTR(75758, "progs/r_key.mdl"));
 		// setmodel (self, "progs/r_key.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(75751, "progs/r_key.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(75758, "progs/r_key.mdl"));
 		// cu_keyType = "Runekey";
-		G->cu_keyType = QSTR(75752, "Runekey");
+		G->cu_keyType = QSTR(75759, "Runekey");
 		// self.skin = 0;
-		QSETF(G->self, fld::skin, 790901, 0.0f);
+		QSETF(G->self, fld::skin, 790915, 0.0f);
 		// else if (world.worldtype == 2)
 		break;
 	case 2:
 		// cu_precache_model2_safe ("progs/b_s_key.mdl");
-		qc::cu_precache_model2_safe(QSTR(53967, "progs/b_s_key.mdl"));
+		qc::cu_precache_model2_safe(QSTR(53974, "progs/b_s_key.mdl"));
 		// setmodel (self, "progs/b_s_key.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53967, "progs/b_s_key.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53974, "progs/b_s_key.mdl"));
 		// cu_keyType = "Keycard";
-		G->cu_keyType = QSTR(75753, "Keycard");
+		G->cu_keyType = QSTR(75760, "Keycard");
 		break;
 	}
 	// cu_key_setsounds();
 	qc::cu_key_setsounds();
 	// self.touch = cu_key_touch;
-	QSETI(G->self, fld::touch, 790914, G->cu_key_touch);
+	QSETI(G->self, fld::touch, 790928, G->cu_key_touch);
 	// self.items = cu_IT_KEY1;
-	QSETF(G->self, fld::items, 790916, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+	QSETF(G->self, fld::items, 790930, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
 	// setsize (self, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// cu_StartItem ();
@@ -521,41 +521,41 @@ void cu_item_key2 ()
 	{
 	case 0:
 		// cu_precache_model_safe ("progs/m_key.mdl");
-		qc::cu_precache_model_safe(QSTR(75749, "progs/m_key.mdl"));
+		qc::cu_precache_model_safe(QSTR(75756, "progs/m_key.mdl"));
 		// setmodel (self, "progs/m_key.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(75749, "progs/m_key.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(75756, "progs/m_key.mdl"));
 		// cu_keyType = "Key";
-		G->cu_keyType = QSTR(75750, "Key");
+		G->cu_keyType = QSTR(75757, "Key");
 		// self.skin = 1;
-		QSETF(G->self, fld::skin, 790937, 1.0f);
+		QSETF(G->self, fld::skin, 790951, 1.0f);
 		// else if (world.worldtype == 1)
 		break;
 	case 1:
 		// cu_precache_model_safe ("progs/r_key.mdl");
-		qc::cu_precache_model_safe(QSTR(75751, "progs/r_key.mdl"));
+		qc::cu_precache_model_safe(QSTR(75758, "progs/r_key.mdl"));
 		// setmodel (self, "progs/r_key.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(75751, "progs/r_key.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(75758, "progs/r_key.mdl"));
 		// cu_keyType = "Runekey";
-		G->cu_keyType = QSTR(75752, "Runekey");
+		G->cu_keyType = QSTR(75759, "Runekey");
 		// self.skin = 1;
-		QSETF(G->self, fld::skin, 790949, 1.0f);
+		QSETF(G->self, fld::skin, 790963, 1.0f);
 		// else if (world.worldtype == 2)
 		break;
 	case 2:
 		// cu_precache_model2_safe ("progs/b_g_key.mdl");
-		qc::cu_precache_model2_safe(QSTR(53979, "progs/b_g_key.mdl"));
+		qc::cu_precache_model2_safe(QSTR(53986, "progs/b_g_key.mdl"));
 		// setmodel (self, "progs/b_g_key.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53979, "progs/b_g_key.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53986, "progs/b_g_key.mdl"));
 		// cu_keyType = "Keycard";
-		G->cu_keyType = QSTR(75753, "Keycard");
+		G->cu_keyType = QSTR(75760, "Keycard");
 		break;
 	}
 	// cu_key_setsounds();
 	qc::cu_key_setsounds();
 	// self.touch = cu_key_touch;
-	QSETI(G->self, fld::touch, 790962, G->cu_key_touch);
+	QSETI(G->self, fld::touch, 790976, G->cu_key_touch);
 	// self.items = cu_IT_KEY2;
-	QSETF(G->self, fld::items, 790964, G->QVR_VRBITS0_MAINHAND_BUSY_);
+	QSETF(G->self, fld::items, 790978, G->QVR_VRBITS0_MAINHAND_BUSY_);
 	// setsize (self, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// cu_StartItem ();
@@ -576,13 +576,13 @@ void cu_sigil_touch ()
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = cu_SOLID_NOT;
-	QSETF(G->self, fld::solid, 790976, 0.0f);
+	QSETF(G->self, fld::solid, 790990, 0.0f);
 	// self.model = cu_string_null;
-	QSETI(G->self, fld::model, 790978, G->cu_string_null);
+	QSETI(G->self, fld::model, 790992, G->cu_string_null);
 	// serverflags |= self.cu_svflags;
 	G->serverflags = (float)((int)G->serverflags | (int)E(G->self)->cu_jump_flag);
 	// self.classname = cu_string_null;  // so rune doors won't find it
-	QSETI(G->self, fld::classname, 790982, G->cu_string_null);
+	QSETI(G->self, fld::classname, 790996, G->cu_string_null);
 	// cu_activator = other;
 	G->cu_activator = G->other;
 	// cu_SUB_UseTargets();    // fire all targets / killtargets
@@ -592,7 +592,7 @@ void cu_sigil_touch ()
 	// sound (other, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
 	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53890, "bf\n"));
+	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -628,59 +628,59 @@ void cu_item_sigil ()
 	if (QCPP_SNOT(E(G->self)->noise))
 	{
 		// self.noise = "misc/runekey.wav";
-		QSETI(G->self, fld::noise, 791006, QSTR(53961, "misc/runekey.wav"));
+		QSETI(G->self, fld::noise, 791020, QSTR(53968, "misc/runekey.wav"));
 	}
 	// cu_precache_sound_safe (self.noise);
 	qc::cu_precache_sound_safe(QI(QF(E(G->self)->noise)));
 	// cu_msg = "You got the rune!";
-	cu_msg = QSTR(53981, "You got the rune!");
+	cu_msg = QSTR(53988, "You got the rune!");
 	// if (self.spawnflags & 8)
 	if ((float)((int)E(G->self)->spawnflags & (int)8.0f) != 0.0f)
 	{
 		// cu_precache_model2_safe ("progs/end4.mdl");
-		qc::cu_precache_model2_safe(QSTR(53986, "progs/end4.mdl"));
+		qc::cu_precache_model2_safe(QSTR(53993, "progs/end4.mdl"));
 		// setmodel (self, "progs/end4.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53986, "progs/end4.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53993, "progs/end4.mdl"));
 		// cu_msg = "You got the rune\n of Elder Magic!";
-		cu_msg = QSTR(75754, "You got the rune\n of Elder Magic!");
+		cu_msg = QSTR(75761, "You got the rune\n of Elder Magic!");
 		// self.cu_svflags = 8;
-		QSETF(G->self, fld::cu_svflags, 791021, 8.0f);
+		QSETF(G->self, fld::cu_svflags, 791035, 8.0f);
 		// else if (self.spawnflags & 4)
 	}
 	else if ((float)((int)E(G->self)->spawnflags & (int)4.0f) != 0.0f)
 	{
 		// cu_precache_model2_safe ("progs/end3.mdl");
-		qc::cu_precache_model2_safe(QSTR(53985, "progs/end3.mdl"));
+		qc::cu_precache_model2_safe(QSTR(53992, "progs/end3.mdl"));
 		// setmodel (self, "progs/end3.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53985, "progs/end3.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53992, "progs/end3.mdl"));
 		// cu_msg = "You got the rune\n of Hell Magic!";
-		cu_msg = QSTR(75755, "You got the rune\n of Hell Magic!");
+		cu_msg = QSTR(75762, "You got the rune\n of Hell Magic!");
 		// self.cu_svflags = 4;
-		QSETF(G->self, fld::cu_svflags, 791034, 4.0f);
+		QSETF(G->self, fld::cu_svflags, 791048, 4.0f);
 		// else if (self.spawnflags & 2)
 	}
 	else if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// cu_precache_model2_safe ("progs/end2.mdl");
-		qc::cu_precache_model2_safe(QSTR(53984, "progs/end2.mdl"));
+		qc::cu_precache_model2_safe(QSTR(53991, "progs/end2.mdl"));
 		// setmodel (self, "progs/end2.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53984, "progs/end2.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53991, "progs/end2.mdl"));
 		// cu_msg = "You got the rune\n of Black Magic!";
-		cu_msg = QSTR(75756, "You got the rune\n of Black Magic!");
+		cu_msg = QSTR(75763, "You got the rune\n of Black Magic!");
 		// self.cu_svflags = 2;
-		QSETF(G->self, fld::cu_svflags, 791047, 2.0f);
+		QSETF(G->self, fld::cu_svflags, 791061, 2.0f);
 		// else if (self.spawnflags & 1)
 	}
 	else if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_precache_model_safe ("progs/end1.mdl");
-		qc::cu_precache_model_safe(QSTR(53983, "progs/end1.mdl"));
+		qc::cu_precache_model_safe(QSTR(53990, "progs/end1.mdl"));
 		// setmodel (self, "progs/end1.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53983, "progs/end1.mdl"));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53990, "progs/end1.mdl"));
 		// cu_msg = "You got the rune\n of Earth Magic!";
-		cu_msg = QSTR(75757, "You got the rune\n of Earth Magic!");
+		cu_msg = QSTR(75764, "You got the rune\n of Earth Magic!");
 		// self.cu_svflags = 1;
-		QSETF(G->self, fld::cu_svflags, 791060, 1.0f);
+		QSETF(G->self, fld::cu_svflags, 791074, 1.0f);
 		// else
 		// if (!self.model)
 	}
@@ -689,7 +689,7 @@ void cu_item_sigil ()
 		if (QCPP_SNOT(E(G->self)->model))
 		{
 			// self.model = "progs/end1.mdl";
-			QSETI(G->self, fld::model, 791066, QSTR(53983, "progs/end1.mdl"));
+			QSETI(G->self, fld::model, 791080, QSTR(53990, "progs/end1.mdl"));
 		}
 		// cu_precache_model2_safe(self.model);
 		qc::cu_precache_model2_safe(QI(QF(E(G->self)->model)));
@@ -699,28 +699,28 @@ void cu_item_sigil ()
 		if (!QI(E(G->self)->cu_jump_flag))
 		{
 			// dprint("\bwarning:\b no serverflag or episode set for item_sigil");
-			QBUILTIN(qb::dprint, QSTR(75758, "........ no serverflag or episode set for item_sigil"));
+			QBUILTIN(qb::dprint, QSTR(75765, "........ no serverflag or episode set for item_sigil"));
 			// self.cu_svflags = 16;
-			QSETF(G->self, fld::cu_svflags, 791077, 16.0f);
+			QSETF(G->self, fld::cu_svflags, 791091, 16.0f);
 		}
 		// if (self.message == cu_string_null)
 	}
 	if (QCPP_SEQ(E(G->self)->message, G->cu_string_null))
 	{
 		// self.message = cu_msg;
-		QSETI(G->self, fld::message, 791082, cu_msg);
+		QSETI(G->self, fld::message, 791096, cu_msg);
 	}
 	// self.spawnflags = cu_not(self.spawnflags, cu_SVFL_ALLEPISODES);
 	F(OFS_RETURN) = qc::cu_not(E(G->self)->spawnflags, G->VR_GRAB_AMMO_POUCH_);
-	QSETF(G->self, fld::spawnflags, 791087, F(OFS_RETURN));
+	QSETF(G->self, fld::spawnflags, 791101, F(OFS_RETURN));
 	// if (self.spawnflags & 16)
 	if ((float)((int)E(G->self)->spawnflags & (int)16.0f) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - 16 + cu_ITEM_SUSPENDED;
-		QSETF(G->self, fld::spawnflags, 791096, (E(G->self)->spawnflags - 16.0f) + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::spawnflags, 791110, (E(G->self)->spawnflags - 16.0f) + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// self.touch = cu_sigil_touch;
-	QSETI(G->self, fld::touch, 791098, G->cu_sigil_touch);
+	QSETI(G->self, fld::touch, 791112, G->cu_sigil_touch);
 	// setsize (self, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// cu_StartItem ();

@@ -26,7 +26,7 @@ float VR_GameUtil_InTutorialMap ()
 {
 	QCPP_ENTERF(907, 2);
 	// return mapname == "vrtutorial";
-	return QRET(QCPP_SEQ(G->mapname, QSTR(54057, "vrtutorial")));
+	return QRET(QCPP_SEQ(G->mapname, QSTR(54064, "vrtutorial")));
 }
 
 // vr_gameutil.qc:14
@@ -34,7 +34,7 @@ float VR_GameUtil_InStartMap ()
 {
 	QCPP_ENTERF(908, 2);
 	// return (mapname == "start");
-	return QRET(QCPP_SEQ(G->mapname, QSTR(54058, "start")));
+	return QRET(QCPP_SEQ(G->mapname, QSTR(54065, "start")));
 }
 
 // vr_gameutil.qc:19
@@ -44,15 +44,15 @@ float VR_GameUtil_InHoneyMap ()
 	float t0;
 	// return (mapname == "saint") ||
 	// (mapname == "honey") ||
-	t0 = QCPP_SEQ(G->mapname, QSTR(54059, "saint")) || QCPP_SEQ(G->mapname, QSTR(54060, "honey"));
+	t0 = QCPP_SEQ(G->mapname, QSTR(54066, "saint")) || QCPP_SEQ(G->mapname, QSTR(54067, "honey"));
 	// (mapname == "h_hub1") ||
-	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54061, "h_hub1"));
+	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54068, "h_hub1"));
 	// (mapname == "h_hub2") ||
-	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54062, "h_hub2"));
+	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54069, "h_hub2"));
 	// (mapname == "h_end") ||
-	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54063, "h_end"));
+	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54070, "h_end"));
 	// (mapname == "credits");
-	return QRET(t0 || QCPP_SEQ(G->mapname, QSTR(54064, "credits")));
+	return QRET(t0 || QCPP_SEQ(G->mapname, QSTR(54071, "credits")));
 }
 
 // vr_gameutil.qc:29

@@ -99,7 +99,7 @@ void ad_dcrossbow_standA1 ()
 	QCPP_ENTERF(13205, 2);
 	// void() ad_dcrossbow_standA1 =[ $standA1, ad_dcrossbow_standA2 ] {ad_ai_stand();};
 	QCPP_STATE(10.0f, G->ad_dcrossbow_standA2);
-	QCPP_CALL(551735, 0, qct::ad_ai_stand);
+	QCPP_CALL(551744, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -109,7 +109,7 @@ void ad_dcrossbow_standA2 ()
 	QCPP_ENTERF(13206, 2);
 	// void() ad_dcrossbow_standA2 =[ $standA2, ad_dcrossbow_standA3 ] {ad_ai_stand();};
 	QCPP_STATE(11.0f, G->ad_dcrossbow_standA3);
-	QCPP_CALL(551738, 0, qct::ad_ai_stand);
+	QCPP_CALL(551747, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -119,7 +119,7 @@ void ad_dcrossbow_standA3 ()
 	QCPP_ENTERF(13207, 2);
 	// void() ad_dcrossbow_standA3 =[ $standA3, ad_dcrossbow_standA4 ] {ad_ai_stand();};
 	QCPP_STATE(12.0f, G->ad_dcrossbow_standA4);
-	QCPP_CALL(551741, 0, qct::ad_ai_stand);
+	QCPP_CALL(551750, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -129,7 +129,7 @@ void ad_dcrossbow_standA4 ()
 	QCPP_ENTERF(13208, 2);
 	// void() ad_dcrossbow_standA4 =[ $standA4, ad_dcrossbow_standA5 ] {ad_ai_stand();};
 	QCPP_STATE(13.0f, G->ad_dcrossbow_standA5);
-	QCPP_CALL(551744, 0, qct::ad_ai_stand);
+	QCPP_CALL(551753, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -139,7 +139,7 @@ void ad_dcrossbow_standA5 ()
 	QCPP_ENTERF(13209, 2);
 	// void() ad_dcrossbow_standA5 =[ $standA5, ad_dcrossbow_standA6 ] {ad_ai_stand();};
 	QCPP_STATE(14.0f, G->ad_dcrossbow_standA6);
-	QCPP_CALL(551747, 0, qct::ad_ai_stand);
+	QCPP_CALL(551756, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -149,7 +149,7 @@ void ad_dcrossbow_standA6 ()
 	QCPP_ENTERF(13210, 2);
 	// void() ad_dcrossbow_standA6 =[ $standA6, ad_dcrossbow_standA7 ] {ad_ai_stand();};
 	QCPP_STATE(15.0f, G->ad_dcrossbow_standA7);
-	QCPP_CALL(551750, 0, qct::ad_ai_stand);
+	QCPP_CALL(551759, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -159,7 +159,7 @@ void ad_dcrossbow_standA7 ()
 	QCPP_ENTERF(13211, 2);
 	// void() ad_dcrossbow_standA7 =[ $standA7, ad_dcrossbow_standA8 ] {ad_ai_stand();};
 	QCPP_STATE(16.0f, G->ad_dcrossbow_standA8);
-	QCPP_CALL(551753, 0, qct::ad_ai_stand);
+	QCPP_CALL(551762, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -169,7 +169,7 @@ void ad_dcrossbow_standA8 ()
 	QCPP_ENTERF(13212, 2);
 	// void() ad_dcrossbow_standA8 =[ $standA8, ad_dcrossbow_standA9 ] {ad_ai_stand();};
 	QCPP_STATE(17.0f, G->ad_dcrossbow_standA9);
-	QCPP_CALL(551756, 0, qct::ad_ai_stand);
+	QCPP_CALL(551765, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -179,7 +179,7 @@ void ad_dcrossbow_standA9 ()
 	QCPP_ENTERF(13213, 2);
 	// void() ad_dcrossbow_standA9 =[ $standA9, ad_dcrossbow_standA10 ] {ad_ai_stand();};
 	QCPP_STATE(18.0f, G->ad_dcrossbow_standA10);
-	QCPP_CALL(551759, 0, qct::ad_ai_stand);
+	QCPP_CALL(551768, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -189,7 +189,7 @@ void ad_dcrossbow_standA10 ()
 	QCPP_ENTERF(13214, 2);
 	// void() ad_dcrossbow_standA10 =[ $standA10, ad_dcrossbow_standA11 ] {ad_ai_stand();};
 	QCPP_STATE(19.0f, G->ad_dcrossbow_standA11);
-	QCPP_CALL(551762, 0, qct::ad_ai_stand);
+	QCPP_CALL(551771, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -199,7 +199,7 @@ void ad_dcrossbow_standA11 ()
 	QCPP_ENTERF(13215, 2);
 	// void() ad_dcrossbow_standA11 =[ $standA11, ad_dcrossbow_standA12 ] {ad_ai_stand();};
 	QCPP_STATE(20.0f, G->ad_dcrossbow_standA12);
-	QCPP_CALL(551765, 0, qct::ad_ai_stand);
+	QCPP_CALL(551774, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -209,7 +209,7 @@ void ad_dcrossbow_standA12 ()
 	QCPP_ENTERF(13216, 2);
 	// void() ad_dcrossbow_standA12 =[ $standA12, ad_dcrossbow_standA13 ] {ad_ai_stand();};
 	QCPP_STATE(21.0f, G->ad_dcrossbow_standA13);
-	QCPP_CALL(551768, 0, qct::ad_ai_stand);
+	QCPP_CALL(551777, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -219,7 +219,7 @@ void ad_dcrossbow_standA13 ()
 	QCPP_ENTERF(13217, 2);
 	// void() ad_dcrossbow_standA13 =[ $standA13, ad_dcrossbow_standA14 ] {ad_ai_stand();};
 	QCPP_STATE(22.0f, G->ad_dcrossbow_standA14);
-	QCPP_CALL(551771, 0, qct::ad_ai_stand);
+	QCPP_CALL(551780, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -229,7 +229,7 @@ void ad_dcrossbow_standA14 ()
 	QCPP_ENTERF(13218, 2);
 	// void() ad_dcrossbow_standA14 =[ $standA14, ad_dcrossbow_standA15 ] {ad_ai_stand();};
 	QCPP_STATE(23.0f, G->ad_dcrossbow_standA15);
-	QCPP_CALL(551774, 0, qct::ad_ai_stand);
+	QCPP_CALL(551783, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -239,7 +239,7 @@ void ad_dcrossbow_standA15 ()
 	QCPP_ENTERF(13219, 2);
 	// void() ad_dcrossbow_standA15 =[ $standA15, ad_dcrossbow_standA16 ] {ad_ai_stand();};
 	QCPP_STATE(24.0f, G->ad_dcrossbow_standA16);
-	QCPP_CALL(551777, 0, qct::ad_ai_stand);
+	QCPP_CALL(551786, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -249,7 +249,7 @@ void ad_dcrossbow_standA16 ()
 	QCPP_ENTERF(13220, 2);
 	// void() ad_dcrossbow_standA16 =[ $standA16, ad_dcrossbow_standA17 ] {ad_ai_stand();};
 	QCPP_STATE(25.0f, G->ad_dcrossbow_standA17);
-	QCPP_CALL(551780, 0, qct::ad_ai_stand);
+	QCPP_CALL(551789, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -259,7 +259,7 @@ void ad_dcrossbow_standA17 ()
 	QCPP_ENTERF(13221, 2);
 	// void() ad_dcrossbow_standA17 =[ $standA17, ad_dcrossbow_standA18 ] {ad_ai_stand();};
 	QCPP_STATE(26.0f, G->ad_dcrossbow_standA18);
-	QCPP_CALL(551783, 0, qct::ad_ai_stand);
+	QCPP_CALL(551792, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -269,7 +269,7 @@ void ad_dcrossbow_standA18 ()
 	QCPP_ENTERF(13222, 2);
 	// void() ad_dcrossbow_standA18 =[ $standA18, ad_dcrossbow_standA19 ] {ad_ai_stand();};
 	QCPP_STATE(27.0f, G->ad_dcrossbow_standA19);
-	QCPP_CALL(551786, 0, qct::ad_ai_stand);
+	QCPP_CALL(551795, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -279,7 +279,7 @@ void ad_dcrossbow_standA19 ()
 	QCPP_ENTERF(13223, 2);
 	// void() ad_dcrossbow_standA19 =[ $standA19, ad_dcrossbow_standA20 ] {ad_ai_stand();};
 	QCPP_STATE(28.0f, G->ad_dcrossbow_standA20);
-	QCPP_CALL(551789, 0, qct::ad_ai_stand);
+	QCPP_CALL(551798, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -289,7 +289,7 @@ void ad_dcrossbow_standA20 ()
 	QCPP_ENTERF(13224, 2);
 	// void() ad_dcrossbow_standA20 =[ $standA20, ad_dcrossbow_standA21 ] {ad_ai_stand();};
 	QCPP_STATE(29.0f, G->ad_dcrossbow_standA21);
-	QCPP_CALL(551792, 0, qct::ad_ai_stand);
+	QCPP_CALL(551801, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -299,7 +299,7 @@ void ad_dcrossbow_standA21 ()
 	QCPP_ENTERF(13225, 2);
 	// void() ad_dcrossbow_standA21 =[ $standA21, ad_dcrossbow_standA22 ] {ad_ai_stand();};
 	QCPP_STATE(30.0f, G->ad_dcrossbow_standA22);
-	QCPP_CALL(551795, 0, qct::ad_ai_stand);
+	QCPP_CALL(551804, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -309,7 +309,7 @@ void ad_dcrossbow_standA22 ()
 	QCPP_ENTERF(13226, 2);
 	// void() ad_dcrossbow_standA22 =[ $standA22, ad_dcrossbow_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(31.0f, G->ad_dcrossbow_stand1);
-	QCPP_CALL(551798, 0, qct::ad_ai_stand);
+	QCPP_CALL(551807, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -319,7 +319,7 @@ void ad_dcrossbow_standB1 ()
 	QCPP_ENTERF(13227, 2);
 	// void() ad_dcrossbow_standB1 =[ $standB1, ad_dcrossbow_standB2 ] {ad_ai_stand();};
 	QCPP_STATE(32.0f, G->ad_dcrossbow_standB2);
-	QCPP_CALL(551801, 0, qct::ad_ai_stand);
+	QCPP_CALL(551810, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -329,7 +329,7 @@ void ad_dcrossbow_standB2 ()
 	QCPP_ENTERF(13228, 2);
 	// void() ad_dcrossbow_standB2 =[ $standB2, ad_dcrossbow_standB3 ] {ad_ai_stand();};
 	QCPP_STATE(33.0f, G->ad_dcrossbow_standB3);
-	QCPP_CALL(551804, 0, qct::ad_ai_stand);
+	QCPP_CALL(551813, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -339,7 +339,7 @@ void ad_dcrossbow_standB3 ()
 	QCPP_ENTERF(13229, 2);
 	// void() ad_dcrossbow_standB3 =[ $standB3, ad_dcrossbow_standB4 ] {ad_ai_stand();};
 	QCPP_STATE(34.0f, G->ad_dcrossbow_standB4);
-	QCPP_CALL(551807, 0, qct::ad_ai_stand);
+	QCPP_CALL(551816, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -349,7 +349,7 @@ void ad_dcrossbow_standB4 ()
 	QCPP_ENTERF(13230, 2);
 	// void() ad_dcrossbow_standB4 =[ $standB4, ad_dcrossbow_standB5 ] {ad_ai_stand();};
 	QCPP_STATE(35.0f, G->ad_dcrossbow_standB5);
-	QCPP_CALL(551810, 0, qct::ad_ai_stand);
+	QCPP_CALL(551819, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -359,7 +359,7 @@ void ad_dcrossbow_standB5 ()
 	QCPP_ENTERF(13231, 2);
 	// void() ad_dcrossbow_standB5 =[ $standB5, ad_dcrossbow_standB6 ] {ad_ai_stand();};
 	QCPP_STATE(36.0f, G->ad_dcrossbow_standB6);
-	QCPP_CALL(551813, 0, qct::ad_ai_stand);
+	QCPP_CALL(551822, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -369,7 +369,7 @@ void ad_dcrossbow_standB6 ()
 	QCPP_ENTERF(13232, 2);
 	// void() ad_dcrossbow_standB6 =[ $standB6, ad_dcrossbow_standB7 ] {ad_ai_stand();};
 	QCPP_STATE(37.0f, G->ad_dcrossbow_standB7);
-	QCPP_CALL(551816, 0, qct::ad_ai_stand);
+	QCPP_CALL(551825, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -379,7 +379,7 @@ void ad_dcrossbow_standB7 ()
 	QCPP_ENTERF(13233, 2);
 	// void() ad_dcrossbow_standB7 =[ $standB7, ad_dcrossbow_standB8 ] {ad_ai_stand();};
 	QCPP_STATE(38.0f, G->ad_dcrossbow_standB8);
-	QCPP_CALL(551819, 0, qct::ad_ai_stand);
+	QCPP_CALL(551828, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -389,7 +389,7 @@ void ad_dcrossbow_standB8 ()
 	QCPP_ENTERF(13234, 2);
 	// void() ad_dcrossbow_standB8 =[ $standB8, ad_dcrossbow_standB9 ] {ad_ai_stand();};
 	QCPP_STATE(39.0f, G->ad_dcrossbow_standB9);
-	QCPP_CALL(551822, 0, qct::ad_ai_stand);
+	QCPP_CALL(551831, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -399,7 +399,7 @@ void ad_dcrossbow_standB9 ()
 	QCPP_ENTERF(13235, 2);
 	// void() ad_dcrossbow_standB9 =[ $standB9, ad_dcrossbow_standB10 ] {ad_ai_stand();};
 	QCPP_STATE(40.0f, G->ad_dcrossbow_standB10);
-	QCPP_CALL(551825, 0, qct::ad_ai_stand);
+	QCPP_CALL(551834, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -409,7 +409,7 @@ void ad_dcrossbow_standB10 ()
 	QCPP_ENTERF(13236, 2);
 	// void() ad_dcrossbow_standB10 =[ $standB10, ad_dcrossbow_standB11 ] {ad_ai_stand();};
 	QCPP_STATE(41.0f, G->ad_dcrossbow_standB11);
-	QCPP_CALL(551828, 0, qct::ad_ai_stand);
+	QCPP_CALL(551837, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -419,7 +419,7 @@ void ad_dcrossbow_standB11 ()
 	QCPP_ENTERF(13237, 2);
 	// void() ad_dcrossbow_standB11 =[ $standB11, ad_dcrossbow_standB12 ] {ad_ai_stand();};
 	QCPP_STATE(42.0f, G->ad_dcrossbow_standB12);
-	QCPP_CALL(551831, 0, qct::ad_ai_stand);
+	QCPP_CALL(551840, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -429,7 +429,7 @@ void ad_dcrossbow_standB12 ()
 	QCPP_ENTERF(13238, 2);
 	// void() ad_dcrossbow_standB12 =[ $standB12, ad_dcrossbow_standB13 ] {ad_ai_stand();};
 	QCPP_STATE(43.0f, G->ad_dcrossbow_standB13);
-	QCPP_CALL(551834, 0, qct::ad_ai_stand);
+	QCPP_CALL(551843, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -439,7 +439,7 @@ void ad_dcrossbow_standB13 ()
 	QCPP_ENTERF(13239, 2);
 	// void() ad_dcrossbow_standB13 =[ $standB13, ad_dcrossbow_standB14 ] {ad_ai_stand();};
 	QCPP_STATE(44.0f, G->ad_dcrossbow_standB14);
-	QCPP_CALL(551837, 0, qct::ad_ai_stand);
+	QCPP_CALL(551846, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -449,7 +449,7 @@ void ad_dcrossbow_standB14 ()
 	QCPP_ENTERF(13240, 2);
 	// void() ad_dcrossbow_standB14 =[ $standB14, ad_dcrossbow_standB15 ] {ad_ai_stand();};
 	QCPP_STATE(45.0f, G->ad_dcrossbow_standB15);
-	QCPP_CALL(551840, 0, qct::ad_ai_stand);
+	QCPP_CALL(551849, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -459,7 +459,7 @@ void ad_dcrossbow_standB15 ()
 	QCPP_ENTERF(13241, 2);
 	// void() ad_dcrossbow_standB15 =[ $standB15, ad_dcrossbow_standB16 ] {ad_ai_stand();};
 	QCPP_STATE(46.0f, G->ad_dcrossbow_standB16);
-	QCPP_CALL(551843, 0, qct::ad_ai_stand);
+	QCPP_CALL(551852, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -469,7 +469,7 @@ void ad_dcrossbow_standB16 ()
 	QCPP_ENTERF(13242, 2);
 	// void() ad_dcrossbow_standB16 =[ $standB16, ad_dcrossbow_standB17 ] {ad_ai_stand();};
 	QCPP_STATE(47.0f, G->ad_dcrossbow_standB17);
-	QCPP_CALL(551846, 0, qct::ad_ai_stand);
+	QCPP_CALL(551855, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -479,7 +479,7 @@ void ad_dcrossbow_standB17 ()
 	QCPP_ENTERF(13243, 2);
 	// void() ad_dcrossbow_standB17 =[ $standB17, ad_dcrossbow_standB18 ] {ad_ai_stand();};
 	QCPP_STATE(48.0f, G->ad_dcrossbow_standB18);
-	QCPP_CALL(551849, 0, qct::ad_ai_stand);
+	QCPP_CALL(551858, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -489,7 +489,7 @@ void ad_dcrossbow_standB18 ()
 	QCPP_ENTERF(13244, 2);
 	// void() ad_dcrossbow_standB18 =[ $standB18, ad_dcrossbow_standB19 ] {ad_ai_stand();};
 	QCPP_STATE(49.0f, G->ad_dcrossbow_standB19);
-	QCPP_CALL(551852, 0, qct::ad_ai_stand);
+	QCPP_CALL(551861, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -499,7 +499,7 @@ void ad_dcrossbow_standB19 ()
 	QCPP_ENTERF(13245, 2);
 	// void() ad_dcrossbow_standB19 =[ $standB19, ad_dcrossbow_standB20 ] {ad_ai_stand();};
 	QCPP_STATE(50.0f, G->ad_dcrossbow_standB20);
-	QCPP_CALL(551855, 0, qct::ad_ai_stand);
+	QCPP_CALL(551864, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -509,7 +509,7 @@ void ad_dcrossbow_standB20 ()
 	QCPP_ENTERF(13246, 2);
 	// void() ad_dcrossbow_standB20 =[ $standB20, ad_dcrossbow_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(51.0f, G->ad_dcrossbow_stand1);
-	QCPP_CALL(551858, 0, qct::ad_ai_stand);
+	QCPP_CALL(551867, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -519,7 +519,7 @@ void ad_dcrossbow_standC1 ()
 	QCPP_ENTERF(13247, 2);
 	// void() ad_dcrossbow_standC1 =[ $tready1, ad_dcrossbow_standC2 ] {ad_ai_stand();};
 	QCPP_STATE(161.0f, G->ad_dcrossbow_standC2);
-	QCPP_CALL(551861, 0, qct::ad_ai_stand);
+	QCPP_CALL(551870, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -529,7 +529,7 @@ void ad_dcrossbow_standC2 ()
 	QCPP_ENTERF(13248, 2);
 	// void() ad_dcrossbow_standC2 =[ $tready2, ad_dcrossbow_standC3 ] {ad_ai_stand();};
 	QCPP_STATE(162.0f, G->ad_dcrossbow_standC3);
-	QCPP_CALL(551864, 0, qct::ad_ai_stand);
+	QCPP_CALL(551873, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -539,7 +539,7 @@ void ad_dcrossbow_standC3 ()
 	QCPP_ENTERF(13249, 2);
 	// void() ad_dcrossbow_standC3 =[ $tready3, ad_dcrossbow_standC4 ] {ad_ai_stand();};
 	QCPP_STATE(163.0f, G->ad_dcrossbow_standC4);
-	QCPP_CALL(551867, 0, qct::ad_ai_stand);
+	QCPP_CALL(551876, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -549,7 +549,7 @@ void ad_dcrossbow_standC4 ()
 	QCPP_ENTERF(13250, 2);
 	// void() ad_dcrossbow_standC4 =[ $tready4, ad_dcrossbow_standC5 ] {ad_ai_stand();};
 	QCPP_STATE(164.0f, G->ad_dcrossbow_standC5);
-	QCPP_CALL(551870, 0, qct::ad_ai_stand);
+	QCPP_CALL(551879, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -559,7 +559,7 @@ void ad_dcrossbow_standC5 ()
 	QCPP_ENTERF(13251, 2);
 	// void() ad_dcrossbow_standC5 =[ $tready5, ad_dcrossbow_standC6 ] {ad_ai_stand();};
 	QCPP_STATE(165.0f, G->ad_dcrossbow_standC6);
-	QCPP_CALL(551873, 0, qct::ad_ai_stand);
+	QCPP_CALL(551882, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -569,7 +569,7 @@ void ad_dcrossbow_standC6 ()
 	QCPP_ENTERF(13252, 2);
 	// void() ad_dcrossbow_standC6 =[ $tready6, ad_dcrossbow_standC7 ] {ad_ai_stand();};
 	QCPP_STATE(166.0f, G->ad_dcrossbow_standC7);
-	QCPP_CALL(551876, 0, qct::ad_ai_stand);
+	QCPP_CALL(551885, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -579,7 +579,7 @@ void ad_dcrossbow_standC7 ()
 	QCPP_ENTERF(13253, 2);
 	// void() ad_dcrossbow_standC7 =[ $tready7, ad_dcrossbow_standC8 ] {ad_ai_stand();};
 	QCPP_STATE(167.0f, G->ad_dcrossbow_standC8);
-	QCPP_CALL(551879, 0, qct::ad_ai_stand);
+	QCPP_CALL(551888, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -589,7 +589,7 @@ void ad_dcrossbow_standC8 ()
 	QCPP_ENTERF(13254, 2);
 	// void() ad_dcrossbow_standC8 =[ $thold1, ad_dcrossbow_standC9 ] {ad_ai_stand();};
 	QCPP_STATE(168.0f, G->ad_dcrossbow_standC9);
-	QCPP_CALL(551882, 0, qct::ad_ai_stand);
+	QCPP_CALL(551891, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -599,7 +599,7 @@ void ad_dcrossbow_standC9 ()
 	QCPP_ENTERF(13255, 2);
 	// void() ad_dcrossbow_standC9 =[ $thold2, ad_dcrossbow_standC10 ] {ad_ai_stand();};
 	QCPP_STATE(169.0f, G->ad_dcrossbow_standC10);
-	QCPP_CALL(551885, 0, qct::ad_ai_stand);
+	QCPP_CALL(551894, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -609,7 +609,7 @@ void ad_dcrossbow_standC10 ()
 	QCPP_ENTERF(13256, 2);
 	// void() ad_dcrossbow_standC10 =[ $thold3, ad_dcrossbow_standC11 ] {ad_ai_stand();};
 	QCPP_STATE(170.0f, G->ad_dcrossbow_standC11);
-	QCPP_CALL(551888, 0, qct::ad_ai_stand);
+	QCPP_CALL(551897, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -619,7 +619,7 @@ void ad_dcrossbow_standC11 ()
 	QCPP_ENTERF(13257, 2);
 	// void() ad_dcrossbow_standC11 =[ $thold4, ad_dcrossbow_standC12 ] {ad_ai_stand();};
 	QCPP_STATE(171.0f, G->ad_dcrossbow_standC12);
-	QCPP_CALL(551891, 0, qct::ad_ai_stand);
+	QCPP_CALL(551900, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -629,7 +629,7 @@ void ad_dcrossbow_standC12 ()
 	QCPP_ENTERF(13258, 2);
 	// void() ad_dcrossbow_standC12 =[ $thold5, ad_dcrossbow_standC13 ] {ad_ai_stand();};
 	QCPP_STATE(172.0f, G->ad_dcrossbow_standC13);
-	QCPP_CALL(551894, 0, qct::ad_ai_stand);
+	QCPP_CALL(551903, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -639,7 +639,7 @@ void ad_dcrossbow_standC13 ()
 	QCPP_ENTERF(13259, 2);
 	// void() ad_dcrossbow_standC13 =[ $thold6, ad_dcrossbow_standC14 ] {ad_ai_stand();};
 	QCPP_STATE(173.0f, G->ad_dcrossbow_standC14);
-	QCPP_CALL(551897, 0, qct::ad_ai_stand);
+	QCPP_CALL(551906, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -649,7 +649,7 @@ void ad_dcrossbow_standC14 ()
 	QCPP_ENTERF(13260, 2);
 	// void() ad_dcrossbow_standC14 =[ $tstop1, ad_dcrossbow_standC15 ] {ad_ai_stand();};
 	QCPP_STATE(193.0f, G->ad_dcrossbow_standC15);
-	QCPP_CALL(551900, 0, qct::ad_ai_stand);
+	QCPP_CALL(551909, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -659,7 +659,7 @@ void ad_dcrossbow_standC15 ()
 	QCPP_ENTERF(13261, 2);
 	// void() ad_dcrossbow_standC15 =[ $tstop2, ad_dcrossbow_standC16 ] {ad_ai_stand();};
 	QCPP_STATE(194.0f, G->ad_dcrossbow_standC16);
-	QCPP_CALL(551903, 0, qct::ad_ai_stand);
+	QCPP_CALL(551912, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -669,7 +669,7 @@ void ad_dcrossbow_standC16 ()
 	QCPP_ENTERF(13262, 2);
 	// void() ad_dcrossbow_standC16 =[ $tstop3, ad_dcrossbow_standC17 ] {ad_ai_stand();};
 	QCPP_STATE(195.0f, G->ad_dcrossbow_standC17);
-	QCPP_CALL(551906, 0, qct::ad_ai_stand);
+	QCPP_CALL(551915, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -679,7 +679,7 @@ void ad_dcrossbow_standC17 ()
 	QCPP_ENTERF(13263, 2);
 	// void() ad_dcrossbow_standC17 =[ $tstop4, ad_dcrossbow_standC18 ] {ad_ai_stand();};
 	QCPP_STATE(196.0f, G->ad_dcrossbow_standC18);
-	QCPP_CALL(551909, 0, qct::ad_ai_stand);
+	QCPP_CALL(551918, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -689,7 +689,7 @@ void ad_dcrossbow_standC18 ()
 	QCPP_ENTERF(13264, 2);
 	// void() ad_dcrossbow_standC18 =[ $tstop5, ad_dcrossbow_standC19 ] {ad_ai_stand();};
 	QCPP_STATE(197.0f, G->ad_dcrossbow_standC19);
-	QCPP_CALL(551912, 0, qct::ad_ai_stand);
+	QCPP_CALL(551921, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -699,7 +699,7 @@ void ad_dcrossbow_standC19 ()
 	QCPP_ENTERF(13265, 2);
 	// void() ad_dcrossbow_standC19 =[ $tstop6, ad_dcrossbow_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(198.0f, G->ad_dcrossbow_stand1);
-	QCPP_CALL(551915, 0, qct::ad_ai_stand);
+	QCPP_CALL(551924, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -709,7 +709,7 @@ void ad_dcrossbow_standD1 ()
 	QCPP_ENTERF(13266, 2);
 	// void() ad_dcrossbow_standD1 =[ $standD1, ad_dcrossbow_standD2 ] {ad_ai_stand();};
 	QCPP_STATE(52.0f, G->ad_dcrossbow_standD2);
-	QCPP_CALL(551918, 0, qct::ad_ai_stand);
+	QCPP_CALL(551927, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -719,7 +719,7 @@ void ad_dcrossbow_standD2 ()
 	QCPP_ENTERF(13267, 2);
 	// void() ad_dcrossbow_standD2 =[ $standD2, ad_dcrossbow_standD3 ] {ad_ai_stand();};
 	QCPP_STATE(53.0f, G->ad_dcrossbow_standD3);
-	QCPP_CALL(551921, 0, qct::ad_ai_stand);
+	QCPP_CALL(551930, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -729,7 +729,7 @@ void ad_dcrossbow_standD3 ()
 	QCPP_ENTERF(13268, 2);
 	// void() ad_dcrossbow_standD3 =[ $standD3, ad_dcrossbow_standD4 ] {ad_ai_stand();};
 	QCPP_STATE(54.0f, G->ad_dcrossbow_standD4);
-	QCPP_CALL(551924, 0, qct::ad_ai_stand);
+	QCPP_CALL(551933, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -739,7 +739,7 @@ void ad_dcrossbow_standD4 ()
 	QCPP_ENTERF(13269, 2);
 	// void() ad_dcrossbow_standD4 =[ $standD4, ad_dcrossbow_standD5 ] {ad_ai_stand();};
 	QCPP_STATE(55.0f, G->ad_dcrossbow_standD5);
-	QCPP_CALL(551927, 0, qct::ad_ai_stand);
+	QCPP_CALL(551936, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -749,7 +749,7 @@ void ad_dcrossbow_standD5 ()
 	QCPP_ENTERF(13270, 2);
 	// void() ad_dcrossbow_standD5 =[ $standD5, ad_dcrossbow_standD6 ] {ad_ai_stand();};
 	QCPP_STATE(56.0f, G->ad_dcrossbow_standD6);
-	QCPP_CALL(551930, 0, qct::ad_ai_stand);
+	QCPP_CALL(551939, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -759,7 +759,7 @@ void ad_dcrossbow_standD6 ()
 	QCPP_ENTERF(13271, 2);
 	// void() ad_dcrossbow_standD6 =[ $standD6, ad_dcrossbow_standD7 ] {ad_ai_stand();};
 	QCPP_STATE(57.0f, G->ad_dcrossbow_standD7);
-	QCPP_CALL(551933, 0, qct::ad_ai_stand);
+	QCPP_CALL(551942, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -769,7 +769,7 @@ void ad_dcrossbow_standD7 ()
 	QCPP_ENTERF(13272, 2);
 	// void() ad_dcrossbow_standD7 =[ $standD7, ad_dcrossbow_standD8 ] {ad_ai_stand();};
 	QCPP_STATE(58.0f, G->ad_dcrossbow_standD8);
-	QCPP_CALL(551936, 0, qct::ad_ai_stand);
+	QCPP_CALL(551945, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -779,7 +779,7 @@ void ad_dcrossbow_standD8 ()
 	QCPP_ENTERF(13273, 2);
 	// void() ad_dcrossbow_standD8 =[ $standD8, ad_dcrossbow_standD9 ] {ad_ai_stand();};
 	QCPP_STATE(59.0f, G->ad_dcrossbow_standD9);
-	QCPP_CALL(551939, 0, qct::ad_ai_stand);
+	QCPP_CALL(551948, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -789,7 +789,7 @@ void ad_dcrossbow_standD9 ()
 	QCPP_ENTERF(13274, 2);
 	// void() ad_dcrossbow_standD9 =[ $standD9, ad_dcrossbow_standD10 ] {ad_ai_stand();};
 	QCPP_STATE(60.0f, G->ad_dcrossbow_standD10);
-	QCPP_CALL(551942, 0, qct::ad_ai_stand);
+	QCPP_CALL(551951, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -799,7 +799,7 @@ void ad_dcrossbow_standD10 ()
 	QCPP_ENTERF(13275, 2);
 	// void() ad_dcrossbow_standD10 =[ $standD10, ad_dcrossbow_standD11 ] {ad_ai_stand();};
 	QCPP_STATE(61.0f, G->ad_dcrossbow_standD11);
-	QCPP_CALL(551945, 0, qct::ad_ai_stand);
+	QCPP_CALL(551954, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -809,7 +809,7 @@ void ad_dcrossbow_standD11 ()
 	QCPP_ENTERF(13276, 2);
 	// void() ad_dcrossbow_standD11 =[ $standD11, ad_dcrossbow_standD12 ] {ad_ai_stand();};
 	QCPP_STATE(62.0f, G->ad_dcrossbow_standD12);
-	QCPP_CALL(551948, 0, qct::ad_ai_stand);
+	QCPP_CALL(551957, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -819,7 +819,7 @@ void ad_dcrossbow_standD12 ()
 	QCPP_ENTERF(13277, 2);
 	// void() ad_dcrossbow_standD12 =[ $standD12, ad_dcrossbow_standD13 ] {ad_ai_stand();};
 	QCPP_STATE(63.0f, G->ad_dcrossbow_standD13);
-	QCPP_CALL(551951, 0, qct::ad_ai_stand);
+	QCPP_CALL(551960, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -829,7 +829,7 @@ void ad_dcrossbow_standD13 ()
 	QCPP_ENTERF(13278, 2);
 	// void() ad_dcrossbow_standD13 =[ $standD13, ad_dcrossbow_standD14 ] {ad_ai_stand();};
 	QCPP_STATE(64.0f, G->ad_dcrossbow_standD14);
-	QCPP_CALL(551954, 0, qct::ad_ai_stand);
+	QCPP_CALL(551963, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -839,7 +839,7 @@ void ad_dcrossbow_standD14 ()
 	QCPP_ENTERF(13279, 2);
 	// void() ad_dcrossbow_standD14 =[ $standD14, ad_dcrossbow_standD15 ] {ad_ai_stand();};
 	QCPP_STATE(65.0f, G->ad_dcrossbow_standD15);
-	QCPP_CALL(551957, 0, qct::ad_ai_stand);
+	QCPP_CALL(551966, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -849,7 +849,7 @@ void ad_dcrossbow_standD15 ()
 	QCPP_ENTERF(13280, 2);
 	// void() ad_dcrossbow_standD15 =[ $standD15, ad_dcrossbow_standD16 ] {ad_ai_stand();};
 	QCPP_STATE(66.0f, G->ad_dcrossbow_standD16);
-	QCPP_CALL(551960, 0, qct::ad_ai_stand);
+	QCPP_CALL(551969, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -859,7 +859,7 @@ void ad_dcrossbow_standD16 ()
 	QCPP_ENTERF(13281, 2);
 	// void() ad_dcrossbow_standD16 =[ $standD16, ad_dcrossbow_standD17 ] {ad_ai_stand();};
 	QCPP_STATE(67.0f, G->ad_dcrossbow_standD17);
-	QCPP_CALL(551963, 0, qct::ad_ai_stand);
+	QCPP_CALL(551972, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -869,7 +869,7 @@ void ad_dcrossbow_standD17 ()
 	QCPP_ENTERF(13282, 2);
 	// void() ad_dcrossbow_standD17 =[ $standD17, ad_dcrossbow_standD18 ] {ad_ai_stand();};
 	QCPP_STATE(68.0f, G->ad_dcrossbow_standD18);
-	QCPP_CALL(551966, 0, qct::ad_ai_stand);
+	QCPP_CALL(551975, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -879,7 +879,7 @@ void ad_dcrossbow_standD18 ()
 	QCPP_ENTERF(13283, 2);
 	// void() ad_dcrossbow_standD18 =[ $standD18, ad_dcrossbow_standD19 ] {ad_ai_stand();};
 	QCPP_STATE(69.0f, G->ad_dcrossbow_standD19);
-	QCPP_CALL(551969, 0, qct::ad_ai_stand);
+	QCPP_CALL(551978, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -889,7 +889,7 @@ void ad_dcrossbow_standD19 ()
 	QCPP_ENTERF(13284, 2);
 	// void() ad_dcrossbow_standD19 =[ $standD19, ad_dcrossbow_standD20 ] {ad_ai_stand();};
 	QCPP_STATE(70.0f, G->ad_dcrossbow_standD20);
-	QCPP_CALL(551972, 0, qct::ad_ai_stand);
+	QCPP_CALL(551981, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -899,7 +899,7 @@ void ad_dcrossbow_standD20 ()
 	QCPP_ENTERF(13285, 2);
 	// void() ad_dcrossbow_standD20 =[ $standD20, ad_dcrossbow_standD21 ] {ad_ai_stand();};
 	QCPP_STATE(71.0f, G->ad_dcrossbow_standD21);
-	QCPP_CALL(551975, 0, qct::ad_ai_stand);
+	QCPP_CALL(551984, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -909,7 +909,7 @@ void ad_dcrossbow_standD21 ()
 	QCPP_ENTERF(13286, 2);
 	// void() ad_dcrossbow_standD21 =[ $standD21, ad_dcrossbow_standD22 ] {ad_ai_stand();};
 	QCPP_STATE(72.0f, G->ad_dcrossbow_standD22);
-	QCPP_CALL(551978, 0, qct::ad_ai_stand);
+	QCPP_CALL(551987, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -919,7 +919,7 @@ void ad_dcrossbow_standD22 ()
 	QCPP_ENTERF(13287, 2);
 	// void() ad_dcrossbow_standD22 =[ $standD22, ad_dcrossbow_standD23 ] {ad_ai_stand();};
 	QCPP_STATE(73.0f, G->ad_dcrossbow_standD23);
-	QCPP_CALL(551981, 0, qct::ad_ai_stand);
+	QCPP_CALL(551990, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -929,7 +929,7 @@ void ad_dcrossbow_standD23 ()
 	QCPP_ENTERF(13288, 2);
 	// void() ad_dcrossbow_standD23 =[ $standD23, ad_dcrossbow_standD24 ] {ad_ai_stand();};
 	QCPP_STATE(74.0f, G->ad_dcrossbow_standD24);
-	QCPP_CALL(551984, 0, qct::ad_ai_stand);
+	QCPP_CALL(551993, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -939,7 +939,7 @@ void ad_dcrossbow_standD24 ()
 	QCPP_ENTERF(13289, 2);
 	// void() ad_dcrossbow_standD24 =[ $standD24, ad_dcrossbow_standD25 ] {ad_ai_stand();};
 	QCPP_STATE(75.0f, G->ad_dcrossbow_standD25);
-	QCPP_CALL(551987, 0, qct::ad_ai_stand);
+	QCPP_CALL(551996, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -949,7 +949,7 @@ void ad_dcrossbow_standD25 ()
 	QCPP_ENTERF(13290, 2);
 	// void() ad_dcrossbow_standD25 =[ $standD25, ad_dcrossbow_standD26 ] {ad_ai_stand();};
 	QCPP_STATE(76.0f, G->ad_dcrossbow_standD26);
-	QCPP_CALL(551990, 0, qct::ad_ai_stand);
+	QCPP_CALL(551999, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -959,7 +959,7 @@ void ad_dcrossbow_standD26 ()
 	QCPP_ENTERF(13291, 2);
 	// void() ad_dcrossbow_standD26 =[ $standD26, ad_dcrossbow_standD27 ] {ad_ai_stand();};
 	QCPP_STATE(77.0f, G->ad_dcrossbow_standD27);
-	QCPP_CALL(551993, 0, qct::ad_ai_stand);
+	QCPP_CALL(552002, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -969,7 +969,7 @@ void ad_dcrossbow_standD27 ()
 	QCPP_ENTERF(13292, 2);
 	// void() ad_dcrossbow_standD27 =[ $standD27, ad_dcrossbow_standD28 ] {ad_ai_stand();};
 	QCPP_STATE(78.0f, G->ad_dcrossbow_standD28);
-	QCPP_CALL(551996, 0, qct::ad_ai_stand);
+	QCPP_CALL(552005, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -979,7 +979,7 @@ void ad_dcrossbow_standD28 ()
 	QCPP_ENTERF(13293, 2);
 	// void() ad_dcrossbow_standD28 =[ $standD28, ad_dcrossbow_standD29 ] {ad_ai_stand();};
 	QCPP_STATE(79.0f, G->ad_dcrossbow_standD29);
-	QCPP_CALL(551999, 0, qct::ad_ai_stand);
+	QCPP_CALL(552008, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -989,7 +989,7 @@ void ad_dcrossbow_standD29 ()
 	QCPP_ENTERF(13294, 2);
 	// void() ad_dcrossbow_standD29 =[ $standD29, ad_dcrossbow_standD30 ] {ad_ai_stand();};
 	QCPP_STATE(80.0f, G->ad_dcrossbow_standD30);
-	QCPP_CALL(552002, 0, qct::ad_ai_stand);
+	QCPP_CALL(552011, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -999,7 +999,7 @@ void ad_dcrossbow_standD30 ()
 	QCPP_ENTERF(13295, 2);
 	// void() ad_dcrossbow_standD30 =[ $standD30, ad_dcrossbow_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(81.0f, G->ad_dcrossbow_stand1);
-	QCPP_CALL(552005, 0, qct::ad_ai_stand);
+	QCPP_CALL(552014, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1009,7 +1009,7 @@ void ad_dcrossbow_standE1 ()
 	QCPP_ENTERF(13296, 2);
 	// void() ad_dcrossbow_standE1 =[ $standE1, ad_dcrossbow_standE2 ] {ad_ai_stand();};
 	QCPP_STATE(82.0f, G->ad_dcrossbow_standE2);
-	QCPP_CALL(552008, 0, qct::ad_ai_stand);
+	QCPP_CALL(552017, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1019,7 +1019,7 @@ void ad_dcrossbow_standE2 ()
 	QCPP_ENTERF(13297, 2);
 	// void() ad_dcrossbow_standE2 =[ $standE2, ad_dcrossbow_standE3 ] {ad_ai_stand();};
 	QCPP_STATE(83.0f, G->ad_dcrossbow_standE3);
-	QCPP_CALL(552011, 0, qct::ad_ai_stand);
+	QCPP_CALL(552020, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1029,7 +1029,7 @@ void ad_dcrossbow_standE3 ()
 	QCPP_ENTERF(13298, 2);
 	// void() ad_dcrossbow_standE3 =[ $standE3, ad_dcrossbow_standE4 ] {ad_ai_stand();};
 	QCPP_STATE(84.0f, G->ad_dcrossbow_standE4);
-	QCPP_CALL(552014, 0, qct::ad_ai_stand);
+	QCPP_CALL(552023, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1039,7 +1039,7 @@ void ad_dcrossbow_standE4 ()
 	QCPP_ENTERF(13299, 2);
 	// void() ad_dcrossbow_standE4 =[ $standE4, ad_dcrossbow_standE5 ] {ad_ai_stand();};
 	QCPP_STATE(85.0f, G->ad_dcrossbow_standE5);
-	QCPP_CALL(552017, 0, qct::ad_ai_stand);
+	QCPP_CALL(552026, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1049,7 +1049,7 @@ void ad_dcrossbow_standE5 ()
 	QCPP_ENTERF(13300, 2);
 	// void() ad_dcrossbow_standE5 =[ $standE5, ad_dcrossbow_standE6 ] {ad_ai_stand();};
 	QCPP_STATE(86.0f, G->ad_dcrossbow_standE6);
-	QCPP_CALL(552020, 0, qct::ad_ai_stand);
+	QCPP_CALL(552029, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1059,7 +1059,7 @@ void ad_dcrossbow_standE6 ()
 	QCPP_ENTERF(13301, 2);
 	// void() ad_dcrossbow_standE6 =[ $standE6, ad_dcrossbow_standE7 ] {ad_ai_stand();};
 	QCPP_STATE(87.0f, G->ad_dcrossbow_standE7);
-	QCPP_CALL(552023, 0, qct::ad_ai_stand);
+	QCPP_CALL(552032, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1069,7 +1069,7 @@ void ad_dcrossbow_standE7 ()
 	QCPP_ENTERF(13302, 2);
 	// void() ad_dcrossbow_standE7 =[ $standE7, ad_dcrossbow_standE8 ] {ad_ai_stand();};
 	QCPP_STATE(88.0f, G->ad_dcrossbow_standE8);
-	QCPP_CALL(552026, 0, qct::ad_ai_stand);
+	QCPP_CALL(552035, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1079,7 +1079,7 @@ void ad_dcrossbow_standE8 ()
 	QCPP_ENTERF(13303, 2);
 	// void() ad_dcrossbow_standE8 =[ $standE8, ad_dcrossbow_standE9 ] {ad_ai_stand();};
 	QCPP_STATE(89.0f, G->ad_dcrossbow_standE9);
-	QCPP_CALL(552029, 0, qct::ad_ai_stand);
+	QCPP_CALL(552038, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1089,7 +1089,7 @@ void ad_dcrossbow_standE9 ()
 	QCPP_ENTERF(13304, 2);
 	// void() ad_dcrossbow_standE9 =[ $standE9, ad_dcrossbow_standE10 ] {ad_ai_stand();};
 	QCPP_STATE(90.0f, G->ad_dcrossbow_standE10);
-	QCPP_CALL(552032, 0, qct::ad_ai_stand);
+	QCPP_CALL(552041, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1099,7 +1099,7 @@ void ad_dcrossbow_standE10 ()
 	QCPP_ENTERF(13305, 2);
 	// void() ad_dcrossbow_standE10 =[ $standE10, ad_dcrossbow_standE11 ] {ad_ai_stand();};
 	QCPP_STATE(91.0f, G->ad_dcrossbow_standE11);
-	QCPP_CALL(552035, 0, qct::ad_ai_stand);
+	QCPP_CALL(552044, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1109,7 +1109,7 @@ void ad_dcrossbow_standE11 ()
 	QCPP_ENTERF(13306, 2);
 	// void() ad_dcrossbow_standE11 =[ $standE11, ad_dcrossbow_standE12 ] {ad_ai_stand();};
 	QCPP_STATE(92.0f, G->ad_dcrossbow_standE12);
-	QCPP_CALL(552038, 0, qct::ad_ai_stand);
+	QCPP_CALL(552047, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1119,7 +1119,7 @@ void ad_dcrossbow_standE12 ()
 	QCPP_ENTERF(13307, 2);
 	// void() ad_dcrossbow_standE12 =[ $standE12, ad_dcrossbow_standE13 ] {ad_ai_stand();};
 	QCPP_STATE(93.0f, G->ad_dcrossbow_standE13);
-	QCPP_CALL(552041, 0, qct::ad_ai_stand);
+	QCPP_CALL(552050, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1129,7 +1129,7 @@ void ad_dcrossbow_standE13 ()
 	QCPP_ENTERF(13308, 2);
 	// void() ad_dcrossbow_standE13 =[ $standE13, ad_dcrossbow_standE14 ] {ad_ai_stand();};
 	QCPP_STATE(94.0f, G->ad_dcrossbow_standE14);
-	QCPP_CALL(552044, 0, qct::ad_ai_stand);
+	QCPP_CALL(552053, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1139,7 +1139,7 @@ void ad_dcrossbow_standE14 ()
 	QCPP_ENTERF(13309, 2);
 	// void() ad_dcrossbow_standE14 =[ $standE14, ad_dcrossbow_standE15 ] {ad_ai_stand();};
 	QCPP_STATE(95.0f, G->ad_dcrossbow_standE15);
-	QCPP_CALL(552047, 0, qct::ad_ai_stand);
+	QCPP_CALL(552056, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1149,7 +1149,7 @@ void ad_dcrossbow_standE15 ()
 	QCPP_ENTERF(13310, 2);
 	// void() ad_dcrossbow_standE15 =[ $standE15, ad_dcrossbow_standE16 ] {ad_ai_stand();};
 	QCPP_STATE(96.0f, G->ad_dcrossbow_standE16);
-	QCPP_CALL(552050, 0, qct::ad_ai_stand);
+	QCPP_CALL(552059, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1159,7 +1159,7 @@ void ad_dcrossbow_standE16 ()
 	QCPP_ENTERF(13311, 2);
 	// void() ad_dcrossbow_standE16 =[ $standE16, ad_dcrossbow_standE17 ] {ad_ai_stand();};
 	QCPP_STATE(97.0f, G->ad_dcrossbow_standE17);
-	QCPP_CALL(552053, 0, qct::ad_ai_stand);
+	QCPP_CALL(552062, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1169,7 +1169,7 @@ void ad_dcrossbow_standE17 ()
 	QCPP_ENTERF(13312, 2);
 	// void() ad_dcrossbow_standE17 =[ $standE17, ad_dcrossbow_standE18 ] {ad_ai_stand();};
 	QCPP_STATE(98.0f, G->ad_dcrossbow_standE18);
-	QCPP_CALL(552056, 0, qct::ad_ai_stand);
+	QCPP_CALL(552065, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1179,7 +1179,7 @@ void ad_dcrossbow_standE18 ()
 	QCPP_ENTERF(13313, 2);
 	// void() ad_dcrossbow_standE18 =[ $standE18, ad_dcrossbow_standE19 ] {ad_ai_stand();};
 	QCPP_STATE(99.0f, G->ad_dcrossbow_standE19);
-	QCPP_CALL(552059, 0, qct::ad_ai_stand);
+	QCPP_CALL(552068, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1189,7 +1189,7 @@ void ad_dcrossbow_standE19 ()
 	QCPP_ENTERF(13314, 2);
 	// void() ad_dcrossbow_standE19 =[ $standE19, ad_dcrossbow_standE20 ] {ad_ai_stand();};
 	QCPP_STATE(100.0f, G->ad_dcrossbow_standE20);
-	QCPP_CALL(552062, 0, qct::ad_ai_stand);
+	QCPP_CALL(552071, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1199,7 +1199,7 @@ void ad_dcrossbow_standE20 ()
 	QCPP_ENTERF(13315, 2);
 	// void() ad_dcrossbow_standE20 =[ $standE20, ad_dcrossbow_standE21 ] {ad_ai_stand();};
 	QCPP_STATE(101.0f, G->ad_dcrossbow_standE21);
-	QCPP_CALL(552065, 0, qct::ad_ai_stand);
+	QCPP_CALL(552074, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1209,7 +1209,7 @@ void ad_dcrossbow_standE21 ()
 	QCPP_ENTERF(13316, 2);
 	// void() ad_dcrossbow_standE21 =[ $standE21, ad_dcrossbow_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(102.0f, G->ad_dcrossbow_stand1);
-	QCPP_CALL(552068, 0, qct::ad_ai_stand);
+	QCPP_CALL(552077, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1219,7 +1219,7 @@ void ad_dcrossbow_standF1 ()
 	QCPP_ENTERF(13317, 2);
 	// void() ad_dcrossbow_standF1 =[ $standF1, ad_dcrossbow_standF2 ] {ad_ai_stand();};
 	QCPP_STATE(103.0f, G->ad_dcrossbow_standF2);
-	QCPP_CALL(552071, 0, qct::ad_ai_stand);
+	QCPP_CALL(552080, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1229,7 +1229,7 @@ void ad_dcrossbow_standF2 ()
 	QCPP_ENTERF(13318, 2);
 	// void() ad_dcrossbow_standF2 =[ $standF2, ad_dcrossbow_standF3 ] {ad_ai_stand();};
 	QCPP_STATE(104.0f, G->ad_dcrossbow_standF3);
-	QCPP_CALL(552074, 0, qct::ad_ai_stand);
+	QCPP_CALL(552083, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1239,7 +1239,7 @@ void ad_dcrossbow_standF3 ()
 	QCPP_ENTERF(13319, 2);
 	// void() ad_dcrossbow_standF3 =[ $standF3, ad_dcrossbow_standF4 ] {ad_ai_stand();};
 	QCPP_STATE(105.0f, G->ad_dcrossbow_standF4);
-	QCPP_CALL(552077, 0, qct::ad_ai_stand);
+	QCPP_CALL(552086, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1249,7 +1249,7 @@ void ad_dcrossbow_standF4 ()
 	QCPP_ENTERF(13320, 2);
 	// void() ad_dcrossbow_standF4 =[ $standF4, ad_dcrossbow_standF5 ] {ad_ai_stand();};
 	QCPP_STATE(106.0f, G->ad_dcrossbow_standF5);
-	QCPP_CALL(552080, 0, qct::ad_ai_stand);
+	QCPP_CALL(552089, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1259,7 +1259,7 @@ void ad_dcrossbow_standF5 ()
 	QCPP_ENTERF(13321, 2);
 	// void() ad_dcrossbow_standF5 =[ $standF5, ad_dcrossbow_standF6 ] {ad_ai_stand();};
 	QCPP_STATE(107.0f, G->ad_dcrossbow_standF6);
-	QCPP_CALL(552083, 0, qct::ad_ai_stand);
+	QCPP_CALL(552092, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1269,7 +1269,7 @@ void ad_dcrossbow_standF6 ()
 	QCPP_ENTERF(13322, 2);
 	// void() ad_dcrossbow_standF6 =[ $standF6, ad_dcrossbow_standF7 ] {ad_ai_stand();};
 	QCPP_STATE(108.0f, G->ad_dcrossbow_standF7);
-	QCPP_CALL(552086, 0, qct::ad_ai_stand);
+	QCPP_CALL(552095, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1279,7 +1279,7 @@ void ad_dcrossbow_standF7 ()
 	QCPP_ENTERF(13323, 2);
 	// void() ad_dcrossbow_standF7 =[ $standF7, ad_dcrossbow_standF8 ] {ad_ai_stand();};
 	QCPP_STATE(109.0f, G->ad_dcrossbow_standF8);
-	QCPP_CALL(552089, 0, qct::ad_ai_stand);
+	QCPP_CALL(552098, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1289,7 +1289,7 @@ void ad_dcrossbow_standF8 ()
 	QCPP_ENTERF(13324, 2);
 	// void() ad_dcrossbow_standF8 =[ $standF8, ad_dcrossbow_standF9 ] {ad_ai_stand();};
 	QCPP_STATE(110.0f, G->ad_dcrossbow_standF9);
-	QCPP_CALL(552092, 0, qct::ad_ai_stand);
+	QCPP_CALL(552101, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1299,7 +1299,7 @@ void ad_dcrossbow_standF9 ()
 	QCPP_ENTERF(13325, 2);
 	// void() ad_dcrossbow_standF9 =[ $standF9, ad_dcrossbow_standF10 ] {ad_ai_stand();};
 	QCPP_STATE(111.0f, G->ad_dcrossbow_standF10);
-	QCPP_CALL(552095, 0, qct::ad_ai_stand);
+	QCPP_CALL(552104, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1309,7 +1309,7 @@ void ad_dcrossbow_standF10 ()
 	QCPP_ENTERF(13326, 2);
 	// void() ad_dcrossbow_standF10 =[ $standF10, ad_dcrossbow_standF11 ] {ad_ai_stand();};
 	QCPP_STATE(112.0f, G->ad_dcrossbow_standF11);
-	QCPP_CALL(552098, 0, qct::ad_ai_stand);
+	QCPP_CALL(552107, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1319,7 +1319,7 @@ void ad_dcrossbow_standF11 ()
 	QCPP_ENTERF(13327, 2);
 	// void() ad_dcrossbow_standF11 =[ $standF11, ad_dcrossbow_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(113.0f, G->ad_dcrossbow_stand1);
-	QCPP_CALL(552101, 0, qct::ad_ai_stand);
+	QCPP_CALL(552110, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1329,8 +1329,8 @@ void ad_dcrossbow_stand1 ()
 	QCPP_ENTERF(13328, 2);
 	// void() ad_dcrossbow_stand1 =[ $stand1, ad_dcrossbow_stand2 ] {ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_dcrossbow_stand2);
-	QCPP_CALL(552104, 0, qct::ad_monster_idle_sound);
-	QCPP_CALL(552105, 0, qct::ad_ai_stand);
+	QCPP_CALL(552113, 0, qct::ad_monster_idle_sound);
+	QCPP_CALL(552114, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1340,7 +1340,7 @@ void ad_dcrossbow_stand2 ()
 	QCPP_ENTERF(13329, 2);
 	// void() ad_dcrossbow_stand2 =[ $stand2, ad_dcrossbow_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_dcrossbow_stand3);
-	QCPP_CALL(552108, 0, qct::ad_ai_stand);
+	QCPP_CALL(552117, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1350,7 +1350,7 @@ void ad_dcrossbow_stand3 ()
 	QCPP_ENTERF(13330, 2);
 	// void() ad_dcrossbow_stand3 =[ $stand3, ad_dcrossbow_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_dcrossbow_stand4);
-	QCPP_CALL(552111, 0, qct::ad_ai_stand);
+	QCPP_CALL(552120, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1360,7 +1360,7 @@ void ad_dcrossbow_stand4 ()
 	QCPP_ENTERF(13331, 2);
 	// void() ad_dcrossbow_stand4 =[ $stand4, ad_dcrossbow_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_dcrossbow_stand5);
-	QCPP_CALL(552114, 0, qct::ad_ai_stand);
+	QCPP_CALL(552123, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1370,7 +1370,7 @@ void ad_dcrossbow_stand5 ()
 	QCPP_ENTERF(13332, 2);
 	// void() ad_dcrossbow_stand5 =[ $stand5, ad_dcrossbow_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_dcrossbow_stand6);
-	QCPP_CALL(552117, 0, qct::ad_ai_stand);
+	QCPP_CALL(552126, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1380,7 +1380,7 @@ void ad_dcrossbow_stand6 ()
 	QCPP_ENTERF(13333, 2);
 	// void() ad_dcrossbow_stand6 =[ $stand6, ad_dcrossbow_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_dcrossbow_stand7);
-	QCPP_CALL(552120, 0, qct::ad_ai_stand);
+	QCPP_CALL(552129, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1390,7 +1390,7 @@ void ad_dcrossbow_stand7 ()
 	QCPP_ENTERF(13334, 2);
 	// void() ad_dcrossbow_stand7 =[ $stand7, ad_dcrossbow_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_dcrossbow_stand8);
-	QCPP_CALL(552123, 0, qct::ad_ai_stand);
+	QCPP_CALL(552132, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1400,7 +1400,7 @@ void ad_dcrossbow_stand8 ()
 	QCPP_ENTERF(13335, 2);
 	// void() ad_dcrossbow_stand8 =[ $stand8, ad_dcrossbow_stand9 ] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_dcrossbow_stand9);
-	QCPP_CALL(552126, 0, qct::ad_ai_stand);
+	QCPP_CALL(552135, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1410,7 +1410,7 @@ void ad_dcrossbow_stand9 ()
 	QCPP_ENTERF(13336, 2);
 	// void() ad_dcrossbow_stand9 =[ $stand9, ad_dcrossbow_stand10 ] {ad_ai_stand();};
 	QCPP_STATE(8.0f, G->ad_dcrossbow_stand10);
-	QCPP_CALL(552129, 0, qct::ad_ai_stand);
+	QCPP_CALL(552138, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -1421,54 +1421,54 @@ void ad_dcrossbow_stand10 ()
 	// void() ad_dcrossbow_stand10 =[ $stand10, ad_dcrossbow_stand1 ] {
 	QCPP_STATE(9.0f, G->ad_dcrossbow_stand1);
 	// self.ad_idlebusy = ad_FALSE;
-	QSETF(G->self, fld::ad_idlebusy, 552132, 0.0f);
+	QSETF(G->self, fld::ad_idlebusy, 552141, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
 	F(OFS_RETURN) = qbi::random();
 	if (F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
 	{
 		// self.ad_idlebusy = ad_TRUE;
-		QSETF(G->self, fld::ad_idlebusy, 552137, G->TRUE_);
+		QSETF(G->self, fld::ad_idlebusy, 552146, G->TRUE_);
 		// self.lefty = self.lip;
-		QSETF(G->self, fld::lefty, 552140, E(G->self)->lip);
+		QSETF(G->self, fld::lefty, 552149, E(G->self)->lip);
 		// while (self.lefty == self.lip) { self.lefty = rint(random()*6);}
 		for (;;)
 		{
 			QCPP_LOOP(4);
 			if (!(E(G->self)->lefty == E(G->self)->lip)) break;
 			F(OFS_RETURN) = qbi::rint(qbi::random() * 6.0f);
-			QSETF(G->self, fld::lefty, 552149, F(OFS_RETURN));
+			QSETF(G->self, fld::lefty, 552158, F(OFS_RETURN));
 		}
 		// self.lip = self.lefty;
-		QSETF(G->self, fld::lip, 552153, E(G->self)->lefty);
+		QSETF(G->self, fld::lip, 552162, E(G->self)->lefty);
 		// if (self.lip < 1) self.think = ad_dcrossbow_standE1;  // Scratch back
 		if (E(G->self)->lip < 1.0f)
 		{
-			QSETI(G->self, fld::think, 552158, G->ad_dcrossbow_standE1);
+			QSETI(G->self, fld::think, 552167, G->ad_dcrossbow_standE1);
 			// else if (self.lip < 2) self.think = ad_dcrossbow_standD1; // Look at weapon
 		}
 		else if (E(G->self)->lip < 2.0f)
 		{
-			QSETI(G->self, fld::think, 552164, G->ad_dcrossbow_standD1);
+			QSETI(G->self, fld::think, 552173, G->ad_dcrossbow_standD1);
 			// else if (self.lip < 3) self.think = ad_dcrossbow_standC1; // Ready, steady, hold!
 		}
 		else if (E(G->self)->lip < 3.0f)
 		{
-			QSETI(G->self, fld::think, 552170, G->ad_dcrossbow_standC1);
+			QSETI(G->self, fld::think, 552179, G->ad_dcrossbow_standC1);
 			// else if (self.lip < 4) self.think = ad_dcrossbow_standF1; // Dust off crossbow
 		}
 		else if (E(G->self)->lip < 4.0f)
 		{
-			QSETI(G->self, fld::think, 552176, G->ad_dcrossbow_standF1);
+			QSETI(G->self, fld::think, 552185, G->ad_dcrossbow_standF1);
 			// else if (self.lip < 5) self.think = ad_dcrossbow_standA1; // Look around
 		}
 		else if (E(G->self)->lip < 5.0f)
 		{
-			QSETI(G->self, fld::think, 552182, G->ad_dcrossbow_standA1);
+			QSETI(G->self, fld::think, 552191, G->ad_dcrossbow_standA1);
 			// else self.think = ad_dcrossbow_standB1;          // Hold crossbow up
 		}
 		else
 		{
-			QSETI(G->self, fld::think, 552185, G->ad_dcrossbow_standB1);
+			QSETI(G->self, fld::think, 552194, G->ad_dcrossbow_standB1);
 			// ad_ai_stand();
 		}
 	}
@@ -1485,7 +1485,7 @@ void ad_dcrossbow_walk1 ()
 	QCPP_STATE(114.0f, G->ad_dcrossbow_walk2);
 	qc::ad_monster_idle_sound();
 	// self.ad_idlebusy = ad_FALSE; ad_ai_walk(2);};
-	QSETF(G->self, fld::ad_idlebusy, 552191, 0.0f);
+	QSETF(G->self, fld::ad_idlebusy, 552200, 0.0f);
 	qc::ad_ai_walk(2.0f);
 	QCPP_LEAVE(); return;
 }
@@ -1497,9 +1497,9 @@ void ad_dcrossbow_walk2 ()
 	// void() ad_dcrossbow_walk2 =[ $walk2,  ad_dcrossbow_walk3 ] {ad_monster_footstep(ad_FALSE);ad_ai_walk(5);};
 	QCPP_STATE(115.0f, G->ad_dcrossbow_walk3);
 	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(552198, 1, qct::ad_monster_footstep);
+	QCPP_CALL(552207, 1, qct::ad_monster_footstep);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(552200, 1, qct::ad_ai_walk);
+	QCPP_CALL(552209, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1510,7 +1510,7 @@ void ad_dcrossbow_walk3 ()
 	// void() ad_dcrossbow_walk3 =[ $walk3,  ad_dcrossbow_walk4 ] {ad_ai_walk(5);};
 	QCPP_STATE(116.0f, G->ad_dcrossbow_walk4);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(552204, 1, qct::ad_ai_walk);
+	QCPP_CALL(552213, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1521,7 +1521,7 @@ void ad_dcrossbow_walk4 ()
 	// void() ad_dcrossbow_walk4 =[ $walk4,  ad_dcrossbow_walk5 ] {ad_ai_walk(4);};
 	QCPP_STATE(117.0f, G->ad_dcrossbow_walk5);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(552208, 1, qct::ad_ai_walk);
+	QCPP_CALL(552217, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1532,7 +1532,7 @@ void ad_dcrossbow_walk5 ()
 	// void() ad_dcrossbow_walk5 =[ $walk5,  ad_dcrossbow_walk6 ] {ad_ai_walk(4);};
 	QCPP_STATE(118.0f, G->ad_dcrossbow_walk6);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(552212, 1, qct::ad_ai_walk);
+	QCPP_CALL(552221, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1543,7 +1543,7 @@ void ad_dcrossbow_walk6 ()
 	// void() ad_dcrossbow_walk6 =[ $walk6,  ad_dcrossbow_walk7 ] {ad_ai_walk(2);};
 	QCPP_STATE(119.0f, G->ad_dcrossbow_walk7);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(552216, 1, qct::ad_ai_walk);
+	QCPP_CALL(552225, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1554,7 +1554,7 @@ void ad_dcrossbow_walk7 ()
 	// void() ad_dcrossbow_walk7 =[ $walk7,  ad_dcrossbow_walk8 ] {ad_ai_walk(2);};
 	QCPP_STATE(120.0f, G->ad_dcrossbow_walk8);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(552220, 1, qct::ad_ai_walk);
+	QCPP_CALL(552229, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1565,9 +1565,9 @@ void ad_dcrossbow_walk8 ()
 	// void() ad_dcrossbow_walk8 =[ $walk8,  ad_dcrossbow_walk9 ] {ad_ai_walk(3); ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(121.0f, G->ad_dcrossbow_walk9);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(552224, 1, qct::ad_ai_walk);
+	QCPP_CALL(552233, 1, qct::ad_ai_walk);
 	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(552226, 1, qct::ad_monster_footstep);
+	QCPP_CALL(552235, 1, qct::ad_monster_footstep);
 	QCPP_LEAVE(); return;
 }
 
@@ -1578,7 +1578,7 @@ void ad_dcrossbow_walk9 ()
 	// void() ad_dcrossbow_walk9 =[ $walk9,  ad_dcrossbow_walk10] {ad_ai_walk(3);};
 	QCPP_STATE(122.0f, G->ad_dcrossbow_walk10);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(552230, 1, qct::ad_ai_walk);
+	QCPP_CALL(552239, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1589,7 +1589,7 @@ void ad_dcrossbow_walk10 ()
 	// void() ad_dcrossbow_walk10 =[ $walk10, ad_dcrossbow_walk11] {ad_ai_walk(4);};
 	QCPP_STATE(123.0f, G->ad_dcrossbow_walk11);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(552234, 1, qct::ad_ai_walk);
+	QCPP_CALL(552243, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1600,7 +1600,7 @@ void ad_dcrossbow_walk11 ()
 	// void() ad_dcrossbow_walk11 =[ $walk11, ad_dcrossbow_walk12 ] {ad_ai_walk(3);};
 	QCPP_STATE(124.0f, G->ad_dcrossbow_walk12);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(552238, 1, qct::ad_ai_walk);
+	QCPP_CALL(552247, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1611,7 +1611,7 @@ void ad_dcrossbow_walk12 ()
 	// void() ad_dcrossbow_walk12 =[ $walk12, ad_dcrossbow_walk13 ] {ad_ai_walk(4);};
 	QCPP_STATE(125.0f, G->ad_dcrossbow_walk13);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(552242, 1, qct::ad_ai_walk);
+	QCPP_CALL(552251, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1622,7 +1622,7 @@ void ad_dcrossbow_walk13 ()
 	// void() ad_dcrossbow_walk13 =[ $walk13, ad_dcrossbow_walk14 ] {ad_ai_walk(6);};
 	QCPP_STATE(126.0f, G->ad_dcrossbow_walk14);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(552246, 1, qct::ad_ai_walk);
+	QCPP_CALL(552255, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1633,7 +1633,7 @@ void ad_dcrossbow_walk14 ()
 	// void() ad_dcrossbow_walk14 =[ $walk14, ad_dcrossbow_walk1 ] {ad_ai_walk(2);};
 	QCPP_STATE(127.0f, G->ad_dcrossbow_walk1);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(552250, 1, qct::ad_ai_walk);
+	QCPP_CALL(552259, 1, qct::ad_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1645,7 +1645,7 @@ void ad_dcrossbow_run1 ()
 	QCPP_STATE(128.0f, G->ad_dcrossbow_run2);
 	qc::ad_monster_idle_sound();
 	// self.ad_idlebusy = ad_FALSE; ad_ai_run (16);};
-	QSETF(G->self, fld::ad_idlebusy, 552254, 0.0f);
+	QSETF(G->self, fld::ad_idlebusy, 552263, 0.0f);
 	qc::ad_ai_run(16.0f);
 	QCPP_LEAVE(); return;
 }
@@ -1657,7 +1657,7 @@ void ad_dcrossbow_run2 ()
 	// void() ad_dcrossbow_run2 =[ $run2, ad_dcrossbow_run3 ] {ad_ai_run(20);};
 	QCPP_STATE(129.0f, G->ad_dcrossbow_run3);
 	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(552261, 1, qct::ad_ai_run);
+	QCPP_CALL(552270, 1, qct::ad_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1668,7 +1668,7 @@ void ad_dcrossbow_run3 ()
 	// void() ad_dcrossbow_run3 =[ $run3, ad_dcrossbow_run4 ] {ad_ai_run(7);};
 	QCPP_STATE(130.0f, G->ad_dcrossbow_run4);
 	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(552265, 1, qct::ad_ai_run);
+	QCPP_CALL(552274, 1, qct::ad_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1679,7 +1679,7 @@ void ad_dcrossbow_run4 ()
 	// void() ad_dcrossbow_run4 =[ $run4, ad_dcrossbow_run5 ] {ad_ai_run(16);};
 	QCPP_STATE(131.0f, G->ad_dcrossbow_run5);
 	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(552269, 1, qct::ad_ai_run);
+	QCPP_CALL(552278, 1, qct::ad_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1690,7 +1690,7 @@ void ad_dcrossbow_run5 ()
 	// void() ad_dcrossbow_run5 =[ $run5, ad_dcrossbow_run6 ] {ad_ai_run(20);};
 	QCPP_STATE(132.0f, G->ad_dcrossbow_run6);
 	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(552273, 1, qct::ad_ai_run);
+	QCPP_CALL(552282, 1, qct::ad_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1701,7 +1701,7 @@ void ad_dcrossbow_run6 ()
 	// void() ad_dcrossbow_run6 =[ $run6, ad_dcrossbow_run1 ] {ad_ai_run(6);};
 	QCPP_STATE(133.0f, G->ad_dcrossbow_run1);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(552277, 1, qct::ad_ai_run);
+	QCPP_CALL(552286, 1, qct::ad_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1711,7 +1711,7 @@ void ad_dcrossbow_stop1 ()
 	QCPP_ENTERF(13358, 4);
 	// void() ad_dcrossbow_stop1 =[ $tstop1, ad_dcrossbow_stop2 ] {self.ad_weaponstate = ad_CROSS_UP;};
 	QCPP_STATE(193.0f, G->ad_dcrossbow_stop2);
-	QSETF(G->self, fld::ad_weaponstate, 552280, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_weaponstate, 552289, G->VR_ATT_DAGGER_);
 	QCPP_LEAVE(); return;
 }
 
@@ -1766,7 +1766,7 @@ void ad_dcrossbow_stop7 ()
 	QCPP_ENTERF(13364, 4);
 	// void() ad_dcrossbow_stop7 =[ $tstop7, ad_dcrossbow_run1 ] {self.ad_weaponstate = ad_CROSS_DOWN;};
 	QCPP_STATE(199.0f, G->ad_dcrossbow_run1);
-	QSETF(G->self, fld::ad_weaponstate, 552294, G->TRUE_);
+	QSETF(G->self, fld::ad_weaponstate, 552303, G->TRUE_);
 	QCPP_LEAVE(); return;
 }
 
@@ -1793,12 +1793,12 @@ void ad_dcrossbow_shot ()
 		QCPP_LEAVE(); return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 552312, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 552321, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "weapons/crossbow_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(68882, "weapons/crossbow_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(68889, "weapons/crossbow_fire.wav"), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = VR_ADKnightBoltSpeed();
 	F(OFS_RETURN) = qc::VR_ADKnightBoltSpeed();
-	QSETF(G->self, fld::ad_attack_speed, 552321, F(OFS_RETURN));
+	QSETF(G->self, fld::ad_attack_speed, 552330, F(OFS_RETURN));
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -1826,7 +1826,7 @@ void ad_dcrossbow_fire1 ()
 	QCPP_ENTERF(13366, 2);
 	// void() ad_dcrossbow_fire1 =[ $tfire1, ad_dcrossbow_fire2 ] {ad_dcrossbow_shot();};
 	QCPP_STATE(174.0f, G->ad_dcrossbow_fire2);
-	QCPP_CALL(552350, 0, qct::ad_dcrossbow_shot);
+	QCPP_CALL(552359, 0, qct::ad_dcrossbow_shot);
 	QCPP_LEAVE(); return;
 }
 
@@ -1836,7 +1836,7 @@ void ad_dcrossbow_fire2 ()
 	QCPP_ENTERF(13367, 2);
 	// void() ad_dcrossbow_fire2 =[ $tfire2, ad_dcrossbow_fire3 ] {ad_ai_face();};
 	QCPP_STATE(175.0f, G->ad_dcrossbow_fire3);
-	QCPP_CALL(552353, 0, qct::ad_ai_face);
+	QCPP_CALL(552362, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1846,7 +1846,7 @@ void ad_dcrossbow_fire3 ()
 	QCPP_ENTERF(13368, 2);
 	// void() ad_dcrossbow_fire3 =[ $tfire3, ad_dcrossbow_fire5 ] {ad_ai_face();};
 	QCPP_STATE(176.0f, G->ad_dcrossbow_fire5);
-	QCPP_CALL(552356, 0, qct::ad_ai_face);
+	QCPP_CALL(552365, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1925,7 +1925,7 @@ void ad_dcrossbow_fire15 ()
 	F(OFS_PARM1) = G->TRUE_;
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(552378, 5, qct::sound);
+	QCPP_CALL(552387, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1980,7 +1980,7 @@ void ad_dcrossbow_fire26 ()
 	QCPP_ENTERF(13382, 2);
 	// void() ad_dcrossbow_fire26 =[ $tfire26, ad_dcrossbow_fire28] {ad_ai_face();};
 	QCPP_STATE(190.0f, G->ad_dcrossbow_fire28);
-	QCPP_CALL(552391, 0, qct::ad_ai_face);
+	QCPP_CALL(552400, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1990,7 +1990,7 @@ void ad_dcrossbow_fire28 ()
 	QCPP_ENTERF(13383, 2);
 	// void() ad_dcrossbow_fire28 =[ $tfire28, ad_dcrossbow_fire30] {ad_ai_face();};
 	QCPP_STATE(191.0f, G->ad_dcrossbow_fire30);
-	QCPP_CALL(552394, 0, qct::ad_ai_face);
+	QCPP_CALL(552403, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -2002,7 +2002,7 @@ void ad_dcrossbow_fire30 ()
 	QCPP_STATE(192.0f, G->ad_dcrossbow_hold1);
 	qc::ad_ai_face();
 	// self.ad_weaponswitch = time + ad_CROSS_TIMEOUT;   // Don't exit straight away
-	QSETF(G->self, fld::ad_weaponswitch, 552399, G->time + G->TRUE_);
+	QSETF(G->self, fld::ad_weaponswitch, 552408, G->time + G->TRUE_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2029,28 +2029,28 @@ void ad_dcrossbow_checkattack ()
 	if (QI(t0))
 	{
 		// self.ad_weaponswitch = time + ad_CROSS_TIMEOUT;
-		QSETF(G->self, fld::ad_weaponswitch, 552417, G->time + G->TRUE_);
+		QSETF(G->self, fld::ad_weaponswitch, 552426, G->time + G->TRUE_);
 		// if (!ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) {
 		t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
-		if (QI(t0)) goto s552463;
+		if (QI(t0)) goto s552472;
 		// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE)) self.ad_th_melee();
 		t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
 			// else {
-			goto s552463;
+			goto s552472;
 		}
 		// ad_boltspeed = VR_ADKnightBoltSpeed();
 		ad_boltspeed = qc::VR_ADKnightBoltSpeed();
 		// self.ad_attack_track = ad_SUB_Tracking(self.ad_attack_track, self.ad_attack_offset, self.enemy, ad_boltspeed);
 		QSETV(OFS_RETURN, qc::ad_SUB_Tracking(E(G->self)->ad_attack_track, E(G->self)->ad_attack_offset, QI(QF(E(G->self)->enemy)), ad_boltspeed));
-		QSETV3(G->self, fld::ad_attack_track, 552440, QV(OFS_RETURN));
+		QSETV3(G->self, fld::ad_attack_track, 552449, QV(OFS_RETURN));
 		// self.ad_attack_chance = self.ad_attack_chance + 0.2;
-		QSETF(G->self, fld::ad_attack_chance, 552444, E(G->self)->ad_attack_chance + 0.200000003f);
+		QSETF(G->self, fld::ad_attack_chance, 552453, E(G->self)->ad_attack_chance + 0.200000003f);
 		// if (random() < self.ad_attack_chance) ad_dcrossbow_fire1();
 		F(OFS_RETURN) = qbi::random();
-		if (!(F(OFS_RETURN) < E(G->self)->ad_attack_chance)) goto s552463;
+		if (!(F(OFS_RETURN) < E(G->self)->ad_attack_chance)) goto s552472;
 		qc::ad_dcrossbow_fire1();
 		// };
 		QCPP_LEAVE(); return;
@@ -2065,10 +2065,10 @@ void ad_dcrossbow_checkattack ()
 	// if (self.ad_attack_state == ad_AS_MISSILE) self.think = ad_dcrossbow_slide1;
 	if (E(G->self)->ad_attack_state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		QSETI(G->self, fld::think, 552461, G->ad_dcrossbow_slide1);
+		QSETI(G->self, fld::think, 552470, G->ad_dcrossbow_slide1);
 	}
 	// };
-s552463:
+s552472:
 	QCPP_LEAVE(); return;
 }
 
@@ -2081,12 +2081,12 @@ void ad_dcrossbow_slide1 ()
 	QCPP_STATE(201.0f, G->ad_dcrossbow_slide2);
 	qc::ad_ai_run_slide(4.0f);
 	// self.ad_attack_state = ad_AS_SLIDING;   // Update type of attack
-	QSETF(G->self, fld::ad_attack_state, 552467, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_attack_state, 552476, G->VR_ATT_DAGGER_);
 	// self.ad_attack_chance = 0.5;    // higher chance to attack because moving
-	QSETF(G->self, fld::ad_attack_chance, 552469, 0.5f);
+	QSETF(G->self, fld::ad_attack_chance, 552478, 0.5f);
 	// self.ad_attack_track = self.enemy.origin; // reset enemy origin ready for tracking
 	v0 = E(E(G->self)->enemy)->origin;
-	QSETV3(G->self, fld::ad_attack_track, 552473, v0);
+	QSETV3(G->self, fld::ad_attack_track, 552482, v0);
 	// ad_dcrossbow_checkattack();    // Start tracking the player
 	qc::ad_dcrossbow_checkattack();
 	// };
@@ -2100,8 +2100,8 @@ void ad_dcrossbow_slide2 ()
 	// void() ad_dcrossbow_slide2 =[ $tslide2, ad_dcrossbow_slide3 ] {ad_ai_run_slide(6);ad_dcrossbow_checkattack();};
 	QCPP_STATE(202.0f, G->ad_dcrossbow_slide3);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(552479, 1, qct::ad_ai_run_slide);
-	QCPP_CALL(552480, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552488, 1, qct::ad_ai_run_slide);
+	QCPP_CALL(552489, 0, qct::ad_dcrossbow_checkattack);
 	QCPP_LEAVE(); return;
 }
 
@@ -2112,8 +2112,8 @@ void ad_dcrossbow_slide3 ()
 	// void() ad_dcrossbow_slide3 =[ $tslide3, ad_dcrossbow_slide4 ] {ad_ai_run_slide(4);ad_dcrossbow_checkattack();};
 	QCPP_STATE(203.0f, G->ad_dcrossbow_slide4);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(552484, 1, qct::ad_ai_run_slide);
-	QCPP_CALL(552485, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552493, 1, qct::ad_ai_run_slide);
+	QCPP_CALL(552494, 0, qct::ad_dcrossbow_checkattack);
 	QCPP_LEAVE(); return;
 }
 
@@ -2124,10 +2124,10 @@ void ad_dcrossbow_slide4 ()
 	// void() ad_dcrossbow_slide4 =[ $tslide4, ad_dcrossbow_slide5 ] {ad_ai_run_slide(2);ad_dcrossbow_checkattack();ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(204.0f, G->ad_dcrossbow_slide5);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(552489, 1, qct::ad_ai_run_slide);
-	QCPP_CALL(552490, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552498, 1, qct::ad_ai_run_slide);
+	QCPP_CALL(552499, 0, qct::ad_dcrossbow_checkattack);
 	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(552492, 1, qct::ad_monster_footstep);
+	QCPP_CALL(552501, 1, qct::ad_monster_footstep);
 	QCPP_LEAVE(); return;
 }
 
@@ -2138,8 +2138,8 @@ void ad_dcrossbow_slide5 ()
 	// void() ad_dcrossbow_slide5 =[ $tslide5, ad_dcrossbow_slide6 ] {ad_ai_run_slide(4);ad_dcrossbow_checkattack();};
 	QCPP_STATE(205.0f, G->ad_dcrossbow_slide6);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(552496, 1, qct::ad_ai_run_slide);
-	QCPP_CALL(552497, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552505, 1, qct::ad_ai_run_slide);
+	QCPP_CALL(552506, 0, qct::ad_dcrossbow_checkattack);
 	QCPP_LEAVE(); return;
 }
 
@@ -2150,8 +2150,8 @@ void ad_dcrossbow_slide6 ()
 	// void() ad_dcrossbow_slide6 =[ $tslide6, ad_dcrossbow_slide7 ] {ad_ai_run_slide(6);ad_dcrossbow_checkattack();};
 	QCPP_STATE(206.0f, G->ad_dcrossbow_slide7);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(552501, 1, qct::ad_ai_run_slide);
-	QCPP_CALL(552502, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552510, 1, qct::ad_ai_run_slide);
+	QCPP_CALL(552511, 0, qct::ad_dcrossbow_checkattack);
 	QCPP_LEAVE(); return;
 }
 
@@ -2162,8 +2162,8 @@ void ad_dcrossbow_slide7 ()
 	// void() ad_dcrossbow_slide7 =[ $tslide7, ad_dcrossbow_slide8 ] {ad_ai_run_slide(4);ad_dcrossbow_checkattack();};
 	QCPP_STATE(207.0f, G->ad_dcrossbow_slide8);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(552506, 1, qct::ad_ai_run_slide);
-	QCPP_CALL(552507, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552515, 1, qct::ad_ai_run_slide);
+	QCPP_CALL(552516, 0, qct::ad_dcrossbow_checkattack);
 	QCPP_LEAVE(); return;
 }
 
@@ -2179,7 +2179,7 @@ void ad_dcrossbow_slide8 ()
 	t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), glm::vec3(0.0f, 0.0f, 28.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	if (!QI(t0))
 	{
-		QSETI(G->self, fld::think, 552518, G->ad_dcrossbow_hold1);
+		QSETI(G->self, fld::think, 552527, G->ad_dcrossbow_hold1);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -2197,10 +2197,10 @@ void ad_dcrossbow_slideup1 ()
 	QCPP_STATE(161.0f, G->ad_dcrossbow_slideup2);
 	qc::ad_ai_face();
 	// self.ad_weaponstate = ad_CROSS_DOWN;  // Crossbow animation state
-	QSETF(G->self, fld::ad_weaponstate, 552525, G->TRUE_);
+	QSETF(G->self, fld::ad_weaponstate, 552534, G->TRUE_);
 	// self.lefty = rint(random());  // Randomize strafe direction
 	F(OFS_RETURN) = qbi::rint(qbi::random());
-	QSETF(G->self, fld::lefty, 552530, F(OFS_RETURN));
+	QSETF(G->self, fld::lefty, 552539, F(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2220,7 +2220,7 @@ void ad_dcrossbow_slideup3 ()
 	QCPP_ENTERF(13396, 2);
 	// void() ad_dcrossbow_slideup3 =[ $tready3, ad_dcrossbow_slideup4 ] {ad_ai_face();};
 	QCPP_STATE(163.0f, G->ad_dcrossbow_slideup4);
-	QCPP_CALL(552536, 0, qct::ad_ai_face);
+	QCPP_CALL(552545, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -2239,7 +2239,7 @@ void ad_dcrossbow_slideup5 ()
 	QCPP_ENTERF(13398, 2);
 	// void() ad_dcrossbow_slideup5 =[ $tready5, ad_dcrossbow_slideup6 ] {ad_ai_face();};
 	QCPP_STATE(165.0f, G->ad_dcrossbow_slideup6);
-	QCPP_CALL(552541, 0, qct::ad_ai_face);
+	QCPP_CALL(552550, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -2250,7 +2250,7 @@ void ad_dcrossbow_slideup6 ()
 	// void() ad_dcrossbow_slideup6 =[ $tready6, ad_dcrossbow_slideup7 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(166.0f, G->ad_dcrossbow_slideup7);
 	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(552545, 1, qct::ad_monster_footstep);
+	QCPP_CALL(552554, 1, qct::ad_monster_footstep);
 	QCPP_LEAVE(); return;
 }
 
@@ -2262,9 +2262,9 @@ void ad_dcrossbow_slideup7 ()
 	QCPP_STATE(167.0f, G->ad_dcrossbow_slide1);
 	qc::ad_ai_face();
 	// self.ad_weaponswitch = time + ad_CROSS_TIMEOUT;   // Don't exit straight away
-	QSETF(G->self, fld::ad_weaponswitch, 552550, G->time + G->TRUE_);
+	QSETF(G->self, fld::ad_weaponswitch, 552559, G->time + G->TRUE_);
 	// self.ad_weaponstate = ad_CROSS_UP;  // Crossbow animation in correct state for slide/hold
-	QSETF(G->self, fld::ad_weaponstate, 552552, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_weaponstate, 552561, G->VR_ATT_DAGGER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2295,20 +2295,20 @@ void ad_dcrossbow_hold1 ()
 	QCPP_STATE(168.0f, G->ad_dcrossbow_hold2);
 	qc::ad_ai_face();
 	// self.ad_attack_state = ad_AS_MISSILE;   // Update type of attack
-	QSETF(G->self, fld::ad_attack_state, 552564, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::ad_attack_state, 552573, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// if (self.ad_attack_chance < 0) self.ad_attack_chance = 0.5;
 	if (E(G->self)->ad_attack_chance < 0.0f)
 	{
-		QSETF(G->self, fld::ad_attack_chance, 552569, 0.5f);
+		QSETF(G->self, fld::ad_attack_chance, 552578, 0.5f);
 		// else self.ad_attack_chance = 0;   // Initial chance of attack is low
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_attack_chance, 552572, 0.0f);
+		QSETF(G->self, fld::ad_attack_chance, 552581, 0.0f);
 		// self.ad_attack_track = self.enemy.origin; // reset enemy origin ready for tracking
 	}
 	v0 = E(E(G->self)->enemy)->origin;
-	QSETV3(G->self, fld::ad_attack_track, 552576, v0);
+	QSETV3(G->self, fld::ad_attack_track, 552585, v0);
 	// ad_dcrossbow_checkattack();
 	qc::ad_dcrossbow_checkattack();
 	// };
@@ -2321,7 +2321,7 @@ void ad_dcrossbow_hold2 ()
 	QCPP_ENTERF(13403, 2);
 	// void() ad_dcrossbow_hold2 =[ $thold2, ad_dcrossbow_hold3 ] {ad_dcrossbow_checkattack();};
 	QCPP_STATE(169.0f, G->ad_dcrossbow_hold3);
-	QCPP_CALL(552581, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552590, 0, qct::ad_dcrossbow_checkattack);
 	QCPP_LEAVE(); return;
 }
 
@@ -2331,8 +2331,8 @@ void ad_dcrossbow_hold3 ()
 	QCPP_ENTERF(13404, 2);
 	// void() ad_dcrossbow_hold3 =[ $thold3, ad_dcrossbow_hold4 ] {ad_ai_face();ad_dcrossbow_checkattack();};
 	QCPP_STATE(170.0f, G->ad_dcrossbow_hold4);
-	QCPP_CALL(552584, 0, qct::ad_ai_face);
-	QCPP_CALL(552585, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552593, 0, qct::ad_ai_face);
+	QCPP_CALL(552594, 0, qct::ad_dcrossbow_checkattack);
 	QCPP_LEAVE(); return;
 }
 
@@ -2342,7 +2342,7 @@ void ad_dcrossbow_hold4 ()
 	QCPP_ENTERF(13405, 2);
 	// void() ad_dcrossbow_hold4 =[ $thold4, ad_dcrossbow_hold5 ] {ad_dcrossbow_checkattack();};
 	QCPP_STATE(171.0f, G->ad_dcrossbow_hold5);
-	QCPP_CALL(552588, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552597, 0, qct::ad_dcrossbow_checkattack);
 	QCPP_LEAVE(); return;
 }
 
@@ -2352,8 +2352,8 @@ void ad_dcrossbow_hold5 ()
 	QCPP_ENTERF(13406, 2);
 	// void() ad_dcrossbow_hold5 =[ $thold5, ad_dcrossbow_hold6 ] {ad_ai_face();ad_dcrossbow_checkattack();};
 	QCPP_STATE(172.0f, G->ad_dcrossbow_hold6);
-	QCPP_CALL(552591, 0, qct::ad_ai_face);
-	QCPP_CALL(552592, 0, qct::ad_dcrossbow_checkattack);
+	QCPP_CALL(552600, 0, qct::ad_ai_face);
+	QCPP_CALL(552601, 0, qct::ad_dcrossbow_checkattack);
 	QCPP_LEAVE(); return;
 }
 
@@ -2368,7 +2368,7 @@ void ad_dcrossbow_hold6 ()
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		QSETI(G->self, fld::think, 552598, G->ad_dcrossbow_slide1);
+		QSETI(G->self, fld::think, 552607, G->ad_dcrossbow_slide1);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -2386,10 +2386,10 @@ void ad_dcrossbow_ready1 ()
 	QCPP_STATE(161.0f, G->ad_dcrossbow_ready2);
 	qc::ad_ai_face();
 	// self.ad_weaponstate = ad_CROSS_DOWN;  // Crossbow animation state
-	QSETF(G->self, fld::ad_weaponstate, 552605, G->TRUE_);
+	QSETF(G->self, fld::ad_weaponstate, 552614, G->TRUE_);
 	// self.lefty = rint(random());  // Randomize strafe direction
 	F(OFS_RETURN) = qbi::rint(qbi::random());
-	QSETF(G->self, fld::lefty, 552610, F(OFS_RETURN));
+	QSETF(G->self, fld::lefty, 552619, F(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2409,7 +2409,7 @@ void ad_dcrossbow_ready3 ()
 	QCPP_ENTERF(13410, 2);
 	// void() ad_dcrossbow_ready3 =[ $tready3, ad_dcrossbow_ready4 ] {ad_ai_face();};
 	QCPP_STATE(163.0f, G->ad_dcrossbow_ready4);
-	QCPP_CALL(552616, 0, qct::ad_ai_face);
+	QCPP_CALL(552625, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -2428,7 +2428,7 @@ void ad_dcrossbow_ready5 ()
 	QCPP_ENTERF(13412, 2);
 	// void() ad_dcrossbow_ready5 =[ $tready5, ad_dcrossbow_ready6 ] {ad_ai_face();};
 	QCPP_STATE(165.0f, G->ad_dcrossbow_ready6);
-	QCPP_CALL(552621, 0, qct::ad_ai_face);
+	QCPP_CALL(552630, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -2439,7 +2439,7 @@ void ad_dcrossbow_ready6 ()
 	// void() ad_dcrossbow_ready6 =[ $tready6, ad_dcrossbow_ready7 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(166.0f, G->ad_dcrossbow_ready7);
 	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(552625, 1, qct::ad_monster_footstep);
+	QCPP_CALL(552634, 1, qct::ad_monster_footstep);
 	QCPP_LEAVE(); return;
 }
 
@@ -2451,9 +2451,9 @@ void ad_dcrossbow_ready7 ()
 	QCPP_STATE(167.0f, G->ad_dcrossbow_hold1);
 	qc::ad_ai_face();
 	// self.ad_weaponswitch = time + ad_CROSS_TIMEOUT; // Don't exit straight away
-	QSETF(G->self, fld::ad_weaponswitch, 552630, G->time + G->TRUE_);
+	QSETF(G->self, fld::ad_weaponswitch, 552639, G->time + G->TRUE_);
 	// self.ad_weaponstate = ad_CROSS_UP;    // Crossbow animation in correct state for slide/hold
-	QSETF(G->self, fld::ad_weaponstate, 552632, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_weaponstate, 552641, G->VR_ATT_DAGGER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2464,7 +2464,7 @@ void ad_dcrossbow_slice1 ()
 	QCPP_ENTERF(13415, 4);
 	// void() ad_dcrossbow_slice1 =[ $slice2, ad_dcrossbow_slice2 ] {self.ad_weaponstate = ad_CROSS_DOWN;ad_ai_face();};
 	QCPP_STATE(135.0f, G->ad_dcrossbow_slice2);
-	QSETF(G->self, fld::ad_weaponstate, 552636, G->TRUE_);
+	QSETF(G->self, fld::ad_weaponstate, 552645, G->TRUE_);
 	qc::ad_ai_face();
 	QCPP_LEAVE(); return;
 }
@@ -2475,8 +2475,8 @@ void ad_dcrossbow_slice2 ()
 	QCPP_ENTERF(13416, 2);
 	// void() ad_dcrossbow_slice2 =[ $slice3, ad_dcrossbow_slice3 ] {ad_ai_face(); ad_dcrossbow_crossbow_sound();};
 	QCPP_STATE(136.0f, G->ad_dcrossbow_slice3);
-	QCPP_CALL(552641, 0, qct::ad_ai_face);
-	QCPP_CALL(552642, 0, qct::ad_dcrossbow_crossbow_sound);
+	QCPP_CALL(552650, 0, qct::ad_ai_face);
+	QCPP_CALL(552651, 0, qct::ad_dcrossbow_crossbow_sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -2486,7 +2486,7 @@ void ad_dcrossbow_slice3 ()
 	QCPP_ENTERF(13417, 2);
 	// void() ad_dcrossbow_slice3 =[ $slice4, ad_dcrossbow_slice4 ] {ad_ai_face();};
 	QCPP_STATE(137.0f, G->ad_dcrossbow_slice4);
-	QCPP_CALL(552645, 0, qct::ad_ai_face);
+	QCPP_CALL(552654, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -2496,7 +2496,7 @@ void ad_dcrossbow_slice4 ()
 	QCPP_ENTERF(13418, 2);
 	// void() ad_dcrossbow_slice4 =[ $slice5, ad_dcrossbow_slice5 ] {ad_ai_melee();};
 	QCPP_STATE(138.0f, G->ad_dcrossbow_slice5);
-	QCPP_CALL(552648, 0, qct::ad_ai_melee);
+	QCPP_CALL(552657, 0, qct::ad_ai_melee);
 	QCPP_LEAVE(); return;
 }
 
@@ -2506,7 +2506,7 @@ void ad_dcrossbow_slice5 ()
 	QCPP_ENTERF(13419, 5);
 	// void() ad_dcrossbow_slice5 =[ $slice6, ad_dcrossbow_slice6 ] {self.ad_meleecontact=ad_TRUE;ad_ai_meleesmash(15);};
 	QCPP_STATE(139.0f, G->ad_dcrossbow_slice6);
-	QSETF(G->self, fld::ad_meleecontact, 552651, G->TRUE_);
+	QSETF(G->self, fld::ad_meleecontact, 552660, G->TRUE_);
 	qc::ad_ai_meleesmash(15.0f);
 	QCPP_LEAVE(); return;
 }
@@ -2518,7 +2518,7 @@ void ad_dcrossbow_slice6 ()
 	// void() ad_dcrossbow_slice6 =[ $slice7, ad_dcrossbow_slice7 ] {ad_ai_melee();self.ad_meleecontact=ad_FALSE;};
 	QCPP_STATE(140.0f, G->ad_dcrossbow_slice7);
 	qc::ad_ai_melee();
-	QSETF(G->self, fld::ad_meleecontact, 552658, 0.0f);
+	QSETF(G->self, fld::ad_meleecontact, 552667, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2555,7 +2555,7 @@ void ad_dcrossbow_slice10 ()
 	QCPP_ENTERF(13424, 2);
 	// void() ad_dcrossbow_slice10 =[ $slice11, ad_dcrossbow_slice11 ] {ad_ai_face();};
 	QCPP_STATE(144.0f, G->ad_dcrossbow_slice11);
-	QCPP_CALL(552668, 0, qct::ad_ai_face);
+	QCPP_CALL(552677, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -2565,7 +2565,7 @@ void ad_dcrossbow_slice11 ()
 	QCPP_ENTERF(13425, 2);
 	// void() ad_dcrossbow_slice11 =[ $slice12, ad_dcrossbow_slice1 ] {ad_dcrossbow_checkmelee();};
 	QCPP_STATE(145.0f, G->ad_dcrossbow_slice1);
-	QCPP_CALL(552671, 0, qct::ad_dcrossbow_checkmelee);
+	QCPP_CALL(552680, 0, qct::ad_dcrossbow_checkmelee);
 	QCPP_LEAVE(); return;
 }
 
@@ -2575,7 +2575,7 @@ void ad_dcrossbow_smash1 ()
 	QCPP_ENTERF(13426, 5);
 	// void() ad_dcrossbow_smash1 =[ $smash2, ad_dcrossbow_smash2 ] {self.ad_weaponstate = ad_CROSS_DOWN;ad_ai_charge(1);};
 	QCPP_STATE(147.0f, G->ad_dcrossbow_smash2);
-	QSETF(G->self, fld::ad_weaponstate, 552674, G->TRUE_);
+	QSETF(G->self, fld::ad_weaponstate, 552683, G->TRUE_);
 	qc::ad_ai_charge(1.0f);
 	QCPP_LEAVE(); return;
 }
@@ -2587,7 +2587,7 @@ void ad_dcrossbow_smash2 ()
 	// void() ad_dcrossbow_smash2 =[ $smash3, ad_dcrossbow_smash3 ] {ad_ai_charge(7);};
 	QCPP_STATE(148.0f, G->ad_dcrossbow_smash3);
 	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(552681, 1, qct::ad_ai_charge);
+	QCPP_CALL(552690, 1, qct::ad_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2598,9 +2598,9 @@ void ad_dcrossbow_smash3 ()
 	// void() ad_dcrossbow_smash3 =[ $smash4, ad_dcrossbow_smash4 ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(4);};
 	QCPP_STATE(149.0f, G->ad_dcrossbow_smash4);
 	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(552685, 1, qct::ad_monster_footstep);
+	QCPP_CALL(552694, 1, qct::ad_monster_footstep);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(552687, 1, qct::ad_ai_charge);
+	QCPP_CALL(552696, 1, qct::ad_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2610,7 +2610,7 @@ void ad_dcrossbow_smash4 ()
 	QCPP_ENTERF(13429, 2);
 	// void() ad_dcrossbow_smash4 =[ $smash5, ad_dcrossbow_smash5 ] {ad_ai_face();};
 	QCPP_STATE(150.0f, G->ad_dcrossbow_smash5);
-	QCPP_CALL(552690, 0, qct::ad_ai_face);
+	QCPP_CALL(552699, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -2620,9 +2620,9 @@ void ad_dcrossbow_smash5 ()
 	QCPP_ENTERF(13430, 2);
 	// void() ad_dcrossbow_smash5 =[ $smash6, ad_dcrossbow_smash6 ] {ad_dcrossbow_crossbow_sound(); ad_ai_charge(3);};
 	QCPP_STATE(151.0f, G->ad_dcrossbow_smash6);
-	QCPP_CALL(552693, 0, qct::ad_dcrossbow_crossbow_sound);
+	QCPP_CALL(552702, 0, qct::ad_dcrossbow_crossbow_sound);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(552695, 1, qct::ad_ai_charge);
+	QCPP_CALL(552704, 1, qct::ad_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2633,8 +2633,8 @@ void ad_dcrossbow_smash6 ()
 	// void() ad_dcrossbow_smash6 =[ $smash7, ad_dcrossbow_smash7 ] {ad_ai_charge(4);ad_ai_melee();};
 	QCPP_STATE(152.0f, G->ad_dcrossbow_smash7);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(552699, 1, qct::ad_ai_charge);
-	QCPP_CALL(552700, 0, qct::ad_ai_melee);
+	QCPP_CALL(552708, 1, qct::ad_ai_charge);
+	QCPP_CALL(552709, 0, qct::ad_ai_melee);
 	QCPP_LEAVE(); return;
 }
 
@@ -2645,7 +2645,7 @@ void ad_dcrossbow_smash7 ()
 	// void() ad_dcrossbow_smash7 =[ $smash8, ad_dcrossbow_smash8 ] {ad_monster_footstep(ad_FALSE);self.ad_meleecontact=ad_TRUE;ad_ai_meleesmash(15);};
 	QCPP_STATE(153.0f, G->ad_dcrossbow_smash8);
 	qc::ad_monster_footstep(G->cVR_OffHand);
-	QSETF(G->self, fld::ad_meleecontact, 552705, G->TRUE_);
+	QSETF(G->self, fld::ad_meleecontact, 552714, G->TRUE_);
 	qc::ad_ai_meleesmash(15.0f);
 	QCPP_LEAVE(); return;
 }
@@ -2658,7 +2658,7 @@ void ad_dcrossbow_smash8 ()
 	QCPP_STATE(154.0f, G->ad_dcrossbow_smash9);
 	qc::ad_ai_charge(3.0f);
 	qc::ad_ai_melee();
-	QSETF(G->self, fld::ad_meleecontact, 552714, 0.0f);
+	QSETF(G->self, fld::ad_meleecontact, 552723, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2669,7 +2669,7 @@ void ad_dcrossbow_smash9 ()
 	// void() ad_dcrossbow_smash9 =[ $smash10, ad_dcrossbow_smash10 ] {ad_ai_charge(1);};
 	QCPP_STATE(155.0f, G->ad_dcrossbow_smash10);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(552719, 1, qct::ad_ai_charge);
+	QCPP_CALL(552728, 1, qct::ad_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2680,7 +2680,7 @@ void ad_dcrossbow_smash10 ()
 	// void() ad_dcrossbow_smash10 =[ $smash12, ad_dcrossbow_smash11 ] {ad_ai_charge(1);};
 	QCPP_STATE(157.0f, G->ad_dcrossbow_smash11);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(552723, 1, qct::ad_ai_charge);
+	QCPP_CALL(552732, 1, qct::ad_ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2690,7 +2690,7 @@ void ad_dcrossbow_smash11 ()
 	QCPP_ENTERF(13436, 2);
 	// void() ad_dcrossbow_smash11 =[ $smash13, ad_dcrossbow_smash1 ] {ad_dcrossbow_checkmelee();};
 	QCPP_STATE(158.0f, G->ad_dcrossbow_smash1);
-	QCPP_CALL(552726, 0, qct::ad_dcrossbow_checkmelee);
+	QCPP_CALL(552735, 0, qct::ad_dcrossbow_checkmelee);
 	QCPP_LEAVE(); return;
 }
 
@@ -2699,7 +2699,7 @@ void ad_dcrossbow_melee ()
 {
 	QCPP_ENTERF(13437, 7);
 	// self.ad_meleeattack = self.ad_meleeattack + 1;
-	QSETF(G->self, fld::ad_meleeattack, 552730, E(G->self)->ad_meleeattack + 1.0f);
+	QSETF(G->self, fld::ad_meleeattack, 552739, E(G->self)->ad_meleeattack + 1.0f);
 	// if (self.ad_meleeattack == 1) ad_dcrossbow_slice1();
 	if (E(G->self)->ad_meleeattack == 1.0f)
 	{
@@ -2709,7 +2709,7 @@ void ad_dcrossbow_melee ()
 	}
 	// else { ad_dcrossbow_smash1(); self.ad_meleeattack = 0; }
 	qc::ad_dcrossbow_smash1();
-	QSETF(G->self, fld::ad_meleeattack, 552738, 0.0f);
+	QSETF(G->self, fld::ad_meleeattack, 552747, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2736,7 +2736,7 @@ void ad_dcrossbow_checkmelee ()
 	if (!QI(t0))
 	{
 		// self.ad_attack_chance = -1; // Start with higher percentage
-		QSETF(G->self, fld::ad_attack_chance, 552757, -1.0f);
+		QSETF(G->self, fld::ad_attack_chance, 552766, -1.0f);
 		// ad_dcrossbow_ready1();   // Raise up crossbow ready
 		qc::ad_dcrossbow_ready1();
 		// };
@@ -2754,7 +2754,7 @@ void ad_dcrossbow_painA1 ()
 	QCPP_ENTERF(13439, 4);
 	// void() ad_dcrossbow_painA1 =[ $painA1,  ad_dcrossbow_painA2 ] {self.ad_weaponstate = ad_CROSS_DOWN;};
 	QCPP_STATE(209.0f, G->ad_dcrossbow_painA2);
-	QSETF(G->self, fld::ad_weaponstate, 552764, G->TRUE_);
+	QSETF(G->self, fld::ad_weaponstate, 552773, G->TRUE_);
 	QCPP_LEAVE(); return;
 }
 
@@ -2800,7 +2800,7 @@ void ad_dcrossbow_painD1 ()
 	QCPP_ENTERF(13444, 4);
 	// void() ad_dcrossbow_painD1 =[ $painD1,  ad_dcrossbow_painD2 ] {self.ad_weaponstate = ad_CROSS_DOWN;};
 	QCPP_STATE(214.0f, G->ad_dcrossbow_painD2);
-	QSETF(G->self, fld::ad_weaponstate, 552776, G->TRUE_);
+	QSETF(G->self, fld::ad_weaponstate, 552785, G->TRUE_);
 	QCPP_LEAVE(); return;
 }
 
@@ -2829,7 +2829,7 @@ void ad_dcrossbow_painD4 ()
 	// void() ad_dcrossbow_painD4 =[ $painD4,  ad_dcrossbow_painD5 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(217.0f, G->ad_dcrossbow_painD5);
 	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(552785, 1, qct::ad_monster_footstep);
+	QCPP_CALL(552794, 1, qct::ad_monster_footstep);
 	QCPP_LEAVE(); return;
 }
 
@@ -2867,7 +2867,7 @@ void ad_dcrossbow_painD8 ()
 	// void() ad_dcrossbow_painD8 =[ $painD8,  ad_dcrossbow_painD9 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(221.0f, G->ad_dcrossbow_painD9);
 	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(552795, 1, qct::ad_monster_footstep);
+	QCPP_CALL(552804, 1, qct::ad_monster_footstep);
 	QCPP_LEAVE(); return;
 }
 
@@ -2919,12 +2919,12 @@ void ad_dcrossbow_pain (int, int ad_attacker, float ad_damage)
 			{
 				qc::ad_dcrossbow_painA1();
 				// else {
-				goto s552837;
+				goto s552846;
 			}
 			// ad_dcrossbow_painD1 ();   // Cool stumble, hand over mouth
 			qc::ad_dcrossbow_painD1();
 			// self.ad_pain_finished = time + 2; // long animation
-			QSETF(G->self, fld::ad_pain_finished, 552825, G->time + 2.0f);
+			QSETF(G->self, fld::ad_pain_finished, 552834, G->time + 2.0f);
 			// };
 			QCPP_LEAVE(); return;
 		}
@@ -2932,15 +2932,15 @@ void ad_dcrossbow_pain (int, int ad_attacker, float ad_damage)
 		if (E(G->self)->ad_pain_check == 2.0f)
 		{
 			// self.ad_pain_finished = time + 1.1;
-			QSETF(G->self, fld::ad_pain_finished, 552832, G->time + 1.10000002f);
+			QSETF(G->self, fld::ad_pain_finished, 552841, G->time + 1.10000002f);
 			// self.ad_axhitme = 0;
-			QSETF(G->self, fld::ad_axhitme, 552834, 0.0f);
+			QSETF(G->self, fld::ad_axhitme, 552843, 0.0f);
 			// ad_dcrossbow_painD1 ();
 			qc::ad_dcrossbow_painD1();
 		}
 		// };
 	}
-s552837:
+s552846:
 	QCPP_LEAVE(); return;
 }
 
@@ -2951,7 +2951,7 @@ void ad_dcrossbow_die1 ()
 	// void() ad_dcrossbow_die1 =[ $death1, ad_dcrossbow_die2 ] {ad_ai_forward(10);};
 	QCPP_STATE(225.0f, G->ad_dcrossbow_die2);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(552840, 1, qct::ad_ai_forward);
+	QCPP_CALL(552849, 1, qct::ad_ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2961,9 +2961,9 @@ void ad_dcrossbow_die2 ()
 	QCPP_ENTERF(13457, 2);
 	// void() ad_dcrossbow_die2 =[ $death2, ad_dcrossbow_die3 ] {ad_monster_check_gib();ad_ai_forward(8);};
 	QCPP_STATE(226.0f, G->ad_dcrossbow_die3);
-	QCPP_CALL(552843, 0, qct::ad_monster_check_gib);
+	QCPP_CALL(552852, 0, qct::ad_monster_check_gib);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(552845, 1, qct::ad_ai_forward);
+	QCPP_CALL(552854, 1, qct::ad_ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2975,7 +2975,7 @@ void ad_dcrossbow_die3 ()
 	QCPP_STATE(227.0f, G->ad_dcrossbow_die4);
 	qc::ad_monster_check_gib();
 	// self.solid = ad_SOLID_NOT; ad_ai_forward(7);};
-	QSETF(G->self, fld::solid, 552849, 0.0f);
+	QSETF(G->self, fld::solid, 552858, 0.0f);
 	qc::ad_ai_forward(7.0f);
 	QCPP_LEAVE(); return;
 }
@@ -3023,14 +3023,14 @@ void ad_dcrossbow_die8 ()
 	// void() ad_dcrossbow_die8 =[ $death8, ad_dcrossbow_die9 ] {ad_ai_forward(10);
 	QCPP_STATE(232.0f, G->ad_dcrossbow_die9);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(552864, 1, qct::ad_ai_forward);
+	QCPP_CALL(552873, 1, qct::ad_ai_forward);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_WOOD, 1, ad_ATTN_NORM);};
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->TRUE_;
 	I(OFS_PARM2) = G->ad_GIB_SOUND_WOOD;
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(552870, 5, qct::sound);
+	QCPP_CALL(552879, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -3041,7 +3041,7 @@ void ad_dcrossbow_die9 ()
 	// void() ad_dcrossbow_die9 =[ $death9, ad_dcrossbow_die10 ] {ad_ai_forward(11);};
 	QCPP_STATE(233.0f, G->ad_dcrossbow_die10);
 	F(OFS_PARM0) = 11.0f;
-	QCPP_CALL(552874, 1, qct::ad_ai_forward);
+	QCPP_CALL(552883, 1, qct::ad_ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3051,7 +3051,7 @@ void ad_dcrossbow_die10 ()
 	QCPP_ENTERF(13465, 2);
 	// void() ad_dcrossbow_die10 =[ $death10, ad_dcrossbow_die11 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(234.0f, G->ad_dcrossbow_die11);
-	QCPP_CALL(552877, 0, qct::ad_monster_death_postcheck);
+	QCPP_CALL(552886, 0, qct::ad_monster_death_postcheck);
 	QCPP_LEAVE(); return;
 }
 
@@ -3061,7 +3061,7 @@ void ad_dcrossbow_die11 ()
 	QCPP_ENTERF(13466, 2);
 	// void() ad_dcrossbow_die11 =[ $death11, ad_dcrossbow_die11 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(235.0f, G->ad_dcrossbow_die11);
-	QCPP_CALL(552880, 0, qct::ad_monster_deadbody_check);
+	QCPP_CALL(552889, 0, qct::ad_monster_deadbody_check);
 	QCPP_LEAVE(); return;
 }
 
@@ -3080,7 +3080,7 @@ void ad_dcrossbow_dieb2 ()
 	QCPP_ENTERF(13468, 2);
 	// void() ad_dcrossbow_dieb2 =[ $deathb2, ad_dcrossbow_dieb3 ] {ad_monster_check_gib();};
 	QCPP_STATE(237.0f, G->ad_dcrossbow_dieb3);
-	QCPP_CALL(552885, 0, qct::ad_monster_check_gib);
+	QCPP_CALL(552894, 0, qct::ad_monster_check_gib);
 	QCPP_LEAVE(); return;
 }
 
@@ -3092,7 +3092,7 @@ void ad_dcrossbow_dieb3 ()
 	QCPP_STATE(238.0f, G->ad_dcrossbow_dieb4);
 	qc::ad_monster_check_gib();
 	// self.solid = ad_SOLID_NOT;};
-	QSETF(G->self, fld::solid, 552889, 0.0f);
+	QSETF(G->self, fld::solid, 552898, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -3135,7 +3135,7 @@ void ad_dcrossbow_dieb7 ()
 	I(OFS_PARM2) = G->ad_GIB_SOUND_WOOD;
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(552904, 5, qct::sound);
+	QCPP_CALL(552913, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -3244,7 +3244,7 @@ void ad_dcrossbow_dieb19 ()
 	QCPP_ENTERF(13485, 2);
 	// void() ad_dcrossbow_dieb19 =[ $deathb19, ad_dcrossbow_dieb20 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(254.0f, G->ad_dcrossbow_dieb20);
-	QCPP_CALL(552929, 0, qct::ad_monster_death_postcheck);
+	QCPP_CALL(552938, 0, qct::ad_monster_death_postcheck);
 	QCPP_LEAVE(); return;
 }
 
@@ -3254,7 +3254,7 @@ void ad_dcrossbow_dieb20 ()
 	QCPP_ENTERF(13486, 2);
 	// void() ad_dcrossbow_dieb20 =[ $deathb20, ad_dcrossbow_dieb20 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(255.0f, G->ad_dcrossbow_dieb20);
-	QCPP_CALL(552932, 0, qct::ad_monster_deadbody_check);
+	QCPP_CALL(552941, 0, qct::ad_monster_deadbody_check);
 	QCPP_LEAVE(); return;
 }
 
@@ -3271,7 +3271,7 @@ void ad_dcrossbow_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "knight/kdeath.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55550, "knight/kdeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55557, "knight/kdeath.wav"), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_dcrossbow_die1 ();
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -3294,10 +3294,10 @@ void ad_dcrossbow_crossbow_sound ()
 	// sound (self, ad_CHAN_WEAPON, "weapons/crossbow_swipe.wav", 1, ad_ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(68883, "weapons/crossbow_swipe.wav");
+	I(OFS_PARM2) = QSTR(68890, "weapons/crossbow_swipe.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(552961, 5, qct::sound);
+	QCPP_CALL(552970, 5, qct::sound);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3320,15 +3320,15 @@ void ad_monster_dcrossbow ()
 		QCPP_LEAVE(); return;
 	}
 	// self.mdl = "progs/mon_dcrossbow.mdl";   // crossbow guy
-	QSETI(G->self, fld::mdl, 552972, QSTR(68884, "progs/mon_dcrossbow.mdl"));
+	QSETI(G->self, fld::mdl, 552981, QSTR(68891, "progs/mon_dcrossbow.mdl"));
 	// self.ad_headmdl = "progs/h_dcrossbow.mdl";
-	QSETI(G->self, fld::ad_headmdl, 552974, QSTR(68885, "progs/h_dcrossbow.mdl"));
+	QSETI(G->self, fld::ad_headmdl, 552983, QSTR(68892, "progs/h_dcrossbow.mdl"));
 	// self.ad_gib1mdl = "progs/w_dcrossbow.mdl";   // Unique weapon
-	QSETI(G->self, fld::ad_gib1mdl, 552976, QSTR(68886, "progs/w_dcrossbow.mdl"));
+	QSETI(G->self, fld::ad_gib1mdl, 552985, QSTR(68893, "progs/w_dcrossbow.mdl"));
 	// self.ad_gib2mdl = "progs/gib_knfoot_l.mdl";  // left foot
-	QSETI(G->self, fld::ad_gib2mdl, 552978, QSTR(68448, "progs/gib_knfoot_l.mdl"));
+	QSETI(G->self, fld::ad_gib2mdl, 552987, QSTR(68455, "progs/gib_knfoot_l.mdl"));
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl";  // right foot
-	QSETI(G->self, fld::ad_gib3mdl, 552980, QSTR(68449, "progs/gib_knfoot_r.mdl"));
+	QSETI(G->self, fld::ad_gib3mdl, 552989, QSTR(68456, "progs/gib_knfoot_r.mdl"));
 	// precache_model (self.mdl);
 	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
 	// precache_model (self.ad_headmdl);
@@ -3342,51 +3342,51 @@ void ad_monster_dcrossbow ()
 	// precache_model (self.ad_gib3mdl);
 	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_gib3mdl));
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
-	QSETF(G->self, fld::ad_gib1sound, 552994, G->VR_MELEE_JUMP_);
+	QSETF(G->self, fld::ad_gib1sound, 553003, G->VR_MELEE_JUMP_);
 	// if (random() < 0.5) self.ad_gib2mdl = ad_string_null;
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		QSETI(G->self, fld::ad_gib2mdl, 552999, G->ad_string_null);
+		QSETI(G->self, fld::ad_gib2mdl, 553008, G->ad_string_null);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = ad_string_null;
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		QSETI(G->self, fld::ad_gib3mdl, 553004, G->ad_string_null);
+		QSETI(G->self, fld::ad_gib3mdl, 553013, G->ad_string_null);
 	}
 	// self.ad_idle_sound = "dknight/dcross_idle.wav";
-	QSETI(G->self, fld::ad_idle_sound, 553006, QSTR(68887, "dknight/dcross_idle.wav"));
+	QSETI(G->self, fld::ad_idle_sound, 553015, QSTR(68894, "dknight/dcross_idle.wav"));
 	// precache_sound (self.ad_idle_sound);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_idle_sound));
 	// self.ad_idle_soundcom = "dknight/dcross_idlecom.wav";
-	QSETI(G->self, fld::ad_idle_soundcom, 553010, QSTR(68888, "dknight/dcross_idlecom.wav"));
+	QSETI(G->self, fld::ad_idle_soundcom, 553019, QSTR(68895, "dknight/dcross_idlecom.wav"));
 	// precache_sound (self.ad_idle_soundcom);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_idle_soundcom));
 	// self.ad_pain_sound = "knight/khurt.wav";
-	QSETI(G->self, fld::ad_pain_sound, 553014, QSTR(55551, "knight/khurt.wav"));
+	QSETI(G->self, fld::ad_pain_sound, 553023, QSTR(55558, "knight/khurt.wav"));
 	// precache_sound (self.ad_pain_sound);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_pain_sound));
 	// precache_sound ("knight/kdeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55550, "knight/kdeath.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55557, "knight/kdeath.wav"));
 	// precache_sound ("weapons/bolt_hit1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67629, "weapons/bolt_hit1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67636, "weapons/bolt_hit1.wav"));
 	// precache_sound ("weapons/bolt_hit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67635, "weapons/bolt_hit2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67642, "weapons/bolt_hit2.wav"));
 	// precache_sound ("weapons/bolt_hit3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67636, "weapons/bolt_hit3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67643, "weapons/bolt_hit3.wav"));
 	// precache_sound ("weapons/bolt_hit4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67630, "weapons/bolt_hit4.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67637, "weapons/bolt_hit4.wav"));
 	// precache_sound ("weapons/crossbow_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68882, "weapons/crossbow_fire.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68889, "weapons/crossbow_fire.wav"));
 	// precache_sound ("weapons/crossbow_swipe.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68883, "weapons/crossbow_swipe.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68890, "weapons/crossbow_swipe.wav"));
 	// self.ad_meleehitsound = "weapons/crossbow_hit1.wav";
-	QSETI(G->self, fld::ad_meleehitsound, 553032, QSTR(68889, "weapons/crossbow_hit1.wav"));
+	QSETI(G->self, fld::ad_meleehitsound, 553041, QSTR(68896, "weapons/crossbow_hit1.wav"));
 	// precache_sound (self.ad_meleehitsound);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_meleehitsound));
 	// self.ad_sight_sound = "weapons/crossbow_rdy.wav";
-	QSETI(G->self, fld::ad_sight_sound, 553036, QSTR(68890, "weapons/crossbow_rdy.wav"));
+	QSETI(G->self, fld::ad_sight_sound, 553045, QSTR(68897, "weapons/crossbow_rdy.wav"));
 	// precache_sound (self.ad_sight_sound);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_sight_sound));
 	// if (self.ad_poisonous) {
@@ -3395,83 +3395,83 @@ void ad_monster_dcrossbow ()
 		// ad_precache_poisongibs();   // precache gibs
 		qc::ad_precache_poisongibs();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		QSETF(G->self, fld::ad_gibtype, 553044, G->MOVETYPE_BOUNCE_);
+		QSETF(G->self, fld::ad_gibtype, 553053, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_BOLT2); // Green poison bolt
 		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_BOLT2);
 		// self.skin = self.ad_exactskin = 1;  // Greener Green+++ Skin!?!
-		QSETF(G->self, fld::ad_exactskin, 553048, 1.0f);
-		QSETF(G->self, fld::skin, 553050, 1.0f);
+		QSETF(G->self, fld::ad_exactskin, 553057, 1.0f);
+		QSETF(G->self, fld::skin, 553059, 1.0f);
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	QSETF(G->self, fld::solid, 553052, 0.0f);
+	QSETF(G->self, fld::solid, 553061, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	QSETF(G->self, fld::movetype, 553054, 0.0f);
+	QSETF(G->self, fld::movetype, 553063, 0.0f);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (E(G->self)->ad_bboxtype < 1.0f)
 	{
-		QSETF(G->self, fld::ad_bboxtype, 553059, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::ad_bboxtype, 553068, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// if (self.health < 1) self.health = 75;
 	if (E(G->self)->health < 1.0f)
 	{
-		QSETF(G->self, fld::health, 553064, 75.0f);
+		QSETF(G->self, fld::health, 553073, 75.0f);
 	}
 	// self.ad_gibhealth = -25;    // Can be gib from a rocket/grenade
-	QSETF(G->self, fld::ad_gibhealth, 553066, -25.0f);
+	QSETF(G->self, fld::ad_gibhealth, 553075, -25.0f);
 	// self.ad_gibbed = ad_FALSE;
-	QSETF(G->self, fld::ad_gibbed, 553068, 0.0f);
+	QSETF(G->self, fld::ad_gibbed, 553077, 0.0f);
 	// self.ad_pain_flinch = 40;
-	QSETF(G->self, fld::ad_pain_flinch, 553070, 40.0f);
+	QSETF(G->self, fld::ad_pain_flinch, 553079, 40.0f);
 	// self.ad_pain_longanim = ad_TRUE;
-	QSETF(G->self, fld::ad_pain_longanim, 553072, G->TRUE_);
+	QSETF(G->self, fld::ad_pain_longanim, 553081, G->TRUE_);
 	// self.ad_steptype = ad_FS_TYPEMEDIUM;
-	QSETF(G->self, fld::ad_steptype, 553074, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::ad_steptype, 553083, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_weaponstate = ad_CROSS_DOWN;  // Maintain crossbow state
-	QSETF(G->self, fld::ad_weaponstate, 553076, G->TRUE_);
+	QSETF(G->self, fld::ad_weaponstate, 553085, G->TRUE_);
 	// self.ad_meleecontact = ad_FALSE;   // Smash contact
-	QSETF(G->self, fld::ad_meleecontact, 553078, 0.0f);
+	QSETF(G->self, fld::ad_meleecontact, 553087, 0.0f);
 	// self.ad_meleerange = ad_MONAI_MELEEFRONT; // Smash attack
-	QSETF(G->self, fld::ad_meleerange, 553080, G->ad_PARTICLE_STYLE_FLAMES);
+	QSETF(G->self, fld::ad_meleerange, 553089, G->ad_PARTICLE_STYLE_FLAMES);
 	// self.ad_attack_offset = '20 12 28'; // Where to fire bolt from
-	QSETV3(G->self, fld::ad_attack_offset, 553082, glm::vec3(20.0f, 12.0f, 28.0f));
+	QSETV3(G->self, fld::ad_attack_offset, 553091, glm::vec3(20.0f, 12.0f, 28.0f));
 	// self.ad_deathstring = " was skewered by a Crossbow Knight\n";
-	QSETI(G->self, fld::ad_deathstring, 553084, QSTR(68895, " was skewered by a Crossbow Knight\n"));
+	QSETI(G->self, fld::ad_deathstring, 553093, QSTR(68902, " was skewered by a Crossbow Knight\n"));
 	// if (self.spawnflags & ad_MON_DCROSSSNIPER)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.ad_enemymaxdist = ad_TRUE;
-		QSETF(G->self, fld::ad_enemymaxdist, 553090, G->TRUE_);
+		QSETF(G->self, fld::ad_enemymaxdist, 553099, G->TRUE_);
 	}
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
-	QSETF(G->self, fld::ad_resist_nails, 553092, 0.0f);
-	QSETF(G->self, fld::ad_resist_shells, 553094, 0.0f);
+	QSETF(G->self, fld::ad_resist_nails, 553101, 0.0f);
+	QSETF(G->self, fld::ad_resist_shells, 553103, 0.0f);
 	// self.ad_resist_rockets = self.ad_resist_cells = 0;
-	QSETF(G->self, fld::ad_resist_cells, 553096, 0.0f);
-	QSETF(G->self, fld::ad_resist_rockets, 553098, 0.0f);
+	QSETF(G->self, fld::ad_resist_cells, 553105, 0.0f);
+	QSETF(G->self, fld::ad_resist_rockets, 553107, 0.0f);
 	// self.ad_th_checkattack = ad_DCrossCheckAttack;
-	QSETI(G->self, fld::ad_th_checkattack, 553100, G->ad_DCrossCheckAttack);
+	QSETI(G->self, fld::ad_th_checkattack, 553109, G->ad_DCrossCheckAttack);
 	// self.ad_th_stand = ad_dcrossbow_stand1;
-	QSETI(G->self, fld::ad_th_stand, 553102, G->ad_dcrossbow_stand1);
+	QSETI(G->self, fld::ad_th_stand, 553111, G->ad_dcrossbow_stand1);
 	// self.ad_th_walk = ad_dcrossbow_walk1;
-	QSETI(G->self, fld::ad_th_walk, 553104, G->ad_dcrossbow_walk1);
+	QSETI(G->self, fld::ad_th_walk, 553113, G->ad_dcrossbow_walk1);
 	// self.ad_th_run = ad_dcrossbow_run1;
-	QSETI(G->self, fld::ad_th_run, 553106, G->ad_dcrossbow_run1);
+	QSETI(G->self, fld::ad_th_run, 553115, G->ad_dcrossbow_run1);
 	// self.ad_th_melee = ad_dcrossbow_melee;
-	QSETI(G->self, fld::ad_th_melee, 553108, G->ad_dcrossbow_melee);
+	QSETI(G->self, fld::ad_th_melee, 553117, G->ad_dcrossbow_melee);
 	// self.ad_th_missile = ad_dcrossbow_ready1;
-	QSETI(G->self, fld::ad_th_missile, 553110, G->ad_dcrossbow_ready1);
+	QSETI(G->self, fld::ad_th_missile, 553119, G->ad_dcrossbow_ready1);
 	// self.ad_th_slide = ad_dcrossbow_checkslide;
-	QSETI(G->self, fld::ad_th_slide, 553112, G->ad_dcrossbow_checkslide);
+	QSETI(G->self, fld::ad_th_slide, 553121, G->ad_dcrossbow_checkslide);
 	// self.ad_th_pain = ad_dcrossbow_pain;
-	QSETI(G->self, fld::ad_th_pain, 553114, G->ad_dcrossbow_pain);
+	QSETI(G->self, fld::ad_th_pain, 553123, G->ad_dcrossbow_pain);
 	// self.ad_th_die = ad_dcrossbow_die;
-	QSETI(G->self, fld::ad_th_die, 553116, G->ad_dcrossbow_die);
+	QSETI(G->self, fld::ad_th_die, 553125, G->ad_dcrossbow_die);
 	// self.ad_classtype = ad_CT_MONDCROSS;
-	QSETF(G->self, fld::ad_classtype, 553118, G->ad_CT_MONDCROSS);
+	QSETF(G->self, fld::ad_classtype, 553127, G->ad_CT_MONDCROSS);
 	// self.ad_classgroup = ad_CG_KNIGHT;
-	QSETF(G->self, fld::ad_classgroup, 553120, G->ad_CG_KNIGHT);
+	QSETF(G->self, fld::ad_classgroup, 553129, G->ad_CG_KNIGHT);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	QSETF(G->self, fld::ad_classmove, 553122, G->TRUE_);
+	QSETF(G->self, fld::ad_classmove, 553131, G->TRUE_);
 	// ad_monster_start();
 	qc::ad_monster_start();
 	// };

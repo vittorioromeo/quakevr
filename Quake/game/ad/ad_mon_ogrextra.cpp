@@ -92,29 +92,29 @@ void ad_ogre_flappyfish ()
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 543222, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 543231, G->time + 0.100000001f);
 	// self.frame = ad_OGREFISH_FISHY + self.ad_walkframe;
-	QSETF(G->self, fld::frame, 543225, E(G->self)->ad_walkframe);
+	QSETF(G->self, fld::frame, 543234, E(G->self)->ad_walkframe);
 	// if (self.ad_walkframe == 0)
 	if (E(G->self)->ad_walkframe == 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_flappy.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(68741, "ogre/ogrefish_flappy.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(68748, "ogre/ogrefish_flappy.wav"), 1.0f, G->TRUE_);
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	QSETF(G->self, fld::ad_walkframe, 543238, E(G->self)->ad_walkframe + 1.0f);
+	QSETF(G->self, fld::ad_walkframe, 543247, E(G->self)->ad_walkframe + 1.0f);
 	// if (self.ad_walkframe > ad_ANIMATION_OGREFLAP) {
 	if (E(G->self)->ad_walkframe > G->QVR_PARTICLE_PRESET_BATTERYSMOKE_)
 	{
 		// self.ad_walkframe = 0;
-		QSETF(G->self, fld::ad_walkframe, 543243, 0.0f);
+		QSETF(G->self, fld::ad_walkframe, 543252, 0.0f);
 		// self.think = self.ad_th_altstand;
-		QSETI(G->self, fld::think, 543246, E(G->self)->ad_th_altstand);
+		QSETI(G->self, fld::think, 543255, E(G->self)->ad_th_altstand);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else self.think = ad_ogre_flappyfish;
-	QSETI(G->self, fld::think, 543249, G->ad_ogre_flappyfish);
+	QSETI(G->self, fld::think, 543258, G->ad_ogre_flappyfish);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -129,35 +129,35 @@ void ad_ogre_catchfish ()
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 543257, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 543266, G->time + 0.100000001f);
 	// self.frame = ad_OGREFISH_CATCH + self.ad_walkframe;
-	QSETF(G->self, fld::frame, 543261, G->ad_OGREFISH_CATCH + E(G->self)->ad_walkframe);
+	QSETF(G->self, fld::frame, 543270, G->ad_OGREFISH_CATCH + E(G->self)->ad_walkframe);
 	// if (self.ad_walkframe == 6)
 	if (E(G->self)->ad_walkframe == 6.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_out.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(68742, "ogre/ogrefish_out.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(68749, "ogre/ogrefish_out.wav"), 1.0f, G->TRUE_);
 	}
 	// if (self.ad_walkframe == 24)
 	if (E(G->self)->ad_walkframe == 24.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_in.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(68743, "ogre/ogrefish_in.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(68750, "ogre/ogrefish_in.wav"), 1.0f, G->TRUE_);
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	QSETF(G->self, fld::ad_walkframe, 543283, E(G->self)->ad_walkframe + 1.0f);
+	QSETF(G->self, fld::ad_walkframe, 543292, E(G->self)->ad_walkframe + 1.0f);
 	// if (self.ad_walkframe > ad_ANIMATION_OGRECATCH) {
 	if (E(G->self)->ad_walkframe > G->IID_ROCKETS_)
 	{
 		// self.ad_walkframe = 0;
-		QSETF(G->self, fld::ad_walkframe, 543288, 0.0f);
+		QSETF(G->self, fld::ad_walkframe, 543297, 0.0f);
 		// self.think = self.ad_th_altstand;
-		QSETI(G->self, fld::think, 543291, E(G->self)->ad_th_altstand);
+		QSETI(G->self, fld::think, 543300, E(G->self)->ad_th_altstand);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else self.think = ad_ogre_catchfish;
-	QSETI(G->self, fld::think, 543294, G->ad_ogre_catchfish);
+	QSETI(G->self, fld::think, 543303, G->ad_ogre_catchfish);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -173,38 +173,38 @@ void ad_ogre_fishing ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_idlebusy = ad_FALSE;
-	QSETF(G->self, fld::ad_idlebusy, 543301, 0.0f);
+	QSETF(G->self, fld::ad_idlebusy, 543310, 0.0f);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 543304, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 543313, G->time + 0.100000001f);
 	// self.frame = ad_OGREFISH_FISHING + self.ad_walkframe;
-	QSETF(G->self, fld::frame, 543308, G->ad_OGREFISH_FISHING + E(G->self)->ad_walkframe);
+	QSETF(G->self, fld::frame, 543317, G->ad_OGREFISH_FISHING + E(G->self)->ad_walkframe);
 	// if (self.ad_walkframe == 0) {
 	if (E(G->self)->ad_walkframe == 0.0f)
 	{
 		// self.lip = random();
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->self, fld::lip, 543314, F(OFS_RETURN));
+		QSETF(G->self, fld::lip, 543323, F(OFS_RETURN));
 		// if (self.lip < 0.1) {
 		if (E(G->self)->lip < 0.100000001f)
 		{
 			// self.think = ad_ogre_catchfish;
-			QSETI(G->self, fld::think, 543319, G->ad_ogre_catchfish);
+			QSETI(G->self, fld::think, 543328, G->ad_ogre_catchfish);
 			// self.ad_idlebusy = ad_TRUE;
-			QSETF(G->self, fld::ad_idlebusy, 543321, G->TRUE_);
+			QSETF(G->self, fld::ad_idlebusy, 543330, G->TRUE_);
 			// else if (self.lip < 0.2) {
 		}
 		else if (E(G->self)->lip < 0.200000003f)
 		{
 			// self.think = ad_ogre_flappyfish;
-			QSETI(G->self, fld::think, 543327, G->ad_ogre_flappyfish);
+			QSETI(G->self, fld::think, 543336, G->ad_ogre_flappyfish);
 			// self.ad_idlebusy = ad_TRUE;
-			QSETF(G->self, fld::ad_idlebusy, 543329, G->TRUE_);
+			QSETF(G->self, fld::ad_idlebusy, 543338, G->TRUE_);
 			// else if (self.lip < 0.3)
 		}
 		else if (E(G->self)->lip < 0.300000012f)
 		{
 			// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_idle.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(68744, "ogre/ogrefish_idle.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(68751, "ogre/ogrefish_idle.wav"), 1.0f, G->TRUE_);
 		}
 		// if (self.spawnflags & ad_MON_GHOST_ONLY) {
 	}
@@ -218,14 +218,14 @@ void ad_ogre_fishing ()
 			{
 				// self.alpha = self.alpha + self.lefty;
 				t0 = E(G->self)->alpha + E(G->self)->lefty;
-				QSETF(G->self, fld::alpha, 543354, t0);
+				QSETF(G->self, fld::alpha, 543363, t0);
 				// self.lefty = self.lefty + self.lefty;
 				t0 = E(G->self)->lefty + E(G->self)->lefty;
-				QSETF(G->self, fld::lefty, 543359, t0);
+				QSETF(G->self, fld::lefty, 543368, t0);
 				// if (self.alpha >= 1) self.alpha = 1;
 				if (E(G->self)->alpha >= 1.0f)
 				{
-					QSETF(G->self, fld::alpha, 543364, 1.0f);
+					QSETF(G->self, fld::alpha, 543373, 1.0f);
 				}
 				// else {
 				// self.pos1 = '0 0 0';
@@ -233,16 +233,16 @@ void ad_ogre_fishing ()
 		}
 		else
 		{
-			QSETV3(G->self, fld::pos1, 543367, glm::vec3(0.0f, 0.0f, 0.0f));
+			QSETV3(G->self, fld::pos1, 543376, glm::vec3(0.0f, 0.0f, 0.0f));
 			// self.pos1_x = ad_crandom()*16;
 			t0 = qc::ad_crandom() * 16.0f;
-			QSETF(G->self, fld::pos1, 543371, t0);
+			QSETF(G->self, fld::pos1, 543380, t0);
 			// self.pos1_y = ad_crandom()*16;
 			t0 = qc::ad_crandom() * 16.0f;
-			QSETF(G->self, fld::pos1_y, 543375, t0);
+			QSETF(G->self, fld::pos1_y, 543384, t0);
 			// self.pos1_z = ad_crandom()*24;
 			t0 = qc::ad_crandom() * 24.0f;
-			QSETF(G->self, fld::pos1_z, 543379, t0);
+			QSETF(G->self, fld::pos1_z, 543388, t0);
 			// if (random() < 0.5)
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
@@ -256,14 +256,14 @@ void ad_ogre_fishing ()
 	if (E(G->self)->ad_idlebusy == G->cVR_OffHand)
 	{
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		QSETF(G->self, fld::ad_walkframe, 543397, E(G->self)->ad_walkframe + 1.0f);
+		QSETF(G->self, fld::ad_walkframe, 543406, E(G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe > ad_ANIMATION_OGREFISH) self.ad_walkframe = 0;
 		if (E(G->self)->ad_walkframe > G->IID_NAILPISTOL_)
 		{
-			QSETF(G->self, fld::ad_walkframe, 543402, 0.0f);
+			QSETF(G->self, fld::ad_walkframe, 543411, 0.0f);
 		}
 		// self.think = ad_ogre_fishing;
-		QSETI(G->self, fld::think, 543404, G->ad_ogre_fishing);
+		QSETI(G->self, fld::think, 543413, G->ad_ogre_fishing);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -295,41 +295,41 @@ void ad_ogre_fishsetup ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
 		// self.ad_respawn_time = time + 0.3; // Wait to get into position
-		QSETF(G->self, fld::ad_respawn_time, 543415, G->time + 0.300000012f);
+		QSETF(G->self, fld::ad_respawn_time, 543424, G->time + 0.300000012f);
 		// self.lefty = 0.01;    // Exponential increase
-		QSETF(G->self, fld::lefty, 543417, 0.00999999978f);
+		QSETF(G->self, fld::lefty, 543426, 0.00999999978f);
 		// self.solid = ad_SOLID_NOT;   // No interaction with world
-		QSETF(G->self, fld::solid, 543419, 0.0f);
+		QSETF(G->self, fld::solid, 543428, 0.0f);
 		// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-		QSETF(G->self, fld::movetype, 543421, 0.0f);
+		QSETF(G->self, fld::movetype, 543430, 0.0f);
 		// self.takedamage = ad_DAMAGE_NO;
-		QSETF(G->self, fld::takedamage, 543423, 0.0f);
+		QSETF(G->self, fld::takedamage, 543432, 0.0f);
 		// self.ad_noradiusdmg = ad_TRUE;
-		QSETF(G->self, fld::ad_noradiusdmg, 543425, G->TRUE_);
+		QSETF(G->self, fld::ad_noradiusdmg, 543434, G->TRUE_);
 		// self.ad_gibhealth = ad_MON_NEVERGIB;
-		QSETF(G->self, fld::ad_gibhealth, 543427, G->ad_MON_NEVERGIB);
+		QSETF(G->self, fld::ad_gibhealth, 543436, G->ad_MON_NEVERGIB);
 		// self.health = ad_LARGE_TIMER;
-		QSETF(G->self, fld::health, 543429, G->ad_LARGE_TIMER);
+		QSETF(G->self, fld::health, 543438, G->ad_LARGE_TIMER);
 		// self.use = ad_SUB_Null;
-		QSETI(G->self, fld::use, 543431, G->ad_SUB_Null);
+		QSETI(G->self, fld::use, 543440, G->ad_SUB_Null);
 		// else {
 		// self.takedamage = ad_DAMAGE_YES;
 	}
 	else
 	{
-		QSETF(G->self, fld::takedamage, 543434, G->TRUE_);
+		QSETF(G->self, fld::takedamage, 543443, G->TRUE_);
 		// self.ad_noradiusdmg = ad_TRUE;
-		QSETF(G->self, fld::ad_noradiusdmg, 543436, G->TRUE_);
+		QSETF(G->self, fld::ad_noradiusdmg, 543445, G->TRUE_);
 		// self.health = ad_MEGADEATH;
-		QSETF(G->self, fld::health, 543438, G->ad_MEGADEATH);
+		QSETF(G->self, fld::health, 543447, G->ad_MEGADEATH);
 		// self.use = ad_ogre_fishwakeup;
-		QSETI(G->self, fld::use, 543440, G->ad_ogre_fishwakeup);
+		QSETI(G->self, fld::use, 543449, G->ad_ogre_fishwakeup);
 		// if (!self.ad_attachment) {
 		if (!E(G->self)->ad_attachment)
 		{
 			// self.ad_attachment = spawn();
 			QBUILTIN(qb::spawn);
-			QSETI(G->self, fld::ad_attachment, 543445, I(OFS_RETURN));
+			QSETI(G->self, fld::ad_attachment, 543454, I(OFS_RETURN));
 			// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
 			QBUILTIN(qb::setmodel, QF(E(G->self)->ad_attachment), G->ad_MODEL_EMPTY);
 			// setorigin(self.ad_attachment, self.origin);
@@ -337,32 +337,32 @@ void ad_ogre_fishsetup ()
 			// setsize (self.ad_attachment, self.ad_bbmins, self.ad_bbmaxs);
 			QBUILTIN(qb::setsize, QF(E(G->self)->ad_attachment), E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 			// self.ad_attachment.solid = ad_SOLID_BBOX;
-			QSETF(E(G->self)->ad_attachment, fld::solid, 543458, G->VR_ATT_DAGGER_);
+			QSETF(E(G->self)->ad_attachment, fld::solid, 543467, G->VR_ATT_DAGGER_);
 			// self.ad_attachment.movetype = ad_MOVETYPE_STEP;
-			QSETF(E(G->self)->ad_attachment, fld::movetype, 543461, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			QSETF(E(G->self)->ad_attachment, fld::movetype, 543470, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
 		// setmodel(self, self.ad_weaponglow); // Setup fishing model pose
 	}
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->ad_weaponglow));
 	// self.pos1 = self.origin;   // Save current origin for later
-	QSETV3(G->self, fld::pos1, 543467, E(G->self)->origin);
+	QSETV3(G->self, fld::pos1, 543476, E(G->self)->origin);
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) self.skin = 2;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
-		QSETF(G->self, fld::skin, 543473, 2.0f);
+		QSETF(G->self, fld::skin, 543482, 2.0f);
 	}
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
 	// self.pos2 = self.origin + ad_attack_vector('36 0 -24');
 	v0 = E(G->self)->origin;
 	v0 = v0 + qc::ad_attack_vector(glm::vec3(36.0f, 0.0f, -24.0f));
-	QSETV3(G->self, fld::pos2, 543481, v0);
+	QSETV3(G->self, fld::pos2, 543490, v0);
 	// setorigin(self, self.pos2);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->pos2);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// self.ad_walkframe = 0;
-	QSETF(G->self, fld::ad_walkframe, 543490, 0.0f);
+	QSETF(G->self, fld::ad_walkframe, 543499, 0.0f);
 	// ad_ogre_fishing();
 	qc::ad_ogre_fishing();
 	// };
@@ -383,95 +383,95 @@ void ad_monster_ogre_fishing ()
 	// ad_monster_ogre_precache();
 	qc::ad_monster_ogre_precache();
 	// self.ad_weaponglow = "progs/mon_ogrefish.mdl";
-	QSETI(G->self, fld::ad_weaponglow, 543499, QSTR(68748, "progs/mon_ogrefish.mdl"));
+	QSETI(G->self, fld::ad_weaponglow, 543508, QSTR(68755, "progs/mon_ogrefish.mdl"));
 	// precache_model (self.ad_weaponglow);
 	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_weaponglow));
 	// precache_sound ("ogre/ogrefish_out.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68742, "ogre/ogrefish_out.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68749, "ogre/ogrefish_out.wav"));
 	// precache_sound ("ogre/ogrefish_in.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68743, "ogre/ogrefish_in.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68750, "ogre/ogrefish_in.wav"));
 	// precache_sound ("ogre/ogrefish_idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68744, "ogre/ogrefish_idle.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68751, "ogre/ogrefish_idle.wav"));
 	// precache_sound ("ogre/ogrefish_flappy.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68741, "ogre/ogrefish_flappy.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68748, "ogre/ogrefish_flappy.wav"));
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	QSETF(G->self, fld::solid, 543511, 0.0f);
+	QSETF(G->self, fld::solid, 543520, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	QSETF(G->self, fld::movetype, 543513, 0.0f);
+	QSETF(G->self, fld::movetype, 543522, 0.0f);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_WIDE;
 	if (E(G->self)->ad_bboxtype < 1.0f)
 	{
-		QSETF(G->self, fld::ad_bboxtype, 543518, G->AID_PLASMA_);
+		QSETF(G->self, fld::ad_bboxtype, 543527, G->AID_PLASMA_);
 	}
 	// self.ad_gibhealth = -80;
-	QSETF(G->self, fld::ad_gibhealth, 543520, -80.0f);
+	QSETF(G->self, fld::ad_gibhealth, 543529, -80.0f);
 	// self.ad_gibbed = ad_FALSE;
-	QSETF(G->self, fld::ad_gibbed, 543522, 0.0f);
+	QSETF(G->self, fld::ad_gibbed, 543531, 0.0f);
 	// self.ad_pain_flinch = 1;   // Pain is the wakeup trigger
-	QSETF(G->self, fld::ad_pain_flinch, 543524, 1.0f);
+	QSETF(G->self, fld::ad_pain_flinch, 543533, 1.0f);
 	// self.ad_pain_longanim = ad_FALSE;  // Cannot be chopped with shadow axe
-	QSETF(G->self, fld::ad_pain_longanim, 543526, 0.0f);
+	QSETF(G->self, fld::ad_pain_longanim, 543535, 0.0f);
 	// self.ad_steptype = ad_FS_TYPESLOW; // Small sounding feet
-	QSETF(G->self, fld::ad_steptype, 543528, G->TRUE_);
+	QSETF(G->self, fld::ad_steptype, 543537, G->TRUE_);
 	// self.ad_no_zaware = ad_FALSE;   // Fishing ogre has perfect aim!
-	QSETF(G->self, fld::ad_no_zaware, 543530, 0.0f);
+	QSETF(G->self, fld::ad_no_zaware, 543539, 0.0f);
 	// self.ad_bouncegrenade = ad_TRUE;  // Grenades bounce off!
-	QSETF(G->self, fld::ad_bouncegrenade, 543532, G->TRUE_);
+	QSETF(G->self, fld::ad_bouncegrenade, 543541, G->TRUE_);
 	// self.ad_meleerange = ad_MONAI_MELEEOGRE; // Chainsaw range
-	QSETF(G->self, fld::ad_meleerange, 543534, G->VR_SHOVE_MINSPEED_);
+	QSETF(G->self, fld::ad_meleerange, 543543, G->VR_SHOVE_MINSPEED_);
 	// self.ad_exactskin = 0;    // Skin defined by spawnflag
-	QSETF(G->self, fld::ad_exactskin, 543536, 0.0f);
+	QSETF(G->self, fld::ad_exactskin, 543545, 0.0f);
 	// self.ad_noinfighting = ad_TRUE;  // No infighting
-	QSETF(G->self, fld::ad_noinfighting, 543538, G->TRUE_);
+	QSETF(G->self, fld::ad_noinfighting, 543547, G->TRUE_);
 	// self.ad_pain_ignore = ad_TRUE;  // Will not wake up from monsters
-	QSETF(G->self, fld::ad_pain_ignore, 543540, G->TRUE_);
+	QSETF(G->self, fld::ad_pain_ignore, 543549, G->TRUE_);
 	// self.ad_movespeed = 0;    // This is not a turret
-	QSETF(G->self, fld::ad_movespeed, 543542, 0.0f);
+	QSETF(G->self, fld::ad_movespeed, 543551, 0.0f);
 	// self.frame = ad_OGREFISH_FISHING; // Start in fishing frame
-	QSETF(G->self, fld::frame, 543544, G->ad_OGREFISH_FISHING);
+	QSETF(G->self, fld::frame, 543553, G->ad_OGREFISH_FISHING);
 	// self.ad_deathstring = " was reeled in by a Fishing Ogre\n";
-	QSETI(G->self, fld::ad_deathstring, 543546, QSTR(68749, " was reeled in by a Fishing Ogre\n"));
+	QSETI(G->self, fld::ad_deathstring, 543555, QSTR(68756, " was reeled in by a Fishing Ogre\n"));
 	// self.lip = 0;
-	QSETF(G->self, fld::lip, 543548, 0.0f);
+	QSETF(G->self, fld::lip, 543557, 0.0f);
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) self.lip = self.lip | ad_MON_GHOST_ONLY;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
-		QSETF(G->self, fld::lip, 543556, (float)((int)E(G->self)->lip | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+		QSETF(G->self, fld::lip, 543565, (float)((int)E(G->self)->lip | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 		// else if (self.spawnflags & ad_MON_OGRE_GREEN) self.lip = self.lip | ad_MON_OGRE_GREEN;
 	}
 	else if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
-		QSETF(G->self, fld::lip, 543565, (float)((int)E(G->self)->lip | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		QSETF(G->self, fld::lip, 543574, (float)((int)E(G->self)->lip | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	}
 	// if (self.spawnflags & ad_MON_SPAWN_NOGFX) self.lip = self.lip | ad_MON_SPAWN_NOGFX;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		QSETF(G->self, fld::lip, 543573, (float)((int)E(G->self)->lip | (int)G->FL_MONSTER_));
+		QSETF(G->self, fld::lip, 543582, (float)((int)E(G->self)->lip | (int)G->FL_MONSTER_));
 	}
 	// if (self.spawnflags & ad_MON_SPAWN_DELAY) self.lip = self.lip | ad_MON_SPAWN_DELAY;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
-		QSETF(G->self, fld::lip, 543581, (float)((int)E(G->self)->lip | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		QSETF(G->self, fld::lip, 543590, (float)((int)E(G->self)->lip | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	}
 	// self.spawnflags = self.lip;
-	QSETF(G->self, fld::spawnflags, 543584, E(G->self)->lip);
+	QSETF(G->self, fld::spawnflags, 543593, E(G->self)->lip);
 	// if (self.spawnflags & ad_MON_OGRE_GREEN) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// if (self.ammo_rockets < 0) self.ammo_rockets = 0;
 		if (E(G->self)->ammo_rockets < 0.0f)
 		{
-			QSETF(G->self, fld::ammo_rockets, 543593, 0.0f);
+			QSETF(G->self, fld::ammo_rockets, 543602, 0.0f);
 			// else if (self.ammo_rockets == 0) self.ammo_rockets = 6;
 		}
 		else if (E(G->self)->ammo_rockets == 0.0f)
 		{
-			QSETF(G->self, fld::ammo_rockets, 543599, 6.0f);
+			QSETF(G->self, fld::ammo_rockets, 543608, 6.0f);
 		}
 		// self.health = 350;  // Much stronger
-		QSETF(G->self, fld::health, 543601, 350.0f);
+		QSETF(G->self, fld::health, 543610, 350.0f);
 		// self.skin = 1;   // Green (Rogue) skin
-		QSETF(G->self, fld::skin, 543603, 1.0f);
+		QSETF(G->self, fld::skin, 543612, 1.0f);
 		// else {
 		// if (self.ammo_rockets < 0) self.ammo_rockets = 0;
 	}
@@ -479,58 +479,58 @@ void ad_monster_ogre_fishing ()
 	{
 		if (E(G->self)->ammo_rockets < 0.0f)
 		{
-			QSETF(G->self, fld::ammo_rockets, 543609, 0.0f);
+			QSETF(G->self, fld::ammo_rockets, 543618, 0.0f);
 			// else if (self.ammo_rockets == 0) self.ammo_rockets = 4;
 		}
 		else if (E(G->self)->ammo_rockets == 0.0f)
 		{
-			QSETF(G->self, fld::ammo_rockets, 543615, 4.0f);
+			QSETF(G->self, fld::ammo_rockets, 543624, 4.0f);
 		}
 		// self.health = 150;  // Lower HP than regular
-		QSETF(G->self, fld::health, 543617, 150.0f);
+		QSETF(G->self, fld::health, 543626, 150.0f);
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_OGRE_NAIL);
 	}
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_);
-	QSETF(G->self, fld::spawnflags, 543623, t0);
+	QSETF(G->self, fld::spawnflags, 543632, t0);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
-	QSETF(G->self, fld::ad_resist_nails, 543625, 0.0f);
-	QSETF(G->self, fld::ad_resist_shells, 543627, 0.0f);
+	QSETF(G->self, fld::ad_resist_nails, 543634, 0.0f);
+	QSETF(G->self, fld::ad_resist_shells, 543636, 0.0f);
 	// self.ad_resist_rockets = 1; // Rocket resistance
-	QSETF(G->self, fld::ad_resist_rockets, 543629, 1.0f);
+	QSETF(G->self, fld::ad_resist_rockets, 543638, 1.0f);
 	// self.ad_resist_cells = 0;
-	QSETF(G->self, fld::ad_resist_cells, 543631, 0.0f);
+	QSETF(G->self, fld::ad_resist_cells, 543640, 0.0f);
 	// self.ad_th_checkattack = ad_OgreCheckAttack;
-	QSETI(G->self, fld::ad_th_checkattack, 543633, G->ad_OgreCheckAttack);
+	QSETI(G->self, fld::ad_th_checkattack, 543642, G->ad_OgreCheckAttack);
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_ogre_fishsetup;
-	QSETI(G->self, fld::ad_th_run, 543635, G->ad_ogre_fishsetup);
-	QSETI(G->self, fld::ad_th_walk, 543637, G->ad_ogre_fishsetup);
-	QSETI(G->self, fld::ad_th_stand, 543639, G->ad_ogre_fishsetup);
+	QSETI(G->self, fld::ad_th_run, 543644, G->ad_ogre_fishsetup);
+	QSETI(G->self, fld::ad_th_walk, 543646, G->ad_ogre_fishsetup);
+	QSETI(G->self, fld::ad_th_stand, 543648, G->ad_ogre_fishsetup);
 	// self.ad_th_altstand = ad_ogre_fishing;
-	QSETI(G->self, fld::ad_th_altstand, 543641, G->ad_ogre_fishing);
+	QSETI(G->self, fld::ad_th_altstand, 543650, G->ad_ogre_fishing);
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
 		// self.ad_th_pain = ad_SUB_Null_pain;
-		QSETI(G->self, fld::ad_th_pain, 543647, G->ad_SUB_Null_pain);
+		QSETI(G->self, fld::ad_th_pain, 543656, G->ad_SUB_Null_pain);
 		// self.ad_th_die = ad_SUB_Null;
-		QSETI(G->self, fld::ad_th_die, 543649, G->ad_SUB_Null);
+		QSETI(G->self, fld::ad_th_die, 543658, G->ad_SUB_Null);
 		// self.ad_headmdl = "";
-		QSETI(G->self, fld::ad_headmdl, 543651, QSTR(53418, ""));
+		QSETI(G->self, fld::ad_headmdl, 543660, QSTR(53425, ""));
 		// else {
 		// self.ad_th_pain = ad_ogre_fishpain;
 	}
 	else
 	{
-		QSETI(G->self, fld::ad_th_pain, 543654, G->ad_ogre_fishpain);
+		QSETI(G->self, fld::ad_th_pain, 543663, G->ad_ogre_fishpain);
 		// self.ad_th_die = ad_ogre_fishdie;
-		QSETI(G->self, fld::ad_th_die, 543656, G->ad_ogre_fishdie);
+		QSETI(G->self, fld::ad_th_die, 543665, G->ad_ogre_fishdie);
 		// self.ad_classtype = ad_CT_MONOGREFISH;
 	}
-	QSETF(G->self, fld::ad_classtype, 543658, G->ad_CT_MONOGREFISH);
+	QSETF(G->self, fld::ad_classtype, 543667, G->ad_CT_MONOGREFISH);
 	// self.ad_classgroup = ad_CG_OGRE;   // One big happy ogre family!
-	QSETF(G->self, fld::ad_classgroup, 543660, G->ad_CG_OGRE);
+	QSETF(G->self, fld::ad_classgroup, 543669, G->ad_CG_OGRE);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	QSETF(G->self, fld::ad_classmove, 543662, G->TRUE_);
+	QSETF(G->self, fld::ad_classmove, 543671, G->TRUE_);
 	// ad_monster_start();
 	qc::ad_monster_start();
 	// }
@@ -542,11 +542,11 @@ void ad_monster_ogre_fishing_ghost ()
 {
 	QCPP_ENTERF(12232, 9);
 	// self.spawnflags = self.spawnflags | ad_MON_GHOST_ONLY;
-	QSETF(G->self, fld::spawnflags, 543668, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+	QSETF(G->self, fld::spawnflags, 543677, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 	// self.ad_nomonstercount = ad_TRUE;
-	QSETF(G->self, fld::ad_nomonstercount, 543670, G->TRUE_);
+	QSETF(G->self, fld::ad_nomonstercount, 543679, G->TRUE_);
 	// self.alpha = 0.01;
-	QSETF(G->self, fld::alpha, 543672, 0.00999999978f);
+	QSETF(G->self, fld::alpha, 543681, 0.00999999978f);
 	// ad_monster_ogre_fishing();
 	qc::ad_monster_ogre_fishing();
 	// };

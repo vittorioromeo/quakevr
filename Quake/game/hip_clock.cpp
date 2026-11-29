@@ -57,23 +57,23 @@ void clock_setpos ()
 			// temp = self.target;
 			t0 = E(G->self)->target;
 			// self.target = self.event;
-			QSETI(G->self, fld::target, 366347, E(G->self)->event);
+			QSETI(G->self, fld::target, 366356, E(G->self)->event);
 			// SUB_UseTargets();
 			qc::SUB_UseTargets();
 			// self.target = temp;
-			QSETI(G->self, fld::target, 366350, t0);
+			QSETI(G->self, fld::target, 366359, t0);
 		}
 		// self.angles_x = ang * self.movedir_x;
 	}
-	QSETF(G->self, fld::angles_x, 366354, ang * E(G->self)->movedir.x);
+	QSETF(G->self, fld::angles_x, 366363, ang * E(G->self)->movedir.x);
 	// self.angles_y = ang * self.movedir_y;
-	QSETF(G->self, fld::angles_y, 366358, ang * E(G->self)->movedir.y);
+	QSETF(G->self, fld::angles_y, 366367, ang * E(G->self)->movedir.y);
 	// self.angles_z = ang * self.movedir_z;
-	QSETF(G->self, fld::angles_z, 366362, ang * E(G->self)->movedir.z);
+	QSETF(G->self, fld::angles_z, 366371, ang * E(G->self)->movedir.z);
 	// RotateTargetsFinal();
 	qc::RotateTargetsFinal();
 	// self.ltime = ang;
-	QSETF(G->self, fld::ltime, 366365, ang);
+	QSETF(G->self, fld::ltime, 366374, ang);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -85,7 +85,7 @@ void clock_think ()
 	// clock_setpos();
 	qc::clock_setpos();
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 366370, G->time + 1.0f);
+	QSETF(G->self, fld::nextthink, 366379, G->time + 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -97,7 +97,7 @@ void clock_firstthink ()
 	// LinkRotateTargets();
 	qc::LinkRotateTargets();
 	// self.think = clock_think;
-	QSETI(G->self, fld::think, 366374, G->clock_think);
+	QSETI(G->self, fld::think, 366383, G->clock_think);
 	// clock_think();
 	qc::clock_think();
 	// };
@@ -120,32 +120,32 @@ void func_clock ()
 	int t3;
 	glm::vec3 v0;
 	// self.classname = "clock";
-	QSETI(G->self, fld::classname, 366378, QSTR(62088, "clock"));
+	QSETI(G->self, fld::classname, 366387, QSTR(62095, "clock"));
 	// self.think = clock_firstthink;
-	QSETI(G->self, fld::think, 366380, G->clock_firstthink);
+	QSETI(G->self, fld::think, 366389, G->clock_firstthink);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 366383, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 366392, G->time + 0.100000001f);
 	// self.ltime = time;
-	QSETF(G->self, fld::ltime, 366385, G->time);
+	QSETF(G->self, fld::ltime, 366394, G->time);
 	// SetMovedir();
 	qc::SetMovedir();
 	// temp = self.movedir;
 	v0 = E(G->self)->movedir;
 	// self.movedir_x = 0 - temp_y;
-	QSETF(G->self, fld::movedir_x, 366390, 0.0f - v0.y);
+	QSETF(G->self, fld::movedir_x, 366399, 0.0f - v0.y);
 	// self.movedir_y = 0 - temp_z;
-	QSETF(G->self, fld::movedir_y, 366393, 0.0f - v0.z);
+	QSETF(G->self, fld::movedir_y, 366402, 0.0f - v0.z);
 	// self.movedir_z = 0 - temp_x;
-	QSETF(G->self, fld::movedir_z, 366396, 0.0f - v0.x);
+	QSETF(G->self, fld::movedir_z, 366405, 0.0f - v0.x);
 	// if(!self.count)
 	if (!QI(E(G->self)->count))
 	{
 		// self.count = 60;
-		QSETF(G->self, fld::count, 366400, 60.0f);
+		QSETF(G->self, fld::count, 366409, 60.0f);
 	}
 	// self.cnt = self.cnt * (self.count / 12);
 	t3 = QI(E(G->self)->cnt * (E(G->self)->count / 12.0f));
-	QSETF(G->self, fld::cnt, 366406, QF(t3));
+	QSETF(G->self, fld::cnt, 366415, QF(t3));
 	// };
 	QCPP_LEAVE(); return;
 }

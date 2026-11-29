@@ -47,36 +47,36 @@ namespace qc
 void VR_MeleeOnlyBotTest_Run ()
 {
 	QCPP_ENTERF(9639, 4);
-	float t2 = F(86457); // (read before written on a path: the VM's slot)
+	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float was, wasMelee, f, pr, t0;
 	int pl, bot, e, g_;
 	glm::vec3 a, v0;
 	// entity pl = self;
 	pl = G->self;
 	// VR_Test_BeginFlags("meleeonlybots", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(64248, "meleeonlybots"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(64255, "meleeonlybots"), G->TRUE_);
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);
 	was = qbi::cvar_hget(G->cvarh_vr_run_meleeonly);
 	// float wasMelee = cvar_hget(cvarh_vr_run_startmelee);
 	wasMelee = qbi::cvar_hget(G->cvarh_vr_run_startmelee);
 	// cvar_set("vr_run_meleeonly", "1");
-	QBUILTIN(qb::cvar_set, QSTR(53053, "vr_run_meleeonly"), QSTR(54846, "1"));
+	QBUILTIN(qb::cvar_set, QSTR(53060, "vr_run_meleeonly"), QSTR(54853, "1"));
 	// cvar_set("vr_run_startmelee", ftos(RUN_SM_DAGGER));
 	QBUILTIN(qb::ftos, G->TRUE_);
-	QBUILTIN(qb::cvar_set, QSTR(53058, "vr_run_startmelee"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(53065, "vr_run_startmelee"), F(OFS_RETURN));
 	// float f = ClientNextAvailable();
 	f = qc::ClientNextAvailable();
 	// VR_Test_Check(f != -1, "a client slot free for a bot (maxplayers 2 or more)");
-	qc::VR_Test_Check(float(f != -1.0f), QSTR(64249, "a client slot free for a bot (maxplayers 2 or more)"));
+	qc::VR_Test_Check(float(f != -1.0f), QSTR(64256, "a client slot free for a bot (maxplayers 2 or more)"));
 	// if(f == -1)
 	if (f == -1.0f)
 	{
 		// cvar_set("vr_run_meleeonly", ftos(was));
 		QBUILTIN(qb::ftos, was);
-		QBUILTIN(qb::cvar_set, QSTR(53053, "vr_run_meleeonly"), F(OFS_RETURN));
+		QBUILTIN(qb::cvar_set, QSTR(53060, "vr_run_meleeonly"), F(OFS_RETURN));
 		// cvar_set("vr_run_startmelee", ftos(wasMelee));
 		QBUILTIN(qb::ftos, wasMelee);
-		QBUILTIN(qb::cvar_set, QSTR(53058, "vr_run_startmelee"), F(OFS_RETURN));
+		QBUILTIN(qb::cvar_set, QSTR(53065, "vr_run_startmelee"), F(OFS_RETURN));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -96,14 +96,14 @@ void VR_MeleeOnlyBotTest_Run ()
 		t2 = F(OFS_RETURN) == G->IID_EMPATHY_SHIELDS_;
 	}
 	// "the bot starts with the run's dagger");
-	qc::VR_Test_Check(float(t0 && t2), QSTR(64250, "the bot starts with the run's dagger"));
+	qc::VR_Test_Check(float(t0 && t2), QSTR(64257, "the bot starts with the run's dagger"));
 	// VR_Test_Check(!(bot.items & IT_SHOTGUN) && bot.holsterweapon3 == WID_FIST, "the bot starts with no gun");
 	t0 = !(float)((int)E(bot)->items & (int)G->TRUE_);
 	if (QI(t0))
 	{
 		t2 = E(bot)->holsterweapon3 == 0.0f;
 	}
-	qc::VR_Test_Check(float(t0 && t2), QSTR(64251, "the bot starts with no gun"));
+	qc::VR_Test_Check(float(t0 && t2), QSTR(64258, "the bot starts with no gun"));
 	// bot_weapon_switch(-1);
 	qc::bot_weapon_switch(-1.0f);
 	// VR_Test_Check(bot.weapon == WID_SWORD && VR_ADMelee_Kind(bot.weaponflags) == VR_SWORDKIND_DAGGER,
@@ -114,15 +114,15 @@ void VR_MeleeOnlyBotTest_Run ()
 		t2 = F(OFS_RETURN) == G->IID_EMPATHY_SHIELDS_;
 	}
 	// "the bot draws its dagger");
-	qc::VR_Test_Check(float(t0 && t2), QSTR(64252, "the bot draws its dagger"));
+	qc::VR_Test_Check(float(t0 && t2), QSTR(64259, "the bot draws its dagger"));
 	// VR_WeaponUtil_EntAddWeapon(bot, WID_SHOTGUN);
 	qc::VR_WeaponUtil_EntAddWeapon(bot, 4.0f);
 	// VR_WeaponUtil_EntAddWeapon(bot, WID_ROCKET_LAUNCHER);
 	qc::VR_WeaponUtil_EntAddWeapon(bot, 10.0f);
 	// bot.ammo_shells = 25;
-	QSETF(bot, fld::ammo_shells, 439843, 25.0f);
+	QSETF(bot, fld::ammo_shells, 439852, 25.0f);
 	// bot.ammo_rockets = 10;
-	QSETF(bot, fld::ammo_rockets, 439845, 10.0f);
+	QSETF(bot, fld::ammo_rockets, 439854, 10.0f);
 	// VR_Test_Check(bot_pick_weapon(-1) == WID_SWORD && bot_pick_weapon(300) == WID_SWORD && bot_pick_weapon(40) == WID_SWORD,
 	t0 = qc::bot_pick_weapon(-1.0f) == 13.0f;
 	if (QI(t0))
@@ -135,7 +135,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		t2 = qc::bot_pick_weapon(40.0f) == 13.0f;
 	}
 	// "given a shotgun and a rocket launcher, it keeps the dagger");
-	qc::VR_Test_Check(float(t0 && t2), QSTR(64253, "given a shotgun and a rocket launcher, it keeps the dagger"));
+	qc::VR_Test_Check(float(t0 && t2), QSTR(64260, "given a shotgun and a rocket launcher, it keeps the dagger"));
 	// entity e = VR_MOT_Make(bot, 1);
 	e = qc::VR_MOT_Make(bot, 1.0f);
 	// VR_Test_Check(e != world && priority_for_thing(e) == 0, "a map's shotgun pickup is no goal");
@@ -144,7 +144,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	{
 		t2 = qc::priority_for_thing(e) == 0.0f;
 	}
-	qc::VR_Test_Check(float(t0 && t2), QSTR(64254, "a map's shotgun pickup is no goal"));
+	qc::VR_Test_Check(float(t0 && t2), QSTR(64261, "a map's shotgun pickup is no goal"));
 	// if(e != world) { remove(e); }
 	if (e != G->world)
 	{
@@ -158,7 +158,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	{
 		t2 = qc::priority_for_thing(e) == 0.0f;
 	}
-	qc::VR_Test_Check(float(t0 && t2), QSTR(64255, "a box of shells is no goal"));
+	qc::VR_Test_Check(float(t0 && t2), QSTR(64262, "a box of shells is no goal"));
 	// if(e != world) { remove(e); }
 	if (e != G->world)
 	{
@@ -179,7 +179,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	{
 		t2 = E(bot)->weapon != 15.0f;
 	}
-	qc::VR_Test_Check(float(t0 && t2), QSTR(64256, "a thrown burst rifle near it: not snatched"));
+	qc::VR_Test_Check(float(t0 && t2), QSTR(64263, "a thrown burst rifle near it: not snatched"));
 	// if(e.model != string_null) { remove(e); }
 	if (QI(QCPP_SNE(E(e)->model, G->string_null)))
 	{
@@ -195,7 +195,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	{
 		t2 = E(bot)->weapon == 2.0f;
 	}
-	qc::VR_Test_Check(float(t0 || t2), QSTR(64257, "a thrown axe near it: snatched"));
+	qc::VR_Test_Check(float(t0 || t2), QSTR(64264, "a thrown axe near it: snatched"));
 	// if(e.model != string_null) { remove(e); }
 	if (QI(QCPP_SNE(E(e)->model, G->string_null)))
 	{
@@ -210,7 +210,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	QBUILTIN(qb::anglemod, E(bot)->v_angle.y + 180.0f);
 	g_ = qc::VR_Test_Spawn(bot, 0.0f, v0, F(OFS_RETURN));
 	// VR_Test_Check(g != world, "a grunt spawned ahead of the bot");
-	qc::VR_Test_Check(float(g_ != G->world), QSTR(64258, "a grunt spawned ahead of the bot"));
+	qc::VR_Test_Check(float(g_ != G->world), QSTR(64265, "a grunt spawned ahead of the bot"));
 	// if(g != world)
 	if (g_ != G->world)
 	{
@@ -229,22 +229,22 @@ void VR_MeleeOnlyBotTest_Run ()
 		// a_x = 0;
 		a.x = 0.0f;
 		// bot.v_angle = bot.b_angle = a;
-		QSETV3(bot, fld::b_angle, 439974, a);
-		QSETV3(bot, fld::v_angle, 439976, a);
+		QSETV3(bot, fld::b_angle, 439983, a);
+		QSETV3(bot, fld::v_angle, 439985, a);
 		// bot.angles = a;
-		QSETV3(bot, fld::angles, 439978, a);
+		QSETV3(bot, fld::angles, 439987, a);
 		// bot.enemy = g;
-		QSETI(bot, fld::enemy, 439980, g_);
+		QSETI(bot, fld::enemy, 439989, g_);
 		// bot.button0 = FALSE;
-		QSETF(bot, fld::button0, 439982, 0.0f);
+		QSETF(bot, fld::button0, 439991, 0.0f);
 		// bot.vr_botreact_of = g;
-		QSETI(bot, fld::vr_botreact_of, 439984, g_);
+		QSETI(bot, fld::vr_botreact_of, 439993, g_);
 		// bot.vr_botreact_seen = time;
-		QSETF(bot, fld::vr_botreact_seen, 439986, G->time);
+		QSETF(bot, fld::vr_botreact_seen, 439995, G->time);
 		// bot.vr_botreact_at = 0;
-		QSETF(bot, fld::vr_botreact_at, 439988, 0.0f);
+		QSETF(bot, fld::vr_botreact_at, 439997, 0.0f);
 		// bot.vr_botburst_until = 0;
-		QSETF(bot, fld::vr_botburst_until, 439990, 0.0f);
+		QSETF(bot, fld::vr_botburst_until, 439999, 0.0f);
 		// bot_fight_style();
 		qc::bot_fight_style();
 		// VR_Test_Check(bot.button0 && bot.weapon == WID_SWORD, "a grunt in reach: it swings the dagger");
@@ -254,7 +254,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		{
 			t2 = E(bot)->weapon == 13.0f;
 		}
-		qc::VR_Test_Check(float(t0 && t2), QSTR(64259, "a grunt in reach: it swings the dagger"));
+		qc::VR_Test_Check(float(t0 && t2), QSTR(64266, "a grunt in reach: it swings the dagger"));
 		// if(!bot.button0)
 		if (!QI(E(bot)->button0))
 		{
@@ -264,17 +264,17 @@ void VR_MeleeOnlyBotTest_Run ()
 			QSETV(OFS_RETURN, qc::realorigin(g_));
 			F(OFS_RETURN) = qbi::vlen(QV(OFS_RETURN) - E(bot)->origin);
 			t2 = E(bot)->enemy == g_;
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64260, "meleeonlybots: grunt health %g takedamage %g visible %g dist..."), E(g_)->health, E(g_)->takedamage, t0, F(OFS_RETURN), E(bot)->weapon, t2));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64267, "meleeonlybots: grunt health %g takedamage %g visible %g dist..."), E(g_)->health, E(g_)->takedamage, t0, F(OFS_RETURN), E(bot)->weapon, t2));
 		}
 		// bot.enemy = world;
-		QSETI(bot, fld::enemy, 440023, G->world);
+		QSETI(bot, fld::enemy, 440032, G->world);
 		// remove(g);
 		QBUILTIN(qb::remove, g_);
 	}
 	// cvar_set("vr_run_meleeonly", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53053, "vr_run_meleeonly"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(53060, "vr_run_meleeonly"), QSTR(53525, "0"));
 	// VR_Test_Check(bot_pick_weapon(-1) == WID_ROCKET_LAUNCHER, "off: it picks the rocket launcher");
-	qc::VR_Test_Check(float(qc::bot_pick_weapon(-1.0f) == 10.0f), QSTR(64261, "off: it picks the rocket launcher"));
+	qc::VR_Test_Check(float(qc::bot_pick_weapon(-1.0f) == 10.0f), QSTR(64268, "off: it picks the rocket launcher"));
 	// e = VR_MOT_Make(bot, 1);
 	e = qc::VR_MOT_Make(bot, 1.0f);
 	// VR_Test_Check(e != world && priority_for_thing(e) > 0, "off: a map's shotgun pickup is a goal");
@@ -283,7 +283,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	{
 		t2 = qc::priority_for_thing(e) > 0.0f;
 	}
-	qc::VR_Test_Check(float(t0 && t2), QSTR(64262, "off: a map's shotgun pickup is a goal"));
+	qc::VR_Test_Check(float(t0 && t2), QSTR(64269, "off: a map's shotgun pickup is a goal"));
 	// if(e != world) { remove(e); }
 	if (e != G->world)
 	{
@@ -293,10 +293,10 @@ void VR_MeleeOnlyBotTest_Run ()
 	G->self = pl;
 	// cvar_set("vr_run_meleeonly", ftos(was));
 	QBUILTIN(qb::ftos, was);
-	QBUILTIN(qb::cvar_set, QSTR(53053, "vr_run_meleeonly"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(53060, "vr_run_meleeonly"), F(OFS_RETURN));
 	// cvar_set("vr_run_startmelee", ftos(wasMelee));
 	QBUILTIN(qb::ftos, wasMelee);
-	QBUILTIN(qb::cvar_set, QSTR(53058, "vr_run_startmelee"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(53065, "vr_run_startmelee"), F(OFS_RETURN));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };

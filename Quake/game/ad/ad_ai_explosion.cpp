@@ -107,7 +107,7 @@ void ad_SpawnExplosion_think ()
 {
 	QCPP_ENTERF(10129, 8);
 	// self.frame = self.frame + 1;
-	QSETF(G->self, fld::frame, 468900, E(G->self)->frame + 1.0f);
+	QSETF(G->self, fld::frame, 468909, E(G->self)->frame + 1.0f);
 	// if (self.frame > self.count) ad_SUB_Remove();
 	if (E(G->self)->frame > E(G->self)->count)
 	{
@@ -116,7 +116,7 @@ void ad_SpawnExplosion_think ()
 		QCPP_LEAVE(); return;
 	}
 	// else self.nextthink = time + self.speed;
-	QSETF(G->self, fld::nextthink, 468910, G->time + E(G->self)->speed);
+	QSETF(G->self, fld::nextthink, 468919, G->time + E(G->self)->speed);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -125,9 +125,9 @@ void ad_SpawnExplosion_think ()
 void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, int ad_expl_sound)
 {
 	QCPP_ENTERF(10130, 3);
-	float ad_spr_speed = F(77198); // (read before written on a path: the VM's slot)
+	float ad_spr_speed = F(77215); // (read before written on a path: the VM's slot)
 	float ad_spr_count, t0;
-	int ad_spr_name = I(77196); // (read before written on a path: the VM's slot)
+	int ad_spr_name = I(77213); // (read before written on a path: the VM's slot)
 	// ad_spr_count = -1;
 	ad_spr_count = -1.0f;
 	// if (ad_sprite_type == ad_EXPLODE_SMALL) {
@@ -383,11 +383,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, int ad_expl_soun
 	}
 	G->ad_newmis = QBUILTINI(qb::spawn);
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	QSETF(G->ad_newmis, fld::ad_classgroup, 469117, G->ad_CG_TEMPENT);
+	QSETF(G->ad_newmis, fld::ad_classgroup, 469126, G->ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->ad_newmis, fld::movetype, 469119, 0.0f);
+	QSETF(G->ad_newmis, fld::movetype, 469128, 0.0f);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	QSETF(G->ad_newmis, fld::solid, 469121, 0.0f);
+	QSETF(G->ad_newmis, fld::solid, 469130, 0.0f);
 	// setorigin(ad_newmis, ad_org);
 	QBUILTIN(qb::setorigin, G->ad_newmis, ad_org);
 	// if (ad_spr_count > 0) {
@@ -398,17 +398,17 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, int ad_expl_soun
 		// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_newmis.alpha = 0.85;  // Slightly transparent
-		QSETF(G->ad_newmis, fld::alpha, 469135, 0.850000024f);
+		QSETF(G->ad_newmis, fld::alpha, 469144, 0.850000024f);
 		// ad_newmis.effects = 32;  // Additive blending
-		QSETF(G->ad_newmis, fld::effects, 469137, 32.0f);
+		QSETF(G->ad_newmis, fld::effects, 469146, 32.0f);
 		// ad_newmis.count = ad_spr_count; // Total frames
-		QSETF(G->ad_newmis, fld::count, 469139, ad_spr_count);
+		QSETF(G->ad_newmis, fld::count, 469148, ad_spr_count);
 		// ad_newmis.speed = ad_spr_speed; // Frame speed
-		QSETF(G->ad_newmis, fld::speed, 469141, ad_spr_speed);
+		QSETF(G->ad_newmis, fld::speed, 469150, ad_spr_speed);
 		// ad_newmis.think = ad_SpawnExplosion_think;
-		QSETI(G->ad_newmis, fld::think, 469143, G->ad_SpawnExplosion_think);
+		QSETI(G->ad_newmis, fld::think, 469152, G->ad_SpawnExplosion_think);
 		// ad_newmis.nextthink = time + ad_newmis.speed;
-		QSETF(G->ad_newmis, fld::nextthink, 469147, G->time + E(G->ad_newmis)->speed);
+		QSETF(G->ad_newmis, fld::nextthink, 469156, G->time + E(G->ad_newmis)->speed);
 		// else {
 		// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	}
@@ -416,12 +416,12 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, int ad_expl_soun
 	{
 		QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_newmis.think = ad_SUB_Remove;
-		QSETI(G->ad_newmis, fld::think, 469154, G->ad_SUB_Remove);
+		QSETI(G->ad_newmis, fld::think, 469163, G->ad_SUB_Remove);
 		// ad_newmis.nextthink = time + 4;
-		QSETF(G->ad_newmis, fld::nextthink, 469157, G->time + 4.0f);
+		QSETF(G->ad_newmis, fld::nextthink, 469166, G->time + 4.0f);
 		// if (ad_expl_sound != "") {
 	}
-	if (QI(QCPP_SNE(ad_expl_sound, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(ad_expl_sound, QSTR(53425, ""))))
 	{
 		// sound(ad_newmis, ad_CHAN_WEAPON, ad_expl_sound, 1, ad_ATTN_NORM);
 		qc::sound(G->ad_newmis, G->TRUE_, ad_expl_sound, 1.0f, G->TRUE_);
@@ -435,21 +435,21 @@ void ad_BecomeExplosion ()
 {
 	QCPP_ENTERF(10131, 11);
 	// self.touch = ad_SUB_Null;
-	QSETI(G->self, fld::touch, 469168, G->ad_SUB_Null);
+	QSETI(G->self, fld::touch, 469177, G->ad_SUB_Null);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 469170, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 469179, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 469172, 0.0f);
+	QSETF(G->self, fld::movetype, 469181, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 469174, 0.0f);
+	QSETF(G->self, fld::solid, 469183, 0.0f);
 	// setmodel(self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.origin, "");
-	qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->origin, QSTR(53418, ""));
+	qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->origin, QSTR(53425, ""));
 	// self.nextthink = time + 0.6;
-	QSETF(G->self, fld::nextthink, 469184, G->time + 0.600000024f);
+	QSETF(G->self, fld::nextthink, 469193, G->time + 0.600000024f);
 	// self.think = ad_SUB_Remove;
-	QSETI(G->self, fld::think, 469186, G->ad_SUB_Remove);
+	QSETI(G->self, fld::think, 469195, G->ad_SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -462,11 +462,11 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 	// ad_newmis = spawn();
 	G->ad_newmis = QBUILTINI(qb::spawn);
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	QSETF(G->ad_newmis, fld::ad_classgroup, 469191, G->ad_CG_TEMPENT);
+	QSETF(G->ad_newmis, fld::ad_classgroup, 469200, G->ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_TOSS;
-	QSETF(G->ad_newmis, fld::movetype, 469193, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(G->ad_newmis, fld::movetype, 469202, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	QSETF(G->ad_newmis, fld::solid, 469195, 0.0f);
+	QSETF(G->ad_newmis, fld::solid, 469204, 0.0f);
 	// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
 	QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_SMOKE);
 	// setorigin(ad_newmis, ad_org);
@@ -477,23 +477,23 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 	if (ad_velrnd > 0.0f)
 	{
 		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, ad_velrnd, G->TRUE_));
-		QSETV3(G->ad_newmis, fld::velocity, 469213, QV(OFS_RETURN));
+		QSETV3(G->ad_newmis, fld::velocity, 469222, QV(OFS_RETURN));
 		// else ad_newmis.velocity = '0 0 0';
 	}
 	else
 	{
-		QSETV3(G->ad_newmis, fld::velocity, 469216, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->ad_newmis, fld::velocity, 469225, glm::vec3(0.0f, 0.0f, 0.0f));
 		// ad_newmis.velocity_z = ad_upbase + random()*ad_uprnd;
 	}
 	t0 = QI(qbi::random() * ad_uprnd);
-	QSETF(G->ad_newmis, fld::velocity_z, 469221, ad_upbase + QF(t0));
+	QSETF(G->ad_newmis, fld::velocity_z, 469230, ad_upbase + QF(t0));
 	// ad_newmis.nextthink = time + 1 + random()*3;
 	t0 = QI(G->time + 1.0f);
 	t1 = QI(qbi::random() * 3.0f);
 	t0 = QI(QF(t0) + QF(t1));
-	QSETF(G->ad_newmis, fld::nextthink, 469227, QF(t0));
+	QSETF(G->ad_newmis, fld::nextthink, 469236, QF(t0));
 	// ad_newmis.think = ad_SUB_Remove;
-	QSETI(G->ad_newmis, fld::think, 469229, G->ad_SUB_Remove);
+	QSETI(G->ad_newmis, fld::think, 469238, G->ad_SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -508,11 +508,11 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 	// ad_newmis = spawn();
 	G->ad_newmis = QBUILTINI(qb::spawn);
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	QSETF(G->ad_newmis, fld::ad_classgroup, 469234, G->ad_CG_TEMPENT);
+	QSETF(G->ad_newmis, fld::ad_classgroup, 469243, G->ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_TOSS;
-	QSETF(G->ad_newmis, fld::movetype, 469236, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(G->ad_newmis, fld::movetype, 469245, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	QSETF(G->ad_newmis, fld::solid, 469238, 0.0f);
+	QSETF(G->ad_newmis, fld::solid, 469247, 0.0f);
 	// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
 	QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_SMOKE);
 	// setorigin(ad_newmis, ad_org);
@@ -522,14 +522,14 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 	// ad_newmis.velocity = ad_veldir * (ad_velbase + (random()*ad_velrnd));
 	t0 = QI(qbi::random() * ad_velrnd);
 	v0 = ad_veldir * (ad_velbase + QF(t0));
-	QSETV3(G->ad_newmis, fld::velocity, 469254, v0);
+	QSETV3(G->ad_newmis, fld::velocity, 469263, v0);
 	// ad_newmis.nextthink = time + 1 + random()*3;
 	t0 = QI(G->time + 1.0f);
 	t1 = qbi::random() * 3.0f;
 	t0 = QI(QF(t0) + t1);
-	QSETF(G->ad_newmis, fld::nextthink, 469260, QF(t0));
+	QSETF(G->ad_newmis, fld::nextthink, 469269, QF(t0));
 	// ad_newmis.think = ad_SUB_Remove;
-	QSETI(G->ad_newmis, fld::think, 469262, G->ad_SUB_Remove);
+	QSETI(G->ad_newmis, fld::think, 469271, G->ad_SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -544,7 +544,7 @@ void ad_ProjectileType (int ad_source, int ad_targ)
 		// setmodel (ad_targ, ad_MODEL_PROJ_FLESHP);
 		QBUILTIN(qb::setmodel, ad_targ, G->ad_MODEL_PROJ_FLESHP);
 		// ad_targ.ad_gibtype = ad_GIBTYPE_POISON;
-		QSETF(ad_targ, fld::ad_gibtype, 469271, G->MOVETYPE_BOUNCE_);
+		QSETF(ad_targ, fld::ad_gibtype, 469280, G->MOVETYPE_BOUNCE_);
 		// else if (ad_source.ad_classgroup == ad_CG_ROBOT || ad_source.ad_classgroup == ad_CG_STONE) {
 	}
 	else
@@ -554,7 +554,7 @@ void ad_ProjectileType (int ad_source, int ad_targ)
 			// setmodel (ad_targ, ad_MODEL_PROJ_SMOKE);
 			QBUILTIN(qb::setmodel, ad_targ, G->ad_MODEL_PROJ_SMOKE);
 			// ad_targ.ad_gibtype = ad_GIBTYPE_STONE;
-			QSETF(ad_targ, fld::ad_gibtype, 469284, G->TRUE_);
+			QSETF(ad_targ, fld::ad_gibtype, 469293, G->TRUE_);
 			// else {
 			// setmodel (ad_targ, ad_MODEL_PROJ_FLESH);
 		}
@@ -562,7 +562,7 @@ void ad_ProjectileType (int ad_source, int ad_targ)
 		{
 			QBUILTIN(qb::setmodel, ad_targ, G->ad_MODEL_PROJ_FLESH);
 			// ad_targ.ad_gibtype = ad_GIBTYPE_BLOOD;
-			QSETF(ad_targ, fld::ad_gibtype, 469290, 0.0f);
+			QSETF(ad_targ, fld::ad_gibtype, 469299, 0.0f);
 			// if (ad_ext_dppart) ad_DPP_blood_trail(ad_targ);
 		}
 	}
@@ -583,13 +583,13 @@ void ad_SpawnProjectileMeat (int ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	// ad_newmis = spawn ();
 	G->ad_newmis = QBUILTINI(qb::spawn);
 	// ad_newmis.ad_classtype = ad_CT_TEMPGIB;
-	QSETF(G->ad_newmis, fld::ad_classtype, 469299, G->VR_SHOVE_FRICTION_);
+	QSETF(G->ad_newmis, fld::ad_classtype, 469308, G->VR_SHOVE_FRICTION_);
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	QSETF(G->ad_newmis, fld::ad_classgroup, 469301, G->ad_CG_TEMPENT);
+	QSETF(G->ad_newmis, fld::ad_classgroup, 469310, G->ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
-	QSETF(G->ad_newmis, fld::movetype, 469303, G->MOVETYPE_BOUNCE_);
+	QSETF(G->ad_newmis, fld::movetype, 469312, G->MOVETYPE_BOUNCE_);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	QSETF(G->ad_newmis, fld::solid, 469305, 0.0f);
+	QSETF(G->ad_newmis, fld::solid, 469314, 0.0f);
 	// ad_ProjectileType(ad_source, ad_newmis);
 	qc::ad_ProjectileType(ad_source, G->ad_newmis);
 	// setorigin (ad_newmis, ad_org);
@@ -598,20 +598,20 @@ void ad_SpawnProjectileMeat (int ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.velocity = ad_vecrand(0,ad_velrnd,ad_TRUE);
 	QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, ad_velrnd, G->TRUE_));
-	QSETV3(G->ad_newmis, fld::velocity, 469321, QV(OFS_RETURN));
+	QSETV3(G->ad_newmis, fld::velocity, 469330, QV(OFS_RETURN));
 	// ad_newmis.velocity_z = ad_upbase, random()*ad_uprnd;
-	QSETF(G->ad_newmis, fld::velocity_z, 469323, ad_upbase);
+	QSETF(G->ad_newmis, fld::velocity_z, 469332, ad_upbase);
 	t0 = QI(qbi::random() * ad_uprnd);
 	// ad_newmis.avelocity = ad_vecrand(100,ad_velrnd,ad_FALSE);
 	QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, ad_velrnd, G->cVR_OffHand));
-	QSETV3(G->ad_newmis, fld::avelocity, 469331, QV(OFS_RETURN));
+	QSETV3(G->ad_newmis, fld::avelocity, 469340, QV(OFS_RETURN));
 	// ad_newmis.nextthink = time + 1 + random()*3;
 	t0 = QI(G->time + 1.0f);
 	t1 = qbi::random() * 3.0f;
 	t0 = QI(QF(t0) + t1);
-	QSETF(G->ad_newmis, fld::nextthink, 469337, QF(t0));
+	QSETF(G->ad_newmis, fld::nextthink, 469346, QF(t0));
 	// ad_newmis.think = ad_SUB_Remove;
-	QSETI(G->ad_newmis, fld::think, 469339, G->ad_SUB_Remove);
+	QSETI(G->ad_newmis, fld::think, 469348, G->ad_SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -701,7 +701,7 @@ void ad_spawn_touchblood (int ad_source, int ad_targ, float ad_damage)
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(67588, "adshots: blood on %s (%s)\n"), QF(E(ad_targ)->classname), QF(E(ad_source)->classname)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(67595, "adshots: blood on %s (%s)\n"), QF(E(ad_targ)->classname), QF(E(ad_source)->classname)));
 	}
 	// makevectors(ad_source.angles);
 	QBUILTIN(qb::makevectors, E(ad_source)->angles);
@@ -764,15 +764,15 @@ void ad_SpawnMeatSpray (int ad_source, int ad_targ, float ad_side)
 	// ad_newmis = spawn ();
 	G->ad_newmis = QBUILTINI(qb::spawn);
 	// ad_newmis.ad_classtype = ad_CT_TEMPGIB;
-	QSETF(G->ad_newmis, fld::ad_classtype, 469474, G->VR_SHOVE_FRICTION_);
+	QSETF(G->ad_newmis, fld::ad_classtype, 469483, G->VR_SHOVE_FRICTION_);
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	QSETF(G->ad_newmis, fld::ad_classgroup, 469476, G->ad_CG_TEMPENT);
+	QSETF(G->ad_newmis, fld::ad_classgroup, 469485, G->ad_CG_TEMPENT);
 	// ad_newmis.owner = ad_source;
-	QSETI(G->ad_newmis, fld::owner, 469478, ad_source);
+	QSETI(G->ad_newmis, fld::owner, 469487, ad_source);
 	// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
-	QSETF(G->ad_newmis, fld::movetype, 469480, G->MOVETYPE_BOUNCE_);
+	QSETF(G->ad_newmis, fld::movetype, 469489, G->MOVETYPE_BOUNCE_);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	QSETF(G->ad_newmis, fld::solid, 469482, 0.0f);
+	QSETF(G->ad_newmis, fld::solid, 469491, 0.0f);
 	// ad_ProjectileType(ad_targ, ad_newmis);
 	qc::ad_ProjectileType(ad_targ, G->ad_newmis);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -782,22 +782,22 @@ void ad_SpawnMeatSpray (int ad_source, int ad_targ, float ad_side)
 	// ad_newmis.velocity = ((ad_crandom()*16) * v_forward) + (ad_side * v_right);
 	t0 = qc::ad_crandom() * 16.0f;
 	v0 = (t0 * G->v_forward) + (ad_side * G->v_right);
-	QSETV3(G->ad_newmis, fld::velocity, 469499, v0);
+	QSETV3(G->ad_newmis, fld::velocity, 469508, v0);
 	// ad_newmis.velocity_z = ad_newmis.velocity_z + 150 + 50*random();
 	t0 = E(G->ad_newmis)->velocity.z + 150.0f;
 	t1 = 50.0f * qbi::random();
 	t0 = t0 + t1;
-	QSETF(G->ad_newmis, fld::velocity_z, 469506, t0);
+	QSETF(G->ad_newmis, fld::velocity_z, 469515, t0);
 	// ad_newmis.avelocity = ad_vecrand(100,200,ad_FALSE);
 	QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
-	QSETV3(G->ad_newmis, fld::avelocity, 469512, QV(OFS_RETURN));
+	QSETV3(G->ad_newmis, fld::avelocity, 469521, QV(OFS_RETURN));
 	// ad_newmis.nextthink = time + 1 + random()*3;
 	t0 = G->time + 1.0f;
 	t1 = qbi::random() * 3.0f;
 	t0 = t0 + t1;
-	QSETF(G->ad_newmis, fld::nextthink, 469518, t0);
+	QSETF(G->ad_newmis, fld::nextthink, 469527, t0);
 	// ad_newmis.think = ad_SUB_Remove;
-	QSETI(G->ad_newmis, fld::think, 469520, G->ad_SUB_Remove);
+	QSETI(G->ad_newmis, fld::think, 469529, G->ad_SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }

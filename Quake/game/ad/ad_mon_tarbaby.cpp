@@ -75,7 +75,7 @@ namespace qc
 void ad_tbaby_standframe ()
 {
 	QCPP_ENTERF(12712, 3);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
 	if (E(G->self)->deadflag > G->cVR_OffHand)
@@ -93,31 +93,31 @@ void ad_tbaby_standframe ()
 	{
 		// self.nextthink = 0.1 + random()*0.3;
 		t0 = qbi::random() * 0.300000012f;
-		QSETF(G->self, fld::nextthink, 547531, 0.100000001f + t0);
+		QSETF(G->self, fld::nextthink, 547540, 0.100000001f + t0);
 		// else self.nextthink = time + 0.1;
 	}
 	else
 	{
-		QSETF(G->self, fld::nextthink, 547535, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 547544, G->time + 0.100000001f);
 		// self.think = ad_tbaby_standframe;
 	}
-	QSETI(G->self, fld::think, 547537, G->ad_tbaby_standframe);
+	QSETI(G->self, fld::think, 547546, G->ad_tbaby_standframe);
 	// if (self.ad_walkframe < 5) self.frame = $walk1 + self.ad_walkframe;
 	if (E(G->self)->ad_walkframe < 5.0f)
 	{
-		QSETF(G->self, fld::frame, 547543, E(G->self)->ad_walkframe);
+		QSETF(G->self, fld::frame, 547552, E(G->self)->ad_walkframe);
 		// else self.frame = $walk1 + (7-self.ad_walkframe);
 	}
 	else
 	{
-		QSETF(G->self, fld::frame, 547548, 7.0f - E(G->self)->ad_walkframe);
+		QSETF(G->self, fld::frame, 547557, 7.0f - E(G->self)->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
 	}
-	QSETF(G->self, fld::ad_walkframe, 547552, E(G->self)->ad_walkframe + 1.0f);
+	QSETF(G->self, fld::ad_walkframe, 547561, E(G->self)->ad_walkframe + 1.0f);
 	// if (self.ad_walkframe >= 8) self.ad_walkframe = 0;
 	if (E(G->self)->ad_walkframe >= 8.0f)
 	{
-		QSETF(G->self, fld::ad_walkframe, 547557, 0.0f);
+		QSETF(G->self, fld::ad_walkframe, 547566, 0.0f);
 	}
 	// ad_ai_stand();
 	qc::ad_ai_stand();
@@ -130,7 +130,7 @@ void ad_tbaby_stand1 ()
 {
 	QCPP_ENTERF(12713, 3);
 	// void() ad_tbaby_stand1 = { self.ad_walkframe = 0; ad_tbaby_standframe(); }
-	QSETF(G->self, fld::ad_walkframe, 547561, 0.0f);
+	QSETF(G->self, fld::ad_walkframe, 547570, 0.0f);
 	qc::ad_tbaby_standframe();
 	QCPP_LEAVE(); return;
 }
@@ -141,7 +141,7 @@ void ad_tbaby_hang1 ()
 	QCPP_ENTERF(12714, 2);
 	// void() ad_tbaby_hang1 =[$walk1, ad_tbaby_hang1] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_tbaby_hang1);
-	QCPP_CALL(547566, 0, qct::ad_ai_stand);
+	QCPP_CALL(547575, 0, qct::ad_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -156,18 +156,18 @@ void ad_tbaby_walkframe ()
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 547574, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 547583, G->time + 0.100000001f);
 	// self.think = ad_tbaby_walkframe;
-	QSETI(G->self, fld::think, 547576, G->ad_tbaby_walkframe);
+	QSETI(G->self, fld::think, 547585, G->ad_tbaby_walkframe);
 	// if (self.ad_walkframe == 0) ad_monster_idle_sound();
 	if (E(G->self)->ad_walkframe == 0.0f)
 	{
 		qc::ad_monster_idle_sound();
 	}
 	// self.frame = $walk1 + self.ad_walkframe;
-	QSETF(G->self, fld::frame, 547583, E(G->self)->ad_walkframe);
+	QSETF(G->self, fld::frame, 547592, E(G->self)->ad_walkframe);
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	QSETF(G->self, fld::ad_walkframe, 547587, E(G->self)->ad_walkframe + 1.0f);
+	QSETF(G->self, fld::ad_walkframe, 547596, E(G->self)->ad_walkframe + 1.0f);
 	// if (self.ad_walkframe < 11) ad_ai_turn();
 	if (E(G->self)->ad_walkframe < 11.0f)
 	{
@@ -181,7 +181,7 @@ void ad_tbaby_walkframe ()
 	}
 	if (E(G->self)->ad_walkframe >= 25.0f)
 	{
-		QSETF(G->self, fld::ad_walkframe, 547599, 0.0f);
+		QSETF(G->self, fld::ad_walkframe, 547608, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -192,7 +192,7 @@ void ad_tbaby_walk1 ()
 {
 	QCPP_ENTERF(12716, 3);
 	// void() ad_tbaby_walk1 = { self.ad_walkframe = 0; ad_tbaby_walkframe(); }
-	QSETF(G->self, fld::ad_walkframe, 547602, 0.0f);
+	QSETF(G->self, fld::ad_walkframe, 547611, 0.0f);
 	qc::ad_tbaby_walkframe();
 	QCPP_LEAVE(); return;
 }
@@ -208,13 +208,13 @@ void ad_tbaby_runframe ()
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 547612, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 547621, G->time + 0.100000001f);
 	// self.think = ad_tbaby_runframe;
-	QSETI(G->self, fld::think, 547614, G->ad_tbaby_runframe);
+	QSETI(G->self, fld::think, 547623, G->ad_tbaby_runframe);
 	// self.frame = $run1 + self.ad_walkframe;
-	QSETF(G->self, fld::frame, 547618, 25.0f + E(G->self)->ad_walkframe);
+	QSETF(G->self, fld::frame, 547627, 25.0f + E(G->self)->ad_walkframe);
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	QSETF(G->self, fld::ad_walkframe, 547622, E(G->self)->ad_walkframe + 1.0f);
+	QSETF(G->self, fld::ad_walkframe, 547631, E(G->self)->ad_walkframe + 1.0f);
 	// if (self.ad_walkframe < 11) ad_ai_face();
 	if (E(G->self)->ad_walkframe < 11.0f)
 	{
@@ -228,7 +228,7 @@ void ad_tbaby_runframe ()
 	}
 	if (E(G->self)->ad_walkframe >= 25.0f)
 	{
-		QSETF(G->self, fld::ad_walkframe, 547634, 0.0f);
+		QSETF(G->self, fld::ad_walkframe, 547643, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -239,7 +239,7 @@ void ad_tbaby_run1 ()
 {
 	QCPP_ENTERF(12718, 3);
 	// void() ad_tbaby_run1 = { self.ad_walkframe = 0; ad_tbaby_runframe(); }
-	QSETF(G->self, fld::ad_walkframe, 547637, 0.0f);
+	QSETF(G->self, fld::ad_walkframe, 547646, 0.0f);
 	qc::ad_tbaby_runframe();
 	QCPP_LEAVE(); return;
 }
@@ -294,13 +294,13 @@ void ad_Tar_JumpTouch ()
 				qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg, G->TRUE_);
 				// sound (self, ad_CHAN_WEAPON, "blob/hit1.wav", 1, ad_ATTN_NORM);
 			}
-			qc::sound(G->self, G->TRUE_, QSTR(62038, "blob/hit1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, QSTR(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
 		}
 		// else sound (self, ad_CHAN_WEAPON, "blob/land1.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, QSTR(62039, "blob/land1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTR(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
 		// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 	}
 	if (E(G->self)->health < 1.0f)
@@ -315,19 +315,19 @@ void ad_Tar_JumpTouch ()
 		if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// self.touch = ad_SUB_Null;
-			QSETI(G->self, fld::touch, 547714, G->ad_SUB_Null);
+			QSETI(G->self, fld::touch, 547723, G->ad_SUB_Null);
 			// self.think = self.ad_th_run;
-			QSETI(G->self, fld::think, 547717, E(G->self)->ad_th_run);
+			QSETI(G->self, fld::think, 547726, E(G->self)->ad_th_run);
 			// self.movetype = ad_MOVETYPE_STEP;
-			QSETF(G->self, fld::movetype, 547719, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			QSETF(G->self, fld::movetype, 547728, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// self.nextthink = time + 0.1;
-			QSETF(G->self, fld::nextthink, 547722, G->time + 0.100000001f);
+			QSETF(G->self, fld::nextthink, 547731, G->time + 0.100000001f);
 		}
 		// return; // not on ground yet
 		QCPP_LEAVE(); return;
 	}
 	// self.touch = ad_SUB_Null;
-	QSETI(G->self, fld::touch, 547725, G->ad_SUB_Null);
+	QSETI(G->self, fld::touch, 547734, G->ad_SUB_Null);
 	// if (self.spawnflags & ad_MON_TARBYLESSJUMP) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -335,21 +335,21 @@ void ad_Tar_JumpTouch ()
 		F(OFS_RETURN) = qbi::random();
 		if (F(OFS_RETURN) > (G->ad_skill / 5.0f))
 		{
-			QSETI(G->self, fld::think, 547736, E(G->self)->ad_th_run);
+			QSETI(G->self, fld::think, 547745, E(G->self)->ad_th_run);
 			// else self.think = self.ad_th_jump;
 		}
 		else
 		{
-			QSETI(G->self, fld::think, 547740, E(G->self)->ad_th_jump);
+			QSETI(G->self, fld::think, 547749, E(G->self)->ad_th_jump);
 			// else self.think = self.ad_th_jump;
 		}
 	}
 	else
 	{
-		QSETI(G->self, fld::think, 547744, E(G->self)->ad_th_jump);
+		QSETI(G->self, fld::think, 547753, E(G->self)->ad_th_jump);
 		// self.nextthink = time + 0.1;
 	}
-	QSETF(G->self, fld::nextthink, 547747, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 547756, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -388,7 +388,7 @@ void ad_tbaby_fly4 ()
 	// void() ad_tbaby_fly4 =[$fly4, ad_tbaby_fly1] {
 	QCPP_STATE(59.0f, G->ad_tbaby_fly1);
 	// self.cnt = self.cnt + 1;
-	QSETF(G->self, fld::cnt, 547759, E(G->self)->cnt + 1.0f);
+	QSETF(G->self, fld::cnt, 547768, E(G->self)->cnt + 1.0f);
 	// if (self.cnt == 4) self.ad_th_jumpexit();
 	if (E(G->self)->cnt == 4.0f)
 	{
@@ -404,7 +404,7 @@ void ad_tbaby_jump1 ()
 	QCPP_ENTERF(12724, 2);
 	// void() ad_tbaby_jump1 =[$jump1, ad_tbaby_jump2] {ad_ai_face();};
 	QCPP_STATE(50.0f, G->ad_tbaby_jump2);
-	QCPP_CALL(547768, 0, qct::ad_ai_face);
+	QCPP_CALL(547777, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -414,7 +414,7 @@ void ad_tbaby_jump2 ()
 	QCPP_ENTERF(12725, 2);
 	// void() ad_tbaby_jump2 =[$jump2, ad_tbaby_jump3] {ad_ai_face();};
 	QCPP_STATE(51.0f, G->ad_tbaby_jump3);
-	QCPP_CALL(547771, 0, qct::ad_ai_face);
+	QCPP_CALL(547780, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -424,7 +424,7 @@ void ad_tbaby_jump3 ()
 	QCPP_ENTERF(12726, 2);
 	// void() ad_tbaby_jump3 =[$jump3, ad_tbaby_jump4] {ad_ai_face();};
 	QCPP_STATE(52.0f, G->ad_tbaby_jump4);
-	QCPP_CALL(547774, 0, qct::ad_ai_face);
+	QCPP_CALL(547783, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -434,7 +434,7 @@ void ad_tbaby_jump4 ()
 	QCPP_ENTERF(12727, 2);
 	// void() ad_tbaby_jump4 =[$jump4, ad_tbaby_jump5] {ad_ai_face();};
 	QCPP_STATE(53.0f, G->ad_tbaby_jump5);
-	QCPP_CALL(547777, 0, qct::ad_ai_face);
+	QCPP_CALL(547786, 0, qct::ad_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -446,25 +446,25 @@ void ad_tbaby_jump5 ()
 	// void() ad_tbaby_jump5 =[$jump5, ad_tbaby_jump6]
 	QCPP_STATE(54.0f, G->ad_tbaby_jump6);
 	// self.movetype = ad_MOVETYPE_BOUNCE;
-	QSETF(G->self, fld::movetype, 547780, G->MOVETYPE_BOUNCE_);
+	QSETF(G->self, fld::movetype, 547789, G->MOVETYPE_BOUNCE_);
 	// self.touch = ad_Tar_JumpTouch;
-	QSETI(G->self, fld::touch, 547782, G->ad_Tar_JumpTouch);
+	QSETI(G->self, fld::touch, 547791, G->ad_Tar_JumpTouch);
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
 	// self.origin_z = self.origin_z + 1;
-	QSETF(G->self, fld::origin_z, 547788, E(G->self)->origin.z + 1.0f);
+	QSETF(G->self, fld::origin_z, 547797, E(G->self)->origin.z + 1.0f);
 	// self.velocity = v_forward * 600 + '0 0 200';
-	QSETV3(G->self, fld::velocity, 547792, (G->v_forward * 600.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
+	QSETV3(G->self, fld::velocity, 547801, (G->v_forward * 600.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
 	// self.velocity_z = self.velocity_z + random()*150;
 	t0 = QI(E(G->self)->velocity.z);
 	t1 = QI(qbi::random() * 150.0f);
 	t0 = QI(QF(t0) + QF(t1));
-	QSETF(G->self, fld::velocity_z, 547798, QF(t0));
+	QSETF(G->self, fld::velocity_z, 547807, QF(t0));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	t0 = QI(E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_));
-	QSETF(G->self, fld::flags, 547804, QF(t0));
+	QSETF(G->self, fld::flags, 547813, QF(t0));
 	// self.cnt = 0;
-	QSETF(G->self, fld::cnt, 547806, 0.0f);
+	QSETF(G->self, fld::cnt, 547815, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -521,7 +521,7 @@ void ad_tbaby_explode ()
 	QCPP_ENTERF(12732, 8);
 	glm::vec3 v0, v1;
 	// self.deadflag = ad_DEAD_FINISHED;
-	QSETF(G->self, fld::deadflag, 547836, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(G->self, fld::deadflag, 547845, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
 	qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	// sound (self, ad_CHAN_BODY, self.ad_death_sound, 1, ad_ATTN_NORM);
@@ -529,7 +529,7 @@ void ad_tbaby_explode ()
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
-	QSETV3(G->self, fld::origin, 547855, v0 - v1);
+	QSETV3(G->self, fld::origin, 547864, v0 - v1);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TAREXPLOSION); // Hard coded explosion
@@ -561,15 +561,15 @@ void ad_tbaby_die1 ()
 {
 	QCPP_ENTERF(12733, 12);
 	// self.deadflag = ad_DEAD_EXPLODE;
-	QSETF(G->self, fld::deadflag, 547886, G->AID_LAVA_NAILS_);
+	QSETF(G->self, fld::deadflag, 547895, G->AID_LAVA_NAILS_);
 	// self.takedamage = ad_DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 547888, 0.0f);
+	QSETF(G->self, fld::takedamage, 547897, 0.0f);
 	// self.frame = $exp;
-	QSETF(G->self, fld::frame, 547890, 60.0f);
+	QSETF(G->self, fld::frame, 547899, 60.0f);
 	// self.think = ad_tbaby_explode;
-	QSETI(G->self, fld::think, 547892, G->ad_tbaby_explode);
+	QSETI(G->self, fld::think, 547901, G->ad_tbaby_explode);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 547895, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 547904, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -603,9 +603,9 @@ void ad_tbaby_die ()
 {
 	QCPP_ENTERF(12735, 1);
 	// ad_monster_death_precheck();
-	QCPP_CALL(547910, 0, qct::ad_monster_death_precheck);
+	QCPP_CALL(547919, 0, qct::ad_monster_death_precheck);
 	// ad_tbaby_finaldeath();
-	QCPP_CALL(547911, 0, qct::ad_tbaby_finaldeath);
+	QCPP_CALL(547920, 0, qct::ad_tbaby_finaldeath);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -629,100 +629,100 @@ void ad_monster_tarbaby ()
 		QCPP_LEAVE(); return;
 	}
 	// self.mdl = "progs/mon_tarbaby.mdl";
-	QSETI(G->self, fld::mdl, 547921, QSTR(68844, "progs/mon_tarbaby.mdl"));
+	QSETI(G->self, fld::mdl, 547930, QSTR(68851, "progs/mon_tarbaby.mdl"));
 	// self.ad_headmdl = ad_string_null;
-	QSETI(G->self, fld::ad_headmdl, 547923, G->ad_string_null);
+	QSETI(G->self, fld::ad_headmdl, 547932, G->ad_string_null);
 	// precache_model (self.mdl);
 	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
 	// self.ad_idle_sound = "blob/sight1.wav";
-	QSETI(G->self, fld::ad_idle_sound, 547927, QSTR(53634, "blob/sight1.wav"));
+	QSETI(G->self, fld::ad_idle_sound, 547936, QSTR(53641, "blob/sight1.wav"));
 	// precache_sound (self.ad_idle_sound);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_idle_sound));
 	// self.ad_sight_sound = self.ad_idle_sound;
-	QSETI(G->self, fld::ad_sight_sound, 547932, E(G->self)->ad_idle_sound);
+	QSETI(G->self, fld::ad_sight_sound, 547941, E(G->self)->ad_idle_sound);
 	// self.ad_pain_sound = self.ad_idle_sound;
-	QSETI(G->self, fld::ad_pain_sound, 547935, E(G->self)->ad_idle_sound);
+	QSETI(G->self, fld::ad_pain_sound, 547944, E(G->self)->ad_idle_sound);
 	// self.ad_death_sound = "blob/death1.wav";
-	QSETI(G->self, fld::ad_death_sound, 547937, QSTR(62043, "blob/death1.wav"));
+	QSETI(G->self, fld::ad_death_sound, 547946, QSTR(62050, "blob/death1.wav"));
 	// precache_sound (self.ad_death_sound);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_death_sound));
 	// precache_sound ("blob/hit1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62038, "blob/hit1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62045, "blob/hit1.wav"));
 	// precache_sound ("blob/land1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62039, "blob/land1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62046, "blob/land1.wav"));
 	// if (self.healamount > 0) ad_CacheHealthpacks();
 	if (E(G->self)->healamount > 0.0f)
 	{
 		qc::ad_CacheHealthpacks();
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	QSETF(G->self, fld::solid, 547949, 0.0f);
+	QSETF(G->self, fld::solid, 547958, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	QSETF(G->self, fld::movetype, 547951, 0.0f);
+	QSETF(G->self, fld::movetype, 547960, 0.0f);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (E(G->self)->ad_bboxtype < 1.0f)
 	{
-		QSETF(G->self, fld::ad_bboxtype, 547956, G->AID_LAVA_NAILS_);
+		QSETF(G->self, fld::ad_bboxtype, 547965, G->AID_LAVA_NAILS_);
 	}
 	// if (self.health < 1) self.health = ad_HP_MONTARBABY;
 	if (E(G->self)->health < 1.0f)
 	{
-		QSETF(G->self, fld::health, 547961, G->VR_TD_FROM_);
+		QSETF(G->self, fld::health, 547970, G->VR_TD_FROM_);
 	}
 	// self.ad_gibhealth = ad_MON_NEVERGIB;  // Cannot be gibbed by weapons
-	QSETF(G->self, fld::ad_gibhealth, 547963, G->ad_MON_NEVERGIB);
+	QSETF(G->self, fld::ad_gibhealth, 547972, G->ad_MON_NEVERGIB);
 	// self.ad_gibbed = ad_FALSE;
-	QSETF(G->self, fld::ad_gibbed, 547965, 0.0f);
+	QSETF(G->self, fld::ad_gibbed, 547974, 0.0f);
 	// self.ad_pain_flinch = 20;
-	QSETF(G->self, fld::ad_pain_flinch, 547967, 20.0f);
+	QSETF(G->self, fld::ad_pain_flinch, 547976, 20.0f);
 	// self.ad_deathstring = " was slimed by a Spawn\n";
-	QSETI(G->self, fld::ad_deathstring, 547969, QSTR(56658, " was slimed by a Spawn\n"));
+	QSETI(G->self, fld::ad_deathstring, 547978, QSTR(56665, " was slimed by a Spawn\n"));
 	// if (self.ad_death_dmg < 1) self.ad_death_dmg = ad_DAMAGE_TARBABY;
 	if (E(G->self)->ad_death_dmg < 1.0f)
 	{
-		QSETF(G->self, fld::ad_death_dmg, 547974, G->TOOCLOSE_CHARMER_DISTANCE_);
+		QSETF(G->self, fld::ad_death_dmg, 547983, G->TOOCLOSE_CHARMER_DISTANCE_);
 	}
 	// if (self.ad_poisonous < 1) self.ad_poisonous = ad_FALSE;
 	if (E(G->self)->ad_poisonous < 1.0f)
 	{
-		QSETF(G->self, fld::ad_poisonous, 547979, 0.0f);
+		QSETF(G->self, fld::ad_poisonous, 547988, 0.0f);
 		// else { self.ad_poisonous = ad_TRUE; self.ad_exactskin = 2; }
 	}
 	else
 	{
-		QSETF(G->self, fld::ad_poisonous, 547982, G->TRUE_);
-		QSETF(G->self, fld::ad_exactskin, 547984, 2.0f);
+		QSETF(G->self, fld::ad_poisonous, 547991, G->TRUE_);
+		QSETF(G->self, fld::ad_exactskin, 547993, 2.0f);
 		// self.ad_resist_shells = self.ad_resist_nails = 0;
 	}
-	QSETF(G->self, fld::ad_resist_nails, 547986, 0.0f);
-	QSETF(G->self, fld::ad_resist_shells, 547988, 0.0f);
+	QSETF(G->self, fld::ad_resist_nails, 547995, 0.0f);
+	QSETF(G->self, fld::ad_resist_shells, 547997, 0.0f);
 	// self.ad_resist_rockets = self.ad_resist_cells = 0;
-	QSETF(G->self, fld::ad_resist_cells, 547990, 0.0f);
-	QSETF(G->self, fld::ad_resist_rockets, 547992, 0.0f);
+	QSETF(G->self, fld::ad_resist_cells, 547999, 0.0f);
+	QSETF(G->self, fld::ad_resist_rockets, 548001, 0.0f);
 	// self.ad_th_checkattack = ad_SpawnCheckAttack;
-	QSETI(G->self, fld::ad_th_checkattack, 547994, G->ad_SpawnCheckAttack);
+	QSETI(G->self, fld::ad_th_checkattack, 548003, G->ad_SpawnCheckAttack);
 	// self.ad_th_stand = ad_tbaby_stand1;
-	QSETI(G->self, fld::ad_th_stand, 547996, G->ad_tbaby_stand1);
+	QSETI(G->self, fld::ad_th_stand, 548005, G->ad_tbaby_stand1);
 	// self.ad_th_walk = ad_tbaby_walk1;
-	QSETI(G->self, fld::ad_th_walk, 547998, G->ad_tbaby_walk1);
+	QSETI(G->self, fld::ad_th_walk, 548007, G->ad_tbaby_walk1);
 	// self.ad_th_run = ad_tbaby_run1;
-	QSETI(G->self, fld::ad_th_run, 548000, G->ad_tbaby_run1);
+	QSETI(G->self, fld::ad_th_run, 548009, G->ad_tbaby_run1);
 	// self.ad_th_jump = ad_tbaby_jump1;
-	QSETI(G->self, fld::ad_th_jump, 548002, G->ad_tbaby_jump1);
+	QSETI(G->self, fld::ad_th_jump, 548011, G->ad_tbaby_jump1);
 	// self.ad_th_jumpexit = ad_tbaby_jump5;
-	QSETI(G->self, fld::ad_th_jumpexit, 548004, G->ad_tbaby_jump5);
+	QSETI(G->self, fld::ad_th_jumpexit, 548013, G->ad_tbaby_jump5);
 	// self.ad_th_melee = ad_tbaby_jump1;
-	QSETI(G->self, fld::ad_th_melee, 548006, G->ad_tbaby_jump1);
+	QSETI(G->self, fld::ad_th_melee, 548015, G->ad_tbaby_jump1);
 	// self.ad_th_pain = ad_tbaby_pain;
-	QSETI(G->self, fld::ad_th_pain, 548008, G->ad_tbaby_pain);
+	QSETI(G->self, fld::ad_th_pain, 548017, G->ad_tbaby_pain);
 	// self.ad_th_die = ad_tbaby_die;
-	QSETI(G->self, fld::ad_th_die, 548010, G->ad_tbaby_die);
+	QSETI(G->self, fld::ad_th_die, 548019, G->ad_tbaby_die);
 	// self.ad_classtype = ad_CT_MONSPAWN;
-	QSETF(G->self, fld::ad_classtype, 548012, G->CHARMED_RADIUS_);
+	QSETF(G->self, fld::ad_classtype, 548021, G->CHARMED_RADIUS_);
 	// self.ad_classgroup = ad_CG_SPAWN;
-	QSETF(G->self, fld::ad_classgroup, 548014, G->ad_CG_SPAWN);
+	QSETF(G->self, fld::ad_classgroup, 548023, G->ad_CG_SPAWN);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	QSETF(G->self, fld::ad_classmove, 548016, G->TRUE_);
+	QSETF(G->self, fld::ad_classmove, 548025, G->TRUE_);
 	// if (self.ad_randomized > 0) {
 	if (E(G->self)->ad_randomized > 0.0f)
 	{
@@ -730,9 +730,9 @@ void ad_monster_tarbaby ()
 		t0 = G->time + 0.100000001f;
 		t1 = QI(qbi::random() * 0.200000003f);
 		t0 = t0 + QF(t1);
-		QSETF(G->self, fld::nextthink, 548025, t0);
+		QSETF(G->self, fld::nextthink, 548034, t0);
 		// self.think = ad_monster_start;
-		QSETI(G->self, fld::think, 548027, G->ad_monster_start);
+		QSETI(G->self, fld::think, 548036, G->ad_monster_start);
 		// };
 		QCPP_LEAVE(); return;
 	}

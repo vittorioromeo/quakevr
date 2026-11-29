@@ -67,7 +67,7 @@ float VR_LMTest_Installed (int m)
 	float n, i;
 	bool t0;
 	// if(m == "")
-	if (QCPP_SEQ(m, QSTR(53418, "")))
+	if (QCPP_SEQ(m, QSTR(53425, "")))
 	{
 		// return FALSE;
 		return QRET(0.0f);
@@ -224,17 +224,17 @@ int VR_LMTest_ItemName ()
 	QCPP_ENTERF(19725, 3);
 	int s;
 	// string s = sprintf("%g", vr_lm_wid);
-	s = QBUILTINI(qb::sprintf, QSTR(54984, "%g"), G->vr_lm_wid);
+	s = QBUILTINI(qb::sprintf, QSTR(54991, "%g"), G->vr_lm_wid);
 	// if(vr_lm_flags) s = sprintf("%s/kind %g", s, VR_ADMelee_Kind(vr_lm_flags));
 	if (G->vr_lm_flags != 0.0f)
 	{
 		F(OFS_RETURN) = qc::VR_ADMelee_Kind(G->vr_lm_flags);
-		s = QBUILTINI(qb::sprintf, QSTR(70869, "%s/kind %g"), s, F(OFS_RETURN));
+		s = QBUILTINI(qb::sprintf, QSTR(70876, "%s/kind %g"), s, F(OFS_RETURN));
 	}
 	// if(vr_lm_up) s = sprintf("%s/upgrade %g", s, vr_lm_up);
 	if (G->vr_lm_up != 0.0f)
 	{
-		s = QBUILTINI(qb::sprintf, QSTR(70870, "%s/upgrade %g"), s, G->vr_lm_up);
+		s = QBUILTINI(qb::sprintf, QSTR(70877, "%s/upgrade %g"), s, G->vr_lm_up);
 	}
 	// return s;
 	return QRET(s);
@@ -292,72 +292,72 @@ void VR_LMTest_Put (int p, float s)
 		qc::VRGiveEntWeapon(p, hand, G->vr_lm_wid, G->vr_lm_flags, clip);
 		// VRGetEntWeaponInst(p, hand).wi_adup = vr_lm_up;
 		I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, hand);
-		QSETF(I(OFS_RETURN), fld::wi_adup, 638408, G->vr_lm_up);
+		QSETF(I(OFS_RETURN), fld::wi_adup, 638422, G->vr_lm_up);
 		// VR_Scene_HoldGiven(p, hand); // (held, its grip unpressed: the mock's hands grip nothing)
 		qc::VR_Scene_HoldGiven(p, hand);
 		// if(hand == cVR_MainHand) p.weaponmodel = m; else p.weaponmodel2 = m;
 		if (hand == G->TRUE_)
 		{
-			QSETI(p, fld::weaponmodel, 638415, m);
+			QSETI(p, fld::weaponmodel, 638429, m);
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// if(hand == cVR_MainHand) p.weaponmodel = m; else p.weaponmodel2 = m;
-		QSETI(p, fld::weaponmodel2, 638418, m);
+		QSETI(p, fld::weaponmodel2, 638432, m);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// entity inst = WeaponInst_New(clip);
 	inst = qc::WeaponInst_New(clip);
 	// inst.wi_adup = vr_lm_up;
-	QSETF(inst, fld::wi_adup, 638424, G->vr_lm_up);
+	QSETF(inst, fld::wi_adup, 638438, G->vr_lm_up);
 	// if(s == 2) { p.holsterweapon0 = vr_lm_wid; p.holsterweaponflags0 = vr_lm_flags; p.holsterweaponinst0 = inst; p.holsterweaponmodel0 = m; }
 	if (s == 2.0f)
 	{
-		QSETF(p, fld::holsterweapon0, 638428, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags0, 638430, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst0, 638432, inst);
-		QSETI(p, fld::holsterweaponmodel0, 638434, m);
+		QSETF(p, fld::holsterweapon0, 638442, G->vr_lm_wid);
+		QSETF(p, fld::holsterweaponflags0, 638444, G->vr_lm_flags);
+		QSETI(p, fld::holsterweaponinst0, 638446, inst);
+		QSETI(p, fld::holsterweaponmodel0, 638448, m);
 	}
 	// if(s == 3) { p.holsterweapon1 = vr_lm_wid; p.holsterweaponflags1 = vr_lm_flags; p.holsterweaponinst1 = inst; p.holsterweaponmodel1 = m; }
 	if (s == 3.0f)
 	{
-		QSETF(p, fld::holsterweapon1, 638438, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags1, 638440, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst1, 638442, inst);
-		QSETI(p, fld::holsterweaponmodel1, 638444, m);
+		QSETF(p, fld::holsterweapon1, 638452, G->vr_lm_wid);
+		QSETF(p, fld::holsterweaponflags1, 638454, G->vr_lm_flags);
+		QSETI(p, fld::holsterweaponinst1, 638456, inst);
+		QSETI(p, fld::holsterweaponmodel1, 638458, m);
 	}
 	// if(s == 4) { p.holsterweapon2 = vr_lm_wid; p.holsterweaponflags2 = vr_lm_flags; p.holsterweaponinst2 = inst; p.holsterweaponmodel2 = m; }
 	if (s == 4.0f)
 	{
-		QSETF(p, fld::holsterweapon2, 638448, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags2, 638450, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst2, 638452, inst);
-		QSETI(p, fld::holsterweaponmodel2, 638454, m);
+		QSETF(p, fld::holsterweapon2, 638462, G->vr_lm_wid);
+		QSETF(p, fld::holsterweaponflags2, 638464, G->vr_lm_flags);
+		QSETI(p, fld::holsterweaponinst2, 638466, inst);
+		QSETI(p, fld::holsterweaponmodel2, 638468, m);
 	}
 	// if(s == 5) { p.holsterweapon3 = vr_lm_wid; p.holsterweaponflags3 = vr_lm_flags; p.holsterweaponinst3 = inst; p.holsterweaponmodel3 = m; }
 	if (s == 5.0f)
 	{
-		QSETF(p, fld::holsterweapon3, 638458, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags3, 638460, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst3, 638462, inst);
-		QSETI(p, fld::holsterweaponmodel3, 638464, m);
+		QSETF(p, fld::holsterweapon3, 638472, G->vr_lm_wid);
+		QSETF(p, fld::holsterweaponflags3, 638474, G->vr_lm_flags);
+		QSETI(p, fld::holsterweaponinst3, 638476, inst);
+		QSETI(p, fld::holsterweaponmodel3, 638478, m);
 	}
 	// if(s == 6) { p.holsterweapon4 = vr_lm_wid; p.holsterweaponflags4 = vr_lm_flags; p.holsterweaponinst4 = inst; p.holsterweaponmodel4 = m; }
 	if (s == 6.0f)
 	{
-		QSETF(p, fld::holsterweapon4, 638468, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags4, 638470, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst4, 638472, inst);
-		QSETI(p, fld::holsterweaponmodel4, 638474, m);
+		QSETF(p, fld::holsterweapon4, 638482, G->vr_lm_wid);
+		QSETF(p, fld::holsterweaponflags4, 638484, G->vr_lm_flags);
+		QSETI(p, fld::holsterweaponinst4, 638486, inst);
+		QSETI(p, fld::holsterweaponmodel4, 638488, m);
 	}
 	// if(s == 7) { p.holsterweapon5 = vr_lm_wid; p.holsterweaponflags5 = vr_lm_flags; p.holsterweaponinst5 = inst; p.holsterweaponmodel5 = m; }
 	if (s == 7.0f)
 	{
-		QSETF(p, fld::holsterweapon5, 638478, G->vr_lm_wid);
-		QSETF(p, fld::holsterweaponflags5, 638480, G->vr_lm_flags);
-		QSETI(p, fld::holsterweaponinst5, 638482, inst);
-		QSETI(p, fld::holsterweaponmodel5, 638484, m);
+		QSETF(p, fld::holsterweapon5, 638492, G->vr_lm_wid);
+		QSETF(p, fld::holsterweaponflags5, 638494, G->vr_lm_flags);
+		QSETI(p, fld::holsterweaponinst5, 638496, inst);
+		QSETI(p, fld::holsterweaponmodel5, 638498, m);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -468,7 +468,7 @@ void VR_LMTest_CheckBatch (int p, float b)
 		{
 			// b, s, VR_LMTest_ItemName(), want, vr_lm_got_wid, vr_lm_got_model));
 			I(OFS_RETURN) = qc::VR_LMTest_ItemName();
-			QBUILTIN(qb::sprintf, QSTR(70871, "batch %g slot %g: weapon %s, model %s after the load (got we..."), b, s, F(OFS_RETURN), want, G->vr_lm_got_wid, G->vr_lm_got_model);
+			QBUILTIN(qb::sprintf, QSTR(70878, "batch %g slot %g: weapon %s, model %s after the load (got we..."), b, s, F(OFS_RETURN), want, G->vr_lm_got_wid, G->vr_lm_got_model);
 			qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 			// else
 			// vr_test_pass++;
@@ -491,11 +491,11 @@ void VR_LMTest_Start ()
 	float i;
 	int names;
 	// VR_Test_BeginFlags("loadmodels", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(70872, "loadmodels"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(70879, "loadmodels"), G->TRUE_);
 	// vr_lm_n = VR_LMTest_Count();
 	G->vr_lm_n = qc::VR_LMTest_Count();
 	// string names = "";
-	names = QSTR(53418, "");
+	names = QSTR(53425, "");
 	// for(float i = 0; i < vr_lm_n; i++)
 	i = 0.0f;
 	for (;;)
@@ -506,17 +506,17 @@ void VR_LMTest_Start ()
 		qc::VR_LMTest_Item(i);
 		// names = sprintf("%s %s", names, VR_LMTest_ItemName());
 		I(OFS_RETURN) = qc::VR_LMTest_ItemName();
-		names = QBUILTINI(qb::sprintf, QSTR(56293, "%s %s"), names, F(OFS_RETURN));
+		names = QBUILTINI(qb::sprintf, QSTR(56300, "%s %s"), names, F(OFS_RETURN));
 		// }
 		i = i + 1.0f;
 	}
 	// VR_Test_Print(sprintf("loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n", vr_lm_n, names));
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(70873, "loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n"), G->vr_lm_n, names)));
+	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(70880, "loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n"), G->vr_lm_n, names)));
 	// if(vr_lm_n < VR_LM_SLOTS)
 	if (G->vr_lm_n < 8.0f)
 	{
 		// VR_Test_Check(FALSE, "fewer weapons than slots");
-		qc::VR_Test_Check(G->cVR_OffHand, QSTR(70874, "fewer weapons than slots"));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTR(70881, "fewer weapons than slots"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -546,7 +546,7 @@ void VR_LMTest_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
 	if (p == G->world)
 	{
@@ -586,7 +586,7 @@ void VR_LMTest_Frame ()
 	// vr_lm_wait = TRUE;
 	G->vr_lm_wait = G->TRUE_;
 	// localcmd("save qvr_loadmodels\nload qvr_loadmodels\n");
-	QBUILTIN(qb::localcmd, QSTR(70875, "save qvr_loadmodels\nload qvr_loadmodels\n"));
+	QBUILTIN(qb::localcmd, QSTR(70882, "save qvr_loadmodels\nload qvr_loadmodels\n"));
 	// };
 	QCPP_LEAVE(); return;
 }

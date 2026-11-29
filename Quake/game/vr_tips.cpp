@@ -85,7 +85,7 @@ void VR_Tip_Retry ()
 	if (e != G->world)
 	{
 		// self.origin, self.tip_targetname, e.classname, self.tip_targetname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56479, "func_vr_tip at %v: its targetname \"%s\" names a %s, which it ..."), E(G->self)->origin, QF(E(G->self)->tip_targetname), QF(E(e)->classname), QF(E(G->self)->tip_targetname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56486, "func_vr_tip at %v: its targetname \"%s\" names a %s, which it ..."), E(G->self)->origin, QF(E(G->self)->tip_targetname), QF(E(e)->classname), QF(E(G->self)->tip_targetname)));
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -143,7 +143,7 @@ void VR_Tip_Use ()
 		QCPP_LEAVE(); return;
 	}
 	// self.tip_on = TRUE;
-	QSETF(G->self, fld::tip_on, 178624, G->TRUE_);
+	QSETF(G->self, fld::tip_on, 178633, G->TRUE_);
 	// vr_tip_setflags(self.tiphandle, VR_Tip_Flags(self));
 	F(OFS_RETURN) = qc::VR_Tip_Flags(G->self);
 	QBUILTIN(qb::vr_tip_setflags, E(G->self)->tiphandle, F(OFS_RETURN));
@@ -170,11 +170,11 @@ void VR_Tips_Grabbed (int xThing)
 		QCPP_LEAVE(); return;
 	}
 	// xThing.tip_grabbed = TRUE;
-	QSETF(xThing, fld::tip_grabbed, 178640, G->TRUE_);
+	QSETF(xThing, fld::tip_grabbed, 178649, G->TRUE_);
 	// entity oself = self;
 	oself = G->self;
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56480, "func_vr_tip"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56487, "func_vr_tip"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -194,7 +194,7 @@ void VR_Tips_Grabbed (int xThing)
 		if (t0 && t1)
 		{
 			// dprint(sprintf("tips: %s taken in a hand: tip \"%s\" on it\n", xThing.classname, e.tipname));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56481, "tips: %s taken in a hand: tip \"%s\" on it\n"), QF(E(xThing)->classname), QF(E(e)->tipname)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56488, "tips: %s taken in a hand: tip \"%s\" on it\n"), QF(E(xThing)->classname), QF(E(e)->tipname)));
 			// vr_tip_setentity(e.tiphandle, xThing); // (before its flags: on it as it shows)
 			QBUILTIN(qb::vr_tip_setentity, E(e)->tiphandle, xThing);
 			// self = e;
@@ -203,7 +203,7 @@ void VR_Tips_Grabbed (int xThing)
 			qc::VR_Tip_Use();
 		}
 		// }
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56480, "func_vr_tip"));
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56487, "func_vr_tip"));
 	}
 	// self = oself;
 	G->self = oself;
@@ -217,7 +217,7 @@ void VR_Tips_Reapply ()
 	QCPP_ENTERF(2299, 4);
 	int e, t;
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56480, "func_vr_tip"));
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56487, "func_vr_tip"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -238,7 +238,7 @@ void VR_Tips_Reapply ()
 				if (t == G->world)
 				{
 					// continue;
-					goto s178708;
+					goto s178717;
 				}
 				// vr_tip_setentity(e.tiphandle, t);
 				QBUILTIN(qb::vr_tip_setentity, E(e)->tiphandle, t);
@@ -248,8 +248,8 @@ void VR_Tips_Reapply ()
 			QBUILTIN(qb::vr_tip_setflags, E(e)->tiphandle, F(OFS_RETURN));
 			// }
 		}
-s178708:
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56480, "func_vr_tip"));
+s178717:
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56487, "func_vr_tip"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -275,29 +275,29 @@ A fired or grabbed tip takes over from the one showing.
 void func_vr_tip ()
 {
 	QCPP_ENTERF(2300, 3);
-	float t1 = F(80700); // (read before written on a path: the VM's slot)
+	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float flags, h;
 	int t, e, t0;
 	// if(self.message == NULLSTR)
 	if (QCPP_SEQ(E(G->self)->message, I(616)))
 	{
 		// dprint("func_vr_tip: no message\n");
-		QBUILTIN(qb::dprint, QSTR(56482, "func_vr_tip: no message\n"));
+		QBUILTIN(qb::dprint, QSTR(56489, "func_vr_tip: no message\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 178723, 0.0f);
+	QSETF(G->self, fld::movetype, 178732, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 178725, 0.0f);
+	QSETF(G->self, fld::solid, 178734, 0.0f);
 	// float flags = VR_Tip_Flags(self);
 	flags = qc::VR_Tip_Flags(G->self);
 	// float h = vr_tip_make();
 	h = QBUILTINF(qb::vr_tip_make);
 	// self.tiphandle = h;
-	QSETF(G->self, fld::tiphandle, 178732, h);
+	QSETF(G->self, fld::tiphandle, 178741, h);
 	// vr_tip_settext(h, self.message);
 	QBUILTIN(qb::vr_tip_settext, h, QF(E(G->self)->message));
 	// vr_tip_setpos(h, self.origin);
@@ -323,7 +323,7 @@ void func_vr_tip ()
 		if ((float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 		{
 			// self.use = VR_Tip_Use;
-			QSETI(G->self, fld::use, 178764, G->VR_Tip_Use);
+			QSETI(G->self, fld::use, 178773, G->VR_Tip_Use);
 		}
 		// if(self.distance != 0)
 		if (E(G->self)->distance != 0.0f)
@@ -363,18 +363,18 @@ void func_vr_tip ()
 		if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 		{
 			// self.nextthink = time + 0.1;
-			QSETF(G->self, fld::nextthink, 178804, G->time + 0.100000001f);
+			QSETF(G->self, fld::nextthink, 178813, G->time + 0.100000001f);
 			// self.think = VR_Tip_Retry;
-			QSETI(G->self, fld::think, 178806, G->VR_Tip_Retry);
+			QSETI(G->self, fld::think, 178815, G->VR_Tip_Retry);
 		}
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.tip_targetname = self.targetname;
-	t1 = QF(QCPP_ADDRESS(G->self, fld::tip_targetname, 178810));
+	t1 = QF(QCPP_ADDRESS(G->self, fld::tip_targetname, 178819));
 	QCPP_STOREP(QI(t1), E(G->self)->targetname);
 	// self.targetname = NULLSTR;
-	QSETI(G->self, fld::targetname, 178812, I(616));
+	QSETI(G->self, fld::targetname, 178821, I(616));
 	// if(self.distance != 0)
 	if (E(G->self)->distance != 0.0f)
 	{
@@ -418,9 +418,9 @@ void func_vr_tip ()
 	if (QF(t0) || t1)
 	{
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 178856, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 178865, G->time + 0.100000001f);
 		// self.think = VR_Tip_Retry;
-		QSETI(G->self, fld::think, 178858, G->VR_Tip_Retry);
+		QSETI(G->self, fld::think, 178867, G->VR_Tip_Retry);
 	}
 	// };
 	QCPP_LEAVE(); return;

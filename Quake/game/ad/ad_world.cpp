@@ -62,218 +62,218 @@ void ad_main ()
 {
 	QCPP_ENTERF(10314, 2);
 	// dprint ("\b[MAIN]\b function started ...\n");
-	I(OFS_PARM0) = QSTR(67663, "...... function started ...\n");
-	QCPP_BUILTIN(482792, 1, 22); // dprint
+	I(OFS_PARM0) = QSTR(67670, "...... function started ...\n");
+	QCPP_BUILTIN(482801, 1, 22); // dprint
 	// precache_file ("progs.dat");
-	I(OFS_PARM0) = QSTR(67664, "progs.dat");
-	QCPP_BUILTIN(482794, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67671, "progs.dat");
+	QCPP_BUILTIN(482803, 1, 46); // precache_file
 	// precache_file ("gfx.wad");
-	I(OFS_PARM0) = QSTR(67665, "gfx.wad");
-	QCPP_BUILTIN(482796, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67672, "gfx.wad");
+	QCPP_BUILTIN(482805, 1, 46); // precache_file
 	// precache_file ("quake.rc");
-	I(OFS_PARM0) = QSTR(67666, "quake.rc");
-	QCPP_BUILTIN(482798, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67673, "quake.rc");
+	QCPP_BUILTIN(482807, 1, 46); // precache_file
 	// precache_file ("default.cfg");
-	I(OFS_PARM0) = QSTR(67667, "default.cfg");
-	QCPP_BUILTIN(482800, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67674, "default.cfg");
+	QCPP_BUILTIN(482809, 1, 46); // precache_file
 	// precache_file ("end1.bin");
-	I(OFS_PARM0) = QSTR(67668, "end1.bin");
-	QCPP_BUILTIN(482802, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67675, "end1.bin");
+	QCPP_BUILTIN(482811, 1, 46); // precache_file
 	// precache_file2 ("end2.bin");
-	I(OFS_PARM0) = QSTR(67669, "end2.bin");
-	QCPP_BUILTIN(482804, 1, 53); // precache_file2
+	I(OFS_PARM0) = QSTR(67676, "end2.bin");
+	QCPP_BUILTIN(482813, 1, 53); // precache_file2
 	// precache_file ("gfx/palette.lmp");
-	I(OFS_PARM0) = QSTR(67670, "gfx/palette.lmp");
-	QCPP_BUILTIN(482806, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67677, "gfx/palette.lmp");
+	QCPP_BUILTIN(482815, 1, 46); // precache_file
 	// precache_file ("gfx/colormap.lmp");
-	I(OFS_PARM0) = QSTR(67671, "gfx/colormap.lmp");
-	QCPP_BUILTIN(482808, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67678, "gfx/colormap.lmp");
+	QCPP_BUILTIN(482817, 1, 46); // precache_file
 	// precache_file2 ("gfx/pop.lmp");
-	I(OFS_PARM0) = QSTR(67672, "gfx/pop.lmp");
-	QCPP_BUILTIN(482810, 1, 53); // precache_file2
+	I(OFS_PARM0) = QSTR(67679, "gfx/pop.lmp");
+	QCPP_BUILTIN(482819, 1, 53); // precache_file2
 	// precache_file ("gfx/complete.lmp");
-	I(OFS_PARM0) = QSTR(67673, "gfx/complete.lmp");
-	QCPP_BUILTIN(482812, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67680, "gfx/complete.lmp");
+	QCPP_BUILTIN(482821, 1, 46); // precache_file
 	// precache_file ("gfx/inter.lmp");
-	I(OFS_PARM0) = QSTR(67674, "gfx/inter.lmp");
-	QCPP_BUILTIN(482814, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67681, "gfx/inter.lmp");
+	QCPP_BUILTIN(482823, 1, 46); // precache_file
 	// precache_file ("gfx/ranking.lmp");
-	I(OFS_PARM0) = QSTR(67675, "gfx/ranking.lmp");
-	QCPP_BUILTIN(482816, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67682, "gfx/ranking.lmp");
+	QCPP_BUILTIN(482825, 1, 46); // precache_file
 	// precache_file ("gfx/vidmodes.lmp");
-	I(OFS_PARM0) = QSTR(67676, "gfx/vidmodes.lmp");
-	QCPP_BUILTIN(482818, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67683, "gfx/vidmodes.lmp");
+	QCPP_BUILTIN(482827, 1, 46); // precache_file
 	// precache_file ("gfx/finale.lmp");
-	I(OFS_PARM0) = QSTR(67677, "gfx/finale.lmp");
-	QCPP_BUILTIN(482820, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67684, "gfx/finale.lmp");
+	QCPP_BUILTIN(482829, 1, 46); // precache_file
 	// precache_file ("gfx/conback.lmp");
-	I(OFS_PARM0) = QSTR(67678, "gfx/conback.lmp");
-	QCPP_BUILTIN(482822, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67685, "gfx/conback.lmp");
+	QCPP_BUILTIN(482831, 1, 46); // precache_file
 	// precache_file ("gfx/qplaque.lmp");
-	I(OFS_PARM0) = QSTR(67679, "gfx/qplaque.lmp");
-	QCPP_BUILTIN(482824, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67686, "gfx/qplaque.lmp");
+	QCPP_BUILTIN(482833, 1, 46); // precache_file
 	// precache_file ("gfx/menudot1.lmp");
-	I(OFS_PARM0) = QSTR(67680, "gfx/menudot1.lmp");
-	QCPP_BUILTIN(482826, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67687, "gfx/menudot1.lmp");
+	QCPP_BUILTIN(482835, 1, 46); // precache_file
 	// precache_file ("gfx/menudot2.lmp");
-	I(OFS_PARM0) = QSTR(67681, "gfx/menudot2.lmp");
-	QCPP_BUILTIN(482828, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67688, "gfx/menudot2.lmp");
+	QCPP_BUILTIN(482837, 1, 46); // precache_file
 	// precache_file ("gfx/menudot3.lmp");
-	I(OFS_PARM0) = QSTR(67682, "gfx/menudot3.lmp");
-	QCPP_BUILTIN(482830, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67689, "gfx/menudot3.lmp");
+	QCPP_BUILTIN(482839, 1, 46); // precache_file
 	// precache_file ("gfx/menudot4.lmp");
-	I(OFS_PARM0) = QSTR(67683, "gfx/menudot4.lmp");
-	QCPP_BUILTIN(482832, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67690, "gfx/menudot4.lmp");
+	QCPP_BUILTIN(482841, 1, 46); // precache_file
 	// precache_file ("gfx/menudot5.lmp");
-	I(OFS_PARM0) = QSTR(67684, "gfx/menudot5.lmp");
-	QCPP_BUILTIN(482834, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67691, "gfx/menudot5.lmp");
+	QCPP_BUILTIN(482843, 1, 46); // precache_file
 	// precache_file ("gfx/menudot6.lmp");
-	I(OFS_PARM0) = QSTR(67685, "gfx/menudot6.lmp");
-	QCPP_BUILTIN(482836, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67692, "gfx/menudot6.lmp");
+	QCPP_BUILTIN(482845, 1, 46); // precache_file
 	// precache_file ("gfx/menuplyr.lmp");
-	I(OFS_PARM0) = QSTR(67686, "gfx/menuplyr.lmp");
-	QCPP_BUILTIN(482838, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67693, "gfx/menuplyr.lmp");
+	QCPP_BUILTIN(482847, 1, 46); // precache_file
 	// precache_file ("gfx/bigbox.lmp");
-	I(OFS_PARM0) = QSTR(67687, "gfx/bigbox.lmp");
-	QCPP_BUILTIN(482840, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67694, "gfx/bigbox.lmp");
+	QCPP_BUILTIN(482849, 1, 46); // precache_file
 	// precache_file ("gfx/dim_modm.lmp");
-	I(OFS_PARM0) = QSTR(67688, "gfx/dim_modm.lmp");
-	QCPP_BUILTIN(482842, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67695, "gfx/dim_modm.lmp");
+	QCPP_BUILTIN(482851, 1, 46); // precache_file
 	// precache_file ("gfx/dim_drct.lmp");
-	I(OFS_PARM0) = QSTR(67689, "gfx/dim_drct.lmp");
-	QCPP_BUILTIN(482844, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67696, "gfx/dim_drct.lmp");
+	QCPP_BUILTIN(482853, 1, 46); // precache_file
 	// precache_file ("gfx/dim_ipx.lmp");
-	I(OFS_PARM0) = QSTR(67690, "gfx/dim_ipx.lmp");
-	QCPP_BUILTIN(482846, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67697, "gfx/dim_ipx.lmp");
+	QCPP_BUILTIN(482855, 1, 46); // precache_file
 	// precache_file ("gfx/dim_tcp.lmp");
-	I(OFS_PARM0) = QSTR(67691, "gfx/dim_tcp.lmp");
-	QCPP_BUILTIN(482848, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67698, "gfx/dim_tcp.lmp");
+	QCPP_BUILTIN(482857, 1, 46); // precache_file
 	// precache_file ("gfx/dim_mult.lmp");
-	I(OFS_PARM0) = QSTR(67692, "gfx/dim_mult.lmp");
-	QCPP_BUILTIN(482850, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67699, "gfx/dim_mult.lmp");
+	QCPP_BUILTIN(482859, 1, 46); // precache_file
 	// precache_file ("gfx/mainmenu.lmp");
-	I(OFS_PARM0) = QSTR(67693, "gfx/mainmenu.lmp");
-	QCPP_BUILTIN(482852, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67700, "gfx/mainmenu.lmp");
+	QCPP_BUILTIN(482861, 1, 46); // precache_file
 	// precache_file ("gfx/box_tl.lmp");
-	I(OFS_PARM0) = QSTR(67694, "gfx/box_tl.lmp");
-	QCPP_BUILTIN(482854, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67701, "gfx/box_tl.lmp");
+	QCPP_BUILTIN(482863, 1, 46); // precache_file
 	// precache_file ("gfx/box_tm.lmp");
-	I(OFS_PARM0) = QSTR(67695, "gfx/box_tm.lmp");
-	QCPP_BUILTIN(482856, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67702, "gfx/box_tm.lmp");
+	QCPP_BUILTIN(482865, 1, 46); // precache_file
 	// precache_file ("gfx/box_tr.lmp");
-	I(OFS_PARM0) = QSTR(67696, "gfx/box_tr.lmp");
-	QCPP_BUILTIN(482858, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67703, "gfx/box_tr.lmp");
+	QCPP_BUILTIN(482867, 1, 46); // precache_file
 	// precache_file ("gfx/box_ml.lmp");
-	I(OFS_PARM0) = QSTR(67697, "gfx/box_ml.lmp");
-	QCPP_BUILTIN(482860, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67704, "gfx/box_ml.lmp");
+	QCPP_BUILTIN(482869, 1, 46); // precache_file
 	// precache_file ("gfx/box_mm.lmp");
-	I(OFS_PARM0) = QSTR(67698, "gfx/box_mm.lmp");
-	QCPP_BUILTIN(482862, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67705, "gfx/box_mm.lmp");
+	QCPP_BUILTIN(482871, 1, 46); // precache_file
 	// precache_file ("gfx/box_mm2.lmp");
-	I(OFS_PARM0) = QSTR(67699, "gfx/box_mm2.lmp");
-	QCPP_BUILTIN(482864, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67706, "gfx/box_mm2.lmp");
+	QCPP_BUILTIN(482873, 1, 46); // precache_file
 	// precache_file ("gfx/box_mr.lmp");
-	I(OFS_PARM0) = QSTR(67700, "gfx/box_mr.lmp");
-	QCPP_BUILTIN(482866, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67707, "gfx/box_mr.lmp");
+	QCPP_BUILTIN(482875, 1, 46); // precache_file
 	// precache_file ("gfx/box_bl.lmp");
-	I(OFS_PARM0) = QSTR(67701, "gfx/box_bl.lmp");
-	QCPP_BUILTIN(482868, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67708, "gfx/box_bl.lmp");
+	QCPP_BUILTIN(482877, 1, 46); // precache_file
 	// precache_file ("gfx/box_bm.lmp");
-	I(OFS_PARM0) = QSTR(67702, "gfx/box_bm.lmp");
-	QCPP_BUILTIN(482870, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67709, "gfx/box_bm.lmp");
+	QCPP_BUILTIN(482879, 1, 46); // precache_file
 	// precache_file ("gfx/box_br.lmp");
-	I(OFS_PARM0) = QSTR(67703, "gfx/box_br.lmp");
-	QCPP_BUILTIN(482872, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67710, "gfx/box_br.lmp");
+	QCPP_BUILTIN(482881, 1, 46); // precache_file
 	// precache_file ("gfx/sp_menu.lmp");
-	I(OFS_PARM0) = QSTR(67704, "gfx/sp_menu.lmp");
-	QCPP_BUILTIN(482874, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67711, "gfx/sp_menu.lmp");
+	QCPP_BUILTIN(482883, 1, 46); // precache_file
 	// precache_file ("gfx/ttl_sgl.lmp");
-	I(OFS_PARM0) = QSTR(67705, "gfx/ttl_sgl.lmp");
-	QCPP_BUILTIN(482876, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67712, "gfx/ttl_sgl.lmp");
+	QCPP_BUILTIN(482885, 1, 46); // precache_file
 	// precache_file ("gfx/ttl_main.lmp");
-	I(OFS_PARM0) = QSTR(67706, "gfx/ttl_main.lmp");
-	QCPP_BUILTIN(482878, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67713, "gfx/ttl_main.lmp");
+	QCPP_BUILTIN(482887, 1, 46); // precache_file
 	// precache_file ("gfx/ttl_cstm.lmp");
-	I(OFS_PARM0) = QSTR(67707, "gfx/ttl_cstm.lmp");
-	QCPP_BUILTIN(482880, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67714, "gfx/ttl_cstm.lmp");
+	QCPP_BUILTIN(482889, 1, 46); // precache_file
 	// precache_file ("gfx/mp_menu.lmp");
-	I(OFS_PARM0) = QSTR(67708, "gfx/mp_menu.lmp");
-	QCPP_BUILTIN(482882, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67715, "gfx/mp_menu.lmp");
+	QCPP_BUILTIN(482891, 1, 46); // precache_file
 	// precache_file ("gfx/netmen1.lmp");
-	I(OFS_PARM0) = QSTR(67709, "gfx/netmen1.lmp");
-	QCPP_BUILTIN(482884, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67716, "gfx/netmen1.lmp");
+	QCPP_BUILTIN(482893, 1, 46); // precache_file
 	// precache_file ("gfx/netmen2.lmp");
-	I(OFS_PARM0) = QSTR(67710, "gfx/netmen2.lmp");
-	QCPP_BUILTIN(482886, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67717, "gfx/netmen2.lmp");
+	QCPP_BUILTIN(482895, 1, 46); // precache_file
 	// precache_file ("gfx/netmen3.lmp");
-	I(OFS_PARM0) = QSTR(67711, "gfx/netmen3.lmp");
-	QCPP_BUILTIN(482888, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67718, "gfx/netmen3.lmp");
+	QCPP_BUILTIN(482897, 1, 46); // precache_file
 	// precache_file ("gfx/netmen4.lmp");
-	I(OFS_PARM0) = QSTR(67712, "gfx/netmen4.lmp");
-	QCPP_BUILTIN(482890, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67719, "gfx/netmen4.lmp");
+	QCPP_BUILTIN(482899, 1, 46); // precache_file
 	// precache_file ("gfx/netmen5.lmp");
-	I(OFS_PARM0) = QSTR(67713, "gfx/netmen5.lmp");
-	QCPP_BUILTIN(482892, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67720, "gfx/netmen5.lmp");
+	QCPP_BUILTIN(482901, 1, 46); // precache_file
 	// precache_file ("gfx/sell.lmp");
-	I(OFS_PARM0) = QSTR(67714, "gfx/sell.lmp");
-	QCPP_BUILTIN(482894, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67721, "gfx/sell.lmp");
+	QCPP_BUILTIN(482903, 1, 46); // precache_file
 	// precache_file ("gfx/help0.lmp");
-	I(OFS_PARM0) = QSTR(67715, "gfx/help0.lmp");
-	QCPP_BUILTIN(482896, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67722, "gfx/help0.lmp");
+	QCPP_BUILTIN(482905, 1, 46); // precache_file
 	// precache_file ("gfx/help1.lmp");
-	I(OFS_PARM0) = QSTR(67716, "gfx/help1.lmp");
-	QCPP_BUILTIN(482898, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67723, "gfx/help1.lmp");
+	QCPP_BUILTIN(482907, 1, 46); // precache_file
 	// precache_file ("gfx/help2.lmp");
-	I(OFS_PARM0) = QSTR(67717, "gfx/help2.lmp");
-	QCPP_BUILTIN(482900, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67724, "gfx/help2.lmp");
+	QCPP_BUILTIN(482909, 1, 46); // precache_file
 	// precache_file ("gfx/help3.lmp");
-	I(OFS_PARM0) = QSTR(67718, "gfx/help3.lmp");
-	QCPP_BUILTIN(482902, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67725, "gfx/help3.lmp");
+	QCPP_BUILTIN(482911, 1, 46); // precache_file
 	// precache_file ("gfx/help4.lmp");
-	I(OFS_PARM0) = QSTR(67719, "gfx/help4.lmp");
-	QCPP_BUILTIN(482904, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67726, "gfx/help4.lmp");
+	QCPP_BUILTIN(482913, 1, 46); // precache_file
 	// precache_file ("gfx/help5.lmp");
-	I(OFS_PARM0) = QSTR(67720, "gfx/help5.lmp");
-	QCPP_BUILTIN(482906, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67727, "gfx/help5.lmp");
+	QCPP_BUILTIN(482915, 1, 46); // precache_file
 	// precache_file ("gfx/pause.lmp");
-	I(OFS_PARM0) = QSTR(67721, "gfx/pause.lmp");
-	QCPP_BUILTIN(482908, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67728, "gfx/pause.lmp");
+	QCPP_BUILTIN(482917, 1, 46); // precache_file
 	// precache_file ("gfx/loading.lmp");
-	I(OFS_PARM0) = QSTR(67722, "gfx/loading.lmp");
-	QCPP_BUILTIN(482910, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67729, "gfx/loading.lmp");
+	QCPP_BUILTIN(482919, 1, 46); // precache_file
 	// precache_file ("gfx/p_option.lmp");
-	I(OFS_PARM0) = QSTR(67723, "gfx/p_option.lmp");
-	QCPP_BUILTIN(482912, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67730, "gfx/p_option.lmp");
+	QCPP_BUILTIN(482921, 1, 46); // precache_file
 	// precache_file ("gfx/p_load.lmp");
-	I(OFS_PARM0) = QSTR(67724, "gfx/p_load.lmp");
-	QCPP_BUILTIN(482914, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67731, "gfx/p_load.lmp");
+	QCPP_BUILTIN(482923, 1, 46); // precache_file
 	// precache_file ("gfx/p_save.lmp");
-	I(OFS_PARM0) = QSTR(67725, "gfx/p_save.lmp");
-	QCPP_BUILTIN(482916, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67732, "gfx/p_save.lmp");
+	QCPP_BUILTIN(482925, 1, 46); // precache_file
 	// precache_file ("gfx/p_multi.lmp");
-	I(OFS_PARM0) = QSTR(67726, "gfx/p_multi.lmp");
-	QCPP_BUILTIN(482918, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(67733, "gfx/p_multi.lmp");
+	QCPP_BUILTIN(482927, 1, 46); // precache_file
 	// precache_sound ("misc/menu1.wav");
-	I(OFS_PARM0) = QSTR(61118, "misc/menu1.wav");
-	QCPP_BUILTIN(482920, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(61125, "misc/menu1.wav");
+	QCPP_BUILTIN(482929, 1, 18); // precache_sound
 	// precache_sound ("misc/menu2.wav");
-	I(OFS_PARM0) = QSTR(61119, "misc/menu2.wav");
-	QCPP_BUILTIN(482922, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(61126, "misc/menu2.wav");
+	QCPP_BUILTIN(482931, 1, 18); // precache_sound
 	// precache_sound ("misc/menu3.wav");
-	I(OFS_PARM0) = QSTR(61120, "misc/menu3.wav");
-	QCPP_BUILTIN(482924, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(61127, "misc/menu3.wav");
+	QCPP_BUILTIN(482933, 1, 18); // precache_sound
 	// precache_sound ("ambience/water1.wav");
-	I(OFS_PARM0) = QSTR(61121, "ambience/water1.wav");
-	QCPP_BUILTIN(482926, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(61128, "ambience/water1.wav");
+	QCPP_BUILTIN(482935, 1, 18); // precache_sound
 	// precache_sound ("ambience/wind2.wav");
-	I(OFS_PARM0) = QSTR(61122, "ambience/wind2.wav");
-	QCPP_BUILTIN(482928, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(61129, "ambience/wind2.wav");
+	QCPP_BUILTIN(482937, 1, 18); // precache_sound
 	// precache_file ("maps/start.bsp");
-	I(OFS_PARM0) = QSTR(53874, "maps/start.bsp");
-	QCPP_BUILTIN(482930, 1, 46); // precache_file
+	I(OFS_PARM0) = QSTR(53881, "maps/start.bsp");
+	QCPP_BUILTIN(482939, 1, 46); // precache_file
 	// precache_file2 ("gfx/pop.lmp");
-	I(OFS_PARM0) = QSTR(67672, "gfx/pop.lmp");
-	QCPP_BUILTIN(482932, 1, 53); // precache_file2
+	I(OFS_PARM0) = QSTR(67679, "gfx/pop.lmp");
+	QCPP_BUILTIN(482941, 1, 53); // precache_file2
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -282,18 +282,18 @@ void ad_main ()
 void ad_worldspawn ()
 {
 	QCPP_ENTERF(10315, 2);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// dprint ("\b[WORLDSPAWN]\b function started ...\n");
-	QBUILTIN(qb::dprint, QSTR(67727, "............ function started ...\n"));
+	QBUILTIN(qb::dprint, QSTR(67734, "............ function started ...\n"));
 	// ad_lastspawn = world;
 	G->ad_lastspawn = G->world;
 	// ad_InitBodyQue ();
 	qc::ad_InitBodyQue();
 	// ad_developer = cvar("developer");
-	G->ad_developer = QBUILTINF(qb::cvar, QSTR(51085, "developer"));
+	G->ad_developer = QBUILTINF(qb::cvar, QSTR(51092, "developer"));
 	// self.ad_classtype = ad_CT_WORLD;
-	QSETF(G->self, fld::ad_classtype, 482941, G->TRUE_);
+	QSETF(G->self, fld::ad_classtype, 482950, G->TRUE_);
 	// ad_mod_version = 1.80;
 	G->ad_mod_version = 1.79999995f;
 	// ad_mod_patch = 1;
@@ -303,40 +303,40 @@ void ad_worldspawn ()
 	// if (self.angles_y != 0) self.angles = '0 0 0';
 	if (E(G->self)->angles.y != 0.0f)
 	{
-		QSETV3(G->self, fld::angles, 482949, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::angles, 482958, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// ad_Client_SyncEvilmode();
 	qc::ad_Client_SyncEvilmode();
 	// precache_sound ("weapons/r_exp3.wav");  // Hardcoded Explosion (null)
-	QBUILTIN(qb::precache_sound, QSTR(55479, "weapons/r_exp3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55486, "weapons/r_exp3.wav"));
 	// precache_sound ("weapons/rocket1i.wav"); // spike gun
-	QBUILTIN(qb::precache_sound, QSTR(56734, "weapons/rocket1i.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56741, "weapons/rocket1i.wav"));
 	// precache_sound ("weapons/sgun1.wav");  // Rocket launcher!?!
-	QBUILTIN(qb::precache_sound, QSTR(56730, "weapons/sgun1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56737, "weapons/sgun1.wav"));
 	// precache_sound ("weapons/sg1.wav");   // Original SG (reduced hiss/noise)
-	QBUILTIN(qb::precache_sound, QSTR(67728, "weapons/sg1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67735, "weapons/sg1.wav"));
 	// precache_sound ("weapons/sg2.wav");   // New SG (with shell casing)
-	QBUILTIN(qb::precache_sound, QSTR(67729, "weapons/sg2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67736, "weapons/sg2.wav"));
 	// precache_sound ("weapons/ric1.wav");  // ricochet (used in c code)
-	QBUILTIN(qb::precache_sound, QSTR(56964, "weapons/ric1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56971, "weapons/ric1.wav"));
 	// precache_sound ("weapons/ric2.wav");  // ricochet (used in c code)
-	QBUILTIN(qb::precache_sound, QSTR(56965, "weapons/ric2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56972, "weapons/ric2.wav"));
 	// precache_sound ("weapons/ric3.wav");  // ricochet (used in c code)
-	QBUILTIN(qb::precache_sound, QSTR(56966, "weapons/ric3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56973, "weapons/ric3.wav"));
 	// precache_sound ("weapons/spike2.wav");  // super spikes
-	QBUILTIN(qb::precache_sound, QSTR(56724, "weapons/spike2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56731, "weapons/spike2.wav"));
 	// precache_sound ("weapons/tink1.wav");  // spikes tink (used in c code)
-	QBUILTIN(qb::precache_sound, QSTR(54596, "weapons/tink1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54603, "weapons/tink1.wav"));
 	// precache_sound ("weapons/grenade.wav");  // grenade launcher
-	QBUILTIN(qb::precache_sound, QSTR(56871, "weapons/grenade.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56878, "weapons/grenade.wav"));
 	// precache_sound ("weapons/gl_loadshort.wav");// MONSTER grenade launcher
-	QBUILTIN(qb::precache_sound, QSTR(67661, "weapons/gl_loadshort.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67668, "weapons/gl_loadshort.wav"));
 	// precache_sound ("weapons/bounce.wav");  // grenade bounce
-	QBUILTIN(qb::precache_sound, QSTR(54636, "weapons/bounce.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54643, "weapons/bounce.wav"));
 	// precache_sound ("weapons/ssg1.wav");  // Original SSG (reduced hiss/noise)
-	QBUILTIN(qb::precache_sound, QSTR(67730, "weapons/ssg1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67737, "weapons/ssg1.wav"));
 	// precache_sound ("weapons/ssg2.wav");  // Projectile shells or Shotgun upgrade
-	QBUILTIN(qb::precache_sound, QSTR(67731, "weapons/ssg2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67738, "weapons/ssg2.wav"));
 	// precache_sound (ad_SOUND_PLASMA_LOAD);   // plasma load (eliminator)
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_LOAD);
 	// precache_sound (ad_SOUND_PLASMA_FIRE);   // Player PG (eliminator)
@@ -350,55 +350,55 @@ void ad_worldspawn ()
 	// precache_sound (ad_SOUND_RESIST_ROCKET);  // Resist Rockets
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_RESIST_ROCKET);
 	// precache_sound ("demon/dland2.wav");  // landing thud
-	QBUILTIN(qb::precache_sound, QSTR(53811, "demon/dland2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53818, "demon/dland2.wav"));
 	// precache_sound ("misc/h2ohit1.wav");  // landing splash
-	QBUILTIN(qb::precache_sound, QSTR(61161, "misc/h2ohit1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(61168, "misc/h2ohit1.wav"));
 	// precache_sound (ad_SOUND_RESPAWN);    // item respawn sound
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_RESPAWN);
 	// precache_sound (ad_SOUND_PLAYER_JUMP);   // player jump
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLAYER_JUMP);
 	// precache_sound ("player/land.wav");   // player landing
-	QBUILTIN(qb::precache_sound, QSTR(53905, "player/land.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53912, "player/land.wav"));
 	// precache_sound ("player/land2.wav");  // player hurt landing
-	QBUILTIN(qb::precache_sound, QSTR(56584, "player/land2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56591, "player/land2.wav"));
 	// precache_sound ("player/drown1.wav");  // drowning pain
-	QBUILTIN(qb::precache_sound, QSTR(56794, "player/drown1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56801, "player/drown1.wav"));
 	// precache_sound ("player/drown2.wav");  // drowning pain
-	QBUILTIN(qb::precache_sound, QSTR(56795, "player/drown2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56802, "player/drown2.wav"));
 	// precache_sound ("player/gasp1.wav");  // gasping for air
-	QBUILTIN(qb::precache_sound, QSTR(54514, "player/gasp1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54521, "player/gasp1.wav"));
 	// precache_sound ("player/gasp2.wav");  // taking breath
-	QBUILTIN(qb::precache_sound, QSTR(54515, "player/gasp2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54522, "player/gasp2.wav"));
 	// precache_sound ("player/h2odeath.wav");  // drowning death
-	QBUILTIN(qb::precache_sound, QSTR(56807, "player/h2odeath.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56814, "player/h2odeath.wav"));
 	// precache_sound (ad_SOUND_EMPTY);    // Empty sound
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_EMPTY);
 	// precache_sound (ad_SOUND_TALK);    // talk message/trigger
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_TALK);
 	// precache_sound ("player/teledth1.wav");  // telefrag
-	QBUILTIN(qb::precache_sound, QSTR(56793, "player/teledth1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56800, "player/teledth1.wav"));
 	// precache_sound ("misc/r_tele1.wav");  // teleport sounds
-	QBUILTIN(qb::precache_sound, QSTR(56847, "misc/r_tele1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56854, "misc/r_tele1.wav"));
 	// precache_sound ("misc/r_tele2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56848, "misc/r_tele2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56855, "misc/r_tele2.wav"));
 	// precache_sound ("misc/r_tele3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56849, "misc/r_tele3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56856, "misc/r_tele3.wav"));
 	// precache_sound ("misc/r_tele4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53941, "misc/r_tele4.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53948, "misc/r_tele4.wav"));
 	// precache_sound ("misc/r_tele5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56850, "misc/r_tele5.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56857, "misc/r_tele5.wav"));
 	// precache_sound ("weapons/lock4.wav");  // ammo pick up
-	QBUILTIN(qb::precache_sound, QSTR(53940, "weapons/lock4.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53947, "weapons/lock4.wav"));
 	// precache_sound ("weapons/pkup.wav");  // weapon up
-	QBUILTIN(qb::precache_sound, QSTR(53924, "weapons/pkup.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53931, "weapons/pkup.wav"));
 	// precache_sound ("items/armor1.wav");  // armor up
-	QBUILTIN(qb::precache_sound, QSTR(53893, "items/armor1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53900, "items/armor1.wav"));
 	// precache_sound ("weapons/lhit.wav");  // lightning
-	QBUILTIN(qb::precache_sound, QSTR(57005, "weapons/lhit.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(57012, "weapons/lhit.wav"));
 	// precache_sound ("weapons/lstart.wav");  // lightning start
-	QBUILTIN(qb::precache_sound, QSTR(57012, "weapons/lstart.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(57019, "weapons/lstart.wav"));
 	// precache_sound ("weapons/shellc.wav");  // Shotgun shell falling to floor
-	QBUILTIN(qb::precache_sound, QSTR(67662, "weapons/shellc.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(67669, "weapons/shellc.wav"));
 	// precache_sound (ad_SOUND_ARTQUAD3);   // Quad firing
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTQUAD3);
 	// precache_sound (ad_SOUND_ARTPENT3);   // God mode on, taking damage
@@ -412,35 +412,35 @@ void ad_worldspawn ()
 	// precache_sound (ad_SOUND_ARTLSHIELD3);   // Lava shield active
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTLSHIELD3);
 	// precache_sound ("misc/power.wav");   //lightning for boss
-	QBUILTIN(qb::precache_sound, QSTR(55492, "misc/power.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
 	// precache_sound ("player/gib.wav");   // Used for players only
-	QBUILTIN(qb::precache_sound, QSTR(56822, "player/gib.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56829, "player/gib.wav"));
 	// precache_sound (ad_GIB_SOUND_UDEATH);   // Used for monsters and players (sounds player)
 	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_UDEATH);
 	// precache_sound ("player/tornoff2.wav");  // Exit sound for client disconnect
-	QBUILTIN(qb::precache_sound, QSTR(55756, "player/tornoff2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55763, "player/tornoff2.wav"));
 	// precache_sound ("player/pain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56798, "player/pain1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56805, "player/pain1.wav"));
 	// precache_sound ("player/pain2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56799, "player/pain2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56806, "player/pain2.wav"));
 	// precache_sound ("player/pain3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56800, "player/pain3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56807, "player/pain3.wav"));
 	// precache_sound ("player/pain4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56801, "player/pain4.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56808, "player/pain4.wav"));
 	// precache_sound ("player/pain5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56802, "player/pain5.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56809, "player/pain5.wav"));
 	// precache_sound ("player/pain6.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56803, "player/pain6.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56810, "player/pain6.wav"));
 	// precache_sound ("player/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56808, "player/death1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56815, "player/death1.wav"));
 	// precache_sound ("player/death2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56809, "player/death2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56816, "player/death2.wav"));
 	// precache_sound ("player/death3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56810, "player/death3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56817, "player/death3.wav"));
 	// precache_sound ("player/death4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56811, "player/death4.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56818, "player/death4.wav"));
 	// precache_sound ("player/death5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56812, "player/death5.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56819, "player/death5.wav"));
 	// precache_sound(ad_SOUND_AXE_SWIPE1);   // Axe swipe 1
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_AXE_SWIPE1);
 	// precache_sound(ad_SOUND_AXE_SWIPE2);   // Axe swipe 2
@@ -464,23 +464,23 @@ void ad_worldspawn ()
 	// precache_sound(ad_GIB_SOUND_HEAVY2);   // harder flesh!
 	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_HEAVY2);
 	// precache_sound ("player/h2ojump.wav");  // player jumping into water
-	QBUILTIN(qb::precache_sound, QSTR(56583, "player/h2ojump.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56590, "player/h2ojump.wav"));
 	// precache_sound ("player/slimbrn2.wav");  // player enter slime
-	QBUILTIN(qb::precache_sound, QSTR(56560, "player/slimbrn2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56567, "player/slimbrn2.wav"));
 	// precache_sound ("player/inh2o.wav");  // player enter water
-	QBUILTIN(qb::precache_sound, QSTR(56559, "player/inh2o.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56566, "player/inh2o.wav"));
 	// precache_sound ("player/inlava.wav");  // player enter lava
-	QBUILTIN(qb::precache_sound, QSTR(56558, "player/inlava.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56565, "player/inlava.wav"));
 	// precache_sound ("misc/outwater.wav");  // leaving water sound
-	QBUILTIN(qb::precache_sound, QSTR(56557, "misc/outwater.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56564, "misc/outwater.wav"));
 	// precache_sound ("player/lburn1.wav");  // lava burn
-	QBUILTIN(qb::precache_sound, QSTR(56796, "player/lburn1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56803, "player/lburn1.wav"));
 	// precache_sound ("player/lburn2.wav");  // lava burn
-	QBUILTIN(qb::precache_sound, QSTR(56797, "player/lburn2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56804, "player/lburn2.wav"));
 	// precache_sound ("misc/water1.wav");   // swimming
-	QBUILTIN(qb::precache_sound, QSTR(56552, "misc/water1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56559, "misc/water1.wav"));
 	// precache_sound ("misc/water2.wav");   // swimming
-	QBUILTIN(qb::precache_sound, QSTR(56553, "misc/water2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56560, "misc/water2.wav"));
 	// precache_sound (ad_SOUND_HEARTBEAT);   // Heartbeat (fast 1s)
 	QBUILTIN(qb::precache_sound, G->ad_SOUND_HEARTBEAT);
 	// precache_model (ad_MODEL_PLAYER);
@@ -540,11 +540,11 @@ void ad_worldspawn ()
 	// precache_model (ad_MODEL_VWEAP_UPLG);  // Upgrade - Plasma Gun
 	QBUILTIN(qb::precache_model, G->ad_MODEL_VWEAP_UPLG);
 	// precache_model ("progs/bolt.mdl");  // for lightning gun
-	QBUILTIN(qb::precache_model, QSTR(55588, "progs/bolt.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(55595, "progs/bolt.mdl"));
 	// precache_model ("progs/bolt2.mdl");  // for lightning gun
-	QBUILTIN(qb::precache_model, QSTR(61169, "progs/bolt2.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(61176, "progs/bolt2.mdl"));
 	// precache_model ("progs/bolt3.mdl");  // for boss shock
-	QBUILTIN(qb::precache_model, QSTR(61170, "progs/bolt3.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(61177, "progs/bolt3.mdl"));
 	// precache_model (ad_MODEL_PROJ_PGPLASMA); // Plasma bolt for PG
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_PGPLASMA);
 	// precache_model (ad_MODEL_PROJ_LIGHTNING2); // reflected lightning
@@ -709,37 +709,37 @@ void ad_worldspawn ()
 		// ad_engine = ad_ENG_DPEXT;
 		G->ad_engine = G->VR_ATT_DAGGER_;
 		// ad_ext_dppart = ad_checkextension("DP_SV_POINTPARTICLES");
-		G->ad_ext_dppart = QBUILTINF(qb::ad_checkextension, QSTR(67732, "DP_SV_POINTPARTICLES"));
+		G->ad_ext_dppart = QBUILTINF(qb::ad_checkextension, QSTR(67739, "DP_SV_POINTPARTICLES"));
 		// ad_ext_ftepart = ad_checkextension("FTE_SV_POINTPARTICLES");
-		G->ad_ext_ftepart = QBUILTINF(qb::ad_checkextension, QSTR(67279, "FTE_SV_POINTPARTICLES"));
+		G->ad_ext_ftepart = QBUILTINF(qb::ad_checkextension, QSTR(67286, "FTE_SV_POINTPARTICLES"));
 		// ad_ext_dpfog = ad_checkextension("DP_GFX_FOG");
-		G->ad_ext_dpfog = QBUILTINF(qb::ad_checkextension, QSTR(67733, "DP_GFX_FOG"));
+		G->ad_ext_dpfog = QBUILTINF(qb::ad_checkextension, QSTR(67740, "DP_GFX_FOG"));
 		// ad_ext_dpsurf = ad_checkextension("DP_QC_GETSURFACE");
-		G->ad_ext_dpsurf = QBUILTINF(qb::ad_checkextension, QSTR(67734, "DP_QC_GETSURFACE"));
+		G->ad_ext_dpsurf = QBUILTINF(qb::ad_checkextension, QSTR(67741, "DP_QC_GETSURFACE"));
 		// ad_ext_dprain = ad_checkextension("DP_TE_PARTICLERAIN");
-		G->ad_ext_dprain = QBUILTINF(qb::ad_checkextension, QSTR(67735, "DP_TE_PARTICLERAIN"));
+		G->ad_ext_dprain = QBUILTINF(qb::ad_checkextension, QSTR(67742, "DP_TE_PARTICLERAIN"));
 		// ad_ext_dpsnow = ad_checkextension("DP_TE_PARTICLESNOW");
-		G->ad_ext_dpsnow = QBUILTINF(qb::ad_checkextension, QSTR(67736, "DP_TE_PARTICLESNOW"));
+		G->ad_ext_dpsnow = QBUILTINF(qb::ad_checkextension, QSTR(67743, "DP_TE_PARTICLESNOW"));
 		// if (ad_ext_dprain || ad_ext_dpsnow) ad_weathersys = ad_TRUE;
 		if (G->ad_ext_dprain || G->ad_ext_dpsnow)
 		{
 			G->ad_weathersys = G->TRUE_;
 		}
 		// ad_ext_dprot = ad_checkextension("DP_SV_ROTATINGBMODEL");
-		G->ad_ext_dprot = QBUILTINF(qb::ad_checkextension, QSTR(67737, "DP_SV_ROTATINGBMODEL"));
+		G->ad_ext_dprot = QBUILTINF(qb::ad_checkextension, QSTR(67744, "DP_SV_ROTATINGBMODEL"));
 		// ad_ext_fteskin = ad_checkextension("FTE_ENT_SKIN_CONTENTS");
-		G->ad_ext_fteskin = QBUILTINF(qb::ad_checkextension, QSTR(67738, "FTE_ENT_SKIN_CONTENTS"));
+		G->ad_ext_fteskin = QBUILTINF(qb::ad_checkextension, QSTR(67745, "FTE_ENT_SKIN_CONTENTS"));
 		// ad_ext_frikfile = ad_checkextension("FRIK_FILE");
-		G->ad_ext_frikfile = QBUILTINF(qb::ad_checkextension, QSTR(67739, "FRIK_FILE"));
+		G->ad_ext_frikfile = QBUILTINF(qb::ad_checkextension, QSTR(67746, "FRIK_FILE"));
 		// ad_ext_ftestrings = ad_checkextension("FTE_STRINGS");
-		G->ad_ext_ftestrings = QBUILTINF(qb::ad_checkextension, QSTR(67740, "FTE_STRINGS"));
+		G->ad_ext_ftestrings = QBUILTINF(qb::ad_checkextension, QSTR(67747, "FTE_STRINGS"));
 		// ad_ext_sprintf = ad_checkextension("DP_QC_SPRINTF");
-		G->ad_ext_sprintf = QBUILTINF(qb::ad_checkextension, QSTR(67741, "DP_QC_SPRINTF"));
+		G->ad_ext_sprintf = QBUILTINF(qb::ad_checkextension, QSTR(67748, "DP_QC_SPRINTF"));
 		// if (cvar("scratch1") < 0) cvar_set("cl_nocsqc", "1");
-		t0 = QI(QBUILTINF(qb::cvar, QSTR(51096, "scratch1")) < 0.0f);
+		t0 = QI(QBUILTINF(qb::cvar, QSTR(51103, "scratch1")) < 0.0f);
 		if (t0)
 		{
-			QBUILTIN(qb::cvar_set, QSTR(67091, "cl_nocsqc"), QSTR(54846, "1"));
+			QBUILTIN(qb::cvar_set, QSTR(67098, "cl_nocsqc"), QSTR(54853, "1"));
 		}
 		// addstat(ad_CLIENT_MODITEMS, ad_EV_FLOAT, ad_moditems);
 		QBUILTIN(qb::addstat, G->IID_ANTIGRAV_, G->VR_ATT_DAGGER_, fld::ad_moditems);
@@ -761,21 +761,21 @@ void ad_worldspawn ()
 		QBUILTIN(qb::addstat, G->ad_CLIENT_CKEYSKIN4, G->VR_ATT_DAGGER_, fld::ad_ckeyskin4);
 	}
 	// dprint("\n\b[ENGINE]\b ");
-	QBUILTIN(qb::dprint, QSTR(67743, "\n........ "));
+	QBUILTIN(qb::dprint, QSTR(67750, "\n........ "));
 	// if (ad_engine == ad_ENG_FITZ) dprint("Fitz Compatible\n");
 	if (G->ad_engine == G->TRUE_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67744, "Fitz Compatible\n"));
+		QBUILTIN(qb::dprint, QSTR(67751, "Fitz Compatible\n"));
 		// else if (ad_engine == ad_ENG_DPEXT) dprint("Advanced Engine\n");
 	}
 	else if (G->ad_engine == G->VR_ATT_DAGGER_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67745, "Advanced Engine\n"));
+		QBUILTIN(qb::dprint, QSTR(67752, "Advanced Engine\n"));
 		// else dprint("Unknown\n");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67746, "Unknown\n"));
+		QBUILTIN(qb::dprint, QSTR(67753, "Unknown\n"));
 		// if (self.ad_no_surfacecheck == ad_TRUE) ad_ext_dpsurf = 0;
 	}
 	if (E(G->self)->ad_no_surfacecheck == G->TRUE_)
@@ -845,13 +845,13 @@ void ad_worldspawn ()
 		G->ad_map_gravity = E(G->self)->gravity;
 		// if (self.model == "maps/e1m8.bsp") ad_map_gravity = 100; // Ziggy secret map
 	}
-	if (QCPP_SEQ(E(G->self)->model, QSTR(61158, "maps/e1m8.bsp")))
+	if (QCPP_SEQ(E(G->self)->model, QSTR(61165, "maps/e1m8.bsp")))
 	{
 		G->ad_map_gravity = 100.0f;
 	}
 	// cvar_set ("sv_gravity", ftos(ad_map_gravity));
 	QBUILTIN(qb::ftos, G->ad_map_gravity);
-	QBUILTIN(qb::cvar_set, QSTR(51104, "sv_gravity"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51111, "sv_gravity"), F(OFS_RETURN));
 	// ad_player_fallspeed_reset();
 	qc::ad_player_fallspeed_reset();
 	// ad_player_fallspeed_setup();
@@ -939,16 +939,16 @@ void ad_worldspawn ()
 		G->ad_map_passivestate = G->cVR_OffHand;
 		// ad_configflag = cvar("temp1");
 	}
-	G->ad_configflag = QBUILTINF(qb::cvar, QSTR(51108, "temp1"));
+	G->ad_configflag = QBUILTINF(qb::cvar, QSTR(51115, "temp1"));
 	// ad_sycn_worldspawn();
 	qc::ad_sycn_worldspawn();
 	// ad_temp1flag = ad_configflag;
 	G->ad_temp1flag = G->ad_configflag;
 	// dprint("\b[WORLD]\b TEMP1 + Worldspawn (");
-	QBUILTIN(qb::dprint, QSTR(67747, "....... TEMP1 + Worldspawn ("));
+	QBUILTIN(qb::dprint, QSTR(67754, "....... TEMP1 + Worldspawn ("));
 	// dprint(ftos(ad_temp1flag)); dprint(")\n");
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_temp1flag));
-	QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
 	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	if (F(OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
@@ -989,10 +989,10 @@ void ad_worldspawn ()
 		}
 		G->ad_part_max = G->ad_part_max * G->ad_part_multiplier;
 		// dprint("\b[WORLD]\b Max particles (");
-		QBUILTIN(qb::dprint, QSTR(67748, "....... Max particles ("));
+		QBUILTIN(qb::dprint, QSTR(67755, "....... Max particles ("));
 		// dprint(ftos(ad_part_max)); dprint(")\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_part_max));
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// ad_setup_particlechain();  // Setup intial particle chain
 		qc::ad_setup_particlechain();
 	}
@@ -1004,7 +1004,7 @@ void ad_worldspawn ()
 		if (F(OFS_RETURN) == G->FL_ONGROUND_)
 		{
 			// particleeffectnum("effectvanilla.txt");
-			QBUILTIN(qb::particleeffectnum, QSTR(67749, "effectvanilla.txt"));
+			QBUILTIN(qb::particleeffectnum, QSTR(67756, "effectvanilla.txt"));
 			// ad_ext_dppart = ad_ext_ftepart = ad_FALSE;
 			G->ad_ext_ftepart = G->cVR_OffHand;
 			G->ad_ext_dppart = G->cVR_OffHand;
@@ -1018,37 +1018,37 @@ void ad_worldspawn ()
 			G->ad_ext_ftepart = G->TRUE_;
 			G->ad_ext_dppart = G->TRUE_;
 			// if (ad_checkextension("FTE_PART_NAMESPACE_EFFECTINFO")) {
-			t0 = QI(QBUILTINF(qb::ad_checkextension, QSTR(67750, "FTE_PART_NAMESPACE_EFFECTINFO")) != 0.0f);
+			t0 = QI(QBUILTINF(qb::ad_checkextension, QSTR(67757, "FTE_PART_NAMESPACE_EFFECTINFO")) != 0.0f);
 			if (t0)
 			{
 				// particleeffectnum("effectinfo.txt");
-				QBUILTIN(qb::particleeffectnum, QSTR(67751, "effectinfo.txt"));
+				QBUILTIN(qb::particleeffectnum, QSTR(67758, "effectinfo.txt"));
 				// particleeffectnum("fte_weather.cfg");
-				QBUILTIN(qb::particleeffectnum, QSTR(67752, "fte_weather.cfg"));
+				QBUILTIN(qb::particleeffectnum, QSTR(67759, "fte_weather.cfg"));
 			}
 			// ad_light_style_boundary();
 		}
 	}
 	qc::ad_light_style_boundary();
 	// dprint("\b[WORLD]\b Switchable lights start (");
-	QBUILTIN(qb::dprint, QSTR(67753, "....... Switchable lights start ("));
+	QBUILTIN(qb::dprint, QSTR(67760, "....... Switchable lights start ("));
 	// dprint(ftos(ad_mapstyle_start)); dprint(")\n");
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_mapstyle_start));
-	QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	// dprint("\b[WORLD]\b Setup Light style array\n");
-	QBUILTIN(qb::dprint, QSTR(67754, "....... Setup Light style array\n"));
+	QBUILTIN(qb::dprint, QSTR(67761, "....... Setup Light style array\n"));
 	// ad_light_style_setuparray();
 	qc::ad_light_style_setuparray();
 	// dprint("\b[WORLD]\b Setup Pendulum vector array\n");
-	QBUILTIN(qb::dprint, QSTR(67755, "....... Setup Pendulum vector array\n"));
+	QBUILTIN(qb::dprint, QSTR(67762, "....... Setup Pendulum vector array\n"));
 	// ad_pendulum_setuparray();
 	qc::ad_pendulum_setuparray();
 	// dprint("\b[WORLD]\b Setup Map Var bitflag array\n");
-	QBUILTIN(qb::dprint, QSTR(67756, "....... Setup Map Var bitflag array\n"));
+	QBUILTIN(qb::dprint, QSTR(67763, "....... Setup Map Var bitflag array\n"));
 	// ad_mapvar_setuparray();
 	qc::ad_mapvar_setuparray();
 	// dprint("\b[WORLD]\b Setup Shadow lightstyle array\n");
-	QBUILTIN(qb::dprint, QSTR(67757, "....... Setup Shadow lightstyle array\n"));
+	QBUILTIN(qb::dprint, QSTR(67764, "....... Setup Shadow lightstyle array\n"));
 	// ad_switch_shadow_setuparray();
 	qc::ad_switch_shadow_setuparray();
 	// };
@@ -1060,20 +1060,20 @@ void ad_StartFrame ()
 {
 	QCPP_ENTERF(10316, 2);
 	// ad_skill = cvar("skill");
-	I(OFS_PARM0) = QSTR(51100, "skill");
-	QCPP_BUILTIN(483641, 1, 38); // cvar
+	I(OFS_PARM0) = QSTR(51107, "skill");
+	QCPP_BUILTIN(483650, 1, 38); // cvar
 	G->ad_skill = F(OFS_RETURN);
 	// ad_developer = cvar("developer");
-	I(OFS_PARM0) = QSTR(51085, "developer");
-	QCPP_BUILTIN(483644, 1, 38); // cvar
+	I(OFS_PARM0) = QSTR(51092, "developer");
+	QCPP_BUILTIN(483653, 1, 38); // cvar
 	G->ad_developer = F(OFS_RETURN);
 	// teamplay = cvar("teamplay");
-	I(OFS_PARM0) = QSTR(51107, "teamplay");
-	QCPP_BUILTIN(483647, 1, 38); // cvar
+	I(OFS_PARM0) = QSTR(51114, "teamplay");
+	QCPP_BUILTIN(483656, 1, 38); // cvar
 	G->teamplay = F(OFS_RETURN);
 	// coop = cvar("coop");
-	I(OFS_PARM0) = QSTR(56017, "coop");
-	QCPP_BUILTIN(483650, 1, 38); // cvar
+	I(OFS_PARM0) = QSTR(56024, "coop");
+	QCPP_BUILTIN(483659, 1, 38); // cvar
 	G->coop = F(OFS_RETURN);
 	// ad_framecount = ad_framecount + 1;
 	G->ad_framecount = G->ad_framecount + 1.0f;
@@ -1111,7 +1111,7 @@ void ad_InitBodyQue ()
 		// ad_e = spawn();
 		ad_e = QBUILTINI(qb::spawn);
 		// ad_e.classname = "bodyque";
-		QSETI(ad_e, fld::classname, 483663, QSTR(57273, "bodyque"));
+		QSETI(ad_e, fld::classname, 483672, QSTR(57280, "bodyque"));
 		// if(ad_bodyque_head == world) ad_bodyque_head = ad_e;
 		if (G->ad_bodyque_head == G->world)
 		{
@@ -1120,7 +1120,7 @@ void ad_InitBodyQue ()
 		// if(ad_prev != world) ad_e.owner = ad_prev;
 		if (ad_prev != G->world)
 		{
-			QSETI(ad_e, fld::owner, 483670, ad_prev);
+			QSETI(ad_e, fld::owner, 483679, ad_prev);
 		}
 		// ad_prev = ad_e;
 		ad_prev = ad_e;
@@ -1129,7 +1129,7 @@ void ad_InitBodyQue ()
 	}
 	// }
 	// ad_bodyque_head.owner = ad_prev;
-	QSETI(G->ad_bodyque_head, fld::owner, 483675, ad_prev);
+	QSETI(G->ad_bodyque_head, fld::owner, 483684, ad_prev);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1139,21 +1139,21 @@ void ad_CopyToBodyQue (int ad_ent)
 {
 	QCPP_ENTERF(10319, 26);
 	// ad_bodyque_head.angles = ad_ent.angles;
-	QSETV3(G->ad_bodyque_head, fld::angles, 483679, E(ad_ent)->angles);
+	QSETV3(G->ad_bodyque_head, fld::angles, 483688, E(ad_ent)->angles);
 	// ad_bodyque_head.model = ad_ent.model;
-	QSETI(G->ad_bodyque_head, fld::model, 483682, E(ad_ent)->model);
+	QSETI(G->ad_bodyque_head, fld::model, 483691, E(ad_ent)->model);
 	// ad_bodyque_head.modelindex = ad_ent.modelindex;
-	QSETF(G->ad_bodyque_head, fld::modelindex, 483685, E(ad_ent)->modelindex);
+	QSETF(G->ad_bodyque_head, fld::modelindex, 483694, E(ad_ent)->modelindex);
 	// ad_bodyque_head.frame = ad_ent.frame;
-	QSETF(G->ad_bodyque_head, fld::frame, 483688, E(ad_ent)->frame);
+	QSETF(G->ad_bodyque_head, fld::frame, 483697, E(ad_ent)->frame);
 	// ad_bodyque_head.colormap = ad_ent.colormap;
-	QSETF(G->ad_bodyque_head, fld::colormap, 483691, E(ad_ent)->colormap);
+	QSETF(G->ad_bodyque_head, fld::colormap, 483700, E(ad_ent)->colormap);
 	// ad_bodyque_head.movetype = ad_ent.movetype;
-	QSETF(G->ad_bodyque_head, fld::movetype, 483694, E(ad_ent)->movetype);
+	QSETF(G->ad_bodyque_head, fld::movetype, 483703, E(ad_ent)->movetype);
 	// ad_bodyque_head.velocity = ad_ent.velocity;
-	QSETV3(G->ad_bodyque_head, fld::velocity, 483697, E(ad_ent)->velocity);
+	QSETV3(G->ad_bodyque_head, fld::velocity, 483706, E(ad_ent)->velocity);
 	// ad_bodyque_head.flags = 0;
-	QSETF(G->ad_bodyque_head, fld::flags, 483699, 0.0f);
+	QSETF(G->ad_bodyque_head, fld::flags, 483708, 0.0f);
 	// setorigin (ad_bodyque_head, ad_ent.origin);
 	QBUILTIN(qb::setorigin, G->ad_bodyque_head, E(ad_ent)->origin);
 	// setsize (ad_bodyque_head, ad_ent.mins, ad_ent.maxs);
@@ -1170,7 +1170,7 @@ void ad_item_weapon ()
 	QCPP_ENTERF(10320, 2);
 	// void() ad_item_weapon = { remove(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(483711, 1, 14); // remove
+	QCPP_BUILTIN(483720, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -1180,7 +1180,7 @@ void ad_misc_noisemaker ()
 	QCPP_ENTERF(10321, 2);
 	// void() ad_misc_noisemaker = { remove(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(483714, 1, 14); // remove
+	QCPP_BUILTIN(483723, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -1190,7 +1190,7 @@ void ad_noclass ()
 	QCPP_ENTERF(10322, 2);
 	// void() ad_noclass = { remove(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(483717, 1, 14); // remove
+	QCPP_BUILTIN(483726, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -1200,7 +1200,7 @@ void ad_test_fodder ()
 	QCPP_ENTERF(10323, 2);
 	// void() ad_test_fodder = { remove(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(483720, 1, 14); // remove
+	QCPP_BUILTIN(483729, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -1210,7 +1210,7 @@ void ad_test_goaway ()
 	QCPP_ENTERF(10324, 2);
 	// void() ad_test_goaway = { remove(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(483723, 1, 14); // remove
+	QCPP_BUILTIN(483732, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -1220,7 +1220,7 @@ void ad_test_spawn ()
 	QCPP_ENTERF(10325, 2);
 	// void() ad_test_spawn = { remove(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(483726, 1, 14); // remove
+	QCPP_BUILTIN(483735, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -1230,7 +1230,7 @@ void ad_test_teleport ()
 	QCPP_ENTERF(10326, 2);
 	// void() ad_test_teleport = { remove(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(483729, 1, 14); // remove
+	QCPP_BUILTIN(483738, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -1240,7 +1240,7 @@ void ad_testplayerstart ()
 	QCPP_ENTERF(10327, 2);
 	// void() ad_testplayerstart = { remove(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(483732, 1, 14); // remove
+	QCPP_BUILTIN(483741, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -1250,7 +1250,7 @@ void ad_viewthing ()
 	QCPP_ENTERF(10328, 2);
 	// void() ad_viewthing = { remove(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(483735, 1, 14); // remove
+	QCPP_BUILTIN(483744, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -1270,13 +1270,13 @@ void ad_trigger_onlyregistered_touch ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_attack_finished = time + 2;
-	QSETF(G->self, fld::ad_attack_finished, 483746, G->time + 2.0f);
+	QSETF(G->self, fld::ad_attack_finished, 483755, G->time + 2.0f);
 	// if (cvar("registered")) {
-	t0 = QBUILTINF(qb::cvar, QSTR(51090, "registered")) != 0.0f;
+	t0 = QBUILTINF(qb::cvar, QSTR(51097, "registered")) != 0.0f;
 	if (QI(t0))
 	{
 		// self.message = "";
-		QSETI(G->self, fld::message, 483752, QSTR(53418, ""));
+		QSETI(G->self, fld::message, 483761, QSTR(53425, ""));
 		// ad_SUB_UseTargets ();
 		qc::ad_SUB_UseTargets();
 		// remove (self);
@@ -1285,7 +1285,7 @@ void ad_trigger_onlyregistered_touch ()
 		QCPP_LEAVE(); return;
 	}
 	// if (self.message != "") {
-	if (QI(QCPP_SNE(E(G->self)->message, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->message, QSTR(53425, ""))))
 	{
 		// ad_centerprint (other, self.message);
 		qc::ad_centerprint(G->other, QI(QF(E(G->self)->message)));
@@ -1303,7 +1303,7 @@ void ad_trigger_onlyregistered ()
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger();
 	// self.touch = ad_trigger_onlyregistered_touch;
-	QSETI(G->self, fld::touch, 483772, G->ad_trigger_onlyregistered_touch);
+	QSETI(G->self, fld::touch, 483781, G->ad_trigger_onlyregistered_touch);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1313,11 +1313,11 @@ void ad_dpcompiler_errors ()
 {
 	QCPP_ENTERF(10331, 12);
 	// ad_worldstatus = "";
-	G->ad_worldstatus = QSTR(53418, "");
+	G->ad_worldstatus = QSTR(53425, "");
 	// ad_gettaginfo_parent = 0;
 	G->ad_gettaginfo_parent = 0.0f;
 	// ad_gettaginfo_name = "";
-	G->ad_gettaginfo_name = QSTR(53418, "");
+	G->ad_gettaginfo_name = QSTR(53425, "");
 	// ad_gettaginfo_offset = '0 0 0';
 	G->ad_gettaginfo_offset = glm::vec3(0.0f, 0.0f, 0.0f);
 	// ad_gettaginfo_forward = '0 0 0';
@@ -1333,7 +1333,7 @@ void ad_dpcompiler_errors ()
 	// ad_trace_dphitq3surfaceflags = 0;
 	G->ad_trace_dphitq3surfaceflags = 0.0f;
 	// ad_trace_dphittexturename = "";
-	G->ad_trace_dphittexturename = QSTR(53418, "");
+	G->ad_trace_dphittexturename = QSTR(53425, "");
 	// };
 	QCPP_LEAVE(); return;
 }

@@ -49,25 +49,25 @@ int VR_AGL_PhaseName (float xPhase)
 	// if(xPhase == 0) { return "on the spot"; }
 	if (xPhase == 0.0f)
 	{
-		return QRET(QSTR(73872, "on the spot"));
+		return QRET(QSTR(73879, "on the spot"));
 	}
 	// if(xPhase == 1) { return "forward"; }
 	if (xPhase == 1.0f)
 	{
-		return QRET(QSTR(73873, "forward"));
+		return QRET(QSTR(73880, "forward"));
 	}
 	// if(xPhase == 2) { return "right"; }
 	if (xPhase == 2.0f)
 	{
-		return QRET(QSTR(60604, "right"));
+		return QRET(QSTR(60611, "right"));
 	}
 	// if(xPhase == 3) { return "backwards"; }
 	if (xPhase == 3.0f)
 	{
-		return QRET(QSTR(73874, "backwards"));
+		return QRET(QSTR(73881, "backwards"));
 	}
 	// return "left";
-	return QRET(QSTR(60605, "left"));
+	return QRET(QSTR(60612, "left"));
 }
 
 // vr_armedgrunt_gunlag_test.qc:43
@@ -112,9 +112,9 @@ void VR_AGL_Step ()
 	v1 = qc::VR_AGL_Way(G->vr_agl_phase) * 12.0f;
 	QBUILTIN(qb::setorigin, G->self, v0 + v1);
 	// self.flags = self.flags | FL_ONGROUND;
-	QSETF(G->self, fld::flags, 743168, (float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_));
+	QSETF(G->self, fld::flags, 743182, (float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_));
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 743170, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 743184, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -148,9 +148,9 @@ void VR_AGL_Spawn ()
 	QBUILTIN(qb::setorigin, G->self, G->vr_agl_home);
 	// self.angles_y = vectoyaw(vr_agl_fw);
 	QBUILTIN(qb::vectoyaw, G->vr_agl_fw);
-	QSETF(G->self, fld::angles_y, 743193, F(OFS_RETURN));
+	QSETF(G->self, fld::angles_y, 743207, F(OFS_RETURN));
 	// self.weapon = WID_NAILPISTOL;
-	QSETF(G->self, fld::weapon, 743195, 29.0f);
+	QSETF(G->self, fld::weapon, 743209, 29.0f);
 	// VR_AM_Spawn(vr_agl_kind);
 	qc::VR_AM_Spawn(G->vr_agl_kind);
 	// vr_agt_grunt = self;
@@ -169,7 +169,7 @@ void VR_AGL_Spawn ()
 void VR_AGL_Frame ()
 {
 	QCPP_ENTERF(21263, 4);
-	float t9 = F(87701); // (read before written on a path: the VM's slot)
+	float t9 = F(87718); // (read before written on a path: the VM's slot)
 	float t, along, t0;
 	int p, g_, numbers, t1;
 	glm::vec3 camera, rel, mean, ternary, off, wayM, v0;
@@ -183,13 +183,13 @@ void VR_AGL_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// p.flags = p.flags | FL_NOTARGET;
-		QSETF(p, fld::flags, 743211, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		QSETF(p, fld::flags, 743225, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// vr_agl_kind = 0;
 		G->vr_agl_kind = 0.0f;
 		// vr_agl_prey = spawn();
 		G->vr_agl_prey = QBUILTINI(qb::spawn);
 		// vr_agl_prey.classname = "vr_agl_prey";
-		QSETI(G->vr_agl_prey, fld::classname, 743216, QSTR(73875, "vr_agl_prey"));
+		QSETI(G->vr_agl_prey, fld::classname, 743230, QSTR(73882, "vr_agl_prey"));
 		// VR_AGL_Spawn();
 		qc::VR_AGL_Spawn();
 		// return;
@@ -205,18 +205,18 @@ void VR_AGL_Frame ()
 			QCPP_LEAVE(); return;
 		}
 		// g.enemy = vr_agl_prey;
-		QSETI(g_, fld::enemy, 743226, G->vr_agl_prey);
+		QSETI(g_, fld::enemy, 743240, G->vr_agl_prey);
 		// g.angles_y = vectoyaw(vr_agl_fw); // (its AI off from here: it may have turned to you meanwhile)
 		QBUILTIN(qb::vectoyaw, G->vr_agl_fw);
-		QSETF(g_, fld::angles_y, 743230, F(OFS_RETURN));
+		QSETF(g_, fld::angles_y, 743244, F(OFS_RETURN));
 		// g.attack_finished = time + 1000;
-		QSETF(g_, fld::attack_finished, 743233, G->time + 1000.0f);
+		QSETF(g_, fld::attack_finished, 743247, G->time + 1000.0f);
 		// vr_agl_i = 0;
 		G->vr_agl_i = 0.0f;
 		// g.think = VR_AGL_Step;
-		QSETI(g_, fld::think, 743236, G->VR_AGL_Step);
+		QSETI(g_, fld::think, 743250, G->VR_AGL_Step);
 		// g.nextthink = time + 0.1;
-		QSETF(g_, fld::nextthink, 743239, G->time + 0.100000001f);
+		QSETF(g_, fld::nextthink, 743253, G->time + 0.100000001f);
 		// vr_agl_phase = 0;
 		G->vr_agl_phase = 0.0f;
 		// vr_agl_shot = FALSE;
@@ -243,7 +243,7 @@ void VR_AGL_Frame ()
 	// setorigin(p, camera);
 	QBUILTIN(qb::setorigin, p, camera);
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 743261, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(p, fld::velocity, 743275, glm::vec3(0.0f, 0.0f, 0.0f));
 	// float t = time - vr_agl_t0;
 	t = G->time - G->vr_agl_t0;
 	// if(cvar_hget(cvarh_scratch1) == 1 && (t >= VR_AGL_PHASE_SECS * 0.5) && !vr_agl_shot)
@@ -254,7 +254,7 @@ void VR_AGL_Frame ()
 		// vr_agl_shot = TRUE; // (its side at its place, as it crosses it)
 		G->vr_agl_shot = G->TRUE_;
 		// localcmd("screenshot\n");
-		QBUILTIN(qb::localcmd, QSTR(58257, "screenshot\n"));
+		QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
 	}
 	// if(t >= VR_AGL_SETTLE)
 	if (t >= G->cVR_Forcegrab_AfterFoe)
@@ -326,19 +326,19 @@ void VR_AGL_Frame ()
 	// float along = off * wayM;
 	along = qdot(off, wayM);
 	// off_z, along);
-	numbers = QBUILTINI(qb::sprintf, QSTR(73876, "hand from head %.1f %.1f %.1f, off %.1f %.1f %.1f, way %.1f"), mean.x, mean.y, mean.z, off.x, off.y, off.z, along);
+	numbers = QBUILTINI(qb::sprintf, QSTR(73883, "hand from head %.1f %.1f %.1f, off %.1f %.1f %.1f, way %.1f"), mean.x, mean.y, mean.z, off.x, off.y, off.z, along);
 	// VR_AGT_Print(sprintf("gunlag: %s %s: %s, biggest frame step %.2f (%g frames)", VR_AM_UiKindName(vr_agl_kind),
 	I(OFS_RETURN) = qc::VR_AM_UiKindName(G->vr_agl_kind);
 	// VR_AGL_PhaseName(vr_agl_phase), numbers, vr_agl_jump, vr_agl_n));
 	t0 = F(OFS_RETURN);
 	I(OFS_RETURN) = qc::VR_AGL_PhaseName(G->vr_agl_phase);
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73877, "gunlag: %s %s: %s, biggest frame step %.2f (%g frames)"), t0, F(OFS_RETURN), numbers, G->vr_agl_jump, G->vr_agl_n)));
+	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73884, "gunlag: %s %s: %s, biggest frame step %.2f (%g frames)"), t0, F(OFS_RETURN), numbers, G->vr_agl_jump, G->vr_agl_n)));
 	// if(vr_agl_phase == 0)
 	if (G->vr_agl_phase == 0.0f)
 	{
 		// VR_AGT_Check(sprintf("gunlag: %s: its hand drawn on the spot", VR_AM_UiKindName(vr_agl_kind)), vr_agl_n > 40);
 		I(OFS_RETURN) = qc::VR_AM_UiKindName(G->vr_agl_kind);
-		QBUILTIN(qb::sprintf, QSTR(73878, "gunlag: %s: its hand drawn on the spot"), F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(73885, "gunlag: %s: its hand drawn on the spot"), F(OFS_RETURN));
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_agl_n > 40.0f));
 		// else
 		// VR_AGT_Check(sprintf("gunlag: %s %s: its gun stays with it (%.1f off, most %g)", VR_AM_UiKindName(vr_agl_kind),
@@ -351,7 +351,7 @@ void VR_AGL_Frame ()
 		I(OFS_RETURN) = qc::VR_AGL_PhaseName(G->vr_agl_phase);
 		t1 = QI(F(OFS_RETURN));
 		F(OFS_RETURN) = qbi::vlen(off);
-		QBUILTIN(qb::sprintf, QSTR(73879, "gunlag: %s %s: its gun stays with it (%.1f off, most %g)"), t0, t1, F(OFS_RETURN), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QBUILTIN(qb::sprintf, QSTR(73886, "gunlag: %s %s: its gun stays with it (%.1f off, most %g)"), t0, t1, F(OFS_RETURN), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		t0 = G->vr_agl_n > 40.0f;
 		t1 = QI(F(OFS_RETURN));
 		if (QI(t0))
@@ -396,7 +396,7 @@ void VR_AGL_Frame ()
 	// remove(vr_agl_prey);
 	QBUILTIN(qb::remove, G->vr_agl_prey);
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }

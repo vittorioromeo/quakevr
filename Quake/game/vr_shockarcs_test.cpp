@@ -93,7 +93,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 void VR_ShockArcs_TestFrame ()
 {
 	QCPP_ENTERF(4028, 2);
-	float ask, ternary, since, ternary_77490, lastShot, t0;
+	float ask, ternary, since, ternary_77507, lastShot, t0;
 	int who, p, oself, t1;
 	glm::vec3 look, v0;
 	// float ask = cvar_hget(cvarh_vr_shockarcs_test);
@@ -102,7 +102,7 @@ void VR_ShockArcs_TestFrame ()
 	if (ask != 0.0f)
 	{
 		// cvar_set("vr_shockarcs_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53081, "vr_shockarcs_test"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(53088, "vr_shockarcs_test"), QSTR(53525, "0"));
 		// vr_sa_pitch = 0;
 		G->vr_sa_pitch = 0.0f;
 		// vr_sa_swing = 0;
@@ -123,7 +123,7 @@ void VR_ShockArcs_TestFrame ()
 		if (ask == 3.0f)
 		{
 			// localcmd("tune vr_flat_crouch_drop 8\n+flatcrouch\n");
-			QBUILTIN(qb::localcmd, QSTR(58718, "tune vr_flat_crouch_drop 8\n+flatcrouch\n"));
+			QBUILTIN(qb::localcmd, QSTR(58725, "tune vr_flat_crouch_drop 8\n+flatcrouch\n"));
 		}
 		// if(ask == 4)
 		if (ask == 4.0f)
@@ -138,7 +138,7 @@ void VR_ShockArcs_TestFrame ()
 		// vr_sa_caster = world;
 		G->vr_sa_caster = G->world;
 		// entity who = VR_Player();
-		who = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+		who = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// vr_sa_yaw = who == world ? 0 : VR_SA_FindYaw(who.origin + who.view_ofs);
 		if (who == G->world)
 		{
@@ -150,7 +150,7 @@ void VR_ShockArcs_TestFrame ()
 		}
 		G->vr_sa_yaw = ternary;
 		// bprint(sprintf("shockarcs: case %g: looking along yaw %g, %g down\n", ask, vr_sa_yaw, vr_sa_pitch));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58719, "shockarcs: case %g: looking along yaw %g, %g down\n"), ask, G->vr_sa_yaw, G->vr_sa_pitch));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58726, "shockarcs: case %g: looking along yaw %g, %g down\n"), ask, G->vr_sa_yaw, G->vr_sa_pitch));
 	}
 	// if(!vr_sa_case)
 	if (!QI(G->vr_sa_case))
@@ -159,7 +159,7 @@ void VR_ShockArcs_TestFrame ()
 		QCPP_LEAVE(); return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
 	if (p == G->world)
 	{
@@ -171,38 +171,38 @@ void VR_ShockArcs_TestFrame ()
 	// float since = vr_sa_frame - VR_SA_FRAME_FIRE; // (frames from the first bolt)
 	since = G->vr_sa_frame - G->IID_ANTIGRAV_;
 	// p.flags = p.flags | FL_GODMODE;
-	QSETF(p, fld::flags, 272734, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	QSETF(p, fld::flags, 272743, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// vector look = '0 0 0';
 	look = glm::vec3(0.0f, 0.0f, 0.0f);
 	// look_x = vr_sa_pitch + vr_sa_swing * (since > 0 ? since : 0);
 	if (since > 0.0f)
 	{
-		ternary_77490 = since;
+		ternary_77507 = since;
 	}
 	else
 	{
-		ternary_77490 = 0.0f;
+		ternary_77507 = 0.0f;
 	}
-	look.x = G->vr_sa_pitch + (G->vr_sa_swing * ternary_77490);
+	look.x = G->vr_sa_pitch + (G->vr_sa_swing * ternary_77507);
 	// look_y = vr_sa_yaw;
 	look.y = G->vr_sa_yaw;
 	// p.angles = look;
-	QSETV3(p, fld::angles, 272745, look);
+	QSETV3(p, fld::angles, 272754, look);
 	// p.v_angle = look;
-	QSETV3(p, fld::v_angle, 272747, look);
+	QSETV3(p, fld::v_angle, 272756, look);
 	// p.fixangle = TRUE;
-	QSETF(p, fld::fixangle, 272749, G->TRUE_);
+	QSETF(p, fld::fixangle, 272758, G->TRUE_);
 	// if(vr_sa_frame == VR_SA_FRAME_GIVE)
 	if (G->vr_sa_frame == G->VR_ATT_DAGGER_)
 	{
 		// localcmd("impulse 9\n");
-		QBUILTIN(qb::localcmd, QSTR(58707, "impulse 9\n"));
+		QBUILTIN(qb::localcmd, QSTR(58714, "impulse 9\n"));
 		// else if(vr_sa_frame == VR_SA_FRAME_HAND)
 	}
 	else if (G->vr_sa_frame == G->FL_CLIENT_)
 	{
 		// localcmd("impulse 161\n");
-		QBUILTIN(qb::localcmd, QSTR(58709, "impulse 161\n"));
+		QBUILTIN(qb::localcmd, QSTR(58716, "impulse 161\n"));
 	}
 	// if(since >= 0 && since < VR_SA_BOLTS * VR_SA_BOLT_EVERY && since == floor(since / VR_SA_BOLT_EVERY) * VR_SA_BOLT_EVERY)
 	t1 = QI(since < 21.0f);
@@ -219,25 +219,25 @@ void VR_ShockArcs_TestFrame ()
 			// vr_sa_caster = spawn();
 			G->vr_sa_caster = QBUILTINI(qb::spawn);
 			// vr_sa_caster.classname = "monster_shambler";
-			QSETI(G->vr_sa_caster, fld::classname, 272774, QSTR(53623, "monster_shambler"));
+			QSETI(G->vr_sa_caster, fld::classname, 272783, QSTR(53630, "monster_shambler"));
 			// vr_sa_caster.flags = FL_MONSTER;
-			QSETF(G->vr_sa_caster, fld::flags, 272776, G->FL_MONSTER_);
+			QSETF(G->vr_sa_caster, fld::flags, 272785, G->FL_MONSTER_);
 			// vr_sa_caster.takedamage = DAMAGE_NO;
-			QSETF(G->vr_sa_caster, fld::takedamage, 272778, 0.0f);
+			QSETF(G->vr_sa_caster, fld::takedamage, 272787, 0.0f);
 			// setorigin(vr_sa_caster, p.origin - VR_WZ_Dir(vr_sa_yaw) * VR_SA_BEHIND);
 			v0 = E(p)->origin;
 			QSETV(OFS_RETURN, qc::VR_WZ_Dir(G->vr_sa_yaw));
 			QBUILTIN(qb::setorigin, G->vr_sa_caster, v0 - (QV(OFS_RETURN) * G->VR_SA_BEHIND_));
 			// vr_sa_caster.enemy = p;
-			QSETI(G->vr_sa_caster, fld::enemy, 272788, p);
+			QSETI(G->vr_sa_caster, fld::enemy, 272797, p);
 		}
 		// vr_sa_caster.angles_y = vectoyaw(p.origin - vr_sa_caster.origin);
 		QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->vr_sa_caster)->origin);
-		QSETF(G->vr_sa_caster, fld::angles_y, 272794, F(OFS_RETURN));
+		QSETF(G->vr_sa_caster, fld::angles_y, 272803, F(OFS_RETURN));
 		// vr_sa_caster.ideal_yaw = vr_sa_caster.angles_y;
-		QSETF(G->vr_sa_caster, fld::ideal_yaw, 272797, E(G->vr_sa_caster)->angles.y);
+		QSETF(G->vr_sa_caster, fld::ideal_yaw, 272806, E(G->vr_sa_caster)->angles.y);
 		// vr_sa_caster.yaw_speed = 360;
-		QSETF(G->vr_sa_caster, fld::yaw_speed, 272799, 360.0f);
+		QSETF(G->vr_sa_caster, fld::yaw_speed, 272808, 360.0f);
 		// entity oself = self;
 		oself = G->self;
 		// self = vr_sa_caster;
@@ -260,7 +260,7 @@ void VR_ShockArcs_TestFrame ()
 	if (t0 && QF(t1))
 	{
 		// localcmd("screenshot\nvr_shock_self_info\n");
-		QBUILTIN(qb::localcmd, QSTR(58720, "screenshot\nvr_shock_self_info\n"));
+		QBUILTIN(qb::localcmd, QSTR(58727, "screenshot\nvr_shock_self_info\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -268,10 +268,10 @@ void VR_ShockArcs_TestFrame ()
 	if (since == (lastShot + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 	{
 		// localcmd("-flatcrouch\n");
-		QBUILTIN(qb::localcmd, QSTR(58721, "-flatcrouch\n"));
+		QBUILTIN(qb::localcmd, QSTR(58728, "-flatcrouch\n"));
 		// bprint(sprintf("shockarcs: %g: crouched %g, pitch %g: the screenshot's taken\n", vr_sa_case, VR_Stealth_CrouchShare(p), look_x));
 		F(OFS_RETURN) = qc::VR_Stealth_CrouchShare(p);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58722, "shockarcs: %g: crouched %g, pitch %g: the screenshot's taken..."), G->vr_sa_case, F(OFS_RETURN), look.x));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58729, "shockarcs: %g: crouched %g, pitch %g: the screenshot's taken..."), G->vr_sa_case, F(OFS_RETURN), look.x));
 		// vr_sa_case = 0;
 		G->vr_sa_case = 0.0f;
 		// if(vr_sa_caster != world)

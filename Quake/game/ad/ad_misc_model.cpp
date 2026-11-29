@@ -173,46 +173,46 @@ void ad_misc_model_findtarget ()
 	int t0;
 	glm::vec3 v0;
 	// if (self.target != "") {
-	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
 		// self.goalentity = find(world, targetname, self.target);
 		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-		QSETI(G->self, fld::goalentity, 529582, I(OFS_RETURN));
+		QSETI(G->self, fld::goalentity, 529591, I(OFS_RETURN));
 		// if (self.goalentity.ad_classtype != ad_CT_PATHCORNER) self.target = "";
 		if (E(E(G->self)->goalentity)->ad_classtype != G->ad_PARTICLE_STYLE_BLASTBELT)
 		{
-			QSETI(G->self, fld::target, 529588, QSTR(53418, ""));
+			QSETI(G->self, fld::target, 529597, QSTR(53425, ""));
 			// else {
 			// self.dest1 = self.goalentity.origin - self.origin;
 		}
 		else
 		{
 			v0 = E(E(G->self)->goalentity)->origin - E(G->self)->origin;
-			QSETV3(G->self, fld::dest1, 529595, v0);
+			QSETV3(G->self, fld::dest1, 529604, v0);
 			// self.finalangle = ad_vectormod(vectoangles(self.dest1));
 			QSETV(OFS_RETURN, qc::ad_vectormod(QBUILTINV(qb::vectoangles, E(G->self)->dest1)));
-			QSETV3(G->self, fld::finalangle, 529601, QV(OFS_RETURN));
+			QSETV3(G->self, fld::finalangle, 529610, QV(OFS_RETURN));
 			// self.t_length = vlen(self.dest1);
 			F(OFS_RETURN) = qbi::vlen(E(G->self)->dest1);
-			QSETF(G->self, fld::t_length, 529605, F(OFS_RETURN));
+			QSETF(G->self, fld::t_length, 529614, F(OFS_RETURN));
 			// self.t_width = self.ad_movespeed * self.speed;
 			t0 = QI(E(G->self)->ad_movespeed * E(G->self)->speed);
-			QSETF(G->self, fld::t_width, 529610, QF(t0));
+			QSETF(G->self, fld::t_width, 529619, QF(t0));
 			// self.dest2 = (normalize(self.dest1) * self.t_length);
 			QSETV(OFS_RETURN, qbi::normalize(E(G->self)->dest1));
 			v0 = QV(OFS_RETURN) * E(G->self)->t_length;
-			QSETV3(G->self, fld::dest2, 529616, v0);
+			QSETV3(G->self, fld::dest2, 529625, v0);
 			// self.ad_dest3 = self.dest2 / (self.t_length / self.t_width);
 			v0 = E(G->self)->dest2 * (1.0f / (E(G->self)->t_length / E(G->self)->t_width));
-			QSETV3(G->self, fld::ad_dest3, 529624, v0);
+			QSETV3(G->self, fld::ad_dest3, 529633, v0);
 			// self.count = 0;
-			QSETF(G->self, fld::count, 529626, 0.0f);
+			QSETF(G->self, fld::count, 529635, 0.0f);
 			// if (self.target == "") self.goalentity = world;
 		}
 	}
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
 	{
-		QSETI(G->self, fld::goalentity, 529631, G->world);
+		QSETI(G->self, fld::goalentity, 529640, G->world);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -227,39 +227,39 @@ void ad_misc_model_movetarget ()
 	if (E(G->self)->count >= E(G->self)->t_length)
 	{
 		// self.ad_nodebuginfo = ad_TRUE;
-		QSETF(G->self, fld::ad_nodebuginfo, 529638, G->TRUE_);
+		QSETF(G->self, fld::ad_nodebuginfo, 529647, G->TRUE_);
 		// ad_trigger_strs(self.goalentity.ad_corner_event, self);
 		qc::ad_trigger_strs(QI(QF(E(E(G->self)->goalentity)->ad_corner_event)), G->self);
 		// if (self.goalentity.ad_corner_speed > 0)
 		if (E(E(G->self)->goalentity)->ad_corner_speed > 0.0f)
 		{
 			// self.ad_movespeed = self.goalentity.ad_corner_speed;
-			QSETF(G->self, fld::ad_movespeed, 529650, E(E(G->self)->goalentity)->ad_corner_speed);
+			QSETF(G->self, fld::ad_movespeed, 529659, E(E(G->self)->goalentity)->ad_corner_speed);
 		}
 		// if (self.goalentity.wait < 0) self.ad_corner_pause = ad_TRUE;
 		if (E(E(G->self)->goalentity)->wait < 0.0f)
 		{
-			QSETF(G->self, fld::ad_corner_pause, 529656, G->TRUE_);
+			QSETF(G->self, fld::ad_corner_pause, 529665, G->TRUE_);
 			// else self.ad_corner_pause = ad_FALSE;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_corner_pause, 529659, 0.0f);
+			QSETF(G->self, fld::ad_corner_pause, 529668, 0.0f);
 			// self.target = self.goalentity.target;
 		}
-		QSETI(G->self, fld::target, 529663, E(E(G->self)->goalentity)->target);
+		QSETI(G->self, fld::target, 529672, E(E(G->self)->goalentity)->target);
 		// ad_misc_model_findtarget();
 		qc::ad_misc_model_findtarget();
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.state = ad_STATE_ON;
-	QSETF(G->self, fld::state, 529667, G->TRUE_);
+	QSETF(G->self, fld::state, 529676, G->TRUE_);
 	// self.count = self.count + self.t_width;
 	t0 = E(G->self)->count + E(G->self)->t_width;
-	QSETF(G->self, fld::count, 529672, t0);
+	QSETF(G->self, fld::count, 529681, t0);
 	// self.origin = self.origin + self.ad_dest3;
-	QSETV3(G->self, fld::origin, 529677, E(G->self)->origin + E(G->self)->ad_dest3);
+	QSETV3(G->self, fld::origin, 529686, E(G->self)->origin + E(G->self)->ad_dest3);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// if (self.ad_faceangle > 0) {
@@ -267,10 +267,10 @@ void ad_misc_model_movetarget ()
 	{
 		// self.angles_y = ad_misc_model_turning(self.angles_y, self.finalangle_y, self.yaw_speed);
 		F(OFS_RETURN) = qc::ad_misc_model_turning(E(G->self)->angles.y, E(G->self)->finalangle.y, E(G->self)->yaw_speed);
-		QSETF(G->self, fld::angles_y, 529689, F(OFS_RETURN));
+		QSETF(G->self, fld::angles_y, 529698, F(OFS_RETURN));
 		// self.angles_x = ad_misc_model_turning(self.angles_x, self.finalangle_x, self.yaw_speed);
 		F(OFS_RETURN) = qc::ad_misc_model_turning(E(G->self)->angles.x, E(G->self)->finalangle.x, E(G->self)->yaw_speed);
-		QSETF(G->self, fld::angles_x, 529695, F(OFS_RETURN));
+		QSETF(G->self, fld::angles_x, 529704, F(OFS_RETURN));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -280,7 +280,7 @@ void ad_misc_model_movetarget ()
 void ad_misc_model_loop ()
 {
 	QCPP_ENTERF(11225, 4);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -296,16 +296,16 @@ void ad_misc_model_loop ()
 	if (t0 && t1)
 	{
 		// self.frame = self.ad_framestart;
-		QSETF(G->self, fld::frame, 529711, E(G->self)->ad_framestart);
+		QSETF(G->self, fld::frame, 529720, E(G->self)->ad_framestart);
 		// self.ad_framestart = self.ad_framestart + self.lip;
 		t0 = E(G->self)->ad_framestart + E(G->self)->lip;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_framestart, 529716));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_framestart, 529725));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// if (self.lip > 0 && self.ad_framestart > self.pos1_y)
 		if (E(G->self)->lip > 0.0f && E(G->self)->ad_framestart > E(G->self)->pos1.y)
 		{
 			// self.ad_framestart = self.pos1_x;
-			QSETF(G->self, fld::ad_framestart, 529727, E(G->self)->pos1.x);
+			QSETF(G->self, fld::ad_framestart, 529736, E(G->self)->pos1.x);
 			// else if (self.lip < 0 && self.ad_framestart < self.pos1_x)
 		}
 		else
@@ -313,7 +313,7 @@ void ad_misc_model_loop ()
 			if (E(G->self)->lip < 0.0f && E(G->self)->ad_framestart < E(G->self)->pos1.x)
 			{
 				// self.ad_framestart = self.pos1_y;
-				QSETF(G->self, fld::ad_framestart, 529739, E(G->self)->pos1.y);
+				QSETF(G->self, fld::ad_framestart, 529748, E(G->self)->pos1.y);
 			}
 			// if (self.ad_framestart < self.pos1_x || self.ad_framestart > self.pos1_y)
 		}
@@ -326,7 +326,7 @@ void ad_misc_model_loop ()
 		if (t0 || t1)
 		{
 			// self.ad_framestart = self.pos1_x;
-			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_framestart, 529751));
+			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_framestart, 529760));
 			QCPP_STOREP(QI(t1), QI(E(G->self)->pos1.x));
 		}
 		// if (self.pos2_z == ad_NEGATIVE && self.ad_waitmin2 != 0) {
@@ -339,16 +339,16 @@ void ad_misc_model_loop ()
 	if (t0 && t1)
 	{
 		// self.skin = self.ad_skinstart;
-		QSETF(G->self, fld::skin, 529761, E(G->self)->ad_skinstart);
+		QSETF(G->self, fld::skin, 529770, E(G->self)->ad_skinstart);
 		// self.ad_skinstart = self.ad_skinstart + self.lip;
 		t0 = E(G->self)->ad_skinstart + E(G->self)->lip;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_skinstart, 529766));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_skinstart, 529775));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// if (self.lip > 0 && self.ad_skinstart > self.pos2_y)
 		if (E(G->self)->lip > 0.0f && E(G->self)->ad_skinstart > E(G->self)->pos2.y)
 		{
 			// self.ad_skinstart = self.pos2_x;
-			QSETF(G->self, fld::ad_skinstart, 529777, E(G->self)->pos2.x);
+			QSETF(G->self, fld::ad_skinstart, 529786, E(G->self)->pos2.x);
 			// else if (self.lip < 0 && self.ad_skinstart < self.pos2_x)
 		}
 		else
@@ -356,7 +356,7 @@ void ad_misc_model_loop ()
 			if (E(G->self)->lip < 0.0f && E(G->self)->ad_skinstart < E(G->self)->pos2.x)
 			{
 				// self.ad_skinstart = self.pos2_y;
-				QSETF(G->self, fld::ad_skinstart, 529789, E(G->self)->pos2.y);
+				QSETF(G->self, fld::ad_skinstart, 529798, E(G->self)->pos2.y);
 			}
 			// if (self.ad_skinstart < self.pos2_x || self.ad_skinstart > self.pos2_y)
 		}
@@ -369,7 +369,7 @@ void ad_misc_model_loop ()
 		if (t0 || t1)
 		{
 			// self.ad_skinstart = self.pos2_x;
-			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_skinstart, 529801));
+			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_skinstart, 529810));
 			QCPP_STOREP(QI(t1), QI(E(G->self)->pos2.x));
 		}
 		// if (!ad_CheckZeroVector(self.ad_rotateangles) && self.ad_waitmin3 != 0) {
@@ -382,27 +382,27 @@ void ad_misc_model_loop ()
 	if (t0 && t1)
 	{
 		// self.angles = self.angles + self.ad_rotateangles;
-		QSETV3(G->self, fld::angles_x, 529814, E(G->self)->angles + E(G->self)->ad_rotateangles);
+		QSETV3(G->self, fld::angles_x, 529823, E(G->self)->angles + E(G->self)->ad_rotateangles);
 		// self.angles = ad_vectormod(self.angles);
 		QSETV(OFS_RETURN, qc::ad_vectormod(E(G->self)->angles));
-		QSETV3(G->self, fld::angles_x, 529818, QV(OFS_RETURN));
+		QSETV3(G->self, fld::angles_x, 529827, QV(OFS_RETURN));
 	}
 	// if (self.waitmin > 0) self.waitmin = self.waitmin - 1;
 	if (E(G->self)->waitmin > 0.0f)
 	{
-		t1 = QF(QCPP_ADDRESS(G->self, fld::waitmin, 529825));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::waitmin, 529834));
 		QCPP_STOREP(QI(t1), QI(E(G->self)->waitmin - 1.0f));
 	}
 	// if (self.ad_waitmin2 > 0) self.ad_waitmin2 = self.ad_waitmin2 - 1;
 	if (E(G->self)->ad_waitmin2 > 0.0f)
 	{
-		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_waitmin2, 529832));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_waitmin2, 529841));
 		QCPP_STOREP(QI(t1), QI(E(G->self)->ad_waitmin2 - 1.0f));
 	}
 	// if (self.ad_waitmin3 > 0) self.ad_waitmin3 = self.ad_waitmin3 - 1;
 	if (E(G->self)->ad_waitmin3 > 0.0f)
 	{
-		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_waitmin3, 529839));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_waitmin3, 529848));
 		QCPP_STOREP(QI(t1), QI(E(G->self)->ad_waitmin3 - 1.0f));
 	}
 	// if (self.waitmin == 0 && self.ad_waitmin2 == 0 && self.ad_waitmin3 == 0)
@@ -419,10 +419,10 @@ void ad_misc_model_loop ()
 	if (t0 && t1)
 	{
 		// self.state = ad_STATE_OFF;
-		QSETF(G->self, fld::state, 529852, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::state, 529861, G->VR_ATT_DAGGER_);
 	}
 	// if (self.target != "" && self.ad_corner_pause == ad_FALSE) {
-	t0 = QCPP_SNE(E(G->self)->target, QSTR(53418, ""));
+	t0 = QCPP_SNE(E(G->self)->target, QSTR(53425, ""));
 	if (QI(t0))
 	{
 		t1 = E(G->self)->ad_corner_pause == G->cVR_OffHand;
@@ -442,16 +442,16 @@ void ad_misc_model_loop ()
 		}
 		if (E(G->self)->ad_corner_pause == G->cVR_OffHand)
 		{
-			QSETF(G->self, fld::state, 529869, G->TRUE_);
+			QSETF(G->self, fld::state, 529878, G->TRUE_);
 		}
 		// if (self.state == ad_STATE_ON) {
 	}
 	if (E(G->self)->state == G->TRUE_)
 	{
 		// self.think = ad_misc_model_loop;
-		QSETI(G->self, fld::think, 529874, G->ad_misc_model_loop);
+		QSETI(G->self, fld::think, 529883, G->ad_misc_model_loop);
 		// self.nextthink = time + self.speed;
-		QSETF(G->self, fld::nextthink, 529878, G->time + E(G->self)->speed);
+		QSETF(G->self, fld::nextthink, 529887, G->time + E(G->self)->speed);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -461,17 +461,17 @@ void ad_misc_model_loop ()
 void ad_misc_model_use ()
 {
 	QCPP_ENTERF(11226, 4);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_trigsound, t0;
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) {
 	if ((float)((int)E(G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MISC_STARTOFF);
 		t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->TRUE_);
-		QSETF(G->self, fld::spawnflags, 529889, t0);
+		QSETF(G->self, fld::spawnflags, 529898, t0);
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 		t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-		QSETF(G->self, fld::spawnflags, 529895, t0);
+		QSETF(G->self, fld::spawnflags, 529904, t0);
 		// ad_entity_state_on();
 		qc::ad_entity_state_on();
 		// return;
@@ -485,7 +485,7 @@ void ad_misc_model_use ()
 	// ad_trigsound = ad_FALSE;
 	ad_trigsound = G->cVR_OffHand;
 	// self.ad_corner_pause = ad_FALSE;
-	QSETF(G->self, fld::ad_corner_pause, 529905, 0.0f);
+	QSETF(G->self, fld::ad_corner_pause, 529914, 0.0f);
 	// if (self.pos1_z == ad_NEGATIVE) {
 	if (E(G->self)->pos1.z == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
@@ -496,9 +496,9 @@ void ad_misc_model_use ()
 			if (E(G->self)->state == G->TRUE_)
 			{
 				// self.waitmin = 0;
-				QSETF(G->self, fld::waitmin, 529916, 0.0f);
+				QSETF(G->self, fld::waitmin, 529925, 0.0f);
 				// if (self.noise2 != "")
-				if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53418, ""))))
+				if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
 					qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise2)), E(G->self)->volume, G->TRUE_);
@@ -508,11 +508,11 @@ void ad_misc_model_use ()
 			}
 			else
 			{
-				QSETF(G->self, fld::state, 529928, G->TRUE_);
+				QSETF(G->self, fld::state, 529937, G->TRUE_);
 				// self.waitmin = -1;  // Constant loop
-				QSETF(G->self, fld::waitmin, 529930, -1.0f);
+				QSETF(G->self, fld::waitmin, 529939, -1.0f);
 				// if (self.noise1 != "")
-				if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53418, ""))))
+				if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 					qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise1)), E(G->self)->volume, G->TRUE_);
@@ -523,9 +523,9 @@ void ad_misc_model_use ()
 		else if (E(G->self)->ad_frameloop == G->cVR_OffHand)
 		{
 			// self.state = ad_STATE_ON; // Animation active
-			QSETF(G->self, fld::state, 529945, G->TRUE_);
+			QSETF(G->self, fld::state, 529954, G->TRUE_);
 			// self.waitmin = -1;  // Constant loop
-			QSETF(G->self, fld::waitmin, 529947, -1.0f);
+			QSETF(G->self, fld::waitmin, 529956, -1.0f);
 			// else if (self.ad_frameloop == ad_MMLOOP_TRIGGER) {
 		}
 		else if (E(G->self)->ad_frameloop == G->CONTENT_SOLID_)
@@ -533,9 +533,9 @@ void ad_misc_model_use ()
 			// ad_trigsound = ad_TRUE;  // Check for trigger sound
 			ad_trigsound = G->TRUE_;
 			// self.state = ad_STATE_ON; // Animation active
-			QSETF(G->self, fld::state, 529954, G->TRUE_);
+			QSETF(G->self, fld::state, 529963, G->TRUE_);
 			// self.waitmin = 1;  // Loop once
-			QSETF(G->self, fld::waitmin, 529956, 1.0f);
+			QSETF(G->self, fld::waitmin, 529965, 1.0f);
 			// else if (self.ad_frameloop >= 1) {
 		}
 		else if (E(G->self)->ad_frameloop >= 1.0f)
@@ -543,9 +543,9 @@ void ad_misc_model_use ()
 			// ad_trigsound = ad_TRUE;    // Check for trigger sound
 			ad_trigsound = G->TRUE_;
 			// self.state = ad_STATE_ON;   // Animation active
-			QSETF(G->self, fld::state, 529963, G->TRUE_);
+			QSETF(G->self, fld::state, 529972, G->TRUE_);
 			// self.waitmin = self.ad_frameloop; // Loop fixed amount
-			t1 = QF(QCPP_ADDRESS(G->self, fld::waitmin, 529966));
+			t1 = QF(QCPP_ADDRESS(G->self, fld::waitmin, 529975));
 			QCPP_STOREP(QI(t1), QI(E(G->self)->ad_frameloop));
 		}
 		// if (self.pos2_z == ad_NEGATIVE) {
@@ -559,9 +559,9 @@ void ad_misc_model_use ()
 			if (E(G->self)->state == G->TRUE_)
 			{
 				// self.ad_waitmin2 = 0;
-				QSETF(G->self, fld::ad_waitmin2, 529977, 0.0f);
+				QSETF(G->self, fld::ad_waitmin2, 529986, 0.0f);
 				// if (self.noise2 != "")
-				if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53418, ""))))
+				if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
 					qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise2)), E(G->self)->volume, G->TRUE_);
@@ -571,11 +571,11 @@ void ad_misc_model_use ()
 			}
 			else
 			{
-				QSETF(G->self, fld::state, 529989, G->TRUE_);
+				QSETF(G->self, fld::state, 529998, G->TRUE_);
 				// self.ad_waitmin2 = -1;  // Constant loop
-				QSETF(G->self, fld::ad_waitmin2, 529991, -1.0f);
+				QSETF(G->self, fld::ad_waitmin2, 530000, -1.0f);
 				// if (self.noise1 != "")
-				if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53418, ""))))
+				if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 					qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise1)), E(G->self)->volume, G->TRUE_);
@@ -586,9 +586,9 @@ void ad_misc_model_use ()
 		else if (E(G->self)->ad_skinloop == G->cVR_OffHand)
 		{
 			// self.state = ad_STATE_ON; // Animation active
-			QSETF(G->self, fld::state, 530006, G->TRUE_);
+			QSETF(G->self, fld::state, 530015, G->TRUE_);
 			// self.ad_waitmin2 = -1;  // Constant loop
-			QSETF(G->self, fld::ad_waitmin2, 530008, -1.0f);
+			QSETF(G->self, fld::ad_waitmin2, 530017, -1.0f);
 			// else if (self.ad_skinloop == ad_MMLOOP_TRIGGER) {
 		}
 		else if (E(G->self)->ad_skinloop == G->CONTENT_SOLID_)
@@ -596,9 +596,9 @@ void ad_misc_model_use ()
 			// ad_trigsound = ad_TRUE;  // Check for trigger sound
 			ad_trigsound = G->TRUE_;
 			// self.state = ad_STATE_ON; // Animation active
-			QSETF(G->self, fld::state, 530015, G->TRUE_);
+			QSETF(G->self, fld::state, 530024, G->TRUE_);
 			// self.ad_waitmin2 = 1;  // Loop once
-			QSETF(G->self, fld::ad_waitmin2, 530017, 1.0f);
+			QSETF(G->self, fld::ad_waitmin2, 530026, 1.0f);
 			// else if (self.ad_skinloop >= 1) {
 		}
 		else if (E(G->self)->ad_skinloop >= 1.0f)
@@ -606,9 +606,9 @@ void ad_misc_model_use ()
 			// ad_trigsound = ad_TRUE;    // Check for trigger sound
 			ad_trigsound = G->TRUE_;
 			// self.state = ad_STATE_ON;   // Animation active
-			QSETF(G->self, fld::state, 530024, G->TRUE_);
+			QSETF(G->self, fld::state, 530033, G->TRUE_);
 			// self.ad_waitmin2 = self.ad_skinloop; // Loop fixed amount
-			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_waitmin2, 530027));
+			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_waitmin2, 530036));
 			QCPP_STOREP(QI(t1), QI(E(G->self)->ad_skinloop));
 		}
 		// else {
@@ -624,7 +624,7 @@ void ad_misc_model_use ()
 		if (t0 && t1)
 		{
 			// self.skin = self.pos2_z;
-			t1 = QF(QCPP_ADDRESS(G->self, fld::skin, 530039));
+			t1 = QF(QCPP_ADDRESS(G->self, fld::skin, 530048));
 			QCPP_STOREP(QI(t1), QI(E(G->self)->pos2.z));
 		}
 		// if (!ad_CheckZeroVector(self.ad_rotateangles)) {
@@ -639,9 +639,9 @@ void ad_misc_model_use ()
 			if (E(G->self)->state == G->TRUE_)
 			{
 				// self.ad_waitmin3 = 0;
-				QSETF(G->self, fld::ad_waitmin3, 530051, 0.0f);
+				QSETF(G->self, fld::ad_waitmin3, 530060, 0.0f);
 				// if (self.noise2 != "")
-				if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53418, ""))))
+				if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
 					qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise2)), E(G->self)->volume, G->TRUE_);
@@ -651,11 +651,11 @@ void ad_misc_model_use ()
 			}
 			else
 			{
-				QSETF(G->self, fld::state, 530063, G->TRUE_);
+				QSETF(G->self, fld::state, 530072, G->TRUE_);
 				// self.ad_waitmin3 = -1;  // Constant loop
-				QSETF(G->self, fld::ad_waitmin3, 530065, -1.0f);
+				QSETF(G->self, fld::ad_waitmin3, 530074, -1.0f);
 				// if (self.noise1 != "")
-				if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53418, ""))))
+				if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 				{
 					// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 					qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise1)), E(G->self)->volume, G->TRUE_);
@@ -666,9 +666,9 @@ void ad_misc_model_use ()
 		else if (E(G->self)->ad_rotateloop == G->cVR_OffHand)
 		{
 			// self.state = ad_STATE_ON; // Animation active
-			QSETF(G->self, fld::state, 530080, G->TRUE_);
+			QSETF(G->self, fld::state, 530089, G->TRUE_);
 			// self.ad_waitmin3 = -1;  // Constant loop
-			QSETF(G->self, fld::ad_waitmin3, 530082, -1.0f);
+			QSETF(G->self, fld::ad_waitmin3, 530091, -1.0f);
 			// else if (self.ad_rotateloop == ad_MMLOOP_TRIGGER) {
 		}
 		else if (E(G->self)->ad_rotateloop == G->CONTENT_SOLID_)
@@ -676,9 +676,9 @@ void ad_misc_model_use ()
 			// ad_trigsound = ad_TRUE;  // Check for trigger sound
 			ad_trigsound = G->TRUE_;
 			// self.state = ad_STATE_ON; // Animation active
-			QSETF(G->self, fld::state, 530089, G->TRUE_);
+			QSETF(G->self, fld::state, 530098, G->TRUE_);
 			// self.ad_waitmin3 = 1;  // Loop once
-			QSETF(G->self, fld::ad_waitmin3, 530091, 1.0f);
+			QSETF(G->self, fld::ad_waitmin3, 530100, 1.0f);
 			// else if (self.ad_rotateloop >= 1) {
 		}
 		else if (E(G->self)->ad_rotateloop >= 1.0f)
@@ -686,9 +686,9 @@ void ad_misc_model_use ()
 			// ad_trigsound = ad_TRUE;    // Check for trigger sound
 			ad_trigsound = G->TRUE_;
 			// self.state = ad_STATE_ON;   // Animation active
-			QSETF(G->self, fld::state, 530098, G->TRUE_);
+			QSETF(G->self, fld::state, 530107, G->TRUE_);
 			// self.ad_waitmin3 = self.ad_rotateloop;// Loop fixed amount
-			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_waitmin3, 530101));
+			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_waitmin3, 530110));
 			QCPP_STOREP(QI(t1), QI(E(G->self)->ad_rotateloop));
 		}
 		// if (self.yaw_speed > 0 && self.state == ad_STATE_OFF)
@@ -696,10 +696,10 @@ void ad_misc_model_use ()
 	if (E(G->self)->yaw_speed > 0.0f && E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
 		// self.state = ad_STATE_ON;
-		QSETF(G->self, fld::state, 530110, G->TRUE_);
+		QSETF(G->self, fld::state, 530119, G->TRUE_);
 	}
 	// if (ad_trigsound == ad_TRUE && self.noise != "")
-	if (ad_trigsound == G->TRUE_ && QCPP_SNE(E(G->self)->noise, QSTR(53418, "")))
+	if (ad_trigsound == G->TRUE_ && QCPP_SNE(E(G->self)->noise, QSTR(53425, "")))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), E(G->self)->volume, G->TRUE_);
@@ -720,16 +720,16 @@ void ad_misc_model_fade ()
 	int t1;
 	// self.owner.alpha = (time - self.owner.ltime) / self.ad_alphastart;
 	t1 = QI((G->time - E(E(G->self)->owner)->ltime) / E(G->self)->ad_alphastart);
-	QSETF(E(G->self)->owner, fld::alpha, 530135, QF(t1));
+	QSETF(E(G->self)->owner, fld::alpha, 530144, QF(t1));
 	// if (self.owner.alpha > 1) self.owner.alpha = 1;
 	if (E(E(G->self)->owner)->alpha > 1.0f)
 	{
-		QSETF(E(G->self)->owner, fld::alpha, 530142, 1.0f);
+		QSETF(E(G->self)->owner, fld::alpha, 530151, 1.0f);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else self.nextthink = time + ad_FADEMODEL_TIME;
-	QSETF(G->self, fld::nextthink, 530146, G->time + G->ad_FADEMODEL_TIME);
+	QSETF(G->self, fld::nextthink, 530155, G->time + G->ad_FADEMODEL_TIME);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -739,9 +739,9 @@ void ad_misc_model_loopreset ()
 {
 	QCPP_ENTERF(11228, 7);
 	// self.waitmin = self.ad_waitmin2 = self.ad_waitmin3 = 0;
-	QSETF(G->self, fld::ad_waitmin3, 530149, 0.0f);
-	QSETF(G->self, fld::ad_waitmin2, 530151, 0.0f);
-	QSETF(G->self, fld::waitmin, 530153, 0.0f);
+	QSETF(G->self, fld::ad_waitmin3, 530158, 0.0f);
+	QSETF(G->self, fld::ad_waitmin2, 530160, 0.0f);
+	QSETF(G->self, fld::waitmin, 530162, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -761,11 +761,11 @@ void ad_misc_model_on ()
 	if (E(G->self)->delay > 0.0f)
 	{
 		// self.think = ad_misc_model_on;
-		QSETI(G->self, fld::think, 530167, G->ad_misc_model_on);
+		QSETI(G->self, fld::think, 530176, G->ad_misc_model_on);
 		// self.nextthink = time + self.delay;
-		QSETF(G->self, fld::nextthink, 530171, G->time + E(G->self)->delay);
+		QSETF(G->self, fld::nextthink, 530180, G->time + E(G->self)->delay);
 		// self.delay = 0;
-		QSETF(G->self, fld::delay, 530173, 0.0f);
+		QSETF(G->self, fld::delay, 530182, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -773,27 +773,27 @@ void ad_misc_model_on ()
 	if ((E(G->self)->ad_alphastart >= 1.0f) && QF(E(G->self)->ad_attachment))
 	{
 		// self.alpha = 0.01;  // Starting value (can't be zero)
-		QSETF(G->self, fld::alpha, 530181, 0.00999999978f);
+		QSETF(G->self, fld::alpha, 530190, 0.00999999978f);
 		// self.ad_attachment.think = ad_misc_model_fade;
-		QSETI(E(G->self)->ad_attachment, fld::think, 530184, G->ad_misc_model_fade);
+		QSETI(E(G->self)->ad_attachment, fld::think, 530193, G->ad_misc_model_fade);
 		// self.ad_attachment.nextthink = time + 0.01;
-		QSETF(E(G->self)->ad_attachment, fld::nextthink, 530188, G->time + 0.00999999978f);
+		QSETF(E(G->self)->ad_attachment, fld::nextthink, 530197, G->time + 0.00999999978f);
 		// self.ad_attachment.ad_alphastart = self.ad_alphastart;
-		QSETF(E(G->self)->ad_attachment, fld::ad_alphastart, 530192, E(G->self)->ad_alphastart);
+		QSETF(E(G->self)->ad_attachment, fld::ad_alphastart, 530201, E(G->self)->ad_alphastart);
 		// self.ltime = time;  // Setup local timer
-		QSETF(G->self, fld::ltime, 530194, G->time);
+		QSETF(G->self, fld::ltime, 530203, G->time);
 		// self.ad_alphastart = 0; // Only ONCE
-		QSETF(G->self, fld::ad_alphastart, 530196, 0.0f);
+		QSETF(G->self, fld::ad_alphastart, 530205, 0.0f);
 	}
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 530198, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 530207, G->TRUE_);
 	// setmodel (self, self.mdl);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
 	// if (self.spawnflags & ad_MISC_COLLISION) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.solid = ad_SOLID_BBOX;
-		QSETF(G->self, fld::solid, 530207, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::solid, 530216, G->VR_ATT_DAGGER_);
 		// if (ad_CheckZeroVector(self.ad_bbmins)) {
 		t0 = qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f;
 		if (QI(t0))
@@ -818,26 +818,26 @@ void ad_misc_model_on ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.movetype = ad_MOVETYPE_TOSS;
-		QSETF(G->self, fld::movetype, 530237, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		QSETF(G->self, fld::movetype, 530246, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// self.solid = ad_SOLID_TRIGGER;
-		QSETF(G->self, fld::solid, 530239, G->TRUE_);
+		QSETF(G->self, fld::solid, 530248, G->TRUE_);
 		// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 530245, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 530254, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.origin_z = self.origin_z + 6;
-		QSETF(G->self, fld::origin_z, 530249, E(G->self)->origin.z + 6.0f);
+		QSETF(G->self, fld::origin_z, 530258, E(G->self)->origin.z + 6.0f);
 		// if (!droptofloor()) {
 		t0 = QBUILTINF(qb::droptofloor);
 		if (!QI(t0))
 		{
 			// dprint ("\n\b[Model]\b "); dprint (self.mdl);
-			QBUILTIN(qb::dprint, QSTR(68484, "\n....... "));
+			QBUILTIN(qb::dprint, QSTR(68491, "\n....... "));
 			QBUILTIN(qb::dprint, QF(E(G->self)->mdl));
 			// dprint (" stuck at ("); dprint (vtos(self.origin)); dprint (")\n");
-			QBUILTIN(qb::dprint, QSTR(68090, " stuck at ("));
+			QBUILTIN(qb::dprint, QSTR(68097, " stuck at ("));
 			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
-			QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+			QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 			// remove(self);
@@ -846,9 +846,9 @@ void ad_misc_model_on ()
 			QCPP_LEAVE(); return;
 		}
 		// self.touch = ad_SUB_Null;
-		QSETI(G->self, fld::touch, 530272, G->ad_SUB_Null);
+		QSETI(G->self, fld::touch, 530281, G->ad_SUB_Null);
 		// self.oldorigin = self.origin;
-		QSETV3(G->self, fld::oldorigin, 530275, E(G->self)->origin);
+		QSETV3(G->self, fld::oldorigin, 530284, E(G->self)->origin);
 	}
 	// ad_misc_model_loopreset();
 	qc::ad_misc_model_loopreset();
@@ -859,7 +859,7 @@ void ad_misc_model_on ()
 	{
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MISC_MDLSETUP);
 		t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
-		QSETF(G->self, fld::spawnflags, 530287, t0);
+		QSETF(G->self, fld::spawnflags, 530296, t0);
 		// if (self.state == ad_STATE_ON) {
 		if (E(G->self)->state == G->TRUE_)
 		{
@@ -868,17 +868,17 @@ void ad_misc_model_on ()
 			// if (self.ad_frameloop == ad_MMLOOP_TOGGLE) self.state = ad_STATE_OFF;
 			if (E(G->self)->ad_frameloop == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
-				QSETF(G->self, fld::state, 530296, G->VR_ATT_DAGGER_);
+				QSETF(G->self, fld::state, 530305, G->VR_ATT_DAGGER_);
 				// else if (self.ad_skinloop == ad_MMLOOP_TOGGLE) self.state = ad_STATE_OFF;
 			}
 			else if (E(G->self)->ad_skinloop == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
-				QSETF(G->self, fld::state, 530302, G->VR_ATT_DAGGER_);
+				QSETF(G->self, fld::state, 530311, G->VR_ATT_DAGGER_);
 				// else if (self.ad_rotateloop == ad_MMLOOP_TOGGLE) self.state = ad_STATE_OFF;
 			}
 			else if (E(G->self)->ad_rotateloop == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
-				QSETF(G->self, fld::state, 530308, G->VR_ATT_DAGGER_);
+				QSETF(G->self, fld::state, 530317, G->VR_ATT_DAGGER_);
 			}
 			// else if (self.aflag == ad_TRUE) ad_checkanim = ad_TRUE;
 		}
@@ -902,22 +902,22 @@ void ad_misc_model_on ()
 	// if (self.pos1_z < 0) self.frame = self.pos1_x;
 	if (E(G->self)->pos1.z < 0.0f)
 	{
-		QSETF(G->self, fld::frame, 530327, E(G->self)->pos1.x);
+		QSETF(G->self, fld::frame, 530336, E(G->self)->pos1.x);
 		// else self.frame = self.pos1_z;
 	}
 	else
 	{
-		QSETF(G->self, fld::frame, 530331, E(G->self)->pos1.z);
+		QSETF(G->self, fld::frame, 530340, E(G->self)->pos1.z);
 		// if (self.pos2_z < 0) self.skin = self.pos2_x;
 	}
 	if (E(G->self)->pos2.z < 0.0f)
 	{
-		QSETF(G->self, fld::skin, 530337, E(G->self)->pos2.x);
+		QSETF(G->self, fld::skin, 530346, E(G->self)->pos2.x);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else self.skin = self.pos2_z;
-	QSETF(G->self, fld::skin, 530341, E(G->self)->pos2.z);
+	QSETF(G->self, fld::skin, 530350, E(G->self)->pos2.z);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -928,22 +928,22 @@ void ad_misc_model_off ()
 	QCPP_ENTERF(11230, 5);
 	int t0;
 	// self.ad_estate = ad_ESTATE_OFF;    // Switch off entity
-	QSETF(G->self, fld::ad_estate, 530344, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 530353, G->VR_ATT_DAGGER_);
 	// self.state = ad_STATE_OFF;     // Switch off animations
-	QSETF(G->self, fld::state, 530346, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 530355, G->VR_ATT_DAGGER_);
 	// ad_misc_model_loopreset();     // Reset loop counter
 	qc::ad_misc_model_loopreset();
 	// self.model = ad_string_null;    // hide bmodel surface
-	QSETI(G->self, fld::model, 530349, G->ad_string_null);
+	QSETI(G->self, fld::model, 530358, G->ad_string_null);
 	// self.movetype = ad_MOVETYPE_NONE;   // Create baseline
-	QSETF(G->self, fld::movetype, 530351, 0.0f);
+	QSETF(G->self, fld::movetype, 530360, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 530353, 0.0f);
+	QSETF(G->self, fld::solid, 530362, 0.0f);
 	// self.nextthink = 0;
-	QSETF(G->self, fld::nextthink, 530355, 0.0f);
+	QSETF(G->self, fld::nextthink, 530364, 0.0f);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MISC_MDLSETUP);
 	t0 = QI(E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
-	QSETF(G->self, fld::spawnflags, 530361, QF(t0));
+	QSETF(G->self, fld::spawnflags, 530370, QF(t0));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1025,13 +1025,13 @@ float ad_misc_model_RandomRange (float ad_minrange, float ad_maxrange)
 void ad_misc_model ()
 {
 	QCPP_ENTERF(11233, 3);
-	int t1 = I(86457); // (read before written on a path: the VM's slot)
+	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (!self.mdl) {
 	if (QCPP_SNOT(E(G->self)->mdl))
 	{
 		// dprint("\b[MISCMDL]\b Missing model to load\n");
-		QBUILTIN(qb::dprint, QSTR(68485, "......... Missing model to load\n"));
+		QBUILTIN(qb::dprint, QSTR(68492, "......... Missing model to load\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
@@ -1042,7 +1042,7 @@ void ad_misc_model ()
 	// if (self.sounds == 0) self.sounds = 5;
 	if (E(G->self)->sounds == 0.0f)
 	{
-		QSETF(G->self, fld::sounds, 530417, 5.0f);
+		QSETF(G->self, fld::sounds, 530426, 5.0f);
 	}
 	// ad_trigger_bmodel_sounds();
 	qc::ad_trigger_bmodel_sounds();
@@ -1050,64 +1050,64 @@ void ad_misc_model ()
 	if (E(G->self)->ad_locksounds == 1.0f)
 	{
 		// self.noise1 = "misc/laseron.wav";
-		QSETI(G->self, fld::noise1, 530423, QSTR(68370, "misc/laseron.wav"));
+		QSETI(G->self, fld::noise1, 530432, QSTR(68377, "misc/laseron.wav"));
 		// self.noise2 = "misc/laseroff.wav";
-		QSETI(G->self, fld::noise2, 530425, QSTR(68369, "misc/laseroff.wav"));
+		QSETI(G->self, fld::noise2, 530434, QSTR(68376, "misc/laseroff.wav"));
 		// else if (self.ad_locksounds == 2) {
 	}
 	else if (E(G->self)->ad_locksounds == 2.0f)
 	{
 		// self.noise1 = "ambience/power_on.wav";
-		QSETI(G->self, fld::noise1, 530431, QSTR(68371, "ambience/power_on.wav"));
+		QSETI(G->self, fld::noise1, 530440, QSTR(68378, "ambience/power_on.wav"));
 		// self.noise2 = "ambience/power_off.wav";
-		QSETI(G->self, fld::noise2, 530433, QSTR(68372, "ambience/power_off.wav"));
+		QSETI(G->self, fld::noise2, 530442, QSTR(68379, "ambience/power_off.wav"));
 	}
 	// if (self.noise1 != "") precache_sound(self.noise1);
-	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 	{
 		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
 	}
 	// if (self.noise2 != "") precache_sound(self.noise2);
-	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 	{
 		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise2));
 	}
 	// precache_model (self.mdl);
 	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
 	// self.ad_classtype = ad_CT_MISCMODEL;
-	QSETF(G->self, fld::ad_classtype, 530447, G->ad_CT_MISCMODEL);
+	QSETF(G->self, fld::ad_classtype, 530456, G->ad_CT_MISCMODEL);
 	// self.ad_classgroup = ad_CG_MISCENT;
-	QSETF(G->self, fld::ad_classgroup, 530449, G->ad_CT_PARTICLEEMIT);
+	QSETF(G->self, fld::ad_classgroup, 530458, G->ad_CT_PARTICLEEMIT);
 	// self.solid = ad_SOLID_NOT;    // No world interaction
-	QSETF(G->self, fld::solid, 530451, 0.0f);
+	QSETF(G->self, fld::solid, 530460, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	QSETF(G->self, fld::movetype, 530453, 0.0f);
+	QSETF(G->self, fld::movetype, 530462, 0.0f);
 	// self.oldorigin = self.origin;  // Store for later
-	QSETV3(G->self, fld::oldorigin, 530456, E(G->self)->origin);
+	QSETV3(G->self, fld::oldorigin, 530465, E(G->self)->origin);
 	// self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 530458, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 530467, G->VR_ATT_DAGGER_);
 	// if (self.state == 0) self.state = ad_STATE_ON;
 	if (E(G->self)->state == 0.0f)
 	{
-		QSETF(G->self, fld::state, 530463, G->TRUE_);
+		QSETF(G->self, fld::state, 530472, G->TRUE_);
 		// else self.state = ad_STATE_OFF;
 	}
 	else
 	{
-		QSETF(G->self, fld::state, 530466, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::state, 530475, G->VR_ATT_DAGGER_);
 		// if (self.frame > 0) { self.pos1 = '0 0 0'; self.pos1_z = self.frame; }
 	}
 	if (E(G->self)->frame > 0.0f)
 	{
-		QSETV3(G->self, fld::pos1, 530471, glm::vec3(0.0f, 0.0f, 0.0f));
-		t1 = QCPP_ADDRESS(G->self, fld::pos1_z, 530474);
+		QSETV3(G->self, fld::pos1, 530480, glm::vec3(0.0f, 0.0f, 0.0f));
+		t1 = QCPP_ADDRESS(G->self, fld::pos1_z, 530483);
 		QCPP_STOREP(t1, QI(E(G->self)->frame));
 	}
 	// if (self.skin > 0) { self.pos2 = '0 0 0'; self.pos2_z = self.skin; }
 	if (E(G->self)->skin > 0.0f)
 	{
-		QSETV3(G->self, fld::pos2, 530479, glm::vec3(0.0f, 0.0f, 0.0f));
-		t1 = QCPP_ADDRESS(G->self, fld::pos2_z, 530482);
+		QSETV3(G->self, fld::pos2, 530488, glm::vec3(0.0f, 0.0f, 0.0f));
+		t1 = QCPP_ADDRESS(G->self, fld::pos2_z, 530491);
 		QCPP_STOREP(t1, QI(E(G->self)->skin));
 	}
 	// if (!ad_CheckZeroVector(self.mangle))
@@ -1115,7 +1115,7 @@ void ad_misc_model ()
 	if (!t0)
 	{
 		// self.angles = self.mangle;
-		QSETV3(G->self, fld::angles_x, 530489, E(G->self)->mangle);
+		QSETV3(G->self, fld::angles_x, 530498, E(G->self)->mangle);
 	}
 	// if (self.angles_y < 0 || self.ideal_yaw > 0)
 	t0 = QI(E(G->self)->angles.y < 0.0f);
@@ -1127,12 +1127,12 @@ void ad_misc_model ()
 	{
 		// self.angles_y = rint(random()*360);
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 360.0f);
-		QSETF(G->self, fld::angles_y, 530501, F(OFS_RETURN));
+		QSETF(G->self, fld::angles_y, 530510, F(OFS_RETURN));
 	}
 	// self.mangle = self.angles;
-	QSETV3(G->self, fld::mangle, 530504, E(G->self)->angles);
+	QSETV3(G->self, fld::mangle, 530513, E(G->self)->angles);
 	// if (world.model == "maps/ad_sepulcher.bsp") {
-	if (QCPP_SEQ(E(G->world)->model, QSTR(68486, "maps/ad_sepulcher.bsp")))
+	if (QCPP_SEQ(E(G->world)->model, QSTR(68493, "maps/ad_sepulcher.bsp")))
 	{
 		// if (ad_engine == ad_ENG_DPEXT && ad_ext_ftepart == ad_FALSE)
 		if ((G->ad_engine == G->VR_ATT_DAGGER_) && (G->ad_ext_ftepart == G->cVR_OffHand))
@@ -1156,22 +1156,22 @@ void ad_misc_model ()
 		// if (self.pos1_z < 0) self.frame = self.pos1_x;
 		if (E(G->self)->pos1.z < 0.0f)
 		{
-			QSETF(G->self, fld::frame, 530532, E(G->self)->pos1.x);
+			QSETF(G->self, fld::frame, 530541, E(G->self)->pos1.x);
 			// else self.frame = self.pos1_z;
 		}
 		else
 		{
-			QSETF(G->self, fld::frame, 530536, E(G->self)->pos1.z);
+			QSETF(G->self, fld::frame, 530545, E(G->self)->pos1.z);
 			// if (self.pos2_z < 0) self.frame = self.pos2_x;
 		}
 		if (E(G->self)->pos2.z < 0.0f)
 		{
-			QSETF(G->self, fld::frame, 530542, E(G->self)->pos2.x);
+			QSETF(G->self, fld::frame, 530551, E(G->self)->pos2.x);
 			// else self.skin = self.pos2_z;
 		}
 		else
 		{
-			QSETF(G->self, fld::skin, 530546, E(G->self)->pos2.z);
+			QSETF(G->self, fld::skin, 530555, E(G->self)->pos2.z);
 			// makestatic(self);
 		}
 		QBUILTIN(qb::makestatic, G->self);
@@ -1179,7 +1179,7 @@ void ad_misc_model ()
 		QCPP_LEAVE(); return;
 	}
 	// self.aflag = ad_FALSE;
-	QSETF(G->self, fld::aflag, 530551, 0.0f);
+	QSETF(G->self, fld::aflag, 530560, 0.0f);
 	// if (self.pos1_x != self.pos1_y) {
 	if (E(G->self)->pos1.x != E(G->self)->pos1.y)
 	{
@@ -1187,11 +1187,11 @@ void ad_misc_model ()
 		if (E(G->self)->pos1.x > E(G->self)->pos1.y)
 		{
 			// self.ad_frame_box = self.pos1_x;
-			QSETF(G->self, fld::ad_frame_box, 530562, E(G->self)->pos1.x);
+			QSETF(G->self, fld::ad_frame_box, 530571, E(G->self)->pos1.x);
 			// self.pos1_x = self.pos1_y;
-			QSETF(G->self, fld::pos1, 530565, E(G->self)->pos1.y);
+			QSETF(G->self, fld::pos1, 530574, E(G->self)->pos1.y);
 			// self.pos1_y = self.ad_frame_box;
-			QSETF(G->self, fld::pos1_y, 530568, E(G->self)->ad_frame_box);
+			QSETF(G->self, fld::pos1_y, 530577, E(G->self)->ad_frame_box);
 		}
 		// if (self.pos1_z == 0) {
 		if (E(G->self)->pos1.z == 0.0f)
@@ -1199,36 +1199,36 @@ void ad_misc_model ()
 			// if (self.pos1_x < 0) self.pos1_x = 0;
 			if (E(G->self)->pos1.x < 0.0f)
 			{
-				QSETF(G->self, fld::pos1, 530576, 0.0f);
+				QSETF(G->self, fld::pos1, 530585, 0.0f);
 			}
 			// self.pos1_z = ad_misc_model_RandomRange(self.pos1_x, self.pos1_y);
 			F(OFS_RETURN) = qc::ad_misc_model_RandomRange(E(G->self)->pos1.x, E(G->self)->pos1.y);
-			QSETF(G->self, fld::pos1_z, 530581, F(OFS_RETURN));
+			QSETF(G->self, fld::pos1_z, 530590, F(OFS_RETURN));
 			// else {
 			// self.pos1_z = ad_NEGATIVE;
 		}
 		else
 		{
-			QSETF(G->self, fld::pos1_z, 530584, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+			QSETF(G->self, fld::pos1_z, 530593, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 			// self.aflag = ad_TRUE;
-			QSETF(G->self, fld::aflag, 530586, G->TRUE_);
+			QSETF(G->self, fld::aflag, 530595, G->TRUE_);
 			// if (self.ad_framestart == 0) self.ad_framestart = self.pos1_x;
 			if (E(G->self)->ad_framestart == 0.0f)
 			{
-				QSETF(G->self, fld::ad_framestart, 530592, E(G->self)->pos1.x);
+				QSETF(G->self, fld::ad_framestart, 530601, E(G->self)->pos1.x);
 				// else if (self.ad_framestart < 0)
 			}
 			else if (E(G->self)->ad_framestart < 0.0f)
 			{
 				// self.ad_framestart = ad_misc_model_RandomRange(self.pos1_x, self.pos1_y);
 				F(OFS_RETURN) = qc::ad_misc_model_RandomRange(E(G->self)->pos1.x, E(G->self)->pos1.y);
-				QSETF(G->self, fld::ad_framestart, 530601, F(OFS_RETURN));
+				QSETF(G->self, fld::ad_framestart, 530610, F(OFS_RETURN));
 				// else self.ad_framestart = ad_misc_model_CheckRange(self.pos1_x, self.pos1_y, self.ad_framestart);
 			}
 			else
 			{
 				F(OFS_RETURN) = qc::ad_misc_model_CheckRange(E(G->self)->pos1.x, E(G->self)->pos1.y, E(G->self)->ad_framestart);
-				QSETF(G->self, fld::ad_framestart, 530608, F(OFS_RETURN));
+				QSETF(G->self, fld::ad_framestart, 530617, F(OFS_RETURN));
 				// else {
 				// if (self.pos1_z < 1) self.pos1 = '0 0 0';
 			}
@@ -1236,7 +1236,7 @@ void ad_misc_model ()
 	}
 	else if (E(G->self)->pos1.z < 1.0f)
 	{
-		QSETV3(G->self, fld::pos1, 530614, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::pos1, 530623, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// if (self.pos2_x != self.pos2_y) {
 	if (E(G->self)->pos2.x != E(G->self)->pos2.y)
@@ -1245,11 +1245,11 @@ void ad_misc_model ()
 		if (E(G->self)->pos2.x > E(G->self)->pos2.y)
 		{
 			// self.ad_frame_box = self.pos2_x;
-			QSETF(G->self, fld::ad_frame_box, 530625, E(G->self)->pos2.x);
+			QSETF(G->self, fld::ad_frame_box, 530634, E(G->self)->pos2.x);
 			// self.pos2_x = self.pos2_y;
-			QSETF(G->self, fld::pos2, 530628, E(G->self)->pos2.y);
+			QSETF(G->self, fld::pos2, 530637, E(G->self)->pos2.y);
 			// self.pos2_y = self.ad_frame_box;
-			QSETF(G->self, fld::pos2_y, 530631, E(G->self)->ad_frame_box);
+			QSETF(G->self, fld::pos2_y, 530640, E(G->self)->ad_frame_box);
 		}
 		// if (self.pos2_z == 0) {
 		if (E(G->self)->pos2.z == 0.0f)
@@ -1257,36 +1257,36 @@ void ad_misc_model ()
 			// if (self.pos2_x < 0) self.pos2_x = 0;
 			if (E(G->self)->pos2.x < 0.0f)
 			{
-				QSETF(G->self, fld::pos2, 530639, 0.0f);
+				QSETF(G->self, fld::pos2, 530648, 0.0f);
 			}
 			// self.pos2_z = ad_misc_model_RandomRange(self.pos2_x, self.pos2_y);
 			F(OFS_RETURN) = qc::ad_misc_model_RandomRange(E(G->self)->pos2.x, E(G->self)->pos2.y);
-			QSETF(G->self, fld::pos2_z, 530644, F(OFS_RETURN));
+			QSETF(G->self, fld::pos2_z, 530653, F(OFS_RETURN));
 			// else {
 			// self.pos2_z = ad_NEGATIVE;
 		}
 		else
 		{
-			QSETF(G->self, fld::pos2_z, 530647, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+			QSETF(G->self, fld::pos2_z, 530656, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 			// self.aflag = ad_TRUE;
-			QSETF(G->self, fld::aflag, 530649, G->TRUE_);
+			QSETF(G->self, fld::aflag, 530658, G->TRUE_);
 			// if (self.ad_skinstart == 0) self.ad_skinstart = self.pos2_x;
 			if (E(G->self)->ad_skinstart == 0.0f)
 			{
-				QSETF(G->self, fld::ad_skinstart, 530655, E(G->self)->pos2.x);
+				QSETF(G->self, fld::ad_skinstart, 530664, E(G->self)->pos2.x);
 				// else if (self.ad_skinstart < 0)
 			}
 			else if (E(G->self)->ad_skinstart < 0.0f)
 			{
 				// self.ad_skinstart = ad_misc_model_RandomRange(self.pos2_x, self.pos2_y);
 				F(OFS_RETURN) = qc::ad_misc_model_RandomRange(E(G->self)->pos2.x, E(G->self)->pos2.y);
-				QSETF(G->self, fld::ad_skinstart, 530664, F(OFS_RETURN));
+				QSETF(G->self, fld::ad_skinstart, 530673, F(OFS_RETURN));
 				// else self.ad_skinstart = ad_misc_model_CheckRange(self.pos2_x, self.pos2_y, self.ad_skinstart);
 			}
 			else
 			{
 				F(OFS_RETURN) = qc::ad_misc_model_CheckRange(E(G->self)->pos2.x, E(G->self)->pos2.y, E(G->self)->ad_skinstart);
-				QSETF(G->self, fld::ad_skinstart, 530671, F(OFS_RETURN));
+				QSETF(G->self, fld::ad_skinstart, 530680, F(OFS_RETURN));
 				// else {
 				// if (self.pos2_z < 1) self.pos2 = '0 0 0';
 			}
@@ -1294,13 +1294,13 @@ void ad_misc_model ()
 	}
 	else if (E(G->self)->pos2.z < 1.0f)
 	{
-		QSETV3(G->self, fld::pos2, 530677, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::pos2, 530686, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// if (!ad_CheckZeroVector(self.ad_rotateangles)) self.aflag = ad_TRUE;
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_rotateangles));
 	if (!t0)
 	{
-		QSETF(G->self, fld::aflag, 530683, G->TRUE_);
+		QSETF(G->self, fld::aflag, 530692, G->TRUE_);
 	}
 	// if (self.aflag == ad_TRUE) {
 	if (E(G->self)->aflag == G->TRUE_)
@@ -1308,17 +1308,17 @@ void ad_misc_model ()
 		// if (self.speed < 0.05) self.speed = 0.1;
 		if (E(G->self)->speed < 0.0500000007f)
 		{
-			QSETF(G->self, fld::speed, 530691, 0.100000001f);
+			QSETF(G->self, fld::speed, 530700, 0.100000001f);
 		}
 		// if (self.lip <= -2) self.lip = -2;   // Randomly pick
 		if (E(G->self)->lip <= -2.0f)
 		{
-			QSETF(G->self, fld::lip, 530696, -2.0f);
+			QSETF(G->self, fld::lip, 530705, -2.0f);
 			// else if (self.lip >= 0) self.lip = ad_TRUE; // Def = forward (1)
 		}
 		else if (E(G->self)->lip >= 0.0f)
 		{
-			QSETF(G->self, fld::lip, 530702, G->TRUE_);
+			QSETF(G->self, fld::lip, 530711, G->TRUE_);
 		}
 		// if (self.lip == -2) {
 		if (E(G->self)->lip == -2.0f)
@@ -1327,105 +1327,105 @@ void ad_misc_model ()
 			t0 = QI(qbi::random() < 0.5f);
 			if (t0)
 			{
-				QSETF(G->self, fld::lip, 530710, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+				QSETF(G->self, fld::lip, 530719, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 				// else self.lip = ad_TRUE;
 			}
 			else
 			{
-				QSETF(G->self, fld::lip, 530713, G->TRUE_);
+				QSETF(G->self, fld::lip, 530722, G->TRUE_);
 				// self.spawnflags = self.spawnflags | ad_MISC_MDLSETUP;
 			}
 		}
-		QSETF(G->self, fld::spawnflags, 530717, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+		QSETF(G->self, fld::spawnflags, 530726, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 		// if (self.ad_frameloop < -2) self.ad_frameloop = ad_MMLOOP_CONSTANT;
 		if (E(G->self)->ad_frameloop < -2.0f)
 		{
-			QSETF(G->self, fld::ad_frameloop, 530722, 0.0f);
+			QSETF(G->self, fld::ad_frameloop, 530731, 0.0f);
 			// else self.ad_frameloop = rint(self.ad_frameloop);
 		}
 		else
 		{
 			F(OFS_RETURN) = qbi::rint(E(G->self)->ad_frameloop);
-			QSETF(G->self, fld::ad_frameloop, 530727, F(OFS_RETURN));
+			QSETF(G->self, fld::ad_frameloop, 530736, F(OFS_RETURN));
 			// if (self.ad_skinloop < -2) self.ad_skinloop = ad_MMLOOP_CONSTANT;
 		}
 		if (E(G->self)->ad_skinloop < -2.0f)
 		{
-			QSETF(G->self, fld::ad_skinloop, 530732, 0.0f);
+			QSETF(G->self, fld::ad_skinloop, 530741, 0.0f);
 			// else self.ad_skinloop = rint(self.ad_skinloop);
 		}
 		else
 		{
 			F(OFS_RETURN) = qbi::rint(E(G->self)->ad_skinloop);
-			QSETF(G->self, fld::ad_skinloop, 530737, F(OFS_RETURN));
+			QSETF(G->self, fld::ad_skinloop, 530746, F(OFS_RETURN));
 			// if (self.ad_rotateloop < -2) self.ad_rotateloop = ad_MMLOOP_CONSTANT;
 		}
 		if (E(G->self)->ad_rotateloop < -2.0f)
 		{
-			QSETF(G->self, fld::ad_rotateloop, 530742, 0.0f);
+			QSETF(G->self, fld::ad_rotateloop, 530751, 0.0f);
 			// else self.ad_rotateloop = rint(self.ad_rotateloop);
 		}
 		else
 		{
 			F(OFS_RETURN) = qbi::rint(E(G->self)->ad_rotateloop);
-			QSETF(G->self, fld::ad_rotateloop, 530747, F(OFS_RETURN));
+			QSETF(G->self, fld::ad_rotateloop, 530756, F(OFS_RETURN));
 			// self.frame = self.ad_framestart;
 		}
-		QSETF(G->self, fld::frame, 530750, E(G->self)->ad_framestart);
+		QSETF(G->self, fld::frame, 530759, E(G->self)->ad_framestart);
 		// self.skin = self.ad_skinstart;
-		QSETF(G->self, fld::skin, 530753, E(G->self)->ad_skinstart);
+		QSETF(G->self, fld::skin, 530762, E(G->self)->ad_skinstart);
 	}
 	// if (self.target != "") {
-	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
 		// if (self.yaw_speed < 1) self.yaw_speed = 15;
 		if (E(G->self)->yaw_speed < 1.0f)
 		{
-			QSETF(G->self, fld::yaw_speed, 530761, 15.0f);
+			QSETF(G->self, fld::yaw_speed, 530770, 15.0f);
 		}
 		// if (self.ad_movespeed < 1) self.ad_movespeed = 50;
 		if (E(G->self)->ad_movespeed < 1.0f)
 		{
-			QSETF(G->self, fld::ad_movespeed, 530766, 50.0f);
+			QSETF(G->self, fld::ad_movespeed, 530775, 50.0f);
 		}
 		// self.delay = 0.1;
-		QSETF(G->self, fld::delay, 530768, 0.100000001f);
+		QSETF(G->self, fld::delay, 530777, 0.100000001f);
 		// if (self.speed < 0.05) self.speed = 0.1;
 		if (E(G->self)->speed < 0.0500000007f)
 		{
-			QSETF(G->self, fld::speed, 530773, 0.100000001f);
+			QSETF(G->self, fld::speed, 530782, 0.100000001f);
 		}
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MISC_MOVEMENT);
 		t0 = QI(E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
-		QSETF(G->self, fld::spawnflags, 530779, QF(t0));
+		QSETF(G->self, fld::spawnflags, 530788, QF(t0));
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_SPNSTATIC);
 		t0 = QI(E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_));
-		QSETF(G->self, fld::spawnflags, 530785, QF(t0));
+		QSETF(G->self, fld::spawnflags, 530794, QF(t0));
 		// else self.yaw_speed = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::yaw_speed, 530788, 0.0f);
+		QSETF(G->self, fld::yaw_speed, 530797, 0.0f);
 		// if (self.spawnflags & ad_MISC_MOVEMENT) {
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_SPNSTATIC);
 		t0 = QI(E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_));
-		QSETF(G->self, fld::spawnflags, 530798, QF(t0));
+		QSETF(G->self, fld::spawnflags, 530807, QF(t0));
 		// if (self.delay <= 0) self.delay = 0.2;
 		if (E(G->self)->delay <= 0.0f)
 		{
-			QSETF(G->self, fld::delay, 530803, 0.200000003f);
+			QSETF(G->self, fld::delay, 530812, 0.200000003f);
 		}
 		// if (self.spawnflags & ad_MISC_DROPTOFLOOR) {
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.movetype = ad_MOVETYPE_TOSS;
-		QSETF(G->self, fld::movetype, 530809, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		QSETF(G->self, fld::movetype, 530818, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// self.solid = ad_SOLID_BBOX;
-		QSETF(G->self, fld::solid, 530811, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::solid, 530820, G->VR_ATT_DAGGER_);
 		// setmodel(self, self.mdl);
 		QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
 		// if (ad_CheckZeroVector(self.ad_bbmins)) {
@@ -1441,37 +1441,37 @@ void ad_misc_model ()
 			QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 			// self.velocity = '0 0 0';
 		}
-		QSETV3(G->self, fld::velocity, 530829, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 530838, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if (ad_CheckZeroVector(self.ad_facevector)) self.ad_facevector = '-90 0 0';
 		t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_facevector) != 0.0f);
 		if (t0)
 		{
-			QSETV3(G->self, fld::ad_facevector, 530835, glm::vec3(-90.0f, 0.0f, 0.0f));
+			QSETV3(G->self, fld::ad_facevector, 530844, glm::vec3(-90.0f, 0.0f, 0.0f));
 		}
 		// traceline(self.origin, self.origin-'0 0 1024', ad_FALSE, self);
 		QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 1024.0f), G->cVR_OffHand, G->self);
 		// self.origin_z = self.origin_z + 6;
-		QSETF(G->self, fld::origin_z, 530846, E(G->self)->origin.z + 6.0f);
+		QSETF(G->self, fld::origin_z, 530855, E(G->self)->origin.z + 6.0f);
 		// droptofloor();
 		QBUILTIN(qb::droptofloor);
 		// self.oldorigin = self.origin;
-		QSETV3(G->self, fld::oldorigin, 530850, E(G->self)->origin);
+		QSETV3(G->self, fld::oldorigin, 530859, E(G->self)->origin);
 		// if (self.ad_normalangle > 0) {
 		if (E(G->self)->ad_normalangle > 0.0f)
 		{
 			// self.finalangle = vectoangles(trace_plane_normal);
 			QBUILTIN(qb::vectoangles, G->trace_plane_normal);
-			QSETV3(G->self, fld::finalangle, 530857, QV(OFS_RETURN));
+			QSETV3(G->self, fld::finalangle, 530866, QV(OFS_RETURN));
 			// self.finalangle_z = ad_anglemod(self.angles_y+180);
 			F(OFS_RETURN) = qc::ad_anglemod(E(G->self)->angles.y + 180.0f);
-			QSETF(G->self, fld::finalangle_z, 530862, F(OFS_RETURN));
+			QSETF(G->self, fld::finalangle_z, 530871, F(OFS_RETURN));
 			// self.finalangle_x = -self.finalangle_x;
-			QSETF(G->self, fld::finalangle, 530866, 0.0f - E(G->self)->finalangle.x);
+			QSETF(G->self, fld::finalangle, 530875, 0.0f - E(G->self)->finalangle.x);
 			// makevectors(self.finalangle);
 			QBUILTIN(qb::makevectors, E(G->self)->finalangle);
 			// self.angles = vectoangles(v_up);
 			QBUILTIN(qb::vectoangles, G->v_up);
-			QSETV3(G->self, fld::angles_x, 530872, QV(OFS_RETURN));
+			QSETV3(G->self, fld::angles_x, 530881, QV(OFS_RETURN));
 		}
 		// if (self.ad_alphastart >= 1) {
 	}
@@ -1479,28 +1479,28 @@ void ad_misc_model ()
 	{
 		// self.ad_attachment = spawn();
 		QBUILTIN(qb::spawn);
-		QSETI(G->self, fld::ad_attachment, 530878, I(OFS_RETURN));
+		QSETI(G->self, fld::ad_attachment, 530887, I(OFS_RETURN));
 		// self.ad_attachment.owner = self;
-		QSETI(E(G->self)->ad_attachment, fld::owner, 530881, G->self);
+		QSETI(E(G->self)->ad_attachment, fld::owner, 530890, G->self);
 		// self.ad_attachment.origin = self.origin;
-		QSETV3(E(G->self)->ad_attachment, fld::origin, 530885, E(G->self)->origin);
+		QSETV3(E(G->self)->ad_attachment, fld::origin, 530894, E(G->self)->origin);
 		// self.alpha = 0.01;
-		QSETF(G->self, fld::alpha, 530887, 0.00999999978f);
+		QSETF(G->self, fld::alpha, 530896, 0.00999999978f);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 530892, G->ad_entity_state_use);
+		QSETI(G->self, fld::use, 530901, G->ad_entity_state_use);
 	}
 	// if (self.aflag == ad_TRUE) self.ad_estate_use = ad_misc_model_use;
 	if (E(G->self)->aflag == G->TRUE_)
 	{
-		QSETI(G->self, fld::ad_estate_use, 530897, G->ad_misc_model_use);
+		QSETI(G->self, fld::ad_estate_use, 530906, G->ad_misc_model_use);
 	}
 	// self.ad_estate_on = ad_misc_model_on;
-	QSETI(G->self, fld::ad_estate_on, 530899, G->ad_misc_model_on);
+	QSETI(G->self, fld::ad_estate_on, 530908, G->ad_misc_model_on);
 	// self.ad_estate_off = ad_misc_model_off;
-	QSETI(G->self, fld::ad_estate_off, 530901, G->ad_misc_model_off);
+	QSETI(G->self, fld::ad_estate_off, 530910, G->ad_misc_model_off);
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) ad_entity_state_off();
 	if ((float)((int)E(G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{
@@ -1519,7 +1519,7 @@ void ad_misc_gtkmodel ()
 {
 	QCPP_ENTERF(11234, 1);
 	// void() ad_misc_gtkmodel = { ad_misc_model(); };
-	QCPP_CALL(530911, 0, qct::ad_misc_model);
+	QCPP_CALL(530920, 0, qct::ad_misc_model);
 	QCPP_LEAVE(); return;
 }
 
@@ -1528,7 +1528,7 @@ void ad_mapobject_custom ()
 {
 	QCPP_ENTERF(11235, 4);
 	// void() ad_mapobject_custom = { self.mdl = self.model; ad_misc_model(); };
-	QSETI(G->self, fld::mdl, 530914, E(G->self)->model);
+	QSETI(G->self, fld::mdl, 530923, E(G->self)->model);
 	qc::ad_misc_model();
 	QCPP_LEAVE(); return;
 }

@@ -62,7 +62,7 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	last = ternary;
 	// if(kind < 0 || kind >= last || self.classname != "player")
 	t2 = kind >= last;
-	if (((kind < 0.0f) || t2) || QCPP_SNE(E(G->self)->classname, QSTR(53476, "player")))
+	if (((kind < 0.0f) || t2) || QCPP_SNE(E(G->self)->classname, QSTR(53483, "player")))
 	{
 		// return world;
 		return QRET(G->world);
@@ -83,11 +83,11 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	QBUILTIN(qb::setorigin, G->self, E(p)->origin + (fw * ahead));
 	// self.angles_y = vectoyaw(p.origin - self.origin);
 	QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->self)->origin);
-	QSETF(G->self, fld::angles_y, 283190, F(OFS_RETURN));
+	QSETF(G->self, fld::angles_y, 283199, F(OFS_RETURN));
 	// self.weapon = wid;
-	QSETF(G->self, fld::weapon, 283192, wid);
+	QSETF(G->self, fld::weapon, 283201, wid);
 	// self.weapon2 = wid2;
-	QSETF(G->self, fld::weapon2, 283194, wid2);
+	QSETF(G->self, fld::weapon2, 283203, wid2);
 	// VR_AM_Spawn(kind);
 	qc::VR_AM_Spawn(kind);
 	// entity g = self;
@@ -95,15 +95,15 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	// self = p;
 	G->self = p;
 	// if(g.classname == "" || !(g.flags & FL_MONSTER))
-	if (QCPP_SEQ(E(g_)->classname, QSTR(53418, "")) || !(float)((int)E(g_)->flags & (int)G->FL_MONSTER_))
+	if (QCPP_SEQ(E(g_)->classname, QSTR(53425, "")) || !(float)((int)E(g_)->flags & (int)G->FL_MONSTER_))
 	{
 		// return world;
 		return QRET(G->world);
 	}
 	// g.takedamage = DAMAGE_NO;
-	QSETF(g_, fld::takedamage, 283209, 0.0f);
+	QSETF(g_, fld::takedamage, 283218, 0.0f);
 	// g.health = 1000;
-	QSETF(g_, fld::health, 283211, 1000.0f);
+	QSETF(g_, fld::health, 283220, 1000.0f);
 	// return g;
 	return QRET(g_);
 }
@@ -116,22 +116,22 @@ void VR_StudioSubject_Remove (int g_)
 	if (E(g_)->vr_ag_prop)
 	{
 		// g.vr_ag_prop.weaponinst = world;
-		QSETI(E(g_)->vr_ag_prop, fld::weaponinst, 283217, G->world);
+		QSETI(E(g_)->vr_ag_prop, fld::weaponinst, 283226, G->world);
 		// remove(g.vr_ag_prop);
 		QBUILTIN(qb::remove, QF(E(g_)->vr_ag_prop));
 	}
 	// g.vr_ag_prop = world;
-	QSETI(g_, fld::vr_ag_prop, 283221, G->world);
+	QSETI(g_, fld::vr_ag_prop, 283230, G->world);
 	// if(g.vr_ag_prop2)
 	if (E(g_)->vr_ag_prop2)
 	{
 		// g.vr_ag_prop2.weaponinst = world;
-		QSETI(E(g_)->vr_ag_prop2, fld::weaponinst, 283226, G->world);
+		QSETI(E(g_)->vr_ag_prop2, fld::weaponinst, 283235, G->world);
 		// remove(g.vr_ag_prop2);
 		QBUILTIN(qb::remove, QF(E(g_)->vr_ag_prop2));
 	}
 	// g.vr_ag_prop2 = world;
-	QSETI(g_, fld::vr_ag_prop2, 283230, G->world);
+	QSETI(g_, fld::vr_ag_prop2, 283239, G->world);
 	// remove(g);
 	QBUILTIN(qb::remove, g_);
 	// };
@@ -186,7 +186,7 @@ int VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 	if (G->vr_dzs_subject)
 	{
 		// vr_dzs_subject.vr_ag_dazzle_hold = 1;
-		QSETF(G->vr_dzs_subject, fld::vr_ag_dazzle_hold, 283263, 1.0f);
+		QSETF(G->vr_dzs_subject, fld::vr_ag_dazzle_hold, 283272, 1.0f);
 	}
 	// return vr_dzs_subject;
 	return QRET(G->vr_dzs_subject);
@@ -197,11 +197,11 @@ void VR_AS_BeastHold ()
 {
 	QCPP_ENTERF(4136, 8);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 283267, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 283276, G->time + 0.100000001f);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 283269, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 283278, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.enemy = world;
-	QSETI(G->self, fld::enemy, 283271, G->world);
+	QSETI(G->self, fld::enemy, 283280, G->world);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -210,7 +210,7 @@ void VR_AS_BeastHold ()
 int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 {
 	QCPP_ENTERF(4137, 1);
-	int t2 = I(84034); // (read before written on a path: the VM's slot)
+	int t2 = I(84051); // (read before written on a path: the VM's slot)
 	int p, g_, t1;
 	glm::vec3 fw, ternary, v0;
 	// if(vr_as_subject)
@@ -222,7 +222,7 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 		G->vr_as_subject = G->world;
 	}
 	// if(self.classname != "player")
-	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(53483, "player"))))
 	{
 		// return world;
 		return QRET(G->world);
@@ -241,7 +241,7 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	G->self = QBUILTINI(qb::spawn);
 	// setorigin(self, p.origin + fw * ahead + (mdl == "progs/wizard.mdl" ? '0 0 24' : '0 0 8'));
 	v0 = E(p)->origin + (fw * ahead);
-	if (QCPP_SEQ(mdl, QSTR(55474, "progs/wizard.mdl")))
+	if (QCPP_SEQ(mdl, QSTR(55481, "progs/wizard.mdl")))
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 24.0f);
 	}
@@ -252,37 +252,37 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	QBUILTIN(qb::setorigin, G->self, v0 + ternary);
 	// self.angles_y = vectoyaw(p.origin - self.origin);
 	QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->self)->origin);
-	QSETF(G->self, fld::angles_y, 283308, F(OFS_RETURN));
+	QSETF(G->self, fld::angles_y, 283317, F(OFS_RETURN));
 	// vr_ar_hold_roll = 1;
 	G->vr_ar_hold_roll = 1.0f;
 	// if(mdl == "progs/dog.mdl") { self.classname = "monster_dog"; monster_dog(); }
-	if (QCPP_SEQ(mdl, QSTR(55462, "progs/dog.mdl")))
+	if (QCPP_SEQ(mdl, QSTR(55469, "progs/dog.mdl")))
 	{
-		QSETI(G->self, fld::classname, 283313, QSTR(53512, "monster_dog"));
+		QSETI(G->self, fld::classname, 283322, QSTR(53519, "monster_dog"));
 		qc::monster_dog();
 		// else if(mdl == "progs/ogre.mdl") { self.classname = "monster_ogre"; monster_ogre(); }
 	}
-	else if (QCPP_SEQ(mdl, QSTR(55353, "progs/ogre.mdl")))
+	else if (QCPP_SEQ(mdl, QSTR(55360, "progs/ogre.mdl")))
 	{
-		QSETI(G->self, fld::classname, 283319, QSTR(53617, "monster_ogre"));
+		QSETI(G->self, fld::classname, 283328, QSTR(53624, "monster_ogre"));
 		qc::monster_ogre();
 		// else if(mdl == "progs/wizard.mdl") { self.classname = "monster_wizard"; monster_wizard(); }
 	}
-	else if (QCPP_SEQ(mdl, QSTR(55474, "progs/wizard.mdl")))
+	else if (QCPP_SEQ(mdl, QSTR(55481, "progs/wizard.mdl")))
 	{
-		QSETI(G->self, fld::classname, 283325, QSTR(53626, "monster_wizard"));
+		QSETI(G->self, fld::classname, 283334, QSTR(53633, "monster_wizard"));
 		qc::monster_wizard();
 		// else if(mdl == "progs/demon.mdl") { self.classname = "monster_demon1"; monster_demon1(); }
 	}
-	else if (QCPP_SEQ(mdl, QSTR(55461, "progs/demon.mdl")))
+	else if (QCPP_SEQ(mdl, QSTR(55468, "progs/demon.mdl")))
 	{
-		QSETI(G->self, fld::classname, 283331, QSTR(53513, "monster_demon1"));
+		QSETI(G->self, fld::classname, 283340, QSTR(53520, "monster_demon1"));
 		qc::monster_demon1();
 		// else if(mdl == "progs/shambler.mdl") { self.classname = "monster_shambler"; monster_shambler(); }
 	}
-	else if (QCPP_SEQ(mdl, QSTR(55471, "progs/shambler.mdl")))
+	else if (QCPP_SEQ(mdl, QSTR(55478, "progs/shambler.mdl")))
 	{
-		QSETI(G->self, fld::classname, 283337, QSTR(53623, "monster_shambler"));
+		QSETI(G->self, fld::classname, 283346, QSTR(53630, "monster_shambler"));
 		qc::monster_shambler();
 		// else { remove(self); self = p; vr_ar_hold_roll = 0; return world; }
 	}
@@ -300,10 +300,10 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	// self = p;
 	G->self = p;
 	// if(g.classname == "" || g.model == "")
-	t1 = QI(QCPP_SEQ(E(g_)->classname, QSTR(53418, "")));
+	t1 = QI(QCPP_SEQ(E(g_)->classname, QSTR(53425, "")));
 	if (!t1)
 	{
-		t2 = QI(QCPP_SEQ(E(g_)->model, QSTR(53418, "")));
+		t2 = QI(QCPP_SEQ(E(g_)->model, QSTR(53425, "")));
 	}
 	if (QF(t1) || QF(t2))
 	{
@@ -311,17 +311,17 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 		return QRET(G->world);
 	}
 	// g.flags = g.flags | FL_MONSTER; // (VR_AgArmor_SetCmd's wearers)
-	QSETF(g_, fld::flags, 283359, (float)((int)E(g_)->flags | (int)G->FL_MONSTER_));
+	QSETF(g_, fld::flags, 283368, (float)((int)E(g_)->flags | (int)G->FL_MONSTER_));
 	// g.takedamage = DAMAGE_NO;
-	QSETF(g_, fld::takedamage, 283361, 0.0f);
+	QSETF(g_, fld::takedamage, 283370, 0.0f);
 	// g.health = 1000;
-	QSETF(g_, fld::health, 283363, 1000.0f);
+	QSETF(g_, fld::health, 283372, 1000.0f);
 	// g.think = VR_AS_BeastHold;
-	QSETI(g_, fld::think, 283365, G->VR_AS_BeastHold);
+	QSETI(g_, fld::think, 283374, G->VR_AS_BeastHold);
 	// g.nextthink = time + 0.1;
-	QSETF(g_, fld::nextthink, 283368, G->time + 0.100000001f);
+	QSETF(g_, fld::nextthink, 283377, G->time + 0.100000001f);
 	// g.movetype = MOVETYPE_NONE;
-	QSETF(g_, fld::movetype, 283370, 0.0f);
+	QSETF(g_, fld::movetype, 283379, 0.0f);
 	// vr_as_subject = g;
 	G->vr_as_subject = g_;
 	// return g;

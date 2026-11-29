@@ -54,23 +54,23 @@ int VR_Motion_HandSub (float xHand)
 	// if(xHand == cVR_MainHand) return "main";
 	if (xHand == G->TRUE_)
 	{
-		return QRET(QSTR(53493, "main"));
+		return QRET(QSTR(53500, "main"));
 	}
 	// if(xHand == cVR_OffHand) return "off";
 	if (xHand == G->cVR_OffHand)
 	{
-		return QRET(QSTR(53494, "off"));
+		return QRET(QSTR(53501, "off"));
 	}
 	// return "both";
-	return QRET(QSTR(60179, "both"));
+	return QRET(QSTR(60186, "both"));
 }
 
 // vr_motion.qc:54
 void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 {
 	QCPP_ENTERF(4698, 6);
-	float hand, ternary_77488, decap;
-	int ternary, sub, point, oldSelf, b, oldSelf2, ternary_77498;
+	float hand, ternary_77505, decap;
+	int ternary, sub, point, oldSelf, b, oldSelf2, ternary_77515;
 	glm::vec3 at;
 	// if(!(xAttacker.flags & FL_CLIENT) || xTarg == xAttacker)
 	if ((!(float)((int)E(xAttacker)->flags & (int)G->FL_CLIENT_)) || (xTarg == xAttacker))
@@ -84,15 +84,15 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 		// VR_Motion_Event(vr_bash_counter ? "parrybash" : "bash", VR_Motion_HandSub(hit_hand), hit_hand, xDamage,
 		if (G->vr_bash_counter != 0.0f)
 		{
-			ternary = QSTR(54562, "parrybash");
+			ternary = QSTR(54569, "parrybash");
 		}
 		else
 		{
-			ternary = QSTR(54542, "bash");
+			ternary = QSTR(54549, "bash");
 		}
 		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand);
 		// hit_pos, xTarg, "");
-		qc::VR_Motion_Event(ternary, QI(F(OFS_RETURN)), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTR(53418, ""));
+		qc::VR_Motion_Event(ternary, QI(F(OFS_RETURN)), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTR(53425, ""));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -101,7 +101,7 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 	{
 		// VR_Motion_Event("shove", VR_Motion_HandSub(hit_hand), hit_hand, xDamage, hit_pos, xTarg, "");
 		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand);
-		qc::VR_Motion_Event(QSTR(54543, "shove"), QI(F(OFS_RETURN)), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTR(53418, ""));
+		qc::VR_Motion_Event(QSTR(54550, "shove"), QI(F(OFS_RETURN)), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTR(53425, ""));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -109,7 +109,7 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 	if (G->hit_kind == G->VR_ATT_DAGGER_)
 	{
 		// VR_Motion_Event("headbutt", "", -1, xDamage, hit_pos, xTarg, "");
-		qc::VR_Motion_Event(QSTR(61292, "headbutt"), QSTR(53418, ""), -1.0f, xDamage, G->hit_pos, xTarg, QSTR(53418, ""));
+		qc::VR_Motion_Event(QSTR(61299, "headbutt"), QSTR(53425, ""), -1.0f, xDamage, G->hit_pos, xTarg, QSTR(53425, ""));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -122,17 +122,17 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 	// float hand = hit_kind == QVR_HITKIND_MELEE ? hit_hand : -1;
 	if (G->hit_kind == G->TRUE_)
 	{
-		ternary_77488 = G->hit_hand;
+		ternary_77505 = G->hit_hand;
 	}
 	else
 	{
-		ternary_77488 = -1.0f;
+		ternary_77505 = -1.0f;
 	}
-	hand = ternary_77488;
+	hand = ternary_77505;
 	// string sub = "";
-	sub = QSTR(53418, "");
+	sub = QSTR(53425, "");
 	// string point = "";
-	point = QSTR(53418, "");
+	point = QSTR(53425, "");
 	// vector at = hit_pos;
 	at = G->hit_pos;
 	// if(hand >= 0 && xAttacker.ishuman)
@@ -158,7 +158,7 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 		}
 		// VR_Motion_Event("melee", sub, hand, xDamage, at, xTarg, point);
 	}
-	qc::VR_Motion_Event(QSTR(55232, "melee"), sub, hand, xDamage, at, xTarg, point);
+	qc::VR_Motion_Event(QSTR(55239, "melee"), sub, hand, xDamage, at, xTarg, point);
 	// if(hand >= 0 && xAttacker.ishuman)
 	if ((hand >= 0.0f) && E(xAttacker)->ishuman)
 	{
@@ -176,13 +176,13 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 			// VR_Motion_Event("decap", decap ? "yes" : "no", hand, 0, at, xTarg, vr_decap_judge_why);
 			if (decap != 0.0f)
 			{
-				ternary_77498 = QSTR(58121, "yes");
+				ternary_77515 = QSTR(58128, "yes");
 			}
 			else
 			{
-				ternary_77498 = QSTR(58122, "no");
+				ternary_77515 = QSTR(58129, "no");
 			}
-			qc::VR_Motion_Event(QSTR(61293, "decap"), ternary_77498, hand, 0.0f, at, xTarg, G->vr_decap_judge_why);
+			qc::VR_Motion_Event(QSTR(61300, "decap"), ternary_77515, hand, 0.0f, at, xTarg, G->vr_decap_judge_why);
 		}
 		// };
 	}
@@ -194,7 +194,7 @@ void VR_Motion_Sample (int xTarget)
 {
 	QCPP_ENTERF(4699, 1);
 	float hand, t0, t1;
-	int pb, ternary, ternary_77486, bm, bo;
+	int pb, ternary, ternary_77503, bm, bo;
 	glm::vec3 to, d, oldForward, oldRight, oldUp, parry, guard, v0;
 	// for(hand = 0; hand < 2; ++hand)
 	hand = 0.0f;
@@ -315,23 +315,23 @@ void VR_Motion_Sample (int xTarget)
 			// motionvalue(hand == cVR_MainHand ? "m_butt" : "o_butt", vr_parry_butt);
 			if (hand == G->TRUE_)
 			{
-				ternary = QSTR(61294, "m_butt");
+				ternary = QSTR(61301, "m_butt");
 			}
 			else
 			{
-				ternary = QSTR(61295, "o_butt");
+				ternary = QSTR(61302, "o_butt");
 			}
 			QBUILTIN(qb::motionvalue, ternary, G->vr_parry_butt);
 			// motionvalue(hand == cVR_MainHand ? "m_end" : "o_end", vr_parry_end);
 			if (hand == G->TRUE_)
 			{
-				ternary_77486 = QSTR(61296, "m_end");
+				ternary_77503 = QSTR(61303, "m_end");
 			}
 			else
 			{
-				ternary_77486 = QSTR(61297, "o_end");
+				ternary_77503 = QSTR(61304, "o_end");
 			}
-			QBUILTIN(qb::motionvalue, ternary_77486, G->vr_parry_end);
+			QBUILTIN(qb::motionvalue, ternary_77503, G->vr_parry_end);
 		}
 		// }
 		hand = hand + 1.0f;
@@ -365,7 +365,7 @@ void VR_Motion_Sample (int xTarget)
 	// parry_z = VR_Parry_ArmsCrossed(self, to);
 	parry.z = qc::VR_Parry_ArmsCrossed(G->self, to);
 	// motionvalue("parry", parry);
-	QBUILTIN(qb::motionvalue, QSTR(53808, "parry"), parry);
+	QBUILTIN(qb::motionvalue, QSTR(53815, "parry"), parry);
 	// entity bm = VR_Blow(cVR_MainHand);
 	bm = qc::VR_Blow(G->TRUE_);
 	// entity bo = VR_Blow(cVR_OffHand);
@@ -401,7 +401,7 @@ void VR_Motion_Sample (int xTarget)
 		guard.z = E(bo)->mh_push_dist;
 	}
 	// motionvalue("guard", guard);
-	QBUILTIN(qb::motionvalue, QSTR(61301, "guard"), guard);
+	QBUILTIN(qb::motionvalue, QSTR(61308, "guard"), guard);
 	// v_forward = oldForward;
 	G->v_forward = oldForward;
 	// v_right = oldRight;
@@ -415,7 +415,7 @@ void VR_Motion_Sample (int xTarget)
 	v0.x = t0;
 	v0.y = t1;
 	v0.z = F(OFS_RETURN);
-	QBUILTIN(qb::motionvalue, QSTR(61302, "m_blow"), v0);
+	QBUILTIN(qb::motionvalue, QSTR(61309, "m_blow"), v0);
 	// motionvalue("o_blow", [vlen(bo.mh_vfar), vlen(bo.mh_vgrip), meleerun(bo, FALSE)]);
 	t0 = qbi::vlen(E(bo)->mh_vfar);
 	t1 = qbi::vlen(E(bo)->mh_vgrip);
@@ -423,7 +423,7 @@ void VR_Motion_Sample (int xTarget)
 	v0.x = t0;
 	v0.y = t1;
 	v0.z = F(OFS_RETURN);
-	QBUILTIN(qb::motionvalue, QSTR(61303, "o_blow"), v0);
+	QBUILTIN(qb::motionvalue, QSTR(61310, "o_blow"), v0);
 	// VR_KdTrig_ChargeSample(); // (the shoulder charge's pose: `charge`, `charge_ok`)
 	qc::VR_KdTrig_ChargeSample();
 	// };

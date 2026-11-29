@@ -86,13 +86,13 @@ float VR_FlatThrow_ReleaseTime ()
 	QCPP_ENTERF(3215, 2);
 	// return min(0.5, max(0, cvar_hget(cvarh_vr_flat_throw_release_time)));
 	F(OFS_PARM0) = G->cvarh_vr_flat_throw_release_time;
-	QCPP_BUILTIN(217327, 1, 241); // cvar_hget
+	QCPP_BUILTIN(217336, 1, 241); // cvar_hget
 	F(OFS_PARM0) = 0.0f;
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(217330, 2, 58); // max
+	QCPP_BUILTIN(217339, 2, 58); // max
 	F(OFS_PARM0) = 0.5f;
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(217333, 2, 57); // min
+	QCPP_BUILTIN(217342, 2, 57); // min
 	return QRET(F(OFS_RETURN));
 }
 
@@ -111,7 +111,7 @@ float VR_FlatThrow_FollowTime ()
 float VR_FlatThrow_Bits ()
 {
 	QCPP_ENTERF(3217, 2);
-	float ternary, ternary_77483, t0;
+	float ternary, ternary_77500, t0;
 	// if(!self.vr_flatthrow_phase)
 	if (!QI(E(G->self)->vr_flatthrow_phase))
 	{
@@ -131,13 +131,13 @@ float VR_FlatThrow_Bits ()
 	t0 = t0 + ternary;
 	if (E(G->self)->vr_flatthrow_both != 0.0f)
 	{
-		ternary_77483 = 128.0f;
+		ternary_77500 = 128.0f;
 	}
 	else
 	{
-		ternary_77483 = 0.0f;
+		ternary_77500 = 0.0f;
 	}
-	return QRET(t0 + ternary_77483);
+	return QRET(t0 + ternary_77500);
 }
 
 // vr_flatgrenade.qc:104
@@ -148,10 +148,10 @@ int VR_FlatGrenade_HandName (float xHand)
 	// return xHand == cVR_MainHand ? "main" : "off";
 	if (xHand == G->TRUE_)
 	{
-		ternary = QSTR(53493, "main");
+		ternary = QSTR(53500, "main");
 		return QRET(ternary);
 	}
-	ternary = QSTR(53494, "off");
+	ternary = QSTR(53501, "off");
 	return QRET(ternary);
 }
 
@@ -163,40 +163,40 @@ void VR_FlatGrenade_SwapSlots ()
 	int e;
 	// float f = self.vr_flatgren_phase; self.vr_flatgren_phase = self.vr_flatgren2_phase; self.vr_flatgren2_phase = f;
 	f = E(G->self)->vr_flatgren_phase;
-	QSETF(G->self, fld::vr_flatgren_phase, 217375, E(G->self)->vr_flatgren2_phase);
-	QSETF(G->self, fld::vr_flatgren2_phase, 217377, f);
+	QSETF(G->self, fld::vr_flatgren_phase, 217384, E(G->self)->vr_flatgren2_phase);
+	QSETF(G->self, fld::vr_flatgren2_phase, 217386, f);
 	// f = self.vr_flatgren_hand; self.vr_flatgren_hand = self.vr_flatgren2_hand; self.vr_flatgren2_hand = f;
 	f = E(G->self)->vr_flatgren_hand;
-	QSETF(G->self, fld::vr_flatgren_hand, 217381, E(G->self)->vr_flatgren2_hand);
-	QSETF(G->self, fld::vr_flatgren2_hand, 217383, f);
+	QSETF(G->self, fld::vr_flatgren_hand, 217390, E(G->self)->vr_flatgren2_hand);
+	QSETF(G->self, fld::vr_flatgren2_hand, 217392, f);
 	// f = self.vr_flatgren_at; self.vr_flatgren_at = self.vr_flatgren2_at; self.vr_flatgren2_at = f;
 	f = E(G->self)->vr_flatgren_at;
-	QSETF(G->self, fld::vr_flatgren_at, 217387, E(G->self)->vr_flatgren2_at);
-	QSETF(G->self, fld::vr_flatgren2_at, 217389, f);
+	QSETF(G->self, fld::vr_flatgren_at, 217396, E(G->self)->vr_flatgren2_at);
+	QSETF(G->self, fld::vr_flatgren2_at, 217398, f);
 	// f = self.vr_flatgren_btn; self.vr_flatgren_btn = self.vr_flatgren2_btn; self.vr_flatgren2_btn = f;
 	f = E(G->self)->vr_flatgren_btn;
-	QSETF(G->self, fld::vr_flatgren_btn, 217393, E(G->self)->vr_flatgren2_btn);
-	QSETF(G->self, fld::vr_flatgren2_btn, 217395, f);
+	QSETF(G->self, fld::vr_flatgren_btn, 217402, E(G->self)->vr_flatgren2_btn);
+	QSETF(G->self, fld::vr_flatgren2_btn, 217404, f);
 	// f = self.vr_flatgren_bykey; self.vr_flatgren_bykey = self.vr_flatgren2_bykey; self.vr_flatgren2_bykey = f;
 	f = E(G->self)->vr_flatgren_bykey;
-	QSETF(G->self, fld::vr_flatgren_bykey, 217399, E(G->self)->vr_flatgren2_bykey);
-	QSETF(G->self, fld::vr_flatgren2_bykey, 217401, f);
+	QSETF(G->self, fld::vr_flatgren_bykey, 217408, E(G->self)->vr_flatgren2_bykey);
+	QSETF(G->self, fld::vr_flatgren2_bykey, 217410, f);
 	// f = self.vr_flatgren_launch; self.vr_flatgren_launch = self.vr_flatgren2_launch; self.vr_flatgren2_launch = f;
 	f = E(G->self)->vr_flatgren_launch;
-	QSETF(G->self, fld::vr_flatgren_launch, 217405, E(G->self)->vr_flatgren2_launch);
-	QSETF(G->self, fld::vr_flatgren2_launch, 217407, f);
+	QSETF(G->self, fld::vr_flatgren_launch, 217414, E(G->self)->vr_flatgren2_launch);
+	QSETF(G->self, fld::vr_flatgren2_launch, 217416, f);
 	// f = self.vr_flatgren_held; self.vr_flatgren_held = self.vr_flatgren2_held; self.vr_flatgren2_held = f;
 	f = E(G->self)->vr_flatgren_held;
-	QSETF(G->self, fld::vr_flatgren_held, 217411, E(G->self)->vr_flatgren2_held);
-	QSETF(G->self, fld::vr_flatgren2_held, 217413, f);
+	QSETF(G->self, fld::vr_flatgren_held, 217420, E(G->self)->vr_flatgren2_held);
+	QSETF(G->self, fld::vr_flatgren2_held, 217422, f);
 	// f = self.vr_hgren_want; self.vr_hgren_want = self.vr_flatgren2_want; self.vr_flatgren2_want = f;
 	f = E(G->self)->vr_hgren_want;
-	QSETF(G->self, fld::vr_hgren_want, 217417, E(G->self)->vr_flatgren2_want);
-	QSETF(G->self, fld::vr_flatgren2_want, 217419, f);
+	QSETF(G->self, fld::vr_hgren_want, 217426, E(G->self)->vr_flatgren2_want);
+	QSETF(G->self, fld::vr_flatgren2_want, 217428, f);
 	// entity e = self.vr_flatgren_ent; self.vr_flatgren_ent = self.vr_flatgren2_ent; self.vr_flatgren2_ent = e;
 	e = E(G->self)->vr_flatgren_ent;
-	QSETI(G->self, fld::vr_flatgren_ent, 217423, E(G->self)->vr_flatgren2_ent);
-	QSETI(G->self, fld::vr_flatgren2_ent, 217425, e);
+	QSETI(G->self, fld::vr_flatgren_ent, 217432, E(G->self)->vr_flatgren2_ent);
+	QSETI(G->self, fld::vr_flatgren2_ent, 217434, e);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -205,7 +205,7 @@ void VR_FlatGrenade_SwapSlots ()
 float VR_FlatGrenade_SlotBits ()
 {
 	QCPP_ENTERF(3220, 3);
-	float a, ternary, ternary_77484, b, ternary_77486, ternary_77487, t0;
+	float a, ternary, ternary_77501, b, ternary_77503, ternary_77504, t0;
 	// float a = self.vr_flatgren_phase ? self.vr_flatgren_phase + (self.vr_flatgren_hand == cVR_MainHand ? 8 : 0) : 0;
 	if (E(G->self)->vr_flatgren_phase != 0.0f)
 	{
@@ -218,32 +218,32 @@ float VR_FlatGrenade_SlotBits ()
 		{
 			ternary = 0.0f;
 		}
-		ternary_77484 = t0 + ternary;
+		ternary_77501 = t0 + ternary;
 	}
 	else
 	{
-		ternary_77484 = 0.0f;
+		ternary_77501 = 0.0f;
 	}
-	a = ternary_77484;
+	a = ternary_77501;
 	// float b = self.vr_flatgren2_phase ? self.vr_flatgren2_phase + (self.vr_flatgren2_hand == cVR_MainHand ? 8 : 0) : 0;
 	if (E(G->self)->vr_flatgren2_phase != 0.0f)
 	{
 		t0 = E(G->self)->vr_flatgren2_phase;
 		if (E(G->self)->vr_flatgren2_hand == G->TRUE_)
 		{
-			ternary_77486 = 8.0f;
+			ternary_77503 = 8.0f;
 		}
 		else
 		{
-			ternary_77486 = 0.0f;
+			ternary_77503 = 0.0f;
 		}
-		ternary_77487 = t0 + ternary_77486;
+		ternary_77504 = t0 + ternary_77503;
 	}
 	else
 	{
-		ternary_77487 = 0.0f;
+		ternary_77504 = 0.0f;
 	}
-	b = ternary_77487;
+	b = ternary_77504;
 	// return a + b * 2048;
 	return QRET(a + (b * 2048.0f));
 }
@@ -286,7 +286,7 @@ void VR_FlatGrenade_SlotOut (float xSwapped)
 	t0 = qc::VR_FlatGrenade_SlotBits();
 	t0 = t0 + qc::VR_FlatThrow_Bits();
 	t0 = t0 + qc::VR_FlatGrab_Bits();
-	QSETF(G->self, fld::vr_flatgren, 217478, t0);
+	QSETF(G->self, fld::vr_flatgren, 217487, t0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -324,22 +324,22 @@ void VR_FlatGrenade_Set (float xPhase)
 	QCPP_ENTERF(3224, 8);
 	int t0;
 	// self.vr_flatgren_phase = xPhase;
-	QSETF(G->self, fld::vr_flatgren_phase, 217496, xPhase);
+	QSETF(G->self, fld::vr_flatgren_phase, 217505, xPhase);
 	// self.vr_flatgren_at = time;
-	QSETF(G->self, fld::vr_flatgren_at, 217498, G->time);
+	QSETF(G->self, fld::vr_flatgren_at, 217507, G->time);
 	// self.vr_flatgren_bykey = FALSE;
-	QSETF(G->self, fld::vr_flatgren_bykey, 217500, 0.0f);
+	QSETF(G->self, fld::vr_flatgren_bykey, 217509, 0.0f);
 	// if(xPhase != VR_FLATGREN_THROWN)
 	if (xPhase != G->AID_LAVA_NAILS_)
 	{
 		// self.vr_flatgren_launch = 0;
-		QSETF(G->self, fld::vr_flatgren_launch, 217504, 0.0f);
+		QSETF(G->self, fld::vr_flatgren_launch, 217513, 0.0f);
 	}
 	// self.vr_flatgren = VR_FlatGrenade_SlotBits() + VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
 	t0 = QI(qc::VR_FlatGrenade_SlotBits());
 	t0 = QI(QF(t0) + qc::VR_FlatThrow_Bits());
 	t0 = QI(QF(t0) + qc::VR_FlatGrab_Bits());
-	QSETF(G->self, fld::vr_flatgren, 217512, QF(t0));
+	QSETF(G->self, fld::vr_flatgren, 217521, QF(t0));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -353,12 +353,12 @@ void VR_FlatGrenade_Cancel (int xWhy)
 	{
 		// dprint(sprintf("flat grenade: %s hand: over (%s)\n", VR_FlatGrenade_HandName(self.vr_flatgren_hand), xWhy));
 		I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(E(G->self)->vr_flatgren_hand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57458, "flat grenade: %s hand: over (%s)\n"), F(OFS_RETURN), xWhy));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57465, "flat grenade: %s hand: over (%s)\n"), F(OFS_RETURN), xWhy));
 	}
 	// self.vr_flatgren_ent = world;
-	QSETI(G->self, fld::vr_flatgren_ent, 217526, G->world);
+	QSETI(G->self, fld::vr_flatgren_ent, 217535, G->world);
 	// self.vr_hgren_want = 0; // (a wheel's kind never outlives its trip)
-	QSETF(G->self, fld::vr_hgren_want, 217528, 0.0f);
+	QSETF(G->self, fld::vr_hgren_want, 217537, 0.0f);
 	// VR_FlatGrenade_Set(VR_FLATGREN_NONE);
 	qc::VR_FlatGrenade_Set(G->cVR_OffHand);
 	// };
@@ -369,8 +369,8 @@ void VR_FlatGrenade_Cancel (int xWhy)
 float VR_FlatGrenade_OnGrip (float xHand)
 {
 	QCPP_ENTERF(3226, 6);
-	float t11 = F(77494); // (read before written on a path: the VM's slot)
-	float t16 = F(82270); // (read before written on a path: the VM's slot)
+	float t11 = F(77511); // (read before written on a path: the VM's slot)
+	float t16 = F(82287); // (read before written on a path: the VM's slot)
 	float t3;
 	// return VRGet2HAiming(self) && VRIsHandWeaponless(self, xHand) && !VRIsHandWeaponless(self, VRGetOtherHand(xHand)) &&
 	t3 = !(!(float)((int)E(G->self)->vrbits0 & (int)G->FL_MONSTER_));
@@ -434,7 +434,7 @@ float VR_FlatGrenade_HandFree (float xHand, float xGrip)
 float VR_FlatGrenade_Choose ()
 {
 	QCPP_ENTERF(3228, 8);
-	float t8 = F(82283); // (read before written on a path: the VM's slot)
+	float t8 = F(82300); // (read before written on a path: the VM's slot)
 	float t0, t5, t7;
 	// if(!VRIsHandWeaponless(self, cVR_MainHand) && !VRIsHandWeaponless(self, cVR_OffHand))
 	t0 = E(G->self)->weapon;
@@ -481,7 +481,7 @@ float VR_FlatGrenade_Choose ()
 void VR_FlatGrenade_PutBack ()
 {
 	QCPP_ENTERF(3229, 4);
-	float t1 = F(77485); // (read before written on a path: the VM's slot)
+	float t1 = F(77502); // (read before written on a path: the VM's slot)
 	float h, t0;
 	int g_;
 	// entity g = self.vr_flatgren_ent;
@@ -512,19 +512,19 @@ void VR_FlatGrenade_PutBack ()
 		QCPP_LEAVE(); return;
 	}
 	// VR_Hand_Release(self, h, "stow");
-	qc::VR_Hand_Release(G->self, h, QSTR(57459, "stow"));
+	qc::VR_Hand_Release(G->self, h, QSTR(57466, "stow"));
 	// g.carry_player = world;
-	QSETI(g_, fld::carry_player, 217681, G->world);
+	QSETI(g_, fld::carry_player, 217690, G->world);
 	// VR_HandGrenade_AmmoBack(self, g);
 	qc::VR_HandGrenade_AmmoBack(G->self, g_);
 	// VR_HandGrenade_AmmoChanged(self);
 	qc::VR_HandGrenade_AmmoChanged(G->self);
 	// sound(self, VRGetHandChannel(h), "vr/grenade_pouch.wav", 0.6, ATTN_NORM);
-	qc::sound(G->self, (G->FL_CLIENT_ * (h != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (h == G->cVR_OffHand)), QSTR(54673, "vr/grenade_pouch.wav"), 0.600000024f, G->TRUE_);
+	qc::sound(G->self, (G->FL_CLIENT_ * (h != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (h == G->cVR_OffHand)), QSTR(54680, "vr/grenade_pouch.wav"), 0.600000024f, G->TRUE_);
 	// remove(g);
 	QBUILTIN(qb::remove, g_);
 	// VR_FlatGrenade_Cancel("put back in the pouch");
-	qc::VR_FlatGrenade_Cancel(QSTR(57336, "put back in the pouch"));
+	qc::VR_FlatGrenade_Cancel(QSTR(57343, "put back in the pouch"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -533,9 +533,9 @@ void VR_FlatGrenade_PutBack ()
 float VR_HandGrenade_StowSlot (float xHand)
 {
 	QCPP_ENTERF(3230, 3);
-	float t1 = F(77490); // (read before written on a path: the VM's slot)
+	float t1 = F(77507); // (read before written on a path: the VM's slot)
 	float flat, t0, t6, t7;
-	int g_, why, ternary, ternary_77487, ternary_77488;
+	int g_, why, ternary, ternary_77504, ternary_77505;
 	// if(self.vr_flatgren_phase == VR_FLATGREN_FETCH && self.vr_flatgren_hand == xHand)
 	t0 = E(G->self)->vr_flatgren_phase == G->TRUE_;
 	if (QI(t0))
@@ -545,7 +545,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 	if (t0 && t1)
 	{
 		// VR_FlatGrenade_Cancel("the trip to the pouch called off: a pick of the weapon wheel or the holster menu");
-		qc::VR_FlatGrenade_Cancel(QSTR(57460, "the trip to the pouch called off: a pick of the weapon wheel..."));
+		qc::VR_FlatGrenade_Cancel(QSTR(57467, "the trip to the pouch called off: a pick of the weapon wheel..."));
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -568,7 +568,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 	if (E(g_)->vr_hgren_armed != 0.0f)
 	{
 		// why = "The grenade is armed: throw it or drop it.\n";
-		why = QSTR(57461, "The grenade is armed: throw it or drop it.\n");
+		why = QSTR(57468, "The grenade is armed: throw it or drop it.\n");
 		// else if(VR_HandGrenade_Ammo(self, g) + 1 > VR_HandGrenade_MaxAmmo(self, g))
 	}
 	else
@@ -578,7 +578,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 		if (QI(t0))
 		{
 			// why = "The pouch is full: throw the grenade or drop it.\n";
-			why = QSTR(57462, "The pouch is full: throw the grenade or drop it.\n");
+			why = QSTR(57469, "The pouch is full: throw the grenade or drop it.\n");
 		}
 		// if(why != string_null)
 	}
@@ -589,28 +589,28 @@ float VR_HandGrenade_StowSlot (float xHand)
 		// sprint(self, why);
 		qc::sprint(G->self, why);
 		// sound(self, VRGetHandChannel(xHand), "vr/pack_full.wav", 0.7, ATTN_NORM);
-		qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54258, "vr/pack_full.wav"), 0.699999988f, G->TRUE_);
+		qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54265, "vr/pack_full.wav"), 0.699999988f, G->TRUE_);
 		// VR_HandGrenade_Haptic(self, xHand, 0.12, 30, 0.8);
 		qc::VR_HandGrenade_Haptic(G->self, xHand, 0.119999997f, 30.0f, 0.800000012f);
 		// dprint(sprintf("grenade: hand %g: not put back (%s)\n", xHand, g.vr_hgren_armed ? "armed" : "the pouch is full"));
 		if (E(g_)->vr_hgren_armed != 0.0f)
 		{
-			ternary = QSTR(57464, "armed");
+			ternary = QSTR(57471, "armed");
 		}
 		else
 		{
-			ternary = QSTR(57465, "the pouch is full");
+			ternary = QSTR(57472, "the pouch is full");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57463, "grenade: hand %g: not put back (%s)\n"), xHand, ternary));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57470, "grenade: hand %g: not put back (%s)\n"), xHand, ternary));
 		// return FALSE;
 		return QRET(0.0f);
 	}
 	// float flat = VR_FlatPlay(self);
 	flat = qc::VR_FlatPlay(G->self);
 	// VR_Hand_Release(self, xHand, "stow");
-	qc::VR_Hand_Release(G->self, xHand, QSTR(57459, "stow"));
+	qc::VR_Hand_Release(G->self, xHand, QSTR(57466, "stow"));
 	// g.carry_player = world;
-	QSETI(g_, fld::carry_player, 217784, G->world);
+	QSETI(g_, fld::carry_player, 217793, G->world);
 	// VR_HandGrenade_AmmoBack(self, g);
 	qc::VR_HandGrenade_AmmoBack(G->self, g_);
 	// VR_HandGrenade_AmmoChanged(self);
@@ -618,7 +618,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 	// VR_Carry_HoldGiven(self, xHand, world);
 	qc::VR_Carry_HoldGiven(G->self, xHand, G->world);
 	// sound(self, VRGetHandChannel(xHand), "vr/grenade_pouch.wav", 0.6, ATTN_NORM);
-	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54673, "vr/grenade_pouch.wav"), 0.600000024f, G->TRUE_);
+	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54680, "vr/grenade_pouch.wav"), 0.600000024f, G->TRUE_);
 	// VR_HandGrenade_Haptic(self, xHand, 0.08, 90, 0.6);
 	qc::VR_HandGrenade_Haptic(G->self, xHand, 0.0799999982f, 90.0f, 0.600000024f);
 	// if(!flat)
@@ -635,23 +635,23 @@ float VR_HandGrenade_StowSlot (float xHand)
 	if (E(g_)->vr_hgren_multi != 0.0f)
 	{
 		// "multi-grenade" : "grenade", xHand, VR_HandGrenade_Ammo(self, g), g.vr_hgren_multi ? "multi-rockets" : "rockets"));
-		ternary_77487 = QSTR(54676, "multi-grenade");
+		ternary_77504 = QSTR(54683, "multi-grenade");
 	}
 	else
 	{
-		ternary_77487 = QSTR(53552, "grenade");
+		ternary_77504 = QSTR(53559, "grenade");
 	}
 	F(OFS_RETURN) = qc::VR_HandGrenade_Ammo(G->self, g_);
 	t7 = F(OFS_RETURN);
 	if (E(g_)->vr_hgren_multi != 0.0f)
 	{
-		ternary_77488 = QSTR(54677, "multi-rockets");
+		ternary_77505 = QSTR(54684, "multi-rockets");
 	}
 	else
 	{
-		ternary_77488 = QSTR(54051, "rockets");
+		ternary_77505 = QSTR(54058, "rockets");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57466, "grenade: hand %s put back in the pouch by a pick for hand %g..."), ternary_77487, xHand, t7, ternary_77488));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57473, "grenade: hand %s put back in the pouch by a pick for hand %g..."), ternary_77504, xHand, t7, ternary_77505));
 	// remove(g);
 	QBUILTIN(qb::remove, g_);
 	// if(self.vr_flatgren_phase && self.vr_flatgren_hand == xHand)
@@ -664,7 +664,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 	if (t6 && t7)
 	{
 		// VR_FlatGrenade_Cancel("put back in the pouch by a pick");
-		qc::VR_FlatGrenade_Cancel(QSTR(57467, "put back in the pouch by a pick"));
+		qc::VR_FlatGrenade_Cancel(QSTR(57474, "put back in the pouch by a pick"));
 	}
 	// return TRUE;
 	return QRET(G->TRUE_);
@@ -689,7 +689,7 @@ float VR_HandGrenade_Stow (float xHand)
 void VR_FlatGrenade_Key ()
 {
 	QCPP_ENTERF(3232, 2);
-	float t1 = F(77486); // (read before written on a path: the VM's slot)
+	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	float ph, h, t0, t3, t5;
 	int ternary, t9;
 	// if(!VR_FlatPlay(self) || !cvar_hget(cvarh_vr_flat_grenade) || self.health <= 0 || !self.ishuman)
@@ -725,7 +725,7 @@ void VR_FlatGrenade_Key ()
 	{
 		// dprint(sprintf("flat grenade: G: the %s hand is busy with one (phase %g)\n", VR_FlatGrenade_HandName(self.vr_flatgren_hand), ph));
 		I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(E(G->self)->vr_flatgren_hand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57468, "flat grenade: G: the %s hand is busy with one (phase %g)\n"), F(OFS_RETURN), ph));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57475, "flat grenade: G: the %s hand is busy with one (phase %g)\n"), F(OFS_RETURN), ph));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -733,9 +733,9 @@ void VR_FlatGrenade_Key ()
 	if (E(G->self)->ammo_rockets < 1.0f)
 	{
 		// sprint(self, "No rockets for a grenade.\n");
-		qc::sprint(G->self, QSTR(57469, "No rockets for a grenade.\n"));
+		qc::sprint(G->self, QSTR(57476, "No rockets for a grenade.\n"));
 		// dprint("flat grenade: G: the pouch is empty (no rockets)\n");
-		QBUILTIN(qb::dprint, QSTR(57470, "flat grenade: G: the pouch is empty (no rockets)\n"));
+		QBUILTIN(qb::dprint, QSTR(57477, "flat grenade: G: the pouch is empty (no rockets)\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -748,16 +748,16 @@ void VR_FlatGrenade_Key ()
 		t0 = E(G->self)->weapon;
 		t3 = t0 + (E(G->self)->weapon2 * 0.0f);
 		t5 = E(G->self)->weapon2;
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57471, "flat grenade: G: no free hand (main weapon %g, off weapon %g..."), t3, (E(G->self)->weapon * 0.0f) + t5, float(!(!(float)((int)E(G->self)->vrbits0 & (int)G->FL_MONSTER_)))));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57478, "flat grenade: G: no free hand (main weapon %g, off weapon %g..."), t3, (E(G->self)->weapon * 0.0f) + t5, float(!(!(float)((int)E(G->self)->vrbits0 & (int)G->FL_MONSTER_)))));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_flatgren_hand = h;
-	QSETF(G->self, fld::vr_flatgren_hand, 217940, h);
+	QSETF(G->self, fld::vr_flatgren_hand, 217949, h);
 	// self.vr_flatgren_ent = world;
-	QSETI(G->self, fld::vr_flatgren_ent, 217942, G->world);
+	QSETI(G->self, fld::vr_flatgren_ent, 217951, G->world);
 	// self.vr_hgren_want = 0; // (the pouch's own choice)
-	QSETF(G->self, fld::vr_hgren_want, 217944, 0.0f);
+	QSETF(G->self, fld::vr_hgren_want, 217953, 0.0f);
 	// VR_FlatGrenade_Set(VR_FLATGREN_FETCH);
 	qc::VR_FlatGrenade_Set(G->TRUE_);
 	// dprint(sprintf("flat grenade: G: the %s hand goes for the pouch%s\n", VR_FlatGrenade_HandName(h),
@@ -767,13 +767,13 @@ void VR_FlatGrenade_Key ()
 	t9 = QI(qc::VR_FlatGrenade_OnGrip(h) != 0.0f);
 	if (t9)
 	{
-		ternary = QSTR(57473, " (off the weapon's grip)");
+		ternary = QSTR(57480, " (off the weapon's grip)");
 	}
 	else
 	{
-		ternary = QSTR(53418, "");
+		ternary = QSTR(53425, "");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57472, "flat grenade: G: the %s hand goes for the pouch%s\n"), t3, ternary));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57479, "flat grenade: G: the %s hand goes for the pouch%s\n"), t3, ternary));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -782,18 +782,18 @@ void VR_FlatGrenade_Key ()
 void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 {
 	QCPP_ENTERF(3233, 2);
-	float t1 = F(77496); // (read before written on a path: the VM's slot)
-	float t11 = F(82309); // (read before written on a path: the VM's slot)
-	float same, ternary_77488, flat, ternary_77491, ternary_77492, t0, t9;
-	int kind, ternary, held, ternary_77489, g_, ternary_77494;
+	float t1 = F(77513); // (read before written on a path: the VM's slot)
+	float t11 = F(82326); // (read before written on a path: the VM's slot)
+	float same, ternary_77505, flat, ternary_77508, ternary_77509, t0, t9;
+	int kind, ternary, held, ternary_77506, g_, ternary_77511;
 	// string kind = xMulti ? "CLUSTER" : "GRENADE";
 	if (xMulti != 0.0f)
 	{
-		ternary = QSTR(57474, "CLUSTER");
+		ternary = QSTR(57481, "CLUSTER");
 	}
 	else
 	{
-		ternary = QSTR(57475, "GRENADE");
+		ternary = QSTR(57482, "GRENADE");
 	}
 	kind = ternary;
 	// if(!self.ishuman || !cvar_hget(cvarh_vr_handgrenade))
@@ -805,7 +805,7 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 	if (t0 || t1)
 	{
 		// dprint(sprintf("weapon wheel: hand %g, %s: no grenade pouch\n", xHand, kind));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57476, "weapon wheel: hand %g, %s: no grenade pouch\n"), xHand, kind));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57483, "weapon wheel: hand %g, %s: no grenade pouch\n"), xHand, kind));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -827,12 +827,12 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 		if (same != 0.0f)
 		{
 			// dprint(sprintf("weapon wheel: hand %g, %s: the one held put back\n", xHand, kind));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57477, "weapon wheel: hand %g, %s: the one held put back\n"), xHand, kind));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57484, "weapon wheel: hand %g, %s: the one held put back\n"), xHand, kind));
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// dprint(sprintf("weapon wheel: hand %g, %s: the one held put back, swapped\n", xHand, kind));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57478, "weapon wheel: hand %g, %s: the one held put back, swapped\n"), xHand, kind));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57485, "weapon wheel: hand %g, %s: the one held put back, swapped\n"), xHand, kind));
 		// else if(!VR_HandGrenade_Stow(xHand)) // (flat-screen play's trip to the pouch with that hand: called off, another kind asked)
 	}
 	else
@@ -847,26 +847,26 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 	}
 	if (xMulti != 0.0f)
 	{
-		ternary_77488 = E(G->self)->ammo_multi_rockets;
+		ternary_77505 = E(G->self)->ammo_multi_rockets;
 	}
 	else
 	{
-		ternary_77488 = E(G->self)->ammo_rockets;
+		ternary_77505 = E(G->self)->ammo_rockets;
 	}
-	if (ternary_77488 < 1.0f)
+	if (ternary_77505 < 1.0f)
 	{
 		// sprint(self, xMulti ? "No multi-rockets for a grenade.\n" : "No rockets for a grenade.\n");
 		if (xMulti != 0.0f)
 		{
-			ternary_77489 = QSTR(57479, "No multi-rockets for a grenade.\n");
+			ternary_77506 = QSTR(57486, "No multi-rockets for a grenade.\n");
 		}
 		else
 		{
-			ternary_77489 = QSTR(57469, "No rockets for a grenade.\n");
+			ternary_77506 = QSTR(57476, "No rockets for a grenade.\n");
 		}
-		qc::sprint(G->self, ternary_77489);
+		qc::sprint(G->self, ternary_77506);
 		// dprint(sprintf("weapon wheel: hand %g, %s: the pouch is empty\n", xHand, kind));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57480, "weapon wheel: hand %g, %s: the pouch is empty\n"), xHand, kind));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57487, "weapon wheel: hand %g, %s: the pouch is empty\n"), xHand, kind));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -883,7 +883,7 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 	{
 		// VR_FlatGrenade_HandName(self.vr_flatgren_hand), self.vr_flatgren_phase));
 		I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(E(G->self)->vr_flatgren_hand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57481, "weapon wheel: hand %g, %s: the %s hand is busy with one (pha..."), xHand, kind, F(OFS_RETURN), E(G->self)->vr_flatgren_phase));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57488, "weapon wheel: hand %g, %s: the %s hand is busy with one (pha..."), xHand, kind, F(OFS_RETURN), E(G->self)->vr_flatgren_phase));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -892,9 +892,9 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 	if (I(OFS_RETURN) != G->world)
 	{
 		// sprint(self, "That hand carries something: drop it first.\n");
-		qc::sprint(G->self, QSTR(57327, "That hand carries something: drop it first.\n"));
+		qc::sprint(G->self, QSTR(57334, "That hand carries something: drop it first.\n"));
 		// dprint(sprintf("weapon wheel: hand %g, %s: the hand carries something\n", xHand, kind));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57482, "weapon wheel: hand %g, %s: the hand carries something\n"), xHand, kind));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57489, "weapon wheel: hand %g, %s: the hand carries something\n"), xHand, kind));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -908,7 +908,7 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 		if (!(((E(G->self)->weapon * (xHand != G->cVR_OffHand)) + t11) == 0.0f))
 		{
 			// dprint(sprintf("weapon wheel: hand %g, %s: its weapon stays (not holstered)\n", xHand, kind));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57483, "weapon wheel: hand %g, %s: its weapon stays (not holstered)\n"), xHand, kind));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57490, "weapon wheel: hand %g, %s: its weapon stays (not holstered)\n"), xHand, kind));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -920,28 +920,28 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 		if (!qc::VR_FlatGrenade_HandFree(xHand, G->cVR_OffHand) && !qc::VR_FlatGrenade_HandFree(xHand, G->TRUE_))
 		{
 			// dprint(sprintf("weapon wheel: hand %g, %s: the hand is not free\n", xHand, kind));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57484, "weapon wheel: hand %g, %s: the hand is not free\n"), xHand, kind));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57491, "weapon wheel: hand %g, %s: the hand is not free\n"), xHand, kind));
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// self.vr_flatgren_hand = xHand;
-		QSETF(G->self, fld::vr_flatgren_hand, 218131, xHand);
+		QSETF(G->self, fld::vr_flatgren_hand, 218140, xHand);
 		// self.vr_flatgren_ent = world;
-		QSETI(G->self, fld::vr_flatgren_ent, 218133, G->world);
+		QSETI(G->self, fld::vr_flatgren_ent, 218142, G->world);
 		// self.vr_hgren_want = xMulti ? VR_HGREN_WANT_MULTI : VR_HGREN_WANT_GRENADE;
 		if (xMulti != 0.0f)
 		{
-			ternary_77491 = G->VR_ATT_DAGGER_;
+			ternary_77508 = G->VR_ATT_DAGGER_;
 		}
 		else
 		{
-			ternary_77491 = G->TRUE_;
+			ternary_77508 = G->TRUE_;
 		}
-		QSETF(G->self, fld::vr_hgren_want, 218140, ternary_77491);
+		QSETF(G->self, fld::vr_hgren_want, 218149, ternary_77508);
 		// VR_FlatGrenade_Set(VR_FLATGREN_FETCH);
 		qc::VR_FlatGrenade_Set(G->TRUE_);
 		// dprint(sprintf("weapon wheel: hand %g, %s: the hand goes for the pouch\n", xHand, kind));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57485, "weapon wheel: hand %g, %s: the hand goes for the pouch\n"), xHand, kind));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57492, "weapon wheel: hand %g, %s: the hand goes for the pouch\n"), xHand, kind));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -950,20 +950,20 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 	if (!QI(t9))
 	{
 		// dprint(sprintf("weapon wheel: hand %g, %s: the hand is not free\n", xHand, kind));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57484, "weapon wheel: hand %g, %s: the hand is not free\n"), xHand, kind));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57491, "weapon wheel: hand %g, %s: the hand is not free\n"), xHand, kind));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_hgren_want = xMulti ? VR_HGREN_WANT_MULTI : VR_HGREN_WANT_GRENADE;
 	if (xMulti != 0.0f)
 	{
-		ternary_77492 = G->VR_ATT_DAGGER_;
+		ternary_77509 = G->VR_ATT_DAGGER_;
 	}
 	else
 	{
-		ternary_77492 = G->TRUE_;
+		ternary_77509 = G->TRUE_;
 	}
-	QSETF(G->self, fld::vr_hgren_want, 218168, ternary_77492);
+	QSETF(G->self, fld::vr_hgren_want, 218177, ternary_77509);
 	// VR_HandGrenade_Take(xHand);
 	qc::VR_HandGrenade_Take(xHand);
 	// entity g = VR_Carry_Held(self, xHand);
@@ -977,13 +977,13 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 	// dprint(sprintf("weapon wheel: hand %g, %s: %s\n", xHand, kind, g != world ? "taken from the pouch" : "nothing came out"));
 	if (g_ != G->world)
 	{
-		ternary_77494 = QSTR(57487, "taken from the pouch");
+		ternary_77511 = QSTR(57494, "taken from the pouch");
 	}
 	else
 	{
-		ternary_77494 = QSTR(57488, "nothing came out");
+		ternary_77511 = QSTR(57495, "nothing came out");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57486, "weapon wheel: hand %g, %s: %s\n"), xHand, kind, ternary_77494));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57493, "weapon wheel: hand %g, %s: %s\n"), xHand, kind, ternary_77511));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1007,7 +1007,7 @@ void VR_Wheel_Grenade (float xHand, float xMulti)
 float VR_Wheel_TestHeld (float xHand)
 {
 	QCPP_ENTERF(3235, 2);
-	float r, ternary, ternary_77487, ternary_77488, t0, t1;
+	float r, ternary, ternary_77504, ternary_77505, t0, t1;
 	int p, g_;
 	// entity p = nextent(world);
 	p = QBUILTINI(qb::nextent, G->world);
@@ -1033,23 +1033,23 @@ float VR_Wheel_TestHeld (float xHand)
 		{
 			if (E(g_)->vr_hgren_multi != 0.0f)
 			{
-				ternary_77487 = 2.0f;
+				ternary_77504 = 2.0f;
 			}
 			else
 			{
-				ternary_77487 = 1.0f;
+				ternary_77504 = 1.0f;
 			}
-			ternary = ternary_77487;
+			ternary = ternary_77504;
 		}
 		if (E(g_)->vr_hgren_armed != 0.0f)
 		{
-			ternary_77488 = 10.0f;
+			ternary_77505 = 10.0f;
 		}
 		else
 		{
-			ternary_77488 = 0.0f;
+			ternary_77505 = 0.0f;
 		}
-		r = ternary + ternary_77488;
+		r = ternary + ternary_77505;
 	}
 	// if(p.vr_flatgren_phase && p.vr_flatgren_hand == xHand)
 	t0 = E(p)->vr_flatgren_phase;
@@ -1208,20 +1208,20 @@ void VR_FlatGrenade_Throw (float xHand, int g_, float xHeld)
 	// vector dir = vr_flatthrow_dir;
 	dir = G->vr_flatthrow_dir;
 	// VR_Hand_Release(self, xHand, "throw");
-	qc::VR_Hand_Release(G->self, xHand, QSTR(54251, "throw"));
+	qc::VR_Hand_Release(G->self, xHand, QSTR(54258, "throw"));
 	// setorigin(g, start);
 	QBUILTIN(qb::setorigin, g_, start);
 	// VR_Carry_Loose(g);
 	qc::VR_Carry_Loose(g_);
 	// g.vr_spin = '0 0 0';
-	QSETV3(g_, fld::vr_spin, 218433, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(g_, fld::vr_spin, 218442, glm::vec3(0.0f, 0.0f, 0.0f));
 	// VR_Carry_Throw(g, dir * speed); // (the carry's throw: its true-scale gravity; fast, a missile)
 	qc::VR_Carry_Throw(g_, dir * speed);
 	// g.velocity = g.velocity + self.velocity * VR_Throw_Inherit(self);
 	v0 = E(g_)->velocity;
 	v1 = E(G->self)->velocity;
 	v1 = v1 * qc::VR_Throw_Inherit(G->self);
-	QSETV3(g_, fld::velocity, 218445, v0 + v1);
+	QSETV3(g_, fld::velocity, 218454, v0 + v1);
 	// VR_Grenade_Released(g, xHand); // (the player's now; armed already)
 	qc::VR_Grenade_Released(g_, xHand);
 	// vr_flatgren_thrown++;
@@ -1254,10 +1254,10 @@ void VR_FlatGrenade_Throw (float xHand, int g_, float xHeld)
 	I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(xHand);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qbi::vlen(E(g_)->velocity);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57489, "flat grenade: thrown by the %s hand after %.2f s wound up: %..."), t0, xHeld, F(OFS_RETURN), k * 100.0f, hi, E(g_)->vr_gren_fuse - G->time));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57496, "flat grenade: thrown by the %s hand after %.2f s wound up: %..."), t0, xHeld, F(OFS_RETURN), k * 100.0f, hi, E(g_)->vr_gren_fuse - G->time));
 	// dprint(sprintf("flat grenade: launched %.1f deg above level, %.1f above the crosshair, %.1f u/s\n", launch, up, vlen(g.velocity)));
 	F(OFS_RETURN) = qbi::vlen(E(g_)->velocity);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57490, "flat grenade: launched %.1f deg above level, %.1f above the ..."), launch, up, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57497, "flat grenade: launched %.1f deg above level, %.1f above the ..."), launch, up, F(OFS_RETURN)));
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// vector gOff = start - VRGetHeadPos(self);
@@ -1271,9 +1271,9 @@ void VR_FlatGrenade_Throw (float xHand, int g_, float xHeld)
 	{
 		ternary = 0.0f;
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57491, "flat grenade: left the hand %.3f s after the release, %.1f f..."), ternary, qdot(gOff, G->v_forward)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57498, "flat grenade: left the hand %.3f s after the release, %.1f f..."), ternary, qdot(gOff, G->v_forward)));
 	// self.vr_flatgren_ent = world;
-	QSETI(G->self, fld::vr_flatgren_ent, 218511, G->world);
+	QSETI(G->self, fld::vr_flatgren_ent, 218520, G->world);
 	// VR_FlatGrenade_Set(VR_FLATGREN_THROWN);
 	qc::VR_FlatGrenade_Set(G->AID_LAVA_NAILS_);
 	// };
@@ -1298,11 +1298,11 @@ void VR_FlatGrenade_LetGo (float xHand, int g_, float xHeld)
 	// VR_FlatGrenade_Set(VR_FLATGREN_THROWN);
 	qc::VR_FlatGrenade_Set(G->AID_LAVA_NAILS_);
 	// self.vr_flatgren_launch = time + rt;
-	QSETF(G->self, fld::vr_flatgren_launch, 218528, G->time + rt);
+	QSETF(G->self, fld::vr_flatgren_launch, 218537, G->time + rt);
 	// self.vr_flatgren_held = xHeld;
-	QSETF(G->self, fld::vr_flatgren_held, 218530, xHeld);
+	QSETF(G->self, fld::vr_flatgren_held, 218539, xHeld);
 	// dprint(sprintf("flat grenade: let go of after %.2f s wound up: carried on %.2f s into the follow-through\n", xHeld, rt));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57492, "flat grenade: let go of after %.2f s wound up: carried on %...."), xHeld, rt));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57499, "flat grenade: let go of after %.2f s wound up: carried on %...."), xHeld, rt));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1311,9 +1311,9 @@ void VR_FlatGrenade_LetGo (float xHand, int g_, float xHeld)
 void VR_FlatGrenade_Adopt ()
 {
 	QCPP_ENTERF(3243, 2);
-	float t1 = F(77488); // (read before written on a path: the VM's slot)
+	float t1 = F(77505); // (read before written on a path: the VM's slot)
 	float h, ternary, t0, t2, t6, t7, t8;
-	int g_, ternary_77485, ternary_77486;
+	int g_, ternary_77502, ternary_77503;
 	// if(!VR_FlatPlay(self) || !cvar_hget(cvarh_vr_flat_grenade) || self.health <= 0 || !self.ishuman)
 	t0 = !qc::VR_FlatPlay(G->self);
 	if (!QI(t0))
@@ -1389,12 +1389,12 @@ void VR_FlatGrenade_Adopt ()
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_flatgren_hand = h;
-	QSETF(G->self, fld::vr_flatgren_hand, 218612, h);
+	QSETF(G->self, fld::vr_flatgren_hand, 218621, h);
 	// self.vr_flatgren_ent = g;
-	QSETI(G->self, fld::vr_flatgren_ent, 218614, g_);
+	QSETI(G->self, fld::vr_flatgren_ent, 218623, g_);
 	// self.vr_flatgren_btn = VRGetFireButtonPressed(h); // (a button already down arms nothing)
 	t8 = (E(G->self)->button0 * (h != G->cVR_OffHand)) + (E(G->self)->button3 * (h == G->cVR_OffHand));
-	QSETF(G->self, fld::vr_flatgren_btn, 218623, t8);
+	QSETF(G->self, fld::vr_flatgren_btn, 218632, t8);
 	// VR_FlatGrenade_Set(VR_HandGrenade_Armed(g) ? VR_FLATGREN_ARMED : VR_FLATGREN_HELD);
 	t6 = qc::VR_HandGrenade_Armed(g_) != 0.0f;
 	if (QI(t6))
@@ -1413,23 +1413,23 @@ void VR_FlatGrenade_Adopt ()
 	t7 = qc::VR_HandGrenade_Armed(g_) != 0.0f;
 	if (QI(t7))
 	{
-		ternary_77485 = QSTR(57494, "live");
+		ternary_77502 = QSTR(57501, "live");
 	}
 	else
 	{
-		ternary_77485 = QSTR(57495, "dud");
+		ternary_77502 = QSTR(57502, "dud");
 	}
 	t7 = qc::VR_HandGrenade_Armed(g_) != 0.0f;
 	if (QI(t7))
 	{
-		ternary_77486 = QSTR(57496, "the fire button throws it");
+		ternary_77503 = QSTR(57503, "the fire button throws it");
 		// "the fire button arms it"));
 	}
 	else
 	{
-		ternary_77486 = QSTR(57497, "the fire button arms it");
+		ternary_77503 = QSTR(57504, "the fire button arms it");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57493, "flat grenade: the %s hand took a %s grenade (%s): as after G..."), t6, ternary_77485, QF(E(g_)->classname), ternary_77486));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57500, "flat grenade: the %s hand took a %s grenade (%s): as after G..."), t6, ternary_77502, QF(E(g_)->classname), ternary_77503));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1438,10 +1438,10 @@ void VR_FlatGrenade_Adopt ()
 float VR_FlatGrenade_Owns (int g_)
 {
 	QCPP_ENTERF(3244, 2);
-	float t2 = F(82327); // (read before written on a path: the VM's slot)
-	float t3 = F(82328); // (read before written on a path: the VM's slot)
+	float t2 = F(82344); // (read before written on a path: the VM's slot)
+	float t3 = F(82345); // (read before written on a path: the VM's slot)
 	float t0;
-	int t1 = I(82326); // (read before written on a path: the VM's slot)
+	int t1 = I(82343); // (read before written on a path: the VM's slot)
 	// return g != world && ((self.vr_flatgren_ent == g && self.vr_flatgren_phase >= VR_FLATGREN_HELD &&
 	t0 = g_ != G->world;
 	if (QI(t0))
@@ -1528,14 +1528,14 @@ void VR_FlatGrenade_HandsSwapped (int ent)
 			// self.vr_flatgren_hand = VRGetOtherHand(self.vr_flatgren_hand);
 			t0 = E(G->self)->vr_flatgren_hand;
 			t6 = (G->cVR_OffHand * (t0 != G->cVR_OffHand)) + (t0 == G->cVR_OffHand);
-			QSETF(G->self, fld::vr_flatgren_hand, 218733, t6);
+			QSETF(G->self, fld::vr_flatgren_hand, 218742, t6);
 			// self.vr_flatgren_btn = VRGetFireButtonPressed(self.vr_flatgren_hand);
 			t0 = E(G->self)->vr_flatgren_hand;
 			t11 = (E(G->self)->button0 * (t0 != G->cVR_OffHand)) + (E(G->self)->button3 * (t0 == G->cVR_OffHand));
-			QSETF(G->self, fld::vr_flatgren_btn, 218743, t11);
+			QSETF(G->self, fld::vr_flatgren_btn, 218752, t11);
 			// dprint(sprintf("flat swap: the quick grenade now the %s hand's\n", VR_FlatGrenade_HandName(self.vr_flatgren_hand)));
 			I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(E(G->self)->vr_flatgren_hand);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57498, "flat swap: the quick grenade now the %s hand's\n"), F(OFS_RETURN)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57505, "flat swap: the quick grenade now the %s hand's\n"), F(OFS_RETURN)));
 		}
 		// VR_FlatGrenade_SwapSlots();
 		qc::VR_FlatGrenade_SwapSlots();
@@ -1546,7 +1546,7 @@ void VR_FlatGrenade_HandsSwapped (int ent)
 	t0 = qc::VR_FlatGrenade_SlotBits();
 	t0 = t0 + qc::VR_FlatThrow_Bits();
 	t0 = t0 + qc::VR_FlatGrab_Bits();
-	QSETF(G->self, fld::vr_flatgren, 218761, t0);
+	QSETF(G->self, fld::vr_flatgren, 218770, t0);
 	// self = oself;
 	G->self = oself;
 	// };
@@ -1576,7 +1576,7 @@ void VR_FlatGrenade_Frame ()
 	t0 = qc::VR_FlatGrenade_SlotBits();
 	t0 = t0 + qc::VR_FlatThrow_Bits();
 	t0 = t0 + qc::VR_FlatGrab_Bits();
-	QSETF(G->self, fld::vr_flatgren, 218781, t0);
+	QSETF(G->self, fld::vr_flatgren, 218790, t0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1585,10 +1585,10 @@ void VR_FlatGrenade_Frame ()
 void VR_FlatGrenade_FrameSlot ()
 {
 	QCPP_ENTERF(3248, 2);
-	float t1 = F(77496); // (read before written on a path: the VM's slot)
-	float t5 = F(77500); // (read before written on a path: the VM's slot)
-	float ph, h, since, began, ternary_77490, btn, pressed, ternary_77494, t0, t4, t6, t8, t9;
-	int ternary, taken, lg, ternary_77489, g_;
+	float t1 = F(77513); // (read before written on a path: the VM's slot)
+	float t5 = F(77517); // (read before written on a path: the VM's slot)
+	float ph, h, since, began, ternary_77507, btn, pressed, ternary_77511, t0, t4, t6, t8, t9;
+	int ternary, taken, lg, ternary_77506, g_;
 	// float ph = self.vr_flatgren_phase;
 	ph = E(G->self)->vr_flatgren_phase;
 	// if(!ph)
@@ -1617,11 +1617,11 @@ void VR_FlatGrenade_FrameSlot ()
 		// VR_FlatGrenade_Cancel(self.health <= 0 ? "dead" : "not flat-screen play");
 		if (E(G->self)->health <= 0.0f)
 		{
-			ternary = QSTR(54769, "dead");
+			ternary = QSTR(54776, "dead");
 		}
 		else
 		{
-			ternary = QSTR(57499, "not flat-screen play");
+			ternary = QSTR(57506, "not flat-screen play");
 		}
 		qc::VR_FlatGrenade_Cancel(ternary);
 		// return;
@@ -1644,7 +1644,7 @@ void VR_FlatGrenade_FrameSlot ()
 		if (!QI(t0))
 		{
 			// VR_FlatGrenade_Cancel("the hand took something else");
-			qc::VR_FlatGrenade_Cancel(QSTR(57500, "the hand took something else"));
+			qc::VR_FlatGrenade_Cancel(QSTR(57507, "the hand took something else"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1656,21 +1656,21 @@ void VR_FlatGrenade_FrameSlot ()
 		if (taken == G->world || !E(taken)->vr_hgren)
 		{
 			// VR_FlatGrenade_Cancel("no grenade came out of the pouch");
-			qc::VR_FlatGrenade_Cancel(QSTR(57501, "no grenade came out of the pouch"));
+			qc::VR_FlatGrenade_Cancel(QSTR(57508, "no grenade came out of the pouch"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// self.vr_flatgren_ent = taken;
-		QSETI(G->self, fld::vr_flatgren_ent, 218847, taken);
+		QSETI(G->self, fld::vr_flatgren_ent, 218856, taken);
 		// self.vr_flatgren_btn = VRGetFireButtonPressed(h); // (a button already down arms nothing)
 		t6 = (E(G->self)->button0 * (h != G->cVR_OffHand)) + (E(G->self)->button3 * (h == G->cVR_OffHand));
-		QSETF(G->self, fld::vr_flatgren_btn, 218856, t6);
+		QSETF(G->self, fld::vr_flatgren_btn, 218865, t6);
 		// VR_FlatGrenade_Set(VR_FLATGREN_HELD);
 		qc::VR_FlatGrenade_Set(G->VR_ATT_DAGGER_);
 		// dprint(sprintf("flat grenade: the %s hand has it (%.2f s), %g rockets left\n", VR_FlatGrenade_HandName(h), since,
 		I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(h);
 		// self.ammo_rockets));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57502, "flat grenade: the %s hand has it (%.2f s), %g rockets left\n"), F(OFS_RETURN), since, E(G->self)->ammo_rockets));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57509, "flat grenade: the %s hand has it (%.2f s), %g rockets left\n"), F(OFS_RETURN), since, E(G->self)->ammo_rockets));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1687,7 +1687,7 @@ void VR_FlatGrenade_FrameSlot ()
 		if (t4 && t5)
 		{
 			// self.vr_flatgren_launch = 0;
-			QSETF(G->self, fld::vr_flatgren_launch, 218880, 0.0f);
+			QSETF(G->self, fld::vr_flatgren_launch, 218889, 0.0f);
 			// entity lg = self.vr_flatgren_ent;
 			lg = E(G->self)->vr_flatgren_ent;
 			// if(lg != world && VR_Carry_Held(self, h) == lg)
@@ -1698,15 +1698,15 @@ void VR_FlatGrenade_FrameSlot ()
 				// VR_FlatGrenade_Throw(h, lg, self.vr_flatgren_held);
 				qc::VR_FlatGrenade_Throw(h, lg, E(G->self)->vr_flatgren_held);
 				// self.vr_flatgren_at = began; // (the follow-through goes on from the key's release)
-				QSETF(G->self, fld::vr_flatgren_at, 218896, began);
+				QSETF(G->self, fld::vr_flatgren_at, 218905, began);
 				// return;
 				QCPP_LEAVE(); return;
 			}
 			// dprint(sprintf("flat grenade: the %s hand no longer holds its grenade at the release: nothing thrown\n", VR_FlatGrenade_HandName(h)));
 			I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(h);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57503, "flat grenade: the %s hand no longer holds its grenade at the..."), F(OFS_RETURN)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57510, "flat grenade: the %s hand no longer holds its grenade at the..."), F(OFS_RETURN)));
 			// self.vr_flatgren_ent = world;
-			QSETI(G->self, fld::vr_flatgren_ent, 218906, G->world);
+			QSETI(G->self, fld::vr_flatgren_ent, 218915, G->world);
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1727,21 +1727,21 @@ void VR_FlatGrenade_FrameSlot ()
 			I(OFS_RETURN) = qc::VR_Carry_Held(G->self, h);
 			if (I(OFS_RETURN) == G->world)
 			{
-				ternary_77489 = QSTR(54835, "nothing");
+				ternary_77506 = QSTR(54842, "nothing");
 			}
 			else
 			{
-				ternary_77489 = E(qc::VR_Carry_Held(G->self, h))->classname;
+				ternary_77506 = E(qc::VR_Carry_Held(G->self, h))->classname;
 			}
 			if (h == G->cVR_OffHand)
 			{
-				ternary_77490 = E(G->self)->vr_hold_kind_off;
+				ternary_77507 = E(G->self)->vr_hold_kind_off;
 			}
 			else
 			{
-				ternary_77490 = E(G->self)->vr_hold_kind_main;
+				ternary_77507 = E(G->self)->vr_hold_kind_main;
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57504, "flat grenade: done; the %s hand holds %s (kind %g)\n"), t4, ternary_77489, ternary_77490));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57511, "flat grenade: done; the %s hand holds %s (kind %g)\n"), t4, ternary_77506, ternary_77507));
 			// VR_FlatGrenade_Set(VR_FLATGREN_NONE);
 			qc::VR_FlatGrenade_Set(G->cVR_OffHand);
 		}
@@ -1754,7 +1754,7 @@ void VR_FlatGrenade_FrameSlot ()
 	if (g_ == G->world || qc::VR_Carry_Held(G->self, h) != g_)
 	{
 		// VR_FlatGrenade_Cancel("the grenade left the hand");
-		qc::VR_FlatGrenade_Cancel(QSTR(57505, "the grenade left the hand"));
+		qc::VR_FlatGrenade_Cancel(QSTR(57512, "the grenade left the hand"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1768,7 +1768,7 @@ void VR_FlatGrenade_FrameSlot ()
 	}
 	pressed = btn && t8;
 	// self.vr_flatgren_btn = btn;
-	QSETF(G->self, fld::vr_flatgren_btn, 218970, btn);
+	QSETF(G->self, fld::vr_flatgren_btn, 218979, btn);
 	// if(ph == VR_FLATGREN_HELD)
 	if (ph == G->VR_ATT_DAGGER_)
 	{
@@ -1785,18 +1785,18 @@ void VR_FlatGrenade_FrameSlot ()
 		if (pressed != 0.0f)
 		{
 			// VR_HandGrenade_Arm(g, h, "flat: the fire button");
-			qc::VR_HandGrenade_Arm(g_, h, QSTR(57506, "flat: the fire button"));
+			qc::VR_HandGrenade_Arm(g_, h, QSTR(57513, "flat: the fire button"));
 			// VR_FlatGrenade_Set(cvar_hget(cvarh_vr_flat_grenade_arm_mode) == 0 ? VR_FLATGREN_WIND : VR_FLATGREN_ARMED);
 			t8 = qbi::cvar_hget(G->cvarh_vr_flat_grenade_arm_mode) == 0.0f;
 			if (QI(t8))
 			{
-				ternary_77494 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+				ternary_77511 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 			}
 			else
 			{
-				ternary_77494 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				ternary_77511 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			}
-			qc::VR_FlatGrenade_Set(ternary_77494);
+			qc::VR_FlatGrenade_Set(ternary_77511);
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -1810,7 +1810,7 @@ void VR_FlatGrenade_FrameSlot ()
 			// VR_FlatGrenade_Set(VR_FLATGREN_WIND);
 			qc::VR_FlatGrenade_Set(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// dprint(sprintf("flat grenade: winding up, %.2f s of fuse left\n", g.vr_gren_fuse - time));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57507, "flat grenade: winding up, %.2f s of fuse left\n"), E(g_)->vr_gren_fuse - G->time));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57514, "flat grenade: winding up, %.2f s of fuse left\n"), E(g_)->vr_gren_fuse - G->time));
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -1845,20 +1845,20 @@ void VR_FlatThrow_Set (float xPhase)
 	QCPP_ENTERF(3250, 6);
 	int t0;
 	// self.vr_flatthrow_phase = xPhase;
-	QSETF(G->self, fld::vr_flatthrow_phase, 219035, xPhase);
+	QSETF(G->self, fld::vr_flatthrow_phase, 219044, xPhase);
 	// self.vr_flatthrow_at = time;
-	QSETF(G->self, fld::vr_flatthrow_at, 219037, G->time);
+	QSETF(G->self, fld::vr_flatthrow_at, 219046, G->time);
 	// if(xPhase != VR_FLATTHROW_THROWN)
 	if (xPhase != G->VR_ATT_DAGGER_)
 	{
 		// self.vr_flatthrow_launch = 0;
-		QSETF(G->self, fld::vr_flatthrow_launch, 219041, 0.0f);
+		QSETF(G->self, fld::vr_flatthrow_launch, 219050, 0.0f);
 	}
 	// self.vr_flatgren = VR_FlatGrenade_SlotBits() + VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
 	t0 = QI(qc::VR_FlatGrenade_SlotBits());
 	t0 = QI(QF(t0) + qc::VR_FlatThrow_Bits());
 	t0 = QI(QF(t0) + qc::VR_FlatGrab_Bits());
-	QSETF(G->self, fld::vr_flatgren, 219049, QF(t0));
+	QSETF(G->self, fld::vr_flatgren, 219058, QF(t0));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1868,7 +1868,7 @@ float VR_FlatThrow_WindsUp (int xBox)
 {
 	QCPP_ENTERF(3251, 3);
 	float t0;
-	int t1 = I(82342); // (read before written on a path: the VM's slot)
+	int t1 = I(82359); // (read before written on a path: the VM's slot)
 	// return self.vr_flatthrow_phase == VR_FLATTHROW_WIND && self.vr_flatthrow_ent == xBox;
 	t0 = E(G->self)->vr_flatthrow_phase == G->TRUE_;
 	if (QI(t0))
@@ -1903,7 +1903,7 @@ float VR_FlatThrow_WindsUpWeapon (int p, float xHand)
 float VR_FlatThrow_What (float xHand)
 {
 	QCPP_ENTERF(3253, 3);
-	float ternary, ternary_77484, ternary_77486, t0, t5, t6;
+	float ternary, ternary_77501, ternary_77503, t0, t5, t6;
 	int e;
 	// if(VR_FlatReload_Busy(self, xHand))
 	t0 = qc::VR_FlatReload_Busy(G->self, xHand) != 0.0f;
@@ -1936,13 +1936,13 @@ float VR_FlatThrow_What (float xHand)
 	// if(VR_Hand_Kind(self, xHand) == VR_HOLD_DRAG)
 	if (xHand == G->cVR_OffHand)
 	{
-		ternary_77484 = E(G->self)->vr_hold_kind_off;
+		ternary_77501 = E(G->self)->vr_hold_kind_off;
 	}
 	else
 	{
-		ternary_77484 = E(G->self)->vr_hold_kind_main;
+		ternary_77501 = E(G->self)->vr_hold_kind_main;
 	}
-	if (ternary_77484 == G->IID_EMPATHY_SHIELDS_)
+	if (ternary_77501 == G->IID_EMPATHY_SHIELDS_)
 	{
 		// return 3; // (a big prop dragged by its surface: dropped and thrown as a ragdoll held, vr_flatgrab.qc)
 		return QRET(3.0f);
@@ -1961,11 +1961,11 @@ float VR_FlatThrow_What (float xHand)
 		t5 = QBUILTINF(qb::isragdoll, e) != 0.0f;
 		if (QI(t5))
 		{
-			ternary_77486 = 3.0f;
-			return QRET(ternary_77486);
+			ternary_77503 = 3.0f;
+			return QRET(ternary_77503);
 		}
-		ternary_77486 = 2.0f;
-		return QRET(ternary_77486);
+		ternary_77503 = 2.0f;
+		return QRET(ternary_77503);
 	}
 	// return 0;
 	return QRET(0.0f);
@@ -2018,9 +2018,9 @@ float VR_FlatThrow_Choose ()
 void VR_FlatThrow_BeginWind ()
 {
 	QCPP_ENTERF(3255, 3);
-	float t3 = F(77495); // (read before written on a path: the VM's slot)
+	float t3 = F(77512); // (read before written on a path: the VM's slot)
 	float kind, gph, h, other, both, t1, t2;
-	int ternary, e, ternary_77489, ternary_77490, ternary_77491;
+	int ternary, e, ternary_77506, ternary_77507, ternary_77508;
 	// float kind = self.vr_flatthrow_kind;
 	kind = E(G->self)->vr_flatthrow_kind;
 	// if(kind == 5)
@@ -2037,24 +2037,24 @@ void VR_FlatThrow_BeginWind ()
 			QCPP_LEAVE(); return;
 		}
 		// self.vr_flatthrow_phase = 0;
-		QSETF(G->self, fld::vr_flatthrow_phase, 219163, 0.0f);
+		QSETF(G->self, fld::vr_flatthrow_phase, 219172, 0.0f);
 		// VR_FlatGrenade_Set(VR_FLATGREN_WIND);
 		qc::VR_FlatGrenade_Set(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.vr_flatgren_bykey = TRUE;
-		QSETF(G->self, fld::vr_flatgren_bykey, 219167, G->TRUE_);
+		QSETF(G->self, fld::vr_flatgren_bykey, 219176, G->TRUE_);
 		// dprint(sprintf("flat throw: B: the %s hand winds up its grenade (%s)\n", VR_FlatGrenade_HandName(self.vr_flatgren_hand),
 		I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(E(G->self)->vr_flatgren_hand);
 		// gph == VR_FLATGREN_ARMED ? "armed" : "unarmed: a dud"));
 		t1 = F(OFS_RETURN);
 		if (gph == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
-			ternary = QSTR(57464, "armed");
+			ternary = QSTR(57471, "armed");
 		}
 		else
 		{
-			ternary = QSTR(57509, "unarmed: a dud");
+			ternary = QSTR(57516, "unarmed: a dud");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57508, "flat throw: B: the %s hand winds up its grenade (%s)\n"), t1, ternary));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57515, "flat throw: B: the %s hand winds up its grenade (%s)\n"), t1, ternary));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -2110,9 +2110,9 @@ void VR_FlatThrow_BeginWind ()
 		break;
 	}
 	// self.vr_flatthrow_hand = h;
-	QSETF(G->self, fld::vr_flatthrow_hand, 219226, h);
+	QSETF(G->self, fld::vr_flatthrow_hand, 219235, h);
 	// self.vr_flatthrow_both = both;
-	QSETF(G->self, fld::vr_flatthrow_both, 219228, both);
+	QSETF(G->self, fld::vr_flatthrow_both, 219237, both);
 	// VR_FlatThrow_Set(VR_FLATTHROW_WIND);
 	qc::VR_FlatThrow_Set(G->TRUE_);
 	// vr_flatthrow_refused = 0;
@@ -2125,31 +2125,31 @@ void VR_FlatThrow_BeginWind ()
 	t3 = F(OFS_RETURN);
 	if (kind == 1.0f)
 	{
-		t2 = QBUILTINF(qb::sprintf, QSTR(57511, "weapon %g"), E(G->self)->vr_flatthrow_wid);
-		ternary_77489 = QI(t2);
+		t2 = QBUILTINF(qb::sprintf, QSTR(57518, "weapon %g"), E(G->self)->vr_flatthrow_wid);
+		ternary_77506 = QI(t2);
 	}
 	else
 	{
-		ternary_77489 = E(e)->classname;
+		ternary_77506 = E(e)->classname;
 		// both ? (kind == 3 ? " (held in both hands)" : " (held in both hands: the other hand lets go)") : "", vr_flatthrow_ammo0));
 	}
 	if (both != 0.0f)
 	{
 		if (kind == 3.0f)
 		{
-			ternary_77490 = QSTR(57512, " (held in both hands)");
+			ternary_77507 = QSTR(57519, " (held in both hands)");
 		}
 		else
 		{
-			ternary_77490 = QSTR(57513, " (held in both hands: the other hand lets go)");
+			ternary_77507 = QSTR(57520, " (held in both hands: the other hand lets go)");
 		}
-		ternary_77491 = ternary_77490;
+		ternary_77508 = ternary_77507;
 	}
 	else
 	{
-		ternary_77491 = QSTR(53418, "");
+		ternary_77508 = QSTR(53425, "");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57510, "flat throw: B: the %s hand winds up %s%s (ammo %g)\n"), t3, ternary_77489, ternary_77491, G->vr_flatthrow_ammo0));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57517, "flat throw: B: the %s hand winds up %s%s (ammo %g)\n"), t3, ternary_77506, ternary_77508, G->vr_flatthrow_ammo0));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2158,9 +2158,9 @@ void VR_FlatThrow_BeginWind ()
 void VR_FlatThrow_Press ()
 {
 	QCPP_ENTERF(3256, 2);
-	float t1 = F(77489); // (read before written on a path: the VM's slot)
-	float t5 = F(82353); // (read before written on a path: the VM's slot)
-	float gph, h, kind, ternary_77487, t0;
+	float t1 = F(77506); // (read before written on a path: the VM's slot)
+	float t5 = F(82370); // (read before written on a path: the VM's slot)
+	float gph, h, kind, ternary_77504, t0;
 	int e, ternary;
 	// if(!VR_FlatPlay(self) || self.health <= 0 || !self.ishuman ||
 	t0 = !qc::VR_FlatPlay(G->self);
@@ -2193,17 +2193,17 @@ void VR_FlatThrow_Press ()
 	if ((gph == G->VR_ATT_DAGGER_) || (gph == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
 	{
 		// self.vr_flatthrow_hand = self.vr_flatgren_hand;
-		QSETF(G->self, fld::vr_flatthrow_hand, 219298, E(G->self)->vr_flatgren_hand);
+		QSETF(G->self, fld::vr_flatthrow_hand, 219307, E(G->self)->vr_flatgren_hand);
 		// self.vr_flatthrow_ent = self.vr_flatgren_ent;
-		QSETI(G->self, fld::vr_flatthrow_ent, 219301, E(G->self)->vr_flatgren_ent);
+		QSETI(G->self, fld::vr_flatthrow_ent, 219310, E(G->self)->vr_flatgren_ent);
 		// self.vr_flatthrow_wid = 0;
-		QSETF(G->self, fld::vr_flatthrow_wid, 219303, 0.0f);
+		QSETF(G->self, fld::vr_flatthrow_wid, 219312, 0.0f);
 		// self.vr_flatthrow_kind = 5;
-		QSETF(G->self, fld::vr_flatthrow_kind, 219305, 5.0f);
+		QSETF(G->self, fld::vr_flatthrow_kind, 219314, 5.0f);
 		// self.vr_flatthrow_both = FALSE;
-		QSETF(G->self, fld::vr_flatthrow_both, 219307, 0.0f);
+		QSETF(G->self, fld::vr_flatthrow_both, 219316, 0.0f);
 		// self.vr_flatthrow_press_at = time;
-		QSETF(G->self, fld::vr_flatthrow_press_at, 219309, G->time);
+		QSETF(G->self, fld::vr_flatthrow_press_at, 219318, G->time);
 		// VR_FlatThrow_Set(VR_FLATTHROW_PENDING);
 		qc::VR_FlatThrow_Set(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if(cvar_hget(cvarh_vr_flat_throw_tap_time) <= 0)
@@ -2221,7 +2221,7 @@ void VR_FlatThrow_Press ()
 	{
 		// dprint(sprintf("flat throw: B: the %s hand is busy with a grenade (phase %g)\n", VR_FlatGrenade_HandName(self.vr_flatgren_hand), gph));
 		I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(E(G->self)->vr_flatgren_hand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57514, "flat throw: B: the %s hand is busy with a grenade (phase %g)..."), F(OFS_RETURN), gph));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57521, "flat throw: B: the %s hand is busy with a grenade (phase %g)..."), F(OFS_RETURN), gph));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -2231,7 +2231,7 @@ void VR_FlatThrow_Press ()
 	if (h < 0.0f)
 	{
 		// dprint("flat throw: B: nothing in either hand to drop or throw\n");
-		QBUILTIN(qb::dprint, QSTR(57515, "flat throw: B: nothing in either hand to drop or throw\n"));
+		QBUILTIN(qb::dprint, QSTR(57522, "flat throw: B: nothing in either hand to drop or throw\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -2249,26 +2249,26 @@ void VR_FlatThrow_Press ()
 	}
 	e = ternary;
 	// self.vr_flatthrow_hand = h;
-	QSETF(G->self, fld::vr_flatthrow_hand, 219352, h);
+	QSETF(G->self, fld::vr_flatthrow_hand, 219361, h);
 	// self.vr_flatthrow_ent = e;
-	QSETI(G->self, fld::vr_flatthrow_ent, 219354, e);
+	QSETI(G->self, fld::vr_flatthrow_ent, 219363, e);
 	// self.vr_flatthrow_wid = kind == 1 ? VRGetEntWeapon(self, h) : 0;
 	if (kind == 1.0f)
 	{
 		t5 = E(G->self)->weapon2 * (h == G->cVR_OffHand);
-		ternary_77487 = (E(G->self)->weapon * (h != G->cVR_OffHand)) + t5;
+		ternary_77504 = (E(G->self)->weapon * (h != G->cVR_OffHand)) + t5;
 	}
 	else
 	{
-		ternary_77487 = 0.0f;
+		ternary_77504 = 0.0f;
 	}
-	QSETF(G->self, fld::vr_flatthrow_wid, 219367, ternary_77487);
+	QSETF(G->self, fld::vr_flatthrow_wid, 219376, ternary_77504);
 	// self.vr_flatthrow_kind = kind;
-	QSETF(G->self, fld::vr_flatthrow_kind, 219369, kind);
+	QSETF(G->self, fld::vr_flatthrow_kind, 219378, kind);
 	// self.vr_flatthrow_both = FALSE;
-	QSETF(G->self, fld::vr_flatthrow_both, 219371, 0.0f);
+	QSETF(G->self, fld::vr_flatthrow_both, 219380, 0.0f);
 	// self.vr_flatthrow_press_at = time;
-	QSETF(G->self, fld::vr_flatthrow_press_at, 219373, G->time);
+	QSETF(G->self, fld::vr_flatthrow_press_at, 219382, G->time);
 	// VR_FlatThrow_Set(VR_FLATTHROW_PENDING);
 	qc::VR_FlatThrow_Set(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(kind != 4 && cvar_hget(cvarh_vr_flat_throw_tap_time) <= 0)
@@ -2289,24 +2289,24 @@ void VR_FlatThrow_SetHand (float xHand, glm::vec3 xVel, glm::vec3 xAVel, glm::ve
 	if (xHand == G->cVR_OffHand)
 	{
 		// self.offhandthrowvel = xVel; self.offhandthrowflick = '0 0 0'; self.offhandavel = xAVel;
-		QSETV3(G->self, fld::offhandthrowvel, 219388, xVel);
-		QSETV3(G->self, fld::offhandthrowflick, 219390, glm::vec3(0.0f, 0.0f, 0.0f));
-		QSETV3(G->self, fld::offhandavel, 219392, xAVel);
+		QSETV3(G->self, fld::offhandthrowvel, 219397, xVel);
+		QSETV3(G->self, fld::offhandthrowflick, 219399, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::offhandavel, 219401, xAVel);
 		// self.offhandthrowpos = xFrom; self.offhandthrowage = 0; self.offhandrot = xRot;
-		QSETV3(G->self, fld::offhandthrowpos, 219394, xFrom);
-		QSETF(G->self, fld::offhandthrowage, 219396, 0.0f);
-		QSETV3(G->self, fld::offhandrot, 219398, xRot);
+		QSETV3(G->self, fld::offhandthrowpos, 219403, xFrom);
+		QSETF(G->self, fld::offhandthrowage, 219405, 0.0f);
+		QSETV3(G->self, fld::offhandrot, 219407, xRot);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.handthrowvel = xVel; self.handthrowflick = '0 0 0'; self.handavel = xAVel;
-	QSETV3(G->self, fld::handthrowvel, 219401, xVel);
-	QSETV3(G->self, fld::handthrowflick, 219403, glm::vec3(0.0f, 0.0f, 0.0f));
-	QSETV3(G->self, fld::handavel, 219405, xAVel);
+	QSETV3(G->self, fld::handthrowvel, 219410, xVel);
+	QSETV3(G->self, fld::handthrowflick, 219412, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::handavel, 219414, xAVel);
 	// self.handthrowpos = xFrom; self.handthrowage = 0; self.handrot = xRot;
-	QSETV3(G->self, fld::handthrowpos, 219407, xFrom);
-	QSETF(G->self, fld::handthrowage, 219409, 0.0f);
-	QSETV3(G->self, fld::handrot, 219411, xRot);
+	QSETV3(G->self, fld::handthrowpos, 219416, xFrom);
+	QSETF(G->self, fld::handthrowage, 219418, 0.0f);
+	QSETV3(G->self, fld::handrot, 219420, xRot);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2315,13 +2315,13 @@ void VR_FlatThrow_SetHand (float xHand, glm::vec3 xVel, glm::vec3 xAVel, glm::ve
 void VR_FlatThrow_Drop ()
 {
 	QCPP_ENTERF(3258, 6);
-	float t1 = F(77553); // (read before written on a path: the VM's slot)
-	float t11 = F(77563); // (read before written on a path: the VM's slot)
-	float t15 = F(77567); // (read before written on a path: the VM's slot)
-	float t24 = F(77576); // (read before written on a path: the VM's slot)
+	float t1 = F(77570); // (read before written on a path: the VM's slot)
+	float t11 = F(77580); // (read before written on a path: the VM's slot)
+	float t15 = F(77584); // (read before written on a path: the VM's slot)
+	float t24 = F(77593); // (read before written on a path: the VM's slot)
 	float h, kind, held, dropSpeed, mG, oG, revHeld, was2h, last2h, t0, t13, t26, t29;
 	int rag, dropped, g_, e;
-	glm::vec3 dvel, from, dir, rot, mV, mF, mA, mP, mR, oV, oF, oA, oP, oR, ternary, ternary_77535, v3;
+	glm::vec3 dvel, from, dir, rot, mV, mF, mA, mP, mR, oV, oF, oA, oP, oR, ternary, ternary_77552, v3;
 	// float h = self.vr_flatthrow_hand;
 	h = E(G->self)->vr_flatthrow_hand;
 	// float kind = self.vr_flatthrow_kind;
@@ -2365,7 +2365,7 @@ void VR_FlatThrow_Drop ()
 			qc::VR_FlatGrab_NoteThrown(rag);
 			// dprint(sprintf("flat drop: ragdoll %s dropped by the %s hand after %.2f s\n", rag.classname, VR_FlatGrenade_HandName(h), held));
 			I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(h);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57516, "flat drop: ragdoll %s dropped by the %s hand after %.2f s\n"), QF(E(rag)->classname), F(OFS_RETURN), held));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57523, "flat drop: ragdoll %s dropped by the %s hand after %.2f s\n"), QF(E(rag)->classname), F(OFS_RETURN), held));
 		}
 		// VR_FlatThrow_Set(0);
 		qc::VR_FlatThrow_Set(0.0f);
@@ -2420,13 +2420,13 @@ void VR_FlatThrow_Drop ()
 		{
 			ternary = oR;
 		}
-		ternary_77535 = ternary;
+		ternary_77552 = ternary;
 	}
 	else
 	{
-		ternary_77535 = rot;
+		ternary_77552 = rot;
 	}
-	qc::VR_FlatThrow_SetHand(h, v3, glm::vec3(0.0f, 0.0f, 0.0f), from, ternary_77535);
+	qc::VR_FlatThrow_SetHand(h, v3, glm::vec3(0.0f, 0.0f, 0.0f), from, ternary_77552);
 	// entity dropped = world;
 	dropped = G->world;
 	// if(kind == 5)
@@ -2448,7 +2448,7 @@ void VR_FlatThrow_Drop ()
 			dropped = g_;
 		}
 		// VR_FlatGrenade_Cancel("dropped");
-		qc::VR_FlatGrenade_Cancel(QSTR(57350, "dropped"));
+		qc::VR_FlatGrenade_Cancel(QSTR(57357, "dropped"));
 		// else if(kind == 2)
 	}
 	else if (kind == 2.0f)
@@ -2472,11 +2472,11 @@ void VR_FlatThrow_Drop ()
 			// float was2h = e.carry_2h_end;
 			was2h = E(e)->carry_2h_end;
 			// e.carry_2h_end = 0;
-			QSETF(e, fld::carry_2h_end, 219582, 0.0f);
+			QSETF(e, fld::carry_2h_end, 219591, 0.0f);
 			// VR_Carry_Release(h, e);
 			qc::VR_Carry_Release(h, e);
 			// e.carry_2h_end = was2h;
-			QSETF(e, fld::carry_2h_end, 219587, was2h);
+			QSETF(e, fld::carry_2h_end, 219596, was2h);
 			// dropped = e;
 			dropped = e;
 		}
@@ -2495,7 +2495,7 @@ void VR_FlatThrow_Drop ()
 			// float last2h = self.last_2h_time;
 			last2h = E(G->self)->last_2h_time;
 			// self.last_2h_time = 0;
-			QSETF(G->self, fld::last_2h_time, 219616, 0.0f);
+			QSETF(G->self, fld::last_2h_time, 219625, 0.0f);
 			// vr_wpn_dropped = world;
 			G->vr_wpn_dropped = G->world;
 			// DropWeaponInHand(self, h, VRGetEntWeapon(self, h), VRGetEntWeaponFlags(self, h));
@@ -2506,25 +2506,25 @@ void VR_FlatThrow_Drop ()
 			// dropped = vr_wpn_dropped;
 			dropped = G->vr_wpn_dropped;
 			// self.last_2h_time = last2h;
-			QSETF(G->self, fld::last_2h_time, 219642, last2h);
+			QSETF(G->self, fld::last_2h_time, 219651, last2h);
 		}
 		// self.handthrowvel = mV; self.handthrowflick = mF; self.handavel = mA; self.handthrowpos = mP; self.handrot = mR;
 	}
-	QSETV3(G->self, fld::handthrowvel, 219644, mV);
-	QSETV3(G->self, fld::handthrowflick, 219646, mF);
-	QSETV3(G->self, fld::handavel, 219648, mA);
-	QSETV3(G->self, fld::handthrowpos, 219650, mP);
-	QSETV3(G->self, fld::handrot, 219652, mR);
+	QSETV3(G->self, fld::handthrowvel, 219653, mV);
+	QSETV3(G->self, fld::handthrowflick, 219655, mF);
+	QSETV3(G->self, fld::handavel, 219657, mA);
+	QSETV3(G->self, fld::handthrowpos, 219659, mP);
+	QSETV3(G->self, fld::handrot, 219661, mR);
 	// self.handthrowage = mG;
-	QSETF(G->self, fld::handthrowage, 219654, mG);
+	QSETF(G->self, fld::handthrowage, 219663, mG);
 	// self.offhandthrowvel = oV; self.offhandthrowflick = oF; self.offhandavel = oA; self.offhandthrowpos = oP; self.offhandrot = oR;
-	QSETV3(G->self, fld::offhandthrowvel, 219656, oV);
-	QSETV3(G->self, fld::offhandthrowflick, 219658, oF);
-	QSETV3(G->self, fld::offhandavel, 219660, oA);
-	QSETV3(G->self, fld::offhandthrowpos, 219662, oP);
-	QSETV3(G->self, fld::offhandrot, 219664, oR);
+	QSETV3(G->self, fld::offhandthrowvel, 219665, oV);
+	QSETV3(G->self, fld::offhandthrowflick, 219667, oF);
+	QSETV3(G->self, fld::offhandavel, 219669, oA);
+	QSETV3(G->self, fld::offhandthrowpos, 219671, oP);
+	QSETV3(G->self, fld::offhandrot, 219673, oR);
 	// self.offhandthrowage = oG;
-	QSETF(G->self, fld::offhandthrowage, 219666, oG);
+	QSETF(G->self, fld::offhandthrowage, 219675, oG);
 	// VR_FlatThrow_Set(0);
 	qc::VR_FlatThrow_Set(0.0f);
 	// if(dropped != world)
@@ -2544,7 +2544,7 @@ void VR_FlatThrow_Drop ()
 		I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(h);
 		t29 = F(OFS_RETURN);
 		F(OFS_RETURN) = qbi::vlen(E(dropped)->velocity);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57517, "flat drop: %s dropped by the %s hand after %.2f s: the hand ..."), QF(E(dropped)->classname), t29, held, dropSpeed, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57524, "flat drop: %s dropped by the %s hand after %.2f s: the hand ..."), QF(E(dropped)->classname), t29, held, dropSpeed, F(OFS_RETURN)));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -2574,13 +2574,13 @@ float VR_FlatThrow_Up ()
 	QCPP_ENTERF(3260, 2);
 	// return min(60, max(-30, cvar_hget(cvarh_vr_flat_throw_up)));
 	F(OFS_PARM0) = G->cvarh_vr_flat_throw_up;
-	QCPP_BUILTIN(219727, 1, 241); // cvar_hget
+	QCPP_BUILTIN(219736, 1, 241); // cvar_hget
 	F(OFS_PARM0) = -30.0f;
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(219730, 2, 58); // max
+	QCPP_BUILTIN(219739, 2, 58); // max
 	F(OFS_PARM0) = 60.0f;
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(219733, 2, 57); // min
+	QCPP_BUILTIN(219742, 2, 57); // min
 	return QRET(F(OFS_RETURN));
 }
 
@@ -2616,12 +2616,12 @@ glm::vec3 VR_FlatThrow_RagVel (int e, glm::vec3 xDir, float xSpeed)
 void VR_FlatThrow_Throw (float xHeld)
 {
 	QCPP_ENTERF(3262, 5);
-	float t10 = F(77590); // (read before written on a path: the VM's slot)
-	float t14 = F(77594); // (read before written on a path: the VM's slot)
-	float t23 = F(77603); // (read before written on a path: the VM's slot)
-	float h, kind, afterKey, ternary, full, k, speed, mG, oG, revHeld, hasOff, hasMain, was2h, last2h, spun, most, outSpeed, ternary_77559, t0, t12, t25, t28, t32;
-	int e, thrown, ternary_77560, ternary_77561;
-	glm::vec3 from, ang, dir, spin, rot, head, mV, mF, mA, mP, mR, oV, oF, oA, oP, oR, ternary_77541, ternary_77544, ragLaunchVel, ternary_77562, off, handOff, v0;
+	float t10 = F(77607); // (read before written on a path: the VM's slot)
+	float t14 = F(77611); // (read before written on a path: the VM's slot)
+	float t23 = F(77620); // (read before written on a path: the VM's slot)
+	float h, kind, afterKey, ternary, full, k, speed, mG, oG, revHeld, hasOff, hasMain, was2h, last2h, spun, most, outSpeed, ternary_77576, t0, t12, t25, t28, t32;
+	int e, thrown, ternary_77577, ternary_77578;
+	glm::vec3 from, ang, dir, spin, rot, head, mV, mF, mA, mP, mR, oV, oF, oA, oP, oR, ternary_77558, ternary_77561, ragLaunchVel, ternary_77579, off, handOff, v0;
 	// float h = self.vr_flatthrow_hand;
 	h = E(G->self)->vr_flatthrow_hand;
 	// float kind = self.vr_flatthrow_kind;
@@ -2696,19 +2696,19 @@ void VR_FlatThrow_Throw (float xHeld)
 	{
 		if (h == G->TRUE_)
 		{
-			ternary_77541 = mR;
+			ternary_77558 = mR;
 		}
 		else
 		{
-			ternary_77541 = oR;
+			ternary_77558 = oR;
 		}
-		ternary_77544 = ternary_77541;
+		ternary_77561 = ternary_77558;
 	}
 	else
 	{
-		ternary_77544 = rot;
+		ternary_77561 = rot;
 	}
-	qc::VR_FlatThrow_SetHand(h, v0, spin, from, ternary_77544);
+	qc::VR_FlatThrow_SetHand(h, v0, spin, from, ternary_77561);
 	// vr_flatthrow_ammo1 = VR_FlatThrow_Rounds(h);
 	G->vr_flatthrow_ammo1 = qc::VR_FlatThrow_Rounds(h);
 	// entity e = self.vr_flatthrow_ent;
@@ -2751,11 +2751,11 @@ void VR_FlatThrow_Throw (float xHeld)
 			// float was2h = e.carry_2h_end;
 			was2h = E(e)->carry_2h_end;
 			// e.carry_2h_end = 0;
-			QSETF(e, fld::carry_2h_end, 219934, 0.0f);
+			QSETF(e, fld::carry_2h_end, 219943, 0.0f);
 			// VR_Carry_Release(h, e);
 			qc::VR_Carry_Release(h, e);
 			// e.carry_2h_end = was2h;
-			QSETF(e, fld::carry_2h_end, 219939, was2h);
+			QSETF(e, fld::carry_2h_end, 219948, was2h);
 			// thrown = e;
 			thrown = e;
 		}
@@ -2774,7 +2774,7 @@ void VR_FlatThrow_Throw (float xHeld)
 			// float last2h = self.last_2h_time;
 			last2h = E(G->self)->last_2h_time;
 			// self.last_2h_time = 0;
-			QSETF(G->self, fld::last_2h_time, 219968, 0.0f);
+			QSETF(G->self, fld::last_2h_time, 219977, 0.0f);
 			// vr_wpn_dropped = world;
 			G->vr_wpn_dropped = G->world;
 			// DropWeaponInHand(self, h, VRGetEntWeapon(self, h), VRGetEntWeaponFlags(self, h));
@@ -2785,25 +2785,25 @@ void VR_FlatThrow_Throw (float xHeld)
 			// thrown = vr_wpn_dropped;
 			thrown = G->vr_wpn_dropped;
 			// self.last_2h_time = last2h;
-			QSETF(G->self, fld::last_2h_time, 219994, last2h);
+			QSETF(G->self, fld::last_2h_time, 220003, last2h);
 		}
 		// self.handthrowvel = mV; self.handthrowflick = mF; self.handavel = mA; self.handthrowpos = mP; self.handrot = mR;
 	}
-	QSETV3(G->self, fld::handthrowvel, 219996, mV);
-	QSETV3(G->self, fld::handthrowflick, 219998, mF);
-	QSETV3(G->self, fld::handavel, 220000, mA);
-	QSETV3(G->self, fld::handthrowpos, 220002, mP);
-	QSETV3(G->self, fld::handrot, 220004, mR);
+	QSETV3(G->self, fld::handthrowvel, 220005, mV);
+	QSETV3(G->self, fld::handthrowflick, 220007, mF);
+	QSETV3(G->self, fld::handavel, 220009, mA);
+	QSETV3(G->self, fld::handthrowpos, 220011, mP);
+	QSETV3(G->self, fld::handrot, 220013, mR);
 	// self.handthrowage = mG;
-	QSETF(G->self, fld::handthrowage, 220006, mG);
+	QSETF(G->self, fld::handthrowage, 220015, mG);
 	// self.offhandthrowvel = oV; self.offhandthrowflick = oF; self.offhandavel = oA; self.offhandthrowpos = oP; self.offhandrot = oR;
-	QSETV3(G->self, fld::offhandthrowvel, 220008, oV);
-	QSETV3(G->self, fld::offhandthrowflick, 220010, oF);
-	QSETV3(G->self, fld::offhandavel, 220012, oA);
-	QSETV3(G->self, fld::offhandthrowpos, 220014, oP);
-	QSETV3(G->self, fld::offhandrot, 220016, oR);
+	QSETV3(G->self, fld::offhandthrowvel, 220017, oV);
+	QSETV3(G->self, fld::offhandthrowflick, 220019, oF);
+	QSETV3(G->self, fld::offhandavel, 220021, oA);
+	QSETV3(G->self, fld::offhandthrowpos, 220023, oP);
+	QSETV3(G->self, fld::offhandrot, 220025, oR);
 	// self.offhandthrowage = oG;
-	QSETF(G->self, fld::offhandthrowage, 220018, oG);
+	QSETF(G->self, fld::offhandthrowage, 220027, oG);
 	// VR_FlatThrow_Set(VR_FLATTHROW_THROWN);
 	qc::VR_FlatThrow_Set(G->VR_ATT_DAGGER_);
 	// if(thrown == world)
@@ -2811,7 +2811,7 @@ void VR_FlatThrow_Throw (float xHeld)
 	{
 		// dprint(sprintf("flat throw: the %s hand no longer holds what it wound up with: nothing thrown\n", VR_FlatGrenade_HandName(h)));
 		I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(h);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57518, "flat throw: the %s hand no longer holds what it wound up wit..."), F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57525, "flat throw: the %s hand no longer holds what it wound up wit..."), F(OFS_RETURN)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -2820,7 +2820,7 @@ void VR_FlatThrow_Throw (float xHeld)
 	// float spun = vlen(thrown.vr_spin);
 	spun = qbi::vlen(E(thrown)->vr_spin);
 	// if(thrown.classname == "thrown_weapon" && cvar_hget(cvarh_vr_flat_throw_spin_time) && spun > 0.1)
-	t28 = QCPP_SEQ(E(thrown)->classname, QSTR(53755, "thrown_weapon"));
+	t28 = QCPP_SEQ(E(thrown)->classname, QSTR(53762, "thrown_weapon"));
 	if (QI(t28))
 	{
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flat_throw_spin_time);
@@ -2832,7 +2832,7 @@ void VR_FlatThrow_Throw (float xHeld)
 		most = qbi::min_(G->VR_MELEE_WRIST_POMMEL_, qbi::max_(1.0f, t28));
 		// thrown.vr_spin = bladespinto(thrown, thrown.vr_spin, VR_FLATTHROW_SPIN_LEAST, most);
 		QBUILTIN(qb::bladespinto, thrown, E(thrown)->vr_spin, G->VR_RAGDOLL_LETGO_SPARE_, most);
-		QSETV3(thrown, fld::vr_spin, 220061, QV(OFS_RETURN));
+		QSETV3(thrown, fld::vr_spin, 220070, QV(OFS_RETURN));
 	}
 	// vr_flatthrow_count++;
 	G->vr_flatthrow_count = G->vr_flatthrow_count + 1.0f;
@@ -2852,13 +2852,13 @@ void VR_FlatThrow_Throw (float xHeld)
 	if (kind == 3.0f)
 	{
 		t28 = qbi::vlen(ragLaunchVel);
-		ternary_77559 = t28;
+		ternary_77576 = t28;
 	}
 	else
 	{
-		ternary_77559 = qbi::vlen(E(thrown)->velocity);
+		ternary_77576 = qbi::vlen(E(thrown)->velocity);
 	}
-	outSpeed = ternary_77559;
+	outSpeed = ternary_77576;
 	// thrown.classname, VR_FlatGrenade_HandName(h), self.vr_flatthrow_both ? (kind == 3 ? " (two-handed)" : " (one-handed: the other hand let go)") : "", xHeld, speed
 	I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(h);
 	t32 = F(OFS_RETURN);
@@ -2866,45 +2866,45 @@ void VR_FlatThrow_Throw (float xHeld)
 	{
 		if (kind == 3.0f)
 		{
-			ternary_77560 = QSTR(57520, " (two-handed)");
+			ternary_77577 = QSTR(57527, " (two-handed)");
 		}
 		else
 		{
-			ternary_77560 = QSTR(57521, " (one-handed: the other hand let go)");
+			ternary_77577 = QSTR(57528, " (one-handed: the other hand let go)");
 		}
-		ternary_77561 = ternary_77560;
+		ternary_77578 = ternary_77577;
 	}
 	else
 	{
-		ternary_77561 = QSTR(53418, "");
+		ternary_77578 = QSTR(53425, "");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57519, "flat throw: %s thrown by the %s hand%s after %.2f s: the han..."), QF(E(thrown)->classname), t32, ternary_77561, xHeld, speed, k * 100.0f));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57526, "flat throw: %s thrown by the %s hand%s after %.2f s: the han..."), QF(E(thrown)->classname), t32, ternary_77578, xHeld, speed, k * 100.0f));
 	// dprint(sprintf("it leaves at %.0f u/s, spin %.1f rad/s\n", outSpeed, vlen(thrown.vr_spin)));
 	F(OFS_RETURN) = qbi::vlen(E(thrown)->vr_spin);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57522, "it leaves at %.0f u/s, spin %.1f rad/s\n"), outSpeed, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57529, "it leaves at %.0f u/s, spin %.1f rad/s\n"), outSpeed, F(OFS_RETURN)));
 	// dprint(sprintf("flat throw:   from %v at %v (the aim %v, the eye %v)\n", thrown.origin, kind == 3 ? ragLaunchVel : thrown.velocity, self.v_angle, head));
 	if (kind == 3.0f)
 	{
-		ternary_77562 = ragLaunchVel;
+		ternary_77579 = ragLaunchVel;
 	}
 	else
 	{
-		ternary_77562 = E(thrown)->velocity;
+		ternary_77579 = E(thrown)->velocity;
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57523, "flat throw:   from %v at %v (the aim %v, the eye %v)\n"), E(thrown)->origin, ternary_77562, E(G->self)->v_angle, head));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57530, "flat throw:   from %v at %v (the aim %v, the eye %v)\n"), E(thrown)->origin, ternary_77579, E(G->self)->v_angle, head));
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// vector off = thrown.origin - head;
 	off = E(thrown)->origin - head;
 	// dprint(sprintf("flat throw:   left %.1f forward, %.1f right, %.1f up of the eye\n", off * v_forward, off * v_right, off * v_up));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57524, "flat throw:   left %.1f forward, %.1f right, %.1f up of the ..."), qdot(off, G->v_forward), qdot(off, G->v_right), qdot(off, G->v_up)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57531, "flat throw:   left %.1f forward, %.1f right, %.1f up of the ..."), qdot(off, G->v_forward), qdot(off, G->v_right), qdot(off, G->v_up)));
 	// vector handOff = thrown.origin - VRGetEntHandPos(self, h);
 	handOff = E(thrown)->origin - ((E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand)));
 	// dprint(sprintf("flat throw:   left the hand %.3f s after the key's release, %.1f units from it\n", afterKey, vlen(handOff)));
 	F(OFS_RETURN) = qbi::vlen(handOff);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57525, "flat throw:   left the hand %.3f s after the key's release, ..."), afterKey, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57532, "flat throw:   left the hand %.3f s after the key's release, ..."), afterKey, F(OFS_RETURN)));
 	// vr_flatthrow_refused));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57526, "flat throw:   ammo %g at the wind-up, %g now; fire refused %..."), G->vr_flatthrow_ammo0, G->vr_flatthrow_ammo1, G->vr_flatthrow_refused));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57533, "flat throw:   ammo %g at the wind-up, %g now; fire refused %..."), G->vr_flatthrow_ammo0, G->vr_flatthrow_ammo1, G->vr_flatthrow_refused));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2961,12 +2961,12 @@ void VR_FlatThrow_Release ()
 		// VR_FlatThrow_Set(VR_FLATTHROW_THROWN);
 		qc::VR_FlatThrow_Set(G->VR_ATT_DAGGER_);
 		// self.vr_flatthrow_launch = time + rt;
-		QSETF(G->self, fld::vr_flatthrow_launch, 220209, G->time + rt);
+		QSETF(G->self, fld::vr_flatthrow_launch, 220218, G->time + rt);
 		// self.vr_flatthrow_held = held;
-		QSETF(G->self, fld::vr_flatthrow_held, 220211, held);
+		QSETF(G->self, fld::vr_flatthrow_held, 220220, held);
 		// VR_FlatGrenade_HandName(self.vr_flatthrow_hand), held, rt));
 		I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(E(G->self)->vr_flatthrow_hand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57527, "flat throw: the %s hand let go of the key after %.2f s wound..."), F(OFS_RETURN), held, rt));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57534, "flat throw: the %s hand let go of the key after %.2f s wound..."), F(OFS_RETURN), held, rt));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -2977,7 +2977,7 @@ void VR_FlatThrow_Cancel ()
 {
 	QCPP_ENTERF(3264, 3);
 	float armed, ternary, ph, h, kind, t0, t1;
-	int g_, ternary_77485, ternary_77489, ternary_77490, ternary_77491;
+	int g_, ternary_77502, ternary_77506, ternary_77507, ternary_77508;
 	// if(self.vr_flatgren_bykey && self.vr_flatgren_phase == VR_FLATGREN_WIND)
 	t0 = E(G->self)->vr_flatgren_bykey;
 	t1 = t0 != 0.0f;
@@ -3007,7 +3007,7 @@ void VR_FlatThrow_Cancel ()
 		}
 		qc::VR_FlatGrenade_Set(ternary);
 		// self.vr_flatgren_btn = TRUE; // (the button that cancelled is no fresh press: it neither arms nor winds up)
-		QSETF(G->self, fld::vr_flatgren_btn, 220243, G->TRUE_);
+		QSETF(G->self, fld::vr_flatgren_btn, 220252, G->TRUE_);
 		// vr_flatthrow_cancels = vr_flatthrow_cancels + 1;
 		G->vr_flatthrow_cancels = G->vr_flatthrow_cancels + 1.0f;
 		// dprint(sprintf("flat throw: cancelled: the %s hand keeps its grenade (%s)\n", VR_FlatGrenade_HandName(self.vr_flatgren_hand),
@@ -3016,13 +3016,13 @@ void VR_FlatThrow_Cancel ()
 		t1 = F(OFS_RETURN);
 		if (armed != 0.0f)
 		{
-			ternary_77485 = QSTR(57464, "armed");
+			ternary_77502 = QSTR(57471, "armed");
 		}
 		else
 		{
-			ternary_77485 = QSTR(57529, "unarmed");
+			ternary_77502 = QSTR(57536, "unarmed");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57528, "flat throw: cancelled: the %s hand keeps its grenade (%s)\n"), t1, ternary_77485));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57535, "flat throw: cancelled: the %s hand keeps its grenade (%s)\n"), t1, ternary_77502));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -3046,32 +3046,32 @@ void VR_FlatThrow_Cancel ()
 	t1 = F(OFS_RETURN);
 	if (kind == 1.0f)
 	{
-		t0 = QBUILTINF(qb::sprintf, QSTR(57511, "weapon %g"), E(G->self)->vr_flatthrow_wid);
-		ternary_77489 = QI(t0);
+		t0 = QBUILTINF(qb::sprintf, QSTR(57518, "weapon %g"), E(G->self)->vr_flatthrow_wid);
+		ternary_77506 = QI(t0);
 	}
 	else
 	{
 		if (kind == 5.0f)
 		{
-			ternary_77490 = QSTR(57531, "its grenade");
+			ternary_77507 = QSTR(57538, "its grenade");
 		}
 		else
 		{
 			if (E(G->self)->vr_flatthrow_ent != G->world)
 			{
 				// self.vr_flatthrow_ent.classname : "what it holds")), VR_FlatThrow_Rounds(h)));
-				ternary_77491 = E(E(G->self)->vr_flatthrow_ent)->classname;
+				ternary_77508 = E(E(G->self)->vr_flatthrow_ent)->classname;
 			}
 			else
 			{
-				ternary_77491 = QSTR(57532, "what it holds");
+				ternary_77508 = QSTR(57539, "what it holds");
 			}
-			ternary_77490 = ternary_77491;
+			ternary_77507 = ternary_77508;
 		}
-		ternary_77489 = ternary_77490;
+		ternary_77506 = ternary_77507;
 	}
 	F(OFS_RETURN) = qc::VR_FlatThrow_Rounds(h);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57530, "flat throw: cancelled: the %s hand keeps %s (ammo %g)\n"), t1, ternary_77489, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57537, "flat throw: cancelled: the %s hand keeps %s (ammo %g)\n"), t1, ternary_77506, F(OFS_RETURN)));
 	// VR_FlatThrow_Set(0);
 	qc::VR_FlatThrow_Set(0.0f);
 	// };
@@ -3082,7 +3082,7 @@ void VR_FlatThrow_Cancel ()
 float VR_FlatThrow_Guides (int p, float xHand)
 {
 	QCPP_ENTERF(3265, 2);
-	float t1 = F(82424); // (read before written on a path: the VM's slot)
+	float t1 = F(82441); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!VR_FlatPlay(p))
 	t0 = qc::VR_FlatPlay(p);
@@ -3110,10 +3110,10 @@ float VR_FlatThrow_Guides (int p, float xHand)
 float VR_FlatThrow_StillHeld ()
 {
 	QCPP_ENTERF(3266, 4);
-	float t1 = F(77486); // (read before written on a path: the VM's slot)
-	float t10 = F(82445); // (read before written on a path: the VM's slot)
+	float t1 = F(77503); // (read before written on a path: the VM's slot)
+	float t10 = F(82462); // (read before written on a path: the VM's slot)
 	float h, kind, ternary, t0, t4, t12;
-	int t2 = I(82425); // (read before written on a path: the VM's slot)
+	int t2 = I(82442); // (read before written on a path: the VM's slot)
 	// float h = self.vr_flatthrow_hand;
 	h = E(G->self)->vr_flatthrow_hand;
 	// float kind = self.vr_flatthrow_kind;
@@ -3398,7 +3398,7 @@ void VR_FlatThrow_Aim ()
 	if (QI(t8))
 	{
 		// dprint(sprintf("flat throw: aim %v from %v at %v\n", at, from, vel));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57533, "flat throw: aim %v from %v at %v\n"), at, from, vel));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57540, "flat throw: aim %v from %v at %v\n"), at, from, vel));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -3431,7 +3431,7 @@ void VR_FlatThrow_WatchHit ()
 		// vr_flatthrow_hitorg = t.origin;
 		G->vr_flatthrow_hitorg = E(t)->origin;
 		// dprint(sprintf("flat throw: flying from %v at %v (%s)\n", t.origin, t.velocity, t.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57534, "flat throw: flying from %v at %v (%s)\n"), E(t)->origin, E(t)->velocity, QF(E(t)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57541, "flat throw: flying from %v at %v (%s)\n"), E(t)->origin, E(t)->velocity, QF(E(t)->classname)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -3453,15 +3453,15 @@ void VR_FlatThrow_WatchHit ()
 	if (t0 || F(OFS_RETURN))
 	{
 		// dprint(sprintf("flat throw: first hit at %v (%s)\n", t.origin, t.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57535, "flat throw: first hit at %v (%s)\n"), E(t)->origin, QF(E(t)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57542, "flat throw: first hit at %v (%s)\n"), E(t)->origin, QF(E(t)->classname)));
 		// dprint(sprintf("flat throw: hit from %v at %v\n", vr_flatthrow_hitorg, vr_flatthrow_hitvel));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57536, "flat throw: hit from %v at %v\n"), G->vr_flatthrow_hitorg, G->vr_flatthrow_hitvel));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57543, "flat throw: hit from %v at %v\n"), G->vr_flatthrow_hitorg, G->vr_flatthrow_hitvel));
 		// if(VR_AxeStick_IsStuck(t))
 		t0 = qc::VR_AxeStick_IsStuck(t) != 0.0f;
 		if (QI(t0))
 		{
 			// dprint(sprintf("flat throw: stuck at %v\n", t.vr_stick_at)); // (its blade's edge or point in the wall)
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57537, "flat throw: stuck at %v\n"), E(t)->vr_stick_at));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57544, "flat throw: stuck at %v\n"), E(t)->vr_stick_at));
 		}
 		// vr_flatthrow_hitvel = '0 0 0';
 		G->vr_flatthrow_hitvel = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -3480,10 +3480,10 @@ void VR_FlatThrow_WatchHit ()
 void VR_FlatThrow_Frame ()
 {
 	QCPP_ENTERF(3270, 1);
-	float t1 = F(77494); // (read before written on a path: the VM's slot)
-	float t5 = F(82452); // (read before written on a path: the VM's slot)
+	float t1 = F(77511); // (read before written on a path: the VM's slot)
+	float t5 = F(82469); // (read before written on a path: the VM's slot)
 	float stuck, down, ph, h, began, t0;
-	int t, ternary, ternary_77489;
+	int t, ternary, ternary_77506;
 	glm::vec3 flew;
 	// VR_FlatThrow_Aim();
 	qc::VR_FlatThrow_Aim();
@@ -3506,7 +3506,7 @@ void VR_FlatThrow_Frame ()
 		if (QI(t0))
 		{
 			// dprint(sprintf("flat throw: path %v at %v, box %v %v\n", t.origin, t.velocity, t.mins, t.maxs));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57538, "flat throw: path %v at %v, box %v %v\n"), E(t)->origin, E(t)->velocity, E(t)->mins, E(t)->maxs));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57545, "flat throw: path %v at %v, box %v %v\n"), E(t)->origin, E(t)->velocity, E(t)->mins, E(t)->maxs));
 		}
 		// if(stuck || time > vr_flatthrow_watch || (t.velocity == '0 0 0' && time > vr_flatthrow_watch - 3.8))
 		t0 = stuck || (G->time > G->vr_flatthrow_watch);
@@ -3526,21 +3526,21 @@ void VR_FlatThrow_Frame ()
 			t1 = qbi::vlen(flew);
 			if (stuck != 0.0f)
 			{
-				ternary = QSTR(57541, "stuck");
+				ternary = QSTR(57548, "stuck");
 			}
 			else
 			{
 				if (qveq(E(t)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 				{
-					ternary_77489 = QSTR(57542, "at rest");
+					ternary_77506 = QSTR(57549, "at rest");
 				}
 				else
 				{
-					ternary_77489 = QSTR(57543, "still moving");
+					ternary_77506 = QSTR(57550, "still moving");
 				}
-				ternary = ternary_77489;
+				ternary = ternary_77506;
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57540, "flat throw: landed: %s %.0f units level from where it left, ..."), QF(E(t)->classname), t1, down, ternary, E(t)->origin));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57547, "flat throw: landed: %s %.0f units level from where it left, ..."), QF(E(t)->classname), t1, down, ternary, E(t)->origin));
 			// vr_flatthrow_watch = 0;
 			G->vr_flatthrow_watch = 0.0f;
 		}
@@ -3604,7 +3604,7 @@ void VR_FlatThrow_Frame ()
 		{
 			// dprint(sprintf("flat throw: the %s hand's wind-up is over: what it held is gone\n", VR_FlatGrenade_HandName(h)));
 			I(OFS_RETURN) = qc::VR_FlatGrenade_HandName(h);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57544, "flat throw: the %s hand's wind-up is over: what it held is g..."), F(OFS_RETURN)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57551, "flat throw: the %s hand's wind-up is over: what it held is g..."), F(OFS_RETURN)));
 			// VR_FlatThrow_Set(0);
 			qc::VR_FlatThrow_Set(0.0f);
 			// return;
@@ -3614,9 +3614,9 @@ void VR_FlatThrow_Frame ()
 		if ((E(G->self)->vr_flatthrow_both == 1.0f && E(G->self)->vr_flatthrow_kind == 1.0f) && !(!(!(float)((int)E(G->self)->vrbits0 & (int)G->FL_MONSTER_))))
 		{
 			// self.vr_flatthrow_both = 2; // (printed once)
-			QSETF(G->self, fld::vr_flatthrow_both, 220834, 2.0f);
+			QSETF(G->self, fld::vr_flatthrow_both, 220843, 2.0f);
 			// dprint(sprintf("flat throw: the other hand let go of the grip, %.2f s into the wind-up\n", time - self.vr_flatthrow_at));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57545, "flat throw: the other hand let go of the grip, %.2f s into t..."), G->time - E(G->self)->vr_flatthrow_at));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57552, "flat throw: the other hand let go of the grip, %.2f s into t..."), G->time - E(G->self)->vr_flatthrow_at));
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -3628,13 +3628,13 @@ void VR_FlatThrow_Frame ()
 		if (G->time >= (E(G->self)->vr_flatthrow_launch - 0.00100000005f))
 		{
 			// self.vr_flatthrow_launch = 0;
-			QSETF(G->self, fld::vr_flatthrow_launch, 220851, 0.0f);
+			QSETF(G->self, fld::vr_flatthrow_launch, 220860, 0.0f);
 			// float began = self.vr_flatthrow_at;
 			began = E(G->self)->vr_flatthrow_at;
 			// VR_FlatThrow_Throw(self.vr_flatthrow_held);
 			qc::VR_FlatThrow_Throw(E(G->self)->vr_flatthrow_held);
 			// self.vr_flatthrow_at = began; // (the follow-through goes on from the key's release)
-			QSETF(G->self, fld::vr_flatthrow_at, 220856, began);
+			QSETF(G->self, fld::vr_flatthrow_at, 220865, began);
 		}
 		// return;
 		QCPP_LEAVE(); return;

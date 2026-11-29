@@ -69,21 +69,21 @@ void ad_trigger_bmodel_volume (float ad_defvol)
 	// if (self.volume == 0) self.volume = ad_defvol; // Default
 	if (E(G->self)->volume == 0.0f)
 	{
-		QSETF(G->self, fld::volume, 509700, ad_defvol);
+		QSETF(G->self, fld::volume, 509709, ad_defvol);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.volume < 0) self.volume = 0; // Out of range
 	if (E(G->self)->volume < 0.0f)
 	{
-		QSETF(G->self, fld::volume, 509706, 0.0f);
+		QSETF(G->self, fld::volume, 509715, 0.0f);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.volume > 1) self.volume = 1; // Out of range
 	if (E(G->self)->volume > 1.0f)
 	{
-		QSETF(G->self, fld::volume, 509712, 1.0f);
+		QSETF(G->self, fld::volume, 509721, 1.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -97,27 +97,27 @@ void ad_trigger_bmodel_sounds ()
 	switch (qcpp_case(E(G->self)->sounds))
 	{
 	case 1:
-		QSETI(G->self, fld::noise, 509718, QSTR(56838, "misc/secret.wav"));
+		QSETI(G->self, fld::noise, 509727, QSTR(56845, "misc/secret.wav"));
 		// else if (self.sounds == 2) self.noise = ad_SOUND_TALK;
 		break;
 	case 2:
-		QSETI(G->self, fld::noise, 509724, G->ad_SOUND_TALK);
+		QSETI(G->self, fld::noise, 509733, G->ad_SOUND_TALK);
 		// else if (self.sounds == 3) self.noise = "misc/trigger1.wav";
 		break;
 	case 3:
-		QSETI(G->self, fld::noise, 509730, QSTR(56839, "misc/trigger1.wav"));
+		QSETI(G->self, fld::noise, 509739, QSTR(56846, "misc/trigger1.wav"));
 		// else if (self.sounds == 4) self.noise = ad_SOUND_EMPTY;
 		break;
 	case 4:
-		QSETI(G->self, fld::noise, 509736, G->ad_SOUND_EMPTY);
+		QSETI(G->self, fld::noise, 509745, G->ad_SOUND_EMPTY);
 		// else if (self.sounds == 6) self.noise = "misc/secret3.wav";
 		break;
 	case 6:
-		QSETI(G->self, fld::noise, 509742, QSTR(66946, "misc/secret3.wav"));
+		QSETI(G->self, fld::noise, 509751, QSTR(66953, "misc/secret3.wav"));
 		break;
 	}
 	// if (self.noise != "") precache_sound(self.noise);
-	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 	{
 		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	}
@@ -143,12 +143,12 @@ void ad_trigger_bmodel_inview ()
 	{
 		// self.ad_attachment = spawn();
 		QBUILTIN(qb::spawn);
-		QSETI(G->self, fld::ad_attachment, 509759, I(OFS_RETURN));
+		QSETI(G->self, fld::ad_attachment, 509768, I(OFS_RETURN));
 		// self.ad_attachment.owner = self;
-		QSETI(E(G->self)->ad_attachment, fld::owner, 509762, G->self);
+		QSETI(E(G->self)->ad_attachment, fld::owner, 509771, G->self);
 		// self.oldorigin = ad_bmodel_origin(self);
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-		QSETV3(G->self, fld::oldorigin, 509766, QV(OFS_RETURN));
+		QSETV3(G->self, fld::oldorigin, 509775, QV(OFS_RETURN));
 		// setorigin(self.ad_attachment, self.oldorigin);
 		QBUILTIN(qb::setorigin, QF(E(G->self)->ad_attachment), E(G->self)->oldorigin);
 	}
@@ -185,9 +185,9 @@ void ad_trigger_bmodel_inview ()
 			if (t0 && (ad_play_angle < 60.0f))
 			{
 				// self.wait = -1;
-				QSETF(G->self, fld::wait, 509810, -1.0f);
+				QSETF(G->self, fld::wait, 509819, -1.0f);
 				// self.ad_bmodel_act = ad_activator;
-				QSETI(G->self, fld::ad_bmodel_act, 509812, G->ad_activator);
+				QSETI(G->self, fld::ad_bmodel_act, 509821, G->ad_activator);
 				// self.ad_estate_fire();
 				QCALLD(E(G->self)->ad_estate_fire);
 				// return;
@@ -196,9 +196,9 @@ void ad_trigger_bmodel_inview ()
 			// self.nextthink = time + 0.1;
 		}
 	}
-	QSETF(G->self, fld::nextthink, 509818, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 509827, G->time + 0.100000001f);
 	// self.think = ad_trigger_bmodel_inview;
-	QSETI(G->self, fld::think, 509820, G->ad_trigger_bmodel_inview);
+	QSETI(G->self, fld::think, 509829, G->ad_trigger_bmodel_inview);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -283,7 +283,7 @@ void ad_trigger_bmodel_fire ()
 			// WriteByte (ad_MSG_ALL, ad_SVC_FOUNDSECRET);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_FOUNDSECRET_);
 			// self.count = 0; // Secrets only work once
-			QSETF(G->self, fld::count, 509892, 0.0f);
+			QSETF(G->self, fld::count, 509901, 0.0f);
 		}
 		// else if (self.ad_classtype == ad_CT_TRIGMULTI && self.count > 0) {
 	}
@@ -292,16 +292,16 @@ void ad_trigger_bmodel_fire ()
 		if (E(G->self)->ad_classtype == G->ad_CT_TRIGMULTI && E(G->self)->count > 0.0f)
 		{
 			// self.count = self.count - 1;
-			QSETF(G->self, fld::count, 509904, E(G->self)->count - 1.0f);
+			QSETF(G->self, fld::count, 509913, E(G->self)->count - 1.0f);
 			// if (self.count <= 0) self.wait = -1;
 			if (E(G->self)->count <= 0.0f)
 			{
-				QSETF(G->self, fld::wait, 509909, -1.0f);
+				QSETF(G->self, fld::wait, 509918, -1.0f);
 			}
 			// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 		}
 	}
-	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 	{
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), E(G->self)->volume, G->TRUE_);
 	}
@@ -318,16 +318,16 @@ void ad_trigger_bmodel_fire ()
 			QCPP_LEAVE(); return;
 		}
 		// self.ad_attack_finished = time + self.wait;
-		QSETF(G->self, fld::ad_attack_finished, 509932, G->time + E(G->self)->wait);
+		QSETF(G->self, fld::ad_attack_finished, 509941, G->time + E(G->self)->wait);
 		// self.nextthink = self.ad_attack_finished;
-		QSETF(G->self, fld::nextthink, 509935, E(G->self)->ad_attack_finished);
+		QSETF(G->self, fld::nextthink, 509944, E(G->self)->ad_attack_finished);
 		// self.think = self.ad_estate_on;
-		QSETI(G->self, fld::think, 509938, E(G->self)->ad_estate_on);
+		QSETI(G->self, fld::think, 509947, E(G->self)->ad_estate_on);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_attack_finished = time + ad_LARGE_TIMER;
-	QSETF(G->self, fld::ad_attack_finished, 509942, G->time + G->ad_LARGE_TIMER);
+	QSETF(G->self, fld::ad_attack_finished, 509951, G->time + G->ad_LARGE_TIMER);
 	// self.ad_estate_off();
 	QCALLD(E(G->self)->ad_estate_off);
 	// };
@@ -344,7 +344,7 @@ void ad_trigger_bmodel_use ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_bmodel_act = ad_activator;
-	QSETI(G->self, fld::ad_bmodel_act, 509952, G->ad_activator);
+	QSETI(G->self, fld::ad_bmodel_act, 509961, G->ad_activator);
 	// self.ad_estate_fire();
 	QCALLD(E(G->self)->ad_estate_fire);
 	// };
@@ -355,7 +355,7 @@ void ad_trigger_bmodel_use ()
 void ad_trigger_bmodel_touch ()
 {
 	QCPP_ENTERF(10828, 4);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -387,7 +387,7 @@ void ad_trigger_bmodel_touch ()
 		}
 		// self.ad_bmodel_act = other;
 	}
-	QSETI(G->self, fld::ad_bmodel_act, 509986, G->other);
+	QSETI(G->self, fld::ad_bmodel_act, 509995, G->other);
 	// self.ad_estate_fire();
 	QCALLD(E(G->self)->ad_estate_fire);
 	// };
@@ -404,7 +404,7 @@ void ad_trigger_bmodel_anytouch ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_bmodel_act = other;
-	QSETI(G->self, fld::ad_bmodel_act, 509996, G->other);
+	QSETI(G->self, fld::ad_bmodel_act, 510005, G->other);
 	// self.ad_estate_fire();
 	QCALLD(E(G->self)->ad_estate_fire);
 	// };
@@ -416,16 +416,16 @@ void ad_trigger_bmodel_killed ()
 {
 	QCPP_ENTERF(10830, 7);
 	// self.health = self.max_health;
-	QSETF(G->self, fld::health, 510002, E(G->self)->max_health);
+	QSETF(G->self, fld::health, 510011, E(G->self)->max_health);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
 		QCPP_LEAVE(); return;
 	}
 	// self.takedamage = ad_DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 510009, 0.0f);
+	QSETF(G->self, fld::takedamage, 510018, 0.0f);
 	// self.ad_bmodel_act = ad_damage_attacker;
-	QSETI(G->self, fld::ad_bmodel_act, 510011, G->ad_damage_attacker);
+	QSETI(G->self, fld::ad_bmodel_act, 510020, G->ad_damage_attacker);
 	// self.ad_estate_fire();
 	QCALLD(E(G->self)->ad_estate_fire);
 	// };
@@ -436,7 +436,7 @@ void ad_trigger_bmodel_killed ()
 void ad_trigger_bmodel_restore ()
 {
 	QCPP_ENTERF(10831, 3);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.max_health > 0 && !(self.spawnflags & ad_TRIG_NODAMAGE) ) {
 	t0 = E(G->self)->max_health > 0.0f;
@@ -447,11 +447,11 @@ void ad_trigger_bmodel_restore ()
 	if (t0 && t1)
 	{
 		// self.health = self.max_health;
-		QSETF(G->self, fld::health, 510025, E(G->self)->max_health);
+		QSETF(G->self, fld::health, 510034, E(G->self)->max_health);
 		// self.takedamage = ad_DAMAGE_YES;
-		QSETF(G->self, fld::takedamage, 510027, G->TRUE_);
+		QSETF(G->self, fld::takedamage, 510036, G->TRUE_);
 		// self.solid = ad_SOLID_BBOX;
-		QSETF(G->self, fld::solid, 510029, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::solid, 510038, G->VR_ATT_DAGGER_);
 		// else if ( !(self.spawnflags & ad_TRIG_NOTOUCH) || self.spawnflags & ad_TRIG_ALWAYTOUCH)
 	}
 	else
@@ -464,12 +464,12 @@ void ad_trigger_bmodel_restore ()
 		if (t0 || t1)
 		{
 			// self.solid = ad_SOLID_TRIGGER;
-			QSETF(G->self, fld::solid, 510040, G->TRUE_);
+			QSETF(G->self, fld::solid, 510049, G->TRUE_);
 			// else self.solid = ad_SOLID_NOT;
 		}
 		else
 		{
-			QSETF(G->self, fld::solid, 510043, 0.0f);
+			QSETF(G->self, fld::solid, 510052, 0.0f);
 			// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 		}
 	}
@@ -502,23 +502,23 @@ void ad_trigger_bmodel_delay ()
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 510066));
+	t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 510075));
 	QCPP_STOREP(QI(t1), QI(t0));
 	// self.ad_estate_use = ad_trigger_bmodel_use;
-	QSETI(G->self, fld::ad_estate_use, 510068, G->ad_trigger_bmodel_use);
+	QSETI(G->self, fld::ad_estate_use, 510077, G->ad_trigger_bmodel_use);
 	// self.ad_attack_finished = 0;
-	QSETF(G->self, fld::ad_attack_finished, 510070, 0.0f);
+	QSETF(G->self, fld::ad_attack_finished, 510079, 0.0f);
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 510072, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 510081, G->TRUE_);
 	// if (self.ad_classtype == ad_CT_TRIGONCE && self.spawnflags & ad_TRIG_INVIEW) {
 	if (E(G->self)->ad_classtype == G->ad_CT_TRIGONCE && (float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_))
 	{
 		// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 		// self.spawnflags = self.spawnflags | ad_TRIG_NOTOUCH | ad_TRIG_NODAMAGE;
-		QSETF(G->self, fld::spawnflags, 510088, (float)((int)(float)((int)E(G->self)->spawnflags | (int)G->TRUE_) | (int)G->QVR_VRBITS0_HANDSTRACKED_));
+		QSETF(G->self, fld::spawnflags, 510097, (float)((int)(float)((int)E(G->self)->spawnflags | (int)G->TRUE_) | (int)G->QVR_VRBITS0_HANDSTRACKED_));
 		// self.ad_estate_use = ad_trigger_bmodel_inview;
-		QSETI(G->self, fld::ad_estate_use, 510090, G->ad_trigger_bmodel_inview);
+		QSETI(G->self, fld::ad_estate_use, 510099, G->ad_trigger_bmodel_inview);
 		// self.ad_estate_use();
 		QCALLD(E(G->self)->ad_estate_use);
 		// return;
@@ -534,9 +534,9 @@ void ad_trigger_bmodel_delay ()
 	if (t0 && t1)
 	{
 		// self.max_health = self.health;   // save health for later
-		QSETF(G->self, fld::max_health, 510104, E(G->self)->health);
+		QSETF(G->self, fld::max_health, 510113, E(G->self)->health);
 		// self.ad_th_die = ad_trigger_bmodel_killed; // damage trigger
-		QSETI(G->self, fld::ad_th_die, 510106, G->ad_trigger_bmodel_killed);
+		QSETI(G->self, fld::ad_th_die, 510115, G->ad_trigger_bmodel_killed);
 		// else {
 		// if ( !(self.spawnflags & ad_TRIG_NOTOUCH) || self.spawnflags & ad_TRIG_ALWAYTOUCH) {
 	}
@@ -552,7 +552,7 @@ void ad_trigger_bmodel_delay ()
 			// if (!self.touch) self.touch = ad_trigger_bmodel_touch;
 			if (!E(G->self)->touch)
 			{
-				QSETI(G->self, fld::touch, 510119, G->ad_trigger_bmodel_touch);
+				QSETI(G->self, fld::touch, 510128, G->ad_trigger_bmodel_touch);
 			}
 			// ad_trigger_bmodel_restore();
 		}
@@ -569,9 +569,9 @@ void ad_trigger_bmodel_on ()
 	float t1;
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 510123, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 510132, G->TRUE_);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 510125, 0.0f);
+	QSETF(G->self, fld::movetype, 510134, 0.0f);
 	// if (self.spawnflags & ad_ENT_STARTOFF || self.ad_attack_finished > time)
 	t0 = QI((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	t1 = QF(t0) != 0.0f;
@@ -582,7 +582,7 @@ void ad_trigger_bmodel_on ()
 	if (QF(t0) || t1)
 	{
 		// self.solid = ad_SOLID_NOT;
-		QSETF(G->self, fld::solid, 510135, 0.0f);
+		QSETF(G->self, fld::solid, 510144, 0.0f);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -598,13 +598,13 @@ void ad_trigger_bmodel_off ()
 	QCPP_ENTERF(10834, 2);
 	// self.oldorigin = ad_bmodel_origin(self);
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-	QSETV3(G->self, fld::oldorigin, 510142, QV(OFS_RETURN));
+	QSETV3(G->self, fld::oldorigin, 510151, QV(OFS_RETURN));
 	// self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 510144, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 510153, G->VR_ATT_DAGGER_);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 510146, 0.0f);
+	QSETF(G->self, fld::movetype, 510155, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 510148, 0.0f);
+	QSETF(G->self, fld::solid, 510157, 0.0f);
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_estate_disable();
@@ -618,9 +618,9 @@ void ad_trigger_bmodel_disable ()
 {
 	QCPP_ENTERF(10835, 5);
 	// self.takedamage = ad_DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 510157, 0.0f);
+	QSETF(G->self, fld::takedamage, 510166, 0.0f);
 	// self.think = ad_SUB_Null;
-	QSETI(G->self, fld::think, 510159, G->ad_SUB_Null);
+	QSETI(G->self, fld::think, 510168, G->ad_SUB_Null);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -630,7 +630,7 @@ void ad_trigger_bmodel_reset ()
 {
 	QCPP_ENTERF(10836, 4);
 	// self.ad_attack_finished = 0;
-	QSETF(G->self, fld::ad_attack_finished, 510162, 0.0f);
+	QSETF(G->self, fld::ad_attack_finished, 510171, 0.0f);
 	// self.ad_estate_on();
 	QCALLD(E(G->self)->ad_estate_on);
 	// };
@@ -642,22 +642,22 @@ void ad_trigger_bmodel_default ()
 {
 	QCPP_ENTERF(10837, 8);
 	// self.ad_classgroup = ad_CG_TRIGGERS;
-	QSETF(G->self, fld::ad_classgroup, 510167, G->ad_CG_TRIGGERS);
+	QSETF(G->self, fld::ad_classgroup, 510176, G->ad_CG_TRIGGERS);
 	// self.ad_estate_on = ad_trigger_bmodel_on;
-	QSETI(G->self, fld::ad_estate_on, 510169, G->ad_trigger_bmodel_on);
+	QSETI(G->self, fld::ad_estate_on, 510178, G->ad_trigger_bmodel_on);
 	// self.ad_estate_off = ad_trigger_bmodel_off;
-	QSETI(G->self, fld::ad_estate_off, 510171, G->ad_trigger_bmodel_off);
+	QSETI(G->self, fld::ad_estate_off, 510180, G->ad_trigger_bmodel_off);
 	// if (!self.ad_estate_fire) self.ad_estate_fire = ad_trigger_bmodel_fire;
 	if (!E(G->self)->ad_estate_fire)
 	{
-		QSETI(G->self, fld::ad_estate_fire, 510175, G->ad_trigger_bmodel_fire);
+		QSETI(G->self, fld::ad_estate_fire, 510184, G->ad_trigger_bmodel_fire);
 	}
 	// self.ad_estate_disable = ad_trigger_bmodel_disable;
-	QSETI(G->self, fld::ad_estate_disable, 510177, G->ad_trigger_bmodel_disable);
+	QSETI(G->self, fld::ad_estate_disable, 510186, G->ad_trigger_bmodel_disable);
 	// self.ad_estate_reset = ad_trigger_bmodel_reset;
-	QSETI(G->self, fld::ad_estate_reset, 510179, G->ad_trigger_bmodel_reset);
+	QSETI(G->self, fld::ad_estate_reset, 510188, G->ad_trigger_bmodel_reset);
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 510181, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 510190, G->TRUE_);
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
 	// };
@@ -671,19 +671,19 @@ void ad_trigger_bmodel_setup ()
 	// ad_trigger_bmodel_default();
 	qc::ad_trigger_bmodel_default();
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 510190, G->ad_entity_state_use);
+		QSETI(G->self, fld::use, 510199, G->ad_entity_state_use);
 	}
 	// self.ad_estate_use = ad_trigger_bmodel_delay;
-	QSETI(G->self, fld::ad_estate_use, 510192, G->ad_trigger_bmodel_delay);
+	QSETI(G->self, fld::ad_estate_use, 510201, G->ad_trigger_bmodel_delay);
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// self.ad_estate_use = ad_trigger_bmodel_delay;
-		QSETI(G->self, fld::ad_estate_use, 510198, G->ad_trigger_bmodel_delay);
+		QSETI(G->self, fld::ad_estate_use, 510207, G->ad_trigger_bmodel_delay);
 		// self.ad_estate_on = ad_trigger_bmodel_delay;
-		QSETI(G->self, fld::ad_estate_on, 510200, G->ad_trigger_bmodel_delay);
+		QSETI(G->self, fld::ad_estate_on, 510209, G->ad_trigger_bmodel_delay);
 		// self.ad_estate_off();
 		QCALLD(E(G->self)->ad_estate_off);
 		// };
@@ -701,22 +701,22 @@ float ad_check_bmodel_keys ()
 	QCPP_ENTERF(10839, 3);
 	int t0;
 	// if (self.model == "") {
-	if (QCPP_SEQ(E(G->self)->model, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->model, QSTR(53425, "")))
 	{
 		// dprint ("\b[BMODEL]\b "); dprint (self.classname);
-		QBUILTIN(qb::dprint, QSTR(68261, "........ "));
+		QBUILTIN(qb::dprint, QSTR(68268, "........ "));
 		QBUILTIN(qb::dprint, QF(E(G->self)->classname));
 		// dprint (" ("); dprint (self.targetname);
-		QBUILTIN(qb::dprint, QSTR(54249, " ("));
+		QBUILTIN(qb::dprint, QSTR(54256, " ("));
 		QBUILTIN(qb::dprint, QF(E(G->self)->targetname));
 		// dprint (") missing MODEL key!\n");
-		QBUILTIN(qb::dprint, QSTR(68262, ") missing MODEL key!\n"));
+		QBUILTIN(qb::dprint, QSTR(68269, ") missing MODEL key!\n"));
 		// self.ad_classtype = ad_CT_DEVMARKER;  // Useless entity
-		QSETF(G->self, fld::ad_classtype, 510221, G->VR_WALLTORCH_KNOCK_SPEED_);
+		QSETF(G->self, fld::ad_classtype, 510230, G->VR_WALLTORCH_KNOCK_SPEED_);
 		// self.movetype = ad_MOVETYPE_NONE;  // Stationary
-		QSETF(G->self, fld::movetype, 510223, 0.0f);
+		QSETF(G->self, fld::movetype, 510232, 0.0f);
 		// self.solid = ad_SOLID_NOT;    // no world interaction
-		QSETF(G->self, fld::solid, 510225, 0.0f);
+		QSETF(G->self, fld::solid, 510234, 0.0f);
 		// if (ad_developer > 0) setmodel(self, ad_MODEL_BROKEN);
 		if (G->ad_developer > 0.0f)
 		{
@@ -725,15 +725,15 @@ float ad_check_bmodel_keys ()
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+			QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 			// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
 		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.pos1 = '0 0 0';
-		QSETV3(G->self, fld::pos1, 510240, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::pos1, 510249, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.pos1_z = random()*64;
 		t0 = QI(qbi::random() * 64.0f);
-		QSETF(G->self, fld::pos1_z, 510244, QF(t0));
+		QSETF(G->self, fld::pos1_z, 510253, QF(t0));
 		// setorigin(self, self.pos1);
 		QBUILTIN(qb::setorigin, G->self, E(G->self)->pos1);
 		// return ad_TRUE;
@@ -753,17 +753,17 @@ float ad_check_bmodel_notouch ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = QCPP_SEQ(E(G->self)->targetname, QSTR(53418, ""));
+		t1 = QCPP_SEQ(E(G->self)->targetname, QSTR(53425, ""));
 	}
 	if ((t0 && t1) && E(G->self)->health < 1.0f)
 	{
 		// dprint("\b[TRIGGER]\b NO touch + NO targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(68263, "......... NO touch + NO targetname!\n"));
+		QBUILTIN(qb::dprint, QSTR(68270, "......... NO touch + NO targetname!\n"));
 		// setmodel (self, self.model);
 		QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 		// self.oldorigin = ad_bmodel_origin(self);
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-		QSETV3(G->self, fld::oldorigin, 510270, QV(OFS_RETURN));
+		QSETV3(G->self, fld::oldorigin, 510279, QV(OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -793,19 +793,19 @@ float ad_check_bmodel_modver ()
 			return QRET(G->TRUE_);
 		}
 		// dprint("Test ("); dprint(vtos(self.ad_modver_check));
-		QBUILTIN(qb::dprint, QSTR(68264, "Test ("));
+		QBUILTIN(qb::dprint, QSTR(68271, "Test ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->ad_modver_check));
 		// dprint(") Mod ("); dprint(ftos(ad_mod_version));
-		QBUILTIN(qb::dprint, QSTR(68265, ") Mod ("));
+		QBUILTIN(qb::dprint, QSTR(68272, ") Mod ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_mod_version));
 		// dprint(") Patch ("); dprint(ftos(ad_mod_patch));
-		QBUILTIN(qb::dprint, QSTR(68266, ") Patch ("));
+		QBUILTIN(qb::dprint, QSTR(68273, ") Patch ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_mod_patch));
 		// dprint(") Beta ("); dprint(ftos(ad_mod_beta));
-		QBUILTIN(qb::dprint, QSTR(68267, ") Beta ("));
+		QBUILTIN(qb::dprint, QSTR(68274, ") Beta ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_mod_beta));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 		// if (self.ad_modver_check_x > ad_mod_version) return ad_FALSE;
 		if (E(G->self)->ad_modver_check.x > G->ad_mod_version)
 		{
@@ -834,9 +834,9 @@ void ad_multi_trigger ()
 {
 	QCPP_ENTERF(10842, 1);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510332, 0, qct::ad_trigger_bmodel_default);
+	QCPP_CALL(510341, 0, qct::ad_trigger_bmodel_default);
 	// ad_trigger_bmodel_fire();
-	QCPP_CALL(510333, 0, qct::ad_trigger_bmodel_fire);
+	QCPP_CALL(510342, 0, qct::ad_trigger_bmodel_fire);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -846,9 +846,9 @@ void ad_multi_killed ()
 {
 	QCPP_ENTERF(10843, 1);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510335, 0, qct::ad_trigger_bmodel_default);
+	QCPP_CALL(510344, 0, qct::ad_trigger_bmodel_default);
 	// ad_trigger_bmodel_killed();
-	QCPP_CALL(510336, 0, qct::ad_trigger_bmodel_killed);
+	QCPP_CALL(510345, 0, qct::ad_trigger_bmodel_killed);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -858,9 +858,9 @@ void ad_multi_use ()
 {
 	QCPP_ENTERF(10844, 1);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510338, 0, qct::ad_trigger_bmodel_default);
+	QCPP_CALL(510347, 0, qct::ad_trigger_bmodel_default);
 	// ad_trigger_bmodel_use();
-	QCPP_CALL(510339, 0, qct::ad_trigger_bmodel_use);
+	QCPP_CALL(510348, 0, qct::ad_trigger_bmodel_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -870,9 +870,9 @@ void ad_multi_touch ()
 {
 	QCPP_ENTERF(10845, 1);
 	// ad_trigger_bmodel_default();
-	QCPP_CALL(510341, 0, qct::ad_trigger_bmodel_default);
+	QCPP_CALL(510350, 0, qct::ad_trigger_bmodel_default);
 	// ad_trigger_bmodel_touch();
-	QCPP_CALL(510342, 0, qct::ad_trigger_bmodel_touch);
+	QCPP_CALL(510351, 0, qct::ad_trigger_bmodel_touch);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -885,11 +885,11 @@ void ad_multi_wait ()
 	if (E(G->self)->max_health != 0.0f)
 	{
 		// self.health = self.max_health;
-		QSETF(G->self, fld::health, 510348, E(G->self)->max_health);
+		QSETF(G->self, fld::health, 510357, E(G->self)->max_health);
 		// self.takedamage = ad_DAMAGE_YES;
-		QSETF(G->self, fld::takedamage, 510350, G->TRUE_);
+		QSETF(G->self, fld::takedamage, 510359, G->TRUE_);
 		// self.solid = ad_SOLID_BBOX;
-		QSETF(G->self, fld::solid, 510352, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::solid, 510361, G->VR_ATT_DAGGER_);
 	}
 	// };
 	QCPP_LEAVE(); return;

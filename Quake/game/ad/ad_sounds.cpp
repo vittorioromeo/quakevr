@@ -57,22 +57,22 @@ void ad_ambient_sound_setup ()
 	// if (self.volume > 1) self.volume = 1;
 	if (E(G->self)->volume > 1.0f)
 	{
-		QSETF(G->self, fld::volume, 536525, 1.0f);
+		QSETF(G->self, fld::volume, 536534, 1.0f);
 		// else if (self.volume < 0) self.volume = 0;
 	}
 	else if (E(G->self)->volume < 0.0f)
 	{
-		QSETF(G->self, fld::volume, 536531, 0.0f);
+		QSETF(G->self, fld::volume, 536540, 0.0f);
 	}
 	// if (self.speed < 0) self.speed = ad_ATTN_NONE;
 	if (E(G->self)->speed < 0.0f)
 	{
-		QSETF(G->self, fld::speed, 536536, 0.0f);
+		QSETF(G->self, fld::speed, 536545, 0.0f);
 		// else if (self.speed == 0) self.speed = ad_ATTN_NORM;
 	}
 	else if (E(G->self)->speed == 0.0f)
 	{
-		QSETF(G->self, fld::speed, 536542, G->TRUE_);
+		QSETF(G->self, fld::speed, 536551, G->TRUE_);
 	}
 	// ambientsound (self.origin, self.noise, self.volume, self.speed);
 	QBUILTIN(qb::ambientsound, E(G->self)->origin, QF(E(G->self)->noise), E(G->self)->volume, E(G->self)->speed);
@@ -85,10 +85,10 @@ void ad_ambient_custom_loop ()
 {
 	QCPP_ENTERF(11431, 3);
 	// if (self.noise == "") {
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
 		// dprint("\b[AMB_CUSTOM_LOOP]\b Missing sound file\n");
-		QBUILTIN(qb::dprint, QSTR(68665, "................. Missing sound file\n"));
+		QBUILTIN(qb::dprint, QSTR(68672, "................. Missing sound file\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
@@ -101,12 +101,12 @@ void ad_ambient_custom_loop ()
 	// if (self.volume <= 0) self.volume = 1;
 	if (E(G->self)->volume <= 0.0f)
 	{
-		QSETF(G->self, fld::volume, 536566, 1.0f);
+		QSETF(G->self, fld::volume, 536575, 1.0f);
 	}
 	// if (self.volume > 1) self.volume = 1;
 	if (E(G->self)->volume > 1.0f)
 	{
-		QSETF(G->self, fld::volume, 536571, 1.0f);
+		QSETF(G->self, fld::volume, 536580, 1.0f);
 	}
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
@@ -119,13 +119,13 @@ void ad_ambient_comp_hum ()
 {
 	QCPP_ENTERF(11432, 4);
 	// self.noise = "ambience/comp1.wav";
-	QSETI(G->self, fld::noise, 536575, QSTR(56740, "ambience/comp1.wav"));
+	QSETI(G->self, fld::noise, 536584, QSTR(56747, "ambience/comp1.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 1;
-	QSETF(G->self, fld::volume, 536579, 1.0f);
+	QSETF(G->self, fld::volume, 536588, 1.0f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536581, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536590, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -137,13 +137,13 @@ void ad_ambient_drip ()
 {
 	QCPP_ENTERF(11433, 4);
 	// self.noise = "ambience/drip1.wav";
-	QSETI(G->self, fld::noise, 536585, QSTR(56739, "ambience/drip1.wav"));
+	QSETI(G->self, fld::noise, 536594, QSTR(56746, "ambience/drip1.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536589, 0.5f);
+	QSETF(G->self, fld::volume, 536598, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536591, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536600, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -155,13 +155,13 @@ void ad_ambient_drone ()
 {
 	QCPP_ENTERF(11434, 4);
 	// self.noise = "ambience/drone6.wav";
-	QSETI(G->self, fld::noise, 536595, QSTR(56738, "ambience/drone6.wav"));
+	QSETI(G->self, fld::noise, 536604, QSTR(56745, "ambience/drone6.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536599, 0.5f);
+	QSETF(G->self, fld::volume, 536608, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536601, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536610, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -173,13 +173,13 @@ void ad_ambient_flouro_buzz ()
 {
 	QCPP_ENTERF(11435, 4);
 	// self.noise = "ambience/buzz1.wav";
-	QSETI(G->self, fld::noise, 536605, QSTR(56710, "ambience/buzz1.wav"));
+	QSETI(G->self, fld::noise, 536614, QSTR(56717, "ambience/buzz1.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 1;
-	QSETF(G->self, fld::volume, 536609, 1.0f);
+	QSETF(G->self, fld::volume, 536618, 1.0f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536611, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536620, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -191,13 +191,13 @@ void ad_ambient_light_buzz ()
 {
 	QCPP_ENTERF(11436, 4);
 	// self.noise = "ambience/fl_hum1.wav";
-	QSETI(G->self, fld::noise, 536615, QSTR(56709, "ambience/fl_hum1.wav"));
+	QSETI(G->self, fld::noise, 536624, QSTR(56716, "ambience/fl_hum1.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536619, 0.5f);
+	QSETF(G->self, fld::volume, 536628, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536621, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536630, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -209,13 +209,13 @@ void ad_ambient_hum1 ()
 {
 	QCPP_ENTERF(11437, 4);
 	// self.noise = "ambience/hum1.wav";
-	QSETI(G->self, fld::noise, 536625, QSTR(56857, "ambience/hum1.wav"));
+	QSETI(G->self, fld::noise, 536634, QSTR(56864, "ambience/hum1.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536629, 0.5f);
+	QSETF(G->self, fld::volume, 536638, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536631, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536640, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -227,13 +227,13 @@ void ad_ambient_suck_wind ()
 {
 	QCPP_ENTERF(11438, 4);
 	// self.noise = "ambience/suck1.wav";
-	QSETI(G->self, fld::noise, 536635, QSTR(56737, "ambience/suck1.wav"));
+	QSETI(G->self, fld::noise, 536644, QSTR(56744, "ambience/suck1.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 1;
-	QSETF(G->self, fld::volume, 536639, 1.0f);
+	QSETF(G->self, fld::volume, 536648, 1.0f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536641, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536650, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -245,13 +245,13 @@ void ad_ambient_swamp1 ()
 {
 	QCPP_ENTERF(11439, 4);
 	// self.noise = "ambience/swamp1.wav";
-	QSETI(G->self, fld::noise, 536645, QSTR(56742, "ambience/swamp1.wav"));
+	QSETI(G->self, fld::noise, 536654, QSTR(56749, "ambience/swamp1.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536649, 0.5f);
+	QSETF(G->self, fld::volume, 536658, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536651, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536660, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -263,13 +263,13 @@ void ad_ambient_swamp2 ()
 {
 	QCPP_ENTERF(11440, 4);
 	// self.noise = "ambience/swamp2.wav";
-	QSETI(G->self, fld::noise, 536655, QSTR(56743, "ambience/swamp2.wav"));
+	QSETI(G->self, fld::noise, 536664, QSTR(56750, "ambience/swamp2.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536659, 0.5f);
+	QSETF(G->self, fld::volume, 536668, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536661, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536670, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -281,13 +281,13 @@ void ad_ambient_thunder ()
 {
 	QCPP_ENTERF(11441, 4);
 	// self.noise = "ambience/thunder1.wav";
-	QSETI(G->self, fld::noise, 536665, QSTR(56741, "ambience/thunder1.wav"));
+	QSETI(G->self, fld::noise, 536674, QSTR(56748, "ambience/thunder1.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536669, 0.5f);
+	QSETF(G->self, fld::volume, 536678, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
-	QSETF(G->self, fld::speed, 536671, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::speed, 536680, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -299,13 +299,13 @@ void ad_ambient_generalpurpose ()
 {
 	QCPP_ENTERF(11442, 3);
 	// if (self.noise == "") {
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
 		// dprint("\b[AMBIENT_SOUND]\b Missing sound file at ");
-		QBUILTIN(qb::dprint, QSTR(68666, "............... Missing sound file at "));
+		QBUILTIN(qb::dprint, QSTR(68673, "............... Missing sound file at "));
 		// dprint(vtos(self.origin)); dprint("\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
-		QBUILTIN(qb::dprint, QSTR(53503, "\n"));
+		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
@@ -326,11 +326,11 @@ void ad_ambient_lavagurg ()
 {
 	QCPP_ENTERF(11443, 4);
 	// self.noise = "ambience/lavagurg.wav";
-	QSETI(G->self, fld::noise, 536696, QSTR(68667, "ambience/lavagurg.wav"));
+	QSETI(G->self, fld::noise, 536705, QSTR(68674, "ambience/lavagurg.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536700, 0.5f);
+	QSETF(G->self, fld::volume, 536709, 0.5f);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -342,11 +342,11 @@ void ad_ambient_hevifals ()
 {
 	QCPP_ENTERF(11444, 4);
 	// self.noise = "ambience/hevifals.wav";
-	QSETI(G->self, fld::noise, 536704, QSTR(68668, "ambience/hevifals.wav"));
+	QSETI(G->self, fld::noise, 536713, QSTR(68675, "ambience/hevifals.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536708, 0.5f);
+	QSETF(G->self, fld::volume, 536717, 0.5f);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -358,11 +358,11 @@ void ad_ambient_bublfals ()
 {
 	QCPP_ENTERF(11445, 4);
 	// self.noise = "ambience/bublfals.wav";
-	QSETI(G->self, fld::noise, 536712, QSTR(68669, "ambience/bublfals.wav"));
+	QSETI(G->self, fld::noise, 536721, QSTR(68676, "ambience/bublfals.wav"));
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// self.volume = 0.5;
-	QSETF(G->self, fld::volume, 536716, 0.5f);
+	QSETF(G->self, fld::volume, 536725, 0.5f);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -379,18 +379,18 @@ void ad_ambient_custom_stop ()
 		QCPP_LEAVE(); return;
 	}
 	// self.state = ad_STATE_OFF;
-	QSETF(G->self, fld::state, 536724, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 536733, G->VR_ATT_DAGGER_);
 	// self.think = ad_SUB_Null;
-	QSETI(G->self, fld::think, 536726, G->ad_SUB_Null);
+	QSETI(G->self, fld::think, 536735, G->ad_SUB_Null);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 536729, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 536738, G->time + 0.100000001f);
 	// if (self.ad_estate & ad_ESTATE_DISABLE) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		QCPP_LEAVE(); return;
 	}
 	// if (self.noise1 != "")
-	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 	{
 		// sound (self, self.impulse, self.noise1, self.volume, self.speed);
 		qc::sound(G->self, E(G->self)->impulse, QI(QF(E(G->self)->noise1)), E(G->self)->volume, E(G->self)->speed);
@@ -410,7 +410,7 @@ void ad_ambient_custom_stop ()
 void ad_ambient_custom_play ()
 {
 	QCPP_ENTERF(11447, 4);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -418,7 +418,7 @@ void ad_ambient_custom_play ()
 		QCPP_LEAVE(); return;
 	}
 	// self.state = ad_STATE_ON;
-	QSETF(G->self, fld::state, 536760, G->TRUE_);
+	QSETF(G->self, fld::state, 536769, G->TRUE_);
 	// if (self.t_width > 0) {
 	if (E(G->self)->t_width > 0.0f)
 	{
@@ -426,12 +426,12 @@ void ad_ambient_custom_play ()
 		t0 = E(G->self)->t_width;
 		F(OFS_RETURN) = qbi::random();
 		t0 = t0 + (F(OFS_RETURN) * E(G->self)->t_length);
-		t1 = QF(QCPP_ADDRESS(G->self, fld::volume, 536770));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::volume, 536779));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// if (self.volume > 1) self.volume = 1;
 		if (E(G->self)->volume > 1.0f)
 		{
-			QSETF(G->self, fld::volume, 536775, 1.0f);
+			QSETF(G->self, fld::volume, 536784, 1.0f);
 		}
 		// if (self.ad_check_weather == ad_TRUE) {
 	}
@@ -449,7 +449,7 @@ void ad_ambient_custom_play ()
 	}
 	else
 	{
-		t0 = QCPP_SNE(E(G->self)->noise2, QSTR(53418, ""));
+		t0 = QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""));
 		if (QI(t0))
 		{
 			t1 = qbi::random() < 0.5f;
@@ -465,7 +465,7 @@ void ad_ambient_custom_play ()
 			qc::sound(G->self, E(G->self)->impulse, QI(QF(E(G->self)->noise)), E(G->self)->volume, E(G->self)->speed);
 			// if (self.target != "") ad_trigger_strs(self.target, self);
 		}
-		if (QI(QCPP_SNE(E(G->self)->target, QSTR(53418, ""))))
+		if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 		{
 			qc::ad_trigger_strs(QI(QF(E(G->self)->target)), G->self);
 		}
@@ -473,21 +473,21 @@ void ad_ambient_custom_play ()
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
-		QSETF(G->self, fld::ad_estate, 536820, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::ad_estate, 536829, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.spawnflags & ad_SOUND_TRIGGER) self.ad_estate = ad_ESTATE_OFF;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
-		QSETF(G->self, fld::ad_estate, 536827, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::ad_estate, 536836, G->VR_ATT_DAGGER_);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// if (self.wait == 0) self.nextthink = time + self.delay;
 	if (E(G->self)->wait == 0.0f)
 	{
-		QSETF(G->self, fld::nextthink, 536835, G->time + E(G->self)->delay);
+		QSETF(G->self, fld::nextthink, 536844, G->time + E(G->self)->delay);
 		// else self.nextthink = time + self.delay + random()*self.wait;
 	}
 	else
@@ -495,10 +495,10 @@ void ad_ambient_custom_play ()
 		t0 = G->time + E(G->self)->delay;
 		F(OFS_RETURN) = qbi::random();
 		t0 = t0 + (F(OFS_RETURN) * E(G->self)->wait);
-		QSETF(G->self, fld::nextthink, 536844, t0);
+		QSETF(G->self, fld::nextthink, 536853, t0);
 		// self.think = ad_ambient_custom_play;
 	}
-	QSETI(G->self, fld::think, 536846, G->ad_ambient_custom_play);
+	QSETI(G->self, fld::think, 536855, G->ad_ambient_custom_play);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -511,7 +511,7 @@ void ad_ambient_custom_use ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_ENT_STARTOFF;
-		QSETF(G->self, fld::spawnflags, 536855, E(G->self)->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		QSETF(G->self, fld::spawnflags, 536864, E(G->self)->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// self.ad_estate_on();
 		QCALLD(E(G->self)->ad_estate_on);
 		// };
@@ -547,7 +547,7 @@ void ad_ambient_custom_on ()
 {
 	QCPP_ENTERF(11449, 3);
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 536881, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 536890, G->TRUE_);
 	// ad_ambient_custom_play();
 	qc::ad_ambient_custom_play();
 	// };
@@ -561,7 +561,7 @@ void ad_ambient_custom_off ()
 	// ad_ambient_custom_stop();
 	qc::ad_ambient_custom_stop();
 	// self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 536886, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 536895, G->VR_ATT_DAGGER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -571,7 +571,7 @@ void ad_ambient_custom_disable ()
 {
 	QCPP_ENTERF(11451, 8);
 	// self.state = ad_STATE_OFF;
-	QSETF(G->self, fld::state, 536889, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 536898, G->VR_ATT_DAGGER_);
 	// sound (self, self.impulse, ad_SOUND_EMPTY, self.volume, self.speed);
 	qc::sound(G->self, E(G->self)->impulse, G->ad_SOUND_EMPTY, E(G->self)->volume, E(G->self)->speed);
 	// };
@@ -582,16 +582,16 @@ void ad_ambient_custom_disable ()
 void ad_ambient_custom_sound ()
 {
 	QCPP_ENTERF(11452, 3);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.noise == "") {
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
 		// dprint("\b[AMBIENT_SOUND]\b Missing sound file at ");
-		QBUILTIN(qb::dprint, QSTR(68666, "............... Missing sound file at "));
+		QBUILTIN(qb::dprint, QSTR(68673, "............... Missing sound file at "));
 		// dprint(vtos(self.origin)); dprint("\n");
 		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
-		QBUILTIN(qb::dprint, QSTR(53503, "\n"));
+		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
@@ -602,19 +602,19 @@ void ad_ambient_custom_sound ()
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// if (self.noise1 != "") precache_sound (self.noise1);
-	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 	{
 		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
 	}
 	// if (self.noise2 != "") precache_sound (self.noise2);
-	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 	{
 		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise2));
 	}
 	// self.ad_classtype = ad_CT_SOUNDEMITTER;
-	QSETF(G->self, fld::ad_classtype, 536927, G->VR_THROW_MISSILE_SPEED_);
+	QSETF(G->self, fld::ad_classtype, 536936, G->VR_THROW_MISSILE_SPEED_);
 	// self.state = ad_STATE_OFF;
-	QSETF(G->self, fld::state, 536929, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 536938, G->VR_ATT_DAGGER_);
 	// if (self.volume <= 0 || self.volume > 1) self.volume = 1;
 	t0 = QI(E(G->self)->volume <= 0.0f);
 	if (!t0)
@@ -623,71 +623,71 @@ void ad_ambient_custom_sound ()
 	}
 	if (QF(t0) || t1)
 	{
-		QSETF(G->self, fld::volume, 536938, 1.0f);
+		QSETF(G->self, fld::volume, 536947, 1.0f);
 	}
 	// if (self.wait == 0) self.wait = 20;
 	if (E(G->self)->wait == 0.0f)
 	{
-		QSETF(G->self, fld::wait, 536943, 20.0f);
+		QSETF(G->self, fld::wait, 536952, 20.0f);
 	}
 	// if (self.wait < 0) self.wait = 0;
 	if (E(G->self)->wait < 0.0f)
 	{
-		QSETF(G->self, fld::wait, 536948, 0.0f);
+		QSETF(G->self, fld::wait, 536957, 0.0f);
 	}
 	// if (self.delay <= 0) self.delay = 2;
 	if (E(G->self)->delay <= 0.0f)
 	{
-		QSETF(G->self, fld::delay, 536953, 2.0f);
+		QSETF(G->self, fld::delay, 536962, 2.0f);
 	}
 	// if (self.waitmin == 0) self.waitmin = 4;
 	if (E(G->self)->waitmin == 0.0f)
 	{
-		QSETF(G->self, fld::waitmin, 536958, 4.0f);
+		QSETF(G->self, fld::waitmin, 536967, 4.0f);
 	}
 	// if (self.impulse <= 0) self.impulse = 1;
 	if (E(G->self)->impulse <= 0.0f)
 	{
-		QSETF(G->self, fld::impulse, 536963, 1.0f);
+		QSETF(G->self, fld::impulse, 536972, 1.0f);
 	}
 	// if (self.speed < 0) self.speed = ad_ATTN_NONE;
 	if (E(G->self)->speed < 0.0f)
 	{
-		QSETF(G->self, fld::speed, 536968, 0.0f);
+		QSETF(G->self, fld::speed, 536977, 0.0f);
 		// else if (self.speed == 2) self.speed = ad_ATTN_IDLE;
 	}
 	else if (E(G->self)->speed == 2.0f)
 	{
-		QSETF(G->self, fld::speed, 536974, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::speed, 536983, G->VR_ATT_DAGGER_);
 		// else if (self.speed == 3) self.speed = ad_ATTN_STATIC;
 	}
 	else if (E(G->self)->speed == 3.0f)
 	{
-		QSETF(G->self, fld::speed, 536980, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::speed, 536989, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// else if (self.speed == 4) self.speed = ad_ATTN_QUIET;
 	}
 	else if (E(G->self)->speed == 4.0f)
 	{
-		QSETF(G->self, fld::speed, 536986, G->ad_ATTN_QUIET);
+		QSETF(G->self, fld::speed, 536995, G->ad_ATTN_QUIET);
 		// else self.speed = ad_ATTN_NORM;
 	}
 	else
 	{
-		QSETF(G->self, fld::speed, 536989, G->TRUE_);
+		QSETF(G->self, fld::speed, 536998, G->TRUE_);
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 536994, G->ad_entity_state_use);
+		QSETI(G->self, fld::use, 537003, G->ad_entity_state_use);
 	}
 	// self.ad_estate_on = ad_ambient_custom_on;
-	QSETI(G->self, fld::ad_estate_on, 536996, G->ad_ambient_custom_on);
+	QSETI(G->self, fld::ad_estate_on, 537005, G->ad_ambient_custom_on);
 	// self.ad_estate_off = ad_ambient_custom_off;
-	QSETI(G->self, fld::ad_estate_off, 536998, G->ad_ambient_custom_off);
+	QSETI(G->self, fld::ad_estate_off, 537007, G->ad_ambient_custom_off);
 	// self.ad_estate_use = ad_ambient_custom_use;
-	QSETI(G->self, fld::ad_estate_use, 537000, G->ad_ambient_custom_use);
+	QSETI(G->self, fld::ad_estate_use, 537009, G->ad_ambient_custom_use);
 	// self.ad_estate_disable = ad_ambient_custom_disable;
-	QSETI(G->self, fld::ad_estate_disable, 537002, G->ad_ambient_custom_disable);
+	QSETI(G->self, fld::ad_estate_disable, 537011, G->ad_ambient_custom_disable);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -709,9 +709,9 @@ void ad_ambient_custom_sound ()
 		t0 = QI(G->time + E(G->self)->waitmin);
 		F(OFS_RETURN) = qbi::random();
 		t0 = QI(QF(t0) + (F(OFS_RETURN) * E(G->self)->waitmin));
-		QSETF(G->self, fld::nextthink, 537027, QF(t0));
+		QSETF(G->self, fld::nextthink, 537036, QF(t0));
 		// self.think = self.ad_estate_on;
-		QSETI(G->self, fld::think, 537030, E(G->self)->ad_estate_on);
+		QSETI(G->self, fld::think, 537039, E(G->self)->ad_estate_on);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -726,7 +726,7 @@ void ad_play_sound_triggered ()
 {
 	QCPP_ENTERF(11453, 5);
 	// self.spawnflags = self.spawnflags | ad_ENT_STARTOFF;
-	QSETF(G->self, fld::spawnflags, 537038, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	QSETF(G->self, fld::spawnflags, 537047, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound();
 	// };
@@ -738,14 +738,14 @@ void ad_ambient_custom_water ()
 {
 	QCPP_ENTERF(11454, 3);
 	// if (self.noise == "") self.noise = "ambience/water1.wav";
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		QSETI(G->self, fld::noise, 537045, QSTR(61121, "ambience/water1.wav"));
+		QSETI(G->self, fld::noise, 537054, QSTR(61128, "ambience/water1.wav"));
 	}
 	// if (!self.volume) self.volume = 0.75;
 	if (!QI(E(G->self)->volume))
 	{
-		QSETF(G->self, fld::volume, 537049, 0.75f);
+		QSETF(G->self, fld::volume, 537058, 0.75f);
 	}
 	// ad_ambient_custom_loop();
 	qc::ad_ambient_custom_loop();
@@ -761,46 +761,46 @@ void ad_ambient_custom_rain ()
 	if (E(G->self)->count == 1.0f)
 	{
 		// self.noise = "ambience/rain1_nl.wav";
-		QSETI(G->self, fld::noise, 537056, QSTR(68670, "ambience/rain1_nl.wav"));
+		QSETI(G->self, fld::noise, 537065, QSTR(68677, "ambience/rain1_nl.wav"));
 		// if (!self.speed) self.speed = 2;
 		if (!QI(E(G->self)->speed))
 		{
-			QSETF(G->self, fld::speed, 537060, 2.0f);
+			QSETF(G->self, fld::speed, 537069, 2.0f);
 		}
 		// if (!self.volume) self.volume = 0.4;
 		if (!QI(E(G->self)->volume))
 		{
-			QSETF(G->self, fld::volume, 537064, 0.400000006f);
+			QSETF(G->self, fld::volume, 537073, 0.400000006f);
 		}
 		// self.delay = 6.9;
-		QSETF(G->self, fld::delay, 537066, 6.9000001f);
+		QSETF(G->self, fld::delay, 537075, 6.9000001f);
 		// else {
 		// self.noise = "ambience/rain2_nl.wav";
 	}
 	else
 	{
-		QSETI(G->self, fld::noise, 537069, QSTR(68671, "ambience/rain2_nl.wav"));
+		QSETI(G->self, fld::noise, 537078, QSTR(68678, "ambience/rain2_nl.wav"));
 		// if (!self.speed) self.speed = 1;
 		if (!QI(E(G->self)->speed))
 		{
-			QSETF(G->self, fld::speed, 537073, 1.0f);
+			QSETF(G->self, fld::speed, 537082, 1.0f);
 		}
 		// if (!self.volume) self.volume = 0.5;
 		if (!QI(E(G->self)->volume))
 		{
-			QSETF(G->self, fld::volume, 537077, 0.5f);
+			QSETF(G->self, fld::volume, 537086, 0.5f);
 		}
 		// self.delay = 2.9;
-		QSETF(G->self, fld::delay, 537079, 2.9000001f);
+		QSETF(G->self, fld::delay, 537088, 2.9000001f);
 		// self.wait = -1;   // pretend loop, no pause
 	}
-	QSETF(G->self, fld::wait, 537081, -1.0f);
+	QSETF(G->self, fld::wait, 537090, -1.0f);
 	// self.waitmin = -1;  // No start delay
-	QSETF(G->self, fld::waitmin, 537083, -1.0f);
+	QSETF(G->self, fld::waitmin, 537092, -1.0f);
 	// self.ad_check_weather = ad_TRUE; // Keep checking weather system
-	QSETF(G->self, fld::ad_check_weather, 537085, G->TRUE_);
+	QSETF(G->self, fld::ad_check_weather, 537094, G->TRUE_);
 	// self.spawnflags = self.spawnflags | ad_ENT_STARTOFF;
-	QSETF(G->self, fld::spawnflags, 537089, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	QSETF(G->self, fld::spawnflags, 537098, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound();
 	// };
@@ -813,22 +813,22 @@ void ad_ambient_custom_rumble ()
 	QCPP_ENTERF(11456, 2);
 	float t0;
 	// precache_sound ("ambience/rumble1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68672, "ambience/rumble1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68679, "ambience/rumble1.wav"));
 	// precache_sound ("ambience/rumble2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68673, "ambience/rumble2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68680, "ambience/rumble2.wav"));
 	// precache_sound ("ambience/rumble3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68674, "ambience/rumble3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68681, "ambience/rumble3.wav"));
 	// if (self.count < 0) self.count = random()*3;
 	if (E(G->self)->count < 0.0f)
 	{
 		t0 = qbi::random() * 3.0f;
-		QSETF(G->self, fld::count, 537104, t0);
+		QSETF(G->self, fld::count, 537113, t0);
 	}
 	// if (self.count <= 1) {
 	if (E(G->self)->count <= 1.0f)
 	{
 		// self.noise = "ambience/rumble1.wav";
-		QSETI(G->self, fld::noise, 537109, QSTR(68672, "ambience/rumble1.wav"));
+		QSETI(G->self, fld::noise, 537118, QSTR(68679, "ambience/rumble1.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -836,12 +836,12 @@ void ad_ambient_custom_rumble ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537117, QSTR(68673, "ambience/rumble2.wav"));
+				QSETI(G->self, fld::noise2, 537126, QSTR(68680, "ambience/rumble2.wav"));
 				// else self.noise2 = "ambience/rumble3.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537120, QSTR(68674, "ambience/rumble3.wav"));
+				QSETI(G->self, fld::noise2, 537129, QSTR(68681, "ambience/rumble3.wav"));
 				// else if (self.count <= 2) {
 			}
 		}
@@ -849,7 +849,7 @@ void ad_ambient_custom_rumble ()
 	else if (E(G->self)->count <= 2.0f)
 	{
 		// self.noise = "ambience/rumble2.wav";
-		QSETI(G->self, fld::noise, 537126, QSTR(68673, "ambience/rumble2.wav"));
+		QSETI(G->self, fld::noise, 537135, QSTR(68680, "ambience/rumble2.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -857,12 +857,12 @@ void ad_ambient_custom_rumble ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537134, QSTR(68672, "ambience/rumble1.wav"));
+				QSETI(G->self, fld::noise2, 537143, QSTR(68679, "ambience/rumble1.wav"));
 				// else self.noise2 = "ambience/rumble3.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537137, QSTR(68674, "ambience/rumble3.wav"));
+				QSETI(G->self, fld::noise2, 537146, QSTR(68681, "ambience/rumble3.wav"));
 				// else {
 				// self.noise = "ambience/rumble3.wav";
 			}
@@ -870,7 +870,7 @@ void ad_ambient_custom_rumble ()
 	}
 	else
 	{
-		QSETI(G->self, fld::noise, 537140, QSTR(68674, "ambience/rumble3.wav"));
+		QSETI(G->self, fld::noise, 537149, QSTR(68681, "ambience/rumble3.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -878,41 +878,41 @@ void ad_ambient_custom_rumble ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537148, QSTR(68672, "ambience/rumble1.wav"));
+				QSETI(G->self, fld::noise2, 537157, QSTR(68679, "ambience/rumble1.wav"));
 				// else self.noise2 = "ambience/rumble2.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537151, QSTR(68673, "ambience/rumble2.wav"));
+				QSETI(G->self, fld::noise2, 537160, QSTR(68680, "ambience/rumble2.wav"));
 				// if (!self.volume) { self.t_width = 0.5; self.t_length = 0.5; }
 			}
 		}
 	}
 	if (!QI(E(G->self)->volume))
 	{
-		QSETF(G->self, fld::t_width, 537155, 0.5f);
-		QSETF(G->self, fld::t_length, 537157, 0.5f);
+		QSETF(G->self, fld::t_width, 537164, 0.5f);
+		QSETF(G->self, fld::t_length, 537166, 0.5f);
 	}
 	// if (!self.speed) self.speed = 1;
 	if (!QI(E(G->self)->speed))
 	{
-		QSETF(G->self, fld::speed, 537161, 1.0f);
+		QSETF(G->self, fld::speed, 537170, 1.0f);
 	}
 	// if (!self.delay) self.delay = 20;
 	if (!QI(E(G->self)->delay))
 	{
-		QSETF(G->self, fld::delay, 537165, 20.0f);
+		QSETF(G->self, fld::delay, 537174, 20.0f);
 	}
 	// if (!self.wait) self.wait = 20;
 	if (!QI(E(G->self)->wait))
 	{
-		QSETF(G->self, fld::wait, 537169, 20.0f);
+		QSETF(G->self, fld::wait, 537178, 20.0f);
 	}
 	// if (!self.waitmin) self.waitmin = 6 + random()*6;
 	if (!QI(E(G->self)->waitmin))
 	{
 		t0 = qbi::random() * 6.0f;
-		QSETF(G->self, fld::waitmin, 537176, 6.0f + t0);
+		QSETF(G->self, fld::waitmin, 537185, 6.0f + t0);
 	}
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound();
@@ -926,28 +926,28 @@ void ad_ambient_custom_wind ()
 	QCPP_ENTERF(11457, 2);
 	float t0;
 	// precache_sound ("ambience/windgust1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68675, "ambience/windgust1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68682, "ambience/windgust1.wav"));
 	// precache_sound ("ambience/windgust2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68676, "ambience/windgust2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68683, "ambience/windgust2.wav"));
 	// precache_sound ("ambience/windgust3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68677, "ambience/windgust3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68684, "ambience/windgust3.wav"));
 	// precache_sound ("ambience/windgust4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68678, "ambience/windgust4.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68685, "ambience/windgust4.wav"));
 	// precache_sound ("ambience/windgust5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68679, "ambience/windgust5.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68686, "ambience/windgust5.wav"));
 	// precache_sound ("ambience/windgust6.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68680, "ambience/windgust6.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68687, "ambience/windgust6.wav"));
 	// if (self.count < 0) self.count = random()*6;
 	if (E(G->self)->count < 0.0f)
 	{
 		t0 = qbi::random() * 6.0f;
-		QSETF(G->self, fld::count, 537197, t0);
+		QSETF(G->self, fld::count, 537206, t0);
 	}
 	// if (self.count <= 1) {
 	if (E(G->self)->count <= 1.0f)
 	{
 		// self.noise = "ambience/windgust1.wav";
-		QSETI(G->self, fld::noise, 537202, QSTR(68675, "ambience/windgust1.wav"));
+		QSETI(G->self, fld::noise, 537211, QSTR(68682, "ambience/windgust1.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -955,12 +955,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537210, QSTR(68676, "ambience/windgust2.wav"));
+				QSETI(G->self, fld::noise2, 537219, QSTR(68683, "ambience/windgust2.wav"));
 				// else self.noise2 = "ambience/windgust3.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537213, QSTR(68677, "ambience/windgust3.wav"));
+				QSETI(G->self, fld::noise2, 537222, QSTR(68684, "ambience/windgust3.wav"));
 				// else if (self.count <= 2) {
 			}
 		}
@@ -968,7 +968,7 @@ void ad_ambient_custom_wind ()
 	else if (E(G->self)->count <= 2.0f)
 	{
 		// self.noise = "ambience/windgust2.wav";
-		QSETI(G->self, fld::noise, 537219, QSTR(68676, "ambience/windgust2.wav"));
+		QSETI(G->self, fld::noise, 537228, QSTR(68683, "ambience/windgust2.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -976,12 +976,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537227, QSTR(68675, "ambience/windgust1.wav"));
+				QSETI(G->self, fld::noise2, 537236, QSTR(68682, "ambience/windgust1.wav"));
 				// else self.noise2 = "ambience/windgust3.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537230, QSTR(68677, "ambience/windgust3.wav"));
+				QSETI(G->self, fld::noise2, 537239, QSTR(68684, "ambience/windgust3.wav"));
 				// else if (self.count <= 3) {
 			}
 		}
@@ -989,7 +989,7 @@ void ad_ambient_custom_wind ()
 	else if (E(G->self)->count <= 3.0f)
 	{
 		// self.noise = "ambience/windgust3.wav";
-		QSETI(G->self, fld::noise, 537236, QSTR(68677, "ambience/windgust3.wav"));
+		QSETI(G->self, fld::noise, 537245, QSTR(68684, "ambience/windgust3.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -997,12 +997,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537244, QSTR(68675, "ambience/windgust1.wav"));
+				QSETI(G->self, fld::noise2, 537253, QSTR(68682, "ambience/windgust1.wav"));
 				// else self.noise2 = "ambience/windgust2.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537247, QSTR(68676, "ambience/windgust2.wav"));
+				QSETI(G->self, fld::noise2, 537256, QSTR(68683, "ambience/windgust2.wav"));
 				// else if (self.count <= 4) {
 			}
 		}
@@ -1010,7 +1010,7 @@ void ad_ambient_custom_wind ()
 	else if (E(G->self)->count <= 4.0f)
 	{
 		// self.noise = "ambience/windgust4.wav";
-		QSETI(G->self, fld::noise, 537253, QSTR(68678, "ambience/windgust4.wav"));
+		QSETI(G->self, fld::noise, 537262, QSTR(68685, "ambience/windgust4.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1018,12 +1018,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537261, QSTR(68679, "ambience/windgust5.wav"));
+				QSETI(G->self, fld::noise2, 537270, QSTR(68686, "ambience/windgust5.wav"));
 				// else self.noise2 = "ambience/windgust6.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537264, QSTR(68680, "ambience/windgust6.wav"));
+				QSETI(G->self, fld::noise2, 537273, QSTR(68687, "ambience/windgust6.wav"));
 				// else if (self.count <= 5) {
 			}
 		}
@@ -1031,7 +1031,7 @@ void ad_ambient_custom_wind ()
 	else if (E(G->self)->count <= 5.0f)
 	{
 		// self.noise = "ambience/windgust5.wav";
-		QSETI(G->self, fld::noise, 537270, QSTR(68679, "ambience/windgust5.wav"));
+		QSETI(G->self, fld::noise, 537279, QSTR(68686, "ambience/windgust5.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1039,12 +1039,12 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537278, QSTR(68678, "ambience/windgust4.wav"));
+				QSETI(G->self, fld::noise2, 537287, QSTR(68685, "ambience/windgust4.wav"));
 				// else self.noise2 = "ambience/windgust6.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537281, QSTR(68680, "ambience/windgust6.wav"));
+				QSETI(G->self, fld::noise2, 537290, QSTR(68687, "ambience/windgust6.wav"));
 				// else {
 				// self.noise = "ambience/windgust6.wav";
 			}
@@ -1052,7 +1052,7 @@ void ad_ambient_custom_wind ()
 	}
 	else
 	{
-		QSETI(G->self, fld::noise, 537284, QSTR(68680, "ambience/windgust6.wav"));
+		QSETI(G->self, fld::noise, 537293, QSTR(68687, "ambience/windgust6.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1060,40 +1060,40 @@ void ad_ambient_custom_wind ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537292, QSTR(68678, "ambience/windgust4.wav"));
+				QSETI(G->self, fld::noise2, 537301, QSTR(68685, "ambience/windgust4.wav"));
 				// else self.noise2 = "ambience/windgust5.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537295, QSTR(68679, "ambience/windgust5.wav"));
+				QSETI(G->self, fld::noise2, 537304, QSTR(68686, "ambience/windgust5.wav"));
 				// if (!self.volume) self.volume = 1;
 			}
 		}
 	}
 	if (!QI(E(G->self)->volume))
 	{
-		QSETF(G->self, fld::volume, 537299, 1.0f);
+		QSETF(G->self, fld::volume, 537308, 1.0f);
 	}
 	// if (!self.speed) self.speed = 1;
 	if (!QI(E(G->self)->speed))
 	{
-		QSETF(G->self, fld::speed, 537303, 1.0f);
+		QSETF(G->self, fld::speed, 537312, 1.0f);
 	}
 	// if (!self.delay) self.delay = 10;
 	if (!QI(E(G->self)->delay))
 	{
-		QSETF(G->self, fld::delay, 537307, 10.0f);
+		QSETF(G->self, fld::delay, 537316, 10.0f);
 	}
 	// if (!self.wait) self.wait = 10;
 	if (!QI(E(G->self)->wait))
 	{
-		QSETF(G->self, fld::wait, 537311, 10.0f);
+		QSETF(G->self, fld::wait, 537320, 10.0f);
 	}
 	// if (!self.waitmin) self.waitmin = 4 + random()*4;
 	if (!QI(E(G->self)->waitmin))
 	{
 		t0 = qbi::random() * 4.0f;
-		QSETF(G->self, fld::waitmin, 537318, 4.0f + t0);
+		QSETF(G->self, fld::waitmin, 537327, 4.0f + t0);
 	}
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound();
@@ -1107,24 +1107,24 @@ void ad_ambient_custom_wood ()
 	QCPP_ENTERF(11458, 2);
 	float t0;
 	// precache_sound ("ambience/woodcreak2a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68681, "ambience/woodcreak2a.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68688, "ambience/woodcreak2a.wav"));
 	// precache_sound ("ambience/woodcreak2b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68682, "ambience/woodcreak2b.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68689, "ambience/woodcreak2b.wav"));
 	// precache_sound ("ambience/woodcreak2c.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68683, "ambience/woodcreak2c.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68690, "ambience/woodcreak2c.wav"));
 	// precache_sound ("ambience/woodcreak2d.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68684, "ambience/woodcreak2d.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(68691, "ambience/woodcreak2d.wav"));
 	// if (self.count < 0) self.count = random()*4;
 	if (E(G->self)->count < 0.0f)
 	{
 		t0 = qbi::random() * 4.0f;
-		QSETF(G->self, fld::count, 537335, t0);
+		QSETF(G->self, fld::count, 537344, t0);
 	}
 	// if (self.count <= 1) {
 	if (E(G->self)->count <= 1.0f)
 	{
 		// self.noise = "ambience/woodcreak2a.wav";
-		QSETI(G->self, fld::noise, 537340, QSTR(68681, "ambience/woodcreak2a.wav"));
+		QSETI(G->self, fld::noise, 537349, QSTR(68688, "ambience/woodcreak2a.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1132,12 +1132,12 @@ void ad_ambient_custom_wood ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537348, QSTR(68682, "ambience/woodcreak2b.wav"));
+				QSETI(G->self, fld::noise2, 537357, QSTR(68689, "ambience/woodcreak2b.wav"));
 				// else self.noise2 = "ambience/woodcreak2c.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537351, QSTR(68683, "ambience/woodcreak2c.wav"));
+				QSETI(G->self, fld::noise2, 537360, QSTR(68690, "ambience/woodcreak2c.wav"));
 				// else if (self.count <= 2) {
 			}
 		}
@@ -1145,7 +1145,7 @@ void ad_ambient_custom_wood ()
 	else if (E(G->self)->count <= 2.0f)
 	{
 		// self.noise = "ambience/woodcreak2b.wav";
-		QSETI(G->self, fld::noise, 537357, QSTR(68682, "ambience/woodcreak2b.wav"));
+		QSETI(G->self, fld::noise, 537366, QSTR(68689, "ambience/woodcreak2b.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1153,12 +1153,12 @@ void ad_ambient_custom_wood ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537365, QSTR(68683, "ambience/woodcreak2c.wav"));
+				QSETI(G->self, fld::noise2, 537374, QSTR(68690, "ambience/woodcreak2c.wav"));
 				// else self.noise2 = "ambience/woodcreak2d.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537368, QSTR(68684, "ambience/woodcreak2d.wav"));
+				QSETI(G->self, fld::noise2, 537377, QSTR(68691, "ambience/woodcreak2d.wav"));
 				// else if (self.count <= 3) {
 			}
 		}
@@ -1166,7 +1166,7 @@ void ad_ambient_custom_wood ()
 	else if (E(G->self)->count <= 3.0f)
 	{
 		// self.noise = "ambience/woodcreak2c.wav";
-		QSETI(G->self, fld::noise, 537374, QSTR(68683, "ambience/woodcreak2c.wav"));
+		QSETI(G->self, fld::noise, 537383, QSTR(68690, "ambience/woodcreak2c.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1174,12 +1174,12 @@ void ad_ambient_custom_wood ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537382, QSTR(68681, "ambience/woodcreak2a.wav"));
+				QSETI(G->self, fld::noise2, 537391, QSTR(68688, "ambience/woodcreak2a.wav"));
 				// else self.noise2 = "ambience/woodcreak2d.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537385, QSTR(68684, "ambience/woodcreak2d.wav"));
+				QSETI(G->self, fld::noise2, 537394, QSTR(68691, "ambience/woodcreak2d.wav"));
 				// else {
 				// self.noise = "ambience/woodcreak2d.wav";
 			}
@@ -1187,7 +1187,7 @@ void ad_ambient_custom_wood ()
 	}
 	else
 	{
-		QSETI(G->self, fld::noise, 537388, QSTR(68684, "ambience/woodcreak2d.wav"));
+		QSETI(G->self, fld::noise, 537397, QSTR(68691, "ambience/woodcreak2d.wav"));
 		// if (self.lefty) {
 		if (E(G->self)->lefty != 0.0f)
 		{
@@ -1195,40 +1195,40 @@ void ad_ambient_custom_wood ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				QSETI(G->self, fld::noise2, 537396, QSTR(68681, "ambience/woodcreak2a.wav"));
+				QSETI(G->self, fld::noise2, 537405, QSTR(68688, "ambience/woodcreak2a.wav"));
 				// else self.noise2 = "ambience/woodcreak2b.wav";
 			}
 			else
 			{
-				QSETI(G->self, fld::noise2, 537399, QSTR(68682, "ambience/woodcreak2b.wav"));
+				QSETI(G->self, fld::noise2, 537408, QSTR(68689, "ambience/woodcreak2b.wav"));
 				// if (!self.volume) self.volume = 1;
 			}
 		}
 	}
 	if (!QI(E(G->self)->volume))
 	{
-		QSETF(G->self, fld::volume, 537403, 1.0f);
+		QSETF(G->self, fld::volume, 537412, 1.0f);
 	}
 	// if (!self.speed) self.speed = 2;
 	if (!QI(E(G->self)->speed))
 	{
-		QSETF(G->self, fld::speed, 537407, 2.0f);
+		QSETF(G->self, fld::speed, 537416, 2.0f);
 	}
 	// if (!self.delay) self.delay = 15;
 	if (!QI(E(G->self)->delay))
 	{
-		QSETF(G->self, fld::delay, 537411, 15.0f);
+		QSETF(G->self, fld::delay, 537420, 15.0f);
 	}
 	// if (!self.wait) self.wait = 30;
 	if (!QI(E(G->self)->wait))
 	{
-		QSETF(G->self, fld::wait, 537415, 30.0f);
+		QSETF(G->self, fld::wait, 537424, 30.0f);
 	}
 	// if (!self.waitmin) self.waitmin = 8 + random()*8;
 	if (!QI(E(G->self)->waitmin))
 	{
 		t0 = qbi::random() * 8.0f;
-		QSETF(G->self, fld::waitmin, 537422, 8.0f + t0);
+		QSETF(G->self, fld::waitmin, 537431, 8.0f + t0);
 	}
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound();
@@ -1242,40 +1242,40 @@ void ad_ambient_custom_chime ()
 	QCPP_ENTERF(11459, 3);
 	int t0;
 	// if (self.noise == "") self.noise = "ambience/chimes.wav";
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		QSETI(G->self, fld::noise, 537429, QSTR(68685, "ambience/chimes.wav"));
+		QSETI(G->self, fld::noise, 537438, QSTR(68692, "ambience/chimes.wav"));
 	}
 	// if (!self.speed) self.speed = 2;
 	if (!QI(E(G->self)->speed))
 	{
-		QSETF(G->self, fld::speed, 537433, 2.0f);
+		QSETF(G->self, fld::speed, 537442, 2.0f);
 	}
 	// if (!self.volume) self.volume = 1;
 	if (!QI(E(G->self)->volume))
 	{
-		QSETF(G->self, fld::volume, 537437, 1.0f);
+		QSETF(G->self, fld::volume, 537446, 1.0f);
 	}
 	// if (!self.wait) self.wait = 10;
 	if (!QI(E(G->self)->wait))
 	{
-		QSETF(G->self, fld::wait, 537441, 10.0f);
+		QSETF(G->self, fld::wait, 537450, 10.0f);
 	}
 	// if (!self.delay) self.delay = 10;
 	if (!QI(E(G->self)->delay))
 	{
-		QSETF(G->self, fld::delay, 537445, 10.0f);
+		QSETF(G->self, fld::delay, 537454, 10.0f);
 	}
 	// if (!self.waitmin) self.waitmin = 10 + random()*10;
 	if (!QI(E(G->self)->waitmin))
 	{
 		t0 = QI(qbi::random() * 10.0f);
-		QSETF(G->self, fld::waitmin, 537452, 10.0f + QF(t0));
+		QSETF(G->self, fld::waitmin, 537461, 10.0f + QF(t0));
 	}
 	// if (!self.ad_waitmin2) self.ad_waitmin2 = -1;
 	if (!QI(E(G->self)->ad_waitmin2))
 	{
-		QSETF(G->self, fld::ad_waitmin2, 537456, -1.0f);
+		QSETF(G->self, fld::ad_waitmin2, 537465, -1.0f);
 	}
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound();

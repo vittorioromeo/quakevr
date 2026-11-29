@@ -35,7 +35,7 @@ namespace qc
 void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 {
 	QCPP_ENTERF(22092, 3);
-	float t2 = F(87856); // (read before written on a path: the VM's slot)
+	float t2 = F(87873); // (read before written on a path: the VM's slot)
 	float cu_len, cu_dist, cu_dot, cu_zpc, t1;
 	int cu_head, cu_targ;
 	glm::vec3 cu_dir, cu_h_org;
@@ -144,7 +144,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 {
 	QCPP_ENTERF(22093, 5);
 	float t5, t6;
-	int cu_targ = I(77344); // (read before written on a path: the VM's slot)
+	int cu_targ = I(77361); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_left, cu_end;
 	// cu_left = cu_limit - cu_start;
 	cu_left = cu_limit - cu_start;
@@ -180,7 +180,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 		// cu_targ = trace_ent;
 		cu_targ = G->trace_ent;
 		// cu_targ.cu_customflags |= cu_CFL_ZAPPED;
-		t6 = QF(QCPP_ADDRESS(cu_targ, fld::cu_customflags, 793210));
+		t6 = QF(QCPP_ADDRESS(cu_targ, fld::cu_customflags, 793224));
 		QCPP_STOREP(QI(t6), QI((float)((int)E(cu_targ)->cu_customflags | (int)G->VR_ATT_DAGGER_)));
 		// if ((cu_targ.solid == cu_SOLID_BBOX || cu_targ.solid == cu_SOLID_SLIDEBOX) &&
 		t5 = E(cu_targ)->solid == G->VR_ATT_DAGGER_ || E(cu_targ)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -191,13 +191,13 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 			// cu_end = trace_endpos;
 			cu_end = G->trace_endpos;
 			// if (self.classname == "player")
-			if (QCPP_SEQ(E(G->self)->classname, QSTR(53476, "player")))
+			if (QCPP_SEQ(E(G->self)->classname, QSTR(53483, "player")))
 			{
 				// if (cu_targ.classname == "player")
-				if (QCPP_SEQ(E(cu_targ)->classname, QSTR(53476, "player")))
+				if (QCPP_SEQ(E(cu_targ)->classname, QSTR(53483, "player")))
 				{
 					// cu_targ.velocity_z = cu_targ.velocity_z + 400;
-					QSETF(cu_targ, fld::velocity_z, 793234, E(cu_targ)->velocity.z + 400.0f);
+					QSETF(cu_targ, fld::velocity_z, 793248, E(cu_targ)->velocity.z + 400.0f);
 				}
 				// if (cu_damage > 4)
 				if (cu_damage > 4.0f)
@@ -214,7 +214,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 		QBUILTIN(qb::particle, cu_end, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 	}
 	// if (self.classname == "monster_shambler")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53623, "monster_shambler")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53630, "monster_shambler")))
 	{
 		// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -228,7 +228,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 		if (cu_targ != G->world)
 		{
 			// sound (cu_targ, cu_CHAN_BODY, "weapons/lhit.wav", 1, cu_ATTN_NORM);
-			qc::sound(cu_targ, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(57005, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+			qc::sound(cu_targ, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		}
 		// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -264,7 +264,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 	if (t5 && t6)
 	{
 		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
-		QSETF(G->trace_ent, fld::cu_customflags, 793320, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
+		QSETF(G->trace_ent, fld::cu_customflags, 793334, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
 		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
 		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
@@ -282,7 +282,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 	if (t5 && t6)
 	{
 		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
-		QSETF(G->trace_ent, fld::cu_customflags, 793348, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
+		QSETF(G->trace_ent, fld::cu_customflags, 793362, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
 		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
 		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
@@ -312,7 +312,7 @@ void cu_W_FireLightning ()
 		// cu_cells = self.ammo_cells;
 		cu_cells = E(G->self)->ammo_cells;
 		// self.ammo_cells = 0;
-		QSETF(G->self, fld::ammo_cells, 793369, 0.0f);
+		QSETF(G->self, fld::ammo_cells, 793383, 0.0f);
 		// cu_W_SetCurrentAmmo ();
 		qc::cu_W_SetCurrentAmmo();
 		// cu_T_RadiusDamage (self, self, 35*cu_cells, world, cu_DMGTYPE_EXPLOSION);
@@ -324,16 +324,16 @@ void cu_W_FireLightning ()
 	if (E(G->self)->cu_width < G->time)
 	{
 		// sound (self, cu_CHAN_WEAPON, "weapons/lhit.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(57005, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// self.cu_width = time + 0.6;
-		QSETF(G->self, fld::cu_width, 793390, G->time + 0.600000024f);
+		QSETF(G->self, fld::cu_width, 793404, G->time + 0.600000024f);
 	}
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 793392, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 793406, -2.0f);
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
 	t0 = E(G->self)->ammo_cells - 1.0f;
-	QSETF(G->self, fld::ammo_cells, 793396, t0);
-	QSETF(G->self, fld::currentammo, 793398, t0);
+	QSETF(G->self, fld::ammo_cells, 793410, t0);
+	QSETF(G->self, fld::currentammo, 793412, t0);
 	// cu_org = self.origin + '0 0 16'+ v_forward * 8;
 	cu_org = (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_forward * 8.0f);
 	// cu_traceline2(cu_org, cu_org + v_forward * 720, self, cu_TRACE_NOMONSTERS);

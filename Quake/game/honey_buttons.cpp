@@ -38,17 +38,17 @@ void button_disable (int but)
 {
 	QCPP_ENTERF(8296, 15);
 	// but.state = STATE_DISABLED;
-	QSETF(but, fld::state, 394704, G->AID_LAVA_NAILS_);
+	QSETF(but, fld::state, 394713, G->AID_LAVA_NAILS_);
 	// but.nextthink = -1;
-	QSETF(but, fld::nextthink, 394706, -1.0f);
+	QSETF(but, fld::nextthink, 394715, -1.0f);
 	// but.think = SUB_Null;
-	QSETI(but, fld::think, 394708, G->SUB_Null);
+	QSETI(but, fld::think, 394717, G->SUB_Null);
 	// but.frame = 1;   // use alternate textures
-	QSETF(but, fld::frame, 394710, 1.0f);
+	QSETF(but, fld::frame, 394719, 1.0f);
 	// but.velocity = '0 0 0';
-	QSETV3(but, fld::velocity, 394712, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(but, fld::velocity, 394721, glm::vec3(0.0f, 0.0f, 0.0f));
 	// but.takedamage = DAMAGE_NO;
-	QSETF(but, fld::takedamage, 394714, 0.0f);
+	QSETF(but, fld::takedamage, 394723, 0.0f);
 	// setorigin(but, but.pos2);
 	QBUILTIN(qb::setorigin, but, E(but)->pos2);
 	// };
@@ -60,22 +60,22 @@ void button_enable (int but)
 {
 	QCPP_ENTERF(8297, 13);
 	// but.state = STATE_BOTTOM;
-	QSETF(but, fld::state, 394720, G->TRUE_);
+	QSETF(but, fld::state, 394729, G->TRUE_);
 	// but.nextthink = -1;
-	QSETF(but, fld::nextthink, 394722, -1.0f);
+	QSETF(but, fld::nextthink, 394731, -1.0f);
 	// but.think = SUB_Null;
-	QSETI(but, fld::think, 394724, G->SUB_Null);
+	QSETI(but, fld::think, 394733, G->SUB_Null);
 	// but.frame = 0;   // use normal textures
-	QSETF(but, fld::frame, 394726, 0.0f);
+	QSETF(but, fld::frame, 394735, 0.0f);
 	// but.velocity = '0 0 0';
-	QSETV3(but, fld::velocity, 394728, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(but, fld::velocity, 394737, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(but.max_health){
 	if (E(but)->max_health != 0.0f)
 	{
 		// but.takedamage = DAMAGE_YES;
-		QSETF(but, fld::takedamage, 394733, G->TRUE_);
+		QSETF(but, fld::takedamage, 394742, G->TRUE_);
 		// but.health = but.max_health;
-		QSETF(but, fld::health, 394736, E(but)->max_health);
+		QSETF(but, fld::health, 394745, E(but)->max_health);
 	}
 	// setorigin(but, but.pos1);
 	QBUILTIN(qb::setorigin, but, E(but)->pos1);
@@ -92,7 +92,7 @@ void trigger_buttonenabler_enable ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - START_DISABLED;
-		QSETF(G->self, fld::spawnflags, 394748, E(G->self)->spawnflags - G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::spawnflags, 394757, E(G->self)->spawnflags - G->VR_ATT_DAGGER_);
 		// butt = find(world, targetname, self.target);
 		butt = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
 		// while(butt){
@@ -120,7 +120,7 @@ void trigger_buttonenabler_disable ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) == 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | START_DISABLED;
-		QSETF(G->self, fld::spawnflags, 394771, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+		QSETF(G->self, fld::spawnflags, 394780, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// butt = find(world, targetname, self.target);
 		butt = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
 		// while(butt){
@@ -162,7 +162,7 @@ void trigger_buttontoggle ()
 {
 	QCPP_ENTERF(8301, 3);
 	// self.use = trigger_buttonenabler_toggle;
-	QSETI(G->self, fld::use, 394796, G->trigger_buttonenabler_toggle);
+	QSETI(G->self, fld::use, 394805, G->trigger_buttonenabler_toggle);
 	// }
 	QCPP_LEAVE(); return;
 }

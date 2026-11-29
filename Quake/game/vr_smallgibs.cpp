@@ -85,7 +85,7 @@ namespace qc
 // vr_smallgibs.qc:81
 void ArrayGet_vr_sgib_ringid (float __indexg)
 {
-	QCPP_ENTERF(24811, 2);
+	QCPP_ENTERF(24816, 2);
 	// float vr_sgib_ringid[256];
 	if (!(__indexg < 0.0f))
 	{
@@ -1303,14 +1303,14 @@ void ArrayGet_vr_sgib_ringid (float __indexg)
 			QCPP_RETURNG(g::vr_sgib_ringid + 255); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 256.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 256.0f));
 	QCPP_RETURNG(g::vr_sgib_ringid + 255); return;
 }
 
 // vr_smallgibs.qc:80
 void ArrayGet_vr_sgib_ring (float __indexg)
 {
-	QCPP_ENTERF(24812, 2);
+	QCPP_ENTERF(24817, 2);
 	// entity vr_sgib_ring[256]; // the small gibs, in the order they were made (a slot free: its id no longer matches)
 	if (!(__indexg < 0.0f))
 	{
@@ -2528,14 +2528,14 @@ void ArrayGet_vr_sgib_ring (float __indexg)
 			QCPP_RETURNG(g::vr_sgib_ring + 255); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 256.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 256.0f));
 	QCPP_RETURNG(g::vr_sgib_ring + 255); return;
 }
 
 // vr_smallgibs.qc:81
 void ArraySet_vr_sgib_ringid (float indexs___, float value___)
 {
-	QCPP_ENTERF(24813, 2);
+	QCPP_ENTERF(24818, 2);
 	// float vr_sgib_ringid[256];
 	if (!(indexs___ < 0.0f))
 	{
@@ -4012,14 +4012,14 @@ void ArraySet_vr_sgib_ringid (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_smallgibs.qc:80
 void ArraySet_vr_sgib_ring (float indexs___, int value___)
 {
-	QCPP_ENTERF(24814, 2);
+	QCPP_ENTERF(24819, 2);
 	// entity vr_sgib_ring[256]; // the small gibs, in the order they were made (a slot free: its id no longer matches)
 	if (!(indexs___ < 0.0f))
 	{
@@ -5496,14 +5496,14 @@ void ArraySet_vr_sgib_ring (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_smallgibs.qc:76
 void ArrayGet_vr_sgib_st_n (float __indexg)
 {
-	QCPP_ENTERF(24815, 2);
+	QCPP_ENTERF(24820, 2);
 	// float vr_sgib_st_n[10];            // launches by situation, their speeds out and up summed (the tests)
 	if (!(__indexg < 0.0f))
 	{
@@ -5557,14 +5557,14 @@ void ArrayGet_vr_sgib_st_n (float __indexg)
 			QCPP_RETURNG(g::vr_sgib_st_n + 9); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
 	QCPP_RETURNG(g::vr_sgib_st_n + 9); return;
 }
 
 // vr_smallgibs.qc:76
 void ArraySet_vr_sgib_st_n (float indexs___, float value___)
 {
-	QCPP_ENTERF(24816, 2);
+	QCPP_ENTERF(24821, 2);
 	// float vr_sgib_st_n[10];            // launches by situation, their speeds out and up summed (the tests)
 	if (!(indexs___ < 0.0f))
 	{
@@ -5631,14 +5631,14 @@ void ArraySet_vr_sgib_st_n (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_smallgibs.qc:78
 void ArrayGet_vr_sgib_st_v (float __indexg)
 {
-	QCPP_ENTERF(24817, 2);
+	QCPP_ENTERF(24822, 2);
 	// float vr_sgib_st_v[10];
 	if (!(__indexg < 0.0f))
 	{
@@ -5692,14 +5692,14 @@ void ArrayGet_vr_sgib_st_v (float __indexg)
 			QCPP_RETURNG(g::vr_sgib_st_v + 9); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
 	QCPP_RETURNG(g::vr_sgib_st_v + 9); return;
 }
 
 // vr_smallgibs.qc:78
 void ArraySet_vr_sgib_st_v (float indexs___, float value___)
 {
-	QCPP_ENTERF(24818, 2);
+	QCPP_ENTERF(24823, 2);
 	// float vr_sgib_st_v[10];
 	if (!(indexs___ < 0.0f))
 	{
@@ -5766,14 +5766,14 @@ void ArraySet_vr_sgib_st_v (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_smallgibs.qc:77
 void ArrayGet_vr_sgib_st_h (float __indexg)
 {
-	QCPP_ENTERF(24819, 2);
+	QCPP_ENTERF(24824, 2);
 	// float vr_sgib_st_h[10];
 	if (!(__indexg < 0.0f))
 	{
@@ -5827,14 +5827,14 @@ void ArrayGet_vr_sgib_st_h (float __indexg)
 			QCPP_RETURNG(g::vr_sgib_st_h + 9); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
 	QCPP_RETURNG(g::vr_sgib_st_h + 9); return;
 }
 
 // vr_smallgibs.qc:77
 void ArraySet_vr_sgib_st_h (float indexs___, float value___)
 {
-	QCPP_ENTERF(24820, 2);
+	QCPP_ENTERF(24825, 2);
 	// float vr_sgib_st_h[10];
 	if (!(indexs___ < 0.0f))
 	{
@@ -5901,14 +5901,14 @@ void ArraySet_vr_sgib_st_h (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_smallgibs.qc:604
 void ArrayGet_VR_SGIB_INFLICTORS (float __indexg)
 {
-	QCPP_ENTERF(24821, 2);
+	QCPP_ENTERF(24826, 2);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -5974,14 +5974,14 @@ void ArrayGet_VR_SGIB_INFLICTORS (float __indexg)
 			QCPP_RETURNG(g::VR_SGIB_INFLICTORS_ + 12); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 13.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 13.0f));
 	QCPP_RETURNG(g::VR_SGIB_INFLICTORS_ + 12); return;
 }
 
 // vr_smallgibs.qc:609
 void ArrayGet_VR_SGIB_INFLICTOR_KINDS (float __indexg)
 {
-	QCPP_ENTERF(24822, 2);
+	QCPP_ENTERF(24827, 2);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -6047,14 +6047,14 @@ void ArrayGet_VR_SGIB_INFLICTOR_KINDS (float __indexg)
 			QCPP_RETURNG(g::VR_SGIB_INFLICTOR_KINDS_ + 12); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 13.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 13.0f));
 	QCPP_RETURNG(g::VR_SGIB_INFLICTOR_KINDS_ + 12); return;
 }
 
 // vr_smallgibs.qc:694
 void ArrayGet_VR_SGIB_NAMES (float __indexg)
 {
-	QCPP_ENTERF(24823, 2);
+	QCPP_ENTERF(24828, 2);
 	// string VR_SGIB_NAMES[9] = { "other", "shots", "nails", "blades", "blunt", "props", "explosions", "other", "chainsaw" };
 	if (!(__indexg < 0.0f))
 	{
@@ -6101,14 +6101,14 @@ void ArrayGet_VR_SGIB_NAMES (float __indexg)
 			QCPP_RETURNG(g::VR_SGIB_NAMES_ + 8); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
 	QCPP_RETURNG(g::VR_SGIB_NAMES_ + 8); return;
 }
 
 // vr_smallgibs.qc:695
 void ArrayGet_VR_SGIB_CDMG (float __indexg)
 {
-	QCPP_ENTERF(24824, 2);
+	QCPP_ENTERF(24829, 2);
 	// float VR_SGIB_CDMG[9] = { QVR_CDMG_OTHER, QVR_CDMG_SHOTS, QVR_CDMG_NAILS, QVR_CDMG_BLADES, QVR_CDMG_BLUNT, QVR_CDMG_PROPS,
 	if (!(__indexg < 0.0f))
 	{
@@ -6155,7 +6155,7 @@ void ArrayGet_VR_SGIB_CDMG (float __indexg)
 			QCPP_RETURNG(g::VR_SGIB_CDMG_ + 8); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
 	QCPP_RETURNG(g::VR_SGIB_CDMG_ + 8); return;
 }
 
@@ -6165,41 +6165,41 @@ void VR_SmallGib_Precache ()
 {
 	QCPP_ENTERF(1609, 2);
 	// precache_sound("vr/squish1.wav"); // a gib landing or sticking (make_sounds.py)
-	I(OFS_PARM0) = QSTR(55178, "vr/squish1.wav");
-	QCPP_BUILTIN(142913, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55185, "vr/squish1.wav");
+	QCPP_BUILTIN(142922, 1, 18); // precache_sound
 	// precache_sound("vr/squish2.wav");
-	I(OFS_PARM0) = QSTR(55179, "vr/squish2.wav");
-	QCPP_BUILTIN(142915, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55186, "vr/squish2.wav");
+	QCPP_BUILTIN(142924, 1, 18); // precache_sound
 	// precache_sound("vr/squish3.wav");
-	I(OFS_PARM0) = QSTR(55180, "vr/squish3.wav");
-	QCPP_BUILTIN(142917, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55187, "vr/squish3.wav");
+	QCPP_BUILTIN(142926, 1, 18); // precache_sound
 	// precache_sound("vr/squish4.wav");
-	I(OFS_PARM0) = QSTR(55181, "vr/squish4.wav");
-	QCPP_BUILTIN(142919, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55188, "vr/squish4.wav");
+	QCPP_BUILTIN(142928, 1, 18); // precache_sound
 	// precache_sound("vr/squish_s1.wav"); // a small gib's
-	I(OFS_PARM0) = QSTR(55182, "vr/squish_s1.wav");
-	QCPP_BUILTIN(142921, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55189, "vr/squish_s1.wav");
+	QCPP_BUILTIN(142930, 1, 18); // precache_sound
 	// precache_sound("vr/squish_s2.wav");
-	I(OFS_PARM0) = QSTR(55183, "vr/squish_s2.wav");
-	QCPP_BUILTIN(142923, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55190, "vr/squish_s2.wav");
+	QCPP_BUILTIN(142932, 1, 18); // precache_sound
 	// precache_sound("vr/squish_s3.wav");
-	I(OFS_PARM0) = QSTR(55184, "vr/squish_s3.wav");
-	QCPP_BUILTIN(142925, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55191, "vr/squish_s3.wav");
+	QCPP_BUILTIN(142934, 1, 18); // precache_sound
 	// precache_sound("vr/squish_s4.wav");
-	I(OFS_PARM0) = QSTR(55185, "vr/squish_s4.wav");
-	QCPP_BUILTIN(142927, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55192, "vr/squish_s4.wav");
+	QCPP_BUILTIN(142936, 1, 18); // precache_sound
 	// precache_model("progs/gib_brain1.mdl"); // brain chunks (make_brains.py)
-	I(OFS_PARM0) = QSTR(55186, "progs/gib_brain1.mdl");
-	QCPP_BUILTIN(142929, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55193, "progs/gib_brain1.mdl");
+	QCPP_BUILTIN(142938, 1, 19); // precache_model
 	// precache_model("progs/gib_brain2.mdl");
-	I(OFS_PARM0) = QSTR(55187, "progs/gib_brain2.mdl");
-	QCPP_BUILTIN(142931, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55194, "progs/gib_brain2.mdl");
+	QCPP_BUILTIN(142940, 1, 19); // precache_model
 	// precache_model("progs/gib_brain3.mdl");
-	I(OFS_PARM0) = QSTR(55188, "progs/gib_brain3.mdl");
-	QCPP_BUILTIN(142933, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55195, "progs/gib_brain3.mdl");
+	QCPP_BUILTIN(142942, 1, 19); // precache_model
 	// precache_model("progs/vr_tooth.mdl"); // teeth (make_teeth.py, vr_teeth.qc)
-	I(OFS_PARM0) = QSTR(55189, "progs/vr_tooth.mdl");
-	QCPP_BUILTIN(142935, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55196, "progs/vr_tooth.mdl");
+	QCPP_BUILTIN(142944, 1, 19); // precache_model
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -6209,7 +6209,7 @@ int VR_Gib_SquishSound (float xSmall)
 {
 	QCPP_ENTERF(1610, 1);
 	float k;
-	int ternary, ternary_77485, ternary_77486, ternary_77487, ternary_77488, ternary_77489;
+	int ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	// float k = floor(random() * 4);
 	k = qbi::floor(qbi::random() * 4.0f);
 	// if(xSmall)
@@ -6218,52 +6218,52 @@ int VR_Gib_SquishSound (float xSmall)
 		// return k < 1 ? "vr/squish_s1.wav" : (k < 2 ? "vr/squish_s2.wav" : (k < 3 ? "vr/squish_s3.wav" : "vr/squish_s4.wav"));
 		if (k < 1.0f)
 		{
-			ternary = QSTR(55182, "vr/squish_s1.wav");
+			ternary = QSTR(55189, "vr/squish_s1.wav");
 			return QRET(ternary);
 		}
 		if (k < 2.0f)
 		{
-			ternary_77485 = QSTR(55183, "vr/squish_s2.wav");
+			ternary_77502 = QSTR(55190, "vr/squish_s2.wav");
 		}
 		else
 		{
 			if (k < 3.0f)
 			{
-				ternary_77486 = QSTR(55184, "vr/squish_s3.wav");
+				ternary_77503 = QSTR(55191, "vr/squish_s3.wav");
 			}
 			else
 			{
-				ternary_77486 = QSTR(55185, "vr/squish_s4.wav");
+				ternary_77503 = QSTR(55192, "vr/squish_s4.wav");
 			}
-			ternary_77485 = ternary_77486;
+			ternary_77502 = ternary_77503;
 		}
-		ternary = ternary_77485;
+		ternary = ternary_77502;
 		return QRET(ternary);
 	}
 	// return k < 1 ? "vr/squish1.wav" : (k < 2 ? "vr/squish2.wav" : (k < 3 ? "vr/squish3.wav" : "vr/squish4.wav"));
 	if (k < 1.0f)
 	{
-		ternary_77487 = QSTR(55178, "vr/squish1.wav");
-		return QRET(ternary_77487);
+		ternary_77504 = QSTR(55185, "vr/squish1.wav");
+		return QRET(ternary_77504);
 	}
 	if (k < 2.0f)
 	{
-		ternary_77488 = QSTR(55179, "vr/squish2.wav");
+		ternary_77505 = QSTR(55186, "vr/squish2.wav");
 	}
 	else
 	{
 		if (k < 3.0f)
 		{
-			ternary_77489 = QSTR(55180, "vr/squish3.wav");
+			ternary_77506 = QSTR(55187, "vr/squish3.wav");
 		}
 		else
 		{
-			ternary_77489 = QSTR(55181, "vr/squish4.wav");
+			ternary_77506 = QSTR(55188, "vr/squish4.wav");
 		}
-		ternary_77488 = ternary_77489;
+		ternary_77505 = ternary_77506;
 	}
-	ternary_77487 = ternary_77488;
-	return QRET(ternary_77487);
+	ternary_77504 = ternary_77505;
+	return QRET(ternary_77504);
 }
 
 // vr_smallgibs.qc:132
@@ -6285,7 +6285,7 @@ void VR_Gib_Squish (int g_, float xVolume)
 	t0 = qbi::random() < 0.25f;
 	if (QI(t0))
 	{
-		ternary = QSTR(55190, "zombie/z_miss.wav");
+		ternary = QSTR(55197, "zombie/z_miss.wav");
 	}
 	else
 	{
@@ -6301,7 +6301,7 @@ float VR_SmallGib_RockSize ()
 {
 	QCPP_ENTERF(1612, 2);
 	float sum, k;
-	int t, ternary, ternary_77486, ternary_77487, ternary_77488;
+	int t, ternary, ternary_77503, ternary_77504, ternary_77505;
 	glm::vec3 d, v0;
 	// if(vr_sgib_rocksize <= 0)
 	if (G->vr_sgib_rocksize <= 0.0f)
@@ -6319,36 +6319,36 @@ float VR_SmallGib_RockSize ()
 			// setmodel(t, k == 1 ? "progs/vr_rock1.mdl" : (k == 2 ? "progs/vr_rock2.mdl" : (k == 3 ? "progs/vr_rock3.mdl" :
 			if (k == 1.0f)
 			{
-				ternary = QSTR(53705, "progs/vr_rock1.mdl");
+				ternary = QSTR(53712, "progs/vr_rock1.mdl");
 			}
 			else
 			{
 				if (k == 2.0f)
 				{
-					ternary_77486 = QSTR(53706, "progs/vr_rock2.mdl");
+					ternary_77503 = QSTR(53713, "progs/vr_rock2.mdl");
 				}
 				else
 				{
 					if (k == 3.0f)
 					{
-						ternary_77487 = QSTR(53707, "progs/vr_rock3.mdl");
+						ternary_77504 = QSTR(53714, "progs/vr_rock3.mdl");
 						// (k == 4 ? "progs/vr_rock4.mdl" : "progs/vr_rock5.mdl"))));
 					}
 					else
 					{
 						if (k == 4.0f)
 						{
-							ternary_77488 = QSTR(55049, "progs/vr_rock4.mdl");
+							ternary_77505 = QSTR(55056, "progs/vr_rock4.mdl");
 						}
 						else
 						{
-							ternary_77488 = QSTR(55050, "progs/vr_rock5.mdl");
+							ternary_77505 = QSTR(55057, "progs/vr_rock5.mdl");
 						}
-						ternary_77487 = ternary_77488;
+						ternary_77504 = ternary_77505;
 					}
-					ternary_77486 = ternary_77487;
+					ternary_77503 = ternary_77504;
 				}
-				ternary = ternary_77486;
+				ternary = ternary_77503;
 			}
 			QBUILTIN(qb::setmodel, t, ternary);
 			// vector d = modelbounds(t, 1) - modelbounds(t, 0);
@@ -6365,7 +6365,7 @@ float VR_SmallGib_RockSize ()
 		// vr_sgib_rocksize = max(1, sum / 5);
 		G->vr_sgib_rocksize = qbi::max_(1.0f, sum / 5.0f);
 		// dprint(sprintf("smallgib: a rock's size %.1f units\n", vr_sgib_rocksize));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55191, "smallgib: a rock's size %.1f units\n"), G->vr_sgib_rocksize));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55198, "smallgib: a rock's size %.1f units\n"), G->vr_sgib_rocksize));
 	}
 	// return vr_sgib_rocksize * max(0.1, cvar_hget(cvarh_vr_world_scale));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_world_scale);
@@ -6377,7 +6377,7 @@ float VR_SmallGib_RockSize ()
 float VR_SmallGib_SlotLive (float xSlot)
 {
 	QCPP_ENTERF(1613, 2);
-	float t1 = F(80407); // (read before written on a path: the VM's slot)
+	float t1 = F(80424); // (read before written on a path: the VM's slot)
 	float id, t0;
 	int e;
 	// float id = vr_sgib_ringid[xSlot];
@@ -6430,7 +6430,7 @@ float VR_SmallGib_Count ()
 void VR_SmallGib_TrimOld ()
 {
 	QCPP_ENTERF(1615, 2);
-	float t1 = F(80407); // (read before written on a path: the VM's slot)
+	float t1 = F(80424); // (read before written on a path: the VM's slot)
 	float t0;
 	// while(vr_sgib_used > 0 && !VR_SmallGib_SlotLive(vr_sgib_head))
 	for (;;)
@@ -6518,11 +6518,11 @@ void VR_SmallGib_Remove (int g_)
 		G->vr_sgib_live = qbi::max_(0.0f, G->vr_sgib_live - 1.0f);
 	}
 	// g.vr_sgib_id = 0;
-	QSETF(g_, fld::vr_sgib_id, 143161, 0.0f);
+	QSETF(g_, fld::vr_sgib_id, 143170, 0.0f);
 	// g.think2 = SUB_Null;
-	QSETI(g_, fld::think2, 143163, G->SUB_Null);
+	QSETI(g_, fld::think2, 143172, G->SUB_Null);
 	// g.nextthink2 = 0;
-	QSETF(g_, fld::nextthink2, 143165, 0.0f);
+	QSETF(g_, fld::nextthink2, 143174, 0.0f);
 	// remove(g);
 	QBUILTIN(qb::remove, g_);
 	// };
@@ -6593,7 +6593,7 @@ float VR_SmallGib_MakeRoom ()
 		if (QI(t0))
 		{
 			qc::ArrayGet_vr_sgib_ringid(oldest);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55196, "smallgib: #%d removed (the most is %d)\n"), F(OFS_RETURN), most));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55203, "smallgib: #%d removed (the most is %d)\n"), F(OFS_RETURN), most));
 		}
 		// VR_SmallGib_Remove(vr_sgib_ring[oldest]);
 		qc::VR_SmallGib_Remove(QI((qc::ArrayGet_vr_sgib_ring(oldest), F(OFS_RETURN))));
@@ -6655,7 +6655,7 @@ void VR_SmallGib_Touch ()
 	{
 		// bprint(sprintf("sgibtrace: #%g %.3f s: Quake touch with %s, %.0f u/s\n", self.vr_sgib_id, time - self.vr_sgib,
 		// other.classname, speed));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(55197, "sgibtrace: #%g %.3f s: Quake touch with %s, %.0f u/s\n"), E(G->self)->vr_sgib_id, G->time - E(G->self)->vr_sgib, QF(E(G->other)->classname), speed));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(55204, "sgibtrace: #%g %.3f s: Quake touch with %s, %.0f u/s\n"), E(G->self)->vr_sgib_id, G->time - E(G->self)->vr_sgib, QF(E(G->other)->classname), speed));
 	}
 	// if(!wasRigid && other.solid == SOLID_BSP && speed > 120 && speed <= 220)
 	t0 = !wasRigid && E(G->other)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -6672,9 +6672,9 @@ void VR_SmallGib_Touch ()
 	if (t0 && E(G->self)->vr_sgib_grace)
 	{
 		// self.vr_rigid = 0;
-		QSETF(G->self, fld::vr_rigid, 143300, 0.0f);
+		QSETF(G->self, fld::vr_rigid, 143309, 0.0f);
 		// self.vr_sgib_rigidlater = TRUE;
-		QSETF(G->self, fld::vr_sgib_rigidlater, 143302, G->TRUE_);
+		QSETF(G->self, fld::vr_sgib_rigidlater, 143311, G->TRUE_);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -6687,7 +6687,7 @@ void VR_SmallGib_Rigid (int g_)
 	float t1;
 	int t0;
 	// g.vr_sgib_rigidlater = FALSE;
-	QSETF(g_, fld::vr_sgib_rigidlater, 143305, 0.0f);
+	QSETF(g_, fld::vr_sgib_rigidlater, 143314, 0.0f);
 	// if(g.vr_gib && !g.vr_rigid && g.carry_player == world && g.movetype == MOVETYPE_BOUNCE)
 	t0 = QI(E(g_)->vr_gib);
 	t1 = QF(t0) != 0.0f;
@@ -6708,12 +6708,12 @@ void VR_SmallGib_Rigid (int g_)
 	if (QF(t0) && t1)
 	{
 		// g.vr_rigid = 1; // (as VR_Gib_Touch would have made it)
-		QSETF(g_, fld::vr_rigid, 143322, 1.0f);
+		QSETF(g_, fld::vr_rigid, 143331, 1.0f);
 		// g.vr_spin = VRThrowSpinCapped(g.avelocity * 0.0087);
 		QSETV(OFS_RETURN, qc::VRThrowSpinCapped(E(g_)->avelocity * 0.00870000012f));
-		QSETV3(g_, fld::vr_spin, 143327, QV(OFS_RETURN));
+		QSETV3(g_, fld::vr_spin, 143336, QV(OFS_RETURN));
 		// g.avelocity = '0 0 0';
-		QSETV3(g_, fld::avelocity, 143329, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(g_, fld::avelocity, 143338, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -6723,8 +6723,8 @@ void VR_SmallGib_Rigid (int g_)
 int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 {
 	QCPP_ENTERF(1621, 1);
-	float slot, smin, smax, s, k, ternary_77498, ternary_77509, ternary_77510, grace, ternary_77512, ternary_77514, t0;
-	int g_, ternary, ternary_77497, ternary_77499, ternary_77513;
+	float slot, smin, smax, s, k, ternary_77515, ternary_77526, ternary_77527, grace, ternary_77529, ternary_77531, t0;
+	int g_, ternary, ternary_77514, ternary_77516, ternary_77530;
 	glm::vec3 lo, hi, d, v0;
 	// float slot = VR_SmallGib_MakeRoom();
 	slot = qc::VR_SmallGib_MakeRoom();
@@ -6737,7 +6737,7 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 	// entity g = spawn();
 	g_ = QBUILTINI(qb::spawn);
 	// g.classname = "vr_smallgib";
-	QSETI(g_, fld::classname, 143339, QSTR(55198, "vr_smallgib"));
+	QSETI(g_, fld::classname, 143348, QSTR(55205, "vr_smallgib"));
 	// float smin = max(0.05, cvar_hget(cvarh_vr_smallgibs_size_min));
 	smin = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_smallgibs_size_min));
 	// float smax = max(smin, cvar_hget(cvarh_vr_smallgibs_size_max));
@@ -6750,9 +6750,9 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 	if (xBrain == 2.0f)
 	{
 		// setmodel(g, "progs/vr_tooth.mdl");
-		QBUILTIN(qb::setmodel, g_, QSTR(55189, "progs/vr_tooth.mdl"));
+		QBUILTIN(qb::setmodel, g_, QSTR(55196, "progs/vr_tooth.mdl"));
 		// g.vr_sgib_tooth = TRUE;
-		QSETF(g_, fld::vr_sgib_tooth, 143365, G->TRUE_);
+		QSETF(g_, fld::vr_sgib_tooth, 143374, G->TRUE_);
 		// s = max(0.2, cvar_hget(cvarh_vr_teeth_size)) * 0.01 * VRMetersToUnits();
 		t0 = qbi::max_(0.200000003f, qbi::cvar_hget(G->cvarh_vr_teeth_size)) * 0.00999999978f;
 		s = t0 * qc::VRMetersToUnits();
@@ -6765,34 +6765,34 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 		// setmodel(g, k < 1 ? "progs/gib_brain1.mdl" : (k < 2 ? "progs/gib_brain2.mdl" : "progs/gib_brain3.mdl"));
 		if (k < 1.0f)
 		{
-			ternary = QSTR(55186, "progs/gib_brain1.mdl");
+			ternary = QSTR(55193, "progs/gib_brain1.mdl");
 		}
 		else
 		{
 			if (k < 2.0f)
 			{
-				ternary_77497 = QSTR(55187, "progs/gib_brain2.mdl");
+				ternary_77514 = QSTR(55194, "progs/gib_brain2.mdl");
 			}
 			else
 			{
-				ternary_77497 = QSTR(55188, "progs/gib_brain3.mdl");
+				ternary_77514 = QSTR(55195, "progs/gib_brain3.mdl");
 			}
-			ternary = ternary_77497;
+			ternary = ternary_77514;
 		}
 		QBUILTIN(qb::setmodel, g_, ternary);
 		// g.skin = random() < 0.5 ? 0 : 1; // pinkish, greyish
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			ternary_77498 = 0.0f;
+			ternary_77515 = 0.0f;
 		}
 		else
 		{
-			ternary_77498 = 1.0f;
+			ternary_77515 = 1.0f;
 		}
-		QSETF(g_, fld::skin, 143401, ternary_77498);
+		QSETF(g_, fld::skin, 143410, ternary_77515);
 		// g.vr_sgib_brain = TRUE;
-		QSETF(g_, fld::vr_sgib_brain, 143403, G->TRUE_);
+		QSETF(g_, fld::vr_sgib_brain, 143412, G->TRUE_);
 		// s = s * max(0.05, cvar_hget(cvarh_vr_smallgibs_brains_size));
 		s = s * qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_smallgibs_brains_size));
 		// else
@@ -6803,13 +6803,13 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			ternary_77499 = QSTR(53695, "progs/gib1.mdl");
+			ternary_77516 = QSTR(53702, "progs/gib1.mdl");
 		}
 		else
 		{
-			ternary_77499 = QSTR(53697, "progs/gib3.mdl");
+			ternary_77516 = QSTR(53704, "progs/gib3.mdl");
 		}
-		QBUILTIN(qb::setmodel, g_, ternary_77499);
+		QBUILTIN(qb::setmodel, g_, ternary_77516);
 		// vector lo = modelbounds(g, 0);
 	}
 	lo = QBUILTINV(qb::modelbounds, g_, 0.0f);
@@ -6820,25 +6820,25 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 	// s = s / max(xBrain == 2 ? 0.1 : 1, max(d_x, max(d_y, d_z))); // (a tooth's model is a unit long)
 	if (xBrain == 2.0f)
 	{
-		ternary_77509 = 0.100000001f;
+		ternary_77526 = 0.100000001f;
 	}
 	else
 	{
-		ternary_77509 = 1.0f;
+		ternary_77526 = 1.0f;
 	}
 	F(OFS_RETURN) = qbi::max_(d.y, d.z);
-	s = s / qbi::max_(ternary_77509, qbi::max_(d.x, F(OFS_RETURN)));
+	s = s / qbi::max_(ternary_77526, qbi::max_(d.x, F(OFS_RETURN)));
 	// g.model_scale = '1 1 1' * (s - 1);
 	v0 = glm::vec3(1.0f, 1.0f, 1.0f) * (s - 1.0f);
-	QSETV3(g_, fld::model_scale, 143447, v0);
+	QSETV3(g_, fld::model_scale, 143456, v0);
 	// setorigin(g, org);
 	QBUILTIN(qb::setorigin, g_, org);
 	// g.velocity = vel;
-	QSETV3(g_, fld::velocity, 143452, vel);
+	QSETV3(g_, fld::velocity, 143461, vel);
 	// g.movetype = MOVETYPE_BOUNCE;
-	QSETF(g_, fld::movetype, 143454, G->MOVETYPE_BOUNCE_);
+	QSETF(g_, fld::movetype, 143463, G->MOVETYPE_BOUNCE_);
 	// g.solid = SOLID_NOT;
-	QSETF(g_, fld::solid, 143456, 0.0f);
+	QSETF(g_, fld::solid, 143465, 0.0f);
 	// g.angles = '1 0 0' * (random() * 360) + '0 1 0' * (random() * 360) + '0 0 1' * (random() * 360);
 	t0 = qbi::random() * 360.0f;
 	v0 = glm::vec3(1.0f, 0.0f, 0.0f) * t0;
@@ -6846,7 +6846,7 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 	v0 = v0 + (glm::vec3(0.0f, 1.0f, 0.0f) * t0);
 	t0 = qbi::random() * 360.0f;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * t0);
-	QSETV3(g_, fld::angles, 143469, v0);
+	QSETV3(g_, fld::angles, 143478, v0);
 	// g.avelocity = '1 0 0' * (crandom() * 600) + '0 1 0' * (crandom() * 600) + '0 0 1' * (crandom() * 600);
 	t0 = qc::crandom() * 600.0f;
 	v0 = glm::vec3(1.0f, 0.0f, 0.0f) * t0;
@@ -6854,32 +6854,32 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 	v0 = v0 + (glm::vec3(0.0f, 1.0f, 0.0f) * t0);
 	t0 = qc::crandom() * 600.0f;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * t0);
-	QSETV3(g_, fld::avelocity, 143482, v0);
+	QSETV3(g_, fld::avelocity, 143491, v0);
 	// g.ltime = time;
-	QSETF(g_, fld::ltime, 143484, G->time);
+	QSETF(g_, fld::ltime, 143493, G->time);
 	// g.flags = 0;
-	QSETF(g_, fld::flags, 143486, 0.0f);
+	QSETF(g_, fld::flags, 143495, 0.0f);
 	// g.vr_sgib = time;
-	QSETF(g_, fld::vr_sgib, 143488, G->time);
+	QSETF(g_, fld::vr_sgib, 143497, G->time);
 	// g.vr_prop_mass = max(0.05, cvar_hget(xBrain ? cvarh_vr_smallgibs_brains_mass : cvarh_vr_smallgibs_mass));
 	if (xBrain != 0.0f)
 	{
-		ternary_77510 = G->cvarh_vr_smallgibs_brains_mass;
+		ternary_77527 = G->cvarh_vr_smallgibs_brains_mass;
 	}
 	else
 	{
-		ternary_77510 = G->cvarh_vr_smallgibs_mass;
+		ternary_77527 = G->cvarh_vr_smallgibs_mass;
 	}
-	F(OFS_RETURN) = qbi::cvar_hget(ternary_77510);
+	F(OFS_RETURN) = qbi::cvar_hget(ternary_77527);
 	F(OFS_RETURN) = qbi::max_(0.0500000007f, F(OFS_RETURN));
-	QSETF(g_, fld::vr_prop_mass, 143500, F(OFS_RETURN));
+	QSETF(g_, fld::vr_prop_mass, 143509, F(OFS_RETURN));
 	// if(xBrain == 2)
 	if (xBrain == 2.0f)
 	{
 		// g.vr_prop_mass = max(0.005, cvar_hget(cvarh_vr_teeth_mass));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_teeth_mass);
 		F(OFS_RETURN) = qbi::max_(0.00499999989f, F(OFS_RETURN));
-		QSETF(g_, fld::vr_prop_mass, 143509, F(OFS_RETURN));
+		QSETF(g_, fld::vr_prop_mass, 143518, F(OFS_RETURN));
 	}
 	// VR_MakeGibGrabbable(g); // (vr_grab_gibs: else a bouncing thing that only fades)
 	qc::VR_MakeGibGrabbable(g_);
@@ -6890,13 +6890,13 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 	if (t0 && (xBrain == 2.0f))
 	{
 		// g.touch = VR_Tooth_Touch; // (no squish, no blood, never sticks to a wall)
-		QSETI(g_, fld::touch, 143524, G->VR_Tooth_Touch);
+		QSETI(g_, fld::touch, 143533, G->VR_Tooth_Touch);
 		// else if(g.vr_gib)
 	}
 	else if (E(g_)->vr_gib != 0.0f)
 	{
 		// g.touch = VR_SmallGib_Touch;
-		QSETI(g_, fld::touch, 143530, G->VR_SmallGib_Touch);
+		QSETI(g_, fld::touch, 143539, G->VR_SmallGib_Touch);
 		// if(cvar_hget(cvarh_vr_smallgibs_destroy))
 		t0 = qbi::cvar_hget(G->cvarh_vr_smallgibs_destroy) != 0.0f;
 		if (QI(t0))
@@ -6912,23 +6912,23 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 	// g.vr_sgib_grace = grace > 0 ? time + grace : 0;
 	if (grace > 0.0f)
 	{
-		ternary_77512 = G->time + grace;
+		ternary_77529 = G->time + grace;
 	}
 	else
 	{
-		ternary_77512 = 0.0f;
+		ternary_77529 = 0.0f;
 	}
-	QSETF(g_, fld::vr_sgib_grace, 143552, ternary_77512);
+	QSETF(g_, fld::vr_sgib_grace, 143561, ternary_77529);
 	// g.owner = grace > 0 ? from : world;
 	if (grace > 0.0f)
 	{
-		ternary_77513 = from;
+		ternary_77530 = from;
 	}
 	else
 	{
-		ternary_77513 = G->world;
+		ternary_77530 = G->world;
 	}
-	QSETI(g_, fld::owner, 143559, ternary_77513);
+	QSETI(g_, fld::owner, 143568, ternary_77530);
 	// if(!g.vr_sgib_grace)
 	if (!QI(E(g_)->vr_sgib_grace))
 	{
@@ -6936,13 +6936,13 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 		qc::VR_SmallGib_Rigid(g_);
 	}
 	// g.vr_sgib_born = time;
-	QSETF(g_, fld::vr_sgib_born, 143565, G->time);
+	QSETF(g_, fld::vr_sgib_born, 143574, G->time);
 	// g.think = VR_SmallGib_Think;
-	QSETI(g_, fld::think, 143567, G->VR_SmallGib_Think);
+	QSETI(g_, fld::think, 143576, G->VR_SmallGib_Think);
 	// g.nextthink = time + max(0.01, min(grace, 0.5));
 	F(OFS_RETURN) = qbi::min_(grace, 0.5f);
 	F(OFS_RETURN) = qbi::max_(0.00999999978f, F(OFS_RETURN));
-	QSETF(g_, fld::nextthink, 143576, G->time + F(OFS_RETURN));
+	QSETF(g_, fld::nextthink, 143585, G->time + F(OFS_RETURN));
 	// vr_sgib_serial++;
 	G->vr_sgib_serial = G->vr_sgib_serial + 1.0f;
 	// vr_sgib_made++;
@@ -6950,17 +6950,17 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, int from, float xBrain)
 	// vr_sgib_brains_made = vr_sgib_brains_made + (xBrain == 1 ? 1 : 0);
 	if (xBrain == 1.0f)
 	{
-		ternary_77514 = 1.0f;
+		ternary_77531 = 1.0f;
 	}
 	else
 	{
-		ternary_77514 = 0.0f;
+		ternary_77531 = 0.0f;
 	}
-	G->vr_sgib_brains_made = G->vr_sgib_brains_made + ternary_77514;
+	G->vr_sgib_brains_made = G->vr_sgib_brains_made + ternary_77531;
 	// vr_sgib_live++;
 	G->vr_sgib_live = G->vr_sgib_live + 1.0f;
 	// g.vr_sgib_id = vr_sgib_serial;
-	QSETF(g_, fld::vr_sgib_id, 143587, G->vr_sgib_serial);
+	QSETF(g_, fld::vr_sgib_id, 143596, G->vr_sgib_serial);
 	// vr_sgib_ring[slot] = g;
 	qc::ArraySet_vr_sgib_ring(slot, g_);
 	// vr_sgib_ringid[slot] = vr_sgib_serial;
@@ -6990,9 +6990,9 @@ void VR_SmallGib_Tag (int g_, float xSit)
 		QCPP_LEAVE(); return;
 	}
 	// g.vr_sgib_sit = xSit;
-	QSETF(g_, fld::vr_sgib_sit, 143605, xSit);
+	QSETF(g_, fld::vr_sgib_sit, 143614, xSit);
 	// g.vr_sgib_org = g.origin;
-	QSETV3(g_, fld::vr_sgib_org, 143608, E(g_)->origin);
+	QSETV3(g_, fld::vr_sgib_org, 143617, E(g_)->origin);
 	// if(cvar_hget(cvarh_vr_smallgibs_trace))
 	t0 = qbi::cvar_hget(G->cvarh_vr_smallgibs_trace) != 0.0f;
 	if (QI(t0))
@@ -7007,7 +7007,7 @@ void VR_SmallGib_Tag (int g_, float xSit)
 		{
 			ternary = 0.0f;
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(55200, "sgibtrace: #%g made at %v (situation %g), %.0f u/s (%v), gra..."), E(g_)->vr_sgib_id, E(g_)->origin, xSit, t2, E(g_)->velocity, ternary, E(g_)->vr_rigid));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(55207, "sgibtrace: #%g made at %v (situation %g), %.0f u/s (%v), gra..."), E(g_)->vr_sgib_id, E(g_)->origin, xSit, t2, E(g_)->velocity, ternary, E(g_)->vr_rigid));
 	}
 	// vector v = g.velocity;
 	v = E(g_)->velocity;
@@ -7043,13 +7043,13 @@ void VR_SmallGib_Think ()
 	if (t0 && t1)
 	{
 		// self.vr_sgib_grace = 0;
-		QSETF(G->self, fld::vr_sgib_grace, 143666, 0.0f);
+		QSETF(G->self, fld::vr_sgib_grace, 143675, 0.0f);
 		// if(self.owner != self.carry_player && self.owner != self.carry_letgo)
 		t1 = QF(E(G->self)->carry_player);
 		if (E(G->self)->owner != QI(t1) && E(G->self)->owner != E(G->self)->carry_letgo)
 		{
 			// self.owner = world;
-			QSETI(G->self, fld::owner, 143677, G->world);
+			QSETI(G->self, fld::owner, 143686, G->world);
 		}
 		// VR_SmallGib_Rigid(self);
 		qc::VR_SmallGib_Rigid(G->self);
@@ -7058,9 +7058,9 @@ void VR_SmallGib_Think ()
 	if (E(G->self)->carry_player != G->world)
 	{
 		// self.vr_sgib_born = time;
-		QSETF(G->self, fld::vr_sgib_born, 143684, G->time);
+		QSETF(G->self, fld::vr_sgib_born, 143693, G->time);
 		// self.vr_sgib_air = TRUE;
-		QSETF(G->self, fld::vr_sgib_air, 143686, G->TRUE_);
+		QSETF(G->self, fld::vr_sgib_air, 143695, G->TRUE_);
 		// else if(self.vr_sgib_air)
 	}
 	else if (E(G->self)->vr_sgib_air != 0.0f)
@@ -7069,13 +7069,13 @@ void VR_SmallGib_Think ()
 		if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// self.vr_sgib_air = FALSE;
-			QSETF(G->self, fld::vr_sgib_air, 143696, 0.0f);
+			QSETF(G->self, fld::vr_sgib_air, 143705, 0.0f);
 			// else
 			// self.vr_sgib_born = time;
 		}
 		else
 		{
-			QSETF(G->self, fld::vr_sgib_born, 143699, G->time);
+			QSETF(G->self, fld::vr_sgib_born, 143708, G->time);
 			// float life = cvar_hget(cvarh_vr_smallgibs_time);
 		}
 	}
@@ -7085,9 +7085,9 @@ void VR_SmallGib_Think ()
 	if (((E(G->self)->carry_player != G->world) || t1) || G->time < (E(G->self)->vr_sgib_born + life))
 	{
 		// self.alpha = 0;
-		QSETF(G->self, fld::alpha, 143714, 0.0f);
+		QSETF(G->self, fld::alpha, 143723, 0.0f);
 		// self.nextthink = time + 0.25;
-		QSETF(G->self, fld::nextthink, 143717, G->time + 0.25f);
+		QSETF(G->self, fld::nextthink, 143726, G->time + 0.25f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -7095,22 +7095,22 @@ void VR_SmallGib_Think ()
 	if (!QI(E(G->self)->alpha))
 	{
 		// self.alpha = 1;
-		QSETF(G->self, fld::alpha, 143722, 1.0f);
+		QSETF(G->self, fld::alpha, 143731, 1.0f);
 	}
 	// self.alpha = self.alpha - 0.05;
-	QSETF(G->self, fld::alpha, 143726, E(G->self)->alpha - 0.0500000007f);
+	QSETF(G->self, fld::alpha, 143735, E(G->self)->alpha - 0.0500000007f);
 	// if(self.alpha <= 0.05)
 	if (E(G->self)->alpha <= 0.0500000007f)
 	{
 		// dprint(sprintf("smallgib: #%d faded away\n", self.vr_sgib_id));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55207, "smallgib: #%d faded away\n"), E(G->self)->vr_sgib_id));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55214, "smallgib: #%d faded away\n"), E(G->self)->vr_sgib_id));
 		// VR_SmallGib_Remove(self);
 		qc::VR_SmallGib_Remove(G->self);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 143740, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 143749, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -7119,7 +7119,7 @@ void VR_SmallGib_Think ()
 float VR_SmallGib_Bleeds (int targ)
 {
 	QCPP_ENTERF(1625, 2);
-	float t1 = F(80407); // (read before written on a path: the VM's slot)
+	float t1 = F(80424); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!VR_Hit_TargetBleeds(targ))
 	t0 = qc::VR_Hit_TargetBleeds(targ);
@@ -7141,8 +7141,8 @@ float VR_SmallGib_Bleeds (int targ)
 float VR_SmallGib_Mult (int e, float xBrains)
 {
 	QCPP_ENTERF(1626, 2);
-	float ternary, h, known, ternary_77487, ternary_77488, ternary_77489, ternary_77490, ternary_77491, ternary_77492, ternary_77493, ternary_77494, ternary_77495, ternary_77496, ternary_77497, ternary_77498, ternary_77499, ternary_77500, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505, t0;
-	int t1 = I(80407); // (read before written on a path: the VM's slot)
+	float ternary, h, known, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518, ternary_77519, ternary_77520, ternary_77521, ternary_77522, t0;
+	int t1 = I(80424); // (read before written on a path: the VM's slot)
 	// if(e == world)
 	if (e == G->world)
 	{
@@ -7172,13 +7172,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 	{
 		if (xBrains != 0.0f)
 		{
-			ternary_77487 = G->cvarh_vr_smallgibs_brains_mult_grunt;
+			ternary_77504 = G->cvarh_vr_smallgibs_brains_mult_grunt;
 		}
 		else
 		{
-			ternary_77487 = G->cvarh_vr_smallgibs_mult_grunt;
+			ternary_77504 = G->cvarh_vr_smallgibs_mult_grunt;
 		}
-		h = ternary_77487;
+		h = ternary_77504;
 		known = G->TRUE_;
 		// else if(e.th_die == enf_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_enforcer : cvarh_vr_smallgibs_mult_enforcer; known = TRUE; }
 	}
@@ -7186,13 +7186,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 	{
 		if (xBrains != 0.0f)
 		{
-			ternary_77488 = G->cvarh_vr_smallgibs_brains_mult_enforcer;
+			ternary_77505 = G->cvarh_vr_smallgibs_brains_mult_enforcer;
 		}
 		else
 		{
-			ternary_77488 = G->cvarh_vr_smallgibs_mult_enforcer;
+			ternary_77505 = G->cvarh_vr_smallgibs_mult_enforcer;
 		}
-		h = ternary_77488;
+		h = ternary_77505;
 		known = G->TRUE_;
 		// else if(e.th_die == dog_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_dog : cvarh_vr_smallgibs_mult_dog; known = TRUE; }
 	}
@@ -7200,13 +7200,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 	{
 		if (xBrains != 0.0f)
 		{
-			ternary_77489 = G->cvarh_vr_smallgibs_brains_mult_dog;
+			ternary_77506 = G->cvarh_vr_smallgibs_brains_mult_dog;
 		}
 		else
 		{
-			ternary_77489 = G->cvarh_vr_smallgibs_mult_dog;
+			ternary_77506 = G->cvarh_vr_smallgibs_mult_dog;
 		}
-		h = ternary_77489;
+		h = ternary_77506;
 		known = G->TRUE_;
 		// else if(e.th_die == demon_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_fiend : cvarh_vr_smallgibs_mult_fiend; known = TRUE; }
 	}
@@ -7214,13 +7214,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 	{
 		if (xBrains != 0.0f)
 		{
-			ternary_77490 = G->cvarh_vr_smallgibs_brains_mult_fiend;
+			ternary_77507 = G->cvarh_vr_smallgibs_brains_mult_fiend;
 		}
 		else
 		{
-			ternary_77490 = G->cvarh_vr_smallgibs_mult_fiend;
+			ternary_77507 = G->cvarh_vr_smallgibs_mult_fiend;
 		}
-		h = ternary_77490;
+		h = ternary_77507;
 		known = G->TRUE_;
 		// else if(e.th_die == ogre_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_ogre : cvarh_vr_smallgibs_mult_ogre; known = TRUE; }
 	}
@@ -7228,13 +7228,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 	{
 		if (xBrains != 0.0f)
 		{
-			ternary_77491 = G->cvarh_vr_smallgibs_brains_mult_ogre;
+			ternary_77508 = G->cvarh_vr_smallgibs_brains_mult_ogre;
 		}
 		else
 		{
-			ternary_77491 = G->cvarh_vr_smallgibs_mult_ogre;
+			ternary_77508 = G->cvarh_vr_smallgibs_mult_ogre;
 		}
-		h = ternary_77491;
+		h = ternary_77508;
 		known = G->TRUE_;
 		// else if(e.th_die == knight_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_knight : cvarh_vr_smallgibs_mult_knight; known = TRUE; }
 	}
@@ -7242,13 +7242,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 	{
 		if (xBrains != 0.0f)
 		{
-			ternary_77492 = G->cvarh_vr_smallgibs_brains_mult_knight;
+			ternary_77509 = G->cvarh_vr_smallgibs_brains_mult_knight;
 		}
 		else
 		{
-			ternary_77492 = G->cvarh_vr_smallgibs_mult_knight;
+			ternary_77509 = G->cvarh_vr_smallgibs_mult_knight;
 		}
-		h = ternary_77492;
+		h = ternary_77509;
 		known = G->TRUE_;
 		// else if(e.th_die == hknight_die || e.th_die == rknight_die) // (and MG3's ranged knight)
 	}
@@ -7264,13 +7264,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 			// h = xBrains ? cvarh_vr_smallgibs_brains_mult_hellknight : cvarh_vr_smallgibs_mult_hellknight; known = TRUE;
 			if (xBrains != 0.0f)
 			{
-				ternary_77493 = G->cvarh_vr_smallgibs_brains_mult_hellknight;
+				ternary_77510 = G->cvarh_vr_smallgibs_brains_mult_hellknight;
 			}
 			else
 			{
-				ternary_77493 = G->cvarh_vr_smallgibs_mult_hellknight;
+				ternary_77510 = G->cvarh_vr_smallgibs_mult_hellknight;
 			}
-			h = ternary_77493;
+			h = ternary_77510;
 			known = G->TRUE_;
 			// else if(e.th_die == shalrath_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_vore : cvarh_vr_smallgibs_mult_vore; known = TRUE; }
 		}
@@ -7278,13 +7278,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 		{
 			if (xBrains != 0.0f)
 			{
-				ternary_77494 = G->cvarh_vr_smallgibs_brains_mult_vore;
+				ternary_77511 = G->cvarh_vr_smallgibs_brains_mult_vore;
 			}
 			else
 			{
-				ternary_77494 = G->cvarh_vr_smallgibs_mult_vore;
+				ternary_77511 = G->cvarh_vr_smallgibs_mult_vore;
 			}
-			h = ternary_77494;
+			h = ternary_77511;
 			known = G->TRUE_;
 			// else if(e.th_die == sham_die || e.th_die == supsham_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_shambler : cvarh_vr_smallgibs_mult_shambler; known = TRU
 		}
@@ -7299,13 +7299,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 			{
 				if (xBrains != 0.0f)
 				{
-					ternary_77495 = G->cvarh_vr_smallgibs_brains_mult_shambler;
+					ternary_77512 = G->cvarh_vr_smallgibs_brains_mult_shambler;
 				}
 				else
 				{
-					ternary_77495 = G->cvarh_vr_smallgibs_mult_shambler;
+					ternary_77512 = G->cvarh_vr_smallgibs_mult_shambler;
 				}
-				h = ternary_77495;
+				h = ternary_77512;
 				known = G->TRUE_;
 				// else if(e.th_die == wiz_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_scrag : cvarh_vr_smallgibs_mult_scrag; known = TRUE; }
 			}
@@ -7313,13 +7313,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 			{
 				if (xBrains != 0.0f)
 				{
-					ternary_77496 = G->cvarh_vr_smallgibs_brains_mult_scrag;
+					ternary_77513 = G->cvarh_vr_smallgibs_brains_mult_scrag;
 				}
 				else
 				{
-					ternary_77496 = G->cvarh_vr_smallgibs_mult_scrag;
+					ternary_77513 = G->cvarh_vr_smallgibs_mult_scrag;
 				}
-				h = ternary_77496;
+				h = ternary_77513;
 				known = G->TRUE_;
 				// else if(e.th_die == fish_die || e.th_die == f_death1) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_fish : cvarh_vr_smallgibs_mult_fish; known = TRUE; }
 			}
@@ -7334,13 +7334,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 				{
 					if (xBrains != 0.0f)
 					{
-						ternary_77497 = G->cvarh_vr_smallgibs_brains_mult_fish;
+						ternary_77514 = G->cvarh_vr_smallgibs_brains_mult_fish;
 					}
 					else
 					{
-						ternary_77497 = G->cvarh_vr_smallgibs_mult_fish;
+						ternary_77514 = G->cvarh_vr_smallgibs_mult_fish;
 					}
-					h = ternary_77497;
+					h = ternary_77514;
 					known = G->TRUE_;
 					// else if(e.th_die == gremlin_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_gremlin : cvarh_vr_smallgibs_mult_gremlin; known = TRUE; }
 				}
@@ -7348,13 +7348,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 				{
 					if (xBrains != 0.0f)
 					{
-						ternary_77498 = G->cvarh_vr_smallgibs_brains_mult_gremlin;
+						ternary_77515 = G->cvarh_vr_smallgibs_brains_mult_gremlin;
 					}
 					else
 					{
-						ternary_77498 = G->cvarh_vr_smallgibs_mult_gremlin;
+						ternary_77515 = G->cvarh_vr_smallgibs_mult_gremlin;
 					}
-					h = ternary_77498;
+					h = ternary_77515;
 					known = G->TRUE_;
 					// else if(e.th_die == scourge_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_scourge : cvarh_vr_smallgibs_mult_scourge; known = TRUE; }
 				}
@@ -7362,13 +7362,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 				{
 					if (xBrains != 0.0f)
 					{
-						ternary_77499 = G->cvarh_vr_smallgibs_brains_mult_scourge;
+						ternary_77516 = G->cvarh_vr_smallgibs_brains_mult_scourge;
 					}
 					else
 					{
-						ternary_77499 = G->cvarh_vr_smallgibs_mult_scourge;
+						ternary_77516 = G->cvarh_vr_smallgibs_mult_scourge;
 					}
-					h = ternary_77499;
+					h = ternary_77516;
 					known = G->TRUE_;
 					// else if(e.th_die == eel_death) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_eel : cvarh_vr_smallgibs_mult_eel; known = TRUE; }
 				}
@@ -7376,45 +7376,45 @@ float VR_SmallGib_Mult (int e, float xBrains)
 				{
 					if (xBrains != 0.0f)
 					{
-						ternary_77500 = G->cvarh_vr_smallgibs_brains_mult_eel;
+						ternary_77517 = G->cvarh_vr_smallgibs_brains_mult_eel;
 					}
 					else
 					{
-						ternary_77500 = G->cvarh_vr_smallgibs_mult_eel;
+						ternary_77517 = G->cvarh_vr_smallgibs_mult_eel;
 					}
-					h = ternary_77500;
+					h = ternary_77517;
 					known = G->TRUE_;
 					// else if(e.th_die == VR_Decap_ZombieDie) // a zombie or a mummy beheaded (vr_decap.qc): as VR_Corpse_Parts reads them
 				}
 				else if (E(e)->th_die == G->VR_Decap_ZombieDie)
 				{
 					// h = e.classname == "monster_mummy" ? (xBrains ? cvarh_vr_smallgibs_brains_mult_mummy : cvarh_vr_smallgibs_mult_mummy) :
-					if (QCPP_SEQ(E(e)->classname, QSTR(53714, "monster_mummy")))
+					if (QCPP_SEQ(E(e)->classname, QSTR(53721, "monster_mummy")))
 					{
 						if (xBrains != 0.0f)
 						{
-							ternary_77501 = G->cvarh_vr_smallgibs_brains_mult_mummy;
+							ternary_77518 = G->cvarh_vr_smallgibs_brains_mult_mummy;
 						}
 						else
 						{
-							ternary_77501 = G->cvarh_vr_smallgibs_mult_mummy;
+							ternary_77518 = G->cvarh_vr_smallgibs_mult_mummy;
 						}
-						ternary_77502 = ternary_77501;
+						ternary_77519 = ternary_77518;
 						// (xBrains ? cvarh_vr_smallgibs_brains_mult_zombie : cvarh_vr_smallgibs_mult_zombie);
 					}
 					else
 					{
 						if (xBrains != 0.0f)
 						{
-							ternary_77503 = G->cvarh_vr_smallgibs_brains_mult_zombie;
+							ternary_77520 = G->cvarh_vr_smallgibs_brains_mult_zombie;
 						}
 						else
 						{
-							ternary_77503 = G->cvarh_vr_smallgibs_mult_zombie;
+							ternary_77520 = G->cvarh_vr_smallgibs_mult_zombie;
 						}
-						ternary_77502 = ternary_77503;
+						ternary_77519 = ternary_77520;
 					}
-					h = ternary_77502;
+					h = ternary_77519;
 					// known = TRUE;
 					known = G->TRUE_;
 					// else if(e.th_die == zombie_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_zombie : cvarh_vr_smallgibs_mult_zombie; known = TRUE; }
@@ -7423,13 +7423,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 				{
 					if (xBrains != 0.0f)
 					{
-						ternary_77504 = G->cvarh_vr_smallgibs_brains_mult_zombie;
+						ternary_77521 = G->cvarh_vr_smallgibs_brains_mult_zombie;
 					}
 					else
 					{
-						ternary_77504 = G->cvarh_vr_smallgibs_mult_zombie;
+						ternary_77521 = G->cvarh_vr_smallgibs_mult_zombie;
 					}
-					h = ternary_77504;
+					h = ternary_77521;
 					known = G->TRUE_;
 					// else if(e.th_die == mummy_die) { h = xBrains ? cvarh_vr_smallgibs_brains_mult_mummy : cvarh_vr_smallgibs_mult_mummy; known = TRUE; }
 				}
@@ -7437,13 +7437,13 @@ float VR_SmallGib_Mult (int e, float xBrains)
 				{
 					if (xBrains != 0.0f)
 					{
-						ternary_77505 = G->cvarh_vr_smallgibs_brains_mult_mummy;
+						ternary_77522 = G->cvarh_vr_smallgibs_brains_mult_mummy;
 					}
 					else
 					{
-						ternary_77505 = G->cvarh_vr_smallgibs_mult_mummy;
+						ternary_77522 = G->cvarh_vr_smallgibs_mult_mummy;
 					}
-					h = ternary_77505;
+					h = ternary_77522;
 					known = G->TRUE_;
 				}
 				// if(!known)
@@ -7495,12 +7495,12 @@ void VR_SmallGib_CarryMults (int xFrom, int g_)
 	}
 	// g.vr_sgib_mult = VR_SmallGib_Mult(xFrom, FALSE);
 	F(OFS_RETURN) = qc::VR_SmallGib_Mult(xFrom, G->cVR_OffHand);
-	QSETF(g_, fld::vr_sgib_mult, 144016, F(OFS_RETURN));
+	QSETF(g_, fld::vr_sgib_mult, 144025, F(OFS_RETURN));
 	// g.vr_sgib_brains_mult = VR_SmallGib_Mult(xFrom, TRUE);
 	F(OFS_RETURN) = qc::VR_SmallGib_Mult(xFrom, G->TRUE_);
-	QSETF(g_, fld::vr_sgib_brains_mult, 144021, F(OFS_RETURN));
+	QSETF(g_, fld::vr_sgib_brains_mult, 144030, F(OFS_RETURN));
 	// g.vr_sgib_multset = TRUE;
-	QSETF(g_, fld::vr_sgib_multset, 144023, G->TRUE_);
+	QSETF(g_, fld::vr_sgib_multset, 144032, G->TRUE_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -7509,8 +7509,8 @@ void VR_SmallGib_CarryMults (int xFrom, int g_)
 float VR_SmallGib_Kind (int inflictor, int attacker)
 {
 	QCPP_ENTERF(1629, 3);
-	float t10 = F(80470); // (read before written on a path: the VM's slot)
-	float k, ternary, w, i, ternary_77489, t0, t1, t4, t9;
+	float t10 = F(80487); // (read before written on a path: the VM's slot)
+	float k, ternary, w, i, ternary_77506, t0, t1, t4, t9;
 	int c;
 	// float k = hit_kind;
 	k = G->hit_kind;
@@ -7599,7 +7599,7 @@ float VR_SmallGib_Kind (int inflictor, int attacker)
 	if (QI(t4))
 	{
 		// if(hit_weapon != "" ||
-		t4 = QCPP_SNE(G->hit_weapon, QSTR(53418, ""));
+		t4 = QCPP_SNE(G->hit_weapon, QSTR(53425, ""));
 		if (!QI(t4))
 		{
 			// (hit_hand >= 0 && (attacker.flags & FL_CLIENT) && VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING))
@@ -7619,7 +7619,7 @@ float VR_SmallGib_Kind (int inflictor, int attacker)
 		return QRET(G->TRUE_);
 	}
 	// if(inflictor.classname == "buzzsaw")
-	if (QCPP_SEQ(E(inflictor)->classname, QSTR(53692, "buzzsaw")))
+	if (QCPP_SEQ(E(inflictor)->classname, QSTR(53699, "buzzsaw")))
 	{
 		// return QVR_SGIB_SAW; // Rogue's buzzsaw trap (its own inflictor and attacker): a saw (rogue_buzzsaw.qc)
 		return QRET(G->FL_CLIENT_);
@@ -7649,7 +7649,7 @@ float VR_SmallGib_Kind (int inflictor, int attacker)
 		i = i + 1.0f;
 	}
 	// if(c == "thrown_weapon")
-	if (QCPP_SEQ(c, QSTR(53755, "thrown_weapon")))
+	if (QCPP_SEQ(c, QSTR(53762, "thrown_weapon")))
 	{
 		// return (inflictor.weapon == WID_AXE || inflictor.weapon == WID_SWORD || inflictor.weapon == WID_CHAINSAW ||
 		t4 = E(inflictor)->weapon == 2.0f;
@@ -7671,11 +7671,11 @@ float VR_SmallGib_Kind (int inflictor, int attacker)
 		if (t4 || t9)
 		{
 			// QVR_SGIB_BLADES : QVR_SGIB_PROPS;
-			ternary_77489 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-			return QRET(ternary_77489);
+			ternary_77506 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			return QRET(ternary_77506);
 		}
-		ternary_77489 = G->AID_LAVA_NAILS_;
-		return QRET(ternary_77489);
+		ternary_77506 = G->AID_LAVA_NAILS_;
+		return QRET(ternary_77506);
 	}
 	// if(inflictor.vr_gib || (inflictor.carry_use && !inflictor.vr_grenade) || inflictor.vr_deflect_time > 0)
 	t4 = E(inflictor)->vr_gib;
@@ -7705,7 +7705,7 @@ int VR_SmallGib_KindName (float xKind)
 	// if(xKind < QVR_SGIB_SHOTS || xKind > QVR_SGIB_SAW) { return "other"; }
 	if ((xKind < G->TRUE_) || (xKind > G->FL_CLIENT_))
 	{
-		return QRET(QSTR(55219, "other"));
+		return QRET(QSTR(55226, "other"));
 	}
 	// return VR_SGIB_NAMES[xKind];
 	return QRET((qc::ArrayGet_VR_SGIB_NAMES(xKind), I(OFS_RETURN)));
@@ -7757,7 +7757,7 @@ float VR_SmallGib_KindMult (float xKind)
 float VR_Corpse_DamageKind (int inflictor, int attacker)
 {
 	QCPP_ENTERF(1632, 7);
-	float t5 = F(80473); // (read before written on a path: the VM's slot)
+	float t5 = F(80490); // (read before written on a path: the VM's slot)
 	float k, s, t0, t1;
 	// float k = hit_kind;
 	k = G->hit_kind;
@@ -7787,7 +7787,7 @@ float VR_Corpse_DamageKind (int inflictor, int attacker)
 		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// if(inflictor.classname == "vr_burn")
-	if (QCPP_SEQ(E(inflictor)->classname, QSTR(55227, "vr_burn")))
+	if (QCPP_SEQ(E(inflictor)->classname, QSTR(55234, "vr_burn")))
 	{
 		// return QVR_CDMG_FIRE; // (vr_burning.qc)
 		return QRET(G->MOVETYPE_BOUNCE_);
@@ -7843,60 +7843,60 @@ int VR_Corpse_DamageKindName (float xKind)
 	// if(xKind == QVR_CDMG_SHOTS) { return "shots"; }
 	if (xKind == G->TRUE_)
 	{
-		return QRET(QSTR(55220, "shots"));
+		return QRET(QSTR(55227, "shots"));
 	}
 	// if(xKind == QVR_CDMG_NAILS) { return "nails"; }
 	if (xKind == G->VR_ATT_DAGGER_)
 	{
-		return QRET(QSTR(54050, "nails"));
+		return QRET(QSTR(54057, "nails"));
 	}
 	// if(xKind == QVR_CDMG_EXPLOSIONS) { return "explosions"; }
 	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(55224, "explosions"));
+		return QRET(QSTR(55231, "explosions"));
 	}
 	// if(xKind == QVR_CDMG_LIGHTNING) { return "lightning"; }
 	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(55229, "lightning"));
+		return QRET(QSTR(55236, "lightning"));
 	}
 	// if(xKind == QVR_CDMG_BLUNT) { return "blunt"; }
 	if (xKind == G->AID_LAVA_NAILS_)
 	{
-		return QRET(QSTR(55222, "blunt"));
+		return QRET(QSTR(55229, "blunt"));
 	}
 	// if(xKind == QVR_CDMG_FISTS) { return "fists"; }
 	if (xKind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QRET(QSTR(55230, "fists"));
+		return QRET(QSTR(55237, "fists"));
 	}
 	// if(xKind == QVR_CDMG_BLADES) { return "blades"; }
 	if (xKind == G->AID_PLASMA_)
 	{
-		return QRET(QSTR(55221, "blades"));
+		return QRET(QSTR(55228, "blades"));
 	}
 	// if(xKind == QVR_CDMG_CHAINSAW) { return "chainsaw"; }
 	if (xKind == G->FL_CLIENT_)
 	{
-		return QRET(QSTR(55225, "chainsaw"));
+		return QRET(QSTR(55232, "chainsaw"));
 	}
 	// if(xKind == QVR_CDMG_PROPS) { return "props"; }
 	if (xKind == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return QRET(QSTR(55223, "props"));
+		return QRET(QSTR(55230, "props"));
 	}
 	// if(xKind == QVR_CDMG_FIRE) { return "fire"; }
 	if (xKind == G->MOVETYPE_BOUNCE_)
 	{
-		return QRET(QSTR(55231, "fire"));
+		return QRET(QSTR(55238, "fire"));
 	}
 	// if(xKind == QVR_CDMG_BASH) { return "bash"; }
 	if (xKind == G->IID_WETSUIT_)
 	{
-		return QRET(QSTR(54542, "bash"));
+		return QRET(QSTR(54549, "bash"));
 	}
 	// return "other";
-	return QRET(QSTR(55219, "other"));
+	return QRET(QSTR(55226, "other"));
 }
 
 // vr_smallgibs.qc:777
@@ -8018,52 +8018,52 @@ int VR_SmallGib_SitName (float xSit)
 	// if(xSit == QVR_SGIB_SIT_MELEE) { return "melee"; }
 	if (xSit == G->TRUE_)
 	{
-		return QRET(QSTR(55232, "melee"));
+		return QRET(QSTR(55239, "melee"));
 	}
 	// if(xSit == QVR_SGIB_SIT_SAW) { return "chainsaw"; }
 	if (xSit == G->VR_ATT_DAGGER_)
 	{
-		return QRET(QSTR(55225, "chainsaw"));
+		return QRET(QSTR(55232, "chainsaw"));
 	}
 	// if(xSit == QVR_SGIB_SIT_GUNS) { return "guns"; }
 	if (xSit == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(55233, "guns"));
+		return QRET(QSTR(55240, "guns"));
 	}
 	// if(xSit == QVR_SGIB_SIT_EXPLOSIONS) { return "explosions"; }
 	if (xSit == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(55224, "explosions"));
+		return QRET(QSTR(55231, "explosions"));
 	}
 	// if(xSit == QVR_SGIB_SIT_THROWN) { return "thrown"; }
 	if (xSit == G->AID_LAVA_NAILS_)
 	{
-		return QRET(QSTR(55234, "thrown"));
+		return QRET(QSTR(55241, "thrown"));
 	}
 	// if(xSit == QVR_SGIB_SIT_GIBBED) { return "gibbing"; }
 	if (xSit == G->AID_PLASMA_)
 	{
-		return QRET(QSTR(55235, "gibbing"));
+		return QRET(QSTR(55242, "gibbing"));
 	}
 	// if(xSit == QVR_SGIB_SIT_CORPSE) { return "corpse gibbing"; }
 	if (xSit == G->FL_CLIENT_)
 	{
-		return QRET(QSTR(55236, "corpse gibbing"));
+		return QRET(QSTR(55243, "corpse gibbing"));
 	}
 	// if(xSit == QVR_SGIB_SIT_BURST) { return "burst"; }
 	if (xSit == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return QRET(QSTR(54213, "burst"));
+		return QRET(QSTR(54220, "burst"));
 	}
 	// return "other";
-	return QRET(QSTR(55219, "other"));
+	return QRET(QSTR(55226, "other"));
 }
 
 // vr_smallgibs.qc:837
 float VR_SmallGib_SitMult (float xSit, float xUp)
 {
 	QCPP_ENTERF(1637, 2);
-	float h, ternary, ternary_77486, ternary_77487, ternary_77488, ternary_77489, ternary_77490, ternary_77491, ternary_77492, ternary_77493;
+	float h, ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510;
 	// if(xSit == QVR_SGIB_SIT_MELEE) { h = xUp ? cvarh_vr_smallgibs_up_melee : cvarh_vr_smallgibs_speed_melee; }
 	if (xSit == G->TRUE_)
 	{
@@ -8082,104 +8082,104 @@ float VR_SmallGib_SitMult (float xSit, float xUp)
 	{
 		if (xUp != 0.0f)
 		{
-			ternary_77486 = G->cvarh_vr_smallgibs_up_saw;
+			ternary_77503 = G->cvarh_vr_smallgibs_up_saw;
 		}
 		else
 		{
-			ternary_77486 = G->cvarh_vr_smallgibs_speed_saw;
+			ternary_77503 = G->cvarh_vr_smallgibs_speed_saw;
 		}
-		h = ternary_77486;
+		h = ternary_77503;
 		// else if(xSit == QVR_SGIB_SIT_GUNS) { h = xUp ? cvarh_vr_smallgibs_up_guns : cvarh_vr_smallgibs_speed_guns; }
 	}
 	else if (xSit == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		if (xUp != 0.0f)
 		{
-			ternary_77487 = G->cvarh_vr_smallgibs_up_guns;
+			ternary_77504 = G->cvarh_vr_smallgibs_up_guns;
 		}
 		else
 		{
-			ternary_77487 = G->cvarh_vr_smallgibs_speed_guns;
+			ternary_77504 = G->cvarh_vr_smallgibs_speed_guns;
 		}
-		h = ternary_77487;
+		h = ternary_77504;
 		// else if(xSit == QVR_SGIB_SIT_EXPLOSIONS) { h = xUp ? cvarh_vr_smallgibs_up_explosions : cvarh_vr_smallgibs_speed_explosions; }
 	}
 	else if (xSit == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		if (xUp != 0.0f)
 		{
-			ternary_77488 = G->cvarh_vr_smallgibs_up_explosions;
+			ternary_77505 = G->cvarh_vr_smallgibs_up_explosions;
 		}
 		else
 		{
-			ternary_77488 = G->cvarh_vr_smallgibs_speed_explosions;
+			ternary_77505 = G->cvarh_vr_smallgibs_speed_explosions;
 		}
-		h = ternary_77488;
+		h = ternary_77505;
 		// else if(xSit == QVR_SGIB_SIT_THROWN) { h = xUp ? cvarh_vr_smallgibs_up_thrown : cvarh_vr_smallgibs_speed_thrown; }
 	}
 	else if (xSit == G->AID_LAVA_NAILS_)
 	{
 		if (xUp != 0.0f)
 		{
-			ternary_77489 = G->cvarh_vr_smallgibs_up_thrown;
+			ternary_77506 = G->cvarh_vr_smallgibs_up_thrown;
 		}
 		else
 		{
-			ternary_77489 = G->cvarh_vr_smallgibs_speed_thrown;
+			ternary_77506 = G->cvarh_vr_smallgibs_speed_thrown;
 		}
-		h = ternary_77489;
+		h = ternary_77506;
 		// else if(xSit == QVR_SGIB_SIT_GIBBED) { h = xUp ? cvarh_vr_smallgibs_up_gibbing : cvarh_vr_smallgibs_speed_gibbing; }
 	}
 	else if (xSit == G->AID_PLASMA_)
 	{
 		if (xUp != 0.0f)
 		{
-			ternary_77490 = G->cvarh_vr_smallgibs_up_gibbing;
+			ternary_77507 = G->cvarh_vr_smallgibs_up_gibbing;
 		}
 		else
 		{
-			ternary_77490 = G->cvarh_vr_smallgibs_speed_gibbing;
+			ternary_77507 = G->cvarh_vr_smallgibs_speed_gibbing;
 		}
-		h = ternary_77490;
+		h = ternary_77507;
 		// else if(xSit == QVR_SGIB_SIT_CORPSE) { h = xUp ? cvarh_vr_smallgibs_up_corpse : cvarh_vr_smallgibs_speed_corpse; }
 	}
 	else if (xSit == G->FL_CLIENT_)
 	{
 		if (xUp != 0.0f)
 		{
-			ternary_77491 = G->cvarh_vr_smallgibs_up_corpse;
+			ternary_77508 = G->cvarh_vr_smallgibs_up_corpse;
 		}
 		else
 		{
-			ternary_77491 = G->cvarh_vr_smallgibs_speed_corpse;
+			ternary_77508 = G->cvarh_vr_smallgibs_speed_corpse;
 		}
-		h = ternary_77491;
+		h = ternary_77508;
 		// else if(xSit == QVR_SGIB_SIT_BURST) { h = xUp ? cvarh_vr_smallgibs_up_burst : cvarh_vr_smallgibs_speed_burst; }
 	}
 	else if (xSit == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
 		if (xUp != 0.0f)
 		{
-			ternary_77492 = G->cvarh_vr_smallgibs_up_burst;
+			ternary_77509 = G->cvarh_vr_smallgibs_up_burst;
 		}
 		else
 		{
-			ternary_77492 = G->cvarh_vr_smallgibs_speed_burst;
+			ternary_77509 = G->cvarh_vr_smallgibs_speed_burst;
 		}
-		h = ternary_77492;
+		h = ternary_77509;
 		// else { h = xUp ? cvarh_vr_smallgibs_up_other : cvarh_vr_smallgibs_speed_other; }
 	}
 	else
 	{
 		if (xUp != 0.0f)
 		{
-			ternary_77493 = G->cvarh_vr_smallgibs_up_other;
+			ternary_77510 = G->cvarh_vr_smallgibs_up_other;
 		}
 		else
 		{
-			ternary_77493 = G->cvarh_vr_smallgibs_speed_other;
+			ternary_77510 = G->cvarh_vr_smallgibs_speed_other;
 		}
-		h = ternary_77493;
+		h = ternary_77510;
 		// return max(0, cvar_hget(h));
 	}
 	F(OFS_RETURN) = qbi::cvar_hget(h);
@@ -8389,7 +8389,7 @@ void VR_SmallGib_Roll (int targ, int inflictor, int attacker, float xDamage, glm
 			QCPP_LEAVE(); return;
 		}
 		// targ.vr_sgib_sawtime = time;
-		QSETF(targ, fld::vr_sgib_sawtime, 144744, G->time);
+		QSETF(targ, fld::vr_sgib_sawtime, 144753, G->time);
 		// n = 1;
 		n = 1.0f;
 		// else
@@ -8432,14 +8432,14 @@ void VR_SmallGib_Roll (int targ, int inflictor, int attacker, float xDamage, glm
 		t1 = F(OFS_RETURN);
 		if (quad != 0.0f)
 		{
-			ternary = QSTR(55242, ", quad");
+			ternary = QSTR(55249, ", quad");
 		}
 		else
 		{
-			ternary = QSTR(53418, "");
+			ternary = QSTR(53425, "");
 		}
 		I(OFS_RETURN) = qc::VR_SmallGib_SitName(sit);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55241, "smallgib: %s hit for %.1f (%s%s, %s): chance %.2f, %d\n"), QF(E(targ)->classname), xDamage, t1, ternary, F(OFS_RETURN), chance, n));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55248, "smallgib: %s hit for %.1f (%s%s, %s): chance %.2f, %d\n"), QF(E(targ)->classname), xDamage, t1, ternary, F(OFS_RETURN), chance, n));
 	}
 	// if(mult != 1)
 	if (mult != 1.0f)
@@ -8448,7 +8448,7 @@ void VR_SmallGib_Roll (int targ, int inflictor, int attacker, float xDamage, glm
 		t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55243, "smallgib: %s's small gibs x%.2f\n"), QF(E(targ)->classname), mult));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55250, "smallgib: %s's small gibs x%.2f\n"), QF(E(targ)->classname), mult));
 		}
 		// if(n > 0)
 	}
@@ -8483,20 +8483,20 @@ void VR_SmallGib_Hit (int targ, int inflictor, int attacker, float xDamage)
 		if (E(targ)->vr_sgib_bmark != G->vr_sgib_blastserial)
 		{
 			// targ.vr_sgib_bmark = vr_sgib_blastserial;
-			QSETF(targ, fld::vr_sgib_bmark, 144861, G->vr_sgib_blastserial);
+			QSETF(targ, fld::vr_sgib_bmark, 144870, G->vr_sgib_blastserial);
 			// targ.vr_sgib_bdmg = 0;
-			QSETF(targ, fld::vr_sgib_bdmg, 144863, 0.0f);
+			QSETF(targ, fld::vr_sgib_bdmg, 144872, 0.0f);
 			// targ.vr_sgib_bpos = '0 0 0';
-			QSETV3(targ, fld::vr_sgib_bpos, 144865, glm::vec3(0.0f, 0.0f, 0.0f));
+			QSETV3(targ, fld::vr_sgib_bpos, 144874, glm::vec3(0.0f, 0.0f, 0.0f));
 			// targ.vr_sgib_bn = 0;
-			QSETF(targ, fld::vr_sgib_bn, 144867, 0.0f);
+			QSETF(targ, fld::vr_sgib_bn, 144876, 0.0f);
 			// targ.vr_sgib_bnext = vr_sgib_blastlist;
-			QSETI(targ, fld::vr_sgib_bnext, 144869, G->vr_sgib_blastlist);
+			QSETI(targ, fld::vr_sgib_bnext, 144878, G->vr_sgib_blastlist);
 			// vr_sgib_blastlist = targ;
 			G->vr_sgib_blastlist = targ;
 		}
 		// targ.vr_sgib_bdmg = targ.vr_sgib_bdmg + xDamage;
-		QSETF(targ, fld::vr_sgib_bdmg, 144874, E(targ)->vr_sgib_bdmg + xDamage);
+		QSETF(targ, fld::vr_sgib_bdmg, 144883, E(targ)->vr_sgib_bdmg + xDamage);
 		// vr_sgib_blastinf = inflictor;
 		G->vr_sgib_blastinf = inflictor;
 		// vr_sgib_blastby = attacker;
@@ -8557,22 +8557,22 @@ void VR_SmallGib_Pellet (int e, glm::vec3 xAt)
 	if (E(e)->vr_sgib_bmark != G->vr_sgib_blastserial)
 	{
 		// e.vr_sgib_bmark = vr_sgib_blastserial;
-		QSETF(e, fld::vr_sgib_bmark, 144915, G->vr_sgib_blastserial);
+		QSETF(e, fld::vr_sgib_bmark, 144924, G->vr_sgib_blastserial);
 		// e.vr_sgib_bdmg = 0;
-		QSETF(e, fld::vr_sgib_bdmg, 144917, 0.0f);
+		QSETF(e, fld::vr_sgib_bdmg, 144926, 0.0f);
 		// e.vr_sgib_bpos = '0 0 0';
-		QSETV3(e, fld::vr_sgib_bpos, 144919, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(e, fld::vr_sgib_bpos, 144928, glm::vec3(0.0f, 0.0f, 0.0f));
 		// e.vr_sgib_bn = 0;
-		QSETF(e, fld::vr_sgib_bn, 144921, 0.0f);
+		QSETF(e, fld::vr_sgib_bn, 144930, 0.0f);
 		// e.vr_sgib_bnext = vr_sgib_blastlist;
-		QSETI(e, fld::vr_sgib_bnext, 144923, G->vr_sgib_blastlist);
+		QSETI(e, fld::vr_sgib_bnext, 144932, G->vr_sgib_blastlist);
 		// vr_sgib_blastlist = e;
 		G->vr_sgib_blastlist = e;
 	}
 	// e.vr_sgib_bpos = e.vr_sgib_bpos + xAt;
-	QSETV3(e, fld::vr_sgib_bpos, 144928, E(e)->vr_sgib_bpos + xAt);
+	QSETV3(e, fld::vr_sgib_bpos, 144937, E(e)->vr_sgib_bpos + xAt);
 	// e.vr_sgib_bn = e.vr_sgib_bn + 1;
-	QSETF(e, fld::vr_sgib_bn, 144932, E(e)->vr_sgib_bn + 1.0f);
+	QSETF(e, fld::vr_sgib_bn, 144941, E(e)->vr_sgib_bn + 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -8599,7 +8599,7 @@ void VR_SmallGib_BlastEnd ()
 		// entity next = e.vr_sgib_bnext;
 		next = E(e)->vr_sgib_bnext;
 		// e.vr_sgib_bnext = world;
-		QSETI(e, fld::vr_sgib_bnext, 144942, G->world);
+		QSETI(e, fld::vr_sgib_bnext, 144951, G->world);
 		// if(e.vr_sgib_bdmg > 0 && VR_SmallGib_Bleeds(e))
 		if (E(e)->vr_sgib_bdmg > 0.0f && qc::VR_SmallGib_Bleeds(e))
 		{
@@ -8617,7 +8617,7 @@ void VR_SmallGib_BlastEnd ()
 			qc::VR_SmallGib_Roll(e, G->vr_sgib_blastinf, G->vr_sgib_blastby, E(e)->vr_sgib_bdmg, at);
 		}
 		// e.vr_sgib_bdmg = 0;
-		QSETF(e, fld::vr_sgib_bdmg, 144967, 0.0f);
+		QSETF(e, fld::vr_sgib_bdmg, 144976, 0.0f);
 		// e = next;
 		e = next;
 	}
@@ -8632,8 +8632,8 @@ void VR_SmallGib_BlastEnd ()
 void VR_SmallGib_Gibbed (float dm)
 {
 	QCPP_ENTERF(1647, 2);
-	float t1 = F(77518); // (read before written on a path: the VM's slot)
-	float t9 = F(80474); // (read before written on a path: the VM's slot)
+	float t1 = F(77535); // (read before written on a path: the VM's slot)
+	float t9 = F(80491); // (read before written on a path: the VM's slot)
 	float n, mult, sit, ternary, m2u, sm, um, speed, up, i, t0;
 	glm::vec3 mid, lo, size, at, out, v, v0, v1, v2;
 	// if(!cvar_hget(cvarh_vr_smallgibs) || ((self.flags & FL_CLIENT) && !cvar_hget(cvarh_vr_smallgibs_player)) ||
@@ -8690,7 +8690,7 @@ void VR_SmallGib_Gibbed (float dm)
 	if (QI(t0))
 	{
 		I(OFS_RETURN) = qc::VR_SmallGib_SitName(sit);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55244, "smallgib: %s gibbed: %d (%s)\n"), QF(E(G->self)->classname), n, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55251, "smallgib: %s gibbed: %d (%s)\n"), QF(E(G->self)->classname), n, F(OFS_RETURN)));
 	}
 	// float m2u = VRMetersToUnits();
 	m2u = qc::VRMetersToUnits();
@@ -8777,7 +8777,7 @@ void VR_SmallGib_Burst (glm::vec3 org, glm::vec3 xDir, float xSize, int xFrom)
 	t0 = t0 * qbi::max_(1.0f, xSize);
 	n = qbi::floor(t0 + 0.5f);
 	// dprint(sprintf("smallgib: a gib burst: %d\n", n));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55248, "smallgib: a gib burst: %d\n"), n));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55255, "smallgib: a gib burst: %d\n"), n));
 	// VR_SmallGib_BurstOf(org, xDir, n, FALSE, xFrom);
 	qc::VR_SmallGib_BurstOf(org, xDir, n, G->cVR_OffHand, xFrom);
 	// };
@@ -8788,9 +8788,9 @@ void VR_SmallGib_Burst (glm::vec3 org, glm::vec3 xDir, float xSize, int xFrom)
 void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, int xFrom)
 {
 	QCPP_ENTERF(1649, 3);
-	float mult, m2u, speed, ternary_77495, up, ternary_77497, i, t0;
+	float mult, m2u, speed, ternary_77512, up, ternary_77514, i, t0;
 	int ternary;
-	glm::vec3 along, ternary_77501, out, v0, v1;
+	glm::vec3 along, ternary_77518, out, v0, v1;
 	// float mult = VR_SmallGib_Mult(xFrom, xBrain);
 	mult = qc::VR_SmallGib_Mult(xFrom, xBrain);
 	// n = VR_SmallGib_Times(n, mult);
@@ -8801,26 +8801,26 @@ void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, 
 		// dprint(sprintf("smallgib: %s's %s x%.2f: %d\n", xFrom.classname, xBrain ? "brain chunks" : "small gibs", mult, n));
 		if (xBrain != 0.0f)
 		{
-			ternary = QSTR(55250, "brain chunks");
+			ternary = QSTR(55257, "brain chunks");
 		}
 		else
 		{
-			ternary = QSTR(55251, "small gibs");
+			ternary = QSTR(55258, "small gibs");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55249, "smallgib: %s's %s x%.2f: %d\n"), QF(E(xFrom)->classname), ternary, mult, n));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55256, "smallgib: %s's %s x%.2f: %d\n"), QF(E(xFrom)->classname), ternary, mult, n));
 	}
 	// float m2u = VRMetersToUnits();
 	m2u = qc::VRMetersToUnits();
 	// float speed = max(0, cvar_hget(xBrain ? cvarh_vr_smallgibs_brains_speed : cvarh_vr_smallgibs_speed)) *
 	if (xBrain != 0.0f)
 	{
-		ternary_77495 = G->cvarh_vr_smallgibs_brains_speed;
+		ternary_77512 = G->cvarh_vr_smallgibs_brains_speed;
 	}
 	else
 	{
-		ternary_77495 = G->cvarh_vr_smallgibs_speed;
+		ternary_77512 = G->cvarh_vr_smallgibs_speed;
 	}
-	F(OFS_RETURN) = qbi::cvar_hget(ternary_77495);
+	F(OFS_RETURN) = qbi::cvar_hget(ternary_77512);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
 	// VR_SmallGib_SitMult(QVR_SGIB_SIT_BURST, FALSE) * m2u;
 	t0 = F(OFS_RETURN);
@@ -8829,13 +8829,13 @@ void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, 
 	// float up = max(0, cvar_hget(xBrain ? cvarh_vr_smallgibs_brains_up : cvarh_vr_smallgibs_up)) *
 	if (xBrain != 0.0f)
 	{
-		ternary_77497 = G->cvarh_vr_smallgibs_brains_up;
+		ternary_77514 = G->cvarh_vr_smallgibs_brains_up;
 	}
 	else
 	{
-		ternary_77497 = G->cvarh_vr_smallgibs_up;
+		ternary_77514 = G->cvarh_vr_smallgibs_up;
 	}
-	F(OFS_RETURN) = qbi::cvar_hget(ternary_77497);
+	F(OFS_RETURN) = qbi::cvar_hget(ternary_77514);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
 	// VR_SmallGib_SitMult(QVR_SGIB_SIT_BURST, TRUE) * m2u;
 	t0 = F(OFS_RETURN);
@@ -8845,13 +8845,13 @@ void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, 
 	if (qvne(xDir, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		v0 = qbi::normalize(xDir);
-		ternary_77501 = v0;
+		ternary_77518 = v0;
 	}
 	else
 	{
-		ternary_77501 = glm::vec3(0.0f, 0.0f, 0.0f);
+		ternary_77518 = glm::vec3(0.0f, 0.0f, 0.0f);
 	}
-	along = ternary_77501;
+	along = ternary_77518;
 	// for(float i = 0; i < n; i++)
 	i = 0.0f;
 	for (;;)
@@ -8878,7 +8878,7 @@ void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, 
 		t0 = qbi::random() * 0.670000017f;
 		F(OFS_PARM0) = QF(qc::VR_SmallGib_SpawnAs(v0, out + (v1 * (0.670000017f + t0)), G->world, xBrain));
 		F(OFS_PARM1) = G->QVR_HS_RIGHT_UPPER_HOLSTER_;
-		QCPP_CALL(145271, 2, qct::VR_SmallGib_Tag);
+		QCPP_CALL(145280, 2, qct::VR_SmallGib_Tag);
 		// }
 		i = i + 1.0f;
 	}
@@ -8891,7 +8891,7 @@ void VR_SmallGib_Brains (glm::vec3 org, glm::vec3 xDir, float xPop, int xFrom)
 {
 	QCPP_ENTERF(1650, 2);
 	float n, ternary;
-	int ternary_77492;
+	int ternary_77509;
 	// if(!cvar_hget(cvarh_vr_smallgibs) || !cvar_hget(cvarh_vr_smallgibs_brains))
 	if (!qbi::cvar_hget(G->cvarh_vr_smallgibs) || !qbi::cvar_hget(G->cvarh_vr_smallgibs_brains))
 	{
@@ -8911,13 +8911,13 @@ void VR_SmallGib_Brains (glm::vec3 org, glm::vec3 xDir, float xPop, int xFrom)
 	// dprint(sprintf("smallgib: brains: %d (%s)\n", n, xPop ? "a head pop" : "a head gib burst"));
 	if (xPop != 0.0f)
 	{
-		ternary_77492 = QSTR(55253, "a head pop");
+		ternary_77509 = QSTR(55260, "a head pop");
 	}
 	else
 	{
-		ternary_77492 = QSTR(55254, "a head gib burst");
+		ternary_77509 = QSTR(55261, "a head gib burst");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55252, "smallgib: brains: %d (%s)\n"), n, ternary_77492));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55259, "smallgib: brains: %d (%s)\n"), n, ternary_77509));
 	// VR_SmallGib_BurstOf(org, xDir, n, TRUE, xFrom);
 	qc::VR_SmallGib_BurstOf(org, xDir, n, G->TRUE_, xFrom);
 	// };
@@ -8928,7 +8928,7 @@ void VR_SmallGib_Brains (glm::vec3 org, glm::vec3 xDir, float xPop, int xFrom)
 void VR_SmallGib_Stomp (int p, float xSpeed)
 {
 	QCPP_ENTERF(1651, 2);
-	float t5 = F(80473); // (read before written on a path: the VM's slot)
+	float t5 = F(80490); // (read before written on a path: the VM's slot)
 	float n, gx, gy, t0;
 	int g_;
 	glm::vec3 feet, away, v0;
@@ -9008,7 +9008,7 @@ void VR_SmallGib_Stomp (int p, float xSpeed)
 	if (n > 0.0f)
 	{
 		// dprint(sprintf("smallgib: %d popped underfoot (landed at %.0f u/s)\n", n, xSpeed));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55256, "smallgib: %d popped underfoot (landed at %.0f u/s)\n"), n, xSpeed));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55263, "smallgib: %d popped underfoot (landed at %.0f u/s)\n"), n, xSpeed));
 	}
 	// };
 	QCPP_LEAVE(); return;

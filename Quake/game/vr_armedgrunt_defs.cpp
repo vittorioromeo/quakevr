@@ -28,7 +28,7 @@ namespace qc
 // vr_armedgrunt_defs.qc:276
 void ArrayGet_vr_ar_hp (float __indexg)
 {
-	QCPP_ENTERF(24874, 2);
+	QCPP_ENTERF(24879, 2);
 	// .float vr_ar_hp[15];   // each piece's pool left
 	if (!(__indexg < 0.0f))
 	{
@@ -102,7 +102,7 @@ void ArrayGet_vr_ar_hp (float __indexg)
 			QCPP_RETURNG(g::vr_ar_hp + 14); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 15.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 15.0f));
 	QCPP_RETURNG(g::vr_ar_hp + 14); return;
 }
 
@@ -129,7 +129,7 @@ void VR_ScanShare_Check (float differs)
 	if (G->vr_scan_share_checks == t0)
 	{
 		// bprint(sprintf("scanshare: %g compared, %g differed\n", vr_scan_share_checks, vr_scan_share_diffs));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53606, "scanshare: %g compared, %g differed\n"), G->vr_scan_share_checks, G->vr_scan_share_diffs));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53613, "scanshare: %g compared, %g differed\n"), G->vr_scan_share_checks, G->vr_scan_share_diffs));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -159,7 +159,7 @@ float VR_AG_Still (int g_)
 float VR_AG_Freed (int e)
 {
 	QCPP_ENTERF(605, 2);
-	float t1 = F(77981); // (read before written on a path: the VM's slot)
+	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e != world && !e.modelindex && e.nextthink == -1 && e.solid == SOLID_NOT && e.takedamage == DAMAGE_NO;
 	t0 = e != G->world;

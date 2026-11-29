@@ -57,15 +57,15 @@ void light_lantern ()
 	QCPP_ENTERF(7932, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lantern.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(58125, "progs/lantern.mdl"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(58132, "progs/lantern.mdl"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/lantern.mdl");
-	QBUILTIN(qb::precache_model, QSTR(58125, "progs/lantern.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(58132, "progs/lantern.mdl"));
 	// setmodel(self, "progs/lantern.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(58125, "progs/lantern.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(58132, "progs/lantern.mdl"));
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -91,15 +91,15 @@ void light_candle ()
 	QCPP_ENTERF(7933, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/candle.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(58124, "progs/candle.mdl"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(58131, "progs/candle.mdl"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/candle.mdl");
-	QBUILTIN(qb::precache_model, QSTR(58124, "progs/candle.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(58131, "progs/candle.mdl"));
 	// setmodel(self, "progs/candle.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(58124, "progs/candle.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(58131, "progs/candle.mdl"));
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -120,10 +120,10 @@ void light_candle ()
 void rubble_touch ()
 {
 	QCPP_ENTERF(7934, 3);
-	float t1 = F(86350); // (read before written on a path: the VM's slot)
+	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname == "player" || other.flags & FL_MONSTER)
-	t0 = QI(QCPP_SEQ(E(G->other)->classname, QSTR(53476, "player")));
+	t0 = QI(QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")));
 	if (!t0)
 	{
 		t1 = (float)((int)E(G->other)->flags & (int)G->FL_MONSTER_);
@@ -165,44 +165,44 @@ void rubble_throw ()
 	// rubble = spawn();
 	rubble = QBUILTINI(qb::spawn);
 	// rubble.owner = self;
-	QSETI(rubble, fld::owner, 387469, G->self);
+	QSETI(rubble, fld::owner, 387478, G->self);
 	// rubble.classname = "rubble";
-	QSETI(rubble, fld::classname, 387471, QSTR(62276, "rubble"));
+	QSETI(rubble, fld::classname, 387480, QSTR(62283, "rubble"));
 	// rubble.movetype = MOVETYPE_BOUNCE;
-	QSETF(rubble, fld::movetype, 387473, G->MOVETYPE_BOUNCE_);
+	QSETF(rubble, fld::movetype, 387482, G->MOVETYPE_BOUNCE_);
 	// rubble.solid = SOLID_BBOX;
-	QSETF(rubble, fld::solid, 387475, G->VR_ATT_DAGGER_);
+	QSETF(rubble, fld::solid, 387484, G->VR_ATT_DAGGER_);
 	// rubble.velocity = throw * 300;
-	QSETV3(rubble, fld::velocity, 387478, throw_ * 300.0f);
+	QSETV3(rubble, fld::velocity, 387487, throw_ * 300.0f);
 	// setmodel(rubble, VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	I(OFS_RETURN) = qc::VR_ModelOr(QSTR(62435, "progs/rubble.mdl"), QSTR(55049, "progs/vr_rock4.mdl"));
+	I(OFS_RETURN) = qc::VR_ModelOr(QSTR(62442, "progs/rubble.mdl"), QSTR(55056, "progs/vr_rock4.mdl"));
 	QBUILTIN(qb::setmodel, rubble, F(OFS_RETURN));
 	// setsize(rubble, '-16 -16 -16', '16 16 16');
 	QBUILTIN(qb::setsize, rubble, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// setorigin(rubble, self.origin);
 	QBUILTIN(qb::setorigin, rubble, E(G->self)->origin);
 	// rubble.touch = rubble_touch;
-	QSETI(rubble, fld::touch, 387493, G->rubble_touch);
+	QSETI(rubble, fld::touch, 387502, G->rubble_touch);
 	// rubble.think = SUB_Remove;
-	QSETI(rubble, fld::think, 387495, G->SUB_Remove);
+	QSETI(rubble, fld::think, 387504, G->SUB_Remove);
 	// rubble.nextthink = time + 30;
-	QSETF(rubble, fld::nextthink, 387498, G->time + 30.0f);
+	QSETF(rubble, fld::nextthink, 387507, G->time + 30.0f);
 	// if(self.spawnflags & 1)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// rubble.skin = 1;
-		QSETF(rubble, fld::skin, 387504, 1.0f);
+		QSETF(rubble, fld::skin, 387513, 1.0f);
 		// else
 		// rubble.skin = 0;
 	}
 	else
 	{
-		QSETF(rubble, fld::skin, 387507, 0.0f);
+		QSETF(rubble, fld::skin, 387516, 0.0f);
 		// self.think = rubble_throw;
 	}
-	QSETI(G->self, fld::think, 387509, G->rubble_throw);
+	QSETI(G->self, fld::think, 387518, G->rubble_throw);
 	// self.nextthink = time + self.delay;
-	QSETF(G->self, fld::nextthink, 387513, G->time + E(G->self)->delay);
+	QSETF(G->self, fld::nextthink, 387522, G->time + E(G->self)->delay);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -215,18 +215,18 @@ void rogue_rubble_use ()
 	if (E(G->self)->wait == 0.0f)
 	{
 		// self.think = rubble_throw;
-		QSETI(G->self, fld::think, 387519, G->rubble_throw);
+		QSETI(G->self, fld::think, 387528, G->rubble_throw);
 		// self.nextthink = time + self.delay;
-		QSETF(G->self, fld::nextthink, 387523, G->time + E(G->self)->delay);
+		QSETF(G->self, fld::nextthink, 387532, G->time + E(G->self)->delay);
 		// self.wait = 1;
-		QSETF(G->self, fld::wait, 387525, 1.0f);
+		QSETF(G->self, fld::wait, 387534, 1.0f);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time - 1;
-	QSETF(G->self, fld::nextthink, 387529, G->time - 1.0f);
+	QSETF(G->self, fld::nextthink, 387538, G->time - 1.0f);
 	// self.wait = 0;
-	QSETF(G->self, fld::wait, 387531, 0.0f);
+	QSETF(G->self, fld::wait, 387540, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -244,23 +244,23 @@ void rubble_generator ()
 {
 	QCPP_ENTERF(7937, 3);
 	// precache_model(VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62435, "progs/rubble.mdl"), QSTR(55049, "progs/vr_rock4.mdl"))));
+	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62442, "progs/rubble.mdl"), QSTR(55056, "progs/vr_rock4.mdl"))));
 	// if(!self.target)
 	if (QCPP_SNOT(E(G->self)->target))
 	{
 		// objerror ("rubble_generator has no target!");
-		QBUILTIN(qb::objerror, QSTR(62436, "rubble_generator has no target!"));
+		QBUILTIN(qb::objerror, QSTR(62443, "rubble_generator has no target!"));
 	}
 	// if(!self.delay)
 	if (!QI(E(G->self)->delay))
 	{
 		// self.delay = 5;
-		QSETF(G->self, fld::delay, 387546, 5.0f);
+		QSETF(G->self, fld::delay, 387555, 5.0f);
 	}
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 387548, 0.0f);
+	QSETF(G->self, fld::solid, 387557, 0.0f);
 	// self.use = rogue_rubble_use;
-	QSETI(G->self, fld::use, 387550, G->rogue_rubble_use);
+	QSETI(G->self, fld::use, 387559, G->rogue_rubble_use);
 	// if(self.spawnflags & 2)
 	if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
 	{
@@ -278,11 +278,11 @@ void trigEx_die ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.touch = SUB_Null;
-	QSETI(G->self, fld::touch, 387559, G->SUB_Null);
+	QSETI(G->self, fld::touch, 387568, G->SUB_Null);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 387562, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 387571, G->time + 0.100000001f);
 	// self.think = SUB_Remove;
-	QSETI(G->self, fld::think, 387564, G->SUB_Remove);
+	QSETI(G->self, fld::think, 387573, G->SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -308,7 +308,7 @@ void trigger_explosion ()
 			QCPP_LEAVE(); return;
 		}
 		// self.use = MG_trigger_explosion_use;
-		QSETI(G->self, fld::use, 387574, G->MG_trigger_explosion_use);
+		QSETI(G->self, fld::use, 387583, G->MG_trigger_explosion_use);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -318,16 +318,16 @@ void trigger_explosion ()
 	if (!QI(E(G->self)->health))
 	{
 		// self.health = 20;
-		QSETF(G->self, fld::health, 387580, 20.0f);
+		QSETF(G->self, fld::health, 387589, 20.0f);
 	}
 	// self.max_health = self.health;
-	QSETF(G->self, fld::max_health, 387583, E(G->self)->health);
+	QSETF(G->self, fld::max_health, 387592, E(G->self)->health);
 	// self.th_die = trigEx_die;
-	QSETI(G->self, fld::th_die, 387585, G->trigEx_die);
+	QSETI(G->self, fld::th_die, 387594, G->trigEx_die);
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 387587, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 387596, G->TRUE_);
 	// self.solid = SOLID_BBOX;
-	QSETF(G->self, fld::solid, 387589, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::solid, 387598, G->VR_ATT_DAGGER_);
 	// setorigin(self, self.origin);    // make sure it links into the world
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// };

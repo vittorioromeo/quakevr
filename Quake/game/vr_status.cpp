@@ -31,9 +31,9 @@ void VR_Status_Soak (int e, float xLevel)
 	if (xLevel >= 1.0f)
 	{
 		// e.st_wet_t = time;
-		QSETF(e, fld::st_wet_t, 271996, G->time);
+		QSETF(e, fld::st_wet_t, 272005, G->time);
 		// e.st_wet_level = xLevel;
-		QSETF(e, fld::st_wet_level, 271998, xLevel);
+		QSETF(e, fld::st_wet_level, 272007, xLevel);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -43,7 +43,7 @@ void VR_Status_Soak (int e, float xLevel)
 float VR_Status_Wet (int e)
 {
 	QCPP_ENTERF(4016, 4);
-	float level, ternary, liquid, ternary_77486, dry, dt, t0;
+	float level, ternary, liquid, ternary_77503, dry, dt, t0;
 	// float level = (e.flags & FL_CLIENT) ? e.waterlevel : VR_Liquid_Level(e);
 	if ((float)((int)E(e)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -57,13 +57,13 @@ float VR_Status_Wet (int e)
 	// float liquid = (e.flags & FL_CLIENT) ? e.watertype : vr_liquid_type;
 	if ((float)((int)E(e)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
-		ternary_77486 = E(e)->watertype;
+		ternary_77503 = E(e)->watertype;
 	}
 	else
 	{
-		ternary_77486 = G->vr_liquid_type;
+		ternary_77503 = G->vr_liquid_type;
 	}
-	liquid = ternary_77486;
+	liquid = ternary_77503;
 	// if(VR_Liquid_IsWet(liquid))
 	t0 = qc::VR_Liquid_IsWet(liquid) != 0.0f;
 	if (QI(t0))

@@ -89,7 +89,7 @@ void VR_WP_Log (int s)
 	if (t0)
 	{
 		// dprint(sprintf("wornpack: %s\n", s));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72186, "wornpack: %s\n"), s));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72193, "wornpack: %s\n"), s));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -99,7 +99,7 @@ void VR_WP_Log (int s)
 float VR_WP_Scale (int pk)
 {
 	QCPP_ENTERF(20491, 2);
-	float s, ternary, ternary_77485, t0;
+	float s, ternary, ternary_77502, t0;
 	// float s = VR_AM_KnightBody(pk.vr_ag_kind) ? cvar_hget(cvarh_vr_worn_backpack_knight_scale) :
 	t0 = qc::VR_AM_KnightBody(E(pk)->vr_ag_kind) != 0.0f;
 	if (QI(t0))
@@ -113,13 +113,13 @@ float VR_WP_Scale (int pk)
 		if (E(pk)->vr_ag_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
 			t0 = qbi::cvar_hget(G->cvarh_vr_worn_backpack_dknight_scale);
-			ternary_77485 = t0;
+			ternary_77502 = t0;
 		}
 		else
 		{
-			ternary_77485 = qbi::cvar_hget(G->cvarh_vr_worn_backpack_grunt_scale);
+			ternary_77502 = qbi::cvar_hget(G->cvarh_vr_worn_backpack_grunt_scale);
 		}
-		ternary = ternary_77485;
+		ternary = ternary_77502;
 	}
 	s = ternary;
 	// return min(2, max(0.1, s));
@@ -138,7 +138,7 @@ void VR_WP_Size (int pk)
 	if (s != E(pk)->vr_wp_size)
 	{
 		// pk.vr_wp_size = s;
-		QSETF(pk, fld::vr_wp_size, 688222, s);
+		QSETF(pk, fld::vr_wp_size, 688236, s);
 		// VR_ScaleUtil_SetScale(pk, VR_ScaleUtil_GetUniformScaleVector(s));
 		QSETV(OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector(s));
 		qc::VR_ScaleUtil_SetScale(pk, QV(OFS_RETURN));
@@ -162,9 +162,9 @@ float VR_WP_Place (int pk, int g_)
 	}
 	// pk.angles = limbpiece(g, 0, 31);
 	QBUILTIN(qb::limbpiece, g_, 0.0f, 31.0f);
-	QSETV3(pk, fld::angles, 688242, QV(OFS_RETURN));
+	QSETV3(pk, fld::angles, 688256, QV(OFS_RETURN));
 	// pk.origin = o; // (linked once, by setsize below: setorigin's link as well cost a second one each frame, archive/PERF_1102.md)
-	QSETV3(pk, fld::origin, 688244, o);
+	QSETV3(pk, fld::origin, 688258, o);
 	// vector mid = limbpiece(g, 0, 32) - o;
 	mid = QBUILTINV(qb::limbpiece, g_, 0.0f, 32.0f) - o;
 	// vector ext = limbpiece(g, 0, 33); // (the level box round its model's box as it is turned)
@@ -178,7 +178,7 @@ float VR_WP_Place (int pk, int g_)
 	// setsize(pk, mid - ext, mid + ext);
 	QBUILTIN(qb::setsize, pk, mid - ext, mid + ext);
 	// pk.velocity = g.velocity;
-	QSETV3(pk, fld::velocity, 688268, E(g_)->velocity);
+	QSETV3(pk, fld::velocity, 688282, E(g_)->velocity);
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -190,34 +190,34 @@ void VR_WP_Stock (int pk, int g_)
 	float t0;
 	// pk.ammo_shells = pk.ammo_shells + g.ammo_shells;
 	t0 = E(pk)->ammo_shells + E(g_)->ammo_shells;
-	QSETF(pk, fld::ammo_shells, 688274, t0);
+	QSETF(pk, fld::ammo_shells, 688288, t0);
 	// pk.ammo_nails = pk.ammo_nails + g.ammo_nails;
 	t0 = E(pk)->ammo_nails + E(g_)->ammo_nails;
-	QSETF(pk, fld::ammo_nails, 688279, t0);
+	QSETF(pk, fld::ammo_nails, 688293, t0);
 	// pk.ammo_rockets = pk.ammo_rockets + g.ammo_rockets;
 	t0 = E(pk)->ammo_rockets + E(g_)->ammo_rockets;
-	QSETF(pk, fld::ammo_rockets, 688284, t0);
+	QSETF(pk, fld::ammo_rockets, 688298, t0);
 	// pk.ammo_cells = pk.ammo_cells + g.ammo_cells;
 	t0 = E(pk)->ammo_cells + E(g_)->ammo_cells;
-	QSETF(pk, fld::ammo_cells, 688289, t0);
+	QSETF(pk, fld::ammo_cells, 688303, t0);
 	// pk.ammo_lava_nails = pk.ammo_lava_nails + g.ammo_lava_nails;
 	t0 = E(pk)->ammo_lava_nails + E(g_)->ammo_lava_nails;
-	QSETF(pk, fld::ammo_lava_nails, 688294, t0);
+	QSETF(pk, fld::ammo_lava_nails, 688308, t0);
 	// pk.ammo_multi_rockets = pk.ammo_multi_rockets + g.ammo_multi_rockets;
 	t0 = E(pk)->ammo_multi_rockets + E(g_)->ammo_multi_rockets;
-	QSETF(pk, fld::ammo_multi_rockets, 688299, t0);
+	QSETF(pk, fld::ammo_multi_rockets, 688313, t0);
 	// pk.ammo_plasma = pk.ammo_plasma + g.ammo_plasma;
 	t0 = E(pk)->ammo_plasma + E(g_)->ammo_plasma;
-	QSETF(pk, fld::ammo_plasma, 688304, t0);
+	QSETF(pk, fld::ammo_plasma, 688318, t0);
 	// g.ammo_shells = g.ammo_nails = g.ammo_rockets = g.ammo_cells = 0;
-	QSETF(g_, fld::ammo_cells, 688306, 0.0f);
-	QSETF(g_, fld::ammo_rockets, 688308, 0.0f);
-	QSETF(g_, fld::ammo_nails, 688310, 0.0f);
-	QSETF(g_, fld::ammo_shells, 688312, 0.0f);
+	QSETF(g_, fld::ammo_cells, 688320, 0.0f);
+	QSETF(g_, fld::ammo_rockets, 688322, 0.0f);
+	QSETF(g_, fld::ammo_nails, 688324, 0.0f);
+	QSETF(g_, fld::ammo_shells, 688326, 0.0f);
 	// g.ammo_lava_nails = g.ammo_multi_rockets = g.ammo_plasma = 0;
-	QSETF(g_, fld::ammo_plasma, 688314, 0.0f);
-	QSETF(g_, fld::ammo_multi_rockets, 688316, 0.0f);
-	QSETF(g_, fld::ammo_lava_nails, 688318, 0.0f);
+	QSETF(g_, fld::ammo_plasma, 688328, 0.0f);
+	QSETF(g_, fld::ammo_multi_rockets, 688330, 0.0f);
+	QSETF(g_, fld::ammo_lava_nails, 688332, 0.0f);
 	// if(!Backpack_HasAmmo(pk))
 	t0 = qc::Backpack_HasAmmo(pk);
 	if (!QI(t0))
@@ -244,7 +244,7 @@ void VR_WP_Lose (int pk, int g_)
 	// VR_AG_Pocket(pk, g.vr_ag_wid, g.vr_ag_wflags, n);
 	qc::VR_AG_Pocket(pk, E(g_)->vr_ag_wid, E(g_)->vr_ag_wflags, n);
 	// g.vr_ag_reserve = g.vr_ag_reserve - n;
-	QSETF(g_, fld::vr_ag_reserve, 688351, E(g_)->vr_ag_reserve - n);
+	QSETF(g_, fld::vr_ag_reserve, 688365, E(g_)->vr_ag_reserve - n);
 	// if(g.vr_ag_prop2)
 	if (E(g_)->vr_ag_prop2)
 	{
@@ -253,7 +253,7 @@ void VR_WP_Lose (int pk, int g_)
 		// VR_AG_Pocket(pk, g.vr_ag_wid2, g.vr_ag_wflags2, n);
 		qc::VR_AG_Pocket(pk, E(g_)->vr_ag_wid2, E(g_)->vr_ag_wflags2, n);
 		// g.vr_ag_reserve2 = g.vr_ag_reserve2 - n;
-		QSETF(g_, fld::vr_ag_reserve2, 688366, E(g_)->vr_ag_reserve2 - n);
+		QSETF(g_, fld::vr_ag_reserve2, 688380, E(g_)->vr_ag_reserve2 - n);
 	}
 	// if(g.vr_ag_main_wid > 0)
 	if (E(g_)->vr_ag_main_wid > 0.0f)
@@ -263,12 +263,12 @@ void VR_WP_Lose (int pk, int g_)
 		// VR_AG_Pocket(pk, g.vr_ag_main_wid, g.vr_ag_main_wflags, n);
 		qc::VR_AG_Pocket(pk, E(g_)->vr_ag_main_wid, E(g_)->vr_ag_main_wflags, n);
 		// g.vr_ag_main_reserve = g.vr_ag_main_reserve - n;
-		QSETF(g_, fld::vr_ag_main_reserve, 688382, E(g_)->vr_ag_main_reserve - n);
+		QSETF(g_, fld::vr_ag_main_reserve, 688396, E(g_)->vr_ag_main_reserve - n);
 	}
 	// VR_WP_Stock(pk, g);
 	qc::VR_WP_Stock(pk, g_);
 	// pk.ammo_shells));
-	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72190, "%s lost its pack alive: reserve now %g (shells in the pack %..."), QF(E(g_)->classname), E(g_)->vr_ag_reserve, E(pk)->ammo_shells)));
+	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72197, "%s lost its pack alive: reserve now %g (shells in the pack %..."), QF(E(g_)->classname), E(g_)->vr_ag_reserve, E(pk)->ammo_shells)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -289,12 +289,12 @@ void VR_WP_Free (int pk, glm::vec3 vel)
 	// setsize(pk, mn, mx); // (its box round it as it was turned on the back)
 	QBUILTIN(qb::setsize, pk, mn, mx);
 	// pk.vr_monster_drop = time; // (it can't hurt players just yet: VR_Prop_Flung)
-	QSETF(pk, fld::vr_monster_drop, 688406, G->time);
+	QSETF(pk, fld::vr_monster_drop, 688420, G->time);
 	// pk.velocity = vel;
-	QSETV3(pk, fld::velocity, 688408, vel);
+	QSETV3(pk, fld::velocity, 688422, vel);
 	// pk.flags = pk.flags - (pk.flags & FL_ONGROUND);
 	t0 = QI(E(pk)->flags - (float)((int)E(pk)->flags & (int)G->FL_ONGROUND_));
-	QSETF(pk, fld::flags, 688414, QF(t0));
+	QSETF(pk, fld::flags, 688428, QF(t0));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -340,10 +340,10 @@ void VR_WP_Off (int pk, int why)
 			}
 			// g.vr_wp_worn = 0;
 		}
-		QSETF(g_, fld::vr_wp_worn, 688445, 0.0f);
+		QSETF(g_, fld::vr_wp_worn, 688459, 0.0f);
 	}
 	// pk.vr_wp_state = VR_WP_OFF;
-	QSETF(pk, fld::vr_wp_state, 688447, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(pk, fld::vr_wp_state, 688461, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound(pk, CHAN_AUTO, VR_WP_RIP_SOUND, min(1, max(0, cvar_hget(cvarh_vr_worn_backpack_volume))), ATTN_NORM);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_worn_backpack_volume);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
@@ -358,7 +358,7 @@ void VR_WP_Off (int pk, int why)
 	// vr_wp_rip_pack = pk;
 	G->vr_wp_rip_pack = pk;
 	// VR_WP_Log(sprintf("pack of %s torn off (%s)", g.classname, why));
-	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72191, "pack of %s torn off (%s)"), QF(E(g_)->classname), why)));
+	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72198, "pack of %s torn off (%s)"), QF(E(g_)->classname), why)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -423,7 +423,7 @@ float VR_WP_HandPull (int g_, int pl, float pnum, float hand)
 	if (QI(t0))
 	{
 		// -pl.velocity_z));
-		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72192, "hand %g's hold: force %.0f N, the held point %.2f units off ..."), hand, f, s, 0.0f - E(pl)->velocity.z)));
+		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72199, "hand %g's hold: force %.0f N, the held point %.2f units off ..."), hand, f, s, 0.0f - E(pl)->velocity.z)));
 	}
 	// return max(f, s * max(0, cvar_hget(cvarh_vr_worn_backpack_lift_stiffness)));
 	t0 = s * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_worn_backpack_lift_stiffness));
@@ -434,9 +434,9 @@ float VR_WP_HandPull (int g_, int pl, float pnum, float hand)
 float VR_WP_Lift (int pk, int g_, int, float pnum, float pull, float hands)
 {
 	QCPP_ENTERF(20500, 3);
-	float t1 = F(87627); // (read before written on a path: the VM's slot)
+	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float ternary, down, held, t0;
-	int ternary_77491;
+	int ternary_77508;
 	glm::vec3 v0;
 	// if(g.health <= 0 || pk.vr_wp_lifted > 0 || pull < max(1, cvar_hget(cvarh_vr_worn_backpack_lift_force)))
 	t0 = E(g_)->health <= 0.0f;
@@ -455,7 +455,7 @@ float VR_WP_Lift (int pk, int g_, int, float pnum, float pull, float hands)
 		{
 			ternary = 0.0f;
 		}
-		QSETF(pk, fld::vr_wp_over_at, 688557, ternary);
+		QSETF(pk, fld::vr_wp_over_at, 688571, ternary);
 		// return FALSE;
 		return QRET(0.0f);
 	}
@@ -463,7 +463,7 @@ float VR_WP_Lift (int pk, int g_, int, float pnum, float pull, float hands)
 	if (E(pk)->vr_wp_over_at <= 0.0f)
 	{
 		// pk.vr_wp_over_at = time;
-		QSETF(pk, fld::vr_wp_over_at, 688563, G->time);
+		QSETF(pk, fld::vr_wp_over_at, 688577, G->time);
 	}
 	// if(time - pk.vr_wp_over_at < max(0, cvar_hget(cvarh_vr_worn_backpack_lift_hold)))
 	t0 = G->time - E(pk)->vr_wp_over_at;
@@ -488,7 +488,7 @@ float VR_WP_Lift (int pk, int g_, int, float pnum, float pull, float hands)
 		t0 = qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_foegrab_lift_time)) + 1.0f;
 		t0 = t0 * qc::VR_KD_DownScale(g_);
 		F(OFS_RETURN) = qbi::max_(E(g_)->vr_kd_until, G->time + t0);
-		QSETF(g_, fld::vr_kd_until, 688596, F(OFS_RETURN));
+		QSETF(g_, fld::vr_kd_until, 688610, F(OFS_RETURN));
 	}
 	// float held = ragdollbone(g, [8, pnum, 0], QVR_WORNPACK);
 	v0.x = 8.0f;
@@ -499,14 +499,14 @@ float VR_WP_Lift (int pk, int g_, int, float pnum, float pull, float hands)
 	if (held < 1.0f)
 	{
 		// VR_WP_Log(sprintf("pulled at %.0f N: %s can't be lifted now", pull, g.classname));
-		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72193, "pulled at %.0f N: %s can't be lifted now"), pull, QF(E(g_)->classname))));
+		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72200, "pulled at %.0f N: %s can't be lifted now"), pull, QF(E(g_)->classname))));
 		// pk.vr_wp_over_at = 0;
-		QSETF(pk, fld::vr_wp_over_at, 688614, 0.0f);
+		QSETF(pk, fld::vr_wp_over_at, 688628, 0.0f);
 		// return FALSE;
 		return QRET(0.0f);
 	}
 	// pk.vr_wp_lifted = time;
-	QSETF(pk, fld::vr_wp_lifted, 688617, G->time);
+	QSETF(pk, fld::vr_wp_lifted, 688631, G->time);
 	// vr_wp_lifts = vr_wp_lifts + 1;
 	G->vr_wp_lifts = G->vr_wp_lifts + 1.0f;
 	// vr_wp_lift_pull = pull;
@@ -516,13 +516,13 @@ float VR_WP_Lift (int pk, int g_, int, float pnum, float pull, float hands)
 	// down ? "down already" : "standing", held));
 	if (down != 0.0f)
 	{
-		ternary_77491 = QSTR(72195, "down already");
+		ternary_77508 = QSTR(72202, "down already");
 	}
 	else
 	{
-		ternary_77491 = QSTR(58492, "standing");
+		ternary_77508 = QSTR(58499, "standing");
 	}
-	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72194, "pulled at %.0f N (%g hands): %s lifted by its pack (%s), hel..."), pull, hands, QF(E(g_)->classname), ternary_77491, held)));
+	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72201, "pulled at %.0f N (%g hands): %s lifted by its pack (%s), hel..."), pull, hands, QF(E(g_)->classname), ternary_77508, held)));
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -536,14 +536,14 @@ void VR_WP_Pull (int pk, int g_, int pl, float pnum, float pull, float hands)
 	if (E(pk)->vr_wp_hold_at <= 0.0f)
 	{
 		// pk.vr_wp_hold_at = time;
-		QSETF(pk, fld::vr_wp_hold_at, 688640, G->time);
+		QSETF(pk, fld::vr_wp_hold_at, 688654, G->time);
 	}
 	// if(cvar_hget(cvarh_vr_worn_backpack_debug) >= 2)
 	t0 = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug) >= 2.0f;
 	if (QI(t0))
 	{
 		// VR_WP_Log(sprintf("held %.3f s: pull %.0f N (%g hands)", time - pk.vr_wp_hold_at, pull, hands));
-		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72196, "held %.3f s: pull %.0f N (%g hands)"), G->time - E(pk)->vr_wp_hold_at, pull, hands)));
+		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72203, "held %.3f s: pull %.0f N (%g hands)"), G->time - E(pk)->vr_wp_hold_at, pull, hands)));
 	}
 	// if(time - pk.vr_wp_hold_at < VR_WP_PULL_SETTLE)
 	if ((G->time - E(pk)->vr_wp_hold_at) < G->VR_COUNTER_PULSE_EVERY_)
@@ -553,7 +553,7 @@ void VR_WP_Pull (int pk, int g_, int pl, float pnum, float pull, float hands)
 	}
 	// pk.vr_wp_peak = max(pk.vr_wp_peak, pull);
 	F(OFS_RETURN) = qbi::max_(E(pk)->vr_wp_peak, pull);
-	QSETF(pk, fld::vr_wp_peak, 688663, F(OFS_RETURN));
+	QSETF(pk, fld::vr_wp_peak, 688677, F(OFS_RETURN));
 	// VR_WP_Lift(pk, g, pl, pnum, pull, hands);
 	qc::VR_WP_Lift(pk, g_, pl, pnum, pull, hands);
 	// };
@@ -565,7 +565,7 @@ void VR_WP_Pulls (int pk, int g_)
 {
 	QCPP_ENTERF(20502, 2);
 	float pnum, held, pm, po, hands, pull, t0;
-	int t1 = I(77492); // (read before written on a path: the VM's slot)
+	int t1 = I(77509); // (read before written on a path: the VM's slot)
 	int pl;
 	// entity pl = nextent(world);
 	pl = QBUILTINI(qb::nextent, G->world);
@@ -580,16 +580,16 @@ void VR_WP_Pulls (int pk, int g_)
 		t0 = QF(pl) && (pnum <= 16.0f);
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(pl)->classname, QSTR(53476, "player")));
+			t1 = QI(QCPP_SEQ(E(pl)->classname, QSTR(53483, "player")));
 			if (!t1)
 			{
-				QBUILTIN(qb::find, pl, fld::classname, QSTR(53476, "player"));
+				QBUILTIN(qb::find, pl, fld::classname, QSTR(53483, "player"));
 			}
 			t1 = QI(QF(t1) || F(OFS_RETURN));
 		}
 		if (!(t0 && QF(t1))) break;
 		// if(pl.classname == "player")
-		if (QCPP_SEQ(E(pl)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(pl)->classname, QSTR(53483, "player")))
 		{
 			// float pm = VR_WP_HandPull(g, pl, pnum, cVR_MainHand);
 			pm = qc::VR_WP_HandPull(g_, pl, pnum, G->TRUE_);
@@ -627,11 +627,11 @@ void VR_WP_Pulls (int pk, int g_)
 	if (!QI(held))
 	{
 		// pk.vr_wp_hold_at = 0; // (let go of: the next hold settles again)
-		QSETF(pk, fld::vr_wp_hold_at, 688743, 0.0f);
+		QSETF(pk, fld::vr_wp_hold_at, 688757, 0.0f);
 		// pk.vr_wp_over_at = 0;
-		QSETF(pk, fld::vr_wp_over_at, 688745, 0.0f);
+		QSETF(pk, fld::vr_wp_over_at, 688759, 0.0f);
 		// pk.vr_wp_lifted = 0;
-		QSETF(pk, fld::vr_wp_lifted, 688747, 0.0f);
+		QSETF(pk, fld::vr_wp_lifted, 688761, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -642,7 +642,7 @@ void VR_WP_Tug (int pk, int g_)
 {
 	QCPP_ENTERF(20503, 2);
 	float pnum, held, sm, so, hands, force, ternary, t0;
-	int t1 = I(77493); // (read before written on a path: the VM's slot)
+	int t1 = I(77510); // (read before written on a path: the VM's slot)
 	int pl;
 	glm::vec3 v0;
 	// entity pl = nextent(world);
@@ -658,16 +658,16 @@ void VR_WP_Tug (int pk, int g_)
 		t0 = QF(pl) && (pnum <= 16.0f);
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(pl)->classname, QSTR(53476, "player")));
+			t1 = QI(QCPP_SEQ(E(pl)->classname, QSTR(53483, "player")));
 			if (!t1)
 			{
-				QBUILTIN(qb::find, pl, fld::classname, QSTR(53476, "player"));
+				QBUILTIN(qb::find, pl, fld::classname, QSTR(53483, "player"));
 			}
 			t1 = QI(QF(t1) || F(OFS_RETURN));
 		}
 		if (!(t0 && QF(t1))) break;
 		// if(pl.classname == "player")
-		if (QCPP_SEQ(E(pl)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(pl)->classname, QSTR(53483, "player")))
 		{
 			// float sm = ragdollbone(g, [5, pnum, cVR_MainHand], QVR_WORNPACK);
 			v0.x = 5.0f;
@@ -705,13 +705,13 @@ void VR_WP_Tug (int pk, int g_)
 				force = force * ternary;
 				// pk.vr_wp_peak = max(pk.vr_wp_peak, force);
 				F(OFS_RETURN) = qbi::max_(E(pk)->vr_wp_peak, force);
-				QSETF(pk, fld::vr_wp_peak, 688824, F(OFS_RETURN));
+				QSETF(pk, fld::vr_wp_peak, 688838, F(OFS_RETURN));
 				// if(cvar_hget(cvarh_vr_worn_backpack_debug) >= 2)
 				t0 = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug) >= 2.0f;
 				if (QI(t0))
 				{
 					// VR_WP_Log(sprintf("tug: %.0f N (%g hands; main %.1f, off %.1f units)", force, hands, sm, so));
-					qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72197, "tug: %.0f N (%g hands; main %.1f, off %.1f units)"), force, hands, sm, so)));
+					qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72204, "tug: %.0f N (%g hands; main %.1f, off %.1f units)"), force, hands, sm, so)));
 				}
 				// if(VR_WP_Lift(pk, g, pl, pnum, force, hands))
 				t0 = qc::VR_WP_Lift(pk, g_, pl, pnum, force, hands) != 0.0f;
@@ -732,9 +732,9 @@ void VR_WP_Tug (int pk, int g_)
 	if (!QI(held))
 	{
 		// pk.vr_wp_over_at = 0;
-		QSETF(pk, fld::vr_wp_over_at, 688854, 0.0f);
+		QSETF(pk, fld::vr_wp_over_at, 688868, 0.0f);
 		// pk.vr_wp_lifted = 0;
-		QSETF(pk, fld::vr_wp_lifted, 688856, 0.0f);
+		QSETF(pk, fld::vr_wp_lifted, 688870, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -752,7 +752,7 @@ void VR_WP_Dead (int pk)
 		QCPP_LEAVE(); return;
 	}
 	// pk.vr_wp_state = VR_WP_DEAD;
-	QSETF(pk, fld::vr_wp_state, 688863, G->VR_ATT_DAGGER_);
+	QSETF(pk, fld::vr_wp_state, 688877, G->VR_ATT_DAGGER_);
 	// vector mn = pk.mins;
 	mn = E(pk)->mins;
 	// vector mx = pk.maxs;
@@ -763,21 +763,21 @@ void VR_WP_Dead (int pk)
 	// setsize(pk, mn, mx);
 	QBUILTIN(qb::setsize, pk, mn, mx);
 	// pk.model_offset = '0 0 0'; // (drawn where it sits on the back: not a lying item's offset)
-	QSETV3(pk, fld::model_offset, 688876, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(pk, fld::model_offset, 688890, glm::vec3(0.0f, 0.0f, 0.0f));
 	// pk.movetype = MOVETYPE_NONE; // (placed on its back each frame, not falling: VR_WP_Think)
-	QSETF(pk, fld::movetype, 688878, 0.0f);
+	QSETF(pk, fld::movetype, 688892, 0.0f);
 	// pk.vr_rigid = 0;
-	QSETF(pk, fld::vr_rigid, 688880, 0.0f);
+	QSETF(pk, fld::vr_rigid, 688894, 0.0f);
 	// pk.velocity = '0 0 0';
-	QSETV3(pk, fld::velocity, 688882, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(pk, fld::velocity, 688896, glm::vec3(0.0f, 0.0f, 0.0f));
 	// pk.think = VR_WP_Think;
-	QSETI(pk, fld::think, 688884, G->VR_WP_Think);
+	QSETI(pk, fld::think, 688898, G->VR_WP_Think);
 	// pk.nextthink = time;
-	QSETF(pk, fld::nextthink, 688886, G->time);
+	QSETF(pk, fld::nextthink, 688900, G->time);
 	// pk.nextthink2 = 0; // (no fading while it is worn)
-	QSETF(pk, fld::nextthink2, 688888, 0.0f);
+	QSETF(pk, fld::nextthink2, 688902, 0.0f);
 	// VR_WP_Log(sprintf("its wearer dead: takeable (shells %g nails %g)", pk.ammo_shells, pk.ammo_nails));
-	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72198, "its wearer dead: takeable (shells %g nails %g)"), E(pk)->ammo_shells, E(pk)->ammo_nails)));
+	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72205, "its wearer dead: takeable (shells %g nails %g)"), E(pk)->ammo_shells, E(pk)->ammo_nails)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -786,9 +786,9 @@ void VR_WP_Dead (int pk)
 void VR_AG_RemoveWith (int e)
 {
 	QCPP_ENTERF(20505, 2);
-	float t1 = F(87627); // (read before written on a path: the VM's slot)
+	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float i;
-	int t0 = I(87623); // (read before written on a path: the VM's slot)
+	int t0 = I(87640); // (read before written on a path: the VM's slot)
 	int pk, w, ternary, t;
 	// entity pk = e.vr_wp_pack;
 	pk = E(e)->vr_wp_pack;
@@ -805,16 +805,16 @@ void VR_AG_RemoveWith (int e)
 	if (QF(t0) && t1)
 	{
 		// VR_WP_Log(sprintf("%s removed: its pack with it", e.classname));
-		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72199, "%s removed: its pack with it"), QF(E(e)->classname))));
+		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72206, "%s removed: its pack with it"), QF(E(e)->classname))));
 		// remove(pk);
 		QBUILTIN(qb::remove, pk);
 		// vr_ag_removed_with++;
 		G->vr_ag_removed_with = G->vr_ag_removed_with + 1.0f;
 	}
 	// e.vr_wp_pack = world;
-	QSETI(e, fld::vr_wp_pack, 688915, G->world);
+	QSETI(e, fld::vr_wp_pack, 688929, G->world);
 	// e.vr_wp_worn = 0;
-	QSETF(e, fld::vr_wp_worn, 688917, 0.0f);
+	QSETF(e, fld::vr_wp_worn, 688931, 0.0f);
 	// for(float i = 0; i < 2; i++)
 	i = 0.0f;
 	for (;;)
@@ -840,7 +840,7 @@ void VR_AG_RemoveWith (int e)
 		t0 = QI(QF(w) && QF(t0));
 		if (t0)
 		{
-			t1 = QCPP_SEQ(E(w)->classname, QSTR(54156, "vr_ag_weapon"));
+			t1 = QCPP_SEQ(E(w)->classname, QSTR(54163, "vr_ag_weapon"));
 		}
 		if (QF(t0) && t1)
 		{
@@ -848,10 +848,10 @@ void VR_AG_RemoveWith (int e)
 			if (E(w)->weapon == 14.0f)
 			{
 				// sound(w, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop)
-				qc::sound(w, G->TRUE_, QSTR(54319, "misc/null.wav"), 1.0f, G->TRUE_);
+				qc::sound(w, G->TRUE_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 			}
 			// w.weaponinst = world;
-			QSETI(w, fld::weaponinst, 688946, G->world);
+			QSETI(w, fld::weaponinst, 688960, G->world);
 			// remove(w);
 			QBUILTIN(qb::remove, w);
 			// vr_ag_removed_with++;
@@ -861,10 +861,10 @@ void VR_AG_RemoveWith (int e)
 		i = i + 1.0f;
 	}
 	// e.vr_ag_prop = e.vr_ag_prop2 = world;
-	QSETI(e, fld::vr_ag_prop2, 688953, G->world);
-	QSETI(e, fld::vr_ag_prop, 688955, G->world);
+	QSETI(e, fld::vr_ag_prop2, 688967, G->world);
+	QSETI(e, fld::vr_ag_prop, 688969, G->world);
 	// for(entity t = find(world, classname, "vr_fueltank_worn"); t; t = find(t, classname, "vr_fueltank_worn"))
-	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55110, "vr_fueltank_worn"));
+	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55117, "vr_fueltank_worn"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -875,16 +875,16 @@ void VR_AG_RemoveWith (int e)
 			// VR_FuelTank_Hush(t);
 			qc::VR_FuelTank_Hush(t);
 			// t.vr_fuellink = world;
-			QSETI(t, fld::vr_fuellink, 688968, G->world);
+			QSETI(t, fld::vr_fuellink, 688982, G->world);
 			// t.classname = "vr_fueltank_gone"; // (find goes on past it)
-			QSETI(t, fld::classname, 688970, QSTR(72200, "vr_fueltank_gone"));
+			QSETI(t, fld::classname, 688984, QSTR(72207, "vr_fueltank_gone"));
 			// remove(t);
 			QBUILTIN(qb::remove, t);
 			// vr_ag_removed_with++;
 			G->vr_ag_removed_with = G->vr_ag_removed_with + 1.0f;
 		}
 		// }
-		t = QBUILTINI(qb::find, t, fld::classname, QSTR(55110, "vr_fueltank_worn"));
+		t = QBUILTINI(qb::find, t, fld::classname, QSTR(55117, "vr_fueltank_worn"));
 	}
 	// if(e.vr_ag_poser && e.vr_ag_poser.owner == e)
 	t0 = E(e)->vr_ag_poser;
@@ -897,7 +897,7 @@ void VR_AG_RemoveWith (int e)
 		// remove(e.vr_ag_poser);
 		QBUILTIN(qb::remove, QF(E(e)->vr_ag_poser));
 		// e.vr_ag_poser = world;
-		QSETI(e, fld::vr_ag_poser, 688990, G->world);
+		QSETI(e, fld::vr_ag_poser, 689004, G->world);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -930,14 +930,14 @@ void VR_WP_Think ()
 	if (t0 && t1)
 	{
 		// VR_WP_Log("its wearer removed: the pack with it"); // (removed outright, not dying: never a pack left behind)
-		qc::VR_WP_Log(QSTR(72201, "its wearer removed: the pack with it"));
+		qc::VR_WP_Log(QSTR(72208, "its wearer removed: the pack with it"));
 		// remove(pk);
 		QBUILTIN(qb::remove, pk);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// pk.nextthink = time;
-	QSETF(pk, fld::nextthink, 689013, G->time);
+	QSETF(pk, fld::nextthink, 689027, G->time);
 	// if(pk.vr_wp_baked)
 	if (E(pk)->vr_wp_baked != 0.0f)
 	{
@@ -960,9 +960,9 @@ void VR_WP_Think ()
 				// ragdollbone(g, '1 0 0', QVR_WORNPACK);
 				QBUILTIN(qb::ragdollbone, g_, glm::vec3(1.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
 				// g.vr_wp_worn = 0;
-				QSETF(g_, fld::vr_wp_worn, 689037, 0.0f);
+				QSETF(g_, fld::vr_wp_worn, 689051, 0.0f);
 				// g.vr_wp_pack = world;
-				QSETI(g_, fld::vr_wp_pack, 689039, G->world);
+				QSETI(g_, fld::vr_wp_pack, 689053, G->world);
 			}
 			// remove(pk);
 			QBUILTIN(qb::remove, pk);
@@ -970,7 +970,7 @@ void VR_WP_Think ()
 			QCPP_LEAVE(); return;
 		}
 		// if(g.model == "" || g.MG_deferred)
-		if (QCPP_SEQ(E(g_)->model, QSTR(53418, "")) || E(g_)->MG_deferred)
+		if (QCPP_SEQ(E(g_)->model, QSTR(53425, "")) || E(g_)->MG_deferred)
 		{
 			// return;
 			QCPP_LEAVE(); return;
@@ -993,7 +993,7 @@ void VR_WP_Think ()
 	if (QCPP_ENOT(g_) || E(g_)->vr_wp_pack != pk)
 	{
 		// VR_WP_Rip(pk, "its wearer gone", pk.velocity); // (removed, faded)
-		qc::VR_WP_Rip(pk, QSTR(72202, "its wearer gone"), E(pk)->velocity);
+		qc::VR_WP_Rip(pk, QSTR(72209, "its wearer gone"), E(pk)->velocity);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1005,18 +1005,18 @@ void VR_WP_Think ()
 	}
 	// if(g.model == "" || g.MG_deferred)
 	t1 = E(g_)->MG_deferred;
-	if (QCPP_SEQ(E(g_)->model, QSTR(53418, "")) || t1)
+	if (QCPP_SEQ(E(g_)->model, QSTR(53425, "")) || t1)
 	{
 		// setmodel(pk, ""); // (unseen with it)
-		QBUILTIN(qb::setmodel, pk, QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, pk, QSTR(53425, ""));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// if(pk.model == "")
-	if (QCPP_SEQ(E(pk)->model, QSTR(53418, "")))
+	if (QCPP_SEQ(E(pk)->model, QSTR(53425, "")))
 	{
 		// setmodel(pk, "progs/backpack.mdl");
-		QBUILTIN(qb::setmodel, pk, QSTR(54026, "progs/backpack.mdl"));
+		QBUILTIN(qb::setmodel, pk, QSTR(54033, "progs/backpack.mdl"));
 	}
 	// float lodNear = cvar_hget(cvarh_vr_worn_backpack_lod_near);
 	lodNear = qbi::cvar_hget(G->cvarh_vr_worn_backpack_lod_near);
@@ -1059,7 +1059,7 @@ void VR_WP_Think ()
 		v1.x = t0;
 		v1.y = t1;
 		v1.z = 250.0f;
-		qc::VR_WP_Rip(pk, QSTR(57812, "gibbed"), v0 + v1);
+		qc::VR_WP_Rip(pk, QSTR(57819, "gibbed"), v0 + v1);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1086,7 +1086,7 @@ void VR_WP_Think ()
 float VR_WP_Ranged (float wid)
 {
 	QCPP_ENTERF(20507, 2);
-	float t1 = F(87627); // (read before written on a path: the VM's slot)
+	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float t0;
 	// return wid > 0 && VR_AG_Class(wid) != VR_AG_CLASS_FISTS && VR_AG_Class(wid) != VR_AG_CLASS_MELEE;
 	t0 = wid > 0.0f;
@@ -1171,31 +1171,31 @@ void VR_WP_Spawn (int e)
 		// entity zone = spawn();
 		zone = QBUILTINI(qb::spawn);
 		// zone.classname = "vr_wornpack";
-		QSETI(zone, fld::classname, 689219, QSTR(58765, "vr_wornpack"));
+		QSETI(zone, fld::classname, 689233, QSTR(58772, "vr_wornpack"));
 		// zone.netname = "backpack";
-		QSETI(zone, fld::netname, 689221, QSTR(60516, "backpack"));
+		QSETI(zone, fld::netname, 689235, QSTR(60523, "backpack"));
 		// zone.solid = SOLID_NOT;
-		QSETF(zone, fld::solid, 689223, 0.0f);
+		QSETF(zone, fld::solid, 689237, 0.0f);
 		// zone.movetype = MOVETYPE_NONE;
-		QSETF(zone, fld::movetype, 689225, 0.0f);
+		QSETF(zone, fld::movetype, 689239, 0.0f);
 		// zone.vr_wp_baked = 1;
-		QSETF(zone, fld::vr_wp_baked, 689227, 1.0f);
+		QSETF(zone, fld::vr_wp_baked, 689241, 1.0f);
 		// zone.vr_wp_wearer = e;
-		QSETI(zone, fld::vr_wp_wearer, 689229, e);
+		QSETI(zone, fld::vr_wp_wearer, 689243, e);
 		// zone.vr_wp_state = VR_WP_WORN;
-		QSETF(zone, fld::vr_wp_state, 689231, G->TRUE_);
+		QSETF(zone, fld::vr_wp_state, 689245, G->TRUE_);
 		// zone.think = VR_WP_Think;
-		QSETI(zone, fld::think, 689233, G->VR_WP_Think);
+		QSETI(zone, fld::think, 689247, G->VR_WP_Think);
 		// zone.nextthink = time;
-		QSETF(zone, fld::nextthink, 689235, G->time);
+		QSETF(zone, fld::nextthink, 689249, G->time);
 		// e.vr_wp_pack = zone;
-		QSETI(e, fld::vr_wp_pack, 689237, zone);
+		QSETI(e, fld::vr_wp_pack, 689251, zone);
 		// e.vr_wp_worn = 1; // (the engine's hold, lift and ragdoll box on its model's pack; not .vr_wp_had: its loot its own)
-		QSETF(e, fld::vr_wp_worn, 689239, 1.0f);
+		QSETF(e, fld::vr_wp_worn, 689253, 1.0f);
 		// setorigin(zone, e.origin);
 		QBUILTIN(qb::setorigin, zone, E(e)->origin);
 		// VR_WP_Log(sprintf("%s has a lift zone on its model's pack", e.classname));
-		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72203, "%s has a lift zone on its model's pack"), QF(E(e)->classname))));
+		qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72210, "%s has a lift zone on its model's pack"), QF(E(e)->classname))));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1212,43 +1212,43 @@ void VR_WP_Spawn (int e)
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/backpack.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54026, "progs/backpack.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(54033, "progs/backpack.mdl"));
 	// precache_sound(VR_WP_RIP_SOUND);
 	QBUILTIN(qb::precache_sound, G->VR_WP_RIP_SOUND_);
 	// entity pk = spawn();
 	pk = QBUILTINI(qb::spawn);
 	// pk.classname = "vr_wornpack";
-	QSETI(pk, fld::classname, 689267, QSTR(58765, "vr_wornpack"));
+	QSETI(pk, fld::classname, 689281, QSTR(58772, "vr_wornpack"));
 	// pk.netname = "backpack";
-	QSETI(pk, fld::netname, 689269, QSTR(60516, "backpack"));
+	QSETI(pk, fld::netname, 689283, QSTR(60523, "backpack"));
 	// setmodel(pk, "progs/backpack.mdl");
-	QBUILTIN(qb::setmodel, pk, QSTR(54026, "progs/backpack.mdl"));
+	QBUILTIN(qb::setmodel, pk, QSTR(54033, "progs/backpack.mdl"));
 	// pk.vr_ag_kind = e.vr_ag_kind;
-	QSETF(pk, fld::vr_ag_kind, 689275, E(e)->vr_ag_kind);
+	QSETF(pk, fld::vr_ag_kind, 689289, E(e)->vr_ag_kind);
 	// VR_WP_Size(pk);
 	qc::VR_WP_Size(pk);
 	// pk.solid = SOLID_NOT; // (no hand takes it from the living, no force grab finds it)
-	QSETF(pk, fld::solid, 689279, 0.0f);
+	QSETF(pk, fld::solid, 689293, 0.0f);
 	// pk.movetype = MOVETYPE_NONE;
-	QSETF(pk, fld::movetype, 689281, 0.0f);
+	QSETF(pk, fld::movetype, 689295, 0.0f);
 	// pk.vr_wp_wearer = e;
-	QSETI(pk, fld::vr_wp_wearer, 689283, e);
+	QSETI(pk, fld::vr_wp_wearer, 689297, e);
 	// pk.vr_wp_state = VR_WP_WORN;
-	QSETF(pk, fld::vr_wp_state, 689285, G->TRUE_);
+	QSETF(pk, fld::vr_wp_state, 689299, G->TRUE_);
 	// pk.think = VR_WP_Think;
-	QSETI(pk, fld::think, 689287, G->VR_WP_Think);
+	QSETI(pk, fld::think, 689301, G->VR_WP_Think);
 	// pk.nextthink = time;
-	QSETF(pk, fld::nextthink, 689289, G->time);
+	QSETF(pk, fld::nextthink, 689303, G->time);
 	// e.vr_wp_pack = pk;
-	QSETI(e, fld::vr_wp_pack, 689291, pk);
+	QSETI(e, fld::vr_wp_pack, 689305, pk);
 	// e.vr_wp_worn = 1;
-	QSETF(e, fld::vr_wp_worn, 689293, 1.0f);
+	QSETF(e, fld::vr_wp_worn, 689307, 1.0f);
 	// e.vr_wp_had = 1;
-	QSETF(e, fld::vr_wp_had, 689295, 1.0f);
+	QSETF(e, fld::vr_wp_had, 689309, 1.0f);
 	// setorigin(pk, e.origin);
 	QBUILTIN(qb::setorigin, pk, E(e)->origin);
 	// VR_WP_Log(sprintf("%s wears a pack", e.classname));
-	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72204, "%s wears a pack"), QF(E(e)->classname))));
+	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72211, "%s wears a pack"), QF(E(e)->classname))));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1257,7 +1257,7 @@ void VR_WP_Spawn (int e)
 void VR_WP_Refit (int e)
 {
 	QCPP_ENTERF(20511, 2);
-	int t1 = I(87627); // (read before written on a path: the VM's slot)
+	int t1 = I(87644); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(e.vr_wp_pack && !e.vr_wp_pack.vr_wp_baked && !VR_WP_CarriesRanged(e))
 	t0 = E(e)->vr_wp_pack;
@@ -1275,11 +1275,11 @@ void VR_WP_Refit (int e)
 		// remove(e.vr_wp_pack);
 		QBUILTIN(qb::remove, QF(E(e)->vr_wp_pack));
 		// e.vr_wp_pack = world;
-		QSETI(e, fld::vr_wp_pack, 689320, G->world);
+		QSETI(e, fld::vr_wp_pack, 689334, G->world);
 		// e.vr_wp_worn = 0;
-		QSETF(e, fld::vr_wp_worn, 689322, 0.0f);
+		QSETF(e, fld::vr_wp_worn, 689336, 0.0f);
 		// e.vr_wp_had = 0;
-		QSETF(e, fld::vr_wp_had, 689324, 0.0f);
+		QSETF(e, fld::vr_wp_had, 689338, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1294,8 +1294,8 @@ void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 {
 	QCPP_ENTERF(20512, 6);
 	float share, d, ternary, pool, torn, chance, t0, t1;
-	int pk, kind, ternary_77506;
-	glm::vec3 from, ternary_77497, dir, ternary_77503;
+	int pk, kind, ternary_77523;
+	glm::vec3 from, ternary_77514, dir, ternary_77520;
 	// entity pk = targ.vr_wp_pack;
 	pk = E(targ)->vr_wp_pack;
 	// vr_wp_hit_counted = 0;
@@ -1316,7 +1316,7 @@ void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 		QCPP_LEAVE(); return;
 	}
 	// if(inflictor.classname == "vr_adpoison" || inflictor.vr_adgun_poison > 0)
-	t0 = QCPP_SEQ(E(inflictor)->classname, QSTR(70628, "vr_adpoison"));
+	t0 = QCPP_SEQ(E(inflictor)->classname, QSTR(70635, "vr_adpoison"));
 	if (!QI(t0))
 	{
 		t1 = E(inflictor)->vr_adgun_poison > 0.0f;
@@ -1329,7 +1329,7 @@ void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 	// float share = 1;
 	share = 1.0f;
 	// string kind = "hit";
-	kind = QSTR(53764, "hit");
+	kind = QSTR(53771, "hit");
 	// float d = 0;
 	d = 0.0f;
 	// if(hit_kind == QVR_HITKIND_SPLASH)
@@ -1339,15 +1339,15 @@ void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_worn_backpack_pool_blast);
 		share = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
 		// kind = "blast";
-		kind = QSTR(63816, "blast");
+		kind = QSTR(63823, "blast");
 		// else if(inflictor.classname == "vr_burn" || inflictor.classname == "vr_adflame")
 	}
 	else
 	{
-		t0 = QCPP_SEQ(E(inflictor)->classname, QSTR(55227, "vr_burn"));
+		t0 = QCPP_SEQ(E(inflictor)->classname, QSTR(55234, "vr_burn"));
 		if (!QI(t0))
 		{
-			t1 = QCPP_SEQ(E(inflictor)->classname, QSTR(70647, "vr_adflame"));
+			t1 = QCPP_SEQ(E(inflictor)->classname, QSTR(70654, "vr_adflame"));
 		}
 		if (t0 || t1)
 		{
@@ -1355,7 +1355,7 @@ void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_worn_backpack_pool_fire);
 			share = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
 			// kind = "fire";
-			kind = QSTR(55231, "fire");
+			kind = QSTR(55238, "fire");
 			// else
 			// VR_HitReact_Where(targ, inflictor, attacker);
 		}
@@ -1400,11 +1400,11 @@ void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 	// vr_wp_hit_counted = take * share;
 	G->vr_wp_hit_counted = take * share;
 	// pk.vr_wp_dmg = pk.vr_wp_dmg + vr_wp_hit_counted;
-	QSETF(pk, fld::vr_wp_dmg, 689424, E(pk)->vr_wp_dmg + G->vr_wp_hit_counted);
+	QSETF(pk, fld::vr_wp_dmg, 689438, E(pk)->vr_wp_dmg + G->vr_wp_hit_counted);
 	// float pool = max(0, cvar_hget(cvarh_vr_worn_backpack_pool));
 	pool = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_worn_backpack_pool));
 	// pool));
-	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72205, "%s on its pack (%.1f units off): %.1f damage counted, %.1f o..."), kind, d, G->vr_wp_hit_counted, E(pk)->vr_wp_dmg, pool)));
+	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72212, "%s on its pack (%.1f units off): %.1f damage counted, %.1f o..."), kind, d, G->vr_wp_hit_counted, E(pk)->vr_wp_dmg, pool)));
 	// if((attacker.flags & FL_CLIENT) && targ.enemy == world && targ.health > 0 && (targ.th_run || VR_Stealth_AD(targ)))
 	t0 = (float)((int)E(attacker)->flags & (int)G->FL_CLIENT_);
 	t1 = t0 != 0.0f;
@@ -1444,7 +1444,7 @@ void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 	if (!QI(torn))
 	{
 		// if(kind == "hit")
-		if (QCPP_SEQ(kind, QSTR(53764, "hit")))
+		if (QCPP_SEQ(kind, QSTR(53771, "hit")))
 		{
 			// float chance = min(1, max(0, cvar_hget(cvarh_vr_worn_backpack_hit_roll)) * take / max(1, cvar_hget(cvarh_vr_worn_backpack_hit_ref)));
 			t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_worn_backpack_hit_roll)) * take;
@@ -1465,35 +1465,35 @@ void VR_WP_Hit (int targ, int inflictor, int attacker, float take)
 		QCPP_LEAVE(); return;
 	}
 	// vector from = kind == "hit" ? vr_hr_at : limbpiece(targ, 0, 22);
-	if (QCPP_SEQ(kind, QSTR(53764, "hit")))
+	if (QCPP_SEQ(kind, QSTR(53771, "hit")))
 	{
-		ternary_77497 = G->vr_hr_at;
+		ternary_77514 = G->vr_hr_at;
 	}
 	else
 	{
-		ternary_77497 = QBUILTINV(qb::limbpiece, targ, 0.0f, 22.0f);
+		ternary_77514 = QBUILTINV(qb::limbpiece, targ, 0.0f, 22.0f);
 	}
-	from = ternary_77497;
+	from = ternary_77514;
 	// vector dir = normalize(from - (inflictor.origin == from ? attacker.origin : inflictor.origin));
 	if (qveq(E(inflictor)->origin, from))
 	{
-		ternary_77503 = E(attacker)->origin;
+		ternary_77520 = E(attacker)->origin;
 	}
 	else
 	{
-		ternary_77503 = E(inflictor)->origin;
+		ternary_77520 = E(inflictor)->origin;
 	}
-	dir = qbi::normalize(from - ternary_77503);
+	dir = qbi::normalize(from - ternary_77520);
 	// VR_WP_Rip(pk, kind == "hit" ? "hit" : kind, targ.velocity + dir * 180 + '0 0 120');
-	if (QCPP_SEQ(kind, QSTR(53764, "hit")))
+	if (QCPP_SEQ(kind, QSTR(53771, "hit")))
 	{
-		ternary_77506 = QSTR(53764, "hit");
+		ternary_77523 = QSTR(53771, "hit");
 	}
 	else
 	{
-		ternary_77506 = kind;
+		ternary_77523 = kind;
 	}
-	qc::VR_WP_Rip(pk, ternary_77506, (E(targ)->velocity + (dir * 180.0f)) + glm::vec3(0.0f, 0.0f, 120.0f));
+	qc::VR_WP_Rip(pk, ternary_77523, (E(targ)->velocity + (dir * 180.0f)) + glm::vec3(0.0f, 0.0f, 120.0f));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1525,9 +1525,9 @@ void VR_WP_Impact (int m, glm::vec3, float xSpeed)
 		QCPP_LEAVE(); return;
 	}
 	// VR_WP_Log(sprintf("a landing at %.1f m/s", xSpeed));
-	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72206, "a landing at %.1f m/s"), xSpeed)));
+	qc::VR_WP_Log(QI(QBUILTINF(qb::sprintf, QSTR(72213, "a landing at %.1f m/s"), xSpeed)));
 	// VR_WP_Rip(pk, "landing", m.velocity * 0.5 + '0 0 160');
-	qc::VR_WP_Rip(pk, QSTR(72207, "landing"), (E(m)->velocity * 0.5f) + glm::vec3(0.0f, 0.0f, 160.0f));
+	qc::VR_WP_Rip(pk, QSTR(72214, "landing"), (E(m)->velocity * 0.5f) + glm::vec3(0.0f, 0.0f, 160.0f));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1536,10 +1536,10 @@ void VR_WP_Impact (int m, glm::vec3, float xSpeed)
 void VR_WP_Taken (int e)
 {
 	QCPP_ENTERF(20514, 3);
-	float t1 = F(87627); // (read before written on a path: the VM's slot)
+	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(e.classname != "vr_wornpack" || e.vr_wp_state == VR_WP_OFF)
-	t0 = QI(QCPP_SNE(E(e)->classname, QSTR(58765, "vr_wornpack")));
+	t0 = QI(QCPP_SNE(E(e)->classname, QSTR(58772, "vr_wornpack")));
 	if (!t0)
 	{
 		t1 = E(e)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -1550,17 +1550,17 @@ void VR_WP_Taken (int e)
 		QCPP_LEAVE(); return;
 	}
 	// VR_WP_Off(e, "taken");
-	qc::VR_WP_Off(e, QSTR(57358, "taken"));
+	qc::VR_WP_Off(e, QSTR(57365, "taken"));
 	// e.think = backpack_think;
-	QSETI(e, fld::think, 689573, G->backpack_think);
+	QSETI(e, fld::think, 689587, G->backpack_think);
 	// e.nextthink = time + 0.02;
-	QSETF(e, fld::nextthink, 689576, G->time + 0.0199999996f);
+	QSETF(e, fld::nextthink, 689590, G->time + 0.0199999996f);
 	// e.nextthink2 = time + 120;
-	QSETF(e, fld::nextthink2, 689579, G->time + 120.0f);
+	QSETF(e, fld::nextthink2, 689593, G->time + 120.0f);
 	// e.movetype = MOVETYPE_TOSS;
-	QSETF(e, fld::movetype, 689581, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(e, fld::movetype, 689595, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// e.vr_rigid = 1;
-	QSETF(e, fld::vr_rigid, 689583, 1.0f);
+	QSETF(e, fld::vr_rigid, 689597, 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }

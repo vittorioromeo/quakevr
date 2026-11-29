@@ -50,7 +50,7 @@ namespace qc
 // vr_ogre_friends_test.qc:30
 void ArrayGet_vr_ogft_ogre (float __indexg)
 {
-	QCPP_ENTERF(25119, 2);
+	QCPP_ENTERF(25124, 2);
 	// entity vr_ogft_ogre[3];
 	if (!(__indexg < 0.0f))
 	{
@@ -67,14 +67,14 @@ void ArrayGet_vr_ogft_ogre (float __indexg)
 			QCPP_RETURNG(g::vr_ogft_ogre + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::vr_ogft_ogre + 2); return;
 }
 
 // vr_ogre_friends_test.qc:31
 void ArrayGet_vr_ogft_friend (float __indexg)
 {
-	QCPP_ENTERF(25120, 2);
+	QCPP_ENTERF(25125, 2);
 	// entity vr_ogft_friend[3];
 	if (!(__indexg < 0.0f))
 	{
@@ -91,14 +91,14 @@ void ArrayGet_vr_ogft_friend (float __indexg)
 			QCPP_RETURNG(g::vr_ogft_friend + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::vr_ogft_friend + 2); return;
 }
 
 // vr_ogre_friends_test.qc:30
 void ArraySet_vr_ogft_ogre (float indexs___, int value___)
 {
-	QCPP_ENTERF(25121, 2);
+	QCPP_ENTERF(25126, 2);
 	// entity vr_ogft_ogre[3];
 	if (!(indexs___ < 0.0f))
 	{
@@ -121,14 +121,14 @@ void ArraySet_vr_ogft_ogre (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_ogre_friends_test.qc:31
 void ArraySet_vr_ogft_friend (float indexs___, int value___)
 {
-	QCPP_ENTERF(25122, 2);
+	QCPP_ENTERF(25127, 2);
 	// entity vr_ogft_friend[3];
 	if (!(indexs___ < 0.0f))
 	{
@@ -151,14 +151,14 @@ void ArraySet_vr_ogft_friend (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_ogre_friends_test.qc:34
 void ArraySet_vr_ogft_home (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(25123, 2);
+	QCPP_ENTERF(25128, 2);
 	// vector vr_ogft_home[3];      // where it began
 	if (!(indexs___ < 0.0f))
 	{
@@ -181,14 +181,14 @@ void ArraySet_vr_ogft_home (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_ogre_friends_test.qc:32
 void ArraySet_vr_ogft_winding (float indexs___, float value___)
 {
-	QCPP_ENTERF(25124, 2);
+	QCPP_ENTERF(25129, 2);
 	// float vr_ogft_winding[3];    // its wind-up under way
 	if (!(indexs___ < 0.0f))
 	{
@@ -211,14 +211,14 @@ void ArraySet_vr_ogft_winding (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_ogre_friends_test.qc:33
 void ArraySet_vr_ogft_cross (float indexs___, float value___)
 {
-	QCPP_ENTERF(25125, 2);
+	QCPP_ENTERF(25130, 2);
 	// float vr_ogft_cross[3];      // ... its friend walks in this time
 	if (!(indexs___ < 0.0f))
 	{
@@ -241,14 +241,14 @@ void ArraySet_vr_ogft_cross (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_ogre_friends_test.qc:32
 void ArrayGet_vr_ogft_winding (float __indexg)
 {
-	QCPP_ENTERF(25126, 2);
+	QCPP_ENTERF(25131, 2);
 	// float vr_ogft_winding[3];    // its wind-up under way
 	if (!(__indexg < 0.0f))
 	{
@@ -265,14 +265,14 @@ void ArrayGet_vr_ogft_winding (float __indexg)
 			QCPP_RETURNG(g::vr_ogft_winding + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::vr_ogft_winding + 2); return;
 }
 
 // vr_ogre_friends_test.qc:33
 void ArrayGet_vr_ogft_cross (float __indexg)
 {
-	QCPP_ENTERF(25127, 2);
+	QCPP_ENTERF(25132, 2);
 	// float vr_ogft_cross[3];      // ... its friend walks in this time
 	if (!(__indexg < 0.0f))
 	{
@@ -289,14 +289,14 @@ void ArrayGet_vr_ogft_cross (float __indexg)
 			QCPP_RETURNG(g::vr_ogft_cross + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::vr_ogft_cross + 2); return;
 }
 
 // vr_ogre_friends_test.qc:35
 void ArrayGet_vr_ogft_was (float __indexg)
 {
-	QCPP_ENTERF(25128, 2);
+	QCPP_ENTERF(25133, 2);
 	// vector vr_ogft_was[3];       // ... last frame
 	if (!(__indexg < 0.0f))
 	{
@@ -313,14 +313,14 @@ void ArrayGet_vr_ogft_was (float __indexg)
 			QCPP_RETURNG(g::vr_ogft_was + 6); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::vr_ogft_was + 6); return;
 }
 
 // vr_ogre_friends_test.qc:35
 void ArraySet_vr_ogft_was (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(25129, 2);
+	QCPP_ENTERF(25134, 2);
 	// vector vr_ogft_was[3];       // ... last frame
 	if (!(indexs___ < 0.0f))
 	{
@@ -343,14 +343,14 @@ void ArraySet_vr_ogft_was (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_ogre_friends_test.qc:34
 void ArrayGet_vr_ogft_home (float __indexg)
 {
-	QCPP_ENTERF(25130, 2);
+	QCPP_ENTERF(25135, 2);
 	// vector vr_ogft_home[3];      // where it began
 	if (!(__indexg < 0.0f))
 	{
@@ -367,7 +367,7 @@ void ArrayGet_vr_ogft_home (float __indexg)
 			QCPP_RETURNG(g::vr_ogft_home + 6); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::vr_ogft_home + 6); return;
 }
 
@@ -380,10 +380,10 @@ int VR_OGFT_KindName ()
 	// string() VR_OGFT_KindName = { return vr_ogft_kind ? "rocket ogre" : "ogre"; };
 	if (G->vr_ogft_kind != 0.0f)
 	{
-		ternary = QSTR(73696, "rocket ogre");
+		ternary = QSTR(73703, "rocket ogre");
 		return QRET(ternary);
 	}
-	ternary = QSTR(55667, "ogre");
+	ternary = QSTR(55674, "ogre");
 	return QRET(ternary);
 }
 
@@ -400,7 +400,7 @@ int VR_OGFT_Spawn (glm::vec3 at, float rocket)
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles_y = vectoyaw(vr_agt_player.origin - at);
 	QBUILTIN(qb::vectoyaw, E(G->vr_agt_player)->origin - at);
-	QSETF(G->self, fld::angles_y, 737224, F(OFS_RETURN));
+	QSETF(G->self, fld::angles_y, 737238, F(OFS_RETURN));
 	// if(rocket)
 	if (rocket != 0.0f)
 	{
@@ -426,7 +426,7 @@ void VR_OGFT_Remove ()
 {
 	QCPP_ENTERF(21187, 1);
 	float k, t0;
-	int t1 = I(87700); // (read before written on a path: the VM's slot)
+	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int e, n;
 	// for(k = 0; k < 3; k++)
 	k = 0.0f;
@@ -463,10 +463,10 @@ void VR_OGFT_Remove ()
 		// entity n = nextent(e);
 		n = QBUILTINI(qb::nextent, e);
 		// if(e.classname == "ogre_grenade" || e.classname == "ogre_missile")
-		t0 = QCPP_SEQ(E(e)->classname, QSTR(56872, "ogre_grenade"));
+		t0 = QCPP_SEQ(E(e)->classname, QSTR(56879, "ogre_grenade"));
 		if (!QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(62993, "ogre_missile")));
+			t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(63000, "ogre_missile")));
 		}
 		if (t0 || QF(t1))
 		{
@@ -488,16 +488,16 @@ void VR_OGFT_End ()
 	float t0;
 	int p;
 	// localcmd(sprintf("tune vr_ogre_friendly_care %g\n", vr_ogft_care));
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73701, "tune vr_ogre_friendly_care %g\n"), G->vr_ogft_care));
+	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73708, "tune vr_ogre_friendly_care %g\n"), G->vr_ogft_care));
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player;
 	// p.flags = p.flags - (p.flags & FL_GODMODE);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	QSETF(p, fld::flags, 737290, t0);
+	QSETF(p, fld::flags, 737304, t0);
 	// VR_Test_VerdictPart("test 204 over:");
-	qc::VR_Test_VerdictPart(QSTR(73702, "test 204 over:"));
+	qc::VR_Test_VerdictPart(QSTR(73709, "test 204 over:"));
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -506,14 +506,14 @@ void VR_OGFT_End ()
 void VR_OGFT_Frame ()
 {
 	QCPP_ENTERF(21189, 11);
-	float k, ternary, winding, ternary_77500, shots, held, share, ternary_77507, ternary_77508, t0;
-	int t3 = I(87701); // (read before written on a path: the VM's slot)
-	int p, f, og, was, ternary_77505, ternary_77506, t2;
+	float k, ternary, winding, ternary_77517, shots, held, share, ternary_77524, ternary_77525, t0;
+	int t3 = I(87718); // (read before written on a path: the VM's slot)
+	int p, f, og, was, ternary_77522, ternary_77523, t2;
 	glm::vec3 fw, side, o, b, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player;
 	// p.flags = p.flags | FL_GODMODE;
-	QSETF(p, fld::flags, 737301, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	QSETF(p, fld::flags, 737315, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if(vr_agt_step > 0 || vr_ogft_run > 0 || vr_ogft_kind > 0)
 	t0 = (G->vr_agt_step > 0.0f) || (G->vr_ogft_run > 0.0f);
 	if (t0 || (G->vr_ogft_kind > 0.0f))
@@ -521,7 +521,7 @@ void VR_OGFT_Frame ()
 		// setorigin(p, vr_ogft_at);
 		QBUILTIN(qb::setorigin, p, G->vr_ogft_at);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 737312, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(p, fld::velocity, 737326, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
@@ -544,7 +544,7 @@ void VR_OGFT_Frame ()
 		if (t0 && QF(t2))
 		{
 			// VR_AGT_Print("ogre friends: rocket ogre: SKIP (no Dawn of the Machine data)");
-			qc::VR_AGT_Print(QSTR(73703, "ogre friends: rocket ogre: SKIP (no Dawn of the Machine data..."));
+			qc::VR_AGT_Print(QSTR(73710, "ogre friends: rocket ogre: SKIP (no Dawn of the Machine data..."));
 			// VR_OGFT_End();
 			qc::VR_OGFT_End();
 			// return;
@@ -559,7 +559,7 @@ void VR_OGFT_Frame ()
 		{
 			ternary = 1.0f;
 		}
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73701, "tune vr_ogre_friendly_care %g\n"), ternary));
+		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73708, "tune vr_ogre_friendly_care %g\n"), ternary));
 		// makevectors('0 1 0' * p.angles_y);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// vector fw = v_forward;
@@ -606,12 +606,12 @@ void VR_OGFT_Frame ()
 		// entity f = vr_ogft_friend[k];
 		f = (qc::ArrayGet_vr_ogft_friend(k), I(OFS_RETURN));
 		// f.nextthink = time + 0.5;
-		t2 = QCPP_ADDRESS(f, fld::nextthink, 737396);
+		t2 = QCPP_ADDRESS(f, fld::nextthink, 737410);
 		QCPP_STOREP(t2, QI(G->time + 0.5f));
 		// f.enemy = world;
-		QSETI(f, fld::enemy, 737398, G->world);
+		QSETI(f, fld::enemy, 737412, G->world);
 		// f.velocity = '0 0 0';
-		QSETV3(f, fld::velocity, 737400, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(f, fld::velocity, 737414, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(vr_agt_step == 2 && f.health < 1000)
 		t0 = G->vr_agt_step == 2.0f;
 		if (QI(t0))
@@ -627,19 +627,19 @@ void VR_OGFT_Frame ()
 			G->vr_ogft_dmg = (G->vr_ogft_dmg + 1000.0f) - QF(t2);
 		}
 		// f.health = 1000;
-		QSETF(f, fld::health, 737412, 1000.0f);
+		QSETF(f, fld::health, 737426, 1000.0f);
 		// entity og = vr_ogft_ogre[k];
 		og = (qc::ArrayGet_vr_ogft_ogre(k), I(OFS_RETURN));
 		// if(vr_agt_step == 2)
 		if (G->vr_agt_step == 2.0f)
 		{
 			// og.enemy = p;
-			QSETI(og, fld::enemy, 737419, p);
+			QSETI(og, fld::enemy, 737433, p);
 			// og.oldenemy = world;
-			QSETI(og, fld::oldenemy, 737421, G->world);
+			QSETI(og, fld::oldenemy, 737435, G->world);
 			// og.health = max(og.health, 200);
 			F(OFS_RETURN) = qbi::max_(E(og)->health, 200.0f);
-			QSETF(og, fld::health, 737426, F(OFS_RETURN));
+			QSETF(og, fld::health, 737440, F(OFS_RETURN));
 		}
 		// float winding = ((vr_agt_step == 2) && ((og.think == ogre_nail2) || (og.think == ogre_nail3) || (og.think == ogre_nail4) ||
 		t0 = G->vr_agt_step == 2.0f;
@@ -727,13 +727,13 @@ void VR_OGFT_Frame ()
 		}
 		if (winding && F(OFS_RETURN))
 		{
-			ternary_77500 = 110.0f;
+			ternary_77517 = 110.0f;
 		}
 		else
 		{
-			ternary_77500 = -200.0f;
+			ternary_77517 = -200.0f;
 		}
-		QBUILTIN(qb::setorigin, f, v0 + (b * ternary_77500));
+		QBUILTIN(qb::setorigin, f, v0 + (b * ternary_77517));
 		// }
 		k = k + 1.0f;
 	}
@@ -757,7 +757,7 @@ void VR_OGFT_Frame ()
 			// self = vr_ogft_ogre[k];
 			G->self = (qc::ArrayGet_vr_ogft_ogre(k), I(OFS_RETURN));
 			// self.enemy = p;
-			QSETI(G->self, fld::enemy, 737539, p);
+			QSETI(G->self, fld::enemy, 737553, p);
 			// FoundTarget();
 			qc::FoundTarget();
 			// self = was;
@@ -796,24 +796,24 @@ void VR_OGFT_Frame ()
 	t2 = QI(F(OFS_RETURN));
 	if (G->vr_ogft_run == 0.0f)
 	{
-		ternary_77505 = QSTR(73713, "careless");
+		ternary_77522 = QSTR(73720, "careless");
 	}
 	else
 	{
 		if (G->vr_ogft_run == 1.0f)
 		{
-			ternary_77506 = QSTR(73714, "careful");
+			ternary_77523 = QSTR(73721, "careful");
 		}
 		else
 		{
-			ternary_77506 = QSTR(73715, "always in the way");
+			ternary_77523 = QSTR(73722, "always in the way");
 		}
-		ternary_77505 = ternary_77506;
+		ternary_77522 = ternary_77523;
 	}
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73712, "ogre friends %s %s: %g friendly hits (%g damage; %.2f per th..."), t2, ternary_77505, G->vr_ogft_hits, G->vr_ogft_dmg, share, G->vr_ogft_crossed)));
+	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73719, "ogre friends %s %s: %g friendly hits (%g damage; %.2f per th..."), t2, ternary_77522, G->vr_ogft_hits, G->vr_ogft_dmg, share, G->vr_ogft_crossed)));
 	// VR_AGT_Print(sprintf("ogre friends %s: %g shots (%.1f a minute an ogre), %g held", VR_OGFT_KindName(), shots, shots * 60 / (VR_OGFT_TIME * 3), held));
 	I(OFS_RETURN) = qc::VR_OGFT_KindName();
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73716, "ogre friends %s: %g shots (%.1f a minute an ogre), %g held"), F(OFS_RETURN), shots, (shots * 60.0f) / 90.0f, held)));
+	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73723, "ogre friends %s: %g shots (%.1f a minute an ogre), %g held"), F(OFS_RETURN), shots, (shots * 60.0f) / 90.0f, held)));
 	// if(vr_ogft_run == 0)
 	if (G->vr_ogft_run == 0.0f)
 	{
@@ -825,7 +825,7 @@ void VR_OGFT_Frame ()
 		G->vr_ogft_careless_shots = shots;
 		// VR_AGT_Check(sprintf("ogre friends %s careless: its shots go into them (%g hits, %g held)", VR_OGFT_KindName(), vr_ogft_hits, held),
 		I(OFS_RETURN) = qc::VR_OGFT_KindName();
-		QBUILTIN(qb::sprintf, QSTR(73717, "ogre friends %s careless: its shots go into them (%g hits, %..."), F(OFS_RETURN), G->vr_ogft_hits, held);
+		QBUILTIN(qb::sprintf, QSTR(73724, "ogre friends %s careless: its shots go into them (%g hits, %..."), F(OFS_RETURN), G->vr_ogft_hits, held);
 		// vr_ogft_hits > 0 && held == 0);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((G->vr_ogft_hits > 0.0f) && (held == 0.0f)));
 		// else if(vr_ogft_run == 1)
@@ -835,7 +835,7 @@ void VR_OGFT_Frame ()
 		// VR_AGT_Check(sprintf("ogre friends %s careful: %g hits against %g, %g shots + %g held against %g shots, strafed %.0f units", VR_OGFT_KindName(),
 		I(OFS_RETURN) = qc::VR_OGFT_KindName();
 		// vr_ogft_hits, vr_ogft_careless_hits, shots, held, vr_ogft_careless_shots, vr_ogft_slid),
-		QBUILTIN(qb::sprintf, QSTR(73718, "ogre friends %s careful: %g hits against %g, %g shots + %g h..."), F(OFS_RETURN), G->vr_ogft_hits, G->vr_ogft_careless_hits, shots, held, G->vr_ogft_careless_shots, G->vr_ogft_slid);
+		QBUILTIN(qb::sprintf, QSTR(73725, "ogre friends %s careful: %g hits against %g, %g shots + %g h..."), F(OFS_RETURN), G->vr_ogft_hits, G->vr_ogft_careless_hits, shots, held, G->vr_ogft_careless_shots, G->vr_ogft_slid);
 		// share * 2 <= vr_ogft_careless_share && shots >= vr_ogft_careless_shots * VR_OGFT_RATE &&
 		t0 = (share * 2.0f) <= G->vr_ogft_careless_share;
 		t2 = QI(F(OFS_RETURN));
@@ -849,22 +849,22 @@ void VR_OGFT_Frame ()
 			// shots / (vr_ogft_kind ? 2 : 1) + held >= (vr_ogft_careless_shots / (vr_ogft_kind ? 2 : 1)) * VR_OGFT_TRIES && held > 0 && vr_ogft_slid > 0);
 			if (G->vr_ogft_kind != 0.0f)
 			{
-				ternary_77507 = 2.0f;
+				ternary_77524 = 2.0f;
 			}
 			else
 			{
-				ternary_77507 = 1.0f;
+				ternary_77524 = 1.0f;
 			}
-			t3 = QI((shots / ternary_77507) + held);
+			t3 = QI((shots / ternary_77524) + held);
 			if (G->vr_ogft_kind != 0.0f)
 			{
-				ternary_77508 = 2.0f;
+				ternary_77525 = 2.0f;
 			}
 			else
 			{
-				ternary_77508 = 1.0f;
+				ternary_77525 = 1.0f;
 			}
-			t3 = QI(QF(t3) >= ((G->vr_ogft_careless_shots / ternary_77508) * G->VR_SLAP_RADIAL_));
+			t3 = QI(QF(t3) >= ((G->vr_ogft_careless_shots / ternary_77525) * G->VR_SLAP_RADIAL_));
 		}
 		t0 = t0 && QF(t3);
 		t0 = t0 && (held > 0.0f);
@@ -876,7 +876,7 @@ void VR_OGFT_Frame ()
 	{
 		I(OFS_RETURN) = qc::VR_OGFT_KindName();
 		// shots, vr_ogft_careless_shots, held), shots >= 3 && held > 0);
-		QBUILTIN(qb::sprintf, QSTR(73719, "ogre friends %s always in the way: still fires (%g shots aga..."), F(OFS_RETURN), shots, G->vr_ogft_careless_shots, held);
+		QBUILTIN(qb::sprintf, QSTR(73726, "ogre friends %s always in the way: still fires (%g shots aga..."), F(OFS_RETURN), shots, G->vr_ogft_careless_shots, held);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((shots >= 3.0f) && (held > 0.0f)));
 		// VR_OGFT_Remove();
 	}

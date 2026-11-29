@@ -53,9 +53,9 @@ void MG_MonsterBeginWalking ()
 		QCPP_LEAVE(); return;
 	}
 	// self.use = monster_use;
-	QSETI(G->self, fld::use, 147593, G->monster_use);
+	QSETI(G->self, fld::use, 147602, G->monster_use);
 	// self.pausetime = 0;
-	QSETF(G->self, fld::pausetime, 147595, 0.0f);
+	QSETF(G->self, fld::pausetime, 147604, 0.0f);
 	// self.th_walk();
 	QCALLD(E(G->self)->th_walk);
 	// };
@@ -79,11 +79,11 @@ float MG_MonsterStartPaused ()
 		return QRET(0.0f);
 	}
 	// self.pausetime = 99999999;
-	QSETF(G->self, fld::pausetime, 147609, 100000000.0f);
+	QSETF(G->self, fld::pausetime, 147618, 100000000.0f);
 	// self.th_stand();
 	QCALLD(E(G->self)->th_stand);
 	// self.use = MG_MonsterBeginWalking;
-	QSETI(G->self, fld::use, 147613, G->MG_MonsterBeginWalking);
+	QSETI(G->self, fld::use, 147622, G->MG_MonsterBeginWalking);
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -133,19 +133,19 @@ void MG_MonsterActivate ()
 		QCPP_LEAVE(); return;
 	}
 	// self.MG_deferred = FALSE;
-	QSETF(G->self, fld::MG_deferred, 147638, 0.0f);
+	QSETF(G->self, fld::MG_deferred, 147647, 0.0f);
 	// self.solid = self.MG_monster_solid;
-	QSETF(G->self, fld::solid, 147641, E(G->self)->MG_monster_solid);
+	QSETF(G->self, fld::solid, 147650, E(G->self)->MG_monster_solid);
 	// self.movetype = self.MG_monster_move;
-	QSETF(G->self, fld::movetype, 147644, E(G->self)->MG_monster_move);
+	QSETF(G->self, fld::movetype, 147653, E(G->self)->MG_monster_move);
 	// setmodel(self, self.MG_monster_model);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->MG_monster_model));
 	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->MG_monster_mins, E(G->self)->MG_monster_maxs);
 	// self.flags = self.flags | FL_MONSTER;
-	QSETF(G->self, fld::flags, 147655, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
+	QSETF(G->self, fld::flags, 147664, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
 	// self.MG_monster_activator = activator;
-	QSETI(G->self, fld::MG_monster_activator, 147657, G->activator);
+	QSETI(G->self, fld::MG_monster_activator, 147666, G->activator);
 	// spawn_tdeath(self.origin, self);
 	qc::spawn_tdeath(E(G->self)->origin, G->self);
 	// if(self.spawnflags & 16) spawn_tfog(self.origin);
@@ -154,9 +154,9 @@ void MG_MonsterActivate ()
 		qc::spawn_tfog(E(G->self)->origin);
 	}
 	// self.think = MG_MonsterRunStart;
-	QSETI(G->self, fld::think, 147668, G->MG_MonsterRunStart);
+	QSETI(G->self, fld::think, 147677, G->MG_MonsterRunStart);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 147671, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 147680, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -178,36 +178,36 @@ float MG_MonsterPrepare (int start)
 		return QRET(0.0f);
 	}
 	// self.MG_monster_start = start;
-	QSETI(G->self, fld::MG_monster_start, 147687, start);
+	QSETI(G->self, fld::MG_monster_start, 147696, start);
 	// self.MG_monster_model = self.model;
-	QSETI(G->self, fld::MG_monster_model, 147690, E(G->self)->model);
+	QSETI(G->self, fld::MG_monster_model, 147699, E(G->self)->model);
 	// self.MG_monster_mins = self.mins;
-	QSETV3(G->self, fld::MG_monster_mins, 147693, E(G->self)->mins);
+	QSETV3(G->self, fld::MG_monster_mins, 147702, E(G->self)->mins);
 	// self.MG_monster_maxs = self.maxs;
-	QSETV3(G->self, fld::MG_monster_maxs, 147696, E(G->self)->maxs);
+	QSETV3(G->self, fld::MG_monster_maxs, 147705, E(G->self)->maxs);
 	// self.MG_monster_solid = self.solid;
-	QSETF(G->self, fld::MG_monster_solid, 147699, E(G->self)->solid);
+	QSETF(G->self, fld::MG_monster_solid, 147708, E(G->self)->solid);
 	// self.MG_monster_move = self.movetype;
-	QSETF(G->self, fld::MG_monster_move, 147702, E(G->self)->movetype);
+	QSETF(G->self, fld::MG_monster_move, 147711, E(G->self)->movetype);
 	// self.MG_deferred = TRUE;
-	QSETF(G->self, fld::MG_deferred, 147704, G->TRUE_);
+	QSETF(G->self, fld::MG_deferred, 147713, G->TRUE_);
 	// self.use = MG_MonsterActivate;
-	QSETI(G->self, fld::use, 147706, G->MG_MonsterActivate);
+	QSETI(G->self, fld::use, 147715, G->MG_MonsterActivate);
 	// self.nextthink = 0;
-	QSETF(G->self, fld::nextthink, 147708, 0.0f);
+	QSETF(G->self, fld::nextthink, 147717, 0.0f);
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 147710, G->SUB_Null);
+	QSETI(G->self, fld::think, 147719, G->SUB_Null);
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 147712, 0.0f);
+	QSETF(G->self, fld::takedamage, 147721, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 147714, 0.0f);
+	QSETF(G->self, fld::solid, 147723, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 147716, 0.0f);
+	QSETF(G->self, fld::movetype, 147725, 0.0f);
 	// self.flags = self.flags - (self.flags & FL_MONSTER); // Official FL_FUTUREMONSTER collides with VR FL_SPECIFICDAMAGE; MG_deferred owns it.
 	t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_MONSTER_);
-	QSETF(G->self, fld::flags, 147722, t0);
+	QSETF(G->self, fld::flags, 147731, t0);
 	// setmodel(self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -253,7 +253,7 @@ void MG_MonsterKillDeferred (int m, int)
 		QCPP_LEAVE(); return;
 	}
 	// m.MG_deferred = FALSE;
-	QSETF(m, fld::MG_deferred, 147753, 0.0f);
+	QSETF(m, fld::MG_deferred, 147762, 0.0f);
 	// killed_monsters++;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);
@@ -271,7 +271,7 @@ void MG_CoopActivate ()
 	float ternary;
 	int s;
 	// entity s = find(world, classname, "info_player_coop");
-	s = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55335, "info_player_coop"));
+	s = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55342, "info_player_coop"));
 	// while(s) { s.state = s.targetname == self.target ? 73 : 0; s = find(s, classname, "info_player_coop"); }
 	for (;;)
 	{
@@ -285,8 +285,8 @@ void MG_CoopActivate ()
 		{
 			ternary = 0.0f;
 		}
-		QSETF(s, fld::state, 147775, ternary);
-		s = QBUILTINI(qb::find, s, fld::classname, QSTR(55335, "info_player_coop"));
+		QSETF(s, fld::state, 147784, ternary);
+		s = QBUILTINI(qb::find, s, fld::classname, QSTR(55342, "info_player_coop"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -313,7 +313,7 @@ void trigger_activate_coop_spawns ()
 		QCPP_LEAVE(); return;
 	}
 	// self.use = MG_CoopActivate;
-	QSETI(G->self, fld::use, 147792, G->MG_CoopActivate);
+	QSETI(G->self, fld::use, 147801, G->MG_CoopActivate);
 	// };
 	QCPP_LEAVE(); return;
 }

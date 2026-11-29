@@ -83,8 +83,8 @@ float MG3_NightmarePainRest (int e)
 {
 	QCPP_ENTERF(9079, 3);
 	float t0;
-	int t1 = I(86370); // (read before written on a path: the VM's slot)
-	int t2 = I(86371); // (read before written on a path: the VM's slot)
+	int t1 = I(86387); // (read before written on a path: the VM's slot)
+	int t2 = I(86388); // (read before written on a path: the VM's slot)
 	// if(e.mg3_chthon) return FALSE; // (Dawn of the Machine's Chthon, in any campaign: his fits are his phases)
 	if (E(e)->mg3_chthon != 0.0f)
 	{
@@ -94,10 +94,10 @@ float MG3_NightmarePainRest (int e)
 	t0 = !qc::MG3_Campaign();
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(e)->classname, QSTR(53628, "monster_zombie")));
+		t1 = QI(QCPP_SNE(E(e)->classname, QSTR(53635, "monster_zombie")));
 		if (t1)
 		{
-			t2 = QI(QCPP_SNE(E(e)->classname, QSTR(53510, "monster_boss")));
+			t2 = QI(QCPP_SNE(E(e)->classname, QSTR(53517, "monster_boss")));
 		}
 		t1 = QI(QF(t1) && QF(t2));
 	}
@@ -127,7 +127,7 @@ float MG3_ShamblerCasts ()
 		cap = cap - 1.0f;
 	}
 	// self.count = self.count + 1;
-	QSETF(G->self, fld::count, 408480, E(G->self)->count + 1.0f);
+	QSETF(G->self, fld::count, 408489, E(G->self)->count + 1.0f);
 	// return self.count > cap;
 	return QRET(E(G->self)->count > cap);
 }
@@ -163,7 +163,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 	// entity nearest = world;
 	nearest = G->world;
 	// entity cur = find(world, classname, "shal_missile");
-	cur = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62021, "shal_missile"));
+	cur = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62028, "shal_missile"));
 	// while(cur)
 	for (;;)
 	{
@@ -182,7 +182,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 			}
 			// cur = find(cur, classname, "shal_missile");
 		}
-		cur = QBUILTINI(qb::find, cur, fld::classname, QSTR(62021, "shal_missile"));
+		cur = QBUILTINI(qb::find, cur, fld::classname, QSTR(62028, "shal_missile"));
 	}
 	// }
 	// dist = dist / maxd;
@@ -198,9 +198,9 @@ float MG3_ShalSteer (glm::vec3 dir)
 		dir = v0 + v1;
 	}
 	// self.velocity = dir * speed;
-	QSETV3(G->self, fld::velocity, 408536, dir * speed);
+	QSETV3(G->self, fld::velocity, 408545, dir * speed);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 408539, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 408548, G->time + 0.100000001f);
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -287,38 +287,38 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	}
 	vec = qbi::normalize(vec + (G->v_right * ternary));
 	// self.mg3_altside = 1 - self.mg3_altside;
-	QSETF(G->self, fld::mg3_altside, 408613, 1.0f - E(G->self)->mg3_altside);
+	QSETF(G->self, fld::mg3_altside, 408622, 1.0f - E(G->self)->mg3_altside);
 	// entity m = spawn();
 	m = QBUILTINI(qb::spawn);
 	// m.owner = self;
-	QSETI(m, fld::owner, 408617, G->self);
+	QSETI(m, fld::owner, 408626, G->self);
 	// VR_AI_Tag(m);
 	qc::VR_AI_Tag(m);
 	// m.classname = "laser";
-	QSETI(m, fld::classname, 408621, QSTR(55213, "laser"));
+	QSETI(m, fld::classname, 408630, QSTR(55220, "laser"));
 	// m.movetype = MOVETYPE_FLY;
-	QSETF(m, fld::movetype, 408623, G->AID_LAVA_NAILS_);
+	QSETF(m, fld::movetype, 408632, G->AID_LAVA_NAILS_);
 	// VR_Proj_Mark(m); // (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
 	qc::VR_Proj_Mark(m);
 	// m.solid = SOLID_BBOX;
-	QSETF(m, fld::solid, 408627, G->VR_ATT_DAGGER_);
+	QSETF(m, fld::solid, 408636, G->VR_ATT_DAGGER_);
 	// setmodel(m, "progs/laser.mdl");
-	QBUILTIN(qb::setmodel, m, QSTR(55580, "progs/laser.mdl"));
+	QBUILTIN(qb::setmodel, m, QSTR(55587, "progs/laser.mdl"));
 	// setsize(m, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(m, org);
 	QBUILTIN(qb::setorigin, m, org);
 	// m.velocity = vec * 600;
-	QSETV3(m, fld::velocity, 408640, vec * 600.0f);
+	QSETV3(m, fld::velocity, 408649, vec * 600.0f);
 	// m.angles = vectoangles(m.velocity);
 	QBUILTIN(qb::vectoangles, E(m)->velocity);
-	QSETV3(m, fld::angles, 408644, QV(OFS_RETURN));
+	QSETV3(m, fld::angles, 408653, QV(OFS_RETURN));
 	// m.nextthink = time + 5;
-	QSETF(m, fld::nextthink, 408647, G->time + 5.0f);
+	QSETF(m, fld::nextthink, 408656, G->time + 5.0f);
 	// m.think = SUB_Remove;
-	QSETI(m, fld::think, 408649, G->SUB_Remove);
+	QSETI(m, fld::think, 408658, G->SUB_Remove);
 	// m.touch = MG3_LaserAltTouch;
-	QSETI(m, fld::touch, 408651, G->MG3_LaserAltTouch);
+	QSETI(m, fld::touch, 408660, G->MG3_LaserAltTouch);
 	// mg3_bn_extra = mg3_bn_extra + 1;
 	G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
 	// };
@@ -391,20 +391,20 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		t0 = 5.0f * t;
 		t1 = qbi::random() * 50.0f;
 		v0 = vec2 * (600.0f - (t0 + t1));
-		QSETV3(m, fld::velocity, 408704, v0);
+		QSETV3(m, fld::velocity, 408713, v0);
 		// m.owner = self.owner;
-		QSETI(m, fld::owner, 408707, E(G->self)->owner);
+		QSETI(m, fld::owner, 408716, E(G->self)->owner);
 		// m.classname = "wizspike";
-		QSETI(m, fld::classname, 408709, QSTR(55216, "wizspike"));
+		QSETI(m, fld::classname, 408718, QSTR(55223, "wizspike"));
 		// setmodel(m, fileexists("owned/mg3/progs/w_spike2.mdl") ? "owned/mg3/progs/w_spike2.mdl" : "progs/w_spike.mdl");
-		t0 = QBUILTINF(qb::fileexists, QSTR(63123, "owned/mg3/progs/w_spike2.mdl")) != 0.0f;
+		t0 = QBUILTINF(qb::fileexists, QSTR(63130, "owned/mg3/progs/w_spike2.mdl")) != 0.0f;
 		if (QI(t0))
 		{
-			ternary = QSTR(63123, "owned/mg3/progs/w_spike2.mdl");
+			ternary = QSTR(63130, "owned/mg3/progs/w_spike2.mdl");
 		}
 		else
 		{
-			ternary = QSTR(53524, "progs/w_spike.mdl");
+			ternary = QSTR(53531, "progs/w_spike.mdl");
 		}
 		QBUILTIN(qb::setmodel, m, ternary);
 		// setsize(m, VEC_ORIGIN, VEC_ORIGIN);
@@ -428,12 +428,12 @@ void MG3_WizardPrecache ()
 	t0 = qc::MG3_Campaign();
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, QSTR(63123, "owned/mg3/progs/w_spike2.mdl"));
+		QBUILTIN(qb::fileexists, QSTR(63130, "owned/mg3/progs/w_spike2.mdl"));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// precache_model("owned/mg3/progs/w_spike2.mdl");
-		QBUILTIN(qb::precache_model, QSTR(63123, "owned/mg3/progs/w_spike2.mdl"));
+		QBUILTIN(qb::precache_model, QSTR(63130, "owned/mg3/progs/w_spike2.mdl"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -444,7 +444,7 @@ void MG3_OgreBurstThink ()
 {
 	QCPP_ENTERF(9087, 4);
 	float t0;
-	int t1 = I(86370); // (read before written on a path: the VM's slot)
+	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int ogre, oldself;
 	// entity ogre = self.owner;
 	ogre = E(G->self)->owner;
@@ -471,10 +471,10 @@ void MG3_OgreBurstThink ()
 	// self = ogre;
 	G->self = ogre;
 	// self.mg3_burst = self.mg3_burst - 1;
-	t1 = QCPP_ADDRESS(G->self, fld::mg3_burst, 408759);
+	t1 = QCPP_ADDRESS(G->self, fld::mg3_burst, 408768);
 	QCPP_STOREP(t1, QI(E(G->self)->mg3_burst - 1.0f));
 	// self.mg3_bursting = TRUE;
-	QSETF(G->self, fld::mg3_bursting, 408761, G->TRUE_);
+	QSETF(G->self, fld::mg3_bursting, 408770, G->TRUE_);
 	// if(cvar_hget(cvarh_vr_ogre_friendly_care) <= 0 || !VR_Ogre_FriendInWay()) // (a friend come in the way: this one not thrown)
 	t0 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_care) <= 0.0f;
 	if (!QI(t0))
@@ -487,13 +487,13 @@ void MG3_OgreBurstThink ()
 		qc::OgreFireGrenade();
 	}
 	// self.mg3_bursting = FALSE;
-	QSETF(G->self, fld::mg3_bursting, 408772, 0.0f);
+	QSETF(G->self, fld::mg3_bursting, 408781, 0.0f);
 	// self = oldself;
 	G->self = oldself;
 	// mg3_bn_extra = mg3_bn_extra + 1;
 	G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
 	// self.nextthink = time + 0.3;
-	QSETF(G->self, fld::nextthink, 408777, G->time + 0.300000012f);
+	QSETF(G->self, fld::nextthink, 408786, G->time + 0.300000012f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -514,17 +514,17 @@ void MG3_OgreBurst ()
 		QCPP_LEAVE(); return;
 	}
 	// self.mg3_burst = 2;
-	QSETF(G->self, fld::mg3_burst, 408792, 2.0f);
+	QSETF(G->self, fld::mg3_burst, 408801, 2.0f);
 	// entity h = spawn();
 	h = QBUILTINI(qb::spawn);
 	// h.owner = self;
-	QSETI(h, fld::owner, 408796, G->self);
+	QSETI(h, fld::owner, 408805, G->self);
 	// h.classname = "ogre_burst";
-	QSETI(h, fld::classname, 408798, QSTR(63124, "ogre_burst"));
+	QSETI(h, fld::classname, 408807, QSTR(63131, "ogre_burst"));
 	// h.think = MG3_OgreBurstThink;
-	QSETI(h, fld::think, 408800, G->MG3_OgreBurstThink);
+	QSETI(h, fld::think, 408809, G->MG3_OgreBurstThink);
 	// h.nextthink = time + 0.3;
-	QSETF(h, fld::nextthink, 408803, G->time + 0.300000012f);
+	QSETF(h, fld::nextthink, 408812, G->time + 0.300000012f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -533,7 +533,7 @@ void MG3_OgreBurst ()
 glm::vec3 MG3_OgreBurstVelocity (glm::vec3 vel)
 {
 	QCPP_ENTERF(9089, 2);
-	float t3 = F(86370); // (read before written on a path: the VM's slot)
+	float t3 = F(86387); // (read before written on a path: the VM's slot)
 	float zBoost, t0;
 	glm::vec3 at, flat;
 	// if(!self.mg3_bursting)

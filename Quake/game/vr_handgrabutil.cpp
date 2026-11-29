@@ -71,22 +71,22 @@ float VR_HandGrabUtil_Impl_GetLastReleaseTime (int xEntPlayer, float xHand)
 void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 {
 	QCPP_ENTERF(554, 15);
-	float t16 = F(77501); // (read before written on a path: the VM's slot)
-	int ternary, ternary_77484, t8, t9, t14, t15;
+	float t16 = F(77518); // (read before written on a path: the VM's slot)
+	int ternary, ternary_77501, t8, t9, t14, t15;
 	// VRGetOffHandGrabbingBit(xEntPlayer),
 	// VRGetOffHandPrevGrabbingBit(xEntPlayer),
 	// &xEntPlayer.offhand_lastgrabtime,
-	t8 = QCPP_ADDRESS(xEntPlayer, fld::offhand_lastgrabtime, 85471);
+	t8 = QCPP_ADDRESS(xEntPlayer, fld::offhand_lastgrabtime, 85480);
 	// &xEntPlayer.offhand_lastreleasetime
-	t9 = QCPP_ADDRESS(xEntPlayer, fld::offhand_lastreleasetime, 85472);
+	t9 = QCPP_ADDRESS(xEntPlayer, fld::offhand_lastreleasetime, 85481);
 	// );
 	qc::VR_HandGrabUtil_Impl_UpdateStateForHand(float(!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_))), float(!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))), t8, t9);
 	// VRGetMainHandGrabbingBit(xEntPlayer),
 	// VRGetMainHandPrevGrabbingBit(xEntPlayer),
 	// &xEntPlayer.mainhand_lastgrabtime,
-	t14 = QCPP_ADDRESS(xEntPlayer, fld::mainhand_lastgrabtime, 85486);
+	t14 = QCPP_ADDRESS(xEntPlayer, fld::mainhand_lastgrabtime, 85495);
 	// &xEntPlayer.mainhand_lastreleasetime
-	t15 = QCPP_ADDRESS(xEntPlayer, fld::mainhand_lastreleasetime, 85487);
+	t15 = QCPP_ADDRESS(xEntPlayer, fld::mainhand_lastreleasetime, 85496);
 	// );
 	qc::VR_HandGrabUtil_Impl_UpdateStateForHand(float(!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->FL_CLIENT_))), float(!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_))), t14, t15);
 	// if(cvar_hget(cvarh_vr_debug_carry) >= 2 && VRGetMainHandGrabbingBit(xEntPlayer) != VRGetMainHandPrevGrabbingBit(xEntPlayer))
@@ -100,13 +100,13 @@ void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 		// VRGetMainHandGrabbingBit(xEntPlayer) ? "pressed" : "let go", time));
 		if (!((!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->FL_CLIENT_)) != 0.0f))
 		{
-			ternary = QSTR(53506, "pressed");
+			ternary = QSTR(53513, "pressed");
 		}
 		else
 		{
-			ternary = QSTR(53507, "let go");
+			ternary = QSTR(53514, "let go");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53505, "grip: %s's main hand %s at %.3f\n"), QF(E(xEntPlayer)->netname), ternary, G->time));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53512, "grip: %s's main hand %s at %.3f\n"), QF(E(xEntPlayer)->netname), ternary, G->time));
 	}
 	// if(cvar_hget(cvarh_vr_debug_carry) >= 2 && VRGetOffHandGrabbingBit(xEntPlayer) != VRGetOffHandPrevGrabbingBit(xEntPlayer))
 	if (qbi::cvar_hget(G->cvarh_vr_debug_carry) >= 2.0f && (!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_))) != (!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))))
@@ -114,13 +114,13 @@ void VR_HandGrabUtil_UpdateState (int xEntPlayer)
 		// VRGetOffHandGrabbingBit(xEntPlayer) ? "pressed" : "let go", time));
 		if (!((!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_)) != 0.0f))
 		{
-			ternary_77484 = QSTR(53506, "pressed");
+			ternary_77501 = QSTR(53513, "pressed");
 		}
 		else
 		{
-			ternary_77484 = QSTR(53507, "let go");
+			ternary_77501 = QSTR(53514, "let go");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53508, "grip: %s's off hand %s at %.3f\n"), QF(E(xEntPlayer)->netname), ternary_77484, G->time));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53515, "grip: %s's off hand %s at %.3f\n"), QF(E(xEntPlayer)->netname), ternary_77501, G->time));
 	}
 	// }
 	QCPP_LEAVE(); return;

@@ -47,35 +47,35 @@ namespace qc
 void cu_fog_fixKeys ()
 {
 	QCPP_ENTERF(22685, 3);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.fog_color == cu_VEC_ORIGIN)
 	if (qveq(E(G->self)->fog_color, G->VEC_ORIGIN_))
 	{
 		// self.fog_density = cu_zeroconvertdefault(self.fog_density, -1);
 		F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->fog_density, -1.0f);
-		QSETF(G->self, fld::fog_density, 811452, F(OFS_RETURN));
+		QSETF(G->self, fld::fog_density, 811466, F(OFS_RETURN));
 		// else
 		// if (self.fog_density <= 0)
 	}
 	else if (E(G->self)->fog_density <= 0.0f)
 	{
 		// self.fog_density = 0;
-		QSETF(G->self, fld::fog_density, 811458, 0.0f);
+		QSETF(G->self, fld::fog_density, 811472, 0.0f);
 	}
 	// if (self.cu_fog_color2 == cu_VEC_ORIGIN)
 	if (qveq(E(G->self)->cu_fog_color2, G->VEC_ORIGIN_))
 	{
 		// self.cu_fog_density2 = cu_zeroconvertdefault(self.cu_fog_density2, -1);
 		F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->cu_fog_density2, -1.0f);
-		QSETF(G->self, fld::cu_fog_density2, 811466, F(OFS_RETURN));
+		QSETF(G->self, fld::cu_fog_density2, 811480, F(OFS_RETURN));
 		// else
 		// if (self.cu_fog_density2 <= 0)
 	}
 	else if (E(G->self)->cu_fog_density2 <= 0.0f)
 	{
 		// self.cu_fog_density2 = 0;
-		QSETF(G->self, fld::cu_fog_density2, 811472, 0.0f);
+		QSETF(G->self, fld::cu_fog_density2, 811486, 0.0f);
 	}
 	// if (self.fog_color_x > 1 || self.fog_color_y > 1 || self.fog_color_z > 1)
 	t0 = E(G->self)->fog_color.x > 1.0f;
@@ -91,7 +91,7 @@ void cu_fog_fixKeys ()
 	if (t0 || t1)
 	{
 		// self.fog_color /= 255;
-		QSETV3(G->self, fld::fog_color, 811487, E(G->self)->fog_color * 0.00392156886f);
+		QSETV3(G->self, fld::fog_color, 811501, E(G->self)->fog_color * 0.00392156886f);
 	}
 	// if (self.cu_fog_color2_x > 1 || self.cu_fog_color2_y > 1 || self.cu_fog_color2_z > 1)
 	t0 = E(G->self)->cu_fog_color2.x > 1.0f;
@@ -102,14 +102,14 @@ void cu_fog_fixKeys ()
 	if ((t0 || t1) || E(G->self)->cu_fog_color2.z > 1.0f)
 	{
 		// self.cu_fog_color2 /= 255;
-		QSETV3(G->self, fld::cu_fog_color2, 811502, E(G->self)->cu_fog_color2 * 0.00392156886f);
+		QSETV3(G->self, fld::cu_fog_color2, 811516, E(G->self)->cu_fog_color2 * 0.00392156886f);
 	}
 	// self.cu_fog_sky = cu_zeroconvertdefault(self.cu_fog_sky, -1);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->cu_fog_sky, -1.0f);
-	QSETF(G->self, fld::cu_fog_sky, 811507, F(OFS_RETURN));
+	QSETF(G->self, fld::cu_fog_sky, 811521, F(OFS_RETURN));
 	// self.cu_fog_sky2 = cu_zeroconvertdefault(self.cu_fog_sky2, -1);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->cu_fog_sky2, -1.0f);
-	QSETF(G->self, fld::cu_fog_sky2, 811512, F(OFS_RETURN));
+	QSETF(G->self, fld::cu_fog_sky2, 811526, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -244,16 +244,16 @@ void cu_fog_save (int cu_client, float cu_density, glm::vec3 cu_color, float cu_
 {
 	QCPP_ENTERF(22689, 3);
 	// if (cu_client.classname != "player") return;
-	if (QI(QCPP_SNE(E(cu_client)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(cu_client)->classname, QSTR(53483, "player"))))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// cu_client.fog_density = cu_density;
-	QSETF(cu_client, fld::fog_density, 811620, cu_density);
+	QSETF(cu_client, fld::fog_density, 811634, cu_density);
 	// cu_client.fog_color = cu_color;
-	QSETV3(cu_client, fld::fog_color, 811622, cu_color);
+	QSETV3(cu_client, fld::fog_color, 811636, cu_color);
 	// cu_client.cu_fog_sky = cu_sky;
-	QSETF(cu_client, fld::cu_fog_sky, 811624, cu_sky);
+	QSETF(cu_client, fld::cu_fog_sky, 811638, cu_sky);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -263,7 +263,7 @@ void cu_fog_setFromEnt (int cu_client, int cu_fogger)
 {
 	QCPP_ENTERF(22690, 2);
 	// dprint("setting fog values\n");
-	QBUILTIN(qb::dprint, QSTR(76014, "setting fog values\n"));
+	QBUILTIN(qb::dprint, QSTR(76021, "setting fog values\n"));
 	// if (cu_fogger.fog_density == -1 && cu_fogger.cu_fog_sky == -1)
 	if (E(cu_fogger)->fog_density == -1.0f && E(cu_fogger)->cu_fog_sky == -1.0f)
 	{
@@ -280,11 +280,11 @@ void cu_fog_setFromEnt (int cu_client, int cu_fogger)
 void cu_fog_set (int cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
 	QCPP_ENTERF(22691, 3);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_skyz;
 	int t0;
 	// if (cu_client.classname != "player") return;
-	if (QI(QCPP_SNE(E(cu_client)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(cu_client)->classname, QSTR(53483, "player"))))
 	{
 		QCPP_DONE(); return;
 	}
@@ -317,13 +317,13 @@ void cu_fog_set (int cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 	if (G->cu_noTint && QF(t0))
 	{
 		// cu_client.cu_fog_density2 = cu_density;
-		QSETF(cu_client, fld::cu_fog_density2, 811666, cu_density);
+		QSETF(cu_client, fld::cu_fog_density2, 811680, cu_density);
 		// cu_client.cu_fog_color2 = cu_color;
-		QSETV3(cu_client, fld::cu_fog_color2, 811668, cu_color);
+		QSETV3(cu_client, fld::cu_fog_color2, 811682, cu_color);
 		// if (cu_sky) cu_client.cu_fog_sky2 = cu_sky;
 		if (cu_sky != 0.0f)
 		{
-			QSETF(cu_client, fld::cu_fog_sky2, 811672, cu_sky);
+			QSETF(cu_client, fld::cu_fog_sky2, 811686, cu_sky);
 		}
 		// return;
 		QCPP_DONE(); return;
@@ -340,11 +340,11 @@ void cu_fog_set (int cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 		// float cu_skyz = cu_zeroconvert(cu_sky);
 		cu_skyz = qc::cu_zeroconvert(cu_sky);
 		// stuffcmd(cu_client, "r_skyfog ");
-		qc::stuffcmd(cu_client, QSTR(76015, "r_skyfog "));
+		qc::stuffcmd(cu_client, QSTR(76022, "r_skyfog "));
 		// cu_stuffcmd_float(cu_client, cu_skyz);
 		qc::cu_stuffcmd_float(cu_client, cu_skyz);
 		// stuffcmd(cu_client, "\n");
-		qc::stuffcmd(cu_client, QSTR(53503, "\n"));
+		qc::stuffcmd(cu_client, QSTR(53510, "\n"));
 	}
 	// cu_fog_save(cu_client, cu_density, cu_color, cu_sky);
 	qc::cu_fog_save(cu_client, cu_density, cu_color, cu_sky);
@@ -465,14 +465,14 @@ void cu_fog_blendTouch ()
 	if (cu_force || F(OFS_RETURN))
 	{
 		// self.cu_invisible_time = time;
-		QSETF(G->self, fld::cu_invisible_time, 811809, G->time);
+		QSETF(G->self, fld::cu_invisible_time, 811823, G->time);
 		// cu_fog_set(other, cu_ldensity, cu_lcolor, cu_lsky);
 		qc::cu_fog_set(G->other, cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	// self.cu_rad_time = time;
-	QSETF(G->self, fld::cu_rad_time, 811816, G->time);
+	QSETF(G->self, fld::cu_rad_time, 811830, G->time);
 	// self.cu_attack_finished = time + cu_FOG_INTERVAL / 2;
-	QSETF(G->self, fld::cu_attack_finished, 811819, G->time + 0.0250000004f);
+	QSETF(G->self, fld::cu_attack_finished, 811833, G->time + 0.0250000004f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -505,16 +505,16 @@ void cu_trigger_fogblend ()
 	if (qveq(E(G->self)->angles, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// self.angles = '0 360 0';
-		QSETV3(G->self, fld::angles, 811829, glm::vec3(0.0f, 360.0f, 0.0f));
+		QSETV3(G->self, fld::angles, 811843, glm::vec3(0.0f, 360.0f, 0.0f));
 	}
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger();
 	// self.touch = cu_fog_blendTouch;
-	QSETI(G->self, fld::touch, 811832, G->cu_fog_blendTouch);
+	QSETI(G->self, fld::touch, 811846, G->cu_fog_blendTouch);
 	// self.distance = cu_zeroconvertdefault(self.distance, cu_BoundsAngleSize(self.movedir, self.size));
 	F(OFS_RETURN) = qc::cu_BoundsAngleSize(E(G->self)->movedir, E(G->self)->size);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->distance, F(OFS_RETURN));
-	QSETF(G->self, fld::distance, 811840, F(OFS_RETURN));
+	QSETF(G->self, fld::distance, 811854, F(OFS_RETURN));
 	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys();
 	// }
@@ -528,34 +528,34 @@ void cu_target_fogblend_use ()
 	int t0;
 	// self.enemy = cu_SUB_PlayerizeActivator();
 	I(OFS_RETURN) = qc::cu_SUB_PlayerizeActivator();
-	QSETI(G->self, fld::enemy, 811845, I(OFS_RETURN));
+	QSETI(G->self, fld::enemy, 811859, I(OFS_RETURN));
 	// if (!(self.spawnflags & 1))
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)1.0f)))
 	{
 		// self.state = 1 - self.state;
-		QSETF(G->self, fld::state, 811852, 1.0f - E(G->self)->state);
+		QSETF(G->self, fld::state, 811866, 1.0f - E(G->self)->state);
 	}
 	// if (self.state)
 	if (E(G->self)->state != 0.0f)
 	{
 		// self.cu_pain_finished = time + self.delay + self.speed;
 		t0 = QI((G->time + E(G->self)->delay) + E(G->self)->speed);
-		QSETF(G->self, fld::cu_pain_finished, 811861, QF(t0));
+		QSETF(G->self, fld::cu_pain_finished, 811875, QF(t0));
 		// else
 		// self.cu_pain_finished = time + self.delay + self.speed2;
 	}
 	else
 	{
 		t0 = QI((G->time + E(G->self)->delay) + E(G->self)->speed2);
-		QSETF(G->self, fld::cu_pain_finished, 811868, QF(t0));
+		QSETF(G->self, fld::cu_pain_finished, 811882, QF(t0));
 		// if (self.delay > 0)
 	}
 	if (E(G->self)->delay > 0.0f)
 	{
 		// self.think = cu_fog_blendTimeThink;
-		QSETI(G->self, fld::think, 811873, G->cu_fog_blendTimeThink);
+		QSETI(G->self, fld::think, 811887, G->cu_fog_blendTimeThink);
 		// self.nextthink = time + self.delay;
-		QSETF(G->self, fld::nextthink, 811877, G->time + E(G->self)->delay);
+		QSETF(G->self, fld::nextthink, 811891, G->time + E(G->self)->delay);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -569,9 +569,9 @@ void cu_target_fogblend_use ()
 void cu_fog_blendTimeThink ()
 {
 	QCPP_ENTERF(22695, 3);
-	float cu_force = F(77420); // (read before written on a path: the VM's slot)
+	float cu_force = F(77437); // (read before written on a path: the VM's slot)
 	float cu_f, cu_ldensity, cu_lsky, t0;
-	int cu_pl = I(77424); // (read before written on a path: the VM's slot)
+	int cu_pl = I(77441); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_lcolor;
 	// if (time >= self.cu_pain_finished)
 	if (G->time >= E(G->self)->cu_pain_finished)
@@ -579,15 +579,15 @@ void cu_fog_blendTimeThink ()
 		// cu_f = 1;
 		cu_f = 1.0f;
 		// self.use = cu_target_fogblend_use;
-		QSETI(G->self, fld::use, 811886, G->cu_target_fogblend_use);
+		QSETI(G->self, fld::use, 811900, G->cu_target_fogblend_use);
 		// else
 		// self.use = cu_SUB_Null;
 	}
 	else
 	{
-		QSETI(G->self, fld::use, 811889, G->cu_SUB_Null);
+		QSETI(G->self, fld::use, 811903, G->cu_SUB_Null);
 		// self.nextthink = time + cu_FOG_INTERVAL;//self.delay;//wtf
-		QSETF(G->self, fld::nextthink, 811892, G->time + G->VR_MELEE_FREE_GRIP_);
+		QSETF(G->self, fld::nextthink, 811906, G->time + G->VR_MELEE_FREE_GRIP_);
 		// if (self.state && self.speed)
 		t0 = E(G->self)->state;
 		if (t0 && E(G->self)->speed)
@@ -664,7 +664,7 @@ void cu_fog_blendTimeThink ()
 			for (;;)
 			{
 				QCPP_LOOP(4);
-				if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) goto s811985;
+				if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) goto s811999;
 				// cu_fog_set(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
 				qc::cu_fog_set(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
 				// cu_pl = nextent(cu_pl);
@@ -676,7 +676,7 @@ void cu_fog_blendTimeThink ()
 		qc::cu_fog_set(QI(QF(E(G->self)->enemy)), cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	// }
-s811985:
+s811999:
 	QCPP_LEAVE(); return;
 }
 
@@ -707,48 +707,48 @@ void cu_target_fogblend ()
 		QCPP_LEAVE(); return;
 	}
 	// self.use = cu_target_fogblend_use;
-	QSETI(G->self, fld::use, 811990, G->cu_target_fogblend_use);
+	QSETI(G->self, fld::use, 812004, G->cu_target_fogblend_use);
 	// self.think = cu_fog_blendTimeThink;
-	QSETI(G->self, fld::think, 811992, G->cu_fog_blendTimeThink);
+	QSETI(G->self, fld::think, 812006, G->cu_fog_blendTimeThink);
 	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys();
 	// if (self.spawnflags & 2)
 	if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// self.state = 1;
-		QSETF(G->self, fld::state, 811999, 1.0f);
+		QSETF(G->self, fld::state, 812013, 1.0f);
 		// else
 		// self.state = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::state, 812002, 0.0f);
+		QSETF(G->self, fld::state, 812016, 0.0f);
 		// if (self.spawnflags & 1)
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.state = 1 - self.state;
-		QSETF(G->self, fld::state, 812010, 1.0f - E(G->self)->state);
+		QSETF(G->self, fld::state, 812024, 1.0f - E(G->self)->state);
 	}
 	// if (!self.speed) self.speed = 1;
 	if (!QI(E(G->self)->speed))
 	{
-		QSETF(G->self, fld::speed, 812014, 1.0f);
+		QSETF(G->self, fld::speed, 812028, 1.0f);
 	}
 	// if (self.speed == -1) self.speed = 0;
 	if (E(G->self)->speed == -1.0f)
 	{
-		QSETF(G->self, fld::speed, 812019, 0.0f);
+		QSETF(G->self, fld::speed, 812033, 0.0f);
 	}
 	// if (!self.speed2) self.speed2 = self.speed;
 	if (!QI(E(G->self)->speed2))
 	{
-		QSETF(G->self, fld::speed2, 812024, E(G->self)->speed);
+		QSETF(G->self, fld::speed2, 812038, E(G->self)->speed);
 	}
 	// if (self.speed2 == -1) self.speed2 = 0;
 	if (E(G->self)->speed2 == -1.0f)
 	{
-		QSETF(G->self, fld::speed2, 812029, 0.0f);
+		QSETF(G->self, fld::speed2, 812043, 0.0f);
 	}
 	// }
 	QCPP_LEAVE(); return;

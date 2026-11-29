@@ -119,7 +119,7 @@ float cu_enforcer_check_attack ()
 		// cu_chance = 0.9;
 		cu_chance = 0.899999976f;
 		// self.cu_attack_finished = 0;
-		QSETF(G->self, fld::cu_attack_finished, 825897, 0.0f);
+		QSETF(G->self, fld::cu_attack_finished, 825911, 0.0f);
 		// else if (cu_enemy_range == cu_RANGE_NEAR)
 	}
 	else if (G->cu_enemy_range == G->TRUE_)
@@ -144,7 +144,7 @@ float cu_enforcer_check_attack ()
 	if (QI(t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
-		QSETF(G->self, fld::cu_attack_state, 825912, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::cu_attack_state, 825926, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// cu_ai_attack_finished (2*random());
 		qc::cu_ai_attack_finished(2.0f * qbi::random());
 		// return cu_TRUE;
@@ -161,9 +161,9 @@ void cu_enforcer_fire ()
 	float t2;
 	glm::vec3 cu_org, cu_vec, v0;
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 825921, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 825935, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, cu_CHAN_WEAPON, "enforcer/enfire.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55582, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	// cu_org = cu_enforcer_muzzle_org();
 	cu_org = qc::cu_enforcer_muzzle_org();
 	// cu_vec = normalize(cu_enemy_vispos() - cu_org + cu_enemy_aim_vertical());
@@ -194,7 +194,7 @@ void cu_enf_stand1 ()
 	QCPP_ENTERF(24292, 2);
 	// void() cu_enf_stand1 =[ $stand1, cu_enf_stand2 ] {cu_ai_stand();}
 	QCPP_STATE(0.0f, G->cu_enf_stand2);
-	QCPP_CALL(825955, 0, qct::cu_ai_stand);
+	QCPP_CALL(825969, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -204,7 +204,7 @@ void cu_enf_stand2 ()
 	QCPP_ENTERF(24293, 2);
 	// void() cu_enf_stand2 =[ $stand2, cu_enf_stand3 ] {cu_ai_stand();}
 	QCPP_STATE(1.0f, G->cu_enf_stand3);
-	QCPP_CALL(825958, 0, qct::cu_ai_stand);
+	QCPP_CALL(825972, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -214,7 +214,7 @@ void cu_enf_stand3 ()
 	QCPP_ENTERF(24294, 2);
 	// void() cu_enf_stand3 =[ $stand3, cu_enf_stand4 ] {cu_ai_stand();}
 	QCPP_STATE(2.0f, G->cu_enf_stand4);
-	QCPP_CALL(825961, 0, qct::cu_ai_stand);
+	QCPP_CALL(825975, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -224,7 +224,7 @@ void cu_enf_stand4 ()
 	QCPP_ENTERF(24295, 2);
 	// void() cu_enf_stand4 =[ $stand4, cu_enf_stand5 ] {cu_ai_stand();}
 	QCPP_STATE(3.0f, G->cu_enf_stand5);
-	QCPP_CALL(825964, 0, qct::cu_ai_stand);
+	QCPP_CALL(825978, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -234,7 +234,7 @@ void cu_enf_stand5 ()
 	QCPP_ENTERF(24296, 2);
 	// void() cu_enf_stand5 =[ $stand5, cu_enf_stand6 ] {cu_ai_stand();}
 	QCPP_STATE(4.0f, G->cu_enf_stand6);
-	QCPP_CALL(825967, 0, qct::cu_ai_stand);
+	QCPP_CALL(825981, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -244,7 +244,7 @@ void cu_enf_stand6 ()
 	QCPP_ENTERF(24297, 2);
 	// void() cu_enf_stand6 =[ $stand6, cu_enf_stand7 ] {cu_ai_stand();}
 	QCPP_STATE(5.0f, G->cu_enf_stand7);
-	QCPP_CALL(825970, 0, qct::cu_ai_stand);
+	QCPP_CALL(825984, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -254,7 +254,7 @@ void cu_enf_stand7 ()
 	QCPP_ENTERF(24298, 2);
 	// void() cu_enf_stand7 =[ $stand7, cu_enf_stand1 ] {cu_ai_stand();}
 	QCPP_STATE(6.0f, G->cu_enf_stand1);
-	QCPP_CALL(825973, 0, qct::cu_ai_stand);
+	QCPP_CALL(825987, 0, qct::cu_ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -270,7 +270,7 @@ void cu_enf_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55584, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(2);}
 	qc::cu_ai_walk(2.0f);
@@ -284,7 +284,7 @@ void cu_enf_walk2 ()
 	// void() cu_enf_walk2 =[ $walk2 , cu_enf_walk3 ] {cu_ai_walk(4);}
 	QCPP_STATE(8.0f, G->cu_enf_walk3);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(825990, 1, qct::cu_ai_walk);
+	QCPP_CALL(826004, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -295,7 +295,7 @@ void cu_enf_walk3 ()
 	// void() cu_enf_walk3 =[ $walk3 , cu_enf_walk4 ] {cu_ai_walk(4);}
 	QCPP_STATE(9.0f, G->cu_enf_walk4);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(825994, 1, qct::cu_ai_walk);
+	QCPP_CALL(826008, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -306,7 +306,7 @@ void cu_enf_walk4 ()
 	// void() cu_enf_walk4 =[ $walk4 , cu_enf_walk5 ] {cu_ai_walk(3);}
 	QCPP_STATE(10.0f, G->cu_enf_walk5);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(825998, 1, qct::cu_ai_walk);
+	QCPP_CALL(826012, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -317,7 +317,7 @@ void cu_enf_walk5 ()
 	// void() cu_enf_walk5 =[ $walk5 , cu_enf_walk6 ] {cu_ai_walk(1);}
 	QCPP_STATE(11.0f, G->cu_enf_walk6);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826002, 1, qct::cu_ai_walk);
+	QCPP_CALL(826016, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -328,7 +328,7 @@ void cu_enf_walk6 ()
 	// void() cu_enf_walk6 =[ $walk6 , cu_enf_walk7 ] {cu_ai_walk(2);}
 	QCPP_STATE(12.0f, G->cu_enf_walk7);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(826006, 1, qct::cu_ai_walk);
+	QCPP_CALL(826020, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -339,7 +339,7 @@ void cu_enf_walk7 ()
 	// void() cu_enf_walk7 =[ $walk7 , cu_enf_walk8 ] {cu_ai_walk(2);}
 	QCPP_STATE(13.0f, G->cu_enf_walk8);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(826010, 1, qct::cu_ai_walk);
+	QCPP_CALL(826024, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -350,7 +350,7 @@ void cu_enf_walk8 ()
 	// void() cu_enf_walk8 =[ $walk8 , cu_enf_walk9 ] {cu_ai_walk(1);}
 	QCPP_STATE(14.0f, G->cu_enf_walk9);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826014, 1, qct::cu_ai_walk);
+	QCPP_CALL(826028, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -361,7 +361,7 @@ void cu_enf_walk9 ()
 	// void() cu_enf_walk9 =[ $walk9 , cu_enf_walk10 ] {cu_ai_walk(2);}
 	QCPP_STATE(15.0f, G->cu_enf_walk10);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(826018, 1, qct::cu_ai_walk);
+	QCPP_CALL(826032, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -372,7 +372,7 @@ void cu_enf_walk10 ()
 	// void() cu_enf_walk10 =[ $walk10, cu_enf_walk11 ] {cu_ai_walk(4);}
 	QCPP_STATE(16.0f, G->cu_enf_walk11);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(826022, 1, qct::cu_ai_walk);
+	QCPP_CALL(826036, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -383,7 +383,7 @@ void cu_enf_walk11 ()
 	// void() cu_enf_walk11 =[ $walk11, cu_enf_walk12 ] {cu_ai_walk(4);}
 	QCPP_STATE(17.0f, G->cu_enf_walk12);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(826026, 1, qct::cu_ai_walk);
+	QCPP_CALL(826040, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -394,7 +394,7 @@ void cu_enf_walk12 ()
 	// void() cu_enf_walk12 =[ $walk12, cu_enf_walk13 ] {cu_ai_walk(1);}
 	QCPP_STATE(18.0f, G->cu_enf_walk13);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826030, 1, qct::cu_ai_walk);
+	QCPP_CALL(826044, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -405,7 +405,7 @@ void cu_enf_walk13 ()
 	// void() cu_enf_walk13 =[ $walk13, cu_enf_walk14 ] {cu_ai_walk(2);}
 	QCPP_STATE(19.0f, G->cu_enf_walk14);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(826034, 1, qct::cu_ai_walk);
+	QCPP_CALL(826048, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -416,7 +416,7 @@ void cu_enf_walk14 ()
 	// void() cu_enf_walk14 =[ $walk14, cu_enf_walk15 ] {cu_ai_walk(3);}
 	QCPP_STATE(20.0f, G->cu_enf_walk15);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(826038, 1, qct::cu_ai_walk);
+	QCPP_CALL(826052, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -427,7 +427,7 @@ void cu_enf_walk15 ()
 	// void() cu_enf_walk15 =[ $walk15, cu_enf_walk16 ] {cu_ai_walk(4);}
 	QCPP_STATE(21.0f, G->cu_enf_walk16);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(826042, 1, qct::cu_ai_walk);
+	QCPP_CALL(826056, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -438,7 +438,7 @@ void cu_enf_walk16 ()
 	// void() cu_enf_walk16 =[ $walk16, cu_enf_walk1 ] {cu_ai_walk(2);}
 	QCPP_STATE(22.0f, G->cu_enf_walk1);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(826046, 1, qct::cu_ai_walk);
+	QCPP_CALL(826060, 1, qct::cu_ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -452,10 +452,10 @@ void cu_enf_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55584, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// self.yaw_speed = 20;
-	QSETF(G->self, fld::yaw_speed, 826062, 20.0f);
+	QSETF(G->self, fld::yaw_speed, 826076, 20.0f);
 	// cu_ai_run(18);
 	qc::cu_ai_run(18.0f);
 	// }
@@ -469,7 +469,7 @@ void cu_enf_run2 ()
 	// void() cu_enf_run2 =[ $run2  , cu_enf_run3 ] {cu_ai_run(14);}
 	QCPP_STATE(24.0f, G->cu_enf_run3);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(826069, 1, qct::cu_ai_run);
+	QCPP_CALL(826083, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -480,7 +480,7 @@ void cu_enf_run3 ()
 	// void() cu_enf_run3 =[ $run3  , cu_enf_run4 ] {cu_ai_run(7);}
 	QCPP_STATE(25.0f, G->cu_enf_run4);
 	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(826073, 1, qct::cu_ai_run);
+	QCPP_CALL(826087, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -491,7 +491,7 @@ void cu_enf_run4 ()
 	// void() cu_enf_run4 =[ $run4  , cu_enf_run5 ] {cu_ai_run(12);}
 	QCPP_STATE(26.0f, G->cu_enf_run5);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(826077, 1, qct::cu_ai_run);
+	QCPP_CALL(826091, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -502,7 +502,7 @@ void cu_enf_run5 ()
 	// void() cu_enf_run5 =[ $run5  , cu_enf_run6 ] {cu_ai_run(14);}
 	QCPP_STATE(27.0f, G->cu_enf_run6);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(826081, 1, qct::cu_ai_run);
+	QCPP_CALL(826095, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -513,7 +513,7 @@ void cu_enf_run6 ()
 	// void() cu_enf_run6 =[ $run6  , cu_enf_run7 ] {cu_ai_run(14);}
 	QCPP_STATE(28.0f, G->cu_enf_run7);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(826085, 1, qct::cu_ai_run);
+	QCPP_CALL(826099, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -524,7 +524,7 @@ void cu_enf_run7 ()
 	// void() cu_enf_run7 =[ $run7  , cu_enf_run8 ] {cu_ai_run(7);}
 	QCPP_STATE(29.0f, G->cu_enf_run8);
 	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(826089, 1, qct::cu_ai_run);
+	QCPP_CALL(826103, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -535,7 +535,7 @@ void cu_enf_run8 ()
 	// void() cu_enf_run8 =[ $run8  , cu_enf_run1 ] {cu_ai_run(11);}
 	QCPP_STATE(30.0f, G->cu_enf_run1);
 	F(OFS_PARM0) = 11.0f;
-	QCPP_CALL(826093, 1, qct::cu_ai_run);
+	QCPP_CALL(826107, 1, qct::cu_ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -544,7 +544,7 @@ float cu_enf_shouldbreak ()
 {
 	QCPP_ENTERF(24323, 2);
 	float t0;
-	int t1 = I(87855); // (read before written on a path: the VM's slot)
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// if (!cu_alive(self.enemy) || self.enemy.cu_customflags & cu_CFL_LIMBO )
 	t0 = !qc::cu_alive(QI(QF(E(G->self)->enemy)));
 	if (!QI(t0))
@@ -605,7 +605,7 @@ void cu_enf_atk1 ()
 	QCPP_ENTERF(24324, 4);
 	// void() cu_enf_atk1 =[ $attack1, cu_enf_atk2 ] {self.yaw_speed = 30; cu_ai_face();}
 	QCPP_STATE(31.0f, G->cu_enf_atk2);
-	QSETF(G->self, fld::yaw_speed, 826141, 30.0f);
+	QSETF(G->self, fld::yaw_speed, 826155, 30.0f);
 	qc::cu_ai_face();
 	QCPP_LEAVE(); return;
 }
@@ -616,7 +616,7 @@ void cu_enf_atk2 ()
 	QCPP_ENTERF(24325, 2);
 	// void() cu_enf_atk2 =[ $attack2, cu_enf_atk3 ] {cu_ai_face();}
 	QCPP_STATE(32.0f, G->cu_enf_atk3);
-	QCPP_CALL(826146, 0, qct::cu_ai_face);
+	QCPP_CALL(826160, 0, qct::cu_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -626,7 +626,7 @@ void cu_enf_atk3 ()
 	QCPP_ENTERF(24326, 2);
 	// void() cu_enf_atk3 =[ $attack3, cu_enf_atk4 ] {cu_ai_face();}
 	QCPP_STATE(33.0f, G->cu_enf_atk4);
-	QCPP_CALL(826149, 0, qct::cu_ai_face);
+	QCPP_CALL(826163, 0, qct::cu_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -636,7 +636,7 @@ void cu_enf_atk4 ()
 	QCPP_ENTERF(24327, 2);
 	// void() cu_enf_atk4 =[ $attack4, cu_enf_atk5 ] {cu_ai_face();}
 	QCPP_STATE(34.0f, G->cu_enf_atk5);
-	QCPP_CALL(826152, 0, qct::cu_ai_face);
+	QCPP_CALL(826166, 0, qct::cu_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -646,7 +646,7 @@ void cu_enf_atk5 ()
 	QCPP_ENTERF(24328, 2);
 	// void() cu_enf_atk5 =[ $attack5, cu_enf_atk6 ] {cu_ai_face();}
 	QCPP_STATE(35.0f, G->cu_enf_atk6);
-	QCPP_CALL(826155, 0, qct::cu_ai_face);
+	QCPP_CALL(826169, 0, qct::cu_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -660,8 +660,8 @@ void cu_enf_atk6 ()
 	if (G->cu_skill == 3.0f)
 	{
 		qc::cu_ai_face();
-		QSETF(G->self, fld::nextthink, 826163, G->time + 0.0799999982f);
-		QSETI(G->self, fld::think, 826165, G->cu_enf_atk7nm);
+		QSETF(G->self, fld::nextthink, 826177, G->time + 0.0799999982f);
+		QSETI(G->self, fld::think, 826179, G->cu_enf_atk7nm);
 	}
 	QCPP_LEAVE(); return;
 }
@@ -672,7 +672,7 @@ void cu_enf_atk7 ()
 	QCPP_ENTERF(24330, 2);
 	// void() cu_enf_atk7 =[ $attack7, cu_enf_atk8 ] {cu_ai_face(); }
 	QCPP_STATE(37.0f, G->cu_enf_atk8);
-	QCPP_CALL(826169, 0, qct::cu_ai_face);
+	QCPP_CALL(826183, 0, qct::cu_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -682,7 +682,7 @@ void cu_enf_atk8 ()
 	QCPP_ENTERF(24331, 2);
 	// void() cu_enf_atk8 =[ $attack8, cu_enf_atk9 ] {cu_ai_face(); }
 	QCPP_STATE(38.0f, G->cu_enf_atk9);
-	QCPP_CALL(826172, 0, qct::cu_ai_face);
+	QCPP_CALL(826186, 0, qct::cu_ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -697,7 +697,7 @@ void cu_enf_atk9 ()
 	t0 = qc::cu_enf_shouldbreak();
 	if (!QI(t0))
 	{
-		QSETI(G->self, fld::think, 826179, G->cu_enf_atk6);
+		QSETI(G->self, fld::think, 826193, G->cu_enf_atk6);
 	}
 	QCPP_LEAVE(); return;
 }
@@ -708,7 +708,7 @@ void cu_enf_atk10 ()
 	QCPP_ENTERF(24333, 4);
 	// void() cu_enf_atk10 =[ $attack10, cu_enf_run1 ] {self.yaw_speed = 20; cu_ai_face();}
 	QCPP_STATE(40.0f, G->cu_enf_run1);
-	QSETF(G->self, fld::yaw_speed, 826183, 20.0f);
+	QSETF(G->self, fld::yaw_speed, 826197, 20.0f);
 	qc::cu_ai_face();
 	QCPP_LEAVE(); return;
 }
@@ -720,7 +720,7 @@ void cu_enf_atk7nm ()
 	// void() cu_enf_atk7nm =[ $attack7, cu_enf_atk8nm ] {cu_ai_face(); self.nextthink = time + 0.08;}
 	QCPP_STATE(37.0f, G->cu_enf_atk8nm);
 	qc::cu_ai_face();
-	QSETF(G->self, fld::nextthink, 826190, G->time + 0.0799999982f);
+	QSETF(G->self, fld::nextthink, 826204, G->time + 0.0799999982f);
 	QCPP_LEAVE(); return;
 }
 
@@ -730,8 +730,8 @@ void cu_enf_atk8nm ()
 	QCPP_ENTERF(24335, 2);
 	// void() cu_enf_atk8nm =[ $attack6, cu_enf_atk7 ] {cu_ai_face(); cu_enforcer_fire(); }
 	QCPP_STATE(36.0f, G->cu_enf_atk7);
-	QCPP_CALL(826194, 0, qct::cu_ai_face);
-	QCPP_CALL(826195, 0, qct::cu_enforcer_fire);
+	QCPP_CALL(826208, 0, qct::cu_ai_face);
+	QCPP_CALL(826209, 0, qct::cu_enforcer_fire);
 	QCPP_LEAVE(); return;
 }
 
@@ -742,7 +742,7 @@ void cu_enf_paina1 ()
 	// void() cu_enf_paina1 =[ $paina1, cu_enf_paina2 ] {cu_PainFinished(1);}
 	QCPP_STATE(66.0f, G->cu_enf_paina2);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826199, 1, qct::cu_PainFinished);
+	QCPP_CALL(826213, 1, qct::cu_PainFinished);
 	QCPP_LEAVE(); return;
 }
 
@@ -780,7 +780,7 @@ void cu_enf_painb1 ()
 	// void() cu_enf_painb1 =[ $painb1, cu_enf_painb2 ] {cu_PainFinished(1);}
 	QCPP_STATE(70.0f, G->cu_enf_painb2);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826209, 1, qct::cu_PainFinished);
+	QCPP_CALL(826223, 1, qct::cu_PainFinished);
 	QCPP_LEAVE(); return;
 }
 
@@ -827,7 +827,7 @@ void cu_enf_painc1 ()
 	// void() cu_enf_painc1 =[ $painc1, cu_enf_painc2 ] {cu_PainFinished(1);}
 	QCPP_STATE(75.0f, G->cu_enf_painc2);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826221, 1, qct::cu_PainFinished);
+	QCPP_CALL(826235, 1, qct::cu_PainFinished);
 	QCPP_LEAVE(); return;
 }
 
@@ -901,7 +901,7 @@ void cu_enf_paind1 ()
 	// void() cu_enf_paind1 =[ $paind1, cu_enf_paind2 ] {cu_PainFinished(2);}
 	QCPP_STATE(83.0f, G->cu_enf_paind2);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(826239, 1, qct::cu_PainFinished);
+	QCPP_CALL(826253, 1, qct::cu_PainFinished);
 	QCPP_LEAVE(); return;
 }
 
@@ -930,7 +930,7 @@ void cu_enf_paind4 ()
 	// void() cu_enf_paind4 =[ $paind4, cu_enf_paind5 ] {cu_ai_painforward(2);}
 	QCPP_STATE(86.0f, G->cu_enf_paind5);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(826247, 1, qct::cu_ai_painforward);
+	QCPP_CALL(826261, 1, qct::cu_ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -941,7 +941,7 @@ void cu_enf_paind5 ()
 	// void() cu_enf_paind5 =[ $paind5, cu_enf_paind6 ] {cu_ai_painforward(1);}
 	QCPP_STATE(87.0f, G->cu_enf_paind6);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826251, 1, qct::cu_ai_painforward);
+	QCPP_CALL(826265, 1, qct::cu_ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -997,7 +997,7 @@ void cu_enf_paind11 ()
 	// void() cu_enf_paind11 =[ $paind11, cu_enf_paind12 ] {cu_ai_painforward(1);}
 	QCPP_STATE(93.0f, G->cu_enf_paind12);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826265, 1, qct::cu_ai_painforward);
+	QCPP_CALL(826279, 1, qct::cu_ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1008,7 +1008,7 @@ void cu_enf_paind12 ()
 	// void() cu_enf_paind12 =[ $paind12, cu_enf_paind13 ] {cu_ai_painforward(1);}
 	QCPP_STATE(94.0f, G->cu_enf_paind13);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826269, 1, qct::cu_ai_painforward);
+	QCPP_CALL(826283, 1, qct::cu_ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1019,7 +1019,7 @@ void cu_enf_paind13 ()
 	// void() cu_enf_paind13 =[ $paind13, cu_enf_paind14 ] {cu_ai_painforward(1);}
 	QCPP_STATE(95.0f, G->cu_enf_paind14);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826273, 1, qct::cu_ai_painforward);
+	QCPP_CALL(826287, 1, qct::cu_ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1048,7 +1048,7 @@ void cu_enf_paind16 ()
 	// void() cu_enf_paind16 =[ $paind16, cu_enf_paind17 ] {cu_ai_pain(1);}
 	QCPP_STATE(98.0f, G->cu_enf_paind17);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826281, 1, qct::cu_ai_pain);
+	QCPP_CALL(826295, 1, qct::cu_ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1059,7 +1059,7 @@ void cu_enf_paind17 ()
 	// void() cu_enf_paind17 =[ $paind17, cu_enf_paind18 ] {cu_ai_pain(1);}
 	QCPP_STATE(99.0f, G->cu_enf_paind18);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(826285, 1, qct::cu_ai_pain);
+	QCPP_CALL(826299, 1, qct::cu_ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1093,7 +1093,7 @@ void cu_enf_pain (int, float)
 		QCPP_LEAVE(); return;
 	}
 	// self.yaw_speed = 20;
-	QSETF(G->self, fld::yaw_speed, 826295, 20.0f);
+	QSETF(G->self, fld::yaw_speed, 826309, 20.0f);
 	// cu_r = random();
 	cu_r = qbi::random();
 	// if (cu_skill == 3) cu_r *= 0.75; // nightmare: longest stun is very rare
@@ -1105,13 +1105,13 @@ void cu_enf_pain (int, float)
 	if (cu_r < 0.5f)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/pain1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55585, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
 		// else
 		// sound (self, cu_CHAN_VOICE, "enforcer/pain2.wav", 1, cu_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55586, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55593, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
 		// if (cu_r < 0.2)
 	}
 	if (cu_r < 0.200000003f)
@@ -1168,7 +1168,7 @@ void cu_enf_die3 ()
 	// void() cu_enf_die3 =[ $death3, cu_enf_die4 ] {
 	QCPP_STATE(43.0f, G->cu_enf_die4);
 	// self.solid = cu_SOLID_NOT;
-	QSETF(G->self, fld::solid, 826336, 0.0f);
+	QSETF(G->self, fld::solid, 826350, 0.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1180,7 +1180,7 @@ void cu_enf_die4 ()
 	// void() cu_enf_die4 =[ $death4, cu_enf_die5 ] {cu_ai_forward(14);}
 	QCPP_STATE(44.0f, G->cu_enf_die5);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(826341, 1, qct::cu_ai_forward);
+	QCPP_CALL(826355, 1, qct::cu_ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1191,7 +1191,7 @@ void cu_enf_die5 ()
 	// void() cu_enf_die5 =[ $death5, cu_enf_die6 ] {cu_ai_forward(2);}
 	QCPP_STATE(45.0f, G->cu_enf_die6);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(826345, 1, qct::cu_ai_forward);
+	QCPP_CALL(826359, 1, qct::cu_ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1229,7 +1229,7 @@ void cu_enf_die9 ()
 	// void() cu_enf_die9 =[ $death9, cu_enf_die10 ] {cu_ai_forward(3);}
 	QCPP_STATE(49.0f, G->cu_enf_die10);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(826355, 1, qct::cu_ai_forward);
+	QCPP_CALL(826369, 1, qct::cu_ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1240,7 +1240,7 @@ void cu_enf_die10 ()
 	// void() cu_enf_die10 =[ $death10, cu_enf_die11 ] {cu_ai_forward(5);}
 	QCPP_STATE(50.0f, G->cu_enf_die11);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(826359, 1, qct::cu_ai_forward);
+	QCPP_CALL(826373, 1, qct::cu_ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1251,7 +1251,7 @@ void cu_enf_die11 ()
 	// void() cu_enf_die11 =[ $death11, cu_enf_die12 ] {cu_ai_forward(5);}
 	QCPP_STATE(51.0f, G->cu_enf_die12);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(826363, 1, qct::cu_ai_forward);
+	QCPP_CALL(826377, 1, qct::cu_ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1262,7 +1262,7 @@ void cu_enf_die12 ()
 	// void() cu_enf_die12 =[ $death12, cu_enf_die13 ] {cu_ai_forward(5);}
 	QCPP_STATE(52.0f, G->cu_enf_die13);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(826367, 1, qct::cu_ai_forward);
+	QCPP_CALL(826381, 1, qct::cu_ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1309,7 +1309,7 @@ void cu_enf_fdie3 ()
 	// void() cu_enf_fdie3 =[ $fdeath3, cu_enf_fdie4 ] {
 	QCPP_STATE(57.0f, G->cu_enf_fdie4);
 	// self.solid = cu_SOLID_NOT;
-	QSETF(G->self, fld::solid, 826378, 0.0f);
+	QSETF(G->self, fld::solid, 826392, 0.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1395,12 +1395,12 @@ void cu_enf_die ()
 	if (E(G->self)->health < -35.0f)
 	{
 		// cu_Gib ("progs/h_mega.mdl", self.health);
-		qc::cu_Gib(QSTR(53699, "progs/h_mega.mdl"), E(G->self)->health);
+		qc::cu_Gib(QSTR(53706, "progs/h_mega.mdl"), E(G->self)->health);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// sound (self, cu_CHAN_VOICE, "enforcer/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55581, "enforcer/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1421,34 +1421,34 @@ void cu_monster_enforcer_spawn ()
 {
 	QCPP_ENTERF(24399, 7);
 	// self.classname = "monster_enforcer";
-	QSETI(G->self, fld::classname, 826417, QSTR(53639, "monster_enforcer"));
+	QSETI(G->self, fld::classname, 826431, QSTR(53646, "monster_enforcer"));
 	// self.solid = cu_SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 826419, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 826433, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/enforcer.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55463, "progs/enforcer.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(55470, "progs/enforcer.mdl"));
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 80;
-	QSETF(G->self, fld::health, 826428, 80.0f);
+	QSETF(G->self, fld::health, 826442, 80.0f);
 	// self.cu_th_stand = cu_enf_stand1;
-	QSETI(G->self, fld::cu_th_stand, 826430, G->cu_enf_stand1);
+	QSETI(G->self, fld::cu_th_stand, 826444, G->cu_enf_stand1);
 	// self.cu_th_walk = cu_enf_walk1;
-	QSETI(G->self, fld::cu_th_walk, 826432, G->cu_enf_walk1);
+	QSETI(G->self, fld::cu_th_walk, 826446, G->cu_enf_walk1);
 	// self.cu_th_run = cu_enf_run1;
-	QSETI(G->self, fld::cu_th_run, 826434, G->cu_enf_run1);
+	QSETI(G->self, fld::cu_th_run, 826448, G->cu_enf_run1);
 	// self.cu_th_pain = cu_enf_pain;
-	QSETI(G->self, fld::cu_th_pain, 826436, G->cu_enf_pain);
+	QSETI(G->self, fld::cu_th_pain, 826450, G->cu_enf_pain);
 	// self.cu_th_die = cu_enf_die;
-	QSETI(G->self, fld::cu_th_die, 826438, G->cu_enf_die);
+	QSETI(G->self, fld::cu_th_die, 826452, G->cu_enf_die);
 	// self.cu_th_missile = cu_enf_atk1;
-	QSETI(G->self, fld::cu_th_missile, 826440, G->cu_enf_atk1);
+	QSETI(G->self, fld::cu_th_missile, 826454, G->cu_enf_atk1);
 	// self.cu_th_checkattack = cu_enforcer_check_attack;
-	QSETI(G->self, fld::cu_th_checkattack, 826442, G->cu_enforcer_check_attack);
+	QSETI(G->self, fld::cu_th_checkattack, 826456, G->cu_enforcer_check_attack);
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was blasted by an Enforcer";
-		QSETI(G->self, fld::deathtype, 826447, QSTR(76128, "was blasted by an Enforcer"));
+		QSETI(G->self, fld::deathtype, 826461, QSTR(76135, "was blasted by an Enforcer"));
 	}
 	// cu_walkmonster_start();
 	qc::cu_walkmonster_start();
@@ -1462,7 +1462,7 @@ void cu_monster_enforcer_spawner ()
 	QCPP_ENTERF(24400, 2);
 	// void() cu_monster_enforcer_spawner = {cu_mon_spawner_use(cu_monster_enforcer_spawn);}
 	I(OFS_PARM0) = G->cu_monster_enforcer_spawn;
-	QCPP_CALL(826452, 1, qct::cu_mon_spawner_use);
+	QCPP_CALL(826466, 1, qct::cu_mon_spawner_use);
 	QCPP_LEAVE(); return;
 }
 
@@ -1507,33 +1507,33 @@ void cu_monster_enforcer ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model2 ("progs/enforcer.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55463, "progs/enforcer.mdl"));
+	QBUILTIN(qb::precache_model2, QSTR(55470, "progs/enforcer.mdl"));
 	// precache_model2 ("progs/h_mega.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(53699, "progs/h_mega.mdl"));
+	QBUILTIN(qb::precache_model2, QSTR(53706, "progs/h_mega.mdl"));
 	// precache_model2 ("progs/laser.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55580, "progs/laser.mdl"));
+	QBUILTIN(qb::precache_model2, QSTR(55587, "progs/laser.mdl"));
 	// precache_sound2 ("enforcer/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55581, "enforcer/death1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55588, "enforcer/death1.wav"));
 	// precache_sound2 ("enforcer/enfire.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55582, "enforcer/enfire.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55589, "enforcer/enfire.wav"));
 	// precache_sound2 ("enforcer/enfstop.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55583, "enforcer/enfstop.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55590, "enforcer/enfstop.wav"));
 	// precache_sound2 ("enforcer/idle1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55584, "enforcer/idle1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55591, "enforcer/idle1.wav"));
 	// precache_sound2 ("enforcer/pain1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55585, "enforcer/pain1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55592, "enforcer/pain1.wav"));
 	// precache_sound2 ("enforcer/pain2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55586, "enforcer/pain2.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55593, "enforcer/pain2.wav"));
 	// precache_sound2 ("enforcer/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53640, "enforcer/sight1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53647, "enforcer/sight1.wav"));
 	// precache_sound2 ("enforcer/sight2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53641, "enforcer/sight2.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53648, "enforcer/sight2.wav"));
 	// precache_sound2 ("enforcer/sight3.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53642, "enforcer/sight3.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53649, "enforcer/sight3.wav"));
 	// precache_sound2 ("enforcer/sight4.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53643, "enforcer/sight4.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53650, "enforcer/sight4.wav"));
 	// self.health = 80;
-	QSETF(G->self, fld::health, 826493, 80.0f);
+	QSETF(G->self, fld::health, 826507, 80.0f);
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_enforcer_spawner ) ) return;

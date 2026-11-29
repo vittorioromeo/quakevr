@@ -44,15 +44,15 @@ int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 	// setmodel(e, kind == 2 ? "progs/vr_crate2.mdl" : "progs/vr_crate1.mdl");
 	if (kind == 2.0f)
 	{
-		ternary = QSTR(55084, "progs/vr_crate2.mdl");
+		ternary = QSTR(55091, "progs/vr_crate2.mdl");
 	}
 	else
 	{
-		ternary = QSTR(55083, "progs/vr_crate1.mdl");
+		ternary = QSTR(55090, "progs/vr_crate1.mdl");
 	}
 	QBUILTIN(qb::setmodel, e, ternary);
 	// e.angles = '0 1 0' * yaw;
-	QSETV3(e, fld::angles, 142759, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+	QSETV3(e, fld::angles, 142768, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 	// setorigin(e, at);
 	QBUILTIN(qb::setorigin, e, at);
 	// crateplace(e);
@@ -60,17 +60,17 @@ int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 	// VR_Crate_Setup(e, kind);
 	qc::VR_Crate_Setup(e, kind);
 	// dprint(sprintf("test spawn: crate at %v, box %v .. %v, health %.0f\n", e.origin, e.mins, e.maxs, e.health));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55168, "test spawn: crate at %v, box %v .. %v, health %.0f\n"), E(e)->origin, E(e)->mins, E(e)->maxs, E(e)->health));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55175, "test spawn: crate at %v, box %v .. %v, health %.0f\n"), E(e)->origin, E(e)->mins, E(e)->maxs, E(e)->health));
 	// if(stacked)
 	if (stacked != 0.0f)
 	{
 		// entity top = spawn();
 		top = QBUILTINI(qb::spawn);
 		// setmodel(top, "progs/vr_crate1.mdl");
-		QBUILTIN(qb::setmodel, top, QSTR(55083, "progs/vr_crate1.mdl"));
+		QBUILTIN(qb::setmodel, top, QSTR(55090, "progs/vr_crate1.mdl"));
 		// top.angles = '0 1 0' * (yaw + 20);
 		v0 = glm::vec3(0.0f, 1.0f, 0.0f) * (yaw + 20.0f);
-		QSETV3(top, fld::angles, 142786, v0);
+		QSETV3(top, fld::angles, 142795, v0);
 		// setorigin(top, at + '3 0 0');
 		QBUILTIN(qb::setorigin, top, at + glm::vec3(3.0f, 0.0f, 0.0f));
 		// crateplace(top);
@@ -84,7 +84,7 @@ int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 		// VR_Crate_Setup(top, 1);
 		qc::VR_Crate_Setup(top, 1.0f);
 		// dprint(sprintf("test spawn: a crate on it at %v\n", top.origin));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55172, "test spawn: a crate on it at %v\n"), E(top)->origin));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55179, "test spawn: a crate on it at %v\n"), E(top)->origin));
 	}
 	// return e;
 	return QRET(e);
@@ -94,23 +94,23 @@ int VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 {
 	QCPP_ENTERF(1608, 1);
-	float ternary_77489, ternary_77492, t2;
-	int e, ternary, top, ternary_77491;
+	float ternary_77506, ternary_77509, t2;
+	int e, ternary, top, ternary_77508;
 	glm::vec3 v0;
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// setmodel(e, what == 5 ? "progs/vr_crate1.mdl" : "progs/vr_crate2.mdl");
 	if (what == 5.0f)
 	{
-		ternary = QSTR(55083, "progs/vr_crate1.mdl");
+		ternary = QSTR(55090, "progs/vr_crate1.mdl");
 	}
 	else
 	{
-		ternary = QSTR(55084, "progs/vr_crate2.mdl");
+		ternary = QSTR(55091, "progs/vr_crate2.mdl");
 	}
 	QBUILTIN(qb::setmodel, e, ternary);
 	// e.angles = '0 1 0' * yaw;
-	QSETV3(e, fld::angles, 142828, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+	QSETV3(e, fld::angles, 142837, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 	// setorigin(e, at);
 	QBUILTIN(qb::setorigin, e, at);
 	// crateplace(e);
@@ -119,22 +119,22 @@ int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 	if (what == 3.0f)
 	{
 		// e.angles_z = 90;
-		QSETF(e, fld::angles_z, 142837, 90.0f);
+		QSETF(e, fld::angles_z, 142846, 90.0f);
 		// setorigin(e, e.origin - '0 0 3.5'); // (lying: 20 under its middle, not 24; it drops the half unit)
 		QBUILTIN(qb::setorigin, e, E(e)->origin - glm::vec3(0.0f, 0.0f, 3.5f));
 	}
 	// VR_Crate_Setup(e, what == 5 ? 1 : 2);
 	if (what == 5.0f)
 	{
-		ternary_77489 = 1.0f;
+		ternary_77506 = 1.0f;
 	}
 	else
 	{
-		ternary_77489 = 2.0f;
+		ternary_77506 = 2.0f;
 	}
-	qc::VR_Crate_Setup(e, ternary_77489);
+	qc::VR_Crate_Setup(e, ternary_77506);
 	// dprint(sprintf("test spawn: climb crate at %v, angles %v, box %v .. %v\n", e.origin, e.angles, e.mins, e.maxs));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55176, "test spawn: climb crate at %v, angles %v, box %v .. %v\n"), E(e)->origin, E(e)->angles, E(e)->mins, E(e)->maxs));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55183, "test spawn: climb crate at %v, angles %v, box %v .. %v\n"), E(e)->origin, E(e)->angles, E(e)->mins, E(e)->maxs));
 	// if(what == 2 || what == 4)
 	if ((what == 2.0f) || (what == 4.0f))
 	{
@@ -143,15 +143,15 @@ int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		// setmodel(top, what == 2 ? "progs/vr_crate2.mdl" : "progs/vr_crate1.mdl");
 		if (what == 2.0f)
 		{
-			ternary_77491 = QSTR(55084, "progs/vr_crate2.mdl");
+			ternary_77508 = QSTR(55091, "progs/vr_crate2.mdl");
 		}
 		else
 		{
-			ternary_77491 = QSTR(55083, "progs/vr_crate1.mdl");
+			ternary_77508 = QSTR(55090, "progs/vr_crate1.mdl");
 		}
-		QBUILTIN(qb::setmodel, top, ternary_77491);
+		QBUILTIN(qb::setmodel, top, ternary_77508);
 		// top.angles = e.angles;
-		QSETV3(top, fld::angles, 142875, E(e)->angles);
+		QSETV3(top, fld::angles, 142884, E(e)->angles);
 		// setorigin(top, at);
 		QBUILTIN(qb::setorigin, top, at);
 		// crateplace(top);
@@ -165,15 +165,15 @@ int VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		// VR_Crate_Setup(top, what == 2 ? 2 : 1);
 		if (what == 2.0f)
 		{
-			ternary_77492 = 2.0f;
+			ternary_77509 = 2.0f;
 		}
 		else
 		{
-			ternary_77492 = 1.0f;
+			ternary_77509 = 1.0f;
 		}
-		qc::VR_Crate_Setup(top, ternary_77492);
+		qc::VR_Crate_Setup(top, ternary_77509);
 		// dprint(sprintf("test spawn: a crate on it at %v, box %v .. %v\n", top.origin, top.mins, top.maxs));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55177, "test spawn: a crate on it at %v, box %v .. %v\n"), E(top)->origin, E(top)->mins, E(top)->maxs));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55184, "test spawn: a crate on it at %v, box %v .. %v\n"), E(top)->origin, E(top)->mins, E(top)->maxs));
 	}
 	// return e;
 	return QRET(e);

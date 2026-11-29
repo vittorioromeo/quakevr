@@ -127,7 +127,7 @@ int cu_GetLightStyle (float cu_st)
 	if (G->cu_icantsee != 0.0f)
 	{
 		// return "z";
-		return QRET(QSTR(55414, "z"));
+		return QRET(QSTR(55421, "z"));
 	}
 	// return cu_light0;
 	return QRET(G->cu_light0);
@@ -140,51 +140,51 @@ void cu_InitLightStyles ()
 	// lightstyle(0, cu_light0);
 	F(OFS_PARM0) = 0.0f;
 	I(OFS_PARM1) = G->cu_light0;
-	QCPP_BUILTIN(807535, 2, 31); // lightstyle
+	QCPP_BUILTIN(807549, 2, 31); // lightstyle
 	// lightstyle(1, cu_light1);
 	F(OFS_PARM0) = 1.0f;
 	I(OFS_PARM1) = G->cu_light1;
-	QCPP_BUILTIN(807538, 2, 31); // lightstyle
+	QCPP_BUILTIN(807552, 2, 31); // lightstyle
 	// lightstyle(2, cu_light2);
 	F(OFS_PARM0) = 2.0f;
 	I(OFS_PARM1) = G->cu_light2;
-	QCPP_BUILTIN(807541, 2, 31); // lightstyle
+	QCPP_BUILTIN(807555, 2, 31); // lightstyle
 	// lightstyle(3, cu_light3);
 	F(OFS_PARM0) = 3.0f;
 	I(OFS_PARM1) = G->cu_light3;
-	QCPP_BUILTIN(807544, 2, 31); // lightstyle
+	QCPP_BUILTIN(807558, 2, 31); // lightstyle
 	// lightstyle(4, cu_light4);
 	F(OFS_PARM0) = 4.0f;
 	I(OFS_PARM1) = G->cu_light4;
-	QCPP_BUILTIN(807547, 2, 31); // lightstyle
+	QCPP_BUILTIN(807561, 2, 31); // lightstyle
 	// lightstyle(5, cu_light5);
 	F(OFS_PARM0) = 5.0f;
 	I(OFS_PARM1) = G->cu_light5;
-	QCPP_BUILTIN(807550, 2, 31); // lightstyle
+	QCPP_BUILTIN(807564, 2, 31); // lightstyle
 	// lightstyle(6, cu_light6);
 	F(OFS_PARM0) = 6.0f;
 	I(OFS_PARM1) = G->cu_light6;
-	QCPP_BUILTIN(807553, 2, 31); // lightstyle
+	QCPP_BUILTIN(807567, 2, 31); // lightstyle
 	// lightstyle(7, cu_light7);
 	F(OFS_PARM0) = 7.0f;
 	I(OFS_PARM1) = G->cu_light7;
-	QCPP_BUILTIN(807556, 2, 31); // lightstyle
+	QCPP_BUILTIN(807570, 2, 31); // lightstyle
 	// lightstyle(8, cu_light8);
 	F(OFS_PARM0) = 8.0f;
 	I(OFS_PARM1) = G->cu_light8;
-	QCPP_BUILTIN(807559, 2, 31); // lightstyle
+	QCPP_BUILTIN(807573, 2, 31); // lightstyle
 	// lightstyle(9, cu_light9);
 	F(OFS_PARM0) = 9.0f;
 	I(OFS_PARM1) = G->cu_light9;
-	QCPP_BUILTIN(807562, 2, 31); // lightstyle
+	QCPP_BUILTIN(807576, 2, 31); // lightstyle
 	// lightstyle(10, cu_light10);
 	F(OFS_PARM0) = 10.0f;
 	I(OFS_PARM1) = G->cu_light10;
-	QCPP_BUILTIN(807565, 2, 31); // lightstyle
+	QCPP_BUILTIN(807579, 2, 31); // lightstyle
 	// lightstyle(11, cu_light11);
 	F(OFS_PARM0) = 11.0f;
 	I(OFS_PARM1) = G->cu_light11;
-	QCPP_BUILTIN(807568, 2, 31); // lightstyle
+	QCPP_BUILTIN(807582, 2, 31); // lightstyle
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -210,14 +210,14 @@ void cu_light_use ()
 			QBUILTIN(qb::lightstyle, E(G->self)->style, F(OFS_RETURN));
 			// self.spawnflags = self.spawnflags - cu_START_OFF;
 		}
-		QSETF(G->self, fld::spawnflags, 807588, E(G->self)->spawnflags - G->TRUE_);
+		QSETF(G->self, fld::spawnflags, 807602, E(G->self)->spawnflags - G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// lightstyle(self.style, cu_light_off);
 	QBUILTIN(qb::lightstyle, E(G->self)->style, G->cu_light_off);
 	// self.spawnflags = self.spawnflags | cu_START_OFF;
-	QSETF(G->self, fld::spawnflags, 807596, (float)((int)E(G->self)->spawnflags | (int)G->TRUE_));
+	QSETF(G->self, fld::spawnflags, 807610, (float)((int)E(G->self)->spawnflags | (int)G->TRUE_));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -243,12 +243,12 @@ void cu_bmodel_lightstyle (int cu_b, float cu_opacity)
 	// if (cu_opacity == 0) cu_b.cu_alpha2 = -1;
 	if (cu_opacity == 0.0f)
 	{
-		QSETF(cu_b, fld::cu_alpha2, 807616, -1.0f);
+		QSETF(cu_b, fld::cu_alpha2, 807630, -1.0f);
 		// else cu_b.cu_alpha2 = cu_opacity;
 	}
 	else
 	{
-		QSETF(cu_b, fld::cu_alpha2, 807619, cu_opacity);
+		QSETF(cu_b, fld::cu_alpha2, 807633, cu_opacity);
 		// if (cu_b.cu_customflags & cu_CFL_INVLIGHT)
 	}
 	if ((float)((int)E(cu_b)->cu_customflags & (int)G->TRUE_) != 0.0f)
@@ -286,70 +286,70 @@ int cu_light_str (float cu_f)
 	// if (cu_bright <= 0 ) return "a";
 	if (cu_bright <= 0.0f)
 	{
-		return QRET(QSTR(55400, "a"));
+		return QRET(QSTR(55407, "a"));
 	}
 	// if (cu_bright >= 12) return "m";
 	if (cu_bright >= 12.0f)
 	{
-		return QRET(QSTR(55412, "m"));
+		return QRET(QSTR(55419, "m"));
 	}
 	// if (cu_bright == 1 ) return "b";
 	if (cu_bright == 1.0f)
 	{
-		return QRET(QSTR(55401, "b"));
+		return QRET(QSTR(55408, "b"));
 	}
 	// if (cu_bright == 2 ) return "c";
 	if (cu_bright == 2.0f)
 	{
-		return QRET(QSTR(55402, "c"));
+		return QRET(QSTR(55409, "c"));
 	}
 	// if (cu_bright == 3 ) return "d";
 	if (cu_bright == 3.0f)
 	{
-		return QRET(QSTR(55403, "d"));
+		return QRET(QSTR(55410, "d"));
 	}
 	// if (cu_bright == 4 ) return "e";
 	if (cu_bright == 4.0f)
 	{
-		return QRET(QSTR(55404, "e"));
+		return QRET(QSTR(55411, "e"));
 	}
 	// if (cu_bright == 5 ) return "f";
 	if (cu_bright == 5.0f)
 	{
-		return QRET(QSTR(55405, "f"));
+		return QRET(QSTR(55412, "f"));
 	}
 	// if (cu_bright == 6 ) return "g";
 	if (cu_bright == 6.0f)
 	{
-		return QRET(QSTR(55406, "g"));
+		return QRET(QSTR(55413, "g"));
 	}
 	// if (cu_bright == 7 ) return "h";
 	if (cu_bright == 7.0f)
 	{
-		return QRET(QSTR(55407, "h"));
+		return QRET(QSTR(55414, "h"));
 	}
 	// if (cu_bright == 8 ) return "i";
 	if (cu_bright == 8.0f)
 	{
-		return QRET(QSTR(55408, "i"));
+		return QRET(QSTR(55415, "i"));
 	}
 	// if (cu_bright == 9 ) return "j";
 	if (cu_bright == 9.0f)
 	{
-		return QRET(QSTR(55409, "j"));
+		return QRET(QSTR(55416, "j"));
 	}
 	// if (cu_bright == 10) return "k";
 	if (cu_bright == 10.0f)
 	{
-		return QRET(QSTR(55410, "k"));
+		return QRET(QSTR(55417, "k"));
 	}
 	// if (cu_bright == 11) return "l";
 	if (cu_bright == 11.0f)
 	{
-		return QRET(QSTR(55411, "l"));
+		return QRET(QSTR(55418, "l"));
 	}
 	// return "a";
-	return QRET(QSTR(55400, "a"));
+	return QRET(QSTR(55407, "a"));
 }
 
 // copper/cu_lights.qc:226
@@ -365,7 +365,7 @@ void cu_light_inc_use ()
 			QCPP_LEAVE(); return;
 		}
 		// self.cu_cnt = self.cu_cnt + 1;
-		QSETF(G->self, fld::cu_cnt, 807699, E(G->self)->cu_cnt + 1.0f);
+		QSETF(G->self, fld::cu_cnt, 807713, E(G->self)->cu_cnt + 1.0f);
 		// else
 		// if (self.cu_cnt == 0) return;
 	}
@@ -376,7 +376,7 @@ void cu_light_inc_use ()
 			QCPP_LEAVE(); return;
 		}
 		// self.cu_cnt = self.cu_cnt - 1;
-		QSETF(G->self, fld::cu_cnt, 807708, E(G->self)->cu_cnt - 1.0f);
+		QSETF(G->self, fld::cu_cnt, 807722, E(G->self)->cu_cnt - 1.0f);
 		// lightstyle(self.style, cu_light_str(self.cu_cnt / self.count));
 	}
 	I(OFS_RETURN) = qc::cu_light_str(E(G->self)->cu_cnt / E(G->self)->count);
@@ -410,7 +410,7 @@ void cu_light_message ()
 		}
 		// cu_dprint5("\bwarning:\b light at ", vtos(self.origin), " with message ", self.message, " but no style # set\n");
 		QBUILTIN(qb::vtos, E(G->self)->origin);
-		qc::cu_dprint5(QSTR(75983, "........ light at "), QI(F(OFS_RETURN)), QSTR(75984, " with message "), QI(QF(E(G->self)->message)), QSTR(75985, " but no style # set\n"));
+		qc::cu_dprint5(QSTR(75990, "........ light at "), QI(F(OFS_RETURN)), QSTR(75991, " with message "), QI(QF(E(G->self)->message)), QSTR(75992, " but no style # set\n"));
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -427,14 +427,14 @@ void cu_light_oldstyle ()
 		if (E(G->self)->count > 0.0f)
 		{
 			// self.use = cu_light_inc_use;
-			QSETI(G->self, fld::use, 807750, G->cu_light_inc_use);
+			QSETI(G->self, fld::use, 807764, G->cu_light_inc_use);
 			// if (self.spawnflags & cu_START_OFF)
 			if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 			{
 				// lightstyle(self.style, cu_light_off);
 				QBUILTIN(qb::lightstyle, E(G->self)->style, G->cu_light_off);
 				// self.cu_cnt = 0;
-				QSETF(G->self, fld::cu_cnt, 807759, 0.0f);
+				QSETF(G->self, fld::cu_cnt, 807773, 0.0f);
 				// return;
 				QCPP_LEAVE(); return;
 			}
@@ -442,12 +442,12 @@ void cu_light_oldstyle ()
 			I(OFS_RETURN) = qc::cu_GetLightStyle(E(G->self)->cu_oldstyle);
 			QBUILTIN(qb::lightstyle, E(G->self)->style, F(OFS_RETURN));
 			// self.cu_cnt = self.count;
-			QSETF(G->self, fld::cu_cnt, 807768, E(G->self)->count);
+			QSETF(G->self, fld::cu_cnt, 807782, E(G->self)->count);
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// self.use = cu_light_use;
-		QSETI(G->self, fld::use, 807771, G->cu_light_use);
+		QSETI(G->self, fld::use, 807785, G->cu_light_use);
 		// if (self.spawnflags & cu_START_OFF)
 		if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
@@ -504,7 +504,7 @@ Keys:
 void cu_light ()
 {
 	QCPP_ENTERF(22571, 1);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// cu_light_message();
 	qc::cu_light_message();
@@ -572,24 +572,24 @@ void cu_light_fluoro ()
 	if (E(G->self)->style >= 32.0f)
 	{
 		// self.use = cu_light_use;
-		QSETI(G->self, fld::use, 807803, G->cu_light_use);
+		QSETI(G->self, fld::use, 807817, G->cu_light_use);
 		// if (self.spawnflags & cu_START_OFF)
 		if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// lightstyle(self.style, "a");
-			QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55400, "a"));
+			QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55407, "a"));
 			// else
 			// lightstyle(self.style, "m");
 		}
 		else
 		{
-			QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55412, "m"));
+			QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55419, "m"));
 			// precache_sound ("ambience/fl_hum1.wav");
 		}
 	}
-	QBUILTIN(qb::precache_sound, QSTR(56709, "ambience/fl_hum1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56716, "ambience/fl_hum1.wav"));
 	// ambientsound (self.origin, "ambience/fl_hum1.wav", 0.5, cu_ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(56709, "ambience/fl_hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(56716, "ambience/fl_hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -635,12 +635,12 @@ void cu_light_fluorospark ()
 	if (!QI(E(G->self)->style))
 	{
 		// self.style = 10;
-		QSETF(G->self, fld::style, 807826, 10.0f);
+		QSETF(G->self, fld::style, 807840, 10.0f);
 	}
 	// precache_sound ("ambience/buzz1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56710, "ambience/buzz1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56717, "ambience/buzz1.wav"));
 	// ambientsound (self.origin, "ambience/buzz1.wav", 0.5, cu_ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(56710, "ambience/buzz1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(56717, "ambience/buzz1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -683,15 +683,15 @@ void cu_light_globe ()
 {
 	QCPP_ENTERF(22574, 2);
 	// precache_model ("progs/s_light.spr");
-	I(OFS_PARM0) = QSTR(56711, "progs/s_light.spr");
-	QCPP_BUILTIN(807837, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(56718, "progs/s_light.spr");
+	QCPP_BUILTIN(807851, 1, 19); // precache_model
 	// setmodel (self, "progs/s_light.spr");
 	I(OFS_PARM0) = G->self;
-	I(OFS_PARM1) = QSTR(56711, "progs/s_light.spr");
-	QCPP_BUILTIN(807840, 2, 4); // setmodel
+	I(OFS_PARM1) = QSTR(56718, "progs/s_light.spr");
+	QCPP_BUILTIN(807854, 2, 4); // setmodel
 	// makestatic (self);
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(807842, 1, 47); // makestatic
+	QCPP_BUILTIN(807856, 1, 47); // makestatic
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -706,9 +706,9 @@ void cu_FireAmbient ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_sound ("ambience/fire1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55264, "ambience/fire1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55271, "ambience/fire1.wav"));
 	// ambientsound (self.origin, "ambience/fire1.wav", 0.5, cu_ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(55264, "ambience/fire1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(55271, "ambience/fire1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -759,17 +759,17 @@ void cu_light_torch_small_walltorch ()
 {
 	QCPP_ENTERF(22576, 2);
 	// precache_model ("progs/flame.mdl");
-	I(OFS_PARM0) = QSTR(56712, "progs/flame.mdl");
-	QCPP_BUILTIN(807858, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(56719, "progs/flame.mdl");
+	QCPP_BUILTIN(807872, 1, 19); // precache_model
 	// setmodel (self, "progs/flame.mdl");
 	I(OFS_PARM0) = G->self;
-	I(OFS_PARM1) = QSTR(56712, "progs/flame.mdl");
-	QCPP_BUILTIN(807861, 2, 4); // setmodel
+	I(OFS_PARM1) = QSTR(56719, "progs/flame.mdl");
+	QCPP_BUILTIN(807875, 2, 4); // setmodel
 	// cu_FireAmbient ();
-	QCPP_CALL(807862, 0, qct::cu_FireAmbient);
+	QCPP_CALL(807876, 0, qct::cu_FireAmbient);
 	// makestatic (self);
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(807864, 1, 47); // makestatic
+	QCPP_BUILTIN(807878, 1, 47); // makestatic
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -820,11 +820,11 @@ void cu_light_flame_large_yellow ()
 {
 	QCPP_ENTERF(22577, 2);
 	// precache_model ("progs/flame2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55316, "progs/flame2.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(55323, "progs/flame2.mdl"));
 	// setmodel (self, "progs/flame2.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55316, "progs/flame2.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(55323, "progs/flame2.mdl"));
 	// self.frame = 1;
-	QSETF(G->self, fld::frame, 807871, 1.0f);
+	QSETF(G->self, fld::frame, 807885, 1.0f);
 	// cu_FireAmbient ();
 	qc::cu_FireAmbient();
 	// makestatic (self);
@@ -879,17 +879,17 @@ void cu_light_flame_small_yellow ()
 {
 	QCPP_ENTERF(22578, 2);
 	// precache_model ("progs/flame2.mdl");
-	I(OFS_PARM0) = QSTR(55316, "progs/flame2.mdl");
-	QCPP_BUILTIN(807878, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55323, "progs/flame2.mdl");
+	QCPP_BUILTIN(807892, 1, 19); // precache_model
 	// setmodel (self, "progs/flame2.mdl");
 	I(OFS_PARM0) = G->self;
-	I(OFS_PARM1) = QSTR(55316, "progs/flame2.mdl");
-	QCPP_BUILTIN(807881, 2, 4); // setmodel
+	I(OFS_PARM1) = QSTR(55323, "progs/flame2.mdl");
+	QCPP_BUILTIN(807895, 2, 4); // setmodel
 	// cu_FireAmbient ();
-	QCPP_CALL(807882, 0, qct::cu_FireAmbient);
+	QCPP_CALL(807896, 0, qct::cu_FireAmbient);
 	// makestatic (self);
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(807884, 1, 47); // makestatic
+	QCPP_BUILTIN(807898, 1, 47); // makestatic
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -902,7 +902,7 @@ void cu_light_flame_small_white ()
 {
 	QCPP_ENTERF(22579, 1);
 	// cu_light_flame_small_yellow();
-	QCPP_CALL(807886, 0, qct::cu_light_flame_small_yellow);
+	QCPP_CALL(807900, 0, qct::cu_light_flame_small_yellow);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -914,12 +914,12 @@ void cu_light_candle_bob ()
 	glm::vec3 v0;
 	// self.dest = cu_func_bobbing_pos(time / self.speed + self.delay);
 	QSETV(OFS_RETURN, qc::cu_func_bobbing_pos((G->time / E(G->self)->speed) + E(G->self)->delay));
-	QSETV3(G->self, fld::dest, 807893, QV(OFS_RETURN));
+	QSETV3(G->self, fld::dest, 807907, QV(OFS_RETURN));
 	// self.velocity = (self.dest - self.origin) / self.cu_length;
 	v0 = (E(G->self)->dest - E(G->self)->origin) * (1.0f / E(G->self)->cu_length);
-	QSETV3(G->self, fld::velocity, 807901, v0);
+	QSETV3(G->self, fld::velocity, 807915, v0);
 	// self.nextthink = time + self.cu_length;
-	QSETF(G->self, fld::nextthink, 807905, G->time + E(G->self)->cu_length);
+	QSETF(G->self, fld::nextthink, 807919, G->time + E(G->self)->cu_length);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -937,26 +937,26 @@ float cu_light_candle_check_bob ()
 	}
 	// self.delay = random();
 	F(OFS_RETURN) = qbi::random();
-	QSETF(G->self, fld::delay, 807913, F(OFS_RETURN));
+	QSETF(G->self, fld::delay, 807927, F(OFS_RETURN));
 	// self.noise = ("misc/null.wav");
-	QSETI(G->self, fld::noise, 807915, QSTR(54319, "misc/null.wav"));
+	QSETI(G->self, fld::noise, 807929, QSTR(54326, "misc/null.wav"));
 	// self.noise1 = ("misc/null.wav");
-	QSETI(G->self, fld::noise1, 807917, QSTR(54319, "misc/null.wav"));
+	QSETI(G->self, fld::noise1, 807931, QSTR(54326, "misc/null.wav"));
 	// if (!self.distance)
 	if (!QI(E(G->self)->distance))
 	{
 		// self.distance = 16;
-		QSETF(G->self, fld::distance, 807921, 16.0f);
+		QSETF(G->self, fld::distance, 807935, 16.0f);
 	}
 	// self.distance += 6 * cu_crandom();
 	t0 = 6.0f * qc::cu_crandom();
 	t0 = E(G->self)->distance + t0;
-	QSETF(G->self, fld::distance, 807927, t0);
+	QSETF(G->self, fld::distance, 807941, t0);
 	// if (!self.speed)
 	if (!QI(E(G->self)->speed))
 	{
 		// self.speed = 1;
-		QSETF(G->self, fld::speed, 807931, 1.0f);
+		QSETF(G->self, fld::speed, 807945, 1.0f);
 	}
 	// self.speed = (1 / self.speed) * (self.distance / (2 + random() + random()));
 	t0 = 1.0f / E(G->self)->speed;
@@ -964,31 +964,31 @@ float cu_light_candle_check_bob ()
 	t2 = 2.0f + qbi::random();
 	t2 = t2 + qbi::random();
 	t0 = t0 * (t1 / t2);
-	QSETF(G->self, fld::speed, 807942, t0);
+	QSETF(G->self, fld::speed, 807956, t0);
 	// self.wait = self.speed;
-	t1 = QF(QCPP_ADDRESS(G->self, fld::wait, 807945));
+	t1 = QF(QCPP_ADDRESS(G->self, fld::wait, 807959));
 	QCPP_STOREP(QI(t1), QI(E(G->self)->speed));
 	// self.movedir = '0 0 1';
-	QSETV3(G->self, fld::movedir, 807947, glm::vec3(0.0f, 0.0f, 1.0f));
+	QSETV3(G->self, fld::movedir, 807961, glm::vec3(0.0f, 0.0f, 1.0f));
 	// if (!self.pos1 && !self.pos2)
 	if (qvnot(E(G->self)->pos1) && qvnot(E(G->self)->pos2))
 	{
 		// self.pos1 = self.origin + self.distance * 0.5 * self.movedir;
 		v0 = E(G->self)->origin + ((E(G->self)->distance * 0.5f) * E(G->self)->movedir);
-		QSETV3(G->self, fld::pos1, 807962, v0);
+		QSETV3(G->self, fld::pos1, 807976, v0);
 		// self.pos2 = self.origin - self.distance * 0.5 * self.movedir;
 		v0 = E(G->self)->origin - ((E(G->self)->distance * 0.5f) * E(G->self)->movedir);
-		QSETV3(G->self, fld::pos2, 807970, v0);
+		QSETV3(G->self, fld::pos2, 807984, v0);
 	}
 	// self.cu_length = cu_min(0.1, self.wait / 6);
 	F(OFS_RETURN) = qc::cu_min(0.100000001f, E(G->self)->wait / 6.0f);
-	QSETF(G->self, fld::cu_length, 807977, F(OFS_RETURN));
+	QSETF(G->self, fld::cu_length, 807991, F(OFS_RETURN));
 	// self.movetype = cu_MOVETYPE_NOCLIP;
-	QSETF(G->self, fld::movetype, 807979, G->FL_CLIENT_);
+	QSETF(G->self, fld::movetype, 807993, G->FL_CLIENT_);
 	// self.think = cu_light_candle_bob;
-	QSETI(G->self, fld::think, 807981, G->cu_light_candle_bob);
+	QSETI(G->self, fld::think, 807995, G->cu_light_candle_bob);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 807984, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 807998, G->time + 0.100000001f);
 	// setorigin (self, cu_func_bobbing_pos(time / self.speed + self.delay));
 	QSETV(OFS_RETURN, qc::cu_func_bobbing_pos((G->time / E(G->self)->speed) + E(G->self)->delay));
 	QBUILTIN(qb::setorigin, G->self, QV(OFS_RETURN));
@@ -1004,14 +1004,14 @@ void cu_light_candle_group_off ()
 	// cu_c = self;
 	cu_c = G->self;
 	// cu_c.frame = cu_not(cu_c.frame, 1);
-s807996:
+s808010:
 	QCPP_LOOP(3);
 	F(OFS_RETURN) = qc::cu_not(E(cu_c)->frame, 1.0f);
-	QSETF(cu_c, fld::frame, 807999, F(OFS_RETURN));
+	QSETF(cu_c, fld::frame, 808013, F(OFS_RETURN));
 	// cu_c = cu_c.cu_buddy;
 	cu_c = E(cu_c)->cu_buddy;
 	// } while (cu_c != self && cu_c != world);
-	if ((cu_c != G->self) && (cu_c != G->world)) goto s807996;
+	if ((cu_c != G->self) && (cu_c != G->world)) goto s808010;
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1024,13 +1024,13 @@ void cu_light_candle_group_on ()
 	// cu_c = self;
 	cu_c = G->self;
 	// cu_c.frame |= 1;
-s808008:
+s808022:
 	QCPP_LOOP(9);
-	QSETF(cu_c, fld::frame, 808010, (float)((int)E(cu_c)->frame | (int)1.0f));
+	QSETF(cu_c, fld::frame, 808024, (float)((int)E(cu_c)->frame | (int)1.0f));
 	// cu_c = cu_c.cu_buddy;
 	cu_c = E(cu_c)->cu_buddy;
 	// } while (cu_c != self && cu_c != world);
-	if ((cu_c != G->self) && (cu_c != G->world)) goto s808008;
+	if ((cu_c != G->self) && (cu_c != G->world)) goto s808022;
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1069,25 +1069,25 @@ void cu_light_candle_group ()
 		cu_c = G->self;
 		cu_clast = G->self;
 		// cu_c = find(cu_c, targetname, cu_oh);
-s808032:
+s808046:
 		QCPP_LOOP(4);
 		cu_c = QBUILTINI(qb::find, cu_c, fld::targetname, cu_oh);
 		// if (cu_c.classname == "light_candle")
-		if (QCPP_SEQ(E(cu_c)->classname, QSTR(75986, "light_candle")))
+		if (QCPP_SEQ(E(cu_c)->classname, QSTR(75993, "light_candle")))
 		{
 			// cu_clast.cu_buddy = cu_c;
-			QSETI(cu_clast, fld::cu_buddy, 808040, cu_c);
+			QSETI(cu_clast, fld::cu_buddy, 808054, cu_c);
 			// cu_c.targetname = cu_string_null;
-			QSETI(cu_c, fld::targetname, 808042, G->cu_string_null);
+			QSETI(cu_c, fld::targetname, 808056, G->cu_string_null);
 			// cu_clast = cu_c;
 			cu_clast = cu_c;
 		}
 		// } while (cu_c != world);
-		if (cu_c != G->world) goto s808032;
+		if (cu_c != G->world) goto s808046;
 		// self.targetname = cu_oh;
-		QSETI(G->self, fld::targetname, 808047, cu_oh);
+		QSETI(G->self, fld::targetname, 808061, cu_oh);
 		// self.use = cu_light_candle_use;
-		QSETI(G->self, fld::use, 808049, G->cu_light_candle_use);
+		QSETI(G->self, fld::use, 808063, G->cu_light_candle_use);
 	}
 	// cu_light_candle_check_bob();
 	qc::cu_light_candle_check_bob();
@@ -1111,7 +1111,7 @@ if FLOATING, will automatically become a gentle func_bobbing:
 void cu_light_candle ()
 {
 	QCPP_ENTERF(22586, 2);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!self.cu_width)
 	if (!QI(E(G->self)->cu_width))
@@ -1121,7 +1121,7 @@ void cu_light_candle ()
 		t0 = F(OFS_RETURN);
 		t0 = t0 + qc::mod(E(G->self)->origin.y, 13.0f);
 		t0 = 1.0f + qbi::floor(qc::mod(qbi::fabs(t0 - E(G->self)->origin.z), 3.0f));
-		t1 = QF(QCPP_ADDRESS(G->self, fld::cu_width, 808072));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::cu_width, 808086));
 		QCPP_STOREP(QI(t1), QI(t0));
 	}
 	// if (!self.height)
@@ -1132,7 +1132,7 @@ void cu_light_candle ()
 		t0 = F(OFS_RETURN);
 		t0 = t0 + qc::mod(E(G->self)->origin.y, 7.0f);
 		t0 = 1.0f + qbi::floor(qc::mod(qbi::fabs(t0 - E(G->self)->origin.z), 3.0f));
-		t1 = QF(QCPP_ADDRESS(G->self, fld::height, 808093));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::height, 808107));
 		QCPP_STOREP(QI(t1), QI(t0));
 	}
 	// if (self.angles == cu_VEC_ORIGIN)
@@ -1143,7 +1143,7 @@ void cu_light_candle ()
 		t0 = F(OFS_RETURN);
 		t0 = t0 + qc::mod(E(G->self)->origin.y, 23.0f);
 		t0 = qbi::floor(qc::mod(qbi::fabs(t0 - E(G->self)->origin.z), 10.0f)) * 36.0f;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::angles_y, 808115));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::angles_y, 808129));
 		QCPP_STOREP(QI(t1), QI(t0));
 	}
 	// if (self.height == 1)
@@ -1151,17 +1151,17 @@ void cu_light_candle ()
 	{
 	case 1:
 		// self.model = "progs/candle1.mdl";
-		QSETI(G->self, fld::model, 808120, QSTR(75987, "progs/candle1.mdl"));
+		QSETI(G->self, fld::model, 808134, QSTR(75994, "progs/candle1.mdl"));
 		// else if (self.height == 2)
 		break;
 	case 2:
 		// self.model = "progs/candle2.mdl";
-		QSETI(G->self, fld::model, 808126, QSTR(75988, "progs/candle2.mdl"));
+		QSETI(G->self, fld::model, 808140, QSTR(75995, "progs/candle2.mdl"));
 		// else if (self.height == 3)
 		break;
 	case 3:
 		// self.model = "progs/candle3.mdl";
-		QSETI(G->self, fld::model, 808132, QSTR(75989, "progs/candle3.mdl"));
+		QSETI(G->self, fld::model, 808146, QSTR(75996, "progs/candle3.mdl"));
 		break;
 	}
 	// precache_model2(self.model);
@@ -1173,24 +1173,24 @@ void cu_light_candle ()
 	{
 	case 1:
 		// self.frame = 4;
-		QSETF(G->self, fld::frame, 808142, 4.0f);
+		QSETF(G->self, fld::frame, 808156, 4.0f);
 		// else if (self.cu_width == 2)
 		break;
 	case 2:
 		// self.frame = 0;
-		QSETF(G->self, fld::frame, 808148, 0.0f);
+		QSETF(G->self, fld::frame, 808162, 0.0f);
 		// else if (self.cu_width == 3)
 		break;
 	case 3:
 		// self.frame = 2;
-		QSETF(G->self, fld::frame, 808154, 2.0f);
+		QSETF(G->self, fld::frame, 808168, 2.0f);
 		break;
 	}
 	// if (!(self.spawnflags & cu_START_OFF))
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_)))
 	{
 		// self.frame += 1;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::frame, 808161));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::frame, 808175));
 		QCPP_STOREP(QI(t1), QI(E(G->self)->frame + 1.0f));
 	}
 	// cu_light_message();
@@ -1206,9 +1206,9 @@ void cu_light_candle ()
 		// cu_light_oldstyle();
 		qc::cu_light_oldstyle();
 		// self.think = cu_light_candle_group;
-		QSETI(G->self, fld::think, 808172, G->cu_light_candle_group);
+		QSETI(G->self, fld::think, 808186, G->cu_light_candle_group);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 808175, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 808189, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1245,13 +1245,13 @@ int cu_target_lightstyle_next ()
 		if (QCPP_SEQ(E(cu_tls)->noise, G->cu_string_null))
 		{
 			// cu_tls.state = 0;
-			QSETF(cu_tls, fld::state, 808195, 0.0f);
+			QSETF(cu_tls, fld::state, 808209, 0.0f);
 			// else
 			// cu_tls.state += 1;
 		}
 		else
 		{
-			QSETF(cu_tls, fld::state, 808200, E(cu_tls)->state + 1.0f);
+			QSETF(cu_tls, fld::state, 808214, E(cu_tls)->state + 1.0f);
 			// return cu_tls.message;
 		}
 		return QRET(E(cu_tls)->message);
@@ -1263,13 +1263,13 @@ int cu_target_lightstyle_next ()
 		if (QCPP_SEQ(E(cu_tls)->noise1, G->cu_string_null))
 		{
 			// cu_tls.state = 0;
-			QSETF(cu_tls, fld::state, 808210, 0.0f);
+			QSETF(cu_tls, fld::state, 808224, 0.0f);
 			// else
 			// cu_tls.state += 1;
 		}
 		else
 		{
-			QSETF(cu_tls, fld::state, 808215, E(cu_tls)->state + 1.0f);
+			QSETF(cu_tls, fld::state, 808229, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise;
 		}
 		return QRET(E(cu_tls)->noise);
@@ -1281,13 +1281,13 @@ int cu_target_lightstyle_next ()
 		if (QCPP_SEQ(E(cu_tls)->noise2, G->cu_string_null))
 		{
 			// cu_tls.state = 0;
-			QSETF(cu_tls, fld::state, 808225, 0.0f);
+			QSETF(cu_tls, fld::state, 808239, 0.0f);
 			// else
 			// cu_tls.state += 1;
 		}
 		else
 		{
-			QSETF(cu_tls, fld::state, 808230, E(cu_tls)->state + 1.0f);
+			QSETF(cu_tls, fld::state, 808244, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise1;
 		}
 		return QRET(E(cu_tls)->noise1);
@@ -1299,13 +1299,13 @@ int cu_target_lightstyle_next ()
 		if (QCPP_SEQ(E(cu_tls)->noise3, G->cu_string_null))
 		{
 			// cu_tls.state = 0;
-			QSETF(cu_tls, fld::state, 808240, 0.0f);
+			QSETF(cu_tls, fld::state, 808254, 0.0f);
 			// else
 			// cu_tls.state += 1;
 		}
 		else
 		{
-			QSETF(cu_tls, fld::state, 808245, E(cu_tls)->state + 1.0f);
+			QSETF(cu_tls, fld::state, 808259, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise2;
 		}
 		return QRET(E(cu_tls)->noise2);
@@ -1317,13 +1317,13 @@ int cu_target_lightstyle_next ()
 		if (QCPP_SEQ(E(cu_tls)->noise4, G->cu_string_null))
 		{
 			// cu_tls.state = 0;
-			QSETF(cu_tls, fld::state, 808255, 0.0f);
+			QSETF(cu_tls, fld::state, 808269, 0.0f);
 			// else
 			// cu_tls.state += 1;
 		}
 		else
 		{
-			QSETF(cu_tls, fld::state, 808260, E(cu_tls)->state + 1.0f);
+			QSETF(cu_tls, fld::state, 808274, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise3;
 		}
 		return QRET(E(cu_tls)->noise3);
@@ -1332,7 +1332,7 @@ int cu_target_lightstyle_next ()
 	if (E(cu_tls)->state == 5.0f)
 	{
 		// cu_tls.state = 0;
-		QSETF(cu_tls, fld::state, 808267, 0.0f);
+		QSETF(cu_tls, fld::state, 808281, 0.0f);
 		// return cu_tls.noise4;
 		return QRET(E(cu_tls)->noise4);
 	}
@@ -1364,9 +1364,9 @@ void cu_lightstyle_switch (int cu_l, int cu_st)
 void cu_target_lightstyle_go ()
 {
 	QCPP_ENTERF(22589, 1);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_st, t0;
-	int cu_l = I(77411); // (read before written on a path: the VM's slot)
+	int cu_l = I(77428); // (read before written on a path: the VM's slot)
 	int cu_newstyle;
 	// string cu_newstyle = cu_target_lightstyle_next();
 	cu_newstyle = qc::cu_target_lightstyle_next();
@@ -1386,7 +1386,7 @@ void cu_target_lightstyle_go ()
 		// cu_l = world;
 		cu_l = G->world;
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
-s808302:
+s808316:
 		QCPP_LOOP(3);
 		t0 = E(cu_l)->style == 0.0f;
 		if (QI(t0))
@@ -1398,9 +1398,9 @@ s808302:
 			// cu_l = find(cu_l, targetname, self.target);
 			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, QF(E(G->self)->target));
 			// if (cu_l == world)
-			if (!(cu_l == G->world)) goto s808302;
+			if (!(cu_l == G->world)) goto s808316;
 			// cu_dprint3("target_lightstyle couldn't find target ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75990, "target_lightstyle couldn't find target "), QI(QF(E(G->self)->target)), QSTR(53503, "\n"));
+			qc::cu_dprint3(QSTR(75997, "target_lightstyle couldn't find target "), QI(QF(E(G->self)->target)), QSTR(53510, "\n"));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1415,7 +1415,7 @@ s808302:
 		// cu_l = world;
 		cu_l = G->world;
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
-s808330:
+s808344:
 		QCPP_LOOP(3);
 		t0 = E(cu_l)->style == 0.0f;
 		if (QI(t0))
@@ -1427,9 +1427,9 @@ s808330:
 			// cu_l = find(cu_l, targetname, self.cu_target2);
 			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, QF(E(G->self)->cu_target2));
 			// if (cu_l == world)
-			if (!(cu_l == G->world)) goto s808330;
+			if (!(cu_l == G->world)) goto s808344;
 			// cu_dprint3("target_lightstyle couldn't find target2 ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75991, "target_lightstyle couldn't find target2 "), QI(QF(E(G->self)->target)), QSTR(53503, "\n"));
+			qc::cu_dprint3(QSTR(75998, "target_lightstyle couldn't find target2 "), QI(QF(E(G->self)->target)), QSTR(53510, "\n"));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1444,7 +1444,7 @@ s808330:
 		// cu_l = world;
 		cu_l = G->world;
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
-s808358:
+s808372:
 		QCPP_LOOP(3);
 		t0 = E(cu_l)->style == 0.0f;
 		if (QI(t0))
@@ -1456,9 +1456,9 @@ s808358:
 			// cu_l = find(cu_l, targetname, self.cu_target3);
 			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, QF(E(G->self)->cu_target3));
 			// if (cu_l == world)
-			if (!(cu_l == G->world)) goto s808358;
+			if (!(cu_l == G->world)) goto s808372;
 			// cu_dprint3("target_lightstyle couldn't find target3 ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75992, "target_lightstyle couldn't find target3 "), QI(QF(E(G->self)->target)), QSTR(53503, "\n"));
+			qc::cu_dprint3(QSTR(75999, "target_lightstyle couldn't find target3 "), QI(QF(E(G->self)->target)), QSTR(53510, "\n"));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1473,7 +1473,7 @@ s808358:
 		// cu_l = world;
 		cu_l = G->world;
 		// while (cu_l.style == 0 && cu_l.cu_switchshadstyle == 0)
-s808386:
+s808400:
 		QCPP_LOOP(3);
 		t0 = E(cu_l)->style == 0.0f;
 		if (QI(t0))
@@ -1485,9 +1485,9 @@ s808386:
 			// cu_l = find(cu_l, targetname, self.cu_target4);
 			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, QF(E(G->self)->cu_target4));
 			// if (cu_l == world)
-			if (!(cu_l == G->world)) goto s808386;
+			if (!(cu_l == G->world)) goto s808400;
 			// cu_dprint3("target_lightstyle couldn't find target4 ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75993, "target_lightstyle couldn't find target4 "), QI(QF(E(G->self)->target)), QSTR(53503, "\n"));
+			qc::cu_dprint3(QSTR(76000, "target_lightstyle couldn't find target4 "), QI(QF(E(G->self)->target)), QSTR(53510, "\n"));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1511,15 +1511,15 @@ void cu_target_lightstyle_use ()
 		// cu_tls = spawn();
 		cu_tls = QBUILTINI(qb::spawn);
 		// cu_tls.think = cu_target_lightstyle_go;
-		QSETI(cu_tls, fld::think, 808416, G->cu_target_lightstyle_go);
+		QSETI(cu_tls, fld::think, 808430, G->cu_target_lightstyle_go);
 		// cu_tls.nextthink = time + self.delay;
-		QSETF(cu_tls, fld::nextthink, 808420, G->time + E(G->self)->delay);
+		QSETF(cu_tls, fld::nextthink, 808434, G->time + E(G->self)->delay);
 		// cu_SUB_CopyTargets(cu_tls);
 		qc::cu_SUB_CopyTargets(cu_tls);
 		// cu_tls.style = self.style;
-		QSETF(cu_tls, fld::style, 808425, E(G->self)->style);
+		QSETF(cu_tls, fld::style, 808439, E(G->self)->style);
 		// cu_tls.owner = self;
-		QSETI(cu_tls, fld::owner, 808427, G->self);
+		QSETI(cu_tls, fld::owner, 808441, G->self);
 		// else
 		// cu_target_lightstyle_go();
 	}
@@ -1533,7 +1533,7 @@ void cu_target_lightstyle_use ()
 	if (E(G->self)->count > 0.0f)
 	{
 		// self.count -= 1;
-		QSETF(G->self, fld::count, 808438, E(G->self)->count - 1.0f);
+		QSETF(G->self, fld::count, 808452, E(G->self)->count - 1.0f);
 		// if (self.count == 0)
 		if (E(G->self)->count == 0.0f)
 		{
@@ -1573,10 +1573,10 @@ void cu_target_lightstyle ()
 	if (QCPP_SEQ(E(G->self)->message, G->cu_string_null))
 	{
 		// self.message = "azam"; // suitably garish accidental default
-		QSETI(G->self, fld::message, 808453, QSTR(75994, "azam"));
+		QSETI(G->self, fld::message, 808467, QSTR(76001, "azam"));
 	}
 	// self.use = cu_target_lightstyle_use;
-	QSETI(G->self, fld::use, 808455, G->cu_target_lightstyle_use);
+	QSETI(G->self, fld::use, 808469, G->cu_target_lightstyle_use);
 	// if (self.spawnflags & 1 || self.targetname == cu_string_null)
 	t0 = (float)((int)E(G->self)->spawnflags & (int)1.0f);
 	t1 = t0 != 0.0f;
@@ -1587,9 +1587,9 @@ void cu_target_lightstyle ()
 	if (t0 || t1)
 	{
 		// self.think = cu_target_lightstyle_go;
-		QSETI(G->self, fld::think, 808465, G->cu_target_lightstyle_go);
+		QSETI(G->self, fld::think, 808479, G->cu_target_lightstyle_go);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 808468, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 808482, G->time + 0.100000001f);
 	}
 	// }
 	QCPP_LEAVE(); return;

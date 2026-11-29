@@ -39,11 +39,11 @@ void VR_Bayonet_Precache ()
 {
 	QCPP_ENTERF(1539, 2);
 	// precache_model("progs/bayonet.mdl");
-	I(OFS_PARM0) = QSTR(55069, "progs/bayonet.mdl");
-	QCPP_BUILTIN(139358, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55076, "progs/bayonet.mdl");
+	QCPP_BUILTIN(139367, 1, 19); // precache_model
 	// precache_model("progs/bayonet_mount.mdl"); // (bayomounts: drawn by the client on every gun a bayonet fits)
-	I(OFS_PARM0) = QSTR(55070, "progs/bayonet_mount.mdl");
-	QCPP_BUILTIN(139360, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55077, "progs/bayonet_mount.mdl");
+	QCPP_BUILTIN(139369, 1, 19); // precache_model
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -58,32 +58,32 @@ void vr_bayonet ()
 	QCPP_ENTERF(1540, 3);
 	glm::vec3 v0;
 	// setmodel(self, "progs/bayonet.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55069, "progs/bayonet.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(55076, "progs/bayonet.mdl"));
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
 	QBUILTIN(qb::traceline, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 1.0f), E(G->self)->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
 	// setorigin(self, trace_endpos + '0 0 0.5');
 	QBUILTIN(qb::setorigin, G->self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 0.5f));
 	// self.angles = '0 0 90' + self.angles_y * '0 1 0'; // on its side: the blade flat
 	v0 = glm::vec3(0.0f, 0.0f, 90.0f) + (E(G->self)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
-	QSETV3(G->self, fld::angles, 139381, v0);
+	QSETV3(G->self, fld::angles, 139390, v0);
 	// setsize(self, '-1 -1 -0.5', '6.5 1 0.5');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-1.0f, -1.0f, -0.5f), glm::vec3(6.5f, 1.0f, 0.5f));
 	// self.classname = "vr_bayonet";
-	QSETI(G->self, fld::classname, 139387, QSTR(55077, "vr_bayonet"));
+	QSETI(G->self, fld::classname, 139396, QSTR(55084, "vr_bayonet"));
 	// self.movetype = MOVETYPE_TOSS;
-	QSETF(G->self, fld::movetype, 139389, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(G->self, fld::movetype, 139398, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
-	QSETF(G->self, fld::solid, 139391, G->AID_LAVA_NAILS_);
+	QSETF(G->self, fld::solid, 139400, G->AID_LAVA_NAILS_);
 	// self.flags = self.flags | FL_FORCEGRABBABLE | FL_EASYHANDTOUCH;
-	QSETF(G->self, fld::flags, 139396, (float)((int)(float)((int)E(G->self)->flags | (int)G->FL_FORCEGRABBABLE_) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	QSETF(G->self, fld::flags, 139405, (float)((int)(float)((int)E(G->self)->flags | (int)G->FL_FORCEGRABBABLE_) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
 	// self.touch = forcegrabbable_touch; // thrown hard, it hurts what it hits as a thrown prop does
-	QSETI(G->self, fld::touch, 139398, G->forcegrabbable_touch);
+	QSETI(G->self, fld::touch, 139407, G->forcegrabbable_touch);
 	// self.handtouch = SUB_Null;         // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	QSETI(G->self, fld::handtouch, 139400, G->SUB_Null);
+	QSETI(G->self, fld::handtouch, 139409, G->SUB_Null);
 	// self.throwhit = QVR_THROWHIT_HIT;
-	QSETF(G->self, fld::throwhit, 139402, G->TRUE_);
+	QSETF(G->self, fld::throwhit, 139411, G->TRUE_);
 	// self.owner = world;
-	QSETI(G->self, fld::owner, 139404, G->world);
+	QSETI(G->self, fld::owner, 139413, G->world);
 	// SetThrownWeaponDealDamage(self, FALSE);
 	qc::SetThrownWeaponDealDamage(G->self, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);

@@ -38,9 +38,9 @@ int VR_GPT_Nearest (float xLive)
 {
 	QCPP_ENTERF(19783, 4);
 	float ok, t0, t1, t2;
-	int p, best, e, ternary, ternary_77488;
+	int p, best, e, ternary, ternary_77505;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// entity best = world;
 	best = G->world;
 	// for(entity e = nextent(world); e; e = nextent(e))
@@ -110,13 +110,13 @@ int VR_GPT_Nearest (float xLive)
 		// bprint(sprintf("gibprops: no %s monster\n", xLive ? "live" : "dead"));
 		if (xLive != 0.0f)
 		{
-			ternary_77488 = QSTR(57494, "live");
+			ternary_77505 = QSTR(57501, "live");
 		}
 		else
 		{
-			ternary_77488 = QSTR(54769, "dead");
+			ternary_77505 = QSTR(54776, "dead");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71065, "gibprops: no %s monster\n"), ternary_77488));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71072, "gibprops: no %s monster\n"), ternary_77505));
 	}
 	// return best;
 	return QRET(best);
@@ -126,8 +126,8 @@ int VR_GPT_Nearest (float xLive)
 void VR_GPT_Count (int xHow)
 {
 	QCPP_ENTERF(19784, 9);
-	float t1 = F(77492); // (read before written on a path: the VM's slot)
-	float t2 = F(86949); // (read before written on a path: the VM's slot)
+	float t1 = F(77509); // (read before written on a path: the VM's slot)
+	float t2 = F(86966); // (read before written on a path: the VM's slot)
 	float gibs, destroy, grab, adLeft, heads, t0;
 	int e, h, ternary;
 	// float gibs = 0, destroy = 0, grab = 0, adLeft = 0, heads = 0;
@@ -197,14 +197,14 @@ void VR_GPT_Count (int xHow)
 				if (QI(t0))
 				{
 					// bprint(sprintf("gibprops:   gib %s %s flags %g solid %g\n", e.classname, e.model, e.flags, e.solid));
-					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71066, "gibprops:   gib %s %s flags %g solid %g\n"), QF(E(e)->classname), QF(E(e)->model), E(e)->flags, E(e)->solid));
+					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71073, "gibprops:   gib %s %s flags %g solid %g\n"), QF(E(e)->classname), QF(E(e)->model), E(e)->flags, E(e)->solid));
 				}
 				// else if(e.classname == "item_gib" && !e.vr_gib && e.model != "" && e.ad_pain_finished > time + 9)
 			}
 		}
 		else
 		{
-			t0 = QCPP_SEQ(E(e)->classname, QSTR(67569, "item_gib"));
+			t0 = QCPP_SEQ(E(e)->classname, QSTR(67576, "item_gib"));
 			if (QI(t0))
 			{
 				t1 = !E(e)->vr_gib;
@@ -212,7 +212,7 @@ void VR_GPT_Count (int xHow)
 			t0 = t0 && t1;
 			if (QI(t0))
 			{
-				t1 = QCPP_SNE(E(e)->model, QSTR(53418, ""));
+				t1 = QCPP_SNE(E(e)->model, QSTR(53425, ""));
 			}
 			t0 = t0 && t1;
 			if (QI(t0))
@@ -232,7 +232,7 @@ void VR_GPT_Count (int xHow)
 	// entity h = vr_gpt_head;
 	h = G->vr_gpt_head;
 	// bprint(sprintf("gibprops: %s %s\n", vr_gpt_class, xHow));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71067, "gibprops: %s %s\n"), G->vr_gpt_class, xHow));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71074, "gibprops: %s %s\n"), G->vr_gpt_class, xHow));
 	// bprint(sprintf("gibprops: heads %g head %s grabbable %g destroyable %g;\n", heads, h != world ? h.model : "-",
 	if (h != G->world)
 	{
@@ -240,7 +240,7 @@ void VR_GPT_Count (int xHow)
 	}
 	else
 	{
-		ternary = QSTR(58143, "-");
+		ternary = QSTR(58150, "-");
 		// h != world && (h.flags & FL_FORCEGRABBABLE) != 0, h != world && h.th_die == VR_Gib_Die));
 	}
 	t0 = h != G->world && (float)((int)E(h)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f;
@@ -249,9 +249,9 @@ void VR_GPT_Count (int xHow)
 	{
 		t2 = E(h)->th_die == G->VR_Gib_Die;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71068, "gibprops: heads %g head %s grabbable %g destroyable %g;\n"), heads, ternary, t0, float(t1 && t2)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71075, "gibprops: heads %g head %s grabbable %g destroyable %g;\n"), heads, ternary, t0, float(t1 && t2)));
 	// bprint(sprintf("gibprops: gibs %g grabbable %g destroyable %g; AD's left %g\n", gibs, grab, destroy, adLeft));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71069, "gibprops: gibs %g grabbable %g destroyable %g; AD's left %g\n"), gibs, grab, destroy, adLeft));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71076, "gibprops: gibs %g grabbable %g destroyable %g; AD's left %g\n"), gibs, grab, destroy, adLeft));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -260,10 +260,10 @@ void VR_GPT_Count (int xHow)
 void VR_GibProps_TestFrame ()
 {
 	QCPP_ENTERF(19785, 2);
-	float t2 = F(77513); // (read before written on a path: the VM's slot)
+	float t2 = F(77530); // (read before written on a path: the VM's slot)
 	float request, dmg, ternary, n, g_, d, ad, box3d, held, armed, made, t0, t1;
-	int t3 = I(86950); // (read before written on a path: the VM's slot)
-	int p, os, m, h, e8, os2, oo2, ternary_77498, e;
+	int t3 = I(86967); // (read before written on a path: the VM's slot)
+	int p, os, m, h, e8, os2, oo2, ternary_77515, e;
 	glm::vec3 v4;
 	// float request = cvar_hget(cvarh_vr_gibprops_test);
 	request = qbi::cvar_hget(G->cvarh_vr_gibprops_test);
@@ -274,9 +274,9 @@ void VR_GibProps_TestFrame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_gibprops_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(52340, "vr_gibprops_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(52347, "vr_gibprops_test"), QSTR(53525, "0"));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// entity os = self;
 	os = G->self;
 	// entity m, h = vr_gpt_head;
@@ -294,7 +294,7 @@ void VR_GibProps_TestFrame ()
 		// m = VR_GPT_Nearest(TRUE);
 		m = qc::VR_GPT_Nearest(G->TRUE_);
 		// if(m != world)
-		if (!(m != G->world)) goto s643712;
+		if (!(m != G->world)) goto s643726;
 		// vr_gpt_class = m.classname;
 		G->vr_gpt_class = E(m)->classname;
 		// vr_gpt_at = m.origin;
@@ -327,12 +327,12 @@ void VR_GibProps_TestFrame ()
 		if (request == 1.0f)
 		{
 			// VR_GPT_Count("gibbed alive");
-			qc::VR_GPT_Count(QSTR(71070, "gibbed alive"));
+			qc::VR_GPT_Count(QSTR(71077, "gibbed alive"));
 			// else
-			goto s643712;
+			goto s643726;
 		}
 		// m.modelindex != 0));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71071, "gibprops: %s killed whole: health %g corpse %g drawn %g\n"), G->vr_gpt_class, E(m)->health, E(m)->vr_corpse, float(E(m)->modelindex != 0.0f)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71078, "gibprops: %s killed whole: health %g corpse %g drawn %g\n"), G->vr_gpt_class, E(m)->health, E(m)->vr_corpse, float(E(m)->modelindex != 0.0f)));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -342,7 +342,7 @@ void VR_GibProps_TestFrame ()
 		// m = VR_GPT_Nearest(FALSE);
 		m = qc::VR_GPT_Nearest(G->cVR_OffHand);
 		// if(m != world)
-		if (!(m != G->world)) goto s643712;
+		if (!(m != G->world)) goto s643726;
 		// vr_gpt_class = m.classname;
 		G->vr_gpt_class = E(m)->classname;
 		// vr_gpt_at = m.origin;
@@ -354,7 +354,7 @@ void VR_GibProps_TestFrame ()
 		// self = os;
 		G->self = os;
 		// VR_GPT_Count(sprintf("corpse gibbed (corpse %g)", m.vr_corpse));
-		qc::VR_GPT_Count(QI(QBUILTINF(qb::sprintf, QSTR(71072, "corpse gibbed (corpse %g)"), E(m)->vr_corpse)));
+		qc::VR_GPT_Count(QI(QBUILTINF(qb::sprintf, QSTR(71079, "corpse gibbed (corpse %g)"), E(m)->vr_corpse)));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -404,7 +404,7 @@ void VR_GibProps_TestFrame ()
 				d = d + (E(e8)->th_die == G->VR_Gib_Die);
 			}
 			// ad += (e8.classname == "item_gib" && !e8.vr_gib && e8.model != "");
-			t0 = QCPP_SEQ(E(e8)->classname, QSTR(67569, "item_gib"));
+			t0 = QCPP_SEQ(E(e8)->classname, QSTR(67576, "item_gib"));
 			if (QI(t0))
 			{
 				t1 = !E(e8)->vr_gib;
@@ -412,14 +412,14 @@ void VR_GibProps_TestFrame ()
 			t0 = t0 && t1;
 			if (QI(t0))
 			{
-				t1 = QCPP_SNE(E(e8)->model, QSTR(53418, ""));
+				t1 = QCPP_SNE(E(e8)->model, QSTR(53425, ""));
 			}
 			ad = ad + (t0 && t1);
 			// }
 			e8 = QBUILTINI(qb::nextent, e8);
 		}
 		// bprint(sprintf("gibprops: since: gibs %g grabbable %g destroyable %g; AD's %g\n", n, g, d, ad));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71073, "gibprops: since: gibs %g grabbable %g destroyable %g; AD's %..."), n, g_, d, ad));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71080, "gibprops: since: gibs %g grabbable %g destroyable %g; AD's %..."), n, g_, d, ad));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -447,7 +447,7 @@ void VR_GibProps_TestFrame ()
 	if (t0 || t1)
 	{
 		// bprint("gibprops: no head\n");
-		QBUILTIN(qb::bprint, QSTR(71074, "gibprops: no head\n"));
+		QBUILTIN(qb::bprint, QSTR(71081, "gibprops: no head\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -457,7 +457,7 @@ void VR_GibProps_TestFrame ()
 		// float box3d = physicsdamp(h, '0 0 0', 1, 1, 0, '0 0 0');
 		box3d = QBUILTINF(qb::physicsdamp, h, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f, 1.0f, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f));
 		// p.touchinghand = cVR_MainHand;
-		QSETF(p, fld::touchinghand, 643570, G->TRUE_);
+		QSETF(p, fld::touchinghand, 643584, G->TRUE_);
 		// VRSetMainHandGrabbingBit(p, TRUE);
 		qc::VRSetMainHandGrabbingBit(p, G->TRUE_);
 		// VRSetMainHandPrevGrabbingBit(p, FALSE);
@@ -476,7 +476,7 @@ void VR_GibProps_TestFrame ()
 		// other = oo2;
 		G->other = oo2;
 		// h.carry_player == p));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71075, "gibprops: %s head %s: rigid %g box3d %g taken %g\n"), G->vr_gpt_class, QF(E(h)->model), E(h)->vr_rigid, box3d, float(E(h)->carry_player == p)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71082, "gibprops: %s head %s: rigid %g box3d %g taken %g\n"), G->vr_gpt_class, QF(E(h)->model), E(h)->vr_rigid, box3d, float(E(h)->carry_player == p)));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -489,22 +489,22 @@ void VR_GibProps_TestFrame ()
 		// request == 5 ? "gripped" : "let go", h.carry_player == p, VR_Carry_Held(p, cVR_MainHand) == h, held != -1,
 		if (request == 5.0f)
 		{
-			ternary_77498 = QSTR(71077, "gripped");
+			ternary_77515 = QSTR(71084, "gripped");
 		}
 		else
 		{
-			ternary_77498 = QSTR(53507, "let go");
+			ternary_77515 = QSTR(53514, "let go");
 		}
 		t0 = E(h)->carry_player == p;
 		t1 = qc::VR_Carry_Held(p, G->TRUE_) == h;
 		t2 = held != -1.0f;
 		// physicsdamp(h, '0 0 0', 1, 1, 0, '0 0 0')));
 		QBUILTIN(qb::physicsdamp, h, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f, 1.0f, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71076, "gibprops: %s head %s: carried %g in hand %g held body %g box..."), G->vr_gpt_class, ternary_77498, t0, t1, t2, F(OFS_RETURN)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71083, "gibprops: %s head %s: carried %g in hand %g held body %g box..."), G->vr_gpt_class, ternary_77515, t0, t1, t2, F(OFS_RETURN)));
 		// bprint(sprintf(" (hand %.0f from it)\n", vlen(VRGetEntHandPos(p, cVR_MainHand) - (h.absmin + h.absmax) * 0.5)));
 		v4 = (E(p)->handpos * 1.0f) + (E(p)->offhandpos * 0.0f);
 		F(OFS_RETURN) = qbi::vlen(v4 - ((E(h)->absmin + E(h)->absmax) * 0.5f));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71078, " (hand %.0f from it)\n"), F(OFS_RETURN)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71085, " (hand %.0f from it)\n"), F(OFS_RETURN)));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -538,7 +538,7 @@ void VR_GibProps_TestFrame ()
 		{
 			t1 = E(h)->th_die != G->VR_Gib_Die;
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71079, "gibprops: %s head shot: armed %g burst %g small gibs %g\n"), G->vr_gpt_class, armed, float(t0 && t1), made));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71086, "gibprops: %s head shot: armed %g burst %g small gibs %g\n"), G->vr_gpt_class, armed, float(t0 && t1), made));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -546,12 +546,12 @@ void VR_GibProps_TestFrame ()
 	if (request == 9.0f)
 	{
 		// bprint(sprintf("gibprops: %s head %s gib %g rigid %g solid %g", vr_gpt_class, h.model, h.vr_gib, h.vr_rigid, h.solid));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71080, "gibprops: %s head %s gib %g rigid %g solid %g"), G->vr_gpt_class, QF(E(h)->model), E(h)->vr_gib, E(h)->vr_rigid, E(h)->solid));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71087, "gibprops: %s head %s gib %g rigid %g solid %g"), G->vr_gpt_class, QF(E(h)->model), E(h)->vr_gib, E(h)->vr_rigid, E(h)->solid));
 		// bprint(sprintf(" carry %g hp %g at %v\n", h.carry_player != world, h.vr_gib_hp, h.origin));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71081, " carry %g hp %g at %v\n"), float(E(h)->carry_player != G->world), E(h)->vr_gib_hp, E(h)->origin));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71088, " carry %g hp %g at %v\n"), float(E(h)->carry_player != G->world), E(h)->vr_gib_hp, E(h)->origin));
 	}
 	// };
-s643712:
+s643726:
 	QCPP_LEAVE(); return;
 }
 } // namespace qc

@@ -43,7 +43,7 @@ namespace qc
 // vr_armedgrunt_ammo_test.qc:114
 void ArraySet_vr_agam_e (float indexs___, float value___)
 {
-	QCPP_ENTERF(25148, 2);
+	QCPP_ENTERF(25153, 2);
 	// float vr_agam_e[8]; // by AID_* (1..7)
 	if (!(indexs___ < 0.0f))
 	{
@@ -94,14 +94,14 @@ void ArraySet_vr_agam_e (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_ammo_test.qc:114
 void ArrayGet_vr_agam_e (float __indexg)
 {
-	QCPP_ENTERF(25149, 2);
+	QCPP_ENTERF(25154, 2);
 	// float vr_agam_e[8]; // by AID_* (1..7)
 	if (!(__indexg < 0.0f))
 	{
@@ -141,7 +141,7 @@ void ArrayGet_vr_agam_e (float __indexg)
 			QCPP_RETURNG(g::vr_agam_e + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(g::vr_agam_e + 7); return;
 }
 
@@ -151,7 +151,7 @@ void VR_AGAM_Print (int s)
 {
 	QCPP_ENTERF(21308, 3);
 	// void(string s) VR_AGAM_Print = { bprint(sprintf("agammo: %s\n", s)); };
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(74027, "agammo: %s\n"), s));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(74034, "agammo: %s\n"), s));
 	QCPP_LEAVE(); return;
 }
 
@@ -163,13 +163,13 @@ void VR_AGAM_Check (int what, float ok)
 	// VR_AGAM_Print(sprintf("%s %s", what, ok ? "PASS" : "FAIL"));
 	if (ok != 0.0f)
 	{
-		ternary = QSTR(53499, "PASS");
+		ternary = QSTR(53506, "PASS");
 	}
 	else
 	{
-		ternary = QSTR(53500, "FAIL");
+		ternary = QSTR(53507, "FAIL");
 	}
-	qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(56293, "%s %s"), what, ternary)));
+	qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(56300, "%s %s"), what, ternary)));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
 	// };
@@ -180,7 +180,7 @@ void VR_AGAM_Check (int what, float ok)
 float VR_AGAM_Code (float i)
 {
 	QCPP_ENTERF(21310, 2);
-	float ad, ternary, ternary_77485, ternary_77486, ternary_77487, ternary_77488, ternary_77489, ternary_77490, ternary_77491, ternary_77492, ternary_77493, ternary_77494;
+	float ad, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511;
 	// vr_agt_weapon2 = 0;
 	G->vr_agt_weapon2 = 0.0f;
 	// float ad = VR_ADGun_Available();
@@ -188,133 +188,133 @@ float VR_AGAM_Code (float i)
 	// if(i == 0) { vr_agam_name = "fists"; return -1; }
 	if (i == 0.0f)
 	{
-		G->vr_agam_name = QSTR(55230, "fists");
+		G->vr_agam_name = QSTR(55237, "fists");
 		return QRET(-1.0f);
 	}
 	// if(i == 1) { vr_agam_name = "axe"; return WID_AXE; }
 	if (i == 1.0f)
 	{
-		G->vr_agam_name = QSTR(59876, "axe");
+		G->vr_agam_name = QSTR(59883, "axe");
 		return QRET(2.0f);
 	}
 	// if(i == 2) { vr_agam_name = "sword"; return WID_SWORD; }
 	if (i == 2.0f)
 	{
-		G->vr_agam_name = QSTR(59831, "sword");
+		G->vr_agam_name = QSTR(59838, "sword");
 		return QRET(13.0f);
 	}
 	// if(i == 3) { vr_agam_name = "crowbar"; return WID_CROWBAR; }
 	if (i == 3.0f)
 	{
-		G->vr_agam_name = QSTR(57732, "crowbar");
+		G->vr_agam_name = QSTR(57739, "crowbar");
 		return QRET(17.0f);
 	}
 	// if(i == 4) { vr_agam_name = "chainsaw"; return WID_CHAINSAW; }
 	if (i == 4.0f)
 	{
-		G->vr_agam_name = QSTR(55225, "chainsaw");
+		G->vr_agam_name = QSTR(55232, "chainsaw");
 		return QRET(14.0f);
 	}
 	// if(i == 5) { vr_agam_name = "mjolnir"; return WID_MJOLNIR; }
 	if (i == 5.0f)
 	{
-		G->vr_agam_name = QSTR(57734, "mjolnir");
+		G->vr_agam_name = QSTR(57741, "mjolnir");
 		return QRET(3.0f);
 	}
 	// if(i == 6) { vr_agam_name = "shotgun"; return WID_SHOTGUN; }
 	if (i == 6.0f)
 	{
-		G->vr_agam_name = QSTR(58857, "shotgun");
+		G->vr_agam_name = QSTR(58864, "shotgun");
 		return QRET(4.0f);
 	}
 	// if(i == 7) { vr_agam_name = "super shotgun"; return WID_SUPER_SHOTGUN; }
 	if (i == 7.0f)
 	{
-		G->vr_agam_name = QSTR(58858, "super shotgun");
+		G->vr_agam_name = QSTR(58865, "super shotgun");
 		return QRET(5.0f);
 	}
 	// if(i == 8) { vr_agam_name = "nailgun"; return WID_NAILGUN; }
 	if (i == 8.0f)
 	{
-		G->vr_agam_name = QSTR(58991, "nailgun");
+		G->vr_agam_name = QSTR(58998, "nailgun");
 		return QRET(6.0f);
 	}
 	// if(i == 9) { vr_agam_name = "super nailgun"; return WID_SUPER_NAILGUN; }
 	if (i == 9.0f)
 	{
-		G->vr_agam_name = QSTR(72218, "super nailgun");
+		G->vr_agam_name = QSTR(72225, "super nailgun");
 		return QRET(7.0f);
 	}
 	// if(i == 10) { vr_agam_name = "grenade launcher"; return WID_GRENADE_LAUNCHER; }
 	if (i == 10.0f)
 	{
-		G->vr_agam_name = QSTR(72220, "grenade launcher");
+		G->vr_agam_name = QSTR(72227, "grenade launcher");
 		return QRET(8.0f);
 	}
 	// if(i == 11) { vr_agam_name = "rocket launcher"; return WID_ROCKET_LAUNCHER; }
 	if (i == 11.0f)
 	{
-		G->vr_agam_name = QSTR(72224, "rocket launcher");
+		G->vr_agam_name = QSTR(72231, "rocket launcher");
 		return QRET(10.0f);
 	}
 	// if(i == 12) { vr_agam_name = "thunderbolt"; return WID_LIGHTNING; }
 	if (i == 12.0f)
 	{
-		G->vr_agam_name = QSTR(74028, "thunderbolt");
+		G->vr_agam_name = QSTR(74035, "thunderbolt");
 		return QRET(11.0f);
 	}
 	// if(i == 13) { vr_agam_name = "laser cannon"; return WID_LASER_CANNON; }
 	if (i == 13.0f)
 	{
-		G->vr_agam_name = QSTR(71093, "laser cannon");
+		G->vr_agam_name = QSTR(71100, "laser cannon");
 		return QRET(12.0f);
 	}
 	// if(i == 14) { vr_agam_name = "proximity gun"; return WID_PROXIMITY_GUN; }
 	if (i == 14.0f)
 	{
-		G->vr_agam_name = QSTR(72223, "proximity gun");
+		G->vr_agam_name = QSTR(72230, "proximity gun");
 		return QRET(9.0f);
 	}
 	// if(i == 15) { vr_agam_name = "burst rifle"; return WID_GRUNTGUN; }
 	if (i == 15.0f)
 	{
-		G->vr_agam_name = QSTR(72219, "burst rifle");
+		G->vr_agam_name = QSTR(72226, "burst rifle");
 		return QRET(15.0f);
 	}
 	// if(i == 16) { vr_agam_name = "enforcer rifle"; return WID_ENFRIFLE; }
 	if (i == 16.0f)
 	{
-		G->vr_agam_name = QSTR(74029, "enforcer rifle");
+		G->vr_agam_name = QSTR(74036, "enforcer rifle");
 		return QRET(16.0f);
 	}
 	// if(i == 17) { vr_agam_name = "nail pistol"; return WID_NAILPISTOL; }
 	if (i == 17.0f)
 	{
-		G->vr_agam_name = QSTR(72216, "nail pistol");
+		G->vr_agam_name = QSTR(72223, "nail pistol");
 		return QRET(29.0f);
 	}
 	// if(i == 18) { vr_agam_name = "flare gun"; return WID_FLAREGUN; }
 	if (i == 18.0f)
 	{
-		G->vr_agam_name = QSTR(74030, "flare gun");
+		G->vr_agam_name = QSTR(74037, "flare gun");
 		return QRET(30.0f);
 	}
 	// if(i == 19) { vr_agam_name = "revolver"; return WID_REVOLVER; }
 	if (i == 19.0f)
 	{
-		G->vr_agam_name = QSTR(58159, "revolver");
+		G->vr_agam_name = QSTR(58166, "revolver");
 		return QRET(31.0f);
 	}
 	// if(i == 20) { vr_agam_name = "super axe"; return WID_SUPERAXE; }
 	if (i == 20.0f)
 	{
-		G->vr_agam_name = QSTR(74031, "super axe");
+		G->vr_agam_name = QSTR(74038, "super axe");
 		return QRET(18.0f);
 	}
 	// if(i == 21) { vr_agam_name = "AD rocket launcher"; return ad ? WID_ADROCKET : 0; }
 	if (i == 21.0f)
 	{
-		G->vr_agam_name = QSTR(74032, "AD rocket launcher");
+		G->vr_agam_name = QSTR(74039, "AD rocket launcher");
 		if (ad != 0.0f)
 		{
 			ternary = 20.0f;
@@ -326,147 +326,147 @@ float VR_AGAM_Code (float i)
 	// if(i == 22) { vr_agam_name = "AD grenade launcher"; return ad ? WID_ADGRENADE : 0; }
 	if (i == 22.0f)
 	{
-		G->vr_agam_name = QSTR(74033, "AD grenade launcher");
+		G->vr_agam_name = QSTR(74040, "AD grenade launcher");
 		if (ad != 0.0f)
 		{
-			ternary_77485 = 21.0f;
-			return QRET(ternary_77485);
+			ternary_77502 = 21.0f;
+			return QRET(ternary_77502);
 		}
-		ternary_77485 = 0.0f;
-		return QRET(ternary_77485);
+		ternary_77502 = 0.0f;
+		return QRET(ternary_77502);
 	}
 	// if(i == 23) { vr_agam_name = "AD plasma rifle"; return ad ? WID_ADPLASMA : 0; }
 	if (i == 23.0f)
 	{
-		G->vr_agam_name = QSTR(71099, "AD plasma rifle");
+		G->vr_agam_name = QSTR(71106, "AD plasma rifle");
 		if (ad != 0.0f)
 		{
-			ternary_77486 = 22.0f;
-			return QRET(ternary_77486);
+			ternary_77503 = 22.0f;
+			return QRET(ternary_77503);
 		}
-		ternary_77486 = 0.0f;
-		return QRET(ternary_77486);
+		ternary_77503 = 0.0f;
+		return QRET(ternary_77503);
 	}
 	// if(i == 24) { vr_agam_name = "AD defender shotgun"; return ad ? WID_ADDEFENDER : 0; }
 	if (i == 24.0f)
 	{
-		G->vr_agam_name = QSTR(74034, "AD defender shotgun");
+		G->vr_agam_name = QSTR(74041, "AD defender shotgun");
 		if (ad != 0.0f)
 		{
-			ternary_77487 = 23.0f;
-			return QRET(ternary_77487);
+			ternary_77504 = 23.0f;
+			return QRET(ternary_77504);
 		}
-		ternary_77487 = 0.0f;
-		return QRET(ternary_77487);
+		ternary_77504 = 0.0f;
+		return QRET(ternary_77504);
 	}
 	// if(i == 25) { vr_agam_name = "AD centurion plasma gun"; return ad ? WID_ADCENTURION : 0; }
 	if (i == 25.0f)
 	{
-		G->vr_agam_name = QSTR(74035, "AD centurion plasma gun");
+		G->vr_agam_name = QSTR(74042, "AD centurion plasma gun");
 		if (ad != 0.0f)
 		{
-			ternary_77488 = 25.0f;
-			return QRET(ternary_77488);
+			ternary_77505 = 25.0f;
+			return QRET(ternary_77505);
 		}
-		ternary_77488 = 0.0f;
-		return QRET(ternary_77488);
+		ternary_77505 = 0.0f;
+		return QRET(ternary_77505);
 	}
 	// if(i == 26) { vr_agam_name = "AD flamethrower"; return ad ? WID_ADPYRO : 0; }
 	if (i == 26.0f)
 	{
-		G->vr_agam_name = QSTR(74036, "AD flamethrower");
+		G->vr_agam_name = QSTR(74043, "AD flamethrower");
 		if (ad != 0.0f)
 		{
-			ternary_77489 = 26.0f;
-			return QRET(ternary_77489);
+			ternary_77506 = 26.0f;
+			return QRET(ternary_77506);
 		}
-		ternary_77489 = 0.0f;
-		return QRET(ternary_77489);
+		ternary_77506 = 0.0f;
+		return QRET(ternary_77506);
 	}
 	// if(i == 27) { vr_agam_name = "AD poison sprayer"; return ad ? WID_ADFUMIGATOR : 0; }
 	if (i == 27.0f)
 	{
-		G->vr_agam_name = QSTR(74037, "AD poison sprayer");
+		G->vr_agam_name = QSTR(74044, "AD poison sprayer");
 		if (ad != 0.0f)
 		{
-			ternary_77490 = 27.0f;
-			return QRET(ternary_77490);
+			ternary_77507 = 27.0f;
+			return QRET(ternary_77507);
 		}
-		ternary_77490 = 0.0f;
-		return QRET(ternary_77490);
+		ternary_77507 = 0.0f;
+		return QRET(ternary_77507);
 	}
 	// if(i == 28) { vr_agam_name = "AD crossbow"; return ad ? WID_ADCROSSBOW : 0; }
 	if (i == 28.0f)
 	{
-		G->vr_agam_name = QSTR(74038, "AD crossbow");
+		G->vr_agam_name = QSTR(74045, "AD crossbow");
 		if (ad != 0.0f)
 		{
-			ternary_77491 = 28.0f;
-			return QRET(ternary_77491);
+			ternary_77508 = 28.0f;
+			return QRET(ternary_77508);
 		}
-		ternary_77491 = 0.0f;
-		return QRET(ternary_77491);
+		ternary_77508 = 0.0f;
+		return QRET(ternary_77508);
 	}
 	// if(i == 29) { vr_agam_name = "AD shadow axe"; return ad ? VR_AG_CODE_SHADOWAXE : 0; }
 	if (i == 29.0f)
 	{
-		G->vr_agam_name = QSTR(74039, "AD shadow axe");
+		G->vr_agam_name = QSTR(74046, "AD shadow axe");
 		if (ad != 0.0f)
 		{
-			ternary_77492 = G->VR_AG_CODE_SHADOWAXE_;
-			return QRET(ternary_77492);
+			ternary_77509 = G->VR_AG_CODE_SHADOWAXE_;
+			return QRET(ternary_77509);
 		}
-		ternary_77492 = 0.0f;
-		return QRET(ternary_77492);
+		ternary_77509 = 0.0f;
+		return QRET(ternary_77509);
 	}
 	// if(i == 30) { vr_agam_name = "AD widowmaker"; return ad ? VR_AG_CODE_WIDOWMAKER : 0; }
 	if (i == 30.0f)
 	{
-		G->vr_agam_name = QSTR(74040, "AD widowmaker");
+		G->vr_agam_name = QSTR(74047, "AD widowmaker");
 		if (ad != 0.0f)
 		{
-			ternary_77493 = G->VR_AG_CODE_WIDOWMAKER_;
-			return QRET(ternary_77493);
+			ternary_77510 = G->VR_AG_CODE_WIDOWMAKER_;
+			return QRET(ternary_77510);
 		}
-		ternary_77493 = 0.0f;
-		return QRET(ternary_77493);
+		ternary_77510 = 0.0f;
+		return QRET(ternary_77510);
 	}
 	// if(i == 31) { vr_agam_name = "AD plasma gun"; return ad ? VR_AG_CODE_PLASMAGUN : 0; }
 	if (i == 31.0f)
 	{
-		G->vr_agam_name = QSTR(74041, "AD plasma gun");
+		G->vr_agam_name = QSTR(74048, "AD plasma gun");
 		if (ad != 0.0f)
 		{
-			ternary_77494 = G->VR_AG_CODE_PLASMAGUN_;
-			return QRET(ternary_77494);
+			ternary_77511 = G->VR_AG_CODE_PLASMAGUN_;
+			return QRET(ternary_77511);
 		}
-		ternary_77494 = 0.0f;
-		return QRET(ternary_77494);
+		ternary_77511 = 0.0f;
+		return QRET(ternary_77511);
 	}
 	// if(i == 32) { vr_agam_name = "dual revolver + nail pistol"; vr_agt_weapon2 = WID_NAILPISTOL; return WID_REVOLVER; }
 	if (i == 32.0f)
 	{
-		G->vr_agam_name = QSTR(74042, "dual revolver + nail pistol");
+		G->vr_agam_name = QSTR(74049, "dual revolver + nail pistol");
 		G->vr_agt_weapon2 = 29.0f;
 		return QRET(31.0f);
 	}
 	// if(i == 33) { vr_agam_name = "dual shotgun + burst rifle"; vr_agt_weapon2 = WID_GRUNTGUN; return WID_SHOTGUN; }
 	if (i == 33.0f)
 	{
-		G->vr_agam_name = QSTR(74043, "dual shotgun + burst rifle");
+		G->vr_agam_name = QSTR(74050, "dual shotgun + burst rifle");
 		G->vr_agt_weapon2 = 15.0f;
 		return QRET(4.0f);
 	}
 	// if(i == 34) { vr_agam_name = "disarmed shotgun"; return WID_SHOTGUN; }
 	if (i == 34.0f)
 	{
-		G->vr_agam_name = QSTR(74044, "disarmed shotgun");
+		G->vr_agam_name = QSTR(74051, "disarmed shotgun");
 		return QRET(4.0f);
 	}
 	// if(i == 35) { vr_agam_name = "disarmed burst rifle"; return WID_GRUNTGUN; }
 	if (i == 35.0f)
 	{
-		G->vr_agam_name = QSTR(74045, "disarmed burst rifle");
+		G->vr_agam_name = QSTR(74052, "disarmed burst rifle");
 		return QRET(15.0f);
 	}
 	// return 0;
@@ -478,12 +478,12 @@ float VR_AGAM_SpawnOk (int p, float reserve)
 {
 	QCPP_ENTERF(21311, 1);
 	float size, ternary, full;
-	int ternary_77487, t0;
+	int ternary_77504, t0;
 	// if(!p)
 	if (!p)
 	{
 		// vr_agam_line = "no weapon";
-		G->vr_agam_line = QSTR(74046, "no weapon");
+		G->vr_agam_line = QSTR(74053, "no weapon");
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -500,7 +500,7 @@ float VR_AGAM_SpawnOk (int p, float reserve)
 	{
 		ternary = 0.0f;
 	}
-	G->vr_agam_line = QBUILTINI(qb::sprintf, QSTR(74047, "%s clip %g/%g, reserve %g (%.1f magazines)"), QF(E(p)->netname), E(t0)->wi_clip, size, reserve, ternary);
+	G->vr_agam_line = QBUILTINI(qb::sprintf, QSTR(74054, "%s clip %g/%g, reserve %g (%.1f magazines)"), QF(E(p)->netname), E(t0)->wi_clip, size, reserve, ternary);
 	// if(size <= 0)
 	if (size <= 0.0f)
 	{
@@ -510,13 +510,13 @@ float VR_AGAM_SpawnOk (int p, float reserve)
 	// float full = p.weapon == WID_CHAINSAW ? p.weaponinst.wi_clip >= size - 1 : p.weaponinst.wi_clip == size;
 	if (E(p)->weapon == 14.0f)
 	{
-		ternary_77487 = QI(E(E(p)->weaponinst)->wi_clip >= (size - 1.0f));
+		ternary_77504 = QI(E(E(p)->weaponinst)->wi_clip >= (size - 1.0f));
 	}
 	else
 	{
-		ternary_77487 = QI(E(E(p)->weaponinst)->wi_clip == size);
+		ternary_77504 = QI(E(E(p)->weaponinst)->wi_clip == size);
 	}
-	full = QF(ternary_77487);
+	full = QF(ternary_77504);
 	// return full && reserve >= 2 * size;
 	t0 = QI(full != 0.0f);
 	if (t0)
@@ -530,8 +530,8 @@ float VR_AGAM_SpawnOk (int p, float reserve)
 void VR_AGAM_Expected (int g_)
 {
 	QCPP_ENTERF(21312, 1);
-	float t1 = F(87700); // (read before written on a path: the VM's slot)
-	float k, a1, ternary, a2, ternary_77487, total, t0;
+	float t1 = F(87717); // (read before written on a path: the VM's slot)
+	float k, a1, ternary, a2, ternary_77504, total, t0;
 	// for(k = 0; k < 8; k++) { vr_agam_e[k] = 0; }
 	k = 0.0f;
 	for (;;)
@@ -567,13 +567,13 @@ void VR_AGAM_Expected (int g_)
 	if (t0 && t1)
 	{
 		t0 = qc::WeaponIdToAmmoId(E(g_)->vr_ag_wid2, E(g_)->vr_ag_wflags2);
-		ternary_77487 = t0;
+		ternary_77504 = t0;
 	}
 	else
 	{
-		ternary_77487 = G->cVR_OffHand;
+		ternary_77504 = G->cVR_OffHand;
 	}
-	a2 = ternary_77487;
+	a2 = ternary_77504;
 	// if(a2 != AID_NONE) { vr_agam_e[a2] = vr_agam_e[a2] + g.vr_ag_reserve2; }
 	if (a2 != G->cVR_OffHand)
 	{
@@ -619,7 +619,7 @@ void VR_AGAM_Expected (int g_)
 int VR_AGAM_Backpack ()
 {
 	QCPP_ENTERF(21313, 2);
-	float t1 = F(87700); // (read before written on a path: the VM's slot)
+	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	int e, t0;
 	// entity e = nextent(world);
 	e = QBUILTINI(qb::nextent, G->world);
@@ -629,7 +629,7 @@ int VR_AGAM_Backpack ()
 		QCPP_LOOP(1);
 		if (!e) break;
 		// if(e.model == "progs/backpack.mdl" && e.vr_wp_state != VR_WP_WORN)
-		t0 = QI(QCPP_SEQ(E(e)->model, QSTR(54026, "progs/backpack.mdl")));
+		t0 = QI(QCPP_SEQ(E(e)->model, QSTR(54033, "progs/backpack.mdl")));
 		if (t0)
 		{
 			t1 = E(e)->vr_wp_state != G->TRUE_;
@@ -651,7 +651,7 @@ int VR_AGAM_Backpack ()
 void VR_AGAM_ClearBackpacks ()
 {
 	QCPP_ENTERF(21314, 2);
-	float t1 = F(87700); // (read before written on a path: the VM's slot)
+	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	int e, n, t0;
 	// entity e = nextent(world);
 	e = QBUILTINI(qb::nextent, G->world);
@@ -663,7 +663,7 @@ void VR_AGAM_ClearBackpacks ()
 		// entity n = nextent(e);
 		n = QBUILTINI(qb::nextent, e);
 		// if(e.model == "progs/backpack.mdl" && e.vr_wp_state != VR_WP_WORN)
-		t0 = QI(QCPP_SEQ(E(e)->model, QSTR(54026, "progs/backpack.mdl")));
+		t0 = QI(QCPP_SEQ(E(e)->model, QSTR(54033, "progs/backpack.mdl")));
 		if (t0)
 		{
 			t1 = E(e)->vr_wp_state != G->TRUE_;
@@ -715,25 +715,25 @@ void VR_AGAM_Begin ()
 void VR_AGAM_Frame ()
 {
 	QCPP_ENTERF(21316, 8);
-	float t1 = F(77515); // (read before written on a path: the VM's slot)
-	float t2 = F(87701); // (read before written on a path: the VM's slot)
-	float agamPass, agamFail, code, c, dist, ternary, ternary_77491, ok, dwid, kept, ternary_77496, ternary_77497, hits, done, raw, dmg, ternary_77503, ternary_77504, k, same, none;
-	int g_, pl, bt, line, p, ternary_77505, b, ternary_77510, got, ternary_77512, ternary_77513, t0;
+	float t1 = F(77532); // (read before written on a path: the VM's slot)
+	float t2 = F(87718); // (read before written on a path: the VM's slot)
+	float agamPass, agamFail, code, c, dist, ternary, ternary_77508, ok, dwid, kept, ternary_77513, ternary_77514, hits, done, raw, dmg, ternary_77520, ternary_77521, k, same, none;
+	int g_, pl, bt, line, p, ternary_77522, b, ternary_77527, got, ternary_77529, ternary_77530, t0;
 	// entity g = vr_agam_g;
 	g_ = G->vr_agam_g;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player;
 	// pl.armorvalue = 0; // (its damage as dealt: no armour's share)
-	QSETF(pl, fld::armorvalue, 748103, 0.0f);
+	QSETF(pl, fld::armorvalue, 748117, 0.0f);
 	// pl.armortype = 0;
-	QSETF(pl, fld::armortype, 748105, 0.0f);
+	QSETF(pl, fld::armortype, 748119, 0.0f);
 	// if(vr_agam_org_set)
 	if (G->vr_agam_org_set != 0.0f)
 	{
 		// setorigin(pl, vr_agam_org);
 		QBUILTIN(qb::setorigin, pl, G->vr_agam_org);
 		// pl.velocity = '0 0 0';
-		QSETV3(pl, fld::velocity, 748112, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(pl, fld::velocity, 748126, glm::vec3(0.0f, 0.0f, 0.0f));
 		// else
 		// vr_agam_org = pl.origin;
 	}
@@ -750,7 +750,7 @@ void VR_AGAM_Frame ()
 		if (!QI(G->vr_agam_nested))
 		{
 			// VR_Test_Nest("agammo", VR_TEST_LOUD);
-			qc::VR_Test_Nest(QSTR(74050, "agammo"), G->TRUE_);
+			qc::VR_Test_Nest(QSTR(74057, "agammo"), G->TRUE_);
 			// vr_agam_nested = TRUE;
 			G->vr_agam_nested = G->TRUE_;
 		}
@@ -758,33 +758,33 @@ void VR_AGAM_Frame ()
 		if ((G->vr_test_pass + G->vr_test_fail) == 0.0f)
 		{
 			// cvar_set("vr_debug_sound_log", "2");
-			QBUILTIN(qb::cvar_set, QSTR(74051, "vr_debug_sound_log"), QSTR(54918, "2"));
+			QBUILTIN(qb::cvar_set, QSTR(74058, "vr_debug_sound_log"), QSTR(54925, "2"));
 			// entity bt = find(world, classname, "func_button");
-			bt = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54040, "func_button"));
+			bt = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54047, "func_button"));
 			// while(bt)
 			for (;;)
 			{
 				QCPP_LOOP(1);
 				if (!bt) break;
 				// bt.takedamage = DAMAGE_NO;
-				QSETF(bt, fld::takedamage, 748136, 0.0f);
+				QSETF(bt, fld::takedamage, 748150, 0.0f);
 				// bt = find(bt, classname, "func_button");
-				bt = QBUILTINI(qb::find, bt, fld::classname, QSTR(54040, "func_button"));
+				bt = QBUILTINI(qb::find, bt, fld::classname, QSTR(54047, "func_button"));
 			}
 			// }
 			// cvar_hget(cvarh_vr_agrunt_damage_scale), cvar_hget(cvarh_vr_agrunt_reserve), skill, VR_ADGun_Available()));
 			t0 = QI(qbi::cvar_hget(G->cvarh_vr_agrunt_damage_scale));
 			t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_reserve);
 			F(OFS_RETURN) = qc::VR_ADGun_Available();
-			qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74052, "start: vr_agrunt_damage_scale %g, vr_agrunt_reserve %g, skil..."), t0, t1, G->skill, F(OFS_RETURN))));
+			qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74059, "start: vr_agrunt_damage_scale %g, vr_agrunt_reserve %g, skil..."), t0, t1, G->skill, F(OFS_RETURN))));
 		}
 		// if(vr_agam_i >= vr_agam_last)
 		if (G->vr_agam_i >= G->vr_agam_last)
 		{
 			// cvar_set("vr_debug_sound_log", "0");
-			QBUILTIN(qb::cvar_set, QSTR(74051, "vr_debug_sound_log"), QSTR(53518, "0"));
+			QBUILTIN(qb::cvar_set, QSTR(74058, "vr_debug_sound_log"), QSTR(53525, "0"));
 			// VR_Test_VerdictPart("done:");
-			qc::VR_Test_VerdictPart(QSTR(72934, "done:"));
+			qc::VR_Test_VerdictPart(QSTR(72941, "done:"));
 			// float agamPass = vr_test_pass, agamFail = vr_test_fail;
 			agamPass = G->vr_test_pass;
 			agamFail = G->vr_test_fail;
@@ -795,7 +795,7 @@ void VR_AGAM_Frame ()
 			// vr_test_fail = agamFail;
 			G->vr_test_fail = agamFail;
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -805,7 +805,7 @@ void VR_AGAM_Frame ()
 		if (code == 0.0f)
 		{
 			// VR_AGAM_Print(sprintf("case %g %s: skipped (no Arcane Dimensions data)", vr_agam_i, vr_agam_name));
-			qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74053, "case %g %s: skipped (no Arcane Dimensions data)"), G->vr_agam_i, G->vr_agam_name)));
+			qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74060, "case %g %s: skipped (no Arcane Dimensions data)"), G->vr_agam_i, G->vr_agam_name)));
 			// vr_agam_i = vr_agam_i + 1;
 			G->vr_agam_i = G->vr_agam_i + 1.0f;
 			// return;
@@ -828,13 +828,13 @@ void VR_AGAM_Frame ()
 		{
 			if (c == 3.0f)
 			{
-				ternary_77491 = 360.0f;
+				ternary_77508 = 360.0f;
 			}
 			else
 			{
-				ternary_77491 = 240.0f;
+				ternary_77508 = 240.0f;
 			}
-			ternary = ternary_77491;
+			ternary = ternary_77508;
 		}
 		dist = ternary;
 		// g = VR_AGT_Spawn(code, dist);
@@ -844,7 +844,7 @@ void VR_AGAM_Frame ()
 		// vr_agam_g = g;
 		G->vr_agam_g = g_;
 		// VR_AGAM_Print(sprintf("case %g %s", vr_agam_i, vr_agam_name));
-		qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74054, "case %g %s"), G->vr_agam_i, G->vr_agam_name)));
+		qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74061, "case %g %s"), G->vr_agam_i, G->vr_agam_name)));
 		// float ok = VR_AGAM_SpawnOk(g.vr_ag_prop, g.vr_ag_reserve);
 		ok = qc::VR_AGAM_SpawnOk(QI(QF(E(g_)->vr_ag_prop)), E(g_)->vr_ag_reserve);
 		// string line = vr_agam_line;
@@ -856,11 +856,11 @@ void VR_AGAM_Frame ()
 			t0 = QI(qc::VR_AGAM_SpawnOk(QI(QF(E(g_)->vr_ag_prop2)), E(g_)->vr_ag_reserve2));
 			ok = QF(t0) && ok;
 			// line = strcat(line, strcat("; left: ", vr_agam_line)); // (strcat takes two: a third was dropped)
-			QBUILTIN(qb::strcat, QSTR(74055, "; left: "), G->vr_agam_line);
+			QBUILTIN(qb::strcat, QSTR(74062, "; left: "), G->vr_agam_line);
 			line = QBUILTINI(qb::strcat, line, F(OFS_RETURN));
 		}
 		// VR_AGAM_Check(sprintf("%s spawn: %s:", vr_agam_name, line), ok);
-		qc::VR_AGAM_Check(QI(QBUILTINF(qb::sprintf, QSTR(74056, "%s spawn: %s:"), G->vr_agam_name, line)), ok);
+		qc::VR_AGAM_Check(QI(QBUILTINF(qb::sprintf, QSTR(74063, "%s spawn: %s:"), G->vr_agam_name, line)), ok);
 		// vr_agam_disarmed = 0;
 		G->vr_agam_disarmed = 0.0f;
 		// vr_agam_disarm_aid = AID_NONE;
@@ -877,29 +877,29 @@ void VR_AGAM_Frame ()
 			// float dwid = g.vr_ag_wid;
 			dwid = E(g_)->vr_ag_wid;
 			// VR_AG_Disarm(g, '1 0 0', 150, "the test");
-			qc::VR_AG_Disarm(g_, glm::vec3(1.0f, 0.0f, 0.0f), 150.0f, QSTR(54851, "the test"));
+			qc::VR_AG_Disarm(g_, glm::vec3(1.0f, 0.0f, 0.0f), 150.0f, QSTR(54858, "the test"));
 			// float kept = vr_agam_disarm_aid != AID_NONE ? VR_AmmoUtil_GetAmmoCountByAmmoId(g, vr_agam_disarm_aid) :
 			if (G->vr_agam_disarm_aid != G->cVR_OffHand)
 			{
 				t0 = QI(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(g_, G->vr_agam_disarm_aid));
-				ternary_77496 = QF(t0);
+				ternary_77513 = QF(t0);
 				// (g.vr_ag_pocket_wid == dwid ? g.vr_ag_pocket_n : 0);
 			}
 			else
 			{
 				if (E(g_)->vr_ag_pocket_wid == dwid)
 				{
-					ternary_77497 = E(g_)->vr_ag_pocket_n;
+					ternary_77514 = E(g_)->vr_ag_pocket_n;
 				}
 				else
 				{
-					ternary_77497 = 0.0f;
+					ternary_77514 = 0.0f;
 				}
-				ternary_77496 = ternary_77497;
+				ternary_77513 = ternary_77514;
 			}
-			kept = ternary_77496;
+			kept = ternary_77513;
 			// vr_agam_disarmed, kept), kept == vr_agam_disarmed);
-			QBUILTIN(qb::sprintf, QSTR(74057, "%s: knocked out of its hand, %g in reserve before, %g in its..."), G->vr_agam_name, G->vr_agam_disarmed, kept);
+			QBUILTIN(qb::sprintf, QSTR(74064, "%s: knocked out of its hand, %g in reserve before, %g in its..."), G->vr_agam_name, G->vr_agam_disarmed, kept);
 			t0 = QI(kept == G->vr_agam_disarmed);
 			qc::VR_AGAM_Check(QI(F(OFS_RETURN)), QF(t0));
 		}
@@ -925,7 +925,7 @@ void VR_AGAM_Frame ()
 		if (QF(t0) && t1)
 		{
 			// p.weaponinst.wi_clip = 1;
-			QSETF(E(p)->weaponinst, fld::wi_clip, 748307, 1.0f);
+			QSETF(E(p)->weaponinst, fld::wi_clip, 748321, 1.0f);
 			// vr_agam_reload = TRUE;
 			G->vr_agam_reload = G->TRUE_;
 		}
@@ -1007,32 +1007,32 @@ void VR_AGAM_Frame ()
 		// hits, hits > 0 ? raw / hits : 0, hits > 0 ? dmg / hits : 0), sprintf("%g shots, %g blows, %g reloads%s:",
 		if (hits > 0.0f)
 		{
-			ternary_77503 = raw / hits;
+			ternary_77520 = raw / hits;
 		}
 		else
 		{
-			ternary_77503 = 0.0f;
+			ternary_77520 = 0.0f;
 		}
 		if (hits > 0.0f)
 		{
-			ternary_77504 = dmg / hits;
+			ternary_77521 = dmg / hits;
 		}
 		else
 		{
-			ternary_77504 = 0.0f;
+			ternary_77521 = 0.0f;
 		}
-		QBUILTIN(qb::sprintf, QSTR(74058, "%s damage: %g hits, %.2f a hit before the armed scale, %.2f ..."), G->vr_agam_name, hits, ternary_77503, ternary_77504);
+		QBUILTIN(qb::sprintf, QSTR(74065, "%s damage: %g hits, %.2f a hit before the armed scale, %.2f ..."), G->vr_agam_name, hits, ternary_77520, ternary_77521);
 		// g.vr_ag_total_shots, g.vr_ag_strikes, g.vr_ag_reloads, done ? "" : " (timed out)")),
 		t1 = F(OFS_RETURN);
 		if (done != 0.0f)
 		{
-			ternary_77505 = QSTR(53418, "");
+			ternary_77522 = QSTR(53425, "");
 		}
 		else
 		{
-			ternary_77505 = QSTR(61004, " (timed out)");
+			ternary_77522 = QSTR(61011, " (timed out)");
 		}
-		QBUILTIN(qb::sprintf, QSTR(74059, "%g shots, %g blows, %g reloads%s:"), E(g_)->vr_ag_total_shots, E(g_)->vr_ag_strikes, E(g_)->vr_ag_reloads, ternary_77505);
+		QBUILTIN(qb::sprintf, QSTR(74066, "%g shots, %g blows, %g reloads%s:"), E(g_)->vr_ag_total_shots, E(g_)->vr_ag_strikes, E(g_)->vr_ag_reloads, ternary_77522);
 		QBUILTIN(qb::strcat, t1, F(OFS_RETURN));
 		// vr_agam_i == 14 || (hits > 0 && (!vr_agam_reload || g.vr_ag_reloads >= 1))); // (the proximity gun: test 1's
 		t0 = QI(G->vr_agam_i == 14.0f);
@@ -1049,7 +1049,7 @@ void VR_AGAM_Frame ()
 		// T_Damage(g, pl, pl, 5000);
 		qc::T_Damage(g_, pl, pl, 5000.0f);
 		// VR_AGAM_Print(sprintf("%s killed: health %g, %s, model %s", vr_agam_name, g.health, g.classname, g.model));
-		qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74060, "%s killed: health %g, %s, model %s"), G->vr_agam_name, E(g_)->health, QF(E(g_)->classname), QF(E(g_)->model))));
+		qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74067, "%s killed: health %g, %s, model %s"), G->vr_agam_name, E(g_)->health, QF(E(g_)->classname), QF(E(g_)->model))));
 		// vr_agam_step = 3;
 		G->vr_agam_step = 3.0f;
 		// vr_agam_until = time;
@@ -1065,7 +1065,7 @@ void VR_AGAM_Frame ()
 	t0 = QI(QF(g_) && QF(t0));
 	if (t0)
 	{
-		t1 = QCPP_SEQ(E(g_)->classname, QSTR(53644, "monster_army"));
+		t1 = QCPP_SEQ(E(g_)->classname, QSTR(53651, "monster_army"));
 	}
 	t0 = QI(QF(t0) && t1);
 	if (t0)
@@ -1075,7 +1075,7 @@ void VR_AGAM_Frame ()
 	if (QF(t0) && t1)
 	{
 		// vr_agam_name, g.health, g.takedamage, g.vr_knockdown, g.vr_ar_type, g.vr_ar_mask, vr_ar_last_save));
-		qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74061, "%s still alive after the blow: health %g, takedamage %g, kno..."), G->vr_agam_name, E(g_)->health, E(g_)->takedamage, E(g_)->vr_knockdown, E(g_)->vr_ar_type, E(g_)->vr_ar_mask, G->vr_ar_last_save)));
+		qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74068, "%s still alive after the blow: health %g, takedamage %g, kno..."), G->vr_agam_name, E(g_)->health, E(g_)->takedamage, E(g_)->vr_knockdown, E(g_)->vr_ar_type, E(g_)->vr_ar_mask, G->vr_ar_last_save)));
 		// T_Damage(g, pl, pl, 5000);
 		qc::T_Damage(g_, pl, pl, 5000.0f);
 		// return;
@@ -1119,41 +1119,41 @@ void VR_AGAM_Frame ()
 	// same = none ? !b : same;
 	if (none != 0.0f)
 	{
-		ternary_77510 = QI(QCPP_ENOT(b));
+		ternary_77527 = QI(QCPP_ENOT(b));
 	}
 	else
 	{
-		ternary_77510 = QI(same);
+		ternary_77527 = QI(same);
 	}
-	same = QF(ternary_77510);
+	same = QF(ternary_77527);
 	// string got = b ? sprintf("backpack %g %g %g %g (+%g %g %g)", b.ammo_shells, b.ammo_nails, b.ammo_rockets,
 	if (b)
 	{
 		// b.ammo_cells, b.ammo_lava_nails, b.ammo_multi_rockets, b.ammo_plasma) : "no backpack";
-		t0 = QI(QBUILTINF(qb::sprintf, QSTR(74062, "backpack %g %g %g %g (+%g %g %g)"), E(b)->ammo_shells, E(b)->ammo_nails, E(b)->ammo_rockets, E(b)->ammo_cells, E(b)->ammo_lava_nails, E(b)->ammo_multi_rockets, E(b)->ammo_plasma));
-		ternary_77512 = t0;
+		t0 = QI(QBUILTINF(qb::sprintf, QSTR(74069, "backpack %g %g %g %g (+%g %g %g)"), E(b)->ammo_shells, E(b)->ammo_nails, E(b)->ammo_rockets, E(b)->ammo_cells, E(b)->ammo_lava_nails, E(b)->ammo_multi_rockets, E(b)->ammo_plasma));
+		ternary_77529 = t0;
 	}
 	else
 	{
-		ternary_77512 = QSTR(74063, "no backpack");
+		ternary_77529 = QSTR(74070, "no backpack");
 	}
-	got = ternary_77512;
+	got = ternary_77529;
 	// VR_AGAM_Check(strcat(sprintf("%s loot: %s, ", vr_agam_name, got), sprintf(none ? "expected none (%g %g %g %g +%g %g %g not dropped):" : "expected %g %g %g %g (+
-	QBUILTIN(qb::sprintf, QSTR(74064, "%s loot: %s, "), G->vr_agam_name, got);
+	QBUILTIN(qb::sprintf, QSTR(74071, "%s loot: %s, "), G->vr_agam_name, got);
 	t1 = F(OFS_RETURN);
 	if (none != 0.0f)
 	{
-		ternary_77513 = QSTR(74065, "expected none (%g %g %g %g +%g %g %g not dropped):");
+		ternary_77530 = QSTR(74072, "expected none (%g %g %g %g +%g %g %g not dropped):");
 	}
 	else
 	{
-		ternary_77513 = QSTR(74066, "expected %g %g %g %g (+%g %g %g):");
+		ternary_77530 = QSTR(74073, "expected %g %g %g %g (+%g %g %g):");
 		// vr_agam_e[1], vr_agam_e[2], vr_agam_e[3], vr_agam_e[4], vr_agam_e[5], vr_agam_e[6], vr_agam_e[7])), same);
 	}
-	QBUILTIN(qb::sprintf, ternary_77513, G->vr_agam_e[1], G->vr_agam_e[2], G->vr_agam_e[3], G->vr_agam_e[4], G->vr_agam_e[5], G->vr_agam_e[6], G->vr_agam_e[7]);
+	QBUILTIN(qb::sprintf, ternary_77530, G->vr_agam_e[1], G->vr_agam_e[2], G->vr_agam_e[3], G->vr_agam_e[4], G->vr_agam_e[5], G->vr_agam_e[6], G->vr_agam_e[7]);
 	qc::VR_AGAM_Check(QI(QBUILTINF(qb::strcat, t1, F(OFS_RETURN))), same);
 	// VR_AGAM_Print("case end");
-	qc::VR_AGAM_Print(QSTR(74067, "case end"));
+	qc::VR_AGAM_Print(QSTR(74074, "case end"));
 	// vr_agam_i = vr_agam_i + 1;
 	G->vr_agam_i = G->vr_agam_i + 1.0f;
 	// vr_agam_step = 0;

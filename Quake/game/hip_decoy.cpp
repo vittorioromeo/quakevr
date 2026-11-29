@@ -71,12 +71,12 @@ void decoy_stand1 ()
 	if (E(G->self)->walkframe >= 5.0f)
 	{
 		// self.walkframe = 0;
-		QSETF(G->self, fld::walkframe, 366581, 0.0f);
+		QSETF(G->self, fld::walkframe, 366590, 0.0f);
 	}
 	// self.frame = $stand1 + self.walkframe;
-	QSETF(G->self, fld::frame, 366585, 12.0f + E(G->self)->walkframe);
+	QSETF(G->self, fld::frame, 366594, 12.0f + E(G->self)->walkframe);
 	// self.walkframe = self.walkframe + 1;
-	QSETF(G->self, fld::walkframe, 366589, E(G->self)->walkframe + 1.0f);
+	QSETF(G->self, fld::walkframe, 366598, E(G->self)->walkframe + 1.0f);
 	// if(time > self.pausetime)
 	if (G->time > E(G->self)->pausetime)
 	{
@@ -101,7 +101,7 @@ void decoy_stand1_pain (int, float)
 void decoy_walk1 ()
 {
 	QCPP_ENTERF(6505, 3);
-	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float r;
 	int t0;
 	// void()   decoy_walk1 =[  $rockrun1,  decoy_walk1  ]
@@ -109,12 +109,12 @@ void decoy_walk1 ()
 	// movetogoal (12);
 	QBUILTIN(qb::movetogoal, 12.0f);
 	// self.weaponframe=0;
-	QSETF(G->self, fld::weaponframe, 366602, 0.0f);
+	QSETF(G->self, fld::weaponframe, 366611, 0.0f);
 	// if(self.walkframe == 6)
 	if (E(G->self)->walkframe == 6.0f)
 	{
 		// self.walkframe = 0;
-		QSETF(G->self, fld::walkframe, 366607, 0.0f);
+		QSETF(G->self, fld::walkframe, 366616, 0.0f);
 	}
 	// if(self.walkframe == 2 || self.walkframe == 5)
 	t0 = QI(E(G->self)->walkframe == 2.0f);
@@ -130,50 +130,50 @@ void decoy_walk1 ()
 		if (r < 0.140000001f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot1.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56768, "misc/foot1.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56775, "misc/foot1.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.29)
 		}
 		else if (r < 0.289999992f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot2.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56770, "misc/foot2.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56777, "misc/foot2.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.43)
 		}
 		else if (r < 0.430000007f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot3.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56772, "misc/foot3.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56779, "misc/foot3.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.58)
 		}
 		else if (r < 0.579999983f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot4.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56774, "misc/foot4.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56781, "misc/foot4.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.72)
 		}
 		else if (r < 0.720000029f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot5.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56775, "misc/foot5.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56782, "misc/foot5.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.86)
 		}
 		else if (r < 0.860000014f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot6.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56776, "misc/foot6.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56783, "misc/foot6.wav"), 0.5f, G->TRUE_);
 			// else
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot7.wav", 0.5, ATTN_NORM);
 		}
 		else
 		{
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56777, "misc/foot7.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56784, "misc/foot7.wav"), 0.5f, G->TRUE_);
 			// self.frame = self.frame + self.walkframe;
 		}
 	}
 	t0 = QI(E(G->self)->frame + E(G->self)->walkframe);
-	QSETF(G->self, fld::frame, 366681, QF(t0));
+	QSETF(G->self, fld::frame, 366690, QF(t0));
 	// self.walkframe = self.walkframe + 1;
-	QSETF(G->self, fld::walkframe, 366685, E(G->self)->walkframe + 1.0f);
+	QSETF(G->self, fld::walkframe, 366694, E(G->self)->walkframe + 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -184,35 +184,35 @@ void setup_decoy (int decoy)
 	QCPP_ENTERF(6506, 5);
 	int pl;
 	// decoy.classname = "monster_decoy";
-	QSETI(decoy, fld::classname, 366688, QSTR(53619, "monster_decoy"));
+	QSETI(decoy, fld::classname, 366697, QSTR(53626, "monster_decoy"));
 	// setmodel(decoy, "progs/player.mdl");
-	QBUILTIN(qb::setmodel, decoy, QSTR(55475, "progs/player.mdl"));
+	QBUILTIN(qb::setmodel, decoy, QSTR(55482, "progs/player.mdl"));
 	// setsize(decoy, VEC_HULL_MIN, VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, decoy, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// decoy.view_ofs = '0 0 22';
-	QSETV3(decoy, fld::view_ofs, 366697, glm::vec3(0.0f, 0.0f, 22.0f));
+	QSETV3(decoy, fld::view_ofs, 366706, glm::vec3(0.0f, 0.0f, 22.0f));
 	// decoy.solid = SOLID_SLIDEBOX;
-	QSETF(decoy, fld::solid, 366699, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(decoy, fld::solid, 366708, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// decoy.movetype = MOVETYPE_STEP;
-	QSETF(decoy, fld::movetype, 366701, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(decoy, fld::movetype, 366710, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// decoy.health = 3000000;
-	QSETF(decoy, fld::health, 366703, 3000000.0f);
+	QSETF(decoy, fld::health, 366712, 3000000.0f);
 	// decoy.th_stand = decoy_stand1;
-	QSETI(decoy, fld::th_stand, 366705, G->decoy_stand1);
+	QSETI(decoy, fld::th_stand, 366714, G->decoy_stand1);
 	// decoy.th_walk = decoy_walk1;
-	QSETI(decoy, fld::th_walk, 366707, G->decoy_walk1);
+	QSETI(decoy, fld::th_walk, 366716, G->decoy_walk1);
 	// decoy.th_run = decoy_walk1;
-	QSETI(decoy, fld::th_run, 366709, G->decoy_walk1);
+	QSETI(decoy, fld::th_run, 366718, G->decoy_walk1);
 	// decoy.th_missile = decoy_stand1;
-	QSETI(decoy, fld::th_missile, 366711, G->decoy_stand1);
+	QSETI(decoy, fld::th_missile, 366720, G->decoy_stand1);
 	// decoy.th_pain = decoy_stand1_pain;
-	QSETI(decoy, fld::th_pain, 366713, G->decoy_stand1_pain);
+	QSETI(decoy, fld::th_pain, 366722, G->decoy_stand1_pain);
 	// decoy.th_die = decoy_stand1;
-	QSETI(decoy, fld::th_die, 366715, G->decoy_stand1);
+	QSETI(decoy, fld::th_die, 366724, G->decoy_stand1);
 	// pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// decoy.colormap = pl.colormap;
-	QSETF(decoy, fld::colormap, 366723, E(pl)->colormap);
+	QSETF(decoy, fld::colormap, 366732, E(pl)->colormap);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -259,45 +259,45 @@ void become_decoy (int targ, glm::vec3 orig)
 	// setorigin(decoy, orig);
 	QBUILTIN(qb::setorigin, decoy, orig);
 	// decoy.origin = orig;
-	QSETV3(decoy, fld::origin, 366746, orig);
+	QSETV3(decoy, fld::origin, 366755, orig);
 	// decoy.target = targ;
-	QSETI(decoy, fld::target, 366748, targ);
+	QSETI(decoy, fld::target, 366757, targ);
 	// decoy.takedamage = DAMAGE_AIM;
-	QSETF(decoy, fld::takedamage, 366750, G->VR_ATT_DAGGER_);
+	QSETF(decoy, fld::takedamage, 366759, G->VR_ATT_DAGGER_);
 	// decoy.ideal_yaw = decoy.angles * '0 1 0';
-	QSETF(decoy, fld::ideal_yaw, 366754, qdot(E(decoy)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
+	QSETF(decoy, fld::ideal_yaw, 366763, qdot(E(decoy)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
 	// if(!decoy.yaw_speed)
 	if (!QI(E(decoy)->yaw_speed))
 	{
 		// decoy.yaw_speed = 20;
-		QSETF(decoy, fld::yaw_speed, 366758, 20.0f);
+		QSETF(decoy, fld::yaw_speed, 366767, 20.0f);
 	}
 	// decoy.use = monster_use;
-	QSETI(decoy, fld::use, 366760, G->monster_use);
+	QSETI(decoy, fld::use, 366769, G->monster_use);
 	// decoy.flags = decoy.flags | FL_MONSTER;
-	QSETF(decoy, fld::flags, 366764, (float)((int)E(decoy)->flags | (int)G->FL_MONSTER_));
+	QSETF(decoy, fld::flags, 366773, (float)((int)E(decoy)->flags | (int)G->FL_MONSTER_));
 	// if(decoy.target != NULLSTR)
 	if (QI(QCPP_SNE(E(decoy)->target, I(616))))
 	{
 		// decoy.goalentity = decoy.movetarget = find(world, targetname, decoy.target);
 		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(decoy)->target));
-		QSETI(decoy, fld::movetarget, 366773, I(OFS_RETURN));
-		QSETI(decoy, fld::goalentity, 366775, I(OFS_RETURN));
+		QSETI(decoy, fld::movetarget, 366782, I(OFS_RETURN));
+		QSETI(decoy, fld::goalentity, 366784, I(OFS_RETURN));
 		// decoy.ideal_yaw = vectoyaw(decoy.goalentity.origin - decoy.origin);
 		QBUILTIN(qb::vectoyaw, E(E(decoy)->goalentity)->origin - E(decoy)->origin);
-		QSETF(decoy, fld::ideal_yaw, 366782, F(OFS_RETURN));
+		QSETF(decoy, fld::ideal_yaw, 366791, F(OFS_RETURN));
 		// if(!decoy.movetarget)
 		if (!E(decoy)->movetarget)
 		{
 			// dprint("Monster can't find target at ");
-			QBUILTIN(qb::dprint, QSTR(56744, "Monster can't find target at "));
+			QBUILTIN(qb::dprint, QSTR(56751, "Monster can't find target at "));
 			// dprint(vtos(decoy.origin));
 			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(decoy)->origin));
 			// dprint("\n");
-			QBUILTIN(qb::dprint, QSTR(53503, "\n"));
+			QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 		}
 		// if(decoy.movetarget.classname == "path_corner")
-		if (QCPP_SEQ(E(E(decoy)->movetarget)->classname, QSTR(55356, "path_corner")))
+		if (QCPP_SEQ(E(E(decoy)->movetarget)->classname, QSTR(55363, "path_corner")))
 		{
 			// decoy.th_walk();
 			QCALLD(E(decoy)->th_walk);
@@ -306,7 +306,7 @@ void become_decoy (int targ, glm::vec3 orig)
 		}
 		else
 		{
-			QSETF(decoy, fld::pausetime, 366801, 100000000.0f);
+			QSETF(decoy, fld::pausetime, 366810, 100000000.0f);
 			// decoy.th_stand();
 		}
 		QCALLD(E(decoy)->th_stand);
@@ -315,7 +315,7 @@ void become_decoy (int targ, glm::vec3 orig)
 	}
 	else
 	{
-		QSETF(decoy, fld::pausetime, 366806, 100000000.0f);
+		QSETF(decoy, fld::pausetime, 366815, 100000000.0f);
 		// decoy.th_stand();
 		QCALLD(E(decoy)->th_stand);
 		// decoy.nextthink = decoy.nextthink + random()*0.5;
@@ -323,7 +323,7 @@ void become_decoy (int targ, glm::vec3 orig)
 	t1 = QI(E(decoy)->nextthink);
 	t2 = QI(qbi::random() * 0.5f);
 	t1 = QI(QF(t1) + QF(t2));
-	QSETF(decoy, fld::nextthink, 366814, QF(t1));
+	QSETF(decoy, fld::nextthink, 366823, QF(t1));
 	// self = temp;
 	G->self = t0;
 	// };

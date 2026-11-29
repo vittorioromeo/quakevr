@@ -411,71 +411,71 @@ float cu_bprint_int (float cu_in)
 	// cu_digit = cu_in - cu_bprint_int(cu_in / 10);
 	cu_digit = cu_in - qc::cu_bprint_int(cu_in / 10.0f);
 	// switch(cu_digit) {
-	goto s782717;
+	goto s782731;
 	// bprint("9"); break;
-s782687:
+s782701:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(62963, "9"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(62970, "9"));
+	goto s782751;
 	// bprint("8"); break;
-s782690:
+s782704:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(56216, "8"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(56223, "8"));
+	goto s782751;
 	// bprint("7"); break;
-s782693:
+s782707:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(58845, "7"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(58852, "7"));
+	goto s782751;
 	// bprint("6"); break;
-s782696:
+s782710:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(56378, "6"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(56385, "6"));
+	goto s782751;
 	// bprint("5"); break;
-s782699:
+s782713:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(60840, "5"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(60847, "5"));
+	goto s782751;
 	// bprint("4"); break;
-s782702:
+s782716:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(54983, "4"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(54990, "4"));
+	goto s782751;
 	// bprint("3"); break;
-s782705:
+s782719:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(54883, "3"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(54890, "3"));
+	goto s782751;
 	// bprint("2"); break;
-s782708:
+s782722:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(54918, "2"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(54925, "2"));
+	goto s782751;
 	// bprint("1"); break;
-s782711:
+s782725:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(54846, "1"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(54853, "1"));
+	goto s782751;
 	// bprint("0"); break;
-s782714:
+s782728:
 	QCPP_LOOP(2);
-	QBUILTIN(qb::bprint, QSTR(53518, "0"));
-	goto s782737;
+	QBUILTIN(qb::bprint, QSTR(53525, "0"));
+	goto s782751;
 	// switch(cu_digit) {
-s782717:
-	if (cu_digit == 9.0f) goto s782687;
-	if (cu_digit == 8.0f) goto s782690;
-	if (cu_digit == 7.0f) goto s782693;
-	if (cu_digit == 6.0f) goto s782696;
-	if (cu_digit == 5.0f) goto s782699;
-	if (cu_digit == 4.0f) goto s782702;
-	if (cu_digit == 3.0f) goto s782705;
-	if (cu_digit == 2.0f) goto s782708;
-	if (cu_digit == 1.0f) goto s782711;
-	if (!(cu_digit != 0.0f)) goto s782714;
+s782731:
+	if (cu_digit == 9.0f) goto s782701;
+	if (cu_digit == 8.0f) goto s782704;
+	if (cu_digit == 7.0f) goto s782707;
+	if (cu_digit == 6.0f) goto s782710;
+	if (cu_digit == 5.0f) goto s782713;
+	if (cu_digit == 4.0f) goto s782716;
+	if (cu_digit == 3.0f) goto s782719;
+	if (cu_digit == 2.0f) goto s782722;
+	if (cu_digit == 1.0f) goto s782725;
+	if (!(cu_digit != 0.0f)) goto s782728;
 	// return cu_in * 10;
-s782737:
+s782751:
 	return QRET(cu_in * 10.0f);
 }
 
@@ -561,7 +561,7 @@ int cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, int cu_matc
 		if (QI(t0))
 		{
 			// cu_head.chain = cu_prev;
-			QSETI(cu_head, fld::chain, 782784, cu_prev);
+			QSETI(cu_head, fld::chain, 782798, cu_prev);
 			// cu_prev = cu_head;
 			cu_prev = cu_head;
 			// cu_found += 1;
@@ -605,7 +605,7 @@ int cu_findalltargets (int cu_src)
 			if (cu_prev)
 			{
 				// cu_prev.chain = cu_f;  // connect the end of the chain
-				QSETI(cu_prev, fld::chain, 782810, cu_f);
+				QSETI(cu_prev, fld::chain, 782824, cu_f);
 			}
 			// cu_prev = cu_f;
 			cu_prev = cu_f;
@@ -633,7 +633,7 @@ int cu_findalltargets (int cu_src)
 			if (cu_prev)
 			{
 				// cu_prev.chain = cu_f;
-				QSETI(cu_prev, fld::chain, 782831, cu_f);
+				QSETI(cu_prev, fld::chain, 782845, cu_f);
 			}
 			// cu_prev = cu_f;
 			cu_prev = cu_f;
@@ -661,7 +661,7 @@ int cu_findalltargets (int cu_src)
 			if (cu_prev)
 			{
 				// cu_prev.chain = cu_f;
-				QSETI(cu_prev, fld::chain, 782852, cu_f);
+				QSETI(cu_prev, fld::chain, 782866, cu_f);
 			}
 			// cu_prev = cu_f;
 			cu_prev = cu_f;
@@ -689,7 +689,7 @@ int cu_findalltargets (int cu_src)
 			if (cu_prev)
 			{
 				// cu_prev.chain = cu_f;
-				QSETI(cu_prev, fld::chain, 782873, cu_f);
+				QSETI(cu_prev, fld::chain, 782887, cu_f);
 			}
 			// cu_prev = cu_f;
 			cu_prev = cu_f;
@@ -699,7 +699,7 @@ int cu_findalltargets (int cu_src)
 		// }
 	}
 	// cu_prev.chain = world; // don't link to stale chains
-	QSETI(cu_prev, fld::chain, 782882, G->world);
+	QSETI(cu_prev, fld::chain, 782896, G->world);
 	// return cu_head;
 	return QRET(cu_head);
 }
@@ -737,7 +737,7 @@ int cu_findalltargeters (int cu_dst)
 		if (cu_prev)
 		{
 			// cu_prev.chain = cu_f;  // connect the end of the chain
-			QSETI(cu_prev, fld::chain, 782901, cu_f);
+			QSETI(cu_prev, fld::chain, 782915, cu_f);
 		}
 		// cu_prev = cu_f;
 		cu_prev = cu_f;
@@ -761,7 +761,7 @@ int cu_findalltargeters (int cu_dst)
 		if (cu_prev)
 		{
 			// cu_prev.chain = cu_f;
-			QSETI(cu_prev, fld::chain, 782919, cu_f);
+			QSETI(cu_prev, fld::chain, 782933, cu_f);
 		}
 		// cu_prev = cu_f;
 		cu_prev = cu_f;
@@ -785,7 +785,7 @@ int cu_findalltargeters (int cu_dst)
 		if (cu_prev)
 		{
 			// cu_prev.chain = cu_f;
-			QSETI(cu_prev, fld::chain, 782937, cu_f);
+			QSETI(cu_prev, fld::chain, 782951, cu_f);
 		}
 		// cu_prev = cu_f;
 		cu_prev = cu_f;
@@ -809,7 +809,7 @@ int cu_findalltargeters (int cu_dst)
 		if (cu_prev)
 		{
 			// cu_prev.chain = cu_f;
-			QSETI(cu_prev, fld::chain, 782955, cu_f);
+			QSETI(cu_prev, fld::chain, 782969, cu_f);
 		}
 		// cu_prev = cu_f;
 		cu_prev = cu_f;
@@ -818,7 +818,7 @@ int cu_findalltargeters (int cu_dst)
 	}
 	// }
 	// cu_prev.chain = world; // don't link to stale chains
-	QSETI(cu_prev, fld::chain, 782964, G->world);
+	QSETI(cu_prev, fld::chain, 782978, G->world);
 	// return cu_head;
 	return QRET(cu_head);
 }
@@ -932,7 +932,7 @@ int cu_precache_sound2_safe (int cu_s)
 void cu_precache_model_safe (int cu_s)
 {
 	QCPP_ENTERF(21803, 2);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (cu_framecount) return;
 	if (G->cu_framecount != 0.0f)
@@ -958,7 +958,7 @@ void cu_precache_model_safe (int cu_s)
 void cu_precache_model2_safe (int cu_s)
 {
 	QCPP_ENTERF(21804, 2);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (cu_framecount) return;
 	if (G->cu_framecount != 0.0f)
@@ -1069,7 +1069,7 @@ void cu_playercount_convert (int cu_fld)
 	if (!QI(G->coop))
 	{
 		// self.cu_fld = 1;
-		QSETF(G->self, cu_fld, 783103, 1.0f);
+		QSETF(G->self, cu_fld, 783117, 1.0f);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1077,7 +1077,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients <= 4.0f)
 	{
 		// self.cu_fld = cu_clients;
-		QSETF(G->self, cu_fld, 783108, G->cu_clients);
+		QSETF(G->self, cu_fld, 783122, G->cu_clients);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1085,7 +1085,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 20.0f)
 	{
 		// self.cu_fld = 10; // hard cap of 10 @ 20 players
-		QSETF(G->self, cu_fld, 783113, 10.0f);
+		QSETF(G->self, cu_fld, 783127, 10.0f);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1093,7 +1093,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 16.0f)
 	{
 		// self.cu_fld = 9;
-		QSETF(G->self, cu_fld, 783118, 9.0f);
+		QSETF(G->self, cu_fld, 783132, 9.0f);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1101,7 +1101,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 12.0f)
 	{
 		// self.cu_fld = 8;
-		QSETF(G->self, cu_fld, 783123, 8.0f);
+		QSETF(G->self, cu_fld, 783137, 8.0f);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1109,7 +1109,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 10.0f)
 	{
 		// self.cu_fld = 7;
-		QSETF(G->self, cu_fld, 783128, 7.0f);
+		QSETF(G->self, cu_fld, 783142, 7.0f);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1117,7 +1117,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 8.0f)
 	{
 		// self.cu_fld = 6;
-		QSETF(G->self, cu_fld, 783133, 6.0f);
+		QSETF(G->self, cu_fld, 783147, 6.0f);
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1125,7 +1125,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 6.0f)
 	{
 		// self.cu_fld = 5;
-		QSETF(G->self, cu_fld, 783138, 5.0f);
+		QSETF(G->self, cu_fld, 783152, 5.0f);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -1317,11 +1317,11 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// dprint(": ");
-	QBUILTIN(qb::dprint, QSTR(73789, ": "));
+	QBUILTIN(qb::dprint, QSTR(73796, ": "));
 	// dprint(ftos(cu_outCount));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, cu_outCount));
 	// dprint(" ");
-	QBUILTIN(qb::dprint, QSTR(53732, " "));
+	QBUILTIN(qb::dprint, QSTR(53739, " "));
 	// return cu_outCount;
 	return QRET(cu_outCount);
 }
@@ -1357,7 +1357,7 @@ float cu_FrustumCheck (int cu_observer, float cu_fov, glm::vec3 cu_mn, glm::vec3
 	// cu_side0d = cu_vorg * cu_side0n;
 	cu_side0d = qdot(cu_vorg, cu_side0n);
 	// dprint("NR");
-	QBUILTIN(qb::dprint, QSTR(75643, "NR"));
+	QBUILTIN(qb::dprint, QSTR(75650, "NR"));
 	// cu_bpt = cu_BoxPlaneTest(cu_side0n, cu_side0d, cu_mn, cu_mx);
 	cu_bpt = qc::cu_BoxPlaneTest(cu_side0n, cu_side0d, cu_mn, cu_mx);
 	// if (cu_bpt == 8) return 0;
@@ -1370,7 +1370,7 @@ float cu_FrustumCheck (int cu_observer, float cu_fov, glm::vec3 cu_mn, glm::vec3
 	// cu_side1d = cu_vorg * cu_side1n;
 	cu_side1d = qdot(cu_vorg, cu_side1n);
 	// dprint("LF");
-	QBUILTIN(qb::dprint, QSTR(75644, "LF"));
+	QBUILTIN(qb::dprint, QSTR(75651, "LF"));
 	// cu_bpt = cu_BoxPlaneTest(cu_side1n, cu_side1d, cu_mn, cu_mx);
 	cu_bpt = qc::cu_BoxPlaneTest(cu_side1n, cu_side1d, cu_mn, cu_mx);
 	// if (cu_bpt == 8) return 0;
@@ -1383,7 +1383,7 @@ float cu_FrustumCheck (int cu_observer, float cu_fov, glm::vec3 cu_mn, glm::vec3
 	// cu_side2d = cu_vorg * cu_side2n;
 	cu_side2d = qdot(cu_vorg, cu_side2n);
 	// dprint("RT");
-	QBUILTIN(qb::dprint, QSTR(75645, "RT"));
+	QBUILTIN(qb::dprint, QSTR(75652, "RT"));
 	// cu_bpt = cu_BoxPlaneTest(cu_side2n, cu_side2d, cu_mn, cu_mx);
 	cu_bpt = qc::cu_BoxPlaneTest(cu_side2n, cu_side2d, cu_mn, cu_mx);
 	// if (cu_bpt == 8) return 0;
@@ -1396,7 +1396,7 @@ float cu_FrustumCheck (int cu_observer, float cu_fov, glm::vec3 cu_mn, glm::vec3
 	// cu_side3d = cu_vorg * cu_side3n;
 	cu_side3d = qdot(cu_vorg, cu_side3n);
 	// dprint("DN");
-	QBUILTIN(qb::dprint, QSTR(75646, "DN"));
+	QBUILTIN(qb::dprint, QSTR(75653, "DN"));
 	// cu_bpt = cu_BoxPlaneTest(cu_side3n, cu_side3d, cu_mn, cu_mx);
 	cu_bpt = qc::cu_BoxPlaneTest(cu_side3n, cu_side3d, cu_mn, cu_mx);
 	// if (cu_bpt == 8) return 0;
@@ -1409,7 +1409,7 @@ float cu_FrustumCheck (int cu_observer, float cu_fov, glm::vec3 cu_mn, glm::vec3
 	// cu_side4d = cu_vorg * cu_side4n;
 	cu_side4d = qdot(cu_vorg, cu_side4n);
 	// dprint("UP");
-	QBUILTIN(qb::dprint, QSTR(75647, "UP"));
+	QBUILTIN(qb::dprint, QSTR(75654, "UP"));
 	// cu_bpt = cu_BoxPlaneTest(cu_side4n, cu_side4d, cu_mn, cu_mx);
 	cu_bpt = qc::cu_BoxPlaneTest(cu_side4n, cu_side4d, cu_mn, cu_mx);
 	// if (cu_bpt == 8) return 0;
@@ -1434,7 +1434,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 0.0f)
 	{
 		// stuffcmd(cu_client, "0");
-		qc::stuffcmd(cu_client, QSTR(53518, "0"));
+		qc::stuffcmd(cu_client, QSTR(53525, "0"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1442,7 +1442,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 1.0f)
 	{
 		// stuffcmd(cu_client, "1");
-		qc::stuffcmd(cu_client, QSTR(54846, "1"));
+		qc::stuffcmd(cu_client, QSTR(54853, "1"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1450,7 +1450,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 2.0f)
 	{
 		// stuffcmd(cu_client, "2");
-		qc::stuffcmd(cu_client, QSTR(54918, "2"));
+		qc::stuffcmd(cu_client, QSTR(54925, "2"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1458,7 +1458,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 3.0f)
 	{
 		// stuffcmd(cu_client, "3");
-		qc::stuffcmd(cu_client, QSTR(54883, "3"));
+		qc::stuffcmd(cu_client, QSTR(54890, "3"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1466,7 +1466,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 4.0f)
 	{
 		// stuffcmd(cu_client, "4");
-		qc::stuffcmd(cu_client, QSTR(54983, "4"));
+		qc::stuffcmd(cu_client, QSTR(54990, "4"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1474,7 +1474,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 5.0f)
 	{
 		// stuffcmd(cu_client, "5");
-		qc::stuffcmd(cu_client, QSTR(60840, "5"));
+		qc::stuffcmd(cu_client, QSTR(60847, "5"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1482,7 +1482,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 6.0f)
 	{
 		// stuffcmd(cu_client, "6");
-		qc::stuffcmd(cu_client, QSTR(56378, "6"));
+		qc::stuffcmd(cu_client, QSTR(56385, "6"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1490,7 +1490,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 7.0f)
 	{
 		// stuffcmd(cu_client, "7");
-		qc::stuffcmd(cu_client, QSTR(58845, "7"));
+		qc::stuffcmd(cu_client, QSTR(58852, "7"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1498,7 +1498,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 8.0f)
 	{
 		// stuffcmd(cu_client, "8");
-		qc::stuffcmd(cu_client, QSTR(56216, "8"));
+		qc::stuffcmd(cu_client, QSTR(56223, "8"));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -1506,7 +1506,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 	if (cu_d == 9.0f)
 	{
 		// stuffcmd(cu_client, "9");
-		qc::stuffcmd(cu_client, QSTR(62963, "9"));
+		qc::stuffcmd(cu_client, QSTR(62970, "9"));
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -1521,7 +1521,7 @@ void cu_stuffcmd_int (int cu_client, float cu_f, float cu_numdigits)
 	if (cu_f == 0.0f)
 	{
 		// stuffcmd( cu_client, "0");
-		qc::stuffcmd(cu_client, QSTR(53518, "0"));
+		qc::stuffcmd(cu_client, QSTR(53525, "0"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1529,7 +1529,7 @@ void cu_stuffcmd_int (int cu_client, float cu_f, float cu_numdigits)
 	if (cu_f < 0.0f)
 	{
 		// stuffcmd( cu_client, "-");
-		qc::stuffcmd(cu_client, QSTR(58143, "-"));
+		qc::stuffcmd(cu_client, QSTR(58150, "-"));
 		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs(cu_f);
 	}
@@ -1580,7 +1580,7 @@ void cu_stuffcmd_float (int cu_client, float cu_f)
 	if (cu_f == 0.0f)
 	{
 		// stuffcmd( cu_client, "0");
-		qc::stuffcmd(cu_client, QSTR(53518, "0"));
+		qc::stuffcmd(cu_client, QSTR(53525, "0"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1598,12 +1598,12 @@ void cu_stuffcmd_float (int cu_client, float cu_f)
 	if (cu_isNegative != 0.0f)
 	{
 		// stuffcmd( cu_client, "-");
-		qc::stuffcmd(cu_client, QSTR(58143, "-"));
+		qc::stuffcmd(cu_client, QSTR(58150, "-"));
 	}
 	// cu_stuffcmd_int( cu_client, cu_intpart, 0);
 	qc::cu_stuffcmd_int(cu_client, cu_intpart, 0.0f);
 	// stuffcmd( cu_client, ".");
-	qc::stuffcmd(cu_client, QSTR(58840, "."));
+	qc::stuffcmd(cu_client, QSTR(58847, "."));
 	// cu_decpart = cu_mod( cu_f, 1);
 	cu_decpart = qc::cu_mod(cu_f, 1.0f);
 	// cu_decpart = cu_decpart * 10000;
@@ -1626,70 +1626,70 @@ void cu_dprint_digit (float cu_f)
 	// if(cu_d == 0)  dprint("0");
 	if (cu_d == 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(53518, "0"));
+		QBUILTIN(qb::dprint, QSTR(53525, "0"));
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(cu_d == 1) dprint("1");
 	if (cu_d == 1.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(54846, "1"));
+		QBUILTIN(qb::dprint, QSTR(54853, "1"));
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(cu_d == 2) dprint("2");
 	if (cu_d == 2.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(54918, "2"));
+		QBUILTIN(qb::dprint, QSTR(54925, "2"));
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(cu_d == 3) dprint("3");
 	if (cu_d == 3.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(54883, "3"));
+		QBUILTIN(qb::dprint, QSTR(54890, "3"));
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(cu_d == 4) dprint("4");
 	if (cu_d == 4.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(54983, "4"));
+		QBUILTIN(qb::dprint, QSTR(54990, "4"));
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(cu_d == 5) dprint("5");
 	if (cu_d == 5.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(60840, "5"));
+		QBUILTIN(qb::dprint, QSTR(60847, "5"));
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(cu_d == 6) dprint("6");
 	if (cu_d == 6.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(56378, "6"));
+		QBUILTIN(qb::dprint, QSTR(56385, "6"));
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(cu_d == 7) dprint("7");
 	if (cu_d == 7.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(58845, "7"));
+		QBUILTIN(qb::dprint, QSTR(58852, "7"));
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(cu_d == 8) dprint("8");
 	if (cu_d == 8.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(56216, "8"));
+		QBUILTIN(qb::dprint, QSTR(56223, "8"));
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if(cu_d == 9) dprint("9");
 	if (cu_d == 9.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(62963, "9"));
+		QBUILTIN(qb::dprint, QSTR(62970, "9"));
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -1704,7 +1704,7 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 	if (cu_f == 0.0f)
 	{
 		// dprint("0");
-		QBUILTIN(qb::dprint, QSTR(53518, "0"));
+		QBUILTIN(qb::dprint, QSTR(53525, "0"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1712,7 +1712,7 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 	if (cu_f < 0.0f)
 	{
 		// dprint("-");
-		QBUILTIN(qb::dprint, QSTR(58143, "-"));
+		QBUILTIN(qb::dprint, QSTR(58150, "-"));
 		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs(cu_f);
 	}
@@ -1763,7 +1763,7 @@ void cu_dprint_float (float cu_f)
 	if (cu_f == 0.0f)
 	{
 		// dprint( "0");
-		QBUILTIN(qb::dprint, QSTR(53518, "0"));
+		QBUILTIN(qb::dprint, QSTR(53525, "0"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1781,12 +1781,12 @@ void cu_dprint_float (float cu_f)
 	if (cu_isNegative != 0.0f)
 	{
 		// dprint( "-");
-		QBUILTIN(qb::dprint, QSTR(58143, "-"));
+		QBUILTIN(qb::dprint, QSTR(58150, "-"));
 	}
 	// cu_dprint_int( cu_intpart, 0);
 	qc::cu_dprint_int(cu_intpart, 0.0f);
 	// dprint(".");
-	QBUILTIN(qb::dprint, QSTR(58840, "."));
+	QBUILTIN(qb::dprint, QSTR(58847, "."));
 	// cu_decpart = cu_mod( cu_f, 1);
 	cu_decpart = qc::cu_mod(cu_f, 1.0f);
 	// cu_decpart = cu_decpart * 10000;
@@ -1802,19 +1802,19 @@ void cu_dprint_vector (glm::vec3 cu_v)
 {
 	QCPP_ENTERF(21827, 2);
 	// dprint("( ");
-	QBUILTIN(qb::dprint, QSTR(75648, "( "));
+	QBUILTIN(qb::dprint, QSTR(75655, "( "));
 	// cu_dprint_float(cu_v_x);
 	qc::cu_dprint_float(cu_v.x);
 	// dprint(" ");
-	QBUILTIN(qb::dprint, QSTR(53732, " "));
+	QBUILTIN(qb::dprint, QSTR(53739, " "));
 	// cu_dprint_float(cu_v_y);
 	qc::cu_dprint_float(cu_v.y);
 	// dprint(" ");
-	QBUILTIN(qb::dprint, QSTR(53732, " "));
+	QBUILTIN(qb::dprint, QSTR(53739, " "));
 	// cu_dprint_float(cu_v_z);
 	qc::cu_dprint_float(cu_v.z);
 	// dprint(" )");
-	QBUILTIN(qb::dprint, QSTR(75649, " )"));
+	QBUILTIN(qb::dprint, QSTR(75656, " )"));
 	// }
 	QCPP_LEAVE(); return;
 }

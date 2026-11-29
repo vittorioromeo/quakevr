@@ -61,7 +61,7 @@ void MG_func_toss_think ()
 			{
 				// if(vlen(self.oldorigin - self.origin) > 64)
 				t0 = qbi::vlen(E(G->self)->oldorigin - E(G->self)->origin) > 64.0f;
-				if (!QI(t0)) goto s148829;
+				if (!QI(t0)) goto s148838;
 				// remove(self);
 				QBUILTIN(qb::remove, G->self);
 				// return;
@@ -73,17 +73,17 @@ void MG_func_toss_think ()
 			QCPP_LEAVE(); return;
 		}
 		// self.velocity = '0 0 0';
-s148829:
-		QSETV3(G->self, fld::velocity, 148829, glm::vec3(0.0f, 0.0f, 0.0f));
+s148838:
+		QSETV3(G->self, fld::velocity, 148838, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.solid = SOLID_BSP;
-		QSETF(G->self, fld::solid, 148831, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::solid, 148840, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.movetype = MOVETYPE_PUSH;
-		QSETF(G->self, fld::movetype, 148833, G->AID_PLASMA_);
+		QSETF(G->self, fld::movetype, 148842, G->AID_PLASMA_);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + 0.5;
-	QSETF(G->self, fld::nextthink, 148837, G->time + 0.5f);
+	QSETF(G->self, fld::nextthink, 148846, G->time + 0.5f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -98,33 +98,33 @@ void MG_func_toss_toss ()
 	// vector max = self.maxs - '4 4 0' - self.dest2;
 	max_ = (E(G->self)->maxs - glm::vec3(4.0f, 4.0f, 0.0f)) - E(G->self)->dest2;
 	// self.solid = SOLID_BBOX;
-	QSETF(G->self, fld::solid, 148846, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::solid, 148855, G->VR_ATT_DAGGER_);
 	// if(self.spawnflags & TOSS_NO_BOUNCE)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_TOSS;
-		QSETF(G->self, fld::movetype, 148852, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		QSETF(G->self, fld::movetype, 148861, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// else
 		// self.movetype = MOVETYPE_BOUNCE;
 	}
 	else
 	{
-		QSETF(G->self, fld::movetype, 148855, G->MOVETYPE_BOUNCE_);
+		QSETF(G->self, fld::movetype, 148864, G->MOVETYPE_BOUNCE_);
 		// setsize(self, min, max);
 	}
 	QBUILTIN(qb::setsize, G->self, min_, max_);
 	// self.velocity = self.movedir;
-	QSETV3(G->self, fld::velocity, 148862, E(G->self)->movedir);
+	QSETV3(G->self, fld::velocity, 148871, E(G->self)->movedir);
 	// if(self.noise != "")
-	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 	{
 		// sound (self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
 	}
 	// self.think = MG_func_toss_think;
-	QSETI(G->self, fld::think, 148873, G->MG_func_toss_think);
+	QSETI(G->self, fld::think, 148882, G->MG_func_toss_think);
 	// self.nextthink = time + 0.25;
-	QSETF(G->self, fld::nextthink, 148876, G->time + 0.25f);
+	QSETF(G->self, fld::nextthink, 148885, G->time + 0.25f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -135,15 +135,15 @@ void MG_func_toss_use ()
 	QCPP_ENTERF(1736, 5);
 	int t0;
 	// self.use = SUB_Null;
-	QSETI(G->self, fld::use, 148879, G->SUB_Null);
+	QSETI(G->self, fld::use, 148888, G->SUB_Null);
 	// if(self.delay)
 	if (E(G->self)->delay != 0.0f)
 	{
 		// self.think = MG_func_toss_toss;
-		QSETI(G->self, fld::think, 148884, G->MG_func_toss_toss);
+		QSETI(G->self, fld::think, 148893, G->MG_func_toss_toss);
 		// self.nextthink = self.ltime + self.delay;
 		t0 = QI(E(G->self)->ltime + E(G->self)->delay);
-		QSETF(G->self, fld::nextthink, 148889, QF(t0));
+		QSETF(G->self, fld::nextthink, 148898, QF(t0));
 		// }
 		QCPP_LEAVE(); return;
 	}
@@ -192,7 +192,7 @@ void MG_func_toss_linkcascade ()
 	if (mindist < 16384.0f)
 	{
 		// self.delay = mindist;
-		QSETF(G->self, fld::delay, 148929, mindist);
+		QSETF(G->self, fld::delay, 148938, mindist);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -210,22 +210,22 @@ void func_toss ()
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 148936, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 148945, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 148938, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 148947, G->AID_PLASMA_);
 	// setmodel (self, self.model);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// setorigin (self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// self.oldorigin = self.origin;
-	QSETV3(G->self, fld::oldorigin, 148947, E(G->self)->origin);
+	QSETV3(G->self, fld::oldorigin, 148956, E(G->self)->origin);
 	// self.use = MG_func_toss_use;
-	QSETI(G->self, fld::use, 148949, G->MG_func_toss_use);
+	QSETI(G->self, fld::use, 148958, G->MG_func_toss_use);
 	// if(!self.movedir)
 	if (qvnot(E(G->self)->movedir))
 	{
 		// self.movedir = '0 0 200';
-		QSETV3(G->self, fld::movedir, 148954, glm::vec3(0.0f, 0.0f, 200.0f));
+		QSETV3(G->self, fld::movedir, 148963, glm::vec3(0.0f, 0.0f, 200.0f));
 	}
 	// if(self.dest)
 	if (!qvnot(E(G->self)->dest))
@@ -233,37 +233,37 @@ void func_toss ()
 		// self.movedir_x += crandom() * self.dest_x;
 		F(OFS_RETURN) = qc::crandom();
 		t0 = E(G->self)->movedir.x + (F(OFS_RETURN) * E(G->self)->dest.x);
-		QSETF(G->self, fld::movedir, 148964, t0);
+		QSETF(G->self, fld::movedir, 148973, t0);
 		// self.movedir_y += crandom() * self.dest_y;
 		F(OFS_RETURN) = qc::crandom();
 		t0 = E(G->self)->movedir.y + (F(OFS_RETURN) * E(G->self)->dest.y);
-		QSETF(G->self, fld::movedir_y, 148971, t0);
+		QSETF(G->self, fld::movedir_y, 148980, t0);
 		// self.movedir_z += crandom() * self.dest_z;
 		F(OFS_RETURN) = qc::crandom();
 		t0 = E(G->self)->movedir.z + (F(OFS_RETURN) * E(G->self)->dest.z);
-		QSETF(G->self, fld::movedir_z, 148978, t0);
+		QSETF(G->self, fld::movedir_z, 148987, t0);
 	}
 	// if(self.spawnflags & TOSS_WAVE_ORIGIN)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.netname = TOSS_WAVE_NETNAME;
-		QSETI(G->self, fld::netname, 148984, G->TOSS_WAVE_NETNAME_);
+		QSETI(G->self, fld::netname, 148993, G->TOSS_WAVE_NETNAME_);
 		// if(!self.speed) self.speed = 200;
 		if (!QI(E(G->self)->speed))
 		{
-			QSETF(G->self, fld::speed, 148988, 200.0f);
+			QSETF(G->self, fld::speed, 148997, 200.0f);
 		}
 		// else if(!self.delay)
 	}
 	else if (!QI(E(G->self)->delay))
 	{
 		// self.think = MG_func_toss_linkcascade;
-		QSETI(G->self, fld::think, 148993, G->MG_func_toss_linkcascade);
+		QSETI(G->self, fld::think, 149002, G->MG_func_toss_linkcascade);
 		// self.nextthink = self.ltime + 0.2;
-		QSETF(G->self, fld::nextthink, 148997, E(G->self)->ltime + 0.200000003f);
+		QSETF(G->self, fld::nextthink, 149006, E(G->self)->ltime + 0.200000003f);
 	}
 	// if(self.noise != "")
-	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 	{
 		// precache_sound (self.noise);
 		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
@@ -277,13 +277,13 @@ void MG_func_shatter_use ()
 {
 	QCPP_ENTERF(1739, 10);
 	// self.use = SUB_Null;
-	QSETI(G->self, fld::use, 149005, G->SUB_Null);
+	QSETI(G->self, fld::use, 149014, G->SUB_Null);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 149007, 0.0f);
+	QSETF(G->self, fld::solid, 149016, 0.0f);
 	// self.movetype = MOVETYPE_TOSS;
-	QSETF(G->self, fld::movetype, 149009, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(G->self, fld::movetype, 149018, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.velocity = self.movedir;
-	QSETV3(G->self, fld::velocity, 149012, E(G->self)->movedir);
+	QSETV3(G->self, fld::velocity, 149021, E(G->self)->movedir);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -301,22 +301,22 @@ void func_shatter ()
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = SOLID_BSP;
-	QSETF(G->self, fld::solid, 149019, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 149028, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 149021, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 149030, G->AID_PLASMA_);
 	// setmodel (self, self.model);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// setorigin (self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// self.pos1 = (self.absmax - (self.size/2));
-	QSETV3(G->self, fld::pos1, 149033, E(G->self)->absmax - (E(G->self)->size * 0.5f));
+	QSETV3(G->self, fld::pos1, 149042, E(G->self)->absmax - (E(G->self)->size * 0.5f));
 	// if(!self.pos2)
 	if (qvnot(E(G->self)->pos2))
 	{
 		// dprint("No pos2 provided for func_shatter\n");
-		QBUILTIN(qb::dprint, QSTR(55393, "No pos2 provided for func_shatter\n"));
+		QBUILTIN(qb::dprint, QSTR(55400, "No pos2 provided for func_shatter\n"));
 		// self.pos2 = self.origin - '0 0 100';
-		QSETV3(G->self, fld::pos2, 149042, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 100.0f));
+		QSETV3(G->self, fld::pos2, 149051, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 100.0f));
 	}
 	// dist = vlen(self.pos1 - self.pos2);
 	dist = qbi::vlen(E(G->self)->pos1 - E(G->self)->pos2);
@@ -326,37 +326,37 @@ void func_shatter ()
 	if (!QI(E(G->self)->speed))
 	{
 		// self.speed = 200;
-		QSETF(G->self, fld::speed, 149052, 200.0f);
+		QSETF(G->self, fld::speed, 149061, 200.0f);
 	}
 	// self.speed = self.speed * 10000/dist;
-	QSETF(G->self, fld::speed, 149057, (E(G->self)->speed * 10000.0f) / dist);
+	QSETF(G->self, fld::speed, 149066, (E(G->self)->speed * 10000.0f) / dist);
 	// if(!self.wait) // use for random variance
 	if (!QI(E(G->self)->wait))
 	{
 		// self.wait = 10;
-		QSETF(G->self, fld::wait, 149061, 10.0f);
+		QSETF(G->self, fld::wait, 149070, 10.0f);
 	}
 	// self.movedir = normalize(self.pos1 - self.pos2) * self.speed;
 	QSETV(OFS_RETURN, qbi::normalize(E(G->self)->pos1 - E(G->self)->pos2));
 	v0 = QV(OFS_RETURN) * E(G->self)->speed;
-	QSETV3(G->self, fld::movedir, 149069, v0);
+	QSETV3(G->self, fld::movedir, 149078, v0);
 	// self.movedir_x = self.movedir_x + crandom() * self.wait;
 	t0 = E(G->self)->movedir.x;
 	F(OFS_RETURN) = qc::crandom();
 	t0 = t0 + (F(OFS_RETURN) * E(G->self)->wait);
-	QSETF(G->self, fld::movedir, 149076, t0);
+	QSETF(G->self, fld::movedir, 149085, t0);
 	// self.movedir_y = self.movedir_y + crandom() * self.wait;
 	t0 = E(G->self)->movedir.y;
 	F(OFS_RETURN) = qc::crandom();
 	t0 = t0 + (F(OFS_RETURN) * E(G->self)->wait);
-	QSETF(G->self, fld::movedir_y, 149083, t0);
+	QSETF(G->self, fld::movedir_y, 149092, t0);
 	// self.movedir_z = self.movedir_z + crandom() * self.wait;
 	t0 = E(G->self)->movedir.z;
 	F(OFS_RETURN) = qc::crandom();
 	t0 = t0 + (F(OFS_RETURN) * E(G->self)->wait);
-	QSETF(G->self, fld::movedir_z, 149090, t0);
+	QSETF(G->self, fld::movedir_z, 149099, t0);
 	// self.use = MG_func_shatter_use;
-	QSETI(G->self, fld::use, 149092, G->MG_func_shatter_use);
+	QSETI(G->self, fld::use, 149101, G->MG_func_shatter_use);
 	// }
 	QCPP_LEAVE(); return;
 }

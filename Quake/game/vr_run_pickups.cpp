@@ -55,7 +55,7 @@ namespace qc
 // vr_run_pickups.qc:97
 void ArraySet_vr_rpk_rcls (float indexs___, int value___)
 {
-	QCPP_ENTERF(24840, 2);
+	QCPP_ENTERF(24845, 2);
 	// nosave string vr_rpk_rcls[RPK_ROWS_MAX];
 	if (!(indexs___ < 0.0f))
 	{
@@ -348,14 +348,14 @@ void ArraySet_vr_rpk_rcls (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_run_pickups.qc:98
 void ArraySet_vr_rpk_rsf (float indexs___, float value___)
 {
-	QCPP_ENTERF(24841, 2);
+	QCPP_ENTERF(24846, 2);
 	// nosave float vr_rpk_rsf[RPK_ROWS_MAX];
 	if (!(indexs___ < 0.0f))
 	{
@@ -648,14 +648,14 @@ void ArraySet_vr_rpk_rsf (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_run_pickups.qc:99
 void ArraySet_vr_rpk_rcat (float indexs___, float value___)
 {
-	QCPP_ENTERF(24842, 2);
+	QCPP_ENTERF(24847, 2);
 	// nosave float vr_rpk_rcat[RPK_ROWS_MAX];
 	if (!(indexs___ < 0.0f))
 	{
@@ -948,14 +948,14 @@ void ArraySet_vr_rpk_rcat (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_run_pickups.qc:100
 void ArraySet_vr_rpk_rtier (float indexs___, float value___)
 {
-	QCPP_ENTERF(24843, 2);
+	QCPP_ENTERF(24848, 2);
 	// nosave float vr_rpk_rtier[RPK_ROWS_MAX];
 	if (!(indexs___ < 0.0f))
 	{
@@ -1248,14 +1248,14 @@ void ArraySet_vr_rpk_rtier (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_run_pickups.qc:101
 void ArraySet_vr_rpk_rwid (float indexs___, float value___)
 {
-	QCPP_ENTERF(24844, 2);
+	QCPP_ENTERF(24849, 2);
 	// nosave float vr_rpk_rwid[RPK_ROWS_MAX];
 	if (!(indexs___ < 0.0f))
 	{
@@ -1548,14 +1548,14 @@ void ArraySet_vr_rpk_rwid (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_run_pickups.qc:102
 void ArraySet_vr_rpk_raid (float indexs___, float value___)
 {
-	QCPP_ENTERF(24845, 2);
+	QCPP_ENTERF(24850, 2);
 	// nosave float vr_rpk_raid[RPK_ROWS_MAX];
 	if (!(indexs___ < 0.0f))
 	{
@@ -1848,14 +1848,14 @@ void ArraySet_vr_rpk_raid (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_run_pickups.qc:103
 void ArraySet_vr_rpk_rad (float indexs___, float value___)
 {
-	QCPP_ENTERF(24846, 2);
+	QCPP_ENTERF(24851, 2);
 	// nosave float vr_rpk_rad[RPK_ROWS_MAX];
 	if (!(indexs___ < 0.0f))
 	{
@@ -2148,14 +2148,14 @@ void ArraySet_vr_rpk_rad (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_run_pickups.qc:71
 void ArrayGet_VR_RPK_ITEMS (float __indexg)
 {
-	QCPP_ENTERF(24847, 2);
+	QCPP_ENTERF(24852, 2);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -2849,14 +2849,14 @@ void ArrayGet_VR_RPK_ITEMS (float __indexg)
 			QCPP_RETURNG(g::VR_RPK_ITEMS_ + 139); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 140.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 140.0f));
 	QCPP_RETURNG(g::VR_RPK_ITEMS_ + 139); return;
 }
 
 // vr_run_pickups.qc:97
 void ArrayGet_vr_rpk_rcls (float __indexg)
 {
-	QCPP_ENTERF(24848, 2);
+	QCPP_ENTERF(24853, 2);
 	// nosave string vr_rpk_rcls[RPK_ROWS_MAX];
 	if (!(__indexg < 0.0f))
 	{
@@ -3098,14 +3098,14 @@ void ArrayGet_vr_rpk_rcls (float __indexg)
 			QCPP_RETURNG(g::vr_rpk_rcls + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rpk_rcls + 47); return;
 }
 
 // vr_run_pickups.qc:98
 void ArrayGet_vr_rpk_rsf (float __indexg)
 {
-	QCPP_ENTERF(24849, 2);
+	QCPP_ENTERF(24854, 2);
 	// nosave float vr_rpk_rsf[RPK_ROWS_MAX];
 	if (!(__indexg < 0.0f))
 	{
@@ -3347,14 +3347,14 @@ void ArrayGet_vr_rpk_rsf (float __indexg)
 			QCPP_RETURNG(g::vr_rpk_rsf + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rpk_rsf + 47); return;
 }
 
 // vr_run_pickups.qc:99
 void ArrayGet_vr_rpk_rcat (float __indexg)
 {
-	QCPP_ENTERF(24850, 2);
+	QCPP_ENTERF(24855, 2);
 	// nosave float vr_rpk_rcat[RPK_ROWS_MAX];
 	if (!(__indexg < 0.0f))
 	{
@@ -3596,14 +3596,14 @@ void ArrayGet_vr_rpk_rcat (float __indexg)
 			QCPP_RETURNG(g::vr_rpk_rcat + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rpk_rcat + 47); return;
 }
 
 // vr_run_pickups.qc:100
 void ArrayGet_vr_rpk_rtier (float __indexg)
 {
-	QCPP_ENTERF(24851, 2);
+	QCPP_ENTERF(24856, 2);
 	// nosave float vr_rpk_rtier[RPK_ROWS_MAX];
 	if (!(__indexg < 0.0f))
 	{
@@ -3845,14 +3845,14 @@ void ArrayGet_vr_rpk_rtier (float __indexg)
 			QCPP_RETURNG(g::vr_rpk_rtier + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rpk_rtier + 47); return;
 }
 
 // vr_run_pickups.qc:101
 void ArrayGet_vr_rpk_rwid (float __indexg)
 {
-	QCPP_ENTERF(24852, 2);
+	QCPP_ENTERF(24857, 2);
 	// nosave float vr_rpk_rwid[RPK_ROWS_MAX];
 	if (!(__indexg < 0.0f))
 	{
@@ -4094,14 +4094,14 @@ void ArrayGet_vr_rpk_rwid (float __indexg)
 			QCPP_RETURNG(g::vr_rpk_rwid + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rpk_rwid + 47); return;
 }
 
 // vr_run_pickups.qc:102
 void ArrayGet_vr_rpk_raid (float __indexg)
 {
-	QCPP_ENTERF(24853, 2);
+	QCPP_ENTERF(24858, 2);
 	// nosave float vr_rpk_raid[RPK_ROWS_MAX];
 	if (!(__indexg < 0.0f))
 	{
@@ -4343,14 +4343,14 @@ void ArrayGet_vr_rpk_raid (float __indexg)
 			QCPP_RETURNG(g::vr_rpk_raid + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rpk_raid + 47); return;
 }
 
 // vr_run_pickups.qc:103
 void ArrayGet_vr_rpk_rad (float __indexg)
 {
-	QCPP_ENTERF(24854, 2);
+	QCPP_ENTERF(24859, 2);
 	// nosave float vr_rpk_rad[RPK_ROWS_MAX];
 	if (!(__indexg < 0.0f))
 	{
@@ -4592,14 +4592,14 @@ void ArrayGet_vr_rpk_rad (float __indexg)
 			QCPP_RETURNG(g::vr_rpk_rad + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rpk_rad + 47); return;
 }
 
 // vr_run_pickups.qc:43
 void ArrayGet_vr_rpk_bad (float __indexg)
 {
-	QCPP_ENTERF(24855, 2);
+	QCPP_ENTERF(24860, 2);
 	// nosave float vr_rpk_bad[RPK_ROWS_MAX + 1]; // 1: a row whose spawn function refused it on this map
 	if (!(__indexg < 0.0f))
 	{
@@ -4845,14 +4845,14 @@ void ArrayGet_vr_rpk_bad (float __indexg)
 			QCPP_RETURNG(g::vr_rpk_bad + 48); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 49.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 49.0f));
 	QCPP_RETURNG(g::vr_rpk_bad + 48); return;
 }
 
 // vr_run_pickups.qc:276
 void ArraySet_vr_rpk_cand (float indexs___, float value___)
 {
-	QCPP_ENTERF(24856, 2);
+	QCPP_ENTERF(24861, 2);
 	// float vr_rpk_cand[RPK_ROWS_MAX + 1];
 	if (!(indexs___ < 0.0f))
 	{
@@ -5150,14 +5150,14 @@ void ArraySet_vr_rpk_cand (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_run_pickups.qc:276
 void ArrayGet_vr_rpk_cand (float __indexg)
 {
-	QCPP_ENTERF(24857, 2);
+	QCPP_ENTERF(24862, 2);
 	// float vr_rpk_cand[RPK_ROWS_MAX + 1];
 	if (!(__indexg < 0.0f))
 	{
@@ -5403,14 +5403,14 @@ void ArrayGet_vr_rpk_cand (float __indexg)
 			QCPP_RETURNG(g::vr_rpk_cand + 48); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 49.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 49.0f));
 	QCPP_RETURNG(g::vr_rpk_cand + 48); return;
 }
 
 // vr_run_pickups.qc:43
 void ArraySet_vr_rpk_bad (float indexs___, float value___)
 {
-	QCPP_ENTERF(24858, 2);
+	QCPP_ENTERF(24863, 2);
 	// nosave float vr_rpk_bad[RPK_ROWS_MAX + 1]; // 1: a row whose spawn function refused it on this map
 	if (!(indexs___ < 0.0f))
 	{
@@ -5708,7 +5708,7 @@ void ArraySet_vr_rpk_bad (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -5720,7 +5720,7 @@ void VR_RPK_Add (int c, float sf, float cat, float tier, float wid, float aid, f
 	// if(vr_rpk_nrows >= RPK_ROWS_MAX) { ASSERT(FALSE); return; }
 	if (G->vr_rpk_nrows >= 48.0f)
 	{
-		QBUILTIN(qb::bprint, QSTR(57156, "Assertion failure!\n'VR_RPK_Add' at 108\nExpression is false: ..."));
+		QBUILTIN(qb::bprint, QSTR(57163, "Assertion failure!\n'VR_RPK_Add' at 108\nExpression is false: ..."));
 		QCPP_LEAVE(); return;
 	}
 	// vr_rpk_rcls[vr_rpk_nrows] = c;
@@ -5748,14 +5748,14 @@ float VR_RPK_WeaponTier (float wid)
 {
 	QCPP_ENTERF(2968, 3);
 	// float(float wid) VR_RPK_WeaponTier = { return weaponvalue(VR_WEAPONS[wid].model, "pickup_tier"); };
-	return QRET(QBUILTINF(qb::weaponvalue, (qc::ArrayGet_VR_WEAPONS((wid * 13.0f) + 4.0f), F(OFS_RETURN)), QSTR(57164, "pickup_tier")));
+	return QRET(QBUILTINF(qb::weaponvalue, (qc::ArrayGet_VR_WEAPONS((wid * 13.0f) + 4.0f), F(OFS_RETURN)), QSTR(57171, "pickup_tier")));
 }
 
 // vr_run_pickups.qc:123
 void VR_RPK_Build ()
 {
 	QCPP_ENTERF(2969, 2);
-	float t1 = F(77487); // (read before written on a path: the VM's slot)
+	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float i, t, wid, uw, t0, t2, t3;
 	// vr_rpk_nrows = 0;
 	G->vr_rpk_nrows = 0.0f;
@@ -5769,17 +5769,17 @@ void VR_RPK_Build ()
 		qc::ArrayGet_VR_RPK_ITEMS(i * 5.0f);
 		F(OFS_PARM0) = (i * 5.0f) + 1.0f;
 		t0 = F(OFS_RETURN);
-		QCPP_CALL(203594, 1, qct::ArrayGet_VR_RPK_ITEMS);
+		QCPP_CALL(203603, 1, qct::ArrayGet_VR_RPK_ITEMS);
 		F(OFS_PARM0) = (i * 5.0f) + 2.0f;
 		t1 = F(OFS_RETURN);
-		QCPP_CALL(203598, 1, qct::ArrayGet_VR_RPK_ITEMS);
+		QCPP_CALL(203607, 1, qct::ArrayGet_VR_RPK_ITEMS);
 		F(OFS_PARM0) = (i * 5.0f) + 3.0f;
 		t2 = F(OFS_RETURN);
-		QCPP_CALL(203602, 1, qct::ArrayGet_VR_RPK_ITEMS);
+		QCPP_CALL(203611, 1, qct::ArrayGet_VR_RPK_ITEMS);
 		// VR_RPK_ITEMS[i].aid, FALSE);
 		F(OFS_PARM0) = (i * 5.0f) + 4.0f;
 		t3 = F(OFS_RETURN);
-		QCPP_CALL(203606, 1, qct::ArrayGet_VR_RPK_ITEMS);
+		QCPP_CALL(203615, 1, qct::ArrayGet_VR_RPK_ITEMS);
 		qc::VR_RPK_Add(QI(t0), t1, t2, t3, 0.0f, F(OFS_RETURN), G->cVR_OffHand);
 		// }
 		i = i + 1.0f;
@@ -5797,7 +5797,7 @@ void VR_RPK_Build ()
 			QCPP_LOOP(2);
 			if (!(wid <= 31.0f)) break;
 			// if(VR_WEAPONS[wid].classname != "" && VR_RPK_WeaponTier(wid) == t)
-			t0 = QCPP_SNE((qc::ArrayGet_VR_WEAPONS(wid * 13.0f), I(OFS_RETURN)), QSTR(53418, ""));
+			t0 = QCPP_SNE((qc::ArrayGet_VR_WEAPONS(wid * 13.0f), I(OFS_RETURN)), QSTR(53425, ""));
 			if (QI(t0))
 			{
 				t1 = qc::VR_RPK_WeaponTier(wid) == t;
@@ -5820,7 +5820,7 @@ void VR_RPK_Build ()
 			QCPP_LOOP(2);
 			if (!(i < 3.0f)) break;
 			// if(weaponvalue(AD_UpgradeVRModel(i), "pickup_tier") == t)
-			t0 = QBUILTINF(qb::weaponvalue, QF(qc::AD_UpgradeVRModel(i)), QSTR(57164, "pickup_tier")) == t;
+			t0 = QBUILTINF(qb::weaponvalue, QF(qc::AD_UpgradeVRModel(i)), QSTR(57171, "pickup_tier")) == t;
 			if (QI(t0))
 			{
 				// float uw = AD_UpgradeWid(i);
@@ -5847,17 +5847,17 @@ void VR_RPK_Build ()
 		qc::ArrayGet_VR_RPK_ITEMS(i * 5.0f);
 		F(OFS_PARM0) = (i * 5.0f) + 1.0f;
 		t0 = F(OFS_RETURN);
-		QCPP_CALL(203687, 1, qct::ArrayGet_VR_RPK_ITEMS);
+		QCPP_CALL(203696, 1, qct::ArrayGet_VR_RPK_ITEMS);
 		F(OFS_PARM0) = (i * 5.0f) + 2.0f;
 		t1 = F(OFS_RETURN);
-		QCPP_CALL(203691, 1, qct::ArrayGet_VR_RPK_ITEMS);
+		QCPP_CALL(203700, 1, qct::ArrayGet_VR_RPK_ITEMS);
 		F(OFS_PARM0) = (i * 5.0f) + 3.0f;
 		t2 = F(OFS_RETURN);
-		QCPP_CALL(203695, 1, qct::ArrayGet_VR_RPK_ITEMS);
+		QCPP_CALL(203704, 1, qct::ArrayGet_VR_RPK_ITEMS);
 		// VR_RPK_ITEMS[i].aid, FALSE);
 		F(OFS_PARM0) = (i * 5.0f) + 4.0f;
 		t3 = F(OFS_RETURN);
-		QCPP_CALL(203699, 1, qct::ArrayGet_VR_RPK_ITEMS);
+		QCPP_CALL(203708, 1, qct::ArrayGet_VR_RPK_ITEMS);
 		qc::VR_RPK_Add(QI(t0), t1, t2, t3, 0.0f, F(OFS_RETURN), G->cVR_OffHand);
 		// }
 		i = i + 1.0f;
@@ -5909,8 +5909,8 @@ void VR_RPK_Spawn (float r)
 float VR_RPK_RowOf (int e)
 {
 	QCPP_ENTERF(2972, 1);
-	float t1 = F(81427); // (read before written on a path: the VM's slot)
-	float vari, ternary, ternary_77486, r, t0;
+	float t1 = F(81444); // (read before written on a path: the VM's slot)
+	float vari, ternary, ternary_77503, r, t0;
 	int c;
 	// if(!vr_rpk_nrows) VR_RPK_Build();
 	if (!QI(G->vr_rpk_nrows))
@@ -5920,14 +5920,14 @@ float VR_RPK_RowOf (int e)
 	// string c = e.classname;
 	c = E(e)->classname;
 	// if(c == "item_armorinv") c = "item_armorInv"; // (both spellings spawn it)
-	if (QCPP_SEQ(c, QSTR(57173, "item_armorinv")))
+	if (QCPP_SEQ(c, QSTR(57180, "item_armorinv")))
 	{
-		c = QSTR(51083, "item_armorInv");
+		c = QSTR(51090, "item_armorInv");
 	}
 	// float vari = 0;
 	vari = 0.0f;
 	// if(c == "item_health") vari = (e.spawnflags & H_ROTTEN) ? H_ROTTEN : ((e.spawnflags & H_MEGA) ? H_MEGA : 0);
-	if (QCPP_SEQ(c, QSTR(54256, "item_health")))
+	if (QCPP_SEQ(c, QSTR(54263, "item_health")))
 	{
 		if ((float)((int)E(e)->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
@@ -5937,13 +5937,13 @@ float VR_RPK_RowOf (int e)
 		{
 			if ((float)((int)E(e)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				ternary_77486 = G->VR_ATT_DAGGER_;
+				ternary_77503 = G->VR_ATT_DAGGER_;
 			}
 			else
 			{
-				ternary_77486 = 0.0f;
+				ternary_77503 = 0.0f;
 			}
-			ternary = ternary_77486;
+			ternary = ternary_77503;
 		}
 		vari = ternary;
 		// else vari = e.spawnflags & WEAPON_BIG2;
@@ -5985,7 +5985,7 @@ float VR_RPK_RowOf (int e)
 float VR_RPK_Unclassified ()
 {
 	QCPP_ENTERF(2973, 2);
-	float t1 = F(81427); // (read before written on a path: the VM's slot)
+	float t1 = F(81444); // (read before written on a path: the VM's slot)
 	float n, wid, i, t0;
 	// float n = 0;
 	n = 0.0f;
@@ -5996,7 +5996,7 @@ float VR_RPK_Unclassified ()
 		QCPP_LOOP(2);
 		if (!(wid <= 31.0f)) break;
 		// if(VR_WEAPONS[wid].classname == "" || VR_RPK_WeaponTier(wid) != -2) continue;
-		t0 = QCPP_SEQ((qc::ArrayGet_VR_WEAPONS(wid * 13.0f), I(OFS_RETURN)), QSTR(53418, ""));
+		t0 = QCPP_SEQ((qc::ArrayGet_VR_WEAPONS(wid * 13.0f), I(OFS_RETURN)), QSTR(53425, ""));
 		if (!QI(t0))
 		{
 			t1 = qc::VR_RPK_WeaponTier(wid) != -2.0f;
@@ -6012,8 +6012,8 @@ float VR_RPK_Unclassified ()
 			qc::ArrayGet_VR_WEAPONS(wid * 13.0f);
 			F(OFS_PARM0) = (wid * 13.0f) + 4.0f;
 			t0 = F(OFS_RETURN);
-			QCPP_CALL(203807, 1, qct::ArrayGet_VR_WEAPONS);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57174, "Randomized pickups: %s (weapon %g) is not classified: pickup..."), t0, wid, F(OFS_RETURN)));
+			QCPP_CALL(203816, 1, qct::ArrayGet_VR_WEAPONS);
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57181, "Randomized pickups: %s (weapon %g) is not classified: pickup..."), t0, wid, F(OFS_RETURN)));
 			// }
 		}
 		wid = wid + 1.0f;
@@ -6025,7 +6025,7 @@ float VR_RPK_Unclassified ()
 		QCPP_LOOP(2);
 		if (!(i < 3.0f)) break;
 		// if(weaponvalue(AD_UpgradeVRModel(i), "pickup_tier") != -2) continue;
-		t0 = QBUILTINF(qb::weaponvalue, QF(qc::AD_UpgradeVRModel(i)), QSTR(57164, "pickup_tier")) != -2.0f;
+		t0 = QBUILTINF(qb::weaponvalue, QF(qc::AD_UpgradeVRModel(i)), QSTR(57171, "pickup_tier")) != -2.0f;
 		if (QI(t0))
 		{
 			// n++;
@@ -6037,7 +6037,7 @@ float VR_RPK_Unclassified ()
 			I(OFS_RETURN) = qc::AD_UpgradeMapClass(i);
 			t0 = F(OFS_RETURN);
 			I(OFS_RETURN) = qc::AD_UpgradeVRModel(i);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57175, "Randomized pickups: %s is not classified: pickup_tier in its..."), t0, F(OFS_RETURN)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57182, "Randomized pickups: %s is not classified: pickup_tier in its..."), t0, F(OFS_RETURN)));
 			// }
 		}
 		i = i + 1.0f;
@@ -6092,18 +6092,18 @@ float VR_RPK_HeldMask (float items)
 float VR_RPK_Protected (int e)
 {
 	QCPP_ENTERF(2976, 3);
-	int t1 = I(81427); // (read before written on a path: the VM's slot)
+	int t1 = I(81444); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(e.targetname != "" || e.target != "" || e.killtarget != "") return TRUE;
-	t0 = QI(QCPP_SNE(E(e)->targetname, QSTR(53418, "")));
+	t0 = QI(QCPP_SNE(E(e)->targetname, QSTR(53425, "")));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SNE(E(e)->target, QSTR(53418, "")));
+		t1 = QI(QCPP_SNE(E(e)->target, QSTR(53425, "")));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SNE(E(e)->killtarget, QSTR(53418, "")));
+		t1 = QI(QCPP_SNE(E(e)->killtarget, QSTR(53425, "")));
 	}
 	if (QF(t0) || QF(t1))
 	{
@@ -6152,7 +6152,7 @@ void VR_RunPickups_ItemSpawned ()
 	if (G->vr_rpk_cat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		F(OFS_RETURN) = qc::VR_RPK_AmmoBit(G->vr_rpk_aid);
-		QSETF(G->self, fld::vr_rpk_wa, 203924, F(OFS_RETURN));
+		QSETF(G->self, fld::vr_rpk_wa, 203933, F(OFS_RETURN));
 	}
 	// if(!cvar_hget(cvarh_vr_run_pickups) || deathmatch) return;
 	t0 = !qbi::cvar_hget(G->cvarh_vr_run_pickups);
@@ -6170,7 +6170,7 @@ void VR_RunPickups_ItemSpawned ()
 	{
 		ternary = r + 1.0f;
 	}
-	QSETF(G->self, fld::vr_rpk_row, 203940, ternary);
+	QSETF(G->self, fld::vr_rpk_row, 203949, ternary);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -6235,7 +6235,7 @@ float VR_RPK_Allowed (float r, float r0)
 void VR_RPK_Candidates (int e, float r0, float mode, float mask, float salt)
 {
 	QCPP_ENTERF(2980, 3);
-	float t1 = F(81427); // (read before written on a path: the VM's slot)
+	float t1 = F(81444); // (read before written on a path: the VM's slot)
 	float cat, tier, r, t0;
 	// vr_rpk_ncand = 0;
 	G->vr_rpk_ncand = 0.0f;
@@ -6288,16 +6288,16 @@ void VR_RPK_Candidates (int e, float r0, float mode, float mask, float salt)
 					if (G->vr_rpk_cat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 					{
 						t0 = qbi::fabs(G->vr_rpk_tier - tier) > 1.0f;
-						if (!QI(t0)) goto s204044;
-						goto s204059;
+						if (!QI(t0)) goto s204053;
+						goto s204068;
 					}
 					// else if(vr_rpk_tier != tier) continue;
 					if (G->vr_rpk_tier != tier)
 					{
-						goto s204059;
+						goto s204068;
 					}
 					// if(vr_rpk_cat == RPK_AMMO && r != r0 && !(mask & VR_RPK_AmmoBit(vr_rpk_aid))) continue;
-s204044:
+s204053:
 					t1 = r != r0;
 					t0 = (G->vr_rpk_cat == G->TRUE_) && t1;
 					if (QI(t0))
@@ -6307,7 +6307,7 @@ s204044:
 					}
 					if (t0 && t1)
 					{
-						goto s204059;
+						goto s204068;
 					}
 					// vr_rpk_cand[vr_rpk_ncand] = r;
 				}
@@ -6317,7 +6317,7 @@ s204044:
 				// }
 			}
 		}
-s204059:
+s204068:
 		r = r + 1.0f;
 	}
 	// };
@@ -6362,12 +6362,12 @@ int VR_RPK_Make (int e, float r0, float r)
 	// entity n = spawn();
 	n = QBUILTINI(qb::spawn);
 	// n.classname = vr_rpk_cls;
-	QSETI(n, fld::classname, 204090, G->vr_rpk_cls);
+	QSETI(n, fld::classname, 204099, G->vr_rpk_cls);
 	// n.spawnflags = (e.spawnflags - (e.spawnflags & 3)) | vr_rpk_sf; // (its vari's bits; the rest as the map's)
 	t0 = (float)((int)(E(e)->spawnflags - (float)((int)E(e)->spawnflags & (int)3.0f)) | (int)G->vr_rpk_sf);
-	QSETF(n, fld::spawnflags, 204097, t0);
+	QSETF(n, fld::spawnflags, 204106, t0);
 	// n.angles = e.angles;
-	QSETV3(n, fld::angles, 204100, E(e)->angles);
+	QSETV3(n, fld::angles, 204109, E(e)->angles);
 	// setorigin(n, at);
 	QBUILTIN(qb::setorigin, n, at);
 	// entity oldself = self;
@@ -6493,9 +6493,9 @@ void VR_RPK_One (int e, float mode)
 		if (n)
 		{
 			// n.vr_rpk_from = r0 + 1;
-			QSETF(n, fld::vr_rpk_from, 204197, r0 + 1.0f);
+			QSETF(n, fld::vr_rpk_from, 204206, r0 + 1.0f);
 			// n.vr_rpk_mask = mask;
-			QSETF(n, fld::vr_rpk_mask, 204199, mask);
+			QSETF(n, fld::vr_rpk_mask, 204208, mask);
 			// remove(e);
 			QBUILTIN(qb::remove, e);
 			// vr_rpk_swapped++;
@@ -6519,7 +6519,7 @@ void VR_RPK_One (int e, float mode)
 void VR_RunPickups_MapSpawned (float held)
 {
 	QCPP_ENTERF(2985, 4);
-	float t1 = F(81427); // (read before written on a path: the VM's slot)
+	float t1 = F(81444); // (read before written on a path: the VM's slot)
 	float mode, r, t0;
 	int e, next, ternary;
 	// vr_rpk_seen = 0;
@@ -6532,7 +6532,7 @@ void VR_RunPickups_MapSpawned (float held)
 	t0 = (!mode) || G->deathmatch;
 	if (!QI(t0))
 	{
-		t1 = QCPP_SEQ(QBUILTINI(qb::substring, G->mapname, 0.0f, 2.0f), QSTR(57188, "vr"));
+		t1 = QCPP_SEQ(QBUILTINI(qb::substring, G->mapname, 0.0f, 2.0f), QSTR(57195, "vr"));
 	}
 	if (t0 || t1)
 	{
@@ -6570,7 +6570,7 @@ void VR_RunPickups_MapSpawned (float held)
 		if (E(e)->vr_rpk_wa != 0.0f)
 		{
 			// e.vr_rpk_wnext = vr_rpk_weapons;
-			QSETI(e, fld::vr_rpk_wnext, 204256, G->vr_rpk_weapons);
+			QSETI(e, fld::vr_rpk_wnext, 204265, G->vr_rpk_weapons);
 			// vr_rpk_weapons = e;
 			G->vr_rpk_weapons = e;
 		}
@@ -6597,7 +6597,7 @@ void VR_RunPickups_MapSpawned (float held)
 		if (t0 && t1)
 		{
 			F(OFS_RETURN) = qc::VR_RPK_NearMask(e);
-			t1 = QF(QCPP_ADDRESS(e, fld::vr_rpk_mask, 204281));
+			t1 = QF(QCPP_ADDRESS(e, fld::vr_rpk_mask, 204290));
 			QCPP_STOREP(QI(t1), QI((float)((int)G->vr_rpk_heldmask | (int)F(OFS_RETURN))));
 		}
 		// }
@@ -6625,13 +6625,13 @@ void VR_RunPickups_MapSpawned (float held)
 	// mode >= 2 ? "anything goes" : "balanced", vr_rpk_swapped, vr_rpk_seen, vr_rpk_kept, vr_rpk_seed));
 	if (mode >= 2.0f)
 	{
-		ternary = QSTR(57190, "anything goes");
+		ternary = QSTR(57197, "anything goes");
 	}
 	else
 	{
-		ternary = QSTR(57191, "balanced");
+		ternary = QSTR(57198, "balanced");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57189, "Randomized pickups (%s): %g of %g items swapped, %g kept for..."), ternary, G->vr_rpk_swapped, G->vr_rpk_seen, G->vr_rpk_kept, G->vr_rpk_seed));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57196, "Randomized pickups (%s): %g of %g items swapped, %g kept for..."), ternary, G->vr_rpk_swapped, G->vr_rpk_seen, G->vr_rpk_kept, G->vr_rpk_seed));
 	// };
 	QCPP_LEAVE(); return;
 }

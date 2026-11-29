@@ -52,7 +52,7 @@ namespace qc
 // ad/ad_switchshad.qc:24
 void ArrayGet_ad_shad_str (float __indexg)
 {
-	QCPP_ENTERF(24957, 2);
+	QCPP_ENTERF(24962, 2);
 	// string ad_shad_str[10];
 	if (!(__indexg < 0.0f))
 	{
@@ -106,7 +106,7 @@ void ArrayGet_ad_shad_str (float __indexg)
 			QCPP_RETURNG(g::ad_shad_str + 9); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
 	QCPP_RETURNG(g::ad_shad_str + 9); return;
 }
 
@@ -116,20 +116,20 @@ void ad_switch_shadow_setuparray ()
 {
 	QCPP_ENTERF(10016, 11);
 	// ad_shad_str[0] = "a";  ad_shad_str[1] = "c"; // Missing B
-	G->ad_shad_str[0] = QSTR(55400, "a");
-	G->ad_shad_str[1] = QSTR(55402, "c");
+	G->ad_shad_str[0] = QSTR(55407, "a");
+	G->ad_shad_str[1] = QSTR(55409, "c");
 	// ad_shad_str[2] = "d";  ad_shad_str[3] = "e";
-	G->ad_shad_str[2] = QSTR(55403, "d");
-	G->ad_shad_str[3] = QSTR(55404, "e");
+	G->ad_shad_str[2] = QSTR(55410, "d");
+	G->ad_shad_str[3] = QSTR(55411, "e");
 	// ad_shad_str[4] = "f";  ad_shad_str[5] = "h"; // Missing G
-	G->ad_shad_str[4] = QSTR(55405, "f");
-	G->ad_shad_str[5] = QSTR(55407, "h");
+	G->ad_shad_str[4] = QSTR(55412, "f");
+	G->ad_shad_str[5] = QSTR(55414, "h");
 	// ad_shad_str[6] = "i";  ad_shad_str[7] = "j";
-	G->ad_shad_str[6] = QSTR(55408, "i");
-	G->ad_shad_str[7] = QSTR(55409, "j");
+	G->ad_shad_str[6] = QSTR(55415, "i");
+	G->ad_shad_str[7] = QSTR(55416, "j");
 	// ad_shad_str[8] = "k";  ad_shad_str[9] = "m"; // Missing L
-	G->ad_shad_str[8] = QSTR(55410, "k");
-	G->ad_shad_str[9] = QSTR(55412, "m");
+	G->ad_shad_str[8] = QSTR(55417, "k");
+	G->ad_shad_str[9] = QSTR(55419, "m");
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -170,36 +170,36 @@ void ad_func_shadow_controller ()
 	QCPP_ENTERF(10019, 10);
 	int ad_tself, t1;
 	// self.think = ad_func_shadow_controller;
-	QSETI(G->self, fld::think, 459278, G->ad_func_shadow_controller);
+	QSETI(G->self, fld::think, 459287, G->ad_func_shadow_controller);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 459281, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 459290, G->time + 0.100000001f);
 	// if (self.ad_estate != self.owner.ad_estate) {
 	if (E(G->self)->ad_estate != E(E(G->self)->owner)->ad_estate)
 	{
 		// self.ad_estate = self.owner.ad_estate;
-		QSETF(G->self, fld::ad_estate, 459290, E(E(G->self)->owner)->ad_estate);
+		QSETF(G->self, fld::ad_estate, 459299, E(E(G->self)->owner)->ad_estate);
 	}
 	// if (self.state != 0) {
 	if (E(G->self)->state != 0.0f)
 	{
 		// self.owner.count = self.owner.count + self.lip;
 		t1 = QI(E(E(G->self)->owner)->count + E(G->self)->lip);
-		QSETF(E(G->self)->owner, fld::count, 459300, QF(t1));
+		QSETF(E(G->self)->owner, fld::count, 459309, QF(t1));
 		// if (self.owner.count <= ad_SWITCH_ARRAY_OFF) {
 		if (E(E(G->self)->owner)->count <= G->cVR_OffHand)
 		{
 			// self.owner.count = ad_SWITCH_ARRAY_OFF;
-			QSETF(E(G->self)->owner, fld::count, 459307, 0.0f);
+			QSETF(E(G->self)->owner, fld::count, 459316, 0.0f);
 			// self.state = 0;
-			QSETF(G->self, fld::state, 459309, 0.0f);
+			QSETF(G->self, fld::state, 459318, 0.0f);
 			// else if (self.owner.count >= ad_SWITCH_ARRAY_ON) {
 		}
 		else if (E(E(G->self)->owner)->count >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 		{
 			// self.owner.count = ad_SWITCH_ARRAY_ON;
-			QSETF(E(G->self)->owner, fld::count, 459317, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+			QSETF(E(G->self)->owner, fld::count, 459326, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 			// self.state = 0;
-			QSETF(G->self, fld::state, 459319, 0.0f);
+			QSETF(G->self, fld::state, 459328, 0.0f);
 		}
 		// ad_tself = self;
 		ad_tself = G->self;
@@ -221,25 +221,25 @@ void ad_func_shadow_setup_controller ()
 	QCPP_ENTERF(10020, 1);
 	// self.ad_switchfader = spawn();
 	QBUILTIN(qb::spawn);
-	QSETI(G->self, fld::ad_switchfader, 459331, I(OFS_RETURN));
+	QSETI(G->self, fld::ad_switchfader, 459340, I(OFS_RETURN));
 	// self.ad_switchfader.ad_classtype = ad_CT_CONTROL;
-	QSETF(E(G->self)->ad_switchfader, fld::ad_classtype, 459334, G->MIN_CHARMER_DISTANCE_);
+	QSETF(E(G->self)->ad_switchfader, fld::ad_classtype, 459343, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_switchfader.owner = self;
-	QSETI(E(G->self)->ad_switchfader, fld::owner, 459337, G->self);
+	QSETI(E(G->self)->ad_switchfader, fld::owner, 459346, G->self);
 	// self.ad_switchfader.movetype = ad_MOVETYPE_NONE;
-	QSETF(E(G->self)->ad_switchfader, fld::movetype, 459340, 0.0f);
+	QSETF(E(G->self)->ad_switchfader, fld::movetype, 459349, 0.0f);
 	// self.ad_switchfader.solid = ad_SOLID_NOT;
-	QSETF(E(G->self)->ad_switchfader, fld::solid, 459343, 0.0f);
+	QSETF(E(G->self)->ad_switchfader, fld::solid, 459352, 0.0f);
 	// setorigin(self.ad_switchfader, self.oldorigin);
 	QBUILTIN(qb::setorigin, QF(E(G->self)->ad_switchfader), E(G->self)->oldorigin);
 	// setsize (self.ad_switchfader, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, QF(E(G->self)->ad_switchfader), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_switchfader.state = 0;
-	QSETF(E(G->self)->ad_switchfader, fld::state, 459353, 0.0f);
+	QSETF(E(G->self)->ad_switchfader, fld::state, 459362, 0.0f);
 	// self.ad_switchfader.think = ad_func_shadow_controller;
-	QSETI(E(G->self)->ad_switchfader, fld::think, 459356, G->ad_func_shadow_controller);
+	QSETI(E(G->self)->ad_switchfader, fld::think, 459365, G->ad_func_shadow_controller);
 	// self.ad_switchfader.nextthink = time + 0.1;
-	QSETF(E(G->self)->ad_switchfader, fld::nextthink, 459360, G->time + 0.100000001f);
+	QSETF(E(G->self)->ad_switchfader, fld::nextthink, 459369, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -251,9 +251,9 @@ void ad_func_shadow_on ()
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	QSETF(G->self, fld::spawnflags, 459367, t0);
+	QSETF(G->self, fld::spawnflags, 459376, t0);
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 459369, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 459378, G->TRUE_);
 	// if (self.speed == ad_FALSE) ad_switch_shadow_on();
 	if (E(G->self)->speed == G->cVR_OffHand)
 	{
@@ -268,7 +268,7 @@ void ad_func_shadow_off ()
 {
 	QCPP_ENTERF(10022, 5);
 	// self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 459376, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 459385, G->VR_ATT_DAGGER_);
 	// if (self.speed == ad_FALSE) ad_switch_shadow_off();
 	if (E(G->self)->speed == G->cVR_OffHand)
 	{
@@ -290,43 +290,43 @@ void ad_func_shadow ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_classtype = ad_CT_FUNCSHADOW;
-	QSETF(G->self, fld::ad_classtype, 459387, G->ad_CT_FUNCSHADOW);
+	QSETF(G->self, fld::ad_classtype, 459396, G->ad_CT_FUNCSHADOW);
 	// self.ad_bsporigin = ad_TRUE;
-	QSETF(G->self, fld::ad_bsporigin, 459389, G->TRUE_);
+	QSETF(G->self, fld::ad_bsporigin, 459398, G->TRUE_);
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 459391, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 459400, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.mdl = self.model;
-	QSETI(G->self, fld::mdl, 459394, E(G->self)->model);
+	QSETI(G->self, fld::mdl, 459403, E(G->self)->model);
 	// setmodel (self, self.mdl);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
 	// self.oldorigin = ad_bmodel_origin(self);
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-	QSETV3(G->self, fld::oldorigin, 459401, QV(OFS_RETURN));
+	QSETV3(G->self, fld::oldorigin, 459410, QV(OFS_RETURN));
 	// if (self.ad_switchshadstyle == 0) {
 	if (E(G->self)->ad_switchshadstyle == 0.0f)
 	{
 		// dprint("\b[FUNC_SHADOW]\b Missing _switchableshadow entity key!!!\n");
-		QBUILTIN(qb::dprint, QSTR(67441, "............. Missing _switchableshadow entity key!!!\n"));
+		QBUILTIN(qb::dprint, QSTR(67448, "............. Missing _switchableshadow entity key!!!\n"));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// setmodel (self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 459415, 0.0f);
+	QSETF(G->self, fld::movetype, 459424, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 459417, 0.0f);
+	QSETF(G->self, fld::solid, 459426, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// if (self.spawnflags & ad_FUNC_SHADOW_FADING) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// if (self.speed <= 0) self.speed = 1;
 		if (E(G->self)->speed <= 0.0f)
 		{
-			QSETF(G->self, fld::speed, 459429, 1.0f);
+			QSETF(G->self, fld::speed, 459438, 1.0f);
 		}
 		// ad_func_shadow_setup_controller();
 		qc::ad_func_shadow_setup_controller();
@@ -334,17 +334,17 @@ void ad_func_shadow ()
 	}
 	else
 	{
-		QSETF(G->self, fld::speed, 459433, 0.0f);
+		QSETF(G->self, fld::speed, 459442, 0.0f);
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 459438, G->ad_entity_state_use);
+		QSETI(G->self, fld::use, 459447, G->ad_entity_state_use);
 	}
 	// self.ad_estate_on = ad_func_shadow_on;
-	QSETI(G->self, fld::ad_estate_on, 459440, G->ad_func_shadow_on);
+	QSETI(G->self, fld::ad_estate_on, 459449, G->ad_func_shadow_on);
 	// self.ad_estate_off = ad_func_shadow_off;
-	QSETI(G->self, fld::ad_estate_off, 459442, G->ad_func_shadow_off);
+	QSETI(G->self, fld::ad_estate_off, 459451, G->ad_func_shadow_off);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{

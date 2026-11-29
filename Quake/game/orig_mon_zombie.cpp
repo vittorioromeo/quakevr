@@ -69,7 +69,7 @@ void zombie_stand1 ()
 	QCPP_ENTERF(6252, 2);
 	// void() zombie_stand1    =[    $stand1,        zombie_stand2    ] {ai_stand();};
 	QCPP_STATE(0.0f, G->zombie_stand2);
-	QCPP_CALL(364698, 0, qct::ai_stand);
+	QCPP_CALL(364707, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -79,7 +79,7 @@ void zombie_stand2 ()
 	QCPP_ENTERF(6253, 2);
 	// void() zombie_stand2    =[    $stand2,        zombie_stand3    ] {ai_stand();};
 	QCPP_STATE(1.0f, G->zombie_stand3);
-	QCPP_CALL(364701, 0, qct::ai_stand);
+	QCPP_CALL(364710, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -89,7 +89,7 @@ void zombie_stand3 ()
 	QCPP_ENTERF(6254, 2);
 	// void() zombie_stand3    =[    $stand3,        zombie_stand4    ] {ai_stand();};
 	QCPP_STATE(2.0f, G->zombie_stand4);
-	QCPP_CALL(364704, 0, qct::ai_stand);
+	QCPP_CALL(364713, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -99,7 +99,7 @@ void zombie_stand4 ()
 	QCPP_ENTERF(6255, 2);
 	// void() zombie_stand4    =[    $stand4,        zombie_stand5    ] {ai_stand();};
 	QCPP_STATE(3.0f, G->zombie_stand5);
-	QCPP_CALL(364707, 0, qct::ai_stand);
+	QCPP_CALL(364716, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -109,7 +109,7 @@ void zombie_stand5 ()
 	QCPP_ENTERF(6256, 2);
 	// void() zombie_stand5    =[    $stand5,        zombie_stand6    ] {ai_stand();};
 	QCPP_STATE(4.0f, G->zombie_stand6);
-	QCPP_CALL(364710, 0, qct::ai_stand);
+	QCPP_CALL(364719, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -119,7 +119,7 @@ void zombie_stand6 ()
 	QCPP_ENTERF(6257, 2);
 	// void() zombie_stand6    =[    $stand6,        zombie_stand7    ] {ai_stand();};
 	QCPP_STATE(5.0f, G->zombie_stand7);
-	QCPP_CALL(364713, 0, qct::ai_stand);
+	QCPP_CALL(364722, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -129,7 +129,7 @@ void zombie_stand7 ()
 	QCPP_ENTERF(6258, 2);
 	// void() zombie_stand7    =[    $stand7,        zombie_stand8    ] {ai_stand();};
 	QCPP_STATE(6.0f, G->zombie_stand8);
-	QCPP_CALL(364716, 0, qct::ai_stand);
+	QCPP_CALL(364725, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -139,7 +139,7 @@ void zombie_stand8 ()
 	QCPP_ENTERF(6259, 2);
 	// void() zombie_stand8    =[    $stand8,        zombie_stand9    ] {ai_stand();};
 	QCPP_STATE(7.0f, G->zombie_stand9);
-	QCPP_CALL(364719, 0, qct::ai_stand);
+	QCPP_CALL(364728, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -149,7 +149,7 @@ void zombie_stand9 ()
 	QCPP_ENTERF(6260, 2);
 	// void() zombie_stand9    =[    $stand9,        zombie_stand10    ] {ai_stand();};
 	QCPP_STATE(8.0f, G->zombie_stand10);
-	QCPP_CALL(364722, 0, qct::ai_stand);
+	QCPP_CALL(364731, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -159,7 +159,7 @@ void zombie_stand10 ()
 	QCPP_ENTERF(6261, 2);
 	// void() zombie_stand10    =[    $stand10,        zombie_stand11    ] {ai_stand();};
 	QCPP_STATE(9.0f, G->zombie_stand11);
-	QCPP_CALL(364725, 0, qct::ai_stand);
+	QCPP_CALL(364734, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -169,7 +169,7 @@ void zombie_stand11 ()
 	QCPP_ENTERF(6262, 2);
 	// void() zombie_stand11    =[    $stand11,        zombie_stand12    ] {ai_stand();};
 	QCPP_STATE(10.0f, G->zombie_stand12);
-	QCPP_CALL(364728, 0, qct::ai_stand);
+	QCPP_CALL(364737, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -179,7 +179,7 @@ void zombie_stand12 ()
 	QCPP_ENTERF(6263, 2);
 	// void() zombie_stand12    =[    $stand12,        zombie_stand13    ] {ai_stand();};
 	QCPP_STATE(11.0f, G->zombie_stand13);
-	QCPP_CALL(364731, 0, qct::ai_stand);
+	QCPP_CALL(364740, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -189,7 +189,7 @@ void zombie_stand13 ()
 	QCPP_ENTERF(6264, 2);
 	// void() zombie_stand13    =[    $stand13,        zombie_stand14    ] {ai_stand();};
 	QCPP_STATE(12.0f, G->zombie_stand14);
-	QCPP_CALL(364734, 0, qct::ai_stand);
+	QCPP_CALL(364743, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -199,7 +199,7 @@ void zombie_stand14 ()
 	QCPP_ENTERF(6265, 2);
 	// void() zombie_stand14    =[    $stand14,        zombie_stand15    ] {ai_stand();};
 	QCPP_STATE(13.0f, G->zombie_stand15);
-	QCPP_CALL(364737, 0, qct::ai_stand);
+	QCPP_CALL(364746, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -209,7 +209,7 @@ void zombie_stand15 ()
 	QCPP_ENTERF(6266, 2);
 	// void() zombie_stand15    =[    $stand15,        zombie_stand1    ] {ai_stand();};
 	QCPP_STATE(14.0f, G->zombie_stand1);
-	QCPP_CALL(364740, 0, qct::ai_stand);
+	QCPP_CALL(364749, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -217,7 +217,7 @@ void zombie_stand15 ()
 void zombie_lurk ()
 {
 	QCPP_ENTERF(6267, 1);
-	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!VR_OtherFlags() && (self.spawnflags & SPAWN_SNEAKY))
 	t0 = !qc::VR_OtherFlags();
@@ -232,7 +232,7 @@ void zombie_lurk ()
 		{
 			// if(FindTarget ())
 			t0 = qc::FindTarget() != 0.0f;
-			if (!QI(t0)) goto s364765;
+			if (!QI(t0)) goto s364774;
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -240,19 +240,19 @@ void zombie_lurk ()
 		if (E(G->self)->pain_finished < G->time)
 		{
 			// self.think = zombie_escape1;
-			QSETI(G->self, fld::think, 364759, G->zombie_escape1);
+			QSETI(G->self, fld::think, 364768, G->zombie_escape1);
 			// self.nextthink = time + 0.1;
-			QSETF(G->self, fld::nextthink, 364762, G->time + 0.100000001f);
+			QSETF(G->self, fld::nextthink, 364771, G->time + 0.100000001f);
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// self.nextthink = time + 0.1 + random()*0.1;
 	}
-s364765:
+s364774:
 	t0 = G->time + 0.100000001f;
 	t1 = qbi::random() * 0.100000001f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::nextthink, 364769, t0);
+	QSETF(G->self, fld::nextthink, 364778, t0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -271,7 +271,7 @@ void zombie_cruc1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/idle_w2.wav", 1, ATTN_STATIC);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55617, "zombie/idle_w2.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55624, "zombie/idle_w2.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -283,7 +283,7 @@ void zombie_cruc2 ()
 	QCPP_ENTERF(6269, 2);
 	// void() zombie_cruc2    = [ $cruc_2, zombie_cruc3 ] { zombie_lurk(); };
 	QCPP_STATE(193.0f, G->zombie_cruc3);
-	QCPP_CALL(364785, 0, qct::zombie_lurk);
+	QCPP_CALL(364794, 0, qct::zombie_lurk);
 	QCPP_LEAVE(); return;
 }
 
@@ -293,7 +293,7 @@ void zombie_cruc3 ()
 	QCPP_ENTERF(6270, 2);
 	// void() zombie_cruc3    = [ $cruc_3, zombie_cruc4 ] { zombie_lurk(); };
 	QCPP_STATE(194.0f, G->zombie_cruc4);
-	QCPP_CALL(364788, 0, qct::zombie_lurk);
+	QCPP_CALL(364797, 0, qct::zombie_lurk);
 	QCPP_LEAVE(); return;
 }
 
@@ -303,7 +303,7 @@ void zombie_cruc4 ()
 	QCPP_ENTERF(6271, 2);
 	// void() zombie_cruc4    = [ $cruc_4, zombie_cruc5 ] { zombie_lurk(); };
 	QCPP_STATE(195.0f, G->zombie_cruc5);
-	QCPP_CALL(364791, 0, qct::zombie_lurk);
+	QCPP_CALL(364800, 0, qct::zombie_lurk);
 	QCPP_LEAVE(); return;
 }
 
@@ -313,7 +313,7 @@ void zombie_cruc5 ()
 	QCPP_ENTERF(6272, 2);
 	// void() zombie_cruc5    = [ $cruc_5, zombie_cruc6 ] { zombie_lurk(); };
 	QCPP_STATE(196.0f, G->zombie_cruc6);
-	QCPP_CALL(364794, 0, qct::zombie_lurk);
+	QCPP_CALL(364803, 0, qct::zombie_lurk);
 	QCPP_LEAVE(); return;
 }
 
@@ -323,7 +323,7 @@ void zombie_cruc6 ()
 	QCPP_ENTERF(6273, 2);
 	// void() zombie_cruc6    = [ $cruc_6, zombie_cruc1 ] { zombie_lurk(); };
 	QCPP_STATE(197.0f, G->zombie_cruc1);
-	QCPP_CALL(364797, 0, qct::zombie_lurk);
+	QCPP_CALL(364806, 0, qct::zombie_lurk);
 	QCPP_LEAVE(); return;
 }
 
@@ -334,7 +334,7 @@ void zombie_walk1 ()
 	// void() zombie_walk1        =[    $walk1,        zombie_walk2    ] {ai_walk(0);};
 	QCPP_STATE(15.0f, G->zombie_walk2);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364801, 1, qct::ai_walk);
+	QCPP_CALL(364810, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -345,7 +345,7 @@ void zombie_walk2 ()
 	// void() zombie_walk2        =[    $walk2,        zombie_walk3    ] {ai_walk(2);};
 	QCPP_STATE(16.0f, G->zombie_walk3);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(364805, 1, qct::ai_walk);
+	QCPP_CALL(364814, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -356,7 +356,7 @@ void zombie_walk3 ()
 	// void() zombie_walk3        =[    $walk3,        zombie_walk4    ] {ai_walk(3);};
 	QCPP_STATE(17.0f, G->zombie_walk4);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(364809, 1, qct::ai_walk);
+	QCPP_CALL(364818, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -367,7 +367,7 @@ void zombie_walk4 ()
 	// void() zombie_walk4        =[    $walk4,        zombie_walk5    ] {ai_walk(2);};
 	QCPP_STATE(18.0f, G->zombie_walk5);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(364813, 1, qct::ai_walk);
+	QCPP_CALL(364822, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -378,7 +378,7 @@ void zombie_walk5 ()
 	// void() zombie_walk5        =[    $walk5,        zombie_walk6    ] {ai_walk(1);};
 	QCPP_STATE(19.0f, G->zombie_walk6);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(364817, 1, qct::ai_walk);
+	QCPP_CALL(364826, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -389,7 +389,7 @@ void zombie_walk6 ()
 	// void() zombie_walk6        =[    $walk6,        zombie_walk7    ] {ai_walk(0);};
 	QCPP_STATE(20.0f, G->zombie_walk7);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364821, 1, qct::ai_walk);
+	QCPP_CALL(364830, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -400,7 +400,7 @@ void zombie_walk7 ()
 	// void() zombie_walk7        =[    $walk7,        zombie_walk8    ] {ai_walk(0);};
 	QCPP_STATE(21.0f, G->zombie_walk8);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364825, 1, qct::ai_walk);
+	QCPP_CALL(364834, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -411,7 +411,7 @@ void zombie_walk8 ()
 	// void() zombie_walk8        =[    $walk8,        zombie_walk9    ] {ai_walk(0);};
 	QCPP_STATE(22.0f, G->zombie_walk9);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364829, 1, qct::ai_walk);
+	QCPP_CALL(364838, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -422,7 +422,7 @@ void zombie_walk9 ()
 	// void() zombie_walk9        =[    $walk9,        zombie_walk10    ] {ai_walk(0);};
 	QCPP_STATE(23.0f, G->zombie_walk10);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364833, 1, qct::ai_walk);
+	QCPP_CALL(364842, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -433,7 +433,7 @@ void zombie_walk10 ()
 	// void() zombie_walk10    =[    $walk10,    zombie_walk11    ] {ai_walk(0);};
 	QCPP_STATE(24.0f, G->zombie_walk11);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364837, 1, qct::ai_walk);
+	QCPP_CALL(364846, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -444,7 +444,7 @@ void zombie_walk11 ()
 	// void() zombie_walk11    =[    $walk11,    zombie_walk12    ] {ai_walk(2);};
 	QCPP_STATE(25.0f, G->zombie_walk12);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(364841, 1, qct::ai_walk);
+	QCPP_CALL(364850, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -455,7 +455,7 @@ void zombie_walk12 ()
 	// void() zombie_walk12    =[    $walk12,    zombie_walk13    ] {ai_walk(2);};
 	QCPP_STATE(26.0f, G->zombie_walk13);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(364845, 1, qct::ai_walk);
+	QCPP_CALL(364854, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -466,7 +466,7 @@ void zombie_walk13 ()
 	// void() zombie_walk13    =[    $walk13,    zombie_walk14    ] {ai_walk(1);};
 	QCPP_STATE(27.0f, G->zombie_walk14);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(364849, 1, qct::ai_walk);
+	QCPP_CALL(364858, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -477,7 +477,7 @@ void zombie_walk14 ()
 	// void() zombie_walk14    =[    $walk14,    zombie_walk15    ] {ai_walk(0);};
 	QCPP_STATE(28.0f, G->zombie_walk15);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364853, 1, qct::ai_walk);
+	QCPP_CALL(364862, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -488,7 +488,7 @@ void zombie_walk15 ()
 	// void() zombie_walk15    =[    $walk15,    zombie_walk16    ] {ai_walk(0);};
 	QCPP_STATE(29.0f, G->zombie_walk16);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364857, 1, qct::ai_walk);
+	QCPP_CALL(364866, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -499,7 +499,7 @@ void zombie_walk16 ()
 	// void() zombie_walk16    =[    $walk16,    zombie_walk17    ] {ai_walk(0);};
 	QCPP_STATE(30.0f, G->zombie_walk17);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364861, 1, qct::ai_walk);
+	QCPP_CALL(364870, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -510,7 +510,7 @@ void zombie_walk17 ()
 	// void() zombie_walk17    =[    $walk17,    zombie_walk18    ] {ai_walk(0);};
 	QCPP_STATE(31.0f, G->zombie_walk18);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364865, 1, qct::ai_walk);
+	QCPP_CALL(364874, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -521,7 +521,7 @@ void zombie_walk18 ()
 	// void() zombie_walk18    =[    $walk18,    zombie_walk19    ] {ai_walk(0);};
 	QCPP_STATE(32.0f, G->zombie_walk19);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364869, 1, qct::ai_walk);
+	QCPP_CALL(364878, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -539,7 +539,7 @@ void zombie_walk19 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);};
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	QCPP_LEAVE(); return;
 }
@@ -551,7 +551,7 @@ void zombie_run1 ()
 	// void() zombie_run1        =[    $run1,        zombie_run2    ] {ai_run(1);self.inpain = 0;};
 	QCPP_STATE(34.0f, G->zombie_run2);
 	qc::ai_run(1.0f);
-	QSETF(G->self, fld::inpain, 364887, 0.0f);
+	QSETF(G->self, fld::inpain, 364896, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -562,7 +562,7 @@ void zombie_run2 ()
 	// void() zombie_run2        =[    $run2,        zombie_run3    ] {ai_run(1);};
 	QCPP_STATE(35.0f, G->zombie_run3);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(364892, 1, qct::ai_run);
+	QCPP_CALL(364901, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -573,7 +573,7 @@ void zombie_run3 ()
 	// void() zombie_run3        =[    $run3,        zombie_run4    ] {ai_run(0);};
 	QCPP_STATE(36.0f, G->zombie_run4);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364896, 1, qct::ai_run);
+	QCPP_CALL(364905, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -584,7 +584,7 @@ void zombie_run4 ()
 	// void() zombie_run4        =[    $run4,        zombie_run5    ] {ai_run(1);};
 	QCPP_STATE(37.0f, G->zombie_run5);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(364900, 1, qct::ai_run);
+	QCPP_CALL(364909, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -595,7 +595,7 @@ void zombie_run5 ()
 	// void() zombie_run5        =[    $run5,        zombie_run6    ] {ai_run(2);};
 	QCPP_STATE(38.0f, G->zombie_run6);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(364904, 1, qct::ai_run);
+	QCPP_CALL(364913, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -606,7 +606,7 @@ void zombie_run6 ()
 	// void() zombie_run6        =[    $run6,        zombie_run7    ] {ai_run(3);};
 	QCPP_STATE(39.0f, G->zombie_run7);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(364908, 1, qct::ai_run);
+	QCPP_CALL(364917, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -617,7 +617,7 @@ void zombie_run7 ()
 	// void() zombie_run7        =[    $run7,        zombie_run8    ] {ai_run(4);};
 	QCPP_STATE(40.0f, G->zombie_run8);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(364912, 1, qct::ai_run);
+	QCPP_CALL(364921, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -628,7 +628,7 @@ void zombie_run8 ()
 	// void() zombie_run8        =[    $run8,        zombie_run9    ] {ai_run(4);};
 	QCPP_STATE(41.0f, G->zombie_run9);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(364916, 1, qct::ai_run);
+	QCPP_CALL(364925, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -639,7 +639,7 @@ void zombie_run9 ()
 	// void() zombie_run9        =[    $run9,        zombie_run10    ] {ai_run(2);};
 	QCPP_STATE(42.0f, G->zombie_run10);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(364920, 1, qct::ai_run);
+	QCPP_CALL(364929, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -650,7 +650,7 @@ void zombie_run10 ()
 	// void() zombie_run10        =[    $run10,        zombie_run11    ] {ai_run(0);};
 	QCPP_STATE(43.0f, G->zombie_run11);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364924, 1, qct::ai_run);
+	QCPP_CALL(364933, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -661,7 +661,7 @@ void zombie_run11 ()
 	// void() zombie_run11        =[    $run11,        zombie_run12    ] {ai_run(0);};
 	QCPP_STATE(44.0f, G->zombie_run12);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364928, 1, qct::ai_run);
+	QCPP_CALL(364937, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -672,7 +672,7 @@ void zombie_run12 ()
 	// void() zombie_run12        =[    $run12,        zombie_run13    ] {ai_run(0);};
 	QCPP_STATE(45.0f, G->zombie_run13);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(364932, 1, qct::ai_run);
+	QCPP_CALL(364941, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -683,7 +683,7 @@ void zombie_run13 ()
 	// void() zombie_run13        =[    $run13,        zombie_run14    ] {ai_run(2);};
 	QCPP_STATE(46.0f, G->zombie_run14);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(364936, 1, qct::ai_run);
+	QCPP_CALL(364945, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -694,7 +694,7 @@ void zombie_run14 ()
 	// void() zombie_run14        =[    $run14,        zombie_run15    ] {ai_run(4);};
 	QCPP_STATE(47.0f, G->zombie_run15);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(364940, 1, qct::ai_run);
+	QCPP_CALL(364949, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -705,7 +705,7 @@ void zombie_run15 ()
 	// void() zombie_run15        =[    $run15,        zombie_run16    ] {ai_run(6);};
 	QCPP_STATE(48.0f, G->zombie_run16);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(364944, 1, qct::ai_run);
+	QCPP_CALL(364953, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -716,7 +716,7 @@ void zombie_run16 ()
 	// void() zombie_run16        =[    $run16,        zombie_run17    ] {ai_run(7);};
 	QCPP_STATE(49.0f, G->zombie_run17);
 	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(364948, 1, qct::ai_run);
+	QCPP_CALL(364957, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -727,7 +727,7 @@ void zombie_run17 ()
 	// void() zombie_run17        =[    $run17,        zombie_run18    ] {ai_run(3);};
 	QCPP_STATE(50.0f, G->zombie_run18);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(364952, 1, qct::ai_run);
+	QCPP_CALL(364961, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -745,14 +745,14 @@ void zombie_run18 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// if(random() > 0.8)
 	t0 = qbi::random() > 0.800000012f;
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55610, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55617, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -779,7 +779,7 @@ void ZombieGrenadeTouch ()
 		t2 = t1 != 0.0f;
 		if (!QI(t2))
 		{
-			t2 = QCPP_SEQ(E(G->other)->classname, QSTR(62052, "oldnew_child"));
+			t2 = QCPP_SEQ(E(G->other)->classname, QSTR(62059, "oldnew_child"));
 		}
 		t1 = t1 || t2;
 	}
@@ -798,7 +798,7 @@ void ZombieGrenadeTouch ()
 		// T_Damage(other, self, self.owner, 10);
 		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), 10.0f);
 		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(55616, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
 		// VR_Proj_End();
 		qc::VR_Proj_End();
 		// remove(self);
@@ -807,13 +807,13 @@ void ZombieGrenadeTouch ()
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, CHAN_WEAPON, "zombie/z_miss.wav", 1, ATTN_NORM);    // bounce sound
-	qc::sound(G->self, G->TRUE_, QSTR(55190, "zombie/z_miss.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(55197, "zombie/z_miss.wav"), 1.0f, G->TRUE_);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 365024, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 365033, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.avelocity = '0 0 0';
-	QSETV3(G->self, fld::avelocity, 365026, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::avelocity, 365035, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Remove;
-	QSETI(G->self, fld::touch, 365028, G->SUB_Remove);
+	QSETI(G->self, fld::touch, 365037, G->SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -825,19 +825,19 @@ void ZombieFireGrenade (glm::vec3 st)
 	int missile, t0;
 	glm::vec3 org, v0;
 	// sound(self, CHAN_WEAPON, "zombie/z_shot1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55611, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.classname = "zgrenade";
-	QSETI(missile, fld::classname, 365039, QSTR(62053, "zgrenade"));
+	QSETI(missile, fld::classname, 365048, QSTR(62060, "zgrenade"));
 	// missile.owner = self;
-	QSETI(missile, fld::owner, 365041, G->self);
+	QSETI(missile, fld::owner, 365050, G->self);
 	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag(missile);
 	// missile.movetype = MOVETYPE_BOUNCE;
-	QSETF(missile, fld::movetype, 365045, G->MOVETYPE_BOUNCE_);
+	QSETF(missile, fld::movetype, 365054, G->MOVETYPE_BOUNCE_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 365047, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 365056, G->VR_ATT_DAGGER_);
 	// org = self.origin + st_x * v_forward + st_y * v_right + (st_z - 24) * v_up;
 	v0 = E(G->self)->origin + (st.x * G->v_forward);
 	v0 = v0 + (st.y * G->v_right);
@@ -853,28 +853,28 @@ void ZombieFireGrenade (glm::vec3 st)
 	}
 	// missile.velocity = normalize(VR_AI_Origin(self.enemy) - org);
 	QSETV(OFS_RETURN, qbi::normalize(qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))) - org));
-	QSETV3(missile, fld::velocity, 365070, QV(OFS_RETURN));
+	QSETV3(missile, fld::velocity, 365079, QV(OFS_RETURN));
 	// missile.velocity = missile.velocity * AD_MonsterSpeed(600, AD_PROJ_ZOMBIE); // AD support: AD's speed for the skill by the Projectile Rules (vr_ad_bridge.qc)
 	v0 = E(missile)->velocity;
 	v0 = v0 * qc::AD_MonsterSpeed(600.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QSETV3(missile, fld::velocity, 365077, v0);
+	QSETV3(missile, fld::velocity, 365086, v0);
 	// missile.velocity_z = 200;
-	QSETF(missile, fld::velocity_z, 365079, 200.0f);
+	QSETF(missile, fld::velocity_z, 365088, 200.0f);
 	// VR_Lob_Aim(missile, org); // QVR: at the enemy's height (vr_ogre_aim_height)
 	qc::VR_Lob_Aim(missile, org);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
-	QSETV3(missile, fld::velocity, 365087, QV(OFS_RETURN));
+	QSETV3(missile, fld::velocity, 365096, QV(OFS_RETURN));
 	// missile.avelocity = '3000 1000 2000';
-	QSETV3(missile, fld::avelocity, 365089, glm::vec3(3000.0f, 1000.0f, 2000.0f));
+	QSETV3(missile, fld::avelocity, 365098, glm::vec3(3000.0f, 1000.0f, 2000.0f));
 	// missile.touch = ZombieGrenadeTouch;
-	QSETI(missile, fld::touch, 365091, G->ZombieGrenadeTouch);
+	QSETI(missile, fld::touch, 365100, G->ZombieGrenadeTouch);
 	// missile.nextthink = time + 2.5;
-	QSETF(missile, fld::nextthink, 365094, G->time + 2.5f);
+	QSETF(missile, fld::nextthink, 365103, G->time + 2.5f);
 	// missile.think = SUB_Remove;
-	QSETI(missile, fld::think, 365096, G->SUB_Remove);
+	QSETI(missile, fld::think, 365105, G->SUB_Remove);
 	// setmodel(missile, "progs/zom_gib.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(55609, "progs/zom_gib.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(55616, "progs/zom_gib.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, org);
@@ -889,7 +889,7 @@ void zombie_atta1 ()
 	QCPP_ENTERF(6313, 2);
 	// void() zombie_atta1        =[    $atta1,        zombie_atta2    ] {ai_face();};
 	QCPP_STATE(52.0f, G->zombie_atta2);
-	QCPP_CALL(365110, 0, qct::ai_face);
+	QCPP_CALL(365119, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -899,7 +899,7 @@ void zombie_atta2 ()
 	QCPP_ENTERF(6314, 2);
 	// void() zombie_atta2        =[    $atta2,        zombie_atta3    ] {ai_face();};
 	QCPP_STATE(53.0f, G->zombie_atta3);
-	QCPP_CALL(365113, 0, qct::ai_face);
+	QCPP_CALL(365122, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -909,7 +909,7 @@ void zombie_atta3 ()
 	QCPP_ENTERF(6315, 2);
 	// void() zombie_atta3        =[    $atta3,        zombie_atta4    ] {ai_face();};
 	QCPP_STATE(54.0f, G->zombie_atta4);
-	QCPP_CALL(365116, 0, qct::ai_face);
+	QCPP_CALL(365125, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -919,7 +919,7 @@ void zombie_atta4 ()
 	QCPP_ENTERF(6316, 2);
 	// void() zombie_atta4        =[    $atta4,        zombie_atta5    ] {ai_face();};
 	QCPP_STATE(55.0f, G->zombie_atta5);
-	QCPP_CALL(365119, 0, qct::ai_face);
+	QCPP_CALL(365128, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -929,7 +929,7 @@ void zombie_atta5 ()
 	QCPP_ENTERF(6317, 2);
 	// void() zombie_atta5        =[    $atta5,        zombie_atta6    ] {ai_face();};
 	QCPP_STATE(56.0f, G->zombie_atta6);
-	QCPP_CALL(365122, 0, qct::ai_face);
+	QCPP_CALL(365131, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -939,7 +939,7 @@ void zombie_atta6 ()
 	QCPP_ENTERF(6318, 2);
 	// void() zombie_atta6        =[    $atta6,        zombie_atta7    ] {ai_face();};
 	QCPP_STATE(57.0f, G->zombie_atta7);
-	QCPP_CALL(365125, 0, qct::ai_face);
+	QCPP_CALL(365134, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -949,7 +949,7 @@ void zombie_atta7 ()
 	QCPP_ENTERF(6319, 2);
 	// void() zombie_atta7        =[    $atta7,        zombie_atta8    ] {ai_face();};
 	QCPP_STATE(58.0f, G->zombie_atta8);
-	QCPP_CALL(365128, 0, qct::ai_face);
+	QCPP_CALL(365137, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -959,7 +959,7 @@ void zombie_atta8 ()
 	QCPP_ENTERF(6320, 2);
 	// void() zombie_atta8        =[    $atta8,        zombie_atta9    ] {ai_face();};
 	QCPP_STATE(59.0f, G->zombie_atta9);
-	QCPP_CALL(365131, 0, qct::ai_face);
+	QCPP_CALL(365140, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -969,7 +969,7 @@ void zombie_atta9 ()
 	QCPP_ENTERF(6321, 2);
 	// void() zombie_atta9        =[    $atta9,        zombie_atta10    ] {ai_face();};
 	QCPP_STATE(60.0f, G->zombie_atta10);
-	QCPP_CALL(365134, 0, qct::ai_face);
+	QCPP_CALL(365143, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -979,7 +979,7 @@ void zombie_atta10 ()
 	QCPP_ENTERF(6322, 2);
 	// void() zombie_atta10    =[    $atta10,    zombie_atta11    ] {ai_face();};
 	QCPP_STATE(61.0f, G->zombie_atta11);
-	QCPP_CALL(365137, 0, qct::ai_face);
+	QCPP_CALL(365146, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -989,7 +989,7 @@ void zombie_atta11 ()
 	QCPP_ENTERF(6323, 2);
 	// void() zombie_atta11    =[    $atta11,    zombie_atta12    ] {ai_face();};
 	QCPP_STATE(62.0f, G->zombie_atta12);
-	QCPP_CALL(365140, 0, qct::ai_face);
+	QCPP_CALL(365149, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -999,7 +999,7 @@ void zombie_atta12 ()
 	QCPP_ENTERF(6324, 2);
 	// void() zombie_atta12    =[    $atta12,    zombie_atta13    ] {ai_face();};
 	QCPP_STATE(63.0f, G->zombie_atta13);
-	QCPP_CALL(365143, 0, qct::ai_face);
+	QCPP_CALL(365152, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1028,7 +1028,7 @@ void zombie_attb1 ()
 	QCPP_ENTERF(6326, 2);
 	// void() zombie_attb1        =[    $attb1,        zombie_attb2    ] {ai_face();};
 	QCPP_STATE(65.0f, G->zombie_attb2);
-	QCPP_CALL(365157, 0, qct::ai_face);
+	QCPP_CALL(365166, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1038,7 +1038,7 @@ void zombie_attb2 ()
 	QCPP_ENTERF(6327, 2);
 	// void() zombie_attb2        =[    $attb2,        zombie_attb3    ] {ai_face();};
 	QCPP_STATE(66.0f, G->zombie_attb3);
-	QCPP_CALL(365160, 0, qct::ai_face);
+	QCPP_CALL(365169, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1048,7 +1048,7 @@ void zombie_attb3 ()
 	QCPP_ENTERF(6328, 2);
 	// void() zombie_attb3        =[    $attb3,        zombie_attb4    ] {ai_face();};
 	QCPP_STATE(67.0f, G->zombie_attb4);
-	QCPP_CALL(365163, 0, qct::ai_face);
+	QCPP_CALL(365172, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1058,7 +1058,7 @@ void zombie_attb4 ()
 	QCPP_ENTERF(6329, 2);
 	// void() zombie_attb4        =[    $attb4,        zombie_attb5    ] {ai_face();};
 	QCPP_STATE(68.0f, G->zombie_attb5);
-	QCPP_CALL(365166, 0, qct::ai_face);
+	QCPP_CALL(365175, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1068,7 +1068,7 @@ void zombie_attb5 ()
 	QCPP_ENTERF(6330, 2);
 	// void() zombie_attb5        =[    $attb5,        zombie_attb6    ] {ai_face();};
 	QCPP_STATE(69.0f, G->zombie_attb6);
-	QCPP_CALL(365169, 0, qct::ai_face);
+	QCPP_CALL(365178, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1078,7 +1078,7 @@ void zombie_attb6 ()
 	QCPP_ENTERF(6331, 2);
 	// void() zombie_attb6        =[    $attb6,        zombie_attb7    ] {ai_face();};
 	QCPP_STATE(70.0f, G->zombie_attb7);
-	QCPP_CALL(365172, 0, qct::ai_face);
+	QCPP_CALL(365181, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1088,7 +1088,7 @@ void zombie_attb7 ()
 	QCPP_ENTERF(6332, 2);
 	// void() zombie_attb7        =[    $attb7,        zombie_attb8    ] {ai_face();};
 	QCPP_STATE(71.0f, G->zombie_attb8);
-	QCPP_CALL(365175, 0, qct::ai_face);
+	QCPP_CALL(365184, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1098,7 +1098,7 @@ void zombie_attb8 ()
 	QCPP_ENTERF(6333, 2);
 	// void() zombie_attb8        =[    $attb8,        zombie_attb9    ] {ai_face();};
 	QCPP_STATE(72.0f, G->zombie_attb9);
-	QCPP_CALL(365178, 0, qct::ai_face);
+	QCPP_CALL(365187, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1108,7 +1108,7 @@ void zombie_attb9 ()
 	QCPP_ENTERF(6334, 2);
 	// void() zombie_attb9        =[    $attb9,        zombie_attb10    ] {ai_face();};
 	QCPP_STATE(73.0f, G->zombie_attb10);
-	QCPP_CALL(365181, 0, qct::ai_face);
+	QCPP_CALL(365190, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1118,7 +1118,7 @@ void zombie_attb10 ()
 	QCPP_ENTERF(6335, 2);
 	// void() zombie_attb10    =[    $attb10,    zombie_attb11    ] {ai_face();};
 	QCPP_STATE(74.0f, G->zombie_attb11);
-	QCPP_CALL(365184, 0, qct::ai_face);
+	QCPP_CALL(365193, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1128,7 +1128,7 @@ void zombie_attb11 ()
 	QCPP_ENTERF(6336, 2);
 	// void() zombie_attb11    =[    $attb11,    zombie_attb12    ] {ai_face();};
 	QCPP_STATE(75.0f, G->zombie_attb12);
-	QCPP_CALL(365187, 0, qct::ai_face);
+	QCPP_CALL(365196, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1138,7 +1138,7 @@ void zombie_attb12 ()
 	QCPP_ENTERF(6337, 2);
 	// void() zombie_attb12    =[    $attb12,    zombie_attb13    ] {ai_face();};
 	QCPP_STATE(76.0f, G->zombie_attb13);
-	QCPP_CALL(365190, 0, qct::ai_face);
+	QCPP_CALL(365199, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1148,7 +1148,7 @@ void zombie_attb13 ()
 	QCPP_ENTERF(6338, 2);
 	// void() zombie_attb13    =[    $attb13,    zombie_attb14    ] {ai_face();};
 	QCPP_STATE(77.0f, G->zombie_attb14);
-	QCPP_CALL(365193, 0, qct::ai_face);
+	QCPP_CALL(365202, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1177,7 +1177,7 @@ void zombie_attc1 ()
 	QCPP_ENTERF(6340, 2);
 	// void() zombie_attc1        =[    $attc1,        zombie_attc2    ] {ai_face();};
 	QCPP_STATE(79.0f, G->zombie_attc2);
-	QCPP_CALL(365207, 0, qct::ai_face);
+	QCPP_CALL(365216, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1187,7 +1187,7 @@ void zombie_attc2 ()
 	QCPP_ENTERF(6341, 2);
 	// void() zombie_attc2        =[    $attc2,        zombie_attc3    ] {ai_face();};
 	QCPP_STATE(80.0f, G->zombie_attc3);
-	QCPP_CALL(365210, 0, qct::ai_face);
+	QCPP_CALL(365219, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1197,7 +1197,7 @@ void zombie_attc3 ()
 	QCPP_ENTERF(6342, 2);
 	// void() zombie_attc3        =[    $attc3,        zombie_attc4    ] {ai_face();};
 	QCPP_STATE(81.0f, G->zombie_attc4);
-	QCPP_CALL(365213, 0, qct::ai_face);
+	QCPP_CALL(365222, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1207,7 +1207,7 @@ void zombie_attc4 ()
 	QCPP_ENTERF(6343, 2);
 	// void() zombie_attc4        =[    $attc4,        zombie_attc5    ] {ai_face();};
 	QCPP_STATE(82.0f, G->zombie_attc5);
-	QCPP_CALL(365216, 0, qct::ai_face);
+	QCPP_CALL(365225, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1217,7 +1217,7 @@ void zombie_attc5 ()
 	QCPP_ENTERF(6344, 2);
 	// void() zombie_attc5        =[    $attc5,        zombie_attc6    ] {ai_face();};
 	QCPP_STATE(83.0f, G->zombie_attc6);
-	QCPP_CALL(365219, 0, qct::ai_face);
+	QCPP_CALL(365228, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1227,7 +1227,7 @@ void zombie_attc6 ()
 	QCPP_ENTERF(6345, 2);
 	// void() zombie_attc6        =[    $attc6,        zombie_attc7    ] {ai_face();};
 	QCPP_STATE(84.0f, G->zombie_attc7);
-	QCPP_CALL(365222, 0, qct::ai_face);
+	QCPP_CALL(365231, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1237,7 +1237,7 @@ void zombie_attc7 ()
 	QCPP_ENTERF(6346, 2);
 	// void() zombie_attc7        =[    $attc7,        zombie_attc8    ] {ai_face();};
 	QCPP_STATE(85.0f, G->zombie_attc8);
-	QCPP_CALL(365225, 0, qct::ai_face);
+	QCPP_CALL(365234, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1247,7 +1247,7 @@ void zombie_attc8 ()
 	QCPP_ENTERF(6347, 2);
 	// void() zombie_attc8        =[    $attc8,        zombie_attc9    ] {ai_face();};
 	QCPP_STATE(86.0f, G->zombie_attc9);
-	QCPP_CALL(365228, 0, qct::ai_face);
+	QCPP_CALL(365237, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1257,7 +1257,7 @@ void zombie_attc9 ()
 	QCPP_ENTERF(6348, 2);
 	// void() zombie_attc9        =[    $attc9,        zombie_attc10    ] {ai_face();};
 	QCPP_STATE(87.0f, G->zombie_attc10);
-	QCPP_CALL(365231, 0, qct::ai_face);
+	QCPP_CALL(365240, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1267,7 +1267,7 @@ void zombie_attc10 ()
 	QCPP_ENTERF(6349, 2);
 	// void() zombie_attc10    =[    $attc10,    zombie_attc11    ] {ai_face();};
 	QCPP_STATE(88.0f, G->zombie_attc11);
-	QCPP_CALL(365234, 0, qct::ai_face);
+	QCPP_CALL(365243, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1277,7 +1277,7 @@ void zombie_attc11 ()
 	QCPP_ENTERF(6350, 2);
 	// void() zombie_attc11    =[    $attc11,    zombie_attc12    ] {ai_face();};
 	QCPP_STATE(89.0f, G->zombie_attc12);
-	QCPP_CALL(365237, 0, qct::ai_face);
+	QCPP_CALL(365246, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1339,10 +1339,10 @@ void zombie_paina1 ()
 	QCPP_STATE(91.0f, G->zombie_paina2);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55613, "zombie/z_pain.wav");
+	I(OFS_PARM2) = QSTR(55620, "zombie/z_pain.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(365269, 5, qct::sound);
+	QCPP_CALL(365278, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1353,7 +1353,7 @@ void zombie_paina2 ()
 	// void() zombie_paina2    =[    $paina2,    zombie_paina3    ] {ai_painforward(3);};
 	QCPP_STATE(92.0f, G->zombie_paina3);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(365273, 1, qct::ai_painforward);
+	QCPP_CALL(365282, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1364,7 +1364,7 @@ void zombie_paina3 ()
 	// void() zombie_paina3    =[    $paina3,    zombie_paina4    ] {ai_painforward(1);};
 	QCPP_STATE(93.0f, G->zombie_paina4);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365277, 1, qct::ai_painforward);
+	QCPP_CALL(365286, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1375,7 +1375,7 @@ void zombie_paina4 ()
 	// void() zombie_paina4    =[    $paina4,    zombie_paina5    ] {ai_pain(1);};
 	QCPP_STATE(94.0f, G->zombie_paina5);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365281, 1, qct::ai_pain);
+	QCPP_CALL(365290, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1386,7 +1386,7 @@ void zombie_paina5 ()
 	// void() zombie_paina5    =[    $paina5,    zombie_paina6    ] {ai_pain(3);};
 	QCPP_STATE(95.0f, G->zombie_paina6);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(365285, 1, qct::ai_pain);
+	QCPP_CALL(365294, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1397,7 +1397,7 @@ void zombie_paina6 ()
 	// void() zombie_paina6    =[    $paina6,    zombie_paina7    ] {ai_pain(1);};
 	QCPP_STATE(96.0f, G->zombie_paina7);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365289, 1, qct::ai_pain);
+	QCPP_CALL(365298, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1463,10 +1463,10 @@ void zombie_painb1 ()
 	QCPP_STATE(103.0f, G->zombie_painb2);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55614, "zombie/z_pain1.wav");
+	I(OFS_PARM2) = QSTR(55621, "zombie/z_pain1.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(365309, 5, qct::sound);
+	QCPP_CALL(365318, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1477,7 +1477,7 @@ void zombie_painb2 ()
 	// void() zombie_painb2    =[    $painb2,    zombie_painb3    ] {ai_pain(2);};
 	QCPP_STATE(104.0f, G->zombie_painb3);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(365313, 1, qct::ai_pain);
+	QCPP_CALL(365322, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1488,7 +1488,7 @@ void zombie_painb3 ()
 	// void() zombie_painb3    =[    $painb3,    zombie_painb4    ] {ai_pain(8);};
 	QCPP_STATE(105.0f, G->zombie_painb4);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(365317, 1, qct::ai_pain);
+	QCPP_CALL(365326, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1499,7 +1499,7 @@ void zombie_painb4 ()
 	// void() zombie_painb4    =[    $painb4,    zombie_painb5    ] {ai_pain(6);};
 	QCPP_STATE(106.0f, G->zombie_painb5);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(365321, 1, qct::ai_pain);
+	QCPP_CALL(365330, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1510,7 +1510,7 @@ void zombie_painb5 ()
 	// void() zombie_painb5    =[    $painb5,    zombie_painb6    ] {ai_pain(2);};
 	QCPP_STATE(107.0f, G->zombie_painb6);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(365325, 1, qct::ai_pain);
+	QCPP_CALL(365334, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1548,9 +1548,9 @@ void zombie_painb9 ()
 	// void() zombie_painb9    =[    $painb9,    zombie_painb10    ] {
 	QCPP_STATE(111.0f, G->zombie_painb10);
 	// sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55615, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
 	// self.wad = ZOMBIE_ONGROUND;
-	QSETI(G->self, fld::wad, 365340, G->ZOMBIE_ONGROUND_);
+	QSETI(G->self, fld::wad, 365349, G->ZOMBIE_ONGROUND_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1580,7 +1580,7 @@ void zombie_painb12 ()
 	// void() zombie_painb12    =[    $painb12,    zombie_painb13    ]
 	QCPP_STATE(114.0f, G->zombie_painb13);
 	// self.wad = "";
-	QSETI(G->self, fld::wad, 365348, QSTR(53418, ""));
+	QSETI(G->self, fld::wad, 365357, QSTR(53425, ""));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1700,7 +1700,7 @@ void zombie_painb25 ()
 	// void() zombie_painb25    =[    $painb25,    zombie_painb26    ] {ai_painforward(1);};
 	QCPP_STATE(127.0f, G->zombie_painb26);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365377, 1, qct::ai_painforward);
+	QCPP_CALL(365386, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1739,10 +1739,10 @@ void zombie_painc1 ()
 	QCPP_STATE(131.0f, G->zombie_painc2);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55614, "zombie/z_pain1.wav");
+	I(OFS_PARM2) = QSTR(55621, "zombie/z_pain1.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(365391, 5, qct::sound);
+	QCPP_CALL(365400, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -1762,7 +1762,7 @@ void zombie_painc3 ()
 	// void() zombie_painc3    =[    $painc3,    zombie_painc4    ] {ai_pain(3);};
 	QCPP_STATE(133.0f, G->zombie_painc4);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(365397, 1, qct::ai_pain);
+	QCPP_CALL(365406, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1773,7 +1773,7 @@ void zombie_painc4 ()
 	// void() zombie_painc4    =[    $painc4,    zombie_painc5    ] {ai_pain(1);};
 	QCPP_STATE(134.0f, G->zombie_painc5);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365401, 1, qct::ai_pain);
+	QCPP_CALL(365410, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1838,7 +1838,7 @@ void zombie_painc11 ()
 	// void() zombie_painc11    =[    $painc11,    zombie_painc12    ] {ai_painforward(1);};
 	QCPP_STATE(141.0f, G->zombie_painc12);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365417, 1, qct::ai_painforward);
+	QCPP_CALL(365426, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1849,7 +1849,7 @@ void zombie_painc12 ()
 	// void() zombie_painc12    =[    $painc12,    zombie_painc13    ] {ai_painforward(1);};
 	QCPP_STATE(142.0f, G->zombie_painc13);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365421, 1, qct::ai_painforward);
+	QCPP_CALL(365430, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -1916,12 +1916,12 @@ void zombie_paind1 ()
 	// sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55613, "zombie/z_pain.wav");
+	I(OFS_PARM2) = QSTR(55620, "zombie/z_pain.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(365441, 5, qct::sound);
+	QCPP_CALL(365450, 5, qct::sound);
 	// droptofloor();
-	QCPP_BUILTIN(365442, 0, 30); // droptofloor
+	QCPP_BUILTIN(365451, 0, 30); // droptofloor
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1996,7 +1996,7 @@ void zombie_paind9 ()
 	// void() zombie_paind9    =[    $paind9,    zombie_paind10    ] {ai_pain(1);};
 	QCPP_STATE(157.0f, G->zombie_paind10);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365460, 1, qct::ai_pain);
+	QCPP_CALL(365469, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2052,7 +2052,7 @@ void zombie_lie ()
 	// setsize(self, '-16 -16 -24', '16 16 -16');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 365476, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 365485, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2064,9 +2064,9 @@ void zombie_paine1 ()
 	// void() zombie_paine1    =[    $paine1,    zombie_paine2    ]
 	QCPP_STATE(162.0f, G->zombie_paine2);
 	// sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55613, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
 	// self.health = 60;
-	QSETF(G->self, fld::health, 365486, 60.0f);
+	QSETF(G->self, fld::health, 365495, 60.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2078,7 +2078,7 @@ void zombie_paine2 ()
 	// void() zombie_paine2    =[    $paine2,    zombie_paine3    ] {ai_pain(8);};
 	QCPP_STATE(163.0f, G->zombie_paine3);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(365491, 1, qct::ai_pain);
+	QCPP_CALL(365500, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2089,7 +2089,7 @@ void zombie_paine3 ()
 	// void() zombie_paine3    =[    $paine3,    zombie_paine4    ] {ai_pain(5);};
 	QCPP_STATE(164.0f, G->zombie_paine4);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(365495, 1, qct::ai_pain);
+	QCPP_CALL(365504, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2100,7 +2100,7 @@ void zombie_paine4 ()
 	// void() zombie_paine4    =[    $paine4,    zombie_paine5    ] {ai_pain(3);};
 	QCPP_STATE(165.0f, G->zombie_paine5);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(365499, 1, qct::ai_pain);
+	QCPP_CALL(365508, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2111,7 +2111,7 @@ void zombie_paine5 ()
 	// void() zombie_paine5    =[    $paine5,    zombie_paine6    ] {ai_pain(1);};
 	QCPP_STATE(166.0f, G->zombie_paine6);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365503, 1, qct::ai_pain);
+	QCPP_CALL(365512, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2122,7 +2122,7 @@ void zombie_paine6 ()
 	// void() zombie_paine6    =[    $paine6,    zombie_paine7    ] {ai_pain(2);};
 	QCPP_STATE(167.0f, G->zombie_paine7);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(365507, 1, qct::ai_pain);
+	QCPP_CALL(365516, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2133,7 +2133,7 @@ void zombie_paine7 ()
 	// void() zombie_paine7    =[    $paine7,    zombie_paine8    ] {ai_pain(1);};
 	QCPP_STATE(168.0f, G->zombie_paine8);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365511, 1, qct::ai_pain);
+	QCPP_CALL(365520, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2144,7 +2144,7 @@ void zombie_paine8 ()
 	// void() zombie_paine8    =[    $paine8,    zombie_paine9    ] {ai_pain(1);};
 	QCPP_STATE(169.0f, G->zombie_paine9);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365515, 1, qct::ai_pain);
+	QCPP_CALL(365524, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2155,7 +2155,7 @@ void zombie_paine9 ()
 	// void() zombie_paine9    =[    $paine9,    zombie_paine10    ] {ai_pain(2);};
 	QCPP_STATE(170.0f, G->zombie_paine10);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(365519, 1, qct::ai_pain);
+	QCPP_CALL(365528, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2166,11 +2166,11 @@ void zombie_paine10 ()
 	// void() zombie_paine10    =[    $paine10,    zombie_paine11    ]
 	QCPP_STATE(171.0f, G->zombie_paine11);
 	// sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55615, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
 	// zombie_lie(); // QVR: lying in reach of shots (stock: not solid, only an explosion's blast could reach it)
 	qc::zombie_lie();
 	// self.wad = ZOMBIE_ONGROUND;
-	QSETI(G->self, fld::wad, 365529, G->ZOMBIE_ONGROUND_);
+	QSETI(G->self, fld::wad, 365538, G->ZOMBIE_ONGROUND_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2184,9 +2184,9 @@ void zombie_paine11 ()
 	// droptofloor();
 	QBUILTIN(qb::droptofloor);
 	// self.nextthink = self.nextthink + 5;
-	QSETF(G->self, fld::nextthink, 365536, E(G->self)->nextthink + 5.0f);
+	QSETF(G->self, fld::nextthink, 365545, E(G->self)->nextthink + 5.0f);
 	// self.health = 60;
-	QSETF(G->self, fld::health, 365538, 60.0f);
+	QSETF(G->self, fld::health, 365547, 60.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2201,26 +2201,26 @@ void zombie_paine12 ()
 	// droptofloor();
 	QBUILTIN(qb::droptofloor);
 	// self.health = 60;
-	QSETF(G->self, fld::health, 365543, 60.0f);
+	QSETF(G->self, fld::health, 365552, 60.0f);
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 365555, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 365564, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(!walkmove(0, 0))
 	t0 = QI(QBUILTINF(qb::walkmove, 0.0f, 0.0f));
 	if (!t0)
 	{
 		// self.think = zombie_paine11;
-		QSETI(G->self, fld::think, 365562, G->zombie_paine11);
+		QSETI(G->self, fld::think, 365571, G->zombie_paine11);
 		// zombie_lie(); // QVR: (stock: not solid; it could lie there for good, untouchable)
 		qc::zombie_lie();
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.wad = "";
-	QSETI(G->self, fld::wad, 365566, QSTR(53418, ""));
+	QSETI(G->self, fld::wad, 365575, QSTR(53425, ""));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2340,7 +2340,7 @@ void zombie_paine25 ()
 	// void() zombie_paine25    =[    $paine25,    zombie_paine26    ] {ai_painforward(5);};
 	QCPP_STATE(186.0f, G->zombie_paine26);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(365595, 1, qct::ai_painforward);
+	QCPP_CALL(365604, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2351,7 +2351,7 @@ void zombie_paine26 ()
 	// void() zombie_paine26    =[    $paine26,    zombie_paine27    ] {ai_painforward(3);};
 	QCPP_STATE(187.0f, G->zombie_paine27);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(365599, 1, qct::ai_painforward);
+	QCPP_CALL(365608, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2362,7 +2362,7 @@ void zombie_paine27 ()
 	// void() zombie_paine27    =[    $paine27,    zombie_paine28    ] {ai_painforward(1);};
 	QCPP_STATE(188.0f, G->zombie_paine28);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365603, 1, qct::ai_painforward);
+	QCPP_CALL(365612, 1, qct::ai_painforward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2373,7 +2373,7 @@ void zombie_paine28 ()
 	// void() zombie_paine28    =[    $paine28,    zombie_paine29    ] {ai_pain(1);};
 	QCPP_STATE(189.0f, G->zombie_paine29);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(365607, 1, qct::ai_pain);
+	QCPP_CALL(365616, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2402,26 +2402,26 @@ void zombie_die ()
 	// sound(self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55612, "zombie/z_gib.wav");
+	I(OFS_PARM2) = QSTR(55619, "zombie/z_gib.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(365618, 5, qct::sound);
+	QCPP_CALL(365627, 5, qct::sound);
 	// ThrowHead ("progs/h_zombie.mdl", self.health);
 	F(OFS_PARM1) = E(G->self)->health;
-	I(OFS_PARM0) = QSTR(53713, "progs/h_zombie.mdl");
-	QCPP_CALL(365621, 2, qct::ThrowHead);
+	I(OFS_PARM0) = QSTR(53720, "progs/h_zombie.mdl");
+	QCPP_CALL(365630, 2, qct::ThrowHead);
 	// ThrowGib("progs/gib1.mdl", self.health);
 	F(OFS_PARM1) = E(G->self)->health;
-	I(OFS_PARM0) = QSTR(53695, "progs/gib1.mdl");
-	QCPP_CALL(365624, 2, qct::ThrowGib);
+	I(OFS_PARM0) = QSTR(53702, "progs/gib1.mdl");
+	QCPP_CALL(365633, 2, qct::ThrowGib);
 	// ThrowGib("progs/gib2.mdl", self.health);
 	F(OFS_PARM1) = E(G->self)->health;
-	I(OFS_PARM0) = QSTR(53696, "progs/gib2.mdl");
-	QCPP_CALL(365627, 2, qct::ThrowGib);
+	I(OFS_PARM0) = QSTR(53703, "progs/gib2.mdl");
+	QCPP_CALL(365636, 2, qct::ThrowGib);
 	// ThrowGib("progs/gib3.mdl", self.health);
 	F(OFS_PARM1) = E(G->self)->health;
-	I(OFS_PARM0) = QSTR(53697, "progs/gib3.mdl");
-	QCPP_CALL(365630, 2, qct::ThrowGib);
+	I(OFS_PARM0) = QSTR(53704, "progs/gib3.mdl");
+	QCPP_CALL(365639, 2, qct::ThrowGib);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2432,13 +2432,13 @@ void zombie_fall (int attacker)
 	QCPP_ENTERF(6457, 5);
 	int t0;
 	// self.inpain = 2;
-	QSETF(G->self, fld::inpain, 365632, 2.0f);
+	QSETF(G->self, fld::inpain, 365641, 2.0f);
 	// if(VR_Knockdown_ZombieFall(self, attacker))
 	t0 = QI(qc::VR_Knockdown_ZombieFall(G->self, attacker) != 0.0f);
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55613, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -2454,7 +2454,7 @@ void zombie_pain (int attacker, float take)
 	QCPP_ENTERF(6458, 4);
 	float r;
 	// self.health = 60;        // allways reset health
-	QSETF(G->self, fld::health, 365648, 60.0f);
+	QSETF(G->self, fld::health, 365657, 60.0f);
 	// if(take < 9)
 	if (take < 9.0f)
 	{
@@ -2485,7 +2485,7 @@ void zombie_pain (int attacker, float take)
 	if (E(G->self)->inpain != 0.0f)
 	{
 		// self.pain_finished = time + 3;
-		QSETF(G->self, fld::pain_finished, 365670, G->time + 3.0f);
+		QSETF(G->self, fld::pain_finished, 365679, G->time + 3.0f);
 		// return;            // currently going through an animation, don't change
 		QCPP_LEAVE(); return;
 	}
@@ -2498,7 +2498,7 @@ void zombie_pain (int attacker, float take)
 		QCPP_LEAVE(); return;
 	}
 	// self.inpain = 1;
-	QSETF(G->self, fld::inpain, 365679, 1.0f);
+	QSETF(G->self, fld::inpain, 365688, 1.0f);
 	// r = random();
 	r = qbi::random();
 	// if(r < 0.25)
@@ -2535,10 +2535,10 @@ void zombie_pain (int attacker, float take)
 float VR_Zombie_SawDown (int z)
 {
 	QCPP_ENTERF(6459, 3);
-	int t1 = I(86262); // (read before written on a path: the VM's slot)
+	int t1 = I(86279); // (read before written on a path: the VM's slot)
 	int t0;
 	// return z.classname == "monster_zombie" && z.th_pain == zombie_pain && z.inpain == 2 && z.health > 0;
-	t0 = QI(QCPP_SEQ(E(z)->classname, QSTR(53628, "monster_zombie")));
+	t0 = QI(QCPP_SEQ(E(z)->classname, QSTR(53635, "monster_zombie")));
 	if (t0)
 	{
 		t1 = QI(E(z)->th_pain == G->zombie_pain);
@@ -2561,10 +2561,10 @@ float VR_Zombie_SawHurt (int z, float hurt)
 {
 	QCPP_ENTERF(6460, 3);
 	float need, ternary, scale;
-	int t1 = I(86262); // (read before written on a path: the VM's slot)
-	int ternary_77486, t0;
+	int t1 = I(86279); // (read before written on a path: the VM's slot)
+	int ternary_77503, t0;
 	// if(z.classname != "monster_zombie" || z.th_pain != zombie_pain || z.health <= 0 || hurt <= 0)
-	t0 = QI(QCPP_SNE(E(z)->classname, QSTR(53628, "monster_zombie")));
+	t0 = QI(QCPP_SNE(E(z)->classname, QSTR(53635, "monster_zombie")));
 	if (!t0)
 	{
 		t1 = QI(E(z)->th_pain != G->zombie_pain);
@@ -2584,12 +2584,12 @@ float VR_Zombie_SawHurt (int z, float hurt)
 	if (G->time > (E(z)->vr_saw_zombie_last + G->VR_BLADE_FROM_CLUB_))
 	{
 		// z.vr_saw_zombie_sum = 0;
-		QSETF(z, fld::vr_saw_zombie_sum, 365730, 0.0f);
+		QSETF(z, fld::vr_saw_zombie_sum, 365739, 0.0f);
 	}
 	// z.vr_saw_zombie_last = time;
-	QSETF(z, fld::vr_saw_zombie_last, 365732, G->time);
+	QSETF(z, fld::vr_saw_zombie_last, 365741, G->time);
 	// z.vr_saw_zombie_sum = z.vr_saw_zombie_sum + hurt;
-	QSETF(z, fld::vr_saw_zombie_sum, 365736, E(z)->vr_saw_zombie_sum + hurt);
+	QSETF(z, fld::vr_saw_zombie_sum, 365745, E(z)->vr_saw_zombie_sum + hurt);
 	// float need = z.inpain == 2 ? VR_SAW_ZOMBIE_GIB : VR_SAW_ZOMBIE_DOWN;
 	if (E(z)->inpain == 2.0f)
 	{
@@ -2607,13 +2607,13 @@ float VR_Zombie_SawHurt (int z, float hurt)
 		// z.inpain == 2 ? "down: gibbed" : "knocked down"));
 		if (E(z)->inpain == 2.0f)
 		{
-			ternary_77486 = QSTR(62081, "down: gibbed");
+			ternary_77503 = QSTR(62088, "down: gibbed");
 		}
 		else
 		{
-			ternary_77486 = QSTR(58542, "knocked down");
+			ternary_77503 = QSTR(58549, "knocked down");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62080, "chainsaw: zombie cut %g of %g (%s)\n"), E(z)->vr_saw_zombie_sum, need, ternary_77486));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62087, "chainsaw: zombie cut %g of %g (%s)\n"), E(z)->vr_saw_zombie_sum, need, ternary_77503));
 	}
 	// if(z.vr_saw_zombie_sum < need)
 	if (E(z)->vr_saw_zombie_sum < need)
@@ -2622,7 +2622,7 @@ float VR_Zombie_SawHurt (int z, float hurt)
 		return QRET(hurt);
 	}
 	// z.vr_saw_zombie_sum = 0;
-	QSETF(z, fld::vr_saw_zombie_sum, 365766, 0.0f);
+	QSETF(z, fld::vr_saw_zombie_sum, 365775, 0.0f);
 	// float scale = max(0.01, cvar_hget(cvarh_vr_damage_to_enemies));
 	scale = qbi::max_(0.00999999978f, qbi::cvar_hget(G->cvarh_vr_damage_to_enemies));
 	// return max(hurt, ceil(need / scale));
@@ -2636,7 +2636,7 @@ void zombie_sleep ()
 	QCPP_ENTERF(6461, 2);
 	// void() zombie_sleep =[ $paine11, zombie_sleep ] { ai_stand(); };
 	QCPP_STATE(172.0f, G->zombie_sleep);
-	QCPP_CALL(365781, 0, qct::ai_stand);
+	QCPP_CALL(365790, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -2645,15 +2645,15 @@ void zombie_wake ()
 {
 	QCPP_ENTERF(6462, 11);
 	// self.th_stand = zombie_stand1;
-	QSETI(G->self, fld::th_stand, 365783, G->zombie_stand1);
+	QSETI(G->self, fld::th_stand, 365792, G->zombie_stand1);
 	// self.th_walk = zombie_walk1;
-	QSETI(G->self, fld::th_walk, 365785, G->zombie_walk1);
+	QSETI(G->self, fld::th_walk, 365794, G->zombie_walk1);
 	// self.th_pain = zombie_pain;
-	QSETI(G->self, fld::th_pain, 365787, G->zombie_pain);
+	QSETI(G->self, fld::th_pain, 365796, G->zombie_pain);
 	// self.th_run = zombie_run1;
-	QSETI(G->self, fld::th_run, 365789, G->zombie_run1);
+	QSETI(G->self, fld::th_run, 365798, G->zombie_run1);
 	// self.th_missile = zombie_missile;
-	QSETI(G->self, fld::th_missile, 365791, G->zombie_missile);
+	QSETI(G->self, fld::th_missile, 365800, G->zombie_missile);
 	// zombie_paine12();
 	qc::zombie_paine12();
 	// };
@@ -2666,7 +2666,7 @@ void zombie_escape1 ()
 	QCPP_ENTERF(6463, 5);
 	// void() zombie_escape1=[ $cruc_1, zombie_escape2 ] {self.nextthink=time+0.20;};
 	QCPP_STATE(192.0f, G->zombie_escape2);
-	QSETF(G->self, fld::nextthink, 365797, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 365806, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2676,7 +2676,7 @@ void zombie_escape2 ()
 	QCPP_ENTERF(6464, 5);
 	// void() zombie_escape2=[ $cruc_2, zombie_escape3 ] {self.nextthink=time+0.20;};
 	QCPP_STATE(193.0f, G->zombie_escape3);
-	QSETF(G->self, fld::nextthink, 365802, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 365811, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2686,7 +2686,7 @@ void zombie_escape3 ()
 	QCPP_ENTERF(6465, 5);
 	// void() zombie_escape3=[ $cruc_3, zombie_escape4 ] {self.nextthink=time+0.20;};
 	QCPP_STATE(194.0f, G->zombie_escape4);
-	QSETF(G->self, fld::nextthink, 365807, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 365816, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2696,7 +2696,7 @@ void zombie_escape4 ()
 	QCPP_ENTERF(6466, 5);
 	// void() zombie_escape4=[ $cruc_4, zombie_escape5 ] {self.nextthink=time+0.20;};
 	QCPP_STATE(195.0f, G->zombie_escape5);
-	QSETF(G->self, fld::nextthink, 365812, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 365821, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2706,7 +2706,7 @@ void zombie_escape5 ()
 	QCPP_ENTERF(6467, 5);
 	// void() zombie_escape5=[ $cruc_5, zombie_escape6 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(196.0f, G->zombie_escape6);
-	QSETF(G->self, fld::nextthink, 365817, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 365826, G->time + 0.150000006f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2716,7 +2716,7 @@ void zombie_escape6 ()
 	QCPP_ENTERF(6468, 5);
 	// void() zombie_escape6=[ $cruc_6, zombie_escape7 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(197.0f, G->zombie_escape7);
-	QSETF(G->self, fld::nextthink, 365822, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 365831, G->time + 0.150000006f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2726,7 +2726,7 @@ void zombie_escape7 ()
 	QCPP_ENTERF(6469, 5);
 	// void() zombie_escape7=[ $cruc_7, zombie_escape8 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(198.0f, G->zombie_escape8);
-	QSETF(G->self, fld::nextthink, 365827, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 365836, G->time + 0.150000006f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2736,7 +2736,7 @@ void zombie_escape8 ()
 	QCPP_ENTERF(6470, 5);
 	// void() zombie_escape8=[ $cruc_8, zombie_escape9 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(199.0f, G->zombie_escape9);
-	QSETF(G->self, fld::nextthink, 365832, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 365841, G->time + 0.150000006f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2746,7 +2746,7 @@ void zombie_escape9 ()
 	QCPP_ENTERF(6471, 5);
 	// void() zombie_escape9=[ $cruc_9, zombie_escape10 ] {self.nextthink=time+0.15;};
 	QCPP_STATE(200.0f, G->zombie_escape10);
-	QSETF(G->self, fld::nextthink, 365837, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 365846, G->time + 0.150000006f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2756,7 +2756,7 @@ void zombie_escape10 ()
 	QCPP_ENTERF(6472, 5);
 	// void() zombie_escape10=[$cruc_10, zombie_escape11] {self.nextthink=time+0.15;};
 	QCPP_STATE(201.0f, G->zombie_escape11);
-	QSETF(G->self, fld::nextthink, 365842, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 365851, G->time + 0.150000006f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2766,7 +2766,7 @@ void zombie_escape11 ()
 	QCPP_ENTERF(6473, 5);
 	// void() zombie_escape11=[$cruc_11, zombie_escape12] {self.nextthink=time+0.10;};
 	QCPP_STATE(202.0f, G->zombie_escape12);
-	QSETF(G->self, fld::nextthink, 365847, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 365856, G->time + 0.100000001f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2776,7 +2776,7 @@ void zombie_escape12 ()
 	QCPP_ENTERF(6474, 5);
 	// void() zombie_escape12=[$cruc_12, zombie_escape13] {self.nextthink=time+0.10;};
 	QCPP_STATE(203.0f, G->zombie_escape13);
-	QSETF(G->self, fld::nextthink, 365852, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 365861, G->time + 0.100000001f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2786,7 +2786,7 @@ void zombie_escape13 ()
 	QCPP_ENTERF(6475, 5);
 	// void() zombie_escape13=[$cruc_13, zombie_escape14] {self.nextthink=time+0.10;};
 	QCPP_STATE(204.0f, G->zombie_escape14);
-	QSETF(G->self, fld::nextthink, 365857, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 365866, G->time + 0.100000001f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2801,7 +2801,7 @@ void zombie_escape14 ()
 	// setorigin(self, self.origin + v_forward * 8);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + (G->v_forward * 8.0f));
 	// self.nextthink=time+0.15;
-	QSETF(G->self, fld::nextthink, 365870, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 365879, G->time + 0.150000006f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2817,7 +2817,7 @@ void zombie_escape15 ()
 	// setorigin(self, self.origin + v_forward * 8);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + (G->v_forward * 8.0f));
 	// self.nextthink=time+0.15;
-	QSETF(G->self, fld::nextthink, 365883, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 365892, G->time + 0.150000006f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2829,25 +2829,25 @@ void zombie_escape16 ()
 	// void() zombie_escape16 = [ $cruc_16, zombie_run1 ]
 	QCPP_STATE(207.0f, G->zombie_run1);
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 365887, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 365896, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 365889, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 365898, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.takedamage = DAMAGE_AIM;
-	QSETF(G->self, fld::takedamage, 365891, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::takedamage, 365900, G->VR_ATT_DAGGER_);
 	// self.th_stand = zombie_stand1;
-	QSETI(G->self, fld::th_stand, 365893, G->zombie_stand1);
+	QSETI(G->self, fld::th_stand, 365902, G->zombie_stand1);
 	// self.th_walk = zombie_walk1;
-	QSETI(G->self, fld::th_walk, 365895, G->zombie_walk1);
+	QSETI(G->self, fld::th_walk, 365904, G->zombie_walk1);
 	// self.th_pain = zombie_pain;
-	QSETI(G->self, fld::th_pain, 365897, G->zombie_pain);
+	QSETI(G->self, fld::th_pain, 365906, G->zombie_pain);
 	// self.th_run = zombie_run1;
-	QSETI(G->self, fld::th_run, 365899, G->zombie_run1);
+	QSETI(G->self, fld::th_run, 365908, G->zombie_run1);
 	// self.th_missile = zombie_missile;
-	QSETI(G->self, fld::th_missile, 365901, G->zombie_missile);
+	QSETI(G->self, fld::th_missile, 365910, G->zombie_missile);
 	// self.health = 60;
-	QSETF(G->self, fld::health, 365903, 60.0f);
+	QSETF(G->self, fld::health, 365912, 60.0f);
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// droptofloor();
 	QBUILTIN(qb::droptofloor);
 	// };
@@ -2862,12 +2862,12 @@ void zombie_escape ()
 	if (!QI(E(G->self)->pain_finished))
 	{
 		// self.pain_finished = time + self.delay;
-		QSETF(G->self, fld::pain_finished, 365917, G->time + E(G->self)->delay);
+		QSETF(G->self, fld::pain_finished, 365926, G->time + E(G->self)->delay);
 	}
 	// self.think = zombie_cruc1;
-	QSETI(G->self, fld::think, 365919, G->zombie_cruc1);
+	QSETI(G->self, fld::think, 365928, G->zombie_cruc1);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 365922, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 365931, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2879,7 +2879,7 @@ void zombie_lay12 ()
 	// void() zombie_lay12   =[ $paine12,   zombie_paine13 ]
 	QCPP_STATE(173.0f, G->zombie_paine13);
 	// {self.th_pain = zombie_pain;};
-	QSETI(G->self, fld::th_pain, 365926, G->zombie_pain);
+	QSETI(G->self, fld::th_pain, 365935, G->zombie_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -2901,13 +2901,13 @@ void zombie_lay ()
 	// void() zombie_lay   =[ $paine11,   zombie_lay ]
 	QCPP_STATE(172.0f, G->zombie_lay);
 	// self.th_stand = zombie_stand1;
-	QSETI(G->self, fld::th_stand, 365932, G->zombie_stand1);
+	QSETI(G->self, fld::th_stand, 365941, G->zombie_stand1);
 	// self.th_pain = zombie_lay12_pain;
-	QSETI(G->self, fld::th_pain, 365934, G->zombie_lay12_pain);
+	QSETI(G->self, fld::th_pain, 365943, G->zombie_lay12_pain);
 	// self.nextthink = self.nextthink + 0.1;
-	QSETF(G->self, fld::nextthink, 365938, E(G->self)->nextthink + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 365947, E(G->self)->nextthink + 0.100000001f);
 	// self.health = 60;
-	QSETF(G->self, fld::health, 365940, 60.0f);
+	QSETF(G->self, fld::health, 365949, 60.0f);
 	// if(FindTarget ())
 	t0 = QI(qc::FindTarget() != 0.0f);
 	if (t0)
@@ -2926,44 +2926,44 @@ void monster_zombie_precache ()
 {
 	QCPP_ENTERF(6483, 2);
 	// precache_model("progs/zombie.mdl");
-	I(OFS_PARM0) = QSTR(55608, "progs/zombie.mdl");
-	QCPP_BUILTIN(365949, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55615, "progs/zombie.mdl");
+	QCPP_BUILTIN(365958, 1, 19); // precache_model
 	// precache_model("progs/h_zombie.mdl");
-	I(OFS_PARM0) = QSTR(53713, "progs/h_zombie.mdl");
-	QCPP_BUILTIN(365951, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(53720, "progs/h_zombie.mdl");
+	QCPP_BUILTIN(365960, 1, 19); // precache_model
 	// precache_model("progs/zom_gib.mdl");
-	I(OFS_PARM0) = QSTR(55609, "progs/zom_gib.mdl");
-	QCPP_BUILTIN(365953, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55616, "progs/zom_gib.mdl");
+	QCPP_BUILTIN(365962, 1, 19); // precache_model
 	// precache_sound("zombie/z_idle.wav");
-	I(OFS_PARM0) = QSTR(53629, "zombie/z_idle.wav");
-	QCPP_BUILTIN(365955, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(53636, "zombie/z_idle.wav");
+	QCPP_BUILTIN(365964, 1, 18); // precache_sound
 	// precache_sound("zombie/z_idle1.wav");
-	I(OFS_PARM0) = QSTR(55610, "zombie/z_idle1.wav");
-	QCPP_BUILTIN(365957, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55617, "zombie/z_idle1.wav");
+	QCPP_BUILTIN(365966, 1, 18); // precache_sound
 	// precache_sound("zombie/z_shot1.wav");
-	I(OFS_PARM0) = QSTR(55611, "zombie/z_shot1.wav");
-	QCPP_BUILTIN(365959, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55618, "zombie/z_shot1.wav");
+	QCPP_BUILTIN(365968, 1, 18); // precache_sound
 	// precache_sound("zombie/z_gib.wav");
-	I(OFS_PARM0) = QSTR(55612, "zombie/z_gib.wav");
-	QCPP_BUILTIN(365961, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55619, "zombie/z_gib.wav");
+	QCPP_BUILTIN(365970, 1, 18); // precache_sound
 	// precache_sound("zombie/z_pain.wav");
-	I(OFS_PARM0) = QSTR(55613, "zombie/z_pain.wav");
-	QCPP_BUILTIN(365963, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55620, "zombie/z_pain.wav");
+	QCPP_BUILTIN(365972, 1, 18); // precache_sound
 	// precache_sound("zombie/z_pain1.wav");
-	I(OFS_PARM0) = QSTR(55614, "zombie/z_pain1.wav");
-	QCPP_BUILTIN(365965, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55621, "zombie/z_pain1.wav");
+	QCPP_BUILTIN(365974, 1, 18); // precache_sound
 	// precache_sound("zombie/z_fall.wav");
-	I(OFS_PARM0) = QSTR(55615, "zombie/z_fall.wav");
-	QCPP_BUILTIN(365967, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55622, "zombie/z_fall.wav");
+	QCPP_BUILTIN(365976, 1, 18); // precache_sound
 	// precache_sound("zombie/z_miss.wav");
-	I(OFS_PARM0) = QSTR(55190, "zombie/z_miss.wav");
-	QCPP_BUILTIN(365969, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55197, "zombie/z_miss.wav");
+	QCPP_BUILTIN(365978, 1, 18); // precache_sound
 	// precache_sound("zombie/z_hit.wav");
-	I(OFS_PARM0) = QSTR(55616, "zombie/z_hit.wav");
-	QCPP_BUILTIN(365971, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55623, "zombie/z_hit.wav");
+	QCPP_BUILTIN(365980, 1, 18); // precache_sound
 	// precache_sound("zombie/idle_w2.wav");
-	I(OFS_PARM0) = QSTR(55617, "zombie/idle_w2.wav");
-	QCPP_BUILTIN(365973, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55624, "zombie/idle_w2.wav");
+	QCPP_BUILTIN(365982, 1, 18); // precache_sound
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -2981,7 +2981,7 @@ If crucified, stick the bounding box 12 pixels back into a wall to look right.
 void monster_zombie ()
 {
 	QCPP_ENTERF(6484, 1);
-	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
 	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
@@ -3010,22 +3010,22 @@ void monster_zombie ()
 	if ((t0 && t1) && !E(G->self)->cnt)
 	{
 		// self.cnt = -1;
-		QSETF(G->self, fld::cnt, 366000, -1.0f);
+		QSETF(G->self, fld::cnt, 366009, -1.0f);
 	}
 	// self.health = 60;
-	QSETF(G->self, fld::health, 366002, 60.0f);
+	QSETF(G->self, fld::health, 366011, 60.0f);
 	// self.th_stand = zombie_stand1;
-	QSETI(G->self, fld::th_stand, 366004, G->zombie_stand1);
+	QSETI(G->self, fld::th_stand, 366013, G->zombie_stand1);
 	// self.th_walk = zombie_walk1;
-	QSETI(G->self, fld::th_walk, 366006, G->zombie_walk1);
+	QSETI(G->self, fld::th_walk, 366015, G->zombie_walk1);
 	// self.th_run = zombie_run1;
-	QSETI(G->self, fld::th_run, 366008, G->zombie_run1);
+	QSETI(G->self, fld::th_run, 366017, G->zombie_run1);
 	// self.th_pain = zombie_pain;
-	QSETI(G->self, fld::th_pain, 366010, G->zombie_pain);
+	QSETI(G->self, fld::th_pain, 366019, G->zombie_pain);
 	// self.th_die = zombie_die;
-	QSETI(G->self, fld::th_die, 366012, G->zombie_die);
+	QSETI(G->self, fld::th_die, 366021, G->zombie_die);
 	// self.th_missile = zombie_missile;
-	QSETI(G->self, fld::th_missile, 366014, G->zombie_missile);
+	QSETI(G->self, fld::th_missile, 366023, G->zombie_missile);
 	// if(MG3_Campaign() && (self.spawnflags & MG3_ZOMBIE_CLOSE_THROW))
 	t0 = qc::MG3_Campaign();
 	t1 = t0 != 0.0f;
@@ -3036,9 +3036,9 @@ void monster_zombie ()
 	if (t0 && t1)
 	{
 		// self.th_missile = SUB_Null; // QVR: Dawn of the Machine's spawnflag 128: it throws flesh only up close
-		QSETI(G->self, fld::th_missile, 366024, G->SUB_Null);
+		QSETI(G->self, fld::th_missile, 366033, G->SUB_Null);
 		// self.th_melee = zombie_missile;
-		QSETI(G->self, fld::th_melee, 366026, G->zombie_missile);
+		QSETI(G->self, fld::th_melee, 366035, G->zombie_missile);
 	}
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
@@ -3051,23 +3051,23 @@ void monster_zombie ()
 	if (t0 && t1)
 	{
 		// self.use = zombie_start2;
-		QSETI(G->self, fld::use, 366036, G->zombie_start2);
+		QSETI(G->self, fld::use, 366045, G->zombie_start2);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 366039, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 366048, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 366041, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 366050, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/zombie.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55608, "progs/zombie.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(55615, "progs/zombie.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 24');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// if(self.spawnflags & SPAWN_CRUCIFIED)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_NONE;
-		QSETF(G->self, fld::movetype, 366054, 0.0f);
+		QSETF(G->self, fld::movetype, 366063, 0.0f);
 		// zombie_cruc1();
 		qc::zombie_cruc1();
 		// else if(MG3_Campaign() && (self.spawnflags & MG3_ZOMBIE_HANGING))
@@ -3083,7 +3083,7 @@ void monster_zombie ()
 		if (t0 && t1)
 		{
 			// self.movetype = MOVETYPE_NONE; // QVR: Dawn of the Machine's hanging zombie: still, in its pain frame
-			QSETF(G->self, fld::movetype, 366066, 0.0f);
+			QSETF(G->self, fld::movetype, 366075, 0.0f);
 			// setsize(self, '-16 -16 -24', '16 16 40');
 			QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 			// mg3_zombie_hang1();
@@ -3100,18 +3100,18 @@ void monster_zombie ()
 			if (t0 && t1)
 			{
 				// self.solid = SOLID_NOT;
-				QSETF(G->self, fld::solid, 366081, 0.0f);
+				QSETF(G->self, fld::solid, 366090, 0.0f);
 				// self.th_stand = zombie_sleep;
-				QSETI(G->self, fld::th_stand, 366083, G->zombie_sleep);
+				QSETI(G->self, fld::th_stand, 366092, G->zombie_sleep);
 				// self.th_run = zombie_wake;
-				QSETI(G->self, fld::th_run, 366085, G->zombie_wake);
+				QSETI(G->self, fld::th_run, 366094, G->zombie_wake);
 				// self.th_walk = zombie_wake;
-				QSETI(G->self, fld::th_walk, 366087, G->zombie_wake);
+				QSETI(G->self, fld::th_walk, 366096, G->zombie_wake);
 				// self.th_pain = asPainFn(zombie_wake);
 				I(OFS_RETURN) = qc::asPainFn(G->zombie_wake);
-				QSETI(G->self, fld::th_pain, 366091, I(OFS_RETURN));
+				QSETI(G->self, fld::th_pain, 366100, I(OFS_RETURN));
 				// self.th_missile = zombie_wake;
-				QSETI(G->self, fld::th_missile, 366093, G->zombie_wake);
+				QSETI(G->self, fld::th_missile, 366102, G->zombie_wake);
 				// setsize(self, '-16 -16 -24', '16 16 -16');
 				QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
 				// if(!VR_OtherFlags() && (self.spawnflags & SPAWN_AMBUSH))
@@ -3123,7 +3123,7 @@ void monster_zombie ()
 				if (t0 && t1)
 				{
 					// self.spawnflags = SPAWN_LYING;
-					QSETF(G->self, fld::spawnflags, 366106, G->VR_ATT_DAGGER_);
+					QSETF(G->self, fld::spawnflags, 366115, G->VR_ATT_DAGGER_);
 				}
 				// walkmonster_start();
 				qc::walkmonster_start();
@@ -3139,45 +3139,45 @@ void monster_zombie ()
 				if (t0 && t1)
 				{
 					// self.movetype = MOVETYPE_NONE;
-					QSETF(G->self, fld::movetype, 366117, 0.0f);
+					QSETF(G->self, fld::movetype, 366126, 0.0f);
 					// self.solid = SOLID_NOT;
-					QSETF(G->self, fld::solid, 366119, 0.0f);
+					QSETF(G->self, fld::solid, 366128, 0.0f);
 					// self.th_stand = zombie_cruc1;
-					QSETI(G->self, fld::th_stand, 366121, G->zombie_cruc1);
+					QSETI(G->self, fld::th_stand, 366130, G->zombie_cruc1);
 					// self.th_run = zombie_escape;
-					QSETI(G->self, fld::th_run, 366123, G->zombie_escape);
+					QSETI(G->self, fld::th_run, 366132, G->zombie_escape);
 					// self.th_walk = zombie_escape;
-					QSETI(G->self, fld::th_walk, 366125, G->zombie_escape);
+					QSETI(G->self, fld::th_walk, 366134, G->zombie_escape);
 					// self.th_pain = asPainFn(zombie_escape);
 					I(OFS_RETURN) = qc::asPainFn(G->zombie_escape);
-					QSETI(G->self, fld::th_pain, 366129, I(OFS_RETURN));
+					QSETI(G->self, fld::th_pain, 366138, I(OFS_RETURN));
 					// self.th_missile = zombie_escape;
-					QSETI(G->self, fld::th_missile, 366131, G->zombie_escape);
+					QSETI(G->self, fld::th_missile, 366140, G->zombie_escape);
 					// if(!self.delay)
 					if (!QI(E(G->self)->delay))
 					{
 						// self.delay = 3;
-						QSETF(G->self, fld::delay, 366135, 3.0f);
+						QSETF(G->self, fld::delay, 366144, 3.0f);
 					}
 					// self.ideal_yaw = self.angles * '0 1 0';
-					QSETF(G->self, fld::ideal_yaw, 366139, qdot(E(G->self)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
+					QSETF(G->self, fld::ideal_yaw, 366148, qdot(E(G->self)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
 					// if(!self.yaw_speed)
 					if (!QI(E(G->self)->yaw_speed))
 					{
 						// self.yaw_speed = 20;
-						QSETF(G->self, fld::yaw_speed, 366143, 20.0f);
+						QSETF(G->self, fld::yaw_speed, 366152, 20.0f);
 					}
 					// self.view_ofs = '0 0 25';
-					QSETV3(G->self, fld::view_ofs, 366145, glm::vec3(0.0f, 0.0f, 25.0f));
+					QSETV3(G->self, fld::view_ofs, 366154, glm::vec3(0.0f, 0.0f, 25.0f));
 					// self.flags = self.flags | FL_MONSTER;
-					QSETF(G->self, fld::flags, 366149, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
+					QSETF(G->self, fld::flags, 366158, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
 					// self.th_stand ();
 					QCALLD(E(G->self)->th_stand);
 					// self.nextthink = self.nextthink + random()*0.5;
 					t0 = E(G->self)->nextthink;
 					t1 = qbi::random() * 0.5f;
 					t0 = t0 + t1;
-					t1 = QF(QCPP_ADDRESS(G->self, fld::nextthink, 366157));
+					t1 = QF(QCPP_ADDRESS(G->self, fld::nextthink, 366166));
 					QCPP_STOREP(QI(t1), QI(t0));
 					// total_monsters = total_monsters + 1;
 					G->total_monsters = G->total_monsters + 1.0f;
@@ -3189,7 +3189,7 @@ void monster_zombie ()
 					if (!qc::VR_OtherFlags() && (float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 					{
 						// self.spawnflags = SPAWN_LYING;
-						QSETF(G->self, fld::spawnflags, 366168, G->VR_ATT_DAGGER_);
+						QSETF(G->self, fld::spawnflags, 366177, G->VR_ATT_DAGGER_);
 					}
 					// walkmonster_start();
 					qc::walkmonster_start();
@@ -3201,7 +3201,7 @@ void monster_zombie ()
 	if (!qc::VR_OtherFlags() && (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_))
 	{
 		// self.th_stand = zombie_lay;
-		QSETI(G->self, fld::th_stand, 366178, G->zombie_lay);
+		QSETI(G->self, fld::th_stand, 366187, G->zombie_lay);
 	}
 	// };
 	QCPP_LEAVE(); return;

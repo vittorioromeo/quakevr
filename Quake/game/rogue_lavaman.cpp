@@ -133,14 +133,14 @@ void lavaman_hunt ()
 		// viewPoint = self.origin + '0 0 96';
 		viewPoint = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 96.0f);
 		// possibleEnemy = VR_NextPlayer(self.enemy);
-		possibleEnemy = QBUILTINI(qb::find, E(G->self)->enemy, fld::classname, QSTR(53476, "player"));
+		possibleEnemy = QBUILTINI(qb::find, E(G->self)->enemy, fld::classname, QSTR(53483, "player"));
 		// traceline (viewPoint, possibleEnemy.origin, TRUE, world);
 		QBUILTIN(qb::traceline, viewPoint, E(possibleEnemy)->origin, G->TRUE_, G->world);
 		// if(trace_fraction == 1)
 		if (G->trace_fraction == 1.0f)
 		{
 			// self.enemy = possibleEnemy;
-			QSETI(G->self, fld::enemy, 382939, possibleEnemy);
+			QSETI(G->self, fld::enemy, 382948, possibleEnemy);
 		}
 		// if(self.enemy)
 	}
@@ -149,9 +149,9 @@ void lavaman_hunt ()
 		// ai_face();
 		qc::ai_face();
 		// self.movetarget = self.enemy;
-		QSETI(G->self, fld::movetarget, 382945, E(G->self)->enemy);
+		QSETI(G->self, fld::movetarget, 382954, E(G->self)->enemy);
 		// self.goalentity = self.enemy;
-		QSETI(G->self, fld::goalentity, 382948, E(G->self)->enemy);
+		QSETI(G->self, fld::goalentity, 382957, E(G->self)->enemy);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -166,10 +166,10 @@ void lavaman_rise1 ()
 	// { sound(self, CHAN_WEAPON, "boss1/out1.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(61915, "boss1/out1.wav");
+	I(OFS_PARM2) = QSTR(61922, "boss1/out1.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(382957, 5, qct::sound);
+	QCPP_CALL(382966, 5, qct::sound);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -183,10 +183,10 @@ void lavaman_rise2 ()
 	// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM); };
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(61916, "boss1/sight1.wav");
+	I(OFS_PARM2) = QSTR(61923, "boss1/sight1.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(382965, 5, qct::sound);
+	QCPP_CALL(382974, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -359,7 +359,7 @@ void lavaman_idle1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61916, "boss1/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61923, "boss1/sight1.wav"), 1.0f, G->TRUE_);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -371,7 +371,7 @@ void lavaman_idle2 ()
 	QCPP_ENTERF(7420, 2);
 	// void() lavaman_idle2    =[    $walk2, lavaman_idle3 ] {lavaman_stand();};
 	QCPP_STATE(18.0f, G->lavaman_idle3);
-	QCPP_CALL(383016, 0, qct::lavaman_stand);
+	QCPP_CALL(383025, 0, qct::lavaman_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -381,7 +381,7 @@ void lavaman_idle3 ()
 	QCPP_ENTERF(7421, 2);
 	// void() lavaman_idle3    =[    $walk3, lavaman_idle4 ] {lavaman_stand();};
 	QCPP_STATE(19.0f, G->lavaman_idle4);
-	QCPP_CALL(383019, 0, qct::lavaman_stand);
+	QCPP_CALL(383028, 0, qct::lavaman_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -391,7 +391,7 @@ void lavaman_idle4 ()
 	QCPP_ENTERF(7422, 2);
 	// void() lavaman_idle4    =[    $walk4, lavaman_idle5 ] {lavaman_stand();};
 	QCPP_STATE(20.0f, G->lavaman_idle5);
-	QCPP_CALL(383022, 0, qct::lavaman_stand);
+	QCPP_CALL(383031, 0, qct::lavaman_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -401,7 +401,7 @@ void lavaman_idle5 ()
 	QCPP_ENTERF(7423, 2);
 	// void() lavaman_idle5    =[    $walk5, lavaman_idle6 ] {lavaman_stand();};
 	QCPP_STATE(21.0f, G->lavaman_idle6);
-	QCPP_CALL(383025, 0, qct::lavaman_stand);
+	QCPP_CALL(383034, 0, qct::lavaman_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -411,7 +411,7 @@ void lavaman_idle6 ()
 	QCPP_ENTERF(7424, 2);
 	// void() lavaman_idle6    =[    $walk4, lavaman_idle7 ] {lavaman_stand();};
 	QCPP_STATE(20.0f, G->lavaman_idle7);
-	QCPP_CALL(383028, 0, qct::lavaman_stand);
+	QCPP_CALL(383037, 0, qct::lavaman_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -421,7 +421,7 @@ void lavaman_idle7 ()
 	QCPP_ENTERF(7425, 2);
 	// void() lavaman_idle7    =[    $walk3, lavaman_idle8 ] {lavaman_stand();};
 	QCPP_STATE(19.0f, G->lavaman_idle8);
-	QCPP_CALL(383031, 0, qct::lavaman_stand);
+	QCPP_CALL(383040, 0, qct::lavaman_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -431,7 +431,7 @@ void lavaman_idle8 ()
 	QCPP_ENTERF(7426, 2);
 	// void() lavaman_idle8    =[    $walk2, lavaman_idle9 ] {lavaman_stand();};
 	QCPP_STATE(18.0f, G->lavaman_idle9);
-	QCPP_CALL(383034, 0, qct::lavaman_stand);
+	QCPP_CALL(383043, 0, qct::lavaman_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -441,7 +441,7 @@ void lavaman_idle9 ()
 	QCPP_ENTERF(7427, 2);
 	// void() lavaman_idle9    =[    $walk1, lavaman_idle1 ] {lavaman_stand();};
 	QCPP_STATE(17.0f, G->lavaman_idle1);
-	QCPP_CALL(383037, 0, qct::lavaman_stand);
+	QCPP_CALL(383046, 0, qct::lavaman_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -473,7 +473,7 @@ void lavaman_walk1 ()
 	QCPP_ENTERF(7429, 2);
 	// void() lavaman_walk1    =[    $walk1, lavaman_walk2 ] {lavaman_walk();};
 	QCPP_STATE(17.0f, G->lavaman_walk2);
-	QCPP_CALL(383048, 0, qct::lavaman_walk);
+	QCPP_CALL(383057, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -483,7 +483,7 @@ void lavaman_walk2 ()
 	QCPP_ENTERF(7430, 2);
 	// void() lavaman_walk2    =[    $walk2, lavaman_walk3 ] {lavaman_walk();};
 	QCPP_STATE(18.0f, G->lavaman_walk3);
-	QCPP_CALL(383051, 0, qct::lavaman_walk);
+	QCPP_CALL(383060, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -493,7 +493,7 @@ void lavaman_walk3 ()
 	QCPP_ENTERF(7431, 2);
 	// void() lavaman_walk3    =[    $walk3, lavaman_walk4 ] {lavaman_walk();};
 	QCPP_STATE(19.0f, G->lavaman_walk4);
-	QCPP_CALL(383054, 0, qct::lavaman_walk);
+	QCPP_CALL(383063, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -503,7 +503,7 @@ void lavaman_walk4 ()
 	QCPP_ENTERF(7432, 2);
 	// void() lavaman_walk4    =[    $walk4, lavaman_walk5 ] {lavaman_walk();};
 	QCPP_STATE(20.0f, G->lavaman_walk5);
-	QCPP_CALL(383057, 0, qct::lavaman_walk);
+	QCPP_CALL(383066, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -513,7 +513,7 @@ void lavaman_walk5 ()
 	QCPP_ENTERF(7433, 2);
 	// void() lavaman_walk5    =[    $walk5, lavaman_walk6 ] {lavaman_walk();};
 	QCPP_STATE(21.0f, G->lavaman_walk6);
-	QCPP_CALL(383060, 0, qct::lavaman_walk);
+	QCPP_CALL(383069, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -523,7 +523,7 @@ void lavaman_walk6 ()
 	QCPP_ENTERF(7434, 2);
 	// void() lavaman_walk6    =[    $walk6, lavaman_walk7 ] {lavaman_walk();};
 	QCPP_STATE(22.0f, G->lavaman_walk7);
-	QCPP_CALL(383063, 0, qct::lavaman_walk);
+	QCPP_CALL(383072, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -533,7 +533,7 @@ void lavaman_walk7 ()
 	QCPP_ENTERF(7435, 2);
 	// void() lavaman_walk7    =[    $walk7, lavaman_walk8 ] {lavaman_walk();};
 	QCPP_STATE(23.0f, G->lavaman_walk8);
-	QCPP_CALL(383066, 0, qct::lavaman_walk);
+	QCPP_CALL(383075, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -543,7 +543,7 @@ void lavaman_walk8 ()
 	QCPP_ENTERF(7436, 2);
 	// void() lavaman_walk8    =[    $walk8, lavaman_walk9 ] {lavaman_walk();};
 	QCPP_STATE(24.0f, G->lavaman_walk9);
-	QCPP_CALL(383069, 0, qct::lavaman_walk);
+	QCPP_CALL(383078, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -553,7 +553,7 @@ void lavaman_walk9 ()
 	QCPP_ENTERF(7437, 2);
 	// void() lavaman_walk9    =[    $walk9, lavaman_walk10 ] {lavaman_walk();};
 	QCPP_STATE(25.0f, G->lavaman_walk10);
-	QCPP_CALL(383072, 0, qct::lavaman_walk);
+	QCPP_CALL(383081, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -563,7 +563,7 @@ void lavaman_walk10 ()
 	QCPP_ENTERF(7438, 2);
 	// void() lavaman_walk10    =[    $walk10, lavaman_walk11 ] {lavaman_walk();};
 	QCPP_STATE(26.0f, G->lavaman_walk11);
-	QCPP_CALL(383075, 0, qct::lavaman_walk);
+	QCPP_CALL(383084, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -573,7 +573,7 @@ void lavaman_walk11 ()
 	QCPP_ENTERF(7439, 2);
 	// void() lavaman_walk11    =[    $walk11, lavaman_walk12 ] {lavaman_walk();};
 	QCPP_STATE(27.0f, G->lavaman_walk12);
-	QCPP_CALL(383078, 0, qct::lavaman_walk);
+	QCPP_CALL(383087, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -583,7 +583,7 @@ void lavaman_walk12 ()
 	QCPP_ENTERF(7440, 2);
 	// void() lavaman_walk12    =[    $walk12, lavaman_walk13 ] {lavaman_walk();};
 	QCPP_STATE(28.0f, G->lavaman_walk13);
-	QCPP_CALL(383081, 0, qct::lavaman_walk);
+	QCPP_CALL(383090, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -593,7 +593,7 @@ void lavaman_walk13 ()
 	QCPP_ENTERF(7441, 2);
 	// void() lavaman_walk13    =[    $walk13, lavaman_walk14 ] {lavaman_walk();};
 	QCPP_STATE(29.0f, G->lavaman_walk14);
-	QCPP_CALL(383084, 0, qct::lavaman_walk);
+	QCPP_CALL(383093, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -603,7 +603,7 @@ void lavaman_walk14 ()
 	QCPP_ENTERF(7442, 2);
 	// void() lavaman_walk14    =[    $walk14, lavaman_walk15 ] {lavaman_walk();};
 	QCPP_STATE(30.0f, G->lavaman_walk15);
-	QCPP_CALL(383087, 0, qct::lavaman_walk);
+	QCPP_CALL(383096, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -613,7 +613,7 @@ void lavaman_walk15 ()
 	QCPP_ENTERF(7443, 2);
 	// void() lavaman_walk15    =[    $walk15, lavaman_walk16 ] {lavaman_walk();};
 	QCPP_STATE(31.0f, G->lavaman_walk16);
-	QCPP_CALL(383090, 0, qct::lavaman_walk);
+	QCPP_CALL(383099, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -623,7 +623,7 @@ void lavaman_walk16 ()
 	QCPP_ENTERF(7444, 2);
 	// void() lavaman_walk16    =[    $walk16, lavaman_walk17 ] {lavaman_walk();};
 	QCPP_STATE(32.0f, G->lavaman_walk17);
-	QCPP_CALL(383093, 0, qct::lavaman_walk);
+	QCPP_CALL(383102, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -633,7 +633,7 @@ void lavaman_walk17 ()
 	QCPP_ENTERF(7445, 2);
 	// void() lavaman_walk17    =[    $walk17, lavaman_walk18 ] {lavaman_walk();};
 	QCPP_STATE(33.0f, G->lavaman_walk18);
-	QCPP_CALL(383096, 0, qct::lavaman_walk);
+	QCPP_CALL(383105, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -643,7 +643,7 @@ void lavaman_walk18 ()
 	QCPP_ENTERF(7446, 2);
 	// void() lavaman_walk18    =[    $walk18, lavaman_walk19 ] {lavaman_walk();};
 	QCPP_STATE(34.0f, G->lavaman_walk19);
-	QCPP_CALL(383099, 0, qct::lavaman_walk);
+	QCPP_CALL(383108, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -653,7 +653,7 @@ void lavaman_walk19 ()
 	QCPP_ENTERF(7447, 2);
 	// void() lavaman_walk19    =[    $walk19, lavaman_walk20 ] {lavaman_walk();};
 	QCPP_STATE(35.0f, G->lavaman_walk20);
-	QCPP_CALL(383102, 0, qct::lavaman_walk);
+	QCPP_CALL(383111, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -663,7 +663,7 @@ void lavaman_walk20 ()
 	QCPP_ENTERF(7448, 2);
 	// void() lavaman_walk20    =[    $walk20, lavaman_walk21 ] {lavaman_walk();};
 	QCPP_STATE(36.0f, G->lavaman_walk21);
-	QCPP_CALL(383105, 0, qct::lavaman_walk);
+	QCPP_CALL(383114, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -673,7 +673,7 @@ void lavaman_walk21 ()
 	QCPP_ENTERF(7449, 2);
 	// void() lavaman_walk21    =[    $walk21, lavaman_walk22 ] {lavaman_walk();};
 	QCPP_STATE(37.0f, G->lavaman_walk22);
-	QCPP_CALL(383108, 0, qct::lavaman_walk);
+	QCPP_CALL(383117, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -683,7 +683,7 @@ void lavaman_walk22 ()
 	QCPP_ENTERF(7450, 2);
 	// void() lavaman_walk22    =[    $walk22, lavaman_walk23 ] {lavaman_walk();};
 	QCPP_STATE(38.0f, G->lavaman_walk23);
-	QCPP_CALL(383111, 0, qct::lavaman_walk);
+	QCPP_CALL(383120, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -693,7 +693,7 @@ void lavaman_walk23 ()
 	QCPP_ENTERF(7451, 2);
 	// void() lavaman_walk23    =[    $walk23, lavaman_walk24 ] {lavaman_walk();};
 	QCPP_STATE(39.0f, G->lavaman_walk24);
-	QCPP_CALL(383114, 0, qct::lavaman_walk);
+	QCPP_CALL(383123, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -703,7 +703,7 @@ void lavaman_walk24 ()
 	QCPP_ENTERF(7452, 2);
 	// void() lavaman_walk24    =[    $walk24, lavaman_walk25 ] {lavaman_walk();};
 	QCPP_STATE(40.0f, G->lavaman_walk25);
-	QCPP_CALL(383117, 0, qct::lavaman_walk);
+	QCPP_CALL(383126, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -713,7 +713,7 @@ void lavaman_walk25 ()
 	QCPP_ENTERF(7453, 2);
 	// void() lavaman_walk25    =[    $walk25, lavaman_walk26 ] {lavaman_walk();};
 	QCPP_STATE(41.0f, G->lavaman_walk26);
-	QCPP_CALL(383120, 0, qct::lavaman_walk);
+	QCPP_CALL(383129, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -723,7 +723,7 @@ void lavaman_walk26 ()
 	QCPP_ENTERF(7454, 2);
 	// void() lavaman_walk26    =[    $walk26, lavaman_walk27 ] {lavaman_walk();};
 	QCPP_STATE(42.0f, G->lavaman_walk27);
-	QCPP_CALL(383123, 0, qct::lavaman_walk);
+	QCPP_CALL(383132, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -733,7 +733,7 @@ void lavaman_walk27 ()
 	QCPP_ENTERF(7455, 2);
 	// void() lavaman_walk27    =[    $walk27, lavaman_walk28 ] {lavaman_walk();};
 	QCPP_STATE(43.0f, G->lavaman_walk28);
-	QCPP_CALL(383126, 0, qct::lavaman_walk);
+	QCPP_CALL(383135, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -743,7 +743,7 @@ void lavaman_walk28 ()
 	QCPP_ENTERF(7456, 2);
 	// void() lavaman_walk28    =[    $walk28, lavaman_walk29 ] {lavaman_walk();};
 	QCPP_STATE(44.0f, G->lavaman_walk29);
-	QCPP_CALL(383129, 0, qct::lavaman_walk);
+	QCPP_CALL(383138, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -753,7 +753,7 @@ void lavaman_walk29 ()
 	QCPP_ENTERF(7457, 2);
 	// void() lavaman_walk29    =[    $walk29, lavaman_walk30 ] {lavaman_walk();};
 	QCPP_STATE(45.0f, G->lavaman_walk30);
-	QCPP_CALL(383132, 0, qct::lavaman_walk);
+	QCPP_CALL(383141, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -763,7 +763,7 @@ void lavaman_walk30 ()
 	QCPP_ENTERF(7458, 2);
 	// void() lavaman_walk30    =[    $walk30, lavaman_walk31 ] {lavaman_walk();};
 	QCPP_STATE(46.0f, G->lavaman_walk31);
-	QCPP_CALL(383135, 0, qct::lavaman_walk);
+	QCPP_CALL(383144, 0, qct::lavaman_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -804,7 +804,7 @@ void lavaman_run1 ()
 	QCPP_ENTERF(7461, 2);
 	// void() lavaman_run1    =[    $walk1, lavaman_run2 ] {lavaman_run();};
 	QCPP_STATE(17.0f, G->lavaman_run2);
-	QCPP_CALL(383148, 0, qct::lavaman_run);
+	QCPP_CALL(383157, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -814,7 +814,7 @@ void lavaman_run2 ()
 	QCPP_ENTERF(7462, 2);
 	// void() lavaman_run2    =[    $walk2, lavaman_run3 ] {lavaman_run();};
 	QCPP_STATE(18.0f, G->lavaman_run3);
-	QCPP_CALL(383151, 0, qct::lavaman_run);
+	QCPP_CALL(383160, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -824,7 +824,7 @@ void lavaman_run3 ()
 	QCPP_ENTERF(7463, 2);
 	// void() lavaman_run3    =[    $walk3, lavaman_run4 ] {lavaman_run();};
 	QCPP_STATE(19.0f, G->lavaman_run4);
-	QCPP_CALL(383154, 0, qct::lavaman_run);
+	QCPP_CALL(383163, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -834,7 +834,7 @@ void lavaman_run4 ()
 	QCPP_ENTERF(7464, 2);
 	// void() lavaman_run4    =[    $walk4, lavaman_run5 ] {lavaman_run();};
 	QCPP_STATE(20.0f, G->lavaman_run5);
-	QCPP_CALL(383157, 0, qct::lavaman_run);
+	QCPP_CALL(383166, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -844,7 +844,7 @@ void lavaman_run5 ()
 	QCPP_ENTERF(7465, 2);
 	// void() lavaman_run5    =[    $walk5, lavaman_run6 ] {lavaman_run();};
 	QCPP_STATE(21.0f, G->lavaman_run6);
-	QCPP_CALL(383160, 0, qct::lavaman_run);
+	QCPP_CALL(383169, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -854,7 +854,7 @@ void lavaman_run6 ()
 	QCPP_ENTERF(7466, 2);
 	// void() lavaman_run6    =[    $walk6, lavaman_run7 ] {lavaman_run();};
 	QCPP_STATE(22.0f, G->lavaman_run7);
-	QCPP_CALL(383163, 0, qct::lavaman_run);
+	QCPP_CALL(383172, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -864,7 +864,7 @@ void lavaman_run7 ()
 	QCPP_ENTERF(7467, 2);
 	// void() lavaman_run7    =[    $walk7, lavaman_run8 ] {lavaman_run();};
 	QCPP_STATE(23.0f, G->lavaman_run8);
-	QCPP_CALL(383166, 0, qct::lavaman_run);
+	QCPP_CALL(383175, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -874,7 +874,7 @@ void lavaman_run8 ()
 	QCPP_ENTERF(7468, 2);
 	// void() lavaman_run8    =[    $walk8, lavaman_run9 ] {lavaman_run();};
 	QCPP_STATE(24.0f, G->lavaman_run9);
-	QCPP_CALL(383169, 0, qct::lavaman_run);
+	QCPP_CALL(383178, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -884,7 +884,7 @@ void lavaman_run9 ()
 	QCPP_ENTERF(7469, 2);
 	// void() lavaman_run9    =[    $walk9, lavaman_run10 ] {lavaman_run();};
 	QCPP_STATE(25.0f, G->lavaman_run10);
-	QCPP_CALL(383172, 0, qct::lavaman_run);
+	QCPP_CALL(383181, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -894,7 +894,7 @@ void lavaman_run10 ()
 	QCPP_ENTERF(7470, 2);
 	// void() lavaman_run10 =[    $walk10, lavaman_run11 ] {lavaman_run ();};
 	QCPP_STATE(26.0f, G->lavaman_run11);
-	QCPP_CALL(383175, 0, qct::lavaman_run);
+	QCPP_CALL(383184, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -904,7 +904,7 @@ void lavaman_run11 ()
 	QCPP_ENTERF(7471, 2);
 	// void() lavaman_run11 =[    $walk11, lavaman_run12 ] {lavaman_run ();};
 	QCPP_STATE(27.0f, G->lavaman_run12);
-	QCPP_CALL(383178, 0, qct::lavaman_run);
+	QCPP_CALL(383187, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -914,7 +914,7 @@ void lavaman_run12 ()
 	QCPP_ENTERF(7472, 2);
 	// void() lavaman_run12 =[    $walk12, lavaman_run13 ] {lavaman_run ();};
 	QCPP_STATE(28.0f, G->lavaman_run13);
-	QCPP_CALL(383181, 0, qct::lavaman_run);
+	QCPP_CALL(383190, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -924,7 +924,7 @@ void lavaman_run13 ()
 	QCPP_ENTERF(7473, 2);
 	// void() lavaman_run13 =[    $walk13, lavaman_run14 ] {lavaman_run ();};
 	QCPP_STATE(29.0f, G->lavaman_run14);
-	QCPP_CALL(383184, 0, qct::lavaman_run);
+	QCPP_CALL(383193, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -934,7 +934,7 @@ void lavaman_run14 ()
 	QCPP_ENTERF(7474, 2);
 	// void() lavaman_run14 =[    $walk14, lavaman_run15 ] {lavaman_run ();};
 	QCPP_STATE(30.0f, G->lavaman_run15);
-	QCPP_CALL(383187, 0, qct::lavaman_run);
+	QCPP_CALL(383196, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -944,7 +944,7 @@ void lavaman_run15 ()
 	QCPP_ENTERF(7475, 2);
 	// void() lavaman_run15 =[    $walk15, lavaman_run16 ] {lavaman_run ();};
 	QCPP_STATE(31.0f, G->lavaman_run16);
-	QCPP_CALL(383190, 0, qct::lavaman_run);
+	QCPP_CALL(383199, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -954,7 +954,7 @@ void lavaman_run16 ()
 	QCPP_ENTERF(7476, 2);
 	// void() lavaman_run16 =[    $walk16, lavaman_run17 ] {lavaman_run ();};
 	QCPP_STATE(32.0f, G->lavaman_run17);
-	QCPP_CALL(383193, 0, qct::lavaman_run);
+	QCPP_CALL(383202, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -964,7 +964,7 @@ void lavaman_run17 ()
 	QCPP_ENTERF(7477, 2);
 	// void() lavaman_run17 =[    $walk17, lavaman_run18 ] {lavaman_run ();};
 	QCPP_STATE(33.0f, G->lavaman_run18);
-	QCPP_CALL(383196, 0, qct::lavaman_run);
+	QCPP_CALL(383205, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -974,7 +974,7 @@ void lavaman_run18 ()
 	QCPP_ENTERF(7478, 2);
 	// void() lavaman_run18 =[    $walk18, lavaman_run19 ] {lavaman_run ();};
 	QCPP_STATE(34.0f, G->lavaman_run19);
-	QCPP_CALL(383199, 0, qct::lavaman_run);
+	QCPP_CALL(383208, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -984,7 +984,7 @@ void lavaman_run19 ()
 	QCPP_ENTERF(7479, 2);
 	// void() lavaman_run19 =[    $walk19, lavaman_run20 ] {lavaman_run ();};
 	QCPP_STATE(35.0f, G->lavaman_run20);
-	QCPP_CALL(383202, 0, qct::lavaman_run);
+	QCPP_CALL(383211, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -994,7 +994,7 @@ void lavaman_run20 ()
 	QCPP_ENTERF(7480, 2);
 	// void() lavaman_run20 =[    $walk20, lavaman_run21 ] {lavaman_run ();};
 	QCPP_STATE(36.0f, G->lavaman_run21);
-	QCPP_CALL(383205, 0, qct::lavaman_run);
+	QCPP_CALL(383214, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1004,7 +1004,7 @@ void lavaman_run21 ()
 	QCPP_ENTERF(7481, 2);
 	// void() lavaman_run21 =[    $walk21, lavaman_run22 ] {lavaman_run ();};
 	QCPP_STATE(37.0f, G->lavaman_run22);
-	QCPP_CALL(383208, 0, qct::lavaman_run);
+	QCPP_CALL(383217, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1014,7 +1014,7 @@ void lavaman_run22 ()
 	QCPP_ENTERF(7482, 2);
 	// void() lavaman_run22 =[    $walk22, lavaman_run23 ] {lavaman_run ();};
 	QCPP_STATE(38.0f, G->lavaman_run23);
-	QCPP_CALL(383211, 0, qct::lavaman_run);
+	QCPP_CALL(383220, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1024,7 +1024,7 @@ void lavaman_run23 ()
 	QCPP_ENTERF(7483, 2);
 	// void() lavaman_run23 =[    $walk23, lavaman_run24 ] {lavaman_run ();};
 	QCPP_STATE(39.0f, G->lavaman_run24);
-	QCPP_CALL(383214, 0, qct::lavaman_run);
+	QCPP_CALL(383223, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1034,7 +1034,7 @@ void lavaman_run24 ()
 	QCPP_ENTERF(7484, 2);
 	// void() lavaman_run24 =[    $walk24, lavaman_run25 ] {lavaman_run ();};
 	QCPP_STATE(40.0f, G->lavaman_run25);
-	QCPP_CALL(383217, 0, qct::lavaman_run);
+	QCPP_CALL(383226, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1044,7 +1044,7 @@ void lavaman_run25 ()
 	QCPP_ENTERF(7485, 2);
 	// void() lavaman_run25 =[    $walk25, lavaman_run26 ] {lavaman_run ();};
 	QCPP_STATE(41.0f, G->lavaman_run26);
-	QCPP_CALL(383220, 0, qct::lavaman_run);
+	QCPP_CALL(383229, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1054,7 +1054,7 @@ void lavaman_run26 ()
 	QCPP_ENTERF(7486, 2);
 	// void() lavaman_run26 =[    $walk26, lavaman_run27 ] {lavaman_run ();};
 	QCPP_STATE(42.0f, G->lavaman_run27);
-	QCPP_CALL(383223, 0, qct::lavaman_run);
+	QCPP_CALL(383232, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1064,7 +1064,7 @@ void lavaman_run27 ()
 	QCPP_ENTERF(7487, 2);
 	// void() lavaman_run27 =[    $walk27, lavaman_run28 ] {lavaman_run ();};
 	QCPP_STATE(43.0f, G->lavaman_run28);
-	QCPP_CALL(383226, 0, qct::lavaman_run);
+	QCPP_CALL(383235, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1074,7 +1074,7 @@ void lavaman_run28 ()
 	QCPP_ENTERF(7488, 2);
 	// void() lavaman_run28 =[    $walk28, lavaman_run29 ] {lavaman_run ();};
 	QCPP_STATE(44.0f, G->lavaman_run29);
-	QCPP_CALL(383229, 0, qct::lavaman_run);
+	QCPP_CALL(383238, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1084,7 +1084,7 @@ void lavaman_run29 ()
 	QCPP_ENTERF(7489, 2);
 	// void() lavaman_run29 =[    $walk29, lavaman_run30 ] {lavaman_run ();};
 	QCPP_STATE(45.0f, G->lavaman_run30);
-	QCPP_CALL(383232, 0, qct::lavaman_run);
+	QCPP_CALL(383241, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1094,7 +1094,7 @@ void lavaman_run30 ()
 	QCPP_ENTERF(7490, 2);
 	// void() lavaman_run30 =[    $walk30, lavaman_run31 ] {lavaman_run ();};
 	QCPP_STATE(46.0f, G->lavaman_run31);
-	QCPP_CALL(383235, 0, qct::lavaman_run);
+	QCPP_CALL(383244, 0, qct::lavaman_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1125,7 +1125,7 @@ void lavaman_fire1 ()
 	QCPP_ENTERF(7493, 2);
 	// void() lavaman_fire1 =[ $attack1, lavaman_fire2 ] { ai_face();};
 	QCPP_STATE(57.0f, G->lavaman_fire2);
-	QCPP_CALL(383245, 0, qct::ai_face);
+	QCPP_CALL(383254, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1135,7 +1135,7 @@ void lavaman_fire2 ()
 	QCPP_ENTERF(7494, 2);
 	// void() lavaman_fire2 =[ $attack2, lavaman_fire3 ] {lavaman_charge();};
 	QCPP_STATE(58.0f, G->lavaman_fire3);
-	QCPP_CALL(383248, 0, qct::lavaman_charge);
+	QCPP_CALL(383257, 0, qct::lavaman_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1145,7 +1145,7 @@ void lavaman_fire3 ()
 	QCPP_ENTERF(7495, 2);
 	// void() lavaman_fire3 =[ $attack3, lavaman_fire4 ] { ai_face();};
 	QCPP_STATE(59.0f, G->lavaman_fire4);
-	QCPP_CALL(383251, 0, qct::ai_face);
+	QCPP_CALL(383260, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1155,7 +1155,7 @@ void lavaman_fire4 ()
 	QCPP_ENTERF(7496, 2);
 	// void() lavaman_fire4 =[ $attack4, lavaman_fire5 ] {ai_face();};
 	QCPP_STATE(60.0f, G->lavaman_fire5);
-	QCPP_CALL(383254, 0, qct::ai_face);
+	QCPP_CALL(383263, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1165,7 +1165,7 @@ void lavaman_fire5 ()
 	QCPP_ENTERF(7497, 2);
 	// void() lavaman_fire5 =[ $attack5, lavaman_fire6 ] {lavaman_charge();};
 	QCPP_STATE(61.0f, G->lavaman_fire6);
-	QCPP_CALL(383257, 0, qct::lavaman_charge);
+	QCPP_CALL(383266, 0, qct::lavaman_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1175,7 +1175,7 @@ void lavaman_fire6 ()
 	QCPP_ENTERF(7498, 2);
 	// void() lavaman_fire6 =[ $attack6, lavaman_fire7 ] {ai_face();};
 	QCPP_STATE(62.0f, G->lavaman_fire7);
-	QCPP_CALL(383260, 0, qct::ai_face);
+	QCPP_CALL(383269, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1186,7 +1186,7 @@ void lavaman_fire7 ()
 	// void() lavaman_fire7 =[ $attack7, lavaman_fire8 ] {lavaman_missile(1);};
 	QCPP_STATE(63.0f, G->lavaman_fire8);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(383264, 1, qct::lavaman_missile);
+	QCPP_CALL(383273, 1, qct::lavaman_missile);
 	QCPP_LEAVE(); return;
 }
 
@@ -1196,7 +1196,7 @@ void lavaman_fire8 ()
 	QCPP_ENTERF(7500, 2);
 	// void() lavaman_fire8 =[ $attack8, lavaman_fire9 ] {ai_face();};
 	QCPP_STATE(64.0f, G->lavaman_fire9);
-	QCPP_CALL(383267, 0, qct::ai_face);
+	QCPP_CALL(383276, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1206,7 +1206,7 @@ void lavaman_fire9 ()
 	QCPP_ENTERF(7501, 2);
 	// void() lavaman_fire9 =[ $attack9, lavaman_fire10 ] {ai_face();};
 	QCPP_STATE(65.0f, G->lavaman_fire10);
-	QCPP_CALL(383270, 0, qct::ai_face);
+	QCPP_CALL(383279, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1216,7 +1216,7 @@ void lavaman_fire10 ()
 	QCPP_ENTERF(7502, 2);
 	// void() lavaman_fire10 =[ $attack10, lavaman_fire11 ] {lavaman_charge();};
 	QCPP_STATE(66.0f, G->lavaman_fire11);
-	QCPP_CALL(383273, 0, qct::lavaman_charge);
+	QCPP_CALL(383282, 0, qct::lavaman_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1226,7 +1226,7 @@ void lavaman_fire11 ()
 	QCPP_ENTERF(7503, 2);
 	// void() lavaman_fire11 =[ $attack11, lavaman_fire12 ] {ai_face();};
 	QCPP_STATE(67.0f, G->lavaman_fire12);
-	QCPP_CALL(383276, 0, qct::ai_face);
+	QCPP_CALL(383285, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1236,7 +1236,7 @@ void lavaman_fire12 ()
 	QCPP_ENTERF(7504, 2);
 	// void() lavaman_fire12 =[ $attack12, lavaman_fire13 ] {lavaman_charge();};
 	QCPP_STATE(68.0f, G->lavaman_fire13);
-	QCPP_CALL(383279, 0, qct::lavaman_charge);
+	QCPP_CALL(383288, 0, qct::lavaman_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1246,7 +1246,7 @@ void lavaman_fire13 ()
 	QCPP_ENTERF(7505, 2);
 	// void() lavaman_fire13 =[ $attack13, lavaman_fire14 ] {ai_face();};
 	QCPP_STATE(69.0f, G->lavaman_fire14);
-	QCPP_CALL(383282, 0, qct::ai_face);
+	QCPP_CALL(383291, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1256,7 +1256,7 @@ void lavaman_fire14 ()
 	QCPP_ENTERF(7506, 2);
 	// void() lavaman_fire14 =[ $attack14, lavaman_fire15 ] {ai_face();};
 	QCPP_STATE(70.0f, G->lavaman_fire15);
-	QCPP_CALL(383285, 0, qct::ai_face);
+	QCPP_CALL(383294, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1266,7 +1266,7 @@ void lavaman_fire15 ()
 	QCPP_ENTERF(7507, 2);
 	// void() lavaman_fire15 =[ $attack15, lavaman_fire16 ] {lavaman_charge();};
 	QCPP_STATE(71.0f, G->lavaman_fire16);
-	QCPP_CALL(383288, 0, qct::lavaman_charge);
+	QCPP_CALL(383297, 0, qct::lavaman_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1276,7 +1276,7 @@ void lavaman_fire16 ()
 	QCPP_ENTERF(7508, 2);
 	// void() lavaman_fire16 =[ $attack16, lavaman_fire17 ] {lavaman_charge();};
 	QCPP_STATE(72.0f, G->lavaman_fire17);
-	QCPP_CALL(383291, 0, qct::lavaman_charge);
+	QCPP_CALL(383300, 0, qct::lavaman_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1286,7 +1286,7 @@ void lavaman_fire17 ()
 	QCPP_ENTERF(7509, 2);
 	// void() lavaman_fire17 =[ $attack17, lavaman_fire18 ] {ai_face();};
 	QCPP_STATE(73.0f, G->lavaman_fire18);
-	QCPP_CALL(383294, 0, qct::ai_face);
+	QCPP_CALL(383303, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1297,7 +1297,7 @@ void lavaman_fire18 ()
 	// void() lavaman_fire18 =[ $attack18, lavaman_fire19 ] {lavaman_missile(2);};
 	QCPP_STATE(74.0f, G->lavaman_fire19);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(383298, 1, qct::lavaman_missile);
+	QCPP_CALL(383307, 1, qct::lavaman_missile);
 	QCPP_LEAVE(); return;
 }
 
@@ -1307,7 +1307,7 @@ void lavaman_fire19 ()
 	QCPP_ENTERF(7511, 2);
 	// void() lavaman_fire19 =[ $attack19, lavaman_fire20 ] {ai_face();};
 	QCPP_STATE(75.0f, G->lavaman_fire20);
-	QCPP_CALL(383301, 0, qct::ai_face);
+	QCPP_CALL(383310, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1317,7 +1317,7 @@ void lavaman_fire20 ()
 	QCPP_ENTERF(7512, 2);
 	// void() lavaman_fire20 =[ $attack20, lavaman_fire21 ] {ai_face();};
 	QCPP_STATE(76.0f, G->lavaman_fire21);
-	QCPP_CALL(383304, 0, qct::ai_face);
+	QCPP_CALL(383313, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1327,7 +1327,7 @@ void lavaman_fire21 ()
 	QCPP_ENTERF(7513, 2);
 	// void() lavaman_fire21 =[ $attack21, lavaman_fire22 ] {ai_face();};
 	QCPP_STATE(77.0f, G->lavaman_fire22);
-	QCPP_CALL(383307, 0, qct::ai_face);
+	QCPP_CALL(383316, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1337,7 +1337,7 @@ void lavaman_fire22 ()
 	QCPP_ENTERF(7514, 2);
 	// void() lavaman_fire22 =[ $attack22, lavaman_fire23 ] {lavaman_charge();};
 	QCPP_STATE(78.0f, G->lavaman_fire23);
-	QCPP_CALL(383310, 0, qct::lavaman_charge);
+	QCPP_CALL(383319, 0, qct::lavaman_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1358,7 +1358,7 @@ void lavaman_shocka1 ()
 	QCPP_STATE(80.0f, G->lavaman_shocka2);
 	if (E(G->self)->mg3_lavaman != 0.0f)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61934, "boss1/pain.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61941, "boss1/pain.wav"), 1.0f, G->TRUE_);
 	}
 	QCPP_LEAVE(); return;
 }
@@ -1459,9 +1459,9 @@ void lavaman_pain (int, float)
 	if (t0 && t1)
 	{
 		// self.count = self.count + 1;
-		QSETF(G->self, fld::count, 383352, E(G->self)->count + 1.0f);
+		QSETF(G->self, fld::count, 383361, E(G->self)->count + 1.0f);
 		// self.pain_finished = time + 2;
-		QSETF(G->self, fld::pain_finished, 383355, G->time + 2.0f);
+		QSETF(G->self, fld::pain_finished, 383364, G->time + 2.0f);
 		// lavaman_shocka1();
 		qc::lavaman_shocka1();
 		// return;
@@ -1478,7 +1478,7 @@ void lavaman_pain (int, float)
 	if (QI(t0))
 	{
 		// self.pain_finished = time + 2;
-		QSETF(G->self, fld::pain_finished, 383367, G->time + 2.0f);
+		QSETF(G->self, fld::pain_finished, 383376, G->time + 2.0f);
 		// lavaman_shocka1();
 		qc::lavaman_shocka1();
 	}
@@ -1495,10 +1495,10 @@ void lavaman_death1 ()
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(61923, "boss1/death.wav");
+	I(OFS_PARM2) = QSTR(61930, "boss1/death.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(383377, 5, qct::sound);
+	QCPP_CALL(383386, 5, qct::sound);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1574,7 +1574,7 @@ void lavaman_death9 ()
 	// void() lavaman_death9 = [$death9, lavaman_death10]
 	QCPP_STATE(56.0f, G->lavaman_death10);
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(61915, "boss1/out1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
@@ -1640,7 +1640,7 @@ void lavaman_touch ()
 	if (E(G->other)->health != 0.0f)
 	{
 		// if(other.classname == "monster_shambler")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53623, "monster_shambler")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(53630, "monster_shambler")))
 		{
 			// damg = damg * 0.5;    // mostly immune
 			damg = damg * 0.5f;
@@ -1655,7 +1655,7 @@ void lavaman_touch ()
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
-	QSETV3(G->self, fld::origin, 383464, v0 - v1);
+	QSETV3(G->self, fld::origin, 383473, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -1708,7 +1708,7 @@ void lavaman_missile (float AttackNumber)
 	{
 		if (!(AttackNumber == 2.0f))
 		{
-			QBUILTIN(qb::bprint, QSTR(62389, "Assertion failure!\n'lavaman_missile' at 378\nExpression is fa..."));
+			QBUILTIN(qb::bprint, QSTR(62396, "Assertion failure!\n'lavaman_missile' at 378\nExpression is fa..."));
 		}
 		// org = self.origin + v_forward*40 - v_right*75 + v_up*125;
 		v0 = E(G->self)->origin + (G->v_forward * 40.0f);
@@ -1744,39 +1744,39 @@ void lavaman_missile (float AttackNumber)
 	// fireball = spawn();
 	fireball = QBUILTINI(qb::spawn);
 	// fireball.owner = self;
-	QSETI(fireball, fld::owner, 383540, G->self);
+	QSETI(fireball, fld::owner, 383549, G->self);
 	// VR_AI_Tag(fireball);
 	qc::VR_AI_Tag(fireball);
 	// fireball.movetype = MOVETYPE_BOUNCE;
-	QSETF(fireball, fld::movetype, 383544, G->MOVETYPE_BOUNCE_);
+	QSETF(fireball, fld::movetype, 383553, G->MOVETYPE_BOUNCE_);
 	// fireball.solid = SOLID_BBOX;
-	QSETF(fireball, fld::solid, 383546, G->VR_ATT_DAGGER_);
+	QSETF(fireball, fld::solid, 383555, G->VR_ATT_DAGGER_);
 	// fireball.angles = vectoangles(vec);
 	QBUILTIN(qb::vectoangles, vec);
-	QSETV3(fireball, fld::angles, 383550, QV(OFS_RETURN));
+	QSETV3(fireball, fld::angles, 383559, QV(OFS_RETURN));
 	// fireball.touch = lavaman_touch;
-	QSETI(fireball, fld::touch, 383552, G->lavaman_touch);
+	QSETI(fireball, fld::touch, 383561, G->lavaman_touch);
 	// fireball.classname = "lavaman_ball";
-	QSETI(fireball, fld::classname, 383554, QSTR(62391, "lavaman_ball"));
+	QSETI(fireball, fld::classname, 383563, QSTR(62398, "lavaman_ball"));
 	// setmodel(fireball, "progs/lavaball.mdl");
-	QBUILTIN(qb::setmodel, fireball, QSTR(56714, "progs/lavaball.mdl"));
+	QBUILTIN(qb::setmodel, fireball, QSTR(56721, "progs/lavaball.mdl"));
 	// setsize(fireball, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, fireball, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(fireball, org);
 	QBUILTIN(qb::setorigin, fireball, org);
 	// fireball.velocity = vec * 600 * t;
-	QSETV3(fireball, fld::velocity, 383568, (vec * 600.0f) * t);
+	QSETV3(fireball, fld::velocity, 383577, (vec * 600.0f) * t);
 	// fireball.velocity_z = fireball.velocity_z + (200 * t);
 	t0 = E(fireball)->velocity.z + (200.0f * t);
-	QSETF(fireball, fld::velocity_z, 383573, t0);
+	QSETF(fireball, fld::velocity_z, 383582, t0);
 	// fireball.avelocity = '200 100 300';
-	QSETV3(fireball, fld::avelocity, 383575, glm::vec3(200.0f, 100.0f, 300.0f));
+	QSETV3(fireball, fld::avelocity, 383584, glm::vec3(200.0f, 100.0f, 300.0f));
 	// fireball.think = SUB_Remove;
-	QSETI(fireball, fld::think, 383577, G->SUB_Remove);
+	QSETI(fireball, fld::think, 383586, G->SUB_Remove);
 	// fireball.nextthink = time + 6;
-	QSETF(fireball, fld::nextthink, 383580, G->time + 6.0f);
+	QSETF(fireball, fld::nextthink, 383589, G->time + 6.0f);
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(61927, "boss1/throw.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(61934, "boss1/throw.wav"), 1.0f, G->TRUE_);
 	// if(self.enemy.health <= 0)
 	if (E(E(G->self)->enemy)->health <= 0.0f)
 	{
@@ -1792,10 +1792,10 @@ void lavaman_awake ()
 {
 	QCPP_ENTERF(7539, 5);
 	float ternary;
-	int ternary_77483, t0;
-	glm::vec3 ternary_77484;
+	int ternary_77500, t0;
+	glm::vec3 ternary_77501;
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 383594, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 383603, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = self.mg3_lavaman ? MOVETYPE_FLY : MOVETYPE_STEP; // (MG3's stays at the lava's surface)
 	if (E(G->self)->mg3_lavaman != 0.0f)
 	{
@@ -1805,55 +1805,55 @@ void lavaman_awake ()
 	{
 		ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
-	QSETF(G->self, fld::movetype, 383602, ternary);
+	QSETF(G->self, fld::movetype, 383611, ternary);
 	// self.takedamage = DAMAGE_AIM;
-	QSETF(G->self, fld::takedamage, 383604, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::takedamage, 383613, G->VR_ATT_DAGGER_);
 	// self.flags = self.flags | FL_MONSTER;
-	QSETF(G->self, fld::flags, 383608, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
+	QSETF(G->self, fld::flags, 383617, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
 	// self.ideal_yaw = self.angles * '0 1 0';
-	QSETF(G->self, fld::ideal_yaw, 383612, qdot(E(G->self)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
+	QSETF(G->self, fld::ideal_yaw, 383621, qdot(E(G->self)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
 	// if(!self.yaw_speed)
 	if (!QI(E(G->self)->yaw_speed))
 	{
 		// self.yaw_speed = 20;
-		QSETF(G->self, fld::yaw_speed, 383616, 20.0f);
+		QSETF(G->self, fld::yaw_speed, 383625, 20.0f);
 	}
 	// setmodel(self, self.mg3_lavaman ? "owned/mg3/progs/lavaman.mdl" : "progs/lavaman.mdl");
 	if (E(G->self)->mg3_lavaman != 0.0f)
 	{
-		ternary_77483 = QSTR(56456, "owned/mg3/progs/lavaman.mdl");
+		ternary_77500 = QSTR(56463, "owned/mg3/progs/lavaman.mdl");
 	}
 	else
 	{
-		ternary_77483 = QSTR(62392, "progs/lavaman.mdl");
+		ternary_77500 = QSTR(62399, "progs/lavaman.mdl");
 	}
-	QBUILTIN(qb::setmodel, G->self, ternary_77483);
+	QBUILTIN(qb::setmodel, G->self, ternary_77500);
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self.view_ofs = '0 0 48';
-	QSETV3(G->self, fld::view_ofs, 383631, glm::vec3(0.0f, 0.0f, 48.0f));
+	QSETV3(G->self, fld::view_ofs, 383640, glm::vec3(0.0f, 0.0f, 48.0f));
 	// self.health = 1250 + (250 * cvar_hget(cvarh_skill));
 	t0 = QI(250.0f * qbi::cvar_hget(G->cvarh_skill));
-	QSETF(G->self, fld::health, 383637, 1250.0f + QF(t0));
+	QSETF(G->self, fld::health, 383646, 1250.0f + QF(t0));
 	// self.th_stand = lavaman_idle1;
-	QSETI(G->self, fld::th_stand, 383639, G->lavaman_idle1);
+	QSETI(G->self, fld::th_stand, 383648, G->lavaman_idle1);
 	// self.th_walk = lavaman_walk1;
-	QSETI(G->self, fld::th_walk, 383641, G->lavaman_walk1);
+	QSETI(G->self, fld::th_walk, 383650, G->lavaman_walk1);
 	// self.th_run = lavaman_walk1;
-	QSETI(G->self, fld::th_run, 383643, G->lavaman_walk1);
+	QSETI(G->self, fld::th_run, 383652, G->lavaman_walk1);
 	// self.th_missile = lavaman_fire1;
-	QSETI(G->self, fld::th_missile, 383645, G->lavaman_fire1);
+	QSETI(G->self, fld::th_missile, 383654, G->lavaman_fire1);
 	// self.th_pain = lavaman_pain;
-	QSETI(G->self, fld::th_pain, 383647, G->lavaman_pain);
+	QSETI(G->self, fld::th_pain, 383656, G->lavaman_pain);
 	// self.th_die = lavaman_death1;
-	QSETI(G->self, fld::th_die, 383649, G->lavaman_death1);
+	QSETI(G->self, fld::th_die, 383658, G->lavaman_death1);
 	// self.th_melee = lavaman_fire1;
-	QSETI(G->self, fld::th_melee, 383651, G->lavaman_fire1);
+	QSETI(G->self, fld::th_melee, 383660, G->lavaman_fire1);
 	// if(self.mg3_lavaman)
 	if (E(G->self)->mg3_lavaman != 0.0f)
 	{
 		// self.use = lavaman_force_death; // (MG3's: used again, it dies, counted, its targets fired)
-		QSETI(G->self, fld::use, 383656, G->lavaman_force_death);
+		QSETI(G->self, fld::use, 383665, G->lavaman_force_death);
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -1862,13 +1862,13 @@ void lavaman_awake ()
 	// WriteVec3(MSG_BROADCAST, self.mg3_lavaman ? self.origin - '0 0 50' : self.origin);
 	if (E(G->self)->mg3_lavaman != 0.0f)
 	{
-		ternary_77484 = E(G->self)->origin - glm::vec3(0.0f, 0.0f, 50.0f);
+		ternary_77501 = E(G->self)->origin - glm::vec3(0.0f, 0.0f, 50.0f);
 	}
 	else
 	{
-		ternary_77484 = E(G->self)->origin;
+		ternary_77501 = E(G->self)->origin;
 	}
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, ternary_77484);
+	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, ternary_77501);
 	// if(!VR_ItemUtil_EntHasItem(activator, IID_INVISIBILITY))
 	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator, G->AID_PLASMA_));
 	if (!t0)
@@ -1877,10 +1877,10 @@ void lavaman_awake ()
 		if (!QI((float)((int)E(G->activator)->flags & (int)G->VR_HANDGUARD_MAIN_)))
 		{
 			// if(activator.classname == "player")
-			if (QCPP_SEQ(E(G->activator)->classname, QSTR(53476, "player")))
+			if (QCPP_SEQ(E(G->activator)->classname, QSTR(53483, "player")))
 			{
 				// self.enemy = activator;
-				QSETI(G->self, fld::enemy, 383685, G->activator);
+				QSETI(G->self, fld::enemy, 383694, G->activator);
 			}
 			// if(!self.mg3_lavaman)
 		}
@@ -1908,7 +1908,7 @@ void monster_lava_man ()
 	if (QI(t0))
 	{
 		// self.mg3_lavaman = TRUE; // (Dawn of the Machine's maps' lava men are MG3's: vr_mg3_lavaman.qc)
-		QSETF(G->self, fld::mg3_lavaman, 383695, G->TRUE_);
+		QSETF(G->self, fld::mg3_lavaman, 383704, G->TRUE_);
 	}
 	// if(self.mg3_lavaman)
 	if (E(G->self)->mg3_lavaman != 0.0f)
@@ -1919,17 +1919,17 @@ void monster_lava_man ()
 		QCPP_LEAVE(); return;
 	}
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lavaball.mdl", "progs/lavaman.mdl", "sound/boss1/death.wav", "sound/boss1/out1.wav") && VR_Has4("sound/boss1/pain.wav", 
-	t0 = qc::VR_Has4(QSTR(56714, "progs/lavaball.mdl"), QSTR(62392, "progs/lavaman.mdl"), QSTR(62394, "sound/boss1/death.wav"), QSTR(62395, "sound/boss1/out1.wav"));
+	t0 = qc::VR_Has4(QSTR(56721, "progs/lavaball.mdl"), QSTR(62399, "progs/lavaman.mdl"), QSTR(62401, "sound/boss1/death.wav"), QSTR(62402, "sound/boss1/out1.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62396, "sound/boss1/pain.wav"), QSTR(62397, "sound/boss1/sight1.wav"), QSTR(62398, "sound/boss1/throw.wav"), QSTR(62399, "sound/misc/power.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(62403, "sound/boss1/pain.wav"), QSTR(62404, "sound/boss1/sight1.wav"), QSTR(62405, "sound/boss1/throw.wav"), QSTR(62406, "sound/misc/power.wav"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62235, "sound/weapons/rocket1i.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, ""));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(62242, "sound/weapons/rocket1i.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -1943,30 +1943,30 @@ void monster_lava_man ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/lavaman.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62392, "progs/lavaman.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62399, "progs/lavaman.mdl"));
 	// precache_model("progs/lavaball.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56714, "progs/lavaball.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(56721, "progs/lavaball.mdl"));
 	// precache_sound("weapons/rocket1i.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56734, "weapons/rocket1i.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56741, "weapons/rocket1i.wav"));
 	// precache_sound("boss1/out1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61915, "boss1/out1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(61922, "boss1/out1.wav"));
 	// precache_sound("boss1/sight1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61916, "boss1/sight1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(61923, "boss1/sight1.wav"));
 	// precache_sound("misc/power.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55492, "misc/power.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
 	// precache_sound("boss1/throw.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61927, "boss1/throw.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(61934, "boss1/throw.wav"));
 	// precache_sound("boss1/pain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61934, "boss1/pain.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(61941, "boss1/pain.wav"));
 	// precache_sound("boss1/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61923, "boss1/death.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(61930, "boss1/death.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// if(self.spawnflags & 2)
 	if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// self.use = lavaman_awake;
-		QSETI(G->self, fld::use, 383756, G->lavaman_awake);
+		QSETI(G->self, fld::use, 383765, G->lavaman_awake);
 		// return;
 		QCPP_LEAVE(); return;
 	}

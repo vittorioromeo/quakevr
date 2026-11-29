@@ -50,7 +50,7 @@ void cu_SUB_Remove ()
 	QCPP_ENTERF(21829, 2);
 	// void() cu_SUB_Remove = { remove(self); }
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(783683, 1, 14); // remove
+	QCPP_BUILTIN(783697, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -59,17 +59,17 @@ void cu_SUB_RemoveSoon ()
 {
 	QCPP_ENTERF(21830, 13);
 	// self.model = cu_string_null;
-	QSETI(G->self, fld::model, 783685, G->cu_string_null);
+	QSETI(G->self, fld::model, 783699, G->cu_string_null);
 	// self.solid = cu_SOLID_NOT;
-	QSETF(G->self, fld::solid, 783687, 0.0f);
+	QSETF(G->self, fld::solid, 783701, 0.0f);
 	// self.touch = cu_SUB_Null;
-	QSETI(G->self, fld::touch, 783689, G->cu_SUB_Null);
+	QSETI(G->self, fld::touch, 783703, G->cu_SUB_Null);
 	// self.use = cu_SUB_Null;
-	QSETI(G->self, fld::use, 783691, G->cu_SUB_Null);
+	QSETI(G->self, fld::use, 783705, G->cu_SUB_Null);
 	// self.think = cu_SUB_Remove;
-	QSETI(G->self, fld::think, 783693, G->cu_SUB_Remove);
+	QSETI(G->self, fld::think, 783707, G->cu_SUB_Remove);
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 783695, G->time);
+	QSETF(G->self, fld::nextthink, 783709, G->time);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -108,7 +108,7 @@ void cu_RemoveTarget (int cu_victim)
 		QBUILTIN(qb::remove, QF(E(cu_victim)->cu_trigger_field));
 	}
 	// sound(cu_victim, cu_CHAN_VOICE, "misc/null.wav", 1, 1);
-	qc::sound(cu_victim, G->VR_ATT_DAGGER_, QSTR(54319, "misc/null.wav"), 1.0f, 1.0f);
+	qc::sound(cu_victim, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, 1.0f);
 	// remove (cu_victim);
 	QBUILTIN(qb::remove, cu_victim);
 	// }
@@ -189,7 +189,7 @@ float cu_SUB_ShouldSpawn ()
 	if (t0 && t1)
 	{
 		// dprint("\bwarning:\b cooponly and notincoop flags both set on the same entity");
-		QBUILTIN(qb::dprint, QSTR(75650, "........ cooponly and notincoop flags both set on the same e..."));
+		QBUILTIN(qb::dprint, QSTR(75657, "........ cooponly and notincoop flags both set on the same e..."));
 	}
 	// if ( ((self.spawnflags & cu_SPAWN_NOTCOOP) && coop) || ((self.spawnflags & cu_SPAWN_COOPONLY) && !(coop)) )
 	t0 = (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
@@ -216,19 +216,19 @@ float cu_SUB_ShouldSpawn ()
 			// entity cu_t = spawn();
 			cu_t = QBUILTINI(qb::spawn);
 			// cu_t.owner = self;
-			QSETI(cu_t, fld::owner, 783804, G->self);
+			QSETI(cu_t, fld::owner, 783818, G->self);
 			// cu_t.impulse = self.impulse;
-			QSETF(cu_t, fld::impulse, 783807, E(G->self)->impulse);
+			QSETF(cu_t, fld::impulse, 783821, E(G->self)->impulse);
 			// cu_t.classname = "tg_imp";
-			QSETI(cu_t, fld::classname, 783809, QSTR(75651, "tg_imp"));
+			QSETI(cu_t, fld::classname, 783823, QSTR(75658, "tg_imp"));
 			// self.impulse = 0;
-			QSETF(G->self, fld::impulse, 783811, 0.0f);
+			QSETF(G->self, fld::impulse, 783825, 0.0f);
 			// return cu_TRUE;
 			return QRET(G->TRUE_);
 		}
 		// else cu_dprint5("\bwarning:\b ", self.classname," with impulse ", ftos(self.impulse), "not in the triggerable range (20-39)\n");
 		QBUILTIN(qb::ftos, E(G->self)->impulse);
-		qc::cu_dprint5(QSTR(75652, "........ "), QI(QF(E(G->self)->classname)), QSTR(75653, " with impulse "), QI(F(OFS_RETURN)), QSTR(75654, "not in the triggerable range (20-39)\n"));
+		qc::cu_dprint5(QSTR(75659, "........ "), QI(QF(E(G->self)->classname)), QSTR(75660, " with impulse "), QI(F(OFS_RETURN)), QSTR(75661, "not in the triggerable range (20-39)\n"));
 	}
 	// return cu_TRUE;
 	return QRET(G->TRUE_);

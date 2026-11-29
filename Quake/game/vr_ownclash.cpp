@@ -98,25 +98,25 @@ int VR_Clash_MatName (float xMat)
 	// if(xMat == VR_CLASH_BLADE) { return "blade"; }
 	if (xMat == G->TRUE_)
 	{
-		return QRET(QSTR(71888, "blade"));
+		return QRET(QSTR(71895, "blade"));
 	}
 	// if(xMat == VR_CLASH_STEEL) { return "crowbar"; }
 	if (xMat == G->VR_ATT_DAGGER_)
 	{
-		return QRET(QSTR(57732, "crowbar"));
+		return QRET(QSTR(57739, "crowbar"));
 	}
 	// if(xMat == VR_CLASH_GUN) { return "gun"; }
 	if (xMat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(54501, "gun"));
+		return QRET(QSTR(54508, "gun"));
 	}
 	// if(xMat == VR_CLASH_WOOD) { return "wood"; }
 	if (xMat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(54296, "wood"));
+		return QRET(QSTR(54303, "wood"));
 	}
 	// return "hand";
-	return QRET(QSTR(57361, "hand"));
+	return QRET(QSTR(57368, "hand"));
 }
 
 // vr_ownclash.qc:105
@@ -270,7 +270,7 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	// float vol = min(1, xVol * vr_clash_rvol);
 	vol = qbi::min_(1.0f, xVol * G->vr_clash_rvol);
 	// if(vr_clash_snd != "" && vol > 0)
-	if (QCPP_SNE(G->vr_clash_snd, QSTR(53418, "")) && (vol > 0.0f))
+	if (QCPP_SNE(G->vr_clash_snd, QSTR(53425, "")) && (vol > 0.0f))
 	{
 		// sound(xSrc, CHAN_AUTO, vr_clash_snd, vol, ATTN_NORM);
 		qc::sound(xSrc, G->cVR_OffHand, G->vr_clash_snd, vol, G->TRUE_);
@@ -280,7 +280,7 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	{
 		// sound(xSrc, CHAN_AUTO, "weapons/tink1.wav", min(1, vol * 0.7), ATTN_NORM);
 		F(OFS_RETURN) = qbi::min_(1.0f, vol * 0.699999988f);
-		qc::sound(xSrc, G->cVR_OffHand, QSTR(54596, "weapons/tink1.wav"), F(OFS_RETURN), G->TRUE_);
+		qc::sound(xSrc, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), F(OFS_RETURN), G->TRUE_);
 	}
 	// return sent;
 	return QRET(sent);
@@ -328,8 +328,8 @@ float VR_Clash_Radius (float xMat)
 void VR_Clash_Lines ()
 {
 	QCPP_ENTERF(20266, 6);
-	float xDtA, xDtB, xMa, xMb, r, way, steps, i, t, gap, s, u, speed, need, k, vol, amount, sent, hk, amp, freq, ternary_77575, t0, t1;
-	int ternary_77576, ternary_77577;
+	float xDtA, xDtB, xMa, xMb, r, way, steps, i, t, gap, s, u, speed, need, k, vol, amount, sent, hk, amp, freq, ternary_77592, t0, t1;
+	int ternary_77593, ternary_77594;
 	glm::vec3 a0 = QV(OFS_PARM0);
 	glm::vec3 a1 = QV(OFS_PARM1);
 	glm::vec3 c0 = QV(OFS_PARM2);
@@ -338,12 +338,12 @@ void VR_Clash_Lines ()
 	glm::vec3 b1 = QV(OFS_PARM5);
 	glm::vec3 d0 = QV(OFS_PARM6);
 	glm::vec3 d1 = QV(OFS_PARM7);
-	glm::vec3 pa, pb, e0, e1, f0, f1, qa, qb, n, ternary, va, ternary_77551, vb, ternary_77557, x, dir, v0;
+	glm::vec3 pa, pb, e0, e1, f0, f1, qa, qb, n, ternary, va, ternary_77568, vb, ternary_77574, x, dir, v0;
 	// float xMa, float xMb) VR_Clash_Lines =
-	xDtA = F(54552);
-	xDtB = F(54555);
-	xMa = F(54598);
-	xMb = F(54601);
+	xDtA = F(54559);
+	xDtB = F(54562);
+	xMa = F(54605);
+	xMb = F(54608);
 	// float r = VR_Clash_Radius(xMa) + VR_Clash_Radius(xMb);
 	F(OFS_RETURN) = qc::VR_Clash_Radius(xMa);
 	t0 = F(OFS_RETURN);
@@ -422,23 +422,23 @@ void VR_Clash_Lines ()
 			// vector va = xDtA > 0 ? ((c0 + (c1 - c0) * s) - (a0 + (a1 - a0) * s)) * (1 / xDtA) : '0 0 0';
 			if (xDtA > 0.0f)
 			{
-				ternary_77551 = ((c0 + ((c1 - c0) * s)) - (a0 + ((a1 - a0) * s))) * (1.0f / xDtA);
+				ternary_77568 = ((c0 + ((c1 - c0) * s)) - (a0 + ((a1 - a0) * s))) * (1.0f / xDtA);
 			}
 			else
 			{
-				ternary_77551 = glm::vec3(0.0f, 0.0f, 0.0f);
+				ternary_77568 = glm::vec3(0.0f, 0.0f, 0.0f);
 			}
-			va = ternary_77551;
+			va = ternary_77568;
 			// vector vb = xDtB > 0 ? ((d0 + (d1 - d0) * u) - (b0 + (b1 - b0) * u)) * (1 / xDtB) : '0 0 0';
 			if (xDtB > 0.0f)
 			{
-				ternary_77557 = ((d0 + ((d1 - d0) * u)) - (b0 + ((b1 - b0) * u))) * (1.0f / xDtB);
+				ternary_77574 = ((d0 + ((d1 - d0) * u)) - (b0 + ((b1 - b0) * u))) * (1.0f / xDtB);
 			}
 			else
 			{
-				ternary_77557 = glm::vec3(0.0f, 0.0f, 0.0f);
+				ternary_77574 = glm::vec3(0.0f, 0.0f, 0.0f);
 			}
-			vb = ternary_77557;
+			vb = ternary_77574;
 			// float speed = max(0, (va - vb) * n) / VRMetersToUnits(); // (closing: moving apart is none)
 			t0 = qbi::max_(0.0f, qdot(va - vb, n));
 			speed = t0 / qc::VRMetersToUnits();
@@ -460,7 +460,7 @@ void VR_Clash_Lines ()
 					// VR_Clash_MatName(xMb), x, speed, need));
 					t0 = F(OFS_RETURN);
 					I(OFS_RETURN) = qc::VR_Clash_MatName(xMb);
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71889, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, F(OFS_RETURN), x, speed, need));
+					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71896, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, F(OFS_RETURN), x, speed, need));
 				}
 				// return FALSE;
 				F(OFS_RETURN) = 0.0f; QCPP_LEAVE(); return;
@@ -509,13 +509,13 @@ void VR_Clash_Lines ()
 				// float freq = sent > 0 ? 160 : 80;
 				if (sent > 0.0f)
 				{
-					ternary_77575 = 160.0f;
+					ternary_77592 = 160.0f;
 				}
 				else
 				{
-					ternary_77575 = 80.0f;
+					ternary_77592 = 80.0f;
 				}
-				freq = ternary_77575;
+				freq = ternary_77592;
 				// haptic(cVR_MainHand, 0, 0.08, freq, amp);
 				QBUILTIN(qb::haptic, G->TRUE_, 0.0f, 0.0799999982f, freq, amp);
 				// haptic(cVR_OffHand, 0, 0.08, freq, amp);
@@ -530,26 +530,26 @@ void VR_Clash_Lines ()
 				// VR_Clash_MatName(xMb), x, speed, sent));
 				t0 = F(OFS_RETURN);
 				I(OFS_RETURN) = qc::VR_Clash_MatName(xMb);
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71890, "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "), t0, F(OFS_RETURN), x, speed, sent));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71897, "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "), t0, F(OFS_RETURN), x, speed, sent));
 				// dprint(sprintf("sound %s (%.2f)%s\n", vr_clash_snd == "" ? "none" : vr_clash_snd, vr_clash_vol,
-				if (QCPP_SEQ(G->vr_clash_snd, QSTR(53418, "")))
+				if (QCPP_SEQ(G->vr_clash_snd, QSTR(53425, "")))
 				{
-					ternary_77576 = QSTR(53491, "none");
+					ternary_77593 = QSTR(53498, "none");
 				}
 				else
 				{
-					ternary_77576 = G->vr_clash_snd;
+					ternary_77593 = G->vr_clash_snd;
 					// vr_clash_rtink ? " and a tink" : ""));
 				}
 				if (G->vr_clash_rtink != 0.0f)
 				{
-					ternary_77577 = QSTR(71892, " and a tink");
+					ternary_77594 = QSTR(71899, " and a tink");
 				}
 				else
 				{
-					ternary_77577 = QSTR(53418, "");
+					ternary_77594 = QSTR(53425, "");
 				}
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71891, "sound %s (%.2f)%s\n"), ternary_77576, G->vr_clash_vol, ternary_77577));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71898, "sound %s (%.2f)%s\n"), ternary_77593, G->vr_clash_vol, ternary_77594));
 			}
 			// return TRUE;
 			F(OFS_RETURN) = G->TRUE_; QCPP_LEAVE(); return;
@@ -571,10 +571,10 @@ void VR_Clash_Frame ()
 	QCPP_ENTERF(20267, 2);
 	[[maybe_unused]] float t5;
 	[[maybe_unused]] float t6;
-	float t7 = F(87250); // (read before written on a path: the VM's slot)
-	float ma, mb, dt0, ternary, dt1, ternary_77489, n0, n1, t0, t4, t8;
+	float t7 = F(87267); // (read before written on a path: the VM's slot)
+	float ma, mb, dt0, ternary, dt1, ternary_77506, n0, n1, t0, t4, t8;
 	int b0, b1;
-	glm::vec3 c0, c1, d0, d1, a0, ternary_77507, a1, ternary_77513, e0, ternary_77519, e1, ternary_77525;
+	glm::vec3 c0, c1, d0, d1, a0, ternary_77524, a1, ternary_77530, e0, ternary_77536, e1, ternary_77542;
 	// if(!cvar_hget(cvarh_vr_clash_melee) && !cvar_hget(cvarh_vr_clash_ranged))
 	if (!qbi::cvar_hget(G->cvarh_vr_clash_melee) && !qbi::cvar_hget(G->cvarh_vr_clash_ranged))
 	{
@@ -643,13 +643,13 @@ void VR_Clash_Frame ()
 	// float dt1 = b1.mh_fresh ? b1.mh_dt : 0;
 	if (E(b1)->mh_fresh != 0.0f)
 	{
-		ternary_77489 = E(b1)->mh_dt;
+		ternary_77506 = E(b1)->mh_dt;
 	}
 	else
 	{
-		ternary_77489 = 0.0f;
+		ternary_77506 = 0.0f;
 	}
-	dt1 = ternary_77489;
+	dt1 = ternary_77506;
 	// if(dt0 <= 0 && dt1 <= 0)
 	if ((dt0 <= 0.0f) && (dt1 <= 0.0f))
 	{
@@ -679,13 +679,13 @@ void VR_Clash_Frame ()
 	// vector a0 = b0.mh_fresh ? b0.mh_pp[0] : c0;
 	if (E(b0)->mh_fresh != 0.0f)
 	{
-		ternary_77507 = E(b0)->mh_pp_0_;
+		ternary_77524 = E(b0)->mh_pp_0_;
 	}
 	else
 	{
-		ternary_77507 = c0;
+		ternary_77524 = c0;
 	}
-	a0 = ternary_77507;
+	a0 = ternary_77524;
 	// vector a1 = b0.mh_fresh ? b0.mh_pp[n0] : c1;
 	if (E(b0)->mh_fresh != 0.0f)
 	{
@@ -693,23 +693,23 @@ void VR_Clash_Frame ()
 		t4 = (qc::ArrayGet_mh_pp(t0), F(OFS_RETURN));
 		t5 = (qc::ArrayGet_mh_pp(t0 + 1.0f), F(OFS_RETURN));
 		t6 = (qc::ArrayGet_mh_pp(t0 + 2.0f), F(OFS_RETURN));
-		ternary_77513 = QCPP_LOADV3(b0, QI(t4));
+		ternary_77530 = QCPP_LOADV3(b0, QI(t4));
 	}
 	else
 	{
-		ternary_77513 = c1;
+		ternary_77530 = c1;
 	}
-	a1 = ternary_77513;
+	a1 = ternary_77530;
 	// vector e0 = b1.mh_fresh ? b1.mh_pp[0] : d0;
 	if (E(b1)->mh_fresh != 0.0f)
 	{
-		ternary_77519 = E(b1)->mh_pp_0_;
+		ternary_77536 = E(b1)->mh_pp_0_;
 	}
 	else
 	{
-		ternary_77519 = d0;
+		ternary_77536 = d0;
 	}
-	e0 = ternary_77519;
+	e0 = ternary_77536;
 	// vector e1 = b1.mh_fresh ? b1.mh_pp[n1] : d1;
 	if (E(b1)->mh_fresh != 0.0f)
 	{
@@ -717,25 +717,25 @@ void VR_Clash_Frame ()
 		t4 = (qc::ArrayGet_mh_pp(t0), F(OFS_RETURN));
 		t5 = (qc::ArrayGet_mh_pp(t0 + 1.0f), F(OFS_RETURN));
 		t6 = (qc::ArrayGet_mh_pp(t0 + 2.0f), F(OFS_RETURN));
-		ternary_77525 = QCPP_LOADV3(b1, QI(t4));
+		ternary_77542 = QCPP_LOADV3(b1, QI(t4));
 	}
 	else
 	{
-		ternary_77525 = d1;
+		ternary_77542 = d1;
 	}
-	e1 = ternary_77525;
+	e1 = ternary_77542;
 	// if(VR_Clash_Lines(a0, a1, c0, c1, e0, e1, d0, d1, dt0, dt1, ma, mb))
-	F(54552) = dt0;
-	F(54555) = dt1;
-	F(54598) = ma;
-	F(54601) = mb;
+	F(54559) = dt0;
+	F(54562) = dt1;
+	F(54605) = ma;
+	F(54608) = mb;
 	t0 = QCALLF(qc::VR_Clash_Lines, a0, a1, c0, c1, e0, e1, d0, d1) != 0.0f;
 	if (QI(t0))
 	{
 		// self.vr_clash_next = time + max(0, cvar_hget(cvarh_vr_clash_cooldown));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_clash_cooldown);
 		F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-		QSETF(G->self, fld::vr_clash_next, 671318, G->time + F(OFS_RETURN));
+		QSETF(G->self, fld::vr_clash_next, 671332, G->time + F(OFS_RETURN));
 	}
 	// };
 	QCPP_LEAVE(); return;

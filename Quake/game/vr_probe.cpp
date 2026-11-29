@@ -148,117 +148,117 @@ float VR_Probe_ClassKind (int c)
 {
 	QCPP_ENTERF(9659, 2);
 	// if(c == "monster_army") { return 0; }
-	if (QCPP_SEQ(c, QSTR(53644, "monster_army")))
+	if (QCPP_SEQ(c, QSTR(53651, "monster_army")))
 	{
 		return QRET(0.0f);
 	}
 	// if(c == "monster_enforcer") { return 1; }
-	if (QCPP_SEQ(c, QSTR(53639, "monster_enforcer")))
+	if (QCPP_SEQ(c, QSTR(53646, "monster_enforcer")))
 	{
 		return QRET(1.0f);
 	}
 	// if(c == "monster_knight") { return 2; }
-	if (QCPP_SEQ(c, QSTR(53517, "monster_knight")))
+	if (QCPP_SEQ(c, QSTR(53524, "monster_knight")))
 	{
 		return QRET(2.0f);
 	}
 	// if(c == "monster_hell_knight") { return 3; }
-	if (QCPP_SEQ(c, QSTR(53631, "monster_hell_knight")))
+	if (QCPP_SEQ(c, QSTR(53638, "monster_hell_knight")))
 	{
 		return QRET(3.0f);
 	}
 	// if(c == "monster_ogre") { return 4; }
-	if (QCPP_SEQ(c, QSTR(53617, "monster_ogre")))
+	if (QCPP_SEQ(c, QSTR(53624, "monster_ogre")))
 	{
 		return QRET(4.0f);
 	}
 	// if(c == "monster_demon1") { return 5; }
-	if (QCPP_SEQ(c, QSTR(53513, "monster_demon1")))
+	if (QCPP_SEQ(c, QSTR(53520, "monster_demon1")))
 	{
 		return QRET(5.0f);
 	}
 	// if(c == "monster_shambler") { return 6; }
-	if (QCPP_SEQ(c, QSTR(53623, "monster_shambler")))
+	if (QCPP_SEQ(c, QSTR(53630, "monster_shambler")))
 	{
 		return QRET(6.0f);
 	}
 	// if(c == "monster_zombie") { return 7; }
-	if (QCPP_SEQ(c, QSTR(53628, "monster_zombie")))
+	if (QCPP_SEQ(c, QSTR(53635, "monster_zombie")))
 	{
 		return QRET(7.0f);
 	}
 	// if(c == "monster_shalrath") { return 8; }
-	if (QCPP_SEQ(c, QSTR(53646, "monster_shalrath")))
+	if (QCPP_SEQ(c, QSTR(53653, "monster_shalrath")))
 	{
 		return QRET(8.0f);
 	}
 	// if(c == "monster_wizard") { return 9; }
-	if (QCPP_SEQ(c, QSTR(53626, "monster_wizard")))
+	if (QCPP_SEQ(c, QSTR(53633, "monster_wizard")))
 	{
 		return QRET(9.0f);
 	}
 	// if(c == "monster_dog") { return 10; }
-	if (QCPP_SEQ(c, QSTR(53512, "monster_dog")))
+	if (QCPP_SEQ(c, QSTR(53519, "monster_dog")))
 	{
 		return QRET(10.0f);
 	}
 	// if(c == "monster_tarbaby") { return 11; }
-	if (QCPP_SEQ(c, QSTR(53514, "monster_tarbaby")))
+	if (QCPP_SEQ(c, QSTR(53521, "monster_tarbaby")))
 	{
 		return QRET(11.0f);
 	}
 	// if(c == "monster_fish") { return 12; }
-	if (QCPP_SEQ(c, QSTR(53516, "monster_fish")))
+	if (QCPP_SEQ(c, QSTR(53523, "monster_fish")))
 	{
 		return QRET(12.0f);
 	}
 	// if(c == "monster_gremlin") { return 13; }
-	if (QCPP_SEQ(c, QSTR(53511, "monster_gremlin")))
+	if (QCPP_SEQ(c, QSTR(53518, "monster_gremlin")))
 	{
 		return QRET(13.0f);
 	}
 	// if(c == "monster_scourge") { return 14; }
-	if (QCPP_SEQ(c, QSTR(53649, "monster_scourge")))
+	if (QCPP_SEQ(c, QSTR(53656, "monster_scourge")))
 	{
 		return QRET(14.0f);
 	}
 	// if(c == "monster_mummy") { return 15; }
-	if (QCPP_SEQ(c, QSTR(53714, "monster_mummy")))
+	if (QCPP_SEQ(c, QSTR(53721, "monster_mummy")))
 	{
 		return QRET(15.0f);
 	}
 	// if(c == "monster_wrath") { return 16; }
-	if (QCPP_SEQ(c, QSTR(53637, "monster_wrath")))
+	if (QCPP_SEQ(c, QSTR(53644, "monster_wrath")))
 	{
 		return QRET(16.0f);
 	}
 	// if(c == "monster_super_wrath") { return 17; }
-	if (QCPP_SEQ(c, QSTR(53767, "monster_super_wrath")))
+	if (QCPP_SEQ(c, QSTR(53774, "monster_super_wrath")))
 	{
 		return QRET(17.0f);
 	}
 	// if(c == "monster_eel") { return 18; }
-	if (QCPP_SEQ(c, QSTR(53515, "monster_eel")))
+	if (QCPP_SEQ(c, QSTR(53522, "monster_eel")))
 	{
 		return QRET(18.0f);
 	}
 	// if(c == "monster_sword") { return 19; }
-	if (QCPP_SEQ(c, QSTR(53768, "monster_sword")))
+	if (QCPP_SEQ(c, QSTR(53775, "monster_sword")))
 	{
 		return QRET(19.0f);
 	}
 	// if(c == "monster_morph") { return 20; }
-	if (QCPP_SEQ(c, QSTR(53769, "monster_morph")))
+	if (QCPP_SEQ(c, QSTR(53776, "monster_morph")))
 	{
 		return QRET(20.0f);
 	}
 	// if(c == "monster_dragon") { return 21; }
-	if (QCPP_SEQ(c, QSTR(53653, "monster_dragon")))
+	if (QCPP_SEQ(c, QSTR(53660, "monster_dragon")))
 	{
 		return QRET(21.0f);
 	}
 	// if(c == "monster_ogre_marksman") { return 22; }
-	if (QCPP_SEQ(c, QSTR(53658, "monster_ogre_marksman")))
+	if (QCPP_SEQ(c, QSTR(53665, "monster_ogre_marksman")))
 	{
 		return QRET(22.0f);
 	}
@@ -374,8 +374,8 @@ void VR_Probe_Kinds (float pass)
 {
 	QCPP_ENTERF(9661, 2);
 	float kind, dummies, test, t0;
-	int t1 = I(86457); // (read before written on a path: the VM's slot)
-	int t2 = I(86459); // (read before written on a path: the VM's slot)
+	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t2 = I(86476); // (read before written on a path: the VM's slot)
 	int e, last;
 	// if(pass == 1)
 	if (pass == 1.0f)
@@ -442,10 +442,10 @@ void VR_Probe_Kinds (float pass)
 		t0 = pass == 2.0f;
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(66901, "func_enemy_dispenser")));
+			t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(66908, "func_enemy_dispenser")));
 			if (!t1)
 			{
-				t2 = QI(QCPP_SEQ(E(e)->classname, QSTR(66902, "func_vr_spawner")));
+				t2 = QI(QCPP_SEQ(E(e)->classname, QSTR(66909, "func_vr_spawner")));
 			}
 			t1 = QI(QF(t1) || QF(t2));
 		}
@@ -479,7 +479,7 @@ void VR_Probe_Kinds (float pass)
 				t0 = t0 && QF(t1);
 				if (QI(t0))
 				{
-					t1 = QI(QCPP_SEQ(QBUILTINI(qb::substring, QF(E(e)->classname), 0.0f, 8.0f), QSTR(57152, "monster_")));
+					t1 = QI(QCPP_SEQ(QBUILTINI(qb::substring, QF(E(e)->classname), 0.0f, 8.0f), QSTR(57159, "monster_")));
 				}
 				if (t0 && QF(t1))
 				{
@@ -529,7 +529,7 @@ void VR_Probe_Kinds (float pass)
 		for (;;)
 		{
 			QCPP_LOOP(2);
-			if (!(kind < G->SVC_TEMPENTITY_)) goto s443746;
+			if (!(kind < G->SVC_TEMPENTITY_)) goto s443755;
 			// VR_Probe_Make(kind, '0 0 0');
 			qc::VR_Probe_Make(kind, glm::vec3(0.0f, 0.0f, 0.0f));
 			// }
@@ -543,8 +543,8 @@ void VR_Probe_Kinds (float pass)
 		qc::VR_Probe_Make(qc::VR_Probe_DispenserKind(qbi::cvar_hget(G->cvarh_vr_test_spawn)), glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// vr_probe_counted, total_monsters));
-s443746:
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(66903, "probes: kinds ready %g (bits), monsters counted %g before, %..."), G->vr_probe_ready, G->vr_probe_counted, G->total_monsters));
+s443755:
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(66910, "probes: kinds ready %g (bits), monsters counted %g before, %..."), G->vr_probe_ready, G->vr_probe_counted, G->total_monsters));
 	// };
 	QCPP_LEAVE(); return;
 }

@@ -108,7 +108,7 @@ namespace qc
 // dwell/dw_test.qc:337
 void ArrayGet_dw_gt_g (float __indexg)
 {
-	QCPP_ENTERF(25207, 2);
+	QCPP_ENTERF(25212, 2);
 	// entity dw_gt_g[2], dw_gt_t[2];
 	if (!(__indexg < 0.0f))
 	{
@@ -121,14 +121,14 @@ void ArrayGet_dw_gt_g (float __indexg)
 			QCPP_RETURNG(g::dw_gt_g + 1); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 2.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 2.0f));
 	QCPP_RETURNG(g::dw_gt_g + 1); return;
 }
 
 // dwell/dw_test.qc:337
 void ArrayGet_dw_gt_t (float __indexg)
 {
-	QCPP_ENTERF(25208, 2);
+	QCPP_ENTERF(25213, 2);
 	// entity dw_gt_g[2], dw_gt_t[2];
 	if (!(__indexg < 0.0f))
 	{
@@ -141,14 +141,14 @@ void ArrayGet_dw_gt_t (float __indexg)
 			QCPP_RETURNG(g::dw_gt_t + 1); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 2.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 2.0f));
 	QCPP_RETURNG(g::dw_gt_t + 1); return;
 }
 
 // dwell/dw_test.qc:337
 void ArraySet_dw_gt_g (float indexs___, int value___)
 {
-	QCPP_ENTERF(25209, 2);
+	QCPP_ENTERF(25214, 2);
 	// entity dw_gt_g[2], dw_gt_t[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -166,14 +166,14 @@ void ArraySet_dw_gt_g (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // dwell/dw_test.qc:337
 void ArraySet_dw_gt_t (float indexs___, int value___)
 {
-	QCPP_ENTERF(25210, 2);
+	QCPP_ENTERF(25215, 2);
 	// entity dw_gt_g[2], dw_gt_t[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -191,14 +191,14 @@ void ArraySet_dw_gt_t (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // dwell/dw_test.qc:1039
 void ArraySet_dw_pt_moved (float indexs___, float value___)
 {
-	QCPP_ENTERF(25211, 2);
+	QCPP_ENTERF(25216, 2);
 	// float dw_pt_moved[5]; // each trial's distance: the Lance, shotgun, super shotgun, lightning gun (crates), the ragdoll
 	if (!(indexs___ < 0.0f))
 	{
@@ -234,7 +234,7 @@ void ArraySet_dw_pt_moved (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -300,7 +300,7 @@ void DW_HellSweep_Place (int em, int p)
 	QBUILTIN(qb::setorigin, em, at);
 	// bprint(sprintf("dwhelltest: emitter %g units from the player (at %v)\n", vlen(at - p.origin), p.origin));
 	F(OFS_RETURN) = qbi::vlen(at - E(p)->origin);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76271, "dwhelltest: emitter %g units from the player (at %v)\n"), F(OFS_RETURN), E(p)->origin));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76278, "dwhelltest: emitter %g units from the player (at %v)\n"), F(OFS_RETURN), E(p)->origin));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -309,7 +309,7 @@ void DW_HellSweep_Place (int em, int p)
 float DW_HellSweep_Think ()
 {
 	QCPP_ENTERF(24640, 4);
-	float t1 = F(87935); // (read before written on a path: the VM's slot)
+	float t1 = F(87952); // (read before written on a path: the VM's slot)
 	float n, left, peak, fine, tidy, t0;
 	int em, p, word, oself;
 	// entity em = self.dw_test_em;
@@ -329,17 +329,17 @@ float DW_HellSweep_Think ()
 	// self.dw_test_peak = max(self.dw_test_peak, DW_Test_Edicts());
 	F(OFS_RETURN) = qc::DW_Test_Edicts();
 	F(OFS_RETURN) = qbi::max_(E(G->self)->dw_test_peak, F(OFS_RETURN));
-	QSETF(G->self, fld::dw_test_peak, 833012, F(OFS_RETURN));
+	QSETF(G->self, fld::dw_test_peak, 833026, F(OFS_RETURN));
 	// if(find(world, classname, "dw_helltask") || find(world, classname, "dw_hellshot") || find(world, classname, "dw_hellmark"))
-	t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(76268, "dw_helltask"));
+	t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(76275, "dw_helltask"));
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(76267, "dw_hellshot"));
+		QBUILTIN(qb::find, G->world, fld::classname, QSTR(76274, "dw_hellshot"));
 	}
 	t0 = t0 || F(OFS_RETURN);
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(76242, "dw_hellmark"));
+		QBUILTIN(qb::find, G->world, fld::classname, QSTR(76249, "dw_hellmark"));
 	}
 	if (t0 || F(OFS_RETURN))
 	{
@@ -364,18 +364,18 @@ float DW_HellSweep_Think ()
 		// if(self.dw_test_style == 1) { self.dw_test_linehits = dw_hell_hits - self.dw_test_hits; } // (aimed at him)
 		if (E(G->self)->dw_test_style == 1.0f)
 		{
-			QSETF(G->self, fld::dw_test_linehits, 833052, G->dw_hell_hits - E(G->self)->dw_test_hits);
+			QSETF(G->self, fld::dw_test_linehits, 833066, G->dw_hell_hits - E(G->self)->dw_test_hits);
 		}
 		// dw_hell_hits - self.dw_test_hits, self.dw_test_peak - self.dw_test_base));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76272, "dwhelltest: style %g shots %g hits %g (edicts peak +%g)\n"), E(G->self)->dw_test_style, n, G->dw_hell_hits - E(G->self)->dw_test_hits, E(G->self)->dw_test_peak - E(G->self)->dw_test_base));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76279, "dwhelltest: style %g shots %g hits %g (edicts peak +%g)\n"), E(G->self)->dw_test_style, n, G->dw_hell_hits - E(G->self)->dw_test_hits, E(G->self)->dw_test_peak - E(G->self)->dw_test_base));
 		// if(n > 0) { self.dw_test_fired = self.dw_test_fired + 1; }
 		if (n > 0.0f)
 		{
-			QSETF(G->self, fld::dw_test_fired, 833071, E(G->self)->dw_test_fired + 1.0f);
+			QSETF(G->self, fld::dw_test_fired, 833085, E(G->self)->dw_test_fired + 1.0f);
 		}
 		// self.dw_test_style = self.dw_test_style + 1;
 	}
-	QSETF(G->self, fld::dw_test_style, 833075, E(G->self)->dw_test_style + 1.0f);
+	QSETF(G->self, fld::dw_test_style, 833089, E(G->self)->dw_test_style + 1.0f);
 	// if(self.dw_test_style > 8)
 	if (E(G->self)->dw_test_style > 8.0f)
 	{
@@ -387,36 +387,36 @@ float DW_HellSweep_Think ()
 		// setorigin(em, self.dw_test_emorg);
 		QBUILTIN(qb::setorigin, em, E(G->self)->dw_test_emorg);
 		// em.style = self.dw_test_emstyle;
-		QSETF(em, fld::style, 833090, E(G->self)->dw_test_emstyle);
+		QSETF(em, fld::style, 833104, E(G->self)->dw_test_emstyle);
 		// p.flags = (p.flags - (p.flags & FL_GODMODE)) | self.dw_test_god;
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		t0 = (float)((int)t0 | (int)E(G->self)->dw_test_god);
-		t1 = QF(QCPP_ADDRESS(p, fld::flags, 833098));
+		t1 = QF(QCPP_ADDRESS(p, fld::flags, 833112));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// float fine = self.dw_test_fired == 8 && self.dw_test_linehits > 0;
 		fine = E(G->self)->dw_test_fired == 8.0f && E(G->self)->dw_test_linehits > 0.0f;
 		// float tidy = left <= 2 && peak < 400;
 		tidy = (left <= 2.0f) && (peak < 400.0f);
 		// self.dw_test_hellok = (fine && tidy);
-		QSETF(G->self, fld::dw_test_hellok, 833111, fine && tidy);
+		QSETF(G->self, fld::dw_test_hellok, 833125, fine && tidy);
 		// string word = "BAD";
-		word = QSTR(76273, "BAD");
+		word = QSTR(76280, "BAD");
 		// if(self.dw_test_hellok) { word = "ok"; }
 		if (E(G->self)->dw_test_hellok != 0.0f)
 		{
-			word = QSTR(61728, "ok");
+			word = QSTR(61735, "ok");
 		}
 		// self.dw_test_fired, self.dw_test_linehits, dw_hell_hits, peak, left, word));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76274, "dwhelltest: patterns %g/8 fired, the line's hits %g, hits %g..."), E(G->self)->dw_test_fired, E(G->self)->dw_test_linehits, G->dw_hell_hits, peak, left, word));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76281, "dwhelltest: patterns %g/8 fired, the line's hits %g, hits %g..."), E(G->self)->dw_test_fired, E(G->self)->dw_test_linehits, G->dw_hell_hits, peak, left, word));
 		// return FALSE;
 		return QRET(0.0f);
 	}
 	// self.dw_test_shots0 = dw_hell_shots;
-	QSETF(G->self, fld::dw_test_shots0, 833129, G->dw_hell_shots);
+	QSETF(G->self, fld::dw_test_shots0, 833143, G->dw_hell_shots);
 	// self.dw_test_hits = dw_hell_hits;
-	QSETF(G->self, fld::dw_test_hits, 833131, G->dw_hell_hits);
+	QSETF(G->self, fld::dw_test_hits, 833145, G->dw_hell_hits);
 	// em.style = self.dw_test_style;
-	QSETF(em, fld::style, 833134, E(G->self)->dw_test_style);
+	QSETF(em, fld::style, 833148, E(G->self)->dw_test_style);
 	// DW_HellSweep_Place(em, p);
 	qc::DW_HellSweep_Place(em, p);
 	// entity oself = self;
@@ -444,7 +444,7 @@ void DW_BossTest_Think ()
 	// entity p = self.owner;
 	p = E(G->self)->owner;
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 833149);
+	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 833163);
 	QCPP_STOREP(t1, QI(G->time + 0.100000001f));
 	// if(DW_HellSweep_Think()) { return; }
 	t0 = qc::DW_HellSweep_Think() != 0.0f;
@@ -475,7 +475,7 @@ void DW_BossTest_Think ()
 		// float died = over;
 		died = over;
 		// float motion = self.netname != "monster_d2boss" || ((self.dw_test_seen & 60) == 60 && self.dw_test_restok);
-		t0 = QCPP_SNE(E(G->self)->netname, QSTR(55776, "monster_d2boss"));
+		t0 = QCPP_SNE(E(G->self)->netname, QSTR(55783, "monster_d2boss"));
 		if (!QI(t0))
 		{
 			t1 = QI(((float)((int)E(G->self)->dw_test_seen & (int)60.0f) == 60.0f) && E(G->self)->dw_test_restok);
@@ -486,10 +486,10 @@ void DW_BossTest_Think ()
 		// if(b) { bprint(sprintf("dwbosstest: (%s health %g state %g)\n", b.classname, b.health, b.state)); }
 		if (b)
 		{
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76275, "dwbosstest: (%s health %g state %g)\n"), QF(E(b)->classname), E(b)->health, E(b)->state));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76282, "dwbosstest: (%s health %g state %g)\n"), QF(E(b)->classname), E(b)->health, E(b)->state));
 		}
 		// bprint(sprintf("dwbosstest: states seen %g, rested at target2 %g\n", self.dw_test_seen, self.dw_test_restok));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76276, "dwbosstest: states seen %g, rested at target2 %g\n"), E(G->self)->dw_test_seen, E(G->self)->dw_test_restok));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76283, "dwbosstest: states seen %g, rested at target2 %g\n"), E(G->self)->dw_test_seen, E(G->self)->dw_test_restok));
 		// died, motion, hell, (died && self.dw_test_phases >= 3 && motion && hell) ? "PASS" : "FAIL"));
 		t0 = died != 0.0f;
 		if (QI(t0))
@@ -498,20 +498,20 @@ void DW_BossTest_Think ()
 		}
 		if (((died && t0) && motion) && hell)
 		{
-			ternary = QSTR(53499, "PASS");
+			ternary = QSTR(53506, "PASS");
 		}
 		else
 		{
-			ternary = QSTR(53500, "FAIL");
+			ternary = QSTR(53507, "FAIL");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76277, "dwbosstest: %s phases %g died %g motion %g patterns %g: %s\n"), QF(E(G->self)->netname), E(G->self)->dw_test_phases, died, motion, hell, ternary));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76284, "dwbosstest: %s phases %g died %g motion %g patterns %g: %s\n"), QF(E(G->self)->netname), E(G->self)->dw_test_phases, died, motion, hell, ternary));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// if(b.classname == "monster_d2boss" && b.state < 14)
-	t0 = QCPP_SEQ(E(b)->classname, QSTR(55776, "monster_d2boss"));
+	t0 = QCPP_SEQ(E(b)->classname, QSTR(55783, "monster_d2boss"));
 	if (QI(t0))
 	{
 		t1 = QI(E(b)->state < 14.0f);
@@ -530,7 +530,7 @@ void DW_BossTest_Think ()
 			k = k + 1.0f;
 		}
 		// self.dw_test_seen = self.dw_test_seen | bit;
-		t1 = QCPP_ADDRESS(G->self, fld::dw_test_seen, 833241);
+		t1 = QCPP_ADDRESS(G->self, fld::dw_test_seen, 833255);
 		QCPP_STOREP(t1, QI((float)((int)E(G->self)->dw_test_seen | (int)bit)));
 		// entity dest = find(world, targetname, b.cu_target2);
 		dest = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(b)->cu_target2));
@@ -542,7 +542,7 @@ void DW_BossTest_Think ()
 		}
 		if (t0 && QF(t1))
 		{
-			QSETF(G->self, fld::dw_test_restok, 833259, G->TRUE_);
+			QSETF(G->self, fld::dw_test_restok, 833273, G->TRUE_);
 		}
 		// entity oself = self;
 	}
@@ -552,7 +552,7 @@ void DW_BossTest_Think ()
 	// activator = p;
 	G->activator = p;
 	// if(self.classname == "monster_d2boss" && self.state == 0)
-	t0 = QCPP_SEQ(E(G->self)->classname, QSTR(55776, "monster_d2boss"));
+	t0 = QCPP_SEQ(E(G->self)->classname, QSTR(55783, "monster_d2boss"));
 	if (QI(t0))
 	{
 		t1 = QI(E(G->self)->state == 0.0f);
@@ -560,14 +560,14 @@ void DW_BossTest_Think ()
 	if (t0 && QF(t1))
 	{
 		// bprint("dwbosstest: the Sculptor used\n");
-		QBUILTIN(qb::bprint, QSTR(76278, "dwbosstest: the Sculptor used\n"));
+		QBUILTIN(qb::bprint, QSTR(76285, "dwbosstest: the Sculptor used\n"));
 		// self.use();
 		QCALLD(E(G->self)->use);
 		// else if(self.classname == "monster_d1boss" && !self.takedamage && self.frame >= 65 && self.frame <= 87)
 	}
 	else
 	{
-		t0 = QCPP_SEQ(E(G->self)->classname, QSTR(55775, "monster_d1boss"));
+		t0 = QCPP_SEQ(E(G->self)->classname, QSTR(55782, "monster_d1boss"));
 		if (QI(t0))
 		{
 			t1 = QI(!E(G->self)->takedamage);
@@ -585,7 +585,7 @@ void DW_BossTest_Think ()
 		if (t0 && QF(t1))
 		{
 			// self.enemy = p; // (shown its enemy: it stops channelling)
-			QSETI(G->self, fld::enemy, 833291, p);
+			QSETI(G->self, fld::enemy, 833305, p);
 			// self.th_run();
 			QCALLD(E(G->self)->th_run);
 		}
@@ -607,9 +607,9 @@ void DW_BossTest_Think ()
 		if (E(G->self)->health > 0.0f)
 		{
 			// oself.dw_test_phases = oself.dw_test_phases + 1;
-			QSETF(oself, fld::dw_test_phases, 833316, E(oself)->dw_test_phases + 1.0f);
+			QSETF(oself, fld::dw_test_phases, 833330, E(oself)->dw_test_phases + 1.0f);
 			// bprint(sprintf("dwbosstest: phase %g over (state %g, was %g)\n", oself.dw_test_phases, self.state & 15, before));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76279, "dwbosstest: phase %g over (state %g, was %g)\n"), E(oself)->dw_test_phases, (float)((int)E(G->self)->state & (int)15.0f), before));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76286, "dwbosstest: phase %g over (state %g, was %g)\n"), E(oself)->dw_test_phases, (float)((int)E(G->self)->state & (int)15.0f), before));
 		}
 		// self = oself;
 	}
@@ -624,64 +624,64 @@ void DW_BossTest (int p)
 	QCPP_ENTERF(24642, 4);
 	int b, t, em;
 	// entity b = find(world, classname, "monster_d1boss");
-	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55775, "monster_d1boss"));
+	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55782, "monster_d1boss"));
 	// if(!b) { b = find(world, classname, "monster_d2boss"); }
 	if (!b)
 	{
-		b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55776, "monster_d2boss"));
+		b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55783, "monster_d2boss"));
 	}
 	// if(!b || !p)
 	if (QCPP_ENOT(b) || QCPP_ENOT(p))
 	{
 		// bprint("dwbosstest: no boss (or no player) here: FAIL\n");
-		QBUILTIN(qb::bprint, QSTR(76280, "dwbosstest: no boss (or no player) here: FAIL\n"));
+		QBUILTIN(qb::bprint, QSTR(76287, "dwbosstest: no boss (or no player) here: FAIL\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// bprint(sprintf("dwbosstest: %s health %g fight\n", b.classname, b.health));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76281, "dwbosstest: %s health %g fight\n"), QF(E(b)->classname), E(b)->health));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76288, "dwbosstest: %s health %g fight\n"), QF(E(b)->classname), E(b)->health));
 	// if(b.classname == "monster_d2boss") { b.wait = 3; } // (after the map's killboss, 2 s after a phase)
-	if (QCPP_SEQ(E(b)->classname, QSTR(55776, "monster_d2boss")))
+	if (QCPP_SEQ(E(b)->classname, QSTR(55783, "monster_d2boss")))
 	{
-		QSETF(b, fld::wait, 833356, 3.0f);
+		QSETF(b, fld::wait, 833370, 3.0f);
 	}
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_bosstest";
-	QSETI(t, fld::classname, 833360, QSTR(76282, "dw_bosstest"));
+	QSETI(t, fld::classname, 833374, QSTR(76289, "dw_bosstest"));
 	// t.netname = b.classname;
-	QSETI(t, fld::netname, 833363, E(b)->classname);
+	QSETI(t, fld::netname, 833377, E(b)->classname);
 	// t.enemy = b;
-	QSETI(t, fld::enemy, 833365, b);
+	QSETI(t, fld::enemy, 833379, b);
 	// t.owner = p;
-	QSETI(t, fld::owner, 833367, p);
+	QSETI(t, fld::owner, 833381, p);
 	// t.dw_test_started = time;
-	QSETF(t, fld::dw_test_started, 833369, G->time);
+	QSETF(t, fld::dw_test_started, 833383, G->time);
 	// entity em = find(world, classname, "target_bullethell");
-	em = QBUILTINI(qb::find, G->world, fld::classname, QSTR(76283, "target_bullethell"));
+	em = QBUILTINI(qb::find, G->world, fld::classname, QSTR(76290, "target_bullethell"));
 	// if(em) // (the pattern sweep first: its emitter next to the player, at his height)
 	if (em)
 	{
 		// t.dw_test_em = em;
-		QSETI(t, fld::dw_test_em, 833377, em);
+		QSETI(t, fld::dw_test_em, 833391, em);
 		// t.dw_test_emorg = em.origin;
-		QSETV3(t, fld::dw_test_emorg, 833380, E(em)->origin);
+		QSETV3(t, fld::dw_test_emorg, 833394, E(em)->origin);
 		// t.dw_test_emstyle = em.style;
-		QSETF(t, fld::dw_test_emstyle, 833383, E(em)->style);
+		QSETF(t, fld::dw_test_emstyle, 833397, E(em)->style);
 		// t.dw_test_god = p.flags & FL_GODMODE;
-		QSETF(t, fld::dw_test_god, 833387, (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		QSETF(t, fld::dw_test_god, 833401, (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// p.flags = p.flags | FL_GODMODE;
-		QSETF(p, fld::flags, 833391, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		QSETF(p, fld::flags, 833405, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// t.dw_test_base = DW_Test_Edicts();
 		F(OFS_RETURN) = qc::DW_Test_Edicts();
-		QSETF(t, fld::dw_test_base, 833394, F(OFS_RETURN));
+		QSETF(t, fld::dw_test_base, 833408, F(OFS_RETURN));
 		// t.dw_test_peak = t.dw_test_base;
-		QSETF(t, fld::dw_test_peak, 833397, E(t)->dw_test_base);
+		QSETF(t, fld::dw_test_peak, 833411, E(t)->dw_test_base);
 	}
 	// t.think = DW_BossTest_Think;
-	QSETI(t, fld::think, 833399, G->DW_BossTest_Think);
+	QSETI(t, fld::think, 833413, G->DW_BossTest_Think);
 	// t.nextthink = time + 0.5;
-	QSETF(t, fld::nextthink, 833402, G->time + 0.5f);
+	QSETF(t, fld::nextthink, 833416, G->time + 0.5f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -705,12 +705,12 @@ void DW_WeaponsTest_Give (int p)
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(5.0f);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 5.0f, 0.0f, F(OFS_RETURN));
 	// p.weaponinst.wi_dwvar = DW_VAR_ROTARY;
-	QSETF(E(p)->weaponinst, fld::wi_dwvar, 833425, G->TRUE_);
+	QSETF(E(p)->weaponinst, fld::wi_dwvar, 833439, G->TRUE_);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(11.0f);
 	qc::VRGiveEntWeapon(p, G->cVR_OffHand, 11.0f, 0.0f, F(OFS_RETURN));
 	// p.weaponinst2.wi_dwvar = DW_VAR_LANCE;
-	QSETF(E(p)->weaponinst2, fld::wi_dwvar, 833436, G->VR_ATT_DAGGER_);
+	QSETF(E(p)->weaponinst2, fld::wi_dwvar, 833450, G->VR_ATT_DAGGER_);
 	// VR_Scene_HoldGiven(p, cVR_MainHand);
 	qc::VR_Scene_HoldGiven(p, G->TRUE_);
 	// VR_Scene_HoldGiven(p, cVR_OffHand);
@@ -718,25 +718,25 @@ void DW_WeaponsTest_Give (int p)
 	// entity inst = WeaponInst_New(WeaponIdToBaseClipSize(WID_SHOTGUN));
 	inst = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(4.0f));
 	// inst.wi_dwvar = 3; // (the retired Rifle's: dw_defs.qc)
-	QSETF(inst, fld::wi_dwvar, 833449, 3.0f);
+	QSETF(inst, fld::wi_dwvar, 833463, 3.0f);
 	// p.holsterweapon0 = WID_SHOTGUN; p.holsterweaponflags0 = 0; p.holsterweaponinst0 = inst;
-	QSETF(p, fld::holsterweapon0, 833451, 4.0f);
-	QSETF(p, fld::holsterweaponflags0, 833453, 0.0f);
-	QSETI(p, fld::holsterweaponinst0, 833455, inst);
+	QSETF(p, fld::holsterweapon0, 833465, 4.0f);
+	QSETF(p, fld::holsterweaponflags0, 833467, 0.0f);
+	QSETI(p, fld::holsterweaponinst0, 833469, inst);
 	// p.holsterweaponmodel0 = WeaponIdToModel(WID_SHOTGUN, 0);
 	I(OFS_RETURN) = qc::WeaponIdToModel(4.0f, 0.0f);
-	QSETI(p, fld::holsterweaponmodel0, 833460, I(OFS_RETURN));
+	QSETI(p, fld::holsterweaponmodel0, 833474, I(OFS_RETURN));
 	// p.ammo_shells = 100;
-	QSETF(p, fld::ammo_shells, 833462, 100.0f);
+	QSETF(p, fld::ammo_shells, 833476, 100.0f);
 	// p.ammo_cells = 100;
-	QSETF(p, fld::ammo_cells, 833464, 100.0f);
+	QSETF(p, fld::ammo_cells, 833478, 100.0f);
 	// self = os;
 	G->self = os;
 	// p.weaponinst.wi_dwvar, p.weapon2, p.weaponinst2.wi_dwvar, p.holsterweapon0, inst.wi_dwvar, DW_PackWeaponVariants(p)));
 	t0 = E(p)->weaponinst;
 	t1 = E(p)->weaponinst2;
 	F(OFS_RETURN) = qc::DW_PackWeaponVariants(p);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76284, "dwweapons: given: main %g var %g, off %g var %g, holster0 %g..."), E(p)->weapon, E(t0)->wi_dwvar, E(p)->weapon2, E(t1)->wi_dwvar, E(p)->holsterweapon0, E(inst)->wi_dwvar, F(OFS_RETURN)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76291, "dwweapons: given: main %g var %g, off %g var %g, holster0 %g..."), E(p)->weapon, E(t0)->wi_dwvar, E(p)->weapon2, E(t1)->wi_dwvar, E(p)->holsterweapon0, E(inst)->wi_dwvar, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -748,17 +748,17 @@ void DW_WeaponsTest_Hold (int g_, glm::vec3 at)
 	// setorigin(g, at - '0 0 8');
 	QBUILTIN(qb::setorigin, g_, at - glm::vec3(0.0f, 0.0f, 8.0f));
 	// g.velocity = '0 0 0';
-	QSETV3(g_, fld::velocity, 833487, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(g_, fld::velocity, 833501, glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.movetype = MOVETYPE_NONE;
-	QSETF(g_, fld::movetype, 833489, 0.0f);
+	QSETF(g_, fld::movetype, 833503, 0.0f);
 	// g.think = SUB_Null; // (frozen: no animation, no pain's steps off the line)
-	QSETI(g_, fld::think, 833491, G->SUB_Null);
+	QSETI(g_, fld::think, 833505, G->SUB_Null);
 	// g.th_pain = SUB_NullPain;
-	QSETI(g_, fld::th_pain, 833493, G->SUB_NullPain);
+	QSETI(g_, fld::th_pain, 833507, G->SUB_NullPain);
 	// g.nextthink = time + 5;
-	QSETF(g_, fld::nextthink, 833496, G->time + 5.0f);
+	QSETF(g_, fld::nextthink, 833510, G->time + 5.0f);
 	// g.health = 1000;
-	QSETF(g_, fld::health, 833498, 1000.0f);
+	QSETF(g_, fld::health, 833512, 1000.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -798,15 +798,15 @@ void DW_WeaponsTest_Shoot (int p, float xHand)
 	// self = p;
 	G->self = p;
 	// dw_wt_a.health = dw_wt_b.health = 1000;
-	QSETF(G->dw_wt_b, fld::health, 833527, 1000.0f);
-	QSETF(G->dw_wt_a, fld::health, 833529, 1000.0f);
+	QSETF(G->dw_wt_b, fld::health, 833541, 1000.0f);
+	QSETF(G->dw_wt_a, fld::health, 833543, 1000.0f);
 	// float fired = DW_FireVariant(xHand, &self.attack_finished);
-	t0 = QCPP_ADDRESS(G->self, fld::attack_finished, 833531);
+	t0 = QCPP_ADDRESS(G->self, fld::attack_finished, 833545);
 	fired = qc::DW_FireVariant(xHand, t0);
 	// self = os;
 	G->self = os;
 	// VR_Test_Check(fired, sprintf("hand %g's variant %g fired", xHand, VRGetEntWeaponInst(p, xHand).wi_dwvar));
-	QBUILTIN(qb::sprintf, QSTR(76285, "hand %g's variant %g fired"), xHand, E(qc::VRGetEntWeaponInst(p, xHand))->wi_dwvar);
+	QBUILTIN(qb::sprintf, QSTR(76292, "hand %g's variant %g fired"), xHand, E(qc::VRGetEntWeaponInst(p, xHand))->wi_dwvar);
 	qc::VR_Test_Check(fired, QI(F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
@@ -823,13 +823,13 @@ void DW_WeaponsTest_SwapHolster (int p)
 	// float w = p.weapon;
 	w = E(p)->weapon;
 	// p.weaponinst = p.holsterweaponinst0;
-	QSETI(p, fld::weaponinst, 833551, E(p)->holsterweaponinst0);
+	QSETI(p, fld::weaponinst, 833565, E(p)->holsterweaponinst0);
 	// p.weapon = p.holsterweapon0;
-	QSETF(p, fld::weapon, 833554, E(p)->holsterweapon0);
+	QSETF(p, fld::weapon, 833568, E(p)->holsterweapon0);
 	// p.holsterweaponinst0 = keep;
-	QSETI(p, fld::holsterweaponinst0, 833556, keep);
+	QSETI(p, fld::holsterweaponinst0, 833570, keep);
 	// p.holsterweapon0 = w;
-	QSETF(p, fld::holsterweapon0, 833558, w);
+	QSETF(p, fld::holsterweapon0, 833572, w);
 	// VRSetEntWeaponClip(p, cVR_MainHand, 1);
 	qc::VRSetEntWeaponClip(p, G->TRUE_, 1.0f);
 	// };
@@ -864,20 +864,20 @@ void DW_WeaponsTest_Targets (int p)
 void DW_WeaponsTest_Think ()
 {
 	QCPP_ENTERF(24649, 6);
-	float t1 = F(87936); // (read before written on a path: the VM's slot)
+	float t1 = F(87953); // (read before written on a path: the VM's slot)
 	float da, db, before, fired;
 	int p, os, t0;
 	// entity p = self.owner;
 	p = E(G->self)->owner;
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 833600, G->time);
+	QSETF(G->self, fld::nextthink, 833614, G->time);
 	// dw_wt_frames++;
 	G->dw_wt_frames = G->dw_wt_frames + 1.0f;
 	// if(dw_wt_frames > 400)
 	if (G->dw_wt_frames > 400.0f)
 	{
 		// VR_Test_Check(FALSE, "timed out");
-		qc::VR_Test_Check(G->cVR_OffHand, QSTR(60366, "timed out"));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTR(60373, "timed out"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// remove(self);
@@ -911,14 +911,14 @@ void DW_WeaponsTest_Think ()
 		// float before = dw_variant_shots;
 		before = G->dw_variant_shots;
 		// float fired = DW_FireVariant(cVR_MainHand, &self.attack_finished);
-		t0 = QCPP_ADDRESS(G->self, fld::attack_finished, 833631);
+		t0 = QCPP_ADDRESS(G->self, fld::attack_finished, 833645);
 		fired = qc::DW_FireVariant(G->TRUE_, t0);
 		// self = os;
 		G->self = os;
 		// VR_Test_Check(!fired && dw_variant_shots == before,
 		t0 = QI((!fired) && (G->dw_variant_shots == before));
 		// sprintf("the holstered shotgun (the retired Rifle's variant %g): its shot ours, not Dwell's", p.weaponinst.wi_dwvar));
-		QBUILTIN(qb::sprintf, QSTR(76286, "the holstered shotgun (the retired Rifle's variant %g): its ..."), E(E(p)->weaponinst)->wi_dwvar);
+		QBUILTIN(qb::sprintf, QSTR(76293, "the holstered shotgun (the retired Rifle's variant %g): its ..."), E(E(p)->weaponinst)->wi_dwvar);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// DW_WeaponsTest_SwapHolster(p);
 		qc::DW_WeaponsTest_SwapHolster(p);
@@ -934,7 +934,7 @@ void DW_WeaponsTest_Think ()
 		// VR_Test_Check(da >= 2 && da <= 50 && db <= 50, sprintf("the Rotary Shotgun: pellets of 2, 20 at most (%g, %g)", da, db));
 		t0 = QI((da >= 2.0f) && (da <= 50.0f));
 		t0 = QI(QF(t0) && (db <= 50.0f));
-		QBUILTIN(qb::sprintf, QSTR(76287, "the Rotary Shotgun: pellets of 2, 20 at most (%g, %g)"), da, db);
+		QBUILTIN(qb::sprintf, QSTR(76294, "the Rotary Shotgun: pellets of 2, 20 at most (%g, %g)"), da, db);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// DW_WeaponsTest_Targets(p);
 		qc::DW_WeaponsTest_Targets(p);
@@ -954,7 +954,7 @@ void DW_WeaponsTest_Think ()
 		t0 = QI((da >= 150.0f) && (da <= 188.0f));
 		t0 = QI(QF(t0) && (db >= 150.0f));
 		t0 = QI(QF(t0) && (db <= 188.0f));
-		QBUILTIN(qb::sprintf, QSTR(76288, "the Crystal Lance: 150 to each, through the first (%g, %g)"), da, db);
+		QBUILTIN(qb::sprintf, QSTR(76295, "the Crystal Lance: 150 to each, through the first (%g, %g)"), da, db);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
@@ -979,12 +979,12 @@ void DW_GruntTest_Think ()
 {
 	QCPP_ENTERF(24650, 10);
 	float k, before, clip, ternary, t1, d1, t2, d2, t0;
-	int g_, pr, inst, oldself, p, os, t1_87936;
+	int g_, pr, inst, oldself, p, os, t1_87953;
 	// self.nextthink = time + 0.05;
-	QSETF(G->self, fld::nextthink, 833717, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 833731, G->time + 0.0500000007f);
 	// self.cnt = self.cnt + 1;
-	t1_87936 = QCPP_ADDRESS(G->self, fld::cnt, 833721);
-	QCPP_STOREP(t1_87936, QI(E(G->self)->cnt + 1.0f));
+	t1_87953 = QCPP_ADDRESS(G->self, fld::cnt, 833735);
+	QCPP_STOREP(t1_87953, QI(E(G->self)->cnt + 1.0f));
 	// if(self.cnt < 4) { return; }
 	if (E(G->self)->cnt < 4.0f)
 	{
@@ -1011,9 +1011,9 @@ void DW_GruntTest_Think ()
 		G->self = g_;
 		// g.enemy = dw_gt_t[k];
 		qc::ArrayGet_dw_gt_t(k);
-		QSETI(g_, fld::enemy, 833741, I(OFS_RETURN));
+		QSETI(g_, fld::enemy, 833755, I(OFS_RETURN));
 		// pr.vr_ag_hk = 0;
-		QSETF(pr, fld::vr_ag_hk, 833743, 0.0f);
+		QSETF(pr, fld::vr_ag_hk, 833757, 0.0f);
 		// VR_AG_ShootProp(pr);
 		qc::VR_AG_ShootProp(pr);
 		// self = oldself;
@@ -1022,7 +1022,7 @@ void DW_GruntTest_Think ()
 		t0 = G->dw_variant_shots == (before + 1.0f);
 		if (QI(t0))
 		{
-			t1_87936 = QI(E(inst)->wi_clip);
+			t1_87953 = QI(E(inst)->wi_clip);
 			if (k != 0.0f)
 			{
 				ternary = 6.0f;
@@ -1031,12 +1031,12 @@ void DW_GruntTest_Think ()
 			{
 				ternary = 1.0f;
 			}
-			t1_87936 = QI(QF(t1_87936) == (clip - ternary));
+			t1_87953 = QI(QF(t1_87953) == (clip - ternary));
 		}
-		t0 = t0 && QF(t1_87936);
+		t0 = t0 && QF(t1_87953);
 		// sprintf("%s: Dwell's shot fired (%g shots, clip %g -> %g)", pr.netname, dw_variant_shots - before, clip, inst.wi_clip));
-		t1_87936 = QI(G->dw_variant_shots - before);
-		QBUILTIN(qb::sprintf, QSTR(76291, "%s: Dwell's shot fired (%g shots, clip %g -> %g)"), QF(E(pr)->netname), t1_87936, clip, E(inst)->wi_clip);
+		t1_87953 = QI(G->dw_variant_shots - before);
+		QBUILTIN(qb::sprintf, QSTR(76298, "%s: Dwell's shot fired (%g shots, clip %g -> %g)"), QF(E(pr)->netname), t1_87953, clip, E(inst)->wi_clip);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// remove(dw_gt_t[k]);
 		QBUILTIN(qb::remove, (qc::ArrayGet_dw_gt_t(k), F(OFS_RETURN)));
@@ -1050,14 +1050,14 @@ void DW_GruntTest_Think ()
 	// self = p;
 	G->self = p;
 	// p.dw_haste_finished = time + 5;
-	QSETF(p, fld::dw_haste_finished, 833780, G->time + 5.0f);
+	QSETF(p, fld::dw_haste_finished, 833794, G->time + 5.0f);
 	// DW_PowerupFrame();
 	qc::DW_PowerupFrame();
 	// float t1 = p.vr_ad_tint, d1 = p.vr_ad_tintden;
 	t1 = E(p)->vr_ad_tint;
 	d1 = E(p)->vr_ad_tintden;
 	// p.dw_berserk_finished = time + 5;
-	QSETF(p, fld::dw_berserk_finished, 833786, G->time + 5.0f);
+	QSETF(p, fld::dw_berserk_finished, 833800, G->time + 5.0f);
 	// DW_PowerupFrame();
 	qc::DW_PowerupFrame();
 	// float t2 = p.vr_ad_tint, d2 = p.vr_ad_tintden;
@@ -1065,8 +1065,8 @@ void DW_GruntTest_Think ()
 	d2 = E(p)->vr_ad_tintden;
 	// p.dw_haste_finished = p.dw_berserk_finished = time - 1;
 	t0 = G->time - 1.0f;
-	QSETF(p, fld::dw_berserk_finished, 833792, t0);
-	QSETF(p, fld::dw_haste_finished, 833794, t0);
+	QSETF(p, fld::dw_berserk_finished, 833806, t0);
+	QSETF(p, fld::dw_haste_finished, 833808, t0);
 	// DW_PowerupFrame();
 	qc::DW_PowerupFrame();
 	// DW_PowerupFrame();
@@ -1075,21 +1075,21 @@ void DW_GruntTest_Think ()
 	G->self = os;
 	// VR_Test_Check(t1 == 255 * 65536 + 255 * 256 && d1 == 10, sprintf("Haste tints yellow (%g, %g)", t1, d1));
 	t0 = (t1 == 16776960.0f) && (d1 == 10.0f);
-	QBUILTIN(qb::sprintf, QSTR(76293, "Haste tints yellow (%g, %g)"), t1, d1);
+	QBUILTIN(qb::sprintf, QSTR(76300, "Haste tints yellow (%g, %g)"), t1, d1);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(t2 == 255 * 65536 + 128 * 256 && d2 == 20, sprintf("Haste and Berserk tint orange (%g, %g)", t2, d2));
-	t1_87936 = QI(d2 == 20.0f);
-	t0 = (t2 == 16744448.0f) && QF(t1_87936);
-	QBUILTIN(qb::sprintf, QSTR(76295, "Haste and Berserk tint orange (%g, %g)"), t2, d2);
+	t1_87953 = QI(d2 == 20.0f);
+	t0 = (t2 == 16744448.0f) && QF(t1_87953);
+	QBUILTIN(qb::sprintf, QSTR(76302, "Haste and Berserk tint orange (%g, %g)"), t2, d2);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(!p.vr_ad_tintden && !p.vr_dw_tinted, sprintf("both ended: no tint (%g)", p.vr_ad_tintden));
 	t0 = !E(p)->vr_ad_tintden;
 	if (QI(t0))
 	{
-		t1_87936 = QI(!E(p)->vr_dw_tinted);
+		t1_87953 = QI(!E(p)->vr_dw_tinted);
 	}
-	t0 = t0 && QF(t1_87936);
-	QBUILTIN(qb::sprintf, QSTR(76296, "both ended: no tint (%g)"), E(p)->vr_ad_tintden);
+	t0 = t0 && QF(t1_87953);
+	QBUILTIN(qb::sprintf, QSTR(76303, "both ended: no tint (%g)"), E(p)->vr_ad_tintden);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
@@ -1106,9 +1106,9 @@ void DW_GruntTest (int p)
 	float k, wid, ternary, t0;
 	int g_, inst, pr, t, t1;
 	// VR_Test_BeginFlags("dwgrunt", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76297, "dwgrunt"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76304, "dwgrunt"), G->TRUE_);
 	// p.flags = p.flags | FL_GODMODE | FL_NOTARGET;
-	t1 = QCPP_ADDRESS(p, fld::flags, 833841);
+	t1 = QCPP_ADDRESS(p, fld::flags, 833855);
 	QCPP_STOREP(t1, QI((float)((int)(float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_)));
 	// vr_agt_player = p;
 	G->vr_agt_player = p;
@@ -1136,9 +1136,9 @@ void DW_GruntTest (int p)
 		inst = qc::WeaponInst_New(0.0f);
 		// inst.wi_dwvar = DW_VariantFor(wid);
 		F(OFS_RETURN) = qc::DW_VariantFor(wid);
-		QSETF(inst, fld::wi_dwvar, 833866, F(OFS_RETURN));
+		QSETF(inst, fld::wi_dwvar, 833880, F(OFS_RETURN));
 		// inst.wi_clip = 30;
-		t0 = QF(QCPP_ADDRESS(inst, fld::wi_clip, 833868));
+		t0 = QF(QCPP_ADDRESS(inst, fld::wi_clip, 833882));
 		QCPP_STOREP(QI(t0), I(672));
 		// VR_AG_Arm(g, wid, 0, inst);
 		qc::VR_AG_Arm(g_, wid, 0.0f, inst);
@@ -1158,12 +1158,12 @@ void DW_GruntTest (int p)
 		t0 = t0 && QF(t1);
 		// sprintf("%s armed: its record and variant kept (variant %g)", DW_VariantName(DW_VariantFor(wid)), inst.wi_dwvar));
 		I(OFS_RETURN) = qc::DW_VariantName(qc::DW_VariantFor(wid));
-		QBUILTIN(qb::sprintf, QSTR(76298, "%s armed: its record and variant kept (variant %g)"), F(OFS_RETURN), E(inst)->wi_dwvar);
+		QBUILTIN(qb::sprintf, QSTR(76305, "%s armed: its record and variant kept (variant %g)"), F(OFS_RETURN), E(inst)->wi_dwvar);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(pr.netname == DW_VariantName(inst.wi_dwvar), sprintf("named %s", pr.netname));
 		t0 = QF(E(pr)->netname);
 		t0 = QCPP_SEQ(QI(t0), qc::DW_VariantName(E(inst)->wi_dwvar));
-		QBUILTIN(qb::sprintf, QSTR(76299, "named %s"), QF(E(pr)->netname));
+		QBUILTIN(qb::sprintf, QSTR(76306, "named %s"), QF(E(pr)->netname));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// makevectors(g.angles);
 		QBUILTIN(qb::makevectors, E(g_)->angles);
@@ -1182,13 +1182,13 @@ void DW_GruntTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_grunttest";
-	QSETI(t, fld::classname, 833939, QSTR(76302, "dw_grunttest"));
+	QSETI(t, fld::classname, 833953, QSTR(76309, "dw_grunttest"));
 	// t.owner = p;
-	QSETI(t, fld::owner, 833941, p);
+	QSETI(t, fld::owner, 833955, p);
 	// t.think = DW_GruntTest_Think;
-	QSETI(t, fld::think, 833943, G->DW_GruntTest_Think);
+	QSETI(t, fld::think, 833957, G->DW_GruntTest_Think);
 	// t.nextthink = time;
-	QSETF(t, fld::nextthink, 833945, G->time);
+	QSETF(t, fld::nextthink, 833959, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1198,7 +1198,7 @@ void DW_ModelsTest_Think ()
 {
 	QCPP_ENTERF(24652, 4);
 	float data, adOn, t0;
-	int p, rotary, ternary, ternary_77486, lance, ternary_77488, ternary_77489, widow;
+	int p, rotary, ternary, ternary_77503, lance, ternary_77505, ternary_77506, widow;
 	bool t1;
 	// entity p = self.owner;
 	p = E(G->self)->owner;
@@ -1208,82 +1208,82 @@ void DW_ModelsTest_Think ()
 	if (G->dw_mt_frames < 3.0f)
 	{
 		// self.nextthink = time;
-		QSETF(G->self, fld::nextthink, 833952, G->time);
+		QSETF(G->self, fld::nextthink, 833966, G->time);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// float data = DW_Data();
 	data = qc::DW_Data();
 	// VR_Test_BeginFlags("dwmodels", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76303, "dwmodels"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76310, "dwmodels"), G->TRUE_);
 	// VR_Test_Check(data, "Dwell's data found (its folder)");
-	qc::VR_Test_Check(data, QSTR(76304, "Dwell's data found (its folder)"));
+	qc::VR_Test_Check(data, QSTR(76311, "Dwell's data found (its folder)"));
 	// string rotary = DW_RotaryGauntlet() ? "progs/dw_rotary.mdl#vr" : "progs/dw_shot3.mdl#vr"; // (vr_dw_rotary_gauntlet)
 	t0 = qc::DW_RotaryGauntlet() != 0.0f;
 	if (QI(t0))
 	{
-		ternary = QSTR(76171, "progs/dw_rotary.mdl#vr");
+		ternary = QSTR(76178, "progs/dw_rotary.mdl#vr");
 	}
 	else
 	{
-		ternary = QSTR(76172, "progs/dw_shot3.mdl#vr");
+		ternary = QSTR(76179, "progs/dw_shot3.mdl#vr");
 	}
 	rotary = ternary;
 	// VR_Test_Check(p.weaponmodel == (data ? rotary : WeaponIdToModel(WID_SUPER_SHOTGUN, 0)),
 	t0 = QF(E(p)->weaponmodel);
 	if (data != 0.0f)
 	{
-		ternary_77486 = rotary;
+		ternary_77503 = rotary;
 	}
 	else
 	{
-		ternary_77486 = qc::WeaponIdToModel(5.0f, 0.0f);
+		ternary_77503 = qc::WeaponIdToModel(5.0f, 0.0f);
 	}
-	t0 = QCPP_SEQ(QI(t0), ternary_77486);
+	t0 = QCPP_SEQ(QI(t0), ternary_77503);
 	// sprintf("the Rotary Shotgun drawn as itself (%s)", p.weaponmodel));
-	QBUILTIN(qb::sprintf, QSTR(76305, "the Rotary Shotgun drawn as itself (%s)"), QF(E(p)->weaponmodel));
+	QBUILTIN(qb::sprintf, QSTR(76312, "the Rotary Shotgun drawn as itself (%s)"), QF(E(p)->weaponmodel));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// string lance = DW_LancePole() ? "progs/dw_lance.mdl#vr" : "progs/dw_rail.mdl#vr"; // (vr_dw_lance_pole)
 	t0 = qc::DW_LancePole() != 0.0f;
 	if (QI(t0))
 	{
-		ternary_77488 = QSTR(58378, "progs/dw_lance.mdl#vr");
+		ternary_77505 = QSTR(58385, "progs/dw_lance.mdl#vr");
 	}
 	else
 	{
-		ternary_77488 = QSTR(76173, "progs/dw_rail.mdl#vr");
+		ternary_77505 = QSTR(76180, "progs/dw_rail.mdl#vr");
 	}
-	lance = ternary_77488;
+	lance = ternary_77505;
 	// VR_Test_Check(p.weaponmodel2 == (data ? lance : WeaponIdToModel(WID_LIGHTNING, 0)),
 	t0 = QF(E(p)->weaponmodel2);
 	t1 = data != 0.0f;
 	if (t1)
 	{
-		ternary_77489 = lance;
+		ternary_77506 = lance;
 	}
 	else
 	{
-		ternary_77489 = qc::WeaponIdToModel(11.0f, 0.0f);
+		ternary_77506 = qc::WeaponIdToModel(11.0f, 0.0f);
 	}
-	t0 = QCPP_SEQ(QI(t0), ternary_77489);
+	t0 = QCPP_SEQ(QI(t0), ternary_77506);
 	// sprintf("the Crystal Lance drawn as itself (%s)", p.weaponmodel2));
-	QBUILTIN(qb::sprintf, QSTR(76306, "the Crystal Lance drawn as itself (%s)"), QF(E(p)->weaponmodel2));
+	QBUILTIN(qb::sprintf, QSTR(76313, "the Crystal Lance drawn as itself (%s)"), QF(E(p)->weaponmodel2));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(p.holsterweaponmodel0 == WeaponIdToModel(WID_SHOTGUN, 0),
 	t0 = QF(E(p)->holsterweaponmodel0);
 	t0 = QCPP_SEQ(QI(t0), qc::WeaponIdToModel(4.0f, 0.0f));
 	// sprintf("the holstered shotgun (the retired Rifle's variant) drawn as ours (%s)", p.holsterweaponmodel0));
-	QBUILTIN(qb::sprintf, QSTR(76307, "the holstered shotgun (the retired Rifle's variant) drawn as..."), QF(E(p)->holsterweaponmodel0));
+	QBUILTIN(qb::sprintf, QSTR(76314, "the holstered shotgun (the retired Rifle's variant) drawn as..."), QF(E(p)->holsterweaponmodel0));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(AD_WeaponModel(WID_SUPER_SHOTGUN, 0, world) == WeaponIdToModel(WID_SUPER_SHOTGUN, 0),
 	I(OFS_RETURN) = qc::AD_WeaponModel(5.0f, 0.0f, G->world);
 	t0 = F(OFS_RETURN);
 	// "a plain super shotgun drawn as ours");
-	qc::VR_Test_Check(float(QCPP_SEQ(QI(t0), qc::WeaponIdToModel(5.0f, 0.0f))), QSTR(76308, "a plain super shotgun drawn as ours"));
+	qc::VR_Test_Check(float(QCPP_SEQ(QI(t0), qc::WeaponIdToModel(5.0f, 0.0f))), QSTR(76315, "a plain super shotgun drawn as ours"));
 	// entity widow = WeaponInst_New(WeaponIdToBaseClipSize(WID_SUPER_SHOTGUN));
 	widow = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(5.0f));
 	// widow.wi_adup = ad_IT_UPGRADE_SSG;
-	QSETF(widow, fld::wi_adup, 834036, G->VR_ATT_DAGGER_);
+	QSETF(widow, fld::wi_adup, 834050, G->VR_ATT_DAGGER_);
 	// float adOn = vr_ad_data && AD_WeaponUpgraded(world, widow, ad_IT_UPGRADE_SSG);
 	if (G->vr_ad_data != 0.0f)
 	{
@@ -1291,10 +1291,10 @@ void DW_ModelsTest_Think ()
 	}
 	adOn = G->vr_ad_data && F(OFS_RETURN);
 	// VR_Test_Check(!adOn || AD_WeaponModel(WID_SUPER_SHOTGUN, 0, widow) == "progs/v_shot3.mdl#vr",
-	t0 = !adOn || QCPP_SEQ(qc::AD_WeaponModel(5.0f, 0.0f, widow), QSTR(70364, "progs/v_shot3.mdl#vr"));
+	t0 = !adOn || QCPP_SEQ(qc::AD_WeaponModel(5.0f, 0.0f, widow), QSTR(70371, "progs/v_shot3.mdl#vr"));
 	// sprintf("AD's Widowmaker still its own (%s)", AD_WeaponModel(WID_SUPER_SHOTGUN, 0, widow)));
 	I(OFS_RETURN) = qc::AD_WeaponModel(5.0f, 0.0f, widow);
-	QBUILTIN(qb::sprintf, QSTR(76309, "AD's Widowmaker still its own (%s)"), F(OFS_RETURN));
+	QBUILTIN(qb::sprintf, QSTR(76316, "AD's Widowmaker still its own (%s)"), F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// remove(widow);
 	QBUILTIN(qb::remove, widow);
@@ -1319,22 +1319,22 @@ void DW_ModelsTest (int p, float xRequest)
 		qc::DW_WeaponsTest_Give(p);
 		// p.weaponmodel = WeaponIdToModel(WID_SUPER_SHOTGUN, 0);
 		I(OFS_RETURN) = qc::WeaponIdToModel(5.0f, 0.0f);
-		QSETI(p, fld::weaponmodel, 834076, I(OFS_RETURN));
+		QSETI(p, fld::weaponmodel, 834090, I(OFS_RETURN));
 		// p.weaponmodel2 = WeaponIdToModel(WID_LIGHTNING, 0);
 		I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f);
-		QSETI(p, fld::weaponmodel2, 834081, I(OFS_RETURN));
+		QSETI(p, fld::weaponmodel2, 834095, I(OFS_RETURN));
 		// dw_mt_frames = 0;
 		G->dw_mt_frames = 0.0f;
 		// entity t = spawn();
 		t = QBUILTINI(qb::spawn);
 		// t.classname = "dw_modelstest";
-		QSETI(t, fld::classname, 834086, QSTR(76310, "dw_modelstest"));
+		QSETI(t, fld::classname, 834100, QSTR(76317, "dw_modelstest"));
 		// t.owner = p;
-		QSETI(t, fld::owner, 834088, p);
+		QSETI(t, fld::owner, 834102, p);
 		// t.think = DW_ModelsTest_Think;
-		QSETI(t, fld::think, 834090, G->DW_ModelsTest_Think);
+		QSETI(t, fld::think, 834104, G->DW_ModelsTest_Think);
 		// t.nextthink = time;
-		QSETF(t, fld::nextthink, 834092, G->time);
+		QSETF(t, fld::nextthink, 834106, G->time);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1360,23 +1360,23 @@ void DW_ModelsTest (int p, float xRequest)
 	// p.weaponinst.wi_dwvar = DW_VariantFor(wid);
 	t0 = QF(E(p)->weaponinst);
 	F(OFS_RETURN) = qc::DW_VariantFor(wid);
-	QSETF(QI(t0), fld::wi_dwvar, 834117, F(OFS_RETURN));
+	QSETF(QI(t0), fld::wi_dwvar, 834131, F(OFS_RETURN));
 	// VR_Scene_HoldGiven(p, cVR_MainHand);
 	qc::VR_Scene_HoldGiven(p, G->TRUE_);
 	// p.weaponmodel = WeaponIdToModel(wid, 0); // (as a hand's draw sets it: swapped for Dwell's by AD_SyncWeaponModels)
 	I(OFS_RETURN) = qc::WeaponIdToModel(wid, 0.0f);
-	QSETI(p, fld::weaponmodel, 834125, I(OFS_RETURN));
+	QSETI(p, fld::weaponmodel, 834139, I(OFS_RETURN));
 	// p.ammo_shells = 100;
-	QSETF(p, fld::ammo_shells, 834127, 100.0f);
+	QSETF(p, fld::ammo_shells, 834141, 100.0f);
 	// p.ammo_cells = 100;
-	QSETF(p, fld::ammo_cells, 834129, 100.0f);
+	QSETF(p, fld::ammo_cells, 834143, 100.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
 	// self = os;
 	G->self = os;
 	// bprint(sprintf("dwmodels: %s in the main hand\n", DW_VariantName(DW_VariantFor(wid))));
 	I(OFS_RETURN) = qc::DW_VariantName(qc::DW_VariantFor(wid));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76311, "dwmodels: %s in the main hand\n"), F(OFS_RETURN)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(76318, "dwmodels: %s in the main hand\n"), F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1388,7 +1388,7 @@ void DW_RifleGoneTest (int p)
 	float n, picks, shotguns, undecodable, c, armed, dwell, rifle, h, t0, t1;
 	int g_, pr, ternary, inst;
 	// VR_Test_BeginFlags("dwrifle", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76312, "dwrifle"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76319, "dwrifle"), G->TRUE_);
 	// float n, picks = 0, shotguns = 0, undecodable = 0;
 	picks = 0.0f;
 	shotguns = 0.0f;
@@ -1428,7 +1428,7 @@ void DW_RifleGoneTest (int p)
 	t1 = undecodable == 0.0f;
 	t0 = (picks > 0.0f) && t1;
 	// picks, shotguns, undecodable));
-	QBUILTIN(qb::sprintf, QSTR(76313, "the pool: %g weapons in 4000 picks (%g shotguns), every one ..."), picks, shotguns, undecodable);
+	QBUILTIN(qb::sprintf, QSTR(76320, "the pool: %g weapons in 4000 picks (%g shotguns), every one ..."), picks, shotguns, undecodable);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// vr_agt_player = p;
 	G->vr_agt_player = p;
@@ -1479,10 +1479,10 @@ void DW_RifleGoneTest (int p)
 					dwell = dwell + 1.0f;
 				}
 				// if(pr.netname == "Rifle" || strstrofs(pr.model, "dw_rifle", 0) >= 0) { rifle++; }
-				t0 = QCPP_SEQ(E(pr)->netname, QSTR(76314, "Rifle"));
+				t0 = QCPP_SEQ(E(pr)->netname, QSTR(76321, "Rifle"));
 				if (!QI(t0))
 				{
-					t1 = QBUILTINF(qb::strstrofs, QF(E(pr)->model), QSTR(76315, "dw_rifle"), 0.0f) >= 0.0f;
+					t1 = QBUILTINF(qb::strstrofs, QF(E(pr)->model), QSTR(76322, "dw_rifle"), 0.0f) >= 0.0f;
 				}
 				if (t0 || t1)
 				{
@@ -1502,22 +1502,22 @@ void DW_RifleGoneTest (int p)
 	t1 = rifle == 0.0f;
 	t0 = t0 && t1;
 	// sprintf("48 armed from the pool: %g weapons, %g with a Dwell variant, %g the Rifle", armed, dwell, rifle));
-	QBUILTIN(qb::sprintf, QSTR(76316, "48 armed from the pool: %g weapons, %g with a Dwell variant,..."), armed, dwell, rifle);
+	QBUILTIN(qb::sprintf, QSTR(76323, "48 armed from the pool: %g weapons, %g with a Dwell variant,..."), armed, dwell, rifle);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(DW_VariantFor(WID_SHOTGUN) == 0 && DW_VRModelOf(WID_SHOTGUN) == "",
-	t0 = qc::DW_VariantFor(4.0f) == 0.0f && QCPP_SEQ(qc::DW_VRModelOf(4.0f), QSTR(53418, ""));
+	t0 = qc::DW_VariantFor(4.0f) == 0.0f && QCPP_SEQ(qc::DW_VRModelOf(4.0f), QSTR(53425, ""));
 	// sprintf("a shotgun has no Dwell variant (%g) nor Dwell model (\"%s\")", DW_VariantFor(WID_SHOTGUN), DW_VRModelOf(WID_SHOTGUN)));
 	F(OFS_RETURN) = qc::DW_VariantFor(4.0f);
 	t1 = F(OFS_RETURN);
 	I(OFS_RETURN) = qc::DW_VRModelOf(4.0f);
-	QBUILTIN(qb::sprintf, QSTR(76317, "a shotgun has no Dwell variant (%g) nor Dwell model (\"%s\")"), t1, F(OFS_RETURN));
+	QBUILTIN(qb::sprintf, QSTR(76324, "a shotgun has no Dwell variant (%g) nor Dwell model (\"%s\")"), t1, F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// entity inst = WeaponInst_New(0);
 	inst = qc::WeaponInst_New(0.0f);
 	// inst.wi_dwvar = 3; // (an older save's Rifle record)
-	QSETF(inst, fld::wi_dwvar, 834264, 3.0f);
+	QSETF(inst, fld::wi_dwvar, 834278, 3.0f);
 	// VR_Test_Check(DW_WeaponModel(WID_SHOTGUN, inst) == "" && VR_AG_NameOf(WID_SHOTGUN, 0, inst) == WeaponNameOf(WID_SHOTGUN, 0),
-	t0 = QCPP_SEQ(qc::DW_WeaponModel(4.0f, inst), QSTR(53418, ""));
+	t0 = QCPP_SEQ(qc::DW_WeaponModel(4.0f, inst), QSTR(53425, ""));
 	if (QI(t0))
 	{
 		I(OFS_RETURN) = qc::VR_AG_NameOf(4.0f, 0.0f, inst);
@@ -1527,7 +1527,7 @@ void DW_RifleGoneTest (int p)
 	t0 = t0 && t1;
 	// sprintf("an older save's Rifle record is a plain shotgun: %s", VR_AG_NameOf(WID_SHOTGUN, 0, inst)));
 	I(OFS_RETURN) = qc::VR_AG_NameOf(4.0f, 0.0f, inst);
-	QBUILTIN(qb::sprintf, QSTR(76318, "an older save's Rifle record is a plain shotgun: %s"), F(OFS_RETURN));
+	QBUILTIN(qb::sprintf, QSTR(76325, "an older save's Rifle record is a plain shotgun: %s"), F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// remove(inst);
 	QBUILTIN(qb::remove, inst);
@@ -1549,7 +1549,7 @@ int DW_PickupTest_Make (int p, int xClass, int xSpawn)
 	// self = spawn();
 	G->self = QBUILTINI(qb::spawn);
 	// self.classname = xClass;
-	QSETI(G->self, fld::classname, 834301, xClass);
+	QSETI(G->self, fld::classname, 834315, xClass);
 	// setorigin(self, p.origin + v_forward * 64 + '0 0 16');
 	QBUILTIN(qb::setorigin, G->self, (E(p)->origin + (G->v_forward * 64.0f)) + glm::vec3(0.0f, 0.0f, 16.0f));
 	// vr_grab_made = world;
@@ -1568,11 +1568,11 @@ int DW_PickupTest_Make (int p, int xClass, int xSpawn)
 void DW_PickupTest (int p)
 {
 	QCPP_ENTERF(24656, 3);
-	float t1 = F(77507); // (read before written on a path: the VM's slot)
-	float touching, k, wid, ternary_77489, vr, ternary_77491, bits, bwid, ternary_77498, bit, ternary_77500, hand, ternary_77502, shells, t4, t5, t9;
-	int os, pk, ternary, ternary_77492, w, ternary_77495, b, wp, fp, t0;
+	float t1 = F(77524); // (read before written on a path: the VM's slot)
+	float touching, k, wid, ternary_77506, vr, ternary_77508, bits, bwid, ternary_77515, bit, ternary_77517, hand, ternary_77519, shells, t4, t5, t9;
+	int os, pk, ternary, ternary_77509, w, ternary_77512, b, wp, fp, t0;
 	// VR_Test_BeginFlags("dwpickup", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76319, "dwpickup"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76326, "dwpickup"), G->TRUE_);
 	// entity os = self;
 	os = G->self;
 	// self = p;
@@ -1586,16 +1586,16 @@ void DW_PickupTest (int p)
 	// float touching = p.touchinghand;
 	touching = E(p)->touchinghand;
 	// p.touchinghand = cVR_FakeHand; // (the body's touch: the first free hand)
-	QSETF(p, fld::touchinghand, 834334, G->VR_ATT_DAGGER_);
+	QSETF(p, fld::touchinghand, 834348, G->VR_ATT_DAGGER_);
 	// entity pk = DW_PickupTest_Make(p, "weapon_quad_shotgun", dw_weapon_quad_shotgun);
-	pk = qc::DW_PickupTest_Make(p, QSTR(76320, "weapon_quad_shotgun"), G->dw_weapon_quad_shotgun);
+	pk = qc::DW_PickupTest_Make(p, QSTR(76327, "weapon_quad_shotgun"), G->dw_weapon_quad_shotgun);
 	// self = pk; other = p; weapon_touch(); self = os;
 	G->self = pk;
 	G->other = p;
 	qc::weapon_touch();
 	G->self = os;
 	// VR_Test_Check(pk.model == "" && p.weapon == WID_SUPER_SHOTGUN && p.weaponinst.wi_dwvar == DW_VAR_ROTARY,
-	t0 = QI(QCPP_SEQ(E(pk)->model, QSTR(53418, "")));
+	t0 = QI(QCPP_SEQ(E(pk)->model, QSTR(53425, "")));
 	if (t0)
 	{
 		t1 = E(p)->weapon == 5.0f;
@@ -1609,25 +1609,25 @@ void DW_PickupTest (int p)
 	// sprintf("the map's Rotary Shotgun taken: weapon %g variant %g, pickup %s", p.weapon, p.weaponinst.wi_dwvar,
 	t1 = QF(E(p)->weaponinst);
 	// pk.model == "" ? "gone" : "still there"));
-	if (QCPP_SEQ(E(pk)->model, QSTR(53418, "")))
+	if (QCPP_SEQ(E(pk)->model, QSTR(53425, "")))
 	{
-		ternary = QSTR(57360, "gone");
+		ternary = QSTR(57367, "gone");
 	}
 	else
 	{
-		ternary = QSTR(58198, "still there");
+		ternary = QSTR(58205, "still there");
 	}
-	QBUILTIN(qb::sprintf, QSTR(76321, "the map's Rotary Shotgun taken: weapon %g variant %g, pickup..."), E(p)->weapon, E(QI(t1))->wi_dwvar, ternary);
+	QBUILTIN(qb::sprintf, QSTR(76328, "the map's Rotary Shotgun taken: weapon %g variant %g, pickup..."), E(p)->weapon, E(QI(t1))->wi_dwvar, ternary);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// pk = DW_PickupTest_Make(p, "weapon_railgun", dw_weapon_railgun);
-	pk = qc::DW_PickupTest_Make(p, QSTR(76322, "weapon_railgun"), G->dw_weapon_railgun);
+	pk = qc::DW_PickupTest_Make(p, QSTR(76329, "weapon_railgun"), G->dw_weapon_railgun);
 	// self = pk; other = p; weapon_touch(); self = os;
 	G->self = pk;
 	G->other = p;
 	qc::weapon_touch();
 	G->self = os;
 	// VR_Test_Check(pk.model == "" && p.weapon2 == WID_LIGHTNING && p.weaponinst2.wi_dwvar == DW_VAR_LANCE,
-	t0 = QI(QCPP_SEQ(E(pk)->model, QSTR(53418, "")));
+	t0 = QI(QCPP_SEQ(E(pk)->model, QSTR(53425, "")));
 	if (t0)
 	{
 		t1 = E(p)->weapon2 == 11.0f;
@@ -1640,10 +1640,10 @@ void DW_PickupTest (int p)
 	t0 = QI(QF(t0) && t1);
 	// sprintf("the map's Crystal Lance taken: off hand weapon %g variant %g", p.weapon2, p.weaponinst2.wi_dwvar));
 	t1 = QF(E(p)->weaponinst2);
-	QBUILTIN(qb::sprintf, QSTR(76323, "the map's Crystal Lance taken: off hand weapon %g variant %g"), E(p)->weapon2, E(QI(t1))->wi_dwvar);
+	QBUILTIN(qb::sprintf, QSTR(76330, "the map's Crystal Lance taken: off hand weapon %g variant %g"), E(p)->weapon2, E(QI(t1))->wi_dwvar);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// p.touchinghand = touching;
-	QSETF(p, fld::touchinghand, 834399, touching);
+	QSETF(p, fld::touchinghand, 834413, touching);
 	// for(k = 0; k < 2; k++)
 	k = 0.0f;
 	for (;;)
@@ -1653,40 +1653,40 @@ void DW_PickupTest (int p)
 		// float wid = k == 0 ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
 		if (k == 0.0f)
 		{
-			ternary_77489 = 5.0f;
+			ternary_77506 = 5.0f;
 		}
 		else
 		{
-			ternary_77489 = 11.0f;
+			ternary_77506 = 11.0f;
 		}
-		wid = ternary_77489;
+		wid = ternary_77506;
 		// float vr = k == 0 ? DW_VAR_ROTARY : DW_VAR_LANCE;
 		if (k == 0.0f)
 		{
-			ternary_77491 = G->TRUE_;
+			ternary_77508 = G->TRUE_;
 		}
 		else
 		{
-			ternary_77491 = G->VR_ATT_DAGGER_;
+			ternary_77508 = G->VR_ATT_DAGGER_;
 		}
-		vr = ternary_77491;
+		vr = ternary_77508;
 		// DW_PickupTest_Make(p, "toolgun", k == 0 ? toolgun_dw_rotary : toolgun_dw_lance);
 		if (k == 0.0f)
 		{
-			ternary_77492 = G->toolgun_dw_rotary;
+			ternary_77509 = G->toolgun_dw_rotary;
 		}
 		else
 		{
-			ternary_77492 = G->toolgun_dw_lance;
+			ternary_77509 = G->toolgun_dw_lance;
 		}
-		qc::DW_PickupTest_Make(p, QSTR(76324, "toolgun"), ternary_77492);
+		qc::DW_PickupTest_Make(p, QSTR(76331, "toolgun"), ternary_77509);
 		// entity w = vr_grab_made;
 		w = G->vr_grab_made;
 		// VR_Test_Check(w != world && w.classname == "thrown_weapon" && w.weapon == wid && w.weaponinst.wi_dwvar == vr &&
 		t0 = QI(w != G->world);
 		if (t0)
 		{
-			t1 = QCPP_SEQ(E(w)->classname, QSTR(53755, "thrown_weapon"));
+			t1 = QCPP_SEQ(E(w)->classname, QSTR(53762, "thrown_weapon"));
 		}
 		t0 = QI(QF(t0) && t1);
 		if (t0)
@@ -1708,7 +1708,7 @@ void DW_PickupTest (int p)
 		t0 = QI(QF(t0) && t1);
 		// DW_VariantName(vr), w.classname, w.weapon, w.weaponinst.wi_dwvar, w.model));
 		I(OFS_RETURN) = qc::DW_VariantName(vr);
-		QBUILTIN(qb::sprintf, QSTR(76325, "the toolgun's %s laid as a prop: %s, weapon %g variant %g, m..."), F(OFS_RETURN), QF(E(w)->classname), E(w)->weapon, E(E(w)->weaponinst)->wi_dwvar, QF(E(w)->model));
+		QBUILTIN(qb::sprintf, QSTR(76332, "the toolgun's %s laid as a prop: %s, weapon %g variant %g, m..."), F(OFS_RETURN), QF(E(w)->classname), E(w)->weapon, E(E(w)->weaponinst)->wi_dwvar, QF(E(w)->model));
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// if(k == 0 && w != world)
 		t1 = w != G->world;
@@ -1719,7 +1719,7 @@ void DW_PickupTest (int p)
 			t0 = QI(QF(t0) == qc::VR_ClipSizeOf(5.0f, QI(QF(E(w)->weaponinst))));
 			// sprintf("the toolgun's Rotary Shotgun comes loaded: %g", w.weaponinst.wi_clip));
 			t1 = QF(E(w)->weaponinst);
-			QBUILTIN(qb::sprintf, QSTR(76326, "the toolgun's Rotary Shotgun comes loaded: %g"), E(QI(t1))->wi_clip);
+			QBUILTIN(qb::sprintf, QSTR(76333, "the toolgun's Rotary Shotgun comes loaded: %g"), E(QI(t1))->wi_clip);
 			qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		}
 		// }
@@ -1738,40 +1738,40 @@ void DW_PickupTest (int p)
 		// DW_PickupTest_Make(p, "toolgun", k == 0 ? toolgun_bloody_sg : toolgun_bloody_ssg);
 		if (k == 0.0f)
 		{
-			ternary_77495 = G->toolgun_bloody_sg;
+			ternary_77512 = G->toolgun_bloody_sg;
 		}
 		else
 		{
-			ternary_77495 = G->toolgun_bloody_ssg;
+			ternary_77512 = G->toolgun_bloody_ssg;
 		}
-		qc::DW_PickupTest_Make(p, QSTR(76324, "toolgun"), ternary_77495);
+		qc::DW_PickupTest_Make(p, QSTR(76331, "toolgun"), ternary_77512);
 		// entity b = vr_grab_made;
 		b = G->vr_grab_made;
 		// float bwid = k == 0 ? WID_SHOTGUN : WID_SUPER_SHOTGUN;
 		if (k == 0.0f)
 		{
-			ternary_77498 = 4.0f;
+			ternary_77515 = 4.0f;
 		}
 		else
 		{
-			ternary_77498 = 5.0f;
+			ternary_77515 = 5.0f;
 		}
-		bwid = ternary_77498;
+		bwid = ternary_77515;
 		// float bit = k == 0 ? MG3_BLOODY_SG : MG3_BLOODY_SSG;
 		if (k == 0.0f)
 		{
-			ternary_77500 = G->TRUE_;
+			ternary_77517 = G->TRUE_;
 		}
 		else
 		{
-			ternary_77500 = G->VR_ATT_DAGGER_;
+			ternary_77517 = G->VR_ATT_DAGGER_;
 		}
-		bit = ternary_77500;
+		bit = ternary_77517;
 		// VR_Test_Check(b != world && b.classname == "thrown_weapon" && b.weapon == bwid && b.vr_bloody_bit == bit &&
 		t0 = QI(b != G->world);
 		if (t0)
 		{
-			t1 = QCPP_SEQ(E(b)->classname, QSTR(53755, "thrown_weapon"));
+			t1 = QCPP_SEQ(E(b)->classname, QSTR(53762, "thrown_weapon"));
 		}
 		t0 = QI(QF(t0) && t1);
 		if (t0)
@@ -1792,7 +1792,7 @@ void DW_PickupTest (int p)
 		}
 		t0 = QI(QF(t0) && t1);
 		// b.netname, b.classname, b.weapon, b.vr_bloody_bit, b.model));
-		QBUILTIN(qb::sprintf, QSTR(76327, "the toolgun's %s laid as a prop: %s, weapon %g, bit %g, mode..."), QF(E(b)->netname), QF(E(b)->classname), E(b)->weapon, E(b)->vr_bloody_bit, QF(E(b)->model));
+		QBUILTIN(qb::sprintf, QSTR(76334, "the toolgun's %s laid as a prop: %s, weapon %g, bit %g, mode..."), QF(E(b)->netname), QF(E(b)->classname), E(b)->weapon, E(b)->vr_bloody_bit, QF(E(b)->model));
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// if(b == world) { continue; }
 		if (b == G->world)
@@ -1803,13 +1803,13 @@ void DW_PickupTest (int p)
 		{
 			if (k == 0.0f)
 			{
-				ternary_77502 = G->TRUE_;
+				ternary_77519 = G->TRUE_;
 			}
 			else
 			{
-				ternary_77502 = G->cVR_OffHand;
+				ternary_77519 = G->cVR_OffHand;
 			}
-			hand = ternary_77502;
+			hand = ternary_77519;
 			// self = p;
 			G->self = p;
 			// VRGiveEntWeapon(p, hand, WID_FIST, 0, 0);
@@ -1844,7 +1844,7 @@ void DW_PickupTest (int p)
 			t9 = (E(p)->weapon * (hand != G->cVR_OffHand)) + (E(p)->weapon2 * (hand == G->cVR_OffHand));
 			F(OFS_RETURN) = qc::MG3_BloodyBits();
 			// shells, p.ammo_shells));
-			QBUILTIN(qb::sprintf, QSTR(76328, "taken: the hand holds %g, bloody bits %g, shells %g -> %g"), t9, F(OFS_RETURN), shells, E(p)->ammo_shells);
+			QBUILTIN(qb::sprintf, QSTR(76335, "taken: the hand holds %g, bloody bits %g, shells %g -> %g"), t9, F(OFS_RETURN), shells, E(p)->ammo_shells);
 			qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 			// }
 		}
@@ -1866,14 +1866,14 @@ int DW_GateTest_Find (int xField, int xValue, int xClass)
 	// entity e = world;
 	e = G->world;
 	// while((e = find(e, classname, xClass)))
-s834610:
+s834624:
 	QCPP_LOOP(4);
 	QBUILTIN(qb::find, e, fld::classname, xClass);
 	e = I(OFS_RETURN);
 	if (QI(F(OFS_RETURN)))
 	{
 		// if((xField == "target" ? e.target : e.targetname) == xValue) { return e; }
-		if (QCPP_SEQ(xField, QSTR(68502, "target")))
+		if (QCPP_SEQ(xField, QSTR(68509, "target")))
 		{
 			ternary = E(e)->target;
 		}
@@ -1881,7 +1881,7 @@ s834610:
 		{
 			ternary = E(e)->targetname;
 		}
-		if (!QCPP_SEQ(ternary, xValue)) goto s834610;
+		if (!QCPP_SEQ(ternary, xValue)) goto s834624;
 		return QRET(e);
 	}
 	// return world;
@@ -1892,16 +1892,16 @@ s834610:
 void DW_GateTest_Think ()
 {
 	QCPP_ENTERF(24658, 5);
-	float t3 = F(87986); // (read before written on a path: the VM's slot)
+	float t3 = F(88003); // (read before written on a path: the VM's slot)
 	float open, k, t0;
-	int p, w1, w2, dest, ternary, t, sheet, ternary_77491, d, os;
+	int p, w1, w2, dest, ternary, t, sheet, ternary_77508, d, os;
 	glm::vec3 mid, from;
 	// entity p = self.owner;
 	p = E(G->self)->owner;
 	// entity w1 = DW_GateTest_Find("targetname", "ep1_fakewall", "func_wall");
-	w1 = qc::DW_GateTest_Find(QSTR(68501, "targetname"), QSTR(76329, "ep1_fakewall"), QSTR(64026, "func_wall"));
+	w1 = qc::DW_GateTest_Find(QSTR(68508, "targetname"), QSTR(76336, "ep1_fakewall"), QSTR(64033, "func_wall"));
 	// entity w2 = DW_GateTest_Find("targetname", "ep2_fakewall", "func_wall");
-	w2 = qc::DW_GateTest_Find(QSTR(68501, "targetname"), QSTR(76330, "ep2_fakewall"), QSTR(64026, "func_wall"));
+	w2 = qc::DW_GateTest_Find(QSTR(68508, "targetname"), QSTR(76337, "ep2_fakewall"), QSTR(64033, "func_wall"));
 	// float open = w1 && w2 && w1.solid == SOLID_NOT && w2.solid == SOLID_NOT && !w1.modelindex && !w2.modelindex &&
 	t0 = QF(w1) && QF(w2);
 	if (QI(t0))
@@ -1939,12 +1939,12 @@ void DW_GateTest_Think ()
 	if ((!open) && (G->time < G->dw_gt_until))
 	{
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 834668, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 834682, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// VR_Test_Check(open, sprintf("the corridors' walls toggled away (solid %g, %g)", w1.solid, w2.solid));
-	QBUILTIN(qb::sprintf, QSTR(76331, "the corridors' walls toggled away (solid %g, %g)"), E(w1)->solid, E(w2)->solid);
+	QBUILTIN(qb::sprintf, QSTR(76338, "the corridors' walls toggled away (solid %g, %g)"), E(w1)->solid, E(w2)->solid);
 	qc::VR_Test_Check(open, QI(F(OFS_RETURN)));
 	// for(k = 1; k <= 2; k++)
 	k = 1.0f;
@@ -1955,25 +1955,25 @@ void DW_GateTest_Think ()
 		// string dest = k == 1 ? "ep1_tunneltele" : "ep2_tunneltele";
 		if (k == 1.0f)
 		{
-			ternary = QSTR(76332, "ep1_tunneltele");
+			ternary = QSTR(76339, "ep1_tunneltele");
 		}
 		else
 		{
-			ternary = QSTR(76333, "ep2_tunneltele");
+			ternary = QSTR(76340, "ep2_tunneltele");
 		}
 		dest = ternary;
 		// entity t = DW_GateTest_Find("target", dest, "trigger_teleport");
-		t = qc::DW_GateTest_Find(QSTR(68502, "target"), dest, QSTR(53544, "trigger_teleport"));
+		t = qc::DW_GateTest_Find(QSTR(68509, "target"), dest, QSTR(53551, "trigger_teleport"));
 		// entity sheet = DW_GateTest_Find("targetname", k == 1 ? "ep1_portal" : "ep2_portal", "func_fade");
 		if (k == 1.0f)
 		{
-			ternary_77491 = QSTR(76334, "ep1_portal");
+			ternary_77508 = QSTR(76341, "ep1_portal");
 		}
 		else
 		{
-			ternary_77491 = QSTR(76335, "ep2_portal");
+			ternary_77508 = QSTR(76342, "ep2_portal");
 		}
-		sheet = qc::DW_GateTest_Find(QSTR(68501, "targetname"), ternary_77491, QSTR(76336, "func_fade"));
+		sheet = qc::DW_GateTest_Find(QSTR(68508, "targetname"), ternary_77508, QSTR(76343, "func_fade"));
 		// entity d = find(world, targetname, dest);
 		d = QBUILTINI(qb::find, G->world, fld::targetname, dest);
 		// if(!t || !sheet || !d)
@@ -1981,7 +1981,7 @@ void DW_GateTest_Think ()
 		if (t0 || QCPP_ENOT(d))
 		{
 			// VR_Test_Check(FALSE, sprintf("episode %g's teleporter, portal sheet and destination found", k));
-			QBUILTIN(qb::sprintf, QSTR(76337, "episode %g's teleporter, portal sheet and destination found"), k);
+			QBUILTIN(qb::sprintf, QSTR(76344, "episode %g's teleporter, portal sheet and destination found"), k);
 			qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 			// continue;
 			// vector mid = (t.absmin + t.absmax) * 0.5;
@@ -1999,16 +1999,16 @@ void DW_GateTest_Think ()
 			// VR_Test_Check(trace_fraction >= 1 || trace_ent == t, sprintf("episode %g: walkable from the portal to its "
 			t0 = (G->trace_fraction >= 1.0f) || (G->trace_ent == t);
 			// trace_ent.classname, trace_ent.owner.classname));
-			QBUILTIN(qb::sprintf, QSTR(76338, "episode %g: walkable from the portal to its teleporter (%v t..."), k, from, mid, G->trace_endpos, QF(E(G->trace_ent)->classname), QF(E(E(G->trace_ent)->owner)->classname));
+			QBUILTIN(qb::sprintf, QSTR(76345, "episode %g: walkable from the portal to its teleporter (%v t..."), k, from, mid, G->trace_endpos, QF(E(G->trace_ent)->classname), QF(E(E(G->trace_ent)->owner)->classname));
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(!(t.cu_customflags & cu_CFL_LOCKED), sprintf("episode %g's teleporter unlocked", k));
 			t0 = !(float)((int)E(t)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-			QBUILTIN(qb::sprintf, QSTR(76339, "episode %g's teleporter unlocked"), k);
+			QBUILTIN(qb::sprintf, QSTR(76346, "episode %g's teleporter unlocked"), k);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// setorigin(p, mid);
 			QBUILTIN(qb::setorigin, p, mid);
 			// p.velocity = '0 0 0';
-			QSETV3(p, fld::velocity, 834766, glm::vec3(0.0f, 0.0f, 0.0f));
+			QSETV3(p, fld::velocity, 834780, glm::vec3(0.0f, 0.0f, 0.0f));
 			// entity os = self;
 			os = G->self;
 			// self = t; other = p;
@@ -2021,7 +2021,7 @@ void DW_GateTest_Think ()
 			// VR_Test_Check(vlen(p.origin - d.origin) < 64, sprintf("episode %g's teleporter took the player to %v (%v)", k,
 			t0 = qbi::vlen(E(p)->origin - E(d)->origin) < 64.0f;
 			// d.origin, p.origin));
-			QBUILTIN(qb::sprintf, QSTR(76340, "episode %g's teleporter took the player to %v (%v)"), k, E(d)->origin, E(p)->origin);
+			QBUILTIN(qb::sprintf, QSTR(76347, "episode %g's teleporter took the player to %v (%v)"), k, E(d)->origin, E(p)->origin);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// }
 		}
@@ -2039,15 +2039,15 @@ void DW_GateTest_Think ()
 void DW_GateTest (int p)
 {
 	QCPP_ENTERF(24659, 3);
-	float t1 = F(87986); // (read before written on a path: the VM's slot)
+	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	float k, t0;
 	int r1, r2, ped, ternary, os, t;
 	// VR_Test_BeginFlags("dwgate", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76341, "dwgate"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76348, "dwgate"), G->TRUE_);
 	// entity r1 = DW_GateTest_Find("targetname", "rune1_set", "trigger_relay");
-	r1 = qc::DW_GateTest_Find(QSTR(68501, "targetname"), QSTR(76342, "rune1_set"), QSTR(75855, "trigger_relay"));
+	r1 = qc::DW_GateTest_Find(QSTR(68508, "targetname"), QSTR(76349, "rune1_set"), QSTR(75862, "trigger_relay"));
 	// entity r2 = DW_GateTest_Find("targetname", "rune2_set", "trigger_relay");
-	r2 = qc::DW_GateTest_Find(QSTR(68501, "targetname"), QSTR(76343, "rune2_set"), QSTR(75855, "trigger_relay"));
+	r2 = qc::DW_GateTest_Find(QSTR(68508, "targetname"), QSTR(76350, "rune2_set"), QSTR(75862, "trigger_relay"));
 	// VR_Test_Check(r1 && r2 && !(r1.cu_customflags & cu_CFL_LOCKED) && !(r2.cu_customflags & cu_CFL_LOCKED),
 	t0 = QF(r1) && QF(r2);
 	if (QI(t0))
@@ -2060,7 +2060,7 @@ void DW_GateTest (int p)
 		t1 = !(float)((int)E(r2)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	}
 	// "the pedestals' relays unlocked by the spawn point's targets (start1_targets)");
-	qc::VR_Test_Check(float(t0 && t1), QSTR(76344, "the pedestals' relays unlocked by the spawn point's targets ..."));
+	qc::VR_Test_Check(float(t0 && t1), QSTR(76351, "the pedestals' relays unlocked by the spawn point's targets ..."));
 	// for(k = 1; k <= 2; k++)
 	k = 1.0f;
 	for (;;)
@@ -2070,16 +2070,16 @@ void DW_GateTest (int p)
 		// entity ped = DW_GateTest_Find("target", k == 1 ? "rune1_set" : "rune2_set", "trigger_once");
 		if (k == 1.0f)
 		{
-			ternary = QSTR(76342, "rune1_set");
+			ternary = QSTR(76349, "rune1_set");
 		}
 		else
 		{
-			ternary = QSTR(76343, "rune2_set");
+			ternary = QSTR(76350, "rune2_set");
 		}
-		ped = qc::DW_GateTest_Find(QSTR(68502, "target"), ternary, QSTR(55117, "trigger_once"));
+		ped = qc::DW_GateTest_Find(QSTR(68509, "target"), ternary, QSTR(55124, "trigger_once"));
 		// VR_Test_Check(ped != world, sprintf("rune %g's pedestal found", k));
 		t0 = ped != G->world;
-		QBUILTIN(qb::sprintf, QSTR(76345, "rune %g's pedestal found"), k);
+		QBUILTIN(qb::sprintf, QSTR(76352, "rune %g's pedestal found"), k);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(!ped) { continue; }
 		if (!ped)
@@ -2105,13 +2105,13 @@ void DW_GateTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_gatetest";
-	QSETI(t, fld::classname, 834852, QSTR(76346, "dw_gatetest"));
+	QSETI(t, fld::classname, 834866, QSTR(76353, "dw_gatetest"));
 	// t.owner = p;
-	QSETI(t, fld::owner, 834854, p);
+	QSETI(t, fld::owner, 834868, p);
 	// t.think = DW_GateTest_Think;
-	QSETI(t, fld::think, 834856, G->DW_GateTest_Think);
+	QSETI(t, fld::think, 834870, G->DW_GateTest_Think);
 	// t.nextthink = time + 0.1;
-	QSETF(t, fld::nextthink, 834859, G->time + 0.100000001f);
+	QSETF(t, fld::nextthink, 834873, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2120,14 +2120,14 @@ void DW_GateTest (int p)
 void DW_KamiTest_Think ()
 {
 	QCPP_ENTERF(24660, 5);
-	float t1 = F(87986); // (read before written on a path: the VM's slot)
+	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	int p, k, t0;
 	// entity p = self.owner;
 	p = E(G->self)->owner;
 	// entity k = dw_kt_kami;
 	k = G->dw_kt_kami;
 	// if(k.classname == "monster_kamikaze" && k.takedamage != DAMAGE_NO && time < dw_kt_born + 15)
-	t0 = QI(QCPP_SEQ(E(k)->classname, QSTR(55772, "monster_kamikaze")));
+	t0 = QI(QCPP_SEQ(E(k)->classname, QSTR(55779, "monster_kamikaze")));
 	if (t0)
 	{
 		t1 = E(k)->takedamage != G->cVR_OffHand;
@@ -2143,7 +2143,7 @@ void DW_KamiTest_Think ()
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(p));
 		G->dw_kt_last = qbi::vlen(QV(OFS_RETURN) - E(k)->origin);
 		// self.nextthink = time + 0.05;
-		QSETF(G->self, fld::nextthink, 834882, G->time + 0.0500000007f);
+		QSETF(G->self, fld::nextthink, 834896, G->time + 0.0500000007f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -2151,28 +2151,28 @@ void DW_KamiTest_Think ()
 	if (!QI(E(G->self)->cnt))
 	{
 		// self.cnt = 1;
-		QSETF(G->self, fld::cnt, 834887, 1.0f);
+		QSETF(G->self, fld::cnt, 834901, 1.0f);
 		// self.ltime = time;
-		QSETF(G->self, fld::ltime, 834889, G->time);
+		QSETF(G->self, fld::ltime, 834903, G->time);
 		// self.nextthink = time + 0.3;
-		QSETF(G->self, fld::nextthink, 834892, G->time + 0.300000012f);
+		QSETF(G->self, fld::nextthink, 834906, G->time + 0.300000012f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// VR_Test_Check(self.ltime >= dw_kt_born + 0.5, sprintf("it chased first: burst %.2f s after it was made, %g units away",
 	t0 = QI(E(G->self)->ltime >= (G->dw_kt_born + 0.5f));
 	// self.ltime - dw_kt_born, dw_kt_far));
-	QBUILTIN(qb::sprintf, QSTR(76347, "it chased first: burst %.2f s after it was made, %g units aw..."), E(G->self)->ltime - G->dw_kt_born, G->dw_kt_far);
+	QBUILTIN(qb::sprintf, QSTR(76354, "it chased first: burst %.2f s after it was made, %g units aw..."), E(G->self)->ltime - G->dw_kt_born, G->dw_kt_far);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// VR_Test_Check(self.ltime < dw_kt_born + 15, "it burst within 15 s");
-	qc::VR_Test_Check(float(E(G->self)->ltime < (G->dw_kt_born + 15.0f)), QSTR(76348, "it burst within 15 s"));
+	qc::VR_Test_Check(float(E(G->self)->ltime < (G->dw_kt_born + 15.0f)), QSTR(76355, "it burst within 15 s"));
 	// VR_Test_Check(dw_kt_last < 100, sprintf("it burst near the player: %.0f units from him", dw_kt_last));
 	t0 = QI(G->dw_kt_last < 100.0f);
-	QBUILTIN(qb::sprintf, QSTR(76349, "it burst near the player: %.0f units from him"), G->dw_kt_last);
+	QBUILTIN(qb::sprintf, QSTR(76356, "it burst near the player: %.0f units from him"), G->dw_kt_last);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// VR_Test_Check(dw_boom_count > dw_kt_booms, sprintf("its explosion drawn (%g explosions)", dw_boom_count - dw_kt_booms));
 	t0 = QI(G->dw_boom_count > G->dw_kt_booms);
-	QBUILTIN(qb::sprintf, QSTR(76350, "its explosion drawn (%g explosions)"), G->dw_boom_count - G->dw_kt_booms);
+	QBUILTIN(qb::sprintf, QSTR(76357, "its explosion drawn (%g explosions)"), G->dw_boom_count - G->dw_kt_booms);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
@@ -2190,7 +2190,7 @@ void DW_KamiTest (int p)
 	int os, t;
 	glm::vec3 v0, v1;
 	// VR_Test_BeginFlags("dwkami", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76351, "dwkami"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76358, "dwkami"), G->TRUE_);
 	// float yaw, best = 0, bestYaw = 0;
 	best = 0.0f;
 	bestYaw = 0.0f;
@@ -2217,7 +2217,7 @@ void DW_KamiTest (int p)
 	G->dw_kt_far = qbi::min_(500.0f, best - 32.0f);
 	// VR_Test_Check(dw_kt_far >= 250, sprintf("room for the chase: %g units clear at yaw %g", best, bestYaw));
 	t0 = G->dw_kt_far >= 250.0f;
-	QBUILTIN(qb::sprintf, QSTR(76352, "room for the chase: %g units clear at yaw %g"), best, bestYaw);
+	QBUILTIN(qb::sprintf, QSTR(76359, "room for the chase: %g units clear at yaw %g"), best, bestYaw);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// entity os = self;
 	os = G->self;
@@ -2229,7 +2229,7 @@ void DW_KamiTest (int p)
 	QBUILTIN(qb::setorigin, G->self, v0 + (QV(OFS_RETURN) * G->dw_kt_far));
 	// self.angles = '0 1 0' * (bestYaw + 180);
 	v0 = glm::vec3(0.0f, 1.0f, 0.0f) * (bestYaw + 180.0f);
-	QSETV3(G->self, fld::angles, 834984, v0);
+	QSETV3(G->self, fld::angles, 834998, v0);
 	// dw_monster_kamikaze();
 	qc::dw_monster_kamikaze();
 	// dw_kt_kami = self;
@@ -2245,13 +2245,13 @@ void DW_KamiTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_kamitest";
-	QSETI(t, fld::classname, 834994, QSTR(76353, "dw_kamitest"));
+	QSETI(t, fld::classname, 835008, QSTR(76360, "dw_kamitest"));
 	// t.owner = p;
-	QSETI(t, fld::owner, 834996, p);
+	QSETI(t, fld::owner, 835010, p);
 	// t.think = DW_KamiTest_Think;
-	QSETI(t, fld::think, 834998, G->DW_KamiTest_Think);
+	QSETI(t, fld::think, 835012, G->DW_KamiTest_Think);
 	// t.nextthink = time + 0.5; // (its start, walkmonster_start's, has given it its damage by then)
-	QSETF(t, fld::nextthink, 835001, G->time + 0.5f);
+	QSETF(t, fld::nextthink, 835015, G->time + 0.5f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2294,24 +2294,24 @@ void DW_StuckTest_Think ()
 	if (inside && (G->time < G->dw_st_until))
 	{
 		// self.nextthink = time + 0.05;
-		QSETF(G->self, fld::nextthink, 835039, G->time + 0.0500000007f);
+		QSETF(G->self, fld::nextthink, 835053, G->time + 0.0500000007f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// VR_Test_Check(!inside, sprintf("the player put out of its box: at %v, its box %v to %v", p.origin, b.absmin, b.absmax));
 	t0 = !inside;
-	QBUILTIN(qb::sprintf, QSTR(76354, "the player put out of its box: at %v, its box %v to %v"), E(p)->origin, E(b)->absmin, E(b)->absmax);
+	QBUILTIN(qb::sprintf, QSTR(76361, "the player put out of its box: at %v, its box %v to %v"), E(p)->origin, E(b)->absmin, E(b)->absmax);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// tracebox(p.origin, p.mins, p.maxs, p.origin, FALSE, p);
 	QBUILTIN(qb::tracebox, E(p)->origin, E(p)->mins, E(p)->maxs, E(p)->origin, G->cVR_OffHand, p);
 	// VR_Test_Check(!trace_startsolid, sprintf("he is free there (in %s)", trace_ent.classname));
 	t0 = !G->trace_startsolid;
-	QBUILTIN(qb::sprintf, QSTR(76355, "he is free there (in %s)"), QF(E(G->trace_ent)->classname));
+	QBUILTIN(qb::sprintf, QSTR(76362, "he is free there (in %s)"), QF(E(G->trace_ent)->classname));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vlen(p.origin - dw_st_from) < 240, sprintf("moved %.0f units: just outside it", vlen(p.origin - dw_st_from)));
 	t0 = qbi::vlen(E(p)->origin - G->dw_st_from) < 240.0f;
 	F(OFS_RETURN) = qbi::vlen(E(p)->origin - G->dw_st_from);
-	QBUILTIN(qb::sprintf, QSTR(76356, "moved %.0f units: just outside it"), F(OFS_RETURN));
+	QBUILTIN(qb::sprintf, QSTR(76363, "moved %.0f units: just outside it"), F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
@@ -2327,11 +2327,11 @@ void DW_StuckTest (int p)
 	QCPP_ENTERF(24663, 3);
 	int b, t;
 	// VR_Test_BeginFlags("dwstuck", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76357, "dwstuck"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76364, "dwstuck"), G->TRUE_);
 	// entity b = find(world, classname, "monster_d2boss");
-	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55776, "monster_d2boss"));
+	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55783, "monster_d2boss"));
 	// VR_Test_Check(b != world, "the map's Sculptor found");
-	qc::VR_Test_Check(float(b != G->world), QSTR(76358, "the map's Sculptor found"));
+	qc::VR_Test_Check(float(b != G->world), QSTR(76365, "the map's Sculptor found"));
 	// if(!b) { VR_Test_Verdict(); return; }
 	if (!b)
 	{
@@ -2341,29 +2341,29 @@ void DW_StuckTest (int p)
 	// DW_D2_FightBox(b);
 	qc::DW_D2_FightBox(b);
 	// b.think = dw_d2_think;
-	QSETI(b, fld::think, 835098, G->dw_d2_think);
+	QSETI(b, fld::think, 835112, G->dw_d2_think);
 	// b.nextthink = time + 0.1;
-	QSETF(b, fld::nextthink, 835101, G->time + 0.100000001f);
+	QSETF(b, fld::nextthink, 835115, G->time + 0.100000001f);
 	// dw_st_from = b.origin + '60 0 0';
 	G->dw_st_from = E(b)->origin + glm::vec3(60.0f, 0.0f, 0.0f);
 	// setorigin(p, dw_st_from);
 	QBUILTIN(qb::setorigin, p, G->dw_st_from);
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 835108, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(p, fld::velocity, 835122, glm::vec3(0.0f, 0.0f, 0.0f));
 	// dw_st_until = time + 3;
 	G->dw_st_until = G->time + 3.0f;
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_stucktest";
-	QSETI(t, fld::classname, 835113, QSTR(76359, "dw_stucktest"));
+	QSETI(t, fld::classname, 835127, QSTR(76366, "dw_stucktest"));
 	// t.owner = p;
-	QSETI(t, fld::owner, 835115, p);
+	QSETI(t, fld::owner, 835129, p);
 	// t.enemy = b;
-	QSETI(t, fld::enemy, 835117, b);
+	QSETI(t, fld::enemy, 835131, b);
 	// t.think = DW_StuckTest_Think;
-	QSETI(t, fld::think, 835119, G->DW_StuckTest_Think);
+	QSETI(t, fld::think, 835133, G->DW_StuckTest_Think);
 	// t.nextthink = time + 0.05;
-	QSETF(t, fld::nextthink, 835122, G->time + 0.0500000007f);
+	QSETF(t, fld::nextthink, 835136, G->time + 0.0500000007f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2384,41 +2384,41 @@ void DW_LanceTest_Think ()
 	if (G->dw_lt_frames == 3.0f)
 	{
 		// VR_Test_BeginFlags("dwlance", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTR(76145, "dwlance"), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTR(76152, "dwlance"), G->TRUE_);
 		// VR_Test_Check(DW_Data(), "Dwell's data found (its folder)");
-		qc::VR_Test_Check(qc::DW_Data(), QSTR(76304, "Dwell's data found (its folder)"));
+		qc::VR_Test_Check(qc::DW_Data(), QSTR(76311, "Dwell's data found (its folder)"));
 		// VR_Test_Check(p.weaponmodel == "progs/dw_lance.mdl#vr", sprintf("the Lance drawn as a lance (%s)", p.weaponmodel));
-		t0 = QCPP_SEQ(E(p)->weaponmodel, QSTR(58378, "progs/dw_lance.mdl#vr"));
-		QBUILTIN(qb::sprintf, QSTR(76360, "the Lance drawn as a lance (%s)"), QF(E(p)->weaponmodel));
+		t0 = QCPP_SEQ(E(p)->weaponmodel, QSTR(58385, "progs/dw_lance.mdl#vr"));
+		QBUILTIN(qb::sprintf, QSTR(76367, "the Lance drawn as a lance (%s)"), QF(E(p)->weaponmodel));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// self = p;
 		G->self = p;
 		// VR_Test_Check(DW_LanceHeld(cVR_MainHand), "its blow the crystal head's (DW_LanceMelee)");
-		qc::VR_Test_Check(qc::DW_LanceHeld(G->TRUE_), QSTR(76361, "its blow the crystal head's (DW_LanceMelee)"));
+		qc::VR_Test_Check(qc::DW_LanceHeld(G->TRUE_), QSTR(76368, "its blow the crystal head's (DW_LanceMelee)"));
 		// self = os;
 		G->self = os;
 		// cvar_set("vr_dw_lance_pole", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51960, "vr_dw_lance_pole"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(51967, "vr_dw_lance_pole"), QSTR(53525, "0"));
 		// p.weaponmodel = WeaponIdToModel(WID_LIGHTNING, 0); // (as a hand's draw sets it: swapped by AD_SyncWeaponModels)
 		I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f);
-		QSETI(p, fld::weaponmodel, 835158, I(OFS_RETURN));
+		QSETI(p, fld::weaponmodel, 835172, I(OFS_RETURN));
 		// else if(dw_lt_frames == 6)
 	}
 	else if (G->dw_lt_frames == 6.0f)
 	{
 		// VR_Test_Check(p.weaponmodel == "progs/dw_rail.mdl#vr", sprintf("vr_dw_lance_pole 0: the pistol (%s)", p.weaponmodel));
-		t0 = QCPP_SEQ(E(p)->weaponmodel, QSTR(76173, "progs/dw_rail.mdl#vr"));
-		QBUILTIN(qb::sprintf, QSTR(76362, "vr_dw_lance_pole 0: the pistol (%s)"), QF(E(p)->weaponmodel));
+		t0 = QCPP_SEQ(E(p)->weaponmodel, QSTR(76180, "progs/dw_rail.mdl#vr"));
+		QBUILTIN(qb::sprintf, QSTR(76369, "vr_dw_lance_pole 0: the pistol (%s)"), QF(E(p)->weaponmodel));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// self = p;
 		G->self = p;
 		// VR_Test_Check(!DW_LanceHeld(cVR_MainHand), "vr_dw_lance_pole 0: the gun's club");
-		qc::VR_Test_Check(float(!qc::DW_LanceHeld(G->TRUE_)), QSTR(76363, "vr_dw_lance_pole 0: the gun's club"));
+		qc::VR_Test_Check(float(!qc::DW_LanceHeld(G->TRUE_)), QSTR(76370, "vr_dw_lance_pole 0: the gun's club"));
 		// self = os;
 		G->self = os;
 		// cvar_set("vr_dw_lance_pole", ftos(dw_lt_was));
 		QBUILTIN(qb::ftos, G->dw_lt_was);
-		QBUILTIN(qb::cvar_set, QSTR(51960, "vr_dw_lance_pole"), F(OFS_RETURN));
+		QBUILTIN(qb::cvar_set, QSTR(51967, "vr_dw_lance_pole"), F(OFS_RETURN));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// remove(self);
@@ -2427,7 +2427,7 @@ void DW_LanceTest_Think ()
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 835187, G->time);
+	QSETF(G->self, fld::nextthink, 835201, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2438,9 +2438,9 @@ void DW_LanceTest (int p)
 	QCPP_ENTERF(24665, 2);
 	int t;
 	// dw_lt_was = cvar("vr_dw_lance_pole");
-	G->dw_lt_was = QBUILTINF(qb::cvar, QSTR(51960, "vr_dw_lance_pole"));
+	G->dw_lt_was = QBUILTINF(qb::cvar, QSTR(51967, "vr_dw_lance_pole"));
 	// cvar_set("vr_dw_lance_pole", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51960, "vr_dw_lance_pole"), QSTR(54846, "1"));
+	QBUILTIN(qb::cvar_set, QSTR(51967, "vr_dw_lance_pole"), QSTR(54853, "1"));
 	// DW_ModelsTest(p, 207);
 	qc::DW_ModelsTest(p, 207.0f);
 	// dw_lt_frames = 0;
@@ -2448,13 +2448,13 @@ void DW_LanceTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_lancetest";
-	QSETI(t, fld::classname, 835202, QSTR(76364, "dw_lancetest"));
+	QSETI(t, fld::classname, 835216, QSTR(76371, "dw_lancetest"));
 	// t.owner = p;
-	QSETI(t, fld::owner, 835204, p);
+	QSETI(t, fld::owner, 835218, p);
 	// t.think = DW_LanceTest_Think;
-	QSETI(t, fld::think, 835206, G->DW_LanceTest_Think);
+	QSETI(t, fld::think, 835220, G->DW_LanceTest_Think);
 	// t.nextthink = time;
-	QSETF(t, fld::nextthink, 835208, G->time);
+	QSETF(t, fld::nextthink, 835222, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2489,10 +2489,10 @@ void DW_ChargeTest_End (int)
 	G->dw_lc_test_press = 0.0f;
 	G->dw_lc_test = 0.0f;
 	// localcmd(sprintf("tune vr_dw_lance_charge %g\n", dw_ct_was)); // (a tunable: set by `tune`)
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(76365, "tune vr_dw_lance_charge %g\n"), G->dw_ct_was));
+	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(76372, "tune vr_dw_lance_charge %g\n"), G->dw_ct_was));
 	// cvar_set("vr_dw_lance_pole", ftos(dw_lt_was));
 	QBUILTIN(qb::ftos, G->dw_lt_was);
-	QBUILTIN(qb::cvar_set, QSTR(51960, "vr_dw_lance_pole"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51967, "vr_dw_lance_pole"), F(OFS_RETURN));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(dw_ct_a);
@@ -2507,20 +2507,20 @@ void DW_ChargeTest_End (int)
 void DW_ChargeTest_Think ()
 {
 	QCPP_ENTERF(24668, 6);
-	float t1 = F(87986); // (read before written on a path: the VM's slot)
+	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	float dmg, shots;
 	int p, os, t0;
 	// entity p = self.owner;
 	p = E(G->self)->owner;
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 835247, G->time);
+	QSETF(G->self, fld::nextthink, 835261, G->time);
 	// dw_ct_frames++;
 	G->dw_ct_frames = G->dw_ct_frames + 1.0f;
 	// if(dw_ct_frames > 1500)
 	if (G->dw_ct_frames > 1500.0f)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out (step %g)", dw_ct_step));
-		QBUILTIN(qb::sprintf, QSTR(75430, "timed out (step %g)"), G->dw_ct_step);
+		QBUILTIN(qb::sprintf, QSTR(75437, "timed out (step %g)"), G->dw_ct_step);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// DW_ChargeTest_End(p);
 		qc::DW_ChargeTest_End(p);
@@ -2540,17 +2540,17 @@ void DW_ChargeTest_Think ()
 	if (G->dw_ct_step == 0.0f)
 	{
 		// VR_Test_BeginFlags("dwcharge", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTR(76366, "dwcharge"), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTR(76373, "dwcharge"), G->TRUE_);
 		// entity os = self;
 		os = G->self;
 		// self = p;
 		G->self = p;
 		// VR_Test_Check(DW_LanceCharged(cVR_MainHand), "the Lance in the main hand charges its shots");
-		qc::VR_Test_Check(qc::DW_LanceCharged(G->TRUE_), QSTR(76367, "the Lance in the main hand charges its shots"));
+		qc::VR_Test_Check(qc::DW_LanceCharged(G->TRUE_), QSTR(76374, "the Lance in the main hand charges its shots"));
 		// self = os;
 		G->self = os;
 		// localcmd("tune vr_dw_lance_charge 1\n");
-		QBUILTIN(qb::localcmd, QSTR(76368, "tune vr_dw_lance_charge 1\n"));
+		QBUILTIN(qb::localcmd, QSTR(76375, "tune vr_dw_lance_charge 1\n"));
 		// dw_lc_test = 1;
 		G->dw_lc_test = 1.0f;
 		// dw_lc_test_press = 0;
@@ -2609,7 +2609,7 @@ void DW_ChargeTest_Think ()
 		t0 = QI(QF(t0) && t1);
 		// sprintf("charge time 1: half charged %.3f s after it began (0.5; charges begun %g)", time - p.dw_lc_s1,
 		// dw_lc_starts - dw_ct_starts));
-		QBUILTIN(qb::sprintf, QSTR(76369, "charge time 1: half charged %.3f s after it began (0.5; char..."), G->time - E(p)->dw_lc_s1, G->dw_lc_starts - G->dw_ct_starts);
+		QBUILTIN(qb::sprintf, QSTR(76376, "charge time 1: half charged %.3f s after it began (0.5; char..."), G->time - E(p)->dw_lc_s1, G->dw_lc_starts - G->dw_ct_starts);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// dw_lc_test_press = 0;
 		G->dw_lc_test_press = 0.0f;
@@ -2630,7 +2630,7 @@ void DW_ChargeTest_Think ()
 		t0 = QI((G->dw_lc_cancels == (G->dw_ct_cancels + 1.0f)) && (G->dw_lc_fires == G->dw_ct_fires));
 		// sprintf("let go at half charge: a charge let go short (%g), none fired (%g)", dw_lc_cancels - dw_ct_cancels,
 		// dw_lc_fires - dw_ct_fires));
-		QBUILTIN(qb::sprintf, QSTR(76370, "let go at half charge: a charge let go short (%g), none fire..."), G->dw_lc_cancels - G->dw_ct_cancels, G->dw_lc_fires - G->dw_ct_fires);
+		QBUILTIN(qb::sprintf, QSTR(76377, "let go at half charge: a charge let go short (%g), none fire..."), G->dw_lc_cancels - G->dw_ct_cancels, G->dw_lc_fires - G->dw_ct_fires);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// VR_Test_Check(dmg == 0 && shots == 0 && p.ammo_cells == dw_ct_cells,
 		t1 = shots == 0.0f;
@@ -2641,7 +2641,7 @@ void DW_ChargeTest_Think ()
 		}
 		t0 = QI(QF(t0) && t1);
 		// sprintf("let go at half charge: no shot (%g), no damage (%g), no cells (%g of %g)", shots, dmg, p.ammo_cells, dw_ct_cells));
-		QBUILTIN(qb::sprintf, QSTR(76371, "let go at half charge: no shot (%g), no damage (%g), no cell..."), shots, dmg, E(p)->ammo_cells, G->dw_ct_cells);
+		QBUILTIN(qb::sprintf, QSTR(76378, "let go at half charge: no shot (%g), no damage (%g), no cell..."), shots, dmg, E(p)->ammo_cells, G->dw_ct_cells);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// dw_ct_wait = 0;
 		G->dw_ct_wait = 0.0f;
@@ -2661,10 +2661,10 @@ void DW_ChargeTest_Think ()
 		}
 		// VR_Test_Check(dmg == 0 && shots == 0, sprintf("no shot later (%g frames on: %g shots, %g damage)", dw_ct_wait, shots, dmg));
 		t0 = QI((dmg == 0.0f) && (shots == 0.0f));
-		QBUILTIN(qb::sprintf, QSTR(76372, "no shot later (%g frames on: %g shots, %g damage)"), G->dw_ct_wait, shots, dmg);
+		QBUILTIN(qb::sprintf, QSTR(76379, "no shot later (%g frames on: %g shots, %g damage)"), G->dw_ct_wait, shots, dmg);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// localcmd("tune vr_dw_lance_charge 0.5\n");
-		QBUILTIN(qb::localcmd, QSTR(76373, "tune vr_dw_lance_charge 0.5\n"));
+		QBUILTIN(qb::localcmd, QSTR(76380, "tune vr_dw_lance_charge 0.5\n"));
 		// DW_ChargeTest_Place(p);
 		qc::DW_ChargeTest_Place(p);
 		// dw_ct_step = 10;
@@ -2698,7 +2698,7 @@ void DW_ChargeTest_Think ()
 		}
 		// VR_Test_Check(fabs(time - p.dw_lc_s1 - 0.5) <= 0.03, sprintf("charge time 0.5: full %.3f s after it began", time - p.dw_lc_s1));
 		t0 = QI(qbi::fabs((G->time - E(p)->dw_lc_s1) - 0.5f) <= 0.0299999993f);
-		QBUILTIN(qb::sprintf, QSTR(76374, "charge time 0.5: full %.3f s after it began"), G->time - E(p)->dw_lc_s1);
+		QBUILTIN(qb::sprintf, QSTR(76381, "charge time 0.5: full %.3f s after it began"), G->time - E(p)->dw_lc_s1);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// dw_ct_wait = 0;
 		G->dw_ct_wait = 0.0f;
@@ -2730,7 +2730,7 @@ void DW_ChargeTest_Think ()
 		}
 		t0 = QI(QF(t0) && t1);
 		// sprintf("held charged 30 frames: no shot yet (%g), no cells (%g), still charged (%.2f)", shots, p.ammo_cells, p.dw_lc1));
-		QBUILTIN(qb::sprintf, QSTR(76375, "held charged 30 frames: no shot yet (%g), no cells (%g), sti..."), shots, E(p)->ammo_cells, E(p)->dw_lc1);
+		QBUILTIN(qb::sprintf, QSTR(76382, "held charged 30 frames: no shot yet (%g), no cells (%g), sti..."), shots, E(p)->ammo_cells, E(p)->dw_lc1);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// dw_lc_test_press = 0;
 		G->dw_lc_test_press = 0.0f;
@@ -2763,7 +2763,7 @@ void DW_ChargeTest_Think ()
 		}
 		t0 = QI(QF(t0) && t1);
 		// shots, dw_lc_fires - dw_ct_fires));
-		QBUILTIN(qb::sprintf, QSTR(76376, "let go charged: the shot (%g, a charge fired %g)"), shots, G->dw_lc_fires - G->dw_ct_fires);
+		QBUILTIN(qb::sprintf, QSTR(76383, "let go charged: the shot (%g, a charge fired %g)"), shots, G->dw_lc_fires - G->dw_ct_fires);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// VR_Test_Check(dmg >= 150 && dmg <= 188 && p.ammo_cells == dw_ct_cells - 6,
 		t1 = dmg <= 188.0f;
@@ -2774,7 +2774,7 @@ void DW_ChargeTest_Think ()
 		}
 		t0 = QI(QF(t0) && t1);
 		// sprintf("let go charged: 150 to the grunt (%g), 6 cells (%g of %g)", dmg, p.ammo_cells, dw_ct_cells));
-		QBUILTIN(qb::sprintf, QSTR(76377, "let go charged: 150 to the grunt (%g), 6 cells (%g of %g)"), dmg, E(p)->ammo_cells, G->dw_ct_cells);
+		QBUILTIN(qb::sprintf, QSTR(76384, "let go charged: 150 to the grunt (%g), 6 cells (%g of %g)"), dmg, E(p)->ammo_cells, G->dw_ct_cells);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// dw_ct_step = 8;
 		G->dw_ct_step = 8.0f;
@@ -2790,7 +2790,7 @@ void DW_ChargeTest_Think ()
 			QCPP_LEAVE(); return;
 		}
 		// p.ammo_cells = 4;
-		QSETF(p, fld::ammo_cells, 835503, 4.0f);
+		QSETF(p, fld::ammo_cells, 835517, 4.0f);
 		// dw_ct_starts = dw_lc_starts;
 		G->dw_ct_starts = G->dw_lc_starts;
 		// dw_ct_shots = dw_variant_shots;
@@ -2829,7 +2829,7 @@ void DW_ChargeTest_Think ()
 		t0 = QI(QF(t0) && t1);
 		// sprintf("4 cells: no charge begun (%g), no shot (%g), the cells kept (%g)", dw_lc_starts - dw_ct_starts, shots,
 		// p.ammo_cells));
-		QBUILTIN(qb::sprintf, QSTR(76378, "4 cells: no charge begun (%g), no shot (%g), the cells kept ..."), G->dw_lc_starts - G->dw_ct_starts, shots, E(p)->ammo_cells);
+		QBUILTIN(qb::sprintf, QSTR(76385, "4 cells: no charge begun (%g), no shot (%g), the cells kept ..."), G->dw_lc_starts - G->dw_ct_starts, shots, E(p)->ammo_cells);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// DW_ChargeTest_End(p);
 		qc::DW_ChargeTest_End(p);
@@ -2846,9 +2846,9 @@ void DW_ChargeTest (int p)
 	// dw_ct_was = cvar_hget(cvarh_vr_dw_lance_charge);
 	G->dw_ct_was = qbi::cvar_hget(G->cvarh_vr_dw_lance_charge);
 	// dw_lt_was = cvar("vr_dw_lance_pole");
-	G->dw_lt_was = QBUILTINF(qb::cvar, QSTR(51960, "vr_dw_lance_pole"));
+	G->dw_lt_was = QBUILTINF(qb::cvar, QSTR(51967, "vr_dw_lance_pole"));
 	// cvar_set("vr_dw_lance_pole", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51960, "vr_dw_lance_pole"), QSTR(54846, "1"));
+	QBUILTIN(qb::cvar_set, QSTR(51967, "vr_dw_lance_pole"), QSTR(54853, "1"));
 	// DW_ModelsTest(p, 207);
 	qc::DW_ModelsTest(p, 207.0f);
 	// dw_ct_step = dw_ct_frames = 0;
@@ -2861,13 +2861,13 @@ void DW_ChargeTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_chargetest";
-	QSETI(t, fld::classname, 835571, QSTR(76379, "dw_chargetest"));
+	QSETI(t, fld::classname, 835585, QSTR(76386, "dw_chargetest"));
 	// t.owner = p;
-	QSETI(t, fld::owner, 835573, p);
+	QSETI(t, fld::owner, 835587, p);
 	// t.think = DW_ChargeTest_Think;
-	QSETI(t, fld::think, 835575, G->DW_ChargeTest_Think);
+	QSETI(t, fld::think, 835589, G->DW_ChargeTest_Think);
 	// t.nextthink = time;
-	QSETF(t, fld::nextthink, 835577, G->time);
+	QSETF(t, fld::nextthink, 835591, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2897,32 +2897,32 @@ int DW_PushTest_Name (float xTrial)
 	// if(xTrial == 0) { return "the Lance's beam"; }
 	if (xTrial == 0.0f)
 	{
-		return QRET(QSTR(76380, "the Lance's beam"));
+		return QRET(QSTR(76387, "the Lance's beam"));
 	}
 	// if(xTrial == 1) { return "a shotgun blast"; }
 	if (xTrial == 1.0f)
 	{
-		return QRET(QSTR(57712, "a shotgun blast"));
+		return QRET(QSTR(57719, "a shotgun blast"));
 	}
 	// if(xTrial == 2) { return "a super shotgun blast"; }
 	if (xTrial == 2.0f)
 	{
-		return QRET(QSTR(57713, "a super shotgun blast"));
+		return QRET(QSTR(57720, "a super shotgun blast"));
 	}
 	// if(xTrial == 3) { return "the lightning gun held 1 s"; }
 	if (xTrial == 3.0f)
 	{
-		return QRET(QSTR(76381, "the lightning gun held 1 s"));
+		return QRET(QSTR(76388, "the lightning gun held 1 s"));
 	}
 	// return "the Lance's beam on the ragdoll";
-	return QRET(QSTR(76382, "the Lance's beam on the ragdoll"));
+	return QRET(QSTR(76389, "the Lance's beam on the ragdoll"));
 }
 
 // dwell/dw_test.qc:1060
 void DW_PushTest_Fire (int p, int t, float xTrial)
 {
 	QCPP_ENTERF(24672, 3);
-	float kind, ternary, n, ternary_77492, ternary_77493, i;
+	float kind, ternary, n, ternary_77509, ternary_77510, i;
 	int os;
 	glm::vec3 at, dir;
 	// makevectors('0 1 0' * p.angles_y);
@@ -2964,21 +2964,21 @@ void DW_PushTest_Fire (int p, int t, float xTrial)
 	// float n = xTrial == 1 ? 6 : (xTrial == 2 ? 14 : 1);
 	if (xTrial == 1.0f)
 	{
-		ternary_77492 = 6.0f;
+		ternary_77509 = 6.0f;
 	}
 	else
 	{
 		if (xTrial == 2.0f)
 		{
-			ternary_77493 = 14.0f;
+			ternary_77510 = 14.0f;
 		}
 		else
 		{
-			ternary_77493 = 1.0f;
+			ternary_77510 = 1.0f;
 		}
-		ternary_77492 = ternary_77493;
+		ternary_77509 = ternary_77510;
 	}
-	n = ternary_77492;
+	n = ternary_77509;
 	// vector dir = normalize(dw_lance_aim_dir);
 	dir = qbi::normalize(G->dw_lance_aim_dir);
 	// for(i = 0; i < n; i++)
@@ -3003,19 +3003,19 @@ void DW_PushTest_Think ()
 {
 	QCPP_ENTERF(24673, 6);
 	float d, t2;
-	int p, t, ternary, ternary_77485, ternary_77490, t0;
+	int p, t, ternary, ternary_77502, ternary_77507, t0;
 	glm::vec3 now;
 	// entity p = self.owner;
 	p = E(G->self)->owner;
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 835673, G->time);
+	QSETF(G->self, fld::nextthink, 835687, G->time);
 	// dw_pt_frames++;
 	G->dw_pt_frames = G->dw_pt_frames + 1.0f;
 	// if(dw_pt_frames > 900)
 	if (G->dw_pt_frames > 900.0f)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out (trial %g, step %g)", dw_pt_trial, dw_pt_step));
-		QBUILTIN(qb::sprintf, QSTR(76383, "timed out (trial %g, step %g)"), G->dw_pt_trial, G->dw_pt_step);
+		QBUILTIN(qb::sprintf, QSTR(76390, "timed out (trial %g, step %g)"), G->dw_pt_trial, G->dw_pt_step);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
@@ -3067,38 +3067,38 @@ void DW_PushTest_Think ()
 			QBUILTIN(qb::isragdoll, G->dw_pt_body);
 			t0 = QI(F(OFS_RETURN));
 			QBUILTIN(qb::isragdoll, G->dw_pt_body);
-			QBUILTIN(qb::sprintf, QSTR(76384, "the grunt killed is a ragdoll (%g)"), F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(76391, "the grunt killed is a ragdoll (%g)"), F(OFS_RETURN));
 			qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		}
 		// t = dw_pt_trial < 4 ? dw_pt_crate : dw_pt_body;
 		if (G->dw_pt_trial < 4.0f)
 		{
-			ternary_77485 = G->dw_pt_crate;
+			ternary_77502 = G->dw_pt_crate;
 		}
 		else
 		{
-			ternary_77485 = G->dw_pt_body;
+			ternary_77502 = G->dw_pt_body;
 		}
-		t = ternary_77485;
+		t = ternary_77502;
 		// if(dw_pt_trial < 4)
 		if (G->dw_pt_trial < 4.0f)
 		{
 			// t.takedamage = DAMAGE_NO;
-			QSETF(t, fld::takedamage, 835750, 0.0f);
+			QSETF(t, fld::takedamage, 835764, 0.0f);
 			// else
 			// dw_pt_overkill = cvar("vr_corpse_gib_overkill");
 		}
 		else
 		{
-			G->dw_pt_overkill = QBUILTINF(qb::cvar, QSTR(51743, "vr_corpse_gib_overkill"));
+			G->dw_pt_overkill = QBUILTINF(qb::cvar, QSTR(51750, "vr_corpse_gib_overkill"));
 			// dw_pt_hitmin = cvar("vr_corpse_gib_hit_min");
-			G->dw_pt_hitmin = QBUILTINF(qb::cvar, QSTR(51742, "vr_corpse_gib_hit_min"));
+			G->dw_pt_hitmin = QBUILTINF(qb::cvar, QSTR(51749, "vr_corpse_gib_hit_min"));
 			// dw_pt_restore = 1;
 			G->dw_pt_restore = 1.0f;
 			// cvar_set("vr_corpse_gib_overkill", "100000");
-			QBUILTIN(qb::cvar_set, QSTR(51743, "vr_corpse_gib_overkill"), QSTR(72718, "100000"));
+			QBUILTIN(qb::cvar_set, QSTR(51750, "vr_corpse_gib_overkill"), QSTR(72725, "100000"));
 			// cvar_set("vr_corpse_gib_hit_min", "100000");
-			QBUILTIN(qb::cvar_set, QSTR(51742, "vr_corpse_gib_hit_min"), QSTR(72718, "100000"));
+			QBUILTIN(qb::cvar_set, QSTR(51749, "vr_corpse_gib_hit_min"), QSTR(72725, "100000"));
 			// dw_pt_was = DW_PushTest_At(t);
 		}
 		G->dw_pt_was = qc::DW_PushTest_At(t);
@@ -3111,10 +3111,10 @@ void DW_PushTest_Think ()
 		{
 			// cvar_set("vr_corpse_gib_overkill", ftos(dw_pt_overkill));
 			QBUILTIN(qb::ftos, G->dw_pt_overkill);
-			QBUILTIN(qb::cvar_set, QSTR(51743, "vr_corpse_gib_overkill"), F(OFS_RETURN));
+			QBUILTIN(qb::cvar_set, QSTR(51750, "vr_corpse_gib_overkill"), F(OFS_RETURN));
 			// cvar_set("vr_corpse_gib_hit_min", ftos(dw_pt_hitmin));
 			QBUILTIN(qb::ftos, G->dw_pt_hitmin);
-			QBUILTIN(qb::cvar_set, QSTR(51742, "vr_corpse_gib_hit_min"), F(OFS_RETURN));
+			QBUILTIN(qb::cvar_set, QSTR(51749, "vr_corpse_gib_hit_min"), F(OFS_RETURN));
 			// dw_pt_restore = 0;
 			G->dw_pt_restore = 0.0f;
 		}
@@ -3161,24 +3161,24 @@ void DW_PushTest_Think ()
 	t2 = F(OFS_RETURN);
 	if (G->dw_pt_trial < 4.0f)
 	{
-		ternary_77490 = QSTR(76387, "the crate");
+		ternary_77507 = QSTR(76394, "the crate");
 	}
 	else
 	{
-		ternary_77490 = QSTR(76388, "the ragdoll's root");
+		ternary_77507 = QSTR(76395, "the ragdoll's root");
 		// dw_pt_was_z - dw_pt_low));
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(76386, "dwpush: %s moved %s %.1f units (from %v to %v, %.1f lowest u..."), t2, ternary_77490, d, G->dw_pt_was, now, G->dw_pt_was.z - G->dw_pt_low));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(76393, "dwpush: %s moved %s %.1f units (from %v to %v, %.1f lowest u..."), t2, ternary_77507, d, G->dw_pt_was, now, G->dw_pt_was.z - G->dw_pt_low));
 	// if(dw_pt_trial == 0)
 	if (G->dw_pt_trial == 0.0f)
 	{
 		// VR_Test_Check(d < 64, sprintf("the beam shoved the crate, not flung it: %.1f units", d));
 		t0 = QI(d < 64.0f);
-		QBUILTIN(qb::sprintf, QSTR(76389, "the beam shoved the crate, not flung it: %.1f units"), d);
+		QBUILTIN(qb::sprintf, QSTR(76396, "the beam shoved the crate, not flung it: %.1f units"), d);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// VR_Test_Check(dw_pt_was_z - dw_pt_low < 2, sprintf("the crate stayed on the floor (%.1f under)", dw_pt_was_z - dw_pt_low));
 		t0 = QI((G->dw_pt_was.z - G->dw_pt_low) < 2.0f);
-		QBUILTIN(qb::sprintf, QSTR(76390, "the crate stayed on the floor (%.1f under)"), G->dw_pt_was.z - G->dw_pt_low);
+		QBUILTIN(qb::sprintf, QSTR(76397, "the crate stayed on the floor (%.1f under)"), G->dw_pt_was.z - G->dw_pt_low);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	}
 	// if(dw_pt_trial < 4)
@@ -3200,18 +3200,18 @@ void DW_PushTest_Think ()
 	// VR_Test_Check(dw_pt_moved[0] > dw_pt_moved[2], sprintf("the Lance's beam shoves a crate further than a super shotgun blast (%.1f; shotgun %.1f, super shotgun %.
 	t0 = QI(G->dw_pt_moved[0] > G->dw_pt_moved[2]);
 	// dw_pt_moved[0], dw_pt_moved[1], dw_pt_moved[2], dw_pt_moved[3]));
-	QBUILTIN(qb::sprintf, QSTR(76391, "the Lance's beam shoves a crate further than a super shotgun..."), G->dw_pt_moved[0], G->dw_pt_moved[1], G->dw_pt_moved[2], G->dw_pt_moved[3]);
+	QBUILTIN(qb::sprintf, QSTR(76398, "the Lance's beam shoves a crate further than a super shotgun..."), G->dw_pt_moved[0], G->dw_pt_moved[1], G->dw_pt_moved[2], G->dw_pt_moved[3]);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// VR_Test_Check(d > 0.5 && d < 96, sprintf("the ragdoll moved by the beam: %.1f units", d));
 	t0 = QI((d > 0.5f) && (d < 96.0f));
-	QBUILTIN(qb::sprintf, QSTR(76392, "the ragdoll moved by the beam: %.1f units"), d);
+	QBUILTIN(qb::sprintf, QSTR(76399, "the ragdoll moved by the beam: %.1f units"), d);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// VR_Test_Check(dw_pt_was_z - dw_pt_low < 8, sprintf("the ragdoll stayed on the floor (its root %.1f under where it lay)", dw_pt_was_z - dw_pt_low));
 	t0 = QI((G->dw_pt_was.z - G->dw_pt_low) < 8.0f);
-	QBUILTIN(qb::sprintf, QSTR(76393, "the ragdoll stayed on the floor (its root %.1f under where i..."), G->dw_pt_was.z - G->dw_pt_low);
+	QBUILTIN(qb::sprintf, QSTR(76400, "the ragdoll stayed on the floor (its root %.1f under where i..."), G->dw_pt_was.z - G->dw_pt_low);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// VR_Test_Check(isragdoll(dw_pt_body), "still a ragdoll after the beam (not gibbed)");
-	qc::VR_Test_Check(QBUILTINF(qb::isragdoll, G->dw_pt_body), QSTR(76394, "still a ragdoll after the beam (not gibbed)"));
+	qc::VR_Test_Check(QBUILTINF(qb::isragdoll, G->dw_pt_body), QSTR(76401, "still a ragdoll after the beam (not gibbed)"));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
@@ -3226,7 +3226,7 @@ void DW_PushTest (int p)
 	QCPP_ENTERF(24674, 3);
 	int t;
 	// VR_Test_BeginFlags("dwpush", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76395, "dwpush"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76402, "dwpush"), G->TRUE_);
 	// DW_ModelsTest(p, 207);
 	qc::DW_ModelsTest(p, 207.0f);
 	// dw_pt_step = dw_pt_frames = dw_pt_trial = dw_pt_shots = 0;
@@ -3243,13 +3243,13 @@ void DW_PushTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_pushtest";
-	QSETI(t, fld::classname, 835931, QSTR(76396, "dw_pushtest"));
+	QSETI(t, fld::classname, 835945, QSTR(76403, "dw_pushtest"));
 	// t.owner = p;
-	QSETI(t, fld::owner, 835933, p);
+	QSETI(t, fld::owner, 835947, p);
 	// t.think = DW_PushTest_Think;
-	QSETI(t, fld::think, 835935, G->DW_PushTest_Think);
+	QSETI(t, fld::think, 835949, G->DW_PushTest_Think);
 	// t.nextthink = time;
-	QSETF(t, fld::nextthink, 835937, G->time);
+	QSETF(t, fld::nextthink, 835951, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3258,7 +3258,7 @@ void DW_PushTest (int p)
 void DW_RotaryTest_Think ()
 {
 	QCPP_ENTERF(24675, 6);
-	float t1 = F(87986); // (read before written on a path: the VM's slot)
+	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	float h, tube, handful, loads, most, i, was, t0;
 	int p, os, r;
 	glm::vec3 v0;
@@ -3280,7 +3280,7 @@ void DW_RotaryTest_Think ()
 	if (t0 && (G->dw_rt_was >= 0.0f))
 	{
 		// self.nextthink = time; // (the engine's load point comes with a move: a frame or two)
-		QSETF(G->self, fld::nextthink, 835952, G->time);
+		QSETF(G->self, fld::nextthink, 835966, G->time);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -3288,17 +3288,17 @@ void DW_RotaryTest_Think ()
 	if (G->dw_rt_was >= 0.0f)
 	{
 		// VR_Test_BeginFlags("dwrotary", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTR(76397, "dwrotary"), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTR(76404, "dwrotary"), G->TRUE_);
 		// VR_Test_Check(DW_Data(), "Dwell's data found (its folder)");
-		qc::VR_Test_Check(qc::DW_Data(), QSTR(76304, "Dwell's data found (its folder)"));
+		qc::VR_Test_Check(qc::DW_Data(), QSTR(76311, "Dwell's data found (its folder)"));
 		// VR_Test_Check(p.weaponmodel2 == "progs/dw_rotary.mdl#vr", sprintf("the Rotary drawn as a gauntlet (%s)", p.weaponmodel2));
-		t0 = QCPP_SEQ(E(p)->weaponmodel2, QSTR(76171, "progs/dw_rotary.mdl#vr"));
-		QBUILTIN(qb::sprintf, QSTR(76398, "the Rotary drawn as a gauntlet (%s)"), QF(E(p)->weaponmodel2));
+		t0 = QCPP_SEQ(E(p)->weaponmodel2, QSTR(76178, "progs/dw_rotary.mdl#vr"));
+		QBUILTIN(qb::sprintf, QSTR(76405, "the Rotary drawn as a gauntlet (%s)"), QF(E(p)->weaponmodel2));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(p.offloadportpos != '0 0 0', sprintf("its shell port found (load point %v after %g frames)",
 		t0 = qvne(E(p)->offloadportpos, glm::vec3(0.0f, 0.0f, 0.0f));
 		// p.offloadportpos, dw_rt_frames));
-		QBUILTIN(qb::sprintf, QSTR(76399, "its shell port found (load point %v after %g frames)"), E(p)->offloadportpos, G->dw_rt_frames);
+		QBUILTIN(qb::sprintf, QSTR(76406, "its shell port found (load point %v after %g frames)"), E(p)->offloadportpos, G->dw_rt_frames);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// self = p;
 		G->self = p;
@@ -3309,12 +3309,12 @@ void DW_RotaryTest_Think ()
 		{
 			t1 = !qc::VR_Reload_SsgBreaks(p, h);
 		}
-		qc::VR_Test_Check(float(t0 && t1), QSTR(71041, "it loads by hand (never broken open)"));
+		qc::VR_Test_Check(float(t0 && t1), QSTR(71048, "it loads by hand (never broken open)"));
 		// float tube = VR_ClipSizeIn(p, h);
 		tube = qc::VR_ClipSizeIn(p, h);
 		// VR_Test_Check(tube == rint(cvar_hget(cvarh_vr_ad_widowmaker_tube)), sprintf("its tube the Widowmaker's (%g)", tube));
 		t0 = tube == qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_tube));
-		QBUILTIN(qb::sprintf, QSTR(76400, "its tube the Widowmaker's (%g)"), tube);
+		QBUILTIN(qb::sprintf, QSTR(76407, "its tube the Widowmaker's (%g)"), tube);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// float handful = rint(cvar_hget(cvarh_vr_ad_widowmaker_handful));
 		handful = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_handful));
@@ -3348,7 +3348,7 @@ void DW_RotaryTest_Think ()
 			v0 = v0 - qc::VR_Reload_RoundRef(r);
 			QBUILTIN(qb::setorigin, r, v0);
 			// r.vr_ammo_fresh = FALSE;
-			QSETF(r, fld::vr_ammo_fresh, 836045, 0.0f);
+			QSETF(r, fld::vr_ammo_fresh, 836059, 0.0f);
 			// float was = VRGetEntWeaponClip(p, h);
 			was = qc::VRGetEntWeaponClip(p, h);
 			// VR_Reload_HeldFrame(cVR_MainHand, r);
@@ -3368,27 +3368,27 @@ void DW_RotaryTest_Think ()
 		}
 		// VR_Test_Check(most == handful, sprintf("a pouch handful at its port goes in at once (%g, a handful %g)", most, handful));
 		t0 = most == handful;
-		QBUILTIN(qb::sprintf, QSTR(76401, "a pouch handful at its port goes in at once (%g, a handful %..."), most, handful);
+		QBUILTIN(qb::sprintf, QSTR(76408, "a pouch handful at its port goes in at once (%g, a handful %..."), most, handful);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(VRGetEntWeaponClip(p, h) == tube && loads == ceil(tube / handful),
 		t0 = qc::VRGetEntWeaponClip(p, h) == tube && loads == qbi::ceil(tube / handful);
 		// sprintf("its tube fills at the port (%g of %g after %g inserts)", VRGetEntWeaponClip(p, h), tube, loads));
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, h);
-		QBUILTIN(qb::sprintf, QSTR(76402, "its tube fills at the port (%g of %g after %g inserts)"), F(OFS_RETURN), tube, loads);
+		QBUILTIN(qb::sprintf, QSTR(76409, "its tube fills at the port (%g of %g after %g inserts)"), F(OFS_RETURN), tube, loads);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// self = os;
 		G->self = os;
 		// cvar_set("vr_dw_rotary_gauntlet", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51963, "vr_dw_rotary_gauntlet"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(51970, "vr_dw_rotary_gauntlet"), QSTR(53525, "0"));
 		// p.weaponmodel2 = WeaponIdToModel(WID_SUPER_SHOTGUN, 0); // (as a hand's draw sets it: swapped by AD_SyncWeaponModels)
 		I(OFS_RETURN) = qc::WeaponIdToModel(5.0f, 0.0f);
-		QSETI(p, fld::weaponmodel2, 836105, I(OFS_RETURN));
+		QSETI(p, fld::weaponmodel2, 836119, I(OFS_RETURN));
 		// dw_rt_was = -1 - dw_rt_was;
 		G->dw_rt_was = -1.0f - G->dw_rt_was;
 		// dw_rt_frames = 0;
 		G->dw_rt_frames = 0.0f;
 		// self.nextthink = time;
-		QSETF(G->self, fld::nextthink, 836109, G->time);
+		QSETF(G->self, fld::nextthink, 836123, G->time);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -3396,18 +3396,18 @@ void DW_RotaryTest_Think ()
 	if (G->dw_rt_frames < 3.0f)
 	{
 		// self.nextthink = time;
-		QSETF(G->self, fld::nextthink, 836114, G->time);
+		QSETF(G->self, fld::nextthink, 836128, G->time);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// VR_Test_Check(p.weaponmodel2 == "progs/dw_shot3.mdl#vr", sprintf("vr_dw_rotary_gauntlet 0: the super shotgun's grip (%s)",
-	t0 = QCPP_SEQ(E(p)->weaponmodel2, QSTR(76172, "progs/dw_shot3.mdl#vr"));
+	t0 = QCPP_SEQ(E(p)->weaponmodel2, QSTR(76179, "progs/dw_shot3.mdl#vr"));
 	// p.weaponmodel2));
-	QBUILTIN(qb::sprintf, QSTR(76403, "vr_dw_rotary_gauntlet 0: the super shotgun's grip (%s)"), QF(E(p)->weaponmodel2));
+	QBUILTIN(qb::sprintf, QSTR(76410, "vr_dw_rotary_gauntlet 0: the super shotgun's grip (%s)"), QF(E(p)->weaponmodel2));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_dw_rotary_gauntlet", ftos(-1 - dw_rt_was));
 	QBUILTIN(qb::ftos, -1.0f - G->dw_rt_was);
-	QBUILTIN(qb::cvar_set, QSTR(51963, "vr_dw_rotary_gauntlet"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51970, "vr_dw_rotary_gauntlet"), F(OFS_RETURN));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
@@ -3422,9 +3422,9 @@ void DW_RotaryTest (int p)
 	QCPP_ENTERF(24676, 2);
 	int os, t;
 	// dw_rt_was = cvar("vr_dw_rotary_gauntlet");
-	G->dw_rt_was = QBUILTINF(qb::cvar, QSTR(51963, "vr_dw_rotary_gauntlet"));
+	G->dw_rt_was = QBUILTINF(qb::cvar, QSTR(51970, "vr_dw_rotary_gauntlet"));
 	// cvar_set("vr_dw_rotary_gauntlet", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51963, "vr_dw_rotary_gauntlet"), QSTR(54846, "1"));
+	QBUILTIN(qb::cvar_set, QSTR(51970, "vr_dw_rotary_gauntlet"), QSTR(54853, "1"));
 	// entity os = self;
 	os = G->self;
 	// self = p;
@@ -3434,32 +3434,32 @@ void DW_RotaryTest (int p)
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 0);
 	qc::VRGiveEntWeapon(p, G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
 	// p.weaponinst2.wi_dwvar = DW_VAR_ROTARY;
-	QSETF(E(p)->weaponinst2, fld::wi_dwvar, 836152, G->TRUE_);
+	QSETF(E(p)->weaponinst2, fld::wi_dwvar, 836166, G->TRUE_);
 	// p.weaponmodel2 = WeaponIdToModel(WID_SUPER_SHOTGUN, 0); // (as a hand's draw sets it: swapped by AD_SyncWeaponModels)
 	I(OFS_RETURN) = qc::WeaponIdToModel(5.0f, 0.0f);
-	QSETI(p, fld::weaponmodel2, 836157, I(OFS_RETURN));
+	QSETI(p, fld::weaponmodel2, 836171, I(OFS_RETURN));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// p.ammo_shells = 100;
-	QSETF(p, fld::ammo_shells, 836165, 100.0f);
+	QSETF(p, fld::ammo_shells, 836179, 100.0f);
 	// VR_Scene_HoldGiven(p, cVR_OffHand); // (held, the mock's grip unpressed)
 	qc::VR_Scene_HoldGiven(p, G->cVR_OffHand);
 	// self = os;
 	G->self = os;
 	// bprint("dwrotary: the Rotary in the off hand, its tube empty\n");
-	QBUILTIN(qb::bprint, QSTR(76404, "dwrotary: the Rotary in the off hand, its tube empty\n"));
+	QBUILTIN(qb::bprint, QSTR(76411, "dwrotary: the Rotary in the off hand, its tube empty\n"));
 	// dw_rt_frames = 0;
 	G->dw_rt_frames = 0.0f;
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_rotarytest";
-	QSETI(t, fld::classname, 836176, QSTR(76405, "dw_rotarytest"));
+	QSETI(t, fld::classname, 836190, QSTR(76412, "dw_rotarytest"));
 	// t.owner = p;
-	QSETI(t, fld::owner, 836178, p);
+	QSETI(t, fld::owner, 836192, p);
 	// t.think = DW_RotaryTest_Think;
-	QSETI(t, fld::think, 836180, G->DW_RotaryTest_Think);
+	QSETI(t, fld::think, 836194, G->DW_RotaryTest_Think);
 	// t.nextthink = time;
-	QSETF(t, fld::nextthink, 836182, G->time);
+	QSETF(t, fld::nextthink, 836196, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3504,24 +3504,24 @@ void DW_WeaponsTest (int p, float xRequest)
 		QCPP_LEAVE(); return;
 	}
 	// VR_Test_BeginFlags("dwweapons", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76406, "dwweapons"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76413, "dwweapons"), G->TRUE_);
 	// VR_Test_Check(p.weapon == WID_SUPER_SHOTGUN && p.weaponinst.wi_dwvar == DW_VAR_ROTARY,
 	t0 = E(p)->weapon == 5.0f && E(E(p)->weaponinst)->wi_dwvar == G->TRUE_;
 	// sprintf("the Rotary Shotgun still in the main hand (weapon %g, variant %g)", p.weapon, p.weaponinst.wi_dwvar));
 	t1 = QF(E(p)->weaponinst);
-	QBUILTIN(qb::sprintf, QSTR(76407, "the Rotary Shotgun still in the main hand (weapon %g, varian..."), E(p)->weapon, E(QI(t1))->wi_dwvar);
+	QBUILTIN(qb::sprintf, QSTR(76414, "the Rotary Shotgun still in the main hand (weapon %g, varian..."), E(p)->weapon, E(QI(t1))->wi_dwvar);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(p.weapon2 == WID_LIGHTNING && p.weaponinst2.wi_dwvar == DW_VAR_LANCE,
 	t0 = E(p)->weapon2 == 11.0f && E(E(p)->weaponinst2)->wi_dwvar == G->VR_ATT_DAGGER_;
 	// sprintf("the Crystal Lance still in the off hand (weapon %g, variant %g)", p.weapon2, p.weaponinst2.wi_dwvar));
 	t1 = QF(E(p)->weaponinst2);
-	QBUILTIN(qb::sprintf, QSTR(76408, "the Crystal Lance still in the off hand (weapon %g, variant ..."), E(p)->weapon2, E(QI(t1))->wi_dwvar);
+	QBUILTIN(qb::sprintf, QSTR(76415, "the Crystal Lance still in the off hand (weapon %g, variant ..."), E(p)->weapon2, E(QI(t1))->wi_dwvar);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(p.holsterweapon0 == WID_SHOTGUN && DW_WeaponModel(WID_SHOTGUN, p.holsterweaponinst0) == "" &&
 	t0 = E(p)->holsterweapon0 == 4.0f;
 	if (QI(t0))
 	{
-		t1 = QCPP_SEQ(qc::DW_WeaponModel(4.0f, QI(QF(E(p)->holsterweaponinst0))), QSTR(53418, ""));
+		t1 = QCPP_SEQ(qc::DW_WeaponModel(4.0f, QI(QF(E(p)->holsterweaponinst0))), QSTR(53425, ""));
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -3536,7 +3536,7 @@ void DW_WeaponsTest (int p, float xRequest)
 	t1 = QF(E(p)->holsterweaponinst0);
 	// VR_AG_NameOf(WID_SHOTGUN, 0, p.holsterweaponinst0)));
 	I(OFS_RETURN) = qc::VR_AG_NameOf(4.0f, 0.0f, QI(QF(E(p)->holsterweaponinst0)));
-	QBUILTIN(qb::sprintf, QSTR(76409, "holster 0's shotgun (the retired Rifle's variant: %g) a plai..."), E(QI(t1))->wi_dwvar, F(OFS_RETURN));
+	QBUILTIN(qb::sprintf, QSTR(76416, "holster 0's shotgun (the retired Rifle's variant: %g) a plai..."), E(QI(t1))->wi_dwvar, F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// if(xRequest == 203)
 	if (xRequest == 203.0f)
@@ -3547,11 +3547,11 @@ void DW_WeaponsTest (int p, float xRequest)
 		QCPP_LEAVE(); return;
 	}
 	// p.flags = p.flags | FL_GODMODE | FL_NOTARGET;
-	QSETF(p, fld::flags, 836279, (float)((int)(float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_));
+	QSETF(p, fld::flags, 836293, (float)((int)(float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_));
 	// p.ammo_shells = 100;
-	QSETF(p, fld::ammo_shells, 836281, 100.0f);
+	QSETF(p, fld::ammo_shells, 836295, 100.0f);
 	// p.ammo_cells = 100;
-	QSETF(p, fld::ammo_cells, 836283, 100.0f);
+	QSETF(p, fld::ammo_cells, 836297, 100.0f);
 	// dw_wt_a = dw_wt_b = world;
 	G->dw_wt_b = G->world;
 	G->dw_wt_a = G->world;
@@ -3564,13 +3564,13 @@ void DW_WeaponsTest (int p, float xRequest)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "dw_weaponstest";
-	QSETI(t, fld::classname, 836293, QSTR(76410, "dw_weaponstest"));
+	QSETI(t, fld::classname, 836307, QSTR(76417, "dw_weaponstest"));
 	// t.owner = p;
-	QSETI(t, fld::owner, 836295, p);
+	QSETI(t, fld::owner, 836309, p);
 	// t.think = DW_WeaponsTest_Think;
-	QSETI(t, fld::think, 836297, G->DW_WeaponsTest_Think);
+	QSETI(t, fld::think, 836311, G->DW_WeaponsTest_Think);
 	// t.nextthink = time;
-	QSETF(t, fld::nextthink, 836299, G->time);
+	QSETF(t, fld::nextthink, 836313, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3579,28 +3579,28 @@ void DW_WeaponsTest (int p, float xRequest)
 void DW_RingHitTest (int p)
 {
 	QCPP_ENTERF(24678, 3);
-	float t1 = F(87986); // (read before written on a path: the VM's slot)
+	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	float yaw, best, bestYaw, dist, k, outer, holes, hits, i, j;
 	int e, boss, t0;
-	glm::vec3 at, ternary, fw, rt, up, eye, ternary_77508, ternary_77511, to, v0;
+	glm::vec3 at, ternary, fw, rt, up, eye, ternary_77525, ternary_77528, to, v0;
 	// VR_Test_BeginFlags("dwring", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76411, "dwring"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76418, "dwring"), G->TRUE_);
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// e.classname = "dw_ringtest";
-	QSETI(e, fld::classname, 836307, QSTR(76412, "dw_ringtest"));
+	QSETI(e, fld::classname, 836321, QSTR(76419, "dw_ringtest"));
 	// e.flags = FL_MONSTER;
-	QSETF(e, fld::flags, 836309, G->FL_MONSTER_);
+	QSETF(e, fld::flags, 836323, G->FL_MONSTER_);
 	// e.movetype = MOVETYPE_NOCLIP;
-	QSETF(e, fld::movetype, 836311, G->FL_CLIENT_);
+	QSETF(e, fld::movetype, 836325, G->FL_CLIENT_);
 	// e.takedamage = DAMAGE_AIM;
-	QSETF(e, fld::takedamage, 836313, G->VR_ATT_DAGGER_);
+	QSETF(e, fld::takedamage, 836327, G->VR_ATT_DAGGER_);
 	// setmodel(e, "progs/mon_d2bossb.mdl");
-	QBUILTIN(qb::setmodel, e, QSTR(76253, "progs/mon_d2bossb.mdl"));
+	QBUILTIN(qb::setmodel, e, QSTR(76260, "progs/mon_d2bossb.mdl"));
 	// DW_D2_FightBox(e);
 	qc::DW_D2_FightBox(e);
 	// entity boss = find(world, classname, "monster_d2boss");
-	boss = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55776, "monster_d2boss"));
+	boss = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55783, "monster_d2boss"));
 	// vector at = boss ? boss.origin : p.origin + p.view_ofs;
 	if (boss)
 	{
@@ -3643,7 +3643,7 @@ void DW_RingHitTest (int p)
 	dist = qbi::min_(400.0f, best - 16.0f);
 	// VR_Test_Check(dist >= 200, sprintf("room for the ring: %g units clear at yaw %g", best, bestYaw));
 	t0 = QI(dist >= 200.0f);
-	QBUILTIN(qb::sprintf, QSTR(76413, "room for the ring: %g units clear at yaw %g"), best, bestYaw);
+	QBUILTIN(qb::sprintf, QSTR(76420, "room for the ring: %g units clear at yaw %g"), best, bestYaw);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// vector eye = at - fw * dist;
 	eye = at - (fw * dist);
@@ -3658,21 +3658,21 @@ void DW_RingHitTest (int p)
 		// e.angles = k == 0 ? '0 0 0' : k == 1 ? '0 90 0' : '-60 0 45';
 		if (k == 0.0f)
 		{
-			ternary_77508 = glm::vec3(0.0f, 0.0f, 0.0f);
+			ternary_77525 = glm::vec3(0.0f, 0.0f, 0.0f);
 		}
 		else
 		{
 			if (k == 1.0f)
 			{
-				ternary_77511 = glm::vec3(0.0f, 90.0f, 0.0f);
+				ternary_77528 = glm::vec3(0.0f, 90.0f, 0.0f);
 			}
 			else
 			{
-				ternary_77511 = glm::vec3(-60.0f, 0.0f, 45.0f);
+				ternary_77528 = glm::vec3(-60.0f, 0.0f, 45.0f);
 			}
-			ternary_77508 = ternary_77511;
+			ternary_77525 = ternary_77528;
 		}
-		QSETV3(e, fld::angles, 836389, ternary_77508);
+		QSETV3(e, fld::angles, 836403, ternary_77525);
 		// float outer = 0, holes = 0, hits = 0, i, j;
 		outer = 0.0f;
 		holes = 0.0f;
@@ -3728,12 +3728,12 @@ void DW_RingHitTest (int p)
 		}
 		// VR_Test_Check(outer > 0, sprintf("turned %v: %g of %g hits past the old box", e.angles, outer, hits));
 		t0 = QI(outer > 0.0f);
-		QBUILTIN(qb::sprintf, QSTR(76417, "turned %v: %g of %g hits past the old box"), E(e)->angles, outer, hits);
+		QBUILTIN(qb::sprintf, QSTR(76424, "turned %v: %g of %g hits past the old box"), E(e)->angles, outer, hits);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// VR_Test_Check(holes > 0, sprintf("turned %v: %g shots flew on through the box between its stones (its model, not "
 		t0 = QI(holes > 0.0f);
 		// "its box, is hit)", e.angles, holes));
-		QBUILTIN(qb::sprintf, QSTR(76418, "turned %v: %g shots flew on through the box between its ston..."), E(e)->angles, holes);
+		QBUILTIN(qb::sprintf, QSTR(76425, "turned %v: %g shots flew on through the box between its ston..."), E(e)->angles, holes);
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// }
 		k = k + 1.0f;
@@ -3759,7 +3759,7 @@ void DW_OwnedCheck (int p, float xHand, float xWid, float xVar, int xWhat)
 	t5 = r != G->world;
 	t4 = (t4 && t5) && E(r)->wi_dwvar == xVar;
 	// sprintf("%s: weapon %g (want %g), its variant %g (want %g)", xWhat, VRGetEntWeapon(p, xHand), xWid, r.wi_dwvar, xVar));
-	QBUILTIN(qb::sprintf, QSTR(76419, "%s: weapon %g (want %g), its variant %g (want %g)"), xWhat, (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand)), xWid, E(r)->wi_dwvar, xVar);
+	QBUILTIN(qb::sprintf, QSTR(76426, "%s: weapon %g (want %g), its variant %g (want %g)"), xWhat, (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand)), xWid, E(r)->wi_dwvar, xVar);
 	qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
@@ -3806,10 +3806,10 @@ void DW_OwnedPickup (int p, float xHand, float xWid, float xVar)
 	// entity pk = spawn();
 	pk = QBUILTINI(qb::spawn);
 	// pk.vr_dw_var = xVar;
-	QSETF(pk, fld::vr_dw_var, 836529, xVar);
+	QSETF(pk, fld::vr_dw_var, 836543, xVar);
 	// pk.netname = DW_VariantName(xVar);
 	I(OFS_RETURN) = qc::DW_VariantName(xVar);
-	QSETI(pk, fld::netname, 836533, I(OFS_RETURN));
+	QSETI(pk, fld::netname, 836547, I(OFS_RETURN));
 	// VR_WeaponUtil_EntAddWeapon(p, xWid);
 	qc::VR_WeaponUtil_EntAddWeapon(p, xWid);
 	// DW_PickupOwned(pk, p);
@@ -3823,7 +3823,7 @@ void DW_OwnedPickup (int p, float xHand, float xWid, float xVar)
 	QBUILTIN(qb::remove, pk);
 	// DW_OwnedCheck(p, xHand, xWid, xVar, sprintf("the %s's pickup", DW_VariantName(xVar)));
 	I(OFS_RETURN) = qc::DW_VariantName(xVar);
-	QBUILTIN(qb::sprintf, QSTR(76420, "the %s's pickup"), F(OFS_RETURN));
+	QBUILTIN(qb::sprintf, QSTR(76427, "the %s's pickup"), F(OFS_RETURN));
 	qc::DW_OwnedCheck(p, xHand, xWid, xVar, QI(F(OFS_RETURN)));
 	// VR_Test_Check(p.vr_owned_vars & (xVar == 1 ? 1 : 2), sprintf("the %s owned (bits %g)", DW_VariantName(xVar), p.vr_owned_vars));
 	t0 = QI(E(p)->vr_owned_vars);
@@ -3837,7 +3837,7 @@ void DW_OwnedPickup (int p, float xHand, float xWid, float xVar)
 	}
 	t0 = QI((float)((int)QF(t0) & (int)ternary));
 	I(OFS_RETURN) = qc::DW_VariantName(xVar);
-	QBUILTIN(qb::sprintf, QSTR(76421, "the %s owned (bits %g)"), F(OFS_RETURN), E(p)->vr_owned_vars);
+	QBUILTIN(qb::sprintf, QSTR(76428, "the %s owned (bits %g)"), F(OFS_RETURN), E(p)->vr_owned_vars);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
@@ -3850,24 +3850,24 @@ void DW_OwnedTest_Think ()
 	float t0;
 	int p;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// dw_ot_frames++;
 	G->dw_ot_frames = G->dw_ot_frames + 1.0f;
 	// if(dw_ot_frames < 4)
 	if (G->dw_ot_frames < 4.0f)
 	{
 		// self.nextthink = time + 0.001; // (the next frame)
-		QSETF(G->self, fld::nextthink, 836592, G->time + 0.00100000005f);
+		QSETF(G->self, fld::nextthink, 836606, G->time + 0.00100000005f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// VR_Test_Check(wi_owned_late == dw_ot_late0 + 1, sprintf("no path left a record to PlayerPostThink's sync, the one "
 	t0 = G->wi_owned_late == (G->dw_ot_late0 + 1.0f);
 	// "put in bypassing every path made by it: %g late (want 1)", wi_owned_late - dw_ot_late0));
-	QBUILTIN(qb::sprintf, QSTR(76422, "no path left a record to PlayerPostThink's sync, the one put..."), G->wi_owned_late - G->dw_ot_late0);
+	QBUILTIN(qb::sprintf, QSTR(76429, "no path left a record to PlayerPostThink's sync, the one put..."), G->wi_owned_late - G->dw_ot_late0);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// DW_OwnedCheck(p, cVR_OffHand, WID_LIGHTNING, DW_VAR_LANCE, "a plain record put in the off hand, 4 frames on");
-	qc::DW_OwnedCheck(p, G->cVR_OffHand, 11.0f, G->VR_ATT_DAGGER_, QSTR(76423, "a plain record put in the off hand, 4 frames on"));
+	qc::DW_OwnedCheck(p, G->cVR_OffHand, 11.0f, G->VR_ATT_DAGGER_, QSTR(76430, "a plain record put in the off hand, 4 frames on"));
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, VR_FlatHolster_Hotspot(0), WID_SUPER_SHOTGUN); // (for 232: plain, made the Rotary by the sync)
@@ -3885,11 +3885,11 @@ void DW_OwnedTest_Think ()
 void DW_OwnedTest (int p)
 {
 	QCPP_ENTERF(24683, 3);
-	float t1 = F(88003); // (read before written on a path: the VM's slot)
+	float t1 = F(88020); // (read before written on a path: the VM's slot)
 	float flat, hs, mode, n, ssg;
 	int os, ternary, pk, d, prop, t, t0;
 	// VR_Test_BeginFlags("dwowned", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(76424, "dwowned"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(76431, "dwowned"), G->TRUE_);
 	// entity os = self;
 	os = G->self;
 	// self = p;
@@ -3902,15 +3902,15 @@ void DW_OwnedTest (int p)
 	mode = qbi::cvar_hget(G->cvarh_vr_holster_mode);
 	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
 	QBUILTIN(qb::ftos, G->cVR_OffHand);
-	QBUILTIN(qb::cvar_set, QSTR(52442, "vr_holster_mode"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(52449, "vr_holster_mode"), F(OFS_RETURN));
 	// p.vr_owned_vars = 0;
-	QSETF(p, fld::vr_owned_vars, 836645, 0.0f);
+	QSETF(p, fld::vr_owned_vars, 836659, 0.0f);
 	// VR_WeaponUtil_EntAddWeapon(p, WID_SHOTGUN);
 	qc::VR_WeaponUtil_EntAddWeapon(p, 4.0f);
 	// p.ammo_shells = 100;
-	QSETF(p, fld::ammo_shells, 836650, 100.0f);
+	QSETF(p, fld::ammo_shells, 836664, 100.0f);
 	// p.ammo_cells = 100;
-	QSETF(p, fld::ammo_cells, 836652, 100.0f);
+	QSETF(p, fld::ammo_cells, 836666, 100.0f);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
@@ -3926,7 +3926,7 @@ void DW_OwnedTest (int p)
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// self.impulse = 8;
-	QSETF(G->self, fld::impulse, 836692, 8.0f);
+	QSETF(G->self, fld::impulse, 836706, 8.0f);
 	// if(flat) { ImpulseCommands(); } else { W_ChangeWeapon(); }
 	if (flat != 0.0f)
 	{
@@ -3937,15 +3937,15 @@ void DW_OwnedTest (int p)
 		qc::W_ChangeWeapon();
 		// self.impulse = 0;
 	}
-	QSETF(G->self, fld::impulse, 836699, 0.0f);
+	QSETF(G->self, fld::impulse, 836713, 0.0f);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, flat ? "the weapon key (8, flat)" : "the weapon key (8, W_ChangeWeapon)");
 	if (flat != 0.0f)
 	{
-		ternary = QSTR(76425, "the weapon key (8, flat)");
+		ternary = QSTR(76432, "the weapon key (8, flat)");
 	}
 	else
 	{
-		ternary = QSTR(76426, "the weapon key (8, W_ChangeWeapon)");
+		ternary = QSTR(76433, "the weapon key (8, W_ChangeWeapon)");
 	}
 	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, ternary);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
@@ -3977,21 +3977,21 @@ void DW_OwnedTest (int p)
 			// ssg = TRUE;
 			ssg = G->TRUE_;
 			// DW_OwnedCheck(p, cVR_MainHand, WID_SUPER_SHOTGUN, DW_VAR_ROTARY, "next weapon: the super shotgun");
-			qc::DW_OwnedCheck(p, G->TRUE_, 5.0f, G->TRUE_, QSTR(76427, "next weapon: the super shotgun"));
+			qc::DW_OwnedCheck(p, G->TRUE_, 5.0f, G->TRUE_, QSTR(76434, "next weapon: the super shotgun"));
 		}
 		// }
 		n = n + 1.0f;
 	}
 	// VR_Test_Check(ssg, "next weapon went through the super shotgun");
-	qc::VR_Test_Check(ssg, QSTR(76428, "next weapon went through the super shotgun"));
+	qc::VR_Test_Check(ssg, QSTR(76435, "next weapon went through the super shotgun"));
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "next weapon: the lightning gun");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76429, "next weapon: the lightning gun"));
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76436, "next weapon: the lightning gun"));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// entity pk = spawn();
 	pk = QBUILTINI(qb::spawn);
 	// pk.netname = "Thunderbolt";
-	QSETI(pk, fld::netname, 836772, QSTR(54114, "Thunderbolt"));
+	QSETI(pk, fld::netname, 836786, QSTR(54121, "Thunderbolt"));
 	// DW_PickupOwned(pk, p);
 	qc::DW_PickupOwned(pk, p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
@@ -4002,17 +4002,17 @@ void DW_OwnedTest (int p)
 	// remove(pk);
 	QBUILTIN(qb::remove, pk);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a plain lightning gun's pickup");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76430, "a plain lightning gun's pickup"));
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76437, "a plain lightning gun's pickup"));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// self.impulse = 150 + WID_LIGHTNING;
-	QSETF(G->self, fld::impulse, 836803, 161.0f);
+	QSETF(G->self, fld::impulse, 836817, 161.0f);
 	// ImpulseCommands();
 	qc::ImpulseCommands();
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 836806, 0.0f);
+	QSETF(G->self, fld::impulse, 836820, 0.0f);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "the cheat impulse 150 + id");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76431, "the cheat impulse 150 + id"));
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76438, "the cheat impulse 150 + id"));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, hs, WID_LIGHTNING);
@@ -4020,21 +4020,21 @@ void DW_OwnedTest (int p)
 	// VRDrawHolsterWeapon(p, cVR_MainHand, hs);
 	qc::VRDrawHolsterWeapon(p, G->TRUE_, hs);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a holster's draw (immersive)");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76432, "a holster's draw (immersive)"));
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76439, "a holster's draw (immersive)"));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_CYCLEQUICKSLOT));
 	QBUILTIN(qb::ftos, G->TRUE_);
-	QBUILTIN(qb::cvar_set, QSTR(52442, "vr_holster_mode"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(52449, "vr_holster_mode"), F(OFS_RETURN));
 	// DW_OwnedHolster(p, hs, WID_LIGHTNING);
 	qc::DW_OwnedHolster(p, hs, 11.0f);
 	// VRDrawHolsterWeapon(p, cVR_MainHand, hs);
 	qc::VRDrawHolsterWeapon(p, G->TRUE_, hs);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a holster's draw (quick slot: its copy)");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76433, "a holster's draw (quick slot: its copy)"));
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76440, "a holster's draw (quick slot: its copy)"));
 	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
 	QBUILTIN(qb::ftos, G->cVR_OffHand);
-	QBUILTIN(qb::cvar_set, QSTR(52442, "vr_holster_mode"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(52449, "vr_holster_mode"), F(OFS_RETURN));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, hs, WID_LIGHTNING);
@@ -4044,7 +4044,7 @@ void DW_OwnedTest (int p)
 	// self = p;
 	G->self = p;
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "the weapon wheel's pick");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76434, "the weapon wheel's pick"));
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76441, "the weapon wheel's pick"));
 	// DW_OwnedHolster(p, hs, WID_FIST);
 	qc::DW_OwnedHolster(p, hs, 0.0f);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
@@ -4063,7 +4063,7 @@ void DW_OwnedTest (int p)
 	{
 		t1 = E(E(prop)->weaponinst)->wi_dwvar == 0.0f;
 	}
-	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(76435, "a plain lightning gun prop made (its record plain)"));
+	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(76442, "a plain lightning gun prop made (its record plain)"));
 	// wpnthrow_handtouch_impl(cVR_MainHand, prop, p, VRGetEntWeaponPtr(p, cVR_MainHand), VRGetEntWeaponFlagsPtr(p, cVR_MainHand));
 	I(OFS_RETURN) = qc::VRGetEntWeaponPtr(p, G->TRUE_);
 	t0 = QI(F(OFS_RETURN));
@@ -4072,7 +4072,7 @@ void DW_OwnedTest (int p)
 	// self = p;
 	G->self = p;
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a plain lightning gun prop taken");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76436, "a plain lightning gun prop taken"));
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76443, "a plain lightning gun prop taken"));
 	// prop = VR_DeathDropOf(p, WID_LIGHTNING, 0, world, cVR_MainHand);
 	prop = qc::VR_DeathDropOf(p, 11.0f, 0.0f, G->world, G->TRUE_);
 	// VR_Test_Check(prop != world && prop.weaponinst.wi_dwvar == DW_VAR_LANCE, sprintf("his own drop of a lightning gun: "
@@ -4083,7 +4083,7 @@ void DW_OwnedTest (int p)
 	}
 	t0 = QI(QF(t0) && t1);
 	// "its record's variant %g", prop.weaponinst.wi_dwvar));
-	QBUILTIN(qb::sprintf, QSTR(76437, "his own drop of a lightning gun: its record's variant %g"), E(E(prop)->weaponinst)->wi_dwvar);
+	QBUILTIN(qb::sprintf, QSTR(76444, "his own drop of a lightning gun: its record's variant %g"), E(E(prop)->weaponinst)->wi_dwvar);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// if(prop) { remove(prop); }
 	if (prop)
@@ -4097,13 +4097,13 @@ void DW_OwnedTest (int p)
 	// dw_ot_late0 = wi_owned_late;
 	G->dw_ot_late0 = G->wi_owned_late;
 	// p.weapon2 = WID_LIGHTNING;
-	QSETF(p, fld::weapon2, 836968, 11.0f);
+	QSETF(p, fld::weapon2, 836982, 11.0f);
 	// p.weaponinst2 = WeaponInst_New(WeaponIdToBaseClipSize(WID_LIGHTNING));
 	I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(11.0f));
-	QSETI(p, fld::weaponinst2, 836974, I(OFS_RETURN));
+	QSETI(p, fld::weaponinst2, 836988, I(OFS_RETURN));
 	// cvar_set("vr_holster_mode", ftos(mode));
 	QBUILTIN(qb::ftos, mode);
-	QBUILTIN(qb::cvar_set, QSTR(52442, "vr_holster_mode"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(52449, "vr_holster_mode"), F(OFS_RETURN));
 	// self = os;
 	G->self = os;
 	// dw_ot_frames = 0;
@@ -4111,9 +4111,9 @@ void DW_OwnedTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.think = DW_OwnedTest_Think;
-	QSETI(t, fld::think, 836985, G->DW_OwnedTest_Think);
+	QSETI(t, fld::think, 836999, G->DW_OwnedTest_Think);
 	// t.nextthink = time + 0.001;
-	QSETF(t, fld::nextthink, 836988, G->time + 0.00100000005f);
+	QSETF(t, fld::nextthink, 837002, G->time + 0.00100000005f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -4125,14 +4125,14 @@ void DW_OwnedTest2 (int p)
 	float hs, t0;
 	int os, r;
 	// VR_Test_BeginFlags("dwowned2", VR_TEST_LOUD | VR_TEST_ECHO);
-	qc::VR_Test_BeginFlags(QSTR(76438, "dwowned2"), 5.0f);
+	qc::VR_Test_BeginFlags(QSTR(76445, "dwowned2"), 5.0f);
 	// entity os = self;
 	os = G->self;
 	// self = p;
 	G->self = p;
 	// VR_Test_Check(p.vr_owned_vars == 3, sprintf("both still owned (bits %g, want 3)", p.vr_owned_vars));
 	t0 = E(p)->vr_owned_vars == 3.0f;
-	QBUILTIN(qb::sprintf, QSTR(76439, "both still owned (bits %g, want 3)"), E(p)->vr_owned_vars);
+	QBUILTIN(qb::sprintf, QSTR(76446, "both still owned (bits %g, want 3)"), E(p)->vr_owned_vars);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// float hs = VR_FlatHolster_Hotspot(0);
 	hs = qc::VR_FlatHolster_Hotspot(0.0f);
@@ -4142,12 +4142,12 @@ void DW_OwnedTest2 (int p)
 	t0 = qc::getHolsterWeapon(hs) == 5.0f && E(r)->wi_dwvar == G->TRUE_;
 	// sprintf("holster 0's super shotgun the Rotary (weapon %g, variant %g)", getHolsterWeapon(hs), r.wi_dwvar));
 	F(OFS_RETURN) = qc::getHolsterWeapon(hs);
-	QBUILTIN(qb::sprintf, QSTR(76440, "holster 0's super shotgun the Rotary (weapon %g, variant %g)"), F(OFS_RETURN), E(r)->wi_dwvar);
+	QBUILTIN(qb::sprintf, QSTR(76447, "holster 0's super shotgun the Rotary (weapon %g, variant %g)"), F(OFS_RETURN), E(r)->wi_dwvar);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// self.impulse = 8;
-	QSETF(G->self, fld::impulse, 837033, 8.0f);
+	QSETF(G->self, fld::impulse, 837047, 8.0f);
 	// if(VR_FlatPlay(p)) { ImpulseCommands(); } else { W_ChangeWeapon(); }
 	t0 = qc::VR_FlatPlay(p) != 0.0f;
 	if (QI(t0))
@@ -4159,9 +4159,9 @@ void DW_OwnedTest2 (int p)
 		qc::W_ChangeWeapon();
 		// self.impulse = 0;
 	}
-	QSETF(G->self, fld::impulse, 837042, 0.0f);
+	QSETF(G->self, fld::impulse, 837056, 0.0f);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "the weapon key's lightning gun");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76441, "the weapon key's lightning gun"));
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76448, "the weapon key's lightning gun"));
 	// self = os;
 	G->self = os;
 	// VR_Test_Verdict();
@@ -4177,13 +4177,13 @@ void DW_OwnedMP_Setup ()
 	float n;
 	int os, p;
 	// VR_Test_BeginFlags("dwowned_mp", VR_TEST_LOUD | VR_TEST_ECHO);
-	qc::VR_Test_BeginFlags(QSTR(76442, "dwowned_mp"), 5.0f);
+	qc::VR_Test_BeginFlags(QSTR(76449, "dwowned_mp"), 5.0f);
 	// entity os = self;
 	os = G->self;
 	// float n = 0;
 	n = 0.0f;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -4191,7 +4191,7 @@ void DW_OwnedMP_Setup ()
 		// self = p;
 		G->self = p;
 		// p.ammo_cells = 100;
-		QSETF(p, fld::ammo_cells, 837065, 100.0f);
+		QSETF(p, fld::ammo_cells, 837079, 100.0f);
 		// DW_OwnedPickup(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE);
 		qc::DW_OwnedPickup(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
@@ -4201,12 +4201,12 @@ void DW_OwnedMP_Setup ()
 		// n++;
 		n = n + 1.0f;
 		// }
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53476, "player"));
+		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// self = os;
 	G->self = os;
 	// localcmd(sprintf("echo \"dwowned_mp: ready, %g players own the Crystal Lance\"\n", n));
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(76443, "echo \"dwowned_mp: ready, %g players own the Crystal Lance\"\n"), n));
+	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(76450, "echo \"dwowned_mp: ready, %g players own the Crystal Lance\"\n"), n));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -4222,7 +4222,7 @@ void DW_OwnedMP_Think ()
 	// entity got = world;
 	got = G->world;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -4233,7 +4233,7 @@ void DW_OwnedMP_Think ()
 			got = p;
 		}
 		// }
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53476, "player"));
+		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// dw_ot_frames++;
 	G->dw_ot_frames = G->dw_ot_frames + 1.0f;
@@ -4241,21 +4241,21 @@ void DW_OwnedMP_Think ()
 	if ((got == G->world) && (G->dw_ot_frames < 720.0f))
 	{
 		// self.nextthink = time + 0.001;
-		QSETF(G->self, fld::nextthink, 837118, G->time + 0.00100000005f);
+		QSETF(G->self, fld::nextthink, 837132, G->time + 0.00100000005f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// VR_Test_Check(got != world, "a client's weapon key (8) reached the server (timed out after 720 frames otherwise)");
-	qc::VR_Test_Check(float(got != G->world), QSTR(76444, "a client's weapon key (8) reached the server (timed out afte..."));
+	qc::VR_Test_Check(float(got != G->world), QSTR(76451, "a client's weapon key (8) reached the server (timed out afte..."));
 	// if(got)
 	if (got)
 	{
 		// DW_OwnedCheck(got, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, sprintf("%s's weapon key, from his client", got.netname));
-		QBUILTIN(qb::sprintf, QSTR(76445, "%s's weapon key, from his client"), QF(E(got)->netname));
+		QBUILTIN(qb::sprintf, QSTR(76452, "%s's weapon key, from his client"), QF(E(got)->netname));
 		qc::DW_OwnedCheck(got, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)));
 	}
 	// for(entity q = VR_Player(); q; q = VR_NextPlayer(q))
-	q = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	q = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -4263,34 +4263,34 @@ void DW_OwnedMP_Think ()
 		// self = q;
 		G->self = q;
 		// q.movetype = MOVETYPE_TOSS; // (as a dead player is: his body's copy must not walk, SV_Physics' "bad movetype 3")
-		QSETF(q, fld::movetype, 837141, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		QSETF(q, fld::movetype, 837155, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// q.deadflag = DEAD_DEAD;
-		QSETF(q, fld::deadflag, 837143, G->VR_ATT_DAGGER_);
+		QSETF(q, fld::deadflag, 837157, G->VR_ATT_DAGGER_);
 		// respawn(); // (coop: the level's parms, his edict kept)
 		qc::respawn();
 		// self = q;
 		G->self = q;
 		// VR_Test_Check(q.vr_owned_vars & 2, sprintf("%s respawned still owns the Lance (bits %g)", q.netname, q.vr_owned_vars));
 		t0 = (float)((int)E(q)->vr_owned_vars & (int)2.0f);
-		QBUILTIN(qb::sprintf, QSTR(76446, "%s respawned still owns the Lance (bits %g)"), QF(E(q)->netname), E(q)->vr_owned_vars);
+		QBUILTIN(qb::sprintf, QSTR(76453, "%s respawned still owns the Lance (bits %g)"), QF(E(q)->netname), E(q)->vr_owned_vars);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_WeaponUtil_EntAddWeapon(q, WID_LIGHTNING);
 		qc::VR_WeaponUtil_EntAddWeapon(q, 11.0f);
 		// q.ammo_cells = 100;
-		QSETF(q, fld::ammo_cells, 837159, 100.0f);
+		QSETF(q, fld::ammo_cells, 837173, 100.0f);
 		// VRGiveEntWeapon(q, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(q, G->TRUE_, 0.0f, 0.0f, 0.0f);
 		// self.impulse = 8;
-		QSETF(G->self, fld::impulse, 837167, 8.0f);
+		QSETF(G->self, fld::impulse, 837181, 8.0f);
 		// W_ChangeWeapon();
 		qc::W_ChangeWeapon();
 		// self.impulse = 0;
-		QSETF(G->self, fld::impulse, 837170, 0.0f);
+		QSETF(G->self, fld::impulse, 837184, 0.0f);
 		// DW_OwnedCheck(q, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, sprintf("%s respawned: the weapon key's lightning gun", q.netname));
-		QBUILTIN(qb::sprintf, QSTR(76447, "%s respawned: the weapon key's lightning gun"), QF(E(q)->netname));
+		QBUILTIN(qb::sprintf, QSTR(76454, "%s respawned: the weapon key's lightning gun"), QF(E(q)->netname));
 		qc::DW_OwnedCheck(q, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)));
 		// }
-		q = QBUILTINI(qb::find, q, fld::classname, QSTR(53476, "player"));
+		q = QBUILTINI(qb::find, q, fld::classname, QSTR(53483, "player"));
 	}
 	// self = os;
 	G->self = os;
@@ -4330,10 +4330,419 @@ void DW_OwnedTests (int p, float xRequest)
 		// entity t = spawn();
 		t = QBUILTINI(qb::spawn);
 		// t.think = DW_OwnedMP_Think;
-		QSETI(t, fld::think, 837208, G->DW_OwnedMP_Think);
+		QSETI(t, fld::think, 837222, G->DW_OwnedMP_Think);
 		// t.nextthink = time + 0.001;
-		QSETF(t, fld::nextthink, 837211, G->time + 0.00100000005f);
+		QSETF(t, fld::nextthink, 837225, G->time + 0.00100000005f);
 	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// dwell/dw_test.qc:1683
+void DW_CoexistTake (int p, float xHand, int xSpawn, int xWhat)
+{
+	QCPP_ENTERF(24688, 8);
+	float ternary, t0;
+	int os, w;
+	// entity os = self;
+	os = G->self;
+	// self = p;
+	G->self = p;
+	// VRGiveEntWeapon(p, xHand, WID_FIST, 0, 0);
+	qc::VRGiveEntWeapon(p, xHand, 0.0f, 0.0f, 0.0f);
+	// self = os;
+	G->self = os;
+	// DW_PickupTest_Make(p, "toolgun", xSpawn);
+	qc::DW_PickupTest_Make(p, QSTR(76331, "toolgun"), xSpawn);
+	// entity w = vr_grab_made;
+	w = G->vr_grab_made;
+	// VR_Test_Check(w != world && w.weapon == WID_LIGHTNING, sprintf("the toolgun's %s laid (weapon %g)", xWhat,
+	t0 = w != G->world && E(w)->weapon == 11.0f;
+	// w != world ? w.weapon : -1));
+	if (w != G->world)
+	{
+		ternary = E(w)->weapon;
+	}
+	else
+	{
+		ternary = -1.0f;
+	}
+	QBUILTIN(qb::sprintf, QSTR(76455, "the toolgun's %s laid (weapon %g)"), xWhat, ternary);
+	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	// if(w == world) { return; }
+	if (w == G->world)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// wpnthrow_handtouch_impl(xHand, w, p, VRGetEntWeaponPtr(p, xHand), VRGetEntWeaponFlagsPtr(p, xHand));
+	I(OFS_RETURN) = qc::VRGetEntWeaponPtr(p, xHand);
+	t0 = F(OFS_RETURN);
+	I(OFS_RETURN) = qc::VRGetEntWeaponFlagsPtr(p, xHand);
+	qc::wpnthrow_handtouch_impl(xHand, w, p, QI(t0), QI(F(OFS_RETURN)));
+	// self = os;
+	G->self = os;
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// dwell/dw_test.qc:1699
+void DW_CoexistCheck (int p, float xHand, float xLance, float xModels, int xWhat)
+{
+	QCPP_ENTERF(24689, 3);
+	float ternary = F(77508); // (read before written on a path: the VM's slot)
+	float wid, lance, plasma, ternary_77510, ternary_77511, t4, t5;
+	int r, ternary_77509, ternary_77512, m, ternary_77514, want, ternary_77516, ternary_77517;
+	// entity r = VRGetEntWeaponInst(p, xHand);
+	r = qc::VRGetEntWeaponInst(p, xHand);
+	// float wid = VRGetEntWeapon(p, xHand);
+	t5 = E(p)->weapon2 * (xHand == G->cVR_OffHand);
+	wid = (E(p)->weapon * (xHand != G->cVR_OffHand)) + t5;
+	// float lance = r != world && r.wi_dwvar == DW_VAR_LANCE && !(r.wi_adup & ad_IT_UPGRADE_LG);
+	t4 = r != G->world;
+	if (QI(t4))
+	{
+		t5 = E(r)->wi_dwvar == G->VR_ATT_DAGGER_;
+	}
+	t4 = t4 && t5;
+	if (QI(t4))
+	{
+		t5 = !(float)((int)E(r)->wi_adup & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	}
+	lance = t4 && t5;
+	// float plasma = r != world && r.wi_dwvar == 0 && (r.wi_adup & ad_IT_UPGRADE_LG);
+	t4 = r != G->world;
+	if (QI(t4))
+	{
+		t5 = E(r)->wi_dwvar == 0.0f;
+	}
+	plasma = (t4 && t5) && (float)((int)E(r)->wi_adup & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	// VR_Test_Check(wid == WID_LIGHTNING && (xLance ? lance : plasma), sprintf("%s: the %s hand's weapon %g, variant %g, "
+	t4 = wid == 11.0f;
+	if (QI(t4))
+	{
+		if (xLance != 0.0f)
+		{
+			ternary = lance;
+		}
+		else
+		{
+			ternary = plasma;
+		}
+	}
+	t4 = t4 && ternary;
+	// "upgrade %g (want the %s)", xWhat, xHand == cVR_OffHand ? "off" : "main", wid, r != world ? r.wi_dwvar : -1,
+	if (xHand == G->cVR_OffHand)
+	{
+		ternary_77509 = QSTR(53501, "off");
+	}
+	else
+	{
+		ternary_77509 = QSTR(53500, "main");
+	}
+	if (r != G->world)
+	{
+		ternary_77510 = E(r)->wi_dwvar;
+	}
+	else
+	{
+		ternary_77510 = -1.0f;
+		// r != world ? r.wi_adup : -1, xLance ? "Crystal Lance" : "Plasma Gun"));
+	}
+	if (r != G->world)
+	{
+		ternary_77511 = E(r)->wi_adup;
+	}
+	else
+	{
+		ternary_77511 = -1.0f;
+	}
+	if (xLance != 0.0f)
+	{
+		ternary_77512 = QSTR(59970, "Crystal Lance");
+	}
+	else
+	{
+		ternary_77512 = QSTR(68118, "Plasma Gun");
+	}
+	QBUILTIN(qb::sprintf, QSTR(76456, "%s: the %s hand's weapon %g, variant %g, upgrade %g (want th..."), xWhat, ternary_77509, wid, ternary_77510, ternary_77511, ternary_77512);
+	qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
+	// if(!xModels) { return; }
+	if (!QI(xModels))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// string m = xHand == cVR_OffHand ? p.weaponmodel2 : p.weaponmodel;
+	if (xHand == G->cVR_OffHand)
+	{
+		ternary_77514 = E(p)->weaponmodel2;
+	}
+	else
+	{
+		ternary_77514 = E(p)->weaponmodel;
+	}
+	m = ternary_77514;
+	// string want = xLance ? DW_VRModelOf(WID_LIGHTNING) : "progs/v_plasma.mdl#vr";
+	if (xLance != 0.0f)
+	{
+		t4 = QF(qc::DW_VRModelOf(11.0f));
+		ternary_77516 = QI(t4);
+	}
+	else
+	{
+		ternary_77516 = QSTR(70373, "progs/v_plasma.mdl#vr");
+	}
+	want = ternary_77516;
+	// VR_Test_Check(m == want, sprintf("%s: the %s hand drawn with %s (want %s)", xWhat, xHand == cVR_OffHand ? "off" : "main",
+	t4 = QCPP_SEQ(m, want);
+	if (xHand == G->cVR_OffHand)
+	{
+		ternary_77517 = QSTR(53501, "off");
+	}
+	else
+	{
+		ternary_77517 = QSTR(53500, "main");
+		// m, want));
+	}
+	QBUILTIN(qb::sprintf, QSTR(76457, "%s: the %s hand drawn with %s (want %s)"), xWhat, ternary_77517, m, want);
+	qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// dwell/dw_test.qc:1717
+void DW_CoexistRound (int p, float xLanceFirst)
+{
+	QCPP_ENTERF(24690, 2);
+	float lanceHand, ternary_77504, plasmaHand, ternary_77506, hs, t0;
+	int ord, ternary, os, rec;
+	// string ord = xLanceFirst ? "A" : "B";
+	if (xLanceFirst != 0.0f)
+	{
+		ternary = QSTR(56272, "A");
+	}
+	else
+	{
+		ternary = QSTR(72507, "B");
+	}
+	ord = ternary;
+	// float lanceHand = xLanceFirst ? cVR_MainHand : cVR_OffHand;
+	if (xLanceFirst != 0.0f)
+	{
+		ternary_77504 = G->TRUE_;
+	}
+	else
+	{
+		ternary_77504 = G->cVR_OffHand;
+	}
+	lanceHand = ternary_77504;
+	// float plasmaHand = xLanceFirst ? cVR_OffHand : cVR_MainHand;
+	if (xLanceFirst != 0.0f)
+	{
+		ternary_77506 = G->cVR_OffHand;
+	}
+	else
+	{
+		ternary_77506 = G->TRUE_;
+	}
+	plasmaHand = ternary_77506;
+	// p.vr_owned_vars = 0;
+	QSETF(p, fld::vr_owned_vars, 837397, 0.0f);
+	// if(xLanceFirst)
+	if (xLanceFirst != 0.0f)
+	{
+		// DW_CoexistTake(p, lanceHand, toolgun_dw_lance, "Crystal Lance");
+		qc::DW_CoexistTake(p, lanceHand, G->toolgun_dw_lance, QSTR(59970, "Crystal Lance"));
+		// DW_CoexistTake(p, plasmaHand, toolgun_upgrade_lg, "Plasma Gun");
+		qc::DW_CoexistTake(p, plasmaHand, G->toolgun_upgrade_lg, QSTR(68118, "Plasma Gun"));
+		// else
+		// DW_CoexistTake(p, plasmaHand, toolgun_upgrade_lg, "Plasma Gun");
+	}
+	else
+	{
+		qc::DW_CoexistTake(p, plasmaHand, G->toolgun_upgrade_lg, QSTR(68118, "Plasma Gun"));
+		// DW_CoexistTake(p, lanceHand, toolgun_dw_lance, "Crystal Lance");
+		qc::DW_CoexistTake(p, lanceHand, G->toolgun_dw_lance, QSTR(59970, "Crystal Lance"));
+		// DW_CoexistCheck(p, lanceHand, TRUE, FALSE, sprintf("%s, both taken", ord));
+	}
+	QBUILTIN(qb::sprintf, QSTR(76458, "%s, both taken"), ord);
+	qc::DW_CoexistCheck(p, lanceHand, G->TRUE_, G->cVR_OffHand, QI(F(OFS_RETURN)));
+	// DW_CoexistCheck(p, plasmaHand, FALSE, FALSE, sprintf("%s, both taken", ord));
+	QBUILTIN(qb::sprintf, QSTR(76458, "%s, both taken"), ord);
+	qc::DW_CoexistCheck(p, plasmaHand, G->cVR_OffHand, G->cVR_OffHand, QI(F(OFS_RETURN)));
+	// VR_Test_Check(p.vr_owned_vars & 2, sprintf("%s: the Lance owned (bits %g)", ord, p.vr_owned_vars));
+	t0 = (float)((int)E(p)->vr_owned_vars & (int)2.0f);
+	QBUILTIN(qb::sprintf, QSTR(76459, "%s: the Lance owned (bits %g)"), ord, E(p)->vr_owned_vars);
+	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	// entity os = self;
+	os = G->self;
+	// self = p;
+	G->self = p;
+	// float hs = VR_FlatHolster_Hotspot(0);
+	hs = qc::VR_FlatHolster_Hotspot(0.0f);
+	// entity rec = VRGetEntWeaponInst(p, plasmaHand);
+	rec = qc::VRGetEntWeaponInst(p, plasmaHand);
+	// setHolsterWeapon(hs, WID_LIGHTNING);
+	qc::setHolsterWeapon(hs, 11.0f);
+	// setHolsterWeaponFlags(hs, 0);
+	qc::setHolsterWeaponFlags(hs, 0.0f);
+	// setHolsterWeaponModel(hs, WeaponIdToModel(WID_LIGHTNING, 0));
+	I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f);
+	qc::setHolsterWeaponModel(hs, QI(F(OFS_RETURN)));
+	// VRSetEntHolsterWeaponInst(p, hs, rec);
+	qc::VRSetEntHolsterWeaponInst(p, hs, rec);
+	// VRSetEntWeaponInst(p, plasmaHand, world);
+	qc::VRSetEntWeaponInst(p, plasmaHand, G->world);
+	// VRGiveEntWeapon(p, plasmaHand, WID_FIST, 0, 0);
+	qc::VRGiveEntWeapon(p, plasmaHand, 0.0f, 0.0f, 0.0f);
+	// VRDrawHolsterWeapon(p, plasmaHand, hs);
+	qc::VRDrawHolsterWeapon(p, plasmaHand, hs);
+	// self = os;
+	G->self = os;
+	// DW_CoexistCheck(p, plasmaHand, FALSE, FALSE, sprintf("%s, the Plasma Gun holstered and drawn", ord));
+	QBUILTIN(qb::sprintf, QSTR(76460, "%s, the Plasma Gun holstered and drawn"), ord);
+	qc::DW_CoexistCheck(p, plasmaHand, G->cVR_OffHand, G->cVR_OffHand, QI(F(OFS_RETURN)));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// dwell/dw_test.qc:1752
+void DW_CoexistTest_Think ()
+{
+	QCPP_ENTERF(24691, 4);
+	float lanceFirst, ternary_77503, ternary_77504;
+	int p, ord, ternary, os;
+	// entity p = VR_Player();
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	// dw_cx_frames++;
+	G->dw_cx_frames = G->dw_cx_frames + 1.0f;
+	// if(dw_cx_frames < 4)
+	if (G->dw_cx_frames < 4.0f)
+	{
+		// self.nextthink = time + 0.001; // (the next frame)
+		QSETF(G->self, fld::nextthink, 837508, G->time + 0.00100000005f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float lanceFirst = dw_cx_phase == 0;
+	lanceFirst = G->dw_cx_phase == 0.0f;
+	// string ord = lanceFirst ? "A" : "B";
+	if (lanceFirst != 0.0f)
+	{
+		ternary = QSTR(56272, "A");
+	}
+	else
+	{
+		ternary = QSTR(72507, "B");
+	}
+	ord = ternary;
+	// DW_CoexistCheck(p, lanceFirst ? cVR_MainHand : cVR_OffHand, TRUE, TRUE, sprintf("%s, 4 frames on", ord));
+	if (lanceFirst != 0.0f)
+	{
+		ternary_77503 = G->TRUE_;
+	}
+	else
+	{
+		ternary_77503 = G->cVR_OffHand;
+	}
+	QBUILTIN(qb::sprintf, QSTR(76461, "%s, 4 frames on"), ord);
+	qc::DW_CoexistCheck(p, ternary_77503, G->TRUE_, G->TRUE_, QI(F(OFS_RETURN)));
+	// DW_CoexistCheck(p, lanceFirst ? cVR_OffHand : cVR_MainHand, FALSE, TRUE, sprintf("%s, 4 frames on", ord));
+	if (lanceFirst != 0.0f)
+	{
+		ternary_77504 = G->cVR_OffHand;
+	}
+	else
+	{
+		ternary_77504 = G->TRUE_;
+	}
+	QBUILTIN(qb::sprintf, QSTR(76461, "%s, 4 frames on"), ord);
+	qc::DW_CoexistCheck(p, ternary_77504, G->cVR_OffHand, G->TRUE_, QI(F(OFS_RETURN)));
+	// if(dw_cx_phase == 0)
+	if (G->dw_cx_phase == 0.0f)
+	{
+		// dw_cx_phase = 1;
+		G->dw_cx_phase = 1.0f;
+		// dw_cx_frames = 0;
+		G->dw_cx_frames = 0.0f;
+		// DW_CoexistRound(p, FALSE);
+		qc::DW_CoexistRound(p, G->cVR_OffHand);
+		// self.nextthink = time + 0.001;
+		QSETF(G->self, fld::nextthink, 837554, G->time + 0.00100000005f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity os = self;
+	os = G->self;
+	// self = p;
+	G->self = p;
+	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
+	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
+	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
+	qc::VRGiveEntWeapon(p, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+	// self = os;
+	G->self = os;
+	// cvar_set("vr_holster_mode", ftos(self.cnt));
+	QBUILTIN(qb::ftos, E(G->self)->cnt);
+	QBUILTIN(qb::cvar_set, QSTR(52449, "vr_holster_mode"), F(OFS_RETURN));
+	// remove(self);
+	QBUILTIN(qb::remove, G->self);
+	// VR_Test_Verdict();
+	qc::VR_Test_Verdict();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// dwell/dw_test.qc:1783
+void DW_CoexistTest (int p)
+{
+	QCPP_ENTERF(24692, 3);
+	float t1 = F(88024); // (read before written on a path: the VM's slot)
+	float t0;
+	int t;
+	// VR_Test_BeginFlags("dwcoexist", VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags(QSTR(76462, "dwcoexist"), G->TRUE_);
+	// if(!DW_Data() || !VR_Has("progs/v_plasma.mdl"))
+	t0 = !qc::DW_Data();
+	if (!QI(t0))
+	{
+		t1 = !qc::VR_Has(QSTR(76463, "progs/v_plasma.mdl"));
+	}
+	if (t0 || t1)
+	{
+		// VR_Test_Check(FALSE, sprintf("Dwell's data (%g) and AD's Plasma Gun model (%g) here", DW_Data(),
+		F(OFS_RETURN) = qc::DW_Data();
+		// VR_Has("progs/v_plasma.mdl")));
+		t0 = F(OFS_RETURN);
+		F(OFS_RETURN) = qc::VR_Has(QSTR(76463, "progs/v_plasma.mdl"));
+		QBUILTIN(qb::sprintf, QSTR(76464, "Dwell's data (%g) and AD's Plasma Gun model (%g) here"), t0, F(OFS_RETURN));
+		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+		// VR_Test_Verdict();
+		qc::VR_Test_Verdict();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
+	qc::VR_WeaponUtil_EntAddWeapon(p, 11.0f);
+	// p.ammo_cells = 100;
+	QSETF(p, fld::ammo_cells, 837608, 100.0f);
+	// entity t = spawn();
+	t = QBUILTINI(qb::spawn);
+	// t.cnt = cvar_hget(cvarh_vr_holster_mode);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_holster_mode);
+	QSETF(t, fld::cnt, 837614, F(OFS_RETURN));
+	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
+	QBUILTIN(qb::ftos, G->cVR_OffHand);
+	QBUILTIN(qb::cvar_set, QSTR(52449, "vr_holster_mode"), F(OFS_RETURN));
+	// dw_cx_phase = 0;
+	G->dw_cx_phase = 0.0f;
+	// dw_cx_frames = 0;
+	G->dw_cx_frames = 0.0f;
+	// DW_CoexistRound(p, TRUE);
+	qc::DW_CoexistRound(p, G->TRUE_);
+	// t.think = DW_CoexistTest_Think;
+	QSETI(t, fld::think, 837626, G->DW_CoexistTest_Think);
+	// t.nextthink = time + 0.001;
+	QSETF(t, fld::nextthink, 837629, G->time + 0.00100000005f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -4663,6 +5072,36 @@ void DW_OwnedTests ()
 {
 	float *const qg = qcvm->globals;
 	qc::DW_OwnedTests (I(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void DW_CoexistTake ()
+{
+	float *const qg = qcvm->globals;
+	qc::DW_CoexistTake (I(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2), I(OFS_PARM3));
+	QCPP_DONEG();
+}
+void DW_CoexistCheck ()
+{
+	float *const qg = qcvm->globals;
+	qc::DW_CoexistCheck (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), I(OFS_PARM4));
+	QCPP_DONEG();
+}
+void DW_CoexistRound ()
+{
+	float *const qg = qcvm->globals;
+	qc::DW_CoexistRound (I(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void DW_CoexistTest_Think ()
+{
+	float *const qg = qcvm->globals;
+	qc::DW_CoexistTest_Think ();
+	QCPP_DONEG();
+}
+void DW_CoexistTest ()
+{
+	float *const qg = qcvm->globals;
+	qc::DW_CoexistTest (I(OFS_PARM0));
 	QCPP_DONEG();
 }
 } // namespace qct

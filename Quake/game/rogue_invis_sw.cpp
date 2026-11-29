@@ -45,7 +45,7 @@ void sword_stand1 ()
 	QCPP_ENTERF(7350, 2);
 	// void()    sword_stand1    =[    $stand1,    sword_stand1    ] {ai_stand();};
 	QCPP_STATE(0.0f, G->sword_stand1);
-	QCPP_CALL(382268, 0, qct::ai_stand);
+	QCPP_CALL(382277, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -56,7 +56,7 @@ void sword_run1 ()
 	// void()    sword_run1    =[    $runb1,        sword_run2    ]
 	QCPP_STATE(1.0f, G->sword_run2);
 	// {self.effects = EF_DIMLIGHT; ai_run(14);};
-	QSETF(G->self, fld::effects, 382271, G->FL_CLIENT_);
+	QSETF(G->self, fld::effects, 382280, G->FL_CLIENT_);
 	qc::ai_run(14.0f);
 	QCPP_LEAVE(); return;
 }
@@ -68,7 +68,7 @@ void sword_run2 ()
 	// void()  sword_run2  =[  $runb2,     sword_run3  ] {ai_run(14);};
 	QCPP_STATE(2.0f, G->sword_run3);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382278, 1, qct::ai_run);
+	QCPP_CALL(382287, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -79,7 +79,7 @@ void sword_run3 ()
 	// void()  sword_run3  =[  $runb3,     sword_run4  ] {ai_run(14);};
 	QCPP_STATE(3.0f, G->sword_run4);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382282, 1, qct::ai_run);
+	QCPP_CALL(382291, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -90,7 +90,7 @@ void sword_run4 ()
 	// void()  sword_run4  =[  $runb4,     sword_run5  ] {ai_run(14);};
 	QCPP_STATE(4.0f, G->sword_run5);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382286, 1, qct::ai_run);
+	QCPP_CALL(382295, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -101,7 +101,7 @@ void sword_run5 ()
 	// void()  sword_run5  =[  $runb5,     sword_run6  ] {ai_run(14);};
 	QCPP_STATE(5.0f, G->sword_run6);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382290, 1, qct::ai_run);
+	QCPP_CALL(382299, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -112,7 +112,7 @@ void sword_run6 ()
 	// void()  sword_run6  =[  $runb6,     sword_run7  ] {ai_run(14);};
 	QCPP_STATE(6.0f, G->sword_run7);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382294, 1, qct::ai_run);
+	QCPP_CALL(382303, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -123,7 +123,7 @@ void sword_run7 ()
 	// void()  sword_run7  =[  $runb7,     sword_run8  ] {ai_run(14);};
 	QCPP_STATE(7.0f, G->sword_run8);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382298, 1, qct::ai_run);
+	QCPP_CALL(382307, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -134,7 +134,7 @@ void sword_run8 ()
 	// void()  sword_run8  =[  $runb8,     sword_run1  ] {ai_run(14);};
 	QCPP_STATE(8.0f, G->sword_run1);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382302, 1, qct::ai_run);
+	QCPP_CALL(382311, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -147,12 +147,12 @@ void sword_atk1 ()
 	// {sound(self,0,"knight/sword1.wav", 1, 1);ai_charge(14);};
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = 0.0f;
-	I(OFS_PARM2) = QSTR(54506, "knight/sword1.wav");
+	I(OFS_PARM2) = QSTR(54513, "knight/sword1.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = 1.0f;
-	QCPP_CALL(382310, 5, qct::sound);
+	QCPP_CALL(382319, 5, qct::sound);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382312, 1, qct::ai_charge);
+	QCPP_CALL(382321, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -163,7 +163,7 @@ void sword_atk2 ()
 	// void()  sword_atk2  =[  $attackb2,      sword_atk3  ] {ai_charge(14);};
 	QCPP_STATE(10.0f, G->sword_atk3);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382316, 1, qct::ai_charge);
+	QCPP_CALL(382325, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -174,7 +174,7 @@ void sword_atk3 ()
 	// void()  sword_atk3  =[  $attackb3,      sword_atk4  ] {ai_charge(14);};
 	QCPP_STATE(11.0f, G->sword_atk4);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382320, 1, qct::ai_charge);
+	QCPP_CALL(382329, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -185,7 +185,7 @@ void sword_atk4 ()
 	// void()  sword_atk4  =[  $attackb4,      sword_atk5  ] {ai_charge(14);};
 	QCPP_STATE(12.0f, G->sword_atk5);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382324, 1, qct::ai_charge);
+	QCPP_CALL(382333, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -195,7 +195,7 @@ void sword_atk5 ()
 	QCPP_ENTERF(7363, 2);
 	// void()    sword_atk5    =[    $attackb5,        sword_atk6    ] {ai_melee();};
 	QCPP_STATE(13.0f, G->sword_atk6);
-	QCPP_CALL(382327, 0, qct::ai_melee);
+	QCPP_CALL(382336, 0, qct::ai_melee);
 	QCPP_LEAVE(); return;
 }
 
@@ -205,7 +205,7 @@ void sword_atk6 ()
 	QCPP_ENTERF(7364, 2);
 	// void()    sword_atk6    =[    $attackb6,        sword_atk7    ] {ai_melee();};
 	QCPP_STATE(14.0f, G->sword_atk7);
-	QCPP_CALL(382330, 0, qct::ai_melee);
+	QCPP_CALL(382339, 0, qct::ai_melee);
 	QCPP_LEAVE(); return;
 }
 
@@ -215,7 +215,7 @@ void sword_atk7 ()
 	QCPP_ENTERF(7365, 2);
 	// void()    sword_atk7    =[    $attackb7,        sword_atk8    ] {ai_melee();};
 	QCPP_STATE(15.0f, G->sword_atk8);
-	QCPP_CALL(382333, 0, qct::ai_melee);
+	QCPP_CALL(382342, 0, qct::ai_melee);
 	QCPP_LEAVE(); return;
 }
 
@@ -226,7 +226,7 @@ void sword_atk8 ()
 	// void()  sword_atk8  =[  $attackb8,      sword_atk9  ] {ai_charge(14);};
 	QCPP_STATE(16.0f, G->sword_atk9);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382337, 1, qct::ai_charge);
+	QCPP_CALL(382346, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -237,7 +237,7 @@ void sword_atk9 ()
 	// void()  sword_atk9  =[  $attackb9,      sword_atk10] {ai_charge(14);};
 	QCPP_STATE(17.0f, G->sword_atk10);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382341, 1, qct::ai_charge);
+	QCPP_CALL(382350, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -248,7 +248,7 @@ void sword_atk10 ()
 	// void()  sword_atk10=[   $attackb10,     sword_run1  ] {ai_charge(14);};
 	QCPP_STATE(18.0f, G->sword_run1);
 	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382345, 1, qct::ai_charge);
+	QCPP_CALL(382354, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -277,7 +277,7 @@ void sword_die3 ()
 	// void()  sword_die3  =[  $death3,    sword_die4  ]
 	QCPP_STATE(21.0f, G->sword_die4);
 	// {self.solid = SOLID_NOT;};
-	QSETF(G->self, fld::solid, 382352, 0.0f);
+	QSETF(G->self, fld::solid, 382361, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -317,10 +317,10 @@ void sword_die7 ()
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM);};
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = 1.0f;
-	I(OFS_PARM2) = QSTR(53740, "player/axhit2.wav");
+	I(OFS_PARM2) = QSTR(53747, "player/axhit2.wav");
 	F(OFS_PARM3) = 0.5f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(382367, 5, qct::sound);
+	QCPP_CALL(382376, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -376,7 +376,7 @@ void sword_dieb3 ()
 	// void()  sword_dieb3 =[  $deathb3,   sword_dieb4 ]
 	QCPP_STATE(31.0f, G->sword_dieb4);
 	// {self.solid = SOLID_NOT;};
-	QSETF(G->self, fld::solid, 382380, 0.0f);
+	QSETF(G->self, fld::solid, 382389, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -416,10 +416,10 @@ void sword_dieb7 ()
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM); };
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = 1.0f;
-	I(OFS_PARM2) = QSTR(53740, "player/axhit2.wav");
+	I(OFS_PARM2) = QSTR(53747, "player/axhit2.wav");
 	F(OFS_PARM3) = 0.5f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(382395, 5, qct::sound);
+	QCPP_CALL(382404, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -465,19 +465,19 @@ void sword_die ()
 	QCPP_ENTERF(7390, 3);
 	int t0;
 	// self.effects=0;
-	QSETF(G->self, fld::effects, 382405, 0.0f);
+	QSETF(G->self, fld::effects, 382414, 0.0f);
 	// if(VR_ADMelee_PhantomDrop())
 	t0 = QI(qc::VR_ADMelee_PhantomDrop() != 0.0f);
 	if (t0)
 	{
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 382410, 0.0f);
+		QSETF(G->self, fld::solid, 382419, 0.0f);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 		// self.think = SUB_Remove;
-		QSETI(G->self, fld::think, 382415, G->SUB_Remove);
+		QSETI(G->self, fld::think, 382424, G->SUB_Remove);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 382418, G->time + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 382427, G->time + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -501,13 +501,13 @@ void sword_pause ()
 {
 	QCPP_ENTERF(7391, 11);
 	// self.th_run = sword_run1;
-	QSETI(G->self, fld::th_run, 382428, G->sword_run1);
+	QSETI(G->self, fld::th_run, 382437, G->sword_run1);
 	// self.think = sword_run1;
-	QSETI(G->self, fld::think, 382430, G->sword_run1);
+	QSETI(G->self, fld::think, 382439, G->sword_run1);
 	// self.nextthink = time + self.delay;
-	QSETF(G->self, fld::nextthink, 382434, G->time + E(G->self)->delay);
+	QSETF(G->self, fld::nextthink, 382443, G->time + E(G->self)->delay);
 	// self.delay = 0;
-	QSETF(G->self, fld::delay, 382436, 0.0f);
+	QSETF(G->self, fld::delay, 382445, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -517,15 +517,15 @@ void sword_pain (int, float)
 {
 	QCPP_ENTERF(7392, 12);
 	// self.th_run = sword_run1;
-	QSETI(G->self, fld::th_run, 382439, G->sword_run1);
+	QSETI(G->self, fld::th_run, 382448, G->sword_run1);
 	// self.think = sword_run1;
-	QSETI(G->self, fld::think, 382441, G->sword_run1);
+	QSETI(G->self, fld::think, 382450, G->sword_run1);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 382444, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 382453, G->time + 0.100000001f);
 	// self.delay = 0;
-	QSETF(G->self, fld::delay, 382446, 0.0f);
+	QSETF(G->self, fld::delay, 382455, 0.0f);
 	// self.th_pain = SUB_NullPain;
-	QSETI(G->self, fld::th_pain, 382448, G->SUB_NullPain);
+	QSETI(G->self, fld::th_pain, 382457, G->SUB_NullPain);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -541,7 +541,7 @@ void monster_sword ()
 	QCPP_ENTERF(7393, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sword.mdl", "sound/knight/ksight.wav", "sound/knight/sword1.wav", "sound/player/axhit2.wav"), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53580, "progs/sword.mdl"), QSTR(62386, "sound/knight/ksight.wav"), QSTR(62387, "sound/knight/sword1.wav"), QSTR(62388, "sound/player/axhit2.wav")), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53587, "progs/sword.mdl"), QSTR(62393, "sound/knight/ksight.wav"), QSTR(62394, "sound/knight/sword1.wav"), QSTR(62395, "sound/player/axhit2.wav")), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -555,13 +555,13 @@ void monster_sword ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/sword.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53580, "progs/sword.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53587, "progs/sword.mdl"));
 	// precache_sound("knight/sword1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54506, "knight/sword1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54513, "knight/sword1.wav"));
 	// precache_sound("knight/ksight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53622, "knight/ksight.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53629, "knight/ksight.wav"));
 	// precache_sound("player/axhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53740, "player/axhit2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53747, "player/axhit2.wav"));
 	// if(cvar_hget(cvarh_vr_admelee_drops))
 	t0 = qbi::cvar_hget(G->cvarh_vr_admelee_drops) != 0.0f;
 	if (QI(t0))
@@ -572,33 +572,33 @@ void monster_sword ()
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 382482, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 382491, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 382484, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 382493, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/sword.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53580, "progs/sword.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53587, "progs/sword.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 150;  // 75;
-	QSETF(G->self, fld::health, 382493, 150.0f);
+	QSETF(G->self, fld::health, 382502, 150.0f);
 	// if(!self.delay)
 	if (!QI(E(G->self)->delay))
 	{
 		// self.delay = 10;
-		QSETF(G->self, fld::delay, 382497, 10.0f);
+		QSETF(G->self, fld::delay, 382506, 10.0f);
 	}
 	// self.th_stand = sword_stand1;
-	QSETI(G->self, fld::th_stand, 382499, G->sword_stand1);
+	QSETI(G->self, fld::th_stand, 382508, G->sword_stand1);
 	// self.th_walk = sword_stand1;
-	QSETI(G->self, fld::th_walk, 382501, G->sword_stand1);
+	QSETI(G->self, fld::th_walk, 382510, G->sword_stand1);
 	// self.th_run = sword_pause;
-	QSETI(G->self, fld::th_run, 382503, G->sword_pause);
+	QSETI(G->self, fld::th_run, 382512, G->sword_pause);
 	// self.th_melee = sword_atk1;
-	QSETI(G->self, fld::th_melee, 382505, G->sword_atk1);
+	QSETI(G->self, fld::th_melee, 382514, G->sword_atk1);
 	// self.th_die = sword_die;
-	QSETI(G->self, fld::th_die, 382507, G->sword_die);
+	QSETI(G->self, fld::th_die, 382516, G->sword_die);
 	// self.th_pain = sword_pain;
-	QSETI(G->self, fld::th_pain, 382509, G->sword_pain);
+	QSETI(G->self, fld::th_pain, 382518, G->sword_pain);
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };

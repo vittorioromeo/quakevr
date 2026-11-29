@@ -42,9 +42,9 @@ float VR_RunIronman_Respawn ()
 		// vr_restart_queued = TRUE;
 		G->vr_restart_queued = G->TRUE_;
 		// dprint(sprintf("Ironman: %s from its start\n", mapname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57192, "Ironman: %s from its start\n"), G->mapname));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57199, "Ironman: %s from its start\n"), G->mapname));
 		// localcmd("restart fresh\n");
-		QBUILTIN(qb::localcmd, QSTR(55723, "restart fresh\n"));
+		QBUILTIN(qb::localcmd, QSTR(55730, "restart fresh\n"));
 	}
 	// return TRUE;
 	return QRET(G->TRUE_);

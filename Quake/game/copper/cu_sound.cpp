@@ -49,38 +49,38 @@ void cu_sound_setup (float cu_vol)
 	if (!QI(E(G->self)->volume))
 	{
 		// self.volume = cu_vol;
-		QSETF(G->self, fld::volume, 810959, cu_vol);
+		QSETF(G->self, fld::volume, 810973, cu_vol);
 		// else
 		// self.volume = cu_saturate(self.volume);
 	}
 	else
 	{
 		F(OFS_RETURN) = qc::cu_saturate(E(G->self)->volume);
-		QSETF(G->self, fld::volume, 810964, F(OFS_RETURN));
+		QSETF(G->self, fld::volume, 810978, F(OFS_RETURN));
 		// if (!self.distance)
 	}
 	if (!QI(E(G->self)->distance))
 	{
 		// self.distance = cu_ATTN_STATIC;
-		QSETF(G->self, fld::distance, 810968, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::distance, 810982, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// else if (self.distance == 1) self.distance = cu_ATTN_IDLE;
 	}
 	else if (E(G->self)->distance == 1.0f)
 	{
-		QSETF(G->self, fld::distance, 810974, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::distance, 810988, G->VR_ATT_DAGGER_);
 		// else if (self.distance == 2) self.distance = cu_ATTN_NORM;
 	}
 	else if (E(G->self)->distance == 2.0f)
 	{
-		QSETF(G->self, fld::distance, 810980, G->TRUE_);
+		QSETF(G->self, fld::distance, 810994, G->TRUE_);
 		// else if (self.distance == 3) self.distance = cu_ATTN_NONE;
 	}
 	else if (E(G->self)->distance == 3.0f)
 	{
-		QSETF(G->self, fld::distance, 810986, 0.0f);
+		QSETF(G->self, fld::distance, 811000, 0.0f);
 	}
 	// self.cu_width = 0;
-	QSETF(G->self, fld::cu_width, 810988, 0.0f);
+	QSETF(G->self, fld::cu_width, 811002, 0.0f);
 	// cu_precache_sound_safe(self.noise);
 	qc::cu_precache_sound_safe(QI(QF(E(G->self)->noise)));
 	// if (self.noise1 == cu_string_null) return;
@@ -91,7 +91,7 @@ void cu_sound_setup (float cu_vol)
 	// cu_precache_sound_safe(self.noise1);
 	qc::cu_precache_sound_safe(QI(QF(E(G->self)->noise1)));
 	// self.cu_width++;
-	QSETF(G->self, fld::cu_width, 811000, E(G->self)->cu_width + 1.0f);
+	QSETF(G->self, fld::cu_width, 811014, E(G->self)->cu_width + 1.0f);
 	// if (self.noise2 == cu_string_null) return;
 	if (QCPP_SEQ(E(G->self)->noise2, G->cu_string_null))
 	{
@@ -100,7 +100,7 @@ void cu_sound_setup (float cu_vol)
 	// cu_precache_sound_safe(self.noise2);
 	qc::cu_precache_sound_safe(QI(QF(E(G->self)->noise2)));
 	// self.cu_width++;
-	QSETF(G->self, fld::cu_width, 811010, E(G->self)->cu_width + 1.0f);
+	QSETF(G->self, fld::cu_width, 811024, E(G->self)->cu_width + 1.0f);
 	// if (self.noise3 == cu_string_null) return;
 	if (QCPP_SEQ(E(G->self)->noise3, G->cu_string_null))
 	{
@@ -109,7 +109,7 @@ void cu_sound_setup (float cu_vol)
 	// cu_precache_sound_safe(self.noise3);
 	qc::cu_precache_sound_safe(QI(QF(E(G->self)->noise3)));
 	// self.cu_width++;
-	QSETF(G->self, fld::cu_width, 811020, E(G->self)->cu_width + 1.0f);
+	QSETF(G->self, fld::cu_width, 811034, E(G->self)->cu_width + 1.0f);
 	// if (self.noise4 == cu_string_null) return;
 	if (QCPP_SEQ(E(G->self)->noise4, G->cu_string_null))
 	{
@@ -118,7 +118,7 @@ void cu_sound_setup (float cu_vol)
 	// cu_precache_sound_safe(self.noise4);
 	qc::cu_precache_sound_safe(QI(QF(E(G->self)->noise4)));
 	// self.cu_width++;
-	QSETF(G->self, fld::cu_width, 811030, E(G->self)->cu_width + 1.0f);
+	QSETF(G->self, fld::cu_width, 811044, E(G->self)->cu_width + 1.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -203,7 +203,7 @@ void cu_ambient_suck_wind ()
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/suck1.wav";
-	QSETI(G->self, fld::noise, 811056, QSTR(56737, "ambience/suck1.wav"));
+	QSETI(G->self, fld::noise, 811070, QSTR(56744, "ambience/suck1.wav"));
 	// cu_ambient_setup(1);
 	qc::cu_ambient_setup(1.0f);
 	// }
@@ -231,7 +231,7 @@ void cu_ambient_drone ()
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/drone6.wav";
-	QSETI(G->self, fld::noise, 811065, QSTR(56738, "ambience/drone6.wav"));
+	QSETI(G->self, fld::noise, 811079, QSTR(56745, "ambience/drone6.wav"));
 	// cu_ambient_setup(0.55);
 	qc::cu_ambient_setup(0.550000012f);
 	// }
@@ -259,7 +259,7 @@ void cu_ambient_flouro_buzz ()
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/buzz1.wav";
-	QSETI(G->self, fld::noise, 811074, QSTR(56710, "ambience/buzz1.wav"));
+	QSETI(G->self, fld::noise, 811088, QSTR(56717, "ambience/buzz1.wav"));
 	// cu_ambient_setup(1);
 	qc::cu_ambient_setup(1.0f);
 	// }
@@ -287,7 +287,7 @@ void cu_ambient_drip ()
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/drip1.wav";
-	QSETI(G->self, fld::noise, 811083, QSTR(56739, "ambience/drip1.wav"));
+	QSETI(G->self, fld::noise, 811097, QSTR(56746, "ambience/drip1.wav"));
 	// cu_ambient_setup(0.75);
 	qc::cu_ambient_setup(0.75f);
 	// }
@@ -315,7 +315,7 @@ void cu_ambient_comp_hum ()
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/comp1.wav";
-	QSETI(G->self, fld::noise, 811092, QSTR(56740, "ambience/comp1.wav"));
+	QSETI(G->self, fld::noise, 811106, QSTR(56747, "ambience/comp1.wav"));
 	// cu_ambient_setup(1);
 	qc::cu_ambient_setup(1.0f);
 	// }
@@ -343,7 +343,7 @@ void cu_ambient_thunder ()
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/thunder1.wav";
-	QSETI(G->self, fld::noise, 811101, QSTR(56741, "ambience/thunder1.wav"));
+	QSETI(G->self, fld::noise, 811115, QSTR(56748, "ambience/thunder1.wav"));
 	// cu_ambient_setup(0.5);
 	qc::cu_ambient_setup(0.5f);
 	// }
@@ -371,7 +371,7 @@ void cu_ambient_light_buzz ()
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/fl_hum1.wav";
-	QSETI(G->self, fld::noise, 811110, QSTR(56709, "ambience/fl_hum1.wav"));
+	QSETI(G->self, fld::noise, 811124, QSTR(56716, "ambience/fl_hum1.wav"));
 	// cu_ambient_setup(0.85);
 	qc::cu_ambient_setup(0.850000024f);
 	// }
@@ -399,7 +399,7 @@ void cu_ambient_swamp1 ()
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/swamp1.wav";
-	QSETI(G->self, fld::noise, 811119, QSTR(56742, "ambience/swamp1.wav"));
+	QSETI(G->self, fld::noise, 811133, QSTR(56749, "ambience/swamp1.wav"));
 	// cu_ambient_setup(0.75);
 	qc::cu_ambient_setup(0.75f);
 	// }
@@ -427,7 +427,7 @@ void cu_ambient_swamp2 ()
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/swamp2.wav";
-	QSETI(G->self, fld::noise, 811128, QSTR(56743, "ambience/swamp2.wav"));
+	QSETI(G->self, fld::noise, 811142, QSTR(56750, "ambience/swamp2.wav"));
 	// cu_ambient_setup(0.5);
 	qc::cu_ambient_setup(0.5f);
 	// }
@@ -453,19 +453,19 @@ void cu_sound_delayed (int cu_on, float cu__chan, int cu__noise, float cu__volum
 	QSETV(OFS_RETURN, qc::cu_BoundsCenter(cu_on));
 	QBUILTIN(qb::setorigin, cu_snd, QV(OFS_RETURN));
 	// cu_snd.noise = cu__noise;
-	QSETI(cu_snd, fld::noise, 811148, cu__noise);
+	QSETI(cu_snd, fld::noise, 811162, cu__noise);
 	// cu_snd.volume = cu__volume;
-	QSETF(cu_snd, fld::volume, 811150, cu__volume);
+	QSETF(cu_snd, fld::volume, 811164, cu__volume);
 	// cu_snd.distance = cu__distance;
-	QSETF(cu_snd, fld::distance, 811152, cu__distance);
+	QSETF(cu_snd, fld::distance, 811166, cu__distance);
 	// cu_snd.style = cu__chan;
-	QSETF(cu_snd, fld::style, 811154, cu__chan);
+	QSETF(cu_snd, fld::style, 811168, cu__chan);
 	// cu_snd.think = cu_target_sound_use;
-	QSETI(cu_snd, fld::think, 811156, G->cu_target_sound_use);
+	QSETI(cu_snd, fld::think, 811170, G->cu_target_sound_use);
 	// cu_snd.count = 1; // remove after use
-	QSETF(cu_snd, fld::count, 811158, 1.0f);
+	QSETF(cu_snd, fld::count, 811172, 1.0f);
 	// cu_snd.nextthink = time + cu__delay;
-	QSETF(cu_snd, fld::nextthink, 811161, G->time + cu__delay);
+	QSETF(cu_snd, fld::nextthink, 811175, G->time + cu__delay);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -489,48 +489,48 @@ int cu_target_sound_next ()
 		for (;;)
 		{
 			QCPP_LOOP(3);
-			if (!(cu_r == E(G->self)->lip)) goto s811195;
+			if (!(cu_r == E(G->self)->lip)) goto s811209;
 			// self.lip = floor(random() * (self.cu_width + 0.98));
 			F(OFS_RETURN) = qbi::random();
 			F(OFS_RETURN) = qbi::floor(F(OFS_RETURN) * (E(G->self)->cu_width + 0.980000019f));
-			QSETF(G->self, fld::lip, 811182, F(OFS_RETURN));
+			QSETF(G->self, fld::lip, 811196, F(OFS_RETURN));
 		}
 		// }
 	}
 	// self.lip = (self.lip + 1) % (self.cu_width + 1);
 	F(OFS_RETURN) = qc::mod(E(G->self)->lip + 1.0f, E(G->self)->cu_width + 1.0f);
-	QSETF(G->self, fld::lip, 811193, F(OFS_RETURN));
+	QSETF(G->self, fld::lip, 811207, F(OFS_RETURN));
 	// switch(self.lip)
-s811195:
+s811209:
 	t0 = E(G->self)->lip;
-	goto s811207;
+	goto s811221;
 	// return self.noise;
-s811197:
+s811211:
 	QCPP_LOOP(2);
 	return QRET(E(G->self)->noise);
 	// return self.noise1;
-s811199:
+s811213:
 	QCPP_LOOP(2);
 	return QRET(E(G->self)->noise1);
 	// return self.noise2;
-s811201:
+s811215:
 	QCPP_LOOP(2);
 	return QRET(E(G->self)->noise2);
 	// return self.noise3;
-s811203:
+s811217:
 	QCPP_LOOP(2);
 	return QRET(E(G->self)->noise3);
 	// return self.noise4;
-s811205:
+s811219:
 	QCPP_LOOP(2);
 	return QRET(E(G->self)->noise4);
 	// switch(self.lip)
-s811207:
-	if (!(t0 != 0.0f)) goto s811197;
-	if (t0 == 1.0f) goto s811199;
-	if (t0 == 2.0f) goto s811201;
-	if (t0 == 3.0f) goto s811203;
-	if (t0 == 4.0f) goto s811205;
+s811221:
+	if (!(t0 != 0.0f)) goto s811211;
+	if (t0 == 1.0f) goto s811213;
+	if (t0 == 2.0f) goto s811215;
+	if (t0 == 3.0f) goto s811217;
+	if (t0 == 4.0f) goto s811219;
 	// return self.noise;
 	return QRET(E(G->self)->noise);
 }
@@ -551,12 +551,12 @@ void cu_target_sound_find ()
 	t1 = QF(t0) != 0.0f;
 	if (QI(t1))
 	{
-		t1 = QCPP_SEQ(E(G->cu_activator)->classname, QSTR(53476, "player"));
+		t1 = QCPP_SEQ(E(G->cu_activator)->classname, QSTR(53483, "player"));
 	}
 	if (QF(t0) && t1)
 	{
 		// self.cu_buddy = cu_activator;
-		QSETI(G->self, fld::cu_buddy, 811231, G->cu_activator);
+		QSETI(G->self, fld::cu_buddy, 811245, G->cu_activator);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -565,17 +565,17 @@ void cu_target_sound_find ()
 	{
 		// self.cu_buddy = find(world, targetname, self.target);
 		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-		QSETI(G->self, fld::cu_buddy, 811241, I(OFS_RETURN));
+		QSETI(G->self, fld::cu_buddy, 811255, I(OFS_RETURN));
 		// if (!self.cu_buddy) self.cu_buddy = self;
 		if (!E(G->self)->cu_buddy)
 		{
-			QSETI(G->self, fld::cu_buddy, 811245, G->self);
+			QSETI(G->self, fld::cu_buddy, 811259, G->self);
 		}
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.cu_buddy = self;
-	QSETI(G->self, fld::cu_buddy, 811248, G->self);
+	QSETI(G->self, fld::cu_buddy, 811262, G->self);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -612,14 +612,14 @@ void cu_target_sound_think ()
 	if (E(G->self)->count > 0.0f)
 	{
 		// self.cu_cnt += 1;
-		QSETF(G->self, fld::cu_cnt, 811277, E(G->self)->cu_cnt + 1.0f);
+		QSETF(G->self, fld::cu_cnt, 811291, E(G->self)->cu_cnt + 1.0f);
 		// if (self.cu_cnt == self.count)
 		if (E(G->self)->cu_cnt == E(G->self)->count)
 		{
 			// self.cu_cnt = 0;
-			QSETF(G->self, fld::cu_cnt, 811283, 0.0f);
+			QSETF(G->self, fld::cu_cnt, 811297, 0.0f);
 			// self.state = 0;
-			QSETF(G->self, fld::state, 811285, 0.0f);
+			QSETF(G->self, fld::state, 811299, 0.0f);
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -628,7 +628,7 @@ void cu_target_sound_think ()
 	t0 = G->time + E(G->self)->wait;
 	F(OFS_RETURN) = qbi::random();
 	t0 = t0 + (F(OFS_RETURN) * E(G->self)->healamount);
-	QSETF(G->self, fld::nextthink, 811294, t0);
+	QSETF(G->self, fld::nextthink, 811308, t0);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -643,23 +643,23 @@ void cu_target_sound_use ()
 	if ((float)((int)E(G->self)->spawnflags & (int)4.0f) != 0.0f)
 	{
 		// self.state = !self.state;
-		QSETF(G->self, fld::state, 811305, !E(G->self)->state);
+		QSETF(G->self, fld::state, 811319, !E(G->self)->state);
 		// if (self.state)
 		if (E(G->self)->state != 0.0f)
 		{
 			// cu_target_sound_find();
 			qc::cu_target_sound_find();
 			// self.think = cu_target_sound_think;
-			QSETI(G->self, fld::think, 811311, G->cu_target_sound_think);
+			QSETI(G->self, fld::think, 811325, G->cu_target_sound_think);
 			// self.nextthink = time;
-			QSETF(G->self, fld::nextthink, 811313, G->time);
+			QSETF(G->self, fld::nextthink, 811327, G->time);
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// self.nextthink = 0;
-		QSETF(G->self, fld::nextthink, 811316, 0.0f);
+		QSETF(G->self, fld::nextthink, 811330, 0.0f);
 		// self.cu_buddy = world;
-		QSETI(G->self, fld::cu_buddy, 811318, G->world);
+		QSETI(G->self, fld::cu_buddy, 811332, G->world);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -667,7 +667,7 @@ void cu_target_sound_use ()
 	if (E(G->self)->count > 0.0f)
 	{
 		// self.cu_cnt += 1;
-		QSETF(G->self, fld::cu_cnt, 811326, E(G->self)->cu_cnt + 1.0f);
+		QSETF(G->self, fld::cu_cnt, 811340, E(G->self)->cu_cnt + 1.0f);
 		// if (self.cu_cnt == self.count)
 		if (E(G->self)->cu_cnt == E(G->self)->count)
 		{
@@ -680,7 +680,7 @@ void cu_target_sound_use ()
 	// cu_target_sound_go();
 	qc::cu_target_sound_go();
 	// self.cu_buddy = world;
-	QSETI(G->self, fld::cu_buddy, 811335, G->world);
+	QSETI(G->self, fld::cu_buddy, 811349, G->world);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -710,12 +710,12 @@ Spawnflags:
 void cu_target_sound ()
 {
 	QCPP_ENTERF(22680, 2);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// cu_sound_setup(1);
 	qc::cu_sound_setup(1.0f);
 	// self.use = cu_target_sound_use;
-	QSETI(G->self, fld::use, 811340, G->cu_target_sound_use);
+	QSETI(G->self, fld::use, 811354, G->cu_target_sound_use);
 	// if ((self.style < 0) || (self.style > 7)) self.style = 0;
 	t0 = QI(E(G->self)->style < 0.0f);
 	if (!t0)
@@ -724,7 +724,7 @@ void cu_target_sound ()
 	}
 	if (QF(t0) || t1)
 	{
-		QSETF(G->self, fld::style, 811349, 0.0f);
+		QSETF(G->self, fld::style, 811363, 0.0f);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -757,9 +757,9 @@ void cu_target_music ()
 	QCPP_ENTERF(22682, 3);
 	// self.sounds = cu_zeroconvertdefault(self.sounds, 2);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->sounds, 2.0f);
-	QSETF(G->self, fld::sounds, 811367, F(OFS_RETURN));
+	QSETF(G->self, fld::sounds, 811381, F(OFS_RETURN));
 	// self.use = cu_target_music_use;
-	QSETI(G->self, fld::use, 811369, G->cu_target_music_use);
+	QSETI(G->self, fld::use, 811383, G->cu_target_music_use);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -769,21 +769,21 @@ void cu_noise_think ()
 {
 	QCPP_ENTERF(22683, 9);
 	// self.nextthink = time + 0.5;
-	QSETF(G->self, fld::nextthink, 811373, G->time + 0.5f);
+	QSETF(G->self, fld::nextthink, 811387, G->time + 0.5f);
 	// sound (self, 1, "enforcer/enfire.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, 1.0f, QSTR(55582, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 1.0f, QSTR(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	// sound (self, 2, "enforcer/enfstop.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, 2.0f, QSTR(55583, "enforcer/enfstop.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 2.0f, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->TRUE_);
 	// sound (self, 3, "enforcer/sight1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, 3.0f, QSTR(53640, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 3.0f, QSTR(53647, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
 	// sound (self, 4, "enforcer/sight2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, 4.0f, QSTR(53641, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 4.0f, QSTR(53648, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
 	// sound (self, 5, "enforcer/sight3.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, 5.0f, QSTR(53642, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 5.0f, QSTR(53649, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
 	// sound (self, 6, "enforcer/sight4.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, 6.0f, QSTR(53643, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 6.0f, QSTR(53650, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
 	// sound (self, 7, "enforcer/pain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, 7.0f, QSTR(55585, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 7.0f, QSTR(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -794,31 +794,31 @@ void cu_misc_noisemaker ()
 	QCPP_ENTERF(22684, 2);
 	float t0;
 	// precache_sound2 ("enforcer/enfire.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55582, "enforcer/enfire.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55589, "enforcer/enfire.wav"));
 	// precache_sound2 ("enforcer/enfstop.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55583, "enforcer/enfstop.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55590, "enforcer/enfstop.wav"));
 	// precache_sound2 ("enforcer/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53640, "enforcer/sight1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53647, "enforcer/sight1.wav"));
 	// precache_sound2 ("enforcer/sight2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53641, "enforcer/sight2.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53648, "enforcer/sight2.wav"));
 	// precache_sound2 ("enforcer/sight3.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53642, "enforcer/sight3.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53649, "enforcer/sight3.wav"));
 	// precache_sound2 ("enforcer/sight4.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53643, "enforcer/sight4.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(53650, "enforcer/sight4.wav"));
 	// precache_sound2 ("enforcer/pain1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55585, "enforcer/pain1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55592, "enforcer/pain1.wav"));
 	// precache_sound2 ("enforcer/pain2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55586, "enforcer/pain2.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55593, "enforcer/pain2.wav"));
 	// precache_sound2 ("enforcer/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55581, "enforcer/death1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55588, "enforcer/death1.wav"));
 	// precache_sound2 ("enforcer/idle1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55584, "enforcer/idle1.wav"));
+	QBUILTIN(qb::precache_sound2, QSTR(55591, "enforcer/idle1.wav"));
 	// self.nextthink = time + 0.1 + random();
 	t0 = G->time + 0.100000001f;
 	t0 = t0 + qbi::random();
-	QSETF(G->self, fld::nextthink, 811441, t0);
+	QSETF(G->self, fld::nextthink, 811455, t0);
 	// self.think = cu_noise_think;
-	QSETI(G->self, fld::think, 811443, G->cu_noise_think);
+	QSETI(G->self, fld::think, 811457, G->cu_noise_think);
 	// }
 	QCPP_LEAVE(); return;
 }

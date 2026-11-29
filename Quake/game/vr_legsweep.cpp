@@ -41,7 +41,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 	if (QI(t0))
 	{
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "swept", '0.4 1 0.4', 0.6);
-		QBUILTIN(qb::floattext, E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTR(63925, "swept"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+		QBUILTIN(qb::floattext, E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTR(63932, "swept"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
 		// return 2;
 		return QRET(2.0f);
 	}
@@ -60,7 +60,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 		if (QI(t0))
 		{
 			// dprint(sprintf("legsweep: %s swept while staggering (%.2f s in)\n", m.classname, time - m.vr_kd_since));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63926, "legsweep: %s swept while staggering (%.2f s in)\n"), QF(E(m)->classname), G->time - E(m)->vr_kd_since));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63933, "legsweep: %s swept while staggering (%.2f s in)\n"), QF(E(m)->classname), G->time - E(m)->vr_kd_since));
 		}
 		// else if((m.flags & (FL_FLY | FL_SWIM)) || m.vr_knockdown || !m.vr_kd_chance_h || !canragdoll(m) || !VR_Knockdown_MakeRoom(m))
 	}
@@ -86,25 +86,25 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 		// vector was = m.velocity;
 		was = E(m)->velocity;
 		// m.velocity = '0 0 0'; // (the engine's topple launches it: its feet along the sweep, its top over the other way)
-		QSETV3(m, fld::velocity, 425502, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(m, fld::velocity, 425511, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(!VR_Knockdown_Start(m))
 		t0 = qc::VR_Knockdown_Start(m);
 		if (!QI(t0))
 		{
 			// m.velocity = was;
-			QSETV3(m, fld::velocity, 425508, was);
+			QSETV3(m, fld::velocity, 425517, was);
 			// return -2;
 			return QRET(-2.0f);
 		}
 		// m.vr_rag_letgo = self;
 	}
-	QSETI(m, fld::vr_rag_letgo, 425511, G->self);
+	QSETI(m, fld::vr_rag_letgo, 425520, G->self);
 	// m.vr_rag_letgo_hand = 0;
-	QSETF(m, fld::vr_rag_letgo_hand, 425513, 0.0f);
+	QSETF(m, fld::vr_rag_letgo_hand, 425522, 0.0f);
 	// m.vr_rag_letgo_time = time;
-	QSETF(m, fld::vr_rag_letgo_time, 425515, G->time);
+	QSETF(m, fld::vr_rag_letgo_time, 425524, G->time);
 	// dprint(sprintf("legsweep: %s knocked down, to fall towards yaw %.0f, %.0f damage\n", m.classname, xYaw, xDamage));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63927, "legsweep: %s knocked down, to fall towards yaw %.0f, %.0f da..."), QF(E(m)->classname), xYaw, xDamage));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63934, "legsweep: %s knocked down, to fall towards yaw %.0f, %.0f da..."), QF(E(m)->classname), xYaw, xDamage));
 	// if(xDamage > 0)
 	if (xDamage > 0.0f)
 	{

@@ -69,10 +69,10 @@ float VR_RunMeleeOnly_RefusesEnt (int e)
 		return QRET(0.0f);
 	}
 	// if(e.classname == "thrown_weapon" || e.classname == "vr_ag_weapon" || e.handtouch == weapon_touch ||
-	t0 = QCPP_SEQ(E(e)->classname, QSTR(53755, "thrown_weapon"));
+	t0 = QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon"));
 	if (!QI(t0))
 	{
-		t1 = QCPP_SEQ(E(e)->classname, QSTR(54156, "vr_ag_weapon"));
+		t1 = QCPP_SEQ(E(e)->classname, QSTR(54163, "vr_ag_weapon"));
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))

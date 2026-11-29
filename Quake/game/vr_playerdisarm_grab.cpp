@@ -38,7 +38,7 @@ void VR_PDG_Log (int s)
 {
 	QCPP_ENTERF(20361, 3);
 	// void(string s) VR_PDG_Log = { dprint(sprintf("pdisarm: %s\n", s)); };
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71998, "pdisarm: %s\n"), s));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72005, "pdisarm: %s\n"), s));
 	QCPP_LEAVE(); return;
 }
 
@@ -92,17 +92,17 @@ void VR_PDG_End (int pl, int why)
 	QCPP_ENTERF(20363, 2);
 	float t0;
 	// if(why != "")
-	if (QI(QCPP_SNE(why, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(why, QSTR(53425, ""))))
 	{
 		// pl.vr_pdg_of.netname, why, pl.vr_pdg_peak, cvar_hget(cvarh_vr_player_disarm_pull)));
 		t0 = QF(E(pl)->vr_pdg_of);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_player_disarm_pull);
-		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71999, "%s lets go of %s's weapon (%s; fastest pull %.2f m/s, %g nee..."), QF(E(pl)->netname), QF(E(QI(t0))->netname), why, E(pl)->vr_pdg_peak, F(OFS_RETURN))));
+		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72006, "%s lets go of %s's weapon (%s; fastest pull %.2f m/s, %g nee..."), QF(E(pl)->netname), QF(E(QI(t0))->netname), why, E(pl)->vr_pdg_peak, F(OFS_RETURN))));
 		// vr_pdg_slips = vr_pdg_slips + 1;
 		G->vr_pdg_slips = G->vr_pdg_slips + 1.0f;
 	}
 	// pl.vr_pdg_of = world;
-	QSETI(pl, fld::vr_pdg_of, 679127, G->world);
+	QSETI(pl, fld::vr_pdg_of, 679141, G->world);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -111,7 +111,7 @@ void VR_PDG_End (int pl, int why)
 float VR_PDG_Try (int pl, float h)
 {
 	QCPP_ENTERF(20364, 1);
-	float t2 = F(87434); // (read before written on a path: the VM's slot)
+	float t2 = F(87451); // (read before written on a path: the VM's slot)
 	float m2u, reach, lc, bestHand, bestGap, vh, g_, most, sp, ternary, t0, t1;
 	int best, v;
 	glm::vec3 at, rel, v3;
@@ -131,7 +131,7 @@ float VR_PDG_Try (int pl, float h)
 	// float bestGap = reach;
 	bestGap = reach;
 	// entity v = VR_Player();
-	v = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	v = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while(v)
 	for (;;)
 	{
@@ -184,7 +184,7 @@ float VR_PDG_Try (int pl, float h)
 			}
 		}
 		// v = VR_NextPlayer(v);
-		v = QBUILTINI(qb::find, v, fld::classname, QSTR(53476, "player"));
+		v = QBUILTINI(qb::find, v, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// vector rel = '0 0 0';
@@ -227,22 +227,22 @@ float VR_PDG_Try (int pl, float h)
 	if ((most > 0.0f) && (sp > most))
 	{
 		// best.netname, sp));
-		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72000, "%s's hand %g through %s's weapon at %.2f m/s: too fast to ta..."), QF(E(pl)->netname), h, QF(E(best)->netname), sp)));
+		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72007, "%s's hand %g through %s's weapon at %.2f m/s: too fast to ta..."), QF(E(pl)->netname), h, QF(E(best)->netname), sp)));
 		// return FALSE;
 		return QRET(0.0f);
 	}
 	// pl.vr_pdg_of = best;
-	QSETI(pl, fld::vr_pdg_of, 679241, best);
+	QSETI(pl, fld::vr_pdg_of, 679255, best);
 	// pl.vr_pdg_hand = h;
-	QSETF(pl, fld::vr_pdg_hand, 679243, h);
+	QSETF(pl, fld::vr_pdg_hand, 679257, h);
 	// pl.vr_pdg_vhand = bestHand;
-	QSETF(pl, fld::vr_pdg_vhand, 679245, bestHand);
+	QSETF(pl, fld::vr_pdg_vhand, 679259, bestHand);
 	// pl.vr_pdg_since = time;
-	QSETF(pl, fld::vr_pdg_since, 679247, G->time);
+	QSETF(pl, fld::vr_pdg_since, 679261, G->time);
 	// pl.vr_pdg_peak = 0;
-	QSETF(pl, fld::vr_pdg_peak, 679249, 0.0f);
+	QSETF(pl, fld::vr_pdg_peak, 679263, 0.0f);
 	// best.netname, bestHand, bestGap, sp));
-	qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72001, "%s's hand %g takes hold of %s's weapon (hand %g), %.1f units..."), QF(E(pl)->netname), h, QF(E(best)->netname), bestHand, bestGap, sp)));
+	qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72008, "%s's hand %g takes hold of %s's weapon (hand %g), %.1f units..."), QF(E(pl)->netname), h, QF(E(best)->netname), bestHand, bestGap, sp)));
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -251,9 +251,9 @@ float VR_PDG_Try (int pl, float h)
 void VR_PDG_Hold (int pl)
 {
 	QCPP_ENTERF(20365, 6);
-	float t5 = F(77517); // (read before written on a path: the VM's slot)
+	float t5 = F(77534); // (read before written on a path: the VM's slot)
 	float h, vh, m2u, lc, gap, pull, ternary, t0, t7, t9, t10, t16, t23;
-	int v, name, why, ternary_77502;
+	int v, name, why, ternary_77519;
 	glm::vec3 at, rel, chest, v3;
 	// entity v = pl.vr_pdg_of;
 	v = E(pl)->vr_pdg_of;
@@ -271,7 +271,7 @@ void VR_PDG_Hold (int pl)
 	if (t0 || t5)
 	{
 		// VR_PDG_End(pl, "let go");
-		qc::VR_PDG_End(pl, QSTR(53507, "let go"));
+		qc::VR_PDG_End(pl, QSTR(53514, "let go"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -284,7 +284,7 @@ void VR_PDG_Hold (int pl)
 	if (((t0 || t5) || !(float)((int)E(v)->flags & (int)G->FL_CLIENT_)) || ((E(v)->weapon * (vh != G->cVR_OffHand)) + (E(v)->weapon2 * (vh == G->cVR_OffHand))) == 0.0f)
 	{
 		// VR_PDG_End(pl, ""); // (dead, gone -- a leaver's body is DEAD_DEAD --, or it left his hand some other way)
-		qc::VR_PDG_End(pl, QSTR(53418, ""));
+		qc::VR_PDG_End(pl, QSTR(53425, ""));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -323,31 +323,31 @@ void VR_PDG_Hold (int pl)
 	pull = (t9 * ternary) / m2u;
 	// pl.vr_pdg_peak = max(pl.vr_pdg_peak, pull);
 	F(OFS_RETURN) = qbi::max_(E(pl)->vr_pdg_peak, pull);
-	QSETF(pl, fld::vr_pdg_peak, 679363, F(OFS_RETURN));
+	QSETF(pl, fld::vr_pdg_peak, 679377, F(OFS_RETURN));
 	// if(time > pl.vr_pdg_since && pull >= cvar_hget(cvarh_vr_player_disarm_pull))
 	if (G->time > E(pl)->vr_pdg_since && pull >= qbi::cvar_hget(G->cvarh_vr_player_disarm_pull))
 	{
 		// pl.vr_pdg_of = world;
-		QSETI(pl, fld::vr_pdg_of, 679373, G->world);
+		QSETI(pl, fld::vr_pdg_of, 679387, G->world);
 		// vr_pdg_takes = vr_pdg_takes + 1;
 		G->vr_pdg_takes = G->vr_pdg_takes + 1.0f;
 		// string name = WeaponNameOf(VRGetEntWeapon(v, vh), VRGetEntWeaponFlags(v, vh));
 		t16 = (E(v)->weapon * (vh != G->cVR_OffHand)) + (E(v)->weapon2 * (vh == G->cVR_OffHand));
 		name = qc::WeaponNameOf(t16, (E(v)->weaponflags * (vh != G->cVR_OffHand)) + (E(v)->weaponflags2 * (vh == G->cVR_OffHand)));
 		// string why = sprintf("pulled at %.2f m/s", pull);
-		why = QBUILTINI(qb::sprintf, QSTR(72002, "pulled at %.2f m/s"), pull);
+		why = QBUILTINI(qb::sprintf, QSTR(72009, "pulled at %.2f m/s"), pull);
 		// VR_Player_Disarm(v, vh, pl, h, '0 0 0', 0, why);
 		qc::VR_Player_Disarm(v, vh, pl, h, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f, why);
 		// VRIsHandWeaponless(pl, h) ? "it falls" : "in his hand"));
 		if ((((E(pl)->weapon * (h != G->cVR_OffHand)) + (E(pl)->weapon2 * (h == G->cVR_OffHand))) == 0.0f) != 0.0f)
 		{
-			ternary_77502 = QSTR(72004, "it falls");
+			ternary_77519 = QSTR(72011, "it falls");
 		}
 		else
 		{
-			ternary_77502 = QSTR(72005, "in his hand");
+			ternary_77519 = QSTR(72012, "in his hand");
 		}
-		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72003, "%s's %s (hand %g) taken by %s (hand %g): %s; %s"), QF(E(v)->netname), name, vh, QF(E(pl)->netname), h, why, ternary_77502)));
+		qc::VR_PDG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72010, "%s's %s (hand %g) taken by %s (hand %g): %s; %s"), QF(E(v)->netname), name, vh, QF(E(pl)->netname), h, why, ternary_77519)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -356,7 +356,7 @@ void VR_PDG_Hold (int pl)
 	if (gap > (t23 * m2u))
 	{
 		// VR_PDG_End(pl, sprintf("slipped off, %.1f units from it", gap));
-		QBUILTIN(qb::sprintf, QSTR(72006, "slipped off, %.1f units from it"), gap);
+		QBUILTIN(qb::sprintf, QSTR(72013, "slipped off, %.1f units from it"), gap);
 		qc::VR_PDG_End(pl, QI(F(OFS_RETURN)));
 	}
 	// };
@@ -367,7 +367,7 @@ void VR_PDG_Hold (int pl)
 void VR_PDG_Frame (int pl)
 {
 	QCPP_ENTERF(20366, 2);
-	float t1 = F(87483); // (read before written on a path: the VM's slot)
+	float t1 = F(87500); // (read before written on a path: the VM's slot)
 	float h, t0;
 	// if(!cvar_hget(cvarh_vr_player_disarm_pvp) || !cvar_hget(cvarh_vr_player_disarm_grab) || !(pl.flags & FL_CLIENT))
 	t0 = !qbi::cvar_hget(G->cvarh_vr_player_disarm_pvp);
@@ -383,7 +383,7 @@ void VR_PDG_Frame (int pl)
 	if (t0 || t1)
 	{
 		// pl.vr_pdg_of = world;
-		QSETI(pl, fld::vr_pdg_of, 679458, G->world);
+		QSETI(pl, fld::vr_pdg_of, 679472, G->world);
 		// return;
 		QCPP_LEAVE(); return;
 	}

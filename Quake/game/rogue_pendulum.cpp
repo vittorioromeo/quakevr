@@ -60,7 +60,7 @@ void pend_swing1 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-176.0f, -8.0f, 48.0f), glm::vec3(-120.0f, 8.0f, 128.0f));
 	}
 	// self.nextthink = time + 0.17;
-	QSETF(G->self, fld::nextthink, 388387, G->time + 0.170000002f);
+	QSETF(G->self, fld::nextthink, 388396, G->time + 0.170000002f);
 	// impactVelocity = 1;
 	G->impactVelocity = 1.0f;
 	// };
@@ -86,7 +86,7 @@ void pend_swing2 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-172.0f, -8.0f, 12.0f), glm::vec3(-112.0f, 8.0f, 88.0f));
 	}
 	// self.nextthink = time + 0.15;
-	QSETF(G->self, fld::nextthink, 388410, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 388419, G->time + 0.150000006f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -110,7 +110,7 @@ void pend_swing3 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-160.0f, -8.0f, -22.0f), glm::vec3(-96.0f, 8.0f, 50.0f));
 	}
 	// self.nextthink = time + 0.13;
-	QSETF(G->self, fld::nextthink, 388432, G->time + 0.129999995f);
+	QSETF(G->self, fld::nextthink, 388441, G->time + 0.129999995f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -122,7 +122,7 @@ void pend_swing4 ()
 	// void() pend_swing4   =[ $frame4,  pend_swing5  ]
 	QCPP_STATE(3.0f, G->pend_swing5);
 	// sound(self, CHAN_AUTO, "pendulum/swing.wav", 0.5, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTR(62480, "pendulum/swing.wav"), 0.5f, G->TRUE_);
+	qc::sound(G->self, G->cVR_OffHand, QSTR(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -136,7 +136,7 @@ void pend_swing4 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-138.0f, -8.0f, -51.0f), glm::vec3(-70.0f, 8.0f, 17.0f));
 	}
 	// self.nextthink = time + 0.11;
-	QSETF(G->self, fld::nextthink, 388460, G->time + 0.109999999f);
+	QSETF(G->self, fld::nextthink, 388469, G->time + 0.109999999f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -160,7 +160,7 @@ void pend_swing5 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-110.0f, -8.0f, -72.0f), glm::vec3(-38.0f, 8.0f, -8.0f));
 	}
 	// self.nextthink = time + 0.09;
-	QSETF(G->self, fld::nextthink, 388482, G->time + 0.0900000036f);
+	QSETF(G->self, fld::nextthink, 388491, G->time + 0.0900000036f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -184,7 +184,7 @@ void pend_swing6 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-76.0f, -8.0f, -83.0f), glm::vec3(0.0f, 8.0f, -23.0f));
 	}
 	// self.nextthink = time + 0.07;
-	QSETF(G->self, fld::nextthink, 388504, G->time + 0.0700000003f);
+	QSETF(G->self, fld::nextthink, 388513, G->time + 0.0700000003f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -208,7 +208,7 @@ void pend_swing7 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-40.0f, -8.0f, -88.0f), glm::vec3(40.0f, 8.0f, -32.0f));
 	}
 	// self.nextthink = time + 0.05;
-	QSETF(G->self, fld::nextthink, 388526, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 388535, G->time + 0.0500000007f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -232,7 +232,7 @@ void pend_swing8 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, -8.0f, -83.0f), glm::vec3(76.0f, 8.0f, -23.0f));
 	}
 	// self.nextthink = time + 0.07;
-	QSETF(G->self, fld::nextthink, 388548, G->time + 0.0700000003f);
+	QSETF(G->self, fld::nextthink, 388557, G->time + 0.0700000003f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -256,7 +256,7 @@ void pend_swing9 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(38.0f, -8.0f, -72.0f), glm::vec3(100.0f, 8.0f, -8.0f));
 	}
 	// self.nextthink = time + 0.09;
-	QSETF(G->self, fld::nextthink, 388570, G->time + 0.0900000036f);
+	QSETF(G->self, fld::nextthink, 388579, G->time + 0.0900000036f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -280,7 +280,7 @@ void pend_swing10 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(70.0f, -8.0f, -51.0f), glm::vec3(138.0f, 8.0f, 17.0f));
 	}
 	// self.nextthink = time + 0.11;
-	QSETF(G->self, fld::nextthink, 388592, G->time + 0.109999999f);
+	QSETF(G->self, fld::nextthink, 388601, G->time + 0.109999999f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -304,7 +304,7 @@ void pend_swing11 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(96.0f, -8.0f, -22.0f), glm::vec3(160.0f, 8.0f, 50.0f));
 	}
 	// self.nextthink = time + 0.13;
-	QSETF(G->self, fld::nextthink, 388614, G->time + 0.129999995f);
+	QSETF(G->self, fld::nextthink, 388623, G->time + 0.129999995f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -328,7 +328,7 @@ void pend_swing12 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(112.0f, -8.0f, 12.0f), glm::vec3(172.0f, 8.0f, 88.0f));
 	}
 	// self.nextthink = time + 0.15;
-	QSETF(G->self, fld::nextthink, 388636, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 388645, G->time + 0.150000006f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -352,7 +352,7 @@ void pend_swing13 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(120.0f, -8.0f, 48.0f), glm::vec3(176.0f, 8.0f, 128.0f));
 	}
 	// self.nextthink = time + 0.17;
-	QSETF(G->self, fld::nextthink, 388658, G->time + 0.170000002f);
+	QSETF(G->self, fld::nextthink, 388667, G->time + 0.170000002f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -364,7 +364,7 @@ void pend_swing14 ()
 	// void() pend_swing14  =[ $frame13, pend_swing15 ]
 	QCPP_STATE(12.0f, G->pend_swing15);
 	// self.nextthink = time + 0.17;
-	QSETF(G->self, fld::nextthink, 388663, G->time + 0.170000002f);
+	QSETF(G->self, fld::nextthink, 388672, G->time + 0.170000002f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -388,7 +388,7 @@ void pend_swing15 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(112.0f, -8.0f, 12.0f), glm::vec3(172.0f, 8.0f, 88.0f));
 	}
 	// self.nextthink = time + 0.15;
-	QSETF(G->self, fld::nextthink, 388685, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 388694, G->time + 0.150000006f);
 	// impactVelocity = -1;
 	G->impactVelocity = -1.0f;
 	// };
@@ -414,7 +414,7 @@ void pend_swing16 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(96.0f, -8.0f, -22.0f), glm::vec3(160.0f, 8.0f, 50.0f));
 	}
 	// self.nextthink = time + 0.13;
-	QSETF(G->self, fld::nextthink, 388708, G->time + 0.129999995f);
+	QSETF(G->self, fld::nextthink, 388717, G->time + 0.129999995f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -426,7 +426,7 @@ void pend_swing17 ()
 	// void() pend_swing17  =[ $frame10, pend_swing18 ]
 	QCPP_STATE(9.0f, G->pend_swing18);
 	// sound(self, CHAN_AUTO, "pendulum/swing.wav", 0.5, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTR(62480, "pendulum/swing.wav"), 0.5f, G->TRUE_);
+	qc::sound(G->self, G->cVR_OffHand, QSTR(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -440,7 +440,7 @@ void pend_swing17 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(70.0f, -8.0f, -51.0f), glm::vec3(138.0f, 8.0f, 17.0f));
 	}
 	// self.nextthink = time + 0.11;
-	QSETF(G->self, fld::nextthink, 388736, G->time + 0.109999999f);
+	QSETF(G->self, fld::nextthink, 388745, G->time + 0.109999999f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -464,7 +464,7 @@ void pend_swing18 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(38.0f, -8.0f, -72.0f), glm::vec3(100.0f, 8.0f, -8.0f));
 	}
 	// self.nextthink = time + 0.09;
-	QSETF(G->self, fld::nextthink, 388758, G->time + 0.0900000036f);
+	QSETF(G->self, fld::nextthink, 388767, G->time + 0.0900000036f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -488,7 +488,7 @@ void pend_swing19 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, -8.0f, -83.0f), glm::vec3(76.0f, 8.0f, -23.0f));
 	}
 	// self.nextthink = time + 0.07;
-	QSETF(G->self, fld::nextthink, 388780, G->time + 0.0700000003f);
+	QSETF(G->self, fld::nextthink, 388789, G->time + 0.0700000003f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -512,7 +512,7 @@ void pend_swing20 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-40.0f, -8.0f, -88.0f), glm::vec3(40.0f, 8.0f, -32.0f));
 	}
 	// self.nextthink = time + 0.05;
-	QSETF(G->self, fld::nextthink, 388802, G->time + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 388811, G->time + 0.0500000007f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -536,7 +536,7 @@ void pend_swing21 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-76.0f, -8.0f, -83.0f), glm::vec3(0.0f, 8.0f, -23.0f));
 	}
 	// self.nextthink = time + 0.07;
-	QSETF(G->self, fld::nextthink, 388824, G->time + 0.0700000003f);
+	QSETF(G->self, fld::nextthink, 388833, G->time + 0.0700000003f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -560,7 +560,7 @@ void pend_swing22 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-110.0f, -8.0f, -72.0f), glm::vec3(-28.0f, 8.0f, -8.0f));
 	}
 	// self.nextthink = time + 0.09;
-	QSETF(G->self, fld::nextthink, 388846, G->time + 0.0900000036f);
+	QSETF(G->self, fld::nextthink, 388855, G->time + 0.0900000036f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -584,7 +584,7 @@ void pend_swing23 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-172.0f, -8.0f, -51.0f), glm::vec3(-70.0f, 8.0f, 17.0f));
 	}
 	// self.nextthink = time + 0.11;
-	QSETF(G->self, fld::nextthink, 388868, G->time + 0.109999999f);
+	QSETF(G->self, fld::nextthink, 388877, G->time + 0.109999999f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -608,7 +608,7 @@ void pend_swing24 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-160.0f, -8.0f, -22.0f), glm::vec3(-96.0f, 8.0f, 50.0f));
 	}
 	// self.nextthink = time + 0.13;
-	QSETF(G->self, fld::nextthink, 388890, G->time + 0.129999995f);
+	QSETF(G->self, fld::nextthink, 388899, G->time + 0.129999995f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -632,7 +632,7 @@ void pend_swing25 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-172.0f, -8.0f, 12.0f), glm::vec3(-112.0f, 8.0f, 88.0f));
 	}
 	// self.nextthink = time + 0.15;
-	QSETF(G->self, fld::nextthink, 388912, G->time + 0.150000006f);
+	QSETF(G->self, fld::nextthink, 388921, G->time + 0.150000006f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -656,7 +656,7 @@ void pend_swing26 ()
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-176.0f, -8.0f, 48.0f), glm::vec3(-120.0f, 8.0f, 128.0f));
 	}
 	// self.nextthink = time + 0.17;
-	QSETF(G->self, fld::nextthink, 388934, G->time + 0.170000002f);
+	QSETF(G->self, fld::nextthink, 388943, G->time + 0.170000002f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -675,9 +675,9 @@ void pend_touch ()
 	if (E(G->self)->attack_finished < G->time)
 	{
 		// sound(self, CHAN_VOICE, "pendulum/hit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55856, "pendulum/hit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55863, "pendulum/hit.wav"), 1.0f, G->TRUE_);
 		// self.attack_finished = time + 1;
-		QSETF(G->self, fld::attack_finished, 388955, G->time + 1.0f);
+		QSETF(G->self, fld::attack_finished, 388964, G->time + 1.0f);
 	}
 	// T_Damage(other, self, self, self.currentammo);
 	qc::T_Damage(G->other, G->self, G->self, E(G->self)->currentammo);
@@ -685,16 +685,16 @@ void pend_touch ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// other.velocity_y = impactVelocity * -250;
-		QSETF(G->other, fld::velocity_y, 388967, G->impactVelocity * -250.0f);
+		QSETF(G->other, fld::velocity_y, 388976, G->impactVelocity * -250.0f);
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// other.velocity_x = impactVelocity * 250;
-		QSETF(G->other, fld::velocity_x, 388975, G->impactVelocity * 250.0f);
+		QSETF(G->other, fld::velocity_x, 388984, G->impactVelocity * 250.0f);
 	}
 	// other.velocity_z = 200;
-	QSETF(G->other, fld::velocity_z, 388977, 200.0f);
+	QSETF(G->other, fld::velocity_z, 388986, 200.0f);
 	// SpawnMeatSpray (other.origin, other.velocity);
 	qc::SpawnMeatSpray(E(G->other)->origin, E(G->other)->velocity);
 	// };
@@ -706,9 +706,9 @@ void pend_use ()
 {
 	QCPP_ENTERF(7992, 7);
 	// self.nextthink = time + self.delay;
-	QSETF(G->self, fld::nextthink, 388985, G->time + E(G->self)->delay);
+	QSETF(G->self, fld::nextthink, 388994, G->time + E(G->self)->delay);
 	// self.think = pend_swing1;
-	QSETI(G->self, fld::think, 388987, G->pend_swing1);
+	QSETI(G->self, fld::think, 388996, G->pend_swing1);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -737,24 +737,24 @@ void pendulum ()
 	QCPP_ENTERF(7993, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/pendulum.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62614, "progs/pendulum.mdl"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62621, "progs/pendulum.mdl"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/pendulum.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62614, "progs/pendulum.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62621, "progs/pendulum.mdl"));
 	// precache_sound("pendulum/swing.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62480, "pendulum/swing.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62487, "pendulum/swing.wav"));
 	// precache_sound("pendulum/hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55856, "pendulum/hit.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55863, "pendulum/hit.wav"));
 	// setmodel(self, "progs/pendulum.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62614, "progs/pendulum.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(62621, "progs/pendulum.mdl"));
 	// if(!self.spawnflags)
 	if (!QI(E(G->self)->spawnflags))
 	{
 		// self.spawnflags = self.spawnflags + PEND_Y;
-		QSETF(G->self, fld::spawnflags, 389014, E(G->self)->spawnflags + G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::spawnflags, 389023, E(G->self)->spawnflags + G->VR_ATT_DAGGER_);
 	}
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -762,9 +762,9 @@ void pendulum ()
 		// setsize(self, '-8 -24 -100', '8 24 100');
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-8.0f, -24.0f, -100.0f), glm::vec3(8.0f, 24.0f, 100.0f));
 		// self.angles = '0 0 0';
-		QSETV3(G->self, fld::angles, 389024, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::angles, 389033, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.v_angle = '0 0 0';
-		QSETV3(G->self, fld::v_angle, 389026, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::v_angle, 389035, glm::vec3(0.0f, 0.0f, 0.0f));
 		// else if(self.spawnflags & PEND_X)
 	}
 	else if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -772,48 +772,48 @@ void pendulum ()
 		// setsize(self, '-24 -8 -100', '24 8 100');
 		QBUILTIN(qb::setsize, G->self, glm::vec3(-24.0f, -8.0f, -100.0f), glm::vec3(24.0f, 8.0f, 100.0f));
 		// self.angles = '0 270 0';
-		QSETV3(G->self, fld::angles, 389037, glm::vec3(0.0f, 270.0f, 0.0f));
+		QSETV3(G->self, fld::angles, 389046, glm::vec3(0.0f, 270.0f, 0.0f));
 		// self.v_angle = '0 270 0';
-		QSETV3(G->self, fld::v_angle, 389039, glm::vec3(0.0f, 270.0f, 0.0f));
+		QSETV3(G->self, fld::v_angle, 389048, glm::vec3(0.0f, 270.0f, 0.0f));
 		// else
 		// error ("ERROR: Unimplemented Pendulum Type (pendulum.qc)");
 	}
 	else
 	{
-		QBUILTIN(qb::error, QSTR(62627, "ERROR: Unimplemented Pendulum Type (pendulum.qc)"));
+		QBUILTIN(qb::error, QSTR(62634, "ERROR: Unimplemented Pendulum Type (pendulum.qc)"));
 		// if(!self.currentammo)
 	}
 	if (!QI(E(G->self)->currentammo))
 	{
 		// self.currentammo = 5;
-		QSETF(G->self, fld::currentammo, 389046, 5.0f);
+		QSETF(G->self, fld::currentammo, 389055, 5.0f);
 	}
 	// if(!self.delay)
 	if (!QI(E(G->self)->delay))
 	{
 		// self.delay = 1;
-		QSETF(G->self, fld::delay, 389050, 1.0f);
+		QSETF(G->self, fld::delay, 389059, 1.0f);
 	}
 	// impactVelocity = 0;
 	G->impactVelocity = 0.0f;
 	// self.solid = SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 389053, G->TRUE_);
+	QSETF(G->self, fld::solid, 389062, G->TRUE_);
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 389055, 0.0f);
+	QSETF(G->self, fld::takedamage, 389064, 0.0f);
 	// self.touch = pend_touch;
-	QSETI(G->self, fld::touch, 389057, G->pend_touch);
+	QSETI(G->self, fld::touch, 389066, G->pend_touch);
 	// if(self.spawnflags & PEND_TRG)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.use = pend_use;
-		QSETI(G->self, fld::use, 389063, G->pend_use);
+		QSETI(G->self, fld::use, 389072, G->pend_use);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = time + self.delay;
-	QSETF(G->self, fld::nextthink, 389068, G->time + E(G->self)->delay);
+	QSETF(G->self, fld::nextthink, 389077, G->time + E(G->self)->delay);
 	// self.think = pend_swing1;
-	QSETI(G->self, fld::think, 389070, G->pend_swing1);
+	QSETI(G->self, fld::think, 389079, G->pend_swing1);
 	// };
 	QCPP_LEAVE(); return;
 }

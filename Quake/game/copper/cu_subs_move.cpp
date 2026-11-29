@@ -77,19 +77,19 @@ void cu_SetMovedir ()
 		}
 		// self.angles = cu_Vector(self.mangle_y,self.mangle_x,self.mangle_z);
 		QSETV(OFS_RETURN, qc::cu_Vector(E(G->self)->mangle.y, E(G->self)->mangle.x, E(G->self)->mangle.z));
-		QSETV3(G->self, fld::angles, 783843, QV(OFS_RETURN));
+		QSETV3(G->self, fld::angles, 783857, QV(OFS_RETURN));
 	}
 	// if (self.angles == '0 -1 0')
 	if (qveq(E(G->self)->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
 	{
 		// self.movedir = '0 0 1';
-		QSETV3(G->self, fld::movedir, 783848, glm::vec3(0.0f, 0.0f, 1.0f));
+		QSETV3(G->self, fld::movedir, 783862, glm::vec3(0.0f, 0.0f, 1.0f));
 		// else if (self.angles == '0 -2 0')
 	}
 	else if (qveq(E(G->self)->angles, glm::vec3(0.0f, -2.0f, 0.0f)))
 	{
 		// self.movedir = '0 0 -1';
-		QSETV3(G->self, fld::movedir, 783854, glm::vec3(0.0f, 0.0f, -1.0f));
+		QSETV3(G->self, fld::movedir, 783868, glm::vec3(0.0f, 0.0f, -1.0f));
 		// else
 		// makevectors (self.angles);
 	}
@@ -97,10 +97,10 @@ void cu_SetMovedir ()
 	{
 		QBUILTIN(qb::makevectors, E(G->self)->angles);
 		// self.movedir = v_forward;
-		QSETV3(G->self, fld::movedir, 783859, G->v_forward);
+		QSETV3(G->self, fld::movedir, 783873, G->v_forward);
 		// self.angles = cu_t_angle;
 	}
-	QSETV3(G->self, fld::angles, 783861, cu_t_angle);
+	QSETV3(G->self, fld::angles, 783875, cu_t_angle);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -112,9 +112,9 @@ void cu_SUB_CalcMoveDone ()
 	// setorigin(self, self.cu_finaldest);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->cu_finaldest);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 783867, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 783881, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 783869, -1.0f);
+	QSETF(G->self, fld::nextthink, 783883, -1.0f);
 	// if (self.cu_think1)
 	if (E(G->self)->cu_think1)
 	{
@@ -137,21 +137,21 @@ void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 	if (!QI(cu_tspeed))
 	{
 		// objerror( "No speed is defined!" );
-		QBUILTIN(qb::objerror, QSTR(54039, "No speed is defined!"));
+		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
 	}
 	// self.cu_think1 = cu_func;
-	QSETI(G->self, fld::cu_think1, 783882, cu_func);
+	QSETI(G->self, fld::cu_think1, 783896, cu_func);
 	// self.cu_finaldest = cu_tdest;
-	QSETV3(G->self, fld::cu_finaldest, 783884, cu_tdest);
+	QSETV3(G->self, fld::cu_finaldest, 783898, cu_tdest);
 	// self.think = cu_SUB_CalcMoveDone;
-	QSETI(G->self, fld::think, 783886, G->cu_SUB_CalcMoveDone);
+	QSETI(G->self, fld::think, 783900, G->cu_SUB_CalcMoveDone);
 	// if (cu_tdest == self.origin)
 	if (qveq(cu_tdest, E(G->self)->origin))
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 783891, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 783905, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.nextthink = cu_chron + 0.1;
-		QSETF(G->self, fld::nextthink, 783894, cu_chron + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 783908, cu_chron + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -165,17 +165,17 @@ void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 	if (cu_traveltime < 0.100000001f)
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 783905, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 783919, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.nextthink = cu_chron + 0.1;
-		QSETF(G->self, fld::nextthink, 783908, cu_chron + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 783922, cu_chron + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.nextthink = cu_chron + cu_traveltime;
-	QSETF(G->self, fld::nextthink, 783912, cu_chron + cu_traveltime);
+	QSETF(G->self, fld::nextthink, 783926, cu_chron + cu_traveltime);
 	// self.velocity = cu_vdestdelta * (1/cu_traveltime); // qcc won't take vec/float
 	v0 = cu_vdestdelta * (1.0f / cu_traveltime);
-	QSETV3(G->self, fld::velocity, 783916, v0);
+	QSETV3(G->self, fld::velocity, 783930, v0);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -220,7 +220,7 @@ void cu_shadowmonitor_think ()
 	t0 = E(cu_o)->nextthink;
 	t0 = t0 - qc::cu_localtime(cu_o);
 	F(OFS_RETURN) = qc::cu_min(0.0500000007f, t0);
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 783954);
+	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 783968);
 	QCPP_STOREP(t1, QI(G->time + F(OFS_RETURN)));
 	// if (self.nextthink <= time ||
 	t0 = E(G->self)->nextthink <= G->time;
@@ -258,30 +258,30 @@ void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tsp
 		// entity cu_mon = spawn();
 		cu_mon = QBUILTINI(qb::spawn);
 		// cu_mon.classname = "shadowmonitor";
-		QSETI(cu_mon, fld::classname, 783980, QSTR(75658, "shadowmonitor"));
+		QSETI(cu_mon, fld::classname, 783994, QSTR(75665, "shadowmonitor"));
 		// cu_mon.owner = self;
-		QSETI(cu_mon, fld::owner, 783982, G->self);
+		QSETI(cu_mon, fld::owner, 783996, G->self);
 		// cu_mon.state = self.state; // removes self if these stop matching
-		QSETF(cu_mon, fld::state, 783985, E(G->self)->state);
+		QSETF(cu_mon, fld::state, 783999, E(G->self)->state);
 		// cu_mon.cu_lifetime_finished = cu_localtime(self) + vlen(cu_tdest - self.origin) / cu_tspeed;
 		F(OFS_RETURN) = qc::cu_localtime(G->self);
 		t0 = F(OFS_RETURN);
 		t1 = qbi::vlen(cu_tdest - E(G->self)->origin) / cu_tspeed;
 		t0 = t0 + t1;
-		QSETF(cu_mon, fld::cu_lifetime_finished, 783995, t0);
+		QSETF(cu_mon, fld::cu_lifetime_finished, 784009, t0);
 		// cu_mon.think = cu_shadowmonitor_think;
-		QSETI(cu_mon, fld::think, 783997, G->cu_shadowmonitor_think);
+		QSETI(cu_mon, fld::think, 784011, G->cu_shadowmonitor_think);
 		// cu_mon.nextthink = time;
-		QSETF(cu_mon, fld::nextthink, 783999, G->time);
+		QSETF(cu_mon, fld::nextthink, 784013, G->time);
 		// cu_mon.pos1 = cu_tstart;
-		QSETV3(cu_mon, fld::pos1, 784001, cu_tstart);
+		QSETV3(cu_mon, fld::pos1, 784015, cu_tstart);
 		// cu_mon.pos2 = cu_tdest;
-		QSETV3(cu_mon, fld::pos2, 784003, cu_tdest);
+		QSETV3(cu_mon, fld::pos2, 784017, cu_tdest);
 		// if (cu_invert)
 		if (cu_invert != 0.0f)
 		{
 			// cu_mon.cu_customflags |= cu_CFL_INVLIGHT;
-			QSETF(cu_mon, fld::cu_customflags, 784009, (float)((int)E(cu_mon)->cu_customflags | (int)G->TRUE_));
+			QSETF(cu_mon, fld::cu_customflags, 784023, (float)((int)E(cu_mon)->cu_customflags | (int)G->TRUE_));
 		}
 		// cu_SUB_CalcMove(cu_tdest, cu_tspeed, cu_endfn);
 	}
@@ -302,14 +302,14 @@ void cu_SUB_CalcMoveCurveSeg ()
 	if (E(G->self)->cu_cnt == E(G->self)->count)
 	{
 		// self.pos2 = cu_VEC_ORIGIN;
-		QSETV3(G->self, fld::pos2, 784023, G->VEC_ORIGIN_);
+		QSETV3(G->self, fld::pos2, 784037, G->VEC_ORIGIN_);
 		// cu_SUB_CalcMoveDone();
 		qc::cu_SUB_CalcMoveDone();
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.cu_cnt += 1;
-	QSETF(G->self, fld::cu_cnt, 784029, E(G->self)->cu_cnt + 1.0f);
+	QSETF(G->self, fld::cu_cnt, 784043, E(G->self)->cu_cnt + 1.0f);
 	// float cu_t = self.cu_cnt / self.count;
 	cu_t = E(G->self)->cu_cnt / E(G->self)->count;
 	// vector cu_destdelta = cu_bez(self.pos1, self.pos2, self.cu_finaldest, cu_t) - self.origin;
@@ -323,21 +323,21 @@ void cu_SUB_CalcMoveCurveSeg ()
 	if (cu_traveltime < 0.0500000007f)
 	{
 		// self.velocity = cu_VEC_ORIGIN;
-		QSETV3(G->self, fld::velocity, 784051, G->VEC_ORIGIN_);
+		QSETV3(G->self, fld::velocity, 784065, G->VEC_ORIGIN_);
 		// self.nextthink = cu_chron + 0.05;
-		QSETF(G->self, fld::nextthink, 784054, cu_chron + 0.0500000007f);
+		QSETF(G->self, fld::nextthink, 784068, cu_chron + 0.0500000007f);
 		// self.think = cu_SUB_CalcMoveDone;
-		QSETI(G->self, fld::think, 784056, G->cu_SUB_CalcMoveDone);
+		QSETI(G->self, fld::think, 784070, G->cu_SUB_CalcMoveDone);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.velocity = cu_destdelta * (1/cu_traveltime);
 	v0 = cu_destdelta * (1.0f / cu_traveltime);
-	QSETV3(G->self, fld::velocity, 784061, v0);
+	QSETV3(G->self, fld::velocity, 784075, v0);
 	// self.think = cu_SUB_CalcMoveCurveSeg;
-	QSETI(G->self, fld::think, 784063, G->cu_SUB_CalcMoveCurveSeg);
+	QSETI(G->self, fld::think, 784077, G->cu_SUB_CalcMoveCurveSeg);
 	// self.nextthink = cu_chron + cu_traveltime;
-	QSETF(G->self, fld::nextthink, 784066, cu_chron + cu_traveltime);
+	QSETF(G->self, fld::nextthink, 784080, cu_chron + cu_traveltime);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -347,21 +347,21 @@ void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, f
 {
 	QCPP_ENTERF(21842, 18);
 	// self.pos1 = self.origin;
-	QSETV3(G->self, fld::pos1, 784070, E(G->self)->origin);
+	QSETV3(G->self, fld::pos1, 784084, E(G->self)->origin);
 	// self.pos2 = cu_ctrl;
-	QSETV3(G->self, fld::pos2, 784072, cu_ctrl);
+	QSETV3(G->self, fld::pos2, 784086, cu_ctrl);
 	// self.cu_finaldest = cu_end;
-	QSETV3(G->self, fld::cu_finaldest, 784074, cu_end);
+	QSETV3(G->self, fld::cu_finaldest, 784088, cu_end);
 	// self.speed = cu_speedStart;
-	QSETF(G->self, fld::speed, 784076, cu_speedStart);
+	QSETF(G->self, fld::speed, 784090, cu_speedStart);
 	// self.speed2 = cu_speedEnd;
-	QSETF(G->self, fld::speed2, 784078, cu_speedEnd);
+	QSETF(G->self, fld::speed2, 784092, cu_speedEnd);
 	// self.cu_cnt = 0;
-	QSETF(G->self, fld::cu_cnt, 784080, 0.0f);
+	QSETF(G->self, fld::cu_cnt, 784094, 0.0f);
 	// self.count = cu_segs;
-	QSETF(G->self, fld::count, 784082, cu_segs);
+	QSETF(G->self, fld::count, 784096, cu_segs);
 	// self.cu_think1 = cu_fnDone;
-	QSETI(G->self, fld::cu_think1, 784084, cu_fnDone);
+	QSETI(G->self, fld::cu_think1, 784098, cu_fnDone);
 	// cu_SUB_CalcMoveCurveSeg();
 	qc::cu_SUB_CalcMoveCurveSeg();
 	// }
@@ -373,11 +373,11 @@ void cu_SUB_CalcAngleMoveDone ()
 {
 	QCPP_ENTERF(21843, 9);
 	// self.angles = self.cu_dest2;
-	QSETV3(G->self, fld::angles, 784089, E(G->self)->cu_dest2);
+	QSETV3(G->self, fld::angles, 784103, E(G->self)->cu_dest2);
 	// self.avelocity = '0 0 0';
-	QSETV3(G->self, fld::avelocity, 784091, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::avelocity, 784105, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 784093, -1.0f);
+	QSETF(G->self, fld::nextthink, 784107, -1.0f);
 	// if (self.cu_think1)
 	if (E(G->self)->cu_think1)
 	{
@@ -398,7 +398,7 @@ void cu_SUB_CalcAngleMove (glm::vec3 cu_destangle, float cu_tspeed, int cu_func)
 	if (!QI(cu_tspeed))
 	{
 		// objerror( "No speed is defined!");
-		QBUILTIN(qb::objerror, QSTR(54039, "No speed is defined!"));
+		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
 	}
 	// cu_destdelta = cu_destangle - self.angles;
 	cu_destdelta = cu_destangle - E(G->self)->angles;
@@ -407,16 +407,16 @@ void cu_SUB_CalcAngleMove (glm::vec3 cu_destangle, float cu_tspeed, int cu_func)
 	// cu_traveltime = cu_len / cu_tspeed;
 	cu_traveltime = cu_len / cu_tspeed;
 	// self.nextthink = self.ltime + cu_traveltime;
-	QSETF(G->self, fld::nextthink, 784111, E(G->self)->ltime + cu_traveltime);
+	QSETF(G->self, fld::nextthink, 784125, E(G->self)->ltime + cu_traveltime);
 	// self.avelocity = cu_destdelta * (1 / cu_traveltime);
 	v0 = cu_destdelta * (1.0f / cu_traveltime);
-	QSETV3(G->self, fld::avelocity, 784115, v0);
+	QSETV3(G->self, fld::avelocity, 784129, v0);
 	// self.cu_think1 = cu_func;
-	QSETI(G->self, fld::cu_think1, 784117, cu_func);
+	QSETI(G->self, fld::cu_think1, 784131, cu_func);
 	// self.cu_dest2 = cu_destangle;
-	QSETV3(G->self, fld::cu_dest2, 784119, cu_destangle);
+	QSETV3(G->self, fld::cu_dest2, 784133, cu_destangle);
 	// self.think = cu_SUB_CalcAngleMoveDone;
-	QSETI(G->self, fld::think, 784121, G->cu_SUB_CalcAngleMoveDone);
+	QSETI(G->self, fld::think, 784135, G->cu_SUB_CalcAngleMoveDone);
 	// }
 	QCPP_LEAVE(); return;
 }

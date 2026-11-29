@@ -26,10 +26,10 @@ namespace qc
 float VR_MeleeRule_Of (int m)
 {
 	QCPP_ENTERF(20432, 3);
-	int t1 = I(87621); // (read before written on a path: the VM's slot)
+	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(m.classname == "monster_dragon")
-	if (QCPP_SEQ(E(m)->classname, QSTR(53653, "monster_dragon")))
+	if (QCPP_SEQ(E(m)->classname, QSTR(53660, "monster_dragon")))
 	{
 		// return VR_MELEE_RULE_ROUND; // (its tail all round it: rogue_dragon.qc dragon_tail, dragon_tail_touch)
 		return QRET(G->VR_ATT_DAGGER_);
@@ -109,10 +109,10 @@ float VR_MeleeRule_Reach (int m)
 {
 	QCPP_ENTERF(20433, 3);
 	float r, ternary;
-	int t1 = I(87621); // (read before written on a path: the VM's slot)
+	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int os, t0;
 	// if(m.classname == "monster_dragon")
-	if (QCPP_SEQ(E(m)->classname, QSTR(53653, "monster_dragon")))
+	if (QCPP_SEQ(E(m)->classname, QSTR(53660, "monster_dragon")))
 	{
 		// return 250;
 		return QRET(250.0f);
@@ -183,7 +183,7 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 {
 	QCPP_ENTERF(20435, 2);
 	float s, fast, t0;
-	int pair, ternary, ternary_77486;
+	int pair, ternary, ternary_77503;
 	// if(!w || VR_AG_Class(w.weapon) != VR_AG_CLASS_MELEE)
 	if (QCPP_ENOT(w) || qc::VR_AG_Class(E(w)->weapon) != 1.0f)
 	{
@@ -211,13 +211,13 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 		// if(w.vr_ag_left ? g.vr_ag_act_hand == 0 : g.vr_ag_act_hand == 1)
 		if (E(w)->vr_ag_left != 0.0f)
 		{
-			ternary_77486 = QI(E(g_)->vr_ag_act_hand == 0.0f);
+			ternary_77503 = QI(E(g_)->vr_ag_act_hand == 0.0f);
 		}
 		else
 		{
-			ternary_77486 = QI(E(g_)->vr_ag_act_hand == 1.0f);
+			ternary_77503 = QI(E(g_)->vr_ag_act_hand == 1.0f);
 		}
-		if (ternary_77486)
+		if (ternary_77503)
 		{
 			// return;
 			QCPP_LEAVE(); return;
@@ -247,7 +247,7 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 void VR_MeleeArc_ShowSwings (int g_)
 {
 	QCPP_ENTERF(20436, 3);
-	float t1 = F(87621); // (read before written on a path: the VM's slot)
+	float t1 = F(87638); // (read before written on a path: the VM's slot)
 	float t0;
 	// if((g.vr_ag_act != VR_AGP_SWING && g.vr_ag_act != VR_AGP_SAW) || g.health <= 0 || !(g.enemy.flags & FL_CLIENT))
 	t0 = E(g_)->vr_ag_act != G->VR_ATT_DAGGER_;

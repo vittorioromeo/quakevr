@@ -34,12 +34,12 @@ void monster_spikemine ()
 	QCPP_ENTERF(7037, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/demon/ddeath.wav", "sound/demon/dhit2.wav", "sound/demon/djump.wav", "sound/demon/dpain1.wav") && VR_Has4("sound/demon/i
-	t0 = qc::VR_Has4(QSTR(62239, "sound/demon/ddeath.wav"), QSTR(62198, "sound/demon/dhit2.wav"), QSTR(62199, "sound/demon/djump.wav"), QSTR(62240, "sound/demon/dpain1.wav"));
+	t0 = qc::VR_Has4(QSTR(62246, "sound/demon/ddeath.wav"), QSTR(62205, "sound/demon/dhit2.wav"), QSTR(62206, "sound/demon/djump.wav"), QSTR(62247, "sound/demon/dpain1.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62241, "sound/demon/idle1.wav"), QSTR(62242, "sound/demon/sight2.wav"), QSTR(53418, ""), QSTR(53418, ""));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(62248, "sound/demon/idle1.wav"), QSTR(62249, "sound/demon/sight2.wav"), QSTR(53425, ""), QSTR(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -53,29 +53,29 @@ void monster_spikemine ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55461, "progs/demon.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(55468, "progs/demon.mdl"));
 	// precache_model("progs/h_demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53701, "progs/h_demon.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53708, "progs/h_demon.mdl"));
 	// precache_sound("demon/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55565, "demon/ddeath.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55572, "demon/ddeath.wav"));
 	// precache_sound("demon/dhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55566, "demon/dhit2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55573, "demon/dhit2.wav"));
 	// precache_sound("demon/djump.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55567, "demon/djump.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55574, "demon/djump.wav"));
 	// precache_sound("demon/dpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55568, "demon/dpain1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55575, "demon/dpain1.wav"));
 	// precache_sound("demon/idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55569, "demon/idle1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55576, "demon/idle1.wav"));
 	// precache_sound("demon/sight2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53625, "demon/sight2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53632, "demon/sight2.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 374799, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 374808, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 374801, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 374810, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/demon.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55461, "progs/demon.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(55468, "progs/demon.mdl"));
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// };

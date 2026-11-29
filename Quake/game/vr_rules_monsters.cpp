@@ -77,19 +77,19 @@ void VR_SF_MonsterActivate ()
 		QCPP_LEAVE(); return;
 	}
 	// self.MG_deferred = FALSE;
-	QSETF(G->self, fld::MG_deferred, 619042, 0.0f);
+	QSETF(G->self, fld::MG_deferred, 619051, 0.0f);
 	// self.solid = self.MG_monster_solid;
-	QSETF(G->self, fld::solid, 619045, E(G->self)->MG_monster_solid);
+	QSETF(G->self, fld::solid, 619054, E(G->self)->MG_monster_solid);
 	// self.movetype = self.MG_monster_move;
-	QSETF(G->self, fld::movetype, 619048, E(G->self)->MG_monster_move);
+	QSETF(G->self, fld::movetype, 619057, E(G->self)->MG_monster_move);
 	// setmodel(self, self.MG_monster_model);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->MG_monster_model));
 	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
 	QBUILTIN(qb::setsize, G->self, E(G->self)->MG_monster_mins, E(G->self)->MG_monster_maxs);
 	// self.flags = self.flags | FL_MONSTER;
-	QSETF(G->self, fld::flags, 619059, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
+	QSETF(G->self, fld::flags, 619068, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
 	// self.MG_monster_activator = activator;
-	QSETI(G->self, fld::MG_monster_activator, 619061, G->activator);
+	QSETI(G->self, fld::MG_monster_activator, 619070, G->activator);
 	// if(!VR_SF_Has(self, VR_SF_MON_NOTELEFRAG)) spawn_tdeath(self.origin, self);
 	t0 = qc::VR_SF_Has(G->self, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	if (!QI(t0))
@@ -103,9 +103,9 @@ void VR_SF_MonsterActivate ()
 		qc::spawn_tfog(E(G->self)->origin);
 	}
 	// self.think = VR_SF_MonsterRunStart;
-	QSETI(G->self, fld::think, 619078, G->VR_SF_MonsterRunStart);
+	QSETI(G->self, fld::think, 619087, G->VR_SF_MonsterRunStart);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 619081, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 619090, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -116,35 +116,35 @@ float VR_Rules_MonsterThCheck (int e)
 	QCPP_ENTERF(19481, 3);
 	int missing;
 	// string missing = "";
-	missing = QSTR(53418, "");
+	missing = QSTR(53425, "");
 	// if(!e.th_stand) missing = strcat(missing, " th_stand");
 	if (!E(e)->th_stand)
 	{
-		missing = QBUILTINI(qb::strcat, missing, QSTR(70385, " th_stand"));
+		missing = QBUILTINI(qb::strcat, missing, QSTR(70392, " th_stand"));
 	}
 	// if(!e.th_walk) missing = strcat(missing, " th_walk");
 	if (!E(e)->th_walk)
 	{
-		missing = QBUILTINI(qb::strcat, missing, QSTR(70386, " th_walk"));
+		missing = QBUILTINI(qb::strcat, missing, QSTR(70393, " th_walk"));
 	}
 	// if(!e.th_run) missing = strcat(missing, " th_run");
 	if (!E(e)->th_run)
 	{
-		missing = QBUILTINI(qb::strcat, missing, QSTR(70387, " th_run"));
+		missing = QBUILTINI(qb::strcat, missing, QSTR(70394, " th_run"));
 	}
 	// if(!e.th_die) missing = strcat(missing, " th_die");
 	if (!E(e)->th_die)
 	{
-		missing = QBUILTINI(qb::strcat, missing, QSTR(70388, " th_die"));
+		missing = QBUILTINI(qb::strcat, missing, QSTR(70395, " th_die"));
 	}
 	// if(missing == "")
-	if (QCPP_SEQ(missing, QSTR(53418, "")))
+	if (QCPP_SEQ(missing, QSTR(53425, "")))
 	{
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
 	// e.classname, e.origin, missing));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70389, "VR_Rules: QC error: %s at %v has no%s (its spawn function or..."), QF(E(e)->classname), E(e)->origin, missing));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70396, "VR_Rules: QC error: %s at %v has no%s (its spawn function or..."), QF(E(e)->classname), E(e)->origin, missing));
 	// return FALSE;
 	return QRET(0.0f);
 }
@@ -183,7 +183,7 @@ float VR_SF_MonsterPrepare (int start)
 	// if(!VR_SF_Bit(VR_Ruleset(), VR_SF_MON_DELAYED))
 	F(OFS_PARM0) = qc::VR_Ruleset();
 	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(619142, 2, qct::VR_SF_Bit);
+	QCPP_CALL(619151, 2, qct::VR_SF_Bit);
 	if (!QI(F(OFS_RETURN)))
 	{
 		// return FALSE; // (Quake's and MG's rulesets: MG_MonsterPrepare's own)
@@ -204,36 +204,36 @@ float VR_SF_MonsterPrepare (int start)
 		return QRET(0.0f);
 	}
 	// self.MG_monster_start = start;
-	QSETI(G->self, fld::MG_monster_start, 619159, start);
+	QSETI(G->self, fld::MG_monster_start, 619168, start);
 	// self.MG_monster_model = self.model;
-	QSETI(G->self, fld::MG_monster_model, 619162, E(G->self)->model);
+	QSETI(G->self, fld::MG_monster_model, 619171, E(G->self)->model);
 	// self.MG_monster_mins = self.mins;
-	QSETV3(G->self, fld::MG_monster_mins, 619165, E(G->self)->mins);
+	QSETV3(G->self, fld::MG_monster_mins, 619174, E(G->self)->mins);
 	// self.MG_monster_maxs = self.maxs;
-	QSETV3(G->self, fld::MG_monster_maxs, 619168, E(G->self)->maxs);
+	QSETV3(G->self, fld::MG_monster_maxs, 619177, E(G->self)->maxs);
 	// self.MG_monster_solid = self.solid;
-	QSETF(G->self, fld::MG_monster_solid, 619171, E(G->self)->solid);
+	QSETF(G->self, fld::MG_monster_solid, 619180, E(G->self)->solid);
 	// self.MG_monster_move = self.movetype;
-	QSETF(G->self, fld::MG_monster_move, 619174, E(G->self)->movetype);
+	QSETF(G->self, fld::MG_monster_move, 619183, E(G->self)->movetype);
 	// self.MG_deferred = TRUE;
-	QSETF(G->self, fld::MG_deferred, 619176, G->TRUE_);
+	QSETF(G->self, fld::MG_deferred, 619185, G->TRUE_);
 	// self.use = VR_SF_MonsterActivate;
-	QSETI(G->self, fld::use, 619178, G->VR_SF_MonsterActivate);
+	QSETI(G->self, fld::use, 619187, G->VR_SF_MonsterActivate);
 	// self.nextthink = 0;
-	QSETF(G->self, fld::nextthink, 619180, 0.0f);
+	QSETF(G->self, fld::nextthink, 619189, 0.0f);
 	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 619182, G->SUB_Null);
+	QSETI(G->self, fld::think, 619191, G->SUB_Null);
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 619184, 0.0f);
+	QSETF(G->self, fld::takedamage, 619193, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 619186, 0.0f);
+	QSETF(G->self, fld::solid, 619195, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 619188, 0.0f);
+	QSETF(G->self, fld::movetype, 619197, 0.0f);
 	// self.flags = self.flags - (self.flags & FL_MONSTER);
 	t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_MONSTER_);
-	QSETF(G->self, fld::flags, 619194, t0);
+	QSETF(G->self, fld::flags, 619203, t0);
 	// setmodel(self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// return TRUE;
 	return QRET(G->TRUE_);
 }

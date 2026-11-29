@@ -64,95 +64,95 @@ int VR_DRPT_Name (float c)
 	// if(c == 0) { return "overhead vs your fists (reference)"; }
 	if (c == 0.0f)
 	{
-		return QRET(QSTR(73233, "overhead vs your fists (reference)"));
+		return QRET(QSTR(73240, "overhead vs your fists (reference)"));
 	}
 	// if(c == 1) { return "horizontal vs your fists (reference)"; }
 	if (c == 1.0f)
 	{
-		return QRET(QSTR(73234, "horizontal vs your fists (reference)"));
+		return QRET(QSTR(73241, "horizontal vs your fists (reference)"));
 	}
 	// if(c == 2) { return "overhead vs your sword level across"; }
 	if (c == 2.0f)
 	{
-		return QRET(QSTR(73235, "overhead vs your sword level across"));
+		return QRET(QSTR(73242, "overhead vs your sword level across"));
 	}
 	// if(c == 3) { return "overhead (a diagonal cut) vs your sword upright"; }
 	if (c == 3.0f)
 	{
-		return QRET(QSTR(73236, "overhead (a diagonal cut) vs your sword upright"));
+		return QRET(QSTR(73243, "overhead (a diagonal cut) vs your sword upright"));
 	}
 	// if(c == 4) { return "horizontal vs your sword upright"; }
 	if (c == 4.0f)
 	{
-		return QRET(QSTR(73237, "horizontal vs your sword upright"));
+		return QRET(QSTR(73244, "horizontal vs your sword upright"));
 	}
 	// if(c == 5) { return "horizontal vs your sword level across"; }
 	if (c == 5.0f)
 	{
-		return QRET(QSTR(73238, "horizontal vs your sword level across"));
+		return QRET(QSTR(73245, "horizontal vs your sword level across"));
 	}
 	// if(c == 6) { return "overhead vs a shotgun's barrel level across"; }
 	if (c == 6.0f)
 	{
-		return QRET(QSTR(73239, "overhead vs a shotgun's barrel level across"));
+		return QRET(QSTR(73246, "overhead vs a shotgun's barrel level across"));
 	}
 	// if(c == 7) { return "overhead vs your sword level across, 40 units to the side"; }
 	if (c == 7.0f)
 	{
-		return QRET(QSTR(73240, "overhead vs your sword level across, 40 units to the side"));
+		return QRET(QSTR(73247, "overhead vs your sword level across, 40 units to the side"));
 	}
 	// if(c == 9) { return "Show Directional Parry on: overhead vs your sword level across"; }
 	if (c == 9.0f)
 	{
-		return QRET(QSTR(73241, "Show Directional Parry on: overhead vs your sword level acro..."));
+		return QRET(QSTR(73248, "Show Directional Parry on: overhead vs your sword level acro..."));
 	}
 	// if(c == 10) { return "contact distance past its gap: overhead vs your sword level across, 40 units to the side"; }
 	if (c == 10.0f)
 	{
-		return QRET(QSTR(73242, "contact distance past its gap: overhead vs your sword level ..."));
+		return QRET(QSTR(73249, "contact distance past its gap: overhead vs your sword level ..."));
 	}
 	// if(c == 11) { return "Enemy Melee Speed 0.5: overhead vs your fists"; }
 	if (c == 11.0f)
 	{
-		return QRET(QSTR(73243, "Enemy Melee Speed 0.5: overhead vs your fists"));
+		return QRET(QSTR(73250, "Enemy Melee Speed 0.5: overhead vs your fists"));
 	}
 	// if(c == 12) { return "Enemy Melee Speed 0.5: overhead vs your sword level across"; }
 	if (c == 12.0f)
 	{
-		return QRET(QSTR(73244, "Enemy Melee Speed 0.5: overhead vs your sword level across"));
+		return QRET(QSTR(73251, "Enemy Melee Speed 0.5: overhead vs your sword level across"));
 	}
 	// if(c == 13) { return "the line on the drawn weapon: a grunt's sword, swings 0-3"; }
 	if (c == 13.0f)
 	{
-		return QRET(QSTR(73245, "the line on the drawn weapon: a grunt's sword, swings 0-3"));
+		return QRET(QSTR(73252, "the line on the drawn weapon: a grunt's sword, swings 0-3"));
 	}
 	// if(c == 14) { return "the line on the drawn weapon: a grunt's axe, swings 0-3"; }
 	if (c == 14.0f)
 	{
-		return QRET(QSTR(73246, "the line on the drawn weapon: a grunt's axe, swings 0-3"));
+		return QRET(QSTR(73253, "the line on the drawn weapon: a grunt's axe, swings 0-3"));
 	}
 	// if(c == 15) { return "the line on the drawn weapon: an armed knight's sword, swings 0-3"; }
 	if (c == 15.0f)
 	{
-		return QRET(QSTR(73247, "the line on the drawn weapon: an armed knight's sword, swing..."));
+		return QRET(QSTR(73254, "the line on the drawn weapon: an armed knight's sword, swing..."));
 	}
 	// if(c == 16) { return "the line on the drawn weapon: a grunt's Mjolnir, swings 0-3"; }
 	if (c == 16.0f)
 	{
-		return QRET(QSTR(73248, "the line on the drawn weapon: a grunt's Mjolnir, swings 0-3"));
+		return QRET(QSTR(73255, "the line on the drawn weapon: a grunt's Mjolnir, swings 0-3"));
 	}
 	// if(c == 17) { return "the line on the drawn weapon: a grunt's chainsaw, swings 0-3 and its thrust"; }
 	if (c == 17.0f)
 	{
-		return QRET(QSTR(73249, "the line on the drawn weapon: a grunt's chainsaw, swings 0-3..."));
+		return QRET(QSTR(73256, "the line on the drawn weapon: a grunt's chainsaw, swings 0-3..."));
 	}
 	// if(c == 18) { return "the line on the drawn weapon: a grunt's crowbar (AD), swings 0-3"; }
 	if (c == 18.0f)
 	{
-		return QRET(QSTR(73250, "the line on the drawn weapon: a grunt's crowbar (AD), swings..."));
+		return QRET(QSTR(73257, "the line on the drawn weapon: a grunt's crowbar (AD), swings..."));
 	}
 	// return "the line on the drawn weapon: a grunt's super axe (AD), swings 0-3";
-	return QRET(QSTR(73251, "the line on the drawn weapon: a grunt's super axe (AD), swin..."));
+	return QRET(QSTR(73258, "the line on the drawn weapon: a grunt's super axe (AD), swin..."));
 }
 
 // vr_dirparry_test.qc:136
@@ -180,12 +180,12 @@ int VR_DRPT_Knight (float dist)
 	// self = spawn();
 	G->self = QBUILTINI(qb::spawn);
 	// self.classname = "monster_knight";
-	QSETI(G->self, fld::classname, 725039, QSTR(53517, "monster_knight"));
+	QSETI(G->self, fld::classname, 725053, QSTR(53524, "monster_knight"));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
 	QBUILTIN(qb::vectoyaw, E(p)->origin - at);
-	QSETF(G->self, fld::angles_y, 725047, F(OFS_RETURN));
+	QSETF(G->self, fld::angles_y, 725061, F(OFS_RETURN));
 	// monster_knight();
 	qc::monster_knight();
 	// entity g = self;
@@ -200,7 +200,7 @@ int VR_DRPT_Knight (float dist)
 float VR_DRPT_Geo (float c)
 {
 	QCPP_ENTERF(21073, 4);
-	float ternary, ternary_77484, ternary_77485, ternary_77486;
+	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// float(float c) VR_DRPT_Geo = { return ((c == 9) || (c == 12)) ? 2 : (c == 10) ? 7 : (c == 11) ? 0 : (c >= 13) ? 1 : c; };
 	if ((c == 9.0f) || (c == 12.0f))
 	{
@@ -209,29 +209,29 @@ float VR_DRPT_Geo (float c)
 	}
 	if (c == 10.0f)
 	{
-		ternary_77484 = 7.0f;
+		ternary_77501 = 7.0f;
 	}
 	else
 	{
 		if (c == 11.0f)
 		{
-			ternary_77485 = 0.0f;
+			ternary_77502 = 0.0f;
 		}
 		else
 		{
 			if (c >= 13.0f)
 			{
-				ternary_77486 = 1.0f;
+				ternary_77503 = 1.0f;
 			}
 			else
 			{
-				ternary_77486 = c;
+				ternary_77503 = c;
 			}
-			ternary_77485 = ternary_77486;
+			ternary_77502 = ternary_77503;
 		}
-		ternary_77484 = ternary_77485;
+		ternary_77501 = ternary_77502;
 	}
-	ternary = ternary_77484;
+	ternary = ternary_77501;
 	return QRET(ternary);
 }
 
@@ -239,7 +239,7 @@ float VR_DRPT_Geo (float c)
 float VR_DRPT_LineWid (float c)
 {
 	QCPP_ENTERF(21074, 2);
-	float ternary, ternary_77484, ternary_77485, ternary_77486, ternary_77487;
+	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// return c == 14 ? WID_AXE : c == 16 ? WID_MJOLNIR : c == 17 ? WID_CHAINSAW : c == 18 ? WID_CROWBAR : c == 19 ?
 	if (c == 14.0f)
 	{
@@ -250,38 +250,38 @@ float VR_DRPT_LineWid (float c)
 	// return c == 14 ? WID_AXE : c == 16 ? WID_MJOLNIR : c == 17 ? WID_CHAINSAW : c == 18 ? WID_CROWBAR : c == 19 ?
 	if (c == 16.0f)
 	{
-		ternary_77484 = 3.0f;
+		ternary_77501 = 3.0f;
 	}
 	else
 	{
 		if (c == 17.0f)
 		{
-			ternary_77485 = 14.0f;
+			ternary_77502 = 14.0f;
 		}
 		else
 		{
 			if (c == 18.0f)
 			{
-				ternary_77486 = 17.0f;
+				ternary_77503 = 17.0f;
 			}
 			else
 			{
 				// WID_SUPERAXE : WID_SWORD;
 				if (c == 19.0f)
 				{
-					ternary_77487 = 18.0f;
+					ternary_77504 = 18.0f;
 				}
 				else
 				{
-					ternary_77487 = 13.0f;
+					ternary_77504 = 13.0f;
 				}
-				ternary_77486 = ternary_77487;
+				ternary_77503 = ternary_77504;
 			}
-			ternary_77485 = ternary_77486;
+			ternary_77502 = ternary_77503;
 		}
-		ternary_77484 = ternary_77485;
+		ternary_77501 = ternary_77502;
 	}
-	ternary = ternary_77484;
+	ternary = ternary_77501;
 	return QRET(ternary);
 }
 
@@ -356,8 +356,8 @@ glm::vec3 VR_DRPT_World (glm::vec3 l, glm::vec3 ang)
 glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 {
 	QCPP_ENTERF(21079, 2);
-	float best, step, pass, span, ternary, lo, ternary_77503, x, ternary_77505, y, ternary_77507, ternary_77508, z, ternary_77510, ternary_77511, d;
-	glm::vec3 dl, ba, a, c, ternary_77512, v0;
+	float best, step, pass, span, ternary, lo, ternary_77520, x, ternary_77522, y, ternary_77524, ternary_77525, z, ternary_77527, ternary_77528, d;
+	glm::vec3 dl, ba, a, c, ternary_77529, v0;
 	// vector dl = normalize(vr_drpt_lf - vr_drpt_lg);
 	dl = qbi::normalize(G->vr_drpt_lf - G->vr_drpt_lg);
 	// float best = -1;
@@ -389,13 +389,13 @@ glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 		// float lo = pass == 0 ? -90 : -span;
 		if (pass == 0.0f)
 		{
-			ternary_77503 = -90.0f;
+			ternary_77520 = -90.0f;
 		}
 		else
 		{
-			ternary_77503 = 0.0f - span;
+			ternary_77520 = 0.0f - span;
 		}
-		lo = ternary_77503;
+		lo = ternary_77520;
 		// for(float x = lo; x <= (pass == 0 ? 90 : span); x += step)
 		x = lo;
 		for (;;)
@@ -403,73 +403,73 @@ glm::vec3 VR_DRPT_Solve (glm::vec3 axis)
 			QCPP_LOOP(2);
 			if (pass == 0.0f)
 			{
-				ternary_77505 = 90.0f;
+				ternary_77522 = 90.0f;
 			}
 			else
 			{
-				ternary_77505 = span;
+				ternary_77522 = span;
 			}
-			if (!(x <= ternary_77505)) break;
+			if (!(x <= ternary_77522)) break;
 			// for(float y = (pass == 0 ? 0 : -span); y <= (pass == 0 ? 345 : span); y += step)
 			if (pass == 0.0f)
 			{
-				ternary_77507 = 0.0f;
+				ternary_77524 = 0.0f;
 			}
 			else
 			{
-				ternary_77507 = 0.0f - span;
+				ternary_77524 = 0.0f - span;
 			}
-			y = ternary_77507;
+			y = ternary_77524;
 			for (;;)
 			{
 				QCPP_LOOP(2);
 				if (pass == 0.0f)
 				{
-					ternary_77508 = 345.0f;
+					ternary_77525 = 345.0f;
 				}
 				else
 				{
-					ternary_77508 = span;
+					ternary_77525 = span;
 				}
-				if (!(y <= ternary_77508)) break;
+				if (!(y <= ternary_77525)) break;
 				// for(float z = (pass == 0 ? 0 : -span); z <= (pass == 0 ? 345 : span); z += step)
 				if (pass == 0.0f)
 				{
-					ternary_77510 = 0.0f;
+					ternary_77527 = 0.0f;
 				}
 				else
 				{
-					ternary_77510 = 0.0f - span;
+					ternary_77527 = 0.0f - span;
 				}
-				z = ternary_77510;
+				z = ternary_77527;
 				for (;;)
 				{
 					QCPP_LOOP(2);
 					if (pass == 0.0f)
 					{
-						ternary_77511 = 345.0f;
+						ternary_77528 = 345.0f;
 					}
 					else
 					{
-						ternary_77511 = span;
+						ternary_77528 = span;
 					}
-					if (!(z <= ternary_77511)) break;
+					if (!(z <= ternary_77528)) break;
 					// a = pass == 0 ? [x, y, z] : c + [x, y, z];
 					if (pass == 0.0f)
 					{
 						v0.x = x;
 						v0.y = y;
 						v0.z = z;
-						ternary_77512 = v0;
+						ternary_77529 = v0;
 					}
 					else
 					{
 						v0.x = x;
 						v0.y = y;
 						v0.z = z;
-						ternary_77512 = c + v0;
+						ternary_77529 = c + v0;
 					}
-					a = ternary_77512;
+					a = ternary_77529;
 					// float d = fabs(normalize(VR_DRPT_World(dl, a)) * axis);
 					d = qbi::fabs(qdot(qbi::normalize(qc::VR_DRPT_World(dl, a)), axis));
 					// if(d > best)
@@ -510,15 +510,15 @@ void VR_DRPT_Apply (int p)
 	// vector m = VR_DRPT_World(vr_drpt_lm, vr_drpt_rot);
 	m = qc::VR_DRPT_World(G->vr_drpt_lm, G->vr_drpt_rot);
 	// p.handrot = vr_drpt_rot;
-	QSETV3(p, fld::handrot, 725256, G->vr_drpt_rot);
+	QSETV3(p, fld::handrot, 725270, G->vr_drpt_rot);
 	// p.handpos = vr_drpt_center - (g + f) * 0.5;
-	QSETV3(p, fld::handpos, 725261, G->vr_drpt_center - ((g_ + f) * 0.5f));
+	QSETV3(p, fld::handpos, 725275, G->vr_drpt_center - ((g_ + f) * 0.5f));
 	// vr_drpt_hand = p.handpos;
 	G->vr_drpt_hand = E(p)->handpos;
 	// p.muzzlepos = p.handpos + m;
-	QSETV3(p, fld::muzzlepos, 725266, E(p)->handpos + m);
+	QSETV3(p, fld::muzzlepos, 725280, E(p)->handpos + m);
 	// p.handvel = '0 0 0';
-	QSETV3(p, fld::handvel, 725268, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(p, fld::handvel, 725282, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -527,7 +527,7 @@ void VR_DRPT_Apply (int p)
 void VR_DRPT_TimingCurve ()
 {
 	QCPP_ENTERF(21081, 2);
-	float t1 = F(77495); // (read before written on a path: the VM's slot)
+	float t1 = F(77512); // (read before written on a path: the VM's slot)
 	float w, f, gr, lf, least, mid, ok, prevE, prevL, t, e, l, t0, t2;
 	// float w = max(0, cvar_hget(cvarh_vr_dirparry_timed_window));
 	w = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dirparry_timed_window));
@@ -625,8 +625,8 @@ void VR_DRPT_TimingCurve ()
 	F(OFS_PARM0) = 0.0f;
 	F(OFS_PARM1) = gr + (lf * 0.5f);
 	t2 = F(OFS_RETURN);
-	QCPP_CALL(725405, 2, qct::VR_DRP_TimingShare);
-	qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73252, "dirparry the timing's share (his rule, 2026-11-15): well tim..."), t0, t2, t1, F(OFS_RETURN), least)), ok);
+	QCPP_CALL(725419, 2, qct::VR_DRP_TimingShare);
+	qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73259, "dirparry the timing's share (his rule, 2026-11-15): well tim..."), t0, t2, t1, F(OFS_RETURN), least)), ok);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -643,42 +643,42 @@ void VR_DRPT_End ()
 	qc::VR_DRPT_TimingCurve();
 	// cvar_set("vr_agrunt_parry", ftos(vr_drpt_keep_parry));
 	QBUILTIN(qb::ftos, G->vr_drpt_keep_parry);
-	QBUILTIN(qb::cvar_set, QSTR(51295, "vr_agrunt_parry"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51302, "vr_agrunt_parry"), F(OFS_RETURN));
 	// localcmd(sprintf("tune vr_dirparry_contact %g\ntune vr_dirparry_through_monster 0\ntune vr_dirparry_through_armed 0\n", vr_drpt_keep_contact)); // (tunables: se
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73253, "tune vr_dirparry_contact %g\ntune vr_dirparry_through_monster..."), G->vr_drpt_keep_contact));
+	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73260, "tune vr_dirparry_contact %g\ntune vr_dirparry_through_monster..."), G->vr_drpt_keep_contact));
 	// cvar_set("vr_dirparry_debug", ftos(vr_drpt_keep_debug));
 	QBUILTIN(qb::ftos, G->vr_drpt_keep_debug);
-	QBUILTIN(qb::cvar_set, QSTR(51881, "vr_dirparry_debug"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51888, "vr_dirparry_debug"), F(OFS_RETURN));
 	// if(vr_drpt_drawn_forced)
 	if (G->vr_drpt_drawn_forced != 0.0f)
 	{
 		// cvar_set("vr_mock_fast", "2"); // (undrawn again, as the run started)
-		QBUILTIN(qb::cvar_set, QSTR(52678, "vr_mock_fast"), QSTR(54918, "2"));
+		QBUILTIN(qb::cvar_set, QSTR(52685, "vr_mock_fast"), QSTR(54925, "2"));
 		// vr_drpt_drawn_forced = FALSE;
 		G->vr_drpt_drawn_forced = G->cVR_OffHand;
 	}
 	// cvar_set("vr_agrunt_melee_speed", ftos(vr_drpt_keep_speed));
 	QBUILTIN(qb::ftos, G->vr_drpt_keep_speed);
-	QBUILTIN(qb::cvar_set, QSTR(51289, "vr_agrunt_melee_speed"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51296, "vr_agrunt_melee_speed"), F(OFS_RETURN));
 	// cvar_set("vr_agknight", ftos(vr_drpt_keep_knight));
 	QBUILTIN(qb::ftos, G->vr_drpt_keep_knight);
-	QBUILTIN(qb::cvar_set, QSTR(51208, "vr_agknight"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51215, "vr_agknight"), F(OFS_RETURN));
 	// cvar_set("vr_melee_bloodlust", ftos(vr_drpt_keep_lust));
 	QBUILTIN(qb::ftos, G->vr_drpt_keep_lust);
-	QBUILTIN(qb::cvar_set, QSTR(52624, "vr_melee_bloodlust"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(52631, "vr_melee_bloodlust"), F(OFS_RETURN));
 	// localcmd("vr_mock_button main grip 0\n");
-	QBUILTIN(qb::localcmd, QSTR(58280, "vr_mock_button main grip 0\n"));
+	QBUILTIN(qb::localcmd, QSTR(58287, "vr_mock_button main grip 0\n"));
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// VR_AGPT_EmptyHand(p);
 	qc::VR_AGPT_EmptyHand(p);
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
-	QSETF(p, fld::flags, 725464, t0);
+	QSETF(p, fld::flags, 725478, t0);
 	// vr_drpt_case = 0;
 	G->vr_drpt_case = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -703,12 +703,12 @@ void VR_DRPT_Judge (int g_, float c)
 	// float want = VR_DRPT_Wants(c);
 	want = qc::VR_DRPT_Wants(c);
 	// fx, evals);
-	got = QBUILTINI(qb::sprintf, QSTR(73254, "hurt %g, directional parries %g (early %g), sparks %g, readi..."), hurt, parries, G->vr_drp_early, fx, evals);
+	got = QBUILTINI(qb::sprintf, QSTR(73261, "hurt %g, directional parries %g (early %g), sparks %g, readi..."), hurt, parries, G->vr_drp_early, fx, evals);
 	// if(vr_drp_hand >= 0)
 	if (G->vr_drp_hand >= 0.0f)
 	{
 		// got = sprintf("%s; last: score %.2f, %.0f deg off square, gap %.1f", got, vr_drp_score, vr_drp_off, vr_drp_gap);
-		got = QBUILTINI(qb::sprintf, QSTR(73255, "%s; last: score %.2f, %.0f deg off square, gap %.1f"), got, G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap);
+		got = QBUILTINI(qb::sprintf, QSTR(73262, "%s; last: score %.2f, %.0f deg off square, gap %.1f"), got, G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap);
 		// float al = fabs(normalize(vr_drp_pb - vr_drp_pa) * vr_drpt_axis);
 		QSETV(OFS_RETURN, qbi::normalize(G->vr_drp_pb - G->vr_drp_pa));
 		al = qbi::fabs(qdot(QV(OFS_RETURN), G->vr_drpt_axis));
@@ -717,7 +717,7 @@ void VR_DRPT_Judge (int g_, float c)
 		// vlen(vr_drpt_center - p.origin), vlen(p.handpos - vr_drpt_hand));
 		t0 = qbi::vlen(G->vr_drpt_center - E(p)->origin);
 		F(OFS_RETURN) = qbi::vlen(E(p)->handpos - G->vr_drpt_hand);
-		got = QBUILTINI(qb::sprintf, QSTR(73256, "%s; your line along the axis %.3f, its middle %.1f units off..."), got, al, mid, t0, F(OFS_RETURN));
+		got = QBUILTINI(qb::sprintf, QSTR(73263, "%s; your line along the axis %.3f, its middle %.1f units off..."), got, al, mid, t0, F(OFS_RETURN));
 		// vector tf = p.origin - g.origin;
 		tf = E(p)->origin - E(g_)->origin;
 		// tf_z = 0;
@@ -729,14 +729,14 @@ void VR_DRPT_Judge (int g_, float c)
 		// vector bx = normalize(vr_drp_eb - vr_drp_ea);
 		bx = qbi::normalize(G->vr_drp_eb - G->vr_drp_ea);
 		// got = sprintf("%s; (towards you, its left, up) its blade [%.2f %.2f %.2f]", got, bx * tf, bx * tl, bx_z);
-		got = QBUILTINI(qb::sprintf, QSTR(73257, "%s; (towards you, its left, up) its blade [%.2f %.2f %.2f]"), got, qdot(bx, tf), qdot(bx, tl), bx.z);
+		got = QBUILTINI(qb::sprintf, QSTR(73264, "%s; (towards you, its left, up) its blade [%.2f %.2f %.2f]"), got, qdot(bx, tf), qdot(bx, tl), bx.z);
 		// got = sprintf("%s, its way [%.2f %.2f %.2f] (%.2f s)", got, vr_drp_sweep * tf, vr_drp_sweep * tl, vr_drp_sweep_z,
 		// vr_drp_tau);
-		got = QBUILTINI(qb::sprintf, QSTR(73258, "%s, its way [%.2f %.2f %.2f] (%.2f s)"), got, qdot(G->vr_drp_sweep, tf), qdot(G->vr_drp_sweep, tl), G->vr_drp_sweep.z, G->vr_drp_tau);
+		got = QBUILTINI(qb::sprintf, QSTR(73265, "%s, its way [%.2f %.2f %.2f] (%.2f s)"), got, qdot(G->vr_drp_sweep, tf), qdot(G->vr_drp_sweep, tl), G->vr_drp_sweep.z, G->vr_drp_tau);
 		// vector yl = normalize(vr_drp_pb - vr_drp_pa);
 		yl = qbi::normalize(G->vr_drp_pb - G->vr_drp_pa);
 		// got = sprintf("%s, your line [%.2f %.2f %.2f]", got, yl * tf, yl * tl, yl_z);
-		got = QBUILTINI(qb::sprintf, QSTR(73259, "%s, your line [%.2f %.2f %.2f]"), got, qdot(yl, tf), qdot(yl, tl), yl.z);
+		got = QBUILTINI(qb::sprintf, QSTR(73266, "%s, your line [%.2f %.2f %.2f]"), got, qdot(yl, tf), qdot(yl, tl), yl.z);
 	}
 	// if(c == 0)
 	if (c == 0.0f)
@@ -768,11 +768,11 @@ void VR_DRPT_Judge (int g_, float c)
 		// extra = ((dn >= 2) && (df == 1));
 		extra = (dn >= 2.0f) && (df == 1.0f);
 		// got = sprintf("%s; the view took %g readings, %g a strike's verdict", got, dn, df);
-		got = QBUILTINI(qb::sprintf, QSTR(73260, "%s; the view took %g readings, %g a strike's verdict"), got, dn, df);
+		got = QBUILTINI(qb::sprintf, QSTR(73267, "%s; the view took %g readings, %g a strike's verdict"), got, dn, df);
 		// cvar_set("vr_eyeshot", "3"); // (its verdict held 3 s from its blow: drawn now)
-		QBUILTIN(qb::cvar_set, QSTR(72734, "vr_eyeshot"), QSTR(54883, "3"));
+		QBUILTIN(qb::cvar_set, QSTR(72741, "vr_eyeshot"), QSTR(54890, "3"));
 		// VR_AGT_Print("dirparryshot: the strike's verdict held");
-		qc::VR_AGT_Print(QSTR(73261, "dirparryshot: the strike's verdict held"));
+		qc::VR_AGT_Print(QSTR(73268, "dirparryshot: the strike's verdict held"));
 	}
 	// if(c == 10)
 	if (c == 10.0f)
@@ -780,7 +780,7 @@ void VR_DRPT_Judge (int g_, float c)
 		// got = sprintf("%s; contact distance %s (case 7: %.1f units apart)", got, ftos(cvar_hget(cvarh_vr_dirparry_contact)),
 		QBUILTIN(qb::ftos, qbi::cvar_hget(G->cvarh_vr_dirparry_contact));
 		// vr_drpt_gap7);
-		got = QBUILTINI(qb::sprintf, QSTR(73262, "%s; contact distance %s (case 7: %.1f units apart)"), got, F(OFS_RETURN), G->vr_drpt_gap7);
+		got = QBUILTINI(qb::sprintf, QSTR(73269, "%s; contact distance %s (case 7: %.1f units apart)"), got, F(OFS_RETURN), G->vr_drpt_gap7);
 	}
 	// if((c == 11) || (c == 12))
 	t4 = c == 12.0f;
@@ -799,7 +799,7 @@ void VR_DRPT_Judge (int g_, float c)
 		}
 		extra = t0 && t4;
 		// got = sprintf("%s; its length %.3f s (x%.3f), its end %.2f s (x%.2f)", got, vr_drpt_len, lr, vr_drpt_swung, sr);
-		got = QBUILTINI(qb::sprintf, QSTR(73263, "%s; its length %.3f s (x%.3f), its end %.2f s (x%.2f)"), got, G->vr_drpt_len, lr, G->vr_drpt_swung, sr);
+		got = QBUILTINI(qb::sprintf, QSTR(73270, "%s; its length %.3f s (x%.3f), its end %.2f s (x%.2f)"), got, G->vr_drpt_len, lr, G->vr_drpt_swung, sr);
 		// if(c == 11)
 		if (c == 11.0f)
 		{
@@ -813,7 +813,7 @@ void VR_DRPT_Judge (int g_, float c)
 			}
 			extra = (extra && t0) && (hurt == G->vr_drpt_ref_hurt);
 			// got = sprintf("%s; hurt %g at %.3f s (x%.3f; full speed: %g)", got, hurt, vr_drpt_hurt_at, ar, vr_drpt_ref_hurt);
-			got = QBUILTINI(qb::sprintf, QSTR(73264, "%s; hurt %g at %.3f s (x%.3f; full speed: %g)"), got, hurt, G->vr_drpt_hurt_at, ar, G->vr_drpt_ref_hurt);
+			got = QBUILTINI(qb::sprintf, QSTR(73271, "%s; hurt %g at %.3f s (x%.3f; full speed: %g)"), got, hurt, G->vr_drpt_hurt_at, ar, G->vr_drpt_ref_hurt);
 		}
 		// if(c >= 13)
 	}
@@ -824,7 +824,7 @@ void VR_DRPT_Judge (int g_, float c)
 		// extra = ((ln >= 20) && (vr_drp_line_worst <= 1));
 		extra = (ln >= 20.0f) && (G->vr_drp_line_worst <= 1.0f);
 		// ln, vr_drp_line_worst);
-		got = QBUILTINI(qb::sprintf, QSTR(73265, "%s; its line measured on %g frames, its ends at worst %.2f u..."), got, ln, G->vr_drp_line_worst);
+		got = QBUILTINI(qb::sprintf, QSTR(73272, "%s; its line measured on %g frames, its ends at worst %.2f u..."), got, ln, G->vr_drp_line_worst);
 	}
 	// if(c >= 13)
 	if (c >= 13.0f)
@@ -854,7 +854,7 @@ void VR_DRPT_Judge (int g_, float c)
 		t0 = t0 && (dp <= half);
 		ok = t0 && (de <= half);
 		// got = sprintf("%s; sparks %.1f units off your line, %.1f off its blade", got, dp, de);
-		got = QBUILTINI(qb::sprintf, QSTR(73266, "%s; sparks %.1f units off your line, %.1f off its blade"), got, dp, de);
+		got = QBUILTINI(qb::sprintf, QSTR(73273, "%s; sparks %.1f units off your line, %.1f off its blade"), got, dp, de);
 		// else
 		// ok = ((hurt > 0) && (parries == 0) && (fx == 0) && ((VR_DRPT_Geo(c) < 2) || (evals > 0)));
 	}
@@ -877,14 +877,14 @@ void VR_DRPT_Judge (int g_, float c)
 	t4 = F(OFS_RETURN);
 	if (want != 0.0f)
 	{
-		ternary = QSTR(73268, "parried, no damage, sparks at the meeting");
+		ternary = QSTR(73275, "parried, no damage, sparks at the meeting");
 		// "the meeting" : "the blow lands"), ok);
 	}
 	else
 	{
-		ternary = QSTR(73269, "the blow lands");
+		ternary = QSTR(73276, "the blow lands");
 	}
-	qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73267, "dirparry %s: %s; expected %s"), t4, got, ternary)), ok);
+	qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73274, "dirparry %s: %s; expected %s"), t4, got, ternary)), ok);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -893,7 +893,7 @@ void VR_DRPT_Judge (int g_, float c)
 float VR_DRPT_BKind (float c)
 {
 	QCPP_ENTERF(21084, 2);
-	float ternary, ternary_77484, ternary_77485, ternary_77486, ternary_77487, ternary_77488, ternary_77489, ternary_77490;
+	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507;
 	// return c < 26 ? 0 : c < 29 ? 1 : c < 31 ? 2 : c < 33 ? 3 : c < 35 ? 4 : c < 38 ? 5 : c < 41 ? 7 : c < 43 ? 6 : 8;
 	if (c < 26.0f)
 	{
@@ -902,61 +902,61 @@ float VR_DRPT_BKind (float c)
 	}
 	if (c < 29.0f)
 	{
-		ternary_77484 = 1.0f;
+		ternary_77501 = 1.0f;
 	}
 	else
 	{
 		if (c < 31.0f)
 		{
-			ternary_77485 = 2.0f;
+			ternary_77502 = 2.0f;
 		}
 		else
 		{
 			if (c < 33.0f)
 			{
-				ternary_77486 = 3.0f;
+				ternary_77503 = 3.0f;
 			}
 			else
 			{
 				if (c < 35.0f)
 				{
-					ternary_77487 = 4.0f;
+					ternary_77504 = 4.0f;
 				}
 				else
 				{
 					if (c < 38.0f)
 					{
-						ternary_77488 = 5.0f;
+						ternary_77505 = 5.0f;
 					}
 					else
 					{
 						if (c < 41.0f)
 						{
-							ternary_77489 = 7.0f;
+							ternary_77506 = 7.0f;
 						}
 						else
 						{
 							if (c < 43.0f)
 							{
-								ternary_77490 = 6.0f;
+								ternary_77507 = 6.0f;
 							}
 							else
 							{
-								ternary_77490 = 8.0f;
+								ternary_77507 = 8.0f;
 							}
-							ternary_77489 = ternary_77490;
+							ternary_77506 = ternary_77507;
 						}
-						ternary_77488 = ternary_77489;
+						ternary_77505 = ternary_77506;
 					}
-					ternary_77487 = ternary_77488;
+					ternary_77504 = ternary_77505;
 				}
-				ternary_77486 = ternary_77487;
+				ternary_77503 = ternary_77504;
 			}
-			ternary_77485 = ternary_77486;
+			ternary_77502 = ternary_77503;
 		}
-		ternary_77484 = ternary_77485;
+		ternary_77501 = ternary_77502;
 	}
-	ternary = ternary_77484;
+	ternary = ternary_77501;
 	return QRET(ternary);
 }
 
@@ -964,7 +964,7 @@ float VR_DRPT_BKind (float c)
 float VR_DRPT_BRole (float c)
 {
 	QCPP_ENTERF(21085, 18);
-	float ternary, ternary_77484, ternary_77485;
+	float ternary, ternary_77501, ternary_77502;
 	bool t0;
 	// if((c == 20) || (c == 26) || (c == 29) || (c == 31) || (c == 33) || (c == 35) || (c == 38) || (c == 41) || (c == 43))
 	t0 = (c == 20.0f) || (c == 26.0f);
@@ -1011,21 +1011,21 @@ float VR_DRPT_BRole (float c)
 	}
 	if ((c == 36.0f) || (c == 39.0f))
 	{
-		ternary_77484 = 7.0f;
+		ternary_77501 = 7.0f;
 	}
 	else
 	{
 		if ((c == 37.0f) || (c == 40.0f))
 		{
-			ternary_77485 = 8.0f;
+			ternary_77502 = 8.0f;
 		}
 		else
 		{
-			ternary_77485 = 1.0f;
+			ternary_77502 = 1.0f;
 		}
-		ternary_77484 = ternary_77485;
+		ternary_77501 = ternary_77502;
 	}
-	ternary = ternary_77484;
+	ternary = ternary_77501;
 	return QRET(ternary);
 }
 
@@ -1033,7 +1033,7 @@ float VR_DRPT_BRole (float c)
 float VR_DRPT_BMark (int g_, float k)
 {
 	QCPP_ENTERF(21086, 2);
-	float ternary, ternary_77485, ternary_77486, ternary_77487, ternary_77488, ternary_77489;
+	float ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	// if(k == 8)
 	if (k == 8.0f)
 	{
@@ -1050,45 +1050,45 @@ float VR_DRPT_BMark (int g_, float k)
 	}
 	if (k == 1.0f)
 	{
-		ternary_77485 = 0.449999988f;
+		ternary_77502 = 0.449999988f;
 	}
 	else
 	{
 		if (k == 2.0f)
 		{
-			ternary_77486 = 0.850000024f;
+			ternary_77503 = 0.850000024f;
 		}
 		else
 		{
 			if (k == 3.0f)
 			{
-				ternary_77487 = 0.550000012f;
+				ternary_77504 = 0.550000012f;
 			}
 			else
 			{
 				if (k == 4.0f)
 				{
-					ternary_77488 = 0.899999976f;
+					ternary_77505 = 0.899999976f;
 				}
 				else
 				{
 					if (k == 5.0f)
 					{
-						ternary_77489 = 0.310000002f;
+						ternary_77506 = 0.310000002f;
 					}
 					else
 					{
-						ternary_77489 = 0.00999999978f;
+						ternary_77506 = 0.00999999978f;
 					}
-					ternary_77488 = ternary_77489;
+					ternary_77505 = ternary_77506;
 				}
-				ternary_77487 = ternary_77488;
+				ternary_77504 = ternary_77505;
 			}
-			ternary_77486 = ternary_77487;
+			ternary_77503 = ternary_77504;
 		}
-		ternary_77485 = ternary_77486;
+		ternary_77502 = ternary_77503;
 	}
-	ternary = ternary_77485;
+	ternary = ternary_77502;
 	return QRET(ternary);
 }
 
@@ -1097,7 +1097,7 @@ int VR_DRPT_BName (float c)
 {
 	QCPP_ENTERF(21087, 2);
 	float k, r;
-	int who, ternary, ternary_77487, ternary_77488, ternary_77489, ternary_77490, ternary_77491, ternary_77492, ternary_77493, ternary_77494, ternary_77495, ternary_77496, ternary_77497, ternary_77498, ternary_77499, ternary_77500, ternary_77501;
+	int who, ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77518;
 	// float k = VR_DRPT_BKind(c);
 	k = qc::VR_DRPT_BKind(c);
 	// float r = VR_DRPT_BRole(c);
@@ -1105,139 +1105,139 @@ int VR_DRPT_BName (float c)
 	// string who = k == 0 ? "a knight's chop" : k == 1 ? "an ogre's swing" : k == 2 ? "an ogre's smash" : k == 3 ?
 	if (k == 0.0f)
 	{
-		ternary = QSTR(73270, "a knight's chop");
+		ternary = QSTR(73277, "a knight's chop");
 	}
 	else
 	{
 		if (k == 1.0f)
 		{
-			ternary_77487 = QSTR(73271, "an ogre's swing");
+			ternary_77504 = QSTR(73278, "an ogre's swing");
 		}
 		else
 		{
 			if (k == 2.0f)
 			{
-				ternary_77488 = QSTR(73272, "an ogre's smash");
+				ternary_77505 = QSTR(73279, "an ogre's smash");
 			}
 			else
 			{
 				if (k == 3.0f)
 				{
 					// "a fiend's claw" : k == 4 ? "a shambler's smash" : k == 5 ? "a dog's bite" : k == 6 ? "a knight's blow as it stands" :
-					ternary_77489 = QSTR(73273, "a fiend's claw");
+					ternary_77506 = QSTR(73280, "a fiend's claw");
 				}
 				else
 				{
 					if (k == 4.0f)
 					{
-						ternary_77490 = QSTR(73274, "a shambler's smash");
+						ternary_77507 = QSTR(73281, "a shambler's smash");
 					}
 					else
 					{
 						if (k == 5.0f)
 						{
-							ternary_77491 = QSTR(73275, "a dog's bite");
+							ternary_77508 = QSTR(73282, "a dog's bite");
 						}
 						else
 						{
 							if (k == 6.0f)
 							{
-								ternary_77492 = QSTR(73276, "a knight's blow as it stands");
+								ternary_77509 = QSTR(73283, "a knight's blow as it stands");
 								// k == 7 ? "a fiend's leap" : "an armed grunt's overhead";
 							}
 							else
 							{
 								if (k == 7.0f)
 								{
-									ternary_77493 = QSTR(73277, "a fiend's leap");
+									ternary_77510 = QSTR(73284, "a fiend's leap");
 								}
 								else
 								{
-									ternary_77493 = QSTR(73278, "an armed grunt's overhead");
+									ternary_77510 = QSTR(73285, "an armed grunt's overhead");
 								}
-								ternary_77492 = ternary_77493;
+								ternary_77509 = ternary_77510;
 							}
-							ternary_77491 = ternary_77492;
+							ternary_77508 = ternary_77509;
 						}
-						ternary_77490 = ternary_77491;
+						ternary_77507 = ternary_77508;
 					}
-					ternary_77489 = ternary_77490;
+					ternary_77506 = ternary_77507;
 				}
-				ternary_77488 = ternary_77489;
+				ternary_77505 = ternary_77506;
 			}
-			ternary_77487 = ternary_77488;
+			ternary_77504 = ternary_77505;
 		}
-		ternary = ternary_77487;
+		ternary = ternary_77504;
 	}
 	who = ternary;
 	// return sprintf("%s vs %s", who, r == 0 ? "your fists (reference)" : r == 1 ? "your sword across it, held early" : r == 2 ?
 	if (r == 0.0f)
 	{
-		ternary_77494 = QSTR(73280, "your fists (reference)");
+		ternary_77511 = QSTR(73287, "your fists (reference)");
 	}
 	else
 	{
 		if (r == 1.0f)
 		{
-			ternary_77495 = QSTR(73281, "your sword across it, held early");
+			ternary_77512 = QSTR(73288, "your sword across it, held early");
 		}
 		else
 		{
 			if (r == 2.0f)
 			{
 				// "your sword along its way" : r == 3 ? "your sword level across ahead (the guard)" : r == 4 ? "your sword moved in" : r == 5 ?
-				ternary_77496 = QSTR(73282, "your sword along its way");
+				ternary_77513 = QSTR(73289, "your sword along its way");
 			}
 			else
 			{
 				if (r == 3.0f)
 				{
-					ternary_77497 = QSTR(73283, "your sword level across ahead (the guard)");
+					ternary_77514 = QSTR(73290, "your sword level across ahead (the guard)");
 				}
 				else
 				{
 					if (r == 4.0f)
 					{
-						ternary_77498 = QSTR(73284, "your sword moved in");
+						ternary_77515 = QSTR(73291, "your sword moved in");
 					}
 					else
 					{
 						if (r == 5.0f)
 						{
 							// "your sword turned in" : r == 6 ? "your sword across it, half let through" : r == 7 ? "your sword level across" : "your sword upright");
-							ternary_77499 = QSTR(73285, "your sword turned in");
+							ternary_77516 = QSTR(73292, "your sword turned in");
 						}
 						else
 						{
 							if (r == 6.0f)
 							{
-								ternary_77500 = QSTR(73286, "your sword across it, half let through");
+								ternary_77517 = QSTR(73293, "your sword across it, half let through");
 							}
 							else
 							{
 								if (r == 7.0f)
 								{
-									ternary_77501 = QSTR(73287, "your sword level across");
+									ternary_77518 = QSTR(73294, "your sword level across");
 								}
 								else
 								{
-									ternary_77501 = QSTR(73288, "your sword upright");
+									ternary_77518 = QSTR(73295, "your sword upright");
 								}
-								ternary_77500 = ternary_77501;
+								ternary_77517 = ternary_77518;
 							}
-							ternary_77499 = ternary_77500;
+							ternary_77516 = ternary_77517;
 						}
-						ternary_77498 = ternary_77499;
+						ternary_77515 = ternary_77516;
 					}
-					ternary_77497 = ternary_77498;
+					ternary_77514 = ternary_77515;
 				}
-				ternary_77496 = ternary_77497;
+				ternary_77513 = ternary_77514;
 			}
-			ternary_77495 = ternary_77496;
+			ternary_77512 = ternary_77513;
 		}
-		ternary_77494 = ternary_77495;
+		ternary_77511 = ternary_77512;
 	}
-	return QRET(QBUILTINI(qb::sprintf, QSTR(73279, "%s vs %s"), who, ternary_77494));
+	return QRET(QBUILTINI(qb::sprintf, QSTR(73286, "%s vs %s"), who, ternary_77511));
 }
 
 // vr_dirparry_test.qc:445
@@ -1250,13 +1250,13 @@ void VR_DRPT_BStart (int g_, float k)
 	// self = g;
 	G->self = g_;
 	// g.enemy = VR_Player();
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53476, "player"));
-	QSETI(g_, fld::enemy, 725984, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	QSETI(g_, fld::enemy, 725998, I(OFS_RETURN));
 	// if(k != 8)
 	if (k != 8.0f)
 	{
 		// g.vr_melee_begun = time;
-		QSETF(g_, fld::vr_melee_begun, 725988, G->time);
+		QSETF(g_, fld::vr_melee_begun, 726002, G->time);
 		// vr_melee_begun_last = time;
 		G->vr_melee_begun_last = G->time;
 	}
@@ -1289,10 +1289,10 @@ void VR_DRPT_BStart (int g_, float k)
 		break;
 	case 7:
 		// g.frame = 36;
-		QSETF(g_, fld::frame, 726017, 36.0f);
+		QSETF(g_, fld::frame, 726031, 36.0f);
 		// g.flags = g.flags - (g.flags & FL_ONGROUND);
 		t0 = QI(E(g_)->flags - (float)((int)E(g_)->flags & (int)G->FL_ONGROUND_));
-		QSETF(g_, fld::flags, 726023, QF(t0));
+		QSETF(g_, fld::flags, 726037, QF(t0));
 		// T_Damage(g.enemy, g, g, 30);
 		qc::T_Damage(QI(QF(E(g_)->enemy)), g_, g_, 30.0f);
 		// else if(k == 8)
@@ -1301,11 +1301,11 @@ void VR_DRPT_BStart (int g_, float k)
 		// VR_AGP_Begin(VR_AGP_SWING);
 		qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
 		// g.vr_ag_act_kind = 0;
-		QSETF(g_, fld::vr_ag_act_kind, 726035, 0.0f);
+		QSETF(g_, fld::vr_ag_act_kind, 726049, 0.0f);
 		// g.vr_ag_act_hand = 0;
-		QSETF(g_, fld::vr_ag_act_hand, 726037, 0.0f);
+		QSETF(g_, fld::vr_ag_act_hand, 726051, 0.0f);
 		// g.vr_ag_act_var = 0.5;
-		QSETF(g_, fld::vr_ag_act_var, 726039, 0.5f);
+		QSETF(g_, fld::vr_ag_act_var, 726053, 0.5f);
 		// else { T_Damage(g.enemy, g, g, 10); }
 		break;
 	default:
@@ -1322,12 +1322,12 @@ void VR_DRPT_BStart (int g_, float k)
 void VR_DRPT_BFrame ()
 {
 	QCPP_ENTERF(21089, 5);
-	float t1 = F(77568); // (read before written on a path: the VM's slot)
-	float t2 = F(77569); // (read before written on a path: the VM's slot)
-	float c, k, r, ternary, ternary_77488, ternary_77489, dist, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77517, ternary_77518, ternary_77519, ternary_77520, late, ternary_77525, ternary_77526, ternary_77527, ternary_77528, ternary_77529, tt, ternary_77531, hurt, evals, parries, fx, ok, t0;
-	int t7 = I(87702); // (read before written on a path: the VM's slot)
-	int p, g_, ternary_77516, lt, got, ternary_77566;
-	glm::vec3 h, hr, ahead, ternary_77499, ternary_77502, fw, at, ternary_77522, ra0, rb0, ra1, rb1, ternary_77544, ternary_77547, ax, way, ptr, v0;
+	float t1 = F(77585); // (read before written on a path: the VM's slot)
+	float t2 = F(77586); // (read before written on a path: the VM's slot)
+	float c, k, r, ternary, ternary_77505, ternary_77506, dist, ternary_77523, ternary_77524, ternary_77525, ternary_77526, ternary_77534, ternary_77535, ternary_77536, ternary_77537, late, ternary_77542, ternary_77543, ternary_77544, ternary_77545, ternary_77546, tt, ternary_77548, hurt, evals, parries, fx, ok, t0;
+	int t7 = I(87719); // (read before written on a path: the VM's slot)
+	int p, g_, ternary_77533, lt, got, ternary_77583;
+	glm::vec3 h, hr, ahead, ternary_77516, ternary_77519, fw, at, ternary_77539, ra0, rb0, ra1, rb1, ternary_77561, ternary_77564, ax, way, ptr, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player;
 	// entity g = vr_agt_grunt;
@@ -1344,11 +1344,11 @@ void VR_DRPT_BFrame ()
 		// setorigin(p, vr_drpt_home);
 		QBUILTIN(qb::setorigin, p, G->vr_drpt_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 726063, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(p, fld::velocity, 726077, glm::vec3(0.0f, 0.0f, 0.0f));
 		// cvar_set("vr_agknight", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51208, "vr_agknight"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(51215, "vr_agknight"), QSTR(53525, "0"));
 		// localcmd(sprintf("tune vr_dirparry_contact %g\n", vr_drpt_keep_contact));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73289, "tune vr_dirparry_contact %g\n"), G->vr_drpt_keep_contact));
+		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73296, "tune vr_dirparry_contact %g\n"), G->vr_drpt_keep_contact));
 		// localcmd(sprintf("tune vr_dirparry_through_monster %g\ntune vr_dirparry_through_armed %g\n", ((r == 6) && (k != 8)) ? 0.5 : 0, ((r == 6) && (k == 8)) ? 0.5 : 0)
 		if ((r == 6.0f) && (k != 8.0f))
 		{
@@ -1360,19 +1360,19 @@ void VR_DRPT_BFrame ()
 		}
 		if ((r == 6.0f) && (k == 8.0f))
 		{
-			ternary_77488 = 0.5f;
+			ternary_77505 = 0.5f;
 		}
 		else
 		{
-			ternary_77488 = 0.0f;
+			ternary_77505 = 0.0f;
 		}
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73290, "tune vr_dirparry_through_monster %g\ntune vr_dirparry_through..."), ternary, ternary_77488));
+		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73297, "tune vr_dirparry_through_monster %g\ntune vr_dirparry_through..."), ternary, ternary_77505));
 		// cvar_set("vr_dirparry_debug", ftos(vr_drpt_keep_debug));
 		QBUILTIN(qb::ftos, G->vr_drpt_keep_debug);
-		QBUILTIN(qb::cvar_set, QSTR(51881, "vr_dirparry_debug"), F(OFS_RETURN));
+		QBUILTIN(qb::cvar_set, QSTR(51888, "vr_dirparry_debug"), F(OFS_RETURN));
 		// cvar_set("vr_agrunt_melee_speed", ftos(vr_drpt_keep_speed));
 		QBUILTIN(qb::ftos, G->vr_drpt_keep_speed);
-		QBUILTIN(qb::cvar_set, QSTR(51289, "vr_agrunt_melee_speed"), F(OFS_RETURN));
+		QBUILTIN(qb::cvar_set, QSTR(51296, "vr_agrunt_melee_speed"), F(OFS_RETURN));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// VR_AGPT_EmptyHand(p);
@@ -1380,17 +1380,17 @@ void VR_DRPT_BFrame ()
 		// vr_drpt_wid = r == 0 ? WID_FIST : WID_SWORD;
 		if (r == 0.0f)
 		{
-			ternary_77489 = 0.0f;
+			ternary_77506 = 0.0f;
 		}
 		else
 		{
-			ternary_77489 = 13.0f;
+			ternary_77506 = 13.0f;
 		}
-		G->vr_drpt_wid = ternary_77489;
+		G->vr_drpt_wid = ternary_77506;
 		// VR_ItemUtil_EntSetItem(p, IID_SWORD, TRUE);
 		qc::VR_ItemUtil_EntSetItem(p, G->QVR_DECAL_MELEEMARK_, G->TRUE_);
 		// p.weapon = vr_drpt_wid;
-		QSETF(p, fld::weapon, 726116, G->vr_drpt_wid);
+		QSETF(p, fld::weapon, 726130, G->vr_drpt_wid);
 		// vr_drpt_posed = FALSE;
 		G->vr_drpt_posed = G->cVR_OffHand;
 		// vr_drpt_until = time + 5;
@@ -1414,7 +1414,7 @@ void VR_DRPT_BFrame ()
 			G->vr_drpt_lm = glm::vec3(24.0f, 0.0f, 0.0f);
 			// p.muzzlepos = h + VR_DRPT_World(vr_drpt_lm, hr);
 			v0 = h + qc::VR_DRPT_World(G->vr_drpt_lm, hr);
-			QSETV3(p, fld::muzzlepos, 726133, v0);
+			QSETV3(p, fld::muzzlepos, 726147, v0);
 			// if(p.weapon != vr_drpt_wid || !VR_DRP_PlayerSeg(p, cVR_MainHand) || vlen(vr_drp_pb - vr_drp_pa) < 10)
 			t0 = E(p)->weapon != G->vr_drpt_wid;
 			if (!QI(t0))
@@ -1436,9 +1436,9 @@ void VR_DRPT_BFrame ()
 					// vr_drpt_wid, vlen(vr_drp_pb - vr_drp_pa)), FALSE);
 					t0 = F(OFS_RETURN);
 					F(OFS_RETURN) = qbi::vlen(G->vr_drp_pb - G->vr_drp_pa);
-					F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73291, "dirparry %s: timed out (weapon %g, want %g, its line %.1f)"), t0, E(p)->weapon, G->vr_drpt_wid, F(OFS_RETURN));
+					F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73298, "dirparry %s: timed out (weapon %g, want %g, its line %.1f)"), t0, E(p)->weapon, G->vr_drpt_wid, F(OFS_RETURN));
 					F(OFS_PARM1) = G->cVR_OffHand;
-					QCPP_CALL(726164, 2, qct::VR_AGT_Check);
+					QCPP_CALL(726178, 2, qct::VR_AGT_Check);
 					// vr_agt_step = 4;
 					G->vr_agt_step = 4.0f;
 				}
@@ -1464,13 +1464,13 @@ void VR_DRPT_BFrame ()
 				// vr_drpt_axis = r == 8 ? '0 0 1' : normalize(VR_Cross(ahead, '0 0 1'));
 				if (r == 8.0f)
 				{
-					ternary_77499 = glm::vec3(0.0f, 0.0f, 1.0f);
+					ternary_77516 = glm::vec3(0.0f, 0.0f, 1.0f);
 				}
 				else
 				{
-					ternary_77499 = qbi::normalize(qc::VR_Cross(ahead, glm::vec3(0.0f, 0.0f, 1.0f)));
+					ternary_77516 = qbi::normalize(qc::VR_Cross(ahead, glm::vec3(0.0f, 0.0f, 1.0f)));
 				}
-				G->vr_drpt_axis = ternary_77499;
+				G->vr_drpt_axis = ternary_77516;
 				// vr_drpt_center = p.origin + ahead * 22 + '0 0 18';
 				G->vr_drpt_center = (E(p)->origin + (ahead * 22.0f)) + glm::vec3(0.0f, 0.0f, 18.0f);
 				// else
@@ -1480,13 +1480,13 @@ void VR_DRPT_BFrame ()
 			{
 				if (r == 2.0f)
 				{
-					ternary_77502 = G->vr_drpt_b_way;
+					ternary_77519 = G->vr_drpt_b_way;
 				}
 				else
 				{
-					ternary_77502 = G->vr_drpt_b_sq;
+					ternary_77519 = G->vr_drpt_b_sq;
 				}
-				G->vr_drpt_axis = ternary_77502;
+				G->vr_drpt_axis = ternary_77519;
 				// vr_drpt_center = vr_drpt_b_a + (vr_drpt_b_b - vr_drpt_b_a) * 0.6;
 				G->vr_drpt_center = G->vr_drpt_b_a + ((G->vr_drpt_b_b - G->vr_drpt_b_a) * 0.600000024f);
 				// vr_drpt_rot = VR_DRPT_Solve(vr_drpt_axis);
@@ -1516,37 +1516,37 @@ void VR_DRPT_BFrame ()
 		// float dist = ((k == 0) || (k == 6)) ? 50 : (k < 4 || k == 7) ? 70 : k == 4 ? 80 : k == 8 ? 60 : 45;
 		if ((k == 0.0f) || (k == 6.0f))
 		{
-			ternary_77506 = 50.0f;
+			ternary_77523 = 50.0f;
 		}
 		else
 		{
 			if ((k < 4.0f) || (k == 7.0f))
 			{
-				ternary_77507 = 70.0f;
+				ternary_77524 = 70.0f;
 			}
 			else
 			{
 				if (k == 4.0f)
 				{
-					ternary_77508 = 80.0f;
+					ternary_77525 = 80.0f;
 				}
 				else
 				{
 					if (k == 8.0f)
 					{
-						ternary_77509 = 60.0f;
+						ternary_77526 = 60.0f;
 					}
 					else
 					{
-						ternary_77509 = 45.0f;
+						ternary_77526 = 45.0f;
 					}
-					ternary_77508 = ternary_77509;
+					ternary_77525 = ternary_77526;
 				}
-				ternary_77507 = ternary_77508;
+				ternary_77524 = ternary_77525;
 			}
-			ternary_77506 = ternary_77507;
+			ternary_77523 = ternary_77524;
 		}
-		dist = ternary_77506;
+		dist = ternary_77523;
 		// makevectors(p.angles);
 		QBUILTIN(qb::makevectors, E(p)->angles);
 		// vector fw = v_forward;
@@ -1561,47 +1561,47 @@ void VR_DRPT_BFrame ()
 		if (k == 8.0f)
 		{
 			t0 = QF(qc::VR_AGT_Spawn(13.0f, dist));
-			ternary_77516 = QI(t0);
+			ternary_77533 = QI(t0);
 			// VR_Test_Spawn(world, ((k == 0) || (k == 6)) ? 5 : k < 3 ? 1 : ((k == 3) || (k == 7)) ? 9 : k == 4 ? 3 : 7, at, vectoyaw(fw * -1));
 		}
 		else
 		{
 			if ((k == 0.0f) || (k == 6.0f))
 			{
-				ternary_77517 = 5.0f;
+				ternary_77534 = 5.0f;
 			}
 			else
 			{
 				if (k < 3.0f)
 				{
-					ternary_77518 = 1.0f;
+					ternary_77535 = 1.0f;
 				}
 				else
 				{
 					if ((k == 3.0f) || (k == 7.0f))
 					{
-						ternary_77519 = 9.0f;
+						ternary_77536 = 9.0f;
 					}
 					else
 					{
 						if (k == 4.0f)
 						{
-							ternary_77520 = 3.0f;
+							ternary_77537 = 3.0f;
 						}
 						else
 						{
-							ternary_77520 = 7.0f;
+							ternary_77537 = 7.0f;
 						}
-						ternary_77519 = ternary_77520;
+						ternary_77536 = ternary_77537;
 					}
-					ternary_77518 = ternary_77519;
+					ternary_77535 = ternary_77536;
 				}
-				ternary_77517 = ternary_77518;
+				ternary_77534 = ternary_77535;
 			}
 			QBUILTIN(qb::vectoyaw, fw * -1.0f);
-			ternary_77516 = qc::VR_Test_Spawn(G->world, ternary_77517, at, F(OFS_RETURN));
+			ternary_77533 = qc::VR_Test_Spawn(G->world, ternary_77534, at, F(OFS_RETURN));
 		}
-		G->vr_agt_grunt = ternary_77516;
+		G->vr_agt_grunt = ternary_77533;
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
@@ -1615,16 +1615,16 @@ void VR_DRPT_BFrame ()
 		// setorigin(g, vr_drpt_b_pin);
 		QBUILTIN(qb::setorigin, g_, G->vr_drpt_b_pin);
 		// g.pain_finished = time + 1;
-		QSETF(g_, fld::pain_finished, 726322, G->time + 1.0f);
+		QSETF(g_, fld::pain_finished, 726336, G->time + 1.0f);
 		// g.health = max(g.health, 500);
 		F(OFS_RETURN) = qbi::max_(E(g_)->health, 500.0f);
-		QSETF(g_, fld::health, 726327, F(OFS_RETURN));
+		QSETF(g_, fld::health, 726341, F(OFS_RETURN));
 		// if((r == 4) || (r == 5))
 		t1 = r == 5.0f;
 		if ((r == 4.0f) || t1)
 		{
 			// g.takedamage = DAMAGE_NO; // (your weapon moved or turned in a frame is a blow of yours: a hit reaction would change its attack)
-			QSETF(g_, fld::takedamage, 726333, 0.0f);
+			QSETF(g_, fld::takedamage, 726347, 0.0f);
 		}
 		// if(vr_drpt_posed)
 	}
@@ -1650,13 +1650,13 @@ void VR_DRPT_BFrame ()
 			v0 = E(g_)->origin + G->vr_drpt_b_rel;
 			if (late != 0.0f)
 			{
-				ternary_77522 = glm::vec3(0.0f, 0.0f, 0.0f);
+				ternary_77539 = glm::vec3(0.0f, 0.0f, 0.0f);
 			}
 			else
 			{
-				ternary_77522 = G->vr_drpt_b_aside;
+				ternary_77539 = G->vr_drpt_b_aside;
 			}
-			G->vr_drpt_center = v0 + ternary_77522;
+			G->vr_drpt_center = v0 + ternary_77539;
 			// if(late)
 			if (late != 0.0f)
 			{
@@ -1698,9 +1698,9 @@ void VR_DRPT_BFrame ()
 			{
 				// VR_AGT_Check(sprintf("dirparry %s: timed out (no monster)", VR_DRPT_BName(c)), FALSE);
 				I(OFS_RETURN) = qc::VR_DRPT_BName(c);
-				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73292, "dirparry %s: timed out (no monster)"), F(OFS_RETURN));
+				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73299, "dirparry %s: timed out (no monster)"), F(OFS_RETURN));
 				F(OFS_PARM1) = G->cVR_OffHand;
-				QCPP_CALL(726402, 2, qct::VR_AGT_Check);
+				QCPP_CALL(726416, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -1716,11 +1716,11 @@ void VR_DRPT_BFrame ()
 		// vr_drpt_b_pin = g.origin;
 		G->vr_drpt_b_pin = E(g_)->origin;
 		// p.health = 1000;
-		QSETF(p, fld::health, 726411, 1000.0f);
+		QSETF(p, fld::health, 726425, 1000.0f);
 		// p.armorvalue = 0;
-		QSETF(p, fld::armorvalue, 726413, 0.0f);
+		QSETF(p, fld::armorvalue, 726427, 0.0f);
 		// p.vr_stamina_used = 0;
-		QSETF(p, fld::vr_stamina_used, 726415, 0.0f);
+		QSETF(p, fld::vr_stamina_used, 726429, 0.0f);
 		// vr_drpt_ev0 = vr_drp_evals;
 		G->vr_drpt_ev0 = G->vr_drp_evals;
 		// vr_drpt_pr0 = vr_drp_parries;
@@ -1736,45 +1736,45 @@ void VR_DRPT_BFrame ()
 		// vr_drpt_b_len = (k == 0 ? 11 : k < 3 ? 14 : k == 3 ? 15 : k == 4 ? 12 : k == 5 ? 8 : 1) * 0.1;
 		if (k == 0.0f)
 		{
-			ternary_77525 = 11.0f;
+			ternary_77542 = 11.0f;
 		}
 		else
 		{
 			if (k < 3.0f)
 			{
-				ternary_77526 = 14.0f;
+				ternary_77543 = 14.0f;
 			}
 			else
 			{
 				if (k == 3.0f)
 				{
-					ternary_77527 = 15.0f;
+					ternary_77544 = 15.0f;
 				}
 				else
 				{
 					if (k == 4.0f)
 					{
-						ternary_77528 = 12.0f;
+						ternary_77545 = 12.0f;
 					}
 					else
 					{
 						if (k == 5.0f)
 						{
-							ternary_77529 = 8.0f;
+							ternary_77546 = 8.0f;
 						}
 						else
 						{
-							ternary_77529 = 1.0f;
+							ternary_77546 = 1.0f;
 						}
-						ternary_77528 = ternary_77529;
+						ternary_77545 = ternary_77546;
 					}
-					ternary_77527 = ternary_77528;
+					ternary_77544 = ternary_77545;
 				}
-				ternary_77526 = ternary_77527;
+				ternary_77543 = ternary_77544;
 			}
-			ternary_77525 = ternary_77526;
+			ternary_77542 = ternary_77543;
 		}
-		G->vr_drpt_b_len = ternary_77525 * 0.100000001f;
+		G->vr_drpt_b_len = ternary_77542 * 0.100000001f;
 		// vr_parry_welltimed = FALSE;
 		G->vr_parry_welltimed = G->cVR_OffHand;
 		// vr_drp_share = -1;
@@ -1823,21 +1823,21 @@ void VR_DRPT_BFrame ()
 			if (t0 && (k < 2.0f))
 			{
 				// localcmd("screenshot\n");
-				QBUILTIN(qb::localcmd, QSTR(58257, "screenshot\n"));
+				QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
 				// VR_AGT_Print(sprintf("dirparryshot: %s", VR_DRPT_BName(c)));
 				I(OFS_RETURN) = qc::VR_DRPT_BName(c);
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73293, "dirparryshot: %s"), F(OFS_RETURN))));
+				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73300, "dirparryshot: %s"), F(OFS_RETURN))));
 			}
 			// float tt = k == 4 ? 0.05 : 0;
 			if (k == 4.0f)
 			{
-				ternary_77531 = 0.0500000007f;
+				ternary_77548 = 0.0500000007f;
 			}
 			else
 			{
-				ternary_77531 = 0.0f;
+				ternary_77548 = 0.0f;
 			}
-			tt = ternary_77531;
+			tt = ternary_77548;
 			// vr_drpt_b_n = 1;
 			G->vr_drpt_b_n = 1.0f;
 			// if(k == 8)
@@ -1880,23 +1880,23 @@ void VR_DRPT_BFrame ()
 				// vr_drpt_b_a = k == 8 ? ra1 : vr_blow_a;
 				if (k == 8.0f)
 				{
-					ternary_77544 = ra1;
+					ternary_77561 = ra1;
 				}
 				else
 				{
-					ternary_77544 = G->vr_blow_a;
+					ternary_77561 = G->vr_blow_a;
 				}
-				G->vr_drpt_b_a = ternary_77544;
+				G->vr_drpt_b_a = ternary_77561;
 				// vr_drpt_b_b = k == 8 ? rb1 : vr_blow_b;
 				if (k == 8.0f)
 				{
-					ternary_77547 = rb1;
+					ternary_77564 = rb1;
 				}
 				else
 				{
-					ternary_77547 = G->vr_blow_b;
+					ternary_77564 = G->vr_blow_b;
 				}
-				G->vr_drpt_b_b = ternary_77547;
+				G->vr_drpt_b_b = ternary_77564;
 				// vr_drpt_b_rel = vr_drpt_b_a + (vr_drpt_b_b - vr_drpt_b_a) * 0.6 - g.origin;
 				G->vr_drpt_b_rel = (G->vr_drpt_b_a + ((G->vr_drpt_b_b - G->vr_drpt_b_a) * 0.600000024f)) - E(g_)->origin;
 				// vector ax = normalize(rb1 - ra1);
@@ -1915,9 +1915,9 @@ void VR_DRPT_BFrame ()
 				I(OFS_RETURN) = qc::VR_DRPT_BName(c);
 				t0 = F(OFS_RETURN);
 				F(OFS_RETURN) = qbi::vlen(G->vr_drpt_b_b - G->vr_drpt_b_a);
-				lt = QBUILTINI(qb::sprintf, QSTR(73294, "dirparry %s: its line %.1f long, along (to you, up) [%.2f %...."), t0, F(OFS_RETURN), qdot(ax, ptr), ax.z, qdot(way, ptr), way.z);
+				lt = QBUILTINI(qb::sprintf, QSTR(73301, "dirparry %s: its line %.1f long, along (to you, up) [%.2f %...."), t0, F(OFS_RETURN), qdot(ax, ptr), ax.z, qdot(way, ptr), way.z);
 				// VR_AGT_Print(sprintf("%s, square (up) %.2f; %g lines at its blow", lt, vr_drpt_b_sq_z, vr_drpt_b_n));
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73295, "%s, square (up) %.2f; %g lines at its blow"), lt, G->vr_drpt_b_sq.z, G->vr_drpt_b_n)));
+				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73302, "%s, square (up) %.2f; %g lines at its blow"), lt, G->vr_drpt_b_sq.z, G->vr_drpt_b_n)));
 			}
 			// if(k == 8)
 		}
@@ -1945,10 +1945,10 @@ void VR_DRPT_BFrame ()
 			// vr_drpt_shot = TRUE; // (its saw near still after its chop: the line against the drawn saw, a frame's lag no matter)
 			G->vr_drpt_shot = G->TRUE_;
 			// localcmd("screenshot\n");
-			QBUILTIN(qb::localcmd, QSTR(58257, "screenshot\n"));
+			QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
 			// VR_AGT_Print(sprintf("dirparryshot: %s, its saw at rest", VR_DRPT_BName(c)));
 			I(OFS_RETURN) = qc::VR_DRPT_BName(c);
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73296, "dirparryshot: %s, its saw at rest"), F(OFS_RETURN))));
+			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73303, "dirparryshot: %s, its saw at rest"), F(OFS_RETURN))));
 		}
 		// if(time - vr_drpt_t0 < vr_drpt_b_len)
 		if ((G->time - G->vr_drpt_t0) < G->vr_drpt_b_len)
@@ -1965,18 +1965,18 @@ void VR_DRPT_BFrame ()
 		// float fx = vr_drp_fx_n - vr_drpt_fx0;
 		fx = G->vr_drp_fx_n - G->vr_drpt_fx0;
 		// vr_drpt_hurt_at, parries, fx, evals, vr_parried, vr_parry_welltimed);
-		got = QBUILTINI(qb::sprintf, QSTR(73297, "hurt %g at %.2f s, directional parries %g, sparks %g, readin..."), hurt, G->vr_drpt_hurt_at, parries, fx, evals, G->vr_parried, G->vr_parry_welltimed);
+		got = QBUILTINI(qb::sprintf, QSTR(73304, "hurt %g at %.2f s, directional parries %g, sparks %g, readin..."), hurt, G->vr_drpt_hurt_at, parries, fx, evals, G->vr_parried, G->vr_parry_welltimed);
 		// if(vr_drp_hand >= 0)
 		if (G->vr_drp_hand >= 0.0f)
 		{
 			// vr_drp_tau);
-			got = QBUILTINI(qb::sprintf, QSTR(73298, "%s; last: score %.2f, %.0f deg off square, gap %.1f, %.2f s"), got, G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap, G->vr_drp_tau);
+			got = QBUILTINI(qb::sprintf, QSTR(73305, "%s; last: score %.2f, %.0f deg off square, gap %.1f, %.2f s"), got, G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap, G->vr_drp_tau);
 		}
 		// if(parries > 0)
 		if (parries > 0.0f)
 		{
 			// vr_drp_lead, vr_drp_late, vr_parry_last_stagger);
-			got = QBUILTINI(qb::sprintf, QSTR(73299, "%s; timing x%.2f (in place %.2f s before, %.2f s late), its ..."), got, G->vr_drp_share, G->vr_drp_lead, G->vr_drp_late, G->vr_parry_last_stagger);
+			got = QBUILTINI(qb::sprintf, QSTR(73306, "%s; timing x%.2f (in place %.2f s before, %.2f s late), its ..."), got, G->vr_drp_share, G->vr_drp_lead, G->vr_drp_late, G->vr_parry_last_stagger);
 		}
 		// if(r == 1)
 		if (r == 1.0f)
@@ -1992,7 +1992,7 @@ void VR_DRPT_BFrame ()
 			// ok = k == 6 ? ((hurt > 0) && (evals == 0)) : ((hurt > 0) && (parries == 0) && (k == 5 || k == 7 || vr_drpt_b_n > 0) && (evals > 0));
 			if (k == 6.0f)
 			{
-				ternary_77566 = QI((hurt > 0.0f) && (evals == 0.0f));
+				ternary_77583 = QI((hurt > 0.0f) && (evals == 0.0f));
 			}
 			else
 			{
@@ -2004,9 +2004,9 @@ void VR_DRPT_BFrame ()
 					t1 = t1 || (G->vr_drpt_b_n > 0.0f);
 				}
 				t0 = t0 && t1;
-				ternary_77566 = QI(t0 && (evals > 0.0f));
+				ternary_77583 = QI(t0 && (evals > 0.0f));
 			}
-			ok = QF(ternary_77566);
+			ok = QF(ternary_77583);
 			// if(k == 0)
 			if (k == 0.0f)
 			{
@@ -2069,7 +2069,7 @@ void VR_DRPT_BFrame ()
 			if ((r == 4.0f) && (G->vr_drpt_stag_early > 0.0f))
 			{
 				// got = sprintf("%s; held early's %.2f s", got, vr_drpt_stag_early);
-				got = QBUILTINI(qb::sprintf, QSTR(73300, "%s; held early's %.2f s"), got, G->vr_drpt_stag_early);
+				got = QBUILTINI(qb::sprintf, QSTR(73307, "%s; held early's %.2f s"), got, G->vr_drpt_stag_early);
 				// ok = (ok && (vr_parry_last_stagger >= vr_drpt_stag_early * 1.5));
 				t0 = ok != 0.0f;
 				if (QI(t0))
@@ -2100,7 +2100,7 @@ void VR_DRPT_BFrame ()
 			// VR_AGT_Check(sprintf("dirparry %s: %s; reference hurt %g", VR_DRPT_BName(c), got, vr_drpt_b_hurt), ok);
 		}
 		I(OFS_RETURN) = qc::VR_DRPT_BName(c);
-		qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73301, "dirparry %s: %s; reference hurt %g"), F(OFS_RETURN), got, G->vr_drpt_b_hurt)), ok);
+		qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73308, "dirparry %s: %s; reference hurt %g"), F(OFS_RETURN), got, G->vr_drpt_b_hurt)), ok);
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
@@ -2128,10 +2128,10 @@ void VR_DRPT_BFrame ()
 void VR_DRPT_Frame ()
 {
 	QCPP_ENTERF(21090, 5);
-	float t2 = F(87700); // (read before written on a path: the VM's slot)
-	float c, ternary_77487, geo, ternary_77490, ternary_77491, k, gc, upright, ternary_77529, ternary_77531, ternary_77533, t0;
-	int p, g_, ternary, ternary_77486, ternary_77488, ternary_77528, was2, was;
-	glm::vec3 h, r, ternary_77498, ra, ternary_77505, rb, ternary_77511, toG, side, ternary_77522, ternary_77525, v0;
+	float t2 = F(87717); // (read before written on a path: the VM's slot)
+	float c, ternary_77504, geo, ternary_77507, ternary_77508, k, gc, upright, ternary_77546, ternary_77548, ternary_77550, t0;
+	int p, g_, ternary, ternary_77503, ternary_77505, ternary_77545, was2, was;
+	glm::vec3 h, r, ternary_77515, ra, ternary_77522, rb, ternary_77528, toG, side, ternary_77539, ternary_77542, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player;
 	// entity g = vr_agt_grunt;
@@ -2165,14 +2165,14 @@ void VR_DRPT_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		// if(c == 0 && mapname != "vrtesthall")
-		if ((c == 0.0f) && QCPP_SNE(G->mapname, QSTR(73302, "vrtesthall")))
+		if ((c == 0.0f) && QCPP_SNE(G->mapname, QSTR(73309, "vrtesthall")))
 		{
 			// VR_AGT_Check(sprintf("dirparry: run on %s: needs map vrtesthall first", mapname), FALSE);
-			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73303, "dirparry: run on %s: needs map vrtesthall first"), G->mapname);
+			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73310, "dirparry: run on %s: needs map vrtesthall first"), G->mapname);
 			F(OFS_PARM1) = G->cVR_OffHand;
-			QCPP_CALL(726839, 2, qct::VR_AGT_Check);
+			QCPP_CALL(726853, 2, qct::VR_AGT_Check);
 			// cvar_set("vr_agrunt_test", "0"); // (its verdict; nothing set yet to put back)
-			QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -2193,13 +2193,13 @@ void VR_DRPT_Frame ()
 			G->vr_drpt_keep_lust = qbi::cvar_hget(G->cvarh_vr_melee_bloodlust);
 			// cvar_set("vr_melee_bloodlust", ftos(QVR_MELEEBLOODLUST_DISABLED)); // (0 is on: QVR_MELEEBLOODLUST_ENABLED)
 			QBUILTIN(qb::ftos, G->TRUE_);
-			QBUILTIN(qb::cvar_set, QSTR(52624, "vr_melee_bloodlust"), F(OFS_RETURN));
+			QBUILTIN(qb::cvar_set, QSTR(52631, "vr_melee_bloodlust"), F(OFS_RETURN));
 			// cvar_set("vr_agrunt_parry", "0"); // (its own guard and parries out of it: its swing as forced)
-			QBUILTIN(qb::cvar_set, QSTR(51295, "vr_agrunt_parry"), QSTR(53518, "0"));
+			QBUILTIN(qb::cvar_set, QSTR(51302, "vr_agrunt_parry"), QSTR(53525, "0"));
 			// localcmd("vr_mock_button main grip 1\n"); // (your weapon held: not let go of)
-			QBUILTIN(qb::localcmd, QSTR(73304, "vr_mock_button main grip 1\n"));
+			QBUILTIN(qb::localcmd, QSTR(73311, "vr_mock_button main grip 1\n"));
 			// p.flags = p.flags | FL_NOTARGET;
-			QSETF(p, fld::flags, 726876, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			QSETF(p, fld::flags, 726890, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 			// vr_drpt_home = p.origin;
 			G->vr_drpt_home = E(p)->origin;
 			// if(rint(cvar_hget(cvarh_scratch1)) >= 13) // (the monster's own blows' references need their kind's first case)
@@ -2221,18 +2221,18 @@ void VR_DRPT_Frame ()
 		}
 		QBUILTIN(qb::setorigin, p, G->vr_drpt_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 726897, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(p, fld::velocity, 726911, glm::vec3(0.0f, 0.0f, 0.0f));
 		// cvar_set("vr_dirparry_debug", ((c == 9) || (c >= 13)) ? "1" : ftos(vr_drpt_keep_debug));
 		t2 = c >= 13.0f;
 		if ((c == 9.0f) || t2)
 		{
-			ternary = QSTR(54846, "1");
+			ternary = QSTR(54853, "1");
 		}
 		else
 		{
 			ternary = QBUILTINI(qb::ftos, G->vr_drpt_keep_debug);
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51881, "vr_dirparry_debug"), ternary);
+		QBUILTIN(qb::cvar_set, QSTR(51888, "vr_dirparry_debug"), ternary);
 		// if(c >= 13 && cvar_hget(cvarh_vr_mock_fast) >= 2)
 		t0 = c >= 13.0f;
 		if (QI(t0))
@@ -2242,40 +2242,40 @@ void VR_DRPT_Frame ()
 		if (t0 && t2)
 		{
 			// cvar_set("vr_mock_fast", "1");
-			QBUILTIN(qb::cvar_set, QSTR(52678, "vr_mock_fast"), QSTR(54846, "1"));
+			QBUILTIN(qb::cvar_set, QSTR(52685, "vr_mock_fast"), QSTR(54853, "1"));
 			// vr_drpt_drawn_forced = TRUE;
 			G->vr_drpt_drawn_forced = G->TRUE_;
 		}
 		// cvar_set("vr_agknight", c == 15 ? "1" : ftos(vr_drpt_keep_knight));
 		if (c == 15.0f)
 		{
-			ternary_77486 = QSTR(54846, "1");
+			ternary_77503 = QSTR(54853, "1");
 		}
 		else
 		{
-			ternary_77486 = QBUILTINI(qb::ftos, G->vr_drpt_keep_knight);
+			ternary_77503 = QBUILTINI(qb::ftos, G->vr_drpt_keep_knight);
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51208, "vr_agknight"), ternary_77486);
+		QBUILTIN(qb::cvar_set, QSTR(51215, "vr_agknight"), ternary_77503);
 		// localcmd(sprintf("tune vr_dirparry_contact %g\n", c == 10 ? ceil(vr_drpt_gap7) + 1 : vr_drpt_keep_contact));
 		if (c == 10.0f)
 		{
-			ternary_77487 = qbi::ceil(G->vr_drpt_gap7) + 1.0f;
+			ternary_77504 = qbi::ceil(G->vr_drpt_gap7) + 1.0f;
 		}
 		else
 		{
-			ternary_77487 = G->vr_drpt_keep_contact;
+			ternary_77504 = G->vr_drpt_keep_contact;
 		}
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73289, "tune vr_dirparry_contact %g\n"), ternary_77487));
+		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73296, "tune vr_dirparry_contact %g\n"), ternary_77504));
 		// cvar_set("vr_agrunt_melee_speed", ((c == 11) || (c == 12)) ? "0.5" : ftos(vr_drpt_keep_speed));
 		if ((c == 11.0f) || (c == 12.0f))
 		{
-			ternary_77488 = QSTR(58898, "0.5");
+			ternary_77505 = QSTR(58905, "0.5");
 		}
 		else
 		{
-			ternary_77488 = QBUILTINI(qb::ftos, G->vr_drpt_keep_speed);
+			ternary_77505 = QBUILTINI(qb::ftos, G->vr_drpt_keep_speed);
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51289, "vr_agrunt_melee_speed"), ternary_77488);
+		QBUILTIN(qb::cvar_set, QSTR(51296, "vr_agrunt_melee_speed"), ternary_77505);
 		// float geo = VR_DRPT_Geo(c);
 		geo = qc::VR_DRPT_Geo(c);
 		// VR_AGPT_Clear();
@@ -2285,27 +2285,27 @@ void VR_DRPT_Frame ()
 		// vr_drpt_wid = geo < 2 ? WID_FIST : geo == 6 ? WID_SHOTGUN : WID_SWORD;
 		if (geo < 2.0f)
 		{
-			ternary_77490 = 0.0f;
+			ternary_77507 = 0.0f;
 		}
 		else
 		{
 			if (geo == 6.0f)
 			{
-				ternary_77491 = 4.0f;
+				ternary_77508 = 4.0f;
 			}
 			else
 			{
-				ternary_77491 = 13.0f;
+				ternary_77508 = 13.0f;
 			}
-			ternary_77490 = ternary_77491;
+			ternary_77507 = ternary_77508;
 		}
-		G->vr_drpt_wid = ternary_77490;
+		G->vr_drpt_wid = ternary_77507;
 		// VR_ItemUtil_EntSetItem(p, IID_SWORD, TRUE); // (owned: kept in your hand)
 		qc::VR_ItemUtil_EntSetItem(p, G->QVR_DECAL_MELEEMARK_, G->TRUE_);
 		// VR_ItemUtil_EntSetItem(p, IID_SHOTGUN, TRUE);
 		qc::VR_ItemUtil_EntSetItem(p, G->VR_GRAB_AMMO_POUCH_, G->TRUE_);
 		// p.weapon = vr_drpt_wid;
-		QSETF(p, fld::weapon, 726981, G->vr_drpt_wid);
+		QSETF(p, fld::weapon, 726995, G->vr_drpt_wid);
 		// vr_drpt_posed = FALSE;
 		G->vr_drpt_posed = G->cVR_OffHand;
 		// vr_drpt_until = time + 5;
@@ -2329,16 +2329,16 @@ void VR_DRPT_Frame ()
 			// vr_drpt_lm = vr_drpt_wid == WID_SHOTGUN ? '20 0 0' : '24 0 0';
 			if (G->vr_drpt_wid == 4.0f)
 			{
-				ternary_77498 = glm::vec3(20.0f, 0.0f, 0.0f);
+				ternary_77515 = glm::vec3(20.0f, 0.0f, 0.0f);
 			}
 			else
 			{
-				ternary_77498 = glm::vec3(24.0f, 0.0f, 0.0f);
+				ternary_77515 = glm::vec3(24.0f, 0.0f, 0.0f);
 			}
-			G->vr_drpt_lm = ternary_77498;
+			G->vr_drpt_lm = ternary_77515;
 			// p.muzzlepos = h + VR_DRPT_World(vr_drpt_lm, r);
 			v0 = h + qc::VR_DRPT_World(G->vr_drpt_lm, r);
-			QSETV3(p, fld::muzzlepos, 727005, v0);
+			QSETV3(p, fld::muzzlepos, 727019, v0);
 			// if(p.weapon != vr_drpt_wid || !VR_DRP_PlayerSeg(p, cVR_MainHand) || vlen(vr_drp_pb - vr_drp_pa) < 10)
 			t0 = E(p)->weapon != G->vr_drpt_wid;
 			if (!QI(t0))
@@ -2359,9 +2359,9 @@ void VR_DRPT_Frame ()
 					I(OFS_RETURN) = qc::VR_DRPT_Name(c);
 					t0 = F(OFS_RETURN);
 					F(OFS_RETURN) = qbi::vlen(G->vr_drp_pb - G->vr_drp_pa);
-					F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73305, "dirparry %s: timed out (weapon %g, want %g, its line %.1f un..."), t0, E(p)->weapon, G->vr_drpt_wid, F(OFS_RETURN));
+					F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73312, "dirparry %s: timed out (weapon %g, want %g, its line %.1f un..."), t0, E(p)->weapon, G->vr_drpt_wid, F(OFS_RETURN));
 					F(OFS_PARM1) = G->cVR_OffHand;
-					QCPP_CALL(727036, 2, qct::VR_AGT_Check);
+					QCPP_CALL(727050, 2, qct::VR_AGT_Check);
 					// vr_agt_step = 4;
 					G->vr_agt_step = 4.0f;
 				}
@@ -2377,23 +2377,23 @@ void VR_DRPT_Frame ()
 			// vector ra = k == 0 ? vr_drpt_r0a : vr_drpt_r2a;
 			if (k == 0.0f)
 			{
-				ternary_77505 = G->vr_drpt_r0a;
+				ternary_77522 = G->vr_drpt_r0a;
 			}
 			else
 			{
-				ternary_77505 = G->vr_drpt_r2a;
+				ternary_77522 = G->vr_drpt_r2a;
 			}
-			ra = ternary_77505;
+			ra = ternary_77522;
 			// vector rb = k == 0 ? vr_drpt_r0b : vr_drpt_r2b;
 			if (k == 0.0f)
 			{
-				ternary_77511 = G->vr_drpt_r0b;
+				ternary_77528 = G->vr_drpt_r0b;
 			}
 			else
 			{
-				ternary_77511 = G->vr_drpt_r2b;
+				ternary_77528 = G->vr_drpt_r2b;
 			}
-			rb = ternary_77511;
+			rb = ternary_77528;
 			// makevectors(p.angles); // (the grunt spawns ahead of you: VR_AGT_Spawn)
 			QBUILTIN(qb::makevectors, E(p)->angles);
 			// vector toG = v_forward;
@@ -2409,28 +2409,28 @@ void VR_DRPT_Frame ()
 			// vr_drpt_axis = upright ? '0 0 1' : side;
 			if (upright != 0.0f)
 			{
-				ternary_77522 = glm::vec3(0.0f, 0.0f, 1.0f);
+				ternary_77539 = glm::vec3(0.0f, 0.0f, 1.0f);
 			}
 			else
 			{
-				ternary_77522 = side;
+				ternary_77539 = side;
 			}
-			G->vr_drpt_axis = ternary_77522;
+			G->vr_drpt_axis = ternary_77539;
 			// vr_drpt_center = ra + (rb - ra) * 0.6 + (gc == 7 ? side * 40 : '0 0 0');
 			v0 = ra + ((rb - ra) * 0.600000024f);
 			if (gc == 7.0f)
 			{
-				ternary_77525 = side * 40.0f;
+				ternary_77542 = side * 40.0f;
 			}
 			else
 			{
-				ternary_77525 = glm::vec3(0.0f, 0.0f, 0.0f);
+				ternary_77542 = glm::vec3(0.0f, 0.0f, 0.0f);
 			}
-			G->vr_drpt_center = v0 + ternary_77525;
+			G->vr_drpt_center = v0 + ternary_77542;
 			// vr_drpt_rot = VR_DRPT_Solve(vr_drpt_axis);
 			G->vr_drpt_rot = qc::VR_DRPT_Solve(G->vr_drpt_axis);
 			// p.weapon, vr_drpt_lg, vr_drpt_lf, vr_drpt_rot, vr_drpt_center));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(73306, "dirparry test: weapon %g, its line in the hand %v .. %v, the..."), E(p)->weapon, G->vr_drpt_lg, G->vr_drpt_lf, G->vr_drpt_rot, G->vr_drpt_center));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(73313, "dirparry test: weapon %g, its line in the hand %v .. %v, the..."), E(p)->weapon, G->vr_drpt_lg, G->vr_drpt_lf, G->vr_drpt_rot, G->vr_drpt_center));
 			// vr_drpt_posed = TRUE;
 			G->vr_drpt_posed = G->TRUE_;
 			// VR_DRPT_Apply(p);
@@ -2440,22 +2440,22 @@ void VR_DRPT_Frame ()
 		if (c == 15.0f)
 		{
 			t0 = QF(qc::VR_DRPT_Knight(60.0f));
-			ternary_77528 = QI(t0);
+			ternary_77545 = QI(t0);
 		}
 		else
 		{
 			if (c >= 13.0f)
 			{
 				t0 = qc::VR_DRPT_LineWid(c);
-				ternary_77529 = t0;
+				ternary_77546 = t0;
 			}
 			else
 			{
-				ternary_77529 = 13.0f;
+				ternary_77546 = 13.0f;
 			}
-			ternary_77528 = qc::VR_AGT_Spawn(ternary_77529, 60.0f);
+			ternary_77545 = qc::VR_AGT_Spawn(ternary_77546, 60.0f);
 		}
-		G->vr_agt_grunt = ternary_77528;
+		G->vr_agt_grunt = ternary_77545;
 		// vr_drpt_lk = 0;
 		G->vr_drpt_lk = 0.0f;
 		// vr_agt_step = 2;
@@ -2493,9 +2493,9 @@ void VR_DRPT_Frame ()
 				// VR_AGT_Check(sprintf("dirparry %s: timed out (takedamage %g, weapon %g)", VR_DRPT_Name(c), g.takedamage,
 				I(OFS_RETURN) = qc::VR_DRPT_Name(c);
 				// g.vr_ag_prop != world), FALSE);
-				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73307, "dirparry %s: timed out (takedamage %g, weapon %g)"), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world));
+				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73314, "dirparry %s: timed out (takedamage %g, weapon %g)"), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world));
 				F(OFS_PARM1) = G->cVR_OffHand;
-				QCPP_CALL(727169, 2, qct::VR_AGT_Check);
+				QCPP_CALL(727183, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -2505,14 +2505,14 @@ void VR_DRPT_Frame ()
 		// VR_AGST_Hold(g, 0);
 		qc::VR_AGST_Hold(g_, 0.0f);
 		// p.health = 1000;
-		QSETF(p, fld::health, 727175, 1000.0f);
+		QSETF(p, fld::health, 727189, 1000.0f);
 		// p.armorvalue = 0;
-		QSETF(p, fld::armorvalue, 727177, 0.0f);
+		QSETF(p, fld::armorvalue, 727191, 0.0f);
 		// if(c >= 11)
 		if (c >= 11.0f)
 		{
 			// p.vr_stamina_used = 0; // (rested: the cases before spent none of this one's; 0-10 as they were)
-			QSETF(p, fld::vr_stamina_used, 727181, 0.0f);
+			QSETF(p, fld::vr_stamina_used, 727195, 0.0f);
 		}
 		// if(c >= 13 && vr_drpt_lk > 0)
 		if ((c >= 13.0f) && (G->vr_drpt_lk > 0.0f))
@@ -2522,24 +2522,24 @@ void VR_DRPT_Frame ()
 			// self = g;
 			G->self = g_;
 			// g.enemy = p;
-			QSETI(g_, fld::enemy, 727189, p);
+			QSETI(g_, fld::enemy, 727203, p);
 			// VR_AGP_Begin(vr_drpt_lk >= 4 ? VR_AGP_SAW : VR_AGP_SWING);
 			if (G->vr_drpt_lk >= 4.0f)
 			{
-				ternary_77531 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				ternary_77548 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			}
 			else
 			{
-				ternary_77531 = G->VR_ATT_DAGGER_;
+				ternary_77548 = G->VR_ATT_DAGGER_;
 			}
-			qc::VR_AGP_Begin(ternary_77531);
+			qc::VR_AGP_Begin(ternary_77548);
 			// g.vr_ag_act_kind = min(3, vr_drpt_lk);
 			F(OFS_RETURN) = qbi::min_(3.0f, G->vr_drpt_lk);
-			QSETF(g_, fld::vr_ag_act_kind, 727201, F(OFS_RETURN));
+			QSETF(g_, fld::vr_ag_act_kind, 727215, F(OFS_RETURN));
 			// g.vr_ag_act_hand = 0;
-			QSETF(g_, fld::vr_ag_act_hand, 727203, 0.0f);
+			QSETF(g_, fld::vr_ag_act_hand, 727217, 0.0f);
 			// g.vr_ag_act_var = 0.5;
-			QSETF(g_, fld::vr_ag_act_var, 727205, 0.5f);
+			QSETF(g_, fld::vr_ag_act_var, 727219, 0.5f);
 			// self = was2;
 			G->self = was2;
 			// vr_drpt_t0 = time;
@@ -2580,16 +2580,16 @@ void VR_DRPT_Frame ()
 		// self = g;
 		G->self = g_;
 		// g.enemy = p;
-		QSETI(g_, fld::enemy, 727226, p);
+		QSETI(g_, fld::enemy, 727240, p);
 		// VR_AGP_Begin(VR_AGP_SWING);
 		qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
 		// g.vr_ag_act_kind = VR_DRPT_Kind(c);
 		F(OFS_RETURN) = qc::VR_DRPT_Kind(c);
-		QSETF(g_, fld::vr_ag_act_kind, 727232, F(OFS_RETURN));
+		QSETF(g_, fld::vr_ag_act_kind, 727246, F(OFS_RETURN));
 		// g.vr_ag_act_hand = 0;
-		QSETF(g_, fld::vr_ag_act_hand, 727234, 0.0f);
+		QSETF(g_, fld::vr_ag_act_hand, 727248, 0.0f);
 		// g.vr_ag_act_var = 0.5; // (its swing's variation fixed: a random one moved case 5's blade from run to run)
-		QSETF(g_, fld::vr_ag_act_var, 727236, 0.5f);
+		QSETF(g_, fld::vr_ag_act_var, 727250, 0.5f);
 		// self = was;
 		G->self = was;
 		// vr_drpt_t0 = time;
@@ -2651,23 +2651,23 @@ void VR_DRPT_Frame ()
 			// vr_drpt_shot = TRUE;
 			G->vr_drpt_shot = G->TRUE_;
 			// localcmd("vr_dirparry_linecheck dump\n"); // (its line and the drawn weapon's ends in its own frame, printed)
-			QBUILTIN(qb::localcmd, QSTR(73308, "vr_dirparry_linecheck dump\n"));
+			QBUILTIN(qb::localcmd, QSTR(73315, "vr_dirparry_linecheck dump\n"));
 			// if(cvar_hget(cvarh_scratch2) > 0)
 			t0 = qbi::cvar_hget(G->cvarh_scratch2) > 0.0f;
 			if (QI(t0))
 			{
 				// localcmd("vr_dirparry_linecheck look\nwait\nwait\nvr_eyeshot 3\n");
-				QBUILTIN(qb::localcmd, QSTR(73309, "vr_dirparry_linecheck look\nwait\nwait\nvr_eyeshot 3\n"));
+				QBUILTIN(qb::localcmd, QSTR(73316, "vr_dirparry_linecheck look\nwait\nwait\nvr_eyeshot 3\n"));
 				// VR_AGT_Print(sprintf("dirparryshot: case %g's line mid-strike, close", c));
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73310, "dirparryshot: case %g's line mid-strike, close"), c)));
+				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73317, "dirparryshot: case %g's line mid-strike, close"), c)));
 				// else if(c == 13)
 			}
 			else if (c == 13.0f)
 			{
 				// cvar_set("vr_eyeshot", "3"); // (mid-strike: its line, last frame's and the drawn ends)
-				QBUILTIN(qb::cvar_set, QSTR(72734, "vr_eyeshot"), QSTR(54883, "3"));
+				QBUILTIN(qb::cvar_set, QSTR(72741, "vr_eyeshot"), QSTR(54890, "3"));
 				// VR_AGT_Print(sprintf("dirparryshot: case %g's line mid-strike", c));
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73311, "dirparryshot: case %g's line mid-strike"), c)));
+				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73318, "dirparryshot: case %g's line mid-strike"), c)));
 			}
 			// if(g.vr_ag_act == VR_AGP_SWING)
 		}
@@ -2693,13 +2693,13 @@ void VR_DRPT_Frame ()
 			t2 = qc::VR_DRPT_LineWid(c) == 14.0f;
 			if (QI(t2))
 			{
-				ternary_77533 = 4.0f;
+				ternary_77550 = 4.0f;
 			}
 			else
 			{
-				ternary_77533 = 3.0f;
+				ternary_77550 = 3.0f;
 			}
-			t2 = G->vr_drpt_lk < ternary_77533;
+			t2 = G->vr_drpt_lk < ternary_77550;
 		}
 		if (t0 && t2)
 		{

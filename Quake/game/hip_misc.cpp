@@ -64,23 +64,23 @@ void play_sound_use ()
 		if (E(G->self)->state == 0.0f)
 		{
 			// self.state = 1;
-			QSETF(G->self, fld::state, 368447, 1.0f);
+			QSETF(G->self, fld::state, 368456, 1.0f);
 			// sound(self, self.impulse, self.noise, self.volume, self.speed);
 			qc::sound(G->self, E(G->self)->impulse, QI(QF(E(G->self)->noise)), E(G->self)->volume, E(G->self)->speed);
 			// else
-			goto s368471;
+			goto s368480;
 		}
 		// self.state = 0;
-		QSETF(G->self, fld::state, 368456, 0.0f);
+		QSETF(G->self, fld::state, 368465, 0.0f);
 		// sound(self, self.impulse, "misc/null.wav", self.volume, self.speed);
-		qc::sound(G->self, E(G->self)->impulse, QSTR(54319, "misc/null.wav"), E(G->self)->volume, E(G->self)->speed);
+		qc::sound(G->self, E(G->self)->impulse, QSTR(54326, "misc/null.wav"), E(G->self)->volume, E(G->self)->speed);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, self.impulse, self.noise, self.volume, self.speed);
 	qc::sound(G->self, E(G->self)->impulse, QI(QF(E(G->self)->noise)), E(G->self)->volume, E(G->self)->speed);
 	// };
-s368471:
+s368480:
 	QCPP_LEAVE(); return;
 }
 
@@ -99,7 +99,7 @@ void PlaySoundThink ()
 		t = E(G->self)->delay;
 	}
 	// self.nextthink = time + t;
-	QSETF(G->self, fld::nextthink, 368480, G->time + t);
+	QSETF(G->self, fld::nextthink, 368489, G->time + t);
 	// play_sound_use();
 	qc::play_sound_use();
 	// };
@@ -124,7 +124,7 @@ void play_sound_triggered ()
 	QCPP_ENTERF(6552, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62116, "sound/misc/null.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62123, "sound/misc/null.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -132,24 +132,24 @@ void play_sound_triggered ()
 	// precache_sound(self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// precache_sound("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54319, "misc/null.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
 	// if(self.volume == 0)
 	if (E(G->self)->volume == 0.0f)
 	{
 		// self.volume = 1;
-		QSETF(G->self, fld::volume, 368502, 1.0f);
+		QSETF(G->self, fld::volume, 368511, 1.0f);
 	}
 	// if(self.speed == 0)
 	if (E(G->self)->speed == 0.0f)
 	{
 		// self.speed = 1;
-		QSETF(G->self, fld::speed, 368507, 1.0f);
+		QSETF(G->self, fld::speed, 368516, 1.0f);
 	}
 	// if(self.speed == -1)
 	if (E(G->self)->speed == -1.0f)
 	{
 		// self.speed = 0;
-		QSETF(G->self, fld::speed, 368512, 0.0f);
+		QSETF(G->self, fld::speed, 368521, 0.0f);
 	}
 	// if(self.spawnflags & 1)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
@@ -158,11 +158,11 @@ void play_sound_triggered ()
 		if (E(G->self)->impulse == 0.0f)
 		{
 			// self.impulse = 7;
-			QSETF(G->self, fld::impulse, 368521, 7.0f);
+			QSETF(G->self, fld::impulse, 368530, 7.0f);
 		}
 		// self.use = play_sound_use;
 	}
-	QSETI(G->self, fld::use, 368523, G->play_sound_use);
+	QSETI(G->self, fld::use, 368532, G->play_sound_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -186,7 +186,7 @@ void play_sound ()
 	QCPP_ENTERF(6553, 5);
 	float t, t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62116, "sound/misc/null.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62123, "sound/misc/null.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -197,16 +197,16 @@ void play_sound ()
 	if (E(G->self)->wait == 0.0f)
 	{
 		// self.wait = 20;
-		QSETF(G->self, fld::wait, 368541, 20.0f);
+		QSETF(G->self, fld::wait, 368550, 20.0f);
 	}
 	// if(self.delay == 0)
 	if (E(G->self)->delay == 0.0f)
 	{
 		// self.delay = 2;
-		QSETF(G->self, fld::delay, 368546, 2.0f);
+		QSETF(G->self, fld::delay, 368555, 2.0f);
 	}
 	// self.think = PlaySoundThink;
-	QSETI(G->self, fld::think, 368548, G->PlaySoundThink);
+	QSETI(G->self, fld::think, 368557, G->PlaySoundThink);
 	// t = self.wait * random();
 	t0 = E(G->self)->wait;
 	t = t0 * qbi::random();
@@ -217,7 +217,7 @@ void play_sound ()
 		t = E(G->self)->delay;
 	}
 	// self.nextthink = time + t;
-	QSETF(G->self, fld::nextthink, 368558, G->time + t);
+	QSETF(G->self, fld::nextthink, 368567, G->time + t);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -238,17 +238,17 @@ void random_thunder ()
 	QCPP_ENTERF(6554, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62116, "sound/misc/null.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62123, "sound/misc/null.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/thunder1.wav";
-	QSETI(G->self, fld::noise, 368572, QSTR(56741, "ambience/thunder1.wav"));
+	QSETI(G->self, fld::noise, 368581, QSTR(56748, "ambience/thunder1.wav"));
 	// play_sound();
 	qc::play_sound();
 	// self.impulse = 6;
-	QSETF(G->self, fld::impulse, 368575, 6.0f);
+	QSETF(G->self, fld::impulse, 368584, 6.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -268,17 +268,17 @@ void random_thunder_triggered ()
 	QCPP_ENTERF(6555, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62116, "sound/misc/null.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62123, "sound/misc/null.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// self.noise = "ambience/thunder1.wav";
-	QSETI(G->self, fld::noise, 368589, QSTR(56741, "ambience/thunder1.wav"));
+	QSETI(G->self, fld::noise, 368598, QSTR(56748, "ambience/thunder1.wav"));
 	// play_sound_triggered();
 	qc::play_sound_triggered();
 	// self.impulse = 6;
-	QSETF(G->self, fld::impulse, 368592, 6.0f);
+	QSETF(G->self, fld::impulse, 368601, 6.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -292,7 +292,7 @@ void ambient_humming ()
 	QCPP_ENTERF(6556, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/humming.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62130, "sound/ambient/humming.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62137, "sound/ambient/humming.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -301,12 +301,12 @@ void ambient_humming ()
 	if (E(G->self)->volume == 0.0f)
 	{
 		// self.volume = 0.5;
-		QSETF(G->self, fld::volume, 368609, 0.5f);
+		QSETF(G->self, fld::volume, 368618, 0.5f);
 	}
 	// precache_sound("ambient/humming.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62131, "ambient/humming.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62138, "ambient/humming.wav"));
 	// ambientsound(self.origin, "ambient/humming.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62131, "ambient/humming.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62138, "ambient/humming.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -320,7 +320,7 @@ void ambient_rushing ()
 	QCPP_ENTERF(6557, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/rushing.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62132, "sound/ambient/rushing.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62139, "sound/ambient/rushing.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -329,12 +329,12 @@ void ambient_rushing ()
 	if (E(G->self)->volume == 0.0f)
 	{
 		// self.volume = 0.5;
-		QSETF(G->self, fld::volume, 368633, 0.5f);
+		QSETF(G->self, fld::volume, 368642, 0.5f);
 	}
 	// precache_sound("ambient/rushing.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62133, "ambient/rushing.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62140, "ambient/rushing.wav"));
 	// ambientsound(self.origin, "ambient/rushing.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62133, "ambient/rushing.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62140, "ambient/rushing.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -348,7 +348,7 @@ void ambient_running_water ()
 	QCPP_ENTERF(6558, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/runwater.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62134, "sound/ambient/runwater.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62141, "sound/ambient/runwater.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -357,12 +357,12 @@ void ambient_running_water ()
 	if (E(G->self)->volume == 0.0f)
 	{
 		// self.volume = 0.5;
-		QSETF(G->self, fld::volume, 368657, 0.5f);
+		QSETF(G->self, fld::volume, 368666, 0.5f);
 	}
 	// precache_sound("ambient/runwater.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62135, "ambient/runwater.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62142, "ambient/runwater.wav"));
 	// ambientsound(self.origin, "ambient/runwater.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62135, "ambient/runwater.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62142, "ambient/runwater.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -376,7 +376,7 @@ void ambient_fan_blowing ()
 	QCPP_ENTERF(6559, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/fanblow.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62136, "sound/ambient/fanblow.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62143, "sound/ambient/fanblow.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -385,12 +385,12 @@ void ambient_fan_blowing ()
 	if (E(G->self)->volume == 0.0f)
 	{
 		// self.volume = 0.5;
-		QSETF(G->self, fld::volume, 368681, 0.5f);
+		QSETF(G->self, fld::volume, 368690, 0.5f);
 	}
 	// precache_sound("ambient/fanblow.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62137, "ambient/fanblow.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62144, "ambient/fanblow.wav"));
 	// ambientsound(self.origin, "ambient/fanblow.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62137, "ambient/fanblow.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62144, "ambient/fanblow.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -404,7 +404,7 @@ void ambient_waterfall ()
 	QCPP_ENTERF(6560, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/waterfal.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62138, "sound/ambient/waterfal.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62145, "sound/ambient/waterfal.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -413,12 +413,12 @@ void ambient_waterfall ()
 	if (E(G->self)->volume == 0.0f)
 	{
 		// self.volume = 0.5;
-		QSETF(G->self, fld::volume, 368705, 0.5f);
+		QSETF(G->self, fld::volume, 368714, 0.5f);
 	}
 	// precache_sound("ambient/waterfal.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62139, "ambient/waterfal.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62146, "ambient/waterfal.wav"));
 	// ambientsound(self.origin, "ambient/waterfal.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62139, "ambient/waterfal.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62146, "ambient/waterfal.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -432,7 +432,7 @@ void ambient_riftpower ()
 	QCPP_ENTERF(6561, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/riftpowr.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62140, "sound/ambient/riftpowr.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62147, "sound/ambient/riftpowr.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -441,12 +441,12 @@ void ambient_riftpower ()
 	if (E(G->self)->volume == 0.0f)
 	{
 		// self.volume = 0.5;
-		QSETF(G->self, fld::volume, 368729, 0.5f);
+		QSETF(G->self, fld::volume, 368738, 0.5f);
 	}
 	// precache_sound("ambient/riftpowr.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62141, "ambient/riftpowr.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62148, "ambient/riftpowr.wav"));
 	// ambientsound(self.origin, "ambient/riftpowr.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62141, "ambient/riftpowr.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::ambientsound, E(G->self)->origin, QSTR(62148, "ambient/riftpowr.wav"), E(G->self)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -478,22 +478,22 @@ void effect_teleport_use ()
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	F(OFS_PARM0) = G->cVR_OffHand;
 	F(OFS_PARM1) = G->SVC_TEMPENTITY_;
-	QCPP_CALL(368747, 2, qct::WriteByte);
+	QCPP_CALL(368756, 2, qct::WriteByte);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
 	F(OFS_PARM0) = G->cVR_OffHand;
 	F(OFS_PARM1) = G->IID_WETSUIT_;
-	QCPP_CALL(368750, 2, qct::WriteByte);
+	QCPP_CALL(368759, 2, qct::WriteByte);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	QSETV(OFS_PARM1, E(G->self)->origin);
 	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_BUILTIN(368753, 2, 273); // WriteVec3
+	QCPP_BUILTIN(368762, 2, 273); // WriteVec3
 	// sound(self, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(56847, "misc/r_tele1.wav");
+	I(OFS_PARM2) = QSTR(56854, "misc/r_tele1.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(368759, 5, qct::sound);
+	QCPP_CALL(368768, 5, qct::sound);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -507,15 +507,15 @@ void effect_teleport ()
 	QCPP_ENTERF(6564, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/r_tele1.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62142, "sound/misc/r_tele1.wav"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62149, "sound/misc/r_tele1.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
 	}
 	// precache_sound("misc/r_tele1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56847, "misc/r_tele1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(56854, "misc/r_tele1.wav"));
 	// self.use = effect_teleport_use;
-	QSETI(G->self, fld::use, 368774, G->effect_teleport_use);
+	QSETI(G->self, fld::use, 368783, G->effect_teleport_use);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -551,19 +551,19 @@ void effect_finale_use ()
 		QCPP_LEAVE(); return;
 	}
 	// self.state = 1;
-	QSETF(G->self, fld::state, 368795, 1.0f);
+	QSETF(G->self, fld::state, 368804, 1.0f);
 	// pos = find(world, targetname, self.target);
 	pos = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
 	// if(!pos)
 	if (!pos)
 	{
 		// error ("no target in finale");
-		QBUILTIN(qb::error, QSTR(62143, "no target in finale"));
+		QBUILTIN(qb::error, QSTR(62150, "no target in finale"));
 	}
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53418, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
 	// if(!(self.spawnflags & 2))
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)2.0f)))
 	{
@@ -571,7 +571,7 @@ void effect_finale_use ()
 		if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 		{
 			// pl = VR_Player();
-			pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+			pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 			// targ = find(world, targetname, self.mdl);
 			targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->mdl));
 			// become_decoy(targ.target, pl.origin);
@@ -587,55 +587,55 @@ void effect_finale_use ()
 			// pl = VR_Player();
 		}
 	}
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while(pl != world)
 	for (;;)
 	{
 		QCPP_LOOP(2);
 		if (!(pl != G->world)) break;
 		// pl.view_ofs = '0 0 0';
-		QSETV3(pl, fld::view_ofs, 368847, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(pl, fld::view_ofs, 368856, glm::vec3(0.0f, 0.0f, 0.0f));
 		// pl.angles = other.v_angle = pos.mangle;
 		v0 = E(pos)->mangle;
-		QSETV3(G->other, fld::v_angle, 368850, v0);
-		QSETV3(pl, fld::angles, 368852, v0);
+		QSETV3(G->other, fld::v_angle, 368859, v0);
+		QSETV3(pl, fld::angles, 368861, v0);
 		// pl.mangle = pos.mangle;
-		QSETV3(pl, fld::mangle, 368855, E(pos)->mangle);
+		QSETV3(pl, fld::mangle, 368864, E(pos)->mangle);
 		// pl.fixangle = TRUE;     // turn this way immediately
-		QSETF(pl, fld::fixangle, 368857, G->TRUE_);
+		QSETF(pl, fld::fixangle, 368866, G->TRUE_);
 		// pl.trigger_field = self;
-		QSETI(pl, fld::trigger_field, 368859, G->self);
+		QSETI(pl, fld::trigger_field, 368868, G->self);
 		// pl.nextthink = time + 0.5;
-		QSETF(pl, fld::nextthink, 368862, G->time + 0.5f);
+		QSETF(pl, fld::nextthink, 368871, G->time + 0.5f);
 		// pl.takedamage = DAMAGE_NO;
-		QSETF(pl, fld::takedamage, 368864, 0.0f);
+		QSETF(pl, fld::takedamage, 368873, 0.0f);
 		// pl.solid = SOLID_NOT;
-		QSETF(pl, fld::solid, 368866, 0.0f);
+		QSETF(pl, fld::solid, 368875, 0.0f);
 		// pl.movetype = MOVETYPE_NONE;
-		QSETF(pl, fld::movetype, 368868, 0.0f);
+		QSETF(pl, fld::movetype, 368877, 0.0f);
 		// pl.modelindex = 0;
-		QSETF(pl, fld::modelindex, 368870, 0.0f);
+		QSETF(pl, fld::modelindex, 368879, 0.0f);
 		// setorigin(pl, pos.origin);
 		QBUILTIN(qb::setorigin, pl, E(pos)->origin);
 		// pl.origin = pos.origin;
-		QSETV3(pl, fld::origin, 368876, E(pos)->origin);
+		QSETV3(pl, fld::origin, 368885, E(pos)->origin);
 		// pl.oldorigin = pos.origin;
-		QSETV3(pl, fld::oldorigin, 368879, E(pos)->origin);
+		QSETV3(pl, fld::oldorigin, 368888, E(pos)->origin);
 		// UpdateCamera(pl,pl);
 		qc::UpdateCamera(pl, pl);
 		// UpdateCamera(pl,pl.trigger_field);
 		qc::UpdateCamera(pl, QI(QF(E(pl)->trigger_field)));
 		// pl = VR_NextPlayer(pl);
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53476, "player"));
+		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// if(self.spawnfunction)
 	if (E(G->self)->spawnfunction)
 	{
 		// self.nextthink = time + self.wait;
-		QSETF(G->self, fld::nextthink, 368897, G->time + E(G->self)->wait);
+		QSETF(G->self, fld::nextthink, 368906, G->time + E(G->self)->wait);
 		// self.think = self.spawnfunction;
-		QSETI(G->self, fld::think, 368900, E(G->self)->spawnfunction);
+		QSETI(G->self, fld::think, 368909, E(G->self)->spawnfunction);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -670,11 +670,11 @@ void effect_finale ()
 	// setorigin(self,self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// self.angles = self.mangle;
-	QSETV3(G->self, fld::angles, 368912, E(G->self)->mangle);
+	QSETV3(G->self, fld::angles, 368921, E(G->self)->mangle);
 	// self.use = effect_finale_use;
-	QSETI(G->self, fld::use, 368914, G->effect_finale_use);
+	QSETI(G->self, fld::use, 368923, G->effect_finale_use);
 	// self.state = 0;
-	QSETF(G->self, fld::state, 368916, 0.0f);
+	QSETF(G->self, fld::state, 368925, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -686,7 +686,7 @@ void info_startendtext_use ()
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// ExitIntermission();
-	QCPP_CALL(368920, 0, qct::ExitIntermission);
+	QCPP_CALL(368929, 0, qct::ExitIntermission);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -699,7 +699,7 @@ void info_startendtext ()
 {
 	QCPP_ENTERF(6569, 3);
 	// self.use = info_startendtext_use;
-	QSETI(G->self, fld::use, 368922, G->info_startendtext_use);
+	QSETI(G->self, fld::use, 368931, G->info_startendtext_use);
 	// };
 	QCPP_LEAVE(); return;
 }

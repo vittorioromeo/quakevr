@@ -56,35 +56,35 @@ void fish_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 397622, E(G->self)->cnt - 1.0f);
+		QSETF(G->self, fld::cnt, 397631, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 397630, E(G->self)->angles);
+		QSETV3(n, fld::angles, 397639, E(G->self)->angles);
 		// n.classname = "monster_fish";
-		QSETI(n, fld::classname, 397632, QSTR(53516, "monster_fish"));
+		QSETI(n, fld::classname, 397641, QSTR(53523, "monster_fish"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 397635, E(G->self)->spawnflags);
+		QSETF(n, fld::spawnflags, 397644, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 397638, E(G->self)->target);
+		QSETI(n, fld::target, 397647, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 397641, E(G->self)->killtarget);
+		QSETI(n, fld::killtarget, 397650, E(G->self)->killtarget);
 		// n.health = 25;
-		QSETF(n, fld::health, 397643, 25.0f);
+		QSETF(n, fld::health, 397652, 25.0f);
 		// n.th_stand = f_stand1;
-		QSETI(n, fld::th_stand, 397645, G->f_stand1);
+		QSETI(n, fld::th_stand, 397654, G->f_stand1);
 		// n.th_walk = f_walk1;
-		QSETI(n, fld::th_walk, 397647, G->f_walk1);
+		QSETI(n, fld::th_walk, 397656, G->f_walk1);
 		// n.th_run = f_run1;
-		QSETI(n, fld::th_run, 397649, G->f_run1);
+		QSETI(n, fld::th_run, 397658, G->f_run1);
 		// n.th_die = f_death1;
-		QSETI(n, fld::th_die, 397651, G->f_death1);
+		QSETI(n, fld::th_die, 397660, G->f_death1);
 		// n.th_pain = fish_pain;
-		QSETI(n, fld::th_pain, 397653, G->fish_pain);
+		QSETI(n, fld::th_pain, 397662, G->fish_pain);
 		// n.th_melee = f_attack1;
-		QSETI(n, fld::th_melee, 397655, G->f_attack1);
+		QSETI(n, fld::th_melee, 397664, G->f_attack1);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -105,11 +105,11 @@ void fish_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 397672, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::solid, 397681, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 397674, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::movetype, 397683, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/fish.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(55464, "progs/fish.mdl"));
+	QBUILTIN(qb::setmodel, n, QSTR(55471, "progs/fish.mdl"));
 	// setsize(n, '-16 -16 -24', '16 16 24');
 	QBUILTIN(qb::setsize, n, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// self = n;

@@ -40,11 +40,11 @@ void VR_Fog_Set (int client, float density, glm::vec3 color, float transitionTim
 	QCPP_ENTERF(1718, 11);
 	int oldmsg, t0;
 	// client.MG_fog_valid = TRUE;
-	QSETF(client, fld::MG_fog_valid, 148398, G->TRUE_);
+	QSETF(client, fld::MG_fog_valid, 148407, G->TRUE_);
 	// client.fog_density = density;
-	QSETF(client, fld::fog_density, 148400, density);
+	QSETF(client, fld::fog_density, 148409, density);
 	// client.fog_color = color;
-	QSETV3(client, fld::fog_color, 148402, color);
+	QSETV3(client, fld::fog_color, 148411, color);
 	// entity oldmsg = msg_entity;
 	oldmsg = G->msg_entity;
 	// msg_entity = client;
@@ -82,12 +82,12 @@ int VR_Fog_InfoEntity (int e, int field)
 {
 	QCPP_ENTERF(1719, 3);
 	// if(e.field != "")
-	if (QI(QCPP_SNE(QCPP_LOAD(e, field), QSTR(53418, ""))))
+	if (QI(QCPP_SNE(QCPP_LOAD(e, field), QSTR(53425, ""))))
 	{
 		// e = find(world, targetname, e.field);
 		e = QBUILTINI(qb::find, G->world, fld::targetname, QCPP_LOADF(e, field));
 		// if(e.classname == "info_fog")
-		if (QCPP_SEQ(E(e)->classname, QSTR(55381, "info_fog")))
+		if (QCPP_SEQ(E(e)->classname, QSTR(55388, "info_fog")))
 		{
 			// return e;
 			return QRET(e);
@@ -105,7 +105,7 @@ float VR_Fog_PushFrom (int client, int source, float transitionTime)
 	int t0;
 	glm::vec3 v0;
 	// if(client.classname != "player") return FALSE;
-	if (QI(QCPP_SNE(E(client)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(client)->classname, QSTR(53483, "player"))))
 	{
 		return QRET(0.0f);
 	}
@@ -145,7 +145,7 @@ dest: fog color
 void info_fog ()
 {
 	QCPP_ENTERF(1721, 1);
-	float t1 = F(80509); // (read before written on a path: the VM's slot)
+	float t1 = F(80526); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!MG_WorldGuard()) return;
 	t0 = qc::MG_WorldGuard();
@@ -156,7 +156,7 @@ void info_fog ()
 	// if(!self.fog_density) self.fog_density = 0.05;
 	if (!QI(E(G->self)->fog_density))
 	{
-		QSETF(G->self, fld::fog_density, 148507, 0.0500000007f);
+		QSETF(G->self, fld::fog_density, 148516, 0.0500000007f);
 	}
 	// if(self.fog_color_x > 1.0 || self.fog_color_y > 1.0 || self.fog_color_z > 1.0) //Not in 0..1 range?
 	t0 = E(G->self)->fog_color.x > 1.0f;
@@ -167,7 +167,7 @@ void info_fog ()
 	if ((t0 || t1) || E(G->self)->fog_color.z > 1.0f)
 	{
 		// self.fog_color = self.fog_color * (1.0 / 255);
-		QSETV3(G->self, fld::fog_color, 148522, E(G->self)->fog_color * 0.00392156886f);
+		QSETV3(G->self, fld::fog_color, 148531, E(G->self)->fog_color * 0.00392156886f);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -183,13 +183,13 @@ void MG_trigger_fog_activate ()
 		QCPP_LEAVE(); return;
 	}
 	// if (other.classname != "player") // Yoder add, 27/09/2020 to fix crash
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// other.fog_active_fog_trigger = self;
-	QSETI(G->other, fld::fog_active_fog_trigger, 148533, G->self);
+	QSETI(G->other, fld::fog_active_fog_trigger, 148542, G->self);
 	// VR_Fog_PushFrom(other, self, self.delay);
 	qc::VR_Fog_PushFrom(G->other, G->self, E(G->self)->delay);
 	// }
@@ -240,15 +240,15 @@ void trigger_fog ()
 	// if(!self.delay) self.delay = 0.5;
 	if (!QI(E(G->self)->delay))
 	{
-		QSETF(G->self, fld::delay, 148557, 0.5f);
+		QSETF(G->self, fld::delay, 148566, 0.5f);
 	}
 	// self.use = MG_trigger_fog_use;
-	QSETI(G->self, fld::use, 148559, G->MG_trigger_fog_use);
+	QSETI(G->self, fld::use, 148568, G->MG_trigger_fog_use);
 	// if ( !(self.spawnflags & MG_SPAWNFLAG_NOTOUCH) )
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_)))
 	{
 		// self.touch = MG_trigger_fog_activate;
-		QSETI(G->self, fld::touch, 148564, G->MG_trigger_fog_activate);
+		QSETI(G->self, fld::touch, 148573, G->MG_trigger_fog_activate);
 	}
 	// InitTrigger ();
 	qc::InitTrigger();
@@ -317,7 +317,7 @@ void MG_trigger_fog_transition_touch ()
 	int fog1, fog2, t0;
 	glm::vec3 color;
 	// if(other.classname != "player") return;
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		QCPP_LEAVE(); return;
 	}
@@ -367,10 +367,10 @@ void trigger_fog_transition ()
 	if (E(G->self)->style < 0.0f || E(G->self)->style > 2.0f)
 	{
 		// objerror("Invalid style for trigger_fog_transition. Needs to be 0, 1 or 2.");
-		QBUILTIN(qb::objerror, QSTR(55383, "Invalid style for trigger_fog_transition. Needs to be 0, 1 o..."));
+		QBUILTIN(qb::objerror, QSTR(55390, "Invalid style for trigger_fog_transition. Needs to be 0, 1 o..."));
 	}
 	// self.touch = MG_trigger_fog_transition_touch;
-	QSETI(G->self, fld::touch, 148654, G->MG_trigger_fog_transition_touch);
+	QSETI(G->self, fld::touch, 148663, G->MG_trigger_fog_transition_touch);
 	// InitTrigger ();
 	qc::InitTrigger();
 	// }

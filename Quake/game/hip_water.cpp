@@ -42,12 +42,12 @@ void bobbingwater_think ()
 	glm::vec3 ang;
 	// self.count = self.count + self.speed * (time - self.ltime);
 	t3 = E(G->self)->count + (E(G->self)->speed * (G->time - E(G->self)->ltime));
-	QSETF(G->self, fld::count, 378491, t3);
+	QSETF(G->self, fld::count, 378500, t3);
 	// if(self.count > 360)
 	if (E(G->self)->count > 360.0f)
 	{
 		// self.count = self.count - 360;
-		QSETF(G->self, fld::count, 378498, E(G->self)->count - 360.0f);
+		QSETF(G->self, fld::count, 378507, E(G->self)->count - 360.0f);
 	}
 	// ang_x = self.count;
 	ang.x = E(G->self)->count;
@@ -58,13 +58,13 @@ void bobbingwater_think ()
 	// makevectors(ang);
 	QBUILTIN(qb::makevectors, ang);
 	// self.origin_z = v_forward_z * self.cnt;
-	QSETF(G->self, fld::origin_z, 378507, G->v_forward.z * E(G->self)->cnt);
+	QSETF(G->self, fld::origin_z, 378516, G->v_forward.z * E(G->self)->cnt);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// self.ltime = time;
-	QSETF(G->self, fld::ltime, 378512, G->time);
+	QSETF(G->self, fld::ltime, 378521, G->time);
 	// self.nextthink = time + 0.02;
-	QSETF(G->self, fld::nextthink, 378515, G->time + 0.0199999996f);
+	QSETF(G->self, fld::nextthink, 378524, G->time + 0.0199999996f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -81,31 +81,31 @@ void func_bobbingwater ()
 {
 	QCPP_ENTERF(7116, 9);
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 378518, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 378527, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 378520, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 378529, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 378522, 0.0f);
+	QSETF(G->self, fld::solid, 378531, 0.0f);
 	// setmodel(self,self.model);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// self.think = bobbingwater_think;
-	QSETI(G->self, fld::think, 378527, G->bobbingwater_think);
+	QSETI(G->self, fld::think, 378536, G->bobbingwater_think);
 	// self.count = 0;
-	QSETF(G->self, fld::count, 378529, 0.0f);
+	QSETF(G->self, fld::count, 378538, 0.0f);
 	// self.cnt = self.size_z / 2;
-	QSETF(G->self, fld::cnt, 378533, E(G->self)->size.z / 2.0f);
+	QSETF(G->self, fld::cnt, 378542, E(G->self)->size.z / 2.0f);
 	// if(!self.speed)
 	if (!QI(E(G->self)->speed))
 	{
 		// self.speed = 4;
-		QSETF(G->self, fld::speed, 378537, 4.0f);
+		QSETF(G->self, fld::speed, 378546, 4.0f);
 	}
 	// self.speed = 360 / self.speed;
-	QSETF(G->self, fld::speed, 378541, 360.0f / E(G->self)->speed);
+	QSETF(G->self, fld::speed, 378550, 360.0f / E(G->self)->speed);
 	// self.nextthink = time + 0.02;
-	QSETF(G->self, fld::nextthink, 378544, G->time + 0.0199999996f);
+	QSETF(G->self, fld::nextthink, 378553, G->time + 0.0199999996f);
 	// self.ltime = time;
-	QSETF(G->self, fld::ltime, 378546, G->time);
+	QSETF(G->self, fld::ltime, 378555, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }

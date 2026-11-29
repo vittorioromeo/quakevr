@@ -129,8 +129,8 @@ namespace qc
 // hip_mon_grem.qc:124
 void ArrayGet_victimWeapons (float __indexg)
 {
-	QCPP_ENTERF(24930, 2);
-	constexpr int l_victimWeapons = 77487;
+	QCPP_ENTERF(24935, 2);
+	constexpr int l_victimWeapons = 77504;
 	// float victimWeapons[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -170,7 +170,7 @@ void ArrayGet_victimWeapons (float __indexg)
 			QCPP_RETURNG(l_victimWeapons + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(l_victimWeapons + 7); return;
 }
 
@@ -196,14 +196,14 @@ void GremlinDoAmmoAndWeaponSteal (int xEntVictim, int xEntGremlin, float xWeapon
 	qc::VR_ItemUtil_EntAddItem(xEntGremlin, F(OFS_RETURN));
 	// xEntGremlin.currentammo = VR_AmmoUtil_GetAmmoCountByAmmoId(xEntGremlin, xAmmoId);
 	F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(xEntGremlin, xAmmoId);
-	QSETF(xEntGremlin, fld::currentammo, 370958, F(OFS_RETURN));
+	QSETF(xEntGremlin, fld::currentammo, 370967, F(OFS_RETURN));
 	// sprint(xEntVictim, "Gremlin stole your ");
-	qc::sprint(xEntVictim, QSTR(62176, "Gremlin stole your "));
+	qc::sprint(xEntVictim, QSTR(62183, "Gremlin stole your "));
 	// sprint(xEntVictim, WeaponIdToWeaponName(xWeaponId));
 	I(OFS_RETURN) = qc::WeaponIdToWeaponName(xWeaponId);
 	qc::sprint(xEntVictim, QI(F(OFS_RETURN)));
 	// sprint(xEntVictim, "!\n");
-	qc::sprint(xEntVictim, QSTR(62177, "!\n"));
+	qc::sprint(xEntVictim, QSTR(62184, "!\n"));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -214,70 +214,70 @@ float GremlinAttemptWeaponSteal ()
 	qcvm_t *const vm = qcvm;
 	float *const qg = vm->globals;
 	QCCpp_EnterFn (vm, 6734);
-	constexpr int l_delta = 77482;
+	constexpr int l_delta = 77499;
 	constexpr int l_return = 1;
-	constexpr int l_victim = 77486;
-	constexpr int l_victimWeapons = 77487;
-	constexpr int l_idx = 77495;
-	constexpr int l_best = 77485;
-	constexpr int l_tries = 77496;
-	constexpr int l_hotspot = 77497;
-	constexpr int l_hand = 77499;
+	constexpr int l_victim = 77503;
+	constexpr int l_victimWeapons = 77504;
+	constexpr int l_idx = 77512;
+	constexpr int l_best = 77502;
+	constexpr int l_tries = 77513;
+	constexpr int l_hotspot = 77514;
+	constexpr int l_hand = 77516;
 	// if(self.stoleweapon)
-	QCPP_COUNT(3, 370972);
-	I(86261) = QCPP_LOAD(I(g::self), fld::stoleweapon);
-	F(86261) = F(86261) != 0.0f;
-	if (I(86261))
+	QCPP_COUNT(3, 370981);
+	I(86278) = QCPP_LOAD(I(g::self), fld::stoleweapon);
+	F(86278) = F(86278) != 0.0f;
+	if (I(86278))
 	{
 		// dprint("gremlin trying to steal a weapon again\n");
-		QCPP_COUNT(2, 370975);
+		QCPP_COUNT(2, 370984);
 		F(g::parm0) = 4.3570433e-40f;
-		QCPP_BUILTIN(370976, 1, 22); // dprint
+		QCPP_BUILTIN(370985, 1, 22); // dprint
 		// return FALSE;
-		QCPP_COUNT(1, 370977);
-		QCPP_RETURN(616, 370977); return F(OFS_RETURN);
+		QCPP_COUNT(1, 370986);
+		QCPP_RETURN(616, 370986); return F(OFS_RETURN);
 	}
 	// if(!(self.enemy.flags & FL_CLIENT))
-	QCPP_COUNT(4, 370978);
-	I(86261) = QCPP_LOAD(I(g::self), fld::enemy);
-	I(86261) = QCPP_LOAD(I(86261), fld::flags);
-	F(86261) = (float)((int)F(86261) & (int)F(g::FL_CLIENT_));
-	if (!I(86261))
-	{
-		// return FALSE;
-		QCPP_COUNT(1, 370982);
-		QCPP_RETURN(616, 370982); return F(OFS_RETURN);
-	}
-	// delta = (self.enemy.origin - self.origin);
-	QCPP_COUNT(6, 370983);
-	I(86261) = QCPP_LOAD(I(g::self), fld::enemy);
-	QCPP_LOADV(86207, I(86261), fld::origin);
-	QCPP_LOADV(86210, I(g::self), fld::origin);
-	QCPP_VSUB(l_delta, 86207, 86210);
-	// if(vlen(delta) > 100)
-	QCPP_VSTORE(g::parm0, l_delta);
-	QCPP_BUILTIN(370988, 1, 11); // vlen
-	QCPP_COUNT(2, 370989);
-	F(86261) = F(l_return) > 100.0f;
-	if (I(86261))
+	QCPP_COUNT(4, 370987);
+	I(86278) = QCPP_LOAD(I(g::self), fld::enemy);
+	I(86278) = QCPP_LOAD(I(86278), fld::flags);
+	F(86278) = (float)((int)F(86278) & (int)F(g::FL_CLIENT_));
+	if (!I(86278))
 	{
 		// return FALSE;
 		QCPP_COUNT(1, 370991);
 		QCPP_RETURN(616, 370991); return F(OFS_RETURN);
 	}
-	// if(random() < 0.4)
-	QCPP_COUNT(1, 370992);
-	QCPP_BUILTIN(370992, 0, 7); // random
-	QCPP_COUNT(2, 370993);
-	F(86261) = F(l_return) < 0.400000006f;
-	if (I(86261))
+	// delta = (self.enemy.origin - self.origin);
+	QCPP_COUNT(6, 370992);
+	I(86278) = QCPP_LOAD(I(g::self), fld::enemy);
+	QCPP_LOADV(86224, I(86278), fld::origin);
+	QCPP_LOADV(86227, I(g::self), fld::origin);
+	QCPP_VSUB(l_delta, 86224, 86227);
+	// if(vlen(delta) > 100)
+	QCPP_VSTORE(g::parm0, l_delta);
+	QCPP_BUILTIN(370997, 1, 11); // vlen
+	QCPP_COUNT(2, 370998);
+	F(86278) = F(l_return) > 100.0f;
+	if (I(86278))
 	{
 		// return FALSE;
-		QCPP_COUNT(1, 370995);
-		QCPP_RETURN(616, 370995); return F(OFS_RETURN);
+		QCPP_COUNT(1, 371000);
+		QCPP_RETURN(616, 371000); return F(OFS_RETURN);
+	}
+	// if(random() < 0.4)
+	QCPP_COUNT(1, 371001);
+	QCPP_BUILTIN(371001, 0, 7); // random
+	QCPP_COUNT(2, 371002);
+	F(86278) = F(l_return) < 0.400000006f;
+	if (I(86278))
+	{
+		// return FALSE;
+		QCPP_COUNT(1, 371004);
+		QCPP_RETURN(616, 371004); return F(OFS_RETURN);
 	}
 	// victim = self.enemy;
-	QCPP_COUNT(12, 370996);
+	QCPP_COUNT(12, 371005);
 	I(l_victim) = QCPP_LOAD(I(g::self), fld::enemy);
 	// victimWeapons[0] = victim.holsterweapon0;
 	I(l_victimWeapons) = QCPP_LOAD(I(l_victim), fld::holsterweapon0);
@@ -303,147 +303,147 @@ float GremlinAttemptWeaponSteal ()
 	F(l_tries) = 0.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 371008);
-		F(86261) = F(l_tries) < 15.0f;
-		if (!I(86261)) break;
+		QCPP_COUNT(2, 371017);
+		F(86278) = F(l_tries) < 15.0f;
+		if (!I(86278)) break;
 		// idx = ceil(random() * 7.1);
-		QCPP_COUNT(1, 371010);
-		QCPP_BUILTIN(371010, 0, 7); // random
-		QCPP_COUNT(2, 371011);
+		QCPP_COUNT(1, 371019);
+		QCPP_BUILTIN(371019, 0, 7); // random
+		QCPP_COUNT(2, 371020);
 		F(g::parm0) = F(l_return) * 7.0999999f;
-		QCPP_BUILTIN(371012, 1, 34); // ceil
-		QCPP_COUNT(3, 371013);
+		QCPP_BUILTIN(371021, 1, 34); // ceil
+		QCPP_COUNT(3, 371022);
 		I(l_idx) = I(l_return);
 		// if(idx < 0)      { idx = 0; }
-		F(86261) = F(l_idx) < 0.0f;
-		if (I(86261))
+		F(86278) = F(l_idx) < 0.0f;
+		if (I(86278))
 		{
-			QCPP_COUNT(2, 371016);
+			QCPP_COUNT(2, 371025);
 			F(l_idx) = 0.0f;
 			// else if(idx > 7) { idx = 7; }
 		}
 		else
 		{
-			QCPP_COUNT(2, 371018);
-			F(86261) = F(l_idx) > 7.0f;
-			if (I(86261))
+			QCPP_COUNT(2, 371027);
+			F(86278) = F(l_idx) > 7.0f;
+			if (I(86278))
 			{
-				QCPP_COUNT(1, 371020);
+				QCPP_COUNT(1, 371029);
 				F(l_idx) = 7.0f;
 			}
 			// if(victimWeapons[idx] == WID_FIST)
 		}
-		QCPP_COUNT(2, 371021);
+		QCPP_COUNT(2, 371030);
 		I(g::parm0) = I(l_idx);
-		QCPP_CALL(371022, 1, qct::ArrayGet_victimWeapons);
-		QCPP_COUNT(2, 371023);
-		F(86261) = F(l_return) == 0.0f;
-		if (I(86261))
+		QCPP_CALL(371031, 1, qct::ArrayGet_victimWeapons);
+		QCPP_COUNT(2, 371032);
+		F(86278) = F(l_return) == 0.0f;
+		if (I(86278))
 		{
 			// continue;
-			QCPP_COUNT(1, 371025);
+			QCPP_COUNT(1, 371034);
 			// best = victimWeapons[idx];
 		}
 		else
 		{
-			QCPP_COUNT(2, 371026);
+			QCPP_COUNT(2, 371035);
 			I(g::parm0) = I(l_idx);
-			QCPP_CALL(371027, 1, qct::ArrayGet_victimWeapons);
-			QCPP_COUNT(2, 371028);
+			QCPP_CALL(371036, 1, qct::ArrayGet_victimWeapons);
+			QCPP_COUNT(2, 371037);
 			I(l_best) = I(l_return);
 			// break;
 			break;
 			// }
 		}
-		QCPP_COUNT(2, 371030);
+		QCPP_COUNT(2, 371039);
 		F(l_tries) = F(l_tries) + 1.0f;
 	}
 	// if(best == WID_FIST || best == WID_MJOLNIR)
-	QCPP_COUNT(4, 371032);
-	F(86261) = F(l_best) == 0.0f;
-	F(86262) = F(l_best) == 3.0f;
-	F(86261) = F(86261) || F(86262);
-	if (I(86261))
+	QCPP_COUNT(4, 371041);
+	F(86278) = F(l_best) == 0.0f;
+	F(86279) = F(l_best) == 3.0f;
+	F(86278) = F(86278) || F(86279);
+	if (I(86278))
 	{
 		// return FALSE;
-		QCPP_COUNT(1, 371036);
-		QCPP_RETURN(616, 371036); return F(OFS_RETURN);
+		QCPP_COUNT(1, 371045);
+		QCPP_RETURN(616, 371045); return F(OFS_RETURN);
 	}
 	// if(getWeaponMode() == QVR_WEAPONMODE_CYCLEQUICKSLOT)
-	QCPP_COUNT(1, 371037);
-	QCPP_CALL(371037, 0, qct::getWeaponMode);
-	QCPP_COUNT(2, 371038);
-	F(86261) = F(l_return) == F(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
-	if (I(86261))
+	QCPP_COUNT(1, 371046);
+	QCPP_CALL(371046, 0, qct::getWeaponMode);
+	QCPP_COUNT(2, 371047);
+	F(86278) = F(l_return) == F(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
+	if (I(86278))
 	{
 		// VR_WeaponUtil_EntDelWeapon(victim, best);
-		QCPP_COUNT(3, 371040);
+		QCPP_COUNT(3, 371049);
 		I(g::parm0) = I(l_victim);
 		I(g::parm1) = I(l_best);
-		QCPP_CALL(371042, 2, qct::VR_WeaponUtil_EntDelWeapon);
+		QCPP_CALL(371051, 2, qct::VR_WeaponUtil_EntDelWeapon);
 	}
 	// hotspot = -1;
-	QCPP_COUNT(3, 371043);
+	QCPP_COUNT(3, 371052);
 	F(l_hotspot) = -1.0f;
 	// if(idx == 0)           { hotspot = QVR_HS_LEFT_SHOULDER_HOLSTER; }
-	F(86261) = F(l_idx) == 0.0f;
-	if (I(86261))
+	F(86278) = F(l_idx) == 0.0f;
+	if (I(86278))
 	{
-		QCPP_COUNT(2, 371046);
+		QCPP_COUNT(2, 371055);
 		I(l_hotspot) = I(g::QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// else if(idx == 1)      { hotspot = QVR_HS_RIGHT_SHOULDER_HOLSTER; }
 	}
 	else
 	{
-		QCPP_COUNT(2, 371048);
-		F(86261) = F(l_idx) == 1.0f;
-		if (I(86261))
+		QCPP_COUNT(2, 371057);
+		F(86278) = F(l_idx) == 1.0f;
+		if (I(86278))
 		{
-			QCPP_COUNT(2, 371050);
+			QCPP_COUNT(2, 371059);
 			I(l_hotspot) = I(g::QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if(idx == 2)      { hotspot = QVR_HS_LEFT_HIP_HOLSTER; }
 		}
 		else
 		{
-			QCPP_COUNT(2, 371052);
-			F(86261) = F(l_idx) == 2.0f;
-			if (I(86261))
+			QCPP_COUNT(2, 371061);
+			F(86278) = F(l_idx) == 2.0f;
+			if (I(86278))
 			{
-				QCPP_COUNT(2, 371054);
+				QCPP_COUNT(2, 371063);
 				I(l_hotspot) = I(g::QVR_HS_LEFT_HIP_HOLSTER_);
 				// else if(idx == 3)      { hotspot = QVR_HS_RIGHT_HIP_HOLSTER; }
 			}
 			else
 			{
-				QCPP_COUNT(2, 371056);
-				F(86261) = F(l_idx) == 3.0f;
-				if (I(86261))
+				QCPP_COUNT(2, 371065);
+				F(86278) = F(l_idx) == 3.0f;
+				if (I(86278))
 				{
-					QCPP_COUNT(2, 371058);
+					QCPP_COUNT(2, 371067);
 					I(l_hotspot) = I(g::QVR_HS_RIGHT_HIP_HOLSTER_);
 					// else if(idx == 4)      { hotspot = QVR_HS_LEFT_UPPER_HOLSTER; }
 				}
 				else
 				{
-					QCPP_COUNT(2, 371060);
-					F(86261) = F(l_idx) == 4.0f;
-					if (I(86261))
+					QCPP_COUNT(2, 371069);
+					F(86278) = F(l_idx) == 4.0f;
+					if (I(86278))
 					{
-						QCPP_COUNT(2, 371062);
+						QCPP_COUNT(2, 371071);
 						I(l_hotspot) = I(g::FL_CLIENT_);
 						// else { ASSERT(idx == 5); hotspot = QVR_HS_RIGHT_UPPER_HOLSTER; }
 					}
 					else
 					{
-						QCPP_COUNT(2, 371064);
-						F(86261) = F(l_idx) == 5.0f;
-						if (!I(86261))
+						QCPP_COUNT(2, 371073);
+						F(86278) = F(l_idx) == 5.0f;
+						if (!I(86278))
 						{
-							QCPP_COUNT(2, 371066);
+							QCPP_COUNT(2, 371075);
 							F(g::parm0) = 4.35760382e-40f;
-							QCPP_BUILTIN(371067, 1, 21); // bprint
+							QCPP_BUILTIN(371076, 1, 21); // bprint
 						}
-						QCPP_COUNT(1, 371068);
+						QCPP_COUNT(1, 371077);
 						I(l_hotspot) = I(g::QVR_HS_RIGHT_UPPER_HOLSTER_);
 						// if(hotspot != -1)
 					}
@@ -451,292 +451,292 @@ float GremlinAttemptWeaponSteal ()
 			}
 		}
 	}
-	QCPP_COUNT(2, 371069);
-	F(86261) = F(l_hotspot) != -1.0f;
-	if (I(86261))
+	QCPP_COUNT(2, 371078);
+	F(86278) = F(l_hotspot) != -1.0f;
+	if (I(86278))
 	{
 		// tmpSelf = self;
-		QCPP_COUNT(5, 371071);
-		I(77498) = I(g::self);
+		QCPP_COUNT(5, 371080);
+		I(77515) = I(g::self);
 		// self = victim;
 		I(g::self) = I(l_victim);
 		// setHolsterWeapon(hotspot, WID_FIST);
 		I(g::parm0) = I(l_hotspot);
 		F(g::parm1) = 0.0f;
-		QCPP_CALL(371075, 2, qct::setHolsterWeapon);
+		QCPP_CALL(371084, 2, qct::setHolsterWeapon);
 		// setHolsterWeaponModel(hotspot, WeaponIdToModel(WID_FIST, 0 /* weaponflags ./));
-		QCPP_COUNT(3, 371076);
+		QCPP_COUNT(3, 371085);
 		F(g::parm0) = 0.0f;
 		F(g::parm1) = 0.0f;
-		QCPP_CALL(371078, 2, qct::WeaponIdToModel);
-		QCPP_COUNT(3, 371079);
+		QCPP_CALL(371087, 2, qct::WeaponIdToModel);
+		QCPP_COUNT(3, 371088);
 		I(g::parm0) = I(l_hotspot);
 		I(g::parm1) = I(l_return);
-		QCPP_CALL(371081, 2, qct::setHolsterWeaponModel);
+		QCPP_CALL(371090, 2, qct::setHolsterWeaponModel);
 		// VRSetEntHolsterWeaponInst(victim, hotspot, world); // (the weapon gone: its record freed)
-		QCPP_COUNT(4, 371082);
+		QCPP_COUNT(4, 371091);
 		I(g::parm0) = I(l_victim);
 		I(g::parm1) = I(l_hotspot);
 		I(g::parm2) = I(g::world);
-		QCPP_CALL(371085, 3, qct::VRSetEntHolsterWeaponInst);
+		QCPP_CALL(371094, 3, qct::VRSetEntHolsterWeaponInst);
 		// self = tmpSelf;
-		QCPP_COUNT(2, 371086);
-		I(g::self) = I(77498);
+		QCPP_COUNT(2, 371095);
+		I(g::self) = I(77515);
 		// else
 		// if(idx == 6) { hand = cVR_MainHand; }
 	}
 	else
 	{
-		QCPP_COUNT(2, 371088);
-		F(86261) = F(l_idx) == 6.0f;
-		if (I(86261))
+		QCPP_COUNT(2, 371097);
+		F(86278) = F(l_idx) == 6.0f;
+		if (I(86278))
 		{
-			QCPP_COUNT(2, 371090);
+			QCPP_COUNT(2, 371099);
 			I(l_hand) = I(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
 			// else { ASSERT(idx == 7); hand = cVR_OffHand; }
 		}
 		else
 		{
-			QCPP_COUNT(2, 371092);
-			F(86261) = F(l_idx) == 7.0f;
-			if (!I(86261))
+			QCPP_COUNT(2, 371101);
+			F(86278) = F(l_idx) == 7.0f;
+			if (!I(86278))
 			{
-				QCPP_COUNT(2, 371094);
+				QCPP_COUNT(2, 371103);
 				F(g::parm0) = 4.35882295e-40f;
-				QCPP_BUILTIN(371095, 1, 21); // bprint
+				QCPP_BUILTIN(371104, 1, 21); // bprint
 			}
-			QCPP_COUNT(1, 371096);
+			QCPP_COUNT(1, 371105);
 			I(l_hand) = I(g::cVR_OffHand);
 			// VRSetHandEmpty(victim, hand);
 		}
-		QCPP_COUNT(3, 371097);
+		QCPP_COUNT(3, 371106);
 		I(g::parm0) = I(l_victim);
 		I(g::parm1) = I(l_hand);
-		QCPP_CALL(371099, 2, qct::VRSetHandEmpty);
+		QCPP_CALL(371108, 2, qct::VRSetHandEmpty);
 		// tmpSelf = self;
-		QCPP_COUNT(4, 371100);
-		I(77498) = I(g::self);
+		QCPP_COUNT(4, 371109);
+		I(77515) = I(g::self);
 		// self = victim;
 		I(g::self) = I(l_victim);
 		// W_SetCurrentAmmoFor(hand);
 		I(g::parm0) = I(l_hand);
-		QCPP_CALL(371103, 1, qct::W_SetCurrentAmmoFor);
+		QCPP_CALL(371112, 1, qct::W_SetCurrentAmmoFor);
 		// self = tmpSelf;
-		QCPP_COUNT(1, 371104);
-		I(g::self) = I(77498);
+		QCPP_COUNT(1, 371113);
+		I(g::self) = I(77515);
 		// VR_SoundVaried(victim, CHAN_BODY, "knight/sword2.wav", 0.7, ATTN_NORM);
 	}
-	QCPP_COUNT(6, 371105);
+	QCPP_COUNT(6, 371114);
 	I(g::parm0) = I(l_victim);
 	I(g::parm1) = I(g::QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	F(g::parm2) = 9.1562243e-41f;
 	F(g::parm3) = 0.699999988f;
 	I(g::parm4) = I(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
-	QCPP_CALL(371110, 5, qct::VR_SoundVaried);
+	QCPP_CALL(371119, 5, qct::VR_SoundVaried);
 	// VR_WeaponUtil_EntAddWeapon(self, best);
-	QCPP_COUNT(3, 371111);
+	QCPP_COUNT(3, 371120);
 	I(g::parm0) = I(g::self);
 	I(g::parm1) = I(l_best);
-	QCPP_CALL(371113, 2, qct::VR_WeaponUtil_EntAddWeapon);
+	QCPP_CALL(371122, 2, qct::VR_WeaponUtil_EntAddWeapon);
 	// self.weapon = best;
-	QCPP_COUNT(5, 371114);
-	I(86261) = QCPP_ADDRESS(I(g::self), fld::weapon, 371114);
-	QCPP_STOREP(I(86261), I(l_best));
+	QCPP_COUNT(5, 371123);
+	I(86278) = QCPP_ADDRESS(I(g::self), fld::weapon, 371123);
+	QCPP_STOREP(I(86278), I(l_best));
 	// VR_ItemUtil_EntDelItem(self, IID_SHELLS);
 	I(g::parm0) = I(g::self);
 	I(g::parm1) = I(g::IID_SHELLS_);
-	QCPP_CALL(371118, 2, qct::VR_ItemUtil_EntDelItem);
+	QCPP_CALL(371127, 2, qct::VR_ItemUtil_EntDelItem);
 	// VR_ItemUtil_EntDelItem(self, IID_NAILS);
-	QCPP_COUNT(3, 371119);
+	QCPP_COUNT(3, 371128);
 	I(g::parm0) = I(g::self);
 	I(g::parm1) = I(g::IID_NAILS_);
-	QCPP_CALL(371121, 2, qct::VR_ItemUtil_EntDelItem);
+	QCPP_CALL(371130, 2, qct::VR_ItemUtil_EntDelItem);
 	// VR_ItemUtil_EntDelItem(self, IID_ROCKETS);
-	QCPP_COUNT(3, 371122);
+	QCPP_COUNT(3, 371131);
 	I(g::parm0) = I(g::self);
 	I(g::parm1) = I(g::IID_ROCKETS_);
-	QCPP_CALL(371124, 2, qct::VR_ItemUtil_EntDelItem);
+	QCPP_CALL(371133, 2, qct::VR_ItemUtil_EntDelItem);
 	// VR_ItemUtil_EntDelItem(self, IID_CELLS);
-	QCPP_COUNT(3, 371125);
+	QCPP_COUNT(3, 371134);
 	I(g::parm0) = I(g::self);
 	I(g::parm1) = I(g::IID_CELLS_);
-	QCPP_CALL(371127, 2, qct::VR_ItemUtil_EntDelItem);
+	QCPP_CALL(371136, 2, qct::VR_ItemUtil_EntDelItem);
 	// if(best == WID_AXE)
-	QCPP_COUNT(2, 371128);
-	F(86261) = F(l_best) == 2.0f;
-	if (I(86261))
+	QCPP_COUNT(2, 371137);
+	F(86278) = F(l_best) == 2.0f;
+	if (I(86278))
 	{
 		// sprint(victim, "Gremlin stole your ");
-		QCPP_COUNT(3, 371130);
+		QCPP_COUNT(3, 371139);
 		I(g::parm0) = I(l_victim);
 		F(g::parm1) = 4.35676304e-40f;
-		QCPP_CALL(371132, 2, qct::sprint);
+		QCPP_CALL(371141, 2, qct::sprint);
 		// sprint(victim, WeaponIdToWeaponName(best));
-		QCPP_COUNT(2, 371133);
+		QCPP_COUNT(2, 371142);
 		I(g::parm0) = I(l_best);
-		QCPP_CALL(371134, 1, qct::WeaponIdToWeaponName);
-		QCPP_COUNT(3, 371135);
+		QCPP_CALL(371143, 1, qct::WeaponIdToWeaponName);
+		QCPP_COUNT(3, 371144);
 		I(g::parm0) = I(l_victim);
 		I(g::parm1) = I(l_return);
-		QCPP_CALL(371137, 2, qct::sprint);
+		QCPP_CALL(371146, 2, qct::sprint);
 		// sprint(victim, "!\n");
-		QCPP_COUNT(3, 371138);
+		QCPP_COUNT(3, 371147);
 		I(g::parm0) = I(l_victim);
 		F(g::parm1) = 1.94255e-40f;
-		QCPP_CALL(371140, 2, qct::sprint);
+		QCPP_CALL(371149, 2, qct::sprint);
 		// else if(best == WID_SHOTGUN)
-		QCPP_COUNT(1, 371141);
+		QCPP_COUNT(1, 371150);
 	}
 	else
 	{
-		QCPP_COUNT(2, 371142);
-		F(86261) = F(l_best) == 4.0f;
-		if (I(86261))
+		QCPP_COUNT(2, 371151);
+		F(86278) = F(l_best) == 4.0f;
+		if (I(86278))
 		{
 			// GremlinDoAmmoAndWeaponSteal(victim, self, WID_SHOTGUN, AID_SHELLS, 10);
-			QCPP_COUNT(6, 371144);
+			QCPP_COUNT(6, 371153);
 			I(g::parm0) = I(l_victim);
 			I(g::parm1) = I(g::self);
 			F(g::parm2) = 4.0f;
 			I(g::parm3) = I(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
 			F(g::parm4) = 10.0f;
-			QCPP_CALL(371149, 5, qct::GremlinDoAmmoAndWeaponSteal);
+			QCPP_CALL(371158, 5, qct::GremlinDoAmmoAndWeaponSteal);
 			// else if(best == WID_SUPER_SHOTGUN)
-			QCPP_COUNT(1, 371150);
+			QCPP_COUNT(1, 371159);
 		}
 		else
 		{
-			QCPP_COUNT(2, 371151);
-			F(86261) = F(l_best) == 5.0f;
-			if (I(86261))
+			QCPP_COUNT(2, 371160);
+			F(86278) = F(l_best) == 5.0f;
+			if (I(86278))
 			{
 				// GremlinDoAmmoAndWeaponSteal(victim, self, WID_SUPER_SHOTGUN, AID_SHELLS, 20);
-				QCPP_COUNT(6, 371153);
+				QCPP_COUNT(6, 371162);
 				I(g::parm0) = I(l_victim);
 				I(g::parm1) = I(g::self);
 				F(g::parm2) = 5.0f;
 				I(g::parm3) = I(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
 				F(g::parm4) = 20.0f;
-				QCPP_CALL(371158, 5, qct::GremlinDoAmmoAndWeaponSteal);
+				QCPP_CALL(371167, 5, qct::GremlinDoAmmoAndWeaponSteal);
 				// else if(best == WID_NAILGUN)
-				QCPP_COUNT(1, 371159);
+				QCPP_COUNT(1, 371168);
 			}
 			else
 			{
-				QCPP_COUNT(2, 371160);
-				F(86261) = F(l_best) == 6.0f;
-				if (I(86261))
+				QCPP_COUNT(2, 371169);
+				F(86278) = F(l_best) == 6.0f;
+				if (I(86278))
 				{
 					// GremlinDoAmmoAndWeaponSteal(victim, self, WID_NAILGUN, AID_NAILS, 40);
-					QCPP_COUNT(6, 371162);
+					QCPP_COUNT(6, 371171);
 					I(g::parm0) = I(l_victim);
 					I(g::parm1) = I(g::self);
 					F(g::parm2) = 6.0f;
 					I(g::parm3) = I(g::AID_NAILS_);
 					F(g::parm4) = 40.0f;
-					QCPP_CALL(371167, 5, qct::GremlinDoAmmoAndWeaponSteal);
+					QCPP_CALL(371176, 5, qct::GremlinDoAmmoAndWeaponSteal);
 					// else if(best == WID_SUPER_NAILGUN)
-					QCPP_COUNT(1, 371168);
+					QCPP_COUNT(1, 371177);
 				}
 				else
 				{
-					QCPP_COUNT(2, 371169);
-					F(86261) = F(l_best) == 7.0f;
-					if (I(86261))
+					QCPP_COUNT(2, 371178);
+					F(86278) = F(l_best) == 7.0f;
+					if (I(86278))
 					{
 						// GremlinDoAmmoAndWeaponSteal(victim, self, WID_SUPER_NAILGUN, AID_NAILS, 40);
-						QCPP_COUNT(6, 371171);
+						QCPP_COUNT(6, 371180);
 						I(g::parm0) = I(l_victim);
 						I(g::parm1) = I(g::self);
 						F(g::parm2) = 7.0f;
 						I(g::parm3) = I(g::AID_NAILS_);
 						F(g::parm4) = 40.0f;
-						QCPP_CALL(371176, 5, qct::GremlinDoAmmoAndWeaponSteal);
+						QCPP_CALL(371185, 5, qct::GremlinDoAmmoAndWeaponSteal);
 						// else if(best == WID_GRENADE_LAUNCHER)
-						QCPP_COUNT(1, 371177);
+						QCPP_COUNT(1, 371186);
 					}
 					else
 					{
-						QCPP_COUNT(2, 371178);
-						F(86261) = F(l_best) == 8.0f;
-						if (I(86261))
+						QCPP_COUNT(2, 371187);
+						F(86278) = F(l_best) == 8.0f;
+						if (I(86278))
 						{
 							// GremlinDoAmmoAndWeaponSteal(victim, self, WID_GRENADE_LAUNCHER, AID_ROCKETS, 5);
-							QCPP_COUNT(6, 371180);
+							QCPP_COUNT(6, 371189);
 							I(g::parm0) = I(l_victim);
 							I(g::parm1) = I(g::self);
 							F(g::parm2) = 8.0f;
 							I(g::parm3) = I(g::QVR_HS_LEFT_SHOULDER_HOLSTER_);
 							F(g::parm4) = 5.0f;
-							QCPP_CALL(371185, 5, qct::GremlinDoAmmoAndWeaponSteal);
+							QCPP_CALL(371194, 5, qct::GremlinDoAmmoAndWeaponSteal);
 							// else if(best == WID_ROCKET_LAUNCHER)
-							QCPP_COUNT(1, 371186);
+							QCPP_COUNT(1, 371195);
 						}
 						else
 						{
-							QCPP_COUNT(2, 371187);
-							F(86261) = F(l_best) == 10.0f;
-							if (I(86261))
+							QCPP_COUNT(2, 371196);
+							F(86278) = F(l_best) == 10.0f;
+							if (I(86278))
 							{
 								// GremlinDoAmmoAndWeaponSteal(victim, self, WID_ROCKET_LAUNCHER, AID_ROCKETS, 5);
-								QCPP_COUNT(6, 371189);
+								QCPP_COUNT(6, 371198);
 								I(g::parm0) = I(l_victim);
 								I(g::parm1) = I(g::self);
 								F(g::parm2) = 10.0f;
 								I(g::parm3) = I(g::QVR_HS_LEFT_SHOULDER_HOLSTER_);
 								F(g::parm4) = 5.0f;
-								QCPP_CALL(371194, 5, qct::GremlinDoAmmoAndWeaponSteal);
+								QCPP_CALL(371203, 5, qct::GremlinDoAmmoAndWeaponSteal);
 								// else if(best == WID_LIGHTNING)
-								QCPP_COUNT(1, 371195);
+								QCPP_COUNT(1, 371204);
 							}
 							else
 							{
-								QCPP_COUNT(2, 371196);
-								F(86261) = F(l_best) == 11.0f;
-								if (I(86261))
+								QCPP_COUNT(2, 371205);
+								F(86278) = F(l_best) == 11.0f;
+								if (I(86278))
 								{
 									// GremlinDoAmmoAndWeaponSteal(victim, self, WID_LIGHTNING, AID_CELLS, 40);
-									QCPP_COUNT(6, 371198);
+									QCPP_COUNT(6, 371207);
 									I(g::parm0) = I(l_victim);
 									I(g::parm1) = I(g::self);
 									F(g::parm2) = 11.0f;
 									I(g::parm3) = I(g::QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 									F(g::parm4) = 40.0f;
-									QCPP_CALL(371203, 5, qct::GremlinDoAmmoAndWeaponSteal);
+									QCPP_CALL(371212, 5, qct::GremlinDoAmmoAndWeaponSteal);
 									// else if(best == WID_LASER_CANNON)
-									QCPP_COUNT(1, 371204);
+									QCPP_COUNT(1, 371213);
 								}
 								else
 								{
-									QCPP_COUNT(2, 371205);
-									F(86261) = F(l_best) == 12.0f;
-									if (I(86261))
+									QCPP_COUNT(2, 371214);
+									F(86278) = F(l_best) == 12.0f;
+									if (I(86278))
 									{
 										// GremlinDoAmmoAndWeaponSteal(victim, self, WID_LASER_CANNON, AID_CELLS, 40);
-										QCPP_COUNT(6, 371207);
+										QCPP_COUNT(6, 371216);
 										I(g::parm0) = I(l_victim);
 										I(g::parm1) = I(g::self);
 										F(g::parm2) = 12.0f;
 										I(g::parm3) = I(g::QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 										F(g::parm4) = 40.0f;
-										QCPP_CALL(371212, 5, qct::GremlinDoAmmoAndWeaponSteal);
+										QCPP_CALL(371221, 5, qct::GremlinDoAmmoAndWeaponSteal);
 										// else if(best == WID_PROXIMITY_GUN)
-										QCPP_COUNT(1, 371213);
+										QCPP_COUNT(1, 371222);
 									}
 									else
 									{
-										QCPP_COUNT(2, 371214);
-										F(86261) = F(l_best) == 9.0f;
-										if (I(86261))
+										QCPP_COUNT(2, 371223);
+										F(86278) = F(l_best) == 9.0f;
+										if (I(86278))
 										{
 											// GremlinDoAmmoAndWeaponSteal(victim, self, WID_PROXIMITY_GUN, AID_ROCKETS, 5);
-											QCPP_COUNT(6, 371216);
+											QCPP_COUNT(6, 371225);
 											I(g::parm0) = I(l_victim);
 											I(g::parm1) = I(g::self);
 											F(g::parm2) = 9.0f;
 											I(g::parm3) = I(g::QVR_HS_LEFT_SHOULDER_HOLSTER_);
 											F(g::parm4) = 5.0f;
-											QCPP_CALL(371221, 5, qct::GremlinDoAmmoAndWeaponSteal);
+											QCPP_CALL(371230, 5, qct::GremlinDoAmmoAndWeaponSteal);
 										}
 										// self.stoleweapon = TRUE;
 									}
@@ -748,65 +748,65 @@ float GremlinAttemptWeaponSteal ()
 			}
 		}
 	}
-	QCPP_COUNT(5, 371222);
-	I(86261) = QCPP_ADDRESS(I(g::self), fld::stoleweapon, 371222);
-	QCPP_STOREP(I(86261), I(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_));
+	QCPP_COUNT(5, 371231);
+	I(86278) = QCPP_ADDRESS(I(g::self), fld::stoleweapon, 371231);
+	QCPP_STOREP(I(86278), I(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_));
 	// self.attack_finished = time;
-	I(86261) = QCPP_ADDRESS(I(g::self), fld::attack_finished, 371224);
-	QCPP_STOREP(I(86261), I(g::time));
+	I(86278) = QCPP_ADDRESS(I(g::self), fld::attack_finished, 371233);
+	QCPP_STOREP(I(86278), I(g::time));
 	// if(random() > 0.85)
-	QCPP_BUILTIN(371226, 0, 7); // random
-	QCPP_COUNT(2, 371227);
-	F(86261) = F(l_return) > 0.850000024f;
-	if (I(86261))
+	QCPP_BUILTIN(371235, 0, 7); // random
+	QCPP_COUNT(2, 371236);
+	F(86278) = F(l_return) > 0.850000024f;
+	if (I(86278))
 	{
 		// self.lastvictim = victim;
-		QCPP_COUNT(3, 371229);
-		I(86261) = QCPP_ADDRESS(I(g::self), fld::lastvictim, 371229);
-		QCPP_STOREP(I(86261), I(l_victim));
+		QCPP_COUNT(3, 371238);
+		I(86278) = QCPP_ADDRESS(I(g::self), fld::lastvictim, 371238);
+		QCPP_STOREP(I(86278), I(l_victim));
 		// else
 		// self.lastvictim = self;
 	}
 	else
 	{
-		QCPP_COUNT(2, 371232);
-		I(86261) = QCPP_ADDRESS(I(g::self), fld::lastvictim, 371232);
-		QCPP_STOREP(I(86261), I(g::self));
+		QCPP_COUNT(2, 371241);
+		I(86278) = QCPP_ADDRESS(I(g::self), fld::lastvictim, 371241);
+		QCPP_STOREP(I(86278), I(g::self));
 		// victim = GremlinFindVictim();
 	}
-	QCPP_COUNT(1, 371234);
-	QCPP_CALL(371234, 0, qct::GremlinFindVictim);
-	QCPP_COUNT(3, 371235);
+	QCPP_COUNT(1, 371243);
+	QCPP_CALL(371243, 0, qct::GremlinFindVictim);
+	QCPP_COUNT(3, 371244);
 	I(l_victim) = I(l_return);
 	// if(victim != world)
-	F(86261) = I(l_victim) != I(g::world);
-	if (I(86261))
+	F(86278) = I(l_victim) != I(g::world);
+	if (I(86278))
 	{
 		// self.enemy = victim;
-		QCPP_COUNT(3, 371238);
-		I(86261) = QCPP_ADDRESS(I(g::self), fld::enemy, 371238);
-		QCPP_STOREP(I(86261), I(l_victim));
+		QCPP_COUNT(3, 371247);
+		I(86278) = QCPP_ADDRESS(I(g::self), fld::enemy, 371247);
+		QCPP_STOREP(I(86278), I(l_victim));
 		// FoundTarget();
-		QCPP_CALL(371240, 0, qct::FoundTarget);
+		QCPP_CALL(371249, 0, qct::FoundTarget);
 		// self.attack_finished = time;
-		QCPP_COUNT(5, 371241);
-		I(86261) = QCPP_ADDRESS(I(g::self), fld::attack_finished, 371241);
-		QCPP_STOREP(I(86261), I(g::time));
+		QCPP_COUNT(5, 371250);
+		I(86278) = QCPP_ADDRESS(I(g::self), fld::attack_finished, 371250);
+		QCPP_STOREP(I(86278), I(g::time));
 		// self.search_time = time + 1.0;
-		F(86261) = F(g::time) + 1.0f;
-		I(86262) = QCPP_ADDRESS(I(g::self), fld::search_time, 371244);
-		QCPP_STOREP(I(86262), I(86261));
+		F(86278) = F(g::time) + 1.0f;
+		I(86279) = QCPP_ADDRESS(I(g::self), fld::search_time, 371253);
+		QCPP_STOREP(I(86279), I(86278));
 	}
 	// return TRUE;
-	QCPP_COUNT(1, 371246);
-	QCPP_RETURN(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_, 371246); return F(OFS_RETURN);
+	QCPP_COUNT(1, 371255);
+	QCPP_RETURN(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_, 371255); return F(OFS_RETURN);
 }
 
 // hip_mon_grem.qc:295
 float GremlinFindTarget ()
 {
 	QCPP_ENTERF(6735, 3);
-	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float dist, result, t0;
 	int head, gorge;
 	// if((self.stoleweapon==0) && time > self.wait)
@@ -818,7 +818,7 @@ float GremlinFindTarget ()
 	if (t0 && t1)
 	{
 		// self.wait = time + 1.0;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::wait, 371255));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::wait, 371264));
 		QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
 		// dist = 2000;
 		dist = 2000.0f;
@@ -865,15 +865,15 @@ float GremlinFindTarget ()
 			t1 = 700.0f * qbi::random();
 			t1 = dist < t1;
 		}
-		if (!(t0 && t1)) goto s371331;
+		if (!(t0 && t1)) goto s371340;
 		// self.oldenemy = self.enemy;
-		QSETI(G->self, fld::oldenemy, 371303, E(G->self)->enemy);
+		QSETI(G->self, fld::oldenemy, 371312, E(G->self)->enemy);
 		// self.gorging = TRUE;
-		QSETF(G->self, fld::gorging, 371305, G->TRUE_);
+		QSETF(G->self, fld::gorging, 371314, G->TRUE_);
 		// self.enemy = gorge;
-		QSETI(G->self, fld::enemy, 371307, gorge);
+		QSETI(G->self, fld::enemy, 371316, gorge);
 		// self.search_time = time + 4.0;
-		QSETF(G->self, fld::search_time, 371310, G->time + 4.0f);
+		QSETF(G->self, fld::search_time, 371319, G->time + 4.0f);
 		// FoundTarget();
 		qc::FoundTarget();
 		// return TRUE;
@@ -888,22 +888,22 @@ float GremlinFindTarget ()
 		if (head != G->world)
 		{
 			// self.enemy = head;
-			QSETI(G->self, fld::enemy, 371322, head);
+			QSETI(G->self, fld::enemy, 371331, head);
 			// FoundTarget();
 			qc::FoundTarget();
 			// self.attack_finished = time;
-			QSETF(G->self, fld::attack_finished, 371325, G->time);
+			QSETF(G->self, fld::attack_finished, 371334, G->time);
 			// self.search_time = time + 2.0;
-			QSETF(G->self, fld::search_time, 371328, G->time + 2.0f);
+			QSETF(G->self, fld::search_time, 371337, G->time + 2.0f);
 			// return TRUE;
 			return QRET(G->TRUE_);
 		}
 		// result = FindTarget();
 	}
-s371331:
+s371340:
 	result = qc::FindTarget();
 	// self.search_time = time + 2.0;
-	QSETF(G->self, fld::search_time, 371334, G->time + 2.0f);
+	QSETF(G->self, fld::search_time, 371343, G->time + 2.0f);
 	// return result;
 	return QRET(result);
 }
@@ -976,7 +976,7 @@ void gremlin_run (float dist)
 	if (t1 && t2)
 	{
 		// self.frame = self.frame + $grun1.asc - $run1.asc;
-		QSETF(G->self, fld::frame, 371375, (E(G->self)->frame + 164.0f) - 29.0f);
+		QSETF(G->self, fld::frame, 371384, (E(G->self)->frame + 164.0f) - 29.0f);
 	}
 	// if(self.gorging)
 	if (E(G->self)->gorging != 0.0f)
@@ -987,7 +987,7 @@ void gremlin_run (float dist)
 		if (G->trace_fraction != 1.0f)
 		{
 			// self.gorging = FALSE;
-			QSETF(G->self, fld::gorging, 371388, 0.0f);
+			QSETF(G->self, fld::gorging, 371397, 0.0f);
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -996,7 +996,7 @@ void gremlin_run (float dist)
 		if (!QI(t1))
 		{
 			// self.gorging = FALSE;
-			QSETF(G->self, fld::gorging, 371395, 0.0f);
+			QSETF(G->self, fld::gorging, 371404, 0.0f);
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1011,13 +1011,13 @@ void gremlin_run (float dist)
 			if (r < 45.0f)
 			{
 				// self.vr_melee_begun = time; // VR: one attack's blows, one parry (combat.qc VR_Parry)
-				QSETF(G->self, fld::vr_melee_begun, 371409, G->time);
+				QSETF(G->self, fld::vr_melee_begun, 371418, G->time);
 				// vr_melee_begun_last = time;
 				G->vr_melee_begun_last = G->time;
 				// self.th_melee();
 				QCALLD(E(G->self)->th_melee);
 				// self.attack_state = AS_STRAIGHT;
-				QSETF(G->self, fld::attack_state, 371414, G->TRUE_);
+				QSETF(G->self, fld::attack_state, 371423, G->TRUE_);
 				// return;
 				QCPP_LEAVE(); return;
 			}
@@ -1026,7 +1026,7 @@ void gremlin_run (float dist)
 			if (F(OFS_RETURN) == G->cVR_OffHand)
 			{
 				// self.gorging = FALSE;
-				QSETF(G->self, fld::gorging, 371422, 0.0f);
+				QSETF(G->self, fld::gorging, 371431, 0.0f);
 				// return;
 				QCPP_LEAVE(); return;
 			}
@@ -1063,7 +1063,7 @@ void gremlin_run (float dist)
 		t1 = E(E(G->self)->enemy)->health < 0.0f;
 		if (QI(t1))
 		{
-			t2 = QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53476, "player"));
+			t2 = QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player"));
 		}
 		if (t1 && t2)
 		{
@@ -1082,9 +1082,9 @@ void gremlin_run (float dist)
 				// remove(self.trigger_field);
 				QBUILTIN(qb::remove, QF(E(G->self)->trigger_field));
 				// self.goalentity = self.enemy;
-				QSETI(G->self, fld::goalentity, 371463, E(G->self)->enemy);
+				QSETI(G->self, fld::goalentity, 371472, E(G->self)->enemy);
 				// self.t_length = 0;
-				QSETF(G->self, fld::t_length, 371465, 0.0f);
+				QSETF(G->self, fld::t_length, 371474, 0.0f);
 			}
 			// return;
 			QCPP_LEAVE(); return;
@@ -1101,11 +1101,11 @@ void gremlin_run (float dist)
 			{
 				// self.trigger_field = spawn();
 				QBUILTIN(qb::spawn);
-				QSETI(G->self, fld::trigger_field, 371486, I(OFS_RETURN));
+				QSETI(G->self, fld::trigger_field, 371495, I(OFS_RETURN));
 				// setsize(self.trigger_field,'-1 -1 -1','1 1 1');
 				QBUILTIN(qb::setsize, QF(E(G->self)->trigger_field), glm::vec3(-1.0f, -1.0f, -1.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 				// self.t_length = 1;
-				QSETF(G->self, fld::t_length, 371492, 1.0f);
+				QSETF(G->self, fld::t_length, 371501, 1.0f);
 			}
 			// if(self.t_length==1)
 		}
@@ -1117,9 +1117,9 @@ void gremlin_run (float dist)
 				// remove(self.trigger_field);
 				QBUILTIN(qb::remove, QF(E(G->self)->trigger_field));
 				// self.goalentity = self.enemy;
-				QSETI(G->self, fld::goalentity, 371502, E(G->self)->enemy);
+				QSETI(G->self, fld::goalentity, 371511, E(G->self)->enemy);
 				// self.t_length = 0;
-				QSETF(G->self, fld::t_length, 371504, 0.0f);
+				QSETF(G->self, fld::t_length, 371513, 0.0f);
 				// else
 				// if(r < 160)
 			}
@@ -1172,16 +1172,16 @@ void gremlin_run (float dist)
 					QBUILTIN(qb::setorigin, QF(E(G->self)->trigger_field), end);
 				}
 				// self.goalentity = self.trigger_field;
-				QSETI(G->self, fld::goalentity, 371552, E(G->self)->trigger_field);
+				QSETI(G->self, fld::goalentity, 371561, E(G->self)->trigger_field);
 				// self.ideal_yaw = vectoyaw(normalize(self.goalentity.origin-self.origin));
 				QBUILTIN(qb::vectoyaw, qbi::normalize(E(E(G->self)->goalentity)->origin - E(G->self)->origin));
-				QSETF(G->self, fld::ideal_yaw, 371561, F(OFS_RETURN));
+				QSETF(G->self, fld::ideal_yaw, 371570, F(OFS_RETURN));
 				// ChangeYaw();
 				QBUILTIN(qb::ChangeYaw);
 				// movetogoal (dist);      // done in C code...
 				QBUILTIN(qb::movetogoal, dist);
 				// self.nextthink = time + 0.1;
-				QSETF(G->self, fld::nextthink, 371567, G->time + 0.100000001f);
+				QSETF(G->self, fld::nextthink, 371576, G->time + 0.100000001f);
 				// return;
 				QCPP_LEAVE(); return;
 				// ai_run(dist);
@@ -1190,7 +1190,7 @@ void gremlin_run (float dist)
 	}
 	qc::ai_run(dist);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 371573, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 371582, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1202,7 +1202,7 @@ void gremlin_stand1 ()
 	// void()   gremlin_stand1  =[ $stand1.asc, gremlin_stand2  ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(0.0f, G->gremlin_stand2);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371579, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371588, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1213,7 +1213,7 @@ void gremlin_stand2 ()
 	// void()   gremlin_stand2  =[ $stand2.asc, gremlin_stand3  ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(1.0f, G->gremlin_stand3);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371585, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371594, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1224,7 +1224,7 @@ void gremlin_stand3 ()
 	// void()   gremlin_stand3  =[ $stand3.asc, gremlin_stand4  ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(2.0f, G->gremlin_stand4);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371591, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371600, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1235,7 +1235,7 @@ void gremlin_stand4 ()
 	// void()   gremlin_stand4  =[ $stand4.asc, gremlin_stand5  ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(3.0f, G->gremlin_stand5);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371597, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371606, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1246,7 +1246,7 @@ void gremlin_stand5 ()
 	// void()   gremlin_stand5  =[ $stand5.asc, gremlin_stand6  ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(4.0f, G->gremlin_stand6);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371603, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371612, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1257,7 +1257,7 @@ void gremlin_stand6 ()
 	// void()   gremlin_stand6  =[ $stand6.asc, gremlin_stand7  ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(5.0f, G->gremlin_stand7);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371609, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371618, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1268,7 +1268,7 @@ void gremlin_stand7 ()
 	// void()   gremlin_stand7  =[ $stand7.asc, gremlin_stand8  ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(6.0f, G->gremlin_stand8);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371615, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371624, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1279,7 +1279,7 @@ void gremlin_stand8 ()
 	// void()   gremlin_stand8  =[ $stand8.asc, gremlin_stand9  ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(7.0f, G->gremlin_stand9);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371621, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371630, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1290,7 +1290,7 @@ void gremlin_stand9 ()
 	// void()   gremlin_stand9  =[ $stand9.asc, gremlin_stand10 ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(8.0f, G->gremlin_stand10);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371627, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371636, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1301,7 +1301,7 @@ void gremlin_stand10 ()
 	// void()   gremlin_stand10 =[ $stand10.asc,   gremlin_stand11 ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(9.0f, G->gremlin_stand11);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371633, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371642, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1312,7 +1312,7 @@ void gremlin_stand11 ()
 	// void()   gremlin_stand11 =[ $stand11.asc,   gremlin_stand12 ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(10.0f, G->gremlin_stand12);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371639, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371648, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1323,7 +1323,7 @@ void gremlin_stand12 ()
 	// void()   gremlin_stand12 =[ $stand12.asc,   gremlin_stand13 ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(11.0f, G->gremlin_stand13);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371645, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371654, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1334,7 +1334,7 @@ void gremlin_stand13 ()
 	// void()   gremlin_stand13 =[ $stand13.asc,   gremlin_stand14 ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(12.0f, G->gremlin_stand14);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371651, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371660, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1345,7 +1345,7 @@ void gremlin_stand14 ()
 	// void()   gremlin_stand14 =[ $stand14.asc,   gremlin_stand15 ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(13.0f, G->gremlin_stand15);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371657, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371666, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1356,7 +1356,7 @@ void gremlin_stand15 ()
 	// void()   gremlin_stand15 =[ $stand15.asc,   gremlin_stand16 ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(14.0f, G->gremlin_stand16);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371663, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371672, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1367,7 +1367,7 @@ void gremlin_stand16 ()
 	// void()   gremlin_stand16 =[ $stand16.asc,   gremlin_stand17 ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(15.0f, G->gremlin_stand17);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371669, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371678, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1378,7 +1378,7 @@ void gremlin_stand17 ()
 	// void()   gremlin_stand17 =[ $stand17.asc,   gremlin_stand1  ] {gremlin_stand();self.nextthink = time + 0.2;};
 	QCPP_STATE(16.0f, G->gremlin_stand1);
 	qc::gremlin_stand();
-	QSETF(G->self, fld::nextthink, 371675, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 371684, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -1394,7 +1394,7 @@ void gremlin_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "grem/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55937, "grem/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55944, "grem/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// gremlin_walk(8);};
 	qc::gremlin_walk(8.0f);
@@ -1408,7 +1408,7 @@ void gremlin_walk2 ()
 	// void()   gremlin_walk2 =[ $walk2.asc,      gremlin_walk3 ] {gremlin_walk(8);};
 	QCPP_STATE(18.0f, G->gremlin_walk3);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371693, 1, qct::gremlin_walk);
+	QCPP_CALL(371702, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1419,7 +1419,7 @@ void gremlin_walk3 ()
 	// void()   gremlin_walk3 =[ $walk3.asc,      gremlin_walk4 ] {gremlin_walk(8);};
 	QCPP_STATE(19.0f, G->gremlin_walk4);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371697, 1, qct::gremlin_walk);
+	QCPP_CALL(371706, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1430,7 +1430,7 @@ void gremlin_walk4 ()
 	// void()   gremlin_walk4 =[ $walk4.asc,      gremlin_walk5 ] {gremlin_walk(8);};
 	QCPP_STATE(20.0f, G->gremlin_walk5);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371701, 1, qct::gremlin_walk);
+	QCPP_CALL(371710, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1441,7 +1441,7 @@ void gremlin_walk5 ()
 	// void()   gremlin_walk5 =[ $walk5.asc,      gremlin_walk6 ] {gremlin_walk(8);};
 	QCPP_STATE(21.0f, G->gremlin_walk6);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371705, 1, qct::gremlin_walk);
+	QCPP_CALL(371714, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1452,7 +1452,7 @@ void gremlin_walk6 ()
 	// void()   gremlin_walk6 =[ $walk6.asc,      gremlin_walk7 ] {gremlin_walk(8);};
 	QCPP_STATE(22.0f, G->gremlin_walk7);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371709, 1, qct::gremlin_walk);
+	QCPP_CALL(371718, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1463,7 +1463,7 @@ void gremlin_walk7 ()
 	// void()   gremlin_walk7 =[ $walk7.asc,      gremlin_walk8 ] {gremlin_walk(8);};
 	QCPP_STATE(23.0f, G->gremlin_walk8);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371713, 1, qct::gremlin_walk);
+	QCPP_CALL(371722, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1474,7 +1474,7 @@ void gremlin_walk8 ()
 	// void()   gremlin_walk8 =[ $walk8.asc,      gremlin_walk9 ] {gremlin_walk(8);};
 	QCPP_STATE(24.0f, G->gremlin_walk9);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371717, 1, qct::gremlin_walk);
+	QCPP_CALL(371726, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1485,7 +1485,7 @@ void gremlin_walk9 ()
 	// void()   gremlin_walk9 =[ $walk9.asc,      gremlin_walk10 ] {gremlin_walk(8);};
 	QCPP_STATE(25.0f, G->gremlin_walk10);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371721, 1, qct::gremlin_walk);
+	QCPP_CALL(371730, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1496,7 +1496,7 @@ void gremlin_walk10 ()
 	// void()   gremlin_walk10 =[ $walk10.asc,      gremlin_walk11 ] {gremlin_walk(8);};
 	QCPP_STATE(26.0f, G->gremlin_walk11);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371725, 1, qct::gremlin_walk);
+	QCPP_CALL(371734, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1507,7 +1507,7 @@ void gremlin_walk11 ()
 	// void()   gremlin_walk11 =[ $walk11.asc,      gremlin_walk12 ] {gremlin_walk(8);};
 	QCPP_STATE(27.0f, G->gremlin_walk12);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371729, 1, qct::gremlin_walk);
+	QCPP_CALL(371738, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1518,7 +1518,7 @@ void gremlin_walk12 ()
 	// void()   gremlin_walk12 =[ $walk12.asc,      gremlin_walk1 ] {gremlin_walk(8);};
 	QCPP_STATE(28.0f, G->gremlin_walk1);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371733, 1, qct::gremlin_walk);
+	QCPP_CALL(371742, 1, qct::gremlin_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -1534,7 +1534,7 @@ void gremlin_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "grem/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55937, "grem/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55944, "grem/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// gremlin_run(0);};
 	qc::gremlin_run(0.0f);
@@ -1548,7 +1548,7 @@ void gremlin_run2 ()
 	// void()   gremlin_run2 =[ $run2.asc,      gremlin_run3 ] {gremlin_run(8);};
 	QCPP_STATE(30.0f, G->gremlin_run3);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371750, 1, qct::gremlin_run);
+	QCPP_CALL(371759, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1559,7 +1559,7 @@ void gremlin_run3 ()
 	// void()   gremlin_run3 =[ $run3.asc,      gremlin_run4 ] {gremlin_run(12);};
 	QCPP_STATE(31.0f, G->gremlin_run4);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(371754, 1, qct::gremlin_run);
+	QCPP_CALL(371763, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1570,7 +1570,7 @@ void gremlin_run4 ()
 	// void()   gremlin_run4 =[ $run4.asc,      gremlin_run5 ] {gremlin_run(16);};
 	QCPP_STATE(32.0f, G->gremlin_run5);
 	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(371758, 1, qct::gremlin_run);
+	QCPP_CALL(371767, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1581,7 +1581,7 @@ void gremlin_run5 ()
 	// void()   gremlin_run5 =[ $run5.asc,      gremlin_run6 ] {gremlin_run(16);};
 	QCPP_STATE(33.0f, G->gremlin_run6);
 	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(371762, 1, qct::gremlin_run);
+	QCPP_CALL(371771, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1592,7 +1592,7 @@ void gremlin_run6 ()
 	// void()   gremlin_run6 =[ $run6.asc,      gremlin_run7 ] {gremlin_run(12);};
 	QCPP_STATE(34.0f, G->gremlin_run7);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(371766, 1, qct::gremlin_run);
+	QCPP_CALL(371775, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1603,7 +1603,7 @@ void gremlin_run7 ()
 	// void()   gremlin_run7 =[ $run7.asc,      gremlin_run8 ] {gremlin_run(8);};
 	QCPP_STATE(35.0f, G->gremlin_run8);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371770, 1, qct::gremlin_run);
+	QCPP_CALL(371779, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1614,7 +1614,7 @@ void gremlin_run8 ()
 	// void()   gremlin_run8 =[ $run8.asc,      gremlin_run9 ] {gremlin_run(0);};
 	QCPP_STATE(36.0f, G->gremlin_run9);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(371774, 1, qct::gremlin_run);
+	QCPP_CALL(371783, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1625,7 +1625,7 @@ void gremlin_run9 ()
 	// void()   gremlin_run9 =[ $run9.asc,      gremlin_run10 ] {gremlin_run(8);};
 	QCPP_STATE(37.0f, G->gremlin_run10);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371778, 1, qct::gremlin_run);
+	QCPP_CALL(371787, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1636,7 +1636,7 @@ void gremlin_run10 ()
 	// void()   gremlin_run10 =[ $run10.asc,      gremlin_run11 ] {gremlin_run(12);};
 	QCPP_STATE(38.0f, G->gremlin_run11);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(371782, 1, qct::gremlin_run);
+	QCPP_CALL(371791, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1647,7 +1647,7 @@ void gremlin_run11 ()
 	// void()   gremlin_run11 =[ $run11.asc,      gremlin_run12 ] {gremlin_run(16);};
 	QCPP_STATE(39.0f, G->gremlin_run12);
 	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(371786, 1, qct::gremlin_run);
+	QCPP_CALL(371795, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1658,7 +1658,7 @@ void gremlin_run12 ()
 	// void()   gremlin_run12 =[ $run12.asc,      gremlin_run1 ] {gremlin_run(16);};
 	QCPP_STATE(40.0f, G->gremlin_run1);
 	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(371790, 1, qct::gremlin_run);
+	QCPP_CALL(371799, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1669,7 +1669,7 @@ void gremlin_run13 ()
 	// void()   gremlin_run13 =[ $run13.asc,      gremlin_run14 ] {gremlin_run(12);};
 	QCPP_STATE(41.0f, G->gremlin_run14);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(371794, 1, qct::gremlin_run);
+	QCPP_CALL(371803, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1680,7 +1680,7 @@ void gremlin_run14 ()
 	// void()   gremlin_run14 =[ $run14.asc,      gremlin_run15 ] {gremlin_run(8);};
 	QCPP_STATE(42.0f, G->gremlin_run15);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(371798, 1, qct::gremlin_run);
+	QCPP_CALL(371807, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1691,7 +1691,7 @@ void gremlin_run15 ()
 	// void()   gremlin_run15 =[ $run15.asc,      gremlin_run1 ] {gremlin_run(0);};
 	QCPP_STATE(43.0f, G->gremlin_run1);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(371802, 1, qct::gremlin_run);
+	QCPP_CALL(371811, 1, qct::gremlin_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -1701,7 +1701,7 @@ void gremlin_jump1 ()
 	QCPP_ENTERF(6783, 2);
 	// void()   gremlin_jump1   =[ $jump1.asc,     gremlin_jump2   ] {ai_face();};
 	QCPP_STATE(44.0f, G->gremlin_jump2);
-	QCPP_CALL(371805, 0, qct::ai_face);
+	QCPP_CALL(371814, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1711,7 +1711,7 @@ void gremlin_jump2 ()
 	QCPP_ENTERF(6784, 2);
 	// void()   gremlin_jump2   =[ $jump2.asc,     gremlin_jump3   ] {ai_face();};
 	QCPP_STATE(45.0f, G->gremlin_jump3);
-	QCPP_CALL(371808, 0, qct::ai_face);
+	QCPP_CALL(371817, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1721,7 +1721,7 @@ void gremlin_jump3 ()
 	QCPP_ENTERF(6785, 2);
 	// void()   gremlin_jump3   =[ $jump3.asc,     gremlin_jump4   ] {ai_face();};
 	QCPP_STATE(46.0f, G->gremlin_jump4);
-	QCPP_CALL(371811, 0, qct::ai_face);
+	QCPP_CALL(371820, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1731,7 +1731,7 @@ void gremlin_jump4 ()
 	QCPP_ENTERF(6786, 2);
 	// void()   gremlin_jump4   =[ $jump4.asc,     gremlin_jump5   ] {ai_face();};
 	QCPP_STATE(47.0f, G->gremlin_jump5);
-	QCPP_CALL(371814, 0, qct::ai_face);
+	QCPP_CALL(371823, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1747,15 +1747,15 @@ void gremlin_jump5 ()
 	if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
 		// self.touch = Gremlin_JumpTouch;
-		QSETI(G->self, fld::touch, 371822, G->Gremlin_JumpTouch);
+		QSETI(G->self, fld::touch, 371831, G->Gremlin_JumpTouch);
 		// makevectors(self.angles);
 		QBUILTIN(qb::makevectors, E(G->self)->angles);
 		// self.origin_z = self.origin_z + 1;
-		QSETF(G->self, fld::origin_z, 371828, E(G->self)->origin.z + 1.0f);
+		QSETF(G->self, fld::origin_z, 371837, E(G->self)->origin.z + 1.0f);
 		// self.velocity = v_forward * 300 + '0 0 300';
-		QSETV3(G->self, fld::velocity, 371832, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 300.0f));
+		QSETV3(G->self, fld::velocity, 371841, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 300.0f));
 		// self.flags = self.flags - FL_ONGROUND;
-		QSETF(G->self, fld::flags, 371836, E(G->self)->flags - G->FL_ONGROUND_);
+		QSETF(G->self, fld::flags, 371845, E(G->self)->flags - G->FL_ONGROUND_);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -1817,7 +1817,7 @@ void gremlin_jump11 ()
 	// void()   gremlin_jump11   =[ $jump11.asc,     gremlin_jump1   ]
 	QCPP_STATE(54.0f, G->gremlin_jump1);
 	// self.nextthink = time + 3;
-	QSETF(G->self, fld::nextthink, 371853, G->time + 3.0f);
+	QSETF(G->self, fld::nextthink, 371862, G->time + 3.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1873,7 +1873,7 @@ void gremlin_shot1 ()
 	QCPP_ENTERF(6799, 6);
 	// void()   gremlin_shot1 = [$gfire1.asc, gremlin_shot2   ] {self.effects = self.effects | EF_MUZZLEFLASH;};
 	QCPP_STATE(135.0f, G->gremlin_shot2);
-	QSETF(G->self, fld::effects, 371869, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371878, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	QCPP_LEAVE(); return;
 }
 
@@ -1929,7 +1929,7 @@ void gremlin_nail1 ()
 	// void() gremlin_nail1   =[$gfire1.asc, gremlin_nail2  ]
 	QCPP_STATE(135.0f, G->gremlin_nail2);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371885, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371894, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun(4.0f);
 	// };
@@ -1943,7 +1943,7 @@ void gremlin_nail2 ()
 	// void() gremlin_nail2   =[$gfire1.asc, gremlin_nail3  ]
 	QCPP_STATE(135.0f, G->gremlin_nail3);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371893, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371902, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun(4.0f);
 	// };
@@ -1957,7 +1957,7 @@ void gremlin_nail3 ()
 	// void() gremlin_nail3   =[$gfire1.asc, gremlin_nail4  ]
 	QCPP_STATE(135.0f, G->gremlin_nail4);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371901, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371910, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun(4.0f);
 	// };
@@ -1971,7 +1971,7 @@ void gremlin_nail4 ()
 	// void() gremlin_nail4   =[$gfire1.asc, gremlin_nail5  ]
 	QCPP_STATE(135.0f, G->gremlin_nail5);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371909, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371918, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun(4.0f);
 	// };
@@ -1985,7 +1985,7 @@ void gremlin_nail5 ()
 	// void() gremlin_nail5   =[$gfire1.asc, gremlin_nail6  ]
 	QCPP_STATE(135.0f, G->gremlin_nail6);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371917, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371926, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun(4.0f);
 	// };
@@ -1999,7 +1999,7 @@ void gremlin_nail6 ()
 	// void() gremlin_nail6   =[$gfire1.asc, gremlin_nail7  ]
 	QCPP_STATE(135.0f, G->gremlin_nail7);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371925, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371934, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun(4.0f);
 	// };
@@ -2022,7 +2022,7 @@ void gremlin_laser1 ()
 	// void() gremlin_laser1   =[$gfire1.asc, gremlin_laser2  ]
 	QCPP_STATE(135.0f, G->gremlin_laser2);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371935, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371944, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun(4.0f);
 	// };
@@ -2036,7 +2036,7 @@ void gremlin_laser2 ()
 	// void() gremlin_laser2   =[$gfire1.asc, gremlin_laser3  ]
 	QCPP_STATE(135.0f, G->gremlin_laser3);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371943, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371952, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun(4.0f);
 	// };
@@ -2050,7 +2050,7 @@ void gremlin_laser3 ()
 	// void() gremlin_laser3   =[$gfire1.asc, gremlin_laser4  ]
 	QCPP_STATE(135.0f, G->gremlin_laser4);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371951, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371960, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun(4.0f);
 	// };
@@ -2064,7 +2064,7 @@ void gremlin_laser4 ()
 	// void() gremlin_laser4   =[$gfire1.asc, gremlin_laser5  ]
 	QCPP_STATE(135.0f, G->gremlin_laser5);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371959, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371968, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun(4.0f);
 	// };
@@ -2078,7 +2078,7 @@ void gremlin_laser5 ()
 	// void() gremlin_laser5   =[$gfire1.asc, gremlin_laser6  ]
 	QCPP_STATE(135.0f, G->gremlin_laser6);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371967, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371976, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun(4.0f);
 	// };
@@ -2092,7 +2092,7 @@ void gremlin_laser6 ()
 	// void() gremlin_laser6   =[$gfire1.asc, gremlin_laser7  ]
 	QCPP_STATE(135.0f, G->gremlin_laser7);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 371975, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 371984, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun(4.0f);
 	// };
@@ -2115,7 +2115,7 @@ void gremlin_light1 ()
 	// void() gremlin_light1   =[$gfire1.asc, gremlin_light2  ]
 	QCPP_STATE(135.0f, G->gremlin_light2);
 	// Gremlin_FireLightningGun();
-	QCPP_CALL(371983, 0, qct::Gremlin_FireLightningGun);
+	QCPP_CALL(371992, 0, qct::Gremlin_FireLightningGun);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2127,7 +2127,7 @@ void gremlin_light2 ()
 	// void() gremlin_light2 = [$gfire1.asc, gremlin_light3   ]
 	QCPP_STATE(135.0f, G->gremlin_light3);
 	// Gremlin_FireLightningGun();
-	QCPP_CALL(371986, 0, qct::Gremlin_FireLightningGun);
+	QCPP_CALL(371995, 0, qct::Gremlin_FireLightningGun);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2139,7 +2139,7 @@ void gremlin_light3 ()
 	// void() gremlin_light3   =[$gfire1.asc, gremlin_light4  ]
 	QCPP_STATE(135.0f, G->gremlin_light4);
 	// Gremlin_FireLightningGun();
-	QCPP_CALL(371989, 0, qct::Gremlin_FireLightningGun);
+	QCPP_CALL(371998, 0, qct::Gremlin_FireLightningGun);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2151,7 +2151,7 @@ void gremlin_light4 ()
 	// void() gremlin_light4 = [$gfire1.asc, gremlin_light5   ]
 	QCPP_STATE(135.0f, G->gremlin_light5);
 	// Gremlin_FireLightningGun();
-	QCPP_CALL(371992, 0, qct::Gremlin_FireLightningGun);
+	QCPP_CALL(372001, 0, qct::Gremlin_FireLightningGun);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2171,7 +2171,7 @@ void gremlin_rocket1 ()
 	QCPP_ENTERF(6824, 6);
 	// void()   gremlin_rocket1 = [$gfire1.asc, gremlin_rocket2   ] {self.effects = self.effects | EF_MUZZLEFLASH;};
 	QCPP_STATE(135.0f, G->gremlin_rocket2);
-	QSETF(G->self, fld::effects, 371999, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 372008, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	QCPP_LEAVE(); return;
 }
 
@@ -2227,7 +2227,7 @@ void gremlin_lunge1 ()
 	// void()   gremlin_lunge1   =[ $lunge1.asc,     gremlin_lunge2   ] {ai_charge(0);};
 	QCPP_STATE(124.0f, G->gremlin_lunge2);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372014, 1, qct::ai_charge);
+	QCPP_CALL(372023, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2238,7 +2238,7 @@ void gremlin_lunge2 ()
 	// void()   gremlin_lunge2   =[ $lunge2.asc,     gremlin_lunge3   ] {ai_charge(0);};
 	QCPP_STATE(125.0f, G->gremlin_lunge3);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372018, 1, qct::ai_charge);
+	QCPP_CALL(372027, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2249,7 +2249,7 @@ void gremlin_lunge3 ()
 	// void()   gremlin_lunge3   =[ $lunge3.asc,     gremlin_lunge4   ] {ai_charge(0);};
 	QCPP_STATE(126.0f, G->gremlin_lunge4);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372022, 1, qct::ai_charge);
+	QCPP_CALL(372031, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2260,7 +2260,7 @@ void gremlin_lunge4 ()
 	// void()   gremlin_lunge4   =[ $lunge4.asc,     gremlin_lunge5   ] {ai_charge(0);};
 	QCPP_STATE(127.0f, G->gremlin_lunge5);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372026, 1, qct::ai_charge);
+	QCPP_CALL(372035, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2271,7 +2271,7 @@ void gremlin_lunge5 ()
 	// void()   gremlin_lunge5   =[ $lunge5.asc,     gremlin_lunge6   ] {ai_charge(0);};
 	QCPP_STATE(128.0f, G->gremlin_lunge6);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372030, 1, qct::ai_charge);
+	QCPP_CALL(372039, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2282,7 +2282,7 @@ void gremlin_lunge6 ()
 	// void()   gremlin_lunge6   =[ $lunge6.asc,     gremlin_lunge7   ] {ai_charge(0);};
 	QCPP_STATE(129.0f, G->gremlin_lunge7);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372034, 1, qct::ai_charge);
+	QCPP_CALL(372043, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2293,7 +2293,7 @@ void gremlin_lunge7 ()
 	// void()   gremlin_lunge7   =[ $lunge7.asc,     gremlin_lunge8   ] {ai_charge(15);};
 	QCPP_STATE(130.0f, G->gremlin_lunge8);
 	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(372038, 1, qct::ai_charge);
+	QCPP_CALL(372047, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2304,9 +2304,9 @@ void gremlin_lunge8 ()
 	// void()   gremlin_lunge8   =[ $lunge8.asc,     gremlin_lunge9   ] {ai_charge(0);Gremlin_Melee(0);};
 	QCPP_STATE(131.0f, G->gremlin_lunge9);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372042, 1, qct::ai_charge);
+	QCPP_CALL(372051, 1, qct::ai_charge);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372044, 1, qct::Gremlin_Melee);
+	QCPP_CALL(372053, 1, qct::Gremlin_Melee);
 	QCPP_LEAVE(); return;
 }
 
@@ -2317,7 +2317,7 @@ void gremlin_lunge9 ()
 	// void()   gremlin_lunge9   =[ $lunge9.asc,     gremlin_lunge10] {ai_charge(0);};
 	QCPP_STATE(132.0f, G->gremlin_lunge10);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372048, 1, qct::ai_charge);
+	QCPP_CALL(372057, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2328,7 +2328,7 @@ void gremlin_lunge10 ()
 	// void()   gremlin_lunge10  =[ $lunge10.asc,    gremlin_lunge11] {ai_charge(0);};
 	QCPP_STATE(133.0f, G->gremlin_lunge11);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372052, 1, qct::ai_charge);
+	QCPP_CALL(372061, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2339,7 +2339,7 @@ void gremlin_lunge11 ()
 	// void()   gremlin_lunge11  =[ $lunge11.asc,    gremlin_run1] {ai_charge(0);};
 	QCPP_STATE(134.0f, G->gremlin_run1);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372056, 1, qct::ai_charge);
+	QCPP_CALL(372065, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2350,7 +2350,7 @@ void gremlin_claw1 ()
 	// void()   gremlin_claw1   =[ $attk1.asc,     gremlin_claw2   ] {ai_charge(0);};
 	QCPP_STATE(60.0f, G->gremlin_claw2);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372060, 1, qct::ai_charge);
+	QCPP_CALL(372069, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2361,7 +2361,7 @@ void gremlin_claw2 ()
 	// void()   gremlin_claw2   =[ $attk2.asc,     gremlin_claw3   ] {ai_charge(0);};
 	QCPP_STATE(61.0f, G->gremlin_claw3);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372064, 1, qct::ai_charge);
+	QCPP_CALL(372073, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2372,7 +2372,7 @@ void gremlin_claw3 ()
 	// void()   gremlin_claw3   =[ $attk3.asc,     gremlin_claw4   ] {ai_charge(0);};
 	QCPP_STATE(62.0f, G->gremlin_claw4);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372068, 1, qct::ai_charge);
+	QCPP_CALL(372077, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2383,7 +2383,7 @@ void gremlin_claw4 ()
 	// void()   gremlin_claw4   =[ $attk4.asc,     gremlin_claw5   ] {ai_charge(0);};
 	QCPP_STATE(63.0f, G->gremlin_claw5);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372072, 1, qct::ai_charge);
+	QCPP_CALL(372081, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2394,7 +2394,7 @@ void gremlin_claw5 ()
 	// void()   gremlin_claw5   =[ $attk5.asc,     gremlin_claw6   ] {ai_charge(0);};
 	QCPP_STATE(64.0f, G->gremlin_claw6);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372076, 1, qct::ai_charge);
+	QCPP_CALL(372085, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2405,9 +2405,9 @@ void gremlin_claw6 ()
 	// void()   gremlin_claw6   =[ $attk6.asc,     gremlin_claw7   ] {ai_charge(0);Gremlin_Melee(200);};
 	QCPP_STATE(65.0f, G->gremlin_claw7);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372080, 1, qct::ai_charge);
+	QCPP_CALL(372089, 1, qct::ai_charge);
 	F(OFS_PARM0) = 200.0f;
-	QCPP_CALL(372082, 1, qct::Gremlin_Melee);
+	QCPP_CALL(372091, 1, qct::Gremlin_Melee);
 	QCPP_LEAVE(); return;
 }
 
@@ -2418,7 +2418,7 @@ void gremlin_claw7 ()
 	// void()   gremlin_claw7   =[ $attk7.asc,     gremlin_claw8   ] {ai_charge(15);};
 	QCPP_STATE(66.0f, G->gremlin_claw8);
 	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(372086, 1, qct::ai_charge);
+	QCPP_CALL(372095, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2429,7 +2429,7 @@ void gremlin_claw8 ()
 	// void()   gremlin_claw8   =[ $attk8.asc,     gremlin_claw9   ] {ai_charge(0);};
 	QCPP_STATE(67.0f, G->gremlin_claw9);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372090, 1, qct::ai_charge);
+	QCPP_CALL(372099, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2440,7 +2440,7 @@ void gremlin_claw9 ()
 	// void()   gremlin_claw9   =[ $attk9.asc,     gremlin_claw10] {ai_charge(0);};
 	QCPP_STATE(68.0f, G->gremlin_claw10);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372094, 1, qct::ai_charge);
+	QCPP_CALL(372103, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2451,7 +2451,7 @@ void gremlin_claw10 ()
 	// void()   gremlin_claw10  =[ $attk10.asc,    gremlin_claw11] {ai_charge(0);};
 	QCPP_STATE(69.0f, G->gremlin_claw11);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372098, 1, qct::ai_charge);
+	QCPP_CALL(372107, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2462,7 +2462,7 @@ void gremlin_claw11 ()
 	// void()   gremlin_claw11  =[ $attk11.asc,    gremlin_run1] {ai_charge(0);};
 	QCPP_STATE(70.0f, G->gremlin_run1);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372102, 1, qct::ai_charge);
+	QCPP_CALL(372111, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2473,7 +2473,7 @@ void gremlin_gorge1 ()
 	// void()   gremlin_gorge1   =[ $maul1.asc,     gremlin_gorge2] {ai_charge(1);};
 	QCPP_STATE(71.0f, G->gremlin_gorge2);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(372106, 1, qct::ai_charge);
+	QCPP_CALL(372115, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2484,7 +2484,7 @@ void gremlin_gorge2 ()
 	// void()   gremlin_gorge2   =[ $maul2.asc,     gremlin_gorge3] {ai_charge(1);};
 	QCPP_STATE(72.0f, G->gremlin_gorge3);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(372110, 1, qct::ai_charge);
+	QCPP_CALL(372119, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2495,7 +2495,7 @@ void gremlin_gorge3 ()
 	// void()   gremlin_gorge3   =[ $maul3.asc,     gremlin_gorge4] {ai_charge(2);};
 	QCPP_STATE(73.0f, G->gremlin_gorge4);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(372114, 1, qct::ai_charge);
+	QCPP_CALL(372123, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2506,7 +2506,7 @@ void gremlin_gorge4 ()
 	// void()   gremlin_gorge4   =[ $maul4.asc,     gremlin_gorge5] {ai_charge(0);};
 	QCPP_STATE(74.0f, G->gremlin_gorge5);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372118, 1, qct::ai_charge);
+	QCPP_CALL(372127, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2517,7 +2517,7 @@ void gremlin_gorge5 ()
 	// void()   gremlin_gorge5   =[ $maul5.asc,     gremlin_gorge6] {ai_charge(0);};
 	QCPP_STATE(75.0f, G->gremlin_gorge6);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372122, 1, qct::ai_charge);
+	QCPP_CALL(372131, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2528,9 +2528,9 @@ void gremlin_gorge6 ()
 	// void()   gremlin_gorge6   =[ $maul6.asc,     gremlin_gorge7] {ai_charge(0);Gremlin_Gorge(200);};
 	QCPP_STATE(76.0f, G->gremlin_gorge7);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372126, 1, qct::ai_charge);
+	QCPP_CALL(372135, 1, qct::ai_charge);
 	F(OFS_PARM0) = 200.0f;
-	QCPP_CALL(372128, 1, qct::Gremlin_Gorge);
+	QCPP_CALL(372137, 1, qct::Gremlin_Gorge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2541,7 +2541,7 @@ void gremlin_gorge7 ()
 	// void()   gremlin_gorge7   =[ $maul7.asc,     gremlin_gorge8] {ai_charge(0);};
 	QCPP_STATE(77.0f, G->gremlin_gorge8);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372132, 1, qct::ai_charge);
+	QCPP_CALL(372141, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2552,9 +2552,9 @@ void gremlin_gorge8 ()
 	// void()   gremlin_gorge8   =[ $maul8.asc,     gremlin_gorge9] {ai_charge(0);Gremlin_Gorge(-200);};
 	QCPP_STATE(78.0f, G->gremlin_gorge9);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372136, 1, qct::ai_charge);
+	QCPP_CALL(372145, 1, qct::ai_charge);
 	F(OFS_PARM0) = -200.0f;
-	QCPP_CALL(372138, 1, qct::Gremlin_Gorge);
+	QCPP_CALL(372147, 1, qct::Gremlin_Gorge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2565,7 +2565,7 @@ void gremlin_gorge9 ()
 	// void()   gremlin_gorge9   =[ $maul9.asc,     gremlin_gorge10] {ai_charge(0);};
 	QCPP_STATE(79.0f, G->gremlin_gorge10);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372142, 1, qct::ai_charge);
+	QCPP_CALL(372151, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2576,7 +2576,7 @@ void gremlin_gorge10 ()
 	// void()   gremlin_gorge10   =[ $maul10.asc,     gremlin_gorge11] {ai_charge(0);};
 	QCPP_STATE(80.0f, G->gremlin_gorge11);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372146, 1, qct::ai_charge);
+	QCPP_CALL(372155, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2587,7 +2587,7 @@ void gremlin_gorge11 ()
 	// void()   gremlin_gorge11   =[ $maul11.asc,     gremlin_gorge12] {ai_charge(0);};
 	QCPP_STATE(81.0f, G->gremlin_gorge12);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372150, 1, qct::ai_charge);
+	QCPP_CALL(372159, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2598,7 +2598,7 @@ void gremlin_gorge12 ()
 	// void()   gremlin_gorge12   =[ $maul12.asc,     gremlin_gorge13] {ai_charge(0);};
 	QCPP_STATE(82.0f, G->gremlin_gorge13);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372154, 1, qct::ai_charge);
+	QCPP_CALL(372163, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2609,7 +2609,7 @@ void gremlin_gorge13 ()
 	// void()   gremlin_gorge13   =[ $maul13.asc,     gremlin_gorge1] {ai_charge(0);};
 	QCPP_STATE(83.0f, G->gremlin_gorge1);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(372158, 1, qct::ai_charge);
+	QCPP_CALL(372167, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -2619,7 +2619,7 @@ void gremlin_look1 ()
 	QCPP_ENTERF(6865, 5);
 	// void()   gremlin_look1   =[ $look1.asc,     gremlin_look2] {self.nextthink = time + 0.2;};
 	QCPP_STATE(90.0f, G->gremlin_look2);
-	QSETF(G->self, fld::nextthink, 372162, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 372171, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2629,7 +2629,7 @@ void gremlin_look2 ()
 	QCPP_ENTERF(6866, 5);
 	// void()   gremlin_look2   =[ $look2.asc,     gremlin_look3] {self.nextthink = time + 0.2;};
 	QCPP_STATE(91.0f, G->gremlin_look3);
-	QSETF(G->self, fld::nextthink, 372167, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 372176, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2639,7 +2639,7 @@ void gremlin_look3 ()
 	QCPP_ENTERF(6867, 5);
 	// void()   gremlin_look3   =[ $look3.asc,     gremlin_look4] {self.nextthink = time + 0.2;};
 	QCPP_STATE(92.0f, G->gremlin_look4);
-	QSETF(G->self, fld::nextthink, 372172, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 372181, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2649,7 +2649,7 @@ void gremlin_look4 ()
 	QCPP_ENTERF(6868, 5);
 	// void()   gremlin_look4   =[ $look4.asc,     gremlin_look5] {self.nextthink = time + 0.2;};
 	QCPP_STATE(93.0f, G->gremlin_look5);
-	QSETF(G->self, fld::nextthink, 372177, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 372186, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2659,7 +2659,7 @@ void gremlin_look5 ()
 	QCPP_ENTERF(6869, 5);
 	// void()   gremlin_look5   =[ $look5.asc,     gremlin_look6] {self.nextthink = time + 0.2;};
 	QCPP_STATE(94.0f, G->gremlin_look6);
-	QSETF(G->self, fld::nextthink, 372182, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 372191, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2669,7 +2669,7 @@ void gremlin_look6 ()
 	QCPP_ENTERF(6870, 5);
 	// void()   gremlin_look6   =[ $look6.asc,     gremlin_look7] {self.nextthink = time + 0.2;};
 	QCPP_STATE(95.0f, G->gremlin_look7);
-	QSETF(G->self, fld::nextthink, 372187, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 372196, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2679,7 +2679,7 @@ void gremlin_look7 ()
 	QCPP_ENTERF(6871, 5);
 	// void()   gremlin_look7   =[ $look7.asc,     gremlin_look8] {self.nextthink = time + 0.2;};
 	QCPP_STATE(96.0f, G->gremlin_look8);
-	QSETF(G->self, fld::nextthink, 372192, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 372201, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2689,7 +2689,7 @@ void gremlin_look8 ()
 	QCPP_ENTERF(6872, 5);
 	// void()   gremlin_look8   =[ $look8.asc,     gremlin_look9] {self.nextthink = time + 0.2;};
 	QCPP_STATE(97.0f, G->gremlin_look9);
-	QSETF(G->self, fld::nextthink, 372197, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 372206, G->time + 0.200000003f);
 	QCPP_LEAVE(); return;
 }
 
@@ -2703,7 +2703,7 @@ void gremlin_look9 ()
 	if (E(E(G->self)->oldenemy)->health > 0.0f)
 	{
 		// self.enemy = self.oldenemy;
-		QSETI(G->self, fld::enemy, 372206, E(G->self)->oldenemy);
+		QSETI(G->self, fld::enemy, 372215, E(G->self)->oldenemy);
 		// HuntTarget();
 		qc::HuntTarget();
 		// };
@@ -2903,12 +2903,12 @@ void gremlin_glook20 ()
 	// GremlinDropBackpack();
 	qc::GremlinDropBackpack();
 	// self.stoleweapon = FALSE;
-	QSETF(G->self, fld::stoleweapon, 372258, 0.0f);
+	QSETF(G->self, fld::stoleweapon, 372267, 0.0f);
 	// if(self.oldenemy.health > 0)
 	if (E(E(G->self)->oldenemy)->health > 0.0f)
 	{
 		// self.enemy = self.oldenemy;
-		QSETI(G->self, fld::enemy, 372265, E(G->self)->oldenemy);
+		QSETI(G->self, fld::enemy, 372274, E(G->self)->oldenemy);
 		// HuntTarget();
 		qc::HuntTarget();
 		// };
@@ -2935,7 +2935,7 @@ void gremlin_pain1 ()
 	// void()   gremlin_pain1   =[ $pain1.asc,     gremlin_pain2   ] {ai_back(4);};
 	QCPP_STATE(100.0f, G->gremlin_pain2);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(372279, 1, qct::ai_back);
+	QCPP_CALL(372288, 1, qct::ai_back);
 	QCPP_LEAVE(); return;
 }
 
@@ -2946,7 +2946,7 @@ void gremlin_pain2 ()
 	// void()   gremlin_pain2   =[ $pain2.asc,     gremlin_pain3   ] {ai_back(4);};
 	QCPP_STATE(101.0f, G->gremlin_pain3);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(372283, 1, qct::ai_back);
+	QCPP_CALL(372292, 1, qct::ai_back);
 	QCPP_LEAVE(); return;
 }
 
@@ -2957,7 +2957,7 @@ void gremlin_pain3 ()
 	// void()   gremlin_pain3   =[ $pain3.asc,     gremlin_pain4   ] {ai_back(2);};
 	QCPP_STATE(102.0f, G->gremlin_pain4);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(372287, 1, qct::ai_back);
+	QCPP_CALL(372296, 1, qct::ai_back);
 	QCPP_LEAVE(); return;
 }
 
@@ -2977,7 +2977,7 @@ void gremlin_gunpain1 ()
 	// void()   gremlin_gunpain1   =[ $gpain1.asc,     gremlin_gunpain2   ] {ai_back(4);};
 	QCPP_STATE(161.0f, G->gremlin_gunpain2);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(372293, 1, qct::ai_back);
+	QCPP_CALL(372302, 1, qct::ai_back);
 	QCPP_LEAVE(); return;
 }
 
@@ -2988,7 +2988,7 @@ void gremlin_gunpain2 ()
 	// void()   gremlin_gunpain2   =[ $gpain2.asc,     gremlin_gunpain3   ] {ai_back(2);};
 	QCPP_STATE(162.0f, G->gremlin_gunpain3);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(372297, 1, qct::ai_back);
+	QCPP_CALL(372306, 1, qct::ai_back);
 	QCPP_LEAVE(); return;
 }
 
@@ -3012,9 +3012,9 @@ void gremlin_pain (int attacker, float)
 	if (QI(t0))
 	{
 		// self.gorging = FALSE;
-		QSETF(G->self, fld::gorging, 372304, 0.0f);
+		QSETF(G->self, fld::gorging, 372313, 0.0f);
 		// self.enemy = attacker;
-		QSETI(G->self, fld::enemy, 372306, attacker);
+		QSETI(G->self, fld::enemy, 372315, attacker);
 		// FoundTarget();
 		qc::FoundTarget();
 	}
@@ -3031,26 +3031,26 @@ void gremlin_pain (int attacker, float)
 		QCPP_LEAVE(); return;
 	}
 	// self.pain_finished = time + 1;
-	QSETF(G->self, fld::pain_finished, 372318, G->time + 1.0f);
+	QSETF(G->self, fld::pain_finished, 372327, G->time + 1.0f);
 	// r = random();
 	r = qbi::random();
 	// if(r<0.33)
 	if (r < 0.330000013f)
 	{
 		// sound(self, CHAN_VOICE, "grem/pain1.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62184, "grem/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62191, "grem/pain1.wav"), 1.0f, G->TRUE_);
 		// else if(r<0.66)
 	}
 	else if (r < 0.660000026f)
 	{
 		// sound(self, CHAN_VOICE, "grem/pain2.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62185, "grem/pain2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62192, "grem/pain2.wav"), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "grem/pain3.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62186, "grem/pain3.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62193, "grem/pain3.wav"), 1.0f, G->TRUE_);
 		// if(self.stoleweapon && self.weapon != WID_AXE)
 	}
 	t0 = E(G->self)->stoleweapon;
@@ -3078,9 +3078,9 @@ void gremlin_spawn1 ()
 	QCPP_ENTERF(6902, 7);
 	// void()   gremlin_spawn1 =[ $spawn1.asc,      gremlin_spawn2 ] {self.nextthink = time + 0.3;
 	QCPP_STATE(84.0f, G->gremlin_spawn2);
-	QSETF(G->self, fld::nextthink, 372359, G->time + 0.300000012f);
+	QSETF(G->self, fld::nextthink, 372368, G->time + 0.300000012f);
 	// self.th_pain = SUB_NullPain;
-	QSETI(G->self, fld::th_pain, 372361, G->SUB_NullPain);
+	QSETI(G->self, fld::th_pain, 372370, G->SUB_NullPain);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3091,7 +3091,7 @@ void gremlin_spawn2 ()
 	QCPP_ENTERF(6903, 5);
 	// void()   gremlin_spawn2 =[ $spawn2.asc,      gremlin_spawn3 ] {self.nextthink = time + 0.3;};
 	QCPP_STATE(85.0f, G->gremlin_spawn3);
-	QSETF(G->self, fld::nextthink, 372366, G->time + 0.300000012f);
+	QSETF(G->self, fld::nextthink, 372375, G->time + 0.300000012f);
 	QCPP_LEAVE(); return;
 }
 
@@ -3101,7 +3101,7 @@ void gremlin_spawn3 ()
 	QCPP_ENTERF(6904, 5);
 	// void()   gremlin_spawn3 =[ $spawn3.asc,      gremlin_spawn4 ] {self.nextthink = time + 0.3;};
 	QCPP_STATE(86.0f, G->gremlin_spawn4);
-	QSETF(G->self, fld::nextthink, 372371, G->time + 0.300000012f);
+	QSETF(G->self, fld::nextthink, 372380, G->time + 0.300000012f);
 	QCPP_LEAVE(); return;
 }
 
@@ -3111,7 +3111,7 @@ void gremlin_spawn4 ()
 	QCPP_ENTERF(6905, 5);
 	// void()   gremlin_spawn4 =[ $spawn4.asc,      gremlin_spawn5 ] {self.nextthink = time + 0.3;};
 	QCPP_STATE(87.0f, G->gremlin_spawn5);
-	QSETF(G->self, fld::nextthink, 372376, G->time + 0.300000012f);
+	QSETF(G->self, fld::nextthink, 372385, G->time + 0.300000012f);
 	QCPP_LEAVE(); return;
 }
 
@@ -3121,7 +3121,7 @@ void gremlin_spawn5 ()
 	QCPP_ENTERF(6906, 5);
 	// void()   gremlin_spawn5 =[ $spawn5.asc,      gremlin_spawn6 ] {self.nextthink = time + 0.3;};
 	QCPP_STATE(88.0f, G->gremlin_spawn6);
-	QSETF(G->self, fld::nextthink, 372381, G->time + 0.300000012f);
+	QSETF(G->self, fld::nextthink, 372390, G->time + 0.300000012f);
 	QCPP_LEAVE(); return;
 }
 
@@ -3132,7 +3132,7 @@ void gremlin_spawn6 ()
 	// void()   gremlin_spawn6 =[ $spawn6.asc,      gremlin_run1 ] {
 	QCPP_STATE(89.0f, G->gremlin_run1);
 	// self.th_pain = gremlin_pain;
-	QSETI(G->self, fld::th_pain, 372385, G->gremlin_pain);
+	QSETI(G->self, fld::th_pain, 372394, G->gremlin_pain);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3146,10 +3146,10 @@ void gremlin_die1 ()
 	// sound(self, CHAN_VOICE, "grem/death.wav", 1, ATTN_NORM);};
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(62187, "grem/death.wav");
+	I(OFS_PARM2) = QSTR(62194, "grem/death.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(372394, 5, qct::sound);
+	QCPP_CALL(372403, 5, qct::sound);
 	QCPP_LEAVE(); return;
 }
 
@@ -3160,7 +3160,7 @@ void gremlin_die2 ()
 	// void()   gremlin_die2    =[ $death2.asc,    gremlin_die3 ] {ai_forward(2);};
 	QCPP_STATE(105.0f, G->gremlin_die3);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(372398, 1, qct::ai_forward);
+	QCPP_CALL(372407, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3171,7 +3171,7 @@ void gremlin_die3 ()
 	// void()   gremlin_die3    =[ $death3.asc,    gremlin_die4 ] {ai_forward(1);};
 	QCPP_STATE(106.0f, G->gremlin_die4);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(372402, 1, qct::ai_forward);
+	QCPP_CALL(372411, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3182,7 +3182,7 @@ void gremlin_die4 ()
 	// void()   gremlin_die4    =[ $death4.asc,    gremlin_die5 ] {ai_forward(2);};
 	QCPP_STATE(107.0f, G->gremlin_die5);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(372406, 1, qct::ai_forward);
+	QCPP_CALL(372415, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3193,7 +3193,7 @@ void gremlin_die5 ()
 	// void()   gremlin_die5    =[ $death5.asc,    gremlin_die6 ] {ai_forward(1);};
 	QCPP_STATE(108.0f, G->gremlin_die6);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(372410, 1, qct::ai_forward);
+	QCPP_CALL(372419, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3204,7 +3204,7 @@ void gremlin_die6 ()
 	// void()   gremlin_die6    =[ $death6.asc,    gremlin_die7 ]
 	QCPP_STATE(109.0f, G->gremlin_die7);
 	// {self.solid = SOLID_NOT;};
-	QSETF(G->self, fld::solid, 372413, 0.0f);
+	QSETF(G->self, fld::solid, 372422, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -3215,7 +3215,7 @@ void gremlin_die7 ()
 	// void()   gremlin_die7    =[ $death7.asc,    gremlin_die8 ] {ai_forward(2);};
 	QCPP_STATE(110.0f, G->gremlin_die8);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(372418, 1, qct::ai_forward);
+	QCPP_CALL(372427, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3226,7 +3226,7 @@ void gremlin_die8 ()
 	// void()   gremlin_die8    =[ $death8.asc,    gremlin_die9 ] {ai_forward(1);};
 	QCPP_STATE(111.0f, G->gremlin_die9);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(372422, 1, qct::ai_forward);
+	QCPP_CALL(372431, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3237,7 +3237,7 @@ void gremlin_die9 ()
 	// void()   gremlin_die9    =[ $death9.asc,    gremlin_die10 ] {ai_forward(2);};
 	QCPP_STATE(112.0f, G->gremlin_die10);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(372426, 1, qct::ai_forward);
+	QCPP_CALL(372435, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3248,7 +3248,7 @@ void gremlin_die10 ()
 	// void()   gremlin_die10    =[ $death10.asc,    gremlin_die11 ] {ai_forward(1);};
 	QCPP_STATE(113.0f, G->gremlin_die11);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(372430, 1, qct::ai_forward);
+	QCPP_CALL(372439, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3259,7 +3259,7 @@ void gremlin_die11 ()
 	// void()   gremlin_die11    =[ $death11.asc,    gremlin_die12 ] {ai_forward(2);};
 	QCPP_STATE(114.0f, G->gremlin_die12);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(372434, 1, qct::ai_forward);
+	QCPP_CALL(372443, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -3279,26 +3279,26 @@ void gremlin_gib ()
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(53738, "player/udeath.wav");
+	I(OFS_PARM2) = QSTR(53745, "player/udeath.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(372443, 5, qct::sound);
+	QCPP_CALL(372452, 5, qct::sound);
 	// ThrowHead ("progs/h_grem.mdl", -35);
-	I(OFS_PARM0) = QSTR(53711, "progs/h_grem.mdl");
+	I(OFS_PARM0) = QSTR(53718, "progs/h_grem.mdl");
 	F(OFS_PARM1) = -35.0f;
-	QCPP_CALL(372446, 2, qct::ThrowHead);
+	QCPP_CALL(372455, 2, qct::ThrowHead);
 	// ThrowGib("progs/gib1.mdl", -35);
-	I(OFS_PARM0) = QSTR(53695, "progs/gib1.mdl");
+	I(OFS_PARM0) = QSTR(53702, "progs/gib1.mdl");
 	F(OFS_PARM1) = -35.0f;
-	QCPP_CALL(372449, 2, qct::ThrowGib);
+	QCPP_CALL(372458, 2, qct::ThrowGib);
 	// ThrowGib("progs/gib1.mdl", -35);
-	I(OFS_PARM0) = QSTR(53695, "progs/gib1.mdl");
+	I(OFS_PARM0) = QSTR(53702, "progs/gib1.mdl");
 	F(OFS_PARM1) = -35.0f;
-	QCPP_CALL(372452, 2, qct::ThrowGib);
+	QCPP_CALL(372461, 2, qct::ThrowGib);
 	// ThrowGib("progs/gib1.mdl", -35);
-	I(OFS_PARM0) = QSTR(53695, "progs/gib1.mdl");
+	I(OFS_PARM0) = QSTR(53702, "progs/gib1.mdl");
 	F(OFS_PARM1) = -35.0f;
-	QCPP_CALL(372455, 2, qct::ThrowGib);
+	QCPP_CALL(372464, 2, qct::ThrowGib);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3314,17 +3314,17 @@ void gremlin_flip1 ()
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
 	// self.origin_z = self.origin_z + 1;
-	QSETF(G->self, fld::origin_z, 372463, E(G->self)->origin.z + 1.0f);
+	QSETF(G->self, fld::origin_z, 372472, E(G->self)->origin.z + 1.0f);
 	// self.velocity = '0 0 350' - (v_forward * 200);
-	QSETV3(G->self, fld::velocity, 372467, glm::vec3(0.0f, 0.0f, 350.0f) - (G->v_forward * 200.0f));
+	QSETV3(G->self, fld::velocity, 372476, glm::vec3(0.0f, 0.0f, 350.0f) - (G->v_forward * 200.0f));
 	// if(self.flags & FL_ONGROUND)
 	if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
 		// self.flags = self.flags - FL_ONGROUND;
-		QSETF(G->self, fld::flags, 372475, E(G->self)->flags - G->FL_ONGROUND_);
+		QSETF(G->self, fld::flags, 372484, E(G->self)->flags - G->FL_ONGROUND_);
 	}
 	// sound(self, CHAN_VOICE, "grem/death.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62187, "grem/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62194, "grem/death.wav"), 1.0f, G->TRUE_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3335,7 +3335,7 @@ void gremlin_flip2 ()
 	QCPP_ENTERF(6922, 2);
 	// void()   gremlin_flip2    =[ $flip2.asc,    gremlin_flip3 ] {ai_face();};
 	QCPP_STATE(117.0f, G->gremlin_flip3);
-	QCPP_CALL(372485, 0, qct::ai_face);
+	QCPP_CALL(372494, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -3372,7 +3372,7 @@ void gremlin_flip6 ()
 	QCPP_ENTERF(6926, 4);
 	// void()   gremlin_flip6    =[ $flip6.asc,    gremlin_flip7 ] {self.touch = Gremlin_FlipTouch;};
 	QCPP_STATE(121.0f, G->gremlin_flip7);
-	QSETI(G->self, fld::touch, 372494, G->Gremlin_FlipTouch);
+	QSETI(G->self, fld::touch, 372503, G->Gremlin_FlipTouch);
 	QCPP_LEAVE(); return;
 }
 
@@ -3403,7 +3403,7 @@ void gremlin_flip7 ()
 	// void()   gremlin_flip7    =[ $flip7.asc,    gremlin_flip_stuck ]
 	QCPP_STATE(122.0f, G->gremlin_flip_stuck);
 	// self.nextthink = time + 3;
-	QSETF(G->self, fld::nextthink, 372507, G->time + 3.0f);
+	QSETF(G->self, fld::nextthink, 372516, G->time + 3.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3418,7 +3418,7 @@ void gremlin_flip8 ()
 	if (E(G->self)->vr_corpse != 2.0f && !E(G->self)->vr_corpse_dying)
 	{
 		// self.solid = SOLID_NOT;
-		QSETF(G->self, fld::solid, 372518, 0.0f);
+		QSETF(G->self, fld::solid, 372527, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -3441,59 +3441,59 @@ void GremlinDropBackpack ()
 	// item = spawn();
 	item = QBUILTINI(qb::spawn);
 	// item.origin = self.origin - '0 0 24';
-	QSETV3(item, fld::origin, 372534, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 24.0f));
+	QSETV3(item, fld::origin, 372543, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 24.0f));
 	// item.ammo_shells = self.ammo_shells;
-	QSETF(item, fld::ammo_shells, 372537, E(G->self)->ammo_shells);
+	QSETF(item, fld::ammo_shells, 372546, E(G->self)->ammo_shells);
 	// item.ammo_nails = self.ammo_nails;
-	QSETF(item, fld::ammo_nails, 372540, E(G->self)->ammo_nails);
+	QSETF(item, fld::ammo_nails, 372549, E(G->self)->ammo_nails);
 	// item.ammo_rockets = self.ammo_rockets;
-	QSETF(item, fld::ammo_rockets, 372543, E(G->self)->ammo_rockets);
+	QSETF(item, fld::ammo_rockets, 372552, E(G->self)->ammo_rockets);
 	// item.ammo_cells = self.ammo_cells;
-	QSETF(item, fld::ammo_cells, 372546, E(G->self)->ammo_cells);
+	QSETF(item, fld::ammo_cells, 372555, E(G->self)->ammo_cells);
 	// if(item.ammo_shells < 0) { item.ammo_shells = 0; }
 	if (E(item)->ammo_shells < 0.0f)
 	{
-		QSETF(item, fld::ammo_shells, 372551, 0.0f);
+		QSETF(item, fld::ammo_shells, 372560, 0.0f);
 	}
 	// if(item.ammo_nails < 0) { item.ammo_nails = 0; }
 	if (E(item)->ammo_nails < 0.0f)
 	{
-		QSETF(item, fld::ammo_nails, 372556, 0.0f);
+		QSETF(item, fld::ammo_nails, 372565, 0.0f);
 	}
 	// if(item.ammo_rockets < 0) { item.ammo_rockets = 0; }
 	if (E(item)->ammo_rockets < 0.0f)
 	{
-		QSETF(item, fld::ammo_rockets, 372561, 0.0f);
+		QSETF(item, fld::ammo_rockets, 372570, 0.0f);
 	}
 	// if(item.ammo_cells < 0) { item.ammo_cells = 0; }
 	if (E(item)->ammo_cells < 0.0f)
 	{
-		QSETF(item, fld::ammo_cells, 372566, 0.0f);
+		QSETF(item, fld::ammo_cells, 372575, 0.0f);
 	}
 	// item.velocity_z = 300;
-	QSETF(item, fld::velocity_z, 372568, 300.0f);
+	QSETF(item, fld::velocity_z, 372577, 300.0f);
 	// item.velocity_x = -100 + (random() * 200);
 	t0 = qbi::random() * 200.0f;
-	QSETF(item, fld::velocity, 372573, -100.0f + t0);
+	QSETF(item, fld::velocity, 372582, -100.0f + t0);
 	// item.velocity_y = -100 + (random() * 200);
 	t0 = qbi::random() * 200.0f;
-	QSETF(item, fld::velocity_y, 372578, -100.0f + t0);
+	QSETF(item, fld::velocity_y, 372587, -100.0f + t0);
 	// item.flags = FL_ITEM;
-	QSETF(item, fld::flags, 372580, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	QSETF(item, fld::flags, 372589, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	// item.solid = SOLID_TRIGGER;
-	QSETF(item, fld::solid, 372582, G->TRUE_);
+	QSETF(item, fld::solid, 372591, G->TRUE_);
 	// item.movetype = MOVETYPE_TOSS;
-	QSETF(item, fld::movetype, 372584, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(item, fld::movetype, 372593, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setmodel(item, "progs/backpack.mdl");
-	QBUILTIN(qb::setmodel, item, QSTR(54026, "progs/backpack.mdl"));
+	QBUILTIN(qb::setmodel, item, QSTR(54033, "progs/backpack.mdl"));
 	// setsize(item, '-8 -8 0', '8 8 24');
 	QBUILTIN(qb::setsize, item, glm::vec3(-8.0f, -8.0f, 0.0f), glm::vec3(8.0f, 8.0f, 24.0f));
 	// item.touch = BackpackTouch;
-	QSETI(item, fld::touch, 372593, G->BackpackTouch);
+	QSETI(item, fld::touch, 372602, G->BackpackTouch);
 	// item.nextthink = time + 120;    // remove after 2 minutes
-	QSETF(item, fld::nextthink, 372596, G->time + 120.0f);
+	QSETF(item, fld::nextthink, 372605, G->time + 120.0f);
 	// item.think = SUB_Remove;
-	QSETI(item, fld::think, 372598, G->SUB_Remove);
+	QSETI(item, fld::think, 372607, G->SUB_Remove);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -3502,7 +3502,7 @@ void GremlinDropBackpack ()
 void gremlin_die ()
 {
 	QCPP_ENTERF(6931, 1);
-	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float dot, t0;
 	glm::vec3 vec;
 	// GremlinDropBackpack();
@@ -3513,7 +3513,7 @@ void gremlin_die ()
 		// CreateWeaponDrop(self, self.weapon, self.origin);
 		qc::CreateWeaponDrop(G->self, E(G->self)->weapon, E(G->self)->origin);
 		// self.stoleweapon = FALSE;
-		QSETF(G->self, fld::stoleweapon, 372609, 0.0f);
+		QSETF(G->self, fld::stoleweapon, 372618, 0.0f);
 	}
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
@@ -3525,15 +3525,15 @@ void gremlin_die ()
 	if (E(G->self)->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53738, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead("progs/h_grem.mdl", self.health);
-		qc::ThrowHead(QSTR(53711, "progs/h_grem.mdl"), E(G->self)->health);
+		qc::ThrowHead(QSTR(53718, "progs/h_grem.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTR(53695, "progs/gib1.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTR(53695, "progs/gib1.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTR(53695, "progs/gib1.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), E(G->self)->health);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -3577,7 +3577,7 @@ void Gremlin_MeleeAttack ()
 		if (E(G->self)->weapon != 2.0f)
 		{
 			// objerror("gremlin meleeing with stolen weapon");
-			QBUILTIN(qb::objerror, QSTR(62197, "gremlin meleeing with stolen weapon"));
+			QBUILTIN(qb::objerror, QSTR(62204, "gremlin meleeing with stolen weapon"));
 		}
 		// else if((self.enemy.flags & FL_CLIENT) && random() < 0.4)
 	}
@@ -3641,7 +3641,7 @@ float GremlinCheckNoAmmo ()
 		return QRET(G->TRUE_);
 	}
 	// self.stoleweapon = FALSE;
-	QSETF(G->self, fld::stoleweapon, 372702, 0.0f);
+	QSETF(G->self, fld::stoleweapon, 372711, 0.0f);
 	// return FALSE;
 	return QRET(0.0f);
 }
@@ -3653,7 +3653,7 @@ int GremlinFindVictim ()
 	float dist, head_dist, t0, t2;
 	int head, selected, t1;
 	// self.search_time = time + 1.0;
-	t1 = QCPP_ADDRESS(G->self, fld::search_time, 372706);
+	t1 = QCPP_ADDRESS(G->self, fld::search_time, 372715);
 	QCPP_STOREP(t1, QI(G->time + 1.0f));
 	// selected = world;
 	selected = G->world;
@@ -3727,7 +3727,7 @@ int GremlinFindVictim ()
 	}
 	// }
 	// self.lastvictim = selected;
-	QSETI(G->self, fld::lastvictim, 372764, selected);
+	QSETI(G->self, fld::lastvictim, 372773, selected);
 	// return selected;
 	return QRET(selected);
 }
@@ -3747,32 +3747,32 @@ void Gremlin_FireRocket ()
 	}
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
 	t0 = E(G->self)->ammo_rockets - 1.0f;
-	QSETF(G->self, fld::ammo_rockets, 372775, t0);
-	QSETF(G->self, fld::currentammo, 372777, t0);
+	QSETF(G->self, fld::ammo_rockets, 372784, t0);
+	QSETF(G->self, fld::currentammo, 372786, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 372781, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 372790, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56730, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 372789, -2.0f);
+	QSETF(G->self, fld::punchangle_x, 372798, -2.0f);
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
-	QSETI(missile, fld::owner, 372793, G->self);
+	QSETI(missile, fld::owner, 372802, G->self);
 	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag(missile);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
-	QSETF(missile, fld::movetype, 372797, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	QSETF(missile, fld::movetype, 372806, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 372799, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 372808, G->VR_ATT_DAGGER_);
 	// missile.classname = "missile";
-	QSETI(missile, fld::classname, 372801, QSTR(55208, "missile"));
+	QSETI(missile, fld::classname, 372810, QSTR(55215, "missile"));
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(G->self, fld::v_angle, 372811, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 372820, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 * v_right + crandom()* 0.1 *v_up;
@@ -3783,21 +3783,21 @@ void Gremlin_FireRocket ()
 	// missile.velocity = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	QSETV(OFS_PARM0, qbi::normalize(dir));
 	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(372827, 2, qct::VR_AimCone_Bend);
-	QSETV3(missile, fld::velocity, 372828, QV(OFS_RETURN));
+	QCPP_CALL(372836, 2, qct::VR_AimCone_Bend);
+	QSETV3(missile, fld::velocity, 372837, QV(OFS_RETURN));
 	// missile.velocity = missile.velocity * 1000;
-	QSETV3(missile, fld::velocity, 372832, E(missile)->velocity * 1000.0f);
+	QSETV3(missile, fld::velocity, 372841, E(missile)->velocity * 1000.0f);
 	// missile.angles = vectoangles(missile.velocity);
 	QBUILTIN(qb::vectoangles, E(missile)->velocity);
-	QSETV3(missile, fld::angles, 372836, QV(OFS_RETURN));
+	QSETV3(missile, fld::angles, 372845, QV(OFS_RETURN));
 	// missile.touch = T_MissileTouch;
-	QSETI(missile, fld::touch, 372838, G->T_MissileTouch);
+	QSETI(missile, fld::touch, 372847, G->T_MissileTouch);
 	// missile.nextthink = time + 5;
-	QSETF(missile, fld::nextthink, 372841, G->time + 5.0f);
+	QSETF(missile, fld::nextthink, 372850, G->time + 5.0f);
 	// missile.think = SUB_Remove;
-	QSETI(missile, fld::think, 372843, G->SUB_Remove);
+	QSETI(missile, fld::think, 372852, G->SUB_Remove);
 	// setmodel(missile, "progs/missile.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(56732, "progs/missile.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(56739, "progs/missile.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + v_forward*8 + '0 0 16');
@@ -3820,18 +3820,18 @@ void Gremlin_FireNailGun (float)
 	}
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
 	t0 = E(G->self)->ammo_nails - 1.0f;
-	QSETF(G->self, fld::ammo_nails, 372868, t0);
-	QSETF(G->self, fld::currentammo, 372870, t0);
+	QSETF(G->self, fld::ammo_nails, 372877, t0);
+	QSETF(G->self, fld::currentammo, 372879, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 372874, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 372883, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56734, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(G->self, fld::v_angle, 372890, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 372899, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 * v_right + crandom()* 0.1 *v_up;
@@ -3842,7 +3842,7 @@ void Gremlin_FireNailGun (float)
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	QSETV(OFS_PARM0, qbi::normalize(dir));
 	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(372906, 2, qct::VR_AimCone_Bend);
+	QCPP_CALL(372915, 2, qct::VR_AimCone_Bend);
 	dir = QV(OFS_RETURN);
 	// launch_spike (self.origin + '0 0 16', dir);
 	qc::launch_spike(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f), dir);
@@ -3864,18 +3864,18 @@ void Gremlin_FireLaserGun (float)
 	}
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
 	t0 = E(G->self)->ammo_cells - 1.0f;
-	QSETF(G->self, fld::ammo_cells, 372921, t0);
-	QSETF(G->self, fld::currentammo, 372923, t0);
+	QSETF(G->self, fld::ammo_cells, 372930, t0);
+	QSETF(G->self, fld::currentammo, 372932, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 372927, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 372936, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56734, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(G->self, fld::v_angle, 372943, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 372952, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 * v_right + crandom()* 0.1 *v_up;
@@ -3905,18 +3905,18 @@ void Gremlin_FireShotGun ()
 	}
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 1;
 	t0 = E(G->self)->ammo_shells - 1.0f;
-	QSETF(G->self, fld::ammo_shells, 372973, t0);
-	QSETF(G->self, fld::currentammo, 372975, t0);
+	QSETF(G->self, fld::ammo_shells, 372982, t0);
+	QSETF(G->self, fld::currentammo, 372984, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 372979, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 372988, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/guncock.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56963, "weapons/guncock.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56970, "weapons/guncock.wav"), 1.0f, G->TRUE_);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(G->self, fld::v_angle, 372995, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 373004, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 *v_right + crandom()* 0.1 *v_up;
@@ -3928,7 +3928,7 @@ void Gremlin_FireShotGun ()
 	dir = qbi::normalize(dir);
 	// self.v_angle = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(G->self, fld::v_angle, 373012, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 373021, QV(OFS_RETURN));
 	// EnemyFireBullets(6, dir, '0.04 0.04 0');
 	qc::EnemyFireBullets(6.0f, dir, glm::vec3(0.0399999991f, 0.0399999991f, 0.0f));
 	// };
@@ -3949,18 +3949,18 @@ void Gremlin_FireSuperShotGun ()
 	}
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 2;
 	t0 = E(G->self)->ammo_shells - 2.0f;
-	QSETF(G->self, fld::ammo_shells, 373027, t0);
-	QSETF(G->self, fld::currentammo, 373029, t0);
+	QSETF(G->self, fld::ammo_shells, 373036, t0);
+	QSETF(G->self, fld::currentammo, 373038, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 373033, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 373042, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self ,CHAN_WEAPON, "weapons/shotgn2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56967, "weapons/shotgn2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56974, "weapons/shotgn2.wav"), 1.0f, G->TRUE_);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(G->self, fld::v_angle, 373049, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 373058, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.3 *v_right + crandom()* 0.3 *v_up;
@@ -3972,7 +3972,7 @@ void Gremlin_FireSuperShotGun ()
 	dir = qbi::normalize(dir);
 	// self.v_angle = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(G->self, fld::v_angle, 373066, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 373075, QV(OFS_RETURN));
 	// EnemyFireBullets(14, dir, '0.14 0.08 0');
 	qc::EnemyFireBullets(14.0f, dir, glm::vec3(0.140000001f, 0.0799999982f, 0.0f));
 	// };
@@ -3997,7 +3997,7 @@ void Gremlin_FireLightningGun ()
 		// cells = self.ammo_cells;
 		cells = E(G->self)->ammo_cells;
 		// self.ammo_cells = 0;
-		QSETF(G->self, fld::ammo_cells, 373083, 0.0f);
+		QSETF(G->self, fld::ammo_cells, 373092, 0.0f);
 		// discharged = 1;
 		G->discharged = 1.0f;
 		// T_RadiusDamage(self, self, 35*cells, world);
@@ -4008,13 +4008,13 @@ void Gremlin_FireLightningGun ()
 		QCPP_LEAVE(); return;
 	}
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 373096, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 373105, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// ai_face();
 	qc::ai_face();
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 2;
 	t0 = E(G->self)->ammo_cells - 2.0f;
-	QSETF(G->self, fld::ammo_cells, 373101, t0);
-	QSETF(G->self, fld::currentammo, 373103, t0);
+	QSETF(G->self, fld::ammo_cells, 373110, t0);
+	QSETF(G->self, fld::currentammo, 373112, t0);
 	// org = self.origin + '0 0 16';
 	org = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
 	// dir = VR_AI_Origin(self.enemy) + '0 0 16' - org;
@@ -4027,7 +4027,7 @@ void Gremlin_FireLightningGun ()
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(G->self, fld::v_angle, 373122, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 373131, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 *v_right + crandom()* 0.1 *v_up;
@@ -4038,7 +4038,7 @@ void Gremlin_FireLightningGun ()
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	QSETV(OFS_PARM0, qbi::normalize(dir));
 	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(373138, 2, qct::VR_AimCone_Bend);
+	QCPP_CALL(373147, 2, qct::VR_AimCone_Bend);
 	dir = QV(OFS_RETURN);
 	// VR_AI_Lightning(org, dir, 600, TE_LIGHTNING2, 30);
 	qc::VR_AI_Lightning(org, dir, 600.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_, 30.0f);
@@ -4063,36 +4063,36 @@ void GremlinFireProximityGrenade ()
 	G->NumProximityGrenades = G->NumProximityGrenades + 1.0f;
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
 	t0 = E(G->self)->ammo_rockets - 1.0f;
-	QSETF(G->self, fld::ammo_rockets, 373156, t0);
-	QSETF(G->self, fld::currentammo, 373158, t0);
+	QSETF(G->self, fld::ammo_rockets, 373165, t0);
+	QSETF(G->self, fld::currentammo, 373167, t0);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56871, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
-	QSETI(missile, fld::owner, 373168, G->self);
+	QSETI(missile, fld::owner, 373177, G->self);
 	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag(missile);
 	// missile.lastvictim = self;
-	QSETI(missile, fld::lastvictim, 373172, G->self);
+	QSETI(missile, fld::lastvictim, 373181, G->self);
 	// missile.movetype = MOVETYPE_TOSS;
-	QSETF(missile, fld::movetype, 373174, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(missile, fld::movetype, 373183, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 373176, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 373185, G->VR_ATT_DAGGER_);
 	// missile.classname = "proximity_grenade";
-	QSETI(missile, fld::classname, 373178, QSTR(54658, "proximity_grenade"));
+	QSETI(missile, fld::classname, 373187, QSTR(54665, "proximity_grenade"));
 	// missile.takedamage = DAMAGE_NO;
-	QSETF(missile, fld::takedamage, 373180, 0.0f);
+	QSETF(missile, fld::takedamage, 373189, 0.0f);
 	// missile.health = 5;
-	QSETF(missile, fld::health, 373182, 5.0f);
+	QSETF(missile, fld::health, 373191, 5.0f);
 	// missile.state = 0;
-	QSETF(missile, fld::state, 373184, 0.0f);
+	QSETF(missile, fld::state, 373193, 0.0f);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
 	// self.v_angle = vectoangles(dir);
 	QBUILTIN(qb::vectoangles, dir);
-	QSETV3(G->self, fld::v_angle, 373194, QV(OFS_RETURN));
+	QSETV3(G->self, fld::v_angle, 373203, QV(OFS_RETURN));
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 *v_right + crandom()* 0.1 *v_up;
@@ -4103,32 +4103,32 @@ void GremlinFireProximityGrenade ()
 	// dir = normalize(dir);
 	dir = qbi::normalize(dir);
 	// missile.velocity = dir * 600;
-	QSETV3(missile, fld::velocity, 373210, dir * 600.0f);
+	QSETV3(missile, fld::velocity, 373219, dir * 600.0f);
 	// missile.velocity_z = 200;
-	QSETF(missile, fld::velocity_z, 373212, 200.0f);
+	QSETF(missile, fld::velocity_z, 373221, 200.0f);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
-	QSETV3(missile, fld::velocity, 373217, QV(OFS_RETURN));
+	QSETV3(missile, fld::velocity, 373226, QV(OFS_RETURN));
 	// missile.avelocity = '100 600 100';
-	QSETV3(missile, fld::avelocity, 373219, glm::vec3(100.0f, 600.0f, 100.0f));
+	QSETV3(missile, fld::avelocity, 373228, glm::vec3(100.0f, 600.0f, 100.0f));
 	// missile.angles = vectoangles(missile.velocity);
 	QBUILTIN(qb::vectoangles, E(missile)->velocity);
-	QSETV3(missile, fld::angles, 373223, QV(OFS_RETURN));
+	QSETV3(missile, fld::angles, 373232, QV(OFS_RETURN));
 	// missile.touch = ProximityGrenadeTouch;
-	QSETI(missile, fld::touch, 373225, G->ProximityGrenadeTouch);
+	QSETI(missile, fld::touch, 373234, G->ProximityGrenadeTouch);
 	// missile.nextthink = time + 2;
-	QSETF(missile, fld::nextthink, 373228, G->time + 2.0f);
+	QSETF(missile, fld::nextthink, 373237, G->time + 2.0f);
 	// missile.delay = time + 15 + (10*random());
 	t0 = G->time + 15.0f;
 	t1 = QI(10.0f * qbi::random());
 	t0 = t0 + QF(t1);
-	QSETF(missile, fld::delay, 373234, t0);
+	QSETF(missile, fld::delay, 373243, t0);
 	// missile.think = ProximityBomb;
-	QSETI(missile, fld::think, 373236, G->ProximityBomb);
+	QSETI(missile, fld::think, 373245, G->ProximityBomb);
 	// missile.th_die = ProximityGrenadeExplode;
-	QSETI(missile, fld::th_die, 373238, G->ProximityGrenadeExplode);
+	QSETI(missile, fld::th_die, 373247, G->ProximityGrenadeExplode);
 	// setmodel(missile, "progs/proxbomb.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(54209, "progs/proxbomb.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(54216, "progs/proxbomb.mdl"));
 	// setorigin(missile, self.origin);
 	QBUILTIN(qb::setorigin, missile, E(G->self)->origin);
 	// setsize(missile, '-1 -1 -1', '1 1 1');
@@ -4150,7 +4150,7 @@ float GremlinWeaponAttack ()
 		return QRET(0.0f);
 	}
 	// self.show_hostile = time + 1; // wake monsters up
-	QSETF(G->self, fld::show_hostile, 373256, G->time + 1.0f);
+	QSETF(G->self, fld::show_hostile, 373265, G->time + 1.0f);
 	// if(self.weapon == WID_SHOTGUN)
 	if (E(G->self)->weapon == 4.0f)
 	{
@@ -4204,8 +4204,8 @@ float GremlinWeaponAttack ()
 		qc::OgreFireGrenade();
 		// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
 		t0 = E(G->self)->ammo_rockets - 1.0f;
-		QSETF(G->self, fld::ammo_rockets, 373295, t0);
-		QSETF(G->self, fld::currentammo, 373297, t0);
+		QSETF(G->self, fld::ammo_rockets, 373304, t0);
+		QSETF(G->self, fld::currentammo, 373306, t0);
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished(1.0f);
 		// return TRUE;
@@ -4231,7 +4231,7 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished(1.0f);
 		// sound(self, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, QSTR(57012, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTR(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -4308,17 +4308,17 @@ void monster_gremlin ()
 	QCPP_ENTERF(6944, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/grem.mdl", "progs/h_grem.mdl", "sound/demon/dhit2.wav", "sound/demon/djump.wav") && VR_Has4("sound/grem/attack.wav", "so
-	t0 = qc::VR_Has4(QSTR(56444, "progs/grem.mdl"), QSTR(53711, "progs/h_grem.mdl"), QSTR(62198, "sound/demon/dhit2.wav"), QSTR(62199, "sound/demon/djump.wav"));
+	t0 = qc::VR_Has4(QSTR(56451, "progs/grem.mdl"), QSTR(53718, "progs/h_grem.mdl"), QSTR(62205, "sound/demon/dhit2.wav"), QSTR(62206, "sound/demon/djump.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62200, "sound/grem/attack.wav"), QSTR(62201, "sound/grem/death.wav"), QSTR(62202, "sound/grem/idle.wav"), QSTR(62203, "sound/grem/pain1.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(62207, "sound/grem/attack.wav"), QSTR(62208, "sound/grem/death.wav"), QSTR(62209, "sound/grem/idle.wav"), QSTR(62210, "sound/grem/pain1.wav"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62204, "sound/grem/pain2.wav"), QSTR(62205, "sound/grem/pain3.wav"), QSTR(62206, "sound/grem/sight1.wav"), QSTR(53418, ""));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(62211, "sound/grem/pain2.wav"), QSTR(62212, "sound/grem/pain3.wav"), QSTR(62213, "sound/grem/sight1.wav"), QSTR(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62101, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -4336,57 +4336,57 @@ void monster_gremlin ()
 	// NumGremlins = NumGremlins + 1;
 	G->NumGremlins = G->NumGremlins + 1.0f;
 	// precache_model("progs/grem.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56444, "progs/grem.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(56451, "progs/grem.mdl"));
 	// precache_model("progs/h_grem.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53711, "progs/h_grem.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53718, "progs/h_grem.mdl"));
 	// precache_sound("grem/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62187, "grem/death.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62194, "grem/death.wav"));
 	// precache_sound("grem/attack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62207, "grem/attack.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62214, "grem/attack.wav"));
 	// precache_sound("demon/djump.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55567, "demon/djump.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55574, "demon/djump.wav"));
 	// precache_sound("demon/dhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55566, "demon/dhit2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55573, "demon/dhit2.wav"));
 	// precache_sound("grem/pain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62184, "grem/pain1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62191, "grem/pain1.wav"));
 	// precache_sound("grem/pain2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62185, "grem/pain2.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62192, "grem/pain2.wav"));
 	// precache_sound("grem/pain3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62186, "grem/pain3.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62193, "grem/pain3.wav"));
 	// precache_sound("grem/idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55937, "grem/idle.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(55944, "grem/idle.wav"));
 	// precache_sound("grem/sight1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53648, "grem/sight1.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(53655, "grem/sight1.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 373425, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 373434, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 373427, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 373436, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/grem.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56444, "progs/grem.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(56451, "progs/grem.mdl"));
 	// setsize(self, '-12 -12 -18', '12 12 18');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -18.0f), glm::vec3(12.0f, 12.0f, 18.0f));
 	// self.health = 100;
-	QSETF(G->self, fld::health, 373436, 100.0f);
+	QSETF(G->self, fld::health, 373445, 100.0f);
 	// self.max_health = 101;
-	QSETF(G->self, fld::max_health, 373438, 101.0f);
+	QSETF(G->self, fld::max_health, 373447, 101.0f);
 	// self.yaw_speed = 40;
-	QSETF(G->self, fld::yaw_speed, 373440, 40.0f);
+	QSETF(G->self, fld::yaw_speed, 373449, 40.0f);
 	// self.th_stand = gremlin_stand1;
-	QSETI(G->self, fld::th_stand, 373442, G->gremlin_stand1);
+	QSETI(G->self, fld::th_stand, 373451, G->gremlin_stand1);
 	// self.th_walk = gremlin_walk1;
-	QSETI(G->self, fld::th_walk, 373444, G->gremlin_walk1);
+	QSETI(G->self, fld::th_walk, 373453, G->gremlin_walk1);
 	// self.th_run = gremlin_run1;
-	QSETI(G->self, fld::th_run, 373446, G->gremlin_run1);
+	QSETI(G->self, fld::th_run, 373455, G->gremlin_run1);
 	// self.th_die = gremlin_die;
-	QSETI(G->self, fld::th_die, 373448, G->gremlin_die);
+	QSETI(G->self, fld::th_die, 373457, G->gremlin_die);
 	// self.th_melee = Gremlin_MeleeAttack;     // one of two attacks
-	QSETI(G->self, fld::th_melee, 373450, G->Gremlin_MeleeAttack);
+	QSETI(G->self, fld::th_melee, 373459, G->Gremlin_MeleeAttack);
 	// self.th_missile = Gremlin_MissileAttack; // check for random jump or firing of weapon
-	QSETI(G->self, fld::th_missile, 373452, G->Gremlin_MissileAttack);
+	QSETI(G->self, fld::th_missile, 373461, G->Gremlin_MissileAttack);
 	// self.th_pain = gremlin_pain;
-	QSETI(G->self, fld::th_pain, 373454, G->gremlin_pain);
+	QSETI(G->self, fld::th_pain, 373463, G->gremlin_pain);
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };
@@ -4397,7 +4397,7 @@ void monster_gremlin ()
 float GremlinCheckAttack ()
 {
 	QCPP_ENTERF(6945, 4);
-	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float chance, t0;
 	int targ;
 	glm::vec3 spot1, spot2;
@@ -4428,7 +4428,7 @@ float GremlinCheckAttack ()
 	if (t0 && t1)
 	{
 		// self.attack_state = AS_MELEE;
-		QSETF(G->self, fld::attack_state, 373481, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::attack_state, 373490, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -4439,7 +4439,7 @@ float GremlinCheckAttack ()
 	if (QI(t0))
 	{
 		// self.attack_state = AS_MISSILE;
-		QSETF(G->self, fld::attack_state, 373489, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::attack_state, 373498, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -4467,7 +4467,7 @@ void Gremlin_Melee (float side)
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, CHAN_WEAPON, "grem/attack.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(62207, "grem/attack.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(62214, "grem/attack.wav"), 1.0f, G->TRUE_);
 	// ldmg = 10 + 5*random();
 	t0 = QI(5.0f * qbi::random());
 	ldmg = 10.0f + QF(t0);
@@ -4488,94 +4488,94 @@ void Gremlin_ThrowHead (float dm)
 	QCPP_ENTERF(6947, 3);
 	int gibname;
 	// if(self.classname == "monster_ogre")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53617, "monster_ogre")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53624, "monster_ogre")))
 	{
 		// gibname = "progs/h_ogre.mdl";
-		gibname = QSTR(53702, "progs/h_ogre.mdl");
+		gibname = QSTR(53709, "progs/h_ogre.mdl");
 		// else if(self.classname == "monster_knight")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53517, "monster_knight")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53524, "monster_knight")))
 	{
 		// gibname = "progs/h_knight.mdl";
-		gibname = QSTR(53704, "progs/h_knight.mdl");
+		gibname = QSTR(53711, "progs/h_knight.mdl");
 		// else if(self.classname == "monster_shambler")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53623, "monster_shambler")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53630, "monster_shambler")))
 	{
 		// gibname = "progs/h_shams.mdl";
-		gibname = QSTR(53709, "progs/h_shams.mdl");
+		gibname = QSTR(53716, "progs/h_shams.mdl");
 		// else if(self.classname == "monster_demon1")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53513, "monster_demon1")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53520, "monster_demon1")))
 	{
 		// gibname = "progs/h_demon.mdl";
-		gibname = QSTR(53701, "progs/h_demon.mdl");
+		gibname = QSTR(53708, "progs/h_demon.mdl");
 		// else if(self.classname == "monster_wizard")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53626, "monster_wizard")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53633, "monster_wizard")))
 	{
 		// gibname = "progs/h_wizard.mdl";
-		gibname = QSTR(53710, "progs/h_wizard.mdl");
+		gibname = QSTR(53717, "progs/h_wizard.mdl");
 		// else if(self.classname == "monster_zombie")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53628, "monster_zombie")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53635, "monster_zombie")))
 	{
 		// gibname = "progs/h_zombie.mdl";
-		gibname = QSTR(53713, "progs/h_zombie.mdl");
+		gibname = QSTR(53720, "progs/h_zombie.mdl");
 		// else if(self.classname == "monster_dog")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53512, "monster_dog")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53519, "monster_dog")))
 	{
 		// gibname = "progs/h_dog.mdl";
-		gibname = QSTR(53700, "progs/h_dog.mdl");
+		gibname = QSTR(53707, "progs/h_dog.mdl");
 		// else if(self.classname == "monster_hell_knight")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53631, "monster_hell_knight")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53638, "monster_hell_knight")))
 	{
 		// gibname = "progs/h_hellkn.mdl";
-		gibname = QSTR(53703, "progs/h_hellkn.mdl");
+		gibname = QSTR(53710, "progs/h_hellkn.mdl");
 		// else if(self.classname == "monster_enforcer")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53639, "monster_enforcer")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53646, "monster_enforcer")))
 	{
 		// gibname = "progs/h_mega.mdl";
-		gibname = QSTR(53699, "progs/h_mega.mdl");
+		gibname = QSTR(53706, "progs/h_mega.mdl");
 		// else if(self.classname == "monster_army")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53644, "monster_army")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53651, "monster_army")))
 	{
 		// gibname = "progs/h_guard.mdl";
-		gibname = QSTR(53698, "progs/h_guard.mdl");
+		gibname = QSTR(53705, "progs/h_guard.mdl");
 		// else if(self.classname == "monster_shalrath")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53646, "monster_shalrath")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53653, "monster_shalrath")))
 	{
 		// gibname = "progs/h_shal.mdl";
-		gibname = QSTR(53708, "progs/h_shal.mdl");
+		gibname = QSTR(53715, "progs/h_shal.mdl");
 		// else if(self.classname == "monster_gremlin")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53511, "monster_gremlin")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53518, "monster_gremlin")))
 	{
 		// gibname = "progs/h_grem.mdl";
-		gibname = QSTR(53711, "progs/h_grem.mdl");
+		gibname = QSTR(53718, "progs/h_grem.mdl");
 		// else if(self.classname == "monster_scourge")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53649, "monster_scourge")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53656, "monster_scourge")))
 	{
 		// gibname = "progs/h_scourg.mdl";
-		gibname = QSTR(53712, "progs/h_scourg.mdl");
+		gibname = QSTR(53719, "progs/h_scourg.mdl");
 		// else if(self.classname == "monster_fish")
 	}
-	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53516, "monster_fish")))
+	else if (QCPP_SEQ(E(G->self)->classname, QSTR(53523, "monster_fish")))
 	{
 		// gibname = "progs/gib1.mdl";
-		gibname = QSTR(53695, "progs/gib1.mdl");
+		gibname = QSTR(53702, "progs/gib1.mdl");
 		// else
 		// gibname = "progs/h_player.mdl";
 	}
 	else
 	{
-		gibname = QSTR(53715, "progs/h_player.mdl");
+		gibname = QSTR(53722, "progs/h_player.mdl");
 		// ThrowHead(gibname, dm);
 	}
 	qc::ThrowHead(gibname, dm);
@@ -4588,7 +4588,7 @@ void Gremlin_Damage (int targ, int, int attacker, float damage)
 {
 	QCPP_ENTERF(6948, 4);
 	float t0;
-	int t1 = I(86262); // (read before written on a path: the VM's slot)
+	int t1 = I(86279); // (read before written on a path: the VM's slot)
 	// if(targ.flags & FL_GODMODE)
 	if ((float)((int)E(targ)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -4602,9 +4602,9 @@ void Gremlin_Damage (int targ, int, int attacker, float damage)
 		if (E(G->self)->invincible_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "items/protect3.wav", 1, ATTN_NORM);
-			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(53762, "items/protect3.wav"), 1.0f, G->TRUE_);
+			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(53769, "items/protect3.wav"), 1.0f, G->TRUE_);
 			// self.invincible_sound = time + 2;
-			QSETF(G->self, fld::invincible_sound, 373622, G->time + 2.0f);
+			QSETF(G->self, fld::invincible_sound, 373631, G->time + 2.0f);
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -4626,7 +4626,7 @@ void Gremlin_Damage (int targ, int, int attacker, float damage)
 		QCPP_LEAVE(); return;
 	}
 	// targ.health = targ.health - damage;
-	QSETF(targ, fld::health, 373639, E(targ)->health - damage);
+	QSETF(targ, fld::health, 373648, E(targ)->health - damage);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -4635,7 +4635,7 @@ void Gremlin_Damage (int targ, int, int attacker, float damage)
 void Gremlin_Split ()
 {
 	QCPP_ENTERF(6949, 3);
-	float t3 = F(86262); // (read before written on a path: the VM's slot)
+	float t3 = F(86279); // (read before written on a path: the VM's slot)
 	float done, c, proceed, t2;
 	int head, grem, t0;
 	glm::vec3 ang, pos;
@@ -4654,7 +4654,7 @@ void Gremlin_Split ()
 	// vector pos = self.origin + (80 * v_forward);
 	pos = E(G->self)->origin + (80.0f * G->v_forward);
 	// while(done == 0)
-s373652:
+s373661:
 	QCPP_LOOP(2);
 	if (done == 0.0f)
 	{
@@ -4720,13 +4720,13 @@ s373652:
 				}
 			}
 		}
-		if (!(done == 0.0f)) goto s373652;
+		if (!(done == 0.0f)) goto s373661;
 		// ang_y = ang_y + 36;
 		ang.y = ang.y + 36.0f;
 		// c = c + 1;
 		c = c + 1.0f;
 		// if(c == 10)
-		if (!(c == 10.0f)) goto s373652;
+		if (!(c == 10.0f)) goto s373661;
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -4737,25 +4737,25 @@ s373652:
 	// SUB_CopyEntity(self, grem);
 	qc::SUB_CopyEntity(G->self, grem);
 	// grem.solid = SOLID_SLIDEBOX;
-	QSETF(grem, fld::solid, 373731, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(grem, fld::solid, 373740, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// grem.movetype = MOVETYPE_STEP;
-	QSETF(grem, fld::movetype, 373733, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(grem, fld::movetype, 373742, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(grem, "progs/grem.mdl");
-	QBUILTIN(qb::setmodel, grem, QSTR(56444, "progs/grem.mdl"));
+	QBUILTIN(qb::setmodel, grem, QSTR(56451, "progs/grem.mdl"));
 	// setsize(grem, '-12 -12 -18', '12 12 18');
 	QBUILTIN(qb::setsize, grem, glm::vec3(-12.0f, -12.0f, -18.0f), glm::vec3(12.0f, 12.0f, 18.0f));
 	// if(self.health < 100)
 	if (E(G->self)->health < 100.0f)
 	{
 		// self.health = 100;
-		QSETF(G->self, fld::health, 373745, 100.0f);
+		QSETF(G->self, fld::health, 373754, 100.0f);
 	}
 	// grem.health = self.health / 2;
-	QSETF(grem, fld::health, 373749, E(G->self)->health / 2.0f);
+	QSETF(grem, fld::health, 373758, E(G->self)->health / 2.0f);
 	// self.health = self.health / 2;
-	QSETF(G->self, fld::health, 373753, E(G->self)->health / 2.0f);
+	QSETF(G->self, fld::health, 373762, E(G->self)->health / 2.0f);
 	// grem.stoleweapon = FALSE;
-	QSETF(grem, fld::stoleweapon, 373755, 0.0f);
+	QSETF(grem, fld::stoleweapon, 373764, 0.0f);
 	// VR_ItemUtil_EntClearItems(grem);
 	qc::VR_ItemUtil_EntClearItems(grem);
 	// total_monsters = total_monsters + 1;
@@ -4775,9 +4775,9 @@ s373652:
 	// gremlin_spawn1();
 	qc::gremlin_spawn1();
 	// self.enemy = world;
-	QSETI(G->self, fld::enemy, 373775, G->world);
+	QSETI(G->self, fld::enemy, 373784, G->world);
 	// self.gorging = FALSE;
-	QSETF(G->self, fld::gorging, 373777, 0.0f);
+	QSETF(G->self, fld::gorging, 373786, 0.0f);
 	// self = temp;
 	G->self = t0;
 	// }
@@ -4795,7 +4795,7 @@ void Gremlin_Gorge (float side)
 	// delta = self.enemy.origin - self.origin;
 	delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	// sound(self, CHAN_WEAPON, "demon/dhit2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55566, "demon/dhit2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(55573, "demon/dhit2.wav"), 1.0f, G->TRUE_);
 	// ldmg = 7+5*random();
 	t1 = QI(5.0f * qbi::random());
 	ldmg = 7.0f + QF(t1);
@@ -4813,9 +4813,9 @@ void Gremlin_Gorge (float side)
 		if (E(E(G->self)->enemy)->gorging == G->cVR_OffHand)
 		{
 			// self.enemy.gorging = TRUE;
-			QSETF(E(G->self)->enemy, fld::gorging, 373817, G->TRUE_);
+			QSETF(E(G->self)->enemy, fld::gorging, 373826, G->TRUE_);
 			// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53738, "player/udeath.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 			// temp = self;
 			t0 = G->self;
 			// self = self.enemy;
@@ -4833,9 +4833,9 @@ void Gremlin_Gorge (float side)
 			qc::Gremlin_Split();
 		}
 		// self.enemy = world;
-		QSETI(G->self, fld::enemy, 373838, G->world);
+		QSETI(G->self, fld::enemy, 373847, G->world);
 		// self.gorging = FALSE;
-		QSETF(G->self, fld::gorging, 373840, 0.0f);
+		QSETF(G->self, fld::gorging, 373849, 0.0f);
 		// gremlin_look1();
 		qc::gremlin_look1();
 	}
@@ -4862,21 +4862,21 @@ void Gremlin_JumpTouch ()
 		if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// self.touch = SUB_Null;
-			QSETI(G->self, fld::touch, 373856, G->SUB_Null);
+			QSETI(G->self, fld::touch, 373865, G->SUB_Null);
 			// self.think = gremlin_jump1;
-			QSETI(G->self, fld::think, 373858, G->gremlin_jump1);
+			QSETI(G->self, fld::think, 373867, G->gremlin_jump1);
 			// self.nextthink = time + 0.1;
-			QSETF(G->self, fld::nextthink, 373861, G->time + 0.100000001f);
+			QSETF(G->self, fld::nextthink, 373870, G->time + 0.100000001f);
 		}
 		// return; // not on ground yet
 		QCPP_LEAVE(); return;
 	}
 	// self.touch = SUB_Null;
-	QSETI(G->self, fld::touch, 373864, G->SUB_Null);
+	QSETI(G->self, fld::touch, 373873, G->SUB_Null);
 	// self.think = gremlin_jump12;
-	QSETI(G->self, fld::think, 373866, G->gremlin_jump12);
+	QSETI(G->self, fld::think, 373875, G->gremlin_jump12);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 373869, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 373878, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -4894,21 +4894,21 @@ void Gremlin_FlipTouch ()
 		if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// self.touch = SUB_Null;
-			QSETI(G->self, fld::touch, 373880, G->SUB_Null);
+			QSETI(G->self, fld::touch, 373889, G->SUB_Null);
 			// self.think = gremlin_flip1;
-			QSETI(G->self, fld::think, 373882, G->gremlin_flip1);
+			QSETI(G->self, fld::think, 373891, G->gremlin_flip1);
 			// self.nextthink = time + 0.1;
-			QSETF(G->self, fld::nextthink, 373885, G->time + 0.100000001f);
+			QSETF(G->self, fld::nextthink, 373894, G->time + 0.100000001f);
 		}
 		// return; // not on ground yet
 		QCPP_LEAVE(); return;
 	}
 	// self.touch = SUB_Null;
-	QSETI(G->self, fld::touch, 373888, G->SUB_Null);
+	QSETI(G->self, fld::touch, 373897, G->SUB_Null);
 	// self.think = gremlin_flip8;
-	QSETI(G->self, fld::think, 373890, G->gremlin_flip8);
+	QSETI(G->self, fld::think, 373899, G->gremlin_flip8);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 373893, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 373902, G->time + 0.100000001f);
 	// }
 	QCPP_LEAVE(); return;
 }

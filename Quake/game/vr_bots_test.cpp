@@ -56,7 +56,7 @@ namespace qc
 // vr_bots_test.qc:29
 void ArraySet_vr_bt_rate (float indexs___, float value___)
 {
-	QCPP_ENTERF(25011, 2);
+	QCPP_ENTERF(25016, 2);
 	// float vr_bt_rate[6]; // test 13's hit rates by case
 	if (!(indexs___ < 0.0f))
 	{
@@ -97,14 +97,14 @@ void ArraySet_vr_bt_rate (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_bots_test.qc:30
 void ArraySet_vr_bt_fs (float indexs___, float value___)
 {
-	QCPP_ENTERF(25012, 2);
+	QCPP_ENTERF(25017, 2);
 	// float vr_bt_fs[6];   // ... first shots
 	if (!(indexs___ < 0.0f))
 	{
@@ -145,14 +145,14 @@ void ArraySet_vr_bt_fs (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
 // vr_bots_test.qc:31
 void ArraySet_vr_bt_land (float indexs___, float value___)
 {
-	QCPP_ENTERF(25013, 2);
+	QCPP_ENTERF(25018, 2);
 	// float vr_bt_land[2]; // test 15's blows' delays (default windup, none)
 	if (!(indexs___ < 0.0f))
 	{
@@ -170,7 +170,7 @@ void ArraySet_vr_bt_land (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76582, "bounds check failed\n"));
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -181,34 +181,34 @@ void VR_BT_End ()
 	QCPP_ENTERF(20406, 2);
 	// cvar_set("vr_bot_aim_error", ftos(vr_bt_aim));
 	QBUILTIN(qb::ftos, G->vr_bt_aim);
-	QBUILTIN(qb::cvar_set, QSTR(51613, "vr_bot_aim_error"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51620, "vr_bot_aim_error"), F(OFS_RETURN));
 	// cvar_set("vr_bot_reaction", ftos(vr_bt_react));
 	QBUILTIN(qb::ftos, G->vr_bt_react);
-	QBUILTIN(qb::cvar_set, QSTR(51621, "vr_bot_reaction"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51628, "vr_bot_reaction"), F(OFS_RETURN));
 	// cvar_set("vr_bot_swing_windup", ftos(vr_bt_wind));
 	QBUILTIN(qb::ftos, G->vr_bt_wind);
-	QBUILTIN(qb::cvar_set, QSTR(51622, "vr_bot_swing_windup"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51629, "vr_bot_swing_windup"), F(OFS_RETURN));
 	// cvar_set("vr_bot_parry_chance", ftos(vr_bt_pch));
 	QBUILTIN(qb::ftos, G->vr_bt_pch);
-	QBUILTIN(qb::cvar_set, QSTR(51620, "vr_bot_parry_chance"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51627, "vr_bot_parry_chance"), F(OFS_RETURN));
 	// if(vr_dmt_bot)
 	if (G->vr_dmt_bot)
 	{
 		// vr_dmt_bot.b_skill = vr_bt_skill;
-		QSETF(G->vr_dmt_bot, fld::b_skill, 683745, G->vr_bt_skill);
+		QSETF(G->vr_dmt_bot, fld::b_skill, 683759, G->vr_bt_skill);
 		// vr_dmt_bot.takedamage = DAMAGE_AIM;
-		QSETF(G->vr_dmt_bot, fld::takedamage, 683747, G->VR_ATT_DAGGER_);
+		QSETF(G->vr_dmt_bot, fld::takedamage, 683761, G->VR_ATT_DAGGER_);
 	}
 	// if(vr_dmt_human)
 	if (G->vr_dmt_human)
 	{
 		// vr_dmt_human.health = 100;
-		QSETF(G->vr_dmt_human, fld::health, 683750, 100.0f);
+		QSETF(G->vr_dmt_human, fld::health, 683764, 100.0f);
 	}
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// cvar_set("vr_dm_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51896, "vr_dm_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51903, "vr_dm_test"), QSTR(53525, "0"));
 	// vr_bt_on = 0;
 	G->vr_bt_on = 0.0f;
 	// vr_bt_s = -1;
@@ -289,7 +289,7 @@ float VR_BT_Find (float two)
 	G->vr_dmt_bot2 = G->world;
 	G->vr_dmt_bot = G->world;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -332,7 +332,7 @@ float VR_BT_Find (float two)
 			}
 			// }
 		}
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53476, "player"));
+		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// if(two && vr_dmt_human && vr_dmt_bot && !vr_dmt_bot2 && vr_bt_n == 36)
 	t0 = ((two && QF(G->vr_dmt_human)) && QF(G->vr_dmt_bot)) && QCPP_ENOT(G->vr_dmt_bot2);
@@ -369,19 +369,19 @@ void VR_BT_Hold (glm::vec3 at, glm::vec3 vel)
 	// setorigin(b, vr_bt_spot);
 	QBUILTIN(qb::setorigin, b, G->vr_bt_spot);
 	// b.velocity = '0 0 0';
-	QSETV3(b, fld::velocity, 683893, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(b, fld::velocity, 683907, glm::vec3(0.0f, 0.0f, 0.0f));
 	// b.health = max(b.health, 100);
 	F(OFS_RETURN) = qbi::max_(E(b)->health, 100.0f);
-	QSETF(b, fld::health, 683898, F(OFS_RETURN));
+	QSETF(b, fld::health, 683912, F(OFS_RETURN));
 	// setorigin(h, at);
 	QBUILTIN(qb::setorigin, h, at);
 	// h.velocity = vel;
-	QSETV3(h, fld::velocity, 683903, vel);
+	QSETV3(h, fld::velocity, 683917, vel);
 	// if(!b.enemy)
 	if (!E(b)->enemy)
 	{
 		// b.enemy = h; // (seen: its AI keeps him or loses him; held here, FrikBot's own look for players never ran)
-		QSETI(b, fld::enemy, 683907, h);
+		QSETI(b, fld::enemy, 683921, h);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -421,8 +421,8 @@ void VR_BT_Arm (int b, float wid, float aid, float n)
 void VR_BT_Skill ()
 {
 	QCPP_ENTERF(20412, 4);
-	float tuned, ternary, shot, ternary_77489, tt, per, ph, off, ternary_77494, ternary_77495, rate, ternary_77497, t0;
-	int b, h, ternary_77486, ternary_77487;
+	float tuned, ternary, shot, ternary_77506, tt, per, ph, off, ternary_77511, ternary_77512, rate, ternary_77514, t0;
+	int b, h, ternary_77503, ternary_77504;
 	glm::vec3 v0;
 	// entity b = vr_dmt_bot, h = vr_dmt_human;
 	b = G->vr_dmt_bot;
@@ -441,38 +441,38 @@ void VR_BT_Skill ()
 		{
 			ternary = G->vr_bt_case - 4.0f;
 		}
-		QSETF(b, fld::b_skill, 683950, ternary);
+		QSETF(b, fld::b_skill, 683964, ternary);
 		// cvar_set("vr_bot_aim_error", tuned ? "1" : "0");
 		if (tuned != 0.0f)
 		{
-			ternary_77486 = QSTR(54846, "1");
+			ternary_77503 = QSTR(54853, "1");
 		}
 		else
 		{
-			ternary_77486 = QSTR(53518, "0");
+			ternary_77503 = QSTR(53525, "0");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51613, "vr_bot_aim_error"), ternary_77486);
+		QBUILTIN(qb::cvar_set, QSTR(51620, "vr_bot_aim_error"), ternary_77503);
 		// cvar_set("vr_bot_reaction", tuned ? "1" : "0");
 		if (tuned != 0.0f)
 		{
-			ternary_77487 = QSTR(54846, "1");
+			ternary_77504 = QSTR(54853, "1");
 		}
 		else
 		{
-			ternary_77487 = QSTR(53518, "0");
+			ternary_77504 = QSTR(53525, "0");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51621, "vr_bot_reaction"), ternary_77487);
+		QBUILTIN(qb::cvar_set, QSTR(51628, "vr_bot_reaction"), ternary_77504);
 		// VR_BT_Arm(b, WID_SHOTGUN, AID_SHELLS, 100);
 		qc::VR_BT_Arm(b, 4.0f, G->TRUE_, 100.0f);
 		// b.enemy = b.vr_botreact_of = world;
-		QSETI(b, fld::vr_botreact_of, 683973, G->world);
-		QSETI(b, fld::enemy, 683975, G->world);
+		QSETI(b, fld::vr_botreact_of, 683987, G->world);
+		QSETI(b, fld::enemy, 683989, G->world);
 		// b.v_angle = b.angles = vectoangles(vr_bt_base - vr_bt_spot);
 		QBUILTIN(qb::vectoangles, G->vr_bt_base - G->vr_bt_spot);
-		QSETV3(b, fld::angles, 683979, QV(OFS_RETURN));
-		QSETV3(b, fld::v_angle, 683981, QV(OFS_RETURN));
+		QSETV3(b, fld::angles, 683993, QV(OFS_RETURN));
+		QSETV3(b, fld::v_angle, 683995, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
-		QSETF(b, fld::fixangle, 683983, G->TRUE_);
+		QSETF(b, fld::fixangle, 683997, G->TRUE_);
 		// VR_BT_Hold(vr_bt_base, '0 0 0');
 		qc::VR_BT_Hold(G->vr_bt_base, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_bt_t0 = time;
@@ -485,7 +485,7 @@ void VR_BT_Skill ()
 		// vr_bt_first = -1;
 		G->vr_bt_first = -1.0f;
 		// h.health = 999;
-		QSETF(h, fld::health, 683993, 999.0f);
+		QSETF(h, fld::health, 684007, 999.0f);
 		// vr_bt_s = 2;
 		G->vr_bt_s = 2.0f;
 		// vr_bt_n = 0;
@@ -503,18 +503,18 @@ void VR_BT_Skill ()
 		// vr_bt_first = vr_bt_first < 0 ? time - vr_bt_t0 : vr_bt_first;
 		if (G->vr_bt_first < 0.0f)
 		{
-			ternary_77489 = G->time - G->vr_bt_t0;
+			ternary_77506 = G->time - G->vr_bt_t0;
 		}
 		else
 		{
-			ternary_77489 = G->vr_bt_first;
+			ternary_77506 = G->vr_bt_first;
 		}
-		G->vr_bt_first = ternary_77489;
+		G->vr_bt_first = ternary_77506;
 		// vr_bt_hits = vr_bt_hits + (h.health < 999);
 		G->vr_bt_hits = G->vr_bt_hits + (E(h)->health < 999.0f);
 	}
 	// h.health = 999;
-	QSETF(h, fld::health, 684012, 999.0f);
+	QSETF(h, fld::health, 684026, 999.0f);
 	// float tt = (time - vr_bt_t0) * 250;
 	tt = (G->time - G->vr_bt_t0) * 250.0f;
 	// float per = 4 * vr_bt_side;
@@ -525,24 +525,24 @@ void VR_BT_Skill ()
 	// float off = ph < per / 2 ? ph - vr_bt_side : 3 * vr_bt_side - ph;
 	if (ph < (per / 2.0f))
 	{
-		ternary_77494 = ph - G->vr_bt_side;
+		ternary_77511 = ph - G->vr_bt_side;
 	}
 	else
 	{
-		ternary_77494 = (3.0f * G->vr_bt_side) - ph;
+		ternary_77511 = (3.0f * G->vr_bt_side) - ph;
 	}
-	off = ternary_77494;
+	off = ternary_77511;
 	// VR_BT_Hold(vr_bt_base + vr_bt_right * off, vr_bt_right * (ph < per / 2 ? 250 : -250));
 	v0 = G->vr_bt_base + (G->vr_bt_right * off);
 	if (ph < (per / 2.0f))
 	{
-		ternary_77495 = 250.0f;
+		ternary_77512 = 250.0f;
 	}
 	else
 	{
-		ternary_77495 = -250.0f;
+		ternary_77512 = -250.0f;
 	}
-	qc::VR_BT_Hold(v0, G->vr_bt_right * ternary_77495);
+	qc::VR_BT_Hold(v0, G->vr_bt_right * ternary_77512);
 	// if(vr_bt_n < VR_BT_FRAMES)
 	if (G->vr_bt_n < G->VR_BT_FRAMES_)
 	{
@@ -552,13 +552,13 @@ void VR_BT_Skill ()
 	// float rate = vr_bt_shots > 0 ? vr_bt_hits / vr_bt_shots : 0;
 	if (G->vr_bt_shots > 0.0f)
 	{
-		ternary_77497 = G->vr_bt_hits / G->vr_bt_shots;
+		ternary_77514 = G->vr_bt_hits / G->vr_bt_shots;
 	}
 	else
 	{
-		ternary_77497 = 0.0f;
+		ternary_77514 = 0.0f;
 	}
-	rate = ternary_77497;
+	rate = ternary_77514;
 	// vr_bt_rate[vr_bt_case] = rate;
 	qc::ArraySet_vr_bt_rate(G->vr_bt_case, rate);
 	// vr_bt_fs[vr_bt_case] = vr_bt_first;
@@ -568,7 +568,7 @@ void VR_BT_Skill ()
 	t0 = F(OFS_RETURN);
 	QBUILTIN(qb::ftos, qbi::cvar_hget(G->cvarh_vr_bot_reaction));
 	// rate * 100));
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72125, "dmtest: table: skill %g, aim error %s, reaction %s: first sh..."), E(b)->b_skill, t0, F(OFS_RETURN), G->vr_bt_first, G->vr_bt_shots, G->vr_bt_hits, rate * 100.0f)));
+	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72132, "dmtest: table: skill %g, aim error %s, reaction %s: first sh..."), E(b)->b_skill, t0, F(OFS_RETURN), G->vr_bt_first, G->vr_bt_shots, G->vr_bt_hits, rate * 100.0f)));
 	// vr_bt_case++;
 	G->vr_bt_case = G->vr_bt_case + 1.0f;
 	// if(vr_bt_case < 6)
@@ -582,23 +582,23 @@ void VR_BT_Skill ()
 	// VR_Test_Check(vr_bt_fs[0] >= 0.8 - 0.05 && vr_bt_fs[0] > vr_bt_fs[4], sprintf("skill 0's first shot after its reaction "
 	t0 = (G->vr_bt_fs[0] >= 0.75f) && (G->vr_bt_fs[0] > G->vr_bt_fs[4]);
 	// "(%.2f s; dead on and at once: %.2f s)", vr_bt_fs[0], vr_bt_fs[4]));
-	QBUILTIN(qb::sprintf, QSTR(72126, "skill 0's first shot after its reaction (%.2f s; dead on and..."), G->vr_bt_fs[0], G->vr_bt_fs[4]);
+	QBUILTIN(qb::sprintf, QSTR(72133, "skill 0's first shot after its reaction (%.2f s; dead on and..."), G->vr_bt_fs[0], G->vr_bt_fs[4]);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_bt_rate[0] < vr_bt_rate[4], sprintf("skill 0 hits the strafing human less than dead on (%.0f%%, %.0f%%)",
 	t0 = G->vr_bt_rate[0] < G->vr_bt_rate[4];
 	// vr_bt_rate[0] * 100, vr_bt_rate[4] * 100));
-	QBUILTIN(qb::sprintf, QSTR(72127, "skill 0 hits the strafing human less than dead on (%.0f%%, %..."), G->vr_bt_rate[0] * 100.0f, G->vr_bt_rate[4] * 100.0f);
+	QBUILTIN(qb::sprintf, QSTR(72134, "skill 0 hits the strafing human less than dead on (%.0f%%, %..."), G->vr_bt_rate[0] * 100.0f, G->vr_bt_rate[4] * 100.0f);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_bt_rate[1] < vr_bt_rate[5], sprintf("skill 1 hits him less than dead on (%.0f%%, %.0f%%)",
 	t0 = G->vr_bt_rate[1] < G->vr_bt_rate[5];
 	// vr_bt_rate[1] * 100, vr_bt_rate[5] * 100));
-	QBUILTIN(qb::sprintf, QSTR(72128, "skill 1 hits him less than dead on (%.0f%%, %.0f%%)"), G->vr_bt_rate[1] * 100.0f, G->vr_bt_rate[5] * 100.0f);
+	QBUILTIN(qb::sprintf, QSTR(72135, "skill 1 hits him less than dead on (%.0f%%, %.0f%%)"), G->vr_bt_rate[1] * 100.0f, G->vr_bt_rate[5] * 100.0f);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_bt_rate[0] <= vr_bt_rate[3] && vr_bt_fs[3] < vr_bt_fs[0], sprintf("skill 3 sharper than skill 0 "
 	t0 = (G->vr_bt_rate[0] <= G->vr_bt_rate[3]) && (G->vr_bt_fs[3] < G->vr_bt_fs[0]);
 	// "(hits %.0f%% and %.0f%%, first shots %.2f s and %.2f s)", vr_bt_rate[3] * 100, vr_bt_rate[0] * 100, vr_bt_fs[3],
 	// vr_bt_fs[0]));
-	QBUILTIN(qb::sprintf, QSTR(72129, "skill 3 sharper than skill 0 (hits %.0f%% and %.0f%%, first ..."), G->vr_bt_rate[3] * 100.0f, G->vr_bt_rate[0] * 100.0f, G->vr_bt_fs[3], G->vr_bt_fs[0]);
+	QBUILTIN(qb::sprintf, QSTR(72136, "skill 3 sharper than skill 0 (hits %.0f%% and %.0f%%, first ..."), G->vr_bt_rate[3] * 100.0f, G->vr_bt_rate[0] * 100.0f, G->vr_bt_fs[3], G->vr_bt_fs[0]);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_BT_End();
 	qc::VR_BT_End();
@@ -610,9 +610,9 @@ void VR_BT_Skill ()
 void VR_BT_Weapons ()
 {
 	QCPP_ENTERF(20413, 5);
-	float t1 = F(77497); // (read before written on a path: the VM's slot)
-	float w, pick, slugs, fired, melee, np, rh, ternary, ok, ternary_77495, t0, t2, t3, t11;
-	int b, h, os, ternary_77494;
+	float t1 = F(77514); // (read before written on a path: the VM's slot)
+	float w, pick, slugs, fired, melee, np, rh, ternary, ok, ternary_77512, t0, t2, t3, t11;
+	int b, h, os, ternary_77511;
 	// entity b = vr_dmt_bot, h = vr_dmt_human;
 	b = G->vr_dmt_bot;
 	h = G->vr_dmt_human;
@@ -660,17 +660,17 @@ void VR_BT_Weapons ()
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(pick);
 		t1 = F(OFS_RETURN);
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(E(b)->weapon);
-		QBUILTIN(qb::sprintf, QSTR(72130, "only a revolver and shells of its own: it draws the revolver..."), t1, F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(72137, "only a revolver and shells of its own: it draws the revolver..."), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// b.enemy = b.vr_botreact_of = world;
-		QSETI(b, fld::vr_botreact_of, 684192, G->world);
-		QSETI(b, fld::enemy, 684194, G->world);
+		QSETI(b, fld::vr_botreact_of, 684206, G->world);
+		QSETI(b, fld::enemy, 684208, G->world);
 		// b.v_angle = b.angles = vectoangles(vr_bt_base - vr_bt_spot);
 		QBUILTIN(qb::vectoangles, G->vr_bt_base - G->vr_bt_spot);
-		QSETV3(b, fld::angles, 684198, QV(OFS_RETURN));
-		QSETV3(b, fld::v_angle, 684200, QV(OFS_RETURN));
+		QSETV3(b, fld::angles, 684212, QV(OFS_RETURN));
+		QSETV3(b, fld::v_angle, 684214, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
-		QSETF(b, fld::fixangle, 684202, G->TRUE_);
+		QSETF(b, fld::fixangle, 684216, G->TRUE_);
 		// vr_bt_af = b.attack_finished;
 		G->vr_bt_af = E(b)->attack_finished;
 		// vr_bt_t0 = time;
@@ -688,7 +688,7 @@ void VR_BT_Weapons ()
 	if (G->vr_bt_s == 2.0f)
 	{
 		// h.health = 999;
-		QSETF(h, fld::health, 684212, 999.0f);
+		QSETF(h, fld::health, 684226, 999.0f);
 		// VR_BT_Hold(vr_bt_base, '0 0 0');
 		qc::VR_BT_Hold(G->vr_bt_base, glm::vec3(0.0f, 0.0f, 0.0f));
 		// float slugs = 25 - VR_AmmoUtil_GetAmmoCountByAmmoId(b, AID_SHELLS);
@@ -711,7 +711,7 @@ void VR_BT_Weapons ()
 		// "in hand %s)", slugs, time - vr_bt_t0, vr_bt_first, WeaponIdToWeaponName(b.weapon)));
 		t0 = G->time - G->vr_bt_t0;
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(E(b)->weapon);
-		QBUILTIN(qb::sprintf, QSTR(72131, "its AI fires the revolver at the human: %g slugs in %.2f s (..."), slugs, t0, G->vr_bt_first, F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(72138, "its AI fires the revolver at the human: %g slugs in %.2f s (..."), slugs, t0, G->vr_bt_first, F(OFS_RETURN));
 		qc::VR_Test_Check(fired, QI(F(OFS_RETURN)));
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_SHELLS, 0);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId(b, G->TRUE_, 0.0f);
@@ -733,12 +733,12 @@ void VR_BT_Weapons ()
 		t0 = qc::VR_AG_Class(melee) == 1.0f;
 		// WeaponIdToWeaponName(melee)));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(melee);
-		QBUILTIN(qb::sprintf, QSTR(72132, "no shells, its revolver empty: its melee weapon (%s)"), F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(72139, "no shells, its revolver empty: its melee weapon (%s)"), F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(np == WID_NAILPISTOL, sprintf("a nail pistol and nails: the nail pistol (%s)", WeaponIdToWeaponName(np)));
 		t0 = np == 29.0f;
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(np);
-		QBUILTIN(qb::sprintf, QSTR(72133, "a nail pistol and nails: the nail pistol (%s)"), F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(72140, "a nail pistol and nails: the nail pistol (%s)"), F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_WeaponUtil_EntDelWeapon(b, WID_NAILPISTOL);
 		qc::VR_WeaponUtil_EntDelWeapon(b, 29.0f);
@@ -785,7 +785,7 @@ void VR_BT_Weapons ()
 		}
 		t0 = E(b)->weapon;
 		t3 = t0 + (E(b)->weapon2 * 0.0f);
-		QSETF(b, fld::weapon, 684354, t3);
+		QSETF(b, fld::weapon, 684368, t3);
 		// self = b;
 		G->self = b;
 		// W_SetCurrentAmmo();
@@ -793,14 +793,14 @@ void VR_BT_Weapons ()
 		// self = os;
 		G->self = os;
 		// b.enemy = b.vr_botreact_of = world;
-		QSETI(b, fld::vr_botreact_of, 684359, G->world);
-		QSETI(b, fld::enemy, 684361, G->world);
+		QSETI(b, fld::vr_botreact_of, 684373, G->world);
+		QSETI(b, fld::enemy, 684375, G->world);
 		// b.v_angle = b.angles = vectoangles(vr_bt_base - vr_bt_spot);
 		QBUILTIN(qb::vectoangles, G->vr_bt_base - G->vr_bt_spot);
-		QSETV3(b, fld::angles, 684365, QV(OFS_RETURN));
-		QSETV3(b, fld::v_angle, 684367, QV(OFS_RETURN));
+		QSETV3(b, fld::angles, 684379, QV(OFS_RETURN));
+		QSETV3(b, fld::v_angle, 684381, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
-		QSETF(b, fld::fixangle, 684369, G->TRUE_);
+		QSETF(b, fld::fixangle, 684383, G->TRUE_);
 		// vr_rv_bot_slugs = 0;
 		G->vr_rv_bot_slugs = 0.0f;
 		// vr_bt_t0 = time;
@@ -818,7 +818,7 @@ void VR_BT_Weapons ()
 	if (G->vr_bt_s == 4.0f)
 	{
 		// h.health = 999;
-		QSETF(h, fld::health, 684379, 999.0f);
+		QSETF(h, fld::health, 684393, 999.0f);
 		// VR_BT_Hold(vr_bt_base, '0 0 0');
 		qc::VR_BT_Hold(G->vr_bt_base, glm::vec3(0.0f, 0.0f, 0.0f));
 		// float rh = vr_bt_case == 0 ? cVR_MainHand : cVR_OffHand;
@@ -848,19 +848,19 @@ void VR_BT_Weapons ()
 		// "in that hand %s, shells %g)", vr_bt_case == 0 ? "in its main hand, no shells of its own" :
 		if (G->vr_bt_case == 0.0f)
 		{
-			ternary_77494 = QSTR(72135, "in its main hand, no shells of its own");
+			ternary_77511 = QSTR(72142, "in its main hand, no shells of its own");
 			// "in its off hand beside its shotgun", vr_rv_bot_slugs, time - vr_bt_t0, vr_bt_first,
 		}
 		else
 		{
-			ternary_77494 = QSTR(72136, "in its off hand beside its shotgun");
+			ternary_77511 = QSTR(72143, "in its off hand beside its shotgun");
 		}
 		t2 = G->time - G->vr_bt_t0;
 		// WeaponIdToWeaponName(VRGetEntWeapon(b, rh)), VR_AmmoUtil_GetAmmoCountByAmmoId(b, AID_SHELLS)));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName((E(b)->weapon * (rh != G->cVR_OffHand)) + (E(b)->weapon2 * (rh == G->cVR_OffHand)));
 		t11 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(b, G->TRUE_);
-		QBUILTIN(qb::sprintf, QSTR(72134, "a revolver it took (its clip loaded), %s: %g slugs in %.2f s..."), ternary_77494, G->vr_rv_bot_slugs, t2, G->vr_bt_first, t11, F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(72141, "a revolver it took (its clip loaded), %s: %g slugs in %.2f s..."), ternary_77511, G->vr_rv_bot_slugs, t2, G->vr_bt_first, t11, F(OFS_RETURN));
 		qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));
 		// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(b, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
@@ -869,13 +869,13 @@ void VR_BT_Weapons ()
 		// vr_bt_s = vr_bt_case < 2 ? 3 : 5;
 		if (G->vr_bt_case < 2.0f)
 		{
-			ternary_77495 = 3.0f;
+			ternary_77512 = 3.0f;
 		}
 		else
 		{
-			ternary_77495 = 5.0f;
+			ternary_77512 = 5.0f;
 		}
-		G->vr_bt_s = ternary_77495;
+		G->vr_bt_s = ternary_77512;
 		// vr_bt_n = 0;
 		G->vr_bt_n = 0.0f;
 		// if(vr_bt_s == 5)
@@ -894,7 +894,7 @@ void VR_BT_Windup ()
 {
 	QCPP_ENTERF(20414, 4);
 	float landed, parried, want, t0, t1;
-	int d, a, ternary, ternary_77485, os;
+	int d, a, ternary, ternary_77502, os;
 	// entity d = vr_dmt_bot, a = vr_dmt_bot2;
 	d = G->vr_dmt_bot;
 	a = G->vr_dmt_bot2;
@@ -904,35 +904,35 @@ void VR_BT_Windup ()
 		// cvar_set("vr_bot_swing_windup", vr_bt_case == 1 ? "0" : ftos(vr_bt_wind));
 		if (G->vr_bt_case == 1.0f)
 		{
-			ternary = QSTR(53518, "0");
+			ternary = QSTR(53525, "0");
 		}
 		else
 		{
 			ternary = QBUILTINI(qb::ftos, G->vr_bt_wind);
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51622, "vr_bot_swing_windup"), ternary);
+		QBUILTIN(qb::cvar_set, QSTR(51629, "vr_bot_swing_windup"), ternary);
 		// cvar_set("vr_bot_parry_chance", vr_bt_case == 2 ? "100" : "0");
 		if (G->vr_bt_case == 2.0f)
 		{
-			ternary_77485 = QSTR(61159, "100");
+			ternary_77502 = QSTR(61166, "100");
 		}
 		else
 		{
-			ternary_77485 = QSTR(53518, "0");
+			ternary_77502 = QSTR(53525, "0");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51620, "vr_bot_parry_chance"), ternary_77485);
+		QBUILTIN(qb::cvar_set, QSTR(51627, "vr_bot_parry_chance"), ternary_77502);
 		// cvar_set("vr_bot_aim_error", "0"); // (its blade's way the same each case: test 13 measures the aim's error)
-		QBUILTIN(qb::cvar_set, QSTR(51613, "vr_bot_aim_error"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(51620, "vr_bot_aim_error"), QSTR(53525, "0"));
 		// a.b_skill = 1;
-		QSETF(a, fld::b_skill, 684483, 1.0f);
+		QSETF(a, fld::b_skill, 684497, 1.0f);
 		// d.b_skill = 0;
-		QSETF(d, fld::b_skill, 684485, 0.0f);
+		QSETF(d, fld::b_skill, 684499, 0.0f);
 		// if(vr_bt_n == 1 && vr_bt_case == 0 && !VR_DMT_PairFree())
 		t1 = G->vr_bt_case == 0.0f;
 		if (((G->vr_bt_n == 1.0f) && t1) && !qc::VR_DMT_PairFree())
 		{
 			// VR_Test_Check(FALSE, "a free place for the swinger 36 units from the other bot (8 ways tried)");
-			qc::VR_Test_Check(G->cVR_OffHand, QSTR(72137, "a free place for the swinger 36 units from the other bot (8 ..."));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTR(72144, "a free place for the swinger 36 units from the other bot (8 ..."));
 		}
 		// VR_DMT_HoldPair();
 		qc::VR_DMT_HoldPair();
@@ -947,15 +947,15 @@ void VR_BT_Windup ()
 		// vr_dmt_parry0 = vr_parry_count;
 		G->vr_dmt_parry0 = G->vr_parry_count;
 		// a.attack_finished = 0;
-		QSETF(a, fld::attack_finished, 684504, 0.0f);
+		QSETF(a, fld::attack_finished, 684518, 0.0f);
 		// a.vr_botswing = 0;
-		QSETF(a, fld::vr_botswing, 684506, 0.0f);
+		QSETF(a, fld::vr_botswing, 684520, 0.0f);
 		// entity os = self;
 		os = G->self;
 		// self = a;
 		G->self = a;
 		// W_Fire_Melee(cVR_MainHand, &a.attack_finished);
-		t0 = QF(QCPP_ADDRESS(a, fld::attack_finished, 684510));
+		t0 = QF(QCPP_ADDRESS(a, fld::attack_finished, 684524));
 		qc::W_Fire_Melee(G->TRUE_, QI(t0));
 		// self = os;
 		G->self = os;
@@ -996,7 +996,7 @@ void VR_BT_Windup ()
 		qc::ArraySet_vr_bt_land(G->vr_bt_case, G->vr_bt_first);
 		// ftos(cvar_hget(cvarh_vr_bot_swing_windup)), vr_bt_first, a.vr_botwindup));
 		QBUILTIN(qb::ftos, qbi::cvar_hget(G->cvarh_vr_bot_swing_windup));
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72139, "dmtest: skill 1's blow, windup %s: lands %.3f s after its st..."), F(OFS_RETURN), G->vr_bt_first, E(a)->vr_botwindup)));
+		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72146, "dmtest: skill 1's blow, windup %s: lands %.3f s after its st..."), F(OFS_RETURN), G->vr_bt_first, E(a)->vr_botwindup)));
 		// vr_bt_case++;
 		G->vr_bt_case = G->vr_bt_case + 1.0f;
 		// vr_bt_s = 1;
@@ -1011,12 +1011,12 @@ void VR_BT_Windup ()
 			// VR_Test_Check(vr_bt_land[0] >= 0.32 + want, sprintf("skill 1's blow lands %.3f s after its swing's start, held "
 			t0 = G->vr_bt_land[0] >= (0.319999993f + want);
 			// "raised %.3f s past a player's strike at 0.32 s", vr_bt_land[0], want));
-			QBUILTIN(qb::sprintf, QSTR(72140, "skill 1's blow lands %.3f s after its swing's start, held ra..."), G->vr_bt_land[0], want);
+			QBUILTIN(qb::sprintf, QSTR(72147, "skill 1's blow lands %.3f s after its swing's start, held ra..."), G->vr_bt_land[0], want);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(vr_bt_land[1] >= 0.32 && vr_bt_land[1] < 0.55, sprintf("vr_bot_swing_windup 0: the old swing, "
 			t0 = (G->vr_bt_land[1] >= 0.319999993f) && (G->vr_bt_land[1] < 0.550000012f);
 			// "its blow lands %.3f s after its start (from 0.32 s, in its strike)", vr_bt_land[1]));
-			QBUILTIN(qb::sprintf, QSTR(72141, "vr_bot_swing_windup 0: the old swing, its blow lands %.3f s ..."), G->vr_bt_land[1]);
+			QBUILTIN(qb::sprintf, QSTR(72148, "vr_bot_swing_windup 0: the old swing, its blow lands %.3f s ..."), G->vr_bt_land[1]);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		}
 		// return;
@@ -1025,7 +1025,7 @@ void VR_BT_Windup ()
 	// VR_Test_Check(parried && vr_bt_first < 0, sprintf("a skill 0 bot (its guard up 0.3 s after it sees the blow) parries "
 	t0 = parried && (G->vr_bt_first < 0.0f);
 	// "skill 1's telegraphed swing (parried %g, landed %g)", parried, vr_bt_first >= 0));
-	QBUILTIN(qb::sprintf, QSTR(72142, "a skill 0 bot (its guard up 0.3 s after it sees the blow) pa..."), parried, float(G->vr_bt_first >= 0.0f));
+	QBUILTIN(qb::sprintf, QSTR(72149, "a skill 0 bot (its guard up 0.3 s after it sees the blow) pa..."), parried, float(G->vr_bt_first >= 0.0f));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_BT_End();
 	qc::VR_BT_End();
@@ -1042,7 +1042,7 @@ void VR_BT_Run (float ask)
 	if (G->vr_bt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags(QSTR(72046, "dmtest"), 5.0f);
+		qc::VR_Test_BeginFlags(QSTR(72053, "dmtest"), 5.0f);
 		// vr_bt_on = ask;
 		G->vr_bt_on = ask;
 		// vr_bt_aim = cvar_hget(cvarh_vr_bot_aim_error);
@@ -1096,7 +1096,7 @@ void VR_BT_Run (float ask)
 		ok = ok && t0;
 		// vr_dmt_human.netname, vr_dmt_bot.netname, vr_dmt_bot2.netname, vlen(vr_bt_spot - vr_bt_base), vr_bt_side));
 		F(OFS_RETURN) = qbi::vlen(G->vr_bt_spot - G->vr_bt_base);
-		QBUILTIN(qb::sprintf, QSTR(72143, "a human (%s), living bots (%s, %s) and room for them (%.0f u..."), QF(E(G->vr_dmt_human)->netname), QF(E(G->vr_dmt_bot)->netname), QF(E(G->vr_dmt_bot2)->netname), F(OFS_RETURN), G->vr_bt_side);
+		QBUILTIN(qb::sprintf, QSTR(72150, "a human (%s), living bots (%s, %s) and room for them (%.0f u..."), QF(E(G->vr_dmt_human)->netname), QF(E(G->vr_dmt_bot)->netname), QF(E(G->vr_dmt_bot2)->netname), F(OFS_RETURN), G->vr_bt_side);
 		qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));
 		// if(!ok)
 		if (!QI(ok))
@@ -1110,7 +1110,7 @@ void VR_BT_Run (float ask)
 		if (ask != 15.0f)
 		{
 			// vr_dmt_bot.takedamage = DAMAGE_NO; // (15: its blow lands on it)
-			QSETF(G->vr_dmt_bot, fld::takedamage, 684672, 0.0f);
+			QSETF(G->vr_dmt_bot, fld::takedamage, 684686, 0.0f);
 		}
 		// vr_bt_s = 1;
 		G->vr_bt_s = 1.0f;
@@ -1161,13 +1161,13 @@ void VR_STT7_BotGoal (int b, float what, glm::vec3 at)
 	if (what == 0.0f)
 	{
 		// b.target1 = b.target2 = b.target3 = b.target4 = b.enemy = world;
-		QSETI(b, fld::enemy, 684698, G->world);
-		QSETI(b, fld::target4, 684700, G->world);
-		QSETI(b, fld::target3, 684702, G->world);
-		QSETI(b, fld::target2, 684704, G->world);
-		QSETI(b, fld::target1, 684706, G->world);
+		QSETI(b, fld::enemy, 684712, G->world);
+		QSETI(b, fld::target4, 684714, G->world);
+		QSETI(b, fld::target3, 684716, G->world);
+		QSETI(b, fld::target2, 684718, G->world);
+		QSETI(b, fld::target1, 684720, G->world);
 		// b.b_aiflags = 0;
-		QSETF(b, fld::b_aiflags, 684708, 0.0f);
+		QSETF(b, fld::b_aiflags, 684722, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1183,7 +1183,7 @@ void VR_STT7_BotGoal (int b, float what, glm::vec3 at)
 	if (what == 2.0f)
 	{
 		// b.search_time = time + 5;
-		QSETF(b, fld::search_time, 684719, G->time + 5.0f);
+		QSETF(b, fld::search_time, 684733, G->time + 5.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;

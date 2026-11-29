@@ -62,25 +62,25 @@ void time_chunk ()
 	// timeChunk = spawn();
 	timeChunk = QBUILTINI(qb::spawn);
 	// setmodel(timeChunk, "progs/timegib.mdl");
-	QBUILTIN(qb::setmodel, timeChunk, QSTR(62782, "progs/timegib.mdl"));
+	QBUILTIN(qb::setmodel, timeChunk, QSTR(62789, "progs/timegib.mdl"));
 	// timeChunk.solid = SOLID_NOT;
-	QSETF(timeChunk, fld::solid, 393529, 0.0f);
+	QSETF(timeChunk, fld::solid, 393538, 0.0f);
 	// timeChunk.movetype = MOVETYPE_TOSS;
-	QSETF(timeChunk, fld::movetype, 393531, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	QSETF(timeChunk, fld::movetype, 393540, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// makevectors(self.owner.angles);
 	QBUILTIN(qb::makevectors, E(E(G->self)->owner)->angles);
 	// setorigin(timeChunk, self.owner.origin + v_forward*84 - v_up * 136);
 	v0 = E(E(G->self)->owner)->origin + (G->v_forward * 84.0f);
 	QBUILTIN(qb::setorigin, timeChunk, v0 - (G->v_up * 136.0f));
 	// timeChunk.velocity = v_up * -50;
-	QSETV3(timeChunk, fld::velocity, 393546, G->v_up * -50.0f);
+	QSETV3(timeChunk, fld::velocity, 393555, G->v_up * -50.0f);
 	// timeChunk.avelocity = '300 300 300';
-	QSETV3(timeChunk, fld::avelocity, 393548, glm::vec3(300.0f, 300.0f, 300.0f));
+	QSETV3(timeChunk, fld::avelocity, 393557, glm::vec3(300.0f, 300.0f, 300.0f));
 	// timeChunk.angles = self.owner.angles;
 	v0 = E(E(G->self)->owner)->angles;
-	QSETV3(timeChunk, fld::angles, 393552, v0);
+	QSETV3(timeChunk, fld::angles, 393561, v0);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->TRUE_, QSTR(55479, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -88,11 +88,11 @@ void time_chunk ()
 	// WriteVec3(MSG_BROADCAST, timeChunk.origin);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(timeChunk)->origin);
 	// self.owner.frame = 1;
-	QSETF(E(G->self)->owner, fld::frame, 393570, 1.0f);
+	QSETF(E(G->self)->owner, fld::frame, 393579, 1.0f);
 	// timeChunk.think = SUB_Remove;
-	QSETI(timeChunk, fld::think, 393572, G->SUB_Remove);
+	QSETI(timeChunk, fld::think, 393581, G->SUB_Remove);
 	// timeChunk.nextthink = time + 5;
-	QSETF(timeChunk, fld::nextthink, 393575, G->time + 5.0f);
+	QSETF(timeChunk, fld::nextthink, 393584, G->time + 5.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -102,10 +102,10 @@ void time_stop_shake ()
 {
 	QCPP_ENTERF(8181, 1);
 	// SUB_UseTargets();
-	QCPP_CALL(393578, 0, qct::SUB_UseTargets);
+	QCPP_CALL(393587, 0, qct::SUB_UseTargets);
 	// remove(self);
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(393580, 1, 14); // remove
+	QCPP_BUILTIN(393589, 1, 14); // remove
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -114,7 +114,7 @@ void time_stop_shake ()
 void time_boom ()
 {
 	QCPP_ENTERF(8182, 1);
-	int t1 = I(86350); // (read before written on a path: the VM's slot)
+	int t1 = I(86367); // (read before written on a path: the VM's slot)
 	int stopShakeEnt, t0;
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
@@ -130,9 +130,9 @@ void time_boom ()
 		if (E(E(G->self)->owner)->skin < 2.0f)
 		{
 			// self.owner.frame = 2;
-			QSETF(E(G->self)->owner, fld::frame, 393597, 2.0f);
+			QSETF(E(G->self)->owner, fld::frame, 393606, 2.0f);
 			// self.owner.skin = 2;
-			QSETF(E(G->self)->owner, fld::skin, 393600, 2.0f);
+			QSETF(E(G->self)->owner, fld::skin, 393609, 2.0f);
 		}
 		// else if(self.owner.health < 1500)
 	}
@@ -144,13 +144,13 @@ void time_boom ()
 			// time_chunk();
 			qc::time_chunk();
 			// self.owner.frame = 1;
-			QSETF(E(G->self)->owner, fld::frame, 393613, 1.0f);
+			QSETF(E(G->self)->owner, fld::frame, 393622, 1.0f);
 			// self.owner.skin = 1;
-			QSETF(E(G->self)->owner, fld::skin, 393616, 1.0f);
+			QSETF(E(G->self)->owner, fld::skin, 393625, 1.0f);
 		}
 		// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
 	}
-	qc::sound(G->self, G->TRUE_, QSTR(55479, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
 	// if(random() < 0.5)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
@@ -181,11 +181,11 @@ void time_boom ()
 	// stopShakeEnt = spawn();
 	stopShakeEnt = QBUILTINI(qb::spawn);
 	// stopShakeEnt.target = self.target;
-	QSETI(stopShakeEnt, fld::target, 393656, E(G->self)->target);
+	QSETI(stopShakeEnt, fld::target, 393665, E(G->self)->target);
 	// stopShakeEnt.think = time_stop_shake;
-	QSETI(stopShakeEnt, fld::think, 393658, G->time_stop_shake);
+	QSETI(stopShakeEnt, fld::think, 393667, G->time_stop_shake);
 	// stopShakeEnt.nextthink = time + 0.7;
-	QSETF(stopShakeEnt, fld::nextthink, 393661, G->time + 0.699999988f);
+	QSETF(stopShakeEnt, fld::nextthink, 393670, G->time + 0.699999988f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -212,7 +212,7 @@ void time_fall ()
 			// WriteCoord(MSG_BROADCAST, self.origin_z - 80);
 			qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z - 80.0f);
 			// self.pain_finished = 1;
-			QSETF(G->self, fld::pain_finished, 393686, 1.0f);
+			QSETF(G->self, fld::pain_finished, 393695, 1.0f);
 			// else if(random() < 0.3)
 		}
 		else
@@ -230,11 +230,11 @@ void time_fall ()
 			// self.velocity_z = self.velocity_z - 5;
 		}
 	}
-	QSETF(G->self, fld::velocity_z, 393703, E(G->self)->velocity.z - 5.0f);
+	QSETF(G->self, fld::velocity_z, 393712, E(G->self)->velocity.z - 5.0f);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 393706, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 393715, G->time + 0.100000001f);
 	// self.think = time_fall;
-	QSETI(G->self, fld::think, 393708, G->time_fall);
+	QSETI(G->self, fld::think, 393717, G->time_fall);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -244,23 +244,23 @@ void time_crash_impl ()
 {
 	QCPP_ENTERF(8184, 14);
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 393711, 0.0f);
+	QSETF(G->self, fld::takedamage, 393720, 0.0f);
 	// self.movetype = MOVETYPE_FLY;
-	QSETF(G->self, fld::movetype, 393713, G->AID_LAVA_NAILS_);
+	QSETF(G->self, fld::movetype, 393722, G->AID_LAVA_NAILS_);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 393715, 0.0f);
+	QSETF(G->self, fld::solid, 393724, 0.0f);
 	// self.velocity = '0 0 -50';
-	QSETV3(G->self, fld::velocity, 393717, glm::vec3(0.0f, 0.0f, -50.0f));
+	QSETV3(G->self, fld::velocity, 393726, glm::vec3(0.0f, 0.0f, -50.0f));
 	// self.avelocity = '15 0 5';
-	QSETV3(G->self, fld::avelocity, 393719, glm::vec3(15.0f, 0.0f, 5.0f));
+	QSETV3(G->self, fld::avelocity, 393728, glm::vec3(15.0f, 0.0f, 5.0f));
 	// setsize(self, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.think = time_fall;
-	QSETI(G->self, fld::think, 393725, G->time_fall);
+	QSETI(G->self, fld::think, 393734, G->time_fall);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 393728, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 393737, G->time + 0.100000001f);
 	// self.target = "timeramp";
-	QSETI(G->self, fld::target, 393730, QSTR(62789, "timeramp"));
+	QSETI(G->self, fld::target, 393739, QSTR(62796, "timeramp"));
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// };
@@ -272,7 +272,7 @@ void time_crash_think ()
 {
 	QCPP_ENTERF(8185, 1);
 	// time_crash_impl();
-	QCPP_CALL(393734, 0, qct::time_crash_impl);
+	QCPP_CALL(393743, 0, qct::time_crash_impl);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -282,7 +282,7 @@ void time_crash_die ()
 {
 	QCPP_ENTERF(8186, 1);
 	// time_crash_impl();
-	QCPP_CALL(393736, 0, qct::time_crash_impl);
+	QCPP_CALL(393745, 0, qct::time_crash_impl);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -320,7 +320,7 @@ void time_pain_impl ()
 	if (painRnd < 0.400000006f)
 	{
 		// self.pain_finished = time + 2;
-		QSETF(G->self, fld::pain_finished, 393752, G->time + 2.0f);
+		QSETF(G->self, fld::pain_finished, 393761, G->time + 2.0f);
 		// painRnd = random();
 		painRnd = qbi::random();
 		// makevectors(self.angles);
@@ -332,14 +332,14 @@ void time_pain_impl ()
 		{
 			// painEnt.origin = self.origin + v_forward*80 - v_up*64;
 			v0 = E(G->self)->origin + (G->v_forward * 80.0f);
-			QSETV3(painEnt, fld::origin, 393767, v0 - (G->v_up * 64.0f));
+			QSETV3(painEnt, fld::origin, 393776, v0 - (G->v_up * 64.0f));
 			// else if(painRnd < 0.66)
 		}
 		else if (painRnd < 0.660000026f)
 		{
 			// painEnt.origin = self.origin + v_right*80 - v_up*24;
 			v0 = E(G->self)->origin + (G->v_right * 80.0f);
-			QSETV3(painEnt, fld::origin, 393777, v0 - (G->v_up * 24.0f));
+			QSETV3(painEnt, fld::origin, 393786, v0 - (G->v_up * 24.0f));
 			// else
 			// painEnt.origin = self.origin + v_forward*64 - v_up*48 - v_right*48;
 		}
@@ -347,29 +347,29 @@ void time_pain_impl ()
 		{
 			v0 = E(G->self)->origin + (G->v_forward * 64.0f);
 			v0 = v0 - (G->v_up * 48.0f);
-			QSETV3(painEnt, fld::origin, 393787, v0 - (G->v_right * 48.0f));
+			QSETV3(painEnt, fld::origin, 393796, v0 - (G->v_right * 48.0f));
 			// painEnt.target = self.target;
 		}
-		QSETI(painEnt, fld::target, 393790, E(G->self)->target);
+		QSETI(painEnt, fld::target, 393799, E(G->self)->target);
 		// painEnt.owner = self;
-		QSETI(painEnt, fld::owner, 393792, G->self);
+		QSETI(painEnt, fld::owner, 393801, G->self);
 		// painEnt.think = time_boom;
-		QSETI(painEnt, fld::think, 393794, G->time_boom);
+		QSETI(painEnt, fld::think, 393803, G->time_boom);
 		// painEnt.nextthink = time + 0.2 + random() * 0.3;
 		t0 = G->time + 0.200000003f;
 		t1 = QI(qbi::random() * 0.300000012f);
 		t0 = t0 + QF(t1);
-		QSETF(painEnt, fld::nextthink, 393800, t0);
+		QSETF(painEnt, fld::nextthink, 393809, t0);
 	}
 	// if(self.health < 1000)
 	if (E(G->self)->health < 1000.0f)
 	{
 		// self.pain_finished = 0;
-		QSETF(G->self, fld::pain_finished, 393805, 0.0f);
+		QSETF(G->self, fld::pain_finished, 393814, 0.0f);
 		// self.th_pain = SUB_NullPain;
-		QSETI(G->self, fld::th_pain, 393807, G->SUB_NullPain);
+		QSETI(G->self, fld::th_pain, 393816, G->SUB_NullPain);
 		// self.th_die = SUB_Null;
-		QSETI(G->self, fld::th_die, 393809, G->SUB_Null);
+		QSETI(G->self, fld::th_die, 393818, G->SUB_Null);
 		// cutscene_running = 1;
 		G->cutscene_running = 1.0f;
 		// return;
@@ -394,7 +394,7 @@ void time_pain_die ()
 {
 	QCPP_ENTERF(8190, 1);
 	// time_pain_impl();
-	QCPP_CALL(393816, 0, qct::time_pain_impl);
+	QCPP_CALL(393825, 0, qct::time_pain_impl);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -407,7 +407,7 @@ void item_time_machine ()
 	QCPP_ENTERF(8191, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timegib.mdl", "progs/timemach.mdl", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62782, "progs/timegib.mdl"), QSTR(62790, "progs/timemach.mdl"), QSTR(53418, ""), QSTR(53418, "")), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62789, "progs/timegib.mdl"), QSTR(62797, "progs/timemach.mdl"), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -421,41 +421,41 @@ void item_time_machine ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/timemach.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62790, "progs/timemach.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62797, "progs/timemach.mdl"));
 	// precache_model("progs/timegib.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62782, "progs/timegib.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62789, "progs/timegib.mdl"));
 	// setmodel(self, "progs/timemach.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62790, "progs/timemach.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(62797, "progs/timemach.mdl"));
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 393841, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 393850, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 393843, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 393852, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.health = 1600;
-	QSETF(G->self, fld::health, 393845, 1600.0f);
+	QSETF(G->self, fld::health, 393854, 1600.0f);
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 393847, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 393856, G->TRUE_);
 	// self.view_ofs = '0 0 25';
-	QSETV3(G->self, fld::view_ofs, 393849, glm::vec3(0.0f, 0.0f, 25.0f));
+	QSETV3(G->self, fld::view_ofs, 393858, glm::vec3(0.0f, 0.0f, 25.0f));
 	// self.movetype = MOVETYPE_FLY;
-	QSETF(G->self, fld::movetype, 393851, G->AID_LAVA_NAILS_);
+	QSETF(G->self, fld::movetype, 393860, G->AID_LAVA_NAILS_);
 	// setsize(self, '-64 -64 -144', '64 64 0');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-64.0f, -64.0f, -144.0f), glm::vec3(64.0f, 64.0f, 0.0f));
 	// self.avelocity = '0 60 0';
-	QSETV3(G->self, fld::avelocity, 393857, glm::vec3(0.0f, 60.0f, 0.0f));
+	QSETV3(G->self, fld::avelocity, 393866, glm::vec3(0.0f, 60.0f, 0.0f));
 	// self.flags = self.flags | FL_MONSTER;
-	QSETF(G->self, fld::flags, 393861, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
+	QSETF(G->self, fld::flags, 393870, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
 	// self.th_stand = SUB_Null;
-	QSETI(G->self, fld::th_stand, 393863, G->SUB_Null);
+	QSETI(G->self, fld::th_stand, 393872, G->SUB_Null);
 	// self.th_walk = SUB_Null;
-	QSETI(G->self, fld::th_walk, 393865, G->SUB_Null);
+	QSETI(G->self, fld::th_walk, 393874, G->SUB_Null);
 	// self.th_run = SUB_Null;
-	QSETI(G->self, fld::th_run, 393867, G->SUB_Null);
+	QSETI(G->self, fld::th_run, 393876, G->SUB_Null);
 	// self.th_die = time_pain_die;
-	QSETI(G->self, fld::th_die, 393869, G->time_pain_die);
+	QSETI(G->self, fld::th_die, 393878, G->time_pain_die);
 	// self.th_missile = SUB_Null;
-	QSETI(G->self, fld::th_missile, 393871, G->SUB_Null);
+	QSETI(G->self, fld::th_missile, 393880, G->SUB_Null);
 	// self.th_pain = time_pain;
-	QSETI(G->self, fld::th_pain, 393873, G->time_pain);
+	QSETI(G->self, fld::th_pain, 393882, G->time_pain);
 	// theMachine = self;
 	G->theMachine = G->self;
 	// };
@@ -470,7 +470,7 @@ void item_time_core ()
 	QCPP_ENTERF(8192, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timecore.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62797, "progs/timecore.mdl"), QSTR(53418, ""), QSTR(53418, ""), QSTR(53418, "")), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62804, "progs/timecore.mdl"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -484,15 +484,15 @@ void item_time_core ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/timecore.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62797, "progs/timecore.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(62804, "progs/timecore.mdl"));
 	// setmodel(self, "progs/timecore.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62797, "progs/timecore.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(62804, "progs/timecore.mdl"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 393898, 0.0f);
+	QSETF(G->self, fld::solid, 393907, 0.0f);
 	// self.movetype = MOVETYPE_FLY;
-	QSETF(G->self, fld::movetype, 393900, G->AID_LAVA_NAILS_);
+	QSETF(G->self, fld::movetype, 393909, G->AID_LAVA_NAILS_);
 	// self.avelocity = '60 60 60';
-	QSETV3(G->self, fld::avelocity, 393902, glm::vec3(60.0f, 60.0f, 60.0f));
+	QSETV3(G->self, fld::avelocity, 393911, glm::vec3(60.0f, 60.0f, 60.0f));
 	// };
 	QCPP_LEAVE(); return;
 }

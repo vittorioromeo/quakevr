@@ -75,7 +75,7 @@ void SUB_Remove ()
 	QCPP_ENTERF(881, 2);
 	// void() SUB_Remove = {remove(self);};
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(101106, 1, 14); // remove
+	QCPP_BUILTIN(101115, 1, 14); // remove
 	QCPP_LEAVE(); return;
 }
 
@@ -88,20 +88,20 @@ void SetMovedir ()
 	t0 = qc::MG_ExplicitMoveDir() != 0.0f;
 	if (QI(t0))
 	{
-		QSETV3(G->self, fld::angles, 101111, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::angles, 101120, glm::vec3(0.0f, 0.0f, 0.0f));
 		QCPP_LEAVE(); return;
 	}
 	// if(self.angles == '0 -1 0')
 	if (qveq(E(G->self)->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
 	{
 		// self.movedir = '0 0 1';
-		QSETV3(G->self, fld::movedir, 101117, glm::vec3(0.0f, 0.0f, 1.0f));
+		QSETV3(G->self, fld::movedir, 101126, glm::vec3(0.0f, 0.0f, 1.0f));
 		// else if(self.angles == '0 -2 0')
 	}
 	else if (qveq(E(G->self)->angles, glm::vec3(0.0f, -2.0f, 0.0f)))
 	{
 		// self.movedir = '0 0 -1';
-		QSETV3(G->self, fld::movedir, 101123, glm::vec3(0.0f, 0.0f, -1.0f));
+		QSETV3(G->self, fld::movedir, 101132, glm::vec3(0.0f, 0.0f, -1.0f));
 		// else
 		// makevectors(self.angles);
 	}
@@ -109,10 +109,10 @@ void SetMovedir ()
 	{
 		QBUILTIN(qb::makevectors, E(G->self)->angles);
 		// self.movedir = v_forward;
-		QSETV3(G->self, fld::movedir, 101128, G->v_forward);
+		QSETV3(G->self, fld::movedir, 101137, G->v_forward);
 		// self.angles = '0 0 0';
 	}
-	QSETV3(G->self, fld::angles, 101130, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 101139, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -128,15 +128,15 @@ void InitTrigger ()
 		qc::SetMovedir();
 	}
 	// self.solid = SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 101137, G->TRUE_);
+	QSETF(G->self, fld::solid, 101146, G->TRUE_);
 	// setmodel(self, self.model);    // set size and link into world
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 101142, 0.0f);
+	QSETF(G->self, fld::movetype, 101151, 0.0f);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 101144, 0.0f);
+	QSETF(G->self, fld::modelindex, 101153, 0.0f);
 	// self.model = "";
-	QSETI(G->self, fld::model, 101146, QSTR(53418, ""));
+	QSETI(G->self, fld::model, 101155, QSTR(53425, ""));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -168,21 +168,21 @@ void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 	if (!QI(tspeed))
 	{
 		// objerror("No speed is defined!");
-		QBUILTIN(qb::objerror, QSTR(54039, "No speed is defined!"));
+		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
 	}
 	// self.think1 = func;
-	QSETI(G->self, fld::think1, 101160, func);
+	QSETI(G->self, fld::think1, 101169, func);
 	// self.finaldest = tdest;
-	QSETV3(G->self, fld::finaldest, 101162, tdest);
+	QSETV3(G->self, fld::finaldest, 101171, tdest);
 	// self.think = SUB_CalcMoveDone;
-	QSETI(G->self, fld::think, 101164, G->SUB_CalcMoveDone);
+	QSETI(G->self, fld::think, 101173, G->SUB_CalcMoveDone);
 	// if(tdest == self.origin)
 	if (qveq(tdest, E(G->self)->origin))
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 101169, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 101178, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.nextthink = self.ltime + 0.1;
-		QSETF(G->self, fld::nextthink, 101173, E(G->self)->ltime + 0.100000001f);
+		QSETF(G->self, fld::nextthink, 101182, E(G->self)->ltime + 0.100000001f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -199,10 +199,10 @@ void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 		traveltime = 0.100000001f;
 	}
 	// self.nextthink = self.ltime + traveltime;
-	QSETF(G->self, fld::nextthink, 101187, E(G->self)->ltime + traveltime);
+	QSETF(G->self, fld::nextthink, 101196, E(G->self)->ltime + traveltime);
 	// self.velocity = vdestdelta * (1/traveltime);    // qcc won't take vec/float
 	v0 = vdestdelta * (1.0f / traveltime);
-	QSETV3(G->self, fld::velocity, 101191, v0);
+	QSETV3(G->self, fld::velocity, 101200, v0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -214,9 +214,9 @@ void SUB_CalcMoveDone ()
 	// setorigin(self, self.finaldest);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->finaldest);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 101197, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 101206, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 101199, -1.0f);
+	QSETF(G->self, fld::nextthink, 101208, -1.0f);
 	// if(self.think1)
 	if (E(G->self)->think1)
 	{
@@ -254,7 +254,7 @@ void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, int func)
 	if (!QI(tspeed))
 	{
 		// objerror("No speed is defined!");
-		QBUILTIN(qb::objerror, QSTR(54039, "No speed is defined!"));
+		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
 	}
 	// destdelta = destangle - self.angles;
 	destdelta = destangle - E(G->self)->angles;
@@ -263,16 +263,16 @@ void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, int func)
 	// traveltime = len / tspeed;
 	traveltime = len / tspeed;
 	// self.nextthink = self.ltime + traveltime;
-	QSETF(G->self, fld::nextthink, 101225, E(G->self)->ltime + traveltime);
+	QSETF(G->self, fld::nextthink, 101234, E(G->self)->ltime + traveltime);
 	// self.avelocity = destdelta * (1 / traveltime);
 	v0 = destdelta * (1.0f / traveltime);
-	QSETV3(G->self, fld::avelocity, 101229, v0);
+	QSETV3(G->self, fld::avelocity, 101238, v0);
 	// self.think1 = func;
-	QSETI(G->self, fld::think1, 101231, func);
+	QSETI(G->self, fld::think1, 101240, func);
 	// self.finalangle = destangle;
-	QSETV3(G->self, fld::finalangle, 101233, destangle);
+	QSETV3(G->self, fld::finalangle, 101242, destangle);
 	// self.think = SUB_CalcAngleMoveDone;
-	QSETI(G->self, fld::think, 101235, G->SUB_CalcAngleMoveDone);
+	QSETI(G->self, fld::think, 101244, G->SUB_CalcAngleMoveDone);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -282,11 +282,11 @@ void SUB_CalcAngleMoveDone ()
 {
 	QCPP_ENTERF(889, 9);
 	// self.angles = self.finalangle;
-	QSETV3(G->self, fld::angles, 101239, E(G->self)->finalangle);
+	QSETV3(G->self, fld::angles, 101248, E(G->self)->finalangle);
 	// self.avelocity = '0 0 0';
-	QSETV3(G->self, fld::avelocity, 101241, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::avelocity, 101250, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 101243, -1.0f);
+	QSETF(G->self, fld::nextthink, 101252, -1.0f);
 	// if(self.think1)
 	if (E(G->self)->think1)
 	{
@@ -302,7 +302,7 @@ void DelayThink ()
 {
 	QCPP_ENTERF(890, 2);
 	float t0;
-	int t1 = I(78212); // (read before written on a path: the VM's slot)
+	int t1 = I(78229); // (read before written on a path: the VM's slot)
 	// activator = self.enemy;
 	G->activator = E(G->self)->enemy;
 	// SUB_UseTargets();
@@ -315,7 +315,7 @@ void DelayThink ()
 	}
 	if (t0 && QF(t1))
 	{
-		QSETI(E(G->self)->owner, fld::delayedThink, 101261, G->world);
+		QSETI(E(G->self)->owner, fld::delayedThink, 101270, G->world);
 	}
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
@@ -335,7 +335,7 @@ void Honey_KillTarget (int t)
 		QBUILTIN(qb::remove, QF(E(t)->delayedThink));
 	}
 	// if(t.classname == "func_button"){
-	if (QCPP_SEQ(E(t)->classname, QSTR(54040, "func_button")))
+	if (QCPP_SEQ(E(t)->classname, QSTR(54047, "func_button")))
 	{
 		// if(t.spawnflags & 1){ //Disableable button spawnflag
 		if ((float)((int)E(t)->spawnflags & (int)1.0f) != 0.0f)
@@ -343,7 +343,7 @@ void Honey_KillTarget (int t)
 			// button_disable(t);
 			qc::button_disable(t);
 			// }else{
-			goto s101312;
+			goto s101321;
 		}
 		// remove(t);
 		QBUILTIN(qb::remove, t);
@@ -351,7 +351,7 @@ void Honey_KillTarget (int t)
 		QCPP_LEAVE(); return;
 	}
 	// }else if(t.classname == "func_door_secret"){
-	if (QCPP_SEQ(E(t)->classname, QSTR(54041, "func_door_secret")))
+	if (QCPP_SEQ(E(t)->classname, QSTR(54048, "func_door_secret")))
 	{
 		// if(t.velocity != '0 0 0')
 		if (qvne(E(t)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -381,7 +381,7 @@ void Honey_KillTarget (int t)
 	// remove (t);
 	QBUILTIN(qb::remove, t);
 	// };
-s101312:
+s101321:
 	QCPP_LEAVE(); return;
 }
 
@@ -409,7 +409,7 @@ void SUB_UseTargets ()
 {
 	QCPP_ENTERF(893, 1);
 	float t0;
-	int t1 = I(78212); // (read before written on a path: the VM's slot)
+	int t1 = I(78229); // (read before written on a path: the VM's slot)
 	int t, stemp, otemp, act;
 	// AD_ShareActivator(); // AD support: AD's entities it fires read AD's activator (vr_ad_bridge.qc)
 	qc::AD_ShareActivator();
@@ -419,44 +419,44 @@ void SUB_UseTargets ()
 		// t = spawn();
 		t = QBUILTINI(qb::spawn);
 		// t.classname = "DelayedUse";
-		QSETI(t, fld::classname, 101328, QSTR(54042, "DelayedUse"));
+		QSETI(t, fld::classname, 101337, QSTR(54049, "DelayedUse"));
 		// t.nextthink = time + self.delay;
-		QSETF(t, fld::nextthink, 101332, G->time + E(G->self)->delay);
+		QSETF(t, fld::nextthink, 101341, G->time + E(G->self)->delay);
 		// t.think = DelayThink;
-		QSETI(t, fld::think, 101334, G->DelayThink);
+		QSETI(t, fld::think, 101343, G->DelayThink);
 		// t.enemy = activator;
-		QSETI(t, fld::enemy, 101336, G->activator);
+		QSETI(t, fld::enemy, 101345, G->activator);
 		// t.message = self.message;
-		QSETI(t, fld::message, 101339, E(G->self)->message);
+		QSETI(t, fld::message, 101348, E(G->self)->message);
 		// t.killtarget = self.killtarget;
-		QSETI(t, fld::killtarget, 101342, E(G->self)->killtarget);
+		QSETI(t, fld::killtarget, 101351, E(G->self)->killtarget);
 		// t.target = self.target;
-		QSETI(t, fld::target, 101345, E(G->self)->target);
+		QSETI(t, fld::target, 101354, E(G->self)->target);
 		// if(MG_WorldCampaign()) {
 		t0 = qc::MG_WorldCampaign() != 0.0f;
 		if (QI(t0))
 		{
 			// t.targetname = self.targetname;
-			QSETI(t, fld::targetname, 101351, E(G->self)->targetname);
+			QSETI(t, fld::targetname, 101360, E(G->self)->targetname);
 			// t.spawnflags = self.spawnflags;
-			QSETF(t, fld::spawnflags, 101354, E(G->self)->spawnflags);
+			QSETF(t, fld::spawnflags, 101363, E(G->self)->spawnflags);
 			// t.use = SUB_Null;
-			QSETI(t, fld::use, 101356, G->SUB_Null);
+			QSETI(t, fld::use, 101365, G->SUB_Null);
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// t.owner = self;
-		QSETI(t, fld::owner, 101359, G->self);
+		QSETI(t, fld::owner, 101368, G->self);
 		// self.delayedThink = t;
-		QSETI(G->self, fld::delayedThink, 101361, t);
+		QSETI(G->self, fld::delayedThink, 101370, t);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// if((activator.classname == "player" || MG_MessageAll(self)) && self.message != "")
-	t0 = QCPP_SEQ(E(G->activator)->classname, QSTR(53476, "player")) || qc::MG_MessageAll(G->self);
+	t0 = QCPP_SEQ(E(G->activator)->classname, QSTR(53483, "player")) || qc::MG_MessageAll(G->self);
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(G->self)->message, QSTR(53418, "")));
+		t1 = QI(QCPP_SNE(E(G->self)->message, QSTR(53425, "")));
 	}
 	if (t0 && QF(t1))
 	{
@@ -475,7 +475,7 @@ void SUB_UseTargets ()
 		if (QCPP_SNOT(E(G->self)->noise))
 		{
 			// sound(activator, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-			qc::sound(G->activator, G->VR_ATT_DAGGER_, QSTR(54043, "misc/talk.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->activator, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 		}
 		// if(self.killtarget != NULLSTR)
 	}
@@ -549,12 +549,12 @@ void SUB_AttackFinished (float normal)
 {
 	QCPP_ENTERF(894, 4);
 	// self.cnt = 0;        // refire count for nightmare
-	QSETF(G->self, fld::cnt, 101439, 0.0f);
+	QSETF(G->self, fld::cnt, 101448, 0.0f);
 	// if(skill != 3)
 	if (G->skill != 3.0f)
 	{
 		// self.attack_finished = time + normal;
-		QSETF(G->self, fld::attack_finished, 101444, G->time + normal);
+		QSETF(G->self, fld::attack_finished, 101453, G->time + normal);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -585,9 +585,9 @@ void SUB_CheckRefire (int thinkst)
 		QCPP_LEAVE(); return;
 	}
 	// self.cnt = 1;
-	QSETF(G->self, fld::cnt, 101459, 1.0f);
+	QSETF(G->self, fld::cnt, 101468, 1.0f);
 	// self.think = thinkst;
-	QSETI(G->self, fld::think, 101461, thinkst);
+	QSETI(G->self, fld::think, 101470, thinkst);
 	// };
 	QCPP_LEAVE(); return;
 }

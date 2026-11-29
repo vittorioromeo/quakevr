@@ -31,7 +31,7 @@ namespace qc
 float VR_PP_Tier (int p)
 {
 	QCPP_ENTERF(3493, 3);
-	float ternary, ternary_77484;
+	float ternary, ternary_77501;
 	// if(p.armorvalue <= 0)
 	if (E(p)->armorvalue <= 0.0f)
 	{
@@ -46,13 +46,13 @@ float VR_PP_Tier (int p)
 	}
 	if (E(p)->armortype >= 0.550000012f)
 	{
-		ternary_77484 = 2.0f;
+		ternary_77501 = 2.0f;
 	}
 	else
 	{
-		ternary_77484 = 1.0f;
+		ternary_77501 = 1.0f;
 	}
-	ternary = ternary_77484;
+	ternary = ternary_77501;
 	return QRET(ternary);
 }
 
@@ -160,7 +160,7 @@ float VR_PP_CountOf (float mask)
 glm::vec3 VR_PP_Where (int p, float i)
 {
 	QCPP_ENTERF(3497, 4);
-	glm::vec3 at, o, ternary, ternary_77493, ternary_77496, ternary_77499, ternary_77502, ternary_77505, ternary_77508, ternary_77511, ternary_77514, v0;
+	glm::vec3 at, o, ternary, ternary_77510, ternary_77513, ternary_77516, ternary_77519, ternary_77522, ternary_77525, ternary_77528, ternary_77531, v0;
 	// vector at = limbpiece(p, i, 10);
 	at = QBUILTINV(qb::limbpiece, p, i, 10.0f);
 	// if(at != '0 0 0')
@@ -180,70 +180,70 @@ glm::vec3 VR_PP_Where (int p, float i)
 	{
 		if (i == 1.0f)
 		{
-			ternary_77493 = glm::vec3(0.0f, 0.0f, 24.0f);
+			ternary_77510 = glm::vec3(0.0f, 0.0f, 24.0f);
 		}
 		else
 		{
 			if (i == 2.0f)
 			{
-				ternary_77496 = glm::vec3(0.0f, 10.0f, 16.0f);
+				ternary_77513 = glm::vec3(0.0f, 10.0f, 16.0f);
 			}
 			else
 			{
 				if (i == 3.0f)
 				{
-					ternary_77499 = glm::vec3(0.0f, -10.0f, 16.0f);
+					ternary_77516 = glm::vec3(0.0f, -10.0f, 16.0f);
 				}
 				else
 				{
 					if (i == 4.0f)
 					{
-						ternary_77502 = glm::vec3(8.0f, 14.0f, 4.0f);
+						ternary_77519 = glm::vec3(8.0f, 14.0f, 4.0f);
 						// i == 5 ? '8 -14 4' : i == 6 ? '0 5 -8' : i == 7 ? '0 -5 -8' : i == 8 ? '0 5 -18' : '0 -5 -18';
 					}
 					else
 					{
 						if (i == 5.0f)
 						{
-							ternary_77505 = glm::vec3(8.0f, -14.0f, 4.0f);
+							ternary_77522 = glm::vec3(8.0f, -14.0f, 4.0f);
 						}
 						else
 						{
 							if (i == 6.0f)
 							{
-								ternary_77508 = glm::vec3(0.0f, 5.0f, -8.0f);
+								ternary_77525 = glm::vec3(0.0f, 5.0f, -8.0f);
 							}
 							else
 							{
 								if (i == 7.0f)
 								{
-									ternary_77511 = glm::vec3(0.0f, -5.0f, -8.0f);
+									ternary_77528 = glm::vec3(0.0f, -5.0f, -8.0f);
 								}
 								else
 								{
 									if (i == 8.0f)
 									{
-										ternary_77514 = glm::vec3(0.0f, 5.0f, -18.0f);
+										ternary_77531 = glm::vec3(0.0f, 5.0f, -18.0f);
 									}
 									else
 									{
-										ternary_77514 = glm::vec3(0.0f, -5.0f, -18.0f);
+										ternary_77531 = glm::vec3(0.0f, -5.0f, -18.0f);
 									}
-									ternary_77511 = ternary_77514;
+									ternary_77528 = ternary_77531;
 								}
-								ternary_77508 = ternary_77511;
+								ternary_77525 = ternary_77528;
 							}
-							ternary_77505 = ternary_77508;
+							ternary_77522 = ternary_77525;
 						}
-						ternary_77502 = ternary_77505;
+						ternary_77519 = ternary_77522;
 					}
-					ternary_77499 = ternary_77502;
+					ternary_77516 = ternary_77519;
 				}
-				ternary_77496 = ternary_77499;
+				ternary_77513 = ternary_77516;
 			}
-			ternary_77493 = ternary_77496;
+			ternary_77510 = ternary_77513;
 		}
-		ternary = ternary_77493;
+		ternary = ternary_77510;
 	}
 	o = ternary;
 	// return p.origin + v_forward * o_x - v_right * o_y + v_up * o_z;
@@ -256,7 +256,7 @@ glm::vec3 VR_PP_Where (int p, float i)
 float VR_PP_NextOff (int p)
 {
 	QCPP_ENTERF(3498, 6);
-	float t1 = F(82815); // (read before written on a path: the VM's slot)
+	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float best, bestDist, hit, k, i, d, ternary, t0;
 	// float best = -1;
 	best = -1.0f;
@@ -336,7 +336,7 @@ void VR_PP_Shed (int p, float i, float tier, float crack)
 	t1 = E(p)->vr_pp_mask;
 	t1 = (float)((int)t1 & (int)qc::VR_AgArmor_Bit(i));
 	t0 = t0 - t1;
-	QSETF(p, fld::vr_pp_mask, 237878, t0);
+	QSETF(p, fld::vr_pp_mask, 237887, t0);
 	// vr_pp_pops = vr_pp_pops + 1;
 	G->vr_pp_pops = G->vr_pp_pops + 1.0f;
 	// vr_pp_last_pop = i;
@@ -374,7 +374,7 @@ void VR_PP_Shed (int p, float i, float tier, float crack)
 		// out_z = 0;
 		out.z = 0.0f;
 		// VR_AgArmor_DebrisBroken(p, VR_AgArmor_ModelOf("progs/vrbody.mdl", i), tier, i, at, limbpiece(p, i, 11),
-		I(OFS_RETURN) = qc::VR_AgArmor_ModelOf(QSTR(57949, "progs/vrbody.mdl"), i);
+		I(OFS_RETURN) = qc::VR_AgArmor_ModelOf(QSTR(57956, "progs/vrbody.mdl"), i);
 		t0 = F(OFS_RETURN);
 		QBUILTIN(qb::limbpiece, p, i, 11.0f);
 		// p.velocity + normalize(out) * (60 + 40 * random()) + '0 0 90');
@@ -398,9 +398,9 @@ void VR_PP_Frame (int p)
 	if (!QI(t0))
 	{
 		// p.vr_pp_type = 0;
-		QSETF(p, fld::vr_pp_type, 237956, 0.0f);
+		QSETF(p, fld::vr_pp_type, 237965, 0.0f);
 		// p.vr_pp_mask = 0;
-		QSETF(p, fld::vr_pp_mask, 237958, 0.0f);
+		QSETF(p, fld::vr_pp_mask, 237967, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -449,7 +449,7 @@ void VR_PP_Frame (int p)
 		if (!QI((float)((int)E(p)->vr_pp_mask & (int)b)))
 		{
 			// p.vr_pp_mask = p.vr_pp_mask + b;
-			QSETF(p, fld::vr_pp_mask, 238009, E(p)->vr_pp_mask + b);
+			QSETF(p, fld::vr_pp_mask, 238018, E(p)->vr_pp_mask + b);
 			// have = have + 1;
 			have = have + 1.0f;
 		}
@@ -471,10 +471,10 @@ void VR_PP_Frame (int p)
 		t1 = E(p)->vr_pp_mask;
 		t1 = (float)((int)t1 & (int)qc::VR_AgArmor_Bit(last));
 		t0 = (t0 - t1) + 1.0f;
-		QSETF(p, fld::vr_pp_mask, 238031, t0);
+		QSETF(p, fld::vr_pp_mask, 238040, t0);
 	}
 	// p.vr_pp_type = tier;
-	QSETF(p, fld::vr_pp_type, 238033, tier);
+	QSETF(p, fld::vr_pp_type, 238042, tier);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -489,7 +489,7 @@ void VR_PP_Precache ()
 	if (t0)
 	{
 		// VR_AgArmor_PrecacheOf("progs/vrbody.mdl");
-		qc::VR_AgArmor_PrecacheOf(QSTR(57949, "progs/vrbody.mdl"));
+		qc::VR_AgArmor_PrecacheOf(QSTR(57956, "progs/vrbody.mdl"));
 	}
 	// };
 	QCPP_LEAVE(); return;

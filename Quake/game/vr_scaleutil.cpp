@@ -27,7 +27,7 @@ void VR_ScaleUtil_SetScale (int xEnt, glm::vec3 xScale)
 {
 	QCPP_ENTERF(920, 4);
 	// xEnt.model_scale = xScale - '1 1 1';
-	QSETV3(xEnt, fld::model_scale, 101928, xScale - glm::vec3(1.0f, 1.0f, 1.0f));
+	QSETV3(xEnt, fld::model_scale, 101937, xScale - glm::vec3(1.0f, 1.0f, 1.0f));
 	// }
 	QCPP_LEAVE(); return;
 }

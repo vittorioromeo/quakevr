@@ -57,7 +57,7 @@ glm::vec3 VR_AG_DazzleEye (int g_)
 float VR_AG_DazzleFrom (int g_, int pl)
 {
 	QCPP_ENTERF(20162, 3);
-	float d, far_, c, cone, ang, ax, near_, dk, ternary, lt, dark, ternary_77513, t0, t3;
+	float d, far_, c, cone, ang, ax, near_, dk, ternary, lt, dark, ternary_77530, t0, t3;
 	glm::vec3 b, lens, dir, eye, to, n;
 	// vector b = flashlightbeam(pl, 2);
 	b = QBUILTINV(qb::flashlightbeam, pl, 2.0f);
@@ -142,13 +142,13 @@ float VR_AG_DazzleFrom (int g_, int pl)
 	// float dark = lt < 0 ? 0 : 1 - min(1, lt / 160);
 	if (lt < 0.0f)
 	{
-		ternary_77513 = 0.0f;
+		ternary_77530 = 0.0f;
 	}
 	else
 	{
-		ternary_77513 = 1.0f - qbi::min_(1.0f, lt / 160.0f);
+		ternary_77530 = 1.0f - qbi::min_(1.0f, lt / 160.0f);
 	}
-	dark = ternary_77513;
+	dark = ternary_77530;
 	// return ax * dk * (1 + max(0, cvar_hget(cvarh_vr_agrunt_dazzle_dark)) * dark);
 	t0 = ax * dk;
 	t3 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_dark)) * dark;
@@ -159,7 +159,7 @@ float VR_AG_DazzleFrom (int g_, int pl)
 void VR_AG_DazzleTick (int g_)
 {
 	QCPP_ENTERF(20163, 5);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
 	float dt, lit, to, t0;
 	int pl;
 	glm::vec3 keepF, keepR, keepU;
@@ -172,15 +172,15 @@ void VR_AG_DazzleTick (int g_)
 		QCPP_LEAVE(); return;
 	}
 	// g.vr_ag_dazzle_at = time;
-	QSETF(g_, fld::vr_ag_dazzle_at, 664804, G->time);
+	QSETF(g_, fld::vr_ag_dazzle_at, 664818, G->time);
 	// if(g.vr_ag_dazzle_hold > 0)
 	if (E(g_)->vr_ag_dazzle_hold > 0.0f)
 	{
 		// g.vr_ag_dazzle = min(1, g.vr_ag_dazzle_hold); // (the Dazzle Studio's subject: held, frozen or rising and falling)
 		F(OFS_RETURN) = qbi::min_(1.0f, E(g_)->vr_ag_dazzle_hold);
-		QSETF(g_, fld::vr_ag_dazzle, 664812, F(OFS_RETURN));
+		QSETF(g_, fld::vr_ag_dazzle, 664826, F(OFS_RETURN));
 		// g.vr_ag_dazzle_lit = 0;
-		QSETF(g_, fld::vr_ag_dazzle_lit, 664814, 0.0f);
+		QSETF(g_, fld::vr_ag_dazzle_lit, 664828, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -195,9 +195,9 @@ void VR_AG_DazzleTick (int g_)
 	if (t0 || t1)
 	{
 		// g.vr_ag_dazzle = 0;
-		QSETF(g_, fld::vr_ag_dazzle, 664829, 0.0f);
+		QSETF(g_, fld::vr_ag_dazzle, 664843, 0.0f);
 		// g.vr_ag_dazzle_lit = 0;
-		QSETF(g_, fld::vr_ag_dazzle_lit, 664831, 0.0f);
+		QSETF(g_, fld::vr_ag_dazzle_lit, 664845, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -210,7 +210,7 @@ void VR_AG_DazzleTick (int g_)
 	// vector keepU = v_up;
 	keepU = G->v_up;
 	// for(entity pl = VR_Player(); pl; pl = VR_NextPlayer(pl))
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -223,7 +223,7 @@ void VR_AG_DazzleTick (int g_)
 			lit = qbi::max_(lit, F(OFS_RETURN));
 		}
 		// }
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53476, "player"));
+		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
 	}
 	// v_forward = keepF;
 	G->v_forward = keepF;
@@ -232,7 +232,7 @@ void VR_AG_DazzleTick (int g_)
 	// v_up = keepU;
 	G->v_up = keepU;
 	// g.vr_ag_dazzle_lit = lit;
-	QSETF(g_, fld::vr_ag_dazzle_lit, 664863, lit);
+	QSETF(g_, fld::vr_ag_dazzle_lit, 664877, lit);
 	// float to = min(1, lit);
 	to = qbi::min_(1.0f, lit);
 	// if(g.vr_ag_dazzle < to)
@@ -242,7 +242,7 @@ void VR_AG_DazzleTick (int g_)
 		t0 = E(g_)->vr_ag_dazzle;
 		t1 = dt / qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_build));
 		F(OFS_RETURN) = qbi::min_(to, t0 + t1);
-		QSETF(g_, fld::vr_ag_dazzle, 664883, F(OFS_RETURN));
+		QSETF(g_, fld::vr_ag_dazzle, 664897, F(OFS_RETURN));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -250,7 +250,7 @@ void VR_AG_DazzleTick (int g_)
 	t0 = E(g_)->vr_ag_dazzle;
 	t1 = dt / qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_fade));
 	F(OFS_RETURN) = qbi::max_(to, t0 - t1);
-	QSETF(g_, fld::vr_ag_dazzle, 664897, F(OFS_RETURN));
+	QSETF(g_, fld::vr_ag_dazzle, 664911, F(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -315,7 +315,7 @@ float VR_AG_GunTwoHands (int g_, int p)
 float VR_AG_DazzleAim (int g_)
 {
 	QCPP_ENTERF(20166, 3);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
 	float m, t0;
 	// if(g.vr_ag_dazzle <= 0 && g.vr_ag_shieldw <= 0)
 	t0 = E(g_)->vr_ag_dazzle <= 0.0f;
@@ -354,7 +354,7 @@ float VR_AG_DazzleAim (int g_)
 float VR_AG_ShieldDual (int g_)
 {
 	QCPP_ENTERF(20167, 2);
-	float t1 = F(87031); // (read before written on a path: the VM's slot)
+	float t1 = F(87048); // (read before written on a path: the VM's slot)
 	float t2;
 	int t0;
 	// float(entity g) VR_AG_ShieldDual = { return g.vr_ag_prop2 && (cvar_hget(cvarh_vr_agrunt_dazzle_dual) || g.vr_ag_dazzle_hold > 0); };
@@ -538,10 +538,10 @@ void VR_AG_ShieldGunTurn (int g_, float w)
 void VR_AGP_Shield (int g_, int p)
 {
 	QCPP_ENTERF(20174, 5);
-	float t1 = F(77542); // (read before written on a path: the VM's slot)
-	float t2 = F(77543); // (read before written on a path: the VM's slot)
+	float t1 = F(77559); // (read before written on a path: the VM's slot)
+	float t2 = F(77560); // (read before written on a path: the VM's slot)
 	float target, c, ternary, keepSet, dual, w, keepWl, keepFl, keepAim, t0;
-	glm::vec3 face, gunOff, dzst, fromL, turn, upFw, upUp, from, keepV, keepFw, keepUp, keepL, fwL, upL, sec, ternary_77538, v0, v2, v5, v8;
+	glm::vec3 face, gunOff, dzst, fromL, turn, upFw, upUp, from, keepV, keepFw, keepUp, keepL, fwL, upL, sec, ternary_77555, v0, v2, v5, v8;
 	// vr_agp_shpole = '0 0 0';
 	G->vr_agp_shpole = glm::vec3(0.0f, 0.0f, 0.0f);
 	// vr_agp_shturn = '0 0 0';
@@ -605,7 +605,7 @@ void VR_AGP_Shield (int g_, int p)
 	{
 		// g.vr_ag_shieldw = VR_AGP_Ease(g.vr_ag_shieldw, target, 4);
 		F(OFS_RETURN) = qc::VR_AGP_Ease(E(g_)->vr_ag_shieldw, target, 4.0f);
-		QSETF(g_, fld::vr_ag_shieldw, 665193, F(OFS_RETURN));
+		QSETF(g_, fld::vr_ag_shieldw, 665207, F(OFS_RETURN));
 	}
 	// float w = VR_Smooth(g.vr_ag_shieldw);
 	w = qc::VR_Smooth(E(g_)->vr_ag_shieldw);
@@ -669,7 +669,7 @@ void VR_AGP_Shield (int g_, int p)
 			// g.vr_ag_shield_at = g.origin + VR_AGP_ToWorld(VR_Lerp(fromL, face, w));
 			v2 = E(g_)->origin;
 			v2 = v2 + qc::VR_AGP_ToWorld(fromL + ((face - fromL) * w));
-			QSETV3(g_, fld::vr_ag_shield_at, 665303, v2);
+			QSETV3(g_, fld::vr_ag_shield_at, 665317, v2);
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -719,13 +719,13 @@ void VR_AGP_Shield (int g_, int p)
 			// vector sec = (p.vr_agp_sec != '0 0 0' && p.vr_agp_sec_z < 999) ? p.vr_agp_sec : p.vr_agp_muz * 0.4;
 			if (qvne(E(p)->vr_agp_sec, glm::vec3(0.0f, 0.0f, 0.0f)) && E(p)->vr_agp_sec.z < 999.0f)
 			{
-				ternary_77538 = E(p)->vr_agp_sec;
+				ternary_77555 = E(p)->vr_agp_sec;
 			}
 			else
 			{
-				ternary_77538 = E(p)->vr_agp_muz * 0.400000006f;
+				ternary_77555 = E(p)->vr_agp_muz * 0.400000006f;
 			}
-			sec = ternary_77538;
+			sec = ternary_77555;
 			// from = keepV + vr_am_anchor_at + fwL * sec_x + VR_Cross(upL, fwL) * sec_y + upL * sec_z;
 			v2 = (keepV + G->vr_am_anchor_at) + (fwL * sec.x);
 			v5 = qc::VR_Cross(upL, fwL) * sec.y;
@@ -738,7 +738,7 @@ void VR_AGP_Shield (int g_, int p)
 			// vr_agp_onehand = 0;
 			G->vr_agp_onehand = 0.0f;
 			// g.vr_ag_aimw = keepAim; // (eased once this frame already)
-			QSETF(g_, fld::vr_ag_aimw, 665366, keepAim);
+			QSETF(g_, fld::vr_ag_aimw, 665380, keepAim);
 			// vr_agp_v = VR_Lerp(keepV, vr_agp_v, w);
 			G->vr_agp_v = keepV + ((G->vr_agp_v - keepV) * w);
 			// vr_agp_fw = VR_AGP_Nlerp(keepFw, vr_agp_fw, w);
@@ -779,7 +779,7 @@ void VR_AGP_Shield (int g_, int p)
 		// g.vr_ag_shield_at = g.origin + VR_AGP_ToWorld(VR_Lerp(from, face, w)); // (the tests: where its hand is sent)
 		v8 = E(g_)->origin;
 		v8 = v8 + qc::VR_AGP_ToWorld(from + ((face - from) * w));
-		QSETV3(g_, fld::vr_ag_shield_at, 665412, v8);
+		QSETV3(g_, fld::vr_ag_shield_at, 665426, v8);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -799,7 +799,7 @@ int VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	if (t0 || t1)
 	{
 		// return "";
-		return QRET(QSTR(53418, ""));
+		return QRET(QSTR(53425, ""));
 	}
 	// float wid = vr_ag_dec_wid;
 	wid = G->vr_ag_dec_wid;
@@ -813,34 +813,34 @@ int VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	if (!QI((float)((int)G->vr_am_classes & (int)F(OFS_RETURN))))
 	{
 		// return "";
-		return QRET(QSTR(53418, ""));
+		return QRET(QSTR(53425, ""));
 	}
 	// if(with == 0 && !VR_AG_Pairable(wid, fl))
 	if (with == 0.0f && !qc::VR_AG_Pairable(wid, fl))
 	{
 		// return "";
-		return QRET(QSTR(53418, ""));
+		return QRET(QSTR(53425, ""));
 	}
 	// if(with > 0 && (!VR_AG_Decode(with) || !VR_AG_Pairs(vr_ag_dec_wid, vr_ag_dec_flags, wid, fl)))
 	if (with > 0.0f && (!qc::VR_AG_Decode(with) || !qc::VR_AG_Pairs(G->vr_ag_dec_wid, G->vr_ag_dec_flags, wid, fl)))
 	{
 		// return "";
-		return QRET(QSTR(53418, ""));
+		return QRET(QSTR(53425, ""));
 	}
 	// if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
 	if (code == G->VR_AG_CODE_SHADOWAXE_)
 	{
-		return QRET(QSTR(68108, "Shadow Axe"));
+		return QRET(QSTR(68115, "Shadow Axe"));
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
 	if (code == G->VR_AG_CODE_WIDOWMAKER_)
 	{
-		return QRET(QSTR(70365, "Widowmaker"));
+		return QRET(QSTR(70372, "Widowmaker"));
 	}
 	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
 	if (code == G->VR_AG_CODE_PLASMAGUN_)
 	{
-		return QRET(QSTR(68111, "Plasma Gun"));
+		return QRET(QSTR(68118, "Plasma Gun"));
 	}
 	// return VR_AG_NameOf(wid, fl, world);
 	return QRET(qc::VR_AG_NameOf(wid, fl, G->world));
@@ -886,13 +886,13 @@ float VR_DazzleStudio_Bayonet (float on)
 	F(OFS_PARM0) = QF(qc::AD_WeaponModel(E(p)->weapon, E(p)->weaponflags, QI(QF(E(p)->weaponinst))));
 	F(OFS_PARM1) = G->TRUE_;
 	F(OFS_PARM2) = 0.0f;
-	QCPP_BUILTIN(665509, 3, 126); // attachinfo
+	QCPP_BUILTIN(665523, 3, 126); // attachinfo
 	fits = QV(OFS_RETURN);
 	// if(on && fits_x > 0)
 	if (on && (fits.x > 0.0f))
 	{
 		// p.weaponinst.wi_attach = VR_ATT_BAYONET;
-		QSETF(E(p)->weaponinst, fld::wi_attach, 665516, G->TRUE_);
+		QSETF(E(p)->weaponinst, fld::wi_attach, 665530, G->TRUE_);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -900,7 +900,7 @@ float VR_DazzleStudio_Bayonet (float on)
 	if (E(E(p)->weaponinst)->wi_attach == G->TRUE_)
 	{
 		// p.weaponinst.wi_attach = 0;
-		QSETF(E(p)->weaponinst, fld::wi_attach, 665524, 0.0f);
+		QSETF(E(p)->weaponinst, fld::wi_attach, 665538, 0.0f);
 	}
 	// return FALSE;
 	return QRET(0.0f);
@@ -910,7 +910,7 @@ float VR_DazzleStudio_Bayonet (float on)
 glm::vec3 VR_DazzleStudio_Held ()
 {
 	QCPP_ENTERF(20177, 2);
-	int t4 = I(87031); // (read before written on a path: the VM's slot)
+	int t4 = I(87048); // (read before written on a path: the VM's slot)
 	int g_, t3;
 	glm::vec3 r;
 	// entity g = vr_dzs_subject;

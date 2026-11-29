@@ -74,7 +74,7 @@ void VR_Dummy_Test (float xTest)
 {
 	QCPP_ENTERF(4686, 2);
 	float hurt, ternary, down, t0, t1;
-	int d, ternary_77486;
+	int d, ternary_77503;
 	glm::vec3 dir;
 	// entity d = VR_Dummy_Nearest(self);
 	d = qc::VR_Dummy_Nearest(G->self);
@@ -82,7 +82,7 @@ void VR_Dummy_Test (float xTest)
 	if (d == G->world)
 	{
 		// bprint("dummytest: no training dummy\n");
-		QBUILTIN(qb::bprint, QSTR(61270, "dummytest: no training dummy\n"));
+		QBUILTIN(qb::bprint, QSTR(61277, "dummytest: no training dummy\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -94,20 +94,20 @@ void VR_Dummy_Test (float xTest)
 		// bprint(sprintf("dummytest: %s (%s) model %s box %v .. %v\n", VR_Dummy_Name(d), d.classname, d.model, d.mins,
 		I(OFS_RETURN) = qc::VR_Dummy_Name(d);
 		// d.maxs));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61271, "dummytest: %s (%s) model %s box %v .. %v\n"), F(OFS_RETURN), QF(E(d)->classname), QF(E(d)->model), E(d)->mins, E(d)->maxs));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61278, "dummytest: %s (%s) model %s box %v .. %v\n"), F(OFS_RETURN), QF(E(d)->classname), QF(E(d)->model), E(d)->mins, E(d)->maxs));
 		// bprint(sprintf("dummytest: own health %g, health %g/%g\n", d.vr_dummy_own_health, d.vr_dummy_hp, d.vr_dummy_hpmax));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61272, "dummytest: own health %g, health %g/%g\n"), E(d)->vr_dummy_own_health, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61279, "dummytest: own health %g, health %g/%g\n"), E(d)->vr_dummy_own_health, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax));
 		// VR_Dummy_TestZone(d, d.maxs_z), VR_Dummy_TestZone(d, d.maxs_z * 0.3), VR_Dummy_TestZone(d, d.mins_z * 0.5)));
 		F(OFS_RETURN) = qc::VR_Dummy_TestZone(d, E(d)->maxs.z);
 		I(OFS_PARM0) = d;
 		F(OFS_PARM1) = E(d)->maxs.z * 0.300000012f;
 		t0 = F(OFS_RETURN);
-		QCPP_CALL(342580, 2, qct::VR_Dummy_TestZone);
+		QCPP_CALL(342589, 2, qct::VR_Dummy_TestZone);
 		I(OFS_PARM0) = d;
 		F(OFS_PARM1) = E(d)->mins.z * 0.5f;
 		t1 = F(OFS_RETURN);
-		QCPP_CALL(342586, 2, qct::VR_Dummy_TestZone);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61273, "dummytest: zones head %g body %g legs %g (1 head, 0 body, 2 ..."), t0, t1, F(OFS_RETURN)));
+		QCPP_CALL(342595, 2, qct::VR_Dummy_TestZone);
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61280, "dummytest: zones head %g body %g legs %g (1 head, 0 body, 2 ..."), t0, t1, F(OFS_RETURN)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -130,13 +130,13 @@ void VR_Dummy_Test (float xTest)
 		t0 = qc::VR_IsDummy(d) != 0.0f;
 		if (QI(t0))
 		{
-			ternary_77486 = QSTR(58492, "standing");
+			ternary_77503 = QSTR(58499, "standing");
 		}
 		else
 		{
-			ternary_77486 = QBUILTINI(qb::sprintf, QSTR(61275, "killed (%s, health %g)"), QF(E(d)->classname), E(d)->health);
+			ternary_77503 = QBUILTINI(qb::sprintf, QSTR(61282, "killed (%s, health %g)"), QF(E(d)->classname), E(d)->health);
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61274, "dummytest: hit for %g: health %g/%g, %s\n"), hurt, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, ternary_77486));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61281, "dummytest: hit for %g: health %g/%g, %s\n"), hurt, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, ternary_77503));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -154,16 +154,16 @@ void VR_Dummy_Test (float xTest)
 		// bprint(sprintf("dummytest: shoved (anchored %g): knocked down %g, sliding %g\n", cvar_hget(cvarh_vr_dummy_anchored),
 		// down || d.vr_knockdown, d.vr_shove != world));
 		t0 = qbi::cvar_hget(G->cvarh_vr_dummy_anchored);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61276, "dummytest: shoved (anchored %g): knocked down %g, sliding %g..."), t0, float(down || E(d)->vr_knockdown), float(E(d)->vr_shove != G->world)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61283, "dummytest: shoved (anchored %g): knocked down %g, sliding %g..."), t0, float(down || E(d)->vr_knockdown), float(E(d)->vr_shove != G->world)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// time - d.vr_dummy_hit_time));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61277, "dummytest: health %g/%g (%.1f s since its last hit)\n"), E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, G->time - E(d)->vr_dummy_hit_time));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61284, "dummytest: health %g/%g (%.1f s since its last hit)\n"), E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, G->time - E(d)->vr_dummy_hit_time));
 	// d.vr_knockdown, d.think == vr_dummy_think, d.frame, vlen(d.origin - d.vr_dummy_home), d.movetype));
 	t0 = E(d)->think == G->vr_dummy_think;
 	F(OFS_RETURN) = qbi::vlen(E(d)->origin - E(d)->vr_dummy_home);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61278, "dummytest: recovery down %g, dummy think %g, frame %g, home ..."), E(d)->vr_knockdown, t0, E(d)->frame, F(OFS_RETURN), E(d)->movetype));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61285, "dummytest: recovery down %g, dummy think %g, frame %g, home ..."), E(d)->vr_knockdown, t0, E(d)->frame, F(OFS_RETURN), E(d)->movetype));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -183,9 +183,9 @@ void VR_Dummy_TestFrame ()
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_dummy_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51951, "vr_dummy_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51958, "vr_dummy_test"), QSTR(53525, "0"));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
 	if (p == G->world)
 	{

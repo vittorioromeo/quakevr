@@ -66,15 +66,15 @@ float MG_misc_rope_spawn_models (float cnt)
 		// e = self.chain.chain;
 		e = E(E(G->self)->chain)->chain;
 		// if(self.chain.classname == "misc_rope_segment")
-		if (QCPP_SEQ(E(E(G->self)->chain)->classname, QSTR(55451, "misc_rope_segment")))
+		if (QCPP_SEQ(E(E(G->self)->chain)->classname, QSTR(55458, "misc_rope_segment")))
 		{
 			// remove(self.chain);
 			QBUILTIN(qb::remove, QF(E(G->self)->chain));
 		}
 		// self.chain = e;
-		QSETI(G->self, fld::chain, 149925, e);
+		QSETI(G->self, fld::chain, 149934, e);
 		// self.count--;
-		QSETF(G->self, fld::count, 149929, E(G->self)->count + -1.0f);
+		QSETF(G->self, fld::count, 149938, E(G->self)->count + -1.0f);
 	}
 	// }
 	// while(cnt > self.count)
@@ -85,27 +85,27 @@ float MG_misc_rope_spawn_models (float cnt)
 		// e = spawn();
 		e = QBUILTINI(qb::spawn);
 		// e.classname = "misc_rope_segment";
-		QSETI(e, fld::classname, 149937, QSTR(55451, "misc_rope_segment"));
+		QSETI(e, fld::classname, 149946, QSTR(55458, "misc_rope_segment"));
 		// e.solid = SOLID_NOT;
-		QSETF(e, fld::solid, 149939, 0.0f);
+		QSETF(e, fld::solid, 149948, 0.0f);
 		// e.takedamage = DAMAGE_NO;
-		QSETF(e, fld::takedamage, 149941, 0.0f);
+		QSETF(e, fld::takedamage, 149950, 0.0f);
 		// e.movetype = MOVETYPE_NONE;
-		QSETF(e, fld::movetype, 149943, 0.0f);
+		QSETF(e, fld::movetype, 149952, 0.0f);
 		// setsize(e, '-4 -4 0', '4 4 128');
 		QBUILTIN(qb::setsize, e, glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 128.0f));
 		// setmodel(e, misc_rope_mdl);
 		QBUILTIN(qb::setmodel, e, G->misc_rope_mdl);
 		// e.frame = 3;
-		QSETF(e, fld::frame, 149952, 3.0f);
+		QSETF(e, fld::frame, 149961, 3.0f);
 		// e.skin = self.skin;
-		QSETF(e, fld::skin, 149955, E(G->self)->skin);
+		QSETF(e, fld::skin, 149964, E(G->self)->skin);
 		// e.chain = self.chain;
-		QSETI(e, fld::chain, 149958, E(G->self)->chain);
+		QSETI(e, fld::chain, 149967, E(G->self)->chain);
 		// self.chain = e;
-		QSETI(G->self, fld::chain, 149960, e);
+		QSETI(G->self, fld::chain, 149969, e);
 		// self.count++;
-		QSETF(G->self, fld::count, 149964, E(G->self)->count + 1.0f);
+		QSETF(G->self, fld::count, 149973, E(G->self)->count + 1.0f);
 	}
 	// }
 	// return cnt;
@@ -155,7 +155,7 @@ void MG_misc_rope_tick (float)
 	// setorigin(self, trace_endpos);
 	QBUILTIN(qb::setorigin, G->self, G->trace_endpos);
 	// self.frame = num_segments;
-	QSETF(G->self, fld::frame, 150009, num_segments);
+	QSETF(G->self, fld::frame, 150018, num_segments);
 	// vector sz = '4 4 32';
 	sz = glm::vec3(4.0f, 4.0f, 32.0f);
 	// sz_z = 32 * (num_segments + 1);
@@ -182,19 +182,19 @@ void misc_rope ()
 	// setmodel(self, misc_rope_mdl);
 	QBUILTIN(qb::setmodel, G->self, G->misc_rope_mdl);
 	// self.oldorigin = self.origin;
-	QSETV3(G->self, fld::oldorigin, 150029, E(G->self)->origin);
+	QSETV3(G->self, fld::oldorigin, 150038, E(G->self)->origin);
 	// self.count = 0;
-	QSETF(G->self, fld::count, 150031, 0.0f);
+	QSETF(G->self, fld::count, 150040, 0.0f);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 150033, 0.0f);
+	QSETF(G->self, fld::solid, 150042, 0.0f);
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 150035, 0.0f);
+	QSETF(G->self, fld::takedamage, 150044, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 150037, 0.0f);
+	QSETF(G->self, fld::movetype, 150046, 0.0f);
 	// setsize(self, '-4 -4 0', '4 4 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 32.0f));
 	// self.MG_tick = MG_misc_rope_tick;
-	QSETI(G->self, fld::MG_tick, 150043, G->MG_misc_rope_tick);
+	QSETI(G->self, fld::MG_tick, 150052, G->MG_misc_rope_tick);
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self);
 	// }

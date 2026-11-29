@@ -48,15 +48,15 @@ void ad_ResetDebuffScreen (int ad_targ)
 {
 	QCPP_ENTERF(10346, 9);
 	// ad_targ.ad_cshift_upd = ad_FALSE;
-	QSETF(ad_targ, fld::ad_cshift_upd, 484240, 0.0f);
+	QSETF(ad_targ, fld::ad_cshift_upd, 484249, 0.0f);
 	// ad_targ.ad_cshift_time = ad_LARGE_TIMER;
-	QSETF(ad_targ, fld::ad_cshift_time, 484242, G->ad_LARGE_TIMER);
+	QSETF(ad_targ, fld::ad_cshift_time, 484251, G->ad_LARGE_TIMER);
 	// VR_AD_Tint(ad_targ, '0 0 0', 0, 0);
 	qc::VR_AD_Tint(ad_targ, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
 	// ad_targ.ad_cshift_col = '0 0 0';
-	QSETV3(ad_targ, fld::ad_cshift_col, 484249, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(ad_targ, fld::ad_cshift_col, 484258, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ad_targ.ad_cshift_den = 0;
-	QSETF(ad_targ, fld::ad_cshift_den, 484251, 0.0f);
+	QSETF(ad_targ, fld::ad_cshift_den, 484260, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -66,8 +66,8 @@ void ad_ResetDebuffBurning (int ad_targ)
 {
 	QCPP_ENTERF(10347, 5);
 	// { ad_targ.ad_burning = ad_targ.ad_burning_qty = 0; };
-	QSETF(ad_targ, fld::ad_burning_qty, 484254, 0.0f);
-	QSETF(ad_targ, fld::ad_burning, 484256, 0.0f);
+	QSETF(ad_targ, fld::ad_burning_qty, 484263, 0.0f);
+	QSETF(ad_targ, fld::ad_burning, 484265, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -77,15 +77,15 @@ void ad_ResetDebuffRotting (int ad_targ)
 	QCPP_ENTERF(10348, 6);
 	int t0;
 	// ad_targ.ad_rotting = 0;
-	QSETF(ad_targ, fld::ad_rotting, 484259, 0.0f);
+	QSETF(ad_targ, fld::ad_rotting, 484268, 0.0f);
 	// if (ad_targ.health > ad_targ.max_health) ad_targ.health = ad_targ.max_health;
 	if (E(ad_targ)->health > E(ad_targ)->max_health)
 	{
-		QSETF(ad_targ, fld::health, 484266, E(ad_targ)->max_health);
+		QSETF(ad_targ, fld::health, 484275, E(ad_targ)->max_health);
 	}
 	// ad_targ.items = ad_targ.items - (ad_targ.items & ad_IT_SUPERHEALTH);
 	t0 = QI(E(ad_targ)->items - (float)((int)E(ad_targ)->items & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_));
-	QSETF(ad_targ, fld::items, 484272, QF(t0));
+	QSETF(ad_targ, fld::items, 484281, QF(t0));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -95,8 +95,8 @@ void ad_ResetDebuffPoisoned (int ad_targ)
 {
 	QCPP_ENTERF(10349, 5);
 	// { ad_targ.ad_poisoned = ad_targ.ad_poisoned_qty = 0; };
-	QSETF(ad_targ, fld::ad_poisoned_qty, 484275, 0.0f);
-	QSETF(ad_targ, fld::ad_poisoned, 484277, 0.0f);
+	QSETF(ad_targ, fld::ad_poisoned_qty, 484284, 0.0f);
+	QSETF(ad_targ, fld::ad_poisoned, 484286, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -105,8 +105,8 @@ void ad_ResetDebuffBleeding (int ad_targ)
 {
 	QCPP_ENTERF(10350, 5);
 	// { ad_targ.ad_bleeding = ad_targ.ad_bleeding_qty = 0; };
-	QSETF(ad_targ, fld::ad_bleeding_qty, 484280, 0.0f);
-	QSETF(ad_targ, fld::ad_bleeding, 484282, 0.0f);
+	QSETF(ad_targ, fld::ad_bleeding_qty, 484289, 0.0f);
+	QSETF(ad_targ, fld::ad_bleeding, 484291, 0.0f);
 	QCPP_LEAVE(); return;
 }
 
@@ -135,7 +135,7 @@ void ad_ResetDebuffSystem (int ad_targ)
 void ad_ClientDeBuff ()
 {
 	QCPP_ENTERF(10352, 3);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!(self.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_CLIENT_)))
@@ -165,7 +165,7 @@ void ad_ClientDeBuff ()
 			if (E(G->self)->ad_burning_qty > 0.0f)
 			{
 				// self.ad_burning_time = time + 1;
-				t1 = QF(QCPP_ADDRESS(G->self, fld::ad_burning_time, 484321));
+				t1 = QF(QCPP_ADDRESS(G->self, fld::ad_burning_time, 484330));
 				QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
 				// if ((!self.ad_bleeding) && (!self.ad_poisoned)) {
 				if (!E(G->self)->ad_bleeding && !E(G->self)->ad_poisoned)
@@ -173,29 +173,29 @@ void ad_ClientDeBuff ()
 					// if (self.ad_debuff_sound < time) self.ad_debuff_sound = time + 1;
 					if (E(G->self)->ad_debuff_sound < G->time)
 					{
-						QSETF(G->self, fld::ad_debuff_sound, 484334, G->time + 1.0f);
+						QSETF(G->self, fld::ad_debuff_sound, 484343, G->time + 1.0f);
 					}
 					// self.ad_cshift_upd = ad_TRUE;  // Update screen colour
-					QSETF(G->self, fld::ad_cshift_upd, 484336, G->TRUE_);
+					QSETF(G->self, fld::ad_cshift_upd, 484345, G->TRUE_);
 					// self.ad_cshift_time = -1;  // Update striaght away
-					QSETF(G->self, fld::ad_cshift_time, 484338, -1.0f);
+					QSETF(G->self, fld::ad_cshift_time, 484347, -1.0f);
 					// self.ad_cshift_col = ad_DEBUFF_BURN_COL;
-					QSETV3(G->self, fld::ad_cshift_col, 484340, G->ad_DEBUFF_BURN_COL);
+					QSETV3(G->self, fld::ad_cshift_col, 484349, G->ad_DEBUFF_BURN_COL);
 					// self.ad_cshift_den = ad_DEBUFF_BURN_DEN;
-					QSETF(G->self, fld::ad_cshift_den, 484342, G->TOOCLOSE_CHARMER_DISTANCE_);
+					QSETF(G->self, fld::ad_cshift_den, 484351, G->TOOCLOSE_CHARMER_DISTANCE_);
 					// self.ad_cshift_step = ad_DEBUFF_BURN_STEP;
-					QSETF(G->self, fld::ad_cshift_step, 484344, G->MOVETYPE_BOUNCE_);
+					QSETF(G->self, fld::ad_cshift_step, 484353, G->MOVETYPE_BOUNCE_);
 				}
 				// self.ad_debuff_qty = ad_DEBUFF_BURN_DMG;
-				QSETF(G->self, fld::ad_debuff_qty, 484346, G->TRUE_);
+				QSETF(G->self, fld::ad_debuff_qty, 484355, G->TRUE_);
 				// if (self.ad_burning_qty < self.ad_debuff_qty) self.ad_debuff_qty = self.ad_burning_qty;
 				if (E(G->self)->ad_burning_qty < E(G->self)->ad_debuff_qty)
 				{
-					QSETF(G->self, fld::ad_debuff_qty, 484353, E(G->self)->ad_burning_qty);
+					QSETF(G->self, fld::ad_debuff_qty, 484362, E(G->self)->ad_burning_qty);
 				}
 				// self.ad_burning_qty = self.ad_burning_qty - self.ad_debuff_qty;
 				t0 = E(G->self)->ad_burning_qty - E(G->self)->ad_debuff_qty;
-				t1 = QF(QCPP_ADDRESS(G->self, fld::ad_burning_qty, 484358));
+				t1 = QF(QCPP_ADDRESS(G->self, fld::ad_burning_qty, 484367));
 				QCPP_STOREP(QI(t1), QI(t0));
 				// ad_T_Damage (self, world, world, self.ad_debuff_qty, ad_NOARMOR);
 				qc::ad_T_Damage(G->self, G->world, G->world, E(G->self)->ad_debuff_qty, G->VR_ATT_DAGGER_);
@@ -223,36 +223,36 @@ void ad_ClientDeBuff ()
 			if (E(G->self)->ad_poisoned_qty > 0.0f)
 			{
 				// self.ad_poisoned_time = time + 1;
-				QSETF(G->self, fld::ad_poisoned_time, 484385, G->time + 1.0f);
+				QSETF(G->self, fld::ad_poisoned_time, 484394, G->time + 1.0f);
 				// if (!self.ad_bleeding) {
 				if (!QI(E(G->self)->ad_bleeding))
 				{
 					// if (self.ad_debuff_sound < time) self.ad_debuff_sound = time + 1;
 					if (E(G->self)->ad_debuff_sound < G->time)
 					{
-						QSETF(G->self, fld::ad_debuff_sound, 484393, G->time + 1.0f);
+						QSETF(G->self, fld::ad_debuff_sound, 484402, G->time + 1.0f);
 					}
 					// self.ad_cshift_upd = ad_TRUE;  // Update screen colour
-					QSETF(G->self, fld::ad_cshift_upd, 484395, G->TRUE_);
+					QSETF(G->self, fld::ad_cshift_upd, 484404, G->TRUE_);
 					// self.ad_cshift_time = -1;  // Update striaght away
-					QSETF(G->self, fld::ad_cshift_time, 484397, -1.0f);
+					QSETF(G->self, fld::ad_cshift_time, 484406, -1.0f);
 					// self.ad_cshift_col = ad_DEBUFF_POISON_COL;
-					QSETV3(G->self, fld::ad_cshift_col, 484399, G->ad_DEBUFF_POISON_COL);
+					QSETV3(G->self, fld::ad_cshift_col, 484408, G->ad_DEBUFF_POISON_COL);
 					// self.ad_cshift_den = ad_DEBUFF_POISON_DEN;
-					QSETF(G->self, fld::ad_cshift_den, 484401, G->VR_TD_FROM_);
+					QSETF(G->self, fld::ad_cshift_den, 484410, G->VR_TD_FROM_);
 					// self.ad_cshift_step = ad_DEBUFF_POISON_STEP;
-					QSETF(G->self, fld::ad_cshift_step, 484403, G->AID_PLASMA_);
+					QSETF(G->self, fld::ad_cshift_step, 484412, G->AID_PLASMA_);
 				}
 				// self.ad_debuff_qty = ad_DEBUFF_POISON_DMG;
-				QSETF(G->self, fld::ad_debuff_qty, 484405, G->TRUE_);
+				QSETF(G->self, fld::ad_debuff_qty, 484414, G->TRUE_);
 				// if (self.ad_poisoned_qty < self.ad_debuff_qty) self.ad_debuff_qty = self.ad_poisoned_qty;
 				if (E(G->self)->ad_poisoned_qty < E(G->self)->ad_debuff_qty)
 				{
-					QSETF(G->self, fld::ad_debuff_qty, 484412, E(G->self)->ad_poisoned_qty);
+					QSETF(G->self, fld::ad_debuff_qty, 484421, E(G->self)->ad_poisoned_qty);
 				}
 				// self.ad_poisoned_qty = self.ad_poisoned_qty - self.ad_debuff_qty;
 				t0 = E(G->self)->ad_poisoned_qty - E(G->self)->ad_debuff_qty;
-				QSETF(G->self, fld::ad_poisoned_qty, 484417, t0);
+				QSETF(G->self, fld::ad_poisoned_qty, 484426, t0);
 				// ad_T_Damage (self, world, world, self.ad_debuff_qty, ad_NOARMOR);
 				qc::ad_T_Damage(G->self, G->world, G->world, E(G->self)->ad_debuff_qty, G->VR_ATT_DAGGER_);
 			}
@@ -273,42 +273,42 @@ void ad_ClientDeBuff ()
 			if (E(G->self)->ad_bleeding_qty > 0.0f)
 			{
 				// self.ad_bleeding_time = time + 1;
-				QSETF(G->self, fld::ad_bleeding_time, 484440, G->time + 1.0f);
+				QSETF(G->self, fld::ad_bleeding_time, 484449, G->time + 1.0f);
 				// if (self.ad_debuff_sound < time) self.ad_debuff_sound = time + 1;
 				if (E(G->self)->ad_debuff_sound < G->time)
 				{
-					QSETF(G->self, fld::ad_debuff_sound, 484446, G->time + 1.0f);
+					QSETF(G->self, fld::ad_debuff_sound, 484455, G->time + 1.0f);
 				}
 				// self.ad_cshift_upd = ad_TRUE;  // Update screen colour
-				QSETF(G->self, fld::ad_cshift_upd, 484448, G->TRUE_);
+				QSETF(G->self, fld::ad_cshift_upd, 484457, G->TRUE_);
 				// self.ad_cshift_time = -1;  // Update striaght away
-				QSETF(G->self, fld::ad_cshift_time, 484450, -1.0f);
+				QSETF(G->self, fld::ad_cshift_time, 484459, -1.0f);
 				// self.ad_cshift_col = ad_DEBUFF_BLEED_COL;
-				QSETV3(G->self, fld::ad_cshift_col, 484452, G->ad_DEBUFF_BLEED_COL);
+				QSETV3(G->self, fld::ad_cshift_col, 484461, G->ad_DEBUFF_BLEED_COL);
 				// self.ad_cshift_den = ad_DEBUFF_BLEED_DEN;
-				QSETF(G->self, fld::ad_cshift_den, 484454, G->VR_TD_FROM_);
+				QSETF(G->self, fld::ad_cshift_den, 484463, G->VR_TD_FROM_);
 				// self.ad_cshift_step = ad_DEBUFF_BLEED_STEP;
-				QSETF(G->self, fld::ad_cshift_step, 484456, G->MOVETYPE_BOUNCE_);
+				QSETF(G->self, fld::ad_cshift_step, 484465, G->MOVETYPE_BOUNCE_);
 				// if (self.ad_bleeding_qty < ad_map_bleedingdmg_y) self.ad_debuff_qty = self.ad_bleeding_qty;
 				if (E(G->self)->ad_bleeding_qty < G->ad_map_bleedingdmg.y)
 				{
-					QSETF(G->self, fld::ad_debuff_qty, 484462, E(G->self)->ad_bleeding_qty);
+					QSETF(G->self, fld::ad_debuff_qty, 484471, E(G->self)->ad_bleeding_qty);
 					// else self.ad_debuff_qty = ad_map_bleedingdmg_y;
 				}
 				else
 				{
-					QSETF(G->self, fld::ad_debuff_qty, 484465, G->ad_map_bleedingdmg.y);
+					QSETF(G->self, fld::ad_debuff_qty, 484474, G->ad_map_bleedingdmg.y);
 					// self.ad_bleeding_qty = self.ad_bleeding_qty - self.ad_debuff_qty;
 				}
 				t0 = E(G->self)->ad_bleeding_qty - E(G->self)->ad_debuff_qty;
-				QSETF(G->self, fld::ad_bleeding_qty, 484470, t0);
+				QSETF(G->self, fld::ad_bleeding_qty, 484479, t0);
 				// self.health = self.health + self.ad_debuff_qty;
 				t0 = E(G->self)->health + E(G->self)->ad_debuff_qty;
-				QSETF(G->self, fld::health, 484475, t0);
+				QSETF(G->self, fld::health, 484484, t0);
 				// if (self.health > self.max_health) self.health = self.max_health;
 				if (E(G->self)->health > E(G->self)->max_health)
 				{
-					QSETF(G->self, fld::health, 484482, E(G->self)->max_health);
+					QSETF(G->self, fld::health, 484491, E(G->self)->max_health);
 				}
 				// if (self.health >= self.max_health || self.ad_bleeding_qty < 1) {
 			}
@@ -335,10 +335,10 @@ void ad_ClientDeBuff ()
 			if (E(G->self)->health > E(G->self)->max_health)
 			{
 				// self.ad_rotting_time = time + 1;
-				QSETF(G->self, fld::ad_rotting_time, 484505, G->time + 1.0f);
+				QSETF(G->self, fld::ad_rotting_time, 484514, G->time + 1.0f);
 				// self.health = self.health - self.ad_rotting_qty;
 				t0 = E(G->self)->health - E(G->self)->ad_rotting_qty;
-				QSETF(G->self, fld::health, 484510, t0);
+				QSETF(G->self, fld::health, 484519, t0);
 			}
 			// if (self.health <= self.max_health) ad_ResetDebuffRotting(self);
 		}
@@ -359,7 +359,7 @@ void ad_ClientDeBuff ()
 		if (E(G->self)->ad_debuff_sound > G->time)
 		{
 			// self.ad_debuff_sound = -1;  // Reset
-			QSETF(G->self, fld::ad_debuff_sound, 484527, -1.0f);
+			QSETF(G->self, fld::ad_debuff_sound, 484536, -1.0f);
 			// if (self.flags & ad_FL_GODMODE || self.ad_invincible_finished >= time) {
 			t0 = (float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 			t1 = t0 != 0.0f;
@@ -386,12 +386,12 @@ void ad_ClientDeBuff ()
 				t0 = qbi::random() < 0.5f;
 				if (QI(t0))
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56799, "player/pain2.wav"), 1.0f, G->VR_ATT_DAGGER_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56806, "player/pain2.wav"), 1.0f, G->VR_ATT_DAGGER_);
 					// else sound (self, ad_CHAN_VOICE, "player/pain3.wav", 1, ad_ATTN_IDLE);
 				}
 				else
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56800, "player/pain3.wav"), 1.0f, G->VR_ATT_DAGGER_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56807, "player/pain3.wav"), 1.0f, G->VR_ATT_DAGGER_);
 					// else if (self.ad_burning) {
 				}
 			}
@@ -401,17 +401,17 @@ void ad_ClientDeBuff ()
 				t0 = qbi::random() < 0.5f;
 				if (QI(t0))
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56798, "player/pain1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56805, "player/pain1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 					// else sound (self, ad_CHAN_VOICE, "player/pain4.wav", 1, ad_ATTN_IDLE);
 				}
 				else
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56801, "player/pain4.wav"), 1.0f, G->VR_ATT_DAGGER_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56808, "player/pain4.wav"), 1.0f, G->VR_ATT_DAGGER_);
 					// if (self.ad_cshift_time < time) {
 				}
 			}
 		}
-		if (!(E(G->self)->ad_cshift_time < G->time)) goto s484705;
+		if (!(E(G->self)->ad_cshift_time < G->time)) goto s484714;
 		// if (self.ad_bleeding) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_RED);
 		if (E(G->self)->ad_bleeding != 0.0f)
 		{
@@ -435,18 +435,18 @@ void ad_ClientDeBuff ()
 		}
 		// self.ad_cshift_den = self.ad_cshift_den - self.ad_cshift_step;
 		t0 = E(G->self)->ad_cshift_den - E(G->self)->ad_cshift_step;
-		QSETF(G->self, fld::ad_cshift_den, 484633, t0);
+		QSETF(G->self, fld::ad_cshift_den, 484642, t0);
 		// if (self.ad_cshift_den < 1) ad_ResetDebuffScreen(self);
 		if (E(G->self)->ad_cshift_den < 1.0f)
 		{
 			qc::ad_ResetDebuffScreen(G->self);
 			// else {
-			goto s484705;
+			goto s484714;
 		}
 		// self.ad_cshift_time = time + 0.1;
-		QSETF(G->self, fld::ad_cshift_time, 484642, G->time + 0.100000001f);
+		QSETF(G->self, fld::ad_cshift_time, 484651, G->time + 0.100000001f);
 		// if ((self.items & ad_ALL_ITARTIFACTS) == 0) {
-		if (!((float)((int)E(G->self)->items & (int)G->ad_ALL_ITARTIFACTS) == 0.0f)) goto s484705;
+		if (!((float)((int)E(G->self)->items & (int)G->ad_ALL_ITARTIFACTS) == 0.0f)) goto s484714;
 		// if (VR_AD_Tint(self, self.ad_cshift_col, self.ad_cshift_den, 0)) return;
 		t0 = qc::VR_AD_Tint(G->self, E(G->self)->ad_cshift_col, E(G->self)->ad_cshift_den, 0.0f) != 0.0f;
 		if (QI(t0))
@@ -454,27 +454,27 @@ void ad_ClientDeBuff ()
 			QCPP_LEAVE(); return;
 		}
 		// stuffcmd(self, "v_cshift ");
-		qc::stuffcmd(G->self, QSTR(67768, "v_cshift "));
+		qc::stuffcmd(G->self, QSTR(67775, "v_cshift "));
 		// stuffcmd(self, ftos(rint(self.ad_cshift_col_x)));
 		QBUILTIN(qb::ftos, qbi::rint(E(G->self)->ad_cshift_col.x));
 		qc::stuffcmd(G->self, QI(F(OFS_RETURN)));
 		// stuffcmd(self, " ");
-		qc::stuffcmd(G->self, QSTR(53732, " "));
+		qc::stuffcmd(G->self, QSTR(53739, " "));
 		// stuffcmd(self, ftos(rint(self.ad_cshift_col_y)));
 		QBUILTIN(qb::ftos, qbi::rint(E(G->self)->ad_cshift_col.y));
 		qc::stuffcmd(G->self, QI(F(OFS_RETURN)));
 		// stuffcmd(self, " ");
-		qc::stuffcmd(G->self, QSTR(53732, " "));
+		qc::stuffcmd(G->self, QSTR(53739, " "));
 		// stuffcmd(self, ftos(rint(self.ad_cshift_col_z)));
 		QBUILTIN(qb::ftos, qbi::rint(E(G->self)->ad_cshift_col.z));
 		qc::stuffcmd(G->self, QI(F(OFS_RETURN)));
 		// stuffcmd(self, " ");
-		qc::stuffcmd(G->self, QSTR(53732, " "));
+		qc::stuffcmd(G->self, QSTR(53739, " "));
 		// stuffcmd(self, ftos(rint(self.ad_cshift_den)));
 		QBUILTIN(qb::ftos, qbi::rint(E(G->self)->ad_cshift_den));
 		qc::stuffcmd(G->self, QI(F(OFS_RETURN)));
 		// stuffcmd(self, "\n");
-		qc::stuffcmd(G->self, QSTR(53503, "\n"));
+		qc::stuffcmd(G->self, QSTR(53510, "\n"));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -484,7 +484,7 @@ void ad_ClientDeBuff ()
 		qc::ad_ResetDebuffScreen(G->self);
 	}
 	// };
-s484705:
+s484714:
 	QCPP_LEAVE(); return;
 }
 
@@ -520,49 +520,49 @@ void ad_BleedDeBuff (int ad_targ)
 		QCPP_LEAVE(); return;
 	}
 	// ad_targ.ad_bleeding = ad_TRUE;
-	QSETF(ad_targ, fld::ad_bleeding, 484735, G->TRUE_);
+	QSETF(ad_targ, fld::ad_bleeding, 484744, G->TRUE_);
 	// ad_targ.ad_bleeding_time = time + ad_map_bleedingdmg_z;
-	QSETF(ad_targ, fld::ad_bleeding_time, 484738, G->time + G->ad_map_bleedingdmg.z);
+	QSETF(ad_targ, fld::ad_bleeding_time, 484747, G->time + G->ad_map_bleedingdmg.z);
 	// ad_pain_type = rint(random() * 3);
 	ad_pain_type = qbi::rint(qbi::random() * 3.0f);
 	// if (ad_pain_type < 1) sound (ad_targ, ad_CHAN_VOICE, "player/pain4.wav", 1, ad_ATTN_NORM);
 	if (ad_pain_type < 1.0f)
 	{
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QSTR(56801, "player/pain4.wav"), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QSTR(56808, "player/pain4.wav"), 1.0f, G->TRUE_);
 		// else if (ad_pain_type < 2) sound (ad_targ, ad_CHAN_VOICE, "player/pain5.wav", 1, ad_ATTN_NORM);
 	}
 	else if (ad_pain_type < 2.0f)
 	{
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QSTR(56802, "player/pain5.wav"), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QSTR(56809, "player/pain5.wav"), 1.0f, G->TRUE_);
 		// else sound (ad_targ, ad_CHAN_VOICE, "player/pain6.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QSTR(56803, "player/pain6.wav"), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QSTR(56810, "player/pain6.wav"), 1.0f, G->TRUE_);
 		// ad_targ.ad_bleeding_qty = ad_targ.health;
 	}
-	QSETF(ad_targ, fld::ad_bleeding_qty, 484769, E(ad_targ)->health);
+	QSETF(ad_targ, fld::ad_bleeding_qty, 484778, E(ad_targ)->health);
 	// if (ad_targ.ad_bleeding_qty > ad_targ.max_health) ad_targ.ad_bleeding_qty = ad_targ.max_health;
 	if (E(ad_targ)->ad_bleeding_qty > E(ad_targ)->max_health)
 	{
-		QSETF(ad_targ, fld::ad_bleeding_qty, 484776, E(ad_targ)->max_health);
+		QSETF(ad_targ, fld::ad_bleeding_qty, 484785, E(ad_targ)->max_health);
 	}
 	// ad_targ.health = rint(ad_targ.ad_bleeding_qty * ad_map_bleedingdmg_x);
 	F(OFS_RETURN) = qbi::rint(E(ad_targ)->ad_bleeding_qty * G->ad_map_bleedingdmg.x);
-	QSETF(ad_targ, fld::health, 484781, F(OFS_RETURN));
+	QSETF(ad_targ, fld::health, 484790, F(OFS_RETURN));
 	// ad_targ.ad_bleeding_qty = ad_targ.ad_bleeding_qty - ad_targ.health;
 	t0 = E(ad_targ)->ad_bleeding_qty - E(ad_targ)->health;
-	QSETF(ad_targ, fld::ad_bleeding_qty, 484786, t0);
+	QSETF(ad_targ, fld::ad_bleeding_qty, 484795, t0);
 	// ad_targ.ad_cshift_upd = ad_TRUE;  // Update screen colour
-	QSETF(ad_targ, fld::ad_cshift_upd, 484788, G->TRUE_);
+	QSETF(ad_targ, fld::ad_cshift_upd, 484797, G->TRUE_);
 	// ad_targ.ad_cshift_time = -1;  // Update striaght away
-	QSETF(ad_targ, fld::ad_cshift_time, 484790, -1.0f);
+	QSETF(ad_targ, fld::ad_cshift_time, 484799, -1.0f);
 	// ad_targ.ad_cshift_col = ad_DEBUFF_START_BLEED_COL;
-	QSETV3(ad_targ, fld::ad_cshift_col, 484792, G->ad_DEBUFF_START_BLEED_COL);
+	QSETV3(ad_targ, fld::ad_cshift_col, 484801, G->ad_DEBUFF_START_BLEED_COL);
 	// ad_targ.ad_cshift_den = ad_DEBUFF_START_BLEED_DEN;
-	QSETF(ad_targ, fld::ad_cshift_den, 484794, G->ad_SPEED_ROCSTEERDIS);
+	QSETF(ad_targ, fld::ad_cshift_den, 484803, G->ad_SPEED_ROCSTEERDIS);
 	// ad_targ.ad_cshift_step = ad_DEBUFF_START_BLEED_STEP;
-	QSETF(ad_targ, fld::ad_cshift_step, 484796, G->AID_PLASMA_);
+	QSETF(ad_targ, fld::ad_cshift_step, 484805, G->AID_PLASMA_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -577,21 +577,21 @@ void ad_RotDeBuff (int ad_targ, float ad_rotoverride)
 		QCPP_LEAVE(); return;
 	}
 	// ad_targ.ad_rotting = ad_TRUE;
-	QSETF(ad_targ, fld::ad_rotting, 484804, G->TRUE_);
+	QSETF(ad_targ, fld::ad_rotting, 484813, G->TRUE_);
 	// if (ad_rotoverride <= 1) ad_targ.ad_rotting_qty = 1;
 	if (ad_rotoverride <= 1.0f)
 	{
-		QSETF(ad_targ, fld::ad_rotting_qty, 484808, 1.0f);
+		QSETF(ad_targ, fld::ad_rotting_qty, 484817, 1.0f);
 		// else ad_targ.ad_rotting_qty = ad_rotoverride;
 	}
 	else
 	{
-		QSETF(ad_targ, fld::ad_rotting_qty, 484811, ad_rotoverride);
+		QSETF(ad_targ, fld::ad_rotting_qty, 484820, ad_rotoverride);
 		// ad_targ.items = ad_targ.items | ad_IT_SUPERHEALTH;
 	}
-	QSETF(ad_targ, fld::items, 484815, (float)((int)E(ad_targ)->items | (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_));
+	QSETF(ad_targ, fld::items, 484824, (float)((int)E(ad_targ)->items | (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_));
 	// ad_targ.ad_rotting_time = time + 5;
-	QSETF(ad_targ, fld::ad_rotting_time, 484818, G->time + 5.0f);
+	QSETF(ad_targ, fld::ad_rotting_time, 484827, G->time + 5.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -631,31 +631,31 @@ void ad_BurnDeBuff (int ad_targ)
 	if (!QI(E(ad_targ)->ad_burning))
 	{
 		// ad_targ.ad_burning = ad_TRUE;
-		QSETF(ad_targ, fld::ad_burning, 484846, G->TRUE_);
+		QSETF(ad_targ, fld::ad_burning, 484855, G->TRUE_);
 		// ad_targ.ad_burning_time = -1;
-		QSETF(ad_targ, fld::ad_burning_time, 484848, -1.0f);
+		QSETF(ad_targ, fld::ad_burning_time, 484857, -1.0f);
 	}
 	// ad_debuffqty = rint(5*ad_skill + 3 + 2*random());
 	t0 = (5.0f * G->ad_skill) + 3.0f;
 	t1 = 2.0f * qbi::random();
 	ad_debuffqty = qbi::rint(t0 + t1);
 	// ad_targ.ad_burning_qty = ad_targ.ad_burning_qty + ad_debuffqty;
-	QSETF(ad_targ, fld::ad_burning_qty, 484859, E(ad_targ)->ad_burning_qty + ad_debuffqty);
+	QSETF(ad_targ, fld::ad_burning_qty, 484868, E(ad_targ)->ad_burning_qty + ad_debuffqty);
 	// if (ad_targ.ad_burning_qty > ad_DEBUFF_BURN_MAX) ad_targ.ad_burning_qty = ad_DEBUFF_BURN_MAX;
 	if (E(ad_targ)->ad_burning_qty > G->MOVETYPE_BOUNCE_)
 	{
-		QSETF(ad_targ, fld::ad_burning_qty, 484864, G->MOVETYPE_BOUNCE_);
+		QSETF(ad_targ, fld::ad_burning_qty, 484873, G->MOVETYPE_BOUNCE_);
 	}
 	// ad_targ.ad_cshift_upd = ad_TRUE;  // Update screen colour
-	QSETF(ad_targ, fld::ad_cshift_upd, 484866, G->TRUE_);
+	QSETF(ad_targ, fld::ad_cshift_upd, 484875, G->TRUE_);
 	// ad_targ.ad_cshift_time = -1;  // Update striaght away
-	QSETF(ad_targ, fld::ad_cshift_time, 484868, -1.0f);
+	QSETF(ad_targ, fld::ad_cshift_time, 484877, -1.0f);
 	// ad_targ.ad_cshift_col = ad_DEBUFF_BURN_COL;
-	QSETV3(ad_targ, fld::ad_cshift_col, 484870, G->ad_DEBUFF_BURN_COL);
+	QSETV3(ad_targ, fld::ad_cshift_col, 484879, G->ad_DEBUFF_BURN_COL);
 	// ad_targ.ad_cshift_den = ad_DEBUFF_BURN_DEN;
-	QSETF(ad_targ, fld::ad_cshift_den, 484872, G->TOOCLOSE_CHARMER_DISTANCE_);
+	QSETF(ad_targ, fld::ad_cshift_den, 484881, G->TOOCLOSE_CHARMER_DISTANCE_);
 	// ad_targ.ad_cshift_step = ad_DEBUFF_BURN_STEP;
-	QSETF(ad_targ, fld::ad_cshift_step, 484874, G->MOVETYPE_BOUNCE_);
+	QSETF(ad_targ, fld::ad_cshift_step, 484883, G->MOVETYPE_BOUNCE_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -693,21 +693,21 @@ void ad_PoisonDeBuff (int ad_targ)
 	if (ad_debuffqty > 0.0f)
 	{
 		// ad_targ.ad_poisoned = ad_TRUE;
-		QSETF(ad_targ, fld::ad_poisoned, 484906, G->TRUE_);
+		QSETF(ad_targ, fld::ad_poisoned, 484915, G->TRUE_);
 		// ad_targ.ad_poisoned_time = -1;
-		QSETF(ad_targ, fld::ad_poisoned_time, 484908, -1.0f);
+		QSETF(ad_targ, fld::ad_poisoned_time, 484917, -1.0f);
 		// ad_targ.ad_poisoned_qty = ad_debuffqty;
-		QSETF(ad_targ, fld::ad_poisoned_qty, 484910, ad_debuffqty);
+		QSETF(ad_targ, fld::ad_poisoned_qty, 484919, ad_debuffqty);
 		// ad_targ.ad_cshift_upd = ad_TRUE;  // Update screen colour
-		QSETF(ad_targ, fld::ad_cshift_upd, 484912, G->TRUE_);
+		QSETF(ad_targ, fld::ad_cshift_upd, 484921, G->TRUE_);
 		// ad_targ.ad_cshift_time = -1;  // Update striaght away
-		QSETF(ad_targ, fld::ad_cshift_time, 484914, -1.0f);
+		QSETF(ad_targ, fld::ad_cshift_time, 484923, -1.0f);
 		// ad_targ.ad_cshift_col = ad_DEBUFF_POISON_COL;
-		QSETV3(ad_targ, fld::ad_cshift_col, 484916, G->ad_DEBUFF_POISON_COL);
+		QSETV3(ad_targ, fld::ad_cshift_col, 484925, G->ad_DEBUFF_POISON_COL);
 		// ad_targ.ad_cshift_den = ad_DEBUFF_POISON_DEN;
-		QSETF(ad_targ, fld::ad_cshift_den, 484918, G->VR_TD_FROM_);
+		QSETF(ad_targ, fld::ad_cshift_den, 484927, G->VR_TD_FROM_);
 		// ad_targ.ad_cshift_step = ad_DEBUFF_POISON_STEP;
-		QSETF(ad_targ, fld::ad_cshift_step, 484920, G->AID_PLASMA_);
+		QSETF(ad_targ, fld::ad_cshift_step, 484929, G->AID_PLASMA_);
 	}
 	// };
 	QCPP_LEAVE(); return;

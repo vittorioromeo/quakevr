@@ -41,18 +41,18 @@ namespace qc
 int BotNav_StackGoal ()
 {
 	QCPP_ENTERF(9611, 2);
-	int t1 = I(86457); // (read before written on a path: the VM's slot)
+	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(self.target1 && self.target1.classname != "waypoint" && self.target1.classname != "temp_waypoint") { return self.target1; }
 	t0 = E(G->self)->target1;
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(E(G->self)->target1)->classname, QSTR(63999, "waypoint")));
+		t1 = QI(QCPP_SNE(E(E(G->self)->target1)->classname, QSTR(64006, "waypoint")));
 	}
 	t0 = QI(QF(t0) && QF(t1));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(E(G->self)->target1)->classname, QSTR(64002, "temp_waypoint")));
+		t1 = QI(QCPP_SNE(E(E(G->self)->target1)->classname, QSTR(64009, "temp_waypoint")));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -62,12 +62,12 @@ int BotNav_StackGoal ()
 	t0 = E(G->self)->target2;
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(E(G->self)->target2)->classname, QSTR(63999, "waypoint")));
+		t1 = QI(QCPP_SNE(E(E(G->self)->target2)->classname, QSTR(64006, "waypoint")));
 	}
 	t0 = QI(QF(t0) && QF(t1));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(E(G->self)->target2)->classname, QSTR(64002, "temp_waypoint")));
+		t1 = QI(QCPP_SNE(E(E(G->self)->target2)->classname, QSTR(64009, "temp_waypoint")));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -77,12 +77,12 @@ int BotNav_StackGoal ()
 	t0 = E(G->self)->target3;
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(E(G->self)->target3)->classname, QSTR(63999, "waypoint")));
+		t1 = QI(QCPP_SNE(E(E(G->self)->target3)->classname, QSTR(64006, "waypoint")));
 	}
 	t0 = QI(QF(t0) && QF(t1));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(E(G->self)->target3)->classname, QSTR(64002, "temp_waypoint")));
+		t1 = QI(QCPP_SNE(E(E(G->self)->target3)->classname, QSTR(64009, "temp_waypoint")));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -92,12 +92,12 @@ int BotNav_StackGoal ()
 	t0 = E(G->self)->target4;
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(E(G->self)->target4)->classname, QSTR(63999, "waypoint")));
+		t1 = QI(QCPP_SNE(E(E(G->self)->target4)->classname, QSTR(64006, "waypoint")));
 	}
 	t0 = QI(QF(t0) && QF(t1));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(E(G->self)->target4)->classname, QSTR(64002, "temp_waypoint")));
+		t1 = QI(QCPP_SNE(E(E(G->self)->target4)->classname, QSTR(64009, "temp_waypoint")));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -114,15 +114,15 @@ int BotNav_Why (float why)
 	// if(why == 1) { return "seen"; }
 	if (why == 1.0f)
 	{
-		return QRET(QSTR(64114, "seen"));
+		return QRET(QSTR(64121, "seen"));
 	}
 	// if(why == 2) { return "no route"; }
 	if (why == 2.0f)
 	{
-		return QRET(QSTR(64115, "no route"));
+		return QRET(QSTR(64122, "no route"));
 	}
 	// return "shorter";
-	return QRET(QSTR(64116, "shorter"));
+	return QRET(QSTR(64123, "shorter"));
 }
 
 // frikbot/bot_nav.qc:29
@@ -133,7 +133,7 @@ void BotNav_NoteSeen ()
 	// entity p = world;
 	p = G->world;
 	// if(self.enemy.classname == "player")
-	t0 = QI(QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53476, "player")));
+	t0 = QI(QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player")));
 	if (t0)
 	{
 		// p = self.enemy;
@@ -145,7 +145,7 @@ void BotNav_NoteSeen ()
 	{
 		g_ = qc::BotNav_StackGoal();
 		// if(g.classname == "player" && fisible(g))
-		t0 = QI(QCPP_SEQ(E(g_)->classname, QSTR(53476, "player")));
+		t0 = QI(QCPP_SEQ(E(g_)->classname, QSTR(53483, "player")));
 		if (t0)
 		{
 			F(OFS_RETURN) = qc::fisible(g_);
@@ -165,9 +165,9 @@ void BotNav_NoteSeen ()
 	if (QF(p) && QF(t0))
 	{
 		// self.vr_botnav_foe = p;
-		QSETI(G->self, fld::vr_botnav_foe, 436720, p);
+		QSETI(G->self, fld::vr_botnav_foe, 436729, p);
 		// self.vr_botnav_seen = time;
-		QSETF(G->self, fld::vr_botnav_seen, 436722, G->time);
+		QSETF(G->self, fld::vr_botnav_seen, 436731, G->time);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -199,7 +199,7 @@ float BotNav_FoeOk (int p)
 	t0 = QCPP_ENOT(p) || t1;
 	if (!QI(t0))
 	{
-		t1 = QCPP_SNE(E(p)->classname, QSTR(53476, "player"));
+		t1 = QCPP_SNE(E(p)->classname, QSTR(53483, "player"));
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -229,7 +229,7 @@ float BotNav_FoeOk (int p)
 float BotNav_Needs (int g_)
 {
 	QCPP_ENTERF(9616, 3);
-	float t1 = F(77484); // (read before written on a path: the VM's slot)
+	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!(g.flags & FL_ITEM))
 	if (!QI((float)((int)E(g_)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_)))
@@ -238,7 +238,7 @@ float BotNav_Needs (int g_)
 		return QRET(0.0f);
 	}
 	// if(substring(g.classname, 0, 14) == "item_artifact_")
-	t0 = QCPP_SEQ(QBUILTINI(qb::substring, QF(E(g_)->classname), 0.0f, 14.0f), QSTR(64117, "item_artifact_"));
+	t0 = QCPP_SEQ(QBUILTINI(qb::substring, QF(E(g_)->classname), 0.0f, 14.0f), QSTR(64124, "item_artifact_"));
 	if (QI(t0))
 	{
 		// return TRUE;
@@ -248,7 +248,7 @@ float BotNav_Needs (int g_)
 	t0 = E(G->self)->health < 60.0f;
 	if (QI(t0))
 	{
-		t1 = QCPP_SEQ(QBUILTINI(qb::substring, QF(E(g_)->classname), 0.0f, 11.0f), QSTR(54256, "item_health")) || QCPP_SEQ(QBUILTINI(qb::substring, QF(E(g_)->classname), 0.0f, 10.0f), QSTR(64118, "item_armor"));
+		t1 = QCPP_SEQ(QBUILTINI(qb::substring, QF(E(g_)->classname), 0.0f, 11.0f), QSTR(54263, "item_health")) || QCPP_SEQ(QBUILTINI(qb::substring, QF(E(g_)->classname), 0.0f, 10.0f), QSTR(64125, "item_armor"));
 	}
 	return QRET(t0 && t1);
 }
@@ -264,18 +264,18 @@ void BotNav_Stop (int why)
 		QCPP_LEAVE(); return;
 	}
 	// dprint(sprintf("botnav: %s waypoints (%s)\n", self.netname, why));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(64119, "botnav: %s waypoints (%s)\n"), QF(E(G->self)->netname), why));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(64126, "botnav: %s waypoints (%s)\n"), QF(E(G->self)->netname), why));
 	// navbot(self, world, 2);
 	QBUILTIN(qb::navbot, G->self, G->world, 2.0f);
 	// self.vr_botnav = world;
-	QSETI(G->self, fld::vr_botnav, 436805, G->world);
+	QSETI(G->self, fld::vr_botnav, 436814, G->world);
 	// self.vr_botnav_why = 0;
-	QSETF(G->self, fld::vr_botnav_why, 436807, 0.0f);
+	QSETF(G->self, fld::vr_botnav_why, 436816, 0.0f);
 	// ClearMyRoute();
 	qc::ClearMyRoute();
 	// self.last_way = FindWayPoint(self.current_way);
 	I(OFS_RETURN) = qc::FindWayPoint(QI(QF(E(G->self)->current_way)));
-	QSETI(G->self, fld::last_way, 436812, I(OFS_RETURN));
+	QSETI(G->self, fld::last_way, 436821, I(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -331,16 +331,16 @@ float BotNav_Take (int g_, float why, float route)
 	{
 		// BotNav_Why(why), pr_y, route));
 		I(OFS_RETURN) = qc::BotNav_Why(why);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(64120, "botnav: %s navmesh to %s (%s: path %.0f, route %.0f)\n"), QF(E(G->self)->netname), QF(E(g_)->classname), F(OFS_RETURN), pr.y, route));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(64127, "botnav: %s navmesh to %s (%s: path %.0f, route %.0f)\n"), QF(E(G->self)->netname), QF(E(g_)->classname), F(OFS_RETURN), pr.y, route));
 	}
 	// navbot(self, world, 2);
 	QBUILTIN(qb::navbot, G->self, G->world, 2.0f);
 	// self.vr_botnav = g;
-	QSETI(G->self, fld::vr_botnav, 436868, g_);
+	QSETI(G->self, fld::vr_botnav, 436877, g_);
 	// self.vr_botnav_why = why;
-	QSETF(G->self, fld::vr_botnav_why, 436870, why);
+	QSETF(G->self, fld::vr_botnav_why, 436879, why);
 	// self.vr_botnav_left = 100000;
-	QSETF(G->self, fld::vr_botnav_left, 436872, 100000.0f);
+	QSETF(G->self, fld::vr_botnav_left, 436881, 100000.0f);
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -349,7 +349,7 @@ float BotNav_Take (int g_, float why, float route)
 float BotNav_Look ()
 {
 	QCPP_ENTERF(9619, 2);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float bestp, p, t0;
 	int best, e;
 	// if(!cvar_hget(cvarh_vr_bot_navmesh) || self.waterlevel >= 2)
@@ -375,7 +375,7 @@ float BotNav_Look ()
 		QCPP_LOOP(1);
 		if (!e) break;
 		// if(e.classname == "player" && !fisible(e))
-		t0 = QCPP_SEQ(E(e)->classname, QSTR(53476, "player"));
+		t0 = QCPP_SEQ(E(e)->classname, QSTR(53483, "player"));
 		if (QI(t0))
 		{
 			t1 = !qc::fisible(e);
@@ -414,10 +414,10 @@ float BotNav_Look ()
 		return QRET(G->TRUE_);
 	}
 	// if(best.classname != "player")
-	if (QI(QCPP_SNE(E(best)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(best)->classname, QSTR(53483, "player"))))
 	{
 		// best.search_time = time + 5;
-		QSETF(best, fld::search_time, 436924, G->time + 5.0f);
+		QSETF(best, fld::search_time, 436933, G->time + 5.0f);
 	}
 	// return FALSE;
 	return QRET(0.0f);
@@ -428,7 +428,7 @@ float BotNav_Step ()
 {
 	QCPP_ENTERF(9620, 2);
 	float why, t0, t5;
-	int g_, goal, ternary, ternary_77486;
+	int g_, goal, ternary, ternary_77503;
 	glm::vec3 c, st, way;
 	// if(!cvar_hget(cvarh_vr_bot_navmesh))
 	t0 = qbi::cvar_hget(G->cvarh_vr_bot_navmesh);
@@ -440,7 +440,7 @@ float BotNav_Step ()
 			// navbot(self, world, 2);
 			QBUILTIN(qb::navbot, G->self, G->world, 2.0f);
 			// self.vr_botnav = world;
-			QSETI(G->self, fld::vr_botnav, 436937, G->world);
+			QSETI(G->self, fld::vr_botnav, 436946, G->world);
 		}
 		// return FALSE;
 		return QRET(0.0f);
@@ -472,7 +472,7 @@ float BotNav_Step ()
 		else if (E(G->self)->vr_botnav_why == 1.0f)
 		{
 			// BotNav_Stop("the player in sight");
-			qc::BotNav_Stop(QSTR(64121, "the player in sight"));
+			qc::BotNav_Stop(QSTR(64128, "the player in sight"));
 			// return FALSE;
 			return QRET(0.0f);
 		}
@@ -500,7 +500,7 @@ float BotNav_Step ()
 	if (QF(goal) && t0)
 	{
 		// BotNav_Stop("water or a waypoint's way");
-		qc::BotNav_Stop(QSTR(64123, "water or a waypoint's way"));
+		qc::BotNav_Stop(QSTR(64130, "water or a waypoint's way"));
 		// return FALSE;
 		return QRET(0.0f);
 	}
@@ -510,11 +510,11 @@ float BotNav_Step ()
 		// BotNav_Stop(self.vr_botnav_why == 1 ? "the player lost or far" : "its goal reached or dropped");
 		if (E(G->self)->vr_botnav_why == 1.0f)
 		{
-			ternary = QSTR(64124, "the player lost or far");
+			ternary = QSTR(64131, "the player lost or far");
 		}
 		else
 		{
-			ternary = QSTR(64125, "its goal reached or dropped");
+			ternary = QSTR(64132, "its goal reached or dropped");
 		}
 		qc::BotNav_Stop(ternary);
 		// return FALSE;
@@ -524,25 +524,25 @@ float BotNav_Step ()
 	if (goal != E(G->self)->vr_botnav)
 	{
 		// dprint(sprintf("botnav: %s navmesh to %s (%s)\n", self.netname, goal.classname == "player" ? goal.netname :
-		if (QCPP_SEQ(E(goal)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(goal)->classname, QSTR(53483, "player")))
 		{
-			ternary_77486 = E(goal)->netname;
+			ternary_77503 = E(goal)->netname;
 			// goal.classname, BotNav_Why(why)));
 		}
 		else
 		{
-			ternary_77486 = E(goal)->classname;
+			ternary_77503 = E(goal)->classname;
 		}
 		I(OFS_RETURN) = qc::BotNav_Why(why);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(64126, "botnav: %s navmesh to %s (%s)\n"), QF(E(G->self)->netname), ternary_77486, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(64133, "botnav: %s navmesh to %s (%s)\n"), QF(E(G->self)->netname), ternary_77503, F(OFS_RETURN)));
 		// navbot(self, world, 2);
 		QBUILTIN(qb::navbot, G->self, G->world, 2.0f);
 		// self.vr_botnav = goal;
-		QSETI(G->self, fld::vr_botnav, 437024, goal);
+		QSETI(G->self, fld::vr_botnav, 437033, goal);
 		// self.vr_botnav_why = why;
-		QSETF(G->self, fld::vr_botnav_why, 437026, why);
+		QSETF(G->self, fld::vr_botnav_why, 437035, why);
 		// self.vr_botnav_left = 100000;
-		QSETF(G->self, fld::vr_botnav_left, 437028, 100000.0f);
+		QSETF(G->self, fld::vr_botnav_left, 437037, 100000.0f);
 	}
 	// vector c = navbot(self, goal, 0);
 	c = QBUILTINV(qb::navbot, G->self, goal, 0.0f);
@@ -558,12 +558,12 @@ float BotNav_Step ()
 	if (st.x != 1.0f)
 	{
 		// BotNav_Stop("no navmesh path");
-		qc::BotNav_Stop(QSTR(64127, "no navmesh path"));
+		qc::BotNav_Stop(QSTR(64134, "no navmesh path"));
 		// if(why == 1)
 		if (why == 1.0f)
 		{
 			// self.vr_botnav_foe = world;
-			QSETI(G->self, fld::vr_botnav_foe, 437049, G->world);
+			QSETI(G->self, fld::vr_botnav_foe, 437058, G->world);
 			// return FALSE;
 			return QRET(0.0f);
 		}
@@ -573,12 +573,12 @@ float BotNav_Step ()
 		return QRET(0.0f);
 	}
 	// self.b_aiflags = self.b_aiflags & AI_DANGER; // (no waypoint's flags: AI_WAIT would hold it still)
-	QSETF(G->self, fld::b_aiflags, 437058, (float)((int)E(G->self)->b_aiflags & (int)G->FL_CLIENT_));
+	QSETF(G->self, fld::b_aiflags, 437067, (float)((int)E(G->self)->b_aiflags & (int)G->FL_CLIENT_));
 	// if(st_y & 4)
 	if ((float)((int)st.y & (int)4.0f) != 0.0f)
 	{
 		// self.keys = self.keys & 960;
-		QSETF(G->self, fld::keys, 437065, (float)((int)E(G->self)->keys & (int)960.0f));
+		QSETF(G->self, fld::keys, 437074, (float)((int)E(G->self)->keys & (int)960.0f));
 		// else
 		// vector way = c - self.origin;
 	}
@@ -590,7 +590,7 @@ float BotNav_Step ()
 		// self.keys = (self.keys & 960) + frik_KeysForDir(way);
 		t0 = (float)((int)E(G->self)->keys & (int)960.0f);
 		t0 = t0 + qc::frik_KeysForDir(way);
-		QSETF(G->self, fld::keys, 437076, t0);
+		QSETF(G->self, fld::keys, 437085, t0);
 		// if((st_y & 2) && (self.flags & FL_ONGROUND))
 	}
 	t0 = (float)((int)st.y & (int)2.0f);
@@ -608,9 +608,9 @@ float BotNav_Step ()
 	if (st.z < (E(G->self)->vr_botnav_left - 8.0f))
 	{
 		// self.vr_botnav_left = st_z;
-		QSETF(G->self, fld::vr_botnav_left, 437090, st.z);
+		QSETF(G->self, fld::vr_botnav_left, 437099, st.z);
 		// self.search_time = time + 5; // (a long walk that gets on is not given up at 5 s)
-		QSETF(G->self, fld::search_time, 437093, G->time + 5.0f);
+		QSETF(G->self, fld::search_time, 437102, G->time + 5.0f);
 	}
 	// if(why != 1)
 	if (why != 1.0f)
@@ -626,7 +626,7 @@ float BotNav_Step ()
 void BotShaft ()
 {
 	QCPP_ENTERF(9621, 2);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float r, t0;
 	int g_;
 	glm::vec3 wish;
@@ -644,10 +644,10 @@ void BotShaft ()
 	// entity g = self.target1;
 	g_ = E(G->self)->target1;
 	// if(g.classname == "waypoint" || g.classname == "temp_waypoint")
-	t0 = QCPP_SEQ(E(g_)->classname, QSTR(63999, "waypoint"));
+	t0 = QCPP_SEQ(E(g_)->classname, QSTR(64006, "waypoint"));
 	if (!QI(t0))
 	{
-		t1 = QCPP_SEQ(E(g_)->classname, QSTR(64002, "temp_waypoint"));
+		t1 = QCPP_SEQ(E(g_)->classname, QSTR(64009, "temp_waypoint"));
 	}
 	if (t0 || t1)
 	{
@@ -684,7 +684,7 @@ void BotShaft ()
 	if (r == -2.0f)
 	{
 		// self.keys = self.keys & 960; // (all but the view keys: it waits at the edge)
-		QSETF(G->self, fld::keys, 437154, (float)((int)E(G->self)->keys & (int)960.0f));
+		QSETF(G->self, fld::keys, 437163, (float)((int)E(G->self)->keys & (int)960.0f));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -696,7 +696,7 @@ void BotShaft ()
 		// self.keys = (self.keys & 960) + frik_KeysForDir(v_forward);
 		t0 = (float)((int)E(G->self)->keys & (int)960.0f);
 		t0 = t0 + qc::frik_KeysForDir(G->v_forward);
-		QSETF(G->self, fld::keys, 437166, t0);
+		QSETF(G->self, fld::keys, 437175, t0);
 	}
 	// };
 	QCPP_LEAVE(); return;

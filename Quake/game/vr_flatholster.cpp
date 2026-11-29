@@ -119,9 +119,9 @@ void VR_FlatHolster_Swap (float hs, float hand)
 	if (I(OFS_RETURN) != G->world)
 	{
 		// sprint(self, "That hand carries something: drop it first.\n");
-		qc::sprint(G->self, QSTR(57327, "That hand carries something: drop it first.\n"));
+		qc::sprint(G->self, QSTR(57334, "That hand carries something: drop it first.\n"));
 		// dprint(sprintf("flat holsters: holster %g, hand %g: the hand carries something\n", hs, hand));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57328, "flat holsters: holster %g, hand %g: the hand carries somethi..."), hs, hand));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57335, "flat holsters: holster %g, hand %g: the hand carries somethi..."), hs, hand));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -129,7 +129,7 @@ void VR_FlatHolster_Swap (float hs, float hand)
 	if (empty && (hw == 0.0f))
 	{
 		// dprint(sprintf("flat holsters: holster %g, hand %g: both empty\n", hs, hand));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57329, "flat holsters: holster %g, hand %g: both empty\n"), hs, hand));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57336, "flat holsters: holster %g, hand %g: both empty\n"), hs, hand));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -175,7 +175,7 @@ void VR_FlatHolster_Swap (float hs, float hand)
 	// VRGetEntWeapon(self, hand), getHolsterWeapon(hs)));
 	t17 = (E(G->self)->weapon * (hand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (hand == G->cVR_OffHand));
 	F(OFS_RETURN) = qc::getHolsterWeapon(hs);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57330, "flat holsters: holster %g <-> hand %g: hand now %g, holster ..."), hs, hand, t17, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57337, "flat holsters: holster %g <-> hand %g: hand now %g, holster ..."), hs, hand, t17, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -193,7 +193,7 @@ void VR_FlatHolster_Drop (float hs)
 	if (wid == 0.0f)
 	{
 		// dprint(sprintf("flat holsters: holster %g: empty, nothing dropped\n", hs));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57331, "flat holsters: holster %g: empty, nothing dropped\n"), hs));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57338, "flat holsters: holster %g: empty, nothing dropped\n"), hs));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -212,24 +212,24 @@ void VR_FlatHolster_Drop (float hs)
 	org = G->trace_endpos - (G->v_forward * 4.0f);
 	// entity thrown = CreateThrownWeapon(self, wid, wfl, inst, org, [0, self.v_angle_y + 90, 0],
 	// v_forward * 60 + '0 0 60' + self.velocity * 0.5, '0 0 0', FALSE /* disappear on hit ./, FALSE /* deal damage ./, 0);
-	F(54552) = G->cVR_OffHand;
-	F(54555) = G->cVR_OffHand;
-	F(54598) = 0.0f;
+	F(54559) = G->cVR_OffHand;
+	F(54562) = G->cVR_OffHand;
+	F(54605) = 0.0f;
 	thrown = QCALLI(qc::CreateThrownWeapon, G->self, wid, wfl, inst, org, glm::vec3(0.0f, 1.0f, 0.0f) * (E(G->self)->v_angle.y + 90.0f), ((G->v_forward * 60.0f) + glm::vec3(0.0f, 0.0f, 60.0f)) + (E(G->self)->velocity * 0.5f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(thrown != world)
 	if (thrown != G->world)
 	{
 		// thrown.vr_wpn_from = self;
-		QSETI(thrown, fld::vr_wpn_from, 213119, G->self);
+		QSETI(thrown, fld::vr_wpn_from, 213128, G->self);
 		// thrown.vr_rigid = 1;
-		QSETF(thrown, fld::vr_rigid, 213121, 1.0f);
+		QSETF(thrown, fld::vr_rigid, 213130, 1.0f);
 		// float gravityScale = VR_Throw_GravityScale();
 		gravityScale = qc::VR_Throw_GravityScale();
 		// if(gravityScale)
 		if (gravityScale != 0.0f)
 		{
 			// thrown.gravity = gravityScale;
-			QSETF(thrown, fld::gravity, 213127, gravityScale);
+			QSETF(thrown, fld::gravity, 213136, gravityScale);
 		}
 		// setHolsterWeapon(hs, WID_FIST);
 	}
@@ -242,11 +242,11 @@ void VR_FlatHolster_Drop (float hs)
 	// VRSetEntHolsterWeaponInst(self, hs, world);
 	qc::VRSetEntHolsterWeaponInst(G->self, hs, G->world);
 	// VR_SoundVaried(self, CHAN_ITEM, "weapons/holster0.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56971, "weapons/holster0.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56978, "weapons/holster0.wav"), 1.0f, G->TRUE_);
 	// vr_flatholster_drops++;
 	G->vr_flatholster_drops = G->vr_flatholster_drops + 1.0f;
 	// dprint(sprintf("flat holsters: holster %g: weapon %g dropped\n", hs, wid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57332, "flat holsters: holster %g: weapon %g dropped\n"), hs, wid));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57339, "flat holsters: holster %g: weapon %g dropped\n"), hs, wid));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -255,8 +255,8 @@ void VR_FlatHolster_Drop (float hs)
 void VR_FlatHolster_Set (float hs, float wid, float wfl, int inst)
 {
 	QCPP_ENTERF(3152, 3);
-	float ternary_77487, t0;
-	int ternary, ternary_77488;
+	float ternary_77504, t0;
+	int ternary, ternary_77505;
 	// setHolsterWeapon(hs, wid);
 	qc::setHolsterWeapon(hs, wid);
 	// setHolsterWeaponModel(hs, wid == WID_FIST ? WeaponIdToModel(WID_FIST, 0 /* weaponflags ./) : AD_WeaponModel(wid, wfl, inst));
@@ -273,23 +273,23 @@ void VR_FlatHolster_Set (float hs, float wid, float wfl, int inst)
 	// setHolsterWeaponFlags(hs, wid == WID_FIST ? 0 : wfl);
 	if (wid == 0.0f)
 	{
-		ternary_77487 = 0.0f;
+		ternary_77504 = 0.0f;
 	}
 	else
 	{
-		ternary_77487 = wfl;
+		ternary_77504 = wfl;
 	}
-	qc::setHolsterWeaponFlags(hs, ternary_77487);
+	qc::setHolsterWeaponFlags(hs, ternary_77504);
 	// VRSetEntHolsterWeaponInst(self, hs, wid == WID_FIST ? world : inst);
 	if (wid == 0.0f)
 	{
-		ternary_77488 = G->world;
+		ternary_77505 = G->world;
 	}
 	else
 	{
-		ternary_77488 = inst;
+		ternary_77505 = inst;
 	}
-	qc::VRSetEntHolsterWeaponInst(G->self, hs, ternary_77488);
+	qc::VRSetEntHolsterWeaponInst(G->self, hs, ternary_77505);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -312,7 +312,7 @@ void VR_FlatHolster_SwapHolsters (float a, float b)
 	if (a == b || ((widA == 0.0f) && (widB == 0.0f)))
 	{
 		// dprint(sprintf("flat holsters: holsters %g, %g: nothing to move\n", a, b));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57333, "flat holsters: holsters %g, %g: nothing to move\n"), a, b));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57340, "flat holsters: holsters %g, %g: nothing to move\n"), a, b));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -329,14 +329,14 @@ void VR_FlatHolster_SwapHolsters (float a, float b)
 	// VR_FlatHolster_Set(hsB, widA, flA, instA);
 	qc::VR_FlatHolster_Set(hsB, widA, flA, instA);
 	// VR_SoundVaried(self, CHAN_ITEM, "weapons/holster1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56972, "weapons/holster1.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56979, "weapons/holster1.wav"), 1.0f, G->TRUE_);
 	// vr_flatholster_swaps++;
 	G->vr_flatholster_swaps = G->vr_flatholster_swaps + 1.0f;
 	// dprint(sprintf("flat holsters: holster %g <-> holster %g: now %g and %g\n", a, b, getHolsterWeapon(hsA), getHolsterWeapon(hsB)));
 	F(OFS_RETURN) = qc::getHolsterWeapon(hsA);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::getHolsterWeapon(hsB);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57334, "flat holsters: holster %g <-> holster %g: now %g and %g\n"), a, b, t0, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57341, "flat holsters: holster %g <-> holster %g: now %g and %g\n"), a, b, t0, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -397,13 +397,13 @@ void VR_FlatHolster_Unload (float xHand)
 		t0 = qc::VR_HandGrenade_Stow(xHand) != 0.0f;
 		if (QI(t0))
 		{
-			ternary = QSTR(57336, "put back in the pouch");
+			ternary = QSTR(57343, "put back in the pouch");
 		}
 		else
 		{
-			ternary = QSTR(57337, "not put back");
+			ternary = QSTR(57344, "not put back");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57335, "flat holsters: UNLOAD hand %g: its grenade %s\n"), xHand, ternary));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57342, "flat holsters: UNLOAD hand %g: its grenade %s\n"), xHand, ternary));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -414,7 +414,7 @@ void VR_FlatHolster_Unload (float xHand)
 	{
 		// VR_FlatReload_Busy(self, xHand)));
 		F(OFS_RETURN) = qc::VR_FlatReload_Busy(G->self, xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57338, "flat holsters: UNLOAD hand %g: nothing to unload (clip %g, r..."), xHand, clip, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57345, "flat holsters: UNLOAD hand %g: nothing to unload (clip %g, r..."), xHand, clip, F(OFS_RETURN)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -428,7 +428,7 @@ void VR_FlatHolster_Unload (float xHand)
 		// VR_Carry_FullCue(xHand, self); // (full up of that ammo: the rounds stay in the gun)
 		qc::VR_Carry_FullCue(xHand, G->self);
 		// dprint(sprintf("flat holsters: UNLOAD hand %g: the reserve is full, %g rounds stay in weapon %g\n", xHand, clip, wid));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57339, "flat holsters: UNLOAD hand %g: the reserve is full, %g round..."), xHand, clip, wid));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57346, "flat holsters: UNLOAD hand %g: the reserve is full, %g round..."), xHand, clip, wid));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -439,11 +439,11 @@ void VR_FlatHolster_Unload (float xHand)
 		// if(xHand == cVR_MainHand) { self.vr_flatrl_unl1 = wid; } else { self.vr_flatrl_unl0 = wid; } // (no auto reload of it)
 		if (xHand == G->TRUE_)
 		{
-			QSETF(G->self, fld::vr_flatrl_unl1, 213368, wid);
+			QSETF(G->self, fld::vr_flatrl_unl1, 213377, wid);
 		}
 		else
 		{
-			QSETF(G->self, fld::vr_flatrl_unl0, 213371, wid);
+			QSETF(G->self, fld::vr_flatrl_unl0, 213380, wid);
 			// VRHandStopFiring(self, xHand);
 		}
 	}
@@ -459,12 +459,12 @@ void VR_FlatHolster_Unload (float xHand)
 	if (vol > 0.0f)
 	{
 		// sound(self, VRGetHandChannel(xHand), "vr/reload_pouch.wav", vol, ATTN_NORM);
-		qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54695, "vr/reload_pouch.wav"), vol, G->TRUE_);
+		qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54702, "vr/reload_pouch.wav"), vol, G->TRUE_);
 	}
 	// vr_flatholster_unloads += n;
 	G->vr_flatholster_unloads = G->vr_flatholster_unloads + n;
 	// dprint(sprintf("flat holsters: UNLOAD hand %g: %g of %g rounds of weapon %g back into the reserve\n", xHand, n, clip, wid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57340, "flat holsters: UNLOAD hand %g: %g of %g rounds of weapon %g ..."), xHand, n, clip, wid));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57347, "flat holsters: UNLOAD hand %g: %g of %g rounds of weapon %g ..."), xHand, n, clip, wid));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -473,10 +473,10 @@ void VR_FlatHolster_Unload (float xHand)
 float VR_FlatHolster_From (float xHand)
 {
 	QCPP_ENTERF(3156, 2);
-	float t6 = F(82068); // (read before written on a path: the VM's slot)
-	float t8 = F(82071); // (read before written on a path: the VM's slot)
+	float t6 = F(82085); // (read before written on a path: the VM's slot)
+	float t8 = F(82088); // (read before written on a path: the VM's slot)
 	float s, ternary, t0;
-	int inst, ternary_77486;
+	int inst, ternary_77503;
 	// float s = xHand == cVR_MainHand ? self.vr_flatcyc_slot1 : self.vr_flatcyc_slot0;
 	if (xHand == G->TRUE_)
 	{
@@ -490,13 +490,13 @@ float VR_FlatHolster_From (float xHand)
 	// entity inst = xHand == cVR_MainHand ? self.vr_flatcyc_inst1 : self.vr_flatcyc_inst0;
 	if (xHand == G->TRUE_)
 	{
-		ternary_77486 = E(G->self)->vr_flatcyc_inst1;
+		ternary_77503 = E(G->self)->vr_flatcyc_inst1;
 	}
 	else
 	{
-		ternary_77486 = E(G->self)->vr_flatcyc_inst0;
+		ternary_77503 = E(G->self)->vr_flatcyc_inst0;
 	}
-	inst = ternary_77486;
+	inst = ternary_77503;
 	// if(s <= 0 || inst == world || VRIsHandWeaponless(self, xHand) || VRGetEntWeaponInst(self, xHand) != inst)
 	t0 = (s <= 0.0f) || (inst == G->world);
 	if (!QI(t0))
@@ -530,16 +530,16 @@ void VR_FlatHolster_Remember (float xHand, float i)
 	if (xHand == G->TRUE_)
 	{
 		// self.vr_flatcyc_slot1 = i + 1;
-		QSETF(G->self, fld::vr_flatcyc_slot1, 213457, i + 1.0f);
+		QSETF(G->self, fld::vr_flatcyc_slot1, 213466, i + 1.0f);
 		// self.vr_flatcyc_inst1 = inst;
-		QSETI(G->self, fld::vr_flatcyc_inst1, 213459, inst);
+		QSETI(G->self, fld::vr_flatcyc_inst1, 213468, inst);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_flatcyc_slot0 = i + 1;
-	QSETF(G->self, fld::vr_flatcyc_slot0, 213463, i + 1.0f);
+	QSETF(G->self, fld::vr_flatcyc_slot0, 213472, i + 1.0f);
 	// self.vr_flatcyc_inst0 = inst;
-	QSETI(G->self, fld::vr_flatcyc_inst0, 213465, inst);
+	QSETI(G->self, fld::vr_flatcyc_inst0, 213474, inst);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -548,7 +548,7 @@ void VR_FlatHolster_Remember (float xHand, float i)
 float VR_FlatHolster_FreeFor (float xHand, float prefer, float vacant)
 {
 	QCPP_ENTERF(3158, 2);
-	float t1 = F(77490); // (read before written on a path: the VM's slot)
+	float t1 = F(77507); // (read before written on a path: the VM's slot)
 	float k, row, side, i, t0;
 	// if(prefer >= 0 && (prefer == vacant || getHolsterWeapon(VR_FlatHolster_Hotspot(prefer)) == WID_FIST))
 	t0 = prefer >= 0.0f;
@@ -628,7 +628,7 @@ float VR_FlatHolster_KeyHandOk (float xHand)
 	if (I(OFS_RETURN) != G->world)
 	{
 		// sprint(self, "That hand carries something: drop it first.\n");
-		qc::sprint(G->self, QSTR(57327, "That hand carries something: drop it first.\n"));
+		qc::sprint(G->self, QSTR(57334, "That hand carries something: drop it first.\n"));
 		// return FALSE;
 		return QRET(0.0f);
 	}
@@ -674,9 +674,9 @@ void VR_FlatHolster_Cycle (float xHand)
 	if (empty && (next < 0.0f))
 	{
 		// sprint(self, "No weapon in the holsters.\n");
-		qc::sprint(G->self, QSTR(57341, "No weapon in the holsters.\n"));
+		qc::sprint(G->self, QSTR(57348, "No weapon in the holsters.\n"));
 		// dprint(sprintf("flat holsters: cycle hand %g: nothing holstered\n", xHand));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57342, "flat holsters: cycle hand %g: nothing holstered\n"), xHand));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57349, "flat holsters: cycle hand %g: nothing holstered\n"), xHand));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -733,10 +733,10 @@ float VR_FlatHolster_DrawInto (float xHand, float next)
 		{
 			// sprint(self, sprintf("No free holster for the %s.\n", WeaponNameOf(wid, wfl)));
 			I(OFS_RETURN) = qc::WeaponNameOf(wid, wfl);
-			QBUILTIN(qb::sprintf, QSTR(57343, "No free holster for the %s.\n"), F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(57350, "No free holster for the %s.\n"), F(OFS_RETURN));
 			qc::sprint(G->self, QI(F(OFS_RETURN)));
 			// dprint(sprintf("flat holsters: cycle hand %g: no free holster for weapon %g\n", xHand, wid));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57344, "flat holsters: cycle hand %g: no free holster for weapon %g\n"), xHand, wid));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57351, "flat holsters: cycle hand %g: no free holster for weapon %g\n"), xHand, wid));
 			// return FALSE;
 			return QRET(0.0f);
 		}
@@ -770,7 +770,7 @@ float VR_FlatHolster_DrawInto (float xHand, float next)
 	// VR_FlatHolster_Remember(xHand, next);
 	qc::VR_FlatHolster_Remember(xHand, next);
 	// wid, to, VRGetEntWeapon(self, xHand)));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57345, "flat holsters: cycle hand %g: holster %g drawn, weapon %g in..."), xHand, next, wid, to, (E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand))));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57352, "flat holsters: cycle hand %g: holster %g drawn, weapon %g in..."), xHand, next, wid, to, (E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand))));
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -791,7 +791,7 @@ void VR_FlatHolster_Put (float xHand)
 	if ((((E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f) != 0.0f)
 	{
 		// dprint(sprintf("flat holsters: holster hand %g: empty\n", xHand));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57346, "flat holsters: holster hand %g: empty\n"), xHand));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57353, "flat holsters: holster hand %g: empty\n"), xHand));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -817,10 +817,10 @@ void VR_FlatHolster_Put (float xHand)
 	{
 		// sprint(self, sprintf("No free holster for the %s.\n", WeaponNameOf(wid, wfl)));
 		I(OFS_RETURN) = qc::WeaponNameOf(wid, wfl);
-		QBUILTIN(qb::sprintf, QSTR(57343, "No free holster for the %s.\n"), F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(57350, "No free holster for the %s.\n"), F(OFS_RETURN));
 		qc::sprint(G->self, QI(F(OFS_RETURN)));
 		// dprint(sprintf("flat holsters: holster hand %g: no free holster for weapon %g\n", xHand, wid));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57347, "flat holsters: holster hand %g: no free holster for weapon %..."), xHand, wid));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57354, "flat holsters: holster hand %g: no free holster for weapon %..."), xHand, wid));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -834,7 +834,7 @@ void VR_FlatHolster_Put (float xHand)
 	// vr_flatholster_puts++;
 	G->vr_flatholster_puts = G->vr_flatholster_puts + 1.0f;
 	// dprint(sprintf("flat holsters: holster hand %g: weapon %g into holster %g\n", xHand, wid, to));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57348, "flat holsters: holster hand %g: weapon %g into holster %g\n"), xHand, wid, to));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57355, "flat holsters: holster hand %g: weapon %g into holster %g\n"), xHand, wid, to));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -869,13 +869,13 @@ void VR_Wheel_Pick (float xHand, float slot)
 		// dprint(sprintf("weapon wheel: hand %g, DROP: %s\n", xHand, dropped ? "dropped" : "nothing held"));
 		if (dropped != 0.0f)
 		{
-			ternary = QSTR(57350, "dropped");
+			ternary = QSTR(57357, "dropped");
 		}
 		else
 		{
-			ternary = QSTR(57351, "nothing held");
+			ternary = QSTR(57358, "nothing held");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57349, "weapon wheel: hand %g, DROP: %s\n"), xHand, ternary));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57356, "weapon wheel: hand %g, DROP: %s\n"), xHand, ternary));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -891,7 +891,7 @@ void VR_Wheel_Pick (float xHand, float slot)
 	if (slot == G->CONTENT_SLIME_)
 	{
 		// dprint(sprintf("weapon wheel: hand %g, FLIP GRIP\n", xHand));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57352, "weapon wheel: hand %g, FLIP GRIP\n"), xHand));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57359, "weapon wheel: hand %g, FLIP GRIP\n"), xHand));
 		// VR_RevGrip_Flip(xHand);
 		qc::VR_RevGrip_Flip(xHand);
 		// return;
@@ -996,7 +996,7 @@ void VR_Wheel_Pick (float xHand, float slot)
 	// VRGetEntWeapon(self, xHand), held, getHolsterWeapon(hs)));
 	t34 = (E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand));
 	F(OFS_RETURN) = qc::getHolsterWeapon(hs);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57353, "weapon wheel: hand %g, holster %g: weapon %g -> %g, the hols..."), xHand, slot, was, t34, held, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57360, "weapon wheel: hand %g, holster %g: weapon %g -> %g, the hols..."), xHand, slot, was, t34, held, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1005,7 +1005,7 @@ void VR_Wheel_Pick (float xHand, float slot)
 float VR_FlatHolster_Impulses ()
 {
 	QCPP_ENTERF(3164, 5);
-	float imp, ternary, ternary_77484, ternary_77485, ternary_77486, droppedOff, droppedMain, hand, ternary_77490, i, b, hs, ternary_77494, t0, t1;
+	float imp, ternary, ternary_77501, ternary_77502, ternary_77503, droppedOff, droppedMain, hand, ternary_77507, i, b, hs, ternary_77511, t0, t1;
 	// float imp = self.impulse;
 	imp = E(G->self)->impulse;
 	// if(((imp >= 60 && imp <= 79) || (imp >= 81 && imp <= 89) || (imp >= 24 && imp <= 38)) && VR_FlatPlay(self))
@@ -1023,7 +1023,7 @@ float VR_FlatHolster_Impulses ()
 	if (t0 && F(OFS_RETURN))
 	{
 		// self.impulse = 0;
-		QSETF(G->self, fld::impulse, 214019, 0.0f);
+		QSETF(G->self, fld::impulse, 214028, 0.0f);
 		// if(self.health <= 0)
 		if (E(G->self)->health <= 0.0f)
 		{
@@ -1040,7 +1040,7 @@ float VR_FlatHolster_Impulses ()
 			if (!QI(t0))
 			{
 				// dprint(sprintf("flat holsters: impulse %g: the holsters are off\n", imp));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57354, "flat holsters: impulse %g: the holsters are off\n"), imp));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57361, "flat holsters: impulse %g: the holsters are off\n"), imp));
 				// return TRUE;
 				return QRET(G->TRUE_);
 			}
@@ -1063,13 +1063,13 @@ float VR_FlatHolster_Impulses ()
 			// VR_FlatHolster_Put(imp == 88 ? cVR_OffHand : cVR_MainHand);
 			if (imp == 88.0f)
 			{
-				ternary_77484 = G->cVR_OffHand;
+				ternary_77501 = G->cVR_OffHand;
 			}
 			else
 			{
-				ternary_77484 = G->TRUE_;
+				ternary_77501 = G->TRUE_;
 			}
-			qc::VR_FlatHolster_Put(ternary_77484);
+			qc::VR_FlatHolster_Put(ternary_77501);
 			// return TRUE;
 			return QRET(G->TRUE_);
 		}
@@ -1092,13 +1092,13 @@ float VR_FlatHolster_Impulses ()
 			// VR_RevGrip_Flip(imp == 84 ? cVR_OffHand : cVR_MainHand); // FLIP GRIP: as the eject button's flip (vr_revgrip.qc)
 			if (imp == 84.0f)
 			{
-				ternary_77485 = G->cVR_OffHand;
+				ternary_77502 = G->cVR_OffHand;
 			}
 			else
 			{
-				ternary_77485 = G->TRUE_;
+				ternary_77502 = G->TRUE_;
 			}
-			qc::VR_RevGrip_Flip(ternary_77485);
+			qc::VR_RevGrip_Flip(ternary_77502);
 			// return TRUE;
 			return QRET(G->TRUE_);
 		}
@@ -1108,13 +1108,13 @@ float VR_FlatHolster_Impulses ()
 			// VR_FlatHolster_Unload(imp == 82 ? cVR_OffHand : cVR_MainHand);
 			if (imp == 82.0f)
 			{
-				ternary_77486 = G->cVR_OffHand;
+				ternary_77503 = G->cVR_OffHand;
 			}
 			else
 			{
-				ternary_77486 = G->TRUE_;
+				ternary_77503 = G->TRUE_;
 			}
-			qc::VR_FlatHolster_Unload(ternary_77486);
+			qc::VR_FlatHolster_Unload(ternary_77503);
 			// return TRUE;
 			return QRET(G->TRUE_);
 		}
@@ -1128,7 +1128,7 @@ float VR_FlatHolster_Impulses ()
 			// vr_flatholster_drops += droppedOff + droppedMain;
 			G->vr_flatholster_drops = G->vr_flatholster_drops + (droppedOff + droppedMain);
 			// dprint(sprintf("flat holsters: DROP BOTH: off hand %g, main hand %g\n", droppedOff, droppedMain));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57355, "flat holsters: DROP BOTH: off hand %g, main hand %g\n"), droppedOff, droppedMain));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57362, "flat holsters: DROP BOTH: off hand %g, main hand %g\n"), droppedOff, droppedMain));
 			// return TRUE;
 			return QRET(G->TRUE_);
 		}
@@ -1138,13 +1138,13 @@ float VR_FlatHolster_Impulses ()
 			// float hand = imp == 78 ? cVR_OffHand : cVR_MainHand;
 			if (imp == 78.0f)
 			{
-				ternary_77490 = G->cVR_OffHand;
+				ternary_77507 = G->cVR_OffHand;
 			}
 			else
 			{
-				ternary_77490 = G->TRUE_;
+				ternary_77507 = G->TRUE_;
 			}
-			hand = ternary_77490;
+			hand = ternary_77507;
 			// if(VR_Forcegrab_FlatDropHand(hand))
 			t0 = qc::VR_Forcegrab_FlatDropHand(hand) != 0.0f;
 			if (QI(t0))
@@ -1172,13 +1172,13 @@ float VR_FlatHolster_Impulses ()
 		// VR_FlatHolster_Swap(hs, b == 0 ? cVR_OffHand : cVR_MainHand);
 		if (b == 0.0f)
 		{
-			ternary_77494 = G->cVR_OffHand;
+			ternary_77511 = G->cVR_OffHand;
 		}
 		else
 		{
-			ternary_77494 = G->TRUE_;
+			ternary_77511 = G->TRUE_;
 		}
-		qc::VR_FlatHolster_Swap(hs, ternary_77494);
+		qc::VR_FlatHolster_Swap(hs, ternary_77511);
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -1188,7 +1188,7 @@ float VR_FlatHolster_Impulses ()
 	if (t0 && (!G->coop))
 	{
 		// self.impulse = 0;
-		QSETF(G->self, fld::impulse, 214153, 0.0f);
+		QSETF(G->self, fld::impulse, 214162, 0.0f);
 		// VR_FlatHolster_TestPickup();
 		qc::VR_FlatHolster_TestPickup();
 		// return TRUE;
@@ -1212,11 +1212,11 @@ float VR_FlatHolster_Impulses ()
 	if (t0 && t1)
 	{
 		// self.impulse = 0;
-		QSETF(G->self, fld::impulse, 214179, 0.0f);
+		QSETF(G->self, fld::impulse, 214188, 0.0f);
 		// vr_flatholster_blocked++;
 		G->vr_flatholster_blocked = G->vr_flatholster_blocked + 1.0f;
 		// dprint(sprintf("flat holsters: impulse %g does nothing (the holster menu: the wheel's button)\n", imp));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57356, "flat holsters: impulse %g does nothing (the holster menu: th..."), imp));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57363, "flat holsters: impulse %g does nothing (the holster menu: th..."), imp));
 		// return TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -1229,16 +1229,16 @@ float VR_FlatHolster_Impulses ()
 void VR_FlatHolster_TestPickup ()
 {
 	QCPP_ENTERF(3165, 2);
-	float t7 = F(77498); // (read before written on a path: the VM's slot)
+	float t7 = F(77515); // (read before written on a path: the VM's slot)
 	float wasMain, wasOff, oldHand, taken, ternary, t4, t5, t9;
-	int t11 = I(82148); // (read before written on a path: the VM's slot)
-	int p, e, oself, ternary_77490, t0, t10;
+	int t11 = I(82165); // (read before written on a path: the VM's slot)
+	int p, e, oself, ternary_77507, t0, t10;
 	// entity p = self;
 	p = G->self;
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// e.classname = "weapon_supershotgun";
-	QSETI(e, fld::classname, 214192, QSTR(54089, "weapon_supershotgun"));
+	QSETI(e, fld::classname, 214201, QSTR(54096, "weapon_supershotgun"));
 	// setorigin(e, p.origin);
 	QBUILTIN(qb::setorigin, e, E(p)->origin);
 	// entity oself = self;
@@ -1257,7 +1257,7 @@ void VR_FlatHolster_TestPickup ()
 	// float oldHand = p.touchinghand;
 	oldHand = E(p)->touchinghand;
 	// p.touchinghand = cVR_FakeHand;
-	QSETF(p, fld::touchinghand, 214212, G->VR_ATT_DAGGER_);
+	QSETF(p, fld::touchinghand, 214221, G->VR_ATT_DAGGER_);
 	// other = p;
 	G->other = p;
 	// self = e;
@@ -1271,7 +1271,7 @@ void VR_FlatHolster_TestPickup ()
 	// self = oself;
 	G->self = oself;
 	// p.touchinghand = oldHand;
-	QSETF(p, fld::touchinghand, 214221, oldHand);
+	QSETF(p, fld::touchinghand, 214230, oldHand);
 	// float taken = e.model == string_null || VRGetEntWeapon(p, cVR_MainHand) != wasMain || VRGetEntWeapon(p, cVR_OffHand) != wasOff;
 	t10 = QI(QCPP_SEQ(E(e)->model, G->string_null));
 	if (!t10)
@@ -1299,13 +1299,13 @@ void VR_FlatHolster_TestPickup ()
 	// bprint(sprintf("flatholster pickup: hands %g %g, the super shotgun %s\n", wasMain, wasOff, taken ? "taken" : "left lying"));
 	if (taken != 0.0f)
 	{
-		ternary_77490 = QSTR(57358, "taken");
+		ternary_77507 = QSTR(57365, "taken");
 	}
 	else
 	{
-		ternary_77490 = QSTR(57359, "left lying");
+		ternary_77507 = QSTR(57366, "left lying");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57357, "flatholster pickup: hands %g %g, the super shotgun %s\n"), wasMain, wasOff, ternary_77490));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57364, "flatholster pickup: hands %g %g, the super shotgun %s\n"), wasMain, wasOff, ternary_77507));
 	// if(!taken)
 	if (!QI(taken))
 	{

@@ -100,25 +100,25 @@ void ad_PreCache_Flame ()
 	QCPP_ENTERF(10217, 2);
 	// precache_model (ad_MODEL_PROJ_FLAMETINY);  // 16 (wide) x  48 (high)
 	I(OFS_PARM0) = G->ad_MODEL_PROJ_FLAMETINY;
-	QCPP_BUILTIN(473413, 1, 19); // precache_model
+	QCPP_BUILTIN(473422, 1, 19); // precache_model
 	// precache_model (ad_MODEL_PROJ_FLAMESML);  // 24 (wide) x  64 (high)
 	I(OFS_PARM0) = G->ad_MODEL_PROJ_FLAMESML;
-	QCPP_BUILTIN(473415, 1, 19); // precache_model
+	QCPP_BUILTIN(473424, 1, 19); // precache_model
 	// precache_model (ad_MODEL_PROJ_FLAMEMED);  // 32 (wide) x  96 (high)
 	I(OFS_PARM0) = G->ad_MODEL_PROJ_FLAMEMED;
-	QCPP_BUILTIN(473417, 1, 19); // precache_model
+	QCPP_BUILTIN(473426, 1, 19); // precache_model
 	// precache_sound ("ambience/flames1.wav");
-	I(OFS_PARM0) = QSTR(67607, "ambience/flames1.wav");
-	QCPP_BUILTIN(473419, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(67614, "ambience/flames1.wav");
+	QCPP_BUILTIN(473428, 1, 18); // precache_sound
 	// precache_sound ("ambience/flames2.wav");
-	I(OFS_PARM0) = QSTR(67608, "ambience/flames2.wav");
-	QCPP_BUILTIN(473421, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(67615, "ambience/flames2.wav");
+	QCPP_BUILTIN(473430, 1, 18); // precache_sound
 	// precache_sound ("ambience/flames3.wav");
-	I(OFS_PARM0) = QSTR(67609, "ambience/flames3.wav");
-	QCPP_BUILTIN(473423, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(67616, "ambience/flames3.wav");
+	QCPP_BUILTIN(473432, 1, 18); // precache_sound
 	// precache_sound ("ambience/flames4.wav");
-	I(OFS_PARM0) = QSTR(67610, "ambience/flames4.wav");
-	QCPP_BUILTIN(473425, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(67617, "ambience/flames4.wav");
+	QCPP_BUILTIN(473434, 1, 18); // precache_sound
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -129,25 +129,25 @@ void ad_PreCache_BlueFlame ()
 	QCPP_ENTERF(10218, 2);
 	// precache_model (ad_MODEL_PROJ_BFLAMETINY);  // 16 (wide) x  48 (high)
 	I(OFS_PARM0) = G->ad_MODEL_PROJ_BFLAMETINY;
-	QCPP_BUILTIN(473428, 1, 19); // precache_model
+	QCPP_BUILTIN(473437, 1, 19); // precache_model
 	// precache_model (ad_MODEL_PROJ_BFLAMESML);  // 24 (wide) x  64 (high)
 	I(OFS_PARM0) = G->ad_MODEL_PROJ_BFLAMESML;
-	QCPP_BUILTIN(473430, 1, 19); // precache_model
+	QCPP_BUILTIN(473439, 1, 19); // precache_model
 	// precache_model (ad_MODEL_PROJ_BFLAMEMED);  // 32 (wide) x  96 (high)
 	I(OFS_PARM0) = G->ad_MODEL_PROJ_BFLAMEMED;
-	QCPP_BUILTIN(473432, 1, 19); // precache_model
+	QCPP_BUILTIN(473441, 1, 19); // precache_model
 	// precache_sound ("ambience/flames1.wav");
-	I(OFS_PARM0) = QSTR(67607, "ambience/flames1.wav");
-	QCPP_BUILTIN(473434, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(67614, "ambience/flames1.wav");
+	QCPP_BUILTIN(473443, 1, 18); // precache_sound
 	// precache_sound ("ambience/flames2.wav");
-	I(OFS_PARM0) = QSTR(67608, "ambience/flames2.wav");
-	QCPP_BUILTIN(473436, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(67615, "ambience/flames2.wav");
+	QCPP_BUILTIN(473445, 1, 18); // precache_sound
 	// precache_sound ("ambience/flames3.wav");
-	I(OFS_PARM0) = QSTR(67609, "ambience/flames3.wav");
-	QCPP_BUILTIN(473438, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(67616, "ambience/flames3.wav");
+	QCPP_BUILTIN(473447, 1, 18); // precache_sound
 	// precache_sound ("ambience/flames4.wav");
-	I(OFS_PARM0) = QSTR(67610, "ambience/flames4.wav");
-	QCPP_BUILTIN(473440, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(67617, "ambience/flames4.wav");
+	QCPP_BUILTIN(473449, 1, 18); // precache_sound
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -160,20 +160,20 @@ float ad_HazardProjectile_CheckLimit (int ad_targ, float ad_maxextra)
 	if (E(ad_targ)->ad_proj_limit <= 0.0f)
 	{
 		// ad_targ.ad_proj_limit = ad_PROJ_MAXLIMIT;
-		QSETF(ad_targ, fld::ad_proj_limit, 473445, G->FL_MONSTER_);
+		QSETF(ad_targ, fld::ad_proj_limit, 473454, G->FL_MONSTER_);
 		// dprint("\b[HAZARD]\b Monster ("); dprint(ad_targ.classname);
-		QBUILTIN(qb::dprint, QSTR(67611, "........ Monster ("));
+		QBUILTIN(qb::dprint, QSTR(67618, "........ Monster ("));
 		QBUILTIN(qb::dprint, QF(E(ad_targ)->classname));
 		// dprint(") Setup Max ("); dprint(ftos(ad_targ.ad_proj_limit));
-		QBUILTIN(qb::dprint, QSTR(67612, ") Setup Max ("));
+		QBUILTIN(qb::dprint, QSTR(67619, ") Setup Max ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_targ)->ad_proj_limit));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62824, ")\n"));
+		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (ad_targ.ad_dpp_flame == 0) ad_targ.ad_dpp_flame = 0.02;
 	if (E(ad_targ)->ad_dpp_flame == 0.0f)
 	{
-		QSETF(ad_targ, fld::ad_dpp_flame, 473462, 0.0199999996f);
+		QSETF(ad_targ, fld::ad_dpp_flame, 473471, 0.0199999996f);
 	}
 	// if (ad_targ.ad_proj_count < (ad_targ.ad_proj_limit - ad_maxextra)) return ad_TRUE;
 	if (E(ad_targ)->ad_proj_count < (E(ad_targ)->ad_proj_limit - ad_maxextra))
@@ -195,7 +195,7 @@ void ad_HazardProjectile_AddCounter (int ad_targ)
 		if (E(E(ad_targ)->ad_proj_source)->ad_proj_count >= 0.0f)
 		{
 			// ad_targ.ad_proj_source.ad_proj_count = ad_targ.ad_proj_source.ad_proj_count + 1;
-			QSETF(E(ad_targ)->ad_proj_source, fld::ad_proj_count, 473482, E(E(ad_targ)->ad_proj_source)->ad_proj_count + 1.0f);
+			QSETF(E(ad_targ)->ad_proj_source, fld::ad_proj_count, 473491, E(E(ad_targ)->ad_proj_source)->ad_proj_count + 1.0f);
 		}
 		// };
 	}
@@ -213,16 +213,16 @@ void ad_HazardProjectile_Finished (int ad_targ)
 		if (E(E(ad_targ)->ad_proj_source)->ad_proj_count > 0.0f)
 		{
 			// ad_targ.ad_proj_source.ad_proj_count = ad_targ.ad_proj_source.ad_proj_count - 1;
-			QSETF(E(ad_targ)->ad_proj_source, fld::ad_proj_count, 473496, E(E(ad_targ)->ad_proj_source)->ad_proj_count - 1.0f);
+			QSETF(E(ad_targ)->ad_proj_source, fld::ad_proj_count, 473505, E(E(ad_targ)->ad_proj_source)->ad_proj_count - 1.0f);
 		}
 		// ad_targ.ad_proj_source = world;
 	}
-	QSETI(ad_targ, fld::ad_proj_source, 473498, G->world);
+	QSETI(ad_targ, fld::ad_proj_source, 473507, G->world);
 	// if (ad_targ.ad_part_exitpuff)
 	if (E(ad_targ)->ad_part_exitpuff != 0.0f)
 	{
 		// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, ad_targ.origin+ad_targ.view_ofs, "");
-		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(ad_targ)->origin + E(ad_targ)->view_ofs, QSTR(53418, ""));
+		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(ad_targ)->origin + E(ad_targ)->view_ofs, QSTR(53425, ""));
 	}
 	// if (ad_targ.ad_part_exitsound) {
 	if (E(ad_targ)->ad_part_exitsound != 0.0f)
@@ -242,9 +242,9 @@ void ad_HazardProjectile_Finished (int ad_targ)
 		// ad_entity_stop(ad_targ);
 		qc::ad_entity_stop(ad_targ);
 		// ad_targ.nextthink = time + 0.02;
-		QSETF(ad_targ, fld::nextthink, 473543, G->time + 0.0199999996f);
+		QSETF(ad_targ, fld::nextthink, 473552, G->time + 0.0199999996f);
 		// ad_targ.think = ad_model_fade;
-		QSETI(ad_targ, fld::think, 473545, G->ad_model_fade);
+		QSETI(ad_targ, fld::think, 473554, G->ad_model_fade);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -260,7 +260,7 @@ void ad_HazardProjectile_Exit ()
 	QCPP_ENTERF(10222, 2);
 	// void() ad_HazardProjectile_Exit = { ad_HazardProjectile_Finished(self); };
 	I(OFS_PARM0) = G->self;
-	QCPP_CALL(473553, 1, qct::ad_HazardProjectile_Finished);
+	QCPP_CALL(473562, 1, qct::ad_HazardProjectile_Finished);
 	QCPP_LEAVE(); return;
 }
 
@@ -268,7 +268,7 @@ void ad_HazardProjectile_Exit ()
 void ad_Animate_HazardProjectile ()
 {
 	QCPP_ENTERF(10223, 4);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 v0;
 	// if (self.owner.ad_part_exitbusy > 0 && self.ad_part_exitbusy == ad_FALSE) {
@@ -283,12 +283,12 @@ void ad_Animate_HazardProjectile ()
 		t0 = QI(qbi::random() < 0.5f);
 		if (t0)
 		{
-			QSETF(G->self, fld::ad_attack_finished, 473566, 0.0f);
+			QSETF(G->self, fld::ad_attack_finished, 473575, 0.0f);
 			// else self.ad_attack_finished = time + 0.05;
 		}
 		else
 		{
-			QSETF(G->self, fld::ad_attack_finished, 473570, G->time + 0.0500000007f);
+			QSETF(G->self, fld::ad_attack_finished, 473579, G->time + 0.0500000007f);
 			// if (self.ad_part_exitpuff && random() < 0.5)
 		}
 		t0 = QI(E(G->self)->ad_part_exitpuff);
@@ -300,10 +300,10 @@ void ad_Animate_HazardProjectile ()
 		if (QF(t0) && t1)
 		{
 			// self.ad_part_exitpuff = ad_FALSE;
-			QSETF(G->self, fld::ad_part_exitpuff, 473579, 0.0f);
+			QSETF(G->self, fld::ad_part_exitpuff, 473588, 0.0f);
 		}
 		// self.ad_part_exitbusy = ad_TRUE;
-		QSETF(G->self, fld::ad_part_exitbusy, 473581, G->TRUE_);
+		QSETF(G->self, fld::ad_part_exitbusy, 473590, G->TRUE_);
 	}
 	// if (self.ad_attack_finished < time) {ad_HazardProjectile_Finished(self); return;}
 	if (E(G->self)->ad_attack_finished < G->time)
@@ -312,17 +312,17 @@ void ad_Animate_HazardProjectile ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	QSETF(G->self, fld::ad_walkframe, 473591, E(G->self)->ad_walkframe + 1.0f);
+	QSETF(G->self, fld::ad_walkframe, 473600, E(G->self)->ad_walkframe + 1.0f);
 	// if (self.ad_walkframe >= ad_FRAME_FLAME) self.ad_walkframe = 0;
 	if (E(G->self)->ad_walkframe >= G->VR_GRAB_GRENADE_POUCH_)
 	{
-		QSETF(G->self, fld::ad_walkframe, 473596, 0.0f);
+		QSETF(G->self, fld::ad_walkframe, 473605, 0.0f);
 	}
 	// self.frame = self.ad_walkframe;
-	t1 = QF(QCPP_ADDRESS(G->self, fld::frame, 473599));
+	t1 = QF(QCPP_ADDRESS(G->self, fld::frame, 473608));
 	QCPP_STOREP(QI(t1), QI(E(G->self)->ad_walkframe));
 	// if (self.noise != "" && self.volume < time) {
-	t0 = QI(QCPP_SNE(E(G->self)->noise, QSTR(53418, "")));
+	t0 = QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, "")));
 	if (t0)
 	{
 		t1 = E(G->self)->volume < G->time;
@@ -332,7 +332,7 @@ void ad_Animate_HazardProjectile ()
 		// sound(self, ad_CHAN_AUTO, self.noise, 0.3, ad_ATTN_IDLE);
 		qc::sound(G->self, G->cVR_OffHand, QI(QF(E(G->self)->noise)), 0.300000012f, G->VR_ATT_DAGGER_);
 		// self.volume = time + 1;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::volume, 473615));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::volume, 473624));
 		QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
 	}
 	// if (ad_ext_dppart) {
@@ -385,9 +385,9 @@ void ad_Animate_HazardProjectile ()
 		}
 		// self.think = ad_Animate_HazardProjectile;
 	}
-	QSETI(G->self, fld::think, 473673, G->ad_Animate_HazardProjectile);
+	QSETI(G->self, fld::think, 473682, G->ad_Animate_HazardProjectile);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 473676, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 473685, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -436,16 +436,16 @@ void ad_Touch_HazardProjectile ()
 		QCPP_LEAVE(); return;
 	}
 	// self.velocity = self.velocity * 0.5; // Slow down velocity bounce
-	QSETV3(G->self, fld::velocity, 473712, E(G->self)->velocity * 0.5f);
+	QSETV3(G->self, fld::velocity, 473721, E(G->self)->velocity * 0.5f);
 	// self.ad_pain_finished = time + 0.1;  // Slow down touch/pain cycle
-	QSETF(G->self, fld::ad_pain_finished, 473715, G->time + 0.100000001f);
+	QSETF(G->self, fld::ad_pain_finished, 473724, G->time + 0.100000001f);
 	// self.ad_part_qctrail = ad_FALSE;    // No more particle trail effect
-	QSETF(G->self, fld::ad_part_qctrail, 473717, 0.0f);
+	QSETF(G->self, fld::ad_part_qctrail, 473726, 0.0f);
 	// if (self.solid != ad_SOLID_TRIGGER) {
 	if (E(G->self)->solid != G->TRUE_)
 	{
 		// self.solid = ad_SOLID_TRIGGER;
-		QSETF(G->self, fld::solid, 473722, G->TRUE_);
+		QSETF(G->self, fld::solid, 473731, G->TRUE_);
 		// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	}
@@ -455,15 +455,15 @@ void ad_Touch_HazardProjectile ()
 		// if (other.ad_classgroup == self.owner.ad_classgroup) self.dmg = 0;
 		if (E(G->other)->ad_classgroup == E(E(G->self)->owner)->ad_classgroup)
 		{
-			QSETF(G->self, fld::dmg, 473736, 0.0f);
+			QSETF(G->self, fld::dmg, 473745, 0.0f);
 			// else {
 			// self.dmg = 1;
 		}
 		else
 		{
-			QSETF(G->self, fld::dmg, 473739, 1.0f);
+			QSETF(G->self, fld::dmg, 473748, 1.0f);
 			// self.cnt = 1 + ad_skill;
-			QSETF(G->self, fld::cnt, 473742, 1.0f + G->ad_skill);
+			QSETF(G->self, fld::cnt, 473751, 1.0f + G->ad_skill);
 			// while (self.cnt > 0) {
 			for (;;)
 			{
@@ -472,9 +472,9 @@ void ad_Touch_HazardProjectile ()
 				// self.dmg = self.dmg + random();
 				t0 = E(G->self)->dmg;
 				t0 = t0 + qbi::random();
-				QSETF(G->self, fld::dmg, 473750, t0);
+				QSETF(G->self, fld::dmg, 473759, t0);
 				// self.cnt = self.cnt - 1;
-				QSETF(G->self, fld::cnt, 473754, E(G->self)->cnt - 1.0f);
+				QSETF(G->self, fld::cnt, 473763, E(G->self)->cnt - 1.0f);
 			}
 			// }
 			// if (other.flags & ad_FL_CLIENT && other.ad_moditems & ad_IT_ARTLAVASHIELD) {
@@ -493,54 +493,54 @@ void ad_Touch_HazardProjectile ()
 			if (E(G->self)->dmg > 0.0f)
 			{
 				F(OFS_RETURN) = qbi::floor(E(G->self)->dmg * 0.5f);
-				QSETF(G->self, fld::dmg, 473773, F(OFS_RETURN));
+				QSETF(G->self, fld::dmg, 473782, F(OFS_RETURN));
 			}
 			// if (self.ad_infightextra <= 0) self.ad_infightextra = 1;
 		}
 		if (E(G->self)->ad_infightextra <= 0.0f)
 		{
-			QSETF(G->self, fld::ad_infightextra, 473778, 1.0f);
+			QSETF(G->self, fld::ad_infightextra, 473787, 1.0f);
 		}
 		// if (self.dmg > 0) self.dmg = floor(self.ad_infightextra * self.dmg);
 		if (E(G->self)->dmg > 0.0f)
 		{
 			t1 = QI(E(G->self)->dmg);
 			F(OFS_RETURN) = qbi::floor(E(G->self)->ad_infightextra * QF(t1));
-			QSETF(G->self, fld::dmg, 473787, F(OFS_RETURN));
+			QSETF(G->self, fld::dmg, 473796, F(OFS_RETURN));
 		}
 		// if (self.dmg > 0) {
-		if (!(E(G->self)->dmg > 0.0f)) goto s473835;
+		if (!(E(G->self)->dmg > 0.0f)) goto s473844;
 		// ad_spawn_touchblood (self, other, self.dmg);
 		qc::ad_spawn_touchblood(G->self, G->other, E(G->self)->dmg);
 		// ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
 		qc::ad_T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), E(G->self)->dmg, G->TRUE_);
 		// if (self.ad_part_soundtouch != "" && self.ad_part_soundtimer < time) {
-		t0 = QCPP_SNE(E(G->self)->ad_part_soundtouch, QSTR(53418, ""));
+		t0 = QCPP_SNE(E(G->self)->ad_part_soundtouch, QSTR(53425, ""));
 		if (QI(t0))
 		{
 			t1 = QI(E(G->self)->ad_part_soundtimer < G->time);
 		}
-		if (!(t0 && QF(t1))) goto s473835;
+		if (!(t0 && QF(t1))) goto s473844;
 		// self.ad_part_soundtimer = time + 0.3;
-		QSETF(G->self, fld::ad_part_soundtimer, 473810, G->time + 0.300000012f);
+		QSETF(G->self, fld::ad_part_soundtimer, 473819, G->time + 0.300000012f);
 		// self.volume = 0.5 + (random() * 0.5);
 		t0 = qbi::random() * 0.5f;
-		QSETF(G->self, fld::volume, 473815, 0.5f + t0);
+		QSETF(G->self, fld::volume, 473824, 0.5f + t0);
 		// sound (self, ad_CHAN_WEAPON, self.ad_part_soundtouch, self.volume, ad_ATTN_FEET);
 		qc::sound(G->self, G->TRUE_, QI(QF(E(G->self)->ad_part_soundtouch)), E(G->self)->volume, G->VR_ATT_DAGGER_);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// if (self.ad_part_soundmiss != "") {
-	if (QI(QCPP_SNE(E(G->self)->ad_part_soundmiss, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_part_soundmiss, QSTR(53425, ""))))
 	{
 		// sound (self, ad_CHAN_WEAPON, self.ad_part_soundmiss, 1, ad_ATTN_FEET);
 		qc::sound(G->self, G->TRUE_, QI(QF(E(G->self)->ad_part_soundmiss)), 1.0f, G->VR_ATT_DAGGER_);
 		// self.ad_part_soundmiss = "";
-		QSETI(G->self, fld::ad_part_soundmiss, 473833, QSTR(53418, ""));
+		QSETI(G->self, fld::ad_part_soundmiss, 473842, QSTR(53425, ""));
 	}
 	// };
-s473835:
+s473844:
 	QCPP_LEAVE(); return;
 }
 
@@ -574,34 +574,34 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	// ad_newmis = spawn ();
 	G->ad_newmis = QBUILTINI(qb::spawn);
 	// ad_newmis.owner = ad_targ;
-	QSETI(G->ad_newmis, fld::owner, 473850, ad_targ);
+	QSETI(G->ad_newmis, fld::owner, 473859, ad_targ);
 	// ad_newmis.classname = "proj_flame"; // obj name, not really used anymore
-	QSETI(G->ad_newmis, fld::classname, 473852, QSTR(67613, "proj_flame"));
+	QSETI(G->ad_newmis, fld::classname, 473861, QSTR(67620, "proj_flame"));
 	// ad_newmis.ad_classtype = ad_CT_PROJ_FLAME; // Class type number, quick identity
-	QSETF(G->ad_newmis, fld::ad_classtype, 473854, G->ad_CT_PROJ_FLAME);
+	QSETF(G->ad_newmis, fld::ad_classtype, 473863, G->ad_CT_PROJ_FLAME);
 	// ad_newmis.ad_classgroup = ad_CG_PROJHAZARD; // Special Hazard Projectile Type
-	QSETF(G->ad_newmis, fld::ad_classgroup, 473856, G->ad_CG_PROJHAZARD);
+	QSETF(G->ad_newmis, fld::ad_classgroup, 473865, G->ad_CG_PROJHAZARD);
 	// ad_newmis.ad_attack_speed = ad_proj_speed;  // Projectile Speed (velocity)
-	QSETF(G->ad_newmis, fld::ad_attack_speed, 473858, ad_proj_speed);
+	QSETF(G->ad_newmis, fld::ad_attack_speed, 473867, ad_proj_speed);
 	// ad_newmis.view_ofs = '0 0 16';    // Offset for particle effects
-	QSETV3(G->ad_newmis, fld::view_ofs, 473860, glm::vec3(0.0f, 0.0f, 16.0f));
+	QSETV3(G->ad_newmis, fld::view_ofs, 473869, glm::vec3(0.0f, 0.0f, 16.0f));
 	// ad_newmis.oldorigin = ad_newmis.origin = ad_org; // Save starting origin
-	QSETV3(G->ad_newmis, fld::origin, 473862, ad_org);
-	QSETV3(G->ad_newmis, fld::oldorigin, 473864, ad_org);
+	QSETV3(G->ad_newmis, fld::origin, 473871, ad_org);
+	QSETV3(G->ad_newmis, fld::oldorigin, 473873, ad_org);
 	// setorigin (ad_newmis, ad_newmis.origin);  // Move to start point
 	QBUILTIN(qb::setorigin, G->ad_newmis, E(G->ad_newmis)->origin);
 	// if (ad_newmis.ad_attack_speed <= 0) ad_newmis.movetype = ad_MOVETYPE_NONE;
 	if (E(G->ad_newmis)->ad_attack_speed <= 0.0f)
 	{
-		QSETF(G->ad_newmis, fld::movetype, 473872, 0.0f);
+		QSETF(G->ad_newmis, fld::movetype, 473881, 0.0f);
 		// else ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
 	}
 	else
 	{
-		QSETF(G->ad_newmis, fld::movetype, 473875, G->MOVETYPE_BOUNCE_);
+		QSETF(G->ad_newmis, fld::movetype, 473884, G->MOVETYPE_BOUNCE_);
 		// ad_newmis.solid = ad_SOLID_TRIGGER;
 	}
-	QSETF(G->ad_newmis, fld::solid, 473877, G->TRUE_);
+	QSETF(G->ad_newmis, fld::solid, 473886, G->TRUE_);
 	// if (ad_targ.flags & ad_FL_MONSTER && ad_targ.enemy.flags & ad_FL_MONSTER) {
 	t0 = (float)((int)E(ad_targ)->flags & (int)G->FL_MONSTER_);
 	t1 = t0 != 0.0f;
@@ -612,10 +612,10 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	if (t0 && t1)
 	{
 		// ad_newmis.ad_infightextra = ad_targ.ad_infightextra;
-		QSETF(G->ad_newmis, fld::ad_infightextra, 473889, E(ad_targ)->ad_infightextra);
+		QSETF(G->ad_newmis, fld::ad_infightextra, 473898, E(ad_targ)->ad_infightextra);
 	}
 	// ad_newmis.touch = ad_Touch_HazardProjectile;
-	QSETI(G->ad_newmis, fld::touch, 473891, G->ad_Touch_HazardProjectile);
+	QSETI(G->ad_newmis, fld::touch, 473900, G->ad_Touch_HazardProjectile);
 	// if (ad_proj_life <= 0)
 	if (ad_proj_life <= 0.0f)
 	{
@@ -623,21 +623,21 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 		t0 = G->time + G->AID_LAVA_NAILS_;
 		t0 = t0 + qbi::random();
 		t0 = t0 + qbi::random();
-		QSETF(G->ad_newmis, fld::ad_attack_finished, 473900, t0);
+		QSETF(G->ad_newmis, fld::ad_attack_finished, 473909, t0);
 		// else ad_newmis.ad_attack_finished = time + ad_proj_life;
 	}
 	else
 	{
-		QSETF(G->ad_newmis, fld::ad_attack_finished, 473904, G->time + ad_proj_life);
+		QSETF(G->ad_newmis, fld::ad_attack_finished, 473913, G->time + ad_proj_life);
 		// ad_newmis.ad_part_exitpuff = ad_targ.ad_part_exitpuff;
 	}
-	QSETF(G->ad_newmis, fld::ad_part_exitpuff, 473907, E(ad_targ)->ad_part_exitpuff);
+	QSETF(G->ad_newmis, fld::ad_part_exitpuff, 473916, E(ad_targ)->ad_part_exitpuff);
 	// ad_newmis.ad_part_exitsound = ad_targ.ad_part_exitsound;
-	QSETF(G->ad_newmis, fld::ad_part_exitsound, 473910, E(ad_targ)->ad_part_exitsound);
+	QSETF(G->ad_newmis, fld::ad_part_exitsound, 473919, E(ad_targ)->ad_part_exitsound);
 	// ad_newmis.ad_part_exitfade = ad_targ.ad_part_exitfade;
-	QSETF(G->ad_newmis, fld::ad_part_exitfade, 473913, E(ad_targ)->ad_part_exitfade);
+	QSETF(G->ad_newmis, fld::ad_part_exitfade, 473922, E(ad_targ)->ad_part_exitfade);
 	// ad_newmis.ad_proj_source = ad_targ;
-	QSETI(G->ad_newmis, fld::ad_proj_source, 473915, ad_targ);
+	QSETI(G->ad_newmis, fld::ad_proj_source, 473924, ad_targ);
 	// ad_HazardProjectile_AddCounter(ad_newmis);
 	qc::ad_HazardProjectile_AddCounter(G->ad_newmis);
 	// if (ad_proj_size <= 0) {
@@ -645,7 +645,7 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	{
 		// ad_newmis.lip = random();
 		F(OFS_RETURN) = qbi::random();
-		QSETF(G->ad_newmis, fld::lip, 473922, F(OFS_RETURN));
+		QSETF(G->ad_newmis, fld::lip, 473931, F(OFS_RETURN));
 		// if (ad_newmis.lip < 0.2) ad_proj_size = ad_FLAME_MED;
 		if (E(G->ad_newmis)->lip < 0.200000003f)
 		{
@@ -666,8 +666,8 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	if (ad_proj_size == G->VR_ATT_DAGGER_)
 	{
 		// ad_newmis.ad_bbmins = '-6 -6 0'; ad_newmis.ad_bbmaxs = '6 6 24';
-		QSETV3(G->ad_newmis, fld::ad_bbmins, 473937, glm::vec3(-6.0f, -6.0f, 0.0f));
-		QSETV3(G->ad_newmis, fld::ad_bbmaxs, 473939, glm::vec3(6.0f, 6.0f, 24.0f));
+		QSETV3(G->ad_newmis, fld::ad_bbmins, 473946, glm::vec3(-6.0f, -6.0f, 0.0f));
+		QSETV3(G->ad_newmis, fld::ad_bbmaxs, 473948, glm::vec3(6.0f, 6.0f, 24.0f));
 		// if (ad_proj_color == ad_FLAME_BLUE) setmodel (ad_newmis, ad_MODEL_PROJ_BFLAMESML);
 		if (ad_proj_color == G->VR_ATT_DAGGER_)
 		{
@@ -683,8 +683,8 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	else if (ad_proj_size == G->AID_LAVA_NAILS_)
 	{
 		// ad_newmis.ad_bbmins = '-8 -8 0'; ad_newmis.ad_bbmaxs = '8 8 32';
-		QSETV3(G->ad_newmis, fld::ad_bbmins, 473953, glm::vec3(-8.0f, -8.0f, 0.0f));
-		QSETV3(G->ad_newmis, fld::ad_bbmaxs, 473955, glm::vec3(8.0f, 8.0f, 32.0f));
+		QSETV3(G->ad_newmis, fld::ad_bbmins, 473962, glm::vec3(-8.0f, -8.0f, 0.0f));
+		QSETV3(G->ad_newmis, fld::ad_bbmaxs, 473964, glm::vec3(8.0f, 8.0f, 32.0f));
 		// if (ad_proj_color == ad_FLAME_BLUE) setmodel (ad_newmis, ad_MODEL_PROJ_BFLAMEMED);
 		if (ad_proj_color == G->VR_ATT_DAGGER_)
 		{
@@ -700,8 +700,8 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	}
 	else
 	{
-		QSETV3(G->ad_newmis, fld::ad_bbmins, 473967, glm::vec3(-4.0f, -4.0f, 0.0f));
-		QSETV3(G->ad_newmis, fld::ad_bbmaxs, 473969, glm::vec3(4.0f, 4.0f, 16.0f));
+		QSETV3(G->ad_newmis, fld::ad_bbmins, 473976, glm::vec3(-4.0f, -4.0f, 0.0f));
+		QSETV3(G->ad_newmis, fld::ad_bbmaxs, 473978, glm::vec3(4.0f, 4.0f, 16.0f));
 		// if (ad_proj_color == ad_FLAME_BLUE) setmodel (ad_newmis, ad_MODEL_PROJ_BFLAMETINY);
 		if (ad_proj_color == G->VR_ATT_DAGGER_)
 		{
@@ -718,58 +718,58 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	// ad_newmis.ad_walkframe = rint(random() * ad_FRAME_FLAME);
 	F(OFS_RETURN) = qbi::random();
 	F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * G->VR_GRAB_GRENADE_POUCH_);
-	QSETF(G->ad_newmis, fld::ad_walkframe, 473987, F(OFS_RETURN));
+	QSETF(G->ad_newmis, fld::ad_walkframe, 473996, F(OFS_RETURN));
 	// if (ad_newmis.ad_walkframe >= ad_FRAME_FLAME) ad_newmis.ad_walkframe = 0;
 	if (E(G->ad_newmis)->ad_walkframe >= G->VR_GRAB_GRENADE_POUCH_)
 	{
-		QSETF(G->ad_newmis, fld::ad_walkframe, 473992, 0.0f);
+		QSETF(G->ad_newmis, fld::ad_walkframe, 474001, 0.0f);
 	}
 	// ad_newmis.frame = ad_newmis.ad_walkframe;
-	QSETF(G->ad_newmis, fld::frame, 473995, E(G->ad_newmis)->ad_walkframe);
+	QSETF(G->ad_newmis, fld::frame, 474004, E(G->ad_newmis)->ad_walkframe);
 	// ad_newmis.velocity = ad_dir;
-	QSETV3(G->ad_newmis, fld::velocity, 473997, ad_dir);
+	QSETV3(G->ad_newmis, fld::velocity, 474006, ad_dir);
 	// ad_newmis.avelocity = '0 0 0';
-	QSETV3(G->ad_newmis, fld::avelocity, 473999, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->ad_newmis, fld::avelocity, 474008, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ad_newmis.lip = random();
 	F(OFS_RETURN) = qbi::random();
-	QSETF(G->ad_newmis, fld::lip, 474002, F(OFS_RETURN));
+	QSETF(G->ad_newmis, fld::lip, 474011, F(OFS_RETURN));
 	// if (ad_newmis.lip < 0.25) ad_newmis.noise = "ambience/flames1.wav";
 	if (E(G->ad_newmis)->lip < 0.25f)
 	{
-		QSETI(G->ad_newmis, fld::noise, 474007, QSTR(67607, "ambience/flames1.wav"));
+		QSETI(G->ad_newmis, fld::noise, 474016, QSTR(67614, "ambience/flames1.wav"));
 		// else if (ad_newmis.lip < 0.5) ad_newmis.noise = "ambience/flames2.wav";
 	}
 	else if (E(G->ad_newmis)->lip < 0.5f)
 	{
-		QSETI(G->ad_newmis, fld::noise, 474013, QSTR(67608, "ambience/flames2.wav"));
+		QSETI(G->ad_newmis, fld::noise, 474022, QSTR(67615, "ambience/flames2.wav"));
 		// else if (ad_newmis.lip < 0.75) ad_newmis.noise = "ambience/flames3.wav";
 	}
 	else if (E(G->ad_newmis)->lip < 0.75f)
 	{
-		QSETI(G->ad_newmis, fld::noise, 474019, QSTR(67609, "ambience/flames3.wav"));
+		QSETI(G->ad_newmis, fld::noise, 474028, QSTR(67616, "ambience/flames3.wav"));
 		// else ad_newmis.noise = "ambience/flames4.wav";
 	}
 	else
 	{
-		QSETI(G->ad_newmis, fld::noise, 474022, QSTR(67610, "ambience/flames4.wav"));
+		QSETI(G->ad_newmis, fld::noise, 474031, QSTR(67617, "ambience/flames4.wav"));
 		// sound(ad_newmis, ad_CHAN_VOICE, ad_newmis.noise, 0.3, ad_ATTN_IDLE);
 	}
 	qc::sound(G->ad_newmis, G->VR_ATT_DAGGER_, QI(QF(E(G->ad_newmis)->noise)), 0.300000012f, G->VR_ATT_DAGGER_);
 	// ad_newmis.volume = time + 1;
-	QSETF(G->ad_newmis, fld::volume, 474031, G->time + 1.0f);
+	QSETF(G->ad_newmis, fld::volume, 474040, G->time + 1.0f);
 	// if (ad_proj_color == ad_FLAME_BLUE) ad_newmis.ad_part_trstyle = ad_PARTICLE_TRAIL_PLASMA;
 	if (ad_proj_color == G->VR_ATT_DAGGER_)
 	{
-		QSETF(G->ad_newmis, fld::ad_part_trstyle, 474035, G->MOVETYPE_BOUNCE_);
+		QSETF(G->ad_newmis, fld::ad_part_trstyle, 474044, G->MOVETYPE_BOUNCE_);
 	}
 	// ad_newmis.ad_part_trstyle = ad_PARTICLE_TRAIL_YELLOW;
-	QSETF(G->ad_newmis, fld::ad_part_trstyle, 474037, G->TRUE_);
+	QSETF(G->ad_newmis, fld::ad_part_trstyle, 474046, G->TRUE_);
 	// ad_Default_ParticleTrail(ad_newmis);
 	qc::ad_Default_ParticleTrail(G->ad_newmis);
 	// ad_newmis.nextthink = time + 0.1;
-	QSETF(G->ad_newmis, fld::nextthink, 474042, G->time + 0.100000001f);
+	QSETF(G->ad_newmis, fld::nextthink, 474051, G->time + 0.100000001f);
 	// ad_newmis.think = ad_Animate_HazardProjectile;
-	QSETI(G->ad_newmis, fld::think, 474044, G->ad_Animate_HazardProjectile);
+	QSETI(G->ad_newmis, fld::think, 474053, G->ad_Animate_HazardProjectile);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -799,7 +799,7 @@ void ad_Fire_Trail ()
 		ad_trblocked = G->cVR_OffHand;
 		// self.pos2 = self.pos1 + (self.movedir * self.owner.ad_proj_trdist);
 		v0 = E(G->self)->pos1 + (E(G->self)->movedir * E(E(G->self)->owner)->ad_proj_trdist);
-		QSETV3(G->self, fld::pos2, 474066, v0);
+		QSETV3(G->self, fld::pos2, 474075, v0);
 		// if (pointcontents(self.pos2) == ad_CONTENT_SOLID) {
 		QBUILTIN(qb::pointcontents, E(G->self)->pos2);
 		if (F(OFS_RETURN) == G->CONTENT_SOLID_)
@@ -811,7 +811,7 @@ void ad_Fire_Trail ()
 				// traceline(self.pos2 + self.ad_finaldest, self.pos2, ad_TRUE, self);
 				QBUILTIN(qb::traceline, E(G->self)->pos2 + E(G->self)->ad_finaldest, E(G->self)->pos2, G->TRUE_, G->self);
 				// self.pos2 = trace_endpos + '0 0 8';
-				QSETV3(G->self, fld::pos2, 474087, G->trace_endpos + glm::vec3(0.0f, 0.0f, 8.0f));
+				QSETV3(G->self, fld::pos2, 474096, G->trace_endpos + glm::vec3(0.0f, 0.0f, 8.0f));
 				// ad_trstepup = ad_TRUE;
 				ad_trstepup = G->TRUE_;
 				// else ad_trblocked = ad_TRUE;
@@ -844,7 +844,7 @@ void ad_Fire_Trail ()
 				QBUILTIN(qb::traceline, E(G->self)->pos2, E(G->self)->pos2 - (E(G->self)->ad_finaldest * 2.0f), G->TRUE_, G->self);
 				// self.t_length = fabs(self.pos1_z - trace_endpos_z);
 				F(OFS_RETURN) = qbi::fabs(E(G->self)->pos1.z - G->trace_endpos.z);
-				QSETF(G->self, fld::t_length, 474121, F(OFS_RETURN));
+				QSETF(G->self, fld::t_length, 474130, F(OFS_RETURN));
 				// if ( self.t_length > (self.owner.ad_proj_trstep+8)) ad_trblocked = ad_TRUE;
 				if (E(G->self)->t_length > (E(E(G->self)->owner)->ad_proj_trstep + 8.0f))
 				{
@@ -862,48 +862,48 @@ void ad_Fire_Trail ()
 		if (ad_trblocked == G->cVR_OffHand)
 		{
 			// self.pos1 = trace_endpos;
-			QSETV3(G->self, fld::pos1, 474137, G->trace_endpos);
+			QSETV3(G->self, fld::pos1, 474146, G->trace_endpos);
 			// self.height = self.owner.ad_proj_trlife + random() + random();
 			t0 = E(E(G->self)->owner)->ad_proj_trlife;
 			t0 = t0 + qbi::random();
 			t0 = t0 + qbi::random();
-			QSETF(G->self, fld::height, 474145, t0);
+			QSETF(G->self, fld::height, 474154, t0);
 			// self.ad_pos3 = ad_vecrand(0, self.owner.ad_proj_trwobble, ad_TRUE);
 			QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, E(E(G->self)->owner)->ad_proj_trwobble, G->TRUE_));
-			QSETV3(G->self, fld::ad_pos3, 474152, QV(OFS_RETURN));
+			QSETV3(G->self, fld::ad_pos3, 474161, QV(OFS_RETURN));
 			// self.ad_pos3_z = 0; self.ad_pos3 = self.ad_pos3 + self.pos1;
-			QSETF(G->self, fld::ad_pos3_z, 474154, 0.0f);
-			QSETV3(G->self, fld::ad_pos3, 474159, E(G->self)->ad_pos3 + E(G->self)->pos1);
+			QSETF(G->self, fld::ad_pos3_z, 474163, 0.0f);
+			QSETV3(G->self, fld::ad_pos3, 474168, E(G->self)->ad_pos3 + E(G->self)->pos1);
 			// ad_Launch_Flame (self.owner, self.ad_pos3, '0 0 0', self.lip, -1, self.height, 0);
 			qc::ad_Launch_Flame(QI(QF(E(G->self)->owner)), E(G->self)->ad_pos3, glm::vec3(0.0f, 0.0f, 0.0f), E(G->self)->lip, -1.0f, E(G->self)->height, 0.0f);
 		}
 		// self.count = self.count - 1;
 	}
-	QSETF(G->self, fld::count, 474171, E(G->self)->count - 1.0f);
+	QSETF(G->self, fld::count, 474180, E(G->self)->count - 1.0f);
 	// if (self.count <= 0 || ad_trblocked == ad_TRUE) {
 	if ((E(G->self)->count <= 0.0f) || (ad_trblocked == G->TRUE_))
 	{
 		// self.count = 0;
-		QSETF(G->self, fld::count, 474178, 0.0f);
+		QSETF(G->self, fld::count, 474187, 0.0f);
 		// self.origin = self.pos1 + '0 0 24';
-		QSETV3(G->self, fld::origin, 474182, E(G->self)->pos1 + glm::vec3(0.0f, 0.0f, 24.0f));
+		QSETV3(G->self, fld::origin, 474191, E(G->self)->pos1 + glm::vec3(0.0f, 0.0f, 24.0f));
 		// setorigin(self, self.origin);
 		QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 		// ad_SpawnExplosion(self.ad_attack_expflame, self.origin, self.noise);
 		qc::ad_SpawnExplosion(E(G->self)->ad_attack_expflame, E(G->self)->origin, QI(QF(E(G->self)->noise)));
 		// if (self.owner.ad_proj_trdmg > 0)
-		if (!(E(E(G->self)->owner)->ad_proj_trdmg > 0.0f)) goto s474209;
+		if (!(E(E(G->self)->owner)->ad_proj_trdmg > 0.0f)) goto s474218;
 		// ad_T_RadiusDamage (self, self.owner, self.owner.ad_proj_trdmg, world, ad_DAMAGEALL);
 		qc::ad_T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), E(E(G->self)->owner)->ad_proj_trdmg, G->world, G->FL_CLIENT_);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.think = ad_Fire_Trail;
-	QSETI(G->self, fld::think, 474203, G->ad_Fire_Trail);
+	QSETI(G->self, fld::think, 474212, G->ad_Fire_Trail);
 	// self.nextthink = time + self.speed;
-	QSETF(G->self, fld::nextthink, 474207, G->time + E(G->self)->speed);
+	QSETF(G->self, fld::nextthink, 474216, G->time + E(G->self)->speed);
 	// };
-s474209:
+s474218:
 	QCPP_LEAVE(); return;
 }
 
@@ -922,7 +922,7 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, i
 	if (!E(G->self)->ad_proj_trcont)
 	{
 		QBUILTIN(qb::spawn);
-		QSETI(G->self, fld::ad_proj_trcont, 474219, I(OFS_RETURN));
+		QSETI(G->self, fld::ad_proj_trcont, 474228, I(OFS_RETURN));
 	}
 	// if (self.ad_proj_trcont.count > 0) return;
 	if (E(E(G->self)->ad_proj_trcont)->count > 0.0f)
@@ -930,117 +930,117 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, i
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_proj_trcont.owner = self;
-	QSETI(E(G->self)->ad_proj_trcont, fld::owner, 474227, G->self);
+	QSETI(E(G->self)->ad_proj_trcont, fld::owner, 474236, G->self);
 	// self.ad_proj_trcont.classname = "proj_trail";
-	QSETI(E(G->self)->ad_proj_trcont, fld::classname, 474230, QSTR(67620, "proj_trail"));
+	QSETI(E(G->self)->ad_proj_trcont, fld::classname, 474239, QSTR(67627, "proj_trail"));
 	// self.ad_proj_trcont.ad_classtype = ad_CT_CONTROL;
-	QSETF(E(G->self)->ad_proj_trcont, fld::ad_classtype, 474233, G->MIN_CHARMER_DISTANCE_);
+	QSETF(E(G->self)->ad_proj_trcont, fld::ad_classtype, 474242, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_proj_trcont.ad_classgroup = ad_CG_PROJHAZARD;
-	QSETF(E(G->self)->ad_proj_trcont, fld::ad_classgroup, 474236, G->ad_CG_PROJHAZARD);
+	QSETF(E(G->self)->ad_proj_trcont, fld::ad_classgroup, 474245, G->ad_CG_PROJHAZARD);
 	// self.ad_proj_trcont.solid = ad_SOLID_NOT;
-	QSETF(E(G->self)->ad_proj_trcont, fld::solid, 474239, 0.0f);
+	QSETF(E(G->self)->ad_proj_trcont, fld::solid, 474248, 0.0f);
 	// self.ad_proj_trcont.movetype = ad_MOVETYPE_NONE;
-	QSETF(E(G->self)->ad_proj_trcont, fld::movetype, 474242, 0.0f);
+	QSETF(E(G->self)->ad_proj_trcont, fld::movetype, 474251, 0.0f);
 	// self.ad_proj_trcont.origin = self.origin + '0 0 64';
-	QSETV3(E(G->self)->ad_proj_trcont, fld::origin, 474247, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 64.0f));
+	QSETV3(E(G->self)->ad_proj_trcont, fld::origin, 474256, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 64.0f));
 	// setorigin(self.ad_proj_trcont, self.ad_proj_trcont.origin);
 	QBUILTIN(qb::setorigin, QF(E(G->self)->ad_proj_trcont), E(E(G->self)->ad_proj_trcont)->origin);
 	// setsize(self.ad_proj_trcont, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, QF(E(G->self)->ad_proj_trcont), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_proj_trcont.movedir = ad_dir;
-	QSETV3(E(G->self)->ad_proj_trcont, fld::movedir, 474258, ad_dir);
+	QSETV3(E(G->self)->ad_proj_trcont, fld::movedir, 474267, ad_dir);
 	// if (self.ad_proj_trqty <= 0) self.ad_proj_trqty = ad_FLAME_TRCOUNT;
 	if (E(G->self)->ad_proj_trqty <= 0.0f)
 	{
-		QSETF(G->self, fld::ad_proj_trqty, 474263, G->IID_EMPATHY_SHIELDS_);
+		QSETF(G->self, fld::ad_proj_trqty, 474272, G->IID_EMPATHY_SHIELDS_);
 	}
 	// self.ad_proj_trcont.count = self.ad_proj_trqty;
-	QSETF(E(G->self)->ad_proj_trcont, fld::count, 474267, E(G->self)->ad_proj_trqty);
+	QSETF(E(G->self)->ad_proj_trcont, fld::count, 474276, E(G->self)->ad_proj_trqty);
 	// if (ad_proj_color <= 0) self.ad_proj_trcont.lip = ad_FLAME_RED;
 	if (ad_proj_color <= 0.0f)
 	{
-		QSETF(E(G->self)->ad_proj_trcont, fld::lip, 474272, 0.0f);
+		QSETF(E(G->self)->ad_proj_trcont, fld::lip, 474281, 0.0f);
 		// else self.ad_proj_trcont.lip = ad_proj_color;
 	}
 	else
 	{
-		QSETF(E(G->self)->ad_proj_trcont, fld::lip, 474276, ad_proj_color);
+		QSETF(E(G->self)->ad_proj_trcont, fld::lip, 474285, ad_proj_color);
 		// if (self.ad_proj_trcont.lip == ad_FLAME_BLUE)
 	}
 	if (E(E(G->self)->ad_proj_trcont)->lip == G->VR_ATT_DAGGER_)
 	{
 		// self.ad_proj_trcont.ad_attack_expflame = ad_EXPLODE_PLASMA_BIG;
-		QSETF(E(G->self)->ad_proj_trcont, fld::ad_attack_expflame, 474283, G->IID_HORN_OF_CONJURING_);
+		QSETF(E(G->self)->ad_proj_trcont, fld::ad_attack_expflame, 474292, G->IID_HORN_OF_CONJURING_);
 		// else self.ad_proj_trcont.ad_attack_expflame = ad_EXPLODE_BIG;
 	}
 	else
 	{
-		QSETF(E(G->self)->ad_proj_trcont, fld::ad_attack_expflame, 474287, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		QSETF(E(G->self)->ad_proj_trcont, fld::ad_attack_expflame, 474296, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (ad_proj_sfx == "") self.ad_proj_trcont.noise = ad_SOUND_REXP3;
 	}
-	if (QCPP_SEQ(ad_proj_sfx, QSTR(53418, "")))
+	if (QCPP_SEQ(ad_proj_sfx, QSTR(53425, "")))
 	{
-		QSETI(E(G->self)->ad_proj_trcont, fld::noise, 474292, G->ad_SOUND_REXP3);
+		QSETI(E(G->self)->ad_proj_trcont, fld::noise, 474301, G->ad_SOUND_REXP3);
 		// else self.ad_proj_trcont.noise = ad_proj_sfx;
 	}
 	else
 	{
-		QSETI(E(G->self)->ad_proj_trcont, fld::noise, 474296, ad_proj_sfx);
+		QSETI(E(G->self)->ad_proj_trcont, fld::noise, 474305, ad_proj_sfx);
 		// if (self.ad_proj_trdist <= 0) self.ad_proj_trdist = ad_FLAME_TRDIST;
 	}
 	if (E(G->self)->ad_proj_trdist <= 0.0f)
 	{
-		QSETF(G->self, fld::ad_proj_trdist, 474301, G->FL_MONSTER_);
+		QSETF(G->self, fld::ad_proj_trdist, 474310, G->FL_MONSTER_);
 	}
 	// if (self.ad_proj_trwobble <= 0) self.ad_proj_trwobble = ad_FLAME_TRWOBBLE;
 	if (E(G->self)->ad_proj_trwobble <= 0.0f)
 	{
-		QSETF(G->self, fld::ad_proj_trwobble, 474306, G->FL_CLIENT_);
+		QSETF(G->self, fld::ad_proj_trwobble, 474315, G->FL_CLIENT_);
 	}
 	// if (self.ad_proj_trstep <= 0) self.ad_proj_trstep = ad_FLAME_TRSTEP;
 	if (E(G->self)->ad_proj_trstep <= 0.0f)
 	{
-		QSETF(G->self, fld::ad_proj_trstep, 474311, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		QSETF(G->self, fld::ad_proj_trstep, 474320, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	}
 	// if (self.ad_proj_trdmg == 0) self.ad_proj_trdmg = ad_FLAME_TREXPLODE;
 	if (E(G->self)->ad_proj_trdmg == 0.0f)
 	{
-		QSETF(G->self, fld::ad_proj_trdmg, 474316, G->IID_ANTIGRAV_);
+		QSETF(G->self, fld::ad_proj_trdmg, 474325, G->IID_ANTIGRAV_);
 	}
 	// if (self.ad_proj_trlife <= 0) self.ad_proj_trlife = ad_FLAME_TRLIFE;
 	if (E(G->self)->ad_proj_trlife <= 0.0f)
 	{
-		QSETF(G->self, fld::ad_proj_trlife, 474321, G->FL_CLIENT_);
+		QSETF(G->self, fld::ad_proj_trlife, 474330, G->FL_CLIENT_);
 	}
 	// if (self.ad_proj_trspeed > 0.04) self.ad_proj_trcont.speed = self.ad_proj_trspeed;
 	if (E(G->self)->ad_proj_trspeed > 0.0399999991f)
 	{
-		QSETF(E(G->self)->ad_proj_trcont, fld::speed, 474328, E(G->self)->ad_proj_trspeed);
+		QSETF(E(G->self)->ad_proj_trcont, fld::speed, 474337, E(G->self)->ad_proj_trspeed);
 		// else self.ad_proj_trcont.speed = 0.1 - (ad_skill * ad_FLAME_TRSPEED);
 	}
 	else
 	{
-		QSETF(E(G->self)->ad_proj_trcont, fld::speed, 474334, 0.100000001f - (G->ad_skill * G->VR_THROWARC_STEP_));
+		QSETF(E(G->self)->ad_proj_trcont, fld::speed, 474343, 0.100000001f - (G->ad_skill * G->VR_THROWARC_STEP_));
 		// if (self.ad_proj_trcont.speed < 0.04) self.ad_proj_trcont.speed = 0.04;
 	}
 	if (E(E(G->self)->ad_proj_trcont)->speed < 0.0399999991f)
 	{
-		QSETF(E(G->self)->ad_proj_trcont, fld::speed, 474341, 0.0399999991f);
+		QSETF(E(G->self)->ad_proj_trcont, fld::speed, 474350, 0.0399999991f);
 	}
 	// self.ad_proj_trcont.ad_finaldest = '0 0 0';
-	QSETV3(E(G->self)->ad_proj_trcont, fld::ad_finaldest, 474344, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(E(G->self)->ad_proj_trcont, fld::ad_finaldest, 474353, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.ad_proj_trcont.ad_finaldest_z = self.ad_proj_trstep + 8;
-	QSETF(E(G->self)->ad_proj_trcont, fld::ad_finaldest_z, 474349, E(G->self)->ad_proj_trstep + 8.0f);
+	QSETF(E(G->self)->ad_proj_trcont, fld::ad_finaldest_z, 474358, E(G->self)->ad_proj_trstep + 8.0f);
 	// traceline(ad_org, ad_org - self.ad_proj_trcont.ad_finaldest, ad_TRUE, self);
 	QBUILTIN(qb::traceline, ad_org, ad_org - E(E(G->self)->ad_proj_trcont)->ad_finaldest, G->TRUE_, G->self);
 	// self.ad_proj_trcont.pos1 = trace_endpos;
-	QSETV3(E(G->self)->ad_proj_trcont, fld::pos1, 474360, G->trace_endpos);
+	QSETV3(E(G->self)->ad_proj_trcont, fld::pos1, 474369, G->trace_endpos);
 	// ad_Launch_Flame (self, self.ad_proj_trcont.pos1, '0 0 0', self.ad_proj_trcont.lip, -1, -1, 0);
 	qc::ad_Launch_Flame(G->self, E(E(G->self)->ad_proj_trcont)->pos1, glm::vec3(0.0f, 0.0f, 0.0f), E(E(G->self)->ad_proj_trcont)->lip, -1.0f, -1.0f, 0.0f);
 	// self.ad_proj_trcont.think = ad_Fire_Trail;
-	QSETI(E(G->self)->ad_proj_trcont, fld::think, 474373, G->ad_Fire_Trail);
+	QSETI(E(G->self)->ad_proj_trcont, fld::think, 474382, G->ad_Fire_Trail);
 	// self.ad_proj_trcont.nextthink = time + self.ad_proj_trcont.speed;
-	QSETF(E(G->self)->ad_proj_trcont, fld::nextthink, 474379, G->time + E(E(G->self)->ad_proj_trcont)->speed);
+	QSETF(E(G->self)->ad_proj_trcont, fld::nextthink, 474388, G->time + E(E(G->self)->ad_proj_trcont)->speed);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1060,30 +1060,30 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 	// ad_newmis = spawn ();
 	G->ad_newmis = QBUILTINI(qb::spawn);
 	// ad_newmis.owner = self;
-	QSETI(G->ad_newmis, fld::owner, 474390, G->self);
+	QSETI(G->ad_newmis, fld::owner, 474399, G->self);
 	// ad_newmis.classname = "proj_hazard"; // obj name, not really used anymore
-	QSETI(G->ad_newmis, fld::classname, 474392, QSTR(67621, "proj_hazard"));
+	QSETI(G->ad_newmis, fld::classname, 474401, QSTR(67628, "proj_hazard"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
-	QSETF(G->ad_newmis, fld::ad_classtype, 474394, ad_proj_type);
+	QSETF(G->ad_newmis, fld::ad_classtype, 474403, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJHAZARD; // Special Hazard Projectile Type
-	QSETF(G->ad_newmis, fld::ad_classgroup, 474396, G->ad_CG_PROJHAZARD);
+	QSETF(G->ad_newmis, fld::ad_classgroup, 474405, G->ad_CG_PROJHAZARD);
 	// ad_newmis.movetype = ad_MOVETYPE_BOUNCE; // Bounce like a grenade, classic arc
-	QSETF(G->ad_newmis, fld::movetype, 474398, G->MOVETYPE_BOUNCE_);
+	QSETF(G->ad_newmis, fld::movetype, 474407, G->MOVETYPE_BOUNCE_);
 	// ad_newmis.solid = ad_SOLID_BBOX;   // trigger is limited, use bbox until touch
-	QSETF(G->ad_newmis, fld::solid, 474400, G->VR_ATT_DAGGER_);
+	QSETF(G->ad_newmis, fld::solid, 474409, G->VR_ATT_DAGGER_);
 	// ad_newmis.ad_bbmins = '-4 -4 0';    // Save for touch function
-	QSETV3(G->ad_newmis, fld::ad_bbmins, 474402, glm::vec3(-4.0f, -4.0f, 0.0f));
+	QSETV3(G->ad_newmis, fld::ad_bbmins, 474411, glm::vec3(-4.0f, -4.0f, 0.0f));
 	// ad_newmis.ad_bbmaxs = '4 4 0';
-	QSETV3(G->ad_newmis, fld::ad_bbmaxs, 474404, glm::vec3(4.0f, 4.0f, 0.0f));
+	QSETV3(G->ad_newmis, fld::ad_bbmaxs, 474413, glm::vec3(4.0f, 4.0f, 0.0f));
 	// ad_newmis.touch = ad_Touch_HazardProjectile;
-	QSETI(G->ad_newmis, fld::touch, 474406, G->ad_Touch_HazardProjectile);
+	QSETI(G->ad_newmis, fld::touch, 474415, G->ad_Touch_HazardProjectile);
 	// ad_newmis.ad_attack_finished = time + ad_LIFE_HAZARD + random() + random();
 	t0 = G->time + G->AID_LAVA_NAILS_;
 	t0 = t0 + qbi::random();
 	t0 = t0 + qbi::random();
-	QSETF(G->ad_newmis, fld::ad_attack_finished, 474413, t0);
+	QSETF(G->ad_newmis, fld::ad_attack_finished, 474422, t0);
 	// ad_newmis.ad_proj_source = self;
-	QSETI(G->ad_newmis, fld::ad_proj_source, 474415, G->self);
+	QSETI(G->ad_newmis, fld::ad_proj_source, 474424, G->self);
 	// ad_HazardProjectile_AddCounter(ad_newmis);
 	qc::ad_HazardProjectile_AddCounter(G->ad_newmis);
 	// if (self.flags & ad_FL_MONSTER && self.enemy.flags & ad_FL_MONSTER) {
@@ -1096,7 +1096,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 	if (t0 && QF(t1))
 	{
 		// ad_newmis.ad_infightextra = self.ad_infightextra;
-		QSETF(G->ad_newmis, fld::ad_infightextra, 474429, E(G->self)->ad_infightextra);
+		QSETF(G->ad_newmis, fld::ad_infightextra, 474438, E(G->self)->ad_infightextra);
 	}
 	// if (ad_proj_type == ad_CT_PROJ_DPRINCE2) {
 	if (ad_proj_type == G->ad_CT_PROJ_DPRINCE2)
@@ -1104,14 +1104,14 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 		// setmodel(ad_newmis, self.ad_attack_proj2);
 		QBUILTIN(qb::setmodel, G->ad_newmis, QF(E(G->self)->ad_attack_proj2));
 		// ad_newmis.ad_part_qctrail = ad_TRUE;
-		QSETF(G->ad_newmis, fld::ad_part_qctrail, 474436, G->TRUE_);
+		QSETF(G->ad_newmis, fld::ad_part_qctrail, 474445, G->TRUE_);
 		// ad_newmis.ad_part_trstyle = self.ad_part_trstyle;
-		QSETF(G->ad_newmis, fld::ad_part_trstyle, 474439, E(G->self)->ad_part_trstyle);
+		QSETF(G->ad_newmis, fld::ad_part_trstyle, 474448, E(G->self)->ad_part_trstyle);
 		// ad_newmis.frame = rint((random() * 9));
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
-		QSETF(G->ad_newmis, fld::frame, 474444, F(OFS_RETURN));
+		QSETF(G->ad_newmis, fld::frame, 474453, F(OFS_RETURN));
 		// ad_newmis.ad_part_soundmiss = "dknight/dprince_miss.wav";
-		QSETI(G->ad_newmis, fld::ad_part_soundmiss, 474446, QSTR(67622, "dknight/dprince_miss.wav"));
+		QSETI(G->ad_newmis, fld::ad_part_soundmiss, 474455, QSTR(67629, "dknight/dprince_miss.wav"));
 		// else if (ad_proj_type == ad_CT_PROJ_SWEEPER2) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SWEEPER2)
@@ -1119,37 +1119,37 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 		// setmodel(ad_newmis, self.ad_attack_proj2);
 		QBUILTIN(qb::setmodel, G->ad_newmis, QF(E(G->self)->ad_attack_proj2));
 		// ad_newmis.ad_part_qctrail = ad_TRUE;
-		QSETF(G->ad_newmis, fld::ad_part_qctrail, 474454, G->TRUE_);
+		QSETF(G->ad_newmis, fld::ad_part_qctrail, 474463, G->TRUE_);
 		// ad_newmis.ad_part_trstyle = self.ad_part_trstyle;
-		QSETF(G->ad_newmis, fld::ad_part_trstyle, 474457, E(G->self)->ad_part_trstyle);
+		QSETF(G->ad_newmis, fld::ad_part_trstyle, 474466, E(G->self)->ad_part_trstyle);
 		// ad_newmis.frame = rint((random() * 9));
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
-		QSETF(G->ad_newmis, fld::frame, 474462, F(OFS_RETURN));
+		QSETF(G->ad_newmis, fld::frame, 474471, F(OFS_RETURN));
 		// ad_newmis.ad_part_soundmiss = "sweeper/hazard_miss.wav";
-		QSETI(G->ad_newmis, fld::ad_part_soundmiss, 474464, QSTR(67623, "sweeper/hazard_miss.wav"));
+		QSETI(G->ad_newmis, fld::ad_part_soundmiss, 474473, QSTR(67630, "sweeper/hazard_miss.wav"));
 	}
 	// ad_newmis.velocity = ad_dir;
-	QSETV3(G->ad_newmis, fld::velocity, 474466, ad_dir);
+	QSETV3(G->ad_newmis, fld::velocity, 474475, ad_dir);
 	// ad_newmis.avelocity = ad_avel;
-	QSETV3(G->ad_newmis, fld::avelocity, 474468, ad_avel);
+	QSETV3(G->ad_newmis, fld::avelocity, 474477, ad_avel);
 	// ad_newmis.angles = vectoangles(ad_newmis.velocity);
 	QBUILTIN(qb::vectoangles, E(G->ad_newmis)->velocity);
-	QSETV3(G->ad_newmis, fld::angles, 474472, QV(OFS_RETURN));
+	QSETV3(G->ad_newmis, fld::angles, 474481, QV(OFS_RETURN));
 	// ad_newmis.oldorigin = ad_newmis.origin = ad_org; // Save starting origin
-	QSETV3(G->ad_newmis, fld::origin, 474474, ad_org);
-	QSETV3(G->ad_newmis, fld::oldorigin, 474476, ad_org);
+	QSETV3(G->ad_newmis, fld::origin, 474483, ad_org);
+	QSETV3(G->ad_newmis, fld::oldorigin, 474485, ad_org);
 	// setorigin (ad_newmis, ad_newmis.origin);  // Move to start point
 	QBUILTIN(qb::setorigin, G->ad_newmis, E(G->ad_newmis)->origin);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.ad_part_soundtouch = ad_GIB_SOUND_ACID;
-	QSETI(G->ad_newmis, fld::ad_part_soundtouch, 474485, G->ad_GIB_SOUND_ACID);
+	QSETI(G->ad_newmis, fld::ad_part_soundtouch, 474494, G->ad_GIB_SOUND_ACID);
 	// ad_Default_ParticleTrail(ad_newmis);
 	qc::ad_Default_ParticleTrail(G->ad_newmis);
 	// ad_newmis.think = ad_Custom_ParticleTrail;
-	QSETI(G->ad_newmis, fld::think, 474489, G->ad_Custom_ParticleTrail);
+	QSETI(G->ad_newmis, fld::think, 474498, G->ad_Custom_ParticleTrail);
 	// ad_newmis.nextthink = time + 0.1;
-	QSETF(G->ad_newmis, fld::nextthink, 474492, G->time + 0.100000001f);
+	QSETF(G->ad_newmis, fld::nextthink, 474501, G->time + 0.100000001f);
 	// if (ad_newmis.ad_part_qctrail == ad_TRUE ) {
 	if (E(G->ad_newmis)->ad_part_qctrail == G->TRUE_)
 	{
@@ -1157,18 +1157,18 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 		t0 = G->ad_ext_dppart != 0.0f;
 		if (QI(t0))
 		{
-			t0 = QCPP_SNE(E(G->ad_newmis)->ad_dpp_name, QSTR(53418, ""));
+			t0 = QCPP_SNE(E(G->ad_newmis)->ad_dpp_name, QSTR(53425, ""));
 		}
 		if (G->ad_ext_dppart && t0)
 		{
 			// ad_newmis.ad_traileffectnum = particleeffectnum(ad_newmis.ad_dpp_name);
 			QBUILTIN(qb::particleeffectnum, QF(E(G->ad_newmis)->ad_dpp_name));
-			QSETF(G->ad_newmis, fld::ad_traileffectnum, 474505, F(OFS_RETURN));
+			QSETF(G->ad_newmis, fld::ad_traileffectnum, 474514, F(OFS_RETURN));
 			// ad_newmis.effects = 0;
-			QSETF(G->ad_newmis, fld::effects, 474507, 0.0f);
+			QSETF(G->ad_newmis, fld::effects, 474516, 0.0f);
 		}
 		// ad_newmis.nextthink = time + 0.02;
-		QSETF(G->ad_newmis, fld::nextthink, 474510, G->time + 0.0199999996f);
+		QSETF(G->ad_newmis, fld::nextthink, 474519, G->time + 0.0199999996f);
 	}
 	// };
 	QCPP_LEAVE(); return;

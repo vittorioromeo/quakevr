@@ -55,9 +55,9 @@ void cu_bmodel_appear ()
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)1.0f)))
 	{
 		// self.solid = cu_SOLID_BSP;
-		QSETF(G->self, fld::solid, 810615, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::solid, 810629, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.movetype = cu_MOVETYPE_PUSH;
-		QSETF(G->self, fld::movetype, 810617, G->AID_PLASMA_);
+		QSETF(G->self, fld::movetype, 810631, G->AID_PLASMA_);
 	}
 	// setorigin (self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
@@ -66,7 +66,7 @@ void cu_bmodel_appear ()
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// self.state = cu_STATE_BOTTOM;
-	QSETF(G->self, fld::state, 810628, G->TRUE_);
+	QSETF(G->self, fld::state, 810642, G->TRUE_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -85,33 +85,33 @@ void cu_bmodel_vanish ()
 	}
 	// self.cu_buddy = spawn();
 	QBUILTIN(qb::spawn);
-	QSETI(G->self, fld::cu_buddy, 810637, I(OFS_RETURN));
+	QSETI(G->self, fld::cu_buddy, 810651, I(OFS_RETURN));
 	// self.cu_buddy.owner = self;
-	QSETI(E(G->self)->cu_buddy, fld::owner, 810640, G->self);
+	QSETI(E(G->self)->cu_buddy, fld::owner, 810654, G->self);
 	// self.cu_buddy.solid = cu_SOLID_BSP;
-	QSETF(E(G->self)->cu_buddy, fld::solid, 810643, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(E(G->self)->cu_buddy, fld::solid, 810657, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.cu_buddy.movetype = cu_MOVETYPE_PUSH;
-	QSETF(E(G->self)->cu_buddy, fld::movetype, 810646, G->AID_PLASMA_);
+	QSETF(E(G->self)->cu_buddy, fld::movetype, 810660, G->AID_PLASMA_);
 	// setorigin (self.cu_buddy, self.origin);
 	QBUILTIN(qb::setorigin, QF(E(G->self)->cu_buddy), E(G->self)->origin);
 	// setmodel (self.cu_buddy, self.model);
 	QBUILTIN(qb::setmodel, QF(E(G->self)->cu_buddy), QF(E(G->self)->model));
 	// self.cu_buddy.alpha = -1; // this hack notably doesn't work in software
-	QSETF(E(G->self)->cu_buddy, fld::alpha, 810655, -1.0f);
+	QSETF(E(G->self)->cu_buddy, fld::alpha, 810669, -1.0f);
 	// self.cu_buddy.velocity = '0 0 2';
-	QSETV3(E(G->self)->cu_buddy, fld::velocity, 810658, glm::vec3(0.0f, 0.0f, 2.0f));
+	QSETV3(E(G->self)->cu_buddy, fld::velocity, 810672, glm::vec3(0.0f, 0.0f, 2.0f));
 	// self.cu_buddy.think = cu_wall_tdrop_think;
-	QSETI(E(G->self)->cu_buddy, fld::think, 810661, G->cu_wall_tdrop_think);
+	QSETI(E(G->self)->cu_buddy, fld::think, 810675, G->cu_wall_tdrop_think);
 	// self.cu_buddy.nextthink = self.ltime + 0.1;
-	QSETF(E(G->self)->cu_buddy, fld::nextthink, 810666, E(G->self)->ltime + 0.100000001f);
+	QSETF(E(G->self)->cu_buddy, fld::nextthink, 810680, E(G->self)->ltime + 0.100000001f);
 	// self.solid = cu_SOLID_NOT;
-	QSETF(G->self, fld::solid, 810668, 0.0f);
+	QSETF(G->self, fld::solid, 810682, 0.0f);
 	// self.movetype = cu_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 810670, 0.0f);
+	QSETF(G->self, fld::movetype, 810684, 0.0f);
 	// self.nextthink = time + 0.2;
-	QSETF(G->self, fld::nextthink, 810673, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 810687, G->time + 0.200000003f);
 	// self.think = cu_bmodel_vanish_think;
-	QSETI(G->self, fld::think, 810675, G->cu_bmodel_vanish_think);
+	QSETI(G->self, fld::think, 810689, G->cu_bmodel_vanish_think);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -121,7 +121,7 @@ void cu_wall_tdrop_think ()
 {
 	QCPP_ENTERF(22648, 6);
 	// self.owner.cu_buddy = world;
-	QSETI(E(G->self)->owner, fld::cu_buddy, 810679, G->world);
+	QSETI(E(G->self)->owner, fld::cu_buddy, 810693, G->world);
 	// cu_SUB_CallAsSelf(cu_bmodel_vanish_do, self.owner);
 	qc::cu_SUB_CallAsSelf(G->cu_bmodel_vanish_do, QI(QF(E(G->self)->owner)));
 	// remove(self);
@@ -151,9 +151,9 @@ void cu_bmodel_vanish_do ()
 {
 	QCPP_ENTERF(22650, 7);
 	// self.state = cu_STATE_TOP;
-	QSETF(G->self, fld::state, 810693, 0.0f);
+	QSETF(G->self, fld::state, 810707, 0.0f);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 810695, 0.0f);
+	QSETF(G->self, fld::modelindex, 810709, 0.0f);
 	// cu_bmodel_lightstyle(self, 0);
 	qc::cu_bmodel_lightstyle(G->self, 0.0f);
 	// }
@@ -171,7 +171,7 @@ void cu_func_wall_use ()
 		// cu_func_wall_flip();
 		qc::cu_func_wall_flip();
 		// self.use = cu_SUB_Null;
-		QSETI(G->self, fld::use, 810705, G->cu_SUB_Null);
+		QSETI(G->self, fld::use, 810719, G->cu_SUB_Null);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -185,10 +185,10 @@ void cu_func_wall_use ()
 			qc::cu_func_wall_flip();
 		}
 		// self.think = cu_func_wall_flip;
-		QSETI(G->self, fld::think, 810716, G->cu_func_wall_flip);
+		QSETI(G->self, fld::think, 810730, G->cu_func_wall_flip);
 		// self.nextthink = self.ltime + self.wait;
 		t0 = E(G->self)->ltime + E(G->self)->wait;
-		QSETF(G->self, fld::nextthink, 810721, t0);
+		QSETF(G->self, fld::nextthink, 810735, t0);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -224,7 +224,7 @@ void cu_func_wall_flip ()
 		QCPP_LEAVE(); return;
 	}
 	// self.frame = 1 - self.frame;
-	QSETF(G->self, fld::frame, 810747, 1.0f - E(G->self)->frame);
+	QSETF(G->self, fld::frame, 810761, 1.0f - E(G->self)->frame);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -234,7 +234,7 @@ void cu_wall_touch ()
 {
 	QCPP_ENTERF(22653, 3);
 	// if (other.classname != "player") return;
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		QCPP_LEAVE(); return;
 	}
@@ -258,11 +258,11 @@ void cu_wall_touch ()
 		}
 		else
 		{
-			qc::sound(G->other, G->VR_ATT_DAGGER_, QSTR(54043, "misc/talk.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->other, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 			// self.cu_attack_finished = time + 2;
 		}
 	}
-	QSETF(G->self, fld::cu_attack_finished, 810781, G->time + 2.0f);
+	QSETF(G->self, fld::cu_attack_finished, 810795, G->time + 2.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -305,43 +305,43 @@ void cu_func_wall ()
 	// cu_precache_model_safe(self.model);
 	qc::cu_precache_model_safe(QI(QF(E(G->self)->model)));
 	// self.angles = self.mangle;
-	QSETV3(G->self, fld::angles, 810799, E(G->self)->mangle);
+	QSETV3(G->self, fld::angles, 810813, E(G->self)->mangle);
 	// self.use = cu_func_wall_use;
-	QSETI(G->self, fld::use, 810801, G->cu_func_wall_use);
+	QSETI(G->self, fld::use, 810815, G->cu_func_wall_use);
 	// if (self.style < 0)
 	if (E(G->self)->style < 0.0f)
 	{
 		// self.style *= -1;
-		QSETF(G->self, fld::style, 810808, E(G->self)->style * -1.0f);
+		QSETF(G->self, fld::style, 810822, E(G->self)->style * -1.0f);
 		// self.cu_customflags |= cu_CFL_INVLIGHT;
-		QSETF(G->self, fld::cu_customflags, 810812, (float)((int)E(G->self)->cu_customflags | (int)G->TRUE_));
+		QSETF(G->self, fld::cu_customflags, 810826, (float)((int)E(G->self)->cu_customflags | (int)G->TRUE_));
 	}
 	// self.movetype = cu_MOVETYPE_PUSH; // so it doesn't get pushed by anything
-	QSETF(G->self, fld::movetype, 810814, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 810828, G->AID_PLASMA_);
 	// if (self.spawnflags & cu_SPAWN_WALL_NONSOLID)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.solid = cu_SOLID_NOT;
-		QSETF(G->self, fld::solid, 810820, 0.0f);
+		QSETF(G->self, fld::solid, 810834, 0.0f);
 		// else
 		// self.solid = cu_SOLID_BSP;
 	}
 	else
 	{
-		QSETF(G->self, fld::solid, 810823, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::solid, 810837, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setmodel (self, self.model);
 	}
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// if (!self.touch) self.touch = cu_wall_touch;
 	if (!E(G->self)->touch)
 	{
-		QSETI(G->self, fld::touch, 810830, G->cu_wall_touch);
+		QSETI(G->self, fld::touch, 810844, G->cu_wall_touch);
 	}
 	// if (self.spawnflags & cu_SPAWN_WALL_STARTINVIS)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.spawnflags |= cu_SPAWN_WALL_TOGGLEVIS; // starting invis implies toggle
-		QSETF(G->self, fld::spawnflags, 810838, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+		QSETF(G->self, fld::spawnflags, 810852, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// cu_bmodel_vanish();
 		qc::cu_bmodel_vanish();
 		// }
@@ -350,7 +350,7 @@ void cu_func_wall ()
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// self.state = cu_STATE_BOTTOM;
-	QSETF(G->self, fld::state, 810845, G->TRUE_);
+	QSETF(G->self, fld::state, 810859, G->TRUE_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -382,7 +382,7 @@ void cu_func_wall_point ()
 	if (t0 && t1)
 	{
 		// self.mangle = self.angles;
-		QSETV3(G->self, fld::mangle, 810857, E(G->self)->angles);
+		QSETV3(G->self, fld::mangle, 810871, E(G->self)->angles);
 	}
 	// cu_func_wall();
 	qc::cu_func_wall();
@@ -422,9 +422,9 @@ void cu_func_static_point ()
 {
 	QCPP_ENTERF(22657, 1);
 	// void() cu_func_static_point = { cu_func_wall_point(); makestatic(self); }
-	QCPP_CALL(810869, 0, qct::cu_func_wall_point);
+	QCPP_CALL(810883, 0, qct::cu_func_wall_point);
 	I(OFS_PARM0) = G->self;
-	QCPP_BUILTIN(810871, 1, 47); // makestatic
+	QCPP_BUILTIN(810885, 1, 47); // makestatic
 	QCPP_LEAVE(); return;
 }
 
@@ -436,7 +436,7 @@ void cu_func_illusionary ()
 {
 	QCPP_ENTERF(22658, 1);
 	// cu_func_static();
-	QCPP_CALL(810873, 0, qct::cu_func_static);
+	QCPP_CALL(810887, 0, qct::cu_func_static);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -448,7 +448,7 @@ void cu_gate_use ()
 	// cu_activator = self;
 	G->cu_activator = G->self;
 	// cu_SUB_UseTargetsSilent();
-	QCPP_CALL(810876, 0, qct::cu_SUB_UseTargetsSilent);
+	QCPP_CALL(810890, 0, qct::cu_SUB_UseTargetsSilent);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -499,7 +499,7 @@ void cu_func_episodegate ()
 	{
 		// cu_dprint3("inhibiting episodegate ", ftos(cu_runes), "\n");
 		QBUILTIN(qb::ftos, cu_runes);
-		qc::cu_dprint3(QSTR(76011, "inhibiting episodegate "), QI(F(OFS_RETURN)), QSTR(53503, "\n"));
+		qc::cu_dprint3(QSTR(76018, "inhibiting episodegate "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// cu_bmodel_lightstyle(self,0);
 		qc::cu_bmodel_lightstyle(G->self, 0.0f);
 		// return;   // can still enter episode
@@ -508,17 +508,17 @@ void cu_func_episodegate ()
 	// cu_bmodel_lightstyle(self,1);
 	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// self.style = 0;
-	QSETF(G->self, fld::style, 810917, 0.0f);
+	QSETF(G->self, fld::style, 810931, 0.0f);
 	// self.cu_switchshadstyle = 0;
-	QSETF(G->self, fld::cu_switchshadstyle, 810919, 0.0f);
+	QSETF(G->self, fld::cu_switchshadstyle, 810933, 0.0f);
 	// self.spawnflags = 0;
-	QSETF(G->self, fld::spawnflags, 810921, 0.0f);
+	QSETF(G->self, fld::spawnflags, 810935, 0.0f);
 	// cu_func_wall();
 	qc::cu_func_wall();
 	// self.think = cu_gate_use;
-	QSETI(G->self, fld::think, 810924, G->cu_gate_use);
+	QSETI(G->self, fld::think, 810938, G->cu_gate_use);
 	// self.nextthink = time + 0.2;
-	QSETF(G->self, fld::nextthink, 810927, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 810941, G->time + 0.200000003f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -549,17 +549,17 @@ void cu_func_bossgate ()
 	// cu_bmodel_lightstyle(self,1);
 	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// self.style = 0;
-	QSETF(G->self, fld::style, 810944, 0.0f);
+	QSETF(G->self, fld::style, 810958, 0.0f);
 	// self.cu_switchshadstyle = 0;
-	QSETF(G->self, fld::cu_switchshadstyle, 810946, 0.0f);
+	QSETF(G->self, fld::cu_switchshadstyle, 810960, 0.0f);
 	// self.spawnflags = 0;
-	QSETF(G->self, fld::spawnflags, 810948, 0.0f);
+	QSETF(G->self, fld::spawnflags, 810962, 0.0f);
 	// cu_func_wall();
 	qc::cu_func_wall();
 	// self.think = cu_gate_use;
-	QSETI(G->self, fld::think, 810951, G->cu_gate_use);
+	QSETI(G->self, fld::think, 810965, G->cu_gate_use);
 	// self.nextthink = time + 0.2;
-	QSETF(G->self, fld::nextthink, 810954, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 810968, G->time + 0.200000003f);
 	// }
 	QCPP_LEAVE(); return;
 }

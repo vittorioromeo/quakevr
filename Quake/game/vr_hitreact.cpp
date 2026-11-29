@@ -102,7 +102,7 @@ float VR_HitReact_Dist (float dist)
 	if (E(G->self)->vr_hr_until <= G->time)
 	{
 		// self.vr_hr_hitch = '0 0 0'; // (its window over: a hitch not taken in it is stale)
-		QSETV3(G->self, fld::vr_hr_hitch, 261914, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::vr_hr_hitch, 261923, glm::vec3(0.0f, 0.0f, 0.0f));
 		// return dist;
 		return QRET(dist);
 	}
@@ -112,7 +112,7 @@ float VR_HitReact_Dist (float dist)
 		// vector hitch = self.vr_hr_hitch;
 		hitch = E(G->self)->vr_hr_hitch;
 		// self.vr_hr_hitch = '0 0 0';
-		QSETV3(G->self, fld::vr_hr_hitch, 261921, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::vr_hr_hitch, 261930, glm::vec3(0.0f, 0.0f, 0.0f));
 		// float moved = walkmove(vectoyaw(hitch), vlen(hitch));
 		QBUILTIN(qb::vectoyaw, hitch);
 		t0 = F(OFS_RETURN);
@@ -126,13 +126,13 @@ float VR_HitReact_Dist (float dist)
 			t1 = qbi::vlen(hitch);
 			if (moved != 0.0f)
 			{
-				ternary = QSTR(57358, "taken");
+				ternary = QSTR(57365, "taken");
 			}
 			else
 			{
-				ternary = QSTR(58486, "blocked");
+				ternary = QSTR(58493, "blocked");
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58485, "hitslow: %s hitch %.1f units %s\n"), QF(E(G->self)->classname), t1, ternary));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58492, "hitslow: %s hitch %.1f units %s\n"), QF(E(G->self)->classname), t1, ternary));
 		}
 		// float scale = VR_HitReact_Scale(self);
 	}
@@ -142,7 +142,7 @@ float VR_HitReact_Dist (float dist)
 	if (QI(t0))
 	{
 		// dprint(sprintf("hitslow: %s step %.2f x %.2f\n", self.classname, dist, scale));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58487, "hitslow: %s step %.2f x %.2f\n"), QF(E(G->self)->classname), dist, scale));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58494, "hitslow: %s step %.2f x %.2f\n"), QF(E(G->self)->classname), dist, scale));
 	}
 	// return dist * scale;
 	return QRET(dist * scale);
@@ -152,7 +152,7 @@ float VR_HitReact_Dist (float dist)
 void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
 {
 	QCPP_ENTERF(3878, 2);
-	float t1 = F(83821); // (read before written on a path: the VM's slot)
+	float t1 = F(83838); // (read before written on a path: the VM's slot)
 	float part, share;
 	glm::vec3 at, dir;
 	bool t0;
@@ -170,7 +170,7 @@ void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
 		QCPP_LEAVE(); return;
 	}
 	// if(hit_kind == QVR_HITKIND_BLEED || inflictor.classname == "vr_burn" || inflictor == world)
-	t0 = G->hit_kind == G->AID_PLASMA_ || QCPP_SEQ(E(inflictor)->classname, QSTR(55227, "vr_burn"));
+	t0 = G->hit_kind == G->AID_PLASMA_ || QCPP_SEQ(E(inflictor)->classname, QSTR(55234, "vr_burn"));
 	if (t0 || (inflictor == G->world))
 	{
 		// return;
@@ -205,7 +205,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	int t0;
 	glm::vec3 side, flat, v0;
 	// targ.vr_hr_hitch = '0 0 0';
-	QSETV3(targ, fld::vr_hr_hitch, 262030, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(targ, fld::vr_hr_hitch, 262039, glm::vec3(0.0f, 0.0f, 0.0f));
 	// float s = min(1, 1.4 * sqrt(share)) * cvar_hget(cvarh_vr_hit_react_slow);
 	t0 = QI(1.39999998f * qbi::sqrt(share));
 	F(OFS_RETURN) = qbi::min_(1.0f, QF(t0));
@@ -251,7 +251,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 			QSETV(OFS_RETURN, qbi::normalize(side));
 			v0 = QV(OFS_RETURN) * (4.0f * s);
 			v0 = v0 + (flat * (2.0f * s));
-			QSETV3(targ, fld::vr_hr_hitch, 262075, v0);
+			QSETV3(targ, fld::vr_hr_hitch, 262084, v0);
 		}
 		// else if(part == 2)
 	}
@@ -266,17 +266,17 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	now = qc::VR_HitReact_Scale(targ);
 	// targ.vr_hr_slow = min(now, slow);
 	F(OFS_RETURN) = qbi::min_(now, slow);
-	QSETF(targ, fld::vr_hr_slow, 262089, F(OFS_RETURN));
+	QSETF(targ, fld::vr_hr_slow, 262098, F(OFS_RETURN));
 	// targ.vr_hr_start = time;
-	QSETF(targ, fld::vr_hr_start, 262091, G->time);
+	QSETF(targ, fld::vr_hr_start, 262100, G->time);
 	// targ.vr_hr_until = time + dur;
-	QSETF(targ, fld::vr_hr_until, 262094, G->time + dur);
+	QSETF(targ, fld::vr_hr_until, 262103, G->time + dur);
 	// if(cvar_hget(cvarh_vr_hit_react_debug))
 	t0 = QI(qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f);
 	if (t0)
 	{
 		// targ.vr_hr_slow, dur));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58488, "hitslow: %s part %g share %.2f: steps x %.2f for %.2f s\n"), QF(E(targ)->classname), part, share, E(targ)->vr_hr_slow, dur));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58495, "hitslow: %s part %g share %.2f: steps x %.2f for %.2f s\n"), QF(E(targ)->classname), part, share, E(targ)->vr_hr_slow, dur));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -384,14 +384,14 @@ void VR_Guard_Raise (int m, glm::vec3 at, glm::vec3 dir)
 	{
 		// if(!ragdollguard(m, at, VR_GUARD_HOLD))
 		t0 = QBUILTINF(qb::ragdollguard, m, at, G->VR_MELEE_POMMEL_SWORD_);
-		if (QI(t0)) goto s262197;
+		if (QI(t0)) goto s262206;
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// hitreact(m, at, dir, VR_GUARD_PART, VR_GUARD_HOLD * 100, 1);
 	QBUILTIN(qb::hitreact, m, at, dir, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 60.0000038f, 1.0f);
 	// if(cvar_hget(cvarh_vr_hit_react_debug))
-s262197:
+s262206:
 	t0 = qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f;
 	if (QI(t0))
 	{
@@ -399,14 +399,14 @@ s262197:
 		t0 = QBUILTINF(qb::isragdoll, m) != 0.0f;
 		if (QI(t0))
 		{
-			ternary = QSTR(58491, "(a ragdoll)");
+			ternary = QSTR(58498, "(a ragdoll)");
 		}
 		else
 		{
-			ternary = QSTR(58492, "standing");
+			ternary = QSTR(58499, "standing");
 			// at));
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58490, "guard: %s %s guards its head (a hand at %v)\n"), QF(E(m)->classname), ternary, at));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58497, "guard: %s %s guards its head (a hand at %v)\n"), QF(E(m)->classname), ternary, at));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -450,7 +450,7 @@ float VR_Guard_Aware (int m, int pl)
 void VR_Guard_Hand (int pl, float xHand)
 {
 	QCPP_ENTERF(3884, 9);
-	float t2 = F(77519); // (read before written on a path: the VM's slot)
+	float t2 = F(77536); // (read before written on a path: the VM's slot)
 	float speed, chance, len2, f, ternary, t1, t3;
 	int m;
 	glm::vec3 hv, hp, ahead, head, seg;
@@ -545,7 +545,7 @@ void VR_Guard_Hand (int pl, float xHand)
 			if (t2 && t3)
 			{
 				// m.vr_guard_next = time + VR_GUARD_HOLD;
-				QSETF(m, fld::vr_guard_next, 262343, G->time + G->VR_MELEE_POMMEL_SWORD_);
+				QSETF(m, fld::vr_guard_next, 262352, G->time + G->VR_MELEE_POMMEL_SWORD_);
 				// if(random() < chance)
 				t2 = qbi::random() < chance;
 				if (QI(t2))
@@ -568,7 +568,7 @@ void VR_Guard_Hand (int pl, float xHand)
 void VR_Guard_Frame ()
 {
 	QCPP_ENTERF(3885, 2);
-	float t4 = F(83841); // (read before written on a path: the VM's slot)
+	float t4 = F(83858); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	int oldSelf, pl;
 #ifdef QVR_TESTS
@@ -581,9 +581,9 @@ void VR_Guard_Frame ()
 	if (want >= 1.0f)
 	{
 		// cvar_set("vr_test_guard", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53292, "vr_test_guard"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(53299, "vr_test_guard"), QSTR(53525, "0"));
 		// entity pl1 = VR_Player();
-		pl1 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+		pl1 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// entity best = world;
 		best = G->world;
 		// float bestD = 100000;
@@ -649,7 +649,7 @@ void VR_Guard_Frame ()
 	// entity oldSelf = self;
 	oldSelf = G->self;
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while(pl)
 	for (;;)
 	{
@@ -671,7 +671,7 @@ void VR_Guard_Frame ()
 			qc::VR_Guard_Hand(pl, G->cVR_OffHand);
 		}
 		// pl = VR_NextPlayer(pl);
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53476, "player"));
+		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// self = oldSelf;

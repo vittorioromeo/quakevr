@@ -48,7 +48,7 @@ void VR_DV_Weapon (int g_, int p, int pl)
 {
 	QCPP_ENTERF(20439, 2);
 	float strike, parts, near_, gw, gh, blow, rag, share, t0, t2;
-	int s, why, ternary_77507, ternary_77508, gs, ternary_77510;
+	int s, why, ternary_77524, ternary_77525, gs, ternary_77527;
 	glm::vec3 wa, wb, hs, ternary, v3;
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine(p);
@@ -167,13 +167,13 @@ void VR_DV_Weapon (int g_, int p, int pl)
 		if (!QI(t0))
 		{
 			// s = "grab: off (vr_agrunt_disarm_yank)";
-			s = QSTR(72166, "grab: off (vr_agrunt_disarm_yank)");
+			s = QSTR(72173, "grab: off (vr_agrunt_disarm_yank)");
 			// else if(g.vr_ag_tug_pl)
 		}
 		else if (E(g_)->vr_ag_tug_pl)
 		{
 			// s = "grab: none (a tug over its other)";
-			s = QSTR(72167, "grab: none (a tug over its other)");
+			s = QSTR(72174, "grab: none (a tug over its other)");
 			// else
 			// string why = pl ? VR_AG_TugEasy(g, pl) : "";
 		}
@@ -182,46 +182,46 @@ void VR_DV_Weapon (int g_, int p, int pl)
 			if (pl)
 			{
 				t0 = QF(qc::VR_AG_TugEasy(g_, pl));
-				ternary_77507 = QI(t0);
+				ternary_77524 = QI(t0);
 			}
 			else
 			{
-				ternary_77507 = QSTR(53418, "");
+				ternary_77524 = QSTR(53425, "");
 			}
-			why = ternary_77507;
+			why = ternary_77524;
 			// s = why != "" ? sprintf("grab: at once (%s)", why) : "grab: a tug";
-			if (QI(QCPP_SNE(why, QSTR(53418, ""))))
+			if (QI(QCPP_SNE(why, QSTR(53425, ""))))
 			{
-				t0 = QBUILTINF(qb::sprintf, QSTR(72168, "grab: at once (%s)"), why);
-				ternary_77508 = QI(t0);
+				t0 = QBUILTINF(qb::sprintf, QSTR(72175, "grab: at once (%s)"), why);
+				ternary_77525 = QI(t0);
 			}
 			else
 			{
-				ternary_77508 = QSTR(72169, "grab: a tug");
+				ternary_77525 = QSTR(72176, "grab: a tug");
 			}
-			s = ternary_77508;
+			s = ternary_77525;
 			// string gs = VR_AGG_Label(g); // (its guard: preparry, windup, recovering; vr_armedgrunt_guard.qc)
 		}
 	}
 	gs = qc::VR_AGG_Label(g_);
 	// if(gs != "")
-	if (QI(QCPP_SNE(gs, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(gs, QSTR(53425, ""))))
 	{
 		// s = sprintf("%s; %s", s, gs);
-		s = QBUILTINI(qb::sprintf, QSTR(72170, "%s; %s"), s, gs);
+		s = QBUILTINI(qb::sprintf, QSTR(72177, "%s; %s"), s, gs);
 	}
 	// debugdisarmnote(p, 0, p.origin + '0 0 16', rag ? strcat(s, "; ragdoll") : s);
 	v3 = E(p)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
 	if (rag != 0.0f)
 	{
-		t0 = QBUILTINF(qb::strcat, s, QSTR(72171, "; ragdoll"));
-		ternary_77510 = QI(t0);
+		t0 = QBUILTINF(qb::strcat, s, QSTR(72178, "; ragdoll"));
+		ternary_77527 = QI(t0);
 	}
 	else
 	{
-		ternary_77510 = s;
+		ternary_77527 = s;
 	}
-	QBUILTIN(qb::debugdisarmnote, p, 0.0f, v3, ternary_77510);
+	QBUILTIN(qb::debugdisarmnote, p, 0.0f, v3, ternary_77527);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -388,7 +388,7 @@ void VR_DV_Frame ()
 {
 	QCPP_ENTERF(20442, 2);
 	float held, t0, t1;
-	int t2 = I(87652); // (read before written on a path: the VM's slot)
+	int t2 = I(87669); // (read before written on a path: the VM's slot)
 	int pl, p, g_, v;
 	// vr_dv_on = cvar_hget(cvarh_vr_debug_disarm);
 	G->vr_dv_on = qbi::cvar_hget(G->cvarh_vr_debug_disarm);
@@ -399,11 +399,11 @@ void VR_DV_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// float held = 0;
 	held = 0.0f;
 	// entity p = find(world, classname, "vr_ag_weapon");
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54156, "vr_ag_weapon"));
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54163, "vr_ag_weapon"));
 	// while(p)
 	for (;;)
 	{
@@ -431,7 +431,7 @@ void VR_DV_Frame ()
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = QCPP_SNE(E(p)->model, QSTR(53418, ""));
+			t1 = QCPP_SNE(E(p)->model, QSTR(53425, ""));
 		}
 		if (t0 && t1)
 		{
@@ -441,7 +441,7 @@ void VR_DV_Frame ()
 			held = held + 1.0f;
 		}
 		// p = find(p, classname, "vr_ag_weapon");
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(54156, "vr_ag_weapon"));
+		p = QBUILTINI(qb::find, p, fld::classname, QSTR(54163, "vr_ag_weapon"));
 	}
 	// }
 	// for(entity v = pl; v; v = VR_NextPlayer(v))
@@ -468,7 +468,7 @@ void VR_DV_Frame ()
 			qc::VR_DV_Player(v);
 		}
 		// }
-		v = QBUILTINI(qb::find, v, fld::classname, QSTR(53476, "player"));
+		v = QBUILTINI(qb::find, v, fld::classname, QSTR(53483, "player"));
 	}
 	// while(held && pl)
 	for (;;)
@@ -484,7 +484,7 @@ void VR_DV_Frame ()
 			qc::VR_DV_Hand(pl, G->cVR_OffHand);
 		}
 		// pl = VR_NextPlayer(pl);
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53476, "player"));
+		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// };

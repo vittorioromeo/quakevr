@@ -34,9 +34,9 @@ namespace qc
 void VR_DHV_Frame ()
 {
 	QCPP_ENTERF(21256, 10);
-	float t, ternary, ternary_77495, ternary_77496, t0;
-	int pl, g_, wn, ternary_77487, p, t1;
-	glm::vec3 o, ternary_77492, v0;
+	float t, ternary, ternary_77512, ternary_77513, t0;
+	int pl, g_, wn, ternary_77504, p, t1;
+	glm::vec3 o, ternary_77509, v0;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player;
 	// entity g = vr_agt_grunt;
@@ -44,7 +44,7 @@ void VR_DHV_Frame ()
 	// float t = time - vr_dhv_t0;
 	t = G->time - G->vr_dhv_t0;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
-	t1 = QCPP_ADDRESS(pl, fld::flags, 742760);
+	t1 = QCPP_ADDRESS(pl, fld::flags, 742774);
 	QCPP_STOREP(t1, QI((float)((int)(float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_)));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
@@ -52,7 +52,7 @@ void VR_DHV_Frame ()
 		// vr_dhv_was = cvar_hget(cvarh_vr_debug_disarm);
 		G->vr_dhv_was = qbi::cvar_hget(G->cvarh_vr_debug_disarm);
 		// cvar_set("vr_debug_disarm", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51803, "vr_debug_disarm"), QSTR(54846, "1"));
+		QBUILTIN(qb::cvar_set, QSTR(51810, "vr_debug_disarm"), QSTR(54853, "1"));
 		// vr_dhv_w = 0;
 		G->vr_dhv_w = 0.0f;
 		// vr_agt_step = 1;
@@ -64,7 +64,7 @@ void VR_DHV_Frame ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		// cvar_set("vr_agrunt_freeze", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51274, "vr_agrunt_freeze"), QSTR(54846, "1"));
+		QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(54853, "1"));
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_grunt = g = VR_AGT_Spawn(vr_dhv_w ? WID_SWORD : WID_AXE, 48);
@@ -93,13 +93,13 @@ void VR_DHV_Frame ()
 	// string wn = vr_dhv_w ? "Knight's Sword" : "axe";
 	if (G->vr_dhv_w != 0.0f)
 	{
-		ternary_77487 = QSTR(54120, "Knight's Sword");
+		ternary_77504 = QSTR(54127, "Knight's Sword");
 	}
 	else
 	{
-		ternary_77487 = QSTR(59876, "axe");
+		ternary_77504 = QSTR(59883, "axe");
 	}
-	wn = ternary_77487;
+	wn = ternary_77504;
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
 	{
@@ -109,13 +109,13 @@ void VR_DHV_Frame ()
 		if (p)
 		{
 			v0 = QBUILTINV(qb::weapondrawnpose, p, 0.0f, 30.0f);
-			ternary_77492 = v0;
+			ternary_77509 = v0;
 		}
 		else
 		{
-			ternary_77492 = glm::vec3(0.0f, 0.0f, 0.0f);
+			ternary_77509 = glm::vec3(0.0f, 0.0f, 0.0f);
 		}
-		o = ternary_77492;
+		o = ternary_77509;
 		// vr_dhv_still = (o != '0 0 0' && vlen(o - vr_dhv_last) < 0.05) ? vr_dhv_still + 1 : 0;
 		t0 = qvne(o, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (QI(t0))
@@ -124,13 +124,13 @@ void VR_DHV_Frame ()
 		}
 		if (t0 && QF(t1))
 		{
-			ternary_77495 = G->vr_dhv_still + 1.0f;
+			ternary_77512 = G->vr_dhv_still + 1.0f;
 		}
 		else
 		{
-			ternary_77495 = 0.0f;
+			ternary_77512 = 0.0f;
 		}
-		G->vr_dhv_still = ternary_77495;
+		G->vr_dhv_still = ternary_77512;
 		// vr_dhv_last = o;
 		G->vr_dhv_last = o;
 		// if(vr_dhv_still < 10)
@@ -140,9 +140,9 @@ void VR_DHV_Frame ()
 			if (t > 10.0f)
 			{
 				// VR_AGT_Check(sprintf("disarmhullview %s: timed out (its weapon never drawn and still)", wn), FALSE);
-				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73862, "disarmhullview %s: timed out (its weapon never drawn and sti..."), wn);
+				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73869, "disarmhullview %s: timed out (its weapon never drawn and sti..."), wn);
 				F(OFS_PARM1) = G->cVR_OffHand;
-				QCPP_CALL(742834, 2, qct::VR_AGT_Check);
+				QCPP_CALL(742848, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -150,11 +150,11 @@ void VR_DHV_Frame ()
 			QCPP_LEAVE(); return;
 		}
 		// cvar_set("vr_eyeshot", "3"); // (with the UI pass: the debug lines are drawn in it)
-		QBUILTIN(qb::cvar_set, QSTR(72734, "vr_eyeshot"), QSTR(54883, "3"));
+		QBUILTIN(qb::cvar_set, QSTR(72741, "vr_eyeshot"), QSTR(54890, "3"));
 		// localcmd("screenshot\n");
-		QBUILTIN(qb::localcmd, QSTR(58257, "screenshot\n"));
+		QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
 		// VR_AGT_Print(sprintf("disarmhullview: %s", wn));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73863, "disarmhullview: %s"), wn)));
+		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73870, "disarmhullview: %s"), wn)));
 		// vr_dhv_t0 = time;
 		G->vr_dhv_t0 = G->time;
 		// vr_agt_step = 3;
@@ -180,7 +180,7 @@ void VR_DHV_Frame ()
 	if (G->vr_agt_step == 4.0f)
 	{
 		// cvar_set("vr_agrunt_freeze", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51274, "vr_agrunt_freeze"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(53525, "0"));
 		// vr_agk_test_hold = 0;
 		G->vr_agk_test_hold = 0.0f;
 		// VR_AGT_Remove(g);
@@ -192,26 +192,26 @@ void VR_DHV_Frame ()
 		// vr_agt_step = vr_dhv_w < 2 ? 1 : 5;
 		if (G->vr_dhv_w < 2.0f)
 		{
-			ternary_77496 = 1.0f;
+			ternary_77513 = 1.0f;
 		}
 		else
 		{
-			ternary_77496 = 5.0f;
+			ternary_77513 = 5.0f;
 		}
-		G->vr_agt_step = ternary_77496;
+		G->vr_agt_step = ternary_77513;
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_debug_disarm", ftos(vr_dhv_was));
 	QBUILTIN(qb::ftos, G->vr_dhv_was);
-	QBUILTIN(qb::cvar_set, QSTR(51803, "vr_debug_disarm"), F(OFS_RETURN));
+	QBUILTIN(qb::cvar_set, QSTR(51810, "vr_debug_disarm"), F(OFS_RETURN));
 	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
 	t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)192.0f);
-	QSETF(pl, fld::flags, 742883, t0);
+	QSETF(pl, fld::flags, 742897, t0);
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }

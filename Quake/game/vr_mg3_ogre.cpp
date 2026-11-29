@@ -52,7 +52,7 @@ float MG3_RocketOgre_Available ()
 	QCPP_ENTERF(8518, 2);
 	// float() MG3_RocketOgre_Available = { return fileexists(MG3_OGRE_ROCKET_MDL); };
 	I(OFS_PARM0) = G->MG3_OGRE_ROCKET_MDL_;
-	QCPP_BUILTIN(401196, 1, 301); // fileexists
+	QCPP_BUILTIN(401205, 1, 301); // fileexists
 	return QRET(F(OFS_RETURN));
 }
 
@@ -62,34 +62,34 @@ void MG3_RocketOgre_Precache ()
 	QCPP_ENTERF(8519, 2);
 	// precache_model(MG3_OGRE_ROCKET_MDL);
 	I(OFS_PARM0) = G->MG3_OGRE_ROCKET_MDL_;
-	QCPP_BUILTIN(401199, 1, 19); // precache_model
+	QCPP_BUILTIN(401208, 1, 19); // precache_model
 	// precache_model("progs/missile.mdl");
-	I(OFS_PARM0) = QSTR(56732, "progs/missile.mdl");
-	QCPP_BUILTIN(401201, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(56739, "progs/missile.mdl");
+	QCPP_BUILTIN(401210, 1, 19); // precache_model
 	// precache_sound("weapons/sgun1.wav");
-	I(OFS_PARM0) = QSTR(56730, "weapons/sgun1.wav");
-	QCPP_BUILTIN(401203, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(56737, "weapons/sgun1.wav");
+	QCPP_BUILTIN(401212, 1, 18); // precache_sound
 	// precache_sound("owned/mg3/armagon/idle1.wav");
-	I(OFS_PARM0) = QSTR(62986, "owned/mg3/armagon/idle1.wav");
-	QCPP_BUILTIN(401205, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(62993, "owned/mg3/armagon/idle1.wav");
+	QCPP_BUILTIN(401214, 1, 18); // precache_sound
 	// precache_sound("owned/mg3/armagon/idle2.wav");
-	I(OFS_PARM0) = QSTR(62987, "owned/mg3/armagon/idle2.wav");
-	QCPP_BUILTIN(401207, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(62994, "owned/mg3/armagon/idle2.wav");
+	QCPP_BUILTIN(401216, 1, 18); // precache_sound
 	// precache_sound("owned/mg3/armagon/idle3.wav");
-	I(OFS_PARM0) = QSTR(62988, "owned/mg3/armagon/idle3.wav");
-	QCPP_BUILTIN(401209, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(62995, "owned/mg3/armagon/idle3.wav");
+	QCPP_BUILTIN(401218, 1, 18); // precache_sound
 	// precache_sound("owned/mg3/armagon/idle4.wav");
-	I(OFS_PARM0) = QSTR(62989, "owned/mg3/armagon/idle4.wav");
-	QCPP_BUILTIN(401211, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(62996, "owned/mg3/armagon/idle4.wav");
+	QCPP_BUILTIN(401220, 1, 18); // precache_sound
 	// precache_sound("owned/mg3/armagon/pain.wav");
-	I(OFS_PARM0) = QSTR(62990, "owned/mg3/armagon/pain.wav");
-	QCPP_BUILTIN(401213, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(62997, "owned/mg3/armagon/pain.wav");
+	QCPP_BUILTIN(401222, 1, 18); // precache_sound
 	// precache_sound("owned/mg3/armagon/sight.wav");
-	I(OFS_PARM0) = QSTR(62991, "owned/mg3/armagon/sight.wav");
-	QCPP_BUILTIN(401215, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(62998, "owned/mg3/armagon/sight.wav");
+	QCPP_BUILTIN(401224, 1, 18); // precache_sound
 	// precache_sound("owned/mg3/armagon/sight2.wav");
-	I(OFS_PARM0) = QSTR(62992, "owned/mg3/armagon/sight2.wav");
-	QCPP_BUILTIN(401217, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(62999, "owned/mg3/armagon/sight2.wav");
+	QCPP_BUILTIN(401226, 1, 18); // precache_sound
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -99,7 +99,7 @@ int MG3_RocketOgre_Sound (float xWhich, int xOwn)
 {
 	QCPP_ENTERF(8520, 3);
 	float r;
-	int ternary, ternary_77486;
+	int ternary, ternary_77503;
 	// if(self.vr_mg3_mon != MG3_MON_ROCKET_OGRE)
 	if (E(G->self)->vr_mg3_mon != G->TRUE_)
 	{
@@ -114,10 +114,10 @@ int MG3_RocketOgre_Sound (float xWhich, int xOwn)
 		// return r ? "owned/mg3/armagon/idle1.wav" : "owned/mg3/armagon/idle2.wav";
 		if (r != 0.0f)
 		{
-			ternary = QSTR(62986, "owned/mg3/armagon/idle1.wav");
+			ternary = QSTR(62993, "owned/mg3/armagon/idle1.wav");
 			return QRET(ternary);
 		}
-		ternary = QSTR(62987, "owned/mg3/armagon/idle2.wav");
+		ternary = QSTR(62994, "owned/mg3/armagon/idle2.wav");
 		return QRET(ternary);
 	}
 	// if(xWhich == MG3_RO_IDLE_WALK)
@@ -126,26 +126,26 @@ int MG3_RocketOgre_Sound (float xWhich, int xOwn)
 		// return r ? "owned/mg3/armagon/idle3.wav" : "owned/mg3/armagon/idle4.wav";
 		if (r != 0.0f)
 		{
-			ternary_77486 = QSTR(62988, "owned/mg3/armagon/idle3.wav");
-			return QRET(ternary_77486);
+			ternary_77503 = QSTR(62995, "owned/mg3/armagon/idle3.wav");
+			return QRET(ternary_77503);
 		}
-		ternary_77486 = QSTR(62989, "owned/mg3/armagon/idle4.wav");
-		return QRET(ternary_77486);
+		ternary_77503 = QSTR(62996, "owned/mg3/armagon/idle4.wav");
+		return QRET(ternary_77503);
 	}
 	// if(xWhich == MG3_RO_PAIN) { return "owned/mg3/armagon/pain.wav"; }
 	if (xWhich == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QRET(QSTR(62990, "owned/mg3/armagon/pain.wav"));
+		return QRET(QSTR(62997, "owned/mg3/armagon/pain.wav"));
 	}
 	// if(xWhich == MG3_RO_DEATH) { return "owned/mg3/armagon/sight2.wav"; }
 	if (xWhich == G->AID_LAVA_NAILS_)
 	{
-		return QRET(QSTR(62992, "owned/mg3/armagon/sight2.wav"));
+		return QRET(QSTR(62999, "owned/mg3/armagon/sight2.wav"));
 	}
 	// if(xWhich == MG3_RO_SIGHT) { return "owned/mg3/armagon/sight.wav"; }
 	if (xWhich == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QRET(QSTR(62991, "owned/mg3/armagon/sight.wav"));
+		return QRET(QSTR(62998, "owned/mg3/armagon/sight.wav"));
 	}
 	// return xOwn;
 	return QRET(xOwn);
@@ -155,7 +155,7 @@ int MG3_RocketOgre_Sound (float xWhich, int xOwn)
 float MG3_RocketOgre_Flinches (float xDamage)
 {
 	QCPP_ENTERF(8521, 3);
-	float t1 = F(86350); // (read before written on a path: the VM's slot)
+	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float t0;
 	// return self.vr_mg3_mon != MG3_MON_ROCKET_OGRE || random() * 200 <= xDamage;
 	t0 = E(G->self)->vr_mg3_mon != G->TRUE_;
@@ -214,13 +214,13 @@ void MG3_OgreMissileTouch ()
 	if (E(G->other)->health != 0.0f)
 	{
 		// if(other.classname == "monster_shambler")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53623, "monster_shambler")))
+		if (QCPP_SEQ(E(G->other)->classname, QSTR(53630, "monster_shambler")))
 		{
 			// T_Damage(other, self, self.owner, damg * 0.5);
 			qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), damg * 0.5f);
 			// else if(other.classname == "monster_zombie")
 		}
-		else if (QCPP_SEQ(E(G->other)->classname, QSTR(53628, "monster_zombie")))
+		else if (QCPP_SEQ(E(G->other)->classname, QSTR(53635, "monster_zombie")))
 		{
 			// T_Damage(other, self, self.owner, damg + 20);
 			qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), damg + 20.0f);
@@ -237,7 +237,7 @@ void MG3_OgreMissileTouch ()
 	// self.origin = self.origin - 8 * normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
-	QSETV3(G->self, fld::origin, 401336, v0 - v1);
+	QSETV3(G->self, fld::origin, 401345, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -279,35 +279,35 @@ void MG3_OgreFireRocket ()
 	// vector v = normalize(at - (self.origin + '0 0 16') + v_right * offset) * 600;
 	v = qbi::normalize((at - (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f))) + (G->v_right * offset)) * 600.0f;
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	QSETF(G->self, fld::effects, 401380, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	QSETF(G->self, fld::effects, 401389, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56730, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// entity missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
-	QSETI(missile, fld::owner, 401390, G->self);
+	QSETI(missile, fld::owner, 401399, G->self);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
-	QSETF(missile, fld::movetype, 401392, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	QSETF(missile, fld::movetype, 401401, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 401394, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 401403, G->VR_ATT_DAGGER_);
 	// missile.classname = "ogre_missile";
-	QSETI(missile, fld::classname, 401396, QSTR(62993, "ogre_missile"));
+	QSETI(missile, fld::classname, 401405, QSTR(63000, "ogre_missile"));
 	// missile.velocity = VR_AimCone_Bend(v, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(v, G->TRUE_));
-	QSETV3(missile, fld::velocity, 401401, QV(OFS_RETURN));
+	QSETV3(missile, fld::velocity, 401410, QV(OFS_RETURN));
 	// missile.angles = vectoangles(missile.velocity);
 	QBUILTIN(qb::vectoangles, E(missile)->velocity);
-	QSETV3(missile, fld::angles, 401405, QV(OFS_RETURN));
+	QSETV3(missile, fld::angles, 401414, QV(OFS_RETURN));
 	// missile.touch = MG3_OgreMissileTouch;
-	QSETI(missile, fld::touch, 401407, G->MG3_OgreMissileTouch);
+	QSETI(missile, fld::touch, 401416, G->MG3_OgreMissileTouch);
 	// missile.vr_mg3_close_until = time + 0.2;
-	QSETF(missile, fld::vr_mg3_close_until, 401410, G->time + 0.200000003f);
+	QSETF(missile, fld::vr_mg3_close_until, 401419, G->time + 0.200000003f);
 	// missile.nextthink = time + 5;
-	QSETF(missile, fld::nextthink, 401413, G->time + 5.0f);
+	QSETF(missile, fld::nextthink, 401422, G->time + 5.0f);
 	// missile.think = SUB_Remove;
-	QSETI(missile, fld::think, 401415, G->SUB_Remove);
+	QSETI(missile, fld::think, 401424, G->SUB_Remove);
 	// setmodel(missile, "progs/missile.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(56732, "progs/missile.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(56739, "progs/missile.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + v_forward * 8 + '0 0 16');
@@ -331,7 +331,7 @@ float MG3_RocketOgre_Shoot ()
 	// MG3_OgreFireRocket();
 	qc::MG3_OgreFireRocket();
 	// self.vr_mg3_volley = self.vr_mg3_volley + 1;
-	QSETF(G->self, fld::vr_mg3_volley, 401440, E(G->self)->vr_mg3_volley + 1.0f);
+	QSETF(G->self, fld::vr_mg3_volley, 401449, E(G->self)->vr_mg3_volley + 1.0f);
 	// if(self.vr_mg3_volley < 2)
 	if (E(G->self)->vr_mg3_volley < 2.0f)
 	{
@@ -339,7 +339,7 @@ float MG3_RocketOgre_Shoot ()
 		return QRET(G->TRUE_);
 	}
 	// self.vr_mg3_volley = 0;
-	QSETF(G->self, fld::vr_mg3_volley, 401446, 0.0f);
+	QSETF(G->self, fld::vr_mg3_volley, 401455, 0.0f);
 	// return FALSE;
 	return QRET(0.0f);
 }
@@ -382,7 +382,7 @@ void monster_ogre_rocket ()
 	QCPP_ENTERF(8526, 1);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_RocketOgre_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RocketOgre_Available(), QSTR(56921, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RocketOgre_Available(), QSTR(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		// return;
@@ -391,17 +391,17 @@ void monster_ogre_rocket ()
 	// MG3_RocketOgre_Precache();
 	qc::MG3_RocketOgre_Precache();
 	// self.vr_mg3_mon = MG3_MON_ROCKET_OGRE;
-	QSETF(G->self, fld::vr_mg3_mon, 401472, G->TRUE_);
+	QSETF(G->self, fld::vr_mg3_mon, 401481, G->TRUE_);
 	// self.classname = "monster_ogre";
-	QSETI(G->self, fld::classname, 401474, QSTR(53617, "monster_ogre"));
+	QSETI(G->self, fld::classname, 401483, QSTR(53624, "monster_ogre"));
 	// if(!MG_WorldCampaign() && self.spawnflags <= 1)
 	if (!qc::MG_WorldCampaign() && E(G->self)->spawnflags <= 1.0f)
 	{
 		// self.spawnflags = self.spawnflags | OGRE_NORMAL; // (never Honey's random multi-grenade boss: it fires rockets)
-		QSETF(G->self, fld::spawnflags, 401485, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		QSETF(G->self, fld::spawnflags, 401494, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	}
 	// self.wad = MG3_OGRE_ROCKET_MDL;
-	QSETI(G->self, fld::wad, 401487, G->MG3_OGRE_ROCKET_MDL_);
+	QSETI(G->self, fld::wad, 401496, G->MG3_OGRE_ROCKET_MDL_);
 	// monster_ogre_real();
 	qc::monster_ogre_real();
 	// };

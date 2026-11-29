@@ -34,7 +34,7 @@ namespace qc
 float VR_AG_RagFireGun (int p)
 {
 	QCPP_ENTERF(20312, 1);
-	float t1 = F(87313); // (read before written on a path: the VM's slot)
+	float t1 = F(87330); // (read before written on a path: the VM's slot)
 	float wid, t0;
 	int inst;
 	// if(!p)
@@ -94,10 +94,10 @@ float VR_AG_RagFireInterval (int p)
 void VR_AG_RagFire (int g_, int p)
 {
 	QCPP_ENTERF(20314, 3);
-	float t12 = F(87313); // (read before written on a path: the VM's slot)
+	float t12 = F(87330); // (read before written on a path: the VM's slot)
 	float reach, aimed, c, ang, blocked, steer, err, before;
-	int t, oldself, ternary_77514, ternary_77531, ternary_77532, t0;
-	glm::vec3 at, fw, m, to, corr, want, barrel, ternary, dir, k, ternary_77523, a, v0, v1;
+	int t, oldself, ternary_77531, ternary_77548, ternary_77549, t0;
+	glm::vec3 at, fw, m, to, corr, want, barrel, ternary, dir, k, ternary_77540, a, v0, v1;
 	// if(g.vr_ag_prop != p || g.health <= 0 || !isragdoll(g) || g.vr_kd_rise || g.vr_ag_tug_pl || !VR_AG_RagFireGun(p))
 	t0 = QI(E(g_)->vr_ag_prop != p);
 	if (!t0)
@@ -172,12 +172,12 @@ void VR_AG_RagFire (int g_, int p)
 	if (QF(t0) || t12)
 	{
 		// g.vr_ag_rf_since = g.vr_kd_since; // (a new ragdoll: its first shot an interval on)
-		QSETF(g_, fld::vr_ag_rf_since, 675530, E(g_)->vr_kd_since);
+		QSETF(g_, fld::vr_ag_rf_since, 675544, E(g_)->vr_kd_since);
 		// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
 		F(OFS_RETURN) = qc::VR_AG_RagFireInterval(p);
-		QSETF(g_, fld::vr_ag_rf_next, 675535, G->time + F(OFS_RETURN));
+		QSETF(g_, fld::vr_ag_rf_next, 675549, G->time + F(OFS_RETURN));
 		// g.vr_ag_rf_corr = '0 0 0';
-		QSETV3(g_, fld::vr_ag_rf_corr, 675537, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(g_, fld::vr_ag_rf_corr, 675551, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// entity oldself = self;
 	oldself = G->self;
@@ -222,7 +222,7 @@ void VR_AG_RagFire (int g_, int p)
 			corr = QV(OFS_RETURN) * G->VR_MELEE_POMMEL_SWORD_;
 		}
 		// g.vr_ag_rf_corr = corr;
-		QSETV3(g_, fld::vr_ag_rf_corr, 675582, corr);
+		QSETV3(g_, fld::vr_ag_rf_corr, 675596, corr);
 		// vector want = normalize(to + corr);
 		want = qbi::normalize(to + corr);
 		// vector barrel = cvar_hget(cvarh_vr_agrunt_ragfire_wrist) ? fw : '0 0 0';
@@ -267,16 +267,16 @@ void VR_AG_RagFire (int g_, int p)
 			// p.netname, ang, aimed ? "on" : "not driven", p.origin, m, fw));
 			if (aimed != 0.0f)
 			{
-				ternary_77514 = QSTR(58902, "on");
+				ternary_77531 = QSTR(58909, "on");
 			}
 			else
 			{
-				ternary_77514 = QSTR(71957, "not driven");
+				ternary_77531 = QSTR(71964, "not driven");
 			}
-			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71956, "ragfire: %s pointing %.0f deg off its target (arm reach %s),..."), QF(E(p)->netname), ang, ternary_77514, E(p)->origin, m, fw)));
+			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71963, "ragfire: %s pointing %.0f deg off its target (arm reach %s),..."), QF(E(p)->netname), ang, ternary_77531, E(p)->origin, m, fw)));
 		}
 		// g.vr_ag_rf_next = time + 0.25; // (looked at again soon: its arm swinging round)
-		QSETF(g_, fld::vr_ag_rf_next, 675652, G->time + 0.25f);
+		QSETF(g_, fld::vr_ag_rf_next, 675666, G->time + 0.25f);
 		// return; // (pointing away: its arm still swinging round, or it can't)
 		QCPP_LEAVE(); return;
 	}
@@ -306,13 +306,13 @@ void VR_AG_RagFire (int g_, int p)
 		{
 			QSETV(OFS_RETURN, qbi::normalize(k));
 			v0 = qbi::normalize(qc::VR_AG_Rotate(fw, QV(OFS_RETURN), steer));
-			ternary_77523 = v0;
+			ternary_77540 = v0;
 		}
 		else
 		{
-			ternary_77523 = fw;
+			ternary_77540 = fw;
 		}
-		dir = ternary_77523;
+		dir = ternary_77540;
 	}
 	// if(!blocked)
 	if (!QI(blocked))
@@ -329,7 +329,7 @@ void VR_AG_RagFire (int g_, int p)
 		// vr_ag_rf_blocked = vr_ag_rf_blocked + 1;
 		G->vr_ag_rf_blocked = G->vr_ag_rf_blocked + 1.0f;
 		// g.vr_ag_rf_next = time + 0.2; // (looked at again soon: its arm moves)
-		QSETF(g_, fld::vr_ag_rf_next, 675715, G->time + 0.200000003f);
+		QSETF(g_, fld::vr_ag_rf_next, 675729, G->time + 0.200000003f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -366,12 +366,12 @@ void VR_AG_RagFire (int g_, int p)
 	G->vr_ag_rf_dir = glm::vec3(0.0f, 0.0f, 0.0f);
 	// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
 	F(OFS_RETURN) = qc::VR_AG_RagFireInterval(p);
-	QSETF(g_, fld::vr_ag_rf_next, 675749, G->time + F(OFS_RETURN));
+	QSETF(g_, fld::vr_ag_rf_next, 675763, G->time + F(OFS_RETURN));
 	// if(vr_ag_shots_fired > before)
 	if (G->vr_ag_shots_fired > before)
 	{
 		// g.vr_ag_rf_shots = g.vr_ag_rf_shots + 1;
-		QSETF(g_, fld::vr_ag_rf_shots, 675755, E(g_)->vr_ag_rf_shots + 1.0f);
+		QSETF(g_, fld::vr_ag_rf_shots, 675769, E(g_)->vr_ag_rf_shots + 1.0f);
 		// vr_ag_rf_fired = vr_ag_rf_fired + 1;
 		G->vr_ag_rf_fired = G->vr_ag_rf_fired + 1.0f;
 		// vr_ag_rf_shot_ang = ang;
@@ -379,23 +379,23 @@ void VR_AG_RagFire (int g_, int p)
 		// g.vr_kd_stagger ? "staggering" : VR_Knockdown_Held(g) ? "held" : "down", ang, t.classname, min(ang, steer)));
 		if (E(g_)->vr_kd_stagger != 0.0f)
 		{
-			ternary_77531 = QSTR(59341, "staggering");
+			ternary_77548 = QSTR(59348, "staggering");
 		}
 		else
 		{
 			t0 = QI(qc::VR_Knockdown_Held(g_) != 0.0f);
 			if (t0)
 			{
-				ternary_77532 = QSTR(54752, "held");
+				ternary_77549 = QSTR(54759, "held");
 			}
 			else
 			{
-				ternary_77532 = QSTR(54433, "down");
+				ternary_77549 = QSTR(54440, "down");
 			}
-			ternary_77531 = ternary_77532;
+			ternary_77548 = ternary_77549;
 		}
 		F(OFS_RETURN) = qbi::min_(ang, steer);
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71958, "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off %s..."), QF(E(p)->netname), ternary_77531, ang, QF(E(t)->classname), F(OFS_RETURN))));
+		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71965, "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off %s..."), QF(E(p)->netname), ternary_77548, ang, QF(E(t)->classname), F(OFS_RETURN))));
 	}
 	// };
 	QCPP_LEAVE(); return;

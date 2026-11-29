@@ -57,37 +57,37 @@ void dog_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 397470, E(G->self)->cnt - 1.0f);
+		QSETF(G->self, fld::cnt, 397479, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 397478, E(G->self)->angles);
+		QSETV3(n, fld::angles, 397487, E(G->self)->angles);
 		// n.classname = "monster_dog";
-		QSETI(n, fld::classname, 397480, QSTR(53512, "monster_dog"));
+		QSETI(n, fld::classname, 397489, QSTR(53519, "monster_dog"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 397483, E(G->self)->spawnflags);
+		QSETF(n, fld::spawnflags, 397492, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 397486, E(G->self)->target);
+		QSETI(n, fld::target, 397495, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 397489, E(G->self)->killtarget);
+		QSETI(n, fld::killtarget, 397498, E(G->self)->killtarget);
 		// n.health = 25;
-		QSETF(n, fld::health, 397491, 25.0f);
+		QSETF(n, fld::health, 397500, 25.0f);
 		// n.th_stand = dog_stand1;
-		QSETI(n, fld::th_stand, 397493, G->dog_stand1);
+		QSETI(n, fld::th_stand, 397502, G->dog_stand1);
 		// n.th_walk = dog_walk1;
-		QSETI(n, fld::th_walk, 397495, G->dog_walk1);
+		QSETI(n, fld::th_walk, 397504, G->dog_walk1);
 		// n.th_run = dog_run1;
-		QSETI(n, fld::th_run, 397497, G->dog_run1);
+		QSETI(n, fld::th_run, 397506, G->dog_run1);
 		// n.th_pain = dog_pain;
-		QSETI(n, fld::th_pain, 397499, G->dog_pain);
+		QSETI(n, fld::th_pain, 397508, G->dog_pain);
 		// n.th_die = dog_die;
-		QSETI(n, fld::th_die, 397501, G->dog_die);
+		QSETI(n, fld::th_die, 397510, G->dog_die);
 		// n.th_melee = dog_atta1;
-		QSETI(n, fld::th_melee, 397503, G->dog_atta1);
+		QSETI(n, fld::th_melee, 397512, G->dog_atta1);
 		// n.th_missile = dog_leap1;
-		QSETI(n, fld::th_missile, 397505, G->dog_leap1);
+		QSETI(n, fld::th_missile, 397514, G->dog_leap1);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -108,11 +108,11 @@ void dog_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 397522, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::solid, 397531, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 397524, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::movetype, 397533, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/dog.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(55462, "progs/dog.mdl"));
+	QBUILTIN(qb::setmodel, n, QSTR(55469, "progs/dog.mdl"));
 	// setsize(n, '-32 -32 -24', '32 32 40');
 	QBUILTIN(qb::setsize, n, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
 	// self = n;

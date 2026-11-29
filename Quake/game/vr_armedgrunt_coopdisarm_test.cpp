@@ -44,7 +44,7 @@ float VR_AGCD_Clients ()
 	// float n = 0;
 	n = 0.0f;
 	// entity c = VR_Player();
-	c = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	c = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// while(c)
 	for (;;)
 	{
@@ -53,7 +53,7 @@ float VR_AGCD_Clients ()
 		// n = n + 1;
 		n = n + 1.0f;
 		// c = VR_NextPlayer(c);
-		c = QBUILTINI(qb::find, c, fld::classname, QSTR(53476, "player"));
+		c = QBUILTINI(qb::find, c, fld::classname, QSTR(53483, "player"));
 	}
 	// }
 	// return n;
@@ -127,7 +127,7 @@ int VR_AGCD_MapGrunt ()
 	QBUILTIN(qb::setorigin, best, at);
 	// best.angles_y = vectoyaw(p.origin - at);
 	QBUILTIN(qb::vectoyaw, E(p)->origin - at);
-	QSETF(best, fld::angles_y, 716635, F(OFS_RETURN));
+	QSETF(best, fld::angles_y, 716649, F(OFS_RETURN));
 	// return best;
 	return QRET(best);
 }
@@ -182,8 +182,8 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 void VR_AGCD_Frame ()
 {
 	QCPP_ENTERF(20986, 4);
-	float t1 = F(87684); // (read before written on a path: the VM's slot)
-	float t2 = F(87685); // (read before written on a path: the VM's slot)
+	float t1 = F(87701); // (read before written on a path: the VM's slot)
+	float t2 = F(87702); // (read before written on a path: the VM's slot)
 	float h, t0;
 	[[maybe_unused]] int p;
 	int g_;
@@ -203,7 +203,7 @@ void VR_AGCD_Frame ()
 			// vr_agt_grunt = VR_AGCD_MapGrunt();
 			G->vr_agt_grunt = qc::VR_AGCD_MapGrunt();
 			// vr_agt_grunt.vr_agr, vr_agt_grunt.vr_ag_prop.netname));
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72944, "coopdisarm: the map's %s (replacement %g) with %s"), QF(E(G->vr_agt_grunt)->classname), E(G->vr_agt_grunt)->vr_agr, QF(E(E(G->vr_agt_grunt)->vr_ag_prop)->netname))));
+			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72951, "coopdisarm: the map's %s (replacement %g) with %s"), QF(E(G->vr_agt_grunt)->classname), E(G->vr_agt_grunt)->vr_agr, QF(E(E(G->vr_agt_grunt)->vr_ag_prop)->netname))));
 			// else
 			// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 200);
 		}
@@ -219,7 +219,7 @@ void VR_AGCD_Frame ()
 		if (!G->vr_agt_grunt)
 		{
 			// VR_AGT_Check("coopdisarm: an armed grunt to try", FALSE);
-			qc::VR_AGT_Check(QSTR(72945, "coopdisarm: an armed grunt to try"), G->cVR_OffHand);
+			qc::VR_AGT_Check(QSTR(72952, "coopdisarm: an armed grunt to try"), G->cVR_OffHand);
 			// vr_agt_step = 5;
 			G->vr_agt_step = 5.0f;
 		}
@@ -239,7 +239,7 @@ void VR_AGCD_Frame ()
 		// vr_agcd_h0 = g.health;
 		G->vr_agcd_h0 = E(g_)->health;
 		// g.health = 1000; // (pellets past its gun into its body don't kill it before its disarm: its health back after)
-		QSETF(g_, fld::health, 716712, 1000.0f);
+		QSETF(g_, fld::health, 716726, 1000.0f);
 		// vr_agcd_until = time + 15;
 		G->vr_agcd_until = G->time + 15.0f;
 		// vr_agcd_next = time;
@@ -267,11 +267,11 @@ void VR_AGCD_Frame ()
 			if (E(g_)->health > 0.0f)
 			{
 				// g.health = vr_agcd_h0;
-				QSETF(g_, fld::health, 716733, G->vr_agcd_h0);
+				QSETF(g_, fld::health, 716747, G->vr_agcd_h0);
 			}
 			// g.health, coop, VR_AGCD_Clients()),!g.vr_ag_prop && g.health > 0);
 			F(OFS_RETURN) = qc::VR_AGCD_Clients();
-			QBUILTIN(qb::sprintf, QSTR(72946, "coopdisarm: its gun shot out (%g blasts, health %g, coop %g,..."), G->vr_agcd_shots, E(g_)->health, G->coop, F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(72953, "coopdisarm: its gun shot out (%g blasts, health %g, coop %g,..."), G->vr_agcd_shots, E(g_)->health, G->coop, F(OFS_RETURN));
 			t0 = QCPP_ENOT(E(g_)->vr_ag_prop);
 			t1 = F(OFS_RETURN);
 			if (QI(t0))
@@ -323,7 +323,7 @@ void VR_AGCD_Frame ()
 		if (E(g_)->health != G->vr_agcd_h0)
 		{
 			// damage_attacker.classname, damage_attacker.netname));
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72947, "coopdisarm: hurt while disarmed: health %g -> %g by %s (%s)"), G->vr_agcd_h0, E(g_)->health, QF(E(G->damage_attacker)->classname), QF(E(G->damage_attacker)->netname))));
+			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72954, "coopdisarm: hurt while disarmed: health %g -> %g by %s (%s)"), G->vr_agcd_h0, E(g_)->health, QF(E(G->damage_attacker)->classname), QF(E(G->damage_attacker)->netname))));
 			// vr_agcd_h0 = g.health;
 			G->vr_agcd_h0 = E(g_)->health;
 		}
@@ -360,7 +360,7 @@ void VR_AGCD_Frame ()
 		if ((E(g_)->health <= 0.0f) || (G->time > G->vr_agcd_until))
 		{
 			// vr_agcd_shots, vr_agcd_h0, g.health, g.takedamage), g.health <= 0);
-			QBUILTIN(qb::sprintf, QSTR(72948, "coopdisarm: killed after its disarm (%g blasts, health %g ->..."), G->vr_agcd_shots, G->vr_agcd_h0, E(g_)->health, E(g_)->takedamage);
+			QBUILTIN(qb::sprintf, QSTR(72955, "coopdisarm: killed after its disarm (%g blasts, health %g ->..."), G->vr_agcd_shots, G->vr_agcd_h0, E(g_)->health, E(g_)->takedamage);
 			qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(E(g_)->health <= 0.0f));
 			// vr_agt_step = 5;
 			G->vr_agt_step = 5.0f;
@@ -380,7 +380,7 @@ void VR_AGCD_Frame ()
 			if (G->vr_agcd_shots <= 3.0f)
 			{
 				// VR_AGT_Print(sprintf("coopdisarm: blast %g: health %g -> %g", vr_agcd_shots, h, g.health));
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72949, "coopdisarm: blast %g: health %g -> %g"), G->vr_agcd_shots, h, E(g_)->health)));
+				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72956, "coopdisarm: blast %g: health %g -> %g"), G->vr_agcd_shots, h, E(g_)->health)));
 			}
 			// vr_agcd_next = time + VR_AGCD_Gap();
 			F(OFS_RETURN) = qc::VR_AGCD_Gap();
@@ -392,7 +392,7 @@ void VR_AGCD_Frame ()
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }

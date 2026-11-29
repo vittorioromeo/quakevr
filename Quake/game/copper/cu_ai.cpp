@@ -202,13 +202,13 @@ glm::vec3 cu_enemy_vispos ()
 {
 	QCPP_ENTERF(21874, 2);
 	float cu_hadjust, t2;
-	int t3 = I(87855); // (read before written on a path: the VM's slot)
+	int t3 = I(87872); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_dir, cu_visOrg, v0;
 	// if (!cu_has_invis(self.enemy) || self.classname == "monster_dog" )
 	t2 = !qc::cu_has_invis(QI(QF(E(G->self)->enemy)));
 	if (!QI(t2))
 	{
-		t3 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(53512, "monster_dog")));
+		t3 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(53519, "monster_dog")));
 	}
 	if (t2 || QF(t3))
 	{
@@ -309,7 +309,7 @@ glm::vec3 cu_enemy_aim_vertical ()
 glm::vec3 cu_LeadTarget (glm::vec3 cu_source, float cu_misvel, float cu_degree)
 {
 	QCPP_ENTERF(21879, 1);
-	float t2 = F(87855); // (read before written on a path: the VM's slot)
+	float t2 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 cu_vel, cu_lead_offset, cu_evel;
 	// cu_vel = cu_enemy_vispos() - cu_source;
@@ -403,7 +403,7 @@ float cu_ReprioritizeEnemy ()
 	float cu_priority, cu_bestp;
 	int cu_pl, cu_best, t0;
 	// if (self.enemy.classname != "player") return cu_FALSE;
-	if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"))))
 	{
 		return QRET(0.0f);
 	}
@@ -446,19 +446,19 @@ float cu_ReprioritizeEnemy ()
 	if (QF(cu_best) && QF(t0))
 	{
 		// self.cu_oldenemy = self.enemy;
-		QSETI(G->self, fld::cu_oldenemy, 785174, E(G->self)->enemy);
+		QSETI(G->self, fld::cu_oldenemy, 785188, E(G->self)->enemy);
 		// self.enemy = cu_best;
-		QSETI(G->self, fld::enemy, 785176, cu_best);
+		QSETI(G->self, fld::enemy, 785190, cu_best);
 		// self.goalentity = cu_best;
-		QSETI(G->self, fld::goalentity, 785178, cu_best);
+		QSETI(G->self, fld::goalentity, 785192, cu_best);
 		// self.cu_search_time = time + 1;
-		QSETF(G->self, fld::cu_search_time, 785181, G->time + 1.0f);
+		QSETF(G->self, fld::cu_search_time, 785195, G->time + 1.0f);
 		// cu_sight_entity = self;
 		G->cu_sight_entity = G->self;
 		// cu_sight_entity_time = time;
 		G->cu_sight_entity_time = G->time;
 		// self.cu_show_hostile = time + 1;
-		QSETF(G->self, fld::cu_show_hostile, 785186, G->time + 1.0f);
+		QSETF(G->self, fld::cu_show_hostile, 785200, G->time + 1.0f);
 		// cu_ai_attack_finished(1);
 		qc::cu_ai_attack_finished(1.0f);
 		// return cu_TRUE;
@@ -511,7 +511,7 @@ float cu_CheckClearAttack ()
 	if (G->trace_ent != E(G->self)->enemy)
 	{
 		// if (trace_ent.classname == "player")
-		if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(53483, "player")))
 		{
 			// return cu_TRUE; // go ahead and hit a player
 			return QRET(G->TRUE_);
@@ -528,7 +528,7 @@ void cu_ai_attack_finished (float cu_t)
 {
 	QCPP_ENTERF(21884, 4);
 	// self.cu_attack_finished = time + cu_t;
-	QSETF(G->self, fld::cu_attack_finished, 785234, G->time + cu_t);
+	QSETF(G->self, fld::cu_attack_finished, 785248, G->time + cu_t);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -564,7 +564,7 @@ void cu_ai_check_refire (int cu_th)
 	if (G->cu_enemy_range == G->cVR_OffHand)
 	{
 		// self.cu_attack_finished = 0;
-		QSETF(G->self, fld::cu_attack_finished, 785255, 0.0f);
+		QSETF(G->self, fld::cu_attack_finished, 785269, 0.0f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -587,14 +587,14 @@ void cu_ai_check_refire (int cu_th)
 	if (cu_r > (E(G->self)->cu_cnt + 0.5f))
 	{
 		// self.cu_cnt += 1;
-		QSETF(G->self, fld::cu_cnt, 785273, E(G->self)->cu_cnt + 1.0f);
+		QSETF(G->self, fld::cu_cnt, 785287, E(G->self)->cu_cnt + 1.0f);
 		// self.think = cu_th;
-		QSETI(G->self, fld::think, 785275, cu_th);
+		QSETI(G->self, fld::think, 785289, cu_th);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.cu_cnt = 0;
-	QSETF(G->self, fld::cu_cnt, 785278, 0.0f);
+	QSETF(G->self, fld::cu_cnt, 785292, 0.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -607,12 +607,12 @@ void cu_nmspeed (float cu_rate)
 	if (G->cu_skill == 3.0f)
 	{
 		// self.cu_walkframe = cu_rate;
-		QSETF(G->self, fld::cu_walkframe, 785283, cu_rate);
+		QSETF(G->self, fld::cu_walkframe, 785297, cu_rate);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// self.cu_walkframe = 0.1;
-	QSETF(G->self, fld::cu_walkframe, 785286, 0.100000001f);
+	QSETF(G->self, fld::cu_walkframe, 785300, 0.100000001f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -625,7 +625,7 @@ void cu_nmfast ()
 	if (E(G->self)->health > 0.0f && E(G->self)->nextthink > 0.0f)
 	{
 		// self.nextthink = time + self.cu_walkframe;
-		QSETF(G->self, fld::nextthink, 785298, G->time + E(G->self)->cu_walkframe);
+		QSETF(G->self, fld::nextthink, 785312, G->time + E(G->self)->cu_walkframe);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -635,8 +635,8 @@ void cu_nmfast ()
 float cu_CheckAttack ()
 {
 	QCPP_ENTERF(21888, 1);
-	float cu_chance = F(77307); // (read before written on a path: the VM's slot)
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float cu_chance = F(77324); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	bool t2;
 	// if (!cu_CheckClearAttack()) return cu_FALSE;
@@ -664,7 +664,7 @@ float cu_CheckAttack ()
 		if (E(G->self)->cu_th_melee)
 		{
 			// self.cu_attack_state = cu_AS_MELEE;
-			QSETF(G->self, fld::cu_attack_state, 785323, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			QSETF(G->self, fld::cu_attack_state, 785337, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// return cu_TRUE;
 			return QRET(G->TRUE_);
 		}
@@ -685,7 +685,7 @@ float cu_CheckAttack ()
 		// cu_chance = 0.9;
 		cu_chance = 0.899999976f;
 		// self.cu_attack_finished = 0;
-		QSETF(G->self, fld::cu_attack_finished, 785335, 0.0f);
+		QSETF(G->self, fld::cu_attack_finished, 785349, 0.0f);
 	}
 	// if (time < self.cu_attack_finished) return cu_FALSE; // after melee check
 	if (G->time < E(G->self)->cu_attack_finished)
@@ -735,7 +735,7 @@ float cu_CheckAttack ()
 	if (QI(t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
-		QSETF(G->self, fld::cu_attack_state, 785363, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::cu_attack_state, 785377, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// cu_ai_attack_finished (2*random());
 		qc::cu_ai_attack_finished(2.0f * qbi::random());
 		// return cu_TRUE;
@@ -751,30 +751,30 @@ void cu_HuntTarget ()
 	QCPP_ENTERF(21889, 4);
 	int t0, t1;
 	// self.goalentity = self.enemy;
-	QSETI(G->self, fld::goalentity, 785371, E(G->self)->enemy);
+	QSETI(G->self, fld::goalentity, 785385, E(G->self)->enemy);
 	// self.ideal_yaw = cu_enemy_yaw();
 	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	QSETF(G->self, fld::ideal_yaw, 785374, F(OFS_RETURN));
+	QSETF(G->self, fld::ideal_yaw, 785388, F(OFS_RETURN));
 	// self.think = self.cu_th_run;
-	QSETI(G->self, fld::think, 785377, E(G->self)->cu_th_run);
+	QSETI(G->self, fld::think, 785391, E(G->self)->cu_th_run);
 	// self.nextthink = time + 0.05;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 785380);
+	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 785394);
 	QCPP_STOREP(t1, QI(G->time + 0.0500000007f));
 	// if (cu_skill == 3)
 	if (G->cu_skill == 3.0f)
 	{
 		// if (self.classname == "monster_tarbaby" || self.classname == "monster_army")
-		t0 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(53514, "monster_tarbaby")));
+		t0 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(53521, "monster_tarbaby")));
 		if (!t0)
 		{
-			t1 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(53644, "monster_army")));
+			t1 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(53651, "monster_army")));
 		}
 		if (QF(t0) || QF(t1))
 		{
 			// cu_ai_attack_finished(0.3);
 			qc::cu_ai_attack_finished(0.300000012f);
 			// else
-			goto s785399;
+			goto s785413;
 		}
 		// cu_ai_attack_finished(0.7);
 		qc::cu_ai_attack_finished(0.699999988f);
@@ -784,7 +784,7 @@ void cu_HuntTarget ()
 	// else cu_ai_attack_finished (1);
 	qc::cu_ai_attack_finished(1.0f);
 	// }
-s785399:
+s785413:
 	QCPP_LEAVE(); return;
 }
 
@@ -793,87 +793,87 @@ void cu_SightSound ()
 {
 	QCPP_ENTERF(21890, 3);
 	float cu_rsnd;
-	int t1 = I(87855); // (read before written on a path: the VM's slot)
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.classname == "monster_ogre" )
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53617, "monster_ogre")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53624, "monster_ogre")))
 	{
 		// sound (self, cu_CHAN_VOICE, "ogre/ogwake.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53621, "ogre/ogwake.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53628, "ogre/ogwake.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_knight" || self.classname == "monster_axegrunt")
-	t0 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(53517, "monster_knight")));
+	t0 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(53524, "monster_knight")));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(75677, "monster_axegrunt")));
+		t1 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(75684, "monster_axegrunt")));
 	}
 	if (QF(t0) || QF(t1))
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/ksight.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53622, "knight/ksight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "knight/ksight.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_shambler")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53623, "monster_shambler")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53630, "monster_shambler")))
 	{
 		// sound (self, cu_CHAN_VOICE, "shambler/ssight.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53624, "shambler/ssight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53631, "shambler/ssight.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_demon1")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53513, "monster_demon1")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53520, "monster_demon1")))
 	{
 		// sound (self, cu_CHAN_VOICE, "demon/sight2.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53625, "demon/sight2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53632, "demon/sight2.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_wizard")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53626, "monster_wizard")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53633, "monster_wizard")))
 	{
 		// sound (self, cu_CHAN_VOICE, "wizard/wsight.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53627, "wizard/wsight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53634, "wizard/wsight.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_zombie")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53628, "monster_zombie")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53635, "monster_zombie")))
 	{
 		// sound (self, cu_CHAN_VOICE, "zombie/z_idle.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "zombie/z_idle.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_dog")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53512, "monster_dog")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53519, "monster_dog")))
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/dsight.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53630, "dog/dsight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53637, "dog/dsight.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_hell_knight" )
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53631, "monster_hell_knight")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53638, "monster_hell_knight")))
 	{
 		// sound (self, cu_CHAN_VOICE, "hknight/sight1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53632, "hknight/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53639, "hknight/sight1.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_tarbaby")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53514, "monster_tarbaby")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53521, "monster_tarbaby")))
 	{
 		// sound (self, cu_CHAN_VOICE, "blob/sight1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53634, "blob/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53641, "blob/sight1.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_enforcer")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53639, "monster_enforcer")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53646, "monster_enforcer")))
 	{
 		// cu_rsnd = random();
 		cu_rsnd = qbi::random();
@@ -881,45 +881,45 @@ void cu_SightSound ()
 		if (cu_rsnd < 0.25f)
 		{
 			// sound (self, cu_CHAN_VOICE, "enforcer/sight1.wav", 1, cu_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53640, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53647, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
 			// else if (cu_rsnd < 0.5)
-			goto s785552;
+			goto s785566;
 		}
 		if (cu_rsnd < 0.5f)
 		{
 			// sound (self, cu_CHAN_VOICE, "enforcer/sight2.wav", 1, cu_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53641, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53648, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
 			// else if (cu_rsnd < 0.75)
-			goto s785552;
+			goto s785566;
 		}
 		if (cu_rsnd < 0.75f)
 		{
 			// sound (self, cu_CHAN_VOICE, "enforcer/sight3.wav", 1, cu_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53642, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53649, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
 			// else
-			goto s785552;
+			goto s785566;
 		}
 		// sound (self, cu_CHAN_VOICE, "enforcer/sight4.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53643, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53650, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_army")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53644, "monster_army")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53651, "monster_army")))
 	{
 		// sound (self, cu_CHAN_VOICE, "soldier/sight1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53645, "soldier/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53652, "soldier/sight1.wav"), 1.0f, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// else if (self.classname == "monster_shalrath")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53646, "monster_shalrath")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53653, "monster_shalrath")))
 	{
 		// sound (self, cu_CHAN_VOICE, "shalrath/sight.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53647, "shalrath/sight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53654, "shalrath/sight.wav"), 1.0f, G->TRUE_);
 	}
 	// }
-s785552:
+s785566:
 	QCPP_LEAVE(); return;
 }
 
@@ -934,7 +934,7 @@ void cu_FoundTarget ()
 	{
 		QCPP_LOOP(2);
 		t0 = qc::cu_alive(QI(QF(E(G->self)->enemy)));
-		if (QI(t0)) goto s785575;
+		if (QI(t0)) goto s785589;
 		// if (self.cu_oldenemy && cu_alive(self.cu_oldenemy))
 		t0 = QF(E(G->self)->cu_oldenemy);
 		if (QI(t0))
@@ -943,22 +943,22 @@ void cu_FoundTarget ()
 		}
 		if (!(t0 && F(OFS_RETURN))) break;
 		// self.enemy = self.cu_oldenemy;
-		QSETI(G->self, fld::enemy, 785564, E(G->self)->cu_oldenemy);
+		QSETI(G->self, fld::enemy, 785578, E(G->self)->cu_oldenemy);
 		// self.cu_oldenemy = world;
-		QSETI(G->self, fld::cu_oldenemy, 785566, G->world);
+		QSETI(G->self, fld::cu_oldenemy, 785580, G->world);
 	}
 	// else
 	// self.enemy = world;
-	QSETI(G->self, fld::enemy, 785569, G->world);
+	QSETI(G->self, fld::enemy, 785583, G->world);
 	// self.cu_th_stand();
 	QCALLD(E(G->self)->cu_th_stand);
 	// return;
 	QCPP_LEAVE(); return;
 	// cu_monster_alt_use(cu_TRUE, cu_FALSE, cu_FALSE, cu_FALSE); // fire wake target if applicable
-s785575:
+s785589:
 	qc::cu_monster_alt_use(G->TRUE_, G->cVR_OffHand, G->cVR_OffHand, G->cVR_OffHand);
 	// if (self.enemy.classname == "player")
-	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53476, "player")))
+	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player")))
 	{
 		// cu_sight_entity = self;
 		G->cu_sight_entity = G->self;
@@ -966,11 +966,11 @@ s785575:
 		G->cu_sight_entity_time = G->time;
 	}
 	// self.cu_show_hostile = time + 1; // wake up other monsters
-	QSETF(G->self, fld::cu_show_hostile, 785587, G->time + 1.0f);
+	QSETF(G->self, fld::cu_show_hostile, 785601, G->time + 1.0f);
 	// self.cu_dmgtime = time + 1;  // aggro timer
-	QSETF(G->self, fld::cu_dmgtime, 785590, G->time + 1.0f);
+	QSETF(G->self, fld::cu_dmgtime, 785604, G->time + 1.0f);
 	// self.cu_search_time = time + 3; // aggro timer
-	t1 = QCPP_ADDRESS(G->self, fld::cu_search_time, 785593);
+	t1 = QCPP_ADDRESS(G->self, fld::cu_search_time, 785607);
 	QCPP_STOREP(t1, QI(G->time + 3.0f));
 	// cu_SightSound ();
 	qc::cu_SightSound();
@@ -983,12 +983,12 @@ s785575:
 	if (t0 && QF(t1))
 	{
 		// self.velocity = self.movedir;
-		QSETV3(G->self, fld::velocity, 785604, E(G->self)->movedir);
+		QSETV3(G->self, fld::velocity, 785618, E(G->self)->movedir);
 		// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 		F(OFS_RETURN) = qc::cu_not(E(G->self)->flags, G->FL_ONGROUND_);
-		QSETF(G->self, fld::flags, 785609, F(OFS_RETURN));
+		QSETF(G->self, fld::flags, 785623, F(OFS_RETURN));
 		// self.movedir = '0 0 0'; // don't leap again if an infight starts
-		QSETV3(G->self, fld::movedir, 785611, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::movedir, 785625, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// cu_HuntTarget ();
 	qc::cu_HuntTarget();
@@ -1040,7 +1040,7 @@ float cu_FilterTarget (int cu_client)
 float cu_FindTarget ()
 {
 	QCPP_ENTERF(21893, 3);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_r, t0;
 	int cu_client;
 	// if ( cu_sight_entity_time >= time - 0.1 && ( !(self.spawnflags & cu_SPAWN_AMBUSH ) ) )
@@ -1055,7 +1055,7 @@ float cu_FindTarget ()
 		cu_client = G->cu_sight_entity;
 		// if (cu_client.enemy == self.enemy)
 		t1 = QF(E(G->self)->enemy);
-		if (!(E(cu_client)->enemy == QI(t1))) goto s785660;
+		if (!(E(cu_client)->enemy == QI(t1))) goto s785674;
 		// return cu_FALSE;
 		return QRET(0.0f);
 	}
@@ -1068,7 +1068,7 @@ float cu_FindTarget ()
 		return QRET(0.0f);
 	}
 	// if (cu_client == self.enemy)
-s785660:
+s785674:
 	if (cu_client == E(G->self)->enemy)
 	{
 		// return cu_FALSE;
@@ -1082,7 +1082,7 @@ s785660:
 		return QRET(0.0f);
 	}
 	// if (cu_client.classname != "player" && !cu_FilterTarget(cu_client.enemy))
-	t0 = QCPP_SNE(E(cu_client)->classname, QSTR(53476, "player"));
+	t0 = QCPP_SNE(E(cu_client)->classname, QSTR(53483, "player"));
 	if (QI(t0))
 	{
 		t1 = !qc::cu_FilterTarget(QI(QF(E(cu_client)->enemy)));
@@ -1110,7 +1110,7 @@ s785660:
 		{
 			t1 = !qc::cu_infront(cu_client);
 		}
-		if (!(t0 && t1)) goto s785707;
+		if (!(t0 && t1)) goto s785721;
 		// return cu_FALSE;
 		return QRET(0.0f);
 	}
@@ -1127,7 +1127,7 @@ s785660:
 		}
 		// if (cu_has_invis(cu_client))
 	}
-s785707:
+s785721:
 	t0 = qc::cu_has_invis(cu_client) != 0.0f;
 	if (QI(t0))
 	{
@@ -1135,12 +1135,12 @@ s785707:
 		t0 = cu_r == G->cVR_OffHand;
 		if (QI(t0))
 		{
-			t1 = QCPP_SEQ(E(G->self)->classname, QSTR(53512, "monster_dog"));
+			t1 = QCPP_SEQ(E(G->self)->classname, QSTR(53519, "monster_dog"));
 		}
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = QCPP_SEQ(E(cu_client)->classname, QSTR(53476, "player"));
+			t1 = QCPP_SEQ(E(cu_client)->classname, QSTR(53483, "player"));
 		}
 		if (!(t0 && t1))
 		{
@@ -1159,17 +1159,17 @@ s785707:
 			// self.enemy = cu_client;
 		}
 	}
-	QSETI(G->self, fld::enemy, 785728, cu_client);
+	QSETI(G->self, fld::enemy, 785742, cu_client);
 	// if (self.enemy.classname != "player")
-	if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53476, "player"))))
+	if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"))))
 	{
 		// self.enemy = self.enemy.enemy; // angered by a monster angering, use its enemy
-		QSETI(G->self, fld::enemy, 785736, E(E(G->self)->enemy)->enemy);
+		QSETI(G->self, fld::enemy, 785750, E(E(G->self)->enemy)->enemy);
 		// if (self.enemy.classname != "player")
-		if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53476, "player"))))
+		if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"))))
 		{
 			// self.enemy = world;
-			QSETI(G->self, fld::enemy, 785742, G->world);
+			QSETI(G->self, fld::enemy, 785756, G->world);
 			// return cu_FALSE;
 			return QRET(0.0f);
 		}
@@ -1189,7 +1189,7 @@ void cu_ai_freeze_monster (int cu_m)
 	if (cu_m == G->world)
 	{
 		// error("tried to freeze the world");
-		QBUILTIN(qb::error, QSTR(75678, "tried to freeze the world"));
+		QBUILTIN(qb::error, QSTR(75685, "tried to freeze the world"));
 	}
 	// if (cu_m.nextthink > time + 0.11 || cu_m.nextthink < time)
 	t1 = G->time + 0.109999999f;
@@ -1199,23 +1199,23 @@ void cu_ai_freeze_monster (int cu_m)
 		QCPP_LEAVE(); return;
 	}
 	// cu_m.nextthink = time + cu_A_SHITLOAD;
-	QSETF(cu_m, fld::nextthink, 785761, G->time + G->cu_A_SHITLOAD);
+	QSETF(cu_m, fld::nextthink, 785775, G->time + G->cu_A_SHITLOAD);
 	// cu_m.button0 = cu_m.movetype;
-	QSETF(cu_m, fld::button0, 785764, E(cu_m)->movetype);
+	QSETF(cu_m, fld::button0, 785778, E(cu_m)->movetype);
 	// cu_m.button1 = cu_m.solid;
-	QSETF(cu_m, fld::button1, 785767, E(cu_m)->solid);
+	QSETF(cu_m, fld::button1, 785781, E(cu_m)->solid);
 	// cu_m.button2 = cu_m.takedamage;
-	QSETF(cu_m, fld::button2, 785770, E(cu_m)->takedamage);
+	QSETF(cu_m, fld::button2, 785784, E(cu_m)->takedamage);
 	// cu_m.oldorigin = cu_m.velocity;
-	QSETV3(cu_m, fld::oldorigin, 785773, E(cu_m)->velocity);
+	QSETV3(cu_m, fld::oldorigin, 785787, E(cu_m)->velocity);
 	// cu_m.movetype = cu_MOVETYPE_NONE;
-	QSETF(cu_m, fld::movetype, 785775, 0.0f);
+	QSETF(cu_m, fld::movetype, 785789, 0.0f);
 	// cu_m.solid = cu_SOLID_NOT;
-	QSETF(cu_m, fld::solid, 785777, 0.0f);
+	QSETF(cu_m, fld::solid, 785791, 0.0f);
 	// cu_m.takedamage = cu_DAMAGE_NO;
-	QSETF(cu_m, fld::takedamage, 785779, 0.0f);
+	QSETF(cu_m, fld::takedamage, 785793, 0.0f);
 	// cu_m.velocity = cu_VEC_ORIGIN;
-	QSETV3(cu_m, fld::velocity, 785781, G->VEC_ORIGIN_);
+	QSETV3(cu_m, fld::velocity, 785795, G->VEC_ORIGIN_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1224,13 +1224,13 @@ void cu_ai_freeze_monster (int cu_m)
 void cu_ai_unfreeze_monster (int cu_m)
 {
 	QCPP_ENTERF(21895, 2);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (cu_m == world)
 	if (cu_m == G->world)
 	{
 		// error("tried to unfreeze the world");
-		QBUILTIN(qb::error, QSTR(75679, "tried to unfreeze the world"));
+		QBUILTIN(qb::error, QSTR(75686, "tried to unfreeze the world"));
 	}
 	// if (!cu_m.button0 && !cu_m.button1 && !cu_m.button2)
 	t0 = !E(cu_m)->button0;
@@ -1245,19 +1245,19 @@ void cu_ai_unfreeze_monster (int cu_m)
 	}
 	// cu_m.nextthink = time + random() * 0.1 + 0.01;
 	t0 = qbi::random() * 0.100000001f;
-	QSETF(cu_m, fld::nextthink, 785804, (G->time + t0) + 0.00999999978f);
+	QSETF(cu_m, fld::nextthink, 785818, (G->time + t0) + 0.00999999978f);
 	// cu_m.movetype = cu_m.button0;
-	QSETF(cu_m, fld::movetype, 785807, E(cu_m)->button0);
+	QSETF(cu_m, fld::movetype, 785821, E(cu_m)->button0);
 	// cu_m.solid = cu_m.button1;
-	QSETF(cu_m, fld::solid, 785810, E(cu_m)->button1);
+	QSETF(cu_m, fld::solid, 785824, E(cu_m)->button1);
 	// cu_m.takedamage = cu_m.button2;
-	QSETF(cu_m, fld::takedamage, 785813, E(cu_m)->button2);
+	QSETF(cu_m, fld::takedamage, 785827, E(cu_m)->button2);
 	// cu_m.velocity = cu_m.oldorigin;
-	QSETV3(cu_m, fld::velocity, 785816, E(cu_m)->oldorigin);
+	QSETV3(cu_m, fld::velocity, 785830, E(cu_m)->oldorigin);
 	// cu_m.button0 = cu_m.button1 = cu_m.button2 = 0;
-	QSETF(cu_m, fld::button2, 785818, 0.0f);
-	QSETF(cu_m, fld::button1, 785820, 0.0f);
-	QSETF(cu_m, fld::button0, 785822, 0.0f);
+	QSETF(cu_m, fld::button2, 785832, 0.0f);
+	QSETF(cu_m, fld::button1, 785834, 0.0f);
+	QSETF(cu_m, fld::button0, 785836, 0.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1288,55 +1288,55 @@ void cu_path_corner_touch ()
 	{
 		// other.goalentity = cu_findunlocked(world, targetname, self.target);
 		I(OFS_RETURN) = qc::cu_findunlocked(G->world, fld::targetname, QI(QF(E(G->self)->target)));
-		QSETI(G->other, fld::goalentity, 785843, I(OFS_RETURN));
+		QSETI(G->other, fld::goalentity, 785857, I(OFS_RETURN));
 		// else
 		// other.goalentity = world;
 	}
 	else
 	{
-		QSETI(G->other, fld::goalentity, 785846, G->world);
+		QSETI(G->other, fld::goalentity, 785860, G->world);
 		// if (!other.goalentity)
 	}
 	if (!E(G->other)->goalentity)
 	{
 		// other.pausetime = time + cu_A_SHITLOAD;
-		QSETF(G->other, fld::pausetime, 785851, G->time + G->cu_A_SHITLOAD);
+		QSETF(G->other, fld::pausetime, 785865, G->time + G->cu_A_SHITLOAD);
 		// other.think = other.cu_th_stand;
-		QSETI(G->other, fld::think, 785854, E(G->other)->cu_th_stand);
+		QSETI(G->other, fld::think, 785868, E(G->other)->cu_th_stand);
 		// if (self.angles_y)
 		if (E(G->self)->angles.y != 0.0f)
 		{
 			// other.ideal_yaw = self.angles_y;
-			QSETF(G->other, fld::ideal_yaw, 785860, E(G->self)->angles.y);
+			QSETF(G->other, fld::ideal_yaw, 785874, E(G->self)->angles.y);
 		}
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// if (other.classname == "monster_ogre")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53617, "monster_ogre")))
+	if (QCPP_SEQ(E(G->other)->classname, QSTR(53624, "monster_ogre")))
 	{
 		// sound (other, cu_CHAN_VOICE, "ogre/ogdrag.wav", 1, cu_ATTN_IDLE);// play chainsaw drag sound
-		qc::sound(G->other, G->VR_ATT_DAGGER_, QSTR(53618, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->other, G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// if (self.wait)
 	if (E(G->self)->wait != 0.0f)
 	{
 		// other.pausetime = time + self.wait;
-		QSETF(G->other, fld::pausetime, 785877, G->time + E(G->self)->wait);
+		QSETF(G->other, fld::pausetime, 785891, G->time + E(G->self)->wait);
 		// other.think = other.cu_th_stand;
-		QSETI(G->other, fld::think, 785880, E(G->other)->cu_th_stand);
+		QSETI(G->other, fld::think, 785894, E(G->other)->cu_th_stand);
 		// if (self.angles_y)
 		if (E(G->self)->angles.y != 0.0f)
 		{
 			// other.ideal_yaw = self.angles_y;
-			QSETF(G->other, fld::ideal_yaw, 785886, E(G->self)->angles.y);
+			QSETF(G->other, fld::ideal_yaw, 785900, E(G->self)->angles.y);
 		}
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// other.ideal_yaw = vectoyaw(other.goalentity.origin - other.origin);
 	QBUILTIN(qb::vectoyaw, E(E(G->other)->goalentity)->origin - E(G->other)->origin);
-	QSETF(G->other, fld::ideal_yaw, 785894, F(OFS_RETURN));
+	QSETF(G->other, fld::ideal_yaw, 785908, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1372,7 +1372,7 @@ void cu_path_corner ()
 	{
 		// cu_dprint3("path_corner with no targetname at ", vtos(self.origin), "\n");
 		QBUILTIN(qb::vtos, E(G->self)->origin);
-		qc::cu_dprint3(QSTR(75680, "path_corner with no targetname at "), QI(F(OFS_RETURN)), QSTR(53503, "\n"));
+		qc::cu_dprint3(QSTR(75687, "path_corner with no targetname at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
@@ -1385,13 +1385,13 @@ void cu_path_corner ()
 		if (E(G->self)->pausetime != 0.0f)
 		{
 			// self.wait = self.pausetime;
-			QSETF(G->self, fld::wait, 785919, E(G->self)->pausetime);
+			QSETF(G->self, fld::wait, 785933, E(G->self)->pausetime);
 		}
 		// self.solid = cu_SOLID_TRIGGER;
 	}
-	QSETF(G->self, fld::solid, 785921, G->TRUE_);
+	QSETF(G->self, fld::solid, 785935, G->TRUE_);
 	// self.touch = cu_path_corner_touch;
-	QSETI(G->self, fld::touch, 785923, G->cu_path_corner_touch);
+	QSETI(G->self, fld::touch, 785937, G->cu_path_corner_touch);
 	// setsize (self, '-8 -8 -8', '8 8 8');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// }
@@ -1404,16 +1404,16 @@ void cu_victim_path_expand ()
 	QCPP_ENTERF(21898, 7);
 	glm::vec3 v0;
 	// self.cu_cnt += 1;
-	QSETF(G->self, fld::cu_cnt, 785932, E(G->self)->cu_cnt + 1.0f);
+	QSETF(G->self, fld::cu_cnt, 785946, E(G->self)->cu_cnt + 1.0f);
 	// if (self.cu_cnt > 4)
 	if (E(G->self)->cu_cnt > 4.0f)
 	{
 		// setsize(self, self.mins - '512 512 0', self.maxs + '512 512 0');
 		QBUILTIN(qb::setsize, G->self, E(G->self)->mins - glm::vec3(512.0f, 512.0f, 0.0f), E(G->self)->maxs + glm::vec3(512.0f, 512.0f, 0.0f));
 		// self.think = cu_SUB_Remove;
-		QSETI(G->self, fld::think, 785945, G->cu_SUB_Remove);
+		QSETI(G->self, fld::think, 785959, G->cu_SUB_Remove);
 		// self.nextthink = time + 0.2;
-		QSETF(G->self, fld::nextthink, 785948, G->time + 0.200000003f);
+		QSETF(G->self, fld::nextthink, 785962, G->time + 0.200000003f);
 		// force_retouch = 2;
 		G->force_retouch = 2.0f;
 		// return;
@@ -1423,7 +1423,7 @@ void cu_victim_path_expand ()
 	v0 = E(G->self)->mins - (glm::vec3(64.0f, 64.0f, 0.0f) * E(G->self)->cu_cnt);
 	QBUILTIN(qb::setsize, G->self, v0, E(G->self)->maxs + (glm::vec3(64.0f, 64.0f, 0.0f) * E(G->self)->cu_cnt));
 	// self.nextthink = time + 2 * (5-self.cu_cnt);
-	QSETF(G->self, fld::nextthink, 785968, G->time + (2.0f * (5.0f - E(G->self)->cu_cnt)));
+	QSETF(G->self, fld::nextthink, 785982, G->time + (2.0f * (5.0f - E(G->self)->cu_cnt)));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1432,13 +1432,13 @@ void cu_victim_path_expand ()
 void cu_ai_approach_victim (int cu_vic)
 {
 	QCPP_ENTERF(21899, 2);
-	int t1 = I(87855); // (read before written on a path: the VM's slot)
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int cu_targ, t0;
 	// if (cu_vic.enemy && cu_vic.enemy.classname == "victim_path")
 	t0 = E(cu_vic)->enemy;
 	if (t0)
 	{
-		t1 = QI(QCPP_SEQ(E(E(cu_vic)->enemy)->classname, QSTR(75684, "victim_path")));
+		t1 = QI(QCPP_SEQ(E(E(cu_vic)->enemy)->classname, QSTR(75691, "victim_path")));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -1451,26 +1451,26 @@ void cu_ai_approach_victim (int cu_vic)
 	{
 		cu_targ = QBUILTINI(qb::spawn);
 		// cu_targ.classname = "victim_path";
-		QSETI(cu_targ, fld::classname, 785982, QSTR(75684, "victim_path"));
+		QSETI(cu_targ, fld::classname, 785996, QSTR(75691, "victim_path"));
 		// cu_targ.solid = cu_SOLID_TRIGGER;
-		QSETF(cu_targ, fld::solid, 785984, G->TRUE_);
+		QSETF(cu_targ, fld::solid, 785998, G->TRUE_);
 		// setorigin(cu_targ, self.goalentity.origin);
 		QBUILTIN(qb::setorigin, cu_targ, E(E(G->self)->goalentity)->origin);
 		// setsize (cu_targ, '-64 -64 -512', '64 64 1024');
 		QBUILTIN(qb::setsize, cu_targ, glm::vec3(-64.0f, -64.0f, -512.0f), glm::vec3(64.0f, 64.0f, 1024.0f));
 		// cu_targ.touch = cu_path_corner_touch;
-		QSETI(cu_targ, fld::touch, 785994, G->cu_path_corner_touch);
+		QSETI(cu_targ, fld::touch, 786008, G->cu_path_corner_touch);
 		// cu_targ.think = cu_victim_path_expand;
-		QSETI(cu_targ, fld::think, 785996, G->cu_victim_path_expand);
+		QSETI(cu_targ, fld::think, 786010, G->cu_victim_path_expand);
 		// cu_targ.nextthink = time + 5;
-		QSETF(cu_targ, fld::nextthink, 785999, G->time + 5.0f);
+		QSETF(cu_targ, fld::nextthink, 786013, G->time + 5.0f);
 		// cu_targ.cu_lifetime_finished = time + 10;
-		QSETF(cu_targ, fld::cu_lifetime_finished, 786002, G->time + 10.0f);
+		QSETF(cu_targ, fld::cu_lifetime_finished, 786016, G->time + 10.0f);
 		// cu_vic.enemy = cu_targ;
-		QSETI(cu_vic, fld::enemy, 786004, cu_targ);
+		QSETI(cu_vic, fld::enemy, 786018, cu_targ);
 		// self.goalentity = cu_targ;
 	}
-	QSETI(G->self, fld::goalentity, 786006, cu_targ);
+	QSETI(G->self, fld::goalentity, 786020, cu_targ);
 	// self.cu_th_walk ();
 	QCALLD(E(G->self)->cu_th_walk);
 	// }
@@ -1482,14 +1482,14 @@ float cu_ai_check_liquid ()
 {
 	QCPP_ENTERF(21900, 3);
 	float cu_wl, cu_wt;
-	int t3 = I(87855); // (read before written on a path: the VM's slot)
+	int t3 = I(87872); // (read before written on a path: the VM's slot)
 	int t2;
 	glm::vec3 cu_wtt;
 	// if (self.cu_type == "boss" || self.classname == "monster_rotfish")
-	t2 = QI(QCPP_SEQ(E(G->self)->cu_type, QSTR(61599, "boss")));
+	t2 = QI(QCPP_SEQ(E(G->self)->cu_type, QSTR(61606, "boss")));
 	if (!t2)
 	{
-		t3 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(75691, "monster_rotfish")));
+		t3 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(75698, "monster_rotfish")));
 	}
 	if (QF(t2) || QF(t3))
 	{
@@ -1513,7 +1513,7 @@ float cu_ai_check_liquid ()
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_LIQUID_IMMUNE);
 		F(OFS_RETURN) = qc::cu_not(E(G->self)->cu_customflags, G->FL_ONGROUND_);
-		QSETF(G->self, fld::cu_customflags, 786030, F(OFS_RETURN));
+		QSETF(G->self, fld::cu_customflags, 786044, F(OFS_RETURN));
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -1547,11 +1547,11 @@ void cu_ai_face ()
 	if ((float)((int)E(G->self)->flags & (int)3.0f) != 0.0f)
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 786064, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 786078, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// self.ideal_yaw = cu_enemy_yaw();
 	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	QSETF(G->self, fld::ideal_yaw, 786067, F(OFS_RETURN));
+	QSETF(G->self, fld::ideal_yaw, 786081, F(OFS_RETURN));
 	// ChangeYaw ();
 	QBUILTIN(qb::ChangeYaw);
 	// }
@@ -1569,14 +1569,14 @@ void cu_ai_floatmove_start ()
 		QCPP_LEAVE(); return;
 	}
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 786076, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 786090, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.movetype = cu_MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 786078, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 786092, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.oldorigin = self.origin;
-	QSETV3(G->self, fld::oldorigin, 786081, E(G->self)->origin);
+	QSETV3(G->self, fld::oldorigin, 786095, E(G->self)->origin);
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 	F(OFS_RETURN) = qc::cu_not(E(G->self)->flags, G->FL_ONGROUND_);
-	QSETF(G->self, fld::flags, 786086, F(OFS_RETURN));
+	QSETF(G->self, fld::flags, 786100, F(OFS_RETURN));
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -1647,7 +1647,7 @@ float cu_ai_floatmove_ceilcheck ()
 float cu_ai_fishmovecheck ()
 {
 	QCPP_ENTERF(21905, 2);
-	float t1 = F(87855); // (read before written on a path: the VM's slot)
+	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_opc;
 	bool t0;
 	// cu_opc = pointcontents(self.oldorigin);
@@ -1678,8 +1678,8 @@ float cu_ai_fishmovecheck ()
 float cu_ai_floatmove_vertical_nav ()
 {
 	QCPP_ENTERF(21906, 3);
-	float cu_bl_high = F(77309); // (read before written on a path: the VM's slot)
-	float cu_bl_low = F(77310); // (read before written on a path: the VM's slot)
+	float cu_bl_high = F(77326); // (read before written on a path: the VM's slot)
+	float cu_bl_low = F(77327); // (read before written on a path: the VM's slot)
 	float t1;
 	glm::vec3 cu_dir, cu_org;
 	// if (!(self.flags & cu_FL_FLY))
@@ -1738,7 +1738,7 @@ float cu_ai_floatmove_vertical_nav ()
 	if (cu_bl_low != 0.0f)
 	{
 		// self.height += 16;
-		QSETF(G->self, fld::height, 786216, E(G->self)->height + 16.0f);
+		QSETF(G->self, fld::height, 786230, E(G->self)->height + 16.0f);
 		// return cu_TRUE;
 		return QRET(G->TRUE_);
 	}
@@ -1746,7 +1746,7 @@ float cu_ai_floatmove_vertical_nav ()
 	if (cu_bl_high != 0.0f)
 	{
 		// self.height -= 16;
-		QSETF(G->self, fld::height, 786223, E(G->self)->height - 16.0f);
+		QSETF(G->self, fld::height, 786237, E(G->self)->height - 16.0f);
 	}
 	// return cu_TRUE;
 	return QRET(G->TRUE_);
@@ -1766,7 +1766,7 @@ void cu_ai_floatmove_finish (float cu_dist)
 		QCPP_LEAVE(); return;
 	}
 	// self.movetype = cu_MOVETYPE_FLY;
-	QSETF(G->self, fld::movetype, 786231, G->AID_LAVA_NAILS_);
+	QSETF(G->self, fld::movetype, 786245, G->AID_LAVA_NAILS_);
 	// cu_move = self.origin - self.oldorigin;
 	cu_move = E(G->self)->origin - E(G->self)->oldorigin;
 	// if (pointcontents(self.origin) == cu_CONTENT_SOLID)
@@ -1776,7 +1776,7 @@ void cu_ai_floatmove_finish (float cu_dist)
 		// setorigin(self, self.oldorigin);
 		QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 786243, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 786257, glm::vec3(0.0f, 0.0f, 0.0f));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1784,14 +1784,14 @@ void cu_ai_floatmove_finish (float cu_dist)
 	if (qbi::vlen(cu_move) > (cu_dist + 16.0f))
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 786251, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 786265, glm::vec3(0.0f, 0.0f, 0.0f));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// cu_interv = cu_max(0.01, self.nextthink - time);
 	cu_interv = qc::cu_max(0.00999999978f, E(G->self)->nextthink - G->time);
 	// if (self.goalentity.classname == "path_corner")
-	if (QCPP_SEQ(E(E(G->self)->goalentity)->classname, QSTR(55356, "path_corner")))
+	if (QCPP_SEQ(E(E(G->self)->goalentity)->classname, QSTR(55363, "path_corner")))
 	{
 		// cu_dst = self.goalentity.origin - self.origin;
 		cu_dst = E(E(G->self)->goalentity)->origin - E(G->self)->origin;
@@ -1819,14 +1819,14 @@ void cu_ai_floatmove_finish (float cu_dist)
 			{
 				// self.height -= cu_min(4, self.height - self.cu_jump_flag);
 				F(OFS_RETURN) = qc::cu_min(4.0f, E(G->self)->height - E(G->self)->cu_jump_flag);
-				QSETF(G->self, fld::height, 786299, E(G->self)->height - F(OFS_RETURN));
+				QSETF(G->self, fld::height, 786313, E(G->self)->height - F(OFS_RETURN));
 				// else
 				// self.height += cu_min(4, self.cu_jump_flag - self.height);
 			}
 			else
 			{
 				F(OFS_RETURN) = qc::cu_min(4.0f, E(G->self)->cu_jump_flag - E(G->self)->height);
-				QSETF(G->self, fld::height, 786310, E(G->self)->height + F(OFS_RETURN));
+				QSETF(G->self, fld::height, 786324, E(G->self)->height + F(OFS_RETURN));
 				// float cu_engine_rise_to = self.enemy.origin_z + 30;
 			}
 		}
@@ -1887,7 +1887,7 @@ void cu_ai_floatmove_finish (float cu_dist)
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
 	// self.velocity = cu_move / cu_interv;
 	v0 = cu_move * (1.0f / cu_interv);
-	QSETV3(G->self, fld::velocity, 786370, v0);
+	QSETV3(G->self, fld::velocity, 786384, v0);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -2005,7 +2005,7 @@ void cu_ai_rush (float cu_d)
 					if (F(OFS_RETURN) != G->cVR_OffHand || !qc::cu_visible(QI(QF(E(G->self)->enemy))))
 					{
 						// self.think = self.cu_th_run;
-						QSETI(G->self, fld::think, 786458, E(G->self)->cu_th_run);
+						QSETI(G->self, fld::think, 786472, E(G->self)->cu_th_run);
 						// cu_ai_attack_finished(0.4); // take a half second to get around the obstacle
 						qc::cu_ai_attack_finished(0.400000006f);
 						// return;
@@ -2016,7 +2016,7 @@ void cu_ai_rush (float cu_d)
 			}
 		}
 	}
-	QSETV3(G->self, fld::oldorigin, 786464, E(G->self)->origin);
+	QSETV3(G->self, fld::oldorigin, 786478, E(G->self)->origin);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -2044,7 +2044,7 @@ float cu_ai_charge (float cu_d)
 		{
 			// if (cu_walkmove_jitter(self.ideal_yaw, 1))
 			t0 = qc::cu_walkmove_jitter(E(G->self)->ideal_yaw, 1.0f) != 0.0f;
-			if (!QI(t0)) goto s786493;
+			if (!QI(t0)) goto s786507;
 			// return cu_TRUE;
 			return QRET(G->TRUE_);
 		}
@@ -2054,7 +2054,7 @@ float cu_ai_charge (float cu_d)
 	// return cu_TRUE;
 	return QRET(G->TRUE_);
 	// return cu_FALSE;
-s786493:
+s786507:
 	return QRET(0.0f);
 }
 
@@ -2072,7 +2072,7 @@ void cu_ai_charge_side ()
 	}
 	// self.ideal_yaw = cu_enemy_yaw();
 	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	QSETF(G->self, fld::ideal_yaw, 786499, F(OFS_RETURN));
+	QSETF(G->self, fld::ideal_yaw, 786513, F(OFS_RETURN));
 	// ChangeYaw ();
 	QBUILTIN(qb::ChangeYaw);
 	// makevectors (self.angles);
@@ -2235,7 +2235,7 @@ void cu_ai_stand ()
 	if ((float)((int)E(G->self)->flags & (int)3.0f) != 0.0f)
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 786607, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 786621, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// if (cu_FindTarget ())
 	t0 = qc::cu_FindTarget() != 0.0f;
@@ -2283,7 +2283,7 @@ void cu_ai_run_melee ()
 	int t0;
 	// self.ideal_yaw = cu_enemy_yaw();
 	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	QSETF(G->self, fld::ideal_yaw, 786630, F(OFS_RETURN));
+	QSETF(G->self, fld::ideal_yaw, 786644, F(OFS_RETURN));
 	// ChangeYaw ();
 	QBUILTIN(qb::ChangeYaw);
 	// if (cu_FacingIdeal())
@@ -2293,7 +2293,7 @@ void cu_ai_run_melee ()
 		// self.cu_th_melee ();
 		QCALLD(E(G->self)->cu_th_melee);
 		// self.cu_attack_state = cu_AS_STRAIGHT;
-		QSETF(G->self, fld::cu_attack_state, 786638, G->TRUE_);
+		QSETF(G->self, fld::cu_attack_state, 786652, G->TRUE_);
 	}
 	// }
 	QCPP_LEAVE(); return;
@@ -2306,7 +2306,7 @@ void cu_ai_run_missile ()
 	int t0;
 	// self.ideal_yaw = cu_enemy_yaw();
 	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	QSETF(G->self, fld::ideal_yaw, 786642, F(OFS_RETURN));
+	QSETF(G->self, fld::ideal_yaw, 786656, F(OFS_RETURN));
 	// ChangeYaw ();
 	QBUILTIN(qb::ChangeYaw);
 	// if (cu_FacingIdeal())
@@ -2316,12 +2316,12 @@ void cu_ai_run_missile ()
 		// self.cu_th_missile ();
 		QCALLD(E(G->self)->cu_th_missile);
 		// self.cu_attack_state = cu_AS_STRAIGHT;
-		QSETF(G->self, fld::cu_attack_state, 786650, G->TRUE_);
+		QSETF(G->self, fld::cu_attack_state, 786664, G->TRUE_);
 		// }
 		QCPP_LEAVE(); return;
 	}
 	// self.cu_attack_finished = 0;
-	QSETF(G->self, fld::cu_attack_finished, 786653, 0.0f);
+	QSETF(G->self, fld::cu_attack_finished, 786667, 0.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -2334,7 +2334,7 @@ void cu_ai_run_slide (float cu_dist)
 	int t0;
 	// self.ideal_yaw = cu_enemy_yaw();
 	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	QSETF(G->self, fld::ideal_yaw, 786657, F(OFS_RETURN));
+	QSETF(G->self, fld::ideal_yaw, 786671, F(OFS_RETURN));
 	// ChangeYaw ();
 	QBUILTIN(qb::ChangeYaw);
 	// if (self.cu_customflags & cu_CFL_LEFTY)
@@ -2358,7 +2358,7 @@ void cu_ai_run_slide (float cu_dist)
 	}
 	// self.cu_customflags = cu_xor(self.cu_customflags, cu_CFL_LEFTY);
 	F(OFS_RETURN) = qc::cu_xor(E(G->self)->cu_customflags, G->TRUE_);
-	QSETF(G->self, fld::cu_customflags, 786677, F(OFS_RETURN));
+	QSETF(G->self, fld::cu_customflags, 786691, F(OFS_RETURN));
 	// cu_walkmoveplus (self.ideal_yaw - cu_ofs, cu_dist);
 	qc::cu_walkmoveplus(E(G->self)->ideal_yaw - cu_ofs, cu_dist);
 	// }
@@ -2370,7 +2370,7 @@ void cu_ai_run (float cu_dist)
 {
 	QCPP_ENTERF(21926, 1);
 	float t0;
-	int t1 = I(87855); // (read before written on a path: the VM's slot)
+	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int cu_e;
 	// if (!cu_ai_check_liquid()) return; // died in slime/lava already
 	t0 = qc::cu_ai_check_liquid();
@@ -2379,15 +2379,15 @@ void cu_ai_run (float cu_dist)
 		QCPP_LEAVE(); return;
 	}
 	// if (self.enemy.classname != "player" && self.cu_oldenemy.classname == "player")
-	t0 = QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53476, "player"));
+	t0 = QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"));
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(E(G->self)->cu_oldenemy)->classname, QSTR(53476, "player")));
+		t1 = QI(QCPP_SEQ(E(E(G->self)->cu_oldenemy)->classname, QSTR(53483, "player")));
 	}
 	if (t0 && QF(t1))
 	{
 		// self.frags += 1;
-		QSETF(G->self, fld::frags, 786699, E(G->self)->frags + 1.0f);
+		QSETF(G->self, fld::frags, 786713, E(G->self)->frags + 1.0f);
 		// if (((self.cu_customflags & cu_CFL_MELEEONLY) && self.frags > 100) || self.frags > 150)
 		t0 = (float)((int)E(G->self)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 		t1 = QI(t0 != 0.0f);
@@ -2403,9 +2403,9 @@ void cu_ai_run (float cu_dist)
 		if (t0 || QF(t1))
 		{
 			// self.frags = 0;
-			QSETF(G->self, fld::frags, 786713, 0.0f);
+			QSETF(G->self, fld::frags, 786727, 0.0f);
 			// self.enemy = self.cu_oldenemy;
-			t1 = QCPP_ADDRESS(G->self, fld::enemy, 786716);
+			t1 = QCPP_ADDRESS(G->self, fld::enemy, 786730);
 			QCPP_STOREP(t1, E(G->self)->cu_oldenemy);
 			// cu_FoundTarget();
 			qc::cu_FoundTarget();
@@ -2418,15 +2418,15 @@ void cu_ai_run (float cu_dist)
 		// cu_e = self.enemy;
 		cu_e = E(G->self)->enemy;
 		// self.enemy = world;
-		QSETI(G->self, fld::enemy, 786724, G->world);
+		QSETI(G->self, fld::enemy, 786738, G->world);
 		// self.frags = 0;
-		QSETF(G->self, fld::frags, 786726, 0.0f);
+		QSETF(G->self, fld::frags, 786740, 0.0f);
 		// if (cu_alive(self.cu_oldenemy))
 		t0 = qc::cu_alive(QI(QF(E(G->self)->cu_oldenemy))) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.cu_oldenemy;
-			QSETI(G->self, fld::enemy, 786733, E(G->self)->cu_oldenemy);
+			QSETI(G->self, fld::enemy, 786747, E(G->self)->cu_oldenemy);
 			// cu_HuntTarget();
 			qc::cu_HuntTarget();
 			// else
@@ -2434,7 +2434,7 @@ void cu_ai_run (float cu_dist)
 		}
 		else
 		{
-			if (QCPP_SEQ(E(cu_e)->classname, QSTR(53476, "player")))
+			if (QCPP_SEQ(E(cu_e)->classname, QSTR(53483, "player")))
 			{
 				// if (!coop || !(cu_ReprioritizeEnemy()))
 				t0 = !G->coop;
@@ -2442,18 +2442,18 @@ void cu_ai_run (float cu_dist)
 				{
 					t1 = QI(!qc::cu_ReprioritizeEnemy());
 				}
-				if (!(t0 || QF(t1))) goto s786753;
+				if (!(t0 || QF(t1))) goto s786767;
 				// cu_ai_approach_victim(cu_e);
 				qc::cu_ai_approach_victim(cu_e);
 				// return;
 				QCPP_LEAVE(); return;
 			}
 			// self.goalentity = world;
-			QSETI(G->self, fld::goalentity, 786749, G->world);
+			QSETI(G->self, fld::goalentity, 786763, G->world);
 			// self.cu_th_stand ();
 			QCALLD(E(G->self)->cu_th_stand);
 			// return;
-s786753:
+s786767:
 			QCPP_LEAVE(); return;
 			// cu_enemy_vis = cu_visible(self.enemy);
 		}
@@ -2496,7 +2496,7 @@ s786753:
 			if (E(G->self)->cu_attack_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
 				// self.cu_attack_finished = 0;
-				QSETF(G->self, fld::cu_attack_finished, 786787, 0.0f);
+				QSETF(G->self, fld::cu_attack_finished, 786801, 0.0f);
 				// cu_ai_run_melee ();
 				qc::cu_ai_run_melee();
 				// return;
@@ -2534,7 +2534,7 @@ void cu_ai_nop ()
 	if ((float)((int)E(G->self)->flags & (int)3.0f) != 0.0f)
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity, 786810, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity, 786824, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// }
 	QCPP_LEAVE(); return;

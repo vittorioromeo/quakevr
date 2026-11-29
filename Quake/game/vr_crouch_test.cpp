@@ -49,13 +49,13 @@ namespace qc
 void VR_CrouchTest_Run ()
 {
 	QCPP_ENTERF(4436, 2);
-	float n, yaw, health0, armor0, aim, i, took, eye, ternary, ternary_77518, t0;
+	float n, yaw, health0, armor0, aim, i, took, eye, ternary, ternary_77535, t0;
 	int player, oldself, grunt;
 	glm::vec3 fwd, from, at, dir, src, d, flat, to;
 	// float n = cvar_hget(cvarh_vr_crouch_test);
 	n = qbi::cvar_hget(G->cvarh_vr_crouch_test);
 	// entity player = VR_Player();
-	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(player == world)
 	if (player == G->world)
 	{
@@ -84,25 +84,25 @@ void VR_CrouchTest_Run ()
 	if (!grunt)
 	{
 		// bprint("crouchtest: no grunt\n");
-		QBUILTIN(qb::bprint, QSTR(60469, "crouchtest: no grunt\n"));
+		QBUILTIN(qb::bprint, QSTR(60476, "crouchtest: no grunt\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// grunt.angles_y = yaw + 180;
-	QSETF(grunt, fld::angles_y, 323363, yaw + 180.0f);
+	QSETF(grunt, fld::angles_y, 323372, yaw + 180.0f);
 	// float health0 = player.health, armor0 = player.armorvalue;
 	health0 = E(player)->health;
 	armor0 = E(player)->armorvalue;
 	// player.health = 10000;
-	QSETF(player, fld::health, 323367, 10000.0f);
+	QSETF(player, fld::health, 323376, 10000.0f);
 	// player.armorvalue = 0;
-	QSETF(player, fld::armorvalue, 323369, 0.0f);
+	QSETF(player, fld::armorvalue, 323378, 0.0f);
 	// float aim = 0;
 	aim = 0.0f;
 	// self = grunt;
 	G->self = grunt;
 	// self.enemy = player;
-	QSETI(G->self, fld::enemy, 323373, player);
+	QSETI(G->self, fld::enemy, 323382, player);
 	// for(float i = 0; i < n; i++)
 	i = 0.0f;
 	for (;;)
@@ -141,9 +141,9 @@ void VR_CrouchTest_Run ()
 	// float took = 10000 - player.health;
 	took = 10000.0f - E(player)->health;
 	// player.health = health0;
-	QSETF(player, fld::health, 323423, health0);
+	QSETF(player, fld::health, 323432, health0);
 	// player.armorvalue = armor0;
-	QSETF(player, fld::armorvalue, 323425, armor0);
+	QSETF(player, fld::armorvalue, 323434, armor0);
 	// remove(grunt);
 	QBUILTIN(qb::remove, grunt);
 	// float eye = player.headpos == '0 0 0' ? 0 : player.headpos_z - player.absmin_z;
@@ -159,13 +159,13 @@ void VR_CrouchTest_Run ()
 	// VRHasBit(player.vrbits0, QVR_VRBITS0_CROUCHED) ? 1 : 0, eye, aim, took, n));
 	if (!((!(float)((int)E(player)->vrbits0 & (int)8388608.0f)) != 0.0f))
 	{
-		ternary_77518 = 1.0f;
+		ternary_77535 = 1.0f;
 	}
 	else
 	{
-		ternary_77518 = 0.0f;
+		ternary_77535 = 0.0f;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60470, "crouchtest: crouched %g eye %.1f aim %.1f damage %g from %g ..."), ternary_77518, eye, aim, took, n));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60477, "crouchtest: crouched %g eye %.1f aim %.1f damage %g from %g ..."), ternary_77535, eye, aim, took, n));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -185,7 +185,7 @@ void VR_CrouchTest_Frame ()
 	// VR_CrouchTest_Run();
 	qc::VR_CrouchTest_Run();
 	// cvar_set("vr_crouch_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51786, "vr_crouch_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(51793, "vr_crouch_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -198,7 +198,7 @@ void VR_SphitTest_Run ()
 	int player, oldself, grunt;
 	glm::vec3 fwd, from, at, side, src, aimat;
 	// entity player = VR_Player();
-	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(player == world)
 	if (player == G->world)
 	{
@@ -227,12 +227,12 @@ void VR_SphitTest_Run ()
 	if (!grunt)
 	{
 		// bprint("sphit: no grunt\n");
-		QBUILTIN(qb::bprint, QSTR(60471, "sphit: no grunt\n"));
+		QBUILTIN(qb::bprint, QSTR(60478, "sphit: no grunt\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// grunt.angles_y = yaw + 180;
-	QSETF(grunt, fld::angles_y, 323503, yaw + 180.0f);
+	QSETF(grunt, fld::angles_y, 323512, yaw + 180.0f);
 	// float health0 = player.health, armor0 = player.armorvalue;
 	health0 = E(player)->health;
 	armor0 = E(player)->armorvalue;
@@ -242,7 +242,7 @@ void VR_SphitTest_Run ()
 	// self = grunt;
 	G->self = grunt;
 	// self.enemy = player;
-	QSETI(G->self, fld::enemy, 323510, player);
+	QSETI(G->self, fld::enemy, 323519, player);
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
 	// vector side = v_right;
@@ -260,9 +260,9 @@ void VR_SphitTest_Run ()
 			QCPP_LOOP(2);
 			if (!(dz <= 40.0f)) break;
 			// player.health = 10000;
-			QSETF(player, fld::health, 323521, 10000.0f);
+			QSETF(player, fld::health, 323530, 10000.0f);
 			// player.armorvalue = 0;
-			QSETF(player, fld::armorvalue, 323523, 0.0f);
+			QSETF(player, fld::armorvalue, 323532, 0.0f);
 			// makevectors(self.angles);
 			QBUILTIN(qb::makevectors, E(G->self)->angles);
 			// vector src = self.origin + v_forward * 10;
@@ -293,13 +293,13 @@ void VR_SphitTest_Run ()
 	// self = oldself;
 	G->self = oldself;
 	// player.health = health0;
-	QSETF(player, fld::health, 323554, health0);
+	QSETF(player, fld::health, 323563, health0);
 	// player.armorvalue = armor0;
-	QSETF(player, fld::armorvalue, 323556, armor0);
+	QSETF(player, fld::armorvalue, 323565, armor0);
 	// remove(grunt);
 	QBUILTIN(qb::remove, grunt);
 	// bprint(sprintf("sphit: hits %g of %g\n", hits, shots));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60473, "sphit: hits %g of %g\n"), hits, shots));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60480, "sphit: hits %g of %g\n"), hits, shots));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -310,7 +310,7 @@ void VR_SphitTest_RemoveWall ()
 	QCPP_ENTERF(4439, 4);
 	int w;
 	// for(entity w = find(world, classname, "sphitwall"); w; w = find(w, classname, "sphitwall"))
-	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(60474, "sphitwall"));
+	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(60481, "sphitwall"));
 	for (;;)
 	{
 		QCPP_LOOP(1);
@@ -318,7 +318,7 @@ void VR_SphitTest_RemoveWall ()
 		// remove(w);
 		QBUILTIN(qb::remove, w);
 		// }
-		w = QBUILTINI(qb::find, w, fld::classname, QSTR(60474, "sphitwall"));
+		w = QBUILTINI(qb::find, w, fld::classname, QSTR(60481, "sphitwall"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -332,7 +332,7 @@ void VR_SphitTest_Lean (float edge)
 	int player, wall, oldself, grunt;
 	glm::vec3 o, at, src, aimat;
 	// entity player = VR_Player();
-	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(player == world)
 	if (player == G->world)
 	{
@@ -348,13 +348,13 @@ void VR_SphitTest_Lean (float edge)
 		// entity wall = spawn();
 		wall = QBUILTINI(qb::spawn);
 		// wall.classname = "sphitwall";
-		QSETI(wall, fld::classname, 323595, QSTR(60474, "sphitwall"));
+		QSETI(wall, fld::classname, 323604, QSTR(60481, "sphitwall"));
 		// setmodel(wall, "*1");
-		QBUILTIN(qb::setmodel, wall, QSTR(60475, "*1"));
+		QBUILTIN(qb::setmodel, wall, QSTR(60482, "*1"));
 		// wall.solid = SOLID_BSP;
-		QSETF(wall, fld::solid, 323600, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(wall, fld::solid, 323609, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// wall.movetype = MOVETYPE_PUSH;
-		QSETF(wall, fld::movetype, 323602, G->AID_PLASMA_);
+		QSETF(wall, fld::movetype, 323611, G->AID_PLASMA_);
 		// vector o = player.origin;
 		o = E(player)->origin;
 		// o_x = player.origin_x + edge - wall.maxs_x - 48 * k;
@@ -385,16 +385,16 @@ void VR_SphitTest_Lean (float edge)
 		// VR_SphitTest_RemoveWall();
 		qc::VR_SphitTest_RemoveWall();
 		// bprint("sphitlean: no grunt\n");
-		QBUILTIN(qb::bprint, QSTR(60479, "sphitlean: no grunt\n"));
+		QBUILTIN(qb::bprint, QSTR(60486, "sphitlean: no grunt\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// grunt.angles_y = 270;
-	QSETF(grunt, fld::angles_y, 323641, 270.0f);
+	QSETF(grunt, fld::angles_y, 323650, 270.0f);
 	// self = grunt;
 	G->self = grunt;
 	// self.enemy = player;
-	QSETI(G->self, fld::enemy, 323644, player);
+	QSETI(G->self, fld::enemy, 323653, player);
 	// float sees = visible(player);
 	sees = qc::visible(player);
 	// float health0 = player.health, armor0 = player.armorvalue;
@@ -416,9 +416,9 @@ void VR_SphitTest_Lean (float edge)
 			QCPP_LOOP(2);
 			if (!(dz <= 40.0f)) break;
 			// player.health = 10000;
-			QSETF(player, fld::health, 323659, 10000.0f);
+			QSETF(player, fld::health, 323668, 10000.0f);
 			// player.armorvalue = 0;
-			QSETF(player, fld::armorvalue, 323661, 0.0f);
+			QSETF(player, fld::armorvalue, 323670, 0.0f);
 			// vector src = self.origin + '0 -10 0';
 			src = E(G->self)->origin + glm::vec3(0.0f, -10.0f, 0.0f);
 			// src_z = self.absmin_z + self.size_z * 0.7;
@@ -447,16 +447,16 @@ void VR_SphitTest_Lean (float edge)
 	// self = oldself;
 	G->self = oldself;
 	// player.health = health0;
-	QSETF(player, fld::health, 323689, health0);
+	QSETF(player, fld::health, 323698, health0);
 	// player.armorvalue = armor0;
-	QSETF(player, fld::armorvalue, 323691, armor0);
+	QSETF(player, fld::armorvalue, 323700, armor0);
 	// remove(grunt);
 	QBUILTIN(qb::remove, grunt);
 	// VR_SphitTest_RemoveWall();
 	qc::VR_SphitTest_RemoveWall();
 	// player.headpos_x - player.origin_x, player.headpos_z - player.origin_z, sees));
 	t6 = E(player)->headpos.x - E(player)->origin.x;
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60483, "sphitlean: edge %g hits %g of %g (head %.1f right %.1f up; g..."), edge, hits, shots, t6, E(player)->headpos.z - E(player)->origin.z, sees));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60490, "sphitlean: edge %g hits %g of %g (head %.1f right %.1f up; g..."), edge, hits, shots, t6, E(player)->headpos.z - E(player)->origin.z, sees));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -477,13 +477,13 @@ void VR_SphitTest_Wall (int player, float edge, float ahead)
 		// entity wall = spawn();
 		wall = QBUILTINI(qb::spawn);
 		// wall.classname = "sphitwall";
-		QSETI(wall, fld::classname, 323718, QSTR(60474, "sphitwall"));
+		QSETI(wall, fld::classname, 323727, QSTR(60481, "sphitwall"));
 		// setmodel(wall, "*1");
-		QBUILTIN(qb::setmodel, wall, QSTR(60475, "*1"));
+		QBUILTIN(qb::setmodel, wall, QSTR(60482, "*1"));
 		// wall.solid = SOLID_BSP;
-		QSETF(wall, fld::solid, 323723, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(wall, fld::solid, 323732, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// wall.movetype = MOVETYPE_PUSH;
-		QSETF(wall, fld::movetype, 323725, G->AID_PLASMA_);
+		QSETF(wall, fld::movetype, 323734, G->AID_PLASMA_);
 		// vector o = player.origin;
 		o = E(player)->origin;
 		// o_x = player.origin_x + edge - wall.maxs_x - 48 * k;
@@ -520,7 +520,7 @@ void VR_SphitDps_End (int)
 	// float dps = vr_sphitdps_dmg / VR_SPHITDPS_SECS;
 	dps = G->vr_sphitdps_dmg / G->VR_GREN_BOUNCE_;
 	// vr_sphitdps_dmg, VR_SPHITDPS_SECS, vr_lean_reaims - vr_sphitdps_reaims0));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60484, "sphitlean: case %g dps %.2f (damage %g in %g s, %g shots ont..."), G->vr_sphitdps_case, dps, G->vr_sphitdps_dmg, G->VR_GREN_BOUNCE_, G->vr_lean_reaims - G->vr_sphitdps_reaims0));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60491, "sphitlean: case %g dps %.2f (damage %g in %g s, %g shots ont..."), G->vr_sphitdps_case, dps, G->vr_sphitdps_dmg, G->VR_GREN_BOUNCE_, G->vr_lean_reaims - G->vr_sphitdps_reaims0));
 	// if(vr_sphitdps_case == 1) { vr_sphitdps_open = dps; }
 	if (G->vr_sphitdps_case == 1.0f)
 	{
@@ -549,7 +549,7 @@ void VR_SphitDps_End (int)
 	// vr_sphitdps_case = 0;
 	G->vr_sphitdps_case = 0.0f;
 	// localcmd("vr_mock_hand head 0 1.6 0\n");
-	QBUILTIN(qb::localcmd, QSTR(60485, "vr_mock_hand head 0 1.6 0\n"));
+	QBUILTIN(qb::localcmd, QSTR(60492, "vr_mock_hand head 0 1.6 0\n"));
 	// vr_sphitdps_hidden, vr_sphitdps_open > 0 ? 100 * vr_sphitdps_lean / vr_sphitdps_open : 0));
 	if (G->vr_sphitdps_open > 0.0f)
 	{
@@ -559,15 +559,15 @@ void VR_SphitDps_End (int)
 	{
 		ternary = 0.0f;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60486, "sphitlean: dps open %.2f lean %.2f hidden %.2f (lean %.0f%% ..."), G->vr_sphitdps_open, G->vr_sphitdps_lean, G->vr_sphitdps_hidden, ternary));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60493, "sphitlean: dps open %.2f lean %.2f hidden %.2f (lean %.0f%% ..."), G->vr_sphitdps_open, G->vr_sphitdps_lean, G->vr_sphitdps_hidden, ternary));
 	// VR_Test_BeginFlags("sphitlean", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(60487, "sphitlean"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTR(60494, "sphitlean"), G->TRUE_);
 	// VR_Test_Check(vr_sphitdps_open > vr_sphitdps_lean, "leaning from cover takes less than standing in the open");
-	qc::VR_Test_Check(float(G->vr_sphitdps_open > G->vr_sphitdps_lean), QSTR(60488, "leaning from cover takes less than standing in the open"));
+	qc::VR_Test_Check(float(G->vr_sphitdps_open > G->vr_sphitdps_lean), QSTR(60495, "leaning from cover takes less than standing in the open"));
 	// VR_Test_Check(vr_sphitdps_lean > 0, "leaning from cover is shot at");
-	qc::VR_Test_Check(float(G->vr_sphitdps_lean > 0.0f), QSTR(60489, "leaning from cover is shot at"));
+	qc::VR_Test_Check(float(G->vr_sphitdps_lean > 0.0f), QSTR(60496, "leaning from cover is shot at"));
 	// VR_Test_Check(vr_sphitdps_hidden == 0, "hidden behind the wall takes nothing");
-	qc::VR_Test_Check(float(G->vr_sphitdps_hidden == 0.0f), QSTR(60490, "hidden behind the wall takes nothing"));
+	qc::VR_Test_Check(float(G->vr_sphitdps_hidden == 0.0f), QSTR(60497, "hidden behind the wall takes nothing"));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
@@ -581,7 +581,7 @@ void VR_SphitDps_Frame ()
 	float t0, t1;
 	int player, ternary, oldself;
 	// entity player = VR_Player();
-	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(!vr_sphitdps_case || player == world)
 	if ((!G->vr_sphitdps_case) || (player == G->world))
 	{
@@ -594,11 +594,11 @@ void VR_SphitDps_Frame ()
 		// localcmd(vr_sphitdps_case == 2 ? "vr_mock_hand head 0.3 1.6 0\n" : "vr_mock_hand head 0 1.6 0\n");
 		if (G->vr_sphitdps_case == 2.0f)
 		{
-			ternary = QSTR(60491, "vr_mock_hand head 0.3 1.6 0\n");
+			ternary = QSTR(60498, "vr_mock_hand head 0.3 1.6 0\n");
 		}
 		else
 		{
-			ternary = QSTR(60485, "vr_mock_hand head 0 1.6 0\n");
+			ternary = QSTR(60492, "vr_mock_hand head 0 1.6 0\n");
 		}
 		QBUILTIN(qb::localcmd, ternary);
 		// vr_sphitdps_reaims0 = vr_lean_reaims;
@@ -635,7 +635,7 @@ void VR_SphitDps_Frame ()
 		if (!G->vr_sphitdps_grunt)
 		{
 			// bprint("sphitlean: no grunt\n");
-			QBUILTIN(qb::bprint, QSTR(60479, "sphitlean: no grunt\n"));
+			QBUILTIN(qb::bprint, QSTR(60486, "sphitlean: no grunt\n"));
 			// vr_sphitdps_case = 3;
 			G->vr_sphitdps_case = 3.0f;
 			// VR_SphitDps_End(player);
@@ -648,27 +648,27 @@ void VR_SphitDps_Frame ()
 		// self = vr_sphitdps_grunt;
 		G->self = G->vr_sphitdps_grunt;
 		// self.enemy = player;
-		QSETI(G->self, fld::enemy, 323862, player);
+		QSETI(G->self, fld::enemy, 323871, player);
 		// FoundTarget();
 		qc::FoundTarget();
 		// self = oldself;
 		G->self = oldself;
 		// player.health = 1000;
-		QSETF(player, fld::health, 323866, 1000.0f);
+		QSETF(player, fld::health, 323875, 1000.0f);
 		// player.armorvalue = 0;
-		QSETF(player, fld::armorvalue, 323868, 0.0f);
+		QSETF(player, fld::armorvalue, 323877, 0.0f);
 		// vr_sphitdps_dmg = 0;
 		G->vr_sphitdps_dmg = 0.0f;
 		// vr_sphitdps_t0 = time;
 		G->vr_sphitdps_t0 = G->time;
 		// vr_sphitdps_grunt.vr_lean_seen = -10;
-		QSETF(G->vr_sphitdps_grunt, fld::vr_lean_seen, 323872, -10.0f);
+		QSETF(G->vr_sphitdps_grunt, fld::vr_lean_seen, 323881, -10.0f);
 		// (playerbodypoint(player, 0) - player.origin) * '1 0 0', 7 * VR_Lean_Scan(vr_sphitdps_grunt, player,
 		QBUILTIN(qb::playerbodypoint, player, 0.0f);
 		t0 = qdot(QV(OFS_RETURN) - E(player)->origin, glm::vec3(1.0f, 0.0f, 0.0f));
 		// vr_sphitdps_grunt.origin + vr_sphitdps_grunt.view_ofs)));
 		t1 = 7.0f * qc::VR_Lean_Scan(G->vr_sphitdps_grunt, player, E(G->vr_sphitdps_grunt)->origin + E(G->vr_sphitdps_grunt)->view_ofs);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60492, "sphitlean: case %g head %.1f right; points showing %g of 7\n"), G->vr_sphitdps_case, t0, t1));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60499, "sphitlean: case %g head %.1f right; points showing %g of 7\n"), G->vr_sphitdps_case, t0, t1));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -678,7 +678,7 @@ void VR_SphitDps_Frame ()
 		// setorigin(vr_sphitdps_grunt, vr_sphitdps_spot);
 		QBUILTIN(qb::setorigin, G->vr_sphitdps_grunt, G->vr_sphitdps_spot);
 		// vr_sphitdps_grunt.velocity = '0 0 0';
-		QSETV3(G->vr_sphitdps_grunt, fld::velocity, 323900, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->vr_sphitdps_grunt, fld::velocity, 323909, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// if(player.health < 1000)
 	if (E(player)->health < 1000.0f)
@@ -686,7 +686,7 @@ void VR_SphitDps_Frame ()
 		// vr_sphitdps_dmg = vr_sphitdps_dmg + 1000 - player.health;
 		G->vr_sphitdps_dmg = (G->vr_sphitdps_dmg + 1000.0f) - E(player)->health;
 		// player.health = 1000;
-		QSETF(player, fld::health, 323908, 1000.0f);
+		QSETF(player, fld::health, 323917, 1000.0f);
 	}
 	// if(time - vr_sphitdps_t0 >= VR_SPHITDPS_SECS ||!vr_sphitdps_grunt || vr_sphitdps_grunt.health <= 0)
 	t1 = QCPP_ENOT(G->vr_sphitdps_grunt);
@@ -729,7 +729,7 @@ void VR_SphitTest_Frame ()
 			e = e + 8.0f;
 		}
 		// cvar_set("vr_sphit_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53194, "vr_sphit_test"), QSTR(53518, "0"));
+		QBUILTIN(qb::cvar_set, QSTR(53201, "vr_sphit_test"), QSTR(53525, "0"));
 		// vr_sphitdps_case = 1; // (then the damage per second: VR_SphitDps_Frame)
 		G->vr_sphitdps_case = 1.0f;
 		// vr_sphitdps_frame = 0;
@@ -740,7 +740,7 @@ void VR_SphitTest_Frame ()
 	// VR_SphitTest_Run();
 	qc::VR_SphitTest_Run();
 	// cvar_set("vr_sphit_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53194, "vr_sphit_test"), QSTR(53518, "0"));
+	QBUILTIN(qb::cvar_set, QSTR(53201, "vr_sphit_test"), QSTR(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }

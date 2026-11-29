@@ -31,7 +31,7 @@ float VR_FoeGrab_Size (int m)
 	// string c = m.classname;
 	c = E(m)->classname;
 	// if(c == "monster_shalrath" || c == "monster_super_wrath")
-	if (QCPP_SEQ(c, QSTR(53646, "monster_shalrath")) || QCPP_SEQ(c, QSTR(53767, "monster_super_wrath")))
+	if (QCPP_SEQ(c, QSTR(53653, "monster_shalrath")) || QCPP_SEQ(c, QSTR(53774, "monster_super_wrath")))
 	{
 		// return 2; // (a vore stands as tall as an ogre, and roots itself)
 		return QRET(2.0f);
@@ -58,7 +58,7 @@ float VR_FoeGrab_Size (int m)
 float VR_FoeGrab_Strength (int m, float, float)
 {
 	QCPP_ENTERF(2240, 3);
-	float s, own, light, heavy, size, ternary, ternary_77491, t0;
+	float s, own, light, heavy, size, ternary, ternary_77508, t0;
 	// float own = monstergroupget(m, MGP_HOLD); // (its monster group's, Combat > Monster Groups; below 0: as below)
 	own = QBUILTINF(qb::monstergroupget, m, G->VR_MELEE_JUMP_);
 	// if(own >= 0)
@@ -99,13 +99,13 @@ float VR_FoeGrab_Strength (int m, float, float)
 				if (size == 1.0f)
 				{
 					t0 = qbi::cvar_hget(G->cvarh_vr_foegrab_strength_medium);
-					ternary_77491 = t0;
+					ternary_77508 = t0;
 				}
 				else
 				{
-					ternary_77491 = qbi::cvar_hget(G->cvarh_vr_foegrab_strength_large);
+					ternary_77508 = qbi::cvar_hget(G->cvarh_vr_foegrab_strength_large);
 				}
-				ternary = ternary_77491;
+				ternary = ternary_77508;
 			}
 			s = ternary;
 			// return min(1, max(0, s));
@@ -119,7 +119,7 @@ float VR_FoeGrab_Strength (int m, float, float)
 float VR_FoeGrab_Taken (int m, float xHand, float)
 {
 	QCPP_ENTERF(2241, 2);
-	float t1 = F(77486); // (read before written on a path: the VM's slot)
+	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	int t0;
 	// VR_Haptic_GrabFoe(xHand);
 	qc::VR_Haptic_GrabFoe(xHand);
@@ -146,7 +146,7 @@ float VR_FoeGrab_Taken (int m, float xHand, float)
 		if (t0)
 		{
 			// VR_Stealth_Log(m, "touched (held)");
-			qc::VR_Stealth_Log(m, QSTR(56394, "touched (held)"));
+			qc::VR_Stealth_Log(m, QSTR(56401, "touched (held)"));
 		}
 		// VR_Stealth_Spot(m, self);
 		qc::VR_Stealth_Spot(m, G->self);

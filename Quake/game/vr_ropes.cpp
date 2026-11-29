@@ -36,22 +36,22 @@ void VR_Rope_Setup (float chain)
 	if (chain != 0.0f)
 	{
 		// self.rope_style = 1;
-		QSETF(G->self, fld::rope_style, 242827, 1.0f);
+		QSETF(G->self, fld::rope_style, 242836, 1.0f);
 	}
 	// if(self.spawnflags & 1)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.rope_pinned = 1;
-		QSETF(G->self, fld::rope_pinned, 242833, 1.0f);
+		QSETF(G->self, fld::rope_pinned, 242842, 1.0f);
 	}
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 242835, 0.0f);
+	QSETF(G->self, fld::solid, 242844, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 242837, 0.0f);
+	QSETF(G->self, fld::movetype, 242846, 0.0f);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 242839, 0.0f);
+	QSETF(G->self, fld::modelindex, 242848, 0.0f);
 	// self.takedamage = DAMAGE_YES;
-	QSETF(G->self, fld::takedamage, 242841, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 242850, G->TRUE_);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// };
@@ -75,7 +75,7 @@ void vr_rope ()
 	QCPP_ENTERF(3570, 2);
 	// VR_Rope_Setup(0);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(242848, 1, qct::VR_Rope_Setup);
+	QCPP_CALL(242857, 1, qct::VR_Rope_Setup);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -90,7 +90,7 @@ void vr_chain ()
 	QCPP_ENTERF(3571, 2);
 	// VR_Rope_Setup(1);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(242851, 1, qct::VR_Rope_Setup);
+	QCPP_CALL(242860, 1, qct::VR_Rope_Setup);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -107,7 +107,7 @@ void vr_pole ()
 	QCPP_ENTERF(3572, 2);
 	// VR_Rope_Setup(0);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(242854, 1, qct::VR_Rope_Setup);
+	QCPP_CALL(242863, 1, qct::VR_Rope_Setup);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -117,13 +117,13 @@ void vr_pole_solid ()
 {
 	QCPP_ENTERF(3573, 11);
 	// self.solid = SOLID_BBOX;
-	QSETF(G->self, fld::solid, 242856, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::solid, 242865, G->VR_ATT_DAGGER_);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 242858, 0.0f);
+	QSETF(G->self, fld::movetype, 242867, 0.0f);
 	// self.takedamage = DAMAGE_YES; // (not DAMAGE_AIM: nothing aims at it)
-	QSETF(G->self, fld::takedamage, 242860, G->TRUE_);
+	QSETF(G->self, fld::takedamage, 242869, G->TRUE_);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 242862, 0.0f);
+	QSETF(G->self, fld::modelindex, 242871, 0.0f);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// };

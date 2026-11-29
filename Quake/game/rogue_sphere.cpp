@@ -65,7 +65,7 @@ void sphere_impact ()
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
-	QSETV3(G->self, fld::origin, 390687, v0 - v1);
+	QSETV3(G->self, fld::origin, 390696, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -84,7 +84,7 @@ void sphere_remove (int)
 	QCPP_ENTERF(8143, 4);
 	int theSphere;
 	// theSphere = find(world, classname, "Vengeance");
-	theSphere = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53693, "Vengeance"));
+	theSphere = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53700, "Vengeance"));
 	// while(theSphere != world)
 	for (;;)
 	{
@@ -96,16 +96,16 @@ void sphere_remove (int)
 			// bprint(theSphere.owner.netname);
 			QBUILTIN(qb::bprint, QF(E(E(theSphere)->owner)->netname));
 			// bprint(" is denied Vengeance.\n");
-			QBUILTIN(qb::bprint, QSTR(62663, " is denied Vengeance.\n"));
+			QBUILTIN(qb::bprint, QSTR(62670, " is denied Vengeance.\n"));
 			// remove(theSphere);
 			QBUILTIN(qb::remove, theSphere);
 			// theSphere = find(world, classname, "Vengeance");
-			theSphere = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53693, "Vengeance"));
+			theSphere = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53700, "Vengeance"));
 			// else
 			continue;
 		}
 		// theSphere = find(theSphere, classname, "Vengeance");
-		theSphere = QBUILTINI(qb::find, theSphere, fld::classname, QSTR(53693, "Vengeance"));
+		theSphere = QBUILTINI(qb::find, theSphere, fld::classname, QSTR(53700, "Vengeance"));
 	}
 	// }
 	// };
@@ -117,14 +117,14 @@ void sphere_attack ()
 {
 	QCPP_ENTERF(8144, 8);
 	// self.solid = SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 390730, G->TRUE_);
+	QSETF(G->self, fld::solid, 390739, G->TRUE_);
 	// self.touch = sphere_impact;
-	QSETI(G->self, fld::touch, 390732, G->sphere_impact);
+	QSETI(G->self, fld::touch, 390741, G->sphere_impact);
 	// if(self.enemy.health < 1)
 	if (E(E(G->self)->enemy)->health < 1.0f)
 	{
 		// sprint(self.owner, "You are denied Vengeance");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(62664, "You are denied Vengeance"));
+		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(62671, "You are denied Vengeance"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
@@ -133,9 +133,9 @@ void sphere_attack ()
 	// ai_track(self.enemy, 650);
 	qc::ai_track(QI(QF(E(G->self)->enemy)), 650.0f);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 390748, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 390757, G->time + 0.100000001f);
 	// self.think = sphere_attack;
-	QSETI(G->self, fld::think, 390750, G->sphere_attack);
+	QSETI(G->self, fld::think, 390759, G->sphere_attack);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -148,9 +148,9 @@ void sphere_think ()
 	if (E(G->self)->shieldSoundTime < G->time)
 	{
 		// sound(self, CHAN_VOICE, "sphere/sphere.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62665, "sphere/sphere.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62672, "sphere/sphere.wav"), 1.0f, G->TRUE_);
 		// self.shieldSoundTime = time + 4;
-		QSETF(G->self, fld::shieldSoundTime, 390763, G->time + 4.0f);
+		QSETF(G->self, fld::shieldSoundTime, 390772, G->time + 4.0f);
 	}
 	// if(time > self.delay)
 	if (G->time > E(G->self)->delay)
@@ -158,7 +158,7 @@ void sphere_think ()
 		// VR_ItemUtil_EntDelItem(self.owner, IID_V_SPHERE);
 		qc::VR_ItemUtil_EntDelItem(QI(QF(E(G->self)->owner)), G->IID_V_SPHERE_);
 		// sprint(self.owner, "Vengeance Sphere Lost\n");
-		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(62666, "Vengeance Sphere Lost\n"));
+		qc::sprint(QI(QF(E(G->self)->owner)), QSTR(62673, "Vengeance Sphere Lost\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
@@ -170,20 +170,20 @@ void sphere_think ()
 		// VR_ItemUtil_EntDelItem(self.owner, IID_V_SPHERE);
 		qc::VR_ItemUtil_EntDelItem(QI(QF(E(G->self)->owner)), G->IID_V_SPHERE_);
 		// if(self.owner.enemy.classname == "player")
-		if (QCPP_SEQ(E(E(E(G->self)->owner)->enemy)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(E(E(G->self)->owner)->enemy)->classname, QSTR(53483, "player")))
 		{
 			// self.enemy = self.owner.enemy;
-			QSETI(G->self, fld::enemy, 390791, E(E(G->self)->owner)->enemy);
+			QSETI(G->self, fld::enemy, 390800, E(E(G->self)->owner)->enemy);
 			// sphere_attack();
 			qc::sphere_attack();
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// if(self.owner.enemy.owner.classname == "player")
-		if (QCPP_SEQ(E(E(E(E(G->self)->owner)->enemy)->owner)->classname, QSTR(53476, "player")))
+		if (QCPP_SEQ(E(E(E(E(G->self)->owner)->enemy)->owner)->classname, QSTR(53483, "player")))
 		{
 			// self.enemy = self.owner.enemy.owner;
-			QSETI(G->self, fld::enemy, 390804, E(E(E(G->self)->owner)->enemy)->owner);
+			QSETI(G->self, fld::enemy, 390813, E(E(E(G->self)->owner)->enemy)->owner);
 			// sphere_attack();
 			qc::sphere_attack();
 			// return;
@@ -197,9 +197,9 @@ void sphere_think ()
 	// ai_orbit(self.owner, 16, '0 0 48');
 	qc::ai_orbit(QI(QF(E(G->self)->owner)), 16.0f, glm::vec3(0.0f, 0.0f, 48.0f));
 	// self.think = sphere_think;
-	QSETI(G->self, fld::think, 390815, G->sphere_think);
+	QSETI(G->self, fld::think, 390824, G->sphere_think);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 390818, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 390827, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -212,29 +212,29 @@ void sphere_spawn ()
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
-	QSETF(missile, fld::movetype, 390823, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	QSETF(missile, fld::movetype, 390832, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// missile.solid = SOLID_NOT;
-	QSETF(missile, fld::solid, 390825, 0.0f);
+	QSETF(missile, fld::solid, 390834, 0.0f);
 	// missile.classname = "Vengeance";
-	QSETI(missile, fld::classname, 390827, QSTR(53693, "Vengeance"));
+	QSETI(missile, fld::classname, 390836, QSTR(53700, "Vengeance"));
 	// missile.owner = other;
-	QSETI(missile, fld::owner, 390829, G->other);
+	QSETI(missile, fld::owner, 390838, G->other);
 	// missile.weapon = 0;
-	QSETF(missile, fld::weapon, 390831, 0.0f);
+	QSETF(missile, fld::weapon, 390840, 0.0f);
 	// missile.delay = time + 30;
-	QSETF(missile, fld::delay, 390834, G->time + 30.0f);
+	QSETF(missile, fld::delay, 390843, G->time + 30.0f);
 	// setmodel(missile, "progs/sphere.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(53441, "progs/sphere.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(53448, "progs/sphere.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin);
 	QBUILTIN(qb::setorigin, missile, E(G->self)->origin);
 	// missile.avelocity = '40 40 40';
-	QSETV3(missile, fld::avelocity, 390846, glm::vec3(40.0f, 40.0f, 40.0f));
+	QSETV3(missile, fld::avelocity, 390855, glm::vec3(40.0f, 40.0f, 40.0f));
 	// missile.think = sphere_think;
-	QSETI(missile, fld::think, 390848, G->sphere_think);
+	QSETI(missile, fld::think, 390857, G->sphere_think);
 	// missile.nextthink = time + 0.1;
-	QSETF(missile, fld::nextthink, 390851, G->time + 0.100000001f);
+	QSETF(missile, fld::nextthink, 390860, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -248,7 +248,7 @@ void item_sphere ()
 	QCPP_ENTERF(8147, 5);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53441, "progs/sphere.mdl"), QSTR(53442, "sound/sphere/sphere.wav"), QSTR(53418, ""), QSTR(53418, "")), QSTR(62298, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53448, "progs/sphere.mdl"), QSTR(53449, "sound/sphere/sphere.wav"), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		QCPP_LEAVE(); return;
@@ -262,23 +262,23 @@ void item_sphere ()
 		QCPP_LEAVE(); return;
 	}
 	// precache_model("progs/sphere.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53441, "progs/sphere.mdl"));
+	QBUILTIN(qb::precache_model, QSTR(53448, "progs/sphere.mdl"));
 	// precache_sound("sphere/sphere.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62665, "sphere/sphere.wav"));
+	QBUILTIN(qb::precache_sound, QSTR(62672, "sphere/sphere.wav"));
 	// self.noise = "sphere/sphere.wav";
-	QSETI(G->self, fld::noise, 390876, QSTR(62665, "sphere/sphere.wav"));
+	QSETI(G->self, fld::noise, 390885, QSTR(62672, "sphere/sphere.wav"));
 	// self.netname = "Vengeance Sphere";
-	QSETI(G->self, fld::netname, 390878, QSTR(62667, "Vengeance Sphere"));
+	QSETI(G->self, fld::netname, 390887, QSTR(62674, "Vengeance Sphere"));
 	// self.classname = "item_sphere";
-	QSETI(G->self, fld::classname, 390880, QSTR(62430, "item_sphere"));
+	QSETI(G->self, fld::classname, 390889, QSTR(62437, "item_sphere"));
 	// self.handtouch = newitems_touch;
-	QSETI(G->self, fld::handtouch, 390882, G->newitems_touch);
+	QSETI(G->self, fld::handtouch, 390891, G->newitems_touch);
 	// setmodel(self, "progs/sphere.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53441, "progs/sphere.mdl"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53448, "progs/sphere.mdl"));
 	// setsize(self, '-8 -8 -8', '8 8 8');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// self.avelocity = '40 40 40';
-	QSETV3(G->self, fld::avelocity, 390891, glm::vec3(40.0f, 40.0f, 40.0f));
+	QSETV3(G->self, fld::avelocity, 390900, glm::vec3(40.0f, 40.0f, 40.0f));
 	// StartItem();
 	qc::StartItem();
 	// };

@@ -78,10 +78,10 @@ int VR_FlatReload_HandName (float xHand)
 	// return xHand == cVR_MainHand ? "main" : "off";
 	if (xHand == G->TRUE_)
 	{
-		ternary = QSTR(53493, "main");
+		ternary = QSTR(53500, "main");
 		return QRET(ternary);
 	}
-	ternary = QSTR(53494, "off");
+	ternary = QSTR(53501, "off");
 	return QRET(ternary);
 }
 
@@ -98,7 +98,7 @@ float VR_FlatReload_NewGameCycles ()
 		return QRET(0.0f);
 	}
 	// if(self.classname == "player" && VR_FlatPlay(self))
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53476, "player")) && qc::VR_FlatPlay(G->self))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53483, "player")) && qc::VR_FlatPlay(G->self))
 	{
 		// return TRUE;
 		return QRET(G->TRUE_);
@@ -129,10 +129,10 @@ float VR_FlatReload_DownTime ()
 	QCPP_ENTERF(3103, 2);
 	// float() VR_FlatReload_DownTime = { return max(0.05, cvar_hget(cvarh_vr_flat_reload_down)); };
 	F(OFS_PARM0) = G->cvarh_vr_flat_reload_down;
-	QCPP_BUILTIN(210138, 1, 241); // cvar_hget
+	QCPP_BUILTIN(210147, 1, 241); // cvar_hget
 	F(OFS_PARM0) = 0.0500000007f;
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(210141, 2, 58); // max
+	QCPP_BUILTIN(210150, 2, 58); // max
 	return QRET(F(OFS_RETURN));
 }
 
@@ -142,10 +142,10 @@ float VR_FlatReload_HoldTime ()
 	QCPP_ENTERF(3104, 2);
 	// float() VR_FlatReload_HoldTime = { return max(0, cvar_hget(cvarh_vr_flat_reload_hold)); };
 	F(OFS_PARM0) = G->cvarh_vr_flat_reload_hold;
-	QCPP_BUILTIN(210144, 1, 241); // cvar_hget
+	QCPP_BUILTIN(210153, 1, 241); // cvar_hget
 	F(OFS_PARM0) = 0.0f;
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(210147, 2, 58); // max
+	QCPP_BUILTIN(210156, 2, 58); // max
 	return QRET(F(OFS_RETURN));
 }
 
@@ -155,10 +155,10 @@ float VR_FlatReload_UpTime ()
 	QCPP_ENTERF(3105, 2);
 	// float() VR_FlatReload_UpTime = { return max(0.05, cvar_hget(cvarh_vr_flat_reload_up)); };
 	F(OFS_PARM0) = G->cvarh_vr_flat_reload_up;
-	QCPP_BUILTIN(210150, 1, 241); // cvar_hget
+	QCPP_BUILTIN(210159, 1, 241); // cvar_hget
 	F(OFS_PARM0) = 0.0500000007f;
 	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(210153, 2, 58); // max
+	QCPP_BUILTIN(210162, 2, 58); // max
 	return QRET(F(OFS_RETURN));
 }
 
@@ -189,7 +189,7 @@ float VR_FlatReload_Storage (float xHand)
 float VR_FlatReload_Can (float xHand)
 {
 	QCPP_ENTERF(3107, 2);
-	float t1 = F(77486); // (read before written on a path: the VM's slot)
+	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	float w, f, t0, t13, t14;
 	// if(!VR_FlatPlay(self) || !self.ishuman || self.health <= 0 || VRIsHandWeaponless(self, xHand))
 	t0 = !qc::VR_FlatPlay(G->self);
@@ -234,7 +234,7 @@ float VR_FlatReload_Can (float xHand)
 float VR_FlatReload_SsgBreaks (int p, float xHand)
 {
 	QCPP_ENTERF(3108, 2);
-	float t5 = F(81793); // (read before written on a path: the VM's slot)
+	float t5 = F(81810); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_FlatPlay(p) && cvar_hget(cvarh_vr_flat_ssg_break) && VRGetEntWeapon(p, xHand) == WID_SUPER_SHOTGUN &&
 	t0 = qc::VR_FlatPlay(p);
@@ -265,7 +265,7 @@ float VR_FlatReload_SsgBreaks (int p, float xHand)
 float VR_FlatReload_MagEjects (float xHand)
 {
 	QCPP_ENTERF(3109, 2);
-	float t9 = F(81801); // (read before written on a path: the VM's slot)
+	float t9 = F(81818); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_FlatPlay(self) && cvar_hget(cvarh_vr_flat_mag_eject) && VR_Reload_UsesMag(VRGetEntWeapon(self, xHand)) &&
 	t0 = qc::VR_FlatPlay(G->self);
@@ -291,7 +291,7 @@ float VR_FlatReload_MagEjects (float xHand)
 float VR_FlatReload_RevolverOpens (float xHand)
 {
 	QCPP_ENTERF(3110, 2);
-	float t5 = F(81805); // (read before written on a path: the VM's slot)
+	float t5 = F(81822); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_FlatPlay(self) && cvar_hget(cvarh_vr_flat_revolver_eject) && VRGetEntWeapon(self, xHand) == WID_REVOLVER &&
 	t0 = qc::VR_FlatPlay(G->self);
@@ -391,18 +391,18 @@ void VR_FlatReload_SetDue (float xHand, float xDue)
 	if (xHand == G->TRUE_)
 	{
 		// self.vr_flatrl_due1 = xDue;
-		QSETF(G->self, fld::vr_flatrl_due1, 210424, xDue);
+		QSETF(G->self, fld::vr_flatrl_due1, 210433, xDue);
 		// self.vr_flatrl_duei1 = VRGetEntWeaponInst(self, xHand);
 		I(OFS_RETURN) = qc::VRGetEntWeaponInst(G->self, xHand);
-		QSETI(G->self, fld::vr_flatrl_duei1, 210429, I(OFS_RETURN));
+		QSETI(G->self, fld::vr_flatrl_duei1, 210438, I(OFS_RETURN));
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_flatrl_due0 = xDue;
-	QSETF(G->self, fld::vr_flatrl_due0, 210432, xDue);
+	QSETF(G->self, fld::vr_flatrl_due0, 210441, xDue);
 	// self.vr_flatrl_duei0 = VRGetEntWeaponInst(self, xHand);
 	I(OFS_RETURN) = qc::VRGetEntWeaponInst(G->self, xHand);
-	QSETI(G->self, fld::vr_flatrl_duei0, 210437, I(OFS_RETURN));
+	QSETI(G->self, fld::vr_flatrl_duei0, 210446, I(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -424,20 +424,20 @@ void VR_FlatReload_RvOpen (float xHand, int xHow)
 	if (xHand == G->TRUE_)
 	{
 		// self.vr_flatrl_rvej1 = at;
-		QSETF(G->self, fld::vr_flatrl_rvej1, 210457, at);
+		QSETF(G->self, fld::vr_flatrl_rvej1, 210466, at);
 		// self.vr_flatrl_rvat1 = time;
-		QSETF(G->self, fld::vr_flatrl_rvat1, 210459, G->time);
+		QSETF(G->self, fld::vr_flatrl_rvat1, 210468, G->time);
 		// self.vr_flatrl_rvi1 = r;
-		QSETI(G->self, fld::vr_flatrl_rvi1, 210461, r);
+		QSETI(G->self, fld::vr_flatrl_rvi1, 210470, r);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.vr_flatrl_rvej0 = at;
-	QSETF(G->self, fld::vr_flatrl_rvej0, 210464, at);
+	QSETF(G->self, fld::vr_flatrl_rvej0, 210473, at);
 	// self.vr_flatrl_rvat0 = time;
-	QSETF(G->self, fld::vr_flatrl_rvat0, 210466, G->time);
+	QSETF(G->self, fld::vr_flatrl_rvat0, 210475, G->time);
 	// self.vr_flatrl_rvi0 = r;
-	QSETI(G->self, fld::vr_flatrl_rvi0, 210468, r);
+	QSETI(G->self, fld::vr_flatrl_rvi0, 210477, r);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -446,9 +446,9 @@ void VR_FlatReload_RvOpen (float xHand, int xHow)
 void VR_FlatReload_RvEjectFrame (float xHand, float xNow)
 {
 	QCPP_ENTERF(3114, 3);
-	float t1 = F(81814); // (read before written on a path: the VM's slot)
-	float main_, at, ternary, since, ternary_77490, t0;
-	int r, ternary_77488;
+	float t1 = F(81831); // (read before written on a path: the VM's slot)
+	float main_, at, ternary, since, ternary_77507, t0;
+	int r, ternary_77505;
 	// float main = xHand == cVR_MainHand;
 	main_ = xHand == G->TRUE_;
 	// float at = main ? self.vr_flatrl_rvej1 : self.vr_flatrl_rvej0;
@@ -475,34 +475,34 @@ void VR_FlatReload_RvEjectFrame (float xHand, float xNow)
 	// entity r = main ? self.vr_flatrl_rvi1 : self.vr_flatrl_rvi0;
 	if (main_ != 0.0f)
 	{
-		ternary_77488 = E(G->self)->vr_flatrl_rvi1;
+		ternary_77505 = E(G->self)->vr_flatrl_rvi1;
 	}
 	else
 	{
-		ternary_77488 = E(G->self)->vr_flatrl_rvi0;
+		ternary_77505 = E(G->self)->vr_flatrl_rvi0;
 	}
-	r = ternary_77488;
+	r = ternary_77505;
 	// float since = time - (main ? self.vr_flatrl_rvat1 : self.vr_flatrl_rvat0);
 	if (main_ != 0.0f)
 	{
-		ternary_77490 = E(G->self)->vr_flatrl_rvat1;
+		ternary_77507 = E(G->self)->vr_flatrl_rvat1;
 	}
 	else
 	{
-		ternary_77490 = E(G->self)->vr_flatrl_rvat0;
+		ternary_77507 = E(G->self)->vr_flatrl_rvat0;
 	}
-	since = G->time - ternary_77490;
+	since = G->time - ternary_77507;
 	// if(main)
 	if (main_ != 0.0f)
 	{
 		// self.vr_flatrl_rvej1 = 0;
-		QSETF(G->self, fld::vr_flatrl_rvej1, 210502, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_rvej1, 210511, 0.0f);
 		// else
 		// self.vr_flatrl_rvej0 = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::vr_flatrl_rvej0, 210505, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_rvej0, 210514, 0.0f);
 		// if(r == world || VRGetEntWeaponInst(self, xHand) != r || !VR_Revolver_IsOut(r))
 	}
 	t0 = r == G->world;
@@ -518,13 +518,13 @@ void VR_FlatReload_RvEjectFrame (float xHand, float xNow)
 	// vr_rv_keep_live = TRUE;
 	G->vr_rv_keep_live = G->TRUE_;
 	// VR_Revolver_Eject(xHand, r, "flat-screen play: swung out", '0 0 0');
-	qc::VR_Revolver_Eject(xHand, r, QSTR(57277, "flat-screen play: swung out"), glm::vec3(0.0f, 0.0f, 0.0f));
+	qc::VR_Revolver_Eject(xHand, r, QSTR(57284, "flat-screen play: swung out"), glm::vec3(0.0f, 0.0f, 0.0f));
 	// vr_rv_keep_live = FALSE;
 	G->vr_rv_keep_live = G->cVR_OffHand;
 	// dprint(sprintf("flat reload: %s hand: the revolver's shells out %.3f s after it swung out\n", VR_FlatReload_HandName(xHand),
 	I(OFS_RETURN) = qc::VR_FlatReload_HandName(xHand);
 	// since));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57278, "flat reload: %s hand: the revolver's shells out %.3f s after..."), F(OFS_RETURN), since));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57285, "flat reload: %s hand: the revolver's shells out %.3f s after..."), F(OFS_RETURN), since));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -545,7 +545,7 @@ void VR_FlatReload_EjectNow (float xHand, int xWhy)
 		QCPP_LEAVE(); return;
 	}
 	// string how = strcat("flat-screen play: ", xWhy);
-	how = QBUILTINI(qb::strcat, QSTR(57279, "flat-screen play: "), xWhy);
+	how = QBUILTINI(qb::strcat, QSTR(57286, "flat-screen play: "), xWhy);
 	// if(VR_FlatReload_SsgBreaks(self, xHand))
 	t8 = qc::VR_FlatReload_SsgBreaks(G->self, xHand) != 0.0f;
 	if (QI(t8))
@@ -579,7 +579,7 @@ void VR_FlatReload_EjectNow (float xHand, int xWhy)
 	// VRGetEntWeapon(self, xHand), VRGetEntWeaponFlags(self, xHand)));
 	t8 = QF(qc::VR_FlatReload_HandName(xHand));
 	t9 = (E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57280, "flat reload: %s hand: %s (weapon %g, flags %g)\n"), t8, how, t9, (E(G->self)->weaponflags * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (xHand == G->cVR_OffHand))));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57287, "flat reload: %s hand: %s (weapon %g, flags %g)\n"), t8, how, t9, (E(G->self)->weaponflags * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (xHand == G->cVR_OffHand))));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -588,10 +588,10 @@ void VR_FlatReload_EjectNow (float xHand, int xWhy)
 void VR_FlatReload_EjectFrame (float xHand)
 {
 	QCPP_ENTERF(3116, 2);
-	float t1 = F(77491); // (read before written on a path: the VM's slot)
-	float t9 = F(77499); // (read before written on a path: the VM's slot)
+	float t1 = F(77508); // (read before written on a path: the VM's slot)
+	float t9 = F(77516); // (read before written on a path: the VM's slot)
 	float main_, due, ternary, f, wait, t0, t4, t5, t13;
-	int dueInst, ternary_77487;
+	int dueInst, ternary_77504;
 	// VR_FlatReload_CloseDueFrame(xHand);
 	qc::VR_FlatReload_CloseDueFrame(xHand);
 	// float main = xHand == cVR_MainHand;
@@ -609,13 +609,13 @@ void VR_FlatReload_EjectFrame (float xHand)
 	// entity dueInst = main ? self.vr_flatrl_duei1 : self.vr_flatrl_duei0;
 	if (main_ != 0.0f)
 	{
-		ternary_77487 = E(G->self)->vr_flatrl_duei1;
+		ternary_77504 = E(G->self)->vr_flatrl_duei1;
 	}
 	else
 	{
-		ternary_77487 = E(G->self)->vr_flatrl_duei0;
+		ternary_77504 = E(G->self)->vr_flatrl_duei0;
 	}
-	dueInst = ternary_77487;
+	dueInst = ternary_77504;
 	// if(self.health <= 0 || !VR_FlatReload_EjectWanted(xHand) || (due && dueInst != VRGetEntWeaponInst(self, xHand)))
 	t0 = E(G->self)->health <= 0.0f;
 	if (!QI(t0))
@@ -743,7 +743,7 @@ void VR_FlatReload_EjectFrame (float xHand)
 	if (G->time >= (due - 0.00100000005f))
 	{
 		// VR_FlatReload_EjectNow(xHand, "fired empty");
-		qc::VR_FlatReload_EjectNow(xHand, QSTR(57281, "fired empty"));
+		qc::VR_FlatReload_EjectNow(xHand, QSTR(57288, "fired empty"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -775,16 +775,16 @@ void VR_FlatReload_Shut (float xHand, int xWhy)
 	if (main_ != 0.0f)
 	{
 		// self.vr_flatrl_shut1 = FALSE;
-		QSETF(G->self, fld::vr_flatrl_shut1, 210787, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_shut1, 210796, 0.0f);
 		// else
 		// self.vr_flatrl_shut0 = FALSE;
 	}
 	else
 	{
-		QSETF(G->self, fld::vr_flatrl_shut0, 210790, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_shut0, 210799, 0.0f);
 		// string how = strcat("flat-screen play: ", xWhy);
 	}
-	how = QBUILTINI(qb::strcat, QSTR(57279, "flat-screen play: "), xWhy);
+	how = QBUILTINI(qb::strcat, QSTR(57286, "flat-screen play: "), xWhy);
 	// float w = VRGetEntWeapon(self, xHand);
 	w = (E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand));
 	// if(w == WID_SUPER_SHOTGUN && (VRGetEntWeaponFlags(self, xHand) & QVR_WPNFLAG_SSG_OPEN))
@@ -816,7 +816,7 @@ void VR_FlatReload_Start (float xHand, int xWhy)
 	// self.vr_flatrl = self.vr_flatrl | VR_FlatReload_Bit(xHand);
 	t0 = E(G->self)->vr_flatrl;
 	t0 = (float)((int)t0 | (int)qc::VR_FlatReload_Bit(xHand));
-	t1 = QCPP_ADDRESS(G->self, fld::vr_flatrl, 210841);
+	t1 = QCPP_ADDRESS(G->self, fld::vr_flatrl, 210850);
 	QCPP_STOREP(t1, QI(t0));
 	// if(vr_fire_prop != world || VR_PropFire_Held(self, xHand) != world) // (R brackets its start: vr_fire_prop the stuck gun)
 	t0 = G->vr_fire_prop != G->world;
@@ -831,29 +831,29 @@ void VR_FlatReload_Start (float xHand, int xWhy)
 		t0 = E(G->self)->vr_flatrl;
 		t1 = QI(qc::VR_FlatReload_Bit(xHand) * 4.0f);
 		t0 = (float)((int)t0 | (int)QF(t1));
-		QSETF(G->self, fld::vr_flatrl, 210856, t0);
+		QSETF(G->self, fld::vr_flatrl, 210865, t0);
 	}
 	// if(xHand == cVR_MainHand)
 	if (xHand == G->TRUE_)
 	{
 		// self.vr_flatrl_at1 = time;
-		QSETF(G->self, fld::vr_flatrl_at1, 210860, G->time);
+		QSETF(G->self, fld::vr_flatrl_at1, 210869, G->time);
 		// self.vr_flatrl_done1 = FALSE;
-		QSETF(G->self, fld::vr_flatrl_done1, 210862, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_done1, 210871, 0.0f);
 		// self.vr_flatrl_inst1 = VRGetEntWeaponInst(self, xHand);
 		I(OFS_RETURN) = qc::VRGetEntWeaponInst(G->self, xHand);
-		QSETI(G->self, fld::vr_flatrl_inst1, 210867, I(OFS_RETURN));
+		QSETI(G->self, fld::vr_flatrl_inst1, 210876, I(OFS_RETURN));
 		// else
 		// self.vr_flatrl_at0 = time;
 	}
 	else
 	{
-		QSETF(G->self, fld::vr_flatrl_at0, 210870, G->time);
+		QSETF(G->self, fld::vr_flatrl_at0, 210879, G->time);
 		// self.vr_flatrl_done0 = FALSE;
-		QSETF(G->self, fld::vr_flatrl_done0, 210872, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_done0, 210881, 0.0f);
 		// self.vr_flatrl_inst0 = VRGetEntWeaponInst(self, xHand);
 		I(OFS_RETURN) = qc::VRGetEntWeaponInst(G->self, xHand);
-		QSETI(G->self, fld::vr_flatrl_inst0, 210877, I(OFS_RETURN));
+		QSETI(G->self, fld::vr_flatrl_inst0, 210886, I(OFS_RETURN));
 		// float shut = FALSE;
 	}
 	shut = 0.0f;
@@ -879,7 +879,7 @@ void VR_FlatReload_Start (float xHand, int xWhy)
 			if (!QI(t4))
 			{
 				// VR_FlatReload_RvOpen(xHand, "flat-screen play: the reload");
-				qc::VR_FlatReload_RvOpen(xHand, QSTR(57282, "flat-screen play: the reload"));
+				qc::VR_FlatReload_RvOpen(xHand, QSTR(57289, "flat-screen play: the reload"));
 			}
 			// shut = TRUE;
 			shut = G->TRUE_;
@@ -889,13 +889,13 @@ void VR_FlatReload_Start (float xHand, int xWhy)
 	if (xHand == G->TRUE_)
 	{
 		// self.vr_flatrl_shut1 = shut;
-		QSETF(G->self, fld::vr_flatrl_shut1, 210912, shut);
+		QSETF(G->self, fld::vr_flatrl_shut1, 210921, shut);
 		// else
 		// self.vr_flatrl_shut0 = shut;
 	}
 	else
 	{
-		QSETF(G->self, fld::vr_flatrl_shut0, 210915, shut);
+		QSETF(G->self, fld::vr_flatrl_shut0, 210924, shut);
 		// dprint(sprintf("flat reload: start %s hand (%s): weapon %g, clip %g of %g, storage %g\n", VR_FlatReload_HandName(xHand), xWhy,
 	}
 	// VRGetEntWeapon(self, xHand), VRGetEntWeaponClip(self, xHand), VR_ClipSizeIn(self, xHand), VR_FlatReload_Storage(xHand)));
@@ -906,7 +906,7 @@ void VR_FlatReload_Start (float xHand, int xWhy)
 	F(OFS_RETURN) = qc::VR_ClipSizeIn(G->self, xHand);
 	t10 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57283, "flat reload: start %s hand (%s): weapon %g, clip %g of %g, s..."), t4, xWhy, t11, t9, t10, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57290, "flat reload: start %s hand (%s): weapon %g, clip %g of %g, s..."), t4, xWhy, t11, t9, t10, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -920,25 +920,25 @@ void VR_FlatReload_Stop (float xHand, float xDone)
 	if (xDone != 0.0f)
 	{
 		// VR_FlatReload_Shut(xHand, "the reload's end");
-		qc::VR_FlatReload_Shut(xHand, QSTR(57284, "the reload's end"));
+		qc::VR_FlatReload_Shut(xHand, QSTR(57291, "the reload's end"));
 	}
 	// if(xHand == cVR_MainHand)
 	if (xHand == G->TRUE_)
 	{
 		// self.vr_flatrl_shut1 = FALSE;
-		QSETF(G->self, fld::vr_flatrl_shut1, 210955, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_shut1, 210964, 0.0f);
 		// else
 		// self.vr_flatrl_shut0 = FALSE;
 	}
 	else
 	{
-		QSETF(G->self, fld::vr_flatrl_shut0, 210958, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_shut0, 210967, 0.0f);
 		// float bits = VR_FlatReload_Bit(xHand) * 5; // (its trip's bit and its in-place bit)
 	}
 	bits = qc::VR_FlatReload_Bit(xHand) * 5.0f;
 	// self.vr_flatrl = self.vr_flatrl - (self.vr_flatrl & bits);
 	t0 = E(G->self)->vr_flatrl - (float)((int)E(G->self)->vr_flatrl & (int)bits);
-	QSETF(G->self, fld::vr_flatrl, 210967, t0);
+	QSETF(G->self, fld::vr_flatrl, 210976, t0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -974,7 +974,7 @@ float VR_FlatReload_ProcIn (int p, float xHand)
 float VR_FlatReload_ProcHolds (int p, int xBox)
 {
 	QCPP_ENTERF(3122, 1);
-	float t3 = F(81853); // (read before written on a path: the VM's slot)
+	float t3 = F(81870); // (read before written on a path: the VM's slot)
 	float h, t0;
 	// for(float h = 0; h < 2; h++)
 	h = 0.0f;
@@ -1004,7 +1004,7 @@ float VR_FlatReload_ProcHolds (int p, int xBox)
 float VR_FlatReload_ProcKind (float xHand)
 {
 	QCPP_ENTERF(3123, 9);
-	float t6 = F(81858); // (read before written on a path: the VM's slot)
+	float t6 = F(81875); // (read before written on a path: the VM's slot)
 	float w, t4, t5;
 	// float w = VRGetEntWeapon(self, xHand);
 	t5 = E(G->self)->weapon2 * (xHand == G->cVR_OffHand);
@@ -1045,8 +1045,8 @@ float VR_FlatReload_ProcKind (float xHand)
 float VR_FlatReload_ProcWanted (float xHand)
 {
 	QCPP_ENTERF(3124, 2);
-	float t1 = F(77485); // (read before written on a path: the VM's slot)
-	float t10 = F(81866); // (read before written on a path: the VM's slot)
+	float t1 = F(77502); // (read before written on a path: the VM's slot)
+	float t10 = F(81883); // (read before written on a path: the VM's slot)
 	float other, t0, t2;
 	// if(!cvar_hget(cvarh_vr_flat_proc_reload) || !VR_FlatReload_ProcKind(xHand) || !VR_FlatReload_Can(xHand))
 	t0 = !qbi::cvar_hget(G->cvarh_vr_flat_proc_reload);
@@ -1115,7 +1115,7 @@ void VR_FlatReload_ProcPutBack (float xHand, int xWhy)
 		I(OFS_RETURN) = qc::VR_FlatReload_HandName(free);
 		t2 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57285, "flat proc reload: the round in the %s hand back in the pouch..."), t2, xWhy, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57292, "flat proc reload: the round in the %s hand back in the pouch..."), t2, xWhy, F(OFS_RETURN)));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -1123,7 +1123,7 @@ void VR_FlatReload_ProcPutBack (float xHand, int xWhy)
 	qc::VR_Carry_Release(free, r);
 	// VR_FlatReload_HandName(free), xWhy));
 	I(OFS_RETURN) = qc::VR_FlatReload_HandName(free);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57286, "flat proc reload: the round in the %s hand let go of (%s): t..."), F(OFS_RETURN), xWhy));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57293, "flat proc reload: the round in the %s hand let go of (%s): t..."), F(OFS_RETURN), xWhy));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1136,19 +1136,19 @@ void VR_FlatReload_ProcStart (float xHand, int xWhy)
 	// self.vr_flatrl = self.vr_flatrl | VR_FlatReload_ProcBit(xHand);
 	t0 = E(G->self)->vr_flatrl;
 	t0 = (float)((int)t0 | (int)qc::VR_FlatReload_ProcBit(xHand));
-	QSETF(G->self, fld::vr_flatrl, 211149, t0);
+	QSETF(G->self, fld::vr_flatrl, 211158, t0);
 	// self.vr_fprl_at = time;
-	QSETF(G->self, fld::vr_fprl_at, 211151, G->time);
+	QSETF(G->self, fld::vr_fprl_at, 211160, G->time);
 	// self.vr_fprl_prog = time;
-	QSETF(G->self, fld::vr_fprl_prog, 211153, G->time);
+	QSETF(G->self, fld::vr_fprl_prog, 211162, G->time);
 	// self.vr_fprl_clip = VRGetEntWeaponClip(self, xHand);
 	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, xHand);
-	QSETF(G->self, fld::vr_fprl_clip, 211158, F(OFS_RETURN));
+	QSETF(G->self, fld::vr_fprl_clip, 211167, F(OFS_RETURN));
 	// self.vr_fprl_takes = 0;
-	QSETF(G->self, fld::vr_fprl_takes, 211160, 0.0f);
+	QSETF(G->self, fld::vr_fprl_takes, 211169, 0.0f);
 	// self.vr_fprl_inst = VRGetEntWeaponInst(self, xHand);
 	I(OFS_RETURN) = qc::VRGetEntWeaponInst(G->self, xHand);
-	QSETI(G->self, fld::vr_fprl_inst, 211165, I(OFS_RETURN));
+	QSETI(G->self, fld::vr_fprl_inst, 211174, I(OFS_RETURN));
 	// dprint(sprintf("flat proc reload: start %s hand (%s): weapon %g, clip %g of %g, storage %g\n", VR_FlatReload_HandName(xHand),
 	// xWhy, VRGetEntWeapon(self, xHand), VRGetEntWeaponClip(self, xHand), VR_ClipSizeIn(self, xHand), VR_FlatReload_Storage(xHand)));
 	t0 = QF(qc::VR_FlatReload_HandName(xHand));
@@ -1158,7 +1158,7 @@ void VR_FlatReload_ProcStart (float xHand, int xWhy)
 	F(OFS_RETURN) = qc::VR_ClipSizeIn(G->self, xHand);
 	t6 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57287, "flat proc reload: start %s hand (%s): weapon %g, clip %g of ..."), t0, xWhy, t7, t5, t6, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57294, "flat proc reload: start %s hand (%s): weapon %g, clip %g of ..."), t0, xWhy, t7, t5, t6, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1167,9 +1167,9 @@ void VR_FlatReload_ProcStart (float xHand, int xWhy)
 void VR_FlatReload_ProcStop (float xHand, float xDone, int xWhy)
 {
 	QCPP_ENTERF(3127, 3);
-	float t13 = F(77500); // (read before written on a path: the VM's slot)
+	float t13 = F(77517); // (read before written on a path: the VM's slot)
 	float ternary, t0, t1, t4;
-	int ternary_77486;
+	int ternary_77503;
 	// if(!VR_FlatReload_ProcIn(self, xHand))
 	t0 = qc::VR_FlatReload_ProcIn(G->self, xHand);
 	if (!QI(t0))
@@ -1184,7 +1184,7 @@ void VR_FlatReload_ProcStop (float xHand, float xDone, int xWhy)
 	t1 = E(G->self)->vr_flatrl;
 	t1 = (float)((int)t1 & (int)qc::VR_FlatReload_ProcBit(xHand));
 	t0 = t0 - t1;
-	QSETF(G->self, fld::vr_flatrl, 211213, t0);
+	QSETF(G->self, fld::vr_flatrl, 211222, t0);
 	// self.vr_fprl_end = xDone ? 1 : 2;
 	if (xDone != 0.0f)
 	{
@@ -1194,7 +1194,7 @@ void VR_FlatReload_ProcStop (float xHand, float xDone, int xWhy)
 	{
 		ternary = 2.0f;
 	}
-	QSETF(G->self, fld::vr_fprl_end, 211220, ternary);
+	QSETF(G->self, fld::vr_fprl_end, 211229, ternary);
 	// if(((VRGetEntWeapon(self, xHand) == WID_SUPER_SHOTGUN && (VRGetEntWeaponFlags(self, xHand) & QVR_WPNFLAG_SSG_OPEN)) ||
 	t4 = ((E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand))) == 5.0f && (float)((int)((E(G->self)->weaponflags * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (xHand == G->cVR_OffHand))) & (int)G->FL_MONSTER_);
 	if (!QI(t4))
@@ -1211,9 +1211,9 @@ void VR_FlatReload_ProcStop (float xHand, float xDone, int xWhy)
 	if (t4 && t13)
 	{
 		// self.vr_fprl_closeh = xHand + 1;
-		QSETF(G->self, fld::vr_fprl_closeh, 211265, xHand + 1.0f);
+		QSETF(G->self, fld::vr_fprl_closeh, 211274, xHand + 1.0f);
 		// self.vr_fprl_closeat = time + 1;
-		QSETF(G->self, fld::vr_fprl_closeat, 211268, G->time + 1.0f);
+		QSETF(G->self, fld::vr_fprl_closeat, 211277, G->time + 1.0f);
 	}
 	// dprint(sprintf("flat proc reload: %s hand %s (%s; %.2f s, %g taken): ", VR_FlatReload_HandName(xHand),
 	I(OFS_RETURN) = qc::VR_FlatReload_HandName(xHand);
@@ -1221,13 +1221,13 @@ void VR_FlatReload_ProcStop (float xHand, float xDone, int xWhy)
 	t13 = F(OFS_RETURN);
 	if (xDone != 0.0f)
 	{
-		ternary_77486 = QSTR(57289, "done");
+		ternary_77503 = QSTR(57296, "done");
 	}
 	else
 	{
-		ternary_77486 = QSTR(57290, "cancelled");
+		ternary_77503 = QSTR(57297, "cancelled");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57288, "flat proc reload: %s hand %s (%s; %.2f s, %g taken): "), t13, ternary_77486, xWhy, G->time - E(G->self)->vr_fprl_at, E(G->self)->vr_fprl_takes));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57295, "flat proc reload: %s hand %s (%s; %.2f s, %g taken): "), t13, ternary_77503, xWhy, G->time - E(G->self)->vr_fprl_at, E(G->self)->vr_fprl_takes));
 	// dprint(sprintf("clip %g of %g, storage %g\n", VRGetEntWeaponClip(self, xHand), VR_ClipSizeIn(self, xHand),
 	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, xHand);
 	t4 = F(OFS_RETURN);
@@ -1235,7 +1235,7 @@ void VR_FlatReload_ProcStop (float xHand, float xDone, int xWhy)
 	// VR_FlatReload_Storage(xHand)));
 	t13 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57291, "clip %g of %g, storage %g\n"), t4, t13, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57298, "clip %g of %g, storage %g\n"), t4, t13, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1299,18 +1299,18 @@ float VR_FlatReload_ProcEjectHand (float xHand, int xWhy)
 	// VR_Reload_EjectOut(self, xHand, max(0, cvar_hget(cvarh_vr_flat_mag_eject_speed)), strcat("flat-screen play: ", xWhy));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flat_mag_eject_speed);
 	t8 = qbi::max_(0.0f, F(OFS_RETURN));
-	QBUILTIN(qb::strcat, QSTR(57279, "flat-screen play: "), xWhy);
+	QBUILTIN(qb::strcat, QSTR(57286, "flat-screen play: "), xWhy);
 	qc::VR_Reload_EjectOut(G->self, xHand, t8, QI(F(OFS_RETURN)));
 	// self.vr_fprl_prog = time;
-	QSETF(G->self, fld::vr_fprl_prog, 211397, G->time);
+	QSETF(G->self, fld::vr_fprl_prog, 211406, G->time);
 	// self.vr_fprl_clip = VRGetEntWeaponClip(self, xHand);
 	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, xHand);
-	QSETF(G->self, fld::vr_fprl_clip, 211402, F(OFS_RETURN));
+	QSETF(G->self, fld::vr_fprl_clip, 211411, F(OFS_RETURN));
 	// VR_FlatReload_HandName(xHand), xWhy, back, n, VR_FlatReload_Storage(xHand)));
 	I(OFS_RETURN) = qc::VR_FlatReload_HandName(xHand);
 	t8 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57292, "flat proc reload: %s hand: the magazine out (%s): %g of its ..."), t8, xWhy, back, n, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57299, "flat proc reload: %s hand: the magazine out (%s): %g of its ..."), t8, xWhy, back, n, F(OFS_RETURN)));
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
@@ -1319,8 +1319,8 @@ float VR_FlatReload_ProcEjectHand (float xHand, int xWhy)
 void VR_FlatReload_ProcTake ()
 {
 	QCPP_ENTERF(3130, 3);
-	float t3 = F(77492); // (read before written on a path: the VM's slot)
-	float gun, ternary, ternary_77484, free, spot, ternary_77487, t0, t2;
+	float t3 = F(77509); // (read before written on a path: the VM's slot)
+	float gun, ternary, ternary_77501, free, spot, ternary_77504, t0, t2;
 	int r;
 	// float gun = VR_FlatReload_ProcIn(self, cVR_MainHand) ? cVR_MainHand : (VR_FlatReload_ProcIn(self, cVR_OffHand) ? cVR_OffHand : -1);
 	t0 = qc::VR_FlatReload_ProcIn(G->self, G->TRUE_) != 0.0f;
@@ -1333,20 +1333,20 @@ void VR_FlatReload_ProcTake ()
 		t0 = qc::VR_FlatReload_ProcIn(G->self, G->cVR_OffHand) != 0.0f;
 		if (QI(t0))
 		{
-			ternary_77484 = G->cVR_OffHand;
+			ternary_77501 = G->cVR_OffHand;
 		}
 		else
 		{
-			ternary_77484 = -1.0f;
+			ternary_77501 = -1.0f;
 		}
-		ternary = ternary_77484;
+		ternary = ternary_77501;
 	}
 	gun = ternary;
 	// if(gun < 0)
 	if (gun < 0.0f)
 	{
 		// dprint("flat proc reload: take: no procedural reload on\n");
-		QBUILTIN(qb::dprint, QSTR(57293, "flat proc reload: take: no procedural reload on\n"));
+		QBUILTIN(qb::dprint, QSTR(57300, "flat proc reload: take: no procedural reload on\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1355,13 +1355,13 @@ void VR_FlatReload_ProcTake ()
 	// float spot = VR_HAND_FIELD(self, free, mainhand_hotspot, offhand_hotspot);
 	if (free == G->TRUE_)
 	{
-		ternary_77487 = E(G->self)->mainhand_hotspot;
+		ternary_77504 = E(G->self)->mainhand_hotspot;
 	}
 	else
 	{
-		ternary_77487 = E(G->self)->offhand_hotspot;
+		ternary_77504 = E(G->self)->offhand_hotspot;
 	}
-	spot = ternary_77487;
+	spot = ternary_77504;
 	// if(spot != QVR_HS_AMMO_POUCH || !VR_HandGrenade_PouchHandEmpty(self, free))
 	t2 = spot != G->IID_EMPATHY_SHIELDS_;
 	if (!QI(t2))
@@ -1374,14 +1374,14 @@ void VR_FlatReload_ProcTake ()
 		I(OFS_RETURN) = qc::VR_FlatReload_HandName(free);
 		t2 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_HandGrenade_PouchHandEmpty(G->self, free);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57294, "flat proc reload: take: the %s hand isn't empty at the pouch..."), t2, spot, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57301, "flat proc reload: take: the %s hand isn't empty at the pouch..."), t2, spot, F(OFS_RETURN)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// VR_FlatReload_RvEjectFrame(gun, TRUE);
 	qc::VR_FlatReload_RvEjectFrame(gun, G->TRUE_);
 	// VR_FlatReload_ProcEjectHand(gun, "the take, a magazine still in");
-	qc::VR_FlatReload_ProcEjectHand(gun, QSTR(57295, "the take, a magazine still in"));
+	qc::VR_FlatReload_ProcEjectHand(gun, QSTR(57302, "the take, a magazine still in"));
 	// vr_flatreload_proc_go = TRUE;
 	G->vr_flatreload_proc_go = G->TRUE_;
 	// VR_Reload_Take(free);
@@ -1400,15 +1400,15 @@ void VR_FlatReload_ProcTake ()
 	{
 		// self.vr_fprl_takes = self.vr_fprl_takes + r.vr_ammo_count;
 		t2 = E(G->self)->vr_fprl_takes + E(r)->vr_ammo_count;
-		QSETF(G->self, fld::vr_fprl_takes, 211496, t2);
+		QSETF(G->self, fld::vr_fprl_takes, 211505, t2);
 		// self.vr_fprl_prog = time;
-		QSETF(G->self, fld::vr_fprl_prog, 211498, G->time);
+		QSETF(G->self, fld::vr_fprl_prog, 211507, G->time);
 		// VR_FlatReload_HandName(free), time - self.vr_fprl_at, VR_FlatReload_Storage(gun)));
 		I(OFS_RETURN) = qc::VR_FlatReload_HandName(free);
 		t2 = G->time - E(G->self)->vr_fprl_at;
 		t3 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_FlatReload_Storage(gun);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57296, "flat proc reload: take: %g from the pouch into the %s hand (..."), E(r)->vr_ammo_count, t3, t2, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57303, "flat proc reload: take: %g from the pouch into the %s hand (..."), E(r)->vr_ammo_count, t3, t2, F(OFS_RETURN)));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1418,7 +1418,7 @@ void VR_FlatReload_ProcTake ()
 float VR_FlatReload_ProcGun ()
 {
 	QCPP_ENTERF(3131, 3);
-	float ternary, ternary_77483;
+	float ternary, ternary_77500;
 	bool t0;
 	// return VR_FlatReload_ProcIn(self, cVR_MainHand) ? cVR_MainHand : (VR_FlatReload_ProcIn(self, cVR_OffHand) ? cVR_OffHand : -1);
 	t0 = qc::VR_FlatReload_ProcIn(G->self, G->TRUE_) != 0.0f;
@@ -1430,13 +1430,13 @@ float VR_FlatReload_ProcGun ()
 	t0 = qc::VR_FlatReload_ProcIn(G->self, G->cVR_OffHand) != 0.0f;
 	if (t0)
 	{
-		ternary_77483 = G->cVR_OffHand;
+		ternary_77500 = G->cVR_OffHand;
 	}
 	else
 	{
-		ternary_77483 = -1.0f;
+		ternary_77500 = -1.0f;
 	}
-	ternary = ternary_77483;
+	ternary = ternary_77500;
 	return QRET(ternary);
 }
 
@@ -1448,10 +1448,10 @@ void VR_FlatReload_ProcEject ()
 	// float gun = VR_FlatReload_ProcGun();
 	gun = qc::VR_FlatReload_ProcGun();
 	// if(gun < 0 || !VR_FlatReload_ProcEjectHand(gun, "the reload's eject"))
-	if (gun < 0.0f || !qc::VR_FlatReload_ProcEjectHand(gun, QSTR(57297, "the reload's eject")))
+	if (gun < 0.0f || !qc::VR_FlatReload_ProcEjectHand(gun, QSTR(57304, "the reload's eject")))
 	{
 		// dprint("flat proc reload: eject: no magazine in a gun reloading\n");
-		QBUILTIN(qb::dprint, QSTR(57298, "flat proc reload: eject: no magazine in a gun reloading\n"));
+		QBUILTIN(qb::dprint, QSTR(57305, "flat proc reload: eject: no magazine in a gun reloading\n"));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1461,9 +1461,9 @@ void VR_FlatReload_ProcEject ()
 void VR_FlatReload_ProcOpen ()
 {
 	QCPP_ENTERF(3133, 1);
-	float t5 = F(77489); // (read before written on a path: the VM's slot)
-	float t9 = F(77493); // (read before written on a path: the VM's slot)
-	float t13 = F(77497); // (read before written on a path: the VM's slot)
+	float t5 = F(77506); // (read before written on a path: the VM's slot)
+	float t9 = F(77510); // (read before written on a path: the VM's slot)
+	float t13 = F(77514); // (read before written on a path: the VM's slot)
 	float gun, t0;
 	int rv;
 	// float gun = VR_FlatReload_ProcGun();
@@ -1482,16 +1482,16 @@ void VR_FlatReload_ProcOpen ()
 		if (rv == G->world || qc::VR_Revolver_IsOut(rv))
 		{
 			// dprint("flat proc reload: open: the revolver is out already\n");
-			QBUILTIN(qb::dprint, QSTR(57299, "flat proc reload: open: the revolver is out already\n"));
+			QBUILTIN(qb::dprint, QSTR(57306, "flat proc reload: open: the revolver is out already\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
 		// VR_FlatReload_SetDue(gun, 0);
 		qc::VR_FlatReload_SetDue(gun, 0.0f);
 		// VR_FlatReload_RvOpen(gun, "flat-screen play: the reload's flick");
-		qc::VR_FlatReload_RvOpen(gun, QSTR(57300, "flat-screen play: the reload's flick"));
+		qc::VR_FlatReload_RvOpen(gun, QSTR(57307, "flat-screen play: the reload's flick"));
 		// self.vr_fprl_prog = time;
-		QSETF(G->self, fld::vr_fprl_prog, 211579, G->time);
+		QSETF(G->self, fld::vr_fprl_prog, 211588, G->time);
 		// dprint(sprintf("flat proc reload: %s hand: the revolver swung out: clip %g of %g\n", VR_FlatReload_HandName(gun),
 		I(OFS_RETURN) = qc::VR_FlatReload_HandName(gun);
 		// VRGetEntWeaponClip(self, gun), VR_ClipSizeIn(self, gun)));
@@ -1499,7 +1499,7 @@ void VR_FlatReload_ProcOpen ()
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, gun);
 		t5 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_ClipSizeIn(G->self, gun);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57301, "flat proc reload: %s hand: the revolver swung out: clip %g o..."), t0, t5, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57308, "flat proc reload: %s hand: the revolver swung out: clip %g o..."), t0, t5, F(OFS_RETURN)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1518,7 +1518,7 @@ void VR_FlatReload_ProcOpen ()
 	if (t0 || t13)
 	{
 		// dprint("flat proc reload: open: no shut super shotgun reloading\n");
-		QBUILTIN(qb::dprint, QSTR(57302, "flat proc reload: open: no shut super shotgun reloading\n"));
+		QBUILTIN(qb::dprint, QSTR(57309, "flat proc reload: open: no shut super shotgun reloading\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1529,16 +1529,16 @@ void VR_FlatReload_ProcOpen ()
 	// vr_ssg_eject_after_open = TRUE;
 	G->vr_ssg_eject_after_open = G->TRUE_;
 	// VR_Reload_SsgBreak(self, gun, "flat-screen play: the reload's flick");
-	qc::VR_Reload_SsgBreak(G->self, gun, QSTR(57300, "flat-screen play: the reload's flick"));
+	qc::VR_Reload_SsgBreak(G->self, gun, QSTR(57307, "flat-screen play: the reload's flick"));
 	// vr_ssg_eject_after_open = FALSE;
 	G->vr_ssg_eject_after_open = G->cVR_OffHand;
 	// vr_ssg_keep_live = FALSE;
 	G->vr_ssg_keep_live = G->cVR_OffHand;
 	// self.vr_fprl_prog = time;
-	QSETF(G->self, fld::vr_fprl_prog, 211641, G->time);
+	QSETF(G->self, fld::vr_fprl_prog, 211650, G->time);
 	// self.vr_fprl_clip = VRGetEntWeaponClip(self, gun);
 	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, gun);
-	QSETF(G->self, fld::vr_fprl_clip, 211646, F(OFS_RETURN));
+	QSETF(G->self, fld::vr_fprl_clip, 211655, F(OFS_RETURN));
 	// dprint(sprintf("flat proc reload: %s hand: the super shotgun broken open: clip %g of %g\n", VR_FlatReload_HandName(gun),
 	I(OFS_RETURN) = qc::VR_FlatReload_HandName(gun);
 	// VRGetEntWeaponClip(self, gun), VR_ClipSizeIn(self, gun)));
@@ -1546,7 +1546,7 @@ void VR_FlatReload_ProcOpen ()
 	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, gun);
 	t13 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_ClipSizeIn(G->self, gun);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57303, "flat proc reload: %s hand: the super shotgun broken open: cl..."), t0, t13, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57310, "flat proc reload: %s hand: the super shotgun broken open: cl..."), t0, t13, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1555,7 +1555,7 @@ void VR_FlatReload_ProcOpen ()
 void VR_FlatReload_ProcCloseHand (float xHand, int xHow)
 {
 	QCPP_ENTERF(3134, 9);
-	float t9 = F(77493); // (read before written on a path: the VM's slot)
+	float t9 = F(77510); // (read before written on a path: the VM's slot)
 	float t4, t12, t13;
 	// if(VRGetEntWeapon(self, xHand) == WID_SUPER_SHOTGUN && (VRGetEntWeaponFlags(self, xHand) & QVR_WPNFLAG_SSG_OPEN) &&
 	t4 = ((E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand))) == 5.0f;
@@ -1588,7 +1588,7 @@ void VR_FlatReload_ProcCloseHand (float xHand, int xHow)
 		// VRGetEntWeaponClip(self, xHand)));
 		t4 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57304, "flat proc reload: %s hand: the super shotgun closed (%s): cl..."), t4, xHow, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57311, "flat proc reload: %s hand: the super shotgun closed (%s): cl..."), t4, xHow, F(OFS_RETURN)));
 	}
 	// if(VRGetEntWeapon(self, xHand) == WID_REVOLVER && VR_Revolver_IsOut(VRGetEntWeaponInst(self, xHand)) &&
 	t13 = E(G->self)->weapon2 * (xHand == G->cVR_OffHand);
@@ -1613,13 +1613,13 @@ void VR_FlatReload_ProcCloseHand (float xHand, int xHow)
 		// VRGetEntWeaponClip(self, xHand)));
 		t12 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57305, "flat proc reload: %s hand: the revolver closed (%s): clip %g..."), t12, xHow, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57312, "flat proc reload: %s hand: the revolver closed (%s): clip %g..."), t12, xHow, F(OFS_RETURN)));
 	}
 	// if(self.vr_fprl_closeh == xHand + 1)
 	if (E(G->self)->vr_fprl_closeh == (xHand + 1.0f))
 	{
 		// self.vr_fprl_closeh = 0;
-		QSETF(G->self, fld::vr_fprl_closeh, 211771, 0.0f);
+		QSETF(G->self, fld::vr_fprl_closeh, 211780, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1631,12 +1631,12 @@ void VR_FlatReload_ProcClose ()
 	QCPP_ENTERF(3135, 3);
 	// VR_FlatReload_ProcCloseHand(cVR_MainHand, "flat-screen play: the reload's flick");
 	F(OFS_PARM0) = G->TRUE_;
-	I(OFS_PARM1) = QSTR(57300, "flat-screen play: the reload's flick");
-	QCPP_CALL(211776, 2, qct::VR_FlatReload_ProcCloseHand);
+	I(OFS_PARM1) = QSTR(57307, "flat-screen play: the reload's flick");
+	QCPP_CALL(211785, 2, qct::VR_FlatReload_ProcCloseHand);
 	// VR_FlatReload_ProcCloseHand(cVR_OffHand, "flat-screen play: the reload's flick");
 	F(OFS_PARM0) = G->cVR_OffHand;
-	I(OFS_PARM1) = QSTR(57300, "flat-screen play: the reload's flick");
-	QCPP_CALL(211779, 2, qct::VR_FlatReload_ProcCloseHand);
+	I(OFS_PARM1) = QSTR(57307, "flat-screen play: the reload's flick");
+	QCPP_CALL(211788, 2, qct::VR_FlatReload_ProcCloseHand);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1651,9 +1651,9 @@ void VR_FlatReload_CloseDueFrame (float xHand)
 	if (E(G->self)->vr_fprl_closeh == t1 && G->time >= E(G->self)->vr_fprl_closeat)
 	{
 		// VR_FlatReload_ProcCloseHand(xHand, "flat-screen play: the reload's end (no flick came)");
-		qc::VR_FlatReload_ProcCloseHand(xHand, QSTR(57306, "flat-screen play: the reload's end (no flick came)"));
+		qc::VR_FlatReload_ProcCloseHand(xHand, QSTR(57313, "flat-screen play: the reload's end (no flick came)"));
 		// self.vr_fprl_closeh = 0;
-		QSETF(G->self, fld::vr_fprl_closeh, 211792, 0.0f);
+		QSETF(G->self, fld::vr_fprl_closeh, 211801, 0.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1663,9 +1663,9 @@ void VR_FlatReload_CloseDueFrame (float xHand)
 void VR_FlatReload_ProcFrame (float xHand)
 {
 	QCPP_ENTERF(3137, 6);
-	float t7 = F(77495); // (read before written on a path: the VM's slot)
-	float t10 = F(77498); // (read before written on a path: the VM's slot)
-	float t12 = F(77500); // (read before written on a path: the VM's slot)
+	float t7 = F(77512); // (read before written on a path: the VM's slot)
+	float t10 = F(77515); // (read before written on a path: the VM's slot)
+	float t12 = F(77517); // (read before written on a path: the VM's slot)
 	float free, holdsRound, clip, giveUp, t2, t16, t20, t21, t22, t23;
 	int r;
 	// float free = VRGetOtherHand(xHand);
@@ -1692,7 +1692,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (t2 || t12)
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "the weapon changed");
-		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTR(57307, "the weapon changed"));
+		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTR(57314, "the weapon changed"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1701,7 +1701,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (!QI(t2))
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "turned off");
-		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTR(57308, "turned off"));
+		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTR(57315, "turned off"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1714,7 +1714,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (!(((E(G->self)->weapon * (free != G->cVR_OffHand)) + t16) == 0.0f) || ((r != G->world) && (!holdsRound)))
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "the free hand took something else");
-		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTR(57309, "the free hand took something else"));
+		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTR(57316, "the free hand took something else"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1723,7 +1723,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (((E(G->self)->button0 * (xHand != G->cVR_OffHand)) + t21) != 0.0f)
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "fired");
-		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTR(57310, "fired"));
+		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTR(57317, "fired"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1741,18 +1741,18 @@ void VR_FlatReload_ProcFrame (float xHand)
 		F(OFS_RETURN) = qc::VR_ClipSizeIn(G->self, xHand);
 		t23 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57311, "flat proc reload: %s hand: %g in (%.2f s): clip %g of %g, st..."), t22, t20, t21, clip, t23, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57318, "flat proc reload: %s hand: %g in (%.2f s): clip %g of %g, st..."), t22, t20, t21, clip, t23, F(OFS_RETURN)));
 		// self.vr_fprl_clip = clip;
-		QSETF(G->self, fld::vr_fprl_clip, 211921, clip);
+		QSETF(G->self, fld::vr_fprl_clip, 211930, clip);
 		// self.vr_fprl_prog = time;
-		QSETF(G->self, fld::vr_fprl_prog, 211923, G->time);
+		QSETF(G->self, fld::vr_fprl_prog, 211932, G->time);
 	}
 	// if(clip >= VR_ClipSizeIn(self, xHand))
 	t20 = clip >= qc::VR_ClipSizeIn(G->self, xHand);
 	if (QI(t20))
 	{
 		// VR_FlatReload_ProcStop(xHand, TRUE, "full");
-		qc::VR_FlatReload_ProcStop(xHand, G->TRUE_, QSTR(57029, "full"));
+		qc::VR_FlatReload_ProcStop(xHand, G->TRUE_, QSTR(57036, "full"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1760,7 +1760,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (!holdsRound && qc::VR_FlatReload_Storage(xHand) <= 0.0f)
 	{
 		// VR_FlatReload_ProcStop(xHand, TRUE, "the reserve is out");
-		qc::VR_FlatReload_ProcStop(xHand, G->TRUE_, QSTR(57312, "the reserve is out"));
+		qc::VR_FlatReload_ProcStop(xHand, G->TRUE_, QSTR(57319, "the reserve is out"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -1773,7 +1773,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (G->time >= (E(G->self)->vr_fprl_prog + giveUp))
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, sprintf("failsafe: nothing taken or loaded for %g s", giveUp));
-		QBUILTIN(qb::sprintf, QSTR(57313, "failsafe: nothing taken or loaded for %g s"), giveUp);
+		QBUILTIN(qb::sprintf, QSTR(57320, "failsafe: nothing taken or loaded for %g s"), giveUp);
 		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QI(F(OFS_RETURN)));
 	}
 	// };
@@ -1786,7 +1786,7 @@ void VR_FlatReload_Begin (float xHand, int xWhy)
 	QCPP_ENTERF(3138, 4);
 	bool t0;
 	// if(VR_FlatDual_Try(strstrofs(xWhy, "auto", 0) == 0, xWhy))
-	t0 = qc::VR_FlatDual_Try(float(QBUILTINF(qb::strstrofs, xWhy, QSTR(57314, "auto"), 0.0f) == 0.0f), xWhy) != 0.0f;
+	t0 = qc::VR_FlatDual_Try(float(QBUILTINF(qb::strstrofs, xWhy, QSTR(57321, "auto"), 0.0f) == 0.0f), xWhy) != 0.0f;
 	if (t0)
 	{
 		// return;
@@ -1848,7 +1848,7 @@ void VR_FlatReload_Key ()
 		if (t0 && F(OFS_RETURN))
 		{
 			// VR_FlatReload_Begin(hand, "R");
-			qc::VR_FlatReload_Begin(hand, QSTR(57315, "R"));
+			qc::VR_FlatReload_Begin(hand, QSTR(57322, "R"));
 			// ++n;
 			n = n + 1.0f;
 		}
@@ -1873,7 +1873,7 @@ void VR_FlatReload_Key ()
 		// VR_FlatReload_Storage(cVR_MainHand)));
 		t4 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_FlatReload_Storage(G->TRUE_);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57316, "flat reload: R: nothing to reload (main: weapon %g clip %g o..."), t3, t2, t4, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57323, "flat reload: R: nothing to reload (main: weapon %g clip %g o..."), t3, t2, t4, F(OFS_RETURN)));
 		// dprint(sprintf("off: weapon %g clip %g of %g storage %g; reloading %g)\n", VRGetEntWeapon(self, cVR_OffHand),
 		t4 = E(G->self)->weapon2;
 		t5 = QI((E(G->self)->weapon * 0.0f) + t4);
@@ -1886,7 +1886,7 @@ void VR_FlatReload_Key ()
 		// VRIsWeaponReloadingEnabled(self)));
 		t8 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VRIsWeaponReloadingEnabled(G->self);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57317, "off: weapon %g clip %g of %g storage %g; reloading %g)\n"), t5, t6, t7, t8, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57324, "off: weapon %g clip %g of %g storage %g; reloading %g)\n"), t5, t6, t7, t8, F(OFS_RETURN)));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1917,7 +1917,7 @@ void VR_FlatReload_CycleOut (float xHand, float xWeapon, float xWeaponFlags)
 	// dprint(sprintf("flat reload: %s hand put weapon %g away: %g rounds back into the reserve\n", VR_FlatReload_HandName(xHand),
 	I(OFS_RETURN) = qc::VR_FlatReload_HandName(xHand);
 	// xWeapon, clip));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57318, "flat reload: %s hand put weapon %g away: %g rounds back into..."), F(OFS_RETURN), xWeapon, clip));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57325, "flat reload: %s hand put weapon %g away: %g rounds back into..."), F(OFS_RETURN), xWeapon, clip));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1926,7 +1926,7 @@ void VR_FlatReload_CycleOut (float xHand, float xWeapon, float xWeaponFlags)
 float VR_FlatReload_Unloadable (float xHand)
 {
 	QCPP_ENTERF(3141, 10);
-	float t14 = F(81952); // (read before written on a path: the VM's slot)
+	float t14 = F(81969); // (read before written on a path: the VM's slot)
 	float t4, t5, t7;
 	// if(VRIsHandWeaponless(self, xHand) || !VRIsWeaponReloadingEnabledFor(self, xHand) ||
 	t5 = E(G->self)->weapon2 * (xHand == G->cVR_OffHand);
@@ -2025,8 +2025,8 @@ float VR_FlatReload_ClipBack (float xHand, float xWeapon, float xWeaponFlags, fl
 void VR_FlatReload_CycleIn (float xHand)
 {
 	QCPP_ENTERF(3144, 2);
-	float t5 = F(77490); // (read before written on a path: the VM's slot)
-	float t8 = F(77493); // (read before written on a path: the VM's slot)
+	float t5 = F(77507); // (read before written on a path: the VM's slot)
+	float t8 = F(77510); // (read before written on a path: the VM's slot)
 	float clip, n, t0, t11, t18, t19, t20;
 	// if(!VR_FlatPlay(self) || VRIsHandWeaponless(self, xHand) || !VRIsWeaponReloadingEnabledFor(self, xHand))
 	t0 = !qc::VR_FlatPlay(G->self);
@@ -2065,7 +2065,7 @@ void VR_FlatReload_CycleIn (float xHand)
 	F(OFS_RETURN) = qc::VR_ClipSizeIn(G->self, xHand);
 	t19 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57319, "flat reload: %s hand took weapon %g: clip %g of %g, storage ..."), t11, t20, t18, t19, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57326, "flat reload: %s hand took weapon %g: clip %g of %g, storage ..."), t11, t20, t18, t19, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2093,19 +2093,19 @@ void VR_FlatReload_AmmoSwitch (float xHand)
 	if (xHand == G->TRUE_)
 	{
 		// self.vr_flatrl_unl1 = 0;
-		QSETF(G->self, fld::vr_flatrl_unl1, 212369, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_unl1, 212378, 0.0f);
 		// else
 		// self.vr_flatrl_unl0 = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::vr_flatrl_unl0, 212372, 0.0f);
+		QSETF(G->self, fld::vr_flatrl_unl0, 212381, 0.0f);
 		// VRTryUnloadWeapon(self, xHand, VRGetEntWeapon(self, xHand), VRGetWeaponFlags(xHand));
 	}
 	t8 = (E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand));
 	qc::VRTryUnloadWeapon(G->self, xHand, t8, (E(G->self)->weaponflags * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (xHand == G->cVR_OffHand)));
 	// VR_FlatReload_EjectNow(xHand, "the ammo changed");
-	qc::VR_FlatReload_EjectNow(xHand, QSTR(57030, "the ammo changed"));
+	qc::VR_FlatReload_EjectNow(xHand, QSTR(57037, "the ammo changed"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2139,15 +2139,15 @@ void VR_FlatReload_HandFrame (float xHand)
 void VR_FlatReload_HandFrameOn (float xHand)
 {
 	QCPP_ENTERF(3147, 2);
-	float t1 = F(77507); // (read before written on a path: the VM's slot)
-	float t12 = F(77518); // (read before written on a path: the VM's slot)
-	float t17 = F(77523); // (read before written on a path: the VM's slot)
-	float t22 = F(77528); // (read before written on a path: the VM's slot)
-	float t27 = F(77533); // (read before written on a path: the VM's slot)
-	float t30 = F(77536); // (read before written on a path: the VM's slot)
-	float t32 = F(77538); // (read before written on a path: the VM's slot)
-	float fbit, ubit, bbit, gshift, ternary, gcode, ternary_77490, ternary_77491, unl, ternary_77493, procOn, ternary_77495, main_, at, ternary_77498, done, ternary_77502, f, closeAt, ternary_77505, t0, t4, t18, t37, t38, t39, t41, t47, t48, t49, t50, t51, t52;
-	int hg, inst, ternary_77500;
+	float t1 = F(77524); // (read before written on a path: the VM's slot)
+	float t12 = F(77535); // (read before written on a path: the VM's slot)
+	float t17 = F(77540); // (read before written on a path: the VM's slot)
+	float t22 = F(77545); // (read before written on a path: the VM's slot)
+	float t27 = F(77550); // (read before written on a path: the VM's slot)
+	float t30 = F(77553); // (read before written on a path: the VM's slot)
+	float t32 = F(77555); // (read before written on a path: the VM's slot)
+	float fbit, ubit, bbit, gshift, ternary, gcode, ternary_77507, ternary_77508, unl, ternary_77510, procOn, ternary_77512, main_, at, ternary_77515, done, ternary_77519, f, closeAt, ternary_77522, t0, t4, t18, t37, t38, t39, t41, t47, t48, t49, t50, t51, t52;
+	int hg, inst, ternary_77517;
 	// float fbit = VR_FlatReload_Bit(xHand);
 	fbit = qc::VR_FlatReload_Bit(xHand);
 	// if(VR_FlatReload_Unloadable(xHand) > 0 && VR_FlatReload_UnloadFits(xHand) <= 0)
@@ -2159,7 +2159,7 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	if (t0 && t1)
 	{
 		// self.vr_flatrl_full = self.vr_flatrl_full | fbit;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::vr_flatrl_full, 212428));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::vr_flatrl_full, 212437));
 		QCPP_STOREP(QI(t1), QI((float)((int)E(G->self)->vr_flatrl_full | (int)fbit)));
 		// else
 		// self.vr_flatrl_full = self.vr_flatrl_full - (self.vr_flatrl_full & fbit);
@@ -2167,7 +2167,7 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	else
 	{
 		t0 = E(G->self)->vr_flatrl_full - (float)((int)E(G->self)->vr_flatrl_full & (int)fbit);
-		t1 = QF(QCPP_ADDRESS(G->self, fld::vr_flatrl_full, 212435));
+		t1 = QF(QCPP_ADDRESS(G->self, fld::vr_flatrl_full, 212444));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// float ubit = fbit * 16;
 	}
@@ -2181,14 +2181,14 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	if (t0 && t1)
 	{
 		// self.vr_flatrl_full = self.vr_flatrl_full | ubit;
-		QSETF(G->self, fld::vr_flatrl_full, 212450, (float)((int)E(G->self)->vr_flatrl_full | (int)ubit));
+		QSETF(G->self, fld::vr_flatrl_full, 212459, (float)((int)E(G->self)->vr_flatrl_full | (int)ubit));
 		// else
 		// self.vr_flatrl_full = self.vr_flatrl_full - (self.vr_flatrl_full & ubit);
 	}
 	else
 	{
 		t0 = E(G->self)->vr_flatrl_full - (float)((int)E(G->self)->vr_flatrl_full & (int)ubit);
-		QSETF(G->self, fld::vr_flatrl_full, 212457, t0);
+		QSETF(G->self, fld::vr_flatrl_full, 212466, t0);
 		// float bbit = fbit * 4;
 	}
 	bbit = fbit * 4.0f;
@@ -2203,14 +2203,14 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	if (t4 && t12)
 	{
 		// self.vr_flatrl_full = self.vr_flatrl_full | bbit;
-		QSETF(G->self, fld::vr_flatrl_full, 212492, (float)((int)E(G->self)->vr_flatrl_full | (int)bbit));
+		QSETF(G->self, fld::vr_flatrl_full, 212501, (float)((int)E(G->self)->vr_flatrl_full | (int)bbit));
 		// else
 		// self.vr_flatrl_full = self.vr_flatrl_full - (self.vr_flatrl_full & bbit);
 	}
 	else
 	{
 		t4 = E(G->self)->vr_flatrl_full - (float)((int)E(G->self)->vr_flatrl_full & (int)bbit);
-		QSETF(G->self, fld::vr_flatrl_full, 212499, t4);
+		QSETF(G->self, fld::vr_flatrl_full, 212508, t4);
 		// float gshift = fbit == 1 ? 64 : 256;
 	}
 	if (fbit == 1.0f)
@@ -2232,26 +2232,26 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		// gcode = hg.vr_hgren_armed ? 3 : (hg.vr_hgren_multi ? 2 : 1);
 		if (E(hg)->vr_hgren_armed != 0.0f)
 		{
-			ternary_77490 = 3.0f;
+			ternary_77507 = 3.0f;
 		}
 		else
 		{
 			if (E(hg)->vr_hgren_multi != 0.0f)
 			{
-				ternary_77491 = 2.0f;
+				ternary_77508 = 2.0f;
 			}
 			else
 			{
-				ternary_77491 = 1.0f;
+				ternary_77508 = 1.0f;
 			}
-			ternary_77490 = ternary_77491;
+			ternary_77507 = ternary_77508;
 		}
-		gcode = ternary_77490;
+		gcode = ternary_77507;
 	}
 	// self.vr_flatrl_full = self.vr_flatrl_full - (self.vr_flatrl_full & (gshift * 3)) + gcode * gshift;
 	t4 = E(G->self)->vr_flatrl_full - (float)((int)E(G->self)->vr_flatrl_full & (int)(gshift * 3.0f));
 	t4 = t4 + (gcode * gshift);
-	QSETF(G->self, fld::vr_flatrl_full, 212536, t4);
+	QSETF(G->self, fld::vr_flatrl_full, 212545, t4);
 	// if(VR_FlatPlay(self))
 	t4 = qc::VR_FlatPlay(G->self) != 0.0f;
 	if (QI(t4))
@@ -2264,13 +2264,13 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	// float unl = xHand == cVR_MainHand ? self.vr_flatrl_unl1 : self.vr_flatrl_unl0;
 	if (xHand == G->TRUE_)
 	{
-		ternary_77493 = E(G->self)->vr_flatrl_unl1;
+		ternary_77510 = E(G->self)->vr_flatrl_unl1;
 	}
 	else
 	{
-		ternary_77493 = E(G->self)->vr_flatrl_unl0;
+		ternary_77510 = E(G->self)->vr_flatrl_unl0;
 	}
-	unl = ternary_77493;
+	unl = ternary_77510;
 	// if(unl && (VRGetEntWeapon(self, xHand) != unl || VRGetEntWeaponClip(self, xHand) > 0))
 	if (unl != 0.0f)
 	{
@@ -2284,11 +2284,11 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		// if(xHand == cVR_MainHand) { self.vr_flatrl_unl1 = 0; } else { self.vr_flatrl_unl0 = 0; }
 		if (xHand == G->TRUE_)
 		{
-			QSETF(G->self, fld::vr_flatrl_unl1, 212574, 0.0f);
+			QSETF(G->self, fld::vr_flatrl_unl1, 212583, 0.0f);
 		}
 		else
 		{
-			QSETF(G->self, fld::vr_flatrl_unl0, 212577, 0.0f);
+			QSETF(G->self, fld::vr_flatrl_unl0, 212586, 0.0f);
 			// if(xHand == cVR_MainHand)
 		}
 	}
@@ -2305,13 +2305,13 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		t17 = E(G->self)->vr_flatrl - (float)((int)E(G->self)->vr_flatrl & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		if (procOn != 0.0f)
 		{
-			ternary_77495 = G->QVR_VRBITS0_OFFHAND_RELOADING_;
+			ternary_77512 = G->QVR_VRBITS0_OFFHAND_RELOADING_;
 		}
 		else
 		{
-			ternary_77495 = 0.0f;
+			ternary_77512 = 0.0f;
 		}
-		QSETF(G->self, fld::vr_flatrl, 212599, t17 + ternary_77495);
+		QSETF(G->self, fld::vr_flatrl, 212608, t17 + ternary_77512);
 	}
 	// if(VR_FlatReload_ProcIn(self, xHand))
 	t17 = qc::VR_FlatReload_ProcIn(G->self, xHand) != 0.0f;
@@ -2342,7 +2342,7 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		if (t17 && F(OFS_RETURN))
 		{
 			// VR_FlatReload_Begin(xHand, "auto: the clip is empty");
-			qc::VR_FlatReload_Begin(xHand, QSTR(57320, "auto: the clip is empty"));
+			qc::VR_FlatReload_Begin(xHand, QSTR(57327, "auto: the clip is empty"));
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -2352,23 +2352,23 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	// float at = main ? self.vr_flatrl_at1 : self.vr_flatrl_at0;
 	if (main_ != 0.0f)
 	{
-		ternary_77498 = E(G->self)->vr_flatrl_at1;
+		ternary_77515 = E(G->self)->vr_flatrl_at1;
 	}
 	else
 	{
-		ternary_77498 = E(G->self)->vr_flatrl_at0;
+		ternary_77515 = E(G->self)->vr_flatrl_at0;
 	}
-	at = ternary_77498;
+	at = ternary_77515;
 	// entity inst = main ? self.vr_flatrl_inst1 : self.vr_flatrl_inst0;
 	if (main_ != 0.0f)
 	{
-		ternary_77500 = E(G->self)->vr_flatrl_inst1;
+		ternary_77517 = E(G->self)->vr_flatrl_inst1;
 	}
 	else
 	{
-		ternary_77500 = E(G->self)->vr_flatrl_inst0;
+		ternary_77517 = E(G->self)->vr_flatrl_inst0;
 	}
-	inst = ternary_77500;
+	inst = ternary_77517;
 	// if(!VR_FlatPlay(self) || self.health <= 0 || VRIsHandWeaponless(self, xHand) || VRGetEntWeaponInst(self, xHand) != inst ||
 	t17 = !qc::VR_FlatPlay(G->self) || E(G->self)->health <= 0.0f;
 	if (!QI(t17))
@@ -2397,20 +2397,20 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		F(OFS_RETURN) = qc::VR_ClipSizeIn(G->self, xHand);
 		t38 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57321, "flat reload: %s hand cancelled: the weapon changed (%.2f s; ..."), t32, t17, t39, t37, t38, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57328, "flat reload: %s hand cancelled: the weapon changed (%.2f s; ..."), t32, t17, t39, t37, t38, F(OFS_RETURN)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// float done = main ? self.vr_flatrl_done1 : self.vr_flatrl_done0;
 	if (main_ != 0.0f)
 	{
-		ternary_77502 = E(G->self)->vr_flatrl_done1;
+		ternary_77519 = E(G->self)->vr_flatrl_done1;
 	}
 	else
 	{
-		ternary_77502 = E(G->self)->vr_flatrl_done0;
+		ternary_77519 = E(G->self)->vr_flatrl_done0;
 	}
-	done = ternary_77502;
+	done = ternary_77519;
 	// if(!done && time >= at + VR_FlatReload_DownTime() - 0.001)
 	t17 = !done;
 	if (QI(t17))
@@ -2421,7 +2421,7 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	if (t17 && t32)
 	{
 		// VR_FlatReload_EjectNow(xHand, "fired empty, reloading");
-		qc::VR_FlatReload_EjectNow(xHand, QSTR(57322, "fired empty, reloading"));
+		qc::VR_FlatReload_EjectNow(xHand, QSTR(57329, "fired empty, reloading"));
 		// VR_FlatReload_RvEjectFrame(xHand, TRUE);
 		qc::VR_FlatReload_RvEjectFrame(xHand, G->TRUE_);
 		// vr_flatreload_go = TRUE;
@@ -2443,29 +2443,29 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		if (t47 && t48)
 		{
 			// VR_Reload_MagOutRelease(self, xHand, "flat-screen play: the reload"); // (the nail pistol's, still sliding out)
-			qc::VR_Reload_MagOutRelease(G->self, xHand, QSTR(57282, "flat-screen play: the reload"));
+			qc::VR_Reload_MagOutRelease(G->self, xHand, QSTR(57289, "flat-screen play: the reload"));
 			// VRSetEntWeaponFlags(self, xHand, f - QVR_WPNFLAG_NOMAG);
 			qc::VRSetEntWeaponFlags(G->self, xHand, f - G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 			// VR_Reload_Sound(self, VRGetGunChannel(xHand), "vr/reload_mag_in.wav", 1);
-			qc::VR_Reload_Sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(54693, "vr/reload_mag_in.wav"), 1.0f);
+			qc::VR_Reload_Sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(54700, "vr/reload_mag_in.wav"), 1.0f);
 			// dprint(sprintf("flat reload: %s hand: a new magazine seated (clip %g)\n", VR_FlatReload_HandName(xHand),
 			I(OFS_RETURN) = qc::VR_FlatReload_HandName(xHand);
 			// VRGetEntWeaponClip(self, xHand)));
 			t49 = F(OFS_RETURN);
 			F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, xHand);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57323, "flat reload: %s hand: a new magazine seated (clip %g)\n"), t49, F(OFS_RETURN)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57330, "flat reload: %s hand: a new magazine seated (clip %g)\n"), t49, F(OFS_RETURN)));
 		}
 		// if(main)
 		if (main_ != 0.0f)
 		{
 			// self.vr_flatrl_done1 = TRUE;
-			QSETF(G->self, fld::vr_flatrl_done1, 212817, G->TRUE_);
+			QSETF(G->self, fld::vr_flatrl_done1, 212826, G->TRUE_);
 			// else
 			// self.vr_flatrl_done0 = TRUE;
 		}
 		else
 		{
-			QSETF(G->self, fld::vr_flatrl_done0, 212820, G->TRUE_);
+			QSETF(G->self, fld::vr_flatrl_done0, 212829, G->TRUE_);
 			// dprint(sprintf("flat reload: %s hand at the hip (%.2f s): clip %g of %g, storage %g\n", VR_FlatReload_HandName(xHand),
 		}
 		I(OFS_RETURN) = qc::VR_FlatReload_HandName(xHand);
@@ -2477,7 +2477,7 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		F(OFS_RETURN) = qc::VR_ClipSizeIn(G->self, xHand);
 		t52 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57324, "flat reload: %s hand at the hip (%.2f s): clip %g of %g, sto..."), t50, t49, t51, t52, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57331, "flat reload: %s hand at the hip (%.2f s): clip %g of %g, sto..."), t50, t49, t51, t52, F(OFS_RETURN)));
 	}
 	// float closeAt = min(max(0, cvar_hget(cvarh_vr_flat_reload_close_delay)), VR_FlatReload_HoldTime() + VR_FlatReload_UpTime() * 0.5);
 	t49 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flat_reload_close_delay));
@@ -2487,22 +2487,22 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	// if((main ? self.vr_flatrl_done1 : self.vr_flatrl_done0) && time >= at + VR_FlatReload_DownTime() + closeAt - 0.001)
 	if (main_ != 0.0f)
 	{
-		ternary_77505 = E(G->self)->vr_flatrl_done1;
+		ternary_77522 = E(G->self)->vr_flatrl_done1;
 	}
 	else
 	{
-		ternary_77505 = E(G->self)->vr_flatrl_done0;
+		ternary_77522 = E(G->self)->vr_flatrl_done0;
 	}
-	t49 = ternary_77505 != 0.0f;
+	t49 = ternary_77522 != 0.0f;
 	if (QI(t49))
 	{
 		t49 = at + qc::VR_FlatReload_DownTime();
 		t49 = G->time >= ((t49 + closeAt) - 0.00100000005f);
 	}
-	if (ternary_77505 && t49)
+	if (ternary_77522 && t49)
 	{
 		// VR_FlatReload_Shut(xHand, "the reload");
-		qc::VR_FlatReload_Shut(xHand, QSTR(57325, "the reload"));
+		qc::VR_FlatReload_Shut(xHand, QSTR(57332, "the reload"));
 	}
 	// if(time >= at + VR_FlatReload_DownTime() + VR_FlatReload_HoldTime() + VR_FlatReload_UpTime() - 0.001)
 	t49 = at + qc::VR_FlatReload_DownTime();
@@ -2522,7 +2522,7 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		F(OFS_RETURN) = qc::VR_ClipSizeIn(G->self, xHand);
 		t52 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_FlatReload_Storage(xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57326, "flat reload: %s hand done (%.2f s): clip %g of %g, storage %..."), t50, t49, t51, t52, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57333, "flat reload: %s hand done (%.2f s): clip %g of %g, storage %..."), t50, t49, t51, t52, F(OFS_RETURN)));
 	}
 	// };
 	QCPP_LEAVE(); return;

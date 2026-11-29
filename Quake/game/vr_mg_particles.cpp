@@ -64,7 +64,7 @@ void MG_particle_embers_think ()
 	t6 = E(G->self)->delay;
 	t6 = t6 * qbi::random();
 	t0 = t0 + t6;
-	QSETF(G->self, fld::nextthink, 149605, t0);
+	QSETF(G->self, fld::nextthink, 149614, t0);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -81,34 +81,34 @@ void particle_embers ()
 	if (qvnot(E(G->self)->size))
 	{
 		// self.size = '128 128 0';
-		QSETV3(G->self, fld::size, 149611, glm::vec3(128.0f, 128.0f, 0.0f));
+		QSETV3(G->self, fld::size, 149620, glm::vec3(128.0f, 128.0f, 0.0f));
 	}
 	// if (!self.delay)
 	if (!QI(E(G->self)->delay))
 	{
 		// self.delay = 0.1;
-		QSETF(G->self, fld::delay, 149615, 0.100000001f);
+		QSETF(G->self, fld::delay, 149624, 0.100000001f);
 	}
 	// if (!self.wait)
 	if (!QI(E(G->self)->wait))
 	{
 		// self.wait = 0.05;
-		QSETF(G->self, fld::wait, 149619, 0.0500000007f);
+		QSETF(G->self, fld::wait, 149628, 0.0500000007f);
 	}
 	// if (!self.velocity)
 	if (qvnot(E(G->self)->velocity))
 	{
 		// self.velocity = '1 1 1';
-		QSETV3(G->self, fld::velocity, 149624, glm::vec3(1.0f, 1.0f, 1.0f));
+		QSETV3(G->self, fld::velocity, 149633, glm::vec3(1.0f, 1.0f, 1.0f));
 	}
 	// self.think = MG_particle_embers_think;
-	QSETI(G->self, fld::think, 149626, G->MG_particle_embers_think);
+	QSETI(G->self, fld::think, 149635, G->MG_particle_embers_think);
 	// self.nextthink = time + self.wait + self.delay * random();
 	t0 = G->time + E(G->self)->wait;
 	t1 = E(G->self)->delay;
 	t1 = t1 * qbi::random();
 	t0 = t0 + t1;
-	QSETF(G->self, fld::nextthink, 149634, t0);
+	QSETF(G->self, fld::nextthink, 149643, t0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -125,34 +125,34 @@ void particle_embers_tall ()
 	if (qvnot(E(G->self)->size))
 	{
 		// self.size = '40 40 0';
-		QSETV3(G->self, fld::size, 149640, glm::vec3(40.0f, 40.0f, 0.0f));
+		QSETV3(G->self, fld::size, 149649, glm::vec3(40.0f, 40.0f, 0.0f));
 	}
 	// if (!self.delay)
 	if (!QI(E(G->self)->delay))
 	{
 		// self.delay = 0.1;
-		QSETF(G->self, fld::delay, 149644, 0.100000001f);
+		QSETF(G->self, fld::delay, 149653, 0.100000001f);
 	}
 	// if (!self.wait)
 	if (!QI(E(G->self)->wait))
 	{
 		// self.wait = 0.05;
-		QSETF(G->self, fld::wait, 149648, 0.0500000007f);
+		QSETF(G->self, fld::wait, 149657, 0.0500000007f);
 	}
 	// if (!self.velocity) // scalar for speed
 	if (qvnot(E(G->self)->velocity))
 	{
 		// self.velocity = '1 1 2';
-		QSETV3(G->self, fld::velocity, 149653, glm::vec3(1.0f, 1.0f, 2.0f));
+		QSETV3(G->self, fld::velocity, 149662, glm::vec3(1.0f, 1.0f, 2.0f));
 	}
 	// self.think = MG_particle_embers_think;
-	QSETI(G->self, fld::think, 149655, G->MG_particle_embers_think);
+	QSETI(G->self, fld::think, 149664, G->MG_particle_embers_think);
 	// self.nextthink = time + self.wait + self.delay * random();
 	t0 = G->time + E(G->self)->wait;
 	t1 = E(G->self)->delay;
 	t1 = t1 * qbi::random();
 	t0 = t0 + t1;
-	QSETF(G->self, fld::nextthink, 149663, t0);
+	QSETF(G->self, fld::nextthink, 149672, t0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -188,7 +188,7 @@ void MG_particle_tele_think ()
 	t4 = E(G->self)->delay;
 	t4 = t4 * qbi::random();
 	t3 = t3 + t4;
-	QSETF(G->self, fld::nextthink, 149696, t3);
+	QSETF(G->self, fld::nextthink, 149705, t3);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -205,34 +205,34 @@ void particle_tele ()
 	if (qvnot(E(G->self)->size))
 	{
 		// self.size = '128 128 0';
-		QSETV3(G->self, fld::size, 149702, glm::vec3(128.0f, 128.0f, 0.0f));
+		QSETV3(G->self, fld::size, 149711, glm::vec3(128.0f, 128.0f, 0.0f));
 	}
 	// if (!self.distance)
 	if (!QI(E(G->self)->distance))
 	{
 		// self.distance = 64;
-		QSETF(G->self, fld::distance, 149706, 64.0f);
+		QSETF(G->self, fld::distance, 149715, 64.0f);
 	}
 	// if (!self.delay)
 	if (!QI(E(G->self)->delay))
 	{
 		// self.delay = 0.1;
-		QSETF(G->self, fld::delay, 149710, 0.100000001f);
+		QSETF(G->self, fld::delay, 149719, 0.100000001f);
 	}
 	// if (!self.wait)
 	if (!QI(E(G->self)->wait))
 	{
 		// self.wait = 0;
-		QSETF(G->self, fld::wait, 149714, 0.0f);
+		QSETF(G->self, fld::wait, 149723, 0.0f);
 	}
 	// self.think = MG_particle_tele_think;
-	QSETI(G->self, fld::think, 149716, G->MG_particle_tele_think);
+	QSETI(G->self, fld::think, 149725, G->MG_particle_tele_think);
 	// self.nextthink = time + self.wait + self.delay * random();
 	t0 = G->time + E(G->self)->wait;
 	t1 = E(G->self)->delay;
 	t1 = t1 * qbi::random();
 	t0 = t0 + t1;
-	QSETF(G->self, fld::nextthink, 149724, t0);
+	QSETF(G->self, fld::nextthink, 149733, t0);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -258,7 +258,7 @@ void MG_particle_tele_fountain_think ()
 	t4 = E(G->self)->delay;
 	t4 = t4 * qbi::random();
 	t3 = t3 + t4;
-	QSETF(G->self, fld::nextthink, 149745, t3);
+	QSETF(G->self, fld::nextthink, 149754, t3);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -268,9 +268,9 @@ void MG_particle_tele_fountain_use ()
 {
 	QCPP_ENTERF(1764, 6);
 	// self.think = MG_particle_tele_fountain_think;
-	QSETI(G->self, fld::think, 149748, G->MG_particle_tele_fountain_think);
+	QSETI(G->self, fld::think, 149757, G->MG_particle_tele_fountain_think);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 149751, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 149760, G->time + 0.100000001f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -287,36 +287,36 @@ void particle_tele_fountain ()
 	if (!QI(E(G->self)->delay))
 	{
 		// self.delay = 0.1;
-		QSETF(G->self, fld::delay, 149756, 0.100000001f);
+		QSETF(G->self, fld::delay, 149765, 0.100000001f);
 	}
 	// if (!self.wait)
 	if (!QI(E(G->self)->wait))
 	{
 		// self.wait = 0.05;
-		QSETF(G->self, fld::wait, 149760, 0.0500000007f);
+		QSETF(G->self, fld::wait, 149769, 0.0500000007f);
 	}
 	// if (!self.velocity)
 	if (qvnot(E(G->self)->velocity))
 	{
 		// self.velocity = '1 1 6';
-		QSETV3(G->self, fld::velocity, 149765, glm::vec3(1.0f, 1.0f, 6.0f));
+		QSETV3(G->self, fld::velocity, 149774, glm::vec3(1.0f, 1.0f, 6.0f));
 	}
 	// if (self.spawnflags & START_OFF)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.use = MG_particle_tele_fountain_use;
-		QSETI(G->self, fld::use, 149771, G->MG_particle_tele_fountain_use);
+		QSETI(G->self, fld::use, 149780, G->MG_particle_tele_fountain_use);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// self.think = MG_particle_tele_fountain_think;
-	QSETI(G->self, fld::think, 149774, G->MG_particle_tele_fountain_think);
+	QSETI(G->self, fld::think, 149783, G->MG_particle_tele_fountain_think);
 	// self.nextthink = time + self.wait + self.delay * random();
 	t0 = G->time + E(G->self)->wait;
 	t1 = E(G->self)->delay;
 	t1 = t1 * qbi::random();
 	t0 = t0 + t1;
-	QSETF(G->self, fld::nextthink, 149782, t0);
+	QSETF(G->self, fld::nextthink, 149791, t0);
 	// };
 	QCPP_LEAVE(); return;
 }

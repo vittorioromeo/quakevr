@@ -89,46 +89,46 @@ void CL_KeyMove ()
 	if (E(G->self)->keys != E(G->self)->oldkeys)
 	{
 		// self.movevect = '0 0 0';
-		QSETV3(G->self, fld::movevect, 434880, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::movevect, 434889, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.movevect_y = self.movevect_y + (350 * CL_KeyState(KEY_MOVERIGHT));
 		t0 = E(G->self)->movevect.y;
 		t3 = 350.0f * qc::CL_KeyState(G->FL_CLIENT_);
 		t0 = t0 + t3;
-		QSETF(G->self, fld::movevect_y, 434887, t0);
+		QSETF(G->self, fld::movevect_y, 434896, t0);
 		// self.movevect_y = self.movevect_y - (350 * CL_KeyState(KEY_MOVELEFT));
 		t0 = E(G->self)->movevect.y;
 		t3 = 350.0f * qc::CL_KeyState(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		t0 = t0 - t3;
-		QSETF(G->self, fld::movevect_y, 434894, t0);
+		QSETF(G->self, fld::movevect_y, 434903, t0);
 		// self.movevect_x = self.movevect_x + (200 * CL_KeyState(KEY_MOVEFORWARD));
 		t0 = E(G->self)->movevect.x;
 		t3 = 200.0f * qc::CL_KeyState(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		t0 = t0 + t3;
-		QSETF(G->self, fld::movevect, 434901, t0);
+		QSETF(G->self, fld::movevect, 434910, t0);
 		// self.movevect_x = self.movevect_x - (200 * CL_KeyState(KEY_MOVEBACK));
 		t0 = E(G->self)->movevect.x;
 		t3 = 200.0f * qc::CL_KeyState(G->FL_MONSTER_);
 		t0 = t0 - t3;
-		QSETF(G->self, fld::movevect, 434908, t0);
+		QSETF(G->self, fld::movevect, 434917, t0);
 		// self.movevect_z = self.movevect_z + (200 * CL_KeyState(KEY_MOVEUP));
 		t0 = E(G->self)->movevect.z;
 		t3 = 200.0f * qc::CL_KeyState(G->TRUE_);
 		t0 = t0 + t3;
-		QSETF(G->self, fld::movevect_z, 434915, t0);
+		QSETF(G->self, fld::movevect_z, 434924, t0);
 		// self.movevect_z = self.movevect_z - (200 * CL_KeyState(KEY_MOVEDOWN));
 		t0 = E(G->self)->movevect.z;
 		t3 = 200.0f * qc::CL_KeyState(G->VR_ATT_DAGGER_);
 		t0 = t0 - t3;
-		QSETF(G->self, fld::movevect_z, 434922, t0);
+		QSETF(G->self, fld::movevect_z, 434931, t0);
 		// if(!(self.b_aiflags & AI_PRECISION))
 		if (!QI((float)((int)E(G->self)->b_aiflags & (int)G->FL_MONSTER_)))
 		{
 			// self.movevect = self.movevect * 2;
-			QSETV3(G->self, fld::movevect, 434929, E(G->self)->movevect * 2.0f);
+			QSETV3(G->self, fld::movevect, 434938, E(G->self)->movevect * 2.0f);
 		}
 		// self.oldkeys = self.keys;
 	}
-	QSETF(G->self, fld::oldkeys, 434932, E(G->self)->keys);
+	QSETF(G->self, fld::oldkeys, 434941, E(G->self)->keys);
 	// if(self.b_skill != 2) // use mouse emulation
 	if (E(G->self)->b_skill != 2.0f)
 	{
@@ -139,22 +139,22 @@ void CL_KeyMove ()
 		t0 = E(G->self)->v_angle.y;
 		t3 = anglespeed * qc::CL_KeyState(G->QVR_VRBITS0_MAINHAND_RELOADING_);
 		t0 = t0 + (t3 * 140.0f);
-		QSETF(G->self, fld::v_angle_y, 434947, t0);
+		QSETF(G->self, fld::v_angle_y, 434956, t0);
 		// self.v_angle_y = self.v_angle_y - anglespeed * CL_KeyState(KEY_LOOKRIGHT) * 140;
 		t0 = E(G->self)->v_angle.y;
 		t3 = anglespeed * qc::CL_KeyState(G->FL_ONGROUND_);
 		t0 = t0 - (t3 * 140.0f);
-		QSETF(G->self, fld::v_angle_y, 434955, t0);
+		QSETF(G->self, fld::v_angle_y, 434964, t0);
 		// self.v_angle_x = self.v_angle_x - anglespeed * CL_KeyState(KEY_LOOKUP) * 150;
 		t0 = E(G->self)->v_angle.x;
 		t3 = anglespeed * qc::CL_KeyState(G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		t0 = t0 - (t3 * 150.0f);
-		QSETF(G->self, fld::v_angle_x, 434963, t0);
+		QSETF(G->self, fld::v_angle_x, 434972, t0);
 		// self.v_angle_x = self.v_angle_x + anglespeed * CL_KeyState(KEY_LOOKDOWN) * 150;
 		t0 = E(G->self)->v_angle.x;
 		t3 = anglespeed * qc::CL_KeyState(G->VR_HANDGUARD_MAIN_);
 		t0 = t0 + (t3 * 150.0f);
-		QSETF(G->self, fld::v_angle_x, 434971, t0);
+		QSETF(G->self, fld::v_angle_x, 434980, t0);
 		// else
 		// view_x = angcomp(self.b_angle_x, self.v_angle_x);
 	}
@@ -168,14 +168,14 @@ void CL_KeyMove ()
 		if (QI(t0))
 		{
 			// self.mouse_emu = self.mouse_emu + (view * 30);
-			QSETV3(G->self, fld::mouse_emu, 434989, E(G->self)->mouse_emu + (view * 30.0f));
+			QSETV3(G->self, fld::mouse_emu, 434998, E(G->self)->mouse_emu + (view * 30.0f));
 			// if(vlen(self.mouse_emu) > 180)
 			t0 = qbi::vlen(E(G->self)->mouse_emu) > 180.0f;
 			if (QI(t0))
 			{
 				// self.mouse_emu = normalize(self.mouse_emu) * 180;
 				v0 = qbi::normalize(E(G->self)->mouse_emu) * 180.0f;
-				QSETV3(G->self, fld::mouse_emu, 434998, v0);
+				QSETV3(G->self, fld::mouse_emu, 435007, v0);
 			}
 			// else
 			// self.mouse_emu = view * (1 / real_frametime);
@@ -183,38 +183,38 @@ void CL_KeyMove ()
 		else
 		{
 			v0 = view * (1.0f / G->real_frametime);
-			QSETV3(G->self, fld::mouse_emu, 435003, v0);
+			QSETV3(G->self, fld::mouse_emu, 435012, v0);
 			// self.v_angle = self.v_angle + self.mouse_emu * real_frametime;
 		}
-		QSETV3(G->self, fld::v_angle_x, 435009, E(G->self)->v_angle + (E(G->self)->mouse_emu * G->real_frametime));
+		QSETV3(G->self, fld::v_angle_x, 435018, E(G->self)->v_angle + (E(G->self)->mouse_emu * G->real_frametime));
 		// if(self.v_angle_x > 80)
 	}
 	if (E(G->self)->v_angle.x > 80.0f)
 	{
 		// self.v_angle_x = 80;
-		QSETF(G->self, fld::v_angle_x, 435014, 80.0f);
+		QSETF(G->self, fld::v_angle_x, 435023, 80.0f);
 		// else if(self.v_angle_x < -70)
 	}
 	else if (E(G->self)->v_angle.x < -70.0f)
 	{
 		// self.v_angle_x = -70;
-		QSETF(G->self, fld::v_angle_x, 435020, -70.0f);
+		QSETF(G->self, fld::v_angle_x, 435029, -70.0f);
 	}
 	// if(self.v_angle_z > 50)
 	if (E(G->self)->v_angle.z > 50.0f)
 	{
 		// self.v_angle_z = 50;
-		QSETF(G->self, fld::v_angle_z, 435025, 50.0f);
+		QSETF(G->self, fld::v_angle_z, 435034, 50.0f);
 		// else if(self.v_angle_z < -50)
 	}
 	else if (E(G->self)->v_angle.z < -50.0f)
 	{
 		// self.v_angle_z = -50;
-		QSETF(G->self, fld::v_angle_z, 435031, -50.0f);
+		QSETF(G->self, fld::v_angle_z, 435040, -50.0f);
 	}
 	// self.v_angle_y = anglemod(self.v_angle_y);
 	QBUILTIN(qb::anglemod, E(G->self)->v_angle.y);
-	QSETF(G->self, fld::v_angle_y, 435035, F(OFS_RETURN));
+	QSETF(G->self, fld::v_angle_y, 435044, F(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -284,9 +284,9 @@ void SV_UserFriction ()
 	// newspeed = newspeed / sped;
 	newspeed = newspeed / sped;
 	// self.velocity_y = vel_y * newspeed;
-	QSETF(G->self, fld::velocity_y, 435084, vel.y * newspeed);
+	QSETF(G->self, fld::velocity_y, 435093, vel.y * newspeed);
 	// self.velocity_x = vel_x * newspeed;
-	QSETF(G->self, fld::velocity_x, 435087, vel.x * newspeed);
+	QSETF(G->self, fld::velocity_x, 435096, vel.x * newspeed);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -295,7 +295,7 @@ void SV_UserFriction ()
 void SV_WaterJump ()
 {
 	QCPP_ENTERF(9580, 3);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(time > self.teleport_time || !self.waterlevel)
 	t0 = G->time > E(G->self)->teleport_time;
@@ -307,14 +307,14 @@ void SV_WaterJump ()
 	{
 		// self.flags = self.flags - (self.flags & FL_WATERJUMP);
 		t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
-		QSETF(G->self, fld::flags, 435101, t0);
+		QSETF(G->self, fld::flags, 435110, t0);
 		// self.teleport_time = 0;
-		QSETF(G->self, fld::teleport_time, 435103, 0.0f);
+		QSETF(G->self, fld::teleport_time, 435112, 0.0f);
 	}
 	// self.velocity_x = self.movedir_x;
-	QSETF(G->self, fld::velocity_x, 435106, E(G->self)->movedir.x);
+	QSETF(G->self, fld::velocity_x, 435115, E(G->self)->movedir.x);
 	// self.velocity_y = self.movedir_y;
-	QSETF(G->self, fld::velocity_y, 435109, E(G->self)->movedir.y);
+	QSETF(G->self, fld::velocity_y, 435118, E(G->self)->movedir.y);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -328,7 +328,7 @@ void DropPunchAngle ()
 	len = qbi::vlen(E(G->self)->punchangle);
 	// self.punchangle = normalize(self.punchangle);
 	QSETV(OFS_RETURN, qbi::normalize(E(G->self)->punchangle));
-	QSETV3(G->self, fld::punchangle, 435117, QV(OFS_RETURN));
+	QSETV3(G->self, fld::punchangle, 435126, QV(OFS_RETURN));
 	// len = len - 10 * real_frametime;
 	len = len - (10.0f * G->real_frametime);
 	// if(len < 0)
@@ -338,7 +338,7 @@ void DropPunchAngle ()
 		len = 0.0f;
 	}
 	// self.punchangle = self.punchangle * len;
-	QSETV3(G->self, fld::punchangle, 435126, E(G->self)->punchangle * len);
+	QSETV3(G->self, fld::punchangle, 435135, E(G->self)->punchangle * len);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -377,7 +377,7 @@ void SV_AirAccelerate (glm::vec3 wishvel)
 		accelspeed = addspeed;
 	}
 	// self.velocity = self.velocity + accelspeed * wishvel;
-	QSETV3(G->self, fld::velocity_x, 435153, E(G->self)->velocity + (accelspeed * wishvel));
+	QSETV3(G->self, fld::velocity_x, 435162, E(G->self)->velocity + (accelspeed * wishvel));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -410,7 +410,7 @@ void SV_Accelerate (glm::vec3 wishvel)
 		accelspeed = addspeed;
 	}
 	// self.velocity = self.velocity + accelspeed * wishvel;
-	QSETV3(G->self, fld::velocity_x, 435176, E(G->self)->velocity + (accelspeed * wishvel));
+	QSETV3(G->self, fld::velocity_x, 435185, E(G->self)->velocity + (accelspeed * wishvel));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -467,7 +467,7 @@ void SV_WaterMove ()
 		}
 		// self.velocity = self.velocity * (newspeed / cspeed);
 		v0 = E(G->self)->velocity * (newspeed / cspeed);
-		QSETV3(G->self, fld::velocity_x, 435217, v0);
+		QSETV3(G->self, fld::velocity_x, 435226, v0);
 		// else
 		// newspeed = 0;
 	}
@@ -500,7 +500,7 @@ void SV_WaterMove ()
 		cspeed = addspeed;
 	}
 	// self.velocity = self.velocity + cspeed * wishvel;
-	QSETV3(G->self, fld::velocity_x, 435238, E(G->self)->velocity + (cspeed * wishvel));
+	QSETV3(G->self, fld::velocity_x, 435247, E(G->self)->velocity + (cspeed * wishvel));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -524,7 +524,7 @@ void SV_AirMove ()
 	if (G->time < E(G->self)->teleport_time && E(G->self)->movevect.x < 0.0f)
 	{
 		// self.movevect_x = 0;
-		QSETF(G->self, fld::movevect, 435254, 0.0f);
+		QSETF(G->self, fld::movevect, 435263, 0.0f);
 	}
 	// wishvel = v_right * self.movevect_y + v_forward * self.movevect_x;
 	v0 = G->v_right * E(G->self)->movevect.y;
@@ -552,7 +552,7 @@ void SV_AirMove ()
 	if (E(G->self)->movetype == G->FL_CLIENT_)
 	{
 		// self.velocity = wishvel;
-		QSETV3(G->self, fld::velocity_x, 435277, wishvel);
+		QSETV3(G->self, fld::velocity_x, 435286, wishvel);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -594,9 +594,9 @@ void SV_ClientThink ()
 		QCPP_LEAVE(); return;
 	}
 	// self.v_angle_z = 0; // V_CalcRoll removed, sucks
-	QSETF(G->self, fld::v_angle_z, 435300, 0.0f);
+	QSETF(G->self, fld::v_angle_z, 435309, 0.0f);
 	// self.angles_z = self.v_angle_z * 4;
-	t3 = QCPP_ADDRESS(G->self, fld::angles_z, 435304);
+	t3 = QCPP_ADDRESS(G->self, fld::angles_z, 435313);
 	QCPP_STOREP(t3, QI(E(G->self)->v_angle.z * 4.0f));
 	// vangle = self.v_angle + self.punchangle;
 	vangle = E(G->self)->v_angle + E(G->self)->punchangle;
@@ -604,18 +604,18 @@ void SV_ClientThink ()
 	if (!QI(E(G->self)->fixangle))
 	{
 		// self.angles_x = (vangle_x / -3);
-		t3 = QCPP_ADDRESS(G->self, fld::angles_x, 435312);
+		t3 = QCPP_ADDRESS(G->self, fld::angles_x, 435321);
 		QCPP_STOREP(t3, QI(vangle.x / -3.0f));
 		// self.angles_y = vangle_y;
-		QSETF(G->self, fld::angles_y, 435314, vangle.y);
+		QSETF(G->self, fld::angles_y, 435323, vangle.y);
 		// } else
 		// self.v_angle = self.angles;
 	}
 	else
 	{
-		QSETV3(G->self, fld::v_angle_x, 435318, E(G->self)->angles);
+		QSETV3(G->self, fld::v_angle_x, 435327, E(G->self)->angles);
 		// self.fixangle = 0;
-		QSETF(G->self, fld::fixangle, 435320, 0.0f);
+		QSETF(G->self, fld::fixangle, 435329, 0.0f);
 		// if(bot_pmove)
 	}
 	if (G->bot_pmove != 0.0f)
@@ -672,7 +672,7 @@ float SV_RunThink ()
 		thinktime = G->time;
 	}
 	// self.nextthink = 0;
-	QSETF(G->self, fld::nextthink, 435354, 0.0f);
+	QSETF(G->self, fld::nextthink, 435363, 0.0f);
 	// time = thinktime;
 	G->time = thinktime;
 	// other = world;
@@ -694,7 +694,7 @@ void SV_AddGravity (float scale)
 	float t0;
 	// self.velocity_z = self.velocity_z - (scale * sv_gravity * real_frametime);
 	t0 = E(G->self)->velocity.z - ((scale * G->sv_gravity) * G->real_frametime);
-	QSETF(G->self, fld::velocity_z, 435368, t0);
+	QSETF(G->self, fld::velocity_z, 435377, t0);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -710,9 +710,9 @@ float SV_CheckWater ()
 	// point_y = self.origin_y;
 	point.y = E(G->self)->origin.y;
 	// self.waterlevel = 0;
-	QSETF(G->self, fld::waterlevel, 435373, 0.0f);
+	QSETF(G->self, fld::waterlevel, 435382, 0.0f);
 	// self.watertype = CONTENT_EMPTY;
-	QSETF(G->self, fld::watertype, 435375, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	QSETF(G->self, fld::watertype, 435384, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// point_z = self.origin_z + self.mins_z + 1;
 	point.z = (E(G->self)->origin.z + E(G->self)->mins.z) + 1.0f;
 	// cont = pointcontents(point);
@@ -721,9 +721,9 @@ float SV_CheckWater ()
 	if (cont <= G->CONTENT_WATER_)
 	{
 		// self.watertype = cont;
-		QSETF(G->self, fld::watertype, 435386, cont);
+		QSETF(G->self, fld::watertype, 435395, cont);
 		// self.waterlevel = 1;
-		QSETF(G->self, fld::waterlevel, 435388, 1.0f);
+		QSETF(G->self, fld::waterlevel, 435397, 1.0f);
 		// point_z = self.origin_z + (self.mins_z + self.maxs_z) * 0.5;
 		point.z = E(G->self)->origin.z + ((E(G->self)->mins.z + E(G->self)->maxs.z) * 0.5f);
 		// cont = pointcontents(point);
@@ -732,7 +732,7 @@ float SV_CheckWater ()
 		if (cont <= G->CONTENT_WATER_)
 		{
 			// self.waterlevel = 2;
-			QSETF(G->self, fld::waterlevel, 435401, 2.0f);
+			QSETF(G->self, fld::waterlevel, 435410, 2.0f);
 			// point_z = self.origin_z + self.view_ofs_z;
 			point.z = E(G->self)->origin.z + E(G->self)->view_ofs.z;
 			// cont = pointcontents(point);
@@ -741,7 +741,7 @@ float SV_CheckWater ()
 			if (cont <= G->CONTENT_WATER_)
 			{
 				// self.waterlevel = 3;
-				QSETF(G->self, fld::waterlevel, 435411, 3.0f);
+				QSETF(G->self, fld::waterlevel, 435420, 3.0f);
 			}
 			// return (self.waterlevel > 1);
 		}
@@ -754,15 +754,15 @@ void RemoveThud ()
 {
 	QCPP_ENTERF(9590, 2);
 	float t0;
-	int t1 = I(86457); // (read before written on a path: the VM's slot)
+	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int oself;
 	// if(other == world)
 	if (G->other == G->world)
 	{
 		// if(self.flags & FL_ONGROUND)
-		if (!((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)) goto s435457;
+		if (!((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)) goto s435466;
 		// self.flags = self.flags - FL_ONGROUND;
-		QSETF(G->self, fld::flags, 435424, E(G->self)->flags - G->FL_ONGROUND_);
+		QSETF(G->self, fld::flags, 435433, E(G->self)->flags - G->FL_ONGROUND_);
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -775,7 +775,7 @@ void RemoveThud ()
 	if (t0 && QF(t1))
 	{
 		// self.flags = self.flags - FL_ONGROUND;
-		QSETF(G->self, fld::flags, 435436, E(G->self)->flags - G->FL_ONGROUND_);
+		QSETF(G->self, fld::flags, 435445, E(G->self)->flags - G->FL_ONGROUND_);
 	}
 	// if(other == self.owner)
 	if (G->other == E(G->self)->owner)
@@ -806,7 +806,7 @@ void RemoveThud ()
 		}
 		// };
 	}
-s435457:
+s435466:
 	QCPP_LEAVE(); return;
 }
 
@@ -822,11 +822,11 @@ void SV_CheckOnGround ()
 	// currentflags = self.flags;
 	currentflags = E(G->self)->flags;
 	// self.flags = self.flags | FL_ONGROUND | FL_PARTIALGROUND;
-	QSETF(G->self, fld::flags, 435463, (float)((int)(float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+	QSETF(G->self, fld::flags, 435472, (float)((int)(float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 	// walkmove(0,0); // perform C touch function
 	QBUILTIN(qb::walkmove, 0.0f, 0.0f);
 	// self.flags = currentflags | FL_ONGROUND;
-	t5 = QCPP_ADDRESS(G->self, fld::flags, 435469);
+	t5 = QCPP_ADDRESS(G->self, fld::flags, 435478);
 	QCPP_STOREP(t5, QI((float)((int)currentflags | (int)G->FL_ONGROUND_)));
 	// if((org_x != self.origin_x) || (org_y != self.origin_y))
 	t4 = org.x != E(G->self)->origin.x;
@@ -843,7 +843,7 @@ void SV_CheckOnGround ()
 	}
 	else
 	{
-		QSETV3(G->self, fld::origin, 435480, org);
+		QSETV3(G->self, fld::origin, 435489, org);
 		// v = org;
 	}
 	v = org;
@@ -860,13 +860,13 @@ void SV_CheckOnGround ()
 	if (t4 && QF(t5))
 	{
 		// self.flags = self.flags - FL_ONGROUND;
-		QSETF(G->self, fld::flags, 435500, E(G->self)->flags - G->FL_ONGROUND_);
+		QSETF(G->self, fld::flags, 435509, E(G->self)->flags - G->FL_ONGROUND_);
 		// else if((trace_plane_normal_z <= 0.7) && (trace_fraction != 1))
 	}
 	else if ((G->trace_plane_normal.z <= 0.699999988f) && (G->trace_fraction != 1.0f))
 	{
 		// self.flags = self.flags - FL_ONGROUND;
-		QSETF(G->self, fld::flags, 435509, E(G->self)->flags - G->FL_ONGROUND_);
+		QSETF(G->self, fld::flags, 435518, E(G->self)->flags - G->FL_ONGROUND_);
 		// else if(!droptofloor())    //~ hip_fbx bugfix
 	}
 	else
@@ -875,19 +875,19 @@ void SV_CheckOnGround ()
 		if (!QI(t4))
 		{
 			// self.flags = self.flags - FL_ONGROUND;
-			QSETF(G->self, fld::flags, 435517, E(G->self)->flags - G->FL_ONGROUND_);
+			QSETF(G->self, fld::flags, 435526, E(G->self)->flags - G->FL_ONGROUND_);
 			// else if(org_z - self.origin_z < 2)
 		}
 		else if ((org.z - E(G->self)->origin.z) < 2.0f)
 		{
 			// self.flags = self.flags | FL_ONGROUND;
-			QSETF(G->self, fld::flags, 435526, (float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_));
+			QSETF(G->self, fld::flags, 435535, (float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_));
 			// else
 			// self.flags = self.flags - FL_ONGROUND;
 		}
 		else
 		{
-			QSETF(G->self, fld::flags, 435531, E(G->self)->flags - G->FL_ONGROUND_);
+			QSETF(G->self, fld::flags, 435540, E(G->self)->flags - G->FL_ONGROUND_);
 			// setorigin(self, org);
 		}
 	}
@@ -908,7 +908,7 @@ float botCheckForStep (glm::vec3 dir)
 	// currentflags = self.flags;
 	currentflags = E(G->self)->flags;
 	// self.flags = FL_ONGROUND | FL_PARTIALGROUND;
-	QSETF(G->self, fld::flags, 435539, 1536.0f);
+	QSETF(G->self, fld::flags, 435548, 1536.0f);
 	// dir = normalize(dir);
 	dir = qbi::normalize(dir);
 	// dir_z = 0;
@@ -936,14 +936,14 @@ float botCheckForStep (glm::vec3 dir)
 			if (QF(t2) && (movedistance != 0.0f))
 			{
 				// self.flags = currentflags | FL_PARTIALGROUND;
-				QSETF(G->self, fld::flags, 435571, (float)((int)currentflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+				QSETF(G->self, fld::flags, 435580, (float)((int)currentflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 				// return 1;
 				return QRET(1.0f);
 			}
 			// self.flags = currentflags;
 		}
 	}
-	QSETF(G->self, fld::flags, 435574, currentflags);
+	QSETF(G->self, fld::flags, 435583, currentflags);
 	// v = currentorigin;
 	v = currentorigin;
 	// v_z = self.origin_z;
@@ -963,7 +963,7 @@ float botCheckForStep (glm::vec3 dir)
 void BruteForceStep (glm::vec3 dir)
 {
 	QCPP_ENTERF(9593, 5);
-	float t2 = F(86457); // (read before written on a path: the VM's slot)
+	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float currentflags, len, i, t0;
 	glm::vec3 currentorigin;
 	// float i = 0;
@@ -993,14 +993,14 @@ void BruteForceStep (glm::vec3 dir)
 		}
 		if (!(t0 && t2)) break;
 		// self.origin_z = currentorigin_z + i;
-		t2 = QF(QCPP_ADDRESS(G->self, fld::origin_z, 435611));
+		t2 = QF(QCPP_ADDRESS(G->self, fld::origin_z, 435620));
 		QCPP_STOREP(QI(t2), QI(currentorigin.z + i));
 		// i = i + 2;
 		i = i + 2.0f;
 	}
 	// }
 	// self.flags = currentflags;
-	QSETF(G->self, fld::flags, 435615, currentflags);
+	QSETF(G->self, fld::flags, 435624, currentflags);
 	// if(i >=18)
 	if (i >= 18.0f)
 	{
@@ -1024,7 +1024,7 @@ void PostPhysics ()
 	// self.velocity = self.velocity - self.phys_obj.dest1 + self.phys_obj.velocity;
 	v0 = E(G->self)->velocity - E(E(G->self)->phys_obj)->dest1;
 	v0 = v0 + E(E(G->self)->phys_obj)->velocity;
-	QSETV3(G->self, fld::velocity_x, 435631, v0);
+	QSETV3(G->self, fld::velocity_x, 435640, v0);
 	// if(self.phys_obj.dest2 == self.origin)
 	if (qveq(E(E(G->self)->phys_obj)->dest2, E(G->self)->origin))
 	{
@@ -1066,19 +1066,19 @@ void PostPhysics ()
 						// cflags = self.flags;
 						cflags = E(G->self)->flags;
 						// self.flags = self.flags | FL_PARTIALGROUND;
-						QSETF(G->self, fld::flags, 435679, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+						QSETF(G->self, fld::flags, 435688, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 						// if(walkmove(back, dst))
 						t3 = QI(QBUILTINF(qb::walkmove, back, dst) != 0.0f);
 						if (t3)
 						{
 							// self.flags = cflags;
-							QSETF(G->self, fld::flags, 435686, cflags);
+							QSETF(G->self, fld::flags, 435695, cflags);
 							// self.phys_obj.dest1_z = 0;
-							QSETF(E(G->self)->phys_obj, fld::dest1_z, 435689, 0.0f);
+							QSETF(E(G->self)->phys_obj, fld::dest1_z, 435698, 0.0f);
 							// self.velocity = self.velocity + self.phys_obj.dest1 - self.phys_obj.velocity;
 							v0 = E(G->self)->velocity + E(E(G->self)->phys_obj)->dest1;
 							v0 = v0 - E(E(G->self)->phys_obj)->velocity;
-							QSETV3(G->self, fld::velocity_x, 435698, v0);
+							QSETV3(G->self, fld::velocity_x, 435707, v0);
 							// else
 							// if(dst > 1)
 						}
@@ -1092,7 +1092,7 @@ void PostPhysics ()
 							// org = self.origin;
 							org = E(G->self)->origin;
 							// self.flags = cflags;
-							QSETF(G->self, fld::flags, 435707, cflags);
+							QSETF(G->self, fld::flags, 435716, cflags);
 							// obstr = self.phys_obj.dest1;
 							obstr = E(E(G->self)->phys_obj)->dest1;
 							// obstr_x = 0;
@@ -1126,8 +1126,8 @@ void PostPhysics ()
 	// BotAI();
 	qc::BotAI();
 	// self.dmg_take = self.dmg_save = 0;
-	QSETF(G->self, fld::dmg_save, 435729, 0.0f);
-	QSETF(G->self, fld::dmg_take, 435731, 0.0f);
+	QSETF(G->self, fld::dmg_save, 435738, 0.0f);
+	QSETF(G->self, fld::dmg_take, 435740, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1142,56 +1142,56 @@ void SV_FlyMove ()
 	if (E(G->self)->phys_obj == G->world)
 	{
 		// self.phys_obj = find(world,classname,"phys_obj");
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(63993, "phys_obj"));
-		QSETI(G->self, fld::phys_obj, 435741, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::classname, QSTR(64000, "phys_obj"));
+		QSETI(G->self, fld::phys_obj, 435750, I(OFS_RETURN));
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
 			QCPP_LOOP(4);
 			if (!(E(E(G->self)->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
-			QBUILTIN(qb::find, QF(E(G->self)->phys_obj), fld::classname, QSTR(63993, "phys_obj"));
-			QSETI(G->self, fld::phys_obj, 435751, I(OFS_RETURN));
+			QBUILTIN(qb::find, QF(E(G->self)->phys_obj), fld::classname, QSTR(64000, "phys_obj"));
+			QSETI(G->self, fld::phys_obj, 435760, I(OFS_RETURN));
 			// if(self.phys_obj == world)
 			if (!(E(G->self)->phys_obj == G->world)) continue;
 			// error("No physics entity spawned!\nMake sure BotInit was called\n");
-			QBUILTIN(qb::error, QSTR(64109, "No physics entity spawned!\nMake sure BotInit was called\n"));
+			QBUILTIN(qb::error, QSTR(64116, "No physics entity spawned!\nMake sure BotInit was called\n"));
 		}
 		// }
 	}
 	// setmodel(self.phys_obj, string_null);
 	QBUILTIN(qb::setmodel, QF(E(G->self)->phys_obj), G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_STEP;
-	QSETF(E(G->self)->phys_obj, fld::movetype, 435763, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(E(G->self)->phys_obj, fld::movetype, 435772, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.phys_obj.solid = SOLID_TRIGGER;
-	QSETF(E(G->self)->phys_obj, fld::solid, 435766, G->TRUE_);
+	QSETF(E(G->self)->phys_obj, fld::solid, 435775, G->TRUE_);
 	// self.phys_obj.touch = RemoveThud;
-	QSETI(E(G->self)->phys_obj, fld::touch, 435769, G->RemoveThud);
+	QSETI(E(G->self)->phys_obj, fld::touch, 435778, G->RemoveThud);
 	// setsize(self.phys_obj, self.mins, self.maxs);
 	QBUILTIN(qb::setsize, QF(E(G->self)->phys_obj), E(G->self)->mins, E(G->self)->maxs);
 	// self.phys_obj.dest2 = self.phys_obj.origin = self.origin;
 	t0 = E(G->self)->phys_obj;
 	v0 = E(G->self)->origin;
-	QSETV3(E(G->self)->phys_obj, fld::origin, 435778, v0);
-	QSETV3(t0, fld::dest2, 435780, v0);
+	QSETV3(E(G->self)->phys_obj, fld::origin, 435787, v0);
+	QSETV3(t0, fld::dest2, 435789, v0);
 	// self.phys_obj.watertype = 0;
-	QSETF(E(G->self)->phys_obj, fld::watertype, 435783, 0.0f);
+	QSETF(E(G->self)->phys_obj, fld::watertype, 435792, 0.0f);
 	// self.phys_obj.movedir = self.origin + real_frametime * self.velocity;
-	QSETV3(E(G->self)->phys_obj, fld::movedir, 435790, E(G->self)->origin + (G->real_frametime * E(G->self)->velocity));
+	QSETV3(E(G->self)->phys_obj, fld::movedir, 435799, E(G->self)->origin + (G->real_frametime * E(G->self)->velocity));
 	// self.phys_obj.dest1 = self.phys_obj.velocity = self.velocity;
 	t0 = E(G->self)->phys_obj;
 	v0 = E(G->self)->velocity;
-	QSETV3(E(G->self)->phys_obj, fld::velocity_x, 435795, v0);
-	QSETV3(t0, fld::dest1, 435797, v0);
+	QSETV3(E(G->self)->phys_obj, fld::velocity_x, 435804, v0);
+	QSETV3(t0, fld::dest1, 435806, v0);
 	// self.phys_obj.velocity_z = self.phys_obj.velocity_z + sv_gravity * real_frametime;
 	t1 = QI(E(E(G->self)->phys_obj)->velocity.z + (G->sv_gravity * G->real_frametime));
-	QSETF(E(G->self)->phys_obj, fld::velocity_z, 435804, QF(t1));
+	QSETF(E(G->self)->phys_obj, fld::velocity_z, 435813, QF(t1));
 	// self.phys_obj.flags = 0;
-	QSETF(E(G->self)->phys_obj, fld::flags, 435807, 0.0f);
+	QSETF(E(G->self)->phys_obj, fld::flags, 435816, 0.0f);
 	// self.phys_obj.think = PostPhysics;
-	QSETI(E(G->self)->phys_obj, fld::think, 435810, G->PostPhysics);
+	QSETI(E(G->self)->phys_obj, fld::think, 435819, G->PostPhysics);
 	// self.phys_obj.nextthink = time;
-	QSETF(E(G->self)->phys_obj, fld::nextthink, 435813, G->time);
+	QSETF(E(G->self)->phys_obj, fld::nextthink, 435822, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1204,20 +1204,20 @@ void bot_find_physobj ()
 	if (E(G->self)->phys_obj == G->world)
 	{
 		// self.phys_obj = find(world,classname,"phys_obj");
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(63993, "phys_obj"));
-		QSETI(G->self, fld::phys_obj, 435823, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::classname, QSTR(64000, "phys_obj"));
+		QSETI(G->self, fld::phys_obj, 435832, I(OFS_RETURN));
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
 			QCPP_LOOP(4);
 			if (!(E(E(G->self)->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
-			QBUILTIN(qb::find, QF(E(G->self)->phys_obj), fld::classname, QSTR(63993, "phys_obj"));
-			QSETI(G->self, fld::phys_obj, 435833, I(OFS_RETURN));
+			QBUILTIN(qb::find, QF(E(G->self)->phys_obj), fld::classname, QSTR(64000, "phys_obj"));
+			QSETI(G->self, fld::phys_obj, 435842, I(OFS_RETURN));
 			// if(self.phys_obj == world)
 			if (!(E(G->self)->phys_obj == G->world)) continue;
 			// error("No physics entity spawned!\nMake sure BotInit was called\n");
-			QBUILTIN(qb::error, QSTR(64109, "No physics entity spawned!\nMake sure BotInit was called\n"));
+			QBUILTIN(qb::error, QSTR(64116, "No physics entity spawned!\nMake sure BotInit was called\n"));
 		}
 		// }
 	}
@@ -1244,8 +1244,8 @@ void PostPmoveWalk ()
 	// BotAI();
 	qc::BotAI();
 	// self.dmg_take = self.dmg_save = 0;
-	QSETF(G->self, fld::dmg_save, 435854, 0.0f);
-	QSETF(G->self, fld::dmg_take, 435856, 0.0f);
+	QSETF(G->self, fld::dmg_save, 435863, 0.0f);
+	QSETF(G->self, fld::dmg_take, 435865, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1262,21 +1262,21 @@ void SV_PmoveWalk ()
 	// setmodel(self.phys_obj, string_null);
 	QBUILTIN(qb::setmodel, QF(E(G->self)->phys_obj), G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_NONE;
-	QSETF(E(G->self)->phys_obj, fld::movetype, 435866, 0.0f);
+	QSETF(E(G->self)->phys_obj, fld::movetype, 435875, 0.0f);
 	// self.phys_obj.solid = SOLID_NOT;
-	QSETF(E(G->self)->phys_obj, fld::solid, 435869, 0.0f);
+	QSETF(E(G->self)->phys_obj, fld::solid, 435878, 0.0f);
 	// self.phys_obj.touch = SUB_Null;
-	QSETI(E(G->self)->phys_obj, fld::touch, 435872, G->SUB_Null);
+	QSETI(E(G->self)->phys_obj, fld::touch, 435881, G->SUB_Null);
 	// self.phys_obj.velocity = '0 0 0';
-	QSETV3(E(G->self)->phys_obj, fld::velocity_x, 435875, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(E(G->self)->phys_obj, fld::velocity_x, 435884, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(self.phys_obj, self.origin);
 	QBUILTIN(qb::setorigin, QF(E(G->self)->phys_obj), E(G->self)->origin);
 	// self.phys_obj.dest1 = obstr;
-	QSETV3(E(G->self)->phys_obj, fld::dest1, 435881, obstr);
+	QSETV3(E(G->self)->phys_obj, fld::dest1, 435890, obstr);
 	// self.phys_obj.think = PostPmoveWalk;
-	QSETI(E(G->self)->phys_obj, fld::think, 435884, G->PostPmoveWalk);
+	QSETI(E(G->self)->phys_obj, fld::think, 435893, G->PostPmoveWalk);
 	// self.phys_obj.nextthink = time;
-	QSETF(E(G->self)->phys_obj, fld::nextthink, 435887, G->time);
+	QSETF(E(G->self)->phys_obj, fld::nextthink, 435896, G->time);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1297,7 +1297,7 @@ void SV_Physics_Toss ()
 	if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
 		// self.velocity = '0 0 0';
-		QSETV3(G->self, fld::velocity_x, 435898, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::velocity_x, 435907, glm::vec3(0.0f, 0.0f, 0.0f));
 		// BotAI();
 		qc::BotAI();
 		// return;
@@ -1310,7 +1310,7 @@ void SV_Physics_Toss ()
 		qc::SV_AddGravity(1.0f);
 	}
 	// self.angles = self.angles + real_frametime * self.avelocity;
-	QSETV3(G->self, fld::angles_x, 435911, E(G->self)->angles + (G->real_frametime * E(G->self)->avelocity));
+	QSETV3(G->self, fld::angles_x, 435920, E(G->self)->angles + (G->real_frametime * E(G->self)->avelocity));
 	// SV_FlyMove();
 	qc::SV_FlyMove();
 	// };
@@ -1321,7 +1321,7 @@ void SV_Physics_Toss ()
 void SV_Physics_Client ()
 {
 	QCPP_ENTERF(9600, 1);
-	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// PlayerPreThink();
 	qc::PlayerPreThink();
@@ -1425,7 +1425,7 @@ void SV_Physics_Client ()
 			QCPP_LEAVE(); return;
 		}
 		// self.origin = self.origin + real_frametime * self.velocity;
-		QSETV3(G->self, fld::origin, 435986, E(G->self)->origin + (G->real_frametime * E(G->self)->velocity));
+		QSETV3(G->self, fld::origin, 435995, E(G->self)->origin + (G->real_frametime * E(G->self)->velocity));
 		// PlayerPostThink();
 		qc::PlayerPostThink();
 		// BotAI();
@@ -1434,7 +1434,7 @@ void SV_Physics_Client ()
 		QCPP_LEAVE(); return;
 	}
 	// error ("SV_Physics_Client: Bad Movetype (BOT)");
-	QBUILTIN(qb::error, QSTR(64110, "SV_Physics_Client: Bad Movetype (BOT)"));
+	QBUILTIN(qb::error, QSTR(64117, "SV_Physics_Client: Bad Movetype (BOT)"));
 	// };
 	QCPP_LEAVE(); return;
 }

@@ -3337,413 +3337,413 @@ struct qglobals
 	int vr_owned_vars; // 3804
 	float wi_owned_late; // 3805
 	int DW_VariantFor; // 3806
-	int WeaponInst_Owned; // 3807
-	int WeaponInst_Disown; // 3808
-	int WeaponInst_OwnedSync; // 3809
-	int wi_heat; // 3810
-	int wi_heat_at; // 3811
-	int wi_hot_end; // 3812
-	int VR_HotBlade_Extra; // 3813
-	int VR_HotBlade_Struck; // 3814
-	int VR_HotBlade_Frame; // 3815
-	int VR_HotBlade_ThrownExtra; // 3816
-	int VR_HotBlade_ThrownStruck; // 3817
-	int vr_hot_glow; // 3818
-	float vr_hot_any_until; // 3819
-	float qvr_weaponinst_next; // 3820
-	float qvr_weaponinst_idtop; // 3821
-	int WeaponInst_Find; // 3822
-	int WeaponInst_IdTop; // 3823
-	int WeaponInst_Taken; // 3824
-	int WeaponInst_FreeUid; // 3825
-	int WeaponInst_Make; // 3826
-	int WeaponInst_New; // 3827
-	int WeaponInst_Clone; // 3828
-	int WeaponInst_SetClip; // 3829
-	int VRGetEntWeaponInst; // 3830
-	int wi_attach; // 3831
-	int wi_attach_inst; // 3832
-	int VR_Attach_Of; // 3833
-	int VR_Attach_Hand; // 3834
-	int VR_Attach_Strikes; // 3835
-	int VR_Attach_OkKey; // 3836
-	int VR_Attach_BladeOn; // 3837
-	int VR_Attach_Embed; // 3838
-	int VR_Attach_EmbedFire; // 3839
-	int VR_Attach_Frame; // 3840
-	int VR_Attach_Key; // 3841
-	int VR_Attach_Pack; // 3842
-	int VR_Attach_Unpack; // 3843
-	int VR_Attach_TipOf; // 3844
-	int VRSetEntWeaponInst; // 3845
-	int VRGetEntWeaponClip; // 3846
-	int VRSetEntWeaponClip; // 3847
-	int VRGetWeaponClip; // 3848
-	int VRSetWeaponClip; // 3849
-	int VRGiveEntWeapon; // 3850
-	int VRCycleEntWeaponInst; // 3851
-	int VRMoveEntWeaponInst; // 3852
-	int VRGetEntHolsterWeaponInst; // 3853
-	int VRSetEntHolsterWeaponInst; // 3854
-	float wi_repaired; // 3855
-	int WeaponInst_Fixed; // 3856
-	int WeaponInst_RepairAll; // 3857
-	int WeaponInst_Ensure; // 3858
-	int WeaponInst_Carried; // 3859
-	int VRWeaponInstDesc; // 3860
-	int WeaponInst_HotParm; // 3861
-	int WeaponInst_PackHot; // 3862
-	int WeaponInst_UnpackHotOne; // 3863
-	int WeaponInst_UnpackHot; // 3864
-	float vr_spawn_live; // 3865
-	int VRGetWeaponFireRot; // 3866
-	int VRGetWeaponFireRotFwd; // 3867
-	int vr_fire_prop; // 3868
-	float vr_wfired_shots; // 3869
-	float vr_wfired_propshots; // 3870
-	int VR_WeaponFired; // 3871
-	int VRForwardOf; // 3872
-	int asPainFn; // 3873
-	int fromPainToTouchFn; // 3874
-	int VRSetMeleeHitSoundPlayed; // 3875
-	int VR_SoundVaried; // 3876
-	int VRSetAttackFinished; // 3877
-	int VRSetWeaponFrame; // 3878
-	int VRSetAmmoCounter; // 3879
-	int VRSetWeaponFlags; // 3880
-	int VRSetWeaponClipSize; // 3881
-	int VRSetLavaGunFired; // 3882
-	int VRGetHeadPos; // 3883
-	int VRMetersToUnits; // 3884
-	int VRGetEntHandVelU; // 3885
-	int WeaponIdToAmmoId; // 3886
-	int VRGetCurrentAmmo; // 3887
-	int VRIsAmmolessWeapon; // 3888
-	int VRPassEntWeapon; // 3889
-	int VRSetEntWeapon; // 3890
-	int VRSetEntWeaponFlags; // 3891
-	int VRGetEntWeaponPtr; // 3892
-	int VRGetEntWeaponFlagsPtr; // 3893
-	int VR_Hand_Take; // 3894
-	int VR_Hand_Release; // 3895
-	int VR_Hand_ReleaseThing; // 3896
-	int VR_Hand_Busy; // 3897
-	int VR_Hand_Unbusy; // 3898
-	int VRIsHandEmpty; // 3899
-	int VRSetHandEmpty; // 3900
-	int VRIsTouchingHandFake; // 3901
-	int VRGetTouchingHand; // 3902
-	int VRIsHandtouchHandFake; // 3903
-	int VRGetHandtouchHand; // 3904
-	int VRSetBit; // 3905
-	int VRSetTeleporting; // 3906
-	int VRSetOffHandGrabbingBit; // 3907
-	int VRSetOffHandPrevGrabbingBit; // 3908
-	int VRSetMainHandGrabbingBit; // 3909
-	int VRSetMainHandPrevGrabbingBit; // 3910
-	int VRSet2HAiming; // 3911
-	int VRSetOffHandReloadFlickingBit; // 3912
-	int VRSetOffHandPrevReloadFlickingBit; // 3913
-	int VRSetMainHandReloadFlickingBit; // 3914
-	int VRSetMainHandPrevReloadFlickingBit; // 3915
-	int VR_FlatPlay; // 3916
-	int VR_HandMotionTracked; // 3917
-	int VR_HandLinesKept; // 3918
-	float VR_MELEE_RELOAD_DOWN_; // 3919
-	int bot_windup; // 3920
-	int VR_HandButtonSwing; // 3921
-	int VR_HandMotionAction; // 3922
-	int VR_HandTwoFisted; // 3923
-	int VR_FlatGuardHand; // 3924
-	int VR_FlatFistGuard; // 3925
-	int VRIsWeaponReloadingEnabled; // 3926
-	int DW_LanceFedFromPouch; // 3927
-	int VRIsWeaponReloadingEnabledForInst; // 3928
-	int VRIsWeaponReloadingEnabledForWeapon; // 3929
-	int VRIsWeaponReloadingEnabledFor; // 3930
-	int VRIsWeaponReloadFlickingEnabledFor; // 3931
-	float vr_owner_touches; // 3932
-	int VR_SelfShot_MissileStruck; // 3933
-	int VR_OwnerSpared; // 3934
-	int VR_PlayerAlive; // 3935
-	int VR_IsLiquid; // 3936
-	int clamp; // 3937
-	int VR_Cross; // 3938
-	int VR_Smooth; // 3939
-	int VR_PointSegmentDistance; // 3940
-	float vr_seg_s; // 3941
-	float vr_seg_t; // 3942
-	int VR_SegmentDistanceEps; // 3943
-	int VR_Rope_IsChain; // 3944
-	int VR_Rope_Is; // 3945
-	int VR_Haptic_Both; // 3946
-	int VR_Haptic_Pickup; // 3947
-	int VR_Haptic_Refuse; // 3948
-	int VR_Haptic_FaintTap; // 3949
-	int VR_Haptic_HolsterHover; // 3950
-	int VR_Haptic_GrabProp; // 3951
-	int VR_Haptic_SoftKnock; // 3952
-	int VR_Haptic_KnockOut; // 3953
-	int VR_Haptic_PackFull; // 3954
-	int VR_Haptic_RagdollTouch; // 3955
-	int VR_Haptic_LampDetach; // 3956
-	int VR_Haptic_LampAttach; // 3957
-	int VR_Haptic_GrenadeTrap; // 3958
-	int VR_Haptic_GrenadeTick; // 3959
-	int VR_Haptic_ForceCatch; // 3960
-	int VR_Haptic_ForceLaunch; // 3961
-	int VR_Haptic_ForceEligible; // 3962
-	int VR_Haptic_ForceTarget; // 3963
-	int VR_Haptic_GrabFoe; // 3964
-	int VR_Haptic_FoeTorn; // 3965
-	int VR_Haptic_FoeDown; // 3966
-	int VR_Haptic_FoeHolds; // 3967
-	int VR_Haptic_FoeBreakFree; // 3968
-	int VR_Haptic_NeckSnap; // 3969
-	int VR_Haptic_NeckCrack; // 3970
-	int VR_Haptic_NeckBreak; // 3971
-	int vr_ss_ent; // 3972
-	float vr_ss_time; // 3973
-	glm::vec3 vr_ss_at; // 3974
-	glm::vec3 vr_ss_dir; // 3977
-	float vr_ss_part; // 3980
-	float vr_ss_hand; // 3981
-	float vr_ss_hits; // 3982
-	float vr_ss_felt; // 3983
-	float vr_ss_felt_hand; // 3984
-	float vr_ss_last_take; // 3985
-	float vr_ss_armed; // 3986
-	glm::vec3 vr_ss_armed_muzzle; // 3987
-	int VR_SelfShot_On; // 3990
-	int VR_SelfShot_Skip; // 3991
-	int VR_SelfShot_Live; // 3992
-	int VR_SelfShot_Note; // 3993
-	int VR_SelfShot_Segment; // 3994
-	int VR_SelfShot_Pellet; // 3995
-	int VR_SelfShot_Launched; // 3996
-	int VR_SelfShot_Head; // 3997
-	int VR_SelfShot_Felt; // 3998
-	int vr_grab_ent; // 3999
-	float vr_grab_dist; // 4000
-	int VR_WallTorch_GrabCandidate; // 4001
-	int VR_HandGrenade_GrabCandidate; // 4002
-	int VR_Reload_GrabCandidate; // 4003
-	int VR_Grab_Query; // 4004
-	int VR_Grab_Name; // 4005
-	int VR_Grab_Answers; // 4006
-	int vr_test_tag; // 4007
-	float vr_test_pass; // 4008
-	float vr_test_fail; // 4009
-	float vr_test_flags; // 4010
-	float vr_test_nested; // 4011
-	int VR_Test_Begin; // 4012
-	int VR_Test_BeginFlags; // 4013
-	int VR_Test_Print; // 4014
-	int VR_Test_Check; // 4015
-	int VR_Test_Count; // 4016
-	int VR_Test_Verdict; // 4017
-	int VR_Test_VerdictPart; // 4018
-	int vr_test_outer_tag; // 4019
-	float vr_test_outer_pass; // 4020
-	float vr_test_outer_fail; // 4021
-	float vr_test_outer_flags; // 4022
-	int VR_Test_Nest; // 4023
-	int VR_Test_Unnest; // 4024
-	int func_enemy_dispenser_use; // 4025
-	int VR_Test_Spawn; // 4026
-	int VR_TestsFrame; // 4027
-	int VR_HandGrabUtil_Impl_UpdateStateForHand; // 4028
-	int VR_HandGrabUtil_UpdateState; // 4029
-	int VR_HandGrabUtil_StartedHandGrabbing; // 4030
-	int vr_foegrab_hands; // 4031
-	int vr_foegrab_hold; // 4032
-	int vr_foegrab_letgo; // 4033
-	int vr_hand_heldoff; // 4034
-	int VR_FoeGrab_HandHolds; // 4035
-	int damage_weapon; // 4036
-	int WeaponIdToDamageCredit; // 4037
-	int VR_DamageCredit_SetWeapon; // 4038
-	int VR_DamageCredit_FromHand; // 4039
-	int VR_DamageCredit_Inherit; // 4040
-	int VR_DamageCredit_Accepts; // 4041
-	int vr_ai_target; // 4042
-	int vr_ai_gate; // 4043
-	int VR_AI_PortalEligible; // 4044
-	int VR_AI_AimOrigin; // 4045
-	int VR_AI_Origin; // 4046
-	int VR_AI_Point; // 4047
-	int VR_AI_Vector; // 4048
-	int VR_AI_ShotReady; // 4049
-	int VR_AI_Beam; // 4050
-	int VR_AI_Lightning; // 4051
-	int VR_AI_HomePoint; // 4052
-	int VR_AI_Tag; // 4053
-	int vr_ai_test_monster; // 4054
-	int vr_ai_test_player; // 4055
-	glm::vec3 vr_ai_test_origin; // 4056
-	float vr_ai_test_yaw; // 4059
-	int VR_AI_TestFrame; // 4060
-	int stl_state; // 4061
-	int stl_phase; // 4062
-	int stl_meter; // 4063
-	int stl_seen; // 4064
-	int stl_decayed; // 4065
-	int stl_point; // 4066
-	int _4067[2];
-	int stl_via; // 4069
-	int stl_post_via; // 4070
-	int stl_lost_via; // 4071
-	int stl_phase_time; // 4072
-	int stl_alert_time; // 4073
-	int stl_alert_power; // 4074
-	int stl_post; // 4075
-	int _4076[2];
-	int stl_post_yaw; // 4078
-	int stl_post_goal; // 4079
-	int stl_post_walk; // 4080
-	int stl_settle; // 4081
-	int stl_wary; // 4082
-	int stl_marker; // 4083
-	int stl_class; // 4084
-	int stl_hear; // 4085
-	int stl_sight; // 4086
-	int stl_ad; // 4087
-	int stl_look_time; // 4088
-	int stl_look_base; // 4089
-	int stl_walk_from; // 4090
-	int _4091[2];
-	int stl_walk_check; // 4093
-	int stl_stuck; // 4094
-	int stl_scan_time; // 4095
-	int stl_body; // 4096
-	int stl_lit; // 4097
-	int stl_lit_by; // 4098
-	int stl_lost_time; // 4099
-	int stl_lost_at; // 4100
-	int _4101[1];
-	int stl_lost_at_z; // 4102
-	int stl_lost_vel; // 4103
-	int _4104[2];
-	int stl_lost_org; // 4106
-	int _4107[2];
-	int stl_trail; // 4109
-	int stl_trail_time; // 4110
-	int stl_trail_gate; // 4111
-	int stl_trail_end; // 4112
-	int _4113[2];
-	int stl_trail_look; // 4115
-	int stl_trail_way; // 4116
-	int _4117[2];
-	int stl_alert_kind; // 4119
-	int stl_scout_walk; // 4120
-	int stl_scouted; // 4121
-	int stl_lost_seen; // 4122
-	int stl_tele_time; // 4123
-	int stl_tele_gate; // 4124
-	int stl_tele_to; // 4125
-	int _4126[2];
-	int stl_next; // 4128
-	int stl_suspect; // 4129
-	int stl_rate; // 4130
-	int stl_heard; // 4131
-	int stl_heard_kind; // 4132
-	int stl_heard_src; // 4133
-	int stl_cry_time; // 4134
-	int stl_foe_died; // 4135
-	int stl_notice; // 4136
-	int stl_found; // 4137
-	int stl_light; // 4138
-	int stl_light_time; // 4139
-	int stl_stand_eye; // 4140
-	int stl_step_time; // 4141
-	int stl_shot_time; // 4142
-	int stl_loud; // 4143
-	int stl_loud_time; // 4144
-	int stl_climb_time; // 4145
-	int stl_vis; // 4146
-	int stl_pnext; // 4147
-	int stl_hud; // 4148
-	int VR_Stealth_Tick; // 4149
-	int VR_Stealth_MeterOn; // 4150
-	int VR_Stealth_Applies; // 4151
-	int VR_Stealth_Alert; // 4152
-	int VR_Stealth_AlertVia; // 4153
-	int VR_Stealth_GateSight; // 4154
-	int VR_Stealth_ChaseGate; // 4155
-	int VR_Stealth_Crossed; // 4156
-	int VR_Stealth_Teleported; // 4157
-	int VR_TeleportTakes; // 4158
-	int VR_Stealth_TestFrame; // 4159
-	int VR_Stealth_Died; // 4160
-	int VR_Stealth_Killed; // 4161
-	int VR_Stealth_Cry; // 4162
-	int VR_Stealth_GrazeMissile; // 4163
-	int VR_Stealth_PlayerFrame; // 4164
-	int VR_Stealth_Frame; // 4165
-	int VR_Stealth_Lose; // 4166
-	int VR_AI_MoveToGoal; // 4167
-	int vr_shaft_flee; // 4168
-	int vr_shaft_walked; // 4169
-	int VR_Shaft_Blocked; // 4170
-	int VR_Shaft_Stand; // 4171
-	int VR_Shaft_Leave; // 4172
-	int VR_NAV_Step; // 4173
-	int VR_Stealth_TrailNav; // 4174
-	int VR_NAV_MeleeOff; // 4175
-	int VR_Stealth_See; // 4176
-	int VR_Stealth_Stand; // 4177
-	int VR_Stealth_Walk; // 4178
-	int VR_Stealth_Hostile; // 4179
-	int VR_Stealth_SneakMult; // 4180
-	int VR_Stealth_Noise; // 4181
-	int VR_Stealth_Blast; // 4182
-	int VR_Stealth_Graze; // 4183
-	int VR_Stealth_Shot; // 4184
-	int VR_Pack_AD; // 4185
-	int AD_Rules; // 4186
-	int VR_AD_FeatureScope; // 4187
-	int AD_UpgradeScope; // 4188
-	int AD_WeaponsOnDemand; // 4189
-	int AD_AmmoModel; // 4190
-	int AD_AmmoBoxFit; // 4191
-	int AD_MonsterSpeed; // 4192
-	int AD_WorldSpawn; // 4193
-	int AD_SyncActivator; // 4194
-	int AD_ShareActivator; // 4195
-	int AD_Frame; // 4196
-	int AD_PlayerSpawned; // 4197
-	int AD_PlayerPreThink; // 4198
-	int AD_PlayerPostThink; // 4199
-	int AD_PlayerLanded; // 4200
-	int AD_SelectSpawnPoint; // 4201
-	int AD_SetChangeParms; // 4202
-	int AD_DecodeLevelParms; // 4203
-	int AD_ChangelevelSpawn; // 4204
-	int AD_ChangelevelTouch; // 4205
-	int AD_MonsterKilled; // 4206
-	int AD_Run; // 4207
-	int AD_BreakKind; // 4208
-	int AD_Damage; // 4209
-	int AD_Pellets; // 4210
-	int AD_FirePellets; // 4211
-	int AD_EnemyPellets; // 4212
-	int AD_TestWaiting; // 4213
-	int AD_TestWake; // 4214
-	int AD_HasMelee; // 4215
-	int AD_HasMissile; // 4216
-	int AD_IsBoss; // 4217
-	int AD_WeaponUpgraded; // 4218
-	int AD_AxeScale; // 4219
-	int AD_AxeMark; // 4220
-	int AD_ShadowAxeChop; // 4221
-	int VR_HoseCut_Melee; // 4222
-	int AD_CarriesUpgrade; // 4223
-	int AD_UpgradesTest; // 4224
-	int AD_WeaponModel; // 4225
-	float vr_grab_adup; // 4226
-	int AD_Widowmaker; // 4227
-	int AD_WidowmakerIn; // 4228
-	int AD_UpgradeFor; // 4229
+	int AD_UpgradeFor; // 3807
+	int WeaponInst_Owned; // 3808
+	int WeaponInst_Disown; // 3809
+	int WeaponInst_OwnedSync; // 3810
+	int wi_heat; // 3811
+	int wi_heat_at; // 3812
+	int wi_hot_end; // 3813
+	int VR_HotBlade_Extra; // 3814
+	int VR_HotBlade_Struck; // 3815
+	int VR_HotBlade_Frame; // 3816
+	int VR_HotBlade_ThrownExtra; // 3817
+	int VR_HotBlade_ThrownStruck; // 3818
+	int vr_hot_glow; // 3819
+	float vr_hot_any_until; // 3820
+	float qvr_weaponinst_next; // 3821
+	float qvr_weaponinst_idtop; // 3822
+	int WeaponInst_Find; // 3823
+	int WeaponInst_IdTop; // 3824
+	int WeaponInst_Taken; // 3825
+	int WeaponInst_FreeUid; // 3826
+	int WeaponInst_Make; // 3827
+	int WeaponInst_New; // 3828
+	int WeaponInst_Clone; // 3829
+	int WeaponInst_SetClip; // 3830
+	int VRGetEntWeaponInst; // 3831
+	int wi_attach; // 3832
+	int wi_attach_inst; // 3833
+	int VR_Attach_Of; // 3834
+	int VR_Attach_Hand; // 3835
+	int VR_Attach_Strikes; // 3836
+	int VR_Attach_OkKey; // 3837
+	int VR_Attach_BladeOn; // 3838
+	int VR_Attach_Embed; // 3839
+	int VR_Attach_EmbedFire; // 3840
+	int VR_Attach_Frame; // 3841
+	int VR_Attach_Key; // 3842
+	int VR_Attach_Pack; // 3843
+	int VR_Attach_Unpack; // 3844
+	int VR_Attach_TipOf; // 3845
+	int VRSetEntWeaponInst; // 3846
+	int VRGetEntWeaponClip; // 3847
+	int VRSetEntWeaponClip; // 3848
+	int VRGetWeaponClip; // 3849
+	int VRSetWeaponClip; // 3850
+	int VRGiveEntWeapon; // 3851
+	int VRCycleEntWeaponInst; // 3852
+	int VRMoveEntWeaponInst; // 3853
+	int VRGetEntHolsterWeaponInst; // 3854
+	int VRSetEntHolsterWeaponInst; // 3855
+	float wi_repaired; // 3856
+	int WeaponInst_Fixed; // 3857
+	int WeaponInst_RepairAll; // 3858
+	int WeaponInst_Ensure; // 3859
+	int WeaponInst_Carried; // 3860
+	int VRWeaponInstDesc; // 3861
+	int WeaponInst_HotParm; // 3862
+	int WeaponInst_PackHot; // 3863
+	int WeaponInst_UnpackHotOne; // 3864
+	int WeaponInst_UnpackHot; // 3865
+	float vr_spawn_live; // 3866
+	int VRGetWeaponFireRot; // 3867
+	int VRGetWeaponFireRotFwd; // 3868
+	int vr_fire_prop; // 3869
+	float vr_wfired_shots; // 3870
+	float vr_wfired_propshots; // 3871
+	int VR_WeaponFired; // 3872
+	int VRForwardOf; // 3873
+	int asPainFn; // 3874
+	int fromPainToTouchFn; // 3875
+	int VRSetMeleeHitSoundPlayed; // 3876
+	int VR_SoundVaried; // 3877
+	int VRSetAttackFinished; // 3878
+	int VRSetWeaponFrame; // 3879
+	int VRSetAmmoCounter; // 3880
+	int VRSetWeaponFlags; // 3881
+	int VRSetWeaponClipSize; // 3882
+	int VRSetLavaGunFired; // 3883
+	int VRGetHeadPos; // 3884
+	int VRMetersToUnits; // 3885
+	int VRGetEntHandVelU; // 3886
+	int WeaponIdToAmmoId; // 3887
+	int VRGetCurrentAmmo; // 3888
+	int VRIsAmmolessWeapon; // 3889
+	int VRPassEntWeapon; // 3890
+	int VRSetEntWeapon; // 3891
+	int VRSetEntWeaponFlags; // 3892
+	int VRGetEntWeaponPtr; // 3893
+	int VRGetEntWeaponFlagsPtr; // 3894
+	int VR_Hand_Take; // 3895
+	int VR_Hand_Release; // 3896
+	int VR_Hand_ReleaseThing; // 3897
+	int VR_Hand_Busy; // 3898
+	int VR_Hand_Unbusy; // 3899
+	int VRIsHandEmpty; // 3900
+	int VRSetHandEmpty; // 3901
+	int VRIsTouchingHandFake; // 3902
+	int VRGetTouchingHand; // 3903
+	int VRIsHandtouchHandFake; // 3904
+	int VRGetHandtouchHand; // 3905
+	int VRSetBit; // 3906
+	int VRSetTeleporting; // 3907
+	int VRSetOffHandGrabbingBit; // 3908
+	int VRSetOffHandPrevGrabbingBit; // 3909
+	int VRSetMainHandGrabbingBit; // 3910
+	int VRSetMainHandPrevGrabbingBit; // 3911
+	int VRSet2HAiming; // 3912
+	int VRSetOffHandReloadFlickingBit; // 3913
+	int VRSetOffHandPrevReloadFlickingBit; // 3914
+	int VRSetMainHandReloadFlickingBit; // 3915
+	int VRSetMainHandPrevReloadFlickingBit; // 3916
+	int VR_FlatPlay; // 3917
+	int VR_HandMotionTracked; // 3918
+	int VR_HandLinesKept; // 3919
+	float VR_MELEE_RELOAD_DOWN_; // 3920
+	int bot_windup; // 3921
+	int VR_HandButtonSwing; // 3922
+	int VR_HandMotionAction; // 3923
+	int VR_HandTwoFisted; // 3924
+	int VR_FlatGuardHand; // 3925
+	int VR_FlatFistGuard; // 3926
+	int VRIsWeaponReloadingEnabled; // 3927
+	int DW_LanceFedFromPouch; // 3928
+	int VRIsWeaponReloadingEnabledForInst; // 3929
+	int VRIsWeaponReloadingEnabledForWeapon; // 3930
+	int VRIsWeaponReloadingEnabledFor; // 3931
+	int VRIsWeaponReloadFlickingEnabledFor; // 3932
+	float vr_owner_touches; // 3933
+	int VR_SelfShot_MissileStruck; // 3934
+	int VR_OwnerSpared; // 3935
+	int VR_PlayerAlive; // 3936
+	int VR_IsLiquid; // 3937
+	int clamp; // 3938
+	int VR_Cross; // 3939
+	int VR_Smooth; // 3940
+	int VR_PointSegmentDistance; // 3941
+	float vr_seg_s; // 3942
+	float vr_seg_t; // 3943
+	int VR_SegmentDistanceEps; // 3944
+	int VR_Rope_IsChain; // 3945
+	int VR_Rope_Is; // 3946
+	int VR_Haptic_Both; // 3947
+	int VR_Haptic_Pickup; // 3948
+	int VR_Haptic_Refuse; // 3949
+	int VR_Haptic_FaintTap; // 3950
+	int VR_Haptic_HolsterHover; // 3951
+	int VR_Haptic_GrabProp; // 3952
+	int VR_Haptic_SoftKnock; // 3953
+	int VR_Haptic_KnockOut; // 3954
+	int VR_Haptic_PackFull; // 3955
+	int VR_Haptic_RagdollTouch; // 3956
+	int VR_Haptic_LampDetach; // 3957
+	int VR_Haptic_LampAttach; // 3958
+	int VR_Haptic_GrenadeTrap; // 3959
+	int VR_Haptic_GrenadeTick; // 3960
+	int VR_Haptic_ForceCatch; // 3961
+	int VR_Haptic_ForceLaunch; // 3962
+	int VR_Haptic_ForceEligible; // 3963
+	int VR_Haptic_ForceTarget; // 3964
+	int VR_Haptic_GrabFoe; // 3965
+	int VR_Haptic_FoeTorn; // 3966
+	int VR_Haptic_FoeDown; // 3967
+	int VR_Haptic_FoeHolds; // 3968
+	int VR_Haptic_FoeBreakFree; // 3969
+	int VR_Haptic_NeckSnap; // 3970
+	int VR_Haptic_NeckCrack; // 3971
+	int VR_Haptic_NeckBreak; // 3972
+	int vr_ss_ent; // 3973
+	float vr_ss_time; // 3974
+	glm::vec3 vr_ss_at; // 3975
+	glm::vec3 vr_ss_dir; // 3978
+	float vr_ss_part; // 3981
+	float vr_ss_hand; // 3982
+	float vr_ss_hits; // 3983
+	float vr_ss_felt; // 3984
+	float vr_ss_felt_hand; // 3985
+	float vr_ss_last_take; // 3986
+	float vr_ss_armed; // 3987
+	glm::vec3 vr_ss_armed_muzzle; // 3988
+	int VR_SelfShot_On; // 3991
+	int VR_SelfShot_Skip; // 3992
+	int VR_SelfShot_Live; // 3993
+	int VR_SelfShot_Note; // 3994
+	int VR_SelfShot_Segment; // 3995
+	int VR_SelfShot_Pellet; // 3996
+	int VR_SelfShot_Launched; // 3997
+	int VR_SelfShot_Head; // 3998
+	int VR_SelfShot_Felt; // 3999
+	int vr_grab_ent; // 4000
+	float vr_grab_dist; // 4001
+	int VR_WallTorch_GrabCandidate; // 4002
+	int VR_HandGrenade_GrabCandidate; // 4003
+	int VR_Reload_GrabCandidate; // 4004
+	int VR_Grab_Query; // 4005
+	int VR_Grab_Name; // 4006
+	int VR_Grab_Answers; // 4007
+	int vr_test_tag; // 4008
+	float vr_test_pass; // 4009
+	float vr_test_fail; // 4010
+	float vr_test_flags; // 4011
+	float vr_test_nested; // 4012
+	int VR_Test_Begin; // 4013
+	int VR_Test_BeginFlags; // 4014
+	int VR_Test_Print; // 4015
+	int VR_Test_Check; // 4016
+	int VR_Test_Count; // 4017
+	int VR_Test_Verdict; // 4018
+	int VR_Test_VerdictPart; // 4019
+	int vr_test_outer_tag; // 4020
+	float vr_test_outer_pass; // 4021
+	float vr_test_outer_fail; // 4022
+	float vr_test_outer_flags; // 4023
+	int VR_Test_Nest; // 4024
+	int VR_Test_Unnest; // 4025
+	int func_enemy_dispenser_use; // 4026
+	int VR_Test_Spawn; // 4027
+	int VR_TestsFrame; // 4028
+	int VR_HandGrabUtil_Impl_UpdateStateForHand; // 4029
+	int VR_HandGrabUtil_UpdateState; // 4030
+	int VR_HandGrabUtil_StartedHandGrabbing; // 4031
+	int vr_foegrab_hands; // 4032
+	int vr_foegrab_hold; // 4033
+	int vr_foegrab_letgo; // 4034
+	int vr_hand_heldoff; // 4035
+	int VR_FoeGrab_HandHolds; // 4036
+	int damage_weapon; // 4037
+	int WeaponIdToDamageCredit; // 4038
+	int VR_DamageCredit_SetWeapon; // 4039
+	int VR_DamageCredit_FromHand; // 4040
+	int VR_DamageCredit_Inherit; // 4041
+	int VR_DamageCredit_Accepts; // 4042
+	int vr_ai_target; // 4043
+	int vr_ai_gate; // 4044
+	int VR_AI_PortalEligible; // 4045
+	int VR_AI_AimOrigin; // 4046
+	int VR_AI_Origin; // 4047
+	int VR_AI_Point; // 4048
+	int VR_AI_Vector; // 4049
+	int VR_AI_ShotReady; // 4050
+	int VR_AI_Beam; // 4051
+	int VR_AI_Lightning; // 4052
+	int VR_AI_HomePoint; // 4053
+	int VR_AI_Tag; // 4054
+	int vr_ai_test_monster; // 4055
+	int vr_ai_test_player; // 4056
+	glm::vec3 vr_ai_test_origin; // 4057
+	float vr_ai_test_yaw; // 4060
+	int VR_AI_TestFrame; // 4061
+	int stl_state; // 4062
+	int stl_phase; // 4063
+	int stl_meter; // 4064
+	int stl_seen; // 4065
+	int stl_decayed; // 4066
+	int stl_point; // 4067
+	int _4068[2];
+	int stl_via; // 4070
+	int stl_post_via; // 4071
+	int stl_lost_via; // 4072
+	int stl_phase_time; // 4073
+	int stl_alert_time; // 4074
+	int stl_alert_power; // 4075
+	int stl_post; // 4076
+	int _4077[2];
+	int stl_post_yaw; // 4079
+	int stl_post_goal; // 4080
+	int stl_post_walk; // 4081
+	int stl_settle; // 4082
+	int stl_wary; // 4083
+	int stl_marker; // 4084
+	int stl_class; // 4085
+	int stl_hear; // 4086
+	int stl_sight; // 4087
+	int stl_ad; // 4088
+	int stl_look_time; // 4089
+	int stl_look_base; // 4090
+	int stl_walk_from; // 4091
+	int _4092[2];
+	int stl_walk_check; // 4094
+	int stl_stuck; // 4095
+	int stl_scan_time; // 4096
+	int stl_body; // 4097
+	int stl_lit; // 4098
+	int stl_lit_by; // 4099
+	int stl_lost_time; // 4100
+	int stl_lost_at; // 4101
+	int _4102[1];
+	int stl_lost_at_z; // 4103
+	int stl_lost_vel; // 4104
+	int _4105[2];
+	int stl_lost_org; // 4107
+	int _4108[2];
+	int stl_trail; // 4110
+	int stl_trail_time; // 4111
+	int stl_trail_gate; // 4112
+	int stl_trail_end; // 4113
+	int _4114[2];
+	int stl_trail_look; // 4116
+	int stl_trail_way; // 4117
+	int _4118[2];
+	int stl_alert_kind; // 4120
+	int stl_scout_walk; // 4121
+	int stl_scouted; // 4122
+	int stl_lost_seen; // 4123
+	int stl_tele_time; // 4124
+	int stl_tele_gate; // 4125
+	int stl_tele_to; // 4126
+	int _4127[2];
+	int stl_next; // 4129
+	int stl_suspect; // 4130
+	int stl_rate; // 4131
+	int stl_heard; // 4132
+	int stl_heard_kind; // 4133
+	int stl_heard_src; // 4134
+	int stl_cry_time; // 4135
+	int stl_foe_died; // 4136
+	int stl_notice; // 4137
+	int stl_found; // 4138
+	int stl_light; // 4139
+	int stl_light_time; // 4140
+	int stl_stand_eye; // 4141
+	int stl_step_time; // 4142
+	int stl_shot_time; // 4143
+	int stl_loud; // 4144
+	int stl_loud_time; // 4145
+	int stl_climb_time; // 4146
+	int stl_vis; // 4147
+	int stl_pnext; // 4148
+	int stl_hud; // 4149
+	int VR_Stealth_Tick; // 4150
+	int VR_Stealth_MeterOn; // 4151
+	int VR_Stealth_Applies; // 4152
+	int VR_Stealth_Alert; // 4153
+	int VR_Stealth_AlertVia; // 4154
+	int VR_Stealth_GateSight; // 4155
+	int VR_Stealth_ChaseGate; // 4156
+	int VR_Stealth_Crossed; // 4157
+	int VR_Stealth_Teleported; // 4158
+	int VR_TeleportTakes; // 4159
+	int VR_Stealth_TestFrame; // 4160
+	int VR_Stealth_Died; // 4161
+	int VR_Stealth_Killed; // 4162
+	int VR_Stealth_Cry; // 4163
+	int VR_Stealth_GrazeMissile; // 4164
+	int VR_Stealth_PlayerFrame; // 4165
+	int VR_Stealth_Frame; // 4166
+	int VR_Stealth_Lose; // 4167
+	int VR_AI_MoveToGoal; // 4168
+	int vr_shaft_flee; // 4169
+	int vr_shaft_walked; // 4170
+	int VR_Shaft_Blocked; // 4171
+	int VR_Shaft_Stand; // 4172
+	int VR_Shaft_Leave; // 4173
+	int VR_NAV_Step; // 4174
+	int VR_Stealth_TrailNav; // 4175
+	int VR_NAV_MeleeOff; // 4176
+	int VR_Stealth_See; // 4177
+	int VR_Stealth_Stand; // 4178
+	int VR_Stealth_Walk; // 4179
+	int VR_Stealth_Hostile; // 4180
+	int VR_Stealth_SneakMult; // 4181
+	int VR_Stealth_Noise; // 4182
+	int VR_Stealth_Blast; // 4183
+	int VR_Stealth_Graze; // 4184
+	int VR_Stealth_Shot; // 4185
+	int VR_Pack_AD; // 4186
+	int AD_Rules; // 4187
+	int VR_AD_FeatureScope; // 4188
+	int AD_UpgradeScope; // 4189
+	int AD_WeaponsOnDemand; // 4190
+	int AD_AmmoModel; // 4191
+	int AD_AmmoBoxFit; // 4192
+	int AD_MonsterSpeed; // 4193
+	int AD_WorldSpawn; // 4194
+	int AD_SyncActivator; // 4195
+	int AD_ShareActivator; // 4196
+	int AD_Frame; // 4197
+	int AD_PlayerSpawned; // 4198
+	int AD_PlayerPreThink; // 4199
+	int AD_PlayerPostThink; // 4200
+	int AD_PlayerLanded; // 4201
+	int AD_SelectSpawnPoint; // 4202
+	int AD_SetChangeParms; // 4203
+	int AD_DecodeLevelParms; // 4204
+	int AD_ChangelevelSpawn; // 4205
+	int AD_ChangelevelTouch; // 4206
+	int AD_MonsterKilled; // 4207
+	int AD_Run; // 4208
+	int AD_BreakKind; // 4209
+	int AD_Damage; // 4210
+	int AD_Pellets; // 4211
+	int AD_FirePellets; // 4212
+	int AD_EnemyPellets; // 4213
+	int AD_TestWaiting; // 4214
+	int AD_TestWake; // 4215
+	int AD_HasMelee; // 4216
+	int AD_HasMissile; // 4217
+	int AD_IsBoss; // 4218
+	int AD_WeaponUpgraded; // 4219
+	int AD_AxeScale; // 4220
+	int AD_AxeMark; // 4221
+	int AD_ShadowAxeChop; // 4222
+	int VR_HoseCut_Melee; // 4223
+	int AD_CarriesUpgrade; // 4224
+	int AD_UpgradesTest; // 4225
+	int AD_WeaponModel; // 4226
+	float vr_grab_adup; // 4227
+	int AD_Widowmaker; // 4228
+	int AD_WidowmakerIn; // 4229
 	int AD_WidowmakerSpinHook; // 4230
 	int AD_WidowmakerSpinFrame; // 4231
 	int AD_WidowmakerSpunUp; // 4232
@@ -35407,702 +35407,709 @@ struct qglobals
 	int DW_OwnedMP_Setup; // 50996
 	int DW_OwnedMP_Think; // 50997
 	int DW_OwnedTests; // 50998
-	int targetname2; // 50999
-	int targetname3; // 51000
-	int ad_killtarget2; // 51001
-	int modelpath; // 51002
-	float vr_quoth_aliased; // 51003
-	int VR_Quoth_AliasUse; // 51004
-	int VR_Quoth_Alias; // 51005
-	float vr_quoth_relays; // 51006
-	int VR_Quoth_RelayUse; // 51007
-	int VR_Quoth_Relay; // 51008
-	int VR_Quoth_MoreTargets; // 51009
-	float vr_quoth_kell_trapped; // 51010
-	int VR_Quoth_KellInCorridor; // 51011
-	int VR_Quoth_KellDoorsShut; // 51012
-	int VR_Quoth_KellThink; // 51013
-	int VR_Quoth_PointTrigger; // 51014
-	int VR_Quoth_SpawnOne; // 51015
-	int VR_Quoth_SpawnerThink; // 51016
-	int VR_Quoth_SpawnerUse; // 51017
-	int info_multispawn; // 51018
-	float vr_qt_uses; // 51019
-	float vr_qt_before; // 51020
-	int vr_qt_map; // 51021
-	int vr_qt_made; // 51022
-	int VR_QT_CountUse; // 51023
-	float vr_qt_more; // 51024
-	int VR_QT_CountMore; // 51025
-	int VR_QT_Grunts; // 51026
-	int VR_QT_SpawnersDone; // 51027
-	int VR_QT_Use; // 51028
-	float vr_qp_round; // 51029
-	float vr_qp_killed; // 51030
-	float vr_qp_touched; // 51031
-	float vr_qp_pressed; // 51032
-	float vr_qp_goalused; // 51033
-	float vr_qp_after; // 51034
-	float vr_qp_made; // 51035
-	int vr_qp_player; // 51036
-	int vr_qp_mark; // 51037
-	int VR_QP_GoalUse; // 51038
-	int VR_QP_Goal; // 51039
-	int VR_QP_Round; // 51040
-	int vr_qf_wall; // 51041
-	int vr_qf_foe; // 51042
-	int vr_qf_player; // 51043
-	float vr_qf_end; // 51044
-	float vr_qf_hits0; // 51045
-	float vr_qf_sparks0; // 51046
-	int VR_QF_Floor; // 51047
-	int VR_QF_Think; // 51048
-	int VR_Quoth_FieldTest; // 51049
-	float vr_humt_used; // 51050
-	int VR_HUMT_Used; // 51051
-	int VR_HUMT_Spawn; // 51052
-	int VR_HUMT_Cat; // 51053
-	int VR_HUMT_Looks; // 51054
-	int VR_HUMT_ClientThink; // 51055
-	int vr_humt_row; // 51056
-	int vr_humt_yaw; // 51057
-	int VR_HUM_LineupTurn; // 51058
-	int VR_HUM_LineupKind; // 51059
-	int VR_HUM_CensusNow; // 51060
-	int VR_HUM_CensusThink; // 51061
-	int vr_humo_prop; // 51062
-	int VR_HUMO_Ours; // 51063
-	int VR_HUMO_Theirs; // 51064
-	int VR_HUMO_Prop; // 51065
-	int VR_Rules_PathCornerCase; // 51066
-	int vr_rn_test_p; // 51067
-	int vr_rn_test_m1; // 51068
-	int vr_rn_test_m2; // 51069
-	int VR_RN_TestTouch; // 51070
-	int VR_RN_TestItem; // 51071
-	int VR_RN_TestArmor; // 51072
-	int VR_RN_TestRot; // 51073
-	int _51074[2386];
-	int ArrayGet_insts; // 53460
-	int ArrayGet_wids; // 53461
-	int _53462[199];
-	int ArraySet_hit_s_kind; // 53661
-	int ArraySet_hit_s_hand; // 53662
-	int ArraySet_hit_s_weapon; // 53663
-	int ArraySet_hit_s_proj; // 53664
-	int ArraySet_hit_s_pos; // 53665
-	int ArraySet_hit_s_dir; // 53666
-	int ArraySet_hit_s_nobleed; // 53667
-	int ArraySet_hit_s_core; // 53668
-	int _53669[1];
-	int ArrayGet_hit_s_kind; // 53670
-	int ArrayGet_hit_s_hand; // 53671
-	int ArrayGet_hit_s_weapon; // 53672
-	int ArrayGet_hit_s_proj; // 53673
-	int ArrayGet_hit_s_pos; // 53674
-	int ArrayGet_hit_s_dir; // 53675
-	int ArrayGet_hit_s_nobleed; // 53676
-	int ArrayGet_hit_s_core; // 53677
-	int _53678[191];
-	int ArrayGet_VR_RN; // 53869
-	int _53870[200];
-	int ArrayGet_vr_itemutil_flag; // 54070
-	int _54071[1];
-	int ArrayGet_vr_itemutil_category; // 54072
-	int _54073[69];
-	int ArrayGet_VR_WEAPONS; // 54142
-	int _54143[256];
-	int ArraySet_vr_mpt_f; // 54399
-	int ArraySet_vr_mpt_fh; // 54400
-	int ArraySet_vr_mpt_name; // 54401
-	int ArraySet_vr_mpt_kind; // 54402
-	int ArrayGet_vr_mpt_kind; // 54403
-	int ArrayGet_vr_mpt_f; // 54404
-	int ArrayGet_vr_mpt_name; // 54405
-	int _54406[10];
-	int ArrayGet_mh_hfar; // 54416
-	int ArrayGet_mh_hgrip; // 54417
-	int ArrayGet_mh_hwrist; // 54418
-	int ArrayGet_mh_hdt; // 54419
-	int _54420[15];
-	int ArrayGet_vr_mpt_fh; // 54435
-	int _54436[20];
-	int ArraySet_vr_rib_p0; // 54456
-	int ArraySet_vr_rib_p1; // 54457
-	int ArraySet_vr_rib_i; // 54458
-	int ArraySet_vr_rib_r; // 54459
-	int _54460[10];
-	int ArrayGet_mh_pp; // 54470
-	int ArrayGet_mh_cp; // 54471
-	int ArrayGet_vr_rib_p0; // 54472
-	int ArrayGet_vr_rib_p1; // 54473
-	int ArrayGet_vr_rib_r; // 54474
-	int _54475[1];
-	int ArraySet_vr_rib_wd; // 54476
-	int ArrayGet_vr_rib_i; // 54477
-	int ArraySet_vr_rib_wat; // 54478
-	int ArraySet_vr_rib_wn; // 54479
-	int ArrayGet_vr_rib_wd; // 54480
-	int ArrayGet_vr_rib_wn; // 54481
-	int ArrayGet_vr_rib_wat; // 54482
-	int _54483[123];
-	int ArrayGet_bat_t; // 54606
-	int ArrayGet_bat_a; // 54607
-	int ArrayGet_bat_b; // 54608
-	int ArrayGet_bat_va; // 54609
-	int ArrayGet_bat_vb; // 54610
-	int _54611[581];
-	int ArrayGet_vr_sgib_ringid; // 55192
-	int ArrayGet_vr_sgib_ring; // 55193
-	int ArraySet_vr_sgib_ringid; // 55194
-	int ArraySet_vr_sgib_ring; // 55195
-	int _55196[5];
-	int ArrayGet_vr_sgib_st_n; // 55201
-	int ArraySet_vr_sgib_st_n; // 55202
-	int ArrayGet_vr_sgib_st_v; // 55203
-	int ArraySet_vr_sgib_st_v; // 55204
-	int ArrayGet_vr_sgib_st_h; // 55205
-	int ArraySet_vr_sgib_st_h; // 55206
-	int _55207[10];
-	int ArrayGet_VR_SGIB_INFLICTORS; // 55217
-	int ArrayGet_VR_SGIB_INFLICTOR_KINDS; // 55218
-	int _55219[7];
-	int ArrayGet_VR_SGIB_NAMES; // 55226
-	int _55227[1];
-	int ArrayGet_VR_SGIB_CDMG; // 55228
-	int _55229[57];
-	int ArraySet_vr_fire_spot; // 55286
-	int ArraySet_vr_fire_spot_large; // 55287
-	int _55288[10];
-	int ArrayGet_vr_fire_spot; // 55298
-	int ArrayGet_vr_fire_spot_large; // 55299
-	int _55300[126];
-	int ArrayGet_LightStyles; // 55426
-	int ArrayGet_LightStylesHalf; // 55427
-	int _55428[50];
-	int ArrayGet_MG_poses; // 55478
-	int _55479[140];
-	int ArrayGet_VR_WAVE_KINDS; // 55619
-	int _55620[59];
-	int ArrayGet_MGH_SQUADS; // 55679
-	int _55680[1];
-	int ArrayGet_MGH_WAVES; // 55681
-	int _55682[752];
-	int ArrayGet_holsterhover; // 56434
-	int _56435[207];
-	int ArrayGet_VR_OBIT_WEAPONS; // 56642
-	int _56643[6];
-	int ArrayGet_VR_OBIT_MONSTERS; // 56649
-	int _56650[14];
-	int ArrayGet_VR_OBIT_TRAPS; // 56664
-	int _56665[461];
-	int ArrayGet_VR_MONSTER_KINDS; // 57126
-	int _57127[30];
-	int ArraySet_vr_rpk_rcls; // 57157
-	int ArraySet_vr_rpk_rsf; // 57158
-	int ArraySet_vr_rpk_rcat; // 57159
-	int ArraySet_vr_rpk_rtier; // 57160
-	int ArraySet_vr_rpk_rwid; // 57161
-	int ArraySet_vr_rpk_raid; // 57162
-	int ArraySet_vr_rpk_rad; // 57163
-	int _57164[1];
-	int ArrayGet_VR_RPK_ITEMS; // 57165
-	int ArrayGet_vr_rpk_rcls; // 57166
-	int ArrayGet_vr_rpk_rsf; // 57167
-	int ArrayGet_vr_rpk_rcat; // 57168
-	int ArrayGet_vr_rpk_rtier; // 57169
-	int ArrayGet_vr_rpk_rwid; // 57170
-	int ArrayGet_vr_rpk_raid; // 57171
-	int ArrayGet_vr_rpk_rad; // 57172
-	int _57173[11];
-	int ArrayGet_vr_rpk_bad; // 57184
-	int ArraySet_vr_rpk_cand; // 57185
-	int ArrayGet_vr_rpk_cand; // 57186
-	int ArraySet_vr_rpk_bad; // 57187
-	int _57188[9];
-	int ArrayGet_vr_run_er_bad; // 57197
-	int ArraySet_vr_run_er_bad; // 57198
-	int _57199[42];
-	int ArrayGet_holsterprevhover; // 57241
-	int _57242[535];
-	int ArrayGet_lengths; // 57777
-	int _57778[9];
-	int ArraySet_vr_poptest_bn; // 57787
-	int ArraySet_vr_poptest_bpop; // 57788
-	int ArraySet_vr_poptest_bsum; // 57789
-	int ArrayGet_vr_poptest_bn; // 57790
-	int ArrayGet_vr_poptest_bpop; // 57791
-	int ArrayGet_vr_poptest_bsum; // 57792
-	int _57793[4];
-	int ArrayGet_VR_DECAP_TEST_SPEED; // 57797
-	int ArrayGet_VR_DECAP_TEST_STRENGTH; // 57798
-	int _57799[51];
-	int ArrayGet_vr_limb_wn; // 57850
-	int ArrayGet_vr_limb_corpse_dmg; // 57851
-	int _57852[4];
-	int ArrayGet_vr_limb_bdmg; // 57856
-	int _57857[11];
-	int ArrayGet_vr_ar_hp; // 57868
-	int _57869[107];
-	int ArraySet_vr_ar_cut_at; // 57976
-	int ArraySet_vr_ar_cut_ang; // 57977
-	int ArrayGet_vr_ar_cut_at; // 57978
-	int ArrayGet_vr_ar_cut_ang; // 57979
-	int _57980[4];
-	int ArraySet_vr_ar_pel; // 57984
-	int ArrayGet_vr_ar_pel; // 57985
-	int _57986[2];
-	int ArraySet_vr_ar_share; // 57988
-	int ArrayGet_vr_ar_share; // 57989
-	int _57990[801];
-	int ArraySet_vr_gst_g; // 58791
-	int ArrayGet_vr_gst_speed; // 58792
-	int ArraySet_vr_gst_speed; // 58793
-	int ArrayGet_vr_gst_g; // 58794
-	int ArrayGet_vr_gst_stuck; // 58795
-	int ArraySet_vr_gst_stuck; // 58796
-	int ArrayGet_vr_gst_burst; // 58797
-	int ArraySet_vr_gst_burst; // 58798
-	int _58799[121];
-	int ArraySet_vr_bat_size0; // 58920
-	int ArrayGet_vr_bat_size0; // 58921
-	int _58922[15];
-	int ArrayGet_vr_bat_spread; // 58937
-	int ArraySet_vr_bat_spread; // 58938
-	int _58939[57];
-	int ArrayGet_vr_ttk_res; // 58996
-	int _58997[4];
-	int ArraySet_vr_ttk_res; // 59001
-	int _59002[371];
-	int ArrayGet_vr_ets_g; // 59373
-	int _59374[1];
-	int ArraySet_vr_ets_g; // 59375
-	int _59376[796];
-	int ArraySet_vr_atg_pks; // 60172
-	int _60173[1];
-	int ArrayGet_vr_atg_pks; // 60174
-	int _60175[129];
-	int ArraySet_vr_tp_hit; // 60304
-	int ArraySet_vr_tp_angsum; // 60305
-	int ArraySet_vr_tp_tumble; // 60306
-	int ArraySet_vr_tp_anyb; // 60307
-	int ArraySet_vr_tp_spunsw; // 60308
-	int ArraySet_vr_tp_tumblesw; // 60309
-	int _60310[13];
-	int ArrayGet_vr_tp_hit; // 60323
-	int ArrayGet_vr_tp_anyb; // 60324
-	int ArrayGet_vr_tp_spunsw; // 60325
-	int ArrayGet_vr_tp_angsum; // 60326
-	int ArrayGet_vr_tp_tumble; // 60327
-	int ArrayGet_vr_tp_tumblesw; // 60328
-	int ArraySet_vr_tp_axeang; // 60329
-	int _60330[11];
-	int ArrayGet_vr_tp_axeang; // 60341
-	int _60342[9];
-	int ArrayGet_vr_rt_ang; // 60351
-	int ArrayGet_vr_rt_max; // 60352
-	int ArrayGet_vr_rt_stuck; // 60353
-	int _60354[8];
-	int ArraySet_vr_rt_ang; // 60362
-	int ArraySet_vr_rt_max; // 60363
-	int ArraySet_vr_rt_stuck; // 60364
-	int _60365[217];
-	int ArraySet_vr_ffx_gunStep; // 60582
-	int ArrayGet_vr_ffx_gunStep; // 60583
-	int _60584[394];
-	int ArrayGet_names; // 60978
-	int _60979[306];
-	int ArraySet_spots; // 61285
-	int ArrayGet_spots; // 61286
-	int ArraySet_targets; // 61287
-	int ArrayGet_targets; // 61288
-	int ArrayGet_spots_61289; // 61289
-	int ArrayGet_targets_61290; // 61290
-	int _61291[889];
-	int ArrayGet_victimWeapons; // 62180
-	int _62181[799];
-	int ArrayGet_VR_INFECT_ROWS; // 62980
-	int _62981[824];
-	int ArraySet_vr_kdt_name; // 63805
-	int ArraySet_vr_kdt_on_h; // 63806
-	int ArraySet_vr_kdt_chance_h; // 63807
-	int ArraySet_vr_kdt_min_h; // 63808
-	int ArraySet_vr_kdt_push_h; // 63809
-	int ArraySet_vr_kdt_edge; // 63810
-	int ArraySet_vr_kdt_throw; // 63811
-	int _63812[6];
-	int ArrayGet_vr_kdt_min_h; // 63818
-	int ArrayGet_vr_kdt_edge; // 63819
-	int ArrayGet_vr_kdt_throw; // 63820
-	int _63821[5];
-	int ArrayGet_vr_kdt_on_h; // 63826
-	int ArrayGet_vr_kdt_chance_h; // 63827
-	int _63828[1];
-	int ArrayGet_vr_kdt_name; // 63829
-	int ArrayGet_vr_kdt_push_h; // 63830
-	int _63831[62];
-	int ArrayGet_vr_kdt_took; // 63893
-	int ArraySet_vr_kdt_took; // 63894
-	int _63895[45];
-	int ArrayGet_vr_rimp_next; // 63940
-	int _63941[32];
-	int ArrayGet_vr_rimp_test_parts; // 63973
-	int ArraySet_vr_rimp_test_parts; // 63974
-	int _63975[288];
-	int ArraySet_vr_ddt_uid; // 64263
-	int ArrayGet_vr_ddt_uid; // 64264
-	int _64265[2734];
-	int ArraySet_ad_randomseed; // 66999
-	int ArrayGet_ad_randomseed; // 67000
-	int _67001[57];
-	int ArrayGet_ad_randomprev; // 67058
-	int _67059[7];
-	int ArraySet_ad_randomprev; // 67066
-	int _67067[373];
-	int ArrayGet_ad_shad_str; // 67440
-	int _67441[317];
-	int ArraySet_ad_bitflags; // 67758
-	int ArraySet_ad_mapvar; // 67759
-	int ArrayGet_ad_mapvar; // 67760
-	int ArrayGet_ad_bitflags; // 67761
-	int _67762[155];
-	int ArraySet_ad_nailqty; // 67917
-	int ArraySet_ad_shellqty; // 67918
-	int ArraySet_ad_cellqty; // 67919
-	int ArraySet_ad_rockqty; // 67920
-	int _67921[64];
-	int ArraySet_ad_asmonent; // 67985
-	int ArraySet_ad_asmonqty; // 67986
-	int ArraySet_ad_asmonhp; // 67987
-	int ArrayGet_ad_asmonent; // 67988
-	int ArrayGet_ad_asmonhp; // 67989
-	int ArrayGet_ad_asmonqty; // 67990
-	int ArraySet_ad_asmonqty_67991; // 67991
-	int ArraySet_ad_asmonent_67992; // 67992
-	int ArraySet_ad_asmonqty_67993; // 67993
-	int ArraySet_ad_asmonhp_67994; // 67994
-	int _67995[3];
-	int ArrayGet_ad_asmonent_67998; // 67998
-	int ArraySet_ad_asmonhp_67999; // 67999
-	int ArrayGet_ad_asmonqty_68000; // 68000
-	int ArrayGet_ad_asmonhp_68001; // 68001
-	int ArrayGet_ad_asmonqty_68002; // 68002
-	int _68003[235];
-	int ArraySet_ad_light_style_str; // 68238
-	int ArrayGet_ad_light_style_str; // 68239
-	int _68240[395];
-	int ArrayGet_ad_pend_short; // 68635
-	int ArraySet_ad_pend_short; // 68636
-	int ArrayGet_ad_pend_Y; // 68637
-	int ArraySet_ad_pend_X; // 68638
-	int ArrayGet_ad_pend_X; // 68639
-	int _68640[1715];
-	int ArrayGet_AD_KEY_WIDS; // 70355
-	int ArrayGet_AD_KEY_BITS; // 70356
-	int _70357[1];
-	int ArrayGet_order; // 70358
-	int _70359[8];
-	int ArrayGet_AD_UPGRADES; // 70367
-	int _70368[1];
-	int ArrayGet_wids_70369; // 70369
-	int _70370[1];
-	int ArrayGet_wids_70371; // 70371
-	int _70372[390];
-	int ArrayGet_wids_70762; // 70762
-	int _70763[113];
-	int ArrayGet_vr_gp_seen; // 70876
-	int ArraySet_vr_gp_seen; // 70877
-	int ArraySet_vr_gp_order; // 70878
-	int _70879[3];
-	int ArrayGet_vr_gp_order; // 70882
-	int _70883[115];
-	int ArraySet_holstered; // 70998
-	int ArrayGet_holstered; // 70999
-	int ArrayGet_holstered_71000; // 71000
-	int _71001[467];
-	int ArrayGet_vr_am_rund; // 71468
-	int _71469[21];
-	int ArrayGet_vr_ag_xshots; // 71490
-	int ArraySet_vr_ag_xshots; // 71491
-	int _71492[359];
-	int ArrayGet_vr_ag_fall_ring_t; // 71851
-	int ArrayGet_vr_ag_fall_ring; // 71852
-	int _71853[241];
-	int ArraySet_vr_dmt_gibs; // 72094
-	int ArraySet_vr_dmt_wpns; // 72095
-	int ArrayGet_vr_dmt_gibs; // 72096
-	int ArrayGet_vr_dmt_wpns; // 72097
-	int _72098[25];
-	int ArraySet_vr_bt_rate; // 72123
-	int ArraySet_vr_bt_fs; // 72124
-	int _72125[13];
-	int ArraySet_vr_bt_land; // 72138
-	int _72139[16];
-	int ArraySet_vr_bn_got; // 72155
-	int _72156[80];
-	int ArraySet_ar_gw; // 72236
-	int ArrayGet_ar_gw; // 72237
-	int ArraySet_ar_plan_kind; // 72238
-	int ArraySet_ar_plan_gun; // 72239
-	int ArraySet_ar_plan_boss; // 72240
-	int ArraySet_ar_plan_tier; // 72241
-	int ArraySet_ar_plan_armour; // 72242
-	int ArraySet_ar_plan_amask; // 72243
-	int ArraySet_ar_plan_gun2; // 72244
-	int ArraySet_ar_plan_infect; // 72245
-	int ArraySet_ar_plan_at; // 72246
-	int ArrayGet_ar_plan_kind; // 72247
-	int ArrayGet_ar_plan_boss; // 72248
-	int ArraySet_ar_plan_dealt; // 72249
-	int ArrayGet_ar_plan_dealt; // 72250
-	int _72251[10];
-	int ArraySet_ar_pe_delays; // 72261
-	int ArraySet_ar_pe_used; // 72262
-	int ArrayGet_ar_pe_used; // 72263
-	int ArrayGet_ar_pe_delays; // 72264
-	int _72265[2];
-	int ArrayGet_AR_RING_DIRS; // 72267
-	int ArrayGet_AR_ASIDE_DIRS; // 72268
-	int _72269[31];
-	int ArrayGet_ar_plan_gun; // 72300
-	int ArrayGet_ar_plan_tier; // 72301
-	int ArrayGet_ar_plan_armour; // 72302
-	int ArrayGet_ar_plan_amask; // 72303
-	int _72304[1];
-	int ArrayGet_ar_plan_gun2; // 72305
-	int ArrayGet_ar_plan_infect; // 72306
-	int ArrayGet_ar_plan_at; // 72307
-	int _72308[42];
-	int ArrayGet_VR_ARK_PERKS; // 72350
-	int _72351[1];
-	int ArraySet_ark_offer_bit; // 72352
-	int _72353[8];
-	int ArrayGet_ark_offer_bit; // 72361
-	int _72362[18];
-	int ArrayGet_ar_sc_at; // 72380
-	int ArraySet_ar_sc_at; // 72381
-	int _72382[40];
-	int ArrayGet_vr_agt_kills_by; // 72422
-	int ArraySet_vr_agt_kills_by; // 72423
-	int _72424[3];
-	int ArraySet_vr_agt_row; // 72427
-	int ArrayGet_vr_agt_row; // 72428
-	int _72429[49];
-	int ArrayGet_w1; // 72478
-	int ArrayGet_w2; // 72479
-	int _72480[142];
-	int ArraySet_vr_rwg_sum_rag; // 72622
-	int ArraySet_vr_rwg_sum_wall; // 72623
-	int ArraySet_vr_rwg_sum_prop; // 72624
-	int ArraySet_vr_rwg_sum_most; // 72625
-	int ArraySet_vr_rwg_sum_kd; // 72626
-	int ArraySet_vr_rwg_sum_h; // 72627
-	int ArraySet_vr_rwg_sum_n; // 72628
-	int _72629[1];
-	int ArrayGet_vr_rwg_sum_h; // 72630
-	int ArrayGet_vr_rwg_sum_n; // 72631
-	int _72632[1];
-	int ArrayGet_vr_rwg_sum_rag; // 72633
-	int ArrayGet_vr_rwg_sum_wall; // 72634
-	int ArrayGet_vr_rwg_sum_prop; // 72635
-	int ArrayGet_vr_rwg_sum_most; // 72636
-	int ArrayGet_vr_rwg_sum_kd; // 72637
-	int _72638[556];
-	int ArraySet_vr_atl_ents; // 73194
-	int ArrayGet_vr_atl_ents; // 73195
-	int _73196[16];
-	int ArrayGet_e3_ents; // 73212
-	int ArrayGet_e3_done; // 73213
-	int ArrayGet_e3_rose; // 73214
-	int ArraySet_e3_rose; // 73215
-	int ArraySet_e3_done; // 73216
-	int ArraySet_e3_took; // 73217
-	int ArrayGet_e3_n; // 73218
-	int ArrayGet_e3_sum; // 73219
-	int ArraySet_e3_sum; // 73220
-	int ArrayGet_e3_risesum; // 73221
-	int ArraySet_e3_risesum; // 73222
-	int _73223[7];
-	int ArrayGet_e3_took; // 73230
-	int _73231[1];
-	int ArraySet_e3_n; // 73232
-	int _73233[79];
-	int ArraySet_vr_agpp_keep; // 73312
-	int _73313[2];
-	int ArrayGet_vr_agpp_keep; // 73315
-	int _73316[72];
-	int ArrayGet_vr_agbt_row; // 73388
-	int ArraySet_vr_agbt_row; // 73389
-	int _73390[25];
-	int ArrayGet_vr_aggt_strike_ok; // 73415
-	int ArraySet_vr_aggt_strike_ok; // 73416
-	int ArrayGet_vr_aggt_strike_n; // 73417
-	int ArraySet_vr_aggt_strike_n; // 73418
-	int ArrayGet_vr_aggt_all_ok; // 73419
-	int ArraySet_vr_aggt_all_ok; // 73420
-	int ArrayGet_vr_aggt_all_n; // 73421
-	int ArraySet_vr_aggt_all_n; // 73422
-	int _73423[106];
-	int ArrayGet_lst_vn; // 73529
-	int ArrayGet_lst_vsum; // 73530
-	int ArrayGet_lst_n; // 73531
-	int ArrayGet_lst_gsum; // 73532
-	int _73533[1];
-	int ArrayGet_lst_vlo; // 73534
-	int ArrayGet_lst_vhi; // 73535
-	int _73536[17];
-	int ArraySet_lst_n; // 73553
-	int ArraySet_lst_gsum; // 73554
-	int ArraySet_lst_vlo; // 73555
-	int ArraySet_lst_vhi; // 73556
-	int ArraySet_lst_vsum; // 73557
-	int ArraySet_lst_vn; // 73558
-	int _73559[7];
-	int ArraySet_rth_times; // 73566
-	int ArrayGet_rth_times; // 73567
-	int _73568[27];
-	int ArraySet_rk_downs; // 73595
-	int ArraySet_rk_bodydowns; // 73596
-	int ArraySet_rk_staggers; // 73597
-	int _73598[21];
-	int ArrayGet_rk_downs; // 73619
-	int ArrayGet_rk_bodydowns; // 73620
-	int ArrayGet_rk_staggers; // 73621
-	int _73622[8];
-	int ArrayGet_aglod_cost; // 73630
-	int ArraySet_aglod_cost; // 73631
-	int ArrayGet_aglod_count; // 73632
-	int ArraySet_aglod_count; // 73633
-	int _73634[63];
-	int ArrayGet_vr_ogft_ogre; // 73697
-	int ArrayGet_vr_ogft_friend; // 73698
-	int ArraySet_vr_ogft_ogre; // 73699
-	int ArraySet_vr_ogft_friend; // 73700
-	int _73701[3];
-	int ArraySet_vr_ogft_home; // 73704
-	int ArraySet_vr_ogft_winding; // 73705
-	int ArraySet_vr_ogft_cross; // 73706
-	int ArrayGet_vr_ogft_winding; // 73707
-	int ArrayGet_vr_ogft_cross; // 73708
-	int ArrayGet_vr_ogft_was; // 73709
-	int ArraySet_vr_ogft_was; // 73710
-	int ArrayGet_vr_ogft_home; // 73711
-	int _73712[61];
-	int ArraySet_vr_agrf_hist; // 73773
-	int ArrayGet_vr_agrf_hist; // 73774
-	int _73775[78];
-	int ArraySet_vr_agaim_raw; // 73853
-	int ArraySet_vr_agaim_lat; // 73854
-	int ArraySet_vr_agaim_cnt; // 73855
-	int ArrayGet_vr_agaim_raw; // 73856
-	int ArrayGet_vr_agaim_lat; // 73857
-	int ArrayGet_vr_agaim_cnt; // 73858
-	int _73859[86];
-	int ArraySet_vr_agx_pool; // 73945
-	int _73946[6];
-	int ArraySet_vr_agx_xs0; // 73952
-	int ArrayGet_vr_agx_xs0; // 73953
-	int _73954[3];
-	int ArrayGet_vr_agx_pool; // 73957
-	int _73958[32];
-	int ArraySet_vr_agait_val; // 73990
-	int _73991[20];
-	int ArrayGet_vr_agtt_ref; // 74011
-	int ArrayGet_vr_agtt_refu; // 74012
-	int _74013[4];
-	int ArraySet_vr_agtt_ref; // 74017
-	int ArraySet_vr_agtt_refu; // 74018
-	int _74019[29];
-	int ArraySet_vr_agam_e; // 74048
-	int ArrayGet_vr_agam_e; // 74049
-	int _74050[18];
-	int ArraySet_vr_agrt_keep; // 74068
-	int ArrayGet_vr_agrt_keep; // 74069
-	int _74070[34];
-	int ArrayGet_vr_agrt_res; // 74104
-	int ArraySet_vr_agrt_res; // 74105
-	int _74106[81];
-	int ArrayGet_VR_AT_CVARS; // 74187
-	int ArraySet_vr_at_keep; // 74188
-	int ArrayGet_vr_at_keep; // 74189
-	int _74190[438];
-	int ArraySet_vr_at12_first; // 74628
-	int ArraySet_vr_at12_ntr; // 74629
-	int ArraySet_vr_at12_npool; // 74630
-	int ArraySet_vr_at12_cnt; // 74631
-	int ArrayGet_vr_at12_cnt; // 74632
-	int _74633[1];
-	int ArrayGet_vr_at12_first; // 74634
-	int ArrayGet_vr_at12_npool; // 74635
-	int ArrayGet_vr_at12_ntr; // 74636
-	int _74637[42];
-	int ArraySet_vr_at15_pick; // 74679
-	int ArrayGet_vr_at15_pick; // 74680
-	int _74681[89];
-	int ArraySet_at32_plan; // 74770
-	int ArraySet_at32_seen; // 74771
-	int _74772[4];
-	int ArrayGet_at32_plan; // 74776
-	int ArrayGet_at32_seen; // 74777
-	int _74778[45];
-	int ArraySet_at36_sum_level; // 74823
-	int ArraySet_at36_sum_arrive; // 74824
-	int ArraySet_at36_sum_stall; // 74825
-	int ArraySet_at36_capped; // 74826
-	int ArraySet_at36_nolevel; // 74827
-	int _74828[4];
-	int ArrayGet_at36_sum_level; // 74832
-	int ArrayGet_at36_sum_arrive; // 74833
-	int ArrayGet_at36_sum_stall; // 74834
-	int ArrayGet_at36_capped; // 74835
-	int ArrayGet_at36_nolevel; // 74836
-	int _74837[13];
-	int ArraySet_at41_sum_level; // 74850
-	int ArraySet_at41_sum_arrive; // 74851
-	int ArraySet_at41_sum_stall; // 74852
-	int ArraySet_at41_capped; // 74853
-	int ArrayGet_at41_sum_level; // 74854
-	int ArrayGet_at41_sum_arrive; // 74855
-	int ArrayGet_at41_sum_stall; // 74856
-	int ArrayGet_at41_capped; // 74857
-	int _74858[121];
-	int ArraySet_vr_at42_wid; // 74979
-	int _74980[1];
-	int ArraySet_vr_at42_g; // 74981
-	int _74982[6];
-	int ArrayGet_vr_at42_g; // 74988
-	int ArrayGet_vr_at42_wid; // 74989
-	int _74990[1];
-	int ArraySet_vr_at42_at; // 74991
-	int ArrayGet_vr_at42_at; // 74992
-	int _74993[22];
-	int ArraySet_ark_t_keep; // 75015
-	int ArrayGet_ark_t_keep; // 75016
-	int _75017[161];
-	int ArraySet_vr_agpc_rp0; // 75178
-	int _75179[5];
-	int ArrayGet_vr_agpc_rp0; // 75184
-	int _75185[264];
-	int ArraySet_vr_flc_x; // 75449
-	int ArraySet_vr_flc_y; // 75450
-	int ArraySet_vr_flc_z; // 75451
-	int ArrayGet_vr_flc_x; // 75452
-	int ArrayGet_vr_flc_y; // 75453
-	int ArrayGet_vr_flc_z; // 75454
-	int _75455[719];
-	int ArrayGet_wids_76174; // 76174
-	int _76175[94];
-	int ArrayGet_DW_HELL; // 76269
-	int _76270[19];
-	int ArrayGet_dw_gt_g; // 76289
-	int ArrayGet_dw_gt_t; // 76290
-	int _76291[9];
-	int ArraySet_dw_gt_g; // 76300
-	int ArraySet_dw_gt_t; // 76301
-	int _76302[83];
-	int ArraySet_dw_pt_moved; // 76385
-	int _76386[152];
-	int ArrayGet_w; // 76538
-	int _76539[11468];
+	float dw_cx_phase; // 50999
+	float dw_cx_frames; // 51000
+	int DW_CoexistTake; // 51001
+	int DW_CoexistCheck; // 51002
+	int DW_CoexistRound; // 51003
+	int DW_CoexistTest_Think; // 51004
+	int DW_CoexistTest; // 51005
+	int targetname2; // 51006
+	int targetname3; // 51007
+	int ad_killtarget2; // 51008
+	int modelpath; // 51009
+	float vr_quoth_aliased; // 51010
+	int VR_Quoth_AliasUse; // 51011
+	int VR_Quoth_Alias; // 51012
+	float vr_quoth_relays; // 51013
+	int VR_Quoth_RelayUse; // 51014
+	int VR_Quoth_Relay; // 51015
+	int VR_Quoth_MoreTargets; // 51016
+	float vr_quoth_kell_trapped; // 51017
+	int VR_Quoth_KellInCorridor; // 51018
+	int VR_Quoth_KellDoorsShut; // 51019
+	int VR_Quoth_KellThink; // 51020
+	int VR_Quoth_PointTrigger; // 51021
+	int VR_Quoth_SpawnOne; // 51022
+	int VR_Quoth_SpawnerThink; // 51023
+	int VR_Quoth_SpawnerUse; // 51024
+	int info_multispawn; // 51025
+	float vr_qt_uses; // 51026
+	float vr_qt_before; // 51027
+	int vr_qt_map; // 51028
+	int vr_qt_made; // 51029
+	int VR_QT_CountUse; // 51030
+	float vr_qt_more; // 51031
+	int VR_QT_CountMore; // 51032
+	int VR_QT_Grunts; // 51033
+	int VR_QT_SpawnersDone; // 51034
+	int VR_QT_Use; // 51035
+	float vr_qp_round; // 51036
+	float vr_qp_killed; // 51037
+	float vr_qp_touched; // 51038
+	float vr_qp_pressed; // 51039
+	float vr_qp_goalused; // 51040
+	float vr_qp_after; // 51041
+	float vr_qp_made; // 51042
+	int vr_qp_player; // 51043
+	int vr_qp_mark; // 51044
+	int VR_QP_GoalUse; // 51045
+	int VR_QP_Goal; // 51046
+	int VR_QP_Round; // 51047
+	int vr_qf_wall; // 51048
+	int vr_qf_foe; // 51049
+	int vr_qf_player; // 51050
+	float vr_qf_end; // 51051
+	float vr_qf_hits0; // 51052
+	float vr_qf_sparks0; // 51053
+	int VR_QF_Floor; // 51054
+	int VR_QF_Think; // 51055
+	int VR_Quoth_FieldTest; // 51056
+	float vr_humt_used; // 51057
+	int VR_HUMT_Used; // 51058
+	int VR_HUMT_Spawn; // 51059
+	int VR_HUMT_Cat; // 51060
+	int VR_HUMT_Looks; // 51061
+	int VR_HUMT_ClientThink; // 51062
+	int vr_humt_row; // 51063
+	int vr_humt_yaw; // 51064
+	int VR_HUM_LineupTurn; // 51065
+	int VR_HUM_LineupKind; // 51066
+	int VR_HUM_CensusNow; // 51067
+	int VR_HUM_CensusThink; // 51068
+	int vr_humo_prop; // 51069
+	int VR_HUMO_Ours; // 51070
+	int VR_HUMO_Theirs; // 51071
+	int VR_HUMO_Prop; // 51072
+	int VR_Rules_PathCornerCase; // 51073
+	int vr_rn_test_p; // 51074
+	int vr_rn_test_m1; // 51075
+	int vr_rn_test_m2; // 51076
+	int VR_RN_TestTouch; // 51077
+	int VR_RN_TestItem; // 51078
+	int VR_RN_TestArmor; // 51079
+	int VR_RN_TestRot; // 51080
+	int _51081[2386];
+	int ArrayGet_insts; // 53467
+	int ArrayGet_wids; // 53468
+	int _53469[199];
+	int ArraySet_hit_s_kind; // 53668
+	int ArraySet_hit_s_hand; // 53669
+	int ArraySet_hit_s_weapon; // 53670
+	int ArraySet_hit_s_proj; // 53671
+	int ArraySet_hit_s_pos; // 53672
+	int ArraySet_hit_s_dir; // 53673
+	int ArraySet_hit_s_nobleed; // 53674
+	int ArraySet_hit_s_core; // 53675
+	int _53676[1];
+	int ArrayGet_hit_s_kind; // 53677
+	int ArrayGet_hit_s_hand; // 53678
+	int ArrayGet_hit_s_weapon; // 53679
+	int ArrayGet_hit_s_proj; // 53680
+	int ArrayGet_hit_s_pos; // 53681
+	int ArrayGet_hit_s_dir; // 53682
+	int ArrayGet_hit_s_nobleed; // 53683
+	int ArrayGet_hit_s_core; // 53684
+	int _53685[191];
+	int ArrayGet_VR_RN; // 53876
+	int _53877[200];
+	int ArrayGet_vr_itemutil_flag; // 54077
+	int _54078[1];
+	int ArrayGet_vr_itemutil_category; // 54079
+	int _54080[69];
+	int ArrayGet_VR_WEAPONS; // 54149
+	int _54150[256];
+	int ArraySet_vr_mpt_f; // 54406
+	int ArraySet_vr_mpt_fh; // 54407
+	int ArraySet_vr_mpt_name; // 54408
+	int ArraySet_vr_mpt_kind; // 54409
+	int ArrayGet_vr_mpt_kind; // 54410
+	int ArrayGet_vr_mpt_f; // 54411
+	int ArrayGet_vr_mpt_name; // 54412
+	int _54413[10];
+	int ArrayGet_mh_hfar; // 54423
+	int ArrayGet_mh_hgrip; // 54424
+	int ArrayGet_mh_hwrist; // 54425
+	int ArrayGet_mh_hdt; // 54426
+	int _54427[15];
+	int ArrayGet_vr_mpt_fh; // 54442
+	int _54443[20];
+	int ArraySet_vr_rib_p0; // 54463
+	int ArraySet_vr_rib_p1; // 54464
+	int ArraySet_vr_rib_i; // 54465
+	int ArraySet_vr_rib_r; // 54466
+	int _54467[10];
+	int ArrayGet_mh_pp; // 54477
+	int ArrayGet_mh_cp; // 54478
+	int ArrayGet_vr_rib_p0; // 54479
+	int ArrayGet_vr_rib_p1; // 54480
+	int ArrayGet_vr_rib_r; // 54481
+	int _54482[1];
+	int ArraySet_vr_rib_wd; // 54483
+	int ArrayGet_vr_rib_i; // 54484
+	int ArraySet_vr_rib_wat; // 54485
+	int ArraySet_vr_rib_wn; // 54486
+	int ArrayGet_vr_rib_wd; // 54487
+	int ArrayGet_vr_rib_wn; // 54488
+	int ArrayGet_vr_rib_wat; // 54489
+	int _54490[123];
+	int ArrayGet_bat_t; // 54613
+	int ArrayGet_bat_a; // 54614
+	int ArrayGet_bat_b; // 54615
+	int ArrayGet_bat_va; // 54616
+	int ArrayGet_bat_vb; // 54617
+	int _54618[581];
+	int ArrayGet_vr_sgib_ringid; // 55199
+	int ArrayGet_vr_sgib_ring; // 55200
+	int ArraySet_vr_sgib_ringid; // 55201
+	int ArraySet_vr_sgib_ring; // 55202
+	int _55203[5];
+	int ArrayGet_vr_sgib_st_n; // 55208
+	int ArraySet_vr_sgib_st_n; // 55209
+	int ArrayGet_vr_sgib_st_v; // 55210
+	int ArraySet_vr_sgib_st_v; // 55211
+	int ArrayGet_vr_sgib_st_h; // 55212
+	int ArraySet_vr_sgib_st_h; // 55213
+	int _55214[10];
+	int ArrayGet_VR_SGIB_INFLICTORS; // 55224
+	int ArrayGet_VR_SGIB_INFLICTOR_KINDS; // 55225
+	int _55226[7];
+	int ArrayGet_VR_SGIB_NAMES; // 55233
+	int _55234[1];
+	int ArrayGet_VR_SGIB_CDMG; // 55235
+	int _55236[57];
+	int ArraySet_vr_fire_spot; // 55293
+	int ArraySet_vr_fire_spot_large; // 55294
+	int _55295[10];
+	int ArrayGet_vr_fire_spot; // 55305
+	int ArrayGet_vr_fire_spot_large; // 55306
+	int _55307[126];
+	int ArrayGet_LightStyles; // 55433
+	int ArrayGet_LightStylesHalf; // 55434
+	int _55435[50];
+	int ArrayGet_MG_poses; // 55485
+	int _55486[140];
+	int ArrayGet_VR_WAVE_KINDS; // 55626
+	int _55627[59];
+	int ArrayGet_MGH_SQUADS; // 55686
+	int _55687[1];
+	int ArrayGet_MGH_WAVES; // 55688
+	int _55689[752];
+	int ArrayGet_holsterhover; // 56441
+	int _56442[207];
+	int ArrayGet_VR_OBIT_WEAPONS; // 56649
+	int _56650[6];
+	int ArrayGet_VR_OBIT_MONSTERS; // 56656
+	int _56657[14];
+	int ArrayGet_VR_OBIT_TRAPS; // 56671
+	int _56672[461];
+	int ArrayGet_VR_MONSTER_KINDS; // 57133
+	int _57134[30];
+	int ArraySet_vr_rpk_rcls; // 57164
+	int ArraySet_vr_rpk_rsf; // 57165
+	int ArraySet_vr_rpk_rcat; // 57166
+	int ArraySet_vr_rpk_rtier; // 57167
+	int ArraySet_vr_rpk_rwid; // 57168
+	int ArraySet_vr_rpk_raid; // 57169
+	int ArraySet_vr_rpk_rad; // 57170
+	int _57171[1];
+	int ArrayGet_VR_RPK_ITEMS; // 57172
+	int ArrayGet_vr_rpk_rcls; // 57173
+	int ArrayGet_vr_rpk_rsf; // 57174
+	int ArrayGet_vr_rpk_rcat; // 57175
+	int ArrayGet_vr_rpk_rtier; // 57176
+	int ArrayGet_vr_rpk_rwid; // 57177
+	int ArrayGet_vr_rpk_raid; // 57178
+	int ArrayGet_vr_rpk_rad; // 57179
+	int _57180[11];
+	int ArrayGet_vr_rpk_bad; // 57191
+	int ArraySet_vr_rpk_cand; // 57192
+	int ArrayGet_vr_rpk_cand; // 57193
+	int ArraySet_vr_rpk_bad; // 57194
+	int _57195[9];
+	int ArrayGet_vr_run_er_bad; // 57204
+	int ArraySet_vr_run_er_bad; // 57205
+	int _57206[42];
+	int ArrayGet_holsterprevhover; // 57248
+	int _57249[535];
+	int ArrayGet_lengths; // 57784
+	int _57785[9];
+	int ArraySet_vr_poptest_bn; // 57794
+	int ArraySet_vr_poptest_bpop; // 57795
+	int ArraySet_vr_poptest_bsum; // 57796
+	int ArrayGet_vr_poptest_bn; // 57797
+	int ArrayGet_vr_poptest_bpop; // 57798
+	int ArrayGet_vr_poptest_bsum; // 57799
+	int _57800[4];
+	int ArrayGet_VR_DECAP_TEST_SPEED; // 57804
+	int ArrayGet_VR_DECAP_TEST_STRENGTH; // 57805
+	int _57806[51];
+	int ArrayGet_vr_limb_wn; // 57857
+	int ArrayGet_vr_limb_corpse_dmg; // 57858
+	int _57859[4];
+	int ArrayGet_vr_limb_bdmg; // 57863
+	int _57864[11];
+	int ArrayGet_vr_ar_hp; // 57875
+	int _57876[107];
+	int ArraySet_vr_ar_cut_at; // 57983
+	int ArraySet_vr_ar_cut_ang; // 57984
+	int ArrayGet_vr_ar_cut_at; // 57985
+	int ArrayGet_vr_ar_cut_ang; // 57986
+	int _57987[4];
+	int ArraySet_vr_ar_pel; // 57991
+	int ArrayGet_vr_ar_pel; // 57992
+	int _57993[2];
+	int ArraySet_vr_ar_share; // 57995
+	int ArrayGet_vr_ar_share; // 57996
+	int _57997[801];
+	int ArraySet_vr_gst_g; // 58798
+	int ArrayGet_vr_gst_speed; // 58799
+	int ArraySet_vr_gst_speed; // 58800
+	int ArrayGet_vr_gst_g; // 58801
+	int ArrayGet_vr_gst_stuck; // 58802
+	int ArraySet_vr_gst_stuck; // 58803
+	int ArrayGet_vr_gst_burst; // 58804
+	int ArraySet_vr_gst_burst; // 58805
+	int _58806[121];
+	int ArraySet_vr_bat_size0; // 58927
+	int ArrayGet_vr_bat_size0; // 58928
+	int _58929[15];
+	int ArrayGet_vr_bat_spread; // 58944
+	int ArraySet_vr_bat_spread; // 58945
+	int _58946[57];
+	int ArrayGet_vr_ttk_res; // 59003
+	int _59004[4];
+	int ArraySet_vr_ttk_res; // 59008
+	int _59009[371];
+	int ArrayGet_vr_ets_g; // 59380
+	int _59381[1];
+	int ArraySet_vr_ets_g; // 59382
+	int _59383[796];
+	int ArraySet_vr_atg_pks; // 60179
+	int _60180[1];
+	int ArrayGet_vr_atg_pks; // 60181
+	int _60182[129];
+	int ArraySet_vr_tp_hit; // 60311
+	int ArraySet_vr_tp_angsum; // 60312
+	int ArraySet_vr_tp_tumble; // 60313
+	int ArraySet_vr_tp_anyb; // 60314
+	int ArraySet_vr_tp_spunsw; // 60315
+	int ArraySet_vr_tp_tumblesw; // 60316
+	int _60317[13];
+	int ArrayGet_vr_tp_hit; // 60330
+	int ArrayGet_vr_tp_anyb; // 60331
+	int ArrayGet_vr_tp_spunsw; // 60332
+	int ArrayGet_vr_tp_angsum; // 60333
+	int ArrayGet_vr_tp_tumble; // 60334
+	int ArrayGet_vr_tp_tumblesw; // 60335
+	int ArraySet_vr_tp_axeang; // 60336
+	int _60337[11];
+	int ArrayGet_vr_tp_axeang; // 60348
+	int _60349[9];
+	int ArrayGet_vr_rt_ang; // 60358
+	int ArrayGet_vr_rt_max; // 60359
+	int ArrayGet_vr_rt_stuck; // 60360
+	int _60361[8];
+	int ArraySet_vr_rt_ang; // 60369
+	int ArraySet_vr_rt_max; // 60370
+	int ArraySet_vr_rt_stuck; // 60371
+	int _60372[217];
+	int ArraySet_vr_ffx_gunStep; // 60589
+	int ArrayGet_vr_ffx_gunStep; // 60590
+	int _60591[394];
+	int ArrayGet_names; // 60985
+	int _60986[306];
+	int ArraySet_spots; // 61292
+	int ArrayGet_spots; // 61293
+	int ArraySet_targets; // 61294
+	int ArrayGet_targets; // 61295
+	int ArrayGet_spots_61296; // 61296
+	int ArrayGet_targets_61297; // 61297
+	int _61298[889];
+	int ArrayGet_victimWeapons; // 62187
+	int _62188[799];
+	int ArrayGet_VR_INFECT_ROWS; // 62987
+	int _62988[824];
+	int ArraySet_vr_kdt_name; // 63812
+	int ArraySet_vr_kdt_on_h; // 63813
+	int ArraySet_vr_kdt_chance_h; // 63814
+	int ArraySet_vr_kdt_min_h; // 63815
+	int ArraySet_vr_kdt_push_h; // 63816
+	int ArraySet_vr_kdt_edge; // 63817
+	int ArraySet_vr_kdt_throw; // 63818
+	int _63819[6];
+	int ArrayGet_vr_kdt_min_h; // 63825
+	int ArrayGet_vr_kdt_edge; // 63826
+	int ArrayGet_vr_kdt_throw; // 63827
+	int _63828[5];
+	int ArrayGet_vr_kdt_on_h; // 63833
+	int ArrayGet_vr_kdt_chance_h; // 63834
+	int _63835[1];
+	int ArrayGet_vr_kdt_name; // 63836
+	int ArrayGet_vr_kdt_push_h; // 63837
+	int _63838[62];
+	int ArrayGet_vr_kdt_took; // 63900
+	int ArraySet_vr_kdt_took; // 63901
+	int _63902[45];
+	int ArrayGet_vr_rimp_next; // 63947
+	int _63948[32];
+	int ArrayGet_vr_rimp_test_parts; // 63980
+	int ArraySet_vr_rimp_test_parts; // 63981
+	int _63982[288];
+	int ArraySet_vr_ddt_uid; // 64270
+	int ArrayGet_vr_ddt_uid; // 64271
+	int _64272[2734];
+	int ArraySet_ad_randomseed; // 67006
+	int ArrayGet_ad_randomseed; // 67007
+	int _67008[57];
+	int ArrayGet_ad_randomprev; // 67065
+	int _67066[7];
+	int ArraySet_ad_randomprev; // 67073
+	int _67074[373];
+	int ArrayGet_ad_shad_str; // 67447
+	int _67448[317];
+	int ArraySet_ad_bitflags; // 67765
+	int ArraySet_ad_mapvar; // 67766
+	int ArrayGet_ad_mapvar; // 67767
+	int ArrayGet_ad_bitflags; // 67768
+	int _67769[155];
+	int ArraySet_ad_nailqty; // 67924
+	int ArraySet_ad_shellqty; // 67925
+	int ArraySet_ad_cellqty; // 67926
+	int ArraySet_ad_rockqty; // 67927
+	int _67928[64];
+	int ArraySet_ad_asmonent; // 67992
+	int ArraySet_ad_asmonqty; // 67993
+	int ArraySet_ad_asmonhp; // 67994
+	int ArrayGet_ad_asmonent; // 67995
+	int ArrayGet_ad_asmonhp; // 67996
+	int ArrayGet_ad_asmonqty; // 67997
+	int ArraySet_ad_asmonqty_67998; // 67998
+	int ArraySet_ad_asmonent_67999; // 67999
+	int ArraySet_ad_asmonqty_68000; // 68000
+	int ArraySet_ad_asmonhp_68001; // 68001
+	int _68002[3];
+	int ArrayGet_ad_asmonent_68005; // 68005
+	int ArraySet_ad_asmonhp_68006; // 68006
+	int ArrayGet_ad_asmonqty_68007; // 68007
+	int ArrayGet_ad_asmonhp_68008; // 68008
+	int ArrayGet_ad_asmonqty_68009; // 68009
+	int _68010[235];
+	int ArraySet_ad_light_style_str; // 68245
+	int ArrayGet_ad_light_style_str; // 68246
+	int _68247[395];
+	int ArrayGet_ad_pend_short; // 68642
+	int ArraySet_ad_pend_short; // 68643
+	int ArrayGet_ad_pend_Y; // 68644
+	int ArraySet_ad_pend_X; // 68645
+	int ArrayGet_ad_pend_X; // 68646
+	int _68647[1715];
+	int ArrayGet_AD_KEY_WIDS; // 70362
+	int ArrayGet_AD_KEY_BITS; // 70363
+	int _70364[1];
+	int ArrayGet_order; // 70365
+	int _70366[8];
+	int ArrayGet_AD_UPGRADES; // 70374
+	int _70375[1];
+	int ArrayGet_wids_70376; // 70376
+	int _70377[1];
+	int ArrayGet_wids_70378; // 70378
+	int _70379[390];
+	int ArrayGet_wids_70769; // 70769
+	int _70770[113];
+	int ArrayGet_vr_gp_seen; // 70883
+	int ArraySet_vr_gp_seen; // 70884
+	int ArraySet_vr_gp_order; // 70885
+	int _70886[3];
+	int ArrayGet_vr_gp_order; // 70889
+	int _70890[115];
+	int ArraySet_holstered; // 71005
+	int ArrayGet_holstered; // 71006
+	int ArrayGet_holstered_71007; // 71007
+	int _71008[467];
+	int ArrayGet_vr_am_rund; // 71475
+	int _71476[21];
+	int ArrayGet_vr_ag_xshots; // 71497
+	int ArraySet_vr_ag_xshots; // 71498
+	int _71499[359];
+	int ArrayGet_vr_ag_fall_ring_t; // 71858
+	int ArrayGet_vr_ag_fall_ring; // 71859
+	int _71860[241];
+	int ArraySet_vr_dmt_gibs; // 72101
+	int ArraySet_vr_dmt_wpns; // 72102
+	int ArrayGet_vr_dmt_gibs; // 72103
+	int ArrayGet_vr_dmt_wpns; // 72104
+	int _72105[25];
+	int ArraySet_vr_bt_rate; // 72130
+	int ArraySet_vr_bt_fs; // 72131
+	int _72132[13];
+	int ArraySet_vr_bt_land; // 72145
+	int _72146[16];
+	int ArraySet_vr_bn_got; // 72162
+	int _72163[80];
+	int ArraySet_ar_gw; // 72243
+	int ArrayGet_ar_gw; // 72244
+	int ArraySet_ar_plan_kind; // 72245
+	int ArraySet_ar_plan_gun; // 72246
+	int ArraySet_ar_plan_boss; // 72247
+	int ArraySet_ar_plan_tier; // 72248
+	int ArraySet_ar_plan_armour; // 72249
+	int ArraySet_ar_plan_amask; // 72250
+	int ArraySet_ar_plan_gun2; // 72251
+	int ArraySet_ar_plan_infect; // 72252
+	int ArraySet_ar_plan_at; // 72253
+	int ArrayGet_ar_plan_kind; // 72254
+	int ArrayGet_ar_plan_boss; // 72255
+	int ArraySet_ar_plan_dealt; // 72256
+	int ArrayGet_ar_plan_dealt; // 72257
+	int _72258[10];
+	int ArraySet_ar_pe_delays; // 72268
+	int ArraySet_ar_pe_used; // 72269
+	int ArrayGet_ar_pe_used; // 72270
+	int ArrayGet_ar_pe_delays; // 72271
+	int _72272[2];
+	int ArrayGet_AR_RING_DIRS; // 72274
+	int ArrayGet_AR_ASIDE_DIRS; // 72275
+	int _72276[31];
+	int ArrayGet_ar_plan_gun; // 72307
+	int ArrayGet_ar_plan_tier; // 72308
+	int ArrayGet_ar_plan_armour; // 72309
+	int ArrayGet_ar_plan_amask; // 72310
+	int _72311[1];
+	int ArrayGet_ar_plan_gun2; // 72312
+	int ArrayGet_ar_plan_infect; // 72313
+	int ArrayGet_ar_plan_at; // 72314
+	int _72315[42];
+	int ArrayGet_VR_ARK_PERKS; // 72357
+	int _72358[1];
+	int ArraySet_ark_offer_bit; // 72359
+	int _72360[8];
+	int ArrayGet_ark_offer_bit; // 72368
+	int _72369[18];
+	int ArrayGet_ar_sc_at; // 72387
+	int ArraySet_ar_sc_at; // 72388
+	int _72389[40];
+	int ArrayGet_vr_agt_kills_by; // 72429
+	int ArraySet_vr_agt_kills_by; // 72430
+	int _72431[3];
+	int ArraySet_vr_agt_row; // 72434
+	int ArrayGet_vr_agt_row; // 72435
+	int _72436[49];
+	int ArrayGet_w1; // 72485
+	int ArrayGet_w2; // 72486
+	int _72487[142];
+	int ArraySet_vr_rwg_sum_rag; // 72629
+	int ArraySet_vr_rwg_sum_wall; // 72630
+	int ArraySet_vr_rwg_sum_prop; // 72631
+	int ArraySet_vr_rwg_sum_most; // 72632
+	int ArraySet_vr_rwg_sum_kd; // 72633
+	int ArraySet_vr_rwg_sum_h; // 72634
+	int ArraySet_vr_rwg_sum_n; // 72635
+	int _72636[1];
+	int ArrayGet_vr_rwg_sum_h; // 72637
+	int ArrayGet_vr_rwg_sum_n; // 72638
+	int _72639[1];
+	int ArrayGet_vr_rwg_sum_rag; // 72640
+	int ArrayGet_vr_rwg_sum_wall; // 72641
+	int ArrayGet_vr_rwg_sum_prop; // 72642
+	int ArrayGet_vr_rwg_sum_most; // 72643
+	int ArrayGet_vr_rwg_sum_kd; // 72644
+	int _72645[556];
+	int ArraySet_vr_atl_ents; // 73201
+	int ArrayGet_vr_atl_ents; // 73202
+	int _73203[16];
+	int ArrayGet_e3_ents; // 73219
+	int ArrayGet_e3_done; // 73220
+	int ArrayGet_e3_rose; // 73221
+	int ArraySet_e3_rose; // 73222
+	int ArraySet_e3_done; // 73223
+	int ArraySet_e3_took; // 73224
+	int ArrayGet_e3_n; // 73225
+	int ArrayGet_e3_sum; // 73226
+	int ArraySet_e3_sum; // 73227
+	int ArrayGet_e3_risesum; // 73228
+	int ArraySet_e3_risesum; // 73229
+	int _73230[7];
+	int ArrayGet_e3_took; // 73237
+	int _73238[1];
+	int ArraySet_e3_n; // 73239
+	int _73240[79];
+	int ArraySet_vr_agpp_keep; // 73319
+	int _73320[2];
+	int ArrayGet_vr_agpp_keep; // 73322
+	int _73323[72];
+	int ArrayGet_vr_agbt_row; // 73395
+	int ArraySet_vr_agbt_row; // 73396
+	int _73397[25];
+	int ArrayGet_vr_aggt_strike_ok; // 73422
+	int ArraySet_vr_aggt_strike_ok; // 73423
+	int ArrayGet_vr_aggt_strike_n; // 73424
+	int ArraySet_vr_aggt_strike_n; // 73425
+	int ArrayGet_vr_aggt_all_ok; // 73426
+	int ArraySet_vr_aggt_all_ok; // 73427
+	int ArrayGet_vr_aggt_all_n; // 73428
+	int ArraySet_vr_aggt_all_n; // 73429
+	int _73430[106];
+	int ArrayGet_lst_vn; // 73536
+	int ArrayGet_lst_vsum; // 73537
+	int ArrayGet_lst_n; // 73538
+	int ArrayGet_lst_gsum; // 73539
+	int _73540[1];
+	int ArrayGet_lst_vlo; // 73541
+	int ArrayGet_lst_vhi; // 73542
+	int _73543[17];
+	int ArraySet_lst_n; // 73560
+	int ArraySet_lst_gsum; // 73561
+	int ArraySet_lst_vlo; // 73562
+	int ArraySet_lst_vhi; // 73563
+	int ArraySet_lst_vsum; // 73564
+	int ArraySet_lst_vn; // 73565
+	int _73566[7];
+	int ArraySet_rth_times; // 73573
+	int ArrayGet_rth_times; // 73574
+	int _73575[27];
+	int ArraySet_rk_downs; // 73602
+	int ArraySet_rk_bodydowns; // 73603
+	int ArraySet_rk_staggers; // 73604
+	int _73605[21];
+	int ArrayGet_rk_downs; // 73626
+	int ArrayGet_rk_bodydowns; // 73627
+	int ArrayGet_rk_staggers; // 73628
+	int _73629[8];
+	int ArrayGet_aglod_cost; // 73637
+	int ArraySet_aglod_cost; // 73638
+	int ArrayGet_aglod_count; // 73639
+	int ArraySet_aglod_count; // 73640
+	int _73641[63];
+	int ArrayGet_vr_ogft_ogre; // 73704
+	int ArrayGet_vr_ogft_friend; // 73705
+	int ArraySet_vr_ogft_ogre; // 73706
+	int ArraySet_vr_ogft_friend; // 73707
+	int _73708[3];
+	int ArraySet_vr_ogft_home; // 73711
+	int ArraySet_vr_ogft_winding; // 73712
+	int ArraySet_vr_ogft_cross; // 73713
+	int ArrayGet_vr_ogft_winding; // 73714
+	int ArrayGet_vr_ogft_cross; // 73715
+	int ArrayGet_vr_ogft_was; // 73716
+	int ArraySet_vr_ogft_was; // 73717
+	int ArrayGet_vr_ogft_home; // 73718
+	int _73719[61];
+	int ArraySet_vr_agrf_hist; // 73780
+	int ArrayGet_vr_agrf_hist; // 73781
+	int _73782[78];
+	int ArraySet_vr_agaim_raw; // 73860
+	int ArraySet_vr_agaim_lat; // 73861
+	int ArraySet_vr_agaim_cnt; // 73862
+	int ArrayGet_vr_agaim_raw; // 73863
+	int ArrayGet_vr_agaim_lat; // 73864
+	int ArrayGet_vr_agaim_cnt; // 73865
+	int _73866[86];
+	int ArraySet_vr_agx_pool; // 73952
+	int _73953[6];
+	int ArraySet_vr_agx_xs0; // 73959
+	int ArrayGet_vr_agx_xs0; // 73960
+	int _73961[3];
+	int ArrayGet_vr_agx_pool; // 73964
+	int _73965[32];
+	int ArraySet_vr_agait_val; // 73997
+	int _73998[20];
+	int ArrayGet_vr_agtt_ref; // 74018
+	int ArrayGet_vr_agtt_refu; // 74019
+	int _74020[4];
+	int ArraySet_vr_agtt_ref; // 74024
+	int ArraySet_vr_agtt_refu; // 74025
+	int _74026[29];
+	int ArraySet_vr_agam_e; // 74055
+	int ArrayGet_vr_agam_e; // 74056
+	int _74057[18];
+	int ArraySet_vr_agrt_keep; // 74075
+	int ArrayGet_vr_agrt_keep; // 74076
+	int _74077[34];
+	int ArrayGet_vr_agrt_res; // 74111
+	int ArraySet_vr_agrt_res; // 74112
+	int _74113[81];
+	int ArrayGet_VR_AT_CVARS; // 74194
+	int ArraySet_vr_at_keep; // 74195
+	int ArrayGet_vr_at_keep; // 74196
+	int _74197[438];
+	int ArraySet_vr_at12_first; // 74635
+	int ArraySet_vr_at12_ntr; // 74636
+	int ArraySet_vr_at12_npool; // 74637
+	int ArraySet_vr_at12_cnt; // 74638
+	int ArrayGet_vr_at12_cnt; // 74639
+	int _74640[1];
+	int ArrayGet_vr_at12_first; // 74641
+	int ArrayGet_vr_at12_npool; // 74642
+	int ArrayGet_vr_at12_ntr; // 74643
+	int _74644[42];
+	int ArraySet_vr_at15_pick; // 74686
+	int ArrayGet_vr_at15_pick; // 74687
+	int _74688[89];
+	int ArraySet_at32_plan; // 74777
+	int ArraySet_at32_seen; // 74778
+	int _74779[4];
+	int ArrayGet_at32_plan; // 74783
+	int ArrayGet_at32_seen; // 74784
+	int _74785[45];
+	int ArraySet_at36_sum_level; // 74830
+	int ArraySet_at36_sum_arrive; // 74831
+	int ArraySet_at36_sum_stall; // 74832
+	int ArraySet_at36_capped; // 74833
+	int ArraySet_at36_nolevel; // 74834
+	int _74835[4];
+	int ArrayGet_at36_sum_level; // 74839
+	int ArrayGet_at36_sum_arrive; // 74840
+	int ArrayGet_at36_sum_stall; // 74841
+	int ArrayGet_at36_capped; // 74842
+	int ArrayGet_at36_nolevel; // 74843
+	int _74844[13];
+	int ArraySet_at41_sum_level; // 74857
+	int ArraySet_at41_sum_arrive; // 74858
+	int ArraySet_at41_sum_stall; // 74859
+	int ArraySet_at41_capped; // 74860
+	int ArrayGet_at41_sum_level; // 74861
+	int ArrayGet_at41_sum_arrive; // 74862
+	int ArrayGet_at41_sum_stall; // 74863
+	int ArrayGet_at41_capped; // 74864
+	int _74865[121];
+	int ArraySet_vr_at42_wid; // 74986
+	int _74987[1];
+	int ArraySet_vr_at42_g; // 74988
+	int _74989[6];
+	int ArrayGet_vr_at42_g; // 74995
+	int ArrayGet_vr_at42_wid; // 74996
+	int _74997[1];
+	int ArraySet_vr_at42_at; // 74998
+	int ArrayGet_vr_at42_at; // 74999
+	int _75000[22];
+	int ArraySet_ark_t_keep; // 75022
+	int ArrayGet_ark_t_keep; // 75023
+	int _75024[161];
+	int ArraySet_vr_agpc_rp0; // 75185
+	int _75186[5];
+	int ArrayGet_vr_agpc_rp0; // 75191
+	int _75192[264];
+	int ArraySet_vr_flc_x; // 75456
+	int ArraySet_vr_flc_y; // 75457
+	int ArraySet_vr_flc_z; // 75458
+	int ArrayGet_vr_flc_x; // 75459
+	int ArrayGet_vr_flc_y; // 75460
+	int ArrayGet_vr_flc_z; // 75461
+	int _75462[719];
+	int ArrayGet_wids_76181; // 76181
+	int _76182[94];
+	int ArrayGet_DW_HELL; // 76276
+	int _76277[19];
+	int ArrayGet_dw_gt_g; // 76296
+	int ArrayGet_dw_gt_t; // 76297
+	int _76298[9];
+	int ArraySet_dw_gt_g; // 76307
+	int ArraySet_dw_gt_t; // 76308
+	int _76309[83];
+	int ArraySet_dw_pt_moved; // 76392
+	int _76393[162];
+	int ArrayGet_w; // 76555
+	int _76556[11471];
 };
-static_assert (sizeof (qglobals) == 88007 * 4);
+static_assert (sizeof (qglobals) == 88027 * 4);

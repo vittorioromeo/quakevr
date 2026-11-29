@@ -66,7 +66,7 @@ void OgreGrenadeExplode ()
 	// T_RadiusDamage(self, self.owner, 40, world);
 	qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 40.0f, G->world);
 	// sound(self, CHAN_VOICE, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55479, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -74,13 +74,13 @@ void OgreGrenadeExplode ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 359095, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::velocity, 359104, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
-	QSETI(G->self, fld::touch, 359097, G->SUB_Null);
+	QSETI(G->self, fld::touch, 359106, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56998, "progs/s_explod.spr"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(57005, "progs/s_explod.spr"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 359102, 0.0f);
+	QSETF(G->self, fld::solid, 359111, 0.0f);
 	// s_explode1();
 	qc::s_explode1();
 	// };
@@ -108,12 +108,12 @@ void OgreGrenadeTouch ()
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, CHAN_VOICE, "weapons/bounce.wav", 1, ATTN_NORM);    // bounce sound
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54636, "weapons/bounce.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
 	// if(self.velocity == '0 0 0')
 	if (qveq(E(G->self)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// self.avelocity = '0 0 0';
-		QSETV3(G->self, fld::avelocity, 359127, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(G->self, fld::avelocity, 359136, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -131,7 +131,7 @@ void OgreGrenadeAim (int missile)
 	trajectory = QV(OFS_RETURN) - E(G->self)->origin;
 	// missile.velocity = normalize(trajectory);
 	QSETV(OFS_RETURN, qbi::normalize(trajectory));
-	QSETV3(missile, fld::velocity, 359136, QV(OFS_RETURN));
+	QSETV3(missile, fld::velocity, 359145, QV(OFS_RETURN));
 	// if(VR_IsHoneyMarksman(self))
 	t0 = QI(qc::VR_IsHoneyMarksman(G->self) != 0.0f);
 	if (t0)
@@ -158,7 +158,7 @@ void OgreGrenadeAim (int missile)
 		{
 			if (!(G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
 			{
-				QBUILTIN(qb::bprint, QSTR(61987, "Assertion failure!\n'OgreGrenadeAim' at 119\nExpression is fal..."));
+				QBUILTIN(qb::bprint, QSTR(61994, "Assertion failure!\n'OgreGrenadeAim' at 119\nExpression is fal..."));
 			}
 			// speeeed = 1050;
 			speeeed = 1050.0f;
@@ -171,14 +171,14 @@ void OgreGrenadeAim (int missile)
 		nozdistancedelta.z = 0.0f;
 		// missile.velocity = normalize(trajectory); //set the velocity to the distance
 		QSETV(OFS_RETURN, qbi::normalize(trajectory));
-		QSETV3(missile, fld::velocity, 359162, QV(OFS_RETURN));
+		QSETV3(missile, fld::velocity, 359171, QV(OFS_RETURN));
 		// missile.velocity = missile.velocity * speeeed;   //give it more power
-		QSETV3(missile, fld::velocity, 359166, E(missile)->velocity * speeeed);
+		QSETV3(missile, fld::velocity, 359175, E(missile)->velocity * speeeed);
 		// missile.velocity_z = missile.velocity_z + vlen(nozdistancedelta)*zmul; //add extra height for extra distance
 		t0 = QI(E(missile)->velocity.z);
 		t2 = qbi::vlen(nozdistancedelta) * zmul;
 		t0 = QI(QF(t0) + t2);
-		QSETF(missile, fld::velocity_z, 359173, QF(t0));
+		QSETF(missile, fld::velocity_z, 359182, QF(t0));
 		// else
 		// missile.velocity = missile.velocity * AD_MonsterSpeed(600, AD_PROJ_OGRE); // AD support: AD's speed for the skill by the Projectile Rules (vr_ad_bridge.qc)
 	}
@@ -186,18 +186,18 @@ void OgreGrenadeAim (int missile)
 	{
 		v0 = E(missile)->velocity;
 		v0 = v0 * qc::AD_MonsterSpeed(600.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		QSETV3(missile, fld::velocity, 359181, v0);
+		QSETV3(missile, fld::velocity, 359190, v0);
 		// missile.velocity_z = 200;
-		QSETF(missile, fld::velocity_z, 359183, 200.0f);
+		QSETF(missile, fld::velocity_z, 359192, 200.0f);
 		// VR_Lob_Aim(missile, self.origin); // QVR: at the enemy's height (vr_ogre_aim_height)
 		qc::VR_Lob_Aim(missile, E(G->self)->origin);
 		// missile.velocity = MG3_OgreBurstVelocity(missile.velocity); // QVR: Dawn of the Machine's Bloody Nightmare burst
 		QSETV(OFS_RETURN, qc::MG3_OgreBurstVelocity(E(missile)->velocity));
-		QSETV3(missile, fld::velocity, 359190, QV(OFS_RETURN));
+		QSETV3(missile, fld::velocity, 359199, QV(OFS_RETURN));
 		// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	}
 	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
-	QSETV3(missile, fld::velocity, 359195, QV(OFS_RETURN));
+	QSETV3(missile, fld::velocity, 359204, QV(OFS_RETURN));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -215,22 +215,22 @@ void OgreFireGrenade ()
 		QCPP_LEAVE(); return;
 	}
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	t1 = QCPP_ADDRESS(G->self, fld::effects, 359205);
+	t1 = QCPP_ADDRESS(G->self, fld::effects, 359214);
 	QCPP_STOREP(t1, QI((float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_)));
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56871, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
-	QSETI(missile, fld::owner, 359215, G->self);
+	QSETI(missile, fld::owner, 359224, G->self);
 	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag(missile);
 	// missile.movetype = MOVETYPE_BOUNCE;
-	QSETF(missile, fld::movetype, 359219, G->MOVETYPE_BOUNCE_);
+	QSETF(missile, fld::movetype, 359228, G->MOVETYPE_BOUNCE_);
 	// missile.solid = SOLID_BBOX;
-	QSETF(missile, fld::solid, 359221, G->VR_ATT_DAGGER_);
+	QSETF(missile, fld::solid, 359230, G->VR_ATT_DAGGER_);
 	// missile.classname = "ogre_grenade";
-	QSETI(missile, fld::classname, 359223, QSTR(56872, "ogre_grenade"));
+	QSETI(missile, fld::classname, 359232, QSTR(56879, "ogre_grenade"));
 	// OgreGrenadeAim(missile);
 	qc::OgreGrenadeAim(missile);
 	// if(VR_IsHoneyMarksman(self))
@@ -246,20 +246,20 @@ void OgreFireGrenade ()
 		if ((vol > 0.0f) && QF(t1))
 		{
 			// sound(self, CHAN_ITEM, "weapons/grenade.wav", vol, ATTN_NONE);
-			qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56871, "weapons/grenade.wav"), vol, G->cVR_OffHand);
+			qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56878, "weapons/grenade.wav"), vol, G->cVR_OffHand);
 		}
 		// else
 		// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, QSTR(56871, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 		// missile.avelocity = '300 300 300';
 	}
-	QSETV3(missile, fld::avelocity, 359255, glm::vec3(300.0f, 300.0f, 300.0f));
+	QSETV3(missile, fld::avelocity, 359264, glm::vec3(300.0f, 300.0f, 300.0f));
 	// missile.angles = vectoangles(missile.velocity);
 	QBUILTIN(qb::vectoangles, E(missile)->velocity);
-	QSETV3(missile, fld::angles, 359259, QV(OFS_RETURN));
+	QSETV3(missile, fld::angles, 359268, QV(OFS_RETURN));
 	// if(!VR_OtherFlags() && (self.spawnflags & OGRE_BOSS))
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -269,34 +269,34 @@ void OgreFireGrenade ()
 	if (t0 && QF(t1))
 	{
 		// missile.touch = MultiGrenadeTouch;
-		QSETI(missile, fld::touch, 359268, G->MultiGrenadeTouch);
+		QSETI(missile, fld::touch, 359277, G->MultiGrenadeTouch);
 		// missile.nextthink = time + VR_Grenade_Fuse(); // QVR: every grenade's fuse (id's 2.5 s: vr_grenade_fuse)
 		F(OFS_RETURN) = qc::VR_Grenade_Fuse();
-		QSETF(missile, fld::nextthink, 359272, G->time + F(OFS_RETURN));
+		QSETF(missile, fld::nextthink, 359281, G->time + F(OFS_RETURN));
 		// missile.think = MultiGrenadeExplode;
-		QSETI(missile, fld::think, 359274, G->MultiGrenadeExplode);
+		QSETI(missile, fld::think, 359283, G->MultiGrenadeExplode);
 		// setmodel(missile, "progs/mervup.mdl");
-		QBUILTIN(qb::setmodel, missile, QSTR(54208, "progs/mervup.mdl"));
+		QBUILTIN(qb::setmodel, missile, QSTR(54215, "progs/mervup.mdl"));
 		// setsize(missile, '0 0 0', '0 0 0');
 		QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(missile, self.origin);
 		QBUILTIN(qb::setorigin, missile, E(G->self)->origin);
 		// missile.classname = "MultiGrenade";
-		QSETI(missile, fld::classname, 359286, QSTR(54659, "MultiGrenade"));
+		QSETI(missile, fld::classname, 359295, QSTR(54666, "MultiGrenade"));
 		// VR_Grenade_Make(missile, MultiGrenadeExplode, missile.nextthink - time, FALSE); // QVR: a physics object you can catch (vr_grenade_catch)
 		qc::VR_Grenade_Make(missile, G->MultiGrenadeExplode, E(missile)->nextthink - G->time, G->cVR_OffHand);
 		// };
 		QCPP_LEAVE(); return;
 	}
 	// missile.touch = OgreGrenadeTouch;
-	QSETI(missile, fld::touch, 359296, G->OgreGrenadeTouch);
+	QSETI(missile, fld::touch, 359305, G->OgreGrenadeTouch);
 	// missile.nextthink = time + VR_Grenade_Fuse(); // QVR: every grenade's fuse (id's 2.5 s: vr_grenade_fuse)
 	F(OFS_RETURN) = qc::VR_Grenade_Fuse();
-	QSETF(missile, fld::nextthink, 359300, G->time + F(OFS_RETURN));
+	QSETF(missile, fld::nextthink, 359309, G->time + F(OFS_RETURN));
 	// missile.think = OgreGrenadeExplode;
-	QSETI(missile, fld::think, 359302, G->OgreGrenadeExplode);
+	QSETI(missile, fld::think, 359311, G->OgreGrenadeExplode);
 	// setmodel(missile, "progs/grenade.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(54207, "progs/grenade.mdl"));
+	QBUILTIN(qb::setmodel, missile, QSTR(54214, "progs/grenade.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin);
@@ -311,7 +311,7 @@ void OgreFireGrenade ()
 void chainsaw (float side)
 {
 	QCPP_ENTERF(5609, 2);
-	float t1 = F(86257); // (read before written on a path: the VM's slot)
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float ldmg, smash;
 	int t0;
 	[[maybe_unused]] glm::vec3 delta;
@@ -367,7 +367,7 @@ void chainsaw (float side)
 	if (t0)
 	{
 		// if(self.enemy.classname == "monster_ogre"){
-		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53617, "monster_ogre")))
+		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53624, "monster_ogre")))
 		{
 			// ldmg = ldmg * 1.8;
 			ldmg = ldmg * 1.79999995f;
@@ -404,7 +404,7 @@ void ogre_stand1 ()
 	QCPP_ENTERF(5610, 2);
 	// void() ogre_stand1    =[    $stand1,    ogre_stand2    ] {ai_stand();};
 	QCPP_STATE(0.0f, G->ogre_stand2);
-	QCPP_CALL(359402, 0, qct::ai_stand);
+	QCPP_CALL(359411, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -414,7 +414,7 @@ void ogre_stand2 ()
 	QCPP_ENTERF(5611, 2);
 	// void() ogre_stand2    =[    $stand2,    ogre_stand3    ] {ai_stand();};
 	QCPP_STATE(1.0f, G->ogre_stand3);
-	QCPP_CALL(359405, 0, qct::ai_stand);
+	QCPP_CALL(359414, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -424,7 +424,7 @@ void ogre_stand3 ()
 	QCPP_ENTERF(5612, 2);
 	// void() ogre_stand3    =[    $stand3,    ogre_stand4    ] {ai_stand();};
 	QCPP_STATE(2.0f, G->ogre_stand4);
-	QCPP_CALL(359408, 0, qct::ai_stand);
+	QCPP_CALL(359417, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -434,7 +434,7 @@ void ogre_stand4 ()
 	QCPP_ENTERF(5613, 2);
 	// void() ogre_stand4    =[    $stand4,    ogre_stand5    ] {ai_stand();};
 	QCPP_STATE(3.0f, G->ogre_stand5);
-	QCPP_CALL(359411, 0, qct::ai_stand);
+	QCPP_CALL(359420, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -442,7 +442,7 @@ void ogre_stand4 ()
 void ogre_stand5 ()
 {
 	QCPP_ENTERF(5614, 2);
-	float t1 = F(86257); // (read before written on a path: the VM's slot)
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t2;
 	bool t0;
 	// void() ogre_stand5    =[    $stand5,    ogre_stand6    ]
@@ -462,7 +462,7 @@ void ogre_stand5 ()
 	if (t0 && t1)
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_STAND, "ogre/ogidle.wav"), 1, ATTN_IDLE); // (QVR: MG3's rocket ogre's own)
-		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->TRUE_, QSTR(55571, "ogre/ogidle.wav"));
+		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->TRUE_, QSTR(55578, "ogre/ogidle.wav"));
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_stand();
@@ -477,7 +477,7 @@ void ogre_stand6 ()
 	QCPP_ENTERF(5615, 2);
 	// void() ogre_stand6    =[    $stand6,    ogre_stand7    ] {ai_stand();};
 	QCPP_STATE(5.0f, G->ogre_stand7);
-	QCPP_CALL(359439, 0, qct::ai_stand);
+	QCPP_CALL(359448, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -487,7 +487,7 @@ void ogre_stand7 ()
 	QCPP_ENTERF(5616, 2);
 	// void() ogre_stand7    =[    $stand7,    ogre_stand8    ] {ai_stand();};
 	QCPP_STATE(6.0f, G->ogre_stand8);
-	QCPP_CALL(359442, 0, qct::ai_stand);
+	QCPP_CALL(359451, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -497,7 +497,7 @@ void ogre_stand8 ()
 	QCPP_ENTERF(5617, 2);
 	// void() ogre_stand8    =[    $stand8,    ogre_stand9    ] {ai_stand();};
 	QCPP_STATE(7.0f, G->ogre_stand9);
-	QCPP_CALL(359445, 0, qct::ai_stand);
+	QCPP_CALL(359454, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -507,7 +507,7 @@ void ogre_stand9 ()
 	QCPP_ENTERF(5618, 2);
 	// void() ogre_stand9    =[    $stand9,    ogre_stand1    ] {ai_stand();};
 	QCPP_STATE(8.0f, G->ogre_stand1);
-	QCPP_CALL(359448, 0, qct::ai_stand);
+	QCPP_CALL(359457, 0, qct::ai_stand);
 	QCPP_LEAVE(); return;
 }
 
@@ -518,7 +518,7 @@ void ogre_walk1 ()
 	// void() ogre_walk1    =[    $walk1,        ogre_walk2    ] {ai_walk(3);};
 	QCPP_STATE(9.0f, G->ogre_walk2);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359452, 1, qct::ai_walk);
+	QCPP_CALL(359461, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -529,7 +529,7 @@ void ogre_walk2 ()
 	// void() ogre_walk2    =[    $walk2,        ogre_walk3    ] {ai_walk(2);};
 	QCPP_STATE(10.0f, G->ogre_walk3);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359456, 1, qct::ai_walk);
+	QCPP_CALL(359465, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -547,7 +547,7 @@ void ogre_walk3 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_WALK, "ogre/ogidle.wav"), 1, ATTN_IDLE);
-		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->VR_ATT_DAGGER_, QSTR(55571, "ogre/ogidle.wav"));
+		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->VR_ATT_DAGGER_, QSTR(55578, "ogre/ogidle.wav"));
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
@@ -561,7 +561,7 @@ void ogre_walk4 ()
 	// void() ogre_walk4    =[    $walk4,        ogre_walk5    ] {ai_walk(2);};
 	QCPP_STATE(12.0f, G->ogre_walk5);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359476, 1, qct::ai_walk);
+	QCPP_CALL(359485, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -572,7 +572,7 @@ void ogre_walk5 ()
 	// void() ogre_walk5    =[    $walk5,        ogre_walk6    ] {ai_walk(2);};
 	QCPP_STATE(13.0f, G->ogre_walk6);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359480, 1, qct::ai_walk);
+	QCPP_CALL(359489, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -590,7 +590,7 @@ void ogre_walk6 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "ogre/ogdrag.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53618, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -603,7 +603,7 @@ void ogre_walk7 ()
 	// void() ogre_walk7    =[    $walk7,        ogre_walk8    ] {ai_walk(3);};
 	QCPP_STATE(15.0f, G->ogre_walk8);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359497, 1, qct::ai_walk);
+	QCPP_CALL(359506, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -614,7 +614,7 @@ void ogre_walk8 ()
 	// void() ogre_walk8    =[    $walk8,        ogre_walk9    ] {ai_walk(2);};
 	QCPP_STATE(16.0f, G->ogre_walk9);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359501, 1, qct::ai_walk);
+	QCPP_CALL(359510, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -625,7 +625,7 @@ void ogre_walk9 ()
 	// void() ogre_walk9    =[    $walk9,        ogre_walk10    ] {ai_walk(3);};
 	QCPP_STATE(17.0f, G->ogre_walk10);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359505, 1, qct::ai_walk);
+	QCPP_CALL(359514, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -636,7 +636,7 @@ void ogre_walk10 ()
 	// void() ogre_walk10    =[    $walk10,    ogre_walk11    ] {ai_walk(1);};
 	QCPP_STATE(18.0f, G->ogre_walk11);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(359509, 1, qct::ai_walk);
+	QCPP_CALL(359518, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -647,7 +647,7 @@ void ogre_walk11 ()
 	// void() ogre_walk11    =[    $walk11,    ogre_walk12    ] {ai_walk(2);};
 	QCPP_STATE(19.0f, G->ogre_walk12);
 	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(359513, 1, qct::ai_walk);
+	QCPP_CALL(359522, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -658,7 +658,7 @@ void ogre_walk12 ()
 	// void() ogre_walk12    =[    $walk12,    ogre_walk13    ] {ai_walk(3);};
 	QCPP_STATE(20.0f, G->ogre_walk13);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359517, 1, qct::ai_walk);
+	QCPP_CALL(359526, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -669,7 +669,7 @@ void ogre_walk13 ()
 	// void() ogre_walk13    =[    $walk13,    ogre_walk14    ] {ai_walk(3);};
 	QCPP_STATE(21.0f, G->ogre_walk14);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359521, 1, qct::ai_walk);
+	QCPP_CALL(359530, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -680,7 +680,7 @@ void ogre_walk14 ()
 	// void() ogre_walk14    =[    $walk14,    ogre_walk15    ] {ai_walk(3);};
 	QCPP_STATE(22.0f, G->ogre_walk15);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359525, 1, qct::ai_walk);
+	QCPP_CALL(359534, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -691,7 +691,7 @@ void ogre_walk15 ()
 	// void() ogre_walk15    =[    $walk15,    ogre_walk16    ] {ai_walk(3);};
 	QCPP_STATE(23.0f, G->ogre_walk16);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359529, 1, qct::ai_walk);
+	QCPP_CALL(359538, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -702,7 +702,7 @@ void ogre_walk16 ()
 	// void() ogre_walk16    =[    $walk16,    ogre_walk1    ] {ai_walk(4);};
 	QCPP_STATE(24.0f, G->ogre_walk1);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359533, 1, qct::ai_walk);
+	QCPP_CALL(359542, 1, qct::ai_walk);
 	QCPP_LEAVE(); return;
 }
 
@@ -719,7 +719,7 @@ void ogre_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_RUN, "ogre/ogidle2.wav"), 1, ATTN_IDLE);
-		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(55572, "ogre/ogidle2.wav"));
+		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(55579, "ogre/ogidle2.wav"));
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
@@ -733,7 +733,7 @@ void ogre_run2 ()
 	// void() ogre_run2    =[    $run2,        ogre_run3    ] {ai_run(12);};
 	QCPP_STATE(26.0f, G->ogre_run3);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(359553, 1, qct::ai_run);
+	QCPP_CALL(359562, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -744,7 +744,7 @@ void ogre_run3 ()
 	// void() ogre_run3    =[    $run3,        ogre_run4    ] {ai_run(8);};
 	QCPP_STATE(27.0f, G->ogre_run4);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(359557, 1, qct::ai_run);
+	QCPP_CALL(359566, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -755,7 +755,7 @@ void ogre_run4 ()
 	// void() ogre_run4    =[    $run4,        ogre_run5    ] {ai_run(22);};
 	QCPP_STATE(28.0f, G->ogre_run5);
 	F(OFS_PARM0) = 22.0f;
-	QCPP_CALL(359561, 1, qct::ai_run);
+	QCPP_CALL(359570, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -766,7 +766,7 @@ void ogre_run5 ()
 	// void() ogre_run5    =[    $run5,        ogre_run6    ] {ai_run(16);};
 	QCPP_STATE(29.0f, G->ogre_run6);
 	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(359565, 1, qct::ai_run);
+	QCPP_CALL(359574, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -777,7 +777,7 @@ void ogre_run6 ()
 	// void() ogre_run6    =[    $run6,        ogre_run7    ] {ai_run(4);};
 	QCPP_STATE(30.0f, G->ogre_run7);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359569, 1, qct::ai_run);
+	QCPP_CALL(359578, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -788,7 +788,7 @@ void ogre_run7 ()
 	// void() ogre_run7    =[    $run7,        ogre_run8    ] {ai_run(13);};
 	QCPP_STATE(31.0f, G->ogre_run8);
 	F(OFS_PARM0) = 13.0f;
-	QCPP_CALL(359573, 1, qct::ai_run);
+	QCPP_CALL(359582, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -799,7 +799,7 @@ void ogre_run8 ()
 	// void() ogre_run8    =[    $run8,        ogre_run1    ] {ai_run(24);};
 	QCPP_STATE(32.0f, G->ogre_run1);
 	F(OFS_PARM0) = 24.0f;
-	QCPP_CALL(359577, 1, qct::ai_run);
+	QCPP_CALL(359586, 1, qct::ai_run);
 	QCPP_LEAVE(); return;
 }
 
@@ -810,14 +810,14 @@ void ogre_swing1 ()
 	// void() ogre_swing1    =[    $swing1,        ogre_swing2    ] {ai_charge(11);
 	QCPP_STATE(33.0f, G->ogre_swing2);
 	F(OFS_PARM0) = 11.0f;
-	QCPP_CALL(359581, 1, qct::ai_charge);
+	QCPP_CALL(359590, 1, qct::ai_charge);
 	// sound(self, CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(55574, "ogre/ogsawatk.wav");
+	I(OFS_PARM2) = QSTR(55581, "ogre/ogsawatk.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(359587, 5, qct::sound);
+	QCPP_CALL(359596, 5, qct::sound);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -829,7 +829,7 @@ void ogre_swing2 ()
 	// void() ogre_swing2    =[    $swing2,        ogre_swing3    ] {ai_charge(1);};
 	QCPP_STATE(34.0f, G->ogre_swing3);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(359591, 1, qct::ai_charge);
+	QCPP_CALL(359600, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -840,7 +840,7 @@ void ogre_swing3 ()
 	// void() ogre_swing3    =[    $swing3,        ogre_swing4    ] {ai_charge(4);};
 	QCPP_STATE(35.0f, G->ogre_swing4);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359595, 1, qct::ai_charge);
+	QCPP_CALL(359604, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -851,7 +851,7 @@ void ogre_swing4 ()
 	// void() ogre_swing4    =[    $swing4,        ogre_swing5    ] {ai_charge(13);};
 	QCPP_STATE(36.0f, G->ogre_swing5);
 	F(OFS_PARM0) = 13.0f;
-	QCPP_CALL(359599, 1, qct::ai_charge);
+	QCPP_CALL(359608, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -867,7 +867,7 @@ void ogre_swing5 ()
 	t0 = E(G->self)->angles.y;
 	t1 = qbi::random() * 25.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::angles_y, 359610, t0);
+	QSETF(G->self, fld::angles_y, 359619, t0);
 	QCPP_LEAVE(); return;
 }
 
@@ -882,7 +882,7 @@ void ogre_swing6 ()
 	t0 = E(G->self)->angles.y;
 	t1 = qbi::random() * 25.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::angles_y, 359620, t0);
+	QSETF(G->self, fld::angles_y, 359629, t0);
 	QCPP_LEAVE(); return;
 }
 
@@ -897,7 +897,7 @@ void ogre_swing7 ()
 	t0 = E(G->self)->angles.y;
 	t1 = qbi::random() * 25.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::angles_y, 359630, t0);
+	QSETF(G->self, fld::angles_y, 359639, t0);
 	QCPP_LEAVE(); return;
 }
 
@@ -912,7 +912,7 @@ void ogre_swing8 ()
 	t0 = E(G->self)->angles.y;
 	t1 = qbi::random() * 25.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::angles_y, 359640, t0);
+	QSETF(G->self, fld::angles_y, 359649, t0);
 	QCPP_LEAVE(); return;
 }
 
@@ -927,7 +927,7 @@ void ogre_swing9 ()
 	t0 = E(G->self)->angles.y;
 	t1 = qbi::random() * 25.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::angles_y, 359650, t0);
+	QSETF(G->self, fld::angles_y, 359659, t0);
 	QCPP_LEAVE(); return;
 }
 
@@ -942,7 +942,7 @@ void ogre_swing10 ()
 	t0 = E(G->self)->angles.y;
 	t1 = qbi::random() * 25.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::angles_y, 359660, t0);
+	QSETF(G->self, fld::angles_y, 359669, t0);
 	QCPP_LEAVE(); return;
 }
 
@@ -957,7 +957,7 @@ void ogre_swing11 ()
 	t0 = E(G->self)->angles.y;
 	t1 = qbi::random() * 25.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::angles_y, 359670, t0);
+	QSETF(G->self, fld::angles_y, 359679, t0);
 	QCPP_LEAVE(); return;
 }
 
@@ -968,7 +968,7 @@ void ogre_swing12 ()
 	// void() ogre_swing12    =[    $swing12,        ogre_swing13 ] {ai_charge(3);};
 	QCPP_STATE(44.0f, G->ogre_swing13);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(359675, 1, qct::ai_charge);
+	QCPP_CALL(359684, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -979,7 +979,7 @@ void ogre_swing13 ()
 	// void() ogre_swing13    =[    $swing13,        ogre_swing14 ] {ai_charge(8);};
 	QCPP_STATE(45.0f, G->ogre_swing14);
 	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(359679, 1, qct::ai_charge);
+	QCPP_CALL(359688, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -990,7 +990,7 @@ void ogre_swing14 ()
 	// void() ogre_swing14    =[    $swing14,        ogre_run1    ] {ai_charge(9);};
 	QCPP_STATE(46.0f, G->ogre_run1);
 	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(359683, 1, qct::ai_charge);
+	QCPP_CALL(359692, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1001,14 +1001,14 @@ void ogre_smash1 ()
 	// void() ogre_smash1    =[    $smash1,        ogre_smash2    ] {ai_charge(6);
 	QCPP_STATE(47.0f, G->ogre_smash2);
 	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(359687, 1, qct::ai_charge);
+	QCPP_CALL(359696, 1, qct::ai_charge);
 	// sound(self, CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(55574, "ogre/ogsawatk.wav");
+	I(OFS_PARM2) = QSTR(55581, "ogre/ogsawatk.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(359693, 5, qct::sound);
+	QCPP_CALL(359702, 5, qct::sound);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1020,7 +1020,7 @@ void ogre_smash2 ()
 	// void() ogre_smash2    =[    $smash2,        ogre_smash3    ] {ai_charge(0);};
 	QCPP_STATE(48.0f, G->ogre_smash3);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359697, 1, qct::ai_charge);
+	QCPP_CALL(359706, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1031,7 +1031,7 @@ void ogre_smash3 ()
 	// void() ogre_smash3    =[    $smash3,        ogre_smash4    ] {ai_charge(0);};
 	QCPP_STATE(49.0f, G->ogre_smash4);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359701, 1, qct::ai_charge);
+	QCPP_CALL(359710, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1042,7 +1042,7 @@ void ogre_smash4 ()
 	// void() ogre_smash4    =[    $smash4,        ogre_smash5    ] {ai_charge(1);};
 	QCPP_STATE(50.0f, G->ogre_smash5);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(359705, 1, qct::ai_charge);
+	QCPP_CALL(359714, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1053,7 +1053,7 @@ void ogre_smash5 ()
 	// void() ogre_smash5    =[    $smash5,        ogre_smash6    ] {ai_charge(4);};
 	QCPP_STATE(51.0f, G->ogre_smash6);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359709, 1, qct::ai_charge);
+	QCPP_CALL(359718, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1064,9 +1064,9 @@ void ogre_smash6 ()
 	// void() ogre_smash6    =[    $smash6,        ogre_smash7    ] {VR_MeleeArc_ChargeAhead(4); chainsaw(0);};
 	QCPP_STATE(52.0f, G->ogre_smash7);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359713, 1, qct::VR_MeleeArc_ChargeAhead);
+	QCPP_CALL(359722, 1, qct::VR_MeleeArc_ChargeAhead);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359715, 1, qct::chainsaw);
+	QCPP_CALL(359724, 1, qct::chainsaw);
 	QCPP_LEAVE(); return;
 }
 
@@ -1077,9 +1077,9 @@ void ogre_smash7 ()
 	// void() ogre_smash7    =[    $smash7,        ogre_smash8    ] {VR_MeleeArc_ChargeAhead(4); chainsaw(0);};
 	QCPP_STATE(53.0f, G->ogre_smash8);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359719, 1, qct::VR_MeleeArc_ChargeAhead);
+	QCPP_CALL(359728, 1, qct::VR_MeleeArc_ChargeAhead);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359721, 1, qct::chainsaw);
+	QCPP_CALL(359730, 1, qct::chainsaw);
 	QCPP_LEAVE(); return;
 }
 
@@ -1090,9 +1090,9 @@ void ogre_smash8 ()
 	// void() ogre_smash8    =[    $smash8,        ogre_smash9    ] {VR_MeleeArc_ChargeAhead(10); chainsaw(0);};
 	QCPP_STATE(54.0f, G->ogre_smash9);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(359725, 1, qct::VR_MeleeArc_ChargeAhead);
+	QCPP_CALL(359734, 1, qct::VR_MeleeArc_ChargeAhead);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359727, 1, qct::chainsaw);
+	QCPP_CALL(359736, 1, qct::chainsaw);
 	QCPP_LEAVE(); return;
 }
 
@@ -1103,9 +1103,9 @@ void ogre_smash9 ()
 	// void() ogre_smash9    =[    $smash9,        ogre_smash10 ] {VR_MeleeArc_ChargeAhead(13); chainsaw(0);};
 	QCPP_STATE(55.0f, G->ogre_smash10);
 	F(OFS_PARM0) = 13.0f;
-	QCPP_CALL(359731, 1, qct::VR_MeleeArc_ChargeAhead);
+	QCPP_CALL(359740, 1, qct::VR_MeleeArc_ChargeAhead);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359733, 1, qct::chainsaw);
+	QCPP_CALL(359742, 1, qct::chainsaw);
 	QCPP_LEAVE(); return;
 }
 
@@ -1116,7 +1116,7 @@ void ogre_smash10 ()
 	// void() ogre_smash10    =[    $smash10,        ogre_smash11 ] {chainsaw(1);};
 	QCPP_STATE(56.0f, G->ogre_smash11);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(359737, 1, qct::chainsaw);
+	QCPP_CALL(359746, 1, qct::chainsaw);
 	QCPP_LEAVE(); return;
 }
 
@@ -1133,7 +1133,7 @@ void ogre_smash11 ()
 	t0 = E(G->self)->nextthink;
 	t1 = qbi::random() * 0.200000003f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::nextthink, 359748, t0);
+	QSETF(G->self, fld::nextthink, 359757, t0);
 	QCPP_LEAVE(); return;
 }
 
@@ -1144,7 +1144,7 @@ void ogre_smash12 ()
 	// void() ogre_smash12    =[    $smash12,        ogre_smash13 ] {ai_charge(0);};
 	QCPP_STATE(58.0f, G->ogre_smash13);
 	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(359753, 1, qct::ai_charge);
+	QCPP_CALL(359762, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1155,7 +1155,7 @@ void ogre_smash13 ()
 	// void() ogre_smash13    =[    $smash13,        ogre_smash14 ] {ai_charge(4);};
 	QCPP_STATE(59.0f, G->ogre_smash14);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359757, 1, qct::ai_charge);
+	QCPP_CALL(359766, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1166,7 +1166,7 @@ void ogre_smash14 ()
 	// void() ogre_smash14    =[    $smash14,        ogre_run1    ] {ai_charge(12);};
 	QCPP_STATE(60.0f, G->ogre_run1);
 	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(359761, 1, qct::ai_charge);
+	QCPP_CALL(359770, 1, qct::ai_charge);
 	QCPP_LEAVE(); return;
 }
 
@@ -1176,7 +1176,7 @@ void ogre_nail1 ()
 	QCPP_ENTERF(5671, 2);
 	// void() ogre_nail1    =[    $shoot1,        ogre_nail2    ] {ai_face();};
 	QCPP_STATE(61.0f, G->ogre_nail2);
-	QCPP_CALL(359764, 0, qct::ai_face);
+	QCPP_CALL(359773, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1186,7 +1186,7 @@ void ogre_nail2 ()
 	QCPP_ENTERF(5672, 2);
 	// void() ogre_nail2    =[    $shoot2,        ogre_nail3    ] {ai_face();};
 	QCPP_STATE(62.0f, G->ogre_nail3);
-	QCPP_CALL(359767, 0, qct::ai_face);
+	QCPP_CALL(359776, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1196,7 +1196,7 @@ void ogre_nail3 ()
 	QCPP_ENTERF(5673, 2);
 	// void() ogre_nail3    =[    $shoot2,        ogre_nail4    ] {ai_face();};
 	QCPP_STATE(62.0f, G->ogre_nail4);
-	QCPP_CALL(359770, 0, qct::ai_face);
+	QCPP_CALL(359779, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1228,7 +1228,7 @@ void ogre_nail4 ()
 		t0 = qc::MG3_RocketOgre_Shoot() != 0.0f;
 		if (QI(t0))
 		{
-			QSETI(G->self, fld::think, 359790, G->ogre_nail2);
+			QSETI(G->self, fld::think, 359799, G->ogre_nail2);
 		}
 		// return;
 		QCPP_LEAVE(); return;
@@ -1247,7 +1247,7 @@ void ogre_nail5 ()
 	QCPP_ENTERF(5675, 2);
 	// void() ogre_nail5    =[    $shoot4,        ogre_nail6    ] {ai_face();};
 	QCPP_STATE(64.0f, G->ogre_nail6);
-	QCPP_CALL(359797, 0, qct::ai_face);
+	QCPP_CALL(359806, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1257,7 +1257,7 @@ void ogre_nail6 ()
 	QCPP_ENTERF(5676, 2);
 	// void() ogre_nail6    =[    $shoot5,        ogre_nail7    ] {ai_face();};
 	QCPP_STATE(65.0f, G->ogre_nail7);
-	QCPP_CALL(359800, 0, qct::ai_face);
+	QCPP_CALL(359809, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1267,7 +1267,7 @@ void ogre_nail7 ()
 	QCPP_ENTERF(5677, 2);
 	// void() ogre_nail7    =[    $shoot6,        ogre_run1    ] {ai_face();};
 	QCPP_STATE(66.0f, G->ogre_run1);
-	QCPP_CALL(359803, 0, qct::ai_face);
+	QCPP_CALL(359812, 0, qct::ai_face);
 	QCPP_LEAVE(); return;
 }
 
@@ -1413,7 +1413,7 @@ void ogre_paind2 ()
 	// void()    ogre_paind2    =[    $paind2,    ogre_paind3    ] {ai_pain(10);};
 	QCPP_STATE(82.0f, G->ogre_paind3);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(359837, 1, qct::ai_pain);
+	QCPP_CALL(359846, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1424,7 +1424,7 @@ void ogre_paind3 ()
 	// void()    ogre_paind3    =[    $paind3,    ogre_paind4    ] {ai_pain(9);};
 	QCPP_STATE(83.0f, G->ogre_paind4);
 	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(359841, 1, qct::ai_pain);
+	QCPP_CALL(359850, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1435,7 +1435,7 @@ void ogre_paind4 ()
 	// void()    ogre_paind4    =[    $paind4,    ogre_paind5    ] {ai_pain(4);};
 	QCPP_STATE(84.0f, G->ogre_paind5);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359845, 1, qct::ai_pain);
+	QCPP_CALL(359854, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1563,7 +1563,7 @@ void ogre_paine2 ()
 	// void()    ogre_paine2    =[    $paine2,    ogre_paine3    ] {ai_pain(10);};
 	QCPP_STATE(98.0f, G->ogre_paine3);
 	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(359875, 1, qct::ai_pain);
+	QCPP_CALL(359884, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1574,7 +1574,7 @@ void ogre_paine3 ()
 	// void()    ogre_paine3    =[    $paine3,    ogre_paine4    ] {ai_pain(9);};
 	QCPP_STATE(99.0f, G->ogre_paine4);
 	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(359879, 1, qct::ai_pain);
+	QCPP_CALL(359888, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1585,7 +1585,7 @@ void ogre_paine4 ()
 	// void()    ogre_paine4    =[    $paine4,    ogre_paine5    ] {ai_pain(4);};
 	QCPP_STATE(100.0f, G->ogre_paine5);
 	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(359883, 1, qct::ai_pain);
+	QCPP_CALL(359892, 1, qct::ai_pain);
 	QCPP_LEAVE(); return;
 }
 
@@ -1707,7 +1707,7 @@ void ogre_pain (int, float damage)
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_PAIN, "ogre/ogpain1.wav"), 1, ATTN_NORM);
-	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55573, "ogre/ogpain1.wav"));
+	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55580, "ogre/ogpain1.wav"));
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 	// r = random();
 	r = qbi::random();
@@ -1717,7 +1717,7 @@ void ogre_pain (int, float damage)
 		// ogre_pain1();
 		qc::ogre_pain1();
 		// self.pain_finished = time + 1;
-		QSETF(G->self, fld::pain_finished, 359931, G->time + 1.0f);
+		QSETF(G->self, fld::pain_finished, 359940, G->time + 1.0f);
 		// else if(r < 0.5)
 	}
 	else if (r < 0.5f)
@@ -1725,7 +1725,7 @@ void ogre_pain (int, float damage)
 		// ogre_painb1();
 		qc::ogre_painb1();
 		// self.pain_finished = time + 1;
-		QSETF(G->self, fld::pain_finished, 359938, G->time + 1.0f);
+		QSETF(G->self, fld::pain_finished, 359947, G->time + 1.0f);
 		// else if(r < 0.75)
 	}
 	else if (r < 0.75f)
@@ -1733,7 +1733,7 @@ void ogre_pain (int, float damage)
 		// ogre_painc1();
 		qc::ogre_painc1();
 		// self.pain_finished = time + 1;
-		QSETF(G->self, fld::pain_finished, 359945, G->time + 1.0f);
+		QSETF(G->self, fld::pain_finished, 359954, G->time + 1.0f);
 		// else if(r < 0.88)
 	}
 	else if (r < 0.879999995f)
@@ -1741,7 +1741,7 @@ void ogre_pain (int, float damage)
 		// ogre_paind1();
 		qc::ogre_paind1();
 		// self.pain_finished = time + 2;
-		QSETF(G->self, fld::pain_finished, 359952, G->time + 2.0f);
+		QSETF(G->self, fld::pain_finished, 359961, G->time + 2.0f);
 		// else
 		// ogre_paine1();
 	}
@@ -1749,13 +1749,13 @@ void ogre_pain (int, float damage)
 	{
 		qc::ogre_paine1();
 		// self.pain_finished = time + 2;
-		QSETF(G->self, fld::pain_finished, 359957, G->time + 2.0f);
+		QSETF(G->self, fld::pain_finished, 359966, G->time + 2.0f);
 		// if(self.vr_mg3_mon)
 	}
 	if (E(G->self)->vr_mg3_mon != 0.0f)
 	{
 		// self.pain_finished = self.pain_finished + 2; // QVR: MG3's rocket ogre's pain lasts longer
-		QSETF(G->self, fld::pain_finished, 359964, E(G->self)->pain_finished + 2.0f);
+		QSETF(G->self, fld::pain_finished, 359973, E(G->self)->pain_finished + 2.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -1769,9 +1769,9 @@ void OgreDrop ()
 	// entPlayer = FindEntPlayerForDrop();
 	entPlayer = qc::FindEntPlayerForDrop();
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 359969, 0.0f);
+	QSETF(G->self, fld::solid, 359978, 0.0f);
 	// self.ammo_rockets = 2;
-	QSETF(G->self, fld::ammo_rockets, 359971, 2.0f);
+	QSETF(G->self, fld::ammo_rockets, 359980, 2.0f);
 	// DropBackpack();
 	qc::DropBackpack();
 	// if(entPlayer != world && ShouldDropEnemyWpn(0.45))
@@ -1849,12 +1849,12 @@ void ogre_die2 ()
 void ogre_die3 ()
 {
 	QCPP_ENTERF(5727, 4);
-	float t1 = F(86257); // (read before written on a path: the VM's slot)
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	int t0;
 	// void()    ogre_die3    =[    $death3,    ogre_die4    ]
 	QCPP_STATE(114.0f, G->ogre_die4);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 360042, 0.0f);
+	QSETF(G->self, fld::solid, 360051, 0.0f);
 	// if(!VR_OtherFlags() && (self.spawnflags & OGRE_BOSS))
 	t0 = QI(!qc::VR_OtherFlags());
 	if (t0)
@@ -1864,13 +1864,13 @@ void ogre_die3 ()
 	if (QF(t0) && t1)
 	{
 		// self.ammo_multi_rockets = 2;
-		QSETF(G->self, fld::ammo_multi_rockets, 360051, 2.0f);
+		QSETF(G->self, fld::ammo_multi_rockets, 360060, 2.0f);
 		// else
 		// self.ammo_rockets = 2;
 	}
 	else
 	{
-		QSETF(G->self, fld::ammo_rockets, 360054, 2.0f);
+		QSETF(G->self, fld::ammo_rockets, 360063, 2.0f);
 		// OgreDrop();
 	}
 	qc::OgreDrop();
@@ -1974,7 +1974,7 @@ void ogre_die14 ()
 	QCPP_ENTERF(5738, 2);
 	// void()    ogre_die14    =[    $death14,    ogre_die14    ] {monster_check_remove_corpse();};
 	QCPP_STATE(125.0f, G->ogre_die14);
-	QCPP_CALL(360079, 0, qct::monster_check_remove_corpse);
+	QCPP_CALL(360088, 0, qct::monster_check_remove_corpse);
 	QCPP_LEAVE(); return;
 }
 
@@ -1994,7 +1994,7 @@ void ogre_bdie2 ()
 	// void()    ogre_bdie2    =[    $bdeath2,    ogre_bdie3    ] {ai_forward(5);};
 	QCPP_STATE(127.0f, G->ogre_bdie3);
 	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(360085, 1, qct::ai_forward);
+	QCPP_CALL(360094, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2002,12 +2002,12 @@ void ogre_bdie2 ()
 void ogre_bdie3 ()
 {
 	QCPP_ENTERF(5741, 4);
-	float t1 = F(86257); // (read before written on a path: the VM's slot)
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	int t0;
 	// void()    ogre_bdie3    =[    $bdeath3,    ogre_bdie4    ]
 	QCPP_STATE(128.0f, G->ogre_bdie4);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 360088, 0.0f);
+	QSETF(G->self, fld::solid, 360097, 0.0f);
 	// if(!VR_OtherFlags() && (self.spawnflags & OGRE_BOSS))
 	t0 = QI(!qc::VR_OtherFlags());
 	if (t0)
@@ -2017,13 +2017,13 @@ void ogre_bdie3 ()
 	if (QF(t0) && t1)
 	{
 		// self.ammo_multi_rockets = 2;
-		QSETF(G->self, fld::ammo_multi_rockets, 360097, 2.0f);
+		QSETF(G->self, fld::ammo_multi_rockets, 360106, 2.0f);
 		// else
 		// self.ammo_rockets = 2;
 	}
 	else
 	{
-		QSETF(G->self, fld::ammo_rockets, 360100, 2.0f);
+		QSETF(G->self, fld::ammo_rockets, 360109, 2.0f);
 		// OgreDrop();
 	}
 	qc::OgreDrop();
@@ -2038,7 +2038,7 @@ void ogre_bdie4 ()
 	// void()    ogre_bdie4    =[    $bdeath4,    ogre_bdie5    ] {ai_forward(1);};
 	QCPP_STATE(129.0f, G->ogre_bdie5);
 	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(360106, 1, qct::ai_forward);
+	QCPP_CALL(360115, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2049,7 +2049,7 @@ void ogre_bdie5 ()
 	// void()    ogre_bdie5    =[    $bdeath5,    ogre_bdie6    ] {ai_forward(3);};
 	QCPP_STATE(130.0f, G->ogre_bdie6);
 	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(360110, 1, qct::ai_forward);
+	QCPP_CALL(360119, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2060,7 +2060,7 @@ void ogre_bdie6 ()
 	// void()    ogre_bdie6    =[    $bdeath6,    ogre_bdie7    ] {ai_forward(7);};
 	QCPP_STATE(131.0f, G->ogre_bdie7);
 	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(360114, 1, qct::ai_forward);
+	QCPP_CALL(360123, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2071,7 +2071,7 @@ void ogre_bdie7 ()
 	// void()    ogre_bdie7    =[    $bdeath7,    ogre_bdie8    ] {ai_forward(25);};
 	QCPP_STATE(132.0f, G->ogre_bdie8);
 	F(OFS_PARM0) = 25.0f;
-	QCPP_CALL(360118, 1, qct::ai_forward);
+	QCPP_CALL(360127, 1, qct::ai_forward);
 	QCPP_LEAVE(); return;
 }
 
@@ -2099,7 +2099,7 @@ void ogre_bdie10 ()
 	QCPP_ENTERF(5748, 2);
 	// void()    ogre_bdie10    =[    $bdeath10,    ogre_bdie10    ] {monster_check_remove_corpse();};
 	QCPP_STATE(135.0f, G->ogre_bdie10);
-	QCPP_CALL(360125, 0, qct::monster_check_remove_corpse);
+	QCPP_CALL(360134, 0, qct::monster_check_remove_corpse);
 	QCPP_LEAVE(); return;
 }
 
@@ -2116,22 +2116,22 @@ void ogre_die ()
 	if (E(G->self)->health < -80.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53738, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_ogre.mdl", self.health);
-		qc::ThrowHead(QSTR(53702, "progs/h_ogre.mdl"), E(G->self)->health);
+		qc::ThrowHead(QSTR(53709, "progs/h_ogre.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53697, "progs/gib3.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53697, "progs/gib3.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53697, "progs/gib3.mdl"), E(G->self)->health);
+		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
 		// OgreDrop();
 		qc::OgreDrop();
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_DEATH, "ogre/ogdth.wav"), 1, ATTN_NORM);
-	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->AID_LAVA_NAILS_, QSTR(55570, "ogre/ogdth.wav"));
+	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->AID_LAVA_NAILS_, QSTR(55577, "ogre/ogdth.wav"));
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 	// if(random() < 0.5)
 	t0 = qbi::random() < 0.5f;
@@ -2173,38 +2173,38 @@ void monster_ogre_precache ()
 {
 	QCPP_ENTERF(5751, 2);
 	// precache_model("progs/ogre.mdl");
-	I(OFS_PARM0) = QSTR(55353, "progs/ogre.mdl");
-	QCPP_BUILTIN(360176, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55360, "progs/ogre.mdl");
+	QCPP_BUILTIN(360185, 1, 19); // precache_model
 	// precache_model("progs/ogre.mdl");
-	I(OFS_PARM0) = QSTR(55353, "progs/ogre.mdl");
-	QCPP_BUILTIN(360178, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(55360, "progs/ogre.mdl");
+	QCPP_BUILTIN(360187, 1, 19); // precache_model
 	// precache_model("progs/h_ogre.mdl");
-	I(OFS_PARM0) = QSTR(53702, "progs/h_ogre.mdl");
-	QCPP_BUILTIN(360180, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(53709, "progs/h_ogre.mdl");
+	QCPP_BUILTIN(360189, 1, 19); // precache_model
 	// precache_model("progs/grenade.mdl");
-	I(OFS_PARM0) = QSTR(54207, "progs/grenade.mdl");
-	QCPP_BUILTIN(360182, 1, 19); // precache_model
+	I(OFS_PARM0) = QSTR(54214, "progs/grenade.mdl");
+	QCPP_BUILTIN(360191, 1, 19); // precache_model
 	// precache_sound("ogre/ogdrag.wav");
-	I(OFS_PARM0) = QSTR(53618, "ogre/ogdrag.wav");
-	QCPP_BUILTIN(360184, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(53625, "ogre/ogdrag.wav");
+	QCPP_BUILTIN(360193, 1, 18); // precache_sound
 	// precache_sound("ogre/ogdth.wav");
-	I(OFS_PARM0) = QSTR(55570, "ogre/ogdth.wav");
-	QCPP_BUILTIN(360186, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55577, "ogre/ogdth.wav");
+	QCPP_BUILTIN(360195, 1, 18); // precache_sound
 	// precache_sound("ogre/ogidle.wav");
-	I(OFS_PARM0) = QSTR(55571, "ogre/ogidle.wav");
-	QCPP_BUILTIN(360188, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55578, "ogre/ogidle.wav");
+	QCPP_BUILTIN(360197, 1, 18); // precache_sound
 	// precache_sound("ogre/ogidle2.wav");
-	I(OFS_PARM0) = QSTR(55572, "ogre/ogidle2.wav");
-	QCPP_BUILTIN(360190, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55579, "ogre/ogidle2.wav");
+	QCPP_BUILTIN(360199, 1, 18); // precache_sound
 	// precache_sound("ogre/ogpain1.wav");
-	I(OFS_PARM0) = QSTR(55573, "ogre/ogpain1.wav");
-	QCPP_BUILTIN(360192, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55580, "ogre/ogpain1.wav");
+	QCPP_BUILTIN(360201, 1, 18); // precache_sound
 	// precache_sound("ogre/ogsawatk.wav");
-	I(OFS_PARM0) = QSTR(55574, "ogre/ogsawatk.wav");
-	QCPP_BUILTIN(360194, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(55581, "ogre/ogsawatk.wav");
+	QCPP_BUILTIN(360203, 1, 18); // precache_sound
 	// precache_sound("ogre/ogwake.wav");
-	I(OFS_PARM0) = QSTR(53621, "ogre/ogwake.wav");
-	QCPP_BUILTIN(360196, 1, 18); // precache_sound
+	I(OFS_PARM0) = QSTR(53628, "ogre/ogwake.wav");
+	QCPP_BUILTIN(360205, 1, 18); // precache_sound
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -2213,7 +2213,7 @@ void monster_ogre_precache ()
 void monster_ogre_real ()
 {
 	QCPP_ENTERF(5752, 1);
-	float t1 = F(86257); // (read before written on a path: the VM's slot)
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
 	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
@@ -2249,24 +2249,24 @@ void monster_ogre_real ()
 	if (t0 && t1)
 	{
 		// self.cnt = -1;
-		QSETF(G->self, fld::cnt, 360225, -1.0f);
+		QSETF(G->self, fld::cnt, 360234, -1.0f);
 	}
 	// self.health = 200;
-	QSETF(G->self, fld::health, 360227, 200.0f);
+	QSETF(G->self, fld::health, 360236, 200.0f);
 	// self.th_stand = ogre_stand1;
-	QSETI(G->self, fld::th_stand, 360229, G->ogre_stand1);
+	QSETI(G->self, fld::th_stand, 360238, G->ogre_stand1);
 	// self.th_walk = ogre_walk1;
-	QSETI(G->self, fld::th_walk, 360231, G->ogre_walk1);
+	QSETI(G->self, fld::th_walk, 360240, G->ogre_walk1);
 	// self.th_run = ogre_run1;
-	QSETI(G->self, fld::th_run, 360233, G->ogre_run1);
+	QSETI(G->self, fld::th_run, 360242, G->ogre_run1);
 	// self.th_die = ogre_die;
-	QSETI(G->self, fld::th_die, 360235, G->ogre_die);
+	QSETI(G->self, fld::th_die, 360244, G->ogre_die);
 	// self.th_melee = ogre_melee;
-	QSETI(G->self, fld::th_melee, 360237, G->ogre_melee);
+	QSETI(G->self, fld::th_melee, 360246, G->ogre_melee);
 	// self.th_missile = ogre_nail1;
-	QSETI(G->self, fld::th_missile, 360239, G->ogre_nail1);
+	QSETI(G->self, fld::th_missile, 360248, G->ogre_nail1);
 	// self.th_pain = ogre_pain;
-	QSETI(G->self, fld::th_pain, 360241, G->ogre_pain);
+	QSETI(G->self, fld::th_pain, 360250, G->ogre_pain);
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
@@ -2278,14 +2278,14 @@ void monster_ogre_real ()
 	if (t0 && t1)
 	{
 		// self.use = ogre_start;
-		QSETI(G->self, fld::use, 360251, G->ogre_start);
+		QSETI(G->self, fld::use, 360260, G->ogre_start);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 360254, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 360263, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	QSETF(G->self, fld::movetype, 360256, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::movetype, 360265, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.wad);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->wad));
 	// if(!MG_WorldCampaign() && self.spawnflags <= 1) // (Quake VR ships the boss's multi-grenade: no pack needed)
@@ -2305,7 +2305,7 @@ void monster_ogre_real ()
 			if (QI(t0))
 			{
 				// self.spawnflags = self.spawnflags | OGRE_BOSS;
-				t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 360277));
+				t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 360286));
 				QCPP_STOREP(QI(t1), QI((float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_)));
 			}
 			// if(!VR_OtherFlags() && (self.spawnflags & OGRE_BOSS))
@@ -2340,7 +2340,7 @@ void monster_ogre ()
 		QCPP_LEAVE(); return;
 	}
 	// self.wad = "progs/ogre.mdl";
-	QSETI(G->self, fld::wad, 360296, QSTR(55353, "progs/ogre.mdl"));
+	QSETI(G->self, fld::wad, 360305, QSTR(55360, "progs/ogre.mdl"));
 	// monster_ogre_real();
 	qc::monster_ogre_real();
 	// };

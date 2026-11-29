@@ -33,9 +33,9 @@ void splashy ()
 	// spawn_tfog(self.origin);
 	qc::spawn_tfog(E(G->self)->origin);
 	// self.think = splashy;
-	QSETI(G->self, fld::think, 400315, G->splashy);
+	QSETI(G->self, fld::think, 400324, G->splashy);
 	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 400318, G->time + 1.0f);
+	QSETF(G->self, fld::nextthink, 400327, G->time + 1.0f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -58,9 +58,9 @@ void poopy (int lol)
 			// eprint(rnde);
 			QBUILTIN(qb::eprint, rnde);
 			// rnde.think = splashy;
-			QSETI(rnde, fld::think, 400332, G->splashy);
+			QSETI(rnde, fld::think, 400341, G->splashy);
 			// rnde.nextthink = time + 0.1;
-			QSETF(rnde, fld::nextthink, 400335, G->time + 0.100000001f);
+			QSETF(rnde, fld::nextthink, 400344, G->time + 0.100000001f);
 		}
 		// rnde = find(rnde, classname, lol);
 		rnde = QBUILTINI(qb::find, rnde, fld::classname, lol);

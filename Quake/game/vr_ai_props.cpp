@@ -50,7 +50,7 @@ namespace qc
 float VR_AI_IsSolidProp (int e)
 {
 	QCPP_ENTERF(2144, 2);
-	float t1 = F(80695); // (read before written on a path: the VM's slot)
+	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e != world && e.solid == SOLID_BBOX && (e.vr_rigid >= 2 || e.carry_rigid == 2) && !(e.flags & FL_MONSTER);
 	t0 = e != G->world;
@@ -85,13 +85,13 @@ float VR_AI_Detour (float dist)
 	if (qbi::vlen(d) < 12.0f || G->time > E(G->self)->vr_detour_until)
 	{
 		// self.vr_detour_until = 0;
-		QSETF(G->self, fld::vr_detour_until, 167336, 0.0f);
+		QSETF(G->self, fld::vr_detour_until, 167345, 0.0f);
 		// return FALSE;
 		return QRET(0.0f);
 	}
 	// self.ideal_yaw = vectoyaw(d);
 	QBUILTIN(qb::vectoyaw, d);
-	QSETF(G->self, fld::ideal_yaw, 167341, F(OFS_RETURN));
+	QSETF(G->self, fld::ideal_yaw, 167350, F(OFS_RETURN));
 	// ChangeYaw();
 	QBUILTIN(qb::ChangeYaw);
 	// if(walkmove(self.ideal_yaw, min(dist, vlen(d))))
@@ -104,7 +104,7 @@ float VR_AI_Detour (float dist)
 		return QRET(G->TRUE_);
 	}
 	// self.vr_detour_until = 0;
-	QSETF(G->self, fld::vr_detour_until, 167355, 0.0f);
+	QSETF(G->self, fld::vr_detour_until, 167364, 0.0f);
 	// return FALSE;
 	return QRET(0.0f);
 }
@@ -154,8 +154,8 @@ glm::vec3 VR_AI_Beside (int p, glm::vec3 dir, float s)
 float VR_AI_PropBlocked (float dist)
 {
 	QCPP_ENTERF(2147, 7);
-	float t1 = F(77506); // (read before written on a path: the VM's slot)
-	float t2 = F(77507); // (read before written on a path: the VM's slot)
+	float t1 = F(77523); // (read before written on a path: the VM's slot)
+	float t2 = F(77524); // (read before written on a path: the VM's slot)
 	float t3;
 	int p, t0;
 	glm::vec3 goal, dir, a, b, at, v0, v1;
@@ -241,20 +241,20 @@ float VR_AI_PropBlocked (float dist)
 		return QRET(0.0f);
 	}
 	// self.vr_detour_at = at;
-	QSETV3(G->self, fld::vr_detour_at, 167507, at);
+	QSETV3(G->self, fld::vr_detour_at, 167516, at);
 	// self.vr_detour_prop = p;
-	QSETI(G->self, fld::vr_detour_prop, 167509, p);
+	QSETI(G->self, fld::vr_detour_prop, 167518, p);
 	// self.vr_detour_until = time + 1 + vlen(at - self.origin) / 50;
 	t0 = QI(G->time + 1.0f);
 	t1 = qbi::vlen(at - E(G->self)->origin) / 50.0f;
 	t0 = QI(QF(t0) + t1);
-	QSETF(G->self, fld::vr_detour_until, 167517, QF(t0));
+	QSETF(G->self, fld::vr_detour_until, 167526, QF(t0));
 	// if(cvar_hget(cvarh_vr_stealth_debug))
 	t0 = QI(qbi::cvar_hget(G->cvarh_vr_stealth_debug) != 0.0f);
 	if (t0)
 	{
 		// dprint(sprintf("ai_props: %s blocked by %s at %v: round it by %v\n", self.classname, p.classname, p.origin, at));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55982, "ai_props: %s blocked by %s at %v: round it by %v\n"), QF(E(G->self)->classname), QF(E(p)->classname), E(p)->origin, at));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55989, "ai_props: %s blocked by %s at %v: round it by %v\n"), QF(E(G->self)->classname), QF(E(p)->classname), E(p)->origin, at));
 	}
 	// return VR_AI_Detour(dist);
 	return QRET(qc::VR_AI_Detour(dist));
@@ -264,7 +264,7 @@ float VR_AI_PropBlocked (float dist)
 void VR_AI_MoveRound (float dist)
 {
 	QCPP_ENTERF(2148, 2);
-	float t1 = F(80695); // (read before written on a path: the VM's slot)
+	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_ai_props) || !VR_Stealth_On() || !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)) ||
 	t0 = !qbi::cvar_hget(G->cvarh_vr_ai_props);
@@ -318,7 +318,7 @@ float VR_NAV_Melee ()
 {
 	QCPP_ENTERF(2149, 3);
 	float t0;
-	int t1 = I(80695); // (read before written on a path: the VM's slot)
+	int t1 = I(80712); // (read before written on a path: the VM's slot)
 	// if(self.vr_ag) { return !VR_WP_CarriesRanged(self); }
 	if (E(G->self)->vr_ag != 0.0f)
 	{
@@ -338,7 +338,7 @@ float VR_NAV_Melee ()
 float VR_NAV_MeleeOff ()
 {
 	QCPP_ENTERF(2150, 2);
-	float t1 = F(80695); // (read before written on a path: the VM's slot)
+	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float lev, t0;
 	// if(!cvar_hget(cvarh_vr_nav) || !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)) || self.enemy == world)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_nav);
@@ -385,7 +385,7 @@ float VR_NAV_Step (float dist)
 {
 	QCPP_ENTERF(2151, 3);
 	float toGate, via, trail, ternary, yaw, act, side, t0;
-	int t1 = I(80695); // (read before written on a path: the VM's slot)
+	int t1 = I(80712); // (read before written on a path: the VM's slot)
 	int g_;
 	glm::vec3 keep;
 	// entity g = self.goalentity;
@@ -459,7 +459,7 @@ float VR_NAV_Step (float dist)
 	{
 		ternary = qc::VR_NAV_Melee();
 	}
-	QSETF(G->self, fld::vr_nav_melee, 167699, ternary);
+	QSETF(G->self, fld::vr_nav_melee, 167708, ternary);
 	// if(via)
 	if (via != 0.0f)
 	{
@@ -492,7 +492,7 @@ float VR_NAV_Step (float dist)
 	// float act = navlink(self);
 	act = QBUILTINF(qb::navlink, G->self);
 	// self.ideal_yaw = yaw;
-	QSETF(G->self, fld::ideal_yaw, 167732, yaw);
+	QSETF(G->self, fld::ideal_yaw, 167741, yaw);
 	// ChangeYaw();
 	QBUILTIN(qb::ChangeYaw);
 	// if(act == 2) { return TRUE; } // (waiting for a lift, riding one, or falling off a ledge: standing)
@@ -510,7 +510,7 @@ float VR_NAV_Step (float dist)
 	if (act == 1.0f)
 	{
 		// self.flags = self.flags | FL_PARTIALGROUND;
-		QSETF(G->self, fld::flags, 167748, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+		QSETF(G->self, fld::flags, 167757, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 		// if(!walkmove(yaw, dist)) { return FALSE; }
 		t0 = QBUILTINF(qb::walkmove, yaw, dist);
 		if (!QI(t0))
@@ -524,7 +524,7 @@ float VR_NAV_Step (float dist)
 			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 			// self.velocity = v_forward * cvar_hget(cvarh_vr_nav_drop_push);
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nav_drop_push);
-			QSETV3(G->self, fld::velocity, 167764, G->v_forward * F(OFS_RETURN));
+			QSETV3(G->self, fld::velocity, 167773, G->v_forward * F(OFS_RETURN));
 		}
 		// return TRUE;
 		return QRET(G->TRUE_);
@@ -556,7 +556,7 @@ float VR_NAV_Step (float dist)
 float VR_Shaft_Leave (float dist)
 {
 	QCPP_ENTERF(2152, 2);
-	float t1 = F(80695); // (read before written on a path: the VM's slot)
+	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float yaw, t0;
 	// if(dist <= 0 || !(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND))
 	t0 = dist <= 0.0f;
@@ -578,7 +578,7 @@ float VR_Shaft_Leave (float dist)
 		return QRET(0.0f);
 	}
 	// self.ideal_yaw = yaw;
-	QSETF(G->self, fld::ideal_yaw, 167809, yaw);
+	QSETF(G->self, fld::ideal_yaw, 167818, yaw);
 	// ChangeYaw();
 	QBUILTIN(qb::ChangeYaw);
 	// if(walkmove(yaw, dist)) { return TRUE; }
@@ -615,7 +615,7 @@ float VR_Shaft_Leave (float dist)
 float VR_Shaft_Stand ()
 {
 	QCPP_ENTERF(2153, 4);
-	float t1 = F(80695); // (read before written on a path: the VM's slot)
+	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND) || !self.th_walk)
 	t0 = !(float)((int)E(G->self)->flags & (int)G->FL_MONSTER_);
@@ -636,7 +636,7 @@ float VR_Shaft_Stand ()
 		return QRET(0.0f);
 	}
 	// self.vr_shaft_walked = 1;
-	QSETF(G->self, fld::vr_shaft_walked, 167862, 1.0f);
+	QSETF(G->self, fld::vr_shaft_walked, 167871, 1.0f);
 	// self.th_walk();
 	QCALLD(E(G->self)->th_walk);
 	// return TRUE;
@@ -670,7 +670,7 @@ void VR_Shaft_Blocked (int xBlocker)
 	if (t0 && F(OFS_RETURN))
 	{
 		// xBlocker.vr_shaft_flee = time + 3;
-		QSETF(xBlocker, fld::vr_shaft_flee, 167889, G->time + 3.0f);
+		QSETF(xBlocker, fld::vr_shaft_flee, 167898, G->time + 3.0f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -681,7 +681,7 @@ void VR_AI_MoveToGoal (float dist)
 {
 	QCPP_ENTERF(2155, 2);
 	float t0;
-	int t1 = I(80695); // (read before written on a path: the VM's slot)
+	int t1 = I(80712); // (read before written on a path: the VM's slot)
 	int nav, goal;
 	glm::vec3 keep;
 	// if(VR_Shaft_Leave(dist)) { return; }
@@ -734,14 +734,14 @@ void VR_AI_MoveToGoal (float dist)
 	// entity goal = self.goalentity;
 	goal = E(G->self)->goalentity;
 	// self.goalentity = nav;
-	QSETI(G->self, fld::goalentity, 167936, nav);
+	QSETI(G->self, fld::goalentity, 167945, nav);
 	// self.ideal_yaw = vectoyaw(nav.origin - self.origin);
 	QBUILTIN(qb::vectoyaw, E(nav)->origin - E(G->self)->origin);
-	QSETF(G->self, fld::ideal_yaw, 167942, F(OFS_RETURN));
+	QSETF(G->self, fld::ideal_yaw, 167951, F(OFS_RETURN));
 	// VR_AI_MoveRound(dist);
 	qc::VR_AI_MoveRound(dist);
 	// self.goalentity = goal;
-	QSETI(G->self, fld::goalentity, 167946, goal);
+	QSETI(G->self, fld::goalentity, 167955, goal);
 	// };
 	QCPP_LEAVE(); return;
 }

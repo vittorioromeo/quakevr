@@ -28,15 +28,15 @@ void Honey_UpdateSecrets ()
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QCPP_CALL(394801, 2, qct::WriteByte);
+	QCPP_CALL(394810, 2, qct::WriteByte);
 	// WriteByte(MSG_ALL, 11); // STAT_SECRETS
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM1) = 11.0f;
-	QCPP_CALL(394804, 2, qct::WriteByte);
+	QCPP_CALL(394813, 2, qct::WriteByte);
 	// WriteLong(MSG_ALL, total_secrets);
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM1) = G->total_secrets;
-	QCPP_CALL(394807, 2, qct::WriteLong);
+	QCPP_CALL(394816, 2, qct::WriteLong);
 	// }
 	QCPP_LEAVE(); return;
 }

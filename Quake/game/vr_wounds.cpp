@@ -135,7 +135,7 @@ float VR_Wound_LiquidTop (int e)
 void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 {
 	QCPP_ENTERF(3870, 2);
-	float t1 = F(83821); // (read before written on a path: the VM's slot)
+	float t1 = F(83838); // (read before written on a path: the VM's slot)
 	float precise, ternary, t0;
 	glm::vec3 v0;
 	// if(!VR_Wound_TakesHit(e) || !e.takedamage)
@@ -175,15 +175,15 @@ void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 {
 	QCPP_ENTERF(3871, 2);
-	float t2 = F(83821); // (read before written on a path: the VM's slot)
-	float level, ternary, kind, extra, c, ternary_77504, precise, ternary_77506, t0;
+	float t2 = F(83838); // (read before written on a path: the VM's slot)
+	float level, ternary, kind, extra, c, ternary_77521, precise, ternary_77523, t0;
 	int m;
 	glm::vec3 mid, surf, org, dir, v0;
 	// if(take > 0 && VR_Hit_Bleeds(inflictor, attacker))
 	if (take > 0.0f && qc::VR_Hit_Bleeds(inflictor, attacker))
 	{
 		// targ.vr_bled_at = time;
-		QSETF(targ, fld::vr_bled_at, 261536, G->time);
+		QSETF(targ, fld::vr_bled_at, 261545, G->time);
 	}
 	// if(take > 0 && !targ.vr_bloodied && VR_Hit_Bleeds(inflictor, attacker))
 	t0 = take > 0.0f;
@@ -199,13 +199,13 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	if (t0 && F(OFS_RETURN))
 	{
 		// targ.vr_bloodied = TRUE;
-		QSETF(targ, fld::vr_bloodied, 261549, G->TRUE_);
+		QSETF(targ, fld::vr_bloodied, 261558, G->TRUE_);
 		// if(cvar_hget(cvarh_vr_knockdown_debug))
 		t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
 		if (QI(t0))
 		{
 			// inflictor.classname, attacker.classname, hit_kind, targ.health));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58484, "wound: %s bled first: %g damage from %s (%s), hit kind %g, h..."), QF(E(targ)->classname), take, QF(E(inflictor)->classname), QF(E(attacker)->classname), G->hit_kind, E(targ)->health));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58491, "wound: %s bled first: %g damage from %s (%s), hit kind %g, h..."), QF(E(targ)->classname), take, QF(E(inflictor)->classname), QF(E(attacker)->classname), G->hit_kind, E(targ)->health));
 		}
 		// if(take <= 0 || !VR_Wound_TakesHit(targ) || inflictor.classname == "vr_burn" ||
 	}
@@ -217,7 +217,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	t0 = t0 || t2;
 	if (!QI(t0))
 	{
-		t2 = QCPP_SEQ(E(inflictor)->classname, QSTR(55227, "vr_burn"));
+		t2 = QCPP_SEQ(E(inflictor)->classname, QSTR(55234, "vr_burn"));
 	}
 	t0 = t0 || t2;
 	if (!QI(t0))
@@ -337,13 +337,13 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 					// extra += extra ? QVR_WOUND_MELEE_BLUNT : QVR_WOUND_MELEE_BLADE; // your hand's blow: its blood stream's chance
 					if (extra != 0.0f)
 					{
-						ternary_77504 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+						ternary_77521 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 					}
 					else
 					{
-						ternary_77504 = G->VR_ATT_DAGGER_;
+						ternary_77521 = G->VR_ATT_DAGGER_;
 					}
-					extra = extra + ternary_77504;
+					extra = extra + ternary_77521;
 				}
 				// else if((c == QVR_HITCLASS_BLUNT && !(inflictor.vr_deflect_time > 0)) ||
 			}
@@ -358,7 +358,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 				if (!QI(t0))
 				{
 					// (c == QVR_HITCLASS_BLADE && inflictor.classname != "buzzsaw"))
-					t2 = c == G->VR_ATT_DAGGER_ && QCPP_SNE(E(inflictor)->classname, QSTR(53692, "buzzsaw"));
+					t2 = c == G->VR_ATT_DAGGER_ && QCPP_SNE(E(inflictor)->classname, QSTR(53699, "buzzsaw"));
 				}
 				if (t0 || t2)
 				{
@@ -390,13 +390,13 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 					}
 					else
 					{
-						t0 = QCPP_SEQ(m, QSTR(56714, "progs/lavaball.mdl"));
+						t0 = QCPP_SEQ(m, QSTR(56721, "progs/lavaball.mdl"));
 						if (!QI(t0))
 						{
-							t2 = QCPP_SEQ(E(inflictor)->classname, QSTR(55212, "lava_spike"));
+							t2 = QCPP_SEQ(E(inflictor)->classname, QSTR(55219, "lava_spike"));
 						}
 						t0 = t0 || t2;
-						if (t0 || QCPP_SEQ(m, QSTR(55580, "progs/laser.mdl")))
+						if (t0 || QCPP_SEQ(m, QSTR(55587, "progs/laser.mdl")))
 						{
 							// kind = QVR_WOUND_BURN;
 							kind = G->AID_LAVA_NAILS_;
@@ -443,13 +443,13 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 		// precise = kind != QVR_WOUND_BLAST ? QVR_WOUND_PRECISE : 0;
 		if (kind != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
-			ternary_77506 = G->VR_HANDGUARD_MAIN_;
+			ternary_77523 = G->VR_HANDGUARD_MAIN_;
 		}
 		else
 		{
-			ternary_77506 = 0.0f;
+			ternary_77523 = 0.0f;
 		}
-		precise = ternary_77506;
+		precise = ternary_77523;
 	}
 	// if(dir == '0 0 0')
 	if (qveq(dir, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -519,7 +519,7 @@ void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float 
 void VR_Wounds_Frame ()
 {
 	QCPP_ENTERF(3873, 7);
-	float level, ternary, ternary_77488, t1;
+	float level, ternary, ternary_77505, t1;
 	int e;
 	glm::vec3 at;
 	// entity e = findflagsdue(world, flags, FL_MONSTER | FL_CLIENT, vr_wound_liquid_next, time, modelindex);
@@ -530,7 +530,7 @@ void VR_Wounds_Frame ()
 		QCPP_LOOP(1);
 		if (!e) break;
 		// e.vr_wound_liquid_next = time + 0.25;
-		QSETF(e, fld::vr_wound_liquid_next, 261828, G->time + 0.25f);
+		QSETF(e, fld::vr_wound_liquid_next, 261837, G->time + 0.25f);
 		// if(!VR_Dummy_Clean(e))
 		t1 = qc::VR_Dummy_Clean(e);
 		if (!QI(t1))
@@ -553,13 +553,13 @@ void VR_Wounds_Frame ()
 				{
 					if (G->vr_wound_liquid == G->CONTENT_SLIME_)
 					{
-						ternary_77488 = 1.0f;
+						ternary_77505 = 1.0f;
 					}
 					else
 					{
-						ternary_77488 = 2.0f;
+						ternary_77505 = 2.0f;
 					}
-					ternary = ternary_77488;
+					ternary = ternary_77505;
 				}
 				QBUILTIN(qb::woundevent, e, at, glm::vec3(0.0f, 0.0f, -1.0f), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 0.0f, ternary);
 			}

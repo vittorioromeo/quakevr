@@ -58,28 +58,28 @@ void cu_explobox_respawn ()
 	if (cu_who)
 	{
 		// self.think = cu_explobox_respawn;
-		QSETI(G->self, fld::think, 808475, G->cu_explobox_respawn);
+		QSETI(G->self, fld::think, 808489, G->cu_explobox_respawn);
 		// self.nextthink = self.ltime + 0.2;
-		QSETF(G->self, fld::nextthink, 808479, E(G->self)->ltime + 0.200000003f);
+		QSETF(G->self, fld::nextthink, 808493, E(G->self)->ltime + 0.200000003f);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = cu_SOLID_BSP;
-	QSETF(G->self, fld::solid, 808482, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 808496, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = cu_MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 808484, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 808498, G->AID_PLASMA_);
 	// self.use = cu_explobox_use;
-	QSETI(G->self, fld::use, 808486, G->cu_explobox_use);
+	QSETI(G->self, fld::use, 808500, G->cu_explobox_use);
 	// self.health = self.max_health;
-	QSETF(G->self, fld::health, 808489, E(G->self)->max_health);
+	QSETF(G->self, fld::health, 808503, E(G->self)->max_health);
 	// if (self.health != -1)
 	if (E(G->self)->health != -1.0f)
 	{
 		// self.takedamage = cu_DAMAGE_AIM;
-		QSETF(G->self, fld::takedamage, 808494, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::takedamage, 808508, G->VR_ATT_DAGGER_);
 	}
 	// self.alpha = 1;
-	QSETF(G->self, fld::alpha, 808496, 1.0f);
+	QSETF(G->self, fld::alpha, 808510, 1.0f);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// cu_bmodel_lightstyle(self, 1);
@@ -107,9 +107,9 @@ void cu_explobox_flicker ()
 	t0 = (3.5f - (E(G->self)->cu_attack_finished - E(G->self)->ltime)) / 8.0f;
 	t1 = 1.0f - qc::cu_mod(E(G->self)->cu_attack_finished - E(G->self)->ltime, 0.5f);
 	t0 = t0 + (t1 * 0.200000003f);
-	QSETF(G->self, fld::alpha, 808525, t0);
+	QSETF(G->self, fld::alpha, 808539, t0);
 	// self.nextthink = self.ltime + 0.1;
-	QSETF(G->self, fld::nextthink, 808529, E(G->self)->ltime + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 808543, E(G->self)->ltime + 0.100000001f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -119,13 +119,13 @@ void cu_explobox_prespawn ()
 {
 	QCPP_ENTERF(22594, 6);
 	// self.model = self.wad;  // restore original model
-	QSETI(G->self, fld::model, 808533, E(G->self)->wad);
+	QSETI(G->self, fld::model, 808547, E(G->self)->wad);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// self.enemy = world;
-	QSETI(G->self, fld::enemy, 808538, G->world);
+	QSETI(G->self, fld::enemy, 808552, G->world);
 	// self.think = cu_explobox_flicker;
-	QSETI(G->self, fld::think, 808540, G->cu_explobox_flicker);
+	QSETI(G->self, fld::think, 808554, G->cu_explobox_flicker);
 	// cu_explobox_flicker();
 	qc::cu_explobox_flicker();
 	// }
@@ -138,22 +138,22 @@ void cu_explobox_explode_go ()
 	QCPP_ENTERF(22595, 9);
 	int cu_boom, t0;
 	// self.takedamage = cu_DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 808544, 0.0f);
+	QSETF(G->self, fld::takedamage, 808558, 0.0f);
 	// self.classname = "explo_box";
-	QSETI(G->self, fld::classname, 808546, QSTR(55106, "explo_box"));
+	QSETI(G->self, fld::classname, 808560, QSTR(55113, "explo_box"));
 	// self.use = cu_SUB_Null;
-	QSETI(G->self, fld::use, 808548, G->cu_SUB_Null);
+	QSETI(G->self, fld::use, 808562, G->cu_SUB_Null);
 	// self.health = 0; // ensure triggered exploboxes don't hurt themselves and loop again
-	QSETF(G->self, fld::health, 808550, 0.0f);
+	QSETF(G->self, fld::health, 808564, 0.0f);
 	// entity cu_boom = spawn();
 	cu_boom = QBUILTINI(qb::spawn);
 	// setorigin(cu_boom, cu_BoundsCenter(self));
 	QSETV(OFS_RETURN, qc::cu_BoundsCenter(G->self));
 	QBUILTIN(qb::setorigin, cu_boom, QV(OFS_RETURN));
 	// cu_boom.deathtype = self.deathtype;
-	QSETI(cu_boom, fld::deathtype, 808560, E(G->self)->deathtype);
+	QSETI(cu_boom, fld::deathtype, 808574, E(G->self)->deathtype);
 	// cu_boom.cu_type = "explobox"; // ensure barrelness propagates through the boom
-	QSETI(cu_boom, fld::cu_type, 808562, QSTR(75703, "explobox"));
+	QSETI(cu_boom, fld::cu_type, 808576, QSTR(75710, "explobox"));
 	// if (self.dmg > 0)
 	if (E(G->self)->dmg > 0.0f)
 	{
@@ -161,26 +161,26 @@ void cu_explobox_explode_go ()
 		qc::cu_T_RadiusDamage(cu_boom, QI(QF(E(G->self)->enemy)), E(G->self)->dmg, cu_boom, G->TRUE_);
 	}
 	// cu_boom.nextthink = time;
-	QSETF(cu_boom, fld::nextthink, 808573, G->time);
+	QSETF(cu_boom, fld::nextthink, 808587, G->time);
 	// if (self.spawnflags & 1)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62043, "blob/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 		// cu_boom.think = cu_BecomeTarExplosion;
-		QSETI(cu_boom, fld::think, 808585, G->cu_BecomeTarExplosion);
+		QSETI(cu_boom, fld::think, 808599, G->cu_BecomeTarExplosion);
 		// else if (self.spawnflags & 2)
 	}
 	else if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// cu_boom.think = cu_BecomeWeakExplosion;
-		QSETI(cu_boom, fld::think, 808592, G->cu_BecomeWeakExplosion);
+		QSETI(cu_boom, fld::think, 808606, G->cu_BecomeWeakExplosion);
 		// else
 		// cu_boom.think = cu_BecomeExplosion;
 	}
 	else
 	{
-		QSETI(cu_boom, fld::think, 808595, G->cu_BecomeExplosion);
+		QSETI(cu_boom, fld::think, 808609, G->cu_BecomeExplosion);
 		// cu_bmodel_lightstyle(self, 0);
 	}
 	qc::cu_bmodel_lightstyle(G->self, 0.0f);
@@ -199,26 +199,26 @@ void cu_explobox_explode_go ()
 		qc::cu_SUB_Remove();
 	}
 	// self.wad = self.model;
-	QSETI(G->self, fld::wad, 808608, E(G->self)->model);
+	QSETI(G->self, fld::wad, 808622, E(G->self)->model);
 	// self.model = cu_string_null;
-	QSETI(G->self, fld::model, 808610, G->cu_string_null);
+	QSETI(G->self, fld::model, 808624, G->cu_string_null);
 	// self.solid = cu_SOLID_NOT;
-	QSETF(G->self, fld::solid, 808612, 0.0f);
+	QSETF(G->self, fld::solid, 808626, 0.0f);
 	// self.think = cu_explobox_prespawn;
-	QSETI(G->self, fld::think, 808614, G->cu_explobox_prespawn);
+	QSETI(G->self, fld::think, 808628, G->cu_explobox_prespawn);
 	// self.cu_attack_finished = self.ltime + self.wait;
 	t0 = QI(E(G->self)->ltime + E(G->self)->wait);
-	QSETF(G->self, fld::cu_attack_finished, 808619, QF(t0));
+	QSETF(G->self, fld::cu_attack_finished, 808633, QF(t0));
 	// self.nextthink = cu_max(self.ltime + 0.05, self.cu_attack_finished - 3.5);
 	F(OFS_RETURN) = qc::cu_max(E(G->self)->ltime + 0.0500000007f, E(G->self)->cu_attack_finished - 3.5f);
-	QSETF(G->self, fld::nextthink, 808628, F(OFS_RETURN));
+	QSETF(G->self, fld::nextthink, 808642, F(OFS_RETURN));
 	// cu_playercount_convert(count);
 	qc::cu_playercount_convert(fld::count);
 	// if (self.count > 0)  // only respawn 'count' more times
 	if (E(G->self)->count > 0.0f)
 	{
 		// self.count = self.count - 1;
-		QSETF(G->self, fld::count, 808637, E(G->self)->count - 1.0f);
+		QSETF(G->self, fld::count, 808651, E(G->self)->count - 1.0f);
 		// if (self.count <= 0)
 		if (E(G->self)->count <= 0.0f)
 		{
@@ -249,11 +249,11 @@ void cu_explobox_explode ()
 		QCPP_LEAVE(); return;
 	}
 	// self.enemy = cu_damage_attacker;
-	QSETI(G->self, fld::enemy, 808652, G->cu_damage_attacker);
+	QSETI(G->self, fld::enemy, 808666, G->cu_damage_attacker);
 	// self.think = cu_explobox_explode_go;
-	QSETI(G->self, fld::think, 808654, G->cu_explobox_explode_go);
+	QSETI(G->self, fld::think, 808668, G->cu_explobox_explode_go);
 	// self.nextthink = self.ltime + 0.05; // infini-barrel crash fixed
-	QSETF(G->self, fld::nextthink, 808658, E(G->self)->ltime + 0.0500000007f);
+	QSETF(G->self, fld::nextthink, 808672, E(G->self)->ltime + 0.0500000007f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -263,7 +263,7 @@ void cu_explobox_use ()
 {
 	QCPP_ENTERF(22597, 3);
 	// self.enemy = cu_activator;
-	QSETI(G->self, fld::enemy, 808661, G->cu_activator);
+	QSETI(G->self, fld::enemy, 808675, G->cu_activator);
 	// cu_explobox_explode_go();
 	qc::cu_explobox_explode_go();
 	// }
@@ -288,9 +288,9 @@ void cu_explobox_appear ()
 	if (E(G->self)->solid != -1.0f)
 	{
 		// self.solid = cu_SOLID_BSP;
-		QSETF(G->self, fld::solid, 808675, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		QSETF(G->self, fld::solid, 808689, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.movetype = cu_MOVETYPE_PUSH;
-		QSETF(G->self, fld::movetype, 808677, G->AID_PLASMA_);
+		QSETF(G->self, fld::movetype, 808691, G->AID_PLASMA_);
 	}
 	// setorigin (self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
@@ -299,7 +299,7 @@ void cu_explobox_appear ()
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// self.use = cu_explobox_use;
-	QSETI(G->self, fld::use, 808688, G->cu_explobox_use);
+	QSETI(G->self, fld::use, 808702, G->cu_explobox_use);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -309,13 +309,13 @@ void cu_explobox_start_invis ()
 {
 	QCPP_ENTERF(22600, 11);
 	// self.use = cu_explobox_appear;
-	QSETI(G->self, fld::use, 808691, G->cu_explobox_appear);
+	QSETI(G->self, fld::use, 808705, G->cu_explobox_appear);
 	// self.solid = cu_SOLID_NOT;
-	QSETF(G->self, fld::solid, 808693, 0.0f);
+	QSETF(G->self, fld::solid, 808707, 0.0f);
 	// self.movetype = cu_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 808695, 0.0f);
+	QSETF(G->self, fld::movetype, 808709, 0.0f);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 808697, 0.0f);
+	QSETF(G->self, fld::modelindex, 808711, 0.0f);
 	// cu_bmodel_lightstyle(self, 0);
 	qc::cu_bmodel_lightstyle(G->self, 0.0f);
 	// }
@@ -327,46 +327,46 @@ void cu_explobox_setup ()
 {
 	QCPP_ENTERF(22601, 2);
 	// cu_precache_sound_safe ("weapons/r_exp3.wav");
-	qc::cu_precache_sound_safe(QSTR(55479, "weapons/r_exp3.wav"));
+	qc::cu_precache_sound_safe(QSTR(55486, "weapons/r_exp3.wav"));
 	// if (self.spawnflags & 1)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_precache_sound_safe("blob/death1.wav");
-		qc::cu_precache_sound_safe(QSTR(62043, "blob/death1.wav"));
+		qc::cu_precache_sound_safe(QSTR(62050, "blob/death1.wav"));
 	}
 	// self.cu_th_die = cu_explobox_explode;
-	QSETI(G->self, fld::cu_th_die, 808711, G->cu_explobox_explode);
+	QSETI(G->self, fld::cu_th_die, 808725, G->cu_explobox_explode);
 	// self.use = cu_explobox_use;
-	QSETI(G->self, fld::use, 808713, G->cu_explobox_use);
+	QSETI(G->self, fld::use, 808727, G->cu_explobox_use);
 	// if (!self.health)
 	if (!QI(E(G->self)->health))
 	{
 		// self.health = 18;
-		QSETF(G->self, fld::health, 808717, 18.0f);
+		QSETF(G->self, fld::health, 808731, 18.0f);
 	}
 	// if (self.health != -1)
 	if (E(G->self)->health != -1.0f)
 	{
 		// self.takedamage = cu_DAMAGE_AIM;
-		QSETF(G->self, fld::takedamage, 808722, G->VR_ATT_DAGGER_);
+		QSETF(G->self, fld::takedamage, 808736, G->VR_ATT_DAGGER_);
 	}
 	// self.cu_type = "explobox";
-	QSETI(G->self, fld::cu_type, 808724, QSTR(75703, "explobox"));
+	QSETI(G->self, fld::cu_type, 808738, QSTR(75710, "explobox"));
 	// if (self.deathtype == "")
-	if (QCPP_SEQ(E(G->self)->deathtype, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->deathtype, QSTR(53425, "")))
 	{
 		// self.deathtype = "detonated";
-		QSETI(G->self, fld::deathtype, 808729, QSTR(75995, "detonated"));
+		QSETI(G->self, fld::deathtype, 808743, QSTR(76002, "detonated"));
 	}
 	// self.max_health = self.health;
-	QSETF(G->self, fld::max_health, 808732, E(G->self)->health);
+	QSETF(G->self, fld::max_health, 808746, E(G->self)->health);
 	// if (self.style < 0)
 	if (E(G->self)->style < 0.0f)
 	{
 		// self.style *= -1;
-		QSETF(G->self, fld::style, 808739, E(G->self)->style * -1.0f);
+		QSETF(G->self, fld::style, 808753, E(G->self)->style * -1.0f);
 		// self.cu_customflags |= cu_CFL_INVLIGHT;
-		QSETF(G->self, fld::cu_customflags, 808743, (float)((int)E(G->self)->cu_customflags | (int)G->TRUE_));
+		QSETF(G->self, fld::cu_customflags, 808757, (float)((int)E(G->self)->cu_customflags | (int)G->TRUE_));
 	}
 	// if (self.spawnflags & 128)
 	if ((float)((int)E(G->self)->spawnflags & (int)128.0f) != 0.0f)
@@ -377,17 +377,17 @@ void cu_explobox_setup ()
 		QCPP_LEAVE(); return;
 	}
 	// if (self.classname=="func_explobox")
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(75996, "func_explobox")))
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(76003, "func_explobox")))
 	{
 		// self.movetype = cu_MOVETYPE_PUSH;
-		QSETF(G->self, fld::movetype, 808754, G->AID_PLASMA_);
+		QSETF(G->self, fld::movetype, 808768, G->AID_PLASMA_);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// self.think = cu_explobox_drop;
-	QSETI(G->self, fld::think, 808757, G->cu_explobox_drop);
+	QSETI(G->self, fld::think, 808771, G->cu_explobox_drop);
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 808760, G->time + 0.100000001f);
+	QSETF(G->self, fld::nextthink, 808774, G->time + 0.100000001f);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -416,7 +416,7 @@ void cu_explobox_drop ()
 	// setorigin(self, cu_bottom);
 	QBUILTIN(qb::setorigin, G->self, cu_bottom);
 	// self.movetype = cu_MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 808788, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 808802, G->AID_PLASMA_);
 	// }
 	QCPP_LEAVE(); return;
 }
@@ -443,14 +443,14 @@ void cu_misc_explobox ()
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = cu_SOLID_BSP;
-	QSETF(G->self, fld::solid, 808795, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 808809, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// cu_precache_model_safe ("maps/b_explob.bsp");
-	qc::cu_precache_model_safe(QSTR(56719, "maps/b_explob.bsp"));
+	qc::cu_precache_model_safe(QSTR(56726, "maps/b_explob.bsp"));
 	// setmodel (self, "maps/b_explob.bsp");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56719, "maps/b_explob.bsp"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(56726, "maps/b_explob.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->dmg, 150.0f);
-	QSETF(G->self, fld::dmg, 808805, F(OFS_RETURN));
+	QSETF(G->self, fld::dmg, 808819, F(OFS_RETURN));
 	// cu_explobox_setup();
 	qc::cu_explobox_setup();
 	// }
@@ -479,14 +479,14 @@ void cu_misc_explobox2 ()
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = cu_SOLID_BSP;
-	QSETF(G->self, fld::solid, 808813, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 808827, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// cu_precache_model2_safe ("maps/b_exbox2.bsp");
-	qc::cu_precache_model2_safe(QSTR(56721, "maps/b_exbox2.bsp"));
+	qc::cu_precache_model2_safe(QSTR(56728, "maps/b_exbox2.bsp"));
 	// setmodel (self, "maps/b_exbox2.bsp");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56721, "maps/b_exbox2.bsp"));
+	QBUILTIN(qb::setmodel, G->self, QSTR(56728, "maps/b_exbox2.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,100);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->dmg, 100.0f);
-	QSETF(G->self, fld::dmg, 808823, F(OFS_RETURN));
+	QSETF(G->self, fld::dmg, 808837, F(OFS_RETURN));
 	// cu_explobox_setup();
 	qc::cu_explobox_setup();
 	// }
@@ -516,12 +516,12 @@ void cu_func_explobox ()
 		QCPP_LEAVE(); return;
 	}
 	// self.solid = cu_SOLID_BSP;
-	QSETF(G->self, fld::solid, 808831, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 808845, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self,self.model);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->dmg, 150.0f);
-	QSETF(G->self, fld::dmg, 808839, F(OFS_RETURN));
+	QSETF(G->self, fld::dmg, 808853, F(OFS_RETURN));
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// cu_explobox_setup();

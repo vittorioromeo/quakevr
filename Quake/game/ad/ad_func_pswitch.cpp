@@ -69,9 +69,9 @@ void ad_func_pswitch_ready ()
 		QCPP_LEAVE(); return;
 	}
 	// self.frame = 0;
-	QSETF(G->self, fld::frame, 523019, 0.0f);
+	QSETF(G->self, fld::frame, 523028, 0.0f);
 	// self.state = ad_STATE_UP;
-	QSETF(G->self, fld::state, 523021, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 523030, G->VR_ATT_DAGGER_);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -92,14 +92,14 @@ void ad_func_pswitch_return ()
 		if (E(G->self)->ad_presstimersound < G->time)
 		{
 			// self.ad_presstimersound = time + 1;
-			QSETF(G->self, fld::ad_presstimersound, 523035, G->time + 1.0f);
+			QSETF(G->self, fld::ad_presstimersound, 523044, G->time + 1.0f);
 			// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise1)), E(G->self)->volume, G->TRUE_);
 		}
 		// self.ltime = time;
-		QSETF(G->self, fld::ltime, 523043, G->time);
+		QSETF(G->self, fld::ltime, 523052, G->time);
 		// self.state = ad_STATE_MOVING;
-		QSETF(G->self, fld::state, 523045, G->AID_PLASMA_);
+		QSETF(G->self, fld::state, 523054, G->AID_PLASMA_);
 		// ad_SUB_CalcMove (self.pos1, self.speed, ad_func_pswitch_ready);
 		qc::ad_SUB_CalcMove(E(G->self)->pos1, E(G->self)->speed, G->ad_func_pswitch_ready);
 	}
@@ -112,7 +112,7 @@ void ad_func_pswitch_finished ()
 {
 	QCPP_ENTERF(11079, 3);
 	// if (self.message != "") {
-	if (QI(QCPP_SNE(E(G->self)->message, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->message, QSTR(53425, ""))))
 	{
 		// msg_entity = self;
 		G->msg_entity = G->self;
@@ -123,33 +123,33 @@ void ad_func_pswitch_finished ()
 		// if (self.wait < 0) self.message = "";
 		if (E(G->self)->wait < 0.0f)
 		{
-			QSETI(G->self, fld::message, 523065, QSTR(53418, ""));
+			QSETI(G->self, fld::message, 523074, QSTR(53425, ""));
 		}
 		// if (self.target != "") {
 	}
-	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
 		// ad_trigger_strs(self.target, world);
 		qc::ad_trigger_strs(QI(QF(E(G->self)->target)), G->world);
 		// if (self.wait < 0) self.target = "";
 		if (E(G->self)->wait < 0.0f)
 		{
-			QSETI(G->self, fld::target, 523076, QSTR(53418, ""));
+			QSETI(G->self, fld::target, 523085, QSTR(53425, ""));
 		}
 		// self.frame = 1;
 	}
-	QSETF(G->self, fld::frame, 523078, 1.0f);
+	QSETF(G->self, fld::frame, 523087, 1.0f);
 	// self.state = ad_STATE_DOWN;
-	QSETF(G->self, fld::state, 523080, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::state, 523089, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
 		QCPP_LEAVE(); return;
 	}
 	// self.think = ad_func_pswitch_return;
-	QSETI(G->self, fld::think, 523087, G->ad_func_pswitch_return);
+	QSETI(G->self, fld::think, 523096, G->ad_func_pswitch_return);
 	// self.nextthink = time + 0.2;
-	QSETF(G->self, fld::nextthink, 523090, G->time + 0.200000003f);
+	QSETF(G->self, fld::nextthink, 523099, G->time + 0.200000003f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -175,14 +175,14 @@ void ad_func_pswitch_use ()
 		if (E(G->self)->ad_presstimersound < G->time)
 		{
 			// self.ad_presstimersound = time + 1;
-			QSETF(G->self, fld::ad_presstimersound, 523109, G->time + 1.0f);
+			QSETF(G->self, fld::ad_presstimersound, 523118, G->time + 1.0f);
 			// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), E(G->self)->volume, G->TRUE_);
 		}
 		// self.ltime = time;
-		QSETF(G->self, fld::ltime, 523117, G->time);
+		QSETF(G->self, fld::ltime, 523126, G->time);
 		// self.state = ad_STATE_MOVING;
-		QSETF(G->self, fld::state, 523119, G->AID_PLASMA_);
+		QSETF(G->self, fld::state, 523128, G->AID_PLASMA_);
 		// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_pswitch_finished);
 		qc::ad_SUB_CalcMove(E(G->self)->pos2, E(G->self)->speed, G->ad_func_pswitch_finished);
 		// };
@@ -192,9 +192,9 @@ void ad_func_pswitch_use ()
 	if (E(G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.think = ad_func_pswitch_return;
-		QSETI(G->self, fld::think, 523129, G->ad_func_pswitch_return);
+		QSETI(G->self, fld::think, 523138, G->ad_func_pswitch_return);
 		// self.nextthink = time + 0.2;
-		QSETF(G->self, fld::nextthink, 523132, G->time + 0.200000003f);
+		QSETF(G->self, fld::nextthink, 523141, G->time + 0.200000003f);
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -212,23 +212,23 @@ void ad_func_pswitch_on ()
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	QSETF(G->self, fld::spawnflags, 523143, t0);
+	QSETF(G->self, fld::spawnflags, 523152, t0);
 	// self.ad_estate = ad_ESTATE_ON;
-	QSETF(G->self, fld::ad_estate, 523145, G->TRUE_);
+	QSETF(G->self, fld::ad_estate, 523154, G->TRUE_);
 	// self.movetype = ad_MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 523147, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 523156, G->AID_PLASMA_);
 	// self.solid = ad_SOLID_BSP;
-	QSETF(G->self, fld::solid, 523149, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 523158, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
 	// setorigin(self, self.pos1);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->pos1);
 	// self.state = ad_STATE_UP;
-	QSETF(G->self, fld::state, 523157, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 523166, G->VR_ATT_DAGGER_);
 	// self.think = ad_SUB_Null;
-	QSETI(G->self, fld::think, 523159, G->ad_SUB_Null);
+	QSETI(G->self, fld::think, 523168, G->ad_SUB_Null);
 	// self.frame = 0;
-	QSETF(G->self, fld::frame, 523161, 0.0f);
+	QSETF(G->self, fld::frame, 523170, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -243,23 +243,23 @@ void ad_func_pswitch_off ()
 		QCPP_LEAVE(); return;
 	}
 	// self.ad_estate = ad_ESTATE_OFF;
-	QSETF(G->self, fld::ad_estate, 523168, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::ad_estate, 523177, G->VR_ATT_DAGGER_);
 	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 523170, 0.0f);
+	QSETF(G->self, fld::movetype, 523179, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 523172, 0.0f);
+	QSETF(G->self, fld::solid, 523181, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
 	// setorigin(self, self.pos1);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->pos1);
 	// self.state = ad_STATE_UP;
-	QSETF(G->self, fld::state, 523186, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 523195, G->VR_ATT_DAGGER_);
 	// self.think = ad_SUB_Null;
-	QSETI(G->self, fld::think, 523188, G->ad_SUB_Null);
+	QSETI(G->self, fld::think, 523197, G->ad_SUB_Null);
 	// self.frame = 0;
-	QSETF(G->self, fld::frame, 523190, 0.0f);
+	QSETF(G->self, fld::frame, 523199, 0.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -278,105 +278,105 @@ void ad_func_pressureswitch ()
 		QCPP_LEAVE(); return;
 	}
 	// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		QSETI(G->self, fld::noise, 523200, G->ad_SOUND_EMPTY);
+		QSETI(G->self, fld::noise, 523209, G->ad_SOUND_EMPTY);
 	}
 	// if (self.sounds == 0) self.noise = "buttons/airbut1.wav";
 	switch (qcpp_case(E(G->self)->sounds))
 	{
 	case 0:
-		QSETI(G->self, fld::noise, 523205, QSTR(56427, "buttons/airbut1.wav"));
+		QSETI(G->self, fld::noise, 523214, QSTR(56434, "buttons/airbut1.wav"));
 		// else if (self.sounds == 1) self.noise = "buttons/switch21.wav";
 		break;
 	case 1:
-		QSETI(G->self, fld::noise, 523211, QSTR(56428, "buttons/switch21.wav"));
+		QSETI(G->self, fld::noise, 523220, QSTR(56435, "buttons/switch21.wav"));
 		// else if (self.sounds == 2) self.noise = "buttons/switch02.wav";
 		break;
 	case 2:
-		QSETI(G->self, fld::noise, 523217, QSTR(56429, "buttons/switch02.wav"));
+		QSETI(G->self, fld::noise, 523226, QSTR(56436, "buttons/switch02.wav"));
 		// else if (self.sounds == 3) self.noise = "buttons/switch04.wav";
 		break;
 	case 3:
-		QSETI(G->self, fld::noise, 523223, QSTR(56430, "buttons/switch04.wav"));
+		QSETI(G->self, fld::noise, 523232, QSTR(56437, "buttons/switch04.wav"));
 		// else if (self.sounds == 4) self.noise = ad_SOUND_EMPTY;
 		break;
 	case 4:
-		QSETI(G->self, fld::noise, 523229, G->ad_SOUND_EMPTY);
+		QSETI(G->self, fld::noise, 523238, G->ad_SOUND_EMPTY);
 		break;
 	}
 	// precache_sound (self.noise);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
 	// if (self.noise1 == "") self.noise1 = self.noise;
-	if (QCPP_SEQ(E(G->self)->noise1, QSTR(53418, "")))
+	if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
 	{
-		QSETI(G->self, fld::noise1, 523237, E(G->self)->noise);
+		QSETI(G->self, fld::noise1, 523246, E(G->self)->noise);
 	}
 	// precache_sound (self.noise1);
 	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
 	// self.ad_classtype = ad_CT_FUNCPSWITCH;
-	QSETF(G->self, fld::ad_classtype, 523243, G->ad_CT_FUNCPSWITCH);
+	QSETF(G->self, fld::ad_classtype, 523252, G->ad_CT_FUNCPSWITCH);
 	// self.ad_classgroup = ad_CG_FUNCMOVER;
-	QSETF(G->self, fld::ad_classgroup, 523245, G->VR_BAT_MIN_SPEED_);
+	QSETF(G->self, fld::ad_classgroup, 523254, G->VR_BAT_MIN_SPEED_);
 	// self.ad_bsporigin = ad_TRUE;
-	QSETF(G->self, fld::ad_bsporigin, 523247, G->TRUE_);
+	QSETF(G->self, fld::ad_bsporigin, 523256, G->TRUE_);
 	// self.mdl = self.model;
-	QSETI(G->self, fld::mdl, 523250, E(G->self)->model);
+	QSETI(G->self, fld::mdl, 523259, E(G->self)->model);
 	// self.movedir = '0 0 -1';
-	QSETV3(G->self, fld::movedir, 523252, glm::vec3(0.0f, 0.0f, -1.0f));
+	QSETV3(G->self, fld::movedir, 523261, glm::vec3(0.0f, 0.0f, -1.0f));
 	// self.angles = '0 0 0';
-	QSETV3(G->self, fld::angles, 523254, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(G->self, fld::angles, 523263, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if (!self.speed) self.speed = 40;
 	if (!QI(E(G->self)->speed))
 	{
-		QSETF(G->self, fld::speed, 523258, 40.0f);
+		QSETF(G->self, fld::speed, 523267, 40.0f);
 	}
 	// if (!self.lip) self.lip = 4;
 	if (!QI(E(G->self)->lip))
 	{
-		QSETF(G->self, fld::lip, 523262, 4.0f);
+		QSETF(G->self, fld::lip, 523271, 4.0f);
 	}
 	// self.state = ad_STATE_UP;
-	QSETF(G->self, fld::state, 523264, G->VR_ATT_DAGGER_);
+	QSETF(G->self, fld::state, 523273, G->VR_ATT_DAGGER_);
 	// self.health = self.max_health = 0;
-	QSETF(G->self, fld::max_health, 523266, 0.0f);
-	QSETF(G->self, fld::health, 523268, 0.0f);
+	QSETF(G->self, fld::max_health, 523275, 0.0f);
+	QSETF(G->self, fld::health, 523277, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 523270, 0.0f);
+	QSETF(G->self, fld::takedamage, 523279, 0.0f);
 	// self.wait = -1;
-	QSETF(G->self, fld::wait, 523272, -1.0f);
+	QSETF(G->self, fld::wait, 523281, -1.0f);
 	// self.ad_presstype = self.ad_presstimersound = 0;
-	QSETF(G->self, fld::ad_presstimersound, 523274, 0.0f);
-	QSETF(G->self, fld::ad_presstype, 523276, 0.0f);
+	QSETF(G->self, fld::ad_presstimersound, 523283, 0.0f);
+	QSETF(G->self, fld::ad_presstype, 523285, 0.0f);
 	// self.movetype = ad_MOVETYPE_PUSH;
-	QSETF(G->self, fld::movetype, 523278, G->AID_PLASMA_);
+	QSETF(G->self, fld::movetype, 523287, G->AID_PLASMA_);
 	// self.solid = ad_SOLID_BSP;
-	QSETF(G->self, fld::solid, 523280, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(G->self, fld::solid, 523289, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
 	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
 	// self.pos1 = self.origin;
-	QSETV3(G->self, fld::pos1, 523286, E(G->self)->origin);
+	QSETV3(G->self, fld::pos1, 523295, E(G->self)->origin);
 	// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
 	v0 = E(G->self)->pos1;
 	v1 = E(G->self)->movedir;
 	v0 = v0 + (v1 * (qbi::fabs(qdot(E(G->self)->movedir, E(G->self)->size)) - E(G->self)->lip));
-	QSETV3(G->self, fld::pos2, 523298, v0);
+	QSETV3(G->self, fld::pos2, 523307, v0);
 	// if (self.spawnflags & ad_BUTTON_STARTDIS && self.targetname == "") {
 	t0 = (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_);
 	t1 = QI(t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->targetname, QSTR(53418, "")));
+		t1 = QI(QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")));
 	}
 	if (t0 && QF(t1))
 	{
 		// dprint("\b[PSWITCH]\b Starting DISABLED with no targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(68412, "......... Starting DISABLED with no targetname!\n"));
+		QBUILTIN(qb::dprint, QSTR(68419, "......... Starting DISABLED with no targetname!\n"));
 		// self.oldorigin = ad_bmodel_origin(self);
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-		QSETV3(G->self, fld::oldorigin, 523312, QV(OFS_RETURN));
+		QSETV3(G->self, fld::oldorigin, 523321, QV(OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -389,15 +389,15 @@ void ad_func_pressureswitch ()
 	t1 = QI(t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->targetname, QSTR(53418, "")));
+		t1 = QI(QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")));
 	}
 	if (t0 && QF(t1))
 	{
 		// dprint("\b[PSWITCH]\b Starting OFF with no targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(68413, "......... Starting OFF with no targetname!\n"));
+		QBUILTIN(qb::dprint, QSTR(68420, "......... Starting OFF with no targetname!\n"));
 		// self.oldorigin = ad_bmodel_origin(self);
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
-		QSETV3(G->self, fld::oldorigin, 523332, QV(OFS_RETURN));
+		QSETV3(G->self, fld::oldorigin, 523341, QV(OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -418,16 +418,16 @@ void ad_func_pressureswitch ()
 		QCPP_LEAVE(); return;
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53418, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
 	{
-		QSETI(G->self, fld::use, 523351, G->ad_entity_state_use);
+		QSETI(G->self, fld::use, 523360, G->ad_entity_state_use);
 	}
 	// self.ad_estate_on = ad_func_pswitch_on;
-	QSETI(G->self, fld::ad_estate_on, 523353, G->ad_func_pswitch_on);
+	QSETI(G->self, fld::ad_estate_on, 523362, G->ad_func_pswitch_on);
 	// self.ad_estate_off = ad_func_pswitch_off;
-	QSETI(G->self, fld::ad_estate_off, 523355, G->ad_func_pswitch_off);
+	QSETI(G->self, fld::ad_estate_off, 523364, G->ad_func_pswitch_off);
 	// self.ad_estate_use = ad_func_pswitch_use;
-	QSETI(G->self, fld::ad_estate_use, 523357, G->ad_func_pswitch_use);
+	QSETI(G->self, fld::ad_estate_use, 523366, G->ad_func_pswitch_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{

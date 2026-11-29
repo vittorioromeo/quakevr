@@ -56,35 +56,35 @@ void scrag_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 398381, E(G->self)->cnt - 1.0f);
+		QSETF(G->self, fld::cnt, 398390, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 398389, E(G->self)->angles);
+		QSETV3(n, fld::angles, 398398, E(G->self)->angles);
 		// n.classname = "monster_wizard";
-		QSETI(n, fld::classname, 398391, QSTR(53626, "monster_wizard"));
+		QSETI(n, fld::classname, 398400, QSTR(53633, "monster_wizard"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 398394, E(G->self)->spawnflags);
+		QSETF(n, fld::spawnflags, 398403, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 398397, E(G->self)->target);
+		QSETI(n, fld::target, 398406, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 398400, E(G->self)->killtarget);
+		QSETI(n, fld::killtarget, 398409, E(G->self)->killtarget);
 		// n.health = 80;
-		QSETF(n, fld::health, 398402, 80.0f);
+		QSETF(n, fld::health, 398411, 80.0f);
 		// n.th_stand = wiz_stand1;
-		QSETI(n, fld::th_stand, 398404, G->wiz_stand1);
+		QSETI(n, fld::th_stand, 398413, G->wiz_stand1);
 		// n.th_walk = wiz_walk1;
-		QSETI(n, fld::th_walk, 398406, G->wiz_walk1);
+		QSETI(n, fld::th_walk, 398415, G->wiz_walk1);
 		// n.th_run = wiz_run1;
-		QSETI(n, fld::th_run, 398408, G->wiz_run1);
+		QSETI(n, fld::th_run, 398417, G->wiz_run1);
 		// n.th_missile = Wiz_Missile;
-		QSETI(n, fld::th_missile, 398410, G->Wiz_Missile);
+		QSETI(n, fld::th_missile, 398419, G->Wiz_Missile);
 		// n.th_pain = Wiz_Pain;
-		QSETI(n, fld::th_pain, 398412, G->Wiz_Pain);
+		QSETI(n, fld::th_pain, 398421, G->Wiz_Pain);
 		// n.th_die = wiz_die;
-		QSETI(n, fld::th_die, 398414, G->wiz_die);
+		QSETI(n, fld::th_die, 398423, G->wiz_die);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -105,11 +105,11 @@ void scrag_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 398431, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::solid, 398440, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 398433, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QSETF(n, fld::movetype, 398442, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/wizard.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(55474, "progs/wizard.mdl"));
+	QBUILTIN(qb::setmodel, n, QSTR(55481, "progs/wizard.mdl"));
 	// setsize(n, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, n, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self = n;
