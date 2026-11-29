@@ -28,6 +28,8 @@ Flat-screen: super nailgun procedural reload: no jump right after the magazine e
 Flat-screen: grenade launcher reload: the move into the "reach" pose is smooth to its end (no little jump near the end). {test:reloadstudio_return_test}
 Flat-screen: every two-handed gun's reload (grenade launcher, rocket launcher, shotguns, nailguns): the "return" ends with the off hand gripping the 2H hotspot, turned as when you hold it, in play and in the Reload Studio. {test:reloadstudio_return_test}
 Flat-screen: Reload Studio "Reset Gun" gives your tweaked keys (the shipped defaults), and the proximity launcher's reload matches the grenade launcher's. {test:reloadstudio_match_test}
+Flat-screen: super shotgun procedural reload with the gun already broken open (fire both barrels, wait for it to open, then R): the off hand leaves the fore-end for the pouch with no sudden wrist twist. {test:flat_ssg_break}
+Flat-screen: Dwell's Rotary Shotgun in the Reload Studio: the shell handful in the locked "carry" key sits at the gauntlet's port where a real reload puts it, also after a reload whose last shell went in alone. {test:flat_proc_reload_new}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
