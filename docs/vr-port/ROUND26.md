@@ -8887,3 +8887,32 @@ zero by construction.
 Open: the cuff has no painted creases. The hand's crease pattern now fades out about 1 cm past the lip instead of
 stopping at a line. Painting the cuff's rows of the body's skin in make_glove_paint.py's style would carry the creases
 on up the cuff.
+## consolemod: the drop-down console in the menus' look, resizable, with a bar of buttons (branch agent/consolemod, 2026-11-30)
+
+His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus the height in gl_screen.c).
+- **Look**: the menus' colours (vr_menupaint.hpp's, copied as `con_rgb_*`): a warm dark panel over Quake's conback
+  (`con_theme 1`; 0 Quake's picture alone), the same restyled font (the console font is already the Menu surface's).
+  The log's rows are `8 + con_linespacing` apart (default 1); a 6-pixel gap; the line being typed in its own rounded
+  box with the menus' selected-row edge and an orange `]`; a selection in the accent colour the row's full height.
+- **Status bar** at the bottom (15 canvas pixels): buttons Clear, Time (lit while on), A- / A+ (`scr_conscale` by 0.25,
+  1..guiwidth/320; `scr_conwidth` cleared), Ln- / Ln+ (`con_linespacing` 0..8), Reset (`con_height`,
+  `con_linespacing`, `scr_conscale` to their defaults; timestamps left as they are). Hovering one shows what it does
+  at the bar's right (else the version). Each is `con_view <clear|timestamps|font-|font+|line-|line+|reset>`.
+- **Resize**: the orange bottom edge (and the bar round the buttons, a grip in its middle) dragged with the mouse sets
+  `con_height` (0.2..1, archived; was half the screen), at once while dragging (gl_screen.c `Con_Resizing`).
+- **Scroll bar** right of the log (dragged or clicked: the thumb's middle goes there); scrolling stops at the oldest
+  printed line (`con_used`) instead of going on into the blank buffer. Scrolled back, the bottom row says
+  "N lines below (Ctrl+End: back down)" (was a row of `^`).
+- **Timestamps** (`con_timestamps`): each line's time kept (`con_stamps`), shown hh:mm:ss right-aligned on a message's
+  first row when it differs from the line above (the top row always), over a dark box where the text reaches under it
+  (iTerm's way: no reflow when toggled).
+- **Re-wrap**: Con_CheckResize used to cut every line at a narrower width (A+ then A- lost the right of the log); now
+  each line remembers how it began (`con_wrapped`: a word wrapped, or cut mid-word) and a resize joins a message's rows
+  and wraps it again the way Con_Print does. The clickable links (Con_LinkPrintf) are dropped by a resize (their
+  places are not followed).
+- **VR**: drawn on the canvas as before, so the headset shows the same; the laser does not drive the drop-down console
+  (its buttons and edge are the desktop mouse's; the commands work everywhere).
+- **Test**: `con_view test` (layout, every part's hit test, each action, the drag's limits, the scroll bar's ends, the
+  re-wrap at 320 wide and back): 31/0 in VR and flatscreen (`-flatscreenmode`), ends on its verdict line.
+- **Open**: a Debug menu entry for `con_view test` (left out: menu pages are other workers' this round); the laser on
+  the drop-down console in VR (vr_menuui.cpp's pointer drives only the menus).
