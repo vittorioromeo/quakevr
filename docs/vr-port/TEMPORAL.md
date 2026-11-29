@@ -349,7 +349,8 @@ Read from `Quake/vr/vr_stereo.cpp`, `Quake/gl_rmain.c`, `Quake/r_world.c`, `Quak
   translucent pixel**, resolved with a full-screen pass), heat haze (screen-space distortion from a copy of the scene),
   the VR particle system (`gfx::draw`, premultiplied, no depth writes), then the view model (hidden in VR).
 - Stencil bits in use: 1 (sky stencil mode, `gl_sky.c`), 2 (OIT coverage). Bits 4..128 are free.
-- `R_WarpScaleView` (after the scene): MSAA resolve, Ironwail's integer `r_scale` upscale (nearest), water warp and
+- `R_WarpScaleView` (after the scene): MSAA resolve, the window's render scale (`vr_flat_render_scale`: nearest here, or warped at its size and
+  resampled by `vr_flat_upscale`'s upscaler, vr_upscale.cpp), water warp and
   the view blend (`v_blend`, damage/pickup flashes) into the composite.
 - Brush entities: per-instance 3x4 matrix in `InstanceBuffer` (`Instance.mat`). Alias models: per-instance
   `WorldMatrix`, `Pose1`, `Pose2`, `Blend` (+ the VR zero-blend in `Padding` and the morph in `Ambient[2].w`); the
@@ -554,7 +555,7 @@ run at the display size. So the eye framebuffers split into two sizes:
 - **render size**: scene colour, depth/stencil, OIT accum/revealage, MV, mask (what `R_RenderScene` draws);
 - **display size**: the temporal output (= DLSS/FSR output or TAA history), composite, bloom chain, post-processing.
 
-`R_WarpScaleView` then reads the temporal output (display size, no `r_scale`). Stage 1's FSR 1 stays the path for
+`R_WarpScaleView` then reads the temporal output (display size, no render scale). Stage 1's FSR 1 stays the path for
 "no temporal mode" (post-tonemap spatial upscale, where FSR 1 belongs), so the two do not conflict, but both touch
 `ensureEyeFramebuffers`/`VR_RenderView` in `vr_stereo.cpp`: whoever lands second rebases. `vr_render_scale` keeps its
 meaning (render size = scale × image size); a temporal mode adds presets (DLAA 1.0, Quality 0.667, Balanced 0.58,
