@@ -7869,3 +7869,40 @@ melee up close; "It feels great to play EXCEPT for the framerate drops".
   `scratch/qs/qs_data_backup`); his 31 autosaves and 3 top-level saves put back, 34 of 34 md5-equal; rollback APK
   `scratch/qs/qs_backup/installed_before.apk`. Left on the headset: `quakevr/qf.cfg`, `quakevr/qs_close.cfg`, the perf CSVs
   in `files/export/` and `quakevr/profile/hitches_*`. prox_close not used. Smoke launch: progs "this build's", no errors.
+
+
+## embedbay: a stuck gun let go of as it fires finishes its animation; the quicksave's nailgun whose dagger bayonet vanished (branch agent/embedbay, 2026-11-29)
+
+His flat notes 2026-11-29 (7, 8).
+- **7, cause** (his diagnosis held): the hand's firing frames' think (player.qc doThinkArgFn, player_shot2..6 etc.) goes on
+  after the let-go, and VR_PropFire_With ran it on the empty hand once the hand drove no prop: the stuck gun kept its `.frame`,
+  the shot's first (the flash frame). **Fix** (vr_propfire.qc): VR_PropFire_End remembers per hand the prop driven last, its
+  record and the think due next (`.vr_pfire_rel*`, `.vr_pfire_relfn*`). doThinkArgFn / doThink2ArgFn call VR_PropFire_Think:
+  with the hand on no prop and that very think due, it runs on the let-go prop (Begin/End) with button0/button3 cleared, so
+  the shot's frames run out and the nailgun's and thunderbolt's loops end as a released trigger ends them (player_run: frame
+  0); nothing fires. Another think due (the hand began something else) sets the prop's frame 0; the prop taken, removed, back
+  at 0, or a state-frame gun (nail pistol, revolver, chainsaw) forgets it. Dropped (its body gibbed) works the same.
+- **8, the bad record** (his quick.sav, vrtesthall, 03:39): the held nailgun's `weaponinst` was edict 63, a
+  `weapon_dagger` (the toolgun dagger's spawner: model "", weapon 13, weaponflags 3072, vr_born 5.78) carrying the record
+  fields wi_clip 23, wi_attach 2, wi_attach_inst -> edict 76 (that spawner's own dagger's record, uid 11) and **no wi_uid**.
+  The engine draws attachments by record id (QVR_SVC_WEAPONATTACH, kindOfUid), so id 0 drew nothing (and the engine-side
+  blade checks saw none); QC's J path read the fields and worked.
+- **8, cause**: an armed grunt with a flare gun first stows its own gun's record in `.vr_ag_main_inst`
+  (vr_armedgrunt.qc VR_AG_MaybeFlareGun); the engine's sweep (vr_server.cpp sweepWeaponInsts) did not count that field, so
+  the record was freed at the frame's end; the toolgun's dagger spawner took the edict; VR_AG_DropMain at the death gave the
+  dropped nailgun that edict as its record, which the player picked up and put a dagger on. **Fix**: the sweep counts
+  `vr_ag_main_inst` (vr_fields.inc); DrawMain/DropMain take a new record if the stowed one is not a weapon_inst (older
+  saves); OnLoadGame calls `WeaponInst_RepairAll` (vr_weaponinst.qc): every hand/holster/prop reference to a non-record gets
+  a new record with its fields moved over (clip, attachment, dagger record, upgrades, variant, heat), a gun's dagger that is
+  not a record is forgotten (a fresh one comes off). His save now loads with the dagger drawn on the held nailgun
+  (`weapon record repaired: ... weapon_dagger (clip 23, attachment 2): now weapon #29`). The other unscanned record fields
+  (vr_flatrl_inst*, vr_fprl_inst, vr_flatcyc_inst*, vr_mag_out_inst*, rvh_inst, vr_skewer_inst, vr_weapon_load_*) are
+  comparisons only, never put back in a hand.
+- **Tests** (Misc/quakevr/attach_test.sh runs both): `vr_embed_test 89` (flat, embedsettle): the shotgun, SSG, nailgun and
+  thunderbolt stuck by V, let go on their firing frame with the trigger held: back at frame 0 (shotgun 0.6 s, 6 frame
+  changes; SSG 0.33 s; loops at once), nothing more fires; 20/0. `vr_embed_test 98` then save, map, load, `99` (attachrec):
+  dagger nailguns in both hands (one moved over), a holster and lying keep their records and daggers, a stowed record
+  survives the sweep and the save, a broken record (a weapon_dagger stand-in) is repaired at the load, J takes the dagger
+  off; 8/0. Regression: embedrate (97) guns 0-3 24/0.
+- **Open**: holster/swap/drop in 98 move the references directly (as 81 does), not through the holster or throw code.
+  The hipnotic laser cannon's loop fires without checking the trigger: if it ever takes a bayonet, a let-go one could fire.
