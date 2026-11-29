@@ -8574,3 +8574,54 @@ significantly." and "handslot: mismatch: off hand holds monster_knight, kind 2, 
 - Open: a limb's fingers still go 1-3 cm into a grunt's arm in some landings (the grasp's spheres against the skinned mesh);
   VR hands are untouched (a real hand lays itself). For after the C++ conversion (QC): VR_Ragdoll_HandFrame could run before
   VR_Hand_Check, making the engine's slot write unneeded.
+
+## suitespeed: the whole test suite in ~18 min instead of ~2 hours (branch agent/suitespeed, 2026-11-30)
+
+His question: "Why does the test suite take 2hrs? Any possible speedup?" The kit's `scratch/refactor/run_baseline.py`
+(suite, agrunt, console, scripts) is rewritten in place, same CLI and output; the tree side is a few test scripts.
+
+**Where the two hours went** (measured on this build, the machine shared with two other agents' suites):
+- **Every suite test ran in lane 0.** run_baseline ran each release-suite test through `run_test_suite.py --only`, which
+  with one lane put it in lane 0 whatever `QVR_LANE` said, so all the lanes' suite tests queued on lane 0's agent lock:
+  reload_eject (24 s of work) took 792 s, reload_front (95 s) 601 s, mapflameburn timed out at 1200 s while waiting.
+  The old suite group alone took over 55 min (cut at its 40-min timeout, the rest 15 min more).
+- **Its own lane rules were stale.** run_baseline kept a copy of the lane rules that followed the test harness's own
+  files into every batched suite: 9 suite tests "alone" (one after another before anything else), 7 lane-0-only; every
+  script "drawn" (4 at once) and the batched suites one at a time.
+- **Cases idling to their timeouts:** `vr_agrunt_test 231` (needs AD, and ends on "adpose: test 231 over", not
+  "agtest: ...") and 243/244 (thrusttune's endless loops, aids) waited out 1200 s each, every run.
+- **Exclusive timing runs inside verdict tests:** ragdoll stagger_test.sh and liquid_active_test.sh's `cost` sections
+  (numbers only) ran `run.sh --exclusive`, which waits for every game on the machine to end (other agents' too) while
+  the suite's lanes stand idle: 15+ min here.
+- **Per case** (unloaded): a game's start and quit 1.8 s, vrtesthall's load 2.6 s, an agrunt case's work ~1.6 s: alone
+  ~6 s; under load 20-30 s. 232 agrunt cases alone, 6 lanes: ~11 min; batched (testbatch: many cases a game): ~2-3 min.
+- The long tests were long only because their parts ran one after another: stealth's 15 scenes (each a game), 246
+  checklist scenes in one game (scenario_check), turned_box's 5 poses.
+
+**The runner now** (`run_baseline.py`; kit `case_times.tsv`):
+- suite tests run their script directly in the task's lane, by run_test_suite.py's verdict rules (exit 0, no FAIL line).
+- lane keys from the tree's `qvrtest.lane_keys` (run_test_suite.py's); no drawn limit (`--drawn-jobs 0`), 3 batched
+  suites at once (`--batch-jobs`).
+- lanes: `--jobs 0` = a lane per 5 hardware threads, 2 to 6 (32 threads: 6); 2 while his game runs.
+- agrunt: batched by default (`--no-agrunt-batch` for each alone); the batch in its task's lane; AD's 213/231 run as
+  lane tasks beside it; 231 fixed (AD, its end line, a 3x timeout); 243/244 left out as aids.
+- parts: stealth's scenes (`stealth_tests.sh <agent> a,b,c`), scenario_check in 6 shards (`scenario_check.sh <agent>
+  i/n`: the scenes in vr_scenario's order cut in runs in a row; shard 1 validates), turned_box's poses; a part's
+  script verdict line counted once.
+- the longest cases start first: every run keeps each case's last seconds in `case_times.tsv`.
+- `.ps1` suite scripts run under PowerShell (qvrtest.script_argv).
+Tree: `run_test_suite.py` with one lane runs in its caller's lane; the two ragdoll `cost` sections run with
+`QVR_TEST_TIMINGS=1` only (TESTING.md's rule for numbers-only timing sections).
+
+**Proof** (same build, 84be10a6e's engine): the old runner's suite group 55+ min (cut at its 40-min timeout, the last 9
+tests 15 min more), agrunt cut at 40 min with 92 of 232 cases (2 lanes: his game was running then), console+scripts
+7.2 min: about 2 hours, as he saw. The new runner, all four groups (325 cases, 6 lanes): 17.8 min. Verdicts:
+console 35/35 and scripts 11/11 the same; agrunt batched against every case alone (same build) 229/232 the same (92,
+203, 232 now run alone: AGRUNT_ALONE); suite 43 of 47 the same, the 4 others the old runner's doing or explained:
+mapflameburn (old: timed out in lane 0's queue) and slopes (old: "noroom" under the queue's load) pass; stealth (old: cut
+off mid-run) now fails only trailnav ("no place out of sight with a path there": the same when run alone, a real
+failure on next); scenario_check fails both ways (4 checklist tags with no scene file, SCNLEAK in agrunt_thrustloop,
+beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the scene before it).
+- Not done: a killed case's run.sh leaves its agent lock (and a slot, or the exclusive marker) behind for 30 min,
+  blocking its lane; the runner never kills a case before its game's own -Timeout would, but a case waiting on a slot
+  can be. The low-res mock eyes for undrawn cases: they are already undrawn (vr_mock_fast 2).
