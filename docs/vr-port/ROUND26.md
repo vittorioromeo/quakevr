@@ -9829,3 +9829,26 @@ time, no progs.dat. Details, the file map and the release flavour: QC_TO_CPP.md 
   spawnflag_consts.txt): the same quakevr.fgd byte for byte. tests_for.py re-pointed. Kit build.sh: the QC compile only
   for a tree that still has QC/progs.src.
 - **Results** (QC_TO_CPP.md section 10): the whole suite before/after, 325 cases each: 313 the same, 12 differing, all flaky by the 3-run rule (reload_worldparts 2/3, the rest 3/3). After the regeneration and the merge: 0 warnings; old saves load; saveload_test 30/0, reload 116/0, vr_ad_test 231 18/0, dwell_weapons_test 15/0 (226 dwcoexist 20/0), test_numbers 0 problems, the same quakevr.fgd. Release flavour: built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour. Android development build: built. Linux/flatpak: not built here.
+
+## vmremove: no QuakeC interpreter; a mod's own progs.dat is refused (branch agent/vmremove, 2026-11-29)
+
+His decision: "remove QuakeC, FTEQCC and the VM ENTIRELY, with no progs.dat loading". Details: QC_TO_CPP.md section 11.
+
+- The engine's calls into the game (`PR_ExecuteProgram`) run the C++ through the function table (or a builtin); the
+  interpreter is gone: pr_exec.c's loop, `vr/vr_qcexec.c`, `vr/vr_qcexec_loop.inc`, the cvars/commands `vr_qcexec`,
+  `vr_qcexec_fuse`, `vr_qcexec_bench`, `vr_qcexec_run`, `vr_qcexec_stats` and their Debug rows (about 1,600 lines).
+  `vr_qcexec_time` (Debug > Automation > QuakeC Time a Frame), `profile`, `vr_qcprofile`/`profile_qc` stay.
+- `PR_LoadProgs` loads only the built-in image: no progs.dat or csprogs.dat is read (CSQC never loads).
+- A mod with its own progs.dat above quakevr (folder or pak; `game <mod>` or the Mods menu) stops at the map's spawn:
+  console text naming what Quake VR plays, `Host_Error: <mod>'s progs.dat is not supported: Quake VR has no QuakeC
+  interpreter`. Campaigns whose progs.dat VR_SkipSearchPath hides (AD, Dwell, Quoth) are unaffected; a stale
+  quakevr/progs.dat of an old install is ignored. A command-line `-game <mod>` is dropped by the campaign remount at the
+  first map (not new), so the check is against `game <mod>`.
+- qvr_checks: the FTEQCC/progs helpers removed; `--fteqcc` accepted and ignored for the kit.
+- Tests: build 0 warnings; e1m1 smoke (game code running, vr_qcexec_time works); old saves load: attach_test.sav
+  (2026-11-27 01:xx, an interpreter build just before beta6) and magfill_t.sav (today); the refusal with a dummy
+  progs.dat in a test mod folder. Full suite not finished here (a low-impact run beside his game: ~4 min a case);
+  the coordinator's batch suite covers it.
+- Not done: the brief's step 2 (the image's tables generated from the C++: the C++ uses the image's global and string
+  offsets through QSTR, see QC_TO_CPP.md section 11 for what the generator needs; ragrate's slot 1695/1696 workaround
+  to clean up then), CSQC's dead hooks (section 9 step 4), the PC benchmark (needs --exclusive) and the Quest APK build.
