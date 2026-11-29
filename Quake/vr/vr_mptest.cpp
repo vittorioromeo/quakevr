@@ -31,6 +31,7 @@
 #include "vr_netsnap.hpp"
 #include "vr_progs.hpp"
 #include "vr_clientprefs.hpp"
+#include "vr_playercolour.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_nethud.hpp"
 #include "vr_serverbrowser.hpp"
@@ -888,6 +889,7 @@ extern "C" void VR_MpTestInit(void)
     // (vr_goto_exit, vr_hurt: vr_cheats.cpp, their bots' and attackers' parts for the harness there)
     qvr::mpavatar::init(); // vr_mp_avatars
     qvr::clientprefs::init(); // vr_mp_prefs, the "vr_prefs" client command
+    qvr::playercolour::init(); // the "vr_hue" client command (splitmenu2)
     qvr::moveguard::init();   // vr_moveguard_selftest
     qvr::browser::init();     // (B13) vr_mp_browse, vr_mp_favourite
     qvr::nethud::init();      // (B13) vr_net_hud_report

@@ -685,6 +685,7 @@ void registerCommands()
     registerBindCommands();
     registerLookCommands(); // (splitmenu: seat_look, seat_look_reset)
     registerOptsCommands(); // (splitopts: vr_seat_opts_test)
+    registerMenuPadCommands(); // (splitmenu2: vr_seat_menupad_test)
 }
 
 } // namespace qvr::seat

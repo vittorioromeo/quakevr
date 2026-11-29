@@ -4910,6 +4910,49 @@ int qvr::menu::retroOverridePage()
     return pageIndex(pageRetroOverride);
 }
 
+int qvr::menu::hudPage()
+{
+    return pageIndex(pageVrsHudHapticsSound);
+}
+
+int qvr::menu::settingsPage()
+{
+    return PageMain;
+}
+
+int qvr::menu::doomPage()
+{
+    return pageIndex(pageDoom);
+}
+
+bool qvr::menu::rowPlace(const cvar_t* var, const char* label, int& row, float& cy)
+{
+    const auto& list = items(ui().page);
+    const int first = ui().scrolls[ui().page];
+    const int last = za::min(first + visibleRows(list), static_cast<int>(list.size()));
+    for(int i = first; i < last; i++)
+    {
+        const Item& it = list[i];
+        if(it.partOf == 0 && ((var && it.cvar == var) || (label && it.label && !ZA_STRCMP(it.label, label))))
+        {
+            row = i;
+            cy = static_cast<float>(layout().listTop + rowTop(list, first, i)) + static_cast<float>(rowHeight(list, i)) * 0.5f;
+            return true;
+        }
+    }
+    return false;
+}
+
+int qvr::menu::cursorRow()
+{
+    return ui().cursors[ui().page];
+}
+
+float qvr::menu::sliderX(float frac)
+{
+    return static_cast<float>(midPos) + 4.f + 72.f * frac;
+}
+
 // `togglemenu` in a menu: VR Calibration waiting on Body Calibration's page (paused, or the body's result not trusted)
 // closes it at once, as the menu button does; elsewhere Quake's way (to the main menu first).
 extern "C" qboolean M_ListPosition(int* cursor, int* scroll, qboolean set); // menu.c
