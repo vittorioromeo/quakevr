@@ -7711,3 +7711,30 @@ keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's 
   10.39/11.84/19.12 (10.70/12.55/18.60), period p90 16.33 (17.08), GPU med 5.09 (6.38), ev_qc p99 10.50 (11.37): the
   same or slightly better. prox_close not used. Left on the headset: `quakevr/q2.cfg`, the perf CSV in `files/export/`.
 - His test list: kit `scratch/questnext2_testlist.md`.
+## posepromote: his Rig Studio pose keys are the shipped defaults, and every ship promotes them (branch agent/posepromote, 2026-11-29)
+
+His words (2026-11-29): "Make all pose keys the defaults, and promote them automatically from now on."
+- **Promoted now**: all 56 keys of his archived `vr_agrunt_poses` (his checkout's ironwail.cfg, read only; the brief
+  said 46: the cvar holds 56, kinds 0/2/3/4: grunt pole + rifle Bayonet Thrust, knight, death knight Bayonet Thrust, AD
+  Knight 401000..418010) are rows of `Quake/vr/vr_agpose.cpp` `shipped[]` (the table the Rig Studio's reset goes back
+  to, `agpose::get`'s fallback): 40 rows new or changed (16 new, 24 replaced), 16 already equal. A fresh config now gives
+  exactly his poses; his archived keys equal the defaults. Grips (`vr_agrunt_grips`: 2 Every Weapon rows differ) and IK
+  stretch (`vr_agrunt_ik_stretch`: 8 differ) were NOT promoted (the brief: pose keys only; `pose_defaults.py` without
+  `--poses-only` does all three if he wants them).
+- **pose_defaults.py** (Misc/quakevr): `--poses-only` (pose keys only, and only the changed rows touched in place:
+  every other row, its comment and the block's layout kept, so an auto-promote is a small diff; a new code goes after
+  the row of the nearest smaller code, a dropped code (an all-zero key) leaves with its one-line name); the AD Knight
+  kind (KIND_NAMES 4, SHIPPED_FROM `{0, 1, 0, 0, 2}` as vr_agpose.cpp shippedFrom); the "new or changed" count is now
+  the rows actually changed (a key equal to its row, or an all-zero key with no row, counts none).
+- **Auto-promote** (kit): `scratch/pose_promote.py <tree> [--check] [--cfg <path>]` beside tune_ship.py: runs the
+  tree's pose_defaults.py `--poses-only` (`--write` unless --check) on his ironwail.cfg, prints the changed poses and
+  `pose_promote: N promoted` (`N to promote (dry run)`); a key he didn't touch is never removed (a key missing from
+  his cvar leaves its default). ship_task.sh's promote step runs it after the tunables and commits "promote: his pose
+  keys" (reverted with the other auto commits if the build or merge fails; `--no-promote` skips both; `--dry` checks).
+  A tree whose pose_defaults.py lacks --poses-only is skipped (says so).
+- **Test**: `Misc/quakevr/posepromote_test.sh <tree> [cfg]` (+ posepromote_test.py, quakevr/posepromote_test.cfg): a
+  fresh config's `vr_agrunt_pose_dump all` against every key of his cvar (part for part; the console's wrapped lines
+  joined), then the dry runs: his cfg 0, a copy with two keys changed 2, a copy with a key left out 0:
+  `posepromote: 60 passed, 0 failed`. Valid right after a promotion: between ships a failure means keys to promote.
+  Also: thrusttune_loop 1/0, agbayonet 1/0, adrigs 59/0 (its fixture quakevr/adrigs_test_poses.cfg now equals the
+  defaults: kept, harmless), agrunt 83 63/0, 84 20/0, 230 7/0.
