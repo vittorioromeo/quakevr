@@ -7013,3 +7013,14 @@ itself waits for splitscreen (agent/split). Nothing converted here.
   time) in one reload run that then took 1126 s instead of ~70.
 - Scripts (worktree scratch, not committed): q4_suite.sh, q4_rerun.sh, q4_cmp.py, q4_gen.sh, q4_warn*.sh,
   q4_msvc_all.sh.
+- **qc_cpp_compare after the generator change** (the author's game was running: low-impact runs, idle priority):
+  e1m1, hip1m1, arena_wave6, saveload equal; combat_48 equal 2 of 3 (and the old generator's C++ failed it once
+  too, with the interpreter's own side giving a different state from its earlier run: 432 vs 433 edicts at the
+  first checkpoint, so the scene itself varies between runs here); bots_dm4 equal 2 of 4 (old generator 1 of 1; the
+  interpreter against itself 3 of 3); one failing run had the server's time itself off by a frame's rounding (9.672
+  against 9.673 s at the second checkpoint: frame timing in the listen server with 4 players, not QuakeC), the other
+  differed first in the bots' hand positions and colours. The generator change only drops statements no path
+  reaches (diffing the old and new output: 443 counts, 289+7 returns and 147 gotos removed, nothing added or
+  changed), so these are the scenes' run-to-run variation, not the change; worth a look at where real time leaks
+  into fixed frames with maxplayers > 1 (open). `qc_cpp_compare.py` takes the worktree's name (run.sh's argument):
+  with its path (the docs said `<tree>`) every run printed nothing and the first scene failed; docstring and docs fixed.
