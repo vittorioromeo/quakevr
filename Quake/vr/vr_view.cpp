@@ -6848,11 +6848,6 @@ extern "C" void VR_SetupViewEntities()
         }
     }
 
-    if(flatplay::active() && !stereo::isRenderingEye())
-    {
-        crosshair::queueFlat(s); // flatscreen play: the headset's crosshair (vr_crosshair), the weapons as just placed
-    }
-
     if(!sharedOnce)
     {
         return; // (a later seat this frame: the effects' shared memories already stepped)
