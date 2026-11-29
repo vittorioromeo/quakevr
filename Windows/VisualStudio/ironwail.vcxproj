@@ -430,14 +430,31 @@
     <QvrQcCpp Condition="'$(QvrQcCpp)'=='' and '$(QVR_QC_CPP)'=='0'">0</QvrQcCpp>
     <QvrQcCpp Condition="'$(QvrQcCpp)'==''">1</QvrQcCpp>
     <QvrQcCppDir>$(MSBuildProjectDirectory)\..\..\build\qccpp\</QvrQcCppDir>
+    <!-- Opt-in build-speed switches (docs/vr-port/BUILD_SPEED.md; off by default, the author decides):
+         /p:QvrQcCppKeepTimes=1: a generated file whose text didn't change keeps its time (qc_passes.py's keep-times option),
+           so a QC edit compiles only the generated files it changed, not all ~820.
+         /p:QvrQcCppUnity=N: the generated files joined into N unity files (Misc/quakevr/qc_convert/qc_unity.py,
+           build\qccpp\qcu_NN.cpp) compiled instead of the ~820 files. -->
+    <QvrQcCppPassArgs Condition="'$(QvrQcCppKeepTimes)'=='1'"> --keep-times</QvrQcCppPassArgs>
+    <QvrQcCppUnity Condition="'$(QvrQcCppUnity)'==''">0</QvrQcCppUnity>
+    <QvrQcCppList>qc_sources.txt</QvrQcCppList>
+    <QvrQcCppList Condition="'$(QvrQcCppUnity)'!='0'">qcu_sources.txt</QvrQcCppList>
   </PropertyGroup>
   <Target Name="QvrQcCppGenerate" BeforeTargets="ClCompile" AfterTargets="QvrCompileQC" Inputs="@(QvrQcSource);$(QvrQcCompiler);$(QvrQcFlavourFile);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py" Outputs="$(QvrQcCppDir)qc_sources.txt" Condition="'$(QvrQcCpp)'=='1'">
     <MakeDir Directories="$(QvrQcCppDir)" />
     <Exec WorkingDirectory="$(QvrQcDir)"
           Command="&quot;$(QvrQcCompiler)&quot; $(QvrQcDefs)-O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 -cppout &quot;$(QvrQcCppDir).&quot;" />
     <!-- the readable pass over it (QC_TO_CPP.md 6 step 1.1): structured control flow (qc_passes.py flow) -->
-    <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py&quot; &quot;$(QvrQcCppDir).&quot; --passes flow" />
+    <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py&quot; &quot;$(QvrQcCppDir).&quot; --passes flow$(QvrQcCppPassArgs)" />
     <Touch Files="$(QvrQcCppDir)qc_sources.txt" />
+  </Target>
+  <!-- /p:QvrQcCppUnity=N (above): the unity files, after each regeneration or a change of N (qcu_groups.txt) -->
+  <Target Name="QvrQcCppUnityStamp" BeforeTargets="QvrQcCppUnityGen" Condition="'$(QvrQcCpp)'=='1' and '$(QvrQcCppUnity)'!='0'">
+    <WriteLinesToFile File="$(QvrQcCppDir)qcu_groups.txt" Lines="$(QvrQcCppUnity)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+  <Target Name="QvrQcCppUnityGen" BeforeTargets="ClCompile" AfterTargets="QvrQcCppGenerate" Inputs="$(QvrQcCppDir)qc_sources.txt;$(QvrQcCppDir)qcu_groups.txt;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_unity.py" Outputs="$(QvrQcCppDir)qcu_sources.txt" Condition="'$(QvrQcCpp)'=='1' and '$(QvrQcCppUnity)'!='0'">
+    <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_unity.py&quot; &quot;$(QvrQcCppDir).&quot; $(QvrQcCppUnity)" />
+    <Touch Files="$(QvrQcCppDir)qcu_sources.txt" />
   </Target>
   <!-- QVR: the built-in progs image (QC_TO_CPP.md section 6, step 2): progs.dat's tables as C++ data, without the
        interpreter's statements (Misc/quakevr/qc_convert/qc_image.py), loaded instead of the file (vr_qc_builtin_progs 1).
@@ -446,13 +463,13 @@
   <Target Name="QvrQcCppImage" BeforeTargets="ClCompile" AfterTargets="QvrQcCppGenerate" Condition="'$(QvrQcCpp)'=='1'">
     <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_image.py&quot; &quot;$(QvrProgsDat)&quot; &quot;$(QvrQcCppDir)qc_image.cpp&quot; --flavour $(QvrQcFlavour)" />
   </Target>
-  <Target Name="QvrQcCppSources" BeforeTargets="ClCompile" AfterTargets="QvrQcCppImage" Condition="'$(QvrQcCpp)'=='1'">
+  <Target Name="QvrQcCppSources" BeforeTargets="ClCompile" AfterTargets="QvrQcCppImage" DependsOnTargets="QvrQcCppUnityGen" Condition="'$(QvrQcCpp)'=='1'">
     <MakeDir Directories="$(IntDir)qccpp" />
     <!-- (two steps: added with a marker, then each marked item's own metadata extended. A %(...) in the adding
          ItemGroup would batch over every existing ClCompile item's metadata and add each file once per batch: 9
          copies with different options, all compiled every build) -->
     <!-- (the files the generator wrote, from its list: never a .cpp left in the folder by an older compile) -->
-    <ReadLinesFromFile File="$(QvrQcCppDir)qc_sources.txt">
+    <ReadLinesFromFile File="$(QvrQcCppDir)$(QvrQcCppList)">
       <Output TaskParameter="Lines" ItemName="_QvrQcCppList" />
     </ReadLinesFromFile>
     <ItemGroup>

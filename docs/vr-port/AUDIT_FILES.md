@@ -42,13 +42,33 @@ left alone: the engine verdict lines they cite still exist.
 - Outside the repo (his root, not touched): `quake-textures-png` 1.2 GB, `quake-backup-20261004`, six `ericw-tools-*` copies
   (~320 MB), `quakespasm-spiked-clean`, `pak12.pak`, loose `vrstart.*`, `vrfiringrange.*`, `e1m7.*`, `wofs.cfg`, `devlog-poster` 188 MB.
 
-### 3. Branches
+### 3. Branches (cleaned 2026-11-30 by agent/branches; was 184 remote / 433 local): one decision left
 
-Another job (his follow-up item 1: delete old/obsolete branches locally and on the remote, keep v004-v006 as history,
-investigate `pr75`) owns this; the first audit's findings, for reference: 159 of 184 remote and 426 of 433 local branches are
-merged into next; unmerged and worth a decision: `agent/xinstaller` (installer Linux phase 2), `linuxtest` (Steam Frame /
-Linux ARM64), `archive/old-solver-stacking`, `develop`, `develop2`, `quakevr-old` and the 2020 prototypes (tag, then delete),
-local `agent/qcconv2` (live), `pr75` (55 commits that exist nowhere else; push or tag it first).
+Done at his request: 165 remote branches deleted (155 merged into next, 10 old-history unmerged ones after tagging),
+and 420 local ones (414 merged `-d`, 3 patch-merged `-D` after `git cherry`, 2 ROUND26-note-only after tagging,
+local `develop` after tagging). Nothing is lost: every deleted merged branch is reachable through next, and every
+unmerged one has a tag `archive/<branch>` on origin (13 tags: `archive/develop`, `develop2`, `quakevr-old`,
+`develop_input_api`, `develop_otherinputs`, `develop_v003_2`, `develop_v003_3`, `develop_v0_0_3`, `qss_merge`,
+`arcanedimensiontest`, `agent/questnext`, `agent/promote1127b`, `pr75`). The lists are in the kit's
+`scratch/branches_plan.txt`.
+
+**Left on origin (16 plus upstream refs):** `next`, `master`, `vr-ironwail`, `agent/integ`; the historical records
+`v004`, `v005`, `v005-local`, `v005_clean`, `v005_rebased`, `v006`, `v006_qss_merge`, `v006_huge_qss_merge`,
+`v006_server_protocol_wip_merge`; and the real unmerged work `agent/xinstaller` (installer Linux phase 2),
+`linuxtest` (Steam Frame / Linux ARM64 port, 8 commits; check against next's `LINUX.md`),
+`archive/old-solver-stacking` (the paused own-solver stacking). `ironwail/master` and `ironwail/issue-102` are the
+upstream remote's refs.
+
+**Left locally (13):** `next`, `master`, and the branches checked out in the live worktrees (`agent/integ`,
+`agent/buildspeed`, `agent/cleanup1`, `agent/cleanup2`, `agent/cltags`, `agent/dazzle6`, `agent/qcconv2`,
+`agent/questspikes5`, `agent/scenefix2`, `agent/suitespeed`), plus `pr75`.
+
+**`pr75` = GitHub PR #75** (open draft, base next, head `frame-native` of kblood/quakevr), "Add experimental native
+ARM64/Linux OpenXR support for Steam Frame", by an outside contributor (Kasper Olesen), 57 commits 2026-10-11..16,
+640 files (about 239k of the 267k added lines are vendored SIMDe headers; the rest is the GLX/OpenXR binding,
+Misc/frame/ tools and docs). `git cherry` shows all 55 non-merge commits are not in next. Not junk; it overlaps
+`linuxtest` (same Steam Frame / Linux ARM64 goal). Kept as branch `pr75`, backed up as origin tag `archive/pr75`
+(it is also `refs/pull/75/head` on GitHub). It needs his decision: merge, ask for a split, or close.
 
 ### 4. Kit and trees
 

@@ -8726,6 +8726,25 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 ## scenefix2
 - Three scenes left a setting changed (scenario_check SCNLEAK): agrunt_thrustloop (vr_agrunt_test stays 243), beaststudio (vr_agrunt_freeze), flat_proc_reload_new (vr_test_give_wid 5). Each now has a "cvar <name> <default>" line (0, 0, -1) so the scenario system saves the value and puts it back at the end. Scene files only. NOT run: the disk was full (0-3 GB free, other trees) and the build failed with no space on device.
 
+## buildspeed: build-speed research: unity build of the C++ QuakeC, a QC-edit recompile fix, compile caches, linting (branch agent/buildspeed, 2026-11-29)
+
+- **Measured and written up**: docs/vr-port/BUILD_SPEED.md, "Unity builds, compile caches and linting" (the times
+  table, setup steps, risks, recommendation).
+- **Opt-in switches (off by default; MSBuild properties, /p: or the environment)**:
+  - `QvrQcCppKeepTimes=1`: `qc_passes.py --keep-times`. Fixes why every QC edit recompiled all 823 generated files
+    (FTEQCC compares its raw output with the pass-rewritten file on disk, so every file got a new time): a body edit
+    96-148 s -> 26 s.
+  - `QvrQcCppUnity=N`: `Misc/quakevr/qc_convert/qc_unity.py` joins build/qccpp into N unity files (qcu_NN.cpp, the
+    constants merged, `#line` per file); N=32: clean rebuild 227 -> 86 s, a globals-shifting QC edit 103 -> 49 s.
+    Smoke set both modes on the unity exe: 38 cases, 0 differ.
+- **Tools**: `Misc/quakevr/compile_db.py` (compile_commands.json from MSBuild's clang-cl tracking log; git-ignored
+  output) for clang-tidy/clangd/clang-include-cleaner (all in VS 2026's LLVM 22.1.3).
+- **Findings**: engine unity not practical yet (1,243 file-local names defined in 2+ Quake/vr files); objects are
+  byte-identical across trees only with a relative source path + `-ffile-prefix-map` + `-fdebug-compilation-dir=.` +
+  `-gno-codeview-command-line` + `/Brepro`; no cache tool installed (needs approval); clang-tidy sample 317 warnings,
+  mostly noise, no real bug; 4 truly dead functions (applyStandalone, clearGoals, idCheck, setProvider).
+- **Open**: making the switches defaults (his call), the Android side (vr.cmake option for qcu_sources.txt, ccache
+  launcher), a cache tool after approval.
 ## Code audit: A/B flags, cvars to promote, debug-only cvars, dead paths (branch agent/auditcode, 2026-11-30)
 - Audit only, no code changed: docs/vr-port/AUDIT_CODE.md (his words 2026-11-30). 52 A/B switches in 9 groups (~1,300 C++ lines of old paths; the QC-vs-engine compare modes after the conversion), 3 cvars to promote (vr_attach_dagger_x/y/z) and 3 to ask about (vr_gore_dents, vr_flat_taa, vr_climb), 655 debug-only cvars with a proposed QVR_DEVCVAR table (constants in a release, as the tunables), 20 uncalled C++ functions (~100 lines), 72 uncalled QC functions (~2,000 lines, after the conversion), 5 default-off experiments nobody turns on, no #if 0 in our code.
 - Each item has its file:line, default, readers, test setters and first commit; nothing is removed until he says yes. Scan scripts: scratch/auditcode/ (not committed).
@@ -8736,3 +8755,6 @@ Audit only, no deletions: [AUDIT_FILES.md](AUDIT_FILES.md) (assets: 1 unused sou
 ## cleanup2 (branch agent/cleanup2, 2026-11-30)
 
 Removed 184 one-off test scripts that only documents named (history keeps them) and reduced their doc mentions to the test name; 45 candidates were kept on purpose (tools, generators, imported modules, splitscreen drivers: AUDIT_FILES.md section 1). Docs: ROUND21-25 and 21 finished or superseded documents moved to `archive/` (index: `archive/README.md`; data files in `archive/data/`), QUEST_PLAN merged into QUEST_OPTIMISATIONS (Part 1 the plan, Part 2 the ledger), `docs/README.md` regenerated as a full index, 29 broken links fixed, every reference to a moved file rewritten (also in code comments, scenarios and `.gitattributes`: `archive/ROUND2x.md`).
+## branches (2026-11-30)
+
+Deleted 165 obsolete remote branches and 420 local ones (merged into next, or tagged first); 13 archive/* tags pushed to origin keep the unmerged ones. Kept: next, master, vr-ironwail, agent/integ, v004-v006 records, xinstaller, linuxtest, old-solver-stacking, worktree branches, pr75 (open draft PR #75 from an outside contributor, Steam Frame ARM64/Linux port, backed up as tag archive/pr75; needs his decision). AUDIT_FILES.md section 2 updated.

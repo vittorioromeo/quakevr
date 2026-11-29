@@ -14,6 +14,7 @@ qc_convert.sh --fast):
            state; the switch decides the runaway guard (call depth and loop iterations) first.
 A file already rewritten by a pass says so on its second line and is skipped by that pass. Functions with a line of
 a shape the parser does not know are left as they are (counted). --check: rewrite nothing, print the counts.
+--keep-times: a file whose final text is unchanged since the last run gets its old time back (keep_times below).
 Ends with "qc_passes: N files, M functions rewritten, K left as goto".
 """
 import os
@@ -353,9 +354,44 @@ def main():
             if not check:
                 with open(path, "w", encoding="utf-8", newline="") as fh:
                     fh.write(new)
+    kept = keep_times(d, files) if "--keep-times" in args and not check else 0
     print(f"qc_passes: {stats['files']} files, {stats['functions']} functions rewritten, {stats['gotos']} left as goto"
-          f", {stats['unknown']} functions of unknown shape")
+          f", {stats['unknown']} functions of unknown shape" + (f"; {kept} unchanged files' times kept" if kept else ""))
     return 0
+
+
+def keep_times(d, files):
+    """--keep-times (ironwail.vcxproj /p:QvrQcCppKeepTimes=1; docs/vr-port/BUILD_SPEED.md): FTEQCC's -cppout leaves a
+    file alone when its text is unchanged, but it compares its raw output with the file on disk, which this script
+    rewrote: every file a pass changes is written twice on every QC compile and gets a new time, so MSBuild compiled
+    all ~820 generated files after any QC edit. Here a file whose final text is the same as after the last run gets
+    that run's time back (.qc_passes_times.json: name -> text hash, time), so only the files that changed compile."""
+    import hashlib
+    import json
+    db_path = os.path.join(d, ".qc_passes_times.json")
+    try:
+        with open(db_path, encoding="utf-8") as fh:
+            db = json.load(fh)
+    except (OSError, ValueError):
+        db = {}
+    kept = 0
+    new_db = {}
+    for f in files:
+        path = os.path.join(d, f)
+        with open(path, "rb") as fh:
+            h = hashlib.sha1(fh.read()).hexdigest()
+        st = os.stat(path)
+        old = db.get(f)
+        if old and old[0] == h:
+            if st.st_mtime_ns != old[1]:
+                os.utime(path, ns=(old[1], old[1]))
+                kept += 1
+            new_db[f] = old
+        else:
+            new_db[f] = [h, st.st_mtime_ns]
+    with open(db_path, "w", encoding="utf-8") as fh:
+        json.dump(new_db, fh)
+    return kept
 
 
 if __name__ == "__main__":
