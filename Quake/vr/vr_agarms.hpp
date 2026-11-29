@@ -120,6 +120,7 @@ struct Placed
     // The arm's bones as solved (rest -> now, model space): its upper arm, forearm and hand (the authored rig's arms are
     // laid on these within its limits: vr_rig2_game.cpp).
     rigpose::Rigid upperM[2], foreM[2], handM[2];
+    glm::vec3 wristAt[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each wrist as solved (model space): the dazzle shield's head clearance turns the hand about it
     // The IK stretch used by each arm (its upper arm and forearm lengthened alike; 1 none: in reach) and the most it
     // could (Targets::stretch eased). The bones above take the rest joints to the stretched ones: the upper arm the
     // shoulder (its elbow at the stretched length along it), the forearm the elbow, the hand the wrist.

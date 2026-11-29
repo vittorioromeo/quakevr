@@ -248,6 +248,7 @@ struct ArmPoseMsg
     // LPos/LTurn): its grip on the right weapon moved and turned (the weapon's frame), the free hand's (its body's space).
     bool offKeyed{false};
     bool keyGun{false}; // its key's Off Hand On the Gun (the block's 32): cupped even with a pistol carried low
+    bool shield{false}; // the dazzle shield up (the block's 64, the engine's writer): its weapons kept out of its drawn head (headClear*)
     glm::vec3 gripPos{0.f}, gripTurn{0.f};
     glm::vec3 freePos{0.f}, freeTurn{0.f};
     float stretch{1.f}; // its kind and class's IK stretch (agpose::stretch; the block's 16)

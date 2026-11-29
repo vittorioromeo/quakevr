@@ -2652,6 +2652,7 @@ void solveCore(SolveJob& j)
         out.upperM[s] = arms[s].U;
         out.foreM[s] = arms[s].F;
         out.handM[s] = arms[s].H;
+        out.wristAt[s] = rigpose::apply(arms[s].H, m->side[s].W);
         out.chest = C;
         out.reach[s] = arms[s].miss;
         out.pushed[s] = pushedBy[s];
@@ -2972,6 +2973,7 @@ bool lodReuse(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig,
         }
         out.hand[s] = compose(byHand[s], p.hand[s]);
         out.handM[s] = compose(byHand[s], p.handM[s]);
+        out.wristAt[s] = rigpose::apply(byHand[s], p.wristAt[s]);
         out.upperM[s] = compose(byChest, p.upperM[s]);
         out.foreM[s] = compose(byChest, p.foreM[s]);
         out.elbow[s] = rigpose::apply(byChest, p.elbow[s]);
