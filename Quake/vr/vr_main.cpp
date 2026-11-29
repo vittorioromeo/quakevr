@@ -126,6 +126,7 @@
 #include "vr_scenario.hpp"
 #include "vr_lightstyle.hpp"
 #include "vr_menuui.hpp"
+#include "vr_vkeyboard.hpp"
 #include "vr_motion.hpp"
 #include "vr_zancle.hpp"
 #include "vr_holstersetup.hpp"
@@ -2365,6 +2366,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_prop_heads", props::heads_f); // the monster heads' prop slots and their weights (vr_props.cpp)
     Cmd_AddCommand("vr_gloves_reload", render::glovesReload_f); // the gloves' painted leather read again (vr_render.cpp)
     VR_FileCacheRegisterCommands();
+    vkeyboard::registerCommands(); // vr_keyboard_test, _reset, _info (vr_vkeyboard.cpp)
     bindsetup::registerCommands(); // menu_bindsetup, vr_bindsetup_print/_test/_detect_test (vr_bindsetup.cpp)
     jobs::registerCommands();
     animsmooth::registerCommands();
@@ -2841,6 +2843,7 @@ extern "C" void VR_BeginFrame()
         rigstudio::clientFrame(); // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
         waveeditor::clientFrame(); // vr_waveeditor: likewise (never both: it won't open with the studio's up)
         weaponstudio::clientFrame(); // vr_weaponstudio: likewise (flat screen: its own window; never with the other two)
+        vkeyboard::frame(); // the floating keyboard: the field typed into followed, vr_keyboard_test's step
     }
 
     // Update the hands now, before the move is built (it carries the aim in the view angles).

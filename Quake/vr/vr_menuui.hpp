@@ -126,6 +126,9 @@ void update(const hands::State& s);
 // hand moves (the key still sent: the sliders' fine modifier until then).
 [[nodiscard]] bool gripButton(int hand, bool down);
 
+// A hand's laser: where it starts and its direction, at the pose the eyes are drawn with (the floating keyboard's).
+[[nodiscard]] bool laserRay(const hands::State& s, int hand, glm::vec3& origin, glm::vec3& dir);
+
 // A stick was pushed in the menus: a grip held on the panel's face is the fine modifier then, never a grab.
 void sticksPushed();
 

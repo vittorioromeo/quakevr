@@ -64,6 +64,7 @@ extern "C" void M_Main_RowsExtent(float* left, float* right); // menu.c: the mai
 #include "vr_units.hpp"
 #include "vr_window.hpp"
 #include "vr_flatholster.hpp"
+#include "vr_vkeyboard.hpp"
 
 #include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -2196,6 +2197,31 @@ bool inHeadset()
     return vrActive() && key_dest == key_menu && m_state != m_none;
 }
 
+bool laserRay(const hands::State& s, int hand, glm::vec3& origin, glm::vec3& dir)
+{
+    return pointerRay(s, hand, origin, dir);
+}
+
+// The drop-down console in the headset (vrkeyboard): the laser on its panel is its mouse (Con_VRPointer): its buttons,
+// its bottom edge dragged, the scroll bar, a selection.
+[[nodiscard]] bool consoleLaser()
+{
+    return vrActive() && key_dest == key_console;
+}
+
+// The laser's spot on the console's panel as a window position, given to the console as its mouse.
+void consolePoint(const Hit& hit, bool force)
+{
+    const glm::ivec2 p{glx + static_cast<int>(hit.uv.x * glwidth), gly + static_cast<int>((1.f - hit.uv.y) * glheight)};
+    SentMouse& sent = sentMouse[0];
+    Con_VRPointer(true, p.x, p.y);
+    if(force || p != sent.window)
+    {
+        sent.window = p;
+        Con_Mousemove(p.x, p.y);
+    }
+}
+
 bool flatPanel()
 {
     return vr_menu_flat_vr_style.value && !vrActive() && key_dest == key_menu && m_state != m_none;
@@ -2283,10 +2309,20 @@ void update(const hands::State& s)
 {
     menu::tidyInstances(); // (the menu closed, or a panel after the first left the VR pages)
     const bool on = inHeadset(); // (the laser meets the panel in the eyes, or the runtime's: intersect)
+    const bool console = consoleLaser();
     for(int h = 0; h < HAND_COUNT; h++)
     {
-        hits[h] = on ? intersect(s, h) : Hit{};
+        hits[h] = (on || console) && !vkeyboard::laserOn(h) ? intersect(s, h) : Hit{};
     }
+    if(console)
+    {
+        if(hits[pointingHand].valid)
+        {
+            consolePoint(hits[pointingHand], false);
+        }
+        return;
+    }
+    Con_VRPointer(false, 0, 0);
     updateGrab(s, on);
 
     // Each laser moves the mouse of the menu it is on (a held trigger keeps to its panel). With several panels both hands
@@ -2990,6 +3026,19 @@ int triggerKey(int hand, bool down, int key)
         return key;
     }
 
+    // The drop-down console: the laser on its panel clicks as its mouse (its buttons, its bottom edge, a selection).
+    if(consoleLaser())
+    {
+        if(!hits[hand].valid)
+        {
+            return key;
+        }
+        pointingHand = hand;
+        consolePoint(hits[hand], true);
+        mouseHeld[hand] = true;
+        heldMenu[hand] = 0;
+        return K_MOUSE1;
+    }
     // Binding a key takes the trigger as itself.
     if(!inHeadset() || M_WaitingForKeyBinding())
     {
@@ -3027,12 +3076,20 @@ void drawHandLaser(const hands::State& s, int h); // (a hand's laser and the fra
 
 void drawInEye(const hands::State& s)
 {
-    if(!inHeadset() || !s.valid)
+    if((!inHeadset() && !consoleLaser()) || !s.valid)
     {
         return;
     }
-    drawPreview(s);
+    if(inHeadset())
+    {
+        drawPreview(s);
+    }
     drawHandLaser(s, pointingHand);
+    if(const int other = 1 - pointingHand; vkeyboard::laserOn(other))
+    {
+        drawHandLaser(s, other); // (the other hand's on the floating keyboard)
+        return;
+    }
     // With several panels, the other hand's laser too where it is on (or holds) a panel the pointing hand's is not on: one
     // laser a panel, each moving its own panel's mouse (update).
     const int other = 1 - pointingHand;
@@ -3050,6 +3107,11 @@ void drawHandLaser(const hands::State& s, int h)
     glm::vec3 start, dir;
     if(!pointerRay(s, h, start, dir))
     {
+        return;
+    }
+    if(glm::vec3 onKeyboard; vkeyboard::laserOn(h, &onKeyboard))
+    {
+        drawLaser(start, onKeyboard, true, false, 1.f); // (on the floating keyboard: vr_vkeyboard.cpp)
         return;
     }
     const Hit hit = intersect(s, h);
@@ -4601,6 +4663,11 @@ extern "C" int VR_MenuPadKey(int key, int down)
         if(menuPad.aMouse)
         {
             return -1; // (held: one click, no repeats)
+        }
+        if(vkeyboard::flatClick(menuPad.x, menuPad.y))
+        {
+            menuPad.clicks++;
+            return -1; // (a key of the floating keyboard: vr_vkeyboard.cpp)
         }
         menuPad.aMouse = true;
         menuPad.clicks++;

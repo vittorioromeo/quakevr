@@ -1194,6 +1194,17 @@ QVR_CVAR(vr_sbar_offset_yaw, "1.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_sbar_offset_roll, "-0.3", CVAR_ARCHIVE)
 QVR_CVAR(vr_height_calibration, "1.646099", CVAR_ARCHIVE)
 QVR_CVAR(vr_menu_distance, "150", CVAR_ARCHIVE)
+// The floating keyboard (vr_vkeyboard.cpp): shown with the menus (0 never); on a flat screen 0 never, 1 with a gamepad as the
+// last input, 2 always (Search, Console, Map Library); its place from the menu panel's bottom middle (cm right, up,
+// towards you: its top edge), its width (a share of the panel's), its tilt back (degrees). Dragged and resized with the laser.
+QVR_CVAR(vr_keyboard, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_keyboard_flat, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_keyboard_flat_size, "0.6", CVAR_ARCHIVE) // its width on a flat screen, a share of the window's
+QVR_CVAR(vr_keyboard_x, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_keyboard_y, "-4", CVAR_ARCHIVE)
+QVR_CVAR(vr_keyboard_z, "18", CVAR_ARCHIVE)
+QVR_CVAR(vr_keyboard_size, "0.8", CVAR_ARCHIVE)
+QVR_CVAR(vr_keyboard_tilt, "35", CVAR_ARCHIVE)
 QVR_CVAR(vr_menu_status, "1", CVAR_ARCHIVE)            // a status box in the menus' top right corner (vr_menuui.cpp): VR / mock / flat, the runtime, the resolution rendered, the target rate, fps, CPU/GPU ms, RAM/VRAM
 QVR_CVAR(vr_menu_version, "1", CVAR_ARCHIVE)           // the version box (with the Support on Ko-fi link) in the menus' bottom right corner (vr_menubrand.cpp): "Quake VR: UNLEASHED - v0.9", "by Vittorio Romeo"
 QVR_CVAR(vr_menu_link_dryrun, "0", CVAR_NONE)       // the menus' links (the version box's "Support on Ko-fi", the update notice: vr_menubrand.cpp) print the address instead of opening the browser (tests; the kit's hidden runs, QVR_TEST_HIDDEN, never open it either)

@@ -366,6 +366,61 @@ void qvr::menu::openMaps()
     openMapsPage();
 }
 
+// The floating keyboard's text fields (vr_vkeyboard.cpp): the current VR page's, its text, set from the keyboard's
+// history row.
+qvr::menu::TextField qvr::menu::textField()
+{
+    if(m_state != m_vr)
+    {
+        return TextField::None;
+    }
+    const int page = ui().page;
+    return page == pageIndex(pageSearch)    ? TextField::Search
+           : page == pageIndex(pageConsole) ? TextField::Console
+           : page == pageIndex(pageMaps)    ? TextField::Maps
+                                            : TextField::None;
+}
+
+za::String qvr::menu::fieldText(TextField field)
+{
+    switch(field)
+    {
+        case TextField::Search: return search.query;
+        case TextField::Maps: return mapPage.query;
+        case TextField::Console: return za::String{key_lines[edit_line] + 1};
+        default: return za::String{};
+    }
+}
+
+void qvr::menu::setFieldText(TextField field, const char* text)
+{
+    switch(field)
+    {
+        case TextField::Search:
+            search.query = za::String{text};
+            runSearch();
+            break;
+        case TextField::Maps:
+            mapPage.query = za::String{text};
+            mapsShown();
+            break;
+        case TextField::Console:
+            q_strlcpy(key_lines[edit_line] + 1, text, MAXCMDLINE - 1);
+            key_linepos = static_cast<int>(strlen(key_lines[edit_line]));
+            key_tabpartial[0] = '\0';
+            key_tabhint[0] = '\0';
+            break;
+        default: break;
+    }
+}
+
+// A letter from the floating keyboard on a page without a text field: Search, the letter typed after what was there.
+void qvr::menu::typeIntoSearch(char ch)
+{
+    openSearchPage();
+    typeInSearch(ch);
+}
+
 // maps_page [text]: the Map Library page, with the text typed in (as vr_menu_search is for the Search page).
 void qvr::menu::mapsPage_f()
 {
@@ -1652,7 +1707,7 @@ void qvr::menu::flashTest_f()
 // vr_menu_search_filter_test (Debug > Tools; archive/ROUND25.md, "searchfilter"): Search's filter row (Show: Both, Cvars,
 // Tunables). The results for a text under each choice (Cvars: no tunable; Tunables: tunables only; Both: the two
 // together), then each way of choosing: the mouse's click on Tunables, the laser's trigger on Cvars, the sticks (up
-// from the keys onto the row, across, A; down: the keys again). A release build: no row (its layout has none, the
+// from the first result onto the row, across, A; down: the recent list or the results). A release build: no row (its layout has none, the
 // filter refused), every result shown. Phases (each queues the next itself): start, open, mouse, laser. The filter and
 // the text are put back. Ends with its verdict line.
 namespace
@@ -1751,18 +1806,19 @@ void qvr::menu::searchFilterTest_f()
             "the laser's trigger on Cvars: the settings' results");
         check(search.hoverFilter == SearchCvars, "the laser over Cvars lights it");
         Cbuf_AddText("vr_mock_laser off\n");
-        // The sticks: up from the keys' top row onto the row (its first button), across twice, A; down again.
-        search.hoverKey = search.hoverResult = search.hoverRecent = search.hoverFilter = -1;
-        search.focusRecent = search.focusResult = search.focusFilter = -1;
-        search.focusKey = 0;
+        // The sticks: up from the first result onto the row (its first button), across twice, A; down again.
+        search.hoverResult = search.hoverRecent = search.hoverFilter = -1;
+        search.focusRecent = search.focusFilter = -1;
+        search.focusResult = 0;
         searchKey(K_UPARROW);
-        check(search.focusFilter == SearchBoth && search.focusKey < 0, "up from the keys: the filter row's Both");
+        check(search.focusFilter == SearchBoth && search.focusResult < 0, "up from the first result: the filter row's Both");
         searchKey(K_RIGHTARROW);
         searchKey(K_RIGHTARROW);
         searchKey(K_ABUTTON);
         check(search.filter == SearchTunables && allOf(true), "across to Tunables and A: chosen");
         searchKey(K_DOWNARROW);
-        check(search.focusFilter < 0 && search.focusKey >= 0 && search.focusKey < 10, "down from the row: the keys' top row");
+        check(search.focusFilter < 0 && (search.focusRecent == 0 || search.focusResult >= 0),
+            "down from the row: the recent list or the results");
         finish();
     }
 }
@@ -2122,19 +2178,19 @@ void qvr::menu::selectEnd(int dir)
 {
     if(m_state == m_vr && ui().page == pageIndex(pageSearch))
     {
-        // From the corner's buttons: the filter row's choice (a development build's), else the keys.
-        search.focusKey = searchFilterShown ? -1 : 0;
+        // From the corner's buttons: the filter row's choice (a development build's), else the first result.
         search.focusFilter = searchFilterShown ? search.filter : -1;
+        search.focusResult = searchFilterShown || search.results.empty() ? -1 : search.resultScroll;
         return;
     }
     if(m_state == m_vr && ui().page == pageIndex(pageConsole))
     {
-        consolePage.focusKey = 0;
-        return;
+        return; // (the console's line: typed with the floating keyboard)
     }
     if(m_state == m_vr && ui().page == pageIndex(pageMaps))
     {
-        mapPage.focusKey = 0; // from the corner's buttons: the keys
+        mapPage.focusResult = mapPage.results.empty() ? -1 : mapPage.resultScroll; // from the corner's buttons: the list
+        mapPage.focusButton = mapPage.results.empty() ? 0 : -1;
         return;
     }
     if(m_state == m_vr)
