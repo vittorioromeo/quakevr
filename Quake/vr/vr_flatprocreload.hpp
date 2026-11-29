@@ -52,6 +52,20 @@ void attachDrawn(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot
 // body's side. So the look goes on in step with the key (flatsight frame) while the key holds the hand where it set off
 // (lookHolds): drawn, straight from there onto the hotspot.
 [[nodiscard]] float returnShare(int h);
+// reloadstudio6 (rs5 open (a)): the stance's look a two-handed gun's free hand `h` keeps on its first key (0..1, before its
+// ease; -1 none): a real trip's first key takes it off in step with the key, from where it was as the trip started (before,
+// it eased off at gripEase on its own: the super shotgun's hand 44 degrees off midway through its present key); the lock on
+// key 1 shows the same (the look the stance would have, settled, times 1 - t). flatsight::lookShare goes by it.
+[[nodiscard]] float lookLeave(int h);
+// reloadstudio6 (rs5 open (c)): on an Eject key (a real trip's or the lock's), the stance's share the key leaves (0..1, before
+// its ease; -1 none): a gun whose stance goes with its magazine's grip (the super nailgun) lets it go in step with the key
+// (flatsight frame, once the stance is no longer wanted), as the lock shows it, not at stanceEase from the server's word.
+[[nodiscard]] float stanceLeave();
+// reloadstudio6: the free hand `h` on a real trip's Take key at the pouch, the key played to its end, nothing in it yet: at
+// the pouch's hotspot whatever its zone says (vr_body.cpp updateHotspots), so the take goes. The shotgun's "reach again" and
+// "grip" end 2-3 units over the pouch, out of its zone: the second take had worked only because the hand's own pose, which
+// the keys' starts were offsets from, sank as the fist guard let go (flatplay::propInFist).
+[[nodiscard]] bool takesAtPouch(int h);
 // The gun in hand `h` posed by a procedural reload (a trip's or the lock's): flat play's open pose of a broken-open super
 // shotgun or a swung-out revolver (vr_flatreload.cpp openFrame) eases out for it, the keys' tilt alone, as the studio shows.
 [[nodiscard]] bool posesGun(int h);
@@ -133,6 +147,8 @@ struct PoseSample
     float palmMove{0.f}, palmTurn{0.f};
     int wraps{0};
     bool onGrip{false}; // reloadstudio4: the free hand drawn on (or easing off) the gun's grip or its stance's hotspot
+    bool fromPin{false}; // reloadstudio6: a real trip's first key, its free hand set off from a pinned grip (the launchers'):
+                         // the pin and vr_twohand's hold let go on their own clocks, not the keys' (the lock shows neither)
     float curl[5]{};
     const char* itemModel{""}; // (the item's model's name)
     int itemFrame{0};

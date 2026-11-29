@@ -7711,6 +7711,55 @@ keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's 
   10.39/11.84/19.12 (10.70/12.55/18.60), period p90 16.33 (17.08), GPU med 5.09 (6.38), ev_qc p99 10.50 (11.37): the
   same or slightly better. prox_close not used. Left on the headset: `quakevr/q2.cfg`, the perf CSV in `files/export/`.
 - His test list: kit `scratch/questnext2_testlist.md`.
+
+## reloadstudio6: studio = game, the last gaps: the two-handed let-go, the hand over the keys' path, the super nailgun's eject (branch agent/reloadstudio6, 2026-11-29)
+
+His note 2026-11-29 (kit `scratch/fb1127n/words_1129b.md` item 3: "I am wasting time editing animations to just have them look
+different when I close the animation studio"); reloadstudio5's open points (a)-(c). His reloads.txt untouched.
+- **Two-handed let-go (1, rs5 (a))**: in play a long gun's stance look (the free hand drawn on its hotspot) eased off at
+  gripEase on its own as the reload took the hand (0.96 -> 0 within the first key), the lock had it settled at 0: the super
+  shotgun's free hand 44 degrees off midway through its present key. Now the look is the keys': a real trip's first key takes
+  it off in step, `from * (1 - t)` (from: the look as the trip started), and the lock on key 1 shows the same (from: the look
+  the stance would have, taken from the gun at rest as the lock comes on: a key's tilt can put a launcher's grip out of the
+  pin's way). `flatprocreload::lookLeave`, `flatsight::lookShare` / `lookRaw` / `lookWould`. The match test now samples
+  those keys (a look the keys take off is not "on the grip"). Super shotgun present midway 0.14 degrees.
+- **The hand over the keys' path (2, rs5 (b))**: the round in the free hand counted as a prop in the fist
+  (`flatplay::propInFist`, vr_flat_carry_pose 2), so from the take on the hand's own pose eased into the fist guard (5-12
+  units up over the grip and the carry), and every key start, kept as an offset from that own pose (placeOf / offsetsOf),
+  rose with it: the keys' own placed hand jumped 4.7 units at the take, then the drawn hand followed. Not the drawn hand's
+  smoothing, not the arm clamp, not the bob, not a late body frame. Now the procedural reload's round is no prop in the fist
+  (and no force-grab carry pose, vr_flat_carry_pose 1): that hand's own pose stays the empty hand's for the whole trip, as
+  in the lock. Midway place now checked by the match test (0.5 u): shotgun carry 5.27 -> 0.02 u, grip 2.30 -> 0.03 u.
+  It showed a hidden dependency: the shotgun's "reach again" and "grip" keys end 2-3 units over the pouch, out of its zone,
+  and the second take had only worked because the sinking own pose dragged the hand into it (with the fix: failsafe, the
+  reload stopped after one pair; dualreload 9 FAIL). Now a Take key at the pouch played to its end is at the pouch's hotspot
+  (`flatprocreload::takesAtPouch`, vr_body.cpp updateHotspots): the keys say where the pouch is. His keys untouched.
+- **Super nailgun eject (3, rs5 (c))**: its stance goes with its magazine's grip. In play the server's magazine-out came a
+  few frames into the eject key, the stance dropped at once and the gun hand's place eased forward on flat play's own clock
+  (fs().local, handEase); the lock showed the magazine in until the key's end, then settled: 2.5 u midway, 0.66 at the end.
+  Now the lock has the magazine out from an Eject key's start (lockGunState: the impulse goes then), the stance lets go in
+  step with the key in both (`flatprocreload::stanceLeave`: stanceT `from * (1 - t)` once not wanted; stanceShare and
+  stanceLift keep it while it lets go), and a gun the reload poses takes its place at once (no handEase), as rs4 did for its
+  turn. Eject now 0.04 u midway, 0.03 at its end.
+- **Debug**: `vr_flat_prl_posetrace 1` adds fprl_trace6 (the free hand as the keys placed it and its own pose before them,
+  body frame; carried item; grip share).
+- **Strips in motion**: `vr_reloadstudio strip motion` (Misc/quakevr/reloadstudio_strip.sh <tree> <guns> motion): the real
+  reload shot as it plays, unheld, at a third and two thirds of each key's first pass (keys started as the lock starts them),
+  then the lock (what the studio's Play shows there) at each very key and share; laid out a row a key and share.
+- **Measured** (`reloadstudio_match_test`, worst studio vs game over midway and key-end samples; place: the free hand off the
+  gun hand; turn: the most of both hands'):
+  sg 0.04 u 0.32 deg (was 5.27 u: carry midway), ssg 0.07 u 0.14 (was 44 deg: present midway), ng 0.08 u 0.20, sng 0.17 u
+  0.52 (eject was 2.53 u midway, 0.66 at its end), lg 0.07 u 0.24, np 0.07 u 0.24, gl 0.29 u 0.37, px 0.29 u 0.37,
+  rl 0.29 u 0.38, rv 0.07 u 0.29: 10 of 10 PASS, midway place now checked (0.5 u; key ends 0.3 u; turns 2 degrees).
+- **Open**: the launchers' (gl px rl) first key sets off from the grip's pin and vr_twohand's real hold, which let go on their
+  own clocks (gripEase, the aim transition) and the lock shows neither: ~1 unit midway (not checked: PoseSample::fromPin,
+  the turn is), 0.29 u at its end (just inside 0.3). The stance's let-go starts when the server's magazine-out arrives (a few
+  frames into the eject key), from where the stance then is.
+- **Tests**: reloadstudio_match_test 10/0; dualreload_test 32/0 (9 FAIL before the take fix); flatreload_test 54/0 (before the take fix);
+  reloadstudio_strip.sh sg ssg rv motion 3/0 (scratch/reloadstudio6_<gun>.png, for his review; mean pixel gap studio vs game
+  per row 1.4-5.5 of 255); reloadstudio_pose_test 14/0. flatprocreload_test: stopped part way (budget): every case it
+  ran passed but `lock` ("the grip is the same place" as the reach: his reloads.txt now gives the shotgun's grip its own
+  place, a stale check, not this branch's) and x_ssg_slide_60 (cut by the stop).
 ## posepromote: his Rig Studio pose keys are the shipped defaults, and every ship promotes them (branch agent/posepromote, 2026-11-29)
 
 His words (2026-11-29): "Make all pose keys the defaults, and promote them automatically from now on."

@@ -110,6 +110,9 @@ struct Trip
     float prevT{0.f}, prevGt{0.f};
     float startOpen{0.f};        // reloadstudio5: the gun's open pose share (before its ease) taken over at the trip's start
     bool firstKey{false};        // reloadstudio5: the key playing is the trip's first (the grip's let-go goes with it)
+    float lookFrom{0.f};         // reloadstudio6: the stance's look on the free hand as the trip started (lookLeave)
+    float stanceFrom{0.f};       // reloadstudio6: the stance's share as the key started (stanceLeave)
+    float pinFrom{0.f};          // reloadstudio6: the grip's pin on the free hand as the trip started (PoseSample::fromPin)
     float attachFrom{0.f};       // reloadstudio5: the drawn free hand's share on the drawn gun at the key's start (attachAt)
     Offsets from;                // the key's start
     Offsets last;                // the hands as applied last
@@ -166,6 +169,7 @@ struct ProcState
     const char* lastCancel{"-"};
     float grip{0.f};             // the free hand's fingers on the item (gripShare), before its ease
     glm::vec3 appliedPos{0.f}, appliedRot{0.f}; // reloadstudio4: the free hand as the keys placed it last (the lock's or the trip's; world)
+    glm::vec3 ownPos{0.f};       // reloadstudio6: the free hand's own pose as the keys found it last (world; the posetrace's)
 };
 
 // split21: the trip, the item's memories, the drawn gun and the lock are each seat's (seat::Part::FlatProcReload, seatState
@@ -306,6 +310,8 @@ struct Lock
     int key{0};        // the key held (from 0), its end pose; or the key the scrub is in
     float t{1.f};      // the scrub's share of that key (1: its end)
     int shown{-100};   // the lock value last announced
+    float lookFrom{0.f}; // reloadstudio6: the stance's look the free hand would have, settled, as the lock came on (lookLeave)
+    float stanceFrom{0.f}; // reloadstudio6: and the stance's own share (stanceLeave)
     int gun{HAND_MAIN};
     int free{HAND_OFF};
     int weapon{0};
@@ -535,6 +541,7 @@ void startKey(int key, const char* why)
     t.actionSent = false;
     t.atPort = false;
     t.holdKnown = false;
+    t.stanceFrom = flatsight::stanceRaw();
 }
 
 // The trip over: the hands at their own (the gun's tail eased out by the last key).
@@ -1207,6 +1214,13 @@ bool lockFrame(int value)
         ps().trip = Trip{}; // (a trip under way dropped: the server's give-up ends its side, the round refunded)
     }
     const Reload& r = *reloadOf(weaponOf(g));
+    if(!lk().on || lk().gun != g || lk().weapon != r.weapon)
+    {
+        // reloadstudio6: taken from the gun at rest (last frame's stance, before the lock's poses): a key's tilt can put a
+        // launcher's grip out of the pin's way (flatsight carryToGrip) and the look would seem to take the hand.
+        lk().lookFrom = flatsight::lookWould(1 - g);
+        lk().stanceFrom = flatsight::stanceRaw();
+    }
     lk().on = true;
     lk().gun = g;
     lk().free = 1 - g;
@@ -1266,6 +1280,7 @@ void applyLock(hands::State& s)
         keyEnd(s, lk().free, lk().gun, *r, lk().key - 1, from, from);
     }
     const float gt = za::clamp(lk().t * reloadsys::handTime(r->keys[lk().key]) / reloadsys::gunTime(r->keys[lk().key]), 0.f, 1.f);
+    ps().ownPos = s.pos[lk().free];
     playKey(s, lk().free, lk().gun, *r, lk().key, from, lk().t, gt, lk().last);
     dg().share = lockAttachAt(*r, lk().key, lk().t);
     ps().appliedPos = s.pos[lk().free];
@@ -1364,6 +1379,12 @@ void frame(bool on)
                 flatsight::pinShare(tf), twohand::transition(1 - tf), flatreload::openShare(1 - tf));
             Con_Printf("fprl_trace5: free %.2f %.2f %.2f gun %.2f %.2f %.2f pouch %.2f %.2f %.2f\n", p.freeBodyPos.x, p.freeBodyPos.y, p.freeBodyPos.z,
                 p.gunBodyPos.x, p.gunBodyPos.y, p.gunBodyPos.z, ps().tracePouch.x, ps().tracePouch.y, ps().tracePouch.z);
+            // (reloadstudio6: the free hand as the keys placed it last, the same frame: body frame off the player)
+            const glm::vec3 me = geom::vec(cl_entities[cl.viewentity].origin);
+            const glm::vec3 placedBody = toBody(ps().appliedPos - me, hands::current().bodyYaw);
+            const glm::vec3 ownBody = toBody(ps().ownPos - me, hands::current().bodyYaw);
+            Con_Printf("fprl_trace6: placed %.2f %.2f %.2f own %.2f %.2f %.2f carried %d grip %.2f\n", placedBody.x, placedBody.y,
+                placedBody.z, ownBody.x, ownBody.y, ownBody.z, carriedEnt(tf), ps().grip);
         }
     }
     if(!on)
@@ -1458,6 +1479,10 @@ void frame(bool on)
             t.free = 1 - upHand;
             t.hadItem = false;
             t.key = -1;
+            // reloadstudio6: the look on the free hand now (a long gun's stance: the hand on its hotspot), taken off in step with
+            // the first key (lookLeave), as the studio's lock shows it.
+            t.lookFrom = flatsight::lookRaw(t.free);
+            t.pinFrom = flatsight::pinShare(t.free);
             const int first = reloadsys::firstKey(*nr, false, [&](Cond c) { return condMet(c, t.gun); });
             if(first >= 0)
             {
@@ -1678,6 +1703,7 @@ void apply(hands::State& s)
                                (!t.from.hand || (glm::distance(t.from.handOfs, lockFrom.handOfs) < 0.3f && turnGap(t.from.handRot, lockFrom.handRot) < 1.f));
         t.fromAsLock = handAlike && glm::distance(t.from.gunOfs, lockFrom.gunOfs) < 0.3f && turnGap(t.from.gunRot, lockFrom.gunRot) < 1.f;
     }
+    ps().ownPos = s.pos[t.free];
     playKey(s, t.free, t.gun, *r, t.key, t.from, t.t, t.gt, t.last);
     dg().share = attachAt(*r, t.key, t.t, t.attachFrom, itemKey(*r, t.key));
     t.placed ={s.pos[t.free], s.rot[t.free], s.pos[t.gun], s.rot[t.gun], true};
@@ -1772,6 +1798,10 @@ bool lockStartOpen(int g)
         open = a == Action::Open ? true : a == Action::Close ? false : open;
         magOut = a == Action::Eject ? true : a == Action::Insert ? false : magOut;
     }
+    // reloadstudio6: an Eject key lets the magazine out at its start (a real reload's impulse 109 goes then), so the lock has
+    // it out all through the key, as the game does a few frames in (the super nailgun's stance let go with its magazine's
+    // grip: stanceLeave).
+    magOut = magOut || (lk().key >= 0 && lk().key < r->keyCount && r->keys[lk().key].action == Action::Eject);
     return true;
 }
 } // namespace
@@ -1830,6 +1860,42 @@ bool freesForGrip(int h)
 float returnShare(int h)
 {
     return !lk().on && ps().trip.on && ps().trip.ending && h == ps().trip.free && freesForGrip(h) ? za::clamp(ps().trip.t, 0.f, 1.f) : -1.f;
+}
+
+float lookLeave(int h)
+{
+    if(lk().on)
+    {
+        // (The lock's gun is held one-handed: the look the stance would have on the hand, settled, as the trip's start has it.)
+        const float from = h == lk().free && lk().key == 0 ? lk().lookFrom : 0.f;
+        return from > 0.f ? from * (1.f - za::clamp(lk().t, 0.f, 1.f)) : -1.f;
+    }
+    const Trip& t = ps().trip;
+    return t.on && !t.ending && t.firstKey && h == t.free && t.lookFrom > 0.f ? t.lookFrom * (1.f - za::clamp(t.t, 0.f, 1.f)) : -1.f;
+}
+
+bool takesAtPouch(int h)
+{
+    const Trip& t = ps().trip;
+    const Reload* r = !lk().on && t.on && !t.ending && h == t.free ? reloadOf(t.weapon) : nullptr;
+    if(!r || t.key < 0 || t.key >= r->keyCount || t.t < 1.f || carriedEnt(h) > 0)
+    {
+        return false;
+    }
+    const Key& k = r->keys[t.key];
+    return k.action == Action::Take && k.target == Target::Pouch;
+}
+
+float stanceLeave()
+{
+    const bool lock = lk().on;
+    const Reload* r = reloadOf(lock ? lk().weapon : ps().trip.weapon);
+    const int k = lock ? lk().key : ps().trip.key;
+    if(!r || k < 0 || k >= r->keyCount || r->keys[k].action != Action::Eject || (!lock && (!ps().trip.on || ps().trip.ending)))
+    {
+        return -1.f;
+    }
+    return (lock ? lk().stanceFrom : ps().trip.stanceFrom) * (1.f - za::clamp(lock ? lk().t : ps().trip.t, 0.f, 1.f));
 }
 
 bool busy(int h)
@@ -1972,7 +2038,9 @@ bool poseSample(PoseSample& out)
         p.viewPitch = cl.viewangles[PITCH];
         p.bodyOffView = geom::wrap180(hs.bodyYaw - cl.viewangles[YAW]);
     }
-    p.onGrip = flatsight::lookShare(f) > 0.001f || flatsight::pinShare(f) > 0.001f || twohand::transition(g) > 0.001f;
+    // (reloadstudio6: the first key's let-go of the look is the keys', lookLeave: compared, the lock shows it too.)
+    p.onGrip = (flatsight::lookShare(f) > 0.001f && lookLeave(f) < 0.f) || flatsight::pinShare(f) > 0.001f || twohand::transition(g) > 0.001f;
+    p.fromPin = !lock && ps().trip.firstKey && ps().trip.pinFrom > 0.f;
     p.palmMove = d.palmMove;
     p.palmTurn = d.palmTurn;
     p.wraps = d.wrapsWeapon ? 2 : d.wraps ? 1 : 0;

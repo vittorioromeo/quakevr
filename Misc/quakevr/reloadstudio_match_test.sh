@@ -2,7 +2,7 @@
 # at more extreme angles than what I set in the reload animation studio"). For each gun (sg ssg ng sng lg np gl px rl rv; or
 # the ones named), in flat-screen play: a real reload at its own speed, unheld, sampled as drawn on each key's first pass
 # midway and at its end; then the studio's lock on each sampled key at the very share sampled; `vr_reloadstudio matchtest`
-# compares them (the free hand off the gun hand, both hands' turns in the body's frame: 0.3 units, 2 degrees) and ends on
+# compares them (the free hand off the gun hand, both hands' turns in the body's frame: 0.3 units at a key's end, 0.5 midway, 2 degrees) and ends on
 # "reloadstudio_match: N passed, M failed". Prints "reloadstudio_match_test: N passed, M failed" over the guns.
 # The third argument: a reloads file under quakevr/ (vr_reload_file; default the shipped data/reloads.txt).
 AGENT=${1:?agent}
