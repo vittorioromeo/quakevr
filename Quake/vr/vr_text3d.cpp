@@ -158,6 +158,84 @@ struct ScreenQuad
 za::Vector<ScreenQuad> screenQuads;
 int screenCount = 0; // screen texts laid out this frame
 
+// spacewarp3: the ammo screens' own motion (gfx::State::prevFromNow; temporal AA's and SpaceWarp's motion vectors), as
+// the wrist gadget's screen has it (vr_gadget.cpp ScreenMotion). Drawn with depth but no motion of their own, the screens
+// took the camera's, as if fixed in the world: SpaceWarp's made-up frames left them behind their moving guns (his words,
+// 2026-11-29: "ammo screens have the same weird warping issue"). A screen's place in the frame's (its index: the queue's
+// order, the same in every pass of a frame) keys its world transform a host frame ago.
+struct ScreenMotion
+{
+    int frame{-1};                           // the host frame `now` is of
+    glm::mat4 now{1.f};                      // world from the screen (its anchor's axes, unit scale)
+    glm::mat4 prevFromNow{1.f};
+    const screenstyle::Style* style{nullptr}; // (another screen at this index since: no motion taken from it)
+};
+constexpr za::SizeT maxScreenMotions = 32;
+za::Array<ScreenMotion, maxScreenMotions> screenMotions{}; // seat-shared: indexed by the frame's screen index (all seats')
+// A screen beyond this from its place a host frame ago (units, degrees) is another (the queue's order changed): none.
+constexpr float screenMotionMaxMove = 48.f;
+constexpr float screenMotionMaxTurnCos = 0.5f; // (60 degrees)
+
+// This pass's screens' parts in the batches (layout), each with its motion: drawn a screen at a time (drawByScreen).
+struct ScreenParts
+{
+    za::SizeT panels[2]{0, 0};
+    za::SizeT glyphs[2]{0, 0};
+    const za::Vector<gfx::Vertex>* glyphBatch{nullptr};
+    za::SizeT quads[2]{0, 0};
+    const glm::mat4* prevFromNow{nullptr};
+};
+za::Vector<ScreenParts> screenParts; // seat-shared: the pass's own (laid out anew in each seat's pass, as the batches)
+
+// Screen `index`'s motion this host frame (world from it now: `now`).
+[[nodiscard]] const glm::mat4* screenMotion(int index, const glm::mat4& now, const screenstyle::Style* style)
+{
+    if(index < 0 || index >= static_cast<int>(maxScreenMotions))
+    {
+        return nullptr;
+    }
+    ScreenMotion& m = screenMotions[static_cast<za::SizeT>(index)];
+    if(m.frame != host_framecount)
+    {
+        const bool same = m.frame == host_framecount - 1 && m.style == style &&
+                          glm::length(glm::vec3(now[3]) - glm::vec3(m.now[3])) < screenMotionMaxMove &&
+                          glm::dot(glm::vec3(now[2]), glm::vec3(m.now[2])) > screenMotionMaxTurnCos;
+        const glm::mat4 prev = same ? m.now : now;
+        m.now = now;
+        m.style = style;
+        m.frame = host_framecount;
+        m.prevFromNow = prev * glm::inverse(now);
+    }
+    return &m.prevFromNow;
+}
+
+// A screens' batch drawn a screen at a time, each with its own motion; what lies between them (no screen's: a map's
+// boards) as before. `range(parts)`: the screen's [begin, end) in this batch, or nullptr.
+template <typename Range>
+void drawByScreen(za::Span<const gfx::Vertex> batch, const glm::mat4& viewProjection, gfx::State state,
+    gfx::Texture texture, Range range)
+{
+    za::SizeT at = 0;
+    const auto part = [&](za::SizeT end, const glm::mat4* motion)
+    {
+        if(end > at)
+        {
+            state.prevFromNow = motion;
+            gfx::draw(za::Span<const gfx::Vertex>(batch.data() + at, end - at), viewProjection, state, texture);
+            at = end;
+        }
+    };
+    for(const ScreenParts& p : screenParts)
+    {
+        if(const za::SizeT* r = range(p))
+        {
+            part(r[0], nullptr);
+            part(r[1], p.prevFromNow);
+        }
+    }
+    part(batch.size(), nullptr);
+}
+
 // The ammo screens' CRT strength (vr_weapon_screen_crt).
 [[nodiscard]] float screenCrt()
 {
@@ -831,10 +909,23 @@ void layout(za::StringView text, const glm::vec3& posIn, const glm::vec3& angles
     }
     za::Vector<gfx::Vertex>* glyphs = &vertices;
     bool imaged = false;
+    za::SizeT screenAt = 0; // (a screen's entry in screenParts, +1; 0: none)
     if(screen)
     {
         const int index = screenCount++;
         const glm::vec3 n = glm::normalize(glm::cross(right, up));
+        {
+            glm::mat4 now{glm::mat3{right, up, n}};
+            now[3] = glm::vec4(posIn, 1.f);
+            ScreenParts p;
+            p.prevFromNow = screenMotion(index, now, styleIn);
+            p.panels[0] = screenPanels.size();
+            p.quads[0] = screenQuads.size();
+            p.glyphBatch = screenWhiteness() > 0.f ? &screenGlyphs : &screenInkGlyphs;
+            p.glyphs[0] = p.glyphBatch->size();
+            screenParts.pushBack(p);
+            screenAt = screenParts.size();
+        }
         const float bright = CLAMP(0.f, vr_gadget_screen_brightness.value, 2.f);
         textColor = glm::vec4{tint ? tintedText(*tint) : screenText(), 1.f};
         inkColor = glm::vec4{tint ? tintedText(*tint) : screenInk(), 1.f};
@@ -933,6 +1024,13 @@ void layout(za::StringView text, const glm::vec3& posIn, const glm::vec3& angles
             }
             p += h;
         }
+    }
+    if(screenAt > 0) // (the screen's parts end here)
+    {
+        ScreenParts& p = screenParts[screenAt - 1];
+        p.panels[1] = screenPanels.size();
+        p.quads[1] = screenQuads.size();
+        p.glyphs[1] = p.glyphBatch->size();
     }
 }
 
@@ -1894,6 +1992,7 @@ extern "C" void VR_DrawSceneOpaque()
         wristLogText.clear();
         glows.clear();
         screenQuads.clear();
+        screenParts.clear();
         screenCount = 0;
         if(gadget::screenGlow(gadgetGlow))
         {
@@ -1973,8 +2072,10 @@ extern "C" void VR_DrawSceneOpaque()
     const glm::mat4 viewProjection = gfx::sceneViewProjection();
     gfx::draw(panels, viewProjection,
         {.shade = gfx::Shade::Color, .blend = gfx::Blend::Opaque, .depthTest = true, .depthWrite = true});
-    gfx::draw(screenPanels, viewProjection,
-        {.shade = gfx::Shade::Color, .blend = gfx::Blend::Opaque, .depthTest = true, .depthWrite = true, .flatModelFov = true});
+    // (the screens' parts each with its own motion: drawByScreen)
+    drawByScreen(screenPanels, viewProjection,
+        {.shade = gfx::Shade::Color, .blend = gfx::Blend::Opaque, .depthTest = true, .depthWrite = true, .flatModelFov = true},
+        0, [](const ScreenParts& p) -> const za::SizeT* { return p.panels; });
     {
         const fontstyle::Use font{fontstyle::Surface::World};
         gfx::draw(vertices, viewProjection,
@@ -1984,24 +2085,34 @@ extern "C" void VR_DrawSceneOpaque()
     const fontstyle::Use ammoFont{fontstyle::Surface::Ammo}; // the ammo screens' glyphs
     if(!screenInkGlyphs.empty())
     {
-        gfx::draw(screenInkGlyphs, viewProjection,
+        drawByScreen(screenInkGlyphs, viewProjection,
             {.shade = gfx::Shade::TextureCutout, .blend = gfx::Blend::Opaque, .depthTest = true, .depthWrite = true, .flatModelFov = true},
-            gfx::fontTexture());
+            gfx::fontTexture(),
+            [](const ScreenParts& p) -> const za::SizeT* { return p.glyphBatch == &screenInkGlyphs ? p.glyphs : nullptr; });
     }
     if(!screenGlyphs.empty())
     {
         gadget::useBrightFont(true);
-        gfx::draw(screenGlyphs, viewProjection,
+        drawByScreen(screenGlyphs, viewProjection,
             {.shade = gfx::Shade::TextureCutout, .blend = gfx::Blend::Opaque, .depthTest = true, .depthWrite = true, .flatModelFov = true},
-            gfx::fontTexture());
+            gfx::fontTexture(),
+            [](const ScreenParts& p) -> const za::SizeT* { return p.glyphBatch == &screenGlyphs ? p.glyphs : nullptr; });
         gadget::useBrightFont(false);
     }
-    for(const ScreenQuad& q : screenQuads)
+    za::SizeT owner = 0; // (the screen whose quad it is: screenParts, in order)
+    for(za::SizeT i = 0; i < screenQuads.size(); i++)
     {
+        const ScreenQuad& q = screenQuads[i];
+        while(owner < screenParts.size() && screenParts[owner].quads[1] <= i)
+        {
+            owner++;
+        }
+        const glm::mat4* motion =
+            owner < screenParts.size() && screenParts[owner].quads[0] <= i ? screenParts[owner].prevFromNow : nullptr;
         gfx::draw(q.vertices, viewProjection,
             {.shade = gfx::Shade::Screen, .blend = gfx::Blend::Opaque, .depthTest = true, .depthWrite = true,
                 .params = q.params, .screen = q.size, .trueColor = q.trueColor, .frame = q.frame, .glass = q.glass,
-                .taper = q.taper, .flatModelFov = !q.board},
+                .taper = q.taper, .flatModelFov = !q.board, .prevFromNow = motion},
             q.texture);
     }
     // The blended ones wait for the translucent pass (drawTranslucent): drawn here, writing no
