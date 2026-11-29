@@ -33,6 +33,9 @@ Flat-screen: Dwell's Rotary Shotgun in the Reload Studio: the shell handful in t
 VR: Graphics > Models > Lean Monster Shading On, then walk up to a grunt in e1m1: skins, blood, glows and the elite mark look right, only flatter, and the frame rate is no worse than Off {test:quest_gore_close}
 VR: on the Quest, walk up to two or three grunts in e1m1 with your head torch on until they fill your view: the frame rate holds; armoured grunts up close are the heaviest case (the next lever) {test:quest_gore_close}
 VR: Graphics > Models > Near Models First at 160, then stand close to grunts and an ogre: the picture is exactly the same as at 0 (nothing drawn through anything) {test:quest_gore_close}
+VR: on the Quest, stand at arm's length from an armoured grunt and look round it: its plates look the same as before (no holes or missing faces) and the frame rate holds a little better. {test:quest_gore_close}
+VR: on the Quest, turn on Graphics > Models > Lean Monster Shading and shine your head torch on a grunt up close: the torch lights it as a spot, as with the setting off, not the whole grunt. {test:quest_gore_close}
+VR: on the Quest, turn on Graphics > Models > Monster Armour: Flat Lights and shine your head torch on an armoured grunt up close: say whether the plates still look right to you lit all at once (a little flatter and brighter) and whether the frame rate feels better; it stays off unless you want it. {test:quest_gore_close}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
