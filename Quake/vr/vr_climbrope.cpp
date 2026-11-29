@@ -33,6 +33,7 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_server.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 #include "vr_tunables.hpp"
@@ -150,6 +151,7 @@ struct Rope
     int self{0};             // (ropes14) its edict number (the frame's: climb::ropeLetGoPass)
 };
 
+// seat-shared: the server's ropes
 ankerl::unordered_dense::map<int, Rope> ropes;
 
 // The players' hands as last seen (their speed: the move since), [client][0 off, 1 main].
@@ -158,6 +160,7 @@ struct HandSeen
     glm::vec3 at{0.f};
     bool valid{false};
 };
+// seat-shared: the server's, per player
 HandSeen handsSeen[MAX_SCOREBOARD][2];
 
 // This frame's pushing hands (a sphere each, with its speed).
@@ -174,6 +177,7 @@ struct RopeScratch
     za::Vector<gfx::TubeRing> rings;
     auto members() { return qvr::mem::list(hands, smooth, rings); }
 };
+// seat-shared: scratch
 mem::Scratch<RopeScratch> scratch{"climbrope"};
 
 // The client's ropes.
@@ -192,10 +196,21 @@ struct ClientRope
     gfx::TubeBatch batch;
     int sides{0};
 };
+// seat-shared: the ropes drawn, from the server: the client world's effects (phase 7)
 ankerl::unordered_dense::map<int, ClientRope> clientRopes;
+// seat-shared: with clientRopes
 int builtFrame = -1;
-bool boxHullReady = false; // (ropes8d) world.c's box hull made on a remote client (clientSolidTrace)
-double clientHeldAt = -1.0; // (ropes14) cl.time a hand was last drawn on a rope (clientSolidTrace: the let-go's pass)
+bool boxHullReady = false; // seat-shared: the world's box hull, made once // (ropes8d) world.c's box hull made on a remote client (clientSolidTrace)
+// split15: each seat's (seat::Part::ClimbRope): cl.time a hand was last drawn on a rope (ropes14; clientSolidTrace:
+// the let-go's pass)
+struct SeatRope
+{
+    double clientHeldAt = -1.0;
+};
+[[nodiscard]] SeatRope& seatRope()
+{
+    return seat::part<SeatRope>(seat::current(), seat::Part::ClimbRope);
+}
 const glm::vec3 keyLight = glm::normalize(glm::vec3{0.3f, 0.2f, 1.f}); // (the magnetic holsters' chains')
 
 [[nodiscard]] glm::vec3 vecOf(const float* v)
@@ -1150,6 +1165,7 @@ struct RopeTest
     int kept{0};         // the ropes Clear Props should keep (made as the map loaded)
     float chainBorn{0.f}; // B's .vr_born
 };
+// seat-shared: a test's
 RopeTest test;
 constexpr const char* testName = "vr_rope_test";
 constexpr float sceneLoaded = 1.5f; // QC VR_SCENE_LOADED (vr_cheats.qc): what's made later is Clear Props'
@@ -1638,6 +1654,7 @@ struct ClimbTest
     bool ankleValid{false};
     float ankleJerk{0.f};       // (ropes14) the most an ankle moved so from one frame to the next since the last mark
 };
+// seat-shared: a test's
 ClimbTest climbTest;
 constexpr float climbTestStrungHeight = 2.0f; // m over the feet: a strung rope's (the play's hands reach it there)
 constexpr float climbTestSlack = 0.003f;      // a strung rope's slack: hung from him it sags about as much as settled (12 units)
@@ -1752,8 +1769,9 @@ int ropeArms(float& knuckles, float& elbowOut, float* elbowSide = nullptr)
     return on;
 }
 
+// seat-shared: scratch, filled and read in one call
 za::Vector<glm::vec4> sinkVerts; // (ropes8a: handsSink's drawn hand vertices, their parts)
-za::Vector<view::HandPart> sinkParts;
+za::Vector<view::HandPart> sinkParts; // seat-shared: likewise
 
 // (ropes8a) How deep the drawn hands on ropes are in them: each hand drawn fully on one, its mesh's vertices as drawn
 // within a hand's length of its hold along the rope, the deepest's depth under the rope's surface (units; 0 none in it).
@@ -2485,6 +2503,7 @@ struct FlatTest
     int climbArmFrames{0};
     bool elbows{false}; // (climbfix) `vr_rope_flat_test` (the rope) and `pole`: the elbows checked climbing up
 };
+// seat-shared: a test's
 FlatTest flatTest;
 constexpr const char* flatTestName = "vr_rope_flat_test";
 constexpr glm::vec3 flatTestRope{200.f, -400.f, 0.f}; // (vrropes: open floor south-east of the row)
@@ -3572,7 +3591,7 @@ struct FallTest
     bool regrabbed{false}; // (a regrab case) set back by it
     float worst{0.f};      // the least share of gravity's step a frame's fall grew by
 };
-FallTest fallTest;
+FallTest fallTest; // seat-shared: the test's own
 
 // The pole's axis at height `z` (its made points).
 [[nodiscard]] glm::vec3 fallAxisAt(const FallTest& t, float z)
@@ -3911,7 +3930,7 @@ struct HandSampler
     glm::vec3 arm[2][2]{};
     int have[2]{0, 0};
 };
-HandSampler handSampler;
+HandSampler handSampler; // seat-shared: a test's state
 
 const za::Vector<glm::vec3>& shownOf(ClientRope& c); // (below: the client's rope as drawn this frame)
 
@@ -3923,7 +3942,7 @@ struct HandsTest
     testkit::Tally tally;
     float pitch{0.f};
 };
-HandsTest handsTest;
+HandsTest handsTest; // seat-shared: a test's state
 constexpr const char* handsTestName = "vr_rope_hands_test";
 // (vrropes: the row's first rope, its first chain (1.5 thick), the heavy chain (3 thick, 40 kg); where he is set by each)
 constexpr glm::vec3 handsTestAt[3] = {{-300.f, 0.f, 170.f}, {-108.f, 0.f, 170.f}, {-12.f, 400.f, 380.f}};
@@ -4150,7 +4169,7 @@ struct PauseTest
     testkit::Tally tally;
     za::Vector<glm::vec3> mark; // the points at the mark: the server's, then the client's as drawn
 };
-PauseTest pauseTest;
+PauseTest pauseTest; // seat-shared: a test's state
 constexpr const char* pauseTestName = "vr_rope_pause_test";
 
 void pauseTestPoints(za::Vector<glm::vec3>& out)
@@ -4290,7 +4309,7 @@ struct SoundTest
     int rope{0}, chain{0};
     int ropeCount{0}, chainCount{0}; // their sounds at the mark
 };
-SoundTest soundTest;
+SoundTest soundTest; // seat-shared: a test's state
 constexpr const char* soundTestName = "vr_rope_sound_test";
 
 void soundTestFrame()
@@ -4465,7 +4484,7 @@ struct SolidTest
     float back{0.f};            // its speed back from the pole at the most (bounced off)
     testkit::Tally tally;
 };
-SolidTest solidTest;
+SolidTest solidTest; // seat-shared: the test's own
 constexpr const char* solidTestName = "vr_pole_solid_test";
 constexpr int solidTestGiveUp = 72 * 40;
 
@@ -4834,7 +4853,9 @@ void clientReset()
     clientRopes.clear();
 }
 
+// seat-shared: a reset hook
 mem::Reset serverWorldReset{"climbrope", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &serverReset};
+// seat-shared: a reset hook
 mem::Reset clientStateReset{"climbrope", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 
 // The client's rope as drawn this frame (and held, the climbers' feet round it): between the last two messages' points
@@ -5575,9 +5596,9 @@ bool clientSolidTrace(const float* start, const float* mins, const float* maxs, 
     // passed (the one let go of: the nearest are taken for it).
     if(holding)
     {
-        clientHeldAt = cl.time;
+        seatRope().clientHeldAt = cl.time;
     }
-    holding = holding || (clientHeldAt >= 0.0 && cl.time >= clientHeldAt && cl.time - clientHeldAt < za::clamp(vr_rope_letgo_pass.value, 0.f, 3.f));
+    holding = holding || (seatRope().clientHeldAt >= 0.0 && cl.time >= seatRope().clientHeldAt && cl.time - seatRope().clientHeldAt < za::clamp(vr_rope_letgo_pass.value, 0.f, 3.f));
     const glm::vec3 s = vecOf(start), slo = s + vecOf(mins), shi = s + vecOf(maxs);
     const auto overlaps = [&](const glm::vec3& lo, const glm::vec3& hi, float by)
     {

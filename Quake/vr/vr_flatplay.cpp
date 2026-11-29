@@ -32,6 +32,7 @@
 #include "vr_tracy.h"
 
 #include "vr_engine.hpp"
+#include "vr_seat.hpp"
 #include "vr_api.h"
 #include "vr_avatar.hpp"
 #include "vr_axestick.hpp"
@@ -101,8 +102,6 @@
 #include "vr_api_render.h"
 
 #include <math.h>
-
-extern "C" qboolean keydown[MAX_KEYS]; // keys.c
 extern "C" int Key_StringToKeynum(const char* str); // keys.c: a key's number from its bind name (vr_flat_key_swap, ...)
 extern "C" cvar_t scr_fov, scr_fov_adapt; // gl_screen.c (viewSizeReport)
 extern "C" cvar_t r_scale;                // gl_rmain.c
@@ -116,13 +115,21 @@ namespace
 {
 
 // The mode's state for the session (no function-local statics: a named file-scope struct, CODE_STYLE.md).
-struct FlatState
+// The process's own: the command line's flag and the console lines printed once.
+struct FlatSession
 {
     bool flag{false};            // -flatscreenmode on the command line
     bool announced{false};       // its console line was printed
     bool viewReported{false};    // viewSizeReport ran at the first map (after the configs, so it has his settings)
     bool backendNoted{false};    // the "-flatscreenmode implies no VR backend" line was printed
     bool wasOn{false};           // last frame: to say so when a headset takes the game back
+};
+
+FlatSession session; // seat-shared: the process's (the command line, its console lines once)
+
+// A player's flatscreen play: his hands' pose, punches, shove, guard, two-handed stance (a seat's: SeatFlat).
+struct FlatState
+{
     float dualT{0.f};            // a gun in each hand, eased as the hands are (handEase): the drawn turn of dualProneTurn
 
     bool keyGrab{false};         // E, last frame (press edges)
@@ -168,7 +175,7 @@ struct FlatState
     int shoves{0};
     bool keyShove{false};        // the shove key, last frame
     // The guard's bash (vr_flat_bash_*: the fire button in the parry's guard, startBash) runs on the shove's clock: the shove
-    // running is that bash, its hand fs.shoveHand, and it is told to the game as QC VR_FlatBash (impulse 58 / 59).
+    // running is that bash, its hand fs().shoveHand, and it is told to the game as QC VR_FlatBash (impulse 58 / 59).
     bool shoveBash{false};
     int bashes{0};               // bashes started this session (vr_flatplay_status)
 
@@ -243,12 +250,11 @@ struct FlatState
     double probeTime[2]{-1e9, -1e9};
 };
 
-FlatState fs;
 
 // The bot being posed (poseBot, MP bots phase 1), for that call only: what its hands hold, its swing's clock and its
 // guard stand in for the local player's (heldIn, heldWid, bodyPose, propInFist, armSpan, overheadSwing, parryPose).
 // Null otherwise: the local player's pose as ever.
-const BotPoseIn* bot = nullptr;
+const BotPoseIn* bot = nullptr; // seat-shared: the server's bot being posed, for that call only
 
 // The looks the drawn hands are given on top of the game's pose (drawnOffset; stepFeel once a frame). Not the game's:
 // the shots go from the steady hands, along the crosshair.
@@ -275,7 +281,6 @@ struct Feel
     glm::vec3 drawnAt[2]{glm::vec3{0.f}, glm::vec3{0.f}};   // each drawn hand, as last drawn (before a wall's tilt): drawnHand
 };
 
-Feel feel;
 
 // The drawn sway's and turn lag's peaks since the last vr_flat_sway_probe (view frame, units and degrees; the aim's travel
 // at the last frame drawn): flatads_test.sh section g, the aim's reduction (vr_flat_ads_sway_side / _up).
@@ -288,7 +293,7 @@ struct SwayProbe
     float aim{0.f};
 };
 
-SwayProbe swayProbe;
+SwayProbe swayProbe; // seat-shared: a test's probe (flatsway), filled and printed by one test
 
 // The keys beyond E and V, and the crouch one of them holds. Its own struct, apart from FlatState's pose fields: the
 // mode's keys and its pose are worked on apart (FLATPLAY.md).
@@ -325,7 +330,6 @@ struct FlatKeys
     int times{0};           // Z: bullet time asked to start or stop
 };
 
-FlatKeys keyState;
 
 // The crouch's ease (vr_flat_crouch_smooth): the share at even progress x, and back. 1: smoothstep, its steepest 1.5
 // times the even speed, at the middle; 0: even.
@@ -361,15 +365,71 @@ struct CrouchTrace
     float allowed{0.f};   // the most the ease allows the eye a frame, at the frames' own times
 };
 
-CrouchTrace crouchTrace;
-float traceHandZ{0.f}; // poseHands' main hand this frame, world z
-glm::vec3 traceHand{0.f};    // poseHands' main hand this frame, world (vr_flatslide_ramp_test)
-glm::vec3 traceHead{0.f};    // poseHands' head this frame, world (vr_flatslide_ramp_test)
-glm::vec3 traceViewOrg{0.f}; // VR_FlatViewDrop's view origin this frame, world (vr_flatslide_ramp_test)
-bool traceBodyOn{false};     // the drawn body's points below wanted (vr_flatslide_ramp_test: the Follower's torso solve)
-glm::vec3 traceShoulder{0.f}; // poseHands' main shoulder this frame, world (the body's chest, solveTorso's)
-glm::vec3 tracePelvis{0.f};   // the body's pelvis this frame, world (only while traceBodyOn)
-int traceArmHolds{0};         // drawn hands the arm's hold pulled in so far (drawnOffset; the slide jitter measure)
+CrouchTrace crouchTrace; // seat-shared: a probe's own (vr_flat_crouch_trace: one at a time)
+float traceHandZ{0.f}; // seat-shared: the tests' probes (traceHandZ..traceArmHolds: one at a time); poseHands' main hand this frame, world z
+glm::vec3 traceHand{0.f}; // seat-shared: a test's probe; poseHands' main hand this frame, world (vr_flatslide_ramp_test)
+glm::vec3 traceHead{0.f}; // seat-shared: a test's probe; poseHands' head this frame, world (vr_flatslide_ramp_test)
+glm::vec3 traceViewOrg{0.f}; // seat-shared: a test's probe; VR_FlatViewDrop's view origin this frame, world (vr_flatslide_ramp_test)
+bool traceBodyOn{false}; // seat-shared: a test's probe; the drawn body's points below wanted (vr_flatslide_ramp_test: the Follower's torso solve)
+glm::vec3 traceShoulder{0.f}; // seat-shared: a test's probe; poseHands' main shoulder this frame, world (the body's chest, solveTorso's)
+glm::vec3 tracePelvis{0.f}; // seat-shared: a test's probe; the body's pelvis this frame, world (only while traceBodyOn)
+int traceArmHolds{0}; // seat-shared: a test's probe; drawn hands the arm's hold pulled in so far (drawnOffset; the slide jitter measure)
+
+// The toolgun in flatscreen play (vr_toolgun.cpp has the headset's buttons): F7 (vr_flat_key_toolgun) puts it in the
+// main hand and back (impulse 49, QC weapons.qc VR_FlatToolgun_Toggle); with it held, the main hand's fire button (the
+// left mouse button) is its trigger, mouse 3 (vr_flat_key_toolgun_menu) its B/Y: the panel, a screen overlay with the
+// mouse's cursor while open (vr_toolgun_panel.cpp drawFlat, flatMouse), the left button clicking on it; and B
+// (vr_flat_key_toolgun_adjust) held its X/A: the mouse the tool's (toolgun::flatNudge) instead of the view's.
+struct FlatToolgunKeys
+{
+    bool key{false};    // vr_flat_key_toolgun, last frame
+    bool menu{false};   // vr_flat_key_toolgun_menu, last frame
+    bool fire{false};   // the main hand's fire, last frame, while the toolgun was held
+    bool click{false};  // that press went to the panel (its release goes there too)
+    bool adjust{false}; // vr_flat_key_toolgun_adjust held, last frame, while the toolgun was held
+};
+
+// A seat's flatscreen play (SPLITSCREEN.md, phase 4a): the seat owns it (seat::Part::FlatPlay), the file reads the
+// current seat's through the accessors below.
+struct SeatFlat
+{
+    FlatState fs;
+    Feel feel;
+    FlatKeys keyState;
+    // The slide's turn of the body (poseHands; slide::LegsTurn, a headset's slide shares it): the chest's turn back to
+    // the view is trunkTwist.
+    slide::LegsTurn slideTurn;
+    FlatToolgunKeys flatTg;
+    // split21: a gamepad's right stick on the seat's holster menu's cursor (padflat; VR_FlatStickCursor): the window pixels
+    // not yet sent (flatholster::mouse takes whole counts)
+    float padCursor[2]{0.f, 0.f};
+};
+
+// splitscreen (SPLITSCREEN.md, phase 4a): the current seat's (seat::Part::FlatPlay)
+[[nodiscard]] SeatFlat& seatFlat()
+{
+    return seat::part<SeatFlat>(seat::current(), seat::Part::FlatPlay);
+}
+[[nodiscard]] FlatState& fs()
+{
+    return seatFlat().fs;
+}
+[[nodiscard]] Feel& feel()
+{
+    return seatFlat().feel;
+}
+[[nodiscard]] FlatKeys& keyState()
+{
+    return seatFlat().keyState;
+}
+[[nodiscard]] slide::LegsTurn& slideTurn()
+{
+    return seatFlat().slideTurn;
+}
+[[nodiscard]] FlatToolgunKeys& flatTg()
+{
+    return seatFlat().flatTg;
+}
 
 // The pose, measured from the shoulders (hands::bodyAnchor with vr_shoulder_offset, the same anchor the body's own
 // holsters are placed at): the arms stay on the body whatever the height calibration. Forward, side and down in the
@@ -414,10 +474,6 @@ constexpr float bobEase = 6.f;
 constexpr float breathRate = 1.6f; // rad/s
 constexpr float breathUp = 0.2f;
 constexpr float breathSide = 0.1f;
-
-// The slide's turn of the body (poseHands; slide::LegsTurn, a headset's slide shares it): the chest's turn back to the
-// view is trunkTwist.
-slide::LegsTurn slideTurn;
 
 // Sliding: the walk's bob (the drawn view's, the hands', the body's ride) times this, vr_flat_slide_bob of it at a full
 // slide pose (no walk: the feet stayed on the floor while the body bobbed through it).
@@ -635,11 +691,11 @@ const SwingSet revSwing{vr_flat_revgrip_swing_wind, vr_flat_revgrip_swing_top, v
 {
     if(bot == nullptr && h >= 0 && h < HAND_COUNT)
     {
-        if(fs.punchOverhand[h])
+        if(fs().punchOverhand[h])
         {
             return fistSwing;
         }
-        if(fs.punchRevGrip[h])
+        if(fs().punchRevGrip[h])
         {
             return revSwing;
         }
@@ -685,11 +741,11 @@ struct ThrustTimes
 // How long `h`'s punch lasts: the fist's throw, a weapon's overhead swing, or a pole weapon's thrust.
 [[nodiscard]] float punchLen(int h)
 {
-    if(fs.punchThrust[h])
+    if(fs().punchThrust[h])
     {
         return thrustTimesOf(h).total();
     }
-    if(!fs.punchOverhead[h])
+    if(!fs().punchOverhead[h])
     {
         return punchTotal;
     }
@@ -700,7 +756,7 @@ struct ThrustTimes
 // And how long its last part, the arm drawn back, takes.
 [[nodiscard]] float punchBackLen(int h)
 {
-    return fs.punchThrust[h] ? thrustTimesOf(h).back : fs.punchOverhead[h] ? swingTimes(swingSet(h)).back : punchBack;
+    return fs().punchThrust[h] ? thrustTimesOf(h).back : fs().punchOverhead[h] ? swingTimes(swingSet(h)).back : punchBack;
 }
 
 [[nodiscard]] float ease(float k, float dt)
@@ -739,9 +795,9 @@ constexpr glm::vec3 anchorFromShoulder{2.5f, -3.f, 12.f};
 // turn and the chest's share in it), kept by poseHands; with vr_flat_body_pose 0 the old anchor (hands::bodyAnchor).
 [[nodiscard]] glm::vec3 shoulder(const hands::State& s, int h)
 {
-    if(bodyPose() && fs.shouldersKnown)
+    if(bodyPose() && fs().shouldersKnown)
     {
-        return fs.shoulders[h];
+        return fs().shoulders[h];
     }
     const glm::vec3 off{vr_shoulder_offset_x.value, vr_shoulder_offset_y.value, vr_shoulder_offset_z.value};
     return h == HAND_OFF ? hands::bodyAnchor(s, {off.x, -off.y, off.z}) : hands::bodyAnchor(s, off); // mirrored across the body's centre line: only the side changes (as vr_body.cpp's and vr_twohand.cpp's shoulders)
@@ -808,7 +864,7 @@ constexpr float stanceFadeTo = 55.f;
 // Lying down's share of the held weapon's pose (vr_flat_gun_*_prone): how far down he is, with the body pose on.
 [[nodiscard]] float proneShare()
 {
-    return bodyPose() ? keyState.proneRatio : 0.f;
+    return bodyPose() ? keyState().proneRatio : 0.f;
 }
 
 // A lying-down gun pose number at the look `pitch` (Quake's: positive down): `level` at a level look, going to `down`
@@ -846,7 +902,7 @@ constexpr float dualProneTurnMost = 45.f;
 // tuning has it (1 level, -4 at either end, -2 crouched).
 [[nodiscard]] float gunOutAt(float pitch)
 {
-    const float crouched = bodyPose() ? keyState.ratio : 0.f;
+    const float crouched = bodyPose() ? keyState().ratio : 0.f;
     const float level = poseNum(vr_flat_gun_out) + (poseNum(vr_flat_gun_out_crouch) - poseNum(vr_flat_gun_out)) * crouched;
     const float end = poseNum(pitch >= 0.f ? vr_flat_gun_out_down : vr_flat_gun_out_up);
     const float w = geom::smooth01(za::clamp(glm::abs(pitch) / lookMost, 0.f, 1.f));
@@ -869,14 +925,14 @@ constexpr float dualProneTurnMost = 45.f;
         // (The stance's own, on a long gun: flatsight::stanceAndLook. A level look's: a look up or down takes it off, and so does
         // some of it a crouch, whose trunk leans into the gun.)
         const float away = bodyPose() ? za::clamp((glm::abs(pitch) - stanceFadeFrom) / (stanceFadeTo - stanceFadeFrom), 0.f, 1.f) : 0.f;
-        const float crouched = bodyPose() ? keyState.ratio * za::clamp(vr_flat_stance_fade_crouch.value, 0.f, 1.f) : 0.f;
+        const float crouched = bodyPose() ? keyState().ratio * za::clamp(vr_flat_stance_fade_crouch.value, 0.f, 1.f) : 0.f;
         const float fade = (1.f - crouched) * (1.f - za::clamp(vr_flat_stance_fade.value, 0.f, 1.f) * away * away * (3.f - 2.f * away));
         const float stance = (stanceAsked >= 0.f ? stanceAsked : flatsight::stanceShare(h)) * fade;
         // (A gun whose grip the free hand takes for real gets the stance's height, not its way back or in: the same height on the
         // screen as the others. Pulled back, the free hand's punch missed: FLATPLAY.md, "The stance".)
         const float lift = (stanceAsked >= 0.f ? stanceAsked : flatsight::stanceLift(h)) * fade;
         // (Crouched, the gun goes out at its side, its stock off the chest the crouch leans forward.)
-        const float crouchOut = bodyPose() ? keyState.ratio * za::clamp(vr_flat_crouch_gun_out.value, -poseTweakMax, poseTweakMax) : 0.f;
+        const float crouchOut = bodyPose() ? keyState().ratio * za::clamp(vr_flat_crouch_gun_out.value, -poseTweakMax, poseTweakMax) : 0.f;
         // (A pistol's stance: both hands in front of him, its own numbers. A long gun's: towards the shoulder pocket.)
         const bool pistol = flatsight::stancePistol();
         const float back = poseNum(pistol ? vr_flat_pistol_back : vr_flat_stance_back);
@@ -884,7 +940,7 @@ constexpr float dualProneTurnMost = 45.f;
         const float upBy = poseNum(pistol ? vr_flat_pistol_up : vr_flat_stance_up);
         // (Gun Forward and Gun Down crouched take over from the standing ones by how deep the crouch is, as Gun Out
         // Crouched does in gunOutAt: vr_flat_gun_ahead_crouch, vr_flat_gun_down_crouch.)
-        const float deep = bodyPose() ? keyState.ratio : 0.f;
+        const float deep = bodyPose() ? keyState().ratio : 0.f;
         const float aheadUp = poseNum(vr_flat_gun_ahead) + (poseNum(vr_flat_gun_ahead_crouch) - poseNum(vr_flat_gun_ahead)) * deep;
         const float belowUp = poseNum(vr_flat_gun_down) + (poseNum(vr_flat_gun_down_crouch) - poseNum(vr_flat_gun_down)) * deep;
         // (Lying down, Gun Forward / Down Prone take over by how far down he is, each going to its own looking straight
@@ -945,13 +1001,13 @@ constexpr float dualProneTurnMost = 45.f;
 [[nodiscard]] bool fistsJab();
 [[nodiscard]] glm::vec3 punchSwing(int h, const glm::vec3& rest, const glm::vec3& target)
 {
-    const double t = vr_gametime - fs.punchAt[h];   // the press's own clock: seconds since the punch was started. Each
+    const double t = vr_gametime - fs().punchAt[h];   // the press's own clock: seconds since the punch was started. Each
                                                     // phase's start is on that same clock, so a phase eased from its
                                                     // start actually moves: given the press's absolute time instead, the
                                                     // easing never got past its first step and the whole punch arrived as
                                                     // three snaps between its poses (measured: 7, 16 and 22 units in a
                                                     // frame - longer than the 3 units a blow has to find in its sweep).
-    if(t < 0.0 || t > punchTotal || fs.punchOverhead[h] || fs.punchThrust[h])
+    if(t < 0.0 || t > punchTotal || fs().punchOverhead[h] || fs().punchThrust[h])
     {
         return rest; // (a weapon's overhead swing is overheadSwing's, a pole weapon's thrust thrustPose's)
     }
@@ -1046,12 +1102,12 @@ constexpr float jabThrough = 8.f;
     turn = glm::vec3{0.f};
     // (A bot's: its main hand's swing on the server's clock, poseBot. The same swing.)
     const bool botSwing = bot != nullptr && h == HAND_MAIN;
-    const double t = botSwing ? bot->now - bot->swingAt : vr_gametime - fs.punchAt[h];
+    const double t = botSwing ? bot->now - bot->swingAt : vr_gametime - fs().punchAt[h];
     // (V's empty-handed overhand blow: the same path by its own numbers, vr_flat_overhand_*.)
     const SwingSet& set = swingSet(h);
     const SwingTimes w = swingTimes(set, botSwing ? bot->windup : 0.f);
     const float len = botSwing ? w.wind + w.top + w.strike + w.dwell + w.back : punchLen(h);
-    if((!botSwing && (bot != nullptr || !fs.punchOverhead[h])) || t < 0.0 || t > len)
+    if((!botSwing && (bot != nullptr || !fs().punchOverhead[h])) || t < 0.0 || t > len)
     {
         return rest;
     }
@@ -1066,7 +1122,7 @@ constexpr float jabThrough = 8.f;
     const auto angle = [](const Tunable& t, float most) { return za::clamp(t.value, -most, most); };
     // (Both fists at once, vr_flat_overhand_both: each its own side's mirror, moved by vr_flat_overhand_2h_raise_out and
     // _end_out so they rise together and land side by side, not in one another.)
-    const bool twoFist = !botSwing && fs.punchTwoFist[h];
+    const bool twoFist = !botSwing && fs().punchTwoFist[h];
     const float raiseOut = offset(set.raiseOut) + (twoFist ? za::clamp(vr_flat_overhand_2h_raise_out.value, -12.f, 12.f) : 0.f);
     const float endOut = offset(set.endOut) + (twoFist ? za::clamp(vr_flat_overhand_2h_end_out.value, -12.f, 12.f) : 0.f);
     const glm::vec3 top = inReach(eye + up * offset(set.raiseUp) + fwd * offset(set.raiseFwd) + right * (side * raiseOut), span * 0.98f);
@@ -1081,7 +1137,7 @@ constexpr float jabThrough = 8.f;
     // axe missed a knight 24 ahead at every angle past 50: the blow is the strike's, the follow-through only a look.)
     const float downPitch = za::clamp(set.endPitch.value, -30.f, 90.f);
     const glm::vec3 downTurn{-downPitch, angle(set.endYaw, 90.f), angle(set.endRoll, 90.f)};
-    const glm::vec3 followTurn = meleeIn(h) && !fs.punchRevGrip[h]
+    const glm::vec3 followTurn = meleeIn(h) && !fs().punchRevGrip[h]
                                      ? glm::vec3{-za::max(downPitch, za::clamp(vr_flat_swing_end_pitch_melee.value, -30.f, 150.f)),
                                            downTurn.y + angle(vr_flat_swing_end_yaw_melee, 90.f),
                                            downTurn.z + angle(vr_flat_swing_end_roll_melee, 90.f)}
@@ -1160,12 +1216,12 @@ constexpr float jabThrough = 8.f;
 // held through the top, the strike and its hold, out over the way back.
 [[nodiscard]] float overhandShare(int h)
 {
-    if(!fs.punchOverhand[h] || !punching(h))
+    if(!fs().punchOverhand[h] || !punching(h))
     {
         return 0.f;
     }
     const SwingTimes w = swingTimes(fistSwing);
-    const double t = vr_gametime - fs.punchAt[h];
+    const double t = vr_gametime - fs().punchAt[h];
     const double out = static_cast<double>(w.wind + w.top + w.strike + w.dwell);
     return t < w.wind ? slide(t, 0.0, w.wind) : t < out ? 1.f : 1.f - slide(t, out, w.back);
 }
@@ -1179,22 +1235,22 @@ constexpr float jabThrough = 8.f;
 [[nodiscard]] bool parryAsked(int h)
 {
     return vr_flat_parry.value != 0.f && (meleeIn(h) || poleParries(h)) && loneWeaponHand() == h && key_dest == key_game &&
-           client::offhandButton() && routeFire(false, false).rmbAims && !punching(h) && (!shoving(h) || fs.shoveBash) &&
+           client::offhandButton() && routeFire(false, false).rmbAims && !punching(h) && (!shoving(h) || fs().shoveBash) &&
            !flatreload::busy(h) && !flatswap::busy();
 }
 
 [[nodiscard]] float revGuardShare(int h);
 
-// One frame's step of the guard's share (fs.parry, linear): in over vr_flat_parry_in_time, out over _out_time (0: at once).
+// One frame's step of the guard's share (fs().parry, linear): in over vr_flat_parry_in_time, out over _out_time (0: at once).
 void stepParry(int h, float dt)
 {
     const bool want = parryAsked(h);
-    if(want && !fs.parryWant[h])
+    if(want && !fs().parryWant[h])
     {
-        fs.parryAskedAt[h] = vr_gametime;
-        fs.parries++;
+        fs().parryAskedAt[h] = vr_gametime;
+        fs().parries++;
     }
-    fs.parryWant[h] = want;
+    fs().parryWant[h] = want;
     // (flatparry3: the reverse-grip guard's own times, a bigger turn from the raised flipped hold: his note 2026-11-26, "too
     // abrupt".)
     const bool rev = revGuardShare(h) >= 0.5f;
@@ -1202,21 +1258,21 @@ void stepParry(int h, float dt)
     const Tunable& out = rev ? vr_flat_parry_rev_out_time : vr_flat_parry_out_time;
     const float time = za::clamp((want ? in : out).value, 0.f, 2.f);
     const float step = time > 0.f ? dt / time : 1.f;
-    const float was = fs.parry[h];
-    fs.parry[h] = za::clamp(fs.parry[h] + (want ? step : -step), 0.f, 1.f);
-    if(want && was < 1.f && fs.parry[h] >= 1.f)
+    const float was = fs().parry[h];
+    fs().parry[h] = za::clamp(fs().parry[h] + (want ? step : -step), 0.f, 1.f);
+    if(want && was < 1.f && fs().parry[h] >= 1.f)
     {
-        fs.parryReachedAt[h] = vr_gametime;
+        fs().parryReachedAt[h] = vr_gametime;
         if(vr_flatplay_debug.value)
         {
             Con_Printf("flatparry: %s hand in the guard, %.3f s after the button\n", h == HAND_MAIN ? "main" : "off",
-                vr_gametime - fs.parryAskedAt[h]);
+                vr_gametime - fs().parryAskedAt[h]);
         }
     }
 }
 
 // The guard's blade grip (vr_flat_parry_blade; his notes 2026-11-23): asked for the weapon hand `h` in the guard (asked
-// for: fs.parryWant) while it holds a weapon held as a sword with a Blade hotspot (twohand::swordBlade: the knights'
+// for: fs().parryWant) while it holds a weapon held as a sword with a Blade hotspot (twohand::swordBlade: the knights'
 // swords, the crowbar...), the other hand holding nothing and not busy with a trip of its own (a punch, the shove, E's
 // force grab, the quick grenade, the hands' swap: what lets go of a grip, twohand flatLetsGo). Not a bot's.
 [[nodiscard]] bool bladeWanted(int h)
@@ -1227,34 +1283,34 @@ void stepParry(int h, float dt)
     // (flatparry3: in the reverse-grip guard, a free hand already on the flipped weapon's handle keeps it, both hands on the
     // handle: letting go of the blade after it, nothing took the handle again in the flipped grip.)
     const bool keepsHandle = revGuardShare(h) >= 0.5f && twohand::helping(other) && !twohand::bladeGrip(h);
-    return vr_flat_parry_blade.value != 0.f && bot == nullptr && fs.parryWant[h] && meleeIn(h) && !oneHandOnly(h) && !keepsHandle &&
+    return vr_flat_parry_blade.value != 0.f && bot == nullptr && fs().parryWant[h] && meleeIn(h) && !oneHandOnly(h) && !keepsHandle &&
            twohand::swordBlade(heldIn(h), at) &&
            heldIn(other) < 0 && !holdsThing(other) && !twohand::carrying(other) && !punching(other) && !shoving(other) &&
            !flatfgrab::busy(other) && !flatgrenade::busy(other) && !flatswap::busy();
 }
 
-// One frame's step of the blade grip's share (fs.blade, linear): in over vr_flat_parry_blade_in_time, out over _out_time.
+// One frame's step of the blade grip's share (fs().blade, linear): in over vr_flat_parry_blade_in_time, out over _out_time.
 void stepBlade(int h, float dt)
 {
     const bool want = bladeWanted(h);
-    fs.bladeWant[h] = want;
+    fs().bladeWant[h] = want;
     float at = 0.f;
     if(!twohand::swordBlade(heldIn(h), at))
     {
-        fs.blade[h] = 0.f;
+        fs().blade[h] = 0.f;
         return;
     }
     const float time = za::clamp((want ? vr_flat_parry_blade_in_time : vr_flat_parry_blade_out_time).value, 0.f, 1.f);
     const float step = time > 0.f ? dt / time : 1.f;
-    const float was = fs.blade[h];
-    fs.blade[h] = za::clamp(was + (want ? step : -step), 0.f, 1.f);
-    if(want && was < 1.f && fs.blade[h] >= 1.f)
+    const float was = fs().blade[h];
+    fs().blade[h] = za::clamp(was + (want ? step : -step), 0.f, 1.f);
+    if(want && was < 1.f && fs().blade[h] >= 1.f)
     {
-        fs.bladeTakes++;
+        fs().bladeTakes++;
         if(vr_flatplay_debug.value)
         {
             Con_Printf("flatblade: the %s hand on the blade, %.3f s after the guard was asked for\n", h == HAND_MAIN ? "off" : "main",
-                vr_gametime - fs.parryAskedAt[h]);
+                vr_gametime - fs().parryAskedAt[h]);
         }
     }
 }
@@ -1335,7 +1391,7 @@ void parryPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& e
     const glm::vec3& up, float yaw)
 {
     // (a bot's guard, poseBot: its AI's share, its main hand's)
-    const float share = geom::smooth01(bot != nullptr ? (h == HAND_MAIN ? bot->parry : 0.f) : fs.parry[h]);
+    const float share = geom::smooth01(bot != nullptr ? (h == HAND_MAIN ? bot->parry : 0.f) : fs().parry[h]);
     if(share <= 0.f)
     {
         return;
@@ -1403,21 +1459,21 @@ void parryPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& e
 void stepFistGuard(float dt)
 {
     const bool want = fistGuardAsked();
-    if(want && !fs.fistGuardWant)
+    if(want && !fs().fistGuardWant)
     {
-        fs.fistGuardAskedAt = vr_gametime;
-        fs.fistGuards++;
+        fs().fistGuardAskedAt = vr_gametime;
+        fs().fistGuards++;
     }
-    fs.fistGuardWant = want;
+    fs().fistGuardWant = want;
     const float time = za::clamp((want ? vr_flat_fist_guard_in_time : vr_flat_fist_guard_out_time).value, 0.f, 1.f);
     const float step = time > 0.f ? dt / time : 1.f;
-    const float was = fs.fistGuard;
-    fs.fistGuard = za::clamp(fs.fistGuard + (want ? step : -step), 0.f, 1.f);
-    if(want && was < 1.f && fs.fistGuard >= 1.f && vr_flatplay_debug.value)
+    const float was = fs().fistGuard;
+    fs().fistGuard = za::clamp(fs().fistGuard + (want ? step : -step), 0.f, 1.f);
+    if(want && was < 1.f && fs().fistGuard >= 1.f && vr_flatplay_debug.value)
     {
-        Con_Printf("flatfists: crossed-arms guard up, %.3f s after the button\n", vr_gametime - fs.fistGuardAskedAt);
+        Con_Printf("flatfists: crossed-arms guard up, %.3f s after the button\n", vr_gametime - fs().fistGuardAskedAt);
     }
-    if(!want && was > 0.f && fs.fistGuard <= 0.f && vr_flatplay_debug.value)
+    if(!want && was > 0.f && fs().fistGuard <= 0.f && vr_flatplay_debug.value)
     {
         Con_Printf("flatfists: crossed-arms guard down\n");
     }
@@ -1432,7 +1488,7 @@ void stepFistGuard(float dt)
 // by _push); the pose is also the headset's crossed arms (VR_Parry_ArmsCrossed: the wrists together, ahead, crossed).
 void fistGuardPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& eye, float yaw)
 {
-    const float share = geom::smooth01(fs.fistGuard);
+    const float share = geom::smooth01(fs().fistGuard);
     if(share <= 0.f)
     {
         return;
@@ -1492,33 +1548,33 @@ constexpr int swordKindDagger = 12;
            !flatswim::freesHand(); // (swimming, the free hand swims: vr_flatswim.cpp)
 }
 
-// One frame's step of the stance's share (fs.twoH, linear): in and out over vr_flat_melee_2h_time (0: at once). Another
+// One frame's step of the stance's share (fs().twoH, linear): in and out over vr_flat_melee_2h_time (0: at once). Another
 // weapon in the hand starts from the one-handed hold (its own take is its motion).
 void stepTwoHand(const hands::State& s, int h, float dt)
 {
     const bool want = twoHandAsked(s, h);
-    if(want && !fs.twoHWant[h])
+    if(want && !fs().twoHWant[h])
     {
-        fs.twoHAskedAt[h] = vr_gametime;
+        fs().twoHAskedAt[h] = vr_gametime;
     }
-    fs.twoHWant[h] = want;
+    fs().twoHWant[h] = want;
     if(!swungMelee(h))
     {
-        fs.twoH[h] = 0.f;
+        fs().twoH[h] = 0.f;
         return;
     }
     const float time = za::clamp(vr_flat_melee_2h_time.value, 0.f, 2.f);
     const float step = time > 0.f ? dt / time : 1.f;
-    const float was = fs.twoH[h];
-    fs.twoH[h] = za::clamp(was + (want ? step : -step), 0.f, 1.f);
-    if(want && was < 1.f && fs.twoH[h] >= 1.f)
+    const float was = fs().twoH[h];
+    fs().twoH[h] = za::clamp(was + (want ? step : -step), 0.f, 1.f);
+    if(want && was < 1.f && fs().twoH[h] >= 1.f)
     {
-        fs.twoHReachedAt[h] = vr_gametime;
-        fs.twoHTaken++;
+        fs().twoHReachedAt[h] = vr_gametime;
+        fs().twoHTaken++;
         if(vr_flatplay_debug.value)
         {
             Con_Printf("flat2h: %s hand in the two-handed stance, %.3f s after it was asked for\n", h == HAND_MAIN ? "main" : "off",
-                vr_gametime - fs.twoHAskedAt[h]);
+                vr_gametime - fs().twoHAskedAt[h]);
         }
     }
 }
@@ -1710,8 +1766,8 @@ struct ThrustPart
 [[nodiscard]] bool thrustStrikes(int h)
 {
     const ThrustTimes w = thrustTimesOf(h);
-    const double t = vr_gametime - fs.punchAt[h];
-    return fs.punchThrust[h] && t >= w.wind + w.hold && t <= w.wind + w.hold + w.strike + w.dwell;
+    const double t = vr_gametime - fs().punchAt[h];
+    return fs().punchThrust[h] && t >= w.wind + w.hold && t <= w.wind + w.hold + w.strike + w.dwell;
 }
 
 // How far a one-handed blade's thrust has turned it onto the crosshair (0..1): in over the windup, held through the
@@ -1719,12 +1775,12 @@ struct ThrustPart
 // (thrustShare: the same for any thrust, a pole weapon's too: a flipped one's stab down, flatmelee4.)
 [[nodiscard]] float thrustShare(int h)
 {
-    if(!fs.punchThrust[h] || !punching(h))
+    if(!fs().punchThrust[h] || !punching(h))
     {
         return 0.f;
     }
     const ThrustTimes w = thrustTimesOf(h);
-    const double t = vr_gametime - fs.punchAt[h];
+    const double t = vr_gametime - fs().punchAt[h];
     const double out = static_cast<double>(w.wind + w.hold + w.strike + w.dwell);
     return t < w.wind ? slide(t, 0.0, w.wind) : t < out ? 1.f : 1.f - slide(t, out, w.back);
 }
@@ -1883,13 +1939,13 @@ void revGripPose(hands::State& s, int h, const glm::vec3& fwd, const glm::vec3& 
 void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& right, const glm::vec3& up, const glm::vec3& aim)
 {
     const int slot = heldIn(h);
-    const double t = vr_gametime - fs.punchAt[h];
-    if(bot != nullptr || !fs.punchThrust[h] || !punching(h) || !thrustsWith(slot, h) || t < 0.0)
+    const double t = vr_gametime - fs().punchAt[h];
+    if(bot != nullptr || !fs().punchThrust[h] || !punching(h) || !thrustsWith(slot, h) || t < 0.0)
     {
         return;
     }
     const bool pole = twohand::poleWeapon(slot);
-    const bool rev = fs.punchRevGrip[h] || revGripShare(h) >= 0.5f;
+    const bool rev = fs().punchRevGrip[h] || revGripShare(h) >= 0.5f;
     const ThrustPart p = thrustAt(t, pole, rev);
     const float side = h == HAND_OFF ? -1.f : 1.f;
     glm::vec3 way = hands::forward(weapons::shotAngles(s.rot[h], slot, h == HAND_OFF));
@@ -1940,7 +1996,7 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
     s.pos[h] = thrustHandAt(s.pos[h], way, p, h, root, right, up);
     const glm::mat3 turn = poleTurn(way, p.pitch, p.yaw, side);
     s.rot[h] = turnedBy(turn, s.rot[h]);
-    fs.thrustWay[h] = glm::normalize(turn * way);
+    fs().thrustWay[h] = glm::normalize(turn * way);
     if(p.roll != 0.f)
     {
         // (A one-handed blade's windup roll, vr_flat_thrust_1h_wind_roll: about the blade, its top out to its own side.)
@@ -2015,7 +2071,7 @@ void twoHandParryPose(hands::State& s, int h, const glm::vec3& fwd, const glm::v
 // report. A jump in a transition (into or out of the stance, a let-go and a take of the grip) shows here.
 void probeTwoHand()
 {
-    auto& p = fs.twoHProbe;
+    auto& p = fs().twoHProbe;
     const hands::State& hs = hands::current();
     glm::vec3 pos[2], rot[2];
     if(!view::drawnHandPose(HAND_MAIN, pos[HAND_MAIN], rot[HAND_MAIN]) || !view::drawnHandPose(HAND_OFF, pos[HAND_OFF], rot[HAND_OFF]))
@@ -2079,7 +2135,7 @@ struct PoleTrack
     const glm::vec3 n = glm::cross(u, v);
     return glm::length(n) > 1e-5f ? za::fabs(glm::dot(b - a, glm::normalize(n))) : lineMiss(a, u, b);
 }
-PoleTrack poleTrack;
+PoleTrack poleTrack; // seat-shared: a test's probe (vr_flat_pole_track, flatlance_test.sh)
 
 void probePole()
 {
@@ -2177,14 +2233,14 @@ void poleTrack_f()
 
 void twoHandReport_f()
 {
-    auto& p = fs.twoHProbe;
+    auto& p = fs().twoHProbe;
     const int h = loneWeaponHand();
     Con_Printf("flat2h: drawn hands, most a frame since the last report (%d frames): main %.2f units %.1f deg, off %.2f units "
                "%.1f deg; the main hand now %.2f %.2f %.2f off the head (x y z); stance share main %.2f off %.2f, asked %d %d; "
                "the free hand %s\n",
         p.frames, p.step[HAND_MAIN], p.turn[HAND_MAIN], p.step[HAND_OFF], p.turn[HAND_OFF], p.rel[HAND_MAIN].x, p.rel[HAND_MAIN].y,
         p.rel[HAND_MAIN].z, melee2HShare(HAND_MAIN),
-        melee2HShare(HAND_OFF), fs.twoHWant[HAND_MAIN] ? 1 : 0, fs.twoHWant[HAND_OFF] ? 1 : 0,
+        melee2HShare(HAND_OFF), fs().twoHWant[HAND_MAIN] ? 1 : 0, fs().twoHWant[HAND_OFF] ? 1 : 0,
         h >= 0 && twohand::helping(1 - h) ? "holds the grip" : "does not hold the grip");
     p.step[0] = p.step[1] = p.turn[0] = p.turn[1] = 0.f;
     p.frames = 0;
@@ -2231,7 +2287,7 @@ void twoHandReport_f()
 // Whether `h`'s punch has reached its draw-back (or is not running).
 [[nodiscard]] bool drawingBack(int h)
 {
-    return !punching(h) || vr_gametime - fs.punchAt[h] >= punchLen(h) - punchBackLen(h);
+    return !punching(h) || vr_gametime - fs().punchAt[h] >= punchLen(h) - punchBackLen(h);
 }
 
 // What hand `h`'s punch is, started now (startPunch's; `vKey`: V's press, else its fire button or vr_flat_punch).
@@ -2268,7 +2324,7 @@ void swingPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& e
     const float side = h == HAND_OFF ? -1.f : 1.f;
     glm::vec3 turn{0.f};
     s.pos[h] = overheadSwing(h, root, s.pos[h], eye, at, fwd, right, up, turn);
-    s.rot[h] = fs.punchOverhand[h] ? mixedAngles(s.rot[h], turnedHand(aimRot, turn, side), overhandShare(h))
+    s.rot[h] = fs().punchOverhand[h] ? mixedAngles(s.rot[h], turnedHand(aimRot, turn, side), overhandShare(h))
                                    : turnedHand(s.rot[h], turn, side);
 }
 
@@ -2278,28 +2334,28 @@ class PunchRehearsal
 {
 public:
     PunchRehearsal(int h, const PunchKind& kind)
-        : h_{h}, at_{fs.punchAt[h]}, overhead_{fs.punchOverhead[h]}, overhand_{fs.punchOverhand[h]}, revGrip_{fs.punchRevGrip[h]},
-          thrust_{fs.punchThrust[h]}, twoFist_{fs.punchTwoFist[h]}, thrustWay_{fs.thrustWay[h]}
+        : h_{h}, at_{fs().punchAt[h]}, overhead_{fs().punchOverhead[h]}, overhand_{fs().punchOverhand[h]}, revGrip_{fs().punchRevGrip[h]},
+          thrust_{fs().punchThrust[h]}, twoFist_{fs().punchTwoFist[h]}, thrustWay_{fs().thrustWay[h]}
     {
-        fs.punchOverhead[h] = kind.overhead;
-        fs.punchOverhand[h] = kind.overhand;
-        fs.punchRevGrip[h] = kind.revGrip;
-        fs.punchThrust[h] = kind.thrust;
-        fs.punchTwoFist[h] = kind.overhand && twoFist_; // (a weapon's swing is never the two fists')
+        fs().punchOverhead[h] = kind.overhead;
+        fs().punchOverhand[h] = kind.overhand;
+        fs().punchRevGrip[h] = kind.revGrip;
+        fs().punchThrust[h] = kind.thrust;
+        fs().punchTwoFist[h] = kind.overhand && twoFist_; // (a weapon's swing is never the two fists')
     }
     ~PunchRehearsal()
     {
-        fs.punchAt[h_] = at_;
-        fs.punchOverhead[h_] = overhead_;
-        fs.punchOverhand[h_] = overhand_;
-        fs.punchRevGrip[h_] = revGrip_;
-        fs.punchThrust[h_] = thrust_;
-        fs.punchTwoFist[h_] = twoFist_;
-        fs.thrustWay[h_] = thrustWay_;
+        fs().punchAt[h_] = at_;
+        fs().punchOverhead[h_] = overhead_;
+        fs().punchOverhand[h_] = overhand_;
+        fs().punchRevGrip[h_] = revGrip_;
+        fs().punchThrust[h_] = thrust_;
+        fs().punchTwoFist[h_] = twoFist_;
+        fs().thrustWay[h_] = thrustWay_;
     }
     PunchRehearsal(const PunchRehearsal&) = delete;
     PunchRehearsal& operator=(const PunchRehearsal&) = delete;
-    void at(double t) const { fs.punchAt[h_] = vr_gametime - t; }
+    void at(double t) const { fs().punchAt[h_] = vr_gametime - t; }
 
 private:
     int h_;
@@ -2319,14 +2375,14 @@ private:
 void noteStrikePath(const hands::State& s, int h, const glm::vec3& root, const glm::vec3& eye, const glm::vec3& fwd,
     const glm::vec3& right, const glm::vec3& up, const glm::vec3& aim, const glm::vec3& aimRot)
 {
-    FlatState::StrikePath& sp = fs.strikePath[h];
+    FlatState::StrikePath& sp = fs().strikePath[h];
     sp.valid = false;
     glm::vec3 tip{0.f}; // (the muzzle, the server's blade line's far end, off the hand as last placed: flatsight)
     if(bot != nullptr || heldIn(h) < 0 || !flatsight::muzzleInHand(h, tip))
     {
         return;
     }
-    PunchKind kind{fs.punchOverhead[h], fs.punchOverhand[h], fs.punchRevGrip[h], fs.punchThrust[h]};
+    PunchKind kind{fs().punchOverhead[h], fs().punchOverhand[h], fs().punchRevGrip[h], fs().punchThrust[h]};
     if(!punching(h))
     {
         if(!swungMelee(h))
@@ -2402,7 +2458,7 @@ void startPunch(int h, const char* from, bool vKey = false)
     }
     if(vr_flat_punch_both.value != 0.f)
     {
-        if(fs.punchFrame[1 - h] == host_framecount && !(punchesWith(HAND_OFF) && punchesWith(HAND_MAIN)))
+        if(fs().punchFrame[1 - h] == host_framecount && !(punchesWith(HAND_OFF) && punchesWith(HAND_MAIN)))
         {
             return;
         }
@@ -2415,62 +2471,62 @@ void startPunch(int h, const char* from, bool vKey = false)
         }
         return;
     }
-    fs.punchAt[h] = vr_gametime;
-    fs.punchFrame[h] = host_framecount;
+    fs().punchAt[h] = vr_gametime;
+    fs().punchFrame[h] = host_framecount;
     const PunchKind kind = punchKindOf(h, vKey);
-    fs.punchOverhead[h] = kind.overhead;
-    fs.punchOverhand[h] = kind.overhand;
-    fs.punchRevGrip[h] = kind.revGrip;
+    fs().punchOverhead[h] = kind.overhead;
+    fs().punchOverhand[h] = kind.overhand;
+    fs().punchRevGrip[h] = kind.revGrip;
     // (Both hands empty, vr_flat_overhand_both: both fists' two-handed overhead blow, the other hand's overhand started on
     // the same clock; one hit, the main fist's for both: the off fist's motion strikes nothing, handsource twoFisted.
     // flatmelee6, his words 2026-11-26.)
     const int o = 1 - h;
-    const bool twoFist = fs.punchOverhand[h] && vr_flat_overhand_both.value != 0.f && heldIn(o) < 0 && !propInFist(o) &&
+    const bool twoFist = fs().punchOverhand[h] && vr_flat_overhand_both.value != 0.f && heldIn(o) < 0 && !propInFist(o) &&
                          !punching(o) && !shoving(o) && !flatgrenade::busy(o) && !flatfgrab::busy(o) && !axestick::handOnBlade(o);
-    fs.punchTwoFist[h] = twoFist;
+    fs().punchTwoFist[h] = twoFist;
     if(twoFist)
     {
-        fs.punchAt[o] = fs.punchAt[h];
-        fs.punchFrame[o] = host_framecount;
-        fs.punchOverhead[o] = fs.punchOverhand[o] = fs.punchTwoFist[o] = true;
-        fs.punchRevGrip[o] = fs.punchThrust[o] = false;
-        fs.punches[o]++;
+        fs().punchAt[o] = fs().punchAt[h];
+        fs().punchFrame[o] = host_framecount;
+        fs().punchOverhead[o] = fs().punchOverhand[o] = fs().punchTwoFist[o] = true;
+        fs().punchRevGrip[o] = fs().punchThrust[o] = false;
+        fs().punches[o]++;
     }
     else if(!punching(o))
     {
-        fs.punchTwoFist[o] = false;
+        fs().punchTwoFist[o] = false;
     }
-    fs.punchThrust[h] = kind.thrust;
-    if(fs.punchThrust[h])
+    fs().punchThrust[h] = kind.thrust;
+    if(fs().punchThrust[h])
     {
-        fs.thrusts++;
+        fs().thrusts++;
     }
     // (When its strike begins and how heavy it is: the crosshair's bloom, flatxhair via lastStrike.)
-    if(fs.punchThrust[h])
+    if(fs().punchThrust[h])
     {
         const ThrustTimes w = thrustTimesOf(h);
-        fs.punchStrikeIn[h] = w.wind + w.hold;
+        fs().punchStrikeIn[h] = w.wind + w.hold;
     }
-    else if(fs.punchOverhead[h])
+    else if(fs().punchOverhead[h])
     {
         const SwingTimes w = swingTimes(swingSet(h));
-        fs.punchStrikeIn[h] = w.wind + w.top;
+        fs().punchStrikeIn[h] = w.wind + w.top;
     }
     else
     {
-        fs.punchStrikeIn[h] = punchWind;
+        fs().punchStrikeIn[h] = punchWind;
     }
     // (-1: a weapon whose data gives no weight.)
-    fs.punchMass[h] = heldIn(h) < 0 ? 0.f : weapons::value(heldIn(h), weapons::Key::Mass) > 0.f ? weapons::value(heldIn(h), weapons::Key::Mass) : -1.f;
-    fs.punches[h]++;
+    fs().punchMass[h] = heldIn(h) < 0 ? 0.f : weapons::value(heldIn(h), weapons::Key::Mass) > 0.f ? weapons::value(heldIn(h), weapons::Key::Mass) : -1.f;
+    fs().punches[h]++;
     if(vr_flatplay_debug.value)
     {
         Con_Printf("flatplay: %s punch (%s): %s%s\n", h == HAND_MAIN ? "main" : "off", from,
             punchesWith(h) ? "melee" : "not a swinging weapon",
-            fs.punchThrust[h]    ? ", spear thrust"
-            : fs.punchTwoFist[h] ? ", overhand blow, both fists"
-            : fs.punchOverhand[h] ? ", overhand blow"
-            : fs.punchOverhead[h] ? ", overhead swing"
+            fs().punchThrust[h]    ? ", spear thrust"
+            : fs().punchTwoFist[h] ? ", overhand blow, both fists"
+            : fs().punchOverhand[h] ? ", overhand blow"
+            : fs().punchOverhead[h] ? ", overhead swing"
                                   : "");
     }
 }
@@ -2478,7 +2534,7 @@ void startPunch(int h, const char* from, bool vKey = false)
 // Whether `h` pushes in the shove (the one hand, or both).
 [[nodiscard]] bool inShove(int h)
 {
-    return h == fs.shoveHand || fs.shoveBoth;
+    return h == fs().shoveHand || fs().shoveBoth;
 }
 
 // The shove's parts (his notes 2026-11-10: a windup like the fist's, then a fast push; each part its own time): seconds of
@@ -2492,7 +2548,7 @@ struct ShoveTimes
 
 [[nodiscard]] ShoveTimes shoveTimes()
 {
-    if(fs.shoveBash)
+    if(fs().shoveBash)
     {
         // (The guard's bash: its own parts, vr_flat_bash_<wind|push|hold|recover>_time, times vr_flat_bash_anim_speed.)
         const float b = 1.f / za::clamp(vr_flat_bash_anim_speed.value, 0.25f, 4.f);
@@ -2521,7 +2577,7 @@ struct ShovePhase
 
 [[nodiscard]] ShovePhase shovePhase(int h)
 {
-    const double t = vr_gametime - fs.shoveAt;
+    const double t = vr_gametime - fs().shoveAt;
     const float total = shoveTotal();
     if(!inShove(h) || t < 0.0 || t > total)
     {
@@ -2554,15 +2610,15 @@ constexpr float shovePassGrace = 0.15f;
 [[nodiscard]] bool shovePassesBodies(int h)
 {
     const ShoveTimes w = shoveTimes();
-    const double t = vr_gametime - fs.shoveAt;
-    return vr_flat_shove_pass_bodies.value != 0.f && inShove(h) && fs.shoveSent && t >= w.wind + w.push + w.hold &&
+    const double t = vr_gametime - fs().shoveAt;
+    return vr_flat_shove_pass_bodies.value != 0.f && inShove(h) && fs().shoveSent && t >= w.wind + w.push + w.hold &&
            t <= shoveTotal() + shovePassGrace;
 }
 
 [[nodiscard]] bool shovingNow(int h)
 {
     const ShovePhase p = shovePhase(h);
-    return p.wind > 0.f || p.out > 0.f || (inShove(h) && !fs.shoveSent);
+    return p.wind > 0.f || p.out > 0.f || (inShove(h) && !fs().shoveSent);
 }
 
 // The shove's hand offset in the view's frame (forward, right, up): pushed out ahead and in towards the middle.
@@ -2574,7 +2630,7 @@ constexpr float shovePassGrace = 0.15f;
 // crosshair's point (his notes 2026-11-10: a bit higher, like the fist's).
 [[nodiscard]] glm::vec3 shoveOffset(int h, const glm::vec3& toTargetAsked)
 {
-    if(fs.shoveBash)
+    if(fs().shoveBash)
     {
         return glm::vec3{0.f}; // (the guard's bash pushes the guard itself: bashPose, over it)
     }
@@ -2591,7 +2647,7 @@ constexpr float shovePassGrace = 0.15f;
                                         side * poseNum(main ? vr_flat_shove_main_out : vr_flat_shove_off_out),
                                         poseNum(main ? vr_flat_shove_main_up : vr_flat_shove_off_up)};
     const float aimShare = za::clamp(vr_flat_shove_aim.value, 0.f, 1.f);
-    const glm::vec3 aimAt = toTarget + glm::vec3{0.f, fs.shoveBoth ? side * 0.5f * za::clamp(vr_flat_shove_both_apart.value, 0.f, 24.f) : 0.f, 0.f};
+    const glm::vec3 aimAt = toTarget + glm::vec3{0.f, fs().shoveBoth ? side * 0.5f * za::clamp(vr_flat_shove_both_apart.value, 0.f, 24.f) : 0.f, 0.f};
     if(out <= 0.f || aimShare <= 0.f || glm::length(aimAt) < 1.f)
     {
         return plain + nudge + wound;
@@ -2613,30 +2669,30 @@ void startShove(const char* from)
     {
         return;
     }
-    if(vr_gametime < fs.shoveReady)
+    if(vr_gametime < fs().shoveReady)
     {
         if(vr_flatplay_debug.value)
         {
-            Con_Printf("flatplay: shove (%s): cooling down, %.2f s left\n", from, fs.shoveReady - vr_gametime);
+            Con_Printf("flatplay: shove (%s): cooling down, %.2f s left\n", from, fs().shoveReady - vr_gametime);
         }
         return;
     }
     const int h = heldIn(HAND_OFF) < 0 || heldIn(HAND_MAIN) >= 0 ? HAND_OFF : HAND_MAIN;
-    fs.shoveBash = false;
-    fs.shoveHand = h;
+    fs().shoveBash = false;
+    fs().shoveHand = h;
     // Both hands free: both push (his notes 2026-11-08), the headset's two-handed shove (vr_flat_shove_both 0: the one).
     const bool bothFree = heldIn(HAND_OFF) < 0 && heldIn(HAND_MAIN) < 0;
     const bool bothArmed = heldIn(HAND_OFF) >= 0 && heldIn(HAND_MAIN) >= 0;
-    fs.shoveBoth = vr_flat_shove_both_always.value != 0.f ||
+    fs().shoveBoth = vr_flat_shove_both_always.value != 0.f ||
                    (vr_flat_shove_both.value != 0.f && (bothFree || (bothArmed && vr_flat_shove_both_armed.value != 0.f)));
-    fs.shoveAt = vr_gametime;
-    fs.shoveSent = false;
-    fs.shoveReady = vr_gametime + za::fmax(vr_flat_shove_cooldown.value, shoveTotal());
-    fs.shoves++;
+    fs().shoveAt = vr_gametime;
+    fs().shoveSent = false;
+    fs().shoveReady = vr_gametime + za::fmax(vr_flat_shove_cooldown.value, shoveTotal());
+    fs().shoves++;
     if(vr_flatplay_debug.value)
     {
         Con_Printf("flatplay: shove (%s): %s (holding: off %d, main %d)\n", from,
-            fs.shoveBoth ? "both hands" : h == HAND_MAIN ? "main hand" : "off hand", heldWid(HAND_OFF), heldWid(HAND_MAIN));
+            fs().shoveBoth ? "both hands" : h == HAND_MAIN ? "main hand" : "off hand", heldWid(HAND_OFF), heldWid(HAND_MAIN));
     }
 }
 
@@ -2646,21 +2702,21 @@ void startShove(const char* from)
 // cooldown (one or the other at a time), its own parts (vr_flat_bash_*_time); the guard stays up through it (parryAsked).
 void startBash(int h, const char* from)
 {
-    if(vr_gametime < fs.shoveReady)
+    if(vr_gametime < fs().shoveReady)
     {
         if(vr_flatplay_debug.value)
         {
-            Con_Printf("flatplay: bash (%s): cooling down, %.2f s left\n", from, fs.shoveReady - vr_gametime);
+            Con_Printf("flatplay: bash (%s): cooling down, %.2f s left\n", from, fs().shoveReady - vr_gametime);
         }
         return;
     }
-    fs.shoveBash = true;
-    fs.shoveHand = h;
-    fs.shoveBoth = false;
-    fs.shoveAt = vr_gametime;
-    fs.shoveSent = false;
-    fs.shoveReady = vr_gametime + za::fmax(vr_flat_bash_cooldown.value, shoveTotal());
-    fs.bashes++;
+    fs().shoveBash = true;
+    fs().shoveHand = h;
+    fs().shoveBoth = false;
+    fs().shoveAt = vr_gametime;
+    fs().shoveSent = false;
+    fs().shoveReady = vr_gametime + za::fmax(vr_flat_bash_cooldown.value, shoveTotal());
+    fs().bashes++;
     if(vr_flatplay_debug.value)
     {
         Con_Printf("flatplay: bash (%s): %s hand, weapon %d\n", from, h == HAND_MAIN ? "main" : "off", heldWid(h));
@@ -2670,14 +2726,14 @@ void startBash(int h, const char* from)
 // Whether the fire button of hand `h` bashes now: in the guard (asked for) with a melee weapon (vr_flat_bash).
 [[nodiscard]] bool bashAsked(int h)
 {
-    return vr_flat_bash.value != 0.f && fs.parryWant[h] && meleeIn(h);
+    return vr_flat_bash.value != 0.f && fs().parryWant[h] && meleeIn(h);
 }
 
 // The bash's push of the guard, over it (vr_flat_bash_reach out at the push's end, drawn vr_flat_bash_wind_back back in the
 // windup; `fwd` the frame's forward), within the arm's reach of `root`, its shoulder.
 void bashPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& fwd)
 {
-    if(!fs.shoveBash || bot != nullptr || !inShove(h))
+    if(!fs().shoveBash || bot != nullptr || !inShove(h))
     {
         return;
     }
@@ -2704,17 +2760,17 @@ void shoveFrame()
     // (The bash at its hold's end: its weapon's line is the game's, and the smoothed hand, vr_flat_shove_smooth, trails the
     // push's end by some 6 units at the defaults; out at the hold's end it is all the way out.)
     const ShoveTimes w = shoveTimes();
-    if(fs.shoveSent || vr_gametime - fs.shoveAt < w.wind + w.push + (fs.shoveBash ? w.hold : 0.f))
+    if(fs().shoveSent || vr_gametime - fs().shoveAt < w.wind + w.push + (fs().shoveBash ? w.hold : 0.f))
     {
         return;
     }
-    fs.shoveSent = true;
-    if(fs.shoveBash)
+    fs().shoveSent = true;
+    if(fs().shoveBash)
     {
-        Cbuf_InsertText(fs.shoveHand == HAND_MAIN ? "impulse 59\n" : "impulse 58\n");
+        Cbuf_InsertText(fs().shoveHand == HAND_MAIN ? "impulse 59\n" : "impulse 58\n");
         return;
     }
-    Cbuf_InsertText(fs.shoveBoth ? "impulse 56\n" : fs.shoveHand == HAND_MAIN ? "impulse 54\n" : "impulse 53\n");
+    Cbuf_InsertText(fs().shoveBoth ? "impulse 56\n" : fs().shoveHand == HAND_MAIN ? "impulse 54\n" : "impulse 53\n");
 }
 
 // How a hand must be turned for the weapon it holds to shoot along `aim`, whatever its Shot Pitch and Yaw (the drawn
@@ -2770,26 +2826,26 @@ void pollJab(bool lmb, bool fresh)
 {
     if(fresh)
     {
-        fs.jabPending = true;
+        fs().jabPending = true;
     }
-    if(!lmb && !fs.jabPending)
+    if(!lmb && !fs().jabPending)
     {
         return;
     }
-    const int h = fs.jabNext;
-    const bool repeatDue = vr_gametime - fs.jabAt >= static_cast<double>(za::max(0.f, vr_flat_jab_repeat.value));
-    if(fs.fistGuard > 0.f || flatgrenade::busy(h) || (!fs.jabPending && !repeatDue))
+    const int h = fs().jabNext;
+    const bool repeatDue = vr_gametime - fs().jabAt >= static_cast<double>(za::max(0.f, vr_flat_jab_repeat.value));
+    if(fs().fistGuard > 0.f || flatgrenade::busy(h) || (!fs().jabPending && !repeatDue))
     {
         return;
     }
-    const int before = fs.punches[h];
+    const int before = fs().punches[h];
     startPunch(h, fresh ? "the left button's jab" : "the left button's jab, held");
-    if(fs.punches[h] != before)
+    if(fs().punches[h] != before)
     {
-        fs.jabPending = false;
-        fs.jabAt = vr_gametime;
-        fs.jabs++;
-        fs.jabNext = 1 - h;
+        fs().jabPending = false;
+        fs().jabAt = vr_gametime;
+        fs().jabs++;
+        fs().jabNext = 1 - h;
     }
     // (Not thrown: the other hand's still out, or the guard easing out; a press stays asked for till it can be.)
 }
@@ -2810,9 +2866,9 @@ void pollKeys()
     fire[HAND_OFF] = client::attacking(HAND_OFF);
     fire[HAND_MAIN] = client::attacking(HAND_MAIN);
 
-    if(grab && !fs.keyGrab)
+    if(grab && !fs().keyGrab)
     {
-        fs.grabs++;
+        fs().grabs++;
         // The hand turns its palm out first, then the grab is asked for with it (vr_flatfgrab.cpp: QC
         // vr_wpnforcegrab.qc, the force grab on what the view is pointed at).
         flatfgrab::press();
@@ -2822,7 +2878,7 @@ void pollKeys()
         }
     }
     const int vHand = vKeyHand();
-    if(v && !fs.keyV && !flatgrenade::busy(vHand))
+    if(v && !fs().keyV && !flatgrenade::busy(vHand))
     {
         startPunch(vHand, "V", true);
     }
@@ -2830,12 +2886,12 @@ void pollKeys()
     const bool jabs = fistsJab();
     if(jabs)
     {
-        pollJab(fire[HAND_MAIN], fire[HAND_MAIN] && !fs.keyFire[HAND_MAIN]);
+        pollJab(fire[HAND_MAIN], fire[HAND_MAIN] && !fs().keyFire[HAND_MAIN]);
     }
     else
     {
-        fs.jabPending = false;
-        fs.jabNext = HAND_MAIN; // (the next series begins with the right)
+        fs().jabPending = false;
+        fs().jabNext = HAND_MAIN; // (the next series begins with the right)
     }
     for(int h = 0; h < HAND_COUNT; h++)
     {
@@ -2846,7 +2902,7 @@ void pollKeys()
         // The fire button punches only with a weapon a swing strikes with; a gun's trigger fires the gun as it does now.
         // (Not a hand busy with the quick grenade: its fire button arms and throws it, vr_flatgrenade.cpp.)
         // (In the parry's guard, a melee weapon's fire button bashes from it: startBash, vr_flat_bash.)
-        if(fire[h] && !fs.keyFire[h] && punchesWith(h) && !flatgrenade::busy(h))
+        if(fire[h] && !fs().keyFire[h] && punchesWith(h) && !flatgrenade::busy(h))
         {
             const char* from = h == HAND_MAIN ? "the main hand's fire button" : "the off hand's fire button";
             if(bashAsked(h))
@@ -2859,10 +2915,10 @@ void pollKeys()
             }
         }
     }
-    fs.keyGrab = grab;
-    fs.keyV = v;
-    fs.keyFire[HAND_OFF] = fire[HAND_OFF];
-    fs.keyFire[HAND_MAIN] = fire[HAND_MAIN];
+    fs().keyGrab = grab;
+    fs().keyV = v;
+    fs().keyFire[HAND_OFF] = fire[HAND_OFF];
+    fs().keyFire[HAND_MAIN] = fire[HAND_MAIN];
 }
 
 // Left Ctrl crouches while it is held and stands up when it is let go, F switches the flashlight, H drops what a hand
@@ -2907,15 +2963,15 @@ void getUp(const char* why)
 {
     if(!qvr::hull::localRiseFits())
     {
-        keyState.riseWanted = true;
+        keyState().riseWanted = true;
         if(vr_flatplay_debug.value)
         {
             Con_Printf("flatplay: %s: no room to get up: still lying, up once it fits\n", why);
         }
         return;
     }
-    keyState.prone = false;
-    keyState.riseWanted = false;
+    keyState().prone = false;
+    keyState().riseWanted = false;
     if(vr_flatplay_debug.value)
     {
         Con_Printf("flatplay: %s: get up\n", why);
@@ -2928,21 +2984,21 @@ void toggleProne(const char* why)
 {
     if(vr_prone.value == 0.f)
     {
-        keyState.prone = false;
-        keyState.riseWanted = false;
+        keyState().prone = false;
+        keyState().riseWanted = false;
         Con_Printf("flatplay: lying down is off (vr_prone)\n");
         return;
     }
-    if(keyState.prone && keyState.riseWanted)
+    if(keyState().prone && keyState().riseWanted)
     {
-        keyState.riseWanted = false;
+        keyState().riseWanted = false;
         if(vr_flatplay_debug.value)
         {
             Con_Printf("flatplay: %s: stay lying\n", why);
         }
         return;
     }
-    if(keyState.prone)
+    if(keyState().prone)
     {
         getUp(why);
         return;
@@ -2966,8 +3022,8 @@ void toggleProne(const char* why)
         }
         return;
     }
-    keyState.prone = true;
-    keyState.riseWanted = false;
+    keyState().prone = true;
+    keyState().riseWanted = false;
     if(vr_flatplay_debug.value)
     {
         Con_Printf("flatplay: %s: lie down\n", why);
@@ -2984,27 +3040,13 @@ void proneToggle_f()
     toggleProne("vr_prone_toggle");
 }
 
-// The toolgun in flatscreen play (vr_toolgun.cpp has the headset's buttons): F7 (vr_flat_key_toolgun) puts it in the
-// main hand and back (impulse 49, QC weapons.qc VR_FlatToolgun_Toggle); with it held, the main hand's fire button (the
-// left mouse button) is its trigger, mouse 3 (vr_flat_key_toolgun_menu) its B/Y: the panel, a screen overlay with the
-// mouse's cursor while open (vr_toolgun_panel.cpp drawFlat, flatMouse), the left button clicking on it; and B
-// (vr_flat_key_toolgun_adjust) held its X/A: the mouse the tool's (toolgun::flatNudge) instead of the view's.
-struct FlatToolgunKeys
-{
-    bool key{false};    // vr_flat_key_toolgun, last frame
-    bool menu{false};   // vr_flat_key_toolgun_menu, last frame
-    bool fire{false};   // the main hand's fire, last frame, while the toolgun was held
-    bool click{false};  // that press went to the panel (its release goes there too)
-    bool adjust{false}; // vr_flat_key_toolgun_adjust held, last frame, while the toolgun was held
-};
-FlatToolgunKeys flatTg;
 
 void toolgunKeys()
 {
     const bool inGame = key_dest == key_game;
     const auto down = [inGame](const cvar_t& c) { return inGame && keyHeld(c); };
     const bool key = down(vr_flat_key_toolgun);
-    if(key && !flatTg.key)
+    if(key && !flatTg().key)
     {
         Cbuf_InsertText("impulse 49\n");
         if(vr_flatplay_debug.value)
@@ -3012,40 +3054,40 @@ void toolgunKeys()
             Con_Printf("flatplay: %s: the toolgun\n", vr_flat_key_toolgun.string);
         }
     }
-    flatTg.key = key;
+    flatTg().key = key;
     const bool held = toolgun::heldHand() == HAND_MAIN;
     const bool menu = down(vr_flat_key_toolgun_menu);
-    if(menu && !flatTg.menu && held)
+    if(menu && !flatTg().menu && held)
     {
         (void)toolgun::button(HAND_MAIN, posing::Button::Secondary, true);
         (void)toolgun::button(HAND_MAIN, posing::Button::Secondary, false);
     }
-    flatTg.menu = menu;
+    flatTg().menu = menu;
     const bool fire = held && client::attacking(HAND_MAIN);
-    if(fire != flatTg.fire)
+    if(fire != flatTg().fire)
     {
         if(fire)
         {
             // With the panel open a press is a click on it (where the cursor is), else the toolgun's trigger.
-            flatTg.click = toolgun::panel::flatShown() && toolgun::panel::flatClick(true);
-            if(!flatTg.click)
+            flatTg().click = toolgun::panel::flatShown() && toolgun::panel::flatClick(true);
+            if(!flatTg().click)
             {
                 (void)toolgun::button(HAND_MAIN, posing::Button::Trigger, true);
             }
         }
         else
         {
-            (void)(za::exchange(flatTg.click, false) ? toolgun::panel::flatClick(false)
+            (void)(za::exchange(flatTg().click, false) ? toolgun::panel::flatClick(false)
                                                      : toolgun::button(HAND_MAIN, posing::Button::Trigger, false));
         }
     }
-    flatTg.fire = fire;
+    flatTg().fire = fire;
     const bool adjust = held && down(vr_flat_key_toolgun_adjust);
-    if(adjust != flatTg.adjust)
+    if(adjust != flatTg().adjust)
     {
         (void)toolgun::button(HAND_MAIN, posing::Button::Primary, adjust);
     }
-    flatTg.adjust = adjust;
+    flatTg().adjust = adjust;
 }
 
 } // namespace
@@ -3075,7 +3117,7 @@ glm::vec3 palmOf(int h, const glm::vec3& angles)
 
 void swapHands(const char* what)
 {
-    keyState.swaps++;
+    keyState().swaps++;
     // The same InsertText as F and H: the swap travels as the impulse the game code reads (QC weapons.qc, 48 ->
     // vr_wpnholster.qc VR_FlatSwapHands), so `impulse 48` on the console swaps the same.
     // With vr_flat_swap_anim the hands meet first and the swap is sent as they do (vr_flatswap.cpp).
@@ -3089,14 +3131,6 @@ void swapHands(const char* what)
     }
 }
 
-// A gamepad's right stick on the holster menu's cursor (padflat): the window pixels not yet sent (flatholster::mouse
-// takes whole counts).
-struct PadHolsterCursor
-{
-    float x{0.f}, y{0.f};
-};
-PadHolsterCursor padHolsterCursor;
-
 // IN_JoyMove: a gamepad's right stick (eased, past its dead zone) while the weapon wheel (pointed at a slot) or the
 // holster menu (its cursor moved, vr_pad_holster_cursor_speed) is open: theirs, the view stays.
 extern "C" int VR_FlatStickCursor(float x, float y, float dt)
@@ -3109,23 +3143,24 @@ extern "C" int VR_FlatStickCursor(float x, float y, float dt)
     {
         return 1;
     }
+    float(&pc)[2] = seatFlat().padCursor; // (split21: the pad's seat's: IN_JoyMove runs with it current)
     if(!flatholster::open())
     {
-        padHolsterCursor = {};
+        pc[0] = pc[1] = 0.f;
         return 0;
     }
     const float k = za::max(vr_pad_holster_cursor_speed.value, 0.f) * static_cast<float>(vid.height) * za::clamp(dt, 0.f, 0.1f);
-    padHolsterCursor.x += x * k;
-    padHolsterCursor.y += y * k;
-    const int dx = static_cast<int>(padHolsterCursor.x), dy = static_cast<int>(padHolsterCursor.y);
-    padHolsterCursor.x -= static_cast<float>(dx);
-    padHolsterCursor.y -= static_cast<float>(dy);
+    pc[0] += x * k;
+    pc[1] += y * k;
+    const int dx = static_cast<int>(pc[0]), dy = static_cast<int>(pc[1]);
+    pc[0] -= static_cast<float>(dx);
+    pc[1] -= static_cast<float>(dy);
     (void)flatholster::mouse(dx, dy);
     return 1;
 }
 
 // IN_MouseMotion: the toolgun panel's cursor while it is open on the screen, or the tool's adjust while B is held
-// (flatTg.adjust): the mouse is theirs, the view stays.
+// (flatTg().adjust): the mouse is theirs, the view stays.
 extern "C" int VR_FlatToolgunMouse(int dx, int dy)
 {
     if(!flatplay::active())
@@ -3137,7 +3172,7 @@ extern "C" int VR_FlatToolgunMouse(int dx, int dy)
     {
         return 1;
     }
-    if(flatTg.adjust)
+    if(flatTg().adjust)
     {
         return toolgun::flatNudge(-static_cast<float>(dy) * vr_flat_toolgun_push_scale.value,
                    -static_cast<float>(dx) * vr_flat_toolgun_turn_scale.value)
@@ -3196,17 +3231,17 @@ void sendHandKey(const HandKey& k)
 void wheelKey(za::SizeT i, bool down, bool inGame)
 {
     const int hand = i == 0 ? HAND_OFF : HAND_MAIN;
-    const bool was = keyState.keyHands[i];
+    const bool was = keyState().keyHands[i];
     if(down && !was)
     {
-        keyState.wheelSince[i] = realtime;
-        keyState.wheelTaken[i] = false;
-        keyState.wheelSkip[i] = weaponwheel::isOpen();
+        keyState().wheelSince[i] = realtime;
+        keyState().wheelTaken[i] = false;
+        keyState().wheelSkip[i] = weaponwheel::isOpen();
     }
-    else if(down && !keyState.wheelTaken[i] && !keyState.wheelSkip[i] &&
-            realtime - keyState.wheelSince[i] >= weaponwheel::flatHoldSeconds() && weaponwheel::canOpen(hand))
+    else if(down && !keyState().wheelTaken[i] && !keyState().wheelSkip[i] &&
+            realtime - keyState().wheelSince[i] >= weaponwheel::flatHoldSeconds() && weaponwheel::canOpen(hand))
     {
-        keyState.wheelTaken[i] = true;
+        keyState().wheelTaken[i] = true;
         weaponwheel::open(hand);
         if(vr_flatplay_debug.value)
         {
@@ -3215,15 +3250,15 @@ void wheelKey(za::SizeT i, bool down, bool inGame)
     }
     else if(!down && was)
     {
-        if(keyState.wheelTaken[i])
+        if(keyState().wheelTaken[i])
         {
             weaponwheel::release(hand);
         }
-        else if(!keyState.wheelSkip[i] && inGame)
+        else if(!keyState().wheelSkip[i] && inGame)
         {
             sendHandKey(handKeys[i]); // (a tap: the cycle, as before but when let go)
         }
-        keyState.wheelTaken[i] = keyState.wheelSkip[i] = false;
+        keyState().wheelTaken[i] = keyState().wheelSkip[i] = false;
     }
 }
 
@@ -3233,15 +3268,15 @@ void pollHandKeys(bool inGame)
     {
         const HandKey& k = handKeys[i];
         const bool down = inGame && keyActive(*k.key) && keyHeld(*k.key);
-        if(i < 2 && (vr_flat_wheel.value != 0.f || keyState.wheelTaken[i]))
+        if(i < 2 && (vr_flat_wheel.value != 0.f || keyState().wheelTaken[i]))
         {
             wheelKey(i, down, inGame); // (1 / 2: a tap cycles, a hold opens the weapon wheel)
         }
-        else if(down && !keyState.keyHands[i])
+        else if(down && !keyState().keyHands[i])
         {
             sendHandKey(k);
         }
-        keyState.keyHands[i] = down;
+        keyState().keyHands[i] = down;
     }
 }
 
@@ -3252,17 +3287,17 @@ void pollKeysFlat()
     const bool flash = inGame && keyHeld(vr_flat_key_flashlight);
     const bool gear = inGame && keyHeld(vr_flat_key_gearlights);
 
-    if(ctrl && !keyState.keyCtrl)
+    if(ctrl && !keyState().keyCtrl)
     {
-        keyState.crouches++;
+        keyState().crouches++;
         if(vr_flatplay_debug.value)
         {
             Con_Printf("flatplay: crouch key: crouch\n");
         }
     }
-    if(flash && !keyState.keyFlash)
+    if(flash && !keyState().keyFlash)
     {
-        keyState.toggles++;
+        keyState().toggles++;
         // InsertText, not AddText: the switch runs next. AddText would put it after the commands already queued, which
         // in a test run means after the script's waits (vr_mapinstall.cpp says the same). The console's own switch is
         // vr_flashlight_toggle (vr_flashlight.cpp), so a bind or the console does the very same thing.
@@ -3274,7 +3309,7 @@ void pollKeysFlat()
     }
     // 9 (vr_flat_key_gearlights): the wrist gadget's side button in VR, the gear lights dimmed or lit (the visor, the
     // guns' ammo screens). The same switch as the console's (vr_gearlights.cpp toggle), queued the F's way.
-    if(gear && !keyState.keyGear)
+    if(gear && !keyState().keyGear)
     {
         Cbuf_InsertText("vr_gear_lights_toggle\n");
         if(vr_flatplay_debug.value)
@@ -3282,12 +3317,12 @@ void pollKeysFlat()
             Con_Printf("flatplay: %s: gear lights\n", vr_flat_key_gearlights.string);
         }
     }
-    keyState.keyGear = gear;
+    keyState().keyGear = gear;
     // J (vr_flat_key_attach): weapon attachments (QC vr_attach.qc VR_Attach_Key, impulse 52): the bayonet the other hand
     // holds put on the gun in one hand, or the gun's taken off into the empty other hand. The free hand goes to the gun
     // first and the impulse goes as it gets there (flatattachanim: vr_flatattach.cpp).
     const bool attachKey = inGame && keyHeld(vr_flat_key_attach);
-    if(attachKey && !keyState.keyAttach)
+    if(attachKey && !keyState().keyAttach)
     {
         flatattach::press(vr_flat_key_attach.string);
         if(vr_flatplay_debug.value)
@@ -3295,18 +3330,18 @@ void pollKeysFlat()
             Con_Printf("flatplay: %s: attach\n", vr_flat_key_attach.string);
         }
     }
-    keyState.keyAttach = attachKey;
+    keyState().keyAttach = attachKey;
     // 3 and Z, the keys their cvars name, read like F.
     const bool swap = inGame && keyHeld(vr_flat_key_swap);
     const bool slow = inGame && keyHeld(vr_flat_key_bullettime);
-    if(swap && !keyState.keySwap)
+    if(swap && !keyState().keySwap)
     {
         swapHands(vr_flat_key_swap.string);
     }
     pollHandKeys(inGame);
-    if(slow && !keyState.keyTime)
+    if(slow && !keyState().keyTime)
     {
-        keyState.times++;
+        keyState().times++;
         // Bullet time's own press (vr_bullettime.cpp keyPress): the rules of the gadget's tap and of the stick press --
         // the meter, the cooldown, the bounce guard -- with nothing of the flatscreen's own.
         bullettime::keyPress("flatscreen key");
@@ -3315,38 +3350,38 @@ void pollKeysFlat()
             Con_Printf("flatplay: %s: bullet time\n", vr_flat_key_bullettime.string);
         }
     }
-    keyState.keyCtrl = ctrl;
-    keyState.keyFlash = flash;
-    keyState.keySwap = swap;
-    keyState.keyTime = slow;
+    keyState().keyCtrl = ctrl;
+    keyState().keyFlash = flash;
+    keyState().keySwap = swap;
+    keyState().keyTime = slow;
     // X (vr_flat_key_prone): lie down, get up (vr_prone_toggle's toggle).
     const bool proneDown = inGame && keyHeld(vr_flat_key_prone);
-    if(proneDown && !keyState.keyProne)
+    if(proneDown && !keyState().keyProne)
     {
         toggleProne("flatscreen key");
     }
-    keyState.keyProne = proneDown;
+    keyState().keyProne = proneDown;
     // The crouch pressed while lying down (a crouch key, +flatcrouch): up out of it into the crouch, the one easing out as the
     // other eases in (the eyes take the deeper of the two: crouchDrop), the gun's pose from the prone one to the crouch
     // one (targetOffset). It used to keep him lying down with the crouch's gun pose on top.
-    const bool crouchNow = ctrl || keyState.cmdHeld;
-    if(crouchNow && !keyState.crouchWas && keyState.prone)
+    const bool crouchNow = ctrl || keyState().cmdHeld;
+    if(crouchNow && !keyState().crouchWas && keyState().prone)
     {
         getUp("crouch while lying down"); // (up to a crouch, where it fits)
     }
-    keyState.crouchWas = crouchNow;
+    keyState().crouchWas = crouchNow;
     // A get-up that waited for room: up as soon as the lowest crouched box fits (crawled out of the vent).
-    if(keyState.prone && keyState.riseWanted && qvr::hull::localRiseFits())
+    if(keyState().prone && keyState().riseWanted && qvr::hull::localRiseFits())
     {
         getUp("room to get up");
     }
     // Mouse 5 (vr_flat_key_shove): a shove.
     const bool shove = inGame && keyHeld(vr_flat_key_shove);
-    if(shove && !fs.keyShove)
+    if(shove && !fs().keyShove)
     {
         startShove(vr_flat_key_shove.string);
     }
-    fs.keyShove = shove;
+    fs().keyShove = shove;
     shoveFrame();
     toolgunKeys();
     flatholster::frame(true); // the wheel's button: the holster menu (vr_flatholster.cpp)
@@ -3354,43 +3389,43 @@ void pollKeysFlat()
     // Down while held, back up when let go, each way in vr_flat_crouch_time seconds. Stepped once a frame, like the pose.
     // `lin` goes at an even speed; the share everything reads (`ratio`: the view, his head and box, the body, the arms,
     // the weapon) is it through crouchShape, which starts and ends gently (vr_flat_crouch_smooth 1).
-    double dt = keyState.lastTime > -1e8 ? vr_gametime - keyState.lastTime : 0.0;
-    keyState.lastTime = vr_gametime;
+    double dt = keyState().lastTime > -1e8 ? vr_gametime - keyState().lastTime : 0.0;
+    keyState().lastTime = vr_gametime;
     dt = za::clamp(dt, 0.0, 0.1);
-    keyState.lastDt = static_cast<float>(dt);
+    keyState().lastDt = static_cast<float>(dt);
     // Underwater with vr_flat_crouch_swim on: crouch keys swim down only, keeping the regular swimming pose (no crouch
     // drop/posture).
     const bool water = inWater();
-    const float want = (ctrl || keyState.cmdHeld) && !crouchSwimOnly() ? 1.f : 0.f;
+    const float want = (ctrl || keyState().cmdHeld) && !crouchSwimOnly() ? 1.f : 0.f;
     if(dt > 0.0)
     {
         const float step = static_cast<float>(dt) / za::clamp(vr_flat_crouch_time.value, 0.05f, 2.f);
-        keyState.lin += za::clamp(want - keyState.lin, -step, step);
+        keyState().lin += za::clamp(want - keyState().lin, -step, step);
     }
-    keyState.ratio = crouchShape(keyState.lin);
+    keyState().ratio = crouchShape(keyState().lin);
     // Lying down (vr_flat_key_prone): down while asked, up when not, each way in vr_prone_body_time; off
     // (vr_prone 0) it never goes down.
     // (Dead, between maps, or under water: exit prone cleanly into the regular standing/swimming pose.)
     if(vr_prone.value == 0.f || cls.signon != SIGNONS || cl.stats[STAT_HEALTH] <= 0)
     {
-        keyState.prone = false;
-        keyState.riseWanted = false;
+        keyState().prone = false;
+        keyState().riseWanted = false;
     }
-    else if(water && keyState.prone)
+    else if(water && keyState().prone)
     {
         getUp("under water");
         if(qvr::hull::localProne() == 0)
         {
-            keyState.prone = false;
-            keyState.riseWanted = false;
+            keyState().prone = false;
+            keyState().riseWanted = false;
         }
     }
     if(dt > 0.0)
     {
         const float step = static_cast<float>(dt) / za::clamp(vr_prone_body_time.value, 0.1f, 3.f);
-        keyState.proneLin += za::clamp((keyState.prone ? 1.f : 0.f) - keyState.proneLin, -step, step);
+        keyState().proneLin += za::clamp((keyState().prone ? 1.f : 0.f) - keyState().proneLin, -step, step);
     }
-    keyState.proneRatio = crouchShape(keyState.proneLin);
+    keyState().proneRatio = crouchShape(keyState().proneLin);
     // Let go under a low ceiling, he rises only as far as his box lets him: the server keeps his box crouched where the
     // standing one does not fit (the headset's checks: vr_hull.cpp updateCrouch), and his eyes stop flatEyeHeadroom under
     // its top (hull::localEyeCap) -- in a 40-high tunnel he stays down, in a 48-high gap he comes up to 36 over his feet.
@@ -3404,19 +3439,19 @@ void pollKeysFlat()
     {
         const float standEye = cl.viewheight + 24.f;
         const float least = za::clamp((standEye - cap) / down, 0.f, 1.f);
-        if(keyState.ratio < least)
+        if(keyState().ratio < least)
         {
-            keyState.ratio = least;
-            keyState.lin = crouchUnshape(least); // (held there: it rises from here, not from where the ease had got to)
+            keyState().ratio = least;
+            keyState().lin = crouchUnshape(least); // (held there: it rises from here, not from where the ease had got to)
         }
         // Kept lying down (the server keeps his box low under a ceiling the crouched one does not fit): the lying drop
         // holds his eyes under that box's top the same way.
         const float proneDown = proneDrop();
         const float need = standEye - cap;
-        if(need > down && proneDown > 0.f && keyState.proneRatio * proneDown < need)
+        if(need > down && proneDown > 0.f && keyState().proneRatio * proneDown < need)
         {
-            keyState.proneRatio = za::clamp(need / proneDown, 0.f, 1.f);
-            keyState.proneLin = crouchUnshape(keyState.proneRatio);
+            keyState().proneRatio = za::clamp(need / proneDown, 0.f, 1.f);
+            keyState().proneLin = crouchUnshape(keyState().proneRatio);
         }
     }
 }
@@ -3424,12 +3459,12 @@ void pollKeysFlat()
 // +flatcrouch / -flatcrouch: the crouch held and let go from the console (the same hold the crouch keys give).
 void crouchHold_f()
 {
-    keyState.cmdHeld = true;
+    keyState().cmdHeld = true;
 }
 
 void crouchRelease_f()
 {
-    keyState.cmdHeld = false;
+    keyState().cmdHeld = false;
 }
 
 // Quake angles' axes as columns: forward, right, up.
@@ -3444,76 +3479,76 @@ void crouchRelease_f()
 void stepFeel()
 {
     const double t = vr_gametime;
-    if(feel.seen && t == feel.lastTime)
+    if(feel().seen && t == feel().lastTime)
     {
         return;
     }
     const glm::vec2 view{cl.viewangles[0], cl.viewangles[1]};
     const glm::vec3 vel{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
-    if(!feel.seen || t < feel.lastTime)
+    if(!feel().seen || t < feel().lastTime)
     {
-        feel = Feel{};
-        feel.seen = true;
-        feel.lastTime = t;
-        feel.view = view;
-        feel.vel = vel;
+        feel() = Feel{};
+        feel().seen = true;
+        feel().lastTime = t;
+        feel().view = view;
+        feel().vel = vel;
         return;
     }
-    const float dt = static_cast<float>(za::min(t - feel.lastTime, 0.1));
-    feel.lastTime = t;
-    feel.dt = dt;
+    const float dt = static_cast<float>(za::min(t - feel().lastTime, 0.1));
+    feel().lastTime = t;
+    feel().dt = dt;
 
     // The turn's lag: the hands keep their direction as the view turns, the spring brings them back.
-    glm::vec2 turned{za::remainder(view.x - feel.view.x, 360.f), za::remainder(view.y - feel.view.y, 360.f)};
-    feel.view = view;
+    glm::vec2 turned{za::remainder(view.x - feel().view.x, 360.f), za::remainder(view.y - feel().view.y, 360.f)};
+    feel().view = view;
     if(za::fabs(turned.x) > lagSnapDeg || za::fabs(turned.y) > lagSnapDeg)
     {
         turned = glm::vec2{0.f}; // set, not turned
-        feel.lag = feel.lagRate = glm::vec2{0.f};
+        feel().lag = feel().lagRate = glm::vec2{0.f};
     }
     if(vr_flat_turnlag.value != 0.f) // (negative: drawnOffset shows it the other way, the hands leading the turn)
     {
-        feel.lag -= turned;
+        feel().lag -= turned;
         // Critically damped, stepped exactly: x(t) = (x0 + (v0 + w x0) t) e^-wt.
         const float w = lagStiffness * za::clamp(vr_flat_turnlag_speed.value, 0.1f, 5.f);
         const float e = za::exp(-w * dt);
-        const glm::vec2 x0 = feel.lag, v0 = feel.lagRate;
+        const glm::vec2 x0 = feel().lag, v0 = feel().lagRate;
         const glm::vec2 c = v0 + x0 * w;
-        feel.lag = (x0 + c * dt) * e;
-        feel.lagRate = (v0 - c * (w * dt)) * e;
+        feel().lag = (x0 + c * dt) * e;
+        feel().lagRate = (v0 - c * (w * dt)) * e;
     }
     else
     {
-        feel.lag = feel.lagRate = glm::vec2{0.f};
+        feel().lag = feel().lagRate = glm::vec2{0.f};
     }
 
     // The step's sway: the change of velocity, in the view's frame (level), kicks the hands the other way.
-    const glm::vec3 dv = t < feel.noKickUntil ? glm::vec3{0.f} : vel - feel.vel; // (a gate turned it: VR_FlatPortalAngle)
-    feel.vel = vel;
+    const glm::vec3 dv = t < feel().noKickUntil ? glm::vec3{0.f} : vel - feel().vel; // (a gate turned it: VR_FlatPortalAngle)
+    feel().vel = vel;
     const float sway = za::clamp(vr_flat_sway.value, 0.f, 3.f);
     if(sway > 0.f)
     {
         const glm::mat3 level = axes(glm::vec3{0.f, view.y, 0.f});
         const glm::vec3 dvLocal{glm::dot(dv, level[0]), glm::dot(dv, level[1]), dv.z};
-        feel.swayRate -= glm::vec3{dvLocal.x * swayKick, dvLocal.y * swayKick, dvLocal.z * swayKickUp} * sway;
+        feel().swayRate -= glm::vec3{dvLocal.x * swayKick, dvLocal.y * swayKick, dvLocal.z * swayKickUp} * sway;
         // The spring, in small steps (semi-implicit: stable at any frame rate).
         const int steps = za::max(1, static_cast<int>(dt * 240.f + 0.5f));
         const float h = dt / static_cast<float>(steps);
         for(int i = 0; i < steps; i++)
         {
-            const glm::vec3 acc = -feel.sway * (swayStiffness * swayStiffness) - feel.swayRate * (2.f * swayDamping * swayStiffness);
-            feel.swayRate += acc * h;
-            feel.sway += feel.swayRate * h;
+            const glm::vec3 acc = -feel().sway * (swayStiffness * swayStiffness) - feel().swayRate * (2.f * swayDamping * swayStiffness);
+            feel().swayRate += acc * h;
+            feel().sway += feel().swayRate * h;
         }
         const float cap = maxSway * sway;
-        if(const float len = glm::length(feel.sway); len > 1e-4f)
+        if(const float len = glm::length(feel().sway); len > 1e-4f)
         {
-            feel.sway *= softCap(len, cap) / len;
+            feel().sway *= softCap(len, cap) / len;
         }
     }
     else
     {
-        feel.sway = feel.swayRate = glm::vec3{0.f};
+        feel().sway = feel().swayRate = glm::vec3{0.f};
     }
 
     // The walk's bob: its size eased with the speed on the ground, its cycle with the speed.
@@ -3521,13 +3556,13 @@ void stepFeel()
     // (Sliding: no walk, no bob, vr_flat_slide_bob of it: slideBobScale.)
     const float ampTarget =
         cl.onground && !noclip_anglehack ? za::clamp(speed / runSpeed, 0.f, 1.3f) * slideBobScale() : 0.f;
-    feel.amp += (ampTarget - feel.amp) * ease(bobEase, dt);
-    if(feel.amp > 1e-3f)
+    feel().amp += (ampTarget - feel().amp) * ease(bobEase, dt);
+    if(feel().amp > 1e-3f)
     {
-        feel.phase = za::remainder(feel.phase + dt * 2.f * glm::pi<float>() * bobRate * za::clamp(speed / runSpeed, 0.35f, 1.3f),
+        feel().phase = za::remainder(feel().phase + dt * 2.f * glm::pi<float>() * bobRate * za::clamp(speed / runSpeed, 0.35f, 1.3f),
             4.f * glm::pi<float>());
     }
-    feel.breath = za::remainder(feel.breath + dt * breathRate, 4.f * glm::pi<float>());
+    feel().breath = za::remainder(feel().breath + dt * breathRate, 4.f * glm::pi<float>());
 }
 
 // The walk's forward and back bob (vr_flat_bob_fwd, his words 2026-11-06): along the view's own forward (`camAngles`, its
@@ -3543,7 +3578,7 @@ void stepFeel()
     }
     const float ads = flatsight::poseShare(); // (a zoom-only gun stays in its pose: its walk bob too)
     const float share = 1.f + (za::clamp(vr_flat_ads_bob_fwd.value, 0.f, 1.f) - 1.f) * ads;
-    return axes(camAngles)[0] * (amount * bobFwd * share * feel.amp * -za::cos(2.f * feel.phase));
+    return axes(camAngles)[0] * (amount * bobFwd * share * feel().amp * -za::cos(2.f * feel().phase));
 }
 
 } // namespace
@@ -3637,24 +3672,24 @@ int jumpBit(int state)
     const bool fresh = (state & 2) != 0;
     if(!active() || vr_flat_prone_jump_stands.value == 0.f)
     {
-        keyState.jumpSwallow = false;
+        keyState().jumpSwallow = false;
         return (state & 3) != 0 ? 1 : 0;
     }
     if(fresh)
     {
-        keyState.jumpSwallow = false; // a new press
-        if(keyState.prone || keyState.proneRatio > 0.f)
+        keyState().jumpSwallow = false; // a new press
+        if(keyState().prone || keyState().proneRatio > 0.f)
         {
-            if(keyState.prone)
+            if(keyState().prone)
             {
                 getUp("jump while lying down");
             }
-            keyState.jumpSwallow = true;
+            keyState().jumpSwallow = true;
         }
     }
-    if(keyState.jumpSwallow)
+    if(keyState().jumpSwallow)
     {
-        keyState.jumpSwallow = held;
+        keyState().jumpSwallow = held;
         return 0;
     }
     return (state & 3) != 0 ? 1 : 0;
@@ -3698,8 +3733,8 @@ FireRoute routeFire(bool lmb, bool rmb)
 namespace
 {
 
-// The punch counts (fs.punches) at vr_flat_route_probe's last `start`: what punched since.
-int routeProbePunches[HAND_COUNT]{0, 0};
+// The punch counts (fs().punches) at vr_flat_route_probe's last `start`: what punched since.
+int routeProbePunches[HAND_COUNT]{0, 0}; // seat-shared: a probe's own (vr_flat_route_probe)
 
 // vr_flat_route_probe [start]: the mouse's routing by what the hands hold now, into vr_flat_route_seen for a test to read
 // (QC vr_flatitems_test 10) and printed: bits 1 LMB fires the main hand, 2 LMB the off hand, 4 RMB the main hand, 8 RMB
@@ -3735,16 +3770,16 @@ void routeProbe_f()
 {
     if(Cmd_Argc() > 1 && q_strcasecmp(Cmd_Argv(1), "start") == 0)
     {
-        routeProbePunches[HAND_MAIN] = fs.punches[HAND_MAIN];
-        routeProbePunches[HAND_OFF] = fs.punches[HAND_OFF];
+        routeProbePunches[HAND_MAIN] = fs().punches[HAND_MAIN];
+        routeProbePunches[HAND_OFF] = fs().punches[HAND_OFF];
         return;
     }
     const FireRoute l = routeButtons(true, false);
     const FireRoute r = routeButtons(false, true);
     int bits = (l.fire[HAND_MAIN] ? 1 : 0) | (l.fire[HAND_OFF] ? 2 : 0) | (r.fire[HAND_MAIN] ? 4 : 0) |
                (r.fire[HAND_OFF] ? 8 : 0) | (r.rmbAims ? 16 : 0) | (flatsight::adsShare() > 0.f ? 32 : 0);
-    bits |= (fs.punches[HAND_MAIN] != routeProbePunches[HAND_MAIN] ? 64 : 0) |
-            (fs.punches[HAND_OFF] != routeProbePunches[HAND_OFF] ? 128 : 0);
+    bits |= (fs().punches[HAND_MAIN] != routeProbePunches[HAND_MAIN] ? 64 : 0) |
+            (fs().punches[HAND_OFF] != routeProbePunches[HAND_OFF] ? 128 : 0);
     const auto onGun = [](int h) {
         return twohand::helping(h) || flatsight::adsHelper(h) || flatsight::lookShare(h) > 0.f;
     };
@@ -3772,8 +3807,8 @@ float poseNum(const Tunable& c)
 // parries on the right mouse button as the spear does, its ironsight off (vr_flat_pole_rmb_parry).
 bool poleThrusts(int h)
 {
-    return bot == nullptr && h >= 0 && h < HAND_COUNT && fs.punchThrust[h] && punching(h) && twohand::poleWeapon(heldIn(h)) &&
-           vr_gametime >= fs.punchAt[h];
+    return bot == nullptr && h >= 0 && h < HAND_COUNT && fs().punchThrust[h] && punching(h) && twohand::poleWeapon(heldIn(h)) &&
+           vr_gametime >= fs().punchAt[h];
 }
 
 glm::vec3 poleThrustTurn(int h, const glm::vec3& rot)
@@ -3782,7 +3817,7 @@ glm::vec3 poleThrustTurn(int h, const glm::vec3& rot)
     {
         return rot;
     }
-    const ThrustPart p = thrustAt(vr_gametime - fs.punchAt[h], true, fs.punchRevGrip[h]);
+    const ThrustPart p = thrustAt(vr_gametime - fs().punchAt[h], true, fs().punchRevGrip[h]);
     const glm::vec3 way = hands::forward(weapons::shotAngles(rot, heldIn(h), h == HAND_OFF));
     return turnedBy(poleTurn(way, p.pitch, p.yaw, h == HAND_OFF ? -1.f : 1.f), rot);
 }
@@ -3829,27 +3864,27 @@ bool flippedGrip(int h)
 
 bool strikePath(int h, glm::vec3 (&pts)[strikePathMost], int& count)
 {
-    if(h < 0 || h >= HAND_COUNT || !fs.strikePath[h].valid || !active())
+    if(h < 0 || h >= HAND_COUNT || !fs().strikePath[h].valid || !active())
     {
         return false;
     }
-    count = fs.strikePath[h].count;
+    count = fs().strikePath[h].count;
     for(int i = 0; i < count; i++)
     {
-        pts[i] = fs.strikePath[h].pts[i];
+        pts[i] = fs().strikePath[h].pts[i];
     }
     return true;
 }
 
 bool lastStrike(int h, float& since, int& count, float& mass)
 {
-    if(h < 0 || h >= HAND_COUNT || fs.punches[h] <= 0 || !active())
+    if(h < 0 || h >= HAND_COUNT || fs().punches[h] <= 0 || !active())
     {
         return false;
     }
-    since = static_cast<float>(vr_gametime - (fs.punchAt[h] + static_cast<double>(fs.punchStrikeIn[h])));
-    count = fs.punches[h];
-    mass = fs.punchMass[h];
+    since = static_cast<float>(vr_gametime - (fs().punchAt[h] + static_cast<double>(fs().punchStrikeIn[h])));
+    count = fs().punches[h];
+    mass = fs().punchMass[h];
     return true;
 }
 
@@ -3874,38 +3909,38 @@ int attackButtons(int h)
 
 float parryShare(int h)
 {
-    return h >= 0 && h < HAND_COUNT ? geom::smooth01(fs.parry[h]) : 0.f;
+    return h >= 0 && h < HAND_COUNT ? geom::smooth01(fs().parry[h]) : 0.f;
 }
 
 bool parryUnflips(int h)
 {
     // (flatparry3: not with the reverse-grip guard, vr_flat_parry_rev: the grip stays flipped.)
     return active() && h >= 0 && h < HAND_COUNT && vr_flat_parry_rev.value == 0.f && vr_flat_parry_unflip_time.value >= 0.f &&
-           (fs.parryWant[h] || fs.parry[h] > 0.f);
+           (fs().parryWant[h] || fs().parry[h] > 0.f);
 }
 
 bool bladeAsked(int holding)
 {
-    return active() && holding >= 0 && holding < HAND_COUNT && fs.bladeWant[holding];
+    return active() && holding >= 0 && holding < HAND_COUNT && fs().bladeWant[holding];
 }
 
 float bladeShare(int holding)
 {
-    return active() && holding >= 0 && holding < HAND_COUNT ? geom::smooth01(fs.blade[holding]) : 0.f;
+    return active() && holding >= 0 && holding < HAND_COUNT ? geom::smooth01(fs().blade[holding]) : 0.f;
 }
 
 float thrustAlong(int h)
 {
-    if(!active() || h < 0 || h >= HAND_COUNT || !fs.punchThrust[h] || !punching(h))
+    if(!active() || h < 0 || h >= HAND_COUNT || !fs().punchThrust[h] || !punching(h))
     {
         return 0.f;
     }
-    return thrustAt(vr_gametime - fs.punchAt[h], twohand::poleWeapon(heldIn(h)), fs.punchRevGrip[h]).along;
+    return thrustAt(vr_gametime - fs().punchAt[h], twohand::poleWeapon(heldIn(h)), fs().punchRevGrip[h]).along;
 }
 
 float thrustOutShare(int h)
 {
-    const Tunable& reach = fs.punchRevGrip[h] ? vr_flat_revgrip_thrust_reach
+    const Tunable& reach = fs().punchRevGrip[h] ? vr_flat_revgrip_thrust_reach
                                               : (twohand::poleWeapon(heldIn(h)) ? vr_flat_thrust_reach : vr_flat_thrust_1h_reach);
     return za::clamp(thrustAlong(h) / za::max(za::clamp(reach.value, -30.f, 40.f), 1.f), 0.f, 1.f);
 }
@@ -3940,7 +3975,7 @@ void bladePin(hands::State& s)
 {
     for(int h = 0; h < HAND_COUNT; h++)
     {
-        fs.bladePointKnown[h] = false;
+        fs().bladePointKnown[h] = false;
         const float share = bladeShare(h);
         float at = 0.f;
         glm::vec3 tip{0.f};
@@ -3962,24 +3997,24 @@ void bladePin(hands::State& s)
             toPoint *= reach / spot;
         }
         const glm::vec3 point = s.pos[h] + toPoint;
-        fs.bladeHotspot[h] = spot;
-        fs.bladeFrom[h] = glm::length(toPoint);
-        fs.bladeTip[h] = glm::length(tip);
+        fs().bladeHotspot[h] = spot;
+        fs().bladeFrom[h] = glm::length(toPoint);
+        fs().bladeTip[h] = glm::length(tip);
         const int other = 1 - h;
         s.pos[other] += (point - s.pos[other]) * share;
-        fs.bladePoint[h] = point;
-        fs.bladePointKnown[h] = true;
+        fs().bladePoint[h] = point;
+        fs().bladePointKnown[h] = true;
     }
 }
 
 float melee2HShare(int h)
 {
-    return active() && h >= 0 && h < HAND_COUNT ? geom::smooth01(fs.twoH[h]) : 0.f;
+    return active() && h >= 0 && h < HAND_COUNT ? geom::smooth01(fs().twoH[h]) : 0.f;
 }
 
 bool punching(int h)
 {
-    const double t = vr_gametime - fs.punchAt[h];
+    const double t = vr_gametime - fs().punchAt[h];
     return t >= 0.0 && t <= punchLen(h);
 }
 
@@ -3996,7 +4031,7 @@ float fistShare(int h)
     }
     // (Opened by E's grab as its palm turns out, by a prop held up in it, and during H's reach-out.)
     const float open = za::max(za::max(flatfgrab::openShare(h), flatfgrab::carryShare(h)), flatgrenade::grabOpenShare(h));
-    return (punching(h) ? 1.f : za::clamp(fs.guard[h] * fs.hang[h], 0.f, 1.f)) * (1.f - open);
+    return (punching(h) ? 1.f : za::clamp(fs().guard[h] * fs().hang[h], 0.f, 1.f)) * (1.f - open);
 }
 
 glm::vec3 aimRotAt(const glm::vec3& angles, int h)
@@ -4008,22 +4043,22 @@ bool active()
 {
     // The flag, and no headset session: asked where it is needed rather than remembered, so that a system asked before
     // the first frame (a fresh start's flashlight) gives the same answer as one asked later.
-    return fs.flag && !vrActive();
+    return session.flag && !vrActive();
 }
 
 bool flagGiven()
 {
-    return fs.flag;
+    return session.flag;
 }
 
 void noteBackendImplied()
 {
     // One line, named by the flag that implied it (the same shape as the engine's COM_CheckParmImplied).
-    if(fs.backendNoted)
+    if(session.backendNoted)
     {
         return;
     }
-    fs.backendNoted = true;
+    session.backendNoted = true;
     Con_Printf("Command line: -flatscreenmode implies no VR backend: none is started (flatscreen play runs only while "
                "no headset session is up; start the game without the flag to play in a headset)\n");
 }
@@ -4036,14 +4071,14 @@ float crouchDrop()
 {
     // Lying down (vr_flat_key_prone) goes lower than the crouch: the deeper of the two.
     // A slide (vr_flatmove.cpp) takes him vr_flat_slide_drop lower than the crouch.
-    return active() ? za::max(keyState.ratio * za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f), keyState.proneRatio * proneDrop()) +
+    return active() ? za::max(keyState().ratio * za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f), keyState().proneRatio * proneDrop()) +
                           flatmove::slideDrop()
                     : 0.f;
 }
 
 float proneRatio()
 {
-    return active() ? keyState.proneRatio : 0.f;
+    return active() ? keyState().proneRatio : 0.f;
 }
 
 glm::vec3 lastViewOrigin()
@@ -4078,7 +4113,7 @@ glm::vec3 lastPelvis()
 
 glm::vec3 lastDrawnMainHand()
 {
-    return feel.drawnAt[HAND_MAIN];
+    return feel().drawnAt[HAND_MAIN];
 }
 
 int armHolds()
@@ -4089,25 +4124,30 @@ int armHolds()
 // Its eased share: 0 standing .. 1 fully crouched (vr_flatplay_status, the tests).
 float crouchRatio()
 {
-    return active() ? keyState.ratio : 0.f;
+    return active() ? keyState().ratio : 0.f;
 }
 
 bool crouchHeld()
 {
     // Strictly the crouch key (not prone, so lying down at speed never starts a slide; not while crouch only swims down
     // under water).
-    return active() && (keyState.keyCtrl || keyState.cmdHeld) && !crouchSwimOnly();
+    return active() && (keyState().keyCtrl || keyState().cmdHeld) && !crouchSwimOnly();
+}
+
+bool crouchCommand()
+{
+    return keyState().cmdHeld;
 }
 
 bool proneHeld()
 {
-    return active() && keyState.prone && !inWater();
+    return active() && keyState().prone && !inWater();
 }
 
 float crouchSwim()
 {
     // (in water, as C's +movedown did before C crouched; not lying down: the prone key is no crouch key)
-    return active() && crouchSwimOnly() && (keyState.keyCtrl || keyState.cmdHeld) ? 1.f : 0.f;
+    return active() && crouchSwimOnly() && (keyState().keyCtrl || keyState().cmdHeld) ? 1.f : 0.f;
 }
 
 // The flatscreen look's window, in the plain game's pitch -- Quake's pitch is positive looking down, so looking up is
@@ -4131,7 +4171,7 @@ float crouchSwim()
 
 void init()
 {
-    fs.flag = COM_CheckParm("-flatscreenmode") != 0 || ragtool::flagGiven(); // (-ragtool: the ragdoll tool, flat)
+    session.flag = COM_CheckParm("-flatscreenmode") != 0 || ragtool::flagGiven(); // (-ragtool: the ragdoll tool, flat)
     Cmd_AddCommand("vr_flatplay_status", status_f);
     Cmd_AddCommand("vr_flat_melee_2h_report", twoHandReport_f); // the two-handed stance's probe (tests)
     Cmd_AddCommand("vr_flat_pole_track", poleTrack_f); // the spear's other hand against its pole (flatlance_test.sh)
@@ -4196,9 +4236,9 @@ void frame()
         flatswap::probe(); // the swap's watch: the hands and the weapon as last drawn (vr_flatswap_vis_report)
     }
 
-    if(on && !fs.announced)
+    if(on && !session.announced)
     {
-        fs.announced = true;
+        session.announced = true;
         Con_Printf("Quake VR: flatscreen play (-flatscreenmode): the VR gameplay on the desktop screen. E grabs what you "
                    "look at, 1 and 2 cycle the weapons collected (and the empty hand) into the left and right hand, V punches, either "
                    "hand's fire button punches with a weapon a swing strikes with (with a gun it fires the gun, as in VR), C and Left Ctrl "
@@ -4207,28 +4247,28 @@ void frame()
                    "held the left mouse button fires it and the right one aims down its sights. vr_flatplay_status says what "
                    "the mode is doing.\n");
     }
-    if(on && !fs.viewReported && cl.worldmodel != nullptr)
+    if(on && !session.viewReported && cl.worldmodel != nullptr)
     {
-        fs.viewReported = true;
+        session.viewReported = true;
         viewSizeReport(); // in every run's console.log: what a "the world looks tiny" report needs (tinyworld)
     }
-    if(!on && fs.wasOn)
+    if(!on && session.wasOn)
     {
         Con_Warning("Quake VR: a headset took the game back: flatscreen play is off.\n");
     }
-    fs.wasOn = on;
+    session.wasOn = on;
 
     if(!on)
     {
-        fs.localSeen[0] = fs.localSeen[1] = false;
-        fs.mountSeen[0] = fs.mountSeen[1] = false;
-        fs.twoH[0] = fs.twoH[1] = 0.f;
-        fs.twoHWant[0] = fs.twoHWant[1] = false;
-        fs.twoHProbe.known = false;
-        fs.probeTime[0] = fs.probeTime[1] = -1e9;
-        fs.lastTime = -1e9;
-        feel = Feel{};
-        keyState = FlatKeys{}; // no crouch held, no key edges: a headset player crouches with his own head
+        fs().localSeen[0] = fs().localSeen[1] = false;
+        fs().mountSeen[0] = fs().mountSeen[1] = false;
+        fs().twoH[0] = fs().twoH[1] = 0.f;
+        fs().twoHWant[0] = fs().twoHWant[1] = false;
+        fs().twoHProbe.known = false;
+        fs().probeTime[0] = fs().probeTime[1] = -1e9;
+        fs().lastTime = -1e9;
+        feel() = Feel{};
+        keyState() = FlatKeys{}; // no crouch held, no key edges: a headset player crouches with his own head
         flatmove::frame(false);
         slidesound::frame(vr_slide.value != 0.f); // (a headset's slide, vr_slide: its scrape too)
         flatreload::frame(false);
@@ -4243,7 +4283,7 @@ void frame()
 
     if(frozen)
     {
-        keyState.lastTime = vr_gametime; // (the crouch's ease held where it was, not stepped a long frame on landing)
+        keyState().lastTime = vr_gametime; // (the crouch's ease held where it was, not stepped a long frame on landing)
         return;
     }
     pollKeys();
@@ -4258,6 +4298,32 @@ void frame()
     flatleanpose::frame(); // vr_flatleanpose_test's next step, when one runs
     slidesound::frame(true); // its scrape (vr_slidesound.cpp)
     flatxhair::frame(); // vr_flat_xhair_turntest's mouse (vr_flatxhair.cpp)
+}
+
+void seatFrame()
+{
+    // Splitscreen (split11): a controller seat's own part of frame(), in its Scope (VR_BeginFrame): its keys and buttons'
+    // commands stepped as seat 1's are (the holster menu, crouch, reload, the force grab, the grenade, the swap, the
+    // lean, the ironsight), from its own parts. The mode's settings, the fly camera, the tests, the Ctrl bind and the
+    // slide's scrape (one listener's) stay seat 1's frame().
+    if(!active() || cls.signon != SIGNONS)
+    {
+        return;
+    }
+    flatsight::frame();
+    flatspeedfov::frame(true);
+    flathit::frame();
+    probeTwoHand();
+    flatswap::probe();
+    pollKeys();
+    pollKeysFlat();
+    flatreload::frame(true);
+    flatattach::frame(true);     // split21: the seat's J trip (its own seat::Part::FlatAttach; seat 2's never ran)
+    flatprocreload::frame(true); // split21: the seat's procedural reload (seat::Part::FlatProcReload)
+    flatfgrab::frame(true);
+    flatgrenade::frame(true);
+    flatswap::frame(true);
+    flatmove::frame(true);
 }
 
 namespace
@@ -4290,13 +4356,13 @@ struct MeleeLean
         {
             continue;
         }
-        const double t = vr_gametime - fs.punchAt[h];
+        const double t = vr_gametime - fs().punchAt[h];
         const float side = h == HAND_OFF ? -1.f : 1.f;
-        if(fs.punchThrust[h])
+        if(fs().punchThrust[h])
         {
             continue; // (a spear thrust tips neither the view nor the chest: it goes straight along the aim)
         }
-        if(fs.punchOverhead[h])
+        if(fs().punchOverhead[h])
         {
             // -1 at the windup's top, held, through 0 to 1 at the strike's end, held, back to 0.
             const SwingTimes w = swingTimes(swingSet(h));
@@ -4332,7 +4398,7 @@ glm::vec3 meleeViewTilt()
 
 float trunkTwist()
 {
-    return active() && bodyPose() ? slideTurn.twist + meleeLean().twist : 0.f;
+    return active() && bodyPose() ? slideTurn().twist + meleeLean().twist : 0.f;
 }
 
 float proneNeckDrop()
@@ -4391,7 +4457,7 @@ bool drawnSkeleton(const hands::State& s, avatar::Skeleton& out)
 
 glm::vec3 levelHang(const hands::State& s, int h)
 {
-    if(!active() || !bodyPose() || fs.hang[h] <= 0.f || !fs.shouldersKnown)
+    if(!active() || !bodyPose() || fs().hang[h] <= 0.f || !fs().shouldersKnown)
     {
         return glm::vec3{0.f};
     }
@@ -4403,7 +4469,7 @@ glm::vec3 levelHang(const hands::State& s, int h)
     // (Without the stance: the stance follows from the choice, so it can't move what chooses. It did: a shotgun's cup chosen, the stance
     // brought the gun back, the grip ahead was nearer, a real grip took the stance off, the gun went out, the cup was nearer.)
     const glm::vec3 restHeld = targetOffset(held, reach, false, 0.f, 0.f);
-    const glm::vec3 apart = fs.shoulders[h] - fs.shoulders[held] + level * (restFree - restHeld);
+    const glm::vec3 apart = fs().shoulders[h] - fs().shoulders[held] + level * (restFree - restHeld);
     const glm::mat3 toGun = axes(s.rot[held]) * glm::transpose(level);
     return s.pos[held] + toGun * apart - s.pos[h];
 }
@@ -4684,10 +4750,10 @@ void handOffWall(hands::State& s, int h, const glm::vec3& root, float dt)
     const float len = glm::length(way);
     const bool mine = vr_flat_hand_collide.value != 0.f && vr_flat_gun_collide.value != 0.f && heldIn(h) < 0 &&
                       (acting || heldIn(1 - h) < 0) && len > 0.01f;
-    fs.wallDepth[h] = 0.f;
+    fs().wallDepth[h] = 0.f;
     if(!mine)
     {
-        fs.wallBack[h] = 0.f;
+        fs().wallBack[h] = 0.f;
         return;
     }
     // (A punch's margin may be negative: that far into the surface, its bite: stopped on it, the fist's blow line never
@@ -4702,8 +4768,8 @@ void handOffWall(hands::State& s, int h, const glm::vec3& root, float dt)
     };
     const auto depthAt = [&](float t) { return depthOf(s.head, s.pos[h] + way * t, margin); };
     float need = 0.f;
-    fs.wallDepth[h] = depthAt(0.f);
-    if(fs.wallDepth[h] > 0.f)
+    fs().wallDepth[h] = depthAt(0.f);
+    if(fs().wallDepth[h] > 0.f)
     {
         float lo = 0.f, hi = 1.f;
         if(depthAt(1.f) <= 0.f)
@@ -4717,21 +4783,21 @@ void handOffWall(hands::State& s, int h, const glm::vec3& root, float dt)
         need = za::max(0.f, hi * len - bite);
     }
     // (Back at once; out eased, from the pose's first making each frame: the move's and the view's remakes keep it.)
-    if(need >= fs.wallBack[h] || acting)
+    if(need >= fs().wallBack[h] || acting)
     {
-        fs.wallBack[h] = need;
+        fs().wallBack[h] = need;
     }
     else if(dt > 0.f)
     {
-        fs.wallBack[h] += (need - fs.wallBack[h]) * ease(handBackOut, dt);
+        fs().wallBack[h] += (need - fs().wallBack[h]) * ease(handBackOut, dt);
     }
-    s.pos[h] += way * (za::min(fs.wallBack[h], len) / len);
+    s.pos[h] += way * (za::min(fs().wallBack[h], len) / len);
     // The tests' probe (vr_flatplay_debug 2): how deep the pose had the hand (its margin in), how far back it went, and how
     // deep its point is now (0: clear of the surface; its margin not counted), each frame it met a wall.
-    if(vr_flatplay_debug.value >= 2 && dt > 0.f && (fs.wallDepth[h] > 0.f || fs.wallBack[h] > 0.f))
+    if(vr_flatplay_debug.value >= 2 && dt > 0.f && (fs().wallDepth[h] > 0.f || fs().wallBack[h] > 0.f))
     {
         Con_Printf("flatwall: %s hand t %.3f %s in %.2f back %.2f now %.2f\n", h == HAND_MAIN ? "main" : "off", vr_gametime,
-            punching(h) ? "punch" : shoving(h) ? "shove" : "rest", fs.wallDepth[h], fs.wallBack[h],
+            punching(h) ? "punch" : shoving(h) ? "shove" : "rest", fs().wallDepth[h], fs().wallBack[h],
             depthOf(s.head, s.pos[h], 0.f));
     }
 }
@@ -4794,7 +4860,7 @@ struct MeleeProbe
     bool overlap[2]{false, false};
     int lines{0};
 };
-MeleeProbe meleeProbe;
+MeleeProbe meleeProbe; // seat-shared: a probe's own (vr_flat_melee_probe: one at a time)
 
 void probeMelee(const hands::State& s, const glm::vec3& aim, const glm::vec3& eye, const glm::vec3& viewUp)
 {
@@ -4831,12 +4897,12 @@ void probeMelee(const hands::State& s, const glm::vec3& aim, const glm::vec3& ey
         {
             // (The windup's top, held: where the hand is off where it began, the view's back / up / out: flatmelee4's check that
             // the windup goes as far as its tunables say.)
-            if(!p.shove[h] && punching(h) && (fs.punchThrust[h] || fs.punchOverhead[h]))
+            if(!p.shove[h] && punching(h) && (fs().punchThrust[h] || fs().punchOverhead[h]))
             {
-                const double t = vr_gametime - fs.punchAt[h];
+                const double t = vr_gametime - fs().punchAt[h];
                 const SwingTimes w = swingTimes(swingSet(h));
                 const ThrustTimes tw = thrustTimesOf(h);
-                const double a = fs.punchThrust[h] ? tw.wind : w.wind, b = a + (fs.punchThrust[h] ? tw.hold : w.top);
+                const double a = fs().punchThrust[h] ? tw.wind : w.wind, b = a + (fs().punchThrust[h] ? tw.hold : w.top);
                 if(t >= a && t <= b)
                 {
                     const glm::vec3 d = s.pos[h] - eye - p.start[h];
@@ -4862,13 +4928,13 @@ void probeMelee(const hands::State& s, const glm::vec3& aim, const glm::vec3& ey
             // vr_flat_swing_end_down, and the fist's keeps near its own height.)
             if(!p.shove[h] && punching(h))
             {
-                const double t = vr_gametime - fs.punchAt[h];
+                const double t = vr_gametime - fs().punchAt[h];
                 const SwingTimes w = swingTimes(swingSet(h));
                 const ThrustTimes tw = thrustTimesOf(h);
-                const double from = fs.punchThrust[h]     ? tw.wind + tw.hold + tw.strike
-                                    : fs.punchOverhead[h] ? w.wind + w.top + w.strike
+                const double from = fs().punchThrust[h]     ? tw.wind + tw.hold + tw.strike
+                                    : fs().punchOverhead[h] ? w.wind + w.top + w.strike
                                                           : punchWind + punchStrike;
-                const double to = from + (fs.punchThrust[h] ? tw.dwell : fs.punchOverhead[h] ? w.dwell : punchDwell);
+                const double to = from + (fs().punchThrust[h] ? tw.dwell : fs().punchOverhead[h] ? w.dwell : punchDwell);
                 if(t >= from && t <= to)
                 {
                     glm::vec3 d = s.pos[h] - org;
@@ -4877,9 +4943,9 @@ void probeMelee(const hands::State& s, const glm::vec3& aim, const glm::vec3& ey
                     p.off[h] = za::max(p.off[h], glm::length(d));
                     const glm::vec3 fromRay = s.pos[h] - org - dir * glm::dot(s.pos[h] - org, dir);
                     p.at[h] = za::max(p.at[h], glm::length(fromRay));
-                    if(fs.punchThrust[h])
+                    if(fs().punchThrust[h])
                     {
-                        p.tip[h] = glm::degrees(za::asin(za::clamp(glm::dot(fs.thrustWay[h], viewUp), -1.f, 1.f)));
+                        p.tip[h] = glm::degrees(za::asin(za::clamp(glm::dot(fs().thrustWay[h], viewUp), -1.f, 1.f)));
                     }
                 }
             }
@@ -4895,19 +4961,19 @@ void probeMelee(const hands::State& s, const glm::vec3& aim, const glm::vec3& ey
             // (Short: a console line wraps past its width, and the tests read it whole.)
             Con_Printf("flatmelee: %s %s: n %d eye %.1f up %.0f dn %.0f palm %.2f fing %.2f vp %.2f %.2f roll %.2f both %d off %.1f ray %.1f\n",
                 h == HAND_MAIN ? "main" : "off",
-                p.shove[h]            ? (fs.shoveBoth ? "shove both" : "shove")
-                : fs.punchThrust[h]   ? "thrust"
-                : fs.punchTwoFist[h]  ? "overhand both"
-                : fs.punchOverhand[h] ? "overhand"
-                : fs.punchOverhead[h] ? "swing"
+                p.shove[h]            ? (fs().shoveBoth ? "shove both" : "shove")
+                : fs().punchThrust[h]   ? "thrust"
+                : fs().punchTwoFist[h]  ? "overhand both"
+                : fs().punchOverhand[h] ? "overhand"
+                : fs().punchOverhead[h] ? "swing"
                                       : "punch",
                 p.frames[h], static_cast<double>(p.overEye[h]), static_cast<double>(p.up[h]), static_cast<double>(p.down[h]),
                 static_cast<double>(p.palm[h]), static_cast<double>(p.fingers[h]), static_cast<double>(p.pitchLo[h]),
                 static_cast<double>(p.pitchHi[h]), static_cast<double>(p.roll[h]), p.overlap[h] ? 1 : 0, static_cast<double>(p.off[h]), static_cast<double>(p.at[h]));
-            if(fs.punchThrust[h] || fs.punchOverhead[h])
+            if(fs().punchThrust[h] || fs().punchOverhead[h])
             {
                 Con_Printf("flatwindup: %s %s: back %.1f up %.1f out %.1f tip %.1f\n", h == HAND_MAIN ? "main" : "off",
-                    fs.punchThrust[h] ? "thrust" : fs.punchOverhand[h] ? "overhand" : "swing", static_cast<double>(p.wound[h].x),
+                    fs().punchThrust[h] ? "thrust" : fs().punchOverhand[h] ? "overhand" : "swing", static_cast<double>(p.wound[h].x),
                     static_cast<double>(p.wound[h].y), static_cast<double>(p.wound[h].z), static_cast<double>(p.tip[h]));
             }
         }
@@ -4947,39 +5013,39 @@ void smoothShove(hands::State& s, const glm::vec3& aim)
         const glm::vec3 d = p - s.head;
         return glm::vec3{glm::dot(d, f), glm::dot(d, r), glm::dot(d, u)};
     };
-    const bool newFrame = fs.smoothAt != vr_gametime;
+    const bool newFrame = fs().smoothAt != vr_gametime;
     if(newFrame)
     {
-        fs.smoothDt = za::clamp(static_cast<float>(vr_gametime - fs.smoothAt), 0.f, 0.1f);
-        fs.smoothAt = vr_gametime;
-        fs.smoothFrom[0] = fs.smoothOut[0];
-        fs.smoothFrom[1] = fs.smoothOut[1];
-        fs.smoothVelFrom[0] = fs.smoothVel[0];
-        fs.smoothVelFrom[1] = fs.smoothVel[1];
+        fs().smoothDt = za::clamp(static_cast<float>(vr_gametime - fs().smoothAt), 0.f, 0.1f);
+        fs().smoothAt = vr_gametime;
+        fs().smoothFrom[0] = fs().smoothOut[0];
+        fs().smoothFrom[1] = fs().smoothOut[1];
+        fs().smoothVelFrom[0] = fs().smoothVel[0];
+        fs().smoothVelFrom[1] = fs().smoothVel[1];
     }
     for(int h = 0; h < HAND_COUNT; h++)
     {
         const glm::vec3 target = toLocal(s.pos[h]);
-        if(T <= 0.f || !(shoving(h) || fs.smoothOn[h]))
+        if(T <= 0.f || !(shoving(h) || fs().smoothOn[h]))
         {
-            fs.smoothOut[h] = target;
-            fs.smoothVel[h] = glm::vec3{0.f};
-            fs.smoothOn[h] = false;
+            fs().smoothOut[h] = target;
+            fs().smoothVel[h] = glm::vec3{0.f};
+            fs().smoothOn[h] = false;
             continue;
         }
         // A critically damped follow (the hand's speed eased as well as its place: a plain exponential one still took the
         // push's whole speed at once), stable at any frame time: 95% of a step in T, its own time 2.37 times less.
         const float omega = 2.f / (T / 2.37f);
-        const float x = omega * fs.smoothDt;
+        const float x = omega * fs().smoothDt;
         const float decay = 1.f / (1.f + x + 0.48f * x * x + 0.235f * x * x * x);
-        const glm::vec3 change = fs.smoothFrom[h] - target;
-        const glm::vec3 temp = (fs.smoothVelFrom[h] + omega * change) * fs.smoothDt;
-        fs.smoothVel[h] = (fs.smoothVelFrom[h] - omega * temp) * decay;
+        const glm::vec3 change = fs().smoothFrom[h] - target;
+        const glm::vec3 temp = (fs().smoothVelFrom[h] + omega * change) * fs().smoothDt;
+        fs().smoothVel[h] = (fs().smoothVelFrom[h] - omega * temp) * decay;
         const glm::vec3 out = target + (change + temp) * decay;
-        fs.smoothOut[h] = out;
+        fs().smoothOut[h] = out;
         if(newFrame)
         {
-            fs.smoothOn[h] = shoving(h) || glm::distance(out, target) > 0.05f || glm::length(fs.smoothVel[h]) > 1.f;
+            fs().smoothOn[h] = shoving(h) || glm::distance(out, target) > 0.05f || glm::length(fs().smoothVel[h]) > 1.f;
         }
         s.pos[h] = s.head + f * out.x + r * out.y + u * out.z;
     }
@@ -4989,15 +5055,15 @@ void poseHands(hands::State& s, const glm::vec3& aim)
 {
     // Made at the frame's start, again for the move and again for the view (hands::relatch): the same frame's poses
     // differ only by the view's turn and the player's move since. The easing steps once a frame.
-    double dt = fs.lastTime > -1e8 ? vr_gametime - fs.lastTime : 0.0;
-    fs.lastTime = vr_gametime;
+    double dt = fs().lastTime > -1e8 ? vr_gametime - fs().lastTime : 0.0;
+    fs().lastTime = vr_gametime;
     dt = za::clamp(dt, 0.0, 0.1);
 
     // The flat branch turns the body to the view the same way; a long gun's stance turns it off the view (the view stays).
     // Sliding (vr_flatmove.cpp; his words 2026-11-08): no stance turn (the leant-back trunk turned off the view bent the
     // legs), eased out over vr_flat_slide_turn_time; and with vr_flat_slide_legs the hips and legs face the slide's way,
     // the chest turned back to the view (trunkTwist), at most vr_flat_slide_legs_twist off it.
-    s.bodyYaw = slide::legsTurnStep(slideTurn, flatmove::slidePose(), vr_flat_slide_legs.value != 0.f, aim.y,
+    s.bodyYaw = slide::legsTurnStep(slideTurn(), flatmove::slidePose(), vr_flat_slide_legs.value != 0.f, aim.y,
         flatsight::stanceYaw(), glm::vec2{cl.velocity[0], cl.velocity[1]}, dt);
 
     const float reach = za::clamp(vr_flat_reach.value, 0.25f, 3.f);
@@ -5016,7 +5082,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     // at the slide's lower eye instead, the crouched trunk tilts further forward: the guns 3 higher and 4 further out.)
     // (Whenever the body has any of the slide in it: easing out after the slide too.)
     const bool unslide = onBody && vr_flat_slide_arms.value != 0.f && avatar::slideIn();
-    const float slid = unslide ? geom::smooth01(slideTurn.lin) : 0.f;
+    const float slid = unslide ? geom::smooth01(slideTurn().lin) : 0.f;
     if(unslide && !rig.on)
     {
         rig.on = true;
@@ -5046,7 +5112,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     avatar::SlideOff slideOff(unslide); // (to the hands' loop's end: slideOff.end())
 
     // The arms' joints as the body stands this frame: the chest's share and the crouch in them, the stance's turn just made.
-    fs.shouldersKnown = onBody;
+    fs().shouldersKnown = onBody;
     glm::vec3 roots[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // upright
     if(onBody)
     {
@@ -5058,11 +5124,11 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         for(int h = 0; h < HAND_COUNT; h++)
         {
             roots[h].z += lift;
-            fs.shoulders[h] = rig(roots[h]);
+            fs().shoulders[h] = rig(roots[h]);
         }
     }
-    fs.levelShouldersKnown = onBody && flatswap::busy();
-    if(fs.levelShouldersKnown)
+    fs().levelShouldersKnown = onBody && flatswap::busy();
+    if(fs().levelShouldersKnown)
     {
         // (The hand swap's guard plays the same against the view at any pitch: off the shoulders of a level look.)
         hands::State levelLook = upright;
@@ -5073,7 +5139,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         for(int h = 0; h < HAND_COUNT; h++)
         {
             levelRoots[h].z += lift;
-            fs.levelShoulders[h] = rig(levelRoots[h]);
+            fs().levelShoulders[h] = rig(levelRoots[h]);
         }
     }
 
@@ -5090,7 +5156,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
 
     const bool mainHolds = heldIn(HAND_MAIN) >= 0;
     const bool offHolds = heldIn(HAND_OFF) >= 0;
-    fs.dualT += ((mainHolds && offHolds ? 1.f : 0.f) - fs.dualT) * (dt > 0.0 ? ease(handEase, static_cast<float>(dt)) : 0.f);
+    fs().dualT += ((mainHolds && offHolds ? 1.f : 0.f) - fs().dualT) * (dt > 0.0 ? ease(handEase, static_cast<float>(dt)) : 0.f);
 
     // The eye's nudge (vr_flat_cam_*) carries the hands: the drawn hands stay where they are on the screen, and these are
     // the drawn hands, so the muzzle the shots go from is the one he sees, and it stands where the crosshair's ray is read.
@@ -5120,14 +5186,14 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         // turn's lag) are the drawn hands' only (drawnOffset): the game's hands, and the shots, stay on the crosshair.
         // (E's grab poses its hand over all of this: flatfgrab::apply below.)
         const glm::vec3 rest = targetOffset(h, reach, h == HAND_OFF ? mainHolds : offHolds, aim.x);
-        if(!fs.localSeen[h])
+        if(!fs().localSeen[h])
         {
-            fs.local[h] = rest;
-            fs.localSeen[h] = true;
+            fs().local[h] = rest;
+            fs().localSeen[h] = true;
         }
         else if(dt > 0.0)
         {
-            fs.local[h] += (rest - fs.local[h]) * ease(handEase, static_cast<float>(dt));
+            fs().local[h] += (rest - fs().local[h]) * ease(handEase, static_cast<float>(dt));
         }
         // The punch is not eased. Its own phases (chambered, thrown, drawn back) are its motion, and the game's melee
         // rules ask the striking hand for vr_melee_speed (3.2 m/s, a weapon's swing 1.25 times that, twice that for a
@@ -5143,16 +5209,16 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         // raised-behind-the-head swing then did 11 to 24 damage, not 70, 2026-11-11.)
         // (V's two-fisted blow, vr_flat_overhand_both: one hit, the main fist's for both; the off fist's motion strikes
         // nothing, and the move says the main hand's blow is both fists', QC VR_HandTwoFisted.)
-        if(punching(h) && fs.punchTwoFist[h] && h == HAND_OFF)
+        if(punching(h) && fs().punchTwoFist[h] && h == HAND_OFF)
         {
             handsource::mark(h, handsource::Source::Synthesized, "two-fisted blow's other fist");
         }
-        else if(punching(h) && fs.punchOverhead[h] && vr_flat_swing_wind_strikes.value == 0.f &&
-           vr_gametime - fs.punchAt[h] < static_cast<double>(swingTimes(swingSet(h)).wind))
+        else if(punching(h) && fs().punchOverhead[h] && vr_flat_swing_wind_strikes.value == 0.f &&
+           vr_gametime - fs().punchAt[h] < static_cast<double>(swingTimes(swingSet(h)).wind))
         {
             handsource::mark(h, handsource::Source::Synthesized, "swing windup");
         }
-        else if(punching(h) && fs.punchThrust[h] && !thrustStrikes(h))
+        else if(punching(h) && fs().punchThrust[h] && !thrustStrikes(h))
         {
             // (A spear thrust: only its strike and the hold after it are the blow; drawn back along the pole, the butt
             // went back through what stood behind and the way back read as a second, backward stab.)
@@ -5160,8 +5226,8 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         }
         else if(punching(h))
         {
-            handsource::mark(h, handsource::Source::Action, fs.punchTwoFist[h] ? "two-fisted blow" : "punch");
-            if(fs.punchTwoFist[h])
+            handsource::mark(h, handsource::Source::Action, fs().punchTwoFist[h] ? "two-fisted blow" : "punch");
+            if(fs().punchTwoFist[h])
             {
                 handsource::twoFisted();
             }
@@ -5195,11 +5261,11 @@ void poseHands(hands::State& s, const glm::vec3& aim)
                                                           viewUp * za::clamp(vr_flat_gun_view_up.value, -poseTweakMax, poseTweakMax);
             // (The nudge and the gun's own view offsets carry the hand after the body's limits: the stock's is measured with them.
             // Leaning, posed upright and turned with the body; a punch's or a shove's swing after it, on the crosshair's point.)
-            base = rig(handOnBody(upright, roots, h, aim, fs.local[h], eye - rig.shift, nudge + gunView) + nudge + gunView);
+            base = rig(handOnBody(upright, roots, h, aim, fs().local[h], eye - rig.shift, nudge + gunView) + nudge + gunView);
         }
         else
         {
-            const glm::vec3 still = fs.local[h] - fromAnchor;
+            const glm::vec3 still = fs().local[h] - fromAnchor;
             base = rig(shoulder(upright, h) + nudge + fwd * still.x + right * still.y + up * still.z);
         }
         // A jab (both fists: flatpunch) ends on the crosshair's ray, into what it hits (meleeAimPoint's jabFrom): its target
@@ -5212,7 +5278,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             punchTarget = punchRest + glm::vec3{glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up)};
         }
         const glm::vec3 swing = punchSwing(h, punchRest, punchTarget) - punchRest + shoveOffset(h, target - restOld);
-        const glm::vec3 off = onBody ? fs.local[h] + swing : fs.local[h] - fromAnchor + swing;
+        const glm::vec3 off = onBody ? fs().local[h] + swing : fs().local[h] - fromAnchor + swing;
         s.pos[h] = base + fwd * swing.x + right * swing.y + up * swing.z;
         // (Leaning, the hand's turn rolled vr_flat_lean_gun_roll of the view's lean roll: aimed again from where the turn took it.)
         s.rot[h] = aimRotAtCrosshair(aim + glm::vec3{0.f, 0.f, gunRoll(h)}, h);
@@ -5252,7 +5318,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         }
         // Up (half way in and still asked for): the server parries any melee blow from in front with it, whatever its way
         // (QC VR_Parry_FlatGuard, vr_flat_parry_cone; his notes 2026-11-10: the directional parry is the headset's).
-        if(fs.parryWant[h] && (meleeIn(h) || poleParries(h)) && parryShare(h) >= 0.5f)
+        if(fs().parryWant[h] && (meleeIn(h) || poleParries(h)) && parryShare(h) >= 0.5f)
         {
             handsource::guarding(h);
         }
@@ -5264,7 +5330,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         // A weapon's overhead swing (vr_flat_swing): its own way round the shoulder from where the hand is posed, the
         // weapon turned up over the head and down through the strike (overheadSwing). (A prop's in the fist: below, from
         // the guard it is held in, which stays its rest all through.)
-        const bool overhead = fs.punchOverhead[h] && punching(h);
+        const bool overhead = fs().punchOverhead[h] && punching(h);
         const bool propSwing = overhead && heldIn(h) < 0;
         const auto swingOverhead = [&] { swingPose(s, h, shoulder(s, h) + nudge, eye, aimPoint, fwd, right, up, aimRot); };
         // (Where its blow would go from here, rehearsed by the swing and the thrust below: flatxhair's crosshair.)
@@ -5290,16 +5356,16 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         const float takeTime = poseNum(vr_flat_empty_take_time);
         if(heldIn(h) >= 0 && (restPose < 0 || takeTime <= 0.f))
         {
-            fs.hang[h] = 0.f; // (a weapon's shots go along the crosshair from the frame it is taken)
+            fs().hang[h] = 0.f; // (a weapon's shots go along the crosshair from the frame it is taken)
         }
         else if(dt > 0.0)
         {
             // (A weapon taken comes up out of the rest over vr_flat_empty_take_time: 95% of the way in that time.)
             const float k = heldIn(h) >= 0 ? 3.f / takeTime : handEase;
-            fs.hang[h] += ((hangs ? 1.f : 0.f) - fs.hang[h]) * ease(k, static_cast<float>(dt));
-            if(heldIn(h) < 0 || fs.hang[h] < 0.01f)
+            fs().hang[h] += ((hangs ? 1.f : 0.f) - fs().hang[h]) * ease(k, static_cast<float>(dt));
+            if(heldIn(h) < 0 || fs().hang[h] < 0.01f)
             {
-                fs.guard[h] += ((guardWanted ? 1.f : 0.f) - fs.guard[h]) * ease(handEase, static_cast<float>(dt));
+                fs().guard[h] += ((guardWanted ? 1.f : 0.f) - fs().guard[h]) * ease(handEase, static_cast<float>(dt));
             }
             if(flatswap::easesIntoPoses())
             {
@@ -5307,18 +5373,18 @@ void poseHands(hands::State& s, const glm::vec3& aim)
                 // prop or a weapon is in its new pose at once, which the swap eases it into. Eased here as well, the
                 // pose went down through the relaxed rest and back up on the way, a brick out of sight under the view:
                 // vr_flatswap_test 15; and the two-handed kind's attach, the axe out of sight: vr_flatswap_test 3.)
-                fs.hang[h] = heldIn(h) >= 0 ? 0.f : hangs ? 1.f : 0.f;
+                fs().hang[h] = heldIn(h) >= 0 ? 0.f : hangs ? 1.f : 0.f;
                 if(heldIn(h) < 0)
                 {
-                    fs.guard[h] = guardWanted ? 1.f : 0.f;
+                    fs().guard[h] = guardWanted ? 1.f : 0.f;
                 }
             }
-            if(fs.hang[h] < 0.01f && heldIn(h) >= 0)
+            if(fs().hang[h] < 0.01f && heldIn(h) >= 0)
             {
-                fs.hang[h] = 0.f;
+                fs().hang[h] = 0.f;
             }
         }
-        if(fs.hang[h] > 0.f)
+        if(fs().hang[h] > 0.f)
         {
             glm::vec3 levelFwd, levelRight, levelUp;
             hands::angleVectors({0.f, aim.y, 0.f}, levelFwd, levelRight, levelUp);
@@ -5327,7 +5393,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             if(restPose >= 0 || propFist)
             {
                 // (Shares of the arm's reach off the shoulder, level with the body; the punch's or shove's swing on top.)
-                const float span = armSpan(), g = fs.guard[h];
+                const float span = armSpan(), g = fs().guard[h];
                 const auto mixed = [g](const Tunable& relaxed, const Tunable& guard) {
                     return poseNum(relaxed) + (poseNum(guard) - poseNum(relaxed)) * g;
                 };
@@ -5339,9 +5405,9 @@ void poseHands(hands::State& s, const glm::vec3& aim)
                 rollTo = sideOf * mixed(vr_flat_relaxed_roll, vr_flat_guard_roll);
             }
             const glm::vec3 level = shoulder(s, h) + nudge + levelFwd * at.x + levelRight * at.y + levelUp * at.z;
-            s.pos[h] += (level - s.pos[h]) * fs.hang[h];
-            s.rot[h].x += (pitchTo - s.rot[h].x) * fs.hang[h];
-            s.rot[h].z += (rollTo - s.rot[h].z) * fs.hang[h];
+            s.pos[h] += (level - s.pos[h]) * fs().hang[h];
+            s.rot[h].x += (pitchTo - s.rot[h].x) * fs().hang[h];
+            s.rot[h].z += (rollTo - s.rot[h].z) * fs().hang[h];
         }
         if(propSwing)
         {
@@ -5352,7 +5418,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         if(bot == nullptr)
         {
             fistGuardPose(s, h, shoulder(s, h) + nudge, eye, aim.y);
-            if(fs.fistGuardWant && fs.fistGuard >= 0.5f)
+            if(fs().fistGuardWant && fs().fistGuard >= 0.5f)
             {
                 handsource::guarding(h);
             }
@@ -5390,7 +5456,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     // there undid the palms, measured 2026-11-10); the probe measures the pose the game gets.
     for(int h = 0; h < HAND_COUNT; h++)
     {
-        if(const float palm = fs.shoveBash ? 0.f : shovePhase(h).palm * za::clamp(vr_flat_shove_palm.value, 0.f, 1.f); palm > 0.f)
+        if(const float palm = fs().shoveBash ? 0.f : shovePhase(h).palm * za::clamp(vr_flat_shove_palm.value, 0.f, 1.f); palm > 0.f)
         {
             const glm::vec3 at = meleeAimPoint(s, aim, shoulder(s, h) + nudge, false) + up * za::clamp(vr_flat_shove_aim_up.value, -24.f, 24.f);
             s.rot[h] = blendAngles(s.rot[h], palmAt(h, at - (shoulder(s, h) + nudge), viewUp), palm);
@@ -5418,7 +5484,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         const float speed = glm::length(glm::vec2{cl.velocity[0], cl.velocity[1]});
         Con_Printf("flatplay: aim %.1f %.1f speed %.0f punch off %s main %s grab %d hands: off (%.1f, %.1f, %.1f) "
                    "main (%.1f, %.1f, %.1f) from the head\n",
-            aim.x, aim.y, speed, punching(HAND_OFF) ? "running" : "no", punching(HAND_MAIN) ? "running" : "no", fs.grabs,
+            aim.x, aim.y, speed, punching(HAND_OFF) ? "running" : "no", punching(HAND_MAIN) ? "running" : "no", fs().grabs,
             a.x, a.y, a.z, b.x, b.y, b.z);
     }
 }
@@ -5455,16 +5521,16 @@ void probeArm(const hands::State& s, int h, const glm::vec3& drawn, const glm::v
     // the arm itself was 0.00 units short of the hand (measured 2026-11-03). A fresh mount reads 0 where it should.
     if(glm::distance(joint, drawn) + 1.f < span)
     {
-        fs.armMount[h] = glm::transpose(handAxes) * (f.point - drawn); // the arm's wrist, in the hand's own frame
-        fs.mountSeen[h] = true;
+        fs().armMount[h] = glm::transpose(handAxes) * (f.point - drawn); // the arm's wrist, in the hand's own frame
+        fs().mountSeen[h] = true;
     }
     const float d = glm::distance(joint, drawn);
-    const float gap = fs.mountSeen[h] ? glm::distance(f.point, drawn + handAxes * fs.armMount[h]) : -1.f;
+    const float gap = fs().mountSeen[h] ? glm::distance(f.point, drawn + handAxes * fs().armMount[h]) : -1.f;
     const float bend = glm::degrees(za::acos(za::clamp(glm::dot(f.axes[0], hands::forward(drawnRot)), -1.f, 1.f)));
-    const double dt = vr_gametime - fs.probeTime[h];
-    fs.probeTime[h] = vr_gametime;
-    const float speed = dt > 0.0 ? glm::distance(drawn, fs.lastDrawn[h]) / static_cast<float>(dt) : 0.f;
-    fs.lastDrawn[h] = drawn;
+    const double dt = vr_gametime - fs().probeTime[h];
+    fs().probeTime[h] = vr_gametime;
+    const float speed = dt > 0.0 ? glm::distance(drawn, fs().lastDrawn[h]) / static_cast<float>(dt) : 0.f;
+    fs().lastDrawn[h] = drawn;
     Con_Printf("flatarm: hand %s t %.4f punch %d off-wrist %.2f u (%.0f mm) past its arm %.2f u arm %.2f shoulder to "
                "hand %.2f ik %.2f speed %.0f bend %.0f pitch %.1f\n",
         h == HAND_MAIN ? "main" : "off", vr_gametime, punching(h) ? 1 : 0, gap, gap * 1000.f / m2w,
@@ -5474,15 +5540,15 @@ void probeArm(const hands::State& s, int h, const glm::vec3& drawn, const glm::v
 glm::mat3 drawnWallTurn(int h, glm::vec3& shift)
 {
     const bool on = active() && h >= 0 && h < 2;
-    shift = on ? feel.wallShift[h] : glm::vec3{0.f};
-    return on ? feel.wallTurn[h] : glm::mat3{1.f};
+    shift = on ? feel().wallShift[h] : glm::vec3{0.f};
+    return on ? feel().wallTurn[h] : glm::mat3{1.f};
 }
 
 void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles)
 {
     pos = angles = glm::vec3{0.f};
-    feel.wallTurn[h] = glm::mat3{1.f};
-    feel.wallShift[h] = glm::vec3{0.f};
+    feel().wallTurn[h] = glm::mat3{1.f};
+    feel().wallShift[h] = glm::vec3{0.f};
     if(!active() || !s.valid)
     {
         return;
@@ -5524,10 +5590,10 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     const float aimT = flatsight::adsShare();
     const float keepSide = 1.f + (za::clamp(vr_flat_ads_sway_side.value, 0.f, 1.f) - 1.f) * aimT;
     const float keepUp = 1.f + (za::clamp(vr_flat_ads_sway_up.value, 0.f, 1.f) - 1.f) * aimT;
-    const glm::vec3 swayKept{feel.sway.x * keepSide, feel.sway.y * keepSide, feel.sway.z * keepUp};
+    const glm::vec3 swayKept{feel().sway.x * keepSide, feel().sway.y * keepSide, feel().sway.z * keepUp};
 
-    const glm::vec2 lag{softCap(feel.lag.x * lagShown * lagAmount, lagCap) * looks * keepUp,
-        softCap(feel.lag.y * lagShown * lagAmount, lagCap) * looks * keepSide};
+    const glm::vec2 lag{softCap(feel().lag.x * lagShown * lagAmount, lagCap) * looks * keepUp,
+        softCap(feel().lag.y * lagShown * lagAmount, lagCap) * looks * keepSide};
 
     // (Leaning, the pose is already turned with the body and its guns rolled (poseHands' leanRig): the view's lean roll is the pose's
     // own, not a turn of the drawn hands round the eye on top of it.)
@@ -5538,9 +5604,9 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
 
     // The step's sway and the walk's bob, in the view's frame.
     const float bob = za::clamp(vr_flat_bob.value, 0.f, 3.f);
-    const float rest = 1.f - za::clamp(feel.amp, 0.f, 1.f);
-    const glm::vec3 walkBob{0.f, bob * bobSide * feel.amp * za::sin(feel.phase), bob * bobUp * feel.amp * (za::cos(2.f * feel.phase) - 1.f) * 0.5f};
-    const glm::vec3 breath{0.f, bob * breathSide * rest * za::sin(feel.breath * 0.5f), bob * breathUp * rest * za::sin(feel.breath)};
+    const float rest = 1.f - za::clamp(feel().amp, 0.f, 1.f);
+    const glm::vec3 walkBob{0.f, bob * bobSide * feel().amp * za::sin(feel().phase), bob * bobUp * feel().amp * (za::cos(2.f * feel().phase) - 1.f) * 0.5f};
+    const glm::vec3 breath{0.f, bob * breathSide * rest * za::sin(feel().breath * 0.5f), bob * breathUp * rest * za::sin(feel().breath)};
     const glm::vec3 local = (swayKept + walkBob + breath) * looks;
     // In the ironsight the sway and the walk's bob are kept at vr_flat_ads_sway / vr_flat_ads_bob of themselves (no breathing: at rest
     // the sights stay exact).
@@ -5589,37 +5655,47 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     drawn += (view + forwardBob + camAxes * (sightHand + adsLocal) - drawn) * onSight;
 
     pos = drawn - s.pos[h];
-    feel.drawnAt[h] = drawn;
+    feel().drawnAt[h] = drawn;
 
     // The hand's turn in the view's frame (the pose's: onto what the crosshair is on), eased as gunTurnEase says.
     const glm::quat gunTurn = glm::quat_cast(glm::transpose(poseAxes) * axes(s.rot[h]));
-    if(!feel.gunTurnSeen[h])
+    // reloadstudio4 (his note 2026-11-29, item 3: "the wrist/hand bends at more extreme angles than what I set"): a hand the
+    // procedural reload poses (its free hand, its gun hand; a real reload's or the Reload Studio's lock) takes its keys' turn
+    // at once. Eased, the drawn turn trailed the keys' by up to 17 degrees mid-key and 9 at a key's end (the reach to the
+    // pouch, 0.2 s), the hand's place on time: bent at the wrist against the arm. The lock, still, had caught up: the studio
+    // never showed it. After the reload the ease goes on from there (nothing jumps).
+    if(flatprocreload::busy(h) || flatprocreload::posesGun(h))
     {
-        feel.gunTurn[h] = gunTurn;
-        feel.gunTurnSeen[h] = true;
+        feel().gunTurn[h] = gunTurn;
+        feel().gunTurnSeen[h] = true;
     }
-    else if(feel.gunTurnAt[h] != feel.lastTime)
+    else if(!feel().gunTurnSeen[h])
     {
-        feel.gunTurn[h] = glm::slerp(feel.gunTurn[h], gunTurn, ease(gunTurnEase, feel.dt));
+        feel().gunTurn[h] = gunTurn;
+        feel().gunTurnSeen[h] = true;
     }
-    feel.gunTurnAt[h] = feel.lastTime;
-    const glm::quat drawnTurn = onSight > 0.f ? glm::slerp(feel.gunTurn[h], glm::quat_cast(sightTurn), onSight) : feel.gunTurn[h];
+    else if(feel().gunTurnAt[h] != feel().lastTime)
+    {
+        feel().gunTurn[h] = glm::slerp(feel().gunTurn[h], gunTurn, ease(gunTurnEase, feel().dt));
+    }
+    feel().gunTurnAt[h] = feel().lastTime;
+    const glm::quat drawnTurn = onSight > 0.f ? glm::slerp(feel().gunTurn[h], glm::quat_cast(sightTurn), onSight) : feel().gunTurn[h];
     // At a wall the way back couldn't clear, the muzzle tilted up round the hand (flatsight::wallTilt): drawn only.
     glm::vec3 tiltPivot{0.f};
     const float tilt = flatsight::wallTilt(h, &tiltPivot);
     const glm::mat3 wallTurn = flatsight::wallTurn(h, drawnAxes);
-    feel.wallTurn[h] = wallTurn;
+    feel().wallTurn[h] = wallTurn;
     if(tilt != 0.f)
     {
         const glm::vec3 pivot = drawnAxes * tiltPivot;
         // (Sighted, the tilted gun comes down off the eye too, by vr_flat_wall_tilt_drop, all of it by wallDropFull's tilt:
         // tilted on the sight line, its underside filled the screen.)
         const float drop = za::clamp(vr_flat_wall_tilt_drop.value, 0.f, 20.f) * onSight * geom::smooth01(za::clamp(tilt / wallDropFull, 0.f, 1.f));
-        feel.wallShift[h] = pivot - wallTurn * pivot - drawnAxes[2] * drop;
-        pos += feel.wallShift[h];
+        feel().wallShift[h] = pivot - wallTurn * pivot - drawnAxes[2] * drop;
+        pos += feel().wallShift[h];
     }
     // Dual wielding lying down, the drawn gun's own turn in its hand (vr_flat_dual_prone_*_pitch / _yaw / _roll): drawn only.
-    const float dualShare = heldIn(h) >= 0 ? proneShare() * fs.dualT : 0.f;
+    const float dualShare = heldIn(h) >= 0 ? proneShare() * fs().dualT : 0.f;
     const glm::mat3 dualTurn = dualShare > 0.f ? axes(dualProneTurn(h) * dualShare) : glm::mat3{1.f};
     glm::mat3 handAxes = wallTurn * drawnAxes * glm::mat3_cast(drawnTurn) * dualTurn;
     // The spear pose's own turn about the fist (vr_flat_pole_pitch / _yaw): drawn only.
@@ -5631,10 +5707,10 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     {
         angles[i] = za::remainder(drawnRot[i] - s.rot[h][i], 360.f);
     }
-    angles.x += looks * bob * breathPitch * rest * za::sin(feel.breath);
+    angles.x += looks * bob * breathPitch * rest * za::sin(feel().breath);
     const float bobTurn = looks + onSight * za::clamp(vr_flat_ads_bob.value, 0.f, 1.f);
-    angles.y += bobTurn * bob * bobYaw * feel.amp * za::sin(feel.phase);
-    angles.z += bobTurn * bob * bobRoll * feel.amp * za::sin(feel.phase);
+    angles.y += bobTurn * bob * bobYaw * feel().amp * za::sin(feel().phase);
+    angles.z += bobTurn * bob * bobRoll * feel().amp * za::sin(feel().phase);
 
     probeArm(s, h, drawn, drawnRot);
 }
@@ -5653,7 +5729,7 @@ void crosshairRay(const hands::State& s, const glm::vec3& aim, glm::vec3& org, g
 
 glm::vec3 drawnHand(int h)
 {
-    return feel.drawnAt[h];
+    return feel().drawnAt[h];
 }
 
 float gunRoll(int h)
@@ -5674,7 +5750,7 @@ glm::vec3 shoulderOf(const hands::State& s, int h)
 
 glm::vec3 levelShoulderOf(const hands::State& s, int h)
 {
-    return bodyPose() && fs.shouldersKnown && fs.levelShouldersKnown ? fs.levelShoulders[h] : shoulder(s, h);
+    return bodyPose() && fs().shouldersKnown && fs().levelShouldersKnown ? fs().levelShoulders[h] : shoulder(s, h);
 }
 
 float armReach()
@@ -5720,7 +5796,7 @@ glm::vec3 eyeNudge(const glm::vec3& aim)
     return camShiftWorld(aim);
 }
 
-Orbit orbit;
+Orbit orbit; // seat-shared: a tool's camera (vr_flat_orbit: one at a time)
 
 // vr_flat_orbit [yaw] [distance] [down]: the drawn view off him, looking back at his pose. No arguments: back in his eyes.
 void orbit_f()
@@ -5763,7 +5839,7 @@ void printDrawn(const float* origin, const float* angles)
                "ground %d lag %.2f\n",
         vr_gametime, glm::dot(d, f), glm::dot(d, r), glm::dot(d, u), za::remainder(rel.y, 360.f), -rel.x,
         za::remainder(rel.z, 360.f), camAngles.x, camAngles.y, glm::length(glm::vec2{cl.velocity[0], cl.velocity[1]}),
-        feel.amp, cl.onground ? 1 : 0, feel.lag.y);
+        feel().amp, cl.onground ? 1 : 0, feel().lag.y);
     // The camera this frame is drawn from, and the player it is drawn for: the eye's place and the eye's own nudges
     // (vr_flat_cam_fwd forward, vr_flat_cam_side the view's right, vr_flat_cam_up), against the origin he really stands
     // at -- which these do not touch (his box and his server-side position are measured from there: vr_hull.cpp,
@@ -5780,7 +5856,7 @@ struct ModelFovBatches
 {
     long long drawn{0};
     long long inEye{0};
-} modelFovBatches;
+} modelFovBatches; // seat-shared: the render's counters (phase 7's)
 
 // The model FOV's numbers, and each part's distance from the eye as posed: what vr_flat_model_fov_near and _far are set from.
 void modelFovStatus()
@@ -5850,10 +5926,10 @@ void viewSizeReport()
 
 void status_f()
 {
-    Con_Printf("flatscreen play: -flatscreenmode %s, a headset session %s, the mode %s\n", fs.flag ? "given" : "not given",
+    Con_Printf("flatscreen play: -flatscreenmode %s, a headset session %s, the mode %s\n", session.flag ? "given" : "not given",
         vrActive() ? "up" : "none", active() ? "on" : "off");
     viewSizeReport();
-    if(!fs.flag)
+    if(!session.flag)
     {
         Con_Printf("  start the game with -flatscreenmode to play it on the desktop screen.\n");
         return;
@@ -5902,9 +5978,9 @@ void status_f()
     Con_Printf("  E pressed %d times (force grab); punches: the main hand %d, the off hand %d. E and V are read from the "
                "keyboard, not from bindings; each hand's punch starts from V, from its fire button with a weapon a swing "
                "strikes with (LMB / +attack the main hand, RMB / +offhandattack the off hand), or from vr_flat_punch.\n",
-        fs.grabs, fs.punches[HAND_MAIN], fs.punches[HAND_OFF]);
+        fs().grabs, fs().punches[HAND_MAIN], fs().punches[HAND_OFF]);
     Con_Printf("  spear thrusts (V with a pole weapon or a stabbing blade, vr_flat_thrust %g, blades %g): %d\n", vr_flat_thrust.value,
-        vr_flat_thrust_blades.value, fs.thrusts);
+        vr_flat_thrust_blades.value, fs().thrusts);
     for(int h = 0; h < HAND_COUNT; h++)
     {
         // The spear pose (vr_flat_pole_*), as drawn: the fist's distance to the tip and the pole's turn off the aim (the
@@ -5942,30 +6018,30 @@ void status_f()
         // places (the main fist off the off fist along the level view's right: negative, crossed; their gap).
         glm::vec3 fistAt[2];
         glm::vec3 fistRot;
-        if(h == HAND_MAIN && (fistsOnly() || fs.fistGuard > 0.f) && view::drawnHandPose(HAND_MAIN, fistAt[0], fistRot) &&
+        if(h == HAND_MAIN && (fistsOnly() || fs().fistGuard > 0.f) && view::drawnHandPose(HAND_MAIN, fistAt[0], fistRot) &&
            view::drawnHandPose(HAND_OFF, fistAt[1], fistRot))
         {
             glm::vec3 lf, lr, lu;
             hands::angleVectors({0.f, cl.viewangles[YAW], 0.f}, lf, lr, lu);
             const glm::vec3 d = fistAt[0] - fistAt[1];
-            Con_Printf("  fists: jabs %d (alternate %g, next %s), guard %s, share %.2f (on %g, raised %d)\n", fs.jabs,
-                vr_flat_jab_alternate.value, fs.jabNext == HAND_MAIN ? "main" : "off", fs.fistGuardWant ? "asked for" : "not asked for",
-                static_cast<double>(geom::smooth01(fs.fistGuard)), vr_flat_fist_guard.value, fs.fistGuards);
+            Con_Printf("  fists: jabs %d (alternate %g, next %s), guard %s, share %.2f (on %g, raised %d)\n", fs().jabs,
+                vr_flat_jab_alternate.value, fs().jabNext == HAND_MAIN ? "main" : "off", fs().fistGuardWant ? "asked for" : "not asked for",
+                static_cast<double>(geom::smooth01(fs().fistGuard)), vr_flat_fist_guard.value, fs().fistGuards);
             Con_Printf("  fist guard: main fist off the off fist: right %.1f ahead %.1f up %.1f, gap %.1f\n",
                 static_cast<double>(glm::dot(d, lr)), static_cast<double>(glm::dot(d, lf)), static_cast<double>(glm::dot(d, lu)),
                 static_cast<double>(glm::length(d)));
         }
         // The melee parry's guard (vr_flat_parry_*): RMB held with one melee weapon.
-        if(meleeIn(h) || fs.parry[h] > 0.f)
+        if(meleeIn(h) || fs().parry[h] > 0.f)
         {
             Con_Printf("  parry guard: %s hand %s, share %.2f (vr_flat_parry %g, in %g s, out %g s; raised %d times)%s\n",
-                h == HAND_MAIN ? "main" : "off", fs.parryWant[h] ? "asked for" : "not asked for", parryShare(h),
-                vr_flat_parry.value, vr_flat_parry_in_time.value, vr_flat_parry_out_time.value, fs.parries,
-                fs.parryReachedAt[h] >= fs.parryAskedAt[h] && fs.parryAskedAt[h] > -1e8 ? "" : ", not reached yet");
+                h == HAND_MAIN ? "main" : "off", fs().parryWant[h] ? "asked for" : "not asked for", parryShare(h),
+                vr_flat_parry.value, vr_flat_parry_in_time.value, vr_flat_parry_out_time.value, fs().parries,
+                fs().parryReachedAt[h] >= fs().parryAskedAt[h] && fs().parryAskedAt[h] > -1e8 ? "" : ", not reached yet");
             // The guard's bash (vr_flat_bash_*) and its blade grip (vr_flat_parry_blade): the free hand off the blade's
             // hotspot as posed and as drawn (units), and whether vr_twohand holds the weapon by its blade.
-            Con_Printf("  guard bash: vr_flat_bash %g, %d bashes%s\n", vr_flat_bash.value, fs.bashes,
-                fs.shoveBash && shoving(h) ? ", one running" : "");
+            Con_Printf("  guard bash: vr_flat_bash %g, %d bashes%s\n", vr_flat_bash.value, fs().bashes,
+                fs().shoveBash && shoving(h) ? ", one running" : "");
             float at = 0.f;
             bool shaft = false;
             const bool sword = twohand::swordBlade(heldIn(h), at, &shaft);
@@ -5981,12 +6057,12 @@ void status_f()
                 vr_flat_parry_rev_out_time.value);
             float posed = -1.f, drawn = -1.f, palmZ = 0.f, fingersOut = 0.f;
             glm::vec3 dPos, dRot;
-            if(fs.bladePointKnown[h])
+            if(fs().bladePointKnown[h])
             {
-                posed = glm::distance(hands::current().pos[other], fs.bladePoint[h]);
+                posed = glm::distance(hands::current().pos[other], fs().bladePoint[h]);
                 if(view::drawnHandPose(other, dPos, dRot))
                 {
-                    drawn = glm::distance(dPos, fs.bladePoint[h]);
+                    drawn = glm::distance(dPos, fs().bladePoint[h]);
                     palmZ = palmOf(other, dRot).z;
                     // (The fingers' way level, against the level way from the eye to the hand: 1 straight away from him.)
                     glm::vec3 f, r, u, away = dPos - hands::current().head;
@@ -6000,20 +6076,20 @@ void status_f()
             }
             Con_Printf("  blade grip: %s hand, %s, %s, share %.2f, %s\n", h == HAND_MAIN ? "main" : "off",
                 !sword ? "no blade hotspot" : shaft ? "a shaft share" : "a blade hotspot",
-                fs.bladeWant[h] ? "asked for" : "not asked for", bladeShare(h),
+                fs().bladeWant[h] ? "asked for" : "not asked for", bladeShare(h),
                 twohand::bladeGrip(h) ? "held by its blade" : "not held by its blade");
             Con_Printf("  blade grip: the %s hand %.1f u off the hotspot, drawn %.1f u, palm z %.2f, fingers out %.2f (-1 down, "
                        "1 away from him; vr_flat_parry_blade %g; taken %d)\n",
-                other == HAND_MAIN ? "main" : "off", posed, drawn, palmZ, fingersOut, vr_flat_parry_blade.value, fs.bladeTakes);
+                other == HAND_MAIN ? "main" : "off", posed, drawn, palmZ, fingersOut, vr_flat_parry_blade.value, fs().bladeTakes);
             // (The point's distance from the holding hand, and the hotspot's own: vr_flat_parry_blade_reach holds the first.)
             float drawnApart = -1.f;
-            if(glm::vec3 hPos, hRot; fs.bladePointKnown[h] && drawn >= 0.f && view::drawnHandPose(h, hPos, hRot))
+            if(glm::vec3 hPos, hRot; fs().bladePointKnown[h] && drawn >= 0.f && view::drawnHandPose(h, hPos, hRot))
             {
                 drawnApart = glm::distance(hPos, dPos);
             }
             Con_Printf("  blade grip: point %.1f u from the hand (hotspot %.1f, reach %g), drawn hands %.1f u apart\n",
-                fs.bladeFrom[h], fs.bladeHotspot[h], vr_flat_parry_blade_reach.value, drawnApart);
-            Con_Printf("  blade grip: tip %.1f u from the hand, share %.2f\n", fs.bladeTip[h], at);
+                fs().bladeFrom[h], fs().bladeHotspot[h], vr_flat_parry_blade_reach.value, drawnApart);
+            Con_Printf("  blade grip: tip %.1f u from the hand, share %.2f\n", fs().bladeTip[h], at);
             // (flatfb1124, his note 2026-11-24: the free hand's turn on the blade, in the holding hand's drawn frame -- the
             // same whatever the view's pitch -- and the holding hand's own fingers and up.)
             if(glm::vec3 hPos, hRot; drawn >= 0.f && view::drawnHandPose(h, hPos, hRot))
@@ -6029,17 +6105,17 @@ void status_f()
             }
         }
         // The two-handed melee stance (vr_flat_melee_2h_*): the other hand empty.
-        if(swungMelee(h) || fs.twoH[h] > 0.f)
+        if(swungMelee(h) || fs().twoH[h] > 0.f)
         {
             Con_Printf("  two-handed stance: %s hand %s, share %.2f (vr_flat_melee_2h %g, %g s; taken %d times)%s\n",
-                h == HAND_MAIN ? "main" : "off", fs.twoHWant[h] ? "asked for" : "not asked for", melee2HShare(h),
-                vr_flat_melee_2h.value, vr_flat_melee_2h_time.value, fs.twoHTaken,
-                fs.twoHReachedAt[h] >= fs.twoHAskedAt[h] && fs.twoHAskedAt[h] > -1e8 ? "" : ", not reached yet");
+                h == HAND_MAIN ? "main" : "off", fs().twoHWant[h] ? "asked for" : "not asked for", melee2HShare(h),
+                vr_flat_melee_2h.value, vr_flat_melee_2h_time.value, fs().twoHTaken,
+                fs().twoHReachedAt[h] >= fs().twoHAskedAt[h] && fs().twoHAskedAt[h] > -1e8 ? "" : ", not reached yet");
         }
         // (flatparry3: the drawn free hand along the weapon's line from the drawn holding hand, + towards the tip, and off
         // it; the tip's own distance: a free hand well up the line is on the blade, not the handle. A pole's too, and the
         // free hand's drawn angles: vr_flat_revgrip_pole_off_*.)
-        if(swungMelee(h) || fs.twoH[h] > 0.f || twohand::poleWeapon(heldIn(h)))
+        if(swungMelee(h) || fs().twoH[h] > 0.f || twohand::poleWeapon(heldIn(h)))
         {
             const hands::State& cur = hands::current();
             if(glm::vec3 hPos, hRot, oPos, oRot; cur.muzzleValid[h] && view::drawnHandPose(h, hPos, hRot) &&
@@ -6065,16 +6141,16 @@ void status_f()
                "(vr_flat_key_swap: the hands swapped), %s %d (vr_flat_key_bullettime: bullet time).\n",
         lone < 0 ? "LMB the right hand, RMB the left" : lone == HAND_MAIN ? "LMB the right hand's weapon, RMB aims"
                                                                            : "LMB the left hand's weapon, RMB aims",
-        vr_flat_aim_mode.value, vr_flat_aim_mode.value != 0.f ? "toggle" : "hold", vr_flat_key_swap.string, keyState.swaps,
-        vr_flat_key_bullettime.string, keyState.times);
+        vr_flat_aim_mode.value, vr_flat_aim_mode.value != 0.f ? "toggle" : "hold", vr_flat_key_swap.string, keyState().swaps,
+        vr_flat_key_bullettime.string, keyState().times);
     Con_Printf("  The crouch keys (vr_flat_key_crouch \"%s\") pressed %d times, F %d (the flashlight), G %d (what the hand holds "
                "dropped), read the same way. Crouched %g (held %d): his head %.1f units down of %g standing, eased in %g s "
                "each way. Ctrl is bound to `%s`, its bind %s now (vr_flat_crouch_fire %g: 0 the crouch keys' binds do not "
                "run in flat play; 1 they run too, Ctrl fires as it crouches).\n",
-        vr_flat_key_crouch.string, keyState.crouches, keyState.toggles, keyState.drops, keyState.ratio,
-        (keyState.cmdHeld || keyState.keyCtrl) ? 1 : 0, crouchDrop(),
+        vr_flat_key_crouch.string, keyState().crouches, keyState().toggles, keyState().drops, keyState().ratio,
+        (keyState().cmdHeld || keyState().keyCtrl) ? 1 : 0, crouchDrop(),
         za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f), za::clamp(vr_flat_crouch_time.value, 0.05f, 2.f),
-        keybindings[K_CTRL] ? keybindings[K_CTRL] : "nothing", VR_FlatKeyOwned(K_CTRL) ? "does not run" : "runs",
+        Key_Seat()->bindings[K_CTRL] ? Key_Seat()->bindings[K_CTRL] : "nothing", VR_FlatKeyOwned(K_CTRL) ? "does not run" : "runs",
         vr_flat_crouch_fire.value);
     Con_Printf("  the game code: reloading %s (R; auto %s), body interactions on, 1, 2 and the wheel cycle (empty hand "
                "included) the weapons collected into the left and right hand, an ammo or health box grabbed with E taken at once.\n",
@@ -6096,7 +6172,7 @@ struct FlickTest
     int settle{0};   // still frames left before the verdict line
     float deg{25.f}; // the turn a frame
 };
-FlickTest flickTest;
+FlickTest flickTest; // seat-shared: a test's own (one at a time)
 constexpr int flickSettle = 36; // half a second: the server's frames and the gestures' own windows (the revolver's 0.25 s)
 
 void flickTestFrame()
@@ -6220,7 +6296,7 @@ void traceCrouch(float eyeZ)
     const float down = za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f);
     // The most the eye may move a frame: the drop over the crouch's time at the ease's steepest (1.5: smoothstep's).
     const float steepest = crouchSmooth() ? 1.5f : 1.f;
-    const float allow = down * steepest * keyState.lastDt / za::clamp(vr_flat_crouch_time.value, 0.05f, 2.f);
+    const float allow = down * steepest * keyState().lastDt / za::clamp(vr_flat_crouch_time.value, 0.05f, 2.f);
     const float eyeStep = t.have ? eyeZ - t.eye : 0.f;
     const float handStep = t.have ? traceHandZ - t.hand : 0.f;
     if(t.have)
@@ -6234,7 +6310,7 @@ void traceCrouch(float eyeZ)
     t.hand = traceHandZ;
     ++t.frames;
     Con_Printf("flatcrouch: frame %d held %d ratio %.3f eye %.2f (%+.2f) hand %.2f (%+.2f) cap %.1f\n", t.frames,
-        crouchHeld() ? 1 : 0, keyState.ratio, eyeZ, eyeStep, traceHandZ, handStep, qvr::hull::localEyeCap());
+        crouchHeld() ? 1 : 0, keyState().ratio, eyeZ, eyeStep, traceHandZ, handStep, qvr::hull::localEyeCap());
     if(--t.left > 0)
     {
         return;
@@ -6379,8 +6455,8 @@ extern "C" void VR_FlatPortalAngle(const float* before, float* angles)
     angles[YAW] = za::remainder(before[YAW] + turn, 360.f);
     angles[ROLL] = before[ROLL];
     // (His velocity is turned with him, over a tick as the client lerps it: no kick of the sway from that either.)
-    qvr::flatplay::feel.view.y = za::remainder(qvr::flatplay::feel.view.y + turn, 360.f);
-    qvr::flatplay::feel.noKickUntil = vr_gametime + qvr::flatplay::portalNoKickTime;
+    qvr::flatplay::feel().view.y = za::remainder(qvr::flatplay::feel().view.y + turn, 360.f);
+    qvr::flatplay::feel().noKickUntil = vr_gametime + qvr::flatplay::portalNoKickTime;
 }
 
 // V_CalcRefdef, after it: vr_flat_orbit's camera, off him: looking at his own pose from `yaw` degrees round the view, `dist`

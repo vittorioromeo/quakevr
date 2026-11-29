@@ -46,6 +46,7 @@ void Con_DPrintf2 (const char *fmt, ...) FUNC_PRINTF(1,2); //johnfitz
 void Con_LinkPrintf (const char *addr, const char *fmt, ...) FUNC_PRINTF(2,3);
 void Con_SafePrintf (const char *fmt, ...) FUNC_PRINTF(1,2);
 void Con_DrawNotify (void);
+qboolean Con_NotifyShown (const char *text); // QVR: a notify line holding `text` shown in the current seat's view (splitscreen: its own lines)
 void Con_ClearNotify (void);
 void Con_ToggleConsole_f (void);
 

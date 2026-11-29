@@ -41,6 +41,33 @@
 ## Takes
 ## Studios and debug tools
 
+[New: not yet sorted]
+Flat-screen or VR: switch your torch on in a dark corridor: a faint soft cone of light shows in the air from the lens, fading along it and where it meets walls, subtle from your own eyes; Flashlight > Visible Beams Off removes it, Yours Only keeps only yours. {test:flashbeam}
+Flat-screen or VR: in splitscreen, the second player switches his torch on (d-pad right) and looks about: your tile shows a soft cone of light from his torch, so you see whose torch is on and where its light comes from; then yours on too, and his tile shows your beam. {test:flashbeam}
+Flat-screen or VR: online coop, the other player lights his torch and sweeps it about: you see its beam in the air from his torch (head, hand or gun), and it vanishes when he switches it off. {test:mp_coop_passive}
+A grunt with a bayonet on its shotgun comes close and thrusts it at you instead of shoving you: the gun drawn back, then driven at you; it hurts more than a punch, never sticks in you; does the thrust look right, and does your weapon held across in front parry it? {test:agrunt_bayonet}
+Kill the bayonet grunt and pick up its shotgun: the bayonet is still on it; take it off (empty hand's grip and B/Y on the mount) and put it on another gun, and check the bayonet is drawn on the grunt's gun while it holds it. {test:agrunt_bayonet}
+Flat-screen: the bayonet grunt's thrust at you, parried with your block; its dropped shotgun keeps the bayonet, J takes it off and J puts it on another gun. {test:agrunt_bayonet}
+Flat-screen: Splitscreen with two pads, both players look at a teleporter: each tile shows the room beyond the gate, none blank or striped. {test:hub_start}
+Flat-screen: Splitscreen, the two players face each other: the other's body is as tall as yours, his feet on the floor, and his ammo pouch hangs on his belly. {test:hub_start}
+Flat-screen: Splitscreen in every layout (side by side, stacked, one wide on top, grid): a thin visor-green line with a dark band and soft glow separates the tiles. {test:hub_start}
+Flat-screen or VR: Network coop, as the guest look at the host: his ammo pouch, wrist gadget and sheaths show on him. {test:mp_coop_passive}
+Flat-screen or VR: In a coop game, the other player has his name, distance and a small arrow in his colour over him; behind a wall his marker is dimmed; out of view an arrow at the edge of your view points to him. {test:mp_coop_markers}
+Flat-screen: Splitscreen coop with four pads: every tile shows the three other players' markers, each in its own colour. {test:mp_coop_markers}
+Flat-screen or VR: VR Settings > HUD > Player Markers Off removes them; in deathmatch there are none. {test:mp_coop_markers}
+Flat-screen: in splitscreen coop, player 2 picks up ammo or an item: "You got the ..." shows in player 2's tile only, not player 1's (and the other way round); a death or a join message shows in both tiles. {test:split_coop}
+Flat-screen: in splitscreen, player 2 opens his menu with Start and uses the d-pad and sticks in it: his player doesn't move, switch the flashlight, throw grenades or do anything else in the game until the menu is shut. {test:split_coop}
+Flat-screen: in splitscreen, player 2's own menu (Start) is drawn in Quake VR's red menu colours, like player 1's menus, not Quake's brown ones. {test:split_coop}
+Flat-screen: in splitscreen, player 2 opens Start > Customize and changes his name, shirt and pants colours, body build, skin tone, gloves or pauldrons: only player 2's character changes (player 1 sees it on him); player 1's own settings and config stay as they were, and player 2's choices are still his after a restart. {test:split_coop}
+Flat-screen: splitscreen, two players in coop: Player 1 shoots Player 2 and Player 2 hits Player 1; in both tiles both players show their wounds (your own body looking down, and the other player), and a monster you shoot shows its wounds in both tiles. {test:split_coop}
+Flat-screen or VR: watching another player (splitscreen or network) climb a rope: his body rises smoothly, no steps, his hands stay on the rope. {test:ropes}
+Flat-screen or VR: armoured grunts gibbed, beheaded or with a limb popped when killed: no armour left standing where they died (if you see it, note the exact kill). {test:run_armoredfoes}
+Flat-screen: with a gun in a chest holster, walk about and try Tunables > Flatscreen > Looks > Chest Holster Bob Horizontal / Vertical: at 0 the chest holsters stay still on the drawn chest (no up and down on the screen), at 1 they bob against the view as before. {test:flat_holster_bob}
+Flat-screen: hold a small prop (a health box, a brick, a gib) in one hand, open the TAB menu and drag its hand panel onto the other hand: the prop changes hands like a weapon does, and the holsters stay greyed while you drag it. {test:flat_prop_buttons}
+Flat-screen or VR: armoured grunts killed by a rocket or grenade, gibbed, beheaded or with a limb popped (alive or knocked down): no armour left standing where one died; if a suit stands, note the weapon and the kill exactly. {test:run_armoredfoes}
+Flat-screen or VR: in a splitscreen coop game, with the second player in another room, kill armoured grunts by popping a limb, cutting them up and gibbing them: no armour suit stays standing where one died, in either player's view, and living ones still wear their plates. {test:split_coop}
+Flat-screen: in the Reload Studio lock the shotgun's or a nailgun's reach, grip and carry keys and note the free hand's turn, close the studio and reload with R: the hand passes through the same turns as the keys (no extra bend at the wrist as it moves), both with the studio's Play and in normal play. {test:flat_proc_reload}
+
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
 Run QuakeVR-Setup.exe from the latest pre-release with Meta Quest (standalone) ticked and no APK beside it: it downloads QuakeVR.apk and installs it and the files; the game starts from Library > Unknown Sources and its console names that version; the update notice still treats 1.1.0 as the latest stable. {test:hub_start}
@@ -73,11 +100,7 @@ On the Quest, play Scourge of Armagon's first map with the flashlight on, into i
 
 [2. Flat screen]
 ## Looks: holster bob
-Flat-screen: holster both guns and walk and run looking down at your belt: the hip holsters and the ammo pouch bob with the legs as before; Tunables > Flatscreen > Looks, Holster Bob Horizontal and Holster Bob Vertical at 0 keep them still on the screen and on the drawn belt, each way on its own (what is left at 0 is only the body's own forward bob, Bob Forward). {test:flat_holster_bob}
 ## Holster menu (TAB)
-Flat-screen: hold TAB and press L GRENADE then R CLUSTER (or drag the GRENADE / CLUSTER icons onto the hand panels): a grenade sits in each hand; close the menu and RMB arms then throws the left one, LMB the right one. The [L][GRENADE] and [L][CLUSTER] rows are exactly as wide as the LEFT HAND and RIGHT HAND panels under them. {test:flat_tab_grenades}
-Flat-screen: with a grenade in each hand (or one grenade and a gun), the TAB menu's SWAP trades them between the hands, and a hand's UNLOAD (or dragging its grenade back onto the pouch) puts an unarmed grenade back in the pouch; an armed one is refused with a message. Carry a small prop (the health box, a brick, a rock) and hold TAB: its hand's panel shows its picture and name, and SWAP moves it to the other hand. {test:flat_tab_grenades}
-Flat-screen: MMB now throws a quick punch (like V); TAB alone opens the holster menu; with the toolgun in hand MMB still opens its panel and does not punch. {test:flat_tab_grenades}
 ## Procedural reload (R) by gun family
 Flat-screen: reload the shotgun, nailgun, super nailgun and rocket launcher with R (procedural reload): after the last shell or magazine goes in, the free hand goes straight from the gun to its two-handed grip, never back down to the side of the body first. {test:flat_proc_reload}
 Flat-screen: reload the nailgun, super shotgun, revolver, thunderbolt and nail pistol with R, then lock each gun's take and carry keys in the Reload Studio: the hand holds the shells or magazine with the same wrist turn and fingers in both (the nailgun's with no 20-degree wrist twist in the real reload). {test:flat_proc_reload}

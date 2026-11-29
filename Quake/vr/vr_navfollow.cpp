@@ -59,8 +59,8 @@ struct Follow
     Plan plan;
     bool dirty = false; // a state to send now (begun, ended)
 };
-Follow follows[maxSlots];
-double serverTimeSeen = -1.0; // (a new server's clock starts again: everything off)
+Follow follows[maxSlots];     // seat-shared: the server's, one per player slot
+double serverTimeSeen = -1.0; // seat-shared: the server's (a new server's clock starts again: everything off)
 
 // ---- Server: the bots' plans (vr_bot_navmesh, botStep) -----------------------------------------------------------------
 
@@ -75,8 +75,9 @@ struct Bot
     Input last;
     float left = 0.f; // the path left from its feet at its last step
 };
+// seat-shared: the server's bots (one per player slot)
 Bot bots[maxSlots];
-double botTimeSeen = -1.0; // (a new server's clock starts again: every plan dropped)
+double botTimeSeen = -1.0; // (seat-shared: the server's; a new server's clock starts again: every plan dropped)
 
 // ---- Server: the bots' paths to the clients drawing them (vr_nav_debug on: "vr_nav_botpaths 1") ------------------------
 
@@ -86,8 +87,11 @@ struct BotPath
     int count = 0; // (0: no path)
     nav::PathCorner corners[maxCorners];
 };
+// seat-shared: the server's, by client slot
 BotPath botSent[maxSlots];      // each bot's path as last sent (by its client slot)
+// seat-shared: the server's, by client slot
 bool botPathsWanted[maxSlots];  // the client slots whose player draws them
+// seat-shared: the server's, by client slot
 bool botPathsFresh[maxSlots];   // ... and has just asked: every path sent him now
 
 bool samePath(const BotPath& a, const BotPath& b)
@@ -125,8 +129,11 @@ void writeBotPath(sizebuf_t* msg, int slot, const BotPath& p)
 
 // ---- Client: the bots' paths as the server sent them ----------------------------------------------------------------------
 
+// seat-shared: a debug view's: the paths drawn (phase 7's per-seat render)
 BotPath botPaths[maxSlots];
+// seat-shared: with botPaths (debug)
 bool botPathsAsked = false; // "vr_nav_botpaths 1" sent this connection
+// seat-shared: the debug draw's count
 int botLinesDrawn = 0;      // the bots' path lines the last debug draw drew
 
 // The path's length from `feet` on from corner `next`.
@@ -725,7 +732,7 @@ bool clientMove(float* forwardmove, float* sidemove, float* upmove, bool stick)
     const bool looked = !headset && c.haveLook &&
                         (za::abs(za::remainder(cl.viewangles[YAW] - c.lookYaw, 360.f)) > 0.5f ||
                             za::abs(cl.viewangles[PITCH] - c.lookPitch) > 0.5f);
-    const bool own = *forwardmove != 0.f || *sidemove != 0.f || *upmove != 0.f || stick || (in_jump.state & 1) || looked;
+    const bool own = *forwardmove != 0.f || *sidemove != 0.f || *upmove != 0.f || stick || (CL_SeatInput()->jump.state & 1) || looked;
     c.lookYaw = cl.viewangles[YAW];
     c.lookPitch = cl.viewangles[PITCH];
     c.haveLook = true;

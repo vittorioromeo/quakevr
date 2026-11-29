@@ -639,7 +639,7 @@ struct HandModel
     int model{0};
     int slot{-1};
 };
-HandModel handModels[MAX_SCOREBOARD + 1][2]; // by edict number (1..maxclients) and hand
+HandModel handModels[MAX_SCOREBOARD + 1][2]; // by edict number (1..maxclients) and hand // seat-shared: by player edict number: every seat draws the same players
 
 [[nodiscard]] const HandModel& handModelOf(int i, int h, const char* name)
 {

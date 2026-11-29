@@ -62,7 +62,7 @@ int autoInstalls = 0;
 bool joiningAgain = false;
 // (mpcampaign) The campaign the client last left a server for and switched to (rejoinedFor's: not followed round in a
 // loop).
-int campaignRejoinedFor = -1;
+int campaignRejoinedFor = -1; // seat-shared: the one game folder
 
 // Index: the fetch's answer waited for this long at most (a real network fetch: the wall clock).
 constexpr double indexWaitSeconds = 120.0;

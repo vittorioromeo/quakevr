@@ -55,22 +55,30 @@ cvar_t	cl_mwheelpitch = {"cl_mwheelpitch", "5", CVAR_ARCHIVE};
 cvar_t	cl_startdemos = {"cl_startdemos", "1", CVAR_ARCHIVE};
 cvar_t	cl_confirmquit = {"cl_confirmquit", "2", CVAR_ARCHIVE}; // 0=off; 1=simple; 2=classic
 
-client_static_t	cls;
-client_state_t	cl;
-// FIXME: put these on hunk?
-entity_t		cl_static_entities[MAX_STATIC_ENTITIES];
-lightstyle_t	cl_lightstyle[MAX_LIGHTSTYLES];
-dlight_t		cl_dlights[MAX_DLIGHTS];
+// QVR: cls, cl, the entity tables: the current seat's (client.h's clientseat_t, splitscreen phase 5)
 
-entity_t		*cl_entities; //johnfitz -- was a static array, now on hunk
-int				cl_max_edicts; //johnfitz -- only changes when new map loads
+/*
+=====================
+CL_SeatNetReady
 
-int				cl_numvisedicts;
-entity_t		*cl_visedicts[MAX_VISEDICTS];
+QVR: a seat's client made ready on its first use (seats 1-3; seat 0's is the game's own, CL_Init's and
+Host_Init's): disconnected, out of the demo loop, its message buffer its own.
+=====================
+*/
+void CL_SeatNetReady (clientseat_t *net)
+{
+	if (net->ready)
+		return;
+	net->ready = true;
+	net->cstatic.state = ca_disconnected;
+	net->cstatic.demonum = -1;
+	net->cstatic.message.data = net->messagebuf;
+	net->cstatic.message.maxsize = (int) sizeof (net->messagebuf);
+	net->cstatic.message.cursize = 0;
+}
 
 extern cvar_t	r_lerpmodels, r_lerpmove; //johnfitz
 
-extern vec3_t	v_punchangles[2];
 
 void CL_FreeState(void)
 {
@@ -116,7 +124,7 @@ void CL_ClearState (void)
 	cl_entities = (entity_t *) Hunk_AllocName (cl_max_edicts*sizeof(entity_t), "cl_entities");
 	//johnfitz
 
-	memset (v_punchangles, 0, sizeof (v_punchangles));
+	memset (V_SeatView ()->punchangles, 0, sizeof (V_SeatView ()->punchangles)); // QVR: the seat's view
 }
 
 /*
@@ -252,6 +260,63 @@ void CL_EstablishConnection (const char *host)
 
 /*
 =====================
+CL_SeatName, CL_SeatConnectLocal, CL_SeatDisconnect
+
+QVR: splitscreen (docs/vr-port/SPLITSCREEN.md, phase 6). A seat 1-3 joins the local game over its own loopback pair
+(net_loop.c) and takes a free server slot as a network player does, under its own name (coop's "back by name" rules
+apply to it); it leaves without touching the game (CL_Disconnect would end the server and every other seat's game).
+=====================
+*/
+void CL_SeatName (int seat, char *out, size_t size)
+{
+	// QVR: splitmenu: a seat's own name once its player set one (vr_seatlook.cpp), else seat 1's with its number;
+	// seat 1's whichever seat is current (a seat's own is in cl_name while it is)
+	const char *own = seat > 0 ? VR_SeatLookName (seat) : NULL;
+	if (seat <= 0)
+		q_strlcpy (out, VR_SeatLookName1 (), size);
+	else if (own)
+		q_strlcpy (out, own, size);
+	else
+		q_snprintf (out, size, "%s %d", VR_SeatLookName1 (), seat + 1);
+}
+
+void CL_SeatConnectLocal (void)
+{
+	if (CL_SeatIndex () == 0 || cls.state == ca_connected)
+		return;
+	cls.netcon = NET_Connect ("local");
+	if (!cls.netcon)
+	{
+		Con_Printf ("seat %d: no connection to the local game\n", CL_SeatIndex () + 1);
+		return;
+	}
+	cls.demonum = -1;
+	cls.state = ca_connected;
+	CL_ClearSignons ();
+	MSG_WriteByte (&cls.message, clc_nop);
+}
+
+void CL_SeatDisconnect (void)
+{
+	if (CL_SeatIndex () == 0)
+		return;
+	if (cls.state == ca_connected)
+	{
+		SZ_Clear (&cls.message);
+		MSG_WriteByte (&cls.message, clc_disconnect);
+		NET_SendUnreliableMessage (cls.netcon, &cls.message);
+		SZ_Clear (&cls.message);
+		NET_Close (cls.netcon);
+		cls.netcon = NULL;
+		cls.state = ca_disconnected;
+	}
+	cl.intermission = 0;
+	cl.sendprespawn = false;
+	CL_ClearSignons ();
+}
+
+/*
+=====================
 CL_SignonReply
 
 An svc_signonnum has been received, perform a client side setup
@@ -271,7 +336,8 @@ void CL_SignonReply (void)
 
 	case 2:
 		MSG_WriteByte (&cls.message, clc_stringcmd);
-		MSG_WriteString (&cls.message, va("name \"%s\"\n", cl_name.string));
+		CL_SeatName (CL_SeatIndex (), str, sizeof (str)); // QVR: (splitscreen: seat n's own)
+		MSG_WriteString (&cls.message, va("name \"%s\"\n", str));
 
 		MSG_WriteByte (&cls.message, clc_stringcmd);
 		MSG_WriteString (&cls.message, va("color %i %i\n", ((int)cl_color.value)>>4, ((int)cl_color.value)&15));
@@ -285,13 +351,15 @@ void CL_SignonReply (void)
 		MSG_WriteByte (&cls.message, clc_stringcmd);
 		MSG_WriteString (&cls.message, "begin");
 		Cache_Report ();		// print remaining memory
-		VR_SignonPrewarm ();	// QVR: the first frame's first-use work, still behind the loading screen
+		if (!CL_SeatHeadless ()) // QVR: (a headless seat draws nothing: phase 7)
+			VR_SignonPrewarm ();	// QVR: the first frame's first-use work, still behind the loading screen
 		break;
 
 	case 4:
 		cl.spawntime = cl.mtime[0];
 		Con_DPrintf ("Client signed on: %s\n", cl.mapname); // QVR: (changelevel_signon_test.sh waits on it)
-		SCR_EndLoadingPlaque ();		// allow normal screen updates
+		if (!CL_SeatHeadless ()) // QVR: (seat 0's screen: phase 7 gives the others theirs)
+			SCR_EndLoadingPlaque ();		// allow normal screen updates
 		break;
 	}
 }
@@ -544,7 +612,8 @@ static void CL_RocketTrail (entity_t *ent, int type)
 	ent->traildelay -= cl.time - cl.oldtime;
 	if (ent->traildelay > 0.f)
 		return;
-	if (!VR_EntityTrail ((int)(ent - cl_entities), type)) // QVR: Quake VR's particles
+	// QVR: splitscreen: the entity's trail drawn from one seat's client a frame (CL_SeatEffectFirst)
+	if (CL_SeatEffectFirst (SEATFX_TRAIL, (int)(ent - cl_entities), NULL) && !VR_EntityTrail ((int)(ent - cl_entities), type)) // QVR: Quake VR's particles
 		R_RocketTrail (ent->trailorg, ent->origin, type);
 	CL_ResetTrail (ent);
 }
@@ -797,7 +866,8 @@ void CL_RelinkEntities (void)
 			CL_RocketTrail (ent, 6);
 		else
 		{
-			VR_ExplosionDebrisTrail (i); // QVR: an explosion's chunk: its fire trail from where it was drawn last
+			if (CL_SeatEffectFirst (SEATFX_DEBRIS, i, NULL)) // QVR: splitscreen: one seat's trail a frame
+				VR_ExplosionDebrisTrail (i); // QVR: an explosion's chunk: its fire trail from where it was drawn last
 			CL_ResetTrail (ent);
 		}
 		VR_ProjectileLight (i); // QVR: hell knight flames, scrag spit, vore balls and lasers light up the room
@@ -895,15 +965,28 @@ Read all incoming data from the server
 int CL_ReadFromServer (void)
 {
 	int			ret;
-	extern int	num_temp_entities; //johnfitz
 	int			num_beams = 0; //johnfitz
 	int			num_dlights = 0; //johnfitz
 	beam_t		*b; //johnfitz
 	dlight_t	*l; //johnfitz
 	int			i; //johnfitz
 
-	VR_RagdollRestore (); // QVR: the ragdolls' own models back (vr/vr_ragdoll.cpp)
+	VR_RagdollRestore (); // QVR: the ragdolls' and authored-rig grunts' own models back (vr/vr_ragdoll.cpp): each seat's own
+						  // (split18: seats 2-4's were never put back, drawn in their rest pose every other frame)
 	CL_AdvanceTime ();
+	if (CL_SeatIndex () > 0 && sv.active && !cls.demoplayback) // QVR (splitrender): a splitscreen seat's clock is seat 1's
+	{
+		// Every local seat reads the one server's messages in the same host frame, but each clock was set on its own (its
+		// signon's CL_LerpPoint snapped it to a server time sent as a float, then frames added): seat 2's ran some 3e-8 s
+		// off seat 1's, so a moving entity's lerp (R_MoveLerpBlend) put it a float step apart in the two tiles (the
+		// seat_render test's ragdoll hashed apart in 1-3 frames of 16). Seat 1 read first this frame (host.c's seat loop).
+		const clientseat_t *lead = CL_SeatNetOf (0);
+		if (lead->cstatic.state == ca_connected && !lead->cstatic.demoplayback)
+		{
+			cl.oldtime = lead->cstate.oldtime;
+			cl.time = lead->cstate.time;
+		}
+	}
 
 	if (!VR_LockstepReadHeld ()) // QVR: a lockstep client's moving frame reads nothing (its waiting frames: CL_ReadLockstep)
 	do
@@ -924,6 +1007,10 @@ int CL_ReadFromServer (void)
 	if (cl_shownet.value)
 		Con_Printf ("\n");
 	CL_CheckServerSilence (); // QVR: (B16)
+	if (!CL_SeatDrawn ()) // QVR: splitscreen: a seat not drawn keeps its client world as read (a seat in a tile relinks its own)
+		return 0;
+	if (SCR_SeatsDrawn () > 1) // QVR: splitscreen: the relink's choices by the eye (the lights near it) from this seat's own
+		VectorCopy (V_SeatView ()->drawnorg, r_refdef.vieworg); // (its tile's pass sets the refdef again)
 
 	VR_ProfileBegin ("relink"); // QVR: profile
 	CL_RelinkEntities ();
@@ -931,9 +1018,12 @@ int CL_ReadFromServer (void)
 	VR_ProfileBegin ("temp entities"); // QVR: profile
 	CL_UpdateTEnts ();
 	VR_ProfileEnd (); // QVR
-	VR_WallTorchFlames (); // QVR: taken wall torches' flames (vr_walltorch.cpp)
-	VR_TestEffects (); // QVR: vr_particle_test quake's sprite (vr_client.cpp)
-	VR_TorchLights (); // QVR: torches and flames flicker light onto the room
+	if (!CL_SeatHeadless ()) // QVR: splitscreen: (their memories are shared: seat 0's world's, drawn in every tile)
+	{
+		VR_WallTorchFlames (); // QVR: taken wall torches' flames (vr_walltorch.cpp)
+		VR_TestEffects (); // QVR: vr_particle_test quake's sprite (vr_client.cpp)
+	}
+	VR_TorchLights (); // QVR: torches and flames flicker light onto the room (each drawn seat's own lights: phase 7)
 	VR_FlameLights (); // QVR: the flamethrowers' streams light the room (vr/vr_emissive.cpp)
 
 //johnfitz -- devstats

@@ -35,8 +35,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <unistd.h>
 #endif
 
-extern qboolean	keydown[256];
-
 int 		con_linewidth;
 
 float		con_cursorspeed = 4;
@@ -122,9 +120,16 @@ cvar_t		con_maxcols = {"con_maxcols", "0", CVAR_ARCHIVE};
 
 char		con_lastcenterstring[1024]; //johnfitz
 
-#define	NUM_CON_TIMES 4
+#define	NUM_CON_TIMES 16	// QVR: kept for 16 lines (splitscreen: each seat's tile shows its own lines among them)
+#define	CON_NOTIFY_LINES 4	// QVR: the notify lines shown (the original NUM_CON_TIMES)
 double		con_times[NUM_CON_TIMES];	// realtime time the line was generated
 						// for transparent notify lines
+// QVR: splitscreen (splitmenu, item 4): the seats each notify line is for, a bit a seat: a server's print (svc_print)
+// parsed by a seat's client is that seat's alone ("You got the cells" only in the tile of the player who picked them
+// up); any other line every seat's (0xff). One seat in play: every line shown, as before.
+static unsigned char	con_seats[NUM_CON_TIMES]; // seat-shared: the one console's lines, each marked with its seats
+static qboolean Con_NotifyForSeat (int i);
+static qboolean	con_allseats; // seat-shared: the server's print being printed is for every seat (a broadcast: Con_ServerPrint)
 
 // QVR: the same for more lines, for the wrist gadget's log (vr_notify_wrist, Con_NotifyLine).
 #define	VR_CON_TIMES 16
@@ -698,7 +703,7 @@ static void Con_UpdateMouseState (void)
 		return;
 	}
 
-	if (!keydown[K_MOUSE1])
+	if (!Key_Seat ()->down[K_MOUSE1])
 		Con_SetMouseState (CMS_NOTPRESSED);
 	else if (con_mousestate == CMS_NOTPRESSED)
 		Con_SetMouseState (CMS_PRESSED);
@@ -755,6 +760,8 @@ extern int history_line; //johnfitz
 
 void Con_ToggleConsole_f (void)
 {
+	if (CL_SeatIndex () != 0) // QVR: splitscreen phase 9: the console is seat 1's (a seat 2-4's bind does nothing)
+		return;
 	if (key_dest == key_console/* || (key_dest == key_game && con_forcedup)*/)
 	{
 		key_lines[edit_line][1] = 0;	// clear any typing
@@ -947,6 +954,8 @@ int Con_NotifyLine (int age, const char **text, int *length, double *seconds, in
 
 	if (!con_initialized || age < 0 || age >= VR_CON_TIMES || age >= con_totallines || line < 0)
 		return 0;
+	if (!Con_NotifyForSeat (line)) // QVR: splitscreen: another seat's (the flat visor's log in each tile: its own)
+		return 0;
 	time = vr_con_times[line % VR_CON_TIMES];
 	if (!time)
 		return 0;
@@ -967,9 +976,34 @@ deaths, chat) for the wrist gadget's hologram (vr_messages_hologram).
 */
 void Con_ServerPrint (const char *str)
 {
+	// QVR: splitscreen: "[allseats]": a broadcast (bprint), sent to one of the local seats for all of them (host.c
+	// SV_BroadcastPrintf): every tile's line, not that seat's alone (Con_PrintSeats)
+	con_allseats = !Q_strncmp (str, "[allseats]", 10);
 	vr_con_kind = 1;
-	Con_Printf ("%s", str);
+	Con_Printf ("%s", con_allseats ? str + 10 : str);
 	vr_con_kind = 0;
+	con_allseats = false;
+}
+
+/*
+================
+Con_PrintSeats, Con_NotifyForSeat
+
+QVR: splitscreen (splitmenu, item 4): the seats the text being printed is for (con_seats): a server's print the current
+seat's alone while more than one seat plays (each seat's client parses the prints the server sent that player: sprint,
+and its own copy of a bprint), anything else every seat's. And whether line i is shown in the current seat's tile.
+================
+*/
+static unsigned char Con_PrintSeats (void)
+{
+	if (vr_con_kind > 0 && !con_allseats && CL_SeatsInPlay () > 1)
+		return (unsigned char) (1u << CL_SeatIndex ());
+	return 0xff;
+}
+
+static qboolean Con_NotifyForSeat (int i)
+{
+	return CL_SeatsInPlay () <= 1 || (con_seats[i % NUM_CON_TIMES] & (1u << CL_SeatIndex ())) != 0;
 }
 
 
@@ -1244,6 +1278,8 @@ static void Con_Print (const char *txt)
 			if (con_current >= 0)
 				con_times[con_current % NUM_CON_TIMES] = skipnotify ? 0 : realtime;
 			if (con_current >= 0)
+				con_seats[con_current % NUM_CON_TIMES] = Con_PrintSeats (); // QVR: (splitscreen: whose line)
+			if (con_current >= 0)
 			{
 				vr_con_times[con_current % VR_CON_TIMES] = skipnotify || vr_con_kind < 0 ? 0 : realtime; // QVR
 				vr_con_server[con_current % VR_CON_TIMES] = vr_con_kind > 0; // QVR
@@ -1251,6 +1287,8 @@ static void Con_Print (const char *txt)
 		}
 		if (vr_con_kind > 0 && con_current >= 0)
 			vr_con_server[con_current % VR_CON_TIMES] = 1; // QVR: a server's print continuing a line
+		if (con_current >= 0)
+			con_seats[con_current % NUM_CON_TIMES] |= Con_PrintSeats (); // QVR: (a line another seat's print goes on)
 
 		switch (c)
 		{
@@ -1979,7 +2017,7 @@ static qboolean CompleteBindKeys (const char *partial, void *unused)
 	{
 		const char *name = Key_KeynumToString (i);
 		if (strcmp (name, "<UNKNOWN KEYNUM>") != 0)
-			Con_AddToTabList (name, partial, keybindings[i]);
+			Con_AddToTabList (name, partial, Key_Seat ()->bindings[i]);
 	}
 
 	return true;
@@ -1995,11 +2033,11 @@ static qboolean CompleteUnbindKeys (const char *partial, void *unused)
 
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (keybindings[i])
+		if (Key_Seat ()->bindings[i])
 		{
 			const char *name = Key_KeynumToString (i);
 			if (strcmp (name, "<UNKNOWN KEYNUM>") != 0)
-				Con_AddToTabList (name, partial, keybindings[i]);
+				Con_AddToTabList (name, partial, Key_Seat ()->bindings[i]);
 		}
 	}
 
@@ -2268,12 +2306,12 @@ void Con_TabComplete (tabcomplete_t mode)
 
 		//find current match -- can't save a pointer because the list will be rebuilt each time
 		t = tablist;
-		match = keydown[K_SHIFT] ? t->prev->name : t->name;
+		match = Key_Seat ()->down[K_SHIFT] ? t->prev->name : t->name;
 		do
 		{
 			if (!q_strcasecmp (t->name, partial))
 			{
-				match = keydown[K_SHIFT] ? t->prev->name : t->next->name;
+				match = Key_Seat ()->down[K_SHIFT] ? t->prev->name : t->next->name;
 				break;
 			}
 			t = t->next;
@@ -2363,7 +2401,7 @@ static const char *Con_NotifyViewLine (int i, float *alpha)
 	const char	*text;
 	int		server;
 
-	if (i < 0)
+	if (i < 0 || i <= con_current - NUM_CON_TIMES || !Con_NotifyForSeat (i)) // (splitscreen: another seat's line)
 		return NULL;
 	*alpha = Con_NotifyAlpha (con_times[i % NUM_CON_TIMES]);
 	if (*alpha <= 0.f)
@@ -2375,6 +2413,55 @@ static const char *Con_NotifyViewLine (int i, float *alpha)
 	if (VR_ConsoleLogLine (text, con_linewidth, server)) // the console's alone
 		return NULL;
 	return text;
+}
+
+// QVR: the first console line the notify lines are drawn from: the last CON_NOTIFY_LINES lines, as ever; while more
+// than one seat plays, as far back as the newest CON_NOTIFY_LINES the current seat's tile shows (its own among the
+// others': Con_NotifyForSeat), within the NUM_CON_TIMES lines kept.
+static int Con_NotifyFirst (void)
+{
+	int		i, shown = 0;
+	float	alpha;
+
+	if (CL_SeatsInPlay () <= 1)
+		return con_current - CON_NOTIFY_LINES + 1;
+	for (i = con_current; i > con_current - NUM_CON_TIMES && i >= 0; i--)
+		if (Con_NotifyViewLine (i, &alpha) && ++shown == CON_NOTIFY_LINES)
+			return i;
+	return i + 1;
+}
+
+// QVR: whether a notify line holding `text` is shown now in the current seat's view (vr_seat_look_test)
+qboolean Con_NotifyShown (const char *text)
+{
+	char	line[256];
+	int		i, len;
+	float	alpha;
+	const char	*t;
+
+	for (i = Con_NotifyFirst (); i <= con_current; i++)
+	{
+		if (!(t = Con_NotifyViewLine (i, &alpha)))
+			continue;
+		len = q_min (con_linewidth, (int) sizeof (line) - 1);
+		memcpy (line, t, len);
+		line[len] = 0;
+		if (strstr (line, text))
+			return true;
+	}
+	for (i = 0; i < VR_CON_TIMES; i++) // (the flat visor's log and the wrist's: Con_NotifyLine)
+	{
+		double	seconds;
+		int		server;
+		if (!Con_NotifyLine (i, &t, &len, &seconds, &server))
+			continue;
+		len = q_min (len, (int) sizeof (line) - 1);
+		memcpy (line, t, len);
+		line[len] = 0;
+		if (strstr (line, text))
+			return true;
+	}
+	return false;
 }
 
 /*
@@ -2392,7 +2479,7 @@ static void Con_NotifyInfo_f (void)
 	float	alpha;
 	const char	*text;
 
-	for (i = con_current-NUM_CON_TIMES+1; i <= con_current; i++)
+	for (i = Con_NotifyFirst (); i <= con_current; i++) // QVR: (the current seat's: splitscreen)
 	{
 		if (!(text = Con_NotifyViewLine (i, &alpha)))
 			continue;
@@ -2419,7 +2506,7 @@ void Con_DrawNotify (void)
 	GL_SetCanvas (CANVAS_CONSOLE); //johnfitz
 	v = vid.conheight; //johnfitz
 
-	for (i = con_current-NUM_CON_TIMES+1; i <= con_current; i++)
+	for (i = Con_NotifyFirst (); i <= con_current; i++) // QVR: (the current seat's tile's: splitscreen)
 	{
 		if (onwrist) // QVR: on the wrist
 			continue;
@@ -2623,7 +2710,7 @@ void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput)
 			ofs.col = x;
 			if (con_hotlink && Con_OfsInRange (&ofs, &con_hotlink->begin, &con_hotlink->end))
 			{
-				if (keydown[K_MOUSE1])
+				if (Key_Seat ()->down[K_MOUSE1])
 					c &= 0x7f;
 				Draw_Character ((x + 1)<<3, y + 2, '_' | (c & 0x80));
 			}

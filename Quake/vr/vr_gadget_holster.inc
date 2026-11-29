@@ -407,7 +407,7 @@ struct BindPanelState
     gfx::RenderTarget target;
     unsigned version{0};
 };
-BindPanelState bindPanel;
+BindPanelState bindPanel; // seat-shared: the image's target, made and drawn in the same seat's pass (as holsterMenu)
 
 constexpr float bindChar = 6.f; // the text's characters
 constexpr float bindRowH = 11.f;
@@ -743,7 +743,7 @@ struct LevelBarState
     gfx::RenderTarget target;
     unsigned version{0};
 };
-LevelBarState levelBar;
+LevelBarState levelBar; // seat-shared: the image's target, made and drawn in the same seat's pass (as holsterMenu)
 
 constexpr float levelBarTitle = 7.f; // the name's letters at most
 constexpr float levelBarLabel = 5.f; // an item's label's, and its value's

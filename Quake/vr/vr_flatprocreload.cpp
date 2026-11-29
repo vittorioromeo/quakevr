@@ -38,6 +38,7 @@
 // units short of its destination (the tests' blocked port).
 
 #include "vr_flatprocreload.hpp"
+#include "vr_seat.hpp"
 
 #include "vr_api.h"
 #include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
@@ -60,6 +61,7 @@
 
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -102,6 +104,9 @@ struct Trip
     float t{0.f};                // the free hand's share of the key, before its ease
     float gt{0.f};               // the gun's
     bool snap{true};             // take the key's start from the hands as applied last (apply)
+    bool fromAsLock{false};      // reloadstudio4: the key's start is the lock's (the keys before it played to their ends, in order)
+    int prevKey{-1};             // reloadstudio4: the key before (-1: none, or never applied) and the shares it got to
+    float prevT{0.f}, prevGt{0.f};
     Offsets from;                // the key's start
     Offsets last;                // the hands as applied last
     bool takeSent{false};        // impulse 99 went for this key
@@ -155,9 +160,12 @@ struct ProcState
     int failsafes{0};
     const char* lastCancel{"-"};
     float grip{0.f};             // the free hand's fingers on the item (gripShare), before its ease
+    glm::vec3 appliedPos{0.f}, appliedRot{0.f}; // reloadstudio4: the free hand as the keys placed it last (the lock's or the trip's; world)
 };
 
-ProcState ps;
+// split21: the trip, the item's memories, the drawn gun and the lock are each seat's (seat::Part::FlatProcReload, seatState
+// below): each seat's free hand reloads its own gun
+[[nodiscard]] ProcState& ps();
 
 // The item as it sits in the free hand (forward, left, up in the hand's frame; its model's axes in the hand's): measured at
 // each real take (measureRound, held::placeInHand: the server's own place for it); before one, as measured on the shotgun
@@ -174,7 +182,7 @@ struct ItemInHand
     glm::vec3 axis{1.f, 0.f, 0.f};
     glm::vec3 across{0.f}; // (none: a single round)
 };
-ItemInHand item;
+[[nodiscard]] ItemInHand& item();
 // Each gun's item as last measured (reloadmags: a magazine sits in the hand unlike a pair), by its reload's weapon; `item`
 // is the gun's in hand (useItemOf).
 struct ItemMemory
@@ -184,7 +192,7 @@ struct ItemMemory
     int count{0};
     int current{0}; // (the weapon `item` is for)
 };
-ItemMemory itemMem;
+[[nodiscard]] ItemMemory& itemMem();
 
 const char* lockItemModelFor(int weapon);
 
@@ -236,17 +244,17 @@ const ItemDefault itemDefaults[]{
 // `item` made the one measured for `weapon` (its first take not yet seen: its default, defaultItemOf).
 void useItemOf(int weapon)
 {
-    if(itemMem.current == weapon)
+    if(itemMem().current == weapon)
     {
         return;
     }
-    itemMem.current = weapon;
-    item = defaultItemOf(weapon);
-    for(int i = 0; i < itemMem.count; i++)
+    itemMem().current = weapon;
+    item() = defaultItemOf(weapon);
+    for(int i = 0; i < itemMem().count; i++)
     {
-        if(itemMem.weapon[i] == weapon)
+        if(itemMem().weapon[i] == weapon)
         {
-            item = itemMem.items[i];
+            item() = itemMem().items[i];
         }
     }
 }
@@ -254,19 +262,19 @@ void useItemOf(int weapon)
 // The item just measured kept for `weapon`.
 void keepItemOf(int weapon)
 {
-    itemMem.current = weapon;
-    for(int i = 0; i < itemMem.count; i++)
+    itemMem().current = weapon;
+    for(int i = 0; i < itemMem().count; i++)
     {
-        if(itemMem.weapon[i] == weapon)
+        if(itemMem().weapon[i] == weapon)
         {
-            itemMem.items[i] = item;
+            itemMem().items[i] = item();
             return;
         }
     }
-    if(itemMem.count < 16)
+    if(itemMem().count < 16)
     {
-        itemMem.weapon[itemMem.count] = weapon;
-        itemMem.items[itemMem.count++] = item;
+        itemMem().weapon[itemMem().count] = weapon;
+        itemMem().items[itemMem().count++] = item();
     }
 }
 
@@ -283,7 +291,7 @@ struct DrawnGun
     float share{0.f};
 };
 
-DrawnGun dg;
+[[nodiscard]] DrawnGun& dg();
 
 // The key-pose lock (vr_flat_prl_lock; his words 2026-11-28: "please add a way to lock the animation for debug purposes in
 // those keyframes so that I can tweak the poses precisely"), generalised to any key of the gun's reload (reloadsys).
@@ -300,7 +308,44 @@ struct Lock
     Offsets last;      // the hands as the lock placed them last
 };
 
-Lock lk;
+struct SeatState
+{
+    ProcState ps;
+    ItemInHand item;
+    ItemMemory itemMem;
+    DrawnGun dg;
+    Lock lk;
+};
+
+[[nodiscard]] SeatState& seatState()
+{
+    return seat::part<SeatState>(seat::current(), seat::Part::FlatProcReload);
+}
+
+ProcState& ps()
+{
+    return seatState().ps;
+}
+
+ItemInHand& item()
+{
+    return seatState().item;
+}
+
+ItemMemory& itemMem()
+{
+    return seatState().itemMem;
+}
+
+DrawnGun& dg()
+{
+    return seatState().dg;
+}
+
+Lock& lk()
+{
+    return seatState().lk;
+}
 
 constexpr int procBitBase = 16; // STAT_QVR_FLATRELOAD: 16 the off hand's gun, 32 the main's (QC VR_FlatReload_ProcBit)
 constexpr int procOnBit = 64;   // the procedural reload on: the pouch shown (QC VR_FLATRL_PROC_ON)
@@ -418,7 +463,7 @@ void bodyAxes(float bodyYaw, glm::vec3& fwd, glm::vec3& right)
 // eases back (10 units out at the well it swung the hand down 7 units). May alias.
 void holdPlace(const hands::State& s, int g, const glm::vec3& startPos, const glm::vec3& startRot, glm::vec3& pos, glm::vec3& rot)
 {
-    Trip& t = ps.trip;
+    Trip& t = ps().trip;
     if(!t.holdKnown)
     {
         t.holdKnown = true;
@@ -457,13 +502,18 @@ void keyGun(const Key& k, int g, glm::vec3& rot, glm::vec3& ofs)
 
 void startKey(int key, const char* why)
 {
-    Trip& t = ps.trip;
+    Trip& t = ps().trip;
     const Reload* r = reloadOf(t.weapon);
     if(debugOn() && key != t.key)
     {
         Con_Printf("flatprocreload: %s -> %s (%s; the %s hand, the gun in the %s)\n", keyName(r, t.key), keyName(r, key), why,
             handName(t.free), handName(t.gun));
     }
+    // (reloadstudio4: the next key starts from the key before at the share it got to -- its end, done -- not from where it
+    // was drawn last, a frame short of it: apply.)
+    t.prevKey = t.on && !t.snap ? t.key : -1;
+    t.prevT = t.t;
+    t.prevGt = t.gt;
     t.key = key;
     t.keyAt = vr_gametime;
     t.t = 0.f;
@@ -478,7 +528,7 @@ void startKey(int key, const char* why)
 // The trip over: the hands at their own (the gun's tail eased out by the last key).
 void endTrip()
 {
-    Trip& t = ps.trip;
+    Trip& t = ps().trip;
     if(debugOn())
     {
         Con_Printf("flatprocreload: the %s hand back in its pose\n", handName(t.free));
@@ -491,7 +541,7 @@ void endTrip()
 // The reload's end: its finish keys from where the hands are (none: the trip over at once).
 void toEnding(const char* why)
 {
-    Trip& t = ps.trip;
+    Trip& t = ps().trip;
     const Reload* r = reloadOf(t.weapon);
     t.ending = true;
     const int k = r ? reloadsys::firstKey(*r, true, [&](Cond c) { return condMet(c, t.gun); }) : -1;
@@ -505,9 +555,9 @@ void toEnding(const char* why)
 
 void cancel(const char* why, bool tellServer)
 {
-    Trip& t = ps.trip;
-    ps.cancels++;
-    ps.lastCancel = why;
+    Trip& t = ps().trip;
+    ps().cancels++;
+    ps().lastCancel = why;
     if(tellServer)
     {
         Cbuf_InsertText("impulse 106\n");
@@ -532,9 +582,9 @@ void measurePort(int g)
     {
         // (The seated magazine's place, placed with the port: hands::State::magSeat; in the same game hand's frame.)
         const glm::mat3 toGun = glm::transpose(held::axesFromAngles(&cur.rot[g][0], true));
-        ps.seatIn = toGun * (cur.magSeat[g][0] - cur.placedFrom[g]);
-        ps.seatAxesIn = toGun * glm::mat3{cur.magSeat[g][1], cur.magSeat[g][2], cur.magSeat[g][3]};
-        ps.seatKnown = glm::length(ps.seatIn) < 48.f;
+        ps().seatIn = toGun * (cur.magSeat[g][0] - cur.placedFrom[g]);
+        ps().seatAxesIn = toGun * glm::mat3{cur.magSeat[g][1], cur.magSeat[g][2], cur.magSeat[g][3]};
+        ps().seatKnown = glm::length(ps().seatIn) < 48.f;
     }
     if(!cur.loadPortValid[g])
     {
@@ -542,21 +592,21 @@ void measurePort(int g)
     }
     const glm::vec3 pos = cur.placedFrom[g];
     const glm::vec3 rot = cur.rot[g];
-    const Trip& t = ps.trip;
+    const Trip& t = ps().trip;
     glm::vec3 dp, dr, fp, fr;
     if(vr_flat_proc_reload_debug.value >= 3.f && t.on && t.hadItem && view::drawnHandPose(g, dp, dr) && view::drawnHandPose(1 - g, fp, fr))
     {
-        const glm::vec3 round = fp + held::axesFromAngles(&fr[0], true) * item.at;
+        const glm::vec3 round = fp + held::axesFromAngles(&fr[0], true) * item().at;
         Con_Printf("fprl_gap: %d %.2f gun drawn off the game's %.2f; round from the port drawn %.2f, game %.2f\n", t.key, t.t,
-            glm::distance(dp, pos), glm::distance(round, cur.loadPort[g]), ps.portGap);
+            glm::distance(dp, pos), glm::distance(round, cur.loadPort[g]), ps().portGap);
     }
     const glm::mat3 toHand = glm::transpose(held::axesFromAngles(&rot[0], true));
-    ps.portIn = toHand * (cur.loadPort[g] - pos);
+    ps().portIn = toHand * (cur.loadPort[g] - pos);
     if(glm::length(cur.loadPortFace[g]) > 1e-3f)
     {
-        ps.faceIn = glm::normalize(toHand * cur.loadPortFace[g]);
+        ps().faceIn = glm::normalize(toHand * cur.loadPortFace[g]);
     }
-    ps.portKnown = glm::length(ps.portIn) < 48.f;
+    ps().portKnown = glm::length(ps().portIn) < 48.f;
 }
 
 // The revolver's chamber `i`'s mouth on its swung-out cylinder's back face, as drawn, off its load point (the face's middle),
@@ -579,16 +629,16 @@ void measurePort(int g)
 // line from one to the other. Remade every frame; the chamber changes only as one is filled.
 void measureDest(int g, const Reload& r)
 {
-    ps.destIn = ps.portIn;
-    ps.acrossIn = glm::vec3{0.f};
-    ps.chamber = -1;
+    ps().destIn = ps().portIn;
+    ps().acrossIn = glm::vec3{0.f};
+    ps().chamber = -1;
     if(r.dest != reloadsys::Dest::CylinderSlot || weaponOf(g) != WID_REVOLVER)
     {
         return;
     }
     const int bits = lockRevolverBits(g, revolverBits(g)); // (the lock's swung out as a real reload's: reloadstudio3)
     const auto empty = [&](int i) { return ((bits >> (2 * (i % rvChambers))) & 3) == 0; };
-    const int ent = ps.trip.on ? carriedEnt(ps.trip.free) : 0;
+    const int ent = ps().trip.on ? carriedEnt(ps().trip.free) : 0;
     const qmodel_t* inHand = ent > 0 && ent < cl.num_entities ? cl_entities[ent].model : nullptr;
     const bool pair = inHand ? ZA_STRSTR(inHand->name, "pair") != nullptr : vr_revolver_shell_pairs.value != 0.f;
     int first = -1, second = -1;
@@ -615,14 +665,14 @@ void measureDest(int g, const Reload& r)
     {
         return; // (none empty: the face's middle)
     }
-    ps.chamber = first;
+    ps().chamber = first;
     if(second >= 0 && chamberOff(g, second, b))
     {
-        ps.destIn = ps.portIn + toHand * ((a + b) * 0.5f);
-        ps.acrossIn = toHand * (b - a);
+        ps().destIn = ps().portIn + toHand * ((a + b) * 0.5f);
+        ps().acrossIn = toHand * (b - a);
         return;
     }
-    ps.destIn = ps.portIn + toHand * a;
+    ps().destIn = ps().portIn + toHand * a;
 }
 
 // The carried item's place in the free hand's frame: where it sits in the hand (vr_held.cpp placeInHand: the server's own
@@ -640,43 +690,43 @@ bool measureRound(int free)
     {
         return false;
     }
-    item.at = in;
-    item.axes = axes;
-    item.scale = ENTSCALE_DECODE(cl_entities[ent].scale);
+    item().at = in;
+    item().axes = axes;
+    item().scale = ENTSCALE_DECODE(cl_entities[ent].scale);
     // (Its reference point off its origin, in its model's frame as drawn: a shell's its middle, 0; a launcher's round's butt.)
     const entity_t& e = cl_entities[ent];
-    item.ref = glm::transpose(held::axesFromAngles(&e.angles[0], false)) * (ref - geom::vec(e.origin));
-    if(glm::length(item.ref) > 16.f)
+    item().ref = glm::transpose(held::axesFromAngles(&e.angles[0], false)) * (ref - geom::vec(e.origin));
+    if(glm::length(item().ref) > 16.f)
     {
-        item.ref = glm::vec3{0.f};
+        item().ref = glm::vec3{0.f};
     }
     // reloadmuzzle: the way it goes in (a launcher's round's nose: +x, the multi-grenade's +z) and a taped pair's shells side
     // by side along its model's wider side.
-    item.axis = glm::vec3{1.f, 0.f, 0.f};
-    item.across = glm::vec3{0.f};
+    item().axis = glm::vec3{1.f, 0.f, 0.f};
+    item().across = glm::vec3{0.f};
     if(const qmodel_t* m = e.model)
     {
         if(modelmeta::is(m, modelmeta::Id::Mervup))
         {
-            item.axis = glm::vec3{0.f, 0.f, 1.f};
+            item().axis = glm::vec3{0.f, 0.f, 1.f};
         }
         else if(ZA_STRSTR(m->name, "pair"))
         {
-            item.across = (m->maxs[1] - m->mins[1]) >= (m->maxs[2] - m->mins[2]) ? glm::vec3{0.f, 1.f, 0.f} : glm::vec3{0.f, 0.f, 1.f};
+            item().across = (m->maxs[1] - m->mins[1]) >= (m->maxs[2] - m->mins[2]) ? glm::vec3{0.f, 1.f, 0.f} : glm::vec3{0.f, 0.f, 1.f};
         }
     }
-    keepItemOf(ps.trip.weapon);
+    keepItemOf(ps().trip.weapon);
     if(debugOn())
     {
-        const glm::mat3& a = item.axes;
+        const glm::mat3& a = item().axes;
         Con_Printf("flatprocreload: the item in the hand at %.2f %.2f %.2f, axes %.2f %.2f %.2f / %.2f %.2f %.2f / %.2f %.2f %.2f, "
                    "size %.2f, its reference %.2f %.2f %.2f\n",
-            in.x, in.y, in.z, a[0].x, a[0].y, a[0].z, a[1].x, a[1].y, a[1].z, a[2].x, a[2].y, a[2].z, item.scale, item.ref.x,
-            item.ref.y, item.ref.z);
+            in.x, in.y, in.z, a[0].x, a[0].y, a[0].z, a[1].x, a[1].y, a[1].z, a[2].x, a[2].y, a[2].z, item().scale, item().ref.x,
+            item().ref.y, item().ref.z);
         // (Short lines in full, the built-in table's values: itemDefaults.)
-        Con_Printf("fprl_item_at: %d %.4f %.4f %.4f size %.4f ref %.4f %.4f %.4f\n", ps.trip.weapon, in.x, in.y, in.z, item.scale,
-            item.ref.x, item.ref.y, item.ref.z);
-        Con_Printf("fprl_item_axes: %d %.5f %.5f %.5f %.5f %.5f %.5f\n", ps.trip.weapon, a[0].x, a[0].y, a[0].z, a[1].x, a[1].y, a[1].z);
+        Con_Printf("fprl_item_at: %d %.4f %.4f %.4f size %.4f ref %.4f %.4f %.4f\n", ps().trip.weapon, in.x, in.y, in.z, item().scale,
+            item().ref.x, item().ref.y, item().ref.z);
+        Con_Printf("fprl_item_axes: %d %.5f %.5f %.5f %.5f %.5f %.5f\n", ps().trip.weapon, a[0].x, a[0].y, a[0].z, a[1].x, a[1].y, a[1].z);
     }
     return true;
 }
@@ -686,7 +736,7 @@ bool measureRound(int free)
 // key (its number from 1, or lock), the free hand's share, the gun's share (1: settled at the key's pose).
 void traceGun()
 {
-    const int g = ps.gunHand;
+    const int g = ps().gunHand;
     glm::vec3 hp, hr, wo;
     if(!view::drawnHandPose(g, hp, hr) || !view::drawnWeaponOrigin(g, wo))
     {
@@ -698,9 +748,9 @@ void traceGun()
     const glm::vec3 a = hp - cur.head;
     const glm::vec3 b = wo - cur.head;
     char what[16];
-    q_snprintf(what, sizeof(what), lk.on ? "lock" : "k%d", ps.trip.key + 1);
+    q_snprintf(what, sizeof(what), lk().on ? "lock" : "k%d", ps().trip.key + 1);
     Con_Printf("fprl_trace: %.4f %s %.3f %.3f h %.2f %.2f %.2f r %.1f %.1f %.1f g %.2f %.2f %.2f\n", vr_gametime, what,
-        lk.on ? lk.t : ps.trip.t, lk.on ? 1.f : ps.trip.gt, glm::dot(a, f), glm::dot(a, r), glm::dot(a, u), hr.x, hr.y - cur.headAngles.y, hr.z,
+        lk().on ? lk().t : ps().trip.t, lk().on ? 1.f : ps().trip.gt, glm::dot(a, f), glm::dot(a, r), glm::dot(a, u), hr.x, hr.y - cur.headAngles.y, hr.z,
         glm::dot(b, f), glm::dot(b, r), glm::dot(b, u));
 }
 
@@ -717,12 +767,20 @@ struct PathTrace
     int frames{0};      // frames traced from the reload's end on (2: the strip's shots)
     int shots{0};
 };
-PathTrace pathTrace;
+PathTrace pathTrace; // seat-shared: a debug trace (vr_flat_prl_path; one test at a time)
+// The studio's match test's samples, the last tripSampleKeep of them (reloadstudio4).
+constexpr int tripSampleKeep = 16;
+struct TripSamples
+{
+    TripSample at[tripSampleKeep];
+    int count{0};
+};
+TripSamples tripSamples; // seat-shared: a test aid (one test at a time)
 
 void tracePath()
 {
     PathTrace& pt = pathTrace;
-    const Trip& t = ps.trip;
+    const Trip& t = ps().trip;
     if(!vr_flat_prl_path.value)
     {
         pt.on = false;
@@ -759,7 +817,7 @@ void tracePath()
     const Reload* rl = reloadOf(t.weapon);
     Con_Printf("fprl_path: %.4f %s %s %.3f at %.2f %.2f %.2f drawn %.2f %.2f %.2f grip %.2f held %d seated %d look %d %.2f\n",
         vr_gametime, t.on ? (t.ending ? "end" : "trip") : "after", t.on ? keyName(rl, t.key) : "-", t.t, a.x, a.y, a.z, d.x, d.y, d.z,
-        toGrip, held ? 1 : 0, ps.seated, flatsight::lookTakes(pt.free) ? 1 : flatsight::pinTakes(pt.free) ? 2 : 0,
+        toGrip, held ? 1 : 0, ps().seated, flatsight::lookTakes(pt.free) ? 1 : flatsight::pinTakes(pt.free) ? 2 : 0,
         flatsight::lookShare(pt.free));
     if(t.on)
     {
@@ -783,26 +841,26 @@ void tracePath()
 
 void report_f()
 {
-    const Trip& t = ps.trip;
-    const Reload* r = reloadOf(t.on ? t.weapon : lk.weapon);
+    const Trip& t = ps().trip;
+    const Reload* r = reloadOf(t.on ? t.weapon : lk().weapon);
     const int bits = cl.stats[protocol::STAT_QVR_FLATRELOAD];
     Con_Printf("flatprocreload: key %d %s gun %s free %s share %.2f gun %.2f; server bits %d (on %d, off gun %d, main gun %d); carried %d; "
                "port %s %.1f %.1f %.1f, round %.2f from it, its opening to the free hand %.2f; hotspot %d\n",
         t.key + 1, keyName(r, t.key), handName(t.gun), handName(t.free), t.t, t.gt, bits, (bits & procOnBit) ? 1 : 0,
-        (bits & procBitBase) ? 1 : 0, (bits & (procBitBase * 2)) ? 1 : 0, carriedEnt(t.free), ps.portKnown ? "known" : "unknown", ps.portIn.x,
-        ps.portIn.y, ps.portIn.z, ps.portGap, ps.faceToFree, hands::current().hotspot[t.free]);
-    Con_Printf("flatprocreload: trips %d takes %d seated %d dropped %d cancels %d failsafes %d last cancel %s; insert gap %.2f\n", ps.trips,
-        ps.takes, ps.seated, ps.dropped, ps.cancels, ps.failsafes, ps.lastCancel, ps.insertGap);
+        (bits & procBitBase) ? 1 : 0, (bits & (procBitBase * 2)) ? 1 : 0, carriedEnt(t.free), ps().portKnown ? "known" : "unknown", ps().portIn.x,
+        ps().portIn.y, ps().portIn.z, ps().portGap, ps().faceToFree, hands::current().hotspot[t.free]);
+    Con_Printf("flatprocreload: trips %d takes %d seated %d dropped %d cancels %d failsafes %d last cancel %s; insert gap %.2f\n", ps().trips,
+        ps().takes, ps().seated, ps().dropped, ps().cancels, ps().failsafes, ps().lastCancel, ps().insertGap);
     // The lock: its key, and the free hand as drawn last from the gun's hand (in the gun hand's frame) and its turn.
     glm::vec3 fp{0.f}, fr{0.f}, gp{0.f}, gr{0.f};
-    const bool drawn = lk.on && view::drawnHandPose(lk.free, fp, fr) && view::drawnHandPose(lk.gun, gp, gr);
+    const bool drawn = lk().on && view::drawnHandPose(lk().free, fp, fr) && view::drawnHandPose(lk().gun, gp, gr);
     const glm::vec3 rel = drawn ? glm::transpose(held::axesFromAngles(&gr[0], true)) * (fp - gp) : glm::vec3{0.f};
-    const glm::vec3& gun = ps.gunNow.gunRot;
+    const glm::vec3& gun = ps().gunNow.gunRot;
     Con_Printf("flatprocreload: lock %s key %d (%s) %.2f; free hand %s from the gun hand %.2f %.2f %.2f turned %.1f %.1f %.1f; "
                "gun %.1f %.1f %.1f pair %d busy %d round gap %.2f grip %.2f fingers %.2f\n",
-        lk.on ? "on" : "off", lk.on ? lk.key + 1 : 0, lk.on ? keyName(r, lk.key) : "-", lk.t, handName(lk.free), rel.x, rel.y, rel.z, fr.x,
-        fr.y - gr.y, fr.z, gun.x, gun.y, gun.z, lk.pair ? 1 : 0, busy(lk.free) ? 1 : 0, ps.portGap, gripShare(lk.free),
-        view::drawnGripCurl(lk.free));
+        lk().on ? "on" : "off", lk().on ? lk().key + 1 : 0, lk().on ? keyName(r, lk().key) : "-", lk().t, handName(lk().free), rel.x, rel.y, rel.z, fr.x,
+        fr.y - gr.y, fr.z, gun.x, gun.y, gun.z, lk().pair ? 1 : 0, busy(lk().free) ? 1 : 0, ps().portGap, gripShare(lk().free),
+        view::drawnGripCurl(lk().free));
 }
 
 // vr_flatprocreload_pose (reloadstudio2: the lock against a real reload, his note 2026-11-28 item 11): the pose sample
@@ -823,6 +881,9 @@ void pose_f()
         p.itemPos.x, p.itemPos.y, p.itemPos.z, p.itemRot.x, p.itemRot.y, p.itemRot.z, p.inHandPos.x, p.inHandPos.y, p.inHandPos.z,
         p.inHandRot.x, p.inHandRot.y, p.inHandRot.z);
     Con_Printf("fprl_pose_curl: %.2f %.2f %.2f %.2f %.2f\n", p.curl[0], p.curl[1], p.curl[2], p.curl[3], p.curl[4]);
+    Con_Printf("fprl_pose_body: free %.2f %.2f %.2f turn %.1f %.1f %.1f gun %.2f %.2f %.2f turn %.1f %.1f %.1f view pitch %.1f body off view %.1f\n",
+        p.freeBodyPos.x, p.freeBodyPos.y, p.freeBodyPos.z, p.freeBodyRot.x, p.freeBodyRot.y, p.freeBodyRot.z, p.gunBodyPos.x, p.gunBodyPos.y,
+        p.gunBodyPos.z, p.gunBodyRot.x, p.gunBodyRot.y, p.gunBodyRot.z, p.viewPitch, p.bodyOffView);
 }
 
 [[nodiscard]] int lockValue()
@@ -906,15 +967,15 @@ void lockPrev_f()
 // and the super shotgun's chambers: none (their item turn is his, baked whole).
 [[nodiscard]] glm::mat3 alignOf(const Reload& r)
 {
-    if((r.dest != reloadsys::Dest::Muzzle && r.dest != reloadsys::Dest::CylinderSlot) || glm::length(ps.faceIn) < 1e-3f)
+    if((r.dest != reloadsys::Dest::Muzzle && r.dest != reloadsys::Dest::CylinderSlot) || glm::length(ps().faceIn) < 1e-3f)
     {
         return glm::mat3{1.f};
     }
-    const glm::vec3 way = glm::normalize(r.dest == reloadsys::Dest::Muzzle ? ps.faceIn : -ps.faceIn);
-    glm::mat3 a = turnOnto(glm::normalize(item.axis), way);
-    const glm::vec3 across = a * item.across;
+    const glm::vec3 way = glm::normalize(r.dest == reloadsys::Dest::Muzzle ? ps().faceIn : -ps().faceIn);
+    glm::mat3 a = turnOnto(glm::normalize(item().axis), way);
+    const glm::vec3 across = a * item().across;
     const glm::vec3 have = across - way * glm::dot(across, way);
-    const glm::vec3 want = ps.acrossIn - way * glm::dot(ps.acrossIn, way);
+    const glm::vec3 want = ps().acrossIn - way * glm::dot(ps().acrossIn, way);
     if(glm::length(have) > 1e-3f && glm::length(want) > 1e-3f)
     {
         const glm::vec3 h = glm::normalize(have), w = glm::normalize(want);
@@ -934,23 +995,23 @@ void target(const hands::State& s, int f, int g, const Reload& r, const Key& k, 
     const glm::mat3 gunAxes = held::axesFromAngles(&s.rot[g][0], true);
     // A magazine to its receiver (reloadmags): turned as it sits seated (measured on the gun's models: hands::State::magSeat;
     // the item's and the key's turns on the seated magazine's own axes), its feed end (the server's test point, its
-    // reference: item.ref) on the well's load point, coming in along the magazine's line (its opening's way out of the
+    // reference: item().ref) on the well's load point, coming in along the magazine's line (its opening's way out of the
     // well). The destination: where its middle goes then (seated: the seat's middle, give or take the port's own place).
-    const bool seat = r.dest == reloadsys::Dest::Receiver && ps.seatKnown;
-    const glm::mat3 seatAxes = gunAxes * ps.seatAxesIn;
+    const bool seat = r.dest == reloadsys::Dest::Receiver && ps().seatKnown;
+    const glm::mat3 seatAxes = gunAxes * ps().seatAxesIn;
     const bool toItem = k.target == Target::Mouth || k.target == Target::Dest;
     const glm::mat3 turns = held::axesFromAngles(&mirrorRot(toItem ? k.handRot : glm::vec3{0.f}, side)[0], true) *
                             held::axesFromAngles(&mirrorRot(r.itemRot, side)[0], true);
     // reloadmuzzle: at the muzzle and the revolver's chambers the item's axis is first put on the way in (a round nose out
     // along the barrel, butt first; a slug front first along the bore; a taped pair turned about it to lie along its two
     // chambers: alignOf), the reload's and the key's turns tweaks on top. Its reference (a round's butt) goes to the
-    // destination (the port; the revolver's empty chambers' mouths: ps.destIn).
+    // destination (the port; the revolver's empty chambers' mouths: ps().destIn).
     const glm::mat3 itemDest = seat ? seatAxes * turns : gunAxes * turns * alignOf(r);
-    const glm::vec3 loadPt = s.pos[g] + gunAxes * ps.destIn;
-    const glm::vec3 face = seat ? -seatAxes[2] : glm::normalize(gunAxes * ps.faceIn);
+    const glm::vec3 loadPt = s.pos[g] + gunAxes * ps().destIn;
+    const glm::vec3 face = seat ? -seatAxes[2] : glm::normalize(gunAxes * ps().faceIn);
     if(portOut)
     {
-        *portOut = seat ? loadPt - itemDest * item.ref : loadPt; // (the item's destination: its middle seated, the port, a chamber)
+        *portOut = seat ? loadPt - itemDest * item().ref : loadPt; // (the item's destination: its middle seated, the port, a chamber)
     }
     switch(k.target)
     {
@@ -984,8 +1045,8 @@ void target(const hands::State& s, int f, int g, const Reload& r, const Key& k, 
             // mirrored), then the hand that holds it there as it sits in the hand.
             const float out = za::max(k.target == Target::Mouth ? k.approach : 0.f, vr_flat_prl_test_miss.value);
             const glm::vec3 itemAt = loadPt + face * out + gunAxes * glm::vec3{k.handOfs.x, side * k.handOfs.y, k.handOfs.z};
-            const glm::mat3 hand = itemDest * glm::transpose(item.axes);
-            pos = itemAt - itemDest * item.ref - hand * item.at;
+            const glm::mat3 hand = itemDest * glm::transpose(item().axes);
+            pos = itemAt - itemDest * item().ref - hand * item().at;
             held::anglesFromAxes(hand, &rot[0], true);
             return;
         }
@@ -1024,8 +1085,8 @@ void playKey(hands::State& s, int f, int g, const Reload& r, int k, const Offset
     bodyAxes(s.bodyYaw, fwd, right);
     s.rot[g] += out.gunRot;
     s.pos[g] += fromBody(out.gunOfs, s.bodyYaw);
-    ps.gunHand = g;
-    ps.gunNow = out;
+    ps().gunHand = g;
+    ps().gunNow = out;
     glm::vec3 fromPos, fromRot, toPos, toRot, port;
     placeOf(s, f, from, fromPos, fromRot);
     target(s, f, g, r, key, fromPos, fromRot, toPos, toRot, &port);
@@ -1047,12 +1108,12 @@ void playKey(hands::State& s, int f, int g, const Reload& r, int k, const Offset
     s.pos[f] = pos;
     s.rot[f] = rot;
     const glm::vec3 toFree = pos - port;
-    const glm::vec3 face = glm::normalize(held::axesFromAngles(&s.rot[g][0], true) * ps.faceIn);
-    ps.faceToFree = glm::length(toFree) > 1e-3f ? glm::dot(face, glm::normalize(toFree)) : 0.f;
+    const glm::vec3 face = glm::normalize(held::axesFromAngles(&s.rot[g][0], true) * ps().faceIn);
+    ps().faceToFree = glm::length(toFree) > 1e-3f ? glm::dot(face, glm::normalize(toFree)) : 0.f;
     const glm::mat3 handAxes = held::axesFromAngles(&rot[0], true);
     // (Its test point against the destination: a seated magazine's middle, else its reference: a launcher's round's butt.)
-    const bool middle = r.dest == reloadsys::Dest::Receiver && ps.seatKnown;
-    ps.portGap = glm::distance(pos + handAxes * item.at + (middle ? glm::vec3{0.f} : handAxes * item.axes * item.ref), port);
+    const bool middle = r.dest == reloadsys::Dest::Receiver && ps().seatKnown;
+    ps().portGap = glm::distance(pos + handAxes * item().at + (middle ? glm::vec3{0.f} : handAxes * item().axes * item().ref), port);
 }
 
 // The end pose of key `k` (its targets reached), from the end of the keys before it (the lock: each key's pose made from
@@ -1077,28 +1138,28 @@ bool lockFrame(int value)
     const int g = lockGun();
     if(g < 0)
     {
-        if(lk.on || lk.shown != -100)
+        if(lk().on || lk().shown != -100)
         {
             Con_Printf("flatprocreload: the lock needs a gun with a procedural reload in one hand and the other empty\n");
         }
-        lk.on = false;
-        lk.shown = -100;
+        lk().on = false;
+        lk().shown = -100;
         return false;
     }
-    if(ps.trip.on)
+    if(ps().trip.on)
     {
-        ps.trip = Trip{}; // (a trip under way dropped: the server's give-up ends its side, the round refunded)
+        ps().trip = Trip{}; // (a trip under way dropped: the server's give-up ends its side, the round refunded)
     }
     const Reload& r = *reloadOf(weaponOf(g));
-    lk.on = true;
-    lk.gun = g;
-    lk.free = 1 - g;
-    lk.weapon = r.weapon;
+    lk().on = true;
+    lk().gun = g;
+    lk().free = 1 - g;
+    lk().weapon = r.weapon;
     useItemOf(r.weapon);
     if(value > 0)
     {
-        lk.key = za::min(value, r.keyCount) - 1;
-        lk.t = 1.f;
+        lk().key = za::min(value, r.keyCount) - 1;
+        lk().t = za::clamp(vr_flat_prl_lock_t.value, 0.f, 1.f); // (reloadstudio4: 1 but in the match test)
     }
     else
     {
@@ -1109,27 +1170,27 @@ bool lockFrame(int value)
             total += reloadsys::handTime(r.keys[i]);
         }
         float at = za::clamp(vr_flat_prl_scrub.value, 0.f, 1.f) * total;
-        lk.key = r.keyCount - 1;
-        lk.t = 1.f;
+        lk().key = r.keyCount - 1;
+        lk().t = 1.f;
         for(int i = 0; i < r.keyCount; i++)
         {
             const float d = reloadsys::handTime(r.keys[i]);
             if(at <= d || i == r.keyCount - 1)
             {
-                lk.key = i;
-                lk.t = za::clamp(at / d, 0.f, 1.f);
+                lk().key = i;
+                lk().t = za::clamp(at / d, 0.f, 1.f);
                 break;
             }
             at -= d;
         }
     }
     const int take = reloadsys::takeKey(r), insert = reloadsys::insertKey(r);
-    lk.pair = take >= 0 && insert >= take && lk.key >= take && lk.key <= insert;
-    if(lk.shown != value)
+    lk().pair = take >= 0 && insert >= take && lk().key >= take && lk().key <= insert;
+    if(lk().shown != value)
     {
         Con_Printf("flatprocreload: locked at %s %d (%s; the %s hand, the gun in the %s)\n", value > 0 ? "key" : "the scrub in key",
-            lk.key + 1, r.keys[lk.key].name, handName(lk.free), handName(g));
-        lk.shown = value;
+            lk().key + 1, r.keys[lk().key].name, handName(lk().free), handName(g));
+        lk().shown = value;
     }
     measurePort(g);
     measureDest(g, r);
@@ -1138,21 +1199,23 @@ bool lockFrame(int value)
 
 void applyLock(hands::State& s)
 {
-    const Reload* r = reloadOf(lk.weapon);
+    const Reload* r = reloadOf(lk().weapon);
     if(!r)
     {
         return;
     }
     Offsets from;
-    if(lk.key > 0)
+    if(lk().key > 0)
     {
-        keyEnd(s, lk.free, lk.gun, *r, lk.key - 1, from);
+        keyEnd(s, lk().free, lk().gun, *r, lk().key - 1, from);
     }
-    const float gt = za::clamp(lk.t * reloadsys::handTime(r->keys[lk.key]) / reloadsys::gunTime(r->keys[lk.key]), 0.f, 1.f);
-    playKey(s, lk.free, lk.gun, *r, lk.key, from, lk.t, gt, lk.last);
-    if(!lk.pair)
+    const float gt = za::clamp(lk().t * reloadsys::handTime(r->keys[lk().key]) / reloadsys::gunTime(r->keys[lk().key]), 0.f, 1.f);
+    playKey(s, lk().free, lk().gun, *r, lk().key, from, lk().t, gt, lk().last);
+    ps().appliedPos = s.pos[lk().free];
+    ps().appliedRot = s.rot[lk().free];
+    if(!lk().pair)
     {
-        ps.portGap = -1.f;
+        ps().portGap = -1.f;
     }
 }
 
@@ -1195,20 +1258,56 @@ float pouchScale(float headsetScale)
 
 void frame(bool on)
 {
-    double dt = ps.lastTime > -1e8 ? vr_gametime - ps.lastTime : 0.0;
-    ps.lastTime = vr_gametime;
+    double dt = ps().lastTime > -1e8 ? vr_gametime - ps().lastTime : 0.0;
+    ps().lastTime = vr_gametime;
     dt = za::clamp(dt, 0.0, 0.1);
-    Trip& t = ps.trip;
+    Trip& t = ps().trip;
     if(dt > 0.0)
     {
         tracePath(); // (vr_flat_prl_path: as placed last frame)
+        if(TripSample ts; t.on && !lk().on && poseSample(ts.pose))
+        {
+            ts.frame = host_framecount;
+            ts.key = t.key;
+            ts.t = t.t;
+            ts.fromAsLock = t.fromAsLock;
+            ts.ending = t.ending;
+            ts.prevT = t.prevKey >= 0 ? t.prevT : 0.f;
+            tripSamples.at[tripSamples.count++ % tripSampleKeep] = ts;
+        }
+        if(PoseSample p; vr_flat_prl_posetrace.value && poseSample(p))
+        {
+            // (reloadstudio4: as drawn last frame, with last frame's key and share)
+            // (Two short lines: the console wraps long ones.)
+            Con_Printf("fprl_trace: %s %d %.3f hand %.2f %.2f %.2f turn %.1f %.1f %.1f\n", p.lock ? "lock" : "trip", p.key + 1, p.t,
+                p.handPos.x, p.handPos.y, p.handPos.z, p.handRot.x, p.handRot.y, p.handRot.z);
+            // (q: the drawn free hand off the hand the keys placed: units, degrees)
+            glm::vec3 fp{0.f}, fr{0.f};
+            float qPos = -1.f, qTurn = -1.f;
+            if(view::drawnHandPose(p.lock ? lk().free : ps().trip.free, fp, fr))
+            {
+                const glm::mat3 a = held::axesFromAngles(&fr[0], true), b = held::axesFromAngles(&ps().appliedRot[0], true);
+                const glm::mat3 rel = glm::transpose(a) * b;
+                qPos = glm::distance(fp, ps().appliedPos);
+                qTurn = glm::degrees(za::acos(za::clamp((rel[0][0] + rel[1][1] + rel[2][2] - 1.f) * 0.5f, -1.f, 1.f)));
+                // (c: hands::current's free hand off the placed one, the view's input)
+                const int ff = p.lock ? lk().free : ps().trip.free;
+                const glm::mat3 c = held::axesFromAngles(&hands::current().rot[ff][0], true);
+                const glm::mat3 relc = glm::transpose(c) * b;
+                Con_Printf("fprl_trace3: c %.2f %.1f\n", glm::distance(hands::current().pos[ff], ps().appliedPos),
+                    glm::degrees(za::acos(za::clamp((relc[0][0] + relc[1][1] + relc[2][2] - 1.f) * 0.5f, -1.f, 1.f))));
+            }
+            Con_Printf("fprl_trace2: d %.1f %.1f %.1f p %.1f b %.1f %.1f %.1f g %.1f %.1f %.1f q %.2f %.1f\n", p.drawnRot.x, p.drawnRot.y,
+                p.drawnRot.z, p.palmTurn, p.freeBodyRot.x, p.freeBodyRot.y, p.freeBodyRot.z, p.gunBodyRot.x, p.gunBodyRot.y, p.gunBodyRot.z,
+                qPos, qTurn);
+        }
     }
     if(!on)
     {
-        ps = ProcState{};
-        lk.on = false;
-        lk.shown = -100;
-        dg.share = 0.f;
+        ps() = ProcState{};
+        lk().on = false;
+        lk().shown = -100;
+        dg().share = 0.f;
         return;
     }
     const float step = static_cast<float>(dt);
@@ -1216,33 +1315,33 @@ void frame(bool on)
     const Key* key = r && t.key >= 0 ? &r->keys[t.key] : nullptr;
     // The drawn free hand on the drawn gun: eased in as the item sets off for its destination, out as the hand leaves it.
     {
-        const Reload* lr = lk.on ? reloadOf(lk.weapon) : nullptr;
-        const Key* lkey = lr ? &lr->keys[lk.key] : nullptr;
-        const bool toPort = lk.on ? (lk.pair && lkey && (lkey->target == Target::Mouth || lkey->target == Target::Dest))
+        const Reload* lr = lk().on ? reloadOf(lk().weapon) : nullptr;
+        const Key* lkey = lr ? &lr->keys[lk().key] : nullptr;
+        const bool toPort = lk().on ? (lk().pair && lkey && (lkey->target == Target::Mouth || lkey->target == Target::Dest))
                                   : (key && (key->target == Target::Mouth || key->target == Target::Dest));
         const float rate = step / attachTime;
-        dg.share = toPort ? za::min(1.f, dg.share + rate) : za::max(0.f, dg.share - rate);
+        dg().share = toPort ? za::min(1.f, dg().share + rate) : za::max(0.f, dg().share - rate);
         // The free hand's fingers: a headset's grip on the item while it holds one (gripShare), eased in and out.
-        const bool holds = lk.on ? lk.pair : (t.on && carriedEnt(t.free) > 0);
+        const bool holds = lk().on ? lk().pair : (t.on && carriedEnt(t.free) > 0);
         const float grip = step / gripTime;
-        ps.grip = holds ? za::min(1.f, ps.grip + grip) : za::max(0.f, ps.grip - grip);
+        ps().grip = holds ? za::min(1.f, ps().grip + grip) : za::max(0.f, ps().grip - grip);
     }
     const int bits = cl.stats[protocol::STAT_QVR_FLATRELOAD];
     int upHand = -1;
     for(int h : {HAND_OFF, HAND_MAIN})
     {
         const bool up = (bits & (procBitBase << h)) != 0;
-        if(up && !ps.bitUp[h])
+        if(up && !ps().bitUp[h])
         {
-            ps.trips++;
+            ps().trips++;
             upHand = h;
         }
-        ps.bitUp[h] = up;
+        ps().bitUp[h] = up;
     }
     // The key-pose lock: held there, the trip's steps not run (a reload started under it isn't driven).
     if(const int value = lockValue(); value != 0)
     {
-        if(vr_flat_proc_reload_debug.value >= 2.f && lk.on && dt > 0.0)
+        if(vr_flat_proc_reload_debug.value >= 2.f && lk().on && dt > 0.0)
         {
             traceGun();
         }
@@ -1251,17 +1350,17 @@ void frame(bool on)
             return;
         }
     }
-    else if(lk.on)
+    else if(lk().on)
     {
         // Let go: the reload's end played from where the lock drew the hands (as a cancel's).
-        lk.on = false;
-        lk.shown = -100;
+        lk().on = false;
+        lk().shown = -100;
         t = Trip{};
         t.on = true;
-        t.weapon = lk.weapon;
-        t.gun = lk.gun;
-        t.free = lk.free;
-        t.last = lk.last;
+        t.weapon = lk().weapon;
+        t.gun = lk().gun;
+        t.free = lk().free;
+        t.last = lk().last;
         if(debugOn())
         {
             Con_Printf("flatprocreload: the lock let go\n");
@@ -1308,7 +1407,7 @@ void frame(bool on)
         t.on = t.on && r && t.key >= 0;
         return;
     }
-    const bool up = ps.bitUp[t.gun];
+    const bool up = ps().bitUp[t.gun];
     if(!t.ending)
     {
         if(!up)
@@ -1364,18 +1463,18 @@ void frame(bool on)
     }
     if(carried > 0)
     {
-        ps.aimed = ps.chamber;
+        ps().aimed = ps().chamber;
     }
     if(t.hadItem && carried == 0 && !t.ending)
     {
         t.hadItem = false;
         const bool in = clipOf(t.gun) > t.clipAtCarry;
-        (in ? ps.seated : ps.dropped)++;
+        (in ? ps().seated : ps().dropped)++;
         if(debugOn())
         {
             Con_Printf("flatprocreload: the round %s (key %d %s %.2f s in; clip %d; fingers %.2f, grip %.2f; aimed at chamber %d)\n",
                 in ? "went in" : "left the hand", t.key + 1, key->name, since, clipOf(t.gun), view::drawnGripCurl(t.free), gripShare(t.free),
-                ps.aimed);
+                ps().aimed);
         }
         const int n = insert >= 0 ? reloadsys::nextKey(*r, insert, up, cond) : -1;
         if(!up)
@@ -1410,7 +1509,7 @@ void frame(bool on)
                 Cbuf_InsertText("impulse 99\n");
                 t.takeSent = true;
                 t.takeAt = vr_gametime;
-                ps.takes++;
+                ps().takes++;
                 if(debugOn())
                 {
                     Con_Printf("flatprocreload: impulse 99: the %s hand takes from the pouch (%.2f s in)\n", handName(t.free), since);
@@ -1419,7 +1518,7 @@ void frame(bool on)
             done = carried > 0 && since >= static_cast<double>(reloadsys::handTime(*key)) - 1e-4;
             if(carried == 0 && since >= static_cast<double>(reloadsys::handTime(*key) + failsafe * speed))
             {
-                ps.failsafes++;
+                ps().failsafes++;
                 cancel(t.takeSent ? "failsafe: the pouch gave nothing" : "failsafe: the hand never reached the pouch's hotspot", true);
                 return;
             }
@@ -1432,11 +1531,11 @@ void frame(bool on)
                 {
                     t.atPort = true;
                     t.atPortAt = vr_gametime;
-                    ps.insertGap = ps.portGap;
+                    ps().insertGap = ps().portGap;
                 }
                 else if(vr_gametime - t.atPortAt >= static_cast<double>(failsafe) && !holdHere)
                 {
-                    ps.failsafes++;
+                    ps().failsafes++;
                     cancel("failsafe: the round wasn't seated at the port", true);
                     return;
                 }
@@ -1468,79 +1567,102 @@ void frame(bool on)
 
 void apply(hands::State& s)
 {
-    if(lk.on)
+    if(lk().on)
     {
         applyLock(s);
         return;
     }
-    Trip& t = ps.trip;
+    Trip& t = ps().trip;
     const Reload* r = t.on ? reloadOf(t.weapon) : nullptr;
     if(!r || t.key < 0 || t.key >= r->keyCount)
     {
-        ps.gunNow = Offsets{};
+        ps().gunNow = Offsets{};
         return;
     }
     if(t.snap)
     {
         t.snap = false;
+        if(t.prevKey >= 0 && t.prevKey < r->keyCount)
+        {
+            // (The key before at the shares it got to: done, its end. Its start, t.from, still the key before's.)
+            hands::State tmp = s;
+            Offsets prevEnd;
+            playKey(tmp, t.free, t.gun, *r, t.prevKey, t.from, t.prevT, t.prevGt, prevEnd);
+            t.last = prevEnd;
+        }
         t.from = t.last;
+        // reloadstudio4 (the match test): whether the key starts where the lock starts it (the keys before it at their ends).
+        Offsets lockFrom;
+        if(t.key > 0)
+        {
+            keyEnd(s, t.free, t.gun, *r, t.key - 1, lockFrom);
+        }
+        const auto turnGap = [](const glm::vec3& a, const glm::vec3& b) {
+            const glm::mat3 m = glm::transpose(held::axesFromAngles(&a[0], true)) * held::axesFromAngles(&b[0], true);
+            return glm::degrees(za::acos(za::clamp((m[0][0] + m[1][1] + m[2][2] - 1.f) * 0.5f, -1.f, 1.f)));
+        };
+        const bool handAlike = t.from.hand == lockFrom.hand &&
+                               (!t.from.hand || (glm::distance(t.from.handOfs, lockFrom.handOfs) < 0.3f && turnGap(t.from.handRot, lockFrom.handRot) < 1.f));
+        t.fromAsLock = handAlike && glm::distance(t.from.gunOfs, lockFrom.gunOfs) < 0.3f && turnGap(t.from.gunRot, lockFrom.gunRot) < 1.f;
     }
     playKey(s, t.free, t.gun, *r, t.key, t.from, t.t, t.gt, t.last);
     t.placed = {s.pos[t.free], s.rot[t.free], s.pos[t.gun], s.rot[t.gun], true};
+    ps().appliedPos = s.pos[t.free];
+    ps().appliedRot = s.rot[t.free];
     if(carriedEnt(t.free) <= 0)
     {
-        ps.portGap = -1.f;
+        ps().portGap = -1.f;
     }
 }
 
 float gripShare(int h)
 {
-    const int f = lk.on ? lk.free : ps.trip.free;
-    return busy(h) && h == f ? geom::smooth01(ps.grip) : 0.f;
+    const int f = lk().on ? lk().free : ps().trip.free;
+    return busy(h) && h == f ? geom::smooth01(ps().grip) : 0.f;
 }
 
 void noteDrawn(const hands::State& s, int hand, const glm::vec3& pos, const glm::vec3& rot)
 {
-    const int g = lk.on ? lk.gun : ps.trip.gun;
-    if(hand != g || (!lk.on && !ps.trip.on))
+    const int g = lk().on ? lk().gun : ps().trip.gun;
+    if(hand != g || (!lk().on && !ps().trip.on))
     {
         return;
     }
-    dg = DrawnGun{s.pos[hand], s.rot[hand], pos, rot, hand, host_framecount, dg.share};
+    dg() = DrawnGun{s.pos[hand], s.rot[hand], pos, rot, hand, host_framecount, dg().share};
 }
 
 void attachDrawn(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot)
 {
-    const int f = lk.on ? lk.free : ps.trip.free;
-    if(!busy(hand) || hand != f || dg.share <= 0.f || dg.hand != 1 - hand || host_framecount - dg.frame > 1)
+    const int f = lk().on ? lk().free : ps().trip.free;
+    if(!busy(hand) || hand != f || dg().share <= 0.f || dg().hand != 1 - hand || host_framecount - dg().frame > 1)
     {
         return;
     }
     // The game's free hand from the game's gun hand, put on the gun hand as drawn (its sway, its own drawn turn).
     const int g = 1 - hand;
-    const glm::mat3 turn = held::axesFromAngles(&dg.drawnRot[0], true) * glm::transpose(held::axesFromAngles(&dg.gameRot[0], true));
-    const glm::vec3 onGun = s.pos[g] + (dg.drawnPos - dg.gamePos) + turn * (s.pos[hand] - s.pos[g]);
+    const glm::mat3 turn = held::axesFromAngles(&dg().drawnRot[0], true) * glm::transpose(held::axesFromAngles(&dg().gameRot[0], true));
+    const glm::vec3 onGun = s.pos[g] + (dg().drawnPos - dg().gamePos) + turn * (s.pos[hand] - s.pos[g]);
     glm::vec3 onRot;
     held::anglesFromAxes(turn * held::axesFromAngles(&s.rot[hand][0], true), &onRot[0], true);
-    const float k = geom::smooth01(dg.share);
+    const float k = geom::smooth01(dg().share);
     pos += (onGun - pos) * k;
     rot = flatplay::blendHandAngles(rot, onRot, k);
 }
 
 bool portNow(const hands::State& s, int g, glm::vec3& port)
 {
-    const bool trip = ps.trip.on && !ps.trip.ending && g == ps.trip.gun;
-    if(!trip || !ps.portKnown || !s.loadPortValid[g])
+    const bool trip = ps().trip.on && !ps().trip.ending && g == ps().trip.gun;
+    if(!trip || !ps().portKnown || !s.loadPortValid[g])
     {
         return false;
     }
-    port = s.pos[g] + held::axesFromAngles(&s.rot[g][0], true) * ps.portIn;
+    port = s.pos[g] + held::axesFromAngles(&s.rot[g][0], true) * ps().portIn;
     return true;
 }
 
 bool posesGun(int h)
 {
-    return (ps.trip.on && h == ps.trip.gun) || (lk.on && h == lk.gun);
+    return (ps().trip.on && h == ps().trip.gun) || (lk().on && h == lk().gun);
 }
 
 namespace
@@ -1551,14 +1673,14 @@ namespace
 // not the lock's gun.
 [[nodiscard]] bool lockGunState(int h, bool& open, bool& magOut)
 {
-    const Reload* r = lk.on && h == lk.gun ? reloadOf(lk.weapon) : nullptr;
+    const Reload* r = lk().on && h == lk().gun ? reloadOf(lk().weapon) : nullptr;
     if(!r)
     {
         return false;
     }
     open = weaponOf(h) == WID_REVOLVER ? (revolverBits(h) & rvOpenBit) != 0 : (flagsOf(h) & ssgOpenFlag) != 0;
     magOut = (flagsOf(h) & noMagFlag) != 0;
-    const int played = lk.t >= 1.f ? lk.key : lk.key - 1;
+    const int played = lk().t >= 1.f ? lk().key : lk().key - 1;
     for(int i = 0; i <= played && i < r->keyCount; i++)
     {
         const Action a = r->keys[i].action;
@@ -1602,48 +1724,48 @@ int lockRevolverBits(int h, int bits)
 
 bool freesForGrip(int h)
 {
-    const bool lock = lk.on && h == lk.free;
-    if(!lock && !(ps.trip.on && ps.trip.ending && h == ps.trip.free))
+    const bool lock = lk().on && h == lk().free;
+    if(!lock && !(ps().trip.on && ps().trip.ending && h == ps().trip.free))
     {
         return false;
     }
-    const Reload* r = reloadOf(lock ? lk.weapon : ps.trip.weapon);
-    const int k = lock ? lk.key : ps.trip.key;
+    const Reload* r = reloadOf(lock ? lk().weapon : ps().trip.weapon);
+    const int k = lock ? lk().key : ps().trip.key;
     return r && k >= 0 && k < r->keyCount && r->keys[k].finish && r->keys[k].target == Target::Rest;
 }
 
 float returnShare(int h)
 {
-    return !lk.on && ps.trip.on && ps.trip.ending && h == ps.trip.free && freesForGrip(h) ? za::clamp(ps.trip.t, 0.f, 1.f) : -1.f;
+    return !lk().on && ps().trip.on && ps().trip.ending && h == ps().trip.free && freesForGrip(h) ? za::clamp(ps().trip.t, 0.f, 1.f) : -1.f;
 }
 
 bool busy(int h)
 {
-    return (ps.trip.on && h == ps.trip.free) || (lk.on && h == lk.free);
+    return (ps().trip.on && h == ps().trip.free) || (lk().on && h == lk().free);
 }
 
 bool lockPair(int& hand, float& scale)
 {
-    hand = lk.free;
-    scale = item.scale;
-    return lk.on && lk.pair;
+    hand = lk().free;
+    scale = item().scale;
+    return lk().on && lk().pair;
 }
 
 int lockItemSkin()
 {
-    return lk.weapon == WID_REVOLVER ? 1 : 0; // (reloadmuzzle: the revolver's blue slugs)
+    return lk().weapon == WID_REVOLVER ? 1 : 0; // (reloadmuzzle: the revolver's blue slugs)
 }
 
 glm::vec3 lockPairPlace(const glm::vec3& handPos, const glm::vec3& handRot, glm::mat3& axes)
 {
     const glm::mat3 hand = held::axesFromAngles(&handRot[0], true);
-    axes = hand * item.axes;
-    return handPos + hand * item.at;
+    axes = hand * item().axes;
+    return handPos + hand * item().at;
 }
 
 const char* lockItemModel()
 {
-    return lockItemModelFor(lk.weapon);
+    return lockItemModelFor(lk().weapon);
 }
 
 namespace
@@ -1669,34 +1791,36 @@ const char* lockItemModelFor(int weapon)
 Status status()
 {
     Status st;
-    st.locked = lk.on;
-    st.lockKey = lk.on ? lk.key : -1;
-    st.lockShare = lk.t;
-    st.lockGun = lk.on ? lk.gun : lockGun();
+    st.locked = lk().on;
+    st.lockKey = lk().on ? lk().key : -1;
+    st.lockShare = lk().t;
+    st.lockGun = lk().on ? lk().gun : lockGun();
     st.lockWeapon = st.lockGun >= 0 ? weaponOf(st.lockGun) : 0;
-    st.tripOn = ps.trip.on;
-    st.tripWeapon = ps.trip.weapon;
-    st.tripKey = ps.trip.key;
-    st.tripShare = ps.trip.t;
-    st.portGap = ps.portGap;
-    st.insertGap = ps.insertGap;
-    st.trips = ps.trips;
-    st.seated = ps.seated;
-    st.dropped = ps.dropped;
-    st.cancels = ps.cancels;
-    st.failsafes = ps.failsafes;
-    st.lastCancel = ps.lastCancel;
+    st.tripOn = ps().trip.on;
+    st.tripWeapon = ps().trip.weapon;
+    st.tripKey = ps().trip.key;
+    st.tripShare = ps().trip.t;
+    st.tripFromAsLock = ps().trip.fromAsLock;
+    st.tripEnding = ps().trip.ending;
+    st.portGap = ps().portGap;
+    st.insertGap = ps().insertGap;
+    st.trips = ps().trips;
+    st.seated = ps().seated;
+    st.dropped = ps().dropped;
+    st.cancels = ps().cancels;
+    st.failsafes = ps().failsafes;
+    st.lastCancel = ps().lastCancel;
     return st;
 }
 
 bool poseSample(PoseSample& out)
 {
-    const bool lock = lk.on;
-    const int f = lock ? lk.free : ps.trip.free;
+    const bool lock = lk().on;
+    const int f = lock ? lk().free : ps().trip.free;
     const int g = 1 - f;
     glm::vec3 gp, gr, fp, fr;
     view::DrawnHandDiag d;
-    if((!lock && !ps.trip.on) || !view::drawnHandPose(g, gp, gr) || !view::drawnHandPose(f, fp, fr) || !view::drawnHandDiag(f, d))
+    if((!lock && !ps().trip.on) || !view::drawnHandPose(g, gp, gr) || !view::drawnHandPose(f, fp, fr) || !view::drawnHandDiag(f, d))
     {
         return false;
     }
@@ -1708,15 +1832,15 @@ bool poseSample(PoseSample& out)
     };
     PoseSample p;
     p.lock = lock;
-    p.key = lock ? lk.key : ps.trip.key;
-    p.t = lock ? lk.t : ps.trip.t;
+    p.key = lock ? lk().key : ps().trip.key;
+    p.t = lock ? lk().t : ps().trip.t;
     p.handPos = toGun * (fp - gp);
     p.handRot = relAngles(held::axesFromAngles(&fr[0], true));
     p.drawnPos = toGun * (d.origin - gp);
     p.drawnRot = relAngles(held::axesFromAngles(&d.angles[0], false));
     glm::vec3 itemAt{0.f};
     glm::mat3 itemAxes{1.f};
-    if(lock && lk.pair)
+    if(lock && lk().pair)
     {
         itemAt = lockPairPlace(fp, fr, itemAxes);
         p.item = true;
@@ -1743,6 +1867,18 @@ bool poseSample(PoseSample& out)
     p.gunAt = gp - me;
     p.gunRot = gr;
     p.freeAt = fp - me;
+    {
+        const hands::State& hs = hands::current();
+        const glm::vec3 bodyAngles{0.f, hs.bodyYaw, 0.f};
+        const glm::mat3 toBodyAxes = glm::transpose(held::axesFromAngles(&bodyAngles[0], true));
+        p.freeBodyPos = toBodyAxes * (fp - me);
+        p.gunBodyPos = toBodyAxes * (gp - me);
+        held::anglesFromAxes(toBodyAxes * held::axesFromAngles(&fr[0], true), &p.freeBodyRot[0], true);
+        held::anglesFromAxes(toBodyAxes * held::axesFromAngles(&gr[0], true), &p.gunBodyRot[0], true);
+        p.viewPitch = cl.viewangles[PITCH];
+        p.bodyOffView = geom::wrap180(hs.bodyYaw - cl.viewangles[YAW]);
+    }
+    p.onGrip = flatsight::lookShare(f) > 0.001f || flatsight::pinShare(f) > 0.001f || twohand::transition(g) > 0.001f;
     p.palmMove = d.palmMove;
     p.palmTurn = d.palmTurn;
     p.wraps = d.wrapsWeapon ? 2 : d.wraps ? 1 : 0;
@@ -1754,26 +1890,41 @@ bool poseSample(PoseSample& out)
     return true;
 }
 
+int tripSampleCount()
+{
+    return tripSamples.count;
+}
+
+bool tripSampleAt(int i, TripSample& out)
+{
+    if(i < 0 || i >= tripSamples.count || i < tripSamples.count - tripSampleKeep)
+    {
+        return false;
+    }
+    out = tripSamples.at[i % tripSampleKeep];
+    return true;
+}
+
 bool lockGunFrame(glm::vec3& handPos, glm::vec3& handRot, glm::vec3& bodyFwd, glm::vec3& bodyRight, float& side)
 {
-    if(!lk.on || !reloadOf(lk.weapon) || !view::drawnHandPose(lk.gun, handPos, handRot))
+    if(!lk().on || !reloadOf(lk().weapon) || !view::drawnHandPose(lk().gun, handPos, handRot))
     {
         return false;
     }
     bodyAxes(hands::current().bodyYaw, bodyFwd, bodyRight);
-    side = sideOf(lk.gun);
+    side = sideOf(lk().gun);
     return true;
 }
 
 bool lockFrames(glm::vec3& framePos, glm::mat3& frameAxes, glm::vec3& handPos, glm::vec3& handRot, int& kind)
 {
-    const Reload* r = lk.on ? reloadOf(lk.weapon) : nullptr;
-    if(!r || !view::drawnHandPose(lk.free, handPos, handRot))
+    const Reload* r = lk().on ? reloadOf(lk().weapon) : nullptr;
+    if(!r || !view::drawnHandPose(lk().free, handPos, handRot))
     {
         return false;
     }
     const hands::State& cur = hands::current();
-    const Key& k = r->keys[lk.key];
+    const Key& k = r->keys[lk().key];
     kind = static_cast<int>(k.target);
     glm::vec3 fwd, right;
     bodyAxes(cur.bodyYaw, fwd, right);
@@ -1781,7 +1932,7 @@ bool lockFrames(glm::vec3& framePos, glm::mat3& frameAxes, glm::vec3& handPos, g
     if(k.target == Target::Mouth || k.target == Target::Dest)
     {
         glm::vec3 gp, gr;
-        if(!view::drawnHandPose(lk.gun, gp, gr))
+        if(!view::drawnHandPose(lk().gun, gp, gr))
         {
             return false;
         }

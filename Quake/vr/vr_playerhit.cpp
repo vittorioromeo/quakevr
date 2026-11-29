@@ -434,8 +434,8 @@ extern "C" int VR_PlayerShotClip(edict_t* touch, const float* start, const float
     int hittype, float hitmodel, int hitgibs, trace_t* trace)
 {
     // (a shot's or a thrown thing's precise trace, a missile, what meets gibs: not melee's, nor the grappling hook's)
-    const int cls = (hittype >> MOVE_HITMODEL_CLASS_SHIFT) & 3;
-    const bool shot = hitmodel >= 0.f ? (cls == static_cast<int>(hitmodel::Class::Guns) || cls == static_cast<int>(hitmodel::Class::Thrown))
+    const int hitClass = (hittype >> MOVE_HITMODEL_CLASS_SHIFT) & 3;
+    const bool shot = hitmodel >= 0.f ? (hitClass == static_cast<int>(hitmodel::Class::Guns) || hitClass == static_cast<int>(hitmodel::Class::Thrown))
                                       : (hitgibs != 0 || (hittype & ~(MOVE_HITGIBS | MOVE_HITPASS)) == MOVE_MISSILE);
     if(!shot || !(static_cast<int>(touch->v.flags) & FL_CLIENT))
     {
@@ -487,7 +487,7 @@ struct BodyPointKept
     bool ok{false};
     qvr::playerhit::Shape shape;
 };
-BodyPointKept bodyPointKept;
+BodyPointKept bodyPointKept; // seat-shared: the server's hit memo (by entity)
 
 } // namespace
 

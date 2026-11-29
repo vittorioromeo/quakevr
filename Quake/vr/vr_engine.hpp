@@ -27,8 +27,6 @@ extern cvar_t sv_maxvelocity;						// sv_phys.c
 extern cvar_t sv_friction, sv_stopspeed, sv_nostep;	// sv_phys.c (vr_predict.cpp: the walk's rules)
 extern cvar_t sv_edgefriction, sv_accelerate, sv_maxspeed; // sv_user.c
 extern cvar_t gl_overbright_models; // gl_rmain.c (vr_humlook.cpp: the light a model is drawn in, the shader doubling it)
-extern kbutton_t in_forward, in_back, in_moveright, in_moveleft, in_up, in_down; // cl_input.c: the move buttons, so a tool reads the same +forward a hand presses (vr_weaponstudio.cpp's flown camera)
-extern kbutton_t in_jump, in_left, in_right, in_lookdown; // cl_input.c: the jump and the keyboard turn and look (vr_flycam.cpp: the fly camera's up, its test's turn)
 int ED_FindFieldOffset (const char *name);			// pr_edict.c
 dfunction_t *VR_ED_FindFunction (const char *fn_name);	// pr_edict.c (vr_ad.cpp)
 trace_t SV_ClipMoveToEntity (edict_t *ent, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end); // world.c
@@ -48,7 +46,7 @@ int Draw_CachedPicsMax (void);						// gl_draw.c
 extern int menu_numcachepics;						// gl_draw.c
 int Cmd_AliasCount (void);							// cmd.c
 int Cmd_CommandCount (void);						// cmd.c
-extern int num_temp_entities;						// cl_tent.c
+// num_temp_entities: client.h's (the current seat's)						// cl_tent.c
 extern qboolean scr_drawloading;					// gl_screen.c
 extern qboolean scr_drawdialog;						// gl_screen.c
 extern cvar_t crosshair;							// gl_screen.c

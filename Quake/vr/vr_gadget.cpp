@@ -98,7 +98,7 @@ struct ScreenMotion
     glm::mat4 prev{1.f};
     glm::mat4 prevFromNow{1.f};
 };
-ScreenMotion screenMotion;
+ScreenMotion screenMotion; // seat-shared: the headset gadget screen's motion (VR plays one seat)
 
 // The log's shape: characters a line, lines at most, seconds a line fades out over.
 constexpr int logColumns = 40;
@@ -975,7 +975,7 @@ struct PageState
 {
     int page{PageHud};
 };
-PageState pageState;
+PageState pageState; // seat-shared: the headset's wrist gadget (one headset, one VR player)
 
 #include "vr_ad_gadget.inc"      // AD support: the Arcane Dimensions page (adPage, adPageShown)
 #include "vr_gadget_scores.inc" // the multiplayer scoreboard's page (scoresPage, scoresPageShown, scoresAvailable)

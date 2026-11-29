@@ -49,6 +49,7 @@
 #include "vr_handsource.hpp"
 #include "vr_particles.hpp"
 #include "vr_progs.hpp"
+#include "vr_seat.hpp"
 #include "vr_trace.hpp"
 #include "vr_tunables.hpp"
 #include "vr_twohand.hpp"
@@ -129,7 +130,11 @@ struct SwimState
     double lastPosAt[2]{-1.0, -1.0};     // (cl.time: the hand's speed for its bubbles)
 };
 
-SwimState sw;
+// split15: each seat's (seat::Part::FlatSwim)
+[[nodiscard]] SwimState& sw()
+{
+    return seat::part<SwimState>(seat::current(), seat::Part::FlatSwim);
+}
 
 // The water sounds a stroke plays (the headset's swimming's: vr_physics_water.cpp's; precached by the client, prepare):
 // under water a soft or a brisk whoosh (make_sounds.py), at the surface a stroke's recording.
@@ -143,7 +148,7 @@ struct StrokeSounds
     sfx_t* hard[underCount]{};
     sfx_t* surface[surfaceCount]{};
 };
-StrokeSounds strokeSounds;
+StrokeSounds strokeSounds; // seat-shared: the sounds precached (the same for every seat)
 constexpr float strokeStart = 0.04f;   // the cycle's share where the power begins to tell: the sound (the power: 0 .. 0.5)
 constexpr float bubbleRate = 16.f;     // bubbles a second off a hand through the power, at full speed and vr_flat_swim_bubbles 1
 
@@ -246,23 +251,23 @@ void addPose(Pose& sum, const Pose& p, float w)
 // The stroke as it is now for a hand of `side` (+1 the right one).
 [[nodiscard]] Pose strokeNow(float side)
 {
-    const float t = sw.phase * twoPi;
+    const float t = sw().phase * twoPi;
     const float size = za::clamp(vr_flat_swim_size.value, 0.f, 2.f);
-    const float amp = size * (0.6f + 0.4f * sw.move);
+    const float amp = size * (0.6f + 0.4f * sw().move);
     Pose moving;
     float total = 0.f;
-    const float kinds[KindCount]{sw.kind[Forward], sw.kind[Back], za::abs(sw.kind[Side]), sw.kind[Up], sw.kind[Down]};
+    const float kinds[KindCount]{sw().kind[Forward], sw().kind[Back], za::abs(sw().kind[Side]), sw().kind[Up], sw().kind[Down]};
     for(float k : kinds)
     {
         total += k;
     }
     Pose sum;
-    float m = sw.shape;
+    float m = sw().shape;
     if(total > 0.05f)
     {
         addPose(moving, breaststroke(t, amp), kinds[Forward] / total);
         addPose(moving, backstroke(t, amp), kinds[Back] / total);
-        addPose(moving, sidestroke(t, amp, sw.kind[Side] >= 0.f ? 1.f : -1.f, side), kinds[Side] / total);
+        addPose(moving, sidestroke(t, amp, sw().kind[Side] >= 0.f ? 1.f : -1.f, side), kinds[Side] / total);
         addPose(moving, pressDown(t, amp), kinds[Up] / total);
         addPose(moving, pullUp(t, amp), kinds[Down] / total);
         addPose(sum, moving, m);
@@ -279,48 +284,48 @@ void addPose(Pose& sum, const Pose& p, float w)
 // the surface a stroke's splash. Louder the faster he swims.
 void strokeSound()
 {
-    const float volume = za::clamp(vr_flat_swim_sound.value, 0.f, 1.f) * (0.35f + 0.65f * sw.move);
+    const float volume = za::clamp(vr_flat_swim_sound.value, 0.f, 1.f) * (0.35f + 0.65f * sw().move);
     const edict_t* local = progs::localPlayer();
     if(volume <= 0.f || !local)
     {
         return;
     }
     const bool under = static_cast<int>(local->v.waterlevel) >= 3;
-    const int k = sw.strokes;
+    const int k = sw().strokes;
     sfx_t* const sfx = !under            ? strokeSounds.surface[k % surfaceCount]
-                       : sw.move >= 0.5f ? strokeSounds.hard[k % underCount]
+                       : sw().move >= 0.5f ? strokeSounds.hard[k % underCount]
                                          : strokeSounds.soft[k % underCount];
     audio::playLocal(sfx, volume);
-    sw.sounds++;
-    sw.lastSound = under ? 0 : 1;
+    sw().sounds++;
+    sw().lastSound = under ? 0 : 1;
 }
 
 // Bubbles off hand `h` at `at` through the stroke's power, under water (vr_flat_swim_bubbles): its share of the rate.
 void bubblesOff(int h, const glm::vec3& at, float w)
 {
     const double now = cl.time;
-    const float dt = sw.lastPosAt[h] >= 0.0 ? static_cast<float>(za::clamp(now - sw.lastPosAt[h], 0.0, 0.1)) : 0.f;
-    const glm::vec3 vel = dt > 0.f ? (at - sw.lastPos[h]) / dt : glm::vec3{0.f};
-    sw.lastPos[h] = at;
-    sw.lastPosAt[h] = now;
+    const float dt = sw().lastPosAt[h] >= 0.0 ? static_cast<float>(za::clamp(now - sw().lastPosAt[h], 0.0, 0.1)) : 0.f;
+    const glm::vec3 vel = dt > 0.f ? (at - sw().lastPos[h]) / dt : glm::vec3{0.f};
+    sw().lastPos[h] = at;
+    sw().lastPosAt[h] = now;
     const float amount = za::clamp(vr_flat_swim_bubbles.value, 0.f, 5.f);
-    const bool power = sw.phase >= strokeStart && sw.phase < 0.5f;
-    if(amount <= 0.f || dt <= 0.f || !power || !sw.swimming ||
+    const bool power = sw().phase >= strokeStart && sw().phase < 0.5f;
+    if(amount <= 0.f || dt <= 0.f || !power || !sw().swimming ||
         !worldtrace::isLiquid(worldtrace::liquidContents(at, true)))
     {
-        sw.bubbleDue[h] = 0.f;
+        sw().bubbleDue[h] = 0.f;
         return;
     }
-    sw.bubbleDue[h] += bubbleRate * amount * w * (0.4f + 0.6f * sw.move) * dt;
-    const float n = za::floor(sw.bubbleDue[h]);
+    sw().bubbleDue[h] += bubbleRate * amount * w * (0.4f + 0.6f * sw().move) * dt;
+    const float n = za::floor(sw().bubbleDue[h]);
     if(n >= 1.f)
     {
-        sw.bubbleDue[h] -= n;
+        sw().bubbleDue[h] -= n;
         // (Carried most of the way with the swimmer, a little of the hand's own sweep on top: left still in the water
         // they were gone behind him in a fraction of a second, never seen.)
         const glm::vec3 body{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
         particles::swimBubbles(at, body * 0.85f + (vel - body) * 0.3f, n);
-        sw.bubbles += static_cast<int>(n);
+        sw().bubbles += static_cast<int>(n);
     }
 }
 
@@ -329,9 +334,9 @@ void bubblesOff(int h, const glm::vec3& at, float w)
 {
     if(client::attacking(h))
     {
-        sw.firedAt[h] = vr_gametime;
+        sw().firedAt[h] = vr_gametime;
     }
-    const bool fired = vr_gametime - sw.firedAt[h] < static_cast<double>(za::clamp(vr_flat_swim_fire_hold.value, 0.f, 3.f));
+    const bool fired = vr_gametime - sw().firedAt[h] < static_cast<double>(za::clamp(vr_flat_swim_fire_hold.value, 0.f, 3.f));
     return fired || flatplay::punching(h) || flatplay::shoving(h) || flatplay::parryShare(h) > 0.f ||
            flatplay::melee2HShare(h) > 0.f || flatreload::busy(h) || flatfgrab::busy(h) || flatgrenade::busy(h) ||
            flatswap::busy() || (holds && flatsight::adsShare() > 0.01f);
@@ -342,14 +347,14 @@ void report_f()
     const edict_t* local = progs::localPlayer();
     Con_Printf("flatswim: swimming %d in %.2f phase %.2f strokes %d speed %.0f move %.2f kinds fwd %.2f back %.2f side %+.2f up %.2f "
                "down %.2f water %d at %.0f %.0f %.0f\n",
-        sw.swimming ? 1 : 0, sw.in, sw.phase, sw.strokes, sw.speed, sw.move, sw.kind[Forward], sw.kind[Back], sw.kind[Side],
-        sw.kind[Up], sw.kind[Down], local ? static_cast<int>(local->v.waterlevel) : -1, local ? local->v.origin[0] : 0.f,
+        sw().swimming ? 1 : 0, sw().in, sw().phase, sw().strokes, sw().speed, sw().move, sw().kind[Forward], sw().kind[Back], sw().kind[Side],
+        sw().kind[Up], sw().kind[Down], local ? static_cast<int>(local->v.waterlevel) : -1, local ? local->v.origin[0] : 0.f,
         local ? local->v.origin[1] : 0.f, local ? local->v.origin[2] : 0.f);
     Con_Printf("flatswim: water: %d stroke sounds (last %s; vr_flat_swim_sound %g), %d bubbles (vr_flat_swim_bubbles %g), "
                "hands open main %.2f off %.2f (vr_flat_swim_cup %g); particles live %d; main hand at %.0f %.0f %.0f\n",
-        sw.sounds, sw.lastSound < 0 ? "none" : sw.lastSound == 0 ? "under water" : "at the surface", vr_flat_swim_sound.value,
-        sw.bubbles, vr_flat_swim_bubbles.value, openShare(HAND_MAIN), openShare(HAND_OFF), vr_flat_swim_cup.value,
-        particles::liveCount(), sw.lastPos[HAND_MAIN].x, sw.lastPos[HAND_MAIN].y, sw.lastPos[HAND_MAIN].z);
+        sw().sounds, sw().lastSound < 0 ? "none" : sw().lastSound == 0 ? "under water" : "at the surface", vr_flat_swim_sound.value,
+        sw().bubbles, vr_flat_swim_bubbles.value, openShare(HAND_MAIN), openShare(HAND_OFF), vr_flat_swim_cup.value,
+        particles::liveCount(), sw().lastPos[HAND_MAIN].x, sw().lastPos[HAND_MAIN].y, sw().lastPos[HAND_MAIN].z);
     // The view against his own body (his note 2026-11-23: looking up under water he saw his own shoulders from below):
     // the shoulders' furthest ahead of the eye along the view (units; > 0 in front of it) and their least angle off it; the
     // eye ahead of the (hidden) head's joint, level along the view's yaw (< 0: back over the trunk, among the shoulders).
@@ -374,12 +379,12 @@ void report_f()
     }
     for(int h : {HAND_OFF, HAND_MAIN})
     {
-        const Probe& p = sw.probe[h];
+        const Probe& p = sw().probe[h];
         const float n = static_cast<float>(za::max(1, p.frames));
         const glm::vec3 palm = p.palm / n;
         Con_Printf("flatswim: %s hand %s share %.2f take %.2f helping %d stance %.2f; probe %d frames: ahead %.2f..%.2f out %.2f..%.2f up "
                    "%.2f..%.2f palm (%+.2f %+.2f %+.2f) mean share %.2f seen %.0f..%.0f deg under the view\n",
-            handName(h), flatplay::heldIn(h) >= 0 || flatplay::holdsThing(h) ? "holds" : "free", share(h), sw.take[h],
+            handName(h), flatplay::heldIn(h) >= 0 || flatplay::holdsThing(h) ? "holds" : "free", share(h), sw().take[h],
             twohand::helping(h) ? 1 : 0, flatsight::stanceShare(1 - h), p.frames, p.lo.x, p.hi.x, p.lo.y, p.hi.y, p.lo.z,
             p.hi.z, palm.x, palm.y, palm.z, p.share / n, p.frames > 0 ? p.underLo : 0.f, p.frames > 0 ? p.underHi : 0.f);
     }
@@ -387,7 +392,7 @@ void report_f()
 
 void probe_f()
 {
-    for(Probe& p : sw.probe)
+    for(Probe& p : sw().probe)
     {
         p = Probe{};
         p.on = true;
@@ -420,9 +425,9 @@ bool freesHand()
 
 void step(float dt, const glm::vec3& aim)
 {
-    sw.swimming = on() && swimming();
+    sw().swimming = on() && swimming();
     const float enter = za::max(0.02f, vr_flat_swim_enter_time.value);
-    sw.in = za::clamp(sw.in + (sw.swimming ? dt : -dt) / enter, 0.f, 1.f);
+    sw().in = za::clamp(sw().in + (sw().swimming ? dt : -dt) / enter, 0.f, 1.f);
 
     // The move in the view's frame: its forward along the look, its up the world's, its side the body's right.
     const glm::vec3 v{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
@@ -433,7 +438,7 @@ void step(float dt, const glm::vec3& aim)
     const float along = glm::dot(v, levelFwd) / za::max(0.3f, za::cos(glm::radians(pitch)));
     const float rise = v.z - along * viewFwd.z;
     const float aside = glm::dot(v, levelRight);
-    sw.speed = glm::length(v);
+    sw().speed = glm::length(v);
     const float total = za::abs(along) + za::abs(rise) + za::abs(aside);
     float want[KindCount]{0.f, 0.f, 0.f, 0.f, 0.f};
     if(total > 1.f)
@@ -447,42 +452,42 @@ void step(float dt, const glm::vec3& aim)
     const float turnK = 3.f / za::max(0.02f, vr_flat_swim_turn_time.value); // (95% of the way in that time)
     for(int k = 0; k < KindCount; k++)
     {
-        sw.kind[k] += (want[k] - sw.kind[k]) * ease(turnK, dt);
+        sw().kind[k] += (want[k] - sw().kind[k]) * ease(turnK, dt);
     }
     const float full = za::max(10.f, vr_flat_swim_full_speed.value);
-    const float moveWant = sw.swimming ? za::clamp(sw.speed / full, 0.f, 1.f) : 0.f;
-    sw.move += (moveWant - sw.move) * ease(turnK, dt);
-    const float shapeWant = sw.swimming ? za::clamp(sw.speed / (full * shapeSpeed), 0.f, 1.f) : 0.f;
-    sw.shape += (shapeWant - sw.shape) * ease(turnK, dt);
+    const float moveWant = sw().swimming ? za::clamp(sw().speed / full, 0.f, 1.f) : 0.f;
+    sw().move += (moveWant - sw().move) * ease(turnK, dt);
+    const float shapeWant = sw().swimming ? za::clamp(sw().speed / (full * shapeSpeed), 0.f, 1.f) : 0.f;
+    sw().shape += (shapeWant - sw().shape) * ease(turnK, dt);
 
     // The cycle: treading's rate still, the stroke's at full speed.
     const float rate = za::clamp(vr_flat_swim_tread_rate.value, 0.f, 4.f) +
-                       (za::clamp(vr_flat_swim_rate.value, 0.f, 4.f) - za::clamp(vr_flat_swim_tread_rate.value, 0.f, 4.f)) * sw.move;
-    if(sw.in > 0.f)
+                       (za::clamp(vr_flat_swim_rate.value, 0.f, 4.f) - za::clamp(vr_flat_swim_tread_rate.value, 0.f, 4.f)) * sw().move;
+    if(sw().in > 0.f)
     {
         // (Each stroke's sound as its power starts: the cycle passing strokeStart.)
-        const float before = sw.phase, after = sw.phase + rate * dt;
-        if(sw.swimming && sw.in >= 0.5f && za::floor(after - strokeStart) > za::floor(before - strokeStart))
+        const float before = sw().phase, after = sw().phase + rate * dt;
+        if(sw().swimming && sw().in >= 0.5f && za::floor(after - strokeStart) > za::floor(before - strokeStart))
         {
             strokeSound();
         }
-        sw.phase += rate * dt;
-        while(sw.phase >= 1.f)
+        sw().phase += rate * dt;
+        while(sw().phase >= 1.f)
         {
-            sw.phase -= 1.f;
-            sw.strokes++;
+            sw().phase -= 1.f;
+            sw().strokes++;
         }
     }
     else
     {
-        sw.phase = 0.f; // (each swim starts with the stroke's reach)
+        sw().phase = 0.f; // (each swim starts with the stroke's reach)
     }
 
     // Each hand's take-over: out fast, back slower. (On land, nothing to give way: each starts in the water free.)
-    if(!sw.swimming && sw.in <= 0.f)
+    if(!sw().swimming && sw().in <= 0.f)
     {
-        sw.take[HAND_OFF] = sw.take[HAND_MAIN] = 1.f;
-        sw.firedAt[HAND_OFF] = sw.firedAt[HAND_MAIN] = -1e9;
+        sw().take[HAND_OFF] = sw().take[HAND_MAIN] = 1.f;
+        sw().firedAt[HAND_OFF] = sw().firedAt[HAND_MAIN] = -1e9;
         return;
     }
     const float out = za::max(0.01f, vr_flat_swim_takeover_time.value);
@@ -490,7 +495,7 @@ void step(float dt, const glm::vec3& aim)
     for(int h : {HAND_OFF, HAND_MAIN})
     {
         const bool holds = flatplay::heldIn(h) >= 0 || flatplay::holdsThing(h);
-        sw.take[h] = takenOver(h, holds) ? za::max(0.f, sw.take[h] - dt / out) : za::min(1.f, sw.take[h] + dt / back);
+        sw().take[h] = takenOver(h, holds) ? za::max(0.f, sw().take[h] - dt / out) : za::min(1.f, sw().take[h] + dt / back);
     }
 }
 
@@ -530,7 +535,7 @@ void poseHand(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& sho
         bubblesOff(h, s.pos[h], holds ? w * za::clamp(vr_flat_swim_gun_share.value, 0.f, 1.f) : w);
     }
 
-    Probe& pr = sw.probe[h];
+    Probe& pr = sw().probe[h];
     if(measure && pr.on)
     {
         const glm::vec3 d = (s.pos[h] - shoulder) / span;
@@ -555,7 +560,7 @@ void poseHand(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& sho
 
 float share(int h)
 {
-    return h >= 0 && h < 2 ? geom::smooth01(sw.in) * geom::smooth01(sw.take[h]) : 0.f;
+    return h >= 0 && h < 2 ? geom::smooth01(sw().in) * geom::smooth01(sw().take[h]) : 0.f;
 }
 
 float openShare(int h)

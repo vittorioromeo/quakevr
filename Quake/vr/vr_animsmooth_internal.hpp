@@ -147,7 +147,7 @@ struct SmoothDebug
 inline mem::Cache<SmoothDebug> smoothDebug{"anim smooth debug", mem::MapChange};
 inline Pin& pin = smoothDebug.pin;
 inline Trace& trace = smoothDebug.trace;
-inline Capture& capture = smoothDebug.capture;
+inline Capture& capture = smoothDebug.capture; // seat-shared: the anim smooth debug's capture (a debug tool)
 
 // The model's animation data (made when first needed).
 [[nodiscard]] SmoothModel& modelData(const qmodel_t* model, const aliashdr_t* hdr);

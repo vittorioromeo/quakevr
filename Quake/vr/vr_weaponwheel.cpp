@@ -28,6 +28,7 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_renderdoc.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_timescale.hpp"
 #include "vr_toolgun.hpp"
@@ -111,11 +112,15 @@ struct WheelState
     bool panelShown{false};   // the panel shown since the test began (the test)
     int ticks{0}, opens{0}, picks{0}, cancels{0}; // (vr_weaponwheel_dump, the test)
 };
-WheelState ws;
+// split15: each seat's (seat::Part::WeaponWheel)
+[[nodiscard]] WheelState& ws()
+{
+    return seat::part<WheelState>(seat::current(), seat::Part::WeaponWheel);
+}
 
 [[nodiscard]] const Provider& provider()
 {
-    return ws.provider ? *ws.provider : holsterProvider();
+    return ws().provider ? *ws().provider : holsterProvider();
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -248,9 +253,9 @@ const Provider holsters{"holsters", listHolsters, pickHolster};
 [[nodiscard]] int placeCount()
 {
     int n = 0;
-    for(int i = 0; i < ws.count; i++)
+    for(int i = 0; i < ws().count; i++)
     {
-        n += ws.choices[i].half == 2 ? 0 : 1;
+        n += ws().choices[i].half == 2 ? 0 : 1;
     }
     return n;
 }
@@ -259,9 +264,9 @@ const Provider holsters{"holsters", listHolsters, pickHolster};
 [[nodiscard]] int placeOf(int i)
 {
     int place = -1;
-    for(int j = 0; j <= i && j < ws.count; j++)
+    for(int j = 0; j <= i && j < ws().count; j++)
     {
-        place += ws.choices[j].half == 2 ? 0 : 1;
+        place += ws().choices[j].half == 2 ? 0 : 1;
     }
     return za::max(place, 0);
 }
@@ -277,7 +282,7 @@ const Provider holsters{"holsters", listHolsters, pickHolster};
 [[nodiscard]] glm::vec2 choiceMid(int i)
 {
     glm::vec2 m = placeMid(placeOf(i), placeCount());
-    const int half = i >= 0 && i < ws.count ? ws.choices[i].half : 0;
+    const int half = i >= 0 && i < ws().count ? ws().choices[i].half : 0;
     m.y += half == 1 ? -(slotH + halfGap) * 0.25f : half == 2 ? (slotH + halfGap) * 0.25f : 0.f;
     return m;
 }
@@ -301,11 +306,11 @@ const Provider holsters{"holsters", listHolsters, pickHolster};
     }
     const float step = za::tau / static_cast<float>(n);
     const int place = static_cast<int>(za::floor(a / step + 0.5f)) % n;
-    for(int i = 0; i < ws.count; i++)
+    for(int i = 0; i < ws().count; i++)
     {
         if(placeOf(i) == place)
         {
-            const bool lower = ws.choices[i].half == 1 && i + 1 < ws.count && ws.choices[i + 1].half == 2 &&
+            const bool lower = ws().choices[i].half == 1 && i + 1 < ws().count && ws().choices[i + 1].half == 2 &&
                                p.y > placeMid(place, n).y;
             return lower ? i + 1 : i;
         }
@@ -322,33 +327,33 @@ const Provider holsters{"holsters", listHolsters, pickHolster};
 [[nodiscard]] glm::vec3 worldAt(const glm::vec2& p, float lift = 0.f)
 {
     const float k = unitsPerPixel();
-    return ws.centre + ws.right * ((p.x - ringMid.x) * k) - ws.up * ((p.y - ringMid.y) * k) + ws.normal * lift;
+    return ws().centre + ws().right * ((p.x - ringMid.x) * k) - ws().up * ((p.y - ringMid.y) * k) + ws().normal * lift;
 }
 
 // The hand's point projected onto the ring's plane, in panel pixels.
 [[nodiscard]] glm::vec2 cursorOf(const glm::vec3& hand)
 {
-    const glm::vec3 d = hand - ws.centre;
+    const glm::vec3 d = hand - ws().centre;
     const float k = unitsPerPixel();
-    return ringMid + glm::vec2{glm::dot(d, ws.right), -glm::dot(d, ws.up)} / k;
+    return ringMid + glm::vec2{glm::dot(d, ws().right), -glm::dot(d, ws().up)} / k;
 }
 
 // The headset's wheel carried by the play space (the stick's walk and turn, a push, the stairs), as the hands are: its
 // place in the room as it opened, put in the world again from the space's origin and turn.
 void follow(const hands::State& s)
 {
-    const glm::vec3 was = ws.centre;
-    ws.centre = s.spaceOrigin + hands::rotateYaw(ws.roomCentre, s.turnYaw);
-    ws.normal = hands::rotateYaw(ws.roomNormal, s.turnYaw);
-    ws.right = hands::rotateYaw(ws.roomRight, s.turnYaw);
-    ws.up = hands::rotateYaw(ws.roomUp, s.turnYaw);
-    ws.followed += glm::length(ws.centre - was);
+    const glm::vec3 was = ws().centre;
+    ws().centre = s.spaceOrigin + hands::rotateYaw(ws().roomCentre, s.turnYaw);
+    ws().normal = hands::rotateYaw(ws().roomNormal, s.turnYaw);
+    ws().right = hands::rotateYaw(ws().roomRight, s.turnYaw);
+    ws().up = hands::rotateYaw(ws().roomUp, s.turnYaw);
+    ws().followed += glm::length(ws().centre - was);
 }
 
 void tick(int hand)
 {
-    ws.ticks++;
-    if(!ws.flat)
+    ws().ticks++;
+    if(!ws().flat)
     {
         haptics::pulse(hand, 0.012f, 0.35f, 180.f);
     }
@@ -386,8 +391,8 @@ void tick(int hand)
 
 void close(bool picked)
 {
-    (picked ? ws.picks : ws.cancels)++;
-    ws.hand = -1;
+    (picked ? ws().picks : ws().cancels)++;
+    ws().hand = -1;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -425,7 +430,7 @@ struct Test
     float wheelWas{-1.f}; // vr_weaponwheel before the test (set on for it: off by default; back at the end)
     testkit::Tally t;
 };
-Test test;
+Test test; // seat-shared: the test's own
 constexpr int walkFrames = 36; // the walk's length (counted frames: about 0.5 s of slowed time)
 constexpr int revGripFlag = 8192; // QC QVR_WPNFLAG_REVGRIP: the weapon held reversed (STAT_QVR_WEAPONFLAGS)
 // The dagger into the right hand (the tests' impulse 149: id 13 with its kind's flags).
@@ -474,9 +479,9 @@ void finish()
 
 [[nodiscard]] int choiceOfKey(int key)
 {
-    for(int i = 0; i < ws.count; i++)
+    for(int i = 0; i < ws().count; i++)
     {
-        if(ws.choices[i].key == key)
+        if(ws().choices[i].key == key)
         {
             return i;
         }
@@ -511,7 +516,7 @@ void press(int hand, bool down)
     if(++test.waited > giveUp)
     {
         result(false, va("timed out: %s (wheel hand %d, cursor %.0f %.0f, lit %d; hands %d %d; holsters %d %d %d %d %d %d)",
-                          what, ws.hand, ws.cursor.x, ws.cursor.y, ws.hovered,
+                          what, ws().hand, ws().cursor.x, ws().cursor.y, ws().hovered,
                           handWeapon(HAND_OFF), handWeapon(HAND_MAIN), holsterStat(0), holsterStat(1), holsterStat(2),
                           holsterStat(3), holsterStat(4), holsterStat(5)));
         finish();
@@ -540,9 +545,9 @@ void flatKey(int hand, bool down)
 void flatPoint(int i)
 {
     const glm::vec2 p = i >= 0 ? choiceMid(i) : ringMid - glm::vec2{outerR.x + 40.f, 0.f};
-    const float k = za::max(ws.scale, 0.1f) / za::max(vr_flat_holster_menu_cursor_speed.value, 0.01f);
-    const int dx = static_cast<int>(za::floor((p.x - ws.cursor.x) * k + 0.5f));
-    const int dy = static_cast<int>(za::floor((p.y - ws.cursor.y) * k + 0.5f));
+    const float k = za::max(ws().scale, 0.1f) / za::max(vr_flat_holster_menu_cursor_speed.value, 0.01f);
+    const int dx = static_cast<int>(za::floor((p.x - ws().cursor.x) * k + 0.5f));
+    const int dy = static_cast<int>(za::floor((p.y - ws().cursor.y) * k + 0.5f));
     Cbuf_AddText(va("vr_flat_mouse_move %d %d\n", dx, dy));
 }
 
@@ -553,7 +558,7 @@ void flatPoint(int i)
     {
         flatPoint(want);
     }
-    return waitFor(test.mark > 2 && (want < 0 ? ws.outside : ws.hovered == want), what);
+    return waitFor(test.mark > 2 && (want < 0 ? ws().outside : ws().hovered == want), what);
 }
 
 [[nodiscard]] int freeHolster()
@@ -587,7 +592,7 @@ void flatTestStep()
         }
         if(waitFor(handWeapon(main) == WID_FIST && test.shotgunAt >= 0, "the shotgun holstered"))
         {
-            test.opens = ws.opens;
+            test.opens = ws().opens;
             flatKey(main, true);
         }
         break;
@@ -602,14 +607,14 @@ void flatTestStep()
         if(waitFor(handWeapon(main) != WID_FIST, "the tap's cycle"))
         {
             test.firstWid = handWeapon(main);
-            result(ws.opens == test.opens, va("2 tapped: the right hand cycles to the first holstered weapon (%d), no wheel", test.firstWid));
+            result(ws().opens == test.opens, va("2 tapped: the right hand cycles to the first holstered weapon (%d), no wheel", test.firstWid));
             flatKey(main, true);
         }
         break;
     case 5:
         if(waitFor(handWeapon(main) != WID_FIST && handWeapon(main) != test.firstWid, "the second tap's cycle"))
         {
-            result(ws.opens == test.opens, va("2 tapped again: the next holstered one (%d), no wheel", handWeapon(main)));
+            result(ws().opens == test.opens, va("2 tapped again: the next holstered one (%d), no wheel", handWeapon(main)));
             for(int i = 0; i < flatholster::holsterSlots; i++)
             {
                 test.pickAt = holsterStat(i) == test.firstWid ? i : test.pickAt;
@@ -620,9 +625,9 @@ void flatTestStep()
     case 6:
     {
         const int frames = ++test.mark;
-        if(waitFor(ws.hand == main, "2 held: the wheel open for the right hand"))
+        if(waitFor(ws().hand == main, "2 held: the wheel open for the right hand"))
         {
-            result(ws.flat && frames >= 10, va("2 held: the wheel opens for the right hand (after %d frames), on the window", frames));
+            result(ws().flat && frames >= 10, va("2 held: the wheel opens for the right hand (after %d frames), on the window", frames));
             result(placeCount() == 11, va("eleven places (%d)", placeCount()));
         }
         break;
@@ -636,7 +641,7 @@ void flatTestStep()
     case 8:
         if(flatPointed(choiceOfKey(test.pickAt), "the cursor onto the first weapon's slot"))
         {
-            result(ws.ticks > 1, va("the mouse lights that holster's slot (%s)", ws.choices[ws.hovered].title));
+            result(ws().ticks > 1, va("the mouse lights that holster's slot (%s)", ws().choices[ws().hovered].title));
         }
         break;
     case 9:
@@ -655,28 +660,28 @@ void flatTestStep()
         break;
     }
     case 10:
-        if(waitFor(ws.hand < 0 && test.pickAt >= 0 && handWeapon(main) == test.firstWid && holsterStat(test.pickAt) == WID_FIST, "the pick"))
+        if(waitFor(ws().hand < 0 && test.pickAt >= 0 && handWeapon(main) == test.firstWid && holsterStat(test.pickAt) == WID_FIST, "the pick"))
         {
             result(true, "2 let go on that slot: the right hand takes its weapon (what it held back to its holster)");
-            test.opens = ws.cancels;
+            test.opens = ws().cancels;
             flatKey(off, true);
         }
         break;
     case 11:
     case 15:
     case 21:
-        (void)waitFor(ws.hand == off, "1 held: the wheel open for the left hand");
+        (void)waitFor(ws().hand == off, "1 held: the wheel open for the left hand");
         break;
     case 12:
         if(flatPointed(-1, "the cursor off the wheel"))
         {
-            result(ws.hovered < 0, "off the wheel: nothing lit");
+            result(ws().hovered < 0, "off the wheel: nothing lit");
         }
         break;
     case 14:
         if(waitFor(++test.mark >= 30, "a pick's time"))
         {
-            result(ws.hand < 0 && handWeapon(off) == WID_NAILGUN && ws.cancels > test.opens, "1 let go off the wheel: nothing moved");
+            result(ws().hand < 0 && handWeapon(off) == WID_NAILGUN && ws().cancels > test.opens, "1 let go off the wheel: nothing moved");
             flatKey(off, true);
         }
         break;
@@ -687,9 +692,9 @@ void flatTestStep()
         {
             test.clip = cl.stats[protocol::STAT_QVR_WEAPONCLIP2];
             test.ammo = cl.stats[STAT_NAILS];
-            result(ws.choices[want].usable && test.clip > 0, va("UNLOAD lit (%d rounds in the nailgun, %d nails)", test.clip, test.ammo));
+            result(ws().choices[want].usable && test.clip > 0, va("UNLOAD lit (%d rounds in the nailgun, %d nails)", test.clip, test.ammo));
             const int flip = choiceOfKey(keyFlip);
-            result(flip >= 0 && !ws.choices[flip].usable, "FLIP GRIP greyed: the nailgun's grip does not flip");
+            result(flip >= 0 && !ws().choices[flip].usable, "FLIP GRIP greyed: the nailgun's grip does not flip");
             flatKey(off, false);
         }
         break;
@@ -702,14 +707,14 @@ void flatTestStep()
         }
         break;
     case 18:
-        (void)waitFor(ws.hand == main, "2 held: the wheel open for the right hand");
+        (void)waitFor(ws().hand == main, "2 held: the wheel open for the right hand");
         break;
     case 19:
     {
         const int want = choiceOfKey(keyDrop);
         if(flatPointed(want, "the cursor onto DROP"))
         {
-            result(ws.choices[want].usable, "DROP lit: the right hand holds a weapon");
+            result(ws().choices[want].usable, "DROP lit: the right hand holds a weapon");
             flatKey(main, false);
         }
         break;
@@ -744,7 +749,7 @@ void flatTestStep()
         }
         break;
     case 51:
-        if(waitFor(ws.hand == main, "2 held with the dagger: the wheel open for the right hand"))
+        if(waitFor(ws().hand == main, "2 held with the dagger: the wheel open for the right hand"))
         {
             result((mainFlags() & revGripFlag) == (test.flags0 & revGripFlag), "2 held: the hold flipped nothing");
         }
@@ -754,7 +759,7 @@ void flatTestStep()
         const int want = choiceOfKey(keyFlip);
         if(flatPointed(want, "the cursor onto FLIP GRIP"))
         {
-            result(ws.choices[want].usable, "FLIP GRIP lit: the right hand holds the dagger");
+            result(ws().choices[want].usable, "FLIP GRIP lit: the right hand holds the dagger");
         }
         break;
     }
@@ -775,7 +780,7 @@ void flatTestStep()
             result(handWeapon(main) == WID_SWORD, va("2 let go on FLIP GRIP: the dagger's grip turned over (%s)",
                                                       (mainFlags() & revGripFlag) ? "reversed" : "upright"));
             Cbuf_AddText("vr_flat_wheel 0\n");
-            test.opens = ws.opens;
+            test.opens = ws().opens;
             test.step = 24;
         }
         break;
@@ -797,7 +802,7 @@ void flatTestStep()
     case 26:
         if(waitFor(++test.mark >= 50, "a long hold"))
         {
-            result(ws.opens == test.opens && ws.hand < 0, "vr_flat_wheel 0: a long hold of 1 opens no wheel");
+            result(ws().opens == test.opens && ws().hand < 0, "vr_flat_wheel 0: a long hold of 1 opens no wheel");
             flatKey(off, false);
             Cbuf_AddText("vr_flat_wheel 1\n");
         }
@@ -882,10 +887,10 @@ void wheelKey(int hand, bool down)
         }
         else
         {
-            aimAt(ws.hand, want);
+            aimAt(ws().hand, want);
         }
     }
-    return waitFor(test.mark > 2 && want >= 0 && ws.hovered == want, what);
+    return waitFor(test.mark > 2 && want >= 0 && ws().hovered == want, what);
 }
 
 [[nodiscard]] int rocketsLeft()
@@ -926,11 +931,11 @@ void grenadeTestStep()
         }
         break;
     case 2:
-        if(waitFor(ws.hand == first, "the wheel open for the first hand"))
+        if(waitFor(ws().hand == first, "the wheel open for the first hand"))
         {
             const int g = choiceOfKey(keyGrenade);
-            result(placeCount() == 11 && g >= 0 && choiceOfKey(keyMultiGrenade) < 0 && !ws.choices[g].usable &&
-                       ws.choices[g].half == 0,
+            result(placeCount() == 11 && g >= 0 && choiceOfKey(keyMultiGrenade) < 0 && !ws().choices[g].usable &&
+                       ws().choices[g].half == 0,
                 va("an empty pouch: one greyed grenade entry (places %d, choice %d)", placeCount(), g));
             setPouch(5, 0);
         }
@@ -938,10 +943,10 @@ void grenadeTestStep()
     case 3:
     {
         const int g = choiceOfKey(keyGrenade);
-        if(waitFor(rocketsLeft() == 5 && g >= 0 && ws.choices[g].usable, "5 rockets: the entry usable"))
+        if(waitFor(rocketsLeft() == 5 && g >= 0 && ws().choices[g].usable, "5 rockets: the entry usable"))
         {
-            result(choiceOfKey(keyMultiGrenade) < 0 && ws.choices[g].half == 0 && ws.choices[g].reserve == 5,
-                va("5 rockets: one whole GRENADE entry, %d left on it", ws.choices[g].reserve));
+            result(choiceOfKey(keyMultiGrenade) < 0 && ws().choices[g].half == 0 && ws().choices[g].reserve == 5,
+                va("5 rockets: one whole GRENADE entry, %d left on it", ws().choices[g].reserve));
             setPouch(5, 3);
         }
         break;
@@ -951,10 +956,10 @@ void grenadeTestStep()
         const int g = choiceOfKey(keyGrenade), m = choiceOfKey(keyMultiGrenade);
         if(waitFor(multiLeft() == 3 && m >= 0, "3 multi-rockets: the CLUSTER half"))
         {
-            result(g >= 0 && ws.choices[g].half == 1 && ws.choices[m].half == 2 && m == g + 1 && placeCount() == 11 &&
-                       choiceMid(g).y < choiceMid(m).y && ws.choices[m].reserve == 3,
+            result(g >= 0 && ws().choices[g].half == 1 && ws().choices[m].half == 2 && m == g + 1 && placeCount() == 11 &&
+                       choiceMid(g).y < choiceMid(m).y && ws().choices[m].reserve == 3,
                 va("both kinds: the entry split, GRENADE on top, CLUSTER below (%d left), one place (%d places)",
-                    ws.choices[m].reserve, placeCount()));
+                    ws().choices[m].reserve, placeCount()));
         }
         break;
     }
@@ -980,7 +985,7 @@ void grenadeTestStep()
         }
         break;
     case 8:
-        if(waitFor(ws.hand < 0 && heldCode(first) % 100 == 2 && handWeapon(first) == WID_FIST, "the multi-grenade in the hand"))
+        if(waitFor(ws().hand < 0 && heldCode(first) % 100 == 2 && handWeapon(first) == WID_FIST, "the multi-grenade in the hand"))
         {
             result(multiLeft() == 2 && rocketsLeft() == 5,
                 va("let go on CLUSTER: the hand holds a multi-grenade%s; %d multi-rockets left, %d rockets",
@@ -1030,7 +1035,7 @@ void grenadeTestStep()
         }
         break;
     case 14:
-        (void)waitFor(ws.hand == second, "the wheel open for the second hand");
+        (void)waitFor(ws().hand == second, "the wheel open for the second hand");
         break;
     case 15:
         if(pointed(choiceOfKey(keyGrenade), "GRENADE lit"))
@@ -1039,7 +1044,7 @@ void grenadeTestStep()
         }
         break;
     case 16:
-        if(waitFor(ws.hand < 0 && heldCode(second) % 100 == 1 && handWeapon(second) == WID_FIST, "the grenade in the second hand"))
+        if(waitFor(ws().hand < 0 && heldCode(second) % 100 == 1 && handWeapon(second) == WID_FIST, "the grenade in the second hand"))
         {
             result(rocketsLeft() == 4 && multiLeft() == 2,
                 va("the other hand on GRENADE: a grenade in it, its gun holstered; %d rockets left", rocketsLeft()));
@@ -1059,7 +1064,7 @@ void grenadeTestStep()
         }
         break;
     case 18:
-        (void)waitFor(ws.hand == second, "the wheel open again");
+        (void)waitFor(ws().hand == second, "the wheel open again");
         break;
     case 19:
         if(pointed(choiceOfKey(keyGrenade), "GRENADE lit again"))
@@ -1070,7 +1075,7 @@ void grenadeTestStep()
     // grenhold (his words 2026-11-28): a hand grenade in the hand isn't a carried prop to the wheel. Unarmed, BACK POUCH's
     // other kind swaps it, a holster's gun puts it back; armed, EMPTY HAND is refused (it stays, nothing comes back).
     case 20:
-        if(waitFor(ws.hand < 0 && heldCode(second) % 100 == 1 && (!test.flat || heldCode(second) / 100 == 2),
+        if(waitFor(ws().hand < 0 && heldCode(second) % 100 == 1 && (!test.flat || heldCode(second) / 100 == 2),
                "a grenade held, unarmed"))
         {
             test.r0 = rocketsLeft();
@@ -1080,11 +1085,11 @@ void grenadeTestStep()
         }
         break;
     case 21:
-        if(waitFor(ws.hand == second, "the wheel open with a grenade in the hand"))
+        if(waitFor(ws().hand == second, "the wheel open with a grenade in the hand"))
         {
             const int e = choiceOfKey(-1), m = choiceOfKey(keyMultiGrenade);
-            result(e >= 0 && ws.choices[e].usable && m >= 0 && ws.choices[m].usable,
-                va("a grenade in the hand: EMPTY HAND lit (\"%s\"), CLUSTER lit", e >= 0 ? ws.choices[e].name : "?"));
+            result(e >= 0 && ws().choices[e].usable && m >= 0 && ws().choices[m].usable,
+                va("a grenade in the hand: EMPTY HAND lit (\"%s\"), CLUSTER lit", e >= 0 ? ws().choices[e].name : "?"));
         }
         break;
     case 22:
@@ -1094,7 +1099,7 @@ void grenadeTestStep()
         }
         break;
     case 23:
-        if(waitFor(ws.hand < 0 && heldCode(second) % 100 == 2 && (!test.flat || heldCode(second) / 100 == 2),
+        if(waitFor(ws().hand < 0 && heldCode(second) % 100 == 2 && (!test.flat || heldCode(second) / 100 == 2),
                "the grenade swapped for a multi-grenade"))
         {
             result(rocketsLeft() == test.r0 + 1 && multiLeft() == test.m0 - 1,
@@ -1104,7 +1109,7 @@ void grenadeTestStep()
         }
         break;
     case 24:
-        if(waitFor(ws.hand == second, "the wheel open with a multi-grenade in the hand"))
+        if(waitFor(ws().hand == second, "the wheel open with a multi-grenade in the hand"))
         {
             test.pickAt = -1;
             for(int i = 0; i < flatholster::holsterSlots; i++)
@@ -1120,7 +1125,7 @@ void grenadeTestStep()
         }
         break;
     case 26:
-        if(waitFor(ws.hand < 0 && handWeapon(second) == WID_NAILGUN, "the nailgun in the hand"))
+        if(waitFor(ws().hand < 0 && handWeapon(second) == WID_NAILGUN, "the nailgun in the hand"))
         {
             result(heldCode(second) == 0 && multiLeft() == test.m0 && rocketsLeft() == test.r0 + 1,
                 va("the nailgun picked with a multi-grenade in the hand: the gun in it, the grenade back (%d multi-rockets)",
@@ -1129,7 +1134,7 @@ void grenadeTestStep()
         }
         break;
     case 27:
-        (void)waitFor(ws.hand == second, "the wheel open for a grenade to arm");
+        (void)waitFor(ws().hand == second, "the wheel open for a grenade to arm");
         break;
     case 28:
         if(pointed(choiceOfKey(keyGrenade), "GRENADE lit for the armed one"))
@@ -1138,7 +1143,7 @@ void grenadeTestStep()
         }
         break;
     case 29:
-        if(waitFor(ws.hand < 0 && heldCode(second) % 100 == 1 && handWeapon(second) == WID_FIST &&
+        if(waitFor(ws().hand < 0 && heldCode(second) % 100 == 1 && handWeapon(second) == WID_FIST &&
                        (!test.flat || heldCode(second) / 100 == 2),
                "a grenade to arm"))
         {
@@ -1157,11 +1162,11 @@ void grenadeTestStep()
         }
         break;
     case 31:
-        if(waitFor(ws.hand == second, "the wheel open with an armed grenade"))
+        if(waitFor(ws().hand == second, "the wheel open with an armed grenade"))
         {
             const int e = choiceOfKey(-1);
-            result(e >= 0 && ws.choices[e].usable && q_strcasecmp(ws.choices[e].name, "armed!") == 0,
-                va("an armed grenade: EMPTY HAND says \"%s\"", e >= 0 ? ws.choices[e].name : "?"));
+            result(e >= 0 && ws().choices[e].usable && q_strcasecmp(ws().choices[e].name, "armed!") == 0,
+                va("an armed grenade: EMPTY HAND says \"%s\"", e >= 0 ? ws().choices[e].name : "?"));
         }
         break;
     case 32:
@@ -1172,7 +1177,7 @@ void grenadeTestStep()
         break;
     case 33:
         // (a counted few frames for the pick to reach the server and nothing to come of it)
-        if(waitFor(ws.hand < 0 && ++test.mark >= 10, "the pick sent"))
+        if(waitFor(ws().hand < 0 && ++test.mark >= 10, "the pick sent"))
         {
             result(heldCode(second) % 100 >= 10 && rocketsLeft() == test.r0 && stowCode() / 1000 > test.stow0 / 1000,
                 va("EMPTY HAND with an armed grenade: refused, still in the hand (%d), %d rockets", heldCode(second),
@@ -1225,18 +1230,18 @@ void posTestStep()
         break;
     case 2:
         // (a screenshot a few frames after it opened: his review of the spot)
-        if(ws.hand == off && ++test.mark == 4)
+        if(ws().hand == off && ++test.mark == 4)
         {
             Cbuf_AddText("screenshot\n");
         }
-        if(waitFor(ws.hand == off && test.mark >= 9, "the left wheel open (the shotgun two-handed)"))
+        if(waitFor(ws().hand == off && test.mark >= 9, "the left wheel open (the shotgun two-handed)"))
         {
-            test.helpAt = ws.screenAt;
+            test.helpAt = ws().screenAt;
             flatKey(off, false);
         }
         break;
     case 3:
-        if(waitFor(ws.hand < 0, "the left wheel closed"))
+        if(waitFor(ws().hand < 0, "the left wheel closed"))
         {
             Cbuf_AddText("impulse 89\n");
         }
@@ -1248,9 +1253,9 @@ void posTestStep()
         }
         break;
     case 5:
-        if(waitFor(ws.hand == off, "the left wheel open (both hands empty)"))
+        if(waitFor(ws().hand == off, "the left wheel open (both hands empty)"))
         {
-            const glm::vec2 e = ws.screenAt, h = test.helpAt;
+            const glm::vec2 e = ws().screenAt, h = test.helpAt;
             const auto inner = [W, H](const glm::vec2& p) { return p.x > W * 0.15f && p.x < W * 0.85f && p.y > H * 0.15f && p.y < H * 0.85f; };
             result(glm::length(e - h) < H * 0.06f && inner(h) && inner(e),
                 va("the left wheel two-handed at %.0f %.0f, both hands empty at %.0f %.0f (window %.0f x %.0f)", h.x, h.y,
@@ -1259,7 +1264,7 @@ void posTestStep()
         }
         break;
     case 6:
-        if(waitFor(ws.hand < 0, "the left wheel closed"))
+        if(waitFor(ws().hand < 0, "the left wheel closed"))
         {
             finish();
         }
@@ -1315,7 +1320,7 @@ void testStep()
     case 2:
     {
         const int frames = ++test.mark;
-        if(waitFor(ws.hand == main, "the wheel open round the right hand"))
+        if(waitFor(ws().hand == main, "the wheel open round the right hand"))
         {
             // (B is the magazine's eject button too: the hold that opens the wheel must not reach the server's press:
             // vr_input.cpp WheelHold. ROUND25 "holsterammo".)
@@ -1338,15 +1343,15 @@ void testStep()
         {
             if(test.walk == 0)
             {
-                test.cursor0 = ws.cursor;
+                test.cursor0 = ws().cursor;
                 Cbuf_AddText("vr_mock_stick off 0 1\n");
             }
             if(++test.walk == walkFrames)
             {
                 Cbuf_AddText("vr_mock_stick off 0 0\n");
-                const float moved = glm::distance(ws.cursor, test.cursor0);
-                result(ws.hand == main && ws.followed > 8.f && moved < 2.f,
-                    va("walked with it open: the wheel carried %.1f units, the hand's cursor moved %.1f pixels", ws.followed, moved));
+                const float moved = glm::distance(ws().cursor, test.cursor0);
+                result(ws().hand == main && ws().followed > 8.f && moved < 2.f,
+                    va("walked with it open: the wheel carried %.1f units, the hand's cursor moved %.1f pixels", ws().followed, moved));
             }
             break;
         }
@@ -1360,9 +1365,9 @@ void testStep()
     {
         const int want = choiceOfKey(1);
         aimAt(main, want);
-        if(waitFor(want >= 0 && ws.hovered == want, "the right hand onto the right shoulder's slot"))
+        if(waitFor(want >= 0 && ws().hovered == want, "the right hand onto the right shoulder's slot"))
         {
-            result(ws.ticks > 1, va("the slot lit (%s), a tick (%d so far)", ws.choices[want].title, ws.ticks));
+            result(ws().ticks > 1, va("the slot lit (%s), a tick (%d so far)", ws().choices[want].title, ws().ticks));
             Cbuf_AddText("screenshot\n");
         }
         break;
@@ -1372,14 +1377,14 @@ void testStep()
         aimAt(main, choiceOfKey(1));
         if(waitFor(++test.mark >= 3, "the screenshot"))
         {
-            result(vr_wheel_bind_panel.value == 0.f || ws.panelShown,
+            result(vr_wheel_bind_panel.value == 0.f || ws().panelShown,
                 va("the bindings panel above the wheel (vr_wheel_bind_panel %g: the controllers' pictures, labelled)",
                     vr_wheel_bind_panel.value));
             press(main, false);
         }
         break;
     case 6:
-        if(waitFor(ws.hand < 0 && handWeapon(main) == WID_SHOTGUN && holsterStat(1) == WID_FIST, "the shotgun in the right hand"))
+        if(waitFor(ws().hand < 0 && handWeapon(main) == WID_SHOTGUN && holsterStat(1) == WID_FIST, "the shotgun in the right hand"))
         {
             result(true, "let go on the right shoulder: the shotgun in the right hand, its holster empty");
             if(test.mp)
@@ -1402,20 +1407,20 @@ void testStep()
         }
         break;
     case 30:
-        (void)waitFor(ws.hand == main, "the wheel open round the right hand for UNLOAD");
+        (void)waitFor(ws().hand == main, "the wheel open round the right hand for UNLOAD");
         break;
     case 31:
     {
         const int want = choiceOfKey(keyUnload);
         aimAt(main, want);
-        if(waitFor(want >= 0 && ws.hovered == want, "the right hand onto UNLOAD"))
+        if(waitFor(want >= 0 && ws().hovered == want, "the right hand onto UNLOAD"))
         {
             test.clip = cl.stats[protocol::STAT_QVR_WEAPONCLIP];
             test.ammo = cl.stats[STAT_SHELLS];
-            result(ws.choices[want].usable && test.clip > 0,
+            result(ws().choices[want].usable && test.clip > 0,
                 va("UNLOAD lit for the right hand's shotgun (%d shells in it, %d in the reserve)", test.clip, test.ammo));
             const int flip = choiceOfKey(keyFlip);
-            result(flip >= 0 && !ws.choices[flip].usable, "FLIP GRIP greyed: the shotgun's grip does not flip");
+            result(flip >= 0 && !ws().choices[flip].usable, "FLIP GRIP greyed: the shotgun's grip does not flip");
             press(main, false);
         }
         break;
@@ -1430,16 +1435,16 @@ void testStep()
         }
         break;
     case 7:
-        if(waitFor(ws.hand == off, "the wheel open round the left hand"))
+        if(waitFor(ws().hand == off, "the wheel open round the left hand"))
         {
             aimAt(off, -1);
         }
         break;
     case 8:
         aimAt(off, -1);
-        if(waitFor(ws.outside, "the left hand off the wheel"))
+        if(waitFor(ws().outside, "the left hand off the wheel"))
         {
-            result(ws.hovered < 0, "off the wheel: nothing lit");
+            result(ws().hovered < 0, "off the wheel: nothing lit");
             Cbuf_AddText("screenshot\n");
         }
         break;
@@ -1453,13 +1458,13 @@ void testStep()
         // (counted frames for a pick's round trip: nothing must change)
         if(waitFor(++test.mark >= 30, "a pick's time"))
         {
-            result(ws.hand < 0 && handWeapon(off) == WID_FIST && holsterStat(test.nailgunAt) == WID_NAILGUN && ws.cancels >= 1,
+            result(ws().hand < 0 && handWeapon(off) == WID_FIST && holsterStat(test.nailgunAt) == WID_NAILGUN && ws().cancels >= 1,
                 "let go off the wheel: cancelled, nothing moved");
             press(off, true);
         }
         break;
     case 11:
-        if(waitFor(ws.hand == off, "the wheel open round the left hand again"))
+        if(waitFor(ws().hand == off, "the wheel open round the left hand again"))
         {
             aimAt(off, choiceOfKey(test.nailgunAt));
         }
@@ -1468,7 +1473,7 @@ void testStep()
     {
         const int want = choiceOfKey(test.nailgunAt);
         aimAt(off, want);
-        if(waitFor(want >= 0 && ws.hovered == want, "the left hand onto the nailgun's slot"))
+        if(waitFor(want >= 0 && ws().hovered == want, "the left hand onto the nailgun's slot"))
         {
             press(off, false);
         }
@@ -1492,20 +1497,20 @@ void testStep()
         }
         break;
     case 15:
-        (void)waitFor(ws.hand == main, "the wheel open round the right hand again");
+        (void)waitFor(ws().hand == main, "the wheel open round the right hand again");
         break;
     case 16:
     {
         const int want = choiceOfKey(-1);
         aimAt(main, want);
-        if(waitFor(want >= 0 && ws.hovered == want, "the right hand onto EMPTY HAND"))
+        if(waitFor(want >= 0 && ws().hovered == want, "the right hand onto EMPTY HAND"))
         {
             press(main, false);
         }
         break;
     }
     case 17:
-        if(waitFor(ws.hand < 0 && handWeapon(main) == WID_FIST && holsterStat(1) == WID_SHOTGUN, "the shotgun put away"))
+        if(waitFor(ws().hand < 0 && handWeapon(main) == WID_FIST && holsterStat(1) == WID_SHOTGUN, "the shotgun put away"))
         {
             result(true, "EMPTY HAND: the shotgun back in the holster it came from");
         }
@@ -1530,13 +1535,13 @@ void testStep()
     case 41:
         if(waitFor(cl.stats[protocol::STAT_QVR_WEAPONCLIP2] == 0, "the tap's eject"))
         {
-            result(ws.hand < 0 && handWeapon(off) == WID_NAILGUN, "Y tapped: no wheel, its magazine ejected");
+            result(ws().hand < 0 && handWeapon(off) == WID_NAILGUN, "Y tapped: no wheel, its magazine ejected");
             press(off, true);
             test.step = 22;
         }
         break;
     case 22:
-        (void)waitFor(ws.hand == off, "the wheel open round the left hand for DROP");
+        (void)waitFor(ws().hand == off, "the wheel open round the left hand for DROP");
         break;
     case 23:
     {
@@ -1545,9 +1550,9 @@ void testStep()
         // swings about the slot; at the eleven-place wheel's DROP it never settled on it)
         if(pointed(want, "the left hand onto DROP"))
         {
-            result(un >= 0 && !ws.choices[un].usable && cl.stats[protocol::STAT_QVR_WEAPONCLIP2] == 0,
+            result(un >= 0 && !ws().choices[un].usable && cl.stats[protocol::STAT_QVR_WEAPONCLIP2] == 0,
                 "UNLOAD greyed: nothing in the left hand's nailgun");
-            result(ws.choices[want].usable, "DROP lit: the left hand holds the nailgun");
+            result(ws().choices[want].usable, "DROP lit: the left hand holds the nailgun");
             press(off, false);
         }
         break;
@@ -1569,7 +1574,7 @@ void testStep()
         break;
     case 51:
         // (B is the dagger's flip too (the eject button's, vr_revgrip.qc): the hold that opens the wheel must not flip it)
-        if(waitFor(ws.hand == main, "the wheel open round the right hand with the dagger"))
+        if(waitFor(ws().hand == main, "the wheel open round the right hand with the dagger"))
         {
             result((mainFlags() & revGripFlag) == (test.flags0 & revGripFlag), "the hold flipped nothing");
         }
@@ -1578,9 +1583,9 @@ void testStep()
     {
         const int want = choiceOfKey(keyFlip);
         aimAt(main, want);
-        if(waitFor(want >= 0 && ws.hovered == want, "the right hand onto FLIP GRIP"))
+        if(waitFor(want >= 0 && ws().hovered == want, "the right hand onto FLIP GRIP"))
         {
-            result(ws.choices[want].usable, "FLIP GRIP lit: the right hand holds the dagger");
+            result(ws().choices[want].usable, "FLIP GRIP lit: the right hand holds the dagger");
             press(main, false);
         }
         break;
@@ -1588,7 +1593,7 @@ void testStep()
     case 53:
         if(waitFor((mainFlags() & revGripFlag) != (test.flags0 & revGripFlag), "the dagger's grip flipped"))
         {
-            result(ws.hand < 0 && handWeapon(main) == WID_SWORD, va("let go on FLIP GRIP: the dagger's grip turned over (%s)",
+            result(ws().hand < 0 && handWeapon(main) == WID_SWORD, va("let go on FLIP GRIP: the dagger's grip turned over (%s)",
                                                                    (mainFlags() & revGripFlag) ? "reversed" : "upright"));
             test.step = 25;
         }
@@ -1643,16 +1648,16 @@ void dump_f()
 {
     Con_Printf("weapon wheel: %s (hand %d), provider %s, %d choices, hovered %d%s, cursor %.0f %.0f, fade %.2f, time x%.2f; "
                "opens %d, picks %d, cancels %d, ticks %d\n",
-        ws.hand >= 0 ? "open" : "closed", ws.hand, provider().name, ws.count, ws.hovered, ws.outside ? " (outside)" : "",
-        ws.cursor.x, ws.cursor.y, ws.fade, timeScale(), ws.opens, ws.picks, ws.cancels, ws.ticks);
+        ws().hand >= 0 ? "open" : "closed", ws().hand, provider().name, ws().count, ws().hovered, ws().outside ? " (outside)" : "",
+        ws().cursor.x, ws().cursor.y, ws().fade, timeScale(), ws().opens, ws().picks, ws().cancels, ws().ticks);
     Con_Printf("  hands: left weapon %d clip %d, right weapon %d clip %d; unload/drop bits %d (STAT_QVR_FLATUNLOADFULL)\n",
         handWeapon(HAND_OFF), cl.stats[protocol::STAT_QVR_WEAPONCLIP2], handWeapon(HAND_MAIN), cl.stats[protocol::STAT_QVR_WEAPONCLIP],
         cl.stats[protocol::STAT_QVR_FLATUNLOADFULL]);
     Con_Printf("  placed: centre %.1f %.1f %.1f, carried %.1f units since it opened (the play space's walk and turn)\n",
-        ws.centre.x, ws.centre.y, ws.centre.z, ws.followed);
-    for(int i = 0; i < ws.count; i++)
+        ws().centre.x, ws().centre.y, ws().centre.z, ws().followed);
+    for(int i = 0; i < ws().count; i++)
     {
-        const Choice& c = ws.choices[i];
+        const Choice& c = ws().choices[i];
         Con_Printf("  %d: key %d, %s: %s%s\n", i, c.key, c.title, c.name[0] ? c.name : "(empty)", c.usable ? "" : " (greyed)");
     }
 }
@@ -1698,7 +1703,7 @@ const Provider& holsterProvider()
 
 void setProvider(const Provider* p)
 {
-    ws.provider = p;
+    ws().provider = p;
 }
 
 int buttonKind()
@@ -1718,7 +1723,7 @@ double flatHoldSeconds()
 
 bool canOpen(int hand)
 {
-    if(key_dest != key_game || cls.signon != SIGNONS || cl.stats[STAT_HEALTH] <= 0 || cl.intermission || ws.hand >= 0 ||
+    if(key_dest != key_game || cls.signon != SIGNONS || cl.stats[STAT_HEALTH] <= 0 || cl.intermission || ws().hand >= 0 ||
         toolgun::heldHand() == hand)
     {
         return false;
@@ -1758,51 +1763,51 @@ void open(int hand)
     {
         return;
     }
-    ws.hand = ws.shownHand = hand;
-    ws.flat = flat;
-    ws.count = provider().list(hand, ws.choices, maxChoices);
-    ws.hovered = -1;
-    ws.outside = false;
-    ws.cursor = ringMid;
-    ws.opens++;
-    ws.followed = 0.f;
+    ws().hand = ws().shownHand = hand;
+    ws().flat = flat;
+    ws().count = provider().list(hand, ws().choices, maxChoices);
+    ws().hovered = -1;
+    ws().outside = false;
+    ws().cursor = ringMid;
+    ws().opens++;
+    ws().followed = 0.f;
     if(flat)
     {
         // Where that hand is on the screen; the mouse starts in the middle (drawFlat keeps it all on the window).
-        ws.screenAt = flatHandOnWindow(hand, s);
+        ws().screenAt = flatHandOnWindow(hand, s);
         tick(hand); // (no menu sound on opening, flat or VR: his ask 2026-11-23, as the pick's click)
         Con_DPrintf("weapon wheel: opens at the %s hand on the screen (%.0f %.0f, %d choices)\n",
-            hand == HAND_MAIN ? "right" : "left", ws.screenAt.x, ws.screenAt.y, ws.count);
+            hand == HAND_MAIN ? "right" : "left", ws().screenAt.x, ws().screenAt.y, ws().count);
         return;
     }
     // Beyond the hand from the eyes, facing them (upright: its up the world's, leaned to face them).
     const glm::vec3 at = s.pos[hand];
     glm::vec3 away = at - s.head;
     away = glm::length(away) > 0.01f ? glm::normalize(away) : glm::vec3{1.f, 0.f, 0.f};
-    ws.centre = at + away * za::max(vr_weaponwheel_distance.value, 0.f);
-    ws.normal = -away;
-    const glm::vec3 side = glm::cross(glm::vec3{0.f, 0.f, 1.f}, ws.normal);
-    ws.right = glm::length(side) > 0.01f ? glm::normalize(side) : glm::vec3{0.f, -1.f, 0.f};
-    ws.up = glm::cross(ws.normal, ws.right);
+    ws().centre = at + away * za::max(vr_weaponwheel_distance.value, 0.f);
+    ws().normal = -away;
+    const glm::vec3 side = glm::cross(glm::vec3{0.f, 0.f, 1.f}, ws().normal);
+    ws().right = glm::length(side) > 0.01f ? glm::normalize(side) : glm::vec3{0.f, -1.f, 0.f};
+    ws().up = glm::cross(ws().normal, ws().right);
     // Kept in the play space (his note 2026-11-23: walking with the stick left it behind): the stick's walk and turn carry
     // it as they carry the hands (follow), so the hand stays on its slot.
-    ws.roomCentre = hands::rotateYaw(ws.centre - s.spaceOrigin, -s.turnYaw);
-    ws.roomNormal = hands::rotateYaw(ws.normal, -s.turnYaw);
-    ws.roomRight = hands::rotateYaw(ws.right, -s.turnYaw);
-    ws.roomUp = hands::rotateYaw(ws.up, -s.turnYaw);
+    ws().roomCentre = hands::rotateYaw(ws().centre - s.spaceOrigin, -s.turnYaw);
+    ws().roomNormal = hands::rotateYaw(ws().normal, -s.turnYaw);
+    ws().roomRight = hands::rotateYaw(ws().right, -s.turnYaw);
+    ws().roomUp = hands::rotateYaw(ws().up, -s.turnYaw);
     tick(hand); // (the haptic tick only: no menu sound on opening)
-    Con_DPrintf("weapon wheel: opens round the %s hand (%d choices)\n", hand == HAND_MAIN ? "right" : "left", ws.count);
+    Con_DPrintf("weapon wheel: opens round the %s hand (%d choices)\n", hand == HAND_MAIN ? "right" : "left", ws().count);
 }
 
 void release(int hand)
 {
-    if(ws.hand != hand)
+    if(ws().hand != hand)
     {
         return;
     }
-    if(ws.hovered >= 0 && ws.hovered < ws.count && ws.choices[ws.hovered].usable)
+    if(ws().hovered >= 0 && ws().hovered < ws().count && ws().choices[ws().hovered].usable)
     {
-        const Choice& c = ws.choices[ws.hovered];
+        const Choice& c = ws().choices[ws().hovered];
         Con_DPrintf("weapon wheel: the %s hand takes %s (%s)\n", hand == HAND_MAIN ? "right" : "left", c.title,
             c.name[0] ? c.name : "empty");
         provider().pick(hand, c); // (no menu click: the pick's own sounds, a holster's, are the feedback; his ask 2026-11-23)
@@ -1810,37 +1815,37 @@ void release(int hand)
         return;
     }
     Con_DPrintf("weapon wheel: let go %s (cursor %.0f %.0f): nothing\n",
-        ws.outside ? "off the wheel" : ws.hovered >= 0 ? "on a greyed slot" : "in the middle", ws.cursor.x, ws.cursor.y);
+        ws().outside ? "off the wheel" : ws().hovered >= 0 ? "on a greyed slot" : "in the middle", ws().cursor.x, ws().cursor.y);
     close(false);
 }
 
 bool isOpen()
 {
-    return ws.hand >= 0;
+    return ws().hand >= 0;
 }
 
 bool openInHeadset()
 {
-    return ws.hand >= 0 && !ws.flat;
+    return ws().hand >= 0 && !ws().flat;
 }
 
 bool flatMouse(int dx, int dy)
 {
-    if(ws.hand < 0 || !ws.flat)
+    if(ws().hand < 0 || !ws().flat)
     {
         return false;
     }
     // The holster menu's cursor speed (vr_flat_holster_menu_cursor_speed 1: as the desktop's pointer), a little past the
     // image's edge (off the wheel: letting go cancels).
-    const float k = za::max(vr_flat_holster_menu_cursor_speed.value, 0.f) / za::max(ws.scale, 0.1f);
-    ws.cursor.x = za::clamp(ws.cursor.x + static_cast<float>(dx) * k, -flatCursorMargin, panelW + flatCursorMargin);
-    ws.cursor.y = za::clamp(ws.cursor.y + static_cast<float>(dy) * k, -flatCursorMargin, panelH + flatCursorMargin);
+    const float k = za::max(vr_flat_holster_menu_cursor_speed.value, 0.f) / za::max(ws().scale, 0.1f);
+    ws().cursor.x = za::clamp(ws().cursor.x + static_cast<float>(dx) * k, -flatCursorMargin, panelW + flatCursorMargin);
+    ws().cursor.y = za::clamp(ws().cursor.y + static_cast<float>(dy) * k, -flatCursorMargin, panelH + flatCursorMargin);
     return true;
 }
 
 bool flatStick(float x, float y)
 {
-    if(ws.hand < 0 || !ws.flat)
+    if(ws().hand < 0 || !ws().flat)
     {
         return false;
     }
@@ -1849,14 +1854,14 @@ bool flatStick(float x, float y)
     const float len = za::sqrt(x * x + y * y);
     if(len > za::clamp(vr_pad_wheel_deadzone.value, 0.05f, 0.95f))
     {
-        ws.cursor = ringMid + glm::vec2{x / len * ringR.x, y / len * ringR.y};
+        ws().cursor = ringMid + glm::vec2{x / len * ringR.x, y / len * ringR.y};
     }
     return true;
 }
 
 bool escape()
 {
-    if(ws.hand < 0 || !ws.flat)
+    if(ws().hand < 0 || !ws().flat)
     {
         return false;
     }
@@ -1867,52 +1872,52 @@ bool escape()
 
 float crosshairAlpha()
 {
-    return ws.flat ? 1.f - ws.fade * za::clamp(vr_flat_holster_menu_xhair_fade.value, 0.f, 1.f) : 1.f;
+    return ws().flat ? 1.f - ws().fade * za::clamp(vr_flat_holster_menu_xhair_fade.value, 0.f, 1.f) : 1.f;
 }
 
 float blurRadius()
 {
-    return ws.flat ? ws.fade * za::clamp(vr_flat_holster_menu_blur.value, 0.f, 40.f) : 0.f;
+    return ws().flat ? ws().fade * za::clamp(vr_flat_holster_menu_blur.value, 0.f, 40.f) : 0.f;
 }
 
 float timeScale()
 {
-    return ws.hand >= 0 ? za::clamp(vr_weaponwheel_timescale.value, 0.05f, 1.f) : 1.f;
+    return ws().hand >= 0 ? za::clamp(vr_weaponwheel_timescale.value, 0.05f, 1.f) : 1.f;
 }
 
 void frame(const hands::State& s)
 {
     const double now = realtime;
-    const float dt = ws.lastTime >= 0.0 ? za::clamp(static_cast<float>(now - ws.lastTime), 0.f, 0.1f) : 0.f;
-    ws.lastTime = now;
-    const bool modeGone = ws.flat ? !flatplay::active() || vr_flat_wheel.value == 0.f : vr_weaponwheel.value == 0.f || !s.valid;
-    if(ws.hand >= 0 && (modeGone || key_dest != key_game || cls.signon != SIGNONS || cl.stats[STAT_HEALTH] <= 0 || cl.intermission))
+    const float dt = ws().lastTime >= 0.0 ? za::clamp(static_cast<float>(now - ws().lastTime), 0.f, 0.1f) : 0.f;
+    ws().lastTime = now;
+    const bool modeGone = ws().flat ? !flatplay::active() || vr_flat_wheel.value == 0.f : vr_weaponwheel.value == 0.f || !s.valid;
+    if(ws().hand >= 0 && (modeGone || key_dest != key_game || cls.signon != SIGNONS || cl.stats[STAT_HEALTH] <= 0 || cl.intermission))
     {
         close(false); // (a menu, death, the level's end: closed, its button's letting go does nothing)
     }
-    if(ws.hand >= 0)
+    if(ws().hand >= 0)
     {
-        ws.count = provider().list(ws.hand, ws.choices, maxChoices); // (what the holsters hold now)
-        if(!ws.flat)
+        ws().count = provider().list(ws().hand, ws().choices, maxChoices); // (what the holsters hold now)
+        if(!ws().flat)
         {
             follow(s);
-            ws.cursor = cursorOf(s.pos[ws.hand]); // (flatscreen play: the mouse's, flatMouse)
+            ws().cursor = cursorOf(s.pos[ws().hand]); // (flatscreen play: the mouse's, flatMouse)
         }
-        const int was = ws.hovered;
-        ws.hovered = choiceAt(ws.cursor, ws.outside);
-        if(ws.hovered >= 0 && ws.hovered != was)
+        const int was = ws().hovered;
+        ws().hovered = choiceAt(ws().cursor, ws().outside);
+        if(ws().hovered >= 0 && ws().hovered != was)
         {
-            tick(ws.hand);
+            tick(ws().hand);
         }
     }
-    ws.fade = za::clamp(ws.fade + (ws.hand >= 0 ? dt : -dt) / fadeSeconds, 0.f, 1.f);
+    ws().fade = za::clamp(ws().fade + (ws().hand >= 0 ? dt : -dt) / fadeSeconds, 0.f, 1.f);
     testStep();
 }
 
 void render()
 {
-    ws.texture = 0;
-    if(ws.fade <= 0.f || ws.count <= 0)
+    ws().texture = 0;
+    if(ws().fade <= 0.f || ws().count <= 0)
     {
         return;
     }
@@ -1921,9 +1926,9 @@ void render()
     gadget::HolsterMenuButton buttons[maxChoices]{};
     int slotCount = 0, buttonCount = 0;
     using Drop = gadget::HolsterMenuSlot::Drop;
-    for(int i = 0; i < ws.count; i++)
+    for(int i = 0; i < ws().count; i++)
     {
-        const Choice& c = ws.choices[i];
+        const Choice& c = ws().choices[i];
         const glm::vec2 mid = choiceMid(i);
         if(c.icon != gadget::MenuIcon::None)
         {
@@ -1932,7 +1937,7 @@ void render()
             b.rect = {mid.x - actionW * 0.5f, mid.y - actionH * 0.5f, actionW, actionH};
             b.icon = c.icon;
             b.label = c.title;
-            b.hovered = i == ws.hovered;
+            b.hovered = i == ws().hovered;
             b.enabled = c.usable;
             continue;
         }
@@ -1948,11 +1953,11 @@ void render()
         s.ammoType = c.ammoType;
         s.reserve = c.reserve;
         s.attach = c.attach;
-        s.hovered = i == ws.hovered;
+        s.hovered = i == ws().hovered;
         s.drop = s.hovered && c.usable ? Drop::Valid : c.usable ? Drop::None : Drop::Invalid;
     }
     // The middle's cross, and a stroke from it to the hand (outside: to the wheel's edge that way).
-    glm::vec2 to = ws.cursor - ringMid;
+    glm::vec2 to = ws().cursor - ringMid;
     const float len = glm::length(to);
     const float past = glm::length(to / outerR); // (the outer oval at 1)
     if(past > 1.f)
@@ -1969,9 +1974,9 @@ void render()
     v.buttonCount = buttonCount;
     v.lines = lines;
     v.lineCount = len > innerR * 0.5f ? 3 : 2;
-    const bool lit = ws.hovered >= 0 && ws.choices[ws.hovered].usable;
-    const int litKey = lit ? ws.choices[ws.hovered].key : 0;
-    v.footer = !lit                 ? (ws.outside ? "Let go here: cancel" : ws.flat ? "Point at a slot" : "Move the hand to a slot")
+    const bool lit = ws().hovered >= 0 && ws().choices[ws().hovered].usable;
+    const int litKey = lit ? ws().choices[ws().hovered].key : 0;
+    v.footer = !lit                 ? (ws().outside ? "Let go here: cancel" : ws().flat ? "Point at a slot" : "Move the hand to a slot")
                : litKey == keyDrop   ? "Let go: drop it"
                : litKey == keyUnload ? "Let go: unload it"
                : litKey == keyFlip   ? "Let go: flip its grip"
@@ -1979,38 +1984,38 @@ void render()
                : litKey == keyMultiGrenade ? "Let go: take a cluster grenade"
                                      : "Let go: take it";
     const gadget::VisorImage img = gadget::renderHolsterMenu(v);
-    ws.texture = img.shown ? img.texture : 0;
+    ws().texture = img.shown ? img.texture : 0;
     // The bindings panel above it in a headset (bindpanel2; vr_wheel_bind_panel): the controllers' pictures, labelled.
-    ws.panel = ws.flat ? gadget::VisorImage{} : bindpanel::headsetImage();
-    ws.panelShown = ws.panelShown || ws.panel.shown;
+    ws().panel = ws().flat ? gadget::VisorImage{} : bindpanel::headsetImage();
+    ws().panelShown = ws().panelShown || ws().panel.shown;
 }
 
 void drawInEye(const hands::State& s)
 {
-    if(!ws.texture || ws.fade <= 0.f || ws.flat || !s.valid || renderdoc::hidingPanel())
+    if(!ws().texture || ws().fade <= 0.f || ws().flat || !s.valid || renderdoc::hidingPanel())
     {
         return;
     }
     const glm::vec3 corner[4] = {worldAt({0.f, panelH}), worldAt({panelW, panelH}), worldAt({panelW, 0.f}), worldAt({0.f, 0.f})};
-    flatholster::drawImage(ws.texture, {panelW, panelH}, corner, gfx::sceneViewProjection(), ws.fade);
-    if(ws.panel.shown)
+    flatholster::drawImage(ws().texture, {panelW, panelH}, corner, gfx::sceneViewProjection(), ws().fade);
+    if(ws().panel.shown)
     {
         // Above the wheel, centred on it, at its scale (a wheel pixel a panel pixel), a little gap between.
-        const glm::vec2 p = ws.panel.size;
+        const glm::vec2 p = ws().panel.size;
         const float x0 = ringMid.x - p.x * 0.5f, y1 = -panelGap;
         const glm::vec3 above[4] = {worldAt({x0, y1}), worldAt({x0 + p.x, y1}), worldAt({x0 + p.x, y1 - p.y}), worldAt({x0, y1 - p.y})};
-        flatholster::drawImage(ws.panel.texture, p, above, gfx::sceneViewProjection(), ws.fade);
+        flatholster::drawImage(ws().panel.texture, p, above, gfx::sceneViewProjection(), ws().fade);
     }
 }
 
 void drawFlat()
 {
-    if(!ws.flat || ws.fade <= 0.f || !flatplay::active() || vid.width <= 0 || vid.height <= 0)
+    if(!ws().flat || ws().fade <= 0.f || !flatplay::active() || vid.width <= 0 || vid.height <= 0)
     {
         return;
     }
     render();
-    if(!ws.texture)
+    if(!ws().texture)
     {
         return;
     }
@@ -2024,23 +2029,23 @@ void drawFlat()
         w = W * 0.96f;
         h = w * panelH / panelW;
     }
-    ws.scale = h / panelH;
+    ws().scale = h / panelH;
     // The bindings panel over it (wheelui; vr_flat_bind_panel), at its scale, the two kept on the window together (the
     // panel under the wheel when the wheel is too high for it above).
     const glm::vec2 keys = bindpanel::shown() ? bindpanel::size() : glm::vec2{0.f};
-    const float ks = za::min(ws.scale, W * 0.96f / za::max(keys.x, 1.f));
+    const float ks = za::min(ws().scale, W * 0.96f / za::max(keys.x, 1.f));
     const float above = keys.y > 0.f ? (keys.y + 4.f) * ks : 0.f;
-    const float x0 = za::clamp(ws.screenAt.x - w * 0.5f, W * 0.02f, za::max(W * 0.98f - w, W * 0.02f));
-    const float y0 = za::clamp(ws.screenAt.y - h * 0.5f, H * 0.02f + above, za::max(H * 0.98f - h, H * 0.02f + above));
+    const float x0 = za::clamp(ws().screenAt.x - w * 0.5f, W * 0.02f, za::max(W * 0.98f - w, W * 0.02f));
+    const float y0 = za::clamp(ws().screenAt.y - h * 0.5f, H * 0.02f + above, za::max(H * 0.98f - h, H * 0.02f + above));
     if(keys.y > 0.f)
     {
         const float kx = za::clamp(x0 + (w - keys.x * ks) * 0.5f, W * 0.02f, za::max(W * 0.98f - keys.x * ks, W * 0.02f));
-        bindpanel::drawOnWindow(kx, y0 - above, ks, ws.fade);
+        bindpanel::drawOnWindow(kx, y0 - above, ks, ws().fade);
     }
-    flatholster::drawOnWindow(ws.texture, {panelW, panelH}, {x0, y0, w, h}, ws.fade);
-    if(ws.hand >= 0)
+    flatholster::drawOnWindow(ws().texture, {panelW, panelH}, {x0, y0, w, h}, ws().fade);
+    if(ws().hand >= 0)
     {
-        flatholster::drawCursorOnWindow({x0 + ws.cursor.x * ws.scale, y0 + ws.cursor.y * ws.scale}, ws.fade);
+        flatholster::drawCursorOnWindow({x0 + ws().cursor.x * ws().scale, y0 + ws().cursor.y * ws().scale}, ws().fade);
     }
 }
 

@@ -367,6 +367,7 @@ struct CenterPanel
     int claimed{-100}; // the frame it was last given (the game's centre print or a view message)
     int draws{0};      // the quads drawn
 };
+// seat-shared: the headset's centre-print panel (the headset is seat 1's; per-seat panels: phase 7)
 CenterPanel centerPanel;
 
 [[nodiscard]] bool centerPanelOn()
@@ -802,16 +803,26 @@ extern "C" int VR_SbarInCanvas()
     return handSbar() ? 2 : 0;
 }
 
+// Flatscreen play's panels over the window, the current seat's: the toolgun's panel and the holster menu, each with its
+// cursor (one seat: from VR_End2D; seats in tiles: each seat's pass, in its tile: gl_screen.c's SCR_DrawSeatHud).
+extern "C" void VR_FlatSeatPanels(void)
+{
+    toolgun::panel::drawFlat(); // (the toolgun's panel, its cursor on it)
+    flatholster::draw();        // (the holster menu, its cursor on it: vr_flatholster.cpp)
+    weaponwheel::drawFlat();    // (the weapon wheel on 1 / 2 held, where that hand is: vr_weaponwheel.cpp)
+}
+
 extern "C" void VR_End2D(void (*windowHud)())
 {
     if(!drawingToCanvas)
     {
         text3d::renderScreens(); // world-board images also belong to the ordinary flat-screen view
-        visor::renderPanels();   // (flatscreen play's visor HUD: its panels' images, shown in the next frame's view)
-        toolgun::panel::drawFlat(); // (flatscreen play: the toolgun's panel over the window, its cursor on it)
-        flatholster::draw(); // (flatscreen play: the holster menu, its cursor on it: vr_flatholster.cpp)
-        weaponwheel::drawFlat(); // (flatscreen play: the weapon wheel on 1 / 2 held, where that hand is: vr_weaponwheel.cpp)
-        menuui::drawPadCursor(); // (a gamepad's cursor over the menus: vr_menuui.cpp, padflat)
+        if(SCR_SeatsDrawn() <= 1) // (seats in tiles: each seat's in its pass, VR_VisorSeatPanels and VR_FlatSeatPanels)
+        {
+            visor::renderPanels(); // (flatscreen play's visor HUD: its panels' images, shown in the next frame's view)
+            VR_FlatSeatPanels();   // (the toolgun's panel, the holster menu, the weapon wheel)
+        }
+        menuui::drawPadCursor(); // (a gamepad's cursor over the menus: vr_menuui.cpp, padflat; seat 1's full menu)
         return;
     }
     drawingToCanvas = false;

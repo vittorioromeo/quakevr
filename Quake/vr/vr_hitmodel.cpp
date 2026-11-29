@@ -478,7 +478,7 @@ struct Shapes
     za::U32 builds{0};
     auto members() { return mem::list(byNum, builds); }
 };
-mem::Cache<Shapes> shapes{"hit model drawn shapes", mem::MapChange | mem::ModelReload};
+mem::Cache<Shapes> shapes{"hit model drawn shapes", mem::MapChange | mem::ModelReload}; // seat-shared: the drawn shapes by entity number (model data)
 
 // vr_hitmodel_points_subset 2's check (drawnVertexPoints: the vertices alone against the whole shape's)
 struct PointsCheck
@@ -486,7 +486,7 @@ struct PointsCheck
     int compared{0};
     int differed{0};
 };
-PointsCheck pointsCheck;
+PointsCheck pointsCheck; // seat-shared: a debug comparison's counts
 
 // d (drawnOf's lerp of the bytes) as the renderer draws it: its vertices from animsmooth::serverPoints, carried as a
 // skinned body (`shaped`) so the hierarchy is refit to them once a making (skinBoundsOf). Quake's blend now: d unchanged.
@@ -981,7 +981,7 @@ struct Event
 {
     double when{0.};
     bool hit{false};
-    Class cls{Class::Guns};
+    Class klass{Class::Guns};
     int num{0};
     glm::vec3 a{0.f}, b{0.f}; // the segment (to its hit)
     glm::vec3 point{0.f}, surface{0.f}, normal{0.f};
@@ -1046,7 +1046,7 @@ void record(edict_t* ent, const Drawn& d, const glm::vec3& a, const glm::vec3& b
     Event e;
     e.when = vr_gametime;
     e.hit = hit != nullptr;
-    e.cls = c;
+    e.klass = c;
     e.num = NUM_FOR_EDICT(ent);
     e.a = a;
     e.b = hit ? hit->point : b;
@@ -2242,6 +2242,7 @@ struct PlayerZonesShown
     int count{0};
     glm::vec3 head{0.f};
 };
+// seat-shared: a debug view's readout of what was drawn (the harness's mp_debugviz line)
 za::Array<PlayerZonesShown, MAX_SCOREBOARD + 1> playerZonesShown{};
 
 [[nodiscard]] bool isPlayerNum(int num)
@@ -2590,12 +2591,12 @@ extern "C" int VR_HitModelMoveFlags(edict_t* ent)
         return 0;
     }
     const int corpseFlags = marked ? MOVE_HITGIBS : 0;
-    const int cls = static_cast<int>(qvr::progs::fieldFloatOr(ent, qvr::progs::fields().vr_hitclass, 0.f));
-    if(cls < 0)
+    const int klass = static_cast<int>(qvr::progs::fieldFloatOr(ent, qvr::progs::fields().vr_hitclass, 0.f));
+    if(klass < 0)
     {
         return corpseFlags; // its box, as before
     }
-    return corpseFlags | MOVE_HITMODEL | ((cls & 3) << MOVE_HITMODEL_CLASS_SHIFT);
+    return corpseFlags | MOVE_HITMODEL | ((klass & 3) << MOVE_HITMODEL_CLASS_SHIFT);
 }
 
 // ----------------------------------------------------------------------------

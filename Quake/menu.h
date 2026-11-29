@@ -53,8 +53,23 @@ enum m_state_e {
 	m_credits, // QVR: native official campaign ending
 	m_confirm, // QVR: a question over the menu it came from, with two buttons (M_Confirm)
 	m_autosaves, // QVR: Load Autosave, and the death menu (M_Menu_Autosaves_f, M_CheckDeathMenu)
+	m_splitscreen, // QVR: Multiplayer > Splitscreen, the join screen (vr/vr_splitjoin.cpp)
 	m_bindsetup // QVR: the Controller Bindings screen (vr/vr_bindsetup.cpp)
 };
+
+// QVR: splitscreen phase 10 (docs/vr-port/SPLITSCREEN.md): the join screen (vr/vr_splitjoin.cpp)
+void M_Menu_MultiPlayer_f (void);
+void M_Menu_Splitscreen_f (void);
+void M_Splitscreen_Draw (void);
+void M_Splitscreen_Key (int key);
+void M_Splitscreen_Mousemove (int cx, int cy);
+qboolean M_Splitscreen_Open (void);		// the join screen is up (seat 1's menu)
+qboolean M_Splitscreen_OwnsPads (void);	// it reads every pad (IN_Commands sends no pad's keys)
+void M_Splitscreen_Pads (void);			// IN_Commands, while it owns them: the pads' presses (joins, leaves...)
+qboolean M_Splitscreen_Shown (void);	// Multiplayer has the Splitscreen row (flatscreen; not with a headset)
+int M_NetLevelCount (void);				// the Host Game page's levels (the game's own: id1, hipnotic, rogue)
+const char *M_NetLevelName (int i);
+const char *M_NetLevelDesc (int i);
 
 // QVR: the menus' bounds as last laid out (menu x, y; the Controller Bindings screen lays out in them).
 void M_GetBounds (int *left, int *top, int *width, int *height);
@@ -82,6 +97,8 @@ void M_Keydown (int key, qboolean repeat);
 void M_Charinput (int key);
 void M_Mousemove (int x, int y);
 void M_DrawPanel (void);		// QVR: the current menu drawn as M_Draw does, into a menu panel's own canvas (MULTI_MENU.md)
+qboolean M_BeginMenuLook (void);	// QVR: the menus' look (the red, the text's outline) on: every menu, seat 1's and splitscreen's seat menus
+void M_EndMenuLook (qboolean was);	// QVR: ... off again (Begin's return)
 void M_RefreshBounds (void);	// QVR: the current menu's bounds laid out again (after another panel's menu was drawn)
 enum textmode_t M_TextEntry (void);
 qboolean M_WaitingForKeyBinding (void);

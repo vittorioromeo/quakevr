@@ -35,6 +35,22 @@ void IN_Commands (void);
 void IN_MouseMotion(int dx, int dy);
 void IN_MockMouseMotion (int dx, int dy); // QVR: the tests' mouse (focus aside; vr_flatleanmouse_test)
 
+// QVR: splitscreen (docs/vr-port/SPLITSCREEN.md, phase 2): up to four game controllers open, pad k driving the seat
+// IN_PadSeat names (-1: none); vr_seat_test's mock pads (no controller, polled by IN_Commands as one)
+int IN_PadSeat (int k);
+void IN_MockPad (int k, qboolean on);
+void IN_MockPadButton (int k, int button, qboolean down);	// button: SDL_GameControllerButton
+void IN_MockPadAxes (int k, float lx, float ly, float rx, float ry);
+const char *IN_PadName (int k);				// phase 10's join screen: pad k's name (NULL: no pad there)
+qboolean IN_PadDown (int k, int button);	// its button held (SDL_GameControllerButton), as last read
+float IN_PadAxis (int k, int axis);			// its axis (SDL_GameControllerAxis), -1..1, as last read
+// split11: a pad that left its seat drives no seat (not seat 1's as its spare pad) while a local multiplayer game runs;
+// its Start or A joins it again (VR_SeatDropIn). Set by a seat's leaving, cleared by its joining.
+void IN_PadSetUnseated (int k, qboolean unseated);
+void IN_JoyMove (usercmd_t *cmd);
+void IN_MouseMove (usercmd_t *cmd);
+void IN_MockKeyboardKey (int key, qboolean down); // a key event as the keyboard's (an SDL event, IN_SendKeyEvents)
+
 //
 // controller gyro
 //

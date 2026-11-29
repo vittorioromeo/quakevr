@@ -123,7 +123,7 @@ void appendKeyFor(za::String& out, const char* what)
     int best = -1;
     for(int key = 1; key < MAX_KEYS; key++)
     {
-        if(keybindings[key] && !q_strcasecmp(keybindings[key], what) && !(flat && VR_FlatKeyOwned(key)) &&
+        if(Key_Seat()->bindings[key] && !q_strcasecmp(Key_Seat()->bindings[key], what) && !(flat && VR_FlatKeyOwned(key)) &&
            (best < 0 || rank(key) < rank(best)))
         {
             best = key;
@@ -318,8 +318,8 @@ void runTest()
         Cvar_SetQuick(throwKey, throwWas.cStr());
 
         // A command's bind: +jump on SPACE, then on U alone.
-        const za::String spaceWas{keybindings[K_SPACE] ? keybindings[K_SPACE] : ""};
-        const za::String uWas{keybindings['u'] ? keybindings['u'] : ""};
+        const za::String spaceWas{Key_Seat()->bindings[K_SPACE] ? Key_Seat()->bindings[K_SPACE] : ""};
+        const za::String uWas{Key_Seat()->bindings['u'] ? Key_Seat()->bindings['u'] : ""};
         Key_SetBinding(K_SPACE, "+jump");
         za::String j = tips::shownTextOf("t2_jump");
         check(t, contains(j, "'SPACE'"), "jump key", j.cStr());
@@ -331,8 +331,8 @@ void runTest()
         Key_SetBinding('u', uWas.empty() ? nullptr : uWas.cStr());
 
         // Of two keys bound, the letter (A over ",", as default.cfg binds +moveleft).
-        const za::String aWas{keybindings['a'] ? keybindings['a'] : ""};
-        const za::String commaWas{keybindings[','] ? keybindings[','] : ""};
+        const za::String aWas{Key_Seat()->bindings['a'] ? Key_Seat()->bindings['a'] : ""};
+        const za::String commaWas{Key_Seat()->bindings[','] ? Key_Seat()->bindings[','] : ""};
         Key_SetBinding('a', "+moveleft");
         Key_SetBinding(',', "+moveleft");
         const za::String m = tips::shownTextOf("t2_move");

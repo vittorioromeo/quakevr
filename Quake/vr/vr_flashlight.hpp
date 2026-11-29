@@ -23,7 +23,9 @@
 // Client-side only: its model is a VR view entity (progs/vrflashlight.mdl, make_flashlight.py) and
 // its beam a spot light at the lens (lighting::dlightSpot: per pixel on the world and on models,
 // with its own perspective shadow map), a faint wider spill cone and a faint glow at the lamp; and
-// a soft cone of light in the air (vr_flashlight_beam), added onto each eye's scene.
+// a soft cone of light in the air (vr_flashlight_beam), added onto each eye's scene. flashbeam (his item 13,
+// 2026-11-28): the other players' lit torches' cones too (vr_flashlight_beams: Off, Yours Only, Everyone's), in
+// network play and in each splitscreen seat's view.
 
 #pragma once
 
@@ -53,10 +55,15 @@ void netLamp(VrDrawnLamp& out);
 
 // Another player's torch (vr_mpavatar.cpp; `lamp` from his entity's origin `origin`): its model placed in `ve` (hidden
 // when his is not shown) and, lit, its beam's spot, spill and glow lights as yours are lit (unshadowed; keys of `player`).
-// Not the beam's visible cone in the air (one, yours).
+// And its beam's visible cone in the air (flashbeam, vr_flashlight_beams 2: so that you see whose torch is on and where
+// its light comes from), shaped for this frame and drawn with yours (drawTranslucent).
 void drawOther(int player, const VrDrawnLamp& lamp, const glm::vec3& origin, view::ViewEntity& ve);
 // How many of `player`'s torch's lights are alive now (vr_mp_avatars' mp_lamp line).
 [[nodiscard]] int otherLights(int player);
+// flashbeam: 1 when `player`'s torch's visible beam was shaped (and shows) this frame or the last (mp_lamp's beam=);
+// how many other players' beams this seat's view shows (vr_seat_render_test's torch steps).
+[[nodiscard]] int otherBeam(int player);
+[[nodiscard]] int otherBeams();
 
 // The cord (vr_flashlight_cord), in each eye's opaque scene (VR_DrawSceneOpaque): lit, depth-tested.
 void drawOpaque();

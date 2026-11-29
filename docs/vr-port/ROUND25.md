@@ -6561,6 +6561,32 @@ modified or bundled: nothing of it is run, copied or shipped; its maps play by A
   exits. `quoth_maps.sh` 31/0. QUOTH.md 2, 5, 6.
 - **Checks**: dev and ThinLTO builds 0 warnings (LTO exe relinked); scenario_check PASS (140 run, 0 failed); ad_world_test (vr_ad_test 61-64 on ad_crucial) PASS; dwell_maps 28/0 (Dwell v2.2 copied into the round25 test base: without it 3/25); installer self-tests 48/48; quoth_maps 31/0.
 
+## Splitscreen in flat mode, phase 0: survey and design (split, 2026-11-20, `agent/split`)
+
+- [SPLITSCREEN.md](SPLITSCREEN.md): the survey (among the open engines only FTEQW has splitscreen; Ironwail, QSS,
+  vkQuake and DarkPlaces have none, QSS stubbed it out), the per-player state a second local player needs (~2,800
+  file-scope variables in `Quake/vr`, 700-900 of them a player's), the options with effort, the phased plan and the
+  questions for him. Recommended: seat processes (one game per seat over 127.0.0.1, shown as tiles of one screen),
+  8-11 worker-days; in-process seats 25-35. Nothing built yet.
+
+## Splitscreen phase 1: the seat, the seat_state check, the command buttons (split1, 2026-11-21, `agent/split`)
+
+His decision (2026-11-20): true splitscreen, in process, the per-player state leaving file scope; phases, each tested
+thoroughly; the work stays on the long-lived `agent/split` branch until he says to merge it. SPLITSCREEN.md sections
+4-8: the design (a `Seat` owning one struct per subsystem; shared state marked), the access rule per subsystem
+(passed where the call depth is shallow, `seat::current()` set by the seat loop where it is not), the `seat_state`
+check, 14 phases with estimates (33-44 worker-days left) and the questions each needs.
+
+- `Quake/vr/vr_seat.hpp/.cpp`: `qvr::seat::Seat`, `at`, `current`, `inPlay` (1 until phase 6), `Scope`;
+  `CL_SeatInput()` / `CL_SeatInputOf(i)` for the engine's C.
+- Ironwail's 17 `kbutton_t` globals and `in_impulse` are now `seatinput_t` (client.h), a seat's `input`: the
+  +commands, the move, the menu's release (`CL_ReleaseMoveButtons`: offsets into the seat's buttons) act on the current
+  seat's; readers moved in host.c (the config's `+mlook`: seat 0's), in_sdl.c, menu.c and seven VR files.
+- `qvr_checks seat_state` (in the build): a new mutable file-scope variable in client-side code fails unless a seat's
+  or marked `// seat-shared: <why>`; today's 4,128 in `Misc/quakevr/seat_state_allowlist.txt`, shrinking per phase
+  (`--tighten`); `--accept` for its first writing and a merge's judged newcomers.
+- `vr_seat_test` (no map): two seats' buttons and impulse stay apart, the release is per seat, scopes nest: 16 of 16.
+- No behaviour change at one seat: the same regression set before and after (SPLITSCREEN.md section 8).
 ## wpnsync: other players' guns and torches drawn as they are (multiplayer, 2026-11-21)
 
 His notes: the revolver's cylinder open or shut was not seen by the others; nor were player flashlights. Audit and
@@ -6801,6 +6827,43 @@ Details in DWELL.md 9.8. Each note's cause and fix:
 - **Tests:** `dwell_weapons_test.sh` 9/0 (213: pickups taken, props laid, a bloody prop taken: 10/0); `music_test.sh`
   7/0; `dwell_maps.sh` 28/0 and 214 10/0; `dwell_monster_fixes_test.sh` (215, rig spans, 216).
 
+## split2: splitscreen phase 2, keys, bindings and devices per seat (split2, 2026-11-21, `agent/split`)
+
+His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; controllers join as seats 2-4.
+SPLITSCREEN.md section 9 has the design; in short (seats numbered from 0 as in the code):
+
+- `seatkeys_t` (keys.h), a seat's `keys`: the keys held and the bindings (Ironwail's `keydown[]`, `keybindings[]`),
+  the `+gyroaction` and `+altmodifier` buttons, the mouse's motion. `Key_Seat()` / `Key_SeatOf(i)`; ~80 readers moved
+  (console, menus, demo keys, flat play's keys, the VR menus). The config writes seat 0's bindings; `Key_ClearStates`
+  lets go of every seat's.
+- cmd.c: the command buffer runs text as the seat that queued it (`_seat <n>` marker lines where the queueing seat
+  changes; nothing is ever marked with one seat), so a pad's bind, run later in the frame, presses its own seat's
+  buttons.
+- in_sdl.c: up to four controllers open (`joy_pads[4]`; pad 0 = the one Ironwail would use, chosen as before). With n
+  seats in play pads 0..n-2 drive seats 1..n-1, pad n-1 drives seat 0; **one seat: pad 0 drives seat 0 as always, the
+  other pads are open but drive nothing.** Keyboard and mouse events are seat 0's; each pad is polled with its seat
+  current; the move reads the current seat's pad and mouse motion; the menus' gamepad stays pad 0's (phase 9).
+- `seat <1-4> <command>` (e.g. `seat 2 bind YBUTTON +jump`); `in_pads` (Debug > Flatscreen Play > Splitscreen:
+  Gamepads and Seats) lists the pads and their seats.
+- `vr_seat_test` 35 of 35 (16 of phase 1 + bindings per seat, two mock pads each driving only its seat, the keyboard
+  only seat 0 through a real SDL event, sticks and mouse per seat, the queued binds' seats in order). Its first run
+  found a bug in the markers (an insert holding its own markers did not restore the seat after it), fixed.
+- `seat_state` allowlist 4,130 -> 4,099; merging next: navfollow's server state marked shared, its client state and
+  vr_mptest's `heard` accepted.
+- **Before and after** (the merged base `12c955bd4` and phase 2, same machine, quick builds; QC 0 warnings, Dev 0 and
+  ThinLTO 0 warnings): scenario_check 143 run 0 failed / same; flatplay 31/0; flatparry 43/0; flathands 76/0;
+  flatmelee 12/0; visor 37/0; flatinput 19/0; flatkeys 37/0; flatmove 10/0; flatkeybind 8/0; flatflycam 3/0;
+  load_models 4/0; held_over_props, grip_gap (7, 6 checks), grip_state PASS: all identical. flatxhair 30/1 before (a
+  6-pixel centroid off by 2 px: the known pixel spread), 31/0 after.
+- **The MP plain suite** is not a clean before/after on this machine today: the shared `bases/mp/qbase` was in use by
+  other runs (the after run's servers died on "Unable to bind to 127.0.0.1:27500"; the before's on the NET SAFETY
+  refusal phase 1 saw), and its `quakevr` links to the `mp` worktree's QC, which names 5 cvars this branch lacks (every
+  dmtest fails "5 cvar handle(s) name no cvar or tunable": `vr_bot_aim_error`, `vr_bot_reaction`,
+  `vr_bot_swing_windup`, `vr_revolver_open_swing_*`). Rerun of phase 2 on its own port (`--port 28640`): 47 of 62
+  scenarios clean; the 15 others are those two causes only (12 start refusals from mp_browser on, the dmtest cvar
+  check in mp_dm, mp_lagcomp, mp_coopbots). To look at separately: the mp base's link and a per-run port.
+- In VR (the author): nothing changes with one seat. With a gamepad: it drives the game as before; `in_pads` lists
+  it as pad 1 driving seat 1. With two gamepads plugged in: both open, the second drives nothing (until the seat loop).
 ## adspose3: the flat aiming pose's checks, the intermittent 7.0, sliding seen from outside (adspose3, 2026-11-21, `agent/adspose`)
 
 - **The 7.0 (adspose2's "a reading taken mid-change"), found: the test, not the pose.** In the bad rows A's copy was the
@@ -6916,6 +6979,39 @@ His voice notes of 2026-11-21 (vrfiringrange 00-23-29, e1m1 01-04-14 and others)
   as I can see (only the step's timing changed): **open**.
 - Menus: `menu_paths.txt` regenerated; `vr_menu_path_check maps/vrcalibration.map` 0 missing. Scenes:
   `speed_toggle_click`, `vr_slide_legs`, `foveation_auto`, `revolver_swing` (and `vr_slide`'s title).
+## split3: splitscreen phase 3, the view and the HUD per seat (split3, 2026-11-21, `agent/split`)
+
+SPLITSCREEN.md section 10 has the design; in short (seats numbered from 0 as in the code):
+
+- `seatview_t` (client.h), a seat's `view`: view.c's punch, the hit's kick, `v_blend`, the `v_cshift` contents tint
+  (`cshift_empty`), the gun's and the stair step's smoothing statics, the seat's window area (`rect`) and its 3D view's
+  part (`viewrect`, was `scr_vrect`). `seathud_t`, a seat's `hud`: the centre print and `+showscores`. C:
+  `V_SeatView()` / `V_SeatViewOf(i)`, `SCR_SeatHud()` / `SCR_SeatHudOf(i)`. The draws get the seat's state as a
+  parameter inside view.c and gl_screen.c, read once at `V_SetupView`, `V_RenderView`, `SCR_UpdateScreen` (their seat
+  comes with phase 7's loop); messages and commands change the current seat's.
+- **Layouts not committed**: `SCR_SeatRect(seat, &rect)` gives every seat the whole window; `SCR_CalcRefdef` lays the
+  view and the status bar's room out inside the seat's area (the same numbers with the whole window).
+- The VR files' view and HUD state are **seat parts** (`seat::part<T>(seat, seat::Part::X)`, vr_seat.hpp: the type
+  stays private to its file, the seat owns the instance, made on first use): the visor, the flat crosshair, hit marks,
+  speed FOV, the melee HUD's glow and embers, the death view, the flat camera's lean, slide view and seen view
+  (vr_flatmove), the net HUD, the crosshair's queued frame. Tests, GL passes, pictures and the window's state marked
+  `seat-shared`.
+- `vr_seat_test` 48 of 48 (35 + 13: the accessors; a fresh seat's contents tint; as seat 1 a centre print, its clear,
+  `+showscores`, `v_cshift`, a visor hit, `+flatleanright` stay seat 1's; seat 0's lean stays seat 0's;
+  `V_ResetEffects` per seat; every seat's area the whole window). Two read-outs for it: `visor::damagePending()`,
+  `flatmove::leanCommand()`.
+- `seat_state` allowlist 4,099 -> 4,024 (view.c 8, gl_screen.c 19, sbar.c 27, VR files 21). Merging next: vr_input's
+  speed button read from the seat; `clickDebounce` (vr_input) and `headsetLegsState` (vr_slide) marked shared (the
+  headset's).
+- **Before and after** (the merged base `74cf67377` and phase 3, same machine, quick builds; QC 0 warnings, Dev and ThinLTO 0 warnings):
+  scenario_check 147 run 0 failed / same; flatplay 31/0; flatparry 43/0; flathands 76/0; flatmelee 12/0; visor 37/0;
+  flathud 11/0; flathit 11/0; flatspeedfov 1/0 (7/0 inside); flatslide (lean, slide, prone dual, mantle) 26/0;
+  flatleanhit 2/0; flatinput 19/0; flatkeys 37/0; flatmove 10/0; flatkeybind 8/0; flatflycam 3/0; load_models 4/0:
+  all identical. flatxhair 31/0 before; 30/1 in the after batch ("pixels open: drawn on the centre", a 4-pixel centroid
+  half a pixel off: the pixel spread phase 2 saw on its base), 31/0 run again alone. The MP suite was not part of this
+  phase's set (no network code touched).
+- In VR (the author): nothing changes with one seat. Flat: the centre print, the scores (Tab), the screen tints, the
+  visor HUD, the crosshair's marks, hit marks, the speed FOV, the lean and the death view behave as before.
 
 ## ragsync: ragdolls (dead and active) drawn by remote clients as the server has them (2026-11-21, `agent/ragsync`)
 
@@ -7087,6 +7183,34 @@ His words (2026-11-21): an extra wrist gadget page for the multiplayer scoreboar
   (A's page read 1 on dm4 after his single-player e1m1 with AD in the base): AD's page may be offered on a server without
   AD's data (it draws "NONE" rows).
 
+## split4a: splitscreen phase 4a, flat play's state per seat (split4a, 2026-11-21, `agent/split`)
+
+SPLITSCREEN.md section 11 has the details; in short (seats numbered from 0 as in the code):
+
+- Flat play's per-player state is the seat's parts (`seat::part<T>`, phase 3's pattern; read through each file's
+  accessors, the current seat's): vr_flatplay's `SeatFlat` (`FlatState`: the hands' pose, punches, shove, parry guard,
+  two-handed stance; `Feel`: the drawn hands' lag, sway, bob; `FlatKeys`: the mode's keys, the crouch and prone eases;
+  the CTRL bind taken; the slide's turn; the toolgun's keys), the holster menu, the ironsight (and the crosshair's
+  memo), third person, reload, E's carry, the grenade, the hands' swap. Eight `seat::Part`s.
+- Shared: `FlatSession` (the `-flatscreenmode` flag, its console lines once) split out of `FlatState`; the tests',
+  probes', tools' and GL state and vr_slide's server and headset state marked `seat-shared`. Left for their phases: the
+  slide's scrape sound (8), the toolgun itself (4b), the server's crouch slots (vr_hull, already per player slot).
+- `vr_seat_test` 56 of 56 (48 + 8: a fresh seat's flat play is the defaults; as seat 1 `+flatcrouch`, `+flatholsters`
+  and the ironsight's base FOV stay seat 1's; seat 1's let-go leaves seat 0's crouch held; each seat its own parts,
+  none made for a seat no code ran for). Read-outs: `flatplay::crouchCommand()`, `flatholster::holdCommand()`.
+- `seat_state` allowlist 4,025 -> 3,975 (15 moved, 35 marked). Merging next: view.c's new lift-rise height is the seat
+  view's (`seatview_t.liftz`); the gadget page, the server's ragdoll scratch, the body and lift logs marked shared; the
+  client's net ragdolls accepted (phase 5's).
+- **Before and after** (the merged base `bc42a8982` and phase 4a `28ad7607a`, same machine, quick builds; QC 0
+  warnings, Dev and ThinLTO 0 warnings): scenario_check 148 run 0 failed / same; load_models 4/0 same; of the 52 `flat*_test.sh`
+  suites 50 give identical verdicts, the same failing checks by name on both (flatads 6/1, flateject 15/2, flatfg2h
+  10/1, flatfix 15/4, flatfx 8/2, flatmenu_esc 5/2, flatswap 1 run failed, flatsweep 5 failed, flatvisuals 4/4, flatwall
+  16/1: already failing on the base); two differ, both base-only flakes gone after: flatpose 21/1 -> 22/0 (the near
+  plane's cut) and flatxhair 30/1 -> 31/0 (the centre pixels' centroid, the spread phases 2 and 3 saw). The flat
+  reload, holster, melee and parry tests: flatreload 54/0, flatholster 54/0, flatmelee 12/0, flatmelee2h
+  16/0, flatparry 43/0, same on both. The MP suite was not part of this phase's set (no network code touched).
+- In VR (the author): nothing changes with one seat. Flat: the hands, punches, shove, parry, crouch and prone, holster
+  menu, ironsight, third person, reload, E's carry, grenades, the hands' swap and the toolgun's keys behave as before.
 ## The Crystal Lance as a two-handed lance; a general pole grip (branch agent/dwellwpn2, 2026-11-21)
 
 His notes of 2026-11-21 (DWELL.md 9.9 has the detail). Built: item 1. Not built: item 2 (the Rotary's gauntlet grip and
@@ -7254,6 +7378,35 @@ add the navmesh where it is smarter: a player spotted nearby, goals by need. Des
   finds you), locked or button doors (the follower walks through door polygons) and the follower's drop/teleporter links
   with bots are untried.
 
+## split4b: splitscreen phase 4b, the hands per seat (split4b, 2026-11-21, `agent/split`)
+
+SPLITSCREEN.md section 12 has the details; in short (seats numbered from 0 as in the code):
+
+- The client-side hands are the seat's parts (`seat::part<T>`, read through each file's accessor, the current seat's;
+  14 new `seat::Part`s): the rig (`hands::current()`'s state, the play space's turn, the walk and the lean), what the
+  hands hold (eases, both hands, meets, skewered gibs), the two-handed holds and grips, the drawn hands' pins and the
+  drawn weapons' reverse grips, the throws' motion histories, the hands' frames, rig frames and sources, what went up
+  to the server (vr_heldpose's `State` split: the client's a seat's, the server's slots shared), the toolgun's state,
+  ghosts, Brush tool and panel. The files' scattered globals were gathered into one struct each (types moved up where
+  the first use came earlier; vr_held's global-namespace code reaches them through using-declarations).
+- Marked shared: the server's per-slot state, the caches of shared models, scratch, the reset hooks, tests and debug
+  readouts, other players' rigs, the toolgun's armed catalogue (QC's data) and its ghost memo, the weapons' settings;
+  the motion recorder (`vr_motion*`: the headset's tool). Left in the allowlist for phase 7: the drawn body
+  (`vr_avatar*`) and climbing's client pins.
+- `vr_seat_test` 61 of 61 (56 + 5: a fresh seat's hands; as seat 1 the play space's turn, a hand's source, its frame and
+  a throw's sample stay seat 1's; each seat its own parts; none made for seat 3).
+- `seat_state` allowlist 3,975 -> 3,697 (97 moved, 181 marked). Merging next: bots4's hit-zone readout, botnav's server
+  bots and their clock, the scenario runner's counts marked shared.
+- **Before and after** (the merged base `0f796f9a7` and phase 4b, same machine, quick builds; QC 0 warnings, Dev and
+  ThinLTO 0 warnings): 67 suites (scenario_check, load_models, held_over_props, crate_grip, twohand_regrip,
+  emptyreload, throw_grace, throw_trigger, throw_spin, gib_2h_throw, magthrow, screenhands, ghost_climb, toolgun_fire,
+  toolgun_panel and the 52 `flat*_test.sh`): 63 identical (same exit, the same failing checks by name: flatads,
+  flatfg2h, flatfix, flatfx, flatmenu_esc, flatsweep, flatwall, flatxhair already failing on the base); four differ, all
+  run-to-run spread: flateject 14/3 -> 15/2 and flathud 9/2 -> 11/0 (base-only fails); flatswap (failed on both, other
+  frames) and flatswing 5/0 -> 4/1 (8 of 11 knight swings landed, 9 needed) both pass on a rerun of phase 4b
+  (flatswap 0 FAIL lines, flatswing 5/0). Logs: scratch/split4b_before, scratch/split4b_after.
+- In VR (the author): nothing changes with one seat. Hands, grabs, two-handed grips, throws, held props, skewers,
+  holster swaps and the toolgun (ghosts, Brush tool, panel) behave as before, flat and in the headset.
 ## syncfix5: the sync audit's last gaps -- wounds, sounds, the other player's gun lights (syncfix5, 2026-11-21, `agent/syncfix5`)
 
 - No new data either way (no protocol change): each comes from what every client already gets.
@@ -7299,6 +7452,47 @@ add the navmesh where it is smarter: a player spotted nearby, goals by need. Des
 - hotblade_test.sh: 27 of 30, `holster`, `blade_parts` and `superaxe` fail **the same on origin/next's engine**
   (checked: its Quake/ built and run): stale expectations (the hammer's part 2.8/7.0, verts 172/795; the crowbar's and
   chainsaw's vertex counts; the holstered axe found lying), not syncfix5's.
+## split5: splitscreen phase 5, the client and its netcode per seat (split5, 2026-11-21, `agent/split`)
+
+SPLITSCREEN.md section 13 has the details; in short (seats numbered from 0 as in the code):
+
+- **The seat's client** (`clientseat_t`, client.h; `Seat::net`, `seat::netOf`): `cls`, `cl` and the client world's
+  tables (static and temporary entities, light styles, dynamic lights, beams, visible entities, `cl_entities`,
+  `cl_max_edicts`, the update count). `cl_seat` points at the current seat's (`seat::Scope`, C's `CL_SeatSet`); the old
+  names are macros over it, so the ~4,600 uses are unchanged. Nothing else may be named `cl` or `cls` (it fails to
+  compile, never silently): 424 locals and members named `cls` became `klass`, four `cl` locals renamed. Seat 0's client
+  is the game's own as before; seats 1-3's are made on first use, disconnected, with their own message buffer.
+- **The VR client's net state: the seat's parts** (14 new `seat::Part`s): prediction (`vr_predict`), the snapshots read
+  and their interpolation (`vr_netsnap`), the moves sent (`vr_netmove`), the net ragdolls, `vr_client`'s move buttons,
+  throws, entity data and posing move, the preferences sent, voice chat's listen state.
+- Marked shared: the server's halves, scratch, the reset hooks, the demo (seat 0's), the microphone and the voices played
+  (phase 8), the voice menu (9), other players' copies and the drawn effects' memories (phase 7).
+- `vr_seat_test` 70 of 70 (61 + 9: the client follows the seat both ways, a fresh seat's is disconnected with an empty
+  world and its own buffer, seat 1's writes leave seat 0's alone, prediction and interpolation per seat).
+- `seat_state` allowlist 3,697 -> 3,591. Merging next: the pump strokes, barrel heats, slides and wounds of other
+  players marked shared (phase 7).
+- **His answers** (2026-11-21) to the open questions are in SPLITSCREEN.md section 7: layouts customizable, the default
+  from the monitor's aspect; menus and pause options (coop's default: the menu pauses, seat 1 alone the full menu);
+  autosave only; drop-in/out; a default controller layout with aim assist off by default; a VR host with flat seats,
+  last. The branch merges into next once the join screen works and he has tried it. Effort left: 20-29 worker-days.
+- **Before and after** (the merged base `a7a2fb591` and phase 5, same machine, quick builds; QC 0 warnings, Dev and ThinLTO 0
+  warnings): the net
+  self-tests 44 ok / 1 fail on both (netrag's 200 turns within 0.02 degrees: 0.056, already on the base); scenario_check
+  150 run / 0 failed on both; 70 suites (load_models, held/grip, throws, toolgun, the 52 `flat*_test.sh`, the seat test):
+  66 identical (same exit, the same failing checks by name; the seat test 61 -> 70 by its new checks), three differ:
+  flatswap fails on the base only; flatswing 4/1 (8 of 11 knight swings landed) is 5/0 on a rerun (run-to-run, as in
+  split4b); flatxhair's `pixels open` fails after (6 green px, centroid 482.2 vs 480.0; base 5 px, 481.0: the bound
+  is 1.5) twice, the same both times. Its logic checks all pass (the crosshair snapped on the centre at 480.0 270.0 as
+  before), and every pellet check's distance moved (open 0.6 -> 1.5 px, dual 1.6 -> 0.8, flush 0.7 -> 1.8, flushold
+  1.5 -> 0.1): the shared random stream (QC's pellet spread and the client's particles draw from one `rand()`) runs
+  in another order on the new exe, so a pellet's mark lands one pixel inside the crosshair's ring. A fragile pixel
+  check (split4b found flatxhair failing on its base too), not a behaviour change; to look at with phase 7's per-seat
+  render if it stays. **The MP plain suite** (`--base qbase.7 --port 28770`, the same order): 64 of 67 before
+  (mp_ground 15/1, its known grip flake; mp_melee 26/4; mp_loss 15/1), 66 of 67 after (mp_debugviz_listen 7/1: the
+  bot's disarm volumes drawn 55 units off the weapon; 8/0 before): 7/1 and 8/0 on two reruns (a flake). Logs: scratch/split5_before,
+  scratch/split5_after, scratch/split5_rerun.
+- In VR (the author): nothing changes with one seat: single player, coop and deathmatch play, prediction, the other
+  players' movement and bodies, voice chat, demos, as before.
 
 ## mpbugs3: his flat-screen multiplayer notes -- death drops, Dwell in deathmatch, corpses (mpbugs3, 2026-11-21, `agent/mpbugs3`)
 
@@ -8662,6 +8856,43 @@ ROPES.md "Multiplayer", "Tests", "Known limits".
   (hanging wrists 1.6-3.3, ankles 1.8-7.8; swinging 10.5-12.5, 6.4-14.1). rope_climb_test.sh 8+6+6, rope_flat_test.sh,
   mp_test.py ropes 9/9 still pass.
 
+
+## split6: splitscreen phase 6, the loopback grown to 4, the seat loop, server slots (split6, 2026-11-22, `agent/split`)
+
+What it does: SPLITSCREEN.md section 14 (seats 2-4 join a running coop or deathmatch game by `seat_join <pad>` or the
+Debug menu's Network page, take free server slots as network players do, play headless until phase 7, leave and come
+back by name; while more than one seat plays only the level-start coop autosave saves).
+
+- **Merging next twice** (2026-11-22): the Texture Studio's attack on the seat's `+attack`, flat play's new route bits
+  and the busy-hand ironsight rule on the seat's state, the ropes' panel state, the visor's centre panel, netsnap's
+  `interpWay` and the menu's key conflicts on the seat's accessors and bindings; `vr_humlook.cpp`'s and
+  `vr_humstudio.cpp`'s locals renamed off `cl`/`cls` (client.h's macros); 20 newcomers marked seat-shared (section 14).
+- **Before and after** (the before: `dc0b03248`, the merged base with flatxhair's fix; the after: phase 6, then next
+  merged twice; same machine, quick builds, the author's game running, so low-impact mode): the net self-tests 44 ok / 1
+  fail on both (netrag's turn, already on the base); `vr_seat_test` 70/70; `vr_seat_play_test` coop 28/0, deathmatch
+  27/0; 70 suites (load_models, held/grip, throws, toolgun, the 52 `flat*_test.sh`): identical but flatsight (timed out
+  at 25 min on the before run, 12/0 after), flatslide (`flatslidepose` on e1m1 58/2 once, a slide's end crouched 0;
+  60/0 on a rerun: a flake), flatswap (the Knight's Sword fails on both, the failing direction differs run to run) and
+  flatswing (8 of 11 knight swings landed twice after, 9 before: the knight trials' known spread, 7-10 of 11, BACKLOG's
+  random run to run; next's blade starts came in with the merge). scenario_check 184/0 after the first merge; 188/1
+  after the second (bench_crowd_ad's known AD crowd flake, "what it placed is gone after 3.0 s"), 188/0 on a rerun.
+- **The MP plain suite**: the before run's is void (it ran on another agent's base, `bases/mp/qbase.7`, while that agent's
+  test batch used it: its server ran that batch's configs on vrfiringrange; 64 of 67 scenarios failed "server exited
+  waiting for the server on e1m1"). The after, on menuvis's own base (`bases/menuvis/qbase.8`, port 28791) in six chunks
+  of `--only` (each under 40 min): 61 of 66 clean plus netsafe 14/0 (mp_melee 26/0, 26/4 on split5's base). Five
+  failed: mp_ground 15/1 (its known grip flake, also on split5's base), mp_rules 15/1 (`vr_humlook` without its kind:
+  next's, fixed by next's `QVR_OWN`; 16/0 after the second merge), mp_loss 14/2 (10% loss's jumps, 15/1 on split5's
+  base; 16/0 rerun), mp_debugviz_listen 7/1 (the bot's disarm volumes 55 units off, as split5's after once; 8/0 rerun),
+  mp_adspose 11/1 twice (`slides on the sights seen`: 7 missed, then 1; most misses with A's copy sliding fully but the
+  eye-steady and posed-after window missed, one with B's own slide never begun): open, not yet run on a base exe.
+- **What hung before** (the stopped worker's): it waited idle 3.2 hours on its before batch (`split6_suites.sh`, run
+  in the foreground of its turn with no log checks) and again on the after batch, which the coordinator stopped at
+  flatmenu_esc; in the before batch flatsight ran into its 25-minute timeout and the MP suite (a 3-hour timeout) ran
+  57 minutes on the shared base above. Logs: F:/QVR-Parked/2026-11-22/menuvis_split6/ (split6_before, split6_after,
+  split6_after2, split6_final).
+- Dev and ThinLTO 0 warnings, QC 0 warnings.
+- In VR (the author): nothing changes with one seat (single player, coop and deathmatch, demos, saves); seats 2-4 are
+  for tests until the join screen (phase 10) and are not drawn until phase 7.
 ## flathotkeys: hotkeys for the remaining VR interactions, audited; 9 dims the gear lights (agent/flathotkeys, 2026-11-22)
 
 BACKLOG 3: "**Hotkeys for the remaining VR interactions** (2026-11-05): audit what is left (parry, ammo switch, throw,
@@ -8686,6 +8917,33 @@ shove, climb...) and propose a key or leave it VR-only."
 - Test: `Misc/quakevr/flatkeybind_test.sh <agent>` + the gear case (Controls' row with no clash, 9 dims then lights,
   `vr_gear_lights` 0 then 1): 13 passed, 0 failed. Scenario `flat_gear_lights`.
 
+## split7: splitscreen phase 7 part 1, each seat drawn in its tile (split7, 2026-11-22, `agent/split`)
+
+What it does: SPLITSCREEN.md section 15 (in flatscreen play every seat in play drawn in its tile, laid out by
+`scr_splitlayout`, default 0 from the window's aspect; each seat's view, view model, hands and classic HUD from its own
+client world; one seat drawn exactly as before).
+
+- **split6's open item settled**: `mp_adspose` on the base exe (origin/next `986e36d74`'s build, the same QC, menuvis's own
+  base `qbase.8`): 10/2 (`slides on the sights seen` 69 seen 6 missed, and an arm check) then 12/0. The miss is on the base
+  exe too: not the branch's (a flake of the test in low-impact mode). On phase 7's exe once: 6/1, a different start failure
+  ("A never put at" the scenario's spot).
+- **Merging next** (2026-11-22): the replay's room-scale budget (`walkLeft`) on the seat's prediction, the gear-lights key
+  (9) on the seat's flat keys, netsnap's cosmetic memo (the server's) marked seat-shared.
+- **Phase 6 bug found by the 3- and 4-seat runs**: one loopback client socket beyond `maxclientslimit`, so seats 3-4 never
+  connected; one a seat now (net_main.c).
+- **Tests** (phase 7's exe, quick builds, the author's game running: low-impact mode): `seat_render_test.sh` 2 seats 13/0,
+  3 seats 17/0, 4 seats 22/0 (screenshots `qvr-kit/scratch/split7_{2,3,4}seats.png`); `vr_seat_test` 70/0;
+  `seat_play_test.sh` 55/0; flatplay 31/0, visor 37/0, flatxhair 31/0, flathands 76/0 (as split6's); scenario_check 192
+  run, 0 failed; MP chunk on `qbase.8`: netsafe 14/0, coop 12/0, campaign_listen 18/0, flow 17/0, dm 27/0, adspose 6/1
+  (above). Dev and ThinLTO 0 warnings, QC 0 warnings.
+- **Not run this round** (budget): the other flat suites and the rest of the MP suite (their code is untouched with one
+  seat: the one-seat frame takes the same calls).
+- **Left of phase 7** (3-4 days, SPLITSCREEN.md section 15): each seat's own particles and effects, the drawn body and
+  climbing's pins per seat, other players' copies posed once per frame, the visor per seat, shadow and portal caches per
+  view checked.
+- In VR (the author): nothing changes (a headset draws seat 1 alone). Flatscreen with seats (`seat_mockpad 0 1;
+  seat_join 0` in a coop game, maxplayers 2+): the window splits; `scr_splitlayout 1..4` switches the layout,
+  `scr_seatmarkers 1` labels the tiles.
 ## baselinecfg: test runs start from the shipped defaults (agent/baselinecfg, 2026-11-22)
 
 - **What the old baseline did**: the agents' `quakevr/ironwail.cfg.baseline` was a 14,472-line full config
@@ -8769,6 +9027,37 @@ shove, climb...) and propose a key or leave it VR-only."
   press and the one after letting go), flatfg2h 10/1 (key 3: the axe's drawn off hand leaves the grip, 5.95 a frame
   against the launcher's 2.90). ThinLTO 0 warnings.
 
+## split7b: splitscreen phase 7 part 2, each seat's body, pins and effects (split7b, 2026-11-22, `agent/split`)
+
+What it does: SPLITSCREEN.md section 16. Items 1-2 of the brief's 4 done; 3 (sounds per seat listener) and 4 (the visor
+per seat, flat TAA per tile) left for a part 3 (budget).
+
+- **The drawn body per seat**: vr_avatar's posed-body globals are the current seat's; `seat::makeCurrent` calls
+  `avatar::seatSwitched` (two `swapOther`s: the leaving seat's body parked in `Part::AvatarSelf`, the next one's in). The
+  other players' and dolls' bodies are each seat's (`Part::AvatarOthers`). Climbing's drawn pins (`Part::ClimbPins`) and
+  your plates' morphs (`Part::ViewPlates`) too. One seat: no switch, the same globals.
+- **The shared effects fed once per event** (`CL_SeatEffectFirst`, `SEATFX_*` in client.h): Quake's particle effects
+  (r_part.c, with Quake VR's particles behind them), trails and debris trails: the first drawn seat this frame feeds an
+  event, a later seat's identical one is skipped; a seat not drawn feeds nothing. Each drawn seat's torch and flame
+  lights now its own (its relink with its own drawn eye in `r_refdef.vieworg`, tiles only). The toolgun panel and the
+  holster menu drawn in each seat's tile (`VR_FlatSeatPanels`).
+- **Merging next** (twice): the ragdoll's proportioned rigs (data) marked seat-shared; the visor's freed-leaf fix
+  (`state.` -> the seat's `state()`). The first test batch, before that merge, crashed once in scenario_check (the
+  freed view leaf next fixed: `eyeUnderwater` during a map load).
+- **Tests** (quick builds; low-impact mode while the author's game ran): `seat_render_test.sh` 2 seats 20/0, 3 seats 26/0,
+  4 seats 33/0 (each seat's body posed at its own player; an explosion all seats read: 372 particles, as one seat's; one
+  only the last seat reads: its own 372; a trail fed by one seat; screenshots `qvr-kit/scratch/split7b_{2,3,4}seats.png`);
+  `vr_seat_test` 70/0 (its "seat 3 has none of the parts made" checks pass over the parked body: any switch makes it);
+  `seat_play_test.sh` 55/0; flatplay 31/0, visor 37/0, flatxhair 31/0, flathands 76/0; scenario_check 193 run, 0
+  failed; MP chunk on `qbase.8`: netsafe 14/0, coop 12/0, campaign_listen 18/0, flow 17/0, dm 27/0, adspose 12/0, and
+  adspose three more times 12/0 each (part 1's 6/1 "A never put at" not seen again in 4 runs). Dev and ThinLTO 0
+  warnings, QC 0 warnings.
+- **Left of phase 7**: SPLITSCREEN.md section 16's list (the other ~20 Quake VR effect spawners not fed once yet; sounds
+  per seat listener; the visor per seat and flat TAA per tile; the shadow and portal caches with several views; the
+  torch lights per seat on a map with torches by the start).
+- In VR (the author): nothing changes (one seat). Flatscreen with seats (`seat_mockpad 0 1; seat_join 0` in a coop
+  game): each tile shows its own body, its own toolgun panel and holster menu; an explosion both seats see is drawn
+  once.
 ## smallfix5: backlog1122c's item 2, the small test failures (branch agent/smallfix5, 2026-11-22)
 
 All three were the tests, not the game; no player-facing change.
@@ -8792,6 +9081,53 @@ All three were the tests, not the game; no player-facing change.
   printed no verdict in 83 s of game time (its 60 s limit should end it with a FAIL: check the scenario's `cmd` lines run).
 - Checks: gadget_lock 17/0, flatfg2h 11/0, twohand_regrip 7/0; ThinLTO 0 warnings; scenario_check PASS (193 scenes) twice. Its first run crashed once (access violation in vr_visor.cpp eyeUnderwater: during a map load a console print drew the screen with r_viewleaf in the last map's freed leafs); next's visorcrash fix covers it (merged here; this branch's duplicate guard dropped).
 
+## split7c: splitscreen phase 7 part 3, sounds per seat, the effects' spawners, the visor per tile (split7c, 2026-11-22, `agent/split`)
+
+What it does: SPLITSCREEN.md section 17. Phase 7 is done; its leftovers are phase 8 (re-scoped: the listeners came
+into this part).
+
+- **Sounds per seat listener** (snd_dma.c): seats in tiles, each drawn seat's eye a listener (`CL_SeatListeners`); a
+  channel keeps the loudest of its spatializations; a seat's own player's sounds full volume; ambients the loudest
+  seat's leaf's; a sound every seat reads started once (`SEATFX_SOUND`); Steam Audio's voices off with several
+  listeners. Static sounds and underwater muffling stay seat 0's.
+- **Quake VR's effect spawners fed once per event**: `CL_SeatFxBegin`/`CL_SeatFxEnd` around a temporary entity's and a
+  Quake VR message's parse (the bytes read are the event: a later seat's identical one has its particles taken back,
+  both pools); the temporary entities' decals, impacts and haze by type and place; the blood streams and torch sparks
+  run by one seat a frame (`seat::sharedFxFirst`).
+- **The flat visor per seat in its tile** (`VR_VisorSeatPanels` in each seat's pass); flat TAA stays off in tiles.
+- **Merging next**: vr_netmove's `applying` (mpflakes) marked seat-shared for the seat_state check.
+- **Tests** (quick build): `seat_render_test.sh` 2 seats 27/0, 3 seats 34/0, 4 seats 42/0, and the new torches run (2
+  seats on e1m6) 29/0 (sound on at volume 0; screenshots `qvr-kit/scratch/split7c_{2,3,4}seats.png`, `_torches.png`:
+  each tile its own visor); `vr_seat_test` 70/0; `seat_play_test.sh` 55/0; visor 37/0, flatplay 31/0, flatxhair 31/0,
+  flathands 76/0; scenario_check 193 run, 0 failed; MP chunk on qbase.8: netsafe 14/0, coop 12/0, campaign_listen 18/0, flow 17/0, dm 27/0, adspose 12/0. Quick and ThinLTO builds 0 warnings, QC 0 warnings.
+- **Left (phase 8)**: decals and shells made by Quake VR's messages fed once (their particles are), gore's other state;
+  static sounds and underwater muffling per seat; flat TAA per tile; shadow and portal caches with several views.
+- In VR (the author): nothing changes (one seat). Flatscreen with seats (`seat_mockpad 0 1; seat_join 0` in a coop
+  game): each tile has its own visor HUD; a sound is heard from the nearer seat; gore and impacts both seats see are
+  spawned once.
+
+## split8: splitscreen phase 8, the shared memories fed once, muffling per seat, shadows per seat's pass (split8, 2026-11-22, `agent/split`)
+
+What it does: SPLITSCREEN.md section 18 (the phase table and the effort left updated: next phase 9, the menus per
+seat; phase 10's join screen is the one he tries before the merge into next).
+
+- **A repeat known as its parse begins** (`CL_SeatFxBegin` looks ahead for an event another drawn seat fed this frame;
+  `CL_SeatFxRepeat`): the Quake VR messages whose memories are all shared (wounds, blade wounds, weapons gone, hit
+  reactions, gore sounds, particle2) skip a repeat's bytes, so their decals, streams, drips and gore are fed once;
+  tracers, shocks and monsters' flashes keep the seat's own part.
+- **Casings per seat**: each seat's own leave its weapons in its pass, another player's thrown once and never for a
+  local seat's player, run once and drawn in every tile.
+- **Muffling per seat**: each listener's water; a channel muffled as the seat hearing it best hears it (snd_mix.c paints
+  those apart and filters them). Static sounds checked: once, spatialized from every listener.
+- **Shadows**: the blob shadows and the shadow maps built for each drawn seat's pass (a cost: the maps once a seat).
+  Portals and the alias set-up cache already per view.
+- **Flat TAA per tile: moved to phase 11** (one view's history, slots and motion target; a set a seat is half a day+).
+- **Tests** (quick build): `seat_render_test.sh` 2 seats 33/0, 3 seats 40/0, 4 seats 48/0, torches 35/0 (screenshots
+  `qvr-kit/scratch/split8_{2,3,4}seats.png`, `_torches.png`); `vr_seat_test` 70/0; `seat_play_test.sh` 55/0; visor
+  37/0, flatplay 31/0; scenario_check 193 run, 0 failed. Quick build 0 warnings, QC 0 warnings. Not run: ThinLTO, the MP
+  suite chunks (no network or server code changed).
+- In VR (the author): nothing changes (one seat). Flatscreen with seats: a seat under water hears its sounds muffled,
+  the other clear; each seat sees its own casings and blob shadows; gore both seats see is painted once.
 ## gunoffsets: weapon_catch and gunshape with the shipped weapon offsets: the tests' set-ups, not the game (branch agent/gunoffsets, 2026-11-22)
 
 - **weapon_catch "in the air"** (the test was stale): the crowbar is in the air (it floats where impulse 217 puts it, 480 -304
@@ -8840,6 +9176,40 @@ All three were the tests, not the game; no player-facing change.
   inside test is by its nearest triangle's facing; the head's open neck seam may make a deep sphere read as outside.
 - New scene `doorway_grunt` (a grunt beyond that doorway, you south of it).
 
+## split9: splitscreen phase 9, menus and console per seat (split9, 2026-11-22, `agent/split`)
+
+What it does: SPLITSCREEN.md section 19 (the phase table and the effort left updated: next phase 10, the join screen
+he tries before the merge into next). His answer followed: by default only seat 1 opens the full menu and the menu
+pauses coop; both customizable.
+
+- **Where a seat's keys go** (`Key_SeatDest`, keys.c): seat 1's is `key_dest`; a seat 2-4's is its own seat menu or the
+  game, never the full menu or the console. Key events, the pad's stick arrows, the stick's move and look, the centre
+  print and the intermission in a tile read it. One seat in play, or `scr_splitmenu 1`: `key_dest` for all, as before.
+- **The seat menu** (vr_seatmenu.cpp; a seat's part): a seat 2-4's Start opens it in its tile, driven by its pad only:
+  Resume, Look Sensitivity (x0.25-x4), Invert Look (its own; not saved until phase 12's profiles), Controls (its pad's
+  buttons), Leave Seat (asked first; leaves on A's release). The console is seat 1's (`Con_ToggleConsole_f` does
+  nothing for seats 2-4).
+- **The pause**: `scr_splitpause` (archived, default 1: coop; 0 never; 2 coop and deathmatch): with more than one seat,
+  seat 1's full menu or any seat menu holds the server (beside the single-player menu pause, in the physics and the
+  clients' think); never with a network player in the game. Other tiles show "paused: seat n's menu".
+- **`scr_splitmenu`** (archived, default 0): 1 gives every seat's Start the full menu (as before this phase). Debug >
+  Network: "Splitscreen: Seat 2's Menu" (`seat_menu <n>`).
+- **Tests**: `Misc/quakevr/seat_menu_test.sh` (new; coop 31/0, deathmatch 31/0; screenshots
+  `qvr-kit/scratch/split9_coop.png`, `split9_dm.png`: seat 2's menu in its tile, seat 1's tile "paused: seat 2's menu" in
+  coop); `vr_seat_test` 70/0; `seat_play_test.sh` 55/0; `seat_render_test.sh` 2/3/4 seats and torches 156/0;
+  scenario_check 194 run, 0 failed.
+- **Flat suites** (all 52 `flat*_test.sh`, four chunks; quick build, low-impact mode): 40 clean. **flatmenu_esc** 5/2
+  was stale since 11-20 (Options is `m_state` 9 since the IPX page went, the test looked for 10): fixed, 7/0. The other
+  ten failing ones fail the same on the phase's base (`5b6362326`, phase 8 with next merged; run there): flat_fling
+  (the cut head 0 u/s), flatads (launchers 0 of 2; the base's full run timed out at recoil, its section c alone the
+  same 0 of 2), flateject (ssgold; ssg once, not on a rerun), flatfix 15/4, flatfx 8/2 (wid 22, 25 sights), flatgate 3/2,
+  flatlagbob 4/1, flatsweep 382/5, flatvisuals 7/1, flatwall 16/1; flatswap's Knight's Sword (passed on the base once,
+  failed twice here: its known run-to-run flake, split6). None of them touches menus or keys; next's to look at.
+- **MP plain suite** (menuvis's base `bases/menuvis/qbase.8`, six `--only` chunks of 5-7 min): 67 of 68 scenarios clean
+  plus netsafe 14/0; mp_debugviz_listen 7/1 (the bot's disarm volumes off, as split5/6 saw), 7/1 again on a rerun and the same to the unit on the phase's base: not from this phase; next's to look at.
+- Dev and ThinLTO 0 warnings, QC 0 warnings.
+- In VR (the author): nothing changes (one seat). Flatscreen with seats (`seat_mockpad`/`seat_join`, or real pads): a
+  second player's Start opens his own small menu in his tile and pauses coop; your Escape still opens the full menu.
 ## ropes5: flat rope/chain polish from his test session (agent/ropes5, 2026-11-22)
 
 ROPES.md "Tests", "Known limits". His words: chains work well, minor adjustments.
@@ -8902,6 +9272,37 @@ ROPES.md "Tests", "Known limits". His words: chains work well, minor adjustments
   and AD's own monsters'), multiplies by `VR_AD_SHELL_FASTER` 1.3; the Player/Enemy Pellet Speed settings stay 1 and
   multiply on top; vanilla's hitscan untouched. `vr_ad_test 58` now prints `adshots-test: speed PASS|FAIL` (ad_shots
   test's FAIL scan catches it): player 2601 (AD 2000 x 1.3), enemy 1241 (950 x 1.3); at the settings x2: 5210, 2450.
+## split10: splitscreen phase 10, the join screen (branch agent/split, 2026-11-22)
+
+- **Multiplayer > Splitscreen** (flatscreen; with a headset Multiplayer keeps its three rows): the join screen
+  (vr/vr_splitjoin.cpp, `m_splitscreen` appended to `m_state_e`; `menu_splitscreen`; Debug > Network "Splitscreen: Join
+  Screen"). Seat 1 the keyboard and mouse; a controller's A or Start joins the next free seat (2-4), B leaves; a joined
+  controller's Start starts the game, or over a running local multiplayer game goes back to it (drop-in/out). Rows:
+  Game (coop/deathmatch), Map (the Host Game page's levels), Skill, Layout (`scr_splitlayout`, with a picture of the
+  tiles), Start Game (`maxplayers 4`; a running game ends after a question, which the pads answer too), Back to the Game.
+- **The pads are the screen's while it is up** (in_sdl.c `IN_PadsToJoinScreen`, `IN_PadName`/`IN_PadDown`/`IN_PadAxis`):
+  no pad keys reach a menu or seat; their state is kept as read, so the Start that starts the game opens no seat menu.
+  Seats join with no game (`seat::joinPad`) and connect when the game starts (phase 6's CL_SeatFrame); while the screen is
+  up over a single-player game they are not sent away. `SCR_SplitLayoutFor`, `SCR_LayoutTileOf` (gl_screen.c) for the
+  picture.
+- **Tests**: `Misc/quakevr/split_join_test.sh` (new; `vr_split_join_test <2-4> <coop|dm>`): 2 coop 19/0, 3 dm 20/0,
+  4 coop 21/0, 4 dm 21/0 (pictures `qvr-kit/scratch/split10_<n><mode>.png`: the screen, then the tiles).
+  vr_seat_test 70/0, seat_play_test.sh 55/0, seat_render_test.sh 156/0, seat_menu_test.sh 62/0; scenario_check 195 run,
+  0 failed; all 52 flat suites (below). How to try it: SPLITSCREEN.md section 20.
+- **The test baseline**: the tree now runs from `Misc/quakevr/test_baseline.cfg` (copied to `quakevr/ironwail.cfg` and
+  `.baseline`). Of split9's 11 failing flat suites, 10 still fail on the branch and the same, to the unit, on plain
+  origin/next (93ad80d48, built and run in this tree): flat_fling, flatads 6/1, flateject 16/1, flatfix 15/4, flatfx 8/2,
+  flatgate 3/2, flatlagbob 3/2, flatsweep 382/11 (17 known), flatwall 16/1, flatswap (its Knight's Sword flake);
+  flatvisuals 7/1 once, clean in the full run. New with the baseline, also failing on next: flathands 75/1, flatmove 7/3,
+  flatpose 21/1, flatslidelean 25/1, flatswing 4/1, flatxhair 28/3. flatsight (a timeout in the long run) and flatstance
+  (6/1) clean on a rerun here and on next.
+- **MP plain suite** (bases/menuvis/qbase.8, six `--only` chunks): 64 of 69 scenarios clean plus netsafe 14/0;
+  mp_melee 27/3 (the crowbar's parries land; the jittered swing), mp_slide_vr 6/2 and mp_predictslide 12/2 (no slide in
+  B's states) fail the same on origin/next (3ed2c446f): next's or the baseline's, not this phase's; mp_predict 30/1 and
+  mp_voice_lossy 27/1 clean on a rerun (31/0, 28/0).
+- Dev and ThinLTO 0 warnings, QC 0 warnings. agent/split has origin/next 93ad80d48; next has moved since (not merged
+  again after the runs).
+- In VR (the author): nothing changes. Flatscreen with controllers: Multiplayer > Splitscreen.
 
 ## Quest C5i: the Quest's dynres floor 0.65, built and installed for his test (questc5i, 2026-11-22; branch agent/quest)
 
@@ -9409,6 +9810,30 @@ model changes.
 - **Tests**: `dwell_lance_test.sh` 12/0 (new: the beam fired, 6 cells from the pouch's 100). Note for test writers: the
   mock trigger (`vr_mock_button main trigger 1`) did not fire the Lance; `+attack` does.
 
+## split11: splitscreen fixes from his first try (branch agent/split, 2026-11-22)
+
+- **Merged origin/next** (75 commits; one conflict, host.c's SV_Physics condition: both sides' terms). Fixes after it:
+  vr_climb.cpp's `pins()` (next's climb change met phase 7's seat pins), next's new test statics marked seat-shared,
+  the seat_state allowlist tightened (3,585 -> 3,584).
+- **Seat 2 saw the host as id's ranger**: vr_mpavatar's copies are each seat's (`seat::Part::MpAvatars`).
+- **Seat 2 had no hands, weapon or body**: `VR_SetupViewEntities` adds the view entities once a seat, not once a frame.
+- **A hit, burn or water squashed a tile into half its height** (a stale hub frame in the rest): `R_WarpScaleView`'s
+  texture scale from the scene targets' size (`SCR_SceneTargetSize`), not the seat pass's tile-sized `vid`.
+- **Controllers in flat play**: a pad seat's layout (`seat::padLayout`: holster menu on d-pad up, crouch, reload, swap,
+  drop, force grab, flashlight, punch, the left hand on LT) where seat 1's copied bindings leave a button free or as the
+  VR controllers'; `flatplay::seatFrame` steps each controller seat's flat keys (only seat 1's ran); the look stick moves
+  the holster menu's cursor. Keyboard-only still: leans, lie down, shove, quick grenade, bullet time, next ammo, gear
+  lights, push-to-talk, fly camera, toolgun keys (SPLITSCREEN.md section 21 has the list).
+- **Hot-join from a pad**: a pad that left drives no seat; a free pad's Start or A joins a running local game directly
+  (no menu, the press opens nothing); no key repeat for pads no seat polls (a held Start's repeat opened the seat menu
+  as the join screen shut); join screen: Y/Tab shows the layout, help lines for drop-in.
+- **Tests** (Release, Dev 0 warnings, QC 0 warnings; no ThinLTO or flat/MP suites, the new standing rule): vr_seat_test
+  70/0, split_join_test.sh 113/0 (was 81: the pad-only, layout, holster-menu and drop-in stages), seat_play_test.sh 55/0,
+  seat_render_test.sh 200/0 (was 156: own view entities, avatars, flashes; correlation 0.66-0.93 fixed, 0.16/-0.25 with
+  the bug; with the three fixes reverted the three new checks fail), seat_menu_test.sh 62/0 (its and seat_play's "pad
+  back to seat 1" now "drives no seat"); smoke e1m1 VR mock and flat. Pictures `qvr-kit/scratch/split11_join_<n><mode>.png`,
+  `split11_render_<n>seats.png` (normal, then every flash on).
+- In VR (the author): nothing changes. Flatscreen with a controller: SPLITSCREEN.md section 21, "How to try it".
 ## buildaudit: build-speed audit; process starts are the cost (agent/buildaudit, 2026-11-22)
 
 Full write-up: `BUILD_SPEED.md` (measurements, top TUs and headers, what landed, what's proposed).
@@ -9752,6 +10177,22 @@ Runs on origin/next 2de8233f1 (Release no-LTO, the shipped-defaults baseline). M
   plays through stb_vorbis, no error: 12/0. music_test 7/0; vr_menu_path_check 0 missing; Android native build compiles.
 - Installer (`QuestFiles.MusicFormats`, on agent/questinstall, not on next): add `.ogg` there when both are merged.
 
+## split12 (2026-11-23): splitscreen fixes from his second try (agent/split)
+
+- Merged origin/next (300 commits: Zancle phase 6's ZA_ calls against the seats' renames, token-merged with the base;
+  ropes7's pole slides made each seat's, `TwoHand::poleSlides`; next's 125 new file-scope renderer/platform/GL globals
+  `--accept`ed into seat_state's allowlist: the shader queue, r_world's lit-split and bmodel batching, dlightmap, tonemap
+  probes, stereo/foveation, Android; the seat files moved to Zancle). seat_render_test 200/0 right after.
+- Fixed: the level-exit crash (every seat's client world cleared with the hunk), seat 1's doubled sighted mouse (r_refdef
+  each seat's), ragdolls/rigged enemies per seat (swap lists), obituaries (fallback line, broadcasts once to the local
+  seats), mock pads over a plugged-in controller. Details and how to try: SPLITSCREEN.md section 22.
+- Not fixed: items 1-2 of his try (seat 1's hands seen at seat 2's hands; seat 2's ghost gun and alternating ammo
+  screen). Likely the same family (a shared per-entity or per-frame record of the hands / held weapon / ammo screen,
+  written by each seat's pass): `vr_view_internal.hpp`'s `inline Entities entities` and `rigHands` (one set of view
+  entities for all seats), the ammo screen's per-frame guards (`pouchCounterFrame`), mpavatar's own-hands paths.
+- Tests: seat_play_test.sh 63/0 (coop 33: the exit, intermission, next map, no stale world; dm 30: the obituary once and
+  whole; the exit check fails with the fix off: 2 frames on seat 2's old world), seat_render_test.sh 211/0 (r_refdef
+  each seat's, 11 new), vr_seat_test 70/0, split_join_test.sh 113/0. Screenshots: qvr-kit/scratch/split12_*.png.
 ## questreal2: the Quest installer passes on the real headset; adb push, folder groups, the game's own folders (agent/questinstall, 2026-11-23)
 
 Follows "questreal" above. origin/next merged again (Ogg on the Quest): `QuestFiles.MusicFormats` = WAV + Ogg (MP3 stays);
@@ -9866,6 +10307,17 @@ Runs on origin/next 27fce84a7 (Release no-LTO, the shipped-defaults baseline). M
 - Smoke: `mp_test.py suite --only` the six touched scenarios and mp_coop: mp_suite passed (netsafe 14/0, coop 12/0,
   flow 17/0, melee 30/0, slide_vr 8/0, predict 31/0, predictclimb 29/0, predictslide 14/0). flatswing 4/0.
 
+## split13 (2026-11-23): splitscreen hands, ghost gun, ammo screens (agent/split)
+
+- Merged origin/next (one conflict, vr_flatsight.cpp: next's wall-turned hotspot keep against the seats' `st()`).
+- Fixed split12's items 1-2: the view's drawn state (view entities, rigged hands, eases, once-a-frame guards, 39
+  variables) moved into `SeatView`, each seat's (`seat::Part::View`; a scripted rename to accessors,
+  scratch/split13_seatview.py); queued 3D texts drawn in their own seat's pass. Root cause: each seat's move sent its
+  hands from the one shared set, so both sent seat 2's. Details: SPLITSCREEN.md section 23.
+- Tests: seat_render_test.sh 255/0 (2, 3, 4 seats, torches; Step::Hands new: own hands/gun once, no foreign or ghost,
+  ammo screen on its gun same text 8/8 frames, avatar hands 1-6 units from the other seat's own vs ~100 with the bug).
+  Not run with the fix reverted (the refactor is not a one-line revert). The anim/ragdoll test is written but not
+  working (its grunt never found; `vr_seat_render_test 2 anim`, not in the .sh).
 ## ropes8a: poles grip, solid, textured, level and slanted; flat W/S climbing (agent/ropes8a, 2026-11-23)
 
 His flat notes 2026-11-23, items 4-8. ROPES.md "Poles" (the ropes8a paragraph), "Climbing (flat-screen)", "Tests".
@@ -12167,6 +12619,19 @@ A left-hander's saved config (stick swap etc. on, the new setting off) now shows
 Tests: `vr_button_swap_test` (13 cases + names: 17 passed, 0 failed): A/X jump off/on, the reloads follow the hand
 pressed, B/Y and stick clicks, trigger unchanged, flips while held leave no key or reload stuck. `settings_page_test.py` (23/0): the installer's Left-handed sets it,
 the saved config keeps it, Right-handed clears it. Installer manifest (help text) and menu_paths.txt refreshed.
+
+## split15 (2026-11-24): splitscreen brought up to date with next (agent/split)
+
+- Merged origin/next (420 commits) into agent/split: 41 conflict hunks in 13 files, both sides kept (next's features
+  through the seats' accessors); qvr_checks' seat_state scanner ported onto next's Zancle statics.cpp.
+- next's new per-player state moved into the seat: `seat::Part::FlatSwim`, `LanceCharge` (hum and model tips shared),
+  `WeaponWheel` (drawn in each seat's pass), `ClimbRope` (the let-go pass); twohand's blade fingers/down into `TwoHand`;
+  view_hands' blade blend and rope grasp key into `ViewHands`; new `keydown`/`keybindings`/`in_jump` reads go through the
+  seat (button swap, message tokens, throw key). Headset/game-folder/scratch state marked seat-shared; next's renderer,
+  diagnostic and test globals accepted into the allowlist. Details: SPLITSCREEN.md section 24.
+- Tests: seat_render_test.sh 255/0, seat_play_test.sh 63/0, vr_seat_test 70/0, split_join_test.sh 113/0 (all as
+  split13), flat smoke on e1m1 clean, mp_coop 12/0, checklist_tests_check 90/0, checklist_fold_check 33/0,
+  scenario_check 179/181 (the 2 Quoth kellbase scenes: the kit base has no kellbase1.bsp; not the merge's).
 ## flatembed: flat blades stick again, the hand stays on the grip, fire pulls it out (agent/flatembed, 2026-11-24)
 
 His decision (2026-11-24): bring back flatscreen embedding; attack with a blade stuck and the hand on it retracts the hand

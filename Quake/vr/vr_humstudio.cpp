@@ -106,8 +106,11 @@ struct Studio
     gfx::Picture pictures[numKeys]; // each key's skin view
     za::Vector<unsigned char> rgba; // (the skin view's pixels)
 };
+// seat-shared: the Texture Studio, one editor (seat 1's mouse and headset)
 Studio st;
+// seat-shared: with st
 char statusText[256];
+// seat-shared: with st
 char rowText[96];
 
 cvar_t* const valueCvars[6] = {&vr_humstudio_r, &vr_humstudio_g, &vr_humstudio_b, &vr_humstudio_strength,
@@ -985,12 +988,12 @@ void studioDraw2D()
             const int t = (y * s->h / pic.height) * s->w + x * s->w / pic.width; // (another skin of its key's size: stretched)
             const unsigned c = d_8to24table[s->texels[static_cast<za::SizeT>(t)]];
             float rgb[3] = {static_cast<float>(c & 255u), static_cast<float>((c >> 8) & 255u), static_cast<float>((c >> 16) & 255u)};
-            const unsigned cls = classAt(*s, t);
+            const unsigned klass = classAt(*s, t);
             const float tint[3][3] = {{0.f, 0.f, 0.f}, {30.f, 230.f, 60.f}, {50.f, 100.f, 255.f}};
-            const float k = st.mark[static_cast<za::SizeT>(t)] ? 0.8f : cls != 0 ? 0.4f : 0.f;
+            const float k = st.mark[static_cast<za::SizeT>(t)] ? 0.8f : klass != 0 ? 0.4f : 0.f;
             for(int i = 0; i < 3; i++)
             {
-                const float to = st.mark[static_cast<za::SizeT>(t)] ? (i == 2 ? 30.f : 240.f) : tint[cls][i];
+                const float to = st.mark[static_cast<za::SizeT>(t)] ? (i == 2 ? 30.f : 240.f) : tint[klass][i];
                 rgb[i] = rgb[i] + (to - rgb[i]) * k;
             }
             unsigned char* px = &st.rgba[static_cast<za::SizeT>((y * pic.width + x) * 4)];

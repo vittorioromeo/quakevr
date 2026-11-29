@@ -694,9 +694,9 @@ void flailInfo_f()
     progs::ServerVm vm;
     int handles = 0, heads = 0, paired = 0, orphans = 0, bare = 0;
     progs::forEachEdict(svs.maxclients + 1, [&](edict_t* e) {
-        const char* cls = PR_GetString(e->v.classname);
-        const bool head = !ZA_STRCMP(cls, "vr_flailhead");
-        const bool handle = !ZA_STRCMP(cls, "thrown_weapon") && !ZA_STRCMP(PR_GetString(e->v.model), qvr::admelee::flailModel);
+        const char* klass = PR_GetString(e->v.classname);
+        const bool head = !ZA_STRCMP(klass, "vr_flailhead");
+        const bool handle = !ZA_STRCMP(klass, "thrown_weapon") && !ZA_STRCMP(PR_GetString(e->v.model), qvr::admelee::flailModel);
         if(!head && !handle)
         {
             return;

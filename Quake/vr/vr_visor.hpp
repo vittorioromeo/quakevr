@@ -22,6 +22,7 @@ namespace qvr::visor
 
 // The visor is the HUD now: flatscreen play, vr_flat_visor, in a map (not its intermission), viewsize under 120, no CSQC HUD.
 [[nodiscard]] bool active();
+[[nodiscard]] bool booted(); // the current seat's panels powered on (their boot sweep done: vr_flat_visor_boot)
 
 // The notify lines are the visor's (vr_flat_visor_log), not the screen's top left.
 [[nodiscard]] bool logShown();
@@ -58,6 +59,9 @@ void headsetCenterStatus(); // (vr_center_panel_info's)
 // A hit on him (VR_OnDamage: the server's damage message, its armor and blood): the visor's glitch and shake. Only a real
 // hit does it, never health going down by itself (a megahealth's overheal ticking away).
 void onDamage(int armor, int blood);
+
+// vr_seat_test: the current seat's hits the visor has not taken yet (onDamage's armor and blood since its frame).
+[[nodiscard]] int damagePending();
 
 // vr_flat_visor_report, vr_flat_visor_fx.
 void init();

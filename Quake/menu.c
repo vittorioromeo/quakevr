@@ -93,7 +93,6 @@ extern char crosshair_char;
 extern qboolean quake64;
 
 enum m_state_e m_state;
-extern qboolean	keydown[256];
 float m_mousex, m_mousey;
 int m_lastkey = -1; // last key pressed
 qboolean m_ignoremouseframe;
@@ -838,7 +837,7 @@ qboolean M_List_Key (menulist_t *list, int key)
 	case K_BACKSPACE:
 		if (list->search.len)
 		{
-			if (keydown[K_CTRL])
+			if (Key_Seat ()->down[K_CTRL])
 				M_List_ClearSearch (list);
 			else
 			{
@@ -1134,6 +1133,11 @@ M_ToggleMenu_f
 */
 void M_ToggleMenu_f (void)
 {
+	if (CL_SeatIndex () != 0 && VR_SeatMenusOn ()) // QVR: splitscreen phase 9: a seat 2-4's togglemenu: its seat menu
+	{
+		VR_SeatMenuToggle ();
+		return;
+	}
 	m_entersound = true;
 
 	if (key_dest == key_menu)
@@ -2041,7 +2045,7 @@ void M_Maps_Draw (void)
 	namecols = (int) CLAMP (14, mapsmenu.cols * 0.375f, 56) & ~1;
 	desccols = mapsmenu.cols - 1 - namecols;
 
-	if (!keydown[K_MOUSE1])
+	if (!Key_Seat ()->down[K_MOUSE1])
 		mapsmenu.scrollbar_grab = false;
 
 	M_List_Update (&mapsmenu.list);
@@ -2227,7 +2231,7 @@ void M_Maps_Mousemove (float cx, float cy)
 
 	if (mapsmenu.scrollbar_grab)
 	{
-		if (!keydown[K_MOUSE1])
+		if (!Key_Seat ()->down[K_MOUSE1])
 		{
 			mapsmenu.scrollbar_grab = false;
 			return;
@@ -2381,12 +2385,14 @@ void M_Skill_Mousemove (float cx, float cy)
 /* MULTIPLAYER MENU */
 
 int	m_multiplayer_cursor;
-#define	MULTIPLAYER_ITEMS	3
+#define	MULTIPLAYER_ITEMS	(M_Splitscreen_Shown () ? 4 : 3) // QVR: splitscreen phase 10: the Splitscreen row (flatscreen)
 
 
 void M_Menu_MultiPlayer_f (void)
 {
 	IN_DeactivateForMenu();
+	if (m_multiplayer_cursor >= MULTIPLAYER_ITEMS) // QVR: (the Splitscreen row gone: a headset since)
+		m_multiplayer_cursor = 0;
 	key_dest = key_menu;
 	m_state = m_multiplayer;
 	m_entersound = true;
@@ -2402,6 +2408,13 @@ void M_MultiPlayer_Draw (void)
 	M_DrawPic ( (320-p->width)/2, 4, p);
 	M_DrawBigRowBar (72, 32, "gfx/mp_menu.lmp", m_multiplayer_cursor); // QVR: Menu Look
 	M_DrawRowsPic (72, 32, "gfx/mp_menu.lmp");
+	if (M_Splitscreen_Shown ()) // QVR: splitscreen phase 10: the fourth row, in the rows' letters when they have them
+	{
+		if (VR_BigFont_CanDraw ("SPLITSCREEN"))
+			VR_BigFont_Draw (72, 32 + 3 * 20, "SPLITSCREEN");
+		else
+			M_PrintEx (74, 32 + 3 * 20 + 1, 16, "SPLITSCREEN");
+	}
 
 	M_DrawQuakeCursor (54, 32 + m_multiplayer_cursor * 20);
 
@@ -2451,6 +2464,10 @@ void M_MultiPlayer_Key (int key)
 
 		case 2:
 			M_Menu_Setup_f ();
+			break;
+
+		case 3: // QVR: splitscreen phase 10
+			M_Menu_Splitscreen_f ();
 			break;
 		}
 	}
@@ -3827,7 +3844,7 @@ void M_AdjustSliders (int dir)
 		break;
 
 	case OPT_ALWAYSMLOOK:
-		if ((in_mlook.state & 1) || freelook.value)
+		if ((CL_SeatInput()->mlook.state & 1) || freelook.value)
 		{
 			Cvar_SetValueQuick (&freelook, 0.f);
 			Cbuf_AddText("-mlook");
@@ -4445,7 +4462,7 @@ static void M_Options_DrawItem (int y, int item)
 		break;
 
 	case OPT_ALWAYSMLOOK:
-		M_DrawCheckbox (x, y, (in_mlook.state & 1) || freelook.value);
+		M_DrawCheckbox (x, y, (CL_SeatInput()->mlook.state & 1) || freelook.value);
 		break;
 
 	case OPT_LOOKSTRAFE:
@@ -4781,7 +4798,7 @@ void M_Options_Draw (void)
 	float alpha;
 	qpic_t	*p;
 
-	if (slider_grab && !keydown[K_MOUSE1])
+	if (slider_grab && !Key_Seat ()->down[K_MOUSE1])
 		M_ReleaseSliderGrab ();
 
 	M_Options_UpdateLayout ();
@@ -4879,7 +4896,7 @@ static void M_Options_ResetDefaults (void)
 
 void M_Options_Key (int k)
 {
-	if (!keydown[K_MOUSE1])
+	if (!Key_Seat ()->down[K_MOUSE1])
 		M_ReleaseSliderGrab ();
 
 	if (slider_grab)
@@ -5012,7 +5029,7 @@ void M_Options_Mousemove (float cx, float cy)
 	if (slider_grab)
 	{
 		float frac;
-		if (!keydown[K_MOUSE1])
+		if (!Key_Seat ()->down[K_MOUSE1])
 		{
 			M_ReleaseSliderGrab ();
 			return;
@@ -5444,7 +5461,7 @@ void M_UnbindCommand (const char *command)
 
 	for (j = 0; j < MAX_KEYS; j++)
 	{
-		b = keybindings[j];
+		b = Key_Seat ()->bindings[j];
 		if (!b)
 			continue;
 		if (!strcmp (b, command) )
@@ -5516,10 +5533,10 @@ static qboolean M_Keys_Clash (const menukeybind_t *item, int key, char *out, siz
 				q_snprintf (out, size, "! %s is also %s", Key_KeynumToFriendlyString (key), VR_FlatKeyLabel (other));
 			return true;
 		}
-		if (!keybindings[key] || !keybindings[key][0])
+		if (!Key_Seat ()->bindings[key] || !Key_Seat ()->bindings[key][0])
 			return false;
 		flatname = VR_FlatKeyLabel (flat);
-		bindname = M_Keys_CommandName (keybindings[key]);
+		bindname = M_Keys_CommandName (Key_Seat ()->bindings[key]);
 	}
 	else
 	{
@@ -6531,6 +6548,44 @@ episode_t	rogueepisodes[] =
 	{"Deathmatch Arena", 16, 1}
 };
 
+// QVR: splitscreen phase 10: the Host Game page's levels for the join screen (vr/vr_splitjoin.cpp), the game's own
+static const level_t *M_NetLevels (int *count)
+{
+	if (hipnotic)
+	{
+		*count = (int) countof (hipnoticlevels);
+		return hipnoticlevels;
+	}
+	if (rogue)
+	{
+		*count = (int) countof (roguelevels);
+		return roguelevels;
+	}
+	*count = (int) countof (levels);
+	return levels;
+}
+
+int M_NetLevelCount (void)
+{
+	int n;
+	M_NetLevels (&n);
+	return n;
+}
+
+const char *M_NetLevelName (int i)
+{
+	int n;
+	const level_t *l = M_NetLevels (&n);
+	return i >= 0 && i < n ? l[i].name : "";
+}
+
+const char *M_NetLevelDesc (int i)
+{
+	int n;
+	const level_t *l = M_NetLevels (&n);
+	return i >= 0 && i < n ? l[i].description : "";
+}
+
 int	startepisode;
 int	startlevel;
 int maxplayers;
@@ -7242,7 +7297,7 @@ void M_Mods_Draw (void)
 	int namecols, desccols;
 	int flash;
 
-	if (!keydown[K_MOUSE1])
+	if (!Key_Seat ()->down[K_MOUSE1])
 		modsmenu.scrollbar_grab = false;
 
 	M_Mods_UpdateLayout ();
@@ -7445,7 +7500,7 @@ void M_Mods_Mousemove (float cx, float cy)
 
 	if (modsmenu.scrollbar_grab)
 	{
-		if (!keydown[K_MOUSE1])
+		if (!Key_Seat ()->down[K_MOUSE1])
 		{
 			modsmenu.scrollbar_grab = false;
 			return;
@@ -7930,6 +7985,30 @@ void M_RefreshBounds (void)
 		M_UpdateBounds ();
 }
 
+/*
+================
+M_BeginMenuLook, M_EndMenuLook
+
+QVR: the menus' look, one for every menu drawn: seat 1's full menu (M_DrawPanel) and, splitscreen, seats 2-4's own
+menus in their tiles (vr_seatmenu.cpp; splitmenu, item 8). The browns turned red (vr_menu_recolor: Quake VR:
+UNLEASHED's colours), and over a see-through background (scr_menubgalpha below about a half) the text gets a dark
+outline, the stronger the fainter the background, to stay readable over the game. Begin returns whether the red was
+on before it, for End to put back.
+================
+*/
+qboolean M_BeginMenuLook (void)
+{
+	qboolean was = Draw_SetMenuRecolor (true);
+	draw_textoutline = CLAMP (0.f, (0.55f - scr_menubgalpha.value) / 0.45f, 1.f);
+	return was;
+}
+
+void M_EndMenuLook (qboolean was)
+{
+	draw_textoutline = 0.f;
+	Draw_SetMenuRecolor (was);
+}
+
 void M_DrawPanel (void)
 {
 	qboolean recolor; // QVR
@@ -7938,11 +8017,7 @@ void M_DrawPanel (void)
 		return;
 
 	M_UpdateBounds ();
-	recolor = Draw_SetMenuRecolor (true); // QVR: the menus' browns turned red (vr_menu_recolor)
-
-	// QVR: over a see-through background (scr_menubgalpha below about a half), the text gets a dark
-	// outline, the stronger the fainter the background, to stay readable over the game.
-	draw_textoutline = CLAMP (0.f, (0.55f - scr_menubgalpha.value) / 0.45f, 1.f);
+	recolor = M_BeginMenuLook (); // QVR
 
 	if (!m_recursiveDraw)
 	{
@@ -8061,6 +8136,10 @@ void M_DrawPanel (void)
 		M_Autosaves_Draw ();
 		break;
 
+	case m_splitscreen: // QVR: splitscreen phase 10
+		M_Splitscreen_Draw ();
+		break;
+
 	case m_bindsetup: // QVR
 		VR_BindSetup_Draw ();
 		break;
@@ -8068,8 +8147,7 @@ void M_DrawPanel (void)
 
 	VR_MenuDrawOverlay (); // QVR: the "Back to game" button
 	VR_MenuDrawStatus (); // QVR: the status box (vr_menu_status)
-	draw_textoutline = 0.f; // QVR
-	Draw_SetMenuRecolor (recolor); // QVR
+	M_EndMenuLook (recolor); // QVR
 
 	if (m_entersound)
 	{
@@ -8216,6 +8294,10 @@ void M_Keydown (int key, qboolean repeat)
 		M_Autosaves_Key (key);
 		return;
 
+	case m_splitscreen: // QVR: splitscreen phase 10
+		M_Splitscreen_Key (key);
+		return;
+
 	case m_bindsetup: // QVR
 		VR_BindSetup_Key (key);
 		return;
@@ -8346,6 +8428,10 @@ void M_Mousemove (int screenx, int screeny)
 
 	case m_autosaves: // QVR
 		M_Autosaves_Mousemove (x, y);
+		return;
+
+	case m_splitscreen: // QVR: splitscreen phase 10
+		M_Splitscreen_Mousemove ((int) x, (int) y);
 		return;
 
 	case m_bindsetup: // QVR: the screen reads m_mousex, m_mousey as it draws

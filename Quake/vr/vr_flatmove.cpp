@@ -10,6 +10,7 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_engine.hpp"
+#include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flatspeedfov.hpp"
@@ -38,8 +39,6 @@
 
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
-
-extern "C" qboolean keydown[MAX_KEYS];             // keys.c
 extern "C" int Key_StringToKeynum(const char* str); // keys.c
 extern "C" cvar_t sv_maxspeed;                      // sv_user.c
 
@@ -71,7 +70,7 @@ constexpr float leanAheadKeep = 2.f;   // and this far short of a wall ahead
 // held at 4 times, the move a little off the screen's axis there rather than a spin.
 constexpr float lookPoleCos = 0.25f;
 
-bool leanHitOff = false; // vr_flatlean_test: the same shot with his box alone
+bool leanHitOff = false; // seat-shared: a test's own (one at a time); vr_flatlean_test: the same shot with his box alone
 
 // -------------------------------------------------------------------------------------------------------------- client
 
@@ -278,12 +277,24 @@ struct LeanMouseTest
     float cvarWas{1.f};
 };
 
-struct ClientState
+// splitscreen: the flat camera's lean, the slide's view and the view last seen are each seat's (seat::Part::FlatView).
+struct FlatView
 {
     SeenView seen;
-    LeanMouseTest leanMouseTest;
     Lean lean;
     SlideView slide;
+};
+
+// splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::FlatView)
+[[nodiscard]] FlatView& seatView()
+{
+    return seat::part<FlatView>(seat::current(), seat::Part::FlatView);
+}
+
+// The tests' state (one test at a time).
+struct ClientState
+{
+    LeanMouseTest leanMouseTest;
     SlideTest slideTest;
     SlideHitTest slideHitTest;
     RoughTest roughTest;
@@ -295,7 +306,7 @@ struct ClientState
     LadderTest ladderTest;
 };
 
-ClientState client;
+ClientState client; // seat-shared: the frame-driven tests' own (one at a time)
 
 [[nodiscard]] bool keyHeld(const cvar_t& c)
 {
@@ -376,7 +387,7 @@ ClientState client;
 
 void stepLean(bool on, float dt)
 {
-    Lean& l = client.lean;
+    Lean& l = seatView().lean;
     const bool kl = on && keyHeld(vr_flat_key_lean_left);
     const bool kr = on && keyHeld(vr_flat_key_lean_right);
     int want = 0;
@@ -457,7 +468,7 @@ void stepLean(bool on, float dt)
 
 void stepSlideView(bool on, float dt)
 {
-    SlideView& v = client.slide;
+    SlideView& v = seatView().slide;
     const float time = za::clamp(vr_flat_slide_body_time.value, 0.05f, 1.f);
     const float want = on && slidePose() ? 1.f : 0.f;
     if(dt > 0.f)
@@ -742,11 +753,11 @@ void slideHitTestFrame()
             cl.viewangles[YAW] = 0.f;
             if(++t.frames == 36)
             {
-                const char* cls = t.which == 0 ? "vr_crate" : "monster_army";
+                const char* klass = t.which == 0 ? "vr_crate" : "monster_army";
                 float best = 96.f;
                 progs::forEachEdict(1, [&](edict_t* e) {
                     const float d = glm::length(glm::vec2{e->v.origin[0] - aheadX, e->v.origin[1] - laneY});
-                    if(!ZA_STRCMP(PR_GetString(e->v.classname), cls) && d < best)
+                    if(!ZA_STRCMP(PR_GetString(e->v.classname), klass) && d < best)
                     {
                         best = d;
                         t.target = NUM_FOR_EDICT(e);
@@ -754,7 +765,7 @@ void slideHitTestFrame()
                 });
                 if(!t.target)
                 {
-                    q_snprintf(line, sizeof(line), "no %s 200 units ahead", cls);
+                    q_snprintf(line, sizeof(line), "no %s 200 units ahead", klass);
                     testCheck(t.tally, tag, false, line);
                     next(99);
                     break;
@@ -1239,7 +1250,7 @@ void leanTestFrame()
     switch(t.phase)
     {
         case 1:
-            client.lean.cmdR = true;
+            seatView().lean.cmdR = true;
             next(2);
             break;
         case 2: // a full lean right, in the open
@@ -1250,9 +1261,9 @@ void leanTestFrame()
                 const glm::vec3 straight{pl.origin[0], pl.origin[1], pl.origin[2] + cl.viewheight - flatplay::crouchDrop()};
                 const float side = glm::dot(s.head - straight, levelRight(cl.viewangles[YAW]));
                 q_snprintf(line, sizeof(line), "leant right: the eye %.1f units right (of %.0f), roll %.1f (of %.0f), down %.1f",
-                    side, full, client.lean.roll, vr_flat_lean_angle.value, straight.z - s.head.z);
+                    side, full, seatView().lean.roll, vr_flat_lean_angle.value, straight.z - s.head.z);
                 testCheck(t.tally, tag,
-                    za::abs(side - full) < 0.5f && za::abs(client.lean.roll - vr_flat_lean_angle.value) < 0.1f, line);
+                    za::abs(side - full) < 0.5f && za::abs(seatView().lean.roll - vr_flat_lean_angle.value) < 0.1f, line);
                 // The server: a line from his right past his box's side, at the leant head's height, meets him.
                 progs::ServerVm vm;
                 edict_t* e = progs::localPlayer();
@@ -1283,13 +1294,13 @@ void leanTestFrame()
             {
                 const float v = za::sqrt(cl.velocity[0] * cl.velocity[0] + cl.velocity[1] * cl.velocity[1]);
                 Cbuf_InsertText("-forward\n");
-                client.lean.cmdR = false;
+                seatView().lean.cmdR = false;
                 t.leantSpeed = v;
                 next(4);
             }
             break;
         case 4: // straight again, the speed back
-            if(inPhase > 0.3 && client.lean.dist == 0.f)
+            if(inPhase > 0.3 && seatView().lean.dist == 0.f)
             {
                 Cbuf_InsertText("+forward\n");
                 next(5);
@@ -1327,7 +1338,7 @@ void leanTestFrame()
                 const glm::vec3 to = o + r * (t.wallSide * (frac * 2048.f - 17.f));
                 q_snprintf(line, sizeof(line), "setpos %.1f %.1f %.1f\n", to.x, to.y, to.z);
                 Cbuf_InsertText(line);
-                (toLeft ? client.lean.cmdL : client.lean.cmdR) = true;
+                (toLeft ? seatView().lean.cmdL : seatView().lean.cmdR) = true;
                 next(7);
             }
             break;
@@ -1339,18 +1350,18 @@ void leanTestFrame()
                 const trace_t tr = worldtrace::world(s.head, s.head + r * (t.wallSide * 64.f));
                 const float gap = tr.fraction * 64.f;
                 const float margin = za::clamp(vr_flat_lean_margin.value, 0.f, 16.f);
-                const float leant = t.wallSide * client.lean.dist;
+                const float leant = t.wallSide * seatView().lean.dist;
                 q_snprintf(line, sizeof(line), "leant %s into a wall: the eye %.1f units off it (margin %.0f; upright %.1f), lean %.1f of %.0f",
                     t.wallSide < 0.f ? "left" : "right", gap, margin, gap + leant, leant, full);
                 testCheck(t.tally, tag, gap > margin - 0.6f && leant > 0.f && leant < full - 1.f, line);
-                client.lean.cmdL = client.lean.cmdR = false;
+                seatView().lean.cmdL = seatView().lean.cmdR = false;
                 next(8);
             }
             break;
         case 8: // straight again by the wall: lean away from it
         case 10:
         case 12:
-            if(inPhase > 0.1 && client.lean.dist == 0.f)
+            if(inPhase > 0.1 && seatView().lean.dist == 0.f)
             {
                 if(t.phase == 10)
                 {
@@ -1359,7 +1370,7 @@ void leanTestFrame()
                     cl.viewangles[YAW] = anglemod(cl.viewangles[YAW] - 90.f * t.wallSide);
                 }
                 const bool right = t.phase == 8 ? t.wallSide < 0.f : t.phase == 10;
-                (right ? client.lean.cmdR : client.lean.cmdL) = true;
+                (right ? seatView().lean.cmdR : seatView().lean.cmdL) = true;
                 next(t.phase + 1);
             }
             break;
@@ -1371,7 +1382,7 @@ void leanTestFrame()
                 const hands::State& s = hands::current();
                 const entity_t& pl = cl_entities[cl.viewentity];
                 const glm::vec3 straight{pl.origin[0], pl.origin[1], pl.origin[2] + cl.viewheight - flatplay::crouchDrop()};
-                const float way = client.lean.cmdR ? 1.f : -1.f;
+                const float way = seatView().lean.cmdR ? 1.f : -1.f;
                 const float out = way * glm::dot(s.head - straight, levelRight(cl.viewangles[YAW]));
                 // All of the lean, or as far as the hall leaves room that way (leanRoom's lines: the eye, under it, the
                 // weapon's place ahead -- facing the wall, its line sideways can meet the wall's trim), most of it at least.
@@ -1380,7 +1391,7 @@ void leanTestFrame()
                 q_snprintf(line, sizeof(line), "%s, leant %s: the eye %.1f units out (of %.0f; room for %.1f)",
                     t.phase == 9 ? "a wall at his side" : "facing a wall he stands against", way > 0.f ? "right" : "left", out, full, room);
                 testCheck(t.tally, tag, za::abs(out - want) < 0.5f && want > full * 0.75f, line);
-                client.lean.cmdL = client.lean.cmdR = false;
+                seatView().lean.cmdL = seatView().lean.cmdR = false;
                 next(t.phase == 13 ? 99 : t.phase + 1);
             }
             break;
@@ -1442,24 +1453,24 @@ void leanMouseTestFrame()
     switch(t.phase)
     {
         case 1: // the step's lean, pitch and setting; then two views built as they stand
-            client.lean.cmdL = st.lean < 0;
-            client.lean.cmdR = st.lean > 0;
+            seatView().lean.cmdL = st.lean < 0;
+            seatView().lean.cmdR = st.lean > 0;
             Cvar_SetValueQuick(&vr_flat_lean_mouse, st.on ? 1.f : 0.f);
             cl.viewangles[PITCH] = st.pitch;
-            if(client.lean.lin == static_cast<float>(st.lean) &&
-                za::abs(client.lean.roll - static_cast<float>(st.lean) * leanFullAngle()) < 1e-3f)
+            if(seatView().lean.lin == static_cast<float>(st.lean) &&
+                za::abs(seatView().lean.roll - static_cast<float>(st.lean) * leanFullAngle()) < 1e-3f)
             {
-                t.seenAt = client.seen.count;
+                t.seenAt = seatView().seen.count;
                 next(2);
             }
             break;
         case 2:
             cl.viewangles[PITCH] = st.pitch;
-            if(client.seen.count >= t.seenAt + 2)
+            if(seatView().seen.count >= t.seenAt + 2)
             {
-                t.before = client.seen.angles;
+                t.before = seatView().seen.angles;
                 t.lookBefore = glm::vec3{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
-                t.turnsAt = client.seen.turns;
+                t.turnsAt = seatView().seen.turns;
                 IN_MockMouseMotion(st.dx, st.dy);
                 next(3);
             }
@@ -1467,16 +1478,16 @@ void leanMouseTestFrame()
         case 3: // the move taken: then the view built from it
             if(cl.viewangles[PITCH] != t.lookBefore.x || cl.viewangles[YAW] != t.lookBefore.y)
             {
-                t.turned = client.seen.turns - t.turnsAt;
-                t.seenAt = client.seen.count;
+                t.turned = seatView().seen.turns - t.turnsAt;
+                t.seenAt = seatView().seen.count;
                 next(4);
             }
             break;
         case 4:
-            if(client.seen.count > t.seenAt)
+            if(seatView().seen.count > t.seenAt)
             {
                 const bool upDown = st.dx == 0;
-                const glm::vec3 now3 = client.seen.angles;
+                const glm::vec3 now3 = seatView().seen.angles;
                 vec3_t a0{t.before.x, t.before.y, t.before.z};
                 vec3_t a1{now3.x, now3.y, now3.z};
                 vec3_t f0, r0, u0, f1, r1, u1;
@@ -1525,7 +1536,7 @@ void leanMouseTestFrame()
             }
             break;
         default:
-            client.lean.cmdL = client.lean.cmdR = false;
+            seatView().lean.cmdL = seatView().lean.cmdR = false;
             Cvar_SetValueQuick(&vr_flat_lean_mouse, t.cvarWas);
             t.tally.verdict(tag);
             t = LeanMouseTest{};
@@ -1578,7 +1589,7 @@ void proneTestFrame()
         case 2: // lying down: lean right
             if(inPhase > 0.3 && flatplay::proneRatio() >= 1.f)
             {
-                client.lean.cmdR = true;
+                seatView().lean.cmdR = true;
                 next(3);
             }
             break;
@@ -1591,15 +1602,15 @@ void proneTestFrame()
                 const float dist = za::clamp(vr_flat_lean_prone_dist.value, 0.f, leanDistMost);
                 const float angle = za::clamp(vr_flat_lean_prone_angle.value, 0.f, leanAngleMost);
                 q_snprintf(line, sizeof(line), "lying down, leant right: the eye %.1f units right (of %.0f), roll %.1f (of %.0f), the body's roll %.1f",
-                    side, dist, client.lean.roll, angle, proneLeanRoll());
+                    side, dist, seatView().lean.roll, angle, proneLeanRoll());
                 testCheck(t.tally, tag,
-                    za::abs(side - dist) < 0.3f && za::abs(client.lean.roll - angle) < 0.1f && za::abs(proneLeanRoll() - angle) < 0.1f, line);
-                client.lean.cmdR = false;
+                    za::abs(side - dist) < 0.3f && za::abs(seatView().lean.roll - angle) < 0.1f && za::abs(proneLeanRoll() - angle) < 0.1f, line);
+                seatView().lean.cmdR = false;
                 next(4);
             }
             break;
         case 4: // straight again: the crouch pressed
-            if(inPhase > 0.1 && client.lean.dist == 0.f)
+            if(inPhase > 0.1 && seatView().lean.dist == 0.f)
             {
                 t.handWas = handInView();
                 t.biggestStep = 0.f;
@@ -2435,9 +2446,9 @@ struct RungTest
     bool have[2]{false, false};
     RungMeasure grip[2]; // vr_climb_rung_grip 1's
 };
-RungTest rungTest;
-za::Vector<glm::vec4> rungVerts;
-za::Vector<view::HandPart> rungParts;
+RungTest rungTest; // seat-shared: a test's probe (vr_climb_rung_grip)
+za::Vector<glm::vec4> rungVerts; // seat-shared: the rung test's scratch, filled and read in one call
+za::Vector<view::HandPart> rungParts; // seat-shared: the rung test's scratch, filled and read in one call
 constexpr const char* rungTestName = "vr_rung_grip_test";
 constexpr float rungTestNear = 1.5f;  // units: the palm's middle off the rung's surface at most
 constexpr float rungTestSink = 1.5f;  // units: the hand's deepest vertex in the rung at most
@@ -2764,7 +2775,7 @@ void leanTest_f()
     {
         if(client.leanTest.phase == 6)
         {
-            client.lean.cmdL = true;
+            seatView().lean.cmdL = true;
             client.leanTest.phase = 7;
             client.leanTest.phaseAt = vr_gametime;
         }
@@ -2842,8 +2853,8 @@ void proneDualTest_f()
 void status_f()
 {
     Con_Printf("flatmove: lean %.2f (eye %.1f %.1f %.1f, roll %.1f), sliding %d (pose %.2f, drop %.1f)",
-        leanShare(), client.lean.shift.x, client.lean.shift.y, client.lean.shift.z, client.lean.roll, sliding() ? 1 : 0,
-        client.slide.share, slideDrop());
+        leanShare(), seatView().lean.shift.x, seatView().lean.shift.y, seatView().lean.shift.z, seatView().lean.roll, sliding() ? 1 : 0,
+        seatView().slide.share, slideDrop());
     if(sv.active)
     {
         const Slide& s = slide::state(1);
@@ -2853,10 +2864,10 @@ void status_f()
     Con_Printf("\n");
 }
 
-void leanLeftDown_f() { client.lean.cmdL = true; }
-void leanLeftUp_f() { client.lean.cmdL = false; }
-void leanRightDown_f() { client.lean.cmdR = true; }
-void leanRightUp_f() { client.lean.cmdR = false; }
+void leanLeftDown_f() { seatView().lean.cmdL = true; }
+void leanLeftUp_f() { seatView().lean.cmdL = false; }
+void leanRightDown_f() { seatView().lean.cmdR = true; }
+void leanRightUp_f() { seatView().lean.cmdR = false; }
 
 } // namespace
 
@@ -2883,11 +2894,11 @@ void init()
 
 void frame(bool on)
 {
-    double dt = client.lean.lastTime > -1e8 ? vr_gametime - client.lean.lastTime : 0.0;
-    client.lean.lastTime = vr_gametime;
+    double dt = seatView().lean.lastTime > -1e8 ? vr_gametime - seatView().lean.lastTime : 0.0;
+    seatView().lean.lastTime = vr_gametime;
     dt = za::clamp(dt, 0.0, 0.1);
     stepLean(on, static_cast<float>(dt));
-    client.lean.lastTime = vr_gametime;
+    seatView().lean.lastTime = vr_gametime;
     stepSlideView(on, static_cast<float>(dt));
     if(on)
     {
@@ -2906,25 +2917,30 @@ void frame(bool on)
     }
 }
 
+int leanCommand()
+{
+    return (seatView().lean.cmdR ? 1 : 0) - (seatView().lean.cmdL ? 1 : 0);
+}
+
 glm::vec3 leanShift()
 {
-    return flatplay::active() ? client.lean.shift : glm::vec3{0.f};
+    return flatplay::active() ? seatView().lean.shift : glm::vec3{0.f};
 }
 
 float leanRoll()
 {
-    return flatplay::active() ? client.lean.roll : 0.f;
+    return flatplay::active() ? seatView().lean.roll : 0.f;
 }
 
 float leanShare()
 {
-    const float full = client.lean.full;
-    return full > 0.f ? client.lean.dist / full : 0.f;
+    const float full = seatView().lean.full;
+    return full > 0.f ? seatView().lean.dist / full : 0.f;
 }
 
 float proneLeanRoll()
 {
-    return flatplay::active() ? client.lean.roll * flatplay::proneRatio() : 0.f;
+    return flatplay::active() ? seatView().lean.roll * flatplay::proneRatio() : 0.f;
 }
 
 bool slidePose()
@@ -2953,7 +2969,7 @@ bool sliding()
 
 float slideShare()
 {
-    return flatplay::active() ? client.slide.share : 0.f;
+    return flatplay::active() ? seatView().slide.share : 0.f;
 }
 
 float slideNeckBack(bool other)
@@ -3023,8 +3039,93 @@ const char* const flatKeyLabels[] = {"Lean left", "Lean right", "Crouch / slide"
 static_assert(za::getArraySize(flatKeyList) == za::getArraySize(flatKeyLabels), "a label for every flat key");
 static_assert(flatplay::keySlots == VR_FLATKEY_SLOTS + 1, "the menu's slots are the keyboard's, a gamepad button after them");
 
-// The keys a key cvar names, in its order (a name Key_StringToKeynum does not know: none); out past the last: -1.
+int rawKeyNums(const cvar_t& c, int (&out)[flatplay::keySlots]);
+
+// split21: a seat 2-4's own gamepad buttons for the flat keys (padflat's layout; its Controller Bindings screen edits them,
+// not the cvars, which stay seat 1's and the keyboard's): once its player changed one, each flat key's button is the
+// seat's (-1 none) in place of the cvar's. By seat number, saved as `seat_flatkey N <cvar> <button>` after its seat_bind
+// lines (Key_SeatWriteBindings); `seat_unbindall N` empties it (the cvars' again).
+constexpr int flatKeyMost = 64;
+struct SeatPadKeys
+{
+    bool has{false};
+    int pad[flatKeyMost]{};
+};
+SeatPadKeys seatPadKeys[seat::maxSeats]; // seat-shared: each seat's preferences by seat number (saved; read before a join)
+
+[[nodiscard]] int flatKeyIndex(const cvar_t& c)
+{
+    for(int i = 0; i < static_cast<int>(za::getArraySize(flatKeyList)) && i < flatKeyMost; i++)
+    {
+        if(flatKeyList[i] == &c)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// The current seat's own buttons (2-4 with edits), -1: the cvars'.
+[[nodiscard]] int seatPadOwner()
+{
+    const int s = seat::current().index;
+    return s > 0 && s < seat::maxSeats && seatPadKeys[s].has ? s : -1;
+}
+
+// Seat s's buttons made its own, from the cvars' (its first edit).
+void seatPadKeysFromCvars(int s)
+{
+    SeatPadKeys& sp = seatPadKeys[s];
+    sp.has = true;
+    for(int i = 0; i < flatKeyMost; i++)
+    {
+        sp.pad[i] = -1;
+        if(i < static_cast<int>(za::getArraySize(flatKeyList)))
+        {
+            int keys[flatplay::keySlots];
+            const int n = rawKeyNums(*flatKeyList[i], keys);
+            for(int k = 0; k < n; k++)
+            {
+                sp.pad[i] = sp.pad[i] < 0 && flatplay::isPadKey(keys[k]) ? keys[k] : sp.pad[i];
+            }
+        }
+    }
+}
+
+// The keys a key cvar names, in its order, for the current seat: a seat 2-4 with buttons of its own has its button in
+// place of the cvar's (split21); out past the last: -1.
 int flatKeyNums(const cvar_t& c, int (&out)[flatplay::keySlots])
+{
+    const int n = rawKeyNums(c, out);
+    const int s = seatPadOwner();
+    const int idx = s >= 0 ? flatKeyIndex(c) : -1;
+    if(idx < 0)
+    {
+        return n;
+    }
+    int m = 0;
+    for(int i = 0; i < n; i++)
+    {
+        if(!flatplay::isPadKey(out[i]))
+        {
+            out[m++] = out[i];
+        }
+    }
+    const int pad = seatPadKeys[s].pad[idx];
+    if(pad >= 0)
+    {
+        m = za::min(m, flatplay::keySlots - 1);
+        out[m++] = pad;
+    }
+    for(int i = m; i < flatplay::keySlots; i++)
+    {
+        out[i] = -1;
+    }
+    return m;
+}
+
+// The keys a key cvar names, in its order (a name Key_StringToKeynum does not know: none); out past the last: -1.
+int rawKeyNums(const cvar_t& c, int (&out)[flatplay::keySlots])
 {
     int n = 0;
     const char* s = c.string;
@@ -3092,11 +3193,17 @@ bool qvr::flatplay::keyIs(const cvar_t& c, int key)
 
 bool qvr::flatplay::keyHeld(const cvar_t& c)
 {
+    // splitmenu (item 7): a seat 2-4 whose own menu is open has no game keys, as seat 1 in his menu (every flat key's
+    // caller asks key_dest, seat 1's): its pad's d-pad, buttons and stick drive the menu alone
+    if(CL_SeatIndex() != 0 && Key_SeatDest() != key_game)
+    {
+        return false;
+    }
     int keys[keySlots];
     const int n = flatKeyNums(c, keys);
     for(int i = 0; i < n; i++)
     {
-        if(keydown[keys[i]])
+        if(Key_Seat()->down[keys[i]])
         {
             return true;
         }
@@ -3210,6 +3317,23 @@ namespace
 // The keys `keys[0 .. n)` written into `c` (as setKey writes them: the default's spelling where they are its keys).
 void writeKeys(cvar_t& c, const int* keys, int n)
 {
+    // split21: a seat 2-4 (its Controller Bindings screen): its own button, the cvar (seat 1's, the keyboard's) kept
+    const int s = seat::current().index;
+    const int idx = s > 0 && s < seat::maxSeats ? flatKeyIndex(c) : -1;
+    if(idx >= 0)
+    {
+        if(!seatPadKeys[s].has)
+        {
+            seatPadKeysFromCvars(s);
+        }
+        int pad = -1;
+        for(int i = 0; i < n; i++)
+        {
+            pad = pad < 0 && flatplay::isPadKey(keys[i]) ? keys[i] : pad;
+        }
+        seatPadKeys[s].pad[idx] = pad;
+        return;
+    }
     char value[96] = "";
     for(int i = 0; i < n; i++)
     {
@@ -3287,6 +3411,51 @@ void qvr::flatplay::resetPadKeys()
     }
 }
 
+void qvr::flatplay::seatPadKeysClear(int s)
+{
+    if(s > 0 && s < seat::maxSeats)
+    {
+        seatPadKeys[s] = SeatPadKeys{};
+    }
+}
+
+bool qvr::flatplay::seatPadKeysOwn(int s)
+{
+    return s > 0 && s < seat::maxSeats && seatPadKeys[s].has;
+}
+
+void qvr::flatplay::writeSeatPadKeys(FILE* f, int s)
+{
+    if(!seatPadKeysOwn(s))
+    {
+        return;
+    }
+    for(int i = 0; i < static_cast<int>(za::getArraySize(flatKeyList)) && i < flatKeyMost; i++)
+    {
+        const int pad = seatPadKeys[s].pad[i];
+        fprintf(f, "seat_flatkey %d %s \"%s\"\n", s + 1, flatKeyList[i]->name, pad >= 0 ? Key_KeynumToString(pad) : "");
+    }
+}
+
+// seat_flatkey <2-4> <vr_flat_key_*> [button]: that seat's own gamepad button for a flat key ("" or none: no button).
+void qvr::flatplay::seatFlatKey_f()
+{
+    const int s = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) - 1 : -1;
+    const cvar_t* c = Cmd_Argc() > 2 ? Cvar_FindVar(Cmd_Argv(2)) : nullptr;
+    const int idx = c ? flatKeyIndex(*c) : -1;
+    if(s < 1 || s >= seat::maxSeats || idx < 0)
+    {
+        Con_Printf("seat_flatkey <2-%d> <vr_flat_key_...> [gamepad button] : that seat's own button for a flat key\n", seat::maxSeats);
+        return;
+    }
+    if(!seatPadKeys[s].has)
+    {
+        seatPadKeysFromCvars(s);
+    }
+    const int key = Cmd_Argc() > 3 && Cmd_Argv(3)[0] ? Key_StringToKeynum(Cmd_Argv(3)) : -1;
+    seatPadKeys[s].pad[idx] = key > 0 && isPadKey(key) ? key : -1;
+}
+
 void qvr::flatplay::fillPadDefaults()
 {
     // Version 1: padflat's layout (FLATPLAY.md "A gamepad"). A flat key left at its default has it already (a sparse config).
@@ -3315,7 +3484,7 @@ void qvr::flatplay::fillPadDefaults()
     } binds[] = {{K_BACK, "+altmodifier"}, {K_RTHUMB_ALT, "+showscores"}};
     for(const auto& b : binds)
     {
-        if(!keybindings[b.key] || !keybindings[b.key][0])
+        if(!Key_Seat()->bindings[b.key] || !Key_Seat()->bindings[b.key][0])
         {
             Key_SetBinding(b.key, b.command);
             filled++;
@@ -3430,7 +3599,7 @@ extern "C" void VR_FlatMoveScale(float* forwardmove, float* sidemove)
 
 extern "C" void VR_FlatViewLean(float* vieworg, float* viewangles)
 {
-    flatmove::SeenView& seen = flatmove::client.seen;
+    flatmove::SeenView& seen = flatmove::seatView().seen;
     seen.roll = 0.f;
     if(!flatplay::active() || chase_active.value)
     {
@@ -3460,7 +3629,7 @@ extern "C" void VR_FlatViewLean(float* vieworg, float* viewangles)
 // rolled, or vr_flat_lean_mouse 0: false, left as it was (Quake's own, to the bit).
 extern "C" int VR_FlatLookTurn(float* right, float* down)
 {
-    flatmove::SeenView& seen = flatmove::client.seen;
+    flatmove::SeenView& seen = flatmove::seatView().seen;
     if(vr_flat_lean_mouse.value == 0.f || !flatplay::active() || seen.roll == 0.f || (*right == 0.f && *down == 0.f))
     {
         return 0;

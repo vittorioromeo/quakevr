@@ -13,6 +13,7 @@
 #include "vr_toolgun_icons.hpp"
 #include "vr_engine.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatswap.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gfx.hpp"
 #include "vr_notectx.hpp"
@@ -39,10 +40,8 @@
 #include "vr_zancle.hpp"
 
 #include <stdio.h>
-
-extern "C" qboolean keydown[MAX_KEYS];             // keys.c
+#include "vr_seat.hpp"
 extern "C" int Key_StringToKeynum(const char* str); // keys.c
-extern "C" kbutton_t in_attack;                     // cl_input.c: +attack (the left mouse button)
 extern "C" int VR_FlatHudClip(int left, int* clip, int* clipSize); // vr_flathud.cpp
 
 namespace qvr::flatholster
@@ -158,7 +157,11 @@ struct State
     int drops{0};     // drags let go on a place the weapon may go (the tests)
     bool fakeLmb{false}; // vr_flatholster_test's left button held (a drag's)
 };
-State st;
+// splitscreen (SPLITSCREEN.md, phase 4a): the current seat's (seat::Part::FlatHolster)
+[[nodiscard]] State& st()
+{
+    return seat::part<State>(seat::current(), seat::Part::FlatHolster);
+}
 
 // The slots a weapon is dragged between (his words 2026-11-13: "drag and drop as well as the existing buttons"): the
 // holsters 0 .. 5 (their stat order), then the left hand's and the right hand's.
@@ -324,7 +327,8 @@ struct BodyScratch
     za::Vector<unsigned char> parts;
     auto members() { return mem::list(verts, tris, parts); }
 };
-mem::Scratch<BodyScratch> bodyScratch{"holster menu body"};
+mem::Scratch<BodyScratch> bodyScratch{ // seat-shared: rebuilt before each use
+   "holster menu body"};
 
 struct BodyPreview
 {
@@ -336,20 +340,20 @@ struct BodyPreview
     int kept{0};   // frames it was kept as made (the body moved under keepPixels)
     float moved{0.f}; // (vr_flatholster_dump) the last frame's most movement from the drawn body, picture pixels
     glm::vec3 level{0.f}; // the view's level direction it was drawn from
+    za::Vector<glm::vec3> drawnVerts; // (pcperf: the body's vertices as the picture shows them; keepPixels)
 };
-BodyPreview bodyPreview;
+// split20: each seat's (seat::Part::HolsterBody): each seat's holster menu shows its own body
+[[nodiscard]] BodyPreview& bodyPreview()
+{
+    return seat::part<BodyPreview>(seat::current(), seat::Part::HolsterBody);
+}
 
 // (pcperf) The body's vertices as the picture shows them: a body that moved less than keepPixels of the picture since
 // keeps its picture (the raster was 1.5-2.2 ms a frame: standing with the menu open, its slowed time, the pose drifts by
 // hundredths of a pixel). Measured against the drawn vertices, never the last frame's, so the picture is never further off
 // than that.
+// (split21: each seat's, its BodyPreview's drawnVerts: seat 2's body is not seat 1's)
 constexpr float keepPixels = 0.05f;
-struct BodyDrawn
-{
-    za::Vector<glm::vec3> verts;
-    auto members() { return mem::list(verts); }
-};
-mem::Cache<BodyDrawn> bodyDrawn{"holster menu body drawn", mem::Never};
 
 // The most any vertex of `now` moved from `was` (units; a different mesh: infinity).
 [[nodiscard]] float mostMoved(const za::Vector<glm::vec3>& was, const za::Vector<glm::vec3>& now)
@@ -370,7 +374,7 @@ mem::Cache<BodyDrawn> bodyDrawn{"holster menu body drawn", mem::Never};
 // The body drawn this frame (false: not posed, or nothing drawn: the stick figure instead).
 [[nodiscard]] bool posedBody()
 {
-    BodyPreview& b = bodyPreview;
+    BodyPreview& b = bodyPreview();
     if(b.frame == host_framecount)
     {
         return b.ok;
@@ -396,7 +400,7 @@ mem::Cache<BodyDrawn> bodyDrawn{"holster menu body drawn", mem::Never};
     }
     // (pcperf) Seen the same way and moved less than keepPixels: the picture kept (keepPixels).
     const float pixelsPerUnit = b.framing.scale;
-    b.moved = b.ok ? mostMoved(bodyDrawn.verts, bodyScratch.verts) * pixelsPerUnit : 1e30f;
+    b.moved = b.ok ? mostMoved(b.drawnVerts, bodyScratch.verts) * pixelsPerUnit : 1e30f;
     if(b.ok && level == b.level && b.moved < keepPixels)
     {
         b.kept++;
@@ -407,7 +411,7 @@ mem::Cache<BodyDrawn> bodyDrawn{"holster menu body drawn", mem::Never};
         bodyPicH, b.picture, b.framing);
     b.made += b.ok ? 1 : 0;
     b.level = level;
-    bodyDrawn.verts = bodyScratch.verts;
+    b.drawnVerts = bodyScratch.verts;
     return b.ok;
 }
 
@@ -419,7 +423,7 @@ mem::Cache<BodyDrawn> bodyDrawn{"holster menu body drawn", mem::Never};
     {
         return {places[i].anchorX, places[i].anchorY};
     }
-    const glm::vec2 p = bodyPreview.framing.place(at);
+    const glm::vec2 p = bodyPreview().framing.place(at);
     return {bodyRect.x + p.x * bodyRect.z / static_cast<float>(bodyPicW), bodyRect.y + p.y * bodyRect.w / static_cast<float>(bodyPicH)};
 }
 
@@ -438,14 +442,14 @@ void toMenuSlot(gadget::HolsterMenuSlot& s, const HolsterSlot& w)
 
 void layOut()
 {
-    if(st.laidOut)
+    if(st().laidOut)
     {
         return;
     }
-    st.laidOut = true;
+    st().laidOut = true;
     int n = 0;
     const auto add = [&n](Act act, int index, const glm::vec4& r, const char* name) {
-        Button& b = st.buttons[n++];
+        Button& b = st().buttons[n++];
         b.act = act;
         b.index = index;
         b.rect = r;
@@ -499,7 +503,7 @@ void layOut()
 // (e.g. brick, rock, health kit, etc.) the TAB menu should display a preview"): its model's thumbnail (an .mdl, or a .bsp
 // file: the health kits, the rocks; a map's own brush model, "*N", has no file: none) and a short name from the file
 // (b_bh25 "health", vr_brick2 "brick"; a hand grenade by its kind).
-char carriedNames[2][24]{};
+char carriedNames[2][24]{}; // seat-shared: filled and read within one panel's draw, in one seat's pass
 void carriedLook(const Contents& c, int h, const char*& name, const char*& model)
 {
     name = "carried";
@@ -595,7 +599,7 @@ void carriedLook(const Contents& c, int h, const char*& name, const char*& model
 {
     layOut();
     const bool pouch = pouchOn();
-    for(const Button& b : st.buttons)
+    for(const Button& b : st().buttons)
     {
         if(inside(b.rect, p) && (pouch || !pouchAct(b.act)))
         {
@@ -615,13 +619,13 @@ void sendImpulse(int impulse)
 // A click where the cursor is: the button's impulse (QC vr_flatholster.qc), as the console's `impulse N` would send it.
 void click()
 {
-    const Button* b = buttonAt(st.cursor);
+    const Button* b = buttonAt(st().cursor);
     const Contents c = contents();
     if(!b || !enabled(*b, c))
     {
         if(vr_flatplay_debug.value)
         {
-            Con_Printf("flat holsters: click at %.0f %.0f: %s\n", st.cursor.x, st.cursor.y, b ? "that button does nothing now" : "no button");
+            Con_Printf("flat holsters: click at %.0f %.0f: %s\n", st().cursor.x, st().cursor.y, b ? "that button does nothing now" : "no button");
         }
         return;
     }
@@ -637,7 +641,7 @@ void click()
     {
         sendImpulse(impulseOf(*b));
     }
-    st.clicks++;
+    st().clicks++;
     Con_DPrintf("flat holsters: %s (impulse %d)\n", b->name, impulseOf(*b));
 }
 
@@ -665,7 +669,9 @@ void click()
 }
 
 // Slot `s` holds something that can be picked up and dragged: a weapon; a hand grenade (flatmenu4: back onto the pouch, or
-// to the other hand, SWAP's); a back pouch kind with some left (onto a hand: its L or R).
+// to the other hand, SWAP's); a carried prop (flatfix5, his words 2026-11-29: "it should be possible to drag and drop them
+// between hands": onto the other hand only, SWAP's, so only while SWAP would pass it: vr_flat_swap_things, not one thing
+// in both hands); a back pouch kind with some left (onto a hand: its L or R).
 [[nodiscard]] bool draggable(int s, const Contents& c)
 {
     if(s < 0 || s >= slotCount)
@@ -679,7 +685,8 @@ void click()
     if(s >= holsterCount)
     {
         const int h = s - holsterCount;
-        return (c.hand[h] != WID_FIST && !c.carry[h]) || c.gren[h] != 0; // (a carried box or prop is not: DROP or SWAP it)
+        // (A carried prop goes nowhere but the other hand: dropValid greys the holsters and the pouch for it.)
+        return (c.hand[h] != WID_FIST && !c.carry[h]) || c.gren[h] != 0 || (c.carry[h] != 0 && swapOk(c));
     }
     return c.holster[s] != WID_FIST;
 }
@@ -743,14 +750,14 @@ void click()
 // The dragged weapon let go where the cursor is: dropped on a place it may go, else the drag cancelled.
 void endDrag()
 {
-    const int from = st.dragFrom;
-    st.dragFrom = -1;
+    const int from = st().dragFrom;
+    st().dragFrom = -1;
     if(from < 0)
     {
         return;
     }
     const Contents c = contents();
-    const int to = slotAt(st.cursor);
+    const int to = slotAt(st().cursor);
     if(!dropValid(from, to, c))
     {
         Con_DPrintf("flat holsters: drag from slot %d let go on %d: cancelled\n", from, to);
@@ -783,22 +790,22 @@ void endDrag()
     {
         sendImpulse(impulse);
     }
-    st.drops++;
+    st().drops++;
     Con_DPrintf("flat holsters: drag from slot %d to %d (impulse %d)\n", from, to, impulse);
 }
 
 // The left button pressed on the menu: a button clicked, or a weapon picked up to drag.
 void pressAt()
 {
-    if(buttonAt(st.cursor))
+    if(buttonAt(st().cursor))
     {
         click();
         return;
     }
-    const int s = slotAt(st.cursor);
+    const int s = slotAt(st().cursor);
     if(draggable(s, contents()))
     {
-        st.dragFrom = s;
+        st().dragFrom = s;
         Con_DPrintf("flat holsters: drag from slot %d\n", s);
     }
 }
@@ -822,14 +829,14 @@ void testStep();
 void frame(bool on)
 {
     const double now = realtime;
-    const float dt = st.lastTime >= 0.0 ? za::clamp(static_cast<float>(now - st.lastTime), 0.f, 0.1f) : 0.f;
-    st.lastTime = now;
-    const bool held = keyHeld() || st.cmdHeld;
-    const bool pressed = held && !st.keyWas, letGo = !held && st.keyWas;
-    st.keyWas = held;
+    const float dt = st().lastTime >= 0.0 ? za::clamp(static_cast<float>(now - st().lastTime), 0.f, 0.1f) : 0.f;
+    st().lastTime = now;
+    const bool held = keyHeld() || st().cmdHeld;
+    const bool pressed = held && !st().keyWas, letGo = !held && st().keyWas;
+    st().keyWas = held;
     if(!held)
     {
-        st.escLatch = false;
+        st().escLatch = false;
     }
     const bool can = on && vr_flat_holsters.value != 0.f && key_dest == key_game && cls.signon == SIGNONS &&
                      cl.stats[STAT_HEALTH] > 0 && !cl.intermission && toolgun::heldHand() != HAND_MAIN &&
@@ -840,104 +847,114 @@ void frame(bool on)
     const bool toggle = toggleMode();
     if(!toggle || !can)
     {
-        st.toggled = false;
+        st().toggled = false;
     }
     else if(pressed)
     {
-        st.toggled = !st.toggled;
+        st().toggled = !st().toggled;
     }
-    if(!toggle && letGo && st.open && !st.lmbClicked)
+    if(!toggle && letGo && st().open && !st().lmbClicked)
     {
         click();
     }
-    const bool want = can && (toggle ? st.toggled : held && !st.escLatch);
-    if(want && !st.open)
+    const bool want = can && (toggle ? st().toggled : held && !st().escLatch);
+    if(want && !st().open)
     {
-        st.cursor = {panelW * 0.5f, panelH * 0.5f}; // (each time in the middle: between the holsters and the hands)
-        st.lmbClicked = false;
+        st().cursor = {panelW * 0.5f, panelH * 0.5f}; // (each time in the middle: between the holsters and the hands)
+        st().lmbClicked = false;
         Con_DPrintf("flat holsters: the menu opens\n");
     }
-    else if(!want && st.open)
+    else if(!want && st().open)
     {
         Con_DPrintf("flat holsters: the menu closes\n");
     }
-    st.open = want;
+    st().open = want;
     const float fadeTime = za::clamp(vr_flat_holster_menu_fade_time.value, 0.f, 1.f);
     const float step = fadeTime > 0.f ? dt / fadeTime : 1.f;
-    st.fade = za::clamp(st.fade + (st.open ? step : -step), 0.f, 1.f);
+    st().fade = za::clamp(st().fade + (st().open ? step : -step), 0.f, 1.f);
     if(!on)
     {
-        st.fade = 0.f;
+        st().fade = 0.f;
     }
 
     // The left button: a click on the menu (flatplay::routeFire fires nothing while it is open), or a weapon picked up
     // and dragged while held, let go on another slot (a drop) or anywhere else (cancelled); the menu closed mid-drag
     // cancels it too.
-    const bool lmb = (in_attack.state & 1) != 0 || st.fakeLmb;
-    if(!st.open)
+    const bool lmb = (seat::current().input.attack.state & 1) != 0 || st().fakeLmb;
+    if(!st().open)
     {
-        st.dragFrom = -1;
+        st().dragFrom = -1;
     }
-    else if(lmb && !st.lmb)
+    else if(lmb && !st().lmb)
     {
         pressAt();
-        st.lmbClicked = true;
+        st().lmbClicked = true;
     }
-    else if(!lmb && st.dragFrom >= 0)
+    else if(!lmb && st().dragFrom >= 0)
     {
         endDrag();
     }
-    st.lmb = lmb;
+    st().lmb = lmb;
     testStep();
 }
 
 bool shown()
 {
-    return st.open || st.fade > 0.f;
+    return st().open || st().fade > 0.f;
 }
 
 bool open()
 {
-    return st.open;
+    return st().open;
+}
+
+float cursorFromMiddleX()
+{
+    return st().cursor.x - panelW * 0.5f;
+}
+
+bool holdCommand()
+{
+    return st().cmdHeld;
 }
 
 float timeScale()
 {
-    return st.open ? za::clamp(vr_flat_holster_menu_timescale.value, 0.05f, 1.f) : 1.f;
+    return st().open ? za::clamp(vr_flat_holster_menu_timescale.value, 0.05f, 1.f) : 1.f;
 }
 
 float crosshairAlpha()
 {
-    return 1.f - st.fade * za::clamp(vr_flat_holster_menu_xhair_fade.value, 0.f, 1.f);
+    return 1.f - st().fade * za::clamp(vr_flat_holster_menu_xhair_fade.value, 0.f, 1.f);
 }
 
 float blurRadius()
 {
-    return st.fade * za::clamp(vr_flat_holster_menu_blur.value, 0.f, 40.f);
+    return st().fade * za::clamp(vr_flat_holster_menu_blur.value, 0.f, 40.f);
 }
 
 bool mouse(int dx, int dy)
 {
-    if(!st.open)
+    if(!st().open)
     {
         return false;
     }
     // vr_flat_holster_menu_cursor_speed 1: the cursor keeps up with the desktop's pointer (a count a window pixel).
-    const float k = za::max(vr_flat_holster_menu_cursor_speed.value, 0.f) / za::max(st.scale, 0.1f);
-    st.cursor.x = za::clamp(st.cursor.x + static_cast<float>(dx) * k, 0.f, panelW - 1.f);
-    st.cursor.y = za::clamp(st.cursor.y + static_cast<float>(dy) * k, 0.f, panelH - 1.f);
+    const float k = za::max(vr_flat_holster_menu_cursor_speed.value, 0.f) / za::max(st().scale, 0.1f);
+    st().cursor.x = za::clamp(st().cursor.x + static_cast<float>(dx) * k, 0.f, panelW - 1.f);
+    st().cursor.y = za::clamp(st().cursor.y + static_cast<float>(dy) * k, 0.f, panelH - 1.f);
     return true;
 }
 
 bool escape()
 {
-    if(!st.open)
+    if(!st().open)
     {
         return false;
     }
-    st.open = false;
-    st.escLatch = true;
-    st.toggled = false;
+    st().open = false;
+    st().escLatch = true;
+    st().toggled = false;
     Con_DPrintf("flat holsters: the menu closes (Esc)\n");
     return true;
 }
@@ -945,13 +962,13 @@ bool escape()
 bool countsTo(const char* name, int& dx, int& dy)
 {
     layOut();
-    for(const Button& b : st.buttons)
+    for(const Button& b : st().buttons)
     {
         if(!q_strcasecmp(b.name, name))
         {
-            const float k = za::max(st.scale, 0.1f) / za::max(vr_flat_holster_menu_cursor_speed.value, 0.01f);
-            dx = static_cast<int>(za::round((b.rect.x + b.rect.z * 0.5f - st.cursor.x) * k));
-            dy = static_cast<int>(za::round((b.rect.y + b.rect.w * 0.5f - st.cursor.y) * k));
+            const float k = za::max(st().scale, 0.1f) / za::max(vr_flat_holster_menu_cursor_speed.value, 0.01f);
+            dx = static_cast<int>(za::round((b.rect.x + b.rect.z * 0.5f - st().cursor.x) * k));
+            dy = static_cast<int>(za::round((b.rect.y + b.rect.w * 0.5f - st().cursor.y) * k));
             return true;
         }
     }
@@ -1055,8 +1072,9 @@ struct LevelBarText
     gadget::LevelBarItem items[levelBarMost]{};
     int count{0};
     int frame{-1}; // host_framecount it was made in
+    int seat{-1};  // the seat it was made for (split22: each seat's own stats, scores and highlight)
 };
-LevelBarText levelBarText;
+LevelBarText levelBarText; // seat-shared: remade for each seat that draws it (keyed by frame and seat)
 
 [[nodiscard]] bool levelBarShown()
 {
@@ -1080,11 +1098,12 @@ void addBarItem(const char* label, const char* value, bool lit = false)
 void makeLevelBar()
 {
     LevelBarText& b = levelBarText;
-    if(b.frame == host_framecount)
+    if(b.frame == host_framecount && b.seat == seat::current().index)
     {
         return;
     }
     b.frame = host_framecount;
+    b.seat = seat::current().index;
     b.count = 0;
     if(cl.levelname[0])
     {
@@ -1182,7 +1201,7 @@ void draw()
         gadget::HolsterMenuSlot& s = slots[i];
         toMenuSlot(s, holsterSlot(i)); // (the weapon wheel's model too)
         s.rect = {p.x, p.y, slotW, slotH};
-        s.hovered = inside(s.rect, st.cursor);
+        s.hovered = inside(s.rect, st().cursor);
     }
     lines[nl++] = {252.f, 20.f, 252.f, panelH - 16.f}; // (the holsters' half, the hands')
     for(int h = 0; h < 2; h++)
@@ -1198,7 +1217,7 @@ void draw()
         {
             carriedLook(c, h, s.name, s.model);
         }
-        s.hovered = inside(s.rect, st.cursor);
+        s.hovered = inside(s.rect, st().cursor);
     }
     // The back pouch's two kinds (flatmenu3), the weapon wheel's BACK POUCH as compact slots.
     const bool pouch = pouchOn();
@@ -1213,14 +1232,14 @@ void draw()
         s.model = kind != 0 ? "progs/mervup.mdl" : "progs/grenade.mdl";
         s.ammoType = kind != 0 ? 6 : 3; // (AID_MULTI_ROCKETS, AID_ROCKETS)
         s.reserve = k.left;
-        s.hovered = inside(s.rect, st.cursor);
+        s.hovered = inside(s.rect, st().cursor);
         const bool held = c.gren[0] == kind + 1 || c.gren[1] == kind + 1;
         s.drop = k.left > 0 || held ? gadget::HolsterMenuSlot::Drop::None : gadget::HolsterMenuSlot::Drop::Invalid; // (greyed: none left)
     }
     int nb = 0;
     for(int i = 0; i < buttonCount; i++)
     {
-        const Button& b = st.buttons[i];
+        const Button& b = st().buttons[i];
         if(pouchAct(b.act) && !pouch)
         {
             continue;
@@ -1228,7 +1247,7 @@ void draw()
         gadget::HolsterMenuButton& g = buttons[nb++];
         g.rect = b.rect;
         g.enabled = enabled(b, c);
-        g.hovered = inside(b.rect, st.cursor);
+        g.hovered = inside(b.rect, st().cursor);
         switch(b.act)
         {
         case Act::HolsterLeft: g.icon = gadget::MenuIcon::HandLeft; g.label = "L"; break;
@@ -1258,22 +1277,22 @@ void draw()
     v.lineCount = nl;
     if(body)
     {
-        v.body = &bodyPreview.picture;
+        v.body = &bodyPreview().picture;
         v.bodyRect = bodyRect;
     }
     v.footer = toggleMode() ? "Click   Drag: move or swap   L/R: trade with that hand   DROP: to the ground"
                             : "Point, let go of the wheel   Drag: move or swap   DROP: to the ground";
-    if(st.dragFrom >= 0 && st.dragFrom < slotCount)
+    if(st().dragFrom >= 0 && st().dragFrom < slotCount)
     {
         // A drag: its weapon under the cursor, the places it may go lit, the rest greyed.
         using Drop = gadget::HolsterMenuSlot::Drop;
         for(int s = 0; s < slotCount; s++)
         {
-            slots[s].drop = s == st.dragFrom ? Drop::Source : dropValid(st.dragFrom, s, c) ? Drop::Valid : Drop::Invalid;
+            slots[s].drop = s == st().dragFrom ? Drop::Source : dropValid(st().dragFrom, s, c) ? Drop::Valid : Drop::Invalid;
         }
-        v.dragModel = slots[st.dragFrom].model;
-        v.dragName = slots[st.dragFrom].name;
-        v.dragAt = st.cursor;
+        v.dragModel = slots[st().dragFrom].model;
+        v.dragName = slots[st().dragFrom].name;
+        v.dragAt = st().cursor;
     }
     const gadget::VisorImage img = gadget::renderHolsterMenu(v);
     if(!img.shown)
@@ -1300,25 +1319,25 @@ void draw()
         w = W * 0.96f;
         h = w * panelH / panelW;
     }
-    st.scale = h / panelH;
-    const float above = (keys.y + gapV) * st.scale;
-    const float barTop = bar ? H - margin - levelBarH * st.scale : H; // (the room above the bar: the menu and the panel)
+    st().scale = h / panelH;
+    const float above = (keys.y + gapV) * st().scale;
+    const float barTop = bar ? H - margin - levelBarH * st().scale : H; // (the room above the bar: the menu and the panel)
     const float x0 = (W - w) * 0.5f;
-    const float y0 = bar ? za::max(margin + above, (barTop - levelBarGap * st.scale - h + above) * 0.5f) : (H - h + above) * 0.5f;
-    st.screen = {x0, y0, w, h};
+    const float y0 = bar ? za::max(margin + above, (barTop - levelBarGap * st().scale - h + above) * 0.5f) : (H - h + above) * 0.5f;
+    st().screen = {x0, y0, w, h};
     if(keys.y > 0.f)
     {
-        const float ks = za::min(st.scale, W * 0.96f / za::max(keys.x, 1.f));
-        bindpanel::drawOnWindow((W - keys.x * ks) * 0.5f, y0 - above, ks, st.fade);
+        const float ks = za::min(st().scale, W * 0.96f / za::max(keys.x, 1.f));
+        bindpanel::drawOnWindow((W - keys.x * ks) * 0.5f, y0 - above, ks, st().fade);
     }
-    drawOnWindow(img.texture, {panelW, panelH}, st.screen, st.fade);
+    drawOnWindow(img.texture, {panelW, panelH}, st().screen, st().fade);
     if(bar)
     {
-        drawLevelBar({x0, barTop, w, levelBarH * st.scale}, st.fade);
+        drawLevelBar({x0, barTop, w, levelBarH * st().scale}, st().fade);
     }
-    if(st.open)
+    if(st().open)
     {
-        drawCursorOnWindow({x0 + st.cursor.x * st.scale, y0 + st.cursor.y * st.scale}, st.fade);
+        drawCursorOnWindow({x0 + st().cursor.x * st().scale, y0 + st().cursor.y * st().scale}, st().fade);
     }
 }
 
@@ -1397,7 +1416,7 @@ struct Test
     int frames{0};
     testkit::Tally tally;
     int holster{0};
-    int clicks{0};     // st.clicks before a step
+    int clicks{0};     // st().clicks before a step
     float mode{0.f};   // vr_flat_holster_menu_mode before the test (put back at its end)
     int shells{0};     // the shells before the right hand's UNLOAD
     int clip{0};       // ... and the shotgun's clip
@@ -1405,12 +1424,12 @@ struct Test
     int daggerSlot{-1};       // the holster a dagger was put in (its stat slot), and what it held before
     float slotWas[2]{};       // (its weapon id and flags)
     int dphase{0};            // a drag's stage (dragged())
-    int dragSeen{-1};         // the slot the drag picked up (st.dragFrom after the press)
+    int dragSeen{-1};         // the slot the drag picked up (st().dragFrom after the press)
     bool hoverValid{false};   // the slot under the cursor before letting go lit (a place the weapon may go)
-    int dropsWas{0};          // st.drops before a drag
+    int dropsWas{0};          // st().drops before a drag
     int propHand{0};          // (flatmenu4) the hand the health box was in before SWAP
 };
-Test test;
+Test test; // seat-shared: a test's own (one at a time)
 constexpr int giveUp = 400;
 
 void result(bool ok, const char* what)
@@ -1437,8 +1456,8 @@ void press(const char* name)
 // The cursor brought onto panel point `p` by the mouse's counts (no click).
 void pointAt(const glm::vec2& p)
 {
-    const float k = za::max(st.scale, 0.1f) / za::max(vr_flat_holster_menu_cursor_speed.value, 0.01f);
-    (void)mouse(static_cast<int>(za::round((p.x - st.cursor.x) * k)), static_cast<int>(za::round((p.y - st.cursor.y) * k)));
+    const float k = za::max(st().scale, 0.1f) / za::max(vr_flat_holster_menu_cursor_speed.value, 0.01f);
+    (void)mouse(static_cast<int>(za::round((p.x - st().cursor.x) * k)), static_cast<int>(za::round((p.y - st().cursor.y) * k)));
 }
 
 [[nodiscard]] glm::vec2 slotMid(int s)
@@ -1469,19 +1488,19 @@ void pointAt(const glm::vec2& p)
     switch(phase)
     {
     case 0:
-        test.dropsWas = st.drops;
+        test.dropsWas = st().drops;
         pointAt(slotMid(from));
-        st.fakeLmb = true;
+        st().fakeLmb = true;
         return false;
     case 1:
-        test.dragSeen = st.dragFrom;
+        test.dragSeen = st().dragFrom;
         pointAt(to);
         return false;
     case 2:
-        test.hoverValid = st.dragFrom >= 0 && dropValid(st.dragFrom, slotAt(st.cursor), contents());
+        test.hoverValid = st().dragFrom >= 0 && dropValid(st().dragFrom, slotAt(st().cursor), contents());
         return false;
     case 3:
-        st.fakeLmb = false;
+        st().fakeLmb = false;
         return false;
     default:
         test.dphase = 0;
@@ -1536,8 +1555,8 @@ void testStep()
     switch(test.step)
     {
     case 0: // open
-        st.cmdHeld = true;
-        if(wait(st.open && st.fade >= 1.f && timescale::current() <= timeScale() + 0.001f, "the menu open, time slowed"))
+        st().cmdHeld = true;
+        if(wait(st().open && st().fade >= 1.f && timescale::current() <= timeScale() + 0.001f, "the menu open, time slowed"))
         {
             char line[96];
             q_snprintf(line, sizeof(line), "open, time at %.2f (vr_flat_holster_menu_timescale %.2f)", timescale::current(),
@@ -1635,9 +1654,9 @@ void testStep()
         if(wait(c.hand[1] == WID_FIST, "H again: then the main (right) hand's shotgun"))
         {
             result(true, "H again: then the main (right) hand's shotgun");
-            const int was = st.clicks;
+            const int was = st().clicks;
             press("both drop");
-            result(st.clicks == was, "DROP BOTH dim (does nothing) with both hands empty");
+            result(st().clicks == was, "DROP BOTH dim (does nothing) with both hands empty");
             Cbuf_AddText("impulse 154; wait; impulse 176\n"); // (the script's guns again: the shotgun right, the nailgun left)
             next();
         }
@@ -1659,10 +1678,10 @@ void testStep()
         {
             if(wait(c.unloadFull[0] && cl.stats[STAT_NAILS] == 200, "the nails full up: the left hand's UNLOAD greyed"))
             {
-                const int was = st.clicks;
+                const int was = st().clicks;
                 test.clip = c.clip[0];
                 press("left unload");
-                result(st.clicks == was, "UNLOAD greyed (does nothing) with the nails full up");
+                result(st().clicks == was, "UNLOAD greyed (does nothing) with the nails full up");
                 result(!c.unloadFull[1], "the right hand's UNLOAD still lit (the shells not full)");
                 Cbuf_AddText("give n 195\n");
                 test.sub = 2;
@@ -1700,9 +1719,9 @@ void testStep()
                 Con_Printf("flatholster_test: UNLOAD: shells %d -> %d, the shotgun's clip %d -> %d\n", test.shells,
                     cl.stats[STAT_SHELLS], test.clip, c.clip[1]);
                 result(cl.stats[STAT_SHELLS] == test.shells + test.clip, "UNLOAD: the shotgun's shells back into the reserve");
-                const int was = st.clicks;
+                const int was = st().clicks;
                 press("right unload");
-                result(st.clicks == was, "UNLOAD dim (does nothing) with the clip empty");
+                result(st().clicks == was, "UNLOAD dim (does nothing) with the clip empty");
                 test.clip = 0;
                 test.frames = 0;
                 press("left drop");
@@ -1773,10 +1792,10 @@ void testStep()
         {
             if(wait(c.hand[1] == WID_SHOTGUN, "the shotgun in the right hand"))
             {
-                const int was = st.clicks;
+                const int was = st().clicks;
                 result(!c.flippable[1], "FLIP GRIP greyed with a gun");
                 press("right flip");
-                result(st.clicks == was, "FLIP GRIP greyed (does nothing) with a gun");
+                result(st().clicks == was, "FLIP GRIP greyed (does nothing) with a gun");
                 // A dagger in a holster (his note 2026-11-13: still "sword" there): the left shoulder's, stat slot 0,
                 // whose drawn holster index is another (the hips' first): its slot's label must read its own flags.
                 const progs::ServerVm vm;
@@ -1850,7 +1869,7 @@ void testStep()
         case 2:
             if(wait(c.holster[1] == WID_SHOTGUN && c.hand[1] == WID_FIST, "drag: the right hand's shotgun into the right shoulder"))
             {
-                result(st.drops == test.dropsWas + 1, "drag: the right hand's shotgun into the right shoulder (hand -> holster)");
+                result(st().drops == test.dropsWas + 1, "drag: the right hand's shotgun into the right shoulder (hand -> holster)");
                 sub(3);
             }
             break;
@@ -1936,7 +1955,7 @@ void testStep()
         case 15:
             if(dragged(5, nothing))
             {
-                result(test.dragSeen == 5 && !test.hoverValid && st.dragFrom < 0 && st.drops == test.dropsWas &&
+                result(test.dragSeen == 5 && !test.hoverValid && st().dragFrom < 0 && st().drops == test.dropsWas &&
                            c.holster[5] == WID_SHOTGUN,
                     "drag: let go on nothing cancels (the shotgun stays in the right chest)");
                 sub(16);
@@ -1945,14 +1964,14 @@ void testStep()
         case 16:
             if(dragged(5, slotMid(5)))
             {
-                result(!test.hoverValid && st.drops == test.dropsWas && c.holster[5] == WID_SHOTGUN, "drag: let go on its own slot cancels");
+                result(!test.hoverValid && st().drops == test.dropsWas && c.holster[5] == WID_SHOTGUN, "drag: let go on its own slot cancels");
                 sub(17);
             }
             break;
         case 17:
             if(dragged(3, slotMid(1)))
             {
-                result(test.dragSeen < 0 && st.drops == test.dropsWas, "drag: an empty holster picks nothing up");
+                result(test.dragSeen < 0 && st().drops == test.dropsWas, "drag: an empty holster picks nothing up");
                 // The rules a drag reads (the buttons'): a weapon too big for a holster (QC WeaponIdToHolsterable's
                 // stat bit) greys every holster and leaves the other hand lit; a hand carrying a prop greys itself.
                 result(!c.tooBig[0] && !c.tooBig[1], "drag: the guns' too-big-for-a-holster bits clear");
@@ -1967,8 +1986,20 @@ void testStep()
                 result(!anyHolster && dropValid(handSlot(1), handSlot(0), big), "drag: a weapon too big for a holster: every holster greyed, the other hand lit");
                 Contents carrying = c;
                 carrying.carry[1] = 1;
-                result(!dropValid(5, handSlot(1), carrying) && dropValid(5, handSlot(0), carrying) && !draggable(handSlot(1), carrying),
-                    "drag: a hand carrying a prop greyed (and not picked up)");
+                result(!dropValid(5, handSlot(1), carrying) && dropValid(5, handSlot(0), carrying),
+                    "drag: a hand carrying a prop greyed under a holster's gun");
+                // (flatfix5) The carried prop itself picked up: the other hand lit, every holster greyed; one thing in
+                // both hands not picked up (swapOk's; with vr_flat_swap_things 0, SWAP weapons only, neither).
+                bool propHolster = false;
+                for(int i = 0; i < holsterCount; i++)
+                {
+                    propHolster = propHolster || dropValid(handSlot(1), i, carrying);
+                }
+                Contents both = carrying;
+                both.carry[0] = 1;
+                result(vr_flat_swap_things.value != 0.f && draggable(handSlot(1), carrying) &&
+                           dropValid(handSlot(1), handSlot(0), carrying) && !propHolster && !draggable(handSlot(1), both),
+                    "drag: a carried prop picked up, the other hand lit, the holsters greyed (not one thing in both hands)");
                 sub(18);
             }
             break;
@@ -1993,44 +2024,44 @@ void testStep()
         if(wait(c.hand[1] == WID_SHOTGUN, "the shotgun in the right hand again"))
         {
             pointAt({240.f, 124.f}); // (the right chest's slot: no button)
-            test.clicks = st.clicks;
-            st.cmdHeld = false;
+            test.clicks = st().clicks;
+            st().cmdHeld = false;
             next();
         }
         break;
     case 16:
-        if(wait(!st.open, "let go over no button: closed"))
+        if(wait(!st().open, "let go over no button: closed"))
         {
-            result(st.clicks == test.clicks && c.hand[1] == WID_SHOTGUN && c.holster[1] == WID_FIST, "let go over no button: just closed");
-            st.cmdHeld = true;
+            result(st().clicks == test.clicks && c.hand[1] == WID_SHOTGUN && c.holster[1] == WID_FIST, "let go over no button: just closed");
+            st().cmdHeld = true;
             next();
         }
         break;
     case 17:
-        if(wait(st.open, "held again: open"))
+        if(wait(st().open, "held again: open"))
         {
             int dx = 0, dy = 0;
             if(countsTo("h1 r", dx, dy))
             {
                 (void)mouse(dx, dy); // (only pointed at: no click)
             }
-            st.cmdHeld = false;
+            st().cmdHeld = false;
             next();
         }
         break;
     case 18:
         if(wait(c.holster[1] == WID_SHOTGUN && c.hand[1] == WID_FIST, "let go over h1 R: the right hand's shotgun into the right shoulder"))
         {
-            result(!st.open, "let go over h1 R: the right hand's shotgun into the right shoulder, the menu closed");
+            result(!st().open, "let go over h1 R: the right hand's shotgun into the right shoulder, the menu closed");
             Cvar_SetValueQuick(&vr_flat_holster_menu_mode, 1.f);
-            st.cmdHeld = true; // (a press: it opens)
+            st().cmdHeld = true; // (a press: it opens)
             next();
         }
         break;
     // vr_flat_holster_menu_mode 1: a press opens it, as many clicks as wanted, the next press closes it.
     case 19:
-        st.cmdHeld = false;
-        if(test.frames >= 5 && wait(st.open, "toggle: a press opens it"))
+        st().cmdHeld = false;
+        if(test.frames >= 5 && wait(st().open, "toggle: a press opens it"))
         {
             result(true, "toggle: a press opens it, letting go keeps it open");
             press("h1 r");
@@ -2040,7 +2071,7 @@ void testStep()
     case 20:
         if(wait(c.hand[1] == WID_SHOTGUN && c.holster[1] == WID_FIST, "toggle: click 1 (h1 R)"))
         {
-            result(st.open, "toggle: click 1 (h1 R: the shotgun drawn), still open");
+            result(st().open, "toggle: click 1 (h1 R: the shotgun drawn), still open");
             press("swap");
             next();
         }
@@ -2048,7 +2079,7 @@ void testStep()
     case 21:
         if(wait(c.hand[0] == WID_SHOTGUN && c.hand[1] == WID_FIST, "toggle: click 2 (SWAP)"))
         {
-            result(st.open, "toggle: click 2 (SWAP), still open");
+            result(st().open, "toggle: click 2 (SWAP), still open");
             press("left drop");
             next();
         }
@@ -2056,23 +2087,23 @@ void testStep()
     case 22:
         if(wait(c.hand[0] == WID_FIST, "toggle: click 3 (the left hand's DROP)"))
         {
-            result(st.open, "toggle: click 3 (the left hand's DROP), still open");
-            st.cmdHeld = true; // (the next press)
+            result(st().open, "toggle: click 3 (the left hand's DROP), still open");
+            st().cmdHeld = true; // (the next press)
             next();
         }
         break;
     case 23:
-        st.cmdHeld = false; // (let go a few frames before the press that opens it again)
-        if(test.frames >= 3 && wait(!st.open, "toggle: the next press closes it"))
+        st().cmdHeld = false; // (let go a few frames before the press that opens it again)
+        if(test.frames >= 3 && wait(!st().open, "toggle: the next press closes it"))
         {
             result(true, "toggle: the next press closes it");
-            st.cmdHeld = true;
+            st().cmdHeld = true;
             next();
         }
         break;
     case 24:
-        st.cmdHeld = false;
-        if(wait(st.open, "toggle: opened again"))
+        st().cmdHeld = false;
+        if(wait(st().open, "toggle: opened again"))
         {
             (void)escape();
             next();
@@ -2082,7 +2113,7 @@ void testStep()
         // (Counted frames: it must stay shut, not open again on the next frame.)
         if(test.frames >= 10)
         {
-            result(!st.open && !st.toggled, "toggle: Esc closes it");
+            result(!st().open && !st().toggled, "toggle: Esc closes it");
             Cvar_SetValueQuick(&vr_flat_holster_menu_mode, test.mode);
             next();
         }
@@ -2099,14 +2130,14 @@ void testStep()
     case 27:
         if(test.frames == 2)
         {
-            st.cmdHeld = true;
+            st().cmdHeld = true;
         }
-        if(wait(st.open && cl.stats[STAT_ROCKETS] == 3 && cl.stats[protocol::STAT_QVR_AMMOMULTI] == 2 && test.frames > 4,
+        if(wait(st().open && cl.stats[STAT_ROCKETS] == 3 && cl.stats[protocol::STAT_QVR_AMMOMULTI] == 2 && test.frames > 4,
                "the pouch filled (3 rockets, 2 multi-rockets), the menu open"))
         {
             const auto on = [&c](const char* name) {
                 const Button* b = nullptr;
-                for(const Button& x : st.buttons)
+                for(const Button& x : st().buttons)
                 {
                     b = !q_strcasecmp(x.name, name) ? &x : b;
                 }
@@ -2141,7 +2172,7 @@ void testStep()
         {
             result(true, "CLUSTER again puts it back (2 multi-rockets, the hand empty)");
             pointAt({256.f, 30.f}); // (off the buttons: letting go clicks nothing)
-            st.cmdHeld = false;
+            st().cmdHeld = false;
             next();
         }
         break;
@@ -2154,7 +2185,7 @@ void testStep()
         }
         break;
     case 32:
-        if(wait(st.open && test.frames > 6, "TAB held: the menu open"))
+        if(wait(st().open && test.frames > 6, "TAB held: the menu open"))
         {
             makeLevelBar();
             const bool kills = levelBarText.count > 0 && !q_strcasecmp(levelBarText.labels[0], "KILLS");
@@ -2162,10 +2193,10 @@ void testStep()
                        levelBarText.title[0],
                 va("TAB held: the menu open, the level bar \"%s\" (%d items, first %s), no scoreboard", levelBarText.title,
                     levelBarText.count, levelBarText.count > 0 ? levelBarText.labels[0] : "none"));
-            const float H = static_cast<float>(vid.height), barTop = H * 0.98f - levelBarH * st.scale;
-            result(st.screen.y + st.screen.w <= barTop - levelBarGap * st.scale * 0.5f && st.screen.y > 0.f,
-                va("the menu (%.0f .. %.0f) above the level bar (%.0f .. %.0f), all on the window (%.0f high)", st.screen.y,
-                    st.screen.y + st.screen.w, barTop, H * 0.98f, H));
+            const float H = static_cast<float>(vid.height), barTop = H * 0.98f - levelBarH * st().scale;
+            result(st().screen.y + st().screen.w <= barTop - levelBarGap * st().scale * 0.5f && st().screen.y > 0.f,
+                va("the menu (%.0f .. %.0f) above the level bar (%.0f .. %.0f), all on the window (%.0f high)", st().screen.y,
+                    st().screen.y + st().screen.w, barTop, H * 0.98f, H));
             next();
         }
         break;
@@ -2181,7 +2212,7 @@ void testStep()
         }
         break;
     case 34:
-        if(wait(!st.open, "TAB let go: the menu closed"))
+        if(wait(!st().open, "TAB let go: the menu closed"))
         {
             result(!Sbar_ShowingScores(), "TAB let go: the menu closed, no scoreboard");
             next();
@@ -2193,16 +2224,16 @@ void testStep()
     case 35:
         if(test.frames == 2)
         {
-            st.cmdHeld = true;
+            st().cmdHeld = true;
         }
-        if(wait(st.open && test.frames > 4, "the menu open again"))
+        if(wait(st().open && test.frames > 4, "the menu open again"))
         {
             bool fits = true;
             for(int kind = 0; kind < 2; kind++)
             {
                 const Button* l = nullptr;
                 const Button* r = nullptr;
-                for(const Button& x : st.buttons)
+                for(const Button& x : st().buttons)
                 {
                     l = x.act == Act::PouchLeft && x.index == kind ? &x : l;
                     r = x.act == Act::PouchRight && x.index == kind ? &x : r;
@@ -2295,7 +2326,7 @@ void testStep()
         {
             test.shells = cl.stats[STAT_ROCKETS];
             pointAt({256.f, 30.f}); // (off the buttons: letting go clicks nothing)
-            st.cmdHeld = false;
+            st().cmdHeld = false;
             next();
         }
         break;
@@ -2330,12 +2361,12 @@ void testStep()
     case 46: // a carried health box (a .bsp model): its preview in the hand's panel, and SWAP
         if(test.frames > 2 && wait((c.carry[0] != 0) != (c.carry[1] != 0), "the health box force-grabbed into a hand"))
         {
-            st.cmdHeld = true;
+            st().cmdHeld = true;
             next();
         }
         break;
     case 47:
-        if(wait(st.open && test.frames > 6, "the menu open with the health box"))
+        if(wait(st().open && test.frames > 6, "the menu open with the health box"))
         {
             const int h = c.carry[1] ? 1 : 0;
             const char* name = "";
@@ -2358,12 +2389,30 @@ void testStep()
         }
         break;
     case 48:
-        if(wait(c.carry[1 - test.propHand] != 0 && c.carry[test.propHand] == 0, "SWAP: the health box to the other hand"))
+        // (And the swap's drawing over: a drag's swap while it runs would be no second swap, flatswap::press.)
+        if(wait(c.carry[1 - test.propHand] != 0 && c.carry[test.propHand] == 0 && !flatswap::busy(),
+               "SWAP: the health box to the other hand"))
         {
             result(true, va("SWAP: the health box from the %s hand to the %s", test.propHand ? "right" : "left",
                              test.propHand ? "left" : "right"));
+            next();
+        }
+        break;
+    case 49: // (flatfix5, his words 2026-11-29) the health box dragged back onto the hand it came from
+        if(dragged(handSlot(1 - test.propHand), slotMid(handSlot(test.propHand))))
+        {
+            result(test.dragSeen == handSlot(1 - test.propHand) && test.hoverValid,
+                "drag: the carried health box picked up, the other hand lit under it");
+            next();
+        }
+        break;
+    case 50:
+        if(wait(c.carry[test.propHand] != 0 && c.carry[1 - test.propHand] == 0, "drag: the health box onto the other hand"))
+        {
+            result(st().drops == test.dropsWas + 1, va("drag: the health box from the %s hand back to the %s (hand -> hand)",
+                                                        test.propHand ? "left" : "right", test.propHand ? "right" : "left"));
             pointAt({256.f, 30.f});
-            st.cmdHeld = false;
+            st().cmdHeld = false;
             next();
         }
         break;
@@ -2385,12 +2434,12 @@ void test_f()
 
 void hold_f()
 {
-    st.cmdHeld = true;
+    st().cmdHeld = true;
 }
 
 void release_f()
 {
-    st.cmdHeld = false;
+    st().cmdHeld = false;
 }
 
 void dump_f()
@@ -2398,7 +2447,7 @@ void dump_f()
     layOut();
     const Contents c = contents();
     Con_Printf("flat holsters: vr_flat_holsters %g, menu %s (fade %.2f), cursor %.0f %.0f, %d clicks, time scale %.2f\n",
-        vr_flat_holsters.value, st.open ? "open" : "closed", st.fade, st.cursor.x, st.cursor.y, st.clicks, timescale::current());
+        vr_flat_holsters.value, st().open ? "open" : "closed", st().fade, st().cursor.x, st().cursor.y, st().clicks, timescale::current());
     for(int i = 0; i < holsterCount; i++)
     {
         Con_Printf("  holster %d (%s): %s\n", i, places[i].title, c.holster[i] != WID_FIST ? holsterSlotName(c, i) : "empty");
@@ -2407,7 +2456,7 @@ void dump_f()
     Con_Printf("  left hand: %s%s, right hand: %s%s\n", notectx::weaponName(c.hand[0], c.flags[0], modelName(c.handModel[0])),
         c.carry[0] ? " (carries)" : "", notectx::weaponName(c.hand[1], c.flags[1], modelName(c.handModel[1])),
         c.carry[1] ? " (carries)" : "");
-    for(const Button& b : st.buttons)
+    for(const Button& b : st().buttons)
     {
         Con_Printf("  button \"%s\" at %.0f %.0f %.0f x %.0f: %s, impulse %d\n", b.name, b.rect.x, b.rect.y, b.rect.z, b.rect.w,
             enabled(b, c) ? "on" : "off", impulseOf(b));
@@ -2422,7 +2471,7 @@ void dump_f()
     const toolgun::icons::MeshStats ms = toolgun::icons::lastMeshStats();
     Con_Printf("  body preview: %s, made %d times, kept %d frames (moved under %.2f px), last moved %.3f px, %d triangles into "
                "%d x %d\n",
-        bodyPreview.ok ? "shown" : "none", bodyPreview.made, bodyPreview.kept, keepPixels, bodyPreview.moved, ms.triangles,
+        bodyPreview().ok ? "shown" : "none", bodyPreview().made, bodyPreview().kept, keepPixels, bodyPreview().moved, ms.triangles,
         ms.width, ms.height);
 }
 

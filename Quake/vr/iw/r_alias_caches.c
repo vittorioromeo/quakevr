@@ -275,11 +275,11 @@ typedef struct {
 	float		matrix[16];
 	vraliasinstance_t	vr;
 } aliasframeentry_t;
-static aliasframeentry_t	aliasframecache[ALIASFRAME_CACHE_SIZE];
-static unsigned			aliasframelightkey;		// the light styles' and dynamic lights' hash this frame
-static int				aliasframelightframe = -1;	// the host frame it was taken in
+static aliasframeentry_t	aliasframecache[ALIASFRAME_CACHE_SIZE]; // seat-shared: keyed by entity pointer (each seat's client has its own entities) and host frame
+static unsigned			aliasframelightkey;		// the light styles' and dynamic lights' hash this frame // seat-shared: the frame's light hash
+static int				aliasframelightframe = -1;	// the host frame it was taken in // seat-shared: the frame's light hash
 enum { AFRAME_HIT, AFRAME_MADE, AFRAME_CHECKED, AFRAME_BAD, AFRAME_NUMSTATS };
-static int				aliasframestats[AFRAME_NUMSTATS];
+static int				aliasframestats[AFRAME_NUMSTATS]; // seat-shared: the cache's stats
 
 void R_AliasFrameCacheStats (int *out, int count)
 {

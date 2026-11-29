@@ -39,8 +39,8 @@ struct Table
     int revision{0};
     int saved{0};
 };
-Table table;
-char pathText[MAX_OSPATH];
+Table table;                // seat-shared: dazzle.txt's tweaks (the server's data, one file)
+char pathText[MAX_OSPATH];  // seat-shared: dazzle.txt's path
 
 [[nodiscard]] int indexOf(const za::StringView w, const char* const* names, int n)
 {

@@ -1094,8 +1094,9 @@ extern "C" void VR_GameFolderName(const char* path, char* out, za::SizeT size) {
 // start.bsp ("Model *43 not found") and its Load Autosave list hid the server's coop saves as another game's.
 namespace
 {
+// seat-shared: the one game folder (every seat's client plays the same server)
 int joinedOwnCampaign = -1;     // the client's own campaign while it plays a server's (-1: its own is the active one)
-bool joinedOwnDeveloper = false; // and its developerNative then
+bool joinedOwnDeveloper = false; // seat-shared: and its developerNative then
 } // namespace
 
 extern "C" int VR_CampaignIndexOf(const char* folder) { return folder && *folder ? campaignIndex(folder) : -1; }
@@ -1650,10 +1651,10 @@ namespace
 // Quake VR's game data not found at start (COM_AddVRGameArg: a broken install): the folder it should be in (the
 // exe's), said in the menus' status box (VR_MenuDrawStatus) and once in the game (loadNoticeFrame). vr_gamedata_notice 1
 // previews both on a good install.
-za::String gameDataMissingIn;
-bool gameDataNoticePending = false;
-bool gameDataPreview = false;
-char gameDataNoticeText[512];
+za::String gameDataMissingIn;       // seat-shared: the install's (one process, one game folder)
+bool gameDataNoticePending = false; // seat-shared: said once in the game, whichever seat draws first
+bool gameDataPreview = false;       // seat-shared: a debug preview of the install's notice
+char gameDataNoticeText[512];       // seat-shared: the install's notice text
 
 void gameDataNoticeCommand()
 {

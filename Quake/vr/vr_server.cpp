@@ -25,6 +25,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_ledges.hpp"
 #include "vr_meleeshow.hpp"
+#include "vr_coopmarkers.hpp"
 #include "vr_move.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_mpavatar.hpp"
@@ -734,13 +735,13 @@ extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume
         return;
     }
     edict_t* const e = EDICT_NUM(ent);
-    const char* const cls = e->free ? "" : PR_GetString(e->v.classname);
+    const char* const klass = e->free ? "" : PR_GetString(e->v.classname);
     if(qvr::vr_debug_sound_log.value >= 2.f && (static_cast<int>(e->v.flags) & FL_CLIENT))
     {
         return;
     }
     static constexpr const char* whyDropped[4] = {"", " DROPPED: not precached", " DROPPED: datagram full", " DROPPED: muted"};
-    Con_Printf("sndlog: t %.3f ent %d %s chan %d %s vol %.2f%s\n", qcvm->time, ent, cls, channel, sample,
+    Con_Printf("sndlog: t %.3f ent %d %s chan %d %s vol %.2f%s\n", qcvm->time, ent, klass, channel, sample,
         volume / 255.0, whyDropped[dropped < 0 || dropped > 3 ? 0 : dropped]);
 }
 
@@ -1587,7 +1588,7 @@ struct ReliableBacklog
     za::Vector<int> ends;    // the end of each frame's part in data, ascending (each a message boundary)
     double since{0.0};       // when it began
 };
-ReliableBacklog backlogs[MAX_SCOREBOARD];
+ReliableBacklog backlogs[MAX_SCOREBOARD]; // seat-shared: the server's
 
 // vr_net_stats: each client's reliable stream since the last reset
 struct ReliableStat
@@ -1599,7 +1600,7 @@ struct ReliableStat
     int last{0};              // his message's bytes at the last look
     double waitingSince{0.0}; // something waiting, unsendable, since (0: not)
 };
-ReliableStat reliableStats[MAX_SCOREBOARD];
+ReliableStat reliableStats[MAX_SCOREBOARD]; // seat-shared: the server's
 
 int backlogBytes(int slot)
 {
@@ -3398,6 +3399,7 @@ void init()
     legsweep::init();
     bodycontact::init();
     meleeshow::init();
+    coopmarkers::init();
     ledges::init();
 }
 

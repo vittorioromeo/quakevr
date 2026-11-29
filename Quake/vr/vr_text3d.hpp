@@ -81,8 +81,14 @@ struct OverlayBar
 // white on a dark backing), centred: a notice that nothing in the scene may hide (the motion recorder's).
 // Each line is centred: lines of one length line up as a table. `bars` are drawn over the backing (of opacity
 // `backing`), under the text.
+// `tint`: the text in this colour (0..1) instead of white (the player markers' names: vr_coopmarkers.cpp).
 void queueOverlay(za::StringView text, const glm::vec3& pos, const glm::vec3& angles, float scale,
-    za::Span<const OverlayBar> bars = {}, float backing = 0.55f);
+    za::Span<const OverlayBar> bars = {}, float backing = 0.55f, const glm::vec3* tint = nullptr);
+
+// A filled four-cornered shape (corners in order round it; a triangle repeats one) over the eye's image with the
+// overlay texts (drawOverlay: not depth tested, blended by color's alpha): the player markers' arrows.
+void queueOverlayShape(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& d,
+    const glm::vec4& color);
 
 // A tip's screen over the eye's image (vr_tips.cpp; drawOverlay: not depth tested): `text` on a CRT screen as the map
 // boards' (vr_worldtext_crt: its own image, the phosphor colour, the face, the bezel and the soft glow), centred on
@@ -112,6 +118,11 @@ void counts(int& queuedTexts, int& boardCount);
 
 // The ammo screens' images drawn so far, and the screens shown through another's image (the same text) so far.
 void screenStats(int& draws, int& shared);
+
+// Splitscreen (split13; vr_seat_render_test): the ammo screens seat `seat`'s last pass laid out (each its place and its
+// text's hash), their count (at most maxPassScreens).
+inline constexpr int maxPassScreens = 16;
+int passScreens(int seat, const glm::vec3*& pos, const za::U32*& hash);
 
 // Its command (VR_Init): vr_fontstyle_live_test, a change to a font's style (Screens > World Text / Ammo Screen / Wrist
 // Gadget Font) drawing that surface's cached text images again once, on the next frame.

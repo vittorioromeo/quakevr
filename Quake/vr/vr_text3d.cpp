@@ -64,12 +64,25 @@ struct Queued
     bool overlay{false}; // over the eye's image, not depth tested (queueOverlay)
     za::Vector<OverlayBar> bars; // queueOverlay's
     float backing{0.55f};
+    bool shape{false};        // an overlay's filled four-cornered shape, no text (queueOverlayShape)
+    glm::vec3 corners[4]{};   // its corners, in order round it
+    glm::vec4 shapeColor{1.f};
+    int seat{0}; // split13: the seat whose code queued it (its view's pass): drawn in that seat's pass alone
 };
 
 // This frame's texts: the first queuedCount of `queued`, whose elements (and their strings' buffers) are kept for the
 // next frame's.
 za::Vector<Queued> queued;
 za::SizeT queuedCount = 0;
+
+// split13: the ammo screens each seat's last pass laid out (passScreens)
+struct PassScreens
+{
+    int count = 0;
+    glm::vec3 pos[maxPassScreens]{};
+    za::U32 hash[maxPassScreens]{};
+};
+PassScreens passShown[MAX_SPLITSEATS]; // seat-shared: by seat (vr_seat_render_test's record)
 
 [[nodiscard]] za::Span<const Queued> queuedTexts()
 {
@@ -82,7 +95,9 @@ za::SizeT queuedCount = 0;
     {
         queued.emplaceBack();
     }
-    return queued[queuedCount++];
+    Queued& q = queued[queuedCount++];
+    q.seat = CL_SeatIndex();
+    return q;
 }
 za::Vector<gfx::Vertex> vertices; // glyphs
 za::Vector<gfx::Vertex> screenGlyphs; // the ammo screens' whitened glyphs without the CRT look (in the brightened font)
@@ -653,6 +668,11 @@ struct ScreenFit
 // the eye's image, not depth tested).
 void layoutOverlay(const Queued& q)
 {
+    if(q.shape)
+    {
+        quad(q.corners[0], q.corners[1], q.corners[2], q.corners[3], q.shapeColor, backings);
+        return;
+    }
     const fontstyle::Use font{fontstyle::Surface::World}; // (Screens > World Text Font)
     const za::SizeT longest = splitLines(q.text);
     if(longest == 0)
@@ -692,7 +712,7 @@ void layoutOverlay(const Queued& q)
         {
             if(c != ' ')
             {
-                glyph(p, hInc, vInc, static_cast<unsigned char>(c), glm::vec4{1.f}, logText);
+                glyph(p, hInc, vInc, static_cast<unsigned char>(c), glm::vec4{q.tint, 1.f}, logText);
             }
             p += hInc;
         }
@@ -1350,7 +1370,7 @@ void drawTranslucent()
 void drawOverlay()
 {
     if(!(cl.protocolflags & PRFL_QUAKEVR) || builtFrame != host_framecount ||
-        (logText.empty() && wristLogText.empty() && tipDrawCount == 0))
+        (logText.empty() && wristLogText.empty() && tipDrawCount == 0 && backings.empty()))
     {
         return;
     }
@@ -1416,7 +1436,7 @@ void queue(za::StringView text, const glm::vec3& pos, const glm::vec3& angles, A
 }
 
 void queueOverlay(za::StringView text, const glm::vec3& pos, const glm::vec3& angles, float scale,
-    za::Span<const OverlayBar> bars, float backing)
+    za::Span<const OverlayBar> bars, float backing, const glm::vec3* tint)
 {
     Queued& q = nextQueued();
     q.text = text;
@@ -1425,11 +1445,31 @@ void queueOverlay(za::StringView text, const glm::vec3& pos, const glm::vec3& an
     q.align = Align::Centre;
     q.scale = scale;
     q.screen = false;
-    q.tinted = false;
+    q.tinted = tint != nullptr;
+    q.tint = tint ? *tint : glm::vec3{1.f};
     q.glyphs = {};
     q.overlay = true;
+    q.shape = false;
     q.bars.assignRange(bars.begin(), bars.end());
     q.backing = backing;
+    builtFrame = -1;
+}
+
+void queueOverlayShape(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& d,
+    const glm::vec4& color)
+{
+    Queued& q = nextQueued();
+    q.text = za::StringView{};
+    q.screen = false;
+    q.tinted = false;
+    q.overlay = true;
+    q.shape = true;
+    q.corners[0] = a;
+    q.corners[1] = b;
+    q.corners[2] = c;
+    q.corners[3] = d;
+    q.shapeColor = color;
+    q.bars.clear();
     builtFrame = -1;
 }
 
@@ -1789,6 +1829,14 @@ void init()
     Cmd_AddCommand("vr_fontstyle_live_test", liveTestCommand);
 }
 
+int passScreens(const int seat, const glm::vec3*& pos, const za::U32*& hash)
+{
+    const PassScreens& p = passShown[CLAMP(0, seat, MAX_SPLITSEATS - 1)];
+    pos = p.pos;
+    hash = p.hash;
+    return p.count;
+}
+
 void screenStats(int& draws, int& shared)
 {
     draws = screenSlots.draws;
@@ -1870,8 +1918,28 @@ extern "C" void VR_DrawSceneOpaque()
         }
         if(!portals::viewing())
         {
+            const int seat = CL_SeatIndex();
+            PassScreens& shown = passShown[CLAMP(0, seat, MAX_SPLITSEATS - 1)];
+            shown.count = 0;
             for(const Queued& q : queuedTexts())
             {
+                if(q.seat == seat && q.screen && !q.overlay && shown.count < maxPassScreens)
+                {
+                    za::U32 h = 2166136261u; // (FNV-1a)
+                    for(const char c : q.text)
+                    {
+                        h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
+                    }
+                    shown.pos[shown.count] = q.pos;
+                    shown.hash[shown.count++] = h;
+                }
+                if(q.seat != seat)
+                {
+                    // split13: another seat's (its ammo screens on its guns): not in this seat's view. (Counted: a
+                    // screen's index is its place among all the frame's, renderScreens' byOrder.)
+                    screenCount += q.screen ? 1 : 0;
+                    continue;
+                }
                 if(q.overlay)
                 {
                     layoutOverlay(q);

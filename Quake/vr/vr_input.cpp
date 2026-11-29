@@ -68,9 +68,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api.h"
-
-
-extern "C" qboolean keydown[MAX_KEYS]; // keys.c
+#include "vr_seat.hpp"
 extern "C" cvar_t sv_maxspeed;          // sv_user.c: the stick's top speed fits it (moveTopSpeed)
 extern "C" cvar_t sv_accelerate, sv_stopspeed, sv_friction; // sv_user.c, sv_phys.c: the stick's least speed (moveMinSpeed)
 
@@ -91,9 +89,9 @@ void keyEvent(int key, bool down)
         Key_Event(key, down);
         return;
     }
-    const bool was = keydown[key] != 0;
-    keydown[key] = down;
-    const char* kb = keybindings[key];
+    const bool was = Key_Seat()->down[key] != 0;
+    Key_Seat()->down[key] = down;
+    const char* kb = Key_Seat()->bindings[key];
     if(!kb || down == was)
     {
         return;
@@ -136,8 +134,8 @@ constexpr int buttonKindCount = static_cast<int>(sizeof(buttonKeys) / sizeof(but
 // themselves (vr_menu_button's Y and B, vr_bullettime_trigger's and vr_seated_crouch_button's left and right stick) are
 // the physical ones, as their own rows say. The swap is latched at each press (`buttonSwapLatch`), so a button held
 // while the setting changes lets go of the key it pressed (no key stuck down).
-bool buttonSwapLatch[HAND_COUNT][buttonKindCount]{};
-bool keyMirrored[MAX_KEYS]{}; // the key's last press came from the other controller's button (input::mirroredKey)
+bool buttonSwapLatch[HAND_COUNT][buttonKindCount]{}; // seat-shared: the headset's controllers (one headset, one VR player)
+bool keyMirrored[MAX_KEYS]{}; // seat-shared: the headset's controllers; the key's last press came from the other controller's button (input::mirroredKey)
 
 [[nodiscard]] bool swappable(const ButtonKeys& b)
 {
@@ -180,7 +178,7 @@ void logButton(int h, const ButtonKeys& b, bool now, int key, const char* takenB
                        : b.button == &HandInput::primary   ? (h == HAND_MAIN ? "lower face button (A)" : "lower face button (X)")
                        : b.button == &HandInput::secondary ? (h == HAND_MAIN ? "upper face button (B)" : "upper face button (Y)")
                                                            : "stick click";
-    const char* kb = keybindings[key];
+    const char* kb = Key_Seat()->bindings[key];
     Con_Printf("VR buttons: %s hand's %s %s: key %s (bound to \"%s\")%s%s%s\n", h == HAND_MAIN ? "main" : "off", name,
         now ? "pressed" : "let go", Key_KeynumToString(key), kb ? kb : "", takenBy ? ", taken by " : "", takenBy ? takenBy : "",
         !takenBy && key_dest != key_game ? " (not in the game: no reel or unreel)" : "");
@@ -229,7 +227,7 @@ struct ClickDebounce
     int bounces{0};          // swallowed so far (vr_debug_buttons, the test)
     int presses{0};          // passed on so far (the test: its key, bound to +speed or the like)
 };
-ClickDebounce clickDebounce[HAND_COUNT];
+ClickDebounce clickDebounce[HAND_COUNT]; // seat-shared: the headset's two controllers' switches (one headset, one VR player)
 
 void debounceStickClicks(InputState& in)
 {
@@ -974,7 +972,7 @@ char bindingsRepair[256];
 
 [[nodiscard]] bool bindsGrab(int key)
 {
-    const char* b = keybindings[key];
+    const char* b = Key_Seat()->bindings[key];
     return b && q_strcasestr(b, "grab");
 }
 
@@ -1859,6 +1857,7 @@ struct NoclipFlyTest
     float mode{1.f};
     testkit::Tally tally;
 };
+// seat-shared: the test's own
 NoclipFlyTest noclipFlyTest;
 
 [[nodiscard]] bool noclipFlySkipped(const NoclipFlyCase& c)
@@ -2007,7 +2006,7 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
 // +jump from A unswapped and from X swapped, never from the other; the triggers never swapped; a button held while the
 // setting flips lets go of the key it pressed (none stuck); the key names follow (Key_KeynumToFriendlyString). Ends on
 // "button swap test: N passed, M failed". The setting and ABUTTON's binding are put back.
-extern "C" kbutton_t in_jump; // cl_input.c: +jump
+// (+jump: the current seat's, CL_SeatInput()->jump: cl_input.c)
 
 struct ButtonSwapCase
 {
@@ -2053,7 +2052,7 @@ struct ButtonSwapTest
     za::String bindsWas[3]; // ABUTTON's, XBUTTON's, RTHUMB's (set to the shipped +jump, +reloadoff, +reloadmain)
     testkit::Tally tally;
 };
-ButtonSwapTest buttonSwapTest;
+ButtonSwapTest buttonSwapTest; // seat-shared: the test's own
 
 void buttonSwapTest_f()
 {
@@ -2068,7 +2067,7 @@ void buttonSwapTest_f()
     t.swapWas = vr_button_swap.string;
     for(int i = 0; i < 3; i++)
     {
-        t.bindsWas[i] = keybindings[buttonSwapBound[i]] ? keybindings[buttonSwapBound[i]] : "";
+        t.bindsWas[i] = Key_Seat()->bindings[buttonSwapBound[i]] ? Key_Seat()->bindings[buttonSwapBound[i]] : "";
         Key_SetBinding(buttonSwapBound[i], buttonSwapBinds[i]);
     }
     Con_Printf("button swap test: %d cases\n", buttonSwapCaseCount);
@@ -2127,9 +2126,9 @@ void buttonSwapTestTick()
         bool only = true;
         for(const int k : buttonSwapKeys)
         {
-            only = only && (keydown[k] != 0) == (k == c.key);
+            only = only && (Key_Seat()->down[k] != 0) == (k == c.key);
         }
-        const bool jumps = (in_jump.state & 1) != 0;
+        const bool jumps = (CL_SeatInput()->jump.state & 1) != 0;
         const bool reloads[HAND_COUNT] = {client::reloadHeld(HAND_OFF), client::reloadHeld(HAND_MAIN)};
         const bool ok = only && jumps == c.jumps && reloads[HAND_OFF] == (c.reload == HAND_OFF) &&
                         reloads[HAND_MAIN] == (c.reload == HAND_MAIN);
@@ -2144,10 +2143,10 @@ void buttonSwapTestTick()
     }
     else if(t.frames == buttonSwapHold + buttonSwapLetGo)
     {
-        bool none = (in_jump.state & 1) == 0 && !client::reloadHeld(HAND_OFF) && !client::reloadHeld(HAND_MAIN);
+        bool none = (CL_SeatInput()->jump.state & 1) == 0 && !client::reloadHeld(HAND_OFF) && !client::reloadHeld(HAND_MAIN);
         for(const int k : buttonSwapKeys)
         {
-            none = none && !keydown[k];
+            none = none && !Key_Seat()->down[k];
         }
         if(!none || c.flip)
         {
@@ -2209,7 +2208,7 @@ void guardBindings()
         return;
     }
 
-    const auto bound = [](int key) { return keybindings[key] ? keybindings[key] : ""; };
+    const auto bound = [](int key) { return Key_Seat()->bindings[key] ? Key_Seat()->bindings[key] : ""; };
     q_snprintf(bindingsRepair, sizeof(bindingsRepair),
         "no grab on %s controller's keys (LTRIGGER \"%s\", LSHOULDER \"%s\", RSHOULDER \"%s\", ABUTTON \"%s\")",
         !grabs[0] && !grabs[1] ? "either" : !grabs[0] ? "the left" : "the right", bound(K_LTRIGGER), bound(K_LSHOULDER),
@@ -2236,7 +2235,7 @@ void guardBindings()
 
 void describeBindings(char* out, za::SizeT size)
 {
-    const auto bound = [](int key) { return keybindings[key] ? keybindings[key] : ""; };
+    const auto bound = [](int key) { return Key_Seat()->bindings[key] ? Key_Seat()->bindings[key] : ""; };
     q_snprintf(out, size,
         "LTRIGGER \"%s\", RTRIGGER \"%s\", LSHOULDER \"%s\", RSHOULDER \"%s\", XBUTTON \"%s\", ABUTTON \"%s\", YBUTTON \"%s\", "
         "BBUTTON \"%s\"%s%s",
@@ -2265,7 +2264,7 @@ struct WheelHold
     bool withheld[HAND_COUNT]{}; // its bit held back from the move (the wheel could open on it)
     double pulseUntil[HAND_COUNT]{}; // a tap's bit sent until (realtime)
 };
-WheelHold wheelHold;
+WheelHold wheelHold; // seat-shared: the headset's controllers (one headset, one VR player)
 constexpr double wheelTapPulse = 0.1;
 
 [[nodiscard]] const ButtonKeys& wheelButtonKeys()
@@ -2956,7 +2955,7 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
     // Default Speed's other whatever the button says (his ask, 2026-11-21: with Default Speed: Run it walks).
     const bool running = doubleTap.phase == DoubleTap::Running
                              ? cl_alwaysrun.value == 0.f
-                             : (VR_SpeedButton(in_speed.state & 1) != 0) != (cl_alwaysrun.value != 0.f);
+                             : (VR_SpeedButton(seat::current().input.speed.state & 1) != 0) != (cl_alwaysrun.value != 0.f);
     const float threshold = CLAMP(0.1f, vr_move_autorun_threshold.value, 1.f);
     const float dt = CLAMP(0.f, static_cast<float>(host_frametime), 0.1f);
     autorunBlend = !autorunOn(running) || m == 0.f ? 0.f

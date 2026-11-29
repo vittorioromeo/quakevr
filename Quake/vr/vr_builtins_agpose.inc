@@ -5,7 +5,7 @@
 // vr_builtins_held.inc and vr_builtins_hitmodel.inc (their builtins are called here as QuakeC calls them).
 // Left to QuakeC (agpose answers FALSE before doing anything): the toolgun's ghost (vr_agp_quiet), the debug prints
 // (vr_agrunt_debug 2), the Pose Studio's holds and Live mode, the Grip Editor's freeze, test 90's hold, a pole weapon
-// (the spear's two-handed hold and thrust: VR_AGP_Pole).
+// (the spear's two-handed hold and thrust: VR_AGP_Pole), a bayonet's thrust (VR_AGP_THRUST).
 
 // QuakeC's float arithmetic (pr_exec.c's ops, pr_cmds.c's builtins): float steps, -ffp-contract=off (quakevr.props).
 struct AgV
@@ -465,7 +465,7 @@ void agBody(edict_t* g) // VR_AGP_Body
     return h != 0.f ? (h == 2.f) : agHeavy(p);
 }
 
-constexpr float agPunch = 1.f, agSwing = 2.f, agSaw = 3.f, agShove = 4.f, agCast = 5.f; // VR_AGP_PUNCH...
+constexpr float agPunch = 1.f, agSwing = 2.f, agSaw = 3.f, agShove = 4.f, agCast = 5.f, agThrust = 6.f; // VR_AGP_PUNCH...
 constexpr float agfLeft = 2.f, agfLeftWpn = 8.f, agfFree = 4.f, agfTwo = 16.f, agfBody = 32.f, agfFixed = 1.f;
 constexpr float agfAnchor = 64.f, agfReach = 128.f;
 
@@ -1346,9 +1346,9 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 }
 
 // The Pose Studio's keys (VR_AGK_*).
-[[nodiscard]] bool agkIsGun(float cls) // VR_AGK_IsGun
+[[nodiscard]] bool agkIsGun(float kclass) // VR_AGK_IsGun
 {
-    return cls == VR_AGK_GUN || cls == VR_AGK_TWOGUNS || (cls >= VR_AGK_PISTOL && cls <= VR_AGK_WIDOWMAKER);
+    return kclass == VR_AGK_GUN || kclass == VR_AGK_TWOGUNS || (kclass >= VR_AGK_PISTOL && kclass <= VR_AGK_WIDOWMAKER);
 }
 [[nodiscard]] float agkClass(edict_t* g, edict_t* p) // VR_AGK_Class
 {
@@ -1478,10 +1478,10 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
     AG(vr_agk_on) = 0.f;
     AG(vr_agk_rep) = AF(g, vr_agk_live);
     *reinterpret_cast<int*>(agp.g_vr_agk_repent) = EDICT_TO_PROG(g);
-    const float cls = agkClass(g, p);
+    const float kclass = agkClass(g, p);
     const float kind = agPoseKind(AF(g, vr_ag_kind));
-    const float base = kind * VR_AGK_KIND + cls * VR_AGK_CLASS;
-    const AgV st = agWdp(agWorld(), kind * 100.f + cls, 28.f);
+    const float base = kind * VR_AGK_KIND + kclass * VR_AGK_CLASS;
+    const AgV st = agWdp(agWorld(), kind * 100.f + kclass, 28.f);
     AG(vr_agk_stretch) = st.x * agkTugStretch(g);
     const float act = AF(g, vr_ag_act);
     float wc = 0.f;
@@ -1505,11 +1505,11 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
         }
     }
     float wa;
-    if(cls == VR_AGK_FISTS)
+    if(kclass == VR_AGK_FISTS)
     {
         wa = agMin(1.f, AF(g, vr_ag_readyw) / 0.75f);
     }
-    else if(agkIsGun(cls))
+    else if(agkIsGun(kclass))
     {
         wa = agSmooth(AF(g, vr_ag_aimw));
     }
@@ -1525,7 +1525,7 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
     agkAdd(base + VR_AGK_PICKUP * VR_AGK_POSE, wp - wc, false);
     agkAdd(base + VR_AGK_CAST * VR_AGK_POSE, wc, false);
     AG(vr_agk_gun) = 0.f;
-    if(agHas(p) && agkIsGun(cls) && cls != VR_AGK_TWOGUNS)
+    if(agHas(p) && agkIsGun(kclass) && kclass != VR_AGK_TWOGUNS)
     {
         AG(vr_agk_gun) = 1.f;
     }
@@ -1567,7 +1567,7 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
         }
         else if(act == agSwing)
         {
-            pose = cls == VR_AGK_POLE ? VR_AGK_THRUST : VR_AGK_OVERHEAD + agMin(3.f, k);
+            pose = kclass == VR_AGK_POLE ? VR_AGK_THRUST : VR_AGK_OVERHEAD + agMin(3.f, k);
             if(agHas(AFE(g, vr_ag_prop2)) && AF(g, vr_ag_act_hand) == 2.f)
             {
                 pose = VR_AGK_DUAL;
@@ -1583,7 +1583,7 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
     else if(act == agShove)
     {
         float sb = base;
-        if(AG(vr_agk_gun) != 0.f && cls != VR_AGK_PISTOL && agHands(g, p) == 1.f)
+        if(AG(vr_agk_gun) != 0.f && kclass != VR_AGK_PISTOL && agHands(g, p) == 1.f)
         {
             sb = kind * VR_AGK_KIND + VR_AGK_PISTOL * VR_AGK_CLASS;
         }
@@ -1673,6 +1673,12 @@ AgpCoverage agpCov; // (the server's VM: the main thread)
     // A pole weapon (the spear: its slot's Other Hand Anywhere 3; QC VR_AGP_Pole): its two-handed hold and thrust are
     // QuakeC's alone (spearfix: rare, one copy of the pose).
     if(p && p != qcvm->edicts && twohand::poleWeapon(weapons::slotForName(PR_GetString(p->v.model))))
+    {
+        return false;
+    }
+    // A bayonet's thrust (agbayonet; QC VR_AGP_THRUST, VR_AGP_ThrustPose): QuakeC's alone too (short and rare; its gun's
+    // pose is the aimed one under it, the same as the engine's).
+    if(AF(g, vr_ag_act) == agThrust)
     {
         return false;
     }

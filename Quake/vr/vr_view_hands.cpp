@@ -3,6 +3,7 @@
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
 #include "vr_view_internal.hpp"
+#include "vr_seat.hpp"
 #include "vr_avatar.hpp"
 #include "vr_axestick.hpp"
 #include "vr_edictindex.hpp"
@@ -161,7 +162,7 @@ namespace
 // with a held weapon's finger tweak.
 [[nodiscard]] float rigCurl(int hand, int finger)
 {
-    return CLAMP(0.f, fingerFrames[hand][finger] + 5.f * fingerBias[hand][finger], 5.f);
+    return CLAMP(0.f, fingerFrames()[hand][finger] + 5.f * fingerBias()[hand][finger], 5.f);
 }
 namespace
 {
@@ -237,7 +238,9 @@ namespace
 
 namespace
 {
+// seat-shared: a debug readout (one at a time) (vr_debug_grasp_trace's counts and file)
 int graspSolves[2]{}; // solves, per hand (vr_debug_grasp_trace)
+// seat-shared: a debug readout (one at a time) (vr_debug_grasp_trace's counts and file)
 int brushSolves[2]{}; // brushing the other hand's weapon: solves, per hand
 
 void printGrasp(int hand, const Grasp& g, float rigUnit)
@@ -302,7 +305,7 @@ namespace
 // microseconds: no thread, the same inputs the same pose.
 void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float rigUnit)
 {
-    RigHand& rh = rigHands[hand];
+    RigHand& rh = rigHands()[hand];
     Grasp& g = rh.grasp;
     if(g.rig != handrig::generation()) // the hand was edited (vr_hand_reload): solved afresh
     {
@@ -348,7 +351,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
 
     // Cupping the other hand (a two-handed pistol grip): that hand is in the way too, as drawn (its fingers move with
     // its trigger and grip: solved again when they, or it, move).
-    const RigHand& otherHand = rigHands[1 - hand];
+    const RigHand& otherHand = rigHands()[1 - hand];
     const bool cup = held.cup && otherHand.drawn;
     float other[handrig::FingerCount * handrig::jointsPerFinger]{};
     glm::mat4 otherInRig{1.f};
@@ -524,10 +527,10 @@ void alignChannel(int hand, bool mirrored, const glm::vec3& on, const glm::vec3&
     const float rigUnit = glm::length(glm::vec3{m[0]});
     if(legacy)
     {
-        grasp::legacyGripChannel(rigHands[hand].pose, cp, cd, radius);
+        grasp::legacyGripChannel(rigHands()[hand].pose, cp, cd, radius);
     }
-    else if(holdRadius > 0.f && rigUnit > 1e-6f ? !grasp::gripChannelFor(rigHands[hand].pose, holdRadius / rigUnit, cp, cd, radius)
-                                                : !grasp::gripChannel(rigHands[hand].pose, cp, cd, radius))
+    else if(holdRadius > 0.f && rigUnit > 1e-6f ? !grasp::gripChannelFor(rigHands()[hand].pose, holdRadius / rigUnit, cp, cd, radius)
+                                                : !grasp::gripChannel(rigHands()[hand].pose, cp, cd, radius))
     {
         return;
     }
@@ -565,7 +568,7 @@ struct PoleProbe
     float alongLo{1e9f};
     float alongHi{-1e9f};
 };
-PoleProbe poleProbe; // (vr_embed_probe "reset" starts it with embedProbe's numbers: embedProbeWrite)
+PoleProbe poleProbe; // seat-shared: a test's probe (vr_embed_probe); (vr_embed_probe "reset" starts it with embedProbe's numbers: embedProbeWrite)
 
 // flatembed3 item 10's numbers (embedSmoothOne): a held stuck blade's jitter in the body and as drawn.
 struct EmbedJitter
@@ -575,7 +578,7 @@ struct EmbedJitter
     float lag{-1.f};   // cm the most the drawn blade trailed the body's
     int on{0};         // frames summed
 };
-EmbedJitter embedJitter; // (vr_embed_probe "reset" starts it: embedProbeWrite)
+EmbedJitter embedJitter; // seat-shared: a test's probe (vr_embed_probe); (vr_embed_probe "reset" starts it: embedProbeWrite)
 
 void poleShaftGrip(int hand, bool mirrored, const glm::vec3& on, const glm::vec3& axis, float k, glm::vec3& pos, glm::vec3& handRot,
     float halfLength = -1.f, float shaftRadius = -1.f)
@@ -607,8 +610,8 @@ struct ShaftMemo
     glm::vec3 axis{1.f, 0.f, 0.f};
     float radius{0.f}; // the shaft's (units, as drawn): its middle half's vertices' mean distance from the line
 };
-ShaftMemo shaftMemos[4];
-int shaftMemoNext{0};
+ShaftMemo shaftMemos[4]; // seat-shared: a cache of the models' shafts (model data)
+int shaftMemoNext{0}; // seat-shared: the shaft cache's next slot
 
 // The mean and principal axis (`seed`'s way) of `tris`' vertices taken through `l` (the drawn model's own scale: an alias
 // model's raw vertices are scaled by axis) whose place along `along` from `from` is within [lo, hi].
@@ -759,10 +762,9 @@ struct PoleProbeLine
     const entity_t* pole{nullptr}; // the pole weapon's entity (its drawn shaft line: poleShaftLine), mirrored or not
     bool mirrored{false};
 };
-PoleProbeLine poleProbeLine[2];
+PoleProbeLine poleProbeLine[2]; // seat-shared: set and read in one seat's hand pass (the probe's)
 // Whether each hand was put wholly on its other hand's pole's shaft as drawn this frame (heldBy: its fingers close on the
 // drawn shaft, not on the grip hotspot's settled place).
-bool shaftGripped[2]{false, false};
 
 // The probe of a hand drawn wholly on a pole's shaft, as drawn (flatgrip3: after the grasp's palm move too, drawnInRig; the
 // shaft line as the pole's own model is drawn, poleShaftLine, not the line the hand was put on): how far its drawn grip channel
@@ -781,7 +783,7 @@ void poleProbeNote(int hand, bool mirrored, const glm::vec3& pos, const glm::vec
     {
         return;
     }
-    const RigHand& rh = rigHands[hand];
+    const RigHand& rh = rigHands()[hand];
     const glm::mat4 m = rigPlacement(hand, pos, handRot, mirrored, nullptr);
     const float rigUnit = glm::length(glm::vec3{m[0]});
     if(rigUnit < 1e-6f || !grasp::gripChannelFor(rh.pose, shaft / rigUnit, cp, cd, radius))
@@ -817,7 +819,7 @@ struct PoleGripLast
     glm::vec3 local{0.f};
     glm::mat3 turn{1.f};
 };
-PoleGripLast poleGripLast[2];
+[[nodiscard]] PoleGripLast (&poleGrips())[2]; // the seat's (ViewHands::poleGripLast; split17)
 constexpr double poleGripFresh = 0.25; // s a pole grip's last pose is good for
 
 // The turn of a model's frame `l` without its scale (Gram-Schmidt on its columns); false if mirrored or degenerate.
@@ -839,16 +841,16 @@ void poleGripNote(int hand, const entity_t& pole, bool mirrored, const glm::vec3
     glm::mat3 r;
     if(!frameTurn(glm::mat3{m}, r))
     {
-        poleGripLast[hand] = PoleGripLast{}; // (a pole held mirrored, in the off hand: not kept)
+        poleGrips()[hand] = PoleGripLast{}; // (a pole held mirrored, in the off hand: not kept)
         return;
     }
-    poleGripLast[hand] = {vr_gametime, pole.model, glm::vec3{glm::inverse(m) * glm::vec4{pos, 1.f}}, glm::transpose(r) * anglesBasis(handRot)};
+    poleGrips()[hand] = {vr_gametime, pole.model, glm::vec3{glm::inverse(m) * glm::vec4{pos, 1.f}}, glm::transpose(r) * anglesBasis(handRot)};
 }
 
 // Where `hand`, on the pole weapon `e` (unmirrored: stuck in a body) a moment ago by its pole grip, was drawn on it.
 [[nodiscard]] bool poleGripWas(int hand, const entity_t& e, glm::vec3& pos, glm::mat3& turn)
 {
-    const PoleGripLast& g = poleGripLast[hand];
+    const PoleGripLast& g = poleGrips()[hand];
     glm::mat3 r;
     if(g.time < 0.0 || vr_gametime - g.time > poleGripFresh || vr_gametime < g.time || g.model != e.model)
     {
@@ -983,11 +985,11 @@ void pushAgainst(RigHand& rh, int hand, bool free, const entity_t& against, bool
     if(shape)
     {
         toWorld = grasp::shapeToWorld(against, againstMirrored);
-        toWorld = glm::translate(glm::mat4{1.f}, -weaponPressed[1 - hand]) * toWorld; // where it is without the press
+        toWorld = glm::translate(glm::mat4{1.f}, -weaponPressed()[1 - hand]) * toWorld; // where it is without the press
         const glm::mat4 toShape = glm::inverse(toWorld);
         const grasp::Shape* partShape = part ? grasp::shapeOf(*part, part->frame) : nullptr;
         const glm::mat4 partToWorld =
-            partShape ? glm::translate(glm::mat4{1.f}, -weaponPressed[1 - hand]) * grasp::shapeToWorld(*part, partMirrored)
+            partShape ? glm::translate(glm::mat4{1.f}, -weaponPressed()[1 - hand]) * grasp::shapeToWorld(*part, partMirrored)
                       : glm::mat4{1.f};
         const glm::mat3 normalToWorld = glm::transpose(glm::inverse(glm::mat3{toWorld}));
         const glm::mat3 normalToShape = glm::transpose(glm::mat3{toWorld});
@@ -1184,7 +1186,7 @@ void pushAgainst(RigHand& rh, int hand, bool free, const entity_t& against, bool
     const float ease = za::fmin(1.f, dt / 0.08f);
     const bool holding = glm::length(target) > 0.f && !(glm::length(target) < glm::length(rh.pushed) - u);
     rh.pushed = holding ? target : rh.pushed + (target - rh.pushed) * ease;
-    glm::vec3& w = weaponPressed[1 - hand];
+    glm::vec3& w = weaponPressed()[1 - hand];
     w = holding ? press : w + (press - w) * ease;
     if(holding && !rh.weaponTouching)
     {
@@ -1197,7 +1199,7 @@ void pushAgainst(RigHand& rh, int hand, bool free, const entity_t& against, bool
         // how far the drawn hand is in (its palm and knuckles: the fingertips bend out of it, setupRigHand).
         // (And its part's, the seated magazine's: "mag".)
         const grasp::Shape* partShape = part ? grasp::shapeOf(*part, part->frame) : nullptr;
-        const glm::mat4 partToWorld = partShape ? glm::translate(glm::mat4{1.f}, -weaponPressed[1 - hand]) *
+        const glm::mat4 partToWorld = partShape ? glm::translate(glm::mat4{1.f}, -weaponPressed()[1 - hand]) *
                                                       grasp::shapeToWorld(*part, partMirrored)
                                                 : glm::mat4{1.f};
         float real = 1e9f, drawn = 1e9f, partReal = 1e9f, partDrawn = 1e9f;
@@ -1209,7 +1211,7 @@ void pushAgainst(RigHand& rh, int hand, bool free, const entity_t& against, bool
             {
                 real = za::fmin(real, d);
             }
-            const glm::vec3 apart = rh.pushed - weaponPressed[1 - hand];
+            const glm::vec3 apart = rh.pushed - weaponPressed()[1 - hand];
             if(tested[i] && grasp::signedDistance(*shape, toWorld, points[i] + apart, 4.f * most + margin, d, at, n))
             {
                 drawn = za::fmin(drawn, d);
@@ -1228,7 +1230,7 @@ void pushAgainst(RigHand& rh, int hand, bool free, const entity_t& against, bool
         {
             Con_Printf("handcollide: hand %d real %.2f drawn %.2f depth %.2f target %.2f pushed %.2f weapon %.2f%s%s\n", hand,
                 real / u, drawn / u, deepest / u, glm::length(target) / u, glm::length(rh.pushed) / u,
-                glm::length(weaponPressed[1 - hand]) / u, held::heldAlone(1 - hand) ? " (prop)" : "",
+                glm::length(weaponPressed()[1 - hand]) / u, held::heldAlone(1 - hand) ? " (prop)" : "",
                 partShape ? va(" mag real %.2f drawn %.2f", partReal / u, partDrawn / u) : "");
         }
     }
@@ -1241,7 +1243,7 @@ void pushAgainst(RigHand& rh, int hand, bool free, const entity_t& against, bool
 void pushOut(int hand, bool free, glm::vec3& pos, const glm::vec3& handRot, bool mirrored)
 {
     QVR_PROFILE("hand collide");
-    RigHand& rh = rigHands[hand];
+    RigHand& rh = rigHands()[hand];
     const double now = cl.time;
     const float dt = rh.pushedTime >= 0.0 ? static_cast<float>(CLAMP(0.0, now - rh.pushedTime, 0.1)) : 0.f;
     rh.pushedTime = now;
@@ -1250,12 +1252,12 @@ void pushOut(int hand, bool free, glm::vec3& pos, const glm::vec3& handRot, bool
     // that hand by what stops it). A prop held in both hands is theirs; the prop this hand holds is never tested (not
     // free).
     const float u = 0.01f * units::metresToUnits();
-    const view::ViewEntity& other = entities.weapon[1 - hand];
+    const view::ViewEntity& other = entities().weapon[1 - hand];
     const int slot = weapons::slotForModel(other.ent.model);
     if(other.visible && slot >= 0 && slot != weapons::fistSlot())
     {
         // (Its seated magazine solid with it: vr_reload_mag_collide.)
-        const view::ViewEntity& mag = entities.mag[1 - hand];
+        const view::ViewEntity& mag = entities().mag[1 - hand];
         const bool magSolid = vr_reload_mag_collide.value && mag.visible && mag.ent.model;
         pushAgainst(rh, hand, free, other.ent, other.mirrored, za::fmax(vr_hand_collide.value, 0.f) * u, pos, handRot,
             mirrored, dt, magSolid ? &mag.ent : nullptr, mag.mirrored);
@@ -1270,7 +1272,7 @@ void pushOut(int hand, bool free, glm::vec3& pos, const glm::vec3& handRot, bool
     else
     {
         // (Nothing there: the press let go of, eased.)
-        weaponPressed[1 - hand] -= weaponPressed[1 - hand] * za::fmin(1.f, dt / 0.08f);
+        weaponPressed()[1 - hand] -= weaponPressed()[1 - hand] * za::fmin(1.f, dt / 0.08f);
         rh.weaponTouching = false;
         rh.propAgainst = nullptr;
         rh.pushed -= rh.pushed * za::fmin(1.f, dt / 0.08f); // let go of, eased
@@ -1312,6 +1314,7 @@ struct PosedSpheresCache
     za::Array<PosedSpheresMemo, 4> memos; // [hand * 2 + fist] (released whole: not valid)
     auto members() { return mem::list(memos); }
 };
+// seat-shared: a cache of the shared models
 mem::Cache<PosedSpheresCache> posedSpheresMemo{"view posed spheres", mem::GameDirChange | mem::ModelReload};
 
 // drawHands' pose (another player's hand: no state kept between hands, only the scratch).
@@ -1320,6 +1323,7 @@ struct RemoteRig
     handrig::Pose pose;
     handrig::Posed posed;
 };
+// seat-shared: each player's, by player (not a seat's)
 RemoteRig remoteRig;
 } // namespace
 } // namespace view_detail
@@ -1471,6 +1475,7 @@ void updateFist(const hands::State& s, int hand)
 
 namespace
 {
+// seat-shared: the console commands, registered once
 bool gripFrameCommandRegistered = false; // (vr_grip_frame, vr_gear_status, vr_body_wrist_info: registered on the first call)
 void gearStatus_f();
 
@@ -1482,7 +1487,9 @@ struct GhostRecoil
     float maxAlpha{0.f};
     float maxApart{0.f};
 };
+// seat-shared: a test's own (one at a time)
 GhostRecoil ghostRecoil;
+// seat-shared: a test's own (one at a time)
 GhostRecoil ghostRecoilIgnored; // (the "ignored" phase's, kept for the verdict)
 
 // vr_ghost_recoil_test start | ignored | end: a shot's recoil brings no ghost hand out with vr_ghost_hands_ignore_recoil
@@ -1523,13 +1530,21 @@ struct GhostBody
     float maxAlpha{0.f};
     float maxDrawn{0.f};
 };
+// seat-shared: a test's own (one at a time)
 GhostBody ghostBody;
+// seat-shared: a test's own (one at a time)
 GhostBody ghostBodyHidden; // (the "hidden" phase's, kept for the verdict)
+// seat-shared: a test's own (one at a time)
 GhostBody ghostClimb;       // (the same for climbing: vr_ghost_climb_test)
+// seat-shared: a test's own (one at a time)
 GhostBody ghostClimbHidden;
+// seat-shared: a test's own (one at a time)
 GhostBody ghostRec;       // (the same while OBS records: vr_obsrec_test)
+// seat-shared: a test's own (one at a time)
 GhostBody ghostRecHidden;
+// seat-shared: a test's own (one at a time)
 bool obsRecDefaults{false}; // (vr_obsrec_test's "hidden" step: the options at their defaults)
+// seat-shared: a test's own (one at a time)
 bool obsRecClean{false};    // (... and Recording Mode on, debug markers hidden, while recording)
 
 // vr_ghost_body_test start | hidden | end: a hand holding an enemy brings no ghost out with vr_ghost_hands_ignore_bodies
@@ -1780,34 +1795,34 @@ void gearStatus_f()
     int guns = 0, sleeves = 0, gunParts = 0;
     for(int h = 0; h < HolsterCount; h++)
     {
-        guns += entities.holster[h].visible ? 1 : 0;
-        sleeves += entities.holsterSlot[h].visible ? 1 : 0;
-        for(const view::ViewEntity* e : {&entities.holsterMag[h], &entities.holsterWell[h], &entities.holsterSsgFrame[h],
-                &entities.holsterSsgBarrels[h], &entities.holsterButton[h], &entities.holsterFrontButton[h]})
+        guns += entities().holster[h].visible ? 1 : 0;
+        sleeves += entities().holsterSlot[h].visible ? 1 : 0;
+        for(const view::ViewEntity* e : {&entities().holsterMag[h], &entities().holsterWell[h], &entities().holsterSsgFrame[h],
+                &entities().holsterSsgBarrels[h], &entities().holsterButton[h], &entities().holsterFrontButton[h]})
         {
             gunParts += e->visible ? 1 : 0;
         }
     }
     int pouchRounds = 0, straps = 0, pauldrons = 0;
-    for(const view::ViewEntity& e : entities.ammoPouchItem)
+    for(const view::ViewEntity& e : entities().ammoPouchItem)
     {
         pouchRounds += e.visible ? 1 : 0;
     }
     for(int side = 0; side < 2; side++)
     {
-        straps += entities.gadgetStrap[side].visible ? 1 : 0;
-        pauldrons += (entities.pauldron[side].visible ? 1 : 0) + (entities.pauldronArm[side].visible ? 1 : 0);
+        straps += entities().gadgetStrap[side].visible ? 1 : 0;
+        pauldrons += (entities().pauldron[side].visible ? 1 : 0) + (entities().pauldronArm[side].visible ? 1 : 0);
     }
     Con_Printf("gear: health %d, hidden for death %d; holstered guns %d (their parts %d), holster sleeves %d, ammo pouch %d "
                "(rounds %d), grenade pouch %d, flashlight %d (cord %d), wrist gadget %d (drawn %d, straps %d), body %d "
                "(pauldrons %d), status bar on a hand %d\n",
-        cl.stats[STAT_HEALTH], body::gearHiddenForDeath() ? 1 : 0, guns, gunParts, sleeves, entities.ammoPouch.visible ? 1 : 0,
-        pouchRounds, entities.pouch.visible ? 1 : 0, entities.flashlight.visible ? 1 : 0, flashlight::cordDrawn() ? 1 : 0,
-        gadget::active() ? 1 : 0, entities.gadget.visible ? 1 : 0, straps, entities.body.visible ? 1 : 0, pauldrons,
+        cl.stats[STAT_HEALTH], body::gearHiddenForDeath() ? 1 : 0, guns, gunParts, sleeves, entities().ammoPouch.visible ? 1 : 0,
+        pouchRounds, entities().pouch.visible ? 1 : 0, entities().flashlight.visible ? 1 : 0, flashlight::cordDrawn() ? 1 : 0,
+        gadget::active() ? 1 : 0, entities().gadget.visible ? 1 : 0, straps, entities().body.visible ? 1 : 0, pauldrons,
         panel::statusBarOnHand() ? 1 : 0);
     // Each pair's guns drawn, of those it holds (vr_holster_weapons_draw_*).
     const auto pair = [](int left, int bodyLeft, char* out, int size) {
-        const int drawn = (entities.holster[left].visible ? 1 : 0) + (entities.holster[left + 1].visible ? 1 : 0);
+        const int drawn = (entities().holster[left].visible ? 1 : 0) + (entities().holster[left + 1].visible ? 1 : 0);
         int held = 0;
         for(int stat = bodyLeft; stat < bodyLeft + 2; stat++)
         {
@@ -1832,8 +1847,8 @@ void gearStatus_f()
         const qmodel_t* model = precachedModel(holsterStat(h, STAT_QVR_HOLSTERWEAPONMODEL0));
         Con_Printf("gear: holster %s: %s clip %d flags %d; drawn %d, magazine %d, open parts %d\n", names[h],
             model ? model->name : "-", holsterStat(h, STAT_QVR_HOLSTERWEAPONCLIP0),
-            holsterStat(h, STAT_QVR_HOLSTERWEAPONFLAGS0), entities.holster[h].visible ? 1 : 0,
-            entities.holsterMag[h].visible ? 1 : 0, entities.holsterSsgFrame[h].visible ? 1 : 0);
+            holsterStat(h, STAT_QVR_HOLSTERWEAPONFLAGS0), entities().holster[h].visible ? 1 : 0,
+            entities().holsterMag[h].visible ? 1 : 0, entities().holsterSsgFrame[h].visible ? 1 : 0);
     }
 }
 
@@ -1850,6 +1865,7 @@ void gripFrame_f()
     }
 }
 
+// seat-shared: a debug readout (one at a time) (vr_debug_grasp_trace's counts and file)
 FILE* graspTrace = nullptr; // vr_debug_grasp_trace's file (setupRigHand)
 
 void noteIndexTip(int hand, const RigHand& rh)
@@ -1865,7 +1881,7 @@ void noteIndexTip(int hand, const RigHand& rh)
     glm::vec3 fwd, right, up;
     hands::angleVectors(s.rot[hand], fwd, right, up);
     const glm::vec3 d = tip - s.pos[hand];
-    indexTips[hand] = {{glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up)}, host_framecount};
+    indexTips()[hand] = {{glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up)}, host_framecount};
 }
 
 // setupRigHand's phases. What the palm's and the fingers' share of a frame read.
@@ -2002,8 +2018,8 @@ void poseFinger(const RigFrame& rf, int f)
     const glm::mat4& rigToWorld = rf.rigToWorld;
     const bool brushing = rf.brushing;
     const float follow = rf.follow;
-    const float curl = fingerFrames[hand][rigFinger[f]];
-    const float bias = fingerBias[hand][rigFinger[f]];
+    const float curl = fingerFrames()[hand][rigFinger[f]];
+    const float bias = fingerBias()[hand][rigFinger[f]];
     float target[handrig::jointsPerFinger];
     // Set by hand: the finger stops at its curl, as a solved finger stops on what it holds.
     grasp::FingerStop manualStop;
@@ -2128,7 +2144,7 @@ void traceGrasp(int hand, const RigHand& rh, const view::ViewEntity& ve, const g
         const glm::vec3 at{ve.ent.origin[0], ve.ent.origin[1], ve.ent.origin[2]};
         line += va(" %.3f %.4f %d %.3f %.2f %d %.3f\n", turned, moved, twohand::helping(hand) ? 1 : 0,
             glm::distance(glm::vec3{motion * glm::vec4{at, 1.f}}, at), glm::degrees(glm::angle(glm::quat_cast(glm::mat3{motion}))),
-            entities.weapon[hand].ent.frame, glm::length(rh.pushed));
+            entities().weapon[hand].ent.frame, glm::length(rh.pushed));
         if(!trace)
         {
             trace = fopen(va("%s/grasp_trace.txt", com_gamedir), "w");
@@ -2145,12 +2161,12 @@ void setupRigHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool
     const glm::mat4& motion)
 {
     QVR_PROFILE("rig hand");
-    RigHand& rh = rigHands[hand];
+    RigHand& rh = rigHands()[hand];
     rh.drawn = false;
     qmodel_t* const model = viewModel(handrig::modelName());
     if(!handrig::usable(model))
     {
-        entities.hand[hand].visible = false;
+        entities().hand[hand].visible = false;
         return;
     }
 
@@ -2164,7 +2180,7 @@ void setupRigHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool
     rh.pose.shift[handrig::Thumb] +=
         glm::vec3{vr_rope_thumb_shift_x.value, vr_rope_thumb_shift_y.value, vr_rope_thumb_shift_z.value} * ropeThumb;
 
-    view::ViewEntity& ve = entities.hand[hand];
+    view::ViewEntity& ve = entities().hand[hand];
     const glm::mat4 rigToWorld = rigPlacement(hand, pos, handRot, mirrored, &ve);
 
     // The fingers: the controller's curls (as the six models'), or wrapping what the hand holds, or set by hand (the
@@ -2208,7 +2224,7 @@ void setupRigHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool
         poseFinger(rf, f);
     }
     // The thumb turns across the palm (opposition) as the grasp found, as far as it closes.
-    const float w = CLAMP(0.f, fingerFrames[hand][FingerThumb] / 3.f, 1.f);
+    const float w = CLAMP(0.f, fingerFrames()[hand][FingerThumb] / 3.f, 1.f);
     // Set by hand: across the palm by its share of 45 degrees (the solver's widest opposition), about the same axis.
     const glm::quat manualThumb = glm::angleAxis(glm::radians(45.f * held.manualThumbAcross), glm::vec3{-1.f, 0.f, 0.f});
     const bool brushThumb = brushing && rh.brushValid && !rh.brush.finger[handrig::Thumb].startsInside &&
@@ -2494,6 +2510,7 @@ namespace
     return true;
 }
 
+// seat-shared: a debug readout (one at a time) (vr_debug_2h_grip 2's print timer)
 double groundPrintAt = -1.0; // vr_debug_2h_grip 2: the next print of where an empty hand is on a weapon lying about
 
 // Weapons held anywhere (vr_weapon_grab_anywhere): a hand whose closed fist (held::fist: the palm and the curled fingers,
@@ -2719,6 +2736,7 @@ namespace
     return glm::distance(p, len2 > 0.f ? a + (b - a) * za::clamp(glm::dot(p - a, b - a) / len2, 0.f, 1.f) : a);
 }
 
+// seat-shared: a debug readout (one at a time) (vr_debug_2h_grip 2's print timer)
 double freeSpotPrintAt = -1.0; // vr_debug_2h_grip 2: the next print of where an empty hand is on the other's weapon
 } // namespace
 
@@ -2735,7 +2753,7 @@ void updateFreeSpots(const hands::State& s)
     for(int hand = 0; hand < 2; hand++)
     {
         const int other = 1 - hand;
-        const view::ViewEntity& w = entities.weapon[other];
+        const view::ViewEntity& w = entities().weapon[other];
         const int slot = weapons::slotForModel(w.ent.model);
         bool on = false;
         if(vr_weapon_grab_anywhere.value && s.valid && held::handEmpty(hand) && !twohand::carrying(hand) &&
@@ -2744,19 +2762,19 @@ void updateFreeSpots(const hands::State& s)
             !isHandModel(w.ent.model))
         {
             const glm::vec3 at = s.pos[hand];
-            float handle = glm::distance(at, drawnAs[other].pos);
-            if(glm::vec3 reversed; weaponCarried[other] && view::carriedReversedHandPoint(other, reversed))
+            float handle = glm::distance(at, drawnAs()[other].pos);
+            if(glm::vec3 reversed; weaponCarried()[other] && view::carriedReversedHandPoint(other, reversed))
             {
                 handle = za::min(handle, glm::distance(at, reversed)); // (taken back reversed there: the flip grip)
             }
             float nearestSpot = 1e30f;
             // (A pole grip's weapon: its hotspots take nothing in VR, twohand::poleGrip.)
-            if(!weaponCarried[other] && !twohand::poleGrip(slot))
+            if(!weaponCarried()[other] && !twohand::poleGrip(slot))
             {
                 for(int i = 0; i < weapons::maxHotspots; i++)
                 {
-                    const WorldHotspot& h = worldHotspots[other][i];
-                    if(i == magSpot[other] && s.magBoxValid[other])
+                    const WorldHotspot& h = worldHotspots()[other][i];
+                    if(i == magSpot()[other] && s.magBoxValid[other])
                     {
                         nearestSpot = za::min(nearestSpot, boxDistance(s.magBox[other], at)); // (its attached magazine)
                     }
@@ -2768,14 +2786,14 @@ void updateFreeSpots(const hands::State& s)
             }
             const float surface = handle < 64.f ? fistSurfaceGap(w.ent, w.mirrored, s, hand, reach) : reach;
             // (A carried weapon's handle: where gripping takes it back, HS_CARRIED_GRIP.)
-            const float fromHandle = weaponCarried[other] ? za::max(minAway, twohand::carriedGripRadius) : minAway;
+            const float fromHandle = weaponCarried()[other] ? za::max(minAway, twohand::carriedGripRadius) : minAway;
             // (On its attached magazine: gripping there holds the magazine, hotspot HS_MAGAZINE.)
             on = surface <= allowed && handle >= fromHandle && nearestSpot >= minAway && !s.onMagazine[hand];
             if(print)
             {
                 Con_Printf("anywhere: %s hand's fist %.1f units off the %s weapon's surface, %.1f from its handle, %.1f from its "
                            "nearest hotspot: %s\n", hand == HAND_MAIN ? "main" : "off", surface,
-                    weaponCarried[other] ? "carried" : "held", handle, nearestSpot < 1e29f ? nearestSpot : -1.f,
+                    weaponCarried()[other] ? "carried" : "held", handle, nearestSpot < 1e29f ? nearestSpot : -1.f,
                     on ? "on it" : "no");
             }
         }
@@ -2789,6 +2807,7 @@ void updateFreeSpots(const hands::State& s)
 
 namespace
 {
+// seat-shared: this frame's, set and drawn in the same hands pass
 entity_t placedTorch[2]; // (setupHand: the torch as it is placed this frame, per hand)
 } // namespace
 
@@ -2986,7 +3005,87 @@ struct EmbedPin
     glm::mat3 weaponPreTurn{1.f}, weaponDrawnTurn{1.f};
     bool weaponPreSet{false};
 };
-EmbedPin embedPins[2];
+
+// A hand holding a gib skewered on a blade (QC vr_skewer.qc VR_Skewer_Grip: .vr_skewer_grip): drawn on the gib where it took hold of it,
+// as a hand holding a prop stays on the prop's model (his note 2026-11-05), the gib going along the blade with it.
+struct SkewerPin
+{
+    int ent{0};
+    float weight{0.f};
+    double last{-1.0};
+    glm::vec3 local{0.f};
+    glm::mat3 localTurn{1.f};
+};
+
+// A flatscreen hand's last place on a long gun's hotspot, in the other hand's frame (its way back: setupHand).
+struct LookLast
+{
+    glm::vec3 pos{0.f};
+    glm::quat turn{1.f, 0.f, 0.f, 0.f};
+};
+
+// A seat's drawn hands' holds: each hand on a weapon's blade in a wall or monster, on a skewered gib, on a long gun's
+// hotspot (phase 4b)
+// A flatscreen hand's last turns blended onto a blade it holds (steadyOther): the quaternions' sides, kept from frame to
+// frame.
+struct BladeBlend
+{
+    glm::quat from{1.f, 0.f, 0.f, 0.f};
+    glm::quat to{1.f, 0.f, 0.f, 0.f};
+    bool known{false};
+};
+
+struct EmbedSmooth
+{
+    int ent{0};
+    const qmodel_t* model{nullptr};
+    glm::vec3 pos{0.f};
+    glm::quat turn{1.f, 0.f, 0.f, 0.f};
+    // (The probe: the last two places and turns, as in the body and as drawn.)
+    glm::vec3 rawPos[2]{};
+    glm::quat rawTurn[2]{};
+    glm::vec3 drawnPos[2]{};
+    glm::quat drawnTurn[2]{};
+    int seen{0}; // frames since it began (the probe's differences need two before)
+    double last{-1.0};
+};
+
+struct GripSwitch
+{
+    int kind{0};       // 0 not drawn on a grip, 1 on a grip, 2 on the blade
+    double last{-1.0}; // when it was last drawn on one (cl.time)
+    double at{-1.0};   // the switch's start, -1 none
+    glm::vec3 pos{0.f}; // last drawn, in the holding hand's frame
+    glm::quat turn{1.f, 0.f, 0.f, 0.f};
+    glm::vec3 fromPos{0.f}; // where the switch began
+    glm::quat fromTurn{1.f, 0.f, 0.f, 0.f};
+    float letGoBlend{-1.f}; // the grip's blend as it let go (its blend-out under way), -1 held or none
+};
+
+struct ViewHands
+{
+    EmbedPin embedPins[2];
+    SkewerPin skewerPins[2];
+    LookLast lookLast[2];
+    BladeBlend bladeBlend[2]; // split15
+    entity_t ropeGraspEnt{};  // split15: (ropes8a) what a hand on a rope holds: the grasp's key (the world model)
+    // split17: next's (2026-11-27 merge)
+    bool shaftGripped[2]{false, false}; // each hand put wholly on its other hand's pole's shaft as drawn this frame
+    PoleGripLast poleGripLast[2];
+    EmbedSmooth embedSmooths[2];
+    GripSwitch gripSwitch[2];
+};
+
+// splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::ViewHands)
+[[nodiscard]] ViewHands& vh()
+{
+    return seat::part<ViewHands>(seat::current(), seat::Part::ViewHands);
+}
+
+PoleGripLast (&poleGrips())[2]
+{
+    return vh().poleGripLast;
+}
 
 // vr_embed_test 24's numbers (vr_embed_probe "reset" starts them; written there as "step S spot P ghost G gib B on N").
 struct EmbedProbe
@@ -3008,6 +3107,7 @@ struct EmbedProbe
     float handleTurn{-1.f}; // ... and degrees the most it is turned from it
     float handleCtl{-1.f};  // degrees the most a hand wholly on a blade's handle is drawn turned from its controller (the flip grip)
 };
+// seat-shared: a test's own (one at a time)
 EmbedProbe embedProbe;
 
 void embedProbeWrite()
@@ -3194,7 +3294,7 @@ float keepOnArm(int hand, const glm::vec3& from, glm::vec3& pos, const glm::vec3
 // the blade as drawn each frame; with none, where it took hold.
 void embedDrawnHand(const hands::State& s, int hand, bool mirrored, glm::vec3& pos, glm::vec3& rot)
 {
-    EmbedPin& pin = embedPins[hand];
+    EmbedPin& pin = vh().embedPins[hand];
     if(!pin.on)
     {
         return; // (off it, easing: setupWeapon and setupHand move both, embedEase)
@@ -3268,21 +3368,6 @@ void embedDrawnHand(const hands::State& s, int hand, bool mirrored, glm::vec3& p
 // every hand drawn on it (embedDrawnHand, entityTurn) share one place: no slip between them. One per hand (two blades at most).
 namespace
 {
-struct EmbedSmooth
-{
-    int ent{0};
-    const qmodel_t* model{nullptr};
-    glm::vec3 pos{0.f};
-    glm::quat turn{1.f, 0.f, 0.f, 0.f};
-    // (The probe: the last two places and turns, as in the body and as drawn.)
-    glm::vec3 rawPos[2]{};
-    glm::quat rawTurn[2]{};
-    glm::vec3 drawnPos[2]{};
-    glm::quat drawnTurn[2]{};
-    int seen{0}; // frames since it began (the probe's differences need two before)
-    double last{-1.0};
-};
-EmbedSmooth embedSmooths[2];
 
 [[nodiscard]] float turnDegrees(const glm::quat& a, const glm::quat& b)
 {
@@ -3385,7 +3470,7 @@ void embedSmoothStep()
     }
     for(int h = 0; h < 2; h++)
     {
-        EmbedSmooth& sm = embedSmooths[h];
+        EmbedSmooth& sm = vh().embedSmooths[h];
         if(ents[h] == 0)
         {
             sm = EmbedSmooth{};
@@ -3401,11 +3486,11 @@ void embedSmoothStep()
 
 void embedPinsReset()
 {
-    for(EmbedPin& pin : embedPins)
+    for(EmbedPin& pin : vh().embedPins)
     {
         pin = EmbedPin{};
     }
-    for(EmbedSmooth& sm : embedSmooths)
+    for(EmbedSmooth& sm : vh().embedSmooths)
     {
         sm = EmbedSmooth{};
     }
@@ -3415,7 +3500,7 @@ void embedPinsReset()
 // its controller (vr_embed_free_ease) that the drawn hand and the weapon in it share (embedEase).
 void embedPinStep(const hands::State& s, int hand)
 {
-    EmbedPin& pin = embedPins[hand];
+    EmbedPin& pin = vh().embedPins[hand];
     const float dt = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
     pin.last = vr_gametime;
     pin.weaponPreSet = false;
@@ -3528,22 +3613,22 @@ void embedPinStep(const hands::State& s, int hand)
 
 glm::vec3 embedPinSeenOf(int hand)
 {
-    return hand == HAND_OFF || hand == HAND_MAIN ? embedPins[hand].seen : glm::vec3{0.f};
+    return hand == HAND_OFF || hand == HAND_MAIN ? vh().embedPins[hand].seen : glm::vec3{0.f};
 }
 
 glm::vec3 embedPinLeadOf(int hand)
 {
-    return hand == HAND_OFF || hand == HAND_MAIN ? embedPins[hand].lead : glm::vec3{0.f};
+    return hand == HAND_OFF || hand == HAND_MAIN ? vh().embedPins[hand].lead : glm::vec3{0.f};
 }
 
 bool embedPinEasingOf(int hand)
 {
-    return (hand == HAND_OFF || hand == HAND_MAIN) && (embedPins[hand].easing || embedPins[hand].release > 0.f);
+    return (hand == HAND_OFF || hand == HAND_MAIN) && (vh().embedPins[hand].easing || vh().embedPins[hand].release > 0.f);
 }
 
 bool embedEase(int hand, EmbedEase& out)
 {
-    const EmbedPin& pin = embedPins[hand];
+    const EmbedPin& pin = vh().embedPins[hand];
     if(!pin.easing)
     {
         return false;
@@ -3554,7 +3639,7 @@ bool embedEase(int hand, EmbedEase& out)
 
 void embedEaseWeapon(int hand, const glm::vec3& pre, const glm::mat3& preTurn, const glm::vec3& drawn, const glm::mat3& drawnTurn)
 {
-    EmbedPin& pin = embedPins[hand];
+    EmbedPin& pin = vh().embedPins[hand];
     pin.weaponPre = pre;
     pin.weaponPreTurn = preTurn;
     pin.weaponDrawn = drawn;
@@ -3568,7 +3653,7 @@ namespace
 // where it holds the weapon as drawn (the hand's place on it before the ease, carried by the weapon's own move); the weapon's step.
 void embedEaseProbe(const hands::State& s, int hand, const glm::vec3& pre, const glm::vec3& pos)
 {
-    EmbedPin& pin = embedPins[hand];
+    EmbedPin& pin = vh().embedPins[hand];
     if(!vr_embed_probe.string[0] || !pin.weaponPreSet)
     {
         return;
@@ -3587,17 +3672,6 @@ void embedEaseProbe(const hands::State& s, int hand, const glm::vec3& pre, const
     embedProbeWrite();
 }
 
-// A hand holding a gib skewered on a blade (QC vr_skewer.qc VR_Skewer_Grip: .vr_skewer_grip): drawn on the gib where it took hold of it,
-// as a hand holding a prop stays on the prop's model (his note 2026-11-05), the gib going along the blade with it.
-struct SkewerPin
-{
-    int ent{0};
-    float weight{0.f};
-    double last{-1.0};
-    glm::vec3 local{0.f};
-    glm::mat3 localTurn{1.f};
-};
-SkewerPin skewerPins[2];
 
 [[nodiscard]] int skewerGripped(int hand)
 {
@@ -3624,7 +3698,7 @@ SkewerPin skewerPins[2];
 
 void skewerDrawnHand(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot)
 {
-    SkewerPin& pin = skewerPins[hand];
+    SkewerPin& pin = vh().skewerPins[hand];
     const float dt = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
     pin.last = vr_gametime;
     const int num = skewerGripped(hand);
@@ -3678,7 +3752,7 @@ void skewerDrawnHand(const hands::State& s, int hand, glm::vec3& pos, glm::vec3&
 // The weapon's slot `hand` is drawn holding by its handle, on a blade in a body (-1: not so). Its blade's entity in `out`.
 [[nodiscard]] int embedHandleSlot(int hand)
 {
-    const EmbedPin& pin = embedPins[hand];
+    const EmbedPin& pin = vh().embedPins[hand];
     return pin.weight > 0.f && pin.byHandle && embedPinUsable(pin) ? weapons::slotForModel(cl_entities[pin.ent].model) : -1;
 }
 
@@ -3691,14 +3765,14 @@ void embedGripProbe(int hand, bool armed, int slot, const glm::vec3& pos, const 
     {
         return;
     }
-    const EmbedPin& pin = embedPins[hand];
+    const EmbedPin& pin = vh().embedPins[hand];
     // (flatembed4: nor a hand flat play holds back on its arm, short of the handle (pin.lead): that is the arm's reach, not the hand
     // slipping on the blade as drawn.)
     if(!armed && (!pin.on || !pin.byHandle || pin.weight < 1.f || glm::length(pin.lead) > 0.01f))
     {
         return;
     }
-    const entity_t& e = armed ? entities.weapon[hand].ent : cl_entities[pin.ent];
+    const entity_t& e = armed ? entities().weapon[hand].ent : cl_entities[pin.ent];
     const glm::mat3 turn = glm::transpose(entityTurn(e));
     const glm::vec3 relPos = turn * (pos - glm::vec3{e.origin[0], e.origin[1], e.origin[2]});
     const glm::mat3 relTurn = turn * anglesBasis(handRot);
@@ -3725,9 +3799,9 @@ constexpr float ropeGripSkin = 0.15f; // (ropes8a) units the palm stays off a po
 constexpr int ropeShapeIds = 4000;   // (ropes8a) keptShape ids of the ropes' cylinders (ropeHeld): -(this + quarter units across)
 constexpr int ropeShapeSides = 16;
 constexpr float ropeShapeHalf = 8.f; // units along it either way
-entity_t ropeGraspEnt{};              // (ropes8a) what a hand on a rope holds: the grasp's key (the world model)
-za::Vector<glm::vec4> ropeGripVerts;  // (ropes8a) ropeGrip's: the hand as last drawn, its parts
-za::Vector<view::HandPart> ropeGripParts;
+// seat-shared: scratch, filled and read in one call (ropes8a: ropeGrip's: the hand as last drawn, its parts)
+za::Vector<glm::vec4> ropeGripVerts;
+za::Vector<view::HandPart> ropeGripParts; // seat-shared: likewise
 
 constexpr float limbEaseTime = 0.1f; // s
 constexpr float tugDrawnMost = 1.f;   // m: the most a tug's hand is drawn off its controller (it lets go well before)
@@ -3736,7 +3810,7 @@ constexpr float dragRestMost = 20.f;  // cm: the least a dragged prop's palm is 
 // `pos`, `angles` (the controller's pose of `hand`) moved onto the limb it holds, as if its controller were there.
 void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
 {
-    LimbEase& e = limbEase[hand];
+    LimbEase& e = limbEase()[hand];
     const float dt = e.time >= 0.0 ? static_cast<float>(CLAMP(0.0, cl.time - e.time, 0.1)) : 0.f;
     e.time = cl.time;
     float stick = za::fmax(vr_ragdoll_hand_stick.value, 0.f) * 0.01f * units::metresToUnits();
@@ -3855,7 +3929,7 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
 void noteHoldArm(int hand, float past, const glm::vec3& pos)
 {
     HoldArmTrack& t = holdArmTrack;
-    if(!t.on || limbEase[hand].blend <= 0.f)
+    if(!t.on || limbEase()[hand].blend <= 0.f)
     {
         return;
     }
@@ -3934,7 +4008,7 @@ void noteHoldArm(int hand, float past, const glm::vec3& pos)
     limbDrawnHand(hand, controllerPos, controllerRot);
     // Holding the other hand's weapon anywhere on it (vr_twohand.cpp's free grips): drawn where it holds it, as if its
     // controller were there (the weapon drawn from drawnAs: as held by its handle, or carried), its fingers wrapping it.
-    const bool freeHelp = twohand::freeHand(hand, s.pos[hand], s.rot[hand], drawnAs[1 - hand].pos, drawnAs[1 - hand].rot,
+    const bool freeHelp = twohand::freeHand(hand, s.pos[hand], s.rot[hand], drawnAs()[1 - hand].pos, drawnAs()[1 - hand].rot,
         controllerPos, controllerRot);
     glm::vec3 lightShift{0.f}; // a hand holding a ledge or a rung: drawn on it, facing it (vr_climb.cpp), lit as without the looks' offset
     const float onHold = climb::drawnHand(s, hand, anglesBasis(weaponAngleOffsets(fist, mirrored)), controllerPos, controllerRot, lightShift);
@@ -3959,44 +4033,16 @@ void noteHoldArm(int hand, float past, const glm::vec3& pos)
     // until the hold lets go.
     const float past = keepOnArm(hand, s.pos[hand], controllerPos, controllerRot);
     noteHoldArm(hand, past, controllerPos);
-    entities.hand[hand].lightShift = lightShift;
+    entities().hand[hand].lightShift = lightShift;
     return freeHelp;
 }
 
-// A flatscreen hand's last place on a long gun's hotspot, in the other hand's frame (its way back: setupHand).
-struct LookLast
-{
-    glm::vec3 pos{0.f};
-    glm::quat turn{1.f, 0.f, 0.f, 0.f};
-};
-LookLast lookLast[2];
 
-// A flatscreen hand's last turns blended onto a blade it holds (steadyOther): the quaternions' sides, kept from frame to
-// frame.
-struct BladeBlend
-{
-    glm::quat from{1.f, 0.f, 0.f, 0.f};
-    glm::quat to{1.f, 0.f, 0.f, 0.f};
-    bool known{false};
-};
-BladeBlend bladeBlend[2];
 
 // Flatscreen play: the free hand going from one grip of the other hand's weapon straight to another while it holds on (the
 // two-handed stance's grip below the hand onto the blade as the parry's guard takes it, vr_twohand.cpp, and back as it ends):
 // held throughout, the grip's own blend stays at 1, so the drawn hand jumped (163 degrees in a frame; promofails). Eased
 // from where it was last drawn, kept against the holding hand, over gripSwitchTime.
-struct GripSwitch
-{
-    int kind{0};       // 0 not drawn on a grip, 1 on a grip, 2 on the blade
-    double last{-1.0}; // when it was last drawn on one (cl.time)
-    double at{-1.0};   // the switch's start, -1 none
-    glm::vec3 pos{0.f}; // last drawn, in the holding hand's frame
-    glm::quat turn{1.f, 0.f, 0.f, 0.f};
-    glm::vec3 fromPos{0.f}; // where the switch began
-    glm::quat fromTurn{1.f, 0.f, 0.f, 0.f};
-    float letGoBlend{-1.f}; // the grip's blend as it let go (its blend-out under way), -1 held or none
-};
-GripSwitch gripSwitch[2];
 static constexpr float gripSwitchTime = 0.25f;
 
 // (judicator: the same for a let-go. Held no more, the grip's blend eases out over vr_twohand's 0.2 s, but the grip's pose
@@ -4007,7 +4053,7 @@ static constexpr float gripSwitchTime = 0.25f;
 void easeLetGo(const hands::State& s, int hand, int other, float gripBlend, const glm::vec3& freePos, const glm::vec3& freeRot,
     glm::vec3& pos, glm::vec3& handRot)
 {
-    GripSwitch& g = gripSwitch[hand];
+    GripSwitch& g = vh().gripSwitch[hand];
     if(g.letGoBlend < 0.f)
     {
         g.letGoBlend = gripBlend; // (the blend-out's first frame: from last frame's held pose)
@@ -4028,7 +4074,7 @@ void easeLetGo(const hands::State& s, int hand, int other, float gripBlend, cons
 void easeGripSwitch(const hands::State& s, int hand, int other, float gripBlend, bool look, const glm::vec3& freePos,
     const glm::vec3& freeRot, glm::vec3& pos, glm::vec3& handRot)
 {
-    GripSwitch& g = gripSwitch[hand];
+    GripSwitch& g = vh().gripSwitch[hand];
     const int kind = !flatplay::active() || gripBlend <= 0.f ? 0 : twohand::bladeGrip(other) ? 2 : 1;
     const double now = cl.time;
     if(kind == 0)
@@ -4114,11 +4160,11 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
     const int otherSlot = hp.otherSlot;
     const WorldHotspot* const heldSpot = hp.heldSpot;
     glm::vec3 bladePos = pos, bladeRot = handRot;
-    const BladeBlend lastBlend = bladeBlend[hand];
-    bladeBlend[hand].known = false;
+    const BladeBlend lastBlend = vh().bladeBlend[hand];
+    vh().bladeBlend[hand].known = false;
     if(gripBlend > 0.f && twohand::bladeGrip(other) && otherSlot >= 0 &&
         twohand::bladeGripHand(s, hand,
-            glm::vec3{entities.weapon[other].ent.origin[0], entities.weapon[other].ent.origin[1], entities.weapon[other].ent.origin[2]},
+            glm::vec3{entities().weapon[other].ent.origin[0], entities().weapon[other].ent.origin[1], entities().weapon[other].ent.origin[2]},
             // (the holding hand as drawn: its turn composed with the fist's offsets, not added to its Euler angles)
             basisAngles(anglesBasis(s.rot[other]) * anglesBasis(weaponAngleOffsets(fist, other == HAND_OFF))), bladePos,
             bladeRot))
@@ -4128,8 +4174,8 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
         // blade lay beside the fingers, the author's "very far away from the blade").
         if(s.muzzleValid[other])
         {
-            const glm::vec3 hilt{entities.weapon[other].ent.origin[0], entities.weapon[other].ent.origin[1],
-                entities.weapon[other].ent.origin[2]};
+            const glm::vec3 hilt{entities().weapon[other].ent.origin[0], entities().weapon[other].ent.origin[1],
+                entities().weapon[other].ent.origin[2]};
             alignChannel(hand, mirrored, hilt, s.muzzle[other] - hilt, bladePos, bladeRot);
         }
         pos = glm::mix(pos, bladePos, gripBlend);
@@ -4149,7 +4195,7 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
             }
             // (First, or the long way round grown to a whole turn: the short way.)
             to = !lastBlend.known || glm::dot(from, to) < -0.999f ? (glm::dot(from, to) < 0.f ? -to : to) : to;
-            bladeBlend[hand] = {from, to, true};
+            vh().bladeBlend[hand] = {from, to, true};
             handRot = basisAngles(glm::mat3_cast(glm::normalize(glm::mix(from, to, za::clamp(gripBlend, 0.f, 1.f)))));
         }
         else
@@ -4157,9 +4203,9 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
             handRot = bladeRot;
         }
         hide = false;
-        motion = partMotion(animationMotion(entities.weapon[other], bladePos), gripBlend, bladePos);
+        motion = partMotion(animationMotion(entities().weapon[other], bladePos), gripBlend, bladePos);
     }
-    else if(gripBlend > 0.f && !hp.look && heldSpot && magSpot[other] >= 0 && chosenGrip[other] == magSpot[other] &&
+    else if(gripBlend > 0.f && !hp.look && heldSpot && magSpot()[other] >= 0 && chosenGrip()[other] == magSpot()[other] &&
             s.magBoxValid[other])
     {
         // On the gun's attached magazine (immersive reloading): the hand's grip channel along it where the hand holds it,
@@ -4172,15 +4218,15 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
         const glm::quat from = glm::quat_cast(anglesBasis(handRot)), to = glm::quat_cast(anglesBasis(turn));
         handRot = basisAngles(glm::mat3_cast(glm::slerp(from, to, gripBlend)));
         hide = false;
-        motion = partMotion(animationMotion(entities.weapon[other], at), gripBlend, at);
+        motion = partMotion(animationMotion(entities().weapon[other], at), gripBlend, at);
     }
     else if(gripBlend > 0.f)
     {
         pos = glm::mix(pos, hp.gripPoint, gripBlend);
         hide = false;
         // (A still grip, weapons::Hotspot::still, ignores the animation: the super nailgun's barrel spins beside it.)
-        motion = heldSpot ? partMotion(gripMotion(entities.weapon[other], heldSpot->def, hp.gripPoint), gripBlend, hp.gripPoint) :
-                            partMotion(animationMotion(entities.weapon[other], hp.gripPoint), gripBlend, hp.gripPoint);
+        motion = heldSpot ? partMotion(gripMotion(entities().weapon[other], heldSpot->def, hp.gripPoint), gripBlend, hp.gripPoint) :
+                            partMotion(animationMotion(entities().weapon[other], hp.gripPoint), gripBlend, hp.gripPoint);
 
         if(hp.helps && otherSlot >= 0)
         {
@@ -4205,8 +4251,8 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
             // here.)
             if(flatplay::active() && twohand::poleWeapon(otherSlot) && s.muzzleValid[other])
             {
-                const glm::vec3 hilt{entities.weapon[other].ent.origin[0], entities.weapon[other].ent.origin[1],
-                    entities.weapon[other].ent.origin[2]};
+                const glm::vec3 hilt{entities().weapon[other].ent.origin[0], entities().weapon[other].ent.origin[1],
+                    entities().weapon[other].ent.origin[2]};
                 const glm::vec3 along = s.muzzle[other] - hilt;
                 if(glm::length(along) > 1.f)
                 {
@@ -4221,11 +4267,11 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
             // shut gun's turn, as if it held nothing).
             if(heldSpot && heldSpot->ssgTurned)
             {
-                handRot = basisAngles(ssgWorldTurn(entities.weapon[other], ssgHands[other].angle) * anglesBasis(handRot));
+                handRot = basisAngles(ssgWorldTurn(entities().weapon[other], ssgHands()[other].angle) * anglesBasis(handRot));
                 if(vr_reload_debug.value >= 2 && developer.value)
                 {
                     Con_Printf("ssg: the hand on the open barrels turned %.1f deg with them (pitch %.1f)\n",
-                        static_cast<double>(ssgHands[other].angle), static_cast<double>(handRot.x));
+                        static_cast<double>(ssgHands()[other].angle), static_cast<double>(handRot.x));
                 }
             }
         }
@@ -4258,7 +4304,7 @@ void ropeGrip(int hand, bool mirrored, glm::vec3& pos, glm::vec3& handRot)
     alignChannel(hand, mirrored, at, up, p, r);
     glm::vec3 cp, cd;
     float radius = 0.f;
-    if(grasp::gripChannel(rigHands[hand].pose, cp, cd, radius))
+    if(grasp::gripChannel(rigHands()[hand].pose, cp, cd, radius))
     {
         // Out along the palm's normal (the rig's y: the grasp's flush move's way), towards the palm's side.
         const glm::mat4 m = rigPlacement(hand, p, r, mirrored, nullptr);
@@ -4272,7 +4318,7 @@ void ropeGrip(int hand, bool mirrored, glm::vec3& pos, glm::vec3& handRot)
             p += glm::normalize(out) * push;
         }
         // Then out by what of the palm and the thumb (as last drawn: the fingers wrap it, solved) is still in it there.
-        const RigHand& rh = rigHands[hand];
+        const RigHand& rh = rigHands()[hand];
         if(glm::length(out) > 1e-3f && rh.drawn && view::drawnHandSurface(hand, ropeGripVerts, &ropeGripParts))
         {
             const glm::mat4 toNew = rigPlacement(hand, p, r, mirrored, nullptr) * glm::inverse(rh.rigToWorld);
@@ -4338,9 +4384,9 @@ void ropeHeld(int hand, Held& held)
         return;
     }
     const glm::vec3 x = glm::normalize(glm::abs(up.z) < 0.9f ? glm::cross(up, glm::vec3{0.f, 0.f, 1.f}) : glm::cross(up, glm::vec3{1.f, 0.f, 0.f}));
-    ropeGraspEnt.model = cl.worldmodel;
-    ropeGraspEnt.frame = quarters; // (the grasp's key: solved again for another thickness)
-    held = {&ropeGraspEnt, false, -1};
+    vh().ropeGraspEnt.model = cl.worldmodel;
+    vh().ropeGraspEnt.frame = quarters; // (the grasp's key: solved again for another thickness)
+    held = {&vh().ropeGraspEnt, false, -1};
     held.shape = shape;
     // (ropes12, his ask 2026-11-23: it was along the top, a fist's thumb over the fingers) The thumb wraps it the other way
     // round from the fingers, opposed across the palm, closing until it meets its surface: on a thin rope past the
@@ -4393,14 +4439,14 @@ void ropeHeld(int hand, Held& held)
     const bool freeHelp = hp.freeHelp;
     const view::ViewEntity& weapon = hp.weapon;
     Held held;
-    if(gripBlend > 0.f && entities.weapon[other].ent.model)
+    if(gripBlend > 0.f && entities().weapon[other].ent.model)
     {
-        held = {&entities.weapon[other].ent, other == HAND_OFF, 0, true};
-        if(heldSpot && magSpot[other] >= 0 && heldSpot == &worldHotspots[other][magSpot[other]] &&
-            entities.mag[other].visible && entities.mag[other].ent.model)
+        held = {&entities().weapon[other].ent, other == HAND_OFF, 0, true};
+        if(heldSpot && magSpot()[other] >= 0 && heldSpot == &worldHotspots()[other][magSpot()[other]] &&
+            entities().mag[other].visible && entities().mag[other].ent.model)
         {
             // Its attached magazine: wrapped round the magazine (or the fingers its page sets).
-            held = {&entities.mag[other].ent, entities.mag[other].mirrored, 0, true};
+            held = {&entities().mag[other].ent, entities().mag[other].mirrored, 0, true};
             held.overlap = CLAMP(0.f, heldSpot->overlap, 1.f) * weapons::maxOverlapCm;
             setManualFingers(held, heldSpot->def.manual, heldSpot->def.curl, heldSpot->def.thumbAcross);
         }
@@ -4414,35 +4460,35 @@ void ropeHeld(int hand, Held& held)
             // Held fully by a grip or a cup (not while taking it, nor a blade, where the hand slides): its settled place.
             // (flatgrip3: not a hand put on a pole's shaft as drawn, poleShaftGrip -- the hotspot's settled place is beside the
             // drawn shaft, and the fingers closed round that, in the air: the shaft as drawn is what they close on.)
-            if(gripBlend >= 1.f && weapons::isGripType(heldSpot->type) && hp.helps && otherSlot >= 0 && !shaftGripped[hand] &&
+            if(gripBlend >= 1.f && weapons::isGripType(heldSpot->type) && hp.helps && otherSlot >= 0 && !vh().shaftGripped[hand] &&
                 handrig::usable(viewModel(handrig::modelName())))
             {
                 held.canonical = true;
                 held.canonicalInRig =
-                    canonicalHotspotGrip(hand, otherSlot, entities.weapon[other].ent.model, heldSpot->def, true, drawnFlip(other));
+                    canonicalHotspotGrip(hand, otherSlot, entities().weapon[other].ent.model, heldSpot->def, true, drawnFlip(other));
                 held.offset = heldSpot->def.visualPos != glm::vec3{0.f} || heldSpot->def.visualAngles != glm::vec3{0.f};
                 if(held.offset)
                 {
                     held.fitInRig =
-                        canonicalHotspotGrip(hand, otherSlot, entities.weapon[other].ent.model, heldSpot->def, false, drawnFlip(other));
+                        canonicalHotspotGrip(hand, otherSlot, entities().weapon[other].ent.model, heldSpot->def, false, drawnFlip(other));
                 }
             }
         }
     }
-    else if((freeHelp || (!otherSubject && view::onFlatPole(hand))) && entities.weapon[other].ent.model)
+    else if((freeHelp || (!otherSubject && view::onFlatPole(hand))) && entities().weapon[other].ent.model)
     {
         // The other hand's weapon, held anywhere: wrapped where the hand is on it. (polepose: so is flat play's hand pinned on
         // a pole weapon held as a spear, its shaft, closed round it.)
-        held = {&entities.weapon[other].ent, entities.weapon[other].mirrored, 0, true};
+        held = {&entities().weapon[other].ent, entities().weapon[other].mirrored, 0, true};
         held.overlap = otherSlot >= 0 ? CLAMP(0.f, weapons::value(otherSlot, Key::GripOverlap), 1.f) * weapons::maxOverlapCm : -1.f;
     }
     else if(slot >= 0 && slot != fist)
     {
         held = {&weapon.ent, mirrored, 0, true, true};
         weaponFingers(held, slot);
-        const float flip = weaponCarried[hand] ? 0.f : gripFlip(hand);
+        const float flip = weaponCarried()[hand] ? 0.f : gripFlip(hand);
         reverseGripFingers(held, slot, flip);
-        if(!weaponCarried[hand] && handrig::usable(viewModel(handrig::modelName())))
+        if(!weaponCarried()[hand] && handrig::usable(viewModel(handrig::modelName())))
         {
             held.canonical = true;
             held.canonicalInRig = canonicalOwnGrip(hand, slot, weapon.ent.model, true, flip);
@@ -4458,10 +4504,10 @@ void ropeHeld(int hand, Held& held)
     {
         // (another's empty hand holds nothing: props, limbs and the torch are the local player's)
     }
-    else if(embedPins[hand].weight > 0.f && embedPinUsable(embedPins[hand]))
+    else if(vh().embedPins[hand].weight > 0.f && embedPinUsable(vh().embedPins[hand]))
     {
         // A blade in a body (QC/vr_embedhold.qc): by its handle, as a weapon in the hand; else wrapped where the hand is on it.
-        const EmbedPin& pin = embedPins[hand];
+        const EmbedPin& pin = vh().embedPins[hand];
         held = {&cl_entities[pin.ent], false, -1, true};
         if(const int embedSlot = embedHandleSlot(hand); embedSlot >= 0 && embedSlot != fist)
         {
@@ -4506,11 +4552,11 @@ void ropeHeld(int hand, Held& held)
             held.toWorld = limb.toWorld;
         }
     }
-    else if(flashlight::holds(hand) && entities.flashlight.ent.model)
+    else if(flashlight::holds(hand) && entities().flashlight.ent.model)
     {
         // The torch as it is placed this frame (it is set up after the hands).
         entity_t(&torch)[2] = placedTorch;
-        torch[hand] = entities.flashlight.ent;
+        torch[hand] = entities().flashlight.ent;
         glm::vec3 origin, angles;
         if(flashlight::heldPlace(s, hand, origin, angles))
         {
@@ -4540,16 +4586,16 @@ void ropeHeld(int hand, Held& held)
 void setupHand(const hands::State& s, int hand)
 {
     QVR_PROFILE("hand");
-    const view::ViewEntity& weapon = entities.weapon[hand];
+    const view::ViewEntity& weapon = entities().weapon[hand];
     const bool mirrored = hand == HAND_OFF;
     const int fist = weapons::fistSlot();
     const int slot = weapons::slotForModel(weapon.ent.model);
 
     if(!weapon.ent.model)
     {
-        entities.hand[hand].visible = false;
-        rigHands[hand].drawn = false;
-        rigHands[hand].held = Held{};
+        entities().hand[hand].visible = false;
+        rigHands()[hand].drawn = false;
+        rigHands()[hand].held = Held{};
         return;
     }
 
@@ -4562,7 +4608,7 @@ void setupHand(const hands::State& s, int hand)
     // turned; a thrust's slide (flatplay::thrustOffSlide) is in the grip. (lanceoffhand, his flat note 2026-11-24; its
     // turn moves with the holding hand's: vr_view.cpp, the hands' drawn offsets.)
     if(const float pin = own && flatplay::active() ? flatsight::pinShare(hand) : 0.f;
-        pin > 0.f && twohand::poleWeapon(weapons::slotForModel(entities.weapon[1 - hand].ent.model)))
+        pin > 0.f && twohand::poleWeapon(weapons::slotForModel(entities().weapon[1 - hand].ent.model)))
     {
         controllerPos = glm::mix(controllerPos, s.grip2H[1 - hand], pin);
     }
@@ -4616,7 +4662,7 @@ void setupHand(const hands::State& s, int hand)
         {
             pos = ease.pivot + ease.offset + turn * (pos - ease.pivot);
         }
-        else if(const EmbedPin& pin = embedPins[hand]; pin.bodyEase)
+        else if(const EmbedPin& pin = vh().embedPins[hand]; pin.bodyEase)
         {
             // Empty hand in flat play (e.g., dropped blade, or off-hand pinned onto a pole): ease directly from its body-carried
             // release point to its current pose, kept on its arm (matches ease.pivot + ease.offset when pos == s.pos[hand]).
@@ -4657,23 +4703,23 @@ void setupHand(const hands::State& s, int hand)
     }
     // (Off it while the hand is drawn on a hold: a flat mantle's free hand goes from the gun to the ledge and back.)
     const float gripBlend = (lookSpot >= 0 ? lookBlend : realBlend) * (1.f - climb::drawnShare(hand));
-    const int otherSlot = weapons::slotForModel(entities.weapon[other].ent.model);
+    const int otherSlot = weapons::slotForModel(entities().weapon[other].ent.model);
     // The hotspot it holds the other hand's weapon by (the blade's, for the half-sword grip).
     const WorldHotspot* heldSpot = nullptr;
     if(gripBlend > 0.f && twohand::bladeGrip(other))
     {
-        for(const WorldHotspot& w : worldHotspots[other])
+        for(const WorldHotspot& w : worldHotspots()[other])
         {
             heldSpot = w.type == weapons::HotspotType::Blade ? &w : heldSpot;
         }
     }
     else if(lookSpot >= 0)
     {
-        heldSpot = &worldHotspots[other][lookSpot];
+        heldSpot = &worldHotspots()[other][lookSpot];
     }
-    else if(gripBlend > 0.f && chosenGrip[other] >= 0)
+    else if(gripBlend > 0.f && chosenGrip()[other] >= 0)
     {
-        heldSpot = &worldHotspots[other][chosenGrip[other]];
+        heldSpot = &worldHotspots()[other][chosenGrip()[other]];
     }
     const HandPose hp{s, hand, mirrored, fist, slot, other, gripBlend, otherSlot, heldSpot, freeHelp, weapon,
         (own && twohand::helping(hand)) || lookSpot >= 0, lookSpot >= 0, lookSpot >= 0 ? lookPoint : s.grip2H[other]};
@@ -4687,13 +4733,13 @@ void setupHand(const hands::State& s, int hand)
     {
         // Kept against the other hand: the gun gone (no hotspot to go by), it eases back off the last place it had.
         const glm::mat3 toOther = glm::transpose(anglesBasis(s.rot[other]));
-        lookLast[hand] = {toOther * (pos - s.pos[other]), glm::quat_cast(toOther * anglesBasis(handRot))};
+        vh().lookLast[hand] = {toOther * (pos - s.pos[other]), glm::quat_cast(toOther * anglesBasis(handRot))};
     }
     else if(lookBlend > 0.f)
     {
         const glm::mat3 fromOther = anglesBasis(s.rot[other]);
-        pos = glm::mix(pos, s.pos[other] + fromOther * lookLast[hand].pos, lookBlend);
-        handRot = basisAngles(glm::mat3_cast(glm::slerp(glm::quat_cast(anglesBasis(handRot)), glm::quat_cast(fromOther) * lookLast[hand].turn, lookBlend)));
+        pos = glm::mix(pos, s.pos[other] + fromOther * vh().lookLast[hand].pos, lookBlend);
+        handRot = basisAngles(glm::mat3_cast(glm::slerp(glm::quat_cast(anglesBasis(handRot)), glm::quat_cast(fromOther) * vh().lookLast[hand].turn, lookBlend)));
     }
 
     // A free hand pushed into the other hand's weapon stops at its surface (drawn only), held back a few centimetres at
@@ -4701,14 +4747,14 @@ void setupHand(const hands::State& s, int hand)
     // hand (vr_flatprocreload.cpp): empty at the port after a round went in, it pushed the gun ~0.45 units, eased back (prlfix).
     pushOut(hand,
         own && gripBlend <= 0.f && !freeHelp && (slot < 0 || slot == fist) && !held::heldEntity(hand) && !flashlight::holds(hand) &&
-            limbEase[hand].blend <= 0.f && embedPins[hand].weight <= 0.f && !flatprocreload::busy(hand),
+            limbEase()[hand].blend <= 0.f && vh().embedPins[hand].weight <= 0.f && !flatprocreload::busy(hand),
         pos, handRot, mirrored);
 
     // The hand-off (vr_twohand.cpp): a helping hand's drawn pose is what it carries a gun by, and a
     // hand carrying one is drawn so.
     if(own && twohand::helping(hand))
     {
-        twohand::recordHelp(s, hand, pos, handRot, drawnAs[other].pos, drawnAs[other].rot, drawnAs[other].mirrored);
+        twohand::recordHelp(s, hand, pos, handRot, drawnAs()[other].pos, drawnAs()[other].rot, drawnAs()[other].mirrored);
     }
     else if(own && twohand::carryingHand(s, hand, pos, handRot))
     {
@@ -4720,7 +4766,7 @@ void setupHand(const hands::State& s, int hand)
     // other's pole by vr_flat_pole_off_pitch / _yaw (as it takes it), the holding hand by vr_flat_pole_hand_pitch / _yaw /
     // _roll (the spear itself stays). In the hand's own frame, about its palm's middle; as for the main hand, mirrored for
     // the off hand. Drawn only.
-    shaftGripped[hand] = false;
+    vh().shaftGripped[hand] = false;
     if(own && flatplay::active())
     {
         glm::vec3 turn{0.f}, move{0.f};
@@ -4778,7 +4824,7 @@ void setupHand(const hands::State& s, int hand)
             // main hand's mount, is off it. That line only for a model without a shape.)
             glm::vec3 on = m.pos, axis = m.muzzle - m.pos;
             float shaftRadius = -1.f;
-            const entity_t& pole = entities.weapon[other].ent;
+            const entity_t& pole = entities().weapon[other].ent;
             if(!poleShaftLine(pole, m.mirrored, m.muzzle, on, axis, shaftRadius))
             {
                 on = m.pos;
@@ -4789,7 +4835,7 @@ void setupHand(const hands::State& s, int hand)
             turnAboutShaft(on, axis, shaftPitch, pos, handRot);
             if(shaftK >= 0.999f)
             {
-                shaftGripped[hand] = true;
+                vh().shaftGripped[hand] = true;
                 poleProbeLine[hand] = {true, on, glm::normalize(axis), &pole, m.mirrored};
             }
         }
@@ -4818,7 +4864,7 @@ void setupHand(const hands::State& s, int hand)
     if(const float poleK = own && !flatplay::active() && freeHelp ? twohand::poleHelpShare(hand) : 0.f; poleK > 0.f)
     {
         view::WeaponMount m;
-        const entity_t& pole = entities.weapon[other].ent;
+        const entity_t& pole = entities().weapon[other].ent;
         if(pole.model && view::weaponMount(other, m) && glm::distance(m.muzzle, m.pos) > 1.f)
         {
             glm::vec3 on, axis;
@@ -4832,7 +4878,7 @@ void setupHand(const hands::State& s, int hand)
             poleShaftGrip(hand, mirrored, on, axis, poleK, pos, handRot, -1.f, shaftRadius);
             if(poleK >= 0.999f)
             {
-                shaftGripped[hand] = true;
+                vh().shaftGripped[hand] = true;
                 poleProbeLine[hand] = {true, on, axis, &pole, m.mirrored};
             }
             poleGripNote(hand, pole, m.mirrored, pos, handRot);
@@ -4842,7 +4888,7 @@ void setupHand(const hands::State& s, int hand)
     // A hand on a pole weapon stuck in a body by its shaft (a grip hotspot, not its handle: embedDrawnHand), the same shaft grip
     // as held (flatembed3, his item 7: "if the blade is embedded ... the off-hand looks completely detached"): the shaft's line
     // as the blade is drawn (handleLine: the pole's own), by the pin's eased weight.
-    if(const EmbedPin& pin = embedPins[hand]; own && pin.on && !pin.byHandle && embedPinUsable(pin))
+    if(const EmbedPin& pin = vh().embedPins[hand]; own && pin.on && !pin.byHandle && embedPinUsable(pin))
     {
         const entity_t& e = cl_entities[pin.ent];
         const int poleSlot = weapons::slotForModel(e.model);
@@ -4921,7 +4967,7 @@ void setupHand(const hands::State& s, int hand)
         {
             if(placePrlItem(hand, pos, handRot))
             {
-                held = propHeld(entities.prlPair.ent);
+                held = propHeld(entities().prlPair.ent);
             }
             else if(held::heldEntity(hand) != 0)
             {
@@ -4948,11 +4994,11 @@ void setupGhostHands(const hands::State& s)
     const float m2u = units::metresToUnits();
     for(int hand = 0; hand < 2; hand++)
     {
-        view::ViewEntity& ghost = entities.ghostHand[hand];
+        view::ViewEntity& ghost = entities().ghostHand[hand];
         ghost.visible = false;
-        const view::ViewEntity& base = entities.hand[hand];
+        const view::ViewEntity& base = entities().hand[hand];
         const GhostDrawn& drawn = ghostDrawn[hand];
-        if(mode <= 0 || !s.valid || (vr_ghost_hands_which.value >= 1.f && hand != HAND_OFF) || !rigHands[hand].drawn ||
+        if(mode <= 0 || !s.valid || (vr_ghost_hands_which.value >= 1.f && hand != HAND_OFF) || !rigHands()[hand].drawn ||
             !base.visible || !base.ent.model || drawn.frame != host_framecount)
         {
             continue;
@@ -4961,7 +5007,7 @@ void setupGhostHands(const hands::State& s)
         // and the weight's spring) and nothing holding it elsewhere: on its own weapon as held, or empty.
         const bool mirrored = hand == HAND_OFF;
         const int fist = weapons::fistSlot();
-        const int slot = weapons::slotForModel(entities.weapon[hand].ent.model);
+        const int slot = weapons::slotForModel(entities().weapon[hand].ent.model);
         // The hand placed for controller pose `at`, `turn`: its place (returned) and its angles (`handRot`).
         const auto placeAt = [&](const glm::vec3& at, const glm::vec3& turn, glm::vec3& handRot)
         {
@@ -5024,7 +5070,7 @@ void setupGhostHands(const hands::State& s)
             ghostClimb.maxDrawn = za::max(ghostClimb.maxDrawn, climbHidden ? 0.f : alpha);
         }
         // On a blade stuck in a body: none either unless asked (vr_ghost_hands_ignore_embed; his note 2026-11-05).
-        const bool onBlade = embedPins[hand].weight > 0.f || embedPins[hand].release > 0.f;
+        const bool onBlade = vh().embedPins[hand].weight > 0.f || vh().embedPins[hand].release > 0.f;
         const bool bladeHidden = onBlade && vr_ghost_hands_ignore_embed.value != 0.f;
         if(onBlade && !bladeHidden && alpha >= 0.02f)
         {
@@ -5121,7 +5167,7 @@ void holdFloating(hands::State& s, const posing::Session& ps)
     s.pos[wh] = ps.modelOrigin - glm::vec3{hotspotFrame(ve.ent, mirrored)[3]};
     // (weaponTurn undone: its angle offsets are composed in the hand's frame.)
     s.rot[wh] = s.visualRot[wh] = handTurnOfWeapon(wt, ps.slot, mirrored);
-    wholeTurn[wh] = glm::mat3{1.f};
+    wholeTurn()[wh] = glm::mat3{1.f};
 }
 } // namespace view_detail
 
@@ -5131,13 +5177,13 @@ bool view::heldHandPoint(int hand, glm::vec3& out)
     {
         return false;
     }
-    const view::ViewEntity& w = entities.weapon[hand];
-    const view::ViewEntity& base = entities.hand[hand];
+    const view::ViewEntity& w = entities().weapon[hand];
+    const view::ViewEntity& base = entities().hand[hand];
     if(!w.visible || !w.ent.model || !base.ent.model)
     {
         return false;
     }
-    if(rigHands[hand].drawn)
+    if(rigHands()[hand].drawn)
     {
         out = view::ModelSpace{base}.point(grasp::palmCentre());
         return true;
@@ -5165,6 +5211,7 @@ struct SubjectHands
     GhostDrawn ghost[2]{};
     glm::mat3 wholeTurn[2]{glm::mat3{1.f}, glm::mat3{1.f}};
 };
+// seat-shared: each player's, by player (not a seat's)
 SubjectHands subjectHands[MAX_SCOREBOARD + 1];
 
 // The local player's state and `o`'s exchanged (the same call puts them back).
@@ -5172,18 +5219,18 @@ void swapSubject(SubjectHands& o)
 {
     for(int h = 0; h < 2; h++)
     {
-        za::genericSwap(o.weapon[h], entities.weapon[h]);
-        za::genericSwap(o.hand[h], entities.hand[h]);
-        za::genericSwap(o.rig[h], rigHands[h]);
+        za::genericSwap(o.weapon[h], entities().weapon[h]);
+        za::genericSwap(o.hand[h], entities().hand[h]);
+        za::genericSwap(o.rig[h], rigHands()[h]);
         for(int f = 0; f < FingerCount; f++)
         {
-            za::genericSwap(o.fingers[h][f], fingerFrames[h][f]);
-            za::genericSwap(o.bias[h][f], fingerBias[h][f]);
+            za::genericSwap(o.fingers[h][f], fingerFrames()[h][f]);
+            za::genericSwap(o.bias[h][f], fingerBias()[h][f]);
         }
-        za::genericSwap(o.drawnAs[h], drawnAs[h]);
-        za::genericSwap(o.carried[h], weaponCarried[h]);
+        za::genericSwap(o.drawnAs[h], drawnAs()[h]);
+        za::genericSwap(o.carried[h], weaponCarried()[h]);
         za::genericSwap(o.ghost[h], ghostDrawn[h]);
-        za::genericSwap(o.wholeTurn[h], wholeTurn[h]);
+        za::genericSwap(o.wholeTurn[h], wholeTurn()[h]);
     }
 }
 } // namespace
@@ -5203,8 +5250,8 @@ void view::solveHands(int player, const glm::vec3 pos[2], const glm::vec3 rot[2]
         // (his entities set up as yours were: drawn by the same placing from here on)
         for(int h = 0; h < 2; h++)
         {
-            o.weapon[h] = entities.weapon[h];
-            o.hand[h] = entities.hand[h];
+            o.weapon[h] = entities().weapon[h];
+            o.hand[h] = entities().hand[h];
         }
         o.used = true;
     }
@@ -5242,7 +5289,7 @@ void view::solveHands(int player, const glm::vec3 pos[2], const glm::vec3 rot[2]
     // own weapon settings.
     for(int h = 0; h < 2 && placed; h++)
     {
-        view::ViewEntity& ve = entities.weapon[h];
+        view::ViewEntity& ve = entities().weapon[h];
         if((placed[h].flags & VrDrawnHand::weaponBit) && ve.visible && ve.ent.model)
         {
             place(ve, ve.ent.model, placed[h].weaponOrigin, placed[h].weaponAngles, ve.ent.frame, ve.mirrored);

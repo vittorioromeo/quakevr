@@ -908,7 +908,7 @@ struct WeaponCentreMemo
     bool known{false};
     glm::vec3 centre{0.f};
 };
-WeaponCentreMemo weaponCentreMemo;
+WeaponCentreMemo weaponCentreMemo; // seat-shared: model data (every seat's models are the same)
 } // namespace
 
 bool weaponMassCentre(const qmodel_t* model, glm::vec3& out)

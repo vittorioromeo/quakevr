@@ -410,7 +410,7 @@ constexpr float THIGH_STRAP = 0.2f; // metres of the body
 
 // vr_flat_holster_bob_report: true while it works out where the hip holsters and the ammo pouch would be without the legs'
 // move (onTheThigh, onBothThighs add nothing), to print the move they add.
-bool legsMoveOff = false;
+bool legsMoveOff = false; // seat-shared: set and cleared within one vr_flat_holster_bob_report call
 
 // Flat-screen play only (his words 2026-11-28, item 2): the share of the legs' move of the hip holsters and the ammo pouch
 // kept, across (vr_flat_holster_bob_h) and up and down (vr_flat_holster_bob_v) apart; 1 each: all of it, as before.
@@ -706,16 +706,24 @@ glm::vec3 ammoPouchPosition(const hands::State& s, HolsterPlate* plate)
     return now + crouched + flatprocreload::pouchOffset(standing.bodyYaw); // (flat-screen play's own nudge: 0 otherwise)
 }
 
-glm::vec3 drawnGearRide(const hands::State& s)
+glm::vec3 drawnGearRide(const hands::State& s, GearBob gear)
 {
     if(!flatplay::active())
     {
         return glm::vec3{0.f};
     }
+    const bool chest = gear == GearBob::Chest;
     const glm::vec3 ride = flatplay::bodyRide(s);
-    const float h = 1.f - CLAMP(0.f, vr_flat_holster_bob_h.value, 1.f);
-    const float v = 1.f - CLAMP(0.f, vr_flat_holster_bob_v.value, 1.f);
+    const float h = 1.f - CLAMP(0.f, (chest ? vr_flat_chest_bob_h : vr_flat_holster_bob_h).value, 1.f);
+    const float v = 1.f - CLAMP(0.f, (chest ? vr_flat_chest_bob_v : vr_flat_holster_bob_v).value, 1.f);
     return {ride.x * h, ride.y * h, ride.z * v};
+}
+
+glm::vec3 drawnHolsterRide(const hands::State& s, Holster h)
+{
+    return h == LeftHip || h == RightHip       ? drawnGearRide(s, GearBob::Belt)
+           : h == LeftUpper || h == RightUpper ? drawnGearRide(s, GearBob::Chest)
+                                               : glm::vec3{0.f};
 }
 
 glm::vec3 chestAnchor(const hands::State& s, const glm::vec3& offsets)
@@ -883,6 +891,10 @@ void flatHolsterBobReport_f()
     hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
     const glm::vec3 d = movedPouch + drawnGearRide(s) - flycam::eyeOrg();
     Con_Printf("holsterbob: pouchcam %.3f %.3f %.3f\n", glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up));
+    // (flatfix5) The right chest holster the same way, by the chest's sliders (vr_flat_chest_bob_h / _v).
+    const glm::vec3 c = moved[RightUpper] + drawnHolsterRide(s, RightUpper) - flycam::eyeOrg();
+    Con_Printf("holsterbob: chestcam %.3f %.3f %.3f (chest_h %g chest_v %g)\n", glm::dot(c, fwd), glm::dot(c, right),
+        glm::dot(c, up), vr_flat_chest_bob_h.value, vr_flat_chest_bob_v.value);
 }
 
 void crouchReport_f()

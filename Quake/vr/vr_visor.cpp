@@ -5,6 +5,7 @@
 #include "vr_cvars.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_engine.hpp"
+#include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_gadget.hpp"
@@ -137,7 +138,11 @@ struct State
     za::Array<Panel, VisorPanelCount> panels{};
     gadget::VisorInput input;
 };
-State state;
+// splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::Visor)
+[[nodiscard]] State& state()
+{
+    return seat::part<State>(seat::current(), seat::Part::Visor);
+}
 
 [[nodiscard]] float hash(unsigned n)
 {
@@ -163,10 +168,10 @@ using geom::smoothstep;
     const bool inWorld = cls.signon == SIGNONS && cl.worldmodel != nullptr;
     if(!inWorld)
     {
-        state.signonUpdates++;
+        state().signonUpdates++;
         const bool ownLeaf = cl.worldmodel != nullptr && r_viewleaf >= cl.worldmodel->leafs &&
                              r_viewleaf <= cl.worldmodel->leafs + cl.worldmodel->numleafs; // (a pointer compare, no read)
-        state.staleLeafs += r_viewleaf != nullptr && !ownLeaf ? 1 : 0;
+        state().staleLeafs += r_viewleaf != nullptr && !ownLeaf ? 1 : 0;
         return false;
     }
     if(!r_viewleaf)
@@ -206,7 +211,7 @@ using geom::smoothstep;
 [[nodiscard]] float centerPop()
 {
     const float popTime = za::clamp(vr_flat_visor_center_pop.value, 0.f, 1.f);
-    return popTime > 0.f ? za::clamp((state.clock - state.center.popAt) / popTime, 0.f, 1.f) : 1.f;
+    return popTime > 0.f ? za::clamp((state().clock - state().center.popAt) / popTime, 0.f, 1.f) : 1.f;
 }
 
 [[nodiscard]] glm::vec2 panelFade(int p);
@@ -313,14 +318,14 @@ void traceBoot(State& s)
 // Once a frame, with the view set up (R_RenderView): the clock, the sway and the effects.
 void update()
 {
-    if(state.lastFrame == host_framecount)
+    if(state().lastFrame == host_framecount)
     {
         return;
     }
-    state.lastFrame = host_framecount;
+    state().lastFrame = host_framecount;
     const float dt = za::clamp(static_cast<float>(host_frametime), 0.f, 0.1f);
-    state.clock += dt;
-    State& s = state;
+    state().clock += dt;
+    State& s = state();
 
     // A new map, a changelevel, a save loaded, a restart (the client signed on: VR_VisorSignon), a spawn: the power-on.
     const int health = static_cast<int>(readHealth());
@@ -487,13 +492,14 @@ struct GlassGrid
     za::Array<za::Array<gfx::Vertex, gridX * gridY * 6>, 2> tris{};
     za::Array<int, 2> count{};
 };
+// seat-shared: GL resources (the glass's grid and passes; phase 7's per-view caches)
 GlassGrid glassGrid;
 
 // The glass: a faint dark rim at the edges, the fog towards them, a reflection streak. In clip space (x, y -1..1).
 void drawGlass(float aspect)
 {
     const float rim = za::clamp(vr_flat_visor_frame.value, 0.f, 3.f);
-    const float fog = state.fog * za::clamp(vr_flat_visor_fog.value, 0.f, 2.f);
+    const float fog = state().fog * za::clamp(vr_flat_visor_fog.value, 0.f, 2.f);
     if(rim <= 0.f && fog <= 0.f)
     {
         return;
@@ -780,6 +786,7 @@ struct LayerPass
     glm::vec4 drawnRect{0.f};
     bool tintDrawn{false};
 };
+// seat-shared: GL resources (the glass's grid and passes; phase 7's per-view caches)
 LayerPass layerPass;
 
 // The frosted glass (vr_flat_visor_glass_*): the view at half its size, blurred back and forth between two targets.
@@ -790,6 +797,7 @@ struct GlassPass
     gfx::RenderTarget sceneA, sceneB;
     bool on{false}; // this frame
 };
+// seat-shared: GL resources (the glass's grid and passes; phase 7's per-view caches)
 GlassPass glassPass;
 
 [[nodiscard]] glm::vec4 premul(const glm::vec3& rgb, float a)
@@ -869,21 +877,21 @@ void useSlot(LayerPass& lp, const PanelLayer& pl, int s)
 // x) and its mount's (the boot's sweep too: y).
 [[nodiscard]] glm::vec2 panelFade(int p)
 {
-    const float g = state.glitch;
+    const float g = state().glitch;
     const float flicker = g > 0.f ? 1.f - 0.45f * g * hash(static_cast<unsigned>(host_framecount) * 2654435761u) : 1.f;
-    const float b = state.input.boot[p];
+    const float b = state().input.boot[p];
     // (The boot sequence's: the mount up already, the stutter only once its sweep starts.)
-    const bool stutters = b < 0.15f && (!state.bootSeq || b > 0.f);
+    const bool stutters = b < 0.15f && (!state().bootSeq || b > 0.f);
     const float stutter = stutters && hash(static_cast<unsigned>(host_framecount) * 7u + static_cast<unsigned>(p)) < 0.4f ? 0.35f : 1.f;
-    const float hide = p == gadget::VisorLog      ? smoothstep(0.f, 1.f, state.logFade) // (vr_flat_visor_autohide_log)
-                       : p == gadget::VisorCenter ? smoothstep(0.f, 1.f, state.center.fade)
+    const float hide = p == gadget::VisorLog      ? smoothstep(0.f, 1.f, state().logFade) // (vr_flat_visor_autohide_log)
+                       : p == gadget::VisorCenter ? smoothstep(0.f, 1.f, state().center.fade)
                                                   : 1.f;
     // The boot sequence's fade in, flickering with its glitch (each panel its own way).
-    const float bg = state.bootGlitch;
+    const float bg = state().bootGlitch;
     const float bootFlicker = bg > 0.f ? 1.f - 0.6f * bg * hash(static_cast<unsigned>(host_framecount) * 40503u + static_cast<unsigned>(p) * 97u) : 1.f;
-    const float bootIn = smoothstep(0.f, 1.f, state.bootIn) * bootFlicker;
-    const float fade = state.fade * flicker * stutter * hide * bootIn;
-    return {fade, state.bootSeq ? fade : fade * smoothstep(0.f, 0.2f, b)};
+    const float bootIn = smoothstep(0.f, 1.f, state().bootIn) * bootFlicker;
+    const float fade = state().fade * flicker * stutter * hide * bootIn;
+    return {fade, state().bootSeq ? fade : fade * smoothstep(0.f, 0.2f, b)};
 }
 
 // The atlas's slots for every built panel at `ss` texels a layer pixel (shelves, the tallest first; a gap round each
@@ -939,11 +947,11 @@ struct PanelSignature
 [[nodiscard]] PanelSignature panelSignature(int p)
 {
     const gadget::VisorImage img = gadget::visorImage(p);
-    const float alarm = p == gadget::VisorVitals ? state.alarm : 0.f;
+    const float alarm = p == gadget::VisorVitals ? state().alarm : 0.f;
     unsigned long long picture = diskcache::fnvStart;
     const auto add = [&picture](const auto& v) { picture = diskcache::fnv(picture, &v, sizeof(v)); };
-    add(img.texture), add(img.version), add(state.glitch);
-    if(state.glitch > 0.f)
+    add(img.texture), add(img.version), add(state().glitch);
+    if(state().glitch > 0.f)
     {
         add(host_framecount); // (Shade::Screen's glitch: torn anew every frame)
     }
@@ -956,7 +964,7 @@ void drawPanel(LayerPass& lp, int p, bool all)
 {
     PanelLayer& pl = lp.panels[p];
     Panel unseen; // (the headset's pass: no flat panel's rectangle)
-    Panel& out = &lp == &layerPass ? state.panels[p] : unseen;
+    Panel& out = &lp == &layerPass ? state().panels[p] : unseen;
     if(!pl.built)
     {
         return;
@@ -996,7 +1004,7 @@ void drawPanel(LayerPass& lp, int p, bool all)
     useSlot(lp, pl, SlotContents);
     drawContents(L, p, pl.mount, img,
         {.shade = gfx::Shade::Screen, .blend = gfx::Blend::Premultiplied, .depthTest = false, .depthWrite = false,
-            .params = {time, crt * za::clamp(vr_flat_visor_ink_crt.value, 0.f, 1.f), state.glitch, gadget::textGlow()},
+            .params = {time, crt * za::clamp(vr_flat_visor_ink_crt.value, 0.f, 1.f), state().glitch, gadget::textGlow()},
             .screen = {img.size.x, img.size.y, 0.5f}, .trueColor = true,
             .inkAlpha = 1.f},
         phosphor, lp.mvp, out.rect);
@@ -1006,7 +1014,7 @@ void drawPanel(LayerPass& lp, int p, bool all)
     }
 
     // The vitals' mount pulses red at low health (its face, its line and its glows).
-    const float alarm = p == gadget::VisorVitals ? state.alarm : 0.f;
+    const float alarm = p == gadget::VisorVitals ? state().alarm : 0.f;
     const glm::vec3 alarmFace{0.16f, 0.015f, 0.01f};
     const glm::vec3 faceRgb = glm::mix(colors.face, alarmFace, za::clamp(alarm, 0.f, 1.f) * 0.85f);
     const glm::vec3 lineRgb = glm::mix(colors.line, colors.warn, za::clamp(alarm * 1.5f, 0.f, 1.f));
@@ -1267,7 +1275,7 @@ void eachBox(int x, int y, int w, int h, float scale, float pad, F&& draw)
     for(int p = 0; p < VisorPanelCount; p++)
     {
         const glm::ivec4 b = boxOf(p, w, h, scale, pad);
-        if(state.panels[p].drawn && b.z > b.x && b.w > b.y)
+        if(state().panels[p].drawn && b.z > b.x && b.w > b.y)
         {
             draw(x + b.x, y + (h - b.w), b.z - b.x, b.w - b.y); // (y up)
         }
@@ -1394,7 +1402,7 @@ constexpr float bootTearFringe = 2.5f;
 constexpr float bootTearMost = 0.19f * 5.2f * bootTearRows + bootTearFringe; // (the shader's (h - 0.81) * 5.2 at its widest)
 void bootTear(float px)
 {
-    const float g = state.bootGlitch;
+    const float g = state().bootGlitch;
     const unsigned frame = static_cast<unsigned>(host_framecount);
     const bool torn = g > 0.f && hash(frame * 2246822519u + 7u) < 0.55f;
     GL_Uniform4fFunc(13, torn ? bootTearRows * g * px : 0.f, hash(frame * 3266489917u) * 97.f, g > 0.f ? bootTearFringe * g * px : 0.f,
@@ -1423,11 +1431,11 @@ void panelUniforms(const LayerPass& lp, int p, const glm::vec2& shift, const glm
 void composite(int x, int y, int w, int h, const za::Array<glm::vec2, VisorPanelCount>& fades, bool alphaOnly)
 {
     const LayerPass& lp = layerPass;
-    const glm::vec2 shift = swayShift(lp.L, state.sway, lp.tx);
+    const glm::vec2 shift = swayShift(lp.L, state().sway, lp.tx);
     glEnable(GL_SCISSOR_TEST);
     for(int p = 0; p < VisorPanelCount; p++)
     {
-        if(!state.panels[p].drawn)
+        if(!state().panels[p].drawn)
         {
             continue;
         }
@@ -1533,7 +1541,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     for(int p = 0; p < VisorPanelCount; p++)
     {
         fades[p] = panelFade(p);
-        state.panels[p].drawn = lp.panels[p].built && fades[p].x > 0.f;
+        state().panels[p].drawn = lp.panels[p].built && fades[p].x > 0.f;
     }
     // Bullet time's mask wanted (its look leaves the panels alone: tintMask), its target ready.
     lp.tintDrawn = vr_flat_visor_no_bt_tint.value != 0.f && bullettime::look().strength > 0.f &&
@@ -1541,11 +1549,11 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     {
         // How far the sway moves the panels from where they lie at rest now (view pixels: the lens magnifies it at most
         // about 1.6 times towards the corners).
-        const glm::vec2 shift = swayShift(lp.L, state.sway, lp.tx);
+        const glm::vec2 shift = swayShift(lp.L, state().sway, lp.tx);
         const float most = glm::length(shift) * za::max(1.f, za::max(za::abs(lp.plateParallax), lp.contentParallax));
         lp.swayPad = most > 0.f ? most * 1.6f + 1.f : 0.f;
         // (and the boot's glitch: its rows torn sideways and its fringes, bootTear)
-        lp.swayPad += state.bootGlitch > 0.f ? bootTearMost * state.bootGlitch * static_cast<float>(h) / 1080.f + 1.f : 0.f;
+        lp.swayPad += state().bootGlitch > 0.f ? bootTearMost * state().bootGlitch * static_cast<float>(h) / 1080.f + 1.f : 0.f;
     }
     const GLuint behind = gp.on ? glassBlur(framebuffer, x, y, w, h, vr_flat_visor_glass_blur.value, false) : 0u;
 
@@ -1607,6 +1615,7 @@ struct HeadsetPass
     HeadsetCenter look;
     int renders{0};
 };
+// seat-shared: the headset's pass (the headset is seat 1's)
 HeadsetPass headsetPass;
 
 [[nodiscard]] Layer headsetLayer()
@@ -1641,13 +1650,13 @@ void renderHeadset()
     HeadsetPass& hp = headsetPass;
     hp.look.shown = false;
     update(); // (the visor's clock and effects, the popup's fade and pop in: as the flat one's)
-    const State::CenterPrint& c = state.center;
+    const State::CenterPrint& c = state().center;
     const glm::vec2 fade = panelFade(gadget::VisorCenter);
     if(c.fade <= 0.f || fade.x <= 0.f || !ensureLayerProgram())
     {
         return;
     }
-    gadget::renderCenterPanel(c.text.data(), state.input.boot[gadget::VisorCenter]);
+    gadget::renderCenterPanel(c.text.data(), state().input.boot[gadget::VisorCenter]);
     const gadget::VisorImage img = gadget::visorImage(gadget::VisorCenter);
     if(!img.shown || img.size.x <= 0.f || img.size.y <= 0.f)
     {
@@ -1703,7 +1712,7 @@ void renderHeadset()
 
 void report_f()
 {
-    const State& s = state;
+    const State& s = state();
     Con_Printf("visor: active %d frame %d; sway %.3f %.3f (lag %.3f %.3f, bob %.3f); glitch %.3f fog %.3f underwater %d "
                "fade %.3f alarm %.3f boot %.2f %.2f %.2f; log lines %d\n",
         active() ? 1 : 0, host_framecount, s.sway.x, s.sway.y, s.lag.x, s.lag.y, s.bobAmp, s.glitch, s.fog,
@@ -1736,7 +1745,7 @@ void fx_f()
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if(!q_strcasecmp(what, "damage"))
     {
-        state.fxDamage = Cmd_Argc() > 2 ? za::max(1, Q_atoi(Cmd_Argv(2))) : 20;
+        state().fxDamage = Cmd_Argc() > 2 ? za::max(1, Q_atoi(Cmd_Argv(2))) : 20;
     }
     else if(!q_strcasecmp(what, "hit"))
     {
@@ -1750,17 +1759,17 @@ void fx_f()
     }
     else if(!q_strcasecmp(what, "boot"))
     {
-        startBoot(state, "fx");
+        startBoot(state(), "fx");
     }
     else if(!q_strcasecmp(what, "trace"))
     {
         // Each boot from now traced, its verdict printed as it ends ("visorboot: boot ..."); 0 stops.
-        state.trace.on = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) != 0 : true;
-        state.trace.live = state.trace.live && state.trace.on;
+        state().trace.on = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) != 0 : true;
+        state().trace.live = state().trace.live && state().trace.on;
     }
     else if(!q_strcasecmp(what, "fog"))
     {
-        state.fxFogHold = Cmd_Argc() > 2 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(2))), 0.f, 30.f) : 1.f;
+        state().fxFogHold = Cmd_Argc() > 2 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(2))), 0.f, 30.f) : 1.f;
     }
     else if(!q_strcasecmp(what, "center"))
     {
@@ -1794,13 +1803,31 @@ void fx_f()
 
 void onDamage(int armor, int blood)
 {
-    state.hitDamage += za::max(0, armor) + za::max(0, blood);
+    state().hitDamage += za::max(0, armor) + za::max(0, blood);
+}
+
+int damagePending()
+{
+    return state().hitDamage;
 }
 
 bool active()
 {
+    // (splitscreen: each seat's, in its tile: its panels rendered before its view, VR_VisorSeatPanels)
     return flatplay::active() && vr_flat_visor.value != 0.f && cls.state == ca_connected && cls.signon == SIGNONS &&
            cl.worldmodel && !cl.intermission && scr_viewsize.value < 120.f && !cl.qcvm.extfuncs.CSQC_DrawHud;
+}
+
+bool booted()
+{
+    for(int p = 0; p < VisorPanelCount; p++)
+    {
+        if(state().input.boot[p] < 1.f)
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 bool logShown()
@@ -1822,23 +1849,23 @@ unsigned tintMask(glm::vec4& rect)
 void renderPanels()
 {
     const bool on = active();
-    if(on != za::exchange(state.wasActive, on))
+    if(on != za::exchange(state().wasActive, on))
     {
         vid.recalc_refdef = 1; // (the classic status bar's lines: SCR_CalcRefdef)
     }
     if(on)
     {
-        gadget::renderVisor(state.input);
+        gadget::renderVisor(state().input);
     }
 }
 
 void claimCenter(const char* text, float alpha)
 {
-    auto& c = state.center;
+    auto& c = state().center;
     if(c.fade <= 0.f || ZA_STRNCMP(c.text.data(), text, c.text.size() - 1) != 0)
     {
         q_strlcpy(c.text.data(), text, c.text.size());
-        c.popAt = state.clock;
+        c.popAt = state().clock;
         c.pops++;
     }
     c.claimed = host_framecount;
@@ -1860,9 +1887,9 @@ void headsetCenterStatus()
     const HeadsetCenter& h = headsetPass.look;
     Con_Printf("center popup: fade %.3f pop %.2f pops %d claimed %d; shown %d texture %.0fx%.0f visor px (contents at %.1f %.1f, "
                "%.0fx%.0f), %d renders; loading updates %d, stale view leafs %d\n",
-        state.center.fade, centerPop(), state.center.pops, state.center.claimed, h.shown ? 1 : 0, h.size.x, h.size.y,
-        h.contentsAt.x, h.contentsAt.y, h.contentsSize.x, h.contentsSize.y, headsetPass.renders, state.signonUpdates,
-        state.staleLeafs);
+        state().center.fade, centerPop(), state().center.pops, state().center.claimed, h.shown ? 1 : 0, h.size.x, h.size.y,
+        h.contentsAt.x, h.contentsAt.y, h.contentsSize.x, h.contentsSize.y, headsetPass.renders, state().signonUpdates,
+        state().staleLeafs);
 }
 
 void init()
@@ -1884,7 +1911,7 @@ extern "C" int VR_VisorOn(void)
 // powers it on (its boot sequence).
 extern "C" void VR_VisorSignon(void)
 {
-    visor::state.bootAsked = true;
+    visor::state().bootAsked = true;
 }
 
 // SCR_CheckDrawCenterString, the game's centre print (`text`, Quake's fade `alpha`) due to be drawn this frame: nonzero
@@ -1902,6 +1929,13 @@ extern "C" int VR_CenterPrintOnVisor(const char* text, float alpha)
 
 // R_RenderView, after the window's view and its look: the visor over it, into `framebuffer` at (x, y, w, h); the window's
 // own view only (never an eye's, nor a teleporter's offscreen camera).
+// Splitscreen, seats in tiles: the current seat's panels' images, rendered in its pass before its view composites them
+// (gl_screen.c SCR_DrawSeats; one set of panel images, each seat's in turn; one seat: VR_End2D's, as before).
+extern "C" void VR_VisorSeatPanels(void)
+{
+    visor::renderPanels();
+}
+
 extern "C" void VR_DrawVisor(unsigned framebuffer, int x, int y, int w, int h)
 {
     if(stereo::isRenderingEye() || VR_PortalDrawing())

@@ -548,7 +548,7 @@ struct LiftLog
     LiftWorst monsters;
 };
 
-LiftLog liftLog;
+LiftLog liftLog; // seat-shared: a debug log's (one at a time)
 
 [[nodiscard]] edict_t* liftSvEdict(int num)
 {
