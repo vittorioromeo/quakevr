@@ -313,7 +313,7 @@ QVR_CVAR(vr_box3d_new_props_ms, "2", CVAR_NONE)      // a burst's new prop bodie
 // bullets (continuous collision against the other props when fast; the world still stops them);
 // vr_box3d_gib_sleep (m/s, 0 Box3D's own): asleep under this speed; vr_box3d_gibs_awake_max (0 off):
 // past this many awake, the slowest under vr_box3d_gibs_awake_speed (m/s) settle: damped, asleep under it (no
-// no preset sets them: no gain measured, ROUND26). vr_physics_steptime prints the most awake and the settled.
+// preset sets them: no gain measured, ROUND26). vr_physics_steptime prints the most awake and the settled.
 QVR_CVAR(vr_box3d_gib_bullets, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gib_sleep, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gibs_awake_max, "0", CVAR_ARCHIVE)
