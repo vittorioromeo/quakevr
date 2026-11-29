@@ -8633,3 +8633,38 @@ significantly." and "handslot: mismatch: off hand holds monster_knight, kind 2, 
   12 s, 4218 fields each, identical (scratch/qcconv3v_b6save.py).
 - After merging origin/next (ebd400a66; no QuakeC change: the same C++ 326f20c3): qc_cpp_compare e1m1 + saveload
   (--no-profile --builtin) 2/0, the old save again 1/0.
+
+## qcconv2: the generated C++ idiomatic and faster, still proven equal; benchmarked on the PC and the Quest (branch agent/qcconv2, 2026-11-29)
+
+- **What** (QC_TO_CPP.md section 8, "qcconv2", has the table and the before/after): typed QuakeC functions return
+  their value in C++ and are called as themselves (`t0 = d * qc::VR_AG_Speed();`, `return QRET(t0);`), OFS_RETURN only
+  where a reader needs it (the table's thunks, later reads in the block; void ArrayGet* keep the VM's copies); entries
+  and exits inline (`QCPP_ENTERF(fn, n)`, `QCPP_LEAVE()`, loops `QCPP_LOOP(n)`), no statement numbers or profile credit
+  in calls; builtins straight through `qcpp_builtins` (the `= #0` ones like cvar_hget were function-value calls: 4,357
+  sites), 13 hot ones as C++ functions (`qbi::cvar_hget`, `qbi::vlen`, `qbi::max_`... their PF_* exactly: 14,942
+  sites); passes `andor` (2,225 `a && b` back, liveness checked), `switch` (170 whole-number chains, `qcpp_case`),
+  `retfold` (1,711). `profile` / vr_qcprofile / Tracy see the C++ functions through the interpreter's hooks while a
+  profiler runs (`qcpp_slow`, latched per outermost call); thinkcost() and instr_total keep their per-call counts.
+- **Proof:** each sub-step `qc_convert.py qtune fast --passes flow,andor,switch --no-profile` (compare e1m1, hip1m1,
+  arena_wave6, smoke 38 cases in both modes); the smoke caught two generator bugs (a call's value read twice from
+  OFS_RETURN; ArrayGet* declared void), the compare one (zeroed ArrayGet values: every precache failed). Whole suite:
+  see the report line below.
+- **Speed** (ABBA medians against the fused VM): PC ThinLTO `--exclusive`: hip1m1 fight 0.760 -> 0.533 ms a frame
+  (x1.43; qc2cpp3's mechanical C++ x1.18), combat_48 0.853 -> 0.657 (x1.30; was x1.14). bench_armed_mix32 is not
+  steady (its fight ends in the first block): no medians. Quest 3 (release APK with QvrQcCpp=1, test progs, unworn,
+  hip1m1 fight, 2 launches x 16 blocks of 432 frames): ev_qc mean 4.51 -> 3.84 and 3.84 -> 3.29 ms (x1.17 both), CPU
+  busy median 10.16 -> 9.51 and 9.62 -> 9.03 ms, late frames within noise (1.46/1.25%, 0.12/0.35%). qc2cpp3 measured
+  x0.99 there.
+- **Found on the Quest:** Android's clang assumes strict aliasing; the generated code stores a field as bits and reads
+  it as a float, so the melee history index was read stale after its increment (ArrayGet*mh_hfar out of bounds within
+  a second of `vr_qc_cpp 1`). vr.cmake builds the generated files with `-fno-strict-aliasing` off MSVC.
+- **Build fixes:** the QvrQcCpp items passed `/Fa`, and clang-cl wrote an assembly listing of every generated file
+  (12 GB in Build-ironwail/x64/Release each build; parked: F:/QVR-Parked/2026-11-29/qtune_qcconv2_asm): no listing
+  now. qc_passes.py skips qc_image.cpp (qcconv3's note). vr.cmake links qc_image.cpp (the Quest's QvrQcCpp build failed
+  to link without it).
+- **Headset:** the APK installed before (1.2.0-beta6, pulled first) put back with `install -r`, the release progs.dat
+  (md5 b781aba2...) back, his 461 saves and configs md5-equal after the 7 the launches rewrote were restored; perf CSVs
+  left in files/export. No prox_close.
+- **Open:** general web splitting of reused temps; `int` for flags (not proven anywhere); more builtins as C++
+  (traceline, findradius, makevectors write several globals); a release-flavour C++ build trips check_apk's
+  "no live tuning" check (the test progs' strings: `tune_reset`), expected with the test progs.
