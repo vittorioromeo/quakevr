@@ -4,6 +4,12 @@ What a Quake VR build costs on the development PC, where the time goes, what has
 Earlier rounds (the no-LTO dev build, the VR precompiled header, vr_menu.cpp split into page groups, the hot headers
 split): archive/ROUND22.md "Build speed" (three sections) and archive/ROUND24.md "Build speed: the hot headers split". Grep them.
 
+**Since the source switch (qcswitch, 2026-11-29; QC_TO_CPP.md section 10)** there is no QuakeC step: no FTEQCC
+compile, no generated C++ (build/qccpp), so the QuakeC-specific parts below (QvrQcCppKeepTimes, QvrQcCppUnity and
+qc_unity.py, the QC compile skip in the kit's build.sh) are history. The game code is plain source in `Quake/game/`
+(710 files, a qvr-items list in quakevr.props), compiled one file a translation unit: an edit compiles its own file;
+a whole rebuild compiles all of them (a unity grouping could come back as an option if full rebuilds matter more).
+
 ## The build
 
 - Workers and ships: the kit's `build.sh <tree>` (Release x64, no ThinLTO: `-p:QvrNoLto=1`). In order: the QC hash
@@ -448,3 +454,116 @@ new or re-synced worktree's first build halves (95-113 s vs 169-181 s), header t
 builds cost the same. Not for his Visual Studio builds: the debugger needs absolute source paths (`/Brepro` and
 relative paths make it look relative to the tree), it needs the kit's temp-folder setup that the IDE doesn't do, and
 his checkout rarely builds from scratch. sccache stays wired but is superseded (its server defeats the tracker).
+
+## Compile-time profile and his Visual Studio build (branch agent/buildprof, 2026-11-30)
+
+His question: why does a full build take ~3 minutes when the code avoids the standard library? Measured on next
+(09580a08a) in tree menuvis with his exact path: `ironwail.sln`, Release|x64, VS 2026's MSBuild, `-m` (all 32 threads,
+as the IDE: CL_MPCount unset = 32), `-t:Rebuild` after touching `QC/progs.src` (so the QC steps run too), binary log
+(`/bl`) + `/clp:PerformanceSummary`; clang `-ftime-trace` (granularity 500 us) through `_CL_` in a second rebuild;
+ClangBuildAnalyzer (Vittorio's build in `C:\OHWorkspace\tools\ClangBuildAnalyzer`, commit fe1dd44 of 2026-03-19:
+nothing downloaded). Other workers were building the whole time: Windows CPU load 55-86% mean per run (14-32 other
+clang-cl processes running), so read ratios, not digits. Traces, logs and binlogs: `F:\qvr_buildprof\`. The binlogs
+were read with a 60-line C# replayer on MSBuild's own `BinaryLogReplayEventSource` (`F:\qvr_buildprof\tools\bp_binlog.cs`, with the
+analysis scripts used below; compiled with the .NET Framework's csc: one CSV row per project/target/task with its start and end).
+
+### Where the 167 s of his full build go (run A: rebuild + QC edit, load 55%)
+
+| phase (critical path, in order) | s | what |
+|---|---|---|
+| referenced libraries | 15 | ironwail's `ResolveProjectReferences` waits for mimalloc, zancle, recast, opus, rnnoise; **opus (137 C files) is the long pole**: the ClangCL toolset compiles a library without MultiProcessorCompilation in **one serial clang-cl call** (13.7 s; 25-58 s under heavier load) |
+| `QvrCompileQC` (FTEQCC -> progs.dat) | 5.2 | |
+| `QvrQcCppGenerate`: FTEQCC again with `-cppout` | 6.4 | **the same compile a second time** (it writes the same progs.dat, byte-identical) |
+| `QvrQcCppGenerate`: `qc_passes.py` | 11.3 | 823 files x 3 passes, one Python process, each file read and written 3 times |
+| unity files, built-in image | 0.9 | |
+| `ClCompile`: MultiToolTask batch 1 (PrecompiledHeader=Use: ~580 engine files) | 77 | |
+| `ClCompile`: MultiToolTask batch 2 (NotUsing: the 34 generated QC C++ files, vr_menu*, misc) | 45 | starts only when batch 1 has ended |
+| resources + link (lld-link, no LTO in Release) | 3.3 | the link is not a cost |
+
+(qvr_doom builds beside ironwail, not on its path. The kit's build.sh path is the same MSBuild with
+`QvrSkipQcCompile=1`: build.sh compiles the QC itself with the same FTEQCC, so it also compiles the QC twice; its own
+steps add ~5-9 s on a no-op, measured in the sections above.)
+
+### What the compiler does (ClangBuildAnalyzer / -ftime-trace, run B)
+
+956 TUs, **914 CPU-s: frontend (parsing) 243, backend (optimisation + codegen) 641**. By part:
+
+| part | TUs | CPU-s | frontend | backend | longest TU |
+|---|---|---|---|---|---|
+| generated QC C++ (`build/qccpp`: 32 unity files + qc_table + qc_image) | 34 | **422** | 70 | **351** | 18.6 |
+| Quake/vr (engine VR module) | 516 | 395 | 134 | 235 | 9.6 (vr_menu) |
+| Quake/ (C engine) + misc | 140 | 40 | 14 | 25 | 2.2 |
+| imgui | 7 | 14 | 3 | 11 | 4.2 |
+| opus / qvr_doom / mimalloc / zancle / recast / rnnoise | 259 | 43 | 22 | 19 | 6.1 (mimalloc static.c) |
+
+- **The generated game code is now the biggest single cost: 46% of all compile CPU, 83% of it backend** (24,836 small
+  functions at /O2 /Ob3 with full /Z7 debug info). It is spread thin: the slowest single generated function is
+  `qc::SUB_CopyEntity` at 0.6 s. Variants of `qcu_10.cpp` (the slowest, 18.6 s; one run each under load, ±20%):
+  /Ob2 17.6 s, **line tables only (`-gline-tables-only`) 14.3 s (object 8.9 -> 5.2 MB)**, no debug info 15.1 s, /O1
+  21.0 s, as built again 15.0 s. Only the debug-info cut is clearly real (~20%).
+- **The standard library is not the problem.** 466 of 931 TUs parse at least one MSVC STL header, but nearly all of
+  it is one chain: **GLM's `detail/compute_vector_relational.hpp` includes `<limits>`, whose `<cwchar>` pulls the
+  UCRT's `wchar.h` -> `intrin.h` -> `immintrin.h`** (17.3 s over the 33 generated unity files, 0.52 s each, through
+  `qccpp_rt.h` -> `vec3.hpp`; 2.5 s more in the 9 engine TUs that include glm.hpp outside the PCH). Other STL entries are
+  small: zancle's ThreadPool.cpp (concurrentqueue: `<algorithm>`, `<chrono>`, `<mutex>`, `<thread>`: 2.7 s, one TU),
+  NIS_Config.h `<algorithm>` (vr_upscale, 0.26 s), glm `<cmath>`/`<cstddef>`/`<type_traits>` (~0.8 s each in total).
+  No `<functional>`, `<string>`, `<vector>` or `<map>` in any TU's top includes.
+- **windows.h**: 50 TUs, 14.5 s in total (29 include it directly: pl_win, sys_sdl_win, vr_alloccount...; net_sys.h
+  -> winsock2.h 6; vr_backend_openxr_internal.hpp 5; zancle's WindowsHeader.hpp 3).
+- Other expensive headers: `qccpp_rt.h` 26.9 s (34 x 0.79 s: GLM + quakedef.h), `vr_cvars.hpp`+`.inc` 17.6 s (438
+  includers x 40 ms), `vr_box3d_internal.hpp` 9.0 s (27 x 334 ms), `vr_tunables.hpp`+`.inc` 13 s, `qc_funcs.h` 7.0 s,
+  `vr_menu_internal.hpp` 5.9 s (8 x 740 ms). Heaviest engine functions: `menu_detail::row` 2.3 s, mpavatar `copies()`
+  2.0 s, `VR_SetupViewEntities` 1.5 s, rigstudio `pushAimUndo` 1.3 s (all big functions with many inlined calls).
+
+### Why 914 CPU-s on 32 threads take ~120 s of ClCompile (the schedule)
+
+From the traces' start times (`bp_sched.py`): **during batch 1 only 3-9 clang-cl compile at once on average**
+(of 32 slots), during batch 2 ~30. The engine files are short (0.6 s of CPU each) and MultiToolTask starts them at
+~10-20 a second: each compile is **two processes, Tracker.exe and the clang-cl it injects** (the file tracker MSBuild
+needs for incremental builds), started one after another by the MSBuild node. So the engine batch is bound by process
+starts, not by the CPU (load stayed under 100%), and the 422 CPU-s of generated code then runs as a separate batch
+after it. Process creation itself is fast again now (`clang-cl --version` 80 ms each, 16 in parallel 0.3 s; it was ~1 s
+on 2026-11-22).
+
+### Tried and dropped (measured)
+
+- **Libraries with MultiProcessorCompilation** (one clang-cl per file, in parallel): **slower**: opus 13.7 s -> 28.8 s
+  (137 tiny files: the per-file Tracker + clang-cl start costs more than compiling them serially in one process).
+  Reverted.
+- **Every ironwail compile in one MultiToolTask call** (a target turning `PrecompiledHeader=Use` into `/Yu` in the
+  options, the generated files first): built and correct (all 582 PCH users kept their /Yu and /Fp), but three
+  back-to-back ironwail rebuilds gave ClCompile 87 s and 106 s (one batch) vs 97 s (two batches): no gain beyond the
+  noise: the 34 long files take the 32 slots first and the engine's starts wait behind them. Not kept; an interleaved
+  order (a generated file after every ~10 engine files) or a slot count above the cores for ironwail only would be the
+  next try.
+
+### What landed
+
+| change | before | after |
+|---|---|---|
+| **One QC compile in the IDE build**: in the C++ QuakeC build (QvrQcCpp 1) `QvrCompileQC` no longer compiles; `QvrQcCppGenerate`'s -cppout compile writes the same progs.dat (checked byte-identical) and now runs the progs-format check; its Outputs include progs.dat, so a rebuild that deleted progs.dat regenerates it | FTEQCC twice per QC edit (5.2 + 6.4 s) | once (-5 s per QC-edit build in VS) |
+| **`qc_passes.py` in parallel**: each generated file read and written once (all passes in memory), the files spread over up to 16 worker processes (`--jobs N`, `--jobs 1` = in-process); same output (diff of a fresh -cppout run through the old script and the new one, serial and parallel: identical, same counts line) | 12.2 s | **2.5 s** (every QC edit, VS and build.sh) |
+
+Together a QC-edit build saves ~15 s before the first compile starts (A: QC steps 22.9 s; A2 with both: 15.5 s
+under heavier load, the FTEQCC run itself 10.4 s there).
+
+### Ranked fixes not done (estimates for his full build, 167 s)
+
+1. **Fewer, larger compiles for the engine** (the batch-1 bottleneck is ~650 process pairs): unity groups for
+   Quake/*.c (88 C files, few clashing names: 26 in 11 files, see "Unity builds" above) and a clash-free automatic
+   grouping for Quake/vr. Estimate: batch 1 77 s -> ~20-30 s. Biggest lever; needs renames, a design pass first.
+2. **Generated QC C++ with line tables only** (`/clang:-gline-tables-only` on the QvrQcCppItem items): -20% of the
+   generated code's 422 CPU-s (~85 CPU-s), batch 2 ~45 -> ~36 s; the cost: no local variables in the debugger inside
+   generated QC functions (line stepping stays). His call (debugging habit).
+3. **Overlap the generated code with the engine batch** (the dropped one-batch change, with an interleaved order):
+   up to the whole batch 2 (31-45 s) if the starts and the long files share the slots well; measured nothing yet.
+4. **Libraries in parallel without per-file processes**: split opus into 3-4 projects (or one clang-cl call per
+   folder) so the 15 s serial call becomes ~4-5 s: -10 s on every full build's critical path. Or drop the
+   ProjectReference wait: ironwail's compile doesn't need the libraries, only its link does.
+5. **GLM without `<limits>`** (a local `numeric_limits` for compute_vector_relational, or `GLM_FORCE_...` if one
+   exists): ~20 CPU-s, mostly in the generated files.
+6. **Merge the kit's QC compile into MSBuild's** (build.sh compiles progs.dat, then MSBuild's -cppout compiles it
+   again): -6-10 s per QC edit for workers; a kit change (build.sh keeps its warning check by reading MSBuild's FTEQCC
+   output instead).
+7. Small: windows.h out of the 29 direct includers that only need a type or two (~8 CPU-s); a PCH for
+   `qccpp_rt.h` (27 CPU-s; also puts the generated files into the PCH batch, see 3).

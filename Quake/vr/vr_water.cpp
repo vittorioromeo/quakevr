@@ -389,6 +389,7 @@ struct SizedDistances
     GLuint source[3] = {};
     GLint sourceWidth[3] = {}, sourceHeight[3] = {};
     int vidWidth[3] = {}, vidHeight[3] = {};
+    int serial[3] = {}; // gl_framebufs_serial: the window's made again at another size for the same vid (vr_flat_render_scale)
 };
 SizedDistances sizedDistances;
 
@@ -448,8 +449,9 @@ GLuint makeDistances(GLuint source, bool multisampled, void (*restore)())
     GLint& sourceWidth = sizedDistances.sourceWidth[sized];
     GLint& sourceHeight = sizedDistances.sourceHeight[sized];
     if(source != sizedSource || vid.width != sizedDistances.vidWidth[sized] ||
-        vid.height != sizedDistances.vidHeight[sized])
+        vid.height != sizedDistances.vidHeight[sized] || gl_framebufs_serial != sizedDistances.serial[sized])
     {
+        sizedDistances.serial[sized] = gl_framebufs_serial;
         sizedDistances.vidWidth[sized] = vid.width;
         sizedDistances.vidHeight[sized] = vid.height;
         GL_BindNative(GL_TEXTURE0, sourceTarget, source);

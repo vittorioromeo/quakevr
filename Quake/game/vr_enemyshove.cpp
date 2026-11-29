@@ -1,0 +1,776 @@
+// vr_enemyshove.cpp -- the game code of QuakeC's vr_enemyshove.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int classname = 28;
+constexpr int vr_eshove_near = 2069;
+constexpr int vr_eshove_logged = 2079;
+constexpr int enemy = 75;
+constexpr int vr_eshove_next = 2070;
+constexpr int vr_eshove_target = 2071;
+constexpr int vr_eshove_dir = 2072;
+constexpr int vr_eshove_speed = 2075;
+constexpr int vr_eshove_from = 2076;
+constexpr int velocity_x = 16;
+constexpr int velocity_y = 17;
+constexpr int vr_melee_blow_reach = 427;
+constexpr int vr_melee_blow_time = 428;
+constexpr int vr_eshove_striking = 1075;
+constexpr int vr_foegrab_letgo = 727;
+} // namespace fld
+namespace qb
+{
+constexpr int drawnbounds = 202;
+constexpr int find = 17;
+constexpr int sprintf = 65;
+constexpr int dprint = 22;
+constexpr int makevectors = 2;
+constexpr int vectoyaw = 12;
+constexpr int anglemod = 283;
+constexpr int bprint = 21;
+constexpr int haptic = 71;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_enemyshove.qc:44
+float VR_EnemyShove_Ready (int m)
+{
+	QCPP_ENTERF(2030, 3);
+	float t1 = F(80710); // (read before written on a path: the VM's slot)
+	float t0;
+	int t2 = I(80711); // (read before written on a path: the VM's slot)
+	// return m.health > 0 && m.movetype == MOVETYPE_STEP && (m.flags & FL_ONGROUND) && m.vr_shove == world &&
+	t0 = E(m)->health > 0.0f;
+	if (QI(t0))
+	{
+		t1 = E(m)->movetype == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = (float)((int)E(m)->flags & (int)G->FL_ONGROUND_);
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(m)->vr_shove == G->world;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		// (time >= m.pain_finished || m.classname == "monster_shalrath") && !m.charmed;
+		t1 = G->time >= E(m)->pain_finished;
+		if (!QI(t1))
+		{
+			t2 = QI(QCPP_SEQ(E(m)->classname, QSTR(53653, "monster_shalrath")));
+		}
+		t1 = t1 || QF(t2);
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = !E(m)->charmed;
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_enemyshove.qc:52
+float VR_EnemyShove_Reach (int m)
+{
+	QCPP_ENTERF(2031, 2);
+	float radius, t0, t1;
+	glm::vec3 lo, hi;
+	// float radius = max(fabs(m.mins_x), fabs(m.maxs_x));
+	t0 = qbi::fabs(E(m)->mins.x);
+	radius = qbi::max_(t0, qbi::fabs(E(m)->maxs.x));
+	// radius = max(radius, max(fabs(m.mins_y), fabs(m.maxs_y)));
+	t0 = qbi::fabs(E(m)->mins.y);
+	F(OFS_RETURN) = qbi::fabs(E(m)->maxs.y);
+	radius = qbi::max_(radius, qbi::max_(t0, F(OFS_RETURN)));
+	// if(m.classname == "monster_shalrath")
+	if (QCPP_SEQ(E(m)->classname, QSTR(53653, "monster_shalrath")))
+	{
+		// vector lo = drawnbounds(m, 0);
+		lo = QBUILTINV(qb::drawnbounds, m, 0.0f);
+		// vector hi = drawnbounds(m, 1);
+		hi = QBUILTINV(qb::drawnbounds, m, 1.0f);
+		// radius = max(radius, max(max(fabs(lo_x), fabs(hi_x)), max(fabs(lo_y), fabs(hi_y))));
+		t0 = qbi::fabs(lo.x);
+		F(OFS_RETURN) = qbi::fabs(hi.x);
+		t0 = qbi::max_(t0, F(OFS_RETURN));
+		t1 = qbi::fabs(lo.y);
+		F(OFS_RETURN) = qbi::fabs(hi.y);
+		F(OFS_RETURN) = qbi::max_(t1, F(OFS_RETURN));
+		radius = qbi::max_(radius, qbi::max_(t0, F(OFS_RETURN)));
+	}
+	// return cvar_hget(cvarh_vr_enemy_shove_range) + max(0, radius - 16);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_shove_range);
+	F(OFS_PARM0) = 0.0f;
+	F(OFS_PARM1) = radius - 16.0f;
+	t0 = F(OFS_RETURN);
+	QCPP_BUILTIN(161619, 2, 58); // max
+	return QRET(t0 + F(OFS_RETURN));
+}
+
+// vr_enemyshove.qc:67
+int VR_EnemyShove_Target (int m)
+{
+	QCPP_ENTERF(2032, 2);
+	float t2 = F(80710); // (read before written on a path: the VM's slot)
+	float reach, up, d;
+	int best, p;
+	glm::vec3 to;
+	bool t0;
+	// float reach = VR_EnemyShove_Reach(m);
+	reach = qc::VR_EnemyShove_Reach(m);
+	// entity best = world;
+	best = G->world;
+	// entity p = VR_Player();
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	// while(p)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!p) break;
+		// vector to = p.origin - m.origin;
+		to = E(p)->origin - E(m)->origin;
+		// float up = to_z;
+		up = to.z;
+		// to_z = 0;
+		to.z = 0.0f;
+		// float d = vlen(to);
+		d = qbi::vlen(to);
+		// if(d <= reach && fabs(up) <= VR_ESHOVE_HEIGHT && p.health > 0 && p.takedamage && !(p.flags & FL_NOTARGET) &&
+		t0 = d <= reach;
+		if (t0)
+		{
+			t2 = qbi::fabs(up) <= G->VR_MELEE_RIBS_;
+		}
+		t0 = (t0 && t2) && E(p)->health > 0.0f;
+		t2 = E(p)->takedamage;
+		t0 = t0 && t2;
+		if (t0)
+		{
+			t2 = !(float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		}
+		t0 = t0 && t2;
+		if (t0)
+		{
+			// visible(p))
+			F(OFS_RETURN) = qc::visible(p);
+		}
+		if (t0 && F(OFS_RETURN))
+		{
+			// best = p;
+			best = p;
+			// reach = d;
+			reach = d;
+		}
+		// p = VR_NextPlayer(p);
+		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+	}
+	// }
+	// return best;
+	return QRET(best);
+}
+
+// vr_enemyshove.qc:95
+void VR_EnemyShove_Play ()
+{
+	QCPP_ENTERF(2033, 3);
+	// if(self.vr_ag)
+	if (E(G->self)->vr_ag != 0.0f)
+	{
+		// VR_AGP_Shove();
+		qc::VR_AGP_Shove();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// self.th_vrshove();
+	QCALLD(E(G->self)->th_vrshove);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_enemyshove.qc:105
+float VR_EnemyShove_Check ()
+{
+	QCPP_ENTERF(2034, 4);
+	float t0, t1;
+	int p, ternary, ternary_77501, ternary_77502;
+	glm::vec3 toP;
+	// vr_eshove_holdfire = FALSE;
+	G->vr_eshove_holdfire = G->cVR_OffHand;
+	// if(self.vr_ag && (self.vr_ag_wid < 0 || VR_AG_Class(self.vr_ag_wid) <= VR_AG_CLASS_MELEE) &&
+	t0 = E(G->self)->vr_ag;
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = E(G->self)->vr_ag_wid < 0.0f || qc::VR_AG_Class(E(G->self)->vr_ag_wid) <= 1.0f;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		// cvar_hget(cvarh_vr_agrunt_shove) < 2)
+		t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_shove) < 2.0f;
+	}
+	if (t0 && t1)
+	{
+		// return FALSE; // (an armed grunt's fists or melee weapon: its own blows, vr_armedgrunt_pose.qc; vr_agrunt_shove 2 also the shove)
+		return QRET(0.0f);
+	}
+	// if(!self.th_vrshove || self.vr_oblivious)
+	t1 = E(G->self)->vr_oblivious;
+	if ((!(E(G->self)->th_vrshove)) || t1)
+	{
+		// return FALSE; // (oblivious until hurt: it never shoves, however near you stand)
+		return QRET(0.0f);
+	}
+	// if(self.enemy == world && VR_Stealth_MeterOn())
+	if (E(G->self)->enemy == G->world && qc::VR_Stealth_MeterOn())
+	{
+		// return FALSE; // (the stealth AI: an idle monster hasn't noticed you, however near; touching it gives you away)
+		return QRET(0.0f);
+	}
+	// if(!cvar_hget(cvarh_vr_enemy_shove) ||
+	t0 = !qbi::cvar_hget(G->cvarh_vr_enemy_shove);
+	if (!QI(t0))
+	{
+		// (self.classname == "monster_shalrath" && !cvar_hget(cvarh_vr_enemy_shove_vore)))
+		t1 = QCPP_SEQ(E(G->self)->classname, QSTR(53653, "monster_shalrath")) && !qbi::cvar_hget(G->cvarh_vr_enemy_shove_vore);
+	}
+	if (t0 || t1)
+	{
+		// self.vr_eshove_near = 0;
+		QSETF(G->self, fld::vr_eshove_near, 161724, 0.0f);
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// entity p = VR_EnemyShove_Target(self);
+	p = qc::VR_EnemyShove_Target(G->self);
+	// if(p == world || (self.enemy != world && self.enemy != p))
+	t0 = p == G->world;
+	if (!QI(t0))
+	{
+		t1 = E(G->self)->enemy != G->world && E(G->self)->enemy != p;
+	}
+	if (t0 || t1)
+	{
+		// self.vr_eshove_near = 0; // (busy with another enemy: no shoving its own way through)
+		QSETF(G->self, fld::vr_eshove_near, 161740, 0.0f);
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!self.vr_eshove_near)
+	if (!QI(E(G->self)->vr_eshove_near))
+	{
+		// self.vr_eshove_near = time;
+		QSETF(G->self, fld::vr_eshove_near, 161745, G->time);
+	}
+	// if(time - self.vr_eshove_near < cvar_hget(cvarh_vr_enemy_shove_delay) || time < self.vr_eshove_next)
+	t0 = G->time - E(G->self)->vr_eshove_near;
+	t0 = t0 < qbi::cvar_hget(G->cvarh_vr_enemy_shove_delay);
+	if (!QI(t0))
+	{
+		t1 = G->time < E(G->self)->vr_eshove_next;
+	}
+	if (t0 || t1)
+	{
+		// vr_eshove_holdfire = ((self.classname == "monster_shalrath") && (time >= self.vr_eshove_next) &&
+		t0 = QCPP_SEQ(E(G->self)->classname, QSTR(53653, "monster_shalrath"));
+		if (QI(t0))
+		{
+			t1 = G->time >= E(G->self)->vr_eshove_next;
+		}
+		t0 = t0 && t1;
+		if (QI(t0))
+		{
+			// (self.enemy == p));
+			t1 = E(G->self)->enemy == p;
+		}
+		G->vr_eshove_holdfire = t0 && t1;
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!VR_EnemyShove_Ready(self))
+	t0 = qc::VR_EnemyShove_Ready(G->self);
+	if (!QI(t0))
+	{
+		// if(time >= self.vr_eshove_logged) // (developer 1, at most twice a second)
+		if (G->time >= E(G->self)->vr_eshove_logged)
+		{
+			// self.vr_eshove_logged = time + 0.5;
+			QSETF(G->self, fld::vr_eshove_logged, 161776, G->time + 0.5f);
+			// self.vr_shove != world ? "knocked away" : (time < self.pain_finished ? "staggered" :
+			if (E(G->self)->vr_shove != G->world)
+			{
+				ternary = QSTR(55916, "knocked away");
+			}
+			else
+			{
+				if (G->time < E(G->self)->pain_finished)
+				{
+					ternary_77501 = QSTR(55917, "staggered");
+					// (!(self.flags & FL_ONGROUND) ? "off the floor" : "charmed")), self.origin, self.velocity));        }
+				}
+				else
+				{
+					if (!QI((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_)))
+					{
+						ternary_77502 = QSTR(55918, "off the floor");
+					}
+					else
+					{
+						ternary_77502 = QSTR(55919, "charmed");
+					}
+					ternary_77501 = ternary_77502;
+				}
+				ternary = ternary_77501;
+			}
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55915, "enemy shove: %s can't shove: %s (at %v, velocity %v)\n"), QF(E(G->self)->classname), ternary, E(G->self)->origin, E(G->self)->velocity));
+		}
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// makevectors('0 1 0' * self.angles_y);
+	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->angles.y);
+	// vector toP = p.origin - self.origin;
+	toP = E(p)->origin - E(G->self)->origin;
+	// toP_z = 0;
+	toP.z = 0.0f;
+	// if(v_forward * normalize(toP) < 0.5)
+	QSETV(OFS_RETURN, qbi::normalize(toP));
+	if (qdot(G->v_forward, QV(OFS_RETURN)) < 0.5f)
+	{
+		// if(self.enemy == world)
+		if (E(G->self)->enemy == G->world)
+		{
+			// self.enemy = p;
+			QSETI(G->self, fld::enemy, 161820, p);
+			// FoundTarget(); // (idle, you behind it: it notices you, as Quake's FindTarget would up close)
+			qc::FoundTarget();
+			// return TRUE;
+			return QRET(G->TRUE_);
+		}
+		// vr_eshove_holdfire = ((self.classname == "monster_shalrath") && (self.enemy == p)); // (turns, then shoves)
+		t0 = QCPP_SEQ(E(G->self)->classname, QSTR(53653, "monster_shalrath"));
+		if (QI(t0))
+		{
+			t1 = E(G->self)->enemy == p;
+		}
+		G->vr_eshove_holdfire = t0 && t1;
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// self.vr_eshove_next = time + cvar_hget(cvarh_vr_enemy_shove_cooldown);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_shove_cooldown);
+	QSETF(G->self, fld::vr_eshove_next, 161834, G->time + F(OFS_RETURN));
+	// self.vr_eshove_near = 0; // (the delay counts again after it)
+	QSETF(G->self, fld::vr_eshove_near, 161836, 0.0f);
+	// self.vr_eshove_target = p;
+	QSETI(G->self, fld::vr_eshove_target, 161838, p);
+	// if(self.enemy != p)
+	if (E(G->self)->enemy != p)
+	{
+		// self.enemy = p;
+		QSETI(G->self, fld::enemy, 161843, p);
+		// FoundTarget();
+		qc::FoundTarget();
+		// if(self.enemy != p)
+		if (E(G->self)->enemy != p)
+		{
+			// return FALSE; // (charmed)
+			return QRET(0.0f);
+		}
+		// self.classname, time, self.frame, vlen(toP), VR_EnemyShove_Reach(self)));
+	}
+	t0 = qbi::vlen(toP);
+	F(OFS_RETURN) = qc::VR_EnemyShove_Reach(G->self);
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55920, "enemy shove: %s starts its shove at %.2f (from frame %g), th..."), QF(E(G->self)->classname), G->time, E(G->self)->frame, t0, F(OFS_RETURN)));
+	// VR_EnemyShove_Play();
+	qc::VR_EnemyShove_Play();
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_enemyshove.qc:192
+void VR_EnemyShove_Push (int p, glm::vec3 xDir, float xDist)
+{
+	QCPP_ENTERF(2035, 3);
+	float half, t0;
+	// xDir_z = 0;
+	xDir.z = 0.0f;
+	// xDir = normalize(xDir);
+	xDir = qbi::normalize(xDir);
+	// if(xDist <= 0 || xDir == '0 0 0')
+	if ((xDist <= 0.0f) || qveq(xDir, glm::vec3(0.0f, 0.0f, 0.0f)))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// p.vr_eshove_dir = xDir;
+	QSETV3(p, fld::vr_eshove_dir, 161875, xDir);
+	// float half = VR_ESHOVE_DECEL * frametime * 0.5;
+	half = (G->VR_ESHOVE_DECEL_ * G->frametime) * 0.5f;
+	// p.vr_eshove_speed = sqrt(half * half + 2 * VR_ESHOVE_DECEL * xDist) - half;
+	t0 = qbi::sqrt((half * half) + (2400.0f * xDist)) - half;
+	QSETF(p, fld::vr_eshove_speed, 161884, t0);
+	// p.vr_eshove_from = p.origin;
+	QSETV3(p, fld::vr_eshove_from, 161887, E(p)->origin);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_enemyshove.qc:209
+void VR_EnemyShove_PlayerFrame ()
+{
+	QCPP_ENTERF(2036, 3);
+	float s;
+	glm::vec3 moved;
+	// if(self.vr_eshove_speed <= 0)
+	if (E(G->self)->vr_eshove_speed <= 0.0f)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(self.health <= 0 || self.movetype != MOVETYPE_WALK)
+	if (E(G->self)->health <= 0.0f || E(G->self)->movetype != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		// self.vr_eshove_speed = 0;
+		QSETF(G->self, fld::vr_eshove_speed, 161901, 0.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float s = self.vr_eshove_speed;
+	s = E(G->self)->vr_eshove_speed;
+	// self.velocity_x = self.vr_eshove_dir_x * s;
+	QSETF(G->self, fld::velocity_x, 161907, E(G->self)->vr_eshove_dir.x * s);
+	// self.velocity_y = self.vr_eshove_dir_y * s;
+	QSETF(G->self, fld::velocity_y, 161911, E(G->self)->vr_eshove_dir.y * s);
+	// self.vr_eshove_speed = max(0, s - VR_ESHOVE_DECEL * frametime);
+	F(OFS_RETURN) = qbi::max_(0.0f, s - (G->VR_ESHOVE_DECEL_ * G->frametime));
+	QSETF(G->self, fld::vr_eshove_speed, 161918, F(OFS_RETURN));
+	// if(self.vr_eshove_speed <= 0)
+	if (E(G->self)->vr_eshove_speed <= 0.0f)
+	{
+		// vector moved = self.origin - self.vr_eshove_from;
+		moved = E(G->self)->origin - E(G->self)->vr_eshove_from;
+		// moved_z = 0;
+		moved.z = 0.0f;
+		// dprint(sprintf("enemy shove: the player slid %.1f units\n", vlen(moved)));
+		F(OFS_RETURN) = qbi::vlen(moved);
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55921, "enemy shove: the player slid %.1f units\n"), F(OFS_RETURN)));
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_enemyshove.qc:233
+void VR_EnemyShove_Hit ()
+{
+	QCPP_ENTERF(2037, 5);
+	float t1 = F(77526); // (read before written on a path: the VM's slot)
+	float up, off, ternary, cone, reach, lands, enforcer, vore, dmg, ternary_77513, ternary_77514, healthBefore, parried, dist, ternary_77518, ternary_77519, resisted, ternary_77521;
+	int p, ternary_77509, oldSelf, ternary_77523, ternary_77524, t0;
+	glm::vec3 to;
+	// entity p = self.vr_eshove_target;
+	p = E(G->self)->vr_eshove_target;
+	// self.vr_eshove_target = world;
+	QSETI(G->self, fld::vr_eshove_target, 161936, G->world);
+	// if(p == world || p.health <= 0 || !p.takedamage)
+	t0 = QI(p == G->world);
+	if (!t0)
+	{
+		t1 = E(p)->health <= 0.0f;
+	}
+	t0 = QI(QF(t0) || t1);
+	if (!t0)
+	{
+		t1 = !E(p)->takedamage;
+	}
+	if (QF(t0) || t1)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vector to = p.origin - self.origin;
+	to = E(p)->origin - E(G->self)->origin;
+	// float up = to_z;
+	up = to.z;
+	// to_z = 0;
+	to.z = 0.0f;
+	// float off = anglemod(vectoyaw(to) - self.angles_y);
+	QBUILTIN(qb::vectoyaw, to);
+	off = QBUILTINF(qb::anglemod, F(OFS_RETURN) - E(G->self)->angles.y);
+	// off = off > 180 ? 360 - off : off;
+	if (off > 180.0f)
+	{
+		ternary = 360.0f - off;
+	}
+	else
+	{
+		ternary = off;
+	}
+	off = ternary;
+	// float cone = VR_MeleeArc_ShoveAngle();
+	cone = qc::VR_MeleeArc_ShoveAngle();
+	// float reach = VR_EnemyShove_Reach(self) + 16;
+	reach = qc::VR_EnemyShove_Reach(G->self) + 16.0f;
+	// self.vr_melee_blow_reach = reach;
+	QSETF(G->self, fld::vr_melee_blow_reach, 161971, reach);
+	// self.vr_melee_blow_time = time;
+	QSETF(G->self, fld::vr_melee_blow_time, 161973, G->time);
+	// float lands = vlen(to) <= reach && fabs(up) <= VR_ESHOVE_HEIGHT && off <= cone;
+	t0 = QI(qbi::vlen(to) <= reach);
+	if (t0)
+	{
+		t1 = qbi::fabs(up) <= G->VR_MELEE_RIBS_;
+	}
+	t0 = QI(QF(t0) && t1);
+	lands = QF(t0) && (off <= cone);
+	// if(cvar_hget(cvarh_vr_enemy_melee_arc_debug))
+	t0 = QI(qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc_debug) != 0.0f);
+	if (t0)
+	{
+		// cone, vlen(to), reach, lands ? "lands" : "misses"));
+		t1 = qbi::vlen(to);
+		if (lands != 0.0f)
+		{
+			ternary_77509 = QSTR(53852, "lands");
+		}
+		else
+		{
+			ternary_77509 = QSTR(53853, "misses");
+		}
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(55922, "meleearc: %s shove %.0f deg off (cone %.0f, %.0f units, reac..."), QF(E(G->self)->classname), off, cone, t1, reach, ternary_77509));
+	}
+	// if(!lands)
+	if (!QI(lands))
+	{
+		// dprint(sprintf("enemy shove: %s missed (the player %.0f units away, %.0f deg off)\n", self.classname, vlen(to),
+		F(OFS_RETURN) = qbi::vlen(to);
+		// off));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55923, "enemy shove: %s missed (the player %.0f units away, %.0f deg..."), QF(E(G->self)->classname), F(OFS_RETURN), off));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float enforcer = self.classname == "monster_enforcer";
+	enforcer = QCPP_SEQ(E(G->self)->classname, QSTR(53646, "monster_enforcer"));
+	// float vore = self.classname == "monster_shalrath";
+	vore = QCPP_SEQ(E(G->self)->classname, QSTR(53653, "monster_shalrath"));
+	// float dmg = cvar_hget(cvarh_vr_enemy_shove_damage) *
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_shove_damage);
+	// (enforcer ? max(0, cvar_hget(cvarh_vr_enemy_shove_enforcer_damage)) :
+	t1 = F(OFS_RETURN);
+	if (enforcer != 0.0f)
+	{
+		t0 = QI(qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_enemy_shove_enforcer_damage)));
+		ternary_77513 = QF(t0);
+		// (vore ? max(0, cvar_hget(cvarh_vr_enemy_shove_vore_damage)) : 1));
+	}
+	else
+	{
+		if (vore != 0.0f)
+		{
+			t0 = QI(qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_enemy_shove_vore_damage)));
+			ternary_77514 = QF(t0);
+		}
+		else
+		{
+			ternary_77514 = 1.0f;
+		}
+		ternary_77513 = ternary_77514;
+	}
+	dmg = t1 * ternary_77513;
+	// float healthBefore = p.health;
+	healthBefore = E(p)->health;
+	// vr_parried = 0;
+	G->vr_parried = 0.0f;
+	// self.vr_eshove_striking = TRUE;
+	QSETF(G->self, fld::vr_eshove_striking, 162050, G->TRUE_);
+	// if(dmg > 0)
+	if (dmg > 0.0f)
+	{
+		// T_Damage(p, self, self, dmg);
+		qc::T_Damage(p, G->self, G->self, dmg);
+	}
+	// self.vr_eshove_striking = FALSE;
+	QSETF(G->self, fld::vr_eshove_striking, 162059, 0.0f);
+	// float parried = vr_parried;
+	parried = G->vr_parried;
+	// float dist = cvar_hget(cvarh_vr_enemy_shove_distance) *
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_shove_distance);
+	// (enforcer ? max(0, cvar_hget(cvarh_vr_enemy_shove_enforcer_distance)) :
+	t1 = F(OFS_RETURN);
+	if (enforcer != 0.0f)
+	{
+		t0 = QI(qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_enemy_shove_enforcer_distance)));
+		ternary_77518 = QF(t0);
+		// (vore ? max(0, cvar_hget(cvarh_vr_enemy_shove_vore_distance)) : 1));
+	}
+	else
+	{
+		if (vore != 0.0f)
+		{
+			t0 = QI(qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_enemy_shove_vore_distance)));
+			ternary_77519 = QF(t0);
+		}
+		else
+		{
+			ternary_77519 = 1.0f;
+		}
+		ternary_77518 = ternary_77519;
+	}
+	dist = t1 * ternary_77518;
+	// if(parried)
+	if (parried != 0.0f)
+	{
+		// dist = dist * (1 - min(1, max(0, cvar_hget(cvarh_vr_enemy_shove_parry_reduction))));
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_shove_parry_reduction);
+		t0 = QI(1.0f - qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN))));
+		dist = dist * QF(t0);
+	}
+	// if(self.vr_foegrab_hold > 0)
+	if (E(G->self)->vr_foegrab_hold > 0.0f)
+	{
+		// if(cvar_hget(cvarh_vr_foegrab_shove) == 1)
+		t0 = QI(qbi::cvar_hget(G->cvarh_vr_foegrab_shove) == 1.0f);
+		if (t0)
+		{
+			// self.vr_foegrab_letgo = 1;
+			QSETF(G->self, fld::vr_foegrab_letgo, 162107, 1.0f);
+			// dprint(sprintf("enemy shove: %s breaks free of the hold (%.2f)\n", self.classname, self.vr_foegrab_hold));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55924, "enemy shove: %s breaks free of the hold (%.2f)\n"), QF(E(G->self)->classname), E(G->self)->vr_foegrab_hold));
+			// else
+			// float resisted = min(1, max(0, cvar_hget(cvarh_vr_foegrab_shove_resist))) * min(1, self.vr_foegrab_hold);
+		}
+		else
+		{
+			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_foegrab_shove_resist);
+			F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
+			t0 = QI(qbi::min_(1.0f, F(OFS_RETURN)));
+			resisted = QF(t0) * qbi::min_(1.0f, E(G->self)->vr_foegrab_hold);
+			// self.vr_foegrab_hold, resisted * 100));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55925, "enemy shove: %s is held (%.2f): its push cut by %.0f percent..."), QF(E(G->self)->classname), E(G->self)->vr_foegrab_hold, resisted * 100.0f));
+			// dist = dist * (1 - resisted);
+			dist = dist * (1.0f - resisted);
+			// sound(self, CHAN_WEAPON, "vr/shove.wav", parried ? 0.5 : 1, ATTN_NORM);
+		}
+	}
+	if (parried != 0.0f)
+	{
+		ternary_77521 = 0.5f;
+	}
+	else
+	{
+		ternary_77521 = 1.0f;
+	}
+	qc::sound(G->self, G->TRUE_, QSTR(54567, "vr/shove.wav"), ternary_77521, G->TRUE_);
+	// VR_EnemyShove_Push(p, to, dist);
+	qc::VR_EnemyShove_Push(p, to, dist);
+	// if(dist > 0)
+	if (dist > 0.0f)
+	{
+		// VR_Climb_KnockOff(p, sprintf("%s's shove", self.classname)); // (hanging from a hold: you let go, and slide)
+		QBUILTIN(qb::sprintf, QSTR(55926, "%s's shove"), QF(E(G->self)->classname));
+		qc::VR_Climb_KnockOff(p, QI(F(OFS_RETURN)));
+	}
+	// if(!parried)
+	if (!QI(parried))
+	{
+		// entity oldSelf = self;
+		oldSelf = G->self;
+		// self = p;
+		G->self = p;
+		// haptic(cVR_MainHand, 0.0, 0.2, 50, 0.8);
+		QBUILTIN(qb::haptic, G->TRUE_, 0.0f, 0.200000003f, 50.0f, 0.800000012f);
+		// haptic(cVR_OffHand, 0.0, 0.2, 50, 0.8);
+		QBUILTIN(qb::haptic, G->cVR_OffHand, 0.0f, 0.200000003f, 50.0f, 0.800000012f);
+		// self = oldSelf;
+		G->self = oldSelf;
+	}
+	// self.classname, parried == 1 ? " (parried)" : (parried == 2 ? " (parried, crossed arms)" : ""), dmg,
+	if (parried == 1.0f)
+	{
+		ternary_77523 = QSTR(55928, " (parried)");
+	}
+	else
+	{
+		if (parried == 2.0f)
+		{
+			ternary_77524 = QSTR(55929, " (parried, crossed arms)");
+		}
+		else
+		{
+			ternary_77524 = QSTR(53425, "");
+		}
+		ternary_77523 = ternary_77524;
+		// healthBefore, p.health, dist, self.frame));
+	}
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55927, "enemy shove: %s shoves the player%s: %g damage (health %g ->..."), QF(E(G->self)->classname), ternary_77523, dmg, healthBefore, E(p)->health, dist, E(G->self)->frame));
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_EnemyShove_Ready ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_EnemyShove_Ready (I(OFS_PARM0));
+}
+void VR_EnemyShove_Reach ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_EnemyShove_Reach (I(OFS_PARM0));
+}
+void VR_EnemyShove_Target ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_EnemyShove_Target (I(OFS_PARM0));
+}
+void VR_EnemyShove_Play ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_EnemyShove_Play ();
+	QCPP_DONEG();
+}
+void VR_EnemyShove_Check ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_EnemyShove_Check ();
+}
+void VR_EnemyShove_Push ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_EnemyShove_Push (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void VR_EnemyShove_PlayerFrame ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_EnemyShove_PlayerFrame ();
+	QCPP_DONEG();
+}
+void VR_EnemyShove_Hit ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_EnemyShove_Hit ();
+	QCPP_DONEG();
+}
+} // namespace qct

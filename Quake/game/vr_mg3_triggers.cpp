@@ -1,0 +1,1620 @@
+// vr_mg3_triggers.cpp -- the game code of QuakeC's vr_mg3_triggers.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int think = 44;
+constexpr int nextthink = 46;
+constexpr int targetname = 91;
+constexpr int use = 43;
+constexpr int category = 2095;
+constexpr int height = 536;
+constexpr int touch = 42;
+constexpr int wait = 511;
+constexpr int delay = 512;
+constexpr int classname = 28;
+constexpr int owner = 95;
+constexpr int MG3_explosion_child = 2097;
+constexpr int MG3_explosions = 2098;
+constexpr int count = 527;
+constexpr int sounds = 100;
+constexpr int style = 461;
+constexpr int attack_finished = 475;
+constexpr int dmg = 518;
+constexpr int super_damage_finished = 479;
+constexpr int super_time = 485;
+constexpr int health = 48;
+constexpr int aggro_target = 703;
+constexpr int target = 90;
+constexpr int enemy = 75;
+constexpr int MG3_lore_next = 2099;
+constexpr int MG3_lore_clear = 2100;
+constexpr int message = 99;
+constexpr int ammo_shells = 54;
+constexpr int ammo_nails = 55;
+constexpr int ammo_rockets = 56;
+constexpr int ammo_cells = 57;
+constexpr int armortype = 81;
+constexpr int armorvalue = 82;
+constexpr int max_health = 79;
+} // namespace fld
+namespace qb
+{
+constexpr int remove = 14;
+constexpr int find = 17;
+constexpr int dprint = 22;
+constexpr int setorigin = 3;
+constexpr int WriteVec3 = 273;
+constexpr int spawn = 13;
+constexpr int precache_sound = 18;
+constexpr int sprintf = 65;
+constexpr int bprint = 21;
+constexpr int cvar_set = 49;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_mg3_triggers.qc:26
+float MG3_CoopRemoved ()
+{
+	QCPP_ENTERF(2708, 2);
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
+	bool t0;
+	// if((!coop && (self.spawnflags & 32768)) || (coop && (self.spawnflags & 131072))) { remove(self); return TRUE; }
+	t0 = !G->coop;
+	if (t0)
+	{
+		t1 = (float)((int)E(G->self)->spawnflags & (int)32768.0f);
+	}
+	t0 = t0 && t1;
+	if (!t0)
+	{
+		t1 = G->coop != 0.0f;
+		if (QI(t1))
+		{
+			t1 = (float)((int)E(G->self)->spawnflags & (int)131072.0f);
+		}
+		t1 = G->coop && t1;
+	}
+	if (t0 || t1)
+	{
+		QBUILTIN(qb::remove, G->self);
+		return QRET(G->TRUE_);
+	}
+	// return FALSE;
+	return QRET(0.0f);
+}
+
+/*QUAKED trigger_always (.5 .5 .5) (-8 -8 -8) (8 8 8)
+Fires its targets once, a tenth of a second after the map loads (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:34
+void trigger_always ()
+{
+	QCPP_ENTERF(2709, 1);
+	float t0;
+	// if(MG3_CoopRemoved()) return;
+	t0 = qc::MG3_CoopRemoved() != 0.0f;
+	if (QI(t0))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// self.think = SUB_UseTargets;
+	QSETI(G->self, fld::think, 192130, G->SUB_UseTargets);
+	// self.nextthink = time + 0.1;
+	QSETF(G->self, fld::nextthink, 192133, G->time + 0.100000001f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:44
+void MG3_door_relay_use ()
+{
+	QCPP_ENTERF(2710, 5);
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
+	float t0;
+	int oself, t;
+	// entity oself = self;
+	oself = G->self;
+	// entity t = find(world, targetname, self.target);
+	t = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+	// while(t) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!t) break;
+		// if(t.state == STATE_TOP || t.state == STATE_UP) {
+		t0 = E(t)->state == G->cVR_OffHand;
+		if (!QI(t0))
+		{
+			t1 = E(t)->state == G->VR_ATT_DAGGER_;
+		}
+		if (t0 || t1)
+		{
+			// if(!(oself.spawnflags & MG3_DOOR_RELAY_IGNORE_IF_TOP)) {
+			if (!QI((float)((int)E(oself)->spawnflags & (int)G->TRUE_)))
+			{
+				// self = t;
+				G->self = t;
+				// if(t.classname == "door" || t.classname == "func_door") door_go_down(); // (VR's doors are "door", as id's)
+				t0 = QCPP_SEQ(E(t)->classname, QSTR(55536, "door"));
+				if (!QI(t0))
+				{
+					t1 = QCPP_SEQ(E(t)->classname, QSTR(56900, "func_door"));
+				}
+				if (t0 || t1)
+				{
+					qc::door_go_down();
+					// else if(t.classname == "func_button") button_return();
+				}
+				else if (QCPP_SEQ(E(t)->classname, QSTR(54047, "func_button")))
+				{
+					qc::button_return();
+				}
+				// self = oself;
+				G->self = oself;
+			}
+			// else if(t.state == STATE_BOTTOM || t.state == STATE_DOWN) {
+		}
+		else
+		{
+			t0 = E(t)->state == G->TRUE_;
+			if (!QI(t0))
+			{
+				t1 = E(t)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			}
+			if (t0 || t1)
+			{
+				// if(!(oself.spawnflags & MG3_DOOR_RELAY_IGNORE_IF_BOTTOM)) {
+				if (!QI((float)((int)E(oself)->spawnflags & (int)G->VR_ATT_DAGGER_)))
+				{
+					// self = t;
+					G->self = t;
+					// if(t.classname == "door" || t.classname == "func_door") door_go_up();
+					t0 = QCPP_SEQ(E(t)->classname, QSTR(55536, "door"));
+					if (!QI(t0))
+					{
+						t1 = QCPP_SEQ(E(t)->classname, QSTR(56900, "func_door"));
+					}
+					if (t0 || t1)
+					{
+						qc::door_go_up();
+						// else if(t.classname == "func_button") button_fire();
+					}
+					else if (QCPP_SEQ(E(t)->classname, QSTR(54047, "func_button")))
+					{
+						qc::button_fire();
+					}
+					// self = oself;
+					G->self = oself;
+				}
+				// t = find(t, targetname, oself.target);
+			}
+		}
+		t = QBUILTINI(qb::find, t, fld::targetname, QF(E(oself)->target));
+	}
+	// }
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_door_relay (.5 .5 .5) (-8 -8 -8) (8 8 8) IGNORE_IF_TOP IGNORE_IF_BOTTOM
+When used, opens each func_door and presses each func_button it targets that is closed (or closing), and closes each
+one that is open (or opening). IGNORE_IF_TOP: leave open ones alone; IGNORE_IF_BOTTOM: leave closed ones alone
+(Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:72
+void trigger_door_relay ()
+{
+	QCPP_ENTERF(2711, 3);
+	// if(!self.target) { dprint("trigger_door_relay without a target: removed\n"); remove(self); return; }
+	if (QCPP_SNOT(E(G->self)->target))
+	{
+		QBUILTIN(qb::dprint, QSTR(56901, "trigger_door_relay without a target: removed\n"));
+		QBUILTIN(qb::remove, G->self);
+		QCPP_LEAVE(); return;
+	}
+	// self.use = MG3_door_relay_use;
+	QSETI(G->self, fld::use, 192209, G->MG3_door_relay_use);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:81
+void MG3_doorgroup_relay_use ()
+{
+	QCPP_ENTERF(2712, 4);
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
+	float down, up, t0;
+	int t;
+	// entity t = find(world, category, self.category);
+	t = QBUILTINI(qb::find, G->world, fld::category, QF(E(G->self)->category));
+	// while(t) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!t) break;
+		// float down = t.state == STATE_BOTTOM || t.state == STATE_DOWN;
+		t0 = E(t)->state == G->TRUE_;
+		if (!QI(t0))
+		{
+			t1 = E(t)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		}
+		down = t0 || t1;
+		// float up = t.state == STATE_TOP || t.state == STATE_UP;
+		t0 = E(t)->state == G->cVR_OffHand;
+		if (!QI(t0))
+		{
+			t1 = E(t)->state == G->VR_ATT_DAGGER_;
+		}
+		up = t0 || t1;
+		// if((down && t.goal_state == STATE_TOP) || (up && t.goal_state == STATE_BOTTOM)) return;
+		t0 = down != 0.0f;
+		if (QI(t0))
+		{
+			t0 = E(t)->goal_state == G->cVR_OffHand;
+		}
+		t0 = down && t0;
+		if (!QI(t0))
+		{
+			t1 = up != 0.0f;
+			if (QI(t1))
+			{
+				t1 = E(t)->goal_state == G->TRUE_;
+			}
+			t1 = up && t1;
+		}
+		if (t0 || t1)
+		{
+			QCPP_LEAVE(); return;
+		}
+		// t = find(t, category, self.category);
+		t = QBUILTINI(qb::find, t, fld::category, QF(E(G->self)->category));
+	}
+	// }
+	// SUB_UseTargets();
+	qc::SUB_UseTargets();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_doorgroup_relay (.5 .5 .5) (-8 -8 -8) (8 8 8)
+When used, fires its targets if every door and button whose "category" is this one's is at its "goal_state"
+(0 open, 1 closed): pressure plates, switch codes (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:95
+void trigger_doorgroup_relay ()
+{
+	QCPP_ENTERF(2713, 3);
+	int t1 = I(80793); // (read before written on a path: the VM's slot)
+	int t0;
+	// if(!self.category || !self.target) { dprint("trigger_doorgroup_relay without a category or target: removed\n"); remove(self); return; }
+	t0 = QI(QCPP_SNOT(E(G->self)->category));
+	if (!t0)
+	{
+		t1 = QI(QCPP_SNOT(E(G->self)->target));
+	}
+	if (QF(t0) || QF(t1))
+	{
+		QBUILTIN(qb::dprint, QSTR(56902, "trigger_doorgroup_relay without a category or target: remove..."));
+		QBUILTIN(qb::remove, G->self);
+		QCPP_LEAVE(); return;
+	}
+	// self.use = MG3_doorgroup_relay_use;
+	QSETI(G->self, fld::use, 192264, G->MG3_doorgroup_relay_use);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:103
+void MG3_teleport_silent_touch ()
+{
+	QCPP_ENTERF(2714, 3);
+	glm::vec3 from, org;
+	// if(other.classname != "player") return;
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// vector from = other.origin;
+	from = E(G->other)->origin;
+	// vector org = other.origin;
+	org = E(G->other)->origin;
+	// org_z = other.origin_z + self.height;
+	org.z = E(G->other)->origin.z + E(G->self)->height;
+	// if(self.height < 0) org_z = org_z + 1;
+	if (E(G->self)->height < 0.0f)
+	{
+		org.z = org.z + 1.0f;
+	}
+	// spawn_tdeath(org, other);
+	qc::spawn_tdeath(org, G->other);
+	// setorigin(other, org);
+	QBUILTIN(qb::setorigin, G->other, org);
+	// VR_Carry_Teleported(other, from);
+	qc::VR_Carry_Teleported(G->other, from);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_teleport_silent (.5 .5 .5) ?
+Moves a player who touches it by "height" units straight up (positive) or down (negative; default -2048), keeping
+speed and view, without effect or sound (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:117
+void trigger_teleport_silent ()
+{
+	QCPP_ENTERF(2715, 2);
+	// if(!self.height) self.height = -2048;
+	if (!QI(E(G->self)->height))
+	{
+		QSETF(G->self, fld::height, 192292, -2048.0f);
+	}
+	// InitTrigger();
+	qc::InitTrigger();
+	// self.touch = MG3_teleport_silent_touch;
+	QSETI(G->self, fld::touch, 192295, G->MG3_teleport_silent_touch);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:128
+void MG3_multitouch_think ()
+{
+	QCPP_ENTERF(2716, 5);
+	// self.wait = 0;
+	QSETF(G->self, fld::wait, 192298, 0.0f);
+	// if(!(self.spawnflags & MG3_MULTITOUCH_IGNORE_EMPTIED)) SUB_UseTargets();
+	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_)))
+	{
+		qc::SUB_UseTargets();
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:132
+void MG3_multitouch_touch ()
+{
+	QCPP_ENTERF(2717, 3);
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
+	int t0;
+	// if(other.classname != "player" || other.health <= 0) return;
+	t0 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player")));
+	if (!t0)
+	{
+		t1 = E(G->other)->health <= 0.0f;
+	}
+	if (QF(t0) || t1)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if((self.spawnflags & MG3_MULTITOUCH_REQUIRE_ONGROUND) && !(other.flags & FL_ONGROUND)) return;
+	t0 = QI((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	t1 = QF(t0) != 0.0f;
+	if (QI(t1))
+	{
+		t1 = !(float)((int)E(G->other)->flags & (int)G->FL_ONGROUND_);
+	}
+	if (QF(t0) && t1)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if(self.wait == 0) {
+	if (E(G->self)->wait == 0.0f)
+	{
+		// self.wait = 1;
+		QSETF(G->self, fld::wait, 192326, 1.0f);
+		// activator = other;
+		G->activator = G->other;
+		// if(!(self.spawnflags & MG3_MULTITOUCH_IGNORE_FIRST_TOUCH)) SUB_UseTargets();
+		if (!QI((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+		{
+			qc::SUB_UseTargets();
+		}
+		// self.think = MG3_multitouch_think;
+	}
+	QSETI(G->self, fld::think, 192333, G->MG3_multitouch_think);
+	// self.nextthink = time + 0.2;
+	QSETF(G->self, fld::nextthink, 192336, G->time + 0.200000003f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_multitouch (.5 .5 .5) ? X X X X IGNORE_FIRST_TOUCH IGNORE_EMPTIED REQUIRE_ONGROUND
+Fires its targets when a player first enters it and again when the last one has left it (0.2 s without a touch).
+IGNORE_FIRST_TOUCH / IGNORE_EMPTIED drop either; REQUIRE_ONGROUND counts only players standing (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:147
+void trigger_multitouch ()
+{
+	QCPP_ENTERF(2718, 1);
+	// InitTrigger();
+	qc::InitTrigger();
+	// self.touch = MG3_multitouch_touch;
+	QSETI(G->self, fld::touch, 192340, G->MG3_multitouch_touch);
+	// self.wait = 0; // 0 empty, 1 touched
+	QSETF(G->self, fld::wait, 192342, 0.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:160
+void MG3_explosion_child_activate ()
+{
+	QCPP_ENTERF(2719, 7);
+	// self.delay = 0;
+	QSETF(G->self, fld::delay, 192345, 0.0f);
+	// T_RadiusDamage(self, self.owner, 120, self);
+	qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 120.0f, G->self);
+	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
+	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
+	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	// WriteVec3(MSG_BROADCAST, self.origin);
+	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	// BecomeExplosion();
+	qc::BecomeExplosion();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:168
+void MG3_explosion_repeater_use ()
+{
+	QCPP_ENTERF(2720, 3);
+	float t0;
+	int t1 = I(80793); // (read before written on a path: the VM's slot)
+	int c, oself;
+	// if(self.delay > 0) { // the first use waits its delay
+	t0 = E(G->self)->delay > 0.0f;
+	if (QI(t0))
+	{
+		// self.think = MG3_explosion_repeater_use;
+		QSETI(G->self, fld::think, 192366, G->MG3_explosion_repeater_use);
+		// self.nextthink = time + self.delay;
+		QSETF(G->self, fld::nextthink, 192370, G->time + E(G->self)->delay);
+		// self.delay = 0;
+		QSETF(G->self, fld::delay, 192372, 0.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity c = self.MG3_explosion_child;
+	c = E(G->self)->MG3_explosion_child;
+	// if(c && c.classname == "spawned_explosion" && c.owner == self) remove(c);
+	if (c)
+	{
+		t0 = QCPP_SEQ(E(c)->classname, QSTR(56904, "spawned_explosion"));
+	}
+	t0 = QF(c) && t0;
+	if (QI(t0))
+	{
+		t1 = QI(E(c)->owner == G->self);
+	}
+	if (t0 && QF(t1))
+	{
+		QBUILTIN(qb::remove, c);
+	}
+	// c = spawn();
+	c = QBUILTINI(qb::spawn);
+	// c.classname = "spawned_explosion";
+	QSETI(c, fld::classname, 192389, QSTR(56904, "spawned_explosion"));
+	// c.owner = self;
+	QSETI(c, fld::owner, 192391, G->self);
+	// setorigin(c, self.origin);
+	QBUILTIN(qb::setorigin, c, E(G->self)->origin);
+	// self.MG3_explosion_child = c;
+	QSETI(G->self, fld::MG3_explosion_child, 192396, c);
+	// self.MG3_explosions = self.MG3_explosions + 1;
+	QSETF(G->self, fld::MG3_explosions, 192400, E(G->self)->MG3_explosions + 1.0f);
+	// MG3_explosion_blasts = MG3_explosion_blasts + 1;
+	G->MG3_explosion_blasts = G->MG3_explosion_blasts + 1.0f;
+	// entity oself = self;
+	oself = G->self;
+	// self = c; MG3_explosion_child_activate(); self = oself;
+	G->self = c;
+	qc::MG3_explosion_child_activate();
+	G->self = oself;
+	// if(self.spawnflags & 4) {
+	if ((float)((int)E(G->self)->spawnflags & (int)4.0f) != 0.0f)
+	{
+		// self.count = self.count - 1;
+		QSETF(G->self, fld::count, 192413, E(G->self)->count - 1.0f);
+		// if(self.count == 0) { remove(self); return; }
+		if (E(G->self)->count == 0.0f)
+		{
+			QBUILTIN(qb::remove, G->self);
+			QCPP_LEAVE(); return;
+		}
+		// self.think = MG3_explosion_repeater_use;
+	}
+	QSETI(G->self, fld::think, 192421, G->MG3_explosion_repeater_use);
+	// self.nextthink = time + self.wait + random() * self.pausetime;
+	t0 = G->time + E(G->self)->wait;
+	F(OFS_RETURN) = qbi::random();
+	t0 = t0 + (F(OFS_RETURN) * E(G->self)->pausetime);
+	QSETF(G->self, fld::nextthink, 192429, t0);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_explosion_repeater (.5 .5 .5) (-8 -8 -8) (8 8 8) X X USE_COUNT
+Once used, explodes at its origin (120 damage) after "delay", then every "wait" (default 0.8) plus up to "pausetime"
+random seconds; with USE_COUNT only "count" times (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:197
+void trigger_explosion_repeater ()
+{
+	QCPP_ENTERF(2721, 4);
+	// self.use = MG3_explosion_repeater_use;
+	QSETI(G->self, fld::use, 192432, G->MG3_explosion_repeater_use);
+	// if(!self.wait) self.wait = 0.8;
+	if (!QI(E(G->self)->wait))
+	{
+		QSETF(G->self, fld::wait, 192436, 0.800000012f);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:204
+void MG3_music_use ()
+{
+	QCPP_ENTERF(2722, 4);
+	int t;
+	// if(self.sounds == self.style) return;
+	if (E(G->self)->sounds == E(G->self)->style)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// WriteByte(MSG_ALL, SVC_CDTRACK);
+	qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	// WriteByte(MSG_ALL, self.style);
+	qc::WriteByte(G->VR_ATT_DAGGER_, E(G->self)->style);
+	// WriteByte(MSG_ALL, self.style);
+	qc::WriteByte(G->VR_ATT_DAGGER_, E(G->self)->style);
+	// entity t = find(world, classname, "trigger_music");
+	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56905, "trigger_music"));
+	// while(t) { t.sounds = self.style; t = find(t, classname, "trigger_music"); }
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!t) break;
+		QSETF(t, fld::sounds, 192460, E(G->self)->style);
+		t = QBUILTINI(qb::find, t, fld::classname, QSTR(56905, "trigger_music"));
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_music (.5 .5 .5) (-8 -8 -8) (8 8 8)
+When used (it needs a targetname), switches the music to track "style" (default 3) (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:215
+void trigger_music ()
+{
+	QCPP_ENTERF(2723, 6);
+	// self.sounds = world.sounds;
+	QSETF(G->self, fld::sounds, 192470, E(G->world)->sounds);
+	// if(!self.targetname) { remove(self); return; }
+	if (QCPP_SNOT(E(G->self)->targetname))
+	{
+		QBUILTIN(qb::remove, G->self);
+		QCPP_LEAVE(); return;
+	}
+	// if(!self.style) self.style = 3;
+	if (!QI(E(G->self)->style))
+	{
+		QSETF(G->self, fld::style, 192480, 3.0f);
+	}
+	// self.use = MG3_music_use;
+	QSETI(G->self, fld::use, 192482, G->MG3_music_use);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:224
+void MG3_heal_touch ()
+{
+	QCPP_ENTERF(2724, 3);
+	// if(other.classname != "player") return;
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if(self.attack_finished > time) return;
+	if (E(G->self)->attack_finished > G->time)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// T_Heal(other, self.dmg, FALSE);
+	qc::T_Heal(G->other, E(G->self)->dmg, G->cVR_OffHand);
+	// self.attack_finished = time + self.wait;
+	QSETF(G->self, fld::attack_finished, 192499, G->time + E(G->self)->wait);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_heal (.5 .5 .5) ?
+Heals a player inside it "dmg" health (default 1) every "wait" seconds (default 0.1), up to the player's maximum
+(Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:234
+void trigger_heal ()
+{
+	QCPP_ENTERF(2725, 2);
+	// if(!self.dmg) self.dmg = 1;
+	if (!QI(E(G->self)->dmg))
+	{
+		QSETF(G->self, fld::dmg, 192504, 1.0f);
+	}
+	// if(!self.wait) self.wait = 0.1;
+	if (!QI(E(G->self)->wait))
+	{
+		QSETF(G->self, fld::wait, 192508, 0.100000001f);
+	}
+	// InitTrigger();
+	qc::InitTrigger();
+	// self.touch = MG3_heal_touch;
+	QSETI(G->self, fld::touch, 192511, G->MG3_heal_touch);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:242
+void MG3_quad_touch ()
+{
+	QCPP_ENTERF(2726, 3);
+	int t0;
+	// if(other.classname != "player") return;
+	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if(!VR_ItemUtil_EntHasItem(other, IID_QUAD)) {
+	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other, G->MOVETYPE_BOUNCE_));
+	if (!t0)
+	{
+		// VR_ItemUtil_EntAddItem(other, IID_QUAD);
+		qc::VR_ItemUtil_EntAddItem(G->other, G->MOVETYPE_BOUNCE_);
+		// sound(other, CHAN_ITEM, "items/damage.wav", 1, ATTN_NORM);
+		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(54016, "items/damage.wav"), 1.0f, G->TRUE_);
+	}
+	// other.super_damage_finished = time + 0.1;
+	QSETF(G->other, fld::super_damage_finished, 192533, G->time + 0.100000001f);
+	// other.super_time = 2;
+	QSETF(G->other, fld::super_time, 192535, 2.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_quad (.5 .5 .5) ?
+A player inside it has Quad Damage (it ends a tenth of a second after leaving) (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:254
+void trigger_quad ()
+{
+	QCPP_ENTERF(2727, 2);
+	// precache_sound("items/damage.wav");
+	QBUILTIN(qb::precache_sound, QSTR(54016, "items/damage.wav"));
+	// InitTrigger();
+	qc::InitTrigger();
+	// self.touch = MG3_quad_touch;
+	QSETI(G->self, fld::touch, 192541, G->MG3_quad_touch);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:261
+void MG3_killmonster_use ()
+{
+	QCPP_ENTERF(2728, 4);
+	float t0, t1;
+	int f;
+	// entity f = find(world, targetname, self.target);
+	f = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+	// while(f) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!f) break;
+		// if((f.flags & FL_MONSTER) && f.health > 0) T_Damage(f, activator, activator, f.health * 2);
+		t0 = (float)((int)E(f)->flags & (int)G->FL_MONSTER_);
+		t1 = t0 != 0.0f;
+		if (QI(t1))
+		{
+			t1 = E(f)->health > 0.0f;
+		}
+		if (t0 && t1)
+		{
+			qc::T_Damage(f, G->activator, G->activator, E(f)->health * 2.0f);
+		}
+		// f = find(f, targetname, self.target);
+		f = QBUILTINI(qb::find, f, fld::targetname, QF(E(G->self)->target));
+	}
+	// }
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_relay_killmonster (.5 .5 .5) (-8 -8 -8) (8 8 8)
+When used, kills the living monsters it targets (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:271
+void trigger_relay_killmonster ()
+{
+	QCPP_ENTERF(2729, 3);
+	int t1 = I(80793); // (read before written on a path: the VM's slot)
+	int t0;
+	// if(!self.targetname || !self.target) { dprint("trigger_relay_killmonster without a target or targetname: removed\n"); remove(self); return; }
+	t0 = QI(QCPP_SNOT(E(G->self)->targetname));
+	if (!t0)
+	{
+		t1 = QI(QCPP_SNOT(E(G->self)->target));
+	}
+	if (QF(t0) || QF(t1))
+	{
+		QBUILTIN(qb::dprint, QSTR(56906, "trigger_relay_killmonster without a target or targetname: re..."));
+		QBUILTIN(qb::remove, G->self);
+		QCPP_LEAVE(); return;
+	}
+	// self.use = MG3_killmonster_use;
+	QSETI(G->self, fld::use, 192584, G->MG3_killmonster_use);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:280
+void MG3_HealthTarget (int targ, int attacker)
+{
+	QCPP_ENTERF(2730, 3);
+	float fraction;
+	int os, oa, t, nx;
+	// if(targ.max_health <= 0) return;
+	if (E(targ)->max_health <= 0.0f)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// float fraction = targ.health / targ.max_health;
+	fraction = E(targ)->health / E(targ)->max_health;
+	// entity os = self, oa = activator;
+	os = G->self;
+	oa = G->activator;
+	// entity t = find(world, targetname, targ.health_target);
+	t = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(targ)->health_target));
+	// while(t) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!t) break;
+		// entity nx = find(t, targetname, targ.health_target);
+		nx = QBUILTINI(qb::find, t, fld::targetname, QF(E(targ)->health_target));
+		// if(t.classname != "trigger_health_relay") dprint(sprintf("%s's health_target %s names a %s\n", targ.classname, targ.health_target, t.classname));
+		if (QI(QCPP_SNE(E(t)->classname, QSTR(56907, "trigger_health_relay"))))
+		{
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56908, "%s's health_target %s names a %s\n"), QF(E(targ)->classname), QF(E(targ)->health_target), QF(E(t)->classname)));
+			// else if(fraction < t.health) {
+		}
+		else if (fraction < E(t)->health)
+		{
+			// self = t; activator = attacker;
+			G->self = t;
+			G->activator = attacker;
+			// SUB_UseTargets();
+			qc::SUB_UseTargets();
+			// remove(t);
+			QBUILTIN(qb::remove, t);
+		}
+		// t = nx;
+		t = nx;
+	}
+	// }
+	// self = os; activator = oa;
+	G->self = os;
+	G->activator = oa;
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_health_relay (.5 .5 .5) (-8 -8 -8) (8 8 8)
+Named by a monster's "health_target": fires its targets once, when the monster is hit with less than "health" (a
+fraction of its full health, default 0.5) left. Can also be used as a relay (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:301
+void trigger_health_relay ()
+{
+	QCPP_ENTERF(2731, 1);
+	float t0;
+	// if(MG3_CoopRemoved()) return;
+	t0 = qc::MG3_CoopRemoved() != 0.0f;
+	if (QI(t0))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if(!self.health) self.health = 0.5;
+	if (!QI(E(G->self)->health))
+	{
+		QSETF(G->self, fld::health, 192637, 0.5f);
+	}
+	// self.use = SUB_UseTargets;
+	QSETI(G->self, fld::use, 192639, G->SUB_UseTargets);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:312
+void MG3_AggroDelayed ()
+{
+	QCPP_ENTERF(2732, 6);
+	int oself, oa, b;
+	// entity oself = self, oa = activator;
+	oself = G->self;
+	oa = G->activator;
+	// entity b = find(world, targetname, self.target);
+	b = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+	// while(b) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!b) break;
+		// if(!b.enemy && b.use) {
+		if (QCPP_ENOT(E(b)->enemy) && QF(E(b)->use))
+		{
+			// self = b; activator = oself.enemy;
+			G->self = b;
+			G->activator = E(oself)->enemy;
+			// b.use();
+			QCALLD(E(b)->use);
+			// self = oself;
+			G->self = oself;
+		}
+		// b = find(b, targetname, oself.target);
+		b = QBUILTINI(qb::find, b, fld::targetname, QF(E(oself)->target));
+	}
+	// }
+	// activator = oa;
+	G->activator = oa;
+	// remove(self);
+	QBUILTIN(qb::remove, G->self);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:326
+void MG3_AggroWake ()
+{
+	QCPP_ENTERF(2733, 2);
+	float t0;
+	int name, b, t;
+	// if(!cvar_hget(cvarh_vr_mg3_aggro_groups)) return;
+	t0 = qbi::cvar_hget(G->cvarh_vr_mg3_aggro_groups);
+	if (!QI(t0))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// string name = self.aggro_target;
+	name = E(G->self)->aggro_target;
+	// self.aggro_target = string_null;
+	QSETI(G->self, fld::aggro_target, 192676, G->string_null);
+	// entity b = find(world, aggro_target, name);
+	b = QBUILTINI(qb::find, G->world, fld::aggro_target, name);
+	// while(b) { b.aggro_target = string_null; b = find(b, aggro_target, name); }
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!b) break;
+		QSETI(b, fld::aggro_target, 192684, G->string_null);
+		b = QBUILTINI(qb::find, b, fld::aggro_target, name);
+	}
+	// entity t = spawn();
+	t = QBUILTINI(qb::spawn);
+	// t.classname = "DelayedAggro";
+	QSETI(t, fld::classname, 192694, QSTR(56909, "DelayedAggro"));
+	// t.target = name;
+	QSETI(t, fld::target, 192696, name);
+	// t.enemy = self.enemy;
+	QSETI(t, fld::enemy, 192699, E(G->self)->enemy);
+	// t.think = MG3_AggroDelayed;
+	QSETI(t, fld::think, 192701, G->MG3_AggroDelayed);
+	// t.nextthink = time + 0.1;
+	QSETF(t, fld::nextthink, 192704, G->time + 0.100000001f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:345
+void MG3_lore_touch ()
+{
+	QCPP_ENTERF(2734, 3);
+	// if(!(other.flags & FL_CLIENT)) return;
+	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if(time > other.MG3_lore_next) {
+	if (G->time > E(G->other)->MG3_lore_next)
+	{
+		// other.MG3_lore_next = time + 0.5;
+		QSETF(G->other, fld::MG3_lore_next, 192715, G->time + 0.5f);
+		// centerprint(other, self.message);
+		qc::centerprint(G->other, QI(QF(E(G->self)->message)));
+	}
+	// other.MG3_lore_clear = time + MG3_LORE_DWELL;
+	QSETF(G->other, fld::MG3_lore_clear, 192721, G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:353
+void MG3_LorePostThink ()
+{
+	QCPP_ENTERF(2735, 3);
+	float t0, t1;
+	// if(self.MG3_lore_clear && time > self.MG3_lore_clear) {
+	t0 = E(G->self)->MG3_lore_clear;
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = G->time > E(G->self)->MG3_lore_clear;
+	}
+	if (t0 && t1)
+	{
+		// self.MG3_lore_clear = 0;
+		QSETF(G->self, fld::MG3_lore_clear, 192731, 0.0f);
+		// self.MG3_lore_next = 0;
+		QSETF(G->self, fld::MG3_lore_next, 192733, 0.0f);
+		// centerprint(self, "");
+		qc::centerprint(G->self, QSTR(53425, ""));
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_lore (0 .5 .8) ?
+Shows its "message" (a $localized string or text) to a player standing in it, gone a few seconds after leaving
+(Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:364
+void trigger_lore ()
+{
+	QCPP_ENTERF(2736, 2);
+	float t1 = F(80793); // (read before written on a path: the VM's slot)
+	float t0;
+	// if(mapname == "hub") { // the hub's rune hints, once the rune is home
+	if (QCPP_SEQ(G->mapname, QSTR(56534, "hub")))
+	{
+		// if((serverflags & MG3_SF_RUNE1) && self.message == "$mg3_hub_rune1_hint") self.message = "$mg3_hub_rune1_hint_complete";
+		t0 = (float)((int)G->serverflags & (int)G->TRUE_);
+		t1 = t0 != 0.0f;
+		if (QI(t1))
+		{
+			t1 = QCPP_SEQ(E(G->self)->message, QSTR(56910, "$mg3_hub_rune1_hint"));
+		}
+		if (t0 && t1)
+		{
+			QSETI(G->self, fld::message, 192748, QSTR(56911, "$mg3_hub_rune1_hint_complete"));
+			// else if((serverflags & MG3_SF_RUNE2) && self.message == "$mg3_hub_rune2_hint") self.message = "$mg3_hub_rune2_hint_complete";
+		}
+		else
+		{
+			t0 = (float)((int)G->serverflags & (int)G->VR_ATT_DAGGER_);
+			t1 = t0 != 0.0f;
+			if (QI(t1))
+			{
+				t1 = QCPP_SEQ(E(G->self)->message, QSTR(56912, "$mg3_hub_rune2_hint"));
+			}
+			if (t0 && t1)
+			{
+				QSETI(G->self, fld::message, 192758, QSTR(56913, "$mg3_hub_rune2_hint_complete"));
+				// else if((serverflags & MG3_SF_RUNE3) && self.message == "$mg3_hub_rune3_hint") self.message = "$mg3_hub_rune3_hint_complete";
+			}
+			else
+			{
+				t0 = (float)((int)G->serverflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				t1 = t0 != 0.0f;
+				if (QI(t1))
+				{
+					t1 = QCPP_SEQ(E(G->self)->message, QSTR(56914, "$mg3_hub_rune3_hint"));
+				}
+				if (t0 && t1)
+				{
+					QSETI(G->self, fld::message, 192768, QSTR(56915, "$mg3_hub_rune3_hint_complete"));
+				}
+				// if(mapname == "map4" && self.message == "$mg3_hint_bloody_nightmare_new"
+			}
+		}
+	}
+	t0 = QCPP_SEQ(G->mapname, QSTR(55740, "map4")) && QCPP_SEQ(E(G->self)->message, QSTR(56916, "$mg3_hint_bloody_nightmare_new"));
+	// && (serverflags & (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED | MG3_SF_BN_NEWGAME))) {
+	if (t0 && (float)((int)G->serverflags & (int)448.0f))
+	{
+		// remove(self); return; // Bloody Nightmare's hint, once it is known
+		QBUILTIN(qb::remove, G->self);
+		QCPP_LEAVE(); return;
+	}
+	// InitTrigger();
+	qc::InitTrigger();
+	// self.touch = MG3_lore_touch;
+	QSETI(G->self, fld::touch, 192782, G->MG3_lore_touch);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:381
+void MG3_rune_relay_use ()
+{
+	QCPP_ENTERF(2737, 7);
+	// if((self.spawnflags & MG3_SF_RUNES & serverflags) != (self.spawnflags & MG3_SF_RUNES)) return;
+	if ((float)((int)(float)((int)E(G->self)->spawnflags & (int)G->VR_GRAB_AMMO_POUCH_) & (int)G->serverflags) != (float)((int)E(G->self)->spawnflags & (int)G->VR_GRAB_AMMO_POUCH_))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// self.think = SUB_UseTargets;
+	QSETI(G->self, fld::think, 192793, G->SUB_UseTargets);
+	// self.nextthink = time + 0.1;
+	QSETF(G->self, fld::nextthink, 192796, G->time + 0.100000001f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_rune_relay (.5 .5 .5) (-8 -8 -8) (8 8 8) RUNE1 RUNE2 RUNE3 RUNE4
+When used, fires its targets if every rune its flags name has been collected (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:389
+void trigger_rune_relay ()
+{
+	QCPP_ENTERF(2738, 1);
+	float t0;
+	// if(MG3_CoopRemoved()) return;
+	t0 = qc::MG3_CoopRemoved() != 0.0f;
+	if (QI(t0))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// self.use = MG3_rune_relay_use;
+	QSETI(G->self, fld::use, 192803, G->MG3_rune_relay_use);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:394
+void MG3_rune_counter_use ()
+{
+	QCPP_ENTERF(2739, 1);
+	// if(MG3_RuneCount() >= self.count) SUB_UseTargets();
+	F(OFS_RETURN) = qc::MG3_RuneCount();
+	if (F(OFS_RETURN) >= E(G->self)->count)
+	{
+		qc::SUB_UseTargets();
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_rune_counter (.5 .5 .5) (-8 -8 -8) (8 8 8)
+When used, fires its targets if at least "count" runes (default 2) have been collected (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:400
+void trigger_rune_counter ()
+{
+	QCPP_ENTERF(2740, 1);
+	float t0;
+	// if(MG3_CoopRemoved()) return;
+	t0 = qc::MG3_CoopRemoved() != 0.0f;
+	if (QI(t0))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if(!self.count) self.count = 2;
+	if (!QI(E(G->self)->count))
+	{
+		QSETF(G->self, fld::count, 192818, 2.0f);
+	}
+	// self.use = MG3_rune_counter_use;
+	QSETI(G->self, fld::use, 192820, G->MG3_rune_counter_use);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:410
+void MG3_setskill_use ()
+{
+	QCPP_ENTERF(2741, 3);
+	int msg;
+	// if(activator.classname != "player") return;
+	if (QI(QCPP_SNE(E(G->activator)->classname, QSTR(53483, "player"))))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// string msg = self.message;
+	msg = E(G->self)->message;
+	// if(msg != "4" && (serverflags & MG3_SF_BN_ACTIVE)) serverflags = serverflags - MG3_SF_BN_ACTIVE;
+	if (QCPP_SNE(msg, QSTR(54990, "4")) && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
+	{
+		G->serverflags = G->serverflags - G->QVR_VRBITS0_OFFHAND_RELOADING_;
+	}
+	// if(msg == "0") { bprint("$mg3_hub_selected_easy"); bprint("\n"); }
+	if (QCPP_SEQ(msg, QSTR(53525, "0")))
+	{
+		QBUILTIN(qb::bprint, QSTR(56917, "$mg3_hub_selected_easy"));
+		QBUILTIN(qb::bprint, QSTR(53510, "\n"));
+		// else if(msg == "1") { bprint("$mg3_hub_selected_normal"); bprint("\n"); }
+	}
+	else if (QCPP_SEQ(msg, QSTR(54853, "1")))
+	{
+		QBUILTIN(qb::bprint, QSTR(56918, "$mg3_hub_selected_normal"));
+		QBUILTIN(qb::bprint, QSTR(53510, "\n"));
+		// else if(msg == "2") { bprint("$mg3_hub_selected_hard"); bprint("\n"); }
+	}
+	else if (QCPP_SEQ(msg, QSTR(54925, "2")))
+	{
+		QBUILTIN(qb::bprint, QSTR(56919, "$mg3_hub_selected_hard"));
+		QBUILTIN(qb::bprint, QSTR(53510, "\n"));
+		// else if(msg == "3") { bprint("$mg3_hub_selected_nightmare"); bprint("\n"); }
+	}
+	else if (QCPP_SEQ(msg, QSTR(54890, "3")))
+	{
+		QBUILTIN(qb::bprint, QSTR(56920, "$mg3_hub_selected_nightmare"));
+		QBUILTIN(qb::bprint, QSTR(53510, "\n"));
+		// else if(msg == "4") {
+	}
+	else if (QCPP_SEQ(msg, QSTR(54990, "4")))
+	{
+		// bprint("$mg3_selected_bloody_nightmare");
+		QBUILTIN(qb::bprint, QSTR(55735, "$mg3_selected_bloody_nightmare"));
+		// serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;
+		G->serverflags = (float)((int)(float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_);
+		// cvar_set("vr_mg3_bn_discovered", "1");
+		QBUILTIN(qb::cvar_set, QSTR(52669, "vr_mg3_bn_discovered"), QSTR(54853, "1"));
+		// msg = "3";
+		msg = QSTR(54890, "3");
+		// else { dprint(sprintf("trigger_relay_setskill: message %s is not a skill\n", msg)); return; }
+	}
+	else
+	{
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56921, "trigger_relay_setskill: message %s is not a skill\n"), msg));
+		QCPP_LEAVE(); return;
+		// cvar_set("skill", msg);
+	}
+	QBUILTIN(qb::cvar_set, QSTR(51107, "skill"), msg);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_relay_setskill (.5 .5 .5) (-8 -8 -8) (8 8 8)
+When a player uses it, sets the skill named by "message": 0 easy, 1 normal, 2 hard, 3 nightmare, 4 Bloody Nightmare
+(Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:431
+void trigger_relay_setskill ()
+{
+	QCPP_ENTERF(2742, 3);
+	// self.use = MG3_setskill_use;
+	QSETI(G->self, fld::use, 192882, G->MG3_setskill_use);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:441
+void MG3_bn_relay_use ()
+{
+	QCPP_ENTERF(2743, 4);
+	float sf, t0, t1;
+	// float sf = self.spawnflags;
+	sf = E(G->self)->spawnflags;
+	// if((sf & MG3_REQUIRE_BN_ACTIVE) && !(serverflags & MG3_SF_BN_ACTIVE)) return;
+	t0 = (float)((int)sf & (int)G->TRUE_);
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = !(float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	}
+	if (t0 && t1)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if((sf & MG3_REQUIRE_BN_NEWGAME) && !(serverflags & MG3_SF_BN_NEWGAME)) return;
+	t0 = (float)((int)sf & (int)G->VR_ATT_DAGGER_);
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = !(float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	}
+	if (t0 && t1)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if((sf & MG3_REQUIRE_BN_DISCOVERED) && !(serverflags & MG3_SF_BN_DISCOVERED)) return;
+	t0 = (float)((int)sf & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = !(float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_);
+	}
+	if (t0 && t1)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if((sf & MG3_REQUIRE_BN_NOT_ACTIVE) && (serverflags & MG3_SF_BN_ACTIVE)) return;
+	t0 = (float)((int)sf & (int)G->FL_CLIENT_);
+	if (t0 && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if((sf & MG3_REQUIRE_BN_NOT_NEWGAME) && (serverflags & MG3_SF_BN_NEWGAME)) return;
+	t0 = (float)((int)sf & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+	if (t0 && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if((sf & MG3_REQUIRE_BN_NOT_DISCOVERED) && (serverflags & MG3_SF_BN_DISCOVERED)) return;
+	t0 = (float)((int)sf & (int)G->FL_MONSTER_);
+	if (t0 && (float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// SUB_UseTargets();
+	qc::SUB_UseTargets();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED trigger_bloodynightmare_relay (.5 .5 .5) (-8 -8 -8) (8 8 8) ACTIVE NEWGAME DISCOVERED NOT_ACTIVE NOT_NEWGAME NOT_DISCOVERED
+When used, fires its targets only if Bloody Nightmare is in the states its flags require: on, its new game, found, or
+not (Dawn of the Machine).
+*/
+// vr_mg3_triggers.qc:455
+void trigger_bloodynightmare_relay ()
+{
+	QCPP_ENTERF(2744, 3);
+	// self.use = MG3_bn_relay_use;
+	QSETI(G->self, fld::use, 192930, G->MG3_bn_relay_use);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:466
+void MG3_BossEnding ()
+{
+	QCPP_ENTERF(2745, 4);
+	int p;
+	// entity p = VR_Player();
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	// if(!coop && p && p.health <= 0) { dprint("MG3_BossEnding: the player is dead, no completion\n"); return; }
+	if (((!G->coop) && QF(p)) && E(p)->health <= 0.0f)
+	{
+		QBUILTIN(qb::dprint, QSTR(56922, "MG3_BossEnding: the player is dead, no completion\n"));
+		QCPP_LEAVE(); return;
+	}
+	// while(p) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!p) break;
+		// p.ammo_shells = 25; p.ammo_nails = 0; p.ammo_rockets = 0; p.ammo_cells = 0;
+		QSETF(p, fld::ammo_shells, 192949, 25.0f);
+		QSETF(p, fld::ammo_nails, 192951, 0.0f);
+		QSETF(p, fld::ammo_rockets, 192953, 0.0f);
+		QSETF(p, fld::ammo_cells, 192955, 0.0f);
+		// p.armortype = 0; p.armorvalue = 0;
+		QSETF(p, fld::armortype, 192957, 0.0f);
+		QSETF(p, fld::armorvalue, 192959, 0.0f);
+		// VR_ItemUtil_EntDelItem(p, IID_ARMOR1); VR_ItemUtil_EntDelItem(p, IID_ARMOR2); VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
+		qc::VR_ItemUtil_EntDelItem(p, G->TRUE_);
+		qc::VR_ItemUtil_EntDelItem(p, G->VR_ATT_DAGGER_);
+		qc::VR_ItemUtil_EntDelItem(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		// p = VR_NextPlayer(p);
+		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+	}
+	// }
+	// if(serverflags & MG3_SF_BN_ACTIVE) {
+	if ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	{
+		// if(serverflags & MG3_SF_BN_NEWGAME) nextmap = "boss2"; // (upstream: should not happen)
+		if ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
+		{
+			G->nextmap = QSTR(55734, "boss2");
+			// else {
+			goto s193012;
+		}
+		// nextmap = "map1";
+		G->nextmap = QSTR(55736, "map1");
+		// serverflags = MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED | MG3_SF_BN_NEWGAME; // the runes cleared
+		G->serverflags = 448.0f;
+		// MG3_upgrade_health = MG3_upgrade_shells = MG3_upgrade_nails = MG3_upgrade_rockets = MG3_upgrade_cells = 0;
+		G->MG3_upgrade_cells = 0.0f;
+		G->MG3_upgrade_rockets = 0.0f;
+		G->MG3_upgrade_nails = 0.0f;
+		G->MG3_upgrade_shells = 0.0f;
+		G->MG3_upgrade_health = 0.0f;
+		// p = VR_Player();
+		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		// while(p) {
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (!p) goto s193012;
+			// p.max_health = VR_MaxHealth(p);
+			F(OFS_RETURN) = qc::VR_MaxHealth(p);
+			QSETF(p, fld::max_health, 192999, F(OFS_RETURN));
+			// p.health = p.max_health;
+			QSETF(p, fld::health, 193002, E(p)->max_health);
+			// p = VR_NextPlayer(p);
+			p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		}
+		// }
+	}
+	// else nextmap = "start";
+	G->nextmap = QSTR(54065, "start");
+	// MG_intermissiontext = "$mg3_qc_boss_finale";
+s193012:
+	G->MG_intermissiontext = QSTR(56923, "$mg3_qc_boss_finale");
+	// execute_changelevel();
+	qc::execute_changelevel();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_triggers.qc:494
+void MG3_ShubEnding ()
+{
+	QCPP_ENTERF(2746, 3);
+	// nextmap = "start";
+	G->nextmap = QSTR(54065, "start");
+	// MG_intermissiontext = "$map_dopa_endtext_final"; // (upstream's choice of text)
+	G->MG_intermissiontext = QSTR(56924, "$map_dopa_endtext_final");
+	// execute_changelevel();
+	QCPP_CALL(193017, 0, qct::execute_changelevel);
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void MG3_CoopRemoved ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_CoopRemoved ();
+}
+void trigger_always ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_always ();
+	QCPP_DONEG();
+}
+void MG3_door_relay_use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_door_relay_use ();
+	QCPP_DONEG();
+}
+void trigger_door_relay ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_door_relay ();
+	QCPP_DONEG();
+}
+void MG3_doorgroup_relay_use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_doorgroup_relay_use ();
+	QCPP_DONEG();
+}
+void trigger_doorgroup_relay ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_doorgroup_relay ();
+	QCPP_DONEG();
+}
+void MG3_teleport_silent_touch ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_teleport_silent_touch ();
+	QCPP_DONEG();
+}
+void trigger_teleport_silent ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_teleport_silent ();
+	QCPP_DONEG();
+}
+void MG3_multitouch_think ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_multitouch_think ();
+	QCPP_DONEG();
+}
+void MG3_multitouch_touch ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_multitouch_touch ();
+	QCPP_DONEG();
+}
+void trigger_multitouch ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_multitouch ();
+	QCPP_DONEG();
+}
+void MG3_explosion_child_activate ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_explosion_child_activate ();
+	QCPP_DONEG();
+}
+void MG3_explosion_repeater_use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_explosion_repeater_use ();
+	QCPP_DONEG();
+}
+void trigger_explosion_repeater ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_explosion_repeater ();
+	QCPP_DONEG();
+}
+void MG3_music_use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_music_use ();
+	QCPP_DONEG();
+}
+void trigger_music ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_music ();
+	QCPP_DONEG();
+}
+void MG3_heal_touch ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_heal_touch ();
+	QCPP_DONEG();
+}
+void trigger_heal ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_heal ();
+	QCPP_DONEG();
+}
+void MG3_quad_touch ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_quad_touch ();
+	QCPP_DONEG();
+}
+void trigger_quad ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_quad ();
+	QCPP_DONEG();
+}
+void MG3_killmonster_use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_killmonster_use ();
+	QCPP_DONEG();
+}
+void trigger_relay_killmonster ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_relay_killmonster ();
+	QCPP_DONEG();
+}
+void MG3_HealthTarget ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_HealthTarget (I(OFS_PARM0), I(OFS_PARM1));
+	QCPP_DONEG();
+}
+void trigger_health_relay ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_health_relay ();
+	QCPP_DONEG();
+}
+void MG3_AggroDelayed ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_AggroDelayed ();
+	QCPP_DONEG();
+}
+void MG3_AggroWake ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_AggroWake ();
+	QCPP_DONEG();
+}
+void MG3_lore_touch ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_lore_touch ();
+	QCPP_DONEG();
+}
+void MG3_LorePostThink ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_LorePostThink ();
+	QCPP_DONEG();
+}
+void trigger_lore ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_lore ();
+	QCPP_DONEG();
+}
+void MG3_rune_relay_use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_rune_relay_use ();
+	QCPP_DONEG();
+}
+void trigger_rune_relay ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_rune_relay ();
+	QCPP_DONEG();
+}
+void MG3_rune_counter_use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_rune_counter_use ();
+	QCPP_DONEG();
+}
+void trigger_rune_counter ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_rune_counter ();
+	QCPP_DONEG();
+}
+void MG3_setskill_use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_setskill_use ();
+	QCPP_DONEG();
+}
+void trigger_relay_setskill ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_relay_setskill ();
+	QCPP_DONEG();
+}
+void MG3_bn_relay_use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_bn_relay_use ();
+	QCPP_DONEG();
+}
+void trigger_bloodynightmare_relay ()
+{
+	float *const qg = qcvm->globals;
+	qc::trigger_bloodynightmare_relay ();
+	QCPP_DONEG();
+}
+void MG3_BossEnding ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_BossEnding ();
+	QCPP_DONEG();
+}
+void MG3_ShubEnding ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_ShubEnding ();
+	QCPP_DONEG();
+}
+} // namespace qct

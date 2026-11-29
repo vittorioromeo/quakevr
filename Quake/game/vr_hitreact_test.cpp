@@ -1,0 +1,262 @@
+// vr_hitreact_test.cpp -- the game code of QuakeC's vr_hitreact_test.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int classname = 28;
+constexpr int pain_finished = 476;
+} // namespace fld
+namespace qb
+{
+constexpr int sprintf = 65;
+constexpr int dprint = 22;
+constexpr int cvar_set = 49;
+constexpr int find = 17;
+constexpr int nextent = 41;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_hitreact_test.qc:7
+void VR_TestHit_Frame ()
+{
+	QCPP_ENTERF(3886, 4);
+	float want, all, bestD, count, t0, t1;
+	int pl, best, e;
+	// if(vr_hr_watch != world && time < vr_hr_watch_until)
+	if ((G->vr_hr_watch != G->world) && (G->time < G->vr_hr_watch_until))
+	{
+		// vr_hr_watch.frame, vr_hr_watch.origin, vr_hr_watch.health, vr_hr_watch.enemy.classname,
+		// vr_hr_watch.attack_state));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58501, "hitwatch: %.3f %s frame %g at %v health %g enemy %s state %g..."), G->time, QF(E(G->vr_hr_watch)->classname), E(G->vr_hr_watch)->frame, E(G->vr_hr_watch)->origin, E(G->vr_hr_watch)->health, QF(E(E(G->vr_hr_watch)->enemy)->classname), E(G->vr_hr_watch)->attack_state));
+	}
+	// float want = cvar_hget(cvarh_vr_test_hit);
+	want = qbi::cvar_hget(G->cvarh_vr_test_hit);
+	// if(want < 1)
+	if (want < 1.0f)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// cvar_set("vr_test_hit", "0");
+	QBUILTIN(qb::cvar_set, QSTR(53303, "vr_test_hit"), QSTR(53525, "0"));
+	// entity pl = VR_Player();
+	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	// float all = cvar_hget(cvarh_vr_test_hit_all);
+	all = qbi::cvar_hget(G->cvarh_vr_test_hit_all);
+	// entity best = world;
+	best = G->world;
+	// float bestD = 100000;
+	bestD = 100000.0f;
+	// float count = 0;
+	count = 0.0f;
+	// entity e = nextent(world);
+	e = QBUILTINI(qb::nextent, G->world);
+	// while(e)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e))
+		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+		t1 = t0 != 0.0f;
+		if (QI(t1))
+		{
+			t1 = E(e)->health > 0.0f;
+		}
+		t0 = t0 && t1;
+		t1 = E(e)->takedamage;
+		t0 = t0 && t1;
+		if (QI(t0))
+		{
+			t1 = !qc::VR_IsDummy(e);
+		}
+		t0 = t0 && t1;
+		if (QI(t0))
+		{
+			t1 = !qc::VR_TestSkips(e);
+		}
+		if (t0 && t1)
+		{
+			// if(all)
+			if (all != 0.0f)
+			{
+				// VR_TestHit_One(pl, e, want - 1);
+				qc::VR_TestHit_One(pl, e, want - 1.0f);
+				// count = count + 1;
+				count = count + 1.0f;
+				// else if(vlen(e.origin - pl.origin) < bestD)
+			}
+			else
+			{
+				t0 = qbi::vlen(E(e)->origin - E(pl)->origin) < bestD;
+				if (QI(t0))
+				{
+					// bestD = vlen(e.origin - pl.origin);
+					bestD = qbi::vlen(E(e)->origin - E(pl)->origin);
+					// best = e;
+					best = e;
+				}
+				// e = nextent(e);
+			}
+		}
+		e = QBUILTINI(qb::nextent, e);
+	}
+	// }
+	// if(all)
+	if (all != 0.0f)
+	{
+		// dprint(sprintf("test hit: %g monsters struck\n", count));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58502, "test hit: %g monsters struck\n"), count));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(best == world)
+	if (best == G->world)
+	{
+		// dprint("test hit: no live monster\n");
+		QBUILTIN(qb::dprint, QSTR(58503, "test hit: no live monster\n"));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// VR_TestHit_One(pl, best, want - 1);
+	qc::VR_TestHit_One(pl, best, want - 1.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_hitreact_test.qc:57
+void VR_TestHit_One (int pl, int best, float part)
+{
+	QCPP_ENTERF(3887, 6);
+	float lo, hi, dmg, t0, t7;
+	glm::vec3 dir, right, at, v0;
+	// vector dir = best.origin - pl.origin;
+	dir = E(best)->origin - E(pl)->origin;
+	// dir_z = 0;
+	dir.z = 0.0f;
+	// dir = normalize(dir);
+	dir = qbi::normalize(dir);
+	// vector right = '0 0 0';
+	right = glm::vec3(0.0f, 0.0f, 0.0f);
+	// right_x = dir_y;
+	right.x = dir.y;
+	// right_y = 0 - dir_x;
+	right.y = 0.0f - dir.x;
+	// float lo = best.absmin_z;
+	lo = E(best)->absmin.z;
+	// float hi = best.absmax_z;
+	hi = E(best)->absmax.z;
+	// vector at = (best.absmin + best.absmax) * 0.5 - dir * ((best.maxs_x - best.mins_x) * 0.35);
+	v0 = (E(best)->absmin + E(best)->absmax) * 0.5f;
+	t7 = E(best)->mins.x;
+	at = v0 - (dir * ((E(best)->maxs.x - t7) * 0.349999994f));
+	// at_z = lo + (hi - lo) * 0.6;
+	at.z = lo + ((hi - lo) * 0.600000024f);
+	// if(part == 1)
+	switch (qcpp_case(part))
+	{
+	case 1:
+		// at_z = hi - (hi - lo) * 0.08;
+		at.z = hi - ((hi - lo) * 0.0799999982f);
+		// else if(part == 2)
+		break;
+	case 2:
+		// at_z = lo + (hi - lo) * 0.62;
+		at.z = lo + ((hi - lo) * 0.620000005f);
+		// at = at + right * ((best.maxs_y - best.mins_y) * 0.4);
+		t7 = E(best)->mins.y;
+		at = at + (right * ((E(best)->maxs.y - t7) * 0.400000006f));
+		// else if(part == 3)
+		break;
+	case 3:
+		// at_z = lo + (hi - lo) * 0.22;
+		at.z = lo + ((hi - lo) * 0.219999999f);
+		// at = at + right * ((best.maxs_y - best.mins_y) * 0.2);
+		t7 = E(best)->mins.y;
+		at = at + (right * ((E(best)->maxs.y - t7) * 0.200000003f));
+		break;
+	}
+	// VR_Hit_End();
+	qc::VR_Hit_End();
+	// VR_Hit_Begin(QVR_HITKIND_SHOT, -1, at, dir);
+	qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, -1.0f, at, dir);
+	// VR_Hit_SetZone(best, part, at);
+	qc::VR_Hit_SetZone(best, part, at);
+	// if(cvar_hget(cvarh_vr_test_hit_watch) > 0 && !cvar_hget(cvarh_vr_test_hit_all))
+	t0 = qbi::cvar_hget(G->cvarh_vr_test_hit_watch) > 0.0f;
+	if (QI(t0))
+	{
+		t7 = !qbi::cvar_hget(G->cvarh_vr_test_hit_all);
+	}
+	if (t0 && t7)
+	{
+		// vr_hr_watch = best;
+		G->vr_hr_watch = best;
+		// vr_hr_watch_until = time + cvar_hget(cvarh_vr_test_hit_watch);
+		G->vr_hr_watch_until = G->time + qbi::cvar_hget(G->cvarh_vr_test_hit_watch);
+	}
+	// float dmg = min(cvar_hget(cvarh_vr_test_hit_damage), best.health - 1);
+	dmg = qbi::min_(qbi::cvar_hget(G->cvarh_vr_test_hit_damage), E(best)->health - 1.0f);
+	// part, at, dmg));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58504, "test hit: %s at %v (health %g) struck %g at %v for %g\n"), QF(E(best)->classname), E(best)->origin, E(best)->health, part, at, dmg));
+	// if(dmg > 0)
+	if (dmg > 0.0f)
+	{
+		// if(cvar_hget(cvarh_vr_test_hit_calm))
+		t0 = qbi::cvar_hget(G->cvarh_vr_test_hit_calm) != 0.0f;
+		if (QI(t0))
+		{
+			// best.pain_finished = time + 5;
+			QSETF(best, fld::pain_finished, 262678, G->time + 5.0f);
+			// T_Damage(best, pl, world, dmg);
+			qc::T_Damage(best, pl, G->world, dmg);
+			// else
+			// T_Damage(best, pl, pl, dmg);
+		}
+		else
+		{
+			qc::T_Damage(best, pl, pl, dmg);
+			// VR_Hit_End();
+		}
+	}
+	qc::VR_Hit_End();
+	// hit_targ = world;
+	G->hit_targ = G->world;
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_TestHit_Frame ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_TestHit_Frame ();
+	QCPP_DONEG();
+}
+void VR_TestHit_One ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_TestHit_One (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS

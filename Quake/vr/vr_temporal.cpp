@@ -1276,14 +1276,14 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
 
 // SCR_UpdateScreen, no eyes drawn: the window's view, with flat-screen play's TAA (vr_flat_taa) the eyes' way: the same
 // jitter, motion vectors, reactive mask, resolve (before the warp, the flat look's bloom and tone curve) and sharpening,
-// as a third view (flatView) in the window's own scene target, the scene's corner the view (r_scale's 1/N). The visor,
+// as a third view (flatView) in the window's own scene target, the scene's corner the view (vr_flat_render_scale's). The visor,
 // the crosshair and the 2D are drawn after the resolve, never jittered or kept.
 extern "C" void VR_FlatRenderView()
 {
     if(temporal::flatWanted() || state.flat) // (once more after it is turned off: the motion target detached)
     {
-        const int scale = za::max(r_refdef.scale, 1);
-        const int w = r_refdef.vrect.width / scale, h = r_refdef.vrect.height / scale; // (its textures the view's size)
+        int w = 0, h = 0;
+        R_SceneDrawnSize(&w, &h); // (its textures the view's size)
         temporal::begin(framebufs.scene.fbo, 0, w, h, w, h, framebufs.scene.samples, true);
         state.flat = state.frameActive;
     }

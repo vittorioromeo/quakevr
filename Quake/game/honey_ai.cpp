@@ -1,0 +1,192 @@
+// honey_ai.cpp -- the game code of QuakeC's honey_ai.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+} // namespace fld
+namespace qb
+{
+constexpr int makevectors = 2;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// honey_ai.qc:10
+float point_visible (glm::vec3 spot1, glm::vec3 spot2)
+{
+	QCPP_ENTERF(8292, 5);
+	// VR_Stealth_Line(spot1, spot2, TRUE, self); // QVR: and grates, fences, glass under the stealth rules (vr_stealth.qc)
+	qc::VR_Stealth_Line(spot1, spot2, G->TRUE_, G->self);
+	// if(trace_inopen && trace_inwater)
+	if (G->trace_inopen && G->trace_inwater)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(trace_fraction == 1)
+	if (G->trace_fraction == 1.0f)
+	{
+		// visible_distance = vlen(spot2 - spot1);
+		G->visible_distance = qbi::vlen(spot2 - spot1);
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// return FALSE;
+	return QRET(0.0f);
+}
+
+// honey_ai.qc:39
+float bbox_visible (int client, glm::vec3 spot2)
+{
+	QCPP_ENTERF(8293, 14);
+	float res, bbox_scale;
+	glm::vec3 spot1, bboxspot;
+	// float bbox_scale = 1.25;
+	bbox_scale = 1.25f;
+	// spot1 = client.origin + client.view_ofs;
+	spot1 = E(client)->origin + E(client)->view_ofs;
+	// bboxspot_x = spot1_x + client.maxs_x * bbox_scale;
+	bboxspot.x = spot1.x + (E(client)->maxs.x * bbox_scale);
+	// bboxspot_y = spot1_y + client.maxs_y * bbox_scale;
+	bboxspot.y = spot1.y + (E(client)->maxs.y * bbox_scale);
+	// bboxspot_z = spot1_z;
+	bboxspot.z = spot1.z;
+	// res = point_visible(bboxspot, spot2);
+	res = qc::point_visible(bboxspot, spot2);
+	// if(res) return res;
+	if (res != 0.0f)
+	{
+		return QRET(res);
+	}
+	// bboxspot_x = spot1_x + client.mins_x * bbox_scale;
+	bboxspot.x = spot1.x + (E(client)->mins.x * bbox_scale);
+	// bboxspot_y = spot1_y + client.maxs_y * bbox_scale;
+	bboxspot.y = spot1.y + (E(client)->maxs.y * bbox_scale);
+	// bboxspot_z = spot1_z;
+	bboxspot.z = spot1.z;
+	// res = point_visible(bboxspot, spot2);
+	res = qc::point_visible(bboxspot, spot2);
+	// if(res) return res;
+	if (res != 0.0f)
+	{
+		return QRET(res);
+	}
+	// bboxspot_x = spot1_x + client.maxs_x * bbox_scale;
+	bboxspot.x = spot1.x + (E(client)->maxs.x * bbox_scale);
+	// bboxspot_y = spot1_y + client.mins_y * bbox_scale;
+	bboxspot.y = spot1.y + (E(client)->mins.y * bbox_scale);
+	// bboxspot_z = spot1_z;
+	bboxspot.z = spot1.z;
+	// res = point_visible(bboxspot, spot2);
+	res = qc::point_visible(bboxspot, spot2);
+	// if(res) return res;
+	if (res != 0.0f)
+	{
+		return QRET(res);
+	}
+	// bboxspot_x = spot1_x + client.mins_x * bbox_scale;
+	bboxspot.x = spot1.x + (E(client)->mins.x * bbox_scale);
+	// bboxspot_y = spot1_y + client.mins_y * bbox_scale;
+	bboxspot.y = spot1.y + (E(client)->mins.y * bbox_scale);
+	// bboxspot_z = spot1_z;
+	bboxspot.z = spot1.z;
+	// res = point_visible(bboxspot, spot2);
+	res = qc::point_visible(bboxspot, spot2);
+	// if(res) return res;
+	if (res != 0.0f)
+	{
+		return QRET(res);
+	}
+	// return FALSE;
+	return QRET(0.0f);
+}
+
+// honey_ai.qc:82
+float infront_v (glm::vec3 targ)
+{
+	QCPP_ENTERF(8294, 2);
+	float dot;
+	glm::vec3 vec;
+	// makevectors(self.angles);
+	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	// vec = normalize(targ - self.origin);
+	vec = qbi::normalize(targ - E(G->self)->origin);
+	// dot = vec * v_forward;
+	dot = qdot(vec, G->v_forward);
+	// if(dot > 0.4)
+	if (dot > 0.400000006f)
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// return FALSE;
+	return QRET(0.0f);
+}
+
+// honey_ai.qc:106
+float canSee (int src, int targ)
+{
+	QCPP_ENTERF(8295, 5);
+	float res;
+	int oself;
+	bool t0;
+	// oself = self;
+	oself = G->self;
+	// res = FALSE;
+	res = G->cVR_OffHand;
+	// self = src;
+	G->self = src;
+	// if(infront(targ))
+	t0 = qc::infront(targ) != 0.0f;
+	if (t0)
+	{
+		// if(bbox_visible(targ, src.origin + src.view_ofs))
+		t0 = qc::bbox_visible(targ, E(src)->origin + E(src)->view_ofs) != 0.0f;
+		if (t0)
+		{
+			// res = TRUE;
+			res = G->TRUE_;
+		}
+		// self = oself;
+	}
+	G->self = oself;
+	// return res;
+	return QRET(res);
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void point_visible ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::point_visible (QV(OFS_PARM0), QV(OFS_PARM1));
+}
+void bbox_visible ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::bbox_visible (I(OFS_PARM0), QV(OFS_PARM1));
+}
+void infront_v ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::infront_v (QV(OFS_PARM0));
+}
+void canSee ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::canSee (I(OFS_PARM0), I(OFS_PARM1));
+}
+} // namespace qct

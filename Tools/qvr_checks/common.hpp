@@ -115,15 +115,10 @@ using Args = za::Vector<za::String>;
 int checkStatics(const Ctx& ctx, const Args& args, Out& out);
 int checkSeatState(const Ctx& ctx, const Args& args, Out& out);
 int checkTestNumbers(const Ctx& ctx, const Args& args, Out& out);
-int checkBuiltins(const Ctx& ctx, const Args& args, Out& out);
 int checkToolgunWeapons(const Ctx& ctx, const Args& args, Out& out);
 int checkClientPrefs(const Ctx& ctx, const Args& args, Out& out);
 int checkSetposWalk(const Ctx& ctx, const Args& args, Out& out);
-int genCvarsQc(const Ctx& ctx, const Args& args, Out& out);
 int checkCanonical(const Ctx& ctx, const Args& args, Out& out);
-int checkReleaseQc(const Ctx& ctx, const Args& args, Out& out);
-int checkQcPrecedence(const Ctx& ctx, const Args& args, Out& out);
-int checkProgsFormat(const Ctx& ctx, const Args& args, Out& out);
 int fgdgen(const Ctx& ctx, const Args& args, Out& out);
 int checkStdUses(const Ctx& ctx, const Args& args, Out& out);
 

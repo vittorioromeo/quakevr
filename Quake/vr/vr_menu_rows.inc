@@ -4855,10 +4855,20 @@ QVR_SLIDER(vr_dynres_min_fight, "Dynamic Lowest in Fights", 0.f, 1.f, 0.05f, "%.
     "Lowest Scale.")
 QVR_CYCLE(vr_upscale, "Upscaling",
     "Below Render Scale 1: how the image is enlarged to the headset's size. FSR (AMD) and NIS (NVIDIA) "
-    "keep it sharper than Bilinear.",
-    {0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"})
+    "keep it sharper than Bilinear. Nearest: big square pixels, a retro look.",
+    {0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"}, {3.f, "Nearest (pixelated)"})
 QVR_SLIDER(vr_upscale_sharpness, "Sharpening", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "How much the upscaler sharpens the image (FSR, NIS). Too much makes edges shimmer.")
+// (flatscale: the desktop screen's own, the Scaling rows' flat halves)
+QVR_SLIDER(vr_flat_render_scale, "Render Scale", 0.5f, 1.5f, 0.05f, "%.2f", ext(0.25f, 2.f),
+    "The desktop screen's 3D view resolution, times the window's; the HUD and menus stay sharp. Above 1: smoother "
+    "edges, slower. Below 1: faster, enlarged by Upscaling (Nearest: the old pixelated look).")
+QVR_CYCLE(vr_flat_upscale, "Upscaling",
+    "Below Render Scale 1: how the desktop screen's 3D view is enlarged to the window. FSR (AMD) and NIS (NVIDIA) "
+    "keep it sharper than Bilinear. Nearest: big square pixels, a retro look.",
+    {0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"}, {3.f, "Nearest (pixelated)"})
+QVR_SLIDER(vr_flat_upscale_sharpness, "Sharpening", 0.f, 1.f, 0.05f, "%.2f", noExt,
+    "How much the upscaler sharpens the desktop screen's view (FSR, NIS). Too much makes edges shimmer.")
 QVR_CYCLE(vr_foveated, "Foveated Rendering",
     "Draws the edges of the view, which the lenses blur anyway, in less detail: faster. NVIDIA graphics "
     "cards only.",

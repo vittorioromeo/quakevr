@@ -1,0 +1,176 @@
+// vr_enemyshove_test.cpp -- the game code of QuakeC's vr_enemyshove_test.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int classname = 28;
+constexpr int owner = 95;
+constexpr int think = 44;
+constexpr int nextthink = 46;
+} // namespace fld
+namespace qb
+{
+constexpr int findradius = 20;
+constexpr int dprint = 22;
+constexpr int sprintf = 65;
+constexpr int makevectors = 2;
+constexpr int setorigin = 3;
+constexpr int WriteVec3 = 273;
+constexpr int spawn = 13;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_enemyshove_test.qc:8
+void VR_EnemyShove_TestShoveNearest ()
+{
+	QCPP_ENTERF(2038, 5);
+	float bestDist, t0, t2;
+	int best, e;
+	glm::vec3 dir;
+	// entity best = world;
+	best = G->world;
+	// float bestDist = 200;
+	bestDist = 200.0f;
+	// entity e = findradius(self.origin, 200);
+	e = QBUILTINI(qb::findradius, E(G->self)->origin, 200.0f);
+	// while(e)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if((e.flags & FL_MONSTER) && e.health > 0 && vlen(e.origin - self.origin) < bestDist)
+		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+		t2 = t0 != 0.0f;
+		if (QI(t2))
+		{
+			t2 = E(e)->health > 0.0f;
+		}
+		t0 = t0 && t2;
+		if (QI(t0))
+		{
+			t2 = qbi::vlen(E(e)->origin - E(G->self)->origin) < bestDist;
+		}
+		if (t0 && t2)
+		{
+			// best = e;
+			best = e;
+			// bestDist = vlen(e.origin - self.origin);
+			bestDist = qbi::vlen(E(e)->origin - E(G->self)->origin);
+		}
+		// e = e.chain;
+		e = E(e)->chain;
+	}
+	// }
+	// if(best == world)
+	if (best == G->world)
+	{
+		// dprint("enemy shove: no monster within 200 units to shove\n");
+		QBUILTIN(qb::dprint, QSTR(55930, "enemy shove: no monster within 200 units to shove\n"));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vector dir = best.origin - self.origin;
+	dir = E(best)->origin - E(G->self)->origin;
+	// dir_z = 0;
+	dir.z = 0.0f;
+	// vr_bash_exhaust_dmg = 0;
+	G->vr_bash_exhaust_dmg = 0.0f;
+	// vr_bash_exhaust_push = 0;
+	G->vr_bash_exhaust_push = 0.0f;
+	// dprint(sprintf("enemy shove: test: shoving %s %.0f units away (frame %g)\n", best.classname, bestDist, best.frame));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55931, "enemy shove: test: shoving %s %.0f units away (frame %g)\n"), QF(E(best)->classname), bestDist, E(best)->frame));
+	// VR_Bash_Hit(best, best.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
+	QSETV(OFS_RETURN, qbi::normalize(dir));
+	qc::VR_Bash_Hit(best, E(best)->origin, QV(OFS_RETURN), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_enemyshove_test.qc:38
+void VR_Climb_TestBlastGo ()
+{
+	QCPP_ENTERF(2039, 4);
+	int p;
+	// entity p = self.owner;
+	p = E(G->self)->owner;
+	// makevectors('0 1 0' * p.v_viewangle_y);
+	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
+	// setorigin(self, p.origin + v_forward * 12 - '0 0 20');
+	QBUILTIN(qb::setorigin, G->self, (E(p)->origin + (G->v_forward * 12.0f)) - glm::vec3(0.0f, 0.0f, 20.0f));
+	// dprint(sprintf("climb test: a blast of 60 at %v, the player at %v\n", self.origin, p.origin));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55932, "climb test: a blast of 60 at %v, the player at %v\n"), E(G->self)->origin, E(p)->origin));
+	// T_RadiusDamage(self, world, 60, world);
+	qc::T_RadiusDamage(G->self, G->world, 60.0f, G->world);
+	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
+	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
+	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	// WriteVec3(MSG_BROADCAST, self.origin);
+	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	// BecomeExplosion();
+	qc::BecomeExplosion();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_enemyshove_test.qc:51
+void VR_Climb_TestBlast ()
+{
+	QCPP_ENTERF(2040, 1);
+	int b;
+	// entity b = spawn();
+	b = QBUILTINI(qb::spawn);
+	// b.classname = "vr_testblast";
+	QSETI(b, fld::classname, 162294, QSTR(55933, "vr_testblast"));
+	// b.owner = self;
+	QSETI(b, fld::owner, 162296, G->self);
+	// b.think = VR_Climb_TestBlastGo;
+	QSETI(b, fld::think, 162298, G->VR_Climb_TestBlastGo);
+	// b.nextthink = time + 3;
+	QSETF(b, fld::nextthink, 162301, G->time + 3.0f);
+	// dprint("climb test: a blast at your feet in 3 s\n");
+	QBUILTIN(qb::dprint, QSTR(55934, "climb test: a blast at your feet in 3 s\n"));
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_EnemyShove_TestShoveNearest ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_EnemyShove_TestShoveNearest ();
+	QCPP_DONEG();
+}
+void VR_Climb_TestBlastGo ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Climb_TestBlastGo ();
+	QCPP_DONEG();
+}
+void VR_Climb_TestBlast ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Climb_TestBlast ();
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS

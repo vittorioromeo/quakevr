@@ -2858,8 +2858,7 @@ extern "C" unsigned VR_SceneTarget(unsigned* color, unsigned* depth, int* sample
         *depth = framebufs.scene.depth_stencil_tex;
         *samples = framebufs.scene.samples;
         viewport[0] = viewport[1] = 0;
-        viewport[2] = r_refdef.vrect.width / r_refdef.scale;
-        viewport[3] = r_refdef.vrect.height / r_refdef.scale;
+        R_SceneDrawnSize(&viewport[2], &viewport[3]);
         return framebufs.scene.fbo;
     }
     *samples = 1;

@@ -12,6 +12,8 @@
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include "vr_hands.hpp"
+#include "vr_weapons.hpp"
+#include "vr_testkit.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -166,7 +168,10 @@ const Recipe recipes[] = {
         {1.f, 0.f, 0.f}, {0.f, 0.f, 1.f}, 1.f, {-9.f, 0.f, -13.f}, {-0.5f, 0.f, 4.5f}, {78, 711, 409}, true, {1.f, 0.f, 0.f}, -5.33f,
         {"progs/v_light.mdl", 0, 0, 0, 0}, {234, 403, 493}, {-5.6211f, -9.3429f, -6.0018f}, false, {0.f, 0.f, 0.f},
         {0.f, 0.f, 0.f}, "progs/v_light.mdl", true, {1.f, 74.f, 31.f, 97.f, false}, plasmaParts, 493, {0.f, 0.f, 0.6f}},
-    // Dwell support (DWELL.md 9.6; measured on Dwell v2.2's models, read in place from its folder): its view models have
+    // Dwell support (DWELL.md 9.6; measured on Dwell v2.2's models, read in place from its folder). NOTE: "laid on the
+    // base weapon's model, its grip on" below is how the MODEL is made; the weapon RECORD each one reads at runtime is its
+    // own (weapons.txt slots 52 and 53, found by the model's name; never the super shotgun's 2 or the lightning gun's 7:
+    // vr_dwell_slots_check). Its view models have
     // no arms (nothing dropped but their muzzle flashes, pieces collapsed to a point), each laid level on the Quake VR
     // weapon it is a variant of, inside that model's corner (its slot's Scale keeps the grip's place), that weapon's grip,
     // trigger guard and trigger put on.
@@ -2733,6 +2738,91 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the spins and the motors (AD support).
 mem::Reset clientStateReset{"adweapons", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+// dwslots: Dwell's Rotary Shotgun and Crystal Lance read their own weapon records (weapons.txt slots 52 and 53), never the
+// super shotgun's (2) or the lightning gun's (7) that their first-fit values were copied from. For each pair, each
+// numeric key: one record's value changed leaves the other's as it was (what the game reads: weapons::value), both ways.
+struct SlotPair
+{
+    const char* dwell;
+    int dwellSlot;
+    const char* base;
+    int baseSlot;
+};
+constexpr SlotPair dwellPairs[] = {{"progs/dw_shot3.mdl#vr", 52, "progs/v_shot2.mdl", 2},
+    {"progs/dw_rail.mdl#vr", 53, "progs/v_light.mdl", 7}};
+
+// Sets slot `a`'s `key` one step away, and checks slot `b` (still read as it was) and `a` (read as set); restores `a`.
+// Returns 1 passed, 0 failed, -1 untested (no stand-in, or the value would not move).
+int dwellKeyCheck(int a, int b, qvr::weapons::Key key)
+{
+    char name[64];
+    q_snprintf(name, sizeof(name), "vr_wofs_%s_%02d", qvr::weapons::keyName(key), a + 1);
+    cvar_t* var = qvr::weapons::findStandIn(name);
+    if(!var)
+    {
+        return -1;
+    }
+    char old[128];
+    q_strlcpy(old, var->string, sizeof(old));
+    const float before = qvr::weapons::value(a, key);
+    const float otherBefore = qvr::weapons::value(b, key);
+    char text[32];
+    q_snprintf(text, sizeof(text), "%g", before + 1.f);
+    qvr::weapons::setStandIn(var, text);
+    const float moved = qvr::weapons::value(a, key);
+    const float other = qvr::weapons::value(b, key);
+    qvr::weapons::setStandIn(var, old);
+    if(za::abs(moved - before) < 1e-4f)
+    {
+        return -1;
+    }
+    return za::abs(other - otherBefore) < 1e-6f && za::abs(qvr::weapons::value(a, key) - before) < 1e-6f ? 1 : 0;
+}
+
+void dwellSlotsCheck_f()
+{
+    int passed = 0, failed = 0, untested = 0;
+    const auto count = [&](int r, const char* what, int a, int b, const char* key) {
+        if(r == 1)
+        {
+            passed++;
+        }
+        else if(r == 0)
+        {
+            failed++;
+            Con_Printf("dwslots: FAIL %s: slot %d's %s change moved slot %d\n", what, a, key, b);
+        }
+        else
+        {
+            untested++;
+        }
+    };
+    for(const SlotPair& pair : dwellPairs)
+    {
+        const int dwell = qvr::weapons::slotForName(pair.dwell);
+        const int base = qvr::weapons::slotForName(pair.base);
+        if(dwell != pair.dwellSlot || base != pair.baseSlot || qvr::weapons::inheritsFrom(dwell) >= 0)
+        {
+            failed++;
+            Con_Printf("dwslots: FAIL %s is slot %d (want %d), %s slot %d (want %d), inherits %d\n", pair.dwell, dwell,
+                pair.dwellSlot, pair.base, base, pair.baseSlot, qvr::weapons::inheritsFrom(dwell));
+            continue;
+        }
+        for(int k = 0; k < static_cast<int>(qvr::weapons::Key::Count); k++)
+        {
+            const auto key = static_cast<qvr::weapons::Key>(k);
+            if(key == qvr::weapons::Key::ID || key == qvr::weapons::Key::InheritFrom)
+            {
+                continue;
+            }
+            count(dwellKeyCheck(dwell, base, key), "dwell->base", dwell, base, qvr::weapons::keyName(key));
+            count(dwellKeyCheck(base, dwell, key), "base->dwell", base, dwell, qvr::weapons::keyName(key));
+        }
+    }
+    Con_Printf("dwslots: %d keys not testable (no stand-in, or the value would not move)\n", untested);
+    qvr::testkit::verdict("dwslots", passed, failed);
+}
+
 } // namespace
 
 void prepare()
@@ -2800,6 +2890,7 @@ void spinInfo_f()
 
 void registerCommands()
 {
+    Cmd_AddCommand("vr_dwell_slots_check", dwellSlotsCheck_f);
     Cmd_AddCommand("vr_ad_widowmaker_spin_info", spinInfo_f);
 }
 

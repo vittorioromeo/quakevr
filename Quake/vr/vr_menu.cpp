@@ -14,6 +14,8 @@
 
 #include "vr_alloccount.hpp"
 #include "vr_menuui.hpp"
+#include "vr_bindpanel.hpp" // (menu_vr backlooptest: Setup Bindings)
+#include "vr_bindsetup.hpp"
 #include "vr_testkit.hpp"
 #include "vr_body.hpp" // (menu_vr pouchtest: the ammo pouch's reach point)
 #include "vr_attach.hpp" // (menu_vr attachtest: the mount the system reads)
@@ -211,6 +213,11 @@ void restartVr()
     {
         i.info = []() -> const char* { return "(missing Ironwail option)"; };
     }
+    // Its own setting (ironwailrows; menu.c M_Options_Cvars): the row's cvar as on our rows (its changed mark, Reset This
+    // Page, Changed Settings, Search by the cvar's name, its mode by the cvar), the others its row sets with it: rowCvars.
+    // None: a screen's link or an action (Display, Key Setup, Reset Controls...), its help saying what it opens or does.
+    cvar_t* vars[rowCvarsMax];
+    i.cvar = n >= 0 && M_Options_Cvars(n, vars, rowCvarsMax) > 0 ? vars[0] : nullptr;
     return i;
 }
 
@@ -229,6 +236,7 @@ void restartVr()
 }
 
 void stampMode(Item& item, int page); // (below rowMode: a built row's mode tag)
+void applyFilter(int page, za::Vector<Item>& list); // (vr_menu_filter.inc: the filter panel's rows left out)
 void navSyncTop();
 
 [[nodiscard]] Item cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices)
@@ -1450,10 +1458,6 @@ struct MenuInstance
     NavStack nav;
     bool navReturning{false}; // leaving the VR pages by Back for an outside menu (VR_NavEntered: not a new way in)
     int navJumpPending{-1};   // the outside menu a jump (VR_NavJump) is opening
-    // The page one of Ironwail's screens (Key Setup, Controller, Display) or the bind setup was opened from, and the
-    // stack then: their Back (M_Menu_Options_f -> VR_Menu_Open) returns there (optfix, his item 2). -1: none.
-    int screenFromPage{-1};
-    NavStack screenFromNav;
 
     int cursors[pageCount]{};         // each page's selected row
     int scrolls[pageCount]{};         // and its first row shown
@@ -2175,6 +2179,48 @@ bool changedSetting(const cvar_t& var)
     return !sameSettingValue(var.string, var.default_string); // (the config's test: changed here is a line there)
 }
 
+// The settings a row changes (ironwailrows): its cvar; one of Ironwail's options (Item::Classic) every cvar its row sets
+// (menu.c M_Options_Cvars: Always Run's three, Menu and HUD Scale's four...), its own first (its item.cvar); none for an
+// action, a screen's link or a key's row.
+[[nodiscard]] int rowCvars(const Item& item, cvar_t* (&out)[rowCvarsMax])
+{
+    if(item.kind == Item::Classic)
+    {
+        return item.arg >= 0 ? M_Options_Cvars(item.arg, out, rowCvarsMax) : 0;
+    }
+    if(!item.cvar || item.kind == Item::Action)
+    {
+        return 0;
+    }
+    out[0] = item.cvar;
+    return 1;
+}
+
+// A row's "changed" mark (a * by its label), Changed Settings' and Reset This Page's test: one of its settings changed.
+bool rowChanged(const Item& item)
+{
+    cvar_t* vars[rowCvarsMax];
+    const int n = rowCvars(item, vars);
+    return za::anyOf(vars, vars + n, [](const cvar_t* v) { return changedSetting(*v); });
+}
+
+// Reset This Page on one row: its changed settings back to their defaults (not a remote server's rule); the count reset.
+int resetRow(const Item& item)
+{
+    cvar_t* vars[rowCvarsMax];
+    const int n = rowCvars(item, vars);
+    int reset = 0;
+    for(int k = 0; k < n; k++)
+    {
+        if(changedSetting(*vars[k]) && !serverrules::locked(vars[k]))
+        {
+            Cvar_SetQuick(vars[k], vars[k]->default_string);
+            reset++;
+        }
+    }
+    return reset;
+}
+
 // Reset This Page (the footer): armed by a first press, done by a second within 3 seconds (MenuInstance::resetArmed*).
 
 // The pages of one weapon's or prop's settings (the held one's values; their own resets too, Reset This Weapon...):
@@ -2361,7 +2407,7 @@ void applyFolds(int page, za::Vector<Item>& list)
 // section's header while sections fold.
 [[nodiscard]] bool navigable(const Item& item)
 {
-    return item.kind == Item::Header ? foldsOn(ui().page) : selectable(item) && !item.folded;
+    return !item.hidden && (item.kind == Item::Header ? foldsOn(ui().page) : selectable(item) && !item.folded);
 }
 
 // The header above row `i` (-1: none).
@@ -2611,6 +2657,7 @@ void applyFolds(int page, za::Vector<Item>& list)
         }
     }
     applyFolds(page, built[page]);
+    applyFilter(page, built[page]);
     // Once the page is shown again (the menu reopened on it, its cursor restored): the cursor on Apply or Undo.
     if(page == pageIndex(pageWofsSights) && weaponOffsetsSightFocus && key_dest == key_menu && m_state == m_vr &&
         page == qvr::menu::currentPage())
@@ -2868,6 +2915,10 @@ void consoleEdges(float& left, float& right);
 
 [[nodiscard]] int rowHeight(const za::Vector<Item>& list, int i)
 {
+    if(list[i].hidden)
+    {
+        return 0; // (left out by the filter panel)
+    }
     const float open = list[i].kind == Item::Header ? 1.f : rowOpen(list, i);
     return open >= 1.f ? fullHeight(list[i]) : static_cast<int>(za::round(static_cast<float>(fullHeight(list[i])) * open));
 }
@@ -2877,6 +2928,10 @@ void consoleEdges(float& left, float& right);
 [[nodiscard]] int rowGap(const za::Vector<Item>& list, int i)
 {
     const Item& item = list[i];
+    if(item.hidden)
+    {
+        return 0;
+    }
     if(item.kind == Item::Header)
     {
         return item.look == Item::Minor ? static_cast<int>(za::round(static_cast<float>(sectionGap()) * lookScale(item)))
@@ -3021,7 +3076,7 @@ void stepFolds(int page, const za::Vector<Item>& list)
 {
     for(int i = 0; i < static_cast<int>(list.size()); i++)
     {
-        if(selectable(list[i]) && !list[i].folded)
+        if(selectable(list[i]) && !list[i].folded && !list[i].hidden)
         {
             return i;
         }
@@ -3077,7 +3132,7 @@ bool wheelScroll(const za::Vector<Item>& list, int dir)
             break;
         }
         s = t;
-        if(list[s].kind == Item::Header || rowHeight(list, s) > 0)
+        if((list[s].kind == Item::Header && !list[s].hidden) || rowHeight(list, s) > 0)
         {
             moved++;
         }
@@ -3221,9 +3276,14 @@ void resetAll()
         }
         for(const Item& item : items(p))
         {
-            if(item.cvar && item.kind != Item::Action && !wrapperCvar(*item.cvar))
+            cvar_t* vars[rowCvarsMax];
+            const int nv = rowCvars(item, vars); // (one of Ironwail's options on these pages: every setting its row sets)
+            for(int k = 0; k < nv; k++)
             {
-                reset.pushBack(item.cvar);
+                if(!wrapperCvar(*vars[k]))
+                {
+                    reset.pushBack(vars[k]);
+                }
             }
         }
     }
@@ -3262,11 +3322,7 @@ void resetThisPage()
     int n = 0;
     for(const Item& item : items(ui().page))
     {
-        if(item.cvar && item.kind != Item::Action && changedSetting(*item.cvar) && !serverrules::locked(item.cvar))
-        {
-            Cvar_SetQuick(item.cvar, item.cvar->default_string);
-            n++;
-        }
+        n += resetRow(item); // (one of Ironwail's options: every setting its row changes)
     }
     Con_Printf("VR: %s: %d setting%s back to %s default\n", pages[ui().page].title, n, n == 1 ? "" : "s", n == 1 ? "its" : "their");
     if(slotPage(PageRef::at(ui().page)))
@@ -3299,7 +3355,7 @@ za::Vector<Item> pageChanged()
         for(const Item& item : items(p))
         {
             // (A weapon's or prop's value: under its name, below.)
-            if(!item.cvar || item.kind == Item::Action || !changedSetting(*item.cvar) || wrapperCvar(*item.cvar) ||
+            if(!item.cvar || item.kind == Item::Action || !rowChanged(item) || wrapperCvar(*item.cvar) ||
                 slotValue(*item.cvar) ||
                 za::anyOf(seen.begin(), seen.end(), [&](const cvar_t* v) { return v == item.cvar; }))
             {
@@ -3826,8 +3882,8 @@ void change(const Item& item, int dir, bool repeat = false)
             {
                 if(dir > 0)
                 {
-                    rememberScreenReturn();
-                    M_Options_Enter(item.arg); // (`item` may be gone after this: the menu left for Ironwail's screen)
+                    M_Options_Enter(item.arg); // (`item` may be gone after this: the menu left for Ironwail's screen;
+                                               // its Back returns here: VR_ScreenOpened)
                 }
                 return;
             }
@@ -4853,7 +4909,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     // unfolded; the selected row's bar from its label to its value's end.
     const int dim = item.look == Item::Normal ? 8 : letterSize(item);
     const int labelX = midPos - 28 - dim * static_cast<int>(ZA_STRLEN(item.label));
-    const bool marked = item.cvar && item.kind != Item::Action && changedSetting(*item.cvar);
+    const bool marked = rowChanged(item);
     const int y8 = y + (fullHeight(item) - 8) / 2; // (the widgets' own size: sliders, switches, key rows)
     y += (fullHeight(item) - dim) / 2;
     int right = midPos;
@@ -5139,31 +5195,69 @@ extern "C" int VR_MenuToggleCloses()
            qvr::setup::waitsOnMenu();
 }
 
-// Options > VR Settings (and menu_vr): the VR Settings; Back returns to the menu they were opened from (NavStack).
-// Leaving the page shown for one of Ironwail's screens or the bind setup: their Back comes back here (VR_Menu_Open).
-void menu_detail::rememberScreenReturn()
+namespace
 {
+// Ironwail's screens (Key Setup, Controller and its calibration, Display, Graphics, Interface, Game) and the bind setup:
+// opened from the VR pages, another menu or one another, their Back is M_Menu_Options_f (VR_Menu_Open).
+[[nodiscard]] bool isScreen(int state)
+{
+    return state == m_keys || state == m_gamepad || state == m_calibration || state == m_video || state == m_bindsetup ||
+           state == m_graphics || state == m_interface || state == m_game;
+}
+} // namespace
+
+// One of those screens opening (menu.c, vr_bindsetup.cpp; m_state still what it opens from): it on the Back stack above
+// what it was opened from (the page shown and its stack, another menu, another screen; nothing from the game), so its
+// Back walks down the stack (VR_Menu_Open) and never loops (backloop: Key Setup from the main menu's Setup Bindings went
+// back to Options, whose Back went to Key Setup again). By Back into it (leaveTo, or a screen's Back to its screen):
+// the stack as it is.
+extern "C" void VR_ScreenOpened(int state)
+{
+    const int place = outsidePlace(state);
+    if(ui().navReturning || navTop() == place)
+    {
+        return;
+    }
     if(m_state == m_vr && key_dest == key_menu)
     {
         navSyncTop();
-        ui().screenFromPage = ui().page;
-        ui().screenFromNav = ui().nav;
     }
+    else
+    {
+        navEnterFrom(outsideMenu());
+    }
+    navPush(place); // (on the stack already, under another screen: back down to it, what was above it dropped)
 }
 
+// Options > VR Settings (and menu_vr): the VR Settings; Back returns to the menu they were opened from (NavStack).
 extern "C" void VR_Menu_Open()
 {
-    // Back from Key Setup, Controller, Display or the bind setup (still shown: their Back calls this): the page they were
-    // opened from, the stack as it was then (Back from there goes on up as before). Anything else: Options.
-    const int from = ui().screenFromPage;
-    ui().screenFromPage = -1;
-    if(from >= 0 && key_dest == key_menu &&
-        (m_state == m_keys || m_state == m_gamepad || m_state == m_calibration || m_state == m_video ||
-            m_state == m_bindsetup || m_state == m_graphics || m_state == m_interface || m_state == m_game))
+    // Back from one of the screens (still shown: their Back calls this): what it was opened from (VR_ScreenOpened), the
+    // stack under it as it was (Back from there goes on down). Opened from nowhere to go back to (the game, the console):
+    // Options, a new stack (its Back: the main menu). Anything else: Options, Back returning to it (openFromAnywhere).
+    if(key_dest == key_menu && isScreen(m_state))
     {
+        const int place = outsidePlace(m_state);
+        if(ui().nav.count >= 2 && navTop() == place)
+        {
+            ui().nav.count--;
+            const int dest = navTop();
+            if(dest >= 0)
+            {
+                enterVrMenu();
+                showPage(dest);
+                qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+            }
+            else
+            {
+                leaveTo(-1 - dest);
+            }
+            return;
+        }
+        navReset();
         enterVrMenu();
-        ui().nav = ui().screenFromNav;
-        showPage(from);
+        navPush(PageMain);
+        showPage(PageMain);
         qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
         return;
     }
@@ -5524,6 +5618,144 @@ void pouchTest()
         Cvar_SetValueQuick(pouch[i], kept[i]);
     }
     tally.verdict("menu_pouch_test");
+}
+
+// menu_vr backlooptest (Misc/quakevr/menu_backloop_test.sh; ROUND26 "backloop"): every way into Key Setup, Controller
+// (and its calibration) and Controller Bindings (the main menu's bindings panel's Setup Bindings, a pad's bind setup from
+// the main menu, Options' rows, the Locomotion page's Flat Keys, VR Settings' Controller Bindings, menu_keys from the
+// game, a corner jump out of Key Setup), then Back pressed (Escape and the pad's B in turn) until the main menu or the
+// menu closed: within 8 presses, no screen or page twice, the first Back where it was opened from. The scenarios run one
+// after another (a stale return left by one would show in the next). Ends "menu_backloop_test: N passed, M failed".
+extern "C" void M_Menu_Keys_f(void);
+extern "C" void M_Menu_Calibration_f(void);
+
+void backLoopTest()
+{
+    testkit::Tally tally;
+    const auto check = [&tally](bool ok, const char* what) {
+        if(tally.check(ok, "menu_backloop_test", what))
+        {
+            Con_Printf("menu_backloop_test: PASS %s\n", what);
+        }
+    };
+    // A place: closed (-1), a VR page (1000 + its number), another menu (its m_state).
+    const auto place = []() {
+        return key_dest != key_menu ? -1 : m_state == m_vr ? 1000 + ui().page : static_cast<int>(m_state);
+    };
+    const auto rowOn = [](int page, auto&& match) -> int {
+        const za::Vector<Item>& list = items(page);
+        for(int i = 0; i < static_cast<int>(list.size()); i++)
+        {
+            if(list[i].partOf == 0 && match(list[i]))
+            {
+                return i;
+            }
+        }
+        return -1;
+    };
+    // Opens `page` from the main menu (Options, then down the tree) and presses its row `row` (-1: skipped).
+    const auto pressRow = [](int page, int row) {
+        M_Menu_Main_f();
+        VR_Menu_Open();
+        openInTree(page);
+        if(row >= 0 && ui().page == page)
+        {
+            const Item item = items(page)[row]; // (a copy: the page may be rebuilt as the menu leaves)
+            change(item, 1);
+        }
+    };
+    // Back from what is shown now; `screen` the state the entry should show, `first` where the first Back goes.
+    const auto run = [&](const char* name, int screen, int first) {
+        char what[256];
+        const int start = place();
+        q_snprintf(what, sizeof(what), "%s: shows %d (wanted %d)", name, start, screen);
+        check(start == screen, what);
+        int seen[16];
+        int count = 0;
+        seen[count++] = start;
+        char chain[256];
+        q_snprintf(chain, sizeof(chain), "%d", start);
+        bool repeat = false, ended = false;
+        for(int press = 0; press < 8 && !ended; press++)
+        {
+            M_Keydown(press % 2 ? K_BBUTTON : K_ESCAPE, false);
+            const int now = place();
+            q_snprintf(chain + strlen(chain), sizeof(chain) - strlen(chain), " > %d", now);
+            if(press == 0)
+            {
+                q_snprintf(what, sizeof(what), "%s: the first Back to %d (wanted %d)", name, now, first);
+                check(now == first, what);
+            }
+            for(int i = 0; i < count; i++)
+            {
+                repeat = repeat || seen[i] == now;
+            }
+            seen[count++] = now;
+            ended = now == m_main || now == -1;
+        }
+        Con_Printf("menu_backloop_test: %s: %s\n", name, chain);
+        q_snprintf(what, sizeof(what), "%s: the main menu or closed, nothing twice (%s)", name, chain);
+        check(ended && !repeat, what);
+    };
+
+    const int controls = pageIndex(pageControlsDesktop);
+    const int loco = pageIndex(pageLocomotionSettings);
+    const int vrControls = pageIndex(pageVrsLocoControls);
+    const int keySetupId = M_Options_IdOf("OPT_CUSTOMIZE"), gamepadId = M_Options_IdOf("OPT_GAMEPAD");
+
+    // His report (2026-11-30): the main menu's Setup Bindings (no pad: Key Setup), Back.
+    M_Menu_Main_f();
+    qvr::bindpanel::setupBindings();
+    run("main menu Setup Bindings (keyboard)", m_keys, m_main);
+    M_Menu_Main_f();
+    check(qvr::bindsetup::open(qvr::bindsetup::Model::XboxOne), "the bind setup opens for a pad"); // (Setup Bindings, a pad in use)
+    run("main menu Setup Bindings (a pad)", m_bindsetup, m_main);
+
+    const int keyRow = rowOn(controls, [&](const Item& it) { return it.kind == Item::Classic && it.arg == keySetupId; });
+    const int padRow = rowOn(controls, [&](const Item& it) { return it.kind == Item::Classic && it.arg == gamepadId; });
+    check(keyRow >= 0 && padRow >= 0, "Keyboard, Mouse and Controller has Key Setup and Controller");
+    pressRow(controls, keyRow);
+    run("Options > Keyboard, Mouse and Controller > Key Setup", m_keys, 1000 + controls);
+    pressRow(controls, padRow);
+    run("Options > Keyboard, Mouse and Controller > Controller", m_gamepad, 1000 + controls);
+    pressRow(controls, padRow);
+    M_Menu_Calibration_f();
+    run("Controller > Calibration", m_calibration, m_gamepad);
+
+    const int flatRow = rowOn(loco, [](const Item& it) {
+        return it.kind == Item::Action && it.label && !ZA_STRNCMP(it.label, "Flat Keys", 9);
+    });
+    check(flatRow >= 0, "Locomotion has Flat Keys");
+    pressRow(loco, flatRow);
+    run("Locomotion > Flat Keys", m_keys, 1000 + loco);
+
+    const int bindRow = rowOn(vrControls, [](const Item& it) {
+        return it.kind == Item::Action && it.label && !ZA_STRCMP(it.label, "Controller Bindings");
+    });
+    check(bindRow >= 0, "VR Settings' Controls has Controller Bindings");
+    pressRow(vrControls, bindRow); // (flat with no pad: Key Setup; a headset: the controllers' screen)
+    run("Controls > Controller Bindings", m_state == m_bindsetup ? m_bindsetup : m_keys, 1000 + vrControls);
+
+    // From the game (menu_keys at the console): Options, then the main menu.
+    key_dest = key_game;
+    m_state = m_none;
+    M_Menu_Keys_f();
+    run("menu_keys from the game", m_keys, 1000 + PageMain);
+
+    // A corner jump out of Key Setup (opened from the main menu) to a VR page: Back to Key Setup, then the main menu.
+    M_Menu_Main_f();
+    qvr::bindpanel::setupBindings();
+    openFromAnywhere(vrControls);
+    run("Key Setup, a corner jump to Controls", 1000 + vrControls, m_keys);
+
+    // His report again, after all that (nothing stale left behind).
+    M_Menu_Main_f();
+    qvr::bindpanel::setupBindings();
+    run("main menu Setup Bindings again", m_keys, m_main);
+
+    key_dest = key_game;
+    m_state = m_none;
+    tally.verdict("menu_backloop_test");
 }
 
 // menu_vr changedtest (Misc/quakevr/menu_changed_test.sh; archive/REVIEW_NEXT_2026-11-18.md, finding 13): the menu's "changed"
@@ -6334,6 +6566,11 @@ void qvr::menu::command_f()
         anchorTest();
         return;
     }
+    if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "backlooptest"))
+    {
+        backLoopTest();
+        return;
+    }
     if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "pageresettest"))
     {
         pageResetTest();
@@ -6713,6 +6950,11 @@ extern "C" void VR_Menu_Draw()
     int& cursor = ui().cursors[ui().page];
     int& scroll = ui().scrolls[ui().page];
 
+    // A row the filter panel leaves out selected (a menu path, Search, menu_vr <page> <row>): kept shown.
+    if(filterKeepCursor(list, cursor))
+    {
+        (void)items(ui().page); // (the rows marked again)
+    }
     // A setting selected in a folded section (a menu path, Search, menu_vr <page> <row>): its section unfolds.
     if(cursor < static_cast<int>(list.size()) && list[cursor].folded && list[cursor].kind != Item::Header)
     {
@@ -6794,9 +7036,9 @@ extern "C" void VR_Menu_Draw()
     const bool rowSelected = !menuui::toolbarFocused();
     for(int i = scroll; i < n && i < scroll + rows; i++)
     {
-        if(list[i].kind != Item::Header && rowHeight(list, i) <= 0)
+        if(list[i].hidden || (list[i].kind != Item::Header && rowHeight(list, i) <= 0))
         {
-            continue; // (folded)
+            continue; // (folded, or left out by the filter panel)
         }
         if(i == ui().flashRow && ui().flashPage == ui().page)
         {
@@ -6810,7 +7052,7 @@ extern "C" void VR_Menu_Draw()
         ui().scrollbarX = q_min(midPos + 188, static_cast<int>(glcanvas.right) - 16);
         // Hovered (the laser or the mouse in its column, as a click takes it) or dragged: it looks so (VR_MenuDrawTextBox).
         const int trackBottom = l.listTop + 8 * trackRows(list);
-        const bool hovered = m_mousex >= ui().scrollbarX - 8 && m_mousey >= l.listTop && m_mousey < trackBottom;
+        const bool hovered = onScrollColumn(m_mousex) && m_mousey >= l.listTop && m_mousey < trackBottom;
         VR_MenuScrollbarState(ui().scrollGrab ? 2 : hovered ? 1 : 0, l.listTop, trackBottom);
         M_DrawTextBox(ui().scrollbarX - 4, l.listTop + y - 4, 0, height - 1);
     }
@@ -6828,7 +7070,8 @@ extern "C" void VR_Menu_Draw()
         }
     }
 
-    drawDropDown(); // over the rows and the help
+    drawFilterPanel(); // right of the scrollbar (vr_menu_filter.inc)
+    drawDropDown(); // over the rows, the help and the filter panel
 
     if(cursor < n && list[cursor].cvar)
     {
@@ -6883,13 +7126,17 @@ extern "C" void VR_Menu_Key(int key, int repeat)
     {
         return;
     }
+    if(filterKey(key))
+    {
+        return; // (the filter panel's: vr_menu_filter.inc)
+    }
 
     // A section's header while sections fold: Enter, a click or the trigger folds or unfolds it; left folds, right
     // unfolds.
     if(cursor < static_cast<int>(list.size()) && list[cursor].kind == Item::Header && foldsOn(ui().page))
     {
         int barY, barHeight;
-        const bool onBar = m_mousex >= ui().scrollbarX - 8 && scrollbar(list, barY, barHeight);
+        const bool onBar = onScrollColumn(m_mousex) && scrollbar(list, barY, barHeight);
         const bool click = key == K_MOUSE1 && !onBar && rowAt(m_mousey) == cursor;
         if(click || key == K_LEFTARROW || key == K_RIGHTARROW || key == K_ENTER || key == K_KP_ENTER || key == K_ABUTTON)
         {
@@ -6978,7 +7225,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
 
         case K_MOUSE1:
             // On the scrollbar: it is dragged.
-            if(int y, height; m_mousex >= ui().scrollbarX - 8 && scrollbar(list, y, height))
+            if(int y, height; onScrollColumn(m_mousex) && scrollbar(list, y, height))
             {
                 ui().scrollGrab = true;
                 scrollTo(m_mousey);
@@ -7077,11 +7324,16 @@ extern "C" void VR_Menu_Char(int key)
     {
         mapsTypeIn(static_cast<char>(key));
     }
+    if(key >= 32 && key < 127 && filterActive())
+    {
+        filterType(static_cast<char>(key)); // (the filter panel's box)
+    }
 }
 
 extern "C" int VR_Menu_TextEntry()
 {
-    return ui().page == pageIndex(pageSearch) || ui().page == pageIndex(pageConsole) || ui().page == pageIndex(pageMaps)
+    const bool filter = filterActive();
+    return ui().page == pageIndex(pageSearch) || ui().page == pageIndex(pageConsole) || ui().page == pageIndex(pageMaps) || filter
                ? TEXTMODE_NOPOPUP
                : TEXTMODE_OFF; // (the page's own keyboard)
 }
@@ -7127,6 +7379,11 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
             setSliderAt(list[cursor], cx);
         }
         return;
+    }
+
+    if(filterMouse(cx, cy))
+    {
+        return; // (over the filter panel: its part lit, the rows left alone)
     }
 
     iconRowMouse(list, cx, cy); // (over an icon picker: the picture under it outlined)

@@ -103,7 +103,6 @@ extern	cvar_t	r_slimealpha;
 extern	cvar_t	r_litwater;
 extern	cvar_t	r_dynamic;
 extern	cvar_t	r_novis;
-extern	cvar_t	r_scale;
 
 extern	cvar_t	r_oit;
 extern	cvar_t	r_alphasort;
@@ -764,12 +763,19 @@ typedef struct glframebufs_s {
 		GLuint		fbo_scene;
 		GLuint		fbo_composite;
 	}				oit;
+
+	// QVR (flatscale): the scene, OIT and resolved targets' size (the composite's is vid's) and the factor over vid's
+	// they were made at: the window's are larger with vr_flat_render_scale above 1 (VR_SceneTargetFactor)
+	int				scene_width, scene_height;
+	float			scene_factor;
 } glframebufs_t;
 
 extern glframebufs_t framebufs;
+extern int gl_framebufs_serial; // QVR (flatscale): one more each GL_CreateFrameBuffers (a texture name reused at another size)
 
 void GL_CreateFrameBuffers (void);
 void GL_DeleteFrameBuffers (void);
+void R_SceneDrawnSize (int *w, int *h); // QVR (flatscale): the part of the scene targets the view is drawn in (r_refdef.vrect / r_refdef.scale)
 
 void GLLight_CreateResources (void);
 void GLLight_DeleteResources (void);

@@ -1,0 +1,9028 @@
+// vr_melee.cpp -- the game code of QuakeC's vr_melee.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+constexpr int vr_rib_p0 = 7301;
+constexpr int vr_rib_p1 = 7445;
+constexpr int vr_rib_r = 7637;
+constexpr int vr_rib_i = 7589;
+constexpr int vr_rib_wd = 7685;
+constexpr int vr_rib_wn = 7877;
+constexpr int vr_rib_wat = 7733;
+constexpr int mh_cp = 6534;
+constexpr int mh_pp = 6507;
+constexpr int parm0 = 4;
+constexpr int parm1 = 7;
+constexpr int parm2 = 10;
+constexpr int parm3 = 13;
+constexpr int parm4 = 16;
+constexpr int vr_mpt_n = 7153;
+constexpr int return_ = 1;
+constexpr int vr_rib_n = 8021;
+} // namespace g
+namespace fld
+{
+constexpr int mh_n = 1183;
+constexpr int mh_thing = 1181;
+constexpr int mh_free = 1324;
+constexpr int mh_heavy2h = 1334;
+constexpr int mh_lenient = 1333;
+constexpr int mh_curve = 1335;
+constexpr int mh_vfar = 1292;
+constexpr int mh_vgrip = 1289;
+constexpr int mh_vnear = 1286;
+constexpr int mh_fast = 1329;
+constexpr int mh_time = 1178;
+constexpr int mh_ptime = 1179;
+constexpr int mh_vnear_last = 1295;
+constexpr int mh_vgrip_last = 1298;
+constexpr int mh_vfar_last = 1301;
+constexpr int mh_rnear = 1274;
+constexpr int mh_rgrip = 1277;
+constexpr int mh_rfar = 1280;
+constexpr int mh_rpunch = 1283;
+constexpr int mh_rwrist = 1619;
+constexpr int mh_near = 1262;
+constexpr int mh_pgrip = 1268;
+constexpr int mh_grip = 1265;
+constexpr int mh_far = 1271;
+constexpr int mh_dt = 1180;
+constexpr int mh_wid = 1182;
+constexpr int mh_hi = 1646;
+constexpr int mh_free_hs = 1325;
+constexpr int mh_free_tip = 1326;
+constexpr int mh_free_gw = 1327;
+constexpr int mh_free_back = 1328;
+constexpr int mh_bfrom = 1331;
+constexpr int mh_pole = 1332;
+constexpr int mh_pp = 1184;
+constexpr int mh_cp = 1211;
+constexpr int mh_hd_lo = 1238;
+constexpr int mh_hd_hi = 1241;
+constexpr int mh_bwidth = 1330;
+constexpr int mh_hd_pg = 1244;
+constexpr int mh_hd_pf = 1247;
+constexpr int mh_hd_py = 1250;
+constexpr int mh_hd_cg = 1253;
+constexpr int mh_hd_cf = 1256;
+constexpr int mh_hd_cy = 1259;
+constexpr int mh_part = 1360;
+constexpr int mh_kind = 1356;
+constexpr int mh_speed = 1169;
+constexpr int mh_dmgspeed = 1358;
+constexpr int mh_core = 1359;
+constexpr int mh_strength = 1357;
+constexpr int mh_way = 1361;
+constexpr int mh_c_f = 1376;
+constexpr int mh_bodyspeed = 1375;
+constexpr int mh_hit_e0 = 1347;
+constexpr int mh_hit_e1 = 1348;
+constexpr int mh_hit_e2 = 1349;
+constexpr int mh_hit_e3 = 1350;
+constexpr int mh_hit_e4 = 1351;
+constexpr int mh_hit_e5 = 1352;
+constexpr int mh_hit_e6 = 1353;
+constexpr int mh_hit_e7 = 1354;
+constexpr int mh_hit_n = 1345;
+constexpr int mh_hit_cap = 1346;
+constexpr int mh_hit_world = 1355;
+constexpr int mh_hit_ent = 1339;
+constexpr int mh_wall_time = 1304;
+constexpr int mh_wall_n = 1305;
+constexpr int mh_wall_vnear = 1308;
+constexpr int mh_wall_vgrip = 1311;
+constexpr int mh_wall_vfar = 1314;
+constexpr int mh_wall_on = 1323;
+constexpr int mh_hit_touch = 1344;
+constexpr int mh_pend_ent = 1388;
+constexpr int mh_c_ent = 1365;
+constexpr int mh_c_pos = 1366;
+constexpr int mh_c_dir = 1369;
+constexpr int mh_c_normal = 1372;
+constexpr int mh_pend_time = 1389;
+constexpr int mh_pend_pos = 1390;
+constexpr int mh_pend_dir = 1393;
+constexpr int mh_pend_kind = 1396;
+constexpr int mh_pend_strength = 1397;
+constexpr int mh_pend_speed = 1398;
+constexpr int mh_pend_dmgspeed = 1399;
+constexpr int mh_pend_core = 1400;
+constexpr int mh_pend_part = 1401;
+constexpr int mh_pend_way = 1402;
+constexpr int mh_c_blunt = 1377;
+} // namespace fld
+namespace qb
+{
+constexpr int error = 9;
+constexpr int sprintf = 65;
+constexpr int clientpref = 243;
+constexpr int makevectors = 2;
+constexpr int atan2 = 64;
+constexpr int dprint = 22;
+constexpr int meleewiggled = 286;
+constexpr int meleegripago = 287;
+constexpr int meleewristspeed = 285;
+constexpr int meleerun = 284;
+constexpr int meleearc = 288;
+constexpr int traceline = 15;
+constexpr int hitmodel_target = 209;
+constexpr int hitmodel_segment = 210;
+constexpr int lagcompbegin = 211;
+constexpr int lagcompend = 212;
+constexpr int findradius = 20;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_melee.qc:1262
+void ArraySet_vr_rib_p0 (float indexs___, glm::vec3 value___)
+{
+	QCPP_ENTERF(24795, 2);
+	// vector vr_rib_p0[48];
+	if (!(indexs___ < 0.0f))
+	{
+		if (!(indexs___ >= 48.0f))
+		{
+			if (indexs___ < 25.0f)
+			{
+				if (indexs___ < 13.0f)
+				{
+					if (indexs___ < 7.0f)
+					{
+						if (indexs___ < 4.0f)
+						{
+							if (indexs___ < 1.0f)
+							{
+								G->vr_rib_p0[0] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 2.0f)
+							{
+								G->vr_rib_p0[1] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 3.0f)
+							{
+								G->vr_rib_p0[2] = value___;
+								QCPP_LEAVE(); return;
+							}
+						}
+						if (indexs___ < 4.0f)
+						{
+							G->vr_rib_p0[3] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 5.0f)
+						{
+							G->vr_rib_p0[4] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 6.0f)
+						{
+							G->vr_rib_p0[5] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						if (indexs___ < 7.0f)
+						{
+							G->vr_rib_p0[6] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 8.0f)
+						{
+							G->vr_rib_p0[7] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 9.0f)
+						{
+							G->vr_rib_p0[8] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						G->vr_rib_p0[9] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 11.0f)
+					{
+						G->vr_rib_p0[10] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 12.0f)
+					{
+						G->vr_rib_p0[11] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 19.0f)
+				{
+					if (indexs___ < 16.0f)
+					{
+						if (indexs___ < 13.0f)
+						{
+							G->vr_rib_p0[12] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 14.0f)
+						{
+							G->vr_rib_p0[13] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 15.0f)
+						{
+							G->vr_rib_p0[14] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 16.0f)
+					{
+						G->vr_rib_p0[15] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 17.0f)
+					{
+						G->vr_rib_p0[16] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 18.0f)
+					{
+						G->vr_rib_p0[17] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					if (indexs___ < 19.0f)
+					{
+						G->vr_rib_p0[18] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 20.0f)
+					{
+						G->vr_rib_p0[19] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 21.0f)
+					{
+						G->vr_rib_p0[20] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					G->vr_rib_p0[21] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 23.0f)
+				{
+					G->vr_rib_p0[22] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 24.0f)
+				{
+					G->vr_rib_p0[23] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 37.0f)
+			{
+				if (indexs___ < 31.0f)
+				{
+					if (indexs___ < 28.0f)
+					{
+						if (indexs___ < 25.0f)
+						{
+							G->vr_rib_p0[24] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 26.0f)
+						{
+							G->vr_rib_p0[25] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 27.0f)
+						{
+							G->vr_rib_p0[26] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 28.0f)
+					{
+						G->vr_rib_p0[27] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 29.0f)
+					{
+						G->vr_rib_p0[28] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 30.0f)
+					{
+						G->vr_rib_p0[29] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					if (indexs___ < 31.0f)
+					{
+						G->vr_rib_p0[30] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 32.0f)
+					{
+						G->vr_rib_p0[31] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 33.0f)
+					{
+						G->vr_rib_p0[32] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					G->vr_rib_p0[33] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 35.0f)
+				{
+					G->vr_rib_p0[34] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 36.0f)
+				{
+					G->vr_rib_p0[35] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 43.0f)
+			{
+				if (indexs___ < 40.0f)
+				{
+					if (indexs___ < 37.0f)
+					{
+						G->vr_rib_p0[36] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 38.0f)
+					{
+						G->vr_rib_p0[37] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 39.0f)
+					{
+						G->vr_rib_p0[38] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 40.0f)
+				{
+					G->vr_rib_p0[39] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 41.0f)
+				{
+					G->vr_rib_p0[40] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 42.0f)
+				{
+					G->vr_rib_p0[41] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				if (indexs___ < 43.0f)
+				{
+					G->vr_rib_p0[42] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 44.0f)
+				{
+					G->vr_rib_p0[43] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 45.0f)
+				{
+					G->vr_rib_p0[44] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				G->vr_rib_p0[45] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 47.0f)
+			{
+				G->vr_rib_p0[46] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 48.0f)
+			{
+				G->vr_rib_p0[47] = value___;
+				QCPP_LEAVE(); return;
+			}
+		}
+	}
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1263
+void ArraySet_vr_rib_p1 (float indexs___, glm::vec3 value___)
+{
+	QCPP_ENTERF(24796, 2);
+	// vector vr_rib_p1[48];
+	if (!(indexs___ < 0.0f))
+	{
+		if (!(indexs___ >= 48.0f))
+		{
+			if (indexs___ < 25.0f)
+			{
+				if (indexs___ < 13.0f)
+				{
+					if (indexs___ < 7.0f)
+					{
+						if (indexs___ < 4.0f)
+						{
+							if (indexs___ < 1.0f)
+							{
+								G->vr_rib_p1[0] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 2.0f)
+							{
+								G->vr_rib_p1[1] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 3.0f)
+							{
+								G->vr_rib_p1[2] = value___;
+								QCPP_LEAVE(); return;
+							}
+						}
+						if (indexs___ < 4.0f)
+						{
+							G->vr_rib_p1[3] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 5.0f)
+						{
+							G->vr_rib_p1[4] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 6.0f)
+						{
+							G->vr_rib_p1[5] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						if (indexs___ < 7.0f)
+						{
+							G->vr_rib_p1[6] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 8.0f)
+						{
+							G->vr_rib_p1[7] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 9.0f)
+						{
+							G->vr_rib_p1[8] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						G->vr_rib_p1[9] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 11.0f)
+					{
+						G->vr_rib_p1[10] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 12.0f)
+					{
+						G->vr_rib_p1[11] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 19.0f)
+				{
+					if (indexs___ < 16.0f)
+					{
+						if (indexs___ < 13.0f)
+						{
+							G->vr_rib_p1[12] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 14.0f)
+						{
+							G->vr_rib_p1[13] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 15.0f)
+						{
+							G->vr_rib_p1[14] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 16.0f)
+					{
+						G->vr_rib_p1[15] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 17.0f)
+					{
+						G->vr_rib_p1[16] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 18.0f)
+					{
+						G->vr_rib_p1[17] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					if (indexs___ < 19.0f)
+					{
+						G->vr_rib_p1[18] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 20.0f)
+					{
+						G->vr_rib_p1[19] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 21.0f)
+					{
+						G->vr_rib_p1[20] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					G->vr_rib_p1[21] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 23.0f)
+				{
+					G->vr_rib_p1[22] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 24.0f)
+				{
+					G->vr_rib_p1[23] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 37.0f)
+			{
+				if (indexs___ < 31.0f)
+				{
+					if (indexs___ < 28.0f)
+					{
+						if (indexs___ < 25.0f)
+						{
+							G->vr_rib_p1[24] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 26.0f)
+						{
+							G->vr_rib_p1[25] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 27.0f)
+						{
+							G->vr_rib_p1[26] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 28.0f)
+					{
+						G->vr_rib_p1[27] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 29.0f)
+					{
+						G->vr_rib_p1[28] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 30.0f)
+					{
+						G->vr_rib_p1[29] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					if (indexs___ < 31.0f)
+					{
+						G->vr_rib_p1[30] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 32.0f)
+					{
+						G->vr_rib_p1[31] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 33.0f)
+					{
+						G->vr_rib_p1[32] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					G->vr_rib_p1[33] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 35.0f)
+				{
+					G->vr_rib_p1[34] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 36.0f)
+				{
+					G->vr_rib_p1[35] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 43.0f)
+			{
+				if (indexs___ < 40.0f)
+				{
+					if (indexs___ < 37.0f)
+					{
+						G->vr_rib_p1[36] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 38.0f)
+					{
+						G->vr_rib_p1[37] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 39.0f)
+					{
+						G->vr_rib_p1[38] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 40.0f)
+				{
+					G->vr_rib_p1[39] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 41.0f)
+				{
+					G->vr_rib_p1[40] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 42.0f)
+				{
+					G->vr_rib_p1[41] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				if (indexs___ < 43.0f)
+				{
+					G->vr_rib_p1[42] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 44.0f)
+				{
+					G->vr_rib_p1[43] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 45.0f)
+				{
+					G->vr_rib_p1[44] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				G->vr_rib_p1[45] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 47.0f)
+			{
+				G->vr_rib_p1[46] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 48.0f)
+			{
+				G->vr_rib_p1[47] = value___;
+				QCPP_LEAVE(); return;
+			}
+		}
+	}
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1264
+void ArraySet_vr_rib_i (float indexs___, float value___)
+{
+	QCPP_ENTERF(24797, 2);
+	// float vr_rib_i[48];
+	if (!(indexs___ < 0.0f))
+	{
+		if (!(indexs___ >= 48.0f))
+		{
+			if (indexs___ < 25.0f)
+			{
+				if (indexs___ < 13.0f)
+				{
+					if (indexs___ < 7.0f)
+					{
+						if (indexs___ < 4.0f)
+						{
+							if (indexs___ < 1.0f)
+							{
+								G->vr_rib_i[0] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 2.0f)
+							{
+								G->vr_rib_i[1] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 3.0f)
+							{
+								G->vr_rib_i[2] = value___;
+								QCPP_LEAVE(); return;
+							}
+						}
+						if (indexs___ < 4.0f)
+						{
+							G->vr_rib_i[3] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 5.0f)
+						{
+							G->vr_rib_i[4] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 6.0f)
+						{
+							G->vr_rib_i[5] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						if (indexs___ < 7.0f)
+						{
+							G->vr_rib_i[6] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 8.0f)
+						{
+							G->vr_rib_i[7] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 9.0f)
+						{
+							G->vr_rib_i[8] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						G->vr_rib_i[9] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 11.0f)
+					{
+						G->vr_rib_i[10] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 12.0f)
+					{
+						G->vr_rib_i[11] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 19.0f)
+				{
+					if (indexs___ < 16.0f)
+					{
+						if (indexs___ < 13.0f)
+						{
+							G->vr_rib_i[12] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 14.0f)
+						{
+							G->vr_rib_i[13] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 15.0f)
+						{
+							G->vr_rib_i[14] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 16.0f)
+					{
+						G->vr_rib_i[15] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 17.0f)
+					{
+						G->vr_rib_i[16] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 18.0f)
+					{
+						G->vr_rib_i[17] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					if (indexs___ < 19.0f)
+					{
+						G->vr_rib_i[18] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 20.0f)
+					{
+						G->vr_rib_i[19] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 21.0f)
+					{
+						G->vr_rib_i[20] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					G->vr_rib_i[21] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 23.0f)
+				{
+					G->vr_rib_i[22] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 24.0f)
+				{
+					G->vr_rib_i[23] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 37.0f)
+			{
+				if (indexs___ < 31.0f)
+				{
+					if (indexs___ < 28.0f)
+					{
+						if (indexs___ < 25.0f)
+						{
+							G->vr_rib_i[24] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 26.0f)
+						{
+							G->vr_rib_i[25] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 27.0f)
+						{
+							G->vr_rib_i[26] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 28.0f)
+					{
+						G->vr_rib_i[27] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 29.0f)
+					{
+						G->vr_rib_i[28] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 30.0f)
+					{
+						G->vr_rib_i[29] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					if (indexs___ < 31.0f)
+					{
+						G->vr_rib_i[30] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 32.0f)
+					{
+						G->vr_rib_i[31] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 33.0f)
+					{
+						G->vr_rib_i[32] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					G->vr_rib_i[33] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 35.0f)
+				{
+					G->vr_rib_i[34] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 36.0f)
+				{
+					G->vr_rib_i[35] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 43.0f)
+			{
+				if (indexs___ < 40.0f)
+				{
+					if (indexs___ < 37.0f)
+					{
+						G->vr_rib_i[36] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 38.0f)
+					{
+						G->vr_rib_i[37] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 39.0f)
+					{
+						G->vr_rib_i[38] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 40.0f)
+				{
+					G->vr_rib_i[39] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 41.0f)
+				{
+					G->vr_rib_i[40] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 42.0f)
+				{
+					G->vr_rib_i[41] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				if (indexs___ < 43.0f)
+				{
+					G->vr_rib_i[42] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 44.0f)
+				{
+					G->vr_rib_i[43] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 45.0f)
+				{
+					G->vr_rib_i[44] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				G->vr_rib_i[45] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 47.0f)
+			{
+				G->vr_rib_i[46] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 48.0f)
+			{
+				G->vr_rib_i[47] = value___;
+				QCPP_LEAVE(); return;
+			}
+		}
+	}
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1265
+void ArraySet_vr_rib_r (float indexs___, float value___)
+{
+	QCPP_ENTERF(24798, 2);
+	// float vr_rib_r[48];
+	if (!(indexs___ < 0.0f))
+	{
+		if (!(indexs___ >= 48.0f))
+		{
+			if (indexs___ < 25.0f)
+			{
+				if (indexs___ < 13.0f)
+				{
+					if (indexs___ < 7.0f)
+					{
+						if (indexs___ < 4.0f)
+						{
+							if (indexs___ < 1.0f)
+							{
+								G->vr_rib_r[0] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 2.0f)
+							{
+								G->vr_rib_r[1] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 3.0f)
+							{
+								G->vr_rib_r[2] = value___;
+								QCPP_LEAVE(); return;
+							}
+						}
+						if (indexs___ < 4.0f)
+						{
+							G->vr_rib_r[3] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 5.0f)
+						{
+							G->vr_rib_r[4] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 6.0f)
+						{
+							G->vr_rib_r[5] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						if (indexs___ < 7.0f)
+						{
+							G->vr_rib_r[6] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 8.0f)
+						{
+							G->vr_rib_r[7] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 9.0f)
+						{
+							G->vr_rib_r[8] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						G->vr_rib_r[9] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 11.0f)
+					{
+						G->vr_rib_r[10] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 12.0f)
+					{
+						G->vr_rib_r[11] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 19.0f)
+				{
+					if (indexs___ < 16.0f)
+					{
+						if (indexs___ < 13.0f)
+						{
+							G->vr_rib_r[12] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 14.0f)
+						{
+							G->vr_rib_r[13] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 15.0f)
+						{
+							G->vr_rib_r[14] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 16.0f)
+					{
+						G->vr_rib_r[15] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 17.0f)
+					{
+						G->vr_rib_r[16] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 18.0f)
+					{
+						G->vr_rib_r[17] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					if (indexs___ < 19.0f)
+					{
+						G->vr_rib_r[18] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 20.0f)
+					{
+						G->vr_rib_r[19] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 21.0f)
+					{
+						G->vr_rib_r[20] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					G->vr_rib_r[21] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 23.0f)
+				{
+					G->vr_rib_r[22] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 24.0f)
+				{
+					G->vr_rib_r[23] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 37.0f)
+			{
+				if (indexs___ < 31.0f)
+				{
+					if (indexs___ < 28.0f)
+					{
+						if (indexs___ < 25.0f)
+						{
+							G->vr_rib_r[24] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 26.0f)
+						{
+							G->vr_rib_r[25] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 27.0f)
+						{
+							G->vr_rib_r[26] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 28.0f)
+					{
+						G->vr_rib_r[27] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 29.0f)
+					{
+						G->vr_rib_r[28] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 30.0f)
+					{
+						G->vr_rib_r[29] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					if (indexs___ < 31.0f)
+					{
+						G->vr_rib_r[30] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 32.0f)
+					{
+						G->vr_rib_r[31] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 33.0f)
+					{
+						G->vr_rib_r[32] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					G->vr_rib_r[33] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 35.0f)
+				{
+					G->vr_rib_r[34] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 36.0f)
+				{
+					G->vr_rib_r[35] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 43.0f)
+			{
+				if (indexs___ < 40.0f)
+				{
+					if (indexs___ < 37.0f)
+					{
+						G->vr_rib_r[36] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 38.0f)
+					{
+						G->vr_rib_r[37] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 39.0f)
+					{
+						G->vr_rib_r[38] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 40.0f)
+				{
+					G->vr_rib_r[39] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 41.0f)
+				{
+					G->vr_rib_r[40] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 42.0f)
+				{
+					G->vr_rib_r[41] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				if (indexs___ < 43.0f)
+				{
+					G->vr_rib_r[42] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 44.0f)
+				{
+					G->vr_rib_r[43] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 45.0f)
+				{
+					G->vr_rib_r[44] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				G->vr_rib_r[45] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 47.0f)
+			{
+				G->vr_rib_r[46] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 48.0f)
+			{
+				G->vr_rib_r[47] = value___;
+				QCPP_LEAVE(); return;
+			}
+		}
+	}
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	QCPP_LEAVE(); return;
+}
+
+
+// vr_melee.qc:1262
+void ArrayGet_vr_rib_p0 (float __indexg)
+{
+	QCPP_ENTERF(24801, 2);
+	// vector vr_rib_p0[48];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 25.0f)
+		{
+			if (__indexg < 13.0f)
+			{
+				if (__indexg < 7.0f)
+				{
+					if (__indexg < 4.0f)
+					{
+						if (__indexg < 1.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_p0); return;
+						}
+						if (__indexg < 2.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_p0 + 3); return;
+						}
+						if (__indexg < 3.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_p0 + 6); return;
+						}
+					}
+					if (__indexg < 4.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 9); return;
+					}
+					if (__indexg < 5.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 12); return;
+					}
+					if (__indexg < 6.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 15); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					if (__indexg < 7.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 18); return;
+					}
+					if (__indexg < 8.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 21); return;
+					}
+					if (__indexg < 9.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 24); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 27); return;
+				}
+				if (__indexg < 11.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 30); return;
+				}
+				if (__indexg < 12.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 33); return;
+				}
+			}
+			if (__indexg < 19.0f)
+			{
+				if (__indexg < 16.0f)
+				{
+					if (__indexg < 13.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 36); return;
+					}
+					if (__indexg < 14.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 39); return;
+					}
+					if (__indexg < 15.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 42); return;
+					}
+				}
+				if (__indexg < 16.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 45); return;
+				}
+				if (__indexg < 17.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 48); return;
+				}
+				if (__indexg < 18.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 51); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				if (__indexg < 19.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 54); return;
+				}
+				if (__indexg < 20.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 57); return;
+				}
+				if (__indexg < 21.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 60); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 63); return;
+			}
+			if (__indexg < 23.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 66); return;
+			}
+			if (__indexg < 24.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 69); return;
+			}
+		}
+		if (__indexg < 37.0f)
+		{
+			if (__indexg < 31.0f)
+			{
+				if (__indexg < 28.0f)
+				{
+					if (__indexg < 25.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 72); return;
+					}
+					if (__indexg < 26.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 75); return;
+					}
+					if (__indexg < 27.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p0 + 78); return;
+					}
+				}
+				if (__indexg < 28.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 81); return;
+				}
+				if (__indexg < 29.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 84); return;
+				}
+				if (__indexg < 30.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 87); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				if (__indexg < 31.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 90); return;
+				}
+				if (__indexg < 32.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 93); return;
+				}
+				if (__indexg < 33.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 96); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 99); return;
+			}
+			if (__indexg < 35.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 102); return;
+			}
+			if (__indexg < 36.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 105); return;
+			}
+		}
+		if (__indexg < 43.0f)
+		{
+			if (__indexg < 40.0f)
+			{
+				if (__indexg < 37.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 108); return;
+				}
+				if (__indexg < 38.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 111); return;
+				}
+				if (__indexg < 39.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p0 + 114); return;
+				}
+			}
+			if (__indexg < 40.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 117); return;
+			}
+			if (__indexg < 41.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 120); return;
+			}
+			if (__indexg < 42.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 123); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			if (__indexg < 43.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 126); return;
+			}
+			if (__indexg < 44.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 129); return;
+			}
+			if (__indexg < 45.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p0 + 132); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_p0 + 135); return;
+		}
+		if (__indexg < 47.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_p0 + 138); return;
+		}
+		if (__indexg < 48.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_p0 + 141); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QCPP_RETURNG(g::vr_rib_p0 + 141); return;
+}
+
+// vr_melee.qc:1263
+void ArrayGet_vr_rib_p1 (float __indexg)
+{
+	QCPP_ENTERF(24802, 2);
+	// vector vr_rib_p1[48];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 25.0f)
+		{
+			if (__indexg < 13.0f)
+			{
+				if (__indexg < 7.0f)
+				{
+					if (__indexg < 4.0f)
+					{
+						if (__indexg < 1.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_p1); return;
+						}
+						if (__indexg < 2.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_p1 + 3); return;
+						}
+						if (__indexg < 3.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_p1 + 6); return;
+						}
+					}
+					if (__indexg < 4.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 9); return;
+					}
+					if (__indexg < 5.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 12); return;
+					}
+					if (__indexg < 6.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 15); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					if (__indexg < 7.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 18); return;
+					}
+					if (__indexg < 8.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 21); return;
+					}
+					if (__indexg < 9.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 24); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 27); return;
+				}
+				if (__indexg < 11.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 30); return;
+				}
+				if (__indexg < 12.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 33); return;
+				}
+			}
+			if (__indexg < 19.0f)
+			{
+				if (__indexg < 16.0f)
+				{
+					if (__indexg < 13.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 36); return;
+					}
+					if (__indexg < 14.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 39); return;
+					}
+					if (__indexg < 15.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 42); return;
+					}
+				}
+				if (__indexg < 16.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 45); return;
+				}
+				if (__indexg < 17.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 48); return;
+				}
+				if (__indexg < 18.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 51); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				if (__indexg < 19.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 54); return;
+				}
+				if (__indexg < 20.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 57); return;
+				}
+				if (__indexg < 21.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 60); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 63); return;
+			}
+			if (__indexg < 23.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 66); return;
+			}
+			if (__indexg < 24.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 69); return;
+			}
+		}
+		if (__indexg < 37.0f)
+		{
+			if (__indexg < 31.0f)
+			{
+				if (__indexg < 28.0f)
+				{
+					if (__indexg < 25.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 72); return;
+					}
+					if (__indexg < 26.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 75); return;
+					}
+					if (__indexg < 27.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_p1 + 78); return;
+					}
+				}
+				if (__indexg < 28.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 81); return;
+				}
+				if (__indexg < 29.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 84); return;
+				}
+				if (__indexg < 30.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 87); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				if (__indexg < 31.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 90); return;
+				}
+				if (__indexg < 32.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 93); return;
+				}
+				if (__indexg < 33.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 96); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 99); return;
+			}
+			if (__indexg < 35.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 102); return;
+			}
+			if (__indexg < 36.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 105); return;
+			}
+		}
+		if (__indexg < 43.0f)
+		{
+			if (__indexg < 40.0f)
+			{
+				if (__indexg < 37.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 108); return;
+				}
+				if (__indexg < 38.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 111); return;
+				}
+				if (__indexg < 39.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_p1 + 114); return;
+				}
+			}
+			if (__indexg < 40.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 117); return;
+			}
+			if (__indexg < 41.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 120); return;
+			}
+			if (__indexg < 42.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 123); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			if (__indexg < 43.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 126); return;
+			}
+			if (__indexg < 44.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 129); return;
+			}
+			if (__indexg < 45.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_p1 + 132); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_p1 + 135); return;
+		}
+		if (__indexg < 47.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_p1 + 138); return;
+		}
+		if (__indexg < 48.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_p1 + 141); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QCPP_RETURNG(g::vr_rib_p1 + 141); return;
+}
+
+// vr_melee.qc:1265
+void ArrayGet_vr_rib_r (float __indexg)
+{
+	QCPP_ENTERF(24803, 2);
+	// float vr_rib_r[48];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 25.0f)
+		{
+			if (__indexg < 13.0f)
+			{
+				if (__indexg < 7.0f)
+				{
+					if (__indexg < 4.0f)
+					{
+						if (__indexg < 1.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_r); return;
+						}
+						if (__indexg < 2.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_r + 1); return;
+						}
+						if (__indexg < 3.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_r + 2); return;
+						}
+					}
+					if (__indexg < 4.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 3); return;
+					}
+					if (__indexg < 5.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 4); return;
+					}
+					if (__indexg < 6.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 5); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					if (__indexg < 7.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 6); return;
+					}
+					if (__indexg < 8.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 7); return;
+					}
+					if (__indexg < 9.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 8); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 9); return;
+				}
+				if (__indexg < 11.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 10); return;
+				}
+				if (__indexg < 12.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 11); return;
+				}
+			}
+			if (__indexg < 19.0f)
+			{
+				if (__indexg < 16.0f)
+				{
+					if (__indexg < 13.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 12); return;
+					}
+					if (__indexg < 14.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 13); return;
+					}
+					if (__indexg < 15.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 14); return;
+					}
+				}
+				if (__indexg < 16.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 15); return;
+				}
+				if (__indexg < 17.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 16); return;
+				}
+				if (__indexg < 18.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 17); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				if (__indexg < 19.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 18); return;
+				}
+				if (__indexg < 20.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 19); return;
+				}
+				if (__indexg < 21.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 20); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 21); return;
+			}
+			if (__indexg < 23.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 22); return;
+			}
+			if (__indexg < 24.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 23); return;
+			}
+		}
+		if (__indexg < 37.0f)
+		{
+			if (__indexg < 31.0f)
+			{
+				if (__indexg < 28.0f)
+				{
+					if (__indexg < 25.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 24); return;
+					}
+					if (__indexg < 26.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 25); return;
+					}
+					if (__indexg < 27.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_r + 26); return;
+					}
+				}
+				if (__indexg < 28.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 27); return;
+				}
+				if (__indexg < 29.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 28); return;
+				}
+				if (__indexg < 30.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 29); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				if (__indexg < 31.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 30); return;
+				}
+				if (__indexg < 32.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 31); return;
+				}
+				if (__indexg < 33.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 32); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 33); return;
+			}
+			if (__indexg < 35.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 34); return;
+			}
+			if (__indexg < 36.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 35); return;
+			}
+		}
+		if (__indexg < 43.0f)
+		{
+			if (__indexg < 40.0f)
+			{
+				if (__indexg < 37.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 36); return;
+				}
+				if (__indexg < 38.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 37); return;
+				}
+				if (__indexg < 39.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_r + 38); return;
+				}
+			}
+			if (__indexg < 40.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 39); return;
+			}
+			if (__indexg < 41.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 40); return;
+			}
+			if (__indexg < 42.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 41); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			if (__indexg < 43.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 42); return;
+			}
+			if (__indexg < 44.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 43); return;
+			}
+			if (__indexg < 45.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_r + 44); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_r + 45); return;
+		}
+		if (__indexg < 47.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_r + 46); return;
+		}
+		if (__indexg < 48.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_r + 47); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QCPP_RETURNG(g::vr_rib_r + 47); return;
+}
+
+// vr_melee.qc:1266
+void ArraySet_vr_rib_wd (float indexs___, float value___)
+{
+	QCPP_ENTERF(24804, 2);
+	// float vr_rib_wd[48];
+	if (!(indexs___ < 0.0f))
+	{
+		if (!(indexs___ >= 48.0f))
+		{
+			if (indexs___ < 25.0f)
+			{
+				if (indexs___ < 13.0f)
+				{
+					if (indexs___ < 7.0f)
+					{
+						if (indexs___ < 4.0f)
+						{
+							if (indexs___ < 1.0f)
+							{
+								G->vr_rib_wd[0] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 2.0f)
+							{
+								G->vr_rib_wd[1] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 3.0f)
+							{
+								G->vr_rib_wd[2] = value___;
+								QCPP_LEAVE(); return;
+							}
+						}
+						if (indexs___ < 4.0f)
+						{
+							G->vr_rib_wd[3] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 5.0f)
+						{
+							G->vr_rib_wd[4] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 6.0f)
+						{
+							G->vr_rib_wd[5] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						if (indexs___ < 7.0f)
+						{
+							G->vr_rib_wd[6] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 8.0f)
+						{
+							G->vr_rib_wd[7] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 9.0f)
+						{
+							G->vr_rib_wd[8] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						G->vr_rib_wd[9] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 11.0f)
+					{
+						G->vr_rib_wd[10] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 12.0f)
+					{
+						G->vr_rib_wd[11] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 19.0f)
+				{
+					if (indexs___ < 16.0f)
+					{
+						if (indexs___ < 13.0f)
+						{
+							G->vr_rib_wd[12] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 14.0f)
+						{
+							G->vr_rib_wd[13] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 15.0f)
+						{
+							G->vr_rib_wd[14] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 16.0f)
+					{
+						G->vr_rib_wd[15] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 17.0f)
+					{
+						G->vr_rib_wd[16] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 18.0f)
+					{
+						G->vr_rib_wd[17] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					if (indexs___ < 19.0f)
+					{
+						G->vr_rib_wd[18] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 20.0f)
+					{
+						G->vr_rib_wd[19] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 21.0f)
+					{
+						G->vr_rib_wd[20] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					G->vr_rib_wd[21] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 23.0f)
+				{
+					G->vr_rib_wd[22] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 24.0f)
+				{
+					G->vr_rib_wd[23] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 37.0f)
+			{
+				if (indexs___ < 31.0f)
+				{
+					if (indexs___ < 28.0f)
+					{
+						if (indexs___ < 25.0f)
+						{
+							G->vr_rib_wd[24] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 26.0f)
+						{
+							G->vr_rib_wd[25] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 27.0f)
+						{
+							G->vr_rib_wd[26] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 28.0f)
+					{
+						G->vr_rib_wd[27] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 29.0f)
+					{
+						G->vr_rib_wd[28] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 30.0f)
+					{
+						G->vr_rib_wd[29] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					if (indexs___ < 31.0f)
+					{
+						G->vr_rib_wd[30] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 32.0f)
+					{
+						G->vr_rib_wd[31] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 33.0f)
+					{
+						G->vr_rib_wd[32] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					G->vr_rib_wd[33] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 35.0f)
+				{
+					G->vr_rib_wd[34] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 36.0f)
+				{
+					G->vr_rib_wd[35] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 43.0f)
+			{
+				if (indexs___ < 40.0f)
+				{
+					if (indexs___ < 37.0f)
+					{
+						G->vr_rib_wd[36] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 38.0f)
+					{
+						G->vr_rib_wd[37] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 39.0f)
+					{
+						G->vr_rib_wd[38] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 40.0f)
+				{
+					G->vr_rib_wd[39] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 41.0f)
+				{
+					G->vr_rib_wd[40] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 42.0f)
+				{
+					G->vr_rib_wd[41] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				if (indexs___ < 43.0f)
+				{
+					G->vr_rib_wd[42] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 44.0f)
+				{
+					G->vr_rib_wd[43] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 45.0f)
+				{
+					G->vr_rib_wd[44] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				G->vr_rib_wd[45] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 47.0f)
+			{
+				G->vr_rib_wd[46] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 48.0f)
+			{
+				G->vr_rib_wd[47] = value___;
+				QCPP_LEAVE(); return;
+			}
+		}
+	}
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1264
+void ArrayGet_vr_rib_i (float __indexg)
+{
+	QCPP_ENTERF(24805, 2);
+	// float vr_rib_i[48];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 25.0f)
+		{
+			if (__indexg < 13.0f)
+			{
+				if (__indexg < 7.0f)
+				{
+					if (__indexg < 4.0f)
+					{
+						if (__indexg < 1.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_i); return;
+						}
+						if (__indexg < 2.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_i + 1); return;
+						}
+						if (__indexg < 3.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_i + 2); return;
+						}
+					}
+					if (__indexg < 4.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 3); return;
+					}
+					if (__indexg < 5.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 4); return;
+					}
+					if (__indexg < 6.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 5); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					if (__indexg < 7.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 6); return;
+					}
+					if (__indexg < 8.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 7); return;
+					}
+					if (__indexg < 9.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 8); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 9); return;
+				}
+				if (__indexg < 11.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 10); return;
+				}
+				if (__indexg < 12.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 11); return;
+				}
+			}
+			if (__indexg < 19.0f)
+			{
+				if (__indexg < 16.0f)
+				{
+					if (__indexg < 13.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 12); return;
+					}
+					if (__indexg < 14.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 13); return;
+					}
+					if (__indexg < 15.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 14); return;
+					}
+				}
+				if (__indexg < 16.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 15); return;
+				}
+				if (__indexg < 17.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 16); return;
+				}
+				if (__indexg < 18.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 17); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				if (__indexg < 19.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 18); return;
+				}
+				if (__indexg < 20.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 19); return;
+				}
+				if (__indexg < 21.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 20); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 21); return;
+			}
+			if (__indexg < 23.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 22); return;
+			}
+			if (__indexg < 24.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 23); return;
+			}
+		}
+		if (__indexg < 37.0f)
+		{
+			if (__indexg < 31.0f)
+			{
+				if (__indexg < 28.0f)
+				{
+					if (__indexg < 25.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 24); return;
+					}
+					if (__indexg < 26.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 25); return;
+					}
+					if (__indexg < 27.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_i + 26); return;
+					}
+				}
+				if (__indexg < 28.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 27); return;
+				}
+				if (__indexg < 29.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 28); return;
+				}
+				if (__indexg < 30.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 29); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				if (__indexg < 31.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 30); return;
+				}
+				if (__indexg < 32.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 31); return;
+				}
+				if (__indexg < 33.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 32); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 33); return;
+			}
+			if (__indexg < 35.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 34); return;
+			}
+			if (__indexg < 36.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 35); return;
+			}
+		}
+		if (__indexg < 43.0f)
+		{
+			if (__indexg < 40.0f)
+			{
+				if (__indexg < 37.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 36); return;
+				}
+				if (__indexg < 38.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 37); return;
+				}
+				if (__indexg < 39.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_i + 38); return;
+				}
+			}
+			if (__indexg < 40.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 39); return;
+			}
+			if (__indexg < 41.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 40); return;
+			}
+			if (__indexg < 42.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 41); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			if (__indexg < 43.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 42); return;
+			}
+			if (__indexg < 44.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 43); return;
+			}
+			if (__indexg < 45.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_i + 44); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_i + 45); return;
+		}
+		if (__indexg < 47.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_i + 46); return;
+		}
+		if (__indexg < 48.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_i + 47); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QCPP_RETURNG(g::vr_rib_i + 47); return;
+}
+
+// vr_melee.qc:1267
+void ArraySet_vr_rib_wat (float indexs___, glm::vec3 value___)
+{
+	QCPP_ENTERF(24806, 2);
+	// vector vr_rib_wat[48];
+	if (!(indexs___ < 0.0f))
+	{
+		if (!(indexs___ >= 48.0f))
+		{
+			if (indexs___ < 25.0f)
+			{
+				if (indexs___ < 13.0f)
+				{
+					if (indexs___ < 7.0f)
+					{
+						if (indexs___ < 4.0f)
+						{
+							if (indexs___ < 1.0f)
+							{
+								G->vr_rib_wat[0] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 2.0f)
+							{
+								G->vr_rib_wat[1] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 3.0f)
+							{
+								G->vr_rib_wat[2] = value___;
+								QCPP_LEAVE(); return;
+							}
+						}
+						if (indexs___ < 4.0f)
+						{
+							G->vr_rib_wat[3] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 5.0f)
+						{
+							G->vr_rib_wat[4] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 6.0f)
+						{
+							G->vr_rib_wat[5] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						if (indexs___ < 7.0f)
+						{
+							G->vr_rib_wat[6] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 8.0f)
+						{
+							G->vr_rib_wat[7] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 9.0f)
+						{
+							G->vr_rib_wat[8] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						G->vr_rib_wat[9] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 11.0f)
+					{
+						G->vr_rib_wat[10] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 12.0f)
+					{
+						G->vr_rib_wat[11] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 19.0f)
+				{
+					if (indexs___ < 16.0f)
+					{
+						if (indexs___ < 13.0f)
+						{
+							G->vr_rib_wat[12] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 14.0f)
+						{
+							G->vr_rib_wat[13] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 15.0f)
+						{
+							G->vr_rib_wat[14] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 16.0f)
+					{
+						G->vr_rib_wat[15] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 17.0f)
+					{
+						G->vr_rib_wat[16] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 18.0f)
+					{
+						G->vr_rib_wat[17] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					if (indexs___ < 19.0f)
+					{
+						G->vr_rib_wat[18] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 20.0f)
+					{
+						G->vr_rib_wat[19] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 21.0f)
+					{
+						G->vr_rib_wat[20] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					G->vr_rib_wat[21] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 23.0f)
+				{
+					G->vr_rib_wat[22] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 24.0f)
+				{
+					G->vr_rib_wat[23] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 37.0f)
+			{
+				if (indexs___ < 31.0f)
+				{
+					if (indexs___ < 28.0f)
+					{
+						if (indexs___ < 25.0f)
+						{
+							G->vr_rib_wat[24] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 26.0f)
+						{
+							G->vr_rib_wat[25] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 27.0f)
+						{
+							G->vr_rib_wat[26] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 28.0f)
+					{
+						G->vr_rib_wat[27] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 29.0f)
+					{
+						G->vr_rib_wat[28] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 30.0f)
+					{
+						G->vr_rib_wat[29] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					if (indexs___ < 31.0f)
+					{
+						G->vr_rib_wat[30] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 32.0f)
+					{
+						G->vr_rib_wat[31] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 33.0f)
+					{
+						G->vr_rib_wat[32] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					G->vr_rib_wat[33] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 35.0f)
+				{
+					G->vr_rib_wat[34] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 36.0f)
+				{
+					G->vr_rib_wat[35] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 43.0f)
+			{
+				if (indexs___ < 40.0f)
+				{
+					if (indexs___ < 37.0f)
+					{
+						G->vr_rib_wat[36] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 38.0f)
+					{
+						G->vr_rib_wat[37] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 39.0f)
+					{
+						G->vr_rib_wat[38] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 40.0f)
+				{
+					G->vr_rib_wat[39] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 41.0f)
+				{
+					G->vr_rib_wat[40] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 42.0f)
+				{
+					G->vr_rib_wat[41] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				if (indexs___ < 43.0f)
+				{
+					G->vr_rib_wat[42] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 44.0f)
+				{
+					G->vr_rib_wat[43] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 45.0f)
+				{
+					G->vr_rib_wat[44] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				G->vr_rib_wat[45] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 47.0f)
+			{
+				G->vr_rib_wat[46] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 48.0f)
+			{
+				G->vr_rib_wat[47] = value___;
+				QCPP_LEAVE(); return;
+			}
+		}
+	}
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1268
+void ArraySet_vr_rib_wn (float indexs___, glm::vec3 value___)
+{
+	QCPP_ENTERF(24807, 2);
+	// vector vr_rib_wn[48];
+	if (!(indexs___ < 0.0f))
+	{
+		if (!(indexs___ >= 48.0f))
+		{
+			if (indexs___ < 25.0f)
+			{
+				if (indexs___ < 13.0f)
+				{
+					if (indexs___ < 7.0f)
+					{
+						if (indexs___ < 4.0f)
+						{
+							if (indexs___ < 1.0f)
+							{
+								G->vr_rib_wn[0] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 2.0f)
+							{
+								G->vr_rib_wn[1] = value___;
+								QCPP_LEAVE(); return;
+							}
+							if (indexs___ < 3.0f)
+							{
+								G->vr_rib_wn[2] = value___;
+								QCPP_LEAVE(); return;
+							}
+						}
+						if (indexs___ < 4.0f)
+						{
+							G->vr_rib_wn[3] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 5.0f)
+						{
+							G->vr_rib_wn[4] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 6.0f)
+						{
+							G->vr_rib_wn[5] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						if (indexs___ < 7.0f)
+						{
+							G->vr_rib_wn[6] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 8.0f)
+						{
+							G->vr_rib_wn[7] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 9.0f)
+						{
+							G->vr_rib_wn[8] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 10.0f)
+					{
+						G->vr_rib_wn[9] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 11.0f)
+					{
+						G->vr_rib_wn[10] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 12.0f)
+					{
+						G->vr_rib_wn[11] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 19.0f)
+				{
+					if (indexs___ < 16.0f)
+					{
+						if (indexs___ < 13.0f)
+						{
+							G->vr_rib_wn[12] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 14.0f)
+						{
+							G->vr_rib_wn[13] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 15.0f)
+						{
+							G->vr_rib_wn[14] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 16.0f)
+					{
+						G->vr_rib_wn[15] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 17.0f)
+					{
+						G->vr_rib_wn[16] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 18.0f)
+					{
+						G->vr_rib_wn[17] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					if (indexs___ < 19.0f)
+					{
+						G->vr_rib_wn[18] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 20.0f)
+					{
+						G->vr_rib_wn[19] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 21.0f)
+					{
+						G->vr_rib_wn[20] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 22.0f)
+				{
+					G->vr_rib_wn[21] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 23.0f)
+				{
+					G->vr_rib_wn[22] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 24.0f)
+				{
+					G->vr_rib_wn[23] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 37.0f)
+			{
+				if (indexs___ < 31.0f)
+				{
+					if (indexs___ < 28.0f)
+					{
+						if (indexs___ < 25.0f)
+						{
+							G->vr_rib_wn[24] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 26.0f)
+						{
+							G->vr_rib_wn[25] = value___;
+							QCPP_LEAVE(); return;
+						}
+						if (indexs___ < 27.0f)
+						{
+							G->vr_rib_wn[26] = value___;
+							QCPP_LEAVE(); return;
+						}
+					}
+					if (indexs___ < 28.0f)
+					{
+						G->vr_rib_wn[27] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 29.0f)
+					{
+						G->vr_rib_wn[28] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 30.0f)
+					{
+						G->vr_rib_wn[29] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					if (indexs___ < 31.0f)
+					{
+						G->vr_rib_wn[30] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 32.0f)
+					{
+						G->vr_rib_wn[31] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 33.0f)
+					{
+						G->vr_rib_wn[32] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 34.0f)
+				{
+					G->vr_rib_wn[33] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 35.0f)
+				{
+					G->vr_rib_wn[34] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 36.0f)
+				{
+					G->vr_rib_wn[35] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 43.0f)
+			{
+				if (indexs___ < 40.0f)
+				{
+					if (indexs___ < 37.0f)
+					{
+						G->vr_rib_wn[36] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 38.0f)
+					{
+						G->vr_rib_wn[37] = value___;
+						QCPP_LEAVE(); return;
+					}
+					if (indexs___ < 39.0f)
+					{
+						G->vr_rib_wn[38] = value___;
+						QCPP_LEAVE(); return;
+					}
+				}
+				if (indexs___ < 40.0f)
+				{
+					G->vr_rib_wn[39] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 41.0f)
+				{
+					G->vr_rib_wn[40] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 42.0f)
+				{
+					G->vr_rib_wn[41] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				if (indexs___ < 43.0f)
+				{
+					G->vr_rib_wn[42] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 44.0f)
+				{
+					G->vr_rib_wn[43] = value___;
+					QCPP_LEAVE(); return;
+				}
+				if (indexs___ < 45.0f)
+				{
+					G->vr_rib_wn[44] = value___;
+					QCPP_LEAVE(); return;
+				}
+			}
+			if (indexs___ < 46.0f)
+			{
+				G->vr_rib_wn[45] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 47.0f)
+			{
+				G->vr_rib_wn[46] = value___;
+				QCPP_LEAVE(); return;
+			}
+			if (indexs___ < 48.0f)
+			{
+				G->vr_rib_wn[47] = value___;
+				QCPP_LEAVE(); return;
+			}
+		}
+	}
+	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1266
+void ArrayGet_vr_rib_wd (float __indexg)
+{
+	QCPP_ENTERF(24808, 2);
+	// float vr_rib_wd[48];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 25.0f)
+		{
+			if (__indexg < 13.0f)
+			{
+				if (__indexg < 7.0f)
+				{
+					if (__indexg < 4.0f)
+					{
+						if (__indexg < 1.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_wd); return;
+						}
+						if (__indexg < 2.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_wd + 1); return;
+						}
+						if (__indexg < 3.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_wd + 2); return;
+						}
+					}
+					if (__indexg < 4.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 3); return;
+					}
+					if (__indexg < 5.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 4); return;
+					}
+					if (__indexg < 6.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 5); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					if (__indexg < 7.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 6); return;
+					}
+					if (__indexg < 8.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 7); return;
+					}
+					if (__indexg < 9.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 8); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 9); return;
+				}
+				if (__indexg < 11.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 10); return;
+				}
+				if (__indexg < 12.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 11); return;
+				}
+			}
+			if (__indexg < 19.0f)
+			{
+				if (__indexg < 16.0f)
+				{
+					if (__indexg < 13.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 12); return;
+					}
+					if (__indexg < 14.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 13); return;
+					}
+					if (__indexg < 15.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 14); return;
+					}
+				}
+				if (__indexg < 16.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 15); return;
+				}
+				if (__indexg < 17.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 16); return;
+				}
+				if (__indexg < 18.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 17); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				if (__indexg < 19.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 18); return;
+				}
+				if (__indexg < 20.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 19); return;
+				}
+				if (__indexg < 21.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 20); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 21); return;
+			}
+			if (__indexg < 23.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 22); return;
+			}
+			if (__indexg < 24.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 23); return;
+			}
+		}
+		if (__indexg < 37.0f)
+		{
+			if (__indexg < 31.0f)
+			{
+				if (__indexg < 28.0f)
+				{
+					if (__indexg < 25.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 24); return;
+					}
+					if (__indexg < 26.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 25); return;
+					}
+					if (__indexg < 27.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wd + 26); return;
+					}
+				}
+				if (__indexg < 28.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 27); return;
+				}
+				if (__indexg < 29.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 28); return;
+				}
+				if (__indexg < 30.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 29); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				if (__indexg < 31.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 30); return;
+				}
+				if (__indexg < 32.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 31); return;
+				}
+				if (__indexg < 33.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 32); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 33); return;
+			}
+			if (__indexg < 35.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 34); return;
+			}
+			if (__indexg < 36.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 35); return;
+			}
+		}
+		if (__indexg < 43.0f)
+		{
+			if (__indexg < 40.0f)
+			{
+				if (__indexg < 37.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 36); return;
+				}
+				if (__indexg < 38.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 37); return;
+				}
+				if (__indexg < 39.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wd + 38); return;
+				}
+			}
+			if (__indexg < 40.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 39); return;
+			}
+			if (__indexg < 41.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 40); return;
+			}
+			if (__indexg < 42.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 41); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			if (__indexg < 43.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 42); return;
+			}
+			if (__indexg < 44.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 43); return;
+			}
+			if (__indexg < 45.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wd + 44); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_wd + 45); return;
+		}
+		if (__indexg < 47.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_wd + 46); return;
+		}
+		if (__indexg < 48.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_wd + 47); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QCPP_RETURNG(g::vr_rib_wd + 47); return;
+}
+
+// vr_melee.qc:1268
+void ArrayGet_vr_rib_wn (float __indexg)
+{
+	QCPP_ENTERF(24809, 2);
+	// vector vr_rib_wn[48];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 25.0f)
+		{
+			if (__indexg < 13.0f)
+			{
+				if (__indexg < 7.0f)
+				{
+					if (__indexg < 4.0f)
+					{
+						if (__indexg < 1.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_wn); return;
+						}
+						if (__indexg < 2.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_wn + 3); return;
+						}
+						if (__indexg < 3.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_wn + 6); return;
+						}
+					}
+					if (__indexg < 4.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 9); return;
+					}
+					if (__indexg < 5.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 12); return;
+					}
+					if (__indexg < 6.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 15); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					if (__indexg < 7.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 18); return;
+					}
+					if (__indexg < 8.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 21); return;
+					}
+					if (__indexg < 9.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 24); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 27); return;
+				}
+				if (__indexg < 11.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 30); return;
+				}
+				if (__indexg < 12.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 33); return;
+				}
+			}
+			if (__indexg < 19.0f)
+			{
+				if (__indexg < 16.0f)
+				{
+					if (__indexg < 13.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 36); return;
+					}
+					if (__indexg < 14.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 39); return;
+					}
+					if (__indexg < 15.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 42); return;
+					}
+				}
+				if (__indexg < 16.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 45); return;
+				}
+				if (__indexg < 17.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 48); return;
+				}
+				if (__indexg < 18.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 51); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				if (__indexg < 19.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 54); return;
+				}
+				if (__indexg < 20.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 57); return;
+				}
+				if (__indexg < 21.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 60); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 63); return;
+			}
+			if (__indexg < 23.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 66); return;
+			}
+			if (__indexg < 24.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 69); return;
+			}
+		}
+		if (__indexg < 37.0f)
+		{
+			if (__indexg < 31.0f)
+			{
+				if (__indexg < 28.0f)
+				{
+					if (__indexg < 25.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 72); return;
+					}
+					if (__indexg < 26.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 75); return;
+					}
+					if (__indexg < 27.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wn + 78); return;
+					}
+				}
+				if (__indexg < 28.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 81); return;
+				}
+				if (__indexg < 29.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 84); return;
+				}
+				if (__indexg < 30.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 87); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				if (__indexg < 31.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 90); return;
+				}
+				if (__indexg < 32.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 93); return;
+				}
+				if (__indexg < 33.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 96); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 99); return;
+			}
+			if (__indexg < 35.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 102); return;
+			}
+			if (__indexg < 36.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 105); return;
+			}
+		}
+		if (__indexg < 43.0f)
+		{
+			if (__indexg < 40.0f)
+			{
+				if (__indexg < 37.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 108); return;
+				}
+				if (__indexg < 38.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 111); return;
+				}
+				if (__indexg < 39.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wn + 114); return;
+				}
+			}
+			if (__indexg < 40.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 117); return;
+			}
+			if (__indexg < 41.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 120); return;
+			}
+			if (__indexg < 42.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 123); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			if (__indexg < 43.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 126); return;
+			}
+			if (__indexg < 44.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 129); return;
+			}
+			if (__indexg < 45.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wn + 132); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_wn + 135); return;
+		}
+		if (__indexg < 47.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_wn + 138); return;
+		}
+		if (__indexg < 48.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_wn + 141); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QCPP_RETURNG(g::vr_rib_wn + 141); return;
+}
+
+// vr_melee.qc:1267
+void ArrayGet_vr_rib_wat (float __indexg)
+{
+	QCPP_ENTERF(24810, 2);
+	// vector vr_rib_wat[48];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 25.0f)
+		{
+			if (__indexg < 13.0f)
+			{
+				if (__indexg < 7.0f)
+				{
+					if (__indexg < 4.0f)
+					{
+						if (__indexg < 1.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_wat); return;
+						}
+						if (__indexg < 2.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_wat + 3); return;
+						}
+						if (__indexg < 3.0f)
+						{
+							QCPP_RETURNG(g::vr_rib_wat + 6); return;
+						}
+					}
+					if (__indexg < 4.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 9); return;
+					}
+					if (__indexg < 5.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 12); return;
+					}
+					if (__indexg < 6.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 15); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					if (__indexg < 7.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 18); return;
+					}
+					if (__indexg < 8.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 21); return;
+					}
+					if (__indexg < 9.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 24); return;
+					}
+				}
+				if (__indexg < 10.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 27); return;
+				}
+				if (__indexg < 11.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 30); return;
+				}
+				if (__indexg < 12.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 33); return;
+				}
+			}
+			if (__indexg < 19.0f)
+			{
+				if (__indexg < 16.0f)
+				{
+					if (__indexg < 13.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 36); return;
+					}
+					if (__indexg < 14.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 39); return;
+					}
+					if (__indexg < 15.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 42); return;
+					}
+				}
+				if (__indexg < 16.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 45); return;
+				}
+				if (__indexg < 17.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 48); return;
+				}
+				if (__indexg < 18.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 51); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				if (__indexg < 19.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 54); return;
+				}
+				if (__indexg < 20.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 57); return;
+				}
+				if (__indexg < 21.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 60); return;
+				}
+			}
+			if (__indexg < 22.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 63); return;
+			}
+			if (__indexg < 23.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 66); return;
+			}
+			if (__indexg < 24.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 69); return;
+			}
+		}
+		if (__indexg < 37.0f)
+		{
+			if (__indexg < 31.0f)
+			{
+				if (__indexg < 28.0f)
+				{
+					if (__indexg < 25.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 72); return;
+					}
+					if (__indexg < 26.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 75); return;
+					}
+					if (__indexg < 27.0f)
+					{
+						QCPP_RETURNG(g::vr_rib_wat + 78); return;
+					}
+				}
+				if (__indexg < 28.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 81); return;
+				}
+				if (__indexg < 29.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 84); return;
+				}
+				if (__indexg < 30.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 87); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				if (__indexg < 31.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 90); return;
+				}
+				if (__indexg < 32.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 93); return;
+				}
+				if (__indexg < 33.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 96); return;
+				}
+			}
+			if (__indexg < 34.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 99); return;
+			}
+			if (__indexg < 35.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 102); return;
+			}
+			if (__indexg < 36.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 105); return;
+			}
+		}
+		if (__indexg < 43.0f)
+		{
+			if (__indexg < 40.0f)
+			{
+				if (__indexg < 37.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 108); return;
+				}
+				if (__indexg < 38.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 111); return;
+				}
+				if (__indexg < 39.0f)
+				{
+					QCPP_RETURNG(g::vr_rib_wat + 114); return;
+				}
+			}
+			if (__indexg < 40.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 117); return;
+			}
+			if (__indexg < 41.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 120); return;
+			}
+			if (__indexg < 42.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 123); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			if (__indexg < 43.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 126); return;
+			}
+			if (__indexg < 44.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 129); return;
+			}
+			if (__indexg < 45.0f)
+			{
+				QCPP_RETURNG(g::vr_rib_wat + 132); return;
+			}
+		}
+		if (__indexg < 46.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_wat + 135); return;
+		}
+		if (__indexg < 47.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_wat + 138); return;
+		}
+		if (__indexg < 48.0f)
+		{
+			QCPP_RETURNG(g::vr_rib_wat + 141); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	QCPP_RETURNG(g::vr_rib_wat + 141); return;
+}
+
+
+// vr_melee.qc:41
+glm::vec3 VR_Melee_Wrist (int p, float xHand)
+{
+	QCPP_ENTERF(1180, 12);
+	float t5 = F(77546); // (read before written on a path: the VM's slot)
+	float ownOff, pitch, ternary, yaw, ternary_77508, d, cy;
+	glm::vec3 h, oldForward, oldRight, oldUp, w, v6;
+	// vector h = VRGetEntHandPos(p, xHand);
+	h = (E(p)->handpos * float(xHand != G->cVR_OffHand)) + (E(p)->offhandpos * float(xHand == G->cVR_OffHand));
+	// if(VRGet2HAiming(p))
+	if (!((!(float)((int)E(p)->vrbits0 & (int)G->FL_MONSTER_)) != 0.0f))
+	{
+		// return h;
+		return QRET(h);
+	}
+	// float ownOff = xHand == cVR_OffHand && !clientpref(p, cvarh_vr_handcal_off_mirror);
+	ownOff = xHand == G->cVR_OffHand && !QBUILTINF(qb::clientpref, p, G->cvarh_vr_handcal_off_mirror);
+	// float pitch = clientpref(p, ownOff ? cvarh_vr_offhandpitch : cvarh_vr_gunangle) * 0.0174533;
+	if (ownOff != 0.0f)
+	{
+		ternary = G->cvarh_vr_offhandpitch;
+	}
+	else
+	{
+		ternary = G->cvarh_vr_gunangle;
+	}
+	pitch = QBUILTINF(qb::clientpref, p, ternary) * 0.0174532998f;
+	// float yaw = clientpref(p, ownOff ? cvarh_vr_offhandyaw : cvarh_vr_gunyaw) * 0.0174533;
+	if (ownOff != 0.0f)
+	{
+		ternary_77508 = G->cvarh_vr_offhandyaw;
+	}
+	else
+	{
+		ternary_77508 = G->cvarh_vr_gunyaw;
+	}
+	yaw = QBUILTINF(qb::clientpref, p, ternary_77508) * 0.0174532998f;
+	// if(xHand == cVR_OffHand && !ownOff)
+	if ((xHand == G->cVR_OffHand) && (!ownOff))
+	{
+		// yaw = -yaw;
+		yaw = 0.0f - yaw;
+	}
+	// vector oldForward = v_forward;
+	oldForward = G->v_forward;
+	// vector oldRight = v_right;
+	oldRight = G->v_right;
+	// vector oldUp = v_up;
+	oldUp = G->v_up;
+	// makevectors(VRGetEntHandRot(p, xHand));
+	QBUILTIN(qb::makevectors, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
+	// float d = VR_MELEE_WRIST_BACK * VRMetersToUnits();
+	F(OFS_RETURN) = qc::VRMetersToUnits();
+	d = G->VR_CARRY_GRIP_WINDOW_ * F(OFS_RETURN);
+	// float cy = cos(yaw);
+	cy = qbi::cos(yaw);
+	// vector w = h - v_right * (d * sin(yaw)) - v_up * (d * cy * sin(pitch)) - v_forward * (d * cy * cos(pitch));
+	t5 = d * qbi::sin(yaw);
+	v6 = h - (G->v_right * t5);
+	t5 = d * cy;
+	t5 = t5 * qbi::sin(pitch);
+	v6 = v6 - (G->v_up * t5);
+	t5 = d * cy;
+	t5 = t5 * qbi::cos(pitch);
+	w = v6 - (G->v_forward * t5);
+	// v_forward = oldForward;
+	G->v_forward = oldForward;
+	// v_right = oldRight;
+	G->v_right = oldRight;
+	// v_up = oldUp;
+	G->v_up = oldUp;
+	// return w;
+	return QRET(w);
+}
+
+// vr_melee.qc:72
+float VR_PlayerTime ()
+{
+	QCPP_ENTERF(1181, 2);
+	// return time + vr_player_time_offset;
+	return QRET(G->time + G->vr_player_time_offset);
+}
+
+// vr_melee.qc:88
+glm::vec3 VR_Melee_TurnVel (glm::vec3 xR0, glm::vec3 xR1, float xSpan)
+{
+	QCPP_ENTERF(1182, 6);
+	float sn, th, k, a, hw, hs, t0;
+	glm::vec3 chord, n, v0, v1;
+	// vector chord = (xR1 - xR0) * (1 / xSpan);
+	chord = (xR1 - xR0) * (1.0f / xSpan);
+	// vector n = VR_Cross(xR0, xR1);
+	n = qc::VR_Cross(xR0, xR1);
+	// float sn = vlen(n);
+	sn = qbi::vlen(n);
+	// float th = atan2(sn, xR0 * xR1);
+	th = QBUILTINF(qb::atan2, sn, qdot(xR0, xR1));
+	// if(sn < 0.000001 || th < 0.001)
+	if ((sn < 9.99999997e-07f) || (th < 0.00100000005f))
+	{
+		// return chord;
+		return QRET(chord);
+	}
+	// n = n * (1 / sn);
+	n = n * (1.0f / sn);
+	// float k = VR_MELEE_VEL_SPAN / xSpan;
+	k = G->VR_MELEE_VEL_SPAN_ / xSpan;
+	// float a = th * 0.5 * (1 - k);
+	a = (th * 0.5f) * (1.0f - k);
+	// float hw = min(th * k * 0.5, 1.5);
+	hw = qbi::min_((th * k) * 0.5f, 1.5f);
+	// float hs = th * 0.5;
+	hs = th * 0.5f;
+	// chord = chord * (sin(hw) / hw) * (hs / sin(hs));
+	t0 = qbi::sin(hw) / hw;
+	v0 = chord * t0;
+	t0 = hs / qbi::sin(hs);
+	chord = v0 * t0;
+	// return chord * cos(a) + VR_Cross(n, chord) * sin(a) + n * (n * chord) * (1 - cos(a));
+	v0 = chord * qbi::cos(a);
+	QSETV(OFS_RETURN, qc::VR_Cross(n, chord));
+	v1 = QV(OFS_RETURN);
+	v1 = v1 * qbi::sin(a);
+	v0 = v0 + v1;
+	v1 = n * qdot(n, chord);
+	t0 = 1.0f - qbi::cos(a);
+	return QRET(v0 + (v1 * t0));
+}
+
+// vr_melee.qc:107
+float VR_Melee_Track (float xHand, int b)
+{
+	QCPP_ENTERF(1183, 7);
+	float t1 = F(77584); // (read before written on a path: the VM's slot)
+	float t6 = F(79170); // (read before written on a path: the VM's slot)
+	float now, dt, ptime, pdt, thing, wid, m2u, same, jumped, ternary, ternary_77535, ternary_77540, t0, t4, t5;
+	int ternary_77539;
+	glm::vec3 head, rnear, rgrip, rfar, rwrist, vwrist, vgripOwn, ternary_77532, ternary_77536, ternary_77541, ternary_77544, ternary_77547, ternary_77550, ternary_77553, ternary_77556, ternary_77559, ternary_77562, ternary_77565, hy, ternary_77571, ternary_77574, ternary_77577, v0, v1, v3;
+	// float now = time + vr_player_time_offset + frametime;
+	now = (G->time + G->vr_player_time_offset) + G->frametime;
+	// float dt = now - b.mh_time;
+	dt = now - E(b)->mh_time;
+	// float ptime = self.vr_posetime;
+	ptime = E(G->self)->vr_posetime;
+	// if(ptime >= 0 && b.mh_ptime >= 0)
+	t0 = ptime >= 0.0f;
+	if (QI(t0))
+	{
+		t1 = E(b)->mh_ptime >= 0.0f;
+	}
+	if (t0 && t1)
+	{
+		// float pdt = ptime - b.mh_ptime;
+		pdt = ptime - E(b)->mh_ptime;
+		// if(pdt < -0.5 * VR_POSE_CLOCK_WRAP)
+		if (pdt < -512.0f)
+		{
+			// pdt = pdt + VR_POSE_CLOCK_WRAP;
+			pdt = pdt + 1024.0f;
+		}
+		// if(pdt == 0 && dt > 0 && dt < 0.05)
+		t0 = (pdt == 0.0f) && (dt > 0.0f);
+		if (t0 && (dt < 0.0500000007f))
+		{
+			// return FALSE; // (the same frame's pose again: no news, not a stop)
+			return QRET(0.0f);
+		}
+		// if(pdt > 0 && pdt <= 0.25 && dt > 0 && dt <= 0.25)
+		t0 = (pdt > 0.0f) && (pdt <= 0.25f);
+		t0 = t0 && (dt > 0.0f);
+		if (t0 && (dt <= 0.25f))
+		{
+			// dt = pdt;
+			dt = pdt;
+		}
+		// float thing = VR_Melee_Thing(self, xHand);
+	}
+	thing = qc::VR_Melee_Thing(G->self, xHand);
+	// float wid = VRGetEntWeapon(self, xHand);
+	t5 = E(G->self)->weapon2 * (xHand == G->cVR_OffHand);
+	wid = (E(G->self)->weapon * (xHand != G->cVR_OffHand)) + t5;
+	// if(!VR_Melee_Line(self, xHand, thing) || !VR_HandLinesKept(self) || !VR_HandMotionTracked(self, xHand) ||
+	t4 = !qc::VR_Melee_Line(G->self, xHand, thing);
+	if (!QI(t4))
+	{
+		t5 = !qc::VR_HandLinesKept(G->self);
+	}
+	t4 = (t4 || t5) || !qc::VR_HandMotionTracked(G->self, xHand);
+	if (!QI(t4))
+	{
+		// VR_HandButtonSwing(self, xHand))
+		F(OFS_RETURN) = qc::VR_HandButtonSwing(G->self, xHand);
+	}
+	if (t4 || F(OFS_RETURN))
+	{
+		// b.mh_n = 0;
+		QSETF(b, fld::mh_n, 114594, 0.0f);
+		// b.mh_thing = thing;
+		QSETF(b, fld::mh_thing, 114596, thing);
+		// b.mh_free = FALSE;
+		QSETF(b, fld::mh_free, 114598, 0.0f);
+		// b.mh_heavy2h = VR_Heavy_TwoHanded(self, xHand);
+		F(OFS_RETURN) = qc::VR_Heavy_TwoHanded(G->self, xHand);
+		QSETF(b, fld::mh_heavy2h, 114603, F(OFS_RETURN));
+		// b.mh_lenient = VR_Weight_Leniency(self, xHand) * VR_Heavy_SpeedFactor(b.mh_heavy2h);
+		F(OFS_RETURN) = qc::VR_Weight_Leniency(G->self, xHand);
+		t4 = F(OFS_RETURN);
+		t4 = t4 * qc::VR_Heavy_SpeedFactor(E(b)->mh_heavy2h);
+		QSETF(b, fld::mh_lenient, 114612, t4);
+		// b.mh_curve = VR_Weight_MeleeCurve(self, xHand);
+		F(OFS_RETURN) = qc::VR_Weight_MeleeCurve(G->self, xHand);
+		QSETF(b, fld::mh_curve, 114617, F(OFS_RETURN));
+		// b.mh_vnear = b.mh_vgrip = b.mh_vfar = '0 0 0';
+		QSETV3(b, fld::mh_vfar, 114619, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(b, fld::mh_vgrip, 114621, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(b, fld::mh_vnear, 114623, glm::vec3(0.0f, 0.0f, 0.0f));
+		// b.mh_fast = 0;
+		QSETF(b, fld::mh_fast, 114625, 0.0f);
+		// b.mh_time = now;
+		QSETF(b, fld::mh_time, 114627, now);
+		// b.mh_ptime = ptime;
+		QSETF(b, fld::mh_ptime, 114629, ptime);
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// float m2u = VRMetersToUnits();
+	m2u = qc::VRMetersToUnits();
+	// vector head = VRGetHeadPos(self);
+	head = qc::VRGetHeadPos(G->self);
+	// vector rnear = VR_Blow_ToPlaySpace(vr_mline_near - head) * (1 / m2u);
+	QSETV(OFS_RETURN, qc::VR_Blow_ToPlaySpace(G->vr_mline_near - head));
+	rnear = QV(OFS_RETURN) * (1.0f / m2u);
+	// vector rgrip = VR_Blow_ToPlaySpace(vr_mline_grip - head) * (1 / m2u);
+	QSETV(OFS_RETURN, qc::VR_Blow_ToPlaySpace(G->vr_mline_grip - head));
+	rgrip = QV(OFS_RETURN) * (1.0f / m2u);
+	// vector rfar = VR_Blow_ToPlaySpace(vr_mline_far - head) * (1 / m2u);
+	QSETV(OFS_RETURN, qc::VR_Blow_ToPlaySpace(G->vr_mline_far - head));
+	rfar = QV(OFS_RETURN) * (1.0f / m2u);
+	// vector rwrist = VR_Blow_ToPlaySpace(VR_Melee_Wrist(self, xHand) - head) * (1 / m2u);
+	QSETV(OFS_RETURN, qc::VR_Blow_ToPlaySpace(qc::VR_Melee_Wrist(G->self, xHand) - head));
+	rwrist = QV(OFS_RETURN) * (1.0f / m2u);
+	// vector vwrist = '0 0 0';
+	vwrist = glm::vec3(0.0f, 0.0f, 0.0f);
+	// if(rgrip == b.mh_rgrip && rfar == b.mh_rfar && dt > 0 && dt < 0.05 && thing == b.mh_thing)
+	t4 = qveq(rgrip, E(b)->mh_rgrip) && qveq(rfar, E(b)->mh_rfar);
+	t4 = t4 && (dt > 0.0f);
+	t5 = dt < 0.0500000007f;
+	t4 = t4 && t5;
+	if (QI(t4))
+	{
+		t5 = thing == E(b)->mh_thing;
+	}
+	if (t4 && t5)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// float same = b.mh_n > 0 && thing == b.mh_thing && wid == b.mh_wid && dt > 0 && dt <= 0.1;
+	t4 = E(b)->mh_n > 0.0f;
+	if (QI(t4))
+	{
+		t5 = thing == E(b)->mh_thing;
+	}
+	t4 = (t4 && t5) && wid == E(b)->mh_wid;
+	t4 = t4 && (dt > 0.0f);
+	t5 = dt <= 0.100000001f;
+	same = t4 && t5;
+	// if(vr_mline_free != b.mh_free || (vr_mline_free && (vr_mline_tip != b.mh_free_tip || fabs(vr_mline_hs - b.mh_free_hs) > 0.05)))
+	t4 = G->vr_mline_free != E(b)->mh_free;
+	if (!QI(t4))
+	{
+		t5 = G->vr_mline_free != 0.0f;
+		if (QI(t5))
+		{
+			t5 = G->vr_mline_tip != E(b)->mh_free_tip || qbi::fabs(G->vr_mline_hs - E(b)->mh_free_hs) > 0.0500000007f;
+		}
+		t5 = G->vr_mline_free && t5;
+	}
+	if (t4 || t5)
+	{
+		// same = FALSE;
+		same = G->cVR_OffHand;
+	}
+	// float jumped = FALSE;
+	jumped = 0.0f;
+	// vector vgripOwn = '0 0 0';
+	vgripOwn = glm::vec3(0.0f, 0.0f, 0.0f);
+	// b.mh_vnear_last = b.mh_vnear;
+	QSETV3(b, fld::mh_vnear_last, 114707, E(b)->mh_vnear);
+	// b.mh_vgrip_last = b.mh_vgrip;
+	QSETV3(b, fld::mh_vgrip_last, 114710, E(b)->mh_vgrip);
+	// b.mh_vfar_last = b.mh_vfar;
+	QSETV3(b, fld::mh_vfar_last, 114713, E(b)->mh_vfar);
+	// if(same)
+	if (same != 0.0f)
+	{
+		// if(vlen(rgrip - b.mh_rgrip) > max(0.3, VR_MELEE_JUMP * dt))
+		F(OFS_RETURN) = qbi::vlen(rgrip - E(b)->mh_rgrip);
+		F(OFS_PARM0) = 0.300000012f;
+		F(OFS_PARM1) = G->VR_MELEE_JUMP_ * dt;
+		t4 = F(OFS_RETURN);
+		QCPP_BUILTIN(114724, 2, 58); // max
+		if (t4 > F(OFS_RETURN))
+		{
+			// same = FALSE;
+			same = G->cVR_OffHand;
+			// else if(vlen(rfar - b.mh_rfar) > max(0.6, VR_MELEE_TIPJUMP * dt) ||
+		}
+		else
+		{
+			F(OFS_RETURN) = qbi::vlen(rfar - E(b)->mh_rfar);
+			F(OFS_PARM0) = 0.600000024f;
+			F(OFS_PARM1) = G->VR_MELEE_TIPJUMP_ * dt;
+			t4 = F(OFS_RETURN);
+			QCPP_BUILTIN(114736, 2, 58); // max
+			t4 = t4 > F(OFS_RETURN);
+			if (!QI(t4))
+			{
+				// (self.handdrop & (xHand == cVR_MainHand ? VR_HANDJUMP_MAIN : VR_HANDJUMP_OFF)))
+				t5 = E(G->self)->handdrop;
+				if (xHand == G->TRUE_)
+				{
+					ternary = G->FL_CLIENT_;
+				}
+				else
+				{
+					ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+				}
+				t5 = (float)((int)t5 & (int)ternary);
+			}
+			if (t4 || t5)
+			{
+				// jumped = TRUE;
+				jumped = G->TRUE_;
+			}
+			// if(same && !jumped)
+		}
+	}
+	if (same && (!jumped))
+	{
+		// b.mh_vgrip = (rgrip - b.mh_rgrip) * (1 / dt);
+		v0 = (rgrip - E(b)->mh_rgrip) * (1.0f / dt);
+		QSETV3(b, fld::mh_vgrip, 114757, v0);
+		// b.mh_vnear = b.mh_vgrip + VR_Melee_TurnVel(b.mh_rnear - b.mh_rgrip, rnear - rgrip, dt);
+		v0 = E(b)->mh_vgrip;
+		v1 = E(b)->mh_rnear - E(b)->mh_rgrip;
+		v0 = v0 + qc::VR_Melee_TurnVel(v1, rnear - rgrip, dt);
+		QSETV3(b, fld::mh_vnear, 114769, v0);
+		// b.mh_vfar = b.mh_vgrip + VR_Melee_TurnVel(b.mh_rfar - b.mh_rgrip, rfar - rgrip, dt);
+		v0 = E(b)->mh_vgrip;
+		v1 = E(b)->mh_rfar - E(b)->mh_rgrip;
+		v0 = v0 + qc::VR_Melee_TurnVel(v1, rfar - rgrip, dt);
+		QSETV3(b, fld::mh_vfar, 114781, v0);
+		// vwrist = (rwrist - b.mh_rwrist) * (1 / dt);
+		vwrist = (rwrist - E(b)->mh_rwrist) * (1.0f / dt);
+		// else
+		// b.mh_vnear = b.mh_vgrip = b.mh_vfar = '0 0 0';
+	}
+	else
+	{
+		QSETV3(b, fld::mh_vfar, 114788, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(b, fld::mh_vgrip, 114790, glm::vec3(0.0f, 0.0f, 0.0f));
+		QSETV3(b, fld::mh_vnear, 114792, glm::vec3(0.0f, 0.0f, 0.0f));
+		// if(jumped)
+		if (jumped != 0.0f)
+		{
+			// vgripOwn = (rgrip - b.mh_rgrip) * (1 / dt);
+			vgripOwn = (rgrip - E(b)->mh_rgrip) * (1.0f / dt);
+		}
+		// b.mh_rnear = rnear;
+	}
+	QSETV3(b, fld::mh_rnear, 114800, rnear);
+	// b.mh_rgrip = rgrip;
+	QSETV3(b, fld::mh_rgrip, 114802, rgrip);
+	// b.mh_rfar = rfar;
+	QSETV3(b, fld::mh_rfar, 114804, rfar);
+	// b.mh_rpunch = normalize(VR_Blow_ToPlaySpace(VRForwardOf(VRGetEntHandRot(self, xHand))));
+	QSETV(OFS_RETURN, qbi::normalize(qc::VR_Blow_ToPlaySpace(qc::VRForwardOf((E(G->self)->handrot * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandrot * float(xHand == G->cVR_OffHand))))));
+	QSETV3(b, fld::mh_rpunch, 114818, QV(OFS_RETURN));
+	// b.mh_rwrist = rwrist;
+	QSETV3(b, fld::mh_rwrist, 114820, rwrist);
+	// b.mh_near = vr_mline_near;
+	QSETV3(b, fld::mh_near, 114822, G->vr_mline_near);
+	// b.mh_pgrip = same ? b.mh_grip : vr_mline_grip;
+	if (same != 0.0f)
+	{
+		ternary_77532 = E(b)->mh_grip;
+	}
+	else
+	{
+		ternary_77532 = G->vr_mline_grip;
+	}
+	QSETV3(b, fld::mh_pgrip, 114829, ternary_77532);
+	// b.mh_grip = vr_mline_grip;
+	QSETV3(b, fld::mh_grip, 114831, G->vr_mline_grip);
+	// b.mh_far = vr_mline_far;
+	QSETV3(b, fld::mh_far, 114833, G->vr_mline_far);
+	// b.mh_dt = (same && !jumped) ? dt : 0;
+	if (same && (!jumped))
+	{
+		ternary_77535 = dt;
+	}
+	else
+	{
+		ternary_77535 = 0.0f;
+	}
+	QSETF(b, fld::mh_dt, 114842, ternary_77535);
+	// b.mh_time = now;
+	QSETF(b, fld::mh_time, 114844, now);
+	// b.mh_ptime = ptime;
+	QSETF(b, fld::mh_ptime, 114846, ptime);
+	// b.mh_thing = thing;
+	QSETF(b, fld::mh_thing, 114848, thing);
+	// b.mh_wid = wid;
+	QSETF(b, fld::mh_wid, 114850, wid);
+	// b.mh_heavy2h = VR_Heavy_TwoHanded(self, xHand);
+	F(OFS_RETURN) = qc::VR_Heavy_TwoHanded(G->self, xHand);
+	QSETF(b, fld::mh_heavy2h, 114855, F(OFS_RETURN));
+	// b.mh_lenient = VR_Weight_Leniency(self, xHand) * VR_Heavy_SpeedFactor(b.mh_heavy2h);
+	F(OFS_RETURN) = qc::VR_Weight_Leniency(G->self, xHand);
+	t5 = F(OFS_RETURN);
+	t5 = t5 * qc::VR_Heavy_SpeedFactor(E(b)->mh_heavy2h);
+	t6 = QF(QCPP_ADDRESS(b, fld::mh_lenient, 114864));
+	QCPP_STOREP(QI(t6), QI(t5));
+	// b.mh_curve = VR_Weight_MeleeCurve(self, xHand);
+	F(OFS_RETURN) = qc::VR_Weight_MeleeCurve(G->self, xHand);
+	QSETF(b, fld::mh_curve, 114869, F(OFS_RETURN));
+	// if(!jumped)
+	if (!QI(jumped))
+	{
+		// b.mh_fast = max(vlen(b.mh_vfar), vlen(b.mh_vgrip)); // (a jump: as it was, no news)
+		t5 = qbi::vlen(E(b)->mh_vfar);
+		F(OFS_RETURN) = qbi::vlen(E(b)->mh_vgrip);
+		F(OFS_RETURN) = qbi::max_(t5, F(OFS_RETURN));
+		QSETF(b, fld::mh_fast, 114880, F(OFS_RETURN));
+	}
+	// if(same)
+	if (same != 0.0f)
+	{
+		// b.mh_hi = b.mh_hi + 1;
+		t6 = QF(QCPP_ADDRESS(b, fld::mh_hi, 114886));
+		QCPP_STOREP(QI(t6), QI(E(b)->mh_hi + 1.0f));
+		// if(b.mh_hi >= VR_MELEE_HISTORY)
+		if (E(b)->mh_hi >= 24.0f)
+		{
+			// b.mh_hi = 0;
+			QSETF(b, fld::mh_hi, 114891, 0.0f);
+		}
+		// b.mh_hfar[b.mh_hi] = b.mh_vfar; // (a jump: none)
+		t5 = E(b)->mh_hi * 3.0f;
+		v3.x = (qc::ArrayGet_mh_hfar(t5), F(OFS_RETURN));
+		v3.y = (qc::ArrayGet_mh_hfar(t5 + 1.0f), F(OFS_RETURN));
+		v3.z = (qc::ArrayGet_mh_hfar(t5 + 2.0f), F(OFS_RETURN));
+		QSETV3(b, QI(v3.x), 114905, E(b)->mh_vfar);
+		// b.mh_hgrip[b.mh_hi] = jumped ? vgripOwn : b.mh_vgrip;
+		t5 = E(b)->mh_hi * 3.0f;
+		v3.x = (qc::ArrayGet_mh_hgrip(t5), F(OFS_RETURN));
+		v3.y = (qc::ArrayGet_mh_hgrip(t5 + 1.0f), F(OFS_RETURN));
+		v3.z = (qc::ArrayGet_mh_hgrip(t5 + 2.0f), F(OFS_RETURN));
+		if (jumped != 0.0f)
+		{
+			ternary_77536 = vgripOwn;
+		}
+		else
+		{
+			ternary_77536 = E(b)->mh_vgrip;
+		}
+		QSETV3(b, QI(v3.x), 114923, ternary_77536);
+		// b.mh_hwrist[b.mh_hi] = vwrist;
+		t5 = E(b)->mh_hi * 3.0f;
+		v3.x = (qc::ArrayGet_mh_hwrist(t5), F(OFS_RETURN));
+		v3.y = (qc::ArrayGet_mh_hwrist(t5 + 1.0f), F(OFS_RETURN));
+		v3.z = (qc::ArrayGet_mh_hwrist(t5 + 2.0f), F(OFS_RETURN));
+		QSETV3(b, QI(v3.x), 114936, vwrist);
+		// b.mh_hdt[b.mh_hi] = dt;
+		qc::ArrayGet_mh_hdt(E(b)->mh_hi);
+		QSETF(b, I(OFS_RETURN), 114940, dt);
+		// else
+		// b.mh_hdt[b.mh_hi] = 0; // (nothing to look back through)
+	}
+	else
+	{
+		qc::ArrayGet_mh_hdt(E(b)->mh_hi);
+		QSETF(b, I(OFS_RETURN), 114945, 0.0f);
+		// if(vr_mline_free && (!b.mh_free || vr_mline_tip != b.mh_free_tip) && cvar_hget(cvarh_developer))
+	}
+	t5 = G->vr_mline_free != 0.0f;
+	if (QI(t5))
+	{
+		t5 = !E(b)->mh_free;
+		if (!QI(t5))
+		{
+			t6 = G->vr_mline_tip != E(b)->mh_free_tip;
+		}
+		t5 = t5 || t6;
+	}
+	if ((G->vr_mline_free && t5) && qbi::cvar_hget(G->cvarh_developer))
+	{
+		// vr_mline_hs, vlen(vr_mline_far - vr_mline_near), vr_mline_tip ? "tip" : "near end", vr_mline_grip, vr_mline_near,
+		t6 = qbi::vlen(G->vr_mline_far - G->vr_mline_near);
+		if (G->vr_mline_tip != 0.0f)
+		{
+			ternary_77539 = QSTR(54428, "tip");
+		}
+		else
+		{
+			ternary_77539 = QSTR(54429, "near end");
+			// vr_mline_far));
+		}
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54427, "melee: hand %g holds its weapon off its handle, %.2f of the ..."), xHand, G->vr_mline_hs, t6, ternary_77539, G->vr_mline_grip, G->vr_mline_near, G->vr_mline_far));
+	}
+	// b.mh_free = vr_mline_free;
+	QSETF(b, fld::mh_free, 114980, G->vr_mline_free);
+	// b.mh_free_hs = vr_mline_hs;
+	QSETF(b, fld::mh_free_hs, 114982, G->vr_mline_hs);
+	// b.mh_free_tip = vr_mline_tip;
+	QSETF(b, fld::mh_free_tip, 114984, G->vr_mline_tip);
+	// b.mh_free_gw = vr_mline_gw;
+	QSETF(b, fld::mh_free_gw, 114986, G->vr_mline_gw);
+	// b.mh_free_back = vr_mline_back;
+	QSETF(b, fld::mh_free_back, 114988, G->vr_mline_back);
+	// b.mh_bfrom = vr_mline_from_x; // (its own also when carried off its handle: its parts there, VR_Melee_FreeLayout)
+	QSETF(b, fld::mh_bfrom, 114990, G->vr_mline_from.x);
+	// b.mh_pole = VR_PoleHeld(xHand) ? VR_PoleHeadFrom(xHand) : 0; // (a pole weapon: its shaft blunt, VR_Melee_PoleLayout)
+	t5 = qc::VR_PoleHeld(xHand) != 0.0f;
+	if (QI(t5))
+	{
+		t5 = qc::VR_PoleHeadFrom(xHand);
+		ternary_77540 = t5;
+	}
+	else
+	{
+		ternary_77540 = 0.0f;
+	}
+	QSETF(b, fld::mh_pole, 115002, ternary_77540);
+	// VR_Melee_LayoutOf(b);
+	qc::VR_Melee_LayoutOf(b);
+	// VR_MELEE_KEEP(0)
+	if (0.0f < G->vr_mpt_n)
+	{
+		if (same != 0.0f)
+		{
+			ternary_77541 = E(b)->mh_cp_0_;
+		}
+		else
+		{
+			ternary_77541 = qc::VR_Melee_At(G->vr_mpt_f[0]);
+		}
+		QSETV3(b, fld::mh_pp, 115015, ternary_77541);
+		QSETV(OFS_RETURN, qc::VR_Melee_At(G->vr_mpt_f[0]));
+		QSETV3(b, fld::mh_cp, 115019, QV(OFS_RETURN));
+	}
+	// VR_MELEE_KEEP(1)
+	if (1.0f < G->vr_mpt_n)
+	{
+		if (same != 0.0f)
+		{
+			ternary_77544 = QCPP_LOADV3(b, I(g::mh_cp + 3));
+		}
+		else
+		{
+			ternary_77544 = qc::VR_Melee_At(G->vr_mpt_f[1]);
+		}
+		QSETV3(b, I(g::mh_pp + 3), 115030, ternary_77544);
+		QSETV(OFS_RETURN, qc::VR_Melee_At(G->vr_mpt_f[1]));
+		QSETV3(b, I(g::mh_cp + 3), 115034, QV(OFS_RETURN));
+	}
+	// VR_MELEE_KEEP(2)
+	if (2.0f < G->vr_mpt_n)
+	{
+		if (same != 0.0f)
+		{
+			ternary_77547 = QCPP_LOADV3(b, I(g::mh_cp + 6));
+		}
+		else
+		{
+			ternary_77547 = qc::VR_Melee_At(G->vr_mpt_f[2]);
+		}
+		QSETV3(b, I(g::mh_pp + 6), 115045, ternary_77547);
+		QSETV(OFS_RETURN, qc::VR_Melee_At(G->vr_mpt_f[2]));
+		QSETV3(b, I(g::mh_cp + 6), 115049, QV(OFS_RETURN));
+	}
+	// VR_MELEE_KEEP(3)
+	if (3.0f < G->vr_mpt_n)
+	{
+		if (same != 0.0f)
+		{
+			ternary_77550 = QCPP_LOADV3(b, I(g::mh_cp + 9));
+		}
+		else
+		{
+			ternary_77550 = qc::VR_Melee_At(G->vr_mpt_f[3]);
+		}
+		QSETV3(b, I(g::mh_pp + 9), 115060, ternary_77550);
+		QSETV(OFS_RETURN, qc::VR_Melee_At(G->vr_mpt_f[3]));
+		QSETV3(b, I(g::mh_cp + 9), 115064, QV(OFS_RETURN));
+	}
+	// VR_MELEE_KEEP(4)
+	if (4.0f < G->vr_mpt_n)
+	{
+		if (same != 0.0f)
+		{
+			ternary_77553 = QCPP_LOADV3(b, I(g::mh_cp + 12));
+		}
+		else
+		{
+			ternary_77553 = qc::VR_Melee_At(G->vr_mpt_f[4]);
+		}
+		QSETV3(b, I(g::mh_pp + 12), 115075, ternary_77553);
+		QSETV(OFS_RETURN, qc::VR_Melee_At(G->vr_mpt_f[4]));
+		QSETV3(b, I(g::mh_cp + 12), 115079, QV(OFS_RETURN));
+	}
+	// VR_MELEE_KEEP(5)
+	if (5.0f < G->vr_mpt_n)
+	{
+		if (same != 0.0f)
+		{
+			ternary_77556 = QCPP_LOADV3(b, I(g::mh_cp + 15));
+		}
+		else
+		{
+			ternary_77556 = qc::VR_Melee_At(G->vr_mpt_f[5]);
+		}
+		QSETV3(b, I(g::mh_pp + 15), 115090, ternary_77556);
+		QSETV(OFS_RETURN, qc::VR_Melee_At(G->vr_mpt_f[5]));
+		QSETV3(b, I(g::mh_cp + 15), 115094, QV(OFS_RETURN));
+	}
+	// VR_MELEE_KEEP(6)
+	if (6.0f < G->vr_mpt_n)
+	{
+		if (same != 0.0f)
+		{
+			ternary_77559 = QCPP_LOADV3(b, I(g::mh_cp + 18));
+		}
+		else
+		{
+			ternary_77559 = qc::VR_Melee_At(G->vr_mpt_f[6]);
+		}
+		QSETV3(b, I(g::mh_pp + 18), 115105, ternary_77559);
+		QSETV(OFS_RETURN, qc::VR_Melee_At(G->vr_mpt_f[6]));
+		QSETV3(b, I(g::mh_cp + 18), 115109, QV(OFS_RETURN));
+	}
+	// VR_MELEE_KEEP(7)
+	if (7.0f < G->vr_mpt_n)
+	{
+		if (same != 0.0f)
+		{
+			ternary_77562 = QCPP_LOADV3(b, I(g::mh_cp + 21));
+		}
+		else
+		{
+			ternary_77562 = qc::VR_Melee_At(G->vr_mpt_f[7]);
+		}
+		QSETV3(b, I(g::mh_pp + 21), 115120, ternary_77562);
+		QSETV(OFS_RETURN, qc::VR_Melee_At(G->vr_mpt_f[7]));
+		QSETV3(b, I(g::mh_cp + 21), 115124, QV(OFS_RETURN));
+	}
+	// VR_MELEE_KEEP(8)
+	if (8.0f < G->vr_mpt_n)
+	{
+		if (same != 0.0f)
+		{
+			ternary_77565 = QCPP_LOADV3(b, I(g::mh_cp + 24));
+		}
+		else
+		{
+			ternary_77565 = qc::VR_Melee_At(G->vr_mpt_f[8]);
+		}
+		QSETV3(b, I(g::mh_pp + 24), 115135, ternary_77565);
+		QSETV(OFS_RETURN, qc::VR_Melee_At(G->vr_mpt_f[8]));
+		QSETV3(b, I(g::mh_cp + 24), 115139, QV(OFS_RETURN));
+	}
+	// b.mh_n = vr_mpt_n;
+	QSETF(b, fld::mh_n, 115141, G->vr_mpt_n);
+	// VR_Melee_HeadOf(self, xHand, thing);
+	qc::VR_Melee_HeadOf(G->self, xHand, thing);
+	// b.mh_hd_lo = vr_mhead_lo;
+	QSETV3(b, fld::mh_hd_lo, 115147, G->vr_mhead_lo);
+	// b.mh_hd_hi = vr_mhead_hi;
+	QSETV3(b, fld::mh_hd_hi, 115149, G->vr_mhead_hi);
+	// b.mh_bwidth = vr_mline_shape_y;
+	QSETF(b, fld::mh_bwidth, 115151, G->vr_mline_shape.y);
+	// vector hy = VR_Melee_ModelY(self, xHand, vr_mline_far - vr_mline_grip);
+	hy = qc::VR_Melee_ModelY(G->self, xHand, G->vr_mline_far - G->vr_mline_grip);
+	// b.mh_hd_pg = same ? b.mh_hd_cg : vr_mline_grip;
+	if (same != 0.0f)
+	{
+		ternary_77571 = E(b)->mh_hd_cg;
+	}
+	else
+	{
+		ternary_77571 = G->vr_mline_grip;
+	}
+	QSETV3(b, fld::mh_hd_pg, 115164, ternary_77571);
+	// b.mh_hd_pf = same ? b.mh_hd_cf : vr_mline_far;
+	if (same != 0.0f)
+	{
+		ternary_77574 = E(b)->mh_hd_cf;
+	}
+	else
+	{
+		ternary_77574 = G->vr_mline_far;
+	}
+	QSETV3(b, fld::mh_hd_pf, 115171, ternary_77574);
+	// b.mh_hd_py = same ? b.mh_hd_cy : hy;
+	if (same != 0.0f)
+	{
+		ternary_77577 = E(b)->mh_hd_cy;
+	}
+	else
+	{
+		ternary_77577 = hy;
+	}
+	QSETV3(b, fld::mh_hd_py, 115178, ternary_77577);
+	// b.mh_hd_cg = vr_mline_grip;
+	QSETV3(b, fld::mh_hd_cg, 115180, G->vr_mline_grip);
+	// b.mh_hd_cf = vr_mline_far;
+	QSETV3(b, fld::mh_hd_cf, 115182, G->vr_mline_far);
+	// b.mh_hd_cy = hy;
+	QSETV3(b, fld::mh_hd_cy, 115184, hy);
+	// return same;
+	return QRET(same);
+}
+
+// vr_melee.qc:305
+glm::vec3 VR_Melee_PointVel (int b, float xF)
+{
+	QCPP_ENTERF(1184, 2);
+	// if(xF < 0 && !b.mh_free)
+	if (xF < 0.0f && !E(b)->mh_free)
+	{
+		// return b.mh_vnear;
+		return QRET(E(b)->mh_vnear);
+	}
+	// return b.mh_vgrip + (b.mh_vfar - b.mh_vgrip) * xF;
+	return QRET(E(b)->mh_vgrip + ((E(b)->mh_vfar - E(b)->mh_vgrip) * xF));
+}
+
+// vr_melee.qc:316
+float VR_Blow_Strikable (int e)
+{
+	QCPP_ENTERF(1185, 6);
+	float t0, t1;
+	// return e != self && e != world && e.takedamage && e.solid != SOLID_NOT && e.solid != SOLID_TRIGGER &&
+	t0 = (e != G->self) && (e != G->world);
+	t1 = E(e)->takedamage;
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(e)->solid != G->cVR_OffHand;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(e)->solid != G->TRUE_;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		// e.owner != self && e.carry_player != self && !VR_Throw_SparedBlows(e, self);
+		t1 = E(e)->owner != G->self;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(e)->carry_player != G->self;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = !qc::VR_Throw_SparedBlows(e, G->self);
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_melee.qc:327
+float VR_Blow_StrikesAsWall (int e)
+{
+	QCPP_ENTERF(1186, 3);
+	// return e.solid == SOLID_BSP;
+	return QRET(E(e)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+}
+
+// vr_melee.qc:339
+int VR_Melee_Way (int, glm::vec3 xVel, float xThing)
+{
+	QCPP_ENTERF(1187, 2);
+	float speed, ahead, up, side, t1;
+	int ternary, ternary_77515;
+	glm::vec3 d, fwd;
+	// float speed = vlen(xVel);
+	speed = qbi::vlen(xVel);
+	// if(speed <= 0)
+	if (speed <= 0.0f)
+	{
+		// return "";
+		return QRET(QSTR(53425, ""));
+	}
+	// vector d = xVel * (1 / speed);
+	d = xVel * (1.0f / speed);
+	// vector fwd = VR_Blow_Facing();
+	fwd = qc::VR_Blow_Facing();
+	// float ahead = d * fwd;
+	ahead = qdot(d, fwd);
+	// float up = d_z;
+	up = d.z;
+	// float side = sqrt(max(0, 1 - ahead * ahead - up * up));
+	side = qbi::sqrt(qbi::max_(0.0f, (1.0f - (ahead * ahead)) - (up * up)));
+	// if(xThing == VR_MTHING_FIST)
+	if (xThing == G->cVR_OffHand)
+	{
+		// if(up > 0.6)
+		if (up > 0.600000024f)
+		{
+			// return "uppercut";
+			return QRET(QSTR(54430, "uppercut"));
+		}
+		// if(up < -0.6)
+		if (up < -0.600000024f)
+		{
+			// return "overhead";
+			return QRET(QSTR(54431, "overhead"));
+		}
+		// if(side > fabs(ahead))
+		t1 = side > qbi::fabs(ahead);
+		if (QI(t1))
+		{
+			// return "hook";
+			return QRET(QSTR(54432, "hook"));
+		}
+		// return ahead >= 0 ? "straight" : "backhand";
+		if (ahead >= 0.0f)
+		{
+			ternary = QSTR(54433, "straight");
+			return QRET(ternary);
+		}
+		ternary = QSTR(54434, "backhand");
+		return QRET(ternary);
+	}
+	// if(up < -0.8)
+	if (up < -0.800000012f)
+	{
+		// return "overhead";
+		return QRET(QSTR(54431, "overhead"));
+	}
+	// if(up > 0.8)
+	if (up > 0.800000012f)
+	{
+		// return "rising";
+		return QRET(QSTR(54436, "rising"));
+	}
+	// if(fabs(up) < 0.4)
+	t1 = qbi::fabs(up) < 0.400000006f;
+	if (QI(t1))
+	{
+		// return "horizontal";
+		return QRET(QSTR(54437, "horizontal"));
+	}
+	// return up < 0 ? "diagonal, down" : "diagonal, up";
+	if (up < 0.0f)
+	{
+		ternary_77515 = QSTR(54438, "diagonal, down");
+		return QRET(ternary_77515);
+	}
+	ternary_77515 = QSTR(54439, "diagonal, up");
+	return QRET(ternary_77515);
+}
+
+// vr_melee.qc:383
+float VR_Melee_Wiggled (int b)
+{
+	QCPP_ENTERF(1188, 3);
+	// if(b.mh_thing == VR_MTHING_FIST)
+	if (E(b)->mh_thing == G->cVR_OffHand)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// return meleewiggled(b);
+	return QRET(QBUILTINF(qb::meleewiggled, b));
+}
+
+// vr_melee.qc:396
+float VR_Melee_Reloading (int b)
+{
+	QCPP_ENTERF(1189, 3);
+	float ahead, t0;
+	glm::vec3 from, moved, fwd;
+	// if(b.mh_thing != VR_MTHING_GUN || b.mh_vgrip_z >= 0)
+	if (E(b)->mh_thing != G->QVR_HS_LEFT_SHOULDER_HOLSTER_ || E(b)->mh_vgrip.z >= 0.0f)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// vector from = meleegripago(b, VR_MELEE_RELOAD_TIME);
+	from = QBUILTINV(qb::meleegripago, b, G->VR_PARRY_ROCK_);
+	// if(from_z > VR_MELEE_RELOAD_FROM)
+	if (from.z > G->VR_MELEE_RELOAD_FROM_)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// vector moved = b.mh_rgrip - from;
+	moved = E(b)->mh_rgrip - from;
+	// vector fwd = VR_Blow_Facing();
+	fwd = qc::VR_Blow_Facing();
+	// float ahead = moved * fwd;
+	ahead = qdot(moved, fwd);
+	// if(ahead < 0)
+	if (ahead < 0.0f)
+	{
+		// moved = moved - fwd * ahead;
+		moved = moved - (fwd * ahead);
+	}
+	// return -moved_z >= VR_MELEE_RELOAD_DOWN * vlen(moved);
+	t0 = 0.0f - moved.z;
+	F(OFS_RETURN) = qbi::vlen(moved);
+	return QRET(t0 >= (G->VR_MELEE_RELOAD_DOWN_ * F(OFS_RETURN)));
+}
+
+// vr_melee.qc:426
+float VR_Melee_WristMoved (int b, float xHow)
+{
+	QCPP_ENTERF(1190, 2);
+	float need, ternary, t0, t1;
+	// float need = cvar_hget(cvarh_vr_melee_wrist_speed) * (b.mh_lenient > 0 ? b.mh_lenient : 1);
+	t1 = qbi::cvar_hget(G->cvarh_vr_melee_wrist_speed);
+	if (E(b)->mh_lenient > 0.0f)
+	{
+		ternary = E(b)->mh_lenient;
+	}
+	else
+	{
+		ternary = 1.0f;
+	}
+	need = t1 * ternary;
+	// if(b.mh_thing == VR_MTHING_FIST)
+	if (E(b)->mh_thing == G->cVR_OffHand)
+	{
+		// need = need * VR_MELEE_WRIST_PUNCH;
+		need = need * G->VR_ATT_DAGGER_;
+		// else if(xHow == VR_MHOW_SWING)
+	}
+	else if (xHow == G->TRUE_)
+	{
+		// need = need * VR_MELEE_WRIST_SWING;
+		need = need * G->VR_MELEE_WRIST_SWING_;
+		// else if(xHow == VR_MHOW_POMMEL)
+	}
+	else if (xHow == G->VR_ATT_DAGGER_)
+	{
+		// need = need * VR_MELEE_WRIST_POMMEL;
+		need = need * G->VR_MELEE_WRIST_POMMEL_;
+	}
+	// return meleewristspeed(b) >= need;
+	t0 = QBUILTINF(qb::meleewristspeed, b) >= need;
+	return QRET(t0);
+}
+
+// vr_melee.qc:446
+float VR_Melee_CameFar (int b, float xHow, float xOver)
+{
+	QCPP_ENTERF(1191, 3);
+	float need, t0;
+	// float need = VR_MELEE_RUN;
+	need = G->VR_CARRY_GRIP_WINDOW_;
+	// if(xHow == VR_MHOW_SWING)
+	if (xHow == G->TRUE_)
+	{
+		// need = need + VR_MELEE_SLOW_RUN * min(1, max(0, (VR_MELEE_SLOW_FROM - xOver) / (VR_MELEE_SLOW_FROM - 1)));
+		F(OFS_RETURN) = qbi::max_(0.0f, G->VR_ATT_DAGGER_ - xOver);
+		need = need + (G->VR_RAGDOLL_LETGO_SPARE_ * qbi::min_(1.0f, F(OFS_RETURN)));
+		// else if(xHow == VR_MHOW_POMMEL)
+	}
+	else if (xHow == G->VR_ATT_DAGGER_)
+	{
+		// need = max(need, VR_MELEE_POMMEL_RUN);
+		need = qbi::max_(need, G->VR_MELEE_POMMEL_RUN_);
+	}
+	// return meleerun(b, TRUE) >= need;
+	t0 = QBUILTINF(qb::meleerun, b, G->TRUE_) >= need;
+	return QRET(t0);
+}
+
+// vr_melee.qc:462
+float VR_Melee_PulledBack (int b)
+{
+	QCPP_ENTERF(1192, 2);
+	float t1 = F(79170); // (read before written on a path: the VM's slot)
+	float vfar, t0;
+	glm::vec3 axis, ternary;
+	// float vfar = vlen(b.mh_vfar);
+	vfar = qbi::vlen(E(b)->mh_vfar);
+	// vector axis = b.mh_thing == VR_MTHING_FIST ? b.mh_rpunch : normalize(b.mh_rfar - b.mh_rgrip);
+	if (E(b)->mh_thing == G->cVR_OffHand)
+	{
+		ternary = E(b)->mh_rpunch;
+	}
+	else
+	{
+		ternary = qbi::normalize(E(b)->mh_rfar - E(b)->mh_rgrip);
+	}
+	axis = ternary;
+	// return vfar > 0 && (b.mh_vfar * axis) / vfar <= VR_MELEE_PULLBACK;
+	t0 = vfar > 0.0f;
+	if (QI(t0))
+	{
+		t1 = (qdot(E(b)->mh_vfar, axis) / vfar) <= G->VR_MELEE_PULLBACK_;
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_melee.qc:470
+float VR_Melee_PommelWeight (float xThing)
+{
+	QCPP_ENTERF(1193, 2);
+	bool t0;
+	// if(xThing == VR_MTHING_SWORD)
+	if (xThing == G->TRUE_)
+	{
+		// return VR_MELEE_POMMEL_SWORD;
+		return QRET(G->VR_MELEE_POMMEL_SWORD_);
+	}
+	// if(xThing == VR_MTHING_AXE || xThing == VR_MTHING_CLUB || xThing == VR_MTHING_SAW)
+	t0 = (xThing == G->VR_ATT_DAGGER_) || (xThing == G->AID_LAVA_NAILS_);
+	if (t0 || (xThing == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	{
+		// return VR_MELEE_POMMEL_AXE;
+		return QRET(G->cVR_Forcegrab_AfterFoe);
+	}
+	// if(xThing == VR_MTHING_CROWBAR)
+	if (xThing == G->AID_PLASMA_)
+	{
+		// return VR_MELEE_POMMEL_CROWBAR;
+		return QRET(G->VR_MELEE_POMMEL_SWORD_);
+	}
+	// return 1;
+	return QRET(1.0f);
+}
+
+// vr_melee.qc:499
+float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
+{
+	QCPP_ENTERF(1194, 2);
+	float t1 = F(77552); // (read before written on a path: the VM's slot)
+	float ternary, minSpeed, f, vfar, vgrip, kind, speed, need, land, weight, along, ternary_77523, lead, swordOrPole, ternary_77526, swordOrPoleNear, sp, ternary_77529, ternary_77530, bodyDriven, heavyArc, deliberate, arcNeed, pressed, how, sspeed, sneed, ternary_77541, s, ternary_77549, arcStrength, t0;
+	int ternary_77537, ternary_77538;
+	glm::vec3 vp, axis, way, swung, ternary_77545;
+	// if(vr_msw_decide > 0)
+	if (G->vr_msw_decide > 0.0f)
+	{
+		// b.mh_part = vr_mpt_name[xI];
+		qc::ArrayGet_vr_mpt_name(xI);
+		QSETI(b, fld::mh_part, 115418, I(OFS_RETURN));
+		// b.mh_kind = xKind == VR_MPT_EDGE ? VR_MKIND_SLASH : VR_MKIND_POMMEL;
+		if (xKind == G->cVR_OffHand)
+		{
+			ternary = G->cVR_OffHand;
+		}
+		else
+		{
+			ternary = G->VR_ATT_DAGGER_;
+		}
+		QSETF(b, fld::mh_kind, 115425, ternary);
+		// b.mh_speed = 6;
+		QSETF(b, fld::mh_speed, 115427, 6.0f);
+		// b.mh_dmgspeed = 6;
+		QSETF(b, fld::mh_dmgspeed, 115429, 6.0f);
+		// b.mh_core = vr_msw_decide;
+		QSETF(b, fld::mh_core, 115431, G->vr_msw_decide);
+		// b.mh_strength = vr_msw_decide;
+		QSETF(b, fld::mh_strength, 115433, G->vr_msw_decide);
+		// b.mh_way = "down";
+		QSETI(b, fld::mh_way, 115435, QSTR(54440, "down"));
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// float minSpeed = VR_Melee_MinSpeedOf(b);
+	minSpeed = qc::VR_Melee_MinSpeedOf(b);
+	// float f = vr_mpt_f[xI];
+	f = (qc::ArrayGet_vr_mpt_f(xI), F(OFS_RETURN));
+	// b.mh_c_f = f;
+	QSETF(b, fld::mh_c_f, 115444, f);
+	// vector vp = VR_Melee_PointVel(b, f);
+	vp = qc::VR_Melee_PointVel(b, f);
+	// vector axis = normalize(b.mh_rfar - b.mh_rgrip);
+	axis = qbi::normalize(E(b)->mh_rfar - E(b)->mh_rgrip);
+	// float vfar = vlen(b.mh_vfar);
+	vfar = qbi::vlen(E(b)->mh_vfar);
+	// float vgrip = vlen(b.mh_vgrip);
+	vgrip = qbi::vlen(E(b)->mh_vgrip);
+	// float kind = VR_MKIND_SLASH;
+	kind = 0.0f;
+	// float speed = vgrip; // the arm's: the grip's speed
+	speed = vgrip;
+	// float need = minSpeed;
+	need = minSpeed;
+	// float land = 1; // the share over `need` it lands at (VR_MELEE_PUNCH_LAND, VR_MELEE_GUN_LAND)
+	land = 1.0f;
+	// float weight = 1;
+	weight = 1.0f;
+	// vector way = b.mh_vfar;
+	way = E(b)->mh_vfar;
+	// b.mh_part = vr_mpt_name[xI];
+	qc::ArrayGet_vr_mpt_name(xI);
+	QSETI(b, fld::mh_part, 115469, I(OFS_RETURN));
+	// float along = vfar > 0 ? (b.mh_vfar * axis) / vfar : 0;
+	if (vfar > 0.0f)
+	{
+		ternary_77523 = qdot(E(b)->mh_vfar, axis) / vfar;
+	}
+	else
+	{
+		ternary_77523 = 0.0f;
+	}
+	along = ternary_77523;
+	// float lead = 0;
+	lead = 0.0f;
+	// if(xKind == VR_MPT_FIST)
+	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		// kind = VR_MKIND_PUNCH;
+		kind = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		// if(!VR_Melee_ClosedFist(xHand))
+		t0 = qc::VR_Melee_ClosedFist(xHand);
+		if (!QI(t0))
+		{
+			// if(!VR_Melee_Slaps(xHand, b))
+			t0 = qc::VR_Melee_Slaps(xHand, b);
+			if (!QI(t0))
+			{
+				// return FALSE;
+				return QRET(0.0f);
+			}
+			// kind = VR_MKIND_SLAP;
+			kind = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			// b.mh_part = "the open hand";
+			QSETI(b, fld::mh_part, 115494, QSTR(54441, "the open hand"));
+		}
+		// way = b.mh_vgrip;
+		way = E(b)->mh_vgrip;
+		// need = VR_Melee_SwingNeed(xHand, b, b.mh_vgrip);
+		need = qc::VR_Melee_SwingNeed(xHand, b, E(b)->mh_vgrip);
+		// land = VR_MELEE_PUNCH_LAND;
+		land = G->VR_MELEE_PUNCH_LAND_;
+		// weight = cvar_hget(cvarh_vr_melee_punch_mult);
+		weight = qbi::cvar_hget(G->cvarh_vr_melee_punch_mult);
+		// if(kind == VR_MKIND_SLAP)
+		if (kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		{
+			// weight = weight * cvar_hget(cvarh_vr_melee_slap_mult);
+			weight = weight * qbi::cvar_hget(G->cvarh_vr_melee_slap_mult);
+			// else if(VR_Carry_IsHolding(self, xHand))
+		}
+		else
+		{
+			t0 = qc::VR_Carry_IsHolding(G->self, xHand) != 0.0f;
+			if (QI(t0))
+			{
+				// weight = weight * VR_Carry_PunchMult(self, xHand); // a box, a rock, a brick in hand: an improvised weapon
+				weight = weight * qc::VR_Carry_PunchMult(G->self, xHand);
+			}
+			// else if(xKind == VR_MPT_EDGE || xKind == VR_MPT_BLUNT)
+		}
+	}
+	else
+	{
+		t1 = xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		if ((xKind == G->cVR_OffHand) || t1)
+		{
+			// float swordOrPole = ((b.mh_thing == VR_MTHING_SWORD || b.mh_pole > 0) && !b.mh_free);
+			t0 = E(b)->mh_thing == G->TRUE_;
+			if (!QI(t0))
+			{
+				t1 = E(b)->mh_pole > 0.0f;
+			}
+			t0 = t0 || t1;
+			if (QI(t0))
+			{
+				t1 = !E(b)->mh_free;
+			}
+			swordOrPole = t0 && t1;
+			// if(xKind == VR_MPT_BLUNT && swordOrPole && along >= 0.7)
+			t1 = along >= 0.699999988f;
+			if (((xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && swordOrPole) && t1)
+			{
+				// xKind = VR_MPT_EDGE;
+				xKind = G->cVR_OffHand;
+				// f = 1;
+				f = 1.0f;
+				// b.mh_c_f = 1;
+				QSETF(b, fld::mh_c_f, 115543, 1.0f);
+				// b.mh_part = "the tip";
+				QSETI(b, fld::mh_part, 115545, QSTR(54380, "the tip"));
+				// kind = VR_MKIND_STAB;
+				kind = G->TRUE_;
+				// need = minSpeed * VR_MELEE_STAB_SPEED;
+				need = minSpeed * G->VR_BLADE_FROM_AXE_;
+				// else if(xKind == VR_MPT_EDGE && along >= VR_MELEE_STAB_ALONG && f >= 0.5 && b.mh_thing != VR_MTHING_AXE &&
+			}
+			else
+			{
+				t0 = (xKind == G->cVR_OffHand) && (along >= G->VR_RAGDOLL_LETGO_SPARE_);
+				t1 = f >= 0.5f;
+				t0 = t0 && t1;
+				if (QI(t0))
+				{
+					t1 = E(b)->mh_thing != G->VR_ATT_DAGGER_;
+				}
+				t0 = t0 && t1;
+				if (QI(t0))
+				{
+					// b.mh_thing != VR_MTHING_CROWBAR)
+					t1 = E(b)->mh_thing != G->AID_PLASMA_;
+				}
+				if (t0 && t1)
+				{
+					// kind = VR_MKIND_STAB;
+					kind = G->TRUE_;
+					// need = minSpeed * VR_MELEE_STAB_SPEED;
+					need = minSpeed * G->VR_BLADE_FROM_AXE_;
+					// else
+					// need = minSpeed * VR_MELEE_ARM;
+				}
+				else
+				{
+					need = minSpeed * G->VR_MELEE_ARM_;
+					// if(b.mh_thing == VR_MTHING_GUN)
+					if (E(b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+					{
+						// land = VR_MELEE_GUN_LAND;
+						land = G->VR_MELEE_GUN_LAND_;
+					}
+					// if(b.mh_thing == VR_MTHING_CROWBAR && vr_mpt_fh[xI] >= VR_CROWBAR_HOOK_F)
+					t0 = E(b)->mh_thing == G->AID_PLASMA_;
+					if (QI(t0))
+					{
+						qc::ArrayGet_vr_mpt_fh(xI);
+						t1 = F(OFS_RETURN) >= G->VR_CROWBAR_HOOK_F_;
+					}
+					if (t0 && t1)
+					{
+						// weight = VR_MELEE_CROWBAR_HOOK; // the hook: a hooked blow
+						weight = G->VR_MELEE_CROWBAR_HOOK_;
+					}
+					// if(xKind == VR_MPT_BLUNT)
+					if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+					{
+						// kind = VR_MKIND_POMMEL;
+						kind = G->VR_ATT_DAGGER_;
+						// way = vp;
+						way = vp;
+						// weight = b.mh_pole > 0 ? 1 : VR_Melee_PommelWeight(b.mh_thing); // (a pole's shaft: a staff's whole blow)
+						if (E(b)->mh_pole > 0.0f)
+						{
+							ternary_77526 = 1.0f;
+						}
+						else
+						{
+							ternary_77526 = qc::VR_Melee_PommelWeight(E(b)->mh_thing);
+						}
+						weight = ternary_77526;
+					}
+					// else
+					// float swordOrPoleNear = ((b.mh_thing == VR_MTHING_SWORD || b.mh_pole > 0) && !b.mh_free);
+				}
+			}
+		}
+		else
+		{
+			t0 = E(b)->mh_thing == G->TRUE_;
+			if (!QI(t0))
+			{
+				t1 = E(b)->mh_pole > 0.0f;
+			}
+			t0 = t0 || t1;
+			if (QI(t0))
+			{
+				t1 = !E(b)->mh_free;
+			}
+			swordOrPoleNear = t0 && t1;
+			// if(swordOrPoleNear && (along >= VR_MELEE_STAB_ALONG || VR_FlatPlay(self) || vr_mclose_blade))
+			t0 = swordOrPoleNear != 0.0f;
+			if (QI(t0))
+			{
+				t0 = along >= G->VR_RAGDOLL_LETGO_SPARE_;
+				if (!QI(t0))
+				{
+					F(OFS_RETURN) = qc::VR_FlatPlay(G->self);
+				}
+				t0 = (t0 || F(OFS_RETURN)) || G->vr_mclose_blade;
+			}
+			if (swordOrPoleNear && t0)
+			{
+				// xKind = VR_MPT_EDGE;
+				xKind = G->cVR_OffHand;
+				// f = 1;
+				f = 1.0f;
+				// b.mh_c_f = 1;
+				QSETF(b, fld::mh_c_f, 115617, 1.0f);
+				// b.mh_part = "the tip";
+				QSETI(b, fld::mh_part, 115619, QSTR(54380, "the tip"));
+				// way = b.mh_vfar;
+				way = E(b)->mh_vfar;
+				// speed = vgrip;
+				speed = vgrip;
+				// weight = 1;
+				weight = 1.0f;
+				// if(along >= VR_MELEE_STAB_ALONG)
+				if (along >= G->VR_RAGDOLL_LETGO_SPARE_)
+				{
+					// kind = VR_MKIND_STAB;
+					kind = G->TRUE_;
+					// need = minSpeed * VR_MELEE_STAB_SPEED;
+					need = minSpeed * G->VR_BLADE_FROM_AXE_;
+					// else
+					// kind = VR_MKIND_SLASH;
+				}
+				else
+				{
+					kind = G->cVR_OffHand;
+					// need = minSpeed * VR_MELEE_ARM;
+					need = minSpeed * G->VR_MELEE_ARM_;
+					// else
+					// float sp = vlen(vp);
+				}
+			}
+			else
+			{
+				sp = qbi::vlen(vp);
+				// lead = sp > 0 ? (vp * axis) / -sp : 0;
+				if (sp > 0.0f)
+				{
+					t1 = 0.0f - sp;
+					ternary_77529 = qdot(vp, axis) / t1;
+				}
+				else
+				{
+					ternary_77529 = 0.0f;
+				}
+				lead = ternary_77529;
+				// kind = VR_MKIND_POMMEL;
+				kind = G->VR_ATT_DAGGER_;
+				// way = vp;
+				way = vp;
+				// speed = sp;
+				speed = sp;
+				// if(vgrip < minSpeed * (b.mh_thing == VR_MTHING_GUN ? VR_MELEE_GUN_BUTT : 1))
+				if (E(b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+				{
+					ternary_77530 = G->VR_MELEE_GUN_BUTT_;
+				}
+				else
+				{
+					ternary_77530 = 1.0f;
+				}
+				if (vgrip < (minSpeed * ternary_77530))
+				{
+					// return FALSE; // the arm drives it too (a sword waved round swings its guard fast)
+					return QRET(0.0f);
+				}
+				// if(b.mh_thing == VR_MTHING_GUN && meleerun(b, TRUE) < cvar_hget(cvarh_vr_melee_butt_run))
+				t0 = E(b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				if (QI(t0))
+				{
+					QBUILTIN(qb::meleerun, b, G->TRUE_);
+					t1 = F(OFS_RETURN);
+					t1 = t1 < qbi::cvar_hget(G->cvarh_vr_melee_butt_run);
+				}
+				if (t0 && t1)
+				{
+					// if(cvar_hget(cvarh_developer) >= 2)
+					t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+					if (QI(t0))
+					{
+						// dprint(sprintf("melee debug: the butt came %.2f m, under vr_melee_butt_run: no butt strike\n", meleerun(b, TRUE)));
+						QBUILTIN(qb::meleerun, b, G->TRUE_);
+						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54443, "melee debug: the butt came %.2f m, under vr_melee_butt_run: ..."), F(OFS_RETURN)));
+					}
+					// return FALSE;
+					return QRET(0.0f);
+				}
+				// weight = VR_Melee_PommelWeight(b.mh_thing);
+				weight = qc::VR_Melee_PommelWeight(E(b)->mh_thing);
+				// if(cvar_hget(cvarh_developer) >= 2)
+			}
+		}
+	}
+	t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+	if (QI(t0))
+	{
+		// VR_Melee_KindName(kind, b.mh_thing), vr_mpt_name[xI], xI, vr_mpt_fh[xI], vgrip, vfar)); // (8 at most)
+		I(OFS_RETURN) = qc::VR_Melee_KindName(kind, E(b)->mh_thing);
+		t0 = F(OFS_RETURN);
+		qc::ArrayGet_vr_mpt_name(xI);
+		t1 = F(OFS_RETURN);
+		qc::ArrayGet_vr_mpt_fh(xI);
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54444, "melee debug: hand %g %s at %s (point %g, %.2f on the weapon)..."), xHand, t0, t1, xI, F(OFS_RETURN), vgrip, vfar));
+		// dprint(sprintf(" along %.2f lead %.2f need %.1f run %.2f wrist %.2f\n", along, lead, need, meleerun(b, TRUE),
+		QBUILTIN(qb::meleerun, b, G->TRUE_);
+		// meleewristspeed(b)));
+		t0 = F(OFS_RETURN);
+		QBUILTIN(qb::meleewristspeed, b);
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54445, " along %.2f lead %.2f need %.1f run %.2f wrist %.2f\n"), along, lead, need, t0, F(OFS_RETURN)));
+	}
+	// if(speed < need * land)
+	if (speed < (need * land))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// float bodyDriven = vr_mbody_hit != '0 0 0' && vlen(vr_mbody_hit) >= 0.5 * speed;
+	t0 = qvne(G->vr_mbody_hit, glm::vec3(0.0f, 0.0f, 0.0f));
+	if (QI(t0))
+	{
+		t1 = qbi::vlen(G->vr_mbody_hit) >= (0.5f * speed);
+	}
+	bodyDriven = t0 && t1;
+	// float heavyArc = 0;
+	heavyArc = 0.0f;
+	// float deliberate = FALSE;
+	deliberate = 0.0f;
+	// float arcNeed = max(0.05, cvar_hget(cvarh_vr_heavy_swing_arc));
+	arcNeed = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_heavy_swing_arc));
+	// if(b.mh_heavy2h > 0 && xKind != VR_MPT_FIST)
+	t1 = xKind != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	if ((E(b)->mh_heavy2h > 0.0f) && t1)
+	{
+		// heavyArc = meleearc(b, need * 0.5);
+		heavyArc = QBUILTINF(qb::meleearc, b, need * 0.5f);
+		// if(speed < need * land / VR_Heavy_SpeedFactor(b.mh_heavy2h))
+		t0 = need * land;
+		t0 = t0 / qc::VR_Heavy_SpeedFactor(E(b)->mh_heavy2h);
+		if (speed < t0)
+		{
+			// if(heavyArc < arcNeed)
+			if (heavyArc < arcNeed)
+			{
+				// if(cvar_hget(cvarh_developer) >= 2)
+				t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+				if (QI(t0))
+				{
+					// speed, heavyArc, arcNeed));
+					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54446, "melee debug: heavy two-handed, slow (%.2f m/s) and no delibe..."), speed, heavyArc, arcNeed));
+				}
+				// return FALSE;
+				return QRET(0.0f);
+			}
+			// deliberate = TRUE;
+			deliberate = G->TRUE_;
+		}
+		// if(bodyDriven)
+	}
+	if (bodyDriven != 0.0f)
+	{
+		// deliberate = TRUE;
+		deliberate = G->TRUE_;
+	}
+	// float pressed = VR_HandMotionAction(self, xHand);
+	pressed = qc::VR_HandMotionAction(G->self, xHand);
+	// if(pressed)
+	if (pressed != 0.0f)
+	{
+		// deliberate = TRUE;
+		deliberate = G->TRUE_;
+	}
+	// float how = VR_MHOW_OTHER;
+	how = 0.0f;
+	// if(b.mh_thing != VR_MTHING_GUN && b.mh_thing != VR_MTHING_FIST)
+	if (E(b)->mh_thing != G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && E(b)->mh_thing != G->cVR_OffHand)
+	{
+		// if(xKind == VR_MPT_EDGE && kind != VR_MKIND_STAB)
+		if ((xKind == G->cVR_OffHand) && (kind != G->TRUE_))
+		{
+			// how = VR_MHOW_SWING;
+			how = G->TRUE_;
+			// else if(xKind == VR_MPT_NEAR)
+		}
+		else if (xKind == G->VR_ATT_DAGGER_)
+		{
+			// how = VR_MHOW_POMMEL;
+			how = G->VR_ATT_DAGGER_;
+		}
+		// if((xKind == VR_MPT_EDGE || xKind == VR_MPT_FIST) && !bodyDriven && VR_Melee_PulledBack(b))
+	}
+	t0 = (xKind == G->cVR_OffHand) || (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t1 = !bodyDriven;
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qc::VR_Melee_PulledBack(b);
+	}
+	if (t0 && F(OFS_RETURN))
+	{
+		// if(cvar_hget(cvarh_developer) >= 2)
+		t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+		if (QI(t0))
+		{
+			// dprint("melee debug: pulled back, no blow\n");
+			QBUILTIN(qb::dprint, QSTR(54447, "melee debug: pulled back, no blow\n"));
+		}
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!deliberate && !VR_Melee_CameFar(b, how, speed * VR_Heavy_SpeedFactor(b.mh_heavy2h) / (need * land)))
+	t0 = !deliberate;
+	if (QI(t0))
+	{
+		t1 = speed * qc::VR_Heavy_SpeedFactor(E(b)->mh_heavy2h);
+		t1 = !qc::VR_Melee_CameFar(b, how, t1 / (need * land));
+	}
+	if (t0 && t1)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!bodyDriven && !pressed && !VR_Melee_WristMoved(b, how))
+	t1 = !pressed;
+	t0 = (!bodyDriven) && t1;
+	if (QI(t0))
+	{
+		t1 = !qc::VR_Melee_WristMoved(b, how);
+	}
+	if (t0 && t1)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!deliberate && VR_Melee_Wiggled(b))
+	t0 = !deliberate;
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qc::VR_Melee_Wiggled(b);
+	}
+	if (t0 && F(OFS_RETURN))
+	{
+		// if(cvar_hget(cvarh_developer) >= 2)
+		t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+		if (QI(t0))
+		{
+			// dprint("melee debug: wiggled, no blow\n");
+			QBUILTIN(qb::dprint, QSTR(54448, "melee debug: wiggled, no blow\n"));
+		}
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(VR_Melee_Reloading(b))
+	t0 = qc::VR_Melee_Reloading(b) != 0.0f;
+	if (QI(t0))
+	{
+		// if(cvar_hget(cvarh_developer) >= 2)
+		t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+		if (QI(t0))
+		{
+			// dprint("melee debug: taken down to reload, no blow\n");
+			QBUILTIN(qb::dprint, QSTR(54449, "melee debug: taken down to reload, no blow\n"));
+		}
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(cvar_hget(cvarh_developer) >= 2)
+	t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+	if (QI(t0))
+	{
+		// dprint(pressed ? "melee debug: a blow (a button's: deliberate)\n"
+		if (pressed != 0.0f)
+		{
+			ternary_77537 = QSTR(54450, "melee debug: a blow (a button's: deliberate)\n");
+			// : deliberate ? sprintf("melee debug: a blow (heavy two-handed, deliberate: arc %.2f m)\n", heavyArc) : "melee debug: a blow\n");
+		}
+		else
+		{
+			if (deliberate != 0.0f)
+			{
+				t0 = QBUILTINF(qb::sprintf, QSTR(54451, "melee debug: a blow (heavy two-handed, deliberate: arc %.2f ..."), heavyArc);
+				ternary_77538 = QI(t0);
+			}
+			else
+			{
+				ternary_77538 = QSTR(54452, "melee debug: a blow\n");
+			}
+			ternary_77537 = ternary_77538;
+		}
+		QBUILTIN(qb::dprint, ternary_77537);
+	}
+	// float sspeed = speed;
+	sspeed = speed;
+	// float sneed = need;
+	sneed = need;
+	// if(b.mh_thing == VR_MTHING_SWORD && (kind == VR_MKIND_SLASH || kind == VR_MKIND_STAB) && (!b.mh_free || b.mh_free_tip))
+	t0 = E(b)->mh_thing == G->TRUE_;
+	if (QI(t0))
+	{
+		t1 = (kind == G->cVR_OffHand) || (kind == G->TRUE_);
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = (!E(b)->mh_free) || E(b)->mh_free_tip;
+	}
+	if (t0 && t1)
+	{
+		// sspeed = vfar;
+		sspeed = vfar;
+		// sneed = need * (kind == VR_MKIND_STAB ? VR_MELEE_TIP_STAB : VR_MELEE_TIP_SLASH);
+		if (kind == G->TRUE_)
+		{
+			ternary_77541 = G->VR_MELEE_GUN_LAND_;
+		}
+		else
+		{
+			ternary_77541 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		}
+		sneed = need * ternary_77541;
+	}
+	// if(vr_mbody_hit != '0 0 0')
+	if (qvne(G->vr_mbody_hit, glm::vec3(0.0f, 0.0f, 0.0f)))
+	{
+		// vector swung = (xKind == VR_MPT_EDGE || xKind == VR_MPT_BLUNT || xKind == VR_MPT_FIST) ? b.mh_vgrip : vp;
+		t0 = (xKind == G->cVR_OffHand) || (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		if (t0 || (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+		{
+			ternary_77545 = E(b)->mh_vgrip;
+		}
+		else
+		{
+			ternary_77545 = vp;
+		}
+		swung = ternary_77545;
+		// if(sspeed == vfar && sspeed != speed)
+		if ((sspeed == vfar) && (sspeed != speed))
+		{
+			// swung = b.mh_vfar;
+			swung = E(b)->mh_vfar;
+		}
+		// sspeed = vlen(swung - vr_mbody_hit + vr_mbody_dmg);
+		sspeed = qbi::vlen((swung - G->vr_mbody_hit) + G->vr_mbody_dmg);
+	}
+	// sspeed = sspeed * VR_MELEE_STRENGTH_SPEED;
+	sspeed = sspeed * G->VR_MELEE_STRENGTH_SPEED_;
+	// float s = VR_MELEE_WEAKEST + (1 - VR_MELEE_WEAKEST) * (sspeed - sneed) / (sneed * (VR_MELEE_GOOD - 1)) *
+	t0 = (0.5f * (sspeed - sneed)) / sneed;
+	// (b.mh_curve > 0 ? b.mh_curve : 1);
+	if (E(b)->mh_curve > 0.0f)
+	{
+		ternary_77549 = E(b)->mh_curve;
+	}
+	else
+	{
+		ternary_77549 = 1.0f;
+	}
+	s = G->cVR_Forcegrab_AfterFoe + (t0 * ternary_77549);
+	// b.mh_kind = kind;
+	QSETF(b, fld::mh_kind, 115943, kind);
+	// b.mh_speed = speed;
+	QSETF(b, fld::mh_speed, 115945, speed);
+	// b.mh_dmgspeed = sspeed;
+	QSETF(b, fld::mh_dmgspeed, 115947, sspeed);
+	// b.mh_core = min(VR_MELEE_STRONGEST, max(VR_MELEE_WEAKEST, s));
+	F(OFS_RETURN) = qbi::max_(G->cVR_Forcegrab_AfterFoe, s);
+	F(OFS_RETURN) = qbi::min_(G->VR_MELEE_STRONGEST_, F(OFS_RETURN));
+	QSETF(b, fld::mh_core, 115955, F(OFS_RETURN));
+	// if(b.mh_heavy2h > 0 && heavyArc >= arcNeed)
+	t1 = heavyArc >= arcNeed;
+	if ((E(b)->mh_heavy2h > 0.0f) && t1)
+	{
+		// float arcStrength = cvar_hget(cvarh_vr_heavy_swing_strength) * min(1.3, 0.7 + 0.3 * heavyArc / arcNeed);
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_heavy_swing_strength);
+		F(OFS_PARM0) = 1.29999995f;
+		F(OFS_PARM1) = 0.699999988f + ((0.300000012f * heavyArc) / arcNeed);
+		t0 = F(OFS_RETURN);
+		QCPP_BUILTIN(115970, 2, 57); // min
+		arcStrength = t0 * F(OFS_RETURN);
+		// arcStrength = VR_MELEE_WEAKEST + (arcStrength - VR_MELEE_WEAKEST) * b.mh_heavy2h;
+		t1 = E(b)->mh_heavy2h;
+		arcStrength = G->cVR_Forcegrab_AfterFoe + ((arcStrength - G->cVR_Forcegrab_AfterFoe) * t1);
+		// b.mh_core = min(VR_MELEE_STRONGEST, max(b.mh_core, arcStrength));
+		F(OFS_RETURN) = qbi::max_(E(b)->mh_core, arcStrength);
+		F(OFS_RETURN) = qbi::min_(G->VR_MELEE_STRONGEST_, F(OFS_RETURN));
+		QSETF(b, fld::mh_core, 115982, F(OFS_RETURN));
+	}
+	// if(b.mh_heavy2h > 0 && cvar_hget(cvarh_developer) >= 2)
+	if (E(b)->mh_heavy2h > 0.0f && qbi::cvar_hget(G->cvarh_developer) >= 2.0f)
+	{
+		// min(VR_MELEE_STRONGEST, max(VR_MELEE_WEAKEST, s)), heavyArc));
+		F(OFS_RETURN) = qbi::max_(G->cVR_Forcegrab_AfterFoe, s);
+		F(OFS_RETURN) = qbi::min_(G->VR_MELEE_STRONGEST_, F(OFS_RETURN));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54453, "melee debug: heavy two-handed strength %.2f (by its speed %...."), E(b)->mh_core, F(OFS_RETURN), heavyArc));
+	}
+	// b.mh_strength = b.mh_core * weight;
+	QSETF(b, fld::mh_strength, 116007, E(b)->mh_core * weight);
+	// b.mh_way = VR_Melee_Way(b, way, b.mh_thing);
+	I(OFS_RETURN) = qc::VR_Melee_Way(b, way, E(b)->mh_thing);
+	QSETI(b, fld::mh_way, 116013, I(OFS_RETURN));
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_melee.qc:807
+float VR_Melee_DecideOn (float xHand, int b, float xI, float xKind, int xThing, glm::vec3 xAt)
+{
+	QCPP_ENTERF(1195, 3);
+	float t1 = F(77537); // (read before written on a path: the VM's slot)
+	float toward, ternary, did0, did1, did, t0;
+	glm::vec3 lineW, tctr, to, play, add, gnear, ggrip, gfar, v0;
+	// vr_mclose_blade = FALSE;
+	G->vr_mclose_blade = G->cVR_OffHand;
+	// if(xThing != world && !b.mh_free && (b.mh_thing == VR_MTHING_SWORD || b.mh_pole > 0))
+	t0 = xThing != G->world;
+	if (QI(t0))
+	{
+		t1 = !E(b)->mh_free;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(b)->mh_thing == G->TRUE_ || E(b)->mh_pole > 0.0f;
+	}
+	if (t0 && t1)
+	{
+		// vector lineW = b.mh_far - b.mh_grip;
+		lineW = E(b)->mh_far - E(b)->mh_grip;
+		// if(vlen(lineW) > 0.01)
+		t0 = qbi::vlen(lineW) > 0.00999999978f;
+		if (QI(t0))
+		{
+			// vector tctr = xThing.origin + (xThing.mins + xThing.maxs) * 0.5;
+			tctr = E(xThing)->origin + ((E(xThing)->mins + E(xThing)->maxs) * 0.5f);
+			// vr_mclose_blade = (((tctr - b.mh_grip) * normalize(lineW)) > 0);
+			v0 = tctr - E(b)->mh_grip;
+			t0 = qdot(v0, qbi::normalize(lineW));
+			G->vr_mclose_blade = t0 > 0.0f;
+		}
+		// float toward = 0;
+	}
+	toward = 0.0f;
+	// if(xThing != world && VR_Melee_BodyCarries(xHand, b.mh_thing))
+	t0 = xThing != G->world;
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qc::VR_Melee_BodyCarries(xHand, E(b)->mh_thing);
+	}
+	if (t0 && F(OFS_RETURN))
+	{
+		// vector to = normalize(xAt - self.origin);
+		to = qbi::normalize(xAt - E(G->self)->origin);
+		// toward = (self.velocity * to) / VRMetersToUnits() * (vr_hand_time_scale > 0 ? vr_hand_time_scale : 1);
+		t0 = qdot(E(G->self)->velocity, to);
+		t0 = t0 / qc::VRMetersToUnits();
+		t1 = G->vr_hand_time_scale > 0.0f;
+		if (QI(t1))
+		{
+			ternary = G->vr_hand_time_scale;
+		}
+		else
+		{
+			ternary = 1.0f;
+		}
+		toward = t0 * ternary;
+	}
+	// if(toward <= 0)
+	if (toward <= 0.0f)
+	{
+		// b.mh_bodyspeed = 0;
+		QSETF(b, fld::mh_bodyspeed, 116074, 0.0f);
+		// float did0 = VR_Melee_Decide(xHand, b, xI, xKind);
+		did0 = qc::VR_Melee_Decide(xHand, b, xI, xKind);
+		// vr_mclose_blade = FALSE;
+		G->vr_mclose_blade = G->cVR_OffHand;
+		// return did0;
+		return QRET(did0);
+	}
+	// if(xKind != VR_MPT_FIST && vr_mpt_f[xI] < cvar_hget(cvarh_vr_melee_body_min_part))
+	t0 = xKind != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	if (QI(t0))
+	{
+		qc::ArrayGet_vr_mpt_f(xI);
+		t1 = F(OFS_RETURN);
+		t1 = t1 < qbi::cvar_hget(G->cvarh_vr_melee_body_min_part);
+	}
+	if (t0 && t1)
+	{
+		// b.mh_bodyspeed = 0;
+		QSETF(b, fld::mh_bodyspeed, 116094, 0.0f);
+		// float did1 = VR_Melee_Decide(xHand, b, xI, xKind);
+		did1 = qc::VR_Melee_Decide(xHand, b, xI, xKind);
+		// vr_mclose_blade = FALSE;
+		G->vr_mclose_blade = G->cVR_OffHand;
+		// return did1;
+		return QRET(did1);
+	}
+	// vector play = VR_Blow_ToPlaySpace(normalize(xAt - self.origin)) * toward;
+	play = qc::VR_Blow_ToPlaySpace(qbi::normalize(xAt - E(G->self)->origin)) * toward;
+	// vector add = play * max(0, cvar_hget(cvarh_vr_melee_body_speed));
+	add = play * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_melee_body_speed));
+	// vector gnear = b.mh_vnear, ggrip = b.mh_vgrip, gfar = b.mh_vfar;
+	gnear = E(b)->mh_vnear;
+	ggrip = E(b)->mh_vgrip;
+	gfar = E(b)->mh_vfar;
+	// vr_mbody_hit = add;
+	G->vr_mbody_hit = add;
+	// vr_mbody_dmg = play * max(0, cvar_hget(cvarh_vr_melee_body_damage));
+	G->vr_mbody_dmg = play * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_melee_body_damage));
+	// b.mh_vnear = gnear + add;
+	QSETV3(b, fld::mh_vnear, 116127, gnear + add);
+	// b.mh_vgrip = ggrip + add;
+	QSETV3(b, fld::mh_vgrip, 116130, ggrip + add);
+	// b.mh_vfar = gfar + add;
+	QSETV3(b, fld::mh_vfar, 116133, gfar + add);
+	// b.mh_bodyspeed = toward;
+	QSETF(b, fld::mh_bodyspeed, 116135, toward);
+	// float did = VR_Melee_Decide(xHand, b, xI, xKind);
+	did = qc::VR_Melee_Decide(xHand, b, xI, xKind);
+	// vr_mclose_blade = FALSE;
+	G->vr_mclose_blade = G->cVR_OffHand;
+	// b.mh_vnear = gnear;
+	QSETV3(b, fld::mh_vnear, 116144, gnear);
+	// b.mh_vgrip = ggrip;
+	QSETV3(b, fld::mh_vgrip, 116146, ggrip);
+	// b.mh_vfar = gfar;
+	QSETV3(b, fld::mh_vfar, 116148, gfar);
+	// vr_mbody_hit = '0 0 0';
+	G->vr_mbody_hit = glm::vec3(0.0f, 0.0f, 0.0f);
+	// vr_mbody_dmg = '0 0 0';
+	G->vr_mbody_dmg = glm::vec3(0.0f, 0.0f, 0.0f);
+	// return did;
+	return QRET(did);
+}
+
+// vr_melee.qc:863
+float VR_Melee_SlapLands (int b, int xEnt)
+{
+	QCPP_ENTERF(1196, 3);
+	float t1 = F(79170); // (read before written on a path: the VM's slot)
+	float t0, t2;
+	// return b.mh_kind != VR_MKIND_SLAP || (xEnt.takedamage && !xEnt.vr_gib);
+	t0 = E(b)->mh_kind != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	if (!QI(t0))
+	{
+		t1 = E(xEnt)->takedamage;
+		t2 = t1 != 0.0f;
+		if (QI(t2))
+		{
+			t2 = !E(xEnt)->vr_gib;
+		}
+		t1 = t1 && t2;
+	}
+	return QRET(t0 || t1);
+}
+
+// vr_melee.qc:875
+float VR_Melee_Multi (int b)
+{
+	QCPP_ENTERF(1197, 3);
+	float t1 = F(79170); // (read before written on a path: the VM's slot)
+	float t0;
+	// return (b.mh_thing != VR_MTHING_FIST) && (b.mh_thing != VR_MTHING_NONE);
+	t0 = E(b)->mh_thing != G->cVR_OffHand;
+	if (QI(t0))
+	{
+		t1 = E(b)->mh_thing != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_melee.qc:880
+float VR_Melee_HitHas (int b, int xEnt)
+{
+	QCPP_ENTERF(1198, 3);
+	float n, t0;
+	int t1 = I(79170); // (read before written on a path: the VM's slot)
+	int t2 = I(79171); // (read before written on a path: the VM's slot)
+	// float n = b.mh_hit_n;
+	n = E(b)->mh_hit_n;
+	// return ((n > 0) && (b.mh_hit_e0 == xEnt)) || ((n > 1) && (b.mh_hit_e1 == xEnt)) ||
+	t0 = n > 0.0f;
+	if (QI(t0))
+	{
+		t1 = QI(E(b)->mh_hit_e0 == xEnt);
+	}
+	t0 = t0 && QF(t1);
+	if (!QI(t0))
+	{
+		t1 = QI(n > 1.0f);
+		if (t1)
+		{
+			t2 = QI(E(b)->mh_hit_e1 == xEnt);
+		}
+		t1 = QI(QF(t1) && QF(t2));
+	}
+	t0 = t0 || QF(t1);
+	if (!QI(t0))
+	{
+		// ((n > 2) && (b.mh_hit_e2 == xEnt)) || ((n > 3) && (b.mh_hit_e3 == xEnt)) ||
+		t1 = QI(n > 2.0f);
+		if (t1)
+		{
+			t2 = QI(E(b)->mh_hit_e2 == xEnt);
+		}
+		t1 = QI(QF(t1) && QF(t2));
+	}
+	t0 = t0 || QF(t1);
+	if (!QI(t0))
+	{
+		t1 = QI(n > 3.0f);
+		if (t1)
+		{
+			t2 = QI(E(b)->mh_hit_e3 == xEnt);
+		}
+		t1 = QI(QF(t1) && QF(t2));
+	}
+	t0 = t0 || QF(t1);
+	if (!QI(t0))
+	{
+		// ((n > 4) && (b.mh_hit_e4 == xEnt)) || ((n > 5) && (b.mh_hit_e5 == xEnt)) ||
+		t1 = QI(n > 4.0f);
+		if (t1)
+		{
+			t2 = QI(E(b)->mh_hit_e4 == xEnt);
+		}
+		t1 = QI(QF(t1) && QF(t2));
+	}
+	t0 = t0 || QF(t1);
+	if (!QI(t0))
+	{
+		t1 = QI(n > 5.0f);
+		if (t1)
+		{
+			t2 = QI(E(b)->mh_hit_e5 == xEnt);
+		}
+		t1 = QI(QF(t1) && QF(t2));
+	}
+	t0 = t0 || QF(t1);
+	if (!QI(t0))
+	{
+		// ((n > 6) && (b.mh_hit_e6 == xEnt)) || ((n > 7) && (b.mh_hit_e7 == xEnt));
+		t1 = QI(n > 6.0f);
+		if (t1)
+		{
+			t2 = QI(E(b)->mh_hit_e6 == xEnt);
+		}
+		t1 = QI(QF(t1) && QF(t2));
+	}
+	t0 = t0 || QF(t1);
+	if (!QI(t0))
+	{
+		t1 = QI(n > 7.0f);
+		if (t1)
+		{
+			t2 = QI(E(b)->mh_hit_e7 == xEnt);
+		}
+		t1 = QI(QF(t1) && QF(t2));
+	}
+	return QRET(t0 || QF(t1));
+}
+
+// vr_melee.qc:889
+void VR_Melee_HitAdd (int b, int xEnt, float xGib)
+{
+	QCPP_ENTERF(1199, 3);
+	float t0, t1;
+	// if(VR_Melee_HitHas(b, xEnt) || (b.mh_hit_n >= VR_MELEE_MULTI_LIST))
+	t0 = qc::VR_Melee_HitHas(b, xEnt);
+	t1 = t0 != 0.0f;
+	if (!QI(t1))
+	{
+		t1 = E(b)->mh_hit_n >= G->FL_CLIENT_;
+	}
+	if (t0 || t1)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(b.mh_hit_n == 0)      b.mh_hit_e0 = xEnt;
+	switch (qcpp_case(E(b)->mh_hit_n))
+	{
+	case 0:
+		QSETI(b, fld::mh_hit_e0, 116241, xEnt);
+		// else if(b.mh_hit_n == 1) b.mh_hit_e1 = xEnt;
+		break;
+	case 1:
+		QSETI(b, fld::mh_hit_e1, 116247, xEnt);
+		// else if(b.mh_hit_n == 2) b.mh_hit_e2 = xEnt;
+		break;
+	case 2:
+		QSETI(b, fld::mh_hit_e2, 116253, xEnt);
+		// else if(b.mh_hit_n == 3) b.mh_hit_e3 = xEnt;
+		break;
+	case 3:
+		QSETI(b, fld::mh_hit_e3, 116259, xEnt);
+		// else if(b.mh_hit_n == 4) b.mh_hit_e4 = xEnt;
+		break;
+	case 4:
+		QSETI(b, fld::mh_hit_e4, 116265, xEnt);
+		// else if(b.mh_hit_n == 5) b.mh_hit_e5 = xEnt;
+		break;
+	case 5:
+		QSETI(b, fld::mh_hit_e5, 116271, xEnt);
+		// else if(b.mh_hit_n == 6) b.mh_hit_e6 = xEnt;
+		break;
+	case 6:
+		QSETI(b, fld::mh_hit_e6, 116277, xEnt);
+		// else                     b.mh_hit_e7 = xEnt;
+		break;
+	default:
+		QSETI(b, fld::mh_hit_e7, 116280, xEnt);
+		// b.mh_hit_n = b.mh_hit_n + 1;
+		break;
+	}
+	QSETF(b, fld::mh_hit_n, 116284, E(b)->mh_hit_n + 1.0f);
+	// if(!xGib)
+	if (!QI(xGib))
+	{
+		// b.mh_hit_cap = b.mh_hit_cap + 1;
+		QSETF(b, fld::mh_hit_cap, 116289, E(b)->mh_hit_cap + 1.0f);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:911
+void VR_Melee_HitClear (int b)
+{
+	QCPP_ENTERF(1200, 7);
+	// b.mh_hit_n = 0;
+	QSETF(b, fld::mh_hit_n, 116292, 0.0f);
+	// b.mh_hit_cap = 0;
+	QSETF(b, fld::mh_hit_cap, 116294, 0.0f);
+	// b.mh_hit_world = FALSE;
+	QSETF(b, fld::mh_hit_world, 116296, 0.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:921
+float VR_Melee_MultiRoom (int b)
+{
+	QCPP_ENTERF(1201, 2);
+	float most, t0, t1;
+	// float most = min(VR_MELEE_MULTI_MOST, max(1, floor(cvar_hget(cvarh_vr_melee_multi_max))));
+	F(OFS_RETURN) = qbi::floor(qbi::cvar_hget(G->cvarh_vr_melee_multi_max));
+	most = qbi::min_(G->QVR_HS_RIGHT_HIP_HOLSTER_, qbi::max_(1.0f, F(OFS_RETURN)));
+	// return ((b.mh_hit_n > 0) || b.mh_hit_world) && (b.mh_hit_cap < most) && (b.mh_hit_n < VR_MELEE_MULTI_LIST);
+	t1 = E(b)->mh_hit_world;
+	t0 = (E(b)->mh_hit_n > 0.0f) || t1;
+	if (QI(t0))
+	{
+		t1 = E(b)->mh_hit_cap < most;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(b)->mh_hit_n < G->FL_CLIENT_;
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_melee.qc:931
+float VR_Melee_Armed (float xHand, int b, int xEnt)
+{
+	QCPP_ENTERF(1202, 4);
+	float t0, t4, t5;
+	// if(VR_Ragdoll_HandSpares(xEnt, self, xHand))
+	t0 = qc::VR_Ragdoll_HandSpares(xEnt, G->self, xHand) != 0.0f;
+	if (QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!VRGetMeleeHitSoundPlayed(xHand))
+	t5 = E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand);
+	if (!QI((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + t5))
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// if(VR_Melee_Multi(b))
+	t4 = qc::VR_Melee_Multi(b) != 0.0f;
+	if (QI(t4))
+	{
+		// return VR_Melee_MultiRoom(b) && !VR_Melee_HitHas(b, xEnt);
+		t4 = qc::VR_Melee_MultiRoom(b);
+		t5 = t4 != 0.0f;
+		if (QI(t5))
+		{
+			t5 = !qc::VR_Melee_HitHas(b, xEnt);
+		}
+		return QRET(t4 && t5);
+	}
+	// return b.mh_hit_ent != world && xEnt != b.mh_hit_ent;
+	t4 = E(b)->mh_hit_ent != G->world;
+	if (QI(t4))
+	{
+		t5 = xEnt != E(b)->mh_hit_ent;
+	}
+	return QRET(t4 && t5);
+}
+
+// vr_melee.qc:950
+float VR_Melee_WallArmed (float xHand, int b)
+{
+	QCPP_ENTERF(1203, 8);
+	float t4, t5;
+	// if(!VRGetMeleeHitSoundPlayed(xHand))
+	if (!QI((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))))
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// return VR_Melee_Multi(b) && !b.mh_hit_world && b.mh_hit_n > 0;
+	t4 = qc::VR_Melee_Multi(b);
+	t5 = t4 != 0.0f;
+	if (QI(t5))
+	{
+		t5 = !E(b)->mh_hit_world;
+	}
+	t4 = t4 && t5;
+	if (QI(t4))
+	{
+		t5 = E(b)->mh_hit_n > 0.0f;
+	}
+	return QRET(t4 && t5);
+}
+
+// vr_melee.qc:961
+void VR_Melee_Rearm (float xHand, int b)
+{
+	QCPP_ENTERF(1204, 9);
+	float rearm, t4, t5;
+	glm::vec3 v;
+	// if(!VRGetMeleeHitSoundPlayed(xHand) || VR_PlayerTime() < b.mh_hit_time + 0.1)
+	t5 = E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand);
+	t4 = !((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + t5);
+	if (!QI(t4))
+	{
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		t5 = F(OFS_RETURN) < (E(b)->mh_hit_time + 0.100000001f);
+	}
+	if (t4 || t5)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float rearm = b.mh_fast < VR_Melee_MinSpeedOf(b) * VR_MELEE_REARM_SLOW;
+	t4 = E(b)->mh_fast;
+	F(OFS_RETURN) = qc::VR_Melee_MinSpeedOf(b);
+	t5 = F(OFS_RETURN) * G->cVR_Forcegrab_AfterFoe;
+	rearm = t4 < t5;
+	// if(!rearm && VR_PlayerTime() - b.mh_hit_touch > VR_MELEE_REARM_OUT)
+	t4 = !rearm;
+	if (QI(t4))
+	{
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		t5 = (F(OFS_RETURN) - E(b)->mh_hit_touch) > G->VR_MELEE_RELOAD_FROM_;
+	}
+	if (t4 && t5)
+	{
+		// if(VR_PlayerTime() - b.mh_hit_time > VR_MELEE_REARM_TIME)
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		if ((F(OFS_RETURN) - E(b)->mh_hit_time) > G->VR_MELEE_POMMEL_SWORD_)
+		{
+			// rearm = TRUE;
+			rearm = G->TRUE_;
+			// else if(b.mh_hit_dir != '0 0 0')
+		}
+		else if (qvne(E(b)->mh_hit_dir, glm::vec3(0.0f, 0.0f, 0.0f)))
+		{
+			// vector v = b.mh_vfar;
+			v = E(b)->mh_vfar;
+			// if(vlen(b.mh_vgrip) > vlen(v))
+			F(OFS_RETURN) = qbi::vlen(E(b)->mh_vgrip);
+			t4 = F(OFS_RETURN);
+			t4 = t4 > qbi::vlen(v);
+			if (QI(t4))
+			{
+				// v = b.mh_vgrip;
+				v = E(b)->mh_vgrip;
+			}
+			// rearm = normalize(v) * b.mh_hit_dir < VR_MELEE_REARM_TURN;
+			QSETV(OFS_RETURN, qbi::normalize(v));
+			rearm = qdot(QV(OFS_RETURN), E(b)->mh_hit_dir) < G->VR_MELEE_REARM_TURN_;
+		}
+		// if(rearm)
+	}
+	if (rearm != 0.0f)
+	{
+		// VRSetMeleeHitSoundPlayed(xHand, FALSE);
+		qc::VRSetMeleeHitSoundPlayed(xHand, G->cVR_OffHand);
+		// b.mh_hit_ent = world;
+		QSETI(b, fld::mh_hit_ent, 116441, G->world);
+		// VR_Melee_HitClear(b);
+		qc::VR_Melee_HitClear(b);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:996
+float VR_Melee_WallTaken (glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNormal, glm::vec3 xAt)
+{
+	QCPP_ENTERF(1205, 2);
+	float taken, t0;
+	int ternary;
+	glm::vec3 d, off;
+	// vector d = normalize(xP1 - xP0);
+	d = qbi::normalize(xP1 - xP0);
+	// if(d_z >= VR_MELEE_WALL_DOWN)
+	if (d.z >= G->VR_MELEE_PULLBACK_)
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// if(vr_melee_wallwin <= 0 && xNormal_z >= VR_MELEE_FLOOR)
+	if ((G->vr_melee_wallwin <= 0.0f) && (xNormal.z >= G->VR_SLAP_RADIAL_))
+	{
+		// taken = FALSE;
+		taken = G->cVR_OffHand;
+		// else if(xNormal_z >= VR_MELEE_FLOOR)
+	}
+	else if (xNormal.z >= G->VR_SLAP_RADIAL_)
+	{
+		// vector off = xAt - VRGetHeadPos(self);
+		off = xAt - qc::VRGetHeadPos(G->self);
+		// off_z = 0;
+		off.z = 0.0f;
+		// taken = off * VRForwardOf('0 1 0' * self.v_viewangle_y) >= VR_MELEE_FLOOR_AHEAD * VRMetersToUnits();
+		t0 = qdot(off, qc::VRForwardOf(glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y));
+		F(OFS_RETURN) = qc::VRMetersToUnits();
+		taken = t0 >= (G->VR_MELEE_POMMEL_RUN_ * F(OFS_RETURN));
+		// else
+		// taken = d * xNormal <= -VR_MELEE_WALL_INTO;
+	}
+	else
+	{
+		taken = qdot(d, xNormal) <= -0.25f;
+		// if(cvar_hget(cvarh_developer) >= 2)
+	}
+	t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+	if (QI(t0))
+	{
+		// -(d * xNormal), taken ? "strikes" : "passes"));
+		t0 = 0.0f - qdot(d, xNormal);
+		if (taken != 0.0f)
+		{
+			ternary = QSTR(54456, "strikes");
+		}
+		else
+		{
+			ternary = QSTR(54457, "passes");
+		}
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54455, "melee debug: going down at %.2f onto a surface facing %v (in..."), d.z, xNormal, t0, ternary));
+	}
+	// return taken;
+	return QRET(taken);
+}
+
+// vr_melee.qc:1030
+float VR_Melee_WallInto (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNormal)
+{
+	QCPP_ENTERF(1206, 2);
+	float t1 = F(77519); // (read before written on a path: the VM's slot)
+	float f, swept, t0;
+	glm::vec3 nrm, before;
+	// vector nrm = VR_Blow_ToPlaySpace(xNormal);
+	nrm = qc::VR_Blow_ToPlaySpace(xNormal);
+	// float f = vr_mpt_f[xI];
+	f = (qc::ArrayGet_vr_mpt_f(xI), F(OFS_RETURN));
+	// vector before = b.mh_vgrip_last + (b.mh_vfar_last - b.mh_vgrip_last) * f;
+	before = E(b)->mh_vgrip_last + ((E(b)->mh_vfar_last - E(b)->mh_vgrip_last) * f);
+	// if(f < 0 && !b.mh_free)
+	t0 = f < 0.0f;
+	if (QI(t0))
+	{
+		t1 = !E(b)->mh_free;
+	}
+	if (t0 && t1)
+	{
+		// before = b.mh_vnear_last;
+		before = E(b)->mh_vnear_last;
+	}
+	// float swept = 0;
+	swept = 0.0f;
+	// if(b.mh_dt > 0)
+	if (E(b)->mh_dt > 0.0f)
+	{
+		// swept = (xP1 - xP0) * xNormal / (b.mh_dt * VRMetersToUnits());
+		t0 = qdot(xP1 - xP0, xNormal);
+		t1 = E(b)->mh_dt;
+		t1 = t1 * qc::VRMetersToUnits();
+		swept = t0 / t1;
+	}
+	// return min(min(VR_Melee_PointVel(b, f) * nrm, before * nrm), swept) * -1;
+	t0 = qdot(qc::VR_Melee_PointVel(b, f), nrm);
+	t0 = qbi::min_(qbi::min_(t0, qdot(before, nrm)), swept) * -1.0f;
+	return QRET(t0);
+}
+
+// vr_melee.qc:1050
+float VR_Melee_WallEntered (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNormal, glm::vec3 xAt)
+{
+	QCPP_ENTERF(1207, 5);
+	float into, again, t0, t1;
+	// if(!VR_Melee_WallTaken(xP0, xP1, xNormal, xAt))
+	t0 = qc::VR_Melee_WallTaken(xP0, xP1, xNormal, xAt);
+	if (!QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// float into = VR_Melee_WallInto(b, xI, xP0, xP1, xNormal);
+	into = qc::VR_Melee_WallInto(b, xI, xP0, xP1, xNormal);
+	// if(vr_melee_wallwin <= 0)
+	if (G->vr_melee_wallwin <= 0.0f)
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// if(into < VR_MELEE_WALL_ENTRY * VR_Melee_MinSpeedOf(b))
+	F(OFS_RETURN) = qc::VR_Melee_MinSpeedOf(b);
+	if (into < (G->cVR_Forcegrab_AfterFoe * F(OFS_RETURN)))
+	{
+		// if(cvar_hget(cvarh_developer) >= 2)
+		t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+		if (QI(t0))
+		{
+			// dprint(sprintf("melee debug: %s brushes a wall, into it at %.1f m/s\n", vr_mpt_name[xI], into));
+			qc::ArrayGet_vr_mpt_name(xI);
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54458, "melee debug: %s brushes a wall, into it at %.1f m/s\n"), F(OFS_RETURN), into));
+		}
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// float again = VR_PlayerTime() - b.mh_wall_time <= vr_melee_wallwin;
+	F(OFS_RETURN) = qc::VR_PlayerTime();
+	again = (F(OFS_RETURN) - E(b)->mh_wall_time) <= G->vr_melee_wallwin;
+	// b.mh_wall_time = VR_PlayerTime();
+	F(OFS_RETURN) = qc::VR_PlayerTime();
+	QSETF(b, fld::mh_wall_time, 116577, F(OFS_RETURN));
+	// b.mh_wall_n = xNormal;
+	QSETV3(b, fld::mh_wall_n, 116579, xNormal);
+	// if(again && vlen(b.mh_wall_vgrip) >= max(vlen(b.mh_vgrip), vlen(b.mh_vgrip_last)))
+	t0 = again != 0.0f;
+	if (QI(t0))
+	{
+		t0 = qbi::vlen(E(b)->mh_wall_vgrip);
+		t1 = qbi::vlen(E(b)->mh_vgrip);
+		t0 = t0 >= qbi::max_(t1, qbi::vlen(E(b)->mh_vgrip_last));
+	}
+	if (again && t0)
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// b.mh_wall_vnear = b.mh_vnear;
+	QSETV3(b, fld::mh_wall_vnear, 116599, E(b)->mh_vnear);
+	// b.mh_wall_vgrip = b.mh_vgrip;
+	QSETV3(b, fld::mh_wall_vgrip, 116602, E(b)->mh_vgrip);
+	// b.mh_wall_vfar = b.mh_vfar;
+	QSETV3(b, fld::mh_wall_vfar, 116605, E(b)->mh_vfar);
+	// if(vlen(b.mh_vgrip_last) > vlen(b.mh_vgrip))
+	t0 = qbi::vlen(E(b)->mh_vgrip_last);
+	t0 = t0 > qbi::vlen(E(b)->mh_vgrip);
+	if (QI(t0))
+	{
+		// b.mh_wall_vnear = b.mh_vnear_last;
+		QSETV3(b, fld::mh_wall_vnear, 116615, E(b)->mh_vnear_last);
+		// b.mh_wall_vgrip = b.mh_vgrip_last;
+		QSETV3(b, fld::mh_wall_vgrip, 116618, E(b)->mh_vgrip_last);
+		// b.mh_wall_vfar = b.mh_vfar_last;
+		QSETV3(b, fld::mh_wall_vfar, 116621, E(b)->mh_vfar_last);
+	}
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_melee.qc:1093
+float VR_Melee_WallDecide (float xHand, int b, float xI)
+{
+	QCPP_ENTERF(1208, 5);
+	float landed, t0, t1;
+	glm::vec3 vnear, vgrip, vfar;
+	// vector vnear = b.mh_vnear;
+	vnear = E(b)->mh_vnear;
+	// vector vgrip = b.mh_vgrip;
+	vgrip = E(b)->mh_vgrip;
+	// vector vfar = b.mh_vfar;
+	vfar = E(b)->mh_vfar;
+	// if(vr_melee_wallwin <= 0)
+	if (G->vr_melee_wallwin <= 0.0f)
+	{
+		// return VR_Melee_Decide(xHand, b, xI, vr_mpt_kind[xI]);
+		qc::ArrayGet_vr_mpt_kind(xI);
+		return QRET(qc::VR_Melee_Decide(xHand, b, xI, F(OFS_RETURN)));
+	}
+	// if(vlen(b.mh_wall_vgrip) > vlen(vgrip))
+	t0 = qbi::vlen(E(b)->mh_wall_vgrip);
+	t0 = t0 > qbi::vlen(vgrip);
+	if (QI(t0))
+	{
+		// b.mh_vnear = b.mh_wall_vnear;
+		QSETV3(b, fld::mh_vnear, 116645, E(b)->mh_wall_vnear);
+		// b.mh_vgrip = b.mh_wall_vgrip;
+		QSETV3(b, fld::mh_vgrip, 116648, E(b)->mh_wall_vgrip);
+		// b.mh_vfar = b.mh_wall_vfar;
+		QSETV3(b, fld::mh_vfar, 116651, E(b)->mh_wall_vfar);
+	}
+	// if(cvar_hget(cvarh_developer) >= 2)
+	t0 = qbi::cvar_hget(G->cvarh_developer) >= 2.0f;
+	if (QI(t0))
+	{
+		// VR_PlayerTime() - b.mh_wall_time, vlen(b.mh_wall_vgrip), vlen(vgrip)));
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		t0 = F(OFS_RETURN) - E(b)->mh_wall_time;
+		t1 = qbi::vlen(E(b)->mh_wall_vgrip);
+		F(OFS_RETURN) = qbi::vlen(vgrip);
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54459, "melee debug: a wall met %.2f s ago, come in at grip %.1f m/s..."), t0, t1, F(OFS_RETURN)));
+	}
+	// float landed = VR_Melee_Decide(xHand, b, xI, vr_mpt_kind[xI]);
+	qc::ArrayGet_vr_mpt_kind(xI);
+	landed = qc::VR_Melee_Decide(xHand, b, xI, F(OFS_RETURN));
+	// b.mh_vnear = vnear;
+	QSETV3(b, fld::mh_vnear, 116680, vnear);
+	// b.mh_vgrip = vgrip;
+	QSETV3(b, fld::mh_vgrip, 116682, vgrip);
+	// b.mh_vfar = vfar;
+	QSETV3(b, fld::mh_vfar, 116684, vfar);
+	// return landed;
+	return QRET(landed);
+}
+
+// vr_melee.qc:1125
+float VR_Melee_WallHeld (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, float xR)
+{
+	QCPP_ENTERF(1209, 2);
+	float t1 = F(77509); // (read before written on a path: the VM's slot)
+	float t0;
+	bool t2;
+	// if(vr_melee_wallwin <= 0 || vr_mpt_kind[xI] == VR_MPT_GRIP || VR_PlayerTime() - b.mh_wall_time > vr_melee_wallwin ||
+	t0 = G->vr_melee_wallwin <= 0.0f;
+	if (!QI(t0))
+	{
+		qc::ArrayGet_vr_mpt_kind(xI);
+		t1 = F(OFS_RETURN) == G->TRUE_;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		t1 = (F(OFS_RETURN) - E(b)->mh_wall_time) > G->vr_melee_wallwin;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		// normalize(xP1 - xP0) * b.mh_wall_n > VR_MELEE_WALL_LEAVE)
+		QSETV(OFS_RETURN, qbi::normalize(xP1 - xP0));
+		t1 = qdot(QV(OFS_RETURN), E(b)->mh_wall_n) > G->cVR_Forcegrab_AfterFoe;
+	}
+	if (t0 || t1)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// traceline(b.mh_grip, xP1, TRUE, self);
+	QBUILTIN(qb::traceline, E(b)->mh_grip, xP1, G->TRUE_, G->self);
+	// if(trace_startsolid || trace_fraction >= 1)
+	if (G->trace_startsolid || (G->trace_fraction >= 1.0f))
+	{
+		// if(trace_startsolid)
+		if (G->trace_startsolid != 0.0f)
+		{
+			// return FALSE; // (the hand itself in it)
+			return QRET(0.0f);
+		}
+		// traceline(xP1, xP1 - b.mh_wall_n * (xR + 1), TRUE, self);
+		QBUILTIN(qb::traceline, xP1, xP1 - (E(b)->mh_wall_n * (xR + 1.0f)), G->TRUE_, G->self);
+		// if(trace_startsolid || trace_fraction >= 1)
+		if (G->trace_startsolid || (G->trace_fraction >= 1.0f))
+		{
+			// return FALSE;
+			return QRET(0.0f);
+		}
+		// if(trace_plane_normal * b.mh_wall_n < VR_MELEE_WALL_SAME || (VR_Blow_Strikable(trace_ent) && !VR_Blow_StrikesAsWall(trace_ent)))
+	}
+	t0 = qdot(G->trace_plane_normal, E(b)->mh_wall_n) < G->VR_SLAP_RADIAL_;
+	if (!QI(t0))
+	{
+		t1 = qc::VR_Blow_Strikable(G->trace_ent);
+		t2 = t1 != 0.0f;
+		if (t2)
+		{
+			t2 = !qc::VR_Blow_StrikesAsWall(G->trace_ent);
+		}
+		t1 = t1 && t2;
+	}
+	if (t0 || t1)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// trace_fraction = 1;
+	G->trace_fraction = 1.0f;
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_melee.qc:1155
+void VR_Melee_WallLeft (int b)
+{
+	QCPP_ENTERF(1210, 2);
+	float off, t0;
+	// if(!b.mh_wall_on)
+	if (!QI(E(b)->mh_wall_on))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float off = min(min(b.mh_near * b.mh_wall_bn, b.mh_grip * b.mh_wall_bn), b.mh_far * b.mh_wall_bn) - b.mh_wall_bd;
+	t0 = qdot(E(b)->mh_near, E(b)->mh_wall_bn);
+	F(OFS_RETURN) = qbi::min_(t0, qdot(E(b)->mh_grip, E(b)->mh_wall_bn));
+	off = qbi::min_(F(OFS_RETURN), qdot(E(b)->mh_far, E(b)->mh_wall_bn)) - E(b)->mh_wall_bd;
+	// if(off >= VR_MELEE_WALL_OFF * VRMetersToUnits())
+	F(OFS_RETURN) = qc::VRMetersToUnits();
+	if (off >= (G->VR_CARRY_GRIP_WINDOW_ * F(OFS_RETURN)))
+	{
+		// b.mh_wall_on = FALSE;
+		QSETF(b, fld::mh_wall_on, 116776, 0.0f);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1174
+float VR_Melee_WallFresh (int b, glm::vec3 xNormal, glm::vec3 xAt)
+{
+	QCPP_ENTERF(1211, 2);
+	float t1 = F(79191); // (read before written on a path: the VM's slot)
+	float fresh, t0;
+	int why;
+	// if(vr_melee_wallwin <= 0 || b.mh_wall_blow <= 0 || xNormal * b.mh_wall_bn < VR_MELEE_WALL_SAME ||
+	t0 = G->vr_melee_wallwin <= 0.0f;
+	if (!QI(t0))
+	{
+		t1 = E(b)->mh_wall_blow <= 0.0f;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = qdot(xNormal, E(b)->mh_wall_bn) < G->VR_SLAP_RADIAL_;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		// fabs(xAt * b.mh_wall_bn - b.mh_wall_bd) > 4)
+		t1 = qbi::fabs(qdot(xAt, E(b)->mh_wall_bn) - E(b)->mh_wall_bd) > 4.0f;
+	}
+	if (t0 || t1)
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// float fresh = TRUE;
+	fresh = G->TRUE_;
+	// string why = "";
+	why = QSTR(53425, "");
+	// if(b.mh_wall_on)
+	if (E(b)->mh_wall_on != 0.0f)
+	{
+		// fresh = FALSE;
+		fresh = G->cVR_OffHand;
+		// why = "the weapon still on it";
+		why = QSTR(54460, "the weapon still on it");
+		// else if(VR_PlayerTime() - b.mh_wall_blow < VR_MELEE_WALL_FOLLOW && b.mh_speed < VR_MELEE_WALL_WEAKER * b.mh_wall_bspeed)
+	}
+	else
+	{
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		if ((F(OFS_RETURN) - E(b)->mh_wall_blow) < G->VR_MELEE_CROWBAR_HOOK_ && E(b)->mh_speed < (G->VR_MELEE_POMMEL_SWORD_ * E(b)->mh_wall_bspeed))
+		{
+			// fresh = FALSE;
+			fresh = G->cVR_OffHand;
+			// why = sprintf("%.1f m/s after %.1f, %.2f s ago", b.mh_speed, b.mh_wall_bspeed, VR_PlayerTime() - b.mh_wall_blow);
+			F(OFS_RETURN) = qc::VR_PlayerTime();
+			why = QBUILTINI(qb::sprintf, QSTR(54461, "%.1f m/s after %.1f, %.2f s ago"), E(b)->mh_speed, E(b)->mh_wall_bspeed, F(OFS_RETURN) - E(b)->mh_wall_blow);
+		}
+		// if(!fresh && cvar_hget(cvarh_developer) >= 2)
+	}
+	if (!fresh && qbi::cvar_hget(G->cvarh_developer) >= 2.0f)
+	{
+		// dprint(sprintf("melee debug: the wall struck again by the same swing (%s): no blow\n", why));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54462, "melee debug: the wall struck again by the same swing (%s): n..."), why));
+	}
+	// return fresh;
+	return QRET(fresh);
+}
+
+// vr_melee.qc:1204
+float VR_Melee_BoxTarget (int e)
+{
+	QCPP_ENTERF(1212, 3);
+	float t1 = F(77501); // (read before written on a path: the VM's slot)
+	float t2 = F(77502); // (read before written on a path: the VM's slot)
+	float t0, t3;
+	// return e.solid == SOLID_SLIDEBOX || e.solid == SOLID_BBOX ||
+	t0 = E(e)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	if (!QI(t0))
+	{
+		t1 = E(e)->solid == G->VR_ATT_DAGGER_;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		// (e.solid == SOLID_NOT_BUT_TOUCHABLE && e.vr_knockdown == 1 && e.health > 0 && (e.flags & FL_MONSTER)) ||
+		t1 = E(e)->solid == G->AID_LAVA_NAILS_;
+		if (QI(t1))
+		{
+			t2 = E(e)->vr_knockdown == 1.0f;
+		}
+		t1 = t1 && t2;
+		if (QI(t1))
+		{
+			t2 = E(e)->health > 0.0f;
+		}
+		t1 = t1 && t2;
+		if (QI(t1))
+		{
+			t2 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+		}
+		t1 = t1 && t2;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		// (e.solid == SOLID_NOT_BUT_TOUCHABLE && (e.vr_gib || e.vr_cratekind == 3) && e.carry_player == world &&
+		t1 = E(e)->solid == G->AID_LAVA_NAILS_;
+		if (QI(t1))
+		{
+			t2 = E(e)->vr_gib;
+			t3 = t2 != 0.0f;
+			if (!QI(t3))
+			{
+				t3 = E(e)->vr_cratekind == 3.0f;
+			}
+			t2 = t2 || t3;
+		}
+		t1 = t1 && t2;
+		if (QI(t1))
+		{
+			t2 = E(e)->carry_player == G->world;
+		}
+		t1 = t1 && t2;
+		if (QI(t1))
+		{
+			// (!VR_SmallGib_BlowSpared(e) || VR_SmallGib_BlowBursts(e)));
+			t2 = !qc::VR_SmallGib_BlowSpared(e) || qc::VR_SmallGib_BlowBursts(e);
+		}
+		t1 = t1 && t2;
+	}
+	return QRET(t0 || t1);
+}
+
+// vr_melee.qc:1216
+float VR_Melee_CorpseTarget (int e)
+{
+	QCPP_ENTERF(1213, 5);
+	float t0, t1;
+	// return (e.solid == SOLID_NOT_BUT_TOUCHABLE) && e.takedamage && ((e.vr_corpse == 2) || e.vr_corpse_dying) &&
+	t1 = E(e)->takedamage;
+	t0 = (E(e)->solid == G->AID_LAVA_NAILS_) && t1;
+	if (QI(t0))
+	{
+		t1 = (E(e)->vr_corpse == 2.0f) || E(e)->vr_corpse_dying;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		// !e.vr_gib && (e.health <= 0) && cvar_hget(cvarh_vr_corpse_gib);
+		t1 = !E(e)->vr_gib;
+	}
+	t0 = (t0 && t1) && E(e)->health <= 0.0f;
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_corpse_gib);
+	}
+	return QRET(t0 && F(OFS_RETURN));
+}
+
+// vr_melee.qc:1224
+float VR_Melee_StartsIn (int e, glm::vec3 xP0, glm::vec3 xP1, float xR)
+{
+	QCPP_ENTERF(1214, 2);
+	float t0;
+	glm::vec3 pad, v0;
+	// if(!VR_Melee_BoxTarget(e))
+	t0 = qc::VR_Melee_BoxTarget(e);
+	if (!QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(hitmodel_target(e))
+	t0 = QBUILTINF(qb::hitmodel_target, e) != 0.0f;
+	if (QI(t0))
+	{
+		// return hitmodel_segment(e, xP0, xP1, xR, HITCLASS_MELEE) == 0;
+		t0 = QBUILTINF(qb::hitmodel_segment, e, xP0, xP1, xR, G->VR_ATT_DAGGER_) == 0.0f;
+		return QRET(t0);
+	}
+	// vector pad = '1 1 1' * xR;
+	pad = glm::vec3(1.0f, 1.0f, 1.0f) * xR;
+	// return VR_SegmentBox(xP0, xP1, e.origin + e.mins - pad, e.origin + e.maxs + pad) == 0;
+	v0 = (E(e)->origin + E(e)->mins) - pad;
+	t0 = qc::VR_SegmentBox(xP0, xP1, v0, (E(e)->origin + E(e)->maxs) + pad) == 0.0f;
+	return QRET(t0);
+}
+
+// vr_melee.qc:1244
+float VR_Melee_PunchedIn (int e, float xKind, glm::vec3 xP0, glm::vec3 xP1)
+{
+	QCPP_ENTERF(1215, 2);
+	float t1 = F(79191); // (read before written on a path: the VM's slot)
+	float nearer, t0;
+	glm::vec3 mid;
+	// if(xKind != VR_MPT_FIST)
+	if (xKind != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// vector mid = (e.absmin + e.absmax) * 0.5;
+	mid = (E(e)->absmin + E(e)->absmax) * 0.5f;
+	// float nearer = vlen(xP0 - mid) - vlen(xP1 - mid);
+	t0 = qbi::vlen(xP0 - mid);
+	nearer = t0 - qbi::vlen(xP1 - mid);
+	// return nearer > 0.5 && nearer >= 0.5 * vlen(xP1 - xP0);
+	t0 = nearer > 0.5f;
+	if (QI(t0))
+	{
+		t1 = 0.5f * qbi::vlen(xP1 - xP0);
+		t1 = nearer >= t1;
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_melee.qc:1275
+void VR_Melee_RibAdd (glm::vec3 xP0, glm::vec3 xP1, float xI, float xR)
+{
+	QCPP_ENTERF(1216, 2);
+	float t0;
+	// if(vr_rib_n >= VR_MELEE_RIBS)
+	if (G->vr_rib_n >= G->VR_MELEE_RIBS_)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vr_rib_p0[vr_rib_n] = xP0;
+	qc::ArraySet_vr_rib_p0((G->vr_rib_n * 3.0f) / 3.0f, xP0);
+	// vr_rib_p1[vr_rib_n] = xP1;
+	qc::ArraySet_vr_rib_p1((G->vr_rib_n * 3.0f) / 3.0f, xP1);
+	// vr_rib_i[vr_rib_n] = xI;
+	qc::ArraySet_vr_rib_i(G->vr_rib_n, xI);
+	// vr_rib_r[vr_rib_n] = xR;
+	qc::ArraySet_vr_rib_r(G->vr_rib_n, xR);
+	// vr_rib_n = vr_rib_n + 1;
+	G->vr_rib_n = G->vr_rib_n + 1.0f;
+	// vr_rib_rmax = max(vr_rib_rmax, xR);
+	G->vr_rib_rmax = qbi::max_(G->vr_rib_rmax, xR);
+	// vr_rib_lo_x = min(vr_rib_lo_x, min(xP0_x, xP1_x) - xR);
+	t0 = qbi::min_(xP0.x, xP1.x) - xR;
+	G->vr_rib_lo.x = qbi::min_(G->vr_rib_lo.x, t0);
+	// vr_rib_lo_y = min(vr_rib_lo_y, min(xP0_y, xP1_y) - xR);
+	t0 = qbi::min_(xP0.y, xP1.y) - xR;
+	G->vr_rib_lo.y = qbi::min_(G->vr_rib_lo.y, t0);
+	// vr_rib_lo_z = min(vr_rib_lo_z, min(xP0_z, xP1_z) - xR);
+	t0 = qbi::min_(xP0.z, xP1.z) - xR;
+	G->vr_rib_lo.z = qbi::min_(G->vr_rib_lo.z, t0);
+	// vr_rib_hi_x = max(vr_rib_hi_x, max(xP0_x, xP1_x) + xR);
+	t0 = qbi::max_(xP0.x, xP1.x) + xR;
+	G->vr_rib_hi.x = qbi::max_(G->vr_rib_hi.x, t0);
+	// vr_rib_hi_y = max(vr_rib_hi_y, max(xP0_y, xP1_y) + xR);
+	t0 = qbi::max_(xP0.y, xP1.y) + xR;
+	G->vr_rib_hi.y = qbi::max_(G->vr_rib_hi.y, t0);
+	// vr_rib_hi_z = max(vr_rib_hi_z, max(xP0_z, xP1_z) + xR);
+	t0 = qbi::max_(xP0.z, xP1.z) + xR;
+	G->vr_rib_hi.z = qbi::max_(G->vr_rib_hi.z, t0);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1297
+float VR_Melee_HeadLines (float xLo, float xHi, float xIn)
+{
+	QCPP_ENTERF(1217, 7);
+	float span, t0;
+	// float span = xHi - xLo - 2 * xIn;
+	span = (xHi - xLo) - (2.0f * xIn);
+	// if(span <= 0 || xIn <= 0)
+	if ((span <= 0.0f) || (xIn <= 0.0f))
+	{
+		// return 1;
+		return QRET(1.0f);
+	}
+	// return min(VR_MELEE_HEAD_MOST, 1 + ceil(span / xIn));
+	t0 = 1.0f + qbi::ceil(span / xIn);
+	return QRET(qbi::min_(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t0));
+}
+
+// vr_melee.qc:1308
+float VR_Melee_HeadAt (float xLo, float xHi, float xIn, float xK, float xN)
+{
+	QCPP_ENTERF(1218, 2);
+	float t1;
+	// if(xN <= 1)
+	if (xN <= 1.0f)
+	{
+		// return (xLo + xHi) * 0.5;
+		return QRET((xLo + xHi) * 0.5f);
+	}
+	// return xLo + xIn + (xHi - xLo - 2 * xIn) * xK / (xN - 1);
+	t1 = ((xHi - xLo) - (2.0f * xIn)) * xK;
+	return QRET((xLo + xIn) + (t1 / (xN - 1.0f)));
+}
+
+// vr_melee.qc:1322
+void VR_Melee_ArcRib (int b, glm::vec3 xP0, glm::vec3 xP1, float xI, float xR)
+{
+	QCPP_ENTERF(1219, 6);
+	float l0, l1, t1;
+	glm::vec3 r0, r1, mid, v0, v1;
+	// vector r0 = xP0 - b.mh_pgrip;
+	r0 = xP0 - E(b)->mh_pgrip;
+	// vector r1 = xP1 - b.mh_grip;
+	r1 = xP1 - E(b)->mh_grip;
+	// float l0 = vlen(r0);
+	l0 = qbi::vlen(r0);
+	// float l1 = vlen(r1);
+	l1 = qbi::vlen(r1);
+	// if(l0 >= 1 && l1 >= 1 && r0 * r1 > -0.9 * l0 * l1)
+	t1 = l1 >= 1.0f;
+	if (((l0 >= 1.0f) && t1) && qdot(r0, r1) > ((-0.899999976f * l0) * l1))
+	{
+		// vector mid = (b.mh_pgrip + b.mh_grip) * 0.5 + normalize(r0 * (1 / l0) + r1 * (1 / l1)) * ((l0 + l1) * 0.5);
+		v0 = (E(b)->mh_pgrip + E(b)->mh_grip) * 0.5f;
+		v1 = r0 * (1.0f / l0);
+		QSETV(OFS_RETURN, qbi::normalize(v1 + (r1 * (1.0f / l1))));
+		mid = v0 + (QV(OFS_RETURN) * ((l0 + l1) * 0.5f));
+		// if(vlen(mid - (xP0 + xP1) * 0.5) > VR_MELEE_ARC_SAG * xR)
+		if (qbi::vlen(mid - ((xP0 + xP1) * 0.5f)) > (G->cVR_Forcegrab_AfterFoe * xR))
+		{
+			// VR_Melee_RibAdd(xP0, mid, xI, xR);
+			qc::VR_Melee_RibAdd(xP0, mid, xI, xR);
+			// VR_Melee_RibAdd(mid, xP1, xI, xR);
+			qc::VR_Melee_RibAdd(mid, xP1, xI, xR);
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// VR_Melee_RibAdd(xP0, xP1, xI, xR);
+	}
+	qc::VR_Melee_RibAdd(xP0, xP1, xI, xR);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1346
+void VR_Melee_Ribs (int b, float xR)
+{
+	QCPP_ENTERF(1220, 6);
+	float t6 = F(79191); // (read before written on a path: the VM's slot)
+	float n, i, more, j, u, ternary, len, plen, thick, inset, na, ny, ia, iy, sa, sy, t0;
+	glm::vec3 p0, p1, q0, q1, lo, hi, cn, pn, v0, v1;
+	// float n = b.mh_n;
+	n = E(b)->mh_n;
+	// vr_rib_n = 0;
+	G->vr_rib_n = 0.0f;
+	// vr_rib_rmax = 0;
+	G->vr_rib_rmax = 0.0f;
+	// vr_rib_lo = '1 1 1' * 1000000;
+	G->vr_rib_lo = glm::vec3(1000000.0f, 1000000.0f, 1000000.0f);
+	// vr_rib_hi = '-1 -1 -1' * 1000000;
+	G->vr_rib_hi = glm::vec3(-1000000.0f, -1000000.0f, -1000000.0f);
+	// for(i = 0; i < n; ++i)
+	i = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(i < n)) break;
+		// vector p0 = b.mh_pp[i];
+		t0 = i * 3.0f;
+		v0.x = (qc::ArrayGet_mh_pp(t0), F(OFS_RETURN));
+		v0.y = (qc::ArrayGet_mh_pp(t0 + 1.0f), F(OFS_RETURN));
+		v0.z = (qc::ArrayGet_mh_pp(t0 + 2.0f), F(OFS_RETURN));
+		p0 = QCPP_LOADV3(b, QI(v0.x));
+		// vector p1 = b.mh_cp[i];
+		t0 = i * 3.0f;
+		v0.x = (qc::ArrayGet_mh_cp(t0), F(OFS_RETURN));
+		v0.y = (qc::ArrayGet_mh_cp(t0 + 1.0f), F(OFS_RETURN));
+		v0.z = (qc::ArrayGet_mh_cp(t0 + 2.0f), F(OFS_RETURN));
+		p1 = QCPP_LOADV3(b, QI(v0.x));
+		// VR_Melee_ArcRib(b, p0, p1, i, xR);
+		qc::VR_Melee_ArcRib(b, p0, p1, i, xR);
+		// if(i + 1 >= n || !VR_Melee_Strikes(vr_mpt_kind[i]) || !VR_Melee_Strikes(vr_mpt_kind[i + 1]))
+		t0 = (i + 1.0f) >= n;
+		if (!QI(t0))
+		{
+			t6 = !qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(i), F(OFS_RETURN)));
+		}
+		t0 = t0 || t6;
+		if (!QI(t0))
+		{
+			t6 = !qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(i + 1.0f), F(OFS_RETURN)));
+		}
+		if (t0 || t6)
+		{
+			// continue;
+			// vector q0 = b.mh_pp[i + 1];
+		}
+		else
+		{
+			t0 = (i + 1.0f) * 3.0f;
+			v0.x = (qc::ArrayGet_mh_pp(t0), F(OFS_RETURN));
+			v0.y = (qc::ArrayGet_mh_pp(t0 + 1.0f), F(OFS_RETURN));
+			v0.z = (qc::ArrayGet_mh_pp(t0 + 2.0f), F(OFS_RETURN));
+			q0 = QCPP_LOADV3(b, QI(v0.x));
+			// vector q1 = b.mh_cp[i + 1];
+			t0 = (i + 1.0f) * 3.0f;
+			v0.x = (qc::ArrayGet_mh_cp(t0), F(OFS_RETURN));
+			v0.y = (qc::ArrayGet_mh_cp(t0 + 1.0f), F(OFS_RETURN));
+			v0.z = (qc::ArrayGet_mh_cp(t0 + 2.0f), F(OFS_RETURN));
+			q1 = QCPP_LOADV3(b, QI(v0.x));
+			// float more = min(VR_MELEE_RIB_MORE, ceil(max(vlen(q0 - p0), vlen(q1 - p1)) / (VR_MELEE_RIB_GAP * xR)) - 1);
+			t0 = qbi::vlen(q0 - p0);
+			F(OFS_RETURN) = qbi::vlen(q1 - p1);
+			t0 = qbi::ceil(qbi::max_(t0, F(OFS_RETURN)) / (G->VR_MELEE_GUN_LAND_ * xR)) - 1.0f;
+			more = qbi::min_(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, t0);
+			// for(j = 1; j <= more; ++j)
+			j = 1.0f;
+			for (;;)
+			{
+				QCPP_LOOP(2);
+				if (!(j <= more)) break;
+				// float u = j / (more + 1);
+				u = j / (more + 1.0f);
+				// VR_Melee_RibAdd(p0 + (q0 - p0) * u, p1 + (q1 - p1) * u, u < 0.5 ? i : i + 1, xR);
+				v0 = p0 + ((q0 - p0) * u);
+				v1 = p1 + ((q1 - p1) * u);
+				if (u < 0.5f)
+				{
+					ternary = i;
+				}
+				else
+				{
+					ternary = i + 1.0f;
+				}
+				qc::VR_Melee_RibAdd(v0, v1, ternary, xR);
+				// }
+				j = j + 1.0f;
+			}
+			// }
+		}
+		i = i + 1.0f;
+	}
+	// if(n <= 0 || b.mh_hd_hi == '0 0 0')
+	t0 = n <= 0.0f;
+	if (!QI(t0))
+	{
+		t6 = qveq(E(b)->mh_hd_hi, glm::vec3(0.0f, 0.0f, 0.0f));
+	}
+	if (t0 || t6)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vector lo = b.mh_hd_lo;
+	lo = E(b)->mh_hd_lo;
+	// vector hi = b.mh_hd_hi;
+	hi = E(b)->mh_hd_hi;
+	// float len = vlen(b.mh_hd_cf - b.mh_hd_cg);
+	len = qbi::vlen(E(b)->mh_hd_cf - E(b)->mh_hd_cg);
+	// float plen = vlen(b.mh_hd_pf - b.mh_hd_pg);
+	plen = qbi::vlen(E(b)->mh_hd_pf - E(b)->mh_hd_pg);
+	// if(len < 1 || plen < 1)
+	if ((len < 1.0f) || (plen < 1.0f))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float thick = max(xR, hi_z * len);
+	thick = qbi::max_(xR, hi.z * len);
+	// float inset = thick / len;
+	inset = thick / len;
+	// float na = VR_Melee_HeadLines(lo_x, hi_x, inset);
+	na = qc::VR_Melee_HeadLines(lo.x, hi.x, inset);
+	// float ny = VR_Melee_HeadLines(lo_y, hi_y, inset);
+	ny = qc::VR_Melee_HeadLines(lo.y, hi.y, inset);
+	// vector cn = normalize(VR_Cross(b.mh_hd_cy, b.mh_hd_cf - b.mh_hd_cg)) * len;
+	cn = qbi::normalize(qc::VR_Cross(E(b)->mh_hd_cy, E(b)->mh_hd_cf - E(b)->mh_hd_cg)) * len;
+	// vector pn = normalize(VR_Cross(b.mh_hd_py, b.mh_hd_pf - b.mh_hd_pg)) * plen;
+	pn = qbi::normalize(qc::VR_Cross(E(b)->mh_hd_py, E(b)->mh_hd_pf - E(b)->mh_hd_pg)) * plen;
+	// for(ia = 0; ia < na; ++ia)
+	ia = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(ia < na)) break;
+		// float sa = VR_Melee_HeadAt(lo_x, hi_x, inset, ia, na);
+		sa = qc::VR_Melee_HeadAt(lo.x, hi.x, inset, ia, na);
+		// for(iy = 0; iy < ny; ++iy)
+		iy = 0.0f;
+		for (;;)
+		{
+			QCPP_LOOP(2);
+			if (!(iy < ny)) break;
+			// float sy = VR_Melee_HeadAt(lo_y, hi_y, inset, iy, ny);
+			sy = qc::VR_Melee_HeadAt(lo.y, hi.y, inset, iy, ny);
+			// VR_Melee_RibAdd(b.mh_hd_pg + (b.mh_hd_pf - b.mh_hd_pg) * sa + pn * sy,
+			v0 = E(b)->mh_hd_pg + ((E(b)->mh_hd_pf - E(b)->mh_hd_pg) * sa);
+			v0 = v0 + (pn * sy);
+			// b.mh_hd_cg + (b.mh_hd_cf - b.mh_hd_cg) * sa + cn * sy, n - 1, thick);
+			v1 = E(b)->mh_hd_cg + ((E(b)->mh_hd_cf - E(b)->mh_hd_cg) * sa);
+			qc::VR_Melee_RibAdd(v0, v1 + (cn * sy), n - 1.0f, thick);
+			// }
+			iy = iy + 1.0f;
+		}
+		// }
+		ia = ia + 1.0f;
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_melee.qc:1409
+float VR_Melee_RibScore (int b, int e, glm::vec3 xP0, glm::vec3 xP1, float xIn)
+{
+	QCPP_ENTERF(1221, 11);
+	float inner, ternary, ternary_77516, t0, t1, t2;
+	[[maybe_unused]] glm::vec3 line;
+	glm::vec3 c;
+	// vector c = (e.absmin + e.absmax) * 0.5;
+	c = (E(e)->absmin + E(e)->absmax) * 0.5f;
+	// vector line = b.mh_far - b.mh_grip;
+	line = E(b)->mh_far - E(b)->mh_grip;
+	// float inner = VR_Blade_Along(b.mh_grip, b.mh_far, xP1) < VR_Blade_From(b.mh_thing, b.mh_bfrom);
+	F(OFS_RETURN) = qc::VR_Blade_Along(E(b)->mh_grip, E(b)->mh_far, xP1);
+	t0 = F(OFS_RETURN);
+	inner = t0 < qc::VR_Blade_From(E(b)->mh_thing, E(b)->mh_bfrom);
+	// return (xIn ? 2 : 0) + (inner ? 1 : 0) + VR_PointSegmentDistance(c, xP0, xP1) / max(1, vlen(e.absmax - e.absmin) * 0.5);
+	if (xIn != 0.0f)
+	{
+		ternary = 2.0f;
+	}
+	else
+	{
+		ternary = 0.0f;
+	}
+	if (inner != 0.0f)
+	{
+		ternary_77516 = 1.0f;
+	}
+	else
+	{
+		ternary_77516 = 0.0f;
+	}
+	t0 = ternary + ternary_77516;
+	F(OFS_RETURN) = qc::VR_PointSegmentDistance(c, xP0, xP1);
+	t1 = F(OFS_RETURN);
+	t2 = qbi::vlen(E(e)->absmax - E(e)->absmin) * 0.5f;
+	t1 = t1 / qbi::max_(1.0f, t2);
+	return QRET(t0 + t1);
+}
+
+// vr_melee.qc:1419
+float VR_Melee_ShowFast (float xHand, int b)
+{
+	QCPP_ENTERF(1222, 2);
+	float t1 = F(77512); // (read before written on a path: the VM's slot)
+	float i, tip, kind, strength, speed, dmgspeed, core, fast, t0, t2;
+	int part, way;
+	// float tip = -1;
+	tip = -1.0f;
+	// for(i = 0; i < vr_mpt_n; ++i)
+	i = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(i < G->vr_mpt_n)) break;
+		// if(VR_Melee_Strikes(vr_mpt_kind[i]))
+		t0 = qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(i), F(OFS_RETURN))) != 0.0f;
+		if (QI(t0))
+		{
+			// tip = i;
+			tip = i;
+		}
+		// }
+		i = i + 1.0f;
+	}
+	// if(tip < 0 || b.mh_fast < VR_Melee_MinSpeedOf(b) * 0.5)
+	t0 = tip < 0.0f;
+	if (!QI(t0))
+	{
+		t1 = E(b)->mh_fast;
+		t2 = qc::VR_Melee_MinSpeedOf(b) * 0.5f;
+		t1 = t1 < t2;
+	}
+	if (t0 || t1)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// float kind = b.mh_kind, strength = b.mh_strength, speed = b.mh_speed, dmgspeed = b.mh_dmgspeed, core = b.mh_core;
+	kind = E(b)->mh_kind;
+	strength = E(b)->mh_strength;
+	speed = E(b)->mh_speed;
+	dmgspeed = E(b)->mh_dmgspeed;
+	core = E(b)->mh_core;
+	// string part = b.mh_part, way = b.mh_way;
+	part = E(b)->mh_part;
+	way = E(b)->mh_way;
+	// float fast = VR_Melee_Decide(xHand, b, tip, vr_mpt_kind[tip]);
+	qc::ArrayGet_vr_mpt_kind(tip);
+	fast = qc::VR_Melee_Decide(xHand, b, tip, F(OFS_RETURN));
+	// b.mh_kind = kind;
+	QSETF(b, fld::mh_kind, 117429, kind);
+	// b.mh_strength = strength;
+	QSETF(b, fld::mh_strength, 117431, strength);
+	// b.mh_speed = speed;
+	QSETF(b, fld::mh_speed, 117433, speed);
+	// b.mh_dmgspeed = dmgspeed;
+	QSETF(b, fld::mh_dmgspeed, 117435, dmgspeed);
+	// b.mh_core = core;
+	QSETF(b, fld::mh_core, 117437, core);
+	// b.mh_part = part;
+	QSETI(b, fld::mh_part, 117439, part);
+	// b.mh_way = way;
+	QSETI(b, fld::mh_way, 117441, way);
+	// return fast;
+	return QRET(fast);
+}
+
+// vr_melee.qc:1449
+void VR_Melee_Show (float p0, int p1)
+{
+	qcvm_t *const vm = qcvm;
+	float *const qg = vm->globals;
+	qcpp_parm (qg, OFS_PARM0, p0);
+	qcpp_parm (qg, OFS_PARM1, p1);
+	QCCpp_EnterFn (vm, 1223);
+	constexpr int l_xHand = 77499;
+	constexpr int l_b = 77500;
+	constexpr int l_return = 1;
+	constexpr int l_from = 77502;
+	constexpr int l_k = 77501;
+	constexpr int l_locked_1326 = 77508;
+	constexpr int l_locked_1327 = 77509;
+	constexpr int l_locked_1308 = 77505;
+	// meleeshow(xHand, 0, b.mh_grip, b.mh_far, VR_Melee_ShowFast(xHand, b));
+	QCPP_COUNT(3, 117444);
+	I(g::parm0) = I(l_xHand);
+	I(g::parm1) = I(l_b);
+	QCPP_CALL(117446, 2, qct::VR_Melee_ShowFast);
+	QCPP_COUNT(6, 117447);
+	QCPP_LOADV(g::parm2, I(l_b), fld::mh_grip);
+	QCPP_LOADV(g::parm3, I(l_b), fld::mh_far);
+	I(g::parm0) = I(l_xHand);
+	F(g::parm1) = 0.0f;
+	I(g::parm4) = I(l_return);
+	QCPP_BUILTIN(117452, 5, 289); // meleeshow
+	// vector from = '0 0 0'; // (its first striking point: where its blade starts, Edit Blade Shape's Blade Start)
+	QCPP_COUNT(2, 117453);
+	QCPP_VSTORE(l_from, 654); // '0 0 0'
+	// for(k = 0; k < vr_mpt_n && from == '0 0 0'; ++k)
+	F(l_k) = 0.0f;
+	for (;;)
+	{
+		QCPP_COUNT(4, 117455);
+		F(l_locked_1326) = F(l_k) < F(g::vr_mpt_n);
+		F(l_locked_1327) = QCPP_VEQ(l_from, 654); // '0 0 0'
+		F(l_locked_1326) = F(l_locked_1326) && F(l_locked_1327);
+		if (!I(l_locked_1326)) break;
+		// if(VR_Melee_Strikes(vr_mpt_kind[k]) && vr_mpt_f[k] > 0)
+		QCPP_COUNT(2, 117459);
+		I(g::parm0) = I(l_k);
+		QCPP_CALL(117460, 1, qct::ArrayGet_vr_mpt_kind);
+		QCPP_COUNT(2, 117461);
+		I(g::parm0) = I(l_return);
+		QCPP_CALL(117462, 1, qct::VR_Melee_Strikes);
+		QCPP_COUNT(3, 117463);
+		I(l_locked_1326) = I(g::return_);
+		F(l_locked_1327) = F(l_locked_1326) != 0.0f;
+		if (I(l_locked_1327))
+		{
+			QCPP_COUNT(2, 117466);
+			I(g::parm0) = I(l_k);
+			QCPP_CALL(117467, 1, qct::ArrayGet_vr_mpt_f);
+			QCPP_COUNT(1, 117468);
+			F(l_locked_1327) = F(l_return) > 0.0f;
+		}
+		QCPP_COUNT(2, 117469);
+		F(l_locked_1326) = F(l_locked_1326) && F(l_locked_1327);
+		if (I(l_locked_1326))
+		{
+			// from = b.mh_cp[k];
+			QCPP_COUNT(3, 117471);
+			F(l_locked_1326) = F(l_k) * 3.0f;
+			I(g::parm0) = I(l_locked_1326);
+			QCPP_CALL(117473, 1, qct::ArrayGet_mh_cp);
+			QCPP_COUNT(3, 117474);
+			I(l_locked_1308) = I(l_return);
+			F(g::parm0) = F(l_locked_1326) + 1.0f;
+			QCPP_CALL(117476, 1, qct::ArrayGet_mh_cp);
+			QCPP_COUNT(3, 117477);
+			I(l_locked_1308 + 1) = I(l_return);
+			F(g::parm0) = F(l_locked_1326) + 2.0f;
+			QCPP_CALL(117479, 1, qct::ArrayGet_mh_cp);
+			QCPP_COUNT(2, 117480);
+			I(l_locked_1308 + 2) = I(l_return);
+			QCPP_LOADV(l_from, I(l_b), I(l_locked_1308));
+		}
+		// }
+		QCPP_COUNT(2, 117482);
+		F(l_k) = F(l_k) + 1.0f;
+	}
+	// meleeshow(xHand, 1, b.mh_near, from, 0);
+	QCPP_COUNT(6, 117484);
+	QCPP_LOADV(g::parm2, I(l_b), fld::mh_near);
+	I(g::parm0) = I(l_xHand);
+	F(g::parm1) = 1.0f;
+	QCPP_VSTORE(g::parm3, l_from);
+	F(g::parm4) = 0.0f;
+	QCPP_BUILTIN(117489, 5, 289); // meleeshow
+	// for(k = 0; k < vr_rib_n; ++k)
+	QCPP_COUNT(1, 117490);
+	F(l_k) = 0.0f;
+	for (;;)
+	{
+		QCPP_COUNT(2, 117491);
+		F(l_locked_1326) = F(l_k) < F(g::vr_rib_n);
+		if (!I(l_locked_1326)) break;
+		// meleeshow(xHand, 2, vr_rib_p0[k], vr_rib_p1[k], vr_rib_r[k]);
+		QCPP_COUNT(3, 117493);
+		F(l_locked_1326) = F(l_k) * 3.0f;
+		F(g::parm0) = F(l_locked_1326) / 3.0f;
+		QCPP_CALL(117495, 1, qct::ArrayGet_vr_rib_p0);
+		QCPP_COUNT(4, 117496);
+		F(l_locked_1326) = F(l_k) * 3.0f;
+		F(g::parm0) = F(l_locked_1326) / 3.0f;
+		I(l_locked_1326) = I(g::return_);
+		QCPP_CALL(117499, 1, qct::ArrayGet_vr_rib_p1);
+		QCPP_COUNT(3, 117500);
+		I(g::parm0) = I(l_k);
+		I(l_locked_1327) = I(g::return_);
+		QCPP_CALL(117502, 1, qct::ArrayGet_vr_rib_r);
+		QCPP_COUNT(6, 117503);
+		I(g::parm0) = I(l_xHand);
+		F(g::parm1) = 2.0f;
+		QCPP_VSTORE(g::parm2, l_locked_1326);
+		QCPP_VSTORE(g::parm3, l_locked_1327);
+		I(g::parm4) = I(l_return);
+		QCPP_BUILTIN(117508, 5, 289); // meleeshow
+		// }
+		QCPP_COUNT(2, 117509);
+		F(l_k) = F(l_k) + 1.0f;
+	}
+	// if(b.mh_hd_hi != '0 0 0')
+	QCPP_COUNT(3, 117511);
+	QCPP_LOADV(l_locked_1308, I(l_b), fld::mh_hd_hi);
+	F(l_locked_1326) = QCPP_VNE(l_locked_1308, 654); // '0 0 0'
+	if (I(l_locked_1326))
+	{
+		// meleeshow(xHand, 3, b.mh_hd_lo, b.mh_hd_hi, 0);
+		QCPP_COUNT(6, 117514);
+		QCPP_LOADV(g::parm2, I(l_b), fld::mh_hd_lo);
+		QCPP_LOADV(g::parm3, I(l_b), fld::mh_hd_hi);
+		I(g::parm0) = I(l_xHand);
+		F(g::parm1) = 3.0f;
+		F(g::parm4) = 0.0f;
+		QCPP_BUILTIN(117519, 5, 289); // meleeshow
+		// meleeshow(xHand, 4, b.mh_hd_cg, b.mh_hd_cf, 0);
+		QCPP_COUNT(6, 117520);
+		QCPP_LOADV(g::parm2, I(l_b), fld::mh_hd_cg);
+		QCPP_LOADV(g::parm3, I(l_b), fld::mh_hd_cf);
+		I(g::parm0) = I(l_xHand);
+		F(g::parm1) = 4.0f;
+		F(g::parm4) = 0.0f;
+		QCPP_BUILTIN(117525, 5, 289); // meleeshow
+		// meleeshow(xHand, 5, b.mh_hd_cy, '0 0 0', 0);
+		QCPP_COUNT(6, 117526);
+		QCPP_LOADV(g::parm2, I(l_b), fld::mh_hd_cy);
+		I(g::parm0) = I(l_xHand);
+		F(g::parm1) = 5.0f;
+		QCPP_VSTORE(g::parm3, 654); // '0 0 0'
+		F(g::parm4) = 0.0f;
+		QCPP_BUILTIN(117531, 5, 289); // meleeshow
+	}
+	// };
+	QCPP_COUNT(1, 117532);
+	QCPP_RETURN(0, 117532); return;
+}
+
+// vr_melee.qc:1493
+float VR_Melee_Sweep (float xHand, int b)
+{
+	QCPP_ENTERF(1224, 2);
+	float lc, struck;
+	// float lc = lagcompbegin(self);
+	lc = QBUILTINF(qb::lagcompbegin, G->self);
+	// float struck = VR_Melee_SweepNow(xHand, b);
+	struck = qc::VR_Melee_SweepNow(xHand, b);
+	// if(lc)
+	if (lc != 0.0f)
+	{
+		// lagcompend();
+		QBUILTIN(qb::lagcompend);
+	}
+	// return struck;
+	return QRET(struck);
+}
+
+// vr_melee.qc:1504
+float VR_Melee_SweepNow (float xHand, int b)
+{
+	QCPP_ENTERF(1225, 3);
+	float n, r, ternary, edgeI, edgeScore, hiltT, hiltI, wallT, wallI, wallDepth, traceOuter, traceScore, k, i, rr, t, striker, past, ternary_77559, held, tsc, sc, depth, better, entered, cnt, reach, corpses, armed, precise, boxPad, near_, eScore, eOuter, pad, rsc, t0, t1, t2;
+	int edgeEnt, hiltEnt, wallEnt, traceEnt, e;
+	glm::vec3 hand, edgeAt, edgeDir, hiltAt, hiltDir, wallAt, wallNormal, wallDir, traceAt, traceDir, p0, p1, sum, mid, lo, hi, ctr, eAt, eDir, at, v0, v1;
+	// float n = b.mh_n;
+	n = E(b)->mh_n;
+	// if(n <= 0)
+	if (n <= 0.0f)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// VR_Melee_LayoutOf(b); // (this hand's: the globals hold the last hand tracked)
+	qc::VR_Melee_LayoutOf(b);
+	// vr_melee_wallwin = cvar_hget(cvarh_vr_melee_wall_hold);
+	G->vr_melee_wallwin = qbi::cvar_hget(G->cvarh_vr_melee_wall_hold);
+	// float r = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier)) * (b.mh_bwidth > 0 ? b.mh_bwidth : 1);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_melee_range_multiplier);
+	t0 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_(0.25f, F(OFS_RETURN));
+	if (E(b)->mh_bwidth > 0.0f)
+	{
+		ternary = E(b)->mh_bwidth;
+	}
+	else
+	{
+		ternary = 1.0f;
+	}
+	r = t0 * ternary;
+	// vector hand = b.mh_grip;
+	hand = E(b)->mh_grip;
+	// VR_Melee_Ribs(b, r);
+	qc::VR_Melee_Ribs(b, r);
+	// if(!vr_msw_probe && !vr_msw_more && cvar_hget(cvarh_vr_debug_melee_blades))
+	t1 = !G->vr_msw_more;
+	t0 = (!G->vr_msw_probe) && t1;
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_debug_melee_blades);
+	}
+	if (t0 && F(OFS_RETURN))
+	{
+		// VR_Melee_Show(xHand, b);
+		qc::VR_Melee_Show(xHand, b);
+	}
+	// float edgeI = -1;
+	edgeI = -1.0f;
+	// entity edgeEnt = world;
+	edgeEnt = G->world;
+	// vector edgeAt = '0 0 0';
+	edgeAt = glm::vec3(0.0f, 0.0f, 0.0f);
+	// vector edgeDir = '0 0 0';
+	edgeDir = glm::vec3(0.0f, 0.0f, 0.0f);
+	// float edgeScore = 1000000;
+	edgeScore = 1000000.0f;
+	// float hiltT = 2;
+	hiltT = 2.0f;
+	// float hiltI = -1;
+	hiltI = -1.0f;
+	// entity hiltEnt = world;
+	hiltEnt = G->world;
+	// vector hiltAt = '0 0 0';
+	hiltAt = glm::vec3(0.0f, 0.0f, 0.0f);
+	// vector hiltDir = '0 0 0';
+	hiltDir = glm::vec3(0.0f, 0.0f, 0.0f);
+	// float wallT = 2;
+	wallT = 2.0f;
+	// float wallI = -1;
+	wallI = -1.0f;
+	// entity wallEnt = world;
+	wallEnt = G->world;
+	// vector wallAt = '0 0 0';
+	wallAt = glm::vec3(0.0f, 0.0f, 0.0f);
+	// vector wallNormal = '0 0 0';
+	wallNormal = glm::vec3(0.0f, 0.0f, 0.0f);
+	// vector wallDir = '0 0 0';
+	wallDir = glm::vec3(0.0f, 0.0f, 0.0f);
+	// float wallDepth = -1000000;
+	wallDepth = -1000000.0f;
+	// entity traceEnt = world; // (a box target the lines' traces met first, its best line, its outermost)
+	traceEnt = G->world;
+	// float traceOuter = -1;
+	traceOuter = -1.0f;
+	// float traceScore = 1000000;
+	traceScore = 1000000.0f;
+	// vector traceAt = '0 0 0';
+	traceAt = glm::vec3(0.0f, 0.0f, 0.0f);
+	// vector traceDir = '0 0 0';
+	traceDir = glm::vec3(0.0f, 0.0f, 0.0f);
+	// for(k = 0; k < vr_rib_n; ++k)
+	k = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(k < G->vr_rib_n)) break;
+		// vr_rib_wd[k] = -1000000;
+		qc::ArraySet_vr_rib_wd(k, -1000000.0f);
+		// p0 = vr_rib_p0[k];
+		p0 = (qc::ArrayGet_vr_rib_p0((k * 3.0f) / 3.0f), QV(OFS_RETURN));
+		// p1 = vr_rib_p1[k];
+		p1 = (qc::ArrayGet_vr_rib_p1((k * 3.0f) / 3.0f), QV(OFS_RETURN));
+		// if(p0 == p1)
+		if (qveq(p0, p1))
+		{
+			// continue;
+			// i = vr_rib_i[k];
+		}
+		else
+		{
+			i = (qc::ArrayGet_vr_rib_i(k), F(OFS_RETURN));
+			// rr = vr_rib_r[k];
+			rr = (qc::ArrayGet_vr_rib_r(k), F(OFS_RETURN));
+			// striker = VR_Melee_Strikes(vr_mpt_kind[i]);
+			striker = qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(i), F(OFS_RETURN)));
+			// traceline(p0, p1, MOVE_HITMODEL_MELEE, self); // (a monster: its model, precise hits)
+			QBUILTIN(qb::traceline, p0, p1, G->MOVE_HITMODEL_MELEE_, G->self);
+			// if(trace_fraction >= 1 && !trace_startsolid)
+			t1 = !G->trace_startsolid;
+			if ((G->trace_fraction >= 1.0f) && t1)
+			{
+				// float past = FALSE;
+				past = 0.0f;
+				// if(striker)
+				if (striker != 0.0f)
+				{
+					// traceline(p1, p1 + normalize(p1 - p0) * rr, TRUE, self);
+					v0 = qbi::normalize(p1 - p0) * rr;
+					QBUILTIN(qb::traceline, p1, p1 + v0, G->TRUE_, G->self);
+					// if(trace_fraction < 1 && !trace_startsolid)
+					t1 = !G->trace_startsolid;
+					if ((G->trace_fraction < 1.0f) && t1)
+					{
+						// past = TRUE;
+						past = G->TRUE_;
+					}
+					// trace_fraction = past ? 1 : 2; // (a wall within reach past the sweep's end: there)
+				}
+				if (past != 0.0f)
+				{
+					ternary_77559 = 1.0f;
+				}
+				else
+				{
+					ternary_77559 = 2.0f;
+				}
+				G->trace_fraction = ternary_77559;
+			}
+			// float held = FALSE;
+			held = 0.0f;
+			// if(trace_startsolid || trace_fraction > 1)
+			if (G->trace_startsolid || (G->trace_fraction > 1.0f))
+			{
+				// if(!VR_Melee_WallHeld(b, i, p0, p1, rr))
+				t0 = qc::VR_Melee_WallHeld(b, i, p0, p1, rr);
+				if (!QI(t0))
+				{
+					// continue;
+					goto s117882;
+				}
+				// held = TRUE;
+				held = G->TRUE_;
+			}
+			// if(!held && VR_Blow_Strikable(trace_ent) && !VR_Blow_StrikesAsWall(trace_ent))
+			t0 = !held && qc::VR_Blow_Strikable(G->trace_ent);
+			if (QI(t0))
+			{
+				t1 = !qc::VR_Blow_StrikesAsWall(G->trace_ent);
+			}
+			if (t0 && t1)
+			{
+				// if(trace_ent == b.mh_hit_ent)
+				if (G->trace_ent == E(b)->mh_hit_ent)
+				{
+					// b.mh_hit_touch = VR_PlayerTime();
+					F(OFS_RETURN) = qc::VR_PlayerTime();
+					QSETF(b, fld::mh_hit_touch, 117693, F(OFS_RETURN));
+				}
+				// if(vr_mpt_kind[i] == VR_MPT_GRIP || (trace_ent == b.mh_struck && VR_Melee_StartsIn(trace_ent, p0, p1, rr)))
+				qc::ArrayGet_vr_mpt_kind(i);
+				t0 = F(OFS_RETURN) == G->TRUE_;
+				if (!QI(t0))
+				{
+					t1 = G->trace_ent == E(b)->mh_struck && qc::VR_Melee_StartsIn(G->trace_ent, p0, p1, rr);
+				}
+				if (t0 || t1)
+				{
+					// continue; // (a blow enters what it strikes: below)
+					// if(VR_Melee_BoxTarget(trace_ent))
+				}
+				else
+				{
+					t0 = qc::VR_Melee_BoxTarget(G->trace_ent) != 0.0f;
+					if (QI(t0))
+					{
+						// if(striker && (traceEnt == world || traceEnt == trace_ent) && (vr_msw_probe || VR_Melee_Armed(xHand, b, trace_ent)))
+						t0 = striker != 0.0f;
+						if (QI(t0))
+						{
+							t1 = traceEnt == G->trace_ent;
+							t0 = (traceEnt == G->world) || t1;
+						}
+						t0 = striker && t0;
+						if (QI(t0))
+						{
+							if (!(G->vr_msw_probe != 0.0f))
+							{
+								F(OFS_RETURN) = qc::VR_Melee_Armed(xHand, b, G->trace_ent);
+							}
+							t1 = G->vr_msw_probe || F(OFS_RETURN);
+						}
+						if (t0 && t1)
+						{
+							// float tsc = VR_Melee_RibScore(b, trace_ent, p0, p1, FALSE);
+							tsc = qc::VR_Melee_RibScore(b, G->trace_ent, p0, p1, G->cVR_OffHand);
+							// traceEnt = trace_ent;
+							traceEnt = G->trace_ent;
+							// if(traceOuter < 0 || fabs(vr_mpt_f[i]) > fabs(vr_mpt_f[traceOuter]))
+							t0 = traceOuter < 0.0f;
+							if (!QI(t0))
+							{
+								F(OFS_RETURN) = qbi::fabs((qc::ArrayGet_vr_mpt_f(i), F(OFS_RETURN)));
+								t1 = F(OFS_RETURN);
+								t1 = t1 > qbi::fabs((qc::ArrayGet_vr_mpt_f(traceOuter), F(OFS_RETURN)));
+							}
+							if (t0 || t1)
+							{
+								// traceOuter = i;
+								traceOuter = i;
+							}
+							// if(tsc < traceScore)
+							if (tsc < traceScore)
+							{
+								// traceScore = tsc;
+								traceScore = tsc;
+								// traceAt = trace_endpos;
+								traceAt = G->trace_endpos;
+								// traceDir = normalize(p1 - p0);
+								traceDir = qbi::normalize(p1 - p0);
+							}
+							// continue;
+							// float sc = VR_Melee_RibScore(b, trace_ent, p0, p1, FALSE);
+						}
+					}
+					else
+					{
+						sc = qc::VR_Melee_RibScore(b, G->trace_ent, p0, p1, G->cVR_OffHand);
+						// if(striker && sc < edgeScore && (vr_msw_probe || VR_Melee_Armed(xHand, b, trace_ent)))
+						t0 = striker && (sc < edgeScore);
+						if (QI(t0))
+						{
+							if (!(G->vr_msw_probe != 0.0f))
+							{
+								F(OFS_RETURN) = qc::VR_Melee_Armed(xHand, b, G->trace_ent);
+							}
+							t1 = G->vr_msw_probe || F(OFS_RETURN);
+						}
+						if (t0 && t1)
+						{
+							// edgeScore = sc;
+							edgeScore = sc;
+							// edgeI = i;
+							edgeI = i;
+							// edgeEnt = trace_ent;
+							edgeEnt = G->trace_ent;
+							// edgeAt = trace_endpos;
+							edgeAt = G->trace_endpos;
+							// edgeDir = normalize(p1 - p0);
+							edgeDir = qbi::normalize(p1 - p0);
+							// else if(!striker && trace_fraction < hiltT && (vr_msw_probe || VR_Melee_Armed(xHand, b, trace_ent)))
+						}
+						else
+						{
+							t1 = G->trace_fraction < hiltT;
+							t0 = (!striker) && t1;
+							if (QI(t0))
+							{
+								if (!(G->vr_msw_probe != 0.0f))
+								{
+									F(OFS_RETURN) = qc::VR_Melee_Armed(xHand, b, G->trace_ent);
+								}
+								t1 = G->vr_msw_probe || F(OFS_RETURN);
+							}
+							if (t0 && t1)
+							{
+								// hiltT = trace_fraction;
+								hiltT = G->trace_fraction;
+								// hiltI = i;
+								hiltI = i;
+								// hiltEnt = trace_ent;
+								hiltEnt = G->trace_ent;
+								// hiltAt = trace_endpos;
+								hiltAt = G->trace_endpos;
+								// hiltDir = normalize(p1 - p0);
+								hiltDir = qbi::normalize(p1 - p0);
+							}
+							// else if(vr_mpt_kind[i] != VR_MPT_GRIP)
+						}
+					}
+				}
+			}
+			else
+			{
+				qc::ArrayGet_vr_mpt_kind(i);
+				if (F(OFS_RETURN) != G->TRUE_)
+				{
+					// float depth = (trace_endpos - p1) * trace_plane_normal;
+					depth = qdot(G->trace_endpos - p1, G->trace_plane_normal);
+					// float better = depth > wallDepth + 0.01;
+					better = depth > (wallDepth + 0.00999999978f);
+					// if(!better && depth > wallDepth - 0.01)
+					t0 = !better;
+					if (QI(t0))
+					{
+						t1 = depth > (wallDepth - 0.00999999978f);
+					}
+					if (t0 && t1)
+					{
+						// better = ((striker && wallI >= 0 && !VR_Melee_Strikes(vr_mpt_kind[wallI])) ||
+						t0 = striker && (wallI >= 0.0f);
+						if (QI(t0))
+						{
+							t1 = !qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(wallI), F(OFS_RETURN)));
+						}
+						t0 = t0 && t1;
+						if (!QI(t0))
+						{
+							// (striker == VR_Melee_Strikes(vr_mpt_kind[max(0, wallI)]) && trace_fraction < wallT));
+							t1 = striker == qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(qbi::max_(0.0f, wallI)), F(OFS_RETURN)));
+							t1 = t1 && (G->trace_fraction < wallT);
+						}
+						better = t0 || t1;
+					}
+					// float entered = (held || vr_msw_probe);
+					entered = held || G->vr_msw_probe;
+					// if(!entered)
+					if (!QI(entered))
+					{
+						// entered = VR_Melee_WallEntered(b, i, p0, p1, trace_plane_normal, trace_endpos);
+						entered = qc::VR_Melee_WallEntered(b, i, p0, p1, G->trace_plane_normal, G->trace_endpos);
+					}
+					// if(entered)
+					if (entered != 0.0f)
+					{
+						// vr_rib_wd[k] = depth;
+						qc::ArraySet_vr_rib_wd(k, depth);
+						// vr_rib_wat[k] = trace_endpos;
+						qc::ArraySet_vr_rib_wat((k * 3.0f) / 3.0f, G->trace_endpos);
+						// vr_rib_wn[k] = trace_plane_normal;
+						qc::ArraySet_vr_rib_wn((k * 3.0f) / 3.0f, G->trace_plane_normal);
+						// if(better)
+						if (better != 0.0f)
+						{
+							// wallT = trace_fraction;
+							wallT = G->trace_fraction;
+							// wallDepth = depth;
+							wallDepth = depth;
+							// wallI = i;
+							wallI = i;
+							// wallEnt = trace_ent;
+							wallEnt = G->trace_ent;
+							// wallAt = trace_endpos;
+							wallAt = G->trace_endpos;
+							// wallNormal = trace_plane_normal;
+							wallNormal = G->trace_plane_normal;
+							// wallDir = normalize(p1 - p0);
+							wallDir = qbi::normalize(p1 - p0);
+						}
+						// }
+					}
+				}
+			}
+		}
+s117882:
+		k = k + 1.0f;
+	}
+	// if(wallI >= 0)
+	if (wallI >= 0.0f)
+	{
+		// vector sum = '0 0 0';
+		sum = glm::vec3(0.0f, 0.0f, 0.0f);
+		// float cnt = 0;
+		cnt = 0.0f;
+		// for(k = 0; k < vr_rib_n; ++k)
+		k = 0.0f;
+		for (;;)
+		{
+			QCPP_LOOP(2);
+			if (!(k < G->vr_rib_n)) break;
+			// if(vr_rib_wd[k] >= wallDepth - 1 && vr_rib_wn[k] * wallNormal > 0.9 &&
+			qc::ArrayGet_vr_rib_wd(k);
+			t0 = F(OFS_RETURN) >= (wallDepth - 1.0f);
+			if (QI(t0))
+			{
+				t1 = qdot((qc::ArrayGet_vr_rib_wn((k * 3.0f) / 3.0f), QV(OFS_RETURN)), wallNormal);
+				t1 = t1 > 0.899999976f;
+			}
+			t0 = t0 && t1;
+			if (QI(t0))
+			{
+				// VR_Melee_Strikes(vr_mpt_kind[vr_rib_i[k]]) == VR_Melee_Strikes(vr_mpt_kind[wallI]))
+				F(OFS_RETURN) = qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind((qc::ArrayGet_vr_rib_i(k), F(OFS_RETURN))), F(OFS_RETURN)));
+				t1 = F(OFS_RETURN);
+				t1 = t1 == qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(wallI), F(OFS_RETURN)));
+			}
+			if (t0 && t1)
+			{
+				// sum = sum + vr_rib_wat[k];
+				sum = sum + (qc::ArrayGet_vr_rib_wat((k * 3.0f) / 3.0f), QV(OFS_RETURN));
+				// cnt = cnt + 1;
+				cnt = cnt + 1.0f;
+			}
+			// }
+			k = k + 1.0f;
+		}
+		// if(cnt > 1)
+		if (cnt > 1.0f)
+		{
+			// wallAt = sum * (1 / cnt);
+			wallAt = sum * (1.0f / cnt);
+		}
+		// vector mid = (b.mh_pp[0] + b.mh_cp[0] + b.mh_pp[n - 1] + b.mh_cp[n - 1]) * 0.25;
+	}
+	v0 = E(b)->mh_pp_0_ + E(b)->mh_cp_0_;
+	t0 = (n - 1.0f) * 3.0f;
+	v1.x = (qc::ArrayGet_mh_pp(t0), F(OFS_RETURN));
+	v1.y = (qc::ArrayGet_mh_pp(t0 + 1.0f), F(OFS_RETURN));
+	v1.z = (qc::ArrayGet_mh_pp(t0 + 2.0f), F(OFS_RETURN));
+	v0 = v0 + QCPP_LOADV3(b, QI(v1.x));
+	t0 = (n - 1.0f) * 3.0f;
+	v1.x = (qc::ArrayGet_mh_cp(t0), F(OFS_RETURN));
+	v1.y = (qc::ArrayGet_mh_cp(t0 + 1.0f), F(OFS_RETURN));
+	v1.z = (qc::ArrayGet_mh_cp(t0 + 2.0f), F(OFS_RETURN));
+	mid = (v0 + QCPP_LOADV3(b, QI(v1.x))) * 0.25f;
+	// float reach = max(max(vlen(b.mh_pp[0] - mid), vlen(b.mh_cp[0] - mid)),
+	t0 = qbi::vlen(E(b)->mh_pp_0_ - mid);
+	F(OFS_RETURN) = qbi::vlen(E(b)->mh_cp_0_ - mid);
+	F(OFS_RETURN) = qbi::max_(t0, F(OFS_RETURN));
+	// max(vlen(b.mh_pp[n - 1] - mid), vlen(b.mh_cp[n - 1] - mid)));
+	t0 = (n - 1.0f) * 3.0f;
+	t1 = F(OFS_RETURN);
+	v0.x = (qc::ArrayGet_mh_pp(t0), F(OFS_RETURN));
+	v0.y = (qc::ArrayGet_mh_pp(t0 + 1.0f), F(OFS_RETURN));
+	v0.z = (qc::ArrayGet_mh_pp(t0 + 2.0f), F(OFS_RETURN));
+	F(OFS_RETURN) = qbi::vlen(QCPP_LOADV3(b, QI(v0.x)) - mid);
+	t0 = (n - 1.0f) * 3.0f;
+	t2 = F(OFS_RETURN);
+	v0.x = (qc::ArrayGet_mh_cp(t0), F(OFS_RETURN));
+	v0.y = (qc::ArrayGet_mh_cp(t0 + 1.0f), F(OFS_RETURN));
+	v0.z = (qc::ArrayGet_mh_cp(t0 + 2.0f), F(OFS_RETURN));
+	F(OFS_RETURN) = qbi::vlen(QCPP_LOADV3(b, QI(v0.x)) - mid);
+	reach = qbi::max_(t1, qbi::max_(t2, F(OFS_RETURN)));
+	// entity e = findradius(mid, reach + vr_rib_rmax + 96);
+	e = QBUILTINI(qb::findradius, mid, (reach + G->vr_rib_rmax) + 96.0f);
+	// float corpses = VR_Melee_Multi(b); // (corpses too: VR_Melee_CorpseTarget)
+	corpses = qc::VR_Melee_Multi(b);
+	// while(e)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if((VR_Blow_Strikable(e) || VR_SmallGib_BlowBursts(e) || VR_Skewer_AirTarget(xHand, e)) &&
+		t0 = qc::VR_Blow_Strikable(e);
+		t1 = t0 != 0.0f;
+		if (!QI(t1))
+		{
+			F(OFS_RETURN) = qc::VR_SmallGib_BlowBursts(e);
+		}
+		t0 = (t0 || F(OFS_RETURN)) || qc::VR_Skewer_AirTarget(xHand, e);
+		if (QI(t0))
+		{
+			// (VR_Melee_BoxTarget(e) || (corpses && VR_Melee_CorpseTarget(e))) && !VR_Skewer_SweepPasses(xHand, b, e))
+			t1 = qc::VR_Melee_BoxTarget(e);
+			t2 = t1 != 0.0f;
+			if (!QI(t2))
+			{
+				if (corpses != 0.0f)
+				{
+					F(OFS_RETURN) = qc::VR_Melee_CorpseTarget(e);
+				}
+				t2 = corpses && F(OFS_RETURN);
+			}
+			t1 = t1 || t2;
+		}
+		t0 = t0 && t1;
+		if (QI(t0))
+		{
+			t1 = !qc::VR_Skewer_SweepPasses(xHand, b, e);
+		}
+		if (t0 && t1)
+		{
+			// vector lo = e.origin + e.mins;
+			lo = E(e)->origin + E(e)->mins;
+			// vector hi = e.origin + e.maxs;
+			hi = E(e)->origin + E(e)->maxs;
+			// float armed = vr_msw_probe || VR_Melee_Armed(xHand, b, e);
+			if (!(G->vr_msw_probe != 0.0f))
+			{
+				F(OFS_RETURN) = qc::VR_Melee_Armed(xHand, b, e);
+			}
+			armed = G->vr_msw_probe || F(OFS_RETURN);
+			// float precise = hitmodel_target(e);
+			precise = QBUILTINF(qb::hitmodel_target, e);
+			// float boxPad = 0;
+			boxPad = 0.0f;
+			// if(precise)
+			if (precise != 0.0f)
+			{
+				// boxPad = VR_HITMODEL_REACH;
+				boxPad = G->HIT_NEAR_;
+			}
+			// float near = (lo_x - boxPad <= vr_rib_hi_x && hi_x + boxPad >= vr_rib_lo_x &&
+			t0 = (lo.x - boxPad) <= G->vr_rib_hi.x;
+			if (QI(t0))
+			{
+				t1 = (hi.x + boxPad) >= G->vr_rib_lo.x;
+			}
+			t0 = t0 && t1;
+			if (QI(t0))
+			{
+				// lo_y - boxPad <= vr_rib_hi_y && hi_y + boxPad >= vr_rib_lo_y &&
+				t1 = (lo.y - boxPad) <= G->vr_rib_hi.y;
+			}
+			t0 = t0 && t1;
+			if (QI(t0))
+			{
+				t1 = (hi.y + boxPad) >= G->vr_rib_lo.y;
+			}
+			t0 = t0 && t1;
+			if (QI(t0))
+			{
+				// lo_z - boxPad <= vr_rib_hi_z && hi_z + boxPad >= vr_rib_lo_z);
+				t1 = (lo.z - boxPad) <= G->vr_rib_hi.z;
+			}
+			t0 = t0 && t1;
+			if (QI(t0))
+			{
+				t1 = (hi.z + boxPad) >= G->vr_rib_lo.z;
+			}
+			near_ = t0 && t1;
+			// vector ctr = (lo + hi) * 0.5;
+			ctr = (lo + hi) * 0.5f;
+			// float eScore = 1000000;
+			eScore = 1000000.0f;
+			// float eOuter = -1;
+			eOuter = -1.0f;
+			// vector eAt = '0 0 0';
+			eAt = glm::vec3(0.0f, 0.0f, 0.0f);
+			// vector eDir = '0 0 0';
+			eDir = glm::vec3(0.0f, 0.0f, 0.0f);
+			// for(k = 0; near && k < vr_rib_n; ++k)
+			k = 0.0f;
+			for (;;)
+			{
+				QCPP_LOOP(4);
+				if (!(near_ && (k < G->vr_rib_n))) break;
+				// p0 = vr_rib_p0[k];
+				p0 = (qc::ArrayGet_vr_rib_p0((k * 3.0f) / 3.0f), QV(OFS_RETURN));
+				// p1 = vr_rib_p1[k];
+				p1 = (qc::ArrayGet_vr_rib_p1((k * 3.0f) / 3.0f), QV(OFS_RETURN));
+				// i = vr_rib_i[k];
+				i = (qc::ArrayGet_vr_rib_i(k), F(OFS_RETURN));
+				// rr = vr_rib_r[k];
+				rr = (qc::ArrayGet_vr_rib_r(k), F(OFS_RETURN));
+				// float pad = rr + boxPad;
+				pad = rr + boxPad;
+				// t = VR_SegmentBox(p0, p1, lo - '1 1 1' * pad, hi + '1 1 1' * pad);
+				t = qc::VR_SegmentBox(p0, p1, lo - (glm::vec3(1.0f, 1.0f, 1.0f) * pad), hi + (glm::vec3(1.0f, 1.0f, 1.0f) * pad));
+				// if(t < 0)
+				if (t < 0.0f)
+				{
+					// continue;
+					// if(precise)
+				}
+				else
+				{
+					if (precise != 0.0f)
+					{
+						// t = hitmodel_segment(e, p0, p1, rr, HITCLASS_MELEE);
+						t = QBUILTINF(qb::hitmodel_segment, e, p0, p1, rr, G->VR_ATT_DAGGER_);
+						// if(t < 0)
+						if (t < 0.0f)
+						{
+							// continue;
+							goto s118297;
+						}
+						// if(!armed || vr_mpt_kind[i] == VR_MPT_GRIP)
+					}
+					t0 = !armed;
+					if (!QI(t0))
+					{
+						qc::ArrayGet_vr_mpt_kind(i);
+						t1 = F(OFS_RETURN) == G->TRUE_;
+					}
+					if (t0 || t1)
+					{
+						// if(e == b.mh_hit_ent)
+						if (e == E(b)->mh_hit_ent)
+						{
+							// b.mh_hit_touch = VR_PlayerTime(); // still in what it struck
+							F(OFS_RETURN) = qc::VR_PlayerTime();
+							QSETF(b, fld::mh_hit_touch, 118153, F(OFS_RETURN));
+						}
+						// if(!armed)
+						if (QI(armed)) goto s118297;
+						// break;
+						break;
+					}
+					// if(t <= 0 && e == b.mh_struck && !VR_Melee_PunchedIn(e, vr_mpt_kind[i], p0, p1))
+					t0 = t <= 0.0f;
+					if (QI(t0))
+					{
+						t1 = e == E(b)->mh_struck;
+					}
+					t0 = t0 && t1;
+					if (QI(t0))
+					{
+						qc::ArrayGet_vr_mpt_kind(i);
+						t1 = !qc::VR_Melee_PunchedIn(e, F(OFS_RETURN), p0, p1);
+					}
+					if (t0 && t1)
+					{
+						// if(e == b.mh_hit_ent)
+						if (e == E(b)->mh_hit_ent)
+						{
+							// b.mh_hit_touch = VR_PlayerTime();
+							F(OFS_RETURN) = qc::VR_PlayerTime();
+							QSETF(b, fld::mh_hit_touch, 118178, F(OFS_RETURN));
+						}
+						// continue;
+						// striker = VR_Melee_Strikes(vr_mpt_kind[i]);
+					}
+					else
+					{
+						striker = qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(i), F(OFS_RETURN)));
+						// float rsc = 0;
+						rsc = 0.0f;
+						// if(striker)
+						if (striker != 0.0f)
+						{
+							// rsc = VR_Melee_RibScore(b, e, p0, p1, t <= 0);
+							rsc = qc::VR_Melee_RibScore(b, e, p0, p1, float(t <= 0.0f));
+							// if(rsc >= eScore && eOuter >= 0 && fabs(vr_mpt_f[i]) <= fabs(vr_mpt_f[eOuter]))
+							t1 = eOuter >= 0.0f;
+							t0 = (rsc >= eScore) && t1;
+							if (QI(t0))
+							{
+								F(OFS_RETURN) = qbi::fabs((qc::ArrayGet_vr_mpt_f(i), F(OFS_RETURN)));
+								t1 = F(OFS_RETURN);
+								t1 = t1 <= qbi::fabs((qc::ArrayGet_vr_mpt_f(eOuter), F(OFS_RETURN)));
+							}
+							if (!(t0 && t1)) goto s118218;
+							// continue;
+							// else if(t >= hiltT)
+						}
+						else
+						{
+							if (t >= hiltT)
+							{
+								// continue;
+								goto s118297;
+							}
+							// vector at = p0 + (p1 - p0) * t;
+s118218:
+							at = p0 + ((p1 - p0) * t);
+							// if(!precise)
+							if (!QI(precise))
+							{
+								// at_x = min(hi_x, max(lo_x, at_x));
+								at.x = qbi::min_(hi.x, qbi::max_(lo.x, at.x));
+								// at_y = min(hi_y, max(lo_y, at_y));
+								at.y = qbi::min_(hi.y, qbi::max_(lo.y, at.y));
+								// at_z = min(hi_z, max(lo_z, at_z));
+								F(OFS_RETURN) = qbi::max_(lo.z, at.z);
+								at.z = qbi::min_(hi.z, F(OFS_RETURN));
+								// else if(rr > r)
+							}
+							else if (rr > r)
+							{
+								// at = at + normalize(ctr - at) * min(rr - r, vlen(ctr - at));
+								QSETV(OFS_RETURN, qbi::normalize(ctr - at));
+								t0 = rr - r;
+								v0 = QV(OFS_RETURN);
+								v0 = v0 * qbi::min_(t0, qbi::vlen(ctr - at));
+								at = at + v0;
+							}
+							// traceline(hand, at, TRUE, self);
+							QBUILTIN(qb::traceline, hand, at, G->TRUE_, G->self);
+							// if(trace_fraction < 1)
+							if (G->trace_fraction < 1.0f)
+							{
+								// continue;
+								// if(striker)
+							}
+							else if (striker != 0.0f)
+							{
+								// if(eOuter < 0 || fabs(vr_mpt_f[i]) > fabs(vr_mpt_f[eOuter]))
+								t0 = eOuter < 0.0f;
+								if (!QI(t0))
+								{
+									F(OFS_RETURN) = qbi::fabs((qc::ArrayGet_vr_mpt_f(i), F(OFS_RETURN)));
+									t1 = F(OFS_RETURN);
+									t1 = t1 > qbi::fabs((qc::ArrayGet_vr_mpt_f(eOuter), F(OFS_RETURN)));
+								}
+								if (t0 || t1)
+								{
+									// eOuter = i;
+									eOuter = i;
+								}
+								// if(rsc < eScore)
+								if (rsc < eScore)
+								{
+									// eScore = rsc;
+									eScore = rsc;
+									// eAt = at;
+									eAt = at;
+									// eDir = normalize(p1 - p0);
+									eDir = qbi::normalize(p1 - p0);
+								}
+								// else
+								// hiltT = t;
+							}
+							else
+							{
+								hiltT = t;
+								// hiltI = i;
+								hiltI = i;
+								// hiltEnt = e;
+								hiltEnt = e;
+								// hiltAt = at;
+								hiltAt = at;
+								// hiltDir = normalize(p1 - p0);
+								hiltDir = qbi::normalize(p1 - p0);
+								// }
+							}
+						}
+					}
+				}
+s118297:
+				k = k + 1.0f;
+			}
+			// if(eOuter >= 0 && eScore < edgeScore)
+			t1 = eScore < edgeScore;
+			if ((eOuter >= 0.0f) && t1)
+			{
+				// edgeScore = eScore;
+				edgeScore = eScore;
+				// edgeI = eOuter;
+				edgeI = eOuter;
+				// edgeEnt = e;
+				edgeEnt = e;
+				// edgeAt = eAt;
+				edgeAt = eAt;
+				// edgeDir = eDir;
+				edgeDir = eDir;
+			}
+			// e = e.chain;
+		}
+		e = E(e)->chain;
+	}
+	// }
+	// if(traceEnt != world && (edgeEnt == traceEnt || traceScore < edgeScore))
+	t0 = traceEnt != G->world;
+	if (QI(t0))
+	{
+		t2 = traceScore < edgeScore;
+		t1 = (edgeEnt == traceEnt) || t2;
+	}
+	if (t0 && t1)
+	{
+		// if(edgeEnt != traceEnt || fabs(vr_mpt_f[traceOuter]) > fabs(vr_mpt_f[edgeI]))
+		t0 = edgeEnt != traceEnt;
+		if (!QI(t0))
+		{
+			F(OFS_RETURN) = qbi::fabs((qc::ArrayGet_vr_mpt_f(traceOuter), F(OFS_RETURN)));
+			t1 = F(OFS_RETURN);
+			t1 = t1 > qbi::fabs((qc::ArrayGet_vr_mpt_f(edgeI), F(OFS_RETURN)));
+		}
+		if (t0 || t1)
+		{
+			// edgeI = traceOuter;
+			edgeI = traceOuter;
+		}
+		// if(edgeEnt != traceEnt || traceScore < edgeScore)
+		t1 = traceScore < edgeScore;
+		if ((edgeEnt != traceEnt) || t1)
+		{
+			// edgeScore = traceScore;
+			edgeScore = traceScore;
+			// edgeAt = traceAt;
+			edgeAt = traceAt;
+			// edgeDir = traceDir;
+			edgeDir = traceDir;
+		}
+		// edgeEnt = traceEnt;
+		edgeEnt = traceEnt;
+	}
+	// if(vr_msw_probe)
+	if (G->vr_msw_probe != 0.0f)
+	{
+		// vr_msw_edge = edgeEnt;
+		G->vr_msw_edge = edgeEnt;
+		// vr_msw_edge_at = edgeAt;
+		G->vr_msw_edge_at = edgeAt;
+		// vr_msw_edge_i = edgeI;
+		G->vr_msw_edge_i = edgeI;
+		// vr_msw_wall_at = wallAt;
+		G->vr_msw_wall_at = wallAt;
+		// vr_msw_wall_i = wallI;
+		G->vr_msw_wall_i = wallI;
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(edgeI >= 0 && VR_Melee_DecideOn(xHand, b, edgeI, vr_mpt_kind[edgeI], edgeEnt, edgeAt) && VR_Melee_SlapLands(b, edgeEnt))
+	t0 = edgeI >= 0.0f;
+	if (QI(t0))
+	{
+		qc::ArrayGet_vr_mpt_kind(edgeI);
+		F(OFS_RETURN) = qc::VR_Melee_DecideOn(xHand, b, edgeI, F(OFS_RETURN), edgeEnt, edgeAt);
+	}
+	t0 = t0 && F(OFS_RETURN);
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qc::VR_Melee_SlapLands(b, edgeEnt);
+	}
+	if (t0 && F(OFS_RETURN))
+	{
+		// if(b.mh_pend_ent == world || b.mh_pend_ent != edgeEnt || b.mh_c_f >= VR_Blade_From(b.mh_thing, b.mh_bfrom))
+		t0 = E(b)->mh_pend_ent == G->world;
+		if (!QI(t0))
+		{
+			t1 = E(b)->mh_pend_ent != edgeEnt;
+		}
+		t0 = t0 || t1;
+		if (!QI(t0))
+		{
+			t1 = E(b)->mh_c_f;
+			t1 = t1 >= qc::VR_Blade_From(E(b)->mh_thing, E(b)->mh_bfrom);
+		}
+		if (t0 || t1)
+		{
+			// b.mh_pend_ent = world;
+			QSETI(b, fld::mh_pend_ent, 118380, G->world);
+			// b.mh_c_ent = edgeEnt;
+			QSETI(b, fld::mh_c_ent, 118382, edgeEnt);
+			// b.mh_c_pos = edgeAt;
+			QSETV3(b, fld::mh_c_pos, 118384, edgeAt);
+			// b.mh_c_dir = edgeDir;
+			QSETV3(b, fld::mh_c_dir, 118386, edgeDir);
+			// b.mh_c_normal = b.mh_c_dir * -1;
+			QSETV3(b, fld::mh_c_normal, 118390, E(b)->mh_c_dir * -1.0f);
+			// return TRUE;
+			return QRET(G->TRUE_);
+		}
+		// if(hiltI >= 0 && b.mh_pend_ent == world && VR_Melee_DecideOn(xHand, b, hiltI, vr_mpt_kind[hiltI], hiltEnt, hiltAt))
+	}
+	t0 = hiltI >= 0.0f;
+	if (QI(t0))
+	{
+		t1 = E(b)->mh_pend_ent == G->world;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		qc::ArrayGet_vr_mpt_kind(hiltI);
+		F(OFS_RETURN) = qc::VR_Melee_DecideOn(xHand, b, hiltI, F(OFS_RETURN), hiltEnt, hiltAt);
+	}
+	if (t0 && F(OFS_RETURN))
+	{
+		// b.mh_c_ent = hiltEnt;
+		QSETI(b, fld::mh_c_ent, 118410, hiltEnt);
+		// b.mh_c_pos = hiltAt;
+		QSETV3(b, fld::mh_c_pos, 118412, hiltAt);
+		// b.mh_c_dir = hiltDir;
+		QSETV3(b, fld::mh_c_dir, 118414, hiltDir);
+		// b.mh_c_normal = b.mh_c_dir * -1;
+		QSETV3(b, fld::mh_c_normal, 118418, E(b)->mh_c_dir * -1.0f);
+		// if(b.mh_kind != VR_MKIND_POMMEL)
+		if (E(b)->mh_kind != G->VR_ATT_DAGGER_)
+		{
+			// return TRUE;
+			return QRET(G->TRUE_);
+		}
+		// b.mh_pend_ent = hiltEnt;
+		QSETI(b, fld::mh_pend_ent, 118424, hiltEnt);
+		// b.mh_pend_time = VR_PlayerTime();
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		QSETF(b, fld::mh_pend_time, 118427, F(OFS_RETURN));
+		// b.mh_pend_pos = hiltAt;
+		QSETV3(b, fld::mh_pend_pos, 118429, hiltAt);
+		// b.mh_pend_dir = b.mh_c_dir;
+		QSETV3(b, fld::mh_pend_dir, 118432, E(b)->mh_c_dir);
+		// b.mh_pend_kind = b.mh_kind;
+		QSETF(b, fld::mh_pend_kind, 118435, E(b)->mh_kind);
+		// b.mh_pend_strength = b.mh_strength;
+		QSETF(b, fld::mh_pend_strength, 118438, E(b)->mh_strength);
+		// b.mh_pend_speed = b.mh_speed;
+		QSETF(b, fld::mh_pend_speed, 118441, E(b)->mh_speed);
+		// b.mh_pend_dmgspeed = b.mh_dmgspeed;
+		QSETF(b, fld::mh_pend_dmgspeed, 118444, E(b)->mh_dmgspeed);
+		// b.mh_pend_core = b.mh_core;
+		QSETF(b, fld::mh_pend_core, 118447, E(b)->mh_core);
+		// b.mh_pend_part = b.mh_part;
+		QSETI(b, fld::mh_pend_part, 118450, E(b)->mh_part);
+		// b.mh_pend_way = b.mh_way;
+		t1 = QF(QCPP_ADDRESS(b, fld::mh_pend_way, 118453));
+		QCPP_STOREP(QI(t1), E(b)->mh_way);
+	}
+	// if(b.mh_pend_ent != world && VR_PlayerTime() - b.mh_pend_time >= VR_Melee_PommelWait())
+	t0 = E(b)->mh_pend_ent != G->world;
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		t1 = F(OFS_RETURN) - E(b)->mh_pend_time;
+		t1 = t1 >= qc::VR_Melee_PommelWait();
+	}
+	if (t0 && t1)
+	{
+		// b.mh_c_ent = b.mh_pend_ent;
+		QSETI(b, fld::mh_c_ent, 118466, E(b)->mh_pend_ent);
+		// b.mh_c_pos = b.mh_pend_pos;
+		QSETV3(b, fld::mh_c_pos, 118469, E(b)->mh_pend_pos);
+		// b.mh_c_dir = b.mh_pend_dir;
+		QSETV3(b, fld::mh_c_dir, 118472, E(b)->mh_pend_dir);
+		// b.mh_c_normal = b.mh_c_dir * -1;
+		QSETV3(b, fld::mh_c_normal, 118476, E(b)->mh_c_dir * -1.0f);
+		// b.mh_kind = b.mh_pend_kind;
+		QSETF(b, fld::mh_kind, 118479, E(b)->mh_pend_kind);
+		// b.mh_strength = b.mh_pend_strength;
+		QSETF(b, fld::mh_strength, 118482, E(b)->mh_pend_strength);
+		// b.mh_speed = b.mh_pend_speed;
+		QSETF(b, fld::mh_speed, 118485, E(b)->mh_pend_speed);
+		// b.mh_dmgspeed = b.mh_pend_dmgspeed;
+		QSETF(b, fld::mh_dmgspeed, 118488, E(b)->mh_pend_dmgspeed);
+		// b.mh_core = b.mh_pend_core;
+		QSETF(b, fld::mh_core, 118491, E(b)->mh_pend_core);
+		// b.mh_part = b.mh_pend_part;
+		QSETI(b, fld::mh_part, 118494, E(b)->mh_pend_part);
+		// b.mh_way = b.mh_pend_way;
+		QSETI(b, fld::mh_way, 118497, E(b)->mh_pend_way);
+		// b.mh_pend_ent = world;
+		QSETI(b, fld::mh_pend_ent, 118499, G->world);
+		// return b.mh_c_ent.takedamage && VR_Melee_Armed(xHand, b, b.mh_c_ent);
+		t0 = E(E(b)->mh_c_ent)->takedamage;
+		if (t0 != 0.0f)
+		{
+			F(OFS_RETURN) = qc::VR_Melee_Armed(xHand, b, QI(QF(E(b)->mh_c_ent)));
+		}
+		return QRET(t0 && F(OFS_RETURN));
+	}
+	// if(edgeI < 0 && hiltI < 0 && wallI >= 0 && VR_Melee_WallArmed(xHand, b) &&
+	t0 = (edgeI < 0.0f) && (hiltI < 0.0f);
+	t1 = wallI >= 0.0f;
+	t0 = (t0 && t1) && qc::VR_Melee_WallArmed(xHand, b);
+	if (QI(t0))
+	{
+		// (vr_melee_wallwin <= 0 || VR_PlayerTime() - b.mh_wall_blow >= VR_MELEE_WALL_AGAIN) &&
+		t1 = G->vr_melee_wallwin <= 0.0f;
+		if (!QI(t1))
+		{
+			F(OFS_RETURN) = qc::VR_PlayerTime();
+			t2 = (F(OFS_RETURN) - E(b)->mh_wall_blow) >= G->VR_MELEE_POMMEL_RUN_;
+		}
+		t1 = t1 || t2;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		// VR_Melee_WallDecide(xHand, b, wallI) && VR_Melee_SlapLands(b, wallEnt) && VR_Melee_WallFresh(b, wallNormal, wallAt))
+		F(OFS_RETURN) = qc::VR_Melee_WallDecide(xHand, b, wallI);
+	}
+	if (((t0 && F(OFS_RETURN)) && qc::VR_Melee_SlapLands(b, wallEnt)) && qc::VR_Melee_WallFresh(b, wallNormal, wallAt))
+	{
+		// b.mh_c_ent = wallEnt;
+		QSETI(b, fld::mh_c_ent, 118548, wallEnt);
+		// b.mh_c_pos = wallAt;
+		QSETV3(b, fld::mh_c_pos, 118550, wallAt);
+		// b.mh_c_dir = wallDir;
+		QSETV3(b, fld::mh_c_dir, 118552, wallDir);
+		// b.mh_c_normal = wallNormal;
+		QSETV3(b, fld::mh_c_normal, 118554, wallNormal);
+		// b.mh_c_blunt = vr_mpt_kind[wallI] != VR_MPT_EDGE;
+		qc::ArrayGet_vr_mpt_kind(wallI);
+		QSETF(b, fld::mh_c_blunt, 118559, F(OFS_RETURN) != G->cVR_OffHand);
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// return FALSE;
+	return QRET(0.0f);
+}
+
+// vr_melee.qc:1942
+float VR_Blow_Contact (float xHand)
+{
+	QCPP_ENTERF(1226, 2);
+	float t1 = F(79191); // (read before written on a path: the VM's slot)
+	int b, t0;
+	// entity b = VR_Blow(xHand);
+	b = qc::VR_Blow(xHand);
+	// if(b.mh_c_ent == world && b.mh_c_pos == '0 0 0')
+	t0 = QI(E(b)->mh_c_ent == G->world);
+	if (t0)
+	{
+		t1 = qveq(E(b)->mh_c_pos, glm::vec3(0.0f, 0.0f, 0.0f));
+	}
+	if (QF(t0) && t1)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// trace_ent = b.mh_c_ent;
+	G->trace_ent = E(b)->mh_c_ent;
+	// trace_endpos = b.mh_c_pos;
+	G->trace_endpos = E(b)->mh_c_pos;
+	// trace_plane_normal = b.mh_c_normal;
+	G->trace_plane_normal = E(b)->mh_c_normal;
+	// v_forward = b.mh_c_dir;
+	G->v_forward = E(b)->mh_c_dir;
+	// trace_fraction = 0.5;
+	G->trace_fraction = 0.5f;
+	// trace_startsolid = FALSE;
+	G->trace_startsolid = G->cVR_OffHand;
+	// trace_allsolid = FALSE;
+	G->trace_allsolid = G->cVR_OffHand;
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_melee.qc:1960
+float VR_Blow_Strength (float xHand)
+{
+	QCPP_ENTERF(1227, 2);
+	float t0;
+	// return VR_Blow(xHand).mh_strength;
+	t0 = E(qc::VR_Blow(xHand))->mh_strength;
+	return QRET(t0);
+}
+
+// vr_melee.qc:1966
+float VR_Blow_Counter (float xHand)
+{
+	QCPP_ENTERF(1228, 2);
+	float c, ternary;
+	// float c = VR_Blow(xHand).mh_counter;
+	c = E(qc::VR_Blow(xHand))->mh_counter;
+	// return c > 0 ? c : 1;
+	if (c > 0.0f)
+	{
+		ternary = c;
+		return QRET(ternary);
+	}
+	ternary = 1.0f;
+	return QRET(ternary);
+}
+
+// vr_melee.qc:1973
+float VR_Blow_Exhaust (float xHand)
+{
+	QCPP_ENTERF(1229, 2);
+	float c, ternary;
+	// float c = VR_Blow(xHand).mh_exhaust;
+	c = E(qc::VR_Blow(xHand))->mh_exhaust;
+	// return c > 0 ? c : 1;
+	if (c > 0.0f)
+	{
+		ternary = c;
+		return QRET(ternary);
+	}
+	ternary = 1.0f;
+	return QRET(ternary);
+}
+
+// vr_melee.qc:1979
+int VR_Melee_KindName (float xKind, float xThing)
+{
+	QCPP_ENTERF(1230, 2);
+	int ternary, ternary_77502, ternary_77503;
+	// if(xKind == VR_MKIND_STAB)
+	if (xKind == G->TRUE_)
+	{
+		// return xThing == VR_MTHING_SWORD ? "stab" : "jab";
+		if (xThing == G->TRUE_)
+		{
+			ternary = QSTR(54490, "stab");
+			return QRET(ternary);
+		}
+		ternary = QSTR(54491, "jab");
+		return QRET(ternary);
+	}
+	// if(xKind == VR_MKIND_POMMEL)
+	if (xKind == G->VR_ATT_DAGGER_)
+	{
+		// return xThing == VR_MTHING_GUN ? "butt strike" : (xThing == VR_MTHING_CROWBAR ? "chisel strike" : "pommel strike");
+		if (xThing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		{
+			ternary_77502 = QSTR(54492, "butt strike");
+			return QRET(ternary_77502);
+		}
+		if (xThing == G->AID_PLASMA_)
+		{
+			ternary_77503 = QSTR(54493, "chisel strike");
+		}
+		else
+		{
+			ternary_77503 = QSTR(54494, "pommel strike");
+		}
+		ternary_77502 = ternary_77503;
+		return QRET(ternary_77502);
+	}
+	// if(xKind == VR_MKIND_PUNCH)
+	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		// return "punch";
+		return QRET(QSTR(54495, "punch"));
+	}
+	// if(xKind == VR_MKIND_SLAP)
+	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	{
+		// return "slap";
+		return QRET(QSTR(54496, "slap"));
+	}
+	// if(xThing == VR_MTHING_SWORD)
+	if (xThing == G->TRUE_)
+	{
+		// return "slash";
+		return QRET(QSTR(54497, "slash"));
+	}
+	// if(xThing == VR_MTHING_AXE)
+	if (xThing == G->VR_ATT_DAGGER_)
+	{
+		// return "chop";
+		return QRET(QSTR(54498, "chop"));
+	}
+	// if(xThing == VR_MTHING_SAW)
+	if (xThing == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	{
+		// return "cut";
+		return QRET(QSTR(54499, "cut"));
+	}
+	// if(xThing == VR_MTHING_CROWBAR)
+	if (xThing == G->AID_PLASMA_)
+	{
+		// return "strike";
+		return QRET(QSTR(54500, "strike"));
+	}
+	// return "swing";
+	return QRET(QSTR(54501, "swing"));
+}
+
+// vr_melee.qc:2023
+int VR_Melee_HitSound (int xSound)
+{
+	QCPP_ENTERF(1231, 2);
+	float j, ternary, k, ternary_77505, t0;
+	int ternary_77502, ternary_77503, ternary_77506, ternary_77507;
+	// if(vr_melee_slap)
+	if (G->vr_melee_slap != 0.0f)
+	{
+		// float j = min(3, 1 + floor(random() * 3));
+		t0 = 1.0f + qbi::floor(qbi::random() * 3.0f);
+		j = qbi::min_(3.0f, t0);
+		// if(vr_melee_slap_last)
+		if (G->vr_melee_slap_last != 0.0f)
+		{
+			// j = vr_melee_slap_last + (random() < 0.5 ? 1 : 2);
+			t0 = qbi::random() < 0.5f;
+			if (QI(t0))
+			{
+				ternary = 1.0f;
+			}
+			else
+			{
+				ternary = 2.0f;
+			}
+			j = G->vr_melee_slap_last + ternary;
+			// if(j > 3)
+			if (j > 3.0f)
+			{
+				// j = j - 3;
+				j = j - 3.0f;
+			}
+			// vr_melee_slap_last = j;
+		}
+		G->vr_melee_slap_last = j;
+		// xSound = j == 1 ? "vr/slap1.wav" : (j == 2 ? "vr/slap2.wav" : "vr/slap3.wav");
+		if (j == 1.0f)
+		{
+			ternary_77502 = QSTR(54502, "vr/slap1.wav");
+		}
+		else
+		{
+			if (j == 2.0f)
+			{
+				ternary_77503 = QSTR(54503, "vr/slap2.wav");
+			}
+			else
+			{
+				ternary_77503 = QSTR(54504, "vr/slap3.wav");
+			}
+			ternary_77502 = ternary_77503;
+		}
+		xSound = ternary_77502;
+		// dprint(sprintf("melee sound: %s\n", xSound));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54505, "melee sound: %s\n"), xSound));
+		// return xSound;
+		return QRET(xSound);
+	}
+	// if(vr_melee_blunt)
+	if (G->vr_melee_blunt != 0.0f)
+	{
+		// float k = min(3, 1 + floor(random() * 3));
+		t0 = 1.0f + qbi::floor(qbi::random() * 3.0f);
+		k = qbi::min_(3.0f, t0);
+		// if(vr_melee_pommel_last)
+		if (G->vr_melee_pommel_last != 0.0f)
+		{
+			// k = vr_melee_pommel_last + (random() < 0.5 ? 1 : 2);
+			t0 = qbi::random() < 0.5f;
+			if (QI(t0))
+			{
+				ternary_77505 = 1.0f;
+			}
+			else
+			{
+				ternary_77505 = 2.0f;
+			}
+			k = G->vr_melee_pommel_last + ternary_77505;
+			// if(k > 3)
+			if (k > 3.0f)
+			{
+				// k = k - 3;
+				k = k - 3.0f;
+			}
+			// vr_melee_pommel_last = k;
+		}
+		G->vr_melee_pommel_last = k;
+		// xSound = k == 1 ? "vr/pommel1.wav" : (k == 2 ? "vr/pommel2.wav" : "vr/pommel3.wav");
+		if (k == 1.0f)
+		{
+			ternary_77506 = QSTR(54506, "vr/pommel1.wav");
+		}
+		else
+		{
+			if (k == 2.0f)
+			{
+				ternary_77507 = QSTR(54236, "vr/pommel2.wav");
+			}
+			else
+			{
+				ternary_77507 = QSTR(54507, "vr/pommel3.wav");
+			}
+			ternary_77506 = ternary_77507;
+		}
+		xSound = ternary_77506;
+	}
+	// dprint(sprintf("melee sound: %s\n", xSound));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54505, "melee sound: %s\n"), xSound));
+	// return xSound;
+	return QRET(xSound);
+}
+
+// vr_melee.qc:2060
+int VR_Melee_Category (float xKind, float xThing)
+{
+	QCPP_ENTERF(1232, 2);
+	// if(xThing == VR_MTHING_GUN)
+	if (xThing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		// return "gun";
+		return QRET(QSTR(54508, "gun"));
+	}
+	// if(xKind == VR_MKIND_STAB)
+	if (xKind == G->TRUE_)
+	{
+		// return "stab";
+		return QRET(QSTR(54490, "stab"));
+	}
+	// if(xKind == VR_MKIND_POMMEL)
+	if (xKind == G->VR_ATT_DAGGER_)
+	{
+		// return "pommel";
+		return QRET(QSTR(54509, "pommel"));
+	}
+	// if(xKind == VR_MKIND_PUNCH)
+	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		// return "punch";
+		return QRET(QSTR(54495, "punch"));
+	}
+	// if(xKind == VR_MKIND_SLAP)
+	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	{
+		// return "slap";
+		return QRET(QSTR(54496, "slap"));
+	}
+	// return "slash";
+	return QRET(QSTR(54497, "slash"));
+}
+
+// vr_melee.qc:2086
+float VR_Melee_SwingNeed (float, int b, glm::vec3 xVel)
+{
+	QCPP_ENTERF(1233, 2);
+	float minSpeed, s, vz, ternary, t0;
+	// float minSpeed = VR_Melee_MinSpeedOf(b);
+	minSpeed = qc::VR_Melee_MinSpeedOf(b);
+	// if(b.mh_thing != VR_MTHING_FIST)
+	if (E(b)->mh_thing != G->cVR_OffHand)
+	{
+		// return minSpeed * VR_MELEE_ARM;
+		return QRET(minSpeed * G->VR_MELEE_ARM_);
+	}
+	// float s = vlen(xVel);
+	s = qbi::vlen(xVel);
+	// float vz = s > 0 ? xVel_z / s : 0;
+	if (s > 0.0f)
+	{
+		ternary = xVel.z / s;
+	}
+	else
+	{
+		ternary = 0.0f;
+	}
+	vz = ternary;
+	// return minSpeed * (1 + VR_MELEE_UP * max(0, vz) + VR_MELEE_DOWN * max(0, -vz - VR_MELEE_DOWN_FROM));
+	t0 = 1.0f + (G->cVR_Forcegrab_AfterFoe * qbi::max_(0.0f, vz));
+	F(OFS_RETURN) = qbi::max_(0.0f, (0.0f - vz) - G->VR_RAGDOLL_LETGO_SPARE_);
+	return QRET(minSpeed * (t0 + (G->VR_MELEE_GUN_LAND_ * F(OFS_RETURN))));
+}
+
+// vr_melee.qc:2100
+float VR_Melee_LandNeed (float xHand, int b, glm::vec3 xVel)
+{
+	QCPP_ENTERF(1234, 4);
+	float need;
+	// float need = VR_Melee_SwingNeed(xHand, b, xVel);
+	need = qc::VR_Melee_SwingNeed(xHand, b, xVel);
+	// if(b.mh_thing == VR_MTHING_FIST)
+	if (E(b)->mh_thing == G->cVR_OffHand)
+	{
+		// return need * VR_MELEE_PUNCH_LAND;
+		return QRET(need * G->VR_MELEE_PUNCH_LAND_);
+	}
+	// if(b.mh_thing == VR_MTHING_GUN)
+	if (E(b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		// return need * VR_MELEE_GUN_LAND;
+		return QRET(need * G->VR_MELEE_GUN_LAND_);
+	}
+	// return need;
+	return QRET(need);
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void ArraySet_vr_rib_p0 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArraySet_vr_rib_p0 (F(OFS_PARM0), QV(OFS_PARM1));
+	QCPP_DONEG();
+}
+void ArraySet_vr_rib_p1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArraySet_vr_rib_p1 (F(OFS_PARM0), QV(OFS_PARM1));
+	QCPP_DONEG();
+}
+void ArraySet_vr_rib_i ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArraySet_vr_rib_i (F(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void ArraySet_vr_rib_r ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArraySet_vr_rib_r (F(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void ArrayGet_vr_rib_p0 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_vr_rib_p0 (F(OFS_PARM0));
+}
+void ArrayGet_vr_rib_p1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_vr_rib_p1 (F(OFS_PARM0));
+}
+void ArrayGet_vr_rib_r ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_vr_rib_r (F(OFS_PARM0));
+}
+void ArraySet_vr_rib_wd ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArraySet_vr_rib_wd (F(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void ArrayGet_vr_rib_i ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_vr_rib_i (F(OFS_PARM0));
+}
+void ArraySet_vr_rib_wat ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArraySet_vr_rib_wat (F(OFS_PARM0), QV(OFS_PARM1));
+	QCPP_DONEG();
+}
+void ArraySet_vr_rib_wn ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArraySet_vr_rib_wn (F(OFS_PARM0), QV(OFS_PARM1));
+	QCPP_DONEG();
+}
+void ArrayGet_vr_rib_wd ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_vr_rib_wd (F(OFS_PARM0));
+}
+void ArrayGet_vr_rib_wn ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_vr_rib_wn (F(OFS_PARM0));
+}
+void ArrayGet_vr_rib_wat ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_vr_rib_wat (F(OFS_PARM0));
+}
+void VR_Melee_Wrist ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_Melee_Wrist (I(OFS_PARM0), F(OFS_PARM1));
+	QSETV(OFS_RETURN, r);
+}
+void VR_PlayerTime ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_PlayerTime ();
+}
+void VR_Melee_TurnVel ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_Melee_TurnVel (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	QSETV(OFS_RETURN, r);
+}
+void VR_Melee_Track ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_Track (F(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_Melee_PointVel ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_Melee_PointVel (I(OFS_PARM0), F(OFS_PARM1));
+	QSETV(OFS_RETURN, r);
+}
+void VR_Blow_Strikable ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Blow_Strikable (I(OFS_PARM0));
+}
+void VR_Blow_StrikesAsWall ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Blow_StrikesAsWall (I(OFS_PARM0));
+}
+void VR_Melee_Way ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_Melee_Way (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+}
+void VR_Melee_Wiggled ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_Wiggled (I(OFS_PARM0));
+}
+void VR_Melee_Reloading ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_Reloading (I(OFS_PARM0));
+}
+void VR_Melee_WristMoved ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_WristMoved (I(OFS_PARM0), F(OFS_PARM1));
+}
+void VR_Melee_CameFar ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_CameFar (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+}
+void VR_Melee_PulledBack ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_PulledBack (I(OFS_PARM0));
+}
+void VR_Melee_PommelWeight ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_PommelWeight (F(OFS_PARM0));
+}
+void VR_Melee_Decide ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_Decide (F(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+}
+void VR_Melee_DecideOn ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_DecideOn (F(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), I(OFS_PARM4), QV(OFS_PARM5));
+}
+void VR_Melee_SlapLands ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_SlapLands (I(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_Melee_Multi ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_Multi (I(OFS_PARM0));
+}
+void VR_Melee_HitHas ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_HitHas (I(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_Melee_HitAdd ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Melee_HitAdd (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void VR_Melee_HitClear ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Melee_HitClear (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_Melee_MultiRoom ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_MultiRoom (I(OFS_PARM0));
+}
+void VR_Melee_Armed ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_Armed (F(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2));
+}
+void VR_Melee_WallArmed ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_WallArmed (F(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_Melee_Rearm ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Melee_Rearm (F(OFS_PARM0), I(OFS_PARM1));
+	QCPP_DONEG();
+}
+void VR_Melee_WallTaken ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_WallTaken (QV(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+}
+void VR_Melee_WallInto ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_WallInto (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4));
+}
+void VR_Melee_WallEntered ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_WallEntered (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4), QV(OFS_PARM5));
+}
+void VR_Melee_WallDecide ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_WallDecide (F(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+}
+void VR_Melee_WallHeld ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_WallHeld (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4));
+}
+void VR_Melee_WallLeft ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Melee_WallLeft (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_Melee_WallFresh ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_WallFresh (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+}
+void VR_Melee_BoxTarget ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_BoxTarget (I(OFS_PARM0));
+}
+void VR_Melee_CorpseTarget ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_CorpseTarget (I(OFS_PARM0));
+}
+void VR_Melee_StartsIn ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_StartsIn (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+}
+void VR_Melee_PunchedIn ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_PunchedIn (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+}
+void VR_Melee_RibAdd ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Melee_RibAdd (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	QCPP_DONEG();
+}
+void VR_Melee_HeadLines ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_HeadLines (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+}
+void VR_Melee_HeadAt ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_HeadAt (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+}
+void VR_Melee_ArcRib ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Melee_ArcRib (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	QCPP_DONEG();
+}
+void VR_Melee_Ribs ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Melee_Ribs (I(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void VR_Melee_RibScore ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_RibScore (I(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4));
+}
+void VR_Melee_ShowFast ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_ShowFast (F(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_Melee_Show ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Melee_Show (F(OFS_PARM0), I(OFS_PARM1));
+	QCPP_DONEG();
+}
+void VR_Melee_Sweep ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_Sweep (F(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_Melee_SweepNow ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_SweepNow (F(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_Blow_Contact ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Blow_Contact (F(OFS_PARM0));
+}
+void VR_Blow_Strength ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Blow_Strength (F(OFS_PARM0));
+}
+void VR_Blow_Counter ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Blow_Counter (F(OFS_PARM0));
+}
+void VR_Blow_Exhaust ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Blow_Exhaust (F(OFS_PARM0));
+}
+void VR_Melee_KindName ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_Melee_KindName (F(OFS_PARM0), F(OFS_PARM1));
+}
+void VR_Melee_HitSound ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_Melee_HitSound (I(OFS_PARM0));
+}
+void VR_Melee_Category ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_Melee_Category (F(OFS_PARM0), F(OFS_PARM1));
+}
+void VR_Melee_SwingNeed ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_SwingNeed (F(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2));
+}
+void VR_Melee_LandNeed ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Melee_LandNeed (F(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2));
+}
+} // namespace qct

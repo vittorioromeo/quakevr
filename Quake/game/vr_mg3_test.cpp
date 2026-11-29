@@ -1,0 +1,3642 @@
+// vr_mg3_test.cpp -- the game code of QuakeC's vr_mg3_test.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int classname = 28;
+constexpr int ammo_cells = 57;
+constexpr int ammo_rockets = 56;
+constexpr int ammo_nails = 55;
+constexpr int ammo_shells = 54;
+constexpr int ammo_plasma = 2789;
+constexpr int ammo_multi_rockets = 2788;
+constexpr int ammo_lava_nails = 2787;
+constexpr int health = 48;
+constexpr int targetname = 91;
+constexpr int flags = 76;
+constexpr int MG3_T_want = 2732;
+constexpr int target = 90;
+constexpr int spawnflags = 89;
+constexpr int dmg = 518;
+constexpr int style = 461;
+constexpr int category = 2095;
+constexpr int state = 529;
+constexpr int goal_state = 2096;
+constexpr int count = 527;
+constexpr int wait = 511;
+constexpr int think = 44;
+constexpr int nextthink = 46;
+constexpr int aggro_target = 703;
+constexpr int MG3_T_mark = 2733;
+constexpr int enemy = 75;
+constexpr int dmgtime = 2093;
+constexpr int watertype = 84;
+constexpr int waterlevel = 83;
+constexpr int armortype = 81;
+constexpr int armorvalue = 82;
+constexpr int lavasuit_finished = 705;
+constexpr int holsterweapon0 = 141;
+constexpr int holsterweaponflags0 = 153;
+constexpr int holsterweaponinst0 = 131;
+constexpr int holsterweaponmodel0 = 147;
+constexpr int holsterweapon1 = 142;
+constexpr int holsterweaponflags1 = 154;
+constexpr int holsterweaponinst1 = 132;
+constexpr int holsterweaponmodel1 = 148;
+constexpr int holsterweapon2 = 143;
+constexpr int holsterweaponflags2 = 155;
+constexpr int holsterweaponinst2 = 133;
+constexpr int holsterweaponmodel2 = 149;
+constexpr int holsterweapon3 = 144;
+constexpr int holsterweaponflags3 = 156;
+constexpr int holsterweaponinst3 = 134;
+constexpr int holsterweaponmodel3 = 150;
+constexpr int holsterweapon4 = 145;
+constexpr int holsterweaponflags4 = 157;
+constexpr int holsterweaponinst4 = 135;
+constexpr int holsterweaponmodel4 = 151;
+constexpr int holsterweapon5 = 146;
+constexpr int holsterweaponflags5 = 158;
+constexpr int holsterweaponinst5 = 136;
+constexpr int holsterweaponmodel5 = 152;
+constexpr int items = 58;
+constexpr int movetype = 8;
+constexpr int velocity = 16;
+constexpr int max_health = 79;
+constexpr int cnt = 519;
+constexpr int owner = 95;
+} // namespace fld
+namespace qb
+{
+constexpr int find = 17;
+constexpr int sprintf = 65;
+constexpr int dprint = 22;
+constexpr int nextent = 41;
+constexpr int spawn = 13;
+constexpr int setorigin = 3;
+constexpr int remove = 14;
+constexpr int pointcontents = 36;
+constexpr int cvar_set = 49;
+constexpr int strlen = 60;
+constexpr int stof = 61;
+constexpr int substring = 62;
+constexpr int traceline = 15;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_mg3_test.qc:4
+void MG3_T_Report ()
+{
+	QCPP_ENTERF(4748, 4);
+	int p;
+	// entity p = VR_Player();
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	// dprint(sprintf("mg3test: report map %s worldtype %g skill %g serverflags %g\n", mapname, world.worldtype, skill, serverflags));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61632, "mg3test: report map %s worldtype %g skill %g serverflags %g\n"), G->mapname, E(G->world)->worldtype, G->skill, G->serverflags));
+	// MG3_upgrade_rockets, MG3_upgrade_cells, MG3_bloody));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61633, "mg3test: masks live %g %g %g %g %g bloody %g"), G->MG3_upgrade_health, G->MG3_upgrade_shells, G->MG3_upgrade_nails, G->MG3_upgrade_rockets, G->MG3_upgrade_cells, G->MG3_bloody));
+	// dprint(sprintf(" start %g %g %g %g %g bloody %g\n", parm51, parm52, parm53, parm54, parm55, parm56));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61634, " start %g %g %g %g %g bloody %g\n"), G->parm51, G->parm52, G->parm53, G->parm54, G->parm55, G->parm56));
+	// if(!p) return;
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// dprint(sprintf("mg3test: player health %g max %g armor %g items %g\n", p.health, p.max_health, p.armorvalue, p.items));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61635, "mg3test: player health %g max %g armor %g items %g\n"), E(p)->health, E(p)->max_health, E(p)->armorvalue, E(p)->items));
+	// dprint(sprintf("mg3test: ammo shells %g nails %g rockets %g cells %g\n", p.ammo_shells, p.ammo_nails, p.ammo_rockets, p.ammo_cells));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61636, "mg3test: ammo shells %g nails %g rockets %g cells %g\n"), E(p)->ammo_shells, E(p)->ammo_nails, E(p)->ammo_rockets, E(p)->ammo_cells));
+	// dprint(sprintf("mg3test: hands %g/%g holsters %g %g %g", p.weapon, p.weapon2, p.holsterweapon0, p.holsterweapon1, p.holsterweapon2));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61637, "mg3test: hands %g/%g holsters %g %g %g"), E(p)->weapon, E(p)->weapon2, E(p)->holsterweapon0, E(p)->holsterweapon1, E(p)->holsterweapon2));
+	// dprint(sprintf(" %g %g %g\n", p.holsterweapon3, p.holsterweapon4, p.holsterweapon5));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61638, " %g %g %g\n"), E(p)->holsterweapon3, E(p)->holsterweapon4, E(p)->holsterweapon5));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:17
+void MG3_T_Caps ()
+{
+	QCPP_ENTERF(4749, 4);
+	float mh, mega, s, n, r, c, healed, t0, t1;
+	int p;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// float mh = VR_MaxHealth(p), mega = VR_MegaHealthCap(p);
+	mh = qc::VR_MaxHealth(p);
+	mega = qc::VR_MegaHealthCap(p);
+	// float s = VR_MaxAmmo(p, AID_SHELLS), n = VR_MaxAmmo(p, AID_NAILS), r = VR_MaxAmmo(p, AID_ROCKETS), c = VR_MaxAmmo(p, AID_CELLS);
+	s = qc::VR_MaxAmmo(p, G->TRUE_);
+	n = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
+	r = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	c = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	// dprint(sprintf("mg3test: caps campaign %g skill %g dm %g health %g max_health %g mega %g", cvar_hget(cvarh_vr_campaign), skill, deathmatch, mh, p.max_health, me
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_campaign);
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61639, "mg3test: caps campaign %g skill %g dm %g health %g max_healt..."), F(OFS_RETURN), G->skill, G->deathmatch, mh, E(p)->max_health, mega));
+	// dprint(sprintf(" shells %g nails %g rockets %g cells %g", s, n, r, c));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61640, " shells %g nails %g rockets %g cells %g"), s, n, r, c));
+	// dprint(sprintf(" lava %g multi %g plasma %g\n", VR_MaxAmmo(p, AID_LAVA_NAILS), VR_MaxAmmo(p, AID_MULTI_ROCKETS), VR_MaxAmmo(p, AID_PLASMA)));
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->AID_LAVA_NAILS_);
+	t0 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	t1 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->AID_PLASMA_);
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61641, " lava %g multi %g plasma %g\n"), t0, t1, F(OFS_RETURN)));
+	// VR_Test_Begin("mg3test");
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// VR_Test_Check(p.max_health == mh, "the player's max_health is its capacity");
+	qc::VR_Test_Check(float(E(p)->max_health == mh), QSTR(61643, "the player's max_health is its capacity"));
+	// p.ammo_shells = p.ammo_nails = p.ammo_rockets = p.ammo_cells = 1000;
+	QSETF(p, fld::ammo_cells, 348065, 1000.0f);
+	QSETF(p, fld::ammo_rockets, 348067, 1000.0f);
+	QSETF(p, fld::ammo_nails, 348069, 1000.0f);
+	QSETF(p, fld::ammo_shells, 348071, 1000.0f);
+	// p.ammo_lava_nails = p.ammo_multi_rockets = p.ammo_plasma = 1000;
+	QSETF(p, fld::ammo_plasma, 348073, 1000.0f);
+	QSETF(p, fld::ammo_multi_rockets, 348075, 1000.0f);
+	QSETF(p, fld::ammo_lava_nails, 348077, 1000.0f);
+	// other = p; bound_other_ammo();
+	G->other = p;
+	qc::bound_other_ammo();
+	// dprint(sprintf("mg3test: bounded shells %g nails %g rockets %g cells %g", p.ammo_shells, p.ammo_nails, p.ammo_rockets, p.ammo_cells));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61644, "mg3test: bounded shells %g nails %g rockets %g cells %g"), E(p)->ammo_shells, E(p)->ammo_nails, E(p)->ammo_rockets, E(p)->ammo_cells));
+	// dprint(sprintf(" lava %g multi %g plasma %g\n", p.ammo_lava_nails, p.ammo_multi_rockets, p.ammo_plasma));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61641, " lava %g multi %g plasma %g\n"), E(p)->ammo_lava_nails, E(p)->ammo_multi_rockets, E(p)->ammo_plasma));
+	// VR_Test_Check(p.ammo_shells == s && p.ammo_nails == n && p.ammo_rockets == r && p.ammo_cells == c, "bound_other_ammo caps at the capacities");
+	t0 = E(p)->ammo_shells == s;
+	if (QI(t0))
+	{
+		t1 = E(p)->ammo_nails == n;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(p)->ammo_rockets == r;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(p)->ammo_cells == c;
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61645, "bound_other_ammo caps at the capacities"));
+	// p.health = 1; other = p; T_Heal(p, 1000, FALSE);
+	QSETF(p, fld::health, 348112, 1.0f);
+	G->other = p;
+	qc::T_Heal(p, 1000.0f, G->cVR_OffHand);
+	// float healed = p.health;
+	healed = E(p)->health;
+	// T_Heal(p, 1000, TRUE);
+	qc::T_Heal(p, 1000.0f, G->TRUE_);
+	// dprint(sprintf("mg3test: healed %g mega %g\n", healed, p.health));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61646, "mg3test: healed %g mega %g\n"), healed, E(p)->health));
+	// VR_Test_Check(healed == mh, "ordinary healing stops at the capacity");
+	qc::VR_Test_Check(float(healed == mh), QSTR(61647, "ordinary healing stops at the capacity"));
+	// VR_Test_Check(p.health == mega, "megahealth stops at the mega cap");
+	qc::VR_Test_Check(float(E(p)->health == mega), QSTR(61648, "megahealth stops at the mega cap"));
+	// VR_Test_VerdictPart("caps");
+	qc::VR_Test_VerdictPart(QSTR(61649, "caps"));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:40
+float MG3_T_IsUpgrade (int c)
+{
+	QCPP_ENTERF(4750, 10);
+	float t0;
+	// return c == "item_upgrade_health" || c == "item_upgrade_shells" || c == "item_upgrade_nails" || c == "item_upgrade_rockets"
+	t0 = QCPP_SEQ(c, QSTR(61650, "item_upgrade_health")) || QCPP_SEQ(c, QSTR(61651, "item_upgrade_shells"));
+	t0 = t0 || QCPP_SEQ(c, QSTR(61652, "item_upgrade_nails"));
+	t0 = t0 || QCPP_SEQ(c, QSTR(61653, "item_upgrade_rockets"));
+	// || c == "item_upgrade_cells";
+	return QRET(t0 || QCPP_SEQ(c, QSTR(61654, "item_upgrade_cells")));
+}
+
+// vr_mg3_test.qc:46
+void MG3_T_Collect ()
+{
+	QCPP_ENTERF(4751, 4);
+	float flag, h0, s0, n0, r0, c0, hadH, hadS, hadN, hadR, hadC, found, taken, faded, kinds, bit, k, ternary, ternary_77521, ternary_77522, ternary_77523, ternary_77524, ternary_77525, ternary_77526, ternary_77527, ternary_77528, t1, t2;
+	int p, e, nx, ternary_77520, t0;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// float flag = MG3_UpgradeFlag();
+	flag = qc::MG3_UpgradeFlag();
+	// float h0 = VR_MaxHealth(p), s0 = VR_MaxAmmo(p, AID_SHELLS), n0 = VR_MaxAmmo(p, AID_NAILS), r0 = VR_MaxAmmo(p, AID_ROCKETS), c0 = VR_MaxAmmo(p, AID_CELLS);
+	h0 = qc::VR_MaxHealth(p);
+	s0 = qc::VR_MaxAmmo(p, G->TRUE_);
+	n0 = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
+	r0 = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	c0 = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	// float hadH = MG3_upgrade_health & flag, hadS = MG3_upgrade_shells & flag, hadN = MG3_upgrade_nails & flag;
+	hadH = (float)((int)G->MG3_upgrade_health & (int)flag);
+	hadS = (float)((int)G->MG3_upgrade_shells & (int)flag);
+	hadN = (float)((int)G->MG3_upgrade_nails & (int)flag);
+	// float hadR = MG3_upgrade_rockets & flag, hadC = MG3_upgrade_cells & flag;
+	hadR = (float)((int)G->MG3_upgrade_rockets & (int)flag);
+	hadC = (float)((int)G->MG3_upgrade_cells & (int)flag);
+	// float found = 0, taken = 0, faded = 0, kinds = 0;
+	found = 0.0f;
+	taken = 0.0f;
+	faded = 0.0f;
+	kinds = 0.0f;
+	// p.health = 1; p.ammo_shells = p.ammo_nails = p.ammo_rockets = p.ammo_cells = 0;
+	QSETF(p, fld::health, 348187, 1.0f);
+	QSETF(p, fld::ammo_cells, 348189, 0.0f);
+	QSETF(p, fld::ammo_rockets, 348191, 0.0f);
+	QSETF(p, fld::ammo_nails, 348193, 0.0f);
+	QSETF(p, fld::ammo_shells, 348195, 0.0f);
+	// entity e = nextent(world);
+	e = QBUILTINI(qb::nextent, G->world);
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// entity nx = nextent(e);
+		nx = QBUILTINI(qb::nextent, e);
+		// if(MG3_T_IsUpgrade(e.classname) && e.model != string_null) {
+		t0 = QI(qc::MG3_T_IsUpgrade(QI(QF(E(e)->classname))));
+		t1 = QF(t0) != 0.0f;
+		if (QI(t1))
+		{
+			t1 = QCPP_SNE(E(e)->model, G->string_null);
+		}
+		if (QF(t0) && t1)
+		{
+			// found++;
+			found = found + 1.0f;
+			// if(e.alpha == 0.6) faded++;
+			if (E(e)->alpha == 0.600000024f)
+			{
+				faded = faded + 1.0f;
+			}
+			// float bit = 1, k = e.MG3_upgrade_kind; // (1 health, 2 shells ... 16 cells)
+			bit = 1.0f;
+			k = E(e)->MG3_upgrade_kind;
+			// while(k > 0) { bit *= 2; k--; }
+			for (;;)
+			{
+				QCPP_LOOP(2);
+				if (!(k > 0.0f)) break;
+				bit = bit * 2.0f;
+				k = k + -1.0f;
+			}
+			// kinds = kinds | bit;
+			kinds = (float)((int)kinds | (int)bit);
+			// self = e; other = p;
+			G->self = e;
+			G->other = p;
+			// if(self.carry_use) self.carry_use(); else self.handtouch();
+			if (E(G->self)->carry_use)
+			{
+				QCALLD(E(G->self)->carry_use);
+			}
+			else
+			{
+				QCALLD(E(G->self)->handtouch);
+				// if(e.model == string_null) taken++;
+			}
+			if (QCPP_SEQ(E(e)->model, G->string_null))
+			{
+				taken = taken + 1.0f;
+			}
+			// e = nx;
+		}
+		e = nx;
+	}
+	// }
+	// dprint(sprintf("mg3test: upgrades on %s flag %g: %g found, %g taken, %g faded (kinds %g)\n", mapname, flag, found, taken, faded, kinds));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61655, "mg3test: upgrades on %s flag %g: %g found, %g taken, %g fade..."), G->mapname, flag, found, taken, faded, kinds));
+	// MG3_T_Report();
+	qc::MG3_T_Report();
+	// dprint(sprintf("mg3test: caps health %g shells %g nails %g rockets %g", VR_MaxHealth(p), VR_MaxAmmo(p, AID_SHELLS), VR_MaxAmmo(p, AID_NAILS), VR_MaxAmmo(p, AID_
+	F(OFS_RETURN) = qc::VR_MaxHealth(p);
+	t0 = QI(F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->TRUE_);
+	t1 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
+	t2 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61656, "mg3test: caps health %g shells %g nails %g rockets %g"), t0, t1, t2, F(OFS_RETURN)));
+	// dprint(sprintf(" cells %g (before %g %g %g %g %g)\n", VR_MaxAmmo(p, AID_CELLS), h0, s0, n0, r0, c0));
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61657, " cells %g (before %g %g %g %g %g)\n"), F(OFS_RETURN), h0, s0, n0, r0, c0));
+	// VR_Test_Begin("mg3test");
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// VR_Test_Check(found > 0 && taken == found, "every upgrade is taken by its pickup");
+	qc::VR_Test_Check(float(float(found > 0.0f) && float(taken == found)), QSTR(61658, "every upgrade is taken by its pickup"));
+	// if(kinds & 1) {
+	if ((float)((int)kinds & (int)1.0f) != 0.0f)
+	{
+		// VR_Test_Check(MG3_upgrade_health & flag, "the health mask has the map's bit");
+		qc::VR_Test_Check((float)((int)G->MG3_upgrade_health & (int)flag), QSTR(61659, "the health mask has the map's bit"));
+		// VR_Test_Check(VR_MaxHealth(p) == h0 + (hadH ? 0 : 10) && p.max_health == VR_MaxHealth(p), "health capacity +10 once");
+		F(OFS_RETURN) = qc::VR_MaxHealth(p);
+		t1 = F(OFS_RETURN);
+		if (hadH != 0.0f)
+		{
+			ternary = 0.0f;
+		}
+		else
+		{
+			ternary = 10.0f;
+		}
+		t0 = QI(t1 == (h0 + ternary));
+		if (t0)
+		{
+			t1 = E(p)->max_health;
+			t1 = t1 == qc::VR_MaxHealth(p);
+		}
+		qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61660, "health capacity +10 once"));
+		// VR_Test_Check(hadH ? p.health == 1 : p.health == p.max_health, "health filled to the new capacity (a known upgrade: none)");
+		if (hadH != 0.0f)
+		{
+			ternary_77520 = QI(E(p)->health == 1.0f);
+		}
+		else
+		{
+			ternary_77520 = QI(E(p)->health == E(p)->max_health);
+		}
+		qc::VR_Test_Check(QF(ternary_77520), QSTR(61661, "health filled to the new capacity (a known upgrade: none)"));
+	}
+	// if(kinds & 2) VR_Test_Check(VR_MaxAmmo(p, AID_SHELLS) == s0 + (hadS ? 0 : 10) && p.ammo_shells == (hadS ? 0 : VR_MaxAmmo(p, AID_SHELLS)), "shells +10 once, fill
+	if ((float)((int)kinds & (int)2.0f) != 0.0f)
+	{
+		F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->TRUE_);
+		t1 = F(OFS_RETURN);
+		if (hadS != 0.0f)
+		{
+			ternary_77521 = 0.0f;
+		}
+		else
+		{
+			ternary_77521 = 10.0f;
+		}
+		t0 = QI(t1 == (s0 + ternary_77521));
+		if (t0)
+		{
+			t1 = E(p)->ammo_shells;
+			if (hadS != 0.0f)
+			{
+				ternary_77522 = 0.0f;
+			}
+			else
+			{
+				ternary_77522 = qc::VR_MaxAmmo(p, G->TRUE_);
+			}
+			t1 = t1 == ternary_77522;
+		}
+		qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61662, "shells +10 once, filled"));
+	}
+	// if(kinds & 4) VR_Test_Check(VR_MaxAmmo(p, AID_NAILS) == n0 + (hadN ? 0 : 10) && p.ammo_nails == (hadN ? 0 : VR_MaxAmmo(p, AID_NAILS)), "nails +10 once, filled")
+	if ((float)((int)kinds & (int)4.0f) != 0.0f)
+	{
+		F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
+		t1 = F(OFS_RETURN);
+		if (hadN != 0.0f)
+		{
+			ternary_77523 = 0.0f;
+		}
+		else
+		{
+			ternary_77523 = 10.0f;
+		}
+		t0 = QI(t1 == (n0 + ternary_77523));
+		if (t0)
+		{
+			t1 = E(p)->ammo_nails;
+			if (hadN != 0.0f)
+			{
+				ternary_77524 = 0.0f;
+			}
+			else
+			{
+				ternary_77524 = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
+			}
+			t1 = t1 == ternary_77524;
+		}
+		qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61663, "nails +10 once, filled"));
+	}
+	// if(kinds & 8) VR_Test_Check(VR_MaxAmmo(p, AID_ROCKETS) == r0 + (hadR ? 0 : 10) && p.ammo_rockets == (hadR ? 0 : VR_MaxAmmo(p, AID_ROCKETS)), "rockets +10 once, 
+	if ((float)((int)kinds & (int)8.0f) != 0.0f)
+	{
+		F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = F(OFS_RETURN);
+		if (hadR != 0.0f)
+		{
+			ternary_77525 = 0.0f;
+		}
+		else
+		{
+			ternary_77525 = 10.0f;
+		}
+		t0 = QI(t1 == (r0 + ternary_77525));
+		if (t0)
+		{
+			t1 = E(p)->ammo_rockets;
+			if (hadR != 0.0f)
+			{
+				ternary_77526 = 0.0f;
+			}
+			else
+			{
+				ternary_77526 = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			}
+			t1 = t1 == ternary_77526;
+		}
+		qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61664, "rockets +10 once, filled"));
+	}
+	// if(kinds & 16) VR_Test_Check(VR_MaxAmmo(p, AID_CELLS) == c0 + (hadC ? 0 : 10) && p.ammo_cells == (hadC ? 0 : VR_MaxAmmo(p, AID_CELLS)), "cells +10 once, filled"
+	if ((float)((int)kinds & (int)16.0f) != 0.0f)
+	{
+		F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = F(OFS_RETURN);
+		if (hadC != 0.0f)
+		{
+			ternary_77527 = 0.0f;
+		}
+		else
+		{
+			ternary_77527 = 10.0f;
+		}
+		t0 = QI(t1 == (c0 + ternary_77527));
+		if (t0)
+		{
+			t1 = E(p)->ammo_cells;
+			if (hadC != 0.0f)
+			{
+				ternary_77528 = 0.0f;
+			}
+			else
+			{
+				ternary_77528 = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			}
+			t1 = t1 == ternary_77528;
+		}
+		qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61665, "cells +10 once, filled"));
+	}
+	// VR_Test_VerdictPart("upgrades");
+	qc::VR_Test_VerdictPart(QSTR(61666, "upgrades"));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:96
+int MG3_T_Sink (int tname)
+{
+	QCPP_ENTERF(4752, 2);
+	// entity(string tname) MG3_T_Sink = { return MG_T_NewSink(tname); };
+	return QRET(qc::MG_T_NewSink(tname));
+}
+
+// vr_mg3_test.qc:97
+float MG3_T_SinkCount (int tname)
+{
+	QCPP_ENTERF(4753, 4);
+	float ternary;
+	int e;
+	// float(string tname) MG3_T_SinkCount = { entity e = find(world, targetname, tname); return e ? e.cnt : -1; };
+	e = QBUILTINI(qb::find, G->world, fld::targetname, tname);
+	if (e)
+	{
+		ternary = E(e)->cnt;
+		return QRET(ternary);
+	}
+	ternary = -1.0f;
+	return QRET(ternary);
+}
+
+// vr_mg3_test.qc:98
+int MG3_T_Spawn (int cls_)
+{
+	QCPP_ENTERF(4754, 1);
+	int e;
+	// entity e = spawn(); e.classname = cls;
+	e = QBUILTINI(qb::spawn);
+	QSETI(e, fld::classname, 348459, cls_);
+	// setorigin(e, MG3_T_player.origin + '0 0 -4096'); // far below the map: nothing touches it by itself
+	QBUILTIN(qb::setorigin, e, E(G->MG3_T_player)->origin + glm::vec3(0.0f, 0.0f, -4096.0f));
+	// return e;
+	return QRET(e);
+}
+
+// vr_mg3_test.qc:103
+void MG3_T_Touch (int e)
+{
+	QCPP_ENTERF(4755, 7);
+	int os, oo;
+	// void(entity e) MG3_T_Touch = { entity os = self, oo = other; self = e; other = MG3_T_player; activator = MG3_T_player; e.touch(); self = os; other = oo; };
+	os = G->self;
+	oo = G->other;
+	G->self = e;
+	G->other = G->MG3_T_player;
+	G->activator = G->MG3_T_player;
+	QCALLD(E(e)->touch);
+	G->self = os;
+	G->other = oo;
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:104
+void MG3_T_Use (int e)
+{
+	QCPP_ENTERF(4756, 5);
+	int os;
+	// void(entity e) MG3_T_Use = { entity os = self; self = e; activator = MG3_T_player; e.use(); self = os; };
+	os = G->self;
+	G->self = e;
+	G->activator = G->MG3_T_player;
+	QCALLD(E(e)->use);
+	G->self = os;
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:105
+void MG3_T_TriggersLate ()
+{
+	QCPP_ENTERF(4757, 3);
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
+	float t0;
+	int p;
+	// entity p = MG3_T_player;
+	p = G->MG3_T_player;
+	// VR_Test_Check(MG3_T_SinkCount("mg3tt_always") == 1, "trigger_always fired its target once after load");
+	qc::VR_Test_Check(float(qc::MG3_T_SinkCount(QSTR(61670, "mg3tt_always")) == 1.0f), QSTR(61671, "trigger_always fired its target once after load"));
+	// VR_Test_Check(MG3_T_SinkCount("mg3tt_multi") == 2, "multitouch: first touch, then emptied");
+	qc::VR_Test_Check(float(qc::MG3_T_SinkCount(QSTR(61672, "mg3tt_multi")) == 2.0f), QSTR(61673, "multitouch: first touch, then emptied"));
+	// VR_Test_Check(MG3_T_SinkCount("mg3tt_multi16") == 1, "multitouch IGNORE_FIRST_TOUCH: emptied only");
+	qc::VR_Test_Check(float(qc::MG3_T_SinkCount(QSTR(61674, "mg3tt_multi16")) == 1.0f), QSTR(61675, "multitouch IGNORE_FIRST_TOUCH: emptied only"));
+	// VR_Test_Check(MG3_T_SinkCount("mg3tt_multi64") == 0, "multitouch REQUIRE_ONGROUND: an airborne player does nothing");
+	qc::VR_Test_Check(float(qc::MG3_T_SinkCount(QSTR(61676, "mg3tt_multi64")) == 0.0f), QSTR(61677, "multitouch REQUIRE_ONGROUND: an airborne player does nothing"));
+	// VR_Test_Check(!find(world, classname, "mg3tt_repeater") && MG3_explosion_blasts - MG3_T_blasts0 == 3, "explosion repeater: count 3 blasts, then gone");
+	t0 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(61678, "mg3tt_repeater")));
+	if (QI(t0))
+	{
+		t1 = (G->MG3_explosion_blasts - G->MG3_T_blasts0) == 3.0f;
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61679, "explosion repeater: count 3 blasts, then gone"));
+	// VR_Test_Check(p.super_damage_finished <= time, "the quad of trigger_quad ends after leaving it");
+	qc::VR_Test_Check(float(E(p)->super_damage_finished <= G->time), QSTR(61680, "the quad of trigger_quad ends after leaving it"));
+	// p.flags = p.flags - (p.flags & FL_GODMODE); p.health = MG3_T_health0;
+	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	QSETF(p, fld::flags, 348524, t0);
+	QSETF(p, fld::health, 348526, G->MG3_T_health0);
+	// VR_Test_VerdictPart("triggers");
+	qc::VR_Test_VerdictPart(QSTR(61681, "triggers"));
+	// remove(self);
+	QBUILTIN(qb::remove, G->self);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:117
+void MG3_T_Triggers ()
+{
+	QCPP_ENTERF(4758, 4);
+	float n, moved, open, want, rn, rok, toggles, good, pf, h1, ternary, g1, t0;
+	int p, e, t, os, d1, d2, m, mt, t4;
+	glm::vec3 keep, c;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// MG3_T_player = p; VR_Test_Begin("mg3test");
+	G->MG3_T_player = p;
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// p.flags = p.flags | FL_GODMODE; MG3_T_health0 = p.health;
+	t4 = QCPP_ADDRESS(p, fld::flags, 348545);
+	QCPP_STOREP(t4, QI((float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
+	G->MG3_T_health0 = E(p)->health;
+	// vector keep = p.origin;
+	keep = E(p)->origin;
+	// float n = 0, moved = 0, open = 0;
+	n = 0.0f;
+	moved = 0.0f;
+	open = 0.0f;
+	// entity e = find(world, classname, "trigger_teleport_silent");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61682, "trigger_teleport_silent"));
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// vector c = (e.absmin + e.absmax) * 0.5;
+		c = (E(e)->absmin + E(e)->absmax) * 0.5f;
+		// setorigin(p, c);
+		QBUILTIN(qb::setorigin, p, c);
+		// MG3_T_Touch(e);
+		qc::MG3_T_Touch(e);
+		// float want = c_z + e.height; if(e.height < 0) want = want + 1;
+		want = c.z + E(e)->height;
+		if (E(e)->height < 0.0f)
+		{
+			want = want + 1.0f;
+		}
+		// n++;
+		n = n + 1.0f;
+		// if(p.origin_z == want && p.origin_x == c_x && p.origin_y == c_y) moved++;
+		t0 = E(p)->origin.z == want;
+		if (QI(t0))
+		{
+			t4 = QI(E(p)->origin.x == c.x);
+		}
+		t0 = t0 && QF(t4);
+		if (QI(t0))
+		{
+			t4 = QI(E(p)->origin.y == c.y);
+		}
+		if (t0 && QF(t4))
+		{
+			moved = moved + 1.0f;
+		}
+		// if(pointcontents(p.origin) != CONTENT_SOLID) open++;
+		QBUILTIN(qb::pointcontents, E(p)->origin);
+		if (F(OFS_RETURN) != G->CONTENT_SOLID_)
+		{
+			open = open + 1.0f;
+			// else dprint(sprintf("mg3test: silent teleport at %v lands in solid at %v\n", c, p.origin));
+		}
+		else
+		{
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61683, "mg3test: silent teleport at %v lands in solid at %v\n"), c, E(p)->origin));
+			// e = find(e, classname, "trigger_teleport_silent");
+		}
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(61682, "trigger_teleport_silent"));
+	}
+	// }
+	// setorigin(p, keep);
+	QBUILTIN(qb::setorigin, p, keep);
+	// dprint(sprintf("mg3test: %g silent teleports, %g moved by their height, %g land in the open\n", n, moved, open));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61684, "mg3test: %g silent teleports, %g moved by their height, %g l..."), n, moved, open));
+	// if(n) VR_Test_Check(moved == n && open == n, "every silent teleport moves the player by its height into the open");
+	if (n != 0.0f)
+	{
+		t4 = QI(open == n);
+		qc::VR_Test_Check(float(float(moved == n) && QF(t4)), QSTR(61685, "every silent teleport moves the player by its height into th..."));
+	}
+	// float rn = 0, rok = 0, toggles = 0;
+	rn = 0.0f;
+	rok = 0.0f;
+	toggles = 0.0f;
+	// e = find(world, classname, "trigger_door_relay");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61686, "trigger_door_relay"));
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// entity t = find(world, targetname, e.target);
+		t = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(e)->target));
+		// while(t) {
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (!t) break;
+			// t.MG3_T_want = 10 + t.state; // unchanged
+			t4 = QCPP_ADDRESS(t, fld::MG3_T_want, 348638);
+			QCPP_STOREP(t4, QI(10.0f + E(t)->state));
+			// if(t.classname == "door" || t.classname == "func_door" || t.classname == "func_button") {
+			t0 = QCPP_SEQ(E(t)->classname, QSTR(55536, "door"));
+			if (!QI(t0))
+			{
+				t4 = QI(QCPP_SEQ(E(t)->classname, QSTR(56900, "func_door")));
+			}
+			t0 = t0 || QF(t4);
+			if (!QI(t0))
+			{
+				t4 = QI(QCPP_SEQ(E(t)->classname, QSTR(54047, "func_button")));
+			}
+			if (t0 || QF(t4))
+			{
+				// if((t.state == STATE_TOP || t.state == STATE_UP) && !(e.spawnflags & 1)) t.MG3_T_want = 1;
+				t0 = E(t)->state == G->cVR_OffHand;
+				if (!QI(t0))
+				{
+					t4 = QI(E(t)->state == G->VR_ATT_DAGGER_);
+				}
+				t0 = t0 || QF(t4);
+				if (QI(t0))
+				{
+					t4 = QI(!(float)((int)E(e)->spawnflags & (int)1.0f));
+				}
+				if (t0 && QF(t4))
+				{
+					QSETF(t, fld::MG3_T_want, 348663, 1.0f);
+				}
+				// if((t.state == STATE_BOTTOM || t.state == STATE_DOWN) && !(e.spawnflags & 2)) t.MG3_T_want = 2;
+				t0 = E(t)->state == G->TRUE_;
+				if (!QI(t0))
+				{
+					t4 = QI(E(t)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				}
+				t0 = t0 || QF(t4);
+				if (QI(t0))
+				{
+					t4 = QI(!(float)((int)E(e)->spawnflags & (int)2.0f));
+				}
+				if (t0 && QF(t4))
+				{
+					QSETF(t, fld::MG3_T_want, 348677, 2.0f);
+				}
+				// t = find(t, targetname, e.target);
+			}
+			t = QBUILTINI(qb::find, t, fld::targetname, QF(E(e)->target));
+		}
+		// }
+		// MG3_T_Use(e);
+		qc::MG3_T_Use(e);
+		// float good = TRUE;
+		good = G->TRUE_;
+		// t = find(world, targetname, e.target);
+		t = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(e)->target));
+		// while(t) {
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (!t) break;
+			// if(t.MG3_T_want == 1 && t.state != STATE_DOWN && t.state != STATE_BOTTOM) good = FALSE;
+			t0 = E(t)->MG3_T_want == 1.0f;
+			if (QI(t0))
+			{
+				t4 = QI(E(t)->state != G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			}
+			t0 = t0 && QF(t4);
+			if (QI(t0))
+			{
+				t4 = QI(E(t)->state != G->TRUE_);
+			}
+			if (t0 && QF(t4))
+			{
+				good = G->cVR_OffHand;
+			}
+			// if(t.MG3_T_want == 2 && t.state != STATE_UP && t.state != STATE_TOP) good = FALSE;
+			t0 = E(t)->MG3_T_want == 2.0f;
+			if (QI(t0))
+			{
+				t4 = QI(E(t)->state != G->VR_ATT_DAGGER_);
+			}
+			t0 = t0 && QF(t4);
+			if (QI(t0))
+			{
+				t4 = QI(E(t)->state != G->cVR_OffHand);
+			}
+			if (t0 && QF(t4))
+			{
+				good = G->cVR_OffHand;
+			}
+			// if(t.MG3_T_want >= 10 && t.state != t.MG3_T_want - 10) good = FALSE;
+			t0 = E(t)->MG3_T_want >= 10.0f;
+			if (QI(t0))
+			{
+				t4 = QI(E(t)->state != (E(t)->MG3_T_want - 10.0f));
+			}
+			if (t0 && QF(t4))
+			{
+				good = G->cVR_OffHand;
+			}
+			// if(t.MG3_T_want == 1 || t.MG3_T_want == 2) toggles++;
+			t0 = E(t)->MG3_T_want == 1.0f;
+			if (!QI(t0))
+			{
+				t4 = QI(E(t)->MG3_T_want == 2.0f);
+			}
+			if (t0 || QF(t4))
+			{
+				toggles = toggles + 1.0f;
+			}
+			// if(!good) dprint(sprintf("mg3test: door relay %s: %s state %g (want %g)\n", e.target, t.classname, t.state, t.MG3_T_want));
+			if (!QI(good))
+			{
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61687, "mg3test: door relay %s: %s state %g (want %g)\n"), QF(E(e)->target), QF(E(t)->classname), E(t)->state, E(t)->MG3_T_want));
+			}
+			// t = find(t, targetname, e.target);
+			t = QBUILTINI(qb::find, t, fld::targetname, QF(E(e)->target));
+		}
+		// }
+		// rn++; if(good) rok++;
+		rn = rn + 1.0f;
+		if (good != 0.0f)
+		{
+			rok = rok + 1.0f;
+		}
+		// e = find(e, classname, "trigger_door_relay");
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(61686, "trigger_door_relay"));
+	}
+	// }
+	// dprint(sprintf("mg3test: %g door relays, %g toggled their targets (%g doors and buttons moved)\n", rn, rok, toggles));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61688, "mg3test: %g door relays, %g toggled their targets (%g doors ..."), rn, rok, toggles));
+	// if(rn) VR_Test_Check(rok == rn, "every door relay toggles its doors and buttons by state");
+	if (rn != 0.0f)
+	{
+		qc::VR_Test_Check(float(rok == rn), QSTR(61689, "every door relay toggles its doors and buttons by state"));
+	}
+	// entity os = self;
+	os = G->self;
+	// MG3_T_Sink("mg3tt_always");
+	qc::MG3_T_Sink(QSTR(61670, "mg3tt_always"));
+	// e = MG3_T_Spawn("mg3tt"); e.target = "mg3tt_always"; self = e; trigger_always(); self = os;
+	e = qc::MG3_T_Spawn(QSTR(61690, "mg3tt"));
+	QSETI(e, fld::target, 348779, QSTR(61670, "mg3tt_always"));
+	G->self = e;
+	qc::trigger_always();
+	G->self = os;
+	// MG3_T_Sink("mg3tt_multi"); MG3_T_Sink("mg3tt_multi16"); MG3_T_Sink("mg3tt_multi64");
+	qc::MG3_T_Sink(QSTR(61672, "mg3tt_multi"));
+	qc::MG3_T_Sink(QSTR(61674, "mg3tt_multi16"));
+	qc::MG3_T_Sink(QSTR(61676, "mg3tt_multi64"));
+	// e = MG3_T_Spawn("mg3tt"); e.target = "mg3tt_multi"; self = e; trigger_multitouch(); self = os;
+	e = qc::MG3_T_Spawn(QSTR(61690, "mg3tt"));
+	QSETI(e, fld::target, 348793, QSTR(61672, "mg3tt_multi"));
+	G->self = e;
+	qc::trigger_multitouch();
+	G->self = os;
+	// MG3_T_Touch(e); MG3_T_Touch(e);
+	qc::MG3_T_Touch(e);
+	qc::MG3_T_Touch(e);
+	// VR_Test_Check(MG3_T_SinkCount("mg3tt_multi") == 1, "multitouch fires once on the first touch");
+	qc::VR_Test_Check(float(qc::MG3_T_SinkCount(QSTR(61672, "mg3tt_multi")) == 1.0f), QSTR(61691, "multitouch fires once on the first touch"));
+	// e = MG3_T_Spawn("mg3tt"); e.target = "mg3tt_multi16"; e.spawnflags = 16; self = e; trigger_multitouch(); self = os;
+	e = qc::MG3_T_Spawn(QSTR(61690, "mg3tt"));
+	QSETI(e, fld::target, 348810, QSTR(61674, "mg3tt_multi16"));
+	QSETF(e, fld::spawnflags, 348812, 16.0f);
+	G->self = e;
+	qc::trigger_multitouch();
+	G->self = os;
+	// MG3_T_Touch(e);
+	qc::MG3_T_Touch(e);
+	// float pf = p.flags; p.flags = p.flags - (p.flags & FL_ONGROUND);
+	pf = E(p)->flags;
+	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->FL_ONGROUND_);
+	t4 = QCPP_ADDRESS(p, fld::flags, 348824);
+	QCPP_STOREP(t4, QI(t0));
+	// e = MG3_T_Spawn("mg3tt"); e.target = "mg3tt_multi64"; e.spawnflags = 64 | 16; self = e; trigger_multitouch(); self = os;
+	e = qc::MG3_T_Spawn(QSTR(61690, "mg3tt"));
+	QSETI(e, fld::target, 348829, QSTR(61676, "mg3tt_multi64"));
+	QSETF(e, fld::spawnflags, 348831, 80.0f);
+	G->self = e;
+	qc::trigger_multitouch();
+	G->self = os;
+	// MG3_T_Touch(e); p.flags = pf;
+	qc::MG3_T_Touch(e);
+	QSETF(p, fld::flags, 348838, pf);
+	// e = MG3_T_Spawn("mg3tt"); e.dmg = 5; self = e; trigger_heal(); self = os;
+	e = qc::MG3_T_Spawn(QSTR(61690, "mg3tt"));
+	QSETF(e, fld::dmg, 348843, 5.0f);
+	G->self = e;
+	qc::trigger_heal();
+	G->self = os;
+	// p.health = 10; MG3_T_Touch(e); float h1 = p.health; MG3_T_Touch(e);
+	QSETF(p, fld::health, 348848, 10.0f);
+	qc::MG3_T_Touch(e);
+	h1 = E(p)->health;
+	qc::MG3_T_Touch(e);
+	// VR_Test_Check(h1 == 15 && p.health == 15, "trigger_heal heals dmg once per wait");
+	t0 = h1 == 15.0f;
+	if (QI(t0))
+	{
+		t4 = QI(E(p)->health == 15.0f);
+	}
+	qc::VR_Test_Check(float(t0 && QF(t4)), QSTR(61692, "trigger_heal heals dmg once per wait"));
+	// e = MG3_T_Spawn("trigger_music"); e.targetname = "mg3tt_music"; e.style = (world.sounds == 7) ? 8 : 7; self = e; trigger_music(); self = os;
+	e = qc::MG3_T_Spawn(QSTR(56905, "trigger_music"));
+	QSETI(e, fld::targetname, 348865, QSTR(61693, "mg3tt_music"));
+	if (E(G->world)->sounds == 7.0f)
+	{
+		ternary = 8.0f;
+	}
+	else
+	{
+		ternary = 7.0f;
+	}
+	QSETF(e, fld::style, 348873, ternary);
+	G->self = e;
+	qc::trigger_music();
+	G->self = os;
+	// MG3_T_Use(e);
+	qc::MG3_T_Use(e);
+	// VR_Test_Check(e.sounds == e.style && e.style != world.sounds, "trigger_music switches to its style");
+	t4 = QI(E(e)->style);
+	t0 = E(e)->sounds == QF(t4);
+	if (QI(t0))
+	{
+		t4 = QI(E(e)->style != E(G->world)->sounds);
+	}
+	qc::VR_Test_Check(float(t0 && QF(t4)), QSTR(61694, "trigger_music switches to its style"));
+	// e = MG3_T_Spawn("mg3tt"); self = e; trigger_quad(); self = os;
+	e = qc::MG3_T_Spawn(QSTR(61690, "mg3tt"));
+	G->self = e;
+	qc::trigger_quad();
+	G->self = os;
+	// MG3_T_Touch(e);
+	qc::MG3_T_Touch(e);
+	// VR_Test_Check(VR_ItemUtil_EntHasItem(p, IID_QUAD) && p.super_damage_finished > time, "trigger_quad gives quad inside");
+	t0 = qc::VR_ItemUtil_EntHasItem(p, G->MOVETYPE_BOUNCE_);
+	t4 = QI(t0 != 0.0f);
+	if (t4)
+	{
+		t4 = QI(E(p)->super_damage_finished > G->time);
+	}
+	qc::VR_Test_Check(float(t0 && QF(t4)), QSTR(61695, "trigger_quad gives quad inside"));
+	// MG3_T_Sink("mg3tt_group");
+	qc::MG3_T_Sink(QSTR(61696, "mg3tt_group"));
+	// entity d1 = MG3_T_Spawn("mg3tt_door"), d2 = MG3_T_Spawn("mg3tt_door");
+	d1 = qc::MG3_T_Spawn(QSTR(61697, "mg3tt_door"));
+	d2 = qc::MG3_T_Spawn(QSTR(61697, "mg3tt_door"));
+	// d1.category = d2.category = "mg3tt_cat"; d1.state = STATE_TOP; d2.state = STATE_BOTTOM;
+	QSETI(d2, fld::category, 348917, QSTR(61698, "mg3tt_cat"));
+	QSETI(d1, fld::category, 348919, QSTR(61698, "mg3tt_cat"));
+	QSETF(d1, fld::state, 348921, 0.0f);
+	QSETF(d2, fld::state, 348923, G->TRUE_);
+	// d1.goal_state = STATE_TOP; d2.goal_state = STATE_TOP;
+	QSETF(d1, fld::goal_state, 348925, 0.0f);
+	QSETF(d2, fld::goal_state, 348927, 0.0f);
+	// e = MG3_T_Spawn("mg3tt"); e.category = "mg3tt_cat"; e.target = "mg3tt_group"; self = e; trigger_doorgroup_relay(); self = os;
+	e = qc::MG3_T_Spawn(QSTR(61690, "mg3tt"));
+	QSETI(e, fld::category, 348932, QSTR(61698, "mg3tt_cat"));
+	QSETI(e, fld::target, 348934, QSTR(61696, "mg3tt_group"));
+	G->self = e;
+	qc::trigger_doorgroup_relay();
+	G->self = os;
+	// MG3_T_Use(e); float g1 = MG3_T_SinkCount("mg3tt_group");
+	qc::MG3_T_Use(e);
+	g1 = qc::MG3_T_SinkCount(QSTR(61696, "mg3tt_group"));
+	// d2.state = STATE_UP; MG3_T_Use(e);
+	QSETF(d2, fld::state, 348944, G->VR_ATT_DAGGER_);
+	qc::MG3_T_Use(e);
+	// VR_Test_Check(g1 == 0 && MG3_T_SinkCount("mg3tt_group") == 1, "doorgroup relay fires only with every door at its goal");
+	t0 = g1 == 0.0f;
+	if (QI(t0))
+	{
+		t4 = QI(qc::MG3_T_SinkCount(QSTR(61696, "mg3tt_group")) == 1.0f);
+	}
+	qc::VR_Test_Check(float(t0 && QF(t4)), QSTR(61699, "doorgroup relay fires only with every door at its goal"));
+	// MG3_T_blasts0 = MG3_explosion_blasts;
+	G->MG3_T_blasts0 = G->MG3_explosion_blasts;
+	// e = MG3_T_Spawn("mg3tt_repeater"); e.spawnflags = 4; e.count = 3; e.wait = 0.1; self = e; trigger_explosion_repeater(); self = os;
+	e = qc::MG3_T_Spawn(QSTR(61678, "mg3tt_repeater"));
+	QSETF(e, fld::spawnflags, 348960, 4.0f);
+	QSETF(e, fld::count, 348962, 3.0f);
+	QSETF(e, fld::wait, 348964, 0.100000001f);
+	G->self = e;
+	qc::trigger_explosion_repeater();
+	G->self = os;
+	// MG3_T_Use(e);
+	qc::MG3_T_Use(e);
+	// VR_Test_Check(MG3_explosion_blasts - MG3_T_blasts0 == 1, "explosion repeater blasts at once without a delay");
+	t0 = G->MG3_explosion_blasts - G->MG3_T_blasts0;
+	qc::VR_Test_Check(float(t0 == 1.0f), QSTR(61700, "explosion repeater blasts at once without a delay"));
+	// entity m = nextent(world);
+	m = QBUILTINI(qb::nextent, G->world);
+	// while(m && !((m.flags & FL_MONSTER) && m.health > 0)) m = nextent(m);
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (m)
+		{
+			t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
+			t4 = QI(t0 != 0.0f);
+			if (t4)
+			{
+				t4 = QI(E(m)->health > 0.0f);
+			}
+			t0 = !(t0 && QF(t4));
+		}
+		t0 = QF(m) && t0;
+		if (!QI(t0)) break;
+		m = QBUILTINI(qb::nextent, m);
+	}
+	// if(m) {
+	if (m)
+	{
+		// string mt = m.targetname; m.targetname = "mg3tt_victim";
+		mt = E(m)->targetname;
+		QSETI(m, fld::targetname, 348995, QSTR(61701, "mg3tt_victim"));
+		// e = MG3_T_Spawn("mg3tt"); e.targetname = "mg3tt_kill"; e.target = "mg3tt_victim"; self = e; trigger_relay_killmonster(); self = os;
+		e = qc::MG3_T_Spawn(QSTR(61690, "mg3tt"));
+		QSETI(e, fld::targetname, 349000, QSTR(61702, "mg3tt_kill"));
+		QSETI(e, fld::target, 349002, QSTR(61701, "mg3tt_victim"));
+		G->self = e;
+		qc::trigger_relay_killmonster();
+		G->self = os;
+		// MG3_T_Use(e);
+		qc::MG3_T_Use(e);
+		// VR_Test_Check(m.health <= 0, "trigger_relay_killmonster kills its target");
+		qc::VR_Test_Check(float(E(m)->health <= 0.0f), QSTR(61703, "trigger_relay_killmonster kills its target"));
+		// m.targetname = mt;
+		QSETI(m, fld::targetname, 349013, mt);
+	}
+	// e = spawn(); e.think = MG3_T_TriggersLate; e.nextthink = time + 0.5;
+	e = QBUILTINI(qb::spawn);
+	QSETI(e, fld::think, 349017, G->MG3_T_TriggersLate);
+	QSETF(e, fld::nextthink, 349020, G->time + 0.5f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:213
+void MG3_T_RepeatersLate ()
+{
+	QCPP_ENTERF(4759, 6);
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
+	float left, fired, done, t0;
+	int e;
+	// float left = 0, fired = 0;
+	left = 0.0f;
+	fired = 0.0f;
+	// entity e = find(world, classname, "trigger_explosion_repeater");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61704, "trigger_explosion_repeater"));
+	// while(e) { left++; if(e.MG3_explosions > 0) fired++; e = find(e, classname, "trigger_explosion_repeater"); }
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		left = left + 1.0f;
+		if (E(e)->MG3_explosions > 0.0f)
+		{
+			fired = fired + 1.0f;
+		}
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(61704, "trigger_explosion_repeater"));
+	}
+	// float done = MG3_T_reps - left;
+	done = G->MG3_T_reps - left;
+	// MG3_T_reps, done, left, fired, MG3_explosion_blasts - MG3_T_blasts0, MG3_T_repcount));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61705, "mg3test: repeaters %g used, %g done and gone, %g still going..."), G->MG3_T_reps, done, left, fired, G->MG3_explosion_blasts - G->MG3_T_blasts0, G->MG3_T_repcount));
+	// VR_Test_Begin("mg3test");
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// VR_Test_Check(MG3_T_reps > 0 && done + fired == MG3_T_reps, "every repeater fired");
+	t0 = G->MG3_T_reps > 0.0f;
+	if (QI(t0))
+	{
+		t1 = (done + fired) == G->MG3_T_reps;
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61706, "every repeater fired"));
+	// VR_Test_Check(MG3_T_repcount == 0 || MG3_explosion_blasts - MG3_T_blasts0 >= MG3_T_repcount, "counted repeaters blasted their counts");
+	t0 = G->MG3_T_repcount == 0.0f;
+	if (!QI(t0))
+	{
+		t1 = (G->MG3_explosion_blasts - G->MG3_T_blasts0) >= G->MG3_T_repcount;
+	}
+	qc::VR_Test_Check(float(t0 || t1), QSTR(61707, "counted repeaters blasted their counts"));
+	// MG3_T_player.flags = MG3_T_player.flags - (MG3_T_player.flags & FL_GODMODE);
+	t0 = E(G->MG3_T_player)->flags - (float)((int)E(G->MG3_T_player)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	QSETF(G->MG3_T_player, fld::flags, 349074, t0);
+	// VR_Test_VerdictPart("repeaters");
+	qc::VR_Test_VerdictPart(QSTR(61708, "repeaters"));
+	// remove(self);
+	QBUILTIN(qb::remove, G->self);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:227
+void MG3_T_Repeaters ()
+{
+	QCPP_ENTERF(4760, 4);
+	int p, e, nx;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// MG3_T_player = p; p.flags = p.flags | FL_GODMODE;
+	G->MG3_T_player = p;
+	QSETF(p, fld::flags, 349091, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	// MG3_T_blasts0 = MG3_explosion_blasts; MG3_T_reps = MG3_T_repcount = 0;
+	G->MG3_T_blasts0 = G->MG3_explosion_blasts;
+	G->MG3_T_repcount = 0.0f;
+	G->MG3_T_reps = 0.0f;
+	// entity e = find(world, classname, "trigger_explosion_repeater");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61704, "trigger_explosion_repeater"));
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// entity nx = find(e, classname, "trigger_explosion_repeater");
+		nx = QBUILTINI(qb::find, e, fld::classname, QSTR(61704, "trigger_explosion_repeater"));
+		// MG3_T_reps++; if(e.spawnflags & 4) MG3_T_repcount = MG3_T_repcount + e.count;
+		G->MG3_T_reps = G->MG3_T_reps + 1.0f;
+		if ((float)((int)E(e)->spawnflags & (int)4.0f) != 0.0f)
+		{
+			G->MG3_T_repcount = G->MG3_T_repcount + E(e)->count;
+		}
+		// MG3_T_Use(e);
+		qc::MG3_T_Use(e);
+		// e = nx;
+		e = nx;
+	}
+	// }
+	// dprint(sprintf("mg3test: used %g explosion repeaters\n", MG3_T_reps));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61709, "mg3test: used %g explosion repeaters\n"), G->MG3_T_reps));
+	// e = spawn(); e.think = MG3_T_RepeatersLate; e.nextthink = time + 20;
+	e = QBUILTINI(qb::spawn);
+	QSETI(e, fld::think, 349125, G->MG3_T_RepeatersLate);
+	QSETF(e, fld::nextthink, 349128, G->time + 20.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:251
+void MG3_T_KeysLate ()
+{
+	QCPP_ENTERF(4761, 2);
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
+	float woken, on, t0;
+	int p, b;
+	// entity p = MG3_T_player;
+	p = G->MG3_T_player;
+	// if(MG3_T_aggro_m) {
+	if (G->MG3_T_aggro_m)
+	{
+		// float woken = 0;
+		woken = 0.0f;
+		// entity b = find(world, targetname, MG3_T_aggro_name);
+		b = QBUILTINI(qb::find, G->world, fld::targetname, G->MG3_T_aggro_name);
+		// while(b) { if(b.MG3_T_mark && b.enemy) woken++; b = find(b, targetname, MG3_T_aggro_name); }
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (!b) break;
+			t0 = E(b)->MG3_T_mark;
+			t1 = QF(E(b)->enemy);
+			if (t0 && t1)
+			{
+				woken = woken + 1.0f;
+			}
+			b = QBUILTINI(qb::find, b, fld::targetname, G->MG3_T_aggro_name);
+		}
+		// float on = cvar_hget(cvarh_vr_mg3_aggro_groups);
+		on = qbi::cvar_hget(G->cvarh_vr_mg3_aggro_groups);
+		// dprint(sprintf("mg3test: aggro %s (groups %g): %g of %g named woke\n", MG3_T_aggro_name, on, woken, MG3_T_aggro_n));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61710, "mg3test: aggro %s (groups %g): %g of %g named woke\n"), G->MG3_T_aggro_name, on, woken, G->MG3_T_aggro_n));
+		// if(on) VR_Test_Check(woken == MG3_T_aggro_n && !find(world, aggro_target, MG3_T_aggro_name), "the aggro group wakes together, its key cleared");
+		if (on != 0.0f)
+		{
+			t0 = woken == G->MG3_T_aggro_n;
+			if (QI(t0))
+			{
+				t1 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::aggro_target, G->MG3_T_aggro_name));
+			}
+			qc::VR_Test_Check(float(t0 && t1), QSTR(61711, "the aggro group wakes together, its key cleared"));
+			// else VR_Test_Check(woken == 0, "aggro groups off (upstream): nothing else wakes");
+		}
+		else
+		{
+			qc::VR_Test_Check(float(woken == 0.0f), QSTR(61712, "aggro groups off (upstream): nothing else wakes"));
+			// if(MG3_T_lore) VR_Test_Check(p.MG3_lore_clear == 0, "the lore text is cleared after the dwell");
+		}
+	}
+	if (G->MG3_T_lore)
+	{
+		qc::VR_Test_Check(float(E(p)->MG3_lore_clear == 0.0f), QSTR(61713, "the lore text is cleared after the dwell"));
+	}
+	// p.flags = p.flags - (p.flags & FL_GODMODE); p.health = MG3_T_health0;
+	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	QSETF(p, fld::flags, 349188, t0);
+	QSETF(p, fld::health, 349190, G->MG3_T_health0);
+	// VR_Test_VerdictPart("keys");
+	qc::VR_Test_VerdictPart(QSTR(61714, "keys"));
+	// remove(self);
+	QBUILTIN(qb::remove, G->self);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:267
+void MG3_T_Keys ()
+{
+	QCPP_ENTERF(4762, 4);
+	float relays, full, due, hits, bad, early, pre, fired, t0;
+	int p, m, r, b, os, e, t1;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// MG3_T_player = p; VR_Test_Begin("mg3test");
+	G->MG3_T_player = p;
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// p.flags = p.flags | FL_GODMODE; MG3_T_health0 = p.health;
+	t0 = (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t1 = QCPP_ADDRESS(p, fld::flags, 349209);
+	QCPP_STOREP(t1, QI(t0));
+	G->MG3_T_health0 = E(p)->health;
+	// entity m = nextent(world), r;
+	m = QBUILTINI(qb::nextent, G->world);
+	// while(m) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!m) break;
+		// if((m.flags & FL_MONSTER) && m.health > 0 && m.health_target != string_null) {
+		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
+		t1 = QI(t0 != 0.0f);
+		if (t1)
+		{
+			t1 = QI(E(m)->health > 0.0f);
+		}
+		t0 = t0 && QF(t1);
+		if (QI(t0))
+		{
+			t1 = QI(QCPP_SNE(E(m)->health_target, G->string_null));
+		}
+		t0 = t0 && QF(t1);
+		if (QI(t0))
+		{
+			// r = find(world, targetname, m.health_target);
+			r = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(m)->health_target));
+			// if(r && r.classname == "trigger_health_relay") break;
+			if (r)
+			{
+				t0 = QCPP_SEQ(E(r)->classname, QSTR(56907, "trigger_health_relay"));
+			}
+			t0 = QF(r) && t0;
+			if (QI(t0))
+			{
+				break;
+			}
+			// m = nextent(m);
+		}
+		m = QBUILTINI(qb::nextent, m);
+	}
+	// }
+	// if(m) {
+	if (m)
+	{
+		// float relays = 0;
+		relays = 0.0f;
+		// r = find(world, targetname, m.health_target);
+		r = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(m)->health_target));
+		// while(r) { if(r.classname == "trigger_health_relay") { relays++; r.target = "mg3tt_health"; } r = find(r, targetname, m.health_target); }
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (!r) break;
+			if (QCPP_SEQ(E(r)->classname, QSTR(56907, "trigger_health_relay")))
+			{
+				relays = relays + 1.0f;
+				QSETI(r, fld::target, 349255, QSTR(61715, "mg3tt_health"));
+			}
+			r = QBUILTINI(qb::find, r, fld::targetname, QF(E(m)->health_target));
+		}
+		// MG3_T_Sink("mg3tt_health");
+		qc::MG3_T_Sink(QSTR(61715, "mg3tt_health"));
+		// float full = m.max_health;
+		full = E(m)->max_health;
+		// dprint(sprintf("mg3test: %s health %g/%g health_target %s (%g relays, fraction %g)\n", m.classname, m.health, full, m.health_target, relays, find(world, targetn
+		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(m)->health_target));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61716, "mg3test: %s health %g/%g health_target %s (%g relays, fracti..."), QF(E(m)->classname), E(m)->health, full, QF(E(m)->health_target), relays, E(I(OFS_RETURN))->health));
+		// float due = 0, hits = 0, bad = 0, early = 0;
+		due = 0.0f;
+		hits = 0.0f;
+		bad = 0.0f;
+		early = 0.0f;
+		// while(m.health > full * 0.3 && hits < 40) {
+		for (;;)
+		{
+			QCPP_LOOP(6);
+			t0 = E(m)->health > (full * 0.300000012f);
+			t1 = QI(hits < 40.0f);
+			if (!(t0 && QF(t1))) break;
+			// float pre = m.health / full;
+			pre = E(m)->health / full;
+			// r = find(world, targetname, m.health_target);
+			r = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(m)->health_target));
+			// while(r) { if(r.classname == "trigger_health_relay" && pre < r.health) due++; r = find(r, targetname, m.health_target); }
+			for (;;)
+			{
+				QCPP_LOOP(1);
+				if (!r) break;
+				t0 = QCPP_SEQ(E(r)->classname, QSTR(56907, "trigger_health_relay"));
+				if (QI(t0))
+				{
+					t1 = QI(pre < E(r)->health);
+				}
+				if (t0 && QF(t1))
+				{
+					due = due + 1.0f;
+				}
+				r = QBUILTINI(qb::find, r, fld::targetname, QF(E(m)->health_target));
+			}
+			// T_Damage(m, p, p, full * 0.05);
+			qc::T_Damage(m, p, p, full * 0.0500000007f);
+			// float fired = MG3_T_SinkCount("mg3tt_health");
+			fired = qc::MG3_T_SinkCount(QSTR(61715, "mg3tt_health"));
+			// if(fired != due) bad++;
+			if (fired != due)
+			{
+				bad = bad + 1.0f;
+			}
+			// if(fired > due) early++;
+			if (fired > due)
+			{
+				early = early + 1.0f;
+			}
+			// hits++;
+			hits = hits + 1.0f;
+		}
+		// }
+		// dprint(sprintf("mg3test: %g hits of 5%%: relays fired %g (due %g), %g hits off, %g early; health now %g\n", hits, MG3_T_SinkCount("mg3tt_health"), due, bad, ear
+		F(OFS_RETURN) = qc::MG3_T_SinkCount(QSTR(61715, "mg3tt_health"));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61717, "mg3test: %g hits of 5%%: relays fired %g (due %g), %g hits o..."), hits, F(OFS_RETURN), due, bad, early, E(m)->health));
+		// VR_Test_Check(bad == 0, "each relay fires on the first hit taken below its fraction (the health before the blow), not before");
+		qc::VR_Test_Check(float(bad == 0.0f), QSTR(61718, "each relay fires on the first hit taken below its fraction (..."));
+		// VR_Test_Check(due == relays && MG3_T_SinkCount("mg3tt_health") == relays && !find(world, targetname, m.health_target), "each relay fires once, then is gone");
+		t0 = due == relays;
+		if (QI(t0))
+		{
+			t1 = QI(qc::MG3_T_SinkCount(QSTR(61715, "mg3tt_health")) == relays);
+		}
+		t0 = t0 && QF(t1);
+		if (QI(t0))
+		{
+			t1 = QI(QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, QF(E(m)->health_target))));
+		}
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTR(61719, "each relay fires once, then is gone"));
+		// else dprint("mg3test: no monster with a health_target relay here\n");
+	}
+	else
+	{
+		QBUILTIN(qb::dprint, QSTR(61720, "mg3test: no monster with a health_target relay here\n"));
+		// MG3_T_aggro_m = world;
+	}
+	G->MG3_T_aggro_m = G->world;
+	// m = nextent(world);
+	m = QBUILTINI(qb::nextent, G->world);
+	// while(m && !((m.flags & FL_MONSTER) && m.health > 0 && !m.enemy && m.aggro_target != string_null && find(world, targetname, m.aggro_target))) m = nextent(m);
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (m)
+		{
+			t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
+			t1 = QI(t0 != 0.0f);
+			if (t1)
+			{
+				t1 = QI(E(m)->health > 0.0f);
+			}
+			t0 = t0 && QF(t1);
+			if (QI(t0))
+			{
+				t1 = QI(QCPP_ENOT(E(m)->enemy));
+			}
+			t0 = t0 && QF(t1);
+			if (QI(t0))
+			{
+				t1 = QI(QCPP_SNE(E(m)->aggro_target, G->string_null));
+			}
+			t0 = t0 && QF(t1);
+			if (QI(t0))
+			{
+				QBUILTIN(qb::find, G->world, fld::targetname, QF(E(m)->aggro_target));
+			}
+			t0 = !(t0 && F(OFS_RETURN));
+		}
+		t0 = QF(m) && t0;
+		if (!QI(t0)) break;
+		m = QBUILTINI(qb::nextent, m);
+	}
+	// if(m) {
+	if (m)
+	{
+		// MG3_T_aggro_m = m; MG3_T_aggro_name = m.aggro_target; MG3_T_aggro_n = 0;
+		G->MG3_T_aggro_m = m;
+		G->MG3_T_aggro_name = E(m)->aggro_target;
+		G->MG3_T_aggro_n = 0.0f;
+		// entity b = find(world, targetname, m.aggro_target);
+		b = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(m)->aggro_target));
+		// while(b) { if(b != m && !b.enemy && b.use) { b.MG3_T_mark = TRUE; MG3_T_aggro_n++; } b = find(b, targetname, m.aggro_target); }
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (!b) break;
+			t0 = b != m;
+			if (QI(t0))
+			{
+				t1 = QI(QCPP_ENOT(E(b)->enemy));
+			}
+			t0 = t0 && QF(t1);
+			t1 = E(b)->use;
+			if (t0 && QF(t1))
+			{
+				QSETF(b, fld::MG3_T_mark, 349413, G->TRUE_);
+				G->MG3_T_aggro_n = G->MG3_T_aggro_n + 1.0f;
+			}
+			b = QBUILTINI(qb::find, b, fld::targetname, QF(E(m)->aggro_target));
+		}
+		// entity os = self; self = m; self.enemy = p; FoundTarget(); self = os;
+		os = G->self;
+		G->self = m;
+		QSETI(G->self, fld::enemy, 349424, p);
+		qc::FoundTarget();
+		G->self = os;
+		// else dprint("mg3test: no sleeping monster with an aggro_target here\n");
+	}
+	else
+	{
+		QBUILTIN(qb::dprint, QSTR(61721, "mg3test: no sleeping monster with an aggro_target here\n"));
+		// MG3_T_lore = find(world, classname, "trigger_lore");
+	}
+	G->MG3_T_lore = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61722, "trigger_lore"));
+	// if(MG3_T_lore) {
+	if (G->MG3_T_lore)
+	{
+		// dprint(sprintf("mg3test: lore %s\n", MG3_T_lore.message));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61723, "mg3test: lore %s\n"), QF(E(G->MG3_T_lore)->message)));
+		// MG3_T_Touch(MG3_T_lore);
+		qc::MG3_T_Touch(G->MG3_T_lore);
+		// VR_Test_Check(p.MG3_lore_clear > time && p.MG3_lore_next > time, "touching a lore shows its text");
+		t0 = E(p)->MG3_lore_clear > G->time;
+		if (QI(t0))
+		{
+			t1 = QI(E(p)->MG3_lore_next > G->time);
+		}
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTR(61724, "touching a lore shows its text"));
+	}
+	// entity e = spawn(); e.think = MG3_T_KeysLate; e.nextthink = time + MG3_LORE_DWELL + 0.5;
+	e = QBUILTINI(qb::spawn);
+	QSETI(e, fld::think, 349454, G->MG3_T_KeysLate);
+	QSETF(e, fld::nextthink, 349458, (G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_) + 0.5f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:329
+int MG3_T_Take (int e)
+{
+	QCPP_ENTERF(4763, 6);
+	int os, oo;
+	// entity os = self, oo = other;
+	os = G->self;
+	oo = G->other;
+	// self = e; other = MG3_T_player;
+	G->self = e;
+	G->other = G->MG3_T_player;
+	// if(self.carry_use) self.carry_use(); else self.handtouch();
+	if (E(G->self)->carry_use)
+	{
+		QCALLD(E(G->self)->carry_use);
+	}
+	else
+	{
+		QCALLD(E(G->self)->handtouch);
+		// self = os; other = oo;
+	}
+	G->self = os;
+	G->other = oo;
+	// return e;
+	return QRET(e);
+}
+
+// vr_mg3_test.qc:336
+float MG3_T_LavaHurts (int p)
+{
+	QCPP_ENTERF(4764, 15);
+	float h, h2;
+	int os;
+	// entity os = self;
+	os = G->self;
+	// p.health = 100; p.dmgtime = 0; p.watertype = CONTENT_LAVA; p.waterlevel = 3; p.flags = p.flags | FL_INWATER;
+	QSETF(p, fld::health, 349476, 100.0f);
+	QSETF(p, fld::dmgtime, 349478, 0.0f);
+	QSETF(p, fld::watertype, 349480, G->CONTENT_LAVA_);
+	QSETF(p, fld::waterlevel, 349482, 3.0f);
+	QSETF(p, fld::flags, 349486, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	// self = p; WaterMove(); float h = p.health;
+	G->self = p;
+	qc::WaterMove();
+	h = E(p)->health;
+	// p.dmgtime = 0; p.watertype = CONTENT_SLIME; WaterMove(); float h2 = p.health;
+	QSETF(p, fld::dmgtime, 349491, 0.0f);
+	QSETF(p, fld::watertype, 349493, G->CONTENT_SLIME_);
+	qc::WaterMove();
+	h2 = E(p)->health;
+	// p.watertype = CONTENT_EMPTY; p.waterlevel = 0; p.dmgtime = 0; self = os;
+	QSETF(p, fld::watertype, 349497, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	QSETF(p, fld::waterlevel, 349499, 0.0f);
+	QSETF(p, fld::dmgtime, 349501, 0.0f);
+	G->self = os;
+	// return (h < 100) + 2 * (h2 < h);
+	return QRET((h < 100.0f) + (2.0f * (h2 < h)));
+}
+
+// vr_mg3_test.qc:344
+void MG3_T_Items ()
+{
+	QCPP_ENTERF(4765, 4);
+	float t2 = F(86274); // (read before written on a path: the VM's slot)
+	float n, hidden, rn, rok, good, wantz, before, t30, during, after, sf, megas, hid;
+	int p, e, dest, ternary, ternary_77515, os, kt, first, os2, t0;
+	glm::vec3 keep, from;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// MG3_T_player = p; VR_Test_Begin("mg3test");
+	G->MG3_T_player = p;
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// vector keep = p.origin;
+	keep = E(p)->origin;
+	// float n = 0, hidden = 0;
+	n = 0.0f;
+	hidden = 0.0f;
+	// e = find(world, classname, "item_armor_shard");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53901, "item_armor_shard"));
+	// if(e) {
+	if (e)
+	{
+		// VR_ItemUtil_EntDelItem(p, IID_ARMOR1); VR_ItemUtil_EntDelItem(p, IID_ARMOR2); VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
+		qc::VR_ItemUtil_EntDelItem(p, G->TRUE_);
+		qc::VR_ItemUtil_EntDelItem(p, G->VR_ATT_DAGGER_);
+		qc::VR_ItemUtil_EntDelItem(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		// p.armortype = 0; p.armorvalue = 0;
+		QSETF(p, fld::armortype, 349537, 0.0f);
+		QSETF(p, fld::armorvalue, 349539, 0.0f);
+		// if(VR_PickupObj_Enabled(e))
+		t0 = QI(qc::VR_PickupObj_Enabled(e) != 0.0f);
+		if (t0)
+		{
+			// VR_Test_Check(e.vr_pickup_obj == QVR_PICKUPOBJ_ARMOUR && e.vr_wearable && (e.flags & FL_FORCEGRABBABLE) && e.handtouch == VR_PickupObj_Handtouch,
+			t2 = E(e)->vr_wearable;
+			t0 = QI((E(e)->vr_pickup_obj == G->TRUE_) && t2);
+			if (t0)
+			{
+				t2 = (float)((int)E(e)->flags & (int)G->FL_FORCEGRABBABLE_);
+			}
+			t0 = QI(QF(t0) && t2);
+			if (t0)
+			{
+				t2 = E(e)->handtouch == G->VR_PickupObj_Handtouch;
+			}
+			// "a shard is an armour object (force-grabbable, worn or put in a holster or pouch)");
+			qc::VR_Test_Check(float(QF(t0) && t2), QSTR(61725, "a shard is an armour object (force-grabbable, worn or put in..."));
+		}
+		// MG3_T_Take(e); n++;
+		qc::MG3_T_Take(e);
+		n = n + 1.0f;
+		// VR_Test_Check(p.armorvalue == 5 && p.armortype == 0.3 && VR_ItemUtil_EntHasItem(p, IID_ARMOR1) && e.model == string_null, "a shard: 5 green armour");
+		t0 = QI(E(p)->armorvalue == 5.0f);
+		if (t0)
+		{
+			t2 = E(p)->armortype == 0.300000012f;
+		}
+		t0 = QI(QF(t0) && t2);
+		if (t0)
+		{
+			F(OFS_RETURN) = qc::VR_ItemUtil_EntHasItem(p, G->TRUE_);
+		}
+		t0 = QI(QF(t0) && F(OFS_RETURN));
+		if (t0)
+		{
+			t2 = QCPP_SEQ(E(e)->model, G->string_null);
+		}
+		qc::VR_Test_Check(float(QF(t0) && t2), QSTR(61726, "a shard: 5 green armour"));
+		// e = find(e, classname, "item_armor_shard");
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53901, "item_armor_shard"));
+		// while(e) { if(e.model == string_null) hidden++; else { MG3_T_Take(e); n++; } e = find(e, classname, "item_armor_shard"); }
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (!e) break;
+			if (QCPP_SEQ(E(e)->model, G->string_null))
+			{
+				hidden = hidden + 1.0f;
+			}
+			else
+			{
+				qc::MG3_T_Take(e);
+				n = n + 1.0f;
+			}
+			e = QBUILTINI(qb::find, e, fld::classname, QSTR(53901, "item_armor_shard"));
+		}
+		// dprint(sprintf("mg3test: %g shards taken (%g hidden), armour %g type %g\n", n, hidden, p.armorvalue, p.armortype));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61727, "mg3test: %g shards taken (%g hidden), armour %g type %g\n"), n, hidden, E(p)->armorvalue, E(p)->armortype));
+		// VR_Test_Check(p.armorvalue == min(200, 5 * n), "shards add 5 each, up to 200");
+		t0 = QI(E(p)->armorvalue);
+		t2 = 5.0f * n;
+		qc::VR_Test_Check(float(QF(t0) == qbi::min_(200.0f, t2)), QSTR(61728, "shards add 5 each, up to 200"));
+		// VR_ItemUtil_EntDelItem(p, IID_ARMOR1); VR_ItemUtil_EntAddItem(p, IID_ARMOR2); p.armortype = 0.6; p.armorvalue = 150;
+		qc::VR_ItemUtil_EntDelItem(p, G->TRUE_);
+		qc::VR_ItemUtil_EntAddItem(p, G->VR_ATT_DAGGER_);
+		QSETF(p, fld::armortype, 349621, 0.600000024f);
+		QSETF(p, fld::armorvalue, 349623, 150.0f);
+		// e = spawn(); setorigin(e, p.origin); self = e; item_armor_shard(); self = p;
+		e = QBUILTINI(qb::spawn);
+		QBUILTIN(qb::setorigin, e, E(p)->origin);
+		G->self = e;
+		qc::item_armor_shard();
+		G->self = p;
+		// if(e.handtouch == MG3_armor_shard_touch) { self = e; other = p; MG3_armor_shard_touch(); self = p; }
+		if (E(e)->handtouch == G->MG3_armor_shard_touch)
+		{
+			G->self = e;
+			G->other = p;
+			qc::MG3_armor_shard_touch();
+			G->self = p;
+		}
+		// VR_Test_Check(p.armorvalue == 155 && p.armortype == 0.6 && VR_ItemUtil_EntHasItem(p, IID_ARMOR2), "a shard on yellow armour adds 5, keeps yellow");
+		t0 = QI(E(p)->armorvalue == 155.0f);
+		if (t0)
+		{
+			t2 = E(p)->armortype == 0.600000024f;
+		}
+		t0 = QI(QF(t0) && t2);
+		if (t0)
+		{
+			F(OFS_RETURN) = qc::VR_ItemUtil_EntHasItem(p, G->VR_ATT_DAGGER_);
+		}
+		qc::VR_Test_Check(float(QF(t0) && F(OFS_RETURN)), QSTR(61730, "a shard on yellow armour adds 5, keeps yellow"));
+	}
+	// float rn = 0, rok = 0;
+	rn = 0.0f;
+	rok = 0.0f;
+	// e = nextent(world);
+	e = QBUILTINI(qb::nextent, G->world);
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if((e.classname == "item_draught_insight" || e.classname == "item_draught_stupor") && e.model != string_null) {
+		t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(61731, "item_draught_insight")));
+		if (!t0)
+		{
+			t2 = QCPP_SEQ(E(e)->classname, QSTR(61732, "item_draught_stupor"));
+		}
+		t0 = QI(QF(t0) || t2);
+		if (t0)
+		{
+			t2 = QCPP_SNE(E(e)->model, G->string_null);
+		}
+		if (QF(t0) && t2)
+		{
+			// setorigin(p, e.origin + '0 0 8'); p.health = 100;
+			QBUILTIN(qb::setorigin, p, E(e)->origin + glm::vec3(0.0f, 0.0f, 8.0f));
+			QSETF(p, fld::health, 349675, 100.0f);
+			// vector from = p.origin;
+			from = E(p)->origin;
+			// entity dest = world;
+			dest = G->world;
+			// if((e.spawnflags & 1) && e.target != string_null) dest = find(world, targetname, e.target);
+			t0 = QI((float)((int)E(e)->spawnflags & (int)1.0f));
+			t2 = QF(t0) != 0.0f;
+			if (QI(t2))
+			{
+				t2 = QCPP_SNE(E(e)->target, G->string_null);
+			}
+			if (QF(t0) && t2)
+			{
+				dest = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(e)->target));
+			}
+			// MG3_T_Take(e);
+			qc::MG3_T_Take(e);
+			// if(dest) good = p.origin == dest.origin;
+			if (dest)
+			{
+				good = qveq(E(p)->origin, E(dest)->origin);
+				// else {
+				// float wantz = from_z + e.height;
+			}
+			else
+			{
+				wantz = from.z + E(e)->height;
+				// if(e.height < 0) wantz = wantz + 1;
+				if (E(e)->height < 0.0f)
+				{
+					wantz = wantz + 1.0f;
+				}
+				// good = ((p.origin_z == wantz) && (pointcontents(p.origin) != CONTENT_SOLID));
+				t0 = QI(E(p)->origin.z == wantz);
+				if (t0)
+				{
+					QBUILTIN(qb::pointcontents, E(p)->origin);
+					t2 = F(OFS_RETURN) != G->CONTENT_SOLID_;
+				}
+				good = QF(t0) && t2;
+				// dprint(sprintf("mg3test: %s height %g%s: %v -> %v %s\n", e.classname, e.height, dest ? " (to its target)" : "", from, p.origin, good ? "ok" : "WRONG"));
+			}
+			if (dest)
+			{
+				ternary = QSTR(61734, " (to its target)");
+			}
+			else
+			{
+				ternary = QSTR(53425, "");
+			}
+			if (good != 0.0f)
+			{
+				ternary_77515 = QSTR(61735, "ok");
+			}
+			else
+			{
+				ternary_77515 = QSTR(61736, "WRONG");
+			}
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61733, "mg3test: %s height %g%s: %v -> %v %s\n"), QF(E(e)->classname), E(e)->height, ternary, from, E(p)->origin, ternary_77515));
+			// rn++; if(good) rok++;
+			rn = rn + 1.0f;
+			if (good != 0.0f)
+			{
+				rok = rok + 1.0f;
+			}
+			// e = nextent(e);
+		}
+		e = QBUILTINI(qb::nextent, e);
+	}
+	// }
+	// setorigin(p, keep);
+	QBUILTIN(qb::setorigin, p, keep);
+	// if(rn) VR_Test_Check(rn == rok, "every draught moves the player by its height or to its destination");
+	t0 = QI(rn != 0.0f);
+	if (t0)
+	{
+		qc::VR_Test_Check(float(rn == rok), QSTR(61737, "every draught moves the player by its height or to its desti..."));
+	}
+	// e = find(world, classname, "item_artifact_lavasuit");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54000, "item_artifact_lavasuit"));
+	// while(e && e.model == string_null) e = find(e, classname, "item_artifact_lavasuit");
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (e)
+		{
+			t0 = QI(QCPP_SEQ(E(e)->model, G->string_null));
+		}
+		t0 = QI(QF(e) && QF(t0));
+		if (!t0) break;
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(54000, "item_artifact_lavasuit"));
+	}
+	// if(e) {
+	if (e)
+	{
+		// float before = MG3_T_LavaHurts(p);
+		before = qc::MG3_T_LavaHurts(p);
+		// MG3_T_Take(e);
+		qc::MG3_T_Take(e);
+		// float t30 = p.lavasuit_finished - time;
+		t30 = E(p)->lavasuit_finished - G->time;
+		// float during = MG3_T_LavaHurts(p);
+		during = qc::MG3_T_LavaHurts(p);
+		// p.lavasuit_finished = time - 1; entity os = self; self = p; CheckPowerups(); self = os;
+		QSETF(p, fld::lavasuit_finished, 349775, G->time - 1.0f);
+		os = G->self;
+		G->self = p;
+		qc::CheckPowerups();
+		G->self = os;
+		// float after = MG3_T_LavaHurts(p);
+		after = qc::MG3_T_LavaHurts(p);
+		// dprint(sprintf("mg3test: lava suit %g s; lava/slime hurt (1 lava, 2 slime) before %g, wearing %g, worn out %g; respawns %g\n", t30, before, during, after, e.wai
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61738, "mg3test: lava suit %g s; lava/slime hurt (1 lava, 2 slime) b..."), t30, before, during, after, E(e)->wait));
+		// VR_Test_Check(t30 == 30 && before == 3 && during == 0 && after == 3 && !p.lavasuit_finished, "the lava suit: 30 s without lava or slime damage");
+		t0 = QI((t30 == 30.0f) && (before == 3.0f));
+		t0 = QI(QF(t0) && (during == 0.0f));
+		t2 = after == 3.0f;
+		t0 = QI(QF(t0) && t2);
+		if (t0)
+		{
+			t2 = !E(p)->lavasuit_finished;
+		}
+		qc::VR_Test_Check(float(QF(t0) && t2), QSTR(61739, "the lava suit: 30 s without lava or slime damage"));
+		// VR_Test_Check(e.model == string_null && (!e.wait || e.nextthink2 > time), "taken; with a wait it comes back");
+		t0 = QI(QCPP_SEQ(E(e)->model, G->string_null));
+		if (t0)
+		{
+			t2 = !E(e)->wait || E(e)->nextthink2 > G->time;
+		}
+		qc::VR_Test_Check(float(QF(t0) && t2), QSTR(61740, "taken; with a wait it comes back"));
+	}
+	// e = find(world, classname, "item_head_hellknight");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61741, "item_head_hellknight"));
+	// if(e) {
+	if (e)
+	{
+		// string kt = e.killtarget;
+		kt = E(e)->killtarget;
+		// float sf = serverflags;
+		sf = G->serverflags;
+		// cvar_set("vr_mg3_bn_discovered", "0");
+		QBUILTIN(qb::cvar_set, QSTR(52669, "vr_mg3_bn_discovered"), QSTR(53525, "0"));
+		// MG3_T_Take(e);
+		qc::MG3_T_Take(e);
+		// dprint(sprintf("mg3test: head taken: serverflags %g -> %g skill %g discovered %g\n", sf, serverflags, cvar_hget(cvarh_skill), cvar_hget(cvarh_vr_mg3_bn_discover
+		t0 = QI(qbi::cvar_hget(G->cvarh_skill));
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_mg3_bn_discovered);
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61742, "mg3test: head taken: serverflags %g -> %g skill %g discovere..."), sf, G->serverflags, t0, F(OFS_RETURN)));
+		// VR_Test_Check((serverflags & (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED)) == (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED) && cvar_hget(cvarh_skill) == 3, "the head t
+		t0 = QI((float)((int)G->serverflags & (int)192.0f) == 192.0f);
+		if (t0)
+		{
+			t2 = qbi::cvar_hget(G->cvarh_skill) == 3.0f;
+		}
+		qc::VR_Test_Check(float(QF(t0) && t2), QSTR(61743, "the head turns Bloody Nightmare on"));
+		// VR_Test_Check(cvar_hget(cvarh_vr_mg3_bn_discovered) == 1, "and discovers it for good (the menu)");
+		qc::VR_Test_Check(float(qbi::cvar_hget(G->cvarh_vr_mg3_bn_discovered) == 1.0f), QSTR(61744, "and discovers it for good (the menu)"));
+		// VR_Test_Check(kt == string_null || !find(world, targetname, kt), "its killtarget is gone");
+		t0 = QI(QCPP_SEQ(kt, G->string_null));
+		if (!t0)
+		{
+			t2 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, kt));
+		}
+		qc::VR_Test_Check(float(QF(t0) || t2), QSTR(61745, "its killtarget is gone"));
+		// else {
+		// e = find(world, classname, "item_health");
+	}
+	else
+	{
+		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54263, "item_health"));
+		// float megas = 0; while(e) { if(e.spawnflags & H_MEGA) megas++; e = find(e, classname, "item_health"); }
+		megas = 0.0f;
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (!e) break;
+			if ((float)((int)E(e)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+			{
+				megas = megas + 1.0f;
+			}
+			e = QBUILTINI(qb::find, e, fld::classname, QSTR(54263, "item_health"));
+		}
+		// dprint(sprintf("mg3test: no head here (serverflags %g); megahealths %g\n", serverflags, megas));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61746, "mg3test: no head here (serverflags %g); megahealths %g\n"), G->serverflags, megas));
+		// float hid = 0; e = nextent(world);
+	}
+	hid = 0.0f;
+	e = QBUILTINI(qb::nextent, G->world);
+	// entity first = world;
+	first = G->world;
+	// while(e) { if(e.use == MG3_ItemSpawn && e.model == string_null) { hid++; if(!first) first = e; } e = nextent(e); }
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		t0 = QI(E(e)->use == G->MG3_ItemSpawn);
+		if (t0)
+		{
+			t2 = QCPP_SEQ(E(e)->model, G->string_null);
+		}
+		if (QF(t0) && t2)
+		{
+			hid = hid + 1.0f;
+			if (!first)
+			{
+				first = e;
+			}
+		}
+		e = QBUILTINI(qb::nextent, e);
+	}
+	// dprint(sprintf("mg3test: %g items wait for a trigger\n", hid));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61747, "mg3test: %g items wait for a trigger\n"), hid));
+	// if(first) {
+	if (first)
+	{
+		// entity os2 = self; self = first; first.use(); self = os2;
+		os2 = G->self;
+		G->self = first;
+		QCALLD(E(first)->use);
+		G->self = os2;
+		// VR_Test_Check(first.model != string_null && first.solid == SOLID_TRIGGER, "a trigger-brought item appears when used");
+		t0 = QI(QCPP_SNE(E(first)->model, G->string_null));
+		if (t0)
+		{
+			t2 = E(first)->solid == G->TRUE_;
+		}
+		qc::VR_Test_Check(float(QF(t0) && t2), QSTR(61748, "a trigger-brought item appears when used"));
+	}
+	// p.health = 100;
+	QSETF(p, fld::health, 349932, 100.0f);
+	// VR_Test_VerdictPart("items");
+	qc::VR_Test_VerdictPart(QSTR(61749, "items"));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:441
+void MG3_T_Runes ()
+{
+	QCPP_ENTERF(4766, 4);
+	float sf, n, bit;
+	int t1 = I(86274); // (read before written on a path: the VM's slot)
+	int p, e, os, t0;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// MG3_T_player = p; VR_Test_Begin("mg3test");
+	G->MG3_T_player = p;
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// float sf = serverflags, n = 0;
+	sf = G->serverflags;
+	n = 0.0f;
+	// entity e = find(world, classname, "item_sigil");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53882, "item_sigil"));
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if(e.model == string_null && e.use == MG3_ItemSpawn) { entity os = self; self = e; e.use(); self = os; }
+		t0 = QI(QCPP_SEQ(E(e)->model, G->string_null));
+		if (t0)
+		{
+			t1 = QI(E(e)->use == G->MG3_ItemSpawn);
+		}
+		if (QF(t0) && QF(t1))
+		{
+			os = G->self;
+			G->self = e;
+			QCALLD(E(e)->use);
+			G->self = os;
+		}
+		// if(e.model != string_null) {
+		if (QI(QCPP_SNE(E(e)->model, G->string_null)))
+		{
+			// float bit = e.style;
+			bit = E(e)->style;
+			// MG3_T_Take(e); n++;
+			qc::MG3_T_Take(e);
+			n = n + 1.0f;
+			// VR_Test_Check(e.model == string_null && (serverflags & bit), "a rune taken sets its bit");
+			t1 = QI((float)((int)G->serverflags & (int)bit));
+			qc::VR_Test_Check(float(float(QCPP_SEQ(E(e)->model, G->string_null)) && QF(t1)), QSTR(61750, "a rune taken sets its bit"));
+		}
+		// e = find(e, classname, "item_sigil");
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53882, "item_sigil"));
+	}
+	// }
+	// dprint(sprintf("mg3test: %g runes taken: serverflags %g -> %g (runes %g)\n", n, sf, serverflags, MG3_RuneCount()));
+	F(OFS_RETURN) = qc::MG3_RuneCount();
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61751, "mg3test: %g runes taken: serverflags %g -> %g (runes %g)\n"), n, sf, G->serverflags, F(OFS_RETURN)));
+	// VR_Test_VerdictPart("runes");
+	qc::VR_Test_VerdictPart(QSTR(61752, "runes"));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:458
+float MG3_T_DoorOpen (int door)
+{
+	QCPP_ENTERF(4767, 6);
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
+	float open, all;
+	int d, t0;
+	// float open = 0, all = 0;
+	open = 0.0f;
+	all = 0.0f;
+	// entity d = find(world, targetname, door);
+	d = QBUILTINI(qb::find, G->world, fld::targetname, door);
+	// while(d) { if(d.classname == "door") { all++; if(d.state == STATE_TOP || d.state == STATE_UP) open++; } d = find(d, targetname, door); }
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!d) break;
+		if (QCPP_SEQ(E(d)->classname, QSTR(55536, "door")))
+		{
+			all = all + 1.0f;
+			t0 = QI(E(d)->state == G->cVR_OffHand);
+			if (!t0)
+			{
+				t1 = E(d)->state == G->VR_ATT_DAGGER_;
+			}
+			if (QF(t0) || t1)
+			{
+				open = open + 1.0f;
+			}
+		}
+		d = QBUILTINI(qb::find, d, fld::targetname, door);
+	}
+	// if(!all) return -1;
+	if (!QI(all))
+	{
+		return QRET(-1.0f);
+	}
+	// return open == all;
+	return QRET(open == all);
+}
+
+// vr_mg3_test.qc:465
+void MG3_T_HubLate ()
+{
+	QCPP_ENTERF(4768, 2);
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
+	float r1, r2, r3, r4, ex, t0;
+	// VR_Test_Begin("mg3test");
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// float r1 = MG3_T_DoorOpen("rune_1"), r2 = MG3_T_DoorOpen("rune_2"), r3 = MG3_T_DoorOpen("rune_3"), r4 = MG3_T_DoorOpen("rune_4");
+	r1 = qc::MG3_T_DoorOpen(QSTR(61753, "rune_1"));
+	r2 = qc::MG3_T_DoorOpen(QSTR(61754, "rune_2"));
+	r3 = qc::MG3_T_DoorOpen(QSTR(61755, "rune_3"));
+	r4 = qc::MG3_T_DoorOpen(QSTR(61756, "rune_4"));
+	// float ex = MG3_T_DoorOpen("exit");
+	ex = qc::MG3_T_DoorOpen(QSTR(61757, "exit"));
+	// dprint(sprintf("mg3test: hub with serverflags %g (%g runes): rune doors %g %g %g %g, exit %g\n", serverflags, MG3_RuneCount(), r1, r2, r3, r4, ex));
+	F(OFS_RETURN) = qc::MG3_RuneCount();
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61758, "mg3test: hub with serverflags %g (%g runes): rune doors %g %..."), G->serverflags, F(OFS_RETURN), r1, r2, r3, r4, ex));
+	// VR_Test_Check(r1 == !!(serverflags & 1) && r2 == !!(serverflags & 2) && r3 == !!(serverflags & 4) && r4 == !!(serverflags & 8), "each rune's doors open with tha
+	t0 = r1 == (!(!(float)((int)G->serverflags & (int)1.0f)));
+	if (QI(t0))
+	{
+		t1 = r2 == (!(!(float)((int)G->serverflags & (int)2.0f)));
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = r3 == (!(!(float)((int)G->serverflags & (int)4.0f)));
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = r4 == (!(!(float)((int)G->serverflags & (int)8.0f)));
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61759, "each rune's doors open with that rune only"));
+	// VR_Test_Check(ex == (MG3_RuneCount() == 4), "the exit opens with all four runes only");
+	t0 = qc::MG3_RuneCount() == 4.0f;
+	qc::VR_Test_Check(float(ex == t0), QSTR(61760, "the exit opens with all four runes only"));
+	// VR_Test_VerdictPart("hub");
+	qc::VR_Test_VerdictPart(QSTR(56534, "hub"));
+	// remove(self);
+	QBUILTIN(qb::remove, G->self);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:475
+void MG3_T_Hub ()
+{
+	QCPP_ENTERF(4769, 4);
+	int p, e;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// MG3_T_player = p;
+	G->MG3_T_player = p;
+	// MG_T_Fire("runecheck", p);
+	qc::MG_T_Fire(QSTR(61761, "runecheck"), p);
+	// entity e = spawn(); e.think = MG3_T_HubLate; e.nextthink = time + 6;
+	e = QBUILTINI(qb::spawn);
+	QSETI(e, fld::think, 350104, G->MG3_T_HubLate);
+	QSETF(e, fld::nextthink, 350107, G->time + 6.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:481
+void MG3_T_RuneReport ()
+{
+	QCPP_ENTERF(4770, 6);
+	float mon, items, inter, corpses, t0, t1;
+	int e;
+	// float mon = 0, items = 0, inter = 0, corpses = 0;
+	mon = 0.0f;
+	items = 0.0f;
+	inter = 0.0f;
+	corpses = 0.0f;
+	// entity e = nextent(world);
+	e = QBUILTINI(qb::nextent, G->world);
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if(((e.flags & FL_MONSTER) && !e.vr_corpse_placed) || e.MG_deferred) mon++;
+		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+		t1 = t0 != 0.0f;
+		if (QI(t1))
+		{
+			t1 = !E(e)->vr_corpse_placed;
+		}
+		t0 = t0 && t1;
+		if (t0 || E(e)->MG_deferred)
+		{
+			mon = mon + 1.0f;
+			// else if(e.flags & FL_ITEM) items++;
+		}
+		else if ((float)((int)E(e)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
+		{
+			items = items + 1.0f;
+		}
+		// if(e.classname == "info_intermission") inter++;
+		if (QCPP_SEQ(E(e)->classname, QSTR(56502, "info_intermission")))
+		{
+			inter = inter + 1.0f;
+		}
+		// if(e.classname == "misc_corpse" || e.vr_corpse_placed) corpses++; // (a placed body: vr_mg_corpses.qc)
+		if (QCPP_SEQ(E(e)->classname, QSTR(61762, "misc_corpse")) || E(e)->vr_corpse_placed)
+		{
+			corpses = corpses + 1.0f;
+		}
+		// e = nextent(e);
+		e = QBUILTINI(qb::nextent, e);
+	}
+	// }
+	// dprint(sprintf("mg3test: %s with %g runes: %g monsters, %g items, %g intermission views, %g corpses (total_monsters %g)\n", mapname, MG3_RuneCount(), mon, items
+	F(OFS_RETURN) = qc::MG3_RuneCount();
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61763, "mg3test: %s with %g runes: %g monsters, %g items, %g intermi..."), G->mapname, F(OFS_RETURN), mon, items, inter, corpses, G->total_monsters));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:499
+float MG3_T_Named (int tname)
+{
+	QCPP_ENTERF(4771, 4);
+	float t0;
+	// float(string tname) MG3_T_Named = { return !!find(world, targetname, tname); };
+	t0 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, tname));
+	return QRET(!t0);
+}
+
+// vr_mg3_test.qc:500
+void MG3_T_Skill (int msg)
+{
+	QCPP_ENTERF(4772, 4);
+	int t0 = I(86271); // (read before written on a path: the VM's slot)
+	int b;
+	// entity b = find(world, classname, "trigger_relay_setskill");
+	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61764, "trigger_relay_setskill"));
+	// while(b && b.message != msg) b = find(b, classname, "trigger_relay_setskill");
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (b)
+		{
+			t0 = QI(QCPP_SNE(E(b)->message, msg));
+		}
+		t0 = QI(QF(b) && QF(t0));
+		if (!t0) break;
+		b = QBUILTINI(qb::find, b, fld::classname, QSTR(61764, "trigger_relay_setskill"));
+	}
+	// if(b) MG3_T_Use(b);
+	if (b)
+	{
+		qc::MG3_T_Use(b);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:505
+void MG3_T_SkillButtons ()
+{
+	QCPP_ENTERF(4773, 4);
+	float t0, t1, t2;
+	int p;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// MG3_T_player = p; VR_Test_Begin("mg3test");
+	G->MG3_T_player = p;
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// MG3_T_Named("head"), MG3_T_Named("bn_button"), MG3_T_Named("buttons"), MG3_T_Named("ng")));
+	F(OFS_RETURN) = qc::MG3_T_Named(QSTR(57789, "head"));
+	t0 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::MG3_T_Named(QSTR(61766, "bn_button"));
+	t1 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::MG3_T_Named(QSTR(61767, "buttons"));
+	t2 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::MG3_T_Named(QSTR(61768, "ng"));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61765, "mg3test: hub serverflags %g: head %g bn_button %g buttons %g..."), G->serverflags, t0, t1, t2, F(OFS_RETURN)));
+	// if(!find(world, classname, "trigger_relay_setskill")) { dprint("mg3test: no skill buttons here\n"); return; }
+	t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(61764, "trigger_relay_setskill"));
+	if (!QI(t0))
+	{
+		QBUILTIN(qb::dprint, QSTR(61769, "mg3test: no skill buttons here\n"));
+		QCPP_LEAVE(); return;
+	}
+	// cvar_set("vr_mg3_bn_discovered", "0");
+	QBUILTIN(qb::cvar_set, QSTR(52669, "vr_mg3_bn_discovered"), QSTR(53525, "0"));
+	// MG3_T_Skill("4");
+	qc::MG3_T_Skill(QSTR(54990, "4"));
+	// VR_Test_Check((serverflags & (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED)) == (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED) && cvar_hget(cvarh_skill) == 3 && cvar_hget
+	t0 = (float)((int)G->serverflags & (int)192.0f) == 192.0f;
+	if (QI(t0))
+	{
+		t1 = qbi::cvar_hget(G->cvarh_skill) == 3.0f;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = qbi::cvar_hget(G->cvarh_vr_mg3_bn_discovered) == 1.0f;
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61770, "skill 4: Bloody Nightmare on and found, skill 3"));
+	// MG3_T_Skill("1");
+	qc::MG3_T_Skill(QSTR(54853, "1"));
+	// VR_Test_Check(!(serverflags & MG3_SF_BN_ACTIVE) && (serverflags & MG3_SF_BN_DISCOVERED) && cvar_hget(cvarh_skill) == 1, "skill 1: Bloody Nightmare off, skill 1"
+	t1 = (float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = (!(float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) && t1;
+	if (QI(t0))
+	{
+		t1 = qbi::cvar_hget(G->cvarh_skill) == 1.0f;
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61771, "skill 1: Bloody Nightmare off, skill 1"));
+	// MG3_T_Skill("4");
+	qc::MG3_T_Skill(QSTR(54990, "4"));
+	// VR_Test_Check((serverflags & MG3_SF_BN_ACTIVE) && cvar_hget(cvarh_skill) == 3, "skill 4 again: on");
+	t0 = (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = qbi::cvar_hget(G->cvarh_skill) == 3.0f;
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61772, "skill 4 again: on"));
+	// VR_Test_VerdictPart("skill");
+	qc::VR_Test_VerdictPart(QSTR(51107, "skill"));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:520
+void MG3_T_Holster (int p, float slot, float wid)
+{
+	QCPP_ENTERF(4774, 4);
+	int wi, m;
+	// entity wi = WeaponInst_Carried(wid, 1, 0);
+	wi = qc::WeaponInst_Carried(wid, 1.0f, 0.0f);
+	// string m = WeaponIdToModel(wid, 0);
+	m = qc::WeaponIdToModel(wid, 0.0f);
+	// if(slot == 0) { p.holsterweapon0 = wid; p.holsterweaponflags0 = 0; p.holsterweaponinst0 = wi; p.holsterweaponmodel0 = m; }
+	if (slot == 0.0f)
+	{
+		QSETF(p, fld::holsterweapon0, 350285, wid);
+		QSETF(p, fld::holsterweaponflags0, 350287, 0.0f);
+		QSETI(p, fld::holsterweaponinst0, 350289, wi);
+		QSETI(p, fld::holsterweaponmodel0, 350291, m);
+	}
+	// if(slot == 1) { p.holsterweapon1 = wid; p.holsterweaponflags1 = 0; p.holsterweaponinst1 = wi; p.holsterweaponmodel1 = m; }
+	if (slot == 1.0f)
+	{
+		QSETF(p, fld::holsterweapon1, 350295, wid);
+		QSETF(p, fld::holsterweaponflags1, 350297, 0.0f);
+		QSETI(p, fld::holsterweaponinst1, 350299, wi);
+		QSETI(p, fld::holsterweaponmodel1, 350301, m);
+	}
+	// if(slot == 2) { p.holsterweapon2 = wid; p.holsterweaponflags2 = 0; p.holsterweaponinst2 = wi; p.holsterweaponmodel2 = m; }
+	if (slot == 2.0f)
+	{
+		QSETF(p, fld::holsterweapon2, 350305, wid);
+		QSETF(p, fld::holsterweaponflags2, 350307, 0.0f);
+		QSETI(p, fld::holsterweaponinst2, 350309, wi);
+		QSETI(p, fld::holsterweaponmodel2, 350311, m);
+	}
+	// if(slot == 3) { p.holsterweapon3 = wid; p.holsterweaponflags3 = 0; p.holsterweaponinst3 = wi; p.holsterweaponmodel3 = m; }
+	if (slot == 3.0f)
+	{
+		QSETF(p, fld::holsterweapon3, 350315, wid);
+		QSETF(p, fld::holsterweaponflags3, 350317, 0.0f);
+		QSETI(p, fld::holsterweaponinst3, 350319, wi);
+		QSETI(p, fld::holsterweaponmodel3, 350321, m);
+	}
+	// if(slot == 4) { p.holsterweapon4 = wid; p.holsterweaponflags4 = 0; p.holsterweaponinst4 = wi; p.holsterweaponmodel4 = m; }
+	if (slot == 4.0f)
+	{
+		QSETF(p, fld::holsterweapon4, 350325, wid);
+		QSETF(p, fld::holsterweaponflags4, 350327, 0.0f);
+		QSETI(p, fld::holsterweaponinst4, 350329, wi);
+		QSETI(p, fld::holsterweaponmodel4, 350331, m);
+	}
+	// if(slot == 5) { p.holsterweapon5 = wid; p.holsterweaponflags5 = 0; p.holsterweaponinst5 = wi; p.holsterweaponmodel5 = m; }
+	if (slot == 5.0f)
+	{
+		QSETF(p, fld::holsterweapon5, 350335, wid);
+		QSETF(p, fld::holsterweaponflags5, 350337, 0.0f);
+		QSETI(p, fld::holsterweaponinst5, 350339, wi);
+		QSETI(p, fld::holsterweaponmodel5, 350341, m);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:530
+void MG3_T_SeedLoadout ()
+{
+	QCPP_ENTERF(4775, 4);
+	int p;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// MG3_T_Holster(p, 0, WID_SUPER_SHOTGUN); MG3_T_Holster(p, 1, WID_LIGHTNING); MG3_T_Holster(p, 2, WID_FIST);
+	qc::MG3_T_Holster(p, 0.0f, 5.0f);
+	qc::MG3_T_Holster(p, 1.0f, 11.0f);
+	qc::MG3_T_Holster(p, 2.0f, 0.0f);
+	// MG3_T_Holster(p, 3, WID_SWORD); MG3_T_Holster(p, 4, WID_SHOTGUN); MG3_T_Holster(p, 5, WID_MJOLNIR);
+	qc::MG3_T_Holster(p, 3.0f, 13.0f);
+	qc::MG3_T_Holster(p, 4.0f, 4.0f);
+	qc::MG3_T_Holster(p, 5.0f, 3.0f);
+	// p.items = p.items | IT_ARMOR2; p.armortype = 0.6; p.armorvalue = 120;
+	QSETF(p, fld::items, 350377, (float)((int)E(p)->items | (int)G->QVR_VRBITS0_HANDSTRACKED_));
+	QSETF(p, fld::armortype, 350379, 0.600000024f);
+	QSETF(p, fld::armorvalue, 350381, 120.0f);
+	// p.ammo_shells = 40; p.ammo_nails = 50; p.ammo_rockets = 10; p.ammo_cells = 30;
+	QSETF(p, fld::ammo_shells, 350383, 40.0f);
+	QSETF(p, fld::ammo_nails, 350385, 50.0f);
+	QSETF(p, fld::ammo_rockets, 350387, 10.0f);
+	QSETF(p, fld::ammo_cells, 350389, 30.0f);
+	// dprint("mg3test: seeded holsters 5 11 0 13 4 3 (hands empty), yellow armour 120, ammo 40 50 10 30\n");
+	QBUILTIN(qb::dprint, QSTR(61773, "mg3test: seeded holsters 5 11 0 13 4 3 (hands empty), yellow..."));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:538
+void MG3_T_CheckLoadout ()
+{
+	QCPP_ENTERF(4776, 4);
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
+	float ssg, ternary, t0;
+	int p;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// VR_Test_Begin("mg3test");
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// dprint(sprintf("mg3test: loadout serverflags %g skill %g bloody %g: hands %g/%g holsters %g %g", serverflags, skill, MG3_bloody, p.weapon, p.weapon2, p.holsterw
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61774, "mg3test: loadout serverflags %g skill %g bloody %g: hands %g..."), G->serverflags, G->skill, G->MG3_bloody, E(p)->weapon, E(p)->weapon2, E(p)->holsterweapon0, E(p)->holsterweapon1));
+	// dprint(sprintf(" %g %g %g %g items %g armour %g", p.holsterweapon2, p.holsterweapon3, p.holsterweapon4, p.holsterweapon5, p.items, p.armorvalue));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61775, " %g %g %g %g items %g armour %g"), E(p)->holsterweapon2, E(p)->holsterweapon3, E(p)->holsterweapon4, E(p)->holsterweapon5, E(p)->items, E(p)->armorvalue));
+	// dprint(sprintf(" ammo %g %g %g %g\n", p.ammo_shells, p.ammo_nails, p.ammo_rockets, p.ammo_cells)); // (sprintf: 8 arguments at most)
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61776, " ammo %g %g %g %g\n"), E(p)->ammo_shells, E(p)->ammo_nails, E(p)->ammo_rockets, E(p)->ammo_cells));
+	// if(!(serverflags & MG3_SF_BN_ACTIVE)) { dprint("mg3test: not a Bloody Nightmare game: nothing stripped\n"); return; }
+	if (!QI((float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)))
+	{
+		QBUILTIN(qb::dprint, QSTR(61777, "mg3test: not a Bloody Nightmare game: nothing stripped\n"));
+		QCPP_LEAVE(); return;
+	}
+	// float ssg = (MG3_bloody & MG3_BLOODY_SSG) ? WID_SUPER_SHOTGUN : WID_FIST;
+	if ((float)((int)G->MG3_bloody & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	{
+		ternary = 5.0f;
+	}
+	else
+	{
+		ternary = 0.0f;
+	}
+	ssg = ternary;
+	// VR_Test_Check(p.holsterweapon0 == ssg && p.holsterweapon1 == WID_FIST && p.holsterweapon2 == WID_AXE && p.holsterweapon3 == WID_FIST
+	t0 = E(p)->holsterweapon0 == ssg;
+	if (QI(t0))
+	{
+		t1 = E(p)->holsterweapon1 == 0.0f;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(p)->holsterweapon2 == 2.0f;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(p)->holsterweapon3 == 0.0f;
+	}
+	t0 = t0 && t1;
+	// && p.holsterweapon4 == WID_SHOTGUN && p.holsterweapon5 == WID_MJOLNIR, "holsters: guns and sword gone, the axe back in its holster, shotgun and Super Axe kept")
+	if (QI(t0))
+	{
+		t1 = E(p)->holsterweapon4 == 4.0f;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(p)->holsterweapon5 == 3.0f;
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61778, "holsters: guns and sword gone, the axe back in its holster, ..."));
+	// VR_Test_Check((p.items & IT_ARMOR2) && p.armorvalue == 120 && p.ammo_nails == 50 && p.ammo_rockets == 10, "armour and ammunition kept");
+	t0 = (float)((int)E(p)->items & (int)G->QVR_VRBITS0_HANDSTRACKED_);
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = E(p)->armorvalue == 120.0f;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(p)->ammo_nails == 50.0f;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(p)->ammo_rockets == 10.0f;
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61779, "armour and ammunition kept"));
+	// VR_Test_VerdictPart("strip");
+	qc::VR_Test_VerdictPart(QSTR(61780, "strip"));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:551
+void MG3_T_BNDamage ()
+{
+	QCPP_ENTERF(4777, 4);
+	float t0 = F(86271); // (read before written on a path: the VM's slot)
+	float mh, dealt, taken, bn, ternary, ternary_77506, t1;
+	int p, m;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// VR_Test_Begin("mg3test");
+	qc::VR_Test_Begin(QSTR(61642, "mg3test"));
+	// entity m = nextent(world);
+	m = QBUILTINI(qb::nextent, G->world);
+	// while(m && !((m.flags & FL_MONSTER) && m.health > 100 && m.takedamage)) m = nextent(m);
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (m)
+		{
+			t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
+			t1 = t0 != 0.0f;
+			if (QI(t1))
+			{
+				t1 = E(m)->health > 100.0f;
+			}
+			t0 = t0 && t1;
+			t0 = !(t0 && E(m)->takedamage);
+		}
+		t0 = QF(m) && t0;
+		if (!QI(t0)) break;
+		m = QBUILTINI(qb::nextent, m);
+	}
+	// if(!m) { dprint("mg3test: no monster for the damage check\n"); return; }
+	if (!m)
+	{
+		QBUILTIN(qb::dprint, QSTR(61781, "mg3test: no monster for the damage check\n"));
+		QCPP_LEAVE(); return;
+	}
+	// float mh = m.health; T_Damage(m, p, p, 50); float dealt = mh - m.health;
+	mh = E(m)->health;
+	qc::T_Damage(m, p, p, 50.0f);
+	dealt = mh - E(m)->health;
+	// p.flags = p.flags - (p.flags & FL_GODMODE); p.health = 100; p.armorvalue = 0; p.armortype = 0;
+	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t1 = QF(QCPP_ADDRESS(p, fld::flags, 350533));
+	QCPP_STOREP(QI(t1), QI(t0));
+	QSETF(p, fld::health, 350535, 100.0f);
+	QSETF(p, fld::armorvalue, 350537, 0.0f);
+	QSETF(p, fld::armortype, 350539, 0.0f);
+	// T_Damage(p, m, m, 10); float taken = 100 - p.health;
+	qc::T_Damage(p, m, m, 10.0f);
+	taken = 100.0f - E(p)->health;
+	// p.health = 100;
+	QSETF(p, fld::health, 350548, 100.0f);
+	// float bn = !!(serverflags & MG3_SF_BN_ACTIVE);
+	bn = !(!(float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	// dprint(sprintf("mg3test: Bloody Nightmare %g: 50 on a %s deals %g; 10 from it takes %g\n", bn, m.classname, dealt, taken));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61782, "mg3test: Bloody Nightmare %g: 50 on a %s deals %g; 10 from i..."), bn, QF(E(m)->classname), dealt, taken));
+	// VR_Test_Check(dealt == (bn ? 40 : 50) && taken == (bn ? 12 : 10), "Bloody Nightmare: 80% dealt, 120% taken (else 100%)");
+	if (bn != 0.0f)
+	{
+		ternary = 40.0f;
+	}
+	else
+	{
+		ternary = 50.0f;
+	}
+	t0 = dealt == ternary;
+	if (QI(t0))
+	{
+		if (bn != 0.0f)
+		{
+			ternary_77506 = 12.0f;
+		}
+		else
+		{
+			ternary_77506 = 10.0f;
+		}
+		t1 = taken == ternary_77506;
+	}
+	qc::VR_Test_Check(float(t0 && t1), QSTR(61783, "Bloody Nightmare: 80% dealt, 120% taken (else 100%)"));
+	// VR_Test_VerdictPart("damage");
+	qc::VR_Test_VerdictPart(QSTR(61478, "damage"));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:574
+void MG3_T_RouteReport ()
+{
+	QCPP_ENTERF(4778, 4);
+	float t0, t1, t2, t3;
+	int p;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// dprint(sprintf("mg3route: report map %s skill %g serverflags %g runes %g intermission %g\n", mapname, skill, serverflags, MG3_RuneCount(), intermission_running)
+	F(OFS_RETURN) = qc::MG3_RuneCount();
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61784, "mg3route: report map %s skill %g serverflags %g runes %g int..."), G->mapname, G->skill, G->serverflags, F(OFS_RETURN), G->intermission_running));
+	// p.armorvalue, p.ammo_shells, p.ammo_nails, p.ammo_rockets, p.ammo_cells));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61785, "mg3route: player health %g max %g armor %g shells %g nails %..."), E(p)->health, E(p)->max_health, E(p)->armorvalue, E(p)->ammo_shells, E(p)->ammo_nails, E(p)->ammo_rockets, E(p)->ammo_cells));
+	// MG3_upgrade_rockets, MG3_upgrade_cells, MG3_bloody));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61786, "mg3route: masks %g %g %g %g %g bloody %g"), G->MG3_upgrade_health, G->MG3_upgrade_shells, G->MG3_upgrade_nails, G->MG3_upgrade_rockets, G->MG3_upgrade_cells, G->MG3_bloody));
+	// dprint(sprintf(" caps %g %g %g %g %g\n", VR_MaxHealth(p), VR_MaxAmmo(p, AID_SHELLS), VR_MaxAmmo(p, AID_NAILS), VR_MaxAmmo(p, AID_ROCKETS), VR_MaxAmmo(p, AID_CEL
+	F(OFS_RETURN) = qc::VR_MaxHealth(p);
+	t0 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->TRUE_);
+	t1 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->VR_ATT_DAGGER_);
+	t2 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t3 = F(OFS_RETURN);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61787, " caps %g %g %g %g %g\n"), t0, t1, t2, t3, F(OFS_RETURN)));
+	// dprint(sprintf("mg3route: hands %g/%g clips %g/%g ids %g/%g\n", p.weapon, p.weapon2, p.weaponinst.wi_clip, p.weaponinst2.wi_clip,
+	// p.weaponinst.wi_uid, p.weaponinst2.wi_uid));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61788, "mg3route: hands %g/%g clips %g/%g ids %g/%g\n"), E(p)->weapon, E(p)->weapon2, E(E(p)->weaponinst)->wi_clip, E(E(p)->weaponinst2)->wi_clip, E(E(p)->weaponinst)->wi_uid, E(E(p)->weaponinst2)->wi_uid));
+	// p.holsterweapon4, p.holsterweapon5));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61789, "mg3route: holsters %g %g %g %g %g %g"), E(p)->holsterweapon0, E(p)->holsterweapon1, E(p)->holsterweapon2, E(p)->holsterweapon3, E(p)->holsterweapon4, E(p)->holsterweapon5));
+	// dprint(sprintf(" clips %g %g %g %g %g %g", p.holsterweaponinst0.wi_clip, p.holsterweaponinst1.wi_clip, p.holsterweaponinst2.wi_clip,
+	// p.holsterweaponinst3.wi_clip, p.holsterweaponinst4.wi_clip, p.holsterweaponinst5.wi_clip));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61790, " clips %g %g %g %g %g %g"), E(E(p)->holsterweaponinst0)->wi_clip, E(E(p)->holsterweaponinst1)->wi_clip, E(E(p)->holsterweaponinst2)->wi_clip, E(E(p)->holsterweaponinst3)->wi_clip, E(E(p)->holsterweaponinst4)->wi_clip, E(E(p)->holsterweaponinst5)->wi_clip));
+	// dprint(sprintf(" ids %g %g %g %g %g %g\n", p.holsterweaponinst0.wi_uid, p.holsterweaponinst1.wi_uid, p.holsterweaponinst2.wi_uid,
+	// p.holsterweaponinst3.wi_uid, p.holsterweaponinst4.wi_uid, p.holsterweaponinst5.wi_uid));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61791, " ids %g %g %g %g %g %g\n"), E(E(p)->holsterweaponinst0)->wi_uid, E(E(p)->holsterweaponinst1)->wi_uid, E(E(p)->holsterweaponinst2)->wi_uid, E(E(p)->holsterweaponinst3)->wi_uid, E(E(p)->holsterweaponinst4)->wi_uid, E(E(p)->holsterweaponinst5)->wi_uid));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:591
+int MG3_T_RouteMap (float i)
+{
+	QCPP_ENTERF(4779, 2);
+	// if(i == 1) return "start"; if(i == 2) return "map1"; if(i == 3) return "map2"; if(i == 4) return "map2b";
+	if (i == 1.0f)
+	{
+		return QRET(QSTR(54065, "start"));
+	}
+	if (i == 2.0f)
+	{
+		return QRET(QSTR(55736, "map1"));
+	}
+	if (i == 3.0f)
+	{
+		return QRET(QSTR(55737, "map2"));
+	}
+	if (i == 4.0f)
+	{
+		return QRET(QSTR(55738, "map2b"));
+	}
+	// if(i == 5) return "map3"; if(i == 6) return "map4"; if(i == 7) return "map5"; if(i == 8) return "map6";
+	if (i == 5.0f)
+	{
+		return QRET(QSTR(55739, "map3"));
+	}
+	if (i == 6.0f)
+	{
+		return QRET(QSTR(55740, "map4"));
+	}
+	if (i == 7.0f)
+	{
+		return QRET(QSTR(55741, "map5"));
+	}
+	if (i == 8.0f)
+	{
+		return QRET(QSTR(55742, "map6"));
+	}
+	// if(i == 9) return "map7"; if(i == 10) return "map8"; if(i == 11) return "hub"; if(i == 12) return "secret1";
+	if (i == 9.0f)
+	{
+		return QRET(QSTR(55743, "map7"));
+	}
+	if (i == 10.0f)
+	{
+		return QRET(QSTR(55744, "map8"));
+	}
+	if (i == 11.0f)
+	{
+		return QRET(QSTR(56534, "hub"));
+	}
+	if (i == 12.0f)
+	{
+		return QRET(QSTR(55745, "secret1"));
+	}
+	// if(i == 13) return "secret2"; if(i == 14) return "secret3"; if(i == 15) return "secret4"; if(i == 16) return "secret5";
+	if (i == 13.0f)
+	{
+		return QRET(QSTR(55746, "secret2"));
+	}
+	if (i == 14.0f)
+	{
+		return QRET(QSTR(55747, "secret3"));
+	}
+	if (i == 15.0f)
+	{
+		return QRET(QSTR(55748, "secret4"));
+	}
+	if (i == 16.0f)
+	{
+		return QRET(QSTR(55749, "secret5"));
+	}
+	// if(i == 17) return "secret6"; if(i == 18) return "boss"; if(i == 19) return "boss2";
+	if (i == 17.0f)
+	{
+		return QRET(QSTR(55750, "secret6"));
+	}
+	if (i == 18.0f)
+	{
+		return QRET(QSTR(61606, "boss"));
+	}
+	if (i == 19.0f)
+	{
+		return QRET(QSTR(55734, "boss2"));
+	}
+	// return "";
+	return QRET(QSTR(53425, ""));
+}
+
+// vr_mg3_test.qc:599
+void MG3_T_RouteWalk (float m, float nth)
+{
+	QCPP_ENTERF(4780, 4);
+	float t0;
+	int p, dest, cl_;
+	// entity p = VR_Player(); if(!p) return;
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	if (!p)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// string dest = MG3_T_RouteMap(m);
+	dest = qc::MG3_T_RouteMap(m);
+	// entity cl = find(world, classname, "trigger_changelevel");
+	cl_ = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55380, "trigger_changelevel"));
+	// if(strlen(dest)) {
+	t0 = QBUILTINF(qb::strlen, dest) != 0.0f;
+	if (QI(t0))
+	{
+		// while(cl && cl.map != dest) cl = find(cl, classname, "trigger_changelevel");
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (cl_)
+			{
+				t0 = QCPP_SNE(E(cl_)->map, dest);
+			}
+			t0 = QF(cl_) && t0;
+			if (!QI(t0)) break;
+			cl_ = QBUILTINI(qb::find, cl_, fld::classname, QSTR(55380, "trigger_changelevel"));
+		}
+		// if(cl && nth >= 1) { cl = find(cl, classname, "trigger_changelevel"); while(cl && cl.map != dest) cl = find(cl, classname, "trigger_changelevel"); }
+		t0 = QF(cl_) && (nth >= 1.0f);
+		if (QI(t0))
+		{
+			cl_ = QBUILTINI(qb::find, cl_, fld::classname, QSTR(55380, "trigger_changelevel"));
+			for (;;)
+			{
+				QCPP_LOOP(1);
+				if (cl_)
+				{
+					t0 = QCPP_SNE(E(cl_)->map, dest);
+				}
+				t0 = QF(cl_) && t0;
+				if (!QI(t0)) break;
+				cl_ = QBUILTINI(qb::find, cl_, fld::classname, QSTR(55380, "trigger_changelevel"));
+			}
+		}
+		// if(!cl) { dprint(sprintf("mg3route: walk %s no exit to %s\n", mapname, dest)); return; }
+	}
+	if (!cl_)
+	{
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61792, "mg3route: walk %s no exit to %s\n"), G->mapname, dest));
+		QCPP_LEAVE(); return;
+	}
+	// setorigin(p, MG1_H_SpotIn(cl, p));
+	QSETV(OFS_RETURN, qc::MG1_H_SpotIn(cl_, p));
+	QBUILTIN(qb::setorigin, p, QV(OFS_RETURN));
+	// if(!MG1_H_spotfound) p.movetype = MOVETYPE_NOCLIP;
+	if (!QI(G->MG1_H_spotfound))
+	{
+		QSETF(p, fld::movetype, 350824, G->FL_CLIENT_);
+	}
+	// p.velocity = '0 0 0';
+	QSETV3(p, fld::velocity, 350826, glm::vec3(0.0f, 0.0f, 0.0f));
+	// dprint(sprintf("mg3route: walk %s -> %s fits %g\n", mapname, cl.map, MG1_H_spotfound));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61793, "mg3route: walk %s -> %s fits %g\n"), G->mapname, QF(E(cl_)->map), G->MG1_H_spotfound));
+	// MG1_H_Presser();
+	qc::MG1_H_Presser();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:616
+void MG3_T_RouteFrame ()
+{
+	QCPP_ENTERF(4781, 2);
+	float request, t0, t1;
+	int p, b, pr;
+	// float request = cvar_hget(cvarh_vr_mg3_test);
+	request = qbi::cvar_hget(G->cvarh_vr_mg3_test);
+	// entity p = VR_Player();
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	// if(request >= 100 && request < 140) MG3_T_RouteWalk(floor((request - 100) / 2), (request - 100) & 1);
+	if ((request >= 100.0f) && (request < 140.0f))
+	{
+		F(OFS_RETURN) = qbi::floor((request - 100.0f) / 2.0f);
+		qc::MG3_T_RouteWalk(F(OFS_RETURN), (float)((int)(request - 100.0f) & (int)1.0f));
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else if(request == 31) MG3_T_RouteReport();
+	if (request == 31.0f)
+	{
+		qc::MG3_T_RouteReport();
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else if(request == 32) {
+	if (request == 32.0f)
+	{
+		// MG1_H_Route(20); // (vr_mg_hub_test.qc: hands' magazines 3/7, holsters' 1..6, health 73, shells 42)
+		qc::MG1_H_Route(20.0f);
+		// MG3_SetUpgradeMask(MG3_UPGRADE_HEALTH, 5); MG3_SetUpgradeMask(AID_SHELLS, 2); MG3_SetUpgradeMask(AID_NAILS, 8192);
+		qc::MG3_SetUpgradeMask(G->cVR_OffHand, 5.0f);
+		qc::MG3_SetUpgradeMask(G->TRUE_, 2.0f);
+		qc::MG3_SetUpgradeMask(G->VR_ATT_DAGGER_, 8192.0f);
+		// MG3_SetUpgradeMask(AID_ROCKETS, 16384); MG3_SetUpgradeMask(AID_CELLS, 1);
+		qc::MG3_SetUpgradeMask(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16384.0f);
+		qc::MG3_SetUpgradeMask(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 1.0f);
+		// if(p) p.max_health = VR_MaxHealth(p);
+		if (p)
+		{
+			F(OFS_RETURN) = qc::VR_MaxHealth(p);
+			QSETF(p, fld::max_health, 350884, F(OFS_RETURN));
+		}
+		// dprint("mg3route: seeded equipment and masks 5 2 8192 16384 1\n");
+		QBUILTIN(qb::dprint, QSTR(61794, "mg3route: seeded equipment and masks 5 2 8192 16384 1\n"));
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else if(request >= 40 && request <= 43) {
+	t0 = (request >= 40.0f) && (request <= 43.0f);
+	if (QI(t0))
+	{
+		// entity b = find(world, classname, "trigger_setskill");
+		b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61795, "trigger_setskill"));
+		// while(b && stof(b.message) != request - 40) b = find(b, classname, "trigger_setskill");
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (b)
+			{
+				QBUILTIN(qb::stof, QF(E(b)->message));
+				t0 = F(OFS_RETURN) != (request - 40.0f);
+			}
+			t0 = QF(b) && t0;
+			if (!QI(t0)) break;
+			b = QBUILTINI(qb::find, b, fld::classname, QSTR(61795, "trigger_setskill"));
+		}
+		// if(b && p) { MG3_T_player = p; MG3_T_Touch(b); }
+		if (QF(b) && QF(p))
+		{
+			G->MG3_T_player = p;
+			qc::MG3_T_Touch(b);
+		}
+		// dprint(sprintf("mg3route: skill brush %g found %g: skill cvar %g\n", request - 40, !!b, cvar_hget(cvarh_skill)));
+		t0 = request - 40.0f;
+		t1 = !QCPP_ENOT(b);
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61796, "mg3route: skill brush %g found %g: skill cvar %g\n"), t0, t1, F(OFS_RETURN)));
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else if(request == 35 && p) {
+	if ((request == 35.0f) && QF(p))
+	{
+		// p.flags = p.flags - (p.flags & FL_GODMODE);
+		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		QSETF(p, fld::flags, 350936, t0);
+		// T_Damage(p, world, world, p.health + 1000);
+		qc::T_Damage(p, G->world, G->world, E(p)->health + 1000.0f);
+		// dprint(sprintf("mg3route: died health %g deadflag %g\n", p.health, p.deadflag));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61797, "mg3route: died health %g deadflag %g\n"), E(p)->health, E(p)->deadflag));
+		// MG1_H_Presser();
+		qc::MG1_H_Presser();
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else if(request == 36) { serverflags = serverflags | MG3_SF_RUNES; dprint(sprintf("mg3route: four runes given: serverflags %g\n", serverflags)); }
+	if (request == 36.0f)
+	{
+		G->serverflags = (float)((int)G->serverflags | (int)G->VR_GRAB_AMMO_POUCH_);
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61798, "mg3route: four runes given: serverflags %g\n"), G->serverflags));
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else if(request == 37) MG1_H_Presser();
+	if (request == 37.0f)
+	{
+		qc::MG1_H_Presser();
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else if(request == 38) { MG1_H_Presser(); entity pr = find(world, classname, "mghub_presser"); if(pr) pr.cnt = 1; }
+	if (request == 38.0f)
+	{
+		qc::MG1_H_Presser();
+		pr = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61536, "mghub_presser"));
+		if (pr)
+		{
+			QSETF(pr, fld::cnt, 350975, 1.0f);
+		}
+		// };
+	}
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:648
+void MG3_T_PressButton (float k)
+{
+	QCPP_ENTERF(4782, 4);
+	float n;
+	int t1 = I(86274); // (read before written on a path: the VM's slot)
+	int p, b, t0;
+	// entity p = VR_Player();
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	// entity b = nextent(world);
+	b = QBUILTINI(qb::nextent, G->world);
+	// float n = 0;
+	n = 0.0f;
+	// while(b) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!b) break;
+		// if(b.classname == "func_button" || b.classname == "func_axe_button") { if(n == k) break; n = n + 1; }
+		t0 = QI(QCPP_SEQ(E(b)->classname, QSTR(54047, "func_button")));
+		if (!t0)
+		{
+			t1 = QI(QCPP_SEQ(E(b)->classname, QSTR(53772, "func_axe_button")));
+		}
+		if (QF(t0) || QF(t1))
+		{
+			if (n == k)
+			{
+				break;
+			}
+			n = n + 1.0f;
+		}
+		// b = nextent(b);
+		b = QBUILTINI(qb::nextent, b);
+	}
+	// }
+	// if(!b || !p) { dprint(sprintf("mg3btn: no button %g (%g buttons)\n", k, n)); return; }
+	if (QCPP_ENOT(b) || QCPP_ENOT(p))
+	{
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61799, "mg3btn: no button %g (%g buttons)\n"), k, n));
+		QCPP_LEAVE(); return;
+	}
+	// b.target, b.killtarget, b.health));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61800, "mg3btn: press %g %s %s target %s killtarget %s health %g\n"), k, QF(E(b)->classname), QF(E(b)->model), QF(E(b)->target), QF(E(b)->killtarget), E(b)->health));
+	// MG3_T_player = p;
+	G->MG3_T_player = p;
+	// if(b.health > 0) T_Damage(b, p, p, b.health + 1);
+	if (E(b)->health > 0.0f)
+	{
+		qc::T_Damage(b, p, p, E(b)->health + 1.0f);
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else MG3_T_Touch(b);
+	qc::MG3_T_Touch(b);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:668
+void MG3_T_KillMonster (float k)
+{
+	QCPP_ENTERF(4783, 4);
+	float n, t0;
+	int p, m, bomb;
+	glm::vec3 kmid;
+	// entity p = VR_Player();
+	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	// entity m = nextent(world);
+	m = QBUILTINI(qb::nextent, G->world);
+	// float n = 0;
+	n = 0.0f;
+	// while(m) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!m) break;
+		// if(substring(m.classname, 0, 8) == "monster_") { if(n == k) break; n = n + 1; }
+		t0 = QCPP_SEQ(QBUILTINI(qb::substring, QF(E(m)->classname), 0.0f, 8.0f), QSTR(57159, "monster_"));
+		if (QI(t0))
+		{
+			if (n == k)
+			{
+				break;
+			}
+			n = n + 1.0f;
+		}
+		// m = nextent(m);
+		m = QBUILTINI(qb::nextent, m);
+	}
+	// }
+	// if(!m || !p) { dprint(sprintf("mg3kill: no monster %g (%g monsters)\n", k, n)); return; }
+	if (QCPP_ENOT(m) || QCPP_ENOT(p))
+	{
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61801, "mg3kill: no monster %g (%g monsters)\n"), k, n));
+		QCPP_LEAVE(); return;
+	}
+	// dprint(sprintf("mg3kill: kill %g %s target %s health %g\n", k, m.classname, m.target, m.health));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61802, "mg3kill: kill %g %s target %s health %g\n"), k, QF(E(m)->classname), QF(E(m)->target), E(m)->health));
+	// if(m.health <= 0) return;
+	if (E(m)->health <= 0.0f)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// vector kmid = (m.absmin + m.absmax) * 0.5;
+	kmid = (E(m)->absmin + E(m)->absmax) * 0.5f;
+	// entity bomb = spawn();
+	bomb = QBUILTINI(qb::spawn);
+	// setorigin(bomb, kmid);
+	QBUILTIN(qb::setorigin, bomb, kmid);
+	// bomb.owner = p;
+	QSETI(bomb, fld::owner, 351095, p);
+	// T_RadiusDamage(bomb, p, 160 + m.health * 2, world);
+	qc::T_RadiusDamage(bomb, p, 160.0f + (E(m)->health * 2.0f), G->world);
+	// remove(bomb);
+	QBUILTIN(qb::remove, bomb);
+	// traceline(p.origin, kmid, TRUE, p);
+	QBUILTIN(qb::traceline, E(p)->origin, kmid, G->TRUE_, p);
+	// dprint(sprintf("mg3kill: killed %g health %g trace %g\n", k, m.health, trace_fraction));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61803, "mg3kill: killed %g health %g trace %g\n"), k, E(m)->health, G->trace_fraction));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:692
+void MG3_T_RuneState ()
+{
+	QCPP_ENTERF(4784, 4);
+	int t1 = I(86274); // (read before written on a path: the VM's slot)
+	int e, ternary, ternary_77501, t0;
+	// entity e = VR_Player();
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	// if(e) dprint(sprintf("mg3rune: player at %v\n", e.origin));
+	if (e)
+	{
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61804, "mg3rune: player at %v\n"), E(e)->origin));
+	}
+	// e = find(world, classname, "item_sigil");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53882, "item_sigil"));
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// e.model != string_null ? "there" : "hidden", e.solid, e.modelindex));
+		if (QI(QCPP_SNE(E(e)->model, G->string_null)))
+		{
+			ternary = QSTR(61806, "there");
+		}
+		else
+		{
+			ternary = QSTR(61807, "hidden");
+		}
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61805, "mg3rune: sigil %s %s solid %g modelindex %g\n"), QF(E(e)->targetname), ternary, E(e)->solid, E(e)->modelindex));
+		// e = find(e, classname, "item_sigil");
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53882, "item_sigil"));
+	}
+	// }
+	// e = nextent(world);
+	e = QBUILTINI(qb::nextent, G->world);
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if((e.classname == "trigger_once" || e.classname == "trigger_multiple") && e.targetname != string_null)
+		t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(55124, "trigger_once")));
+		if (!t0)
+		{
+			t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(55123, "trigger_multiple")));
+		}
+		t0 = QI(QF(t0) || QF(t1));
+		if (t0)
+		{
+			t1 = QI(QCPP_SNE(E(e)->targetname, G->string_null));
+		}
+		if (QF(t0) && QF(t1))
+		{
+			// dprint(sprintf("mg3rune: trigger %s %s\n", e.targetname, e.use == trigger_multiple ? "waiting" : "armed"));
+			if (E(e)->use == G->trigger_multiple)
+			{
+				ternary_77501 = QSTR(61809, "waiting");
+			}
+			else
+			{
+				ternary_77501 = QSTR(57471, "armed");
+			}
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61808, "mg3rune: trigger %s %s\n"), QF(E(e)->targetname), ternary_77501));
+		}
+		// e = nextent(e);
+		e = QBUILTINI(qb::nextent, e);
+	}
+	// }
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:708
+void MG3_T_Sacrifices ()
+{
+	QCPP_ENTERF(4785, 5);
+	float n;
+	int e, nx, os, oa;
+	// float n = 0;
+	n = 0.0f;
+	// entity e = find(world, classname, "misc_sacrifice");
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56478, "misc_sacrifice"));
+	// while(e) {
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// entity nx = find(e, classname, "misc_sacrifice");
+		nx = QBUILTINI(qb::find, e, fld::classname, QSTR(56478, "misc_sacrifice"));
+		// if(e.targetname != "rune_sacrifice") {
+		if (QI(QCPP_SNE(E(e)->targetname, QSTR(61810, "rune_sacrifice"))))
+		{
+			// entity os = self, oa = activator;
+			os = G->self;
+			oa = G->activator;
+			// self = e; activator = MG3_T_player; e.use();
+			G->self = e;
+			G->activator = G->MG3_T_player;
+			QCALLD(E(e)->use);
+			// self = os; activator = oa;
+			G->self = os;
+			G->activator = oa;
+			// n = n + 1;
+			n = n + 1.0f;
+		}
+		// e = nx;
+		e = nx;
+	}
+	// }
+	// dprint(sprintf("mg3rune: %g sacrifices made\n", n));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61811, "mg3rune: %g sacrifices made\n"), n));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_test.qc:723
+void MG3_TestFrame ()
+{
+	QCPP_ENTERF(4786, 2);
+	float request, t0;
+	int ros, roo, roa, os, oo, oa, oldself, oldother, oldact, cl_, pl, cl2, pl2, ip;
+	bool t1;
+	// float request = cvar_hget(cvarh_vr_mg3_test); if(!request) return;
+	request = qbi::cvar_hget(G->cvarh_vr_mg3_test);
+	if (!QI(request))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if(((request >= 31 && request <= 38) || (request >= 40 && request <= 43) || (request >= 100 && request < 140)) && MG3_Campaign()) {
+	t1 = request <= 38.0f;
+	t0 = (request >= 31.0f) && t1;
+	if (!QI(t0))
+	{
+		t1 = (request >= 40.0f) && (request <= 43.0f);
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = (request >= 100.0f) && (request < 140.0f);
+	}
+	if ((t0 || t1) && qc::MG3_Campaign())
+	{
+		// entity ros = self, roo = other, roa = activator;
+		ros = G->self;
+		roo = G->other;
+		roa = G->activator;
+		// MG3_T_RouteFrame();
+		qc::MG3_T_RouteFrame();
+		// self = ros; other = roo; activator = roa;
+		G->self = ros;
+		G->other = roo;
+		G->activator = roa;
+		// cvar_set("vr_mg3_test", "0");
+		QBUILTIN(qb::cvar_set, QSTR(52677, "vr_mg3_test"), QSTR(53525, "0"));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// cvar_set("vr_mg3_test", "0");
+	QBUILTIN(qb::cvar_set, QSTR(52677, "vr_mg3_test"), QSTR(53525, "0"));
+	// if(request == 4 || request == 6 || request == 7) { // any campaign
+	t0 = (request == 4.0f) || (request == 6.0f);
+	if (t0 || (request == 7.0f))
+	{
+		// entity os = self, oo = other, oa = activator;
+		os = G->self;
+		oo = G->other;
+		oa = G->activator;
+		// if(request == 4) MG3_T_Caps(); else if(request == 6) MG3_T_Triggers(); else MG3_T_Repeaters();
+		if (request == 4.0f)
+		{
+			qc::MG3_T_Caps();
+		}
+		else if (request == 6.0f)
+		{
+			qc::MG3_T_Triggers();
+		}
+		else
+		{
+			qc::MG3_T_Repeaters();
+			// self = os; other = oo; activator = oa; return;
+		}
+		G->self = os;
+		G->other = oo;
+		G->activator = oa;
+		QCPP_LEAVE(); return;
+	}
+	// if(!MG3_Campaign()) { dprint("mg3test: Dawn of the Machine campaign required (Official Campaigns, or vr_campaign_native mg3)\n"); return; }
+	t0 = qc::MG3_Campaign();
+	if (!QI(t0))
+	{
+		QBUILTIN(qb::dprint, QSTR(61812, "mg3test: Dawn of the Machine campaign required (Official Cam..."));
+		QCPP_LEAVE(); return;
+	}
+	// entity oldself = self, oldother = other, oldact = activator;
+	oldself = G->self;
+	oldother = G->other;
+	oldact = G->activator;
+	// if(request == 1) MG3_T_Report();
+	if (request == 1.0f)
+	{
+		qc::MG3_T_Report();
+		// else if(request == 2) { // seed every slot with a distinct mask (map1, map3, map2b, secret6 bits...)
+	}
+	else if (request == 2.0f)
+	{
+		// MG3_SetUpgradeMask(MG3_UPGRADE_HEALTH, 5); MG3_SetUpgradeMask(AID_SHELLS, 2); MG3_SetUpgradeMask(AID_NAILS, 8192);
+		qc::MG3_SetUpgradeMask(G->cVR_OffHand, 5.0f);
+		qc::MG3_SetUpgradeMask(G->TRUE_, 2.0f);
+		qc::MG3_SetUpgradeMask(G->VR_ATT_DAGGER_, 8192.0f);
+		// MG3_SetUpgradeMask(AID_ROCKETS, 16384); MG3_SetUpgradeMask(AID_CELLS, 1); MG3_SetBloodyBits(MG3_BLOODY_SG | MG3_BLOODY_SSG);
+		qc::MG3_SetUpgradeMask(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16384.0f);
+		qc::MG3_SetUpgradeMask(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 1.0f);
+		qc::MG3_SetBloodyBits(3.0f);
+		// dprint("mg3test: seeded masks 5 2 8192 16384 1 bloody 3\n"); MG3_T_Report();
+		QBUILTIN(qb::dprint, QSTR(61813, "mg3test: seeded masks 5 2 8192 16384 1 bloody 3\n"));
+		qc::MG3_T_Report();
+		// else if(request == 3) { // one more health bit this level (a death's restart takes it back: the level-start masks)
+	}
+	else if (request == 3.0f)
+	{
+		// MG3_SetUpgradeMask(MG3_UPGRADE_HEALTH, MG3_UpgradeMask(MG3_UPGRADE_HEALTH) | 64);
+		t0 = (float)((int)qc::MG3_UpgradeMask(G->cVR_OffHand) | (int)64.0f);
+		qc::MG3_SetUpgradeMask(G->cVR_OffHand, t0);
+		// dprint("mg3test: added health bit 64\n"); MG3_T_Report();
+		QBUILTIN(qb::dprint, QSTR(61814, "mg3test: added health bit 64\n"));
+		qc::MG3_T_Report();
+		// else if(request == 5) MG3_T_Collect();
+	}
+	else if (request == 5.0f)
+	{
+		qc::MG3_T_Collect();
+		// else if(request == 8) MG3_T_Keys();
+	}
+	else if (request == 8.0f)
+	{
+		qc::MG3_T_Keys();
+		// else if(request == 9) MG3_T_Items();
+	}
+	else if (request == 9.0f)
+	{
+		qc::MG3_T_Items();
+		// else if(request == 10) MG3_T_Runes();
+	}
+	else if (request == 10.0f)
+	{
+		qc::MG3_T_Runes();
+		// else if(request == 11) MG3_T_Hub();
+	}
+	else if (request == 11.0f)
+	{
+		qc::MG3_T_Hub();
+		// else if(request == 12) MG3_T_RuneReport();
+	}
+	else if (request == 12.0f)
+	{
+		qc::MG3_T_RuneReport();
+		// else if(request == 15) MG3_T_SkillButtons();
+	}
+	else if (request == 15.0f)
+	{
+		qc::MG3_T_SkillButtons();
+		// else if(request == 16) MG3_T_SeedLoadout();
+	}
+	else if (request == 16.0f)
+	{
+		qc::MG3_T_SeedLoadout();
+		// else if(request == 17) MG3_T_CheckLoadout();
+	}
+	else if (request == 17.0f)
+	{
+		qc::MG3_T_CheckLoadout();
+		// else if(request == 18) MG3_T_BNDamage();
+	}
+	else if (request == 18.0f)
+	{
+		qc::MG3_T_BNDamage();
+		// else if(request == 13) { // walk into this map's first changelevel (its route)
+	}
+	else if (request == 13.0f)
+	{
+		// entity cl = find(world, classname, "trigger_changelevel");
+		cl_ = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55380, "trigger_changelevel"));
+		// entity pl = VR_Player();
+		pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		// if(cl && pl) { dprint(sprintf("mg3test: changelevel to %s\n", cl.map)); MG3_T_player = pl; MG3_T_Touch(cl); }
+		if (QF(cl_) && QF(pl))
+		{
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61815, "mg3test: changelevel to %s\n"), QF(E(cl_)->map)));
+			G->MG3_T_player = pl;
+			qc::MG3_T_Touch(cl_);
+		}
+		// else if(request == 19) { // Bloody Nightmare's new game (upstream impulse 223 + 224): its flags and skill 3
+	}
+	else if (request == 19.0f)
+	{
+		// serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED | MG3_SF_BN_NEWGAME;
+		G->serverflags = (float)((int)(float)((int)(float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_) | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		// cvar_set("skill", "3"); skill = 3;
+		QBUILTIN(qb::cvar_set, QSTR(51107, "skill"), QSTR(54890, "3"));
+		G->skill = 3.0f;
+		// dprint(sprintf("mg3test: Bloody Nightmare new game: serverflags %g\n", serverflags));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61816, "mg3test: Bloody Nightmare new game: serverflags %g\n"), G->serverflags));
+		// else if(request == 20) { // walk into the exit to secret2 (the hub's final one)
+	}
+	else
+	{
+		t0 = request == 20.0f;
+		if (QI(t0))
+		{
+			// entity cl2 = find(world, classname, "trigger_changelevel");
+			cl2 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55380, "trigger_changelevel"));
+			// while(cl2 && cl2.map != "secret2") cl2 = find(cl2, classname, "trigger_changelevel");
+			for (;;)
+			{
+				QCPP_LOOP(1);
+				if (cl2)
+				{
+					t0 = QCPP_SNE(E(cl2)->map, QSTR(55746, "secret2"));
+				}
+				t0 = QF(cl2) && t0;
+				if (!QI(t0)) break;
+				cl2 = QBUILTINI(qb::find, cl2, fld::classname, QSTR(55380, "trigger_changelevel"));
+			}
+			// entity pl2 = VR_Player();
+			pl2 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+			// if(cl2 && pl2) { MG3_T_player = pl2; MG3_T_Touch(cl2); dprint(sprintf("mg3test: the exit to %s leads to %s\n", cl2.map, nextmap)); }
+			if (QF(cl2) && QF(pl2))
+			{
+				G->MG3_T_player = pl2;
+				qc::MG3_T_Touch(cl2);
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61817, "mg3test: the exit to %s leads to %s\n"), QF(E(cl2)->map), G->nextmap));
+			}
+			// else if(request == 21) { dprint(sprintf("mg3test: Chthon beaten, serverflags %g\n", serverflags)); MG3_BossEnding(); }
+		}
+		else if (request == 21.0f)
+		{
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61818, "mg3test: Chthon beaten, serverflags %g\n"), G->serverflags));
+			qc::MG3_BossEnding();
+			// else if(request == 22) { dprint("mg3test: Shub beaten\n"); MG3_ShubEnding(); }
+		}
+		else if (request == 22.0f)
+		{
+			QBUILTIN(qb::dprint, QSTR(61819, "mg3test: Shub beaten\n"));
+			qc::MG3_ShubEnding();
+			// else if(request >= 200 && request < 300) MG3_T_PressButton(request - 200);
+		}
+		else if ((request >= 200.0f) && (request < 300.0f))
+		{
+			qc::MG3_T_PressButton(request - 200.0f);
+			// else if(request >= 300 && request < 1300) MG3_T_KillMonster(request - 300);
+		}
+		else if ((request >= 300.0f) && (request < 1300.0f))
+		{
+			qc::MG3_T_KillMonster(request - 300.0f);
+			// else if(request == 23) MG3_T_RuneState();
+		}
+		else if (request == 23.0f)
+		{
+			qc::MG3_T_RuneState();
+			// else if(request == 24) { MG3_T_player = VR_Player(); MG3_T_Sacrifices(); }
+		}
+		else if (request == 24.0f)
+		{
+			G->MG3_T_player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+			qc::MG3_T_Sacrifices();
+			// else if(request == 14) { // leave the intermission (a button press)
+		}
+		else if (request == 14.0f)
+		{
+			// entity ip = VR_Player();
+			ip = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+			// dprint(sprintf("mg3test: intermission %g, next map %s\n", intermission_running, nextmap));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61820, "mg3test: intermission %g, next map %s\n"), G->intermission_running, G->nextmap));
+			// if(intermission_running && ip) { self = ip; ExitIntermission(); }
+			if (G->intermission_running && QF(ip))
+			{
+				G->self = ip;
+				qc::ExitIntermission();
+			}
+			// else dprint(sprintf("mg3test: unknown request %g\n", request));
+		}
+		else
+		{
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61821, "mg3test: unknown request %g\n"), request));
+			// self = oldself; other = oldother; activator = oldact;
+		}
+	}
+	G->self = oldself;
+	G->other = oldother;
+	G->activator = oldact;
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void MG3_T_Report ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Report ();
+	QCPP_DONEG();
+}
+void MG3_T_Caps ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Caps ();
+	QCPP_DONEG();
+}
+void MG3_T_IsUpgrade ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_T_IsUpgrade (I(OFS_PARM0));
+}
+void MG3_T_Collect ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Collect ();
+	QCPP_DONEG();
+}
+void MG3_T_Sink ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::MG3_T_Sink (I(OFS_PARM0));
+}
+void MG3_T_SinkCount ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_T_SinkCount (I(OFS_PARM0));
+}
+void MG3_T_Spawn ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::MG3_T_Spawn (I(OFS_PARM0));
+}
+void MG3_T_Touch ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Touch (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void MG3_T_Use ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Use (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void MG3_T_TriggersLate ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_TriggersLate ();
+	QCPP_DONEG();
+}
+void MG3_T_Triggers ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Triggers ();
+	QCPP_DONEG();
+}
+void MG3_T_RepeatersLate ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_RepeatersLate ();
+	QCPP_DONEG();
+}
+void MG3_T_Repeaters ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Repeaters ();
+	QCPP_DONEG();
+}
+void MG3_T_KeysLate ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_KeysLate ();
+	QCPP_DONEG();
+}
+void MG3_T_Keys ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Keys ();
+	QCPP_DONEG();
+}
+void MG3_T_Take ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::MG3_T_Take (I(OFS_PARM0));
+}
+void MG3_T_LavaHurts ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_T_LavaHurts (I(OFS_PARM0));
+}
+void MG3_T_Items ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Items ();
+	QCPP_DONEG();
+}
+void MG3_T_Runes ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Runes ();
+	QCPP_DONEG();
+}
+void MG3_T_DoorOpen ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_T_DoorOpen (I(OFS_PARM0));
+}
+void MG3_T_HubLate ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_HubLate ();
+	QCPP_DONEG();
+}
+void MG3_T_Hub ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Hub ();
+	QCPP_DONEG();
+}
+void MG3_T_RuneReport ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_RuneReport ();
+	QCPP_DONEG();
+}
+void MG3_T_Named ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_T_Named (I(OFS_PARM0));
+}
+void MG3_T_Skill ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Skill (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void MG3_T_SkillButtons ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_SkillButtons ();
+	QCPP_DONEG();
+}
+void MG3_T_Holster ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Holster (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void MG3_T_SeedLoadout ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_SeedLoadout ();
+	QCPP_DONEG();
+}
+void MG3_T_CheckLoadout ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_CheckLoadout ();
+	QCPP_DONEG();
+}
+void MG3_T_BNDamage ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_BNDamage ();
+	QCPP_DONEG();
+}
+void MG3_T_RouteReport ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_RouteReport ();
+	QCPP_DONEG();
+}
+void MG3_T_RouteMap ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::MG3_T_RouteMap (F(OFS_PARM0));
+}
+void MG3_T_RouteWalk ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_RouteWalk (F(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void MG3_T_RouteFrame ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_RouteFrame ();
+	QCPP_DONEG();
+}
+void MG3_T_PressButton ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_PressButton (F(OFS_PARM0));
+	QCPP_DONEG();
+}
+void MG3_T_KillMonster ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_KillMonster (F(OFS_PARM0));
+	QCPP_DONEG();
+}
+void MG3_T_RuneState ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_RuneState ();
+	QCPP_DONEG();
+}
+void MG3_T_Sacrifices ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_T_Sacrifices ();
+	QCPP_DONEG();
+}
+void MG3_TestFrame ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_TestFrame ();
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS

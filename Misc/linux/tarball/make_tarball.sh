@@ -9,7 +9,7 @@
 #   QuakeVR/libopenxr_loader.so.1      the OpenXR loader the engine links (the runtime is always the system's)
 #   QuakeVR/lib*.so.N                  the music codecs the engine links, from the Flatpak's runtime (sonames differ
 #                                      between distributions: FLAC 12 vs 14); everything else is the system's
-#   QuakeVR/quakevr/                   the game folder (what git tracks under quakevr/, and progs.dat). Never id's data.
+#   QuakeVR/quakevr/                   the game folder (what git tracks under quakevr/). Never id's data.
 #   QuakeVR/quakevr.sh                 the launcher: finds Quake, runs the engine with LD_LIBRARY_PATH on this folder
 #   QuakeVR/README.txt, VERSION        how to run it; the glibc it needs (read from the binaries here)
 #
@@ -37,7 +37,7 @@ if [ -z "$rtlib" ]; then
     [ -n "$loc" ] || { echo "make_tarball: the runtime org.freedesktop.Platform//$rv is not installed (or give its lib dir)" >&2; exit 1; }
     rtlib="$loc/files/lib/x86_64-linux-gnu"
 fi
-for f in lib/quakevr/ironwail lib/quakevr/ironwail.pak lib/libopenxr_loader.so.1 share/quakevr/quakevr/progs.dat \
+for f in lib/quakevr/ironwail lib/quakevr/ironwail.pak lib/libopenxr_loader.so.1 \
     share/quakevr/VERSION; do
     [ -e "$prefix/$f" ] || { echo "make_tarball: no $prefix/$f (the Flatpak build's files/ folder?)" >&2; exit 1; }
 done

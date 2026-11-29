@@ -1,0 +1,477 @@
+// vr_adtankworn.cpp -- the game code of QuakeC's vr_adtankworn.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int vr_fuellink = 822;
+constexpr int nextthink = 46;
+constexpr int angles = 19;
+constexpr int classname = 28;
+constexpr int netname = 74;
+constexpr int movetype = 8;
+constexpr int solid = 9;
+constexpr int owner = 95;
+constexpr int vr_tw_lo = 4257;
+constexpr int vr_tw_hi = 4260;
+constexpr int touch = 42;
+constexpr int think = 44;
+constexpr int takedamage = 59;
+constexpr int health = 48;
+constexpr int max_health = 79;
+constexpr int th_die = 468;
+constexpr int th_pain = 467;
+constexpr int angles_y = 20;
+constexpr int weapon = 50;
+} // namespace fld
+namespace qb
+{
+constexpr int sprintf = 65;
+constexpr int dprint = 22;
+constexpr int remove = 14;
+constexpr int makevectors = 2;
+constexpr int setorigin = 3;
+constexpr int vectoangles = 44;
+constexpr int spawn = 13;
+constexpr int setmodel = 4;
+constexpr int modelbounds = 201;
+constexpr int setsize = 5;
+constexpr int traceline = 15;
+constexpr int find = 17;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_adtankworn.qc:28
+void VR_FuelTank_WornAlert (int m, int xBy)
+{
+	QCPP_ENTERF(20757, 4);
+	float t1 = F(87669); // (read before written on a path: the VM's slot)
+	float t0;
+	// if(!(m.flags & FL_MONSTER) || m.health <= 0 || !xBy || xBy == m || xBy == m.enemy || m.charmer == xBy)
+	t0 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
+	if (!QI(t0))
+	{
+		t1 = E(m)->health <= 0.0f;
+	}
+	t0 = t0 || t1;
+	t0 = t0 || QCPP_ENOT(xBy);
+	t1 = xBy == m;
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = xBy == E(m)->enemy;
+	}
+	if ((t0 || t1) || E(m)->charmer == xBy)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// VR_Provoke(m, xBy); // (combat.qc: as a hit on it would)
+	qc::VR_Provoke(m, xBy);
+	// vr_fueltank_worn_alerts++;
+	G->vr_fueltank_worn_alerts = G->vr_fueltank_worn_alerts + 1.0f;
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_adtankworn.qc:39
+void VR_FuelTank_WornPain (int attacker, float damage)
+{
+	QCPP_ENTERF(20758, 3);
+	// VR_FuelTank_Pain(attacker, damage);
+	qc::VR_FuelTank_Pain(attacker, damage);
+	// VR_FuelTank_WornAlert(self.owner, attacker);
+	qc::VR_FuelTank_WornAlert(QI(QF(E(G->self)->owner)), attacker);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_adtankworn.qc:45
+void VR_FuelTank_WornThink ()
+{
+	QCPP_ENTERF(20759, 3);
+	float t1 = F(87669); // (read before written on a path: the VM's slot)
+	float t0;
+	int m;
+	// entity m = self.owner;
+	m = E(G->self)->owner;
+	// if(!VR_FuelTank_WornGun(self) || m.health <= 0 || !cvar_hget(cvarh_vr_adgun_tank_worn))
+	t0 = QCPP_ENOT(qc::VR_FuelTank_WornGun(G->self));
+	if (!QI(t0))
+	{
+		t1 = E(m)->health <= 0.0f;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = !qbi::cvar_hget(G->cvarh_vr_adgun_tank_worn);
+	}
+	if (t0 || t1)
+	{
+		// if(cvar_hget(cvarh_developer))
+		t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
+		if (QI(t0))
+		{
+			// dprint(sprintf("adgun: %s's worn tank goes (its gun gone or spent, or it died)\n", m.classname));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72403, "adgun: %s's worn tank goes (its gun gone or spent, or it die..."), QF(E(m)->classname)));
+		}
+		// VR_FuelTank_Hush(self);
+		qc::VR_FuelTank_Hush(G->self);
+		// self.vr_fuellink = world;
+		QSETI(G->self, fld::vr_fuellink, 697399, G->world);
+		// remove(self);
+		QBUILTIN(qb::remove, G->self);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(self.vr_fueltank_burstat && time >= self.vr_fueltank_burstat)
+	t0 = E(G->self)->vr_fueltank_burstat;
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = G->time >= E(G->self)->vr_fueltank_burstat;
+	}
+	if (t0 && t1)
+	{
+		// VR_FuelTank_BurstNow(self, self.enemy); // (set off by a neighbour's burst, or its field's flames)
+		qc::VR_FuelTank_BurstNow(G->self, QI(QF(E(G->self)->enemy)));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// self.nextthink = time + 0.05;
+	QSETF(G->self, fld::nextthink, 697416, G->time + 0.0500000007f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_adtankworn.qc:69
+void VR_FuelTank_WornPlace (int t, int m)
+{
+	QCPP_ENTERF(20760, 3);
+	float ok, side, out, t6, t7;
+	glm::vec3 fw, lo, hi, up, f, rt, v0;
+	// makevectors('0 1 0' * m.angles_y);
+	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(m)->angles.y);
+	// vector fw = v_forward;
+	fw = G->v_forward;
+	// vector lo = (modelvertex(m, t.vr_tw_lo_x) + modelvertex(m, t.vr_tw_lo_y)) * 0.5;
+	QSETV(OFS_RETURN, qc::modelvertex(m, E(t)->vr_tw_lo.x));
+	v0 = QV(OFS_RETURN);
+	v0 = v0 + qc::modelvertex(m, E(t)->vr_tw_lo.y);
+	lo = v0 * 0.5f;
+	// float ok = (trace_fraction > 0);
+	ok = G->trace_fraction > 0.0f;
+	// vector hi = (modelvertex(m, t.vr_tw_hi_x) + modelvertex(m, t.vr_tw_hi_y)) * 0.5;
+	QSETV(OFS_RETURN, qc::modelvertex(m, E(t)->vr_tw_hi.x));
+	v0 = QV(OFS_RETURN);
+	v0 = v0 + qc::modelvertex(m, E(t)->vr_tw_hi.y);
+	hi = v0 * 0.5f;
+	// ok = (ok && trace_fraction > 0);
+	ok = ok && (G->trace_fraction > 0.0f);
+	// if(!ok)
+	if (!QI(ok))
+	{
+		// lo = m.origin - fw * 10 + '0 0 5'; // (no such vertices: about a grunt's back)
+		lo = (E(m)->origin - (fw * 10.0f)) + glm::vec3(0.0f, 0.0f, 5.0f);
+		// hi = lo + '0 0 10';
+		hi = lo + glm::vec3(0.0f, 0.0f, 10.0f);
+	}
+	// vector up = normalize(hi - lo);
+	up = qbi::normalize(hi - lo);
+	// if(up_z < 0.3)
+	if (up.z < 0.300000012f)
+	{
+		// up = '0 0 1';
+		up = glm::vec3(0.0f, 0.0f, 1.0f);
+	}
+	// vector f = normalize(fw - up * (fw * up));
+	f = qbi::normalize(fw - (up * qdot(fw, up)));
+	// vector rt = [f_y * up_z - f_z * up_y, f_z * up_x - f_x * up_z, f_x * up_y - f_y * up_x]; // (f x up: its right)
+	t6 = (f.y * up.z) - (f.z * up.y);
+	t7 = (f.z * up.x) - (f.x * up.z);
+	v0.x = t6;
+	v0.y = t7;
+	v0.z = (f.x * up.y) - (f.y * up.x);
+	rt = v0;
+	// float side = cvar_hget(cvarh_vr_adgun_tank_worn_side);
+	side = qbi::cvar_hget(G->cvarh_vr_adgun_tank_worn_side);
+	// float out = cvar_hget(cvarh_vr_adgun_tank_worn_back);
+	out = qbi::cvar_hget(G->cvarh_vr_adgun_tank_worn_back);
+	// setorigin(t, (lo + hi) * 0.5 - fw * (0.06 * VRMetersToUnits() + 1 + out) + rt * side);
+	v0 = (lo + hi) * 0.5f;
+	t6 = 0.0599999987f * qc::VRMetersToUnits();
+	v0 = v0 - (fw * ((t6 + 1.0f) + out));
+	QBUILTIN(qb::setorigin, t, v0 + (rt * side));
+	// t.angles = vectoangles(f); // (an alias model: its pitch as vectoangles gives it; its up then along the back)
+	QBUILTIN(qb::vectoangles, f);
+	QSETV3(t, fld::angles, 697496, QV(OFS_RETURN));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_adtankworn.qc:98
+int VR_FuelTank_WornMake (int p, int m)
+{
+	QCPP_ENTERF(20761, 1);
+	float hp;
+	int t, ternary, t0;
+	glm::vec3 v0;
+	// entity t = spawn();
+	t = QBUILTINI(qb::spawn);
+	// t.classname = "vr_fueltank_worn";
+	QSETI(t, fld::classname, 697501, QSTR(55117, "vr_fueltank_worn"));
+	// t.netname = "fuel tank";
+	QSETI(t, fld::netname, 697503, QSTR(70616, "fuel tank"));
+	// t.movetype = MOVETYPE_NOCLIP; // (placed each frame; not NONE: Killed then skips .enemy, who burst it)
+	QSETF(t, fld::movetype, 697505, G->FL_CLIENT_);
+	// t.solid = SOLID_NOT_BUT_TOUCHABLE;
+	QSETF(t, fld::solid, 697507, G->AID_LAVA_NAILS_);
+	// setmodel(t, p.weapon == WID_ADPYRO ? "progs/vr_fueltank.mdl#6" : "progs/vr_fueltank.mdl#7");
+	if (E(p)->weapon == 26.0f)
+	{
+		ternary = QSTR(70617, "progs/vr_fueltank.mdl#6");
+	}
+	else
+	{
+		ternary = QSTR(70618, "progs/vr_fueltank.mdl#7");
+	}
+	QBUILTIN(qb::setmodel, t, ternary);
+	// setsize(t, modelbounds(t, 0), modelbounds(t, 1));
+	QBUILTIN(qb::modelbounds, t, 0.0f);
+	v0 = QV(OFS_RETURN);
+	QBUILTIN(qb::modelbounds, t, 1.0f);
+	QBUILTIN(qb::setsize, t, v0, QV(OFS_RETURN));
+	// t.owner = m; // (its wearer's shots and moves pass it)
+	QSETI(t, fld::owner, 697529, m);
+	// t.vr_fuellink = p;
+	QSETI(t, fld::vr_fuellink, 697531, p);
+	// p.vr_fuellink = t;
+	QSETI(p, fld::vr_fuellink, 697533, t);
+	// VR_AM_Row(m.vr_ag_kind);
+	qc::VR_AM_Row(E(m)->vr_ag_kind);
+	// t.vr_tw_lo = vr_am_back_lo;
+	QSETV3(t, fld::vr_tw_lo, 697537, G->vr_am_back_lo);
+	// t.vr_tw_hi = vr_am_back_hi;
+	QSETV3(t, fld::vr_tw_hi, 697539, G->vr_am_back_hi);
+	// t.touch = SUB_Null;
+	QSETI(t, fld::touch, 697541, G->SUB_Null);
+	// t.think = VR_FuelTank_WornThink;
+	QSETI(t, fld::think, 697543, G->VR_FuelTank_WornThink);
+	// t.nextthink = time + 0.05;
+	QSETF(t, fld::nextthink, 697546, G->time + 0.0500000007f);
+	// float hp = cvar_hget(cvarh_vr_adgun_tank_health);
+	hp = qbi::cvar_hget(G->cvarh_vr_adgun_tank_health);
+	// if(hp > 0)
+	if (hp > 0.0f)
+	{
+		// t.takedamage = DAMAGE_YES;
+		QSETF(t, fld::takedamage, 697553, G->TRUE_);
+		// t.health = hp;
+		QSETF(t, fld::health, 697555, hp);
+		// t.max_health = hp;
+		QSETF(t, fld::max_health, 697557, hp);
+		// t.th_die = VR_FuelTank_Burst;
+		QSETI(t, fld::th_die, 697559, G->VR_FuelTank_Burst);
+		// t.th_pain = VR_FuelTank_WornPain;
+		QSETI(t, fld::th_pain, 697561, G->VR_FuelTank_WornPain);
+	}
+	// vr_fueltank_worn_made++;
+	G->vr_fueltank_worn_made = G->vr_fueltank_worn_made + 1.0f;
+	// if(cvar_hget(cvarh_developer))
+	t0 = QI(qbi::cvar_hget(G->cvarh_developer) != 0.0f);
+	if (t0)
+	{
+		// dprint(sprintf("adgun: %s wears %s's tank\n", m.classname, p.netname));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72404, "adgun: %s wears %s's tank\n"), QF(E(m)->classname), QF(E(p)->netname)));
+	}
+	// return t;
+	return QRET(t);
+}
+
+// vr_adtankworn.qc:134
+void VR_FuelTank_Wear (int xProp)
+{
+	QCPP_ENTERF(20762, 3);
+	float t1 = F(87669); // (read before written on a path: the VM's slot)
+	int m, t;
+	bool t0;
+	// entity m = xProp.owner;
+	m = E(xProp)->owner;
+	// if(!cvar_hget(cvarh_vr_adgun_tank_worn) || !VR_FuelTank_Fuelled(xProp.weapon) || (xProp.weaponflags & QVR_WPNFLAG_TANK_BURST) ||
+	t0 = !qbi::cvar_hget(G->cvarh_vr_adgun_tank_worn);
+	if (!t0)
+	{
+		t1 = !qc::VR_FuelTank_Fuelled(E(xProp)->weapon);
+	}
+	t0 = t0 || t1;
+	if (!t0)
+	{
+		t1 = (float)((int)E(xProp)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	}
+	t0 = t0 || t1;
+	if (!t0)
+	{
+		// m.vr_ag_prop != xProp || m.health <= 0)
+		t1 = E(m)->vr_ag_prop != xProp;
+	}
+	t0 = t0 || t1;
+	if (!t0)
+	{
+		t1 = E(m)->health <= 0.0f;
+	}
+	if (t0 || t1)
+	{
+		// return; // (a tank it had goes by its own think)
+		QCPP_LEAVE(); return;
+	}
+	// entity t = xProp.vr_fuellink;
+	t = E(xProp)->vr_fuellink;
+	// if(!t || t.classname != "vr_fueltank_worn" || t.vr_fuellink != xProp || !t.modelindex)
+	t0 = QCPP_ENOT(t);
+	if (!t0)
+	{
+		t1 = QCPP_SNE(E(t)->classname, QSTR(55117, "vr_fueltank_worn"));
+	}
+	t0 = t0 || t1;
+	if (!t0)
+	{
+		t1 = E(t)->vr_fuellink != xProp;
+	}
+	if ((t0 || t1) || !E(t)->modelindex)
+	{
+		// t = VR_FuelTank_WornMake(xProp, m);
+		t = qc::VR_FuelTank_WornMake(xProp, m);
+	}
+	// VR_FuelTank_WornPlace(t, m);
+	qc::VR_FuelTank_WornPlace(t, m);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_adtankworn.qc:152
+int VR_FuelTank_TestWearer (int p, float xWid, float xDist)
+{
+	QCPP_ENTERF(20763, 3);
+	int oldself, g_;
+	glm::vec3 fw;
+	// makevectors('0 1 0' * p.angles_y);
+	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
+	// vector fw = v_forward;
+	fw = G->v_forward;
+	// traceline(p.origin, p.origin + fw * xDist, TRUE, p);
+	QBUILTIN(qb::traceline, E(p)->origin, E(p)->origin + (fw * xDist), G->TRUE_, p);
+	// entity oldself = self;
+	oldself = G->self;
+	// self = spawn();
+	G->self = QBUILTINI(qb::spawn);
+	// setorigin(self, trace_endpos - fw * 24);
+	QBUILTIN(qb::setorigin, G->self, G->trace_endpos - (fw * 24.0f));
+	// self.angles_y = p.angles_y; // (its back to you)
+	QSETF(G->self, fld::angles_y, 697642, E(p)->angles.y);
+	// self.weapon = xWid;
+	QSETF(G->self, fld::weapon, 697644, xWid);
+	// VR_AM_Spawn(VR_AM_GRUNT);
+	qc::VR_AM_Spawn(G->cVR_OffHand);
+	// entity g = self;
+	g_ = G->self;
+	// self = oldself;
+	G->self = oldself;
+	// return g;
+	return QRET(g_);
+}
+
+// vr_adtankworn.qc:169
+int VR_FuelTank_TestWorn (int p)
+{
+	QCPP_ENTERF(20764, 5);
+	float t1 = F(77503); // (read before written on a path: the VM's slot)
+	int best, t;
+	bool t0;
+	// entity best = world;
+	best = G->world;
+	// for(entity t = find(world, classname, "vr_fueltank_worn"); t; t = find(t, classname, "vr_fueltank_worn"))
+	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55117, "vr_fueltank_worn"));
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!t) break;
+		// if(!best || vlen(t.origin - p.origin) < vlen(best.origin - p.origin))
+		t0 = QCPP_ENOT(best);
+		if (!t0)
+		{
+			t1 = qbi::vlen(E(t)->origin - E(p)->origin);
+			t1 = t1 < qbi::vlen(E(best)->origin - E(p)->origin);
+		}
+		if (t0 || t1)
+		{
+			// best = t;
+			best = t;
+		}
+		// }
+		t = QBUILTINI(qb::find, t, fld::classname, QSTR(55117, "vr_fueltank_worn"));
+	}
+	// return best;
+	return QRET(best);
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_FuelTank_WornAlert ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_FuelTank_WornAlert (I(OFS_PARM0), I(OFS_PARM1));
+	QCPP_DONEG();
+}
+void VR_FuelTank_WornPain ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_FuelTank_WornPain (I(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void VR_FuelTank_WornThink ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_FuelTank_WornThink ();
+	QCPP_DONEG();
+}
+void VR_FuelTank_WornPlace ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_FuelTank_WornPlace (I(OFS_PARM0), I(OFS_PARM1));
+	QCPP_DONEG();
+}
+void VR_FuelTank_WornMake ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_FuelTank_WornMake (I(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_FuelTank_Wear ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_FuelTank_Wear (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_FuelTank_TestWearer ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_FuelTank_TestWearer (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+}
+void VR_FuelTank_TestWorn ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_FuelTank_TestWorn (I(OFS_PARM0));
+}
+} // namespace qct

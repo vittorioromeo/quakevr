@@ -9521,6 +9521,156 @@ Follows "elite2", "elite3", "elitefix".
 - The "overkilled" grunt was not gibbed (its health -1 and its whole body after 400-point world hits and two corpse hits):
   a head gib keeps its edict and look, so it fades the same way, but no run here showed one.
 - Files: vr_humlook.cpp/.hpp, vr_main.cpp (testFrame), vr_tunables*.inc, vr_menu_debug.inc, Misc/quakevr/elitefade_test.sh.
+## flatscale: the desktop screen's render scale and upscaling; r_scale removed (branch agent/flatscale, 2026-11-30)
+
+- **What it does:** the flat window draws its 3D view at `vr_flat_render_scale` (0.5 .. 1.5 on the slider, 0.25 .. 2
+  extended; default 1) and brings it to the window with `vr_flat_upscale` (0 Bilinear, 1 FSR (default), 2 NIS,
+  3 Nearest (pixelated)) and `vr_flat_upscale_sharpness` (0.5). The HUD (visor, crosshair, 2D) and menus stay at the
+  window's size. Above 1 the window's scene targets (scene, OIT, resolved) are made larger (glframebufs_t's new
+  scene_width, scene_height, scene_factor; the composite stays the window's) and the view is downsampled bilinearly. The
+  headset's Upscaling (`vr_upscale`) got Nearest (pixelated) too.
+- **Menu (his "one row set for both modes"):** Options > Display and Graphics > Scaling's Render Scale, Upscaling and
+  Sharpening are `byMode` rows (the headset's cvars in a headset session, the vr_flat_ ones otherwise). Desktop Render
+  Scale (Ironwail's OPT_RENDERSCALE) is gone. Advanced Options > Headset keeps the headset's own three.
+- **r_scale removed** (his answer: our render scale replaces it): the cvar, its menu row and code (menu.c), vid.maxscale.
+  `r_refdef.scale` is now a float (1 / vr_flat_render_scale for the window; a gate's deeper view still multiplies it,
+  vr_stereo.cpp renderPortal, clamped as before). `R_SceneDrawnSize` (gl_rmain.c) is the one place the drawn part is
+  worked out (R_SetupGL's viewport, R_WarpScaleView, VR_SceneTarget, flat TAA). configVersion 227: an old config's
+  `r_scale N` (N >= 2; a retired line, VR_RetiredCvar) becomes `vr_flat_render_scale 1/N` (0.25 at least) with Nearest.
+- **How:** R_WarpScaleView draws the warp (water, flashes, blood) at the view's own size into an RGBA16F target
+  (`VR_FlatUpscaleSource`, the scene targets' size so splitscreen tiles share it) and `upscale::resampleWith`
+  (vr_upscale.cpp: the eyes' resample, now with a target corner and per-caller settings) resamples it into
+  r_refdef.vrect of the composite or the window, the lens circle the whole view (radius 0). Nearest keeps the warp's own
+  nearest taps (the old r_scale path, now fractional). The window's upscaled target and its NIS program are RGBA16F
+  (vr_flat_tonemap's float scene keeps its highlights for the tone curve after); RCAS's limiter assumes 0..1, so
+  above-1 highlights get less sharpening (not seen as a problem). A scale change that moves the needed size remakes the
+  window's framebuffers (the cvar's callback, as vid_fsaa); `gl_framebufs_serial` keys vr_water's size cache so a reused
+  texture name at a new size is re-queried.
+- **Tests:** Misc/quakevr/flatscale_test.sh (flat, e1m1, six shots: scale 1, 0.5 with Nearest / Bilinear / FSR / NIS,
+  1.5 with FSR; flatscale_check.py: the 3D view in place (8x shrunk vs scale 1, <= 0.62 of 255), the visor panels pixel
+  for pixel the reference's (0.00), Nearest's step ratio 4.87 (pixelated) vs 1.17 .. 1.31 for the filters, sharpness
+  FSR 2.90 / NIS 3.14 vs Bilinear 2.35, 1.5 3.58; then the r_scale 2 migration run) 18/0. menu_layout_test.sh 2/0
+  (vr 23/0, flat 24/0), settings_page_test.py 23/0, vr_menu_path_check: vrcalibration.map 6 found, 0 missing;
+  menu_paths.txt regenerated and current. Crops of the six shots: scratch/flatscale_v3_crops.png.
+- **Open:** Dynamic Resolution for the flat window (the audit's "can follow"); FSR on a downsample (scale above 1) is
+  bilinear, as the headset's is. Files: gl_rmain.c, gl_screen.c, glquake.h, render.h, menu.c, vid.h, gl_vidsdl.c,
+  gl_rmisc.c, vr_upscale.cpp/.hpp, vr_stereo.cpp, vr_cvars.cpp/.inc, vr_menu_rows.inc, vr_menu_settings.inc,
+  vr_temporal.cpp, vr_gfx_gl.cpp, vr_water.cpp, vr_main.cpp, vr_flatplay.cpp, vr_profile.hpp, vr_api_render.h.
+
+## playerhitpose: player hit zones are the drawn body, in every pose (branch agent/playerhitpose, 2026-11-29)
+
+His words 2026-11-30: "The player hitzones seem to be a bit off, are they being calculated for a different height?" and
+"Very important, the player hitzones also do not seem to follow the player poses at all, including leaning or laying down."
+- **Cause:** vr_playerhit.cpp did not read the drawn body. `build()` laid its capsules out from the avatar alone (the eyes,
+  the body's yaw, the hand controllers) in fixed proportions from one measured standing bot: the torso hung straight down from
+  the eyes, the legs were a standing pair bent only to reach the floor, the arms reached to the controllers (not along the
+  drawn arms: the fist beside the forearm, one arm held out), the head was a fixed offset from the sent eyes (over the helmet
+  when the drawn head was lower). Leaning, crouching and lying down weren't modelled, and a body of another height was off.
+  The only thing taken from the drawn skeleton was its m2w.
+- **Fix:** where this game draws the body, the capsules go on its posed bones (`onSkeleton`): the head sphere on the head bone
+  (new `avatar::Skeleton::headFrame`; `playerhit::headCentre`), the torso from the shoulders' midpoint to the pelvis,
+  shoulder-elbow-wrist (on 0.06 m past the wrist to the fist), hip-knee-ankle, plus 2 new foot capsules from ankle to toe
+  (12 capsules; the old order is kept, so playerbodypoint and the QC are unchanged). The skeleton is moved by
+  (server origin - where the copy was placed), so lag compensation still moves it. Sources:
+  `mpavatar::drawnBodyAnySeat` (this seat's copy first, then the other seats in play, so splitscreen seats see each
+  other) and, for this game's own player (single player, a listen host's own), `avatar::skeleton` carried from the eyes it
+  was posed under. The old layout remains for a body no seat here draws (a dedicated server, a player out of sight) and with
+  `vr_hit_player_shape 2` (the before pictures). Show Hit Zones draws `serverShape`/`clientShape`, the same capsules.
+- **Bots now send their head height** (vr_server.cpp writeAvatars): a living bot's `headHeight` is its eyes over its feet
+  (standing: the default player's, unchanged). Before, a bot with lowered eyes was drawn standing, sunk into the floor
+  (crouched: its feet 16 under it).
+- **Others' lying bodies in flat-screen:** your own flat prone neck drop (`vr_flat_prone_neck_drop`) was also applied to the
+  other players' bodies, so their lying bodies sank about 3 units into the floor (their legs out of reach). It now applies to
+  your own body only (vr_avatar.cpp).
+- **Test** `vr_hitpose_test [shots]` (scene mp_dm_hitzones; run.sh `-Script "vr_scenario mp_dm_hitzones;vr_hit_player_fatten
+  0;vr_hitpose_test" -QuitOn "hitpose: [0-9]+ passed"`): the passive bot standing, leaning (head 10 units left, its lean held:
+  `server::testBotLean`), crouched (eyes 16 down), lying (prone box, eyes `vr_flat_prone_eye` over its feet). Each pose waits
+  until the drawn head, pelvis and ankles have stayed still for 18 frames (900 at most). Checks: (a) every capsule end on the
+  drawn bones (worst 0.00 units), the head sphere round the drawn eyes and skull base, the pose really drawn (lean 8.4
+  units to the side, crouched pelvis 15 lower, lying trunk 17.9 of 19.7 flat), the feet on the floor; (b) server-judged
+  shots (SV_Move, `Range`, now shared with vr_hitzones_aim) at the drawn head, torso, main forearm, off upper arm, left thigh
+  and shin meet that zone, and shots 2 units outside the head (over it, beside it) and the shin miss. Each shot comes from the first of 16 places with a clear
+  line (the world out of the way, the part aimed at first in line), because the bot's raised arms hide its head from some
+  sides. VR mock 44/0, flat 44/0. With `vr_hit_player_shape 2` (the old layout): worst capsule end 3.5 standing, 11.4 leaning,
+  7.0 crouched, 38.4 lying (34/10).
+- Also: vr_hitzones_aim 20/0 (joints off the drawn: all 0.0, wrists 1.9: the fist); seat_sync_test zones 6/0 (12 zones
+  each way); mp_test debugviz 9/0 and debugviz_listen 8/0 (now expect 12 zones); single player `vr_sphit_test 1`
+  at fatten 0: 108 of 289 hits on the drawn body (99 with the layout).
+- **Open:** a lying bot's arms reach up to its hands at standing height (its QC handpos doesn't follow its lowered head): what
+  is drawn is what is hit, but it looks odd. A dedicated server draws no bodies: there the layout stays.
+- Review pictures (flat, Show Hit Zones, the bot side-on: standing, leaning, crouched, lying; before over after):
+  `C:/OHWorkspace/qvr-kit/review/playerhitpose/php_review.png`.
+## kitfix: kit speedups from the kitprofile report (branch agent/kitfix, 2026-11-29)
+
+Kit-side only (qvr-kit commits bfc9229..5b40e3d); the measurements are the kit's scratch/kitfix/*_test.sh scripts.
+- **Result cache + targeted runs** (`scratch/refactor/run_baseline.py`, --jobs > 1, the default): a case that PASSed with
+  the same inputs (the exe's and progs.dat's bytes, the tree's QC/, quakevr/, Misc/, maps/ with local edits and untracked
+  files, the kit's run.ps1) is not run again (`case_cache.tsv`; `--no-cache` forces). Same 4 cases: 54 s, then 2 s.
+  `--targeted` (`--targeted-files a,b`) runs only what `tests_for.py` maps to the changed files and prints its mp_test
+  commands to run by hand (23 of 144 cases for walltorch_grab_test.sh + vr_arena_test.qc). `--dry` lists the selection.
+- **Slow cases** (`SLOW`: ragdoll_stagger, limb_wear, arena_6, walltorch_grab, ragdoll_climb, reload_pouchgren,
+  parry_pose; ~1160 s serial, ~0.32 h of a full run) run only with `--slow`, `--targeted` or an `--only` naming them.
+  Early quits: limb_wear and walltorch_grab don't idle after their verdicts (their time is 16 and 4 game launches), so no
+  test changed.
+- **Stale locks** (`slots.sh`, `run.sh`): every slot, exclusive claim and agent lock holds an owner record `o` (MSYS
+  pid, Windows pid, the game's qconsole.log). Released when the holder is gone, when held 10 min with its log silent
+  10 min, or (exclusive) held over `QVR_EXCL_MAX` s (900); each forced release is a `stale-release` line in slots.log. A
+  claim without a record keeps the 30-minute rule. `kit_health.sh` prints "locks older than 5 min" with each holder.
+  Before: a dead holder blocked every waiter until the 30-minute sweep; after: released in 10-11 s (slots_test.sh 5/5).
+- **One wait helper** (`wait_for.sh`): `--file`, `--log`/`--logcat --match`, `--pid`/`--winpid`, `--fail` (a crash line
+  or a lost device ends it at once), `--on` (lines for the caller), `--tick` (keep-alive). Builtins while waiting.
+  qp2_trace.sh uses it; brief_questhead.md and brief_rules.md say to use it instead of `sleep N` polls.
+- **Ship**: no rebuild when nothing a build reads changed since the tree's last passing build (build.sh writes
+  `scratch/.build_head` with builtins; `ship_stamp.sh built` checks outputs, edits and the commit diff: docs, *.md,
+  quakevr/data and the checklist may differ). Before: every ship rebuilt (no-op 11-20 s here, minutes under load);
+  after: a ~1 s check. `QVR_SHIP_REBUILD=1` builds anyway. `ship_task.sh` ends ship_<task>.log with "ship timings:" per
+  stage, `ship_any.sh` with "ship_any timings:" (merge, build, checks, tree_ship+integ).
+- **CPU pool** (`slots.sh acquire_cpu`, build.sh): the engine compile takes up to `QVR_BUILD_SLOTS` (12) of the 16 game
+  slots, 2 compile threads each (`-p:CL_MPCount`), at most 4 while his game runs; released when MSBuild ends; a
+  300 s wait gives up and builds unthrottled. 14 of 16 slots held: 2 threads. `QVR_NO_POOL=1`: as before.
+- Workers now run `run_baseline.py --targeted` (brief_rules.md); the coordinator runs the full suite per merge batch
+  with `--slow`.
+## menusearch: a filter panel right of the scrollbar on every settings page; suggestions, Expand/Collapse All, Grey/Hide the other mode (branch agent/menusearch, 2026-11-29)
+
+His items 5 and 6 (kit fb1127n/words_1130e.md). New `Quake/vr/vr_menu_filter.inc` (included by vr_menu_help.inc after the
+Map Library's), on every VR settings page (not Search, the Console page or the Map Library, which have their own boxes),
+in the headset and on the flat screen's VR-style panel:
+- **The panel**: a box right of the scrollbar's column (menu x 412, 150 wide where the canvas has room, 104 at least; else
+  none and the page's text is dropped), from the rows' top, under the status box, above the zoom buttons, no taller than it
+  needs; `menu::contentRightBelow` covers it, so the logo keeps clear (narrower where needed). vr_menu_filter_panel 1
+  (archived; 0: no panel, a letter opens Search as before).
+- **Typing**: the floating keyboard (its bar says "Filter: ..."; Search's history row shared), a desktop keyboard (the
+  page takes text: VR_Menu_TextEntry NOPOPUP) or the flat gamepad's keyboard (shown on these pages only after X or a
+  click on the box: vr_keyboard_flat 1 would otherwise cover every page). Backspace takes a letter off, Escape clears the
+  text first (flat too: `menu::escapeLocal`), the box's x clears it. Each page keeps its own text while the game runs.
+- **Filtering**: Search's match (`searchScore`, now with `byPath` false here: the label, the help, the cvar's name, fuzzy;
+  not the pages above, which every row of a page shares). Rows that do not match get `Item::hidden` (no height, no gap, not
+  stepped to, not drawn); a header stays while a row of its section is shown, and shows its whole section when it matches
+  itself; a row of buttons is shown whole; a folded section's matches are shown (the folds come back with the text
+  cleared). The best row here is selected as you type. A row put under the cursor from elsewhere (a path, Search) is kept
+  shown (`filterKeepCursor`).
+- **Suggestions** (item 6): under the box, "N here, M in submenus", then the best matches here and in the pages below this
+  one (Search's index, built on the first letter; the pages below by `homeOf`), best first, the first lit; each with "on
+  this page" or its path. A click: a row here selected (flashed, centred); a submenu's opens its page on its row (Search's
+  `openEntry`, Back goes up the tree). Enter with nothing matched here opens the best.
+- **Expand all / Collapse all**: every section of the page (vr_menu_folded). **Flat only: / VR only: Grey | Hide**: the
+  other mode's rows (menumerge's tags) greyed as before or left out (vr_menu_other_mode 0/1, archived); a header whose
+  rows are all left out goes too.
+- Debug: `vr_menu_filter [text]` (the page shown filtered, a FILTER| line), Debug > Tests > Filter Panel Test.
+- **Test**: `vr_menu_filter_test` (Debug > Tests): Menu Look filtered by "gap" typed as a keyboard types (every shown row
+  matches, every hidden one does not, no lonely header, the best row selected, suggestions sorted, an exact label first),
+  Backspace, Escape, Collapse All (mouse), Expand All (the laser in the headset), Options' root: Hide / Grey, "fold anim":
+  the best suggestion in a submenu (Fold Animation Time, under Advanced Options > HUD and Menus > Menu Look) clicked opens
+  its page on its row, back on the root its text kept, Enter opens the best. VR 23/0, flat 23/0. Also run: vr_keyboard_test
+  VR 41/0, flat (vr_keyboard_flat 2) 30/0; menu_layout_test VR 23/0, flat 24/0; menu_quick VR 17/0, flat 17/0;
+  vr_menu_search_filter_test 11/0; menu_flat_panel_test 30/1: its "vr: RESET back to the shipped size" fails with or
+  without this branch's panel (the main menu, no panel): with vr_keyboard 0 the laser's zoom reset works, so the floating
+  keyboard below the panel at vr_menu_scale 0.4 takes the laser aimed at RESET (vrkeyboard's; not fixed here).
+- Pictures: scratch/menusearch_vr.png (headset: Options' root filtered by "turn", Menu Look by "gap"),
+  scratch/menusearch_flat.png (flat: the root by "turn", Menu Look with the other mode hidden).
+- Open: the sticks do not reach the panel (laser, mouse, keyboard and X only); submenu suggestions do not honour Hide
+  (Search's index has no mode tags); the panel's state is shared by every menu panel (New Panel); with many matches the
+  count says so ("578 in submenus" for "turn": Search's fuzzy help match).
 ## adflatgrip: flat play's free hand holds every AD soldier's gun two-handed (branch agent/adflatgrip, 2026-11-30)
 
 His words (2026-11-30): "the defender shotgun doesn't have a 2H grip pose and RMB doesn't trigger the zoom mode that other
@@ -9549,6 +9699,29 @@ gun in flat play, "grip none held 0").
 - **Scene:** quakevr/scenarios/flat_adgun_grip.txt (the Defender's shotgun in the main hand).
 - Files: Quake/vr/vr_view_weapon.cpp (chooseGrip, hasHotspotOfType), Quake/vr/vr_flatsight.cpp (status line),
   Misc/quakevr/flattwohand_test.sh, quakevr/scenarios/flat_adgun_grip.txt.
+## kbmin: a minimize toggle on the floating keyboard's title bar (branch agent/kbmin, 2026-11-30)
+
+His words (2026-11-30): "add a minimize toggle button next at the far right of the keyboard's title bar. The user should be
+able to drag the keyboard both when minimized and unminimized. The minimize toggle button should also be added to VR."
+
+- A button at the bar's right end (flat and headset): a line icon (minimize), a window outline while minimized (restore).
+  Minimized, only the bar shows (the field's name and text, the cursor blinking); the keys, the Recent row and the resize
+  grip are hidden; the desk keyboard still types into the field. The bar stays where it was (headset: its top edge; flat:
+  its top left corner). The ":::" grip mark moved left of the button; the bar's text keeps the last 32 characters.
+- Clicking the button never starts a drag (it hit-tests before the bar). Grip anywhere still drags (headset).
+- Flat dragging (new): the bar dragged with the pad's cursor (A held; vr_menuui.cpp VR_MenuPadKey calls
+  vkeyboard::flatRelease on A's release) or the mouse (left button; VR_MenuKey calls vkeyboard::mouseClick first). The
+  mouse now also clicks the flat keyboard's keys (it is shown for the mouse only with vr_keyboard_flat 2).
+- Cvars (archived): vr_keyboard_min 0, vr_keyboard_flat_x 0, vr_keyboard_flat_y 0 (the flat place's offset, shares of the
+  window; the bar kept on screen). vr_keyboard_reset resets them too. vr_keyboard_info prints the state.
+- Files: Quake/vr/vr_vkeyboard.cpp/.hpp, Quake/vr/vr_cvars.inc, Quake/vr/vr_menuui.cpp (the two hooks).
+- Tests: vr_keyboard_test on Search, through the real hit tests (a test ray standing in for hand 0's laser in the headset:
+  update() hit-tests it as the hand's; the image's window pixel flat): toggle pressed (no drag), keys hidden, the bar alone
+  shown, "z" typed by Char_Event while minimized, the minimized bar dragged (headset: 10 cm right through trigger and
+  followDrag; flat: 40,30 px), menu closed and opened again (still minimized), toggle again (keys back). Headset 54/0, flat
+  (vr_enabled 0; vr_keyboard_flat 2) 42/0. vr_menu_search_filter_test 11/0.
+- Screenshots: scratch/kbmin_flat.png (flat: open, then minimized and dragged up). No headset screenshot: the window's
+  view and vr_eyeshot don't show the menus' quads in the mock (left for his review in the headset).
 
 ## flatxhair
 Flat play no longer draws the 3D dot/laser crosshair (his answer: "Drop it."): removed crosshair::queueFlat and its call in VR_SetupViewEntities; the headset path (crosshair::queue from vr_stereo) is unchanged. vr_crosshair* and vr_crosshairy are in the menu's VR-only cvar list, so their rows are hidden/greyed in flat; flat keeps its own Crosshair row (vr_menu_flat_crosshair). flatvisuals_check now asserts no red pixels for vr_crosshair 1/2/3 in flat (3/3 pass). Its "dead, Immersive" camera-offset check (2.3 vs 2.0 units) fails independent of this change.
@@ -9562,3 +9735,97 @@ NOHASHDIR, depend mode, and TEMP/TMP = F:\ccache with fresh MSBuild nodes so Fil
 (otherwise its stats files made every file out of date). Measured (BUILD_SPEED.md, "ccache"): warm fresh tree 95-113 s
 vs plain 169-181 s; no-op and one .cpp the same as plain; a touched header 14 s vs 29 s; cold 198-201 s (slower), so
 opt-in; recommended default-on for workers, not for his VS builds. Objects byte-identical across trees (955/955).
+## Build speed: compile-time profile of his VS 2026 build (branch agent/buildprof, 2026-11-30)
+
+His full Release build (167 s under load) measured with MSBuild binary logs and clang -ftime-trace + ClangBuildAnalyzer:
+the referenced libraries 15 s (opus in one serial clang-cl), the QC steps 23 s (FTEQCC twice, qc_passes.py 11 s), ClCompile
+123 s in two MultiToolTask batches; 914 CPU-s of compiling, 46% of it the generated QC C++ (83% backend). The STL is not the
+cost: one chain (GLM's `<limits>` -> wchar.h -> intrin.h) is ~20 CPU-s. The engine batch runs only 3-9 compiles at once:
+MultiToolTask starts ~10-20 per second (Tracker.exe + clang-cl each). Landed: one QC compile per IDE build (the -cppout run
+writes the same progs.dat, `QvrCompileQC` skipped when QvrQcCpp 1) and `qc_passes.py` in parallel (12.2 -> 2.5 s, same output).
+Tried and dropped: parallel library compiles (opus 14 -> 29 s), one compile batch (no gain beyond noise). Tables, the ranked
+list of what is left and how it was measured: BUILD_SPEED.md, "Compile-time profile and his Visual Studio build".
+## dwellslots: Dwell's Rotary Shotgun and Crystal Lance own their records (branch agent/dwellslots, 2026-11-30)
+
+His words: they "rightfully do not seem to reuse the super shotgun and thunderbolt's grip data"; verify why we thought they did.
+- **Traced:** `slotForModel`/`slotForName` find a slot by its `id` (model name): `progs/dw_shot3.mdl#vr` -> 52, `progs/dw_rail.mdl#vr` -> 53; `inherit` is 0 for both; `weapons::value` reads only `ownerSlot` (itself). Saves, Weapon Offsets and promote key by the vr_wofs_*_NN names of 52/53. No code reads slot 2/7 for them. The only 2/7 links are by weapon id (WID_SUPER_SHOTGUN / WID_LIGHTNING: vr_gunfx.cpp modelIds, flat procedural reload tables, QC reload kinds): mechanics (effects, reload items), not grip data.
+- **Why the notes misled:** the weapons.txt comments said "these are the super shotgun's values". They were copied once as a first fit. 52 equals 2 in 75 keys (all hotspots), differs in 19 (att1_ok att2_*, fx_gfx_mask, mnt_*, muzzle_*, wpntxt_*); 53 equals 7 in 105, differs in 17. Notes rewritten (weapons.txt 52/53, DWELL.md 9.6, vr_adweapons.cpp recipes).
+- **Test:** console `vr_dwell_slots_check` (vr_adweapons.cpp) changes every numeric key of 52 and reads 2 (and back, and for 53/7): 1576 passed, 0 failed; wired into dwell_weapons_test.sh.
+- **Not changed (weaponident's):** pickup-identity fallbacks: QC vr_weaponinst.qc `WeaponInst_Owned` / `WeaponInst_OwnedSync` (client.qc:222 and 2550; vr_attach.qc:171; vr_magholster.qc:179) turn a plain lightning gun or super shotgun record into the owned Lance/Rotary variant by WID.
+
+## ironwailrows: Ironwail's own options on the VR pages behave like our rows: changed mark, Reset This Page, Changed Settings, Search and the filter by cvar (branch agent/ironwailrows, 2026-11-30)
+
+His words: changes to Ironwail settings in the menus "do not seem to be detected and do not participate in the reset this
+page system"; they should be searchable and behave like our own options.
+
+- **What changed:** the Ironwail rows on our pages (Item::Classic: Mouse Speed, Invert Mouse, Field Of View, View Bob,
+  Recoil, Menu and HUD Scale, Menu Mouse, HUD Layout, the Quake Renderer rows, External Music...) now report the settings
+  they change. menu.c `M_Options_Cvars(id, out, max)` (table `M_Options_CvarNames`, mirroring M_AdjustSliders) gives each
+  option's cvars, its own first; `classic()` (vr_menu.cpp) puts that first one in `item.cvar`, so every path keyed on a
+  row's cvar works unchanged: the `*` mark, Changed Settings, Search by the cvar's name and its jump to the row, the filter
+  panel's cvar match, the help's server-rule line. Rows that set several cvars (Menu and HUD Scale: 4; Menu Mouse, View
+  Bob, Animations, Transparency, Angle Limits: 2; Always Run: 3) go through `rowCvars` / `rowChanged` / `resetRow`
+  (vr_menu.cpp, declared in vr_menu_internal.hpp): marked when any of them differs from its default, all of them reset.
+- **Reset:** Reset This Page sets each changed cvar to its `default_string` (vr_defaults.cfg's where it sets one; a remote
+  server's rule kept). Reset All to Defaults now also resets the Ironwail rows shown on the VR Settings pages (all their
+  cvars), as it already did for Gamma, Contrast and the volumes (our own rows).
+- **Non-cvar rows** (Resolution and Display Mode, Key Setup, Controller, Controller Bindings, Console, Reset Controls and
+  Every Setting) have no cvar: no mark, untouched by the resets; their help already says what each opens or does.
+- **Test:** `vr_menu_ironwail_test` (Debug > Tests; vr_menu_instances.inc), `bash Misc/quakevr/menu_ironwail_test.sh <agent>`
+  (`shot` as a 2nd argument: Mouse Speed changed on Keyboard, Mouse and Controller, a screenshot): Mouse Speed, Field Of
+  View, Menu Mouse (2 cvars), View Bob (2) and Animations (2): unmarked at their defaults, one step right marks the row and
+  lists it on Changed Settings, Reset This Page (twice) puts every cvar back, Search finds it by label and by cvar name and
+  opens its row, the filter panel (label, cvar name) keeps it; Display's link has no cvar. 61 passed, 0 failed. Also run:
+  vr_menu_filter_test 23/0, vr_menu_search_filter_test 11/0, menu_changed_test 4/0, pagereset_test 14/0,
+  settings_page_test 23/0, vr_menu_path_check maps/vrcalibration.map 0 missing.
+- **Open:** Ironwail's own screens (Display: resolution/vsync/FPS limit; Controller: the GPAD_OPT_* rows) are still
+  Ironwail's menus, not our pages; their settings can be found by Search only where a row of ours has them.
+## backloop: Back from Key Setup, Controller and Controller Bindings walks down one stack and never loops (branch agent/backloop, 2026-11-30)
+
+His report (2026-11-30): Back in Key Setup opened from the main menu's bindings panel (Setup Bindings) went to Options,
+whose Back went to Key Setup again. Cause: with no remembered page (optfix's `rememberScreenReturn` was only called from
+the VR pages' own rows), Key Setup's Back (M_Menu_Options_f -> VR_Menu_Open) opened Options "from" Key Setup
+(openFromAnywhere -> navEnterFrom(m_keys)), so Options' Back led back into it. The same happened for the Locomotion
+page's Flat Keys button and for any screen opened from the game (menu_keys).
+
+- One explicit stack: the VR pages' NavStack now also holds the screens. `VR_ScreenOpened(state)` (vr_menu.cpp), called
+  by every screen as it opens (menu.c M_Menu_Keys_f, M_Options_Init for Controller / Display / Graphics / Interface /
+  Game, M_Menu_Calibration_f; vr_bindsetup.cpp open), pushes the screen above what it was opened from (the page shown
+  and its stack, another menu such as the main menu, or another screen); opened from the game: a stack of its own.
+  By Back into a screen (leaveTo, or a screen's Back to its parent screen) the stack is kept. navPush drops what is
+  above an entry already on the stack, so no place is ever on it twice.
+- A screen's Back (VR_Menu_Open while a screen is shown) pops it and goes to what is under it: a page (with the stack
+  under it), the main menu, or another screen. Nothing under it (opened from the game or the console): Options with a
+  fresh stack, whose Back is the main menu. `rememberScreenReturn` and the single remembered page are gone.
+- Chains now (flat and VR): main menu Setup Bindings > Key Setup > main menu; Options > Keyboard, Mouse and Controller >
+  Key Setup / Controller > that page > Options > main menu; Calibration > Controller > ...; Locomotion > Flat Keys >
+  Locomotion > ... > main menu; menu_keys from the game > Options > main menu; a corner jump out of Key Setup to a page:
+  page > Key Setup > main menu.
+- Test: `menu_vr backlooptest` (Misc/quakevr/menu_backloop_test.sh, flat and the mock headset): ten entry points, Back
+  by Escape and the pad's B in turn, each must reach the main menu (or close) within 8 presses, nothing twice, and the
+  first Back must land where the screen was opened from; the scenarios run back to back so a stale return would show.
+  34 passed, 0 failed in both modes. The on-screen Back buttons go through the same key handlers (goBack / M_Keydown).
+- Follow-up (coordinator, from menusearch): in the headset the keyboard now shows only with the drop-down console, a page with a text field or another VR page (m_vr), not on Quake's own menus: on the main menu it caught the laser meant for the corner's RESET at vr_menu_scale 0.4 (menu_flat_panel_test 30/1, now 31/0).
+
+## qcswitch: the game code is C++ source (Quake/game); QuakeC, FTEQCC and the QuakeC build steps gone (branch agent/qcswitch, 2026-11-29)
+
+Conversion step 3 (QC_TO_CPP.md sections 6-10; his decision: the VM goes entirely, the next step). The C++ was
+generated one last time from QC (origin/next 058e419e7, then again at bbc88b192 for weaponfix's QuakeC change) and
+committed as source: `Quake/game/<path>.cpp` per former `QC/<path>.qc` (708 files), `game_rt.h` (was qccpp_rt.h),
+`game_funcs.h`/`game_globals.h`/`game_fields.h`, `game_table.cpp`, `game_image.cpp` (the built-in progs image,
+committed), `test_numbers.txt`. Every platform compiles it directly: no FTEQCC, no qc_passes/qc_unity/qc_image at build
+time, no progs.dat. Details, the file map and the release flavour: QC_TO_CPP.md section 10.
+- **Removed**: QC/ (727 .qc files), Tools/fteqcc, Misc/cmake/QuakeC.cmake, the flatpak's fteqcc module,
+  Misc/quakevr/qc_convert/, qc_cpp_compare.py; the vcxproj's QuakeC targets/options; vr_qc_cpp and vr_qc_builtin_progs
+  (and QVR_QC_CPP_RUN / QVR_QC_BUILTIN_PROGS); qvr_checks release_qc, qc_precedence, progs_format, cvars_qc, builtins.
+- **Build options**: `/p:QvrQcNoTests=1` (or a release version) / CMake `-DQVR_NO_TESTS=ON`: the release flavour (no
+  tests); Android's release build and the flatpak pass it. The interpreter build option is gone (the interpreter stays
+  for a foreign progs until the VM's removal).
+- **Debug > Profiling**: the three QuakeC rows (C++ / Interpreter / Built-in Image) -> one "Game Code Info"
+  (vr_qc_cpp_info: flavour, image CRC, running or not).
+- **Checks re-pointed**: qvr_checks test_numbers reads the C++ (the QuakeC line above each statement for the
+  condition, the C++ block for its extent, `switch (qcpp_case(v))` cases): `--list` identical to the QuakeC's, 0
+  problems. fgdgen.py reads the C++ (QUAKED comments kept above the spawn functions, spawnflag constants in
+  spawnflag_consts.txt): the same quakevr.fgd byte for byte. tests_for.py re-pointed. Kit build.sh: the QC compile only
+  for a tree that still has QC/progs.src.
+- **Results** (QC_TO_CPP.md section 10): the whole suite before/after, 325 cases each: 313 the same, 12 differing, all flaky by the 3-run rule (reload_worldparts 2/3, the rest 3/3). After the regeneration and the merge: 0 warnings; old saves load; saveload_test 30/0, reload 116/0, vr_ad_test 231 18/0, dwell_weapons_test 15/0 (226 dwcoexist 20/0), test_numbers 0 problems, the same quakevr.fgd. Release flavour: built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour. Android development build: built. Linux/flatpak: not built here.

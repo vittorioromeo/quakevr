@@ -601,3 +601,73 @@ first, so take the last both-modes suite before it):
 5. vr_mdldequant's table from the generator; the image's statements section empty; qcvm->statements and nobytecode go.
 Proof for each: the build, the smoke set, saveload, `vr_bench_statehash` scenes against step 3's hashes; at the end the
 whole run_baseline suite once.
+
+## 10. Progress: step 3, the source switch (qcswitch, 2026-11-29)
+
+**Done: the game code is C++ source; QuakeC, FTEQCC and the generator are out of the tree.** The C++ was generated one
+last time from QC (FTEQCC `-cppout`, `qc_passes.py flow,andor,switch`, the image by `qc_image.py`) and committed as
+written, by `Misc/quakevr/qc_convert/qc_switch.py --apply` (in the history with the other conversion tools): first
+from origin/next 058e419e7 (the suites below), then again from bbc88b192, whose weaponfix had changed QuakeC once more
+(WeaponInst_Owned's AD-upgrade guard, vr_ad_test 226), the hand guards re-applied. The last QuakeC is origin/next
+bbc88b192's `QC/` (`git show bbc88b192:QC/<file>`).
+
+What moved where:
+
+| Before | After |
+|---|---|
+| `QC/<path>.qc` (727 files, 425k lines with progs.src and the build scripts) | `Quake/game/<path>.cpp` (708 files: one per QuakeC file in progs.src; FTEQCC's units of one file, split at each `#include`, joined; their `g::`/`fld::`/`qb::` offsets merged) |
+| build/qccpp's `qc_funcs.h`, `qc_globals.h`, `qc_fields.h` | `Quake/game/game_funcs.h`, `game_globals.h`, `game_fields.h` |
+| build/qccpp's `qc_table.cpp`, `qc_image.cpp` (generated each build) | `Quake/game/game_table.cpp` (test functions through `QVR_TEST_FN`), `game_image.cpp` (committed: 6.7 MB of words, progs.dat's tables, CRC dd90 at bbc88b192, 3d29 at 058e419e7; the flavour string from `QVR_NO_TESTS`) |
+| `Quake/vr/qccpp/qccpp_rt.h` | `Quake/game/game_rt.h` |
+| `QC/test_numbers.txt` | `Quake/game/test_numbers.txt` (dispatch lines name the `.cpp`; qvr_checks reads the C++) |
+| QUAKED comments in the QuakeC | above each spawn function's C++ (519); spawnflag constants in `Misc/trenchbroom/spawnflag_consts.txt` |
+
+What left: `QC/` (with `progs.src`, `QC/build.sh`/`build.bat`), `Tools/fteqcc/` (fteqcc64.exe, `qcc_cpp.c`,
+`cpp.patch`, `fte32.patch`, `build_fteqcc.sh`, `test_fteqcc.py`), `Misc/cmake/QuakeC.cmake`, the flatpak's
+`fteqcc.json` module, `Misc/quakevr/qc_convert/` (qc_convert, qc_passes, qc_image, qc_unity, qc_switch,
+test_registry), `Misc/quakevr/qc_cpp_compare.py`; the vcxproj's QuakeC targets (QvrCompileQC, QvrQcCppGenerate,
+QvrQcCppUnity*, QvrQcCppImage, QvrQcCppSources, the QC tracking logs) and options (QvrQcCpp, QvrQcCompiler,
+QvrSkipQcCompile, QvrQcCppKeepTimes, QvrQcCppUnity); vr_qccpp.cpp's switch (`vr_qc_cpp`, `vr_qc_builtin_progs`,
+`QVR_QC_CPP_RUN`, `QVR_QC_BUILTIN_PROGS`, the `QVR_QC_CPP` define: the C++ and the image are always built in; the
+Debug > Profiling rows became "Game Code Info"); qvr_checks' `release_qc`, `qc_precedence`, `progs_format`,
+`cvars_qc`, `builtins`; the kit build.sh's QC compile (skipped for a tree without `QC/progs.src`).
+
+**FTEQCC, for the record** (was Tools/fteqcc/README.md): FTEQCC upstream `fte-team/fteqw` f937b9d88 (git-6729) with
+five speed commits and a crash fix (github.com/vittorioromeo/fteqw `qcc-perf-parseerror-null`, c1c874d), the `fte32`
+flag (32-bit progs: `fte32.patch`) and the C++ backend (`qcc_cpp.c` + `cpp.patch`); built by `build_fteqcc.sh`
+(VS 2026 clang-cl); its last binary's SHA-256 c82f27a4...5cea. GPL-2.0-or-later. All of it is in the history.
+
+**Every platform builds the C++** (`Quake/game/**/*.cpp`, C++23, no PCH, `-ffp-contract=off`, off MSVC
+`-fno-strict-aliasing`): the vcxproj (a wildcard item, the "Game" filter), CMake (`vr.cmake`: GLOB_RECURSE, every
+platform; `-DQVR_NO_TESTS=ON` the release flavour), Android (`build_native.sh`: always built in, the release build
+`-DQVR_NO_TESTS=ON`; check_apk checks the flavour), the flatpak (`-DQVR_NO_TESTS=ON`, no fteqcc module, no progs.dat
+in the game files or the tarball), the Windows package (package-quakevr.ps1: no FTEQCC, no `-Interpreter`;
+make_release.ps1: no FTEQCC checks). The interpreter build is gone from the build options (the interpreter itself
+stays for a foreign progs until the next step).
+
+**The release flavour without FTEQCC.** QuakeC's releases left the tests out (`-DQVR_NO_TESTS`), which gave a smaller
+progs with other offsets: one C++ source cannot be both images. The committed C++ is the tests flavour's (a superset:
+2,566 of its 24,810 functions are test-only); a release build defines `QVR_NO_TESTS`, which leaves out the 200 test
+files (each wrapped whole in `#ifdef QVR_TESTS`, as the QuakeC was), the 9 test-only functions of game files and the
+calls into tests from game code (10 places, wrapped by hand from the QuakeC's own `#ifdef QVR_TESTS` blocks; vr_ad_bridge_test keeps AD_HasMelee/AD_HasMissile/AD_IsBoss for the release, vr_deadleap_test and vr_footstep_test have the QuakeC's `#else` stubs; the constants and locals only test code uses are guarded with it), and
+their table entries (`QVR_TEST_FN`: no thunk). It loads the same image, with the test functions' names blanked at
+the load (vr_qccpp.cpp `blankTestFunctions`): the engine's name lookups and spawn by classname miss them as the
+release progs (which had none) did. The image's CRC is now the same in both flavours.
+
+**Proof.** The whole run_baseline suite (suite, agrunt, console, scripts; 3 lanes) before the switch (origin/next
+058e419e7's C++ build: 325 cases; the 45-minute cap cut the first run, the rest ran as a second) and after it (the
+committed C++ from the same QuakeC, no FTEQCC: 325 cases, 35.9 min): 313 the same, 12 differing, all flaky by the
+3-run rule: 6 failing before and passing after (explosion_debris, reload, reload_gunshape, reload_ssgtorch, agrunt_71,
+agrunt_209's timeout), 6 failing after: agrunt_20, 82, 91, 202 and mapgun_transfer passed 3/3 on reruns
+(mapgun_transfer's failure was the kit's run.sh caught mid-edit: "unexpected EOF"), reload_worldparts 2/3 (its screens
+count; it passed before). The same failures in both: settings_page, melee_phase, agrunt_65/74/79/92/231/232, arena_5,
+ragdoll_stagger/ragdoll_guard (their scripts are not in the tree).
+After the regeneration at bbc88b192 and the merge of origin/next: the build 0 warnings; e1m1 "Game code: built into
+the engine ... running"; old saves load (attach_test.sav of 2026-11-28 and qc2cpp_cmp.sav of 11-29, interpreter
+builds: by name, the CRC changed 3d29 -> dd90 with the new globals and only informs the save menu); saveload_test 30/0,
+changelevel_signon 10/0, reload 116/0 (buildspeed2's unity-build failure does not reproduce), vr_ad_test 231 dwowned
+18/0, dwell_weapons_test 15/0 with 226 dwcoexist 20/0; qvr_checks test_numbers 774 registered, 751 branches, 0
+problems; fgdgen: the same quakevr.fgd; vr_menu_path_check vrcalibration 0 missing.
+**Platforms**: PC Release (tests flavour) built and run; PC release flavour (`/p:QvrQcNoTests=1`) built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour;
+Android (build_native.sh, development build, NDK 27 clang, vr.cmake's game code) built, libquakevr.so carries the game
+code; Linux/flatpak and the CMake build on Linux not built here (no Linux machine: the vr.cmake path is Android's).

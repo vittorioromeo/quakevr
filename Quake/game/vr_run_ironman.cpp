@@ -1,0 +1,62 @@
+// vr_run_ironman.cpp -- the game code of QuakeC's vr_run_ironman.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+} // namespace fld
+namespace qb
+{
+constexpr int sprintf = 65;
+constexpr int dprint = 22;
+constexpr int localcmd = 39;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_run_ironman.qc:18
+float VR_RunIronman_Respawn ()
+{
+	QCPP_ENTERF(2986, 2);
+	bool t0;
+	// if(!cvar_hget(cvarh_vr_run_ironman) || coop || deathmatch)
+	t0 = !qbi::cvar_hget(G->cvarh_vr_run_ironman);
+	if ((t0 || G->coop) || G->deathmatch)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!vr_restart_queued) // (once: PlayerDeathThink asks every frame the button is held)
+	if (!QI(G->vr_restart_queued))
+	{
+		// vr_restart_queued = TRUE;
+		G->vr_restart_queued = G->TRUE_;
+		// dprint(sprintf("Ironman: %s from its start\n", mapname));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57199, "Ironman: %s from its start\n"), G->mapname));
+		// localcmd("restart fresh\n");
+		QBUILTIN(qb::localcmd, QSTR(55730, "restart fresh\n"));
+	}
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_RunIronman_Respawn ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_RunIronman_Respawn ();
+}
+} // namespace qct

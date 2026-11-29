@@ -1,0 +1,373 @@
+// cu_w_lightning.cpp -- the game code of QuakeC's copper/cu_w_lightning.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int cu_customflags = 4335;
+constexpr int velocity_z = 18;
+constexpr int ammo_cells = 57;
+constexpr int cu_width = 4331;
+constexpr int punchangle_x = 25;
+constexpr int currentammo = 53;
+} // namespace fld
+namespace qb
+{
+constexpr int findradius = 20;
+constexpr int pointcontents = 36;
+constexpr int makevectors = 2;
+constexpr int particle = 42;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// copper/cu_w_lightning.qc:26
+void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
+{
+	QCPP_ENTERF(22092, 3);
+	float t2 = F(87873); // (read before written on a path: the VM's slot)
+	float cu_len, cu_dist, cu_dot, cu_zpc, t1;
+	int cu_head, cu_targ;
+	glm::vec3 cu_dir, cu_h_org;
+	bool t0;
+	// cu_dir = normalize(cu_start - self.origin); // self still attacker (player)
+	cu_dir = qbi::normalize(cu_start - E(G->self)->origin);
+	// cu_head = findradius(cu_start + cu_dir * 120, 100);
+	cu_head = QBUILTINI(qb::findradius, cu_start + (cu_dir * 120.0f), 100.0f);
+	// cu_targ = cu_from;
+	cu_targ = cu_from;
+	// cu_len = cu_A_SHITLOAD;
+	cu_len = G->cu_A_SHITLOAD;
+	// while (cu_head)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!cu_head) break;
+		// if (cu_head != cu_from &&
+		// cu_head.takedamage &&
+		t1 = E(cu_head)->takedamage;
+		t0 = (cu_head != cu_from) && t1;
+		if (t0)
+		{
+			// !(cu_head.cu_customflags & cu_CFL_ZAPPED) &&
+			t1 = !(float)((int)E(cu_head)->cu_customflags & (int)G->VR_ATT_DAGGER_);
+		}
+		t0 = t0 && t1;
+		if (t0)
+		{
+			// (cu_head.movetype >= cu_MOVETYPE_WALK && cu_head.movetype <= cu_MOVETYPE_FLY))
+			t1 = E(cu_head)->movetype >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+			if (QI(t1))
+			{
+				t2 = E(cu_head)->movetype <= G->AID_LAVA_NAILS_;
+			}
+			t1 = t1 && t2;
+		}
+		if (t0 && t1)
+		{
+			// cu_h_org = cu_BoundsCenter(cu_head);
+			cu_h_org = qc::cu_BoundsCenter(cu_head);
+			// cu_traceline2(cu_start, cu_h_org, cu_from, 0);
+			qc::cu_traceline2(cu_start, cu_h_org, cu_from, 0.0f);
+			// if (trace_ent == cu_head)
+			if (G->trace_ent == cu_head)
+			{
+				// cu_dist = vlen(cu_h_org - cu_start);
+				cu_dist = qbi::vlen(cu_h_org - cu_start);
+				// cu_dot = normalize(cu_h_org - cu_start) * cu_dir;
+				cu_dot = qdot(qbi::normalize(cu_h_org - cu_start), cu_dir);
+				// if (cu_dist <= cu_len)
+				if (cu_dist <= cu_len)
+				{
+					// cu_zpc = pointcontents(cu_from.origin);
+					cu_zpc = QBUILTINF(qb::pointcontents, E(cu_from)->origin);
+					// if ( cu_dot > 0.825 ||
+					t0 = cu_dot > 0.824999988f;
+					if (!t0)
+					{
+						// (cu_dist < 72 && cu_dot > 0.725) ||
+						t2 = cu_dot > 0.725000024f;
+						t1 = (cu_dist < 72.0f) && t2;
+					}
+					t0 = t0 || t1;
+					if (!t0)
+					{
+						// (cu_dot > 0.25 && (cu_zpc == cu_CONTENT_WATER || cu_zpc == cu_CONTENT_SLIME) && pointcontents(cu_head.origin) == cu_zpc ) )
+						t1 = cu_dot > 0.25f;
+						if (QI(t1))
+						{
+							t2 = (cu_zpc == G->CONTENT_WATER_) || (cu_zpc == G->CONTENT_SLIME_);
+						}
+						t1 = t1 && t2;
+						if (QI(t1))
+						{
+							t2 = QBUILTINF(qb::pointcontents, E(cu_head)->origin) == cu_zpc;
+						}
+						t1 = t1 && t2;
+					}
+					if (t0 || t1)
+					{
+						// cu_targ = cu_head;
+						cu_targ = cu_head;
+						// cu_len = cu_dist;
+						cu_len = cu_dist;
+					}
+					// cu_head = cu_head.chain;
+				}
+			}
+		}
+		cu_head = E(cu_head)->chain;
+	}
+	// }
+	// if (cu_targ != cu_from)
+	if (cu_targ != cu_from)
+	{
+		// cu_LightningBeam(cu_start, cu_targ.origin, cu_from, dmg);
+		qc::cu_LightningBeam(cu_start, E(cu_targ)->origin, cu_from, dmg);
+	}
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// copper/cu_w_lightning.qc:85
+void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, float cu_damage)
+{
+	QCPP_ENTERF(22093, 5);
+	float t5, t6;
+	int cu_targ = I(77361); // (read before written on a path: the VM's slot)
+	glm::vec3 cu_left, cu_end;
+	// cu_left = cu_limit - cu_start;
+	cu_left = cu_limit - cu_start;
+	// cu_left = cu_Vector(0 - cu_left_y, cu_left_x, 0);
+	cu_left = qc::cu_Vector(0.0f - cu_left.y, cu_left.x, 0.0f);
+	// if (cu_left) {
+	if (!qvnot(cu_left))
+	{
+		// cu_left = normalize(cu_left) * 12;
+		cu_left = qbi::normalize(cu_left) * 12.0f;
+		// } else {
+		// makevectors(cu_from.angles);
+	}
+	else
+	{
+		QBUILTIN(qb::makevectors, E(cu_from)->angles);
+		// cu_left = v_right * -12;
+		cu_left = G->v_right * -12.0f;
+		// cu_traceline2(cu_start, cu_limit, cu_from, 0);
+	}
+	qc::cu_traceline2(cu_start, cu_limit, cu_from, 0.0f);
+	// cu_end = trace_endpos;
+	cu_end = G->trace_endpos;
+	// if (trace_ent.takedamage && !(trace_ent.cu_customflags & cu_CFL_ZAPPED))
+	t5 = E(G->trace_ent)->takedamage;
+	t6 = t5 != 0.0f;
+	if (QI(t6))
+	{
+		t6 = !(float)((int)E(G->trace_ent)->cu_customflags & (int)G->VR_ATT_DAGGER_);
+	}
+	if (t5 && t6)
+	{
+		// cu_targ = trace_ent;
+		cu_targ = G->trace_ent;
+		// cu_targ.cu_customflags |= cu_CFL_ZAPPED;
+		t6 = QF(QCPP_ADDRESS(cu_targ, fld::cu_customflags, 793224));
+		QCPP_STOREP(QI(t6), QI((float)((int)E(cu_targ)->cu_customflags | (int)G->VR_ATT_DAGGER_)));
+		// if ((cu_targ.solid == cu_SOLID_BBOX || cu_targ.solid == cu_SOLID_SLIDEBOX) &&
+		t5 = E(cu_targ)->solid == G->VR_ATT_DAGGER_ || E(cu_targ)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		// cu_targ.movetype && cu_targ.movetype != cu_MOVETYPE_PUSH)
+		t6 = E(cu_targ)->movetype;
+		if ((t5 && t6) && E(cu_targ)->movetype != G->AID_PLASMA_)
+		{
+			// cu_end = trace_endpos;
+			cu_end = G->trace_endpos;
+			// if (self.classname == "player")
+			if (QCPP_SEQ(E(G->self)->classname, QSTR(53483, "player")))
+			{
+				// if (cu_targ.classname == "player")
+				if (QCPP_SEQ(E(cu_targ)->classname, QSTR(53483, "player")))
+				{
+					// cu_targ.velocity_z = cu_targ.velocity_z + 400;
+					QSETF(cu_targ, fld::velocity_z, 793248, E(cu_targ)->velocity.z + 400.0f);
+				}
+				// if (cu_damage > 4)
+				if (cu_damage > 4.0f)
+				{
+					// cu_W_ChainLightning(cu_end, cu_targ, ceil(cu_damage / 3 + 2)); // 30 12 6 4
+					F(OFS_RETURN) = qbi::ceil((cu_damage / 3.0f) + 2.0f);
+					qc::cu_W_ChainLightning(cu_end, cu_targ, F(OFS_RETURN));
+				}
+				// cu_AddMultiDamage (cu_targ, cu_damage);
+			}
+		}
+		qc::cu_AddMultiDamage(cu_targ, cu_damage);
+		// particle (cu_end, '0 0 100', 225, cu_damage*4);
+		QBUILTIN(qb::particle, cu_end, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
+	}
+	// if (self.classname == "monster_shambler")
+	if (QCPP_SEQ(E(G->self)->classname, QSTR(53630, "monster_shambler")))
+	{
+		// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
+		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		// WriteByte (cu_MSG_BROADCAST, cu_TE_LIGHTNING1);
+		qc::WriteByte(G->cVR_OffHand, G->AID_LAVA_NAILS_);
+		// else
+		// if (cu_targ != world)
+	}
+	else
+	{
+		if (cu_targ != G->world)
+		{
+			// sound (cu_targ, cu_CHAN_BODY, "weapons/lhit.wav", 1, cu_ATTN_NORM);
+			qc::sound(cu_targ, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+		}
+		// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
+		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		// WriteByte (cu_MSG_BROADCAST, cu_TE_LIGHTNING2);
+		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		// WriteEntity (cu_MSG_BROADCAST, cu_from); WriteByte (cu_MSG_BROADCAST, 0);
+	}
+	qc::WriteEntity(G->cVR_OffHand, cu_from);
+	qc::WriteByte(G->cVR_OffHand, 0.0f);
+	// WriteCoord (cu_MSG_BROADCAST, cu_start_x);
+	qc::WriteCoord(G->cVR_OffHand, cu_start.x);
+	// WriteCoord (cu_MSG_BROADCAST, cu_start_y);
+	qc::WriteCoord(G->cVR_OffHand, cu_start.y);
+	// WriteCoord (cu_MSG_BROADCAST, cu_start_z);
+	qc::WriteCoord(G->cVR_OffHand, cu_start.z);
+	// WriteCoord (cu_MSG_BROADCAST, cu_end_x);
+	qc::WriteCoord(G->cVR_OffHand, cu_end.x);
+	// WriteCoord (cu_MSG_BROADCAST, cu_end_y);
+	qc::WriteCoord(G->cVR_OffHand, cu_end.y);
+	// WriteCoord (cu_MSG_BROADCAST, cu_end_z);
+	qc::WriteCoord(G->cVR_OffHand, cu_end.z);
+	// cu_damage *= 0.3; // tone down the side prongs or the LG is a total scythe vs crowds
+	cu_damage = cu_damage * 0.300000012f;
+	// cu_traceline2(cu_start + cu_left, cu_end + cu_left, cu_from, 0);
+	qc::cu_traceline2(cu_start + cu_left, cu_end + cu_left, cu_from, 0.0f);
+	// if (trace_ent.takedamage && !(trace_ent.cu_customflags & cu_CFL_ZAPPED)) // don't add damage to any target twice
+	t5 = E(G->trace_ent)->takedamage;
+	t6 = t5 != 0.0f;
+	if (QI(t6))
+	{
+		t6 = !(float)((int)E(G->trace_ent)->cu_customflags & (int)G->VR_ATT_DAGGER_);
+	}
+	if (t5 && t6)
+	{
+		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
+		QSETF(G->trace_ent, fld::cu_customflags, 793334, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
+		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
+		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
+		// cu_AddMultiDamage (trace_ent, cu_damage);
+		qc::cu_AddMultiDamage(G->trace_ent, cu_damage);
+	}
+	// cu_traceline2(cu_start - cu_left, cu_end - cu_left, cu_from, 0);
+	qc::cu_traceline2(cu_start - cu_left, cu_end - cu_left, cu_from, 0.0f);
+	// if (trace_ent.takedamage && !(trace_ent.cu_customflags & cu_CFL_ZAPPED))
+	t5 = E(G->trace_ent)->takedamage;
+	t6 = t5 != 0.0f;
+	if (QI(t6))
+	{
+		t6 = !(float)((int)E(G->trace_ent)->cu_customflags & (int)G->VR_ATT_DAGGER_);
+	}
+	if (t5 && t6)
+	{
+		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
+		QSETF(G->trace_ent, fld::cu_customflags, 793362, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
+		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
+		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
+		// cu_AddMultiDamage (trace_ent, cu_damage);
+		qc::cu_AddMultiDamage(G->trace_ent, cu_damage);
+	}
+	// }
+	QCPP_LEAVE(); return;
+}
+
+// copper/cu_w_lightning.qc:301
+void cu_W_FireLightning ()
+{
+	QCPP_ENTERF(22094, 3);
+	float cu_cells, t0;
+	glm::vec3 cu_org;
+	// if (self.ammo_cells < 1)
+	if (E(G->self)->ammo_cells < 1.0f)
+	{
+		// cu_W_SelectBestWeapon();
+		qc::cu_W_SelectBestWeapon();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (self.waterlevel > 1)
+	if (E(G->self)->waterlevel > 1.0f)
+	{
+		// cu_cells = self.ammo_cells;
+		cu_cells = E(G->self)->ammo_cells;
+		// self.ammo_cells = 0;
+		QSETF(G->self, fld::ammo_cells, 793383, 0.0f);
+		// cu_W_SetCurrentAmmo ();
+		qc::cu_W_SetCurrentAmmo();
+		// cu_T_RadiusDamage (self, self, 35*cu_cells, world, cu_DMGTYPE_EXPLOSION);
+		qc::cu_T_RadiusDamage(G->self, G->self, 35.0f * cu_cells, G->world, G->TRUE_);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (self.cu_width < time)
+	if (E(G->self)->cu_width < G->time)
+	{
+		// sound (self, cu_CHAN_WEAPON, "weapons/lhit.wav", 1, cu_ATTN_NORM);
+		qc::sound(G->self, G->TRUE_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+		// self.cu_width = time + 0.6;
+		QSETF(G->self, fld::cu_width, 793404, G->time + 0.600000024f);
+	}
+	// self.punchangle_x = -2;
+	QSETF(G->self, fld::punchangle_x, 793406, -2.0f);
+	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
+	t0 = E(G->self)->ammo_cells - 1.0f;
+	QSETF(G->self, fld::ammo_cells, 793410, t0);
+	QSETF(G->self, fld::currentammo, 793412, t0);
+	// cu_org = self.origin + '0 0 16'+ v_forward * 8;
+	cu_org = (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_forward * 8.0f);
+	// cu_traceline2(cu_org, cu_org + v_forward * 720, self, cu_TRACE_NOMONSTERS);
+	qc::cu_traceline2(cu_org, cu_org + (G->v_forward * 720.0f), G->self, G->TRUE_);
+	// cu_ClearMultiDamage();
+	qc::cu_ClearMultiDamage();
+	// cu_LightningBeam(cu_org, trace_endpos + v_forward * 8, self, 30);
+	qc::cu_LightningBeam(cu_org, G->trace_endpos + (G->v_forward * 8.0f), G->self, 30.0f);
+	// cu_ApplyMultiDamage(cu_DMGTYPE_LIGHTNING);
+	qc::cu_ApplyMultiDamage(G->FL_MONSTER_);
+	// }
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void cu_W_ChainLightning ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_W_ChainLightning (QV(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void cu_LightningBeam ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_LightningBeam (QV(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	QCPP_DONEG();
+}
+void cu_W_FireLightning ()
+{
+	float *const qg = qcvm->globals;
+	qc::cu_W_FireLightning ();
+	QCPP_DONEG();
+}
+} // namespace qct

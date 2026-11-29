@@ -1,39 +1,33 @@
 # Packages Quake VR into dist\QuakeVR (and dist\QuakeVR.zip): the engine from a ReleaseLTO x64
-# build, its DLLs, and the quakevr game folder with freshly compiled progs (and the relighting
+# build (its game code built in: Quake/game), its DLLs, and the quakevr game folder (and the relighting
 # scripts in quakevr\tools; never the relit id maps). Copy the contents of
 # dist\QuakeVR into a Quake folder (the one with id1) and run QuakeVR.bat.
 #
-#   Windows\package-quakevr.ps1 [-Build] [-Fteqcc <path to fteqcc64.exe>] [-DryRun] [-Root <checkout>]
+#   Windows\package-quakevr.ps1 [-Build] [-DryRun] [-Root <checkout>]
 #                                [-Dist <folder>] [-NoZip] [-Version <text>]
 #
-# -Build builds ironwail.sln (Release|x64) first; FTEQCC (or -Fteqcc, or fteqcc64 on PATH)
-# compiles QC\progs.src. -DryRun builds, compiles, copies and writes nothing: it prints the
+# -Build builds ironwail.sln (ReleaseLTO|x64, the release flavour) first. -DryRun builds, copies and writes nothing: it prints the
 # package's file list, one path per line. -Root packages (or lists) another checkout.
 # -Dist writes the package folder there instead of dist\QuakeVR (the zip beside it, as <Dist>.zip), -NoZip skips
 # the zip, and -Version is manifest.json's version (default: the build's own, write-package-manifest.ps1):
 # Misc\release\make_release.ps1 uses all three.
 #
 # The game folder is an allowlist: the files git tracks under quakevr\ (less the development
-# data in $devOnly) plus the build outputs in $generated. Nothing untracked ever ships: custom
+# data in $devOnly). Nothing untracked ever ships: custom
 # maps, mod folders, saves, configs, screenshots, notes, caches and test dumps stay out however
 # they got into the folder. Tracked binaries ship the same way: quakevr\xr_layers is Khronos' OpenXR core validation
 # layer (loaded in diagnostics mode only; its LICENSE.txt and NOTICE.txt beside it).
 
 param(
     [switch]$Build,
-    [string]$Fteqcc = $env:FTEQCC,
     [switch]$DryRun,
     [string]$Root = "",
     [string]$Dist = "",
     [switch]$NoZip,
     [string]$Version = "",
-    # The QC tests (QC/vr_macros.qc, QVR_TESTS) are left out of the shipped game code (fteqcc -DQVR_NO_TESTS) unless
-    # this is given. The C++ build (the default): the exe carries the game code, built from that flavour (a release
-    # build's /p:QvrReleaseVersion, or /p:QvrQcNoTests=1: checked below), no progs.dat shipped. -Interpreter: the
-    # interpreter build's package (/p:QvrQcCpp=0), with a progs.dat compiled here; either way the checkout's
-    # quakevr\progs.dat is the development flavour again afterwards.
-    [switch]$WithTests,
-    [switch]$Interpreter
+    # The tests (Quake/game, QVR_TESTS) are left out of the shipped game code (its release flavour, QVR_NO_TESTS: a
+    # release build's /p:QvrReleaseVersion, or /p:QvrQcNoTests=1; checked below) unless this is given.
+    [switch]$WithTests
 )
 
 $ErrorActionPreference = "Stop"
@@ -45,43 +39,25 @@ $dist = if ($Dist) { [System.IO.Path]::GetFullPath($Dist) } else { Join-Path $ro
 if ($Build -and -not $DryRun) {
     $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
     $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
-    & $msbuild (Join-Path $root "Windows\VisualStudio\ironwail.sln") -p:Configuration=ReleaseLTO -p:Platform=x64 -m -v:m -nologo
+    [string[]]$flavour = if ($WithTests) { @() } else { @("-p:QvrQcNoTests=1") }
+    & $msbuild (Join-Path $root "Windows\VisualStudio\ironwail.sln") -p:Configuration=ReleaseLTO -p:Platform=x64 @flavour -m -v:m -nologo
     if ($LASTEXITCODE -ne 0) { throw "build failed" }
 }
 
-if (-not $Fteqcc) { $Fteqcc = "fteqcc64" }
 if (-not $DryRun) {
-    Push-Location (Join-Path $root "QC")
-    try {
-        # fteqcc prints its banner on stderr, which PowerShell would turn into an error.
-        $ErrorActionPreference = "Continue"
-        if ($Interpreter) {
-            [string[]]$qcDefs = @()
-            if (-not $WithTests) { $qcDefs = @("-DQVR_NO_TESTS") }
-            & $Fteqcc @qcDefs -O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 2>&1 | Out-Null
-            $qcResult = $LASTEXITCODE
-            $ErrorActionPreference = "Stop"
-            if ($qcResult -ne 0) { throw "QC compilation failed" }
-        }
-        $ErrorActionPreference = "Stop"
-        # TrenchBroom's entity definitions must cover every spawn function (docs/vr-port/MAPPING.md).
-        if (Get-Command python -ErrorAction SilentlyContinue) {
-            & python (Join-Path $root "Misc\trenchbroom\fgdgen.py") --check
-            if ($LASTEXITCODE -ne 0) { throw "Misc\trenchbroom\quakevr.fgd is out of date with the QuakeC" }
-        }
-    } finally {
-        Pop-Location
+    # TrenchBroom's entity definitions must cover every spawn function (docs/vr-port/MAPPING.md).
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        & python (Join-Path $root "Misc\trenchbroom\fgdgen.py") --check
+        if ($LASTEXITCODE -ne 0) { throw "Misc\trenchbroom\quakevr.fgd is out of date with the game code" }
     }
 }
 
 # The game folder's files, relative to quakevr\ with forward slashes: what git tracks, less the
-# development data, plus the build's outputs.
+# development data.
 $game = Join-Path $root "quakevr"
 # Tracked but for development only: git's own file, and the motion recorder's verdicts for the
 # author's archived melee takes (docs/vr-port/MOTIONS.md).
 $devOnly = @(".gitignore", "motions/*")
-# Made by the build, not tracked: the compiled QuakeC (the interpreter build's; the C++ build's is in the exe).
-$generated = if ($Interpreter) { @("progs.dat") } else { @() }
 $tracked = & git -C $root -c core.quotepath=off ls-files -z -- quakevr
 if ($LASTEXITCODE -ne 0) { throw "git ls-files failed in $root (packaging needs a git checkout)" }
 $gameFiles = New-Object System.Collections.Generic.List[string]
@@ -90,10 +66,6 @@ foreach ($path in ($tracked -split "`0")) {
     $rel = $path.Substring("quakevr/".Length)
     if ($devOnly | Where-Object { $rel -like $_ }) { continue }
     if (-not (Test-Path -LiteralPath (Join-Path $game $rel) -PathType Leaf)) { throw "tracked file missing from the working tree: quakevr/$rel" }
-    $gameFiles.Add($rel)
-}
-foreach ($rel in $generated) {
-    if (-not $DryRun -and -not (Test-Path -LiteralPath (Join-Path $game $rel) -PathType Leaf)) { throw "build output missing: quakevr/$rel" }
     $gameFiles.Add($rel)
 }
 $modified = & git -C $root --no-optional-locks status --porcelain --untracked-files=no -- quakevr
@@ -133,14 +105,11 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 # Engine.
 if (-not ($engineFiles | Where-Object { $_.Name -eq "ironwail.exe" })) { throw "no Release build in $bin (use -Build)" }
 if (-not ($engineFiles | Where-Object { $_.Name -eq "ironwail.pdb" })) { throw "no ironwail.pdb in ${bin}: crash reports would have no function names" }
-# The C++ build's exe carries the game code (the built-in progs image's flavour string, qc_image.py): the flavour asked
-# for, as no progs.dat ships beside it.
-if (-not $Interpreter) {
-    $exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $bin "ironwail.exe")))
-    $want = if ($WithTests) { "qvr-qc-flavour:tests" } else { "qvr-qc-flavour:release" }
-    if (-not $exeText.Contains("qvr-qc-flavour:")) { throw "ironwail.exe has no game code built in (an interpreter build, /p:QvrQcCpp=0: package it with -Interpreter)" }
-    if (-not $exeText.Contains($want)) { throw "ironwail.exe's built-in game code is not the $($want.Split(':')[1]) flavour (build with /p:QvrQcNoTests=1 or /p:QvrReleaseVersion, or package -WithTests)" }
-}
+# The exe carries the game code (game_image.cpp's flavour string): the flavour asked for.
+$exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $bin "ironwail.exe")))
+$want = if ($WithTests) { "qvr-qc-flavour:tests" } else { "qvr-qc-flavour:release" }
+if (-not $exeText.Contains("qvr-qc-flavour:")) { throw "ironwail.exe has no game code built in" }
+if (-not $exeText.Contains($want)) { throw "ironwail.exe's built-in game code is not the $($want.Split(':')[1]) flavour (build with /p:QvrQcNoTests=1 or /p:QvrReleaseVersion, or package -WithTests)" }
 foreach ($f in $engineFiles) { Copy-Item $f.FullName $dist }
 
 # Game folder: the allowlist above.
@@ -148,21 +117,6 @@ foreach ($rel in $gameFiles) {
     $target = Join-Path (Join-Path $dist "quakevr") $rel
     New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
     Copy-Item -LiteralPath (Join-Path $game $rel) $target
-}
-
-# The progs.dat just shipped has no tests (unless -WithTests): the checkout gets its development progs.dat back (the
-# engine build's QvrCompileQC skips a progs.dat newer than the QC, so the release flavour would stay for the author).
-if ($Interpreter -and -not $WithTests) {
-    Push-Location (Join-Path $root "QC")
-    try {
-        $ErrorActionPreference = "Continue"
-        & $Fteqcc -O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 2>&1 | Out-Null
-        $qcResult = $LASTEXITCODE
-        $ErrorActionPreference = "Stop"
-        if ($qcResult -ne 0) { throw "QC compilation (development flavour, restoring progs.dat) failed" }
-    } finally {
-        Pop-Location
-    }
 }
 
 # The libraries' licences (above).

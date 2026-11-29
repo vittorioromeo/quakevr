@@ -480,9 +480,9 @@ void VR_EdictIndex_Reset (void);			// everything read again at the next query (a
 void VR_EdictIndex_StringSlot (int slot, int stable); // a known string's slot (re)assigned: stable when its text is never changed (PR_AllocString)
 void VR_EdictIndex_Address (int ofs, int watched);	// OP_ADDRESS of a watched field (fieldwatch's value): its store to come
 void VR_EdictIndex_Stored (int ofs);		// OP_STOREP into ofs while some are pending (watchpending)
-qboolean VR_QCCpp_Run (func_t fnum);		// vr_qccpp.cpp: vr_qc_cpp 1 runs the outermost call fnum as C++ (true: ran)
-void VR_QCCpp_ProgsLoaded (void);			// PR_LoadProgs: check the built-in C++ against the new progs
-byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size, int *crc); // vr_qccpp.cpp: vr_qc_builtin_progs 1 (the C++ build's default): the server progs from the built-in image, *crc progs.dat's (nullptr: the file)
+qboolean VR_QCCpp_Run (func_t fnum);		// vr_qccpp.cpp: the game code (Quake/game) runs the outermost call fnum (true: ran)
+void VR_QCCpp_ProgsLoaded (void);			// PR_LoadProgs: check the game code against the new progs
+byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size, int *crc); // vr_qccpp.cpp: the server progs of Quake VR's game from the built-in image, *crc progs.dat's at the switch (nullptr: the file)
 qboolean VR_QCCpp_BuiltinLoaded (void); // vr_qccpp.cpp: the server's progs came from the built-in image (vr_progs.cpp's game code check)
 void VR_QCCpp_Init (void);
 void VR_EdictIndex_TopLevelDone (void);		// PR_ExecuteProgram, the server's outermost call returned
@@ -879,10 +879,12 @@ qboolean M_SetSliderValue (int option, float f);		// menu.c: a bar's option set 
 qboolean M_Options_Opens (int id);						// menu.c: it opens a screen or does something (enter: M_Options_Enter)
 void M_Options_Enter (int id);							// menu.c: enter on it
 qboolean M_Options_Enabled (int id);					// menu.c: it can be changed now (not a seat 2-4's machine setting...)
+int M_Options_Cvars (int id, cvar_t **out, int max);	// menu.c (ironwailrows): the settings its row changes, its own first (0: a screen, an action)
 void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced Options) row: Back returns there
 void VR_NavJump (int state);							// a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
 void VR_NavEntered (int state, int previous);			// M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in
 int VR_NavBack (int state);								// its Back: nonzero if it went back where the jump came from
+void VR_ScreenOpened (int state);						// one of Ironwail's screens or the bind setup opening (m_state still its opener): Back returns there
 int VR_MenuMouseOnButtons (float x, float y);			// M_Mousemove: the spot (menu x, y) on one of the corner's buttons (the menu's rows left alone)
 void VR_StartTutorial (void);							// the main menu's VR Tutorial, confirmed: as the Play page's Tutorial (its map's command queued)
 void VR_StartHub (void);								// the main menu's VR Hub, confirmed: as the Play page's VR Hub (vr_campaign_hub: vrstart)

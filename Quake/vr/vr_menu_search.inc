@@ -371,14 +371,15 @@ void searchNoteRecent(int entry)
 
 // The entry's score for the words typed (0: one of them found nowhere); `byCvar`: found by its cvar's name (`tokens`:
 // the text split at spaces only, underscores kept), below the labels' matches unless the name is typed in full.
+// `byPath` false: the pages above not looked in (the page filter: every row of a page shares them; vr_menu_filter.inc).
 [[nodiscard]] float searchScore(const SearchEntry& e, const za::Vector<za::String>& words,
-    const za::Vector<za::String>& tokens, const za::String& phrase, bool& byCvar)
+    const za::Vector<za::String>& tokens, const za::String& phrase, bool& byCvar, bool byPath = true)
 {
     float total = 0.f;
     for(const za::String& w : words)
     {
         const float s = za::fmax(za::fmax(wordMatch(w, e.lowLabel, true), 0.55f * wordMatch(w, e.lowHelp, false)),
-            za::fmax(0.4f * wordMatch(w, e.lowPath, true), 0.5f * wordMatch(w, e.lowCvar, true)));
+            za::fmax(byPath ? 0.4f * wordMatch(w, e.lowPath, true) : 0.f, 0.5f * wordMatch(w, e.lowCvar, true)));
         if(s <= 0.f)
         {
             total = 0.f;
@@ -565,14 +566,11 @@ void buildSearchIndex()
     return search.filter == SearchBoth || e.tunable == (search.filter == SearchTunables);
 }
 
-void runSearch()
+// The text typed (lower case: `phrase`) split into words (at spaces and punctuation) and tokens (at spaces and
+// punctuation, but not at underscores: cvars' names), as searchScore takes them. Search's and the page filter's
+// (vr_menu_filter.inc).
+void splitQuery(const za::String& phrase, za::Vector<za::String>& words, za::Vector<za::String>& tokens)
 {
-    search.results.clear();
-    search.resultScroll = 0;
-    search.focusResult = -1;
-    za::Vector<za::String> words;
-    za::Vector<za::String> tokens; // (split at spaces and punctuation, but not at underscores: cvars' names)
-    const za::String phrase = lowered(search.query.cStr());
     for(za::SizeT i = 0; i < phrase.size();)
     {
         const auto inName = [&](char c) { return alnum(c) || c == '_'; };
@@ -608,6 +606,17 @@ void runSearch()
         }
         i = j;
     }
+}
+
+void runSearch()
+{
+    search.results.clear();
+    search.resultScroll = 0;
+    search.focusResult = -1;
+    za::Vector<za::String> words;
+    za::Vector<za::String> tokens;
+    const za::String phrase = lowered(search.query.cStr());
+    splitQuery(phrase, words, tokens);
     if(words.empty())
     {
         return;
