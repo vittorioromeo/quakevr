@@ -1416,7 +1416,11 @@ void keyInput()
     {
         return;
     }
-    if(ImGui::IsKeyPressed(ImGuiKey_F, false))
+    if(qolKeys())
+    {
+        return; // (the posing helpers' shortcuts, the modal G / R's keys: rigqol)
+    }
+    if(ImGui::IsKeyPressed(ImGuiKey_F, false) && !qolFrameKey())
     {
         frameSelection();
     }
@@ -1682,7 +1686,7 @@ void cameraView(float* origin, float* angles)
 {
     const float y = st.cam.yaw * deg, p = st.cam.pitch * deg;
     const glm::vec3 fwd{za::cos(p) * za::cos(y), za::cos(p) * za::sin(y), -za::sin(p)};
-    const glm::vec3 org = st.cam.focus - fwd * st.cam.dist;
+    const glm::vec3 org = st.cam.focus - fwd * qolCamDist();
     for(int i = 0; i < 3; i++)
     {
         origin[i] = org[i];
@@ -1920,7 +1924,7 @@ void viewport()
         View& v = st.view;
         const float y = st.cam.yaw * deg, p = st.cam.pitch * deg;
         v.fwd = glm::vec3{za::cos(p) * za::cos(y), za::cos(p) * za::sin(y), -za::sin(p)};
-        v.org = st.cam.focus - v.fwd * st.cam.dist;
+        v.org = st.cam.focus - v.fwd * qolCamDist();
         v.right = glm::normalize(glm::cross(v.fwd, glm::vec3{0.f, 0.f, 1.f}));
         if(!(glm::length(v.right) > 0.5f))
         {
@@ -1947,6 +1951,10 @@ void viewport()
         return;
     }
     poseGeometry(); // (with this frame's view)
+    if(st.tool == Tool::PoseKeys)
+    {
+        (void)drawnSkeleton(st.F); // (Pose Keys: the bones, picks and proxies on the pose the game drew; rigqol)
+    }
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
     const glm::vec2 m{io.MousePos.x, io.MousePos.y};
     const bool overUi = io.WantCaptureMouse;
@@ -1954,8 +1962,9 @@ void viewport()
     // Hover
     vs.hoverPart = st.dragging || overUi ? vs.hoverPart : hitHandle(m);
     st.hoverBone = overUi || st.dragging ? -1 : pickBone(m);
-    // Clicks
-    if(!overUi && !io.KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    // Clicks (a modal G / R takes them: rigqol)
+    const bool modal = qolModalMouse(m);
+    if(!modal && !overUi && !io.KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
     {
         const int posePick = vs.hoverPart < 0 ? pickPosePart(m) : -1;
         if(vs.hoverPart < 0 && romClick(m))
@@ -2124,9 +2133,14 @@ void viewport()
     }
     // Drawing: the mesh, the bones, the ghosts, the limits, the proxies, the targets, the handle, the brush, the names.
     evaluate(st.frame, st.F, st.P, true);
+    if(st.tool == Tool::PoseKeys)
+    {
+        (void)drawnSkeleton(st.F); // (as above: the overlays follow the drawn pose)
+    }
     drawMesh(dl);
     drawOnion(dl);
     drawGhosts(dl); // (the strike timeline's onion skin, the IK ghost)
+    qolDraw(dl);    // (the posing helpers' ghost, grid labels, problems, the modal's readout)
     if(romNew())
     {
         romDraw(dl); // (Range of Motion: the authored rig's bones and its joint's limits)

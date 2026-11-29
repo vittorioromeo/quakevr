@@ -4,6 +4,7 @@
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
+#include "vr_agarms.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_agpose.hpp"
@@ -324,6 +325,16 @@ struct AimFields
     int at{-1}, on{-1};
 };
 AimFields aimFields;
+
+// The subject's bones as the game drew them last (vr_animsmooth's rows; rigstudio::drawn): Pose Keys' overlays.
+struct DrawnPose
+{
+    int frame{-1};
+    int ent{0};
+    int numBones{0};
+    rigpose::Rigid F[maxBones];
+};
+DrawnPose drawnPose; // seat-shared: the Rig Studio's one subject (flat screen only)
 
 void tellAim(edict_t* e)
 {
@@ -2820,6 +2831,18 @@ bool swapExternal(Snapshot& s, Snapshot& back)
         st.aim.atCamera = false; // (put back where it was: no longer on the camera)
         return true;
     }
+    if(s.setEntry)
+    {
+        back.setEntry = true;
+        back.posesText = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
+        back.gripsText = za::String{vr_agrunt_grips.string ? vr_agrunt_grips.string : ""};
+        back.stretchText = za::String{vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : ""};
+        back.what = s.what;
+        Cvar_SetQuick(&vr_agrunt_poses, s.posesText.cStr());
+        Cvar_SetQuick(&vr_agrunt_grips, s.gripsText.cStr());
+        Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretchText.cStr());
+        return true;
+    }
     if(s.posesEntry)
     {
         back.posesEntry = true;
@@ -2915,6 +2938,49 @@ void pushPoseUndo(int code)
     s.what = "pose key";
     st.undo.pushBack(ZA_MOVE(s));
     st.redo.clear();
+}
+
+void pushSetUndo(const char* what)
+{
+    Snapshot s;
+    s.setEntry = true;
+    s.posesText = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
+    s.gripsText = za::String{vr_agrunt_grips.string ? vr_agrunt_grips.string : ""};
+    s.stretchText = za::String{vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : ""};
+    s.what = what;
+    st.undo.pushBack(ZA_MOVE(s));
+    st.redo.clear();
+}
+
+bool drawnSkeleton(rigpose::Rigid* F)
+{
+    // An authored rig's model (the armed humanoids'): drawn by vr_rig2_game.cpp, its bones as drawn (the arms and legs laid on)
+    rigpose::Rigid G[maxBones];
+    bool all = st.rig && st.rig->authored && st.subject > 0 && st.numBones > 0;
+    for(int b = 0; b < st.numBones && all; b++)
+    {
+        all = rig2::drawnBone(st.subject, b, G[b].rot, G[b].pos);
+    }
+    for(int b = 0; b < st.numBones && all; b++)
+    {
+        F[b] = G[b];
+    }
+    if(all)
+    {
+        return true;
+    }
+    if(drawnPose.frame < 0 || host_framecount - drawnPose.frame > 2 || drawnPose.numBones != st.numBones || !st.rig || !st.model ||
+        drawnPose.ent != st.subject)
+    {
+        return false;
+    }
+    for(int b = 0; b < st.numBones; b++)
+    {
+        F[b] = drawnPose.F[b];
+        // (an armed humanoid's arm bones: as its arms were solved and skinned; the rows' ease as drawn)
+        (void)agarms::drawnArmBone(st.subject, st.model, *st.rig, b, F[b].rot, F[b].pos);
+    }
+    return true;
 }
 
 void pushPosesUndo(const char* what)
@@ -3204,6 +3270,7 @@ void close()
     st.dragging = false;
     st.dragKind = 0;
     alignCancel(); // (an Align under way: its preview dropped, the key as it was)
+    qolClose();    // (the grid gone, the views and any preview put back: rigqol)
     imgui::want(false);
     rigseq::setStudio(0, nullptr, 0, false);
     restoreSettings();
@@ -3961,6 +4028,7 @@ void init()
     romInit();    // the Range of Motion's (vr_rigstudio_rom.cpp)
     aimLineInit(); // the aim lines' and Align's (vr_rigstudio_aimline.cpp)
     strikeInit();  // the strike timeline's and the ghosts' (vr_rigstudio_strike.cpp)
+    qolInit();     // the posing helpers' (vr_rigstudio_qol.cpp)
     rigseq::registerCommands();
 }
 
@@ -3984,10 +4052,15 @@ void beforeLoad()
     st.note = posestudio::Note{};
     st.noteFrame = -1;
     st.aim.placed = false; // (ahead of the new stage)
+    qolBeforeLoad();
 }
 
 bool qcHold(int ent, int kind, int klass, glm::vec3& out)
 {
+    if(st.open && ent != st.subject && qolHold(ent, kind, klass, out))
+    {
+        return true; // (a Compare grid humanoid: held in the key; rigqol)
+    }
     if(!st.open || ent != st.subject || st.subject <= 0)
     {
         return false;
@@ -4070,6 +4143,7 @@ void serverFrame()
     {
         holdSubject(e);
     }
+    qolServerFrame(); // (the Compare grid: rigqol)
     strikeServerFrame();
 }
 
@@ -4205,6 +4279,7 @@ void clientFrame()
     animTestTick();
     strikeTestTick();
     aimLineFrame(); // (Align to Target's steps and its test's)
+    qolFrame();     // (the posing helpers: rigqol)
 }
 
 bool pinned(const entity_t* e, const void* aliashdr, short* pose1, short* pose2, float* blend)
@@ -4237,6 +4312,42 @@ void note(const posestudio::Note& n)
         st.noteFrame = host_framecount;
         ghostNote();
     }
+    else if(st.open)
+    {
+        qolNote(n); // (a Compare grid humanoid's arms: rigqol)
+    }
+}
+
+bool wantsDrawn(const entity_t* e)
+{
+    return st.open && st.subject > 0 && cl_entities && e == &cl_entities[st.subject] && st.tool == Tool::PoseKeys;
+}
+
+void drawn(const entity_t* e, int numBones, const rigpose::Rigid* posed, const rigpose::Rigid* kick)
+{
+    if(!wantsDrawn(e) || numBones > maxBones)
+    {
+        return;
+    }
+    drawnPose.frame = host_framecount;
+    drawnPose.ent = st.subject;
+    drawnPose.numBones = numBones;
+    for(int i = 0; i < numBones; i++)
+    {
+        // (as the rows draw it: p' = K (R p + t) + k)
+        rigpose::Rigid d = posed[i];
+        if(kick)
+        {
+            d.rot = glm::normalize(kick[i].rot * posed[i].rot);
+            d.pos = kick[i].rot * posed[i].pos + kick[i].pos;
+        }
+        drawnPose.F[i] = d;
+    }
+}
+
+float fov(float basefov)
+{
+    return qolFov(basefov);
 }
 
 } // namespace qvr::rigstudio

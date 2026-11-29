@@ -1723,6 +1723,13 @@ bool get(int c, Key& out)
     return shippedOf(c, out);
 }
 
+Key shippedValue(int c)
+{
+    Key k;
+    (void)shippedOf(editTarget(c), k);
+    return k;
+}
+
 Key value(int c)
 {
     Key k;
