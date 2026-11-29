@@ -8159,6 +8159,9 @@ particles and small gibs on the Quest standalone preset, maybe 0.6x the usual". 
   3. **The drawn arms' eye**: `.vr_embed_armseen*` / `.vr_embed_armeye` (vr_axestick.cpp) are copied from the last drawn
      frame's avatar every tick; the first drawn frame after a load varies, so the eye differed at one early tick (1 run of
      10). Now copied only while a hand holds an embedded blade (vr_embedhold.qc, their one reader), else zero.
+  4. **The new-props budget** (questspikes2, came in with the merge of origin/next): vr_box3d_new_props_ms puts new
+     prop bodies off to later frames by wall-clock time spent; combat_48's monsters differed from tick 0 in 3 of 3
+     runs. In fixed frames (motion::gameClockFixed) the budget is off: all at once, as before it (vr_box3d_props.cpp).
 - **Fix** (host.c `Host_FixedClockStart`, `VR_FixedClockStarts` / `motion::fixedClockStarts`): once a process, when
   vr_fixed_frames is found on (at a frame's start, or after frame 0's commands), realtime goes on from its next whole
   second (1.0 at start-up), the tick accumulator from nothing, and frame 0's rest is a fixed frame (its length, one tick).

@@ -6,6 +6,7 @@
 #include "vr_box3d_internal.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_cvars.hpp"
+#include "vr_motion.hpp"
 #include "vr_tunables.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -1081,8 +1082,10 @@ void syncEntities(float dt)
     };
     // questspikes2: a burst's new prop bodies (a crowd's gibs, a blast's debris: up to 8 ms of the Quest's frame) made
     // while the frame's new bodies (props and ragdolls) have taken less than vr_box3d_new_props_ms (the first always);
-    // the rest the next frames, in edict order.
-    const double newPropsMs = za::max(vr_box3d_new_props_ms.value, 0.f);
+    // the rest the next frames, in edict order. Not in a test's fixed frames (vr_fixed_frames 1): the budget is wall-clock
+    // time, so which bodies waited would vary from run to run (combat_48's monsters apart from the first tick, qcleak
+    // ROUND26); all at once there, as before.
+    const double newPropsMs = qvr::motion::gameClockFixed() ? 0.0 : za::max(vr_box3d_new_props_ms.value, 0.f);
     double newSpentMs = 0.0;
     int newProps = 0;
     world->syncingEntities = true;
