@@ -7426,6 +7426,19 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+
+## seatlocal: "the local player" per seat in splitscreen (branch agent/seatlocal, 2026-11-29)
+
+His splitscreen items 1, 3, 4, 6 (and 7: "fix them systematically"). One class: code meaning "the local player" read one
+thing for every seat. Fixed: the parry's knock on the hands (`vr_view.cpp`, now `seat::Part::HandImpact`), the buzzes due
+(`vr_input.cpp`, `Part::Haptics`), each pad's rumble from the sounds its own seat hears best (snd_dma.c `channel_t::seat`,
+snd_mix.c `S_SeatShares` / `S_SeatLevels` / `S_GetSeatFreqLevels`, in_sdl.c), the slide read as entity 1's for every seat
+(`vr_flatmove.cpp slide::state(1)` -> `slide::state(cl.viewentity)`: the slide FOV bonus, view, pose, sounds). Item 3 not
+reproduced headless (the real draw shows seats 2-4's own body and hands with their masks). Guard: qvr_checks seat_state's
+local-player review (`Misc/quakevr/seat_local_reviewed.txt`, 57 verdicts; the one mix's levels read only in snd_mix.c).
+Test: `Misc/quakevr/seat_local_test.sh` (`vr_seat_local_test 2|3|4 sound`, Quake/vr/vr_seatlocal.cpp), the seat matrix.
+Open: seat 1's speed FOV eases to x1.011 while seat 2 sprints in place (seat 1 still; source not found). Details:
+SPLITSCREEN.md section 40.
 ## thrusttune: the bayonet thrust a per-kind Bayonet Thrust pose in the Rig Studio, its timing tunable, a loop to watch it (branch agent/thrusttune, 2026-11-29)
 
 His words (fb1127n/words_1129c.md, flat item 2): the armed humanoids' bayonet thrust "is a good start, but it needs

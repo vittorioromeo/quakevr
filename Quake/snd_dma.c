@@ -70,6 +70,9 @@ static vec3_t	snd_seatorg[MAX_SPLITSEATS];
 static vec3_t	snd_seatright[MAX_SPLITSEATS];
 // seat-shared: (the same)
 static int		snd_seatent[MAX_SPLITSEATS];
+// QVR: seatlocal: each listener's seat (channel_t's seat: the seat hearing it best, whose controller its level rumbles)
+// seat-shared: (the same)
+static int		snd_seatidx[MAX_SPLITSEATS];
 // QVR: splitscreen phase 8: each listener under water (its leaf's contents; seat 0's cl.forceunderwater too): the channels
 // it hears best are muffled alone (channel_t's seatwater: snd_mix.c paints them apart and filters them).
 // seat-shared: (the same)
@@ -664,6 +667,7 @@ void SND_Spatialize (channel_t *ch)
 			{
 				ch->leftvol = ch->rightvol = ch->master_vol; // (a seat's own player's sound)
 				ch->seatwater = snd_seatwater[i];
+				ch->seat = snd_seatidx[i]; // (seatlocal: his alone: his pain, his shots, his steps rumble his pad)
 				return;
 			}
 		}
@@ -680,6 +684,7 @@ void SND_Spatialize (channel_t *ch)
 				left = ch->leftvol;
 				rgt = ch->rightvol;
 				ch->seatwater = snd_seatwater[i]; // (muffled as the seat hearing it best hears it)
+				ch->seat = snd_seatidx[i];
 			}
 		}
 		VectorCopy (org, listener_origin);
@@ -688,6 +693,7 @@ void SND_Spatialize (channel_t *ch)
 		ch->rightvol = rgt;
 		return;
 	}
+	ch->seat = -1;
 	SND_SpatializeOne (ch);
 }
 
@@ -1112,6 +1118,7 @@ static void S_UpdateAmbientSounds (void)
 		}
 
 		chan->leftvol = chan->rightvol = chan->master_vol = (int) levels[ambient_channel];
+		chan->seat = -1; // QVR: seatlocal: the place's own (wind, water): no seat's pad rumbles with it
 	}
 }
 
@@ -1255,7 +1262,7 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 	VectorCopy(forward, listener_forward);
 	VectorCopy(right, listener_right);
 	VectorCopy(up, listener_up);
-	snd_seatlisteners = CL_SeatListeners (snd_seatorg, snd_seatright, snd_seatent); // QVR: splitscreen (0: one listener)
+	snd_seatlisteners = CL_SeatListeners (snd_seatorg, snd_seatright, snd_seatent, snd_seatidx); // QVR: splitscreen (0: one listener)
 	VR_SndListener (listener_origin, listener_forward, listener_right, listener_up); // QVR: the head (vr/vr_audio.cpp)
 
 // update general area ambient sound sources

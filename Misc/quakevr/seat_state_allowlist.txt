@@ -2141,7 +2141,6 @@ Quake/vr/vr_input.cpp|menuGestures
 Quake/vr/vr_input.cpp|menuWasOver
 Quake/vr/vr_input.cpp|moveAxes
 Quake/vr/vr_input.cpp|moveHeld
-Quake/vr/vr_input.cpp|pendingHaptics
 Quake/vr/vr_input.cpp|playbackCommands
 Quake/vr/vr_input.cpp|previous
 Quake/vr/vr_input.cpp|primaryDown
@@ -3461,7 +3460,6 @@ Quake/vr/vr_upscale.cpp|warned
 Quake/vr/vr_view.cpp|clientStateReset
 Quake/vr/vr_view.cpp|clones
 Quake/vr/vr_view.cpp|flagsPatchedFor
-Quake/vr/vr_view.cpp|handImpacts
 Quake/vr/vr_view.cpp|magProbeLast
 Quake/vr/vr_view.cpp|magProbeMode
 Quake/vr/vr_view.cpp|rvPrinted
