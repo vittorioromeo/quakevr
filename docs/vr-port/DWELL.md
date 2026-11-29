@@ -640,6 +640,7 @@ frame sequences; reading aids only, nothing pasted). Files `QC/dwell/` (GPL-2, h
   weapons.txt slot 54 (left empty: slots 55 and 56 keep their numbers and his `vr_wofs_*_56/57`). `weapon_rifle` stays a
   Copper/Dwell detection signal (`vr_rules.cpp`). Test: `vr_ad_test 208` (dwell_weapons_test.sh). The Rifle notes
   below are history.
+- **Identity (weaponident, 2026-11-30)**: a variant is the record's own and never derived from what the player owns; weapons sharing an id coexist (WEAPON_IDENTITY.md).
 - **Kept with the weapon**: `.wi_dwvar` is now a weapon-record field beside `wi_adup` (`vr_weaponinst.qc`), copied by
   `WeaponInst_Clone`, saved with the record; across a level change and a coop rejoin through **parm76** (new:
   `DW_PackWeaponVariants`, 2 bits a record, the hands' then the holsters'; `vr_progs.hpp` `lastExtSpawnParm` 76). An AD

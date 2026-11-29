@@ -1,0 +1,9 @@
+# weaponident: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Every weapon that shares a weapon id
+# with another laid in front of you as the toolgun lays them (vr_ad_test 236): the Super Shotgun, Dwell's Rotary Shotgun and
+# AD's Widowmaker; the Thunderbolt, Dwell's Crystal Lance and AD's Plasma Gun; the axe and AD's. Dwell's need Dwell installed.
+title Weapons sharing a slot: each stays itself
+map vrtesthall
+god
+notarget
+cmd vr_ad_test 236
+hint Take them in any order (a Thunderbolt after the Crystal Lance, the Plasma Gun after both), holster one and draw it back, switch weapons and back, save and load: each keeps its own look and shot. The weapon key gives the last one of its kind you held.

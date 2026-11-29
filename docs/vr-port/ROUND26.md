@@ -9829,6 +9829,36 @@ time, no progs.dat. Details, the file map and the release flavour: QC_TO_CPP.md 
   spawnflag_consts.txt): the same quakevr.fgd byte for byte. tests_for.py re-pointed. Kit build.sh: the QC compile only
   for a tree that still has QC/progs.src.
 - **Results** (QC_TO_CPP.md section 10): the whole suite before/after, 325 cases each: 313 the same, 12 differing, all flaky by the 3-run rule (reload_worldparts 2/3, the rest 3/3). After the regeneration and the merge: 0 warnings; old saves load; saveload_test 30/0, reload 116/0, vr_ad_test 231 18/0, dwell_weapons_test 15/0 (226 dwcoexist 20/0), test_numbers 0 problems, the same quakevr.fgd. Release flavour: built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour. Android development build: built. Linux/flatpak: not built here.
+## weaponident: every weapon its own identity; no weapon ever turns into another (branch agent/weaponident, 2026-11-30)
+
+His words (2026-11-30): "when I tried to pick up a thunderbolt it became a crystal lance in my hand. All these weapons should
+be completely separate and work together in the same map. Please find a systematic fix". The rule, the inventory and how to
+add a mod weapon: **docs/vr-port/WEAPON_IDENTITY.md**.
+- **Cause:** variantowned's rule (2026-11-24): once the player owned the Lance, `WeaponInst_Owned` made every lightning gun
+  record he held or holstered the Lance, on every path and each frame (PlayerPostThink's `WeaponInst_OwnedSync`); the same
+  for the Rotary Shotgun over super shotguns. weaponfix exempted AD-upgraded records only.
+- **Now (vr_weaponinst.cpp):** a weapon is its slot's id plus its record's tags of that kind (`WeaponInst_Ident`); only
+  explicit events set them (pickups: `DW_VariantGiven` writes the pickup's variant, a plain gun's 0, for every taker;
+  `AD_UpgradeGiven`; props; cheats). `WeaponInst_Owned` keeps the record (and remembers it). New records (weapon keys,
+  next/prev, gives, drops, an empty hand's clip) are exactly the last one of their kind he had in his hands
+  (`WeaponInst_OwnedNew`; `vr_owned_vars`: Rotary 1, Lance 2, AD's upgrades 4/8/16; parm76 bits 16-20, was 16-17). The
+  weapon key's record is no longer a clone carrying the old record's AD upgrades. No save or net version change: the
+  record fields, `vr_owned_vars` and parm76 are as they were (two more bits in parm76; an old save's read as before).
+- **Guard:** `WeaponInst_OwnedSync(p, TRUE)` each frame changes nothing; a held/holstered record whose identity changed
+  with no pickup or swap prints `weaponident: ... with no pickup or swap` and counts (`WeaponInst_IdentChanges`);
+  explicit in-place changes call `WeaponInst_IdentChanged`.
+- **Tests:** `weaponident_test.sh` (vr_ad_test 235, `Quake/game/weaponident_test.cpp`): the weapons sharing an id found from
+  `DW_VariantFor`/`AD_UpgradeFor` (8 here: axe x2, super shotgun x3, lightning gun x3), laid as the toolgun lays them,
+  14 ordered pairs taken by both hands, holstered and drawn, a weapon key away and back, 4 frames on; six at once in the
+  holsters saved and loaded, twice: stock 238/0, `-game ad` 238/0. vr_ad_test 231 dwowned 24/0 and 232 dwowned2 3/0 (after a
+  level change; updated: a plain pickup/prop stays plain, the Lance taken again where a check needs it remembered),
+  dwell_weapons_test.sh 18/0 (226 dwcoexist 20/0: its "Lance owned" check is now "a weapon key's new lightning gun is the
+  last one taken"), `mp_test.py variantowned` 8/0. Debug > Tests: "Weapon Identity: Lay Every Weapon Sharing an Id"
+  (vr_ad_test 236, scene `weaponident`) and "Weapon Identity Check".
+- **Decisions:** no per-mod pickup rule kept: nothing in Dwell says a Lance replaces the thunderbolt (variantowned was our
+  own rule for a lost record, kept as the new-record rule). Without holsters (flat play, holsters off) the inventory is the
+  items bits, so with three lightning guns the weapon key gives the last one he had (holsters keep each). MG3's bloody
+  shotguns stay MG3's player-wide upgrade (explicit at pickup, no record). The guard only reports (never changes a record).
 
 ## gamedebug: line-tables-only debug info for Quake/game (branch agent/gamedebug, 2026-11-30)
 

@@ -2244,6 +2244,7 @@
       ..\..\Quake\game\waypoints\map_dm4.cpp;
       ..\..\Quake\game\waypoints\map_dm5.cpp;
       ..\..\Quake\game\waypoints\map_dm6.cpp;
+      ..\..\Quake\game\weaponident_test.cpp;
       ..\..\Quake\game\weapons.cpp;
       ..\..\Quake\game\weapons_test.cpp;
       ..\..\Quake\game\world.cpp;

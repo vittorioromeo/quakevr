@@ -707,13 +707,11 @@ void DW_VariantGiven (int xPickup, int p, float xHand)
 	{
 		QCPP_LEAVE(); return;
 	}
-	// if(!(p.flags & FL_CLIENT)) { inst.wi_dwvar = xPickup.vr_dw_var; } // (not a player's: the pickup's, as before)
-	if (!QI((float)((int)E(p)->flags & (int)G->FL_CLIENT_)))
-	{
-		QSETF(inst, fld::wi_dwvar, 828431, E(xPickup)->vr_dw_var);
-	}
-	// WeaponInst_Owned(p, VRGetEntWeapon(p, xHand), inst);
+	// weaponident (2026-11-30): the pickup's identity, a player's too (a plain gun's 0: never the variant he had before)
+	QSETF(inst, fld::wi_dwvar, 828431, E(xPickup)->vr_dw_var);
+	// WeaponInst_Owned(p, VRGetEntWeapon(p, xHand), inst); (a player's: remembered as the last of its kind)
 	qc::WeaponInst_Owned(p, (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand)), inst);
+	qc::WeaponInst_IdentChanged(p, inst);
 	// if(inst.wi_dwvar) { inst.wi_adup = 0; }
 	if (E(inst)->wi_dwvar != 0.0f)
 	{
@@ -943,7 +941,8 @@ float DW_PackWeaponVariants (int p)
 		i = i + 1.0f;
 	}
 	// return packed + (p.vr_owned_vars & 3) * k; // (the variants he owns, bits 16-17: vr_weaponinst.qc WeaponInst_Owned)
-	return QRET(packed + ((float)((int)E(p)->vr_owned_vars & (int)3.0f) * k));
+	// weaponident (2026-11-30): bits 16-20, the kinds' last weapons (Rotary 1, Lance 2, AD's upgrades 4/8/16 by AD_UpgradeRow)
+	return QRET(packed + ((float)((int)E(p)->vr_owned_vars & 31) * k));
 }
 
 // dwell/dw_items.qc:305
@@ -1042,10 +1041,10 @@ void DW_UnpackWeaponVariants (int p0, float p1)
 		QCPP_COUNT(2, 828654);
 		F(l_i) = F(l_i) + 1.0f;
 	}
-	// p.vr_owned_vars = p.vr_owned_vars | (xPacked & 3);
+	// p.vr_owned_vars = p.vr_owned_vars | (xPacked & 31); (weaponident: the kinds' last weapons, bits 16-20)
 	QCPP_COUNT(8, 828656);
 	I(87925) = QCPP_LOAD(I(l_p), fld::vr_owned_vars);
-	F(87930) = (float)((int)F(l_xPacked) & (int)F(633));
+	F(87930) = (float)((int)F(l_xPacked) & 31);
 	F(87925) = (float)((int)F(87925) | (int)F(87930));
 	I(87930) = QCPP_ADDRESS(I(l_p), fld::vr_owned_vars, 828659);
 	QCPP_STOREP(I(87930), I(87925));
