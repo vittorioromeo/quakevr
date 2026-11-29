@@ -1225,8 +1225,8 @@ struct qglobals
 	float cvarh_vr_agrunt_ragfire_error; // 1692
 	float cvarh_vr_agrunt_ragfire_head; // 1693
 	float cvarh_vr_agrunt_ragfire_held; // 1694
-	float cvarh_vr_agrunt_ragfire_interval; // 1695
-	float cvarh_vr_agrunt_ragfire_nail_interval; // 1696
+	float cvarh_vr_agrunt_ragfire_rate; // 1695
+	float cvarh_retired_1696; // 1696 (was vr_agrunt_ragfire_nail_interval: kept so the globals after it stay at their offsets)
 	float cvarh_vr_agrunt_ragfire_steer; // 1697
 	float cvarh_vr_agrunt_ragfire_wrist; // 1698
 	float cvarh_vr_agrunt_ragweapon_check; // 1699

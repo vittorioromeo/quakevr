@@ -51,8 +51,12 @@ gun's (a visible mismatch at close range) and holds its fire when even that woul
   `vr_agrunt_ragfire_steer` (30), then off by up to `vr_agrunt_ragfire_error` (5) at random, on top of the gun's spread.
   The kinds not driven alive (AD's soldiers outside the active classes) get no reach: they fire only when the gun
   happens to point near.
-- **Rate**: one shot every `vr_agrunt_ragfire_interval` (1.6 s; nails `_nail_interval` 0.6 s), up to half again at
-  random, the first an interval after it became a ragdoll.
+- **Rate** (ragrate, replacing `vr_agrunt_ragfire_interval` and `_nail_interval`, which old configs may still set: ignored):
+  the held weapon's own standing rate times `vr_agrunt_ragfire_rate` (0.75: a bit slower than standing; slider "Ragfire:
+  Fire Rate"). Standing, a gun fires once per attack then waits `(1 + random()) / vr_agrunt_ai_firerate` (the AI's
+  firerate and skill included); a burst gun (nailgun, nail pistol) fires its animation's frames 0.1 s apart, five to a
+  burst, then waits the same. As a ragdoll every wait is divided by the rate (a shotgun 1.33 to 2.67 s, a nailgun's
+  frames 0.133 s apart), with the standing jitter; the first shot comes one such wait after it became a ragdoll.
 - **Never itself, never through the floor**: the grip-to-muzzle line must be clear (the gun lying across the floor or a
   wall holds), and the muzzle-to-target line along the chosen direction must reach the target or the target's distance
   without hitting the world or another monster (else held, looked at again in 0.2 s); `VR_AG_ShootProp`'s own friend
