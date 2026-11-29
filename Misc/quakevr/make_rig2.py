@@ -308,6 +308,11 @@ HKNIGHT_SKELETON = [
 # made frame 0 is), the crossbow knight's shoulders the death guard's moved with its chest (one body, its arms posed
 # otherwise: vertex 51, the chest's front, 1 back, 1.6 left); joints, limits and blends
 # the knight's (his build: the death guard 51.4 tall, 25 wide; the knight 49.2, 24.4).
+# (adrigs2: the crossbow knight's elbows, wrists, hands' ends and left shoulder at its mesh's own joints, not the seeds'
+# (its right elbow was mid-forearm): each the death guard's joint carried by the rigid fit of the seam ring between the
+# two bones' regions on their shared body (scratch adrigs2_seams.py, ROUND26 "adrigs2"); its right shoulder kept (the
+# ring's place 0.8 in and up flipped more of the armpit); its right elbow's blend 3.0 (1.6 flipped the squashed elbow's
+# inside as it straightened): upper arm/forearm right 5.6/7.9 (AD's mesh squashed that forearm), left 6.9/11.4)
 DGUARD_SKELETON = [
     {'name': 'pelvis', 'parent': None, 'joint': 'root', 'pivot': (2.1, -0.5, -2.2), 'end': (2.0, -0.4, 3.0)},
     {'name': 'spine', 'parent': 'pelvis', 'joint': 'ball', 'pivot': (2.0, -0.4, 3.0), 'end': (1.6, -0.2, 9.5), 'blend': 3.0, 'radius': 12.0, 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-35, 45), 'sy': (-25, 25), 'tw': (-35, 36)},
@@ -336,14 +341,14 @@ DCROSSBOW_SKELETON = [
     {'name': 'chest', 'parent': 'spine', 'joint': 'ball', 'pivot': (1.2, 1.7, 9.4), 'end': (4.5, 2.4, 18.8), 'blend': 3.0, 'radius': 12.0, 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-20, 36), 'sy': (-20, 20), 'tw': (-40, 40)},
     {'name': 'neck', 'parent': 'chest', 'joint': 'ball', 'pivot': (4.5, 2.4, 18.8), 'end': (5.4, 2.9, 21.0), 'blend': 1.2, 'radius': 6.0, 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-25, 35), 'sy': (-25, 25), 'tw': (-35, 35)},
     {'name': 'head', 'parent': 'neck', 'joint': 'ball', 'pivot': (5.4, 2.9, 21.0), 'end': (6.9, 3.8, 26.0), 'blend': 1.0, 'radius': 6.0, 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-25, 15), 'sy': (-20, 20), 'tw': (-20, 20)},
-    {'name': 'clavicle_l', 'parent': 'chest', 'joint': 'ball', 'pivot': (2.5, 3.6, 16.7), 'end': (2.5, 10.1, 16.7), 'blend': 2.0, 'radius': 6.0, 'fwd': (1, 0, 0), 'side': (0, 0, 1), 'sx': (-15, 35), 'sy': (-15, 35), 'tw': (-65, 45)},
-    {'name': 'upperarm_l', 'parent': 'clavicle_l', 'joint': 'ball', 'pivot': (2.5, 10.1, 16.7), 'end': (5.8, 10.1, 9.0), 'blend': 3.5, 'radius': 7.5, 'neutral': (0, 0.17, -1), 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-60, 46), 'sy': (-15, 50), 'tw': (-40, 20)},
-    {'name': 'forearm_l', 'parent': 'upperarm_l', 'joint': 'hinge', 'pivot': (5.8, 10.1, 9.0), 'end': (11.1, 1.5, 3.0), 'refine': True, 'blend': 1.6, 'radius': 4.5, 'range': (0, 125)},
-    {'name': 'hand_l', 'parent': 'forearm_l', 'joint': 'ball', 'pivot': (11.1, 1.5, 3.0), 'end': (12.7, -1.1, 1.0), 'refine': True, 'blend': 0.6, 'radius': 3.5, 'fwd': (0, 0, 1), 'side': (0, -1, 0), 'sx': (-30, 30), 'sy': (-30, 30), 'tw': (-30, 30)},
+    {'name': 'clavicle_l', 'parent': 'chest', 'joint': 'ball', 'pivot': (2.5, 3.6, 16.7), 'end': (3.8, 10.1, 14.3), 'blend': 2.0, 'radius': 6.0, 'fwd': (1, 0, 0), 'side': (0, 0, 1), 'sx': (-15, 35), 'sy': (-15, 35), 'tw': (-65, 45)},
+    {'name': 'upperarm_l', 'parent': 'clavicle_l', 'joint': 'ball', 'pivot': (3.8, 10.1, 14.3), 'end': (5.3, 10.3, 7.6), 'blend': 3.5, 'radius': 7.5, 'neutral': (0, 0.17, -1), 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-60, 46), 'sy': (-15, 50), 'tw': (-40, 20)},
+    {'name': 'forearm_l', 'parent': 'upperarm_l', 'joint': 'hinge', 'pivot': (5.3, 10.3, 7.6), 'end': (9.5, 3.2, -0.1), 'refine': True, 'blend': 1.6, 'radius': 4.5, 'range': (0, 125)},
+    {'name': 'hand_l', 'parent': 'forearm_l', 'joint': 'ball', 'pivot': (9.5, 3.2, -0.1), 'end': (10.6, 2.5, -4.1), 'refine': True, 'blend': 0.6, 'radius': 3.5, 'fwd': (0, 0, 1), 'side': (0, -1, 0), 'sx': (-30, 30), 'sy': (-30, 30), 'tw': (-30, 30)},
     {'name': 'clavicle_r', 'parent': 'chest', 'joint': 'ball', 'pivot': (2.5, -0.9, 16.7), 'end': (2.5, -7.4, 17.2), 'blend': 2.0, 'radius': 6.0, 'fwd': (1, 0, 0), 'side': (0, 0, 1), 'sx': (-15, 35), 'sy': (-15, 35), 'tw': (-65, 45)},
-    {'name': 'upperarm_r', 'parent': 'clavicle_r', 'joint': 'ball', 'pivot': (2.5, -7.4, 17.2), 'end': (5.0, -12.8, 9.0), 'blend': 3.5, 'radius': 7.5, 'neutral': (0, -0.17, -1), 'fwd': (1, 0, 0), 'side': (0, -1, 0), 'sx': (-35, 46), 'sy': (-15, 50), 'tw': (-20, 40)},
-    {'name': 'forearm_r', 'parent': 'upperarm_r', 'joint': 'hinge', 'pivot': (5.0, -12.8, 9.0), 'end': (6.6, -8.6, 7.0), 'refine': True, 'blend': 1.6, 'radius': 4.5, 'range': (0, 125)},
-    {'name': 'hand_r', 'parent': 'forearm_r', 'joint': 'ball', 'pivot': (6.6, -8.6, 7.0), 'end': (7.9, -7.1, 5.5), 'refine': True, 'blend': 0.6, 'radius': 3.5, 'fwd': (0, 0, 1), 'side': (0, 1, 0), 'sx': (-30, 30), 'sy': (-30, 30), 'tw': (-30, 30)},
+    {'name': 'upperarm_r', 'parent': 'clavicle_r', 'joint': 'ball', 'pivot': (2.5, -7.4, 17.2), 'end': (0.9, -12.2, 14.1), 'blend': 3.5, 'radius': 7.5, 'neutral': (0, -0.17, -1), 'fwd': (1, 0, 0), 'side': (0, -1, 0), 'sx': (-35, 46), 'sy': (-15, 50), 'tw': (-20, 40)},
+    {'name': 'forearm_r', 'parent': 'upperarm_r', 'joint': 'hinge', 'pivot': (0.9, -12.2, 14.1), 'end': (5.1, -7.4, 8.9), 'refine': True, 'blend': 3.0, 'radius': 4.5, 'range': (0, 125)},
+    {'name': 'hand_r', 'parent': 'forearm_r', 'joint': 'ball', 'pivot': (5.1, -7.4, 8.9), 'end': (6.7, -5.0, 5.6), 'refine': True, 'blend': 0.6, 'radius': 3.5, 'fwd': (0, 0, 1), 'side': (0, 1, 0), 'sx': (-30, 30), 'sy': (-30, 30), 'tw': (-30, 30)},
     {'name': 'thigh_l', 'parent': 'pelvis', 'joint': 'ball', 'pivot': (-0.9, 3.1, -2.0), 'end': (0.5, 5.0, -14.0), 'blend': 2.6, 'radius': 8.0, 'neutral': (0, 0.08, -1), 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-30, 65), 'sy': (-20, 45), 'tw': (-30, 30)},
     {'name': 'shin_l', 'parent': 'thigh_l', 'joint': 'hinge', 'pivot': (0.5, 5.0, -14.0), 'end': (1.3, 7.3, -21.0), 'refine': True, 'blend': 2.6, 'radius': 6.0, 'axis': (0, 1, 0), 'range': (0, 130)},
     {'name': 'foot_l', 'parent': 'shin_l', 'joint': 'ball', 'pivot': (1.3, 7.3, -21.0), 'end': (4.9, 10.5, -23.5), 'refine': True, 'blend': 1.0, 'radius': 4.0, 'fwd': (0, 0, 1), 'side': (0, 1, 0), 'sx': (-25, 30), 'sy': (-10, 10), 'tw': (-12, 12)},

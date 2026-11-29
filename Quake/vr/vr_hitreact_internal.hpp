@@ -111,6 +111,10 @@ struct ArmedRig
     // vr_agarms_handframes prints it (the hand's vertices' rigid fit from that model's rest to this one's).
     int handFrom[2]{-1, -1};
     float handTurn[2][4]{{1.f, 0.f, 0.f, 0.f}, {1.f, 0.f, 0.f, 0.f}};
+    // Its arms' goals retargeted to another body's arms (agarms::Spec::refLu; adrigs2): each arm's (right, left) shoulder
+    // in this model's rest space as the shared poses' fits put that body's (x y z), its upper arm's and forearm's lengths.
+    // Zero lengths: none. AD's crossbow knight to the death guard's (its right forearm 7.9 in AD's mesh, his 11.1).
+    float armsRef[2][5]{{0.f, 0.f, 0.f, 0.f, 0.f}, {0.f, 0.f, 0.f, 0.f, 0.f}};
 };
 // (the enforcer's: its torso's sides from its lower 0.6, under its shoulder pads; its wrist 20 degrees more, its guns
 // held turned further on its long forearms; its twist share as the grunt's, 0.75 left elbows stuck the wrong way:
@@ -134,11 +138,14 @@ inline constexpr ArmedRig armedRigs[] = {
     // vrdcrossbow.rig2.txt); their own pose kind (agpose::adKnight: one for both, seeded from the knight's). The death
     // guard's sword 544..584, its pommel 566/571, its tip 554/565, its guard's ends 575/578; his fist 511, 519, 521 (the stillest in the sword's space over his living frames,
     // 0.3 rms). The crossbow 772..1119, its stock 1008/1068, its bow's front 917/817, its top and bottom 924/1007; his fist
-    // 494, 495, 502 (0.4 rms). One body, vertex for vertex: the chest's front 51)
+    // 494, 495, 502 (0.4 rms). One body, vertex for vertex: the chest's front 51. The crossbow knight's arms retargeted
+    // to the death guard's (adrigs2): his shoulders (vrdguard.rig2.txt) moved by QC's fit shifts' difference (-1 1.6
+    // -0.3), his arms' bones 6.52/11.08 (right), 6.41/11.21 (left))
     {modelmeta::Id::VrDguard, 585, {511, 519, 521}, {{544, 584}}, 1, {566, 571}, {554, 565}, 575, 578, "upperarm_r",
         "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 4, {-1, 5}, {{1.f, 0.f, 0.f, 0.f}, {0.7457f, 0.5337f, 0.1364f, 0.3749f}}},
     {modelmeta::Id::VrDcrossbow, 1120, {494, 495, 502}, {{772, 1119}}, 1, {1008, 1068}, {917, 817}, 924, 1007, "upperarm_r",
-        "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 4, {4, -1}, {{0.8973f, 0.3567f, -0.2089f, 0.1548f}, {1.f, 0.f, 0.f, 0.f}}},
+        "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 4, {4, -1}, {{0.8973f, 0.3567f, -0.2089f, 0.1548f}, {1.f, 0.f, 0.f, 0.f}},
+        {{2.5f, -7.4f, 17.2f, 6.52f, 11.08f}, {2.5f, 10.1f, 16.7f, 6.41f, 11.21f}}},
 };
 
 // The kind whose pose keys and grips row `a` takes (agpose, aggrip).

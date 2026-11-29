@@ -385,6 +385,10 @@ bool specOf(const ArmedRig& a, const ragdoll::Rig& rig, const aliashdr_t* hdr, a
         const float* q = a.handTurn[side];
         const bool carried = a.handFrom[side] >= 0 && !(q[0] == 1.f && q[1] == 0.f && q[2] == 0.f && q[3] == 0.f);
         s.gripRot[side] = carried ? glm::normalize(glm::quat{q[0], q[1], q[2], q[3]}) : s.gunRot;
+        const float* r = a.armsRef[side];
+        s.refS[side] = glm::vec3{r[0], r[1], r[2]};
+        s.refLu[side] = r[3];
+        s.refLf[side] = r[4];
     }
     s.isGun = isGunOf;
     s.row = &a;
