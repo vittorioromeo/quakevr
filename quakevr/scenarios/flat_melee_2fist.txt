@@ -6,4 +6,4 @@ map vrtesthall
 god
 notarget
 cmd vr_physics_spawn monster_army 72 0
-hint Play with -flatscreenmode, both hands empty. V: both fists raised over your head and brought down together onto the crosshair, one hard hit. Holding something in one hand: V is the one-fist overhand as before. Option: Advanced Options > Movement > Locomotion (Desktop Screen Play) > Quick Melee: Both Fists. Tunables: Debug > Tunables > Flatscreen > Empty-Hand Overhand (V), the Both Fists rows.
+hint Play with -flatscreenmode, both hands empty. V: both fists raised over your head and brought down together onto the crosshair, one hard hit. Holding something in one hand: V is the one-fist overhand as before. Option: Advanced Settings > Movement > Locomotion (Desktop Screen Play) > Quick Melee: Both Fists. Tunables: Debug > Tunables > Flatscreen > Empty-Hand Overhand (V), the Both Fists rows.

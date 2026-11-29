@@ -1,6 +1,6 @@
-// vr_menu.cpp -- the VR menu pages: Options (the merged Options, his words 2026-11-30: VR Settings and Ironwail's Options in one; docs/vr-port/MENUS.md) and Advanced Options, drawn like Ironwail's options
+// vr_menu.cpp -- the VR menu pages: Options (the merged Options, his words 2026-11-30: VR Settings and Ironwail's Options in one; docs/vr-port/MENUS.md) and Advanced Settings, drawn like Ironwail's options
 // pages: scrolling lists of labelled settings, changed with left/right (the sticks in VR), with
-// actions on enter (A). "Advanced Options" (the main menu's Advanced Options, the corner's) lists further pages: the old
+// actions on enter (A). "Advanced Settings" (the main menu's Advanced Settings, the corner's) lists further pages: the old
 // Quake VR settings pages (vr_menu_pages.inc) and the new body, throwing and force grab tweaks,
 // grouped by topic, the long ones split into pages of a screenful or so. In a headset the pages are
 // taller (vr_menu_height, vr_menuui.cpp): more rows at once. Escape (B) goes back a page. With the mouse (and the VR laser pointer, vr_menuui.cpp): the row under
@@ -1193,8 +1193,8 @@ const PageRef vrSettingsParts[] = {pageVrsHeightHands, pageVrsBodyEquipment, pag
 }
 
 // The roots of the pages' tree as Search and the boards' menu paths walk it (breadth first, in this order): the VR
-// Settings and the Advanced Options, each opened on its own (the VR Settings: Options' and the main menu's rows; the
-// Advanced Options: the main menu's Advanced Options row and the corner's button), neither linking the other.
+// Settings and the Advanced Settings, each opened on its own (the VR Settings: Options' and the main menu's rows; the
+// Advanced Settings: the main menu's Advanced Settings row and the corner's button), neither linking the other.
 constexpr int menuRoots[] = {PageMain, PageAdvanced};
 [[nodiscard]] constexpr bool isMenuRoot(int p)
 {
@@ -1371,7 +1371,7 @@ constexpr int helpMaxLines = 7;     // and at most; a longer help turns pages in
 
 // Back (archive/ROUND21.md, "Back where you came from"): the way the player came to the page shown, as a stack of places, the page
 // shown on top: VR pages (their numbers) and, below them, the menus outside the VR pages that they were entered from
-// (outsidePlace: the main menu's VR Settings, Advanced Options or Select Campaign rows, Options > VR
+// (outsidePlace: the main menu's VR Settings, Advanced Settings or Select Campaign rows, Options > VR
 // Settings, a corner button over any menu), and Ironwail's Levels entered from a VR page (the corner's Levels). Back pops
 // the page shown and goes to the place under it, the cursor where it was left (each page's and menu's own). A place
 // already on the stack is gone back to rather than added again (no loops). Nothing under the page: up the menus' tree
@@ -1941,7 +1941,7 @@ void resetHolsters()
 void resetAll(); // (below: after the pages' building)
 [[nodiscard]] int menuLevel();
 
-// The Advanced Options page's last line: this build (VR_BuildVersion), to name in a bug report.
+// The Advanced Settings page's last line: this build (VR_BuildVersion), to name in a bug report.
 [[nodiscard]] const char* buildVersionLine()
 {
     char(&text)[64] = readouts.buildVersion;
@@ -2245,7 +2245,7 @@ int levelOverride = -1;
 // Whether `item` shows at `level`: its own level, and a link's page's.
 [[nodiscard]] bool shownAt(const Item& item, int level)
 {
-    if(item.level > level)
+    if(item.level > level || (item.standalone && !VR_Android())) // (a Quest standalone row: the Quest only, menurows)
     {
         return false;
     }
@@ -5264,7 +5264,7 @@ extern "C" void VR_Menu_Open()
     openFromAnywhere(PageMain);
 }
 
-// The main menu's VR Settings and Advanced Options rows (menu.c).
+// The main menu's VR Settings and Advanced Settings rows (menu.c).
 extern "C" void VR_Menu_OpenFromMain(int advanced)
 {
     if(advanced)
@@ -5352,7 +5352,7 @@ extern "C" void VR_StartHub()
     playHub();
 }
 
-// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Options), opened through the pages
+// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Settings), opened through the pages
 // above it in the tree; menu_vr list: the pages' numbers and places; menu_vr dump: every page's rows.
 void qvr::menu::handCalMatch_f()
 {

@@ -36,7 +36,10 @@
         row(opt::vr_menu_recolor_saturation),
         row(opt::vr_menu_spacing),
         row(opt::vr_menu_height),
+        classic("OPT_MENUBGSTYLE", "Menu Background").flatOnly() // (menurows: from Options > HUD, Haptics and Sound, item 17)
+            .help("What is behind a menu on the desktop screen: the game dimmed, blurred, or nothing."),
         row(opt::scr_menubgalpha),
+        classic("OPT_CONFIRMQUIT").bothModes().help("Ask before quitting."), // (menurows: item 17)
         row(opt::ui_live_preview),
         cycle("Menu Button", vr_menu_button, menuButtonChoices()).help(menuButtonHelp),
         row(opt::vr_menu_remember),
@@ -1371,7 +1374,7 @@ void resetHandMoves()
         action("Save as My Settings", gfxpresets::menuSaveMine)
             .help("Keep the graphics settings as they are now as My Settings, in place of the ones kept. Press it twice."),
         open("Every Graphics Setting", pageIndex(pageGraphics))
-            .help("Each setting on its own page (Advanced Options > Graphics): change any after picking a preset; "
+            .help("Each setting on its own page (Advanced Settings > Graphics): change any after picking a preset; "
                   "the line above then says Custom."),
     };
 }
@@ -1999,7 +2002,19 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_particle_retro_halfres_pixels),
         open("Decals and Gib Blood: Gore", pageIndex(pageGore)).help("Decals and the gibs' blood are on Gore."),
         row(opt::vr_weapon_morph_time),
-        header("Quake Renderer"), // (Ironwail's niche renderer rows, from Options > Display and Graphics: optfix)
+        // (Ironwail's niche renderer rows, from Options > Display and Graphics: optfix; all but Dynamic Lights since menurows,
+        // his words 2026-11-30 item 1)
+        header("Quake Renderer"),
+        classic("OPT_SOFTEMU").bothModes().help("Draws the world in Quake's 256 colours, like the software renderer."),
+        classic("OPT_ENHANCEDMODELS").bothModes().help("The 2021 re-release's smoother models, where the game has them."),
+        classic("OPT_ANIMLERP").bothModes()
+            .help("Monsters' and items' animations smoothed between frames (off: Quake's choppy frames)."),
+        classic("OPT_TEXFILTER").bothModes().help("Smooth (filtered) or chunky (nearest) textures."),
+        classic("OPT_ALPHAMODE").bothModes().help("How see-through surfaces are sorted and blended: faster, or exact."),
+        classic("OPT_PARTICLES").bothModes().help("Particles drawn round (smooth) or square (classic)."),
+        classic("OPT_WATERWARP").bothModes().help("The view warps under water."),
+        classic("OPT_FLASHALPHA").bothModes()
+            .help("How strongly pickups, damage and powerups tint the screen (0: never)."),
         classic("OPT_SOFTEMU_MDL").bothModes()
             .help("8-bit Mode only: models' vertices snapped and wobbling like the software renderer's."),
         classic("OPT_FSAA_MODE").bothModes()

@@ -1,5 +1,5 @@
 #include "vr_alloccount.h"
-// vr_fontstyle.cpp -- the 2D font restyled (Advanced Options > HUD and Menus > Menu, "Fonts"): the console font
+// vr_fontstyle.cpp -- the 2D font restyled (Advanced Settings > HUD and Menus > Menu, "Fonts"): the console font
 // (conchars), Quake's text box pieces (gfx/box_*.lmp) and the main menu's lettering (vr_bigfont.cpp) upscaled 4x when
 // loaded (vr_font_upscale: nearest, Scale4x or 4xBR) and drawn smooth (linear, mipmapped), with an outline and a drop
 // shadow round the letters (vr_font_outline*, vr_font_shadow*). Made again at once as any of these changes, and

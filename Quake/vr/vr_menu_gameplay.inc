@@ -1071,6 +1071,19 @@ void ikStretchReset()
         row(opt::vr_snd_frame),
         command("Spatial Audio Info", "vr_snd_info")
             .help("vr_snd_info: in the console, Steam Audio loaded or not, the voices, the scene and the simulations' times."),
+        // (menurows, his words 2026-11-30 item 15: Options > Voice Chat's Testing section, moved here)
+        header("Voice Chat Testing").developer(),
+        command("Players (Console)", "vr_voicechat_players").developer()
+            .help("vr_voicechat_players: each player's number, whether you hear or muted him, his volume, who talks. Also: "
+                  "vr_voicechat_mute <number or name>, vr_voicechat_player_volume <number or name> <0-4>."),
+        command("Report", "vr_voicechat_report").developer()
+            .help("vr_voicechat_report: what you send (frames, bytes, spurts, the level) and each voice heard (frames played, "
+                  "recovered by FEC, concealed, late, the jitter, the gain at his distance); hosting: vr_voicechat_relay."),
+        command("Self-Test", "vr_voicechat_selftest").developer()
+            .help("vr_voicechat_selftest: Opus and RNNoise in a loop (SNR, bitrate, FEC, concealment, noise) and the jitter buffer."),
+        slider("Voice Budget (Hosting)", "vr_net_voice_bytes", 0.f, 16000.f, 500.f, "%.0f B/s").developer()
+            .help("vr_net_voice_bytes: hosting, each player's voice chat bytes a second at most (at most half his rate cap); "
+                  "frames waiting over 0.3 s are dropped. 0: no voice relayed."),
     };
 }
 

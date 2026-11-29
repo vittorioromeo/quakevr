@@ -1035,7 +1035,7 @@ Single player on the branch: scenario_check PASS (147 scenes, 0 failed), load_mo
 
 What changed:
 
-- **Every balance setting a server rule** (`vr_serverrules.cpp`): the settings under the balance pages (Advanced Options
+- **Every balance setting a server rule** (`vr_serverrules.cpp`): the settings under the balance pages (Advanced Settings
   > Combat, Carrying and Throwing, Arcane Dimensions, World; Movement > Climbing, Grappling Hook, Swimming, Player and
   Monster Hitbox; Options > Gameplay), gathered once from Search's index (`menu::forEachSettingPath`), the gameplay
   preset's rows and the melee timing: 1853. Left out: the preferences (`clientprefs::indexOf`), unsaved settings (no

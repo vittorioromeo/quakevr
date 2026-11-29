@@ -324,7 +324,7 @@ a prerelease as `MAJOR.MINOR.PATCH-beta.N` (or `-rc.N`). Every build reads it:
 
 - the engine (`Windows\VisualStudio\quakevr.props`, QvrBuildVersion, into `qvr_buildver.h`; `Quake\vr\vr.cmake` and
   `vr.mk` for the CMake and Makefile builds): `VR_Version` ("1.0.0", the menus' corner label) and `VR_BuildVersion`
-  (the console's "Quake VR" line, the Advanced Options page's last line, crash reports, saves);
+  (the console's "Quake VR" line, the Advanced Settings page's last line, crash reports, saves);
 - the installer (`Installer\Directory.Build.props`): `QuakeVR-Setup.exe`'s file and assembly version (its window's
   footer, "Installer 1.0.0");
 - a package made by hand (`Windows\package-quakevr.ps1`, `write-package-manifest.ps1`): `manifest.json`'s version;
@@ -338,7 +338,7 @@ corner label "Quake VR: UNLEASHED - v1.0-dev" (the "-dev" fainter). The release 
 tag `v1.0.0` records it. Between releases `VERSION` names the last release (or the one being prepared): a dev build's
 `-dev` plus its commit tell it apart.
 
-**The corner label** (`vr_menu_version`, Options > Advanced Options > HUD and Menus > Menu: "Version Label")
+**The corner label** (`vr_menu_version`, Options > Advanced Settings > HUD and Menus > Menu: "Version Label")
 shows `vMAJOR.MINOR` while PATCH is 0 ("v1.0", "v1.1") and the whole version otherwise ("v1.0.1", "v1.1.0-beta.1").
 
 **When to bump** (in the release's own commit: `-Bump patch|minor|major`, or `-Version x.y.z -BumpVersion`):

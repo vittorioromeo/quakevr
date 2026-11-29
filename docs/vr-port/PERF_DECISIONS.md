@@ -289,7 +289,7 @@ its cell's bucket (up to 64, each a whole 80-byte record read before its early-o
   rest is the marks the cap had dropped, drawn again). archive/ROUND22.md, "Pools piled up: no square holes".
 - **Capped lower (2026-10-12, worktree `decalcap`)**: a pile of 255 marks on one cell (a corpse cut apart in one place)
   cost the frame rate where it was looked at: each of its pixels walks the bucket's whole list. `vr_decal_bucket_max`
-  (32 shipped, 1-255; Advanced Options > Gore, Marks) lists that many a bucket, with the same all-buckets-or-none
+  (32 shipped, 1-255; Advanced Settings > Gore, Marks) lists that many a bucket, with the same all-buckets-or-none
   rule (the oldest of a pile go whole, no holes). World+brush with 768 marks piled on one spot, eyes 2048, unpaced and
   interleaved in one process (4 windows each, 300 frames): 32 1.46-3.35 ms, 255 3.36-6.36 ms, +1.8 to +4.8 ms in every
   pair. The pile is thinner at 32 (its oldest marks gone). Later: bake old marks into per-surface blood layers (option

@@ -340,7 +340,7 @@ void qvr::menu::jumpToAdvanced()
 {
     if(menuLevel() < LevelAdvanced)
     {
-        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(LevelAdvanced)); // (the corner's Advanced Options: the pages it lists)
+        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(LevelAdvanced)); // (the corner's Advanced Settings: the pages it lists)
     }
     if(m_state == m_vr && ui().page == PageAdvanced)
     {
@@ -2170,7 +2170,7 @@ void qvr::menu::ironwailTest_f()
         check(rowChanged(item), va("%s: one step right: marked (%s \"%s\", default \"%s\")", whatS.cStr(), vars[0]->name,
                                     vars[0]->string, vars[0]->default_string));
         const za::Vector<Item> changed = pageChanged();
-        // (its row, or another page's row of its cvar listed first: r_lerpmodels is Advanced Options' Model Animation too)
+        // (its row, or another page's row of its cvar listed first: r_lerpmodels is Advanced Settings' Model Animation too)
         check(za::anyOf(changed.begin(), changed.end(),
                   [&](const Item& c) { return (c.kind == Item::Classic && c.arg == id) || c.cvar == vars[0]; }),
             va("%s: on Changed Settings", whatS.cStr()));
@@ -2679,7 +2679,7 @@ void qvr::menu::jumpToRelighting()
     const int target = pageIndex(pageGraphicsRelighting);
     if(menuLevel() < pages[target].level)
     {
-        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(pages[target].level)); // (as the corner's Advanced Options)
+        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(pages[target].level)); // (as the corner's Advanced Settings)
     }
     if(m_state == m_vr && ui().page == target)
     {
@@ -2784,7 +2784,7 @@ bool qvr::menu::scroll(int rows)
 }
 
 // vr_menu_quick_test (Debug > Tools; ROUND26.md, "menuquick"; his words 2026-11-30): the main menu's rows (Play Tutorial,
-// Go to Hub, Advanced Options; VR Calibration only with VR on), the corner's buttons (each label its page's title; Console
+// Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons (each label its page's title; Console
 // only with VR on), and a long page's scrollbar (8 wide, inside its track, clear below the status box, lit hovered and
 // dragged). Run it flat (-flatscreenmode) and in the headset. Phases (each queues the next): start, main, page, bar,
 // hover, drag. vr_menu_status is put back. Ends with its verdict line.
@@ -2834,12 +2834,12 @@ void qvr::menu::quickMenuTest_f()
             calibration |= !strcmp(label, "VR Calibration");
             tutorial |= !strcmp(label, "Play Tutorial");
             hub |= !strcmp(label, "Go to Hub");
-            advanced |= !strcmp(label, "Advanced Options");
+            advanced |= !strcmp(label, "Advanced Settings");
             old |= !strcmp(label, "VR Tutorial") || !strcmp(label, "VR Hub") || !strcmp(label, "Advanced VR") ||
                    !strcmp(label, "VR Settings"); // (menumerge: merged into Options)
         }
         check(calibration == vr, vr ? "VR Calibration shown in the headset" : "no VR Calibration on a flat screen");
-        check(tutorial && hub && advanced && !old, "Play Tutorial, Go to Hub, Advanced Options (none of the old names)");
+        check(tutorial && hub && advanced && !old, "Play Tutorial, Go to Hub, Advanced Settings (none of the old names)");
         const char* console = menuui::toolShownLabel("console");
         check((console != nullptr) == vr, vr ? "the corner's Console in the headset" : "no corner Console on a flat screen");
         // Each corner button is named as the menu row that opens the same: the main menu's for VR Settings, Advanced

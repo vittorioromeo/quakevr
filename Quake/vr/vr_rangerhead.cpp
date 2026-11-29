@@ -915,7 +915,7 @@ enum class Kind
     return Kind::None;
 }
 
-// --- Placed live (vr_body_head_*: Appearance > Ranger Head) ---------------------------------------------------------
+// --- Placed live (vr_body_head_*: Advanced Settings > Body > Ranger Head) --------------------------------
 // Each body mesh given his head keeps where it put him (the first version's place: `grow`, `sink`); the settings turn
 // and size him about the bottom of his head and move him, the neck's top ring with him (across, and down with the sink
 // no lower than the neck below it). Applied as the mesh is read and again, in the model's own vertices and its vertex
