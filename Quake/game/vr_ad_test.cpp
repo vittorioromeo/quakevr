@@ -631,6 +631,12 @@ void AD_RulesTest (float request, int p)
 		qc::DW_CoexistTest(p);
 		QCPP_LEAVE(); return;
 	}
+	// if(request == 235) { WeaponIdentTest(p); return; } // weaponident: every pair of weapons sharing a weapon id stays itself
+	if (request == 235.0f)
+	{
+		qc::WeaponIdentTest(p);
+		QCPP_LEAVE(); return;
+	}
 	// if(request >= 231 && request <= 234) { DW_OwnedTests(p, request); return; } // variants owned per player: dwell/dw_test.qc
 	if ((request >= 231.0f) && (request <= 234.0f))
 	{

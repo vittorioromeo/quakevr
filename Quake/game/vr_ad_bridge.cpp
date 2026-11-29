@@ -2966,6 +2966,8 @@ void AD_UpgradeGiven (int xPickup, int p, float xHand)
 	QSETF(inst, fld::wi_dwvar, 617682, 0.0f);
 	// WeaponInst_Disown(p, VRGetEntWeapon(p, xHand)); // (nor the variant he owned of its kind: the newest wins)
 	qc::WeaponInst_Disown(p, (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand)));
+	qc::WeaponInst_IdentChanged(p, inst); // (weaponident: an explicit event, the upgrade onto the weapon in hand)
+	qc::WeaponInst_Remember(p, (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand)), inst);
 	// if(VRGetEntWeapon(p, xHand) == WID_SUPER_SHOTGUN && AD_Widowmaker(inst) && p.ishuman &&
 	t8 = ((E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand))) == 5.0f;
 	if (QI(t8))

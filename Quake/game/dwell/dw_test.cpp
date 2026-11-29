@@ -3788,7 +3788,8 @@ void DW_OwnedHolster (int p, float hs, float xWid)
 	}
 	else
 	{
-		ternary = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(xWid));
+		// (weaponident: a new record of his, the last of its kind he had, as every path makes one)
+		ternary = qc::WeaponInst_OwnedNew(p, xWid, qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(xWid)));
 	}
 	qc::VRSetEntHolsterWeaponInst(p, hs, ternary);
 	// self = os;
@@ -3862,14 +3863,18 @@ void DW_OwnedTest_Think ()
 		QCPP_LEAVE(); return;
 	}
 	// VR_Test_Check(wi_owned_late == dw_ot_late0 + 1, sprintf("no path left a record to PlayerPostThink's sync, the one "
-	t0 = G->wi_owned_late == (G->dw_ot_late0 + 1.0f);
+	// (weaponident: the guard's count of identity changes with no event, 0; the plain record stays plain)
+	t0 = (float)qc::WeaponInst_IdentChanges() == G->dw_ot_late0;
 	// "put in bypassing every path made by it: %g late (want 1)", wi_owned_late - dw_ot_late0));
-	QBUILTIN(qb::sprintf, QSTR(76429, "no path left a record to PlayerPostThink's sync, the one put..."), G->wi_owned_late - G->dw_ot_late0);
+	QBUILTIN(qb::sprintf, QSTR(76429, "no path left a record to PlayerPostThink's sync, the one put..."), (float)qc::WeaponInst_IdentChanges() - G->dw_ot_late0);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// DW_OwnedCheck(p, cVR_OffHand, WID_LIGHTNING, DW_VAR_LANCE, "a plain record put in the off hand, 4 frames on");
-	qc::DW_OwnedCheck(p, G->cVR_OffHand, 11.0f, G->VR_ATT_DAGGER_, QSTR(76430, "a plain record put in the off hand, 4 frames on"));
+	qc::DW_OwnedCheck(p, G->cVR_OffHand, 11.0f, 0.0f, QSTR(76430, "a plain record put in the off hand, 4 frames on"));
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+	// (weaponident: the Lance his again, the last lightning gun he had, for 232)
+	qc::DW_OwnedPickup(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_);
+	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, VR_FlatHolster_Hotspot(0), WID_SUPER_SHOTGUN); // (for 232: plain, made the Rotary by the sync)
 	F(OFS_RETURN) = qc::VR_FlatHolster_Hotspot(0.0f);
 	qc::DW_OwnedHolster(p, F(OFS_RETURN), 5.0f);
@@ -4002,8 +4007,11 @@ void DW_OwnedTest (int p)
 	// remove(pk);
 	QBUILTIN(qb::remove, pk);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a plain lightning gun's pickup");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76437, "a plain lightning gun's pickup"));
+	// (weaponident: a plain pickup is a plain gun, never the Lance he had; then the Lance taken again)
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, 0.0f, QSTR(76437, "a plain lightning gun's pickup"));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
+	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
+	qc::DW_OwnedPickup(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// self.impulse = 150 + WID_LIGHTNING;
 	QSETF(G->self, fld::impulse, 836817, 161.0f);
@@ -4072,7 +4080,11 @@ void DW_OwnedTest (int p)
 	// self = p;
 	G->self = p;
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a plain lightning gun prop taken");
-	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, QSTR(76443, "a plain lightning gun prop taken"));
+	// (weaponident: a plain prop taken stays plain; the Lance taken again before his own drop)
+	qc::DW_OwnedCheck(p, G->TRUE_, 11.0f, 0.0f, QSTR(76443, "a plain lightning gun prop taken"));
+	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
+	qc::DW_OwnedPickup(p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_);
+	G->self = p;
 	// prop = VR_DeathDropOf(p, WID_LIGHTNING, 0, world, cVR_MainHand);
 	prop = qc::VR_DeathDropOf(p, 11.0f, 0.0f, G->world, G->TRUE_);
 	// VR_Test_Check(prop != world && prop.weaponinst.wi_dwvar == DW_VAR_LANCE, sprintf("his own drop of a lightning gun: "
@@ -4095,7 +4107,7 @@ void DW_OwnedTest (int p)
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
 	// dw_ot_late0 = wi_owned_late;
-	G->dw_ot_late0 = G->wi_owned_late;
+	G->dw_ot_late0 = (float)qc::WeaponInst_IdentChanges(); // (weaponident: the guard's count)
 	// p.weapon2 = WID_LIGHTNING;
 	QSETF(p, fld::weapon2, 836982, 11.0f);
 	// p.weaponinst2 = WeaponInst_New(WeaponIdToBaseClipSize(WID_LIGHTNING));
@@ -4570,8 +4582,17 @@ void DW_CoexistRound (int p, float xLanceFirst)
 	QBUILTIN(qb::sprintf, QSTR(76458, "%s, both taken"), ord);
 	qc::DW_CoexistCheck(p, plasmaHand, G->cVR_OffHand, G->cVR_OffHand, QI(F(OFS_RETURN)));
 	// VR_Test_Check(p.vr_owned_vars & 2, sprintf("%s: the Lance owned (bits %g)", ord, p.vr_owned_vars));
-	t0 = (float)((int)E(p)->vr_owned_vars & (int)2.0f);
-	QBUILTIN(qb::sprintf, QSTR(76459, "%s: the Lance owned (bits %g)"), ord, E(p)->vr_owned_vars);
+	// (weaponident: no ownership rule; a new lightning gun of his, a weapon key's, is the last one he took: the Plasma Gun
+	// in order A, the Lance in B)
+	{
+		const int fresh = qc::WeaponInst_OwnedNew(p, 11.0f, qc::WeaponInst_New(0.0f));
+		const int got = qc::WeaponInst_Ident(11.0f, fresh);
+		const int want = xLanceFirst != 0.0f ? 11 * 8 + 1 : 11 * 8 + 2 * 2;
+		QBUILTIN(qb::remove, fresh);
+		t0 = got == want;
+		QBUILTIN(qb::sprintf, PR_SetEngineString("%s: a weapon key's new lightning gun is the last one taken (identity %g, want %g; bits %g)"),
+				 ord, (float)got, (float)want, E(p)->vr_owned_vars);
+	}
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// entity os = self;
 	os = G->self;

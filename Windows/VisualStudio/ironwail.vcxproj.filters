@@ -2697,6 +2697,9 @@
     <ClCompile Include="..\..\Quake\game\waypoints\map_dm6.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\game\weaponident_test.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\game\weapons.cpp">
       <Filter>Game</Filter>
     </ClCompile>

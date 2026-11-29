@@ -30,6 +30,12 @@ float VR_Pack_ItemAvailable (float);
 float VR_Pack_KeepBit (float, float, float);
 float VR_Pack_RequireSpawn (float, int);
 int WeaponInst_Owned (int, float, int);
+int WeaponInst_OwnedNew (int, float, int);
+void WeaponInst_Remember (int, float, int);
+int WeaponInst_Ident (float, int);
+int WeaponInst_IdentChanges ();
+void WeaponInst_IdentChanged (int, int);
+void WeaponIdentTest (int); // (weaponident_test.cpp: the tests only)
 void WeaponInst_Disown (int, float);
 void WeaponInst_OwnedSync (int, float);
 int WeaponInst_Find (float);
