@@ -173,6 +173,8 @@ vr_ghost_hands_ignore_embed|0|VR Settings - Player Appearance|No Ghost on Stuck 
 @page|0|VR Settings - HUD, Haptics and Sound||VR Settings > HUD, Haptics and Sound
 vr_hud_mode|0|VR Settings - HUD, Haptics and Sound|HUD|VR Settings > HUD, Haptics and Sound > HUD
 vr_crosshair|0|VR Settings - HUD, Haptics and Sound|Crosshair|VR Settings > HUD, Haptics and Sound > Crosshair
+vr_coop_markers|0|VR Settings - HUD, Haptics and Sound|Player Markers|VR Settings > HUD, Haptics and Sound > Player Markers
+vr_coop_markers_hidden|0|VR Settings - HUD, Haptics and Sound|Players Behind Walls|VR Settings > HUD, Haptics and Sound > Players Behind Walls
 vr_haptics_strength|0|VR Settings - HUD, Haptics and Sound|Vibration Strength|VR Settings > HUD, Haptics and Sound > Vibration Strength
 volume|0|VR Settings - HUD, Haptics and Sound|Volume|VR Settings > HUD, Haptics and Sound > Volume
 bgmvolume|0|VR Settings - HUD, Haptics and Sound|Music Volume|VR Settings > HUD, Haptics and Sound > Music Volume
@@ -557,6 +559,7 @@ vr_death_view_vomit|1|Body|Vomit Mode|Advanced VR Options > Body > Vomit Mode
 vr_death_view_turn|1|Body|Immersive: Turn With the Body|Advanced VR Options > Body > Immersive: Turn With the Body
 |1|Body|Reset This Page|Advanced VR Options > Body > Reset This Page
 @page|1|Flashlight||Advanced VR Options > Flashlight
+vr_flashlight_beams|1|Flashlight|Visible Beams|Advanced VR Options > Flashlight > Visible Beams
 vr_flashlight_beam_quality|1|Flashlight|Beam Quality|Advanced VR Options > Flashlight > Beam Quality
 vr_flashlight_shadows|1|Flashlight|Casts Shadows|Advanced VR Options > Flashlight > Casts Shadows
 vr_flashlight_cord|1|Flashlight|Cord|Advanced VR Options > Flashlight > Cord
@@ -1173,7 +1176,12 @@ vr_agrunt_rearm_punch|1|Armed Grunts - AI Behaviour|Punches Instead Within|Advan
 vr_agrunt_rearm_idle|1|Armed Grunts - AI Behaviour|Re-Arms Out of a Fight|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Re-Arms Out of a Fight
 vr_agrunt_dual_pickup|1|Armed Grunts - AI Behaviour|Pick Up a Second|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Pick Up a Second
 vr_agrunt_dual_chance|1|Armed Grunts - AI Behaviour|Dual Wielding|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Dual Wielding
+vr_agrunt_bayonet_chance_easy|1|Armed Grunts - AI Behaviour|Bayonet Chance (Easy)|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Bayonet Chance (Easy)
+vr_agrunt_bayonet_chance_normal|1|Armed Grunts - AI Behaviour|Bayonet Chance (Normal)|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Bayonet Chance (Normal)
+vr_agrunt_bayonet_chance_hard|1|Armed Grunts - AI Behaviour|Bayonet Chance (Hard)|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Bayonet Chance (Hard)
+vr_agrunt_bayonet_chance_nm|1|Armed Grunts - AI Behaviour|Bayonet Chance (Nightmare)|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Bayonet Chance (Nightmare)
 vr_agrunt_flaregun|1|Armed Grunts - AI Behaviour|Flare Gun First|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Flare Gun First
+vr_agrunt_ragfire|1|Armed Grunts - AI Behaviour|Fire While Down|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Fire While Down
 vr_agrunt_parry|1|Armed Grunts - AI Behaviour|They Parry|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > They Parry
 vr_agrunt_parry_strikes_only|1|Armed Grunts - AI Behaviour|Parry: Real Strikes Only|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Parry: Real Strikes Only
 vr_agrunt_parry_react|1|Armed Grunts - AI Behaviour|Parry: Reaction Time|Advanced VR Options > Combat > Armed Humanoids' AI Behaviour > Parry: Reaction Time
@@ -1486,6 +1494,7 @@ vr_flat_xhair_reload_alpha|1|Locomotion|Visor Crosshair While Reloading|Advanced
 vr_flat_reload|1|Locomotion|Reloading|Advanced VR Options > Movement > Locomotion > Reloading
 vr_flat_autoreload|1|Locomotion|Auto Reload|Advanced VR Options > Movement > Locomotion > Auto Reload
 vr_flat_proc_reload|1|Locomotion|Procedural Reload|Advanced VR Options > Movement > Locomotion > Procedural Reload
+vr_flat_dual_reload|1|Locomotion|Dual Reload|Advanced VR Options > Movement > Locomotion > Dual Reload
 vr_flat_holsters|1|Locomotion|Holsters|Advanced VR Options > Movement > Locomotion > Holsters
 vr_flat_holster_menu_mode|1|Locomotion|Holster Menu Wheel Button|Advanced VR Options > Movement > Locomotion > Holster Menu Wheel Button
 vr_flat_holster_menu_timescale|1|Locomotion|Holster Menu Time Speed|Advanced VR Options > Movement > Locomotion > Holster Menu Time Speed
@@ -2919,6 +2928,7 @@ vr_ammo_pouch_crouch_roll|2|Tunables|Pouch Roll|Advanced VR Options > Debug > Tu
 vr_flashlight_brightness|2|Tunables|Brightness|Advanced VR Options > Debug > Tunables > Brightness
 vr_flashlight_range|2|Tunables|Range|Advanced VR Options > Debug > Tunables > Range
 vr_flashlight_beam|2|Tunables|Visible Beam|Advanced VR Options > Debug > Tunables > Visible Beam
+vr_flashlight_beam_others|2|Tunables|Others' Beams|Advanced VR Options > Debug > Tunables > Others' Beams
 vr_flashlight_flick_max_move|2|Tunables|Flick: Hand Still Below|Advanced VR Options > Debug > Tunables > Flick: Hand Still Below
 vr_flashlight_flick_cooldown|2|Tunables|Flick Cooldown|Advanced VR Options > Debug > Tunables > Flick Cooldown
 vr_flashlight_hand_forward|2|Tunables|In Hand Forward|Advanced VR Options > Debug > Tunables > In Hand Forward
@@ -3581,6 +3591,7 @@ vr_agrunt_melee_dmg_sword|2|Tunables|Sword Blow Damage|Advanced VR Options > Deb
 vr_agrunt_melee_dmg_hammer|2|Tunables|Hammer Blow Damage|Advanced VR Options > Debug > Tunables > Hammer Blow Damage
 vr_agrunt_melee_dmg_chainsaw|2|Tunables|Chainsaw Swing Damage|Advanced VR Options > Debug > Tunables > Chainsaw Swing Damage
 vr_agrunt_melee_dmg_gunbutt|2|Tunables|Gun Butt Damage|Advanced VR Options > Debug > Tunables > Gun Butt Damage
+vr_agrunt_melee_dmg_bayonet|2|Tunables|Bayonet Thrust Damage|Advanced VR Options > Debug > Tunables > Bayonet Thrust Damage
 vr_agrunt_aim_exposed_hold|2|Tunables|Keep Aim On a Part|Advanced VR Options > Debug > Tunables > Keep Aim On a Part
 vr_agrunt_range_scale|2|Tunables|Distance Scale|Advanced VR Options > Debug > Tunables > Distance Scale
 vr_agrunt_range_walkfire|2|Tunables|Walking Fire|Advanced VR Options > Debug > Tunables > Walking Fire
@@ -4028,6 +4039,18 @@ vr_kdtrig_thrown_push|2|Tunables|Push|Advanced VR Options > Debug > Tunables > P
 vr_kdtrig_thrown_speed|2|Tunables|Speed|Advanced VR Options > Debug > Tunables > Speed
 vr_kdtrig_thrown_least|2|Tunables|Least Strike|Advanced VR Options > Debug > Tunables > Least Strike
 vr_kdtrig_thrown_window|2|Tunables|Thrown For|Advanced VR Options > Debug > Tunables > Thrown For
+vr_ragknock|2|Tunables|Ragdoll Knocks|Advanced VR Options > Debug > Tunables > Ragdoll Knocks
+vr_ragknock_min_speed|2|Tunables|Least Speed|Advanced VR Options > Debug > Tunables > Least Speed
+vr_ragknock_body|2|Tunables|Trunk's Weight|Advanced VR Options > Debug > Tunables > Trunk's Weight
+vr_ragknock_limb|2|Tunables|Limb's Weight|Advanced VR Options > Debug > Tunables > Limb's Weight
+vr_ragknock_wait|2|Tunables|Meeting Time|Advanced VR Options > Debug > Tunables > Meeting Time
+vr_ragknock_driven|2|Tunables|Shoved Body|Advanced VR Options > Debug > Tunables > Shoved Body
+vr_ragknock_stagger|2|Tunables|Stagger From|Advanced VR Options > Debug > Tunables > Stagger From
+vr_ragknock_down|2|Tunables|Down From|Advanced VR Options > Debug > Tunables > Down From
+vr_ragknock_sure|2|Tunables|Sure From|Advanced VR Options > Debug > Tunables > Sure From
+vr_ragknock_air|2|Tunables|Off the Ground|Advanced VR Options > Debug > Tunables > Off the Ground
+vr_ragknock_low|2|Tunables|Low Stance|Advanced VR Options > Debug > Tunables > Low Stance
+vr_ragknock_low_ratio|2|Tunables|Low Ratio|Advanced VR Options > Debug > Tunables > Low Ratio
 vr_kdtrig_wounded|2|Tunables|Chance|Advanced VR Options > Debug > Tunables > Chance
 vr_kdtrig_wounded_min|2|Tunables|Least Damage|Advanced VR Options > Debug > Tunables > Least Damage
 vr_kdtrig_wounded_push|2|Tunables|Push|Advanced VR Options > Debug > Tunables > Push
@@ -4445,6 +4468,10 @@ vr_flat_rv_open_in_time|2|Tunables|Revolver Open: In Time|Advanced VR Options > 
 vr_flat_rv_open_out_time|2|Tunables|Revolver Open: Out Time|Advanced VR Options > Debug > Tunables > Revolver Open: Out Time
 vr_flat_prl_failsafe|2|Tunables|Failsafe Time|Advanced VR Options > Debug > Tunables > Failsafe Time
 vr_flat_prl_giveup|2|Tunables|Server Give-Up Time|Advanced VR Options > Debug > Tunables > Server Give-Up Time
+vr_flat_dual_reload_down|2|Tunables|Dual Reload: Holster Trip|Advanced VR Options > Debug > Tunables > Dual Reload: Holster Trip
+vr_flat_dual_reload_up|2|Tunables|Dual Reload: Back Time|Advanced VR Options > Debug > Tunables > Dual Reload: Back Time
+vr_flat_dual_reload_pause|2|Tunables|Dual Reload: Pause|Advanced VR Options > Debug > Tunables > Dual Reload: Pause
+vr_reload_speed|2|Tunables|Reload Speed|Advanced VR Options > Debug > Tunables > Reload Speed
 vr_flat_ammo_pouch_x|2|Tunables|Pouch: Forward|Advanced VR Options > Debug > Tunables > Pouch: Forward
 vr_flat_ammo_pouch_y|2|Tunables|Pouch: Right|Advanced VR Options > Debug > Tunables > Pouch: Right
 vr_flat_ammo_pouch_z|2|Tunables|Pouch: Up|Advanced VR Options > Debug > Tunables > Pouch: Up
@@ -5017,6 +5044,8 @@ vr_flat_bob_fwd|2|Tunables|Walk Bob Forward|Advanced VR Options > Debug > Tunabl
 vr_flat_ads_bob_fwd|2|Tunables|Ironsight Bob Forward|Advanced VR Options > Debug > Tunables > Ironsight Bob Forward
 vr_flat_holster_bob_h|2|Tunables|Holster Bob Horizontal|Advanced VR Options > Debug > Tunables > Holster Bob Horizontal
 vr_flat_holster_bob_v|2|Tunables|Holster Bob Vertical|Advanced VR Options > Debug > Tunables > Holster Bob Vertical
+vr_flat_chest_bob_h|2|Tunables|Chest Holster Bob Horizontal|Advanced VR Options > Debug > Tunables > Chest Holster Bob Horizontal
+vr_flat_chest_bob_v|2|Tunables|Chest Holster Bob Vertical|Advanced VR Options > Debug > Tunables > Chest Holster Bob Vertical
 vr_flat_ads_recoil|2|Tunables|Ironsight Recoil|Advanced VR Options > Debug > Tunables > Ironsight Recoil
 vr_flat_turnlag|2|Tunables|Turn Lag|Advanced VR Options > Debug > Tunables > Turn Lag
 vr_flat_turnlag_speed|2|Tunables|Turn Lag Recovery|Advanced VR Options > Debug > Tunables > Turn Lag Recovery
@@ -5366,11 +5395,50 @@ vr_elite_pain|2|Tunables|Pains Taken|Advanced VR Options > Debug > Tunables > Pa
 vr_elite_aimlag|2|Tunables|Aim Lag|Advanced VR Options > Debug > Tunables > Aim Lag
 vr_elite_turn|2|Tunables|Turning Speed|Advanced VR Options > Debug > Tunables > Turning Speed
 vr_elite_health|2|Tunables|Health|Advanced VR Options > Debug > Tunables > Health
+vr_elite_recover|2|Tunables|Stagger Recovery|Advanced VR Options > Debug > Tunables > Stagger Recovery
+vr_elite_getup|2|Tunables|Get-Up Speed|Advanced VR Options > Debug > Tunables > Get-Up Speed
+vr_elite_steady|2|Tunables|Knockdown Resistance|Advanced VR Options > Debug > Tunables > Knockdown Resistance
 vr_elite_spawn_chance|2|Tunables|Hard and Nightmare Chance|Advanced VR Options > Debug > Tunables > Hard and Nightmare Chance
 vr_elite_arena_wave|2|Tunables|Arena: From Wave|Advanced VR Options > Debug > Tunables > Arena: From Wave
 vr_elite_arena_chance|2|Tunables|Arena: Chance|Advanced VR Options > Debug > Tunables > Arena: Chance
 vr_elite_pulse|2|Tunables|Dye Pulse|Advanced VR Options > Debug > Tunables > Dye Pulse
 vr_elite_pulse_hz|2|Tunables|Dye Pulse Rate|Advanced VR Options > Debug > Tunables > Dye Pulse Rate
+vr_agrunt_ragfire_cone|2|Tunables|Ragfire: Cone|Advanced VR Options > Debug > Tunables > Ragfire: Cone
+vr_agrunt_ragfire_steer|2|Tunables|Ragfire: Shot Turn|Advanced VR Options > Debug > Tunables > Ragfire: Shot Turn
+vr_agrunt_ragfire_interval|2|Tunables|Ragfire: Interval|Advanced VR Options > Debug > Tunables > Ragfire: Interval
+vr_agrunt_ragfire_nail_interval|2|Tunables|Ragfire: Nail Interval|Advanced VR Options > Debug > Tunables > Ragfire: Nail Interval
+vr_agrunt_ragfire_error|2|Tunables|Ragfire: Aim Error|Advanced VR Options > Debug > Tunables > Ragfire: Aim Error
+vr_agrunt_ragfire_aim|2|Tunables|Ragfire: Arm Reach|Advanced VR Options > Debug > Tunables > Ragfire: Arm Reach
+vr_agrunt_ragfire_held|2|Tunables|Ragfire: While Held|Advanced VR Options > Debug > Tunables > Ragfire: While Held
+vr_agrunt_ragfire_wrist|2|Tunables|Ragfire: Wrist|Advanced VR Options > Debug > Tunables > Ragfire: Wrist
+vr_agrunt_ragfire_torso|2|Tunables|Ragfire: Torso|Advanced VR Options > Debug > Tunables > Ragfire: Torso
+vr_agrunt_ragfire_lift|2|Tunables|Ragfire: Torso Turn|Advanced VR Options > Debug > Tunables > Ragfire: Torso Turn
+vr_raggoals_gun_time|2|Tunables|Ragfire Goals: Gun Time|Advanced VR Options > Debug > Tunables > Ragfire Goals: Gun Time
+vr_raggoals_gun_lift|2|Tunables|Ragfire Goals: Gun Lift|Advanced VR Options > Debug > Tunables > Ragfire Goals: Gun Lift
+vr_raggoals_torso_time|2|Tunables|Ragfire Goals: Torso Time|Advanced VR Options > Debug > Tunables > Ragfire Goals: Torso Time
+vr_raggoals_torso_angle|2|Tunables|Ragfire Goals: Torso Angle|Advanced VR Options > Debug > Tunables > Ragfire Goals: Torso Angle
+vr_raggoals_head_time|2|Tunables|Ragfire Goals: Head Time|Advanced VR Options > Debug > Tunables > Ragfire Goals: Head Time
+vr_raggoals_gravity|2|Tunables|Ragfire Goals: Weight Carried|Advanced VR Options > Debug > Tunables > Ragfire Goals: Weight Carried
+vr_raggoals_drive|2|Tunables|Ragfire Goals: Drive|Advanced VR Options > Debug > Tunables > Ragfire Goals: Drive
+vr_raggoals_gun_gravity|2|Tunables|Ragfire Goals: Gun Weight Carried|Advanced VR Options > Debug > Tunables > Ragfire Goals: Gun Weight Carried
+vr_raggoals_gun_motor|2|Tunables|Ragfire Goals: Gun Motor|Advanced VR Options > Debug > Tunables > Ragfire Goals: Gun Motor
+vr_raggoals_overlap|2|Tunables|Ragfire Goals: Overlap Test|Advanced VR Options > Debug > Tunables > Ragfire Goals: Overlap Test
+vr_agrunt_ragfire_head|2|Tunables|Ragfire: Head|Advanced VR Options > Debug > Tunables > Ragfire: Head
+vr_elite_glow|2|Tunables|Marker Glow|Advanced VR Options > Debug > Tunables > Marker Glow
+vr_elite_trim|2|Tunables|Gold Armour Trim|Advanced VR Options > Debug > Tunables > Gold Armour Trim
+vr_elite_glow_fill|2|Tunables|Marker Fill|Advanced VR Options > Debug > Tunables > Marker Fill
+vr_elite_glow_on|2|Tunables|Marker|Advanced VR Options > Debug > Tunables > Marker
+vr_elite_glow_r|2|Tunables|Marker Red|Advanced VR Options > Debug > Tunables > Marker Red
+vr_elite_glow_g|2|Tunables|Marker Green|Advanced VR Options > Debug > Tunables > Marker Green
+vr_elite_glow_b|2|Tunables|Marker Blue|Advanced VR Options > Debug > Tunables > Marker Blue
+vr_elite_glow_width|2|Tunables|Marker Rim Width|Advanced VR Options > Debug > Tunables > Marker Rim Width
+vr_elite_glow_light_adapt|2|Tunables|Marker Light Adapt|Advanced VR Options > Debug > Tunables > Marker Light Adapt
+vr_elite_glow_light_ref|2|Tunables|Marker Full-Light Level|Advanced VR Options > Debug > Tunables > Marker Full-Light Level
+vr_elite_glow_light_floor|2|Tunables|Marker Dark Floor|Advanced VR Options > Debug > Tunables > Marker Dark Floor
+vr_coop_markers_size|2|Tunables|Marker Size|Advanced VR Options > Debug > Tunables > Marker Size
+vr_coop_markers_vr_cone|2|Tunables|Headset View Cone|Advanced VR Options > Debug > Tunables > Headset View Cone
+vr_coop_markers_vr_dist|2|Tunables|Headset Marker Distance|Advanced VR Options > Debug > Tunables > Headset Marker Distance
+vr_coop_markers_sendhz|2|Tunables|Places Sent per Second|Advanced VR Options > Debug > Tunables > Places Sent per Second
 |2|Tunables|Reset This Page|Advanced VR Options > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced VR Options > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced VR Options > Debug > Cheats and Recording > God Mode
@@ -5491,6 +5559,8 @@ vr_hull_holes_reach|2|Debug - Views|Close Gaps: Quake's Box Reach|Advanced VR Op
 vr_nav_debug_class|2|Debug - Views|Show Navmesh: Size Class|Advanced VR Options > Debug > Views > Show Navmesh: Size Class
 |2|Debug - Views|Print Navmesh Info|Advanced VR Options > Debug > Views > Print Navmesh Info
 |2|Debug - Views|Print Navmesh Hash|Advanced VR Options > Debug > Views > Print Navmesh Hash
+|2|Debug - Views|Time the Chasers' Path Searches|Advanced VR Options > Debug > Views > Time the Chasers' Path Searches
+|2|Debug - Views|Print Chasers' Shared Searches|Advanced VR Options > Debug > Views > Print Chasers' Shared Searches
 |2|Debug - Views|Crowd Stall Test (40 s)|Advanced VR Options > Debug > Views > Crowd Stall Test (40 s)
 |2|Debug - Views|Check Clip Brushes Block Paths|Advanced VR Options > Debug > Views > Check Clip Brushes Block Paths
 vr_debug_hand_collide|2|Debug - Views|Log Empty Hand Against Held|Advanced VR Options > Debug > Views > Log Empty Hand Against Held
@@ -5522,6 +5592,7 @@ vr_debug_hand_offset|2|Debug - Views|Log Hand Offsets|Advanced VR Options > Debu
 |2|Debug - Views|Clip Flashlight on Head|Advanced VR Options > Debug > Views > Clip Flashlight on Head
 |2|Debug - Views|Flashlight Home|Advanced VR Options > Debug > Views > Flashlight Home
 |2|Debug - Views|Flashlight Cord Info|Advanced VR Options > Debug > Views > Flashlight Cord Info
+|2|Debug - Views|Flashlight Beam Cost|Advanced VR Options > Debug > Views > Flashlight Beam Cost
 |2|Debug - Views|Cell Cord Info|Advanced VR Options > Debug > Views > Cell Cord Info
 |2|Debug - Views|Weapon Settings Inheritance|Advanced VR Options > Debug > Views > Weapon Settings Inheritance
 |2|Debug - Views|Held Object Slots|Advanced VR Options > Debug > Views > Held Object Slots
@@ -5601,6 +5672,8 @@ vr_debug_lean|2|Debug - Logging|Lean Trace|Advanced VR Options > Debug > Logging
 vr_perf_record|2|Debug - Profiling and Memory|Perf Recorder|Advanced VR Options > Debug > Profiling and Memory > Perf Recorder
 vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Advanced VR Options > Debug > Profiling and Memory > World Models Pre-pass
 vr_alias_batch_posed|2|Debug - Profiling and Memory|Batch Posed Models|Advanced VR Options > Debug > Profiling and Memory > Batch Posed Models
+|2|Debug - Profiling and Memory|QuakeC as Built-in C++|Advanced VR Options > Debug > Profiling and Memory > QuakeC as Built-in C++
+|2|Debug - Profiling and Memory|QuakeC in the Interpreter (Default)|Advanced VR Options > Debug > Profiling and Memory > QuakeC in the Interpreter (Default)
 |2|Debug - Profiling and Memory|Add 3 Big Test Lights|Advanced VR Options > Debug > Profiling and Memory > Add 3 Big Test Lights
 |2|Debug - Profiling and Memory|Remove the Test Lights|Advanced VR Options > Debug > Profiling and Memory > Remove the Test Lights
 |2|Debug - Profiling and Memory|List the Dynamic Lights|Advanced VR Options > Debug > Profiling and Memory > List the Dynamic Lights
@@ -5665,6 +5738,9 @@ vr_gl_markers|2|Debug - Profiling and Memory|GL Debug Groups|Advanced VR Options
 vr_qcprofile|2|Debug - Profiling and Memory|Time QuakeC Functions|Advanced VR Options > Debug > Profiling and Memory > Time QuakeC Functions
 |2|Debug - Profiling and Memory|QuakeC Time Report|Advanced VR Options > Debug > Profiling and Memory > QuakeC Time Report
 vr_qcexec|2|Debug - Profiling and Memory|QuakeC Loop|Advanced VR Options > Debug > Profiling and Memory > QuakeC Loop
+vr_qcexec_fuse|2|Debug - Profiling and Memory|QuakeC Combined Instructions|Advanced VR Options > Debug > Profiling and Memory > QuakeC Combined Instructions
+|2|Debug - Profiling and Memory|QuakeC Opcode Stats Start|Advanced VR Options > Debug > Profiling and Memory > QuakeC Opcode Stats Start
+|2|Debug - Profiling and Memory|QuakeC Opcode Stats|Advanced VR Options > Debug > Profiling and Memory > QuakeC Opcode Stats
 |2|Debug - Profiling and Memory|Edict Index Stats|Advanced VR Options > Debug > Profiling and Memory > Edict Index Stats
 vr_findradius_grid|2|Debug - Profiling and Memory|findradius Search|Advanced VR Options > Debug > Profiling and Memory > findradius Search
 |2|Debug - Profiling and Memory|findradius Stats|Advanced VR Options > Debug > Profiling and Memory > findradius Stats
@@ -5735,6 +5811,7 @@ host_fixedtick|2|Debug - Profiling and Memory|Fixed 72 Hz Server Tick|Advanced V
 |2|Debug - Profiling and Memory|Server Tick Stats|Advanced VR Options > Debug > Profiling and Memory > Server Tick Stats
 vr_jobs_parallel|2|Debug - Profiling and Memory|Split Work Between Threads|Advanced VR Options > Debug > Profiling and Memory > Split Work Between Threads
 snd_mixasync|2|Debug - Profiling and Memory|Sound Mix on the Pool|Advanced VR Options > Debug > Profiling and Memory > Sound Mix on the Pool
+snd_mixasync_lead|2|Debug - Profiling and Memory|Sound Paint Left to the Pool|Advanced VR Options > Debug > Profiling and Memory > Sound Paint Left to the Pool
 |2|Debug - Profiling and Memory|Sound Mix Stats|Advanced VR Options > Debug > Profiling and Memory > Sound Mix Stats
 |2|Debug - Profiling and Memory|Sounds Cut Off|Advanced VR Options > Debug > Profiling and Memory > Sounds Cut Off
 |2|Debug - Profiling and Memory|Log Sounds Cut Off|Advanced VR Options > Debug > Profiling and Memory > Log Sounds Cut Off
@@ -5762,6 +5839,8 @@ vr_agarms_fast|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Grip Slide 
 vr_agpose_native|2|Debug - Profiling and Memory|Armed Humanoids: Pose in the Engine|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Pose in the Engine
 vr_qc_native_think|2|Debug - Profiling and Memory|Armed Humanoids: Quiet Weapon Checks in the Engine|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Quiet Weapon Checks in the Engine
 vr_qc_builtin_fast|2|Debug - Profiling and Memory|QuakeC's Busiest Builtins, Faster|Advanced VR Options > Debug > Profiling and Memory > QuakeC's Busiest Builtins, Faster
+vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Frames|Advanced VR Options > Debug > Profiling and Memory > Monsters' Thinks Spread over Frames
+|2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced VR Options > Debug > Profiling and Memory > Monsters' Thinks a Frame
 vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often
 vr_agposesend|2|Debug - Profiling and Memory|Armed Humanoids: Pose Message in One Builtin|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Pose Message in One Builtin
 vr_agarms_jobs|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solves on Job Threads|Advanced VR Options > Debug > Profiling and Memory > Armed Humanoids: Arms' Solves on Job Threads
@@ -5818,6 +5897,7 @@ vr_xr_skip_incompatible_layers|2|Debug - Profiling and Memory|Skip Incompatible 
 vr_xr_debug|2|Debug - Profiling and Memory|OpenXR Loader Log|Advanced VR Options > Debug > Profiling and Memory > OpenXR Loader Log
 |2|Debug - Profiling and Memory|Reset This Page|Advanced VR Options > Debug > Profiling and Memory > Reset This Page
 @page|2|Debug - Reports||Advanced VR Options > Debug > Reports
+|2|Debug - Reports|Splitscreen: Gamepads and Seats|Advanced VR Options > Debug > Reports > Splitscreen: Gamepads and Seats
 |2|Debug - Reports|Flatscreen Play Status|Advanced VR Options > Debug > Reports > Flatscreen Play Status
 |2|Debug - Reports|Held Hands on Arms: Start|Advanced VR Options > Debug > Reports > Held Hands on Arms: Start
 |2|Debug - Reports|Held Hands on Arms: Start, Each Frame Logged|Advanced VR Options > Debug > Reports > Held Hands on Arms: Start, Each Frame Logged
@@ -5844,6 +5924,10 @@ vr_flat_reload_debug|2|Debug - Reports|Flatscreen Reload Print|Advanced VR Optio
 vr_flat_attach_debug|2|Debug - Reports|Flatscreen Attach Print|Advanced VR Options > Debug > Reports > Flatscreen Attach Print
 vr_flat_proc_reload_debug|2|Debug - Reports|Flatscreen Procedural Reload Print|Advanced VR Options > Debug > Reports > Flatscreen Procedural Reload Print
 vr_flat_prl_test_miss|2|Debug - Reports|Procedural Reload: Miss the Port|Advanced VR Options > Debug > Reports > Procedural Reload: Miss the Port
+vr_flat_prl_hold|2|Debug - Reports|Procedural Reload: Hold Real Reload at Key|Advanced VR Options > Debug > Reports > Procedural Reload: Hold Real Reload at Key
+vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced VR Options > Debug > Reports > Procedural Reload: Print Hand Path
+|2|Debug - Reports|Procedural Reload: Pose Print|Advanced VR Options > Debug > Reports > Procedural Reload: Pose Print
+|2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced VR Options > Debug > Reports > Procedural Reload: Studio vs Game Strip
 |2|Debug - Reports|Reload Studio|Advanced VR Options > Debug > Reports > Reload Studio
 vr_flat_prl_lock|2|Debug - Reports|Procedural Reload: Lock Pose|Advanced VR Options > Debug > Reports > Procedural Reload: Lock Pose
 |2|Debug - Reports|Procedural Reload: Next Key|Advanced VR Options > Debug > Reports > Procedural Reload: Next Key
@@ -5907,6 +5991,10 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced VR Option
 |2|Debug - Reports|Wrists and Grips|Advanced VR Options > Debug > Reports > Wrists and Grips
 |2|Debug - Reports|Physics Props|Advanced VR Options > Debug > Reports > Physics Props
 |2|Debug - Reports|Active Ragdolls|Advanced VR Options > Debug > Reports > Active Ragdolls
+|2|Debug - Reports|Ragdoll Goals: Measures|Advanced VR Options > Debug > Reports > Ragdoll Goals: Measures
+|2|Debug - Reports|Ragdoll Goals: On|Advanced VR Options > Debug > Reports > Ragdoll Goals: On
+|2|Debug - Reports|Ragdoll Goals: Off (Old Drives)|Advanced VR Options > Debug > Reports > Ragdoll Goals: Off (Old Drives)
+|2|Debug - Reports|Ragdoll Goals: Reset Measures|Advanced VR Options > Debug > Reports > Ragdoll Goals: Reset Measures
 |2|Debug - Reports|Strike Holding Hands|Advanced VR Options > Debug > Reports > Strike Holding Hands
 |2|Debug - Reports|Hit the Nearest Monster: Leg|Advanced VR Options > Debug > Reports > Hit the Nearest Monster: Leg
 |2|Debug - Reports|Hit the Nearest Monster: Head|Advanced VR Options > Debug > Reports > Hit the Nearest Monster: Head
@@ -5980,6 +6068,14 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced VR Opt
 |2|Debug - Reports|Server Rules: Self-Test|Advanced VR Options > Debug > Reports > Server Rules: Self-Test
 |2|Debug - Reports|Network: Control Reply Budget|Advanced VR Options > Debug > Reports > Network: Control Reply Budget
 |2|Debug - Reports|Network: Players Seen|Advanced VR Options > Debug > Reports > Network: Players Seen
+|2|Debug - Reports|Splitscreen: Join Screen|Advanced VR Options > Debug > Reports > Splitscreen: Join Screen
+|2|Debug - Reports|Splitscreen: Join a Seat (Pad 1)|Advanced VR Options > Debug > Reports > Splitscreen: Join a Seat (Pad 1)
+|2|Debug - Reports|Splitscreen: Leave the Last Seat|Advanced VR Options > Debug > Reports > Splitscreen: Leave the Last Seat
+|2|Debug - Reports|Splitscreen: Seats Status|Advanced VR Options > Debug > Reports > Splitscreen: Seats Status
+|2|Debug - Reports|Splitscreen: Seat 2's Menu|Advanced VR Options > Debug > Reports > Splitscreen: Seat 2's Menu
+|2|Debug - Reports|Splitscreen: Seat 2's Look|Advanced VR Options > Debug > Reports > Splitscreen: Seat 2's Look
+|2|Debug - Reports|Splitscreen: Seat 2 Same As Seat 1|Advanced VR Options > Debug > Reports > Splitscreen: Seat 2 Same As Seat 1
+|2|Debug - Reports|Splitscreen: Look Test|Advanced VR Options > Debug > Reports > Splitscreen: Look Test
 |2|Debug - Reports|Network: Drawn Near Me|Advanced VR Options > Debug > Reports > Network: Drawn Near Me
 |2|Debug - Reports|Network: Other Players' Gear|Advanced VR Options > Debug > Reports > Network: Other Players' Gear
 |2|Debug - Reports|Network: Holsters vs the Defaults|Advanced VR Options > Debug > Reports > Network: Holsters vs the Defaults
@@ -6028,6 +6124,7 @@ vr_net_cosmetic_bytes|2|Debug - Reports|Network: Fragments' Bytes|Advanced VR Op
 vr_net_cosmetic_fill|2|Debug - Reports|Network: Fragments' Fill|Advanced VR Options > Debug > Reports > Network: Fragments' Fill
 vr_net_movebuffer|2|Debug - Reports|Network: Move Buffer|Advanced VR Options > Debug > Reports > Network: Move Buffer
 vr_net_movebuffer_max|2|Debug - Reports|Network: Move Buffer Most|Advanced VR Options > Debug > Reports > Network: Move Buffer Most
+|2|Debug - Reports|Player Markers Report|Advanced VR Options > Debug > Reports > Player Markers Report
 vr_net_voice_bytes|2|Debug - Reports|Network: Voice Budget|Advanced VR Options > Debug > Reports > Network: Voice Budget
 |2|Debug - Reports|Keyboard Hook|Advanced VR Options > Debug > Reports > Keyboard Hook
 |2|Debug - Reports|Microphones|Advanced VR Options > Debug > Reports > Microphones
@@ -6067,6 +6164,7 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Tools|Make the Nearest Monster Ordinary|Advanced VR Options > Debug > Tools > Make the Nearest Monster Ordinary
 |2|Debug - Tools|Infect the Nearest Monster|Advanced VR Options > Debug > Tools > Infect the Nearest Monster
 |2|Debug - Tools|Check the Elites' Dye|Advanced VR Options > Debug > Tools > Check the Elites' Dye
+|2|Debug - Tools|Check the Elites' Marker|Advanced VR Options > Debug > Tools > Check the Elites' Marker
 |2|Debug - Tools|Controller Bindings Screen|Advanced VR Options > Debug > Tools > Controller Bindings Screen
 |2|Debug - Tools|Print Controller Bindings|Advanced VR Options > Debug > Tools > Print Controller Bindings
 |2|Debug - Tools|Bindings Screen Tests|Advanced VR Options > Debug > Tools > Bindings Screen Tests
@@ -6472,6 +6570,8 @@ vr_enemy_melee_arc_debug|2|Debug - Tests|Log Melee Arc|Advanced VR Options > Deb
 vr_enemy_melee_arc_show|2|Debug - Tests|Show Melee Arcs|Advanced VR Options > Debug > Tests > Show Melee Arcs
 |2|Debug - Tests|Melee Arcs Drawn|Advanced VR Options > Debug > Tests > Melee Arcs Drawn
 |2|Debug - Tests|Test: Elite Armed Humanoids|Advanced VR Options > Debug > Tests > Test: Elite Armed Humanoids
+|2|Debug - Tests|Test: Bayonet Grunts|Advanced VR Options > Debug > Tests > Test: Bayonet Grunts
+|2|Debug - Tests|Spawn a Bayonet Grunt|Advanced VR Options > Debug > Tests > Spawn a Bayonet Grunt
 |2|Debug - Tests|Elite Lineup (Screenshot)|Advanced VR Options > Debug > Tests > Elite Lineup (Screenshot)
 |2|Debug - Tests|Test: Melee Rules (Side-step, Arcs)|Advanced VR Options > Debug > Tests > Test: Melee Rules (Side-step, Arcs)
 |2|Debug - Tests|Melee Arc: Nearest Faces You|Advanced VR Options > Debug > Tests > Melee Arc: Nearest Faces You
@@ -6547,6 +6647,8 @@ vr_test_weaponinst_slot|2|Debug - Tests|Holster|Advanced VR Options > Debug > Te
 |2|Debug - Tests|Nailgun in the Off Hand|Advanced VR Options > Debug > Tests > Nailgun in the Off Hand
 |2|Debug - Tests|Rocket Launcher in the Off Hand|Advanced VR Options > Debug > Tests > Rocket Launcher in the Off Hand
 |2|Debug - Tests|Eject the Off Hand's Magazine|Advanced VR Options > Debug > Tests > Eject the Off Hand's Magazine
+|2|Debug - Tests|Ammo Follows the Magazine Test|Advanced VR Options > Debug > Tests > Ammo Follows the Magazine Test
+|2|Debug - Tests|Empty Nailgun in the Off Hand (Pouch Halves)|Advanced VR Options > Debug > Tests > Empty Nailgun in the Off Hand (Pouch Halves)
 |2|Debug - Tests|Empty the Off Hand's Gun|Advanced VR Options > Debug > Tests > Empty the Off Hand's Gun
 |2|Debug - Tests|Take a Shell (Main Hand)|Advanced VR Options > Debug > Tests > Take a Shell (Main Hand)
 |2|Debug - Tests|Load the Held Shell|Advanced VR Options > Debug > Tests > Load the Held Shell
@@ -6601,6 +6703,7 @@ vr_climb_prop_mass|2|Debug - Tests|Props Hold Like the Level From|Advanced VR Op
 |2|Debug - Tests|Nail Wounds Test|Advanced VR Options > Debug > Tests > Nail Wounds Test
 vr_nailslide_debug|2|Debug - Tests|Slide: Print|Advanced VR Options > Debug > Tests > Slide: Print
 |2|Debug - Tests|Haste on Every Gun Test|Advanced VR Options > Debug > Tests > Haste on Every Gun Test
+|2|Debug - Tests|Nail Pistol Lava Nails Test|Advanced VR Options > Debug > Tests > Nail Pistol Lava Nails Test
 |2|Debug - Tests|Nail Pistol Aim Test|Advanced VR Options > Debug > Tests > Nail Pistol Aim Test
 |2|Debug - Tests|Low and Empty Guns in Hand|Advanced VR Options > Debug > Tests > Low and Empty Guns in Hand
 |2|Debug - Tests|Ammo Colours Self-Test|Advanced VR Options > Debug > Tests > Ammo Colours Self-Test

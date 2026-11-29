@@ -2149,9 +2149,9 @@ void setupHolsters(const hands::State& s, bool queueTexts)
     {
         const bool shoulder = h == LeftShoulder || h == RightShoulder;
         const bool mirrored = h == LeftHip || h == LeftUpper || h == LeftShoulder;
-        // (Flat-screen play: the hips' on the drawn belt by the holster bob sliders, body::drawnGearRide.)
-        const glm::vec3 pos = positions[static_cast<za::SizeT>(bodyHolster[h])] +
-                              (h == LeftHip || h == RightHip ? body::drawnGearRide(s) : glm::vec3{0.f});
+        // (Flat-screen play: the hips' on the drawn belt by the holster bob sliders, the chest's on the drawn chest by the
+        // chest holster bob sliders, body::drawnHolsterRide.)
+        const glm::vec3 pos = positions[static_cast<za::SizeT>(bodyHolster[h])] + body::drawnHolsterRide(s, bodyHolster[h]);
         const bool posedHere = h == posedHolster;
         const bool hover = hovered(s, bodyHolster[h]) && !posedHere;
 
