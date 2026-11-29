@@ -55,6 +55,8 @@ Flat-screen or VR: after the QuakeC -> C++ switch, a campaign map, the arena and
 Flat-screen or VR: Armed humanoids knocked down fire at their gun's own standing rate times 0.75 (Debug > Tunables > Ragfire: Fire Rate): a shotgun grunt a shot every 1.3 to 2.7 s, a nailgun grunt bursts of five {tags:vr,flatscreen,enemies,weapons} {test:agrunt_ragfire}
 Flat-screen or VR: in the passive bot deathmatch, Debug > Lay Bots Down: the bot lies with its arms low in front of its head, its gun held out ahead near the floor (elbows out, as a flat prone player's), not reaching up; Show Hit Zones' arm zones sit on its drawn arms; Debug > Lying Bots' Arms off shows the old raised arms; Stand Bots Up stands it again {tags:vr,flatscreen,multiplayer,enemies} {test:mp_dm_hitzones}
 Flat-screen or VR: lay the Thunderbolt, Dwell's Crystal Lance and AD's Plasma Gun (and the Super Shotgun, Rotary Shotgun and Widowmaker) in one map; pick them up in any order, holster and draw, switch weapons, save and load: none ever turns into another, and a weapon key gives the last one of its kind you held {tags:vr,flatscreen,weapons,mods} {test:weaponident}
+Flat-screen or VR: play a few minutes of e1m1 and load one of your older saves: everything behaves as before, now with no QuakeC interpreter in the engine (Debug > Game Code Info says "running"). {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: start a mod that ships its own progs.dat (Mods menu or "game <mod>", then a map): it stops with a console message saying Quake VR has no QuakeC interpreter and which campaigns it plays; Arcane Dimensions and Dwell still start from the Campaigns menu. {tags:vr,flatscreen,mods} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
