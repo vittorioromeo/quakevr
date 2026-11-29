@@ -772,6 +772,8 @@ za::Vector<Item> pageDebugProfiling()
                   "and compared texel by texel, in the console. Stand where shadows are."),
         row(opt::vr_alias_eye_cache),
         row(opt::vr_wounds_budget),
+        row(opt::vr_wounds_splash_budget),
+        row(opt::vr_box3d_new_props_ms),
         row(opt::vr_place_keep),
         command("Model Set-up Stats", "vr_alias_eye_cache_stats")
             .help("vr_alias_eye_cache_stats: since the last time, the second eyes' models found set up by the first eye (in "

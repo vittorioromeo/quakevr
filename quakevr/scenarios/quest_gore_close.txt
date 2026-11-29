@@ -1,0 +1,12 @@
+# quest_gore_close: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Gore up close on the Quest: grunts at arm's length and a crowd to blow up
+map e1m1
+give "Super Shotgun" main
+give "Rocket Launcher" off
+spawn "Grunt" 60 0
+spawn "Grunt" 80 30
+spawn "Grunt" 80 -30
+spawn "Grunt" 300 0
+spawn "Grunt" 320 40
+spawn "Grunt" 320 -40
+hint Walk up to the near grunts and look at them from arm's length, then fight them with blows and point-blank shots; rocket the far group. The frame rate holds up close and in the gore burst; the grunts look as before, a little flatter in their skin relief.
