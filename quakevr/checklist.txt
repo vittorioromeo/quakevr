@@ -66,6 +66,8 @@ Flat-screen: kill a grunt, stand or crouch right next to its ragdoll and put the
 Flat-screen or VR: AD's death guard and crossbow knight holding the same gun hold it the same way in each hand (the crossbow knight's right hand now holds as the death guard's, the death guard's left as the crossbow knight's); look at the second row, the death guard and crossbow knight with shotguns: same hold, off hand on the pump. {test:adrigs_twohand}
 Flat-screen or VR: every armed kind with a two-handed gun puts its off hand on the pump or fore-end, wrist straight, not cupping the handle (the regular knight still lets go: known); the death guard's left hand now takes it. {test:adrigs_twohand}
 Flat-screen or VR: in the Rig Studio's Grips tab, with a death guard holding a shotgun, Second Grip with Every Weapon checked: the Place and Angles sliders now move its off hand on the pump (and the crossbow knight's the same). {test:adrigs_twohand}
+[ ] Splitscreen: player 2's Start opens the game's own menu in player 2's tile, driven by player 2's pad; Options > VR Settings > Player Appearance changes player 2 only; Display/Sound/Mouse rows greyed; Quit asks to leave the seat; player 1's Escape does nothing meanwhile {test:split_coop}
+[ ] Splitscreen: VR Settings > Colours > Player Effects Hue from player 2's menu: player 2's visor glow, laser crosshair, weapon screens and sights take it, player 1's keep his (and after a restart) {test:split_coop}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
