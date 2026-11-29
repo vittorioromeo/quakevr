@@ -8367,3 +8367,44 @@ tank the framerate". Follows questspikes4 (its close-up scene: three grunts and 
   plain form never reads), a coarser suit far from the eye; the per-pixel torch (~1.2 ms on models) itself.
 - Installed: this branch's final release APK on his Quest; his progs, autosaves and s*.sav put back, 35/35 md5s matching.
   Scripts (not committed): worktree scratch/qs5/ (mk.py, q5.sh, blocks.py, gcols.py, pair.py).
+
+## questspikes6: the armour tests at both worn-faces settings; what the armour's pixels cost, flat lights for it (branch agent/questspikes5, 2026-11-29)
+
+Follows questspikes5 (worn plates without undersides, `vr_agarmor_worn_faces` 1 by default).
+- **Tests** (PC, Release, vrtesthall, worn_faces set before the map and rebuilt): every one the same at 1 and at 2 --
+  `vr_agarmor_test 5` (fx) 24/0, 9 6/0, 15 (beastarmour) 71/0, `vr_pp_test 1` 63/0, `vr_agarmor_check all` 24/0; the
+  scenes 2, 3 and 24 (temp1 0 and 1) made their models (grunt suit 4228 vertices / 1792 triangles at 1, enforcer 4420 /
+  1872) with no error. Test 2 is an eyeshot scene with no checks of its own: the "5/1" questspikes5 cited did not come
+  back from it (nor from 5, its neighbour in tests_for's "2-9" list: 24/0). worn_faces breaks nothing tested.
+- **What the plates' pixels do that a body's don't: nothing.** The plates and the bodies are drawn by the same program
+  with the same per-model needs (PC trace `vr_gl_passes`: `soldier.mdl#armor` and `#rig2` both needs 160 on the PC's full
+  form; on the Quest both the plain form, needs 0). There is no plate shader: no normal map, sheen, dents or tier pass of
+  its own; the tier colour and the gold trim are its skin.
+- **Where the cost is** (Quest 3, release APKs, unworn, `-unattended`, his settings, no prox_close; 0.7, dynres off,
+  torch on; questspikes4's close-up, armour on three grunts and the ogre; 3 s blocks, the order and its reverse, twice;
+  three launches; GPU medians, ms):
+
+| lever | ab1 (40/50%) | ab2 (55/77%) | ab3 (40/50%) |
+|---|---|---|---|
+| A his settings, no armour | 7.11 | 8.30 | 7.72 |
+| R armour (per pixel, as now) | 11.20 | 13.96 | 11.35 |
+| F armour's lights added flat (`vr_agarmor_flat_lights` 1, new) | 10.04 | 11.42 | 10.58 |
+| K armour's pixels only skin x vertex light (`vr_debug_armour` 128, new probe) | 8.99 | 10.46 | 8.75 |
+| D armour depth-only (8) | 8.64 | | |
+| V armour by the lean form lit at its vertices, lights flat (tried, reverted) | | 21.63 | |
+
+  K is within 0.35 of depth-only: the armour's whole vertex work costs about nothing more than its depth; its 2.2-3.5 ms
+  above K are its pixels' shading (the per-pixel lights' loop about half of it: F). Lit at the vertices it costs 7.7 ms
+  MORE (the vertex work runs per bin; as C5e found for your body): reverted.
+- **Kept, off by default**: `vr_agarmor_flat_lights` (Graphics > Models "Monster Armour: Flat Lights"; vr_render.cpp
+  goreFlat: the armour's dynamic lights added flat on the CPU as the gibs', the batch's loop compiled out). -1.16 / -2.54 /
+  -0.77 ms: under the 1.5 ms bar in two launches of three, and it does not read the same (captures scratch/qs6/
+  pair_ab1_RF.png: the torch's falloff across the big plates gone, the plates flatter and a little brighter; mean diff
+  5.8/5.4/3.4), so **Standalone is unchanged**. `vr_debug_armour` 128 (Debug > Profiling, "Armour's Cost (Mask)", now to
+  255): r_alias.c, glprogs.alias_min (GL_AliasMinProgram: the plain form with QVR_PROBE_AMIN).
+- Open: the remaining shading is the plain form's per-pixel light; a per-plate cheaper light that keeps the torch's spot
+  would need the spot per pixel anyway. Next candidates: the torch itself on models (~1.2 ms, questspikes5), or the
+  armour's skin read at a coarser level when magnified.
+- Installed: nothing new (Standalone unchanged): the APK he had (questspikes5's final, md5 d1b269a4) reinstalled with
+  install -r; his progs, 31 autosaves and 3 s*.sav put back, 35/35 md5s matching. Scripts (not committed): worktree
+  scratch/qs6/ (tests.sh, pctrace.sh, mk.py, q6.sh, blocks.py, pair.py).
