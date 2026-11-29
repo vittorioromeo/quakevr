@@ -1906,3 +1906,56 @@ His items 2 and 5 of 2026-11-29 (and 7: systematic, any number of players, no ad
   own hue (the scene's own subtracted; the matrix printed), and each seat's scope reads its own effects' hue. N = 2, 3, 4.
 - Adapted: `seat_menu_test` (coop and dm: the game's menu per seat, one at a time, pause, Leave), `seat_look_test`,
   `seat_bind_test`, `seat_padlabels_test`; `split_join_test` unchanged and passing.
+
+## 42. Splitfix3 (2026-11-30): the same wounds in every tile, the parry's jiggle, Show Hit Zones in flatscreen
+
+His words (2026-11-30, items 1, 2, 6): "Wound/burn textures are now shown from both players' perspectives, but they do
+not match positions and shapes." "When both players have empty hands and player one presses the parry button, the
+second player's hands still jiggle/move a bit upon that button press, the bug is not fixed." "'Show hit zones' debug
+mode doesn't seem to show anything on players/bots in flatscreen games."
+
+### How to try it (for him)
+
+1. **Wounds**: two players, coop. Shoot each other (shotgun, nails, a punch, a rocket's splash): in both tiles each
+   player's wounds and burns sit in the same places with the same shapes (his own arms and body looking down, and the
+   other tile's view of him). A grunt hit: the same in both tiles.
+2. **Parry**: both players empty-handed (fists). Player 1 holds the parry trigger: his arms cross; Player 2's fists stay
+   perfectly still. And the other way round.
+3. **Hit zones**: Debug > Show Hit Zones in a flatscreen game with a second player or a bot (impulse 100): coloured
+   capsules (head red, body green, arms yellow, legs blue) on every other player and bot, in each tile and online.
+
+### What changed
+
+- **Wounds (vr_wounds.cpp `sharedMasks`, vr_wounds_net.cpp `parseEvent`)**. Cause: every seat painted each wound on its
+  own entities: a local player's own body (his seat: the fine masks, one a side, his own capsules and pose) and the
+  other seats' copies of him (the pool's chunky masks, no side of their own so a leg's wound shows on both legs, the
+  copy's capsules and pose). The same world point lands on different texels on bodies posed differently. Now every seat
+  draws a local player with his own seat's masks: the copy's body and hands read the masks of that seat's own body and
+  hands (`aliasMask`, `shareCopy` when the copy is painted; checked each draw that the player is still that seat's):
+  the same texels in every tile. The copy is still painted (its gore, and drawn by its own mask while his own seat draws
+  no body). The draws (the spread over a body, the jitter, the sizes and ragged edges) start from a seed made from the
+  message itself (`Event::seed`, FNV-1a of entity, point, direction, kind, amount, extra), so every client paints the
+  same wound from the same hit, and a re-opened wound repeats its own. Monsters already matched (the same pose, the
+  same draws: 100% of cells). Network multiplayer: each client still paints its own body (fine, one a side) and its copy
+  of the other (pooled) on its own poses: the draws now agree; the copy's mirrored limbs and coarser mask remain (open).
+- **Parry jiggle (vr_selfcollide.cpp `SeatState`, `seatSwitched`)**. Cause: the hands' collision with your own body
+  (contacts, the eased pushes added to the hands, this frame's solve done) was one for all seats: seat 1's crossed arms
+  pushed its hands apart, and seat 2 (whose solve was skipped as already done this frame) drew its hands with seat 1's
+  pushes: 0.76 units at the press, easing, then the off hand held 0.6 units off while the guard was up. The solve's state
+  is now each seat's, parked on a seat switch (seat::Part::SelfCollide, as avatar::seatSwitched). Seat 2's own guard now
+  pushes its own hands as seat 1's do (12.2 units of travel, was 11.6). Also each seat's drawn hand pose
+  (`ghostDrawn`, view::drawnHandPose) is its own.
+- **Show Hit Zones (vr_hitmodel.cpp `zoneLine`, vr_lines.cpp `SeatLines`)**. Cause: the players' and bots' zones are
+  outlines drawn with lines::line, which flatscreen play never draws (no UI pass); the monsters' are surfaces, seen.
+  Flatscreen now draws them with sceneOverLine, at least ~2 px wide at their distance. And the line queue is each
+  seat's: one for all, seat 2's tile drew seat 1's lines again (seat 2's own zones round its own eye).
+
+### Tests
+
+`seat_local_test.sh` (the matrix) gains `parry`: each seat's own mock pad (seat 1's: the pad no seat joined with, as
+with real controllers) holds its left trigger (`IN_MockPadTriggers`) with both hands empty, vr_flat_bob 0: the actor's
+hands move into the guard, every other seat's drawn hands neither move 0.05 units nor turn 0.25 degrees. Before: 0.761
+on seat 2. Now 2/3/4 seats 29/64/113 passed. `vr_seat_local_test <n> [sound] [case]` runs one case. `seat_sync_test.sh`
+gains `woundmatch` (the wounds part's hits, then seat 1's and seat 2's drawings of each player and of the grunt read back
+and compared on a 64x64 grid: 90% of wounded cells shared; before 0% for both players) and `zones` (a bot, Show Hit Zones:
+each seat draws the other player's and the bot's zones, not its own; screenshot `scratch/splitsync_zones.png`).

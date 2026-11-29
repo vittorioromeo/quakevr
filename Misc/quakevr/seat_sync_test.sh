@@ -15,12 +15,15 @@
 #           before the fix seat 1 drew seat 2's, and past seat 2's count unposed: the suit standing where it died)
 #   armdebris  coop e1m1: green suits gibbed alive, killed then gibbed, a leg popped, beheaded: every shed plate (a
 #           vr_ar_debris prop) falls from where it was worn, and every seat draws it where the server has it
+#   woundmatch  coop e1m1 (splitfix3): the wounds part's hits, then each seat's drawing of each player and the grunt compared
+#           on a 64x64 grid over the skin: the same wounded cells (90%) in both seats
+#   zones   coop e1m1 (splitfix3): a bot joins, Show Hit Zones on: each seat draws the other player's and the bot's zones
 #   seatfire  coop e1m1: seat 1, then seat 2, hold +attack with the rocket launcher (flat, auto reload on): a rocket
 # Prints the PASS/FAIL lines and "seat_sync_test: N passed, M failed" per part, then "seat_sync_test.sh: N passed, M
 # failed" over them; exits 1 on a failure.
 AGENT=${1:?agent}
 shift
-PARTS=${*:-wounds armour rope armfloat armblast armseat armdebris seatfire}
+PARTS=${*:-wounds woundmatch zones armour rope armfloat armblast armseat armdebris seatfire}
 KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
 mkdir -p "$S"
