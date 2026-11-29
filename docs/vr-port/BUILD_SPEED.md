@@ -307,7 +307,11 @@ His answers (2026-11-30): keep-times on, unity 32 on after a full compare, sccac
   older trees too). Android doesn't run the passes (it compiles the PC build's build/qccpp), so nothing to do there.
 - **`QvrQcCppUnity` 32** (ironwail.vcxproj; `/p:QvrQcCppUnity=0`: the ~820 files one by one). Checked on the unity
   build: qc_cpp_compare 6/0 (all 6 scenes, state hashes; `--no-profile`, the counts differ by design since QC_TO_CPP
-  step 1.6) and the whole qc_convert suite in both modes (UNITY_SUITE_RESULT).
+  step 1.6) and the whole qc_convert suite in both modes (2026-11-30, 2 lanes, 2.5 h): smoke 38 cases 0 differ,
+  agrunt 232 cases 3 differ, consc 46 cases 1 differ, suite 43 cases 3 differ. Rerun twice in both modes, agrunt_20,
+  agrunt_74 and agrunt_202 passed every time (flaky; qtune's older non-unity run had 20 and 74 the way this run's C++
+  did); arena_6 was a VM-side timeout (C++ passed); xr_runtime fails in both modes (the mock's OpenXR runtime, not the
+  QC); turned_box (no C++ result line) and reload (C++ 115/1) not confirmed by a rerun: it ran out of time.
 - **Android: `QVR_QC_CPP_UNITY` ON** (vr.cmake; `QVR_QC_CPP_UNITY=0 Android/build_native.sh` turns it off): the PC
   build's qcu_sources.txt, used only when it is at least as new as qc_sources.txt (a PC build with unity off leaves the
   unity files stale). Checked: `Android/build_native.sh` (Release, "QVR_QC_CPP: the C++ QuakeC from
@@ -329,6 +333,14 @@ file added with Visual Studio's "Add > New Item" (a plain item in ironwail.vcxpr
 gets the folder's options (C++23, the PCH...). `python Misc/quakevr/gen_vcxproj_items.py --check` reports without
 writing. `/p:QvrItemsCheck=0` skips the check. To add a folder: a new item with a `qvr-items:` Label, then run the
 script.
+
+**Intermediate folders: `Build-<project>\x64\<config>\obj\`** (all 7 projects; OutDir, `Build-<project>\bin\...`, and
+so the exe's place, unchanged). VS 2026 warned MSB8028 ("the intermediate directory (Build-ironwail\x64\Release\)
+contains files shared from another project (zancle.vcxproj)"): a `zancle.tlog` (and zancle's object folders) left in
+ironwail's folder by an older layout, when zancle compiled there. The projects already had folders of their own; the
+new `obj\` leaf leaves such leftovers behind (the old folders can be deleted by hand). Readers updated: compile_db.py
+(`obj\ironwail.tlog`), check_nopch.sh's note (`obj\nopch`), make_release.ps1 (`obj\qvr_buildver.h`). The first build
+after it compiles everything once.
 
 ### sccache (opt-in: `QVR_SCCACHE=1 bash <kit>/build.sh <tree>`)
 
