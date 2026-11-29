@@ -6512,6 +6512,7 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Options > Debug > Tests >
 |2|Debug - Tests|Armour Studio: Window Handle (Gizmo) Test (Flat Screen)|Advanced Options > Debug > Tests > Armour Studio: Window Handle (Gizmo) Test (Flat Screen)
 |2|Debug - Tests|Armour Studio: Your Clone's Armour Test|Advanced Options > Debug > Tests > Armour Studio: Your Clone's Armour Test
 |2|Debug - Tests|Rig Studio: Dazzle Shield Keys Test|Advanced Options > Debug > Tests > Rig Studio: Dazzle Shield Keys Test
+|2|Debug - Tests|Rig Studio: Posing Helpers Test|Advanced Options > Debug > Tests > Rig Studio: Posing Helpers Test
 |2|Debug - Tests|Rig Studio: Every Weapon's Dazzle Shield|Advanced Options > Debug > Tests > Rig Studio: Every Weapon's Dazzle Shield
 vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Advanced Options > Debug > Tests > Dazzle Shield: Weapons Out of Its Head
 |2|Debug - Tests|Armour Tweaks: Data File Test|Advanced Options > Debug > Tests > Armour Tweaks: Data File Test
