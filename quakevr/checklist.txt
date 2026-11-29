@@ -57,6 +57,8 @@ Flat-screen: Rig Studio, Pose Keys with a part picked: G then X X then 2.5 Enter
 Flat-screen: Rig Studio, Window > Problems: Scan This Class lists the keys with issues, Go opens one, Auto-Fix brings an out-of-reach hand back {tags:flatscreen,enemies} {test:rigstudio_dazzle}
 Flat-screen: Rig Studio, Window > Compare shows every kind holding the class in the same key; Window > Ghost Capture and J swap A/B; Snapshots save and restore; numpad 5 / . / slash views {tags:flatscreen,enemies} {test:rigstudio_dazzle}
 Flat-screen or VR: Kill the elite grunt: its gold glow round the outline and its armour, and its dye's pulse, ease out over about 1.5 seconds and stay off, while its gold dye and the gold armour trim stay; the living ones keep their glow. {tags:vr,flatscreen,enemies} {test:elite_marker}
+VR: open Search, Console and Download Maps: one floating keyboard under the panel types into each (Shift, Caps, Backspace, Recent row); drag its bar, grip it anywhere, resize its corner; the drop-down console's buttons and bottom edge work with the laser {tags:vr,menus} {test:vrkeyboard}
+Flat-screen: with a gamepad as the last input, Search, Console and Download Maps show the on-screen keyboard and the pad cursor's A types {tags:flatscreen,menus} {test:vrkeyboard_flat}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
