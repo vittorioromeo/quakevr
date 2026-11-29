@@ -98,9 +98,15 @@ constexpr Op ops[]{
     {Op::Clear, 0, 0, 5, 12, 13, 0, 0, false, 0u},
     {Op::Clear, 0, 0, 6, 13, 14, 0, 0, false, 0u},
     {Op::Clear, 0, 0, 7, 14, 16, 0, 0, false, 0u},
-    {Op::Clear, 0, 11, 19, 0, 24, 0, 0, false, 0u},
-    {Op::Copy, 7, 40, 51, 0, 20, 10, 0, false, 0x56eec607u},
-    {Op::Copy, 7, 40, 51, 0, 20, 18, 0, false, 0x56eec607u},
+    {Op::Copy, 7, 32, 51, 0, 6, 11, 0, false, 0xf8707a73u},
+    {Op::Copy, 7, 33, 51, 6, 8, 12, 0, false, 0xcab5c103u},
+    {Op::Copy, 7, 34, 51, 8, 9, 13, 0, false, 0x73955abcu},
+    {Op::Copy, 7, 35, 51, 9, 11, 14, 0, false, 0xff1cb617u},
+    {Op::Copy, 7, 36, 51, 11, 12, 15, 0, false, 0xce36845bu},
+    {Op::Copy, 7, 37, 51, 12, 13, 16, 0, false, 0x201d7dd0u},
+    {Op::Copy, 7, 38, 51, 13, 14, 17, 0, false, 0xbdc032ecu},
+    {Op::Copy, 7, 39, 51, 14, 16, 18, 0, false, 0x10222dd8u},
+    {Op::Copy, 7, 32, 51, 16, 20, 11, 0, false, 0xae8b7f78u},
     {Op::Copy, 9, 40, 58, 0, 8, 0, -2, false, 0x7bc9fa55u},
     {Op::Copy, 9, 46, 52, 6, 20, 6, 0, false, 0x8a1b332cu},
 };
@@ -140,8 +146,8 @@ constexpr GlyphDef glyphDefs[]{
     {"v", 19, 19, 60, 8},
     {"A", 19, 19, 68, 3},
     {"D", 19, 19, 71, 3},
-    {"w", 29, 29, 74, 11},
-    {"T", 18, 18, 85, 2},
+    {"w", 30, 30, 74, 17},
+    {"T", 18, 18, 91, 2},
 };
 
 constexpr int cellRows = 24;

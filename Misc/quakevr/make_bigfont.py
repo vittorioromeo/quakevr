@@ -13,8 +13,8 @@
 # The pictures have no V, R, C or b (VR Calibration), L or y alone (Map Library), f or c (Official Campaigns), A or v
 # alone (Advanced Options), D or w (Download Maps), T (Play Tutorial): they are made from others, stretched or mirrored: V, R, C and b from v (Save), r (Player), G
 # (Game) and p (Options); L from P's stem and l's foot; y from ay; f from e without its bottom arm, on i's foot; c from
-# o's left half and G's end; v is Save's without a's leg, A is a (Join a Game's) 2 rows taller, as R is r and D is d; w is v with its right
-# stroke twice more. T is t (Multiplayer's small capital) with its bar 2 rows higher. m and G (Go to Hub) are Game's.
+# o's left half and G's end; v is Save's without a's leg, A is a (Join a Game's) 2 rows taller, as R is r and D is d; w is two v's, the second's
+# thick stroke crossing the first's thin one (menufont, his words 2026-11-30: the W "looks a bit weird"). T is t (Multiplayer's small capital) with its bar 2 rows higher. m and G (Go to Hub) are Game's.
 # "ay" is one glyph: the two letters overlap in the pictures.
 # --preview draws the given texts (the main menu's rows by default) with the pak's letters, 3 times the size.
 import argparse
@@ -80,8 +80,11 @@ glyph('v', 19, [C('S2', 32, 51), X(0, 1, 6, 8), X(0, 2, 8, 9), X(0, 3, 9, 11), X
                 X(0, 6, 13, 14), X(0, 7, 14, 16)])  # Save's v, without a's leg (as V)
 glyph('A', 19, [C('J0', 71, 90, 0, 5, dy=-1), C('J0', 71, 90, 4, 12), C('J0', 71, 90, 11, 16, dy=1)])  # a, 2 rows taller
 glyph('D', 19, [C('S1', 58, 77, 0, 5, dy=-1), C('S1', 58, 77, 4, 12), C('S1', 58, 77, 11, 16, dy=1)])  # d, 2 rows taller
-glyph('w', 29, [C('S2', 32, 51), X(0, 1, 6, 8), X(0, 2, 8, 9), X(0, 3, 9, 11), X(0, 4, 11, 12), X(0, 5, 12, 13),
-                X(0, 6, 13, 14), X(0, 7, 14, 16), X(11, 19, 0, 24), C('S2', 40, 51, dx=10), C('S2', 40, 51, dx=18)])  # v, its right stroke twice more
+glyph('w', 30, [C('S2', 32, 51), X(0, 1, 6, 8), X(0, 2, 8, 9), X(0, 3, 9, 11), X(0, 4, 11, 12), X(0, 5, 12, 13),
+                X(0, 6, 13, 14), X(0, 7, 14, 16)]  # v (as above), and v again 11 columns on, in front of the first's
+                + [C('S2', 32 + s, 51, y0, y1, dx=11 + s) for y0, y1, s in  # thin stroke (the strokes cross, as M's);
+                   [(0, 6, 0), (6, 8, 1), (8, 9, 2), (9, 11, 3), (11, 12, 4), (12, 13, 5), (13, 14, 6), (14, 16, 7),
+                    (16, 20, 0)]])  # its rows cut short of a's leg, not cleared (the clears would cut the first v)
 glyph('T', 18, [C('J2', 40, 58, 0, 8, dy=-2), C('J2', 46, 52, 6, 20, dx=6)])  # t, its bar 2 rows higher (its stem longer)
 
 
