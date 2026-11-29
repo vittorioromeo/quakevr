@@ -282,7 +282,7 @@ static void cg_comment_text (cgbuf_t *b, const char *s, size_t maxlen)
 	{
 		c = s[n];
 		if ((unsigned char)c >= 0x80 || c < 0x20)
-			c = c == '\t' ? ' ' : '?';
+			c = c == '\t' ? ' ' : '.';
 		if (c == '?' && n + 1 < end && s[n + 1] == '?')
 			c = '.'; // no trigraph
 		if (c == '*' && n + 1 < end && s[n + 1] == '/')
@@ -292,7 +292,7 @@ static void cg_comment_text (cgbuf_t *b, const char *s, size_t maxlen)
 }
 
 // ---- operands ----
-static cgnames_t cg_gnames, cg_lnames, cg_fldnames; // per file, per function, per file
+static cgnames_t cg_gnames, cg_lnames, cg_fldnames, cg_bnames; // per file, per function, per file, per file
 static cgbuf_t cg_ldecl; // the current function's local constants
 
 static const QCC_sref_t *cg_sref (int s, int which)
@@ -400,10 +400,11 @@ static void cg_field (cgbuf_t *b, int s)
 }
 
 // A comment showing an immediate string or vector (the C++ reads it from the globals, as the VM does).
+static int fr_on;
 static void cg_immcomment (cgbuf_t *b, int s, int which, int op)
 {
 	unsigned ofs = cg_ofs (s, which);
-	if (!cg_is_immediate (s, which))
+	if (!cg_is_immediate (s, which) || fr_on)
 		return;
 	if (op == 12 || op == 17 || op == 33 || op == 39 || op == 46)
 	{
@@ -420,6 +421,8 @@ static void cg_immcomment (cgbuf_t *b, int s, int which, int op)
 				   qcc_pr_globals[ofs + 2]._float);
 }
 
+static unsigned char *cg_gwritten; // per global slot: some statement writes it (mem_build)
+
 // The function a constant call operand names, or -1.
 static int cg_callee (int s)
 {
@@ -427,6 +430,15 @@ static int cg_callee (int s)
 	const QCC_def_t *d = r->sym;
 	unsigned ofs = cg_ofs (s, 0);
 	int fn;
+	if (cg_gwritten && ofs >= RESERVED_OFS && ofs < numpr_globals && !cg_gwritten[ofs] && !cg_is_immediate (s, 0) &&
+		(!d || !d->scope || d->isstatic))
+	{
+		// a function global nothing writes (a builtin declared `= #0`: the VM calls the function it holds; saves keep
+		// no function globals): that function
+		fn = qcc_pr_globals[ofs].function;
+		if (fn > 0 && fn < numfunctions)
+			return fn;
+	}
 	if (!d || !d->constant || !d->type || d->type->type != ev_function || r->ofs || d->ofs != ofs)
 		return -1;
 	if (d->scope && !d->isstatic)
@@ -603,7 +615,7 @@ typedef struct
 } cgvar_t;
 typedef struct { signed char w, rw, kind; } fracc_t; // an operand's access: width in slots, 1 read / 2 write, K_*
 
-static int fr_on, fr_fn, fr_ps, fr_nl, fr_epoch, fr_nfunc, fr_nfallback, fr_ninit;
+static int fr_fn, fr_ps, fr_nl, fr_epoch, fr_nfunc, fr_nfallback, fr_ninit;
 static int *fr_stamp, *fr_var, *fr_vbase, *fr_idx; // per global slot (valid when fr_stamp == fr_epoch)
 static unsigned char *fr_comp, *fr_flag;			// component in its var; read-before-write flag
 static const QCC_def_t **fr_def;					// the named local def at the slot
@@ -979,12 +991,27 @@ typedef struct
 } frrs_t; // a read set: frame slots, global slots (or all of either), edict memory
 static unsigned char *fr_foldv; // per statement: folded into a later one
 static int *fr_loopn;			// per statement: the size of the loop it heads (0: none)
+static unsigned char *fr_rusedsave; // (cg_function: the vars' rused around a dropped store)
+// calls as expressions (step 1.7): a call's parameter stores become its arguments, its return value its reader's
+static unsigned char *fr_argv;	 // per statement: 1 + the parameter it stores, folded into its call's arguments
+static unsigned char *fr_callv;	 // per statement (a call): 1 its arguments folded; 2 and itself into the next statement
+static unsigned char *fr_hascall; // per statement: the next after a call, reading its return (stays where it is)
+static int fr_ncalls, fr_nretcalls;
+static cgbuf_t fr_args[8]; // a folded call's arguments
+static cgbuf_t fr_retcall; // a call folded into the next statement: "QCALL*" without its kind letter, then "(s, f, args)"
+static int fr_retcallon;
+static int mem_constfield (int s);
+typedef struct
+{
+	int stmt, simple, bad;
+	frrs_t rs;
+} frparm_t;
 static frrs_t *fr_rs;			 // per var: the pending fold's read set
 static unsigned char *fr_pendon; // per var: a folded write waits for its read (analysis)
 static cgbuf_t *fr_pend;		 // per var: the folded expression (emission)
 static int *fr_pendk;			 // per var: its kind, or -1
 static unsigned char *fr_pendb; // per var: the folded expression is a C++ bool
-static int fr_capfold, fr_nfolded;
+static int fr_capfold, fr_nfolded, fr_ndead;
 
 static int fr_foldable (int op)
 {
@@ -1042,15 +1069,148 @@ static int fr_rs_hasg (const frrs_t *r, int slot)
 	return 0;
 }
 
+// The window of a call's parameter stores (since the block's start): each store's read set (its pending folds'
+// too), spoiled by a later write to it; a parameter read, an irregular store or a second store spoils all.
+static void fr_window (int s, int op, const fracc_t acc[3], frparm_t parms[8], int *wbad, int *wparmread)
+{
+	int k, i, j;
+	for (k = 0; k < 3; k++) // (reads of the parameters: the window spoils)
+		if (acc[k].rw == 1)
+			for (i = 0; i < acc[k].w; i++)
+			{
+				const unsigned o = cg_ofs (s, k) + i;
+				if (!fr_isframe (o) && o >= OFS_PARM0 && o < RESERVED_OFS)
+					*wparmread = 1;
+			}
+	for (j = 0; j < 8; j++) // (writes over what a store read)
+	{
+		frparm_t *q = &parms[j];
+		if (!q->stmt)
+			continue;
+		for (k = 0; k < 3; k++)
+			if (acc[k].rw == 2)
+				for (i = 0; i < acc[k].w; i++)
+				{
+					const unsigned o = cg_ofs (s, k) + i;
+					if (fr_isframe (o) ? fr_rs_hasf (&q->rs, (int)o) : fr_rs_hasg (&q->rs, (int)o))
+						q->bad = 1;
+				}
+		if (q->rs.loads && ((op >= 37 && op <= 42) || op == 60))
+			q->bad = 1;
+		if (op == 30 || (op >= 37 && op <= 42) || op == 60)
+			q->bad = 1; // (side effects between a store and its call: the stores stay)
+	}
+	if ((fr_foldable (op) || op == 30))
+	{
+		const int dk = (op >= 31 && op <= 36) ? 1 : 2;
+		const unsigned d = cg_ofs (s, dk);
+		if (!fr_isframe (d) && d >= OFS_PARM0 && d < RESERVED_OFS)
+		{
+			const int pk = (int)(d - OFS_PARM0) / 3;
+			frparm_t *q = &parms[pk];
+			if (op == 30 || (d - OFS_PARM0) % 3 || q->stmt || fr_hascall[s] != 0 && 0)
+				*wbad = 1;
+			if ((d - OFS_PARM0) % 3 || q->stmt || op == 30)
+				return;
+			memset (q, 0, sizeof (*q));
+			q->stmt = s;
+			q->simple = !fr_hascall[s];
+			for (k = 0; k < 3; k++)
+				if (acc[k].rw == 1)
+					for (i = 0; i < acc[k].w; i++)
+					{
+						const unsigned o = cg_ofs (s, k) + i;
+						if (fr_isframe (o))
+						{
+							fr_rs_addf (&q->rs, (int)o);
+							if (fr_pendon[fr_var[o]])
+								fr_rs_union (&q->rs, &fr_rs[fr_var[o]]), q->simple = 0;
+						}
+						else if (!cg_is_immediate (s, k))
+							fr_rs_addg (&q->rs, (int)o), q->simple = 0;
+					}
+			if (op >= 24 && op <= 29)
+				q->rs.loads = 1, q->simple = 0;
+			if (!(op >= 31 && op <= 36))
+				q->simple = 0; // (an expression: not a plain copy)
+		}
+		else
+			for (i = 0; i < acc[dk].w; i++) // (another write to a parameter: irregular)
+				if (!fr_isframe (d + i) && d + i >= OFS_PARM0 && d + i < RESERVED_OFS)
+					*wbad = 1;
+	}
+}
+
+// Call c's folding: its arguments from the window (every parameter 0..n-1 stored once, nothing spoiled; a store
+// with a call in it only beside plain copies of locals and constants, whose order around that call is free), and
+// its return value into the next statement when that one reads OFS_RETURN once beside locals and constants only.
+static void fr_callfold (int c, int op, int end, const unsigned char *label, int retw, frparm_t parms[8], int wbad,
+						 int wparmread)
+{
+	const int n = op - 51;
+	int k, nested = 0, plain = 1;
+	fracc_t ua[3];
+	if (wbad || wparmread)
+		return;
+	for (k = 0; k < 8; k++)
+	{
+		if ((k < n) != (parms[k].stmt != 0))
+			return;
+		if (k < n && parms[k].bad)
+			return;
+		if (k < n)
+			nested += fr_hascall[parms[k].stmt] != 0, plain &= parms[k].simple || fr_hascall[parms[k].stmt];
+	}
+	if (nested > 1 || (nested && !plain))
+		return;
+	fr_callv[c] = 1;
+	fr_ncalls++;
+	for (k = 0; k < n; k++)
+		fr_argv[parms[k].stmt] = (unsigned char)(k + 1);
+	// the return value: read once by the statement after the call
+	{
+		const int u = c + 1, uop = u < end ? (int)cg_st[u].op : -1;
+		int reads = 0, others = 1;
+		if (u >= end || !(label[u] & CG_LIVE) || (label[u] & CG_TARGET))
+			return;
+		if (!(fr_foldable (uop) || uop == 49 || uop == 50))
+			return; // (a return copies OFS_RETURN by offset: the call stays a statement before it)
+		fr_access (uop, retw, ua);
+		for (k = 0; k < 3; k++)
+		{
+			const unsigned o = cg_ofs (u, k);
+			if (ua[k].rw != 1)
+				continue;
+			if (!fr_isframe (o) && o >= 1 && o < 4)
+			{
+				reads += o == OFS_RETURN && (ua[k].w == 1 || ua[k].w == 3) ? 1 : 2;
+				continue;
+			}
+			if (fr_isframe (o) || cg_is_immediate (u, k) || (k == 1 && uop >= 24 && uop <= 29 && mem_constfield (u) >= 0))
+				continue;
+			others = 0;
+		}
+		for (k = 0; k < 3; k++)
+			if (ua[k].rw == 2 && !fr_isframe (cg_ofs (u, k)) && cg_ofs (u, k) < 4 && (uop != 0 && uop != 43))
+				others = 0;
+		if (reads != 1 || !others)
+			return;
+		fr_callv[c] = 2;
+		fr_hascall[u] = 1;
+		fr_nretcalls++;
+	}
+}
+
 static void fr_folds (int first, int end, const unsigned char *label)
 {
 	const int retw = fr_retw (fr_fn), ns = end - first, nw = (fr_nslots + 31) / 32;
 	unsigned *live, *tmp;
-	int s, k, i, changed;
+	int s, k, i, changed, wbad, wparmread;
 	fracc_t acc[3];
+	frparm_t parms[8];
 
 	for (s = first; s < end; s++)
-		fr_foldv[s] = 0;
+		fr_foldv[s] = 0, fr_argv[s] = fr_callv[s] = fr_hascall[s] = 0;
 	if (fr_nvars > fr_capfold)
 	{
 		const int old = fr_capfold;
@@ -1060,6 +1220,7 @@ static void fr_folds (int first, int end, const unsigned char *label)
 		fr_pend = (cgbuf_t *)realloc (fr_pend, sizeof (cgbuf_t) * fr_capfold);
 		fr_pendk = (int *)realloc (fr_pendk, sizeof (int) * fr_capfold);
 		fr_pendb = (unsigned char *)realloc (fr_pendb, fr_capfold);
+		fr_rusedsave = (unsigned char *)realloc (fr_rusedsave, fr_capfold);
 		memset (fr_pend + old, 0, sizeof (cgbuf_t) * (fr_capfold - old));
 	}
 	for (i = 0; i < fr_nvars; i++)
@@ -1113,12 +1274,22 @@ static void fr_folds (int first, int end, const unsigned char *label)
 		}
 	} while (changed);
 
+	memset (parms, 0, sizeof (parms));
+	wbad = wparmread = 0;
 	for (s = first; s < end; s++)
 	{
 		const int op = (int)cg_st[s].op;
 		if (!(label[s] & CG_LIVE))
 			continue;
 		fr_access (op, retw, acc);
+		if (label[s] & CG_TARGET) // (a block starts: the window with it)
+			memset (parms, 0, sizeof (parms)), wbad = wparmread = 0;
+		fr_window (s, op, acc, parms, &wbad, &wparmread);
+		if (op >= 51 && op <= 59)
+		{
+			fr_callfold (s, op, end, label, retw, parms, wbad, wparmread);
+			memset (parms, 0, sizeof (parms)), wbad = wparmread = 0;
+		}
 		if (fr_foldable (op) || op == 30)
 		{
 			const int dk = (op >= 31 && op <= 36) ? 1 : 2; // the written operand
@@ -1129,7 +1300,7 @@ static void fr_folds (int first, int end, const unsigned char *label)
 				const int xv = fr_var[xo];
 				const cgvar_t *X = &fr_vars[xv];
 				frrs_t rs;
-				int u, ok = X->temp && X->base == (int)xo && X->n == xw, found = 0;
+				int u, ok = X->temp && X->base == (int)xo && X->n == xw && !fr_hascall[s], found = 0;
 				memset (&rs, 0, sizeof (rs));
 				for (k = 0; k < 3 && ok; k++) // D's read set (with the pending folds it consumes)
 					if (acc[k].rw == 1)
@@ -1243,6 +1414,20 @@ static void fr_folds (int first, int end, const unsigned char *label)
 					fr_rs[xv] = rs;
 					fr_nfolded++;
 					// (D's own reads consume the pending folds it read: below)
+				}
+				else if (op != 30 && X->temp && !fr_hascall[s] && s + 1 < end && (label[s + 1] & CG_LIVE))
+				{
+					// a pure write to a temp nothing reads (the logic ops' first value, overwritten): dropped
+					const unsigned *lo = live + (size_t)(s + 1 - first) * nw;
+					int dead = 1;
+					for (i = 0; i < xw; i++)
+					{
+						const int x = fr_idx[xo + i];
+						if (lo[x / 32] & (1u << (x % 32)))
+							dead = 0;
+					}
+					if (dead)
+						fr_foldv[s] = 2, fr_ndead++;
 				}
 			}
 		}
@@ -1360,7 +1545,21 @@ static int cg_typesize (const QCC_type_t *t)
 static void mem_build (void)
 {
 	int s, k, pass;
+	fracc_t acc[3];
 	gl_mem = (cgmem_t *)calloc (numpr_globals + 4, sizeof (cgmem_t));
+	cg_gwritten = (unsigned char *)calloc (numpr_globals + 4, 1);
+	for (s = 0; s < numstatements; s++)
+	{
+		fr_access ((int)cg_st[s].op, 3, acc);
+		for (k = 0; k < 3; k++)
+			if (acc[k].rw == 2)
+			{
+				int i;
+				for (i = 0; i < acc[k].w; i++)
+					if (cg_ofs (s, k) + i < numpr_globals)
+						cg_gwritten[cg_ofs (s, k) + i] = 1;
+			}
+	}
 	for (pass = 0; pass < 2; pass++) // vectors and arrays first, then the rest
 		for (s = 0; s < numstatements; s++)
 			for (k = 0; k < 3; k++)
@@ -1476,6 +1675,52 @@ static int mem_reserved (cgbuf_t *b, unsigned o)
 }
 
 // ---- frame mode operands: expressions of a kind, and stores ----
+// An immediate string or vector as text: QSTR(ofs, "its text") (the string_t, with its text for the reader) and a
+// glm::vec3 of literals (when each element's literal has its exact bits); 0 for the other immediates.
+static int fr_immediate (cgbuf_t *b, int s, int which, int kind)
+{
+	const QCC_def_t *d = cg_sref (s, which)->sym;
+	const unsigned o = cg_ofs (s, which);
+	if (!d->type)
+		return 0;
+	if (d->type->type == ev_string && kind != K_V)
+	{
+		const int so = qcc_pr_globals[o].string;
+		const char *t = so > 0 && so < strofs ? strings + so : "";
+		int n;
+		cb_printf (b, kind == K_F ? "QF(QSTR(%u, \"" : "QSTR(%u, \"", o);
+		for (n = 0; t[n] && n < 60; n++)
+		{
+			const unsigned char c = (unsigned char)t[n];
+			if (c == '"' || c == '\\')
+				cb_printf (b, "\\%c", c);
+			else if (c == '\n')
+				cb_puts (b, "\\n");
+			else if (c == '?' && t[n + 1] == '?')
+				cb_puts (b, "."); // (no trigraph)
+			else if (c >= 0x20 && c < 0x7f)
+				cb_putn (b, (const char *)&c, 1);
+			else
+				cb_puts (b, ".");
+		}
+		cb_puts (b, t[n] ? "...\")" : "\")");
+		if (kind == K_F)
+			cb_puts (b, ")");
+		return 1;
+	}
+	if (d->type->type == ev_vector && kind == K_V)
+	{
+		char l0[64], l1[64], l2[64];
+		if (!cg_floatlit (qcc_pr_globals[o]._float, l0, sizeof (l0)) ||
+			!cg_floatlit (qcc_pr_globals[o + 1]._float, l1, sizeof (l1)) ||
+			!cg_floatlit (qcc_pr_globals[o + 2]._float, l2, sizeof (l2)))
+			return 0;
+		cb_printf (b, "glm::vec3(%s, %s, %s)", l0, l1, l2);
+		return 1;
+	}
+	return 0;
+}
+
 static const char *const fr_comps[3] = {".x", ".y", ".z"};
 
 static void fr_slotexpr (cgbuf_t *b, unsigned o, int kind)
@@ -1584,7 +1829,18 @@ static void fr_r (cgbuf_t *b, int s, int which, int kind)
 			fr_slotexpr (b, o, kind);
 		return;
 	}
+	if (o == OFS_RETURN && fr_retcallon && (kind == K_F || kind == K_I || kind == K_V))
+	{
+		const char *p = fr_retcall.p, *paren = strchr (p, '(');
+		cb_putn (b, p, (size_t)(paren - p));
+		cb_puts (b, kind == K_F ? "F" : kind == K_I ? "I" : "V");
+		cb_puts (b, paren);
+		fr_retcallon = 0;
+		return;
+	}
 	if (!cg_is_immediate (s, which) && mem_gread (b, o, kind))
+		return;
+	if (cg_is_immediate (s, which) && fr_immediate (b, s, which, kind))
 		return;
 	if (kind == K_V)
 	{
@@ -1615,6 +1871,16 @@ static void fr_r (cgbuf_t *b, int s, int which, int kind)
 static void fr_w (cgbuf_t *b, int s, int which, int ekind, const char *e)
 {
 	const unsigned o = cg_ofs (s, which);
+	if (fr_foldv[s] == 2)
+		return; // (a dead store: dropped)
+	if (fr_argv[s])
+	{
+		// a parameter store: the call's argument (a comparison's bool as the float the VM stores)
+		const int k = fr_argv[s] - 1;
+		fr_args[k].n = 0;
+		cb_printf (&fr_args[k], ekind == K_F && fr_curbool ? "float(%s)" : "%s", e);
+		return;
+	}
 	if (fr_isframe (o) && fr_foldv[s])
 	{
 		// folded: the expression waits for the temp's one read
@@ -1686,6 +1952,24 @@ static void fr_w (cgbuf_t *b, int s, int which, int ekind, const char *e)
 }
 
 static cgbuf_t fr_eb[4]; // operand and expression scratch
+// An operand's own kind (a frame var's, a member's, an immediate's type), or deflt.
+static int fr_natkind (int s, int which, int deflt)
+{
+	const unsigned o = cg_ofs (s, which);
+	const QCC_sref_t *r = cg_sref (s, which);
+	if (fr_isframe (o))
+	{
+		const cgvar_t *v = &fr_vars[fr_var[o]];
+		if (fr_pendk[fr_var[o]] == K_F || fr_pendk[fr_var[o]] == K_I)
+			return fr_pendk[fr_var[o]];
+		return v->kind == K_I ? K_I : K_F;
+	}
+	if (cg_is_immediate (s, which))
+		return r->sym->type && r->sym->type->type != ev_float && r->sym->type->type != ev_vector ? K_I : K_F;
+	if (o < numpr_globals && gl_mem[o].name)
+		return gl_mem[o].constfield ? K_I : gl_mem[o].kind;
+	return deflt;
+}
 static const char *fr_op (int i, int s, int which, int kind)
 {
 	fr_eb[i].n = 0;
@@ -1704,8 +1988,9 @@ static const char *fr_opp (int i, int s, int which, int kind)
 // A field operand (LOAD_*/ADDRESS's b): its constant name, or the value of the global or local holding it.
 static const char *fr_fieldop (int i, int s)
 {
+	const QCC_def_t *d = cg_sref (s, 1)->sym;
 	fr_eb[i].n = 0;
-	if (fr_isframe (cg_ofs (s, 1)))
+	if (fr_isframe (cg_ofs (s, 1)) || !d || !d->constant || !d->type || d->type->type != ev_field)
 		fr_r (&fr_eb[i], s, 1, K_I);
 	else
 		cg_field (&fr_eb[i], s);
@@ -1825,17 +2110,22 @@ static void fr_statement (cgbuf_t *b, int s)
 			fr_w (b, s, 2, K_I, x->p);
 		}
 		break;
-	case 31: // STORE_F
-		if (cg_is_immediate (s, 0) && cg_floatlit (qcc_pr_globals[cg_st[s].a]._float, lit, sizeof (lit)))
+	case 31: case 33: case 34: case 35: case 36: // STORE_F STORE_S STORE_ENT STORE_FLD STORE_FNC (bit copies)
+	{
+		const int ck = fr_natkind (s, 0, op == 31 ? K_F : K_I); // (in the source's own kind)
+		if (cg_ofs (s, 0) == cg_ofs (s, 1) && !fr_foldv[s])
+		{
+			fr_op (0, s, 0, ck); // (its read: a pending fold is consumed)
+			cb_puts (b, "// (a copy to itself)");
+			break;
+		}
+		if (ck == K_F && cg_is_immediate (s, 0) && cg_floatlit (qcc_pr_globals[cg_st[s].a]._float, lit, sizeof (lit)))
 			fr_w (b, s, 1, K_F, lit);
 		else
-			fr_w (b, s, 1, K_F, fr_op (0, s, 0, K_F));
+			fr_w (b, s, 1, ck, fr_op (0, s, 0, ck));
 		cg_immcomment (b, s, 0, op);
 		break;
-	case 33: case 34: case 35: case 36: // STORE_S STORE_ENT STORE_FLD STORE_FNC
-		fr_w (b, s, 1, K_I, fr_op (0, s, 0, K_I));
-		cg_immcomment (b, s, 0, op);
-		break;
+	}
 	case 32: // STORE_V
 		fr_w (b, s, 1, K_V, fr_op (0, s, 0, K_V));
 		cg_immcomment (b, s, 0, op);
@@ -1876,7 +2166,12 @@ static void fr_statement (cgbuf_t *b, int s)
 		}
 		if (!fr_isframe (a))
 		{
-			cb_puts (b, "QCPP_RETURNG("); cg_ofsexpr (b, s, 0); cb_printf (b, ", %d); return;", s);
+			if (!a)
+				cb_printf (b, "QCPP_DONE(%d); return;", s);
+			else
+			{
+				cb_puts (b, "QCPP_RETURNG("); cg_ofsexpr (b, s, 0); cb_printf (b, ", %d); return;", s);
+			}
 			break;
 		}
 		{
@@ -1933,6 +2228,29 @@ static void fr_statement (cgbuf_t *b, int s)
 	case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59: // CALL0-8
 	{
 		const int fn = cg_callee (s);
+		if (fr_callv[s]) // QCALL(s, qc::f, args), QBUILTIN(s, qb::name, args), QCALLD(s, function value, args)
+		{
+			cgbuf_t *const c = &fr_retcall;
+			int k;
+			c->n = 0;
+			if (fn > 0 && cg_df[fn].first_statement < 0)
+				cb_printf (c, "QBUILTIN(%d, qb::%s", s, cg_nameset_get (&cg_bnames, cg_fnname (fn), (unsigned)fn));
+			else if (fn > 0 && cg_fname[fn])
+				cb_printf (c, "QCALL(%d, qc::%s", s, cg_fname[fn]);
+			else
+				cb_printf (c, "QCALLD(%d, %s", s, fr_op (0, s, 0, K_I));
+			for (k = 0; k < op - 51; k++)
+				cb_printf (c, ", %s", fr_args[k].p);
+			cb_puts (c, ")");
+			if (fr_callv[s] == 2)
+			{
+				fr_retcallon = 1; // (the next statement's read of OFS_RETURN)
+				b->n--, b->p[b->n] = 0; // (no line: the tab)
+				return;
+			}
+			cb_printf (b, "%s;", c->p);
+			break;
+		}
 		if (fn > 0 && cg_df[fn].first_statement < 0)
 			cb_printf (b, "QCPP_BUILTIN(%d, %d, %d); // %s", s, op - 51, fn, cg_fnname (fn));
 		else if (fn > 0 && cg_fname[fn])
@@ -2182,16 +2500,35 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 			cb_printf (&body, "\tQCPP_COUNT(%d, %d);\n", e - s, s);
 			blockstart = 0;
 		}
-		if (fr_on && fr_foldv[s])
+		if (fr_on && !fr_foldv[s] && (fr_argv[s] || fr_callv[s] == 2))
+		{
+			cgbuf_t *const dummy = &fr_eb[2]; // (an argument, or a call its reader writes)
+			dummy->n = 0;
+			fr_wantf = fr_argv[s] != 0;
+			fr_statement (dummy, s);
+			fr_wantf = 0;
+		}
+		else if (fr_on && fr_foldv[s])
 		{
 			cgbuf_t *const dummy = &fr_eb[2]; // (fr_statement leaves the expression with its temp)
+			int k;
 			dummy->n = 0;
+			for (k = 0; k < fr_nvars && fr_foldv[s] == 2; k++) // (a dropped store's reads name nothing)
+				fr_rusedsave[k] = (unsigned char)fr_vars[k].rused;
 			fr_statement (dummy, s);
+			for (k = 0; k < fr_nvars && fr_foldv[s] == 2; k++)
+				fr_vars[k].rused = fr_rusedsave[k];
 		}
 		else if (fr_on)
 			fr_statement (&body, s);
 		else
 			cg_statement (&body, s);
+		if (fr_on && fr_retcallon && fr_callv[s] != 2)
+		{
+			externs->Printf ("qcc_cpp: %s: statement %d did not take the call before it\n", cg_fnname (fn), s);
+			cg_errors++;
+			fr_retcallon = 0;
+		}
 		if (cg_endsblock ((int)cg_st[s].op))
 			blockstart = 1;
 	}
@@ -2325,9 +2662,13 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 						fr_keep[r->sym->scope - functions] = 1;
 			}
 	}
-	fr_epoch = fr_nfunc = fr_nfallback = fr_ninit = fr_nfolded = 0;
+	fr_epoch = fr_nfunc = fr_nfallback = fr_ninit = fr_nfolded = fr_ndead = 0;
 	fr_foldv = (unsigned char *)calloc (numstatements + 1, 1);
 	fr_loopn = (int *)calloc (numstatements + 1, sizeof (int));
+	fr_argv = (unsigned char *)calloc (numstatements + 1, 1);
+	fr_callv = (unsigned char *)calloc (numstatements + 1, 1);
+	fr_hascall = (unsigned char *)calloc (numstatements + 2, 1);
+	fr_ncalls = fr_nretcalls = 0;
 	mem_build ();
 
 	// qc_funcs.h: every function
@@ -2356,7 +2697,10 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 			cb_puts (&whole, "} // namespace g\nnamespace fld\n{\n");
 			for (k = 0; k < cg_fldnames.n; k++)
 				cb_printf (&whole, "constexpr int %s = %u;\n", cg_fldnames.e[k].name, cg_fldnames.e[k].ofs);
-			cb_puts (&whole, "} // namespace fld\n} // namespace\n\nnamespace qc\n{\n");
+			cb_puts (&whole, "} // namespace fld\nnamespace qb\n{\n");
+			for (k = 0; k < cg_bnames.n; k++)
+				cb_printf (&whole, "constexpr int %s = %u;\n", cg_bnames.e[k].name, cg_bnames.e[k].ofs);
+			cb_puts (&whole, "} // namespace qb\n} // namespace\n\nnamespace qc\n{\n");
 			cb_putn (&whole, file.p, file.n);
 			cb_puts (&whole, "} // namespace qc\n");
 			cg_sanitize (curfile, base, sizeof (base));
@@ -2369,6 +2713,7 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 			file.n = 0;
 			cg_nameset_clear (&cg_gnames);
 			cg_nameset_clear (&cg_fldnames);
+			cg_nameset_clear (&cg_bnames);
 		}
 		if (!fileof)
 			break;
@@ -2412,9 +2757,10 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 
 	externs->Printf ("qcc_cpp: %d functions in %d files written to %s (hash %08x)%s\n", nq, nfiles, cg_dir, hash,
 					 cg_errors ? " WITH ERRORS" : "");
+	externs->Printf ("qcc_cpp: calls: %d with their arguments, %d of them in their reader\n", fr_ncalls, fr_nretcalls);
 	externs->Printf ("qcc_cpp: frames: %d of %d functions with C++ locals (%d keep the global slots), %d locals "
-					 "start from their global slot; %d temps folded into expressions\n", fr_nfunc - fr_nfallback, fr_nfunc,
-					 fr_nfallback, fr_ninit, fr_nfolded);
+					 "start from their global slot; %d temps folded into expressions, %d dead temp stores dropped\n",
+					 fr_nfunc - fr_nfallback, fr_nfunc, fr_nfallback, fr_ninit, fr_nfolded, fr_ndead);
 	for (j = 0; j < numfunctions; j++)
 		free (cg_fname[j]);
 	free (cg_fname);
