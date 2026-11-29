@@ -8542,3 +8542,35 @@ as a safety net. Follows "dazzlestudio3". QuakeC is frozen: everything is in the
   weapon is turned only as far as the server's guess of its line, and the client's reach clamp and grip offsets move the
   drawn weapon from it). The fix belongs on the client (agarms knows the drawn head and weapon) or in the shield's C++
   port with the grip data; not done in this branch. The sweep's girth is now capped as the engine's (0.15 of the arm).
+## flatgrabhands: flat H's hands sit on what they hold; no handslot mismatch when a held knight rises (branch agent/flatgrabhands, 2026-11-30)
+
+His words (2026-11-30): "When grabbing/pulling ragdolls or large props like crates with the grab (default 'H' key) please use the
+same finger/hand posing logic as VR -- the hands should sit on the grabbed object's mesh and the fingers should adapt to the
+object. Reuse the VR code path if possible. At the moment, the hands stay in a closed grip pose and penetrate the object
+significantly." and "handslot: mismatch: off hand holds monster_knight, kind 2, its kind 1 / ... main hand ...".
+- **The hands**: flat H already ran the VR path (vr_view_hands.cpp limbDrawnHand: the hand drawn on the limb or the dragged
+  prop; heldBy/updateGrasp: the grasp solve closing each finger until it meets the mesh), but fed it the hold pose's turn: a fist
+  held sideways or knuckles first, so the palm never faced the surface and the fingers started inside it (the grasp leaves such
+  a finger closed). Now `layOnSurface` (same file, inside limbDrawnHand, flat play only, `vr_flat_grab_lay` 1, Tunables
+  "Grab / Pull: Hands on the Surface"): the hand turned palm to the surface where it holds (a limb: the side the arm reaches
+  from, `grasp::rayHit` from the hand through the hold's point; its grip channel along the limb's length, the shape's principal
+  axis, so the fingers go round it), the palm's middle laid on it, eased in the thing's frame; the palm-rest slide skips it and
+  the grasp's palm fit is held to 1 cm for it (`Held::palmMost`: the 5 cm search took the palm into a thin limb). Then the VR
+  grasp closes the fingers as on any VR hold. Big props: palm flat on the face, fingers flat (5 of 5 met).
+- **Measured** (`vr_ragdoll_hand_probe`'s new "sink" line: the drawn hand's mesh vertices inside the held thing's mesh, the
+  deepest, cm; a ray check so a vertex past a limb's open end isn't counted): crate 2.32 -> 1.06 (the thumb), barrel 7.18 ->
+  1.02, a dead grunt's upper arm 4.5-6.3 -> 0-3.4 (varies with how the body lands; the fingertips on its low-poly arm), a
+  knocked-down knight's limb 0-1.3 (its hands mostly at full stretch short of it: keepOnArm).
+- **handslot**: a knight held down past the knockdown's longest (7 s) rises in the hands (vr_box3d_knockdown.cpp handBack, also a
+  stagger recovered and the floor blend): destroyBody let go of the grabs, but the QC hand slot (offhand_held/mainhand_held, kind
+  VR_HOLD_RAGDOLL 2) still held the monster until W_Frame's VR_Ragdoll_HandFrame; the PlayerPreThink before it (VR_Hand_Check)
+  saw a monster that is no ragdoll (VR_HOLD_PROP 1): the line, both hands, VR and flat alike. handBack now clears the slots
+  holding it as VR_Hand_Release writes them (`releaseHandSlots`; fields vr_hold_kind_main/off added to vr_fields.inc). Engine
+  only: QC untouched.
+- **Test**: `Misc/quakevr/flatgrabhands_test.sh <tree>`: crate, barrel, grunt's arm held with H, each measured laid and as before
+  (vr_flat_grab_lay 0/1 in one run), the knight held until it rises; 13/0 (before the handslot fix: the mismatch both hands).
+  flatgrabthrow 64/0, flatgrablimb 10/0 (one run 9/1: the chest case took the upper arm, the server's part pick, unrelated),
+  flatdrag 14/0. Screenshots: scratch/flatgrabhands_a.png (each case before, then laid), scratch/flatgrabhands_b.png.
+- Open: a limb's fingers still go 1-3 cm into a grunt's arm in some landings (the grasp's spheres against the skinned mesh);
+  VR hands are untouched (a real hand lays itself). For after the C++ conversion (QC): VR_Ragdoll_HandFrame could run before
+  VR_Hand_Check, making the engine's slot write unneeded.

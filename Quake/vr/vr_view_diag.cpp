@@ -391,6 +391,59 @@ qmodel_t* bodyModel(int build, bool bare)
     return avatar::usable(m) ? m : nullptr;
 }
 
+// seat-shared: scratch, filled and read in one call (handSinkCm's drawn hand vertices, their parts)
+za::Vector<glm::vec4> sinkVerts;
+za::Vector<HandPart> sinkParts; // seat-shared: likewise
+
+// flatgrabhands: how deep the drawn hand `hand`'s mesh is in `shape` (drawn with `toWorld`): its deepest vertex under the
+// surface (cm; 0: none in it), that vertex's part of the hand, and how many vertices are in it. (Only vertices within 20 cm
+// of its surface count: a vertex "in" a far triangle's back is no depth.)
+[[nodiscard]] float handSinkCm(int hand, const grasp::Shape& shape, const glm::mat4& toWorld, const char*& part, int& inside)
+{
+    const float cm = 100.f / units::metresToUnits();
+    part = "-";
+    inside = 0;
+    float worst = 0.f;
+    if(shape.tris.empty() || !drawnHandSurface(hand, sinkVerts, &sinkParts))
+    {
+        return 0.f;
+    }
+    glm::vec3 centre{0.f};
+    for(const grasp::Triangle& t : shape.tris)
+    {
+        centre += (t.p[0] + t.p[1] + t.p[2]) / 3.f;
+    }
+    centre = glm::vec3{toWorld * glm::vec4{centre / static_cast<float>(shape.tris.size()), 1.f}};
+    for(za::SizeT i = 0; i < sinkVerts.size(); i++)
+    {
+        const glm::vec3 v{sinkVerts[i]};
+        glm::vec3 at;
+        bool in = false;
+        const float d = grasp::surfaceDistance(shape, toWorld, v, 20.f / cm, at, in);
+        if(d < 0.f || !in)
+        {
+            continue;
+        }
+        // (In it only if the way out, away from its middle, leaves it first: a vertex past a limb's open end, facing a
+        // triangle's back, is out.)
+        glm::vec3 out = v - centre;
+        out = glm::length(out) > 1e-4f ? glm::normalize(out) : glm::vec3{0.f, 0.f, 1.f};
+        glm::vec3 hit, normal;
+        bool entering = false;
+        if(!grasp::rayHit(shape, toWorld, v, v + out * (200.f / cm), hit, normal, entering) || entering)
+        {
+            continue;
+        }
+        inside++;
+        if(d * cm > worst)
+        {
+            worst = d * cm;
+            part = i < sinkParts.size() ? handPartName(sinkParts[i]) : "-";
+        }
+    }
+    return worst;
+}
+
 void ragdollHandProbe_f()
 {
     const float cm = 100.f / units::metresToUnits();
@@ -407,6 +460,20 @@ void ragdollHandProbe_f()
         LimbHold limb;
         if(!limbHold(hand, limb))
         {
+            // flatgrabhands: a prop carried (in both hands: flat Grab / Pull's crate or barrel lifted): the hand's mesh in it.
+            const int ent = held::heldEntity(hand);
+            const entity_t* pe = ent > 0 && ent < cl.num_entities ? &cl_entities[ent] : nullptr;
+            if(const grasp::Shape* shape = !quiet && pe && pe->model ? grasp::shapeOf(*pe, pe->frame) : nullptr)
+            {
+                any = true;
+                const char* part = "-";
+                int inside = 0;
+                const float sink = handSinkCm(hand, *shape, grasp::shapeToWorld(*pe, false), part, inside);
+                Con_Printf("ragdoll hand %s carries edict %d (%s); grasp %s\n", hand == HAND_MAIN ? "main" : "off", ent,
+                    pe->model->name, rigHands()[hand].grasp.valid ? "solved" : "none");
+                Con_Printf("ragdoll hand %s sink: the hand's mesh %.2f cm in it at the deepest (%s), %d vertices in it\n",
+                    hand == HAND_MAIN ? "main" : "off", sink, part, inside);
+            }
             continue;
         }
         any = true;
@@ -521,6 +588,20 @@ void ragdollHandProbe_f()
             g.valid ? "solved" : "none", rh.held.shape ? "its limb" : "not the limb", rh.held.frame, met,
             curl / static_cast<float>(handrig::FingerCount * handrig::jointsPerFinger), toLimb(grasp::palmCentre()), toLimb(tips[0]),
             toLimb(tips[1]), toLimb(tips[2]), toLimb(tips[3]), toLimb(tips[4]));
+        // flatgrabhands: the drawn hand's mesh in the held thing's (cm: its deepest vertex under the surface, 0 none in it).
+        const char* part = "-";
+        int inside = 0;
+        const float sink = handSinkCm(hand, *limb.shape, limb.toWorld, part, inside);
+        const glm::vec3 unfit{rh.rigToWorld * glm::vec4{grasp::palmCentre(), 1.f}};
+        Con_Printf("ragdoll hand %s sink: the hand's mesh %.2f cm in it at the deepest (%s), %d vertices in it; laid %d; the palm "
+                   "before the grasp's fit %.1f cm off the limb's surface (the fit moved it %.1f cm); channel %.0f deg off its length\n",
+            name, sink, part, inside, e.laid ? 1 : 0,toLimb(grasp::palmCentre()) < 900.f ? [&] {
+                glm::vec3 at;
+                bool in = false;
+                const float d = grasp::surfaceDistance(*limb.shape, limb.toWorld, unfit, 64.f, at, in);
+                return d < 0.f ? 999.f : (in ? -d : d) * cm;
+            }() : 999.f,
+            glm::distance(unfit, glm::vec3{rh.rigToWorld * glm::vec4{drawnInRig(rh, grasp::palmCentre()), 1.f}}) * cm, e.layAxis);
     }
     if(!any && !quiet)
     {

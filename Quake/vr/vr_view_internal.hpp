@@ -797,6 +797,8 @@ struct Held
     float ropeThick{0.f};    // (ropes14) a climbable rope or pole's thickness (units; 0 none): the thumb's tweaks
                              // (vr_rope_thumb_curl ...: ropeThumbShare)
     bool inPalm{false};   // a prop held In the Palm (its Grip): the thumb round the outside of it
+    float palmMost{-1.f}; // flatgrabhands: cm the palm fit may move it at most (a flat hand laid on it already: layOnSurface);
+                          // negative: vr_hand_fit_palm's
     float overlap{-1.f};  // cm the fingers and palm may sink into it (round 21, third pass: the weapon's or the hotspot's
                           // overlap slider); negative: vr_hand_fit_overlap's (things)
     // Round 21, third pass: the fingers set by hand (the weapon's or the hotspot's Fingers: Manual), no solve: each
@@ -1001,6 +1003,11 @@ struct LimbEase
     glm::vec3 rest{0.f};
     float gapBefore{999.f}, gapAfter{999.f};
     glm::vec3 drawnPos{0.f}; // where the hand was drawn last (its controller's place moved; vr_ragdoll_hand_probe)
+    // flatgrabhands: the hand laid on the held thing's surface (layOnSurface): its turn in the thing's frame (eased), and
+    // whether it was laid last frame.
+    glm::quat layLocal{1.f, 0.f, 0.f, 0.f};
+    bool laid{false};
+    float layAxis{-1.f}; // (the probe) degrees between the grip channel and the limb's length as laid; -1: no length found
 };
 inline LimbEase (&limbEase())[2];
 // flathold3: the hold-arm probe (vr_hold_arm_probe; flatgrabthrow_test.sh): while a hand is drawn on a held limb or a dragged
