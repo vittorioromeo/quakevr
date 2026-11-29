@@ -8,6 +8,7 @@
 #include "vr_glutil.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
+#include "vr_spacewarp.hpp"
 #include "vr_tracy.h"
 #include "vr_tunables.hpp"
 #include "vr_api.h"
@@ -147,7 +148,9 @@ void main()
 [[nodiscard]] double budgetMs()
 {
     const double period = profile::displayPeriodMs();
-    return za::clamp(static_cast<double>(vr_dynres_target.value), 0.3, 1.0) * (period > 0.0 ? period : unknownPeriodMs);
+    // (SpaceWarp: the period is the doubled one; vr_spacewarp_budget's share of it, the rest the runtime's and headroom)
+    const double share = spacewarp::frameOn() ? za::clamp(static_cast<double>(vr_spacewarp_budget.value), 0.5, 1.0) : 1.0;
+    return za::clamp(static_cast<double>(vr_dynres_target.value), 0.3, 1.0) * share * (period > 0.0 ? period : unknownPeriodMs);
 }
 
 int changeCount = 0; // bucket changes so far (changes(): vr_stereo_targets_test)

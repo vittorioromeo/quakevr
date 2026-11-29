@@ -721,6 +721,10 @@ QVR_CVAR(vr_xr_gpu_level, "0", CVAR_ARCHIVE)
 // and depth, and it shows a made-up frame between the game's (the game at half the display's rate). The eyes go
 // through the post-process path then (the motion target needs the scene's own targets). Off by default (first beta).
 QVR_CVAR(vr_xr_spacewarp, "0", CVAR_ARCHIVE)
+// spacewarp3 (vr_dynres.cpp budgetMs): with SpaceWarp on, the share of its doubled frame period dynamic resolution
+// plans the eyes' GPU time for (times vr_dynres_target; 0.5-1). The rest is the runtime's (its made-up frames on the same
+// GPU) and headroom: given the whole period the scale rose to fill it and any heavy frame missed (a 55 ms hitch).
+QVR_CVAR(vr_spacewarp_budget, "0.6", CVAR_ARCHIVE)
 // FOV reduction (questvis; vr_backend_openxr_frame.cpp, vr_main.cpp scaledEyeSize): the rendered field of view shrunk by
 // this many percent of each edge's tangent (0..30), the eyes drawn with as many fewer pixels a side (the same sharpness);
 // the compositor shows black beyond. Any OpenXR headset; 0 off.
@@ -728,6 +732,14 @@ QVR_CVAR(vr_fov_reduce, "0", CVAR_ARCHIVE)
 // vr_spacewarp_test (tests, Debug > Profiling): 1 makes SpaceWarp's motion vectors and depth every frame into the
 // game's own images without a runtime that has it (the PC, the mock headset); vr_spacewarp_probe reads them.
 QVR_CVAR(vr_spacewarp_test, "0", CVAR_NONE)
+// spacewarp3 (debug, Debug > Profiling): SpaceWarp's parts left out to find a fault worn or with the runtime's own
+// overlay (debug.oculus.MVOverlay): bits 1 no motion at all (depth only), 2 no models' own motion (the camera's alone),
+// 4 the play space's delta identity, 8 every frame marked skipped, 16 the runtime's images read back for
+// vr_spacewarp_check (a stall each frame); 0 as made (the default).
+QVR_CVAR(vr_spacewarp_debug, "0", CVAR_NONE)
+// spacewarp3 (debug, tests on an unworn headset): the main stick's turn pushed this far (-1..1, right positive) as if
+// held, every frame in the game (smooth or snap turning as set); 0 off.
+QVR_CVAR(vr_debug_stick_turn, "0", CVAR_NONE)
 QVR_CVAR(vr_xr_foveation, "0", CVAR_ARCHIVE)
 // qfov: the eye images drawn straight into (their scene with it) whenever vr_xr_foveation is on (vr_stereo.cpp); 1 lets
 // the runtime lower the level while the GPU has room (XR_FOVEATION_DYNAMIC_LEVEL_ENABLED_FB), vr_xr_foveation the most.
