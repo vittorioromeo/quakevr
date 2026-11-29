@@ -8313,3 +8313,57 @@ tank the framerate, figure out why it happens and prevent it." C++/GLSL only.
 - Not done: Standalone's shorter ragdoll throes (optional; budget). Scripts (not committed): worktree scratch/qs4/
   (mk.py, q.sh, marks.py, sweep.sh, pcf.sh).
 - Tests: PC smoke of the scene with near-first and armour on (coverage printed, no errors); no preset rows changed.
+
+## questspikes5: what the armour costs up close on the Quest, its worn plates' undersides left out; lean's torch per pixel (branch agent/questspikes5, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md` Quest note 2): "Ensure that looking at an enemy or model up close does not
+tank the framerate". Follows questspikes4 (its close-up scene: three grunts and an ogre at 26-34 units, head 1.0 m, pitch 35).
+- **Method**: Quest 3, release APKs of this branch, unworn, `-unattended`, his settings (read), no prox_close; dynres off,
+  scale 0.7, `vr_flashlight 2`; 3 s a block, the order and its reverse, twice; three launches. Eyes are drawn one after the
+  other (the eye_L / eye_R GPU zones), not multiview. GPU medians (ms):
+
+| lever | ab1 (39/50%) | ab2 (56/77%) | ab3 (52/72%) |
+|---|---|---|---|
+| A his settings (plain form, torch on) | 7.57 | 8.28 | 8.35 |
+| R armour on every grunt and the ogre (vr_agarmor 1) | 11.68 | 14.37 | 14.51 |
+| R, the humanoids' plates hidden (vr_debug_armour 1) | 10.42 | | |
+| R, the joints' leather hidden (2) | 11.77 | | |
+| R, the ogre's pieces hidden (4) | 11.10 | | |
+| R, armour drawn depth-only (8) | 8.55 | 8.95 | 9.01 |
+| R, armour shaded, every other model depth-only (16) | 10.85 | | |
+| R, every model depth-only (24) | 5.37 | | |
+| R, the leather one-sided (32) | 11.42 | | |
+| R, armour's geometry drawn twice, the second unshaded (64) | 15.51 | | |
+| R, worn plates without undersides (vr_agarmor_worn_faces 1) | | 13.89 | 13.96 |
+| R, worn plates without undersides or seams (worn_faces 0) | | 13.76 | 13.87 |
+| lean, lights per pixel (vr_models_lean 1, new) | 7.81 | | |
+| lean, lights flat (vr_models_lean_flat 1, questspikes3's) | 6.39 | | |
+| head torch off | 6.42 | | |
+
+  (coverage per launch: the monsters' share of eye L / R; ab1's head yawed 3 degrees further left than ab2/ab3's.)
+- **The armour** costs +4.1 to +6.2 ms here, almost all in its shading: drawn depth-only it is +0.7 to +1.0 (shadows
+  included), so its pixels shaded cost 3-5.5 ms, about twice a bare body's per pixel. It is not overdraw (questspikes4: a
+  depth pre-pass and drawing it before its wearer gained nothing), not the leather (hidden: no change; one-sided: -0.26,
+  noise), not its texture (one 256 x 128 skin, magnified; no normal map in the plain form: `needs 0`), and not the lights:
+  the lean form with the torch flat saved the same on armoured and bare grunts (questspikes4). The plates are back-face
+  culled already and one draw a suit. Its vertices are part of it: each plate is a closed slab of 28 vertices and 12
+  triangles (4852 vertices a grunt's suit; its body 810 triangles), and the geometry test (64) costs +3.8 drawn again;
+  leaving out what is never seen while worn gains ~0.5 ms.
+- **Kept**: `vr_agarmor_worn_faces` (default 1; vr_agarmor.cpp makeModel, Vert::hidden): the worn model leaves out the
+  plates' undersides (on the skin, back-facing: never seen while worn; 4852 -> 4228 vertices, 2104 -> 1792 triangles a
+  grunt's suit): -0.48 / -0.55 ms, the same picture (headset captures scratch/qs5/shot_ab2_R.png vs _Z.png). 0 also
+  drops the seams (the slabs' sides down to the foot, seen only along a row through the gap): -0.61 / -0.64, i.e. only
+  0.1 more for a possible look change at grazing angles, so not the default. 2 all. The shell keeps every face (shots,
+  fit, debris halves). Read when the models are made (`vr_agarmor_rebuild`).
+- **Lean that looks the same**: `vr_models_lean_flat` (default 0; Graphics > Models "Lean Shading: Flat Lights"): the
+  lean form's dynamic lights per pixel by the plain form's loop. Same picture as the plain form (captures shot_ab1_A vs
+  _L: mean difference 1.9/1.5/1.0, against 11.0/6.4/4.2 for the flat lights), but it saves nothing (+0.24, noise): the
+  lean form's whole gain was the torch added flat (torch off -1.16, lean flat -1.18). So **Standalone does not set lean**.
+- **Debug**: `vr_debug_armour` (Debug > Profiling and Memory, "Armour's Cost (Mask)"): 1/2/4 hide the humanoids' plates /
+  the joints' leather / the beasts' pieces, 8 armour depth-only, 16 every other model depth-only, 32 the leather one-sided,
+  64 the armour's geometry drawn a second time unshaded (r_alias.c R_FlushAliasInstances, vr_render.cpp VR_DebugArmourBatch).
+- Open: the armour's remaining ~4-5 ms. Next candidates: fewer vertices a plate (the face, bevels and step share corners:
+  28 -> ~12 with smoothed normals at the bevel, a look change), a cheaper vertex shader for the plates (their outputs the
+  plain form never reads), a coarser suit far from the eye; the per-pixel torch (~1.2 ms on models) itself.
+- Installed: this branch's final release APK on his Quest; his progs, autosaves and s*.sav put back, 35/35 md5s matching.
+  Scripts (not committed): worktree scratch/qs5/ (mk.py, q5.sh, blocks.py, gcols.py, pair.py).
