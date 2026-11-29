@@ -10,6 +10,8 @@
 [New: not yet sorted]
 Flat-screen or VR: AD Knight keys on the death guard and crossbow knight side by side (scene adrigs_twohand): one gun now sits in the same place on both; the crossbow knight's right elbow is still straighter (its forearm is shorter in AD's mesh). Try Debug > Armed Humanoids "AD Crossbow Knight Arms Retargeted" on: right elbows match within ~10 degrees, left ones worse; say which way to go (retarget, or stretch its right forearm to the death guard's length). {test:adrigs_twohand}
 Flat-screen or VR: the crossbow knight's rebuilt rig: watch his elbows and shoulders bending in fights (the elbow now bends at the real elbow, not mid-forearm); the right armpit may crease more when he raises the arm. {test:adrigs_twohand}
+On the Quest, play hip1m1 or e1m1 and gib a group with a rocket or grenade, then shotgun and axe enemies up close: the burst of gore, blood and sounds should no longer hitch the frame, and every gib, splatter and death sound should still play on time. {test:quest_gibfight}
+On the Quest, after a chime from the wrist gadget (a message or a pickup), keep fighting for a few seconds: no stutter while the chime plays, and it still sounds from the gadget as your arm moves. {test:quest_gibfight}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
