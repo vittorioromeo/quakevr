@@ -30,6 +30,8 @@ namespace qvr::view
 
 // QVR_SVC_HANDIMPACT: the drawn hand is knocked and wobbles back (a parried blow).
 void parseHandImpact();
+// seatlocal: the current seat's hand `hand` is wobbling from a knock now (vr_seat_local_test).
+[[nodiscard]] bool handKnocked(int hand);
 
 struct ViewEntity
 {

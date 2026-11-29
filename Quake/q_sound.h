@@ -86,6 +86,7 @@ typedef struct
 	int	resampled;		/* QVR: ... and end counts output samples at that rate */
 	float	pitch;			/* QVR: its playback rate (protocol.h SND_PITCH; 0 or 1 as recorded): S_CHANPITCH */
 	int	seatwater;		/* QVR: splitscreen: the seat hearing it best is under water (several listeners): muffled alone */
+	int	seat;			/* QVR: seatlocal: the seat hearing it best (its own player's sound: his; -1: one listener) */
 } channel_t;
 
 /* QVR: a channel's playback rate (1 as recorded) */
@@ -144,6 +145,9 @@ void S_ShadowFilters (portable_samplepair_t *buffer, const portable_samplepair_t
 void S_LowpassTest (int *data, int stride, int count, int side, int reset);	/* QVR: the 11 kHz lowpass on a test buffer (vr/vr_audiotest.cpp) */
 float S_GetLoFreqLevel (void);
 float S_GetHiFreqLevel (void);
+/* QVR: seatlocal: the levels of what seat `seat` hears best (seats in tiles: its own player's sounds and those nearest
+   it; one listener: the whole mix's, S_GetLoFreqLevel's): its controller's rumble (in_sdl.c) */
+void S_GetSeatFreqLevels (int seat, float *lo, float *hi);
 void S_ClearFilteredLevels (void);
 
 /* picks a channel based on priorities, empty slots, number of channels */

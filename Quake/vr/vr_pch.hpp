@@ -32,4 +32,10 @@
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
+// Android: jni.h before the engine: its JNIEnv methods name a parameter `cls`, which client.h's splitscreen macro would
+// rewrite (vr_backend_openxr_internal.hpp includes it first too, for the build without this header).
+#if defined(__ANDROID__)
+#include <jni.h>
+#endif
+
 #include "vr_engine.hpp"
