@@ -2535,12 +2535,15 @@ void applyFolds(int page, za::Vector<Item>& list)
             }
             if(shownAt(item, level))
             {
-                stampMode(item, page); // (menumerge: its mode tag, from its own, its cvar's or its page's)
                 built[page].pushBack(ZA_MOVE(item));
             }
         }
         dropEmptyHeaders(built[page]);
         addMenuDetail(built[page], page);
+        for(Item& item : built[page])
+        {
+            stampMode(item, page); // (menumerge: every row's mode tag, from its own, its cvar's or its page's)
+        }
         // The same row again, on the same line of the view; gone, the cursor kept where it was (on a
         // setting). Each panel's.
         const int n = static_cast<int>(built[page].size());
@@ -3968,7 +3971,11 @@ void printModes(const int only)
                 continue;
             }
             rows++;
-            untagged += item.mode == Item::AnyMode;
+            if(item.mode == Item::AnyMode)
+            {
+                untagged++;
+                Con_Printf("MMODE|%d|%s|untagged\n", page, item.label ? item.label : "");
+            }
             const Item::Mode mode = rowMode(item);
             if(mode == Item::BothModes)
             {

@@ -118,7 +118,19 @@ const char* itemHelp(const Item& item)
         }
         help = text.cStr();
     }
-    if(lockedItem(item) && !item.unavailable)
+    if(item.kind == Item::Classic && lockedItem(item))
+    {
+        // (Ironwail's option greyed as its Options greys it: a seat 2-4's machine row, a gamepad's without one)
+        za::String& text = readouts.serverRuleHelp;
+        text = "Not available here (the window's or the machine's setting: player 1's menu changes it; or no device for it).";
+        if(help && help[0])
+        {
+            text += ' ';
+            text += help;
+        }
+        help = text.cStr();
+    }
+    else if(lockedItem(item) && !item.unavailable)
     {
         help = serverRuleHelp(item, help);
     }
