@@ -1803,10 +1803,13 @@ void stanceAndLook(const hands::State& s, const glm::vec3& aim, const glm::vec3&
     // (The procedural reload's free hand counts as empty for the whole trip, the round it carries too: the stance taken off
     // as a pair came into the hand and put back as it went in pushed the gun ~4 units forward and snapped it back each trip,
     // his "jolt" after the tilt-in, prlfix 2026-11-28; vr_flatprocreload.cpp.)
+    // (Nor through a dual reload's plan, its first trip to its last draw: each gun one-handed till both are back in hand; the
+    // free hand took the gun left in the other on the hotspot in the pause before the draw, rsdual; flatreload::dualPlan.)
     const bool twoHandGun = st().holding >= 0 && st().helping >= 0 && aimsAtPoint(s, st().holding) &&
                             (emptyHand(st().helping) || flatprocreload::busy(st().helping)) &&
                             st().spot[st().holding] >= 0 && !flatreload::busy(st().holding) && !flatgrenade::letsGo(st().holding, st().helping) &&
-                            !flatswim::freesHand(); // (nor swimming: the free hand swims, vr_flatswim.cpp)
+                            !flatswim::freesHand() && // (nor swimming: the free hand swims, vr_flatswim.cpp)
+                            !flatreload::dualPlan();
     const bool pistol = twoHandGun && glm::length(st().muzzleLocal[st().holding]) < longGunMuzzle;
     const bool longGun = twoHandGun && (!pistol || vr_flat_stance_pistol.value != 0.f);
     st().armHip = st().armSight = 0.f;
@@ -2006,7 +2009,8 @@ void frame()
     st().gripT = st().heldOffPose ? 1.f : za::clamp(st().gripT + (st().gripWanted ? 1.f : -1.f) * ease(gripEase, dt), 0.f, 1.f);
     // (flatfix4: a procedural reload's return to a grip the pin takes: the pin, and the gun's pull in with it, on in step with
     // the key, all on at its end as the hand reaches the grip's point; flatprocreload::returnShare.)
-    if(const float back = st().helping >= 0 ? flatprocreload::returnShare(st().helping) : -1.f; back >= 0.f && pinTakes(st().helping))
+    if(const float back = st().helping >= 0 ? flatprocreload::returnShare(st().helping) : -1.f;
+       back >= 0.f && pinTakes(st().helping) && !flatreload::dualPlan())
     {
         st().gripT = back; // (reloadfix7: exactly the key's, the lock's too (scrubbed either way): its own ease ran ahead of the key)
     }
@@ -2202,7 +2206,8 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
                     !flatfgrab::busy(st().helping) && !flatattach::busy(st().helping) && (!flatprocreload::busy(st().helping) || flatprocreload::freesForGrip(st().helping)) &&
                     !flatplay::holdsThing(st().helping) &&
                     flatplay::bladeShare(st().holding) <= 0.f && // (the guard's blade grip takes it: flatplay::bladePin)
-                    !flatswim::freesHand(); // (swimming: the free hand swims, vr_flatswim.cpp)
+                    !flatswim::freesHand() && // (swimming: the free hand swims, vr_flatswim.cpp)
+                    !flatreload::dualPlan(); // (a dual reload's plan: one-handed till both guns are back, rsdual)
     // A grip no pose carries the free hand to (a melee weapon's hs1 up the handle: the axe's, Mjolnir's, the super axe's;
     // carryToGrip false) that vr_twohand holds anyway, taken at a swing's end: held, the pose is pinned on it as a gun's
     // free hand is (before 2026-11-10 it was left hanging, the hand not drawn on the handle). When it lets go -- E's force

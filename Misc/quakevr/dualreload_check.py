@@ -2,7 +2,8 @@
 
 Every dual reload's end line: each gun in a hand or a holster (never "gone"), the rounds (both clips and their reserves) the
 same as at the start. Per case: the matrix ends "done", each gun back in its own hand, each gun that was reloaded full;
-the cuts end interrupted, their holstered gun drawn back where its hand was free; the rest as dualreload_test.sh says."""
+the cuts end interrupted, their holstered gun drawn back where its hand was free; the rest as dualreload_test.sh says.
+rsdual: "<case> one-handed": no frame of the plan with a hand on a two-handed grip (vr_flatreload.cpp planCheck)."""
 import os
 import re
 import sys
@@ -42,6 +43,13 @@ def main():
         if any(l.startswith("fdrl_test: ") and "timed out" in l for l in lines):
             check(tag, False, "timed out")
             continue
+        # rsdual: through the plan (the client's FLATRELOAD_DUALPLAN bit, vr_flat_reload_debug) no frame with a hand on a
+        # two-handed grip (the stance's look or turn, the grip's pin, vr_twohand's hold); a whole plan's case must see the bit.
+        plan = any(l.startswith("flat dual reload: client: plan on") for l in lines)
+        grip = [l for l in lines if l.startswith("flat dual reload: client: 2H grip in the plan")]
+        if plan or tag.startswith("m_") or tag in ("c_menu", "c_holstermenu_busy"):
+            check(tag + " one-handed", plan and not grip, grip[0][len("flat dual reload: client: "):] if grip else
+                  "no 2H grip frame in the plan" if plan else "the client never saw the plan's bit")
         ends = [m for m in (END.match(l) for l in lines) if m]
         starts = [m for m in (START.match(l) for l in lines) if m]
         puts = sum(1 for l in lines if re.match(r"^flat dual reload: (main|off) hand put its gun", l))
