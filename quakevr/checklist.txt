@@ -53,6 +53,8 @@ Flat-screen or VR: Options > Keyboard, Mouse and Controller: change Mouse Speed 
 Flat-screen or VR: Search "sensitivity" or "Field Of View": the Ironwail row is found and opening it lands on its row; the page's filter box finds it too {tags:vr,flatscreen} {test:menu_ironwail}
 Flat-screen or VR: after the QuakeC -> C++ switch, a campaign map, the arena and a save from 1.2 beta load and play as before; Debug > Profiling > Game Code Info prints the tests flavour {tags:vr,flatscreen} {test:saveload}
 Flat-screen or VR: Armed humanoids knocked down fire at their gun's own standing rate times 0.75 (Debug > Tunables > Ragfire: Fire Rate): a shotgun grunt a shot every 1.3 to 2.7 s, a nailgun grunt bursts of five {tags:vr,flatscreen,enemies,weapons} {test:agrunt_ragfire}
+Flat-screen or VR: in the passive bot deathmatch, Debug > Lay Bots Down: the bot lies with its arms low in front of its head, its gun held out ahead near the floor (elbows out, as a flat prone player's), not reaching up; Show Hit Zones' arm zones sit on its drawn arms; Debug > Lying Bots' Arms off shows the old raised arms; Stand Bots Up stands it again {tags:vr,flatscreen,multiplayer,enemies} {test:mp_dm_hitzones}
+Flat-screen or VR: lay the Thunderbolt, Dwell's Crystal Lance and AD's Plasma Gun (and the Super Shotgun, Rotary Shotgun and Widowmaker) in one map; pick them up in any order, holster and draw, switch weapons, save and load: none ever turns into another, and a weapon key gives the last one of its kind you held {tags:vr,flatscreen,weapons,mods} {test:weaponident}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

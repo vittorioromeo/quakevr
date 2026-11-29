@@ -7,18 +7,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int parm0 = 4;
-constexpr int world = 30;
-constexpr int parm1 = 7;
-constexpr int parm2 = 10;
-constexpr int wi_owned_late = 3805;
-constexpr int parm4 = 16;
-constexpr int parm6 = 22;
-constexpr int parm3 = 13;
-constexpr int parm5 = 19;
-} // namespace g
 namespace fld
 {
 constexpr int wi_dwvar = 717;
@@ -26,12 +14,6 @@ constexpr int vr_owned_vars = 718;
 constexpr int wi_adup = 716;
 constexpr int weapon = 50;
 constexpr int weapon2 = 125;
-constexpr int holsterweapon0 = 141;
-constexpr int holsterweapon1 = 142;
-constexpr int holsterweapon2 = 143;
-constexpr int holsterweapon3 = 144;
-constexpr int holsterweapon4 = 145;
-constexpr int holsterweapon5 = 146;
 constexpr int weaponinst = 129;
 constexpr int weaponinst2 = 130;
 constexpr int holsterweaponinst0 = 131;
@@ -40,7 +22,6 @@ constexpr int holsterweaponinst2 = 133;
 constexpr int holsterweaponinst3 = 134;
 constexpr int holsterweaponinst4 = 135;
 constexpr int holsterweaponinst5 = 136;
-constexpr int netname = 74;
 constexpr int wi_uid = 137;
 constexpr int classname = 28;
 constexpr int wi_clip = 138;
@@ -165,59 +146,166 @@ void ArrayGet_wids (float __indexg)
 }
 
 
-// vr_weaponinst.qc:48
+// weaponident (2026-11-30): a weapon's identity is its record's own and never derived. A weapon is its slot's weapon id
+// plus the record's tags of that kind: Dwell's variant (wi_dwvar: the Rotary Shotgun on the super shotgun, the Crystal
+// Lance on the lightning gun) and AD's upgrade (wi_adup: the Widowmaker, the Plasma Gun, the Shadow Axe). Only an
+// explicit event gives a record its identity: a pickup (DW_VariantGiven, AD_UpgradeGiven), a prop's record (the toolgun,
+// buttons.qc's grab), a cheat; a held, holstered, drawn, taken or carried record keeps it. The variant-ownership rule of
+// 2026-11-24 (every lightning gun the player held made the Lance he owned, every frame) is gone: two weapons of one kind
+// in a map stay two weapons. What it was for stays as a rule for NEW records only (a weapon key's, a drop's, a give's):
+// vr_owned_vars remembers, per kind, which of its weapons last came to his hands (WeaponInst_Remember: Dwell's Rotary 1,
+// Lance 2; AD's upgrades 4 << AD_UpgradeRow: the Shadow Axe, the Widowmaker, the Plasma Gun; none set: the plain one), and a
+// new record of the kind is exactly that one (WeaponInst_OwnedNew). Kept by saves (the field) and level changes (parm76
+// bits 16-20). docs/vr-port/WEAPON_IDENTITY.md.
+namespace
+{
+// PlayerPostThink's guard (WeaponInst_OwnedSync): each player's records as last seen, by edict and uid, with their identity
+struct IdentSeen
+{
+	int rec;
+	float uid;
+	int ident;
+};
+constexpr int kIdentPlayers = 64;
+constexpr int kIdentSlots = 8;
+IdentSeen identSeen[kIdentPlayers][kIdentSlots];
+int identChanges; // records whose identity changed with no pickup or swap: a bug (weaponident_test fails on any)
+
+int identRow (int p)
+{
+	const int n = NUM_FOR_EDICT (PROG_TO_EDICT (p));
+	return (n >= 1 && n <= kIdentPlayers) ? n - 1 : -1;
+}
+
+void slotsOf (int p, float *wids, int *insts)
+{
+	wids[0] = E(p)->weapon;
+	wids[1] = E(p)->weapon2;
+	wids[2] = E(p)->holsterweapon0;
+	wids[3] = E(p)->holsterweapon1;
+	wids[4] = E(p)->holsterweapon2;
+	wids[5] = E(p)->holsterweapon3;
+	wids[6] = E(p)->holsterweapon4;
+	wids[7] = E(p)->holsterweapon5;
+	insts[0] = E(p)->weaponinst;
+	insts[1] = E(p)->weaponinst2;
+	insts[2] = E(p)->holsterweaponinst0;
+	insts[3] = E(p)->holsterweaponinst1;
+	insts[4] = E(p)->holsterweaponinst2;
+	insts[5] = E(p)->holsterweaponinst3;
+	insts[6] = E(p)->holsterweaponinst4;
+	insts[7] = E(p)->holsterweaponinst5;
+}
+} // namespace
+
+// the weapon a slot holds: its id, Dwell's variant of that kind (1-2), AD's upgrade of that kind (0-1); a number
+int WeaponInst_Ident (float xWid, int xInst)
+{
+	const int wid = (int)xWid;
+	if (!xInst || wid <= 0)
+		return wid * 8;
+	const float v = qc::DW_VariantFor (xWid);
+	const int dw = (v != 0.0f && E(xInst)->wi_dwvar == v) ? (int)v : 0;
+	const int ad = ((int)E(xInst)->wi_adup & (int)qc::AD_UpgradeFor (xWid)) ? 1 : 0;
+	return wid * 8 + dw * 2 + ad;
+}
+
+// the guard's count of identity changes with no event (since the map started)
+int WeaponInst_IdentChanges ()
+{
+	return identChanges;
+}
+
+// an explicit event changed a held record's identity (an AD upgrade onto the weapon in hand, a pickup's variant): the guard
+// takes the new identity as the record's
+void WeaponInst_IdentChanged (int p, int xInst)
+{
+	if (!p || !xInst)
+		return;
+	const int row = identRow (p);
+	if (row < 0)
+		return;
+	for (int i = 0; i < kIdentSlots; ++i)
+		if (identSeen[row][i].rec == xInst)
+			identSeen[row][i].rec = 0;
+}
+
+// a kind's bits in vr_owned_vars (0: a kind with one weapon only)
+namespace
+{
+int kindVarBit (float xWid)
+{
+	const float v = qc::DW_VariantFor (xWid);
+	return v == 1.0f ? 1 : v == 2.0f ? 2 : 0;
+}
+int kindAdBit (float xWid)
+{
+	if (qc::AD_UpgradeFor (xWid) == 0.0f)
+		return 0;
+	const int row = (int)qc::AD_UpgradeRow (xWid);
+	return (row >= 0 && row < 3) ? (4 << row) : 0;
+}
+bool isPlayer (qcvm_t *vm, int p)
+{
+	return p && ((int)E(p)->flags & (int)((qglobals *)vm->globals)->FL_CLIENT_);
+}
+} // namespace
+
+// the last one of a kind to come to his hands: a new record of the kind (a weapon key, a drop) is that one
+void WeaponInst_Remember (int p, float xWid, int xInst)
+{
+	qcvm_t *const vm = qcvm;
+	const int vb = kindVarBit (xWid), ab = kindAdBit (xWid);
+	if ((!vb && !ab) || !xInst || !isPlayer (vm, p))
+		return;
+	const int id = WeaponInst_Ident (xWid, xInst);
+	int owned = (int)E(p)->vr_owned_vars & ~(vb | ab);
+	if ((id % 8) / 2)
+		owned |= vb; // Dwell's variant
+	else if (id % 2)
+		owned |= ab; // AD's upgrade
+	if ((float)owned != E(p)->vr_owned_vars)
+		qcpp_setf (vm, p, fld::vr_owned_vars, 82824, (float)owned);
+}
+
+// vr_weaponinst.qc:48 (weaponident: a record a player now holds or holsters keeps its identity; he remembers it)
 int WeaponInst_Owned (int p, float xWid, int xInst)
 {
 	QCPP_ENTERF(354, 2);
-	float v, bit, ternary, t0;
-	// if(xInst == world || !(p.flags & FL_CLIENT)) { return xInst; }
 	if (xInst == G->world || !(float)((int)E(p)->flags & (int)G->FL_CLIENT_))
 	{
 		return QRET(xInst);
 	}
-	// float v = DW_VariantFor(xWid);
-	v = qc::DW_VariantFor(xWid);
-	// if(!v) { xInst.wi_dwvar = 0; return xInst; }
-	if (!QI(v))
+	const float v = qc::DW_VariantFor(xWid);
+	// a variant tag of another kind (a record cloned across kinds) is no identity of this one
+	if (E(xInst)->wi_dwvar != 0.0f && E(xInst)->wi_dwvar != v)
 	{
 		QSETF(xInst, fld::wi_dwvar, 82801, 0.0f);
-		return QRET(xInst);
 	}
-	// if(xInst.wi_adup & AD_UpgradeFor(xWid)) { xInst.wi_dwvar = 0; return xInst; } // (AD's upgraded weapon: its own)
-	t0 = E(xInst)->wi_adup;
-	t0 = (float)((int)t0 & (int)qc::AD_UpgradeFor(xWid));
-	if (t0 != 0.0f)
-	{
-		QSETF(xInst, fld::wi_dwvar, 82810, 0.0f);
-		return QRET(xInst);
-	}
-	// float bit = v == 1 ? 1 : 2;
-	if (v == 1.0f)
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		ternary = 2.0f;
-	}
-	bit = ternary;
-	// if(xInst.wi_dwvar == v) { p.vr_owned_vars = p.vr_owned_vars | bit; return xInst; }
-	if (E(xInst)->wi_dwvar == v)
-	{
-		QSETF(p, fld::vr_owned_vars, 82824, (float)((int)E(p)->vr_owned_vars | (int)bit));
-		return QRET(xInst);
-	}
-	// if(p.vr_owned_vars & bit) { xInst.wi_dwvar = v; xInst.wi_adup = 0; return xInst; } // (one or the other)
-	if ((float)((int)E(p)->vr_owned_vars & (int)bit) != 0.0f)
-	{
-		QSETF(xInst, fld::wi_dwvar, 82831, v);
-		QSETF(xInst, fld::wi_adup, 82833, 0.0f);
-		return QRET(xInst);
-	}
-	// xInst.wi_dwvar = 0;
-	QSETF(xInst, fld::wi_dwvar, 82836, 0.0f);
-	// return xInst;
+	WeaponInst_Remember(p, xWid, xInst);
 	return QRET(xInst);
+}
+
+// a NEW record of a kind for a player (a weapon key's or next/prev weapon's, a give's, a drop's, a clip set on an empty
+// hand): exactly the one of the kind he last had in his hands (WeaponInst_Remember): its variant, its upgrade or neither.
+// (Before weaponident a weapon key's record was a clone carrying whatever upgrades the hand's old record had.)
+int WeaponInst_OwnedNew (int p, float xWid, int xInst)
+{
+	qcvm_t *const vm = qcvm;
+	if (!xInst || !isPlayer (vm, p))
+		return xInst;
+	const float v = qc::DW_VariantFor (xWid);
+	const int up = (int)qc::AD_UpgradeFor (xWid);
+	const int owned = (int)E(p)->vr_owned_vars;
+	const float dw = (v != 0.0f && (owned & kindVarBit (xWid))) ? v : 0.0f;
+	int adup = (int)E(xInst)->wi_adup & ~up;
+	if (up && dw == 0.0f && (owned & kindAdBit (xWid)))
+		adup |= up;
+	if (E(xInst)->wi_dwvar != dw)
+		qcpp_setf (vm, xInst, fld::wi_dwvar, 82831, dw);
+	if ((float)adup != E(xInst)->wi_adup)
+		qcpp_setf (vm, xInst, fld::wi_adup, 82833, (float)adup);
+	return xInst;
 }
 
 // vr_weaponinst.qc:62
@@ -247,119 +335,48 @@ void WeaponInst_Disown (int p, float xWid)
 	QCPP_LEAVE(); return;
 }
 
-// vr_weaponinst.qc:70
-void WeaponInst_OwnedSync (int p0, float p1)
+// vr_weaponinst.qc:70 (weaponident: the guard). xLate FALSE (a load, a level change, a rejoin): the records as they are now.
+// TRUE (PlayerPostThink, each frame): a record seen last frame whose identity changed with no event is a bug: counted and
+// printed (weaponident_test and dwcoexist fail on it). Nothing is changed here: no path converts a weapon any more.
+void WeaponInst_OwnedSync (int p, float xLate)
 {
-	qcvm_t *const vm = qcvm;
-	float *const qg = vm->globals;
-	qcpp_parm (qg, OFS_PARM0, p0);
-	qcpp_parm (qg, OFS_PARM1, p1);
-	QCCpp_EnterFn (vm, 356);
-	constexpr int l_wids = 77501;
-	constexpr int l_p = 77499;
-	constexpr int l_insts = 77509;
-	constexpr int l_i = 77517;
-	constexpr int l_r = 77518;
-	constexpr int l_return = 1;
-	constexpr int l_was = 77519;
-	constexpr int l_xLate = 77500;
-	// wids[0] = p.weapon; wids[1] = p.weapon2; wids[2] = p.holsterweapon0; wids[3] = p.holsterweapon1;
-	QCPP_COUNT(17, 82856);
-	I(l_wids) = QCPP_LOAD(I(l_p), fld::weapon);
-	I(l_wids + 1) = QCPP_LOAD(I(l_p), fld::weapon2);
-	I(l_wids + 2) = QCPP_LOAD(I(l_p), fld::holsterweapon0);
-	I(l_wids + 3) = QCPP_LOAD(I(l_p), fld::holsterweapon1);
-	// wids[4] = p.holsterweapon2; wids[5] = p.holsterweapon3; wids[6] = p.holsterweapon4; wids[7] = p.holsterweapon5;
-	I(l_wids + 4) = QCPP_LOAD(I(l_p), fld::holsterweapon2);
-	I(l_wids + 5) = QCPP_LOAD(I(l_p), fld::holsterweapon3);
-	I(l_wids + 6) = QCPP_LOAD(I(l_p), fld::holsterweapon4);
-	I(l_wids + 7) = QCPP_LOAD(I(l_p), fld::holsterweapon5);
-	// insts[0] = p.weaponinst; insts[1] = p.weaponinst2; insts[2] = p.holsterweaponinst0; insts[3] = p.holsterweaponinst1;
-	I(l_insts) = QCPP_LOAD(I(l_p), fld::weaponinst);
-	I(l_insts + 1) = QCPP_LOAD(I(l_p), fld::weaponinst2);
-	I(l_insts + 2) = QCPP_LOAD(I(l_p), fld::holsterweaponinst0);
-	I(l_insts + 3) = QCPP_LOAD(I(l_p), fld::holsterweaponinst1);
-	// insts[4] = p.holsterweaponinst2; insts[5] = p.holsterweaponinst3; insts[6] = p.holsterweaponinst4;
-	I(l_insts + 4) = QCPP_LOAD(I(l_p), fld::holsterweaponinst2);
-	I(l_insts + 5) = QCPP_LOAD(I(l_p), fld::holsterweaponinst3);
-	I(l_insts + 6) = QCPP_LOAD(I(l_p), fld::holsterweaponinst4);
-	// insts[7] = p.holsterweaponinst5;
-	I(l_insts + 7) = QCPP_LOAD(I(l_p), fld::holsterweaponinst5);
-	// for(float i = 0; i < 8; i++)
-	F(l_i) = 0.0f;
-	for (;;)
+	if (!p)
+		return;
+	const int row = identRow (p);
+	if (row < 0)
+		return;
+	float wids[kIdentSlots];
+	int insts[kIdentSlots];
+	slotsOf (p, wids, insts);
+	IdentSeen now[kIdentSlots] = {};
+	for (int i = 0; i < kIdentSlots; ++i)
 	{
-		QCPP_COUNT(2, 82873);
-		F(77864) = F(l_i) < 8.0f;
-		if (!I(77864)) break;
-		// entity r = insts[i];
-		QCPP_COUNT(2, 82875);
-		I(g::parm0) = I(l_i);
-		QCPP_CALL(82876, 1, qct::ArrayGet_insts);
-		QCPP_COUNT(3, 82877);
-		I(l_r) = I(l_return);
-		// if(r == world) { continue; }
-		F(77864) = I(l_r) == I(g::world);
-		if (I(77864))
+		const int r = insts[i];
+		if (!r)
+			continue;
+		const int id = WeaponInst_Ident (wids[i], r);
+		now[i] = {r, E(r)->wi_uid, id};
+		if (xLate == 0.0f)
+			continue;
+		for (int j = 0; j < kIdentSlots; ++j)
 		{
-			QCPP_COUNT(1, 82880);
-			// float was = r.wi_dwvar;
+			const IdentSeen &was = identSeen[row][j];
+			if (was.rec != r || was.uid != E(r)->wi_uid || was.ident == id)
+				continue;
+			++identChanges;
+			Con_Printf ("weaponident: %s's slot %d (weapon #%g) turned from weapon %d (variant %d, upgrade %d) into weapon %d "
+						"(variant %d, upgrade %d) with no pickup or swap\n",
+						PR_GetString (E(p)->netname), i, E(r)->wi_uid, was.ident / 8, (was.ident % 8) / 2, was.ident % 2,
+						id / 8, (id % 8) / 2, id % 2);
+			break;
 		}
-		else
-		{
-			QCPP_COUNT(3, 82881);
-			I(l_was) = QCPP_LOAD(I(l_r), fld::wi_dwvar);
-			// WeaponInst_Owned(p, wids[i], r);
-			I(g::parm0) = I(l_i);
-			QCPP_CALL(82883, 1, qct::ArrayGet_wids);
-			QCPP_COUNT(4, 82884);
-			I(g::parm0) = I(l_p);
-			I(g::parm1) = I(l_return);
-			I(g::parm2) = I(l_r);
-			QCPP_CALL(82887, 3, qct::WeaponInst_Owned);
-			// if(xLate && was != r.wi_dwvar && r.wi_dwvar)
-			QCPP_COUNT(2, 82888);
-			F(77864) = F(l_xLate) != 0.0f;
-			if (I(77864))
-			{
-				QCPP_COUNT(2, 82890);
-				I(77864) = QCPP_LOAD(I(l_r), fld::wi_dwvar);
-				F(77864) = F(l_was) != F(77864);
-			}
-			QCPP_COUNT(4, 82892);
-			F(77864) = F(l_xLate) && F(77864);
-			I(77865) = QCPP_LOAD(I(l_r), fld::wi_dwvar);
-			F(77864) = F(77864) && F(77865);
-			if (I(77864))
-			{
-				// wi_owned_late++;
-				QCPP_COUNT(3, 82896);
-				F(g::wi_owned_late) = F(g::wi_owned_late) + 1.0f;
-				// dprint(sprintf("owned variant: %s's slot %g (weapon %g #%g) was %g, made %g late\n", p.netname, i, wids[i],
-				I(g::parm0) = I(l_i);
-				QCPP_CALL(82898, 1, qct::ArrayGet_wids);
-				// r.wi_uid, was, r.wi_dwvar));
-				QCPP_COUNT(8, 82899);
-				I(g::parm1) = QCPP_LOAD(I(l_p), fld::netname);
-				I(g::parm4) = QCPP_LOAD(I(l_r), fld::wi_uid);
-				I(g::parm6) = QCPP_LOAD(I(l_r), fld::wi_dwvar);
-				F(g::parm0) = 7.06394556e-41f;
-				I(g::parm2) = I(l_i);
-				I(g::parm3) = I(l_return);
-				I(g::parm5) = I(l_was);
-				QCPP_BUILTIN(82906, 7, 65); // sprintf
-				QCPP_COUNT(2, 82907);
-				I(g::parm0) = I(l_return);
-				QCPP_BUILTIN(82908, 1, 22); // dprint
-			}
-			// }
-		}
-		QCPP_COUNT(2, 82909);
-		F(l_i) = F(l_i) + 1.0f;
 	}
-	// };
-	QCPP_COUNT(1, 82911);
-	QCPP_RETURN(0, 82911); return;
+	for (int i = 0; i < kIdentSlots; ++i)
+		identSeen[row][i] = now[i];
+	// his memory of each kind from his hands too (the off hand last: a path that set a record's tags itself, AD's
+	// load decode, a test, is remembered as any taken weapon is)
+	WeaponInst_Remember (p, wids[0], insts[0]);
+	WeaponInst_Remember (p, wids[1], insts[1]);
 }
 
 // vr_weaponinst.qc:119
@@ -708,7 +725,7 @@ void VRSetEntWeaponClip (int e, float xHand, float xClip)
 			ternary_77504 = E(e)->weapon;
 		}
 		I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
-		r = qc::WeaponInst_Owned(e, ternary_77504, QI(F(OFS_RETURN)));
+		r = qc::WeaponInst_OwnedNew(e, ternary_77504, QI(F(OFS_RETURN)));
 		// VRSetEntWeaponInst(e, xHand, r);
 		qc::VRSetEntWeaponInst(e, xHand, r);
 	}
@@ -763,7 +780,7 @@ void VRGiveEntWeapon (int e, float xHand, float xWid, float xFlags, float xClip)
 	else
 	{
 		I(OFS_RETURN) = qc::WeaponInst_New(xClip);
-		ternary = qc::WeaponInst_Owned(e, xWid, QI(F(OFS_RETURN)));
+		ternary = qc::WeaponInst_OwnedNew(e, xWid, QI(F(OFS_RETURN)));
 	}
 	qc::VRSetEntWeaponInst(e, xHand, ternary);
 	// };
@@ -783,7 +800,7 @@ void VRCycleEntWeaponInst (int e, float xHand, float xWid)
 	else
 	{
 		I(OFS_RETURN) = qc::WeaponInst_Clone(QI(QF(qc::VRGetEntWeaponInst(e, xHand))));
-		ternary = qc::WeaponInst_Owned(e, xWid, QI(F(OFS_RETURN)));
+		ternary = qc::WeaponInst_OwnedNew(e, xWid, QI(F(OFS_RETURN)));
 	}
 	qc::VRSetEntWeaponInst(e, xHand, ternary);
 	// };
@@ -1041,13 +1058,10 @@ int WeaponInst_Ensure (int p, int xInst, float xWid, float xClip)
 	// return WeaponInst_Owned(p, xWid, xInst ? xInst : WeaponInst_New(xClip));
 	if (xInst)
 	{
-		ternary = xInst;
+		return QRET(qc::WeaponInst_Owned(p, xWid, xInst)); // (a record: its own)
 	}
-	else
-	{
-		ternary = qc::WeaponInst_New(xClip);
-	}
-	return QRET(qc::WeaponInst_Owned(p, xWid, ternary));
+	ternary = qc::WeaponInst_New(xClip);
+	return QRET(qc::WeaponInst_OwnedNew(p, xWid, ternary)); // (a new one: the one of its kind he last had)
 }
 
 // vr_weaponinst.qc:417

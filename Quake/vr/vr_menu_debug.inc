@@ -173,6 +173,11 @@ za::Vector<Item> pageDebugViews()
             .help("vr_agrunt_melee_speed: armed humanoids' melee swings and punches slowed (their whole timing: keys, "
                   "blow, parry window), for parry practice. 1: normal."),
         row(opt::vr_debug_hitzones_xray),
+        row(opt::vr_bot_lie_arms),
+        command("Lay Bots Down", "vr_hitpose_test lie")
+            .help("vr_hitpose_test lie: every bot lies down (a lying box, its eyes Flat Prone Eye over its feet) and "
+                  "stays so, to look at a lying body's arms and Show Hit Zones' zones on them. Stand Bots Up: back up."),
+        command("Stand Bots Up", "vr_hitpose_test stand").help("vr_hitpose_test stand: every bot laid down stands again."),
         row(opt::vr_agarmor_debug),
         cycle("Show Gadget Button", vr_debug_gadget_button,
             {{0.f, "Off"}, {1.f, "Its Hit Volume"}, {2.f, "And the Screen Tap"}, {3.f, "And Print Sync"}})

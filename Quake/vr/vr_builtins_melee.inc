@@ -744,6 +744,38 @@ void PF_botmovewalk()
 // time; 0: none), held raised at its top `windup` seconds longer than a player's (its telegraph) and its guard's share
 // `parry` (0..1) -> .handpos/.handrot, .offhandpos/.offhandrot. Returns the swing's phase: 0 none, 1 its windup (strikes
 // nothing), 2 the strike and after it.
+// (botliearms) Each bot's lying down's share for its hands' pose, eased over vr_prone_body_time as every client eases its
+// drawn body's (vr_avatar_pitch.cpp), and when it was last stepped (the server's time).
+struct BotLying
+{
+    float share[MAX_SCOREBOARD]{};
+    double at[MAX_SCOREBOARD]{};
+};
+BotLying botLying; // seat-shared: the server's bots
+
+// Bot `e`'s lying share now: towards 1 while its box is a lying one (hull::isProne), 0 when not.
+[[nodiscard]] float botLyingShare(edict_t* e)
+{
+    const int slot = NUM_FOR_EDICT(e) - 1;
+    const float want = hull::isProne(e) ? 1.f : 0.f;
+    if(slot < 0 || slot >= MAX_SCOREBOARD)
+    {
+        return want;
+    }
+    const double dt = qcvm->time - botLying.at[slot];
+    botLying.at[slot] = qcvm->time;
+    float& share = botLying.share[slot];
+    // (a new map, a long gap: where it is)
+    if(dt < 0.0 || dt > 0.5)
+    {
+        share = want;
+        return share;
+    }
+    const float step = static_cast<float>(dt) / za::clamp(vr_prone_body_time.value, 0.1f, 3.f);
+    share = want > share ? za::min(want, share + step) : za::max(want, share - step);
+    return share;
+}
+
 void PF_botflatpose()
 {
     edict_t* e = G_EDICT(OFS_PARM0);
@@ -772,6 +804,9 @@ void PF_botflatpose()
     in.windup = za::clamp(G_FLOAT(OFS_PARM4), 0.f, 2.f);
     // (its standing eye height, the default player's as its body is drawn: units::botEyeUnits)
     in.eyeHeight = za::max(1.f, units::botEyeUnits() / units::metresToUnits());
+    // (botliearms) lying: its hands off its lying body, under the head every client draws it with (vr_server.cpp botHead)
+    in.lying = vr_bot_lie_arms.value != 0.f ? botLyingShare(e) : 0.f;
+    in.drawnEye = in.eye + glm::vec3{0.f, 0.f, units::botEyeRaise(static_cast<float>(DEFAULT_VIEWHEIGHT) - e->v.mins[2])};
     flatplay::BotPoseOut out;
     flatplay::poseBot(in, out);
     for(int h = 0; h < HAND_COUNT; h++)
