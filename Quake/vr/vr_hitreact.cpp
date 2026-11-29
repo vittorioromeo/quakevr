@@ -2086,8 +2086,9 @@ void adRigsTest_f()
                     t.check(turn <= adRigsTurnTol, "adrigs", va("%s: the %s hand's turn on the gun, death guard vs crossbow knight %.1f deg",
                         gun->name, h ? "off" : "main", turn));
                     const float da = adRigsElbow(as, h), db = adRigsElbow(bs, h);
-                    Con_Printf("adrigs: %s %s hand: turn on the gun apart %.1f deg; elbow death guard %.0f, crossbow knight %.0f\n",
-                        gun->name, h ? "off" : "main", turn, da, db);
+                    Con_Printf("adrigs: %s %s hand: turn on the gun apart %.1f deg; elbow death guard %.0f, crossbow knight %.0f "
+                               "(retarget: wanted %.0f, from %.0f, moved %.1f)\n",
+                        gun->name, h ? "off" : "main", turn, da, db, bs.retargetWant[h], bs.retargetFrom[h], bs.retargetMoved);
                     // (the elbows: the crossbow knight's arms at its mesh's joints and its holds retargeted to the death
                     // guard's arms, adrigs2: one key bends both knights' elbows alike)
                     // (open, not counted: one key's elbows apart, death guard vs crossbow knight; adrigs2's retarget

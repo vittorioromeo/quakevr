@@ -21,9 +21,13 @@ namespace qvr::agpose
 // 0 the grunt, 1 the enforcer, 2 the knight (vr_agknight), 3 the death knight (vr_agdknight), 4 AD's knights (2026-11-27,
 // agent/adposekind; ROUND26.md, "adposekind"): the death guard's and the crossbow knight's (QC rows 4 and 5,
 // VR_AM_PoseKind; the engine's armedRigs poseKind) one set of keys and grips, seeded from the knight's (shippedFrom).
-// A pose kind is not a row past 3: rows 4 and 5 share kind 4 (armedPoseKind).
-inline constexpr int numKinds = 5;
+// 5 AD's crossbow knight (2026-11-29, agent/retarget2; ROUND26.md, "retarget2"): his own pose keys and IK stretch (no
+// retarget made one key bend both knights' elbows alike: his words, "make the rigs not share the same poses"), seeded
+// from the AD Knight kind's (shippedFrom: its shipped keys as they are); the grips stay the AD Knight kind's, shared
+// (aggrip::gripKind). Kind 4 is the death guard's alone now. A pose kind is not a row past 3 (armedPoseKind).
+inline constexpr int numKinds = 6;
 inline constexpr int adKnight = 4;
+inline constexpr int adCrossbow = 5;
 inline constexpr int numRowKinds = 4; // (the kinds that are their own row's: QC VR_AM_COUNT)
 [[nodiscard]] const char* kindName(int kind);  // "grunt", "enforcer"
 [[nodiscard]] const char* kindsName(int kind); // "grunts", "enforcers"

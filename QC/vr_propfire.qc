@@ -118,10 +118,55 @@ void(entity w, float xHand) VR_PropFire_Begin =
     vr_fire_prop = w;
 };
 
+// A gun let go of mid-animation finishes it on its own (embedbay; his flat note 2026-11-29: "the muzzle flame persisted in
+// its frame onto the embedded gun"): the hand's firing frames' think goes on after the let-go, and ran on the empty hand,
+// so the stuck (or dropped) gun kept the frame it had, the shot's first (its flash). The hand remembers the prop it drove
+// last (VR_PropFire_End), and its firing frames' think due next; while that think comes due with the hand on no prop, it
+// runs on the prop with the trigger let go (VR_PropFire_Think): the shot's frames run out, the nailgun's barrels and the
+// thunderbolt's loop stop as a trigger let go stops them in the hand (player_run: frame 0). The hand beginning anything
+// else (another think due), the prop taken, removed or back at rest ends it (its frame then 0: never a frame left on).
+.entity vr_pfire_rel;           // on a player: the weapon prop his main hand drove last (world: none)
+.entity vr_pfire_rel2;          // ... his off hand
+.entity vr_pfire_relinst;       // ... its record then (an edict taken again for something else is not it)
+.entity vr_pfire_relinst2;
+.void(float) vr_pfire_relfn;    // ... the firing frames' think due next on it
+.void(float) vr_pfire_relfn2;
+float vr_pfire_settles;         // (the tests: firing frames run on a gun let go of)
+
+// Whether `w`'s frame is its firing animation (not its state: the nail pistol's slide, the revolver's hammer, the chainsaw's
+// cord, which player_run leaves as they are).
+float(entity w) VR_PropFire_Animates =
+{
+    return w.weapon != WID_NAILPISTOL && w.weapon != WID_REVOLVER && w.weapon != WID_CHAINSAW;
+};
+
+// The prop `xHand` of `p` let go of mid-animation, still lying or stuck as it was (else world, forgotten).
+entity(entity p, float xHand) VR_PropFire_Released =
+{
+    entity w = xHand == cVR_OffHand ? p.vr_pfire_rel2 : p.vr_pfire_rel;
+    entity r = xHand == cVR_OffHand ? p.vr_pfire_relinst2 : p.vr_pfire_relinst;
+    if(w == world)
+    {
+        return world;
+    }
+    if(w.model == string_null || r == world || w.weaponinst != r || w.frame == 0 || !VR_PropFire_Animates(w) ||
+       VRGetEntWeaponInst(p, cVR_MainHand) == r || VRGetEntWeaponInst(p, cVR_OffHand) == r ||
+       VR_PropFire_Held(p, VRGetOtherHand(xHand)) == w)
+    {
+        if(xHand == cVR_OffHand) { p.vr_pfire_rel2 = world; p.vr_pfire_relinst2 = world; }
+        else                     { p.vr_pfire_rel = world; p.vr_pfire_relinst = world; }
+        return world;
+    }
+    return w;
+};
+
 // ... and puts the hand back as it was (empty, on the prop).
 void(entity w, float xHand) VR_PropFire_End =
 {
     entity p = self;
+    // (the prop driven last and the think due next on it: VR_PropFire_Think)
+    if(xHand == cVR_OffHand) { p.vr_pfire_rel2 = w; p.vr_pfire_relinst2 = w.weaponinst; p.vr_pfire_relfn2 = p.think2ArgFn; }
+    else                     { p.vr_pfire_rel = w; p.vr_pfire_relinst = w.weaponinst; p.vr_pfire_relfn = p.thinkArgFn; }
     vr_fire_prop = world;
     w.weaponflags = VRGetEntWeaponFlags(p, xHand); // (what the frame did to it stays with it: a super shotgun's spent shells, opened)
     w.frame = VRGetWeaponFrame(xHand);             // (and its frame: drawn on the prop)
@@ -158,6 +203,39 @@ void(float xHand, void(float) xFn) VR_PropFire_With =
     VR_PropFire_Begin(w, xHand);
     xFn(xHand);
     VR_PropFire_End(w, xHand);
+};
+
+// The hand's firing frames' think (player.qc doThinkArgFn / doThink2ArgFn): VR_PropFire_With; with the hand on no prop, on
+// the one it let go of mid-animation (VR_PropFire_Released) while this think is the one due on it, with the trigger let go
+// (nothing fires: the nailgun's and the thunderbolt's loops end), so its animation runs out there; the hand's own weapon
+// meanwhile is the empty hand's (its frame stays 0). Another think: the hand began something else, the prop at rest (0).
+void(float xHand, void(float) xFn) VR_PropFire_Think =
+{
+    entity w = (self.flags & FL_CLIENT) ? VR_PropFire_Held(self, xHand) : world;
+    entity r = (w == world && (self.flags & FL_CLIENT)) ? VR_PropFire_Released(self, xHand) : world;
+    if(w != world || r == world)
+    {
+        VR_PropFire_With(xHand, xFn);
+        return;
+    }
+    if(xFn != (xHand == cVR_OffHand ? self.vr_pfire_relfn2 : self.vr_pfire_relfn))
+    {
+        r.frame = 0;
+        VR_PropFire_Released(self, xHand); // (forgotten: its frame 0)
+        VR_PropFire_With(xHand, xFn);
+        return;
+    }
+    float b0 = self.button0;
+    float b3 = self.button3;
+    self.button0 = 0;
+    self.button3 = 0;
+    VR_PropFire_Begin(r, xHand);
+    xFn(xHand);
+    VR_PropFire_End(r, xHand);
+    self.button0 = b0;
+    self.button3 = b3;
+    vr_pfire_settles++;
+    VR_PropFire_Released(self, xHand); // (forgotten once at rest)
 };
 
 // The HUD (his flat note 2026-11-27: "when the shotgun is in the embedded state, the HUD stops displaying the ammo count"):

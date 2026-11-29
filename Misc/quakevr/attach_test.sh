@@ -16,6 +16,9 @@
 #   daggerattach: vr_embed_test 84 / 85, 79 / 80 with the dagger as the bayonet (Daggers as Bayonets, vr_attach_daggers;
 #     85 first checks the option off puts nothing on: `attachdagger:` / `attachdaggerflat: N passed, M failed`); 81/82 also
 #     carry a shotgun with a dagger in the off hand and take the dagger off after.
+#   embedbay: vr_embed_test 89 (flat): a stuck gun let go of as it fires finishes its animation on its own (`embedsettle:`);
+#     98/99 across the sweep and a save's load: dagger nailguns' records, a grunt's stowed record, a broken one repaired
+#     (`attachrec: N passed, M failed`).
 # Each run ends on its verdict line (-QuitOn); the script ends `attach_test: N passed, M failed`.
 AGENT=${1:?agent}
 source "$(dirname "$0")/qvrtest.sh"
@@ -51,6 +54,12 @@ echo "$guns" | grep -v "^attach_drawn"
 menu=$(bash $KIT/run.sh $AGENT -Timeout 120 -Script "menu_vr attachtest; toggleconsole; quit" -QuitOn "^attachmenu_test: [0-9]+ passed" \
     -Filter "^attachmenu_test")
 echo "$menu"
+settle=$(bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Timeout 300 -Script "$START; vr_embed_test 89" \
+    -QuitOn "^embedsettle: [0-9]+ passed" -Filter "^embedsettle|rror")
+echo "$settle"
+rec=$(bash $KIT/run.sh $AGENT -Timeout 200 -Script "$START; vr_embed_test 98; wait5; save attach_rec_test; wait2; map e1m1; wait5; load attach_rec_test; wait10; vr_embed_test 99" \
+    -QuitOn "^attachrec: [0-9]+ passed" -Filter "^attachrec|rror")
+echo "$rec"
 expect_verdict "$vr" attach "the bayonet on the shotguns (VR)"
 expect_verdict "$flat" attachflat "the bayonet on the shotguns (flat)"
 expect_verdict "$lvl" attachpersist "the bayonets kept across a level change"
@@ -60,6 +69,8 @@ expect_verdict "$dflat" attachdaggerflat "the dagger as the shotguns' bayonet (f
 expect_verdict "$anim" attachanim "J's hand trip with the bayonet (flat)"
 expect_verdict "$danim" attachanimdagger "J's hand trip with the dagger (flat)"
 expect_verdict "$menu" attachmenu_test "Weapon Offsets > Attachments edits the mount"
+expect_verdict "$settle" embedsettle "a stuck gun let go of as it fires finishes its animation"
+expect_verdict "$rec" attachrec "dagger nailguns' records across the sweep and a save, a broken one repaired"
 expect_verdict "$guns" attachguns "the bayonet on every other gun that takes one (flat)"
 while read -r ok what; do check "$ok" "$what"; done < <(python "$(dirname "$0")/attach_guns_check.py" - <<< "$guns")
 # bayonetfix: the HUD on a stuck gun, the bayonet taken off drawn in the hand (Misc/quakevr/attach_probe_check.py).

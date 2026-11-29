@@ -4825,6 +4825,9 @@ void() ImpulseCommands =
         float cheatWid = self.impulse == 149 ? rint(cvar_hget(cvarh_vr_test_give_wid)) : self.impulse - 150;
         // (Impulse 149: with the flags vr_test_give_flags, e.g. id 13 with 3072, the dagger.)
         float cheatFlags = self.impulse == 149 ? rint(cvar_hget(cvarh_vr_test_give_flags)) : 0;
+        // (Impulse 149 with vr_test_give_variant: 1 AD's upgrade on it (the Widowmaker, the Plasma Gun), 2 Dwell's Rotary
+        // Shotgun (a super shotgun), filled to its own size: reloadnew, the Reload Studio's Hold This Gun for them.)
+        float cheatVar = self.impulse == 149 ? rint(cvar_hget(cvarh_vr_test_give_variant)) : 0;
         if(self.impulse >= 170)
         {
             cheatHand = cVR_OffHand;
@@ -4854,6 +4857,18 @@ void() ImpulseCommands =
         }
         VR_WeaponUtil_EntAddWeapon(self, cheatWid);
         VRGiveEntWeapon(self, cheatHand, cheatWid, cheatFlags, WeaponIdToBaseClipSize(cheatWid)); // (a new one: the old is gone)
+        if(cheatVar == 1)
+        {
+            VRGetEntWeaponInst(self, cheatHand).wi_adup = AD_UpgradeFor(cheatWid);
+        }
+        else if(cheatVar == 2 && cheatWid == WID_SUPER_SHOTGUN)
+        {
+            VRGetEntWeaponInst(self, cheatHand).wi_dwvar = DW_VAR_ROTARY;
+        }
+        if(cheatVar)
+        {
+            VRSetEntWeaponClip(self, cheatHand, VR_ClipSizeIn(self, cheatHand));
+        }
         W_SetCurrentAmmoFor(cheatHand);
         self.impulse = 0;
         return;

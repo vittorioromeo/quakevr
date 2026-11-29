@@ -36,12 +36,12 @@ constexpr const char* condNames[static_cast<int>(Cond::Count)] = {"always", "clo
 constexpr const char* easeNames[static_cast<int>(Ease::Count)] = {"linear", "smooth", "in", "out"};
 
 // (reloadmags: the magazine guns after the shotguns; the lava nailguns and the plasma-look thunderbolt are the same guns.
-// reloadmuzzle: the launchers loaded at the muzzle, the heavy revolver's cylinder.)
-constexpr int gunCount = 10;
+// reloadmuzzle: the launchers loaded at the muzzle, the heavy revolver's cylinder. reloadnew: the variants, reloadIdFor.)
+constexpr int gunCount = 13;
 constexpr const char* gunNames[gunCount] = {"shotgun", "supershotgun", "nailgun", "supernailgun", "thunderbolt", "nailpistol",
-    "grenadelauncher", "proxlauncher", "rocketlauncher", "revolver"};
+    "grenadelauncher", "proxlauncher", "rocketlauncher", "revolver", "widowmaker", "rotaryshotgun", "plasmagun"};
 constexpr int gunWeapons[gunCount] = {WID_SHOTGUN, WID_SUPER_SHOTGUN, WID_NAILGUN, WID_SUPER_NAILGUN, WID_LIGHTNING, WID_NAILPISTOL,
-    WID_GRENADE_LAUNCHER, WID_PROXIMITY_GUN, WID_ROCKET_LAUNCHER, WID_REVOLVER};
+    WID_GRENADE_LAUNCHER, WID_PROXIMITY_GUN, WID_ROCKET_LAUNCHER, WID_REVOLVER, ridWidowmaker, ridRotary, ridPlasmaGun};
 
 struct Table
 {
@@ -270,6 +270,56 @@ Reload launcher(int weapon, const char* name, float approach, const glm::vec3& t
     return r;
 }
 
+// The tube shotguns (reloadnew; his words 2026-11-29: "Some weapons are missing from the procedural reload system: Dwell
+// rotary shotgun, AD widowmaker ... create initial animations, I will then tweak them"): AD's Widowmaker and Dwell's Rotary
+// Shotgun load their tubes at a port on their inner side a handful at a time (VR's take: vr_ad_widowmaker_handful, never
+// more than it has room for), never broken open: the gun turned in and rolled to show the port's side face to the free hand,
+// a handful from the pouch to `approach` out of the port, pushed in, the next until full, back. The handful lies along the
+// gun (the shells' noses forward), its width across the port's face. A start for his tuning.
+Reload tubeShotgun(int gun, const glm::vec3& tilt, const glm::vec3& move, float approach)
+{
+    Reload r;
+    q_strlcpy(r.gun, gunNames[gun], sizeof(r.gun));
+    r.weapon = gunWeapons[gun];
+    r.item = Item::Pair;
+    r.dest = Dest::Port;
+    r.itemRot = glm::vec3{0.f, 0.f, 90.f};
+    const glm::vec3 pouchOfs{0.f, 0.5f, 1.f}, pouchRot{90.f, 27.f, 5.f};
+    Key k[6];
+    k[0] = makeKey("reach", 0.22f, Target::Pouch);
+    k[0].gunTime = 0.2f;
+    k[1] = makeKey("grip", 0.06f, Target::Pouch);
+    k[1].action = Action::Take;
+    k[2] = makeKey("carry", 0.24f, Target::Mouth);
+    k[2].arc = 3.f;
+    k[2].approach = approach;
+    k[3] = makeKey("insert", 0.1f, Target::Dest);
+    k[3].action = Action::Insert;
+    k[4] = makeKey("reach again", 0.22f, Target::Pouch);
+    k[4].arc = 3.f;
+    k[5] = makeKey("return", 0.22f, Target::Rest);
+    k[5].gunTime = 0.2f;
+    k[5].finish = true;
+    for(int i = 0; i < 6; i++)
+    {
+        if(k[i].target == Target::Pouch)
+        {
+            k[i].handOfs = pouchOfs;
+            k[i].handRot = pouchRot;
+        }
+        if(i < 5)
+        {
+            k[i].gunRot = tilt;
+            k[i].gunOfs = move;
+        }
+        r.keys[i] = k[i];
+    }
+    r.keyCount = 6;
+    r.loopFrom = 1;
+    r.loopTo = 4;
+    return r;
+}
+
 // The heavy revolver (reloadmuzzle; his words: "the cylinder should break apart and we should eject all the spent shells. And
 // then the hand should repeatedly go from the pouch, grab a shell or two shells ... and put them into the empty slots of the
 // cylinder ... when the cylinder is full, or when there are no more shells to reload, the cylinder should close with a flick
@@ -357,6 +407,12 @@ Reload builtInAt(int i)
         case WID_ROCKET_LAUNCHER:
             return launcher(WID_ROCKET_LAUNCHER, "rocketlauncher", 4.f, glm::vec3{-25.f, 65.f, 0.f}, glm::vec3{2.f, 2.f, -4.f});
         case WID_REVOLVER: return revolver();
+        // (reloadnew: the Widowmaker's port on its receiver's inner side by the rear handle, the Rotary's on its gauntlet
+        // housing's inner side: both turned in and rolled to show it; the Plasma Gun's cell well on its inner side as the super
+        // nailgun's, the cell let out by a roll away and swapped.)
+        case ridWidowmaker: return tubeShotgun(i, {-10.f, 40.f, -25.f}, {3.f, -1.f, -1.5f}, 1.5f);
+        case ridRotary: return tubeShotgun(i, {-5.f, 30.f, -35.f}, {2.f, -1.f, -1.f}, 1.5f);
+        case ridPlasmaGun: return magazine(i, {-10.f, 40.f, -15.f}, {3.f, -1.f, -1.5f}, {0.f, 0.f, -25.f}, 4.f);
         default: return shotgun();
     }
 }
@@ -691,6 +747,48 @@ Reload* forWeapon(int weapon)
         }
     }
     return nullptr;
+}
+
+int reloadIdFor(int weapon, const char* model)
+{
+    // (The VR models AD support and Dwell support make, vr_adweapons.cpp: QC dw_items.qc's names for the Rotary, as a
+    // gauntlet or not; AD's names for the Widowmaker and the Plasma Gun.)
+    if(!model)
+    {
+        return weapon;
+    }
+    if(weapon == WID_SUPER_SHOTGUN)
+    {
+        if(!ZA_STRCMP(model, "progs/v_shot3.mdl#vr"))
+        {
+            return ridWidowmaker;
+        }
+        if(!ZA_STRCMP(model, "progs/dw_shot3.mdl#vr") || !ZA_STRCMP(model, "progs/dw_rotary.mdl#vr"))
+        {
+            return ridRotary;
+        }
+    }
+    if(weapon == WID_LIGHTNING && !ZA_STRCMP(model, "progs/v_plasma.mdl#vr"))
+    {
+        return ridPlasmaGun;
+    }
+    return weapon;
+}
+
+int baseWeaponOf(int rid)
+{
+    switch(rid)
+    {
+        case ridWidowmaker:
+        case ridRotary: return WID_SUPER_SHOTGUN;
+        case ridPlasmaGun: return WID_LIGHTNING;
+        default: return rid;
+    }
+}
+
+int giveVariantOf(int rid)
+{
+    return rid == ridRotary ? 2 : (rid == ridWidowmaker || rid == ridPlasmaGun) ? 1 : 0;
 }
 
 int count()

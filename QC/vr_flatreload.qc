@@ -490,9 +490,11 @@ float(float xHand) VR_FlatReload_ProcKind =
 {
     // (reloadsys: the shotgun and the super shotgun, the one that breaks open in flat-screen play: vr_flat_ssg_break;
     // reloadmags: the magazine guns, VR_Reload_UsesMag: the nailguns, the thunderbolt and its plasma look, the nail pistol;
-    // reloadmuzzle: the launchers loaded at the muzzle, vr_reload_front, and the heavy revolver's cylinder)
+    // reloadmuzzle: the launchers loaded at the muzzle, vr_reload_front, and the heavy revolver's cylinder;
+    // reloadnew: the Widowmaker and Dwell's Rotary Shotgun, their tubes loaded at the port a handful at a time)
     float w = VRGetEntWeapon(self, xHand);
     return w == WID_SHOTGUN || VR_Reload_UsesMag(w) || (w == WID_SUPER_SHOTGUN && VR_FlatReload_SsgBreaks(self, xHand)) ||
+           AD_WidowmakerIn(self, xHand) ||
            VR_Reload_IsFront(w) || (w == WID_REVOLVER && VRGetEntWeaponInst(self, xHand) != world);
 };
 

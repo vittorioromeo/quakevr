@@ -193,6 +193,7 @@ QVR_FIELD(wi_uid)      // a record's id (networked: the hands' STAT_QVR_WEAPONUI
 QVR_FIELD(wi_clip)     // a record's magazine
 QVR_FIELD(wi_attach)   // a record's attachment (QC vr_attach.qc; vr_attach.cpp: networked by its id, QVR_SVC_WEAPONATTACH)
 QVR_FIELD(wi_attach_inst) // the record of the weapon put on it as its attachment (a dagger: daggerattach), kept while it is on
+QVR_FIELD(vr_ag_main_inst) // an armed grunt's own gun's record, stowed behind its flare gun (kept: embedbay)
 QVR_FIELD(weaponclipsize)
 QVR_FIELD(weaponclipsize2)
 QVR_FIELD(currentammo2)
