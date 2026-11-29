@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 
-AGENT = sys.argv[1] if len(sys.argv) > 1 else "checklist"
+AGENT = sys.argv[1] if len(sys.argv) > 1 else os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # default: the tree this script is in
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qvrtest  # noqa: E402  (the tests' library: Misc/quakevr/qvrtest.py)
 KIT = qvrtest.KIT
