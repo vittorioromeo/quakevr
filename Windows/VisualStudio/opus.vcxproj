@@ -48,6 +48,9 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
+      <!-- One clang-cl per file, run in parallel (MSBuild's MultiToolTask; docs/vr-port/BUILD_SPEED.md, buildprof):
+           without it the ClangCL toolset compiles every file of the library in one serial clang-cl call. -->
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>true</IntrinsicFunctions>

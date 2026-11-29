@@ -713,6 +713,26 @@ def rewrite(text, passname, stats):
     return "\n".join(out)
 
 
+def rewrite_file(work):
+    """One generated file through the passes (main's worker): returns its counts. Writes the file when a pass changed
+    it, unless checking; when checking, each pass sees the file as it is on disk (nothing was written)."""
+    path, passes, check = work
+    stats = {"files": 0, "functions": 0, "gotos": 0, "unknown": 0, "andor": 0, "switch": 0, "cases": 0, "retfold": 0}
+    with open(path, encoding="utf-8", newline="") as fh:
+        orig = fh.read()
+    text = orig
+    for p in passes:
+        new = rewrite(orig if check else text, p, stats)
+        if new is None or new == (orig if check else text):
+            continue
+        stats["files"] += 1
+        text = new
+    if not check and text != orig:
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+    return stats
+
+
 def main():
     args = sys.argv[1:]
     d = args[0]
@@ -724,18 +744,20 @@ def main():
     files = [f for f in sorted(os.listdir(d)) if f.startswith("qc_") and f.endswith(".cpp")
              and f not in ("qc_table.cpp", "qc_image.cpp")]
     stats = {"files": 0, "functions": 0, "gotos": 0, "unknown": 0, "andor": 0, "switch": 0, "cases": 0, "retfold": 0}
-    for p in passes:
-        for f in files:
-            path = os.path.join(d, f)
-            with open(path, encoding="utf-8", newline="") as fh:
-                text = fh.read()
-            new = rewrite(text, p, stats)
-            if new is None or new == text:
-                continue
-            stats["files"] += 1
-            if not check:
-                with open(path, "w", encoding="utf-8", newline="") as fh:
-                    fh.write(new)
+    # Each file is read once, every pass applied in order, written once (a file's passes don't read other files), the
+    # files spread over worker processes (BUILD_SPEED.md, buildprof: ~11 s -> a few on every QC edit); --jobs 1: in
+    # this process. The output and the counts are the same either way.
+    jobs = int(args[args.index("--jobs") + 1]) if "--jobs" in args else min(16, os.cpu_count() or 1)
+    work = [(os.path.join(d, f), passes, check) for f in files]
+    if jobs > 1 and len(work) > 32:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=jobs) as ex:
+            results = list(ex.map(rewrite_file, work, chunksize=max(1, len(work) // (jobs * 4))))
+    else:
+        results = [rewrite_file(w) for w in work]
+    for s in results:
+        for k, v in s.items():
+            stats[k] += v
     kept = keep_times(d, files) if "--keep-times" in args and not check else 0
     print(f"qc_passes: {stats['files']} files, {stats['functions']} functions rewritten, {stats['gotos']} left as goto"
           f", {stats['unknown']} functions of unknown shape; retfold {stats['retfold']}, andor {stats['andor']} chains, "
