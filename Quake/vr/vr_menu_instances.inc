@@ -2143,7 +2143,8 @@ void qvr::menu::ironwailTest_f()
             Con_Printf("%s: PASS %s\n", name, what);
         }
     };
-    const char* const ids[] = {"OPT_MOUSESPEED", "OPT_FOV", "OPT_UIMOUSE", "OPT_VIEWBOB", "OPT_ANIMLERP"};
+    // (OPT_WATERWARP since menurows: Animations' row is gone, Graphics - Models and Effects' Model Animation is r_lerpmodels)
+    const char* const ids[] = {"OPT_MOUSESPEED", "OPT_FOV", "OPT_UIMOUSE", "OPT_VIEWBOB", "OPT_WATERWARP"};
     for(const char* idName : ids)
     {
         const int id = M_Options_IdOf(idName);

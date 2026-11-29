@@ -52,9 +52,10 @@ Options
     Display and Graphics             parts: Headset Display (VR only), Desktop Screen (Ironwail's Brightness, Contrast,
                                      Resolution and Display Mode ..., Field Of View, View Bob, Recoil: flat only),
                                      Lighting, Scaling, Graphics, Quake Renderer (Dynamic Lights alone: the rest of
-                                     Ironwail's Graphics page, 8-bit Mode, Models, Animations, Textures, Transparency,
+                                     Ironwail's Graphics page, 8-bit Mode, Models, Textures, Transparency,
                                      Particles, Underwater FX, Screen Flashes, is Advanced Settings > Graphics > Models
-                                     and Effects' Quake Renderer section, with Model Warping and AA Mode: menurows)
+                                     and Effects' Quake Renderer section, with Model Warping and AA Mode; Animations
+                                     is that page's Model Animation, r_lerpmodels: menurows)
     Graphics Presets
   More
     Console ...

@@ -2003,12 +2003,10 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         open("Decals and Gib Blood: Gore", pageIndex(pageGore)).help("Decals and the gibs' blood are on Gore."),
         row(opt::vr_weapon_morph_time),
         // (Ironwail's niche renderer rows, from Options > Display and Graphics: optfix; all but Dynamic Lights since menurows,
-        // his words 2026-11-30 item 1)
+        // his words 2026-11-30 item 1; its Animations is this page's Model Animation above, the same r_lerpmodels)
         header("Quake Renderer"),
         classic("OPT_SOFTEMU").bothModes().help("Draws the world in Quake's 256 colours, like the software renderer."),
         classic("OPT_ENHANCEDMODELS").bothModes().help("The 2021 re-release's smoother models, where the game has them."),
-        classic("OPT_ANIMLERP").bothModes()
-            .help("Monsters' and items' animations smoothed between frames (off: Quake's choppy frames)."),
         classic("OPT_TEXFILTER").bothModes().help("Smooth (filtered) or chunky (nearest) textures."),
         classic("OPT_ALPHAMODE").bothModes().help("How see-through surfaces are sorted and blended: faster, or exact."),
         classic("OPT_PARTICLES").bothModes().help("Particles drawn round (smooth) or square (classic)."),
