@@ -54,8 +54,16 @@ static void cb_printf (cgbuf_t *b, const char *fmt, ...)
 	va_end (va);
 	if (n < 0)
 		return;
-	if ((size_t)n >= sizeof (tmp))
-		n = sizeof (tmp) - 1;
+	if ((size_t)n >= sizeof (tmp)) // (a long expression: printed again into a buffer its size)
+	{
+		char *big = (char *)malloc ((size_t)n + 1);
+		va_start (va, fmt);
+		vsnprintf (big, (size_t)n + 1, fmt, va);
+		va_end (va);
+		cb_putn (b, big, (size_t)n);
+		free (big);
+		return;
+	}
 	cb_putn (b, tmp, (size_t)n);
 }
 
@@ -69,7 +77,16 @@ static const char *const cg_keywords[] = {
 	"register", "reinterpret_cast", "requires", "return", "short", "signed", "sizeof", "static", "static_assert",
 	"static_cast", "struct", "switch", "template", "this", "thread_local", "throw", "true", "try", "typedef", "typeid",
 	"typename", "union", "unsigned", "using", "virtual", "void", "volatile", "wchar_t", "while", "xor", "xor_eq",
-	"main", "NULL", "errno", "assert", "min", "max", "F", "I", "V", "qg", NULL};
+	"main", "NULL", "errno", "assert", "min", "max", "F", "I", "V", "qg", "vm", "g", "fld", "qc", "glm", "QI", "QF",
+	"QV", "QSETV", "qdot", "qveq", "qvne", "qvnot", "v_", "e_", "p_",
+	// the engine's lowercase macros (Quake/*.h: client state behind splitscreen seats, sockets...) and the C/Windows
+	// headers' ones a QuakeC local may be called
+	"cl", "cls", "cl_beams", "cl_dlights", "cl_entities", "cl_entityupdates", "cl_lightstyle", "cl_max_edicts",
+	"cl_numvisedicts", "cl_static_entities", "cl_temp_entities", "cl_visedicts", "clc_bad", "clc_disconnect", "clc_move",
+	"clc_nop", "clc_stringcmd", "closesocket", "countof", "h_errno", "hstrerror", "inet_ntoa", "ioctlsocket", "nanmask",
+	"num_temp_entities", "offsetof", "paintedtime", "q_max", "q_min", "selectsocket", "snd_channels", "socketerror",
+	"soundtime", "host_bigendian", "near", "far", "small", "hyper", "interface", "pascal", "cdecl", "stdin", "stdout",
+	"stderr", "isnan", "isinf", "isfinite", "signbit", "fpclassify", "qcvm", "sv", "svs", "pr_global_struct", NULL};
 
 // A usable name for a symbol, or 0 (temps, immediates, compiler-made names).
 static int cg_named (const char *n)
@@ -562,6 +579,719 @@ enum { CG_TARGET = 1, CG_LIVE = 2 }; // (cg_function's per-statement flags)
 static int cg_isjump (int op) { return op == 49 || op == 50 || op == 61; }
 static int cg_endsblock (int op) { return cg_isjump (op) || (op >= 51 && op <= 59) || op == 0 || op == 43; }
 
+// ---- frame mode (QC_TO_CPP.md 6, step 1.3): a function's locals, parameters and temps as C++ locals ----
+//
+// The VM keeps a function's locals (its parameters, named locals and locked temps: [parm_start, +locals)) in global
+// slots, saved on entry and put back on exit, and its other temps in a global temp area that no call keeps (FTEQCC
+// locks a temp that lives across a call into the locals). So within one call a frame slot is the function's own:
+// it becomes a C++ local, the parameters are copied in from OFS_PARM* at entry (as PR_EnterFunction does) and the
+// locals stack goes. A slot some path reads before writing it (FTEQCC gives such a function private locals) starts
+// with its global slot's value, which is what the VM reads there (nothing writes it in C++ mode). Slots read or
+// written as a vector (3 at a time) are one glm::vec3. A function whose slots fit none of this keeps the global
+// slots (counted in the generator's last line).
+enum { K_F, K_I, K_V, K_ANY };
+typedef struct
+{
+	char *name;
+	int kind, base, n; // K_F/K_I: one slot; K_V: three
+	int read;		   // some statement reads it
+	int init;		   // 1: some slot is read before written on a path (initialised from the global slots)
+} cgvar_t;
+typedef struct { signed char w, rw, kind; } fracc_t; // an operand's access: width in slots, 1 read / 2 write, K_*
+
+static int fr_on, fr_fn, fr_ps, fr_nl, fr_epoch, fr_nfunc, fr_nfallback, fr_ninit;
+static int *fr_stamp, *fr_var, *fr_vbase, *fr_idx; // per global slot (valid when fr_stamp == fr_epoch)
+static unsigned char *fr_comp, *fr_flag;			// component in its var; read-before-write flag
+static const QCC_def_t **fr_def;					// the named local def at the slot
+static int *fr_slots, fr_nslots;					// this function's frame slots (index -> slot)
+static cgvar_t *fr_vars;
+static int fr_nvars, fr_capvars;
+static cgnames_t fr_names;
+static unsigned char *fr_keep; // per function: another function reaches one of its locals by its slot (QCC_CppGen_Maybe)
+
+static void fr_access (int op, int retw, fracc_t a[3])
+{
+	static const fracc_t none = {0, 0, 0};
+#define FR(i, w_, rw_, k_) (a[i].w = (w_), a[i].rw = (rw_), a[i].kind = (k_))
+	a[0] = a[1] = a[2] = none;
+	switch (op)
+	{
+	case 1: case 5: case 6: case 8: case 10: case 15: case 20: case 21: case 22: case 23: case 62: case 63: case 64: case 65:
+		FR (0, 1, 1, K_F); FR (1, 1, 1, K_F); FR (2, 1, 2, K_F); break;
+	case 2: FR (0, 3, 1, K_V); FR (1, 3, 1, K_V); FR (2, 1, 2, K_F); break;
+	case 3: FR (0, 1, 1, K_F); FR (1, 3, 1, K_V); FR (2, 3, 2, K_V); break;
+	case 4: FR (0, 3, 1, K_V); FR (1, 1, 1, K_F); FR (2, 3, 2, K_V); break;
+	case 7: case 9: FR (0, 3, 1, K_V); FR (1, 3, 1, K_V); FR (2, 3, 2, K_V); break;
+	case 11: case 16: FR (0, 3, 1, K_V); FR (1, 3, 1, K_V); FR (2, 1, 2, K_F); break;
+	case 12: case 17: case 13: case 14: case 18: case 19: case 24:
+		FR (0, 1, 1, K_I); FR (1, 1, 1, K_I); FR (2, 1, 2, K_F); break;
+	case 26: case 27: case 28: case 29: case 30: FR (0, 1, 1, K_I); FR (1, 1, 1, K_I); FR (2, 1, 2, K_I); break;
+	case 25: FR (0, 1, 1, K_I); FR (1, 1, 1, K_I); FR (2, 3, 2, K_V); break;
+	case 31: FR (0, 1, 1, K_F); FR (1, 1, 2, K_F); break;
+	case 33: case 34: case 35: case 36: FR (0, 1, 1, K_I); FR (1, 1, 2, K_I); break;
+	case 32: FR (0, 3, 1, K_V); FR (1, 3, 2, K_V); break;
+	case 37: FR (0, 1, 1, K_F); FR (1, 1, 1, K_I); break;
+	case 39: case 40: case 41: case 42: FR (0, 1, 1, K_I); FR (1, 1, 1, K_I); break;
+	case 38: FR (0, 3, 1, K_V); FR (1, 1, 1, K_I); break;
+	case 0: case 43: FR (0, retw, 1, K_ANY); break;
+	case 44: FR (0, 1, 1, K_F); FR (2, 1, 2, K_F); break;
+	case 45: FR (0, 3, 1, K_V); FR (2, 1, 2, K_F); break;
+	case 46: case 47: case 48: FR (0, 1, 1, K_I); FR (2, 1, 2, K_F); break;
+	case 49: case 50: FR (0, 1, 1, K_ANY); break;
+	case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59: FR (0, 1, 1, K_I); break;
+	case 60: FR (0, 1, 1, K_F); FR (1, 1, 1, K_I); break;
+	default: break;
+	}
+#undef FR
+}
+
+// The width the function's return copies from a frame operand (its declared return type; a void function's
+// `return x` copies one).
+static int fr_retw (int fn)
+{
+	const QCC_type_t *t = functions[fn].type;
+	if (t && t->aux_type && t->aux_type->type == ev_vector)
+		return 3;
+	return 1;
+}
+
+static int fr_isframe (unsigned slot) { return fr_stamp[slot] == fr_epoch; }
+
+// The named local def an operand names at its slot (scoped, not static, a QuakeC name), or NULL.
+static const QCC_def_t *fr_opdef (int s, int which)
+{
+	const QCC_sref_t *r = cg_sref (s, which);
+	const QCC_def_t *d = r->sym;
+	if (!d || !cg_named (d->name) || !strncmp (d->name, "locked_", 7) || !d->scope || d->isstatic)
+		return NULL;
+	if (d->ofs + r->ofs != cg_ofs (s, which))
+		return NULL;
+	return d;
+}
+
+// Builds the frame of function fn over its live statements: 1, or 0 when it does not fit (the global slots stay).
+static int fr_build (int fn, int first, int end, const unsigned char *label)
+{
+	const int retw = fr_retw (fn);
+	int s, k, i, nw, changed;
+	unsigned *bits, *in;
+	fracc_t acc[3];
+
+	fr_epoch++;
+	fr_fn = fn;
+	fr_ps = (int)cg_df[fn].parm_start;
+	fr_nl = cg_df[fn].locals;
+	fr_nslots = 0;
+	fr_nvars = 0;
+	cg_nameset_clear (&fr_names);
+	// 1. the frame slots: the locals region, and every slot an operand names through a temp
+#define FR_ADD(sl)                                                                       \
+	do                                                                                   \
+	{                                                                                    \
+		const unsigned sl_ = (sl);                                                       \
+		if (sl_ < numpr_globals && fr_stamp[sl_] != fr_epoch)                            \
+		{                                                                                \
+			fr_stamp[sl_] = fr_epoch;                                                    \
+			fr_vbase[sl_] = -1;                                                          \
+			fr_var[sl_] = -1;                                                            \
+			fr_def[sl_] = NULL;                                                          \
+			fr_flag[sl_] = 0;                                                            \
+			fr_idx[sl_] = fr_nslots;                                                     \
+			fr_slots[fr_nslots++] = (int)sl_;                                            \
+		}                                                                                \
+	} while (0)
+	if (fr_keep[fn])
+		return 0; // (a local array another function reaches by its slots, FTEQCC's ArrayGet/ArraySet: the VM's frame)
+	for (k = 0; k < fr_nl; k++)
+		FR_ADD ((unsigned)(fr_ps + k));
+	for (s = first; s < end; s++)
+	{
+		if (!(label[s] & CG_LIVE))
+			continue;
+		fr_access ((int)cg_st[s].op, retw, acc);
+		for (k = 0; k < 3; k++)
+		{
+			const QCC_sref_t *r = cg_sref (s, k);
+			if (acc[k].w && r->sym && r->sym->temp)
+				for (i = 0; i < acc[k].w; i++)
+					FR_ADD (cg_ofs (s, k) + i);
+		}
+	}
+#undef FR_ADD
+	// the function's own locals (its parameters' names too, used or not), vectors over their components' names
+	{
+		const QCC_def_t *d;
+		for (d = functions[fn].firstlocal; d; d = d->nextlocal)
+			if (cg_named (d->name) && strncmp (d->name, "locked_", 7) && !d->isstatic && d->type &&
+				d->ofs < numpr_globals && fr_isframe (d->ofs) &&
+				(!fr_def[d->ofs] || (d->type->type == ev_vector && fr_def[d->ofs]->type->type != ev_vector)))
+				fr_def[d->ofs] = d;
+	}
+	// 2. vectors: the base of each 3-slot access (and of each named vector local); two bases for a slot don't fit
+	for (s = first; s < end; s++)
+	{
+		if (!(label[s] & CG_LIVE))
+			continue;
+		fr_access ((int)cg_st[s].op, retw, acc);
+		for (k = 0; k < 3; k++)
+		{
+			const unsigned o = cg_ofs (s, k);
+			const QCC_def_t *d;
+			if (!acc[k].w || !fr_isframe (o))
+				continue;
+			if (acc[k].kind == K_V)
+			{
+				for (i = 0; i < 3; i++)
+				{
+					if (!fr_isframe (o + i))
+						return 0; // (a vector half in the frame)
+					if (fr_vbase[o + i] >= 0 && fr_vbase[o + i] != (int)o)
+						return 0;
+					fr_vbase[o + i] = (int)o;
+				}
+			}
+			else if (acc[k].kind == K_ANY && acc[k].w == 3)
+			{
+				for (i = 0; i < 3; i++)
+					if (!fr_isframe (o + i))
+						return 0;
+			}
+			d = fr_opdef (s, k);
+			if (d && !fr_def[o])
+				fr_def[o] = d;
+		}
+	}
+	for (k = 0; k < fr_nslots; k++)
+	{
+		const int sl = fr_slots[k];
+		const QCC_def_t *d = fr_def[sl];
+		if (d && d->type && d->type->type == ev_vector && (unsigned)sl == d->ofs)
+		{
+			for (i = 0; i < 3; i++)
+				if (!fr_isframe (sl + i) || (fr_vbase[sl + i] >= 0 && fr_vbase[sl + i] != sl))
+					break;
+			if (i == 3)
+				for (i = 0; i < 3; i++)
+					fr_vbase[sl + i] = sl;
+		}
+	}
+	// 3. the vars: a vector at each base, a scalar at every other slot (its kind: the def's type, else its first
+	// write's, else its first access's)
+	for (k = 0; k < fr_nslots; k++)
+	{
+		const int sl = fr_slots[k];
+		cgvar_t *v;
+		if (fr_var[sl] >= 0 || (fr_vbase[sl] >= 0 && fr_vbase[sl] != sl))
+			continue;
+		if (fr_nvars == fr_capvars)
+		{
+			fr_capvars = fr_capvars ? fr_capvars * 2 : 64;
+			fr_vars = (cgvar_t *)realloc (fr_vars, sizeof (cgvar_t) * fr_capvars);
+		}
+		v = &fr_vars[fr_nvars];
+		memset (v, 0, sizeof (*v));
+		v->base = sl;
+		v->kind = fr_vbase[sl] == sl ? K_V : K_ANY;
+		v->n = v->kind == K_V ? 3 : 1;
+		for (i = 0; i < v->n; i++)
+			fr_var[sl + i] = fr_nvars, fr_comp[sl + i] = (unsigned char)i;
+		if (v->kind != K_V && fr_def[sl] && fr_def[sl]->type)
+			v->kind = fr_def[sl]->type->type == ev_float || fr_def[sl]->type->type == ev_vector ? K_F : K_I;
+		fr_nvars++;
+	}
+	for (s = first; s < end; s++)
+	{
+		if (!(label[s] & CG_LIVE))
+			continue;
+		fr_access ((int)cg_st[s].op, retw, acc);
+		for (nw = 2; nw >= 1; nw--) // writes first, then reads
+			for (k = 0; k < 3; k++)
+			{
+				const unsigned o = cg_ofs (s, k);
+				cgvar_t *v;
+				if (acc[k].rw != nw || acc[k].w != 1 || !fr_isframe (o) || acc[k].kind == K_ANY)
+					continue;
+				v = &fr_vars[fr_var[o]];
+				if (v->kind == K_ANY)
+					v->kind = acc[k].kind;
+			}
+	}
+	for (i = 0; i < fr_nvars; i++)
+		if (fr_vars[i].kind == K_ANY)
+			fr_vars[i].kind = K_I;
+	// 4. reads before writes: a forward must-be-written analysis over the live statements (the parameters are
+	// written at entry)
+	nw = (fr_nslots + 31) / 32;
+	if (nw)
+	{
+		const int ns = end - first;
+		int o = fr_ps;
+		bits = (unsigned *)malloc (sizeof (unsigned) * (size_t)nw * (size_t)(ns + 1));
+		in = (unsigned *)malloc (sizeof (unsigned) * (size_t)nw);
+		for (s = 0; s < ns * nw; s++)
+			bits[s] = ~0u;
+		for (k = 0; k < nw; k++)
+			bits[k] = 0; // the entry
+		for (k = 0; k < (int)cg_df[fn].numparms; k++)
+			for (i = 0; i < cg_df[fn].parm_size[k]; i++, o++)
+				if (fr_isframe ((unsigned)o))
+					bits[fr_idx[o] / 32] |= 1u << (fr_idx[o] % 32);
+		do
+		{
+			changed = 0;
+			for (s = first; s < end; s++)
+			{
+				const int op = (int)cg_st[s].op;
+				int next[2], nn = 0, j;
+				if (!(label[s] & CG_LIVE))
+					continue;
+				memcpy (in, bits + (size_t)(s - first) * nw, sizeof (unsigned) * nw);
+				fr_access (op, retw, acc);
+				for (k = 0; k < 3; k++)
+					if (acc[k].rw == 2)
+						for (i = 0; i < acc[k].w; i++)
+							if (fr_isframe (cg_ofs (s, k) + i))
+							{
+								const int x = fr_idx[cg_ofs (s, k) + i];
+								in[x / 32] |= 1u << (x % 32);
+							}
+				if (op == 49 || op == 50)
+					next[nn++] = s + 1, next[nn++] = s + (int)cg_st[s].b;
+				else if (op == 61)
+					next[nn++] = s + (int)cg_st[s].a;
+				else if (op != 0 && op != 43)
+					next[nn++] = s + 1;
+				for (j = 0; j < nn; j++)
+				{
+					unsigned *t;
+					if (next[j] <= first || next[j] >= end) // (the entry is never a target's in-set: kept 0)
+						continue;
+					t = bits + (size_t)(next[j] - first) * nw;
+					for (k = 0; k < nw; k++)
+						if (t[k] & ~in[k])
+							t[k] &= in[k], changed = 1;
+				}
+			}
+		} while (changed);
+		for (s = first; s < end; s++)
+		{
+			const unsigned *b = bits + (size_t)(s - first) * nw;
+			if (!(label[s] & CG_LIVE))
+				continue;
+			fr_access ((int)cg_st[s].op, retw, acc);
+			for (k = 0; k < 3; k++)
+				if (acc[k].rw == 1)
+					for (i = 0; i < acc[k].w; i++)
+					{
+						const unsigned o = cg_ofs (s, k) + i;
+						if (!fr_isframe (o))
+							continue;
+						fr_vars[fr_var[o]].read = 1;
+						if (!(b[fr_idx[o] / 32] & (1u << (fr_idx[o] % 32))))
+							fr_flag[o] = 1, fr_vars[fr_var[o]].init = 1;
+					}
+		}
+		free (bits);
+		free (in);
+	}
+	// 5. names: the QuakeC def's, temps t0, t1... in slot order; vectors without a def v0, v1...
+	{
+		int nt = 0, nv = 0;
+		for (i = 0; i < fr_nvars; i++)
+		{
+			cgvar_t *v = &fr_vars[i];
+			const QCC_def_t *d = fr_def[v->base];
+			char tmp[300];
+			if (d && (v->kind != K_V || (d->type && d->type->type == ev_vector)))
+				snprintf (tmp, sizeof (tmp), "%s", d->name);
+			else if (v->kind == K_V)
+				snprintf (tmp, sizeof (tmp), "v%d", nv++);
+			else
+				snprintf (tmp, sizeof (tmp), "t%d", nt++);
+			v->name = (char *)cg_nameset_get (&fr_names, tmp, (unsigned)v->base);
+			if (v->init)
+				fr_ninit++;
+		}
+	}
+	return 1;
+}
+
+// ---- frame mode operands: expressions of a kind, and stores ----
+static const char *const fr_comps[3] = {".x", ".y", ".z"};
+
+static void fr_slotexpr (cgbuf_t *b, unsigned o, int kind)
+{
+	const cgvar_t *v = &fr_vars[fr_var[o]];
+	const int vk = v->kind == K_V ? K_F : v->kind;
+	if (kind == K_I && vk == K_F)
+		cb_puts (b, "QI(");
+	else if (kind == K_F && vk == K_I)
+		cb_puts (b, "QF(");
+	cb_puts (b, v->name);
+	if (v->kind == K_V)
+		cb_puts (b, fr_comps[fr_comp[o]]);
+	if (kind != vk)
+		cb_puts (b, ")");
+}
+
+// A store of e (of kind ekind: K_F or K_I) to a frame slot.
+static void fr_wslot (cgbuf_t *b, unsigned o, int ekind, const char *e)
+{
+	const cgvar_t *v = &fr_vars[fr_var[o]];
+	const int vk = v->kind == K_V ? K_F : v->kind;
+	cb_puts (b, v->name);
+	if (v->kind == K_V)
+		cb_puts (b, fr_comps[fr_comp[o]]);
+	if (ekind == vk)
+		cb_printf (b, " = %s;", e);
+	else
+		cb_printf (b, " = %s(%s);", ekind == K_F ? "QI" : "QF", e);
+}
+
+// An operand's value as kind (K_F, K_I or K_V).
+static void fr_r (cgbuf_t *b, int s, int which, int kind)
+{
+	const unsigned o = cg_ofs (s, which);
+	if (fr_isframe (o))
+	{
+		if (kind == K_V)
+		{
+			const cgvar_t *v = &fr_vars[fr_var[o]];
+			if (v->kind == K_V && v->base == (int)o)
+				cb_puts (b, v->name);
+			else
+			{
+				cb_puts (b, "glm::vec3(");
+				fr_slotexpr (b, o, K_F); cb_puts (b, ", "); fr_slotexpr (b, o + 1, K_F); cb_puts (b, ", ");
+				fr_slotexpr (b, o + 2, K_F); cb_puts (b, ")");
+			}
+		}
+		else
+			fr_slotexpr (b, o, kind);
+		return;
+	}
+	if (kind == K_V)
+	{
+		cb_puts (b, "QV(");
+		cg_ofsexpr (b, s, which);
+		cb_puts (b, ")");
+	}
+	else if (kind == K_F)
+		cg_f (b, s, which, 1);
+	else
+		cg_i (b, s, which);
+}
+
+// A store of the expression e (of kind ekind) to operand which: one statement, without the tab and newline.
+static void fr_w (cgbuf_t *b, int s, int which, int ekind, const char *e)
+{
+	const unsigned o = cg_ofs (s, which);
+	if (fr_isframe (o))
+	{
+		const cgvar_t *v = &fr_vars[fr_var[o]];
+		if (ekind == K_V)
+		{
+			if (v->kind == K_V && v->base == (int)o)
+				cb_printf (b, "%s = %s;", v->name, e);
+			else
+			{
+				int i;
+				cb_printf (b, "{ const glm::vec3 v_ = %s;", e);
+				for (i = 0; i < 3; i++)
+				{
+					cb_puts (b, " ");
+					fr_wslot (b, o + i, K_F, i == 0 ? "v_.x" : i == 1 ? "v_.y" : "v_.z");
+				}
+				cb_puts (b, " }");
+			}
+			return;
+		}
+		fr_wslot (b, o, ekind, e);
+		return;
+	}
+	if (ekind == K_V)
+	{
+		cb_puts (b, "QSETV(");
+		cg_ofsexpr (b, s, which);
+		cb_printf (b, ", %s);", e);
+	}
+	else
+	{
+		cb_puts (b, ekind == K_F ? "F(" : "I(");
+		cg_ofsexpr (b, s, which);
+		cb_printf (b, ") = %s;", e);
+	}
+}
+
+static cgbuf_t fr_eb[4]; // operand and expression scratch
+static const char *fr_op (int i, int s, int which, int kind)
+{
+	fr_eb[i].n = 0;
+	fr_r (&fr_eb[i], s, which, kind);
+	return fr_eb[i].p;
+}
+// A field operand (LOAD_*/ADDRESS's b): its constant name, or the value of the global or local holding it.
+static const char *fr_fieldop (int i, int s)
+{
+	fr_eb[i].n = 0;
+	if (fr_isframe (cg_ofs (s, 1)))
+		fr_r (&fr_eb[i], s, 1, K_I);
+	else
+		cg_field (&fr_eb[i], s);
+	return fr_eb[i].p;
+}
+
+// One statement in frame mode (cg_statement's forms on the frame's C++ locals).
+static void fr_statement (cgbuf_t *b, int s)
+{
+	const int op = (int)cg_st[s].op;
+	const char *const binf[] = {NULL, "*", NULL, NULL, NULL, "/", "+", NULL, "-"};
+	cgbuf_t *x = &fr_eb[3];
+	const char *A, *B;
+	char lit[64];
+	x->n = 0;
+	cb_puts (b, "\t");
+	switch (op)
+	{
+	case 1: case 5: case 6: case 8: // MUL_F DIV_F ADD_F SUB_F
+		A = fr_op (0, s, 0, K_F); B = fr_op (1, s, 1, K_F);
+		cb_printf (x, "%s %s %s", A, binf[op], B); fr_w (b, s, 2, K_F, x->p);
+		break;
+	case 2: // MUL_V (dot)
+		A = fr_op (0, s, 0, K_V); B = fr_op (1, s, 1, K_V);
+		cb_printf (x, "qdot(%s, %s)", A, B); fr_w (b, s, 2, K_F, x->p);
+		break;
+	case 3: case 4: case 7: case 9: // MUL_FV MUL_VF ADD_V SUB_V
+		A = fr_op (0, s, 0, op == 3 ? K_F : K_V); B = fr_op (1, s, 1, op == 4 ? K_F : K_V);
+		cb_printf (x, "%s %s %s", A, op == 7 ? "+" : op == 9 ? "-" : "*", B); fr_w (b, s, 2, K_V, x->p);
+		break;
+	case 10: case 15: case 20: case 21: case 22: case 23: case 62: case 63: // EQ_F NE_F LE GE LT GT AND OR
+	{
+		const char *o = op == 10 ? "==" : op == 15 ? "!=" : op == 20 ? "<=" : op == 21 ? ">=" : op == 22 ? "<" :
+						op == 23 ? ">" : op == 62 ? "&&" : "||";
+		A = fr_op (0, s, 0, K_F); B = fr_op (1, s, 1, K_F);
+		cb_printf (x, "%s %s %s", A, o, B); fr_w (b, s, 2, K_F, x->p);
+		break;
+	}
+	case 11: case 16: // EQ_V NE_V
+		A = fr_op (0, s, 0, K_V); B = fr_op (1, s, 1, K_V);
+		cb_printf (x, "%s(%s, %s)", op == 11 ? "qveq" : "qvne", A, B); fr_w (b, s, 2, K_F, x->p);
+		cg_immcomment (b, s, 0, op);
+		cg_immcomment (b, s, 1, op);
+		break;
+	case 12: case 17: // EQ_S NE_S
+		A = fr_op (0, s, 0, K_I); B = fr_op (1, s, 1, K_I);
+		cb_printf (x, "%s(%s, %s)", op == 12 ? "QCPP_SEQ" : "QCPP_SNE", A, B); fr_w (b, s, 2, K_F, x->p);
+		cg_immcomment (b, s, 0, op);
+		cg_immcomment (b, s, 1, op);
+		break;
+	case 13: case 14: case 18: case 19: // EQ_E EQ_FNC NE_E NE_FNC
+		A = fr_op (0, s, 0, K_I); B = fr_op (1, s, 1, K_I);
+		cb_printf (x, "%s %s %s", A, op <= 14 ? "==" : "!=", B); fr_w (b, s, 2, K_F, x->p);
+		break;
+	case 24: case 26: case 27: case 28: case 29: // LOAD_F LOAD_S LOAD_ENT LOAD_FLD LOAD_FNC
+		A = fr_op (0, s, 0, K_I); B = fr_fieldop (1, s);
+		cb_printf (x, "%s(%s, %s)", op == 24 ? "QCPP_LOADF" : "QCPP_LOAD", A, B);
+		fr_w (b, s, 2, op == 24 ? K_F : K_I, x->p);
+		break;
+	case 25: // LOAD_V
+		A = fr_op (0, s, 0, K_I); B = fr_fieldop (1, s);
+		cb_printf (x, "QCPP_LOADV3(%s, %s)", A, B); fr_w (b, s, 2, K_V, x->p);
+		break;
+	case 30: // ADDRESS
+		A = fr_op (0, s, 0, K_I); B = fr_fieldop (1, s);
+		cb_printf (x, "QCPP_ADDRESS(%s, %s, %d)", A, B, s); fr_w (b, s, 2, K_I, x->p);
+		break;
+	case 31: // STORE_F
+		if (cg_is_immediate (s, 0) && cg_floatlit (qcc_pr_globals[cg_st[s].a]._float, lit, sizeof (lit)))
+			fr_w (b, s, 1, K_F, lit);
+		else
+			fr_w (b, s, 1, K_F, fr_op (0, s, 0, K_F));
+		cg_immcomment (b, s, 0, op);
+		break;
+	case 33: case 34: case 35: case 36: // STORE_S STORE_ENT STORE_FLD STORE_FNC
+		fr_w (b, s, 1, K_I, fr_op (0, s, 0, K_I));
+		cg_immcomment (b, s, 0, op);
+		break;
+	case 32: // STORE_V
+		fr_w (b, s, 1, K_V, fr_op (0, s, 0, K_V));
+		cg_immcomment (b, s, 0, op);
+		break;
+	case 37: case 39: case 40: case 41: case 42: // STOREP_*
+		A = fr_op (0, s, 0, K_I); B = fr_op (1, s, 1, K_I);
+		cb_printf (b, "QCPP_STOREP(%s, %s);", B, A);
+		cg_immcomment (b, s, 0, op);
+		break;
+	case 38: // STOREP_V
+		A = fr_op (0, s, 0, K_V); B = fr_op (1, s, 1, K_I);
+		cb_printf (b, "QCPP_STOREPV3(%s, %s);", B, A);
+		cg_immcomment (b, s, 0, op);
+		break;
+	case 0: case 43: // DONE RETURN
+	{
+		const unsigned a = cg_ofs (s, 0);
+		if (!fr_isframe (a))
+		{
+			cb_puts (b, "QCPP_RETURNG("); cg_ofsexpr (b, s, 0); cb_printf (b, ", %d); return;", s);
+			break;
+		}
+		{
+			const cgvar_t *v = &fr_vars[fr_var[a]];
+			const int w = fr_retw (fr_fn);
+			if (w == 3 && v->kind == K_V && v->base == (int)a)
+				cb_printf (b, "QSETV(OFS_RETURN, %s); ", v->name);
+			else if (w == 1)
+			{
+				const int vk = v->kind == K_V ? K_F : v->kind;
+				cb_puts (b, vk == K_F ? "F(OFS_RETURN) = " : "I(OFS_RETURN) = ");
+				fr_slotexpr (b, a, vk);
+				cb_puts (b, "; ");
+			}
+			else
+			{
+				int k;
+				for (k = 0; k < w; k++)
+				{
+					cb_printf (b, "I(OFS_RETURN + %d) = ", k);
+					if (fr_isframe (a + k))
+						fr_slotexpr (b, a + k, K_I);
+					else
+						cb_printf (b, "I(%u)", a + k);
+					cb_puts (b, "; ");
+				}
+			}
+			cb_printf (b, "QCPP_LEAVE(%d); return;", s);
+		}
+		break;
+	}
+	case 44: // NOT_F
+		cb_printf (x, "!%s", fr_op (0, s, 0, K_F)); fr_w (b, s, 2, K_F, x->p);
+		break;
+	case 45: // NOT_V
+		cb_printf (x, "qvnot(%s)", fr_op (0, s, 0, K_V)); fr_w (b, s, 2, K_F, x->p);
+		break;
+	case 46: case 47: case 48: // NOT_S NOT_ENT NOT_FNC
+		cb_printf (x, "%s(%s)", op == 46 ? "QCPP_SNOT" : op == 47 ? "QCPP_ENOT" : "!", fr_op (0, s, 0, K_I));
+		fr_w (b, s, 2, K_F, x->p);
+		cg_immcomment (b, s, 0, op);
+		break;
+	case 49: case 50: // IF IFNOT (on the bits, as the VM)
+		cb_printf (b, op == 49 ? "if (%s) goto s%d;" : "if (!%s) goto s%d;", fr_op (0, s, 0, K_I), s + (int)cg_st[s].b);
+		break;
+	case 61: // GOTO
+		cb_printf (b, "goto s%d;", s + (int)cg_st[s].a);
+		break;
+	case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59: // CALL0-8
+	{
+		const int fn = cg_callee (s);
+		if (fn > 0 && cg_df[fn].first_statement < 0)
+			cb_printf (b, "QCPP_BUILTIN(%d, %d, %d); // %s", s, op - 51, fn, cg_fnname (fn));
+		else if (fn > 0 && cg_fname[fn])
+			cb_printf (b, "QCPP_CALL(%d, %d, qc::%s);", s, op - 51, cg_fname[fn]);
+		else
+			cb_printf (b, "QCPP_CALLD(%d, %d, %s);", s, op - 51, fr_op (0, s, 0, K_I));
+		break;
+	}
+	case 60: // STATE
+		A = fr_op (0, s, 0, K_F); B = fr_op (1, s, 1, K_I);
+		cb_printf (b, "QCPP_STATE(%s, %s);", A, B);
+		break;
+	case 64: case 65: // BITAND BITOR (no compile-time float-to-int folding)
+		A = fr_op (0, s, 0, K_F); B = fr_op (1, s, 1, K_F);
+		cb_printf (x, "(float)((int)%s %s (int)%s)", A, op == 64 ? "&" : "|", B); fr_w (b, s, 2, K_F, x->p);
+		break;
+	default:
+		externs->Printf ("qcc_cpp: statement %d: opcode %d has no C++ form\n", s, op);
+		cg_errors++;
+		cb_printf (b, "#error \"opcode %d\"", op);
+	}
+	cb_puts (b, "\n");
+}
+
+// The parameter slot OFS_PARM* that the VM copies into frame slot o at entry, or -1.
+static int fr_parmsrc (int o)
+{
+	int k, i, p = fr_ps;
+	for (k = 0; k < (int)cg_df[fr_fn].numparms; k++)
+		for (i = 0; i < cg_df[fr_fn].parm_size[k]; i++, p++)
+			if (p == o)
+				return OFS_PARM0 + k * 3 + i;
+	return -1;
+}
+static void fr_parmname (cgbuf_t *b, int src)
+{
+	const int k = (src - OFS_PARM0) / 3, i = (src - OFS_PARM0) % 3;
+	if (i)
+		cb_printf (b, "OFS_PARM%d + %d", k, i);
+	else
+		cb_printf (b, "OFS_PARM%d", k);
+}
+
+// The frame's declarations: parameters from OFS_PARM*, slots read before written from their global slots.
+static void fr_decls (cgbuf_t *out)
+{
+	static const char *const tn[3] = {"float", "int", "glm::vec3"};
+	int i, k, kind;
+	cgbuf_t later = {0}, pl = {0};
+	for (kind = 0; kind < 3; kind++)
+	{
+		int plain = 0;
+		for (i = 0; i < fr_nvars; i++)
+		{
+			const cgvar_t *v = &fr_vars[i];
+			int src0 = fr_parmsrc (v->base), contiguous = 1, anyparm = 0;
+			if (v->kind != kind)
+				continue;
+			for (k = 0; k < v->n; k++)
+			{
+				const int src = fr_parmsrc (v->base + k);
+				anyparm |= src >= 0;
+				contiguous &= src >= 0 && src == src0 + k;
+			}
+			if (contiguous || (!anyparm && v->init))
+			{
+				cb_printf (out, "\t%s%s %s = %s(", v->read ? "" : "[[maybe_unused]] ", tn[kind], v->name,
+						   kind == K_F ? "F" : kind == K_I ? "I" : "QV");
+				if (contiguous)
+					fr_parmname (out, src0);
+				else
+					cb_printf (out, "%d", v->base);
+				cb_puts (out, v->init && !contiguous ? "); // (read before written on a path: the VM's slot)\n" : ");\n");
+				continue;
+			}
+			if (anyparm) // (a parameter split over vars, or a var over parameters: slot by slot)
+				for (k = 0; k < v->n; k++)
+				{
+					const int src = fr_parmsrc (v->base + k);
+					char e[64];
+					if (src < 0 && !fr_flag[v->base + k])
+						continue;
+					snprintf (e, sizeof (e), "%s(%d)", v->kind == K_I ? "I" : "F", src >= 0 ? src : v->base + k);
+					cb_puts (&later, "\t");
+					fr_wslot (&later, (unsigned)(v->base + k), v->kind == K_I ? K_I : K_F, e);
+					cb_puts (&later, "\n");
+				}
+			if (!v->read)
+			{
+				cb_printf (out, "\t[[maybe_unused]] %s %s;\n", tn[kind], v->name);
+				continue;
+			}
+			cb_printf (&pl, plain ? ", %s" : "\t%s %s", plain ? v->name : tn[kind], v->name);
+			plain++;
+		}
+		if (plain)
+		{
+			cb_putn (out, pl.p, pl.n);
+			cb_puts (out, ";\n");
+			pl.n = 0;
+		}
+	}
+	if (later.n)
+		cb_putn (out, later.p, later.n);
+	free (later.p);
+	free (pl.p);
+}
+
 // ---- one function ----
 static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char *label)
 {
@@ -628,6 +1358,9 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 		}
 		free (stack);
 	}
+	fr_on = fr_build (fn, first, end, label);
+	fr_nfunc++;
+	fr_nfallback += !fr_on;
 	cg_loadsrc (fname);
 	blockstart = 1;
 	for (s = first; s < end; s++)
@@ -658,14 +1391,19 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 			cb_printf (&body, "\tQCPP_COUNT(%d, %d);\n", e - s, s);
 			blockstart = 0;
 		}
-		cg_statement (&body, s);
+		if (fr_on)
+			fr_statement (&body, s);
+		else
+			cg_statement (&body, s);
 		if (cg_endsblock ((int)cg_st[s].op))
 			blockstart = 1;
 	}
 
-	cb_printf (out, "\n// %s:%d\nvoid %s ()\n{\n\tQCPP_ENTER(%d);\n", fname, f->line, cg_fname[fn], fn);
+	cb_printf (out, "\n// %s:%d\nvoid %s ()\n{\n\t%s(%d);\n", fname, f->line, cg_fname[fn], fr_on ? "QCPP_ENTERF" : "QCPP_ENTER", fn);
 	if (cg_ldecl.n)
 		cb_puts (out, cg_ldecl.p);
+	if (fr_on)
+		fr_decls (out);
 	cb_putn (out, body.p, body.n);
 	cb_puts (out, "}\n");
 	free (body.p);
@@ -766,6 +1504,31 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 	for (i = 0; i < nq; i++)
 		ends[order[i]] = i + 1 < nq ? df[order[i + 1]].first_statement : numstatements;
 	label = (unsigned char *)calloc (numstatements + 1, 1);
+	fr_stamp = (int *)calloc (numpr_globals + 4, sizeof (int));
+	fr_var = (int *)calloc (numpr_globals + 4, sizeof (int));
+	fr_vbase = (int *)calloc (numpr_globals + 4, sizeof (int));
+	fr_idx = (int *)calloc (numpr_globals + 4, sizeof (int));
+	fr_slots = (int *)calloc (numpr_globals + 4, sizeof (int));
+	fr_comp = (unsigned char *)calloc (numpr_globals + 4, 1);
+	fr_flag = (unsigned char *)calloc (numpr_globals + 4, 1);
+	fr_def = (const QCC_def_t **)calloc (numpr_globals + 4, sizeof (*fr_def));
+	fr_keep = (unsigned char *)calloc (numfunctions + 1, 1);
+	for (i = 0; i < nq; i++)
+	{
+		const int f = order[i], ps = (int)df[f].parm_start, nl = df[f].locals;
+		int s2, w;
+		for (s2 = df[f].first_statement; s2 < ends[f]; s2++)
+			for (w = 0; w < 3; w++)
+			{
+				const QCC_sref_t *r = cg_sref (s2, w);
+				const unsigned o = cg_ofs (s2, w);
+				if (r->sym && r->sym->scope && !r->sym->isstatic && !r->sym->temp && r->sym->scope != &functions[f] &&
+					o < numpr_globals && ((int)o < ps || (int)o >= ps + nl))
+					if (r->sym->scope >= functions && r->sym->scope < functions + numfunctions)
+						fr_keep[r->sym->scope - functions] = 1;
+			}
+	}
+	fr_epoch = fr_nfunc = fr_nfallback = fr_ninit = 0;
 
 	// qc_funcs.h: every function
 	cb_puts (&hdr, "// Generated by FTEQCC -cppout (Tools/fteqcc/qcc_cpp.c) from Quake VR's QuakeC: do not edit.\n#pragma once\n"
@@ -849,6 +1612,8 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 
 	externs->Printf ("qcc_cpp: %d functions in %d files written to %s (hash %08x)%s\n", nq, nfiles, cg_dir, hash,
 					 cg_errors ? " WITH ERRORS" : "");
+	externs->Printf ("qcc_cpp: frames: %d of %d functions with C++ locals (%d keep the global slots), %d locals "
+					 "start from their global slot\n", fr_nfunc - fr_nfallback, fr_nfunc, fr_nfallback, fr_ninit);
 	for (j = 0; j < numfunctions; j++)
 		free (cg_fname[j]);
 	free (cg_fname);
