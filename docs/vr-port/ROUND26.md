@@ -9935,6 +9935,13 @@ A knocked-down armed humanoid fires at the held weapon's own standing rate times
 
 His answer: keep the mount (vr_attach_dagger_x/y/z -1 / 0.48 / -0.7), fix the test. After qcswitch the test is C++ (Quake/game/vr_attach_test.cpp). Here the thrown shotgun did embed (PASS); the six failures began at the one-handed stabs: the grunt VR_EH_Blow places 54 units ahead was out of reach of the dagger tip at this mount (hurt 0, embed -1), and the stuck-gun checks after it followed. Fix: the dagger case sets vr_eh_ahead 40 before the stabs (state 20). Result 84: 24 passed, 3 failed, the 3 being the known ones (picked up by the hand: same record; the stuck super shotgun broken open by its B; the off hand round goes in). Not run: the rest of attach_test.sh.
 
+## cltidy2: checklist tidy, twelfth pass (branch agent/cltidy2, 2026-11-30)
+
+quakevr/checklist.txt sorted (the [New] section's 43 lines placed, two new sections Menus, settings and flat-screen play and
+Graphics and performance, Rig Studio sub-heading under Recording and dev tools), 5 lines merged and 1 dropped, tags normalised
+to a 20-tag vocabulary, 189 item lines down to 183. Details and per-section counts: docs/vr-port/archive/CHECKLIST_REORG.md
+("twelfth pass"). checklist_tests_check 125/8: the 8 failures are scenes already missing on origin/next (dwcoexist,
+flatscale, flatvisuals, menu_ironwail, saveload, vr_keyboard_test, vrkeyboard, vrkeyboard_flat), not this change.
 ## glmvendor: our own GLM fork without the standard headers (branch agent/glmvendor, 2026-11-30)
 
 His words: "Fork and vendor GLM and remove limits, also see if you can apply additional compile-time optiomizations."
