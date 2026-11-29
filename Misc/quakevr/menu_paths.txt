@@ -6575,6 +6575,7 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced VR Options > Debug > Test
 |2|Debug - Tests|Flat Aim Sensitivity Status|Advanced VR Options > Debug > Tests > Flat Aim Sensitivity Status
 |2|Debug - Tests|Lying Body Test|Advanced VR Options > Debug > Tests > Lying Body Test
 |2|Debug - Tests|Crouched Lean Test|Advanced VR Options > Debug > Tests > Crouched Lean Test
+|2|Debug - Tests|Crouched Sights Arms Test|Advanced VR Options > Debug > Tests > Crouched Sights Arms Test
 |2|Debug - Tests|Lying Body Report|Advanced VR Options > Debug > Tests > Lying Body Report
 |2|Debug - Tests|Flat Lean Test|Advanced VR Options > Debug > Tests > Flat Lean Test
 |2|Debug - Tests|Flat Lean Mouse Test|Advanced VR Options > Debug > Tests > Flat Lean Mouse Test

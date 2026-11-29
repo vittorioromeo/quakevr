@@ -8872,3 +8872,12 @@ first person and third person, please fix that without affecting upright leaning
   M failed". Pictures: scratch/crouchlean_{before,after}_{fp,tp}.png (each: the four stances in order).
 - Open: none known. `vr_body_crouch_lean_most` trades the trunk's tilt for the hips' shift (lower: the hips slide
   further out under the neck; at 30 the crouched pelvis is 4.6 units off the box's middle, upright 7.2).
+- crouchads (his note 2026-11-30: "a regression in the flatscreen crouch ADS pose ... the elbow/arms are all crooked"):
+  NOT reproduced at the defaults, so no fix yet. `vr_flatcrouchads_test [seat] [shot]` (vr_avatar_lie.cpp; Debug > Tests >
+  Crouched Sights Arms Test; a flatslide_test.sh case): on the sights upright then crouched, each arm's elbow bend, height
+  over the shoulder and upper arm off down; natural (elbow at most 2 over the shoulder, bend 15..150, upper arm at most 110
+  off down) and crouched within a margin of upright. "seat": seat 2's player as seat 1 poses him
+  (`avatar::seatOtherSkeleton`). Local, crouched: left bend 80 / elbow 3.8 under the shoulder / 63 off down, right
+  137 / 4.7 under / 57; seat 2 seen from seat 1: 71 / 3.5 under / 66 and 130 / 5.0 under / 54: all natural, 4/0 both.
+  Seen in the seat run: seat 2's own view crouched on the sights shows a big arm across the left of its screen (not
+  measured). Candidates left: his own body or arm calibration, the gun, the map (his shots: a dark map, the shotgun).

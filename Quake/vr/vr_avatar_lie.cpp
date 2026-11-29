@@ -16,6 +16,7 @@
 #include "vr_engine.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatsight.hpp"
 #include "vr_hull.hpp"
 #include "vr_progs.hpp"
 #include "vr_slidesound.hpp"
@@ -955,6 +956,188 @@ void crouchLeanTest_f()
     cltNext(1);
 }
 
+// vr_flatcrouchads_test [shot] (crouchads, his words 2026-11-30: "There also was a regression in the flatscreen crouch ADS
+// pose, as you can see from the screenshots the elbow/arms are all crooked and in unnatural positions"): flat-screen, a
+// two-handed gun held, on the sights (vr_flat_aim 1), standing still: upright, then crouched; each settled, both arms of
+// the drawn body: the elbow's bend (degrees, 0 straight), the elbow over the shoulder (units, + above) and the upper arm off
+// straight down (degrees). Checks: each arm's elbow no higher than its shoulder plus a little, its bend and upper arm in a
+// natural range, and crouched within a margin of upright (the crouched sights pose is the upright one, lower). Run it with
+// vr_flat_tp 1 (vr_flat_tp_aim 1) too: the body seen from outside (seenAds). Prints "flatcrouchads: N passed, M failed".
+struct CrouchAdsArm
+{
+    float bend{0.f}, rise{0.f}, upperOffDown{0.f};
+};
+
+struct CrouchAdsTest
+{
+    int phase{0}; // 0 off; 1 upright, 2 crouched; 3 the checks; 99 verdict
+    double phaseAt{0.0};
+    int settle{0};
+    bool shot{false};
+    int seatSlot{-1}; // "seat": seat 2's player (its server slot), measured as seat 1 sees him (otherSkeleton)
+    testkit::Tally tally;
+    CrouchAdsArm arm[2][2]; // [stance][side 0 left, 1 right]
+};
+CrouchAdsTest cat; // seat-shared: a test's own (one at a time, the local body)
+
+[[nodiscard]] CrouchAdsArm crouchAdsArm(int side)
+{
+    const Body& b = probe.body;
+    const int clav = side == 0 ? ClavicleL : ClavicleR;
+    glm::vec3 sh = b.bones[clav + 1].pos, el = b.bones[clav + 2].pos, wr = b.bones[clav + 3].pos;
+    if(Skeleton k; cat.seatSlot >= 0 && seatOtherSkeleton(0, cat.seatSlot + 1, k))
+    {
+        sh = k.shoulder[side];
+        el = k.elbow[side];
+        wr = k.wrist[side];
+    }
+    CrouchAdsArm a;
+    a.bend = angleDeg(el - sh, wr - el);
+    a.rise = el.z - sh.z;
+    a.upperOffDown = angleDeg(el - sh, -UP);
+    return a;
+}
+
+void catCheck(bool ok, const char* fmt, ...)
+{
+    char line[320];
+    va_list args;
+    va_start(args, fmt);
+    q_vsnprintf(line, sizeof(line), fmt, args);
+    va_end(args);
+    if(ok)
+    {
+        Con_Printf("flatcrouchads: PASS %s\n", line);
+    }
+    cat.tally.check(ok, "flatcrouchads", line);
+}
+
+void catNext(int phase)
+{
+    cat.phase = phase;
+    cat.phaseAt = vr_gametime;
+    cat.settle = 0;
+}
+
+void crouchAdsFrame()
+{
+    if(cat.phase == 0)
+    {
+        return;
+    }
+    if(cat.phase != 99 && (!progs::localPlayer() || !flatplay::active()))
+    {
+        catCheck(false, "a flat-screen game you host is needed");
+        catNext(99);
+    }
+    if(cat.phase != 99 && vr_gametime - cat.phaseAt > 8.0)
+    {
+        Skeleton k;
+        catCheck(false, "timed out in step %d (crouch %.2f, sights %.2f; bodies posed of players 1-4: %d %d %d %d)", cat.phase,
+            flatplay::crouchRatio(), flatsight::adsShare(), seatOtherSkeleton(0, 1, k) ? 1 : 0, seatOtherSkeleton(0, 2, k) ? 1 : 0,
+            seatOtherSkeleton(0, 3, k) ? 1 : 0, seatOtherSkeleton(0, 4, k) ? 1 : 0);
+        catNext(99);
+    }
+    static constexpr const char* names[2] = {"upright", "crouched"};
+    if(cat.phase == 1 || cat.phase == 2)
+    {
+        const int i = cat.phase - 1;
+        // (seat 2's own sights and crouch are its seat's: from seat 1, 1.5 s of game time on its commands, the sights'
+        // and the crouch's eases a few times over)
+        Skeleton k;
+        const bool there = cat.seatSlot >= 0 ? vr_gametime - cat.phaseAt > 1.5 && seatOtherSkeleton(0, cat.seatSlot + 1, k)
+                                             : flatsight::adsShare() >= 0.9999f &&
+                                                   (i == 1 ? flatplay::crouchRatio() >= 1.f : flatplay::crouchRatio() <= 0.f);
+        cat.settle = there ? cat.settle + 1 : 0;
+        if(cat.settle < 40)
+        {
+            return;
+        }
+        for(int side = 0; side < 2; side++)
+        {
+            const CrouchAdsArm a = cat.arm[i][side] = crouchAdsArm(side);
+            Con_Printf("flatcrouchads: %s %s arm: elbow bend %.2f deg, elbow %.2f over the shoulder, upper arm %.2f deg off down\n",
+                names[i], side == 0 ? "left" : "right", a.bend, a.rise, a.upperOffDown);
+        }
+        Cbuf_InsertText(i == 0 ? (cat.seatSlot >= 0 ? "seat 2 +flatcrouch\n" : "+flatcrouch\n") : "");
+        if(cat.shot)
+        {
+            Cbuf_InsertText("screenshot\n");
+        }
+        catNext(cat.phase + 1);
+        return;
+    }
+    if(cat.phase == 3)
+    {
+        for(int side = 0; side < 2; side++)
+        {
+            const CrouchAdsArm& u = cat.arm[0][side];
+            const CrouchAdsArm& c = cat.arm[1][side];
+            const char* s = side == 0 ? "left" : "right";
+            catCheck(c.rise <= 2.f && c.bend >= 15.f && c.bend <= 150.f && c.upperOffDown <= 110.f,
+                "crouched, the %s arm natural: elbow %.1f over the shoulder (at most 2), bend %.0f deg (15..150), upper arm %.0f deg off "
+                "down (at most 110)",
+                s, c.rise, c.bend, c.upperOffDown);
+            catCheck(c.rise <= u.rise + 3.f && za::abs(c.bend - u.bend) <= 30.f && c.upperOffDown <= u.upperOffDown + 25.f,
+                "crouched, the %s arm as upright's: elbow %.1f over the shoulder (upright %.1f), bend %.0f (upright %.0f), upper arm %.0f "
+                "off down (upright %.0f)",
+                s, c.rise, u.rise, c.bend, u.bend, c.upperOffDown, u.upperOffDown);
+        }
+        catNext(99);
+        return;
+    }
+    if(cat.phase == 99)
+    {
+        Cbuf_InsertText(cat.seatSlot >= 0 ? "seat 2 -flatcrouch\nseat 2 vr_flat_aim 0\n" : "-flatcrouch\nvr_flat_aim 0\n");
+        cat.tally.verdict("flatcrouchads");
+        cat = CrouchAdsTest{};
+        probe.armed = test.phase != 0 || sb.phase != 0 || clt.phase != 0;
+    }
+}
+
+void crouchAdsTest_f()
+{
+    cat = CrouchAdsTest{};
+    for(int i = 1; i < Cmd_Argc(); i++)
+    {
+        cat.shot = cat.shot || !q_strcasecmp(Cmd_Argv(i), "shot");
+        cat.seatSlot = !q_strcasecmp(Cmd_Argv(i), "seat") ? 1 : cat.seatSlot;
+    }
+    probe.armed = true;
+    if(cat.seatSlot >= 0)
+    {
+        // Seat 2's player (seat_join first) put 64 units ahead of seat 1, turned to face him: seat 1 sees him from the front.
+        edict_t* me = progs::localPlayer();
+        edict_t* him = cat.seatSlot < svs.maxclients && svs.clients[cat.seatSlot].active ? svs.clients[cat.seatSlot].edict : nullptr;
+        if(!me || !him)
+        {
+            Con_Printf("flatcrouchads: seat 2 is needed (a local coop game, seat_join)\n");
+            cat = CrouchAdsTest{};
+            return;
+        }
+        const progs::ServerVm vm;
+        const float yaw = cl.viewangles[YAW];
+        glm::vec3 fwd, right, up;
+        hands::angleVectors({0.f, yaw, 0.f}, fwd, right, up);
+        for(int k = 0; k < 3; k++)
+        {
+            him->v.origin[k] = me->v.origin[k] + (k < 2 ? fwd[k] * 64.f : 0.f);
+            him->v.velocity[k] = 0.f;
+        }
+        him->v.angles[PITCH] = 0.f;
+        him->v.angles[YAW] = yaw + 180.f;
+        him->v.angles[ROLL] = 0.f;
+        him->v.fixangle = 1.f;
+        SV_LinkEdict(him, false);
+        Cbuf_InsertText("seat 2 -flatcrouch\nseat 2 vr_flat_aim 1\n");
+    }
+    else
+    {
+        Cbuf_InsertText("-flatcrouch\nvr_flat_aim 1\n");
+    }
+    catNext(1);
+}
+
 // vr_body_lie_test [vr]: flat-screen play's lying down and slides; "vr": the headset's lying down (the mock's head).
 void test_f()
 {
@@ -979,6 +1162,7 @@ void captureLieProbe(const Body& b, const hands::State& s)
     testFrame();
     slideBackFrame();
     crouchLeanFrame();
+    crouchAdsFrame();
 }
 
 void initLie()
@@ -987,6 +1171,7 @@ void initLie()
     Cmd_AddCommand("vr_body_lie_test", test_f);
     Cmd_AddCommand("vr_body_slideback_test", slideBackTest_f);
     Cmd_AddCommand("vr_flatcrouchlean_test", crouchLeanTest_f);
+    Cmd_AddCommand("vr_flatcrouchads_test", crouchAdsTest_f);
 }
 
 } // namespace qvr::avatar::detail

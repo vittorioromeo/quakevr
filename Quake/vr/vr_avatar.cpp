@@ -2448,6 +2448,17 @@ bool otherSkeleton(int player, Skeleton& out)
     return true;
 }
 
+bool seatOtherSkeleton(int seatIndex, int player, Skeleton& out)
+{
+    const Other* list = seat::part<Others>(seat::at(seatIndex), seat::Part::AvatarOthers).list;
+    if(player < 1 || player >= otherKeys || list[player].frame < host_framecount - 1 || !list[player].posed.ent)
+    {
+        return false;
+    }
+    out = list[player].skeleton;
+    return true;
+}
+
 bool otherPitch(int player, float& angle, float& lying, float& sliding)
 {
     // (this frame or the last: a report between two frames' poses)

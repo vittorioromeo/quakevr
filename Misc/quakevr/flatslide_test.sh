@@ -103,6 +103,11 @@ out=$(tb_run_sh "${F[@]}" -QuitOn "^flatcrouchlean: [0-9]+ passed" -Timeout 120 
 echo "$out" | grep -a "^flatcrouchlean.*FAIL"
 expect_verdict "$out" "flatcrouchlean" "crouched lean: the trunk tilts no more than upright, the smaller crouched eye move and roll"
 
+out=$(tb_run_sh "${F[@]}" -QuitOn "^flatcrouchads: [0-9]+ passed" -Timeout 120 -Filter "^flatcrouchads" \
+    -Script "$H; impulse 154; wait40; vr_flatcrouchads_test; wait3000; toggleconsole; quit" 2>&1)
+echo "$out" | grep -a "^flatcrouchads.*FAIL"
+expect_verdict "$out" "flatcrouchads" "crouched sights: both arms' elbows, bends and upper arms natural, as upright's"
+
 out=$(tb_run_sh "${F[@]}" -QuitOn "^flatleanpose: [0-9]+ passed" -Timeout 300 -Filter "^flatleanpose: (FAIL|[0-9]+ passed)" \
     -Script "$H; vr_flatleanpose_test; wait30000; toggleconsole; quit" 2>&1)
 echo "$out" | grep -a "^flatleanpose.*FAIL"
