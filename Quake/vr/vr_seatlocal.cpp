@@ -31,6 +31,7 @@
 #include <glm/glm.hpp>
 
 extern "C" void IN_MockPad(int k, qboolean on);
+extern "C" void IN_MockPadTriggers(int k, float left, float right);
 extern "C" cvar_t scr_fov; // gl_screen.c
 
 namespace qvr::seat
@@ -45,10 +46,15 @@ enum class Case
     Speed,
     Torch,
     Bonus,
+    Parry,
     Count
 };
 
-constexpr const char* caseNames[] = {"knock", "haptic", "hit", "speed", "torch", "bonus"};
+constexpr const char* caseNames[] = {"knock", "haptic", "hit", "speed", "torch", "bonus", "parry"};
+constexpr int parryFrames = 72;    // frames his pad's left trigger is held (the crossed-arms guard in, held)
+constexpr float handStill = 0.05f; // units: another seat's drawn hand may move this little (its own hands at rest)
+constexpr float turnStill = 0.25f; // degrees: ... and turn this little
+constexpr float guardMoves = 2.f;  // units: the actor's hands move at least this far into the guard
 constexpr int giveUpFrames = 2880; // a stage's give-up (40 s of game time): a FAIL "timed out"
 constexpr int watchFrames = 40;    // frames a case's effects are watched after it is done (0.55 s)
 constexpr int settleFrames = 72;   // frames between cases (the knock's 0.6 s, the flashes' fade)
@@ -65,6 +71,11 @@ struct Seen
     float fov = 0.f, fovMax = 0.f, speedMax = 0.f, multMax = 0.f;
     bool torch = false;
     float bonus = 0.f;
+    // parry (splitfix3): his drawn hands from his eye at the start, the most they moved and turned since
+    glm::vec3 handFrom[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 turnFrom[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    bool handKnown[2]{false, false};
+    float handMove = 0.f, handTurn = 0.f;
 };
 
 struct LocalTest
@@ -79,8 +90,41 @@ struct LocalTest
     int kase = 0;      // the case (Case)
     int sub = 0;       // the case's step
     bool sound = false;
+    int only = -1;     // the one case run (-1: all)
     Seen seen[maxSeats];
 } localTest; // seat-shared: a test's own state
+
+// The mock pad driving seat `s` (parry: each seat's own pad, as with real controllers): seats 2-4 the pads that joined
+// them (0..), seat 1 the next one, which no seat has (in_sdl.c IN_PadSeat: the lowest unseated pad drives seat 1).
+[[nodiscard]] int padOf(const int s)
+{
+    return s == 0 ? localTest.seats - 1 : s - 1;
+}
+
+// The current seat's drawn hand `h` from its eye (its pose as last drawn), and its turn.
+[[nodiscard]] bool handFromEye(const int h, glm::vec3& at, glm::vec3& turn)
+{
+    glm::vec3 pos, rot;
+    if(!view::drawnHandPose(h, pos, rot))
+    {
+        return false;
+    }
+    at = pos - glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    turn = rot;
+    return true;
+}
+
+[[nodiscard]] float turnBetween(const glm::vec3& a, const glm::vec3& b)
+{
+    float most = 0.f;
+    for(int i = 0; i < 3; i++)
+    {
+        float d = za::abs(a[i] - b[i]);
+        d = d > 180.f ? 360.f - d : d;
+        most = za::max(most, d);
+    }
+    return most;
+}
 
 bool check(const bool ok, const char* what)
 {
@@ -100,7 +144,7 @@ void finish()
             Cbuf_AddText(va("seat_leave %d\n", s + 1));
         }
     }
-    for(int k = 0; k < maxSeats - 1; k++)
+    for(int k = 0; k < maxSeats; k++) // (the seats' pads, and seat 1's: parry)
     {
         IN_MockPad(k, false);
     }
@@ -186,6 +230,23 @@ void watch(const bool first)
         float range = 0.f, cosOuter = 0.f;
         w.torch = w.torch || flashlight::beamNow(lens, dir, range, cosOuter);
         w.bonus = za::max(w.bonus, static_cast<float>(cl.cshifts[CSHIFT_BONUS].percent));
+        for(int h = 0; h < 2; h++)
+        {
+            glm::vec3 handAt, turn;
+            if(!handFromEye(h, handAt, turn))
+            {
+                continue;
+            }
+            if(first || !w.handKnown[h])
+            {
+                w.handFrom[h] = handAt;
+                w.turnFrom[h] = turn;
+                w.handKnown[h] = true;
+                continue;
+            }
+            w.handMove = za::max(w.handMove, glm::distance(handAt, w.handFrom[h]));
+            w.handTurn = za::max(w.handTurn, turnBetween(turn, w.turnFrom[h]));
+        }
     }
 }
 
@@ -251,6 +312,11 @@ void judge()
                 break;
             case Case::Torch: changed = w.torch; q_snprintf(what, sizeof(what), "torch beam %d", w.torch ? 1 : 0); break;
             case Case::Bonus: changed = w.bonus > 0.f; q_snprintf(what, sizeof(what), "bonus tint %.0f", static_cast<double>(w.bonus)); break;
+            case Case::Parry:
+                changed = actor ? w.handMove > guardMoves : (w.handMove > handStill || w.handTurn > turnStill || !w.handKnown[0] || !w.handKnown[1]);
+                q_snprintf(what, sizeof(what), "hands moved %.3f, turned %.2f (drawn %d %d)", static_cast<double>(w.handMove),
+                    static_cast<double>(w.handTurn), w.handKnown[0] ? 1 : 0, w.handKnown[1] ? 1 : 0);
+                break;
             case Case::Count: break;
         }
         check(actor ? changed : !changed,
@@ -287,6 +353,7 @@ void act()
         case Case::Speed: break; // (held every frame: below)
         case Case::Torch: Cbuf_AddText(va("seat %d vr_flashlight_toggle\n", n)); break;
         case Case::Bonus: Cbuf_AddText(va("seat %d bf\n", n)); break;
+        case Case::Parry: IN_MockPadTriggers(padOf(t.actor), 1.f, 0.f); break; // (his pad's left trigger: +offhandattack)
         case Case::Count: break;
     }
 }
@@ -320,16 +387,33 @@ void caseStage()
 {
     LocalTest& t = localTest;
     const Case c = static_cast<Case>(t.kase);
-    const int watchFor = c == Case::Speed ? speedFrames : watchFrames;
+    const int watchFor = c == Case::Speed ? speedFrames : c == Case::Parry ? parryFrames : watchFrames;
     switch(t.sub)
     {
         case 0:
+            if(t.only >= 0 && t.kase != t.only)
+            {
+                t.sub = 3; // (not this one: on to the next)
+                t.frames = settleFrames;
+                return;
+            }
             wounds::clearOwnDrawn();
+            if(c == Case::Parry && t.actor == 0)
+            {
+                // (splitfix3: every seat's hands empty, each seat on its own pad -- seat 1's too, the one no seat joined
+                // with -- and the hands' breathing and bob off: a seat at rest draws its hands still)
+                IN_MockPad(padOf(0), true);
+                for(int s = 0; s < t.seats; s++)
+                {
+                    Cbuf_AddText(va("seat %d impulse 150; seat %d impulse 170\n", s + 1, s + 1));
+                }
+                Cbuf_AddText("vr_flat_bob 0\n");
+            }
             t.sub = 1;
             t.frames = 0;
             return;
         case 1:
-            if(t.frames < 3) // (each seat's own drawn wounds seen once before)
+            if(t.frames < (c == Case::Parry ? 72 : 3)) // (each seat's own drawn wounds seen once before; the fists out)
             {
                 return;
             }
@@ -352,6 +436,10 @@ void caseStage()
             if(c == Case::Torch)
             {
                 Cbuf_AddText(va("seat %d vr_flashlight_toggle\n", t.actor + 1)); // (off again)
+            }
+            if(c == Case::Parry)
+            {
+                IN_MockPadTriggers(padOf(t.actor), 0.f, 0.f); // (let go: the guard down again over the settle)
             }
             if(c == Case::Speed)
             {
@@ -438,6 +526,13 @@ void localTest_f()
     localTest = LocalTest{};
     localTest.seats = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 2, 2, maxSeats);
     localTest.sound = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "sound");
+    for(int i = 2; i < Cmd_Argc(); i++) // (a case's name: that case alone)
+    {
+        for(int k = 0; k < static_cast<int>(Case::Count); k++)
+        {
+            localTest.only = !ZA_STRCMP(Cmd_Argv(i), caseNames[k]) ? k : localTest.only;
+        }
+    }
     localTest.on = true;
     Con_Printf("seat_local_test: %d seats started (it runs once the map is up)%s\n", localTest.seats,
         localTest.sound ? ", the rumble judged" : "");

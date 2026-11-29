@@ -27,6 +27,7 @@
 
 #pragma once
 
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 
 #include <glm/glm.hpp>
@@ -67,6 +68,9 @@ void clear();
 [[nodiscard]] bool bloody(const entity_s* e);
 // splitsync: the mask `e` is drawn with as the current seat draws it (-1 none): vr_seat_sync_test.
 [[nodiscard]] int shownMask(const entity_s* e);
+// splitfix3: that mask read back (its sides' layers together), each texel the most of its blood and char (0..255), w x h
+// rows from the skin's top: vr_seat_sync_test woundmatch. False: no mask.
+[[nodiscard]] bool shownBlood(const entity_s* e, za::Vector<unsigned char>& out, int& w, int& h, int& layer);
 // seatlocal: what each seat's own body and hands were really drawn with (the alias draw's VR_AliasWound, in the seat's
 // pass) since the probe was cleared: [0] body, [1] off hand, [2] main hand; -2 not drawn, -1 drawn with no mask, else the
 // mask's layer (vr_seat_local_test).

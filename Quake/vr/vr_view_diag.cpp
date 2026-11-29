@@ -1188,7 +1188,7 @@ bool embedEasing(int hand)
 
 bool drawnHandPose(int hand, glm::vec3& pos, glm::vec3& rot)
 {
-    const GhostDrawn& d = ghostDrawn[hand];
+    const GhostDrawn& d = ghostDrawn()[hand];
     if(host_framecount - d.frame > 1)
     {
         return false;

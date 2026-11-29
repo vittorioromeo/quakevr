@@ -17,6 +17,9 @@ Flat-screen: in splitscreen, player 2 opens his menu (Start) and moves his left 
 Flat-screen or VR: VR Settings > HUD, Haptics and Sound has the Player Effects Hue slider too, the same setting as on the Colours page (each splitscreen player his own). {tags:vr,flatscreen,splitscreen} {test:hub_start}
 Flat-screen or VR: Multiplayer > Setup has Player hue instead of Shirt color and Pants color; your scoreboard colour and your player marker follow your Player Effects Hue. {tags:vr,flatscreen,multiplayer} {test:mp_coop_markers}
 Flat-screen: four splitscreen players start in four different hues (player 1's, then a quarter of the colour wheel apart), so their markers are told apart; each player can change his own on Colours or HUD, Haptics and Sound. {tags:flatscreen,splitscreen} {test:split_coop}
+Flat-screen: Two players in splitscreen coop shoot and punch each other: each player's wounds and burns sit in the same places with the same shapes in both tiles (his own arms and body looking down, and the other tile's view of him). {tags:flatscreen,splitscreen} {test:split_coop}
+Flat-screen: Two splitscreen players with empty hands: Player 1 holds the parry trigger and crosses his arms; Player 2's fists stay perfectly still (and the other way round). {tags:flatscreen,splitscreen} {test:split_coop}
+Flat-screen: Debug > Show Hit Zones in a flatscreen game with another player or a bot (impulse 100): coloured capsules show on every other player and bot, in each splitscreen tile and online, and none round your own view. {tags:flatscreen,splitscreen,multiplayer} {test:split_coop}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

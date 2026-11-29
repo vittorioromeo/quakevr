@@ -8802,6 +8802,22 @@ Removed 184 one-off test scripts that only documents named (history keeps them) 
 
 Deleted 165 obsolete remote branches and 420 local ones (merged into next, or tagged first); 13 archive/* tags pushed to origin keep the unmerged ones. Kept: next, master, vr-ironwail, agent/integ, v004-v006 records, xinstaller, linuxtest, old-solver-stacking, worktree branches, pr75 (open draft PR #75 from an outside contributor, Steam Frame ARM64/Linux port, backed up as tag archive/pr75; needs his decision). AUDIT_FILES.md section 2 updated.
 
+## splitfix3: the same wounds in every tile, the parry jiggle, Show Hit Zones in flatscreen (branch agent/splitfix3, 2026-11-30)
+
+His words (kit fb1127n/words_1130d.md items 1, 2, 6). C++ only. Details: SPLITSCREEN.md section 42.
+- **Wounds don't match between seats**: a local player's copy in another tile had a mask of its own, painted on the copy's
+  pose and capsules in the pool's chunky one-sided mask, while his own seat painted his own body (fine, one a side).
+  Every seat now draws a local player's copy with his own seat's masks (vr_wounds.cpp `sharedMasks`, `aliasMask`), and
+  the draws start from the message's own seed (vr_wounds_net.cpp, `Event::seed`): every client paints the same wound.
+- **Parry jiggle**: the hands' self-collision state (vr_selfcollide.cpp) was one for all seats; seat 1's crossed arms
+  pushed seat 2's hands. Now each seat's (`seat::Part::SelfCollide`, swapped in vr_seat.cpp makeCurrent). Each seat's
+  `ghostDrawn` too.
+- **Show Hit Zones on players and bots in flatscreen**: their outlines used lines::line, never drawn in flatscreen play;
+  now sceneOverLine there (vr_hitmodel.cpp `zoneLine`), and the line queue is each seat's (vr_lines.cpp).
+- **Tests**: seat_local_test.sh 206/0 (the new `parry` case, through each seat's own mock pad: `IN_MockPadTriggers`,
+  in_sdl.c); seat_sync_test.sh woundmatch 11/0 (before 9/2), zones 6/0, wounds 8/0.
+- **Open**: network multiplayer's copy of another player keeps the pool's chunky one-sided mask (a leg's wound on both
+  legs of the copy); the draws agree now.
 ## splitmenu2: splitscreen players' menu cursor and A; the hue on the HUD page; colours from the hue; each seat its own hue (branch agent/splitmenu2, 2026-11-30)
 
 His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details and "How to try it").

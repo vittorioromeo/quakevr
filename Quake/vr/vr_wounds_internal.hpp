@@ -76,6 +76,8 @@ struct Event
     int extra{0};
     bool clean{false}; // a clean training dummy's (QC QVR_WOUND_CLEAN): nothing painted, its dent alone (vr_dummy_dents)
     bool precise{false}; // your own shot's (QC QVR_WOUND_PRECISE, vr_selfshot): at its point exactly, on your drawn body
+    za::U32 seed{0};     // splitfix3: its draws' start, made from the message itself (parseEvent): the same wound on every
+                         // seat and every client (0: the draws as they run, a test's own event)
 };
 
 struct Mask
