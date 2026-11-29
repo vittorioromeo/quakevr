@@ -5508,7 +5508,9 @@ void attachFrameChecks(const Check& check, int shot, int ssg)
         q_snprintf(line, sizeof(line), "dagger mount: %s (%.2f deg), its other axis turned %.1f deg", names[i], keptOff, turnedBy);
         check(keptOff < (i == 1 ? 1.5f : 0.05f) && za::fabs(turnedBy - 30.f) < 1.5f, line);
     }
-    // His values before the frame (weapons.txt of 2026-11-27) converted: today's defaults, the blade and its tip kept.
+    // His values before the frame (weapons.txt of 2026-11-27) converted: today's defaults, the blade and its tip kept
+    // (less his dagger mount of 2026-11-30, the global vr_attach_dagger_* promoted in cleanup1: -2.79 / 0.339 / -1.47 then).
+    const glm::vec3 promoted = glm::vec3{-1.f, 0.48f, -0.7f} - glm::vec3{-2.79f, 0.339f, -1.47f};
     struct Old
     {
         int slot;
@@ -5517,7 +5519,8 @@ void attachFrameChecks(const Check& check, int shot, int ssg)
     const Old olds[2] = {{shot, {26.56f, 0.f, -2.5f}, {-70.f, 0.f, 180.f}}, {ssg, {20.19f, 0.f, 0.95f}, {-68.5f, 0.f, 180.f}}};
     for(const Old& o : olds)
     {
-        const attach::Mount m = attach::mount(o.slot, attach::Dagger);
+        attach::Mount m = attach::mount(o.slot, attach::Dagger);
+        m.pos -= promoted * m.scale;
         glm::vec3 pos = o.pos, angles = o.angles;
         attach::convertOldMount(attach::Dagger, pos, angles, m.scale * m.own);
         const glm::mat3 oldBasis = view::mountBasis(o.angles);
@@ -5559,6 +5562,14 @@ void attachHierarchyChecks(const Check& check)
         {"progs/v_revolver.mdl", {20.26f, 0.f, 5.56f}, 2.222f, {14.06f, 0.753f, 2.293f}, 0.f, {0.f, -0.54f}}};
     // (Where the dagger is today: before bayofix's own offsets, moved by them, the mount level: in the gun's axes.)
     const auto daggerNow = [](const Old& o) { return o.dagger + glm::vec3{o.own.x, 0.f, o.own.y} * o.scale; };
+    // (These positions were measured at the global dagger offset before his mount was promoted, cleanup1: checked there,
+    // the defaults put back at the end.)
+    const auto oldDaggerOffset = [] {
+        Cvar_SetValueQuick(&vr_attach_dagger_x, -2.79f);
+        Cvar_SetValueQuick(&vr_attach_dagger_y, 0.339f);
+        Cvar_SetValueQuick(&vr_attach_dagger_z, -1.47f);
+    };
+    oldDaggerOffset();
     const attach::KindInfo* const d = attach::info(attach::Dagger);
     const glm::vec3 df = glm::normalize(d->forward);
     float worstPos = 0.f, worstScale = 0.f, worstTurn = 0.f;
@@ -5588,6 +5599,9 @@ void attachHierarchyChecks(const Check& check)
     const int nail = weapons::slotForName("progs/v_nail.mdl");
     if(nail < 0)
     {
+        Cvar_SetQuick(&vr_attach_dagger_x, vr_attach_dagger_x.default_string);
+        Cvar_SetQuick(&vr_attach_dagger_y, vr_attach_dagger_y.default_string);
+        Cvar_SetQuick(&vr_attach_dagger_z, vr_attach_dagger_z.default_string);
         return;
     }
     cvar_t* const my = weapons::cvar(nail, Key::MntY);
@@ -5633,7 +5647,7 @@ void attachHierarchyChecks(const Check& check)
         worstS = za::max(worstS, za::fabs(b.scale - 1.5f * o.scale));
     }
     Cvar_SetQuick(&vr_attach_bayonet_z, vr_attach_bayonet_z.default_string);
-    Cvar_SetQuick(&vr_attach_dagger_x, vr_attach_dagger_x.default_string);
+    oldDaggerOffset();
     Cvar_SetQuick(&vr_attach_bayonet_scale, vr_attach_bayonet_scale.default_string);
     q_snprintf(line, sizeof(line), "Every Bayonet Up 1, Every Dagger Forward +0.5, Every Bayonet Scale 1.5: every gun's moved "
         "by its mount's size times them (%.4f, %.4f, %.4f off)", worstB, worstD, worstS);
@@ -5676,6 +5690,9 @@ void attachHierarchyChecks(const Check& check)
               glm::distance(g3.pos, g0.pos + moved) < 0.01f && za::fabs(b3.scale - 2.083f) < 0.001f &&
               za::fabs(g3.scale - 2.083f) < 0.001f,
         line);
+    Cvar_SetQuick(&vr_attach_dagger_x, vr_attach_dagger_x.default_string);
+    Cvar_SetQuick(&vr_attach_dagger_y, vr_attach_dagger_y.default_string);
+    Cvar_SetQuick(&vr_attach_dagger_z, vr_attach_dagger_z.default_string);
 }
 
 // menu_vr attachtest (Misc/quakevr/attach_test.sh; attach2): Weapon Offsets > Attachments pinned to the shotgun's slot (no game

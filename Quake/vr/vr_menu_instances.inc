@@ -705,7 +705,7 @@ void qvr::menu::runSetupScreenTest_f()
     {
         openRunSetupArena();
         check(shownFor(runsetup::Launch::Arena) && runSetup.arena, "Arena Mode's Continue opens its screen");
-        const char* const want[] = {"Start", "Difficulty", "Gore", "Glass Cannon", "Melee Only"};
+        const char* const want[] = {"Start", "Difficulty", "Gore", "Glass Cannon", "Melee Only", "All Elites"};
         int n = 0;
         bool same = true;
         for(const Item& it : pageRunSetup()) // (the page's own rows: not the menu's Reset This Page under them)
@@ -720,7 +720,7 @@ void qvr::menu::runSetupScreenTest_f()
                 n++;
             }
         }
-        check(same && n == 5, va("Arena Mode: exactly Start, Difficulty, Gore, Glass Cannon, Melee Only (%d rows)", n));
+        check(same && n == 6, va("Arena Mode: exactly Start, Difficulty, Gore, Glass Cannon, Melee Only, All Elites (%d rows)", n));
         startFirst(shown(), false, "Arena Mode");
         goBack();
         check(ui().page != page && runSetup.launch == runsetup::Launch::Arena, "Arena Mode: Back leaves it, nothing started");
