@@ -1590,53 +1590,37 @@ Banner banner()
     {
         case State::Off:
         case State::Absent: return b;
-        case State::NoServer:
-            q_strlcpy(b.text, "OBS found: enable its WebSocket server", sizeof(b.text));
-            q_strlcpy(b.shortText, "OBS: WebSocket off", sizeof(b.shortText));
-            break;
-        case State::NeedPassword:
-            q_strlcpy(b.text, "OBS: password needed", sizeof(b.text));
-            q_strlcpy(b.shortText, "OBS: password needed", sizeof(b.shortText));
-            break;
-        case State::WrongPassword:
-            q_strlcpy(b.text, "OBS: wrong password", sizeof(b.text));
-            q_strlcpy(b.shortText, "OBS: wrong password", sizeof(b.shortText));
-            break;
+        case State::NoServer: q_strlcpy(b.text, "OBS: No server", sizeof(b.text)); break; // (enable its WebSocket server)
+        case State::NeedPassword: q_strlcpy(b.text, "OBS: Password?", sizeof(b.text)); break;
+        case State::WrongPassword: q_strlcpy(b.text, "OBS: Wrong pass", sizeof(b.text)); break;
         case State::Connected:
         {
             if(!s.known)
             {
                 return b;
             }
+            // menulayout (his words 2026-11-30): "idle" for not recording; while recording only the time.
             char t[16];
             formatTime(elapsedMs(), t);
             if(s.starting)
             {
-                q_strlcpy(b.text, "OBS: Starting...", sizeof(b.text));
+                q_strlcpy(b.text, "OBS: Starting", sizeof(b.text));
             }
             else if(s.stopping)
             {
-                q_strlcpy(b.text, "OBS: Stopping...", sizeof(b.text));
+                q_strlcpy(b.text, "OBS: Stopping", sizeof(b.text));
             }
             else if(s.active && s.paused)
             {
-                q_snprintf(b.text, sizeof(b.text), "OBS: Paused %s", t);
+                q_strlcpy(b.text, "OBS: Paused", sizeof(b.text));
             }
             else if(s.active)
             {
-                q_snprintf(b.text, sizeof(b.text), "OBS: Recording %s", t);
+                q_snprintf(b.text, sizeof(b.text), "OBS: %s", t);
             }
             else
             {
-                q_strlcpy(b.text, "OBS: Not recording", sizeof(b.text));
-            }
-            if(s.active && !s.paused && !s.starting && !s.stopping)
-            {
-                q_snprintf(b.shortText, sizeof(b.shortText), "OBS: REC %s", t);
-            }
-            else
-            {
-                q_strlcpy(b.shortText, b.text, sizeof(b.shortText));
+                q_strlcpy(b.text, "OBS: Idle", sizeof(b.text));
             }
             b.recording = s.active;
             b.paused = s.paused;

@@ -930,6 +930,13 @@ za::Vector<Item> pageDebugProfiling()
                   "controller onto it, its palm and fingertips from the limb's mesh (cm), the fingers that met it; in a "
                   "tug-of-war, the drawn hand and the controller to its grab on the weapon as drawn, the palm off the "
                   "weapon's surface, the index finger's curl."),
+        command("Flat Grab Hands: Re-pose Probe", "vr_flat_grab_repose_probe")
+            .help("vr_flat_grab_repose_probe: each hand laid on what it holds with Grab / Pull, since this last ran: the "
+                  "frames, the better places it moved to (vr_flat_grab_repose), its wrist's bend at most, its palm's facing "
+                  "away from you, its palm off the surface, a frame's move and turn on the thing at most. Then cleared."),
+        command("Flat Grab Hands: Re-pose Now", "vr_flat_grab_repose_probe move")
+            .help("vr_flat_grab_repose_probe move: each laid hand moves to the best other place round its hold at once, "
+                  "however little better (eased as any move: to see the ease)."),
         command("Armed Humanoids: Weapon Holds Report", "vr_agholds_report")
             .help("vr_agholds_report: each armed humanoid drawn lately, its weapon and its hands on it (one-handed, two: the "
                   "off hand on its second grip or cupping the other), what the Weapon Holds asked; vr_agholds_info the "
@@ -2203,6 +2210,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")
             .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Options; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
+        command("Menu Layout Test", "vr_menu_layout_test")
+            .help("vr_menu_layout_test: the sidebar at the panel's left edge with OBS and Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left corner, the logo at the right edge, nothing overlapping; the main menu, then Options. Prints its verdict line."),
         command("Menu Stops Walking Test", "vr_menu_stop_test")
             .help("vr_menu_stop_test: on e1m1, +forward walks; the VR Settings opened over the running game (live preview): no movement button held, the move 0, he comes to rest; closed, nothing resumes. Plays e1m1. Prints a verdict."),
         command("Continue Rows Test", "vr_continue_rows_test")
