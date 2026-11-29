@@ -292,7 +292,7 @@
       ..\..\Quake\vr\vr_cvars.cpp;
       ..\..\Quake\vr\vr_datafile.cpp;
       ..\..\Quake\vr\vr_dazzledata.cpp;
-      ..\..\Quake\vr\vr_dazzlestudio.cpp;
+      ..\..\Quake\vr\vr_dazzletest.cpp;
       ..\..\Quake\vr\vr_deathview.cpp;
       ..\..\Quake\vr\vr_debris.cpp;
       ..\..\Quake\vr\vr_decals.cpp;
@@ -544,6 +544,7 @@
       ..\..\Quake\vr\vr_rigstudio.cpp;
       ..\..\Quake\vr\vr_rigstudio_aimline.cpp;
       ..\..\Quake\vr\vr_rigstudio_animtest.cpp;
+      ..\..\Quake\vr\vr_rigstudio_qol.cpp;
       ..\..\Quake\vr\vr_rigstudio_rom.cpp;
       ..\..\Quake\vr\vr_rigstudio_strike.cpp;
       ..\..\Quake\vr\vr_rigstudio_typetest.cpp;
@@ -631,6 +632,7 @@
       ..\..\Quake\vr\vr_view_hands.cpp;
       ..\..\Quake\vr\vr_view_weapon.cpp;
       ..\..\Quake\vr\vr_visor.cpp;
+      ..\..\Quake\vr\vr_vkeyboard.cpp;
       ..\..\Quake\vr\vr_voice.cpp;
       ..\..\Quake\vr\vr_voicechat.cpp;
       ..\..\Quake\vr\vr_voicenotes.cpp;
@@ -804,7 +806,7 @@
       ..\..\Quake\vr\vr_cvars.hpp;
       ..\..\Quake\vr\vr_cvars_util.hpp;
       ..\..\Quake\vr\vr_dazzledata.hpp;
-      ..\..\Quake\vr\vr_dazzlestudio.hpp;
+      ..\..\Quake\vr\vr_dazzletest.hpp;
       ..\..\Quake\vr\vr_deathview.hpp;
       ..\..\Quake\vr\vr_debris.hpp;
       ..\..\Quake\vr\vr_decals.hpp;
@@ -1113,6 +1115,7 @@
       ..\..\Quake\vr\vr_view_internal.hpp;
       ..\..\Quake\vr\vr_viewuv_glsl.h;
       ..\..\Quake\vr\vr_visor.hpp;
+      ..\..\Quake\vr\vr_vkeyboard.hpp;
       ..\..\Quake\vr\vr_voice.hpp;
       ..\..\Quake\vr\vr_voicechat.hpp;
       ..\..\Quake\vr\vr_voicenotes.hpp;

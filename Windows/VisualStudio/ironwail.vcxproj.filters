@@ -1686,10 +1686,10 @@
     <ClInclude Include="..\..\Quake\vr\vr_dazzledata.hpp">
       <Filter>VR</Filter>
     </ClInclude>
-    <ClCompile Include="..\..\Quake\vr\vr_dazzlestudio.cpp">
+    <ClCompile Include="..\..\Quake\vr\vr_dazzletest.cpp">
       <Filter>VR</Filter>
     </ClCompile>
-    <ClInclude Include="..\..\Quake\vr\vr_dazzlestudio.hpp">
+    <ClInclude Include="..\..\Quake\vr\vr_dazzletest.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_deathview.cpp">
@@ -3156,6 +3156,9 @@
     <ClInclude Include="..\..\Quake\vr\vr_rigstudio_internal.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_rigstudio_qol.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_rigstudio_rom.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -3628,6 +3631,12 @@
       <Filter>VR</Filter>
     </ClCompile>
     <ClInclude Include="..\..\Quake\vr\vr_visor.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_vkeyboard.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_vkeyboard.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_voice.cpp">
