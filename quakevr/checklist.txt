@@ -47,6 +47,7 @@ Flat-screen: Debug > Tools > Rig Studio: Dazzle Shield (or Tunables > Armed Huma
 Flat-screen or VR: the dagger as a bayonet sits where you mounted it on the shotguns {tags:vr,flatscreen,weapons} {test:attach_bayonet}
 Flat-screen or VR: with gloves (full, then fingerless) and bracers off, look at the wrists close up from all sides: the glove's cracked, crocodile-like leather and its relief run on unbroken from the hand over the wrist and all the way up the cuff to its hem, with no plain band at the wrist. {tags:vr,flatscreen} {test:vrcalibration}
 Flat-screen or VR: with bracers off and no gloves, look closely at the thumb side of each wrist, from the front and the side, with a dark and a light skin tone: no small edge, step or patch of different skin where the thumb's base meets the wrist. {tags:vr,flatscreen} {test:vrcalibration}
+Flat-screen: Grab a crate, a barrel and a dead grunt's arm with H and drag them round while turning and backing off; the hands stay on the surface, the palms mostly away from you, the wrists don't twist round with the thing, and any move to a better place on it eases over (no pop or snap). Debug > Flat Grab Hands: Re-pose Now shows such a move. {tags:flatscreen} {test:flat_grab_pull}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

@@ -4637,6 +4637,10 @@ vr_flat_grab_drag_lift|2|Tunables|Grab / Pull: Drag Lift|Advanced Options > Debu
 vr_flat_grab_drag_hertz|2|Tunables|Grab / Pull: Drag Stiffness|Advanced Options > Debug > Tunables > Grab / Pull: Drag Stiffness
 vr_flat_grab_drag_letgo|2|Tunables|Grab / Pull: Drag Let Go|Advanced Options > Debug > Tunables > Grab / Pull: Drag Let Go
 vr_flat_grab_push|2|Tunables|Grab / Pull: Push Held Props|Advanced Options > Debug > Tunables > Grab / Pull: Push Held Props
+vr_flat_grab_repose|2|Tunables|Grab / Pull: Hands Find Better Holds|Advanced Options > Debug > Tunables > Grab / Pull: Hands Find Better Holds
+vr_flat_grab_repose_time|2|Tunables|Grab / Pull: Better Hold Check|Advanced Options > Debug > Tunables > Grab / Pull: Better Hold Check
+vr_flat_grab_repose_angle|2|Tunables|Grab / Pull: Better Hold Turn|Advanced Options > Debug > Tunables > Grab / Pull: Better Hold Turn
+vr_flat_grab_repose_ease|2|Tunables|Grab / Pull: Better Hold Ease|Advanced Options > Debug > Tunables > Grab / Pull: Better Hold Ease
 vr_flat_grab_push_force|2|Tunables|Grab / Pull: Push Strength|Advanced Options > Debug > Tunables > Grab / Pull: Push Strength
 vr_flat_grab_push_mass|2|Tunables|Grab / Pull: Push Mass|Advanced Options > Debug > Tunables > Grab / Pull: Push Mass
 vr_flat_grab_push_angle|2|Tunables|Grab / Pull: Push Max Angle|Advanced Options > Debug > Tunables > Grab / Pull: Push Max Angle
@@ -5894,6 +5898,8 @@ vr_box3d_mesh_ghosts|2|Debug - Profiling and Memory|Physics Mesh Ghost Handling|
 |2|Debug - Profiling and Memory|Thread Pool Sites|Advanced Options > Debug > Profiling and Memory > Thread Pool Sites
 |2|Debug - Profiling and Memory|Thread Pool Sites Reset|Advanced Options > Debug > Profiling and Memory > Thread Pool Sites Reset
 |2|Debug - Profiling and Memory|Ragdoll Hand Probe|Advanced Options > Debug > Profiling and Memory > Ragdoll Hand Probe
+|2|Debug - Profiling and Memory|Flat Grab Hands: Re-pose Probe|Advanced Options > Debug > Profiling and Memory > Flat Grab Hands: Re-pose Probe
+|2|Debug - Profiling and Memory|Flat Grab Hands: Re-pose Now|Advanced Options > Debug > Profiling and Memory > Flat Grab Hands: Re-pose Now
 |2|Debug - Profiling and Memory|Armed Humanoids: Weapon Holds Report|Advanced Options > Debug > Profiling and Memory > Armed Humanoids: Weapon Holds Report
 |2|Debug - Profiling and Memory|Armed Humanoids: Arm Pose Slots|Advanced Options > Debug > Profiling and Memory > Armed Humanoids: Arm Pose Slots
 vr_agarms_warm|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Warm Start|Advanced Options > Debug > Profiling and Memory > Armed Humanoids: Arms' Warm Start

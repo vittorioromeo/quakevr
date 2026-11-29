@@ -2156,6 +2156,10 @@ QVR_TUNABLE(vr_flat_grab_drag_lift, "0.2") // times its weight: the most each ha
 QVR_TUNABLE(vr_flat_grab_drag_hertz, "4") // Hz: the spring pulling a dragged prop's held point to the hand (higher: stiffer)
 QVR_TUNABLE(vr_flat_grab_drag_letgo, "1.2") // m: a dragged prop's held point this far off the hand (caught on something, too heavy) is let go of
 QVR_TUNABLE(vr_flat_grab_push, "1") // 1: a dragged prop or a ragdoll held is kept as far ahead of the body as when it was taken, so walking into it pushes it through the hands and backing away drags it (your body doesn't shove it); 0: it is pulled in to the hands
+QVR_TUNABLE(vr_flat_grab_repose, "1") // 1: a hand laid on what it holds with Grab / Pull finds a better place on it as the thing moves and turns (palm away from you, wrist natural), eased there; 0: kept where it took hold, turned with the thing (flatgrabhands)
+QVR_TUNABLE(vr_flat_grab_repose_time, "0.25") // s: how often a laid hand weighs a better place on what it holds (0: only when the thing turns, vr_flat_grab_repose_angle)
+QVR_TUNABLE(vr_flat_grab_repose_angle, "15") // degrees the held thing turns (seen from you) that make a laid hand weigh a better place at once (0: only every vr_flat_grab_repose_time)
+QVR_TUNABLE(vr_flat_grab_repose_ease, "0.2") // s: a laid hand's move to a better place on what it holds, eased in and out
 QVR_TUNABLE(vr_flat_grab_push_force, "8000") // N: the force each hand's hold on a pushed or dragged prop or ragdoll would need (its mass's share by how far and how fast it lags the hands) above which, for a moment, the hands let go: too heavy for that speed
 QVR_TUNABLE(vr_flat_grab_push_mass, "54") // kg: the most of a pushed prop's or ragdoll's mass each hand pushes at a walk's pace (200 u/s; twice as much at half the pace): its share times your pace into it over a walk's above this, for a moment, and the hands let go: too heavy for that pace (54: a crate pushes at any pace and a dead grunt at a run, 48; a dead ogre at its slowed walk, 60, is let go of)
 QVR_TUNABLE(vr_flat_grab_push_angle, "60") // degrees: a pushed or dragged prop's or ragdoll's held point this far round from where the arm reaches (seen from the eyes, level) is let go of: too steep
@@ -3035,8 +3039,8 @@ QVR_TUNABLE(vr_elite_steady, "1.75") // ... this much harder to make an active r
 QVR_TUNABLE(vr_elite_spawn_chance, "0.15") // with Elites in Hard and Nightmare (vr_elite_spawn): each armed humanoid the map spawns an elite with this chance
 QVR_TUNABLE(vr_elite_arena_wave, "4") // the Survival Arena's waves from this one on may send elites (0: never)
 QVR_TUNABLE(vr_elite_arena_chance, "0.2") // ... each armed humanoid in them an elite with this chance
-QVR_TUNABLE(vr_elite_pulse, "0.3") // the elite dye's pulse: its dark gold glows this far towards bright gold and back, brighter by as much (0: steady)
-QVR_TUNABLE(vr_elite_pulse_hz, "0.6") // ... this many times a second
+QVR_TUNABLE(vr_elite_pulse, "0.5") // the elite dye's pulse: its dark gold glows this far towards bright gold and back, brighter by as much (0: steady)
+QVR_TUNABLE(vr_elite_pulse_hz, "3") // ... this many times a second
 // Armed ones firing as ragdolls (vr_agrunt_ragfire, a prototype; QC vr_armedgrunt_ragfire.qc; docs/vr-port/RAGFIRE.md).
 QVR_TUNABLE(vr_agrunt_ragfire_cone, "35") // degrees: it fires only while its gun points within this of its target (from the muzzle)
 QVR_TUNABLE(vr_agrunt_ragfire_steer, "10") // degrees: its shot turned from the gun's drawn line towards its target by at most this (the gun itself is aimed by its arm and wrist: vr_agrunt_ragfire_wrist)
@@ -3059,17 +3063,17 @@ QVR_TUNABLE(vr_raggoals_gun_gravity, "0.35") // 0..1: the gun goal's share of th
 QVR_TUNABLE(vr_raggoals_gun_motor, "0.6") // 0..1: the gun goal's joints' motors driven along its path and towards their targets at this share; 0 they brake (speed 0, the springs alone pull: the old drives' arm). The torso's and head's are driven fully
 QVR_TUNABLE(vr_raggoals_overlap, "0") // test aid (test 239): 1 adds overlapping goals (a lower-priority head goal looking away, an equal-priority torso goal turned away); they must not drive
 QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength turning to look at its target while it aims lying (0..1, within their ranges; ragfire3); 0 none
-QVR_TUNABLE(vr_elite_glow, "0.55") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)
+QVR_TUNABLE(vr_elite_glow, "0.45") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)
 QVR_TUNABLE(vr_elite_trim, "1") // an elite's armour plates drawn with a gold trim round their edges (make_agarmor.py's elite skins; the faces keep the tier's colour). 0: the tier's own trim
-QVR_TUNABLE(vr_elite_glow_fill, "0.12") // ... and this share of it over the whole body facing you, not its armour's plates (0: the outline alone)
+QVR_TUNABLE(vr_elite_glow_fill, "0.1") // ... and this share of it over the whole body facing you, not its armour's plates (0: the outline alone)
 QVR_TUNABLE(vr_elite_glow_on, "1") // the elite marker on (0: off, its strength kept)
 QVR_TUNABLE(vr_elite_glow_r, "1") // ... its colour: red,
 QVR_TUNABLE(vr_elite_glow_g, "0.72") // ... green,
 QVR_TUNABLE(vr_elite_glow_b, "0.25") // ... blue (gold)
-QVR_TUNABLE(vr_elite_glow_width, "1") // ... its rim's width: 1 as made (fresnel squared), wider over 1, a thinner outline under (0.25 .. 4)
-QVR_TUNABLE(vr_elite_glow_light_adapt, "0.7") // ... weaker in the dark: 0 as strong in any light, 1 fully by the light the elite is lit with (the light the model is drawn in, its dynamic lights too)
-QVR_TUNABLE(vr_elite_glow_light_ref, "0.6") // ... the light (1: a lightmap's full 128) from which the marker is at full strength; darker, weaker by its share
-QVR_TUNABLE(vr_elite_glow_light_floor, "0.3") // ... but never under this share of its strength (still read in the dark)
+QVR_TUNABLE(vr_elite_glow_width, "0.25") // ... its rim's width: 1 as made (fresnel squared), wider over 1, a thinner outline under (0.25 .. 4)
+QVR_TUNABLE(vr_elite_glow_light_adapt, "0.8") // ... weaker in the dark: 0 as strong in any light, 1 fully by the light the elite is lit with (the light the model is drawn in, its dynamic lights too)
+QVR_TUNABLE(vr_elite_glow_light_ref, "0.5") // ... the light (1: a lightmap's full 128) from which the marker is at full strength; darker, weaker by its share
+QVR_TUNABLE(vr_elite_glow_light_floor, "0.2") // ... but never under this share of its strength (still read in the dark)
 // HUD and Menus > Player Markers
 QVR_TUNABLE(vr_coop_markers_size, "1") // the player markers' size (vr_coop_markers): their text and arrows times this
 QVR_TUNABLE(vr_coop_markers_vr_cone, "28") // in a headset: degrees off the head's forward a player counts as in view; the edge arrows stand this far out
