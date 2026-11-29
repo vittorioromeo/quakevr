@@ -1479,10 +1479,11 @@ void poseDataWindow()
     {
         // (which kind the subject's keys and grips are: AD's knights share theirs; adrigfix, adposekind)
         const char* rowName = st.note.row == 4 ? "Death Guard" : st.note.row == 5 ? "Crossbow Knight" : nullptr;
-        if(st.note.kind == agpose::adKnight)
+        if(st.note.kind == agpose::adKnight || st.note.kind == agpose::adCrossbow)
         {
-            ImGui::TextWrapped("AD Knight: shared by Death Guard and Crossbow Knight (the subject: %s). Seeded from the "
-                               "Knight's keys; an edit here moves both, never the Knight.", rowName ? rowName : "?");
+            ImGui::TextWrapped("%s: the %s's own pose keys and IK stretch (seeded from the AD Knight keys); the grips are "
+                               "shared by Death Guard and Crossbow Knight.", agpose::kindTitle(st.note.kind),
+                rowName ? rowName : "?");
         }
         else
         {

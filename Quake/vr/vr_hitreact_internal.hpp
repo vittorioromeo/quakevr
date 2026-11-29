@@ -101,7 +101,8 @@ struct ArmedRig
     float torsoSides; // vr_agarms: its torso proxy's sides and back fitted from this share of the chest from the waist
     float twistShare; // ... the hand's twist about the forearm the forearm takes
     float wristMore;  // ... degrees its wrist bends past vr_agarms_wrist_most
-    int poseKind{-1}; // the kind whose pose keys and grips it takes (-1: its own row's; AD's armed knights: agpose::adKnight, 4)
+    int poseKind{-1}; // the kind whose pose keys and grips it takes (-1: its own row's; AD's death guard agpose::adKnight, 4,
+                      // the crossbow knight agpose::adCrossbow, 5: retarget2; their grips both 4's, aggrip::gripKind)
     // Each hand's grip frame (right, left) carried from another row's model (-1: its own rest gun's turn, Spec::gunRot):
     // two rows sharing one body vertex for vertex and one pose kind (AD's death guard and crossbow knight) hold with one
     // frame per hand, so their shared grips and keys turn the same weapon the same way in either's hand (adrigs). Each
@@ -144,7 +145,7 @@ inline constexpr ArmedRig armedRigs[] = {
     {modelmeta::Id::VrDguard, 585, {511, 519, 521}, {{544, 584}}, 1, {566, 571}, {554, 565}, 575, 578, "upperarm_r",
         "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 4, {-1, 5}, {{1.f, 0.f, 0.f, 0.f}, {0.7457f, 0.5337f, 0.1364f, 0.3749f}}},
     {modelmeta::Id::VrDcrossbow, 1120, {494, 495, 502}, {{772, 1119}}, 1, {1008, 1068}, {917, 817}, 924, 1007, "upperarm_r",
-        "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 4, {4, -1}, {{0.8973f, 0.3567f, -0.2089f, 0.1548f}, {1.f, 0.f, 0.f, 0.f}},
+        "forearm_r", "upperarm_l", "forearm_l", 51, 1.f, 0.5f, 0.f, 5, {4, -1}, {{0.8973f, 0.3567f, -0.2089f, 0.1548f}, {1.f, 0.f, 0.f, 0.f}},
         {{2.5f, -7.4f, 17.2f, 6.52f, 11.08f}, {2.5f, 10.1f, 16.7f, 6.41f, 11.21f}}},
 };
 
@@ -296,6 +297,8 @@ struct ArmSeen
     glm::vec3 shoulder[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::quat handRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}}; // (each hand's grip frame's turn, model space)
     rigpose::Rigid weapon;
+    float retargetWant[2]{0.f, 0.f}, retargetFrom[2]{0.f, 0.f}; // (agarms::Placed's: the arm retarget, retarget2)
+    float retargetMoved{0.f};
 };
 
 struct ArmPoses

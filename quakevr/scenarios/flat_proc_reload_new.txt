@@ -1,0 +1,11 @@
+# flat_proc_reload_new: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode) procedural reloads of AD's Widowmaker and Plasma Gun and Dwell's Rotary Shotgun (reloadnew; ROUND26 "reloadnew"): the Widowmaker in the main hand, the others one console line away (the Widowmaker and the Plasma Gun need AD mounted, the Rotary Dwell's data).
+title Flat-screen procedural reload: AD's Widowmaker in the right hand, the left empty; the Plasma Gun and Dwell's Rotary Shotgun one console line away
+hint Play with -flatscreenmode (with AD: -game ad). Fire a few shots, then R: the Widowmaker turns its port (on its inner side, by the rear handle) to the left hand, which brings a handful of shells from the pouch and pushes them in, a trip at a time until full. The Plasma Gun: type vr_test_give_wid 11; vr_test_give_variant 1; impulse 149, fire, R: its cell lets go from the well on its inner side, a fresh one from the pouch goes in. The Rotary (Dwell's data): vr_test_give_wid 5; vr_test_give_variant 2; impulse 149: as the Widowmaker, into the gauntlet's port. Tune them in Debug > Tools > Flatscreen: Reload Studio (Gun: widowmaker, plasmagun, rotaryshotgun; Hold This Gun gives each).
+map vrtesthall
+god
+notarget
+cvar vr_flat_proc_reload 1
+cmd vr_test_give_wid 5; vr_test_give_variant 1; impulse 149; wait; vr_test_give_variant 0
+cmd give s 50
+cmd give c 60
+spawn "Grunt" 260 30

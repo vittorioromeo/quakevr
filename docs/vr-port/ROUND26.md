@@ -7955,3 +7955,66 @@ His flat notes 2026-11-29 (7, 8).
   off; 8/0. Regression: embedrate (97) guns 0-3 24/0.
 - **Open**: holster/swap/drop in 98 move the references directly (as 81 does), not through the holster or throw code.
   The hipnotic laser cannon's loop fires without checking the trigger: if it ever takes a bayonet, a let-go one could fire.
+## reloadnew: the Widowmaker, Dwell's Rotary Shotgun and AD's Plasma Gun on the procedural reload (branch agent/reloadnew, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md`, flat item 5): "Some weapons are missing from the procedural reload system:
+Dwell rotary shotgun, AD widowmaker, AD plasma gun. Please add them and create initial animations, I will then tweak them."
+- **Before**: the Widowmaker and the Rotary (super shotguns that never break open: QC `AD_Widowmaker`) had the timed trip
+  (`VR_FlatReload_ProcKind` took a super shotgun only when it breaks open); the Plasma Gun already reloaded procedurally, but
+  with the thunderbolt's keys (the same weapon id), its cell's well being on its inner side, not under it.
+- **Reload IDs** (vr_reloadsys.hpp `ridWidowmaker` 101, `ridRotary` 102, `ridPlasmaGun` 103): a weapon ID's variant told by
+  the model in hand (`reloadIdFor`: `progs/v_shot3.mdl#vr`, `progs/dw_shot3.mdl#vr` / `dw_rotary.mdl#vr`, `progs/v_plasma.mdl#vr`);
+  vr_flatprocreload.cpp `reloadIdOf(h)` where it looked a reload up by the weapon ID (the trip's start, the lock, the status the
+  studio reads); a variant's item default and lock item are its base gun's (`baseWeaponOf`). Their own blocks in reloads.txt
+  (`widowmaker`, `rotaryshotgun`, `plasmagun`; appended, the other guns' blocks untouched).
+- **The keys** (starting poses for his tuning): the Widowmaker and the Rotary (`tubeShotgun`): reach (the gun turned in and
+  rolled to show the port's side face: Widowmaker -10 40 -25, move 3 -1 -1.5; Rotary -5 30 -35, 2 -1 -1), grip (take: VR's
+  handful, vr_ad_widowmaker_handful), carry (approach 1.5, arc 3), insert, reach again (loop until full), return; the handful
+  along the gun (item_rot 0 0 90). The Plasma Gun (`magazine`): present (-10 40 -15, 3 -1 -1.5), eject (a roll away, 0 0 -25),
+  reach, grip, carry (approach 4), insert, return: the super nailgun's side well. VR's own reloads unchanged (they already
+  load at the port and the well).
+- **QC** (minimal, the freeze): `VR_FlatReload_ProcKind` also takes `AD_WidowmakerIn` (the Rotary handles as the Widowmaker);
+  impulse 149's new `vr_test_give_variant` (1 AD's upgrade on it, 2 Dwell's Rotary; filled to its own size).
+- **Studio**: the Gun combo lists the three; Hold This Gun gives each (impulse 149 with the variant); `vr_reloadstudio test`
+  checks the tube shotguns' loops, the Plasma Gun as a magazine gun and the model-to-ID mapping (19/0).
+- **Tests**: `reloadstudio_match_test.sh <tree> "widow plasma rotary"` (widow and plasma with -game ad, rotary with Dwell in the
+  base dir): widow 13/0 (worst 0.03 u), plasma 23/0 (0.12 u), rotary 12/1: its carry's end 0.65-0.83 units apart studio vs game
+  (turns within 0.34 degrees; the same as a gauntlet or not, approach 1.5 or 3; the Widowmaker's identical keys pass): not
+  found, open. sg ssg lg 3/0 after the change. `reloadstudio_strip.sh <tree> "widow plasma rotary" motion` 3/0. New scenario
+  `flat_proc_reload_new` (the Widowmaker in hand; the others one console line away).
+- **Strips for his review** (in motion, studio left, game right): worktree `scratch/reloadnew_widow.png`,
+  `scratch/reloadnew_plasma.png`, `scratch/reloadnew_rotary.png`.
+## retarget2: no retarget made one key bend both AD knights' elbows alike: the crossbow knight gets his own pose keys; his grips and IK stretch promoted (branch agent/retarget2, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md`): "Try a better retarget on the crossbow knight. If it still doesn't work out,
+we can give up the dream of setting poses only once and make the rigs not share the same poses, and I will manually set up
+both (sigh)." His answer: "Grips + IK stretch: Yes, promote them too" (now and on every ship).
+- **Retarget on grip points** (vr_agarms.cpp retargetGoals, `vr_agarms_retarget`, still default 0): the angle is now the
+  test's own (shoulder, elbow, grip point) and the crossbow knight's is his real arm solve's (solveArm: clavicle, limits,
+  stretch); the weapon hold's move by damped least squares on both arms' angles at once (4 rounds, finite-difference
+  slopes), then halved while a hand's grip ends further off its goal than without it. The reference: the death guard's
+  shoulder and bone lengths (ArmedRig::armsRef) reaching this hand's wrist, its elbow in this arm's bend plane. Measured
+  (vr_adrigs_test now prints each knight's wanted angle, his own before the move and the move): the reference itself is
+  wrong by 8-19 degrees against the real death guard (shotgun: right wanted 79 vs the death guard's 66, left 53 vs 34;
+  nailgun 83/73, 52/44; rocket launcher 78/66, 51/34): his wrist and hand are not the death guard's, and the death guard's
+  left arm folds to 33-44 degrees (its off hand near its shoulder) where the crossbow knight's body stops his. On: right
+  77-86 vs 66-77 (9-11 apart), left 56-67 vs 33-44 (20-33 apart), the super nailgun's off hand 7.7 off its grip: 54/3. Not
+  better than adrigs2's (55/2): off. Only a solve of the death guard's own arm (his skin, his key) per frame would give the
+  true reference; not worth it against his fallback.
+- **His fallback: the crossbow knight's own pose kind** (`agpose::adCrossbow` 5, "AD Crossbow Knight"; numKinds 6): his
+  pose keys and IK stretch his own, seeded from the AD Knight kind's (shippedFrom 4, the same fit: its shipped rows as they
+  are, so nothing moved: vr_adrigs_test's elbows exactly as before, 59/0). The engine's pose (agPoseKind, vr_agpose_native
+  1, the default) and armedRigs row 5 say 5; QC's VR_AM_PoseKind (frozen) still says 4, used only with vr_agpose_native 0.
+  Kind 4 (AD Knight) is the death guard's alone. The **grips stay shared** (`aggrip::gripKind`: every aggrip call maps 5 to
+  4): one hand frame per hand (adrigs), so one grip turns one gun alike in either's hand; vr_adgrip_test 10/0 (both rows'
+  hands follow the AD Knight main grip). The Rig Studio's Poses tab on the crossbow knight edits kind 5 (its note says
+  so); its Copy > (Pose Studio) goes 4 -> 5 to copy the death guard's keys over. pose_defaults.py KIND_NAMES/SHIPPED_FROM.
+  His archived AD Knight keys now move the death guard only; once he edits the crossbow knight, the ship's auto-promote
+  ships kind 5 rows too.
+- **Grips + IK stretch promoted**: his vr_agrunt_grips (2 Every Weapon rows: the knight's and the AD Knight's main) and
+  vr_agrunt_ik_stretch (8 rows) are the shipped defaults (vr_aggrip.cpp globalDefaults, vr_agpose.cpp shippedStretch).
+  `pose_defaults.py --in-place` (new): pose keys in place as --poses-only, plus grips and stretch; the kit's pose_promote.py
+  uses it when the tree has it (else --poses-only) and counts all three: "pose_promote: grips 2; IK stretch 8 / 10
+  promoted", then 0 to promote. brief_rules.md's standing permissions say so.
+- **Tests**: vr_adrigs_test 59/0 (retarget off, split; numbers above with it on); vr_adgrip_test 10/0; posepromote 60/0.
+  Screenshot of the scene with both knights on each gun: scratch/retarget2_knights.png (not committed; his review).
