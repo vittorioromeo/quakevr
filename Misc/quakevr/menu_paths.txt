@@ -2702,7 +2702,6 @@ vr_particle_retro_halfres_pixels|1|Graphics - Models and Effects|Retro Half-Res 
 vr_weapon_morph_time|1|Graphics - Models and Effects|Ammo Switch Morph|Advanced Settings > Graphics > Models and Effects > Ammo Switch Morph
 r_softemu|1|Graphics - Models and Effects|8-bit Mode|Advanced Settings > Graphics > Models and Effects > 8-bit Mode
 r_enhancedmodels|1|Graphics - Models and Effects|Models|Advanced Settings > Graphics > Models and Effects > Models
-r_lerpmodels|1|Graphics - Models and Effects|Animations|Advanced Settings > Graphics > Models and Effects > Animations
 gl_texturemode|1|Graphics - Models and Effects|Textures|Advanced Settings > Graphics > Models and Effects > Textures
 r_oit|1|Graphics - Models and Effects|Transparency|Advanced Settings > Graphics > Models and Effects > Transparency
 r_particles|1|Graphics - Models and Effects|Particles|Advanced Settings > Graphics > Models and Effects > Particles
@@ -5552,6 +5551,9 @@ vr_knockdown_ledge_show|2|Debug - Views|Show Ledge Shove Zones|Advanced Settings
 vr_dirparry_debug|2|Debug - Views|Show Directional Parry|Advanced Settings > Debug > Views > Show Directional Parry
 vr_agrunt_melee_speed|2|Debug - Views|Enemy Melee Speed|Advanced Settings > Debug > Views > Enemy Melee Speed
 vr_debug_hitzones_xray|2|Debug - Views|Hit Zones Through Walls|Advanced Settings > Debug > Views > Hit Zones Through Walls
+vr_bot_lie_arms|2|Debug - Views|Lying Bots' Arms|Advanced Settings > Debug > Views > Lying Bots' Arms
+|2|Debug - Views|Lay Bots Down|Advanced Settings > Debug > Views > Lay Bots Down
+|2|Debug - Views|Stand Bots Up|Advanced Settings > Debug > Views > Stand Bots Up
 vr_agarmor_debug|2|Debug - Views|Show Armour Plates|Advanced Settings > Debug > Views > Show Armour Plates
 vr_debug_gadget_button|2|Debug - Views|Show Gadget Button|Advanced Settings > Debug > Views > Show Gadget Button
 |2|Debug - Views|Press the Gadget Button|Advanced Settings > Debug > Views > Press the Gadget Button
@@ -6853,6 +6855,8 @@ vr_test_throw_up_body|2|Debug - Tests|Throw Up From Your Body|Advanced Settings 
 |2|Debug - Tests|Embedded Blades: Skewering Check|Advanced Settings > Debug > Tests > Embedded Blades: Skewering Check
 |2|Debug - Tests|Embedded Blades: the Hand on the Handle Check|Advanced Settings > Debug > Tests > Embedded Blades: the Hand on the Handle Check
 |2|Debug - Tests|Crystal Lance Fired While Stuck Check|Advanced Settings > Debug > Tests > Crystal Lance Fired While Stuck Check
+|2|Debug - Tests|Weapon Identity: Lay Every Weapon Sharing an Id|Advanced Settings > Debug > Tests > Weapon Identity: Lay Every Weapon Sharing an Id
+|2|Debug - Tests|Weapon Identity Check|Advanced Settings > Debug > Tests > Weapon Identity Check
 |2|Debug - Tests|Flat Dual Wielding: an Embedded Blade Keeps Its Hand Check|Advanced Settings > Debug > Tests > Flat Dual Wielding: an Embedded Blade Keeps Its Hand Check
 |2|Debug - Tests|Reverse Grip (Blade Down) Check|Advanced Settings > Debug > Tests > Reverse Grip (Blade Down) Check
 |2|Debug - Tests|Embedded Blades: the Edges Check|Advanced Settings > Debug > Tests > Embedded Blades: the Edges Check
