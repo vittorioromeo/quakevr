@@ -864,6 +864,11 @@ za::Vector<Item> pageDebugProfiling()
                   "leads the device by 60% of the mix-ahead or more (a long frame still paints at once): the spatial audio's "
                   "reverb (~2 ms on the Quest) no longer lands on the main thread every few frames. 0: both paint, as "
                   "before (the same sound). Sound Mix Stats counts the paints left to the pool."),
+        toggle("Sounds Started After the Mix", snd_deferstarts)
+            .help("snd_deferstarts: a sound started while the pool's mix runs waits for the next join (before the next "
+                  "mix: the same samples) instead of making the frame wait for the mix (4-11 ms on the Quest in a gore "
+                  "burst: the gore's sounds and the gadget's chime came just after the mix began). Off: every start "
+                  "waits, as before. Sound Mix Stats counts those queued."),
         command("Sound Mix Stats", "snd_mixstats reset")
             .help("snd_mixstats: the pool's mixes since the last press (their time, the main thread's waits for them and "
                   "where), the underruns (the device past what was painted: a glitch) and the least mix-ahead left."),

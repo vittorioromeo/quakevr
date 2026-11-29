@@ -1294,17 +1294,11 @@ void setPose(const Pose& pose)
     if((realtime - lastChime < 3.0 || realtime - tapFx.soundAt < 1.0) && pose.valid)
     {
         const glm::vec3 c = screenCentre();
-        S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-        for(int i = NUM_AMBIENTS; i < total_channels && i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
-        {
-            channel_t& ch = snd_channels[i];
-            if(ch.sfx && (ch.entnum == chimeEntity || ch.entnum == tapEntity))
-            {
-                ch.origin[0] = c.x;
-                ch.origin[1] = c.y;
-                ch.origin[2] = c.z;
-            }
-        }
+        const vec3_t org{c.x, c.y, c.z};
+        // (queued while the pool's mix runs, as the starts are: snd_deferstarts; this came just after the screen update's
+        // kick and waited for the whole mix every frame for 3 s after a chime)
+        S_MoveEntitySounds(chimeEntity, org);
+        S_MoveEntitySounds(tapEntity, org);
     }
     if(buzzAgain >= 0.0 && realtime >= buzzAgain)
     {
