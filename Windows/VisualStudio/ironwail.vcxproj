@@ -440,8 +440,10 @@
     <Touch Files="$(QvrQcCppDir)qc_sources.txt" />
   </Target>
   <!-- QVR: the built-in progs image (QC_TO_CPP.md section 6, step 2): progs.dat's tables as C++ data, without the
-       interpreter's statements (Misc/quakevr/qc_convert/qc_image.py), loaded instead of the file (vr_qc_builtin_progs 1). -->
-  <Target Name="QvrQcCppImage" BeforeTargets="ClCompile" AfterTargets="QvrQcCppGenerate" Inputs="$(QvrProgsDat);$(QvrQcFlavourFile);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_image.py" Outputs="$(QvrQcCppDir)qc_image.cpp" Condition="'$(QvrQcCpp)'=='1'">
+       interpreter's statements (Misc/quakevr/qc_convert/qc_image.py), loaded instead of the file (vr_qc_builtin_progs 1).
+       Run every build (~1 s; it rewrites the file only when its text changes): qc_passes.py, run over build\qccpp
+       after a regeneration, rewrites qc_image.cpp too, so a timestamp check skipped the new image (qcconv3). -->
+  <Target Name="QvrQcCppImage" BeforeTargets="ClCompile" AfterTargets="QvrQcCppGenerate" Condition="'$(QvrQcCpp)'=='1'">
     <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_image.py&quot; &quot;$(QvrProgsDat)&quot; &quot;$(QvrQcCppDir)qc_image.cpp&quot; --flavour $(QvrQcFlavour)" />
   </Target>
   <Target Name="QvrQcCppSources" BeforeTargets="ClCompile" AfterTargets="QvrQcCppImage" Condition="'$(QvrQcCpp)'=='1'">
