@@ -9999,3 +9999,14 @@ His words 2026-11-30: "Hit zones for lying bots should match their visual bones.
   (it never crouches by itself; the test's crouch only).
 - Review pictures (flat, Show Hit Zones; side-on then from above, before over after):
   `C:/OHWorkspace/qvr-kit/review/botliearms/botlie_review.png`.
+
+## spatialflat (agent/spatialflat)
+
+His question: spatial audio on/off in flat seems to make no difference. Cause: vr_snd_spatial is 0 Off / 1 In VR / 2 Always;
+the flat-reachable Options row ("Spatial Sound") was a 0/1 toggle, so on the desktop it flipped Off <-> "In VR", which does
+nothing without a headset (detail::wanted, vr_audio.cpp). The HRTF path itself works in flat at 2 (the listener is the
+engine's view origin/angles via VR_SndListener). Fix: the row is now the three-way "Spatial Audio" cycle (Off / In VR /
+Always (headphones)); menu_paths.txt, FEATURES.md and SETTINGS.md renamed to match. vr_menu_path_check: 0 missing.
+Measured (flat, -Sound -RealTime, music off, vr_snd_capture of vr_snd_play_dir player/pain1.wav, 2 m): off, a sound at +90
+is right ear only (left -200 dB), at 180 equal; on (2): +90 R -14.4/L -15.9 dB, -90 mirrored, rms +7 dB, spectrum changed
+(HRTF reaches both ears; the grunt is low-frequency, so the level difference is small). Default stays 1 (VR only).
