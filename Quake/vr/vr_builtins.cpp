@@ -581,16 +581,18 @@ void PF_cvar_hmake()
 // A per-player preference (vr_clientprefs.hpp): the value of the player the QC runs for (`self` when a player, else
 // `other`), the server's own when neither is a player or his have not come (a bot's, a just-joined player's: never
 // another's; single player: always the game's own, no slot has any).
+float cvarHGet(float h)
+{
+    const int i = static_cast<int>(h);
+    const cvar_t* var = cvarFromHandle(h);
+    if(var && cvarPrefs[i] >= 0)
+        return clientprefs::forQc(cvarPrefs[i], var);
+    return var ? var->value : 0.f;
+}
+
 void PF_cvar_hget()
 {
-    const int i = static_cast<int>(G_FLOAT(OFS_PARM0));
-    const cvar_t* var = cvarFromHandle(G_FLOAT(OFS_PARM0));
-    if(var && cvarPrefs[i] >= 0)
-    {
-        G_FLOAT(OFS_RETURN) = clientprefs::forQc(cvarPrefs[i], var);
-        return;
-    }
-    G_FLOAT(OFS_RETURN) = var ? var->value : 0.f;
+    G_FLOAT(OFS_RETURN) = cvarHGet(G_FLOAT(OFS_PARM0));
 }
 
 // clientpref(player, handle): cvar_hget's setting as `player` chose it (a per-player preference, multiplayer), else as
@@ -1343,3 +1345,9 @@ mem::Reset serverWorldReset{"builtins", mem::ResetEvent::ServerWorld, mem::Reset
 } // namespace
 
 } // namespace qvr::progs
+
+// The C++ QuakeC's cvar_hget (qccpp/qccpp_rt.h's qbi::cvar_hget, called straight): PF_cvar_hget's value.
+float VR_QC_CvarHGet(float h)
+{
+    return qvr::progs::cvarHGet(h);
+}

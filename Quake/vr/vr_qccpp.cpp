@@ -37,6 +37,8 @@ struct
 } qccpp; // seat-shared: the QC VM's generated progs (one VM)
 
 #ifdef QVR_QC_CPP
+void bindBuiltins (const qcvm_t *vm); // (below)
+
 unsigned fnv (unsigned h, const void *p, za::SizeT n)
 {
 	const unsigned char *c = static_cast<const unsigned char *> (p);
@@ -90,11 +92,14 @@ const QCppProgs *boundProgsCheck ()
 			if (strcmp (PR_GetString (vm->functions[i].s_name), p.functions[i].name))
 				why = "the function names differ";
 	}
+	if (!why && p.numfunctions > QCPP_MAXFUNCS)
+		why = "more functions than QCPP_MAXFUNCS";
 	if (why)
 	{
 		Con_Printf ("vr_qc_cpp: the built-in C++ QuakeC is not this progs.dat's (%s): the interpreter runs it\n", why);
 		return nullptr;
 	}
+	bindBuiltins (vm);
 	qccpp.progs = &p;
 #endif
 	return qccpp.progs;
@@ -135,7 +140,8 @@ void QCCpp_CallDynamic (qcvm_t *vm, int fnum)
 
 void QCCpp_Runaway (int s)
 {
-	qcvm->xstatement = s;
+	if (s)
+		qcvm->xstatement = s;
 	PR_RunError ("runaway loop error");
 }
 
@@ -144,6 +150,33 @@ void QCCpp_WorldError (int s)
 	qcvm->xstatement = s;
 	PR_RunError ("assignment to world entity");
 }
+
+void QCCpp_StackOverflow ()
+{
+	PR_RunError ("stack overflow");
+}
+
+// The builtins the C++ calls straight (qccpp_rt.h's qcpp_builtin), by progs function number: each one's engine
+// function, set when the generated progs is bound to the loaded one; nullptr for a builtin the interpreter's call
+// checks (an extension's: PR_CheckBuiltinExtension) or has no function for. Sized for our progs (the generated
+// table's numfunctions; boundProgsCheck refuses a bigger one).
+#ifdef QVR_QC_CPP
+builtin_t qcpp_builtins[QCPP_MAXFUNCS]; // seat-shared: the server VM's builtins (one VM)
+
+namespace
+{
+void bindBuiltins (const qcvm_t *vm)
+{
+	memset (qcpp_builtins, 0, sizeof (qcpp_builtins));
+	for (int i = 1; i < vm->progs->numfunctions && i < QCPP_MAXFUNCS; i++)
+	{
+		const int b = -vm->functions[i].first_statement;
+		if (b > 0 && b < vm->numbuiltins && !vm->builtin_ext[b])
+			qcpp_builtins[i] = vm->builtins[b];
+	}
+}
+} // namespace
+#endif
 
 extern "C" {
 
@@ -158,13 +191,14 @@ qboolean VR_QCCpp_Run (func_t fnum)
 	if (!p || fnum <= 0 || fnum >= p->numfunctions || !p->functions[fnum].fn)
 		return false;
 	qcvm_t *const vm = qcvm;
-	const int prof = vm->depth ? vm->qcpp_prof : 0, mark = vm->depth ? vm->qcpp_mark : 0;
-	vm->qcpp_prof = vm->qcpp_mark = 0;
+	const int prof = vm->depth ? vm->qcpp_prof : 0;
+	if (!vm->depth) // (latched per outermost call, as the profiler's own state: an entry and its exit take one path)
+		vm->qcpp_slow = QCCpp_SlowPath ();
+	vm->qcpp_prof = 0;
 	vm->trace = false;
 	p->functions[fnum].fn ();
 	vm->instr_total += vm->qcpp_prof;
 	vm->qcpp_prof = prof;
-	vm->qcpp_mark = mark;
 	return true;
 }
 

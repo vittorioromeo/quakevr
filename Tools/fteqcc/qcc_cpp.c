@@ -227,8 +227,12 @@ static void cg_nameset_clear (cgnames_t *s)
 static char **cg_fname; // C++ name of each function (index), NULL for builtins
 // typed signatures (step 1.8): a function with fixed parameters is a C++ function of them, returning its value
 // (`float VR_AG_Walk (float yaw, float d)`); qct::name is its thunk for the function table (the engine's calls, the
-// function values' calls: the parameters from OFS_PARM*). The value is also left in OFS_RETURN, as the VM's.
+// function values' calls: the parameters from OFS_PARM*). qcconv2: the value is returned in C++ only (the thunk leaves
+// it in OFS_RETURN for the engine).
 static unsigned char *cg_sig; // per function: typed
+// per function: a void function with a `return x;` (FTEQCC's ArrayGet* are declared void and return the element):
+// its returns keep the VM's OFS_RETURN copies (OP_DONE's too), and its callers read the value from there
+static unsigned char *cg_voidret;
 static signed char *cg_pk;	  // per function * 8: a parameter's kind (K_F, K_I, K_V)
 static signed char *cg_rk;	  // per function: the return kind, or -1 (void)
 static const char *const cg_ktype[6] = {"float", "int", "glm::vec3", "", "", "bool"};
@@ -573,7 +577,7 @@ static void cg_statement (cgbuf_t *b, int s)
 	case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59: // CALL0-8
 	{
 		const int fn = cg_callee (s);
-		if (fn > 0 && cg_df[fn].first_statement < 0)
+		if (fn > 0 && cg_df[fn].first_statement <= 0)
 			cb_printf (b, "QCPP_BUILTIN(%d, %d, %d); // %s", s, op - 51, fn, cg_fnname (fn));
 		else if (fn > 0 && cg_fname[fn])
 			cb_printf (b, "QCPP_CALL(%d, %d, %s::%s);", s, op - 51, cg_sig[fn] ? "qct" : "qc", cg_fname[fn]);
@@ -1009,6 +1013,7 @@ static int fr_ncalls, fr_nretcalls;
 static cgbuf_t fr_args[8]; // a folded call's arguments
 static cgbuf_t fr_retcall; // a call folded into the next statement: "QCALL*" without its kind letter, then "(s, f, args)"
 static int fr_retcallon, fr_retcallrk; // (fr_retcallrk: a typed callee's return kind, -1 void; -2 untyped)
+static int fr_retcallvr;			   // (the typed void callee returns through OFS_RETURN: cg_voidret)
 static int fr_argk[8];
 static int mem_constfield (int s);
 typedef struct
@@ -1155,10 +1160,11 @@ static void fr_window (int s, int op, const fracc_t acc[3], frparm_t parms[8], i
 // Call c's folding: its arguments from the window (every parameter 0..n-1 stored once, nothing spoiled; a store
 // with a call in it only beside plain copies of locals and constants, whose order around that call is free), and
 // its return value into the next statement when that one reads OFS_RETURN once beside locals and constants only.
+static int fr_retreadlater (int s); // (below)
 static void fr_callfold (int c, int op, int end, const unsigned char *label, int retw, frparm_t parms[8], int wbad,
 						 int wparmread)
 {
-	const int n = op - 51;
+	const int n = op - 51, fn0 = cg_callee (c);
 	int k, nested = 0, plain = 1;
 	fracc_t ua[3];
 	if (wbad || wparmread)
@@ -1191,8 +1197,10 @@ static void fr_callfold (int c, int op, int end, const unsigned char *label, int
 		int reads = 0, others = 1;
 		if (u >= end || !(label[u] & CG_LIVE) || (label[u] & CG_TARGET))
 			return;
-		if (!(fr_foldable (uop) || uop == 49 || uop == 50))
-			return; // (a return copies OFS_RETURN by offset: the call stays a statement before it)
+		if (!(fr_foldable (uop) || uop == 49 || uop == 50 ||
+			  (uop == 43 && cg_sig[fr_fn] && cg_rk[fr_fn] >= 0 && cg_ofs (u, 0) == OFS_RETURN)))
+			return; // (an untyped function's return copies OFS_RETURN by offset: the call stays a statement before
+					// it; a typed one returns the call's value: `return QRET(f(x));`, qcconv2)
 		fr_access (uop, retw, ua);
 		for (k = 0; k < 3; k++)
 		{
@@ -1212,6 +1220,10 @@ static void fr_callfold (int c, int op, int end, const unsigned char *label, int
 			if (ua[k].rw == 2 && !fr_isframe (cg_ofs (u, k)) && cg_ofs (u, k) < 4 && (uop != 0 && uop != 43))
 				others = 0;
 		if (reads != 1 || !others)
+			return;
+		// qcconv2: a typed or C++ builtin's value is not left in OFS_RETURN; a second reader after this one (FTEQCC's
+		// `entity g = f(); vr_agt_grunt = g;` reads OFS_RETURN twice) needs the call to store it: no fold then
+		if (fn0 > 0 && ((cg_fname[fn0] && cg_sig[fn0]) || cg_df[fn0].first_statement <= 0) && fr_retreadlater (u))
 			return;
 		fr_callv[c] = 2;
 		fr_hascall[u] = 1;
@@ -1860,8 +1872,14 @@ static void fr_r (cgbuf_t *b, int s, int which, int kind)
 			cb_puts (b, p);
 		else if (fr_retcallrk >= 0 && fr_retcallrk != K_V && kind != K_V)
 			cb_printf (b, "%s(%s)", kind == K_I ? "QI" : "QF", p);
-		else // (a void callee's OFS_RETURN, or a vector read as a float: the global after the call)
+		else if (fr_retcallrk == K_V) // (a vector read as a float: its first slot)
+			cb_printf (b, kind == K_I ? "QI(%s.x)" : "%s.x", p);
+		else if (fr_retcallrk >= 0) // (a scalar read as a vector: the slot it returns in, then the global's three)
+			cb_printf (b, "(%s(OFS_RETURN) = %s, QV(OFS_RETURN))", fr_retcallrk == K_F ? "F" : "I", p);
+		else if (fr_retcallvr) // (a void callee that returns through OFS_RETURN: ArrayGet*)
 			cb_printf (b, "(%s, %s(OFS_RETURN))", p, kind == K_F ? "F" : kind == K_I ? "I" : "QV");
+		else // (a void callee's OFS_RETURN: its OP_DONE copy, then the global)
+			cb_printf (b, "(%s, QCPP_DONEG(), %s(OFS_RETURN))", p, kind == K_F ? "F" : kind == K_I ? "I" : "QV");
 		fr_retcallon = 0;
 		return;
 	}
@@ -2034,6 +2052,69 @@ static const char *fr_retread (void)
 	return rk == K_F ? " F(OFS_RETURN)" : rk == K_I ? " I(OFS_RETURN)" : rk == K_V ? " QV(OFS_RETURN)" : "";
 }
 
+// qcconv2: a typed call at statement s whose value some later statement reads from OFS_RETURN (in statement order,
+// up to the next call or return: FTEQCC reads a call's value before its next call), so the call stores it there.
+static const unsigned char *fr_lab; // (cg_function's labels and end, for the emission's look-ahead)
+static int fr_end, fr_nretstores;
+static int fr_retreadlater (int s)
+{
+	int t, k;
+	for (t = s + 1; t < fr_end; t++)
+	{
+		const int op = (int)cg_st[t].op;
+		fracc_t acc[3];
+		if (!(fr_lab[t] & CG_LIVE))
+			continue;
+		if (op == 0 || (op == 43 && cg_ofs (t, 0) == 0))
+			return 0; // (OP_DONE's copy of globals 0-2: a void return, garbage for a non-void one)
+		fr_access (op, fr_retw (fr_fn), acc);
+		for (k = 0; k < 3; k++)
+		{
+			const unsigned o = cg_ofs (t, k);
+			if (acc[k].rw == 1 && !fr_isframe (o) && o < 4 && o + (unsigned)acc[k].w > 1)
+				return 1;
+		}
+		if ((op >= 51 && op <= 59) || op == 0 || op == 43)
+			return 0;
+		for (k = 0; k < 3; k++)
+		{
+			const unsigned o = cg_ofs (t, k);
+			if (acc[k].rw == 2 && !fr_isframe (o) && o < 4 && o + (unsigned)acc[k].w > 1)
+				return 0;
+		}
+	}
+	return 0;
+}
+
+// qcconv2: the builtins the runtime has as C++ functions (qccpp_rt.h's namespace qbi: the engine's PF_* exactly, on
+// values: no OFS_PARM*/OFS_RETURN round trip), by name and the progs' builtin number (the engine binds a numbered
+// builtin by its number, a `#0` one by its name); n: the arguments (-1: 1 to 8, min/max).
+typedef struct
+{
+	const char *name;
+	int num, n, rk, pk;
+	const char *cpp;
+} cgbi_t;
+static const cgbi_t cg_bis[] = {
+	{"random", 7, 0, K_F, K_F, "random"},	{"normalize", 9, 1, K_V, K_V, "normalize"}, {"vlen", 12, 1, K_F, K_V, "vlen"},
+	{"rint", 36, 1, K_F, K_F, "rint"},		{"floor", 37, 1, K_F, K_F, "floor"},		{"ceil", 38, 1, K_F, K_F, "ceil"},
+	{"fabs", 43, 1, K_F, K_F, "fabs"},		{"sin", 60, 1, K_F, K_F, "sin"},			{"cos", 61, 1, K_F, K_F, "cos"},
+	{"sqrt", 62, 1, K_F, K_F, "sqrt"},		{"min", 94, -1, K_F, K_F, "min_"},			{"max", 95, -1, K_F, K_F, "max_"},
+	{"cvar_hget", 0, 1, K_F, K_F, "cvar_hget"},
+};
+static int fr_nbi;
+static const cgbi_t *cg_inlinebi (int fn, int nargs)
+{
+	const char *name = cg_fnname (fn);
+	const int num = -cg_df[fn].first_statement;
+	size_t i;
+	for (i = 0; i < sizeof (cg_bis) / sizeof (cg_bis[0]); i++)
+		if (cg_bis[i].num == num && !strcmp (cg_bis[i].name, name) &&
+			(cg_bis[i].n == nargs || (cg_bis[i].n < 0 && nargs >= 1)))
+			return &cg_bis[i];
+	return NULL;
+}
+
 // A return's operand is a scalar / a vector by its def (no def: neither; the VM's 3-slot copy then).
 static int fr_scalarop (int s)
 {
@@ -2189,25 +2270,54 @@ static void fr_statement (cgbuf_t *b, int s)
 	case 0: case 43: // DONE RETURN
 	{
 		const unsigned a = cg_ofs (s, 0);
+		const int rk = cg_sig[fr_fn] ? cg_rk[fr_fn] : -1;
+		// qcconv2: a typed function returns its value in C++ (QRET: the value, then the exit), not through
+		// OFS_RETURN: its callers take the C++ value, and the table's thunk stores it there for the engine and the
+		// function values. Returns of another width than the declared type's (FTEQCC's ArrayGet* of a vector array is
+		// declared float and returns a vector) and returns of garbage (a non-void function's `return;`) keep the VM's
+		// slot copies below.
+		if (rk >= 0 && a != 0)
+		{
+			int val = 0;
+			if (a == OFS_RETURN && fr_retcallon)
+				val = 1; // (a call folded into its return)
+			else if (!fr_isframe (a))
+				val = rk == K_V ? fr_retw (fr_fn) == 3 && fr_vectorop (s) : fr_retw (fr_fn) == 1 && fr_scalarop (s);
+			else
+			{
+				const cgvar_t *v = &fr_vars[fr_var[a]];
+				val = rk == K_V ? v->kind == K_V && v->base == (int)a : v->kind != K_V;
+			}
+			if (val)
+			{
+				cb_printf (b, "return QRET(%s);", fr_op (0, s, 0, rk));
+				break;
+			}
+		}
+		if (rk < 0 && cg_sig[fr_fn] && !a && !cg_voidret[fr_fn])
+		{
+			cb_puts (b, "QCPP_LEAVE(); return;"); // (a typed void function: its thunk makes OP_DONE's copy)
+			break;
+		}
 		if (!fr_isframe (a) && a != 0 && fr_retw (fr_fn) == 1 && fr_scalarop (s))
 		{
-			const int rk = fr_retkind (fr_fn);
-			cb_printf (b, "%s(OFS_RETURN) = %s; ", rk == K_F ? "F" : "I", fr_op (0, s, 0, rk));
-			cb_printf (b, "QCPP_LEAVE(%d); return%s;", s, fr_retread ());
+			const int rk1 = fr_retkind (fr_fn);
+			cb_printf (b, "%s(OFS_RETURN) = %s; ", rk1 == K_F ? "F" : "I", fr_op (0, s, 0, rk1));
+			cb_printf (b, "QCPP_LEAVE(); return%s;", fr_retread ());
 			break;
 		}
 		if (!fr_isframe (a) && a != 0 && fr_retw (fr_fn) == 3 && fr_vectorop (s))
 		{
-			cb_printf (b, "QSETV(OFS_RETURN, %s); QCPP_LEAVE(%d); return%s;", fr_op (0, s, 0, K_V), s, fr_retread ());
+			cb_printf (b, "QSETV(OFS_RETURN, %s); QCPP_LEAVE(); return%s;", fr_op (0, s, 0, K_V), fr_retread ());
 			break;
 		}
 		if (!fr_isframe (a))
 		{
 			if (!a)
-				cb_printf (b, "QCPP_DONE(%d); return%s;", s, fr_retread ());
+				cb_printf (b, "QCPP_DONE(); return%s;", fr_retread ());
 			else
 			{
-				cb_puts (b, "QCPP_RETURNG("); cg_ofsexpr (b, s, 0); cb_printf (b, ", %d); return%s;", s, fr_retread ());
+				cb_puts (b, "QCPP_RETURNG("); cg_ofsexpr (b, s, 0); cb_printf (b, "); return%s;", fr_retread ());
 			}
 			break;
 		}
@@ -2234,7 +2344,7 @@ static void fr_statement (cgbuf_t *b, int s)
 					cb_puts (b, "; ");
 				}
 			}
-			cb_printf (b, "QCPP_LEAVE(%d); return%s;", s, fr_retread ());
+			cb_printf (b, "QCPP_LEAVE(); return%s;", fr_retread ());
 		}
 		break;
 	}
@@ -2267,34 +2377,41 @@ static void fr_statement (cgbuf_t *b, int s)
 		const int fn = cg_callee (s);
 		if (fr_callv[s]) // QCALL(s, qc::f, args), QBUILTIN(s, qb::name, args), QCALLD(s, function value, args)
 		{
+			// qcconv2: a typed function called as itself (`qc::f(a, b)`: its value in C++); a builtin, an untyped
+			// function or a function value with its arguments to OFS_PARM* (QBUILTIN: the builtin's engine function
+			// straight). No statement numbers, no profile credit: the counts credit the function itself.
 			cgbuf_t *const c = &fr_retcall;
-			int k;
+			int k, typed = 0, nargs = 0;
+			const cgbi_t *const bi = fn > 0 && cg_df[fn].first_statement <= 0 ? cg_inlinebi (fn, op - 51) : NULL;
 			c->n = 0;
-			if (fn > 0 && cg_df[fn].first_statement < 0)
-				cb_printf (c, "QBUILTIN(%d, qb::%s", s, cg_nameset_get (&cg_bnames, cg_fnname (fn), (unsigned)fn));
-			else if (fn > 0 && cg_fname[fn] && cg_sig[fn] && op - 51 < (int)cg_df[fn].numparms)
-				cb_printf (c, "QCN(%d, %d, qc::%s", s, op - 51, cg_fname[fn]); // (fewer arguments: argc, the rest below)
+			if (bi) // (a builtin the runtime has as a C++ function: qbi::vlen(v), its value returned)
+				cb_printf (c, "qbi::%s(", bi->cpp), typed = 2;
+			else if (fn > 0 && cg_df[fn].first_statement <= 0)
+				cb_printf (c, "QBUILTIN(qb::%s", cg_nameset_get (&cg_bnames, cg_fnname (fn), (unsigned)fn));
 			else if (fn > 0 && cg_fname[fn] && cg_sig[fn])
-				cb_printf (c, "QC(%d, qc::%s", s, cg_fname[fn]);
+				cb_printf (c, "qc::%s(", cg_fname[fn]), typed = 1; // (fewer arguments: the rest below)
 			else if (fn > 0 && cg_fname[fn])
-				cb_printf (c, "QCALL(%d, qc::%s", s, cg_fname[fn]);
+				cb_printf (c, "QCALL(qc::%s", cg_fname[fn]);
 			else
-				cb_printf (c, "QCALLD(%d, %s", s, fr_op (0, s, 0, K_I));
-			fr_retcallrk = fn > 0 && cg_fname[fn] && cg_sig[fn] ? cg_rk[fn] : -2;
+				cb_printf (c, "QCALLD(%s", fr_op (0, s, 0, K_I));
+			fr_retcallrk = typed == 1 ? cg_rk[fn] : typed == 2 ? bi->rk : -2;
+			fr_retcallvr = typed == 1 && cg_voidret[fn];
+			fr_nbi += typed == 2;
 			for (k = 0; k < op - 51; k++)
 			{
 				// (a typed callee's parameter in its kind: bit casts)
-				const int pk = fr_retcallrk != -2 ? cg_pk[fn * 8 + k] : fr_argk[k];
+				const int pk = typed == 2 ? bi->pk : fr_retcallrk != -2 ? cg_pk[fn * 8 + k] : fr_argk[k];
+				cb_puts (c, typed && !nargs++ ? "" : ", ");
 				if (pk != fr_argk[k] && pk != K_V && fr_argk[k] != K_V)
-					cb_printf (c, ", %s(%s)", pk == K_I ? "QI" : "QF", fr_args[k].p);
+					cb_printf (c, "%s(%s)", pk == K_I ? "QI" : "QF", fr_args[k].p);
 				else
-					cb_printf (c, ", %s", fr_args[k].p);
+					cb_puts (c, fr_args[k].p);
 			}
 			// a typed callee's parameters past the call's arguments: what the VM's entry copies, the slots' values
-			for (k = op - 51; fr_retcallrk != -2 && k < (int)cg_df[fn].numparms; k++)
+			for (k = op - 51; typed == 1 && k < (int)cg_df[fn].numparms; k++)
 			{
 				const int pk = cg_pk[fn * 8 + k];
-				cb_printf (c, ", %s(OFS_PARM%d)", pk == K_F ? "F" : pk == K_I ? "I" : "QV", k);
+				cb_printf (c, "%s%s(OFS_PARM%d)", !nargs++ ? "" : ", ", pk == K_F ? "F" : pk == K_I ? "I" : "QV", k);
 			}
 			cb_puts (c, ")");
 			if (fr_callv[s] == 2)
@@ -2303,10 +2420,26 @@ static void fr_statement (cgbuf_t *b, int s)
 				b->n--, b->p[b->n] = 0; // (no line: the tab)
 				return;
 			}
+			// a typed call's value where a later statement of the block reads OFS_RETURN (the VM's slot after the
+			// call: its return's copy, or a void function's OP_DONE copy)
+			if (typed && fr_retreadlater (s))
+			{
+				const int rk = fr_retcallrk;
+				if (rk == K_V)
+					cb_printf (b, "QSETV(OFS_RETURN, %s);", c->p);
+				else if (rk >= 0)
+					cb_printf (b, "%s(OFS_RETURN) = %s;", rk == K_F ? "F" : "I", c->p);
+				else if (fr_retcallvr)
+					cb_printf (b, "%s;", c->p); // (it leaves its value in OFS_RETURN itself)
+				else
+					cb_printf (b, "%s; QCPP_DONEG();", c->p);
+				fr_nretstores++;
+				break;
+			}
 			cb_printf (b, "%s;", c->p);
 			break;
 		}
-		if (fn > 0 && cg_df[fn].first_statement < 0)
+		if (fn > 0 && cg_df[fn].first_statement <= 0)
 			cb_printf (b, "QCPP_BUILTIN(%d, %d, %d); // %s", s, op - 51, fn, cg_fnname (fn));
 		else if (fn > 0 && cg_fname[fn])
 			cb_printf (b, "QCPP_CALL(%d, %d, %s::%s);", s, op - 51, cg_sig[fn] ? "qct" : "qc", cg_fname[fn]);
@@ -2526,6 +2659,8 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 		}
 		free (stack);
 	}
+	fr_lab = label; // (fr_retreadlater's look-ahead, in the folds and the emission)
+	fr_end = end;
 	fr_on = fr_build (fn, first, end, label);
 	if (fr_on)
 		fr_folds (first, end, label);
@@ -2549,9 +2684,9 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 	for (s = first; s < end; s++) // (each loop header's count: its block)
 		if (fr_loopn[s])
 			fr_loopn[s] = cg_blocklen (s, end, label);
-	nlive = cg_blocklen (first, end, label);
-	if (fr_on)
-		cb_printf (&body, "\tQCPP_COUNT(%d, %d);\n", nlive, first);
+	nlive = cg_blocklen (first, end, label); // (frame mode: counted by QCPP_ENTERF)
+	fr_lab = label;
+	fr_end = end;
 	cg_loadsrc (fname);
 	blockstart = 1;
 	for (s = first; s < end; s++)
@@ -2579,7 +2714,7 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 			// step 1.5: one count a call (the function's statements) and one a loop iteration (the loop's), the
 			// runaway limit checked there; `profile`, thinkcost() and instr_total read these counts
 			if (fr_loopn[s])
-				cb_printf (&body, "\tQCPP_COUNT(%d, %d);\n", fr_loopn[s], s);
+				cb_printf (&body, "\tQCPP_LOOP(%d);\n", fr_loopn[s]);
 			blockstart = 0;
 		}
 		if (blockstart)
@@ -2623,8 +2758,10 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 			blockstart = 1;
 	}
 
-	if (!cg_sig[fn])
-		cb_printf (out, "\n// %s:%d\nvoid %s ()\n{\n\t%s(%d);\n", fname, f->line, cg_fname[fn], fr_on ? "QCPP_ENTERF" : "QCPP_ENTER", fn);
+	if (!cg_sig[fn] && fr_on)
+		cb_printf (out, "\n// %s:%d\nvoid %s ()\n{\n\tQCPP_ENTERF(%d, %d);\n", fname, f->line, cg_fname[fn], fn, nlive);
+	else if (!cg_sig[fn])
+		cb_printf (out, "\n// %s:%d\nvoid %s ()\n{\n\tQCPP_ENTER(%d);\n", fname, f->line, cg_fname[fn], fn);
 	else
 	{
 		int k, o = (int)cg_df[fn].parm_start;
@@ -2655,7 +2792,7 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 		}
 		cb_puts (out, ")\n{\n");
 		if (fr_on)
-			cb_printf (out, "\tQCPP_ENTERF(%d);\n", fn);
+			cb_printf (out, "\tQCPP_ENTERF(%d, %d);\n", fn, nlive);
 		else
 		{
 			// (the global slots' frame: the parameters to OFS_PARM*, for the VM's entry to copy)
@@ -2664,14 +2801,18 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 				cb_printf (out, "\tqcpp_parm (qg, OFS_PARM%d, p%d);\n", k, k);
 			cb_printf (out, "\tQCCpp_EnterFn (vm, %d);\n", fn);
 		}
-		// its thunk (the table's: the parameters from OFS_PARM*)
-		cb_printf (&cg_thunks, "void %s ()\n{\n\tfloat *const qg = qcvm->globals;\n\t(void)qg;\n\tqc::%s (", cg_fname[fn], cg_fname[fn]);
+		// its thunk (the table's: the parameters from OFS_PARM*, the value to OFS_RETURN as the VM's return, a void
+		// function's OP_DONE copy)
+		cb_printf (&cg_thunks, "void %s ()\n{\n%s\t%sqc::%s (", cg_fname[fn],
+				   cg_df[fn].numparms || cg_rk[fn] >= 0 || !cg_voidret[fn] ? "\tfloat *const qg = qcvm->globals;\n" : "",
+				   cg_rk[fn] == K_V ? "const glm::vec3 r = " : cg_rk[fn] == K_F ? "F(OFS_RETURN) = " : cg_rk[fn] == K_I ? "I(OFS_RETURN) = " : "",
+				   cg_fname[fn]);
 		for (k = 0; k < (int)cg_df[fn].numparms; k++)
 		{
 			const int pk = cg_pk[fn * 8 + k];
 			cb_printf (&cg_thunks, "%s%s(OFS_PARM%d)", k ? ", " : "", pk == K_F ? "F" : pk == K_I ? "I" : "QV", k);
 		}
-		cb_puts (&cg_thunks, ");\n}\n");
+		cb_puts (&cg_thunks, cg_rk[fn] == K_V ? ");\n\tQSETV(OFS_RETURN, r);\n}\n" : cg_rk[fn] < 0 && !cg_voidret[fn] ? ");\n\tQCPP_DONEG();\n}\n" : ");\n}\n");
 	}
 	if (cg_ldecl.n)
 		cb_puts (out, cg_ldecl.p);
@@ -2807,7 +2948,7 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 	fr_argv = (unsigned char *)calloc (numstatements + 1, 1);
 	fr_callv = (unsigned char *)calloc (numstatements + 1, 1);
 	fr_hascall = (unsigned char *)calloc (numstatements + 2, 1);
-	fr_ncalls = fr_nretcalls = 0;
+	fr_ncalls = fr_nretcalls = fr_nretstores = fr_nbi = 0;
 	mem_build ();
 
 	// the typed signatures: fixed parameters (no varargs), as many as the progs' function has, as wide
@@ -2831,6 +2972,17 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 		cg_rk[i] = (signed char)(!t->aux_type || t->aux_type->type == ev_void ? -1 :
 								 t->aux_type->type == ev_vector ? K_V : t->aux_type->type == ev_float ? K_F : K_I);
 		cg_sig[i] = (unsigned char)ok;
+	}
+	cg_voidret = (unsigned char *)calloc (numfunctions, 1);
+	for (i = 0; i < nq; i++)
+	{
+		const int f = order[i];
+		int s2;
+		if (!cg_sig[f] || cg_rk[f] >= 0)
+			continue;
+		for (s2 = df[f].first_statement; s2 < ends[f]; s2++)
+			if (st[s2].op == 43 && st[s2].a != 0)
+				cg_voidret[f] = 1;
 	}
 
 	// qc_funcs.h: every function (the typed ones with their thunks)
@@ -2941,7 +3093,9 @@ void QCC_CppGen_Maybe (const QCC_dstatement32_t *st, const dfunction_t *df)
 
 	externs->Printf ("qcc_cpp: %d functions in %d files written to %s (hash %08x)%s\n", nq, nfiles, cg_dir, hash,
 					 cg_errors ? " WITH ERRORS" : "");
-	externs->Printf ("qcc_cpp: calls: %d with their arguments, %d of them in their reader\n", fr_ncalls, fr_nretcalls);
+	externs->Printf ("qcc_cpp: calls: %d with their arguments, %d of them in their reader, %d typed ones store their value "
+					 "to OFS_RETURN for a later read, %d builtins as C++ functions (qbi::)\n", fr_ncalls, fr_nretcalls,
+					 fr_nretstores, fr_nbi);
 	externs->Printf ("qcc_cpp: frames: %d of %d functions with C++ locals (%d keep the global slots), %d locals "
 					 "start from their global slot; %d temps folded into expressions, %d dead temp stores dropped\n",
 					 fr_nfunc - fr_nfallback, fr_nfunc, fr_nfallback, fr_ninit, fr_nfolded, fr_ndead);
