@@ -928,7 +928,7 @@ QVR_CVAR(vr_mock_refresh, "0", CVAR_NONE)
 QVR_CVAR(vr_mock_shake, "0", CVAR_NONE)
 QVR_CVAR(vr_mock_shake_turn, "0", CVAR_NONE)
 // Upscaling and foveated rendering (round 20; vr_upscale.cpp, vr_foveated.cpp, ROUND20.md (removed 2026-10-06; git history)).
-QVR_CVAR(vr_upscale, "1", CVAR_ARCHIVE)                // below vr_render_scale 1, the upscale to the headset's size: 0 bilinear, 1 AMD FSR 1 (EASU + RCAS), 2 NVIDIA Image Scaling
+QVR_CVAR(vr_upscale, "1", CVAR_ARCHIVE)                // below vr_render_scale 1, the upscale to the headset's size: 0 bilinear, 1 AMD FSR 1 (EASU + RCAS), 2 NVIDIA Image Scaling, 3 nearest (pixelated)
 QVR_CVAR(vr_upscale_sharpness, "0.5", CVAR_ARCHIVE)    // ... its sharpening, 0 none .. 1 most (FSR: RCAS 2 stops below its most at 0.1, its most at 1; NIS: its slider)
 QVR_CVAR(vr_foveated, "3", CVAR_ARCHIVE)               // fixed foveated rendering (NVIDIA variable-rate shading): 0 off, 1 conservative, 2 balanced, 3 aggressive
 QVR_CVAR(vr_foveated_debug, "0", CVAR_NONE)            // show the shading rates (yellow 2x2, red 4x4) and vr_upscale_radius (cyan) in the eyes and the mirror; on the Quest the foveation's zones (vr_gl_foveation's exactly, else vr_xr_foveation's modelled: yellow half, red a quarter of the pixels); 2: vr_xr_foveation's modelled zones on any headset (questrender)
@@ -1205,6 +1205,9 @@ QVR_CVAR(vr_keyboard_y, "-4", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_z, "18", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_size, "0.8", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_tilt, "35", CVAR_ARCHIVE)
+QVR_CVAR(vr_keyboard_min, "0", CVAR_ARCHIVE)    // minimized: only its title bar shows (the toggle at the bar's right end; kbmin)
+QVR_CVAR(vr_keyboard_flat_x, "0", CVAR_ARCHIVE) // flat: dragged from its place at the window's foot (shares of the width,
+QVR_CVAR(vr_keyboard_flat_y, "0", CVAR_ARCHIVE) // the height; its bar dragged with the mouse or the pad's cursor)
 QVR_CVAR(vr_menu_status, "1", CVAR_ARCHIVE)            // a status box in the menus' top right corner (vr_menuui.cpp): VR / mock / flat, the runtime, the resolution rendered, the target rate, fps, CPU/GPU ms, RAM/VRAM
 QVR_CVAR(vr_menu_version, "1", CVAR_ARCHIVE)           // the version box (with the Support on Ko-fi link) in the menus' bottom right corner (vr_menubrand.cpp): "Quake VR: UNLEASHED - v0.9", "by Vittorio Romeo"
 QVR_CVAR(vr_menu_link_dryrun, "0", CVAR_NONE)       // the menus' links (the version box's "Support on Ko-fi", the update notice: vr_menubrand.cpp) print the address instead of opening the browser (tests; the kit's hidden runs, QVR_TEST_HIDDEN, never open it either)
@@ -1229,6 +1232,8 @@ QVR_CVAR(vr_menu_header_scale, "1.25", CVAR_ARCHIVE)   // the VR pages' section 
 QVR_CVAR(vr_menu_minor_scale, "0.75", CVAR_ARCHIVE)    // the Advanced footer section's letters and rows over the others' (0.5 to 1: 1 as the rest)
 QVR_CVAR(vr_menu_minor_alpha, "0.65", CVAR_ARCHIVE)    // and how opaque they are (0.2 to 1)
 QVR_CVAR(vr_menu_fold_time, "0.15", CVAR_ARCHIVE)      // a fold's slide and fade, seconds (0 to 0.5: 0 at once)
+QVR_CVAR(vr_menu_filter_panel, "1", CVAR_ARCHIVE)      // the settings pages' filter panel right of the scrollbar, where the canvas has room (vr_menu_filter.inc; 0: none)
+QVR_CVAR(vr_menu_other_mode, "0", CVAR_ARCHIVE)        // the other mode's rows (VR only on a flat screen, flat only in the headset): 0 greyed out, 1 hidden (the filter panel's Grey/Hide)
 QVR_CVAR(vr_menu_folded, "", CVAR_ARCHIVE)             // the folded sections, "page title|section header" separated by ';' (written as they fold; a row reached by path, search or menu_vr unfolds its section)
 QVR_CVAR(vr_menu_wheel_scroll, "0.25", CVAR_ARCHIVE)  // the mouse wheel on a menu with a scroll bar: a notch scrolls this part of the rows shown (0 to 1; 0: it moves the selection a row, as before)
 QVR_CVAR(vr_menu_big_hl_alpha, "0.14", CVAR_ARCHIVE)  // that soft bar's opacity at its middle (0.02 to 0.5; 0.14 the small rows' bar's, about 0.31 before 2026-11-13)
@@ -2785,6 +2790,10 @@ QVR_CVAR(vr_flat_grade_saturation, "1.05", CVAR_ARCHIVE) // ... colourfulness (1
 QVR_CVAR(vr_flat_vignette, "0.3", CVAR_ARCHIVE | QVR_OWN)        // flat-screen vignette: the corners darkened by this much (0 off; not the headset's comfort vignette)
 QVR_CVAR(vr_flat_vignette_size, "0.5", CVAR_ARCHIVE | QVR_OWN)   // ... how far in from the corners it reaches (0.05 .. 1)
 QVR_CVAR(vr_flat_taa, "0", CVAR_ARCHIVE)               // flat-screen temporal anti-aliasing: the eyes' TAA (vr_temporal.cpp; vr_taa_sharpen, vr_taa_blend) on the window's view; the window drops its MSAA (vid_fsaa) while on
+// The window's render scale (flatscale; vr_upscale.cpp, R_WarpScaleView): its 3D view drawn at this scale a side (0.25 .. 2; above 1 its scene targets are made larger) and brought to the window by vr_flat_upscale; the HUD and menus at the window's size. Replaced Ironwail's r_scale (an old r_scale N: 1/N with Nearest, configVersion 227).
+QVR_CVAR(vr_flat_render_scale, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_flat_upscale, "1", CVAR_ARCHIVE)           // ... the upscale (vr_upscale's choices): 0 bilinear, 1 AMD FSR 1, 2 NVIDIA Image Scaling, 3 nearest (pixelated)
+QVR_CVAR(vr_flat_upscale_sharpness, "0.5", CVAR_ARCHIVE) // ... its sharpening (FSR, NIS), 0 none .. 1 most
 // Temporal anti-aliasing in the eyes (vr_temporal.cpp, docs/vr-port/TEMPORAL.md): motion vectors, jitter, a per-eye history
 QVR_CVAR(vr_taa, "0", CVAR_ARCHIVE)                    // 1: temporal anti-aliasing (replaces MSAA in the eyes)
 QVR_CVAR(vr_taa_sharpen, "0.3", CVAR_ARCHIVE)          // sharpening after the resolve (0 off; 1 strong)
@@ -2810,7 +2819,7 @@ QVR_CVAR(vr_portals_maxviews, "4", CVAR_ARCHIVE) // visible destination scenes p
 QVR_CVAR(vr_portals_recursion, "2", CVAR_ARCHIVE) // views within views: how many more gates deep a gate seen through a gate shows where it leads (0 none: its faces left out, as before; 1..3)
 QVR_CVAR(vr_portals_recursion_views, "2", CVAR_ARCHIVE) // ... the gates shown so within a view through a gate, 1..8 (deeper: the nearest and largest alone)
 QVR_CVAR(vr_portals_recursion_max, "4", CVAR_ARCHIVE) // ... at most this many views within views for an eye (the gate looked at most first), 0..64
-QVR_CVAR(vr_portals_recursion_scale, "2", CVAR_ARCHIVE) // ... each gate deeper drawn at this many times fewer pixels a side (1..4; r_scale for that view)
+QVR_CVAR(vr_portals_recursion_scale, "2", CVAR_ARCHIVE) // ... each gate deeper drawn at this many times fewer pixels a side (1..4; r_refdef.scale for that view)
 QVR_CVAR(vr_teleporter_self_head, "1", CVAR_ARCHIVE) // your body seen through a teleporter has its head (the eyes' own views never draw it): 0 headless there too
 QVR_CVAR(vr_teleporter_surface_size, "1", CVAR_ARCHIVE) // entrance shimmer's visual size; collision aperture is unchanged
 QVR_CVAR(vr_teleporter_surface_opacity, "0.5", CVAR_ARCHIVE) // entrance shimmer's share over the portal view

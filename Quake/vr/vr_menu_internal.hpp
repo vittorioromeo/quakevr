@@ -261,6 +261,10 @@ struct Item
     // In a folded section (vr_menu_fold; set on the built page by applyFolds, vr_menu.cpp): no height, not reached by
     // the cursor's steps; selected anyway (a path, Search, menu_vr), its section unfolds.
     bool folded{false};
+    // Left out by the page's filter panel (its text matches nothing of it, or the other mode's rows hidden:
+    // vr_menu_other_mode; set on the built page by applyFilter, vr_menu_filter.inc): no height, no gap, not reached by
+    // the cursor's steps, not drawn. A header too, when nothing of its section is shown.
+    bool hidden{false};
 
     // An icon picker (iconPicker(): a cycle; vr_menu_icons.inc; archive/ROUND25.md, "iconpick"): one picture a choice (`icons`,
     // as many as `choices`), side by side under the label, each choice's name under its picture; the picked one lit,
@@ -535,7 +539,6 @@ void calibrateHeight();
 [[nodiscard]] Item classSlider(const char* label, cvar_t& cvar, float from, float max, float step, const char* format);
 [[nodiscard]] Item command(const char* label, const char* text);
 [[nodiscard]] Item classic(const char* id, const char* label = nullptr); // Ironwail's option "OPT_..." (menumerge)
-void rememberScreenReturn(); // leaving the page for one of Ironwail's screens or the bind setup: their Back returns here
 [[nodiscard]] Item keyRow(const char* label, cvar_t& cvar); // a key's bind name in a string cvar
 [[nodiscard]] Item byMode(Item vr, Item flat, const char* label = nullptr); // one row, the active mode's setting (optfix)
 [[nodiscard]] Item cycle(const char* label, cvar_t* cvar, za::Vector<Choice> choices);

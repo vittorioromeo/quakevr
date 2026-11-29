@@ -108,7 +108,7 @@ typedef struct
 
 	float		basefov;
 	float		fov_x, fov_y;
-	int			scale;
+	float		scale;				// QVR (flatscale): the view drawn at 1/scale of vrect a side (1 / vr_flat_render_scale in the window; a gate's view deeper: portals::scaleAt)
 } refdef_t;
 
 
