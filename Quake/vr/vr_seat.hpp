@@ -133,6 +133,8 @@ enum class Part
                     // drawn gun and the key-pose lock (split21: all of it)
     // split21 (next merged with the features of 11-27/28):
     AttachSeen,    // vr_view.cpp: the attachments the seat drew last frame (vr_attach_report: "yours" are its own hands')
+    // armfloat2:
+    GruntArmour,   // vr_agarmor.cpp: the plates (and joints' leather) the seat's relink added
     Count
 };
 

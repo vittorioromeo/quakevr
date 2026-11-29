@@ -160,6 +160,10 @@ void init(); // the commands (vr_agarmor_info, _check, _rebuild, _set)
 // armfloat: the pieces seat `seat`'s last relink drew on entity `num` while it has a ragdoll published but with bones
 // not its ragdoll's (a live or last pose: the plates standing where it died, the body lying). 0: none such.
 [[nodiscard]] int drawnOffRagdoll(int seat, int num);
+// armfloat2: plate (or joints' leather) draws in seat `seat`'s pass of an entity its own relink did not make this frame
+// (another seat's, or a slot past its count: drawn unposed, the suit standing in its rest pose where the body's entity
+// is). Counted since the game started; a test reads its growth.
+[[nodiscard]] int strayDraws(int seat);
 // ... and what it drew on `num`: 1 a ragdoll published, 2 posed by its ragdoll, 4 any plate drawn.
 [[nodiscard]] int drawnFlags(int seat, int num);
 
