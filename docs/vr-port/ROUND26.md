@@ -6977,3 +6977,39 @@ preserved, always one free holster; his decision the same day: reloading needs a
   before taking its marker with that light; its share line says "undrawn: its light reckoned here". Test 234 unchanged.
 - **Tests**: `vr_agrunt_test 234` drawn and undrawn (vr_mock_fast 2) 5/0, x0.33 dim against x1.00 lit both ways;
   238 and mp_elite as before.
+## qc2cpp4: the whole suite under vr_qc_cpp 1, the generated C++ MSVC /W4 clean, the conversion plan (branch agent/qc2cpp4, 2026-11-29)
+
+Follows "qc2cpp3". His decision (2026-11-28): convert the QuakeC to C++ anyway, for maintainability; the conversion
+itself waits for splitscreen (agent/split). Nothing converted here.
+- **The whole suite in both modes** (QVR_QC_CPP=1 Release build, `QVR_QC_CPP_RUN=0|1`, run_baseline, 2 lanes, in
+  chunks under 40 min: suite 47, agrunt 96 + 132, console+scripts 46 = all 321 verdict cases; eval is parked and
+  bench is timing): 317 equal on the first pass (the same verdicts and counts; the failures the same in both:
+  reload_front 31/3, reload_pouchgren 11/4, scenario_check, agrunt 20/65/71/92/202, agrunt_231 timeout, arena_5,
+  np_1, ragdoll_stagger 53/4). 4 differed, each rerun 3 more times in both modes, all flaky in the interpreter too
+  or varying within the C++ runs themselves:
+  - flash_grab (part 9, "timing" at timescale 0.3): failed 2 of 4 with 0, 1 of 4 with 1.
+  - reload: 111/5 in all 4 C++ runs; 109/7, 111/5, 110/6, 111/5 with 0 (the extra ones: "the hand on the open
+    barrels turns down", "the same swings with shells", "the super shotgun's blood stays on it").
+  - agrunt_206 (a knight disarmed takes its shotgun up in 20 s): failed 4 of 4 with 0, 3 of 4 with 1 (the one pass
+    was in the pooled run; alone it fails in both).
+  - ragdoll_guard ("guards its head (staggering)"): failed 1 of 4 with 1, 0 of 4 with 0; on test_flaky.txt (4/5).
+  No generator or runtime bug found. Times at 2 lanes: suite 26.8/34.0 min (1/0), agrunt 8.3+11.5 / 9.6+11.8,
+  console+scripts 12.6/16.9: ~60 min a mode in C++, ~72 with the interpreter (chunks run one after another).
+- **Warnings:** the engine's own Release flags (clang-cl /W3 /WX) always built the generated files clean (they would
+  fail the build otherwise); clang-cl /W4 too (0). MSVC's compiler (cl.exe 14.52, `/O2 /W4`, every file compiled):
+  only C4702 "unreachable code" (statements after a `return` that no jump reaches: QuakeC's implicit return after an
+  explicit one), plus the engine header's C4201 (nameless unions in glquake.h, not the generated code). The generator
+  now works out which statements any path reaches and writes only those (labels only for jumps from them), so the C++
+  has no unreachable code and no unused labels: MSVC /W4 0 warnings over all 821 files (192 s, 4 at once); progs.dat
+  byte-identical, the same progs hash (912655a8). Builtin calls now name the builtin in their comment (with -O3 the
+  progs' function table has no names for builtins; the compiler's own name is used). fteqcc64.exe rebuilt (README:
+  the new SHA-256).
+- **The plan:** docs/vr-port/QC_TO_CPP.md section 6: freeze and re-prove; the readable pass in the generator (control
+  flow, temps, locals and parameters, typed access, counting, types; each re-proven); the built-in progs image
+  (PR_LoadProgs from generated data: saves, MP and name lookups unchanged); the source switch (QC/, progs.src,
+  progs.dat and the QuakeC build steps leave; Quake/game/); QC-only tools and tests; packaging; cleanup passes in
+  order. ~10-15 worker days, a few hours of machine time.
+- Not fixed (not mine): `Misc/quakevr/testbatch/run_batch.sh` line 20 printed "operand expected" (an empty start
+  time) in one reload run that then took 1126 s instead of ~70.
+- Scripts (worktree scratch, not committed): q4_suite.sh, q4_rerun.sh, q4_cmp.py, q4_gen.sh, q4_warn*.sh,
+  q4_msvc_all.sh.
