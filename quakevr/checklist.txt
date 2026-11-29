@@ -16,20 +16,11 @@ Quest standalone, SpaceWarp on: swing a gun with an ammo screen quickly side to 
 Quest standalone, SpaceWarp on: in the close-up gib fight, turn and strafe near walls; note whether black squares still appear (known open) and whether the framerate holds without hitches with SpaceWarp: GPU Share at 0.6. {test:quest_gibfight}
 Flat-screen or VR: AD's crossbow knight has his own pose keys now (Rig Studio kind "AD Crossbow Knight", seeded from the AD Knight keys): open the Rig Studio on a crossbow knight, change a key, and check the death guard holding the same gun does not move (and the other way round); the grips stay shared by both {test:adrigs_twohand}
 Flat-screen or VR: your Rig Studio grips and IK stretch are the defaults now (and promote on every ship): a fresh config should hold every armed humanoid's guns as your current settings do {test:ad_knights_armed}
-Flat-screen: AD's Widowmaker, AD's Plasma Gun and Dwell's Rotary Shotgun now have their own procedural reloads (R): the Widowmaker's port turned to the free hand for handfuls of shells, the Plasma Gun's cell swapped at its side well, the Rotary as the Widowmaker into its gauntlet's port; initial keys for tuning in the Reload Studio (Gun: widowmaker, plasmagun, rotaryshotgun) {test:flat_proc_reload_new}
 Flat-screen or VR: stick the bayonet shotgun in a grunt, hold the trigger and let go of the gun right as it fires: the stuck gun's firing animation finishes on its own and no muzzle flash stays on it. {test:attach_bayonet}
-Flat-screen or VR: load your 2026-11-29 quicksave: the nailgun in your hand shows its dagger bayonet again and V/melee stabs with it. {test:attach_dagger}
 Quest standalone: stand at arm's length from a grunt and look at it, then melee it: the frame rate holds better than before, and the grunt's skin looks the same apart from a little less relief. {test:quest_gore_close}
 Quest standalone: rocket a group of grunts: the gore burst no longer freezes a frame for long; the blood on nearby bodies may appear over a fraction of a second rather than at once. {test:quest_gore_close}
 Quest standalone: blasts and gibbing make fewer particles and leave fewer small gibs lying about than on the PC (0.6x); it still reads as a gory hit. {test:quest_gore_close}
 Flat-screen: in splitscreen, stand facing the other seat's player, then crouch: his feet rest on the floor, not sunk into it (they sat about 2.6 units under it before). {test:split_coop}
-Flat-screen: look down at your own feet standing, crouched and walking on a flat floor: the soles touch the floor; the legs look a touch shorter than before (they now fit Quake's eye height). {test:split_coop}
-Flat-screen: super nailgun procedural reload: no jump right after the magazine ejects, nor as the return starts (the gun stays put in its stance). {test:reloadstudio_return_test}
-Flat-screen: grenade launcher reload: the move into the "reach" pose is smooth to its end (no little jump near the end). {test:reloadstudio_return_test}
-Flat-screen: every two-handed gun's reload (grenade launcher, rocket launcher, shotguns, nailguns): the "return" ends with the off hand gripping the 2H hotspot, turned as when you hold it, in play and in the Reload Studio. {test:reloadstudio_return_test}
-Flat-screen: Reload Studio "Reset Gun" gives your tweaked keys (the shipped defaults), and the proximity launcher's reload matches the grenade launcher's. {test:reloadstudio_match_test}
-Flat-screen: super shotgun procedural reload with the gun already broken open (fire both barrels, wait for it to open, then R): the off hand leaves the fore-end for the pouch with no sudden wrist twist. {test:flat_ssg_break}
-Flat-screen: Dwell's Rotary Shotgun in the Reload Studio: the shell handful in the locked "carry" key sits at the gauntlet's port where a real reload puts it, also after a reload whose last shell went in alone. {test:flat_proc_reload_new}
 VR: Graphics > Models > Lean Monster Shading On, then walk up to a grunt in e1m1: skins, blood, glows and the elite mark look right, only flatter, and the frame rate is no worse than Off {test:quest_gore_close}
 VR: on the Quest, walk up to two or three grunts in e1m1 with your head torch on until they fill your view: the frame rate holds; armoured grunts up close are the heaviest case (the next lever) {test:quest_gore_close}
 VR: Graphics > Models > Near Models First at 160, then stand close to grunts and an ogre: the picture is exactly the same as at 0 (nothing drawn through anything) {test:quest_gore_close}
@@ -77,19 +68,8 @@ Join a coop game from the Quest standalone and have the PC host change level: yo
 ## Looks: holster bob
 ## Holster menu (TAB)
 ## Procedural reload (R) by gun family
-Flat-screen: reload the shotgun, nailgun, super nailgun and rocket launcher with R (procedural reload): after the last shell or magazine goes in, the free hand goes straight from the gun to its two-handed grip, never back down to the side of the body first. {test:flat_proc_reload}
-Flat-screen: reload the nailgun, super shotgun, revolver, thunderbolt and nail pistol with R, then lock each gun's take and carry keys in the Reload Studio: the hand holds the shells or magazine with the same wrist turn and fingers in both (the nailgun's with no 20-degree wrist twist in the real reload). {test:flat_proc_reload}
-Flat-screen: in the Reload Studio lock the super shotgun's and the revolver's keys after the break open / open: the gun is drawn broken open / swung out (the revolver's spent shells gone); lock the super nailgun's keys after the eject: the magazine is drawn out and the gun sits where a real reload holds it, the free hand at the pouch in the same place, as in a real reload. {test:flat_proc_reload}
-Flat-screen: empty the super shotgun (both barrels) and reload: the gun goes from its broken-open pose to the first key's pose smoothly, then compare with the Reload Studio's lock on the same key (vr_flat_prl_lock_open 1): the gun's turn should match midway, not lag. {test:flat_proc_reload}
 ## Reload Studio and speed
 ## Dual reload (two guns)
-Flat-screen: with a shotgun in each hand, fire both empty and press R: the left gun goes into the left hip holster, the left hand reloads the right gun, the guns trade places at the hips, the right hand reloads the left gun and draws its own back; does it read naturally, and are the trip times right? {test:flat_dual_reload}
-Flat-screen: dual reload with only one gun empty (fire one, R): only that gun is reloaded, the other is holstered just long enough and comes back to the same hand. {test:flat_dual_reload}
-Flat-screen: fire mid-way through a dual reload: it stops and the holstered gun is drawn back into its empty hand; nothing lost, the ammo count right. {test:flat_dual_reload}
-Flat-screen: fill every holster (TAB) and press R with two guns: a short message and a knock, no gun moves or drops. {test:flat_dual_reload}
-Flat-screen: dual reload with two nailguns and with two nail pistols (walk over them with empty hands): magazines in and out of each, each gun back in its own hand. {test:flat_dual_reload}
-Flat-screen: reload the shotgun and the super shotgun with R and watch the free hand: it leaves the gun's hotspot smoothly over the first key, as the Reload Studio's Play shows it, and on the way to the shells and back up to the port it follows the keys' path (no rise of a few units above it just after it takes the shells). {test:flat_proc_reload}
-Flat-screen: reload the super nailgun with R: as the magazine drops out, the gun hand eases forward with the eject key, the same as the Reload Studio's lock on that key midway and at its end. {test:flat_proc_reload}
 
 [3. Tutorial and VR interface]
 ## Tutorial
@@ -109,7 +89,6 @@ Take the spear and grab its shaft with your other hand a little off the shaft (a
 With the spear or the Crystal Lance held in both hands, move your other hand up and down the shaft while gripping: the drawn hand stays where it grabbed (Other Hand Fixed on Poles, on by default; turn the option off in Physics and Interaction and it slides again); thrust it into the grunt so it sticks: your other hand stays on the shaft where it was, round it, and does not let go or jump to another spot. {test:spear}
 Swing the spear (and the Crystal Lance) so its shaft, not the head, hits a grunt: a wooden knock and a dent, nothing stuck in it, less damage than the head; swing the shaft low and level across its shins and it is swept off its feet, while a sweep with the spear's head cuts instead; the head still stabs and sticks. {test:spear}
 ## Bayonet and dagger mounts (nailgun, launchers, other guns)
-Flat-screen or VR: put your dagger on the nailgun, the launchers, the thunderbolt, the Plasma Gun, the burst rifle, the laser rifle and the revolver (Daggers as Bayonets): the blade runs level under the muzzle, its guard just behind the gun's front, nothing sinking into the gun. {test:attach_bayomounts}
 ## Bayonet and dagger on the shotguns
 Flat-screen or VR: put the bayonet on the shotgun and throw it point first at a grunt: it flies and hits by the bayonet and sticks by its point, and dropped on the floor it lies on the bayonet instead of passing it through the floor. {test:attach_bayonet}
 Hold a bayonet in your left hand and bring its socket under the shotgun's muzzle: it snaps on, nothing comes off by itself and the two-handed grip works; grip it with the empty hand and press B/Y there: it comes off into that hand. The same on the super shotgun. Weapon Offsets > Attachments with the shotgun in hand: the bayonet shows on the gun; move it with the sliders until it sits right under the barrel. {test:attach_bayonet}

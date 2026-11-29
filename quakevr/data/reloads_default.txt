@@ -897,7 +897,7 @@ reload proxlauncher
         ease smooth
         hand mouth
         hand_ofs 0 0 0
-        hand_rot 0 0 60.5
+        hand_rot 6.76966 84.4376 50.0597
         arc 4
         approach 3
         gun_rot -39.4633 41.9369 6.67434
@@ -913,7 +913,7 @@ reload proxlauncher
         ease smooth
         hand dest
         hand_ofs 0 0 0
-        hand_rot 0 0 60.5
+        hand_rot -6.4535 88.9696 45.5464
         arc 0
         approach 0
         gun_rot -39.4633 41.9369 6.67434
@@ -1243,8 +1243,8 @@ reload widowmaker
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 90 27 5
+        hand_ofs 1.32784 0.5 3.36129
+        hand_rot 60.4031 -2.30213e-06 -22
         arc 0
         approach 0
         gun_rot -10 40 -25
@@ -1260,7 +1260,7 @@ reload widowmaker
         ease smooth
         hand mouth
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot 5.28457 66.9281 -116.09
         arc 3
         approach 1.5
         gun_rot -10 40 -25
@@ -1276,7 +1276,7 @@ reload widowmaker
         ease smooth
         hand dest
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot -15.3383 81.0269 -121.528
         arc 0
         approach 0
         gun_rot -10 40 -25
@@ -1291,8 +1291,8 @@ reload widowmaker
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 90 27 5
+        hand_ofs 1.07288 0.5 3.18793
+        hand_rot 64.589 -2.6497e-06 -22
         arc 3
         approach 0
         gun_rot -10 40 -25
@@ -1348,8 +1348,8 @@ reload rotaryshotgun
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 90 27 5
+        hand_ofs 1.63318 0.5 2.73623
+        hand_rot 60.4997 -2.30898e-06 -22
         arc 0
         approach 0
         gun_rot -5 30 -35
@@ -1365,7 +1365,7 @@ reload rotaryshotgun
         ease smooth
         hand mouth
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot -6.59232 56.494 -74.1661
         arc 3
         approach 1.5
         gun_rot -5 30 -35
@@ -1381,7 +1381,7 @@ reload rotaryshotgun
         ease smooth
         hand dest
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot -0 61.7374 -86.9996
         arc 0
         approach 0
         gun_rot -5 30 -35
@@ -1396,8 +1396,8 @@ reload rotaryshotgun
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 90 27 5
+        hand_ofs 0.942731 0.5 2.366
+        hand_rot 68.474 -3.09876e-06 -22
         arc 3
         approach 0
         gun_rot -5 30 -35
@@ -1441,7 +1441,7 @@ reload plasmagun
         hand_rot 0 0 0
         arc 0
         approach 0
-        gun_rot -10 40 -15
+        gun_rot -10 40 -31.6846
         gun_ofs 3 -1 -1.5
         action none
         if always
@@ -1457,7 +1457,7 @@ reload plasmagun
         hand_rot 0 0 0
         arc 0
         approach 0
-        gun_rot -10 40 -40
+        gun_rot -10 40 -31.6846
         gun_ofs 3 -1 -1.5
         action eject
         if closed
@@ -1469,11 +1469,11 @@ reload plasmagun
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 90 27 5
+        hand_ofs 0.952045 0.5 2.45635
+        hand_rot 56.5179 -2.06101e-06 -22
         arc 0
         approach 0
-        gun_rot -10 40 -15
+        gun_rot -10 40 -31.6846
         gun_ofs 3 -1 -1.5
         action none
         if always
@@ -1485,11 +1485,11 @@ reload plasmagun
         gun_time 0
         ease smooth
         hand pouch
-        hand_ofs 0 0.5 1
-        hand_rot 90 27 5
+        hand_ofs 0.944336 0.5 2.42506
+        hand_rot 51.0666 -1.80932e-06 -22
         arc 0
         approach 0
-        gun_rot -10 40 -15
+        gun_rot -10 40 -31.6846
         gun_ofs 3 -1 -1.5
         action take
         if always
@@ -1502,10 +1502,10 @@ reload plasmagun
         ease smooth
         hand mouth
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot -42.076 0 -0.141706
         arc 3
         approach 4
-        gun_rot -10 40 -15
+        gun_rot -10 40 -31.6846
         gun_ofs 3 -1 -1.5
         action none
         if always
@@ -1517,11 +1517,11 @@ reload plasmagun
         gun_time 0
         ease smooth
         hand dest
-        hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_ofs 0 -0.647355 0.19
+        hand_rot -22.0803 0 9.5767
         arc 0
         approach 0
-        gun_rot -10 40 -15
+        gun_rot -10 40 -31.6846
         gun_ofs 3 -1 -1.5
         action insert
         if always
