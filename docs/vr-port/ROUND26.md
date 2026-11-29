@@ -8430,6 +8430,32 @@ Follows questspikes5 (worn plates without undersides, `vr_agarmor_worn_faces` 1 
 - **Open:** temps reused for unrelated values share a C++ local (web splitting); FTEQCC's logic-op `&&`/`||` form;
   builtins still through OFS_PARM*; `int` for flags not proven anywhere yet; the statement numbers in calls only serve
   PR_RunError's trace. Speed not measured (Release, low-impact runs).
+## rsdual: no two-handed grab through a flat dual reload; the Reload Studio's ImGui ID clash and a sweep of every ImGui tool (branch agent/rsdual, 2026-11-30)
+
+His words 2026-11-30 (kit `scratch/fb1127n/words_1130a.md`) items 2 and 4.
+- **Dual reload, the 2H grab (4)**: cause: the client never knew a dual reload's plan was on; it saw only the holster trips'
+  bits. Between them one hand is free, so flat play treated the gun left in the other hand as an ordinary one-handed long gun:
+  the stance came on as soon as the first put trip ended (vr_flatsight.cpp twoHandGun: a free hand, and a procedural reload's
+  hand counts as free), stayed on through each reload, and in the pauses (step 3, and step 6 just before the last draw) the
+  stance's look put the free hand fully on the gun's hotspot (look 1.00, stance 1.00; 347 of the plan's ~380 frames for two
+  shotguns); then the hand let go to draw the holstered gun. Fix: the server adds `FLATRELOAD_DUALPLAN` (1 << 15,
+  vr_protocol.hpp) to STAT_QVR_FLATRELOAD while the player's `.vr_fdrl_step` is not 0 (vr_server.cpp VR_CalcStats, new field
+  vr_fdrl_step in vr_fields.inc; QC unchanged), from the first trip to the last draw or the interruption. The client's
+  `flatreload::dualPlan()` then keeps both guns one-handed: no stance or look (twoHandGun), no grip pin (gripWanted, the
+  procedural reload's return to the pinned grip), no vr_twohand hold (twohand flatLetsGo). Over MP the bit is a normal stat.
+- **Check**: `vr_flat_reload_debug 1` prints `flat dual reload: client: plan on`, the first frame of the plan with a hand on a
+  two-handed grip (look, pin, stance or hold, any share above 0), and the count at `plan off`. dualreload_check.py adds
+  "<case> one-handed" for every case that sees the plan (and requires the bit for the whole-plan cases).
+- **ImGui IDs (2)**: the Reload Studio's Timeline "Speed" and Reload "Speed" had one ID; each of its sections (Camera,
+  Timeline, Reload, Keys, Key) now has its own ID scope. `vr_imgui_idcheck 2` (new; Debug > Tools > ImGui ID Check: Every
+  Header Open) also opens every closed header and tree node (the window's state storage), so what is under them is checked.
+  Swept with it: the Reload, Dazzle, Weapon and Armour studios, the Arena Wave Editor, the Rig Studio (Outliner, Properties,
+  Timeline, Tools, Sequence, Pose Studio Data, Help, Preferences, Range of Motion): the Reload Studio's Speed was the only
+  clash. Not reached: tabs not selected by default (the Rig Studio's Grips: its labels read, no clash) and rows only some keys
+  or tools show. The Pose Studio is a menu page, not ImGui.
+- **Tests**: `Misc/quakevr/dualreload_test.sh` (dualreload_check.py) 32 cases plus 30 one-handed checks, 0 failed (before
+  the fix: 347 frames on a grip in m_sg_stand); `Misc/quakevr/imgui_idsweep.sh <tree>` (new) 6/0 ("imgui_idsweep: N passed,
+  M failed"; before the fix the Reload Studio's Speed named).
 
 
 ## cltags: checklist tags and the Checklist menu's tag filter (branch agent/cltags, 2026-11-30)

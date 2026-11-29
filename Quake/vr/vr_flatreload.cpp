@@ -22,6 +22,8 @@
 #include "vr_cvars.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
+#include "vr_flatsight.hpp"
+#include "vr_twohand.hpp"
 #include "vr_tunables.hpp"
 #include "vr_engine.hpp"
 #include "vr_seat.hpp"
@@ -77,6 +79,10 @@ struct ReloadState
     bool ammoDown{false};  // N (vr_flat_key_ammo), last frame
     int presses{0};
     double lastTime{-1e9};
+    // rsdual's check (vr_flat_reload_debug): the dual reload's plan as last seen, its frames with a hand on a two-handed grip.
+    bool plan{false};
+    int planGrip{0};
+    float planMost[4]{}; // the most of the look, the pin, the stance and the hold
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4a): the current seat's (seat::Part::FlatReload)
@@ -183,6 +189,56 @@ void report_f()
         Con_Printf("flatreload: %s hand: open %d kind %d share %.2f, turned %.1f %.1f %.1f, moved %.1f %.1f %.1f\n", handName(h),
             o.open ? 1 : 0, o.kind, geom::smooth01(o.amount), o.rot.x, o.rot.y, o.rot.z, o.move.x, o.move.y, o.move.z);
     }
+}
+
+// rsdual's check (vr_flat_reload_debug; dualreload_test.sh, dualreload_check.py): while the dual reload's plan is on, any frame
+// with a hand on a two-handed grip -- the stance's look or turn, the grip's pin, vr_twohand's hold -- said at once (its first),
+// and the count when the plan ends. Last frame's pose (flatsight and twohand run after this).
+void planCheck(int bits)
+{
+    const bool plan = (bits & protocol::FLATRELOAD_DUALPLAN) != 0;
+    if(!vr_flat_reload_debug.value)
+    {
+        rs().plan = plan;
+        return;
+    }
+    if(plan && !rs().plan)
+    {
+        rs().planGrip = 0;
+        rs().planMost[0] = rs().planMost[1] = rs().planMost[2] = rs().planMost[3] = 0.f;
+        Con_Printf("flat dual reload: client: plan on (one-handed till it ends)\n");
+    }
+    if(!plan && rs().plan)
+    {
+        Con_Printf("flat dual reload: client: plan off, %d frames on a two-handed grip (most: look %.2f pin %.2f stance %.2f hold %.0f)\n",
+            rs().planGrip, rs().planMost[0], rs().planMost[1], rs().planMost[2], rs().planMost[3]);
+    }
+    rs().plan = plan;
+    if(!plan)
+    {
+        return;
+    }
+    bool any = false;
+    for(int h : {HAND_OFF, HAND_MAIN})
+    {
+        const float share[4] = {flatsight::lookShare(h), flatsight::pinShare(h), flatsight::stanceShare(h), twohand::helping(h) ? 1.f : 0.f};
+        const float most = za::max(za::max(share[0], share[1]), za::max(share[2], share[3]));
+        if(most <= 0.f)
+        {
+            continue;
+        }
+        if(rs().planGrip == 0 && !any)
+        {
+            Con_Printf("flat dual reload: client: 2H grip in the plan: %s hand look %.3f pin %.3f stance %.3f hold %.0f (trips %d)\n",
+                handName(h), share[0], share[1], share[2], share[3], (bits >> 7) & 3);
+        }
+        any = true;
+        for(int i = 0; i < 4; i++)
+        {
+            rs().planMost[i] = za::max(rs().planMost[i], share[i]);
+        }
+    }
+    rs().planGrip += any ? 1 : 0;
 }
 
 } // namespace
@@ -294,6 +350,7 @@ void frame(bool on)
             }
         }
     }
+    planCheck(bits);
 }
 
 // Each frame (from frame): each hand's open pose eased in over its In Time while the server says the gun is open, out
@@ -399,6 +456,11 @@ void apply(hands::State& s)
 bool busy(int h)
 {
     return h >= 0 && h < 2 && (rs().trip[h].bit || rs().trip[h].amount > 0.f);
+}
+
+bool dualPlan()
+{
+    return flatplay::active() && (cl.stats[protocol::STAT_QVR_FLATRELOAD] & protocol::FLATRELOAD_DUALPLAN) != 0;
 }
 
 float openShare(int h)

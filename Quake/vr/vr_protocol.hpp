@@ -33,6 +33,11 @@ inline constexpr int U_QVR_SSGOPEN = 1 << 21;      // byte: a super shotgun prop
 // next think; U_LERPFINISH keeps its think's time, for its frames' lerp.
 inline constexpr int U_QVR_MOVEFRAME = 1 << 22;
 
+// STAT_QVR_FLATRELOAD's bit for a flat dual reload's plan (QC vr_flatdualreload.qc .vr_fdrl_step not 0), from its first trip
+// to its last draw or its interruption: the client keeps the free hand off the two-handed grip (rsdual; vr_flatreload.cpp
+// dualPlan). Above the QC's own bits (VR_FDRL_BITS 32640), added by the engine (vr_server.cpp VR_CalcStats).
+inline constexpr int FLATRELOAD_DUALPLAN = 1 << 15;
+
 // Server -> client.
 inline constexpr int svc_quakevr = 39;
 

@@ -22,6 +22,13 @@ void apply(hands::State& s);
 // ironsight waits, and the free hand lets go of its grip and hangs relaxed (vr_flatsight.cpp, vr_twohand.cpp).
 [[nodiscard]] bool busy(int h);
 
+// rsdual (his words 2026-11-30: "for a brief moment when the reload is almost finished the player grabs the remaining gun in
+// the 2H stance for a split second just to then grab the other gun from the holster, that should not happen"): a flat dual
+// reload's plan is on (the server's STAT_QVR_FLATRELOAD FLATRELOAD_DUALPLAN, its first trip to its last draw): no
+// two-handed stance, look, grip pin or vr_twohand hold for either hand until both guns are back in hand (vr_flatsight.cpp,
+// vr_twohand.cpp).
+[[nodiscard]] bool dualPlan();
+
 // Hand `h`'s share of its open pose (0..1, eased; vr_flat_ssg_open_*, vr_flat_rv_open_*): its gun drawn broken open (the
 // super shotgun) or with its cylinder out (the revolver), turned and moved by apply. A drawn pose: the gun can't fire
 // open, and its crosshair is held on the centre and dimmed as a reloading gun's (vr_flatxhair.cpp).
