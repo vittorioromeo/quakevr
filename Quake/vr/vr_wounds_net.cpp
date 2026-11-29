@@ -284,6 +284,25 @@ void parseEvent()
     ev.kind = MSG_ReadByte();
     ev.amount = MSG_ReadByte();
     ev.extra = MSG_ReadByte();
+    // splitfix3 (his item 1, 2026-11-30): the draws (the spread over a body, the jitter, the splats' sizes and ragged edges)
+    // start from the message itself, so every seat and every client paints the same wound (FNV-1a over what was read).
+    {
+        za::U32 h = 2166136261u;
+        const auto mix = [&h](const za::U32 v) {
+            for(int b = 0; b < 4; b++)
+            {
+                h = (h ^ ((v >> (8 * b)) & 0xffu)) * 16777619u;
+            }
+        };
+        mix(static_cast<za::U32>(ev.num));
+        for(int i = 0; i < 3; i++)
+        {
+            mix(static_cast<za::U32>(static_cast<za::I32>(za::lround(ev.org[i] * 8.f))));
+            mix(static_cast<za::U32>(static_cast<za::I32>(za::lround(ev.dir[i] * 127.f))));
+        }
+        mix(static_cast<za::U32>(ev.kind) | (static_cast<za::U32>(ev.amount) << 8) | (static_cast<za::U32>(ev.extra) << 16));
+        ev.seed = h ? h : 1u;
+    }
     ev.clean = (ev.kind & cleanFlag) != 0; // (QC QVR_WOUND_CLEAN: a clean training dummy's, for its dents and streams)
     ev.precise = (ev.kind & preciseFlag) != 0; // (QC QVR_WOUND_PRECISE: your own shot, at its point: vr_selfshot)
     ev.kind &= ~(cleanFlag | preciseFlag);

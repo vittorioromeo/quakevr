@@ -701,6 +701,44 @@ static void SCR_SeatPassEnd (const scrwindow_t *saved)
 	vid.recalc_refdef = 1;
 }
 
+/*
+==================
+SCR_MenuWindowBegin / SCR_MenuWindowEnd -- QVR (splitmenu2)
+
+A seat 2-4's menu is drawn in its tile (its pass makes the tile the window: VR_SeatMenuDraw). The menus' input (its
+keys, its pad's cursor moving the menus' mouse, A clicking there) is laid out in that same window: the tile made the
+window again while the menus take it, so their hit tests (the rows, the sliders, the corner's shortcut buttons) agree
+with what the seat sees. left, top: that window's top left corner in window pixels, top down (the mouse's); the whole
+window's when the menu is seat 1's (nothing swapped).
+==================
+*/
+static scrwindow_t scr_menusaved;	// seat-shared: only between a Begin and its End, inside one call of the menus' input
+static qboolean scr_menuin;			// seat-shared: (the same)
+
+qboolean SCR_MenuWindowBegin (int *left, int *top)
+{
+	vrect_t tile;
+	const int seat = VR_MenuSeat ();
+	*left = glx;
+	*top = gly;
+	if (seat <= 0 || scr_passwindow || scr_menuin)
+		return false;
+	SCR_SeatRect (seat, &tile);
+	*left = glx + tile.x;
+	*top = gly + tile.y;
+	SCR_SeatPassBegin (&tile, &scr_menusaved);
+	scr_menuin = true;
+	return true;
+}
+
+void SCR_MenuWindowEnd (qboolean began)
+{
+	if (!began)
+		return;
+	SCR_SeatPassEnd (&scr_menusaved);
+	scr_menuin = false;
+}
+
 // The markers' colours: seat 1 red, 2 green, 3 blue, 4 yellow (vr_seat_render_test checks them).
 static const float scr_seatcolors[MAX_SPLITSEATS][3] = {{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}, {1.f, 1.f, 0.f}};
 static const int scr_markerat = 20; // the marker's middle, in the tile's canvas units from its top left (its read-back)

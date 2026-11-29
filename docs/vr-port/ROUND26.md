@@ -8751,6 +8751,49 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 ## auditfiles (2026-11-30)
 
 Audit only, no deletions: [AUDIT_FILES.md](AUDIT_FILES.md) (assets: 1 unused sound; branches: 147 merged remote agent branches plus 9, 22 unmerged to decide; scripts: 228 docs-only one-offs; docs: index misses 80 docs, 5 round logs and 17 docs archivable).
+## dazzle6: the shielding humanoid's gun stays aimed at you; the gun hand's dazzle tweak per weapon class; a global relaxation of the arms' IK (branch agent/dazzle6, 2026-11-30)
+
+His words 2026-11-30 (dazzle items 2-4): the gun hand doesn't aim while the other arm covers the face; tweaking the Death
+Knight's shotgun gun hand moves the pistol's (and the fists' every other); relax every armed humanoid's IK and allow a base
+stretch. Engine only, QuakeC untouched. Follows "dazzle4", "dazzle5".
+- **Why the gun pointed away** (measured, the sweep with the subject aiming at you; worst gun per kind, one weapon): grunt
+  11.9 deg, enforcer 68.7, knight 83.9, death knight 60.5, AD death guard 40.6, crossbow knight 41.0 (two weapons up to 29).
+  (1) QC's VR_AGP_Shield turns the gun hand by its kind's gun_turn after VR_AGP_ArmsGun aimed it (his death knight's
+  -37 36 -41) and moves it by `gun` (the aim kept parallel); (2) the client's head clearance turned the gun hand up to 40
+  degrees at its wrist; (3) the gun moved high and across: the client's wrist limit (vr_agarms_wrist_most 100) turned the
+  hand back off its aim (the death knight's rifles 3.5 deg of their 5.7).
+- **Fixed**: (1) the pose writer's `agShieldAim` (vr_builtins_agpose.inc, in agShieldSend before and after agShieldClear):
+  the gun turned back onto the point agArmsGun aims at, its muzzle's line from where the hand is now, by the shortest turn
+  (a gun_turn's roll about the aim line stays), as far as it aims (vr_ag_aimw); guns only. `vr_agrunt_dazzle_gunaim` 1
+  (0 before). (2) `vr_agrunt_dazzle_clear_turn` 0: the gun hand only slides out of the head (40 before). (3) agarms
+  `Targets::aimHold` (set while the pose message's shield bit is up): the gun hand's wrist limit left out by
+  `vr_agrunt_dazzle_aim_wrist` 1 (0 before). After: worst 1.41 / 1.34 / 1.21 / 2.26 / 0.91 / 1.27 deg (one weapon), two
+  weapons 0.18-0.59 (scratch/dazzle6_sum.txt). The death knight's 2.2: its rifle-class gun out of reach, the hand pulled in.
+- **Gun hand per weapon class** (vr_dazzledata): `GunTweak` {off, turn} per kind and class: pistol, rifle (shotguns and
+  rifles), heavy (launchers, sprayers, laser cannon, Widowmaker), melee, fists, two (guns), two_melee; agpose classes
+  mapped by `gunClassOf`. dazzle.txt `<kind> <class> gun|gun_turn x y z`; the old set lines (`single gun ...`) seed the
+  classes they covered when read (single: pistol, rifle, heavy, fists; its melee set, its own else single's: melee; dual:
+  two; dual_melee: two_melee), so his look is kept for every class until he edits one; saved per class (the set lines no
+  longer written). PF_agpose sets the pose's class (agkClass) as a hint, dazzletweak's fields 4/5 answer from its class
+  (QuakeC's VR_AGP_Shield unchanged). Studio: the Gun Arm heading names the class edited ("this weapon class only"), a
+  Reset This Class's Gun Arm button, and **Subject Aims** (`vr_dazzlestudio_aim` 1: the subject's gun aimed at your eyes,
+  as a dazzled enemy firing holds it; the studio's own test runs with it 0). The Death Knight's rig: no pistol/rifle grip
+  bug found: its drawn guns sit within 0.2 deg (pistols) and 2.2 (rifles, the reach) of the frames sent; the two classes
+  are held very differently (a pistol out one-handed, a rifle at the shoulder), so one body-space tweak could not suit both.
+- **Global relaxation** (agarms, every armed humanoid's arms; Tunables > Combat > Other): `vr_agarms_relax` 1 (every
+  joint's range times it: the shoulder's cone and twist, the clavicle's most, the wrist's most), `vr_agarms_stretch_base`
+  0.05 (a base IK stretch every solve may use on top of its kind and class's and the dazzle's; on each client, nothing
+  sent: no protocol change; the shield's server-side reach clamp counts it), `vr_agarms_soft` 0 (the share of a limit's
+  pull off the goal left out: the shoulder cone's turn of the wrist, the wrist's turn back, and 90 percent of the joint
+  cost). The Dazzle Studio and Rig Studio draw through the same solve, so they follow them.
+- **Test** `vr_dazzlestudio test sweep` (new: `nudge <class>`, `noaim`): each gun's drawn line against its target
+  ("dazzle6 gun: ... aim E", checked at most 5 deg; "dazzle6 aim worst: ..." before the verdict). Isolation: the Death
+  Knight's sweep with the rifle class nudged 3 up: 15 rifle-class weapons moved, the 60 others byte-identical; pistol: 3
+  moved, 72 identical; fists: 75 identical (scratch/dazzle6_iso.py). The sweep's other failures (155, the shielding
+  forearm 1.4-3.2 off its kind's reference with melee weapons: his own melee sets) are the same with dazzle6's settings
+  off. `vr_dazzlestudio test` 37/0 (the per-class read back added).
+- **Open**: fists have no weapon line, so their isolation shows only as the others unchanged. Not relaxed: the rig2 joint
+  clamps of the Rig Studio's keys and legs (shared with the ragdolls).
 
 ## cleanup2 (branch agent/cleanup2, 2026-11-30)
 
@@ -8758,3 +8801,40 @@ Removed 184 one-off test scripts that only documents named (history keeps them) 
 ## branches (2026-11-30)
 
 Deleted 165 obsolete remote branches and 420 local ones (merged into next, or tagged first); 13 archive/* tags pushed to origin keep the unmerged ones. Kept: next, master, vr-ironwail, agent/integ, v004-v006 records, xinstaller, linuxtest, old-solver-stacking, worktree branches, pr75 (open draft PR #75 from an outside contributor, Steam Frame ARM64/Linux port, backed up as tag archive/pr75; needs his decision). AUDIT_FILES.md section 2 updated.
+
+## splitfix3: the same wounds in every tile, the parry jiggle, Show Hit Zones in flatscreen (branch agent/splitfix3, 2026-11-30)
+
+His words (kit fb1127n/words_1130d.md items 1, 2, 6). C++ only. Details: SPLITSCREEN.md section 42.
+- **Wounds don't match between seats**: a local player's copy in another tile had a mask of its own, painted on the copy's
+  pose and capsules in the pool's chunky one-sided mask, while his own seat painted his own body (fine, one a side).
+  Every seat now draws a local player's copy with his own seat's masks (vr_wounds.cpp `sharedMasks`, `aliasMask`), and
+  the draws start from the message's own seed (vr_wounds_net.cpp, `Event::seed`): every client paints the same wound.
+- **Parry jiggle**: the hands' self-collision state (vr_selfcollide.cpp) was one for all seats; seat 1's crossed arms
+  pushed seat 2's hands. Now each seat's (`seat::Part::SelfCollide`, swapped in vr_seat.cpp makeCurrent). Each seat's
+  `ghostDrawn` too.
+- **Show Hit Zones on players and bots in flatscreen**: their outlines used lines::line, never drawn in flatscreen play;
+  now sceneOverLine there (vr_hitmodel.cpp `zoneLine`), and the line queue is each seat's (vr_lines.cpp).
+- **Tests**: seat_local_test.sh 206/0 (the new `parry` case, through each seat's own mock pad: `IN_MockPadTriggers`,
+  in_sdl.c); seat_sync_test.sh woundmatch 11/0 (before 9/2), zones 6/0, wounds 8/0.
+- **Open**: network multiplayer's copy of another player keeps the pool's chunky one-sided mask (a leg's wound on both
+  legs of the copy); the draws agree now.
+## splitmenu2: splitscreen players' menu cursor and A; the hue on the HUD page; colours from the hue; each seat its own hue (branch agent/splitmenu2, 2026-11-30)
+
+His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details and "How to try it").
+
+- **3, cursor and A in a seat 2-4's menu**: cause: the menu is drawn in the seat's tile, its pad's cursor was laid out
+  and mapped through the whole window (rows and shortcut buttons never under it; A clicked elsewhere). Fix: the menus'
+  input in the window they are drawn in (gl_screen.c `SCR_MenuWindowBegin/End` round menu.c `M_Keydown`/`M_Mousemove`),
+  the cursor kept to the owner's tile (vr_menuui.cpp), A a click only for the menu's own seat.
+- **4**: Player Effects Hue also on VR Settings > HUD, Haptics and Sound (the HUD part, under the markers).
+- **5**: Shirt color and Pants color gone (Multiplayer > Setup has Player hue instead). A player's colours are made
+  from his hue (vr/vr_playercolour.cpp: the nearest Quake colour row, shirt and pants alike), so scoreboards, the bodies'
+  colours and **deathmatch teams (teamplay: a band of hues)** follow it; `_cl_color`/"color" stay as the carrier (mods
+  and QC). The hue goes up ("vr_hue") and out with the players' places (QVR_SVC_PLAYERPOS: a hue byte;
+  **QVR_NET_VERSION 52**): the markers use it exactly. Each seat joins with its own hue (seat 1's + 90 degrees a seat,
+  saved per seat until changed: vr_seatlook.cpp `lookDefaultHue`).
+- Tests (Release): `seat_menupad_test.sh` (new, `vr_seat_menupad_test`) 15/0 (times out without the fix);
+  coopmarkers_test.sh flat 29/0 (new hue checks); see the report for the seat tests. Pictures:
+  scratch/splitmenu2_menupad.png, scratch/splitmenu2_markers.png.
+- Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
+  a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.

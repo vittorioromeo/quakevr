@@ -1173,6 +1173,15 @@ struct Limits
     float second{vr_agarms_second.value};
     float wrist{vr_agarms_wrist.value};
     float debug{vr_agrunt_ik_debug.value};
+    // The global relaxation (his words 2026-11-30, dazzle item 4: "all the IK constraints and rigs should be relaxed a little
+    // bit for every armed humanoid"; ROUND26.md "dazzle6"): vr_agarms_relax widens every joint's range (the shoulder's cone
+    // and twist and the clavicle's, solvePrepare; the wrist's most here), vr_agarms_soft the share of a limit's pull off
+    // the goal left out (0 as before, 1 the hand on its goal whatever its limits: only the elbow's choice keeps them).
+    float relax{za::clamp(vr_agarms_relax.value, 1.f, 3.f)};
+    float soft{za::clamp(vr_agarms_soft.value, 0.f, 1.f)};
+    // The gun hand's (side 0) wrist softness while it holds its aim (Targets::aimHold: the dazzle shield; dazzle6): its
+    // weapon stays on its target past the wrist's most by this share (vr_agrunt_dazzle_aim_wrist).
+    float gunSoft{0.f};
 };
 
 // The shoulder's cone's axis now (model space): its range's middle on clavicle turn `kq`.
@@ -1263,9 +1272,9 @@ ArmOut solveArmOnce(const Side& sd, int s, const glm::vec3& S0, const glm::quat&
         const float off = za::acos(za::clamp(glm::dot(dir, axisNow), -1.f, 1.f));
         const float most2 = lim.cone + za::acos(cosA) - 0.02f;
         const glm::vec3 across = glm::cross(dir, axisNow);
-        if(off > most2 && glm::length(across) > 1e-4f)
+        if(off > most2 && glm::length(across) > 1e-4f && lim.soft < 1.f)
         {
-            dir = glm::angleAxis(off - most2, glm::normalize(across)) * dir;
+            dir = glm::angleAxis((off - most2) * (1.f - lim.soft), glm::normalize(across)) * dir;
             const glm::vec3 shift = S1 + dir * dl - W1;
             o.limited = glm::length(shift);
             o.miss += o.limited;
@@ -1334,7 +1343,7 @@ ArmOut solveArmOnce(const Side& sd, int s, const glm::vec3& S0, const glm::quat&
                 tw = ct >= twistCos ? 0.f : za::abs(za::atan2(glm::dot(glm::cross(hs, h1), u1), ct));
             }
             tw = za::max(0.f, tw - lim.twistMost);
-            t.limit = limitWeight * (sw * sw + tw * tw);
+            t.limit = limitWeight * (1.f - 0.9f * lim.soft) * (sw * sw + tw * tw);
         }
         const glm::vec3 f = norm(W1 - E, fWant);
         const float wrist = za::acos(za::clamp(glm::dot(f, fWant), -1.f, 1.f));
@@ -1444,10 +1453,13 @@ ArmOut solveArmOnce(const Side& sd, int s, const glm::vec3& S0, const glm::quat&
     o.bend = angleDeg(glm::inverse(rf) * H.rot);
     // A wrist past its most (a swing's twist the elbow can't take): the hand, and its weapon with it, turned back
     // towards the forearm about the wrist (the wrist stays).
-    const float bendMost = za::max(lim.wristMost + lim.wristMore, 10.f);
+    // (vr_agarms_relax widens it, vr_agarms_soft leaves that share of the turn back out)
+    const float bendMost = za::min(za::max((lim.wristMost + lim.wristMore) * lim.relax, 10.f), 179.f);
     if(o.bend > bendMost)
     {
-        o.H.rot = glm::normalize(glm::slerp(rf, H.rot, bendMost / o.bend));
+        const float keep = bendMost / o.bend;
+        const float soft = s == 0 ? za::max(lim.soft, lim.gunSoft) : lim.soft;
+        o.H.rot = glm::normalize(glm::slerp(rf, H.rot, keep + (1.f - keep) * soft));
         o.H.pos = W1 - o.H.rot * sd.W;
         o.turned = o.bend - bendMost;
     }
@@ -1901,17 +1913,20 @@ bool solvePrepare(SolveJob& j)
     // (the authored rig's shoulders at the arms' own joints, further out than the derived rig's: its clavicle
     // takes vr_rig2_clavicle's share, a reach across the body or up brought by the shoulder girdle as well)
     lim.clavShare = za::clamp(vr_agarms_clavicle.value, 0.f, 1.f);
-    lim.clavMost = za::clamp(vr_agarms_clavicle_most.value, 0.f, 60.f);
+    lim.gunSoft = t.aimHold ? za::clamp(vr_agrunt_dazzle_aim_wrist.value, 0.f, 1.f) : 0.f;
+    // (vr_agarms_relax: every joint's range widened by it; dazzle6)
+    lim.clavMost = za::clamp(vr_agarms_clavicle_most.value * lim.relax, 0.f, 60.f);
     lim.limits = vr_agarms_shoulder_cone.value > 0.f;
-    lim.cone = za::clamp(vr_agarms_shoulder_cone.value, 10.f, 180.f) * (pi / 180.f);
-    lim.twistMost = za::clamp(vr_agarms_shoulder_twist.value, 0.f, 180.f) * (pi / 180.f);
+    lim.cone = za::clamp(vr_agarms_shoulder_cone.value * lim.relax, 10.f, 180.f) * (pi / 180.f);
+    lim.twistMost = za::clamp(vr_agarms_shoulder_twist.value * lim.relax, 0.f, 180.f) * (pi / 180.f);
     lim.rest = m->rest.data();
     {
         // The IK stretch it may use: its kind and class's (QC sends it), eased (stretchEase: a class changing never pops)
         const float want = za::clamp(t.stretch, 1.f, agpose::stretchMost);
         st->stretchMost = dt > 0.f ? want + (st->stretchMost - want) * za::exp(-dt / stretchEase) : st->stretchMost;
         st->stretchMost = za::abs(st->stretchMost - want) < 1e-4f ? want : st->stretchMost;
-        lim.stretchMost = st->stretchMost;
+        // (and the base stretch every solve may use, vr_agarms_stretch_base: dazzle6; on each client, nothing sent)
+        lim.stretchMost = st->stretchMost + za::clamp(vr_agarms_stretch_base.value, 0.f, 0.5f);
     }
     j.m = m;
     j.st = st;

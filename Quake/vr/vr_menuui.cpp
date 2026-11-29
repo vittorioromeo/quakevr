@@ -65,6 +65,7 @@ extern "C" void M_Main_RowsExtent(float* left, float* right); // menu.c: the mai
 #include "vr_flatholster.hpp"
 
 #include "Zancle/Base/Exchange.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Asin.hpp"
@@ -4291,19 +4292,41 @@ struct MenuPad
     float x{0.f}, y{0.f}; // the window's pixels (M_Mousemove's)
     float fullFor{0.f};   // seconds held at full tilt (vr_pad_cursor_accel)
     bool aMouse{false};   // A's press went out as the left mouse button: its release does too
+    int seat{0};          // the menu's seat when placed (splitmenu2: another seat's menu starts it afresh in its tile)
     int moves{0}, clicks{0}, hides{0};
 };
-MenuPad menuPad; // seat-shared: the full menu's gamepad cursor (seat 1's menus; seats 2-4 step their seat menus)
+MenuPad menuPad; // seat-shared: the open menu's gamepad cursor (one menu at a time: its owner's pad moves it)
 
 [[nodiscard]] bool menuPadOn()
 {
     return vr_pad_cursor.value != 0.f && ui_mouse.value != 0.f && !vrActive();
 }
+
+// splitmenu2: where the cursor goes, in window pixels (top down): the window, or a seat 2-4's menu's tile, where that menu
+// is drawn (its hit tests, M_Mousemove, laid out there too: SCR_MenuWindowBegin)
+struct PadArea
+{
+    float x0, y0, x1, y1;
+};
+[[nodiscard]] PadArea padArea()
+{
+    const int seat = VR_MenuSeat();
+    if(seat > 0)
+    {
+        vrect_t t;
+        SCR_SeatRect(seat, &t);
+        return {static_cast<float>(glx + t.x), static_cast<float>(gly + t.y), static_cast<float>(glx + t.x + t.width - 1),
+            static_cast<float>(gly + t.y + t.height - 1)};
+    }
+    return {static_cast<float>(glx), static_cast<float>(gly), static_cast<float>(glx + glwidth - 1),
+        static_cast<float>(gly + glheight - 1)};
+}
 } // namespace
 
 extern "C" int VR_MenuPadStick(float x, float y, float dt)
 {
-    if(!menuPadOn() || key_dest != key_menu || glwidth <= 0 || glheight <= 0)
+    // (Key_SeatDest: the menu's own seat's pad; splitmenu2)
+    if(!menuPadOn() || Key_SeatDest() != key_menu || glwidth <= 0 || glheight <= 0)
     {
         return 0;
     }
@@ -4318,15 +4341,17 @@ extern "C" int VR_MenuPadStick(float x, float y, float dt)
     menuPad.fullFor = len > 0.95f ? menuPad.fullFor + dt : 0.f;
     const float accel = 1.f + za::max(vr_pad_cursor_accel.value, 0.f) *
                                   za::clamp(menuPad.fullFor / za::max(vr_pad_cursor_accel_time.value, 0.01f), 0.f, 1.f);
-    const float step = za::max(vr_pad_cursor_speed.value, 0.f) * static_cast<float>(glheight) * tilt * accel * dt;
-    if(!menuPad.placed)
+    const PadArea a = padArea();
+    const float step = za::max(vr_pad_cursor_speed.value, 0.f) * (a.y1 - a.y0 + 1.f) * tilt * accel * dt;
+    if(!menuPad.placed || menuPad.seat != VR_MenuSeat())
     {
-        menuPad.x = static_cast<float>(glx) + static_cast<float>(glwidth) * 0.5f;
-        menuPad.y = static_cast<float>(gly) + static_cast<float>(glheight) * 0.5f;
+        menuPad.x = (a.x0 + a.x1) * 0.5f;
+        menuPad.y = (a.y0 + a.y1) * 0.5f;
+        menuPad.seat = VR_MenuSeat();
         menuPad.placed = true;
     }
-    menuPad.x = za::clamp(menuPad.x + x / len * step, static_cast<float>(glx), static_cast<float>(glx + glwidth - 1));
-    menuPad.y = za::clamp(menuPad.y + y / len * step, static_cast<float>(gly), static_cast<float>(gly + glheight - 1));
+    menuPad.x = za::clamp(menuPad.x + x / len * step, a.x0, a.x1);
+    menuPad.y = za::clamp(menuPad.y + y / len * step, a.y0, a.y1);
     menuPad.shown = true;
     menuPad.moves++;
     M_Mousemove(static_cast<int>(menuPad.x), static_cast<int>(menuPad.y));
@@ -4340,11 +4365,11 @@ extern "C" int VR_MenuPadKey(int key, int down)
         menuPad.aMouse = false; // (wherever the click took the game: its release goes with it)
         return K_MOUSE1;
     }
-    if(key_dest != key_menu)
+    if(Key_SeatDest() != key_menu) // (splitmenu2: the pad's seat's: another seat's A is its game's)
     {
         return key;
     }
-    if(key == K_ABUTTON && down && menuPad.shown && menuPadOn())
+    if(key == K_ABUTTON && down && menuPad.shown && menuPadOn() && menuPad.seat == VR_MenuSeat())
     {
         if(menuPad.aMouse)
         {
@@ -4373,7 +4398,7 @@ bool qvr::menuui::padCursor(float& x, float& y)
 {
     x = menuPad.x;
     y = menuPad.y;
-    return menuPad.shown && menuPadOn() && key_dest == key_menu;
+    return menuPad.shown && menuPadOn() && key_dest == key_menu && menuPad.seat == VR_MenuSeat();
 }
 
 void qvr::menuui::drawPadCursor()
@@ -4385,9 +4410,34 @@ void qvr::menuui::drawPadCursor()
     }
 }
 
+bool qvr::menuui::toolPlace(const char* label, float& cx, float& cy)
+{
+    if(tb().menu != m_state)
+    {
+        return false;
+    }
+    const ToolbarLayout l = toolbarLayout();
+    for(int t = 0; t < toolsShown(); t++)
+    {
+        if(!toolHidden(t) && !ZA_STRCMP(toolLabels[t], label))
+        {
+            cx = (l.bx0(t) + l.bx1(t)) * 0.5f;
+            cy = l.yc(t);
+            return true;
+        }
+    }
+    return false;
+}
+
+const char* qvr::menuui::toolUnderMouse()
+{
+    const int t = toolAt(m_mousex, m_mousey);
+    return t >= 0 ? toolLabels[t] : nullptr;
+}
+
 void qvr::menuui::padCursorReport()
 {
-    Con_Printf("menu pad cursor: %s at %.0f %.0f (window %d x %d), %d moves, %d clicks, %d hides, vr_pad_cursor %g\n",
-        menuPad.shown ? "shown" : "hidden", menuPad.x, menuPad.y, glwidth, glheight, menuPad.moves, menuPad.clicks,
-        menuPad.hides, vr_pad_cursor.value);
+    Con_Printf("menu pad cursor: %s at %.0f %.0f (window %d x %d), seat %d's menu, %d moves, %d clicks, %d hides, vr_pad_cursor %g\n",
+        menuPad.shown ? "shown" : "hidden", menuPad.x, menuPad.y, glwidth, glheight, menuPad.seat + 1, menuPad.moves,
+        menuPad.clicks, menuPad.hides, vr_pad_cursor.value);
 }

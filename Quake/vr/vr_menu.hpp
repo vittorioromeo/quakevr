@@ -81,6 +81,15 @@ void press_f();
 [[nodiscard]] int bodyCalibrationPage();
 [[nodiscard]] int appearancePage(); // Player Appearance's number (menu_vr <page>: vr_seat_opts_test)
 [[nodiscard]] int coloursPage();    // Colours' (the Player Effects Hue)
+[[nodiscard]] int hudPage();        // splitmenu2: VR Settings > HUD, Haptics and Sound's (its hue row too)
+[[nodiscard]] int settingsPage();   // ... VR Settings' own (the corner's VR Settings button opens it)
+[[nodiscard]] int doomPage();       // ... Doom on the Wrist Gadget's (a link of the HUD page)
+// splitmenu2 (vr_seat_menupad_test): the current page's row of `var` (or labelled `label`) as shown: its index and its
+// middle (menu y; in the menus' window: SCR_MenuWindowBegin); false: not shown. The selected row; a slider's track at
+// `frac` of the way (menu x).
+[[nodiscard]] bool rowPlace(const struct cvar_s* var, const char* label, int& row, float& cy);
+[[nodiscard]] int cursorRow();
+[[nodiscard]] float sliderX(float frac);
 [[nodiscard]] int retroOverridePage(); // Graphics > Retro Textures > Override (vr_retro.cpp's picks)
 
 // menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced VR Options); menu_vr list: the

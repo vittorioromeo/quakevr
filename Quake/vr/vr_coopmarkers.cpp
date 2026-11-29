@@ -7,7 +7,10 @@
 #include "vr_cvars.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
+#include "vr_color.hpp"
+#include "vr_playercolour.hpp"
 #include "vr_progs.hpp"
+#include "vr_seat.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
 #include "vr_text3d.hpp"
@@ -22,6 +25,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Tan.hpp"
@@ -100,14 +104,18 @@ double sentAt[MAX_SCOREBOARD]{}; // seat-shared: the server's (when each client 
            cl.maxclients > 1 && cl.gametype != GAME_DEATHMATCH && !cl.intermission;
 }
 
-// A grey (or black) shirt's marker colour, by slot: players who never chose a colour (splitscreen seats, all colour 0)
-// still told apart.
+// A grey (or black) shirt's marker colour, by slot: a player whose hue never came (an older server's) still told apart.
 const glm::vec3 slotColours[8]{{1.f, 0.45f, 0.4f}, {0.45f, 1.f, 0.45f}, {0.5f, 0.7f, 1.f}, {1.f, 0.95f, 0.4f},
     {0.4f, 1.f, 1.f}, {1.f, 0.5f, 1.f}, {1.f, 0.7f, 0.35f}, {0.85f, 0.85f, 0.85f}};
 
-// His shirt's colour, as bright as it goes (a dark one readable); a grey one his slot's (slotColours).
+// splitmenu2: his Player Effects Hue (sent with his place), bright and a little pale to read on any wall; without it his
+// shirt's colour, as bright as it goes (a dark one readable); a grey one his slot's (slotColours).
 [[nodiscard]] glm::vec3 rgbOf(const int slot)
 {
+    if(const float h = playercolour::hueOfByte(cl.qvr_playerhue[slot] - 1); h >= 0.f)
+    {
+        return glm::mix(qvr::hsv(h, 1.f, 1.f), glm::vec3{1.f}, 0.15f);
+    }
     const int index = (cl.scores[slot].colors & 0xf0) + 8; // (sbar.c's Sbar_ColorForMap)
     const byte* p = reinterpret_cast<const byte*>(&d_8to24table[index]);
     glm::vec3 c{p[0] / 255.f, p[1] / 255.f, p[2] / 255.f};
@@ -461,10 +469,12 @@ void qvr::coopmarkers::parse()
         {
             o[k] = MSG_ReadCoord(cl.protocolflags);
         }
+        const int hue = MSG_ReadByte(); // (splitmenu2: his hue, QVR_NET_VERSION 52)
         if(slot >= 0 && slot < MAX_SCOREBOARD)
         {
             VectorCopy(o, cl.qvr_playerpos[slot]);
             cl.qvr_playerpos_time[slot] = cl.mtime[0];
+            cl.qvr_playerhue[slot] = hue + 1;
         }
     }
     cl.qvr_playerpos_count++;
@@ -491,7 +501,7 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
     {
         others += (i != slot && inGame(svs.clients[i])) ? 1 : 0;
     }
-    constexpr int recBytes = 1 + 3 * 4; // a slot and its coordinates (of 4 bytes at most)
+    constexpr int recBytes = 1 + 3 * 4 + 1; // a slot, its coordinates (of 4 bytes at most), its hue
     if(others == 0 || msg->maxsize - msg->cursize < 3 + others * recBytes)
     {
         return;
@@ -512,5 +522,6 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
         {
             MSG_WriteCoord(msg, c.edict->v.origin[k], sv.protocolflags);
         }
+        MSG_WriteByte(msg, playercolour::hueByte(i)); // (his Player Effects Hue: his marker's colour; 255 none)
     }
 }

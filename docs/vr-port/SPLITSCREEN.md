@@ -1906,3 +1906,109 @@ His items 2 and 5 of 2026-11-29 (and 7: systematic, any number of players, no ad
   own hue (the scene's own subtracted; the matrix printed), and each seat's scope reads its own effects' hue. N = 2, 3, 4.
 - Adapted: `seat_menu_test` (coop and dm: the game's menu per seat, one at a time, pause, Leave), `seat_look_test`,
   `seat_bind_test`, `seat_padlabels_test`; `split_join_test` unchanged and passing.
+
+## 42. Splitmenu2 (2026-11-30): the seat menus' cursor and A; the hue is the player's colour
+
+His items 3, 4 and 5 of 2026-11-30 (kit `fb1127n/words_1130d.md`).
+
+### How to try it (for him)
+
+1. Flat-screen, two controllers, Multiplayer > Splitscreen (or the checklist's `split_coop`): player 2's Start opens his
+   menu in his tile. **His left stick moves the cursor over his own menu**: rows light under it, the corner's shortcut
+   buttons (Back to game, VR Settings, Levels...) light under it, A clicks there (a switch flips, a choice steps or opens
+   its list, a slider is set where it points, a link opens). The d-pad still steps the rows (the cursor hides) and A
+   operates the row selected. Player 1's A never clicks in player 2's menu.
+2. VR Settings > HUD, Haptics and Sound has **Player Effects Hue** too (under the player markers it colours); each
+   player's own, as on the Colours page.
+3. Multiplayer > Setup has **Player hue** where Shirt color and Pants color were (left/right 15 degrees; the preview
+   shows the colours it makes).
+4. Four players join: each starts in a hue of his own (player 1's, then a quarter of the wheel on for each: with 100,
+   190, 280 and 10). Each marker is in its player's hue; change one on the Colours or HUD page and his marker follows.
+
+### What changed
+
+- **Item 3, the cursor and A** (cause): a seat 2-4's menu is drawn in its tile (its pass makes the tile the window), but
+  its pad's cursor was kept to the whole window and mapped to the menu through the whole window's canvas (M_Mousemove,
+  window pixels), so the menu's mouse was somewhere else than the drawn cursor: rows and the shortcut buttons never lit
+  under it, and A (the left mouse button while the cursor shows) clicked where nothing was. Fix: the menus' input runs
+  in the window the menu is drawn in (gl_screen.c `SCR_MenuWindowBegin/End`, around menu.c `M_Keydown` and
+  `M_Mousemove`: the owner's tile made the window as its pass does, the mouse's place taken from the tile's corner), so
+  every hit test (rows, sliders, links, drop-downs, the corner's buttons, the flat panel's corners) is laid out as drawn;
+  the cursor stays in the owner's tile and starts at its middle (vr_menuui.cpp `padArea`); a pad's A is the left mouse
+  button only for the menu's own seat (`Key_SeatDest`), and a cursor placed for another seat's menu is not shown.
+- **Item 4**: `row(opt::vr_player_hue)` on the HUD part of HUD, Haptics and Sound (vr_menu_settings.inc).
+- **Item 5, colours from the hue** (vr/vr_playercolour.cpp): no shirt and pants setting any more (Setup's rows replaced
+  by the hue). Each player's colours are made from his hue (`rowOfHue`: the nearest of Quake's colour rows red 4, salmon
+  6, orange 5, yellow 12, olive 3, green 11, blue 13, purple 8, magenta 9; shirt and pants the same), set as his
+  `_cl_color` when his hue changes and at sign-on (`VR_PlayerColourSignon`), sent by "color": the scoreboards, the
+  bodies' colour map and **teamplay's team (the pants' colour) follow the hue: a team is a band of hues**. A mod's own
+  "color" stuffcmd stays until the player picks another hue. `_cl_color` and the "color" command stay (the carrier;
+  QC and mods use them). The hue goes to the server ("vr_hue", each seat's client, when it changes and after each
+  sign-on; sv_user.c allows it) and with every place record of QVR_SVC_PLAYERPOS (a byte, 2 degrees a step; 255 none:
+  **QVR_NET_VERSION 52**); the markers take it (`cl.qvr_playerhue`, vr_coopmarkers.cpp `rgbOf`), the old shirt colour
+  (grey: by slot) only when none came.
+- **Item 5, each seat's own hue** (vr_seatlook.cpp `lookDefaultHue`, at `seat::join`): a seat without a hue of its own
+  takes seat 1's plus 90 degrees times its number, as its own (saved as a `seat_look` line until its player changes it).
+
+### Tests
+
+- **`vr_seat_menupad_test`** (Misc/quakevr/seat_menupad_test.sh, new; picture scratch/splitmenu2_menupad.png): seat 2's
+  HUD page driven by its pad alone through the real input path (mock pad axes and buttons): the stick onto a switch, a
+  choice, the hue slider, a link and the corner's VR Settings button: each lit (selected) under the cursor, the cursor in
+  seat 2's tile with the menu's mouse under it (within 2.5 px, mapped as the tile drew the menu), A operating each (seat
+  1's values kept); the d-pad and A. 15/0; without the window fix it times out at the first row (the bug).
+- `vr_coop_markers_test` (coopmarkers_test.sh flat): the grid adds the seats' starting hues a quarter apart, every
+  marker in its player's hue (12 of 12) and every slot's colours made from its hue. 29/0.
+
+## 43. Splitfix3 (2026-11-30): the same wounds in every tile, the parry's jiggle, Show Hit Zones in flatscreen
+
+His words (2026-11-30, items 1, 2, 6): "Wound/burn textures are now shown from both players' perspectives, but they do
+not match positions and shapes." "When both players have empty hands and player one presses the parry button, the
+second player's hands still jiggle/move a bit upon that button press, the bug is not fixed." "'Show hit zones' debug
+mode doesn't seem to show anything on players/bots in flatscreen games."
+
+### How to try it (for him)
+
+1. **Wounds**: two players, coop. Shoot each other (shotgun, nails, a punch, a rocket's splash): in both tiles each
+   player's wounds and burns sit in the same places with the same shapes (his own arms and body looking down, and the
+   other tile's view of him). A grunt hit: the same in both tiles.
+2. **Parry**: both players empty-handed (fists). Player 1 holds the parry trigger: his arms cross; Player 2's fists stay
+   perfectly still. And the other way round.
+3. **Hit zones**: Debug > Show Hit Zones in a flatscreen game with a second player or a bot (impulse 100): coloured
+   capsules (head red, body green, arms yellow, legs blue) on every other player and bot, in each tile and online.
+
+### What changed
+
+- **Wounds (vr_wounds.cpp `sharedMasks`, vr_wounds_net.cpp `parseEvent`)**. Cause: every seat painted each wound on its
+  own entities: a local player's own body (his seat: the fine masks, one a side, his own capsules and pose) and the
+  other seats' copies of him (the pool's chunky masks, no side of their own so a leg's wound shows on both legs, the
+  copy's capsules and pose). The same world point lands on different texels on bodies posed differently. Now every seat
+  draws a local player with his own seat's masks: the copy's body and hands read the masks of that seat's own body and
+  hands (`aliasMask`, `shareCopy` when the copy is painted; checked each draw that the player is still that seat's):
+  the same texels in every tile. The copy is still painted (its gore, and drawn by its own mask while his own seat draws
+  no body). The draws (the spread over a body, the jitter, the sizes and ragged edges) start from a seed made from the
+  message itself (`Event::seed`, FNV-1a of entity, point, direction, kind, amount, extra), so every client paints the
+  same wound from the same hit, and a re-opened wound repeats its own. Monsters already matched (the same pose, the
+  same draws: 100% of cells). Network multiplayer: each client still paints its own body (fine, one a side) and its copy
+  of the other (pooled) on its own poses: the draws now agree; the copy's mirrored limbs and coarser mask remain (open).
+- **Parry jiggle (vr_selfcollide.cpp `SeatState`, `seatSwitched`)**. Cause: the hands' collision with your own body
+  (contacts, the eased pushes added to the hands, this frame's solve done) was one for all seats: seat 1's crossed arms
+  pushed its hands apart, and seat 2 (whose solve was skipped as already done this frame) drew its hands with seat 1's
+  pushes: 0.76 units at the press, easing, then the off hand held 0.6 units off while the guard was up. The solve's state
+  is now each seat's, parked on a seat switch (seat::Part::SelfCollide, as avatar::seatSwitched). Seat 2's own guard now
+  pushes its own hands as seat 1's do (12.2 units of travel, was 11.6). Also each seat's drawn hand pose
+  (`ghostDrawn`, view::drawnHandPose) is its own.
+- **Show Hit Zones (vr_hitmodel.cpp `zoneLine`, vr_lines.cpp `SeatLines`)**. Cause: the players' and bots' zones are
+  outlines drawn with lines::line, which flatscreen play never draws (no UI pass); the monsters' are surfaces, seen.
+  Flatscreen now draws them with sceneOverLine, at least ~2 px wide at their distance. And the line queue is each
+  seat's: one for all, seat 2's tile drew seat 1's lines again (seat 2's own zones round its own eye).
+
+### Tests
+
+`seat_local_test.sh` (the matrix) gains `parry`: each seat's own mock pad (seat 1's: the pad no seat joined with, as
+with real controllers) holds its left trigger (`IN_MockPadTriggers`) with both hands empty, vr_flat_bob 0: the actor's
+hands move into the guard, every other seat's drawn hands neither move 0.05 units nor turn 0.25 degrees. Before: 0.761
+on seat 2. Now 2/3/4 seats 29/64/113 passed. `vr_seat_local_test <n> [sound] [case]` runs one case. `seat_sync_test.sh`
+gains `woundmatch` (the wounds part's hits, then seat 1's and seat 2's drawings of each player and of the grunt read back
+and compared on a 64x64 grid: 90% of wounded cells shared; before 0% for both players) and `zones` (a bot, Show Hit Zones:
+each seat draws the other player's and the bot's zones, not its own; screenshot `scratch/splitsync_zones.png`).
