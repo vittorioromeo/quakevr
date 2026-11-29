@@ -8948,3 +8948,27 @@ His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus
   re-wrap at 320 wide and back): 31/0 in VR and flatscreen (`-flatscreenmode`), ends on its verdict line.
 - **Open**: a Debug menu entry for `con_view test` (left out: menu pages are other workers' this round); the laser on
   the drop-down console in VR (vr_menuui.cpp's pointer drives only the menus).
+
+## menumerge: one Options (VR Settings and Ironwail's Options merged); every row tagged VR only, flat only or both (branch agent/menumerge, 2026-11-29)
+
+- **What**: his items 3 and 4 (2026-11-30). The main menu's Options (and `menu_options`, the corner's Options button,
+  Back from Ironwail's screens) opens the VR menu's root page, now titled "Options"; the main menu's VR Settings row is
+  gone. Ironwail's options are rows of it, each on its topic's page: Keyboard, Mouse and Controller (new, flat only),
+  Display and Graphics' Desktop Screen and Quake Renderer parts, HUD, Haptics and Sound's Desktop Screen HUD and Menus
+  part and two Sound rows, Mods/Console/Reset under More and Reset. Display, Key Setup, Controller, Controller Bindings
+  and Mods stay Ironwail's screens, opened from their rows. Page titles "VR Settings - X" are "Options - X"; paths
+  "VR Settings > X" are "Options > X" (menu_paths.txt, board maps, installer settings manifest, docs, help texts, cvar
+  comments). Research, the tree and why: docs/vr-port/MENUS.md.
+- **How**: `Item::Classic` (vr_menu.cpp `classic("OPT_...")`): menu.c draws its value (`M_Options_Value`: its
+  `M_Options_DrawItem` with the drawing caught), adjusts it (`M_Options_Adjust`), opens its screen (`M_Options_Enter`),
+  greys it as its own list did (`M_Options_Enabled`: seat 2-4 machine rows, no gamepad). Mode tags: row tag, else cvar
+  lists, else a link's page's, else the page's (`pageModeTags`, inherited up the tree), stamped on every built row
+  (`stampMode`). The other mode's rows are dimmed (VR only: dimmed without a headset session; flat only: dimmed in the
+  headset; was flatscreen play only), their help says why. Counts at Developer detail: 10,224 rows, 329 VR only, 232
+  flat only, 9,663 both, 0 untagged.
+- **Tests**: `bash Misc/quakevr/menu_mode_check.sh` 2/0 VR and flat (new); menu_quick 17/0 VR and flat (checks no VR
+  Settings row); settings_page_test 23/0; menu_flat_panel_test 31/0; seat_menupad_test 15/0; seat_menu_test 52/0;
+  bindpanel_test 37/0; `vr_menu_path_check` vrcalibration 0 missing, vrtesthall 0 missing, menu_paths.txt current.
+- **Open**: Back from Ironwail's screens goes to Options' root, not the page the row was on. The Ironwail gamepad rows
+  stay on its Controller screen (not rows: device-dependent). The VR Settings enum row in menu_main.c is kept, never
+  shown. Hide-instead-of-grey is the search panel worker's (item 5).
