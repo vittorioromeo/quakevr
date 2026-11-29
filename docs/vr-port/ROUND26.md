@@ -9383,7 +9383,7 @@ Follows "elite2", "elite3", "elitefix".
   `vr_humlook_glowtest` expects a faded elite dark.
 - **Test**: `vr_humlook_fadetest` (Debug > Tools > Enemy Attributes > Check Dead Elites' Fade; `Misc/quakevr/elitefade_test.sh`):
   the elite_marker scene's three armoured grunts all made elite, one killed (just past its health), one overkilled (400 a
-  hit, its corpse hit twice more), one left alive; the marker sampled every frame with its pulse divided out: 0.550 ->
+  hit, its corpse hit twice more), one left alive; the marker sampled every frame with its pulse divided out (vr_elite_glow 0.55 then; 0.45 since, the same shares): 0.550 ->
   0.509 (0.25 s), 0.407, 0.275 (0.75 s, x0.50), 0.143, 0.041, 0 at 1.514 s (the bit a frame after the kill); the largest
   drop in a frame x0.014 of full; never rising; the living one 0.550 throughout; the killed one's 2 plate entities dark;
   its dye rows still between frames (the living one's moving); its gold trim kept. 17/0. Also agrunt 233 52/0, 234 5/0,
