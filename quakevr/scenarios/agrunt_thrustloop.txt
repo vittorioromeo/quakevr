@@ -1,0 +1,7 @@
+# agrunt_thrustloop: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Bayonet thrust loop: a bayonet grunt thrusting over and over at a dummy, side on (god)
+map vrtesthall
+god
+cmd setpos 0 300 25 0 0 0
+cmd vr_agrunt_test 243
+hint A bayonet grunt 110 units ahead thrusts at a dummy on its right, over and over, harmless. Debug > Tests > Bayonet Thrust Loop: Slow Motion slows it. Its look is the Rig Studio's Bayonet Thrust pose (Pose Keys, a rifle class: Draw Back, Extension, Follow-through); its timing and step Debug > Tunables > Combat > Armed Grunts > Bayonet Thrust. Bayonet Thrust Loop: Stop removes it.

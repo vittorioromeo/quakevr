@@ -7426,6 +7426,60 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+
+## seatlocal: "the local player" per seat in splitscreen (branch agent/seatlocal, 2026-11-29)
+
+His splitscreen items 1, 3, 4, 6 (and 7: "fix them systematically"). One class: code meaning "the local player" read one
+thing for every seat. Fixed: the parry's knock on the hands (`vr_view.cpp`, now `seat::Part::HandImpact`), the buzzes due
+(`vr_input.cpp`, `Part::Haptics`), each pad's rumble from the sounds its own seat hears best (snd_dma.c `channel_t::seat`,
+snd_mix.c `S_SeatShares` / `S_SeatLevels` / `S_GetSeatFreqLevels`, in_sdl.c), the slide read as entity 1's for every seat
+(`vr_flatmove.cpp slide::state(1)` -> `slide::state(cl.viewentity)`: the slide FOV bonus, view, pose, sounds). Item 3 not
+reproduced headless (the real draw shows seats 2-4's own body and hands with their masks). Guard: qvr_checks seat_state's
+local-player review (`Misc/quakevr/seat_local_reviewed.txt`, 57 verdicts; the one mix's levels read only in snd_mix.c).
+Test: `Misc/quakevr/seat_local_test.sh` (`vr_seat_local_test 2|3|4 sound`, Quake/vr/vr_seatlocal.cpp), the seat matrix.
+Open: seat 1's speed FOV eases to x1.011 while seat 2 sprints in place (seat 1 still; source not found). Details:
+SPLITSCREEN.md section 40.
+## thrusttune: the bayonet thrust a per-kind Bayonet Thrust pose in the Rig Studio, its timing tunable, a loop to watch it (branch agent/thrusttune, 2026-11-29)
+
+His words (fb1127n/words_1129c.md, flat item 2): the armed humanoids' bayonet thrust "is a good start, but it needs
+improvement. Any way I can tweak it?"; then (via the coordinator): "would it make more sense to make it a per-humanoid
+pose in the rig studio?" So its look is pose keys per kind, its timing and step a few tunables, and a loop to watch it.
+
+- **The pose** (`agpose::Bayonet`, `VR_AGK_BAYONET` 21 in vr_agpose_shared.h; NumPoses 22): a strike pose offered for
+  every single-gun category (`posesOf`: Rifle, Pistol, Launcher, Sprayer, Laser Cannon, Widowmaker; a category with no
+  rows of its own follows the rifle's, as every pose). Its named keys: 0 Draw Back (the draw's end), 1 Extension (the
+  drive's end), 2 Follow-through (the hold's end), blended as the shove's (`actProgress`, `defaultPlace`); in-between keys
+  (an anticipation, a dip) are added in the studio as for any strike. The Rig Studio's timeline names its phases draw
+  back, drive, hold, back. pose_defaults.py knows its name and phases.
+- **What stays procedural** (QC vr_armedgrunt_pose.qc `VR_AGP_ThrustPose`): only what must follow the target. The keys'
+  right-hand place (RPos) is read along the way from its aimed grip to the target (x towards it, y left, z up:
+  `VR_AGK_Keys` keeps it apart as `vr_agk_thr_rp`), so the extension always goes at you whatever the height; the gun is
+  turned onto that way over the draw back and off it over the way back; the blow lands `vr_agrunt_thrust_hit` of the
+  way through the drive. Its turns (RTurn), elbows, torso, the off hand's grip are the keys' as any strike's;
+  `VR_AGP_TorsoNow` no longer has a thrust of its own (vr_agrunt_strike_torso no longer scales it).
+- **Tunables** (Debug > Tunables > Combat > Armed Grunts > Bayonet Thrust; live): `vr_agrunt_thrust_draw_t` 0.32,
+  `_drive_t` 0.12, `_hold_t` 0.08, `_back_t` 0.3, `_hit` 0.6, `_step_draw` 0.5 (was 1), `_step_drive` 5 (was 3),
+  `_keep` 34 (the old constants).
+- **Shipped keys** (vr_agpose.cpp `shipped[]`, codes 1210-1212 the grunt's rifle, 101210-101212 the enforcer's; the
+  knights follow the grunt's): today's procedural thrust as keys was Draw Back RPos -7 0 1.4, ElbowR -0.68 -0.41 -0.14,
+  Torso -10 -5 -2; Extension and Follow-through RPos 15 0 0, Torso 12 12 3 (checked: the strip's `out` values the same
+  as before, shot for shot). Shipped improved: Draw Back RPos -9 0 -3 (back and down towards the hip), RTurn 0 -8 0 (the
+  muzzle cocked up), the same elbow, Torso -14 -7 -3 (shoulder and weight back); Extension RPos 18 0 -1, RTurn 0 3 0 (the
+  muzzle into the body), Torso 15 15 4 (the lunge's lean, the shoulder driven in); Follow-through RPos 16 0 -1.5, Torso
+  13 13 3 (settling back a little); a longer lunge step (5). His edits in the studio replace them as usual.
+- **The loop** (QC vr_armedgrunt_bayonet_test.qc `VR_AGBY_LoopFrame`): `vr_agrunt_test 243` a bayonet grunt
+  (vr_agrunt_test_kind's kind) 110 units ahead thrusting over and over at a dummy (the player model) on its right, side
+  on; 244 at you; harmless (no blow); its AI held and put back on its spot between thrusts; 245 stops it (only its own
+  grunt removed, the map's kept). Debug > Tests: Bayonet Thrust Loop (Side View), (At You), Slow Motion (vr_slowmo),
+  Stop. In the Rig Studio's strike timeline with Bayonet Thrust picked: Loop in the World (closes the studio, starts
+  243) and Stop the Loop; the timeline's own Loop and Speed replay the held subject's thrust slowed while editing. Hold
+  Still (vr_agrunt_freeze) freezes the looping grunt too (it says so).
+- **Tests**: thrusttune_loop.sh (243, scratch2 3: three thrusts drawn back, out past 10 units, back): 3/0;
+  agbayonet_test.sh (240) 12/0; tunables_test.sh 3/0 (13 stages); agrunt 83 (pose categories) 63/0, 84 (shove keys) 20/0,
+  230 (spear) 7/0. Strips (agbayonet_strip.sh, the grunt): scratch/thrusttune_before_k0_side.png / _view.png (before),
+  thrusttune_seed_k0_* (the keys seeded as today's), thrusttune_after_k0_* (the improved keys).
+- **Open**: his look in the studio and the loop; if the keys can't make it read well (the aimed hold at the shoulder is
+  its base), the next step is a hip-level base hold for the thrust.
 - After merging origin/next (agent/split is in it now; progs 40d83ef3, 25,176 functions): QVR_QC_CPP=1 Release
   build 0 warnings, qc_cpp_compare 6 of 6 equal.
 
@@ -7488,3 +7542,21 @@ keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's 
   and the mock's pose times all step by the fixed 1/72 s; left to check: the low-impact mode (CPU count: Box3D
   threads), the bots' hand speeds from pose-clock floats.
 - qc_cpp_compare.py: `--no-profile`, `--builtin`.
+## questnext2: next on his Quest for a standalone test session; the Android build fixed after the split merge (branch agent/questnext2, 2026-11-29)
+
+- **Android build broken on next since the split merge:** client.h's `#define cls (cl_seat->cstatic)` rewrote jni.h's
+  `jclass cls` parameters (5 OpenXR backend files failed). Fix: jni.h first on Android in the VR PCH (`vr_pch.hpp`) and in
+  `vr_backend_openxr_internal.hpp` (the no-PCH build). PC unaffected (`__ANDROID__` only).
+- **Installed** (Quest 3, release key, `install -r` over 40242eafb's beta6 release APK 9261565a): next 29ee0e66e + the fix
+  ("29ee0e6+dirty" in its version line), 1.2.0-beta6, version code 1020006 (VERSION unchanged, so the same code; install -r
+  accepts it), check_apk 29/0. Release QuakeC (`QVR_QC_RELEASE=1`, progs ff29a2f0). Data synced the questinst way
+  (`q2_sync.py`: 81 files, 27 missing + 54 changed, each changed file backed up first; re-plan 0). Rollback APK:
+  qfov `scratch/q2_installed_before.apk`; replaced data: `scratch/q2_data_backup/`.
+- **Checks:** hub launch (`-noconfigwrite -unattended`): vrstart's first frame 10.8 s after a 27 s first start (54 new
+  shader programs compiled once); `+map e1m1`: first frame 6.1 s; no errors. His 450 saves/configs (39 saves) md5-equal
+  to the backup after the autosaves the launches rewrote (7) were put back; vr_bindings.cfg is the shipped new one.
+- **Perf** (unworn, questframe's hip1m1 fight, 69 woken and re-woken each block, defaults, 6 blocks of 432, test progs
+  pushed for the run, release progs put back): late 1.36% (questframe 1.39%), over budget 2.99% (3.70), busy med/p90/p99
+  10.39/11.84/19.12 (10.70/12.55/18.60), period p90 16.33 (17.08), GPU med 5.09 (6.38), ev_qc p99 10.50 (11.37): the
+  same or slightly better. prox_close not used. Left on the headset: `quakevr/q2.cfg`, the perf CSV in `files/export/`.
+- His test list: kit `scratch/questnext2_testlist.md`.

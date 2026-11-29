@@ -5829,7 +5829,16 @@ struct HandImpact
     float strength = 0.f;
     glm::vec3 dir{0.f};
 };
-HandImpact handImpacts[2];
+// seatlocal: the knocks on the current seat's own hands (seat::Part::HandImpact; the server's QVR_SVC_HANDIMPACT goes to
+// the player who parried, read by his seat's client). One array for all seats shook Player 2's fists at Player 1's parry.
+struct HandImpacts
+{
+    HandImpact hand[2];
+};
+[[nodiscard]] HandImpacts& handImpacts()
+{
+    return seat::part<HandImpacts>(seat::current(), seat::Part::HandImpact);
+}
 
 } // namespace
 
@@ -5844,7 +5853,7 @@ void view::resetClientState()
 {
     drawblend::reset();
     embedPinsReset();
-    for(HandImpact& h : handImpacts)
+    for(HandImpact& h : handImpacts().hand)
     {
         h = HandImpact{};
     }
@@ -5907,7 +5916,7 @@ void impactOffset(int hand, glm::vec3& pos, glm::vec3& angles)
 {
     pos = glm::vec3{0.f};
     angles = glm::vec3{0.f};
-    const HandImpact& h = handImpacts[hand];
+    const HandImpact& h = handImpacts().hand[hand];
     const float t = static_cast<float>(cl.time - h.time);
     if(h.time < 0.0 || t < 0.f || t > 0.6f)
     {
@@ -5923,6 +5932,13 @@ void impactOffset(int hand, glm::vec3& pos, glm::vec3& angles)
 
 } // namespace view_detail
 
+bool view::handKnocked(int hand)
+{
+    glm::vec3 pos, angles;
+    view_detail::impactOffset(za::clamp(hand, 0, 1), pos, angles);
+    return glm::length(pos) > 0.f || glm::length(angles) > 0.f;
+}
+
 void view::parseHandImpact()
 {
     const int hand = MSG_ReadByte();
@@ -5933,7 +5949,7 @@ void view::parseHandImpact()
     dir.z = MSG_ReadFloat();
     if(hand == HAND_OFF || hand == HAND_MAIN)
     {
-        handImpacts[hand] = {cl.time, strength, glm::length(dir) > 0.f ? glm::normalize(dir) : glm::vec3{0.f}};
+        handImpacts().hand[hand] = {cl.time, strength, glm::length(dir) > 0.f ? glm::normalize(dir) : glm::vec3{0.f}};
     }
 }
 

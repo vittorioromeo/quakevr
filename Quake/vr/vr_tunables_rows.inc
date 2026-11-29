@@ -990,6 +990,16 @@ QVR_TUNABLE_SLIDER(vr_agrunt_w_revolver, "Heavy Revolver", 0.0f, 5.0f, 0.25f, "%
 QVR_TUNABLE_SLIDER(vr_agrunt_strike_hips, "Hips in the Twist", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The share of the torso's twist its hips take; its feet stay planted (vr_agrunt_strike_hips).")
 QVR_TUNABLE_SLIDER(vr_agrunt_strike_head, "Head Steady", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The share of the torso's turn its head takes back, its eyes kept on you (vr_agrunt_strike_head).")
 
+QVR_TUNABLE_GROUP("Combat > Armed Grunts - Bayonet Thrust")
+QVR_TUNABLE_SLIDER(vr_agrunt_thrust_draw_t, "Draw Back Time", 0.05f, 1.0f, 0.01f, "%.2f s", 0.0f, 3.0f, "How long a bayonet grunt draws its gun back before the thrust: the tell you parry on. Its look is the Bayonet Thrust pose's Draw Back key (Rig Studio) (vr_agrunt_thrust_draw_t).")
+QVR_TUNABLE_SLIDER(vr_agrunt_thrust_drive_t, "Drive Time", 0.03f, 0.5f, 0.01f, "%.2f s", 0.01f, 2.0f, "How long the drive out at its target takes, into the Extension key (vr_agrunt_thrust_drive_t).")
+QVR_TUNABLE_SLIDER(vr_agrunt_thrust_hold_t, "Hold Time", 0.0f, 0.5f, 0.01f, "%.2f s", 0.0f, 2.0f, "How long it stays out, into the Follow-through key (vr_agrunt_thrust_hold_t).")
+QVR_TUNABLE_SLIDER(vr_agrunt_thrust_back_t, "Back Time", 0.05f, 1.0f, 0.01f, "%.2f s", 0.01f, 3.0f, "How long it takes back to its aim (vr_agrunt_thrust_back_t).")
+QVR_TUNABLE_SLIDER(vr_agrunt_thrust_hit, "Blow Lands At", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The share of the drive at which the blow lands (vr_agrunt_thrust_hit).")
+QVR_TUNABLE_SLIDER(vr_agrunt_thrust_step_draw, "Step While Drawing", 0.0f, 5.0f, 0.25f, "%.2f u", 0.0f, 20.0f, "Units it steps in each tenth of a second while drawing back (vr_agrunt_thrust_step_draw).")
+QVR_TUNABLE_SLIDER(vr_agrunt_thrust_step_drive, "Lunge Step", 0.0f, 10.0f, 0.25f, "%.2f u", 0.0f, 40.0f, "Units it steps in each tenth of a second while driving out (vr_agrunt_thrust_step_drive).")
+QVR_TUNABLE_SLIDER(vr_agrunt_thrust_keep, "Lunge Stops At", 16.0f, 64.0f, 1.0f, "%.0f u", 0.0f, 200.0f, "Its step in stops this far from its target (its middle to its target's, flat) (vr_agrunt_thrust_keep).")
+
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - AI Behaviour")
 QVR_TUNABLE_SLIDER(vr_agrunt_parry_damage, "Parry: Damage Kept", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The share of a parried blow's damage it still takes (vr_agrunt_parry_damage).")
 QVR_TUNABLE_SLIDER(vr_agrunt_parry_cost, "Parry: Stamina Per Parry", 0.0f, 3.0f, 0.25f, "%.2f", 0.0f, 50.0f, "What each parry spends of it (vr_agrunt_parry_cost).")

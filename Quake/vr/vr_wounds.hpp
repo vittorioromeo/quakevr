@@ -67,6 +67,11 @@ void clear();
 [[nodiscard]] bool bloody(const entity_s* e);
 // splitsync: the mask `e` is drawn with as the current seat draws it (-1 none): vr_seat_sync_test.
 [[nodiscard]] int shownMask(const entity_s* e);
+// seatlocal: what each seat's own body and hands were really drawn with (the alias draw's VR_AliasWound, in the seat's
+// pass) since the probe was cleared: [0] body, [1] off hand, [2] main hand; -2 not drawn, -1 drawn with no mask, else the
+// mask's layer (vr_seat_local_test).
+void clearOwnDrawn();
+[[nodiscard]] int ownDrawn(int seat, int part);
 
 // Bloody handprints on things (vr_bloodprints.cpp; vr_handprint_props): the thing a palm at `from` pressing along `dir`
 // (unit) meets within `reach` units, and where (`at`, its outward `normal`): a prop, a box, an item lying about (not a

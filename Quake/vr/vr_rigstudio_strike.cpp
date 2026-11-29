@@ -205,6 +205,11 @@ int phasePoints(float* out, int most)
         const char* n[4] = {"raise", "hold", "", "lower"};
         return n[seg];
     }
+    if(pose == agpose::Bayonet)
+    {
+        const char* n[4] = {"draw back", "drive", "hold", "back"};
+        return n[seg];
+    }
     if(pose == agpose::SawThrust)
     {
         const char* n[4] = {"wind-up", "strike", "cut", "recover"};
@@ -1026,6 +1031,24 @@ void strikeTimelineUi()
                "where a Pose Keys drag puts it). Drag on the bar to scrub; drag a strike's key (a diamond: the "
                "in-betweens blue) to retime it. Let Go: the subject no longer held in the act "
                "(outside the Pose Keys tool). The subject must be of this kind and class (Follow the Subject).");
+    if(st.pdPose == agpose::Bayonet)
+    {
+        // (thrusttune: the thrust in the world, looping at a dummy side on; Debug > Tests' Bayonet Thrust Loop)
+        if(ImGui::Button("Loop in the World"))
+        {
+            Cbuf_AddText("vr_rigstudio_close\nvr_agrunt_test 243\n");
+        }
+        ImGui::SameLine();
+        if(ImGui::Button("Stop the Loop"))
+        {
+            Cbuf_AddText("vr_agrunt_test 245\n");
+        }
+        helpMarker("Closes the studio and spawns a bayonet grunt (vr_agrunt_test_kind's kind) 110 units "
+                   "ahead thrusting on a loop at a dummy, side on, harmless: its look these keys, its timing and step "
+                   "Debug > Tunables > Combat > Armed Grunts > Bayonet Thrust (read live; vr_slowmo for slow motion). Open "
+                   "the studio again to edit while it loops (with Hold Still off). Here, Loop and Speed above play the "
+                   "held subject's thrust over and over, slowed.");
+    }
     if(st.subject > 0 && (st.subjKind != st.pdKind || st.subjClass != st.pdClass))
     {
         ImGui::TextDisabled("Timeline: the subject holds another kind or class");

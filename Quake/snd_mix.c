@@ -480,24 +480,31 @@ void S_ShadowFilters (portable_samplepair_t *buffer, const portable_samplepair_t
 	}
 }
 
+static void S_SeatLevels (float mean, int count); // QVR: seatlocal (below)
+
 static void S_UpdateLevels (int endtime)
 {
 	int i;
-	float scale;
+	float scale, sum;
 
 	if (snd_vol <= 0)
 	{
 		snd_lofreqlevel = snd_hifreqlevel = 0.f;
+		S_SeatLevels (0.f, 1 << 20); // (QVR: theirs too)
 		return;
 	}
 
 	scale = 0.5f / (snd_vol * 32768.f);
+	sum = 0.f;
 	for (i = 0; i < endtime; i++)
 	{
 		float sample = (abs (paintbuffer[i].left) + abs (paintbuffer[i].right)) * scale;
 		snd_lofreqlevel = LERP (snd_lofreqlevel, sample, 1e-3f);
 		snd_hifreqlevel = LERP (snd_hifreqlevel, sample, 1e-2f);
+		sum += sample;
 	}
+	if (endtime > 0)
+		S_SeatLevels (sum / endtime, endtime); // QVR: seatlocal: each seat's part of it
 	// QVR: in silence they ease down into denormals and then stay at the smallest one (its step rounds to 0), each
 	// sample then 10-100 times slower to work out (vr_snd_bench: a quiet map's mix 3x dearer); 0 instead
 	if (snd_lofreqlevel < 1e-20f)
@@ -509,6 +516,68 @@ static void S_UpdateLevels (int endtime)
 float S_GetLoFreqLevel (void)
 {
 	return snd_lofreqlevel;
+}
+
+/*
+QVR: seatlocal: the levels of what each seat hears best (channel_t's seat: its own player's sounds, and the others'
+nearest it), for each controller's rumble (in_sdl.c: before, every pad rumbled with the one mix: Player 1 hurt shook
+Player 2's pad). Each painted stretch's level is shared out by its channels' volumes as their seats hear them
+(S_SeatShares), then eased as the whole mix's is.
+*/
+// seat-shared: the mix's levels, by seat (its pool thread, after S_Update)
+static struct {
+	float	share[MAX_SPLITSEATS]; // this stretch's part of the level each seat's channels make
+	float	lo[MAX_SPLITSEATS], hi[MAX_SPLITSEATS];
+} seatlevels;
+
+static void S_SeatShares (void)
+{
+	int i, s;
+	float total = 0.f;
+	const channel_t *ch = snd_channels;
+	for (s = 0; s < MAX_SPLITSEATS; s++)
+		seatlevels.share[s] = 0.f;
+	if (S_SeatListeners () <= 1)
+		return;
+	for (i = 0; i < total_channels; i++, ch++)
+	{
+		const float vol = (float) (ch->leftvol + ch->rightvol);
+		if (!ch->sfx || vol <= 0.f)
+			continue;
+		total += vol;
+		if (ch->seat >= 0 && ch->seat < MAX_SPLITSEATS)
+			seatlevels.share[ch->seat] += vol;
+	}
+	for (s = 0; s < MAX_SPLITSEATS; s++)
+		seatlevels.share[s] = total > 0.f ? seatlevels.share[s] / total : 0.f;
+}
+
+static void S_SeatLevels (float mean, int count)
+{
+	int s;
+	const float klo = 1.f - (float) pow (1.0 - 1e-3, count), khi = 1.f - (float) pow (1.0 - 1e-2, count); // (S_UpdateLevels' ease over `count` samples)
+	for (s = 0; s < MAX_SPLITSEATS; s++)
+	{
+		const float target = mean * seatlevels.share[s];
+		seatlevels.lo[s] = LERP (seatlevels.lo[s], target, klo);
+		seatlevels.hi[s] = LERP (seatlevels.hi[s], target, khi);
+		if (seatlevels.lo[s] < 1e-20f)
+			seatlevels.lo[s] = 0.f;
+		if (seatlevels.hi[s] < 1e-20f)
+			seatlevels.hi[s] = 0.f;
+	}
+}
+
+void S_GetSeatFreqLevels (int seat, float *lo, float *hi)
+{
+	if (S_SeatListeners () <= 1)
+	{
+		*lo = snd_lofreqlevel;
+		*hi = snd_hifreqlevel;
+		return;
+	}
+	*lo = seat >= 0 && seat < MAX_SPLITSEATS ? seatlevels.lo[seat] : 0.f;
+	*hi = seat >= 0 && seat < MAX_SPLITSEATS ? seatlevels.hi[seat] : 0.f;
 }
 
 float S_GetHiFreqLevel (void)
@@ -582,6 +651,7 @@ void S_PaintChannels (int endtime)
 
 	// clear the paint buffer
 		memset(paintbuffer, 0, (end - paintedtime) * sizeof(portable_samplepair_t));
+		S_SeatShares (); // QVR: seatlocal: each seat's part of this stretch (its channels, before any ends in it)
 		if (!wet)
 			VR_SndPaint (paintbuffer, paintedtime, end); // QVR: spatial audio's voices (vr/vr_audio.cpp)
 		if (!wet)
