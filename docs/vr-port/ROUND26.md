@@ -9830,6 +9830,13 @@ time, no progs.dat. Details, the file map and the release flavour: QC_TO_CPP.md 
   for a tree that still has QC/progs.src.
 - **Results** (QC_TO_CPP.md section 10): the whole suite before/after, 325 cases each: 313 the same, 12 differing, all flaky by the 3-run rule (reload_worldparts 2/3, the rest 3/3). After the regeneration and the merge: 0 warnings; old saves load; saveload_test 30/0, reload 116/0, vr_ad_test 231 18/0, dwell_weapons_test 15/0 (226 dwcoexist 20/0), test_numbers 0 problems, the same quakevr.fgd. Release flavour: built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour. Android development build: built. Linux/flatpak: not built here.
 
+## gamedebug: line-tables-only debug info for Quake/game (branch agent/gamedebug, 2026-11-30)
+
+His words: "Please drop the debug info for 20% faster compile time." The Game items in `Windows/VisualStudio/quakevr.props`
+get `/clang:-gline-tables-only`; nothing else changed (engine, libraries unchanged; the CMake/Makefile/Android builds
+have no -g for the game code). pdb check: game functions keep line info, 0 locals. Wall-time A/B was too noisy under
+load to show a figure (BUILD_SPEED.md, "Line tables only for the game code"): re-measure when idle. Cost: no local
+variables when debugging game code.
 ## ragrate
 A knocked-down armed humanoid fires at the held weapon's own standing rate times the new tunable `vr_agrunt_ragfire_rate` (default 0.75x, slider "Ragfire: Fire Rate" 0.1..2). `vr_agrunt_ragfire_interval` and `_nail_interval` (tunables, rows, menu paths, RAGFIRE.md) are gone; old configs setting them are ignored. Standing, a gun fires once per attack then waits `(1 + random()) / VR_AGAI_FireRate()`; a burst gun (nailgun, nail pistol: class AUTO) fires its frames 0.1 s apart five to a burst, then waits the same. Ragdoll: every wait divided by the rate, same jitter (standing jitter is 1..2x, the old ragdoll one was up to 1.5x); first shot one pause after it fell. Code: `VR_AG_RagFireInterval(g, p, first)`. The cvar handle slot 1695 now holds `_rate` (its name made with PR_SetEngineString: the image has no such string); slot 1696 stays as `cvarh_retired_1696` so later globals keep their offsets. Test `vr_agrunt_test 246` (new file vr_armedgrunt_ragrate_test.cpp, 2 passed 0 failed: shotgun gaps 1.40-2.15 s of the expected 1.33-2.67, nailgun frames 0.139 s of 0.133, pauses 1.9-2.1 s); 237 33/0. Decision: the standing gun-raise animation time between shots is not modelled in the ragdoll wait.
 ## daggertest: attachdagger (vr_embed_test 84) with his dagger mount (branch agent/daggertest, 2026-11-30)
