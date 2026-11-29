@@ -5634,6 +5634,18 @@
     <ClInclude Include="..\..\Quake\vr\vr_text3d.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_textedit.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_textedit.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_textedit.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_textedit_test.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_throw.cpp">
       <Filter>VR</Filter>
     </ClCompile>

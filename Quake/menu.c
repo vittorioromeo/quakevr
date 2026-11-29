@@ -248,6 +248,75 @@ void M_DrawTextCursor (int cx, int cy)
 	M_DrawCharacter (cx, cy, 10+((int)(realtime*4)&1));
 }
 
+/*
+QVR (textedit): the menus' text fields (Setup's names, the LAN page's port, address and room code) edited by the one
+text-field editor every text entry uses (vr/vr_textedit.h): a field's caret and selection kept while it is the one
+edited.
+*/
+static const char	*m_editfield;			// seat-shared: one menu (the field whose caret is kept)
+static int			m_editcaret = -1;		// seat-shared: (as m_editfield)
+static int			m_editanchor = -1;		// seat-shared: (as m_editfield)
+
+static textedit_t M_FieldEdit (char *buf, int cap, int maxlen, int (*accept) (int ch))
+{
+	textedit_t te = TextEdit_Make (buf, cap, 0);
+	te.maxlen = maxlen;
+	te.accept = accept;
+	if (m_editfield == buf && m_editcaret >= 0)
+	{
+		te.caret = m_editcaret;
+		te.anchor = m_editanchor;
+		TextEdit_Clamp (&te);
+	}
+	return te;
+}
+
+static void M_FieldDone (const textedit_t *te)
+{
+	m_editfield = te->text;
+	m_editcaret = te->caret;
+	m_editanchor = TextEdit_Selection (te, NULL, NULL) ? te->anchor : -1;
+}
+
+// A key for the field: true when it took it (Left/Right, Home/End, Backspace/Delete, Shift's and Ctrl's).
+static qboolean M_FieldKey (char *buf, int cap, int maxlen, int (*accept) (int ch), int key)
+{
+	textedit_t te = M_FieldEdit (buf, cap, maxlen, accept);
+	int result = TextEdit_KeyEvent (&te, key);
+	M_FieldDone (&te);
+	return result != TEXTEDIT_IGNORED;
+}
+
+static void M_FieldChar (char *buf, int cap, int maxlen, int (*accept) (int ch), int key)
+{
+	textedit_t te = M_FieldEdit (buf, cap, maxlen, accept);
+	TextEdit_Char (&te, key);
+	M_FieldDone (&te);
+}
+
+// The field's text at (cx, cy), the selection highlighted and (`active`) the caret blinking where it is.
+static void M_DrawField (int cx, int cy, char *buf, int cap, qboolean active)
+{
+	textedit_t te = M_FieldEdit (buf, cap, 0, NULL);
+	if (active)
+		TextEdit_DrawSelection (&te, 0, cap, (float) cx, (float) cy - 1.f, 8.f, 10.f, 0.6f);
+	M_Print (cx, cy, buf);
+	if (active)
+		M_DrawTextCursor (cx + 8 * te.caret, cy);
+}
+
+static int M_AcceptDigit (int ch)
+{
+	return ch >= '0' && ch <= '9' ? ch : 0;
+}
+
+static int M_AcceptRoomLetter (int ch) // QVR: (B23) a room code: its letters, upper case
+{
+	if (ch >= 'a' && ch <= 'z')
+		ch -= 'a' - 'A';
+	return ch >= 'A' && ch <= 'Z' ? ch : 0;
+}
+
 void M_PrintEx (int cx, int cy, int dim, const char *str)
 {
 	while (*str)
@@ -2515,11 +2584,11 @@ void M_Setup_Draw (void)
 
 	M_Print (64, 40, "Hostname");
 	M_DrawTextBox (160, 32, 16, 1);
-	M_Print (168, 40, setup_hostname);
+	M_DrawField (168, 40, setup_hostname, sizeof (setup_hostname), setup_cursor == 0); // QVR (textedit)
 
 	M_Print (64, 56, "Your name");
 	M_DrawTextBox (160, 48, 16, 1);
-	M_Print (168, 56, setup_myname);
+	M_DrawField (168, 56, setup_myname, sizeof (setup_myname), setup_cursor == 1);
 
 	M_Print (64, 80, "Player hue");
 	M_Print (64, 96, va ("%3d", setup_hue));
@@ -2534,16 +2603,16 @@ void M_Setup_Draw (void)
 
 	M_DrawArrowCursor (56, setup_cursor_table [setup_cursor]);
 
-	if (setup_cursor == 0)
-		M_DrawTextCursor (168 + 8*strlen(setup_hostname), setup_cursor_table [setup_cursor]);
-
-	if (setup_cursor == 1)
-		M_DrawTextCursor (168 + 8*strlen(setup_myname), setup_cursor_table [setup_cursor]);
 }
 
 
 void M_Setup_Key (int k)
 {
+	// QVR (textedit): a name's row: its editing keys first (vr/vr_textedit.h)
+	if ((setup_cursor == 0 && M_FieldKey (setup_hostname, sizeof (setup_hostname), 15, NULL, k)) ||
+		(setup_cursor == 1 && M_FieldKey (setup_myname, sizeof (setup_myname), 15, NULL, k)))
+		return;
+
 	switch (k)
 	{
 	case K_ESCAPE:
@@ -2605,19 +2674,6 @@ forward:
 		M_Menu_MultiPlayer_f ();
 		break;
 
-	case K_BACKSPACE:
-		if (setup_cursor == 0)
-		{
-			if (strlen(setup_hostname))
-				setup_hostname[strlen(setup_hostname)-1] = 0;
-		}
-
-		if (setup_cursor == 1)
-		{
-			if (strlen(setup_myname))
-				setup_myname[strlen(setup_myname)-1] = 0;
-		}
-		break;
 	}
 
 	setup_hue = (setup_hue % 360 + 360) % 360;
@@ -2626,27 +2682,11 @@ forward:
 
 void M_Setup_Char (int k)
 {
-	int l;
-
-	switch (setup_cursor)
-	{
-	case 0:
-		l = strlen(setup_hostname);
-		if (l < 15)
-		{
-			setup_hostname[l+1] = 0;
-			setup_hostname[l] = k;
-		}
-		break;
-	case 1:
-		l = strlen(setup_myname);
-		if (l < 15)
-		{
-			setup_myname[l+1] = 0;
-			setup_myname[l] = k;
-		}
-		break;
-	}
+	// QVR (textedit): at the caret, in place of the selection
+	if (setup_cursor == 0)
+		M_FieldChar (setup_hostname, sizeof (setup_hostname), 15, NULL, k);
+	else if (setup_cursor == 1)
+		M_FieldChar (setup_myname, sizeof (setup_myname), 15, NULL, k);
 }
 
 
@@ -6450,17 +6490,17 @@ void M_LanConfig_Draw (void)
 
 	M_Print (basex, lanConfig_cursor_table[0], "Port");
 	M_DrawTextBox (basex+8*8, lanConfig_cursor_table[0]-8, 6, 1);
-	M_Print (basex+9*8, lanConfig_cursor_table[0], lanConfig_portname);
+	M_DrawField (basex+9*8, lanConfig_cursor_table[0], lanConfig_portname, sizeof (lanConfig_portname), lanConfig_cursor == 0); // QVR (textedit)
 
 	if (JoiningGame)
 	{
 		M_Print (basex, lanConfig_cursor_table[1], "Server browser..."); // QVR: (B13) "Search for local games..."
 		M_Print (basex, 108, "Join game at:");
 		M_DrawTextBox (basex+8, lanConfig_cursor_table[2]-8, 22, 1);
-		M_Print (basex+16, lanConfig_cursor_table[2], lanConfig_joinname);
+		M_DrawField (basex+16, lanConfig_cursor_table[2], lanConfig_joinname, sizeof (lanConfig_joinname), lanConfig_cursor == 2);
 		M_Print (basex, 140, "Join by room code:"); // QVR: (B23) the host's Host Game page shows it
 		M_DrawTextBox (basex+8, lanConfig_cursor_table[3]-8, 6, 1);
-		M_Print (basex+16, lanConfig_cursor_table[3], lanConfig_roomcode);
+		M_DrawField (basex+16, lanConfig_cursor_table[3], lanConfig_roomcode, sizeof (lanConfig_roomcode), lanConfig_cursor == 3);
 	}
 	else
 	{
@@ -6487,6 +6527,12 @@ void M_LanConfig_Draw (void)
 void M_LanConfig_Key (int key)
 {
 	int		l;
+
+	// QVR (textedit): a field's row: its editing keys first (vr/vr_textedit.h)
+	if ((lanConfig_cursor == 0 && M_FieldKey (lanConfig_portname, sizeof (lanConfig_portname), 5, M_AcceptDigit, key)) ||
+		(lanConfig_cursor == 2 && JoiningGame && M_FieldKey (lanConfig_joinname, sizeof (lanConfig_joinname), 21, NULL, key)) ||
+		(lanConfig_cursor == 3 && JoiningGame && M_FieldKey (lanConfig_roomcode, sizeof (lanConfig_roomcode), 6, M_AcceptRoomLetter, key)))
+		return;
 
 	switch (key)
 	{
@@ -6557,22 +6603,6 @@ void M_LanConfig_Key (int key)
 
 		break;
 
-	case K_BACKSPACE:
-		if (lanConfig_cursor == 0)
-		{
-			if (strlen(lanConfig_portname))
-				lanConfig_portname[strlen(lanConfig_portname)-1] = 0;
-		}
-
-		if (lanConfig_cursor == 2)
-		{
-			if (strlen(lanConfig_joinname))
-				lanConfig_joinname[strlen(lanConfig_joinname)-1] = 0;
-		}
-
-		if (lanConfig_cursor == 3 && lanConfig_roomcode[0]) // QVR: (B23)
-			lanConfig_roomcode[strlen(lanConfig_roomcode)-1] = 0;
-		break;
 	}
 
 	if (StartingGame && lanConfig_cursor >= 2) // QVR: (B23) the room code's row too
@@ -6594,39 +6624,16 @@ void M_LanConfig_Key (int key)
 
 void M_LanConfig_Char (int key)
 {
-	int l;
-
 	switch (lanConfig_cursor)
 	{
-	case 0:
-		if (key < '0' || key > '9')
-			return;
-		l = strlen(lanConfig_portname);
-		if (l < 5)
-		{
-			lanConfig_portname[l+1] = 0;
-			lanConfig_portname[l] = key;
-		}
+	case 0: // QVR (textedit): at the caret, in place of the selection
+		M_FieldChar (lanConfig_portname, sizeof (lanConfig_portname), 5, M_AcceptDigit, key);
 		break;
 	case 2:
-		l = strlen(lanConfig_joinname);
-		if (l < 21)
-		{
-			lanConfig_joinname[l+1] = 0;
-			lanConfig_joinname[l] = key;
-		}
+		M_FieldChar (lanConfig_joinname, sizeof (lanConfig_joinname), 21, NULL, key);
 		break;
 	case 3: // QVR: (B23) a room code: its letters, upper case
-		if (key >= 'a' && key <= 'z')
-			key -= 'a' - 'A';
-		if (key < 'A' || key > 'Z')
-			return;
-		l = strlen(lanConfig_roomcode);
-		if (l < 6)
-		{
-			lanConfig_roomcode[l+1] = 0;
-			lanConfig_roomcode[l] = key;
-		}
+		M_FieldChar (lanConfig_roomcode, sizeof (lanConfig_roomcode), 6, M_AcceptRoomLetter, key);
 		break;
 	}
 }

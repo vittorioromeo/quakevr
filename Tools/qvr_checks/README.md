@@ -12,7 +12,7 @@ solution): `build/qvr_checks/qvr_checks.exe`. `Windows/VisualStudio/ironwail.vcx
 (`qvr_checks.targets`, only when a source is newer than the exe); the kit's build.sh the same way.
 
 ```
-qvr_checks [--tree DIR] [--fteqcc PATH] <check> [arguments]      (--tree: the repository, default the current folder)
+qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, default the current folder)
   statics [files or folders]     no function-local static/thread_local in Quake/vr that is not constexpr
   seat_state [--accept|--tighten] no new mutable file-scope state in client-side code (splitscreen: docs/vr-port/SPLITSCREEN.md)
   test_numbers [--list]          the numbered tests' dispatchers (Quake/game's C++) against Quake/game/test_numbers.txt
@@ -24,7 +24,7 @@ qvr_checks [--tree DIR] [--fteqcc PATH] <check> [arguments]      (--tree: the re
                                  "... FAILED" line, in a fixed order; exit 1 when one fails (the FGD check only warns)
 ```
 
-`--fteqcc` and `all --qchash H` are still accepted (the kit's build.sh passes them) and do nothing now.
+`--fteqcc PATH` and `all --qchash H` are still accepted (the kit's build.sh passes them) and do nothing: there is no QuakeC compiler or VM any more (vmremove).
 
 Not Windows: the tool uses Win32 for processes and file mapping.
 

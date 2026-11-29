@@ -91,6 +91,7 @@ constexpr int searchMaxQuery = 48; // (the longest cvars' names)
 struct SearchState
 {
     za::String query;
+    textedit::StringField edit; // the box's caret and selection (vr_textedit.hpp)
     za::Vector<SearchEntry> index;
     za::Vector<SearchResult> results;
     int resultScroll{0};     // the first result shown
@@ -894,24 +895,36 @@ void searchText(float x, float y, float size, float width, const char* text, boo
     }
 }
 
+// A letter typed into the box (textedit: at the caret, in place of the selection), a Backspace, the box cleared.
 void typeInSearch(char ch)
 {
     if(ch == keyBackspace)
     {
-        if(!search.query.empty())
-        {
-            search.query = za::String{za::StringView{search.query}.substrByPosLen(0, search.query.size() - 1)};
-        }
+        textedit::key(search.query, search.edit, searchMaxQuery, K_BACKSPACE, true);
     }
     else if(ch == keyClear)
     {
         search.query = za::String{};
+        search.edit = textedit::StringField{};
     }
-    else if(ch >= 32 && ch < 127 && static_cast<int>(search.query.size()) < searchMaxQuery)
+    else
     {
-        search.query += ch;
+        textedit::typeChar(search.query, search.edit, searchMaxQuery, ch);
     }
     runSearch();
+}
+
+// A key for the box (textedit, vr_textedit.h): true when it took it. Left and Right move the caret while nothing on
+// the page is picked (else they move between the rows); Home, End, Backspace, Delete and Ctrl's keys always.
+bool searchEditKey(int key)
+{
+    const bool rowPicked = search.focusResult >= 0 || search.focusRecent >= 0 || search.focusFilter >= 0;
+    const int r = textedit::key(search.query, search.edit, searchMaxQuery, key, !rowPicked && !search.query.empty());
+    if(r == TEXTEDIT_CHANGED)
+    {
+        runSearch();
+    }
+    return r != TEXTEDIT_IGNORED;
 }
 
 void drawSearch()
@@ -962,14 +975,7 @@ void drawSearch()
     }
     else
     {
-        const int fit = static_cast<int>(textWidth / 8.f) - 1;
-        const int n = static_cast<int>(search.query.size());
-        const char* shown = search.query.cStr() + q_max(n - fit, 0); // its end, if it is long
-        searchText(s.left + 5.f, s.boxY - 4.f, 8.f, textWidth, shown, true);
-        if(static_cast<int>(realtime * 2.0) % 2 == 0)
-        {
-            Draw_CharacterEx(s.left + 5.f + 8.f * static_cast<float>(strlen(shown)), s.boxY - 4.f, 8.f, 8.f, 11); // the cursor
-        }
+        textedit::drawString(search.query, search.edit, s.left + 5.f, s.boxY - 4.f, 8.f, textWidth); // (textedit)
     }
 
     // The recent list: what was opened last, the latest first; each label, and the page it is on in small letters.
@@ -1201,8 +1207,14 @@ void searchKey(int key)
         case K_BBUTTON:
         case K_MOUSE2:
         case K_MOUSE4: goBack(); return;
-        case K_BACKSPACE: typeInSearch(keyBackspace); return;
-        case K_DEL: typeInSearch(keyClear); return;
+        default: break;
+    }
+    if(searchEditKey(key))
+    {
+        return;
+    }
+    switch(key)
+    {
         case K_UPARROW: searchMove(0, -1); S_LocalSound("misc/menu1.wav"); return;
         case K_DOWNARROW: searchMove(0, 1); S_LocalSound("misc/menu1.wav"); return;
         case K_LEFTARROW: searchMove(-1, 0); S_LocalSound("misc/menu1.wav"); return;
@@ -1244,6 +1256,11 @@ void searchKey(int key)
             }
             return;
         case K_MOUSE1:
+            if(textedit::mouseDown(search.query, search.edit, searchMaxQuery, m_mousex, m_mousey))
+            {
+                search.focusResult = search.focusRecent = search.focusFilter = -1; // (the box's: Left and Right its caret's)
+                return;
+            }
             if(const int filter = searchFilterAt(s, m_mousex, m_mousey); filter >= 0)
             {
                 searchSetFilter(filter);
@@ -1263,6 +1280,7 @@ void searchKey(int key)
 
 void searchMouse(float x, float y)
 {
+    textedit::mouseMove(search.query, search.edit, searchMaxQuery, x); // (a drag in the box: its selection)
     const SearchLayout s = searchPageLayout();
     const int filter = searchFilterAt(s, x, y);
     const int result = filter >= 0 ? -1 : searchResultAt(s, x, y);

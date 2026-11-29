@@ -9,6 +9,5 @@ The block stays in that file's translation unit: it sees the same statics, compi
 the same code, so the move changes no behaviour and costs nothing on hot paths. What it buys is a smaller diff with
 Ironwail (one line per block in its file; IRONWAIL_DIFF.md), so merging Ironwail's changes touches less of our code.
 
-These files are not compiled on their own: no build globs this folder (the `vr/*.cpp` globs are not recursive), as with
-`vr/vr_qcexec.c`. Edit them as part of the file that includes them; a new block of Ironwail-file code that is wholly
+These files are not compiled on their own: no build globs this folder (the `vr/*.cpp` globs are not recursive). Edit them as part of the file that includes them; a new block of Ironwail-file code that is wholly
 Quake VR's can come here the same way.

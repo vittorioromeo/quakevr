@@ -25,9 +25,10 @@ enum FilterHit
 };
 
 constexpr float filterPanelWidth = 150.f;    // menu x, where the canvas has it
+constexpr float filterPanelMaxWidth = 300.f; // up to twice that where there is room (menufilter, his item 13)
 constexpr float filterPanelMinWidth = 104.f; // less: no panel
 constexpr float filterSuggestHeight = 15.f;  // a suggestion's two lines (menu y)
-constexpr int filterSuggestMax = 8;
+constexpr int filterSuggestMax = 40;         // (as many as the panel's height fits)
 constexpr int filterMaxQuery = 48;
 constexpr float filterMatch = 0.25f; // a score that counts (as Search's results)
 
@@ -54,6 +55,7 @@ struct FilterLayout
 struct FilterState
 {
     za::String query[pageCount]; // each page's text
+    textedit::StringField edit[pageCount]; // its caret and selection (vr_textedit.hpp)
     int version{1};              // any page's text changed
     int applied[pageCount]{};    // as applyFilter last marked the page: the version, its build, the mode (filterModeKey)
     int appliedBuild[pageCount]{};
@@ -285,6 +287,9 @@ void filterSetQuery(int page, const za::String& text)
     filterPanel.query[page] = text;
     filterPanel.version++;
     filterPanel.keep[page] = 0;
+    // (rows hidden or shown and the cursor moved under a slider held or a drop-down open: both let go, menufilter)
+    ui().sliderGrab = false;
+    closeDropDown();
     if(!text.empty() && search.index.empty())
     {
         buildSearchIndex(); // (the pages below's rows: Search's index, built once)
@@ -319,21 +324,17 @@ void filterType(char ch)
     za::String text = filterPanel.query[page];
     if(ch == keyBackspace)
     {
-        if(text.empty())
+        if(textedit::key(text, filterPanel.edit[page], filterMaxQuery, K_BACKSPACE, true) != TEXTEDIT_CHANGED)
         {
             return;
         }
-        text = za::String{za::StringView{text}.substrByPosLen(0, text.size() - 1)};
     }
     else if(ch == keyClear)
     {
         text = za::String{};
+        filterPanel.edit[page] = textedit::StringField{};
     }
-    else if(ch >= 32 && ch < 127 && static_cast<int>(text.size()) < filterMaxQuery)
-    {
-        text += ch;
-    }
-    else
+    else if(textedit::typeChar(text, filterPanel.edit[page], filterMaxQuery, ch) != TEXTEDIT_CHANGED)
     {
         return;
     }
@@ -427,14 +428,28 @@ void filterOpen(int i)
     Draw_GetTransformBounds(&t, &canvasLeft, &canvasTop, &cr, &canvasBottom);
     f.k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
     f.x0 = static_cast<float>(midPos + 200) + 8.f; // (right of the scrollbar's box)
-    f.x1 = za::fmin(cr - 4.f, f.x0 + filterPanelWidth);
+    // As wide as the canvas leaves room for, up to twice its width; as tall as the rows' part of the menu (his item 13).
+    f.x1 = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
     f.top = za::fmax(static_cast<float>(l.listTop) - 4.f, menuui::statusBottom(f.x1) + 4.f);
     f.bottom = za::fmin(static_cast<float>(l.bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
+    // Clear of the banner (the VR menu style's logo column, where it reaches the panel): narrower beside it while the
+    // panel keeps its own width there, else above it.
+    float bx0, bx1, by0, by1;
+    (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
+    if(menuui::bannerColumnShown() && bx0 < f.x1 + 2.f && bx1 > f.x0 - 2.f && by1 > f.top && by0 < f.bottom)
+    {
+        if(bx0 - 4.f >= za::fmin(cr - 4.f, f.x0 + filterPanelWidth))
+        {
+            f.x1 = bx0 - 4.f;
+        }
+        else
+        {
+            f.bottom = za::fmin(f.bottom, by0 - 4.f);
+        }
+    }
     f.boxY = f.top + 9.f + f.half / f.k;
     f.countY = f.boxY + (f.half + 3.f) / f.k;
     f.listTop = f.countY + 9.f;
-    // (no taller than its suggestions and buttons need: the logo's room under it)
-    f.bottom = za::fmin(f.bottom, f.listTop + filterSuggestHeight * static_cast<float>(filterSuggestMax) + 2.f + 30.f);
     f.modeY = f.bottom - 8.f;
     f.foldY = f.modeY - 14.f;
     f.modeX = f.x0 + 4.f + 5.f * 10.f + 2.f; // (after "Flat only:")
@@ -557,14 +572,7 @@ void drawFilterPanel()
     }
     else
     {
-        const int fit = static_cast<int>(textWidth / 7.f) - 1;
-        const int n = static_cast<int>(query.size());
-        const char* shown = query.cStr() + q_max(n - fit, 0);
-        searchText(f.x0 + 7.f, f.boxY - 3.5f, 7.f, textWidth, shown, true);
-        if(static_cast<int>(realtime * 2.0) % 2 == 0)
-        {
-            Draw_CharacterEx(f.x0 + 7.f + 7.f * static_cast<float>(strlen(shown)), f.boxY - 3.5f, 7.f, 7.f, 11);
-        }
+        textedit::drawString(query, filterPanel.edit[page], f.x0 + 7.f, f.boxY - 3.5f, 7.f, textWidth); // (textedit)
         searchText(f.x1 - 13.f, f.boxY - 3.5f, 7.f, 8.f, "x", hover == FilterClear);
     }
 
@@ -688,8 +696,28 @@ bool filterKey(int key)
         {
             return false;
         }
-        filterPress(filterHitAt(f, m_mousex, m_mousey));
+        const int hit = filterHitAt(f, m_mousex, m_mousey);
+        if(hit == FilterBox && !filterPanel.query[page].empty())
+        {
+            textedit::mouseDown(filterPanel.query[page], filterPanel.edit[page], filterMaxQuery, m_mousex, m_mousey);
+        }
+        filterPress(hit);
         return true;
+    }
+    if(!filterPanel.query[page].empty())
+    {
+        // The box's editing keys (textedit): Home, End, Delete, Shift's and Ctrl's (Left and Right alone: the rows').
+        za::String text = filterPanel.query[page];
+        const int r = key == K_BACKSPACE ? TEXTEDIT_IGNORED
+                                         : textedit::key(text, filterPanel.edit[page], filterMaxQuery, key, false);
+        if(r == TEXTEDIT_CHANGED)
+        {
+            filterSetQuery(page, text);
+        }
+        if(r != TEXTEDIT_IGNORED)
+        {
+            return true;
+        }
     }
     if(key == K_XBUTTON)
     {

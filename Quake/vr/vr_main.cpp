@@ -2369,6 +2369,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_gloves_reload", render::glovesReload_f); // the gloves' painted leather read again (vr_render.cpp)
     VR_FileCacheRegisterCommands();
     vkeyboard::registerCommands(); // vr_keyboard_test, _reset, _info (vr_vkeyboard.cpp)
+    TextEdit_Init(); // vr_textedit_test, vr_textedit_show (vr_textedit_test.cpp)
     bindsetup::registerCommands(); // menu_bindsetup, vr_bindsetup_print/_test/_detect_test (vr_bindsetup.cpp)
     jobs::registerCommands();
     animsmooth::registerCommands();

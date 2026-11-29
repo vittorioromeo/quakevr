@@ -96,6 +96,7 @@ struct MapsFacet
 struct MapsPage
 {
     za::String query;
+    textedit::StringField edit; // the box's caret and selection (vr_textedit.hpp)
     int sort{1}; // newest
     int rating{0}; // mapsRatings
     int shown{MapsShowAll}; // MapsShown
@@ -649,24 +650,30 @@ void mapsTypeIn(char ch)
 {
     if(ch == keyBackspace)
     {
-        if(!mapPage.query.empty())
-        {
-            mapPage.query = za::String{za::StringView{mapPage.query}.substrByPosLen(0, mapPage.query.size() - 1)};
-        }
+        textedit::key(mapPage.query, mapPage.edit, mapsMaxQuery, K_BACKSPACE, true);
     }
     else if(ch == keyClear)
     {
         mapPage.query = za::String{};
+        mapPage.edit = textedit::StringField{};
     }
-    else if(ch >= 32 && ch < 127 && static_cast<int>(mapPage.query.size()) < mapsMaxQuery)
-    {
-        mapPage.query += ch;
-    }
-    else
+    else if(textedit::typeChar(mapPage.query, mapPage.edit, mapsMaxQuery, ch) == TEXTEDIT_IGNORED)
     {
         return;
     }
     mapsShown();
+}
+
+// A key for the box (textedit, as Search's searchEditKey): true when it took it.
+bool mapsEditKey(int key)
+{
+    const bool rowPicked = mapPage.focusResult >= 0 || mapPage.focusButton >= 0;
+    const int r = textedit::key(mapPage.query, mapPage.edit, mapsMaxQuery, key, !rowPicked && !mapPage.query.empty());
+    if(r == TEXTEDIT_CHANGED)
+    {
+        mapsShown();
+    }
+    return r != TEXTEDIT_IGNORED;
 }
 
 // ----------------------------------------------------------------------------
@@ -805,8 +812,14 @@ void mapsKey(int key)
         case K_BBUTTON:
         case K_MOUSE2:
         case K_MOUSE4: goBack(); return;
-        case K_BACKSPACE: mapsTypeIn(keyBackspace); return;
-        case K_DEL: mapsTypeIn(keyClear); return;
+        default: break;
+    }
+    if(mapsEditKey(key))
+    {
+        return;
+    }
+    switch(key)
+    {
         case K_UPARROW: mapsMove(0, -1); S_LocalSound("misc/menu1.wav"); return;
         case K_DOWNARROW: mapsMove(0, 1); S_LocalSound("misc/menu1.wav"); return;
         case K_LEFTARROW: mapsMove(-1, 0); S_LocalSound("misc/menu1.wav"); return;
@@ -842,6 +855,11 @@ void mapsKey(int key)
             }
             return;
         case K_MOUSE1:
+            if(textedit::mouseDown(mapPage.query, mapPage.edit, mapsMaxQuery, m_mousex, m_mousey))
+            {
+                mapPage.focusResult = mapPage.focusButton = -1; // (the box's: Left and Right its caret's)
+                return;
+            }
             for(int b = 0; b < MapButtonCount; b++)
             {
                 if(mapsButtonHit(m, b, m_mousex, m_mousey))
@@ -869,6 +887,7 @@ void mapsKey(int key)
 
 void mapsMouse(float x, float y)
 {
+    textedit::mouseMove(mapPage.query, mapPage.edit, mapsMaxQuery, x); // (a drag in the box: its selection)
     mapsShown(); // (as mapsKey)
     const MapsLayout m = mapsLayout();
     int button = -1;
@@ -1184,14 +1203,7 @@ void drawMapsPage()
     }
     else
     {
-        const int fit = static_cast<int>(textWidth / 8.f) - 1;
-        const int n = static_cast<int>(mapPage.query.size());
-        const char* shown = mapPage.query.cStr() + q_max(n - fit, 0);
-        searchText(m.s.left + 5.f, m.s.boxY - 4.f, 8.f, textWidth, shown, true);
-        if(static_cast<int>(realtime * 2.0) % 2 == 0)
-        {
-            Draw_CharacterEx(m.s.left + 5.f + 8.f * static_cast<float>(strlen(shown)), m.s.boxY - 4.f, 8.f, 8.f, 11);
-        }
+        textedit::drawString(mapPage.query, mapPage.edit, m.s.left + 5.f, m.s.boxY - 4.f, 8.f, textWidth); // (textedit)
     }
 
     drawMapsDetail(m, p);

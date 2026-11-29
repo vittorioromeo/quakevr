@@ -482,7 +482,7 @@ void VR_EdictIndex_Address (int ofs, int watched);	// OP_ADDRESS of a watched fi
 void VR_EdictIndex_Stored (int ofs);		// OP_STOREP into ofs while some are pending (watchpending)
 qboolean VR_QCCpp_Run (func_t fnum);		// vr_qccpp.cpp: the game code (Quake/game) runs the outermost call fnum (true: ran)
 void VR_QCCpp_ProgsLoaded (void);			// PR_LoadProgs: check the game code against the new progs
-byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size, int *crc); // vr_qccpp.cpp: the server progs of Quake VR's game from the built-in image, *crc progs.dat's at the switch (nullptr: the file)
+byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size, int *crc, qboolean fatal); // vr_qccpp.cpp: the server progs, the built-in image, *crc progs.dat's at the switch (nullptr: refused: CSQC, a mod's own progs.dat)
 qboolean VR_QCCpp_BuiltinLoaded (void); // vr_qccpp.cpp: the server's progs came from the built-in image (vr_progs.cpp's game code check)
 void VR_QCCpp_Init (void);
 void VR_EdictIndex_TopLevelDone (void);		// PR_ExecuteProgram, the server's outermost call returned
