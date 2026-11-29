@@ -2346,10 +2346,10 @@ QVR_CVAR(vr_rig_plain, "0", CVAR_ARCHIVE)             // your own body, hands, h
 // questspikes3 (his "looking at an enemy or model up close does not tank the framerate"): 1 the world's opaque models
 // (monsters, their gear, corpses, gibs, pickups: not your own rig) drawn by the lean form (glprogs.alias_lean;
 // vr_render.cpp VR_AliasLeanUse): the skin, its recolour, the painted wounds, fullbrights and glows, the elite marker;
-// lit at its vertices (Quake's way: the ambient cube and occlusion there, the dynamic lights added flat with Quake's
-// lights, else per vertex); no normal maps, sheen, rim light, reflections or dents' colour (their push stays). A batch
-// with skin tone, a stump or a morph keeps its usual form. Needs the plain forms (the ES profile; the PC's with
-// vr_gl_pc_forms 1). Standalone 1.
+// its own light and ambient cube per pixel, the dynamic lights added flat with Quake's lights (else the plain loop);
+// no normal maps, dynamic occlusion, sheen, rim light, reflections or dents' colour (their push stays). A batch with
+// skin tone, a stump or a morph keeps its usual form. 2 (a probe): lit at the vertices (QVR_APLAIN_VLIGHT). Needs the
+// plain forms (the ES profile; the PC's with vr_gl_pc_forms 1). Standalone 1.
 QVR_CVAR(vr_models_lean, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_weapon_reflections, "1", CVAR_ARCHIVE)    // your weapons' metal reflects the room round you (a small cube map of the world, vr_envmap.cpp; 0 off)
 QVR_CVAR(vr_weapon_reflections_strength, "1.2", CVAR_ARCHIVE) // how strongly (0..2)

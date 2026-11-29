@@ -535,8 +535,8 @@ extern "C" int VR_AliasBodyLight(const entity_t* e)
 // questspikes3 (his "looking at an enemy or model up close does not tank the framerate"): the world's models' lean form
 // (glprogs.alias_lean, vr_models_lean; gl_shaders.c GL_AliasLeanDefines): two grunts filling the view cost ~6 ms of the
 // Quest 3's GPU in their shading (questspikes2: 12.7 ms with them, 6.2 depth-only). The skin, its recolour, the painted
-// wounds (the monsters' own coarse mask: one fetch), fullbrights and glows, the elite marker; lit at the vertices (the
-// ambient cube and occlusion there; the dynamic lights flat on the CPU with Quake's lights, else at the vertices). Every
+// wounds (the monsters' own coarse mask: one fetch), fullbrights and glows, the elite marker; its own light per pixel (the
+// ambient cube; no bumps or dynamic occlusion; the dynamic lights flat on the CPU with Quake's lights, else the loop). Every
 // opaque model but your own rig's (vr_rig_plain draws those) whose batch needs no skin tone, stump or morph.
 extern "C" int VR_AliasLeanWanted(void)
 {
@@ -546,6 +546,11 @@ extern "C" int VR_AliasLeanWanted(void)
 [[nodiscard]] static bool leanModel(const entity_t* e)
 {
     return VR_AliasLeanWanted() && e && e->model && !VR_IsViewEntity(e);
+}
+
+extern "C" int VR_AliasLeanVertexLight(void)
+{
+    return vr_models_lean.value >= 2.f ? ALIASVAR_LEANVLIGHT : 0;
 }
 
 extern "C" int VR_AliasLeanUse(const entity_t* e, int needs)

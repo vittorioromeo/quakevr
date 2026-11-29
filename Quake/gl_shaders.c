@@ -1128,8 +1128,9 @@ static const char *GL_AliasPlainDefines (int keep)
 GL_AliasLeanDefines -- QVR (questspikes3)
 
 The world's models' lean form (glprogs.alias_lean, vr_gl_alias_lean): every plain-form feature compiled out whatever
-vr_gl_alias_plain_mask says, but the glows and the wounds (VR_ALIAS_LEAN_NEEDS: the lean form's own cheap overlay);
-the light worked out at the vertices (QVR_APLAIN_VLIGHT); the elite marker kept (vr_glsl_alias.h QVR_ALIAS_LEAN).
+vr_gl_alias_plain_mask says, but the glows and the wounds (the coarse masks' one fetch); no sheen; the elite marker
+kept (vr_glsl_alias.h QVR_ALIAS_LEAN). Its own light per pixel (the ambient cube; no bumps, no dynamic occlusion);
+ALIASVAR_LEANVLIGHT (vr_models_lean 2, a probe): worked out at the vertices (QVR_APLAIN_VLIGHT).
 =============
 */
 static const char *GL_AliasLeanDefines (int variant)
@@ -1140,7 +1141,9 @@ static const char *GL_AliasLeanDefines (int variant)
 	for (i = 0; i < (int)countof (gl_alias_plain_names) - 1; i++)
 		if ((outs & (1 << i)) && i != 7) // (the rim's: QVR_ALIAS_LEAN keeps the elite marker in its place)
 			q_strlcat (gl_alias_plain_defines, gl_alias_plain_names[i], sizeof (gl_alias_plain_defines));
-	q_strlcat (gl_alias_plain_defines, "; QVR_ALIAS_LEAN 1; QVR_APLAIN_VLIGHT 1", sizeof (gl_alias_plain_defines));
+	q_strlcat (gl_alias_plain_defines, "; QVR_ALIAS_LEAN 1", sizeof (gl_alias_plain_defines));
+	if (variant & ALIASVAR_LEANVLIGHT)
+		q_strlcat (gl_alias_plain_defines, "; QVR_APLAIN_VLIGHT 1", sizeof (gl_alias_plain_defines));
 	if (variant & ALIASVAR_NOFB)
 		q_strlcat (gl_alias_plain_defines, "; QVR_APLAIN_NOFB 1", sizeof (gl_alias_plain_defines));
 	if (variant & ALIASVAR_FLAT) // the lights added flat on the CPU: neither the pixels' nor the vertices' loop

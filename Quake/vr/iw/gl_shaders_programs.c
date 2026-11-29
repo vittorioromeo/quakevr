@@ -101,7 +101,8 @@ GLuint GL_AliasFormProgramV (int form, int variant, int mode, int poseverttype)
 	GLuint *program;
 	if (!GL_AliasFormAvailable (form))
 		return 0;
-	variant = form == ALIASFORM_PLAIN || form == ALIASFORM_GORE || form == ALIASFORM_SKIN || form == ALIASFORM_LEAN ? variant & GL_AliasFormVariants () : 0;
+	variant = form == ALIASFORM_PLAIN || form == ALIASFORM_GORE || form == ALIASFORM_SKIN ? variant & GL_AliasFormVariants ()
+		: form == ALIASFORM_LEAN ? (variant & GL_AliasFormVariants ()) | (variant & ALIASVAR_LEANVLIGHT) : 0;
 	switch (form)
 	{
 	case ALIASFORM_OPAQUE:

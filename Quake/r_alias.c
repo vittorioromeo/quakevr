@@ -595,8 +595,8 @@ void R_FlushAliasInstances (qboolean showtris)
 			formid = 1;
 		if (GL_AliasFormAvailable (ALIASFORM_LEAN) && VR_AliasLeanUse (ibuf.ent, aliasneeds))
 		{
-			variant &= GL_AliasFormVariants (); // QVR (questspikes3): the world's models' lean form (vr_gl_alias_lean)
-			shadeprog = GL_AliasFormProgramV (ALIASFORM_LEAN, variant, mode, poseverttype);
+			variant &= GL_AliasFormVariants (); // QVR (questspikes3): the world's models' lean form (vr_models_lean)
+			shadeprog = GL_AliasFormProgramV (ALIASFORM_LEAN, variant | VR_AliasLeanVertexLight (), mode, poseverttype);
 			formid = 7 | (variant << 3);
 		}
 		else if (GL_AliasFormAvailable (ALIASFORM_PLAIN) && VR_AliasPlainUse (aliasneeds))

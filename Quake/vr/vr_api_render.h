@@ -196,6 +196,7 @@ int VR_AliasGoreUse (int needs); // r_alias.c: ... else by glprogs.alias_gore (v
 int VR_AliasSkinUse (int needs); // r_alias.c: ... else by glprogs.alias_skin (vr_gl_alias_skin: the same, skin tone kept too)
 int VR_AliasLeanWanted (void); // gl_shaders.c: the lean form asked for (vr_models_lean with the plain forms on: GL_AliasFormAvailable)
 int VR_AliasLeanUse (const entity_t *e, int needs); // r_alias.c: an opaque batch drawn by glprogs.alias_lean (vr_models_lean; questspikes3)
+int VR_AliasLeanVertexLight (void); // r_alias.c: ALIASVAR_LEANVLIGHT: its light at the vertices (vr_models_lean 2, a probe), else 0
 int VR_AliasBodyLight (const entity_t *e); // r_alias.c: your body's batch in those forms drawn by glprogs.alias_body (vr_gl_alias_body)
 int VR_AliasBodyFlat (const entity_t *e); // r_alias.c: ... or its dynamic lights added flat on the CPU (vr_gl_alias_body 2: its usual form, BatchDlightsFlat)
 void VR_AliasDent (const struct entity_s *e, const void *aliashdr, float dent[4], float scale[4]); // instance: its flesh dents (vr_dents.cpp)
