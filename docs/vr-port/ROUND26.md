@@ -9552,3 +9552,11 @@ gun in flat play, "grip none held 0").
 
 ## flatxhair
 Flat play no longer draws the 3D dot/laser crosshair (his answer: "Drop it."): removed crosshair::queueFlat and its call in VR_SetupViewEntities; the headset path (crosshair::queue from vr_stereo) is unchanged. vr_crosshair* and vr_crosshairy are in the menu's VR-only cvar list, so their rows are hidden/greyed in flat; flat keeps its own Crosshair row (vr_menu_flat_crosshair). flatvisuals_check now asserts no red pixels for vr_crosshair 1/2/3 in flat (3/3 pass). Its "dead, Immersive" camera-offset check (2.3 vs 2.0 units) fails independent of this change.
+
+## dwellslots: Dwell's Rotary Shotgun and Crystal Lance own their records (branch agent/dwellslots, 2026-11-30)
+
+His words: they "rightfully do not seem to reuse the super shotgun and thunderbolt's grip data"; verify why we thought they did.
+- **Traced:** `slotForModel`/`slotForName` find a slot by its `id` (model name): `progs/dw_shot3.mdl#vr` -> 52, `progs/dw_rail.mdl#vr` -> 53; `inherit` is 0 for both; `weapons::value` reads only `ownerSlot` (itself). Saves, Weapon Offsets and promote key by the vr_wofs_*_NN names of 52/53. No code reads slot 2/7 for them. The only 2/7 links are by weapon id (WID_SUPER_SHOTGUN / WID_LIGHTNING: vr_gunfx.cpp modelIds, flat procedural reload tables, QC reload kinds): mechanics (effects, reload items), not grip data.
+- **Why the notes misled:** the weapons.txt comments said "these are the super shotgun's values". They were copied once as a first fit. 52 equals 2 in 75 keys (all hotspots), differs in 19 (att1_ok att2_*, fx_gfx_mask, mnt_*, muzzle_*, wpntxt_*); 53 equals 7 in 105, differs in 17. Notes rewritten (weapons.txt 52/53, DWELL.md 9.6, vr_adweapons.cpp recipes).
+- **Test:** console `vr_dwell_slots_check` (vr_adweapons.cpp) changes every numeric key of 52 and reads 2 (and back, and for 53/7): 1576 passed, 0 failed; wired into dwell_weapons_test.sh.
+- **Not changed (weaponident's):** pickup-identity fallbacks: QC vr_weaponinst.qc `WeaponInst_Owned` / `WeaponInst_OwnedSync` (client.qc:222 and 2550; vr_attach.qc:171; vr_magholster.qc:179) turn a plain lightning gun or super shotgun record into the owned Lance/Rotary variant by WID.
