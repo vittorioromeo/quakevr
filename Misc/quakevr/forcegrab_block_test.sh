@@ -1,5 +1,5 @@
 #!/bin/bash
-# forcegrab_block_test.sh <agent> [pitch] -- a force grab past a body (ROUND22.md, "Force grabs: bodies block the view"):
+# forcegrab_block_test.sh <agent> [pitch] -- a force grab past a body (archive/ROUND22.md, "Force grabs: bodies block the view"):
 # on the firing range a health box 150 units ahead, the empty main hand pointing down at it, the trigger pulled and
 # the hand flicked up 0.3 m in 0.1 s, then the grip (the mock's force grab); with nothing between, with a grunt 80
 # units ahead (alive, notarget) and with a corpse there (vr_test_spawn_dead 1: a ragdoll, vr_ragdoll 1); the grunt with vr_forcegrab_bodies_block

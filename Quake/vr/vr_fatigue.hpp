@@ -1,4 +1,4 @@
-// vr_fatigue.hpp -- tired arms (docs/vr-port/ROUND21.md, "Tired arms: shaking and heavy hands").
+// vr_fatigue.hpp -- tired arms (docs/vr-port/archive/ROUND21.md, "Tired arms: shaking and heavy hands").
 //
 // Low on stamina (the one pool parries, shoves, blows and hanging from a hold spend: vr_melee.qc, vr_climb.cpp):
 // - the arms shake (vr_fatigue_shake): below vr_fatigue_shake_from of the stamina the drawn hands, arms and what they

@@ -843,7 +843,7 @@ extern "C" void VR_End2D(void (*windowHud)())
     // (vr_window_hud_mirror, on) and the spectator camera's (vr_window_hud_spectator, off: a recording shows the
     // game as the headset does, with the wrist gadget).
     const window::View view = window::view();
-    // (VR_NoWindow: no window is shown: neither its HUD nor the canvas over it, QUEST_PLAN.md 6o)
+    // (VR_NoWindow: no window is shown: neither its HUD nor the canvas over it, QUEST_OPTIMISATIONS.md 6o)
     const bool noWindow = stereoThisFrame && VR_NoWindow();
     const bool windowHudShown = !noWindow && (!stereoThisFrame ||
                                 (view == window::View::Spectator ? vr_window_hud_spectator.value : vr_window_hud_mirror.value) != 0.f);

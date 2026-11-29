@@ -1,4 +1,4 @@
-// vr_monsterdata.hpp -- the monsters' per-class values as data (design review 3, step 3; ROUND23.md, "Monsters as
+// vr_monsterdata.hpp -- the monsters' per-class values as data (design review 3, step 3; archive/ROUND23.md, "Monsters as
 // data"): quakevr/data/monsters.txt, a `monster <classname> { key "value" ... }` block per classname; which values each
 // classname has and their old cvar names: vr_monsterdata.inc. Each value is a stand-in cvar_t of monsterValues[]
 // (vr_cvars.hpp) named as its old cvar (vr_mhull_army, vr_smallgibs_mult_grunt, vr_ragdoll_army_mass, ...), never

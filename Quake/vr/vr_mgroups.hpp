@@ -1,5 +1,5 @@
 #pragma once
-// vr_mgroups.hpp -- monster groups (Combat > Monster Groups; ROUND22.md, "Monster groups"): similar monsters of id1, the
+// vr_mgroups.hpp -- monster groups (Combat > Monster Groups; archive/ROUND22.md, "Monster groups"): similar monsters of id1, the
 // mission packs, Dawn of the Machine and Arcane Dimensions (Quoth's through it) share a group (vr_mgroups.inc: the groups;
 // quakevr/data/groups.txt: their values; vr_mgroups.cpp: the members, by classname), and each group has its own value
 // for every ragdoll trigger (QC vr_kdtrig.qc) and every action on it: the shove's knockdown and push, hits unbalancing
@@ -72,7 +72,7 @@ enum GroupId : int
 [[nodiscard]] const char* members(int g);
 [[nodiscard]] cvar_t& setting(int g, Param p);
 
-// The groups' values as data (design review 3, step 4; ROUND23.md, "Monster groups as data"): quakevr/data/groups.txt,
+// The groups' values as data (design review 3, step 4; archive/ROUND23.md, "Monster groups as data"): quakevr/data/groups.txt,
 // a `group <id> { key "value" ... }` block per group (its keys: Param's, vr_mgroups.cpp paramKeys). Each is a stand-in
 // cvar_t (vr_slottable.hpp DataTable) named as its old cvar (vr_mgrp_<id>_<key>, vr_kdtrig_resist_<id>,
 // vr_knockdown_chance_<id>), never registered: setting() and the menus' rows bind it, the config, the console and the

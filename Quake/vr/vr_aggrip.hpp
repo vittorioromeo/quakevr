@@ -1,6 +1,6 @@
-// vr_aggrip.hpp -- armed monsters' grip offsets (ROUND22.md, "Armed humanoids' arms, hands and grips"): where each
+// vr_aggrip.hpp -- armed monsters' grip offsets (archive/ROUND22.md, "Armed humanoids' arms, hands and grips"): where each
 // weapon sits in an armed monster's hand, per monster kind (vr_hitreact.cpp's armed rigs: 0 the grunt, 1 the enforcer),
-// weapon (its Weapon Offsets slot) and hand, tuned live in VR Settings > Armed Grunts > Grip Editor (vr_agrunt_grip_*),
+// weapon (its Weapon Offsets slot) and hand, tuned live in Options > Armed Grunts > Grip Editor (vr_agrunt_grip_*),
 // kept in vr_agrunt_grips (the changes from the defaults), printed as code by vr_agrunt_grip_dump.
 
 #pragma once

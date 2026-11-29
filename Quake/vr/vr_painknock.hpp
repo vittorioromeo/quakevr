@@ -1,4 +1,4 @@
-// vr_painknock.hpp -- being hit knocks the drawn hands (docs/vr-port/ROUND21.md, "Pain feedback: hits knock the hands").
+// vr_painknock.hpp -- being hit knocks the drawn hands (docs/vr-port/archive/ROUND21.md, "Pain feedback: hits knock the hands").
 //
 // Each hit the client is told of (svc_damage: V_ParseDamage, the damage and where it came from) pushes both drawn hands
 // away from where it came from, sized by the damage (vr_pain_knock_strength cm a point, at most vr_pain_knock_max cm),

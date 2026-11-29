@@ -1,5 +1,5 @@
 // vr_flatmove.hpp -- flatscreen play's slide and lean (-flatscreenmode; docs/vr-port/FLATPLAY.md, "Sliding" and
-// "Leaning"; ROUND24.md, "Flat-screen slide and lean").
+// "Leaning"; archive/ROUND24.md, "Flat-screen slide and lean").
 //
 // The slide (vr_flat_slide, vr_flat_slide_*): crouching while running faster than vr_flat_slide_min starts it, on the
 // server (the shared slide, vr_slide.cpp, a headset's too with vr_slide: VR_SlideMove, from SV_AirMove): his speed

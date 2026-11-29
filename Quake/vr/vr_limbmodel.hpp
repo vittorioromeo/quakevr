@@ -1,4 +1,4 @@
-// vr_limbmodel.hpp -- limb gore's limb models (ROUND21.md, "Limb gore"): a monster's limb cut off, as a model of its own,
+// vr_limbmodel.hpp -- limb gore's limb models (archive/ROUND21.md, "Limb gore"): a monster's limb cut off, as a model of its own,
 // made as it loads from the player's own copy of the monster's .mdl (nothing of id's written anywhere).
 //
 // "<monster model>#limb<bone>" (progs/soldier.mdl#limb4): the triangles whose three corners are on the bones a cut at

@@ -1,6 +1,6 @@
 #!/bin/bash
 # waterzap_test.sh <agent> [outdir] [--maps "a b"] [--modes "flat mock"] [--cases "1 2 3 4"] -- lightning into water is SEEN
-# (docs/vr-port/ROUND24.md, "Lightning on water"). Each case (QC/vr_waterzap_test.qc: a thunderbolt by the trigger, steep
+# (docs/vr-port/archive/ROUND24.md, "Lightning on water"). Each case (QC/vr_waterzap_test.qc: a thunderbolt by the trigger, steep
 # and glancing; Mjolnir by the trigger; a shambler's bolt) on each map, flat-screen (-flatscreenmode) and in the mock
 # headset, runs twice with the arcs' width (vr_lg_water_arcs) 1 and 0 on the same frames, only the arcs told apart. PASS: at least MIN_BLUE pixels went brighter and bluer
 # on the screen (waterzap_diff.py). Ends `waterzap: <n> passed, <m> failed`.

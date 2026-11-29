@@ -1,4 +1,4 @@
-// Quake VR's APK (docs/vr-port/QUEST_PLAN.md, C3): SDL2's Java activity (from SDL2's source) under our own
+// Quake VR's APK (docs/vr-port/QUEST_OPTIMISATIONS.md, C3): SDL2's Java activity (from SDL2's source) under our own
 // (QuakeVRActivity), the engine and SDL2 built by the top-level CMakeLists.txt with the NDK (Android/android.cmake),
 // arm64-v8a only (the Quest). Android/package_apk.sh builds the same APK without Gradle.
 plugins {

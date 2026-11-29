@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// Weapon clash: your own two weapons meeting, and the material table every weapon-on-weapon contact uses (ROUND23.md,
+// Weapon clash: your own two weapons meeting, and the material table every weapon-on-weapon contact uses (archive/ROUND23.md,
 // "Weapon clash"). His words (2026-11-01): "if I'm dual wielding swords or dual wielding any weapon and they collide with
 // each other with enough speed, I would like that same spark effect that also happens when I'm colliding with an enemy
 // weapon ... a sword blade versus sword blade should definitely spark and have a tink sound, while maybe a shotgun versus

@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_dropcap_test.qc -- the cap on dropped single-use enemy weapons' test (Debug > Tests; ROUND21.md, "A cap on
+// vr_dropcap_test.qc -- the cap on dropped single-use enemy weapons' test (Debug > Tests; archive/ROUND21.md, "A cap on
 // dropped enemy weapons"; vr_enemyguns.qc VR_EnemyWeapons_MakeRoom). `vr_dropcap_test 1`: ahead of the player, three
 // other weapons dropped (a shotgun, a nailgun, a laser cannon: never capped) and a chainsaw thrown straight up, made the
 // oldest (it must not go while it flies); then grunts spawned and killed one by one (vr_dropcap_test_n, 0: 60), the

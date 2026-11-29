@@ -1,6 +1,6 @@
 // vr_box3d_portaltest.cpp -- vr_physics_portal_sleep_test: props asleep by a teleporter's gate and away from every gate
 // in vrteleporters (syncPortalCopies' sleeping props: a body asleep away from every gate is not looked at again until it
-// wakes or moves; one asleep astride a gate keeps its copy). REVIEW_NEXT_2026-11-18.md, finding 15.
+// wakes or moves; one asleep astride a gate keeps its copy). archive/REVIEW_NEXT_2026-11-18.md, finding 15.
 // vr_physics_gun_shapes_test: the guns lying in vrteleporters in their most pieces (vr_box3d_gun_pieces 32 or more): at
 // most maxGunPieces each, and the one with the most put astride a gate has a copy with every one of them (finding 18).
 // Split from vr_box3d_diag.cpp's tests; the shared declarations are in vr_box3d_internal.hpp.

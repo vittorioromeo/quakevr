@@ -1,5 +1,5 @@
 #!/bin/bash
-# magcollide_test.sh <agent> -- seated magazines are solid (vr_reload_mag_collide; ROUND21.md, "Seated magazines are
+# magcollide_test.sh <agent> -- seated magazines are solid (vr_reload_mag_collide; archive/ROUND21.md, "Seated magazines are
 # solid"; the author's note vrfiringrange_2026-10-08_22-25-59), headless, each against the setting off:
 #   1. the empty main hand's palm brought into the side of the off hand's nailgun's magazine (vr_mock_hand_to magpalm):
 #      drawn stopped at its surface (vr_debug_hand_collide: its "mag drawn" off it while the real hand is in it);

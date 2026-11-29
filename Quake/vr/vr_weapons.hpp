@@ -19,7 +19,7 @@ enum class Key : int
     Count
 };
 
-// Reads quakevr/data/weapons.txt into the table (every slot's values: the defaults; design review 3, ROUND23.md "Weapons
+// Reads quakevr/data/weapons.txt into the table (every slot's values: the defaults; design review 3, archive/ROUND23.md "Weapons
 // as data"). No cvars: each value has a stand-in cvar_t named vr_wofs_<key>_NN (NN = slot + 1) that the menus bind and
 // the config, the console and the QC reach by that name (VR_CvarStandIn, VR_StandInSet; vr_cvars.cpp).
 void registerCvars();
@@ -63,7 +63,7 @@ bool setStandIn(cvar_t* var, const char* value);
 // A first start (no saved config): its settings are the defaults, of this version (no migration to run on them).
 void markCurrent();
 
-// The recoil settings before vr_wofs_version 74 (multipliers; ROUND23.md, "Recoil in cm, degrees and seconds"): a slot's
+// The recoil settings before vr_wofs_version 74 (multipliers; archive/ROUND23.md, "Recoil in cm, degrees and seconds"): a slot's
 // switch, Strength, Kick Back and Muzzle Rise (times the global vr_recoil_kick cm and vr_recoil_rise degrees), Return
 // Time (s, the whole kick) and Recovery (times its way back from the peak).
 struct OldRecoil

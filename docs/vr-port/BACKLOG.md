@@ -10,18 +10,18 @@ mock toss keeps the hand's speed; a slow toss may hit the open palm after the 0.
 
 ## 1. Open bugs and failing tests
 
-Open on 2026-11-28 (notes in ROUND26.md; the named ROUND25.md sections for older ones):
+Open on 2026-11-28 (notes in ROUND26.md; the named archive/ROUND25.md sections for older ones):
 - **toolgun_panel_test fails on next** (seen by pcperf 2026-11-28 on origin/next 55c516c65 alone): "X/A + stick press: not back to Brush" (the cycle stays on Remove). (The flat weaponwheel_test failure is fixed: flatmenu3 ran it 21/0.)
-- **Lance pull-out flake**: `flatlance_test` section 5 lost the Lance once in 10 flat runs (2026-11-26: the hand empty after a shaft hit on a touching ogre, cause unknown). Lean aim is not wired for Copper, rogue eel/lavaman or AD's own checkattack. ROUND26 "lancepull"; ROUND25.md "lance4", "flatembed".
-- **VR embed test 24 and test 33 case 46 still fail** (ROUND25.md "embedregress"): 24's mock axe swing is aimed by the old pitch 0 (the axe ships 15.5); 33 case 46: a dead grunt held by the handle doesn't come to the hand (the ragdoll handle-hold motor).
-- **Embedded blades**: real heavy monsters, saves, level change and multiplayer unproven (tests 14-20 written); the handle hold's off-hand pose isn't probed and a stab's gap now moves the body to the hand (keep as slack if that reads wrong; ROUND25.md "embedgrip"); `vr_embed_test` 7 had 2 more failures in one run with the hold on.
-- **Spears**: a thrown spear sticks in a grunt ~1 in 3 (skids at ~44 deg); armed grunts' spear pose is the sword pose; no spear .blend. ROUND25.md "spear", "spearblunt".
-- **Lance against a wall**: it tilts up and the off hand sits ~10 u off the pole, then lets go. ROUND25.md "lanceoffhand".
-- **Rope slide**: one elbow snap ~10 frames in (elbow IK). ROUND25.md "flatfb1124b".
-- **Dog wedged against a wall**: it can stay standing wedged with the wiggle off. ROUND25.md "wallglue".
+- **Lance pull-out flake**: `flatlance_test` section 5 lost the Lance once in 10 flat runs (2026-11-26: the hand empty after a shaft hit on a touching ogre, cause unknown). Lean aim is not wired for Copper, rogue eel/lavaman or AD's own checkattack. ROUND26 "lancepull"; archive/ROUND25.md "lance4", "flatembed".
+- **VR embed test 24 and test 33 case 46 still fail** (archive/ROUND25.md "embedregress"): 24's mock axe swing is aimed by the old pitch 0 (the axe ships 15.5); 33 case 46: a dead grunt held by the handle doesn't come to the hand (the ragdoll handle-hold motor).
+- **Embedded blades**: real heavy monsters, saves, level change and multiplayer unproven (tests 14-20 written); the handle hold's off-hand pose isn't probed and a stab's gap now moves the body to the hand (keep as slack if that reads wrong; archive/ROUND25.md "embedgrip"); `vr_embed_test` 7 had 2 more failures in one run with the hold on.
+- **Spears**: a thrown spear sticks in a grunt ~1 in 3 (skids at ~44 deg); armed grunts' spear pose is the sword pose; no spear .blend. archive/ROUND25.md "spear", "spearblunt".
+- **Lance against a wall**: it tilts up and the off hand sits ~10 u off the pole, then lets go. archive/ROUND25.md "lanceoffhand".
+- **Rope slide**: one elbow snap ~10 frames in (elbow IK). archive/ROUND25.md "flatfb1124b".
+- **Dog wedged against a wall**: it can stay standing wedged with the wiggle off. archive/ROUND25.md "wallglue".
 - **Flat: no low or sideways swing, so no flat leg sweeps** (his call 2026-11-24: not now).
 - **Splitscreen**: agent/split (splitrender, SPLITSCREEN.md section 32) pushed, not merged; waits for his try; check `vr_dm_test 3`'s failure against next if it still shows.
-- **Quest**: cold start compiles 100 GL programs, 29-35 s; LRZ in the opaque entity pass is dead after your leg holsters' batches; `vr_debug_alias_lrz 62` plus `vr_gl_alias_lazy_blend 1` together keep it: next, bisect that combination (ROUND26 "questperf2"); CPU-bound big fights (alias setup ~4 ms); Quest 3S untested by us; the Intel HD 630 link fix unconfirmed on hardware (ROUND25.md "intelhd", beta4).
+- **Quest**: cold start compiles 100 GL programs, 29-35 s; LRZ in the opaque entity pass is dead after your leg holsters' batches; `vr_debug_alias_lrz 62` plus `vr_gl_alias_lazy_blend 1` together keep it: next, bisect that combination (ROUND26 "questperf2"); CPU-bound big fights (alias setup ~4 ms); Quest 3S untested by us; the Intel HD 630 link fix unconfirmed on hardware (archive/ROUND25.md "intelhd", beta4).
   hip1m1 (questopt, 2026-11-28, his perf recording): CPU-bound at 24 ms a frame in its fights (GPU 11.4): QuakeC 7.5 ms
   (profiled on the headset and cut since: questopt2, qcnative, aglod, qcbuiltins, qcvm), the flashlight's lightmap light
   4-5 ms (now ~1.6), models 2 ms, sound spikes 2.5 ms (not reached). Left: the props' think (2.7 ms: a native port of
@@ -32,15 +32,15 @@ Open on 2026-11-28 (notes in ROUND26.md; the named ROUND25.md sections for older
 - **scenario_check** fails in trees without Quoth kellbase / Dwell data (test bases, not code).
 - **Real failures, alone, steady** (ROUND26 "flakysweep", "alwaysfail", "alwaysfail2", "godfallout"): flat tests failing with or without god (godfallout): `flat_ammo_key` 2 ("the toolgun in hand: N sent nothing", "the shotgun: N sent, nothing changed"), `flatslide` 4 (lean: "a shot across the leant head hits him"; keys: 3 swaps, R reloads, mouse 4 force-grabs), `flatthrow` 1 ("the client sent the cancel for the main hand's left button"), `flatvisuals` 2 ("dot: 1 red pixels added"; "dead, Immersive": the camera 2.3 from the head's eyes, run to run), `flatwall` a 1 ("the others: the ironsight waits", since 11-26); `attach_test` vr_embed_test 79 and 84 (VR) 3 and 2 failures on origin/next b0756f0fd, with or without god: "picked up by the hand: the same record", the stuck super shotgun "broken open by its B", "the off hand's round goes in"; agrunt 65 1/5 ("grab anywhere: an axe at its chest", parry raised 0.12, disarmed 1); agrunt 91 3/5 ("raggrab: 8/9 won").
 - **Flaky, stay on `test_flaky.txt`** (5 unseeded runs, 11-27): agrunt 66 4/5, 67 4/5 and 209 4/5 (grab table 90%), 71 3/5, arena 11 4/5 (alone 25/0), ragdoll_ragtest 4/5 ("catch: NOT begun"), ragdoll_guard 4/5, `vr_systems_test 15` 2/5 (the blast's body never knocks the torch off), `vr_dm_test 19` (bot navmesh chase, 2 of 4 fail), mp_debugviz_listen's bot case (rare), flateject `ssg` and `vr` (run to run).
-- **ragdoll_stagger**: the grunt's beaten backpedal falls at 0.43 s after 2 steps instead of 3 (F, not G; level ground, every trial); in a batched run the 8th steady grunt fell and the lip case got 5/8, while lip alone gets 8/8: something between a batch's runs (ROUND25.md "realfix_stagger").
-- **ragdoll_climb**: pull at seed 8 is 4 of 6 (the ogre "lost its hold" at 1.25 s; the hell knight "slid back off the lip" in the batched run; its chest stays under the lip ~2 s). ROUND25.md "Ragdoll climb leftovers".
+- **ragdoll_stagger**: the grunt's beaten backpedal falls at 0.43 s after 2 steps instead of 3 (F, not G; level ground, every trial); in a batched run the 8th steady grunt fell and the lip case got 5/8, while lip alone gets 8/8: something between a batch's runs (archive/ROUND25.md "realfix_stagger").
+- **ragdoll_climb**: pull at seed 8 is 4 of 6 (the ogre "lost its hold" at 1.25 s; the hell knight "slid back off the lip" in the batched run; its chest stays under the lip ~2 s). archive/ROUND25.md "Ragdoll climb leftovers".
 - **`vrtutorial_playtest.py` room 8**: the mock's main hand never grips the bench's shotgun (stops ~25 units short), so nothing loads; the `weapons` gate and later fail.
 - **Tooling:** Tracy GPU zones lost after toggling GPU detail mid-run; some hidden-mock eye/window captures come back black; 15 test commands still registered in `vr_main.cpp`; `vr_physsound.cpp` keeps its own copy of the box test `R_SurfaceHoldsPoint` replaced for the light.
-- **vrtrailer: the test's swing, not the game** (ROUND25.md "testenv"): fails since 11-10; still open: a swing path whose blade crosses the neck sideways (8 of 9: killed, "a stab (0.82)" at 0.63 along the blade).
+- **vrtrailer: the test's swing, not the game** (archive/ROUND25.md "testenv"): fails since 11-10; still open: a swing path whose blade crosses the neck sideways (8 of 9: killed, "a stab (0.82)" at 0.63 along the blade).
 - **r2m1 (Rogue)**: a counted monster that is no monster edict is inherited from stock Quake (total_monsters 93, 92 FL_MONSTER edicts, 95 monster_* edicts); `vr_run_enemies_check` failing r2m1 needs an exemption, not a spawn-code fix.
-- **Known failing, flakehunt's leftovers** (ROUND25.md "flakehunt"): hotblade `holster` (the holstered axe found lying: the test's holster move); `blade_parts`/`superaxe` (the hammer's length 5.9 -> 7.0 and glowing verts 295 -> 172 of 795 with no model change: wants his look before the numbers move); nav_lift_down (the knight boards, loses "on the lift", gives the ride up; also with vr_hull_holes 0: ROUND25 "noisefix").
+- **Known failing, flakehunt's leftovers** (archive/ROUND25.md "flakehunt"): hotblade `holster` (the holstered axe found lying: the test's holster move); `blade_parts`/`superaxe` (the hammer's length 5.9 -> 7.0 and glowing verts 295 -> 172 of 795 with no model change: wants his look before the numbers move); nav_lift_down (the knight boards, loses "on the lift", gives the ride up; also with vr_hull_holes 0: ROUND25 "noisefix").
 
-## 2. 1.2 release prep (only on his word; the 1.1 list was RELEASE_TODO.md)
+## 2. 1.2 release prep (only on his word; the 1.1 list was archive/RELEASE_TODO.md)
 
 - Review the installer's settings page (`Misc/installer/settings_page.txt`): rows, order, labels, help; whether "VR or
   flat screen" belongs there (2026-11-06).
@@ -51,7 +51,7 @@ Open on 2026-11-28 (notes in ROUND26.md; the named ROUND25.md sections for older
 ## 3. Flat-screen (FLATPLAY.md)
 
 - **Procedural reloads: what is left** (2026-11-05; shipped for the shotgun, the super shotgun, the magazine guns and nailguns, the launchers and the heavy revolver: ROUND26 "flatprocreload", "prlfix", "prlmove", "reloadsys", "reloadmags", "reloadmuzzle"): any gun still without a reload motion in the Reload Studio (check its list); the drawn rocket meets the port a hand's width past the rocket launcher's muzzle (reloadmuzzle "Open").
-- **Recorded motions for flat melee and reloads** (2026-11-05): phase 1 recorder shipped (ROUND24.md, "Animation
+- **Recorded motions for flat melee and reloads** (2026-11-05): phase 1 recorder shipped (archive/ROUND24.md, "Animation
   recorder, phase 1"); phase 2 after he records.
 - **Left-handed mode** (2026-11-05): the mouse buttons' routing by hand (`flatplay::routeFire`) mirrored.
 - **Flat-screen two-handed melee pose adjustment** (2026-11-15): he ticked the checklist item for now; the 2H melee pose in
@@ -168,7 +168,7 @@ Open on 2026-11-28 (notes in ROUND26.md; the named ROUND25.md sections for older
   wounded monsters bleeding a trail, big ones split and crawling.
 - **Flies on corpses and gibs** (2026-10-02): flies and their particles on every body after a few seconds; Armagon's
   head flies are off (`vr_head_flies` 0).
-- **Active ragdoll research** (2026-10-22): FLINCH_RETROSPECTIVE.md, "Open items moved from BACKLOG.md".
+- **Active ragdoll research** (2026-10-22): archive/FLINCH_RETROSPECTIVE.md, "Open items moved from BACKLOG.md".
 
 ## 8. Weapons, content and art
 
@@ -178,7 +178,7 @@ Open on 2026-11-28 (notes in ROUND26.md; the named ROUND25.md sections for older
 - **One model per gun, not one per ammo type** (2026-11-16, his words): "rather than having different models for the
   ammo types, we should be able to adjust one single model: add attachments, change parts or textures; maintaining two
   separate sets of models with different rules is annoying and causes issues." (Today `v_lava`, `v_lava2`,
-  `v_light_plasma` and `v_multi2` each repeat their base's housing, cuts and weapons.txt slot: ROUND25.md, "vr1116c".)
+  `v_light_plasma` and `v_multi2` each repeat their base's housing, cuts and weapons.txt slot: archive/ROUND25.md, "vr1116c".)
 - **AD enemies' weapons for the player, the Deflector's gun, and AD soldiers' gun models** (2026-10-15/23):
   ARCANE_DIMENSIONS.md, "Open items moved from BACKLOG.md".
 - **Bloody shotguns' own look** (MG3 decision 4): bloody skins for `v_shot`/`v_shot2` while `MG3_BloodyBits()` is set,
@@ -186,7 +186,7 @@ Open on 2026-11-28 (notes in ROUND26.md; the named ROUND25.md sections for older
 - **AD inventory** (2026-10-12): the custom keys' names on the gadget's AD page and the jump boots' power level.
 - **Reliefs:** generate the expansions' missing ones as AD's; the AD relief authoring pilot (10-20 textures) unstarted.
 - **Art:** stretched UVs on the grappling hook's claws and a few faces of the rocket launcher, plasma gun, lava super
-  nailgun and multi rocket launcher (ROUND21.md; ask whether they still show); body skins' wrist texel density (needs
+  nailgun and multi rocket launcher (archive/ROUND21.md; ask whether they still show); body skins' wrist texel density (needs
   his repaint at a higher resolution).
 
 ## 9. Refactors (1.1 is out: now due)
@@ -204,7 +204,7 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 - **Dynamic spawns: pick ideas** (2026-11-09): go through DYNAMIC_SPAWNS.md with him (its idea list and "Systems ideas
   from the 2026-11-09 audit"); the prerequisites are built.
 - **Multiplayer: what is left** (co-op, joins, voice chat, NAT punch shipped: ROUND25/26, MULTIPLAYER.md): our VR systems synchronised, from
-  Quakespasm-VR (GPL): MP_DESIGN.md, "Open items moved from BACKLOG.md"; the relay and the review lows are in sections 1 and 11.
+  Quakespasm-VR (GPL): archive/MP_DESIGN.md, "Open items moved from BACKLOG.md"; the relay and the review lows are in sections 1 and 11.
 - **Discord Rich Presence** (2026-11-18, his request): built 2026-11-20 (DISCORD.md; branch agent/discord): the RPC over
   Discord's local IPC pipe, no SDK; Menu Settings > Discord Status (`vr_discord`, off by default). Left: he creates the
   Discord application and gives its id (`vr_discord_appid`, then the shipped default) and, if wanted, a logo asset
@@ -292,7 +292,7 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 - **Frame drops close to active-ragdoll enemies** (tester "Joyeuse", Discord, 2026-11-18, a lower-end PC): melee range
   against active ragdolls drops the frame rate and makes melee hard. Profile a melee fight with 2-4 active ragdolls
   up close on a mid/low GPU+CPU setting (Box3D contacts with the hands/blade, ragdoll solver iterations, gore/dents,
-  hit-box traces); consider a cheaper close-range mode or a quality setting. Measured 2026-11-20 (ROUND25.md,
+  hit-box traces); consider a cheaper close-range mode or a quality setting. Measured 2026-11-20 (archive/ROUND25.md,
   "ragperf"): not the drive, hit-model traces or hand contacts; Box3D contacts (~110 a driven ragdoll) and the armed
   grunts' strike sweeps (QC) grow with bodies close. Continued ("ragperf2"): hands kept in the bodies have 2-3 touching
   contacts; the contacts are a ragdoll's own parts' pairs that never touch (not filterable without changing the
@@ -323,7 +323,7 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
   Epic Online Services' P2P (NAT punch first, Epic's relays when it fails), WebRTC's ICE (direct and server-reflexive
   candidates first, a TURN server's relayed candidate last). The port check (2026-11-21, MULTIPLAYER.md) tells a host
   first whether he needs one. Design note: Misc/rendezvous/README.md, "When the punch fails".
-- **Old QuakeC notes** (TECHDEBT_2026-10-09.md 10): Rogue's teamplay variants don't work in VR (item handling
+- **Old QuakeC notes** (archive/TECHDEBT_2026-10-09.md 10): Rogue's teamplay variants don't work in VR (item handling
   commented out). (`readytime`, one for every client, is each player's `.vr_readytime` since 2026-11-19.)
 
 - Weapon attachments (attach1, 2026-11-26): the system and the bayonet are in; the next kinds (scopes, under-barrel grenade launcher / flamethrower, nailgun igniter, LG lenses and more) and the open points: docs/vr-port/ATTACHMENTS.md, "The system" and "Ideas"; ROUND26.md "attach1".

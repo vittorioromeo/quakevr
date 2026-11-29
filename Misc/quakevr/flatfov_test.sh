@@ -1,5 +1,5 @@
 #!/bin/bash
-# flatfov_test.sh <agent> [label] [wids]: flatscreen play's model FOV (vr_flat_model_fov; ROUND24.md, "Flatscreen model
+# flatfov_test.sh <agent> [label] [wids]: flatscreen play's model FOV (vr_flat_model_fov; archive/ROUND24.md, "Flatscreen model
 # FOV, second pass"), real path, pixels. fov 70, the world hidden (r_drawworld 0: only the player's models and the clear
 # colour), vr_flat_model_fov_near 200 / _far 201 so every part of his models is scaled alike: the frame at model FOV M is
 # then the model-FOV-70 frame shrunk round the screen's middle by tan(35)/tan(M/2), lit the same (his models keep their

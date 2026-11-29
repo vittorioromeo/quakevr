@@ -102,7 +102,7 @@ void() MG3_UpgradeStart = {
 };
 
 // `owned`: the model read in place from the owned pack ("": none). Outside the campaign the toolgun makes the ammo
-// upgrades (vr_spawn_live) in any map as ammo backpacks (his decision: ROUND22.md, "The toolgun's spawns: loaded, placed
+// upgrades (vr_spawn_live) in any map as ammo backpacks (his decision: archive/ROUND22.md, "The toolgun's spawns: loaded, placed
 // and drawn at once"): the map has no bit (MG3_UpgradeFlag 0), so each fills its ammo to the usual most, every time.
 void(float kind, string mdl, string owned, string snd, string name) MG3_UpgradeSpawn = {
     if(!MG3_Campaign())

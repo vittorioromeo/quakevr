@@ -94,7 +94,7 @@ struct SceneTargets
     int foveatedParts = 0;   // which of their attachments (vr_gl_foveation_parts)
 };
 SceneTargets eyeTargets;
-// vr_eye_targets_split: the right eye's own targets, swapped into eyeTargets while it is drawn (QUEST_PLAN.md 6o).
+// vr_eye_targets_split: the right eye's own targets, swapped into eyeTargets while it is drawn (QUEST_OPTIMISATIONS.md 6o).
 SceneTargets rightEyeTargets;
 SceneTargets spectatorTargets;
 // The views through teleporters: one set of scene targets (each view is drawn and copied out before the next begins:
@@ -117,7 +117,7 @@ bool creatingFoveated = false; // VR_SceneAttachmentFoveation: the eyes' scene c
 int creatingFoveatedParts = 0;  // and which attachments (vr_gl_foveation_parts)
 GLenum foveationIncomplete = 0; // VR_SceneFoveationIncomplete: a foveated eye framebuffer's status while they are made
 GLuint targetFbo = 0;
-// Form 2 (C5, QUEST_PLAN.md 6w; qfov2): the eye image with a depth/stencil renderbuffer of its own (no
+// Form 2 (C5, QUEST_OPTIMISATIONS.md 6w; qfov2): the eye image with a depth/stencil renderbuffer of its own (no
 // texture: a foveated colour beside an unfoveated depth texture keeps the driver from foveating), as Meta's GLES samples
 // make it: a framebuffer per swapchain image, made once with the image attached for good (never attached and detached
 // each frame), and the depth at the image's own size. qfov's form 2 had one framebuffer whose colour was swapped every
@@ -279,7 +279,7 @@ void ensureResampleTarget(int width, int height)
 
 // vr_gl_foveation: GL_QCOM_texture_foveated (the Quest's Adreno) on the eyes' scene colours: the driver renders the
 // tiles away from each eye's centre at a lower resolution (fixed foveated rendering into our own targets; the runtime's
-// XR_FB_foveation, vr_xr_foveation, foveates only its swapchain, which takes just the post-process). QUEST_PLAN.md 6o.
+// XR_FB_foveation, vr_xr_foveation, foveates only its swapchain, which takes just the post-process). QUEST_OPTIMISATIONS.md 6o.
 constexpr GLint foveationEnable = 0x1 | 0x2;   // GL_FOVEATION_ENABLE_BIT_QCOM | GL_FOVEATION_SCALED_BIN_METHOD_BIT_QCOM
 using FoveationParamsFn = void(APIENTRY*)(GLuint texture, GLuint layer, GLuint focalPoint, GLfloat focalX, GLfloat focalY,
     GLfloat gainX, GLfloat gainY, GLfloat foveaArea);
@@ -499,7 +499,7 @@ void deleteSceneTargets(SceneTargets& t)
 
 // vr_eye_targets_split: the right eye drawn into its own targets, so that its clear never touches what the left eye's
 // post-process (and mirror) still read. On a tiler (the Quest 3's Adreno) the clear of targets still in use waited for
-// or copied them: ~10 ms of the right eye's "scene setup" a frame (QUEST_PLAN.md 6o). Not with single-pass stereo (its
+// or copied them: ~10 ms of the right eye's "scene setup" a frame (QUEST_OPTIMISATIONS.md 6o). Not with single-pass stereo (its
 // own layered targets) nor TAA (its history follows one set of targets).
 [[nodiscard]] bool splitEyeTargets(int samples)
 {
@@ -1625,7 +1625,7 @@ extern "C" int VR_RenderView()
     const int allocatedWidth = za::max(drawnWidth, dynres::eyeSize(imageWidth, sizes.maxWidth, dynres::allocationScale()));
     const int allocatedHeight = za::max(drawnHeight, dynres::eyeSize(imageHeight, sizes.maxHeight, dynres::allocationScale()));
     stereo::resampling = drawnWidth != imageWidth || drawnHeight != imageHeight || upscale::sharpenAtNative();
-    // vr_eye_subimage (QUEST_PLAN.md C2g): an eye drawn smaller and resampled bilinearly is post-processed straight
+    // vr_eye_subimage (QUEST_OPTIMISATIONS.md C2g): an eye drawn smaller and resampled bilinearly is post-processed straight
     // into its image's lower left part instead, and the layer shows that part: the compositor's own sampling scales it
     // (it resamples the image anyway), one full-screen read and write an eye fewer (a tiler's bandwidth). The part's
     // pixels are the resample target's; the UI is drawn into it at the eye's size.
@@ -1719,11 +1719,11 @@ extern "C" int VR_RenderView()
     // Single-pass stereo (vr_stereo_single.cpp, vr_stereo_single): both eyes' views set up first and the passes ported so
     // far drawn once into both; each eye below draws the rest of its scene from its layer.
     const bool singlePass = stereosingle::wanted(stereo::eyeTargets.fb.scene.samples);
-    // C5's first path (QUEST_PLAN.md 6w; the ES profile only): the eye's scene drawn straight
+    // C5's first path (QUEST_OPTIMISATIONS.md 6w; the ES profile only): the eye's scene drawn straight
     // into its swapchain image, the image in place of the composite target's colour, no post-process (no tone curve:
     // colours over 1 clip). Only where the eye is drawn at the image's size or into its lower left part (vr_eye_subimage),
     // one pass an eye (not single-pass stereo), and the image acquired before the scene.
-    // The Quest's runtime crashed in xrEndFrame (C4p, QUEST_PLAN.md 6w) when foveated eye images (vr_xr_foveation) were
+    // The Quest's runtime crashed in xrEndFrame (C4p, QUEST_OPTIMISATIONS.md 6w) when foveated eye images (vr_xr_foveation) were
     // acquired after the scene, or their old colours invalidated: with foveation they are acquired first, not invalidated.
     // (vr_xr_foveation_probe 1: late acquire and the invalidate allowed anyway, to narrow the crash: C4q, 6x)
     const int fovProbe = static_cast<int>(vr_xr_foveation_probe.value);
@@ -1991,7 +1991,7 @@ extern "C" int VR_RenderView()
         stereo::renderingEye = false;
 
         // Released images belong to the runtime again: do not keep them attached. Detached (and no framebuffer of ours
-        // bound) before the release, as Meta's samples do (C4q: the foveated images' crash, QUEST_PLAN.md 6x;
+        // bound) before the release, as Meta's samples do (C4q: the foveated images' crash, QUEST_OPTIMISATIONS.md 6x;
         // vr_xr_foveation_probe 2: after it, as before; the PC keeps the old order).
         const bool detachAfter = !VR_Android() || (fovProbe & 2) != 0;
         if(detachAfter)

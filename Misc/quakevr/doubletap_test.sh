@@ -1,6 +1,6 @@
 #!/bin/bash
 # doubletap_test.sh <agent> -- run by double-tapping the moving stick (vr_move_doubletap; vr_input.cpp doubleTapStep;
-# ROUND25.md "comfort"). 1. `vr_doubletap_test`: its steps fed pushes frame by frame (two quick pushes the same way run,
+# archive/ROUND25.md "comfort"). 1. `vr_doubletap_test`: its steps fed pushes frame by frame (two quick pushes the same way run,
 # let go ends it, a thumb's dip doesn't; a slow first push, a slow gap, another way, never let go, too weak: no run).
 # 2. The live game with the mock left stick (Default Speed: Walk, the speed button up), once in game (`vr_doubletap_test
 # ready` holds the script until then): a long push walks; after a gap longer than the window, push-let go-push quickly

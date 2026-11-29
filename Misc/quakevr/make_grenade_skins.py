@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # make_grenade_skins.py -- adds skin 1 to quakevr/progs/grenade.mdl, progs/mervup.mdl (the mission pack's
-# multi-grenade) and progs/proxbomb.mdl (the other mission pack's proximity grenade; since 2026-10-08, ROUND21.md,
-# "Grenades back to the original models": the pouches' grenades are these again): the hand grenade with its pin still in (vr_grenade.qc VR_HGREN_SKIN_UNARMED; docs/vr-port/ROUND21.md,
+# multi-grenade) and progs/proxbomb.mdl (the other mission pack's proximity grenade; since 2026-10-08, archive/ROUND21.md,
+# "Grenades back to the original models": the pouches' grenades are these again): the hand grenade with its pin still in (vr_grenade.qc VR_HGREN_SKIN_UNARMED; docs/vr-port/archive/ROUND21.md,
 # "Hand grenades: unarmed look", "Multi-grenades from the pouch"). Skin 0, the live grenade's (dark brown iron, a glowing
 # red band; the multi-grenade's brown shell and glowing amber caps), is kept; skin 1 is it muted: the iron its grey (the
 # palette's grey ramp: a nearest colour over the whole palette turned the dark browns teal), the band a dull, unlit brick

@@ -598,7 +598,7 @@ SND_PickChannel
 picks a channel based on priorities, empty slots, number of channels
 =================
 */
-// QVR: the sounds still playing that a new one cut off (snd_cutoffs; ROUND22.md, "Sounds cutting each other off"):
+// QVR: the sounds still playing that a new one cut off (snd_cutoffs; archive/ROUND22.md, "Sounds cutting each other off"):
 // replaced on their entity's own channel, or taken as the oldest when no channel was free (and of those, the player's).
 static int cutSameChannel, cutNoFreeChannel, cutPlayer;
 static qboolean cutLog;
@@ -649,7 +649,7 @@ channel_t *SND_PickChannel (int entnum, int entchannel)
 	for (ch_idx = NUM_AMBIENTS; ch_idx < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; ch_idx++)
 	{
 		// QVR: nor a local sound (-1: S_LocalSound's, the menus', the gadgets'), which took the player's first channel,
-		// whatever played on it (a hard landing's "hnng" cut off by a menu's click; ROUND22.md, "Sounds cut off: the audit")
+		// whatever played on it (a hard landing's "hnng" cut off by a menu's click; archive/ROUND22.md, "Sounds cut off: the audit")
 		if (!S_AUTOCHANNEL (entchannel) && entchannel != -1	// channel 0 never overrides (QVR: nor the hands')
 			&& snd_channels[ch_idx].entnum == entnum
 			&& snd_channels[ch_idx].entchannel == entchannel)
@@ -1551,7 +1551,7 @@ void S_ExtraUpdate (void)
 }
 
 // QVR: the mix-ahead painted on the thread pool while the screen updates (snd_mixasync; vr/vr_audio.cpp VR_SndJobPost;
-// docs/vr-port/ROUND22.md, "Sound mix off the render path"), where R_RenderScene's S_ExtraUpdate painted it
+// docs/vr-port/archive/ROUND22.md, "Sound mix off the render path"), where R_RenderScene's S_ExtraUpdate painted it
 static void S_MixJob (void *unused)
 {
 	const double t0 = Sys_DoubleTime ();

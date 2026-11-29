@@ -12,14 +12,14 @@ The recipes for retesting single features (climbing, swimming, stamina, reloadin
 ## The mock headset
 
 `vr_backend mock; vr_enabled 1` runs everything with a pretend headset. `vr_mock_button <main|off> <trigger|grip|primary|secondary|stickclick|menu> <0|1>`,
-`vr_mock_stick <main|off> <x> <y>` `vr_mock_hand <main|off|head> <x> <y> <z> [<pitch> <yaw> <roll>]` and `vr_mock_look <pitch> <yaw>` drive it (`vr_mock_hand_to <main|off> <x> <y> <z>` puts a hand at a world point, `vr_mock_hand_to main weapon <fraction> [<cm>]` over the nearest weapon lying about, that far along it: ROUND21.md, "Crowbar follow-ups"; `vr_mock_hand_to main spot <index> [<cm>]` over its hotspot `index`, `vr_mock_hand_to off carried` at the handle of the weapon the other hand carries: ROUND21.md, "Weapons taken by their hotspots"; `vr_mock_hand_to off held <fraction> [<cm>]` in the weapon the other hand holds or carries, that far from its handle to its tip: ROUND21.md, "Weapons held anywhere"; `vr_mock_hand_to off heldspot <i> [palm]` on the other hand's weapon's hotspot `i`, 0-based, `palm` its palm there as a cup is taken: `Misc/quakevr/twohand/cup_aim_test.sh <agent>`, ROUND22.md, "Widowmaker cup grip aims two-handed") (grip state across weapon changes: `Misc/quakevr/twohand/grip_state_test.py <agent>`, ROUND21.md, "Grips reset with the weapon"); `vr_mock_swing <period>`
+`vr_mock_stick <main|off> <x> <y>` `vr_mock_hand <main|off|head> <x> <y> <z> [<pitch> <yaw> <roll>]` and `vr_mock_look <pitch> <yaw>` drive it (`vr_mock_hand_to <main|off> <x> <y> <z>` puts a hand at a world point, `vr_mock_hand_to main weapon <fraction> [<cm>]` over the nearest weapon lying about, that far along it: archive/ROUND21.md, "Crowbar follow-ups"; `vr_mock_hand_to main spot <index> [<cm>]` over its hotspot `index`, `vr_mock_hand_to off carried` at the handle of the weapon the other hand carries: archive/ROUND21.md, "Weapons taken by their hotspots"; `vr_mock_hand_to off held <fraction> [<cm>]` in the weapon the other hand holds or carries, that far from its handle to its tip: archive/ROUND21.md, "Weapons held anywhere"; `vr_mock_hand_to off heldspot <i> [palm]` on the other hand's weapon's hotspot `i`, 0-based, `palm` its palm there as a cup is taken: `Misc/quakevr/twohand/cup_aim_test.sh <agent>`, archive/ROUND22.md, "Widowmaker cup grip aims two-handed") (grip state across weapon changes: `Misc/quakevr/twohand/grip_state_test.py <agent>`, archive/ROUND21.md, "Grips reset with the weapon"); `vr_mock_swing <period>`
 swings the main hand for throwing tests. `vr_mock_shake <degrees>` shakes the head (quick small turns at 5-13 Hz and
 4 mm a degree of position wobble) and `vr_mock_shake_turn <degrees/s>` turns it slowly under that, timed from when the
 shake starts (the same poses every run with `vr_fixed_frames 1`); `vr_window_log 1` (retired cvar: vr_window_log) prints the head's and the window
-camera's angles each frame (Smoothed Mirror, Spectator Camera: ROUND21.md, "Recording"). The window's `screenshot` is
+camera's angles each frame (Smoothed Mirror, Spectator Camera: archive/ROUND21.md, "Recording"). The window's `screenshot` is
 the window's view; `vr_eyeshot 1` the eyes'. `imagehash [filter]` checksums every loaded texture as the GPU holds it (to `imagehash.txt`, the sum in the console): two runs loaded the same pixels when their sorted files match (eyeshots of identical content still differ by 1 in a few pixels between runs). `vr_particle_seed <n>` (not 0) makes the particles the same in every run (their random numbers restart from it at each map), for comparing images. `sv_random_seed <n>` (not 0; before the `map`) does the same for the server's random numbers (QuakeC's `random()`, the monsters' turns; their own stream since 2026-10-09, never moved by the client's effects): with `vr_fixed_frames 1`, an AI scene plays the same every run (`vr_bench_statehash` equal at the same frame); 0, the default, seeds from the clock at each map load (`sv_random_info` prints the seed). `vr_test_crand <n>` (retired cvar: vr_test_crand) draws n numbers from the C library's `rand()`, as the client's effects do (they must not change the game). `vr_mock_fingers <main|off> <trigger> <grip> [<thumb>]` sets the finger
 sensors (0..1); a fifth argument sets the index finger's touch on the trigger.
-Fast test runs (ROUND21.md, "Faster tests and startup"): `vr_mock_fast 1` runs the mock headset's frames as fast as
+Fast test runs (archive/ROUND21.md, "Faster tests and startup"): `vr_mock_fast 1` runs the mock headset's frames as fast as
 the machine makes them while the game's clock is fixed (`vr_fixed_frames 1`; `vr_motion_play` and `vr_motion_eval`
 not in watch mode): no frame cap, no vsync, every frame 1/72 s of game time as before, so the same frames, poses and
 numbers in less time (`wait600`: 6.7 s at `host_maxfps 90`, 1.7 s fast). Frames on the real clock (no
@@ -27,7 +27,7 @@ numbers in less time (`wait600`: 6.7 s at `host_maxfps 90`, 1.7 s fast). Frames 
 (`-RealTime` leaves it off: a test that needs the wall clock with fixed frames, or measuring the frame cap). A `wait`
 waits for a server frame: on the real clock that is 1/72 s whatever the frame rate, so `wait600` is 8.3 s there;
 with `vr_fixed_frames 1` every frame is one at 72 Hz (`vr_fixed_frames_rate`; at 90, four frames in five; below 72 a frame
-that runs two ticks counts once). Server ticks (ROUND21.md, "Server tick rate"): `vr_fixed_frames_rate <hz>` with
+that runs two ticks counts once). Server ticks (archive/ROUND21.md, "Server tick rate"): `vr_fixed_frames_rate <hz>` with
 `vr_fixed_frames_jitter 0.02` (each frame's time off by up to 2%, as a headset's; the wall clock's jitter, which
 `vr_display_clock` takes away: `vr_display_clock 0` to test it), then `host_tickstats reset`, `wait...`,
 `host_tickstats`: ticks a second, their lengths, each frame's tick count, the server's clock, Box3D's steps;
@@ -196,12 +196,12 @@ trust. Run it with `SDL_ASSERT=abort` in the environment (the kit's run.ps1 sets
 `bench_maps.ps1` for the custom maps, then the Debug exe on `map warden; wait300; quit`, `map ad_grendel; wait300;
 quit` and `map start; wait200; map e1m1; wait30; impulse 9; vr_flashlight 1; wait200; quit`: `exit=0` each. Exit 42
 means an assertion: put a `Sys_Error` before the suspect `SDL_assert` (its message lands in `qvr_error.txt`) to see
-which. warden's lit water used to fail `num_instances > 0` in R_AddBModelCall (ROUND21.md, "Zero-instance water
+which. warden's lit water used to fail `num_instances > 0` in R_AddBModelCall (archive/ROUND21.md, "Zero-instance water
 calls"). The kit runs it with `bash <kit>/build.sh <name> --debug` (QC and the Debug engine; MSBuild's log in the
 worktree's `scratch/build_debug.log`), then `bash <kit>/run.sh <name> -Debug -Script "..."`: the same run as Release's
 (SDL_ASSERT=abort set, as for every run), and an assertion prints as `exit=42 (an SDL assertion failed ...)`. Its
 console shows OpenGL's debug messages (`GL api error ...`), so filter on `ENGINE|exit=|TIMEOUT` rather than `rror`.
-A clean run has no `GL api error` or `GL api undefined` line (ROUND21.md, "GL errors in Debug builds"): filter on
+A clean run has no `GL api error` or `GL api undefined` line (archive/ROUND21.md, "GL errors in Debug builds"): filter on
 `GL api (error|undefined)|GL error caller|exit=` to check. Each error or undefined-behaviour message is followed, once
 per distinct stack, by `GL error caller: fn (file.c:12) < caller (file.c:34) < ...` (the debug output is synchronous,
 so the GL call that failed is on that stack; frames in the driver show as addresses).
@@ -210,7 +210,7 @@ so the GL call that failed is on that stack; frames in the driver show as addres
 
 A headless case used to be a game of its own (kit `run.sh`: start-up ~0.8 s, the first map ~2 s, the case's frames at
 the wall clock's pace, quit), one after another. `Misc/quakevr/testbatch/` plays a suite's cases as batches instead, as
-the kit's `eval.sh` does the melee takes (ROUND22.md, "Faster test suites": the numbers):
+the kit's `eval.sh` does the melee takes (archive/ROUND22.md, "Faster test suites": the numbers):
 
 - **Many cases in one game.** Each case runs from its own cfg between `echo @@TB_BEGIN <n>` / `vr_test_reset` and
   `disconnect` / `echo @@TB_END <n>`. `vr_test_snapshot` (at the batch's start) and `vr_test_reset` (engine,
@@ -442,7 +442,7 @@ Each line is a `##` section of [archive/TESTING_RECIPES.md](archive/TESTING_RECI
 - Weight, heavy weapons and sticky grips: spring model, wrenched out, heavy handling, explosive boxes
 - Wall torches: taking torches, lit again from flames
 - Burning: vr_burn_test, crates and nails, pieces, heat haze
-- Incandescent blades: hotblade_test.sh, vr_hotblade_test
+- Incandescent blades: hotblade_test, vr_hotblade_test
 - Hands and weapons as bodies, pushes by mass: vr_debug_box3d, by-mass pushes
 - Held weapons and props against the level: vr_debug_gun_wall, held props meeting
 - Rocks and bricks, the firing range's prop area and .ent overrides: vr_debug_debris, vr_brick, external ents
@@ -450,11 +450,11 @@ Each line is a `##` section of [archive/TESTING_RECIPES.md](archive/TESTING_RECI
 - Hand grenades: the pouch and shooting grenades: pouch take and throw, impulse 210, catch tests
 - Hands, teleporters and climbing stamina: hands/gen.py plays, tele fixtures
 - Hardcoded limits: vr_limits, stress tests
-- The HUD in the headset, shimmer and menu sharpness: hudstyle, shimmer_test.py, vr_menu_resolution
+- The HUD in the headset, shimmer and menu sharpness: hudstyle, shimmer_test, vr_menu_resolution
 - Profiler, Bullet Time and the spectator camera: vr_profile_*, spectator fx, paired renders
 - Crash reports: vr_crash.cpp, vr_crash_test
-- The Loading... crash and sound-off blind spots: loading_switch_test.sh, vr_zone_threadcheck
-- Menus: centring, scroll memory, shortcuts, flat menu: menu_vr pos / dump / ids / expect, flat mouse, quicksave, menu_pagereset_test.sh (Reset This Page and Changed Settings on the weapon and prop pages), menu_anchor_test.sh (another panel on the same page keeps its row through a rebuild), menu_changed_test.sh (a * and Changed Settings, Reset All: changed as the config counts it), menu_doom_test.sh (the Doom page's WAD rows after Search Again)
+- The Loading... crash and sound-off blind spots: loading_switch_test, vr_zone_threadcheck
+- Menus: centring, scroll memory, shortcuts, flat menu: menu_vr pos / dump / ids / expect, flat mouse, quicksave, menu_pagereset_test.sh (Reset This Page and Changed Settings on the weapon and prop pages), menu_anchor_test.sh (another panel on the same page keeps its row through a rebuild), menu_changed_test.sh (a * and Changed Settings, Reset All: changed as the config counts it), menu_doom_test.sh (the Doom page's WAD rows after Search Again), menu_quick_test.sh (main menu rows flat/VR, the corner buttons' names, the scrollbar: width, track, hover/drag)
 - Weapons through a save and a load: load_models_test.sh
 - Playtest checklist: checklist.txt format, ticks, vr_checklist, folding
 - Teleporter and melee regression fixtures (2026-10-04): start-room and melee fixtures
@@ -469,5 +469,9 @@ Each line is a `##` section of [archive/TESTING_RECIPES.md](archive/TESTING_RECI
 - Judo throws, held throws and lifts with the mock hands (2026-10-13): held throws and lifts with the mock hands
 - Closer to enemies: body inset and step in (2026-10-13): body inset, step in, voreshove
 - Blade shapes and Edit Blade Shape (2026-10-23): Edit Blade Shape
-- Ragdoll rigs: every seed table's model (2026-11-02): ad_rig_sweep.sh
+- Ragdoll rigs: every seed table's model (2026-11-02): ad_rig_sweep
 - The batched suites, proven again on next (2026-10-15): times and verdicts of the suites
+
+## Scripts removed
+
+One-off `*_test.sh/py` scripts named only in older notes were removed on 2026-11-30 (cleanup2); the notes keep the test name. `git log --diff-filter=D -- Misc/quakevr/<name>` finds the removing commit; `git show <commit>^:<path>` prints the script.

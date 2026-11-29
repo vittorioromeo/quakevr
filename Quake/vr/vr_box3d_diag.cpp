@@ -254,7 +254,7 @@ bool hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* p
     return any;
 }
 
-// vr_physics_shapes [classname...]: for tests (the reload by contact's collision, ROUND21.md): each such prop's body (its
+// vr_physics_shapes [classname...]: for tests (the reload by contact's collision, archive/ROUND21.md): each such prop's body (its
 // hull's extents in its own frame) against its drawn model's (the server's drawn vertices, as the client draws it), and
 // the first player's held weapons' reach bodies (their hulls) against the weapon as drawn (the client's view entity) and
 // how deep its loading port lies inside the hull. Units and cm.

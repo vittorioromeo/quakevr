@@ -165,7 +165,7 @@ settings) compare with new runs under the new names (`qvrbench.py`'s `renamed`).
 | `gore_first_cuts` | gore | vrfiringrange | Each of 14 rigged kinds spawned (`impulse 241`) and slashed at a limb, twice round: marks `spawn<r>_<kind>`, `cut<r>_<kind>`: the first cut's hitch against the second's. |
 | `load_e1m1` | loading/core | (none) | `map e1m1` cold (nothing loaded before), again warm, then `restart`: each load by phase (see "Map loads"). |
 | `load_e1m1_qrp` | loading/textures | (none, QRP) | load_e1m1's cold and warm loads on the QRP base: replacement textures, their material maps. |
-| `load_session_qrp`, `load_session_qrp_flat` | loading/textures (+flat) | (none, QRP) | A play session's loads on QRP: `map start` (cold), `changelevel e1m1`, `changelevel e1m2` (each map new to the session: the warm loads of play), `changelevel e1m1` (back: its images in vr_image_cache), and the frames after each; `_flat` in flat mode. ROUND24.md "Faster map loads". |
+| `load_session_qrp`, `load_session_qrp_flat` | loading/textures (+flat) | (none, QRP) | A play session's loads on QRP: `map start` (cold), `changelevel e1m1`, `changelevel e1m2` (each map new to the session: the warm loads of play), `changelevel e1m1` (back: its images in vr_image_cache), and the frames after each; `_flat` in flat mode. archive/ROUND24.md "Faster map loads". |
 | `load_e4m7` | loading | (none) | `map e4m7` (id's biggest BSP, 1.5 MB) cold and warm. |
 | `load_hip1m1` | loading | (none) | `map hip1m1` from Quake's campaign (the campaign switch rebuilds the game folders), again, then `map e1m1` (the switch back). |
 | `load_changelevel` | loading | e1m1 | `changelevel e1m2` from E1M1 (the in-game path), then `changelevel e1m1`. Replaces `mapload_e1m2`. |
@@ -405,7 +405,7 @@ build). ms a frame.
   loads stay in one pass (`particles_dense` +0.01 ms, within noise to slight).
 - **Decal grid**: each mark keeps its buckets (only new marks hashed), the counts and fill in the grid's headers.
   `decals::buildWorld` alone (300 builds): 949 small marks 0.114 -> 0.067 ms, 1024 large 0.258 -> 0.140 ms a build;
-  the grid word for word the same (`Misc/quakevr/decal_grid_test.py`: 766 exact comparisons; in game, 3090 builds
+  the grid word for word the same (`decal_grid_test`: 766 exact comparisons; in game, 3090 builds
   compared). The bench's phases do not show it (it is in the eye's view set-up).
 - **worldtrace::world** (debris, shells, ropes): the brush entities listed once a message instead of every entity
   looped for each line, and their submodel test by name: view entities -0.12 ms in `explosions_storm`, -0.13 to
@@ -551,7 +551,7 @@ next. Grid builds in the 620 frames after the warm-up (`vr_profile` probes, his 
 fights are not identical run to run): `ai_crowd_64` 498 -> 456 (-8%), `gore_slash_32` 168 -> 148 (-12%),
 `decals_1024_stream` 150 -> 150 (a shot between frames). A build is 0.03-0.14 ms (1024 large marks: 0.14), so the
 saving is at most a few hundredths of a millisecond a frame in fights; the point is the eyes agreeing
-(`vr_decal_eyes_test 90`: 0 of 90 frames different). `Misc/quakevr/decal_grid_test.py`: 766 exact comparisons, pass.
+(`vr_decal_eyes_test 90`: 0 of 90 frames different). `decal_grid_test`: 766 exact comparisons, pass.
 
 ### Gameplay profiling pass (2026-10-10)
 
@@ -578,7 +578,7 @@ after: `playprof_gun` (the guns' pieces read from the disk, as from a player's s
 - **The hitches were the guns' convex pieces** (vr_convex.cpp, cut on the main thread the first time a gun is made as
   a body in a session): the first grunt's gun dropped 35 ms, a shotgun 24, the nailguns 30-42, the knight's sword 19,
   the ogre's chainsaw 84 (`box3d sync` in the hitch log). Fixed: kept on disk (`vr_gun_pieces_cache`, cache/gunpieces;
-  ROUND21.md "Gun shapes on disk"). `gore_first_cuts` (first limb cut of each kind; most drop a gun): enforcer 51.9 ->
+  archive/ROUND21.md "Gun shapes on disk"). `gore_first_cuts` (first limb cut of each kind; most drop a gun): enforcer 51.9 ->
   11.3 ms, death knight 22.6 -> 11.2, the rest at or under 12.9 from the second session. The first session after an
   install still cuts the monsters' guns (the preparation run cuts only those its three maps make: PERF_DECISIONS.md
   item 13).
@@ -595,7 +595,7 @@ after: `playprof_gun` (the guns' pieces read from the disk, as from a player's s
 
 ### Overnight profiling round (2026-10-25)
 
-Worktree `fastship`, branch `agent/perfround` (ROUND22.md, "Overnight profiling and optimization round"). New group
+Worktree `fastship`, branch `agent/perfround` (archive/ROUND22.md, "Overnight profiling and optimization round"). New group
 `r25` (the table above: armed humanoids, AD's monsters in a crowd, fuel tanks' fields, hostile tours of AD, mission
 pack and id maps, AD's biggest loads, a save and two loads); the vrtesthall ones are vr_scenario scenes
 (`quakevr/scenarios/bench_*.txt`, a scenario's `scene=`).
@@ -606,7 +606,7 @@ scenario's console prints a marker put before `vr_bench_begin` (the client is on
 for self times, `-g` for GPU zones). The round's scripts: `qvr-kit/scratch/perfround/` (copied from the worktree's
 scratch: `pf_tracy.sh`, `pf_zones.py`, `pf_var.sh`, `pf_ab.sh`, `pf_hitch.sh`, `pf_hitches.py`).
 
-Group `armed` (2026-11-02, [PERF_1102.md](PERF_1102.md)): armed humanoid crowds with mixed loadouts at 16 and 32
+Group `armed` (2026-11-02, [archive/PERF_1102.md](archive/PERF_1102.md)): armed humanoid crowds with mixed loadouts at 16 and 32
 (`armed_mix16`, `armed_mix32`: the cost of each extra one), the same 32 places armed or plain (`crowd32_armed`,
 `crowd32_plain`: the premium over a plain monster), `armed_mix16_corpses` (8 bodies lying about) and `arena_wave6`
 (the Survival Arena mid-wave, `vr_arena_goto 6`).
@@ -711,7 +711,7 @@ grid, checked against the walk like `vr_edictindex` (every QC radius search walk
 
 ### GPU benchmark: a Quest 3 at Virtual Desktop's Ultra, 120 Hz (2026-10-25)
 
-Worktree `tghost`, branch `agent/gpubench` (ROUND22.md, "GPU benchmark"). How much of the 8.33 ms frame (120 Hz) the
+Worktree `tghost`, branch `agent/gpubench` (archive/ROUND22.md, "GPU benchmark"). How much of the 8.33 ms frame (120 Hz) the
 GPU takes as he plays: a Quest 3 through Virtual Desktop (VDXR) at "Ultra", his settings (`vr_dynres 1`, target 0.85,
 min 0.6, `vr_render_scale 1`, the spectator camera in the window at scale 1.5 and 60 Hz), on this machine (RTX 4090).
 
@@ -853,7 +853,7 @@ After (`gb_after_ultra_fixed`, the whole set again an hour later; GPU frame p99 
 
 ### Spectator camera: skipped while minimized, and its scale (2026-10-25)
 
-Worktree `tghost`, branch `agent/specsave` (ROUND22.md, "Spectator camera: skipped while the window is minimized").
+Worktree `tghost`, branch `agent/specsave` (archive/ROUND22.md, "Spectator camera: skipped while the window is minimized").
 The GPU benchmark's set-up (his `ironwail.cfg` of 2026-10-25 through `gpu_settings.py`'s `gpu_fixed.cfg`: eyes
 2688x2784, 120 Hz paced in real time, exclusive, window 1920x1080, `vr_spectator_rate 60`), ThinLTO build 37aacb6ee,
 3 x 900 frames each, medians; ms; GPU = `gpu_3d_ms` (the eyes, the spectator camera and the window pass); spectator =
@@ -890,7 +890,7 @@ scripts `scratch/specbench/` (`run_all.sh`, `table.py`).
 
 ### Frame spikes (2026-10-25)
 
-Worktree `fastship`, branch `agent/spikes` (ROUND22.md, "Frame spikes"). His 120 Hz is an 8.33 ms budget: the hunt
+Worktree `fastship`, branch `agent/spikes` (archive/ROUND22.md, "Frame spikes"). His 120 Hz is an 8.33 ms budget: the hunt
 was for every frame over it, or over twice the median, in 22 scenarios, 5 runs each (paced 90 Hz, real time,
 exclusive, his settings of 2026-10-25, eyes 2048). Tools (`qvr-kit/scratch/spikes/`, copied from the worktree's
 scratch): `sp_run.sh <label> <reps> <scenarios...>` (the hitch log on for the measured window only, threshold 0.75
@@ -962,7 +962,7 @@ calls would need checking for thread safety).
 
 ### Performance batch 3: restarts, AD monsters' deaths, wound bursts, OIT (2026-10-25)
 
-Worktree `fastship`, branch `agent/perf3` (ROUND22.md, "Performance batch 3"). Each change has its toggle (Debug >
+Worktree `fastship`, branch `agent/perf3` (archive/ROUND22.md, "Performance batch 3"). Each change has its toggle (Debug >
 Profiling and Memory); A/B runs alternate the toggle run by run, his settings of 2026-10-25, eyes 2048, paced 90 Hz,
 exclusive, 3 runs each, medians, ThinLTO build (`scratch/pf_ab.sh`; the tables: `p3_tab.py`, loads `p3_loads.py`).
 
@@ -995,7 +995,7 @@ Averages and p99s unchanged in every row (within +-0.05 ms CPU, +-0.3 GPU betwee
   0.252 -> 0.251, crowd_ad_40 0.212 -> 0.219, combined 0.334 -> 0.327): where it costs, a volume reaches behind the eye
   (standing in fire or over lava) and the whole view is copied either way. Reverted. A half-size copy (a softer
   image inside the haze) shipped since: `vr_heat_haze_half` 1 (agent/defaults2; Quest 3 Ultra eyes, his settings: heat
-  haze lava_e1m7 0.331 -> 0.081 ms, gpu_fields_inside 0.139 -> 0.073; ROUND22.md, "Defaults of 2026-10-25").
+  haze lava_e1m7 0.331 -> 0.081 ms, gpu_fields_inside 0.139 -> 0.073; archive/ROUND22.md, "Defaults of 2026-10-25").
 - **Left**: the dismembering's second cut of a limb (`#limb3m8`, 5 ms, a partial limb model not prebuilt).
 
 Rerun: `bash scratch/pf_ab.sh <label> 3 "<toggle> 0" "<toggle> 1" <scenarios>`, then `python scratch/p3_tab.py <label> -
@@ -1005,7 +1005,7 @@ Rerun: `bash scratch/pf_ab.sh <label> 3 "<toggle> 0" "<toggle> 1" <scenarios>`, 
 
 The in-game profiling tools (moved from TESTING.md on 2026-10-09).
 
-**Where the time goes, while you play** (ROUND21.md, "Profiling: where the time goes"): VR Settings > Advanced VR
+**Where the time goes, while you play** (archive/ROUND21.md, "Profiling: where the time goes"): Options > Advanced
 Options > Debug > Profiling and Memory.
 
 - **Profiler Panel**: *In Front* floats a table a metre ahead (it turns after you when you look 30 degrees away);
@@ -1034,7 +1034,7 @@ on both sides. A scenario's split: insert `vr_qcprofile 1; profile_qc 0` before 
 `profile_qc 40` after its `vr_bench_end` (`qvrbench.py script <name> --out x.cfg`). `profile [n]` (Quake's) still
 counts instructions.
 
-**The edict index** (`vr_edictindex`, on; vr_edictindex.cpp, ROUND21.md "QuakeC's scans through an index"): `find()`
+**The edict index** (`vr_edictindex`, on; vr_edictindex.cpp, archive/ROUND21.md "QuakeC's scans through an index"): `find()`
 by classname and `findflags()` on .flags (QuakeC's bits: monsters, clients, items), lit wall torches, noticeable bodies
 and three more QuakeC fields step through an index instead of every edict. `vr_edictindex_verify 1` walks as well on
 every search and prints `vr_edictindex ERROR: ...` for any difference (the walk's answer is used); `vr_edictindex_stats`
@@ -1084,7 +1084,7 @@ second] [orbit units/s]`) plays monsters', weapons' and explosions' sounds round
 prints each stage of the mix (the voices, the reverb's convolution and decode, Quake's channels, the limiter, the
 game-time render...) a frame: median, 95th and 99th percentiles, worst, ms per second of sound; the simulations' runs;
 the sounds' memory. Rows also go to `quakevr/sound_tests/bench.csv`. `vr_snd_test golden` checks a change leaves the
-mix's sound as it was (ROUND21.md, "Spatial audio: optimised").
+mix's sound as it was (archive/ROUND21.md, "Spatial audio: optimised").
 
 **If it gets slower the longer you play:** `vr_memstats` (in the console) prints the GPU's memory (NVIDIA: used by
 all programs, and how often the driver had to move things out of it: "evictions"), the game's RAM, its textures and
@@ -1114,7 +1114,7 @@ in the default measurements. Do not interpret explicit wait-zone time as OS sche
 See [TRACY.md](TRACY.md) for supported events, allocation baseline/reconnect semantics, precise resource estimates
 and the retained optimized overhead measurements. The shared benchmark setting catalogue also records PBR controls.
 
-The `profile` group (2026-10-16 profiling run, ROUND22.md "Tracy profiling run"): `play_gore_fight` (the super nailgun
+The `profile` group (2026-10-16 profiling run, archive/ROUND22.md "Tracy profiling run"): `play_gore_fight` (the super nailgun
 held on 16+ grunts: wounds, blood, dents, gibs, corpses), `play_calibration_turn` (vrcalibration), `play_ad_tfuma_fight`
 (native AD, the whole map awake) and `load_ad_tfuma` (AD cold and warm loads). Not in `core` or `play`: old baselines
 compare as before.

@@ -1006,7 +1006,7 @@ void spring(hands::State& s, float turnYaw, float dt, bool newFrame)
                     // The melee takes it for a jump, not a swing. (Once only the half turn: a hand's own jump was thought
                     // one already, but the melee's own test misses one under 30 cm. A target moved at once by the walls'
                     // hold (a weapon slid along the floor, then let go) put a lagging weapon back in the hand 20-25 cm
-                    // in a frame: a blow at 3-4 times the hand's speed, a crate broken by one; ROUND22.md, "Crates: one
+                    // in a frame: a blow at 3-4 times the hand's speed, a crate broken by one; archive/ROUND22.md, "Crates: one
                     // hit".)
                     b.jumpUntil = vr_gametime + jumpLatch;
                 }
@@ -1090,7 +1090,7 @@ float throwLimit(float mass, int hands)
     const float light = za::max(vr_throw_mass_light.value, 0.01f);
     const float most = za::max(vr_throw_max_speed.value, 0.1f);
     const float limit = m > light ? most * za::pow(light / m, za::max(vr_throw_mass_exp.value, 0.f)) : most;
-    // Two hands heave a heavy thing with the whole body (ROUND22.md, "Prop pushback, heavy throws, light ammo"): at most
+    // Two hands heave a heavy thing with the whole body (archive/ROUND22.md, "Prop pushback, heavy throws, light ammo"): at most
     // the speed vr_throw_2h_heave joules give its mass, when that is more (a 40 kg crate 3.5 m/s, not 2.7; the 80 kg
     // explosive box 2.5, not 1.4: it goes a metre or two, a light thing tens).
     const float heave = za::max(vr_throw_2h_heave.value, 0.f);

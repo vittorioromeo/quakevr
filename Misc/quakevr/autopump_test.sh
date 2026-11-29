@@ -1,5 +1,5 @@
 #!/bin/bash
-# autopump_test.sh <agent> -- the shotgun's auto pump (vr_autopump.cpp; ROUND21.md, "Shotgun auto pump"), headless: the
+# autopump_test.sh <agent> -- the shotgun's auto pump (vr_autopump.cpp; archive/ROUND21.md, "Shotgun auto pump"), headless: the
 # shotgun in the main hand (impulse 154), one shot (+attack), vr_debug_weaponfx 1 printing the stroke's start, back and
 # home and the spent shell's eject:
 #   1. at 72 and 120 Hz (vr_fixed_frames_rate): the shell leaves in the frame the stroke reaches the back (within 15 ms of

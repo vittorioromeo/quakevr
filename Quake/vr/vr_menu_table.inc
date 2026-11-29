@@ -5,7 +5,7 @@
 // A page is its number, never its builder's address: the release link folds functions with the same code into one
 // (/OPT:ICF), so builders with the same body share an address. Search's, Console's and the Map Library's builders are
 // the same line of text (their pages are drawn by vr_menu_search.inc, vr_menu_console.inc and vr_menu_maps.inc), and
-// when pages were found by comparing builders, the corner's Console and Map Library buttons opened Search (ROUND22.md,
+// when pages were found by comparing builders, the corner's Console and Map Library buttons opened Search (archive/ROUND22.md,
 // "Menu pages known by number, not by builder"). So pages[] holds builders only to call them (PageBuild: no ==), and a
 // builder named in the code becomes its page's number at compile time (PageRef's consteval constructor), where two
 // functions are always two.
@@ -159,6 +159,7 @@ void openRunSetupArena();  // Arena Mode's row after its experimental notice: th
 [[nodiscard]] za::Vector<Item> pageVrsHudHapticsSound();
 [[nodiscard]] za::Vector<Item> pageVoiceChat();
 [[nodiscard]] za::Vector<Item> pageVrsDisplayGraphics();
+[[nodiscard]] za::Vector<Item> pageControlsDesktop();
 [[nodiscard]] za::Vector<Item> pageAdvanced();
 [[nodiscard]] za::Vector<Item> pageWeaponOffsets();
 [[nodiscard]] za::Vector<Item> pageWofsHand();
@@ -182,11 +183,11 @@ void openRunSetupArena();  // Arena Mode's row after its experimental notice: th
 
 
 // The pages, by their number (menu_vr <n>): the numbers stay as they were, new pages are added last (the menus'
-// tree is in the pages' links: VR Settings > Advanced VR Options > its groups > their pages; ROUND21.md, "Menus
+// tree is in the pages' links: Options > Advanced Options > its groups > their pages; archive/ROUND21.md, "Menus
 // reorganized"). Links find their page by its builder (pageIndex).
 inline constexpr Page pages[] = {
-    {"VR Settings", pageMain, nullptr, LevelStandard},                                     // 0
-    {"Advanced VR Options", pageAdvanced, pageMain},                        // 1
+    {"Options", pageMain, nullptr, LevelStandard},                                         // 0
+    {"Advanced Options", pageAdvanced, pageMain},                        // 1
     {"Play", pagePlay, pageAdvanced},                                       // 2
     {"World", pageGameplay, pageAdvanced},                                  // 3 (Gameplay before)
     {"Parry and Bash", pageParryBash, pageCombat},                          // 4 (Parry, Bash and Headbutt before)
@@ -229,7 +230,7 @@ inline constexpr Page pages[] = {
     {"Held Object Offsets", pageHeldObjectOffsets, pageCarryingHub, LevelDeveloper},        // 41
     {"Weapon Weights", pageWeaponWeights, pageWeaponsHub, LevelDeveloper},                  // 42
     {"Held Object Weights", pageHeldObjectWeights, pageCarryingHub, LevelDeveloper},        // 43
-    // Added with the menus reorganized (ROUND21.md).
+    // Added with the menus reorganized (archive/ROUND21.md).
     {"Combat", pageCombat, pageAdvanced},                                   // 44
     {"Movement", pageMovement, pageAdvanced},                               // 45
     {"Carrying and Throwing", pageCarryingHub, pageAdvanced},               // 46
@@ -252,7 +253,7 @@ inline constexpr Page pages[] = {
     {"Hip Holsters", pageHipHolsters, pageWeaponsHub},                      // 63
     {"Debug", pageDebug, pageAdvanced, LevelDeveloper},                                     // 64
     {"Recording", pageRecording, pageGraphics},                             // 65 (the desktop window's view)
-    // The Debug page's parts (ROUND21.md, "Debug menu; quad sound; grenade catch default; no empty-hand deflection").
+    // The Debug page's parts (archive/ROUND21.md, "Debug menu; quad sound; grenade catch default; no empty-hand deflection").
     {"Debug - Views", pageDebugViews, pageDebug, LevelDeveloper},                           // 66
     {"Debug - Logging", pageDebugLogging, pageDebug, LevelDeveloper},                       // 67
     {"Debug - Profiling and Memory", pageDebugProfiling, pageDebug, LevelDeveloper},        // 68
@@ -271,7 +272,7 @@ inline constexpr Page pages[] = {
     {"Enemy Shoves", pageEnemyShoves, pageCombat},                          // 81
     {"Chainsaw Engine", pageChainsawEngine, pageEnemyWeapons, LevelDeveloper},              // 82
     {"Bullet Time", pageBulletTime, pageCombat},                            // 83 (vr_menu_recording.inc)
-    // Weapon Offsets' parts (ROUND21.md, "Weapon Offsets split; the virtual stock's turn"): its main page links them.
+    // Weapon Offsets' parts (archive/ROUND21.md, "Weapon Offsets split; the virtual stock's turn"): its main page links them.
     {"Weapon Offsets - Hand and Grip", pageWofsHand, pageWeaponOffsets, LevelDeveloper},           // 84
     {"Weapon Offsets - Fingers", pageWofsFingers, pageWeaponOffsets, LevelDeveloper},              // 85
     {"Weapon Offsets - Muzzle and Sights", pageWofsSights, pageWeaponOffsets, LevelDeveloper},     // 86
@@ -372,18 +373,18 @@ inline constexpr Page pages[] = {
     {"Arcane Dimensions' Guns", pageAdGuns, pageEnemyWeapons}, // AD support: the AD soldiers' guns (vr_ad_enemyguns.qc)
     {"Incandescent Blades", pageHotBlades, pageWeaponsHub}, // (QC vr_hotblade.qc)
     {"Blood Feedback", pageBloodFeedback, pageVrsComfortTurning, LevelStandard},
-    // VR Settings' sections as pages (ROUND22.md, "VR Settings' sections as submenus"): vrSettingsParts.
-    {"VR Settings - Height and Hand Calibration", pageVrsHeightHands, pageMain, LevelStandard},
-    {"VR Settings - Body and Equipment", pageVrsBodyEquipment, pageMain, LevelStandard}, // (ROUND22.md, "Body and Equipment": the holsters and the ammo pouch in it)
-    {"VR Settings - Ammo Pouch", pageVrsAmmoPouch, pageVrsBodyEquipment, LevelStandard}, // (its rows also on Body and Equipment)
-    {"VR Settings - Locomotion and Controls", pageVrsLocoControls, pageMain, LevelStandard},
-    {"VR Settings - Comfort, Teleport and Turning", pageVrsComfortTurning, pageMain, LevelStandard},
-    {"VR Settings - Weapons and Bullet Time", pageVrsWeaponsBulletTime, pageMain, LevelStandard},
-    {"VR Settings - Body and Flashlight", pageVrsBodyFlashlight, pageMain, LevelStandard},
-    {"VR Settings - HUD, Haptics and Sound", pageVrsHudHapticsSound, pageMain, LevelStandard},
-    {"VR Settings - Display and Graphics", pageVrsDisplayGraphics, pageMain, LevelStandard},
-    {"VR Settings - Player Appearance", pageVrsAppearance, pageMain, LevelStandard}, // (ROUND22.md, "Gloves; Player Appearance")
-    {"Ranger Head", pageVrsRangerHead, pageVrsAppearance, LevelStandard}, // (ROUND22.md, "The ranger's head: sliders")
+    // VR Settings' sections as pages (archive/ROUND22.md, "VR Settings' sections as submenus"): vrSettingsParts.
+    {"Options - Height and Hand Calibration", pageVrsHeightHands, pageMain, LevelStandard},
+    {"Options - Body and Equipment", pageVrsBodyEquipment, pageMain, LevelStandard}, // (archive/ROUND22.md, "Body and Equipment": the holsters and the ammo pouch in it)
+    {"Options - Ammo Pouch", pageVrsAmmoPouch, pageVrsBodyEquipment, LevelStandard}, // (its rows also on Body and Equipment)
+    {"Options - Locomotion and Controls", pageVrsLocoControls, pageMain, LevelStandard},
+    {"Options - Comfort, Teleport and Turning", pageVrsComfortTurning, pageMain, LevelStandard},
+    {"Options - Weapons and Bullet Time", pageVrsWeaponsBulletTime, pageMain, LevelStandard},
+    {"Options - Body and Flashlight", pageVrsBodyFlashlight, pageMain, LevelStandard},
+    {"Options - HUD, Haptics and Sound", pageVrsHudHapticsSound, pageMain, LevelStandard},
+    {"Options - Display and Graphics", pageVrsDisplayGraphics, pageMain, LevelStandard},
+    {"Options - Player Appearance", pageVrsAppearance, pageMain, LevelStandard}, // (archive/ROUND22.md, "Gloves; Player Appearance")
+    {"Ranger Head", pageVrsRangerHead, pageVrsAppearance, LevelStandard}, // (archive/ROUND22.md, "The ranger's head: sliders")
     {"Debug - Automation & Self-Tests", pageDebugAutomation, pageDebug, LevelDeveloper}, // (vr_menu_automation.inc)
     {"Holster Zones", pageHolsterZones, pageImmersionSettings}, // (vr_holsterzones.hpp)
     {"Graphics - Loot Beams", pageGraphicsLootBeams, pageGraphics}, // (vr_lootbeams.cpp)
@@ -449,8 +450,8 @@ inline constexpr Page pages[] = {
     {"Saves and Autosaves", pageSaves, pageMain, LevelStandard}, // (vr_menu_settings.inc; vr_continue.cpp)
     // (The author, 2026-10-22: the holsters' rows on their own page; Carry and Auto-Collect under Playing, then one Item Pickup Mode switch.)
     {"Holster Calibration", pageVrsHolsters, pageMain, LevelStandard}, // (2026-10-23: on VR Settings itself)
-    {"VR Settings - Item Collection", pageVrsItemCollection, pageMain, LevelStandard},
-    {"VR Settings - Gameplay", pageVrsGameplay, pageMain, LevelStandard}, // (BACKLOG "Gameplay page before 1.1")
+    {"Options - Item Collection", pageVrsItemCollection, pageMain, LevelStandard},
+    {"Options - Gameplay", pageVrsGameplay, pageMain, LevelStandard}, // (BACKLOG "Gameplay page before 1.1")
     {"Armed Grunts", pageArmedGrunts, pageCombat}, // (vr_menu_gameplay.inc; QC vr_armedgrunt.qc)
     {"Armed Grunts - Grip Editor", pageArmedGrips, pageArmedGrunts}, // (vr_menu_gameplay.inc; vr_aggrip.cpp)
     {"Embedded Blades", pageEmbeddedBlades, pageCombat}, // (vr_menu_settings.inc)
@@ -480,6 +481,7 @@ inline constexpr Page pages[] = {
     {"Menu Look", pageMenuLook, pageHudHub}, // (vr_menu_pages.inc: the menus' sizes, gaps, highlights and folds)
     {"Voice Chat", pageVoiceChat, pageVrsHudHapticsSound, LevelStandard}, // (vr_menu_voicechat.inc: multiplayer voice chat, MP B10v)
     {"Weapon Offsets - Attachments", pageWofsAttachments, pageWeaponOffsets, LevelDeveloper}, // (vr_menu_wofs.inc; vr_attach.cpp: the bayonet's mount)
+    {"Options - Keyboard, Mouse and Controller", pageControlsDesktop, pageMain, LevelStandard}, // (menumerge: Ironwail's Options' controls; vr_menu_settings.inc)
 #ifndef QVR_RELEASE
     {"Tunables", pageTunables, pageDebug, LevelDeveloper}, // a development build's (vr_menu_tunables.inc; vr_tunables.cpp)
     // Its submenus, a page a depth (titled with the submenu shown: tunablesTitle).
@@ -551,6 +553,88 @@ consteval bool pageHomesFound()
 static_assert(pageHomesFound(), "a page's home is not in pages[]");
 
 inline constexpr PageHomes pageHomes = pageHomesOf();
+
+// Mode tags (menumerge; his words 2026-11-30, item 4: "VR-specific and flatscreen-specific settings/widgets should be
+// systematically tagged accordingly"; docs/vr-port/MENUS.md "Mode tags"): the pages one mode alone uses. Every other page
+// takes its home's mode, up the tree to the roots (Options, Advanced Options: both). A row's mode is its own tag, else its
+// cvar's (rowMode's lists, vr_menu.cpp), else its page's (stampMode, as the page is built). Flatscreen play (the game's
+// gameplay on the desktop screen, FLATPLAY.md) has held weapons, holsters, melee and the body: those pages are both modes;
+// only the headset's own (calibration, comfort, turning, its display) are VR-only.
+struct PageModeTag
+{
+    PageFn page;
+    Item::Mode mode;
+};
+inline constexpr PageModeTag pageModeTags[] = {
+    {pageVrsHeightHands, Item::VrOnly},     // height, world scale, the hands on the controllers (and Seated Play)
+    {pageVrsBodyEquipment, Item::VrOnly},   // the body fitted to you (and the ammo pouch's place)
+    {pageVrsHolsters, Item::VrOnly},        // where the holsters sit on you
+    {pageVrsLocoControls, Item::VrOnly},    // the controllers' sticks and buttons
+    {pageVrsComfortTurning, Item::VrOnly},  // vignette, teleport, snap turning
+    {pageBloodFeedback, Item::BothModes},   // (under Comfort: the hits' look, both)
+    {pageHeadset, Item::VrOnly},            // the OpenXR runtime, the eyes' resolution
+    {pageHandGunCalibration, Item::VrOnly}, // the guns on the controllers
+    {pageBodyCalibration, Item::VrOnly},
+    {pagePlayerCalibration, Item::VrOnly},
+    {pageRecording, Item::VrOnly},          // the desktop window's view of the headset's
+    {pageVisorSettings, Item::FlatOnly},    // flatscreen play's visor HUD
+    {pageFlatThirdPerson, Item::FlatOnly},  // flatscreen play's third-person camera
+    {pageControlsDesktop, Item::FlatOnly},  // keyboard, mouse and gamepad (Ironwail's)
+};
+
+struct PageModes
+{
+    Item::Mode of[pageCount]; // by page: its mode (never AnyMode)
+};
+
+consteval PageModes pageModesOf()
+{
+    // The tagged pages' modes first (each tag's page number found once: the compiler's step limit), then every page
+    // its nearest tagged page's up its homes, else both.
+    PageModes tagged{};
+    for(const PageModeTag& tag : pageModeTags)
+    {
+        if(const int p = pageNumberOf(tag.page); p >= 0)
+        {
+            tagged.of[p] = tag.mode;
+        }
+    }
+    PageModes m{};
+    for(int p = 0; p < pageCount; p++)
+    {
+        int q = p;
+        for(int depth = 0; depth < 64 && tagged.of[q] == Item::AnyMode && pageHomes.of[q] != q; depth++)
+        {
+            q = pageHomes.of[q];
+        }
+        m.of[p] = tagged.of[q] != Item::AnyMode ? tagged.of[q] : Item::BothModes;
+    }
+    return m;
+}
+
+inline constexpr PageModes pageModes = pageModesOf();
+
+// Every tag names a page of pages[], once.
+consteval bool pageModeTagsValid()
+{
+    constexpr int n = static_cast<int>(sizeof(pageModeTags) / sizeof(pageModeTags[0]));
+    for(int t = 0; t < n; t++)
+    {
+        if(pageNumberOf(pageModeTags[t].page) < 0 || pageModeTags[t].mode == Item::AnyMode)
+        {
+            return false;
+        }
+        for(int u = 0; u < t; u++)
+        {
+            if(pageModeTags[u].page == pageModeTags[t].page)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+static_assert(pageModeTagsValid(), "pageModeTags: a page not in pages[], listed twice, or tagged AnyMode");
 
 // A link to a builder not in pages[] does not compile: this is not constexpr, and never defined.
 void linkedPageIsNotInPagesTable();

@@ -1,7 +1,7 @@
 # Climbable ropes and chains
 
 Physical ropes and chains: placed in maps, spawned with the toolgun, swinging and pushed by what meets them, the same on
-every client. His spec of 2026-11-21 (ROUND25.md, "ropes"); built in phases:
+every client. His spec of 2026-11-21 (archive/ROUND25.md, "ropes"); built in phases:
 
 | Phase | What | State |
 |---|---|---|
@@ -333,10 +333,10 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
   (0.000): 9 passed each. `monkey_drop` / `monkey_jump` (`... 0 strung`: a rope strung across him 2 m up, 0.3% slack,
   strung again higher by its settled sag): both hands take it, pulled down (a monkey traverse, the feet 12.1 up, the
   higher ankle 27 under the pelvis), hand over hand to his right (18.7 units), let go (dropped 11.7) or jump off: 6
-  passed each. `rope_flat_test.sh <agent> pole`: walked into, up 80.6, down, never moved: 4 passed.
-  `rope_flat_test.sh <agent> strung` (a rope strung 110 up along his way, 1% slack): jumped up to (a monkey traverse,
+  passed each. `rope_flat_test pole`: walked into, up 80.6, down, never moved: 4 passed.
+  `rope_flat_test strung` (a rope strung 110 up along his way, 1% slack): jumped up to (a monkey traverse,
   sagging under him), forward along it 80 units, back 40, dropped with the move-down key.
-- (ropes11) `pole_fall_test.sh <agent> [upright|slant] [vr]` (`vr_pole_fall_test <upright|slant> [log [case]]`, vrropes):
+- (ropes11) `pole_fall_test [upright|slant] [vr]` (`vr_pole_fall_test <upright|slant> [log [case]]`, vrropes):
   21 cases flat (11 with the mock headset: no jumps): jumped off from four sides with no key, forward, back or strafe
   held, or set in the air beside it (touching, 0.3 or 1 unit into its boxes) with a key held; each airborne frame the
   speed down grows by gravity's step and he goes down by as much, landing on the floor (or taken again, a key held
@@ -353,10 +353,10 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
   boxes (the slanted one 32), on their poles, a player's box and a shot's line stopped by each, wood 4 / metal 3, walking
   under the level pole free, the navmesh's obstacles rebuilt: 7 passed. `rope_climb_test.sh` `pole_monkey` (a level pole
   across him): 6 passed; `vr_rope_climb_check sink <n>` (rope_climb, pole_wood, pole_metal at 0.3): the drawn hands'
-  deepest vertex 0.00 units in (was 1.42 on a pole), on it. `rope_flat_test.sh <agent> strungpole`: 4 passed; the flat
+  deepest vertex 0.00 units in (was 1.42 on a pole), on it. `rope_flat_test strungpole`: 4 passed; the flat
   rope test climbs with forward looking level, down with back looking up, and pumps with the strafe key facing across
   the row (let go passing the next rope); `pole` also checks the hands hanging still (fingertips 0.44 in, bound 0.5).
-- (ropes10) `rope_flat_test.sh <agent> polejump`: up a pole 300 units, jump: 259 up, 200 level away from it, a free fall
+- (ropes10) `rope_flat_test polejump`: up a pole 300 units, jump: 259 up, 200 level away from it, a free fall
   (0 frames held back, 1.25 s), not taken again (with the old jump it was taken again 1.00 s in); `slantjump` the same off
   a pole slanted 27 degrees (its upper side); `strungside`: the level pole faced across, strafed right 80 and left 40: 0
   frames with the hands crossed (48 frames, 12 units, the old way); `pole` also checks the arms: the knuckles up 10.0
@@ -365,7 +365,7 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
 - `mp_test.py ropes` (`Misc/quakevr/mp`; dedicated server, A, and B through the proxy): the server hangs a rope and a
   chain (`vr_rope_spawn`); B has both with the server's points and style (bottom within a unit); pushed
   (`vr_rope_push`), B sees both swing (over 20 units); B's copies within a unit of the server's after. 9 passed.
-- `Misc/quakevr/climb/rope_flat_test.sh <agent>` (`vr_rope_flat_test`, flat-screen, in vrropes, climbing stamina off):
+- `rope_flat_test` (`vr_rope_flat_test`, flat-screen, in vrropes, climbing stamina off):
   a rope hung near the floor walked into (taken), climbed looking up (the feet up 80, 5 hand changes, both hands drawn),
   climbed down looking down (off it standing, 9 hand changes); rope to rope on the swinging row: set in the air by its
   first rope (taken), the forward key pumps it (355 units/s at the hands in 6.2 s), jump at the swing's forward peak,
@@ -379,19 +379,19 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
   his game draws it; the neck too); the swing's pelvis maxima noted. 10 runs 12/12: pelvis 12.4-16.9 against A's
   12.5-16.7 (0.4 at most apart; was 6), swinging ankles 9.8-13.2 (bound 18; were 13.9-21.7). `MP_ROPECLIMB_SHOTS=1`:
   B floats beside A and screenshots him hanging and swinging (not in the suite).
-- `Misc/quakevr/climb/rope_hands_test.sh <agent>` (ropes5; `vr_rope_hands_test`, flat-screen, vrropes, the client at
+- `rope_hands_test` (ropes5; `vr_rope_hands_test`, flat-screen, vrropes, the client at
   144 Hz against the server's 72): the row's rope, its chain and the heavy chain, each taken in the air, hanging 2 s then
   pumped 3 s; each drawn frame each hand's palm and arm (palm less shoulder) second difference and the palm's middle off
   the rope as drawn. Hanging: jitter at most 1 unit (0.27 / 0.27 / 0.54), off at most 1 (0.47 / 0.49 / 0.49); swinging:
   means checked (0.06 jitter, 0.2 off; were 1.9 and 5.5, hanging 4.8 off). 6 passed. A screenshot of each grip.
-- `Misc/quakevr/climb/rope_pause_test.sh <agent>` (ropes5; `vr_rope_pause_test`): the map's ropes pushed swinging;
+- `rope_pause_test` (ropes5; `vr_rope_pause_test`): the map's ropes pushed swinging;
   `pause`, then single player's menu: their points (the server's and as drawn) still over a second (0.000), swinging on
   after each. 4 passed.
-- `Misc/quakevr/climb/rope_sound_test.sh <agent>` (ropes5b; `vr_rope_sound_test`): a rope and a chain made ahead; still:
+- `rope_sound_test` (ropes5b; `vr_rope_sound_test`): a rope and a chain made ahead; still:
   quiet; a grip on each (the rope's soft_m thud, the chain's grab_metal; ropes6: a headset's and flat play's alike),
   again (a second at once on the chain held back); both pushed swinging (the chain's metal_l clinks: 5 in 2 s; the rope
   quiet). 6 passed.
-- (ropes8b) `rope_flat_test.sh` hanging still also checks the hip holsters stay on the hips (35.4 cm from the hip
+- (ropes8b) `rope_flat_test` hanging still also checks the hip holsters stay on the hips (35.4 cm from the hip
   joints, standing 35.5; were 42.4, the guns turned out with the thighs); `strung` / `strungpole` the hands overhand
   under it (knuckles up 0.97, palms 0.8 under the axis, the body's arms reaching them: 0.0 cm past); `chain` a chain
   climbed (1 clink) and held still 2 s (0; were 4). `vr_rope_climb_check monkeygrip <n>` the same hands check in VR

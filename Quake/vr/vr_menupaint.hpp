@@ -31,6 +31,9 @@ constexpr glm::vec4 listHover{1.f, 0.72f, 0.35f, 0.28f}; // a drop-down list's h
 constexpr glm::vec4 boxBorder{0.60f, 0.40f, 0.18f, 1.f};
 constexpr glm::vec4 boxFill{0.07f, 0.055f, 0.04f, 0.92f};
 constexpr glm::vec4 scrollThumb{0.86f, 0.55f, 0.18f, 0.9f};
+constexpr glm::vec4 scrollThumbHover{1.f, 0.72f, 0.35f, 1.f}; // the mouse or the laser over the bar
+constexpr glm::vec4 scrollThumbDrag{1.f, 0.90f, 0.70f, 1.f};  // the bar dragged (as a slider's thumb)
+constexpr glm::vec4 scrollTrackHover{1.f, 0.72f, 0.35f, 0.16f}; // the bar's track behind its thumb, hovered or dragged
 constexpr glm::vec4 buttonHover{0.45f, 0.26f, 0.08f, 0.95f};
 constexpr glm::vec4 recording{0.90f, 0.15f, 0.10f, 1.f}; // the spectator camera's reminder
 } // namespace colors

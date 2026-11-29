@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// The grunts' burst rifles and the enforcers' laser rifles (WID_GRUNTGUN, WID_ENFRIFLE; docs/vr-port/ROUND21.md,
+// The grunts' burst rifles and the enforcers' laser rifles (WID_GRUNTGUN, WID_ENFRIFLE; docs/vr-port/archive/ROUND21.md,
 // "Enemy weapons: the grunts' shotguns and the enforcers' laser rifles", "The grunts' burst rifles")
 // ----------------------------------------------------------------------------
 //
@@ -100,7 +100,7 @@ void(float xHand, float xLeft, float xNext) VR_SetBurst =
 };
 
 // ----------------------------------------------------------------------------
-// The cap on dropped single-use enemy weapons (ROUND21.md, "A cap on dropped enemy weapons")
+// The cap on dropped single-use enemy weapons (archive/ROUND21.md, "A cap on dropped enemy weapons")
 // ----------------------------------------------------------------------------
 //
 // The grunts' burst rifles, the enforcers' laser rifles and the ogres' chainsaws (single use: their ammo or fuel their
@@ -181,7 +181,7 @@ entity(entity w) VR_EnemyHeld_Scenery =
     return w;
 };
 
-// The fades' safety net (ROUND23.md, "Arena: a glitched shotgun"): a fade began takes the weapon's hand touch, touch and
+// The fades' safety net (archive/ROUND23.md, "Arena: a glitched shotgun"): a fade began takes the weapon's hand touch, touch and
 // force grab away for good, so one whose fade stopped midway (its think replaced by something else's) would lie there
 // for the rest of the game, seen and never to be taken. Each such fade is taken up again where it was (its think
 // back); one long overdue goes at once. The arena's cleanup runs it twice a second (VR_ARENA_Leftovers), every cap

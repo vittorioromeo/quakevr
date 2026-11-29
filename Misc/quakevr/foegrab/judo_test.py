@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""judo_test.py <agent> [cases...] -- the two-hand judo throw with the mock headset's hands (ROUND22.md, "Judo: the
+"""judo_test.py <agent> [cases...] -- the two-hand judo throw with the mock headset's hands (archive/ROUND22.md, "Judo: the
 throw's direction, held throws and lifts").
 
 Each case is one game on vrfiringrange: a grunt spawned 60 units ahead (vr_test_spawn 0), both mock hands put on it and

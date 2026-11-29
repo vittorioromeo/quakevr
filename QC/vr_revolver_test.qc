@@ -1081,7 +1081,7 @@ void() VR_Revolver_TestFrame =
     {
         if(vr_rvt_frames == 2)
         {
-            // The swipes (ROUND22.md, "Revolver spins by accident while loading"): none right after a shell went in, nor
+            // The swipes (archive/ROUND22.md, "Revolver spins by accident while loading"): none right after a shell went in, nor
             // while the hand holds one; after vr_revolver_spin_hold, a slow one (under vr_revolver_spin_speed) none, a
             // deliberate one spins it.
             entity rh = VR_Revolver_Hand(p, cVR_MainHand);

@@ -1,5 +1,5 @@
 #!/bin/bash
-# collectfx_test.sh <agent> -- the put-away transition (vr_collect_fx; ROUND21.md, "Put-away transition"), headless, by
+# collectfx_test.sh <agent> -- the put-away transition (vr_collect_fx; archive/ROUND21.md, "Put-away transition"), headless, by
 # the mock hands (vr_test_spawn_hold puts a shells box into the main hand; vr_mock_hand_to main holster 3 / ammopouch):
 #   1. a shells box let go of at the right hip holster: taken once ("You got the shells", the reserve 20 more), and its
 #      client draws it going in (vr_debug_collect_fx 1: "collect fx: maps/b_shell0.bsp (... drawn pose) ... into hotspot 6",

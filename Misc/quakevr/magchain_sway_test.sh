@@ -1,5 +1,5 @@
 #!/bin/bash
-# magchain_sway_test.sh <agent> [label] [sway] -- the simulated tether's calm as you move with the sticks (ROUND22.md,
+# magchain_sway_test.sh <agent> [label] [sway] -- the simulated tether's calm as you move with the sticks (archive/ROUND22.md,
 # "Magnetic holster chain: the stick's moves carry it"): vrfiringrange, the shotgun bound to the right hip holster (3)
 # and held out in the main hand; the player stands, walks forward, strafes, turns smoothly, snap-turns, each followed
 # by a stop. vr_magholster_chain_log's magsway lines (the tether's points in the play space) summed per phase by

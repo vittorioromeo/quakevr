@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_hotblade_sounds.py -- the incandescent blades' sounds (QC vr_hotblade.qc; Weapons > Incandescent Blades;
-# docs/vr-port/ROUND22.md, "Incandescent blades"), synthesised (no recordings):
+# docs/vr-port/archive/ROUND22.md, "Incandescent blades"), synthesised (no recordings):
 #
 #   quakevr/sound/vr/blade_sizzle.wav  iron heating in a flame: a soft frying crackle (sparse sharp pops over a thin
 #                                      high hiss), 0.5 s, played twice a second while the blade is in the flame

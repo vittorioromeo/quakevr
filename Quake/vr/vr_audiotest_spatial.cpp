@@ -170,7 +170,7 @@ float ildThroughQuake(const Render& out, bool antiAlias, int from)
 // as the circle) and among 15 other voices (silent, other directions, turning: their HRTFs in the same lanes), with each
 // interpolation: a voice's balance is its own direction's, whatever else plays. Level, also at 0.25-5 kHz as the voice
 // makes it, through Quake's 11 kHz lowpass, and through it after the voices' anti-aliasing (AntiAlias): that must keep
-// the voice's own balance (without it the highs fold down: ROUND21.md, "HRTF balance").
+// the voice's own balance (without it the highs fold down: archive/ROUND21.md, "HRTF balance").
 void testIld(Result& res)
 {
     Mixer m;

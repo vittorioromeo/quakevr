@@ -120,7 +120,7 @@ struct State
     // sent before the frame's render, so it carries them along by how far the hand has gone since (vr_client.cpp
     // handMuzzle): after a map load (the last render was the old map's, or this one's with the player at the world's
     // origin), a load or a teleport they were left far behind, and the server's line from the hand to its muzzle crossed
-    // the map, pressing a button on the way (ROUND21.md, "A far button pressed at a map load").
+    // the map, pressing a button on the way (archive/ROUND21.md, "A far button pressed at a map load").
     glm::vec3 placedFrom[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     // And the play space's turn then (turnYaw): carriedSincePlaced carries a muzzle with the stick's turn since too (a snap
     // turn's 45 degrees: the server's blade line, and the gibs it places on it, from the hand turned). Not the wrist's own
@@ -153,7 +153,7 @@ struct Calibration
 
 // Sides. The hands are the physical ones: HAND_OFF is always the left controller and HAND_MAIN the right, drawn, posed
 // and solved as such (both work the same: either holds, fires, swings and climbs). There is no main hand setting: each
-// thing with a side has its own (ROUND21.md, "Handedness: separate options"): the stick that moves (vr_stick_swap; with
+// thing with a side has its own (archive/ROUND21.md, "Handedness: separate options"): the stick that moves (vr_stick_swap; with
 // Move Towards: Hand, its hand's pointing steers; the other stick turns), the wrist gadget's arm (vr_gadget_arm) and the
 // torch's hip (vr_flashlight_side, vr_flashlight.cpp).
 [[nodiscard]] int moveHand();   // the moving stick's hand: HAND_OFF (the left), or HAND_MAIN with vr_stick_swap 1
@@ -221,7 +221,7 @@ void relatch();
 
 // A demo of another protocol (id's demo1-3) played on the Quest (or under -glescompat): the head placed for the eyes,
 // the player's own models (hands, body, guns, holsters, the wrist gadget) and their lights not drawn: they are not the
-// demo's (C4u, QUEST_PLAN.md 6za: in demo1 they cost the Quest 3 ~18 ms of GPU a frame).
+// demo's (C4u, QUEST_OPTIMISATIONS.md 6za: in demo1 they cost the Quest 3 ~18 ms of GPU a frame).
 [[nodiscard]] bool demoViewOnly();
 
 // World-space distance the head walked in the play space since the last call (room-scale

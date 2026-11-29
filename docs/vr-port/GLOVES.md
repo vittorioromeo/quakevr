@@ -1,6 +1,6 @@
 # Editing the gloves
 
-The gloves (`vr_gloves` 1 fingerless, 2 full; VR Settings > Player Appearance > Gloves) are drawn on the jointed hand
+The gloves (`vr_gloves` 1 fingerless, 2 full; Options > Player Appearance > Gloves) are drawn on the jointed hand
 by the model shader: where the skin mask says the glove covers, the skin is replaced by leather in
 the colour you pick (`vr_glove_hue`, `_saturation`, `_lightness`). On top of that colour sits a **painted layer** you
 can edit in any image editor (`vr_glove_paint 1`, the default; "Worn Leather" in the menu; 0 = plain new leather).
@@ -43,7 +43,7 @@ the painted layer is simply not used.
 The glove is its own layer over the hand (`vr_glove_thickness`, 2 mm; Player Appearance > Glove Thickness; 0 paints
 it on the skin only): the engine builds it as the hand loads from the hand's mesh and the skin mask's G/B (and, with
 bare forearms, the cuff from its rows), so an edited hand or mask gets a matching layer at the next load
-(`vr_hand_reload` or a map change). Nothing to edit for it; ROUND22.md, "Glove depth".
+(`vr_hand_reload` or a map change). Nothing to edit for it; archive/ROUND22.md, "Glove depth".
 
 ## Seeing an edit in the game
 
@@ -66,7 +66,7 @@ your edits (git keeps the last committed version).
 
 ## Painted nails
 
-`vr_nails 1` (VR Settings > Player Appearance > Nails > Painted Nails; off by default) paints the jointed hand's
+`vr_nails 1` (Options > Player Appearance > Nails > Painted Nails; off by default) paints the jointed hand's
 fingernails in the colour you pick: `vr_nail_hue` (355), `_saturation` (0.85), `_lightness`
 (0.32: a classic deep red) and `vr_nail_gloss` (0.6; 0 matte, 1 a glassy top coat). Full gloves cover them; fingerless
 gloves leave them showing. `vr_skin_tone` tints the skin round the nail, never the polish.
@@ -86,14 +86,14 @@ mask is never loaded and the shader's nail code is skipped (the instance's Nails
 
 ## Randomize
 
-VR Settings > Player Appearance > Randomize (console: `vr_appearance_random [seed]`) sets a random skin tone, gloves
+Options > Player Appearance > Randomize (console: `vr_appearance_random [seed]`) sets a random skin tone, gloves
 (none 50 percent, fingerless 25, full 25) with leather-like colours, and painted nails (on half the time) with
 polish-like colours and a gloss of 0.3-1. It leaves the gloves' thickness, worn leather and relief, and every other
-setting, alone. Ranges: ROUND22.md, "Player Appearance: Randomize".
+setting, alone. Ranges: archive/ROUND22.md, "Player Appearance: Randomize".
 
 ## Hand shape
 
-VR Settings > Player Appearance > Hand Shape (`vr_hand_shape`: 0 standard, the default; 1 feminine, slimmer;
+Options > Player Appearance > Hand Shape (`vr_hand_shape`: 0 standard, the default; 1 feminine, slimmer;
 HANDS_IN_BLENDER.md, "The feminine hand"). The feminine hand shares the standard hand's texture layout, so the
 gloves (their masks, painted leather, relief and shells), the nails' masks, the skins and skin tone all work on it
 unchanged: nothing here needs a second copy.

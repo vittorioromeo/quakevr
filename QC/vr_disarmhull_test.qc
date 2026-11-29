@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // ----------------------------------------------------------------------------
-// vr_disarmhull_test.qc: test 16 (vr_agrunt_test 16), the disarm volumes as hulls of the drawn triangles (ROUND23.md,
+// vr_disarmhull_test.qc: test 16 (vr_agrunt_test 16), the disarm volumes as hulls of the drawn triangles (archive/ROUND23.md,
 // "Disarm volumes as hulls of the drawn triangles"; his notes 2026-10-31 19:36 and 19:38: an axe's and a knight's sword's
 // volumes twice the weapon or a near-sphere round half the body, the line upright across a level blade, the hand's
 // volume above the drawn hand). For every kind (grunt, enforcer, knight, death knight) and weapon (axe, sword, mjolnir,

@@ -1,5 +1,5 @@
 #!/bin/bash
-# grab_test.sh <agent> [cases] -- falling monsters grabbing others (ROUND22.md, "Grabbing others"; vr_ragdoll_active_grab):
+# grab_test.sh <agent> [cases] -- falling monsters grabbing others (archive/ROUND22.md, "Grabbing others"; vr_ragdoll_active_grab):
 # in vrtesthall's open floor, monster B (MONSB, a grunt) 150 units ahead, monster A (MONS: vr_test_spawn's numbers) 110 ahead,
 # vr_ragdoll_active_grab 1 (the chance aside). Cases:
 #   death  A killed by a body shot (vr_test_kill 1): falling back towards B it grabs at him (PASS: it reached for him;

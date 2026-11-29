@@ -45,7 +45,7 @@
 // models lit on a par with the world (vr_model_light_parity). A light's six faces (+x -x +y -y +z -z; right and up below, forward
 // the axis) sit 3 x 2 from its origin in the atlas; depth is reversed, SHADOW_NEAR / distance
 // along the face's axis; each face has a border of SHADOW_BORDER texels for filtering.
-// QVR: vr_gles_define's probes (C4m; QUEST_PLAN.md 6t): one of the lights' lite form's parts (gl_shaders.c
+// QVR: vr_gles_define's probes (C4m; QUEST_OPTIMISATIONS.md 6t): one of the lights' lite form's parts (gl_shaders.c
 // GL_LightsLiteDefines) taken back out, in a session, to time each alone.
 #define QVR_LIGHTS_LITE_PROBES \
 "#ifdef QVR_PROBE_LLKEEP_ONEF\n#undef QVR_LITE_ONEFILTER\n#endif\n" \
@@ -75,7 +75,7 @@ QVR_RETROLIGHT_GLSL /* QVR: retro lighting (vr_retrolight.h) */ \
 "float ShadowFilter(sampler2DShadow atlas, vec2 texel, float ref)\n"\
 "{\n"\
 "	vec2 inv = 1.0 / vec2(textureSize(atlas, 0));\n"\
-"#ifdef QVR_LITE_SHADOWFILT\n" /* QVR: the ES lite form (C4l, QUEST_PLAN.md 6s): the kernel vr_shadow_filter chooses as a constant, the other three's code out (retro lighting off) */ \
+"#ifdef QVR_LITE_SHADOWFILT\n" /* QVR: the ES lite form (C4l, QUEST_OPTIMISATIONS.md 6s): the kernel vr_shadow_filter chooses as a constant, the other three's code out (retro lighting off) */ \
 "	const uint filt = uint(QVR_LITE_SHADOWFILT);\n"\
 "#else\n"\
 "	uint filt = ShadowFlags & 3u;\n"\
@@ -194,7 +194,7 @@ QVR_RETROLIGHT_GLSL /* QVR: retro lighting (vr_retrolight.h) */ \
 "    return ShadowLookup(ShadowAtlas, l.gateshadow.xyz, sourceEntry - sourceLight);\n"\
 "}\n"\
 "\n"\
-"#ifdef QVR_LITE_ONEFILTER\n" /* QVR: the ES lite form (C4l; QUEST_PLAN.md 6s): a spot's and a point light's shadow map read by one */ \
+"#ifdef QVR_LITE_ONEFILTER\n" /* QVR: the ES lite form (C4l; QUEST_OPTIMISATIONS.md 6s): a spot's and a point light's shadow map read by one */ \
 "// filter's code (SpotShadow's and ShadowLookup's two copies of it cost ~2.5 ms of the Quest 3's GPU in a fight, by their\n"\
 "// presence alone): the filtered compare of a dynamic light's shadow map (l.shadow.z > 0) at pos (normal n).\n"\
 "float DlightShadowMap(Light l, vec3 pos, vec3 n)\n"\

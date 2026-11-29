@@ -9,7 +9,7 @@
 //   vr_config_test newdefault; exec <sparse>.cfg; vr_config_test checkdefault   a changed default reaches it
 //   vr_config_test done                                              "config_test: N passed, M failed"
 // "vr_config_test dumpfull <name>" writes every archived setting (the full config's lines) for comparing builds.
-// The config's tracking (vr_cvars.cpp ConfigTrack; REVIEW_NEXT_2026-11-18.md, finding 4): "vr_config_test tracked"
+// The config's tracking (vr_cvars.cpp ConfigTrack; archive/REVIEW_NEXT_2026-11-18.md, finding 4): "vr_config_test tracked"
 // right after a writeconfig (nothing changed, the tracking as the file and the settings read afresh); "vr_config_test
 // trackedit" its writes, a failed one and a name two settings share; "vr_config_test cost [n]" a menu close's no-change
 // test timed, saveConfigNow's against the map of every setting it made until 2026-11-19.

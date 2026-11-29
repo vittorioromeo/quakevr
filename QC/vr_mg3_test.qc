@@ -664,7 +664,7 @@ void(float k) MG3_T_PressButton = {
 // its middle (the player's; T_RadiusDamage: the blast's throw, the death's gore and limb cuts, its ragdoll), then a trace
 // crosses to it in the same frame (any trace meets an entity whose solid changed after its link). Prints what it
 // targets. A player's report: The Sacrifice (map8) ended with "Trigger in clipping list" when its two vores were killed
-// (ROUND22.md, "The Sacrifice"); Misc/quakevr/mg3_kill_test.sh.
+// (archive/ROUND22.md, "The Sacrifice"); Misc/quakevr/mg3_kill_test.sh.
 void(float k) MG3_T_KillMonster = {
     entity p = VR_Player();
     entity m = nextent(world);
@@ -688,7 +688,7 @@ void(float k) MG3_T_KillMonster = {
 // 23: every rune's state ("mg3rune:" lines: there or hidden, its solid) and the "first use" triggers' (upstream
 // SPAWNFLAG_TRIGGER_FIRST: still waiting, or touchable). 24: the sacrifices are made, every misc_sacrifice but the
 // altar's (map8's "rune_sacrifice") used as its death would (gibbed: its targets fired, the counter counting).
-// A player's report: map8's Rune of Sacrifice came with no sacrifice made (ROUND22.md, "The Sacrifice").
+// A player's report: map8's Rune of Sacrifice came with no sacrifice made (archive/ROUND22.md, "The Sacrifice").
 void() MG3_T_RuneState = {
     entity e = VR_Player();
     if(e) dprint(sprintf("mg3rune: player at %v\n", e.origin));

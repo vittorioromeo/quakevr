@@ -1,6 +1,6 @@
 #!/bin/bash
 # plates_model_test.sh <agent> -- the player's armour plates drawn as the body's own armour model across a campaign
-# switch (ROUND24.md, "The plates drawn as a gib"): for each body build 1-3, armour in e1m1 (id1), then the switch to
+# switch (archive/ROUND24.md, "The plates drawn as a gib"): for each body build 1-3, armour in e1m1 (id1), then the switch to
 # rogue and armour in r2m6 (a map with many models precached: the slots a switch empties given to its models). Checks:
 # vr_player_plates_model_check (the plates' model is "<body>#armor", an alias model) on each map, and the pixels
 # (plates_model_pixels.py: a camera in front of the player, the plates on against off, the same silhouette in r2m6 as

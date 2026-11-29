@@ -1,4 +1,4 @@
-// vr_aglegs.hpp -- armed humanoids' legs posed for a crouch (ROUND22.md, "Armed humanoids' legs: the pickup's kneel";
+// vr_aglegs.hpp -- armed humanoids' legs posed for a crouch (archive/ROUND22.md, "Armed humanoids' legs: the pickup's kneel";
 // vr_aglegs 1): taking a weapon up from the floor, an armed monster (vr_hitreact.cpp's armed rigs: the grunt, the
 // enforcer) goes down on one knee instead of its take frames' kneel on both.
 //
@@ -75,7 +75,7 @@ struct Placed
 };
 bool placed(int ent, Placed& out);
 
-// The strafe lean (vr_agrunt_strafe_lean; ROUND22.md, "Armed humanoids' strafe lean"): `e` moving sideways (its drawn
+// The strafe lean (vr_agrunt_strafe_lean; archive/ROUND22.md, "Armed humanoids' strafe lean"): `e` moving sideways (its drawn
 // place, `origin` and `yawDeg`, across its facing; eased) tips its pelvis and legs toward the way it goes, about the
 // floor under its middle; `hold` eases it out (a take's kneel). relinkSkinned lays it on every bone after the legs and
 // before the upper body's hold (which keeps the chest aimed on the leaned hips). Out: the turn (model space); false:

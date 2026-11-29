@@ -1,6 +1,6 @@
 // vr_adtank.hpp -- AD support: the flamethrowers' fuel (the pyro's flamethrower, the fumigator's poison sprayer: our burst
 // rifle's variants, vr_adgunart.cpp) held, a small tank on the player's back and a hose from it to the gun, as AD's pyro
-// and fumigator carry theirs (vr_adgun_hose; ROUND22.md, "AD guns as burst rifle variants").
+// and fumigator carry theirs (vr_adgun_hose; archive/ROUND22.md, "AD guns as burst rifle variants").
 //
 // The tank stands upright on the middle of the back (carried by the chest, vr_adgun_tank_x/y/z; two such guns: one a
 // hand, side by side, the main hand's on the body's right), in the gun's colour with a hazard band. The hose leaves its
@@ -30,7 +30,7 @@ void drawOpaque();
 // server's), for the hoses to their guns.
 void relinkWorn();
 
-// The hose cut (QC vr_ad_enemyguns.qc "Cutting the hose"; ROUND22.md, "Cutting a dropped flamethrower's hose"): the world
+// The hose cut (QC vr_ad_enemyguns.qc "Cutting the hose"; archive/ROUND22.md, "Cutting a dropped flamethrower's hose"): the world
 // hoses of the guns lying about with their tanks (not the armed monsters' worn ones, nor a flail's chain) as drawn last
 // frame. crossHose: whether the hose of tank `tank` (its edict number) passes within `radius` units of the segment p0..p1:
 // 1, its nearest point there (`at`) and how far along the hose (`share`: 0 at the tank, 1 at the gun); -1 not; -2 it

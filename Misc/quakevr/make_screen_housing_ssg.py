@@ -1,4 +1,4 @@
-# make_screen_housing_ssg.py -- the super shotgun's ammo screen housing, modelled on v_shot2.blend (ROUND24.md, "The super
+# make_screen_housing_ssg.py -- the super shotgun's ammo screen housing, modelled on v_shot2.blend (archive/ROUND24.md, "The super
 # shotgun's screen housing").
 #
 # Usage, from the repository root (the options after the separator: [--dry] [--save other.blend] [--any]):

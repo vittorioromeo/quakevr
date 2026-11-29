@@ -72,7 +72,7 @@ void() buzzsaw_touch =
 };
 
 // ----------------------------------------------------------------------------
-// QVR: the blade cuts ragdolls (the author's, round 22: ROUND22.md, "The buzzsaw cuts ragdolls"). A corpse's or a
+// QVR: the blade cuts ragdolls (the author's, round 22: archive/ROUND22.md, "The buzzsaw cuts ragdolls"). A corpse's or a
 // knocked-down monster's ragdoll is Box3D's bodies, which no trigger touches; so each frame the running blade's box is
 // looked into for ragdoll parts (ragdollinbox, ragdollboxpart: the engine's Box3D query at the blade only). Each part in
 // it takes the blade's heavy hit through the shared path (VR_Limb_RagdollHit, vr_limbs.qc): a head or limb comes off as

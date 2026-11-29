@@ -13,7 +13,7 @@
 // Whether `e` is a monster's projectile in flight (a knight's spike, an enforcer's laser, a
 // scrag's spit, a vore's ball, an ogre's grenade, ...). Never a gib: a small gib in its grace has the monster it came
 // from as its .owner (vr_smallgibs_grace), bounces and can't be hurt yet (VR_Gib_MakeDestroyable), so the swing that
-// tore it out batted it as a projectile at 450 to 1500 u/s (ROUND21.md, "Small gibs batted by the blade").
+// tore it out batted it as a projectile at 450 to 1500 u/s (archive/ROUND21.md, "Small gibs batted by the blade").
 float(entity e) VR_Deflect_IsProjectile =
 {
     if(e.vr_gib || !((e.owner.flags & FL_MONSTER) || e.vr_foeshot) || e.solid == SOLID_NOT || !e.touch || (e.takedamage && !e.vr_shootnade))
@@ -24,9 +24,9 @@ float(entity e) VR_Deflect_IsProjectile =
            e.movetype == MOVETYPE_BOUNCEMISSILE;
 };
 
-// Batting projectiles back (vr_deflect; ROUND15.md (removed 2026-10-06; git history), ROUND21.md "Deflection by blows and bashes; catching
+// Batting projectiles back (vr_deflect; ROUND15.md (removed 2026-10-06; git history), archive/ROUND21.md "Deflection by blows and bashes; catching
 // grenades; ogre aim"). Only an armed hand bats: a weapon or a club (VR_Melee_HoldsWeapon; an empty hand never does
-// since ROUND21.md "Debug menu; quad sound; grenade catch default; no empty-hand deflection": a projectile flies past
+// since archive/ROUND21.md "Debug menu; quad sound; grenade catch default; no empty-hand deflection": a projectile flies past
 // it or hits you, a grenade is caught). A batting swing is a motion whose striking part (the far end of what the hand holds:
 // a sword's tip, a gun's muzzle, a club's head) goes vr_deflect_speed times vr_melee_speed or faster: less than a
 // blow, and every blow. A hand in a bash's push doesn't swing: its bash bats (VR_Bash_Deflect). Each frame of it, the
@@ -42,7 +42,7 @@ float(entity e) VR_Deflect_IsProjectile =
 // it off to the side, the harder the faster (VR_BAT_MIN_SPEED .. VR_BAT_MAX_SPEED). Then the aim assist
 // (VR_Deflect_Assist). A bash sends it the way the hands push instead (VR_Bash_Deflect, vr_melee.qc).
 //
-// Batting is meant (ROUND22.md, "Batting on purpose"; the author: a random wrist move or a gun brought round batted a
+// Batting is meant (archive/ROUND22.md, "Batting on purpose"; the author: a random wrist move or a gun brought round batted a
 // projectile back): with vr_deflect_swing a batting swing is also a swing as a blow is one (VR_Deflect_SwingWhy): the
 // hand itself moving at vr_deflect_wrist m/s or faster (meleewristspeed: a flick of the wrist turns the weapon fast but
 // barely moves the hand; a gun brought round to aim goes slower), from vr_deflect_run m or further (meleerun), not

@@ -191,7 +191,7 @@ VR's progs today. The only thing missing is the entities that have no spawn func
 
 Per map (static: BSP version, MB, entities, missing, AD monsters missing / all monsters): `scratch/an/permap.md`.
 Ranges: test maps 13-129 missing; the biggest maps 3,178 (`ad_sepulcher`), 1,065 (`ad_tears`) and 697 (`ad_magna`).
-Earlier Map Library measures agree (ROUND21.md: 112-523 per installed AD package).
+Earlier Map Library measures agree (archive/ROUND21.md: 112-523 per installed AD package).
 
 ---
 
@@ -820,11 +820,11 @@ files). `ad_import.py` applies 8 reviewed bridge patches to AD's code (listed in
 | Levels | AD's state in parm57..72 (map variables, upgrades); the worldspawn inventory keys (`reset_health`, `max_health`, `ammo_*`, `currentammo`, `armortype`/`armorvalue`) at a level's start; the hub keeps the inventory (AD resets it only when all runes are found); exits: no map key = this map, `ad_tears`' exits go to the hub (AD's own hack), STARTOFF until triggered, AD's on-exit rules (debuffs and AD powerups end, `mapvar_update`, `startspawn2`, RESETINV). |
 | Our monsters | AD's delayed spawn (64) and angry spawn (128), no spawn effect (32), `nomonstercount`, `deathtarget`; AD's path_corners move them as ours. The id/Hipnotic/Rogue/Honey spawnflag meanings are off (`VR_OtherFlags`, as in MG's maps; decision 19). |
 | Items | Ours, with AD's STARTOFF (64: appears when triggered) and respawn (decision 25: RESPAWN 16, `respawn_time` default 30 s, `respawn_trig`, `respawn_count`). |
-| Shotguns | AD's projectile pellets (decisions 2, 22): `vr_ad_projectiles` 0 Auto (AD's in AD maps, hitscan elsewhere), 1 Vanilla, 2 AD's wherever its data is mounted; a map's `no_sgprojectile` keeps AD's hitscan. Yours from the muzzle along the gun at AD's spread times `vr_ad_pellet_spread`, AD's speed x1.3 (backlog1122d: every shell projectile, yours and monsters', `VR_AD_SHELL_FASTER`) times `vr_ad_pellet_speed`, the Weapon Damage pellet times `vr_ad_pellet_damage`; our grunts' at AD's monster speed; our hell knights', scrags', ogres' and zombies' projectiles at AD's speeds by skill. AD's monsters always fire AD's. VR Settings > Combat > Arcane Dimensions. |
+| Shotguns | AD's projectile pellets (decisions 2, 22): `vr_ad_projectiles` 0 Auto (AD's in AD maps, hitscan elsewhere), 1 Vanilla, 2 AD's wherever its data is mounted; a map's `no_sgprojectile` keeps AD's hitscan. Yours from the muzzle along the gun at AD's spread times `vr_ad_pellet_spread`, AD's speed x1.3 (backlog1122d: every shell projectile, yours and monsters', `VR_AD_SHELL_FASTER`) times `vr_ad_pellet_speed`, the Weapon Damage pellet times `vr_ad_pellet_damage`; our grunts' at AD's monster speed; our hell knights', scrags', ogres' and zombies' projectiles at AD's speeds by skill. AD's monsters always fire AD's. Options > Combat > Arcane Dimensions. |
 | AD's weapons | A first version (decision 23): the upgrades are the player's, as in AD (carried in parm63). Shadow Axe: the axe hits 35 for 20. Widowmaker: the super shotgun fires 21 pellets for 3 shells (a third from the reserve) and reloads at the hip (the simple reload). Plasma Gun: the lightning gun fires AD's plasma bolts (0.2 s, a cell; misfires under water). Their pickups (`weapon_upgrade_axe/ssg/lg`, `weapon_hammer`, `weapon_plasmagun`) are Quake VR's weapon pickups with AD's models; Quake VR's models in the hands. AD's grapple pickup gives nothing (Quake VR's hook is equipment). AD's own weapon pickup code never runs on a player (it would overwrite the hands' weapon id). |
 | Cinematic cameras | AD's own system, unchanged: the player is moved to the camera's view, held (no damage, not solid) and put back when it ends; "not breaking play" (15.3). The VR presentation (decision 7) is its own task (15.6). |
 
-**Settings and test aids**: VR Settings > Combat > Arcane Dimensions (Projectile Rules, Pellet Spread, Speed, Damage);
+**Settings and test aids**: Options > Combat > Arcane Dimensions (Projectile Rules, Pellet Spread, Speed, Damage);
 Debug > Tests: Arcane Dimensions: Play (Developer), Play a Cinematic Camera (`vr_ad_test 1`), Cinematic Report
 (`vr_ad_test 2`), Widowmaker Pickup Ahead (`vr_ad_test 5`), Upgrades Report (`vr_ad_test 6`), Status (`vr_ad_info`);
 `vr_ad_test 3`/`4` fire the Widowmaker and the Plasma Gun (console). Whole-Map Monsters (`vr_test_monsters`) wakes AD's monsters by AD's AI and
@@ -962,7 +962,7 @@ importer's two patches now read as AD meant them).
 - Vittorio's VR playtest of the hub and a few maps through: the exits and the hub's returns (`startspawn2`), ladders,
   books, the cinematic cameras, AD's pellets and the three upgrades (their pickups need a hand: untested headless).
 - ~~The worldspawn keys `give_weapons`, `take_weapons` and `no_axestart` on Quake VR's hands and holsters~~ (done
-  2026-10-12: ROUND22.md, "Arcane Dimensions: soldiers' own guns, upgrades per weapon, the gadget's AD page, P1b's loose
+  2026-10-12: archive/ROUND22.md, "Arcane Dimensions: soldiers' own guns, upgrades per weapon, the gadget's AD page, P1b's loose
   ends").
 - AD's item keys not read on our items (15.3); AD's custom keys (`item_keyx`) and artifacts are P2 (decision 16).
 - ~~AD's screen effects sent as stuffed commands (`r_skyfog`, `trigger_skybox`'s sky change)~~: svc_skybox and
@@ -1003,13 +1003,13 @@ carries "AD support". `ad_import.py` has 9 more reviewed bridge patches (17 in a
   `_cross`, `_trinity`), the custom pickups that override none of ours (`item_keyx`, `item_custom`) and the ladders
   (`trigger_ladder`) spawn as AD's entities (AD's spawn and touch; a hand's touch too: QC `VR_AD_BackpackRestore`) in
   any map; the health vials and gems (`item_healthvial`, `item_healthgem`) are Quake VR's health boxes with AD's look
-  (QC `vr_ad_items.qc`: force-grabbable, taken at a holster, Quake VR's heal; ROUND22.md "AD health vials"): from
+  (QC `vr_ad_items.qc`: force-grabbable, taken at a holster, Quake VR's heal; archive/ROUND22.md "AD health vials"): from
   the map, the toolgun's or `vr_physics_spawn`'s spawn (`box3d::spawnClass` resolves AD's names as `ED_LoadFromFile`).
   The first one of a map runs AD's reduced world setup (QC `VR_AD_WorldOnDemand`: AD's defaults for the globals its
   items, ladders and debuffs read, a few sounds; nothing of AD's world itself: its gravity, fog, particles and light
   styles stay the map's). A map key no field of ours has fills AD's `ad_<key>` in any map (their own keys:
   `respawn_time`, `exactskin`...).
-- **AD's weapons too** (2026-10-13, ROUND22.md "Arcane Dimensions' weapons in any map"): the three upgrades' pickups
+- **AD's weapons too** (2026-10-13, archive/ROUND22.md "Arcane Dimensions' weapons in any map"): the three upgrades' pickups
   (Weapon Upgrades "With AD Content", QC `AD_UpgradeScope`) and its soldiers' guns (`func_weapon_grabbable` 20..27),
   from a map, the toolgun's Weapons tab or the Debug spawner (309..319).
 - **AD levels only** (they override one of our pickups or rules): AD's backpacks (`item_backpack`,
@@ -1195,7 +1195,7 @@ background, up to 192 while reading; the cinematic camera's fades to and from bl
 (density, plus 256 for a camera's fade), sent as `STAT_QVR_ADTINT`/`ADTINTDEN` and drawn by `VR_AD_TintBlend`
 (`Quake/vr/vr_ad.cpp`, one "AD support" call in `view.c V_CalcBlend`) as one more colour shift over Quake's. In VR:
 eased (a 0.1 s time constant: AD's 10 Hz steps become a smooth ramp, no pop in the headset; a camera's fade still
-darkens at once, hiding its cut), times **VR Settings > Combat > Arcane Dimensions: Screen Tints** (`vr_ad_tints`, 1;
+darkens at once, hiding its cut), times **Options > Combat > Arcane Dimensions: Screen Tints** (`vr_ad_tints`, 1;
 0 none; the camera's fades are not scaled, they are comfort fades) and Graphics' `gl_cshiftpercent`; none during the
 intermission. They follow the debuffs into every map (decision 24), and they are the player's state: saved, cleared
 by AD at death and intermission. Debug > Tests > Arcane Dimensions: Screen Tint Report (`vr_ad_tint_info`). Found on
@@ -1273,7 +1273,7 @@ class's: `tune`, `ownFloat` in `vr_box3d.cpp`). `mon_` models are monsters for t
 | Blood pool, stealth (a body noticed), shock, parry unsway, AI gate | `VR_AD_Dying` / `VR_AD_Died` | (code path) |
 | Highlight log (kills, headshots, melee) | `VR_Highlight_Kill` in `VR_AD_Dying` (the blow's inflictor from `VR_AD_KdSave`), `VR_Highlight_Killed` in `VR_AD_Died` | (code path) |
 | Shoves, grabs, throws, precise melee hits | generic (any monster: box, mass from its size, its model as drawn) | (headset) |
-| Stealth AI (meter, Alert, Hostile, lose; STEALTH.md "Arcane Dimensions") | AD's FindTarget, FoundTarget, FoundHuntTarget, ai_stand/walk/run (`FUNC_PATCHES`); `QC/vr_ad_stealth.qc` | `Misc/quakevr/adbugs_tests.sh stealth` (2026-10-15) |
+| Stealth AI (meter, Alert, Hostile, lose; STEALTH.md "Arcane Dimensions") | AD's FindTarget, FoundTarget, FoundHuntTarget, ai_stand/walk/run (`FUNC_PATCHES`); `QC/vr_ad_stealth.qc` | `adbugs_tests stealth` (2026-10-15) |
 
 Not wired (left as AD's): AD's own floor-body gibbing by touch (`monster_flrbody_gib`) is replaced by ours for the
 registered monsters; the training dummy's AD types; hull widths (AD's bounding boxes are kept: `vr_mhull_*` not
@@ -1364,7 +1364,7 @@ Rigs made with `Misc/quakevr/ragdoll/rig.py` on AD's models (`RIG_PAK` = a pak o
 - Vittorio's headset check of each rig (the dead poses, the limbs, the get-ups), especially the poorer fits (gaunt,
   seeker, Freddie: bones rms 4-5) and the hand-set joints.
 - The eidolon, Chthon/fire-top boss and mammoth (not rigged); the training dummy's AD types; AD's soldiers' enemy shoves
-  (their droppable guns are done, 2026-10-12: ROUND22.md); ghost melee-through rules.
+  (their droppable guns are done, 2026-10-12: archive/ROUND22.md); ghost melee-through rules.
 
 ## Decision: stationary light flicker is intentional (2026-10-12)
 
@@ -1373,7 +1373,7 @@ Crucial's stationary brightness variation matches nearby authored style-1 flicke
 
 His decision of 2026-10-15 (superseding the 2026-10-14 mapping to our weapons, `vr_adgun_ours`, reverted): the AD
 soldiers' drops are their own single-use guns, looking and feeling different, sharing our guns' properties where we have
-an equivalent (ROUND22.md, "AD soldiers' guns: their own again, our shots inside"). Each gun's own model, sound, rate,
+an equivalent (archive/ROUND22.md, "AD soldiers' guns: their own again, our shots inside"). Each gun's own model, sound, rate,
 rounds and single use are kept; what it shares:
 
 | Gun (`vr_ad_enemyguns.qc`) | Shared with ours | Still AD's |
@@ -1390,7 +1390,7 @@ AD draws and runs it, with no design chosen here:
 - **The pyro's flamethrower and the fumigator's poison sprayer**: no Quake VR weapon of their kind; their streams are
   AD's sprites, but (2026-10-15, his voice notes; the monsters' and the dropped guns' alike) see-through
   (`vr_adgun_stream_alpha`) with our torches' fire tongues carried along (green for poison: `vr_adgun_stream_fire`),
-  fire at the muzzle and the pyro's smoke (ROUND22.md, "AD flamethrowers, poison and electric bolts").
+  fire at the muzzle and the pyro's smoke (archive/ROUND22.md, "AD flamethrowers, poison and electric bolts").
 - **Poison**: AD's poison debuff on the player (its damage over time, its green tint) is AD's. A body poisoned by a
   fumigator's spray (the player's sprayer, or a fumigator's in infighting) puffs green smoke until the poison ends.
 - **The plasma rifles' bolts** (the soldiers', eliminators', centurions'): AD's model, with our electric trail (faint
@@ -1400,7 +1400,7 @@ AD draws and runs it, with no design chosen here:
 - **AD's monster projectiles**: about a hundred AD projectile models (`ad_MODEL_PROJ_*`: plasma, the gargoyles' and
   gaunts' balls, the bog lord's, Nour's, the swamplings', snowballs, ice shards, spider and scorpion spit, the
   soldiers' own rockets and big grenades...) with AD's trails and impacts; they meet our hits and the player's VR
-  interaction (`VR_AD_Ordnance`, ROUND22.md "AD projectile impacts and flying ordnance") but keep AD's look.
+  interaction (`VR_AD_Ordnance`, archive/ROUND22.md "AD projectile impacts and flying ordnance") but keep AD's look.
 - **AD's particle emitters** (`ad_PARTICLE_STYLE_*`: flames, smoke, electric, portals, weather, books, keys, sigils,
   altars, artifacts' auras): AD's sprite particles, not Quake VR's particle presets.
 - **Beams and lightning** of AD's monsters (the lightning-casting ones, the eidolon): AD's temp entities.
@@ -1414,7 +1414,7 @@ BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
 - **AD enemies with unique weapons:** review AD's monsters that carry their own weapons (beyond the soldiers' guns
   already usable, and separate from "AD soldiers' guns: refine their VR models") and make each usable by the player.
 - **AD Deflector's gun (after 1.1; the author, 2026-10-23):** left out of `VR_ADGun_ForClass` by scope (the guns were
-  built for the soldier family; ROUND22.md "Infected drops, Freddie gibbed, Deflector"). It has no single gun to copy:
+  built for the soldier family; archive/ROUND22.md "Infected drops, Freddie gibbed, Deflector"). It has no single gun to copy:
   the yellow skin fires a flame wall plus 1-3 drunk rockets, the blue (PLASMA spawnflag) 3 plasma bolts plus rockets;
   AD gibs it as an inert `w_enforcergun.mdl`. To do: pick the attack(s) and one gun or one per skin, then a new WID and
   a ninth burst-rifle variant (`vr_adgunart.cpp`), weapon offsets, a `VR_ADGun_Fire` branch and `ForClass` entry, its
@@ -1424,7 +1424,7 @@ BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
 ### AD soldiers' guns: refine their VR models (author, 2026-10-15)
 
 His note: "We will eventually refine these models." The eight guns AD's armed soldiers drop are single use and their
-own (ROUND22.md, "AD soldiers' guns: their own again, our shots inside"); their models are cut from AD's monster models
+own (archive/ROUND22.md, "AD soldiers' guns: their own again, our shots inside"); their models are cut from AD's monster models
 by the engine (`<monster>.mdl#gun<n>`, `vr_adgun_models`), low-poly and textured as the monster. Per gun:
 - **Rocket soldier's launcher** (`mon_soldier.mdl#gun4`): fires our rocket. Model: a proper launcher shape, a muzzle
   that reads where the rocket leaves.

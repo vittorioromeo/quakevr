@@ -1,6 +1,6 @@
 #!/bin/bash
 # weaponwheel_test.sh <agent> [flat] [out.png] -- the weapon wheel (vr_weaponwheel, vr_flat_wheel; Quake/vr/vr_weaponwheel.cpp,
-# QC vr_flatholster.qc VR_Wheel_Pick; docs/vr-port/ROUND25.md, "weaponwheel", "flatwheel"). Fast mode; the run ends on
+# QC vr_flatholster.qc VR_Wheel_Pick; docs/vr-port/archive/ROUND25.md, "weaponwheel", "flatwheel"). Fast mode; the run ends on
 # the test's own verdict line (-QuitOn "weaponwheel_test: N passed, M failed").
 #   (headset, the mock) vr_weaponwheel_test: a nailgun in the right hand (its grip held), a shotgun in the right shoulder
 #   holster; B held opens the wheel round the right hand (its press kept from the server: the nailgun's magazine stays

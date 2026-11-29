@@ -454,7 +454,7 @@
 "	}\n" \
 "#endif\n"
 
-// C4y (QUEST_PLAN.md 6ze): the models' plain forms lit at their vertices (QVR_APLAIN_VLIGHT, vr_gl_alias_vlight; the ES
+// C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (QVR_APLAIN_VLIGHT, vr_gl_alias_vlight; the ES
 // profile only, with no shadows or dynamic occlusion; retro lighting keeps its levels, not its blocks): the model's own light times its ambient cube and
 // its occlusion, plus the dynamic lights (the plain loop's falloff and angle, every light tested by its reach; no
 // sheen), worked out per vertex as Quake lit its models, not per pixel. A probe (vr_gl_alias_vlight 0): the early-return
@@ -832,7 +832,7 @@ SPECULAR_AA_FUNCTIONS
 "		{\n" \
 "			int j = findLSB(mask);\n" \
 "			mask ^= 1u << j;\n" \
-"#if defined(QVR_LITE_PLAINLIGHT) && !defined(QVR_PROBE_NOAPLAIN)\n" /* the ES lite form (C4q, QUEST_PLAN.md 6x): plain lights alone */ \
+"#if defined(QVR_LITE_PLAINLIGHT) && !defined(QVR_PROBE_NOAPLAIN)\n" /* the ES lite form (C4q, QUEST_OPTIMISATIONS.md 6x): plain lights alone */ \
 "			{\n" /* (no shadow maps: their code out of the loop, the light's members read one by one; a spot's cone, DarkPlaces' falloff kept) */ \
 "				uint pk = ofs + uint(j);\n" \
 "				if (Lights[pk].shadow.w != 0.)\n" \
@@ -1416,21 +1416,30 @@ QVR_DENT_FUNCTIONS \
 "		bind_pos.yz = inst.SkinTintRange.yz;\n" \
 "#endif\n"
 
-// bare forearms' ends tinted to the hand's skin (vr/vr_view.cpp skinTint): the arms' skin block's rows towards the wrist
-// (SkinTintRange) times SkinTint's colour, more and more of it, all of it at the wrist where the hand comes out
+// the wrist's shared look (armseams; vr/vr_view.cpp skinTint): a bare forearm's skin block's rows towards the wrist
+// (SkinTint.w > 0: SkinTintRange x below this u, from v y to v z, below v w) turn into SkinTint's colour, the hand's
+// clean skin round its wrist, all of it over the lip on the base of the hand; its jointed hand (SkinTint.w < 0) fades
+// out of the same colour along its palm's rows (below u -w - 1; from row floor(SkinTintRange.w) / 4096, all of it, to
+// fract(SkinTintRange.w), none), so that the two are alike wherever either shows (the hand pokes out through the lip
+// here and there as the wrist bends) and no edge shows where the lip ends. seamFlat: how much of it (the skin's relief
+// and a glove's painted leather fade with it: QVR_ALIAS_FS_LIGHT)
 #define QVR_ALIAS_FS_SKINTINT \
+"	float seamFlat = 0.0;\n" \
 "#ifndef QVR_APLAIN_NOSKIN\n" \
 "	{\n" \
 "		vec4 st = instances[in_instance].SkinTint, sr = instances[in_instance].SkinTintRange;\n" \
 "		if (st.w > 0.0 && in_texcoord.x < sr.x && in_texcoord.y < sr.w)\n" \
-"			result.rgb *= mix(vec3(1.0), st.rgb, st.w * smoothstep(sr.y, sr.z, in_texcoord.y));\n" \
+"			seamFlat = st.w * smoothstep(sr.y, sr.z, in_texcoord.y);\n" \
+"		else if (st.w < 0.0 && in_texcoord.x < -st.w - 1.0)\n" \
+"			seamFlat = 1.0 - smoothstep(floor(sr.w) / 4096.0, fract(sr.w), in_texcoord.y);\n" \
+"		result.rgb = mix(result.rgb, st.rgb, seamFlat);\n" \
 "	}\n" \
 "#endif\n"
 
-// The ES lite form (GL_AliasLiteDefines, C4j; QUEST_PLAN.md 6q): retro lighting (vr_retrolight 0: its frame data all
+// The ES lite form (GL_AliasLiteDefines, C4j; QUEST_OPTIMISATIONS.md 6q): retro lighting (vr_retrolight 0: its frame data all
 // 0, so RetroLight[5].z 0) taken out of main() as constants, as the world's QVR_WORLD_FS_LITE; after every function.
 #define QVR_ALIAS_FS_LITE \
-"#ifdef QVR_ALITE_NORETRO\n" /* vr_gles_define's probe (C4l): the models' retro textures' code out (vr_retro 0; C4m: no safe cut, QUEST_PLAN.md 6t) */ \
+"#ifdef QVR_ALITE_NORETRO\n" /* vr_gles_define's probe (C4l): the models' retro textures' code out (vr_retro 0; C4m: no safe cut, QUEST_OPTIMISATIONS.md 6t) */ \
 "#define RetroBegin(a, b, c, d, e, f, g) Retro = 0\n" \
 "#endif\n" \
 "#ifdef QVR_LITE_NORETROLIGHT\n" \
@@ -1439,7 +1448,7 @@ QVR_DENT_FUNCTIONS \
 "#endif\n" \
 QVR_ALIAS_FS_PLAIN
 
-// The models' plain form (glprogs.alias_plain, C4k; QUEST_PLAN.md 6r): a batch whose every instance leaves a feature off
+// The models' plain form (glprogs.alias_plain, C4k; QUEST_OPTIMISATIONS.md 6r): a batch whose every instance leaves a feature off
 // (vr_render.cpp VR_AliasPlainNeeds: its instance data's switch 0) is drawn by a program without that feature's code, as
 // the lite form does for the settings; Adreno pays for an untaken branch's registers. Each QVR_APLAIN_* one feature:
 // NOSKIN skin tone, gloves, nails, glove shells, forearm tint; NOGLOW hot blades and barrels, power-up and force grab
@@ -1566,8 +1575,11 @@ QVR_ALIAS_FS_PLAIN
 "			dhem = hem > 0.0 && hem < 1.0 ? dhem / 0.45 : vec2(0.0);\n" \
 "		}\n" \
 "		vec4 cuff = instances[in_instance].GloveCuff;\n" \
+"		bool grainPainted = gpaint > 0.5; // (a cuff: the hand's leather's grain, as its painted layer is on or off)\n" \
+"		vec2 grainTs = ts;\n" \
 "		if (glove.w > 0.0 && cuff.x > 0.0 && uv.x < cuff.x && uv.y < cuff.w) // a bare forearm's cuff, by the skin's rows\n" \
 "		{\n" \
+"			grainTs = ts * vec2(0.84, 1.08); // its grain as fine as the hand's (~1.3 texels a mm; the arm's ~1.55 round, 1.2 along)\n" \
 "			float fw = max(abs(duvdx.y), abs(duvdy.y)) + 1e-6;\n" \
 "			cover = smoothstep(-fw, fw, uv.y - cuff.y);\n" \
 "			hem = clamp((uv.y - cuff.y) / (cuff.z - cuff.y), 0.0, 1.0);\n" \
@@ -1612,15 +1624,15 @@ QVR_ALIAS_FS_PLAIN
 "				vec4 gp = textureGrad(GloveTex, uv, duvdx, duvdy);\n" \
 "				if (gblocks > 0.0) // its texel's own (whatever the filtering)\n" \
 "					gp = mix(gp, textureLod(GloveTex, (gtexel + 0.5) / gts, 0.0), gblocks);\n" \
-"				paint = gp.rgb;\n" \
-"				wear = max(gp.a, 0.4 * (1.0 - hem)); // (the hem's edge rubbed too)\n" \
+"				paint = mix(gp.rgb, vec3(0.5), seamFlat); // (the wrist's shared look: plain, as the cuff over it)\n" \
+"				wear = max(gp.a, 0.4 * (1.0 - hem)) * (1.0 - seamFlat); // (the hem's edge rubbed too)\n" \
 "				mask.a = mx.a = my.a = 0.5;\n" \
 "			}\n" \
 "			// worn: paler, greyer, matte (a black glove's scuffs grey, a brown one's tan)\n" \
 "			float lum = dot(glove.rgb, vec3(0.299, 0.587, 0.114));\n" \
 "			vec3 worn = mix(vec3(lum), glove.rgb, 0.45) * 1.6 + vec3(0.075, 0.068, 0.06);\n" \
 "			leather = mix(glove.rgb, worn, wear) * paint * 2.0;\n" \
-"			leather *= GloveLeather(uv, duvdx, duvdy, ts, mask.a, mx.a, my.a, hem, dhem, gpaint > 0.5, gretro, gtexel, leatherSlope, leatherGloss);\n" \
+"			leather *= GloveLeather(uv, duvdx, duvdy, grainTs, mask.a, mx.a, my.a, hem, dhem, grainPainted, gretro, gtexel, leatherSlope, leatherGloss);\n" \
 "			leather = LeatherSteps(leather, gtexel, gblocks);\n" \
 "			leatherGloss *= 1.0 - 0.7 * wear;\n" \
 "			leatherCover = cover * skinShare;\n" \
@@ -1677,12 +1689,12 @@ QVR_ALIAS_FS_PLAIN
 "#ifdef QVR_APLAIN_NOBUMP\n" \
 "	const float bumpk = 0.0;\n" \
 "#else\n" \
-"	float bumpk = instances[in_instance].AO.z; // QVR: its normal map's strength: a made one's LightTweak.w, an authored one's own (vr_normalmap_authored)\n" \
+"	float bumpk = instances[in_instance].AO.z * (1.0 - seamFlat); // QVR: its normal map's strength: a made one's LightTweak.w, an authored one's own (vr_normalmap_authored); none in the wrist's shared look (QVR_ALIAS_FS_SKINTINT)\n" \
 "#endif\n" \
 "	vec3 bumped = bumpk > 0. && (in_bumplight.w > 0. || NumLights > 0u || instances[in_instance].Ambient[0].w > 0.) ? BumpedNormalK(NormalTex, uv, duvdx, duvdy, dpdx, dpdy, n, bumpk) : n;\n" \
 "	if (leatherCover > 0.) // QVR: a glove's leather: the skin's bumps (creases, nails) under it gone, its own relief instead:\n" \
 "	{ // its painted relief's normal map (vr_glove_relief; vr_render.cpp gloveHeightToNormals: one tap, mipmapped) and its grain\n" \
-"		float relief = instances[in_instance].GloveShell.y;\n" \
+"		float relief = instances[in_instance].GloveShell.y * (1.0 - seamFlat); // (the wrist's shared look: plain)\n" \
 "		vec3 lb = relief > 0.0 ? GloveBump(uv, duvdx, duvdy, dpdx, dpdy, n, relief) : n;\n" \
 "		bumped = WoundBump(normalize(mix(bumped, lb, leatherCover)), leatherSlope * leatherCover, duvdx, duvdy, dpdx, dpdy);\n" \
 "	}\n" \

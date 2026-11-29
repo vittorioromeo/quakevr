@@ -410,7 +410,7 @@ static void R_AliasLightFinish (entity_t *e)
 
 /*
 =================
-R_AliasLightFinishBody -- QVR (C5f, QUEST_PLAN.md 6zq)
+R_AliasLightFinishBody -- QVR (C5f, QUEST_OPTIMISATIONS.md 6zq)
 
 R_AliasLightFinish, but for your body drawn by its form without per-pixel dynamic lights (vr_gl_alias_body 2,
 VR_AliasBodyFlat; the ES profile): its dynamic lights added flat, as Quake lit its models (one colour for the model,
@@ -563,7 +563,7 @@ void R_FlushAliasInstances (qboolean showtris)
 	mode = R_AliasShaderMode ();
 	depthonly = aliasdepth && !alphatest && !translucent; // QVR: a shadow map's opaque casters: no fragment shader (holey skins keep theirs)
 	shadeprog = GL_AliasProgram (oit, mode, alphatest, poseverttype); // QVR: made when first asked for under ES (GL_ShadersLazyStart)
-	// QVR (C5h, QUEST_PLAN.md 6zs): your body under vr_gl_alias_body 2 (qtune: and the gore, vr_gl_alias_flat): its dynamic
+	// QVR (C5h, QUEST_OPTIMISATIONS.md 6zs): your body under vr_gl_alias_body 2 (qtune: and the gore, vr_gl_alias_flat): its dynamic
 	// lights added flat on the CPU, drawn by the form it would take anyway with the shader's loop over them skipped for the
 	// batch (BatchDlightsFlat), compiled out in the plain, gore and skin forms' flat variant (ALIASVAR_FLAT). Its own
 	// program (C5f) cost the Quest 3 ~3.3 ms more than that form running the same code. A batch mixing it with others: the

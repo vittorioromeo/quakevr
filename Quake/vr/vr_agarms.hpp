@@ -1,4 +1,4 @@
-// vr_agarms.hpp -- armed humanoids' arms (ROUND22.md, "Armed humanoids' arms: posed and skinned"; vr_agarms 1): the arms
+// vr_agarms.hpp -- armed humanoids' arms (archive/ROUND22.md, "Armed humanoids' arms: posed and skinned"; vr_agarms 1): the arms
 // of an armed monster (vr_hitreact.cpp's armed rigs: the grunt, the enforcer) taken off its animation and posed by the
 // weapon it holds, then drawn skinned.
 //
@@ -93,6 +93,9 @@ struct Targets
     // The IK stretch (agpose::stretch of its kind and pose class; QC sends it): how far both arms may lengthen to reach
     // their goals (1 none). Eased per entity (stretchEase): a change of class never pops.
     float stretch{1.f};
+    // The gun hand's weapon frame kept past its wrist's comfort (the aim before the wrist's most; vr_agrunt_dazzle_aim_wrist):
+    // the dazzle shield up, its gun aimed at its target (ROUND26.md "dazzle6"). False: as before.
+    bool aimHold{false};
 };
 
 // Where the hands put their weapons (model space): drawn there.

@@ -197,7 +197,7 @@ extern	const char	*gl_version;
 	x(void,			BlitFramebuffer, (GLint srcX0, GLint srcY0, GLint srcX1, GLint srcY1, GLint dstX0, GLint dstY0, GLint dstX1, GLint dstY1, GLbitfield mask, GLenum filter))\
 	x(void,			InvalidateFramebuffer, (GLenum target, GLsizei numAttachments, const GLenum *attachments)) /* QVR: GL 4.3, ES 3.0: a tiler's stores cut (vr_gl_invalidate) */\
 	x(void,			DrawBuffers, (GLsizei n, const GLenum *bufs))\
-	x(void,			ClearDepthf, (GLfloat d)) /* QVR: the float forms, ES's only ones (QUEST_PLAN.md) */\
+	x(void,			ClearDepthf, (GLfloat d)) /* QVR: the float forms, ES's only ones (QUEST_OPTIMISATIONS.md) */\
 	x(void,			DepthRangef, (GLfloat n, GLfloat f))\
 	x(void,			ClearBufferfv, (GLenum buffer, GLint drawbuffer, const GLfloat *value))\
 	x(void,			BlendFunci, (GLuint buf, GLenum sfactor, GLenum dfactor))\
@@ -676,7 +676,7 @@ extern glprogs_t glprogs;
 void GL_UseProgram (GLuint program);
 void GL_ClearCachedProgram (void);
 void GL_CreateShaders (void);
-qboolean GL_ShadersAsyncOn (void); // QVR: the set queued, made over the loading panel's frames (gl_shaders.c; QUEST_PLAN.md 6zi)
+qboolean GL_ShadersAsyncOn (void); // QVR: the set queued, made over the loading panel's frames (gl_shaders.c; QUEST_OPTIMISATIONS.md 6zi)
 void GL_CreateShadersAsync (qboolean vrprograms); // QVR
 qboolean GL_ShadersPending (void); // QVR: a queued set not done yet: nothing draws, the frames show the loading panel
 qboolean GL_ShadersPump (double budget); // QVR: once a frame while pending (vr/vr_shaderload.cpp): false once done

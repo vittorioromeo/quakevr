@@ -1,5 +1,5 @@
 #!/bin/bash
-# ragdoll_test.sh <agent> [cases] -- ragdolls (ROUND21.md, "Ragdolls" and "Ragdolls 2"; vr_ragdoll 1): a grunt killed
+# ragdoll_test.sh <agent> [cases] -- ragdolls (archive/ROUND21.md, "Ragdolls" and "Ragdolls 2"; vr_ragdoll 1): a grunt killed
 # ahead goes limp and is followed to rest; each scenario prints its ragdolls (vr_ragdoll_list: parts awake, where the
 # pelvis lies, how high the parts' lowest and highest points are) and what happened to them:
 #   flat     e1m1's start: killed 90 units ahead (a side eyeshot from the firing range: EYES=1)

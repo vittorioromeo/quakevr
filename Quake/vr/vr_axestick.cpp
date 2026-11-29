@@ -1,4 +1,4 @@
-// vr_axestick.cpp -- thrown axes stick: see vr_axestick.hpp and docs/vr-port/ROUND21.md, "Thrown axes stick" and
+// vr_axestick.cpp -- thrown axes stick: see vr_axestick.hpp and docs/vr-port/archive/ROUND21.md, "Thrown axes stick" and
 // "Thrown axes: the blade decides".
 //
 // The test, once a step for each thrown axe in flight (before Box3D moves it, so the blade meets the surface before the
@@ -14,7 +14,7 @@
 // blade's plane) until it is its depth under the surface (vr_axestick_depth at twice the least speed, half at it, never
 // more than 60% of the blade), and only if its handle stays out of the wall.
 //
-// Embedded blades (ROUND23.md, "Embedded blades"): weapons.txt's `embed` says how a weapon sticks: by its edge (the test
+// Embedded blades (archive/ROUND23.md, "Embedded blades"): weapons.txt's `embed` says how a weapon sticks: by its edge (the test
 // above, the edges' numbers its own keys) or by its point (a sword: its tip, from the Muzzle anchor; what goes in first
 // must be within vr_embed_sword_tip of it, going along the blade's line within vr_embed_sword_angle and within
 // vr_embed_sword_incidence of straight in; vr_embed_sword_depth_* say how deep). A sword in the level sags under its

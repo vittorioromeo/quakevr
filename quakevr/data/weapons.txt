@@ -359,7 +359,7 @@ defaults
     rev "0"
     rev_pitch "0"
     rev_roll "0"
-    rev_thumb_bias "-1" // his dagger's, 2026-11-15 (ROUND25.md "flipgrip2"): every reversed blade alike
+    rev_thumb_bias "-1" // his dagger's, 2026-11-15 (archive/ROUND25.md "flipgrip2"): every reversed blade alike
     rev_thumb_top "0"
     rev_x "0"
     rev_y "0"
@@ -475,13 +475,13 @@ weapon 0
     w_len "60"
     // No flashlight clipped on the melee weapons (TorchClip): the axe, Mjolnir, the two swords, the chainsaw, the crowbar.
     torch_clip "0"
-    // Heavy handling's weight class (Heft: 0 fine in one hand .. 1 the heaviest; ROUND22.md, "Heavy weapons: struggle, droop,
+    // Heavy handling's weight class (Heft: 0 fine in one hand .. 1 the heaviest; archive/ROUND22.md, "Heavy weapons: struggle, droop,
     // recoil, two-handed swings"): the laser cannon the hardest to hold in one hand; the Widowmaker, the rocket launcher and
     // the chainsaw cumbersome; the hunter ogres' hammer and mace heavy; the big swords (the hell knight's, the death knight's,
     // the death guard's) a little heavy; the rest fine in one hand (a little more or less, no droop or struggle to speak of;
     // the zombie knight's and the fury's swords, for two at once, light). Unlisted slots: from their mass (-1).
     w_heft "0" // axe
-    // The axe's head as a box (ROUND22.md, "The blade's start; the axe's head box"): both bits, as Edit Blade Shape's Head Box
+    // The axe's head as a box (archive/ROUND22.md, "The blade's start; the axe's head box"): both bits, as Edit Blade Shape's Head Box
     // On seeds it round the drawn head (shares of the hand-to-tip line: along it, its normal, the model's +y). Opt-in (the
     // author): BladeHead stays 0; Head Box On starts from these corners, and its volume then strikes as the head (QC
     // VR_Melee_Ribs), as the AD mace's and hammer's.
@@ -606,14 +606,14 @@ weapon 1
     w_com "15"
     w_len "60"
     // Quake's and the mission packs' guns: the programmatic recoil, now that the kick baked into their models' firing frames
-    // is taken out (vr_kickcancel.cpp; ROUND23.md, "Baked kick out, procedural recoil in"). From that kick as measured at the
+    // is taken out (vr_kickcancel.cpp; archive/ROUND23.md, "Baked kick out, procedural recoil in"). From that kick as measured at the
     // hand (vr_kickcancel_info: the peak's cm back and degrees up, the frames back to rest at 10 a second), toned down for a
     // gun in the hand (half the way back, up to 8 cm; 0.6 of the rise, up to 12 degrees; at most 0.4 s back): the shotgun
     // 11.6 cm, 9.4 deg, 0.4 s; the super shotgun 28.7 cm, 6.3 deg; the grenade, proximity and multi grenade launchers 21 cm,
     // 24 deg; the rocket launchers 15.5 cm, 8.9 deg; the lightning and plasma guns 1 cm a bolt. The nailguns (barrels only)
     // and the laser cannon (hardly any) take the author's own values (his config of 2026-10-29: the nailgun's on the lava
     // nailgun, the super nailgun's on the lava one). In cm, degrees and seconds from the peak since vr_wofs_version 74 (the
-    // multipliers of before at Weapon Effects' 1.5 cm and 4 degrees, converted: ROUND23.md, "Recoil in cm, degrees and
+    // multipliers of before at Weapon Effects' 1.5 cm and 4 degrees, converted: archive/ROUND23.md, "Recoil in cm, degrees and
     // seconds").
     fx_kick_cm "10"
     fx_rise_deg "12" // his value of 2026-10-31, vr_wofs_fx_rise_deg_02 (was 12.08)
@@ -624,7 +624,7 @@ weapon 1
     // Muzzle offsets, edited in its own lines above: a melee weapon's only, as a gun's is where its shots start; a gun's tip
     // is its Blade Tip). The shotgun (slot 1, Weapon Offsets 02): a narrower blade, and his tip (dragged into the muzzle,
     // -0.2229 0.2441 0.4977, which moved the shots) as its own Blade Tip: the same line, measured in the hand's frame (wofs
-    // 60 puts a config's muzzle back; ROUND22.md, "The blade's line start").
+    // 60 puts a config's muzzle back; archive/ROUND22.md, "The blade's line start").
     bl_width "0.594"
     bl_tip_x "-1.0821"
     bl_tip_y "0.1403"
@@ -1855,7 +1855,7 @@ weapon 18
     w_len "80"
     torch_clip "0"
     w_heft "0" // knight's sword
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -1933,7 +1933,7 @@ weapon 19
     w_len "100"
     torch_clip "0"
     w_heft "0.35" // hell knight's sword (big)
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -2324,7 +2324,7 @@ weapon 23
     hol_hip_x "-0.01849"
     hol_hip_y "3.842637"
     hol_hip_z "-2.676416"
-    // The author's, 2026-10-02 evening (his config at 19:34; vr_wofs_version 34; ROUND21.md, "Defaults: the author's config,
+    // The author's, 2026-10-02 evening (his config at 19:34; vr_wofs_version 34; archive/ROUND21.md, "Defaults: the author's config,
     // 2026-10-02 evening"): the values the lines above leave at the base: the lightning gun's second hotspot, the laser
     // cannon's grip bias and ammo screen, the grunts' gun's stock pitch, the enforcers' rifle's ammo screen hidden.
     hol_hip_pitch "3.768923"
@@ -2609,7 +2609,7 @@ weapon 26
     yaw "0.0"
     z "-0.135"
     overlap "0.8"
-    // The author's holster poses for it (his config of 2026-10-31, promoted: ROUND23.md, "Props as data").
+    // The author's holster poses for it (his config of 2026-10-31, promoted: archive/ROUND23.md, "Props as data").
     hol_hip_x "-0.351459"
     hol_hip_y "3.04711"
     hol_hip_z "-2.447418"
@@ -3561,7 +3561,7 @@ weapon 36
     // 61 gives it to configs saved before): the toolgun's keys (our other pistol grip) for a base; its hand on the art's hand
     // point (the Body's origin: the grip's middle), its muzzle the nozzle's front middle, Scale 0.45 (the art's in-hand size:
     // ~23 cm), a light recoil and a small flash; its magazine in the grip (vr_view.cpp magMounts).
-    // vr_wofs_version 62 (ROUND22.md, "Nail pistol: grip, sights, holsters"): the hand's anchor and offset keys are retired
+    // vr_wofs_version 62 (archive/ROUND22.md, "Nail pistol: grip, sights, holsters"): the hand's anchor and offset keys are retired
     // (the fitted hands: the hand is where the controller is), so the gun itself moves: 0.6 left and 1.2 down (Offset Y, Z:
     // the grip in the palm, the index finger in the guard, as the toolgun's), Pitch -7 as the other guns' (the drawn gun
     // level with the aim: vr_gunmodelpitch 7; it was 7 degrees up, the nails 7 degrees under the sights), Shot Pitch 0.28
@@ -3972,7 +3972,7 @@ weapon 40
     bl_s4_side "-0.0035"
     bl_s5_off "0.1416"
     bl_s5_side "-0.0032"
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -4052,7 +4052,7 @@ weapon 41
     w_len "80"
     torch_clip "0"
     w_heft "0.35" // death knight's sword
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -4132,7 +4132,7 @@ weapon 42
     w_len "80"
     torch_clip "0"
     w_heft "0" // zombie knight's sword
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -4212,7 +4212,7 @@ weapon 43
     w_len "80"
     torch_clip "0"
     w_heft "0.35" // death guard's sword: the death knight's (approved 2026-10-25; was 0.3 until vr_wofs_version 66)
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -4471,7 +4471,7 @@ weapon 46
     // 46: the Phantom Swordsman's sword (Rogue)
     torch_clip "0"
     w_heft "0.9" // Phantom Swordsman's sword (Rogue)
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -4552,7 +4552,7 @@ weapon 47
     // 47: the Dark Prince's sword
     torch_clip "0"
     w_heft "0.35" // Dark Prince's sword
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -4633,7 +4633,7 @@ weapon 48
     // 48: the justice knight's sword
     torch_clip "0"
     w_heft "0.5" // justice knight's sword
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -4715,7 +4715,7 @@ weapon 49
     // 49: the judicator's sword
     torch_clip "0"
     w_heft "0.6" // judicator's sword
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 
@@ -4807,7 +4807,7 @@ weapon 51
     // its .blend): the knight's sword's model made short, laid where the sword is (the same scale_origin, the same grip
     // and hand anchor), so the sword's settings (slot 18) hold it the same way. Its tip (muzzle_av) and the blade's root
     // (wpnbtn_av, wpntxt_av) are the dagger's; two-handed by one grip hotspot (his own, 2026-11-14: 2h_mode 1, hs1; held reversed it turns with
-    // the blade: ROUND25.md "flipgrip"; no half-sword grip, its blade too short); its blade from the guard (bl_from: the guard's top a
+    // the blade: archive/ROUND25.md "flipgrip"; no half-sword grip, its blade too short); its blade from the guard (bl_from: the guard's top a
     // third of the way from the hand's middle to the tip) and its pommel's end behind the hand (bl_near), from
     // make_dagger.py's printout. Embedded by its point as the sword is (embed 1): the depth is a share of the blade's
     // length, so a third as deep. A light blade: 1.2 kg, 34 cm, balanced just ahead of the hand.
@@ -4890,7 +4890,7 @@ weapon 51
     w_heft "0" // dagger
     bl_from "0.05"
     bl_near "0.6173"
-    // The reverse grip, blade down (ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
+    // The reverse grip, blade down (archive/ROUND25.md "revgrip"): taken blade down, or flipped by its eject button.
     rev "1"
 }
 // slot 52: progs/dw_shot3.mdl#vr (vr_wofs_*_53)
@@ -5353,7 +5353,7 @@ weapon 56
 // slot 57: progs/v_spear.mdl (vr_wofs_*_58)
 weapon 57
 {
-    // The spear (QC VR_SWORDKIND_SPEAR: the knight's sword, WID_SWORD, of its kind; Misc/quakevr/make_spear.py; ROUND25.md
+    // The spear (QC VR_SWORDKIND_SPEAR: the knight's sword, WID_SWORD, of its kind; Misc/quakevr/make_spear.py; archive/ROUND25.md
     // "spear"): a pole weapon on the Crystal Lance's systems (docs/vr-port/POLEWEAPONS.md). Its model lies exactly where
     // the Lance's pole does (make_spear.py), so its hold is the Lance's (slot 55: pitch, x y z, hand_*, fgr_*, the
     // two-handed hold and hotspots, the holsters, Scale 0.34, Other Hand Anywhere 3: the pole grip, the flat spear pose

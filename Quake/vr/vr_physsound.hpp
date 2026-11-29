@@ -1,4 +1,4 @@
-// vr_physsound.hpp -- the physics sounds (docs/vr-port/ROUND21.md, "Physics sounds"): Box3D's props knocking into the
+// vr_physsound.hpp -- the physics sounds (docs/vr-port/archive/ROUND21.md, "Physics sounds"): Box3D's props knocking into the
 // level and each other (by what they are made of, how heavy they are and how hard they hit), scraping while they slide
 // with friction, and a climbing hand taking a hold. Server side: sent to every client as Quake's sounds are. See
 // vr_physsound.cpp.

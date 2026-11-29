@@ -168,7 +168,7 @@ void dump(int slot)
     }
 }
 
-// How the blow line and its curve sit on the model (vr_blade_dump fit [slot]; ROUND25.md "axelag"): the weapon laid in
+// How the blow line and its curve sit on the model (vr_blade_dump fit [slot]; archive/ROUND25.md "axelag"): the weapon laid in
 // the hand as drawn (render::anchorMatrix, the hand at the origin: forward, left, up), the line from its start to its tip,
 // and at each tenth of it the curve's point (the striking surface QC sweeps) against the model's vertices in that slice
 // of the line: how far out along the curve's normal they reach on each side (units), the nearest vertex to the point.

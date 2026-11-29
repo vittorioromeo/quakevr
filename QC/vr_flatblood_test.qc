@@ -1,7 +1,7 @@
 #ifdef QVR_TESTS
 // vr_flatblood_test.qc -- blood at point blank (his note 2026-11-10: "Even setting both vr_particle_near_fade and
 // vr_particle_near_cull to 0 still results in some blood particles not spawning if for example I stand really close to a
-// ragdoll and shoot it"; ROUND24.md, "Flat-screen: blood at point blank"). Flat-screen play (-flatscreenmode; the
+// ragdoll and shoot it"; archive/ROUND24.md, "Flat-screen: blood at point blank"). Flat-screen play (-flatscreenmode; the
 // headset: the mock hand placed as far off and the gun fired from it, printed, not judged); god, notarget. `vr_flatblood_test 1`: for each target (a live grunt, its health kept up; a corpse ragdoll,
 // settled) and each gun (the shotgun, the super shotgun, the nailgun), one shot at its middle from 60, 30, 12 and 4 units
 // (the eye's level distance to its middle less 16: a grunt's face), a fresh target each: through the real path (+attack,

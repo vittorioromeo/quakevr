@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_gun_variants.py -- one model per gun (ROUND25.md, "onemodel"; BACKLOG.md 8): a gun's other-ammo look is its
+# make_gun_variants.py -- one model per gun (archive/ROUND25.md, "onemodel"; BACKLOG.md 8): a gun's other-ammo look is its
 # base model with another skin, declared in Quake/vr/vr_gunvariants.inc (QVR_GUN_VARIANT(variant, base, skin)). The
 # skin is an indexed PNG (the Quake palette) on the BASE model's skin layout, kept beside the base's .blend
 # (Misc/quakevr/src_models/blend/<base>/<base>_skin_<variant>.png): paint it on the base model as its own skin.

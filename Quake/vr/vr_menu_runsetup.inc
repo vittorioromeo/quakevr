@@ -140,7 +140,7 @@ void runSetupStart()
     }
 }
 
-// The mutators in groups (ROUND25.md, "Menu look"), each its own section in this order; a mutator
+// The mutators in groups (archive/ROUND25.md, "Menu look"), each its own section in this order; a mutator
 // in none goes under the last.
 struct RunSetupGroup
 {
@@ -203,7 +203,7 @@ za::Vector<Item> pageRunSetup()
     // with skill halls) right after it, the sections below after their own gap.
     if(runSetup.arena)
     {
-        // Arena Mode (ROUND25.md, "arenacamp"): Start, Difficulty, Gore, Glass Cannon, Melee Only (no Ironman: the arena never saves), nothing
+        // Arena Mode (archive/ROUND25.md, "arenacamp"): Start, Difficulty, Gore, Glass Cannon, Melee Only (no Ironman: the arena never saves), nothing
         // else (his call 2026-11-15: the rest would disrupt the arena's balance; runsetup::arenaValue fixes them).
         items.pushBack(action("Start", runSetupStart)
                            .help("Starts Arena Mode with these choices: Unleashed, armed humanoids and the smarter AI "

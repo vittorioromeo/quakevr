@@ -99,7 +99,7 @@ void parsePlaces();
 // hand eases back onto its controller. False (unchanged) otherwise.
 bool drawnHand(int hand, glm::vec3& pos, glm::vec3& angles);
 
-// Client side (ROUND21.md, "Held props against weapons, monsters and walls"): the entity the local player's `hand` holds
+// Client side (archive/ROUND21.md, "Held props against weapons, monsters and walls"): the entity the local player's `hand` holds
 // in it alone (not in both hands), drawn there this frame (0: none), and how far it and the hand are drawn moved off
 // the hand's place by meeting the other hand's prop or weapon, and the walls (`drawnOffset`, units).
 [[nodiscard]] int heldAlone(int hand, glm::vec3* drawnOffset = nullptr);
@@ -200,7 +200,7 @@ void forgetDrawnCentres();
 // drawnMagazineVertices). False if it doesn't fit. Its Box3D body's attachment piece (vr_box3d_mesh.cpp fittedAttachment).
 [[nodiscard]] bool drawnAttachmentVertices(edict_t* gun, int kind, za::Vector<glm::vec3>& out);
 
-// Grab reach from the fist (ROUND21.md, "Grab reach from the fist; two-handed detach; brushing fingers"): a hand takes
+// Grab reach from the fist (archive/ROUND21.md, "Grab reach from the fist; two-handed detach; brushing fingers"): a hand takes
 // hold of a box, backpack, gib, head or armour only if its fist touches the thing's drawn surface: the empty hand
 // closed into a fist (the jointed hand's palm and curled fingers, as the grasp's spheres). Before, the hand's point (the
 // move's handpos: the front top of the fist, 13.5 cm ahead of the palm's middle; an open hand's fingertips reach 6.6 cm

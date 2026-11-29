@@ -1,4 +1,4 @@
-// vr_grip.hpp -- how a carried prop sits in the hand (Held Object Offsets' Grip, vr_props.inc; ROUND21.md, "Held props:
+// vr_grip.hpp -- how a carried prop sits in the hand (Held Object Offsets' Grip, vr_props.inc; archive/ROUND21.md, "Held props:
 // grip modes, live offsets, palm grip, torch handle").
 //
 // A prop is placed in the hand once, as the hand takes it (QC's carrygrip, vr_carry.qc VR_Carry_Start), by its Grip

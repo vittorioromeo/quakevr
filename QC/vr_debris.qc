@@ -1,4 +1,4 @@
-// vr_debris.qc -- rocks and bricks lying about the maps (docs/vr-port/ROUND21.md, "Rocks and bricks"). The engine
+// vr_debris.qc -- rocks and bricks lying about the maps (docs/vr-port/archive/ROUND21.md, "Rocks and bricks"). The engine
 // (vr_debris.cpp) finds their places at the foot of walls by what the textures are made of; here they are spawned, at
 // the first server frame of a new map (after the map's own entities, so theirs keep their numbers; before the
 // baselines, so a piece lying still costs the network next to nothing), and made carried props like the gibs:

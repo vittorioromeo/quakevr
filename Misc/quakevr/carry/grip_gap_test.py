@@ -1,4 +1,4 @@
-"""grip_gap_test.py -- held props stay in the hand, drawn where they are (ROUND21.md, "Held props: no gap after two
+"""grip_gap_test.py -- held props stay in the hand, drawn where they are (archive/ROUND21.md, "Held props: no gap after two
 hands").
 
 Two tests in the mock headset (the firing range), each step ending with `vr_carry_check`: for every hand holding

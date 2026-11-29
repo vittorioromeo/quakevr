@@ -8,8 +8,8 @@ Erin Catto's 3D rigid-body physics engine, the successor to Box2D. MIT licence (
 - Upstream: https://github.com/erincatto/box3d
 - Version: 0.1.0 (alpha) and later work on main (`b3GetVersion` says 0.2.0, the next)
 - Commit: `042be585b58d7eebcafecb287053d2448c116b06` ("Vehicle tech (#241)"; updated 2026-11-26 from 1767150d,
-  `docs/vr-port/ROUND26.md`, "box3dup3"; from efca0c18 on 2026-11-20, `docs/vr-port/ROUND25.md`, "box3dup"; from
-  5d83df83 on 2026-10-19, `docs/vr-port/ROUND22.md`). Since #236 the body's motion locks are gone: a body's
+  `docs/vr-port/ROUND26.md`, "box3dup3"; from efca0c18 on 2026-11-20, `docs/vr-port/archive/ROUND25.md`, "box3dup"; from
+  5d83df83 on 2026-10-19, `docs/vr-port/archive/ROUND22.md`). Since #236 the body's motion locks are gone: a body's
   `fixedRotation` locks every turn, a motion lock joint the rest (a pushable corpse turning about its yaw alone is held
   by one to the world's `anchor` body, `vr_box3d_props.cpp`). Since #237 a spherical joint's motor velocity is in joint
   frame A, no longer the world's (`vr_ragactive.cpp`'s drive). Since #238 b3CreateHull fails (NULL) on a hull thinner
@@ -53,15 +53,15 @@ CMake files are left out. The changes:
   `b3World_DumpMemoryStats`, and `b3World_GetManifoldMemory` (`vr_physics_mem`, its pools those holding blocks;
   `docs/vr-port/MP_PLAN.md` B21).
 - b3Body_GetAllContactData (`src/body.c`, `include/box3d/box3d.h`): b3Body_GetContactData's every contact, touching or
-  not (`vr_physics_frametime`'s split of the ragdolls' contacts: ROUND25.md, "ragperf2").
+  not (`vr_physics_frametime`'s split of the ragdolls' contacts: archive/ROUND25.md, "ragperf2").
 - b3World_EnableMeshGhostHandling (`src/physics_world.h`, `src/physics_world.c`, `src/mesh_contact.c`,
   `include/box3d/box3d.h`): #212's ghost collision handling for mesh contacts on (upstream's default) or off (as
   `B3_FORCE_GHOST_COLLISIONS` 1) per world, at run time. Quake VR sets it before each step from `vr_box3d_mesh_ghosts`
   (default 1, on: upstream's handling; off, the active-ragdoll test's crawling ogre kept 76 J after its drive). The
   climbs' drop with it on (17 of 24 against 21 before the update) was the climb's own "not hanging" judgement, not the
-  contacts: fixed in `vr_ragactive_hold.cpp`, 21 of 24 on (ROUND25.md, "box3dup" and "box3dup2").
+  contacts: fixed in `vr_ragactive_hold.cpp`, 21 of 24 on (archive/ROUND25.md, "box3dup" and "box3dup2").
 
-Quake VR uses it in `Quake/vr/vr_box3d.cpp` (see `docs/vr-port/ROUND21.md`, "Box3D
+Quake VR uses it in `Quake/vr/vr_box3d.cpp` (see `docs/vr-port/archive/ROUND21.md`, "Box3D
 physics"). Build settings (`Windows/VisualStudio/quakevr.props`, `Quake/vr/vr.cmake`):
 
 - compiled as C17 (`/std:c17`), no precompiled header, `/fp:precise` (the engine's) and no FMA contraction
@@ -80,7 +80,7 @@ physics"). Build settings (`Windows/VisualStudio/quakevr.props`, `Quake/vr/vr.cm
   1: AVX2 where the CPU has it; Debug > Profiling), applied to its world before each step
   (`b3World_EnableSSE2Fallback`); the console says at the first map which one runs (`box3d: Box3D 0.2.0, SSE2
   kernels (4 lanes; vr_box3d_avx2 0)`). Both give the same results to the bit (`vr_physics_mtbench`'s world hash).
-  SSE2 by default because, measured in the game, AVX2 was no faster (`docs/vr-port/ROUND22.md`, "Box3D updated");
+  SSE2 by default because, measured in the game, AVX2 was no faster (`docs/vr-port/archive/ROUND22.md`, "Box3D updated");
 - threads: the step runs on the engine's job pool (`vr_box3d.cpp`, "Box3D on the pool"): the world is created with
   task callbacks (`enqueueStepTask`, `finishStepTask`) that hand each of Box3D's tasks to a pool worker as a
   `jobs::Task`, or run it on the stepping thread as it waits; Box3D's own scheduler (`src/scheduler.c`) and threads

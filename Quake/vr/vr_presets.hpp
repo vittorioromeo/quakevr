@@ -1,5 +1,5 @@
 // vr_presets.hpp -- the preset machinery the Graphics, Gore and Gameplay presets share (vr_gfxpresets.cpp,
-// vr_gorepresets.cpp, vr_gameplaypresets.cpp; ROUND22.md, "Graphics presets"; ROUND25.md, "Gameplay preset").
+// vr_gorepresets.cpp, vr_gameplaypresets.cpp; archive/ROUND22.md, "Graphics presets"; archive/ROUND25.md, "Gameplay preset").
 //
 // A kind of preset is one table (Table): every setting it sets and its value at each level (nullptr, D: the setting's
 // default_string, vr_defaults.cfg's included). The same table applies a level, tells which level the settings match now

@@ -5,7 +5,7 @@
 // Steam Frame, ARM Linux) and plain C++ (anything else; and the reference the other two are tested against).
 //
 // The kernels that were SSE2 intrinsics (vr_ao.cpp's rays, vr_audio.cpp's anti-alias filter, vr_audio_io.cpp's
-// interpolation taps) are written once against `simd::Native` and so build on ARM (QUEST_PLAN.md, C2). Every backend
+// interpolation taps) are written once against `simd::Native` and so build on ARM (QUEST_OPTIMISATIONS.md, C2). Every backend
 // does the same IEEE float operation per lane in the same order, so the three give the same bits for the same inputs:
 // no fused multiply-add (none is emitted from these), comparisons with SSE's NaN rules (cmpNotLt(a, b) is "not a < b",
 // true for a NaN), and hsum's fixed order ((v0 + v2) + (v1 + v3)). vr_simd_test (vr_simd_test.cpp) checks the native

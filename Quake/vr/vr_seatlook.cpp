@@ -12,7 +12,7 @@
 // VR_SightsApply) follows the seat.
 //
 // His words (2026-11-28): "Player customization settings are shared, it would be nice if each player could customize
-// their own character." The look is the player's name and colours and every setting of VR Settings > Player Appearance
+// their own character." The look is the player's name and colours and every setting of Options > Player Appearance
 // (and its Ranger Head page): qvr::menu::seatLook* lists them, the page's own rows. Seat 1's are the cvars, as ever (his
 // config unchanged). Each seat 2-4 keeps its own value of a setting once its player changed it (its seat menu's
 // Customize page), and follows seat 1's for the others.
@@ -27,6 +27,7 @@
 
 #include "vr_seat.hpp"
 
+#include "vr_cvars.hpp"
 #include "vr_menu.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 
@@ -266,6 +267,21 @@ void lookReset(const int s)
         }
     }
     lookSwitched(was);
+}
+
+void lookDefaultHue(const int s)
+{
+    // splitmenu2 (his words 2026-11-30: "make every splitscreen seat have a different starting hue by default, so that
+    // the markers have different colours, that can then be customized by the players themselves"): a seat without a hue
+    // of its own takes seat 1's turned s quarters of the wheel (seat 2 a quarter on, 3 half, 4 three quarters), as its
+    // own: kept and saved (seat_look) until its player changes it.
+    if(s <= 0 || s >= maxSeats || lookOwns(s, &vr_player_hue))
+    {
+        return;
+    }
+    const float h1 = Q_atof(lookString(0, &vr_player_hue));
+    const int h = (static_cast<int>(h1 + 0.5f) + s * 90) % 360;
+    setOwn(s, &vr_player_hue, va("%d", h < 0 ? h + 360 : h));
 }
 
 namespace

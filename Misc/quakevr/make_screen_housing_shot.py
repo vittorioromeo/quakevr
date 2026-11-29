@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_screen_housing_shot.py -- the shotgun's ammo screen housing, modelled on v_shot.blend (ROUND24.md, "Ammo screens
+# make_screen_housing_shot.py -- the shotgun's ammo screen housing, modelled on v_shot.blend (archive/ROUND24.md, "Ammo screens
 # as part of the gun"; his mockup: a bevelled metal bezel round the screen with four corner bolts on the receiver's
 # end face, the glass set in).
 #

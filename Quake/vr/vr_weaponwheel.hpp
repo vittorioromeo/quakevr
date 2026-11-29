@@ -1,4 +1,4 @@
-// vr_weaponwheel.hpp -- the headset's weapon wheel (his design, 2026-11-23; docs/vr-port/ROUND25.md, "Weapon wheel").
+// vr_weaponwheel.hpp -- the headset's weapon wheel (his design, 2026-11-23; docs/vr-port/archive/ROUND25.md, "Weapon wheel").
 //
 // Hold the wheel's button (vr_weaponwheel_button: the upper face button, B or Y, by default) on either hand for
 // vr_weaponwheel_hold seconds: a wheel of choices opens round that hand (vr_weaponwheel_size units wide, its middle

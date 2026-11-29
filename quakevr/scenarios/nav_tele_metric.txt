@@ -6,11 +6,11 @@
 # in time, stuck under 0.5 s); a summary line before it. You are put past the destination for each trial and the stealth
 # AI told you went through (teletest's `past`, as nav_tele_dm5): without it the walker, woken onto you unseen, hunted a
 # trail marker by Quake's own random chase, not the navmesh, and found the teleporter by luck (11-16 of 20 from run to
-# run, 20 in one; ROUND25.md "e1m1tele"). QuakeC's random() is seeded at the map's load (sv_random_seed 1: the map's
+# run, 20 in one; archive/ROUND25.md "e1m1tele"). QuakeC's random() is seeded at the map's load (sv_random_seed 1: the map's
 # own monsters' first thinks) and again once the walkers are spawned (vr_bench_seed 1), and the navmesh's pool jobs land
-# on a fixed server frame (vr_nav_job_frames, vr_nav_build_frames; NAVMESH.md 20): every run is the same (ROUND25.md
+# on a fixed server frame (vr_nav_job_frames, vr_nav_build_frames; NAVMESH.md 20): every run is the same (archive/ROUND25.md
 # "navdet"). The grunt is the one that fails (it stands 0.5-1.75 s lining up at the link, flipping between its trail
-# marker and you). Monsters walk through every teleporter (ROUND25.md "portalsall"), but this opening sits on a bar 23
+# marker and you). Monsters walk through every teleporter (archive/ROUND25.md "portalsall"), but this opening sits on a bar 23
 # units over the floor, over a step: no walker can go in, so the engine leaves each to Quake's teleport at the touch
 # (none stands pressed against the bar: "onewaytele"; this scene with the old vr_portals_monsters_all 1 was
 # nav_tele_oneway_all).

@@ -1825,7 +1825,7 @@ void traceFrame(edict_t* ent, const Climber& c, const VrMove* move, const char* 
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Climbing stamina (vr_climb_stamina; ROUND21.md, "Hands: both work; props through teleporters; climbing stamina").
+// Climbing stamina (vr_climb_stamina; archive/ROUND21.md, "Hands: both work; props through teleporters; climbing stamina").
 // A hang spends the pool parries, shoves and blows spend (vr_melee.qc: .vr_stamina_used of vr_parry_stamina_max; the
 // rest before it comes back counts from .vr_stamina_time, the last spend): vr_climb_stamina_rate a second from one hand,
 // vr_climb_stamina_rate_2h from both (the two together, less: the arms share the weight). Only while the body hangs: a

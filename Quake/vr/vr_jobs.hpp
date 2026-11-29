@@ -239,7 +239,7 @@ struct Stats
 // A parallelFor call site (one at namespace scope per call, named): its counters since start-up or the last
 // `vr_jobs_sites reset` (`vr_jobs_sites` lists every site's). A split costs the caller a few microseconds to post its
 // helpers, and a sleeping helper starts 20-40 microseconds later (`vr_jobs_bench`): a loop of under about 50
-// microseconds in all is faster on the caller alone (every site's is far over that: ROUND21.md, "parallelFor sites").
+// microseconds in all is faster on the caller alone (every site's is far over that: archive/ROUND21.md, "parallelFor sites").
 struct Site
 {
     explicit Site(const char* name) noexcept;

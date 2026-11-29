@@ -1,6 +1,6 @@
 // vr_relight.cpp -- see vr_relight.hpp.
 //
-// Relighting a map in the game (vr_relight; VR Settings > Advanced VR Options > Graphics > Relighting): the map's
+// Relighting a map in the game (vr_relight; Options > Advanced Options > Graphics > Relighting): the map's
 // .bsp (the copy relight_maps.py made in quakevr/relit, with its see-through water, if there is one and See-Through
 // Liquids is on; else the map itself, as the game finds it) is given ericw-tools' `light` with:
 //

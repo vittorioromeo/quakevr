@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // ----------------------------------------------------------------------------
-// vr_armedgrunt_downtug_test.qc (ROUND22.md, "Armed humanoids: the tug after a knockdown; shots on the weapon"):
+// vr_armedgrunt_downtug_test.qc (archive/ROUND22.md, "Armed humanoids: the tug after a knockdown; shots on the weapon"):
 //
 // Test 74: grabbing a knocked-down armed humanoid's weapon (his note: "after an armed humanoid is shoved to the ground,
 // sometimes grabbing their weapon doesn't work: I'm stuck in the tug-of-war state"). A fresh shotgun humanoid
@@ -242,7 +242,7 @@ void() VR_AGDT_Down =
         {
             // (its fall over: under 30 u/s for 15 frames. Not 10: lying down alive it stirs (vr_knockdown_stir), and at the
             // promoted vr_knockdown_stir_rate 12 its body moves 12-27 u/s all along, so a lift-and-slam never "lay still"
-            // before its get-up: no state; ROUND25.md "agrunt4874")
+            // before its get-up: no state; archive/ROUND25.md "agrunt4874")
             vr_agdt_still = (g.vr_knockdown == 1 && vlen(g.vr_ag_fall_v) < VR_AGDT_STILL && t > 0.5) ? vr_agdt_still + 1 : 0;
             there = vr_agdt_still >= 15;
         }

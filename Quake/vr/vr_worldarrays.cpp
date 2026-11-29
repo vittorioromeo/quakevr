@@ -1,5 +1,5 @@
 #include "vr_alloccount.h"
-// vr_worldarrays.cpp -- the world's textures in texture arrays for the bound path (QUEST_PLAN.md, C2f).
+// vr_worldarrays.cpp -- the world's textures in texture arrays for the bound path (QUEST_OPTIMISATIONS.md, C2f).
 //
 // Without bindless textures (the Quest's OpenGL ES; PCs without ARB_bindless_texture) the world draws a call a texture:
 // a bind and a draw each (r_world.c R_FlushBModelCalls). Here the map's textures go into arrays at its load: one set of

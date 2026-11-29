@@ -1,4 +1,4 @@
-// vr_cheats.hpp -- Debug > Cheats and Recording's commands (docs/vr-port/ROUND21.md, "Cheats and Recording"): a scene
+// vr_cheats.hpp -- Debug > Cheats and Recording's commands (docs/vr-port/archive/ROUND21.md, "Cheats and Recording"): a scene
 // cleaned for footage, and what is left to clean counted.
 //
 // vr_scene_clean <gibs | corpses | props | fires | decals | wounds | effects | all>...: the server's part (gibs, heads,

@@ -1,5 +1,5 @@
 # Benchmark scene (Misc/quakevr/bench/qvrbench.py, BENCHMARKS.md): not a checklist test; places only.
-# Mixed loadouts (PERF_1102.md): shotgun, dual nail pistols, burst rifles, nailguns, axe, sword, crowbar, dual shotguns,
+# Mixed loadouts (archive/PERF_1102.md): shotgun, dual nail pistols, burst rifles, nailguns, axe, sword, crowbar, dual shotguns,
 # two disarmed ones (fists) with guns lying ahead of them to go for, an armed knight and two casting death knights.
 title Benchmark: 16 armed humanoids, mixed loadouts (knights, death knights, two disarmed)
 map vrtesthall

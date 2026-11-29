@@ -1,7 +1,7 @@
 // vr_backend_openxr_quest.cpp -- the Quest's runtime extensions (QuestExtensions, vr_backend_openxr_internal.hpp):
 // the display's refresh rate (XR_FB_display_refresh_rate), the CPU and GPU levels (XR_EXT_performance_settings) and the
 // eye swapchains' fixed foveation (XR_FB_foveation, XR_FB_foveation_configuration, XR_FB_swapchain_update_state).
-// Requested on Android alone, each when the runtime offers it (docs/vr-port/QUEST_PLAN.md, C4a); on the PC every
+// Requested on Android alone, each when the runtime offers it (docs/vr-port/QUEST_OPTIMISATIONS.md, C4a); on the PC every
 // function here finds nothing enabled and does nothing.
 
 #include "vr_backend_openxr_internal.hpp"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# ragtest_test.sh <agent> [names] -- the ragdoll behaviour tests (ROUND22.md, "Ragdoll tests, tuning, self-collision"):
+# ragtest_test.sh <agent> [names] -- the ragdoll behaviour tests (archive/ROUND22.md, "Ragdoll tests, tuning, self-collision"):
 # every button of Debug > Tests > Ragdoll Behaviours pressed headless (vr_menu_press, as the menu's laser does) on a
 # fresh monster on vrtesthall, one game for all, and whether its behaviour began (`ragact:` ... began). The buttons are
 # read from Quake/vr/vr_ragtest.cpp's table: a row added there is tested here. Prints one PASS/FAIL line per button (its

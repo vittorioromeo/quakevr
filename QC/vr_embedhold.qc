@@ -1,4 +1,4 @@
-// vr_embedhold.qc -- Embedded blades, stage 2: held stabs and swung axes (ROUND23.md, "Embedded blades, stage 2"; vr_embed).
+// vr_embedhold.qc -- Embedded blades, stage 2: held stabs and swung axes (archive/ROUND23.md, "Embedded blades, stage 2"; vr_embed).
 //
 // A held sword or pointed blade driven tip first along its line into a body, or a swung axe landing edge first, fast enough,
 // stays in it on top of the blow. It is then what a thrown one is (vr_axestick.qc, vr_axestick.cpp): the hand's weapon becomes a
@@ -14,7 +14,7 @@
 // fine. Going back to the drawn hand does nothing (.vr_hold_slack, .vr_hold_offslack: what is left of it); past it, the hand drives. For stage 3 (moving the body, stagger, the speed penalty): VR_Embed_HoldThink has them,
 // `far` (how much further the hand is from the wound than it held it from) and the depth; everything about the hold is on the blade.
 //
-// Moving the body (ROUND23.md, "Embedded blades, his sixth test"). How far a blade throws a body about is its monster group's Skewer
+// Moving the body (archive/ROUND23.md, "Embedded blades, his sixth test"). How far a blade throws a body about is its monster group's Skewer
 // (groups.txt; VR_Embed_Skewer): a stab hard enough staggers it (VR_Embed_Stagger: how long, how far off balance, by it, how deep, one hand
 // or two). Any ragdoll of it (staggering, knocked down, dead) is held by the limb the blade is in (VR_Embed_Spring: a spring from the hand,
 // stronger the deeper, with two hands, the more Skewer; ragdolltug 12). The hand's motion along the blade outwards pulls the blade out, one

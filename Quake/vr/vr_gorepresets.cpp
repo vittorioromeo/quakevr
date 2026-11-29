@@ -24,7 +24,7 @@ using presetcore::D;
 // blood streams and spurts, drips, mist, bloody feet and hands, blood on your gear, the small gibs and brain chunks (a
 // gibbing is Quake's few chunks: vr_smallgibs 0, vr_gib_limbs 0), beheading, limbs cut off or popped, teeth, and the
 // dents hits press into the models (vr_gore_dents 0).
-// Off is that with no hit blood either and no blood painted on models (ROUND25.md, "Gore preset").
+// Off is that with no hit blood either and no blood painted on models (archive/ROUND25.md, "Gore preset").
 // clang-format off
 constexpr presetcore::Row rows[] = {
     //                                  Full Minimal  Off
@@ -77,7 +77,7 @@ constexpr int rowCount = static_cast<int>(sizeof(rows) / sizeof(rows[0]));
 // The levels: a choice less one (choiceFull 1 is level 0).
 constexpr const char* levelNames[] = {"Full", "Minimal", "Off"};
 
-constexpr presetcore::Table table{"gore", "VR Settings > Gameplay > Gore", rows, rowCount, levelNames, 3};
+constexpr presetcore::Table table{"gore", "Options > Gameplay > Gore", rows, rowCount, levelNames, 3};
 presetcore::Kind presetKind{table};
 
 bool busy = false; // the preset's own changes: not a choice made

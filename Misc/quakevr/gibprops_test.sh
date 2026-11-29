@@ -1,6 +1,6 @@
 #!/bin/bash
 # gibprops_test.sh <agent> <map> <alive|corpse> <choice ...> -- every monster's head and gibs are Quake VR's props
-# (ROUND22.md, "Gib props"; QC vr_gibprops_test.qc), headless: for each monster the debug spawner makes (vr_test_spawn
+# (archive/ROUND22.md, "Gib props"; QC vr_gibprops_test.qc), headless: for each monster the debug spawner makes (vr_test_spawn
 # <choice>, impulse 241; AD's from 200 in an AD map: PRE="vr_campaign_native ad"), gibbed alive (alive: past its gib
 # health) or killed whole and its corpse gibbed (corpse); its head's prop checks: grabbable and destroyable, a Box3D body
 # once landed, taken by the main hand's grip (the carry's hand touch with the mock's grip held), held (its held body),

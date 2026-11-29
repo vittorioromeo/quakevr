@@ -1,6 +1,6 @@
 # Benchmark scene (Misc/quakevr/bench/qvrbench.py, BENCHMARKS.md): not a checklist test; places only.
 # 16 armed death knights in full yellow armour (vr_agarmor 2: every piece, sleeves at the elbows and knees), standing in
-# view: the armour shells' skinning and drawing on the wearer with the most triangles (ROUND24.md, "The armour's joints").
+# view: the armour shells' skinning and drawing on the wearer with the most triangles (archive/ROUND24.md, "The armour's joints").
 title Benchmark: 16 armed death knights in full armour
 map vrtesthall
 god

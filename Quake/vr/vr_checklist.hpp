@@ -38,7 +38,7 @@ void refresh(bool force = false);
 void setCollapsed(int section, bool on); // (saved at once; -1: every section)
 void clearCollapseChoices();             // every section back to its default (saved)
 
-// Each item's state (ROUND22.md, "Checklist: Pass, Fail and Test"): untested, passed (ticked: retired, left out with Hide
+// Each item's state (archive/ROUND22.md, "Checklist: Pass, Fail and Test"): untested, passed (ticked: retired, left out with Hide
 // Ticked) or failed (kept on the list, marked, until a new line replaces it). Kept in the ticks file: a passed item's
 // text a line (as the ticks always were), a failed one's after "[fail] ".
 enum Mark : int

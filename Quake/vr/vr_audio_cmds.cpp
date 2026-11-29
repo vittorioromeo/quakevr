@@ -228,7 +228,7 @@ void dump_f()
 
 // A sound from a direction (vr_snd_play_dir <sample> <azimuth> [elevation] [metres] [volume] [attenuation]): degrees
 // clockwise from where the listener faces (90 the right), up from level, at that distance (2 m) from the listener. For
-// the left/right balance against the angle (ROUND21.md, "HRTF balance").
+// the left/right balance against the angle (archive/ROUND21.md, "HRTF balance").
 void playDir_f()
 {
     if(Cmd_Argc() < 3 || cls.state != ca_connected || !live)
@@ -433,7 +433,7 @@ void bench_f()
 }
 
 // ----------------------------------------------------------------------------
-// The sound code's fixes after vkQuake, checked (ROUND25.md, "vkQuake fixes")
+// The sound code's fixes after vkQuake, checked (archive/ROUND25.md, "vkQuake fixes")
 
 namespace
 {

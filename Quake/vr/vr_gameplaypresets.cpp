@@ -113,7 +113,7 @@ constexpr presetcore::Row rows[] = {
 
 constexpr int rowCount = static_cast<int>(sizeof(rows) / sizeof(rows[0]));
 constexpr const char* levelNames[levelCount] = {"Classic", "Light", "Unleashed"};
-constexpr presetcore::Table table{"gameplay", "VR Settings > Gameplay Presets", rows, rowCount, levelNames, levelCount};
+constexpr presetcore::Table table{"gameplay", "Options > Gameplay Presets", rows, rowCount, levelNames, levelCount};
 presetcore::Kind presetKind{table};
 
 // A row Classic Quake's press set: its value before and the value Classic gave it.

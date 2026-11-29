@@ -5636,7 +5636,7 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     {
         // (The body as last drawn, a frame old, carried with the head's move since (drawnSkeleton): taken where it was
         // drawn, the shoulder lagged by the frame's move, a slide's 400 u/s times a frame time that varies: the gun and the
-        // arm jittered sliding, 3 cm rms at the real clock (his report 2026-11-10; ROUND24.md "Slide jitter"). Still, a pose
+        // arm jittered sliding, 3 cm rms at the real clock (his report 2026-11-10; archive/ROUND24.md "Slide jitter"). Still, a pose
         // far off the drawn one -- a respawn -- takes the pose's own shoulder, that frame.)
         avatar::Skeleton k;
         const glm::vec3 poseRoot = shoulder(s, h);

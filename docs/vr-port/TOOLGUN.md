@@ -39,9 +39,9 @@ trigger still uses the tool. A menu opened meanwhile hides it until it closes.
     from a fresh page, its label tagged (SoA: Scourge of Armagon, DoE: Dissolution of Eternity, MG / MG3: the Machine
     packs, Honey, Corpses; Arcane Dimensions' AD last); `>>` jumps to the next group. An entry whose pack's data (or
     rules: AD's map, Dawn of the Machine's campaign for its upgrades) is not there is dimmed, "(unavailable)"
-    (`Quake/vr/vr_toolgun_packs.inc`; ROUND22.md, "Every expansion's entities in the toolgun's spawn panel"). AD's
+    (`Quake/vr/vr_toolgun_packs.inc`; archive/ROUND22.md, "Every expansion's entities in the toolgun's spawn panel"). AD's
     entries come from `Misc/quakevr/ad_monsters_gen.py`: AD's maps (or Additional Content Everywhere), its Quoth
-    monsters and backpacks AD's maps only (ROUND22.md, "The rest of AD's monsters and pickups in the spawn panel").
+    monsters and backpacks AD's maps only (archive/ROUND22.md, "The rest of AD's monsters and pickups in the spawn panel").
     Monsters' **Armed Humanoid** tile (after id's and Quake VR's own) opens its page: three dropdowns, Kind (every row of
     the armed monsters' table), Right Hand (Random from Pool, Unarmed, every weapon that kind holds, AD's with its data)
     and Left Hand (None, or a weapon pairing with the right one: one-handed melee, or a gun not too big; asleep
@@ -75,7 +75,7 @@ walk with one and turn with the other as ever, and its ghost is held by the hand
 - **Spawn.** Choose what on the panel's grid (tabs: monsters, props, weapons, items, fire), or Pick (the next shot
   chooses what it hits). A see-through ghost of it stands where the gun points (on the floor; off a wall), facing you;
   the trigger makes it there, as a map would. The Fire tab's wall torches hang on the wall aimed at (10 units out,
-  facing out of it); its flames are props that hang where placed until taken (ROUND22.md, "Torches and fires from the
+  facing out of it); its flames are props that hang where placed until taken (archive/ROUND22.md, "Torches and fires from the
   toolgun"). Reset puts the ghost back (its offsets and turn); Clear empties the choice.
   Move and turn the ghost with your hands, not with a stick (no new settings):
   - **the other hand's A / X held, and move that hand** — the ghost goes with it, 1:1, along the gun's level forward,
@@ -152,7 +152,7 @@ Commands: `vr_toolgun_select <n|clear>`, `vr_toolgun_pick`, `vr_toolgun_reset`, 
 `vr_toolgun_status`, `vr_toolgun_panel_dump`, `vr_toolgun_icons` (Debug > Tools > Toolgun); `vr_toolgun_mock_laser`
 (tests). The Brush tool: `vr_toolgun_brush_status`, `vr_toolgun_brush_mode_set <n|name>`; the boxes themselves:
 `vr_brush_box|here|set|move|texture|texture_set|delete|duplicate|list|text|textures|selftest` (Debug > Tools > Boxes);
-tests: `vr_brush_spawn`, `vr_brush_ent`, `vr_brush_trace`, `Misc/quakevr/brush_test.py <agent> [--shots] [--perf]`.
+tests: `vr_brush_spawn`, `vr_brush_ent`, `vr_brush_trace`, `brush_test [--shots] [--perf]`.
 
 ## How it is made
 
@@ -183,30 +183,30 @@ relative `vr_mock_hand_turn` turns about the hand's own axes, not the world's), 
 button), `vr_toolgun_status` (the tool, the panel, the gun's screen, what the physgun holds and its angles, the ghost's
 offsets, turn and which hand holds it).
 
-- `Misc/quakevr/toolgun_panel_test.sh <agent> [--shots]`: the panel's tiles hit by their pixels, the tools cycled by the
+- `toolgun_panel_test [--shots]`: the panel's tiles hit by their pixels, the tools cycled by the
   stick press (the gun's screen each time), the Joint and Hinge tiles, God Mode, the Panel Size slider dragged, the
   physgun turning a crate with the hand's roll and yaw, snapping, the stick press swallowed while the crate is held, a
   grunt by its yaw alone (and not spun as the hand goes over the top), Remove's long button found by name, More closed
-  by the stick press (ROUND22.md, "The toolgun's own panel" and "Review fixes").
-- `Misc/quakevr/toolgun_joint_menu_test.sh <agent> [--debug]`: the joint tiles clicked with the laser (every choice from
+  by the stick press (archive/ROUND22.md, "The toolgun's own panel" and "Review fixes").
+- `toolgun_joint_menu_test [--debug]`: the joint tiles clicked with the laser (every choice from
   every other, 70 picks) after the physgun held a crate and with a joint half made, each kind then made and unjoined,
-  the gun in either hand (ROUND21.md, "Toolgun: the joint choice crash").
-- `Misc/quakevr/toolgun_spawn_6dof_test.sh <agent>`: Spawn's ghost held by the hands: the off hand's A / X and its
+  the gun in either hand (archive/ROUND21.md, "Toolgun: the joint choice crash").
+- `toolgun_spawn_6dof_test`: Spawn's ghost held by the hands: the off hand's A / X and its
   translation moving it 1:1 along the gun's level way, that hand's rotation doing nothing, the trigger placing the thing
   where the held ghost stands, the gun hand's A / X turning it by its way alone (its pitch and twist nothing), the
   sticks walking and turning the player all the while, Reset, A / X back to the game with no choice or another tool, and
-  the gun in the off hand (ROUND22.md, "The spawn tool's ghost, held by a hand").
-- `Misc/quakevr/toolgun_spawnall_test.sh <agent> [<first> [<last>]]`: every spawn entry made once, eight at a time on a
+  the gun in the off hand (archive/ROUND22.md, "The spawn tool's ghost, held by a hand").
+- `toolgun_spawnall_test [<first> [<last>]]`: every spawn entry made once, eight at a time on a
   ring around the player (`vr_toolgun_spawn_test <first> <last>`, then `vr_toolgun_spawn_test check`: each still
   there, then all removed; Debug > Toolgun's "Spawn Every Toolgun Entry"): each printed spawned and alive, gone,
   failed or unavailable; an alive one the client does not draw (no model there, or a brush model loaded after the map)
   is "invisible" and fails; the server's precaches the client lacks are printed. `MAPCMD="vr_campaign_native mg3;map
-  map1"` for Dawn of the Machine's campaign-only ones (ROUND22.md, "Every expansion's entities in the toolgun's spawn
+  map1"` for Dawn of the Machine's campaign-only ones (archive/ROUND22.md, "Every expansion's entities in the toolgun's spawn
   panel").
 - `vr_toolgun_spawn_trace [entry] [frames]` (Debug > Toolgun, "Trace the Chosen Spawn"): one entry made ahead of you,
   its server model, scale, box and place and its client model and scale printed each frame (a pop, an invisible one).
   With `developer 1` each spawn prints where it was placed, at what scale and offset; `vr_toolgun_status` prints the
-  ghost as drawn: the two match (ROUND22.md, "The toolgun's spawns: loaded, placed and drawn at once").
+  ghost as drawn: the two match (archive/ROUND22.md, "The toolgun's spawns: loaded, placed and drawn at once").
 
 ## Known limits
 

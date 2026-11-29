@@ -2283,7 +2283,7 @@ void setupHolsters(const hands::State& s, bool queueTexts)
     }
 }
 
-// The grenade pouch (vr_handgrenade; ROUND21.md, "Hand grenades from the back pouch"): vrpouch.mdl (make_pouch.py: +x out
+// The grenade pouch (vr_handgrenade; archive/ROUND21.md, "Hand grenades from the back pouch"): vrpouch.mdl (make_pouch.py: +x out
 // of the body, +z up, its back against the body at the origin) on the belt at the small of the back, facing the body's
 // surface there (straight back without the body), turned by vr_grenade_pouch_pitch/yaw/roll about where the hand
 // reaches for it (the holsters' axes: out, up, and the body's right as "outwards"). Frame 0 full (you have rockets),
@@ -3152,7 +3152,7 @@ void copyLerp(entity_t& to, const entity_t& from)
 void setGunPart(view::ViewEntity& part, const view::ViewEntity& gun, qmodel_t* model, float back)
 {
     // Drawn at the gun's firing frames: their baked kick taken out as the gun's is (else the gun lurched in the hand
-    // mid-stroke, against the programmatic recoil: ROUND23.md, "Starter shotgun: the auto pump's pieces kicked").
+    // mid-stroke, against the programmatic recoil: archive/ROUND23.md, "Starter shotgun: the auto pump's pieces kicked").
     kickcancel::preparePart(model, gun.ent.model);
     part = gun;
     part.ent.model = model;
@@ -4915,13 +4915,20 @@ bool skinTint(const entity_t* e, float tint[4], float range[4])
             // The jointed hand's end inside the arm (behind its wrist ring: make_hand_rig.py's first palm ring and the
             // thumb's base) folded onto the wrist's middle line (the alias shader's QVR_ALIAS_VS_HANDFOLD): the bare
             // forearm fits the hand's wrist closely, and that end would come out through its skin as the wrist bends.
+            // Its skin also fades out of the wrist's shared look (wristSkin, as the arm's lip has it over the hand: the
+            // two the same wherever either shows, no edge where the lip ends) along its palm's loft's rows
+            // (make_vrbody.py HAND_SEAM_*): tint.w -(1 + the loft's u limit); range.w the rows' start in 4096ths plus
+            // their end (the shader's QVR_ALIAS_FS_SKINTINT unpacks them).
             constexpr float foldBehind = 0.2f; // hand units behind the wrist
-            tint[0] = tint[1] = tint[2] = 0.f;
-            tint[3] = -1.f;
+            tint[0] = wristSkin[0];
+            tint[1] = wristSkin[1];
+            tint[2] = wristSkin[2];
+            tint[3] = -1.f - bodybare::handSeamS;
             range[0] = handrig::data::wrist[0] - foldBehind;
             range[1] = handrig::data::wrist[1];
             range[2] = handrig::data::wrist[2];
-            range[3] = 0.f;
+            constexpr float seamIn4096 = static_cast<float>(static_cast<int>(bodybare::handSeamIn * 4096.f));
+            range[3] = seamIn4096 + bodybare::handSeamOut;
             return true;
         }
     }
@@ -4930,14 +4937,14 @@ bool skinTint(const entity_t* e, float tint[4], float range[4])
         return false;
     }
     // make_vrbody.py (bare): the arms' skin block (u 0 .. 0.5, v 0 .. 0.4 less its 4-texel pad), the forearm's rings 1/9
-    // of its height apart; the tint grows from the ring at 0.19 m (8/9) to the wrist's ring and is whole over the base
-    // of the hand. Its colour: the jointed hand's clean skin round its wrist over the arm's there (make_vrbody.py
-    // prints it as "wrist tint"), so that the arm meets the hand in the hand's colour.
+    // of its height apart; the skin turns from the ring at 0.19 m (8/9) to the wrist's ring into the wrist's shared look
+    // (wristSkin: the jointed hand's clean skin round its wrist, its painted detail and relief faded out) and is all of
+    // it over the base of the hand, where the hand under the lip has the same look (armseams: no edge where it ends).
     constexpr float pad = bodybare::skinPad, blockV = bodybare::skinBlockV - 2.f * pad;
-    constexpr float lipVpos = bodybare::lipVpos; // HAND_LIP * HAND_UNIT past the wrist
-    tint[0] = bareTint[0];
-    tint[1] = bareTint[1];
-    tint[2] = bareTint[2];
+    constexpr float lipVpos = bodybare::lipVpos; // the wrist's ring
+    tint[0] = wristSkin[0];
+    tint[1] = wristSkin[1];
+    tint[2] = wristSkin[2];
     tint[3] = 1.f;
     range[0] = bodybare::skinBlockU;
     range[1] = pad + blockV * (8.f / 9.f);
@@ -6322,7 +6329,7 @@ extern "C" void VR_SetupViewEntities()
         return;
     }
 
-    // (The steps' zones, "view ...": docs/vr-port/ROUND22.md, "View entities: zones and trims".)
+    // (The steps' zones, "view ...": docs/vr-port/archive/ROUND22.md, "View entities: zones and trims".)
     {
         QVR_PROFILE("view finger frames");
         updateFingerFrames();
@@ -6697,7 +6704,7 @@ extern "C" void VR_SetupViewEntities()
         {
             // Nor held back on a prop (vr_box3d_press_back): the game's muzzle is the far end of a melee weapon's line
             // (QC VR_Blow_Points). Held back, it lagged the hand and then caught up at once as the press let go: a blow
-            // at two or three times the hand's speed, a crate broken by one (ROUND22.md, "Crates break from fewer blows").
+            // at two or three times the hand's speed, a crate broken by one (archive/ROUND22.md, "Crates break from fewer blows").
             s.muzzle[hand] -= pressPos[hand];
         }
     }

@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_rag1108_test.qc -- the round of 2026-11-08's ragdoll and armed-humanoid fixes (ROUND24.md, "Ragdolls and armed
+// vr_rag1108_test.qc -- the round of 2026-11-08's ragdoll and armed-humanoid fixes (archive/ROUND24.md, "Ragdolls and armed
 // humanoids, 11-08"). `vr_rag1108_test <n>` (any map with room ahead: e1m1's start; god, notarget):
 // 1: removed outright, an armed one's worn pack, weapon and back tank go with it (the toolgun's remover, the scene's
 //    cleanup on a dead wearer, a raw remove): none left, none torn off later as their edicts are made again. Ends on

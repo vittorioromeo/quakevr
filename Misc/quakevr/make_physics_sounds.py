@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_physics_sounds.py -- the props' physics sounds (vr_physsound.cpp; docs/vr-port/ROUND21.md, "Physics sounds"):
+# make_physics_sounds.py -- the props' physics sounds (vr_physsound.cpp; docs/vr-port/archive/ROUND21.md, "Physics sounds"):
 # impacts by material and weight, scrape grains for props sliding with friction, and the climbing hands' grab on a hold,
 # into quakevr/sound/vr/phys/ (22050 Hz, mono, 16-bit PCM). All sources are CC0 (public domain; credited in
 # docs/vr-port/CREDITS.md, "Physics sounds"):

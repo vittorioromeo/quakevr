@@ -1,4 +1,4 @@
-// vr_crates.hpp -- wooden crates lying about the maps, and what monsters can't see through (docs/vr-port/ROUND21.md,
+// vr_crates.hpp -- wooden crates lying about the maps, and what monsters can't see through (docs/vr-port/archive/ROUND21.md,
 // "Wooden crates").
 //
 // At map load (QC vr_crates.qc, the first server frame, before the rocks and bricks and the baselines), crates are

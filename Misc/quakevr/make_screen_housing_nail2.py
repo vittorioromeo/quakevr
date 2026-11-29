@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_screen_housing_nail2.py -- the super nailgun's ammo screen housing, modelled on v_nail2.blend (ROUND24.md, "The
+# make_screen_housing_nail2.py -- the super nailgun's ammo screen housing, modelled on v_nail2.blend (archive/ROUND24.md, "The
 # super nailgun's screen in a wedge"; his mockups, kit scratch/mockups/nail2_top.webp, nail2_side.webp and
 # nail2_front.png: a wedge on the receiver's top at its back end, the screen in its long, low rear slope facing up to
 # the eye, its front slope running down onto the second big ridge, its sides flush with the gun's; the back of the gun

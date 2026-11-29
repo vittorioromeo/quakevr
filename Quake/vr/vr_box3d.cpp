@@ -1,6 +1,6 @@
 #include "vr_alloccount.h"
 // vr_box3d.cpp -- the rigid bodies in Box3D, the only rigid-body physics; see vr_box3d.hpp and
-// docs/vr-port/ROUND21.md, "Box3D physics" and "Simplification: Box3D only".
+// docs/vr-port/archive/ROUND21.md, "Box3D physics" and "Simplification: Box3D only".
 //
 // Every body lives in one Box3D world (Erin Catto's engine, Quake/vr/external/box3d), stepped once a server frame
 // at the end of SV_Physics, after every entity has thought and moved (VR_PhysicsFrameEnd), so bodies also collide
@@ -20,7 +20,7 @@
 //   kind (or the Mass set for its model: Held Object Offsets, vr_props.inc). Carried ones (in a hand, or both) are
 //   kinematic, following the hand, so they push other props. Solid props (.vr_rigid 2: the explosive boxes) stay
 //   SOLID_BBOX, their Quake box kept round them as they turn (solidBox), and report their hard hits (.vr_impact).
-// - Corpses lying still (vr_corpse_collide; "Corpses in the physics" below, ROUND21.md, "Corpse collision") are bodies
+// - Corpses lying still (vr_corpse_collide; "Corpses in the physics" below, archive/ROUND21.md, "Corpse collision") are bodies
 //   props rest on and held things meet: fixed (kinematic) or heavy dynamic bodies, their lying box or hulls fitted to
 //   their pose. Players and monsters meet them in Quake's moves as set (VR_CorpseBox).
 // - The players' hands are kinematic spheres at their fists that push solid props (syncHands, vr_box3d_hand_push).
@@ -29,7 +29,7 @@
 //   boxes meet a solid prop's drawn box as turned, as a round column (vr_box3d_player_shape: VR_PropClip, propShape).
 // - Shots and missiles (rockets, nails, grenades, lasers, the grappling hook; the guns' traces) meet a solid prop's drawn
 //   box as turned, not its Quake box (vr_box3d_shot_shape: VR_PropShotClip, shotShape).
-// - And kinematic bodies at full speed that push the other props and hold them up (syncReach, ROUND21.md, "Hands and
+// - And kinematic bodies at full speed that push the other props and hold them up (syncReach, archive/ROUND21.md, "Hands and
 //   weapons as bodies"): an empty hand's open hand or fist (vr_box3d_hand_props; not grenades, which the palm catches),
 //   a held weapon's drawn hull (vr_box3d_weapon_push: a grenade is batted). What was inside one as it was made (let go
 //   of, thrown, a weapon taken) passes through it until clear; what is heavier than vr_box3d_hand_hold_mass slips off.
@@ -411,7 +411,7 @@ namespace
 // this thread alone) with vr_box3d_threads 0, without a pool, with vr_jobs_parallel 0 (the single-threaded reference),
 // while vr_debug_box3d 2 prints from the callbacks (only the main thread prints), or while fewer than
 // vr_box3d_threads_bodies bodies are awake (`awake`; with `current` workers above one, back to one under three quarters of
-// it, so it doesn't flip each frame): a smaller step costs more handed out than on one thread (ROUND21.md, "Box3D on the
+// it, so it doesn't flip each frame): a smaller step costs more handed out than on one thread (archive/ROUND21.md, "Box3D on the
 // pool").
 [[nodiscard]] int stepWorkers(int awake, int current)
 {

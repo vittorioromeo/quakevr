@@ -3,7 +3,7 @@
 //
 // ----------------------------------------------------------------------------
 // AD's and Quoth's own humanoid variants as armed humanoids; the recolours by weapon (ARMED_MONSTERS.md, "AD's and
-// Quoth's variants", "Recolours by weapon"; ROUND25.md "humrepl")
+// Quoth's variants", "Recolours by weapon"; archive/ROUND25.md "humrepl")
 // ----------------------------------------------------------------------------
 //
 // The author (2026-11-21): "replace the 'hardcoded' humanoid variants introduced by these expansions with the closest

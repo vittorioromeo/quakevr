@@ -8,12 +8,12 @@ dictated by the server; proximity voice chat on the spatial audio; deterministic
 bespoke delta compression with general compression on top; client prediction for VR responsiveness; all of it test
 driven, with end-to-end tests of several real games at once under simulated lag and loss.
 
-This file is the plan. MP_DESIGN.md (2026-09-30) is the older audit, file by file; where the two differ, this file
+This file is the plan. archive/MP_DESIGN.md (2026-09-30) is the older audit, file by file; where the two differ, this file
 is the newer (each claim below was re-checked on 2026-11-14 at `origin/next` 17de8a86, branch `agent/mp`).
 
 - **[run]**: measured with the harness (below) on 2026-11-14.
 - **[code]**: re-read in the code on 2026-11-14 (file:line at that commit).
-- **[old]**: from MP_DESIGN.md, not re-checked.
+- **[old]**: from archive/MP_DESIGN.md, not re-checked.
 
 ## 1. Verified state
 
@@ -27,7 +27,7 @@ is the newer (each claim below was re-checked on 2026-11-14 at `origin/next` 17d
 | Seeing others move | Another player's step off from rest shows 40-64 ms after his input on loopback, and his own 44-68 ms (a round trip: there is no prediction) | [run] (section 4) |
 | Under lag | Client B behind 150 ms each way and 2% loss: B sees A move off after 214-221 ms, A sees B after 206-214 ms, B sees himself after 357-368 ms (2 x 150 + the loopback's 60) | [run] |
 | Level changes | `changelevel e1m2` on the server takes both clients along; they see each other again | [run] |
-| Dedicated server quit | Exits 0 (MP_DESIGN.md's crash on quit, `vr_imgprefetch` workers, is gone) | 6 runs [run] |
+| Dedicated server quit | Exits 0 (archive/MP_DESIGN.md's crash on quit, `vr_imgprefetch` workers, is gone) | 6 runs [run] |
 | Flat with VR | A flatscreen client (`-flatscreenmode`) joins a VR host, walks (+forward), is seen; the server knows him per player (`.vr_flatscreen`, the flat crouch bit) | `vr_server.cpp:795-819` [code]; listen run [run] |
 | Server rules | Every balance setting (1856: the balance pages', the gameplay preset's, the melee timing, Locomotion's crouch speed, its scale and slope walking; B6, B6c) goes to every client (`QVR_SVC_RULES`); a remote client plays by them while joined (his own kept, back when he leaves) and his menu shows them dimmed | `vr_serverrules.cpp:17-27` [code] |
 | Late precaches | Broadcast to every client (`QVR_SVC_PRECACHE_*`) | `vr_server.cpp:1253-1254` [code] |
@@ -78,7 +78,7 @@ is the newer (each claim below was re-checked on 2026-11-14 at `origin/next` 17d
   bytes per second. ezQuake adds better prediction of other players and smoother interpolation.
 - **FTEQW / QSS (and QSS-M)**: protocol extensions negotiated per client (FTE's `PEXT_*`, replacement deltas against
   acknowledged frames), chunked downloads, CSQC with input frames for prediction in game code. Quakespasm-VR
-  (ObeseCatLord, GPL, MP_DESIGN.md's reference) ships a shared pmove with CSQC prediction, co-op rules, ICE/WebRTC
+  (ObeseCatLord, GPL, archive/MP_DESIGN.md's reference) ships a shared pmove with CSQC prediction, co-op rules, ICE/WebRTC
   NAT traversal and Opus voice chat with VAD, a jitter buffer and 3D placement: the closest prior art, to borrow from
   with its headers and credit.
 - **DarkPlaces**: an entity frame database per client (deltas against acknowledged frames), client movement
@@ -1035,9 +1035,9 @@ Single player on the branch: scenario_check PASS (147 scenes, 0 failed), load_mo
 
 What changed:
 
-- **Every balance setting a server rule** (`vr_serverrules.cpp`): the settings under the balance pages (Advanced VR Options
+- **Every balance setting a server rule** (`vr_serverrules.cpp`): the settings under the balance pages (Advanced Options
   > Combat, Carrying and Throwing, Arcane Dimensions, World; Movement > Climbing, Grappling Hook, Swimming, Player and
-  Monster Hitbox; VR Settings > Gameplay), gathered once from Search's index (`menu::forEachSettingPath`), the gameplay
+  Monster Hitbox; Options > Gameplay), gathered once from Search's index (`menu::forEachSettingPath`), the gameplay
   preset's rows and the melee timing: 1853. Left out: the preferences (`clientprefs::indexOf`), unsaved settings (no
   `CVAR_ARCHIVE`: tests, debug) and a player's own by name (`ownParts`: sounds, haptics, colours, shown, debug, weapon
   offsets, the climbing hand's pose, the grip fit, his stick). Gathered only with a server of more than one player:
@@ -2305,7 +2305,7 @@ Tests:
 
 ### B10v part 2 results: the Voice Chat page, a Push-to-Talk key (2026-11-16, dev no-LTO build, loopback)
 
-- **Voice Chat page** (`vr_menu_voicechat.inc`; VR Settings > HUD, Haptics and Sound > Sound > Voice Chat, also linked
+- **Voice Chat page** (`vr_menu_voicechat.inc`; Options > HUD, Haptics and Sound > Sound > Voice Chat, also linked
   from Debug > Reports, whose Voice rows moved here): your line (voice chat off / not in a multiplayer game /
   push-to-talk / voice activation, waiting / TALKING, with your microphone's level), Your Voice (Voice Chat, Talk With:
   Push-to-Talk or Voice Activation, Activation Threshold, the Push-to-Talk key, Noise Suppression, Microphone Gain,
@@ -2334,7 +2334,7 @@ every datagram under the cap: 304 of 360) and `mp_dm` 13/3 (the bot's shot, the 
 
 ### For him (B10v part 2)
 
-- In VR with a second player: VR Settings > HUD, Haptics and Sound > Voice Chat: his row lights while he talks; Mute,
+- In VR with a second player: Options > HUD, Haptics and Sound > Voice Chat: his row lights while he talks; Mute,
   Quieter, Louder change what you hear of him. Your line shows TALKING and your microphone's level while you talk.
 - Flat play: hold Caps Lock to talk (Flat Keys > Push-to-Talk to change it).
 - Still untested headless: a real microphone, the two spatial mixers.
@@ -3140,8 +3140,8 @@ release notes' beta section; the shells open item above. B10v's VR checks and th
   lowest two, wanted 1.37, weights 1.74); weights within 1.15 of each other aren't told apart.
 - **Docs:** docs/vr-port/MULTIPLAYER.md is now the players' guide (hosting and UDP 26000, joining and the server
   browser, coop, deathmatch and bots, voice chat, single-player only, when something goes wrong, known issues); the
-  server/client design it held moved to MP_DESIGN.md (references updated, the round notes left as history).
-  PATCH_NOTES_1.1.1.md (new) has a self-contained "Multiplayer beta" section.
+  server/client design it held moved to archive/MP_DESIGN.md (references updated, the round notes left as history).
+  archive/PATCH_NOTES_1.1.1.md (new) has a self-contained "Multiplayer beta" section.
 - **Checks:** MP suite (dev) 38 of 42 clean: mp_vanish 8/0 and mp_armed 18/0 in it (and alone 18/0); mp_ground 12/3
   (B's grip hotspot on the dropped shotgun: -1), mp_rejoin 14/1 (A's shotgun never let fall: its grip's setup, "entity
   0"), mp_disarm 34/1 (the pouch's shell) and mp_dm 20/2 (vr_dm_test 3's parry, 6's fist 14.5 cm off): the known hand
@@ -3185,8 +3185,8 @@ his OK (no service run). B10v's VR checks, the guide's read-through and internet
   `vr_sv_status` seconds (new, 60; 0 off) and when a player comes or goes ("status: e1m1 (coop, skill 1) | 2 of 8
   players: A 42 ms, B 85 ms | map 0:12:03, up 1:02:03"; `vr_sv_status_now`); `status` prints each player's ping.
   `mp_dedicated` (new, 8 checks): the lines at the start, A's join and leave and every 2 s; status's ping; pause refused.
-  MULTIPLAYER.md's "A dedicated server" (command line, a server.cfg example, the console), PATCH_NOTES_1.1.1.md.
-- **NAT traversal: a proposal for his OK** (MP_DESIGN.md, "NAT traversal"): (1) one server socket for every client
+  MULTIPLAYER.md's "A dedicated server" (command line, a server.cfg example, the console), archive/PATCH_NOTES_1.1.1.md.
+- **NAT traversal: a proposal for his OK** (archive/MP_DESIGN.md, "NAT traversal"): (1) one server socket for every client
   (NetQuake opens one per client on a new port, which only port-preserving routers map: a forwarded host behind
   another kind can't be joined today), (2) a plain-UDP rendezvous with room codes and hole punching (~200 lines of
   our own, no libraries), (3) the service run somewhere (his) and the menus, (4) a relay only if needed. Not ICE/WebRTC
@@ -3465,7 +3465,7 @@ his: B10v's VR checks, internet play with two machines, the rendezvous service d
   control queue (64); a v36 client keeps the address it reached (the accept's port is the server's inside one). The
   drivers' CheckNewConnections return the listening socket whenever listening (no peek). Windows: SIO_UDP_CONNRESET
   off and SO_RCVBUF 1 MB on it (net_udp.c: the buffer).
-- **Steps 2-3, room codes** (net_dgrm.c "room codes"; MP_DESIGN.md's proposal, status line added): `vr_mp_rendezvous`
+- **Steps 2-3, room codes** (net_dgrm.c "room codes"; archive/MP_DESIGN.md's proposal, status line added): `vr_mp_rendezvous`
   (`vittorioromeo.com:26100`), `vr_mp_room` (1); `connect @CODE`, Join Game's "Join by room code", Host Game's
   "Room Code" (C copies), `vr_mp_roomcode [copy]`. The service: `Misc/rendezvous/` (qvr_rendezvous.py, its test,
   systemd unit, deploy.sh, README with the relay design note).
@@ -3748,7 +3748,7 @@ guest's self-only cheats (god, noclip, give...) in coop should follow sv_cheats 
 - **What**: bots' hands posed by vr_flatplay.cpp's own code (`poseBot`, QC `botflatpose`): one gun or two, the
   overhead swing (its blow the melee's sweep), the flat guard raised by skill (`vr_bot_parry_chance`, -1 by skill);
   dual wield (`vr_bot_dual_wield` 1); coop bots back on the next level with what they had (`VR_CoopNoteBots`,
-  `botcarryparms`). Details: ROUND25.md, "MP bots phase 1".
+  `botcarryparms`). Details: archive/ROUND25.md, "MP bots phase 1".
 - **Tests**: mp_dm gains vr_dm_test 9 (bot parries bot) and 10 (dual wield); test 3's guard is level (`LEVEL_GUARD`,
   square to an overhead blow) and the bot is placed by the human's head yaw; tests 4-6 with `vr_bot_dual_wield 0`, and
   a bot's own second gun put away, not dropped (dropped, its reach took it instead of test 5's nailgun: 1 in 6 suites).
@@ -4117,7 +4117,7 @@ design (right as it is), **N** no such feature. Evidence: [run] syncaudit, [test
 | Toolgun, Setup, holster setup | L | single player only (section 1.3) | [code] |
 | HUD, the gadget's screen contents, haptics, menus, voice notes | L | his own | |
 
-Counts (43 rows): 34 synced, 0 gaps, 4 elsewhere, 4 local by design, 2 not features (the slide pose and the dead body synced by mpslide since the audit; batches 1-2 by syncfix, batch 2's rest and batch 3's flash and casings by syncfix2, the gun lights, the auto pump, wounds and the slide sound by syncfix5, wounds seen in a run by syncfix6; the mantle grunt was a server sound: ROUND25.md "syncfix", "syncfix2", "syncfix5", "syncfix6").
+Counts (43 rows): 34 synced, 0 gaps, 4 elsewhere, 4 local by design, 2 not features (the slide pose and the dead body synced by mpslide since the audit; batches 1-2 by syncfix, batch 2's rest and batch 3's flash and casings by syncfix2, the gun lights, the auto pump, wounds and the slide sound by syncfix5, wounds seen in a run by syncfix6; the mantle grunt was a server sound: archive/ROUND25.md "syncfix", "syncfix2", "syncfix5", "syncfix6").
 
 **Side finding.** The Debug menu's Cheats rows (Quad, Pentagram, Ring, Biosuit: `impulse 190-193`) give a holstered
 shotgun in coop instead: the single-player test impulses (`VR_TestImpulse`) are skipped in coop, and weapons.qc's

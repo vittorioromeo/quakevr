@@ -19,7 +19,7 @@ using presetcore::D;
 // A row of the table: a setting and its value at Off, Low, Medium, High and Ultra. D: the setting's default (its
 // default_string, vr_defaults.cfg's included), so High, all D, is the game as shipped.
 // Every setting a preset sets (and My Settings keeps). Off is Quake's own look (flat dynamic lights, no shadows, no
-// bumps, no post-processing); Low and Medium trade the costliest effects for frame time (ROUND22.md, "Graphics
+// bumps, no post-processing); Low and Medium trade the costliest effects for frame time (archive/ROUND22.md, "Graphics
 // presets": what each costs); High is the defaults; Ultra goes past them where a fast card has more to give.
 // clang-format off
 constexpr presetcore::Row presetRows[] = {
@@ -74,7 +74,7 @@ constexpr presetcore::Row presetRows[] = {
     {&vr_normalmaps,                  {"0",     "0",     D,       D,    D}}, // (next map)
     {&vr_parallax,                    {"0",     "0",     D,       D,    D}},
     // The relief's own depth written only in Ultra (off by default since config 192): its programs lose early depth
-    // testing, 1.3 ms of an AD fight's 3.3 ms eye frame even split (ROUND22.md, "Parallax depth write's cost")
+    // testing, 1.3 ms of an AD fight's 3.3 ms eye frame even split (archive/ROUND22.md, "Parallax depth write's cost")
     {&vr_parallax_depth_write,        {D,       D,       D,       D,    "1"}},
     {&vr_parallax_steps,              {D,       D,       D,       D,    "24"}},
     {&vr_detail,                      {"0",     "0",     D,       D,    D}}, // (off by default)
@@ -118,11 +118,11 @@ constexpr presetcore::Row presetRows[] = {
 
 constexpr const char* levelNames[levelCount] = {"Off (Quake)", "Low", "Medium", "High", "Ultra"};
 
-constexpr presetcore::Table table{"graphics", "VR Settings > Graphics Presets", presetRows,
+constexpr presetcore::Table table{"graphics", "Options > Graphics Presets", presetRows,
     static_cast<int>(sizeof(presetRows) / sizeof(presetRows[0])), levelNames, levelCount};
 presetcore::Kind presetKind{table};
 
-// Standalone (the Quest's preset, OpenGL ES; QUEST_PLAN.md section 6c on): the Low preset, then these rows, at three
+// Standalone (the Quest's preset, OpenGL ES; QUEST_OPTIMISATIONS.md section 6c on): the Low preset, then these rows, at three
 // targets, measured on the headset (the QUEST_PLAN sections in the comments). Listed with the graphics presets on every
 // platform (his call 2026-11-22: "the best settings for Quest standalone that provide a decent graphical experience
 // but prioritize hitting a stable 72FPS"); picked on the Quest's first start (host.c). The resolution: the share of
@@ -149,7 +149,7 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_taa,                         {"0",      "0",      "0"}},     // its history reads and writes: bandwidth
     {&r_oit,                          {"0",      "0",      "0"}},     // translucent things sorted, not order-independent: OIT's own target is a render pass more an eye (-0.6 to -0.9 ms of the Quest 3's GPU, C4j)
     // Shadows: no shadowed dynamic light, so the world's lights take the plain loop (vr_gl_lights_plain: a big light
-    // ~3.5 ms of world shading with the shadow code compiled in, ~1 without; C4p, QUEST_PLAN.md 6w); the atlas a quarter
+    // ~3.5 ms of world shading with the shadow code compiled in, ~1 without; C4p, QUEST_OPTIMISATIONS.md 6w); the atlas a quarter
     // of Low's (16 MB of depth instead of 64) for whoever turns them on
     {&vr_shadow_dlights,              {"0",      "0",      "0"}},
     {&vr_shadow_dlight_size,          {"256",    "256",    "256"}},
@@ -180,10 +180,10 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_torch_lights,                {"2",      "2",      "1"}},
     {&vr_lavanail_lights,             {"2",      "2",      "1"}},
     {&vr_explosion_debris_lights,     {"2",      "2",      "0"}},
-    {&vr_rig_lights_world,            {"1",      "1",      "1"}},     // the rig's small lights on the walls: his look call (0 saves the world's lights' loop near walls; C4v, QUEST_PLAN.md 6zb)
+    {&vr_rig_lights_world,            {"1",      "1",      "1"}},     // the rig's small lights on the walls: his look call (0 saves the world's lights' loop near walls; C4v, QUEST_OPTIMISATIONS.md 6zb)
     // The world's dynamic lights Quake's way, summed once a frame into a texture at the lightmap's grid, as bright as
     // the loop (his look call: OK, flatter): e1m1's frozen fight with 3 big lights 11.33 -> 7.00 ms of the Quest 3's GPU,
-    // 72 Hz held (the loop dropped to 24), +1.5 ms CPU (C5g, QUEST_PLAN.md 6zr). Your body's Quake's way too
+    // 72 Hz held (the loop dropped to 24), +1.5 ms CPU (C5g, QUEST_OPTIMISATIONS.md 6zr). Your body's Quake's way too
     // (vr_gl_quake_dlights: both at once): drawn by its usual form with the loop skipped, posed head 0.7 pitch 70 11.65 ->
     // 10.63 ms, pitch 35 8.71 -> 7.98, the fight the same (6.90 / 7.02) (C5h, 6zs).
     {&vr_gl_world_dlmap,              {"1",      "1",      "1"}},
@@ -192,7 +192,7 @@ constexpr presetcore::Row standaloneRows[] = {
     // 5.30 -> 4.93 ms, pitch 35 8.93 -> 7.74 (C5h, 6zs); the near plane 1 unit, not 0.02 (held items are never cut).
     {&vr_depth_float,                 {"0",      "0",      "0"}},
     // Models: the world's models shaded as drawn, no depth pre-pass (the tiler's own early depth test does it): e1m1's
-    // frozen fight -0.49 ms of the Quest 3's GPU, 20 draws fewer, the same picture (C4w, QUEST_PLAN.md 6zc)
+    // frozen fight -0.49 ms of the Quest 3's GPU, 20 draws fewer, the same picture (C4w, QUEST_OPTIMISATIONS.md 6zc)
     {&vr_alias_prepass_world,         {"0",      "0",      "0"}},
     // Particles, marks, bodies: fill rate, the decal walk, and the CPU's physics (the big cores ~3x slower than a PC's)
     {&vr_particle_max_screen,         {"0.08",   "0.06",   "0.05"}},
@@ -221,7 +221,7 @@ constexpr presetcore::Row standaloneRows[] = {
 
 constexpr int standaloneLevelCount = 3;
 constexpr const char* standaloneLevelNames[standaloneLevelCount] = {"Quest 3 (72 Hz)", "Quest 3 (90 Hz)", "Quest 2 (72 Hz)"};
-constexpr presetcore::Table standaloneTable{"standalone", "VR Settings > Graphics Presets > Standalone", standaloneRows,
+constexpr presetcore::Table standaloneTable{"standalone", "Options > Graphics Presets > Standalone", standaloneRows,
     static_cast<int>(sizeof(standaloneRows) / sizeof(standaloneRows[0])), standaloneLevelNames, standaloneLevelCount};
 presetcore::Kind standaloneKind{standaloneTable};
 constexpr int levelLow = 1; // Standalone starts from it
@@ -335,7 +335,7 @@ struct QuestMust
     bool atMost; // a ceiling (lower values kept), not the one value
 };
 const QuestMust questMusts[] = {
-    {&vid_fsaa, "0", "MSAA goes through memory on the Quest 3: ~100 ms a frame (QUEST_PLAN.md, C4e)", false},
+    {&vid_fsaa, "0", "MSAA goes through memory on the Quest 3: ~100 ms a frame (QUEST_OPTIMISATIONS.md, C4e)", false},
     {&vr_bloom, "0", "the bloom's chain draws coloured squares or black views on the Quest (C4f)", false},
     // his saved config's two PC values against the Quest preset (adb session of 2026-11-17: 44 fps of 72 with both,
     // 51 with the first set back, 63 with both)

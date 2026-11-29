@@ -23,7 +23,7 @@ Debug > Tools > Armour Studio (VR Settings menu: the headset's laser or the flat
    AI/damageability") leaving the menu closes it too, once the menu has been open since it started, and so does closing
    its window (Close With the Menu or Window, `vr_armourstudio_autoclose` 1; 0: it runs until Close, as before). While it
    runs every armed humanoid is held still (`vr_agrunt_freeze` 1): the menu or the window closed used to leave it running,
-   and them frozen. Test: `Misc/quakevr/armourstudio_close_test.sh <agent>`.
+   and them frozen. Test: `armourstudio_close_test`.
 
 ## The ImGui window (flat screen)
 
@@ -141,7 +141,7 @@ columns both pieces have are drawn. Where that goes wrong: plates that meet only
 the ends), radii far apart (one end inside a plate: `start_radius` / `end_radius`). `vr_beastarmour_info` lists each
 junction's ends, length along the line, radii, columns (and each end's edges before `fill`).
 
-The bending leather (the only kind since 2026-11-11; ROUND24.md, "Leather bridge at elbows and knees"): a joint's
+The bending leather (the only kind since 2026-11-11; archive/ROUND24.md, "Leather bridge at elbows and knees"): a joint's
 leather is one tube made each frame from the upper part's last row to the lower part's first: a sleeve part's tapers size
 its half (eased to the rows at its ends), its stand-off and scale apply round the tube, its offset and rotate do not.
 

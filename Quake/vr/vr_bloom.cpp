@@ -23,7 +23,7 @@ using Target = gfx::RenderTarget;
 
 // The chain: down[0] the bright pass at a quarter of the scene, down[1..2] an eighth and a sixteenth;
 // up[1..0] back up to a quarter, each the level below it spread out plus its own down level; mean: how
-// much of the view glows, one texel (ROUND22.md, "Cheaper bloom": a thirty-second level once, its
+// much of the view glows, one texel (archive/ROUND22.md, "Cheaper bloom": a thirty-second level once, its
 // weight now the sixteenth's).
 constexpr int levels = 3;
 // One for the eyes, one for the window's spectator camera (vr_window.cpp), one for flatscreen play's window

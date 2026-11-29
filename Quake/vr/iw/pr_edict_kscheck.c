@@ -6,7 +6,7 @@
 QVR: pr_knownstrings_check: a scratch VM's known-string table and zoned bitmap grown many times (realloc), every slot
 checked after each growth (the earlier strings kept, the new slots NULL), the bitmap's bits and zeroed tail, then the
 free list's reuse (no growth, the other slots kept). Torn down as PR_ClearProgs does (free). Prints
-"pr_knownstrings_check: N passed, M failed" (ROUND25.md, "norealloc").
+"pr_knownstrings_check: N passed, M failed" (archive/ROUND25.md, "norealloc").
 */
 static int PR_KSC_Slots (qcvm_t *vm, const char *text, int filled, int reused)
 {	// slots below filled hold text + 2*i (+1 when reused and i%3 == 0), the rest up to maxknownstrings are NULL

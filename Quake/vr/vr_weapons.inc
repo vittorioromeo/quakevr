@@ -244,7 +244,7 @@ QVR_WEAPON_KEY(ShoulderHolsterZ, "hol_shoulder_z")
 QVR_WEAPON_KEY(ShoulderHolsterPitch, "hol_shoulder_pitch")
 QVR_WEAPON_KEY(ShoulderHolsterYaw, "hol_shoulder_yaw")
 QVR_WEAPON_KEY(ShoulderHolsterRoll, "hol_shoulder_roll")
-// Weight's spring model (vr_weight.cpp; ROUND21.md, "Weight: spring model, stamina, held object offsets; explosive
+// Weight's spring model (vr_weight.cpp; archive/ROUND21.md, "Weight: spring model, stamina, held object offsets; explosive
 // boxes"): the weapon's mass (kg; 0: none, as the empty hand's), its centre of mass ahead of the grip (cm, along the aim)
 // and its length (cm: with the mass, how sluggishly it turns). Weapon Weights page (vr_menu.cpp).
 QVR_WEAPON_KEY(Mass, "w_mass")
@@ -265,7 +265,7 @@ QVR_WEAPON_KEY(SpringSnap, "w_snap")
 QVR_WEAPON_KEY(SpringRoll, "w_roll")
 QVR_WEAPON_KEY(MeleeDamage, "w_meleedmg")
 QVR_WEAPON_KEY(ThrowDamage, "w_throwdmg")
-// Sticky grips (ROUND21.md, "Heavy weapons: wrenched out, sticky grips, heavy melee"): each hotspot's Stickiness, times how
+// Sticky grips (archive/ROUND21.md, "Heavy weapons: wrenched out, sticky grips, heavy melee"): each hotspot's Stickiness, times how
 // far the helping hand may go off it (and out of line, and past the muzzle) once it holds it (Hotspot field 23:
 // weapons::Hotspot::sticky; 1 by default: weapons.txt's defaults).
 QVR_WEAPON_KEY(Hotspot1Sticky, "hs1_sticky")
@@ -299,8 +299,8 @@ QVR_WEAPON_KEY(ThrowMinSpeed, "w_throwmin")
 QVR_WEAPON_KEY(ThrowCurve, "w_throwcurve")
 QVR_WEAPON_KEY(MeleeMinSpeed, "w_meleemin")
 QVR_WEAPON_KEY(MeleeCurve, "w_meleecurve")
-// Weapon effects (vr_weaponfx.cpp; ROUND21.md, "Weapon effects: recoil, muzzle flash, tracers"; Weapon Offsets >
-// Effects): the programmatic recoil of the drawn weapon (looks only: the aim and the shots stay; ROUND23.md, "Recoil in
+// Weapon effects (vr_weaponfx.cpp; archive/ROUND21.md, "Weapon effects: recoil, muzzle flash, tracers"; Weapon Offsets >
+// Effects): the programmatic recoil of the drawn weapon (looks only: the aim and the shots stay; archive/ROUND23.md, "Recoil in
 // cm, degrees and seconds"): how far a shot kicks it back (Kick Back, cm; 0 none), how far it tips its muzzle up (Muzzle
 // Rise, degrees, and a quarter of that turned sideways; 0 none) and the seconds from that peak back to rest (Return
 // Time; the kick up before it takes min(35 ms, 3/7 of it)), all times Weapon Effects' Recoil Amount (vr_recoil_amount);
@@ -393,7 +393,7 @@ QVR_WEAPON_KEY(MntPitch, "mnt_pitch")
 QVR_WEAPON_KEY(MntYaw, "mnt_yaw")
 QVR_WEAPON_KEY(MntRoll, "mnt_roll")
 QVR_WEAPON_KEY(MntSize, "mnt_size")
-// Heavy handling (ROUND22.md, "Heavy weapons: struggle, droop, recoil, two-handed swings"; vr_weight.cpp; Weapon Weights >
+// Heavy handling (archive/ROUND22.md, "Heavy weapons: struggle, droop, recoil, two-handed swings"; vr_weight.cpp; Weapon Weights >
 // Heavy Handling): the weapon's weight class, its Heft: 0 light (no struggle) .. 1 the heaviest (the laser cannon); -1
 // (every slot's default, weapons.txt) from its mass (vr_heavy_auto_from .. _full kg). One-handed, a heavy weapon lags an
 // abrupt wrist snap springily, its barrel droops and its shots kick it up; two-handed, slower deliberate swings strike
@@ -402,7 +402,7 @@ QVR_WEAPON_KEY(MntSize, "mnt_size")
 QVR_WEAPON_KEY(Heft, "w_heft")
 QVR_WEAPON_KEY(Droop, "w_droop")
 QVR_WEAPON_KEY(HeavyRecoil, "w_hrecoil")
-// The blade's shape for melee (ROUND22.md, "Blade shape editor"; vr_blade.hpp; edited in VR by Weapon Offsets > Edit Blade
+// The blade's shape for melee (archive/ROUND22.md, "Blade shape editor"; vr_blade.hpp; edited in VR by Weapon Offsets > Edit Blade
 // Shape, vr_bladeedit.cpp; QC VR_Melee_Line, _At, _Sweep through meleeblade). The blow line runs from the hand to the tip
 // (the Muzzle anchor and offset, as before); each key's default keeps the shape the code gave before (weapons.txt's defaults):
 // the near end (pommel, butt, handle's end) behind the hand, a share of the hand-to-tip line (-1: the kind's own, QC
@@ -431,7 +431,7 @@ QVR_WEAPON_KEY(BladeHeadLoZ, "bl_head_lo_z")
 QVR_WEAPON_KEY(BladeHeadHiX, "bl_head_hi_x")
 QVR_WEAPON_KEY(BladeHeadHiY, "bl_head_hi_y")
 QVR_WEAPON_KEY(BladeHeadHiZ, "bl_head_hi_z")
-// Where the blade proper (the part that strikes: an axe's head, a sword's blade past its guard) starts (ROUND22.md, "The
+// Where the blade proper (the part that strikes: an axe's head, a sword's blade past its guard) starts (archive/ROUND22.md, "The
 // blade's start; the axe's head box"): From the share of the line from the hand (-1: the kind's own, QC VR_Melee_Layout's
 // first striking point, nothing bent), FromOff and FromSide the point off the line (shares of its length, as the curve's
 // points): the line runs straight from the hand to it and from it to the tip, its striking points from it to the tip.
@@ -439,7 +439,7 @@ QVR_WEAPON_KEY(BladeHeadHiZ, "bl_head_hi_z")
 QVR_WEAPON_KEY(BladeFrom, "bl_from")
 QVR_WEAPON_KEY(BladeFromOff, "bl_from_off")
 QVR_WEAPON_KEY(BladeFromSide, "bl_from_side")
-// The line's two ends of its own (ROUND22.md, "The blade's line start"): Org the line's start (Edit Blade Shape's Line
+// The line's two ends of its own (archive/ROUND22.md, "The blade's line start"): Org the line's start (Edit Blade Shape's Line
 // Start) off the holding hand, Tip the line's far end off the Muzzle anchor and offset (a gun's Tip handle: its Muzzle
 // offset is where its shots start, so a gun's bash line has its own); both in units along the hand's forward, right, up
 // (right mirrored in the off hand, as its model is). 0 0 0: the hand and the muzzle, as before. New cvars: no migration.
@@ -449,18 +449,18 @@ QVR_WEAPON_KEY(BladeOrgZ, "bl_org_z")
 QVR_WEAPON_KEY(BladeTipX, "bl_tip_x")
 QVR_WEAPON_KEY(BladeTipY, "bl_tip_y")
 QVR_WEAPON_KEY(BladeTipZ, "bl_tip_z")
-// The weapon's haptic punch (ROUND23.md, "Punchier gunfire"; Weapon Offsets > Effects, Haptic Punch; vr_gunsfx.cpp
+// The weapon's haptic punch (archive/ROUND23.md, "Punchier gunfire"; Weapon Offsets > Effects, Haptic Punch; vr_gunsfx.cpp
 // punchAt): times the shot's buzz in the hand (a sharp spike as hard as its recoil, then a short tail as long as its
 // kick). 1 by default (weapons.txt's defaults).
 QVR_WEAPON_KEY(HapticPunch, "fx_punch")
-// The weapon's stream shake (ROUND23.md, "Stream shake"; Weapon Offsets > Effects, Stream Shake and Stream Rumble;
+// The weapon's stream shake (archive/ROUND23.md, "Stream shake"; Weapon Offsets > Effects, Stream Shake and Stream Rumble;
 // vr_weaponfx.cpp streamShake): while a stream weapon fires (the AD flamethrower's and poison sprayer's flames: their
 // QC's weaponfired hand + 2 each flame), the drawn weapon trembles a little (a share of its Recoil Kick Back and Muzzle
 // Rise, fading out over its kick's time as it stops) and the hand rumbles lightly. 0 by default (weapons.txt's defaults):
 // on for those two (below). New cvars: no migration.
 QVR_WEAPON_KEY(StreamShake, "fx_stream_shake")
 QVR_WEAPON_KEY(StreamHaptic, "fx_stream_haptic")
-// The weapon's gunfire particles (ROUND23.md, "Gunfire VFX settings"; Weapon Offsets > Effects; vr_gunfx.cpp emit,
+// The weapon's gunfire particles (archive/ROUND23.md, "Gunfire VFX settings"; Weapon Offsets > Effects; vr_gunfx.cpp emit,
 // barrelWisps): times Weapon Effects > Gunfire Particles' Spark Amount, Spark Size, Smoke Amount, Smoke Size and its
 // muzzle wisps' opacity (Wisp Amount), for this weapon's shots (yours; a monster's gun by its model, else its weapon
 // id's). 1 by default (weapons.txt's defaults). New cvars: no migration.
@@ -469,22 +469,22 @@ QVR_WEAPON_KEY(GunfxSparkSize, "fx_gfx_spark_size")
 QVR_WEAPON_KEY(GunfxSmoke, "fx_gfx_smoke")
 QVR_WEAPON_KEY(GunfxSmokeSize, "fx_gfx_smoke_size")
 QVR_WEAPON_KEY(GunfxWisps, "fx_gfx_wisps")
-// The weapon's muzzle wisps (ROUND23.md, "Persistent muzzle wisps"; vr_gunfx.cpp wispLook): a shot's share of the full
+// The weapon's muzzle wisps (archive/ROUND23.md, "Persistent muzzle wisps"; vr_gunfx.cpp wispLook): a shot's share of the full
 // wisps (0, the default: it leaves none), their opacity at full (before Muzzle Wisp Opacity) and its barrels (1 or 2:
 // one wisp each). Data only (weapons.txt), no menu row.
 QVR_WEAPON_KEY(GunfxWispCharge, "fx_gfx_wisp_charge")
 QVR_WEAPON_KEY(GunfxWispAlpha, "fx_gfx_wisp_alpha")
 QVR_WEAPON_KEY(GunfxWispBarrels, "fx_gfx_wisp_barrels")
-// The weapon's barrel heat (ROUND23.md, "Barrel heat settings"; Weapon Offsets > Effects; vr_gunfx.cpp heatShot,
+// The weapon's barrel heat (archive/ROUND23.md, "Barrel heat settings"; Weapon Offsets > Effects; vr_gunfx.cpp heatShot,
 // heatCool): times the heat its shots add (Weapon Effects' Heat-Up Time divided by it; 0: it never heats) and times
 // Weapon Effects' Cool-Down Time (0: it cools at once). 1 by default (weapons.txt's defaults). New cvars: no migration.
 QVR_WEAPON_KEY(GunfxHeat, "fx_gfx_heat")
 QVR_WEAPON_KEY(GunfxCool, "fx_gfx_cool")
-// The weapon's barrel glow's length (ROUND23.md, "Barrel glow on the metal"; Weapon Offsets > Effects, Barrel Glow
+// The weapon's barrel glow's length (archive/ROUND23.md, "Barrel glow on the metal"; Weapon Offsets > Effects, Barrel Glow
 // Length; vr_hotblade.cpp barrelBlade): the share of the gun's length (its grip to its muzzle, along the barrel) that
 // glows when hot, from the muzzle back, fading out towards its far end. 0.5 by default (weapons.txt's defaults).
 QVR_WEAPON_KEY(GunfxBarrel, "fx_gfx_barrel")
-// The weapon's barrel mask (ROUND23.md, "Barrel glow: the fire frames, the revolver, a painted barrel"; Weapon Offsets >
+// The weapon's barrel mask (archive/ROUND23.md, "Barrel glow: the fire frames, the revolver, a painted barrel"; Weapon Offsets >
 // Effects, Paint Barrel Mask; vr_barrelmask.hpp): the triangles of its model that glow when hot, "<triangles>:<bits>"
 // (pre-marked in weapons.txt by Misc/quakevr/barrel_masks.py); "0" (the default): none, the glow's ramp alone.
 QVR_WEAPON_KEY(GunfxBarrelMask, "fx_gfx_mask")
@@ -518,7 +518,7 @@ QVR_WEAPON_KEY(ReloadHoldCurlIndex, "reload_hold_curl_index")
 QVR_WEAPON_KEY(ReloadHoldCurlMiddle, "reload_hold_curl_middle")
 QVR_WEAPON_KEY(ReloadHoldCurlRing, "reload_hold_curl_ring")
 QVR_WEAPON_KEY(ReloadHoldCurlPinky, "reload_hold_curl_pinky")
-// Embedded blades (ROUND23.md, "Embedded blades"; vr_axestick.cpp): how the weapon sticks in what it meets: 0 not at all,
+// Embedded blades (archive/ROUND23.md, "Embedded blades"; vr_axestick.cpp): how the weapon sticks in what it meets: 0 not at all,
 // 1 by its point (its tip: the Muzzle anchor and offset; its line from the hand there; the blade's start: BladeFrom), 2 by
 // its edge. An edge's weapon: its blades' edges in its model's own space (an alias model's vertices as scale * v +
 // scale_origin): each one's ends (A, B) and the way it faces (O: out of the edge, square to it, in the blade's plane), the
@@ -568,7 +568,7 @@ QVR_WEAPON_KEY(EmbedButtZ, "em_butt_z")
 QVR_WEAPON_KEY(WpnTextFont, "wpntxt_font")
 QVR_WEAPON_KEY(WpnTextShiftX, "wpntxt_tx")
 QVR_WEAPON_KEY(WpnTextShiftY, "wpntxt_ty")
-// The reverse ("blade down") grip (ROUND25.md, "revgrip"; vr_view_weapon.cpp reverseTurn): whether the weapon may be held
+// The reverse ("blade down") grip (archive/ROUND25.md, "revgrip"; vr_view_weapon.cpp reverseTurn): whether the weapon may be held
 // so (1: the swords and the dagger in weapons.txt; the QC asks by weapondrawnpose 43 as a hand takes it), and, held so, the
 // weapon moved (units: x forward, y left, z up in the hand's frame, the off hand mirrored) and turned (degrees) on top of
 // the half turn, the thumb laid along the top of the fist (over the pommel: 1) and its curl's tweak (a share, as
@@ -582,7 +582,7 @@ QVR_WEAPON_KEY(RevYaw, "rev_yaw")
 QVR_WEAPON_KEY(RevRoll, "rev_roll")
 QVR_WEAPON_KEY(RevThumbTop, "rev_thumb_top")
 QVR_WEAPON_KEY(RevThumbBias, "rev_thumb_bias")
-// The flip grip (ROUND25.md, "flipgrip"): held reversed, the second hand on a grip hotspot holds it as on the upright weapon, turned
+// The flip grip (archive/ROUND25.md, "flipgrip"): held reversed, the second hand on a grip hotspot holds it as on the upright weapon, turned
 // with it (the same hotspot); this moves (units, as the hotspot's Held Hand X/Y/Z) and turns (degrees, its Pitch/Yaw/Roll) that
 // hand as drawn on top, only while reversed. New keys: no migration.
 QVR_WEAPON_KEY(RevHelpX, "rev_2h_vx")
@@ -591,7 +591,7 @@ QVR_WEAPON_KEY(RevHelpZ, "rev_2h_vz")
 QVR_WEAPON_KEY(RevHelpPitch, "rev_2h_vpitch")
 QVR_WEAPON_KEY(RevHelpYaw, "rev_2h_vyaw")
 QVR_WEAPON_KEY(RevHelpRoll, "rev_2h_vroll")
-// Flat-screen aim (the right mouse button, vr_flatsight.cpp; ROUND25.md, "flat1115b"). fsight_mode: 0 the ironsight (the
+// Flat-screen aim (the right mouse button, vr_flatsight.cpp; archive/ROUND25.md, "flat1115b"). fsight_mode: 0 the ironsight (the
 // gun brought onto its sight line, the crosshair faded out), 1 zoom (the ironsight's narrowing of the view alone: the gun
 // stays in its pose and the crosshair stays). Zoom for the guns with no sights of their own to look down (weapons.txt:
 // the nailguns, the grenade, rocket and proximity launchers, the laser cannon, the grapple). The ironsight's place for this

@@ -277,6 +277,13 @@ Replace these markers with the real API once it lands, and delete this list:
   entity is still the `int` byte offset, a string `int` (`QSTR(ofs, "text")` for constants), typed functions
   `float qc::f (float a, glm::vec3 b)` called `QC(s, qc::f, a, b)`, the table's thunks `qct::f` (OFS_PARM* in), builtins
   `QBUILTIN*(s, qb::name, args)` (OFS_PARM* still), function values `QCALLD*`. The rest of this list stays open.
+- *Settled by qcconv2 (QC_TO_CPP.md section 8, "qcconv2"):* a typed function is called as itself and returns its
+  value (`t0 = d * qc::VR_AG_Speed();`, `return QRET(t0);`); no statement numbers in calls (`QBUILTIN(qb::name,
+  args)`, `QCALLD(fv, args)`); hot builtins are C++ functions in `namespace qbi` (`qbi::cvar_hget(h)`, `qbi::vlen(v)`,
+  `qbi::max_(a, b)`, sin/cos/sqrt/floor/ceil/fabs/rint/normalize/min/random): a new builtin worth calling straight
+  gets a `qbi::` function (its PF_* exactly) and a row in qcc_cpp.c's `cg_bis`; `a && b` is C++'s again, whole-number
+  chains are `switch (qcpp_case(x))`. Off MSVC the game code builds with `-fno-strict-aliasing` (fields are read and
+  written as floats and ints).
 - the entity type (`edict_t*` vs a handle), `Ent`, and the globals struct (`g.self`, `g.time`) and its scoped self swap;
 - the function-pointer type for think/touch/use and the table's registration macro; the thunk for engine -> game calls;
 - `QcFn`, `<Flags>`, `<EntRange>`, `<ThinkFn>`, `<SelfScope>`, `<G>`, `<Ent>` placeholders in section 2;

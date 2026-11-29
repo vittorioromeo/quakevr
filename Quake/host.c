@@ -61,7 +61,7 @@ jmp_buf 	host_abortserver;
 
 byte		*host_colormap;
 double	host_netinterval; // QVR: double (a float's 1/72 is a little over it: an exact 1/72 s frame never reached it)
-// QVR: the server's fixed tick (ROUND21.md, "Server tick rate"): 1 runs the server in ticks of host_netinterval (1/72
+// QVR: the server's fixed tick (archive/ROUND21.md, "Server tick rate"): 1 runs the server in ticks of host_netinterval (1/72
 // s) at any frame rate, the leftover time carried, several ticks in a frame that's behind; 0 the old way (a server
 // frame once 1/72 s had built up, given all of it: half the headset's rate at 72, 80, 90 or 144 Hz).
 cvar_t	host_fixedtick = {"host_fixedtick", "1", CVAR_NONE};
@@ -1612,7 +1612,7 @@ void _Host_Frame (double time)
 	if (VR_FixedClockStarts () > 0.0) // QVR: (fixed frames on before this frame: its time is already the fixed one)
 		Host_FixedClockStart (&accumtime, 0.0);
 
-	// QVR: while the queued shaders compile (gl_shaders.c, QUEST_PLAN.md 6zi) the frames show the loading panel alone and
+	// QVR: while the queued shaders compile (gl_shaders.c, QUEST_OPTIMISATIONS.md 6zi) the frames show the loading panel alone and
 	// no time passes (nor a random number drawn): what follows is the same however long the compile took
 	shaderwait = GL_ShadersPending ();
 	if (!shaderwait)
@@ -1876,7 +1876,7 @@ Host_Init
 */
 void Host_Init (void)
 {
-	// QVR: no big block for the hunk any more (-heapsize, -minmemory: ignored): the hunk is the heap (ROUND25.md, "nohunk")
+	// QVR: no big block for the hunk any more (-heapsize, -minmemory: ignored): the hunk is the heap (archive/ROUND25.md, "nohunk")
 	VR_StepBegin ("filesystem (paks, game dirs)"); // QVR: the start-up trace (vr_startlog.cpp; this stage's VR_TimeMark ends it)
 	Memory_Init ();
 	AsyncQueue_Init (&async_queue, 1024);
@@ -1995,7 +1995,7 @@ void Host_Init (void)
 			cmd_before_stuffcmds = "vr_quest_check\n";
 		VR_AndroidDataCheck (); // QVR: the game data's version stamp (Setup's) against the app's (vr_android.cpp)
 		// QVR: both after the configs, before the command line's +map/+exec (cmd.c Cmd_StuffCmds_f; they ran after
-		// them all, a +exec'd file's waits too: the guard's rows missed a scripted session, QUEST_PLAN.md 6zk)
+		// them all, a +exec'd file's waits too: the guard's rows missed a scripted session, QUEST_OPTIMISATIONS.md 6zk)
 	}
 
 	if (cls.state == ca_dedicated)

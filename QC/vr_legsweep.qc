@@ -1,4 +1,4 @@
-// vr_legsweep.qc -- the leg sweep (Combat > Knockdowns > Leg Sweep; docs/vr-port/ROUND22.md, "Leg sweep"). The engine
+// vr_legsweep.qc -- the leg sweep (Combat > Knockdowns > Leg Sweep; docs/vr-port/archive/ROUND22.md, "Leg sweep"). The engine
 // (vr_legsweep.cpp) finds a staff-like thing in a hand swept level and fast enough through a humanoid's lower legs, and
 // calls this to knock it down; its fall (its feet swept along, its body over the other way) is the engine's too
 // (vr_foegrab.cpp sweepDown).

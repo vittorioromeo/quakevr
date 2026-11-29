@@ -1,6 +1,6 @@
 #!/bin/bash
 # teleporter_edges_test.sh <agent> [clip|push|held|cross|grab|cull|particles|quake|head|recursion|ragdoll|corpse|monster|all, comma-separated]: headless checks of the teleporter edge cases in
-# vrteleporters (ROUND21.md, "Teleporters: exits on their gates, props through, held objects, the force grab's beam"), with
+# vrteleporters (archive/ROUND21.md, "Teleporters: exits on their gates, props through, held objects, the force grab's beam"), with
 # the agent kit (C:/OHWorkspace/qvr-kit). Each section prints one line or a few, with what it must say.
 #   clip   a crate resting where a gate's exit used to stand (48 out of the north gallery's wall), paired exits off and
 #          on: never drawn cut (0 frames); one straddling the flush player gate: cut (a positive control)

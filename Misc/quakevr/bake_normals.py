@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # bake_normals.py -- bakes the normal maps of Quake VR's own models from their model files as they are now (round 21,
-# "Baked normal maps" in docs/vr-port/ROUND21.md): the jointed hand, the body (its three builds share one map; the
+# "Baked normal maps" in docs/vr-port/archive/ROUND21.md): the jointed hand, the body (its three builds share one map; the
 # armoured torso has its own), the generated models (flashlight, wrist gadget and strap, shell, holster, pauldrons)
 # and the view models (v_*.mdl):
 #   quakevr/progs/hand_rig_00_00_norm.png                all four hand skins

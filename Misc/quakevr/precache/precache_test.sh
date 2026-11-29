@@ -1,5 +1,5 @@
 #!/bin/bash
-# precache_test.sh <agent> [cases] -- saved games and the model precache list (ROUND21.md, "Saved games' models"):
+# precache_test.sh <agent> [cases] -- saved games and the model precache list (archive/ROUND21.md, "Saved games' models"):
 # vr_model_check after each step (every entity's .modelindex against its .model; the client's list against the
 # server's: "0 wrong; client: 0 wrong" is a pass). Each case in the firing range:
 #   dummy    a save, the training dummy turned into a vore (its models precached late), another save; both loaded with

@@ -1,4 +1,4 @@
-// vr_dents.hpp -- flesh dents (vr_gore_dents; ROUND22.md, "Flesh dents"): where a bullet, a pellet, a nail, a blade or
+// vr_dents.hpp -- flesh dents (vr_gore_dents; archive/ROUND22.md, "Flesh dents"): where a bullet, a pellet, a nail, a blade or
 // a blast struck a monster or a corpse, its surface pushed in, a crater of raw flesh with a bloody rim.
 //
 // Each body keeps its dents (vr_gore_dents_max, the oldest merged away) in its model's rest pose (pose 0, model units):

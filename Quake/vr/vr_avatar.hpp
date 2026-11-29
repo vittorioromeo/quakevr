@@ -47,7 +47,7 @@ struct Torso
 void restShoulders(const hands::State& s, glm::vec3 out[2]);
 // For its scope, the body solved (torso, restShoulders) without flat-screen play's slide in it -- the trunk's lean back about
 // the neck, the neck back -- as he crouches at the same eye: the slide's arms posed as crouched, riding the eye
-// (flatplay::poseHands, vr_flat_slide_arms; ROUND24.md, "Flat slide: the arms ride the eye"). `on` false: nothing.
+// (flatplay::poseHands, vr_flat_slide_arms; archive/ROUND24.md, "Flat slide: the arms ride the eye"). `on` false: nothing.
 struct SlideOff
 {
     explicit SlideOff(bool on);
@@ -63,7 +63,7 @@ struct SlideOff
 // Any of the slide in the body's pose now (sliding, or easing out of it).
 [[nodiscard]] bool slideIn();
 
-// The crouched pose's share (vr_body_crouch_*; ROUND21.md, "Crouched pose"): vr_body_crouch_pose_strength times the
+// The crouched pose's share (vr_body_crouch_*; archive/ROUND21.md, "Crouched pose"): vr_body_crouch_pose_strength times the
 // crouch's depth (0 standing, 1 the pelvis at squatting height; vr_body_crouch_preview, 0..1, instead) to the power
 // vr_body_crouch_pose_curve. crouchPoseShare(s) solves the torso for it.
 [[nodiscard]] float crouchPoseWeight(float depth);
@@ -340,6 +340,9 @@ glm::vec3 poseOther(int player, const Subject& who, const hands::State& s, qmode
     const HandPose handPoses[2]);
 // Player `player`'s body as posed this frame (false: not posed this frame), and its shoulders (the pauldrons).
 [[nodiscard]] bool otherSkeleton(int player, Skeleton& out);
+// The same as seat `seatIndex` (0..3) posed it, this frame or the last, whichever seat runs now (the tests: seat 1's view of
+// seat 2's player, vr_flatcrouchads_test seat).
+[[nodiscard]] bool seatOtherSkeleton(int seatIndex, int player, Skeleton& out);
 // Player `player`'s body's pitch as posed this frame (degrees forward; lying: 0 .. 1 how far laid down; sliding: 0 .. 1
 // its slide pose's share), false: not posed. ownPitch: your own body's, as last posed.
 [[nodiscard]] bool otherPitch(int player, float& angle, float& lying, float& sliding);
@@ -353,7 +356,7 @@ glm::vec3 poseOther(int player, const Subject& who, const hands::State& s, qmode
 // The same body carried by the head's move since it was posed, to under `head` (this frame's hands::State::head): for
 // what is placed before this frame's body is posed (flatplay::drawnOffset's arm hold, flatsight's helping hand). The body
 // as drawn is a frame old there, and a frame's move (a slide at 400 u/s, a long frame) is units: a frame-time-dependent
-// offset, jitter (measured 2026-11-10, ROUND24.md "Slide jitter"). Its pose is the old one; its place is this frame's.
+// offset, jitter (measured 2026-11-10, archive/ROUND24.md "Slide jitter"). Its pose is the old one; its place is this frame's.
 [[nodiscard]] bool skeletonUnder(const glm::vec3& head, Skeleton& out);
 
 // The drawn body as last posed, skinned here as the shader does (world units, the eye views' collapsed neck and head), for a

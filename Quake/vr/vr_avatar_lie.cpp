@@ -1,9 +1,9 @@
-// vr_avatar_lie.cpp -- the lying body's probe (ROUND24.md, "Lying body: slide and prone, on the floor"): the local body
+// vr_avatar_lie.cpp -- the lying body's probe (archive/ROUND24.md, "Lying body: slide and prone, on the floor"): the local body
 // as last posed (avatar::pose captures it while a report or the test asks), measured against the real floor under the
 // player and the drawn eye. vr_body_lie_report prints it once; vr_body_lie_test lies down, gets up and slides (a
 // flat-screen game you host, a long gun held, the script holding +forward) and checks the pose: the trunk on the floor
 // lying down, the legs straight, the feet on the floor, the holsters and pouches carried with the body (never in front
-// of the camera), sliding with no two-handed stance turn and no walk bob. Since "Lying body 2" (ROUND24.md): flat, the
+// of the camera), sliding with no two-handed stance turn and no walk bob. Since "Lying body 2" (archive/ROUND24.md): flat, the
 // chest low, the knees and feet resting on the floor (not sunk), the shotgun sighted lying down with its elbows under
 // the eye; the slide's buttocks on the floor, the hips' holsters by the legs, the ammo pouch at the belt, the hips
 // eased round after a turn of the view past the legs' most twist. Prints "body_lie_test: N passed, M failed".
@@ -16,6 +16,7 @@
 #include "vr_engine.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatsight.hpp"
 #include "vr_hull.hpp"
 #include "vr_progs.hpp"
 #include "vr_slidesound.hpp"
@@ -24,7 +25,9 @@
 #include "vr_units.hpp"
 
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -798,6 +801,348 @@ void slideBackTest_f()
     sbPlace();
 }
 
+// vr_flatcrouchlean_test [shot] (crouchlean, his words 2026-11-30: "Leaning while crouched seems to put the player in a
+// very extreme angle that looks bad both in first person and third person, please fix that without affecting upright
+// leaning"): flat-screen, standing still on open floor (a game you host): upright straight, upright leant right (full),
+// crouched straight, crouched leant right; each settled, then the eye's lean (sideways, down, the view's roll) and the
+// drawn trunk's sideways tilt (the pelvis to the neck, and the chest to the head: degrees off the body's upright plane)
+// and the neck's place beside the pelvis. Checks: upright the lean is the settings' (vr_flat_lean_dist / _angle); crouched
+// the trunk's added tilt is no more than upright's, the eye moves no further and the view rolls no more than upright
+// (vr_flat_lean_crouch_*). The upright lines print 4 decimals: the same numbers before and after a change prove upright
+// lean untouched. "shot": a screenshot at each of the four. Prints "flatcrouchlean: N passed, M failed".
+struct CrouchLeanMeasure
+{
+    float eyeSide{0.f}, eyeDrop{0.f}, roll{0.f}; // flatmove's lean: the eye's move (units) and the view's roll (degrees)
+    float trunkTilt{0.f}, upperTilt{0.f};        // degrees: pelvis->neck, chest->head, sideways (+ right)
+    float neckSide{0.f};                         // the neck beside the pelvis (units, + right)
+    float pelvisSide{0.f};                       // the pelvis beside the box's middle (units, + right)
+    float neckOverFloor{0.f};
+    float trunkOffUp{0.f}, upperOffUp{0.f}; // the same two, degrees off straight up (the crouch's forward tilt in it)
+};
+
+struct CrouchLeanTest
+{
+    int phase{0}; // 0 off; 1 upright straight, 2 upright leant, 3 crouched straight, 4 crouched leant; 99 verdict
+    double phaseAt{0.0};
+    int settle{0};
+    bool shot{false};
+    testkit::Tally tally;
+    CrouchLeanMeasure m[4];
+};
+CrouchLeanTest clt; // seat-shared: a test's own (one at a time, the local body)
+
+[[nodiscard]] float sideTiltDeg(const glm::vec3& v, const glm::vec3& right)
+{
+    const float len = glm::length(v);
+    return len > 1e-4f ? glm::degrees(za::asin(za::clamp(glm::dot(v, right) / len, -1.f, 1.f))) : 0.f;
+}
+
+[[nodiscard]] CrouchLeanMeasure crouchLeanMeasure()
+{
+    CrouchLeanMeasure m;
+    const Body& b = probe.body;
+    glm::vec3 fwd, right, up;
+    hands::angleVectors({0.f, cl.viewangles[YAW], 0.f}, fwd, right, up);
+    const glm::vec3 shift = flatmove::leanShift();
+    m.eyeSide = glm::dot(shift, right);
+    m.eyeDrop = -shift.z;
+    m.roll = flatmove::leanRoll();
+    m.trunkTilt = sideTiltDeg(b.bones[Neck].pos - b.bones[Pelvis].pos, right);
+    m.upperTilt = sideTiltDeg(b.bones[Head].pos - b.bones[Chest].pos, right);
+    m.neckSide = glm::dot(b.bones[Neck].pos - b.bones[Pelvis].pos, right);
+    m.trunkOffUp = angleDeg(b.bones[Neck].pos - b.bones[Pelvis].pos, UP);
+    m.upperOffUp = angleDeg(b.bones[Head].pos - b.bones[Chest].pos, UP);
+    const glm::vec3 org{cl_entities[cl.viewentity].origin[0], cl_entities[cl.viewentity].origin[1], cl_entities[cl.viewentity].origin[2]};
+    m.pelvisSide = glm::dot(b.bones[Pelvis].pos - org, right);
+    m.neckOverFloor = b.bones[Neck].pos.z - floorUnder(org);
+    return m;
+}
+
+void cltCheck(bool ok, const char* fmt, ...)
+{
+    char line[320];
+    va_list args;
+    va_start(args, fmt);
+    q_vsnprintf(line, sizeof(line), fmt, args);
+    va_end(args);
+    if(ok)
+    {
+        Con_Printf("flatcrouchlean: PASS %s\n", line);
+    }
+    clt.tally.check(ok, "flatcrouchlean", line);
+}
+
+void cltNext(int phase)
+{
+    clt.phase = phase;
+    clt.phaseAt = vr_gametime;
+    clt.settle = 0;
+}
+
+void crouchLeanFrame()
+{
+    if(clt.phase == 0)
+    {
+        return;
+    }
+    if(clt.phase != 99 && (!progs::localPlayer() || !flatplay::active()))
+    {
+        cltCheck(false, "a flat-screen game you host is needed");
+        cltNext(99);
+    }
+    if(clt.phase != 99 && vr_gametime - clt.phaseAt > 8.0)
+    {
+        cltCheck(false, "timed out in step %d (crouch %.2f, lean %.2f)", clt.phase, flatplay::crouchRatio(), flatmove::leanShare());
+        cltNext(99);
+    }
+    static constexpr const char* names[4] = {"upright straight", "upright leant", "crouched straight", "crouched leant"};
+    static constexpr const char* after[4] = {"+flatleanright\n", "-flatleanright\n+flatcrouch\n", "+flatleanright\n", ""};
+    if(clt.phase >= 1 && clt.phase <= 4)
+    {
+        const int i = clt.phase - 1;
+        const bool crouched = i >= 2, leant = i == 1 || i == 3;
+        const bool there = (crouched ? flatplay::crouchRatio() >= 1.f : flatplay::crouchRatio() <= 0.f) &&
+                           (leant ? flatmove::leanShare() >= 0.9999f : za::abs(flatmove::leanShare()) <= 1e-4f);
+        clt.settle = there ? clt.settle + 1 : 0;
+        if(clt.settle < 30)
+        {
+            return;
+        }
+        const CrouchLeanMeasure m = clt.m[i] = crouchLeanMeasure();
+        Con_Printf("flatcrouchlean: %s: eye side %.4f down %.4f roll %.4f; trunk tilt %.4f deg (%.4f off vertical), upper %.4f deg "
+                   "(%.4f); neck %.4f beside the pelvis, pelvis %.4f beside the box, neck %.4f over the floor\n",
+            names[i], m.eyeSide, m.eyeDrop, m.roll, m.trunkTilt, m.trunkOffUp, m.upperTilt, m.upperOffUp, m.neckSide, m.pelvisSide,
+            m.neckOverFloor);
+        Cbuf_InsertText(after[i]);
+        if(clt.shot)
+        {
+            Cbuf_InsertText("screenshot\n"); // (in front of the keys: the pose measured, before they change it)
+        }
+        cltNext(clt.phase == 4 ? 5 : clt.phase + 1);
+        return;
+    }
+    if(clt.phase == 5)
+    {
+        const CrouchLeanMeasure* m = clt.m;
+        const float upTilt = m[1].trunkTilt - m[0].trunkTilt, crTilt = m[3].trunkTilt - m[2].trunkTilt;
+        const float upUpper = m[1].upperTilt - m[0].upperTilt, crUpper = m[3].upperTilt - m[2].upperTilt;
+        cltCheck(za::abs(m[1].eyeSide - vr_flat_lean_dist.value) < 0.01f && za::abs(m[1].roll - vr_flat_lean_angle.value) < 0.01f,
+            "upright: the eye %.2f to the side, the view rolled %.2f (vr_flat_lean_dist %g, vr_flat_lean_angle %g)", m[1].eyeSide,
+            m[1].roll, vr_flat_lean_dist.value, vr_flat_lean_angle.value);
+        cltCheck(crTilt <= upTilt + 0.5f && crUpper <= upUpper + 0.5f,
+            "crouched: the trunk tilts no more than upright (pelvis to neck %.1f deg, upright %.1f; chest to head %.1f, upright %.1f)",
+            crTilt, upTilt, crUpper, upUpper);
+        cltCheck(m[3].eyeSide <= m[1].eyeSide + 0.01f && m[3].roll <= m[1].roll + 0.01f,
+            "crouched: the eye moves no further, the view rolls no more than upright (%.1f units, %.1f deg; upright %.1f, %.1f)",
+            m[3].eyeSide, m[3].roll, m[1].eyeSide, m[1].roll);
+        Cbuf_InsertText("-flatleanright\n-flatcrouch\n");
+        cltNext(99);
+        return;
+    }
+    if(clt.phase == 99)
+    {
+        Cbuf_InsertText("-flatleanright\n-flatcrouch\n");
+        clt.tally.verdict("flatcrouchlean");
+        clt = CrouchLeanTest{};
+        probe.armed = test.phase != 0 || sb.phase != 0;
+    }
+}
+
+void crouchLeanTest_f()
+{
+    clt = CrouchLeanTest{};
+    clt.shot = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shot");
+    probe.armed = true;
+    cltNext(1);
+}
+
+// vr_flatcrouchads_test [shot] (crouchads, his words 2026-11-30: "There also was a regression in the flatscreen crouch ADS
+// pose, as you can see from the screenshots the elbow/arms are all crooked and in unnatural positions"): flat-screen, a
+// two-handed gun held, on the sights (vr_flat_aim 1), standing still: upright, then crouched; each settled, both arms of
+// the drawn body: the elbow's bend (degrees, 0 straight), the elbow over the shoulder (units, + above) and the upper arm off
+// straight down (degrees). Checks: each arm's elbow no higher than its shoulder plus a little, its bend and upper arm in a
+// natural range, and crouched within a margin of upright (the crouched sights pose is the upright one, lower). Run it with
+// vr_flat_tp 1 (vr_flat_tp_aim 1) too: the body seen from outside (seenAds). Prints "flatcrouchads: N passed, M failed".
+struct CrouchAdsArm
+{
+    float bend{0.f}, rise{0.f}, upperOffDown{0.f};
+    glm::vec3 wristOff{0.f}; // the wrist off the shoulder: ahead, out at the arm's side, up (units)
+};
+
+struct CrouchAdsTest
+{
+    int phase{0}; // 0 off; 1 upright, 2 crouched; 3 the checks; 99 verdict
+    double phaseAt{0.0};
+    int settle{0};
+    bool shot{false};
+    int seatSlot{-1}; // "seat": seat 2's player (its server slot), measured as seat 1 sees him (otherSkeleton)
+    testkit::Tally tally;
+    CrouchAdsArm arm[2][2]; // [stance][side 0 left, 1 right]
+};
+CrouchAdsTest cat; // seat-shared: a test's own (one at a time, the local body)
+
+[[nodiscard]] CrouchAdsArm crouchAdsArm(int side)
+{
+    const Body& b = probe.body;
+    const int clav = side == 0 ? ClavicleL : ClavicleR;
+    glm::vec3 sh = b.bones[clav + 1].pos, el = b.bones[clav + 2].pos, wr = b.bones[clav + 3].pos;
+    if(Skeleton k; cat.seatSlot >= 0 && seatOtherSkeleton(0, cat.seatSlot + 1, k))
+    {
+        sh = k.shoulder[side];
+        el = k.elbow[side];
+        wr = k.wrist[side];
+    }
+    CrouchAdsArm a;
+    a.bend = angleDeg(el - sh, wr - el);
+    a.rise = el.z - sh.z;
+    a.upperOffDown = angleDeg(el - sh, -UP);
+    const glm::vec3 out = side == 0 ? b.left : -b.left;
+    a.wristOff = glm::vec3{glm::dot(wr - sh, b.fwd), glm::dot(wr - sh, out), wr.z - sh.z};
+    return a;
+}
+
+void catCheck(bool ok, const char* fmt, ...)
+{
+    char line[320];
+    va_list args;
+    va_start(args, fmt);
+    q_vsnprintf(line, sizeof(line), fmt, args);
+    va_end(args);
+    if(ok)
+    {
+        Con_Printf("flatcrouchads: PASS %s\n", line);
+    }
+    cat.tally.check(ok, "flatcrouchads", line);
+}
+
+void catNext(int phase)
+{
+    cat.phase = phase;
+    cat.phaseAt = vr_gametime;
+    cat.settle = 0;
+}
+
+void crouchAdsFrame()
+{
+    if(cat.phase == 0)
+    {
+        return;
+    }
+    if(cat.phase != 99 && (!progs::localPlayer() || !flatplay::active()))
+    {
+        catCheck(false, "a flat-screen game you host is needed");
+        catNext(99);
+    }
+    if(cat.phase != 99 && vr_gametime - cat.phaseAt > 8.0)
+    {
+        Skeleton k;
+        catCheck(false, "timed out in step %d (crouch %.2f, sights %.2f; bodies posed of players 1-4: %d %d %d %d)", cat.phase,
+            flatplay::crouchRatio(), flatsight::adsShare(), seatOtherSkeleton(0, 1, k) ? 1 : 0, seatOtherSkeleton(0, 2, k) ? 1 : 0,
+            seatOtherSkeleton(0, 3, k) ? 1 : 0, seatOtherSkeleton(0, 4, k) ? 1 : 0);
+        catNext(99);
+    }
+    static constexpr const char* names[2] = {"upright", "crouched"};
+    if(cat.phase == 1 || cat.phase == 2)
+    {
+        const int i = cat.phase - 1;
+        // (seat 2's own sights and crouch are its seat's: from seat 1, 1.5 s of game time on its commands, the sights'
+        // and the crouch's eases a few times over)
+        Skeleton k;
+        const bool there = cat.seatSlot >= 0 ? vr_gametime - cat.phaseAt > 1.5 && seatOtherSkeleton(0, cat.seatSlot + 1, k)
+                                             : flatsight::adsShare() >= 0.9999f &&
+                                                   (i == 1 ? flatplay::crouchRatio() >= 1.f : flatplay::crouchRatio() <= 0.f);
+        cat.settle = there ? cat.settle + 1 : 0;
+        if(cat.settle < 40)
+        {
+            return;
+        }
+        for(int side = 0; side < 2; side++)
+        {
+            const CrouchAdsArm a = cat.arm[i][side] = crouchAdsArm(side);
+            Con_Printf("flatcrouchads: %s %s arm: elbow bend %.2f deg, elbow %.2f over the shoulder, upper arm %.2f deg off down; "
+                       "wrist off the shoulder %.1f ahead %.1f out %.1f up, %.1f long\n",
+                names[i], side == 0 ? "left" : "right", a.bend, a.rise, a.upperOffDown, a.wristOff.x, a.wristOff.y, a.wristOff.z,
+                glm::length(a.wristOff));
+        }
+        Cbuf_InsertText(i == 0 ? (cat.seatSlot >= 0 ? "seat 2 +flatcrouch\n" : "+flatcrouch\n") : "");
+        if(cat.shot)
+        {
+            Cbuf_InsertText("screenshot\n");
+        }
+        catNext(cat.phase + 1);
+        return;
+    }
+    if(cat.phase == 3)
+    {
+        for(int side = 0; side < 2; side++)
+        {
+            const CrouchAdsArm& u = cat.arm[0][side];
+            const CrouchAdsArm& c = cat.arm[1][side];
+            const char* s = side == 0 ? "left" : "right";
+            catCheck(c.rise <= 2.f && c.bend >= 15.f && c.bend <= 150.f && c.upperOffDown <= 110.f,
+                "crouched, the %s arm natural: elbow %.1f over the shoulder (at most 2), bend %.0f deg (15..150), upper arm %.0f deg off "
+                "down (at most 110)",
+                s, c.rise, c.bend, c.upperOffDown);
+            catCheck(c.rise <= u.rise + 3.f && za::abs(c.bend - u.bend) <= 30.f && c.upperOffDown <= u.upperOffDown + 25.f,
+                "crouched, the %s arm as upright's: elbow %.1f over the shoulder (upright %.1f), bend %.0f (upright %.0f), upper arm %.0f "
+                "off down (upright %.0f)",
+                s, c.rise, u.rise, c.bend, u.bend, c.upperOffDown, u.upperOffDown);
+        }
+        catNext(99);
+        return;
+    }
+    if(cat.phase == 99)
+    {
+        Cbuf_InsertText(cat.seatSlot >= 0 ? "seat 2 -flatcrouch\nseat 2 vr_flat_aim 0\n" : "-flatcrouch\nvr_flat_aim 0\n");
+        cat.tally.verdict("flatcrouchads");
+        cat = CrouchAdsTest{};
+        probe.armed = test.phase != 0 || sb.phase != 0 || clt.phase != 0;
+    }
+}
+
+void crouchAdsTest_f()
+{
+    cat = CrouchAdsTest{};
+    for(int i = 1; i < Cmd_Argc(); i++)
+    {
+        cat.shot = cat.shot || !q_strcasecmp(Cmd_Argv(i), "shot");
+        cat.seatSlot = !q_strcasecmp(Cmd_Argv(i), "seat") ? 1 : cat.seatSlot;
+    }
+    probe.armed = true;
+    if(cat.seatSlot >= 0)
+    {
+        // Seat 2's player (seat_join first) put 64 units ahead of seat 1, turned to face him: seat 1 sees him from the front.
+        edict_t* me = progs::localPlayer();
+        edict_t* him = cat.seatSlot < svs.maxclients && svs.clients[cat.seatSlot].active ? svs.clients[cat.seatSlot].edict : nullptr;
+        if(!me || !him)
+        {
+            Con_Printf("flatcrouchads: seat 2 is needed (a local coop game, seat_join)\n");
+            cat = CrouchAdsTest{};
+            return;
+        }
+        const progs::ServerVm vm;
+        const float yaw = cl.viewangles[YAW];
+        glm::vec3 fwd, right, up;
+        hands::angleVectors({0.f, yaw, 0.f}, fwd, right, up);
+        for(int k = 0; k < 3; k++)
+        {
+            him->v.origin[k] = me->v.origin[k] + (k < 2 ? fwd[k] * 64.f : 0.f);
+            him->v.velocity[k] = 0.f;
+        }
+        him->v.angles[PITCH] = 0.f;
+        him->v.angles[YAW] = yaw + 180.f;
+        him->v.angles[ROLL] = 0.f;
+        him->v.fixangle = 1.f;
+        SV_LinkEdict(him, false);
+        Cbuf_InsertText("seat 2 -flatcrouch\nseat 2 vr_flat_aim 1\n");
+    }
+    else
+    {
+        Cbuf_InsertText("-flatcrouch\nvr_flat_aim 1\n");
+    }
+    catNext(1);
+}
+
 // vr_body_lie_test [vr]: flat-screen play's lying down and slides; "vr": the headset's lying down (the mock's head).
 void test_f()
 {
@@ -821,6 +1166,8 @@ void captureLieProbe(const Body& b, const hands::State& s)
     probe.frames++;
     testFrame();
     slideBackFrame();
+    crouchLeanFrame();
+    crouchAdsFrame();
 }
 
 void initLie()
@@ -828,6 +1175,8 @@ void initLie()
     Cmd_AddCommand("vr_body_lie_report", report_f);
     Cmd_AddCommand("vr_body_lie_test", test_f);
     Cmd_AddCommand("vr_body_slideback_test", slideBackTest_f);
+    Cmd_AddCommand("vr_flatcrouchlean_test", crouchLeanTest_f);
+    Cmd_AddCommand("vr_flatcrouchads_test", crouchAdsTest_f);
 }
 
 } // namespace qvr::avatar::detail

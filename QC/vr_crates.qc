@@ -1,4 +1,4 @@
-// vr_crates.qc -- wooden crates (docs/vr-port/ROUND21.md, "Wooden crates"). The engine (vr_crates.cpp) finds their
+// vr_crates.qc -- wooden crates (docs/vr-port/archive/ROUND21.md, "Wooden crates"). The engine (vr_crates.cpp) finds their
 // places at map load, by walls and in corners; here they are spawned, at the first server frame of a new map (after the
 // map's own entities, so theirs keep their numbers; before the rocks and bricks, which then keep clear of them; before
 // the baselines), and made physics props as the explosive boxes are: solid Box3D bodies (.vr_rigid 2), pushed, tipped,
@@ -125,7 +125,7 @@ float(entity e) VR_Hit_Metal =
 
 // ----------------------------------------------------------------------------
 // Hits: what a thing is made of, and the impact table's effects and sounds (Quake/vr/vr_impacts.cpp: one row a
-// material hit one way, keys in vr_impact_shared.h; design_review.md proposal 4, ROUND23.md "One impact-effect table").
+// material hit one way, keys in vr_impact_shared.h; design_review.md proposal 4, archive/ROUND23.md "One impact-effect table").
 
 float vr_metal_soundtime; // a shot's ring once a frame (a shotgun's pellets, a nailgun's stream)
 float vr_metal_hits;      // metal hits' sparks sent, wood hits' splinters, AD's blood (ad_spawn_touchblood): tests count them
@@ -405,7 +405,7 @@ void(float xSpeed) VR_SolidProp_Impact =
 };
 
 // ----------------------------------------------------------------------------
-// Overhead slams (NOTES.md vrfiringrange_2026-10-07_23-08-07; ROUND21.md, "Props batch"): a crate or
+// Overhead slams (NOTES.md vrfiringrange_2026-10-07_23-08-07; archive/ROUND21.md, "Props batch"): a crate or
 // a barrel held in both hands over the head (the hands' middle vr_carry_slam_height cm over the eyes or more), then
 // within vr_carry_slam_window s swung down (the hands at vr_carry_slam_speed m/s or more, mostly downwards) onto
 // something (a monster, a prop, a wall, the floor: its box swept a frame and a little ahead) breaks at once, what it met

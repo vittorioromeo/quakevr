@@ -132,7 +132,7 @@ struct QuestExtensions
     float offsetApplied{0.f}; // vr_xr_foveation_offset's, with the level
     XrSwapchain foveated[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
     // C4p: vr_xr_foveation changed while the eye swapchains are in use: the runtime crashed in xrEndFrame after the
-    // update (QUEST_PLAN.md 6v), so the backend makes new swapchains first and the level goes on them before their use.
+    // update (QUEST_OPTIMISATIONS.md 6v), so the backend makes new swapchains first and the level goes on them before their use.
     bool wantNewEyes{false};
     // questcrash: the eye swapchains last made were made foveation-capable (vr_xr_foveation over 0 then). Off makes
     // plain ones: the post-process path into capable (scaled-bin) images with no level crashed the runtime in xrEndFrame
@@ -177,7 +177,7 @@ inline void drainGlErrors()
 // xrEnumerateSwapchainImages, a null read (virtualdesktop-openxr.dll+0x9a668): its OpenGL path takes the swapchain's
 // GL images as made once its D3D11 images are, and reads the first of none. The D3D11 images are fetched before the
 // image structs' type is checked, so an earlier call that failed that check (an API layer's, enumerating the game's
-// swapchain as D3D11 or Vulkan ones) leaves the swapchain in that state (ROUND22.md, "VDXR swapchain crash").
+// swapchain as D3D11 or Vulkan ones) leaves the swapchain in that state (archive/ROUND22.md, "VDXR swapchain crash").
 #ifndef _WIN32
 // Linux: no structured exceptions; a crash inside the runtime is the crash handler's (vr_crash.cpp): never caught here.
 struct Fault
@@ -749,7 +749,7 @@ private:
 
     [[nodiscard]] XrResult suggestList(XrPath profile, const za::Vector<XrActionSuggestedBinding>& list) const;
 
-    // One profile's bindings (1.0.1, ROUND22.md "Controls as if another controller"). A runtime turns a whole suggestion
+    // One profile's bindings (1.0.1, archive/ROUND22.md "Controls as if another controller"). A runtime turns a whole suggestion
     // down for a single path it lacks (XR_ERROR_PATH_UNSUPPORTED), and then plays the controllers as another profile the
     // game bound (Touch as a simple controller: no grips, no A/B). So when the whole is turned down, the bindings are
     // added again one at a time (the grip pose first), each one the runtime turns down dropped and named (qvr_openxr.txt

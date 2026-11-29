@@ -249,7 +249,7 @@ Arena stairs (`vr_arena_test 36`: one foe at a time from 8 floor places up to th
   A slot straight ahead on the mesh is still walked to (round 1 handed that case to Quake's chase). The slot must be on
   his side: a straight walk on the mesh from him to it (a Detour raycast), else he is the aim. Seen through a teleporter,
   the bearing points back at the gate, and a slot behind the exit's face rounded to the walker's own side (or to no
-  mesh): it walked up to the gate and stood facing him through it (ROUND25.md "telesight", scene `nav_tele_sight`).
+  mesh): it walked up to the gate and stood facing him through it (archive/ROUND25.md "telesight", scene `nav_tele_sight`).
 - **vr_nav 0** is untouched (navsteer returns -1 before any of this). Backpedal, sidestep, strafe, the armed humanoids'
   moves don't use movetogoal: unchanged.
 - **Measured** (`vr_nav_crowdtest <s>`: every walker woken onto the player; a stall is a half second moved under 8
@@ -464,10 +464,10 @@ now also waits for the player before its first spawn: it had a program error whe
   end is the mesh under the destination's point (Quake puts the monster's origin there: feet 24 under). A paired gate
   that monsters walk through (`portals::teleporterWalked`: vr_portals_monsters, which walks every gate) must
   also fit the box: its bottom at most a step over the floor (a sill), its height and width the box's (vrteleporters'
-  crate hatch and the sill-32 gate get no links). An unpaired gate (out at a destination marker; walked too since ROUND25.md "portalsall") that
+  crate hatch and the sill-32 gate get no links). An unpaired gate (out at a destination marker; walked too since archive/ROUND25.md "portalsall") that
   the box doesn't fit keeps its touch link: the engine hands a monster to Quake's teleport at the touch where the
   opening is over a sill it can't step onto or too low for it (`monsterCanStepIn`: e1m1's opening is 23 units over the
-  floor; walkers used to press against it and stall, ROUND25.md "onewaytele"). One way: a way back is another trigger's own link. Same link list,
+  floor; walkers used to press against it and stall, archive/ROUND25.md "onewaytele"). One way: a way back is another trigger's own link. Same link list,
   same cost model and same give-up (`vr_nav_link_retry`) as drops and rides; `navVersion` 6 (the gates are in the
   cache key).
 - **Far links in Detour** (vendored, marked `QVR`): Detour joins an off-mesh link's end only to its start tile and its 8
@@ -610,7 +610,7 @@ build / its props' batch not done by its frame: waited N ms`).
   takes ~100 ms (no-LTO), more than 3 frames, so 3 would hitch the main thread on every new size; the walker chases as
   Quake does meanwhile, as before. 0: the old way (when done). The `jobs::parallelFor`s (the map's load, the tiles of a
   batch) block where they run and need none.
-- **Big maps** (2026-11-14, ROUND25.md "perfpicks"): a class's *first* props' batch (the map's props at its start, all
+- **Big maps** (2026-11-14, archive/ROUND25.md "perfpicks"): a class's *first* props' batch (the map's props at its start, all
   its tiles at once: 270-437 ms of the whole pool on ad_tears) lands on `vr_nav_job_frames_first` (45, at least
   `vr_nav_job_frames`), the later ones on `vr_nav_job_frames`; a class's build (or disk read) lands
   `vr_nav_build_frames` + one frame per `vr_nav_build_frames_tris` (10,000) of the map's navmesh triangles (`buildFrames`:
@@ -623,7 +623,7 @@ build / its props' batch not done by its frame: waited N ms`).
 - `vr_nav_info` prints the frame count and the waits (count, total, worst).
 - **Repeatability** (no-LTO; `nav_tele_metric`, which now seeds its map's load too, `cvar sv_random_seed 1`: its
   `vr_bench_seed 1` came after the spawns, so the map's own monsters' first thinks still followed the clock; and
-  `vr_arena_test 43` with `vr_bench_seed 1` before its map): see ROUND25.md "navdet" for the table. Every run of each
+  `vr_arena_test 43` with `vr_bench_seed 1` before its map): see archive/ROUND25.md "navdet" for the table. Every run of each
   is the same (outcome lines identical), alone or two at once; with both tunables 0 they are not.
 - In the tests' fast mode a frame is a few ms of wall time, so the deadlines often wait (a batch 1-50 ms, a build in
   play ~90 ms); at 72-90 Hz in play 3 frames are 33-42 ms and 18 are 200-250 ms, longer than the jobs seen here.

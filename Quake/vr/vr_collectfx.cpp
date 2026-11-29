@@ -1,4 +1,4 @@
-// vr_collectfx.cpp -- what a hand puts away is drawn going in (vr_collect_fx; ROUND21.md, "Put-away transition").
+// vr_collectfx.cpp -- what a hand puts away is drawn going in (vr_collect_fx; archive/ROUND21.md, "Put-away transition").
 //
 // The server takes the thing at once (its pickup, the sounds, the ammo or the key given: nothing waits for this) and
 // tells that player's client (QVR_SVC_COLLECT, QC VR_CollectFx_Send): which hand, at which holster or pouch (the hand's

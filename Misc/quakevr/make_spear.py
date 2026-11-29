@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_spear.py -- the spear (QC VR_SWORDKIND_SPEAR: the knight's sword, WID_SWORD, of its kind; weapon_spear;
-# docs/vr-port/ROUND25.md, "spear"; docs/vr-port/POLEWEAPONS.md): quakevr/progs/v_spear.mdl, built here from scratch (an
+# docs/vr-port/archive/ROUND25.md, "spear"; docs/vr-port/POLEWEAPONS.md): quakevr/progs/v_spear.mdl, built here from scratch (an
 # original design: no model or texture is copied).
 #
 # A plain infantry spear, 1.31 m: an ash shaft (round, 3.9 cm), an iron butt cap (ferrule), a leather wrap where the main

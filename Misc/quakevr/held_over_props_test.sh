@@ -1,6 +1,6 @@
 #!/bin/bash
 # held_over_props_test.sh <agent> -- a prop held low in one hand while walking over boxes lying on the floor
-# (ROUND21.md, "Held props jittered over props on the floor"): a box of shells in the off hand (vr_test_held_pick 11)
+# (archive/ROUND21.md, "Held props jittered over props on the floor"): a box of shells in the off hand (vr_test_held_pick 11)
 # or a wall torch in the main hand, the hand at 0.75 m on the right, 1, 3 and 5 boxes of shells spawned ahead
 # (vr_test_spawn 101), 150 frames walking over them. Per case: the held prop's drawn place in the hand, peak to peak
 # (cm; 0 = steady), the physical prop off its hand's place (cm), and the held-prop wall pushes (vr_debug_carry). Before

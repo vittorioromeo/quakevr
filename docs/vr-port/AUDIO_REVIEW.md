@@ -54,7 +54,7 @@ Effort: S an hour or so, QC or one engine function; M a day, engine work across 
 
 ## Status
 
-| Row | State | What was done (ROUND21.md has each one's notes) |
+| Row | State | What was done (archive/ROUND21.md has each one's notes) |
 |---|---|---|
 | 1 | done (ca888732) | channels 8 and 9 (`CHAN_HAND`, `CHAN_HAND2`, `VRGetHandChannel`): any-free channels from the main and off hand |
 | 2 | done (5a18f374, then the drag) | ragdoll parts and pushable corpses knock as flesh through the physics sounds; dragged, shoved or blown along the floor they scrape softly (`noteBodySlide`: `scrape_soft1..4`, only while the whole body moves 0.4 m/s or more, rate-limited) |

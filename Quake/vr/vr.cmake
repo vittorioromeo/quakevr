@@ -167,6 +167,13 @@ if (QVR_QC_CPP)
 	target_sources(ironwail PRIVATE ${QVR_QCCPP_NAMES})
 	target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/qccpp")
 	set_source_files_properties(${QVR_QCCPP_NAMES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+	# The generated code reads and writes the VM's memory as both floats and ints (a field stored as bits, then
+	# compared as a float: the VM's own loads and stores): no type-based alias analysis, as clang-cl's default on the
+	# PC. (Android's clang assumed an int store could not change a float field: the melee history index read stale
+	# after its increment, ArrayGet*mh_hfar out of bounds on the Quest, qcconv2.)
+	if (NOT MSVC)
+		set_source_files_properties(${QVR_QCCPP_NAMES} PROPERTIES COMPILE_OPTIONS "-fno-strict-aliasing")
+	endif()
 	set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/vr_qccpp.cpp" PROPERTIES COMPILE_DEFINITIONS QVR_QC_CPP)
 endif()
 
@@ -305,7 +312,7 @@ target_link_libraries(ironwail PRIVATE qvr_zancle)
 
 # mimalloc (external/mimalloc/README.md): the process's C heap, malloc/free and new/delete (vr_crtheap.c; new/delete
 # call malloc/free, vr_alloccount.cpp). One C file, src/static.c, includes the others: its own target, qvr_mimalloc, so
-# a change to ironwail's settings leaves it alone (docs/vr-port/ROUND22.md, "Build speed, round 3"), with the settings
+# a change to ironwail's settings leaves it alone (docs/vr-port/archive/ROUND22.md, "Build speed, round 3"), with the settings
 # it had as one of ironwail's files (the configuration's NDEBUG/DEBUG, _WIN32 on Windows). An OBJECT library: its object
 # is linked into the executable itself, not taken from an archive (its definitions must win over the C library's).
 # Windows (clang-cl, the DLL C runtime): vr_crtheap.c defines malloc and the rest and their import pointers (__imp_*), on

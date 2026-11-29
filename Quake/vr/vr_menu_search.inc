@@ -18,7 +18,7 @@
 struct SearchEntry
 {
     za::String label;     // the row's label, or the page's title
-    za::String path;      // the pages above it, from its root (menuRoots): "Advanced VR Options > Combat"
+    za::String path;      // the pages above it, from its root (menuRoots): "Advanced Options > Combat"
     za::String lowLabel;  // lower case, for matching
     za::String lowHelp;
     za::String lowPath;
@@ -152,14 +152,18 @@ void searchLoadRecent()
         }
         if(!line.empty() && static_cast<int>(search.recent.size()) < searchRecentMax)
         {
-            // Saved when the Advanced VR Options were under the VR Settings (a link there before): their own tree now.
-            const za::StringView under{"VR Settings > Advanced VR Options"};
+            // Saved under the page's old name, "Advanced VR Options" (renamed Advanced Options, his words 2026-11-30),
+            // maybe from when it was under the VR Settings (a link there before): its own tree now.
+            const za::StringView oldNames[]{"Options > Advanced VR Options", "Advanced VR Options"};
             const za::SizeT bar = line.find('|');
-            if(bar != za::StringView::nPos && line.substrByPosLen(bar + 1).startsWith(under))
+            for(const za::StringView old : oldNames)
             {
-                search.recent.emplaceBack(za::String{line.substrByPosLen(0, bar + 1)} +
-                                          za::String{line.substrByPosLen(bar + 1 + 14)}); // (less "VR Settings > ")
-                return;
+                if(bar != za::StringView::nPos && line.substrByPosLen(bar + 1).startsWith(old))
+                {
+                    search.recent.emplaceBack(za::String{line.substrByPosLen(0, bar + 1)} + za::String{"Advanced Options"} +
+                                              za::String{line.substrByPosLen(bar + 1 + old.size())});
+                    return;
+                }
             }
             search.recent.emplaceBack(line);
         }
@@ -438,7 +442,7 @@ void searchNoteRecent(int entry)
     return total;
 }
 
-// Every page reached from the VR Settings or the Advanced VR Options (menuRoots) and every row on it, at Developer (the
+// Every page reached from the VR Settings or the Advanced Options (menuRoots) and every row on it, at Developer (the
 // pages built for it again as they are next shown), with the way there: the links' labels, breadth first (as menu paths,
 // resolvePath).
 void buildSearchIndex()
@@ -493,7 +497,7 @@ void buildSearchIndex()
         return false;
 #endif
     };
-    za::String paths[pageCount]; // to each page, itself included: "Advanced VR Options > Combat"
+    za::String paths[pageCount]; // to each page, itself included: "Advanced Options > Combat"
     for(int q = 0; q < queued; q++)
     {
         const int p = queue[q];
@@ -510,7 +514,7 @@ void buildSearchIndex()
         {
             SearchEntry e;
             e.label = link[p];
-            e.path = isMenuRoot(p) ? za::String{} : paths[from[p]]; // (Advanced VR Options: its own root)
+            e.path = isMenuRoot(p) ? za::String{} : paths[from[p]]; // (Advanced Options: its own root)
             e.page = p;
             e.level = needs[p];
             e.isPage = true;
@@ -1075,7 +1079,7 @@ void drawSearch()
         const float nameSize = za::fmax(5.f, za::fmin(8.f, width / q_max(static_cast<float>(strlen(name)), 1.f)));
         searchText(x0, y + (8.f - nameSize), nameSize, width, name, true);
         za::StringView path{e.path};
-        const za::StringView root{"VR Settings > "};
+        const za::StringView root{"Options > "};
         if(path.startsWith(root) && path.size() > root.size())
         {
             path.removePrefix(root.size());

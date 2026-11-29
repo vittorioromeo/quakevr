@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// Test 46: the armed humanoids' glitch finder (vr_agglitch.cpp; ROUND22.md, "Armed humanoids in motion: the glitch
+// Test 46: the armed humanoids' glitch finder (vr_agglitch.cpp; archive/ROUND22.md, "Armed humanoids in motion: the glitch
 // finder and a robust solve"; Debug > Tests > Armed Humanoids: Glitch Finder). You unseen; each subject in turn (each
 // kind with each weapon class, VR_AGG_Set: fists, a sword, an axe, the guns, a chainsaw, two shotguns, two axes, Mjolnir,
 // a nail pistol) plays
@@ -60,7 +60,7 @@ float(float s) VR_AGG_Set =
     if(s == 9) { vr_agt_weapon2 = WID_SHOTGUN; return WID_SHOTGUN; }
     if(s == 10) { vr_agt_weapon2 = WID_AXE; return WID_AXE; }
     if(s == 11) { return WID_MJOLNIR; }
-    return WID_NAILPISTOL; // (ROUND22.md, "Armed humanoids' shoulders": run with a nail pistol, its arm by the torso)
+    return WID_NAILPISTOL; // (archive/ROUND22.md, "Armed humanoids' shoulders": run with a nail pistol, its arm by the torso)
 };
 
 void(entity attacker, float damage) VR_AGG_TargetPain = { self.health = 100000; };

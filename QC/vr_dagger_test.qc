@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_dagger_test.qc -- the dagger (VR_SWORDKIND_DAGGER: the knight's sword of its kind; ROUND25.md, "The dagger"), by the
+// vr_dagger_test.qc -- the dagger (VR_SWORDKIND_DAGGER: the knight's sword of its kind; archive/ROUND25.md, "The dagger"), by the
 // embedded blades' test machinery (vr_embed_test.qc: VR_EH_Blow, the mock hand's real blows; VR_ET_ThrowSword).
 // `vr_embed_test 40` (map vrtesthall, god, notarget, on your feet in the open), the dagger in the main hand:
 //   0 a swing across a grunt: it hurts it, the dagger still in the hand;

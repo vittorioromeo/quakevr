@@ -49,7 +49,7 @@ left half. `vr_stick_swap 1` swaps only what the sticks do (the right one moves)
 Controllers without some of these: Index has no menu button, so its left B opens the menu. Vive wands use the
 trackpads as sticks and their clicks as A/X, and the right menu button as B. WMR uses the trackpad clicks as A/X
 and the right menu button as B. In menus both sticks navigate, A selects and B goes back. Both sticks clicked
-together open and close the menu on any controller (VR Settings > *Menu Button*, `vr_menu_button`).
+together open and close the menu on any controller (Options > *Menu Button*, `vr_menu_button`).
 
 The defaults live in `quakevr/vr_bindings.cfg`. They are applied once (`vr_bindings_version`) on top of whatever
 config was saved before, including one inherited from `id1`; "Reset to defaults" applies them again.
@@ -60,7 +60,7 @@ Useful settings:
 |---|---|---|
 | `vr_snap_turn` | 0 | degrees per snap; 0 = smooth turning at `vr_turn_speed` |
 | `vr_controller_legacy_pose` | 1 | the hands follow the controller pose the old engine used (SteamVR's raw pose, rebuilt from OpenXR's grip pose for Touch/Quest and Index controllers), so the old tuned offsets line up; 0 uses the grip pose as is |
-| `vr_gunangle`, `vr_offhandpitch` | 70, 40.25 | weapon pitch relative to the controller (70: `vr_defaults.cfg`'s shipped value): Advanced VR > Weapons > Hand/Gun Calibration (both hands at once: VR Settings > Hand Pitch) |
+| `vr_gunangle`, `vr_offhandpitch` | 70, 40.25 | weapon pitch relative to the controller (70: `vr_defaults.cfg`'s shipped value): Advanced Options > Weapons > Hand/Gun Calibration (both hands at once: Options > Hand Pitch) |
 | `vr_world_scale` | 1.2 | |
 | `vr_height_calibration`, `vr_floor_offset` | 1.646, -22 | |
 | `vr_mirror` | 1 | desktop window: 0 off, 1 on (`vr_window_view`: 0 left eye, 1 left smoothed, 2 spectator, 3 both eyes, 4 right eye, 5 right smoothed) |
@@ -84,7 +84,7 @@ after the peak the release came. `developer 1` prints the spawned velocity, grav
 | #67 / #40 hands shaking (frame cap, after a break) | OpenVR pose-timing problems; OpenXR predicts poses for the displayed frame: please confirm |
 | #64, #70, #19, #49, #52 | old engine/renderer (SteamVR keyboard, lighting, animated textures, mission-pack launch, black screen): gone with Ironwail |
 | #12 missing bindings | done: the controller buttons are Quake keys (see Controls) |
-| #20, #14 status bar on the hands | done: on the off hand by default (Options > VR Settings > Status Bar for the main hand) |
+| #20, #14 status bar on the hands | done: on the off hand by default (Options > Options > Status Bar for the main hand) |
 
 ## Voice notes while playing
 
@@ -112,9 +112,9 @@ context and screenshot, ready to paste or to point me at.
 
 ## What to try now
 
-- **The checklist:** Advanced VR Options > Debug > Checklist (also the menus' corner button) lists what to test in
+- **The checklist:** Advanced Options > Debug > Checklist (also the menus' corner button) lists what to test in
   the headset or give feedback on, from `quakevr/checklist.txt`; tick each item as you go.
-- **What changed lately:** [ROUND21.md](ROUND21.md), newest at the end; each section says what to try.
+- **What changed lately:** [archive/ROUND21.md](archive/ROUND21.md), newest at the end; each section says what to try.
 - **What the port does:** [FEATURES.md](../FEATURES.md).
 
 The round logs before round 21 (`ROUND6.md` to `ROUND20.md`) were removed on 2026-10-06; to read one,
@@ -151,7 +151,7 @@ is the most useful thing to send me along with a description. In particular:
   `vr_foreign_configs 1` runs them) and the start's repair (`no grab on the left controller's keys`); Debug >
   Logging > *Restore Controller Bindings* sets them by hand. Your own overrides go in `quakevr\autoexec.cfg`.
 - **A crash:** the log up to the crash, and what you were doing.
-- **Slower than it should be:** VR Settings > Advanced VR Options > Debug > Profiling and Memory: the Profiler
+- **Slower than it should be:** Options > Advanced Options > Debug > Profiling and Memory: the Profiler
   Panel, a CSV Capture and the Memory Log (what each shows: [BENCHMARKS.md](BENCHMARKS.md), "Profiling in the
   game"). Note the time when it felt slower and send the capture.
 

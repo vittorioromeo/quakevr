@@ -193,7 +193,7 @@ a few veins on the back of the hand, the nails with their folds, the pads of the
 and wrinkles painted into the skin, raised or grooved where they are painted. It is baked from the hand's own mesh:
 the knuckles sit over your joints (the rings of vertices at them), the nails and pads follow each finger's bones, so
 an edit of the shape or the proportions carries them along. `Misc/quakevr/bake_normals.py hand` bakes it
-(ROUND21.md, "Baked normal maps").
+(archive/ROUND21.md, "Baked normal maps").
 
 - **Import** shows it on the hand (a Normal Map node into the material's Normal; Blender's tangent frame is a little
   different from the game's: judge it in the game).
@@ -209,7 +209,7 @@ an edit of the shape or the proportions carries them along. `Misc/quakevr/bake_n
 
 ## 9. The feminine hand
 
-VR Settings > Player Appearance > Hand Shape (`vr_hand_shape 1`) draws a second hand, `quakevr/progs/hand_rig_f.md5mesh`
+Options > Player Appearance > Hand Shape (`vr_hand_shape 1`) draws a second hand, `quakevr/progs/hand_rig_f.md5mesh`
 (with `hand_rig_f.md5anim` and the placeholder `hand_rig_f.mdl`): slimmer fingers and palm, finer knuckles, a slimmer
 wrist, tapered fingertips with longer nail beds. `Misc/quakevr/make_hand_feminine.py` makes it from the standard hand
 (`hand_rig.md5mesh`, your edit included) by moving its vertices only:

@@ -7,7 +7,7 @@
 // vr_menu_props.inc -- the weight's readouts and pages (included by vr_menu.cpp): Weapon Weights (the weight of the
 // weapon a hand holds: vr_weapons.inc's weight keys), and Held Object Offsets and Held Object Weights (the prop a hand
 // holds: vr_props.inc; its grip, fingers and melee points on one, its weight on the other), as Weapon Offsets is for a
-// weapon's placement. See docs/vr-port/ROUND21.md, "Weight: spring model, stamina, held object offsets; explosive boxes"
+// weapon's placement. See docs/vr-port/archive/ROUND21.md, "Weight: spring model, stamina, held object offsets; explosive boxes"
 // and "Spring only; Weapon Weights and Held Object Weights; weight and damage".
 
 [[nodiscard]] za::Vector<Item> pageHeldObjectOffsets();

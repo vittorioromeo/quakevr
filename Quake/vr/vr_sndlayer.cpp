@@ -1,5 +1,5 @@
 // vr_sndlayer.cpp -- see vr_sndlayer.hpp. (Moved out of vr_audio.cpp; the thump, the room tails and the reverb, the
-// echo for the gunfire's layers: ROUND23.md, "Punchier gunfire".)
+// echo for the gunfire's layers: archive/ROUND23.md, "Punchier gunfire".)
 
 #include "vr_sndlayer.hpp"
 #include "vr_alloccount.hpp"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# closequarters_test.sh <agent>: the close-quarters slowdown (vr_closequarters; ROUND23.md, "Close-quarters slowdown").
+# closequarters_test.sh <agent>: the close-quarters slowdown (vr_closequarters; archive/ROUND23.md, "Close-quarters slowdown").
 # vrarena: a grunt spawned 600 units ahead (notarget: it stands, on the flat floor past the start's steps), walked
 # straight into (250 frames: it is reached in about 140) then "approach": unslowed far off, slowed only within Start
 # Radius, to Min Factor at its face. Then "coast" (the engine drives it, each step on its own condition): from 140 units

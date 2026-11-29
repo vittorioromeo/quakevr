@@ -2,7 +2,8 @@
 # seat_local_test.sh <agent> [seat counts...] -- seatlocal (docs/vr-port/SPLITSCREEN.md section 40; Quake/vr/vr_seatlocal.cpp
 # vr_seat_local_test): the seat matrix. Coop e1m1, flatscreen, headless, fast mode, seats 2-4 joined by mock pads; for each
 # seat count (default 2 3 4) each seat in turn takes a hand knock (a parry's), a buzz, a hit (damage flash, view kick, its
-# own body's wounds, its pad's rumble), a sprint's speed (the speed FOV), its torch key and a pickup flash: only that seat's
+# own body's wounds, its pad's rumble), a sprint's speed (the speed FOV), its torch key, a pickup flash and (splitfix3) its own
+# pad's parry trigger with empty hands (the crossed-arms guard; every other seat's drawn hands still): only that seat's
 # effects change. The mix runs on SDL's dummy audio driver (no sound out) so the rumble is judged.
 # Prints the PASS/FAIL lines and "seat_local_test: N passed, M failed" per count, then "seat_local_test.sh: N passed, M
 # failed" over them; exits 1 on a failure.

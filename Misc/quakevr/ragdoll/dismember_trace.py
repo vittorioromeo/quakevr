@@ -1,5 +1,5 @@
 """dismember_trace.py <label> < run output -- one line summing up an active ragdoll's reaction to a limb cut
-(dismember_test.sh; ROUND22.md, "Active ragdolls: dismemberment"): the game's `ragdis` and `ragtrace` lines
+(dismember_test.sh; archive/ROUND22.md, "Active ragdolls: dismemberment"): the game's `ragdis` and `ragtrace` lines
 (vr_ragdoll_active_trace), its `lost his` / `loses his balance` / `beheaded` lines (vr_debug_ragdoll) and `test cut:`.
 
   <label>: <the cut> | <what he does> | beat: on one leg until T s (lean L deg), the pelvis's drop then | hand to stump

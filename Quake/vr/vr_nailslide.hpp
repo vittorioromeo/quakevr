@@ -1,4 +1,4 @@
-// vr_nailslide.hpp -- the nail pistol's slide as drawn (QC vr_nailpistol.qc; ROUND23.md, "Nail pistol: moving slide"):
+// vr_nailslide.hpp -- the nail pistol's slide as drawn (QC vr_nailpistol.qc; archive/ROUND23.md, "Nail pistol: moving slide"):
 // the server says when it is back (the weapon frame 1: a shot's first third of vr_nailpistol_slide_cycle, or locked back
 // while the gun is empty); the client draws it travelling there and home (vr_nailpistol_slide_travel of the gun's model
 // units back, progs/v_nailpistol.mdl frame 1 its full 3 units: drawn as frames 0 and 1 blended). An edge to back: it goes

@@ -849,7 +849,7 @@ slip through or stick), no second walk. Thread-safe like Quake's (vr_ledges.cpp 
 the caller's. sv_fte_hulltrace 0: Quake's (to compare).
 ==================
 */
-cvar_t sv_fte_hulltrace = {"sv_fte_hulltrace", "0", CVAR_NONE}; // QVR: 1 = FTE's hull trace, 0 = Quake's (default 0: the tests pass with 1, but it was 3-14% slower in SV_Physics in play: ROUND25.md, "vkbench")
+cvar_t sv_fte_hulltrace = {"sv_fte_hulltrace", "0", CVAR_NONE}; // QVR: 1 = FTE's hull trace, 0 = Quake's (default 0: the tests pass with 1, but it was 3-14% slower in SV_Physics in play: archive/ROUND25.md, "vkbench")
 
 enum { rht_solid, rht_empty, rht_impact };
 
@@ -1408,7 +1408,7 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 		if (clip->bodymove && clip->passedict && VR_DragPasses (clip->passedict, touch))
 			continue;
 		// QVR: a trigger linked as a solid (its solid changed after its link: game code's mistake, as the items a
-		// trigger brings were, ROUND22.md "The Matriarch of Decay") is passed through, not a fatal error; it is in
+		// trigger brings were, archive/ROUND22.md "The Matriarch of Decay") is passed through, not a fatal error; it is in
 		// the right list at its next link.
 		if (touch->v.solid == SOLID_TRIGGER)
 		{

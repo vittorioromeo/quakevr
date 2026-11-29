@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# ragperf_scene.py (ROUND25.md, "ragperf") <n> <close|far> <fists|axe> <label> [extra cmds] -- ragperf: n grunts standing in a fan at arm's length
+# ragperf_scene.py (archive/ROUND25.md, "ragperf") <n> <close|far> <fists|axe> <label> [extra cmds] -- ragperf: n grunts standing in a fan at arm's length
 # (close) or 300 units out (far), god + notarget; the mock hands jab (fists) or chop (the axe) across the fan for
 # `frames` frames: the blows shove, stagger, knock down and kill (active ragdolls). Prints the profile CSV's key paths,
 # the physics phases, the active-ragdoll frames and the ragperf counters into rp_out_<label>.txt.

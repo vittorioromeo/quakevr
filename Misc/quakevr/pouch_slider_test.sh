@@ -1,6 +1,6 @@
 #!/bin/bash
-# pouch_slider_test.sh <agent> -- VR Settings > Holster Calibration's Ammo Pouch Forward / Right / Up rows
-# (vr_menu_holster_pouch_*, `menu_vr pouchtest` in Quake/vr/vr_menu.cpp; ROUND25.md "comfort"): each moves the standing
+# pouch_slider_test.sh <agent> -- Options > Holster Calibration's Ammo Pouch Forward / Right / Up rows
+# (vr_menu_holster_pouch_*, `menu_vr pouchtest` in Quake/vr/vr_menu.cpp; archive/ROUND25.md "comfort"): each moves the standing
 # pouch's setting (vr_ammo_pouch_x/y/z) and its reach point that way, the setting moved elsewhere (as Holster Setup's drag
 # does) shows on its row, Reset Holsters puts the pouch back. The test waits for the map itself; the run ends on its
 # verdict line "menu_pouch_test: N passed, M failed".

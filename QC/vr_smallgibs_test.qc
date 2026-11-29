@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_smallgibs_test.qc -- the small gibs' tests (docs/vr-port/ROUND21.md, "Small gibs"): `vr_smallgibs_test <n>` runs
+// vr_smallgibs_test.qc -- the small gibs' tests (docs/vr-port/archive/ROUND21.md, "Small gibs"): `vr_smallgibs_test <n>` runs
 // test n on the monster or corpse nearest the player (impulse 241 puts one ahead) and prints `sgibtest:` lines
 // (Debug > Gore Tests). N of each: vr_smallgibs_test_n (default 200); a blow's damage: vr_smallgibs_test_dmg (35).
 //   1 shotgun blasts (6 pellets, its damage and spread)    2 super shotgun blasts (14)
@@ -16,7 +16,7 @@
 //     torn out (to the side: not at you), their launch speeds out and up, and 2.5 s later how far they lie from where
 //     they were made. The gibbings also print the old flight (the gibs' at 0.6, no Speed or Up)
 //     (vr_smallgibs_test_hand 1: the melee and chainsaw ones at the main hand, put in the body's middle: the mock)
-//  14 a crowd blown up among explosive boxes (a stress of the unreliable broadcast's room: ROUND21.md, "A full broadcast
+//  14 a crowd blown up among explosive boxes (a stress of the unreliable broadcast's room: archive/ROUND21.md, "A full broadcast
 //     drops whole messages"): vr_smallgibs_test_crowd grunts (24) and half as many boxes in rings round a point 160
 //     units ahead, a rocket's blast there 1 s on (the boxes go off in a chain), what is left 3 s on (vr_debug_net 1
 //     prints each frame the broadcast was full); vr_smallgibs_test_blasts: that many blasts in that frame (round the point)
@@ -40,7 +40,7 @@
 //     neither (removed then). Prints a
 //     table: per gib and hand speed, stuck/thrown (burst) and the mean release speed
 //  23 shoves, weapon bashes, slaps and punches (10 each): the gore each sent; none for the first three (VR_Hit_Bloodless)
-//  24 blood streams by melee kind (ROUND22.md, "Melee opens blood streams"): one blow a frame, in turn a sword's blade,
+//  24 blood streams by melee kind (archive/ROUND22.md, "Melee opens blood streams"): one blow a frame, in turn a sword's blade,
 //     an axe's blade, the crowbar, a punch and a thrown axe, n of each; then vr_gore_streams_info (its melee line: how
 //     many of each kind's wounds opened one: vr_gore_streams_melee_blade, _melee_blunt, _thrown_blade)
 //  25 the impact rule (vr_carry.qc VR_Gib_Impact): a head held in the off hand smashed into the nearest wall at twice its
@@ -506,7 +506,7 @@ void() VR_SmallGib_StickFrame =
 
 // Test 23: `n` shoves and weapon bashes (VR_Bash_Hit, as a landed one deals them), slaps and punches (a fist's blow,
 // W_FistMelee's way: a punch's blood splash, none for a slap) on `m`: the gore each sent. Shoves, bashes and slaps draw
-// none (ROUND22.md, "Shoves, slaps and bashes draw no blood"); the punches, to compare, do.
+// none (archive/ROUND22.md, "Shoves, slaps and bashes draw no blood"); the punches, to compare, do.
 void(entity m, float n) VR_SmallGib_TestBloodless =
 {
     vector mid = (m.absmin + m.absmax) * 0.5;
@@ -645,7 +645,7 @@ void() VR_SmallGib_TestImpact =
 };
 
 // vr_smallgibs_test 27: the per-enemy multipliers (quakevr/data/monsters.txt's smallgibs, smallgibs_brains: no cvars,
-// stand-ins by their old names; ROUND23.md "Monsters as data") as VR_SmallGib_Mult reads them through its cvar
+// stand-ins by their old names; archive/ROUND23.md "Monsters as data") as VR_SmallGib_Mult reads them through its cvar
 // handles: each one's default from the file, then a value set by its old name, then its default back.
 float vr_sgib_mtest_pass, vr_sgib_mtest_fail;
 
@@ -1201,7 +1201,7 @@ float(float n) VR_SmallGib_TraceAge =
     return 0;
 };
 
-// vr_smallgibs_trace (ROUND21.md, "Small gibs batted by the blade"): each small gib's speed at its samples' ages, each
+// vr_smallgibs_trace (archive/ROUND21.md, "Small gibs batted by the blade"): each small gib's speed at its samples' ages, each
 // jump in it (faster by 25 u/s or more in a frame), its fastest, and at 2.5 s how far it lay from where it was made.
 void() VR_SmallGib_TraceFrame =
 {

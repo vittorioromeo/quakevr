@@ -1,4 +1,4 @@
-// vr_ribbons.hpp -- thin trails drawn as ribbons in the scene (ROUND23.md, "Persistent muzzle wisps"): a trail is a line
+// vr_ribbons.hpp -- thin trails drawn as ribbons in the scene (archive/ROUND23.md, "Persistent muzzle wisps"): a trail is a line
 // of points, each with its half width and colour; it is drawn as a strip turned to face the eye, smoothed between its
 // points (Catmull-Rom), its alpha falling off across it to nothing at its edges (soft, blurry lines: no texture). A
 // ribbon thinner than a pixel or two on screen is drawn that wide with its alpha lowered as much ("phone-wire" AA: no

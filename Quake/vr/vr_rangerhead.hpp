@@ -17,7 +17,7 @@
 //     texels (Quake's palette, nearest: his front half left, his back half right); their normal maps flat there,
 //     their skin masks (make_skin_masks.py) skin where his texels are skin colours (vr_skin_tone tints his face).
 // Taken once a session, the option latched then (the skins are painted once): a change shows at the next start. No
-// ranger found, or one unlike Quake's: the placeholder head, as with the option off. ROUND22.md, "The ranger's head".
+// ranger found, or one unlike Quake's: the placeholder head, as with the option off. archive/ROUND22.md, "The ranger's head".
 
 // Placed live by vr_body_head_* (Appearance > Ranger Head): turned, sized and moved about the bottom of his head, the
 // neck's top sunk with him; each body mesh's vertices and vertex buffer rewritten as a setting changes.

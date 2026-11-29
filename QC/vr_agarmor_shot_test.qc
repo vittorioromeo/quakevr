@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_agarmor_shot_test.qc -- armour against real shots (vr_agarmor.qc; ROUND23.md, "Armour: the plate a shot meets").
+// vr_agarmor_shot_test.qc -- armour against real shots (vr_agarmor.qc; archive/ROUND23.md, "Armour: the plate a shot meets").
 // `vr_agarmor_test 10`: Plate Blocks All (vr_agarmor_rule 1): an armed grunt, enforcer, knight and death knight (kinds
 // 0-3) ahead in full red, still, one at a time; at every plate a line that meets the plate's outer face first (a MOVE_HITMODEL trace
 // from outside ends at it), and down that line each weapon in turn, fired for real by the player: a shotgun pellet, a

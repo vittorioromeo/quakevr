@@ -14,7 +14,7 @@ extern "C" {
 namespace qvr
 {
 
-// Tuning constants (the settings' tiers, ROUND23.md "Settings tiers"): vr_tunables.inc's QVR_TUNABLE(name, default),
+// Tuning constants (the settings' tiers, archive/ROUND23.md "Settings tiers"): vr_tunables.inc's QVR_TUNABLE(name, default),
 // numbers tuned once that no player sets: no menu row of their own, not in the config. Read as a cvar is (name.value,
 // name.string), the same code in every build:
 // - A development build (every build but a release: the agents', the author's) tunes them live (vr_tunables.cpp,

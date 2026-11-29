@@ -118,7 +118,19 @@ const char* itemHelp(const Item& item)
         }
         help = text.cStr();
     }
-    if(lockedItem(item) && !item.unavailable)
+    if(item.kind == Item::Classic && lockedItem(item))
+    {
+        // (Ironwail's option greyed as its Options greys it: a seat 2-4's machine row, a gamepad's without one)
+        za::String& text = readouts.serverRuleHelp;
+        text = "Not available here (the window's or the machine's setting: player 1's menu changes it; or no device for it).";
+        if(help && help[0])
+        {
+            text += ' ';
+            text += help;
+        }
+        help = text.cStr();
+    }
+    else if(lockedItem(item) && !item.unavailable)
     {
         help = serverRuleHelp(item, help);
     }
@@ -216,7 +228,7 @@ void drawHelp(const char* text)
     }
 }
 
-// menu_vr dump: every page reached from the VR Settings or the Advanced VR Options (menuRoots) through the pages' links (breadth first: its
+// menu_vr dump: every page reached from the VR Settings or the Advanced Options (menuRoots) through the pages' links (breadth first: its
 // depth, the page linking it first, its rows), each row (kind, header above, label, setting, page
 // opened), the links into each page, and the pages no link reaches. For the menus' coverage check
 // (docs/vr-port/menu_coverage.sh): each page is shown to be built for what the hands hold now.
@@ -373,7 +385,7 @@ void helpCheck(int columnsAsked)
 }
 
 // The path to a page from Quake's main menu, by what the player reads on the way (menu::pathTo): the fewest links from
-// the VR Settings ("Options > VR Settings > ...") or the Advanced VR Options ("Advanced VR > ...": the main menu's row
+// the VR Settings ("Options > Options > ...") or the Advanced Options ("Advanced Options > ...": the main menu's row
 // and the corner's button), each page as its link names it. False when no page has the title, no link reaches it, or (a row asked
 // for) the page has no row of that label.
 bool resolvePath(za::StringView spec, za::String& out)
@@ -452,7 +464,7 @@ bool resolvePath(za::StringView spec, za::String& out)
         needs = q_max(needs, pages[root].level);
     }
     needs = q_max(needs, pages[root].level);
-    out = root == PageMain ? za::String{"Options > "} + pages[PageMain].title : za::String{"Advanced VR"};
+    out = root == PageMain ? za::String{"Options > "} + pages[PageMain].title : za::String{"Advanced Options"};
     for(const char* name : za::reversed(names))
     {
         out += " > ";
@@ -477,7 +489,7 @@ bool resolvePath(za::StringView spec, za::String& out)
         out += " > ";
         out += found;
     }
-    // (Advanced VR raises Menu Detail to Advanced itself: only a page or row above it says so on that way.)
+    // (Advanced Options raises Menu Detail to Advanced itself: only a page or row above it says so on that way.)
     if(needs > (root == PageAdvanced ? q_max(shownLevel, static_cast<int>(LevelAdvanced)) : shownLevel))
     {
         out += va(" (Menu Detail: %s)", levelName(needs));

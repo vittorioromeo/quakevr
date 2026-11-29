@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// VR: player ragdolls (vr_death_view; ROUND21.md, "Player ragdolls"; the engine's vr_deathview.cpp). A player dying
+// VR: player ragdolls (vr_death_view; archive/ROUND21.md, "Player ragdolls"; the engine's vr_deathview.cpp). A player dying
 // whole (not gibbed: his health not under -40) leaves a body of his own where he stood: progs/player.mdl in the pose
 // he was in, moving as he moved, the killing blow's push times vr_death_ragdoll_push (at most 400 units/s), a corpse as a monster's
 // (VR_Corpse_Arm: it lies still at once, so the engine makes it a ragdoll at once, vr_box3d.cpp; shots and blows gib

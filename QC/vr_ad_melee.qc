@@ -940,7 +940,7 @@ void(entity p, float xNew) VR_ADMelee_HolsterTest =
     bprint(sprintf("admelee holster: %s\n", pass ? "PASS" : "FAIL"));
 };
 
-// The flail lying about's tests (ROUND22.md, "The flail lying about keeps its ball and chain"): 165 the count (handles,
+// The flail lying about's tests (archive/ROUND22.md, "The flail lying about keeps its ball and chain"): 165 the count (handles,
 // heads, paired, orphans; heads made, from a hand, handed back), 166 the main hand's flail let go of, 167 the nearest
 // flail lying about taken into the empty main hand, 168 it kicked hard up and sideways, 169 one made 64 ahead (the
 // toolgun's dispenser), 170 its head carried in the empty main hand. A death sergeant's drop: vr_test_spawn 225, impulse

@@ -1336,7 +1336,7 @@ bool endModel(qmodel_t* mod, Made& m, float reach)
         mod->mins[i] = mod->ymins[i] = mod->rmins[i] = -reach;
         mod->maxs[i] = mod->ymaxs[i] = mod->rmaxs[i] = reach;
     }
-    Hunk_MoveToCache(m.start, &mod->cache, m.hdr, mod->name); // its hunk blocks, without a copy (ROUND25.md, "nohunk")
+    Hunk_MoveToCache(m.start, &mod->cache, m.hdr, mod->name); // its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
     Con_DPrintf("beastarmour: %s made (%d vertices, %d triangles)\n", mod->name, m.hdr->numverts, m.hdr->numindexes / 3);
     return true;
 }

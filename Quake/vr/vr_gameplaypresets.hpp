@@ -1,5 +1,5 @@
-// vr_gameplaypresets.hpp -- the Gameplay preset (VR Settings > Gameplay Presets) and Classic Quake (VR Settings' first
-// button, the hub pavilion's wall button). ROUND25.md, "Gameplay preset"; the table and its taste calls:
+// vr_gameplaypresets.hpp -- the Gameplay preset (Options > Gameplay Presets) and Classic Quake (VR Settings' first
+// button, the hub pavilion's wall button). archive/ROUND25.md, "Gameplay preset"; the table and its taste calls:
 // docs/vr-port/GAMEPLAY_PRESET.md.
 //
 // One table (vr_gameplaypresets.cpp, rows) on vr_presets.cpp's machinery (the Graphics preset's): every gameplay switch a

@@ -1,6 +1,6 @@
 #!/bin/bash
 # throw_trigger_test.sh <agent> [out dir] -- a weapon thrown with the trigger held leaves the hand as one thrown without
-# (ROUND21.md, "Throws with the trigger held; wrenched out falls slower"). Prints each run's "thrown: velocity ...
+# (archive/ROUND21.md, "Throws with the trigger held; wrenched out falls slower"). Prints each run's "thrown: velocity ...
 # released ... scale ... of ..." line (developer 1): "released" is how long after the throw's estimate it left the hand
 # (the same, a few hundredths, with the trigger held as without), "of" the velocity it would have had thrown.
 #   grunt     the grunt's shotgun, its last round fired at the throw's start: the trigger then dry-fires (clicks)

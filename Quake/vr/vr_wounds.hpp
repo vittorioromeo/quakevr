@@ -1,4 +1,4 @@
-// vr_wounds.hpp -- wounds painted on models (vr_wounds, vr_wounds_burns, vr_wounds_wet; ROUND21.md, "Dynamic wounds,
+// vr_wounds.hpp -- wounds painted on models (vr_wounds, vr_wounds_burns, vr_wounds_wet; archive/ROUND21.md, "Dynamic wounds,
 // burns and wetness").
 //
 // Every monster, player and corpse drawn with an alias model gets, on its first wound, a mask of its own in its skin's
@@ -22,11 +22,12 @@
 // Your body's fine mask is one a side (its arms and legs share their skin's texels, mirrored), and the blood on your
 // body and hands that isn't yours (spatter from hits near you, gibs striking you: vr_gore_spatter*) is a mask of its
 // own, healing leaving it. What your hands hold (weapons, props) takes that blood too and keeps it, moving with a
-// weapon thrown, taken again, holstered (vr_gore_gear); water washes it all (ROUND21.md, "Blood on you, your weapons
+// weapon thrown, taken again, holstered (vr_gore_gear); water washes it all (archive/ROUND21.md, "Blood on you, your weapons
 // and props").
 
 #pragma once
 
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 
 #include <glm/glm.hpp>
@@ -67,6 +68,9 @@ void clear();
 [[nodiscard]] bool bloody(const entity_s* e);
 // splitsync: the mask `e` is drawn with as the current seat draws it (-1 none): vr_seat_sync_test.
 [[nodiscard]] int shownMask(const entity_s* e);
+// splitfix3: that mask read back (its sides' layers together), each texel the most of its blood and char (0..255), w x h
+// rows from the skin's top: vr_seat_sync_test woundmatch. False: no mask.
+[[nodiscard]] bool shownBlood(const entity_s* e, za::Vector<unsigned char>& out, int& w, int& h, int& layer);
 // seatlocal: what each seat's own body and hands were really drawn with (the alias draw's VR_AliasWound, in the seat's
 // pass) since the probe was cleared: [0] body, [1] off hand, [2] main hand; -2 not drawn, -1 drawn with no mask, else the
 // mask's layer (vr_seat_local_test).

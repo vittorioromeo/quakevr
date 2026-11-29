@@ -1,5 +1,5 @@
 
-// vr_menu_cheats.inc -- Debug > Cheats and Recording (docs/vr-port/ROUND21.md, "Cheats and Recording"): Quake's cheats
+// vr_menu_cheats.inc -- Debug > Cheats and Recording (docs/vr-port/archive/ROUND21.md, "Cheats and Recording"): Quake's cheats
 // and a scene set up for footage: saved and loaded, cleaned (vr_scene_clean: vr_cheats.cpp, QC vr_cheats.qc), slowed,
 // paused, the gadget and the hands hidden. Settings with a home elsewhere (the spawner's Thing, slow motion's, the
 // recording's) are linked, not repeated. Included by vr_menu.cpp (inside its namespace: vr_cheats.hpp is included there).

@@ -12,7 +12,7 @@ touchscreen), `Quake/vr/doom/` (the DLL's interface and glue), `Quake/vr/externa
 
 ## How to play
 
-1. VR Settings > *Doom on the Wrist Gadget* (or Wrist Gadget > *Doom*, or the console: `vr_doom`; bindable) > *Open or
+1. Options > *Doom on the Wrist Gadget* (or Wrist Gadget > *Doom*, or the console: `vr_doom`; bindable) > *Open or
    Close Doom*. The gadget's screen shows Doom instead of the HUD; Freedoom's title (or your own DOOM's) starts.
 2. Raise the gadget and look at it (half a second): Doom has the focus. The gadget hand's stick walks and turns,
    trigger fires (in Doom's menu: selects; a question: yes), grip opens doors (in the menu: back), X next weapon (a question: no), Y Doom's menu, stick
@@ -164,7 +164,7 @@ The pose that raises the gadget and looks at it: `vr_mock_hand off 0 1.3 -0.35 -
 <x> <y> <cm in front>` (3, then a few frames later -0.3 to touch, 3 to lift; with a weapon's spring the hand settles
 over about 25 frames, and `vr_gadget_fingertip_drawn 0` keeps the fingertip fixed). Keys straight to Doom:
 `vr_doom_key <name> [1|0|tap]`. `vr_debug_touch 1`, `vr_debug_doom 1` print the touches, the focus and the menu taps.
-Round 22's checks (ROUND22.md, "Doom on the wrist gadget"): Doom started on Freedoom from a touch on MENU, a tap on
+Round 22's checks (archive/ROUND22.md, "Doom on the wrist gadget"): Doom started on Freedoom from a touch on MENU, a tap on
 New Game, OK, OK; the MOVE stick walked it 535 units; FIRE spent two bullets; the off stick moved Quake's player, not
 Doom's, until the look gave Doom the focus, then Doom's and not Quake's; Quake's menu froze both clocks; looking away
 gave the stick back and Doom kept running; an init error (`vr_doom_args "-warp 9 9"`) fell back to Phase 2, and a

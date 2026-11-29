@@ -1,8 +1,8 @@
-// vr_bladeedit.hpp -- the blade shape editor (Weapon Offsets > Posing Mode > Edit Blade Shape; Debug > Views; ROUND22.md,
+// vr_bladeedit.hpp -- the blade shape editor (Weapon Offsets > Posing Mode > Edit Blade Shape; Debug > Views; archive/ROUND22.md,
 // "Blade shape editor"): the weapon in the hand's melee blade (vr_blade.hpp: what its blows strike with) shaped by hand,
 // live. Show Melee Blades is on while it runs (QC's own blow line and sweeps, as they strike); over it the blade as its
 // settings lay it (its line from the near end through the hand along its curve to the tip, its width as a tube) and its
-// handles, which the other hand's grip takes and drags: Line Start (the line's start off the hand, Blade Org; ROUND22.md,
+// handles, which the other hand's grip takes and drags: Line Start (the line's start off the hand, Blade Org; archive/ROUND22.md,
 // "The blade's line start"), Tip (Muzzle X/Y/Z; a gun's Blade Tip, its shots' muzzle kept), Handle Length (the near end,
 // Blade Near End), Blade Start (where the striking part begins along the line, Blade From), Width (Blade Width), five
 // Curve points (Blade Spine: a smooth spline through them; the first drag seeds them from the model's curve) and a Head's

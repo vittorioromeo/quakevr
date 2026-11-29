@@ -253,7 +253,7 @@ extern "C" int VR_AD_SpawnsOutside(const char* classname)
 }
 
 // The toolgun's (box3d::spawnClass): everywhereClasses as VR_AD_SpawnsOutside, and AD's ammo and armour backpacks in any
-// map while AD's data is mounted (his decision, ROUND22.md "The toolgun's spawns: loaded, placed and drawn at once"); a
+// map while AD's data is mounted (his decision, archive/ROUND22.md "The toolgun's spawns: loaded, placed and drawn at once"); a
 // map's own backpacks keep AD's rule (AD's maps only: ARCANE_DIMENSIONS.md 16.1).
 constexpr const char* toolgunAnywhereClasses[] = {"item_backpack", "item_backpack_armour"};
 

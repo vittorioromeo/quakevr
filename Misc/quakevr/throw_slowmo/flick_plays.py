@@ -1,4 +1,4 @@
-# flick_plays.py <out> <Misc/quakevr folder> [stretch] -- wrist flicks for the mock (flick_slowmo_test.sh; ROUND21.md,
+# flick_plays.py <out> <Misc/quakevr folder> [stretch] -- wrist flicks for the mock (flick_slowmo_test.sh; archive/ROUND21.md,
 # "Wrist flicks in bullet time"): the forearm still, the hand turning about the wrist (the controller's point 7 cm ahead
 # of it), the hand's pitch from a0 to a1 over `dur` s (min-jerk), let go at the middle: three forward and down, three
 # upward (gentle, medium, fast), two upward with the hand drifting up, nudges and lobs (stroke); then throw_plays.py's overhand throw without its

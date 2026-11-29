@@ -1556,7 +1556,7 @@ bool makeSkinnedModel(qmodel_t* mod)
         mod->mins[i] = mod->ymins[i] = mod->rmins[i] = -64.f;
         mod->maxs[i] = mod->ymaxs[i] = mod->rmaxs[i] = 64.f;
     }
-    Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (ROUND25.md, "nohunk")
+    Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
     Con_DPrintf("rig2: %s made (%d vertices, %d bones)\n", mod->name, numVerts, numBones);
     return true;
 }

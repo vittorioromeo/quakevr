@@ -1,4 +1,4 @@
-// vr_walltorch.qc -- wall torches you can take (docs/vr-port/ROUND21.md, "Wall torches you can take"; the engine's side:
+// vr_walltorch.qc -- wall torches you can take (docs/vr-port/archive/ROUND21.md, "Wall torches you can take"; the engine's side:
 // Quake/vr/vr_walltorch.cpp).
 //
 // With vr_walltorch on (read as the map spawns), id's wall torch (light_torch_small_walltorch) stays an entity instead
@@ -31,7 +31,7 @@
 .float wt_out_time;     // when it went out (it smokes a while)
 .float wt_crackle;      // its crackle is playing (the engine keeps it with it)
 
-// Torches and flames made in a live game (the toolgun's Fire tab; ROUND22.md, "Torches and fires from the toolgun"): the
+// Torches and flames made in a live game (the toolgun's Fire tab; archive/ROUND22.md, "Torches and fires from the toolgun"): the
 // engine sets vr_spawn_live round a spawn function it runs after the map has spawned (box3d::spawnClass). What the map
 // would make static (makestatic, ambientsound: only the level's signon, which a client already in the game never reads
 // again) stays an entity instead, its crackle played on it (VR_FlameProp_Setup, light_torch_small_walltorch).
@@ -54,7 +54,7 @@ float(entity t) VR_WallTorch_OnWall =
 };
 
 // ----------------------------------------------------------------------------
-// Shot off its wall (vr_walltorch_shot; ROUND22.md, "Torches shot off their walls")
+// Shot off its wall (vr_walltorch_shot; archive/ROUND22.md, "Torches shot off their walls")
 //
 // What makes the engine meet a wall torch at all is its takedamage: Quake/world.c SV_ClipToLinks skips a
 // SOLID_NOT_BUT_TOUCHABLE one unless the move is a shot's or a missile's (clip->hitgibs) and it takes damage, and
@@ -735,7 +735,7 @@ void() VR_WallTorch_Touch =
 
 // ----------------------------------------------------------------------------
 // The toolgun's free-standing flames (vr_spawn_live: light_flame_large_yellow, light_flame_small_*, Rogue's candle and
-// lantern; ROUND22.md, "Torches and fires from the toolgun")
+// lantern; archive/ROUND22.md, "Torches and fires from the toolgun")
 //
 // The map's own are static. Made live, one is a prop that hangs where it was placed (upright, MOVETYPE_NONE: on a map's
 // brazier, a ledge, the floor) until a hand or a force grab takes it (VR_Carry: carried and thrown as a box; let go of,

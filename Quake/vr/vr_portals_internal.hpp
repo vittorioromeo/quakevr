@@ -115,7 +115,7 @@ inline constexpr float kAperture = 0.f;  // how far outside a gate's faces its a
 // (No cooldown after a crossing: one of 0.5 s let a player who stepped straight back into the gate he had just come out
 // of, or walked on into the one he had just backed out of, take his torso past its plane uncarried - the split body
 // lets it go there - and at 24 units past it the split ended, leaving him inside the wall behind the gate: the
-// softlock pushing a crate in, ROUND21.md "Teleporters: shooting yourself, stuck behind a gate". A carried body comes out
+// softlock pushing a crate in, archive/ROUND21.md "Teleporters: shooting yourself, stuck behind a gate". A carried body comes out
 // in front of the exit's plane moving away from it, so nothing bounces back; one crossing a tick at most.)
 
 // Each client's last seamless crossing (and each monster's: vr_portals_monsters).

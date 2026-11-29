@@ -1,5 +1,5 @@
 // Armed humanoids' weapon holds (Combat > Armed Grunts > Weapon Holds; vr_aggrip.cpp agholds; QC vr_armedgrunt_pose.qc
-// VR_AGH_*; ROUND22.md, "Armed humanoids' weapon holds"): a row per weapon an armed humanoid can hold, each kind's hold
+// VR_AGH_*; archive/ROUND22.md, "Armed humanoids' weapon holds"): a row per weapon an armed humanoid can hold, each kind's hold
 // of it one setting, vr_agrunt_hold_<kind>_<key> (grunt, enforcer): 0 Auto (the row's own below), 1 One-Handed (the
 // off hand free, in its idle or carry pose; the weapon aimed and kicked by the one hand), 2 Two-Handed (the off hand on
 // the weapon's second grip, else under and round the hand on its handle). Live, archived. Dual wielding never asks.

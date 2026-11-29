@@ -1,4 +1,4 @@
-// vr_ragactive.cpp -- active ragdolls (vr_ragactive.hpp; ROUND22.md, "Active ragdolls: core and deaths").
+// vr_ragactive.cpp -- active ragdolls (vr_ragactive.hpp; archive/ROUND22.md, "Active ragdolls: core and deaths").
 
 #include "vr_ragactive.hpp"
 #include "vr_ragactive_internal.hpp"
@@ -762,7 +762,7 @@ void deathFrame(State& s, const Parts& p, const Context& c, float t)
 // arc to there, one at a time, at most staggerStepsMost). Its middle leaning past vr_ragdoll_active_stagger_lean over its
 // feet, or its pelvis sagging below staggerSag of its height: it falls. Done travelling and stepping, leaning little and
 // nearly still (or after staggerMost s still up): it has recovered.
-// Walked (ROUND22.md "Stagger balance walk"): its pin let down (its knees bent), its
+// Walked (archive/ROUND22.md "Stagger balance walk"): its pin let down (its knees bent), its
 // planted feet reaching for and held where they were put down (no glide) until its hip is far from them, its feet
 // stepping in turn and lifted high (vr_ragdoll_active_stagger_lift), its arms flailing out to its sides.
 constexpr float staggerStepTime = 0.22f; // s: a step
@@ -1086,7 +1086,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         // takes catch steps; or sagging.)
         const bool tips = g.giveAfter >= 0 ? tooFar
                                            : (g.over >= 0.f && t - g.over >= staggerCatch * 3.f) || tooFar;
-        // No floor under it (backpedalled off a ledge, the top of stairs; ROUND22.md, "No backpedalling on air"): the
+        // No floor under it (backpedalled off a ledge, the top of stairs; archive/ROUND22.md, "No backpedalling on air"): the
         // floor under its pelvis vr_ragdoll_active_stagger_drop lower than where it stood, a moment: it goes over, sure-
         // footed or not (its pin would carry it on level, its feet stepping on air).
         const float drop = za::max(vr_ragdoll_active_stagger_drop.value, 0.f) / p.m2u;
@@ -3506,7 +3506,7 @@ bool liquidPending(const State& s, double now)
 }
 
 // A monster held on a lip by its box's edge (a step's, a platform's), both its feet out over the floor below: its model
-// stood in the air, and its stagger, pinned at that height, stepped on air and sagged as it came down (ROUND25.md,
+// stood in the air, and its stagger, pinned at that height, stepped on air and sagged as it came down (archive/ROUND25.md,
 // "ragdoll_stagger"). Its feet over a floor more than staggerSetDownLeast and up to a stair (staggerSetDownMost) under
 // where its box stood as its ragdoll was made from its model: every part set down by that before its stance is read.
 // One foot over the lip's top: it stands there, as it is.

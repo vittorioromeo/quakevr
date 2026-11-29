@@ -1,6 +1,6 @@
 **Quake VR: UNLEASHED 1.2.0 beta 6**: the sixth preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 6 makes the **Quest standalone version stable and much quicker to load**, adds a loading progress panel, a long list of flat-screen play improvements, and a **bayonet** for the shotguns. Beta 3, 4 and 5 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 6** (network version 48). What came in betas 1 to 5 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
-**The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.1.1.md) (they become the 1.2 notes at the final release).
+**The full patch notes** (every change since 1.1.0, by area): [archive/PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/archive/PATCH_NOTES_1.1.1.md) (they become the 1.2 notes at the final release).
 
 # New in beta 6
 
@@ -65,27 +65,27 @@
 
 ## Left-handed players: Swap Face Buttons
 
-- New option **Swap Face Buttons** (VR Settings > Locomotion and Controls, and Advanced VR Options > Body and Display, right after Swap Stick Functions). On, each controller's face buttons and stick click do what the other controller's did: X does what A did (jump, by default), Y what B did, and the two stick clicks trade places. With the sticks swapped for the left hand, jump and the other buttons now sit on the hand that isn't moving you. Your own key bindings follow the swap; triggers and grips are unchanged.
+- New option **Swap Face Buttons** (Options > Locomotion and Controls, and Advanced Options > Body and Display, right after Swap Stick Functions). On, each controller's face buttons and stick click do what the other controller's did: X does what A did (jump, by default), Y what B did, and the two stick clicks trade places. With the sticks swapped for the left hand, jump and the other buttons now sit on the hand that isn't moving you. Your own key bindings follow the swap; triggers and grips are unchanged.
 - **Handedness: Left-handed now turns it on** (Right-handed turns it off). If you already set up the game left-handed, Handedness shows Custom: pick Left-handed again, or turn Swap Face Buttons on yourself.
 - A button that works on its own hand still works on the hand you press it with: the reload buttons reload the gun in that hand.
 
 ## Flat-screen play
 
 - **Blades stick into enemies again** (axes, swords, the dagger, the spear and the Crystal Lance). Your hand stays on the stuck weapon: press fire to pull it out (press again if it holds), or H to let go of it.
-- **V stabs** with stabbing blades (swords, the dagger) as it already did with the Lance: a straight thrust at what the crosshair is on. Fire still swings them; axes and clubs are unchanged. (Advanced VR Options > Debug > Tunables > Blade Thrust turns it off.)
-- Zoom aim (right mouse button) with a gun that has no iron sights now brings the gun towards the middle of the screen, with a subtle visor look (Advanced VR Options > Movement > Locomotion: Zoom Aim Gun To Centre, Zoom Aim Visor Look).
+- **V stabs** with stabbing blades (swords, the dagger) as it already did with the Lance: a straight thrust at what the crosshair is on. Fire still swings them; axes and clubs are unchanged. (Advanced Options > Debug > Tunables > Blade Thrust turns it off.)
+- Zoom aim (right mouse button) with a gun that has no iron sights now brings the gun towards the middle of the screen, with a subtle visor look (Advanced Options > Movement > Locomotion: Zoom Aim Gun To Centre, Zoom Aim Visor Look).
 - The Crystal Lance's (and the spear's) other hand stays on the pole while you walk, strafe, turn, thrust or stand at a wall, and the arm jumps less while sliding down a pole.
 
 ## Weapons
 
 - **A new spear**: a plain spear with a steel head and no ammo. Its point stabs and sticks, its shaft hits like a staff (and can sweep legs), and it flies point first when thrown and sticks in enemies. For now it is only in the firing range (swords row), the toolgun's Weapons list, and for mappers as `weapon_spear`: the campaigns don't place it yet. Armed grunts can carry one (toolgun) and fight with it two-handed.
 - **FLIP GRIP on the weapon wheel** (VR and flat): turns a blade's grip round (point down / point up). On the flat screen, B now flips the grip of a weapon with no other ammo to switch to (the dagger, the Lance); weapons with other ammo cycle it as before.
-- Iron sights: the front post now has its own colour, different from the rear notches, so it's easier to line up (Advanced VR Options > HUD and Menus > Colours > Front Sight Hue Shift; 0 = one colour as before).
+- Iron sights: the front post now has its own colour, different from the rear notches, so it's easier to line up (Advanced Options > HUD and Menus > Colours > Front Sight Hue Shift; 0 = one colour as before).
 - Fixed: Arcane Dimensions' Plasma Gun drew a lightning gun beam on top of its plasma bolts.
 
 ## Monsters
 
-- **Show Melee Arcs** (Advanced VR Options > Combat > Enemy Melee) now also shows armed humanoids' weapon swings, not only the arc on the floor.
+- **Show Melee Arcs** (Advanced Options > Combat > Enemy Melee) now also shows armed humanoids' weapon swings, not only the arc on the floor.
 - Fixed: an unarmed grunt could wait forever by a dropped weapon lying slightly in the floor.
 
 ## Multiplayer and known issues
@@ -137,7 +137,7 @@
 
 ## Weapon wheel
 
-- **Hold B or Y** to open a wheel around that hand: empty hand, your holsters, drop and unload. Time slows while it is open; point at a slot and let go to take it, or let go off the wheel to cancel. In VR the wheel is **off by default**: turn it on in VR Settings > Weapons > Immersion > Weapon Wheel. It stays where you opened it as you walk and turn, and a quick press (under about a fifth of a second) still does the button's own job.
+- **Hold B or Y** to open a wheel around that hand: empty hand, your holsters, drop and unload. Time slows while it is open; point at a slot and let go to take it, or let go off the wheel to cancel. In VR the wheel is **off by default**: turn it on in Options > Weapons > Immersion > Weapon Wheel. It stays where you opened it as you walk and turn, and a quick press (under about a fifth of a second) still does the button's own job.
 - On the flat screen: hold 1 or 2 for the same wheel (the mouse picks, Esc cancels); a tap still cycles as before.
 - Holding the button for the wheel no longer ejects your magazine (a tap still does), and weapons put away through the wheel keep their rounds. Opening the wheel makes no menu sound.
 
@@ -169,7 +169,7 @@
 
 ## Quest (standalone, experimental)
 
-- **Faster in fights**: **Quest Foveation** (VR Settings > Graphics; High by default on the Quest 3) draws the edges of the view in less detail; each eye is drawn in one pass; the image is allowed to get smaller only during big fights; your own body and gore draw more cheaply; the Standalone preset turns retro (pixelated) lighting off, the most expensive way to draw the world there. Armed grunts' weapon poses are worked out by the engine now: less CPU in big fights.
+- **Faster in fights**: **Quest Foveation** (Options > Graphics; High by default on the Quest 3) draws the edges of the view in less detail; each eye is drawn in one pass; the image is allowed to get smaller only during big fights; your own body and gore draw more cheaply; the Standalone preset turns retro (pixelated) lighting off, the most expensive way to draw the world there. Armed grunts' weapon poses are worked out by the engine now: less CPU in big fights.
 - Changing Quest Foveation during a game no longer crashes.
 - Taking the headset off pauses a single player game (Advanced > Headset > Headset Taken Off).
 - **Fixed: a crash entering the hub** with the headset on (reported on a Quest 3S; beta 2 crashed the same way on the Quest 3). A start closed while the game prepares its shaders no longer turns safe mode on at the next start.
@@ -207,7 +207,7 @@
   3. Put the headset on: it asks "Allow USB debugging?". Tick "Always allow from this computer" and press **Allow**.
   4. Press Check again in Setup. Setup fetches Google's adb tool itself if your PC has none.
 - **Start it** from the headset's Library > **Unknown Sources**.
-- **Standalone graphics preset**: the Quest starts with it, made for a steady 72 frames a second (a smaller image with dynamic resolution, no MSAA, shadows or bloom, Quake's own dynamic lights, fewer particles, marks and gibs). On a PC it is the lightest preset with Quake VR's look (VR Settings > Graphics Presets). Thinner Blood Nearer (off by default) thins out blood right in front of your eyes.
+- **Standalone graphics preset**: the Quest starts with it, made for a steady 72 frames a second (a smaller image with dynamic resolution, no MSAA, shadows or bloom, Quake's own dynamic lights, fewer particles, marks and gibs). On a PC it is the lightest preset with Quake VR's look (Options > Graphics Presets). Thinner Blood Nearer (off by default) thins out blood right in front of your eyes.
 - **Music on the Quest**: the Ogg soundtracks of the store versions now play there too.
 - Known limits: big close-up fights with lots of gibs can dip below 72 frames a second; the Quest cannot relight maps itself (Setup copies the maps your PC relit).
 
@@ -258,7 +258,7 @@
 
 **Quake VR: UNLEASHED 1.2.0 beta 1**: a preview of the next update. This is a **beta**: expect rough edges. Multiplayer is back, rebuilt for VR: coop and deathmatch for up to 16 players with your real hands, weapons and bodies, room codes instead of port forwarding, proximity voice chat and bots that fight with their hands. Dwell and Quoth join the campaigns, and there is a long list of comfort, movement and performance improvements. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
-**The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.1.1.md) (they become the 1.2 notes at the final release).
+**The full patch notes** (every change since 1.1.0, by area): [archive/PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/archive/PATCH_NOTES_1.1.1.md) (they become the 1.2 notes at the final release).
 
 ## Pre-release: please test
 
@@ -269,7 +269,7 @@ This is a **pre-release** for testers, not the final 1.2.0: the installer and th
 - **Multiplayer beta**: coop and deathmatch for up to 16 players, from Multiplayer > Host Game. Everything you do alone works together: grabbing, throwing, melee and parries, climbing, holsters, reloads, the force grab.
 - **Join by room code**: the host reads out a 6-letter code, the others type it at Join Game. No port forwarding behind most home routers.
 - **Proximity voice chat**: push-to-talk or voice activation, heard from the talker's head, with noise suppression and per-player mute and volume.
-- **Bots with hands**: deathmatch bots and co-op bots (VR Settings > Play > Add Co-op Bot) that dual wield, swing, parry and follow you to the next level.
+- **Bots with hands**: deathmatch bots and co-op bots (Options > Play > Add Co-op Bot) that dual wield, swing, parry and follow you to the next level.
 - **Dwell (experimental)**: Dwell's two episodes play by their own rules, with its own monsters and bosses and its weapons made for VR. The installer offers it for free.
 - **Quoth (experimental)**: Quoth 2.2's maps and custom Quoth maps play under Arcane Dimensions' rules. The installer offers it when Arcane Dimensions is chosen.
 - **Comfort**: sliding on by default, sprint by clicking the stick, double-tap for the other speed, and choose when you pull up onto a ledge.
@@ -322,7 +322,7 @@ This is a **pre-release** for testers, not the final 1.2.0: the installer and th
 ## VR body and comfort
 
 - **Sliding on by default**: while running, pull the turning stick down. Your view eases down to a slide and your legs point the way you slide.
-- **Sprint by clicking the stick** (VR Settings > Locomotion and Controls > Speed Button: Toggle).
+- **Sprint by clicking the stick** (Options > Locomotion and Controls > Speed Button: Toggle).
 - **Double-tap for the other speed**: push the stick twice to run (or walk) until you let go (off by default).
 - A stick click that bounces no longer counts twice.
 - **Climbing: Mantle When**: pull up at once (as before), when you let go, on a jump, or either.
@@ -374,4 +374,4 @@ This is a **pre-release** for testers, not the final 1.2.0: the installer and th
 ## Notes
 
 - Your settings carry over from 1.1: settings left at an old default move to the new one, values you changed stay yours.
-- Every change since 1.1.0: [PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.1.1.md).
+- Every change since 1.1.0: [archive/PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/archive/PATCH_NOTES_1.1.1.md).

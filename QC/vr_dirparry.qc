@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Directional parry: the parry of every blow that has a line (ROUND23.md, "Directional parry" and "Directional parry: the
+// Directional parry: the parry of every blow that has a line (archive/ROUND23.md, "Directional parry" and "Directional parry: the
 // only parry"). His words (2026-10-31): parrying an
 // armed humanoid's melee weapon by "the direction of the enemy weapon and strike": overhead strikes parried by holding
 // your weapon horizontally against them, horizontal strikes by holding it vertically; no poses written in: the parrying

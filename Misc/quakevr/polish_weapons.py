@@ -91,7 +91,7 @@ def shotgun(p):
     auto_pump(p)
 
 
-# The shotgun's auto pump (vr_autopump.cpp; ROUND21.md, "Shotgun auto pump"): after each shot the fore-end is driven
+# The shotgun's auto pump (vr_autopump.cpp; archive/ROUND21.md, "Shotgun auto pump"): after each shot the fore-end is driven
 # back and forward by the gun itself, on two guide rods along the shoulders of the fore-end, either side of the barrel
 # (seen from above and from the side, over the fore-end's top), from an actuator housing on each side of the
 # receiver's front to a yoke clamped round the barrel ahead of the fore-end. The fore-end (the id model's ribbed rings,

@@ -74,7 +74,7 @@ const za::Vector<Category> categoryList = {
     {{"no_hit", "No Hit"},
         {any, {"wiggling", "Wiggling"}, {"weak", "Weak Motion"}, {"idle", "Idle"}, {"slow_waving", "Slow Waving"},
             {"reloading", "Reloading"}, {"aiming", "Aiming"}, {"walking", "Walking"}, {"reaching", "Reaching"},
-            // Heavy handling's wobble (ROUND22.md, "Heavy weapons settle"): the in-game weapon against the hand, replayed
+            // Heavy handling's wobble (archive/ROUND22.md, "Heavy weapons settle"): the in-game weapon against the hand, replayed
             // with vr_debug_weight 1 (weight_trace.txt); no blow expected either.
             {"heavy_wiggle_rl", "Heavy: Wrist Wiggle, Rocket Launcher"}, {"heavy_flick_chainsaw", "Heavy: Chainsaw Flick"},
             {"heavy_wiggle_hammer", "Heavy: Hammer 1H Wiggle"}, {"heavy_hammer_2h_ground", "Heavy: Hammer 2H Blow on the Ground"}}},
@@ -98,7 +98,7 @@ const za::Vector<Category> categoryList = {
     {{"not_parry_pose", "Not Guard Pose"},
         {any, {"weapon_angled", "Weapon Angled"}, {"hands_up", "Hands Up"}, {"resting", "Resting"},
             {"aiming", "Aiming"}, {"other", "Other"}}},
-    // Decapitation (ROUND21.md, "Decapitation takes"): a blade's blow that should (should not) behead the target if it
+    // Decapitation (archive/ROUND21.md, "Decapitation takes"): a blade's blow that should (should not) behead the target if it
     // killed it, judged on the training dummy as on a grunt (QC VR_Decap_Judge: the "decap" event).
     {{"decapitation", "Decapitation"},
         {any, {"horizontal_ltr", "Horizontal L-R"}, {"horizontal_rtl", "Horizontal R-L"},
@@ -108,9 +108,9 @@ const za::Vector<Category> categoryList = {
     {{"no_decapitation", "No Decapitation"},
         {any, {"stab", "Stab"}, {"pommel", "Pommel"}, {"hilt", "Hilt"}, {"flat", "Flat Slap"}, {"slow", "Too Slow"},
             {"body", "Body Slash"}, {"shoulder", "Shoulder Slash"}}},
-    // Slaps (QC vr_melee.qc VR_Melee_Slaps; ROUND21.md, "Slaps"): an open hand swung across.
+    // Slaps (QC vr_melee.qc VR_Melee_Slaps; archive/ROUND21.md, "Slaps"): an open hand swung across.
     {{"slap", "Expected Slap"}, {any, {"forehand", "Forehand"}, {"backhand", "Backhand"}}},
-    // Neck snaps (ROUND22.md, "Neck snap takes"): both hands holding the training dummy's head, neck or shoulders and
+    // Neck snaps (archive/ROUND22.md, "Neck snap takes"): both hands holding the training dummy's head, neck or shoulders and
     // twisting; the take should (should not) snap its neck (vr_foegrab.cpp neckSnap: the "necksnap" event). eval.sh
     // replays them at the neck snap settings as set (the Hand Line).
     {{"neck_snap", "Neck Snap Expected"},
@@ -119,7 +119,7 @@ const za::Vector<Category> categoryList = {
     {{"no_neck_snap", "Neck Snap Not Expected"},
         {any, {"shoulders", "At the Shoulders"}, {"slow", "Too Slow"}, {"small", "Too Small"}, {"pull", "Pull"},
             {"lift", "Lift"}, {"adjusting", "Adjusting the Grip"}}},
-    // Leg sweeps (ROUND22.md, "Leg sweep takes"): a staff-like thing (a gun, a plank, a crowbar...: the held weapon or
+    // Leg sweeps (archive/ROUND22.md, "Leg sweep takes"): a staff-like thing (a gun, a plank, a crowbar...: the held weapon or
     // prop is in the take's header) swung level through the training dummy's legs; the take should (should not) sweep it
     // (vr_legsweep.cpp sweepHand: the "legsweep" event). eval.sh replays them at the leg sweep settings as set.
     {{"leg_sweep", "Leg Sweep Expected"},
@@ -130,7 +130,7 @@ const za::Vector<Category> categoryList = {
         {any, {"axe", "Axe"}, {"slow", "Too Slow"}, {"brush", "Barely Touched"}, {"walk", "Walked Into It"},
             {"blade", "Blade (a cut)"}, {"not_level", "Not Level"}, {"short", "Too Short (crate, brick)"},
             {"high", "Too High"}}},
-    // Lifts and judo throws (ROUND22.md, "Lift and judo throw takes"): both hands on the training dummy pulling it up
+    // Lifts and judo throws (archive/ROUND22.md, "Lift and judo throw takes"): both hands on the training dummy pulling it up
     // (vr_foegrab_lift: the "lift" event) or turning it down (the two-hand throw: the "judothrow" event).
     {{"lift", "Lift Expected"},
         {any, {"straight", "Straight Up"}, {"fast", "Fast"}, {"angled", "Angled"}, {"close", "Close to You"},
@@ -144,7 +144,7 @@ const za::Vector<Category> categoryList = {
     {{"no_judo_throw", "Judo Throw Not Expected"},
         {any, {"slow", "Too Slow"}, {"small", "Too Small a Turn"}, {"shove", "A Shove"}, {"lift", "A Lift"},
             {"one_hand", "One Hand"}, {"adjusting", "Adjusting the Grip"}}},
-    // Shoulder charges (ROUND22.md, "Shoulder charge"): running at full speed into the training dummy side-on, a
+    // Shoulder charges (archive/ROUND22.md, "Shoulder charge"): running at full speed into the training dummy side-on, a
     // shoulder leading, both hands low and close to the body (QC vr_kdtrig.qc VR_KdTrig_Tackle: the "shouldercharge"
     // event; the dummy stands). The negatives run (or walk) into it in other poses. eval.sh replays them at the settings
     // as set.
@@ -1109,7 +1109,7 @@ ankerl::unordered_dense::map<za::String, int> takeCounts;
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
 bool countsValid = false;
 
-// vr_motion_button's choices (VR Settings > Advanced > Motion Recorder, "Record Button"): vr_recbutton.hpp's (the
+// vr_motion_button's choices (Options > Advanced > Motion Recorder, "Record Button"): vr_recbutton.hpp's (the
 // animation recorder's vr_ar_button has the same).
 using RecordBinding = recbutton::Binding;
 

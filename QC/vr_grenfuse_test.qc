@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // vr_grenfuse_test.qc -- one fuse for every grenade, and the countdown on launched ones (vr_grenade.qc VR_Grenade_Fuse,
-// VR_Grenade_Light; ROUND25.md, "One grenade fuse; launched grenades tick"). Any map with some room ahead (e1m1's
+// VR_Grenade_Light; archive/ROUND25.md, "One grenade fuse; launched grenades tick"). Any map with some room ahead (e1m1's
 // start). Ends `grenfuse: N passed, M failed`.
 // `vr_grenfuse_test 1`: in turn, a hand grenade armed on the floor ahead (its pin: VR_HandGrenade_Arm), the grenade
 //   launcher's grenade fired from the main hand (VR_FireGrenadeMissile), an ogre's grenade (OgreFireGrenade, from a

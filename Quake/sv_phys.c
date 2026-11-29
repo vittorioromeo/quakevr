@@ -110,7 +110,7 @@ void SV_CheckVelocity (edict_t *ent)
 		}
 		// QVR: a missile (MOVETYPE_FLYMISSILE: a nail, a bolt) is bounded below, its direction kept: clamped an axis at a
 		// time, one flying faster than sv_maxvelocity along an axis was turned off its aim (the nail pistol's 2600 u/s
-		// nails, aimed along a world axis, went up to 3.9 degrees off the sights: docs/vr-port/ROUND22.md, "Nail pistol
+		// nails, aimed along a world axis, went up to 3.9 degrees off the sights: docs/vr-port/archive/ROUND22.md, "Nail pistol
 		// shot angle").
 		if ((int)ent->v.movetype == MOVETYPE_FLYMISSILE)
 			continue;
@@ -293,7 +293,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 			end[i] = ent->v.origin[i] + time_left * ent->v.velocity[i];
 
 #ifdef QVR_TRACY
-		if (NUM_FOR_EDICT (ent) <= svs.maxclients) // QVR: a player's move traces, zoned (the C6 hitches: ROUND22.md)
+		if (NUM_FOR_EDICT (ent) <= svs.maxclients) // QVR: a player's move traces, zoned (the C6 hitches: archive/ROUND22.md)
 		{
 			VR_TRACY_SCOPE ("SV client move trace");
 			trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, false, ent);
@@ -364,7 +364,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 	// and go on; with itself as a crease it stopped dead. Only a solid prop's trace (Quake 3's brush trace,
 	// vr_box3d_player_shape) does this: sliding along its face from DIST_EPSILON off it, ClipVelocity's STOP_EPSILON
 	// leaves the velocity a hair into it, which its trace meets at once (a player sliding down a steep box was stopped
-	// every few frames: ROUND21.md, "Sliding off steep boxes"). Quake's hull traces only meet a plane they cross.
+	// every few frames: archive/ROUND21.md, "Sliding off steep boxes"). Quake's hull traces only meet a plane they cross.
 		for (i=0 ; i<numplanes ; i++)
 			if (DotProduct (trace.plane.normal, planes[i]) > 0.99)
 				break;

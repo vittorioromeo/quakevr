@@ -322,7 +322,7 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 
 	{ // QVR: a graphics program's sources kept for its multiview twin (GL_MultiviewProgram)
 		// QVR: OpenGL ES links no graphics program without a fragment shader (the depth-only ones: the sky stencil, the
-		// world's depth pre-pass): an empty one there (the Quest's Adreno refuses the link; QUEST_PLAN.md, C4b)
+		// world's depth pre-pass): an empty one there (the Quest's Adreno refuses the link; QUEST_OPTIMISATIONS.md, C4b)
 		const qboolean emptyfrag = count == 2 && types[0] == GL_VERTEX_SHADER && sources[0] && !sources[1] && GL_VertexOnlyEmptyFrag ();
 		const char *emptysource = "void main() {}\n";
 		unsigned long long key = 0;
@@ -1024,7 +1024,7 @@ static char gl_world_lite_defines[512]; // the defines of gl_world_lite's bits (
 =============
 GL_LightsLiteDefines -- QVR
 
-The lights' loops' lite form (C4l; QUEST_PLAN.md 6s: VR_GLESWorldLite's bits 19-23, vr_gl_lights_lite) appended to
+The lights' loops' lite form (C4l; QUEST_OPTIMISATIONS.md 6s: VR_GLESWorldLite's bits 19-23, vr_gl_lights_lite) appended to
 `out`: no map lights' shadows (the world's only: the models' loop skips those lights), no DarkPlaces falloff, the shadow
 filter's kernel as a constant, no portal lights (the world's only), one filter's code for spot and point lights.
 =============
@@ -1064,10 +1064,10 @@ static char gl_alias_lite_defines[320]; // the models' share of them (GL_AliasLi
 =============
 GL_AliasLiteDefines -- QVR
 
-The models' programs' lite form (C4j; QUEST_PLAN.md 6q): of the world's switches, the two whose code the models' shader
+The models' programs' lite form (C4j; QUEST_OPTIMISATIONS.md 6q): of the world's switches, the two whose code the models' shader
 has and whose settings turn it off for every model: parallax mapping (bit 1: vr_parallax or vr_normalmaps 0, as
 VR_ParallaxDepth gives every model 0) and retro lighting (bit 32: vr_retrolight 0, its frame data all 0); bit 256:
-vr_gl_alias_lite on. C4x (QUEST_PLAN.md 6zd): bit 8, the dynamic occlusion (vr_ao_dynamic and vr_ao_brush 0: no
+vr_gl_alias_lite on. C4x (QUEST_OPTIMISATIONS.md 6zd): bit 8, the dynamic occlusion (vr_ao_dynamic and vr_ao_brush 0: no
 occluder, vr_ao.cpp build), out of the models' programs too (QVR_ALITE_NOAO), as out of the world's: the same picture
 (DynamicAO gives 1 without occluders); its gain on the Quest 3 under the launch-to-launch noise (~0.1 ms).
 =============
@@ -1098,7 +1098,7 @@ static char gl_alias_plain_defines[320]; // GL_AliasPlainDefines
 =============
 GL_AliasPlainDefines -- QVR
 
-The models' plain form (glprogs.alias_plain, C4k; QUEST_PLAN.md 6r): the features it compiles out (gl_world_lite's bits
+The models' plain form (glprogs.alias_plain, C4k; QUEST_OPTIMISATIONS.md 6r): the features it compiles out (gl_world_lite's bits
 from 9 up: VR_GLESWorldLite, vr_gl_alias_plain_mask), but those of `keep` (the gore form's: VR_ALIAS_GORE_NEEDS).
 =============
 */
@@ -1169,7 +1169,7 @@ int GL_AliasFormVariants (void)
 GL_WorldLiteCheck -- QVR
 
 Once a frame, before anything draws: the shaders made again when the world programs' lite form no longer fits the
-settings (a feature it compiled out turned on, or one turned off: QUEST_PLAN.md 6n). The program cache gives back the
+settings (a feature it compiled out turned on, or one turned off: QUEST_OPTIMISATIONS.md 6n). The program cache gives back the
 ones made before. Never on the PC's own GLSL (VR_GLESWorldLite 0 there).
 =============
 */
@@ -1221,7 +1221,7 @@ static void GL_CreateShadersAll (void)
 			for (mode = 0; mode < 3; mode++)
 				if (GL_ShadersLazyStart (oit, dither, 0))
 					GL_WorldProgram (oit, dither, mode);
-	for (dither = 0; dither < 3; dither++) // QVR: the world without the lights' loop, for views no light reaches its surfaces in (C4t, QUEST_PLAN.md 6z: Adreno pays ~4 ms for the loop compiled in)
+	for (dither = 0; dither < 3; dither++) // QVR: the world without the lights' loop, for views no light reaches its surfaces in (C4t, QUEST_OPTIMISATIONS.md 6z: Adreno pays ~4 ms for the loop compiled in)
 		for (mode = 0; mode < 2; mode++)
 			glprogs.world_unlit[dither][mode] = GL_WorldUnlitForms ()
 				? GL_CreateProgram (world_vertex_shader, world_fragment_shader, "world|OIT 0; DITHER %d; MODE %d; QVR_NOLIGHTS 1%s%s", dither, mode,
@@ -1342,7 +1342,7 @@ void GL_ReloadShaders_f (void)
 GL_ReloadShadersQueued_f
 
 QVR: "vr_shader_reload_queued" (Debug > Startup): the set made again as a start under OpenGL ES makes it (queued, the
-loading panel until done: QUEST_PLAN.md 6zi), on any profile; its timings in the "GL shaders queued" line.
+loading panel until done: QUEST_OPTIMISATIONS.md 6zi), on any profile; its timings in the "GL shaders queued" line.
 =============
 */
 void GL_ReloadShadersQueued_f (void)

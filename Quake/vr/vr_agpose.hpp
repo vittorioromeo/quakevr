@@ -1,4 +1,4 @@
-// vr_agpose.hpp -- armed humanoids' pose keys (the Pose Studio, stage 2; ROUND22.md, "Pose Studio"): changes laid on
+// vr_agpose.hpp -- armed humanoids' pose keys (the Pose Studio, stage 2; archive/ROUND22.md, "Pose Studio"): changes laid on
 // top of QC's procedural poses (QC/vr_armedgrunt_pose.qc VR_AGP_Keys), set by hand in the Pose Studio. One key per
 // monster kind (0 the grunt, 1 the enforcer), weapon class, pose and phase: the right target's place and turn (its
 // weapon, or its fist), the left's (its weapon, its free hand, its fist), each elbow's pole and the torso's turn. QC
@@ -87,6 +87,16 @@ enum Pose : int
     Run = VR_AGK_RUN,   // on top of the stance, running (mid-stride)
     Pickup = VR_AGK_PICKUP, // taking a weapon up from the floor (its lowest frame)
     Cast = VR_AGK_CAST,     // the death knight's fireball volley: his off hand out, its palm at you (a stance key)
+    // The flashlight dazzle's shield (2026-11-30, dazzlerig; ROUND26.md "dazzlerig"; was the Dazzle Studio's dazzle.txt):
+    // a stance key (phase 0: the hold, laid on by the shield's share as it rises and falls) per kind and dazzle class
+    // (dazzleClass: the classes held alike share one key). Its parts are changes laid on the procedural shield (QC
+    // VR_AGP_Shield, through the engine's dazzletweak), its body's space: RPos the gun hand moved away, RTurn the gun
+    // hand turned about its grip (aimed, only its roll about the aim line shows), LPos the shielding hand moved, LTurn
+    // the shielding hand turned (one weapon its bare hand at the wrist, two the left weapon in it), ElbowL added to the
+    // shielding elbow's way, DazzleExtra's x the shielding forearm's twist (degrees) and y the shield's extra IK
+    // stretch (0 .. dazzleStretchMost, on top of its kind and class's). The runtime layers stay procedural on top: the
+    // body-space anchor, the gun aimed at its target, the head clearance (vr_builtins_agpose.inc agShieldSend).
+    Dazzle = VR_AGK_DAZZLE,
     Jab = VR_AGK_JAB,
     Cross = VR_AGK_CROSS,
     Hook = VR_AGK_HOOK, // (the right's; a left hook mirrors it)
@@ -97,7 +107,7 @@ enum Pose : int
     Backhand = VR_AGK_BACKHAND, // (two held: a left hand's swing mirrors the right's key)
     SawThrust = VR_AGK_SAWTHRUST,
     Dual = VR_AGK_DUAL,     // two held, both at once (the scissor)
-    // The shove (2026-10-28, agent/agshove; ROUND22.md, "Armed humanoids' shove"): every class's push of the player up
+    // The shove (2026-10-28, agent/agshove; archive/ROUND22.md, "Armed humanoids' shove"): every class's push of the player up
     // close (QC vr_enemyshove.qc, VR_AGP_SHOVE): its phases the wind-up, the push (the contact: the push lands as it
     // ends) and the recovery.
     Shove = VR_AGK_SHOVE,
@@ -122,13 +132,13 @@ enum Part : int
     ElbowR,   // the right elbow's pole (its chest's space; its length its share, added to the strike's own)
     ElbowL,
     Torso,    // the torso's turn about its waist: yaw (left), pitch (forward), roll (to its right); degrees
-    // The off hand on a single gun (2026-10-27, agent/offhand; ROUND22.md, "Off hand: grip offset and Free"): parts
+    // The off hand on a single gun (2026-10-27, agent/offhand; archive/ROUND22.md, "Off hand: grip offset and Free"): parts
     // after the first seven, missing from older text (read as zero: no change, Auto). LPos/LTurn above are also the free
     // off hand's place and turn change (on its hanging place, model space) while it is off the gun.
     GripPos,  // its grip target on the gun (a second grip, a cup) moved in the weapon's frame (x forward, y left, z up; units)
     GripTurn, // ... turned about its grip point (a rotation vector in the weapon's frame; degrees)
     OffHand,  // x: OffMode (the rest unused)
-    // A strike's key's time (2026-11-02, agent/posekeys; ROUND23.md, "Strike keys: their times and in-betweens"): x its
+    // A strike's key's time (2026-11-02, agent/posekeys; archive/ROUND23.md, "Strike keys: their times and in-betweens"): x its
     // place in its act (actPlace: 0 the act's start, 1 the wind-up's end, 2 the strike's, 3 the hold's, 4 the act's end;
     // the fraction that share of the phase), y 1 when set (0: its phase's own place, defaultPlace; an in-between key
     // with y 0 is none). Missing from older text (read as zero: the phases' own places).
@@ -136,6 +146,19 @@ enum Part : int
     NumParts
 };
 inline constexpr int numOldParts = 7; // (the parts before 2026-10-27: every text and row has these; the rest may be missing)
+
+// The Dazzle Shield key's twist and extra stretch (its GripPos part: a shield has no off-hand grip on a gun).
+inline constexpr int DazzleExtra = GripPos;
+inline constexpr float dazzleStretchMost = 0.5f; // (the shield's extra IK stretch's most; the sum at most stretchMost)
+// The class whose Dazzle Shield key class `klass` uses (dazzle6's gun classes: the classes held alike share one): the
+// rifle, the pistol, the heavy guns (the launcher's: launchers, sprayers, the laser cannon, the Widowmaker), a melee
+// weapon in one hand (Melee's: Melee, Melee2, Saw, Pole), the fists, two guns, two melee weapons.
+[[nodiscard]] constexpr int dazzleClass(int klass)
+{
+    return klass == VR_AGK_SPRAYER || klass == VR_AGK_LASERCANNON || klass == VR_AGK_WIDOWMAKER ? VR_AGK_LAUNCHER
+           : klass == VR_AGK_MELEE2 || klass == VR_AGK_SAW || klass == VR_AGK_POLE           ? VR_AGK_MELEE
+                                                                                             : klass;
+}
 
 // A key's off hand (its OffHand part's x): which hold the off hand takes while this key decides it (QC VR_AGK_Keys: the
 // Pickup's when set, else Aim's while aimed, else Run's when set while running, else Carry's).
@@ -197,7 +220,7 @@ inline constexpr int kindStride = VR_AGK_KIND;
     return pose >= Jab && pose < NumPoses;
 }
 
-// A strike's keys (2026-11-02, agent/posekeys; ROUND23.md, "Strike keys: their times and in-betweens"): its phase digits.
+// A strike's keys (2026-11-02, agent/posekeys; archive/ROUND23.md, "Strike keys: their times and in-betweens"): its phase digits.
 // 0..2 its named keys (the wind-up's, the blow's, the follow-through's; the shove's push and recover), always there (all
 // zero: QC's pose as it is); 3..9 in-between keys added in the Pose Studio Data window (a key there only while its Time
 // part's y is set). Each key has a place in its act (Time; unset, defaultPlace); the game blends the two keys either
@@ -275,8 +298,8 @@ enum LegPart : int
     return c >= 0 && c % 10 == 1 && (c / 10) % 100 == Pickup;
 }
 
-// The shared poses: the Pickup's arms (2026-10-31, agent/sharedpickup; ROUND23.md, "One shared Pickup pose") and the
-// Cast (2026-11-01, agent/night1101; ROUND23.md, "The death knight's Cast pose"): one key per kind every weapon class
+// The shared poses: the Pickup's arms (2026-10-31, agent/sharedpickup; archive/ROUND23.md, "One shared Pickup pose") and the
+// Cast (2026-11-01, agent/night1101; archive/ROUND23.md, "The death knight's Cast pose"): one key per kind every weapon class
 // shares (its code on class 7, no class's), and a class's own key of that pose (its code as every key's) an override,
 // used only where one is set: archived or shipped (own row, else the followed kind's, fitted), unless its "no override"
 // mark (the class's phase 2 of that pose, all zero: archived, or a shipped row of the kind's own) says to use the shared

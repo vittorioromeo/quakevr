@@ -1,4 +1,4 @@
-// vr_ragactive.hpp -- active ragdolls (experimental; vr_ragdoll_active; ROUND22.md, "Active ragdolls: core and deaths"):
+// vr_ragactive.hpp -- active ragdolls (experimental; vr_ragdoll_active; archive/ROUND22.md, "Active ragdolls: core and deaths"):
 // a ragdoll's joints driven towards a pose (a powered ragdoll, as PuppetMaster's muscles or Euphoria's), and what a
 // dying monster does with them.
 //
@@ -25,7 +25,7 @@
 // body or a limb, a free hand goes to the wound and holds it; lying face down, a humanoid may crawl a few seconds on his
 // arms before going limp. A headshot or beheading: an almost pure collapse.
 //
-// Living monsters (the same classes; ROUND22.md, "Active ragdolls: stagger, judo, get-up"):
+// Living monsters (the same classes; archive/ROUND22.md, "Active ragdolls: stagger, judo, get-up"):
 // - A shove's stagger (beginStagger): held up by its muscles (a share of its weight), its pelvis pinned and carried on
 //   along the shove, kept upright (turnWhole: the whole body turned towards its stance), its feet planted and stepping
 //   to where its middle comes to rest (capture steps); all as strong as its balance (the knockdown's chance against
@@ -180,7 +180,7 @@ struct Pin
     float turnShare{0.25f}; // its turn's torque at most: this times its force's (N m per N)
 };
 
-// ---- What is round him (vr_ragdoll_active_env; vr_ragactive.cpp, "Environment"; ROUND22.md, "Active ragdolls:
+// ---- What is round him (vr_ragdoll_active_env; vr_ragactive.cpp, "Environment"; archive/ROUND22.md, "Active ragdolls:
 // environment") ----
 // A dying body senses what is round it (a few rays from the chest every few frames: along its fall, behind it, to its
 // sides; the ledges near its hands), each hand picks a goal, and acts on it (Overgrowth's and Euphoria's sense, goal,
@@ -355,7 +355,7 @@ struct Death
     double flailFrom{-1.0}, flailUntil{-1.0};
 };
 
-// Liquids (vr_ragdoll_active_liquids; vr_ragactive.cpp, "Liquids"; ROUND22.md, "Active ragdolls: liquids"): a dying
+// Liquids (vr_ragdoll_active_liquids; vr_ragactive.cpp, "Liquids"; archive/ROUND22.md, "Active ragdolls: liquids"): a dying
 // body in water (dying in it, drowned, or falling in within liquidWindow of its death) paddles and kicks, its head kept
 // up, weakening as it drowns; in lava or slime it flails, short and violent; then limp. Once per death.
 enum class Liquid : uint8_t
@@ -703,7 +703,7 @@ struct Struggle
     int lastVoice{-1};
 };
 
-// Who leads an active ragdoll's limbs (ROUND23.md, "One mode for the active ragdoll"). The sub-machines above keep
+// Who leads an active ragdoll's limbs (archive/ROUND23.md, "One mode for the active ragdoll"). The sub-machines above keep
 // their own `on` and run together where that is meant (a guard over a stagger, a fall or a get-up; a dismemberment and
 // the env's hands in a death; a struggle standing in for a lifted one's flail); the mode says which of them may run.
 // Set where a machine begins or ends (setMode). Limp: not driven, or driven with nothing leading (lying after its fall).

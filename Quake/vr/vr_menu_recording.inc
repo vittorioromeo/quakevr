@@ -2,8 +2,8 @@
 #include "Zancle/Container/Vector.hpp"
 
 // vr_menu_recording.inc -- the Recording page (Graphics > Recording): what the desktop window shows while in VR, for
-// recording it with OBS (vr_window.cpp; ROUND21.md, "Recording: smoothed mirror and spectator camera"); and slow motion
-// (vr_timescale.cpp; ROUND21.md, "Slow motion"). Included by
+// recording it with OBS (vr_window.cpp; archive/ROUND21.md, "Recording: smoothed mirror and spectator camera"); and slow motion
+// (vr_timescale.cpp; archive/ROUND21.md, "Slow motion"). Included by
 // vr_menu.cpp; self-contained, so it can move with a reorganized menu.
 
 [[nodiscard]] za::Vector<Item> pageRecording()
@@ -126,7 +126,7 @@
     };
 }
 
-// Combat > Bullet Time (vr_bullettime.cpp; ROUND21.md, "Slow motion: bullet time and Sandevistan").
+// Combat > Bullet Time (vr_bullettime.cpp; archive/ROUND21.md, "Slow motion: bullet time and Sandevistan").
 [[nodiscard]] za::Vector<Item> pageBulletTime()
 {
     return {

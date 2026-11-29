@@ -89,7 +89,7 @@ const char* bodytrackAvailability(int)
 
 [[nodiscard]] za::Vector<Item> pageBodyCalibration();
 
-// Body > Crouched Pose Offsets (vr_body_crouch_*, vr_*_holster_crouch_*, vr_ammo_pouch_crouch_*; ROUND21.md, "Crouched
+// Body > Crouched Pose Offsets (vr_body_crouch_*, vr_*_holster_crouch_*, vr_ammo_pouch_crouch_*; archive/ROUND21.md, "Crouched
 // pose"): everything at a full crouch, blended by the crouch's depth (Strength and Curve, also on the Body page).
 [[nodiscard]] Item crouchMetres(const char* label, cvar_t& c, const char* help)
 {
@@ -167,7 +167,7 @@ const char* bodytrackAvailability(int)
     };
 }
 
-// VR Settings > Height > Seated Play (vr_seated.hpp; docs/vr-port/SEATED.md).
+// Options > Height > Seated Play (vr_seated.hpp; docs/vr-port/SEATED.md).
 [[nodiscard]] za::Vector<Item> pageSeatedHolsters();
 
 [[nodiscard]] za::Vector<Item> pageSeated()
@@ -195,7 +195,7 @@ const char* bodytrackAvailability(int)
     };
 }
 
-// VR Settings > Height > Seated Play > Seated Holsters: the seated layout (vr_*_seated_*), on top of the standing one.
+// Options > Height > Seated Play > Seated Holsters: the seated layout (vr_*_seated_*), on top of the standing one.
 [[nodiscard]] za::Vector<Item> pageSeatedHolsters()
 {
     return {
@@ -317,7 +317,7 @@ void armsResetTweaks()
         row(opt::vr_body_elbow_tuck_far),
         header("Pauldrons"),
         open("Pauldrons, Style, Size: Player Appearance", pageIndex(pageVrsAppearance))
-            .help("The pauldrons on or off, their style and size are on VR Settings > Player Appearance; their fit here."),
+            .help("The pauldrons on or off, their style and size are on Options > Player Appearance; their fit here."),
         row(opt::vr_body_pauldron_follow),
         row(opt::vr_body_pauldron_forward),
         row(opt::vr_body_pauldron_up),

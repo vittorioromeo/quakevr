@@ -1,4 +1,4 @@
-// vr_collectfx.hpp -- what a hand puts away is drawn going in (vr_collect_fx; ROUND21.md, "Put-away transition"): a box,
+// vr_collectfx.hpp -- what a hand puts away is drawn going in (vr_collect_fx; archive/ROUND21.md, "Put-away transition"): a box,
 // a backpack, a key, a rune, a power-up let go of at a holster (into the pack), an ammo box or a round at the ammo pouch,
 // an unarmed hand grenade at the grenade pouch. The server takes it at once, as before (the ammo, the key, the sounds):
 // QVR_SVC_COLLECT tells that player's client, which draws a copy of it shrinking (to vr_collect_fx_size) into the

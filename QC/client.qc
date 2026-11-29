@@ -933,7 +933,7 @@ void() respawn =
     {
         // restart the entire server
         // VR: once: PlayerDeathThink asks again every frame the button is held until the restart runs, and "Loading..."
-        // puts it off for frames (each restart loaded the last save again: ROUND22.md, "Respawn loaded the map several
+        // puts it off for frames (each restart loaded the last save again: archive/ROUND22.md, "Respawn loaded the map several
         // times"); MG1 Horde's MGH_restart_queued likewise
         if(vr_restart_queued)
             return;
@@ -1487,7 +1487,7 @@ void() PutClientInServer =
     self.offhandpos = self.origin;
     // VR: the muzzles and loading ports with them, until the first move places them (left at the world's origin, the
     // engine's line from each hand to its muzzle crossed the map on the first frames, pressing a button on the way:
-    // ROUND21.md, "A far button pressed at a map load").
+    // archive/ROUND21.md, "A far button pressed at a map load").
     self.muzzlepos = self.origin;
     self.offmuzzlepos = self.origin;
     self.loadportpos = self.origin;

@@ -82,7 +82,7 @@ constexpr NamedValue namedValues[] = {
     return slots.at(slot, key);
 }
 
-// The recoil settings before vr_wofs_version 74 (OldRecoil; ROUND23.md, "Recoil in cm, degrees and seconds"): each
+// The recoil settings before vr_wofs_version 74 (OldRecoil; archive/ROUND23.md, "Recoil in cm, degrees and seconds"): each
 // slot's shipped values then (the rest: OldRecoil's), an old config's lines over them (retiredRecoilLine), the steps
 // before 74 taking theirs on them as they did on the cvars, and takeRecoilUnits74 converting them to the new keys.
 struct OldRecoilDefault
@@ -706,7 +706,7 @@ void takeFlailHandle58()
     }
 }
 
-// 59: his blade shapes (his config of 2026-10-24, edited with Edit Blade Shape; ROUND22.md, "His blade shapes and fist
+// 59: his blade shapes (his config of 2026-10-24, edited with Edit Blade Shape; archive/ROUND22.md, "His blade shapes and fist
 // line as defaults"; the rows from Misc/quakevr/blade_defaults.py): each key taken where the config still holds its old
 // default. And the axe's head box corners (index 0; the Head Box On seed, shipped without a migration while the config
 // kept 0 for each): taken where all six are still 0.
@@ -1048,7 +1048,7 @@ int setConverted(int slot, Key key, float value)
     return 1;
 }
 
-// 74: the recoil in cm, degrees and seconds (ROUND23.md, "Recoil in cm, degrees and seconds"; the author's approval of
+// 74: the recoil in cm, degrees and seconds (archive/ROUND23.md, "Recoil in cm, degrees and seconds"; the author's approval of
 // 2026-10-30): each slot's old values (oldRecoil: its lines over the old defaults, the global vr_recoil_kick and
 // vr_recoil_rise his config held, or 1.5 and 4) converted, the drawn kick the same (convertRecoil). Its Haptic Punch,
 // which read the old multipliers (Strength times the mean of Kick Back and Muzzle Rise) and reads the new values in the

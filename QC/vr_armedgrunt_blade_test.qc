@@ -4,7 +4,7 @@
 //
 // ----------------------------------------------------------------------------
 // vr_armedgrunt_blade_test.qc -- `vr_agrunt_test 77` (Debug > Tests > Armed Grunts: Blade on Blade): your blow on a
-// sword grunt's blade away from its hand (vr_armedgrunt_parry.qc VR_AG_BladeContact; ROUND23.md, "Blade on blade"). In
+// sword grunt's blade away from its hand (vr_armedgrunt_parry.qc VR_AG_BladeContact; archive/ROUND23.md, "Blade on blade"). In
 // vrtesthall, you unseen, a fresh sword grunt 60 units ahead for each case, held still, its parry state set (unaware;
 // aware but caught out; aware, raised); your main hand's blow mocked as the melee tracker has it (vr_armedgrunt_strike_
 // test.qc's VR_AGST_Blow: a held sword's line 32 units long, or a fist), then its weapon's think (VR_AG_WeaponStruck) or

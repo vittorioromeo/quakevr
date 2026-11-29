@@ -892,7 +892,7 @@ int activeValue(int i)
     return clampValue(m, cvarInt(*m.active));
 }
 
-// Arena Mode's screen (ROUND25.md, "arenacamp"): the player's own picks for these; every other choice fixed by
+// Arena Mode's screen (archive/ROUND25.md, "arenacamp"): the player's own picks for these; every other choice fixed by
 // arenaValue (his call 2026-11-15: "anything else would disrupt the arena mode balance/mechanics").
 constexpr const char* arenaRows[] = {"skill", "gore", "glasscannon", "meleeonly", "allelites"}; // (no Ironman: the arena never saves)
 

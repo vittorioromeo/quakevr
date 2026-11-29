@@ -1,4 +1,4 @@
-# throw_calibration.py <take.csv|folder> [...]: what the hand calibration did to throws, on real hand motions (ROUND21.md,
+# throw_calibration.py <take.csv|folder> [...]: what the hand calibration did to throws, on real hand motions (archive/ROUND21.md,
 # "Climbing: sliding along the wall; throw angle after calibration"). For each take (docs/vr-port/MOTIONS.md; its raw_m_*
 # columns: the main hand's controller, its palm's velocity), at the palm's fastest moment, the throw estimate of
 # vr_throw.cpp (releasePeak: the mean velocity within 17 ms of the peak, its direction from the 40 ms before it, and

@@ -5,7 +5,7 @@ Input: his config (quakevr/ironwail.cfg: the archived vr_agrunt_poses and vr_agr
 file (quakevr/proposed_defaults/agrunt_poses_<time>.txt or agrunt_grips_<time>.txt: the dumps' rows). With both, the
 two are compared (a key or grip that differs is reported) and the config is used: it holds his latest edits.
 
-Output: the source rows that ship them (ROUND22.md, "His Pose Studio poses and strikes as defaults"):
+Output: the source rows that ship them (archive/ROUND22.md, "His Pose Studio poses and strikes as defaults"):
 
   - Quake/vr/vr_agpose.cpp `shipped[]`: the shipped keys with his keys laid in (a key replaces the shipped one of its
     code: agpose::get takes the archived key, else the shipped one; an all-zero key drops the row: QC's pose as it is);
@@ -66,7 +66,8 @@ def fallback_nonzero(code, shipped):
     """Whether code `code` with no row of its own still ships a key (vr_agpose.cpp shippedOf): a kind that follows
     another's that kind's row (or its rifle row); a gun category its kind's rifle row."""
     kind, within = code // KIND_STRIDE, code % KIND_STRIDE
-    src = SHIPPED_FROM[kind] * KIND_STRIDE + within
+    # (the Dazzle Shield, pose 5: each kind its own, never another kind's: shippedOf; dazzlerig)
+    src = (kind if (within // 10) % 100 == DAZZLE else SHIPPED_FROM[kind]) * KIND_STRIDE + within
     cls = (within // 1000) % 100
     rifle = src - cls * 1000 + 1000 if cls in GUN_CATEGORIES and (within // 10) % 100 != 3 else -1  # (no Pickup)
     cands = [src, rifle] if src != code else [rifle]
@@ -76,7 +77,8 @@ def fallback_nonzero(code, shipped):
 def new_code(c):
     """agpose::codeFromOld: an old-format (kind * 10000) enforcer code in the new format; any other as it is."""
     return (c // 10000) * KIND_STRIDE + c % 10000 if 10000 <= c < KIND_STRIDE and 10 <= (c // 1000) % 100 <= 16 else c
-POSES = {0: "Idle / Carry", 1: "Aim", 2: "Run", 3: "Pickup", 10: "Jab", 11: "Cross", 12: "Hook", 13: "Uppercut",
+DAZZLE = 5  # (agpose::Dazzle: the flashlight dazzle's shield, a stance key per kind and dazzle class; dazzlerig)
+POSES = {0: "Idle / Carry", 1: "Aim", 2: "Run", 3: "Pickup", 4: "Cast", 5: "Dazzle Shield", 10: "Jab", 11: "Cross", 12: "Hook", 13: "Uppercut",
          14: "Overhead", 15: "Diagonal", 16: "Horizontal", 17: "Backhand", 18: "Saw Thrust", 19: "Dual Strike",
          20: "Shove", 21: "Bayonet Thrust"}
 PHASES = ["wind-up", "blow", "follow-through"]

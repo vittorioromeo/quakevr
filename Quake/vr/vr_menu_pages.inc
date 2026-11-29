@@ -50,7 +50,7 @@
     return items;
 }
 
-// Menu Look (ROUND25.md, "Menu look"): the menus' visual hierarchy, every part a setting.
+// Menu Look (archive/ROUND25.md, "Menu look"): the menus' visual hierarchy, every part a setting.
 [[nodiscard]] za::Vector<Item> pageMenuLook()
 {
     return {
@@ -1329,7 +1329,7 @@ void resetHandMoves()
 
 [[nodiscard]] za::Vector<Item> pageGraphics();
 
-// VR Settings > Graphics Presets (vr_gfxpresets.cpp): the presets, My Settings, and which the settings match now.
+// Options > Graphics Presets (vr_gfxpresets.cpp): the presets, My Settings, and which the settings match now.
 [[nodiscard]] za::Vector<Item> pageGraphicsPresets()
 {
     return {
@@ -1364,7 +1364,7 @@ void resetHandMoves()
         action("Save as My Settings", gfxpresets::menuSaveMine)
             .help("Keep the graphics settings as they are now as My Settings, in place of the ones kept. Press it twice."),
         open("Every Graphics Setting", pageIndex(pageGraphics))
-            .help("Each setting on its own page (Advanced VR Options > Graphics): change any after picking a preset; "
+            .help("Each setting on its own page (Advanced Options > Graphics): change any after picking a preset; "
                   "the line above then says Custom."),
     };
 }
@@ -2207,7 +2207,7 @@ int relightToolState = -1;
     return list;
 }
 
-// Graphics > Retro Lighting (vr_retrolight.cpp; ROUND21.md, "Retro lighting"): the light in Quake's coarse look, to go
+// Graphics > Retro Lighting (vr_retrolight.cpp; archive/ROUND21.md, "Retro lighting"): the light in Quake's coarse look, to go
 // with the retro textures. Every grid is fixed to the surfaces (the faces' texels, the skins'), never to the screen.
 [[nodiscard]] za::Vector<Item> pageGraphicsRetroLight()
 {

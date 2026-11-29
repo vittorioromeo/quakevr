@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- mimalloc (Quake/vr/external/mimalloc/README.md): the process's C heap (vr_crtheap.c), as a static library linked into
      ironwail (quakevr.props, when QVR_MIMALLOC). Its own project so that it is compiled once: a rebuild of the engine's
-     project, or a change to the engine's settings, leaves it alone (docs/vr-port/ROUND22.md, "Build speed, round 3").
+     project, or a change to the engine's settings, leaves it alone (docs/vr-port/archive/ROUND22.md, "Build speed, round 3").
      One C file, src/static.c, includes the others. The settings are the ones it had inside ironwail.vcxproj, per
      configuration (that project's and quakevr.props' C settings: optimisation, runtime library, the Release flags, ThinLTO
      except with QvrNoLto=1, the defines the Windows and C runtime headers read); MI_DEBUG follows NDEBUG (types.h: 0 with

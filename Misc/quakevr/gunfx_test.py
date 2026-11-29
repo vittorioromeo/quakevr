@@ -1,4 +1,4 @@
-"""gunfx_test.py -- the gunfire particles (Quake/vr/vr_gunfx.cpp; ROUND23.md, "Punchier gunfire") for every weapon
+"""gunfx_test.py -- the gunfire particles (Quake/vr/vr_gunfx.cpp; archive/ROUND23.md, "Punchier gunfire") for every weapon
 class, yours and the monsters': each shot makes the effects its class should (the brief's table) and the excluded
 weapons none.
 
@@ -368,7 +368,7 @@ def impsnd_case(a):
               "impsnd real %s: %d hits over %d frames, %d played, %d capped, under the cap" %
               (name, len(hits), frames, len(played), len(capped)))
 def slots_case(a):
-    """Gunfire multipliers (ROUND23.md, "Gunfire VFX settings"): the shotgun's slot (index 1: vr_wofs_*_02) at 0 makes no
+    """Gunfire multipliers (archive/ROUND23.md, "Gunfire VFX settings"): the shotgun's slot (index 1: vr_wofs_*_02) at 0 makes no
     sparks or smoke, at 2 about twice the counts at 1 (vr_gunfx_test 4: its slot by the weapon's model); the global Spark
     and Smoke Amount 0.5 with the slot's 2 the counts at 1 again; your own shotgun fired with its slot at 0: no sparks, no
     smoke, no wisps (the hand's slot); the thunderbolt's slot (7: vr_wofs_*_08) at 1, 0, 2: its arcs' count and size,

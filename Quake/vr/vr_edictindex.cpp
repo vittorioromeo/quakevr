@@ -2,7 +2,7 @@
 // vr_edictindex.cpp -- the server's edicts indexed by classname and by the bits of a few flag fields, kept exact as
 // they change, so that find() on .classname and findflags() on those fields step straight to the next match instead of
 // walking every edict (an edict is several KB: a walk of 1800 costs ~10 us, and secret2's fight made ~50 a frame).
-// docs/vr-port/PERF_DECISIONS.md, 9; ROUND21.md, "QuakeC's scans through an index".
+// docs/vr-port/PERF_DECISIONS.md, 9; archive/ROUND21.md, "QuakeC's scans through an index".
 //
 // Exact, by construction: an edict's entry is read again from the edict after every change that can move it:
 // - QuakeC's writes: every field store is OP_ADDRESS then OP_STOREP. OP_ADDRESS of a watched field records the address

@@ -1,5 +1,5 @@
 # normalmaps.py -- which of Quake VR's models get baked normal maps, where the maps go, and baking them from the model
-# files as they are now: Misc/quakevr/bake_normals.py and the add-ons' Bake Normal Map (docs/vr-port/ROUND21.md,
+# files as they are now: Misc/quakevr/bake_normals.py and the add-ons' Bake Normal Map (docs/vr-port/archive/ROUND21.md,
 # "Baked normal maps"; MODELS_IN_BLENDER.md, HANDS_IN_BLENDER.md). numpy only.
 #
 # The engine's names (gl_model.c): an alias model's skins read progs/<model>.mdl_<skin>_norm, else skin 0's (one map
@@ -96,7 +96,32 @@ def body_low(progs):
         if other.T.shape != lows[0].T.shape or not np.allclose(other.UV[other.T], lows[0].UV[lows[0].T], atol=1e-3):
             raise ValueError("%s: its texture coordinates differ from vrbody.md5mesh's: the builds share one normal "
                              "map (vrbody_NN_00_norm.png), so they must share their UVs" % other.name)
-    return lows[0]
+    return with_bare_forearms(progs, lows[0])
+
+
+def with_bare_forearms(progs, low):
+    """The body with its bare forearms' ends too (armseams, ROUND26): the bracers' body's arm skin ends 2 cm inside the
+    bracer (make_vrbody.py: the ring at 0.15 m from the elbow), so its texels past that ring were never covered and baked
+    flat, and the bare forearms (vrbody_bare, vr_body_bracers 0: the same skin block's rows on to the wrist) lost their
+    relief there with a hard edge. The bare body's triangles wholly past that ring are added (the rest of it is the same
+    rows, kept as the bracers' body's triangles draw them)."""
+    path = os.path.join(progs, "vrbody_bare.md5mesh")
+    if not os.path.exists(path):
+        return low
+    bare = nb.md5_low(path, (low.W, low.H))
+    u0, v0, u1, v1 = normalbody.BODY_BLOCKS["skin"]
+    pad = normalbody.BODY_PAD
+    ring = v0 + pad + (v1 - v0 - 2 * pad) * (7 + 3 / 7) / 9  # the 0.15 m ring's row (make_vrbody.py vpos)
+    s = bare.UV[bare.T] / np.array([low.W, low.H]) # (triangles, corners, (s, t)) in 0..1
+    keep = np.all((s[..., 0] < u1) & (s[..., 1] < v1) & (s[..., 1] >= ring - 1e-6), axis=1)
+    n = len(low.P)
+    extra = {k: list(v) + list(bare.extra[k]) for k, v in low.extra.items() if k in bare.extra}  # (one skeleton)
+    out = nb.Low(low.name, low.W, low.H, np.concatenate([low.P, bare.P]), np.concatenate([low.N, bare.N]),
+                 np.concatenate([low.UV, bare.UV]), np.concatenate([low.T, bare.T[keep] + n]), extra)
+    for k in ("joints", "md5", "model"):
+        if hasattr(low, k):
+            setattr(out, k, getattr(low, k))
+    return out
 
 
 def bake(progs, target, base=None, details=True):

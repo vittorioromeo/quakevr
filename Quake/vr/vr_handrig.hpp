@@ -55,7 +55,7 @@ enum Finger : int
 
 inline constexpr int jointsPerFinger = 3;
 
-// The hand's shapes (vr_hand_shape; ROUND22.md, "Feminine hand"): the standard hand and the feminine one
+// The hand's shapes (vr_hand_shape; archive/ROUND22.md, "Feminine hand"): the standard hand and the feminine one
 // (progs/hand_rig_f.*, Misc/quakevr/make_hand_feminine.py: slimmer, the same joints, weights, texture coordinates
 // and skins). Each its own model and rig, the grasp's spheres refitted to its mesh as it loads (derive); the feminine
 // loaded only once it is chosen.

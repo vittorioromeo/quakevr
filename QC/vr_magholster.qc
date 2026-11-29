@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Magnetic holsters (as RE4VR's; ROUND22.md, "Magnetic holsters")
+// Magnetic holsters (as RE4VR's; archive/ROUND22.md, "Magnetic holsters")
 // ----------------------------------------------------------------------------
 //
 // A hand at a holster with a weapon in it presses the bind button (vr_magholster_button: the engine takes the press and

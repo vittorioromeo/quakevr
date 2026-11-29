@@ -1,4 +1,4 @@
-// vr_ragdoll.hpp -- ragdolls (experimental: the monsters vr_ragdoll.cpp has a rig for; ROUND21.md, "Ragdolls"): a dead monster's body as a few
+// vr_ragdoll.hpp -- ragdolls (experimental: the monsters vr_ragdoll.cpp has a rig for; archive/ROUND21.md, "Ragdolls"): a dead monster's body as a few
 // jointed Box3D bodies (vr_box3d.cpp, "Ragdolls") with its mesh skinned to them.
 //
 // A Quake .mdl has no skeleton: only each frame's vertex positions. The rig is derived from them when it is first
@@ -80,7 +80,7 @@ struct Rig
     za::Vector<glm::quat> poseRot;  // [pose * numBones + bone]: rest -> pose (model space, units)
     za::Vector<glm::vec3> posePos;
     za::Vector<uint8_t> poseHidden; // [pose * numBones + bone]: all its vertices at one point in that pose
-    // The bone named "head" (its pivot the neck; the bones on it go with it when he is beheaded: ROUND21.md,
+    // The bone named "head" (its pivot the neck; the bones on it go with it when he is beheaded: archive/ROUND21.md,
     // "Decapitation"); -1 none.
     int head{-1};
     // The death animations' frames (first, last), from the seed table.
@@ -148,7 +148,7 @@ void bonePose(const Rig& rig, int pose, int b, glm::quat& rot, glm::vec3& pos);
 // The bones cut off with the head (Rig::head and the bones on it: a rottweiler's jaw), a bit each; 0 if it has none.
 [[nodiscard]] uint32_t headBones(const Rig& rig);
 
-// Limb gore (ROUND21.md, "Limb gore"): whether bone `b` is a joint a cut takes off: a Ball or Hinge joint that is not
+// Limb gore (archive/ROUND21.md, "Limb gore"): whether bone `b` is a joint a cut takes off: a Ball or Hinge joint that is not
 // the torso (the root, "chest"); never a loose piece (the grunt's shotgun). The head is one (Decapitation's).
 [[nodiscard]] bool limbJoint(const Rig& rig, int b);
 
@@ -186,7 +186,7 @@ void bonePose(const Rig& rig, int pose, int b, glm::quat& rot, glm::vec3& pos);
 // `time`: the server time of the message that follows the step (the client draws it between the last two steps at its
 // cl.time, as it lerps the props: vr_ragdoll_smooth). `heldBy`: the local player's hands holding a limb (bit 0 the off
 // hand, 1 the main): their places now are kept, the drawn ragdoll follows them between steps (vr_ragdoll_held_local).
-// `cut`: the bones cut off (bits: its head, ROUND21.md "Decapitation"), their vertices drawn at the neck. `bleeds`: its
+// `cut`: the bones cut off (bits: its head, archive/ROUND21.md "Decapitation"), their vertices drawn at the neck. `bleeds`: its
 // limbs flung fast leave blood trails (vr_ragdoll_blood): a corpse's, or a live one's that has bled (box3d::limbsBleed;
 // a shove alone draws no blood).
 void publish(int num, const Rig* rig, int bodies, const glm::quat* rot, const glm::vec3* pos, float scale, double time,

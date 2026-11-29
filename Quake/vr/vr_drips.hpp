@@ -1,7 +1,7 @@
 #pragma once
 
 // vr_drips.hpp -- drops dripping off things: water (and slime) off what was in it once it is out, and blood off wounded
-// living monsters (vr_drips, vr_gore_wound_drips; ROUND24.md, "Water drips"). One drip source a thing, of one liquid,
+// living monsters (vr_drips, vr_gore_wound_drips; archive/ROUND24.md, "Water drips"). One drip source a thing, of one liquid,
 // its drops the gore's (gore::dropFrom: a trace down, the falling particle, its landing later) in the liquid's colour:
 // blood lands as the gore's drops do (specks, a mark now and then, a drip heard); water and slime land as `landed` here
 // (a few tiny specks, a soft rate-limited drip, no decal), into a liquid on the way a ripple.

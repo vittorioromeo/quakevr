@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """grip_state_test.py <agent> [--keep]
 
-Two-handed grip state across weapon changes (ROUND21.md, "Grips reset with the weapon"; NOTES.md
+Two-handed grip state across weapon changes (archive/ROUND21.md, "Grips reset with the weapon"; NOTES.md
 vrfiringrange_2026-10-01_22-40-50): a sword held by its blade, both hands on it, let go of; then a shotgun, a crowbar
 and the shotgun again, each gripped by its foregrip, its blade or anywhere, one swapped while the other hand still grips
 it. No gun may be held "by its blade" (vr_dumpview), and the helping hand on the shotgun's pump is drawn as it is

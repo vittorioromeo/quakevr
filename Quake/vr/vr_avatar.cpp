@@ -44,6 +44,7 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Copysign.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -286,7 +287,7 @@ bodycal::Arms arms()
 namespace
 {
 
-// The legs fitted to the height you stand at (vr_body_leg_fit; ROUND22.md, "Body and Equipment"). The body is scaled to
+// The legs fitted to the height you stand at (vr_body_leg_fit; archive/ROUND22.md, "Body and Equipment"). The body is scaled to
 // the Height setting (vr_height_calibration) and hangs from the head: standing taller than it (a Height set low), the
 // legs were too short and the feet hung in the air (eyes at 1.70 m, Height 1.55: the ankles 23 cm up), standing lower
 // (a Height set high) the knees stayed bent and the body crouched; Body Calibration fixed it only by measuring the
@@ -610,7 +611,15 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     if(tiltReach > 0.f)
     {
         const glm::vec3 spine = top0 - pelvis0;
-        const float angle = za::asin(za::min(1.f, tiltReach / za::max(glm::length(spine), 1e-3f)));
+        float angle = za::asin(za::min(1.f, tiltReach / za::max(glm::length(spine), 1e-3f)));
+        // crouchlean (his note 2026-11-30: "Leaning while crouched seems to put the player in a very extreme angle"):
+        // crouched, the pelvis sits under the neck only the crouch's short drop (the trunk's length goes into its forward
+        // lean), so the same reach asked for 90 degrees and the forward-leant trunk lay flat on its side, the head by the hip
+        // (the flat lean: 54 degrees sideways, 90 off straight up). By how deep the crouch is, the tilt is held to at most
+        // vr_body_crouch_lean_most, the hips taking the rest; upright (crouch 0) the limit is 90 degrees, past any asin:
+        // the upright lean exactly as it was.
+        const float most = glm::radians(za::clamp(vr_body_crouch_lean_most.value, 5.f, 90.f));
+        angle = za::min(angle, glm::half_pi<float>() + (most - glm::half_pi<float>()) * crouch);
         turn = glm::mat3_cast(glm::angleAxis(angle, safeNormalize(glm::cross(UP, leanDir), b.left)));
     }
     // (ropes4) On a climbable rope (updateClimbing's ropeWrap, last frame's): the trunk turned about the neck so the hips
@@ -1196,7 +1205,7 @@ ArmEase armEase;
 
 // Body tracking's fit of the arm (vr_bodytrack_arm_fit): the clavicle turns at most this far (degrees) towards the
 // tracked shoulder, and it and each arm bone keep within 1 / vr_bodytrack_arm_fit_stretch to vr_bodytrack_arm_fit_stretch
-// of their lengths to reach the tracked shoulder and elbow (ROUND22.md, "Elbow fit on real data": Meta's skeleton is
+// of their lengths to reach the tracked shoulder and elbow (archive/ROUND22.md, "Elbow fit on real data": Meta's skeleton is
 // its own, wider and longer-armed than ours, and its wrists are not ours: 0.8 to 1.25 left the elbow 7 to 12 cm off).
 constexpr float trackedShoulderTurn = 60.f;
 [[nodiscard]] float trackedBoneLong()
@@ -2436,6 +2445,17 @@ bool otherSkeleton(int player, Skeleton& out)
         return false;
     }
     out = othersNow()[player].skeleton;
+    return true;
+}
+
+bool seatOtherSkeleton(int seatIndex, int player, Skeleton& out)
+{
+    const Other* list = seat::part<Others>(seat::at(seatIndex), seat::Part::AvatarOthers).list;
+    if(player < 1 || player >= otherKeys || list[player].frame < host_framecount - 1 || !list[player].posed.ent)
+    {
+        return false;
+    }
+    out = list[player].skeleton;
     return true;
 }
 

@@ -445,13 +445,13 @@ extern "C" int VR_AliasOpaqueForm(const entity_t* e)
     return !ve || ve->morph == 0.f ? 1 : 0;
 }
 
-// C4k: the models' plain form (glprogs.alias_plain; QUEST_PLAN.md 6r): the per-model features an instance's data turns on,
+// C4k: the models' plain form (glprogs.alias_plain; QUEST_OPTIMISATIONS.md 6r): the per-model features an instance's data turns on,
 // as the bits of vr_gl_alias_plain_mask (gl_shaders.c GL_AliasPlainDefines; the shaders' QVR_ALIAS_FS_PLAIN): each the
 // switch the fragment shader tests for it.
 extern "C" int VR_AliasPlainNeeds(const vraliasinstance_t* vr)
 {
     int needs = 0;
-    if(vr->skintone[3] > 0.f || vr->glove[3] > 0.f || vr->nails[3] > 0.f || vr->gloveshell[0] > 0.f || vr->skintint[3] > 0.f)
+    if(vr->skintone[3] > 0.f || vr->glove[3] > 0.f || vr->nails[3] > 0.f || vr->gloveshell[0] > 0.f || vr->skintint[3] != 0.f)
     {
         needs |= 1; // skin tone, gloves, nails, a glove's shell, a forearm's tint
     }
@@ -496,7 +496,7 @@ extern "C" int VR_AliasPlainUse(int needs)
     return vr_gl_alias_plain.value >= 2.f || (needs & static_cast<int>(vr_gl_alias_plain_mask.value)) == 0 ? 1 : 0;
 }
 
-// C4x (QUEST_PLAN.md 6zd): r_alias.c: a batch the plain form can't draw may be drawn by its gore form
+// C4x (QUEST_OPTIMISATIONS.md 6zd): r_alias.c: a batch the plain form can't draw may be drawn by its gore form
 // (glprogs.alias_gore) when it needs only the wounds (or the wet coat) and dents it keeps: in a live fight the monsters,
 // their guns and packs (blood on them) and your hands needed the whole shader (e1m1's live fight -0.7 ms on the Quest 3).
 extern "C" int VR_AliasGoreUse(int needs)
@@ -509,7 +509,7 @@ extern "C" int VR_AliasGoreUse(int needs)
     return (needs & static_cast<int>(vr_gl_alias_plain_mask.value) & ~goreKeeps) == 0 ? 1 : 0;
 }
 
-// C4y (QUEST_PLAN.md 6ze): r_alias.c: ... else by its skin form (glprogs.alias_skin) when it needs only the skin tone
+// C4y (QUEST_OPTIMISATIONS.md 6ze): r_alias.c: ... else by its skin form (glprogs.alias_skin) when it needs only the skin tone
 // (gloves, nails) besides those: your body, which kept the whole shader for its skin tone.
 extern "C" int VR_AliasSkinUse(int needs)
 {
@@ -521,7 +521,7 @@ extern "C" int VR_AliasSkinUse(int needs)
     return (needs & static_cast<int>(vr_gl_alias_plain_mask.value) & ~skinKeeps) == 0 ? 1 : 0;
 }
 
-// C5e (QUEST_PLAN.md 6zp): r_alias.c: your body's batch, drawn by the plain, gore or skin form, drawn by the body form
+// C5e (QUEST_OPTIMISATIONS.md 6zp): r_alias.c: your body's batch, drawn by the plain, gore or skin form, drawn by the body form
 // instead (glprogs.alias_body: the skin form with QVR_APLAIN_VLIGHT): its light per vertex. Its pixels were ~4 times the
 // world's cost, ~4 of its ~5 ms in its per-pixel light with the torso in view (6zo). Only where the vertex light leaves
 // nothing out: no dynamic occlusion (QVR_ALIAS_VS_VLIGHT has none) and no shadowed lights (its loop reads no shadows).
@@ -537,7 +537,7 @@ extern "C" int VR_AliasBodyLight(const entity_t* e)
     return occlusion || shadows ? 0 : 1;
 }
 
-// C5f (QUEST_PLAN.md 6zq): r_alias.c R_AliasLightFinishBody: your body's dynamic lights added flat to its light on the
+// C5f (QUEST_OPTIMISATIONS.md 6zq): r_alias.c R_AliasLightFinishBody: your body's dynamic lights added flat to its light on the
 // CPU as Quake did (vr_gl_alias_body 2; the shader's loop over them was ~1.85 ms of its ~5 with the torso in view, 6zo).
 // C5h (6zs): drawn by the form it takes anyway, the loop skipped for its batch (BatchDlightsFlat); C5f's own form for it
 // cost ~3.3 ms more running the same code. A batch mixing it with others gets the light without them back.
@@ -966,8 +966,11 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
         (void)view::gloveLook(e, out->glove, out->glovecuff);
         if(out->glove[3] > 0.f) // its painted leather (vr_glove_paint): Glove.w's 4s
         {
-            const int paint = render::glovePaintFlags(e);
-            out->glove[3] += 4.f * static_cast<float>(paint);
+            // (a bare forearm's cuff: the hand's painted layer is on or off, so that its plain leather's grain is the
+            // hand's there (the shader never reads a painted layer on the body); no relief map)
+            const bool cuff = out->glovecuff[0] > 0.f;
+            const int paint = cuff ? 0 : render::glovePaintFlags(e);
+            out->glove[3] += 4.f * static_cast<float>(cuff ? (vr_glove_paint.value > 0.f ? 1 : 0) : paint);
             out->glove[3] += vr_glove_retro.value != 0.f ? 16.f : 0.f; // Quake's look (texel blocks, colour steps): Glove.w's 16
             out->gloveshell[1] = paint == 2 ? CLAMP(0.f, vr_glove_relief.value, 2.f) : 0.f; // its relief's normal map's strength
         }

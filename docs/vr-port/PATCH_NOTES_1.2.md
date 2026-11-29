@@ -1,10 +1,10 @@
 # Quake VR: UNLEASHED 1.2: patch notes (1.2 — draft)
 
-**1.2 — draft.** Version 1.2, compared with 1.1.0 (whose notes, PATCH_NOTES_1.1.md, are final). Drafted 2026-11-28 from
-`git log v1.1.0..origin/next`, PATCH_NOTES_1.1.1.md (the running notes of the betas, which this file replaces at the
+**1.2 — draft.** Version 1.2, compared with 1.1.0 (whose notes, archive/PATCH_NOTES_1.1.md, are final). Drafted 2026-11-28 from
+`git log v1.1.0..origin/next`, archive/PATCH_NOTES_1.1.1.md (the running notes of the betas, which this file replaces at the
 release), RELEASE_NOTES_1.2.md (the six betas), the ROUND docs up to ROUND26 and quakevr/checklist.txt; splitscreen
 from agent/split's SPLITSCREEN.md (it merges into next soon). Defaults are the shipped ones on `next`; personal
-settings never count. Lines I could not confirm as player-visible or default-on are listed in DEVLOG_1_2.md, "Verify".
+settings never count. Lines I could not confirm as player-visible or default-on are listed in archive/DEVLOG_1_2.md, "Verify".
 
 1.2 is the update that takes Quake VR from a solo game to a shared one and onto the headset itself. **Multiplayer is
 back**, rebuilt for VR (co-op and deathmatch, room codes, voice chat, bots with hands), **splitscreen** brings up to
@@ -88,7 +88,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Your own movement predicted**, hits judged where you saw the others (lag compensation); the server runs your moves one
   a tick even on a jittery link.
 - **Proximity voice chat** (Opus, RNNoise noise suppression): push-to-talk or voice activation, heard at the talker's
-  head; per-player mute and volume (VR Settings > HUD, Haptics and Sound > Sound > Voice Chat).
+  head; per-player mute and volume (Options > HUD, Haptics and Sound > Sound > Voice Chat).
 - **Server Browser** with favourites, recent and LAN servers (maps, players, pings); a server whose version differs shows
   "v50" instead of a ping and refuses cleanly. Map Library maps you lack install on joining; a joining player switches to
   the server's campaign (or is told why not).
@@ -261,7 +261,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   (the dazzle costs about 0.03 ms, 32 lying guns' mounts 0.055 ms).
 - **Quest 3** (Standalone, 72 Hz): the hub holds a steady 72 with 0 to 4 of 216 frames missed; e1m1, the arena and the
   other start maps are paced by the runtime; the largest hip1m1 fights still miss refreshes (about 4% of frames).
-  **SpaceWarp** (VR Settings > Scaling, off by default, Quest) lets the runtime halve the rate and fill in frames.
+  **SpaceWarp** (Options > Scaling, off by default, Quest) lets the runtime halve the rate and fill in frames.
 
 ## Quest standalone (experimental)
 
@@ -283,7 +283,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 ## Graphics
 
 - **Eye-tracked foveation** (on) follows your eyes with an eye-tracking headset (Quest Pro through Virtual Desktop,
-  Varjo); a line under VR Settings > Graphics says which is in use.
+  Varjo); a line under Options > Graphics says which is in use.
 - **Arcane Dimensions' surface relief for Dwell and Quoth**, made by the installer on your PC from your copies
   ("Make reliefs for Dwell and Quoth"; Setup's Make reliefs only).
 - **Intel integrated graphics** (HD 630) start again; the crash report lists your GPU's limits; GL safe mode turns on
@@ -293,7 +293,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## Menus, controls and quality of life
 
-- **Controller Bindings** (Options > Controller Bindings, VR Settings > Controls): your controller detected, its
+- **Controller Bindings** (Options > Controller Bindings, Options > Controls): your controller detected, its
   picture with every button labelled by its binding, drag to swap, click for a list of every action; the same for pads.
 - **Flat-screen keys** in Options > Controls; the old Flat Keys page is gone.
 - **Multiplayer menu** goes straight to Join and Host (no IPX / TCP/IP).

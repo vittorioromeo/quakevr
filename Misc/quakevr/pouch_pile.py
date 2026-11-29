@@ -1,4 +1,4 @@
-"""pouch_pile.py -- the ammo pouch's contents designed (ROUND22.md, "Ammo pouch contents"; Quake/vr/vr_pouchitems.cpp):
+"""pouch_pile.py -- the ammo pouch's contents designed (archive/ROUND22.md, "Ammo pouch contents"; Quake/vr/vr_pouchitems.cpp):
 the shells' pile table and the pouch frames' sizes, in its model units (+x out of the body, +y left, +z up).
 
     python Misc/quakevr/pouch_pile.py shells 0.04        the 20 shells' pile (vr_pouchitems.cpp pile) and its middles

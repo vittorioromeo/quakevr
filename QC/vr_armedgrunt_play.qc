@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Armed grunts: disarming, drops and weapon reach (ROUND22.md, "Armed grunts: gameplay")
+// Armed grunts: disarming, drops and weapon reach (archive/ROUND22.md, "Armed grunts: gameplay")
 // ----------------------------------------------------------------------------
 //
 // - The tug-of-war (vr_agrunt_tug), always physical: your empty hand closing on its weapon doesn't simply take it. It
@@ -1394,7 +1394,7 @@ void(entity m, float xSpeed, vector xInto) VR_AG_FallTouch =
 // - Or your hands' bang: a holding hand swung within VR_AG_FALL_DRAG, your grip driving it at vr_agrunt_fall_impact_held of
 //   `most` or more (at most about 5 m/s: the grip's force), and that hand reaches a surface ahead (within
 //   vr_agrunt_fall_impact_reach units, facing the way it was going). Your hand stops dead there and the body stops at your
-//   hand, softly and without striking anything hard (measured, ROUND23.md: 4.4 m/s to 2.4 over 0.3 s, the only strike on
+//   hand, softly and without striking anything hard (measured, archive/ROUND23.md: 4.4 m/s to 2.4 over 0.3 s, the only strike on
 //   the wall at 1.7 m/s), so the loss can't be read off the body. A hand reversed in mid-air has no surface ahead of it.
 // So flung, carried, swung about, falling: it holds on; thrown down, banged on a wall or the floor by your hands too, it
 // lets go. Not just after a blow on it or a try at its weapon (`struck`). `most` 0: never. "" kept, else why it lets go.

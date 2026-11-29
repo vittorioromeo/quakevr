@@ -1,4 +1,4 @@
-// vr_audiosim.cpp -- the spatial audio's scene and simulations; see vr_audiosim.hpp and docs/vr-port/ROUND21.md,
+// vr_audiosim.cpp -- the spatial audio's scene and simulations; see vr_audiosim.hpp and docs/vr-port/archive/ROUND21.md,
 // "Spatial audio (Steam Audio)".
 
 #include "vr_modelmetadata.hpp"

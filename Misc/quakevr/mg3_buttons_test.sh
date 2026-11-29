@@ -1,6 +1,6 @@
 #!/bin/bash
 # Dawn of the Machine (MG3): press every wall button of a map, headless, and fail on a crash (a player's report:
-# "Repeatedly crashed after pressing the button in The Matriarch of Decay", map6; ROUND22.md, "The Matriarch of Decay").
+# "Repeatedly crashed after pressing the button in The Matriarch of Decay", map6; archive/ROUND22.md, "The Matriarch of Decay").
 #   bash mg3_buttons_test.sh <agent> [map] [buttons]     (default map6 and 32 buttons: map6 has 32)
 # Each button: vr_mg3_test 200+k (the player presses it as a hand would, or shoots a shot button), then about two
 # seconds for its targets (delays, doors, spawned monsters and items) to run. Needs the owned rerelease MG3 data.

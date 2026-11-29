@@ -1566,6 +1566,58 @@ namespace detail
 // draws seat 1's take (`rng` as it is now: the same wound). The paint alone: the gore, the blood thrown onto you, healing
 // and re-opening stay seat 1's (shared memories, or its own body's); a seat 2-4's own body takes its wounds as a copy
 // does (a pooled mask: the fine masks are seat 1's body's), forgotten when its player lives again (copyLives).
+// splitfix3 (his item 1, 2026-11-30: "they do not match positions and shapes"): another seat's player is drawn in this
+// seat as a copy, which had a mask of its own, painted on the copy as posed here (its capsules, its pose, the pool's
+// chunky mask, no side of its own: a leg's wound on both legs) while his own seat painted his own body (its fine mask,
+// one a side). Every seat now draws a local player with his own seat's masks: the copy's body and hands read the masks
+// of that seat's own body and hands (aliasMask), the same texels in every tile. The copy is still painted (its gore, and
+// drawn by its own mask while his own seat draws no body).
+struct SharedMask
+{
+    const entity_t* own{nullptr}; // his seat's own body or hand
+    int num{0};                   // his entity
+    int seat{-1};                 // his seat
+};
+ankerl::unordered_dense::map<const entity_t*, SharedMask> sharedMasks; // seat-shared: keyed by each seat's own copy entities
+
+// Seat `s`'s copies `copy` of player `num`: their masks those of his own seat's body and hands, when he is a local player.
+void shareCopy(const int s, const int num, entity_t* const copy[3])
+{
+    const int owner = seat::seatOfPlayer(num);
+    if(owner < 0 || owner == s)
+    {
+        return;
+    }
+    entity_t* own[3]{};
+    {
+        const seat::Scope in(seat::at(owner));
+        view::woundTargets(own);
+    }
+    for(int i = 0; i < 3; i++)
+    {
+        if(copy[i] && own[i] && sameLayout(copy[i]->model, own[i]->model))
+        {
+            sharedMasks[copy[i]] = SharedMask{own[i], num, owner};
+        }
+    }
+}
+
+// The mask `key` (a copy of a local player) is drawn with: his own seat's (shareCopy), -1 none.
+[[nodiscard]] int sharedMask(const entity_t* key)
+{
+    if(sharedMasks.empty())
+    {
+        return -1;
+    }
+    const auto it = sharedMasks.find(key);
+    if(it == sharedMasks.end() || seat::seatOfPlayer(it->second.num) != it->second.seat)
+    {
+        return -1;
+    }
+    const auto own = maskOf.find(it->second.own);
+    return own != maskOf.end() && sameLayout(masks[static_cast<za::SizeT>(own->second)].model, key->model) ? own->second : -1;
+}
+
 void otherSeats(const Event& ev)
 {
     if(bloodOnly || ev.kind == KindWeaponGone)
@@ -1628,6 +1680,10 @@ void otherSeats(const Event& ev)
                 }
             }
             cw.painted = true;
+            if(!own)
+            {
+                shareCopy(s, ev.num, ents);
+            }
         }
         else
         {
@@ -1649,6 +1705,10 @@ void otherSeats(const Event& ev)
 
 void apply(const Event& ev)
 {
+    if(ev.seed != 0u)
+    {
+        rng = ev.seed; // (splitfix3: the message's own draws: the same wound on every seat and client, re-opened too)
+    }
     otherSeats(ev); // (splitsync: seats 2-4's own entities; seat 1's below, its draws the same)
     if(ev.kind == KindClear)
     {
@@ -1764,6 +1824,7 @@ void apply(const Event& ev)
             }
         }
         cw.painted = true;
+        shareCopy(0, ev.num, copy);
     }
     else if(ev.num > 0 && ev.num < cl.num_entities)
     {
@@ -1838,7 +1899,7 @@ void bloodyHead(entity_t& e, int num)
 }
 
 // ----------------------------------------------------------------------------
-// Gore: bloody hands, washing, wounds re-opening (vr_gore_hands, vr_gore_wash*, vr_gore_reopen*; ROUND21.md, "Gore:
+// Gore: bloody hands, washing, wounds re-opening (vr_gore_hands, vr_gore_wash*, vr_gore_reopen*; archive/ROUND21.md, "Gore:
 // bloody hands, washing, dying bodies, blood mist").
 //
 // A hand that takes a gib or a head (what it carries: STAT_QVR_CARRYMAIN/OFF, a gib's or a head's model) is smeared
@@ -2285,7 +2346,7 @@ void reopen(double now)
 }
 
 // ----------------------------------------------------------------------------
-// Blood on you and your gear (vr_gore_spatter*, vr_gore_gear, vr_gore_spread; ROUND21.md, "Blood on you, your weapons
+// Blood on you and your gear (vr_gore_spatter*, vr_gore_gear, vr_gore_spread; archive/ROUND21.md, "Blood on you, your weapons
 // and props").
 //
 // A hit that bleeds near you (a monster's or a corpse's wound) throws its blood onto what of you faces it: your body,
@@ -4122,6 +4183,10 @@ int aliasMask(const entity_t* e, const entity_t*& key, const entity_t*& gun)
     // A part drawn in a gun's place (the open super shotgun's, the auto pump's, the gun it morphs out of): the gun's blood.
     gun = maskOf.empty() ? nullptr : view::gunPartSource(e);
     key = gun ? gun : e;
+    if(const int shared = gun ? -1 : sharedMask(key); shared >= 0)
+    {
+        return shared; // (splitfix3: a local player's copy, drawn with his own seat's masks)
+    }
     const auto it = maskOf.find(key);
     if(it == maskOf.end())
     {
@@ -4191,6 +4256,37 @@ int shownMask(const entity_t* e)
     const entity_t* key = e;
     const entity_t* gun = nullptr;
     return e && array && !maskOf.empty() ? aliasMask(e, key, gun) : -1;
+}
+
+bool shownBlood(const entity_t* e, za::Vector<unsigned char>& out, int& w, int& h, int& layer)
+{
+    layer = shownMask(e);
+    if(layer < 0)
+    {
+        return false;
+    }
+    const Mask& m = masks[static_cast<za::SizeT>(layer)];
+    w = m.w;
+    h = m.h;
+    out.clear();
+    out.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h), 0);
+    za::Vector<unsigned char> rgba(out.size() * 4, 0);
+    int in[2], side[2];
+    const int n = layersOf(layer, in, side);
+    GLint previous = 0;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
+    for(int k = 0; k < n; k++)
+    {
+        attach(GL_READ_FRAMEBUFFER, in[k]);
+        glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+        for(za::SizeT p = 0; p < out.size(); p++)
+        {
+            out[p] = za::max(out[p], za::max(rgba[p * 4], rgba[p * 4 + 1]));
+        }
+    }
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+    return true;
 }
 
 namespace

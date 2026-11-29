@@ -1,5 +1,5 @@
 #!/bin/bash
-# flatfx_test.sh <agent> -- his flat-screen notes of 2026-11-11 (docs/vr-port/ROUND24.md, "Flat-screen: the super
+# flatfx_test.sh <agent> -- his flat-screen notes of 2026-11-11 (docs/vr-port/archive/ROUND24.md, "Flat-screen: the super
 # shotgun's wisps, the revolver's shells, the centurion's plasma gun"). Headless, fast mode; each run ends on its own last
 # line (-QuitOn); prints "flatfx: N passed, M failed". The revolver's shells: flateject_test.sh (rv, vr).
 #   ssg        flat: the super shotgun fired and broken open: its muzzle wisps come out of its barrels' ends as drawn

@@ -118,7 +118,7 @@ static double Sys_Throttle (double oldtime)
 	return Sys_WaitUntil (oldtime + Host_GetFrameInterval ());
 }
 
-// QVR: DEFAULT_MEMORY (the 384 MiB hunk) is gone: the hunk is the heap (ROUND25.md, "nohunk")
+// QVR: DEFAULT_MEMORY (the 384 MiB hunk) is gone: the hunk is the heap (archive/ROUND25.md, "nohunk")
 
 static quakeparms_t	parms;
 
@@ -160,7 +160,7 @@ int main(int argc, char *argv[])
 	Sys_Printf("Initializing Ironwail v%s\n", IRONWAIL_VER_STRING);
 	Sys_Printf("Quake VR %s\n", VR_BuildInfo ()); // QVR
 
-	// QVR: no -heapsize block: the hunk and the cache are the heap (ROUND25.md, "nohunk")
+	// QVR: no -heapsize block: the hunk and the cache are the heap (archive/ROUND25.md, "nohunk")
 	if (COM_CheckParm ("-heapsize") || COM_CheckParm ("-minmemory"))
 		Sys_Printf ("-heapsize and -minmemory are ignored: the hunk is the heap\n");
 

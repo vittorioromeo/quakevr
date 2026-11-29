@@ -142,7 +142,7 @@ constexpr const char* groupIds[groupCount] = {
 #undef QVR_MGROUP
 };
 
-// Each group's values (quakevr/data/groups.txt; ROUND23.md, "Monster groups as data"): no cvars, a stand-in each
+// Each group's values (quakevr/data/groups.txt; archive/ROUND23.md, "Monster groups as data"): no cvars, a stand-in each
 // (vr_slottable.hpp DataTable) named as its old cvar (oldName), reached by that name by the config, the console and the
 // QC's cvar handles; the menus' rows bind them (setting).
 constexpr const char* dataPath = "data/groups.txt";

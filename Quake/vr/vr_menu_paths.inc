@@ -66,7 +66,7 @@ za::String qvr::menu::expandPaths(za::StringView text, int width, int* missing)
 
 void qvr::menu::forEachSettingPath(za::FunctionRef<void(const cvar_t& var, const char* page, const char* label)> f)
 {
-    buildSearchIndex(); // (Search's index: every page under the VR Settings and the Advanced VR Options, breadth first)
+    buildSearchIndex(); // (Search's index: every page under the VR Settings and the Advanced Options, breadth first)
     for(const SearchEntry& e : search.index)
     {
         if(e.cvar && !e.isPage)
@@ -170,7 +170,7 @@ void qvr::menu::dump_f()
         for(const Item& item : items(p))
         {
             const char* kind = item.kind == Item::Header ? "HEAD" : item.kind == Item::Slider ? "SLID" :
-                item.kind == Item::Cycle ? "CYCL" : item.kind == Item::Action ? "ACT" : item.kind == Item::Key ? "KEY" : "INFO";
+                item.kind == Item::Cycle ? "CYCL" : item.kind == Item::Action ? "ACT" : item.kind == Item::Key ? "KEY" : item.kind == Item::Classic ? "OPT" : "INFO";
             za::String choices;
             for(const Choice& c : item.choices)
             {

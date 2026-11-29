@@ -1,4 +1,4 @@
-// vr_foegrab_throw.qc -- the two-hand throw (Combat > Holding Enemies, "Two-Hand Throw"; ROUND21.md, "Holding enemies").
+// vr_foegrab_throw.qc -- the two-hand throw (Combat > Holding Enemies, "Two-Hand Throw"; archive/ROUND21.md, "Holding enemies").
 // Both hands holding one enemy (vr_foegrab.cpp) and turning it over hard enough (the engine's throwCheck: the hands' turn
 // of it about a level axis through its middle, vr_foegrab_throw_twist, and their speed, vr_foegrab_throw_speed) throw it
 // down that way: a knockdown as a shove's (vr_knockdown.qc: it falls as a ragdoll, lies, gets up), for sure, by its
@@ -182,7 +182,7 @@ float(entity m, float xDist, float xSound) VR_FoeGrab_BreakFree =
     return 1;
 };
 
-// The neck snap (Combat > Holding Enemies > Neck Snap; vr_foegrab.cpp neckCheck, ragdollNeckCheck; ROUND22.md, "The neck
+// The neck snap (Combat > Holding Enemies > Neck Snap; vr_foegrab.cpp neckCheck, ragdollNeckCheck; archive/ROUND22.md, "The neck
 // snap"). The engine: m's head sphere, positional damage's, the headshots' (VR_Decap_HeadZone), as
 // '<forward> <up> <radius>' from its origin standing (turned with its yaw); radius 0: none. The engine's head zone for the
 // hands' holds is shaped from it (vr_foegrab.cpp headZoneOf: the head, then a column as narrow as its neck under it; never

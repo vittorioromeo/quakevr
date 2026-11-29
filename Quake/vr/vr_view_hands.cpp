@@ -5158,7 +5158,7 @@ void setupHand(const hands::State& s, int hand)
 void drawHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool mirrored, bool hide, const Held& held,
     const glm::mat4& motion)
 {
-    ghostDrawn[hand] = {pos, handRot, mirrored, host_framecount}; // (Ghost Hands: how far it is drawn from its controller)
+    ghostDrawn()[hand] = {pos, handRot, mirrored, host_framecount}; // (Ghost Hands: how far it is drawn from its controller)
     setupRigHand(hand, pos, handRot, mirrored, hide, held, motion);
 }
 
@@ -5171,7 +5171,7 @@ void setupGhostHands(const hands::State& s)
         view::ViewEntity& ghost = entities().ghostHand[hand];
         ghost.visible = false;
         const view::ViewEntity& base = entities().hand[hand];
-        const GhostDrawn& drawn = ghostDrawn[hand];
+        const GhostDrawn& drawn = ghostDrawn()[hand];
         if(mode <= 0 || !s.valid || (vr_ghost_hands_which.value >= 1.f && hand != HAND_OFF) || !rigHands()[hand].drawn ||
             !base.visible || !base.ent.model || drawn.frame != host_framecount)
         {
@@ -5403,7 +5403,7 @@ void swapSubject(SubjectHands& o)
         }
         za::genericSwap(o.drawnAs[h], drawnAs()[h]);
         za::genericSwap(o.carried[h], weaponCarried()[h]);
-        za::genericSwap(o.ghost[h], ghostDrawn[h]);
+        za::genericSwap(o.ghost[h], ghostDrawn()[h]);
         za::genericSwap(o.wholeTurn[h], wholeTurn()[h]);
     }
 }

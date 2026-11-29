@@ -51,7 +51,7 @@ int VR_NoLiquidEffects(struct qmodel_s* model, const float* point);
 // Quake VR's network version, sent after NetQuake's in the connect request ("QVR", then this long; net_dgrm.c): a
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
-#define QVR_NET_VERSION				51 // (51: vr_player_plates a per-player preference, each player's armour look his own, vr_prefs's 35 values, splitmenu; QVR_SVC_PLAYERPOS 60, the other players' places for their markers, coopmarkers; 50: the avatar's ammo pouch's left half (kind, count) and the gun look's ammo-follows-its-rounds bit, ammomags; 49: Show Melee Arcs' armed humanoids' swings to the remote clients drawing them, QVR_SVC_MELEEARC 59 and the "vr_meleearcs_want" client command, mparcs; 48: weapon attachments: QVR_SVC_WEAPONATTACH 58, an attachment byte in each gun look and holstered gun of the avatar, attach1; 47: the move's .handsynth a short, 256 the flat two-fisted blow, flatmelee6; 46: each player's holsters' places in his avatar calibration, vr_avatarcal 5 and QVR_SVC_AVATARCAL's 84 fields, holstersync; 45: QVR_SVC_CAMPAIGN 57, the server's campaign to a joining client, mpcampaign; 44: the room-scale budget left in QVR_SVC_PREDICT, onecopy (review B6); 43: QVR_SVC_BOTPATH 53, flakehunt; QVR_SVC_HUMLOOK 54, humrepl; and 42 was two wires: syncfix4 coarsened the worn gear in the move and added QVR_SVC_EJECTOTHER 52 after ragsync had shipped 42, mpopen; 42: the ragdolls' parts in the snapshot, QVR_SVC_RAGPOSE, ragsync; a bot's weapons placed by the server in its avatar, bots3; the players' worn gear in the move and the avatar, their power-ups in its gear byte, a bot's holstered weapons, syncfix; 41: the players' guns' looks and torches in the avatar, their torch in the move, wpnsync; 40: a connect request gets a slot only with the server's cookie for its address, CCREP_CHALLENGE, mpfix A1; 39: the channels' first sequences drawn at random by each side, in the connect request and the accept, review 2026-11-18 finding 2; 38: what a remote client's hands hold, and where (QVR_SVC_HELDPLACE), B27; 37: the movers' exact places and the server's tick in the predict state, B24; 36: one server socket for every client, B23; 35: bots' hands solved by the clients, B11 part 3; 34: B13's selective acks, the version in the accept reply)
+#define QVR_NET_VERSION				52 // (52: splitmenu2, each player's Player Effects Hue: the "vr_hue" client command, a hue byte in QVR_SVC_PLAYERPOS's records; 51: 51: vr_player_plates a per-player preference, each player's armour look his own, vr_prefs's 35 values, splitmenu; QVR_SVC_PLAYERPOS 60, the other players' places for their markers, coopmarkers; 50: the avatar's ammo pouch's left half (kind, count) and the gun look's ammo-follows-its-rounds bit, ammomags; 49: Show Melee Arcs' armed humanoids' swings to the remote clients drawing them, QVR_SVC_MELEEARC 59 and the "vr_meleearcs_want" client command, mparcs; 48: weapon attachments: QVR_SVC_WEAPONATTACH 58, an attachment byte in each gun look and holstered gun of the avatar, attach1; 47: the move's .handsynth a short, 256 the flat two-fisted blow, flatmelee6; 46: each player's holsters' places in his avatar calibration, vr_avatarcal 5 and QVR_SVC_AVATARCAL's 84 fields, holstersync; 45: QVR_SVC_CAMPAIGN 57, the server's campaign to a joining client, mpcampaign; 44: the room-scale budget left in QVR_SVC_PREDICT, onecopy (review B6); 43: QVR_SVC_BOTPATH 53, flakehunt; QVR_SVC_HUMLOOK 54, humrepl; and 42 was two wires: syncfix4 coarsened the worn gear in the move and added QVR_SVC_EJECTOTHER 52 after ragsync had shipped 42, mpopen; 42: the ragdolls' parts in the snapshot, QVR_SVC_RAGPOSE, ragsync; a bot's weapons placed by the server in its avatar, bots3; the players' worn gear in the move and the avatar, their power-ups in its gear byte, a bot's holstered weapons, syncfix; 41: the players' guns' looks and torches in the avatar, their torch in the move, wpnsync; 40: a connect request gets a slot only with the server's cookie for its address, CCREP_CHALLENGE, mpfix A1; 39: the channels' first sequences drawn at random by each side, in the connect request and the accept, review 2026-11-18 finding 2; 38: what a remote client's hands hold, and where (QVR_SVC_HELDPLACE), B27; 37: the movers' exact places and the server's tick in the predict state, B24; 36: one server socket for every client, B23; 35: bots' hands solved by the clients, B11 part 3; 34: B13's selective acks, the version in the accept reply)
 // A remote client's moves (vr/vr_netmove.hpp: quantized deltas with repeats; the loopback's stay clc_move; MP_PLAN.md, B7).
 #define QVR_CLC_MOVES				16
 // A client's voice frames (vr/vr_voicechat.hpp: Opus, 20 ms each; MP_PLAN.md, B10v), after his move.
@@ -146,7 +146,7 @@ double VR_HostFrameTime (double time);	// start of _Host_Frame: the frame's time
 int VR_Box3DSteps (void);		// host_tickstats: Box3D's world steps so far (0 without a world)
 int VR_ServerFrameOverride (double *frametime); // _Host_Frame: whether the server runs this frame: -1 as
 							// usual; 0 no; 1 yes, for *frametime seconds (a take's recorded server frames)
-// Slow motion (vr_timescale.cpp; ROUND21.md, "Slow motion").
+// Slow motion (vr_timescale.cpp; archive/ROUND21.md, "Slow motion").
 void VR_AdvanceTime (double dt);	// Host_AdvanceTime, after realtime: the time scale's ease, vr_gametime
 double VR_TimeScale (void);		// the game's time per real second: 1 unless slow motion (vr_timescale, single player)
 float VR_SndRate (void);		// the sounds' playback rate: VR_TimeScale with vr_timescale_sound, else 1
@@ -299,7 +299,7 @@ int VR_ReliefCacheLoad (const char *build, unsigned long long key, unsigned char
 void VR_ReliefCacheStore (const char *build, unsigned long long key, const unsigned char *rgba, int width, int height);
 void VR_NoteModelLoad (const char *name, double seconds); // a model's load from its file; counted while a map is in play
 void VR_TexCacheFinishWrites (void); // the cache files still being written finished (VR_Shutdown)
-// The GL programs' binaries (gl_shaders.c; vr_diskcache.cpp; QUEST_PLAN.md, C4d): one pack file per GL driver under the
+// The GL programs' binaries (gl_shaders.c; vr_diskcache.cpp; QUEST_OPTIMISATIONS.md, C4d): one pack file per GL driver under the
 // cache root (<root>/programs/<driver hash>.bin), read once, written when a program was made: the Quest's ~51 s of
 // shader compiles at every start. vr_program_cache (default 1: on on Android; 2 also on the PC; 0 off).
 int VR_ProgCacheOn (void);
@@ -342,7 +342,7 @@ void VR_SetCrashContext (const char *what);	// vr_crash.cpp: that line (qvr_cras
 void VR_SetCrashGpu (const char *line);	// vr_crash.cpp: GL_Init: the GPU, its driver's GL version and the safe mode, the report's "GPU:" line
 void VR_SetCrashGlLimits (const char *line);	// vr_crash.cpp: GL_Init: the driver's limits (GL_DescribeLimits), the report's "GL limits:" line
 void VR_SetCrashVr (const char *line);	// vr_crash.cpp: the OpenXR backend: the runtime, its version, the headset, the API layers, the step; the report's "VR:" line
-// The GL start-up's breadcrumbs and safe mode (vr_glsafe.cpp; ROUND21.md "AMD start-up crash").
+// The GL start-up's breadcrumbs and safe mode (vr_glsafe.cpp; archive/ROUND21.md "AMD start-up crash").
 enum
 {
 	VR_GLSAFE_BUFFER_STORAGE = 1 << 0,	// persistent, coherent mapped buffers (GL_ARB_buffer_storage)
@@ -420,7 +420,7 @@ void VR_GLMapSpawned (const char *map);	// VR_NoteMapSpawn
 void VR_GLStartupShutdown (int error);	// Host_Shutdown: the start-up's log ended (a quit, an error)
 void VR_GLSafeInit (void);	// VR_Init: vr_glsafe_retry, vr_glsafe_status, vr_gles_report
 void VR_GLESInstallForms (void);	// GL_Init, the functions loaded: -glescompat: glMultiDrawElementsIndirect as a glDrawElementsIndirect loop
-const char *VR_AndroidStart (int argc, char **argv);	// main, first: on Android (or -fakeandroid on the PC) the base folder and the crash reports' folder (<base>/quakevr/crash; the handler: vr_crash.cpp's); the base folder to use, or NULL (vr_android.cpp; QUEST_PLAN.md C2c, C3)
+const char *VR_AndroidStart (int argc, char **argv);	// main, first: on Android (or -fakeandroid on the PC) the base folder and the crash reports' folder (<base>/quakevr/crash; the handler: vr_crash.cpp's); the base folder to use, or NULL (vr_android.cpp; QUEST_OPTIMISATIONS.md C2c, C3)
 int VR_Android (void);	// nonzero: an Android build, or the PC's fake-Android mode (-fakeandroid, QVR_FAKE_ANDROID)
 void VR_AndroidDataCheck (void);	// Host_Init: the game data's version stamp (quakevr/data_version.txt, Setup's) against the app's, a warning if not (vr_android.cpp)
 void VR_AndroidDataNote (void);	// ... that warning again (Host_Error: missing files are its likely cause)
@@ -432,7 +432,7 @@ int VR_HideMirror (void);	// nonzero: -hidemirror (old name -vr-hide-mirror): no
 int VR_Unattended (void);	// nonzero: -unattended (old name -vr-unattended): nobody wears the headset (its presence sensor ignored; the Quest's unmanned runs)
 int VR_ChildProcesses (void);	// nonzero: processes of our own may start (relighting's light, the motion review's evaluation copy); 0 on Android (and -fakeandroid)
 void VR_AndroidInit (void);	// VR_Init: vr_android_test
-int VR_GLESCompat (void);	// nonzero: -glescompat, the renderer kept to what OpenGL ES 3.2 has (vr_glsafe.cpp; QUEST_PLAN.md)
+int VR_GLESCompat (void);	// nonzero: -glescompat, the renderer kept to what OpenGL ES 3.2 has (vr_glsafe.cpp; QUEST_OPTIMISATIONS.md)
 void VR_GLShaderSource (unsigned int shader, int count, const char *const *strings);	// glShaderSource for every program: -glescompat: as "#version 320 es" with precisions
 unsigned VR_GLESImageFormat (unsigned format);	// an image (load/store) texture's format: -glescompat: one ES 3.1 has (rg32ui as rgba32ui, r8ui as r32ui, r8 as rgba8)
 int VR_GLESShaderError (const char *message);	// -glescompat: a program's compile or link error printed and counted (vr_gles_report), 1; else 0
@@ -813,7 +813,7 @@ int VR_HullTouchBox (struct edict_s *touch, struct edict_s *mover, float *boxmin
 float VR_HullTouchTop (struct edict_s *ent); // SV_TouchLinks: the top triggers meet (lying down: the lying box's; else absmax)
 float VR_HullWaistZ (struct edict_s *ent); // SV_CheckWater's middle point's height (lying down: the lying box's middle)
 int VR_HullHitBox (struct edict_s *touch, float *boxmins, float *boxmaxs, int projectile); // ... and as a shot or missile meets it (vr_hull_hit_width; a bullet or missile, `projectile`: to his head, vr_hull_hit_head): nonzero if changed
-// A player's body against monsters' (vr_bodycontact.cpp; ROUND22.md, "Closer to enemies").
+// A player's body against monsters' (vr_bodycontact.cpp; archive/ROUND22.md, "Closer to enemies").
 int VR_BodyContactHull (struct edict_s *mover, struct edict_s *touch, const float *mins, const float *maxs,
 	float *hullmins, float *hullmaxs); // SV_ClipMoveToBoxEntityQVR, a body's move (its own box): nonzero if a player's and a monster's, the hull they meet with filled in (each box's level sides in by vr_body_monster_inset)
 int VR_BodyContactLetsOut (struct edict_s *mover, struct edict_s *touch, const float *hullmins, const float *hullmaxs,
@@ -870,8 +870,15 @@ int VR_CenterPrintOnVisor (const char *text, float alpha);	// SCR_CheckDrawCente
 int VR_GameSound (int entnum, struct sfx_s *sfx);		// CL_ParseStartSoundPacket: nonzero when the wrist gadget plays it instead (its notification)
 
 // Menu (menu.c).
-void VR_Menu_Open (void);								// Options > VR Settings
-void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced VR) row: Back returns there
+void VR_Menu_Open (void);								// Options (the merged Options: the VR menu's root page; menu.c M_Menu_Options_f)
+int M_Options_IdOf (const char *id);					// menu.c (menumerge): Ironwail's option "OPT_GAMMA"'s number, -1 none
+const char *M_Options_Name (int id);					// menu.c: its label in Ironwail's Options
+int M_Options_Value (int id, char *buf, int size, float *frac);	// menu.c: its value as drawn: 0 text, 1 bar (*frac), 2 switch
+void M_Options_Adjust (int id, int dir);				// menu.c: left (-1) or right (+1) on it
+qboolean M_Options_Opens (int id);						// menu.c: it opens a screen or does something (enter: M_Options_Enter)
+void M_Options_Enter (int id);							// menu.c: enter on it
+qboolean M_Options_Enabled (int id);					// menu.c: it can be changed now (not a seat 2-4's machine setting...)
+void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced Options) row: Back returns there
 void VR_NavJump (int state);							// a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
 void VR_NavEntered (int state, int previous);			// M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in
 int VR_NavBack (int state);								// its Back: nonzero if it went back where the jump came from
@@ -919,6 +926,7 @@ int IN_GamepadLastUsed (void);							// in_sdl.c: a gamepad connected and the de
 int VR_MenuDrawSlider (int x, int y, float range, float marker, const char *desc); // M_DrawSliderWithMarkers (marker < 0: none)
 void VR_MenuPanelInFront (void);						// the death menu opening: the menu panel in front of the head (not where a hand left it)
 int VR_MenuDrawCheckbox (int x, int y, int on);			// M_DrawCheckbox: a switch
+void VR_MenuScrollbarState (int state, int trackTop, int trackBottom); // the next scrollbar thumb drawn (M_DrawTextBox, width 0): 1 hovered, 2 dragged; its track's top and bottom (menu y)
 int VR_MenuDrawTextBox (int x, int y, int width, int lines); // M_DrawTextBox: a panel
 int VR_MenuDrawHighlight (int cx, int cy);				// M_DrawArrowCursor: the selected row's highlight; nonzero: no cursor (the corner's buttons have the selection)
 void VR_MenuDrawBigHighlight (float x0, float x1, float yc, float half); // Menu Look: a big-letter menu's selected row's soft bar (vr_menu_big_hl)
@@ -926,7 +934,7 @@ int VR_MenuWheelRows (int visible);						// the rows a wheel notch scrolls a lis
 float VR_MenuMainGap (void);								// Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
 int VR_MenuDrawButton (int x0, int x1, int y, int selected);	// M_Confirm's buttons (x0..x1 across, the label's row y): the VR menu style's; nonzero if drawn
 // The corner's buttons (vr_menuui.cpp): "Back to game" closing the menu from any page, which reopens
-// there; "Advanced VR" and "Levels" jumping to those from any page.
+// there; "Advanced Options" and "Levels" jumping to those from any page.
 void VR_MenuDrawStatus (void);							// M_Draw, last: the status box (vr_menu_status) in the top right corner
 void VR_MenuDrawOverlay (void);							// M_Draw, after the menu: the buttons
 // The flat screen's VR menu layout (vr_menu_flat_vr_style; vr_menuui.cpp, FlatPanel): the menu canvas in a panel of the window.
