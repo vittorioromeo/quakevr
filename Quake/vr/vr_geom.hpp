@@ -121,6 +121,36 @@ inline void easeCritical(float& value, float& rate, float target, float time, fl
     return glm::length(p - closestOnSegment(p, a, b, t, eps));
 }
 
+// The point of segment ab nearest p, leaving out its part within `gap` of `mid` along it (a weapon's line less what its
+// hand holds round its grip: the dazzle shield's head clearance). False: nothing of it left.
+[[nodiscard]] inline bool closestOnSegmentOutside(
+    const glm::vec3& p, const glm::vec3& a, const glm::vec3& b, const glm::vec3& mid, float gap, glm::vec3& out)
+{
+    const float len = glm::length(b - a);
+    const glm::vec3 axis = len > 1e-6f ? (b - a) / len : glm::vec3{1.f, 0.f, 0.f};
+    const float tm = glm::dot(mid - a, axis);
+    bool any = false;
+    float best = 0.f;
+    const float ends[2][2] = {{0.f, tm - gap}, {tm + gap, len}};
+    for(const auto& e : ends)
+    {
+        const float t0 = za::max(0.f, e[0]), t1 = za::min(len, e[1]);
+        if(t1 < t0)
+        {
+            continue;
+        }
+        const glm::vec3 c = closestOnSegment(p, a + axis * t0, a + axis * t1);
+        const float d = glm::length(p - c);
+        if(!any || d < best)
+        {
+            best = d;
+            out = c;
+            any = true;
+        }
+    }
+    return any;
+}
+
 // The distance between segments a0a1 and b0b1 at their closest points (Ericson, Real-Time Collision Detection, 5.1.9),
 // and those points' shares along each (`ta`, `tb`: 0..1). The climbable ropes' shots (vr_climbrope.cpp).
 [[nodiscard]] inline float segmentsDistance(const glm::vec3& a0, const glm::vec3& a1, const glm::vec3& b0, const glm::vec3& b1, float& ta,

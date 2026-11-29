@@ -15,8 +15,10 @@
 constexpr const char* sweepName = "dazzlesweep";
 constexpr int sweepItemsMost = 512;
 constexpr float sweepSpotMost = 1.5f;   // units the forearm's middle and the hand may land off the reference weapon's
-constexpr float sweepHeadShare = 0.28f; // a head's radius: its arm's drawn length times this (the grunt's 15.2: 4.3)
+constexpr float sweepHeadShare = 0.18f; // a head's radius: its arm's drawn length (shoulder, elbow, grip) times this (the grunt's 20: 3.6)
+constexpr float sweepHandShare = 0.12f; // the weapon's length its hand holds either side of its grip, as share (the grunt's: 2.4)
 constexpr int sweepStaleFrames = 40;    // frames after a new subject before its drawn arms count (the last one's age out: 36)
+constexpr int sweepRestlessFrames = 360; // frames after which a pose that never stands still is measured as it is
 
 struct SweepItem
 {
@@ -143,7 +145,7 @@ void sweepBuild()
 
 // The weapon `propOfs` of the subject names (a field: vr_ag_prop, vr_ag_prop2) as drawn: its clearance from `head` (its
 // drawn line's distance less its radius); false: none held or not drawn.
-[[nodiscard]] bool weaponClear(edict_t* e, int propOfs, const glm::vec3& head, float& clear)
+[[nodiscard]] bool weaponClear(edict_t* e, int propOfs, const glm::vec3& head, float hand, float& clear)
 {
     if(propOfs < 0)
     {
@@ -164,7 +166,12 @@ void sweepBuild()
     const glm::vec3 left = glm::cross(up, fw);
     const glm::vec3 a = at + fw * back.x + left * back.y + up * back.z;
     const glm::vec3 b = at + fw * front.x + left * front.y + up * front.z;
-    clear = geom::segmentDistance(head, a, b) - radius;
+    glm::vec3 c{0.f};
+    if(!geom::closestOnSegmentOutside(head, a, b, at, hand, c)) // (less what its hand holds: the shielding one is before its eyes)
+    {
+        return false;
+    }
+    clear = glm::distance(head, c) - radius;
     return true;
 }
 
@@ -237,14 +244,16 @@ void sweepMeasure(const Pose& p)
     const glm::vec3 F = sweepBody((el + hd) * 0.5f, org, p.yaw);
     const glm::vec3 H = sweepBody(hd, org, p.yaw);
     const float miss = glm::distance(p.at[TargetHand], hd);
-    const float headR = sweepHeadShare * (glm::distance(sh, el) + glm::distance(el, hd));
+    const float armDrawn = glm::distance(sh, el) + glm::distance(el, hd);
+    const float headR = sweepHeadShare * armDrawn;
+    const float handLen = sweepHandShare * armDrawn;
     float clear = 1e9f;
     float c = 0.f;
-    if(weaponClear(e, progs::fields().vr_ag_prop, head, c))
+    if(weaponClear(e, progs::fields().vr_ag_prop, head, handLen, c))
     {
         clear = za::min(clear, c - headR);
     }
-    if(weaponClear(e, progs::fields().vr_ag_prop2, head, c))
+    if(weaponClear(e, progs::fields().vr_ag_prop2, head, handLen, c))
     {
         clear = za::min(clear, c - headR);
     }
@@ -261,7 +270,10 @@ void sweepMeasure(const Pose& p)
         else if(it.probe == 2)
         {
             const glm::vec3 d = H - sweep.probeH;
-            Con_Printf("dazzle4 melee moved %.2f %.2f %.2f\n", static_cast<double>(d.x), static_cast<double>(d.y), static_cast<double>(d.z));
+            const glm::vec3 T = sweepBody(p.at[TargetHand], org, p.yaw);
+            Con_Printf("dazzle4 melee moved %.2f %.2f %.2f (T %.1f %.1f %.1f miss %.2f)\n", static_cast<double>(d.x),
+                static_cast<double>(d.y), static_cast<double>(d.z), static_cast<double>(T.x), static_cast<double>(T.y),
+                static_cast<double>(T.z), static_cast<double>(glm::distance(p.at[TargetHand], hd)));
             t.check(za::abs(d.z - sweepMeleeUp) < 0.6f && za::abs(d.x) < 0.6f && za::abs(d.y) < 0.6f, sweepName,
                 va("melee set: its own, hand up %.1f: the hand %.2f %.2f %.2f moved", static_cast<double>(sweepMeleeUp),
                     static_cast<double>(d.x), static_cast<double>(d.y), static_cast<double>(d.z)));
@@ -383,9 +395,17 @@ void sweepFrame()
         }
         return;
     }
-    if(sweep.spawnedAt < 0 || sweep.frames - sweep.spawnedAt < sweepStaleFrames || !settled(p, 20, it.set))
+    const bool still = settled(p, 20, it.set);
+    // (a pose that never stands quite still, the grunt's axe held ready: measured after sweepRestlessFrames, shielding fully)
+    const bool restless = sweep.spawnedAt >= 0 && sweep.frames - sweep.spawnedAt > sweepRestlessFrames && p.ok &&
+                          p.shieldw > 0.999f && p.shown[TargetElbow] && p.shown[TargetGun];
+    if(sweep.spawnedAt < 0 || sweep.frames - sweep.spawnedAt < sweepStaleFrames || !(still || restless))
     {
         return;
+    }
+    if(!still)
+    {
+        Con_Printf("dazzle4: (not quite still: measured after %d frames)\n", sweepRestlessFrames);
     }
     sweepMeasure(p);
     if(sweep.shots)
