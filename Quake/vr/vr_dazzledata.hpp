@@ -22,9 +22,8 @@ struct Tweak
                              // hand at the wrist, two weapons the left weapon in that hand
     glm::vec3 elbow{0.f};    // added to the elbow's way (VR_AG_SHIELD_POLE '0.3 1 -0.45', normalized after)
     float twist{0.f};        // the elbow turned about the shoulder-to-hand line (degrees: its forearm rolled)
-    glm::vec3 gun{0.f};      // the gun hand moved away while it shields (its body's space; units, times the shield's share)
-    glm::vec3 gunTurn{0.f};  // the gun hand (its weapon) turned about its grip while it shields (pitch, yaw, roll; its body's frame)
-    float stretch{0.f};      // the dazzle's own IK stretch: added to its kind and class's (agpose::stretch) while it shields,
+    // (the gun hand's tweak is its weapon class's, GunTweak below: dazzle6)
+    float stretch{0.f};     // the dazzle's own IK stretch: added to its kind and class's (agpose::stretch) while it shields,
                              // times the shield's share; 0 none, at most stretchMost (the sum at most agpose::stretchMost)
 
     // The dazzle's own IK stretch's most (his words 2026-11-29: "add IK stretch specifically for the dazzle pose").
@@ -32,6 +31,41 @@ struct Tweak
 
     [[nodiscard]] bool zero() const;
 };
+
+// The gun hand while it shields, per kind and weapon class (his words 2026-11-30, dazzle item 3: tweaking the Death
+// Knight's shotgun's gun hand moved its pistol's, the fists' moved every other's; ROUND26.md "dazzle6"): each class held
+// its own way, so each its own tweak. Saved as `<kind> <class> gun|gun_turn x y z`; an old file's set lines (`single gun`)
+// seed the classes they covered, so his look stays.
+enum GunClass : int
+{
+    GunPistol = 0, // the pistols (agpose::Pistol)
+    GunRifle,      // the rifles and shotguns (agpose::Gun)
+    GunHeavy,      // the launchers, sprayers, the laser cannon, the Widowmaker
+    GunMelee,      // a melee weapon in one hand (Melee, Melee2, Saw, Pole)
+    GunFists,      // no weapon
+    GunTwo,        // two guns (the dual set)
+    GunTwoMelee,   // two melee weapons
+    gunClassCount
+};
+
+struct GunTweak
+{
+    glm::vec3 off{0.f};  // the gun hand moved away while it shields (its body's space; units, times the shield's share)
+    glm::vec3 turn{0.f}; // the gun hand (its weapon) turned about its grip while it shields (pitch, yaw, roll; its body's
+                         // frame); aimed (vr_agrunt_dazzle_gunaim) the weapon turned back onto its target after, so of a
+                         // turn only its roll about the aim line shows
+    [[nodiscard]] bool zero() const { return off == glm::vec3{0.f} && turn == glm::vec3{0.f}; }
+};
+
+// The gun class of agpose class `poseClass` (agpose::Class; QC VR_AGK_Class).
+[[nodiscard]] int gunClassOf(int poseClass);
+[[nodiscard]] const char* gunClassName(int c);  // "pistol" .. (the file's words)
+[[nodiscard]] const char* gunClassLabel(int c); // "Pistol" .. (the studio's)
+// The gun hand's tweak of `kind` and gun class `c` (clamped).
+[[nodiscard]] GunTweak& gunAt(int kind, int c);
+// The native pose (PF_agpose): the pose class of the humanoid now posed (agkClass; -1 none: its set's, the melee hint's).
+// dazzletweak's gun fields (4, 5) answer from its gun class.
+void setGunClassHint(int poseClass);
 
 // A turn's pitch, yaw, roll (QC makevectors' reading; held::axesFromAngles(.., true)) as a rotation of its body's frame.
 [[nodiscard]] glm::quat turnQuat(const glm::vec3& pyr);

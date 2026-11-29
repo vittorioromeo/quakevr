@@ -140,6 +140,8 @@ struct Window
     glm::vec3 planeStart{0.f};
     glm::vec3 axes0[3]{glm::vec3{1.f, 0.f, 0.f}, glm::vec3{0.f, 1.f, 0.f}, glm::vec3{0.f, 0.f, 1.f}};
     Tweak t0;
+    dazzledata::GunTweak g0; // (the gun hand's as the drag began)
+    float aimWas{1.f};       // (the test's: vr_dazzlestudio_aim put back)
     float sweep{0.f};
     // The test.
     int step{0};
@@ -457,6 +459,8 @@ void spawnSubject()
 
 // Each frame while open: the subject there (a new one for a new kind or set, or a new map), facing you as turned, held in
 // its shield pose.
+[[nodiscard]] int classNow(); // (below)
+
 void keepSubject()
 {
     const bool ready = sv.active && cls.signon == SIGNONS && progs::localPlayer() != nullptr;
@@ -504,6 +508,17 @@ void keepSubject()
         hold = za::max(0.001f, 1.f - za::abs(2.f * ph - 1.f));
     }
     progs::setFieldFloat(e, progs::fields().vr_ag_dazzle_hold, hold);
+    // (vr_dazzlestudio_aim: its gun aimed at your eyes, as a dazzled enemy firing holds it; dazzle6. QC's VR_AGP_ArmsGun
+    // aims along it from its gun; a melee weapon or its fists: none)
+    glm::vec3 aim{0.f};
+    edict_t* prop = progs::fields().vr_ag_prop >= 0 ? PROG_TO_EDICT(progs::fieldInt(e, progs::fields().vr_ag_prop)) : nullptr;
+    if(vr_dazzlestudio_aim.value != 0.f && prop && prop != qcvm->edicts && agpose::isGunClass(classNow()))
+    {
+        const glm::vec3 eye{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.view_ofs[2]};
+        const glm::vec3 from{prop->v.origin[0], prop->v.origin[1], prop->v.origin[2]};
+        aim = glm::length(eye - from) > 1.f ? glm::normalize(eye - from) : glm::vec3{0.f};
+    }
+    progs::setFieldVec(e, progs::fields().vr_ag_aim, aim);
 }
 
 void edited()
@@ -561,6 +576,12 @@ void edited()
            klass == agpose::Saw;
 }
 
+// The gun hand's tweak edited: its kind's, the subject's weapon class's (dazzle6: each class held its own way).
+[[nodiscard]] dazzledata::GunTweak& gunNow()
+{
+    return dazzledata::gunAt(kindNow(), dazzledata::gunClassOf(classNow()));
+}
+
 void placeGizmo(const Pose& p)
 {
     win.h.shown = false;
@@ -610,7 +631,7 @@ void dragTo(const glm::vec2& m)
         }
         else
         {
-            t.gun = win.t0.gun + l;
+            gunNow().off = win.g0.off + l;
         }
     }
     else if(win.part <= 2)
@@ -618,7 +639,7 @@ void dragTo(const glm::vec2& m)
         win.sweep += gizmo::ringSweepExact(h, win.view, h.axis[win.part], win.last, m);
         if(win.target == TargetGun)
         {
-            t.gunTurn = turnAfter(win.t0.gunTurn, win.part, win.sweep);
+            gunNow().turn = turnAfter(win.g0.turn, win.part, win.sweep);
         }
         else
         {
@@ -708,6 +729,7 @@ void gizmoFrame()
         win.h0 = win.h;
         win.sweep = 0.f;
         win.t0 = cur();
+        win.g0 = gunNow();
         for(int i = 0; i < 3; i++)
         {
             win.axes0[i] = win.h.axis[i];
@@ -979,12 +1001,35 @@ void drawWindow(const Pose& p)
         {
             ImGui::SetTooltip("The elbow turned about the line from its shoulder to its hand: the forearm rolled across its face");
         }
-        ImGui::SeparatorText("Gun Arm");
-        editVec("Moved Away", t.gun, 0.05f, "The gun hand moved while it shields: forward, left, up in its body (units; times the shield's share)");
-        ImGui::Text("Amount %.1f units", glm::length(t.gun));
-        editVec("Gun Turn", t.gunTurn, 0.25f,
-            "The gun hand (its weapon) turned about its grip while it shields (pitch, yaw, roll in its body's frame; degrees; "
-            "times the shield's share). Two weapons: the right one");
+        {
+            // (the gun hand's tweak is its weapon class's: dazzle6)
+            dazzledata::GunTweak& g = gunNow();
+            ImGui::SeparatorText(va("Gun Arm (%s: this weapon class only)", dazzledata::gunClassLabel(dazzledata::gunClassOf(classNow()))));
+            editVec("Moved Away", g.off, 0.05f,
+                "The gun hand moved while it shields: forward, left, up in its body (units; times the shield's share). Each "
+                "weapon class (pistol, rifle, heavy, melee, fists, two guns, two melee) has its own");
+            ImGui::Text("Amount %.1f units", glm::length(g.off));
+            editVec("Gun Turn", g.turn, 0.25f,
+                "The gun hand (its weapon) turned about its grip while it shields (pitch, yaw, roll in its body's frame; degrees; "
+                "times the shield's share). Two weapons: the right one. Aiming (vr_agrunt_dazzle_gunaim) its weapon is turned "
+                "back onto its target after: only the roll about the aim line shows");
+            if(ImGui::Button("Reset This Class's Gun Arm"))
+            {
+                g = dazzledata::GunTweak{};
+                edited();
+            }
+            ImGui::SameLine();
+            bool aims = vr_dazzlestudio_aim.value != 0.f;
+            if(ImGui::Checkbox("Subject Aims", &aims))
+            {
+                Cvar_SetValueQuick(&vr_dazzlestudio_aim, aims ? 1.f : 0.f);
+            }
+            if(ImGui::IsItemHovered())
+            {
+                ImGui::SetTooltip("The subject aims its gun at you, as a dazzled enemy firing does (its gun hand turned to "
+                                  "you, vr_agrunt_dazzle_gunaim); off: its gun held at rest");
+            }
+        }
         // The arm IK's stretch of this kind and its weapon's pose class: every pose of it, not only the shield's.
         ImGui::SeparatorText("IK Stretch (this kind, every pose)");
         const int pk = poseKindOf(kindNow());
@@ -1115,6 +1160,7 @@ void testVerdict()
     Cvar_SetValueQuick(&vr_dazzlestudio_weapon, 0.f);
     Cvar_SetValueQuick(&vr_dazzlestudio_weapon2, 0.f);
     Cvar_SetValueQuick(&vr_dazzlestudio_bayonet, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_aim, win.aimWas);
     Cvar_Set("vr_dazzle_file", win.fileWas);
     (void)dazzledata::load();
     win.step = 0;
@@ -1261,7 +1307,7 @@ void testFrame()
                 Con_Printf("dazzlestudio: hand tweak 3 -2 1: moved %.3f (wanted %.3f), %.4f off\n", glm::length(d),
                     glm::length(handTweak), glm::distance(p.at[TargetHand], want));
                 cur().hand = glm::vec3{0.f};
-                cur().gun = glm::vec3{0.f, -4.f, 0.f};
+                gunNow().off = glm::vec3{0.f, -4.f, 0.f};
                 edited();
                 next();
             }
@@ -1274,7 +1320,7 @@ void testFrame()
                 t.check(right > 2.f, testName, va("the gun hand moved away to its right (%.2f units of 4)", right));
                 t.check(near3(p.at[TargetHand], win.base[TargetHand], 0.01f), testName, "the shield's hand back with its offset zero");
                 Con_Printf("dazzlestudio: gun tweak 0 -4 0: the gun hand %.2f to its right\n", right);
-                cur().gun = glm::vec3{0.f};
+                gunNow().off = glm::vec3{0.f};
                 cur().elbow = glm::vec3{0.f, 0.f, -1.f};
                 edited();
                 next();
@@ -1309,8 +1355,9 @@ void testFrame()
                 // Saved, cleared, read back.
                 cur().hand = handTweak;
                 cur().handTurn = glm::vec3{5.f, -6.f, 7.f};
-                dazzledata::at(3, 1).gun = glm::vec3{1.f, 2.f, 3.f};
-                dazzledata::at(3, 1).gunTurn = glm::vec3{-8.f, 9.f, 10.f};
+                dazzledata::gunAt(3, dazzledata::GunTwo).off = glm::vec3{1.f, 2.f, 3.f};
+                dazzledata::gunAt(3, dazzledata::GunTwo).turn = glm::vec3{-8.f, 9.f, 10.f};
+                dazzledata::gunAt(3, dazzledata::GunPistol).off = glm::vec3{4.f, 0.f, 0.f}; // (dazzle6: per class)
                 edited();
                 t.check(dazzledata::save(), testName, "saved (the test's file)");
                 dazzledata::clear();
@@ -1318,9 +1365,17 @@ void testFrame()
                 const bool read = dazzledata::load();
                 t.check(read && near3(cur().hand, handTweak, 1e-4f) && za::abs(cur().twist - 40.f) < 1e-4f &&
                             near3(cur().handTurn, glm::vec3{5.f, -6.f, 7.f}, 1e-4f) &&
-                            near3(dazzledata::at(3, 1).gun, glm::vec3{1.f, 2.f, 3.f}, 1e-4f) &&
-                            near3(dazzledata::at(3, 1).gunTurn, glm::vec3{-8.f, 9.f, 10.f}, 1e-4f) && dazzledata::at(3, 0).zero(),
+                            near3(dazzledata::gunAt(3, dazzledata::GunTwo).off, glm::vec3{1.f, 2.f, 3.f}, 1e-4f) &&
+                            near3(dazzledata::gunAt(3, dazzledata::GunTwo).turn, glm::vec3{-8.f, 9.f, 10.f}, 1e-4f) && dazzledata::at(3, 0).zero(),
                     testName, "read back from the file (the hand and gun turns too)");
+                // (dazzle6: each weapon class's gun hand its own: the pistol's read back, the rifle's and the fists' untouched)
+                t.check(near3(dazzledata::gunAt(3, dazzledata::GunPistol).off, glm::vec3{4.f, 0.f, 0.f}, 1e-4f) &&
+                            dazzledata::gunAt(3, dazzledata::GunRifle).zero() && dazzledata::gunAt(3, dazzledata::GunFists).zero() &&
+                            dazzledata::gunClassOf(agpose::Pistol) == dazzledata::GunPistol &&
+                            dazzledata::gunClassOf(agpose::Gun) == dazzledata::GunRifle &&
+                            dazzledata::gunClassOf(agpose::Launcher) == dazzledata::GunHeavy &&
+                            dazzledata::gunClassOf(agpose::Fists) == dazzledata::GunFists,
+                    testName, "the gun hand's tweak per weapon class (the pistol's alone)");
                 dazzledata::clear();
                 next();
             }
@@ -1338,7 +1393,7 @@ void testFrame()
                 // One weapon: the bare shielding hand turned at the wrist, the gun hand's weapon turned; its kind's IK
                 // stretch for its class changed.
                 cur().handTurn = handTurnTweak;
-                cur().gunTurn = gunTurnTweak;
+                gunNow().turn = gunTurnTweak;
                 edited();
                 win.stretchClass = classNow();
                 win.stretchWas = agpose::stretch(0, win.stretchClass);
@@ -1412,7 +1467,7 @@ void testFrame()
                 win.baseRot[1] = p.rot[1];
                 cur().hand = glm::vec3{0.f, 0.f, 2.f};
                 cur().handTurn = handTurnTweak;
-                cur().gunTurn = gunTurnTweak;
+                gunNow().turn = gunTurnTweak;
                 dazzledata::at(0, 0).hand = glm::vec3{5.f, 5.f, 5.f}; // (the single set: not this one's)
                 edited();
                 next();
@@ -1513,6 +1568,9 @@ void startTest()
     Cvar_SetValueQuick(&vr_dazzlestudio_bayonet, 0.f);
     Cvar_SetValueQuick(&vr_dazzlestudio_live, 0.f);
     Cvar_SetValueQuick(&vr_dazzlestudio_turn, 0.f);
+    // (its gun at rest: the gun turn's checks measure the tweak's whole turn, not undone by the aim; dazzle6)
+    win.aimWas = vr_dazzlestudio_aim.value;
+    Cvar_SetValueQuick(&vr_dazzlestudio_aim, 0.f);
     openWindow();
     if(!win.open)
     {
