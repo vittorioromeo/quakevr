@@ -8018,3 +8018,15 @@ both (sigh)." His answer: "Grips + IK stretch: Yes, promote them too" (now and o
   promoted", then 0 to promote. brief_rules.md's standing permissions say so.
 - **Tests**: vr_adrigs_test 59/0 (retarget off, split; numbers above with it on); vr_adgrip_test 10/0; posepromote 60/0.
   Screenshot of the scene with both knights on each gun: scratch/retarget2_knights.png (not committed; his review).
+## qcguide: the QuakeC -> C++ migration guide for future mods, drafted (branch agent/qcguide, 2026-11-29)
+
+His ask (2026-11-29): collect the migration notes so future him and agents can merge other QuakeC mods quickly and
+translate QuakeC idioms. New docs/vr-port/QUAKEC_MIGRATION.md (draft, docs only, QC/ untouched): 1 how our conversion
+was done (generator, proof, readable passes, switch) and how to bring in another mod (route A: compile as QuakeC,
+prefix it, generate C++, wire entry points, prove with compare/tests; route B: hand port; no source: decompile, then
+A), the entry-point and name-clash tables; 2 the idiom table QuakeC -> generated C++ -> target C++ (entities, globals,
+vectors, float bools/flags, strings, think/frames, find loops, switch tables, builtins, precache, cvars, self swaps,
+callbacks, spawnflags, random, world, saves); 3 rules (no allocation, Zancle, GLM, locality, float semantics); 4 twenty
+pitfalls from qc2cpp..qcprep; 5 a checklist; 6 the TODO list of final API names (marked <...> in the table) for the
+qcconv workers to fill in. Facts are from QC_TO_CPP.md and the sections above; the idiom table's target column is a
+proposal until the conversion's API lands.
