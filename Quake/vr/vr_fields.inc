@@ -403,6 +403,8 @@ QVR_FIELD(vr_ag_prop2)       // (the Dazzle Studio: its subject's second weapon 
 QVR_FIELD(vr_ag_shieldw)     // (the Dazzle Studio: its subject's shield's share; QC vr_armedgrunt_dazzle.qc)
 QVR_FIELD(vr_ag_shield_at)   // (... where its shielding hand is sent, world)
 QVR_FIELD(vr_ag_dazzle_hold) // (... held in its shield pose)
+QVR_FIELD(vr_ag_aim)         // (... its gun aimed at you, vr_dazzlestudio_aim: dazzle6)
+QVR_FIELD(vr_agp_muz)        // (... its weapon's muzzle, in the weapon's frame: the sweep's aim error)
 QVR_FIELD(vr_rigseq)
 QVR_FIELD(vr_rigseq_len)
 QVR_FIELD(vr_rigseq_frame)

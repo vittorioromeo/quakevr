@@ -933,6 +933,7 @@ void PF_agposesend()
             bytes = (bytes & ~255) | static_cast<int>(agpsRint(agpsMin(255, agpsMax(1, (st - 1.f) * 500.f))));
         }
         dazzledata::setMeleeHint(false);
+        dazzledata::setGunClassHint(-1);
     }
     const bool body = (fl & 65536) != 0;
     const float* gx = G_VECTOR(OFS_PARM5);

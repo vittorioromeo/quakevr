@@ -6,6 +6,7 @@
 
 #include "vr_dazzledata.hpp"
 
+#include "vr_agpose.hpp"
 #include "vr_cvars.hpp"
 #include "vr_engine.hpp"
 #include "vr_files.hpp"
@@ -32,6 +33,9 @@ constexpr const char* kindNames[kindCount] = {"grunt", "enforcer", "knight", "de
 constexpr const char* kindLabels[kindCount] = {"Grunt", "Enforcer", "Knight", "Death Knight", "AD Death Guard", "AD Crossbow Knight"};
 constexpr const char* setNames[setCount] = {"single", "dual"};
 constexpr const char* meleeSetNames[setCount] = {"single_melee", "dual_melee"};
+constexpr const char* gunClassNames[gunClassCount] = {"pistol", "rifle", "heavy", "melee", "fists", "two", "two_melee"};
+constexpr const char* gunClassLabels[gunClassCount] = {"Pistol", "Rifle / Shotgun", "Heavy", "Melee", "Fists", "Two Guns",
+    "Two Melee"};
 
 struct Table
 {
@@ -42,6 +46,12 @@ struct Table
     Tweak melee[kindCount][setCount];
     bool meleeOwned[kindCount][setCount]{};
     bool meleeHint{false}; // (the native pose's: the humanoid shielding now holds a melee weapon; PF_dazzletweak)
+    // The gun hand's per weapon class (dazzle6), and while parsing: the classes given their own lines, an old file's set
+    // lines (single, dual, single_melee, dual_melee: the classes they covered seeded from them after)
+    GunTweak gun[kindCount][gunClassCount];
+    bool gunSeen[kindCount][gunClassCount]{};
+    GunTweak legacy[kindCount][setCount * 2];
+    int gunHint{-1}; // (the native pose's: its pose class; PF_dazzletweak)
     bool loaded{false};
     int revision{0};
     int saved{0};
@@ -78,6 +88,22 @@ void parse(const za::StringView text)
             return;
         }
         const int kind = indexOf(kindW, kindNames, kindCount);
+        const int gc = indexOf(setW, gunClassNames, gunClassCount);
+        if(kind >= 0 && gc >= 0)
+        {
+            // (a gun class's own line: dazzle6)
+            GunTweak& g = table.gun[kind][gc];
+            glm::vec3* gv = fieldW == za::StringView{"gun"} ? &g.off : fieldW == za::StringView{"gun_turn"} ? &g.turn : nullptr;
+            glm::vec3 r{0.f};
+            if(!gv || !words.next(r.x) || !words.next(r.y) || !words.next(r.z))
+            {
+                Con_Printf("\x02%s:%d: bad field \"%.*s\"\n", pathText, lineNo, static_cast<int>(fieldW.size()), fieldW.data());
+                return;
+            }
+            *gv = r;
+            table.gunSeen[kind][gc] = true;
+            return;
+        }
         const int meleeSet = indexOf(setW, meleeSetNames, setCount);
         const int set = meleeSet >= 0 ? meleeSet : indexOf(setW, setNames, setCount);
         if(kind < 0 || set < 0)
@@ -91,11 +117,12 @@ void parse(const za::StringView text)
             table.meleeOwned[kind][set] = true;
         }
         Tweak& t = meleeSet >= 0 ? table.melee[kind][set] : table.tweaks[kind][set];
+        GunTweak& old = table.legacy[kind][meleeSet >= 0 ? setCount + set : set]; // (an old file's: seeds its classes)
         glm::vec3* v = fieldW == za::StringView{"hand"} ? &t.hand
                        : fieldW == za::StringView{"hand_turn"} ? &t.handTurn
                        : fieldW == za::StringView{"elbow"} ? &t.elbow
-                       : fieldW == za::StringView{"gun"} ? &t.gun
-                       : fieldW == za::StringView{"gun_turn"} ? &t.gunTurn
+                       : fieldW == za::StringView{"gun"} ? &old.off
+                       : fieldW == za::StringView{"gun_turn"} ? &old.turn
                                                           : nullptr;
         bool ok = true;
         if(v)
@@ -125,6 +152,23 @@ void parse(const za::StringView text)
             Con_Printf("\x02%s:%d: bad field \"%.*s\"\n", pathText, lineNo, static_cast<int>(fieldW.size()), fieldW.data());
         }
     });
+    // (an old file's set lines seed the classes with no line of their own, as they were used: single the guns and the
+    // fists, its melee set (its own, else single's) a melee weapon, dual two guns, its melee set two melee weapons)
+    for(int k = 0; k < kindCount; k++)
+    {
+        const GunTweak& single = table.legacy[k][0];
+        const GunTweak& dual = table.legacy[k][1];
+        const GunTweak& singleM = table.meleeOwned[k][0] ? table.legacy[k][setCount] : single;
+        const GunTweak& dualM = table.meleeOwned[k][1] ? table.legacy[k][setCount + 1] : dual;
+        const GunTweak* from[gunClassCount] = {&single, &single, &single, &singleM, &single, &dual, &dualM};
+        for(int c = 0; c < gunClassCount; c++)
+        {
+            if(!table.gunSeen[k][c])
+            {
+                table.gun[k][c] = *from[c];
+            }
+        }
+    }
 }
 
 [[nodiscard]] za::String fileText()
@@ -135,10 +179,12 @@ void parse(const za::StringView text)
                    "// deathguard crossbowknight; single: one weapon (or none), dual: two (vr_agrunt_dazzle_dual's shield). Fields:\n"
                    "// hand (the shielding hand moved: forward, left, up in its body, units), hand_turn (the shielding hand turned, pitch\n"
                    "// yaw roll degrees: one weapon its bare hand at the wrist, two the left weapon in that hand), elbow (added to its\n"
-                   "// elbow's way '0.3 1 -0.45'), twist (degrees: the elbow turned about the shoulder-to-hand line), gun (the gun hand\n"
-                   "// moved away while it shields: forward, left, up), gun_turn (the gun hand turned about its grip, pitch yaw roll),\n"
-                   "// stretch (the dazzle's own IK stretch, 0 .. 0.5: added to its kind's IK stretch while it shields).\n"
-                   "// single_melee, dual_melee: the set used while its right hand holds a melee weapon (none: the ranged set).\n"};
+                   "// elbow's way '0.3 1 -0.45'), twist (degrees: the elbow turned about the shoulder-to-hand line), stretch (the\n"
+                   "// dazzle's own IK stretch, 0 .. 0.5: added to its kind's IK stretch while it shields).\n"
+                   "// single_melee, dual_melee: the set used while its right hand holds a melee weapon (none: the ranged set).\n"
+                   "// The gun hand per weapon class: `<kind> <pistol|rifle|heavy|melee|fists|two|two_melee> gun|gun_turn x y z`: gun\n"
+                   "// (the gun hand moved away while it shields: forward, left, up), gun_turn (turned about its grip, pitch yaw roll;\n"
+                   "// aimed, only its roll about the aim line shows).\n"};
     for(int k = 0; k < kindCount; k++)
     {
         for(int s = 0; s < setCount * 2; s++)
@@ -164,11 +210,21 @@ void parse(const za::StringView text)
             {
                 strings::appendf(out, "%s %s twist %g\n", kn, sn, t.twist);
             }
-            vec("gun", t.gun);
-            vec("gun_turn", t.gunTurn);
             if(t.stretch != 0.f)
             {
                 strings::appendf(out, "%s %s stretch %g\n", kn, sn, t.stretch);
+            }
+        }
+        for(int c = 0; c < gunClassCount; c++)
+        {
+            const GunTweak& g = table.gun[k][c];
+            if(g.off != glm::vec3{0.f})
+            {
+                strings::appendf(out, "%s %s gun %g %g %g\n", kindNames[k], gunClassNames[c], g.off.x, g.off.y, g.off.z);
+            }
+            if(g.turn != glm::vec3{0.f})
+            {
+                strings::appendf(out, "%s %s gun_turn %g %g %g\n", kindNames[k], gunClassNames[c], g.turn.x, g.turn.y, g.turn.z);
             }
         }
     }
@@ -189,8 +245,51 @@ void save_f()
 
 bool Tweak::zero() const
 {
-    return hand == glm::vec3{0.f} && handTurn == glm::vec3{0.f} && elbow == glm::vec3{0.f} && twist == 0.f && gun == glm::vec3{0.f} &&
-           gunTurn == glm::vec3{0.f} && stretch == 0.f;
+    return hand == glm::vec3{0.f} && handTurn == glm::vec3{0.f} && elbow == glm::vec3{0.f} && twist == 0.f && stretch == 0.f;
+}
+
+int gunClassOf(int poseClass)
+{
+    switch(poseClass)
+    {
+        case agpose::Pistol: return GunPistol;
+        case agpose::Launcher:
+        case agpose::Sprayer:
+        case agpose::LaserCannon:
+        case agpose::Widowmaker: return GunHeavy;
+        case agpose::Melee:
+        case agpose::Melee2:
+        case agpose::Saw:
+        case agpose::Pole: return GunMelee;
+        case agpose::Fists: return GunFists;
+        case agpose::TwoGuns: return GunTwo;
+        case agpose::TwoMelee: return GunTwoMelee;
+        default: return GunRifle;
+    }
+}
+
+const char* gunClassName(int c)
+{
+    return gunClassNames[za::clamp(c, 0, gunClassCount - 1)];
+}
+
+const char* gunClassLabel(int c)
+{
+    return gunClassLabels[za::clamp(c, 0, gunClassCount - 1)];
+}
+
+GunTweak& gunAt(int kind, int c)
+{
+    if(!table.loaded)
+    {
+        (void)load();
+    }
+    return table.gun[za::clamp(kind, 0, kindCount - 1)][za::clamp(c, 0, gunClassCount - 1)];
+}
+
+void setGunClassHint(int poseClass)
+{
+    table.gunHint = poseClass;
 }
 
 glm::quat turnQuat(const glm::vec3& pyr)
@@ -345,6 +444,12 @@ void clear()
             table.tweaks[k][s] = Tweak{};
             table.melee[k][s] = Tweak{};
             table.meleeOwned[k][s] = false;
+            table.legacy[k][s] = table.legacy[k][setCount + s] = GunTweak{};
+        }
+        for(int c = 0; c < gunClassCount; c++)
+        {
+            table.gun[k][c] = GunTweak{};
+            table.gunSeen[k][c] = false;
         }
     }
     touched();
@@ -366,8 +471,13 @@ void PF_dazzletweak()
     if(kind >= 0 && kind < kindCount)
     {
         const Tweak& t = used(kind, set, table.meleeHint);
+        // (the gun hand's: its weapon class's, the native pose's hint; else its set's, the melee hint's: dazzle6)
+        const int gc = table.gunHint >= 0 ? gunClassOf(table.gunHint)
+                       : set == 1             ? (table.meleeHint ? GunTwoMelee : GunTwo)
+                                              : (table.meleeHint ? GunMelee : GunRifle);
+        const GunTweak& g = gunAt(kind, gc);
         v = field == 0 ? t.hand : field == 1 ? t.handTurn : field == 2 ? t.elbow : field == 3 ? glm::vec3{t.twist, 0.f, 0.f}
-            : field == 4 ? t.gun : field == 5 ? t.gunTurn : field == 6 ? turnVector(t.handTurn) : field == 7 ? glm::vec3{t.stretch, 0.f, 0.f} : glm::vec3{0.f};
+            : field == 4 ? g.off : field == 5 ? g.turn : field == 6 ? turnVector(t.handTurn) : field == 7 ? glm::vec3{t.stretch, 0.f, 0.f} : glm::vec3{0.f};
     }
     out[0] = v.x;
     out[1] = v.y;
