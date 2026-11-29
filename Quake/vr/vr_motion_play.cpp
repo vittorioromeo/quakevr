@@ -618,6 +618,7 @@ void restoreSettings()
 constexpr double setupDt = 1.0 / 72.0; // a server frame with every host frame: the same start every time
 // seat-shared: the motion recorder's playback (drives the one mock headset)
 za::U64 fixedFrameCount = 0;           // vr_fixed_frames' frames so far (vr_fixed_frames_jitter's)
+bool fixedClockStart = false;          // seat-shared: the host frame's clock; this frame is the first fixed one (fixedClockStarts)
 
 // vr_fixed_frames' host frame (vr_fixed_frames_rate: 72, a server frame with each; 90, a headset's frames over the
 // server's 72 Hz, the drawn motion's smoothness tests).
@@ -1564,6 +1565,7 @@ double hostFrameTime(double time)
         // vr_fixed_frames_jitter: each frame's time off by up to that fraction of a frame, as a headset's (the
         // frames' times jittered, not their lengths: no drift).
         const double jitter = za::clamp(static_cast<double>(vr_fixed_frames_jitter.value), 0.0, 0.45);
+        fixedClockStart = fixedFrameCount == 0; // (fixedClockStarts: host.c puts its clocks on a common start)
         fixedFrameCount++;
         // vr_fixed_frames_stutter: every this many frames one dropped (this one twice as long).
         const za::U64 stutter = static_cast<za::U64>(za::max(vr_fixed_frames_stutter.value, 0.f));
@@ -1595,6 +1597,13 @@ double hostFrameTime(double time)
         }
     }
     return dt;
+}
+
+bool fixedClockStarts()
+{
+    const bool starts = fixedClockStart;
+    fixedClockStart = false;
+    return starts;
 }
 
 bool displayClocked()

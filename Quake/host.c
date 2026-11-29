@@ -1586,6 +1586,15 @@ void _Host_Frame (double time)
 	}
 
 	time = VR_HostFrameTime (time); // QVR: a motion take playing back: its recorded frame times
+	// QVR (qcleak, ROUND26): the first fixed frame (a test's vr_fixed_frames 1, read in frame 0's autoexec) starts the
+	// clocks from the same values every run: realtime up to its next whole second (frame 0 ran on the wall clock: the
+	// mock poses' times, .vr_posetime and the hands' speeds from them, were that far apart from run to run) and the tick
+	// accumulator from nothing (the leftover of frame 0's wall-clock time). The frame's own length is unchanged.
+	if (VR_FixedClockStarts ())
+	{
+		realtime = oldrealtime = q_max (1.0, ceil (realtime));
+		accumtime = 0;
+	}
 
 	// QVR: while the queued shaders compile (gl_shaders.c, QUEST_PLAN.md 6zi) the frames show the loading panel alone and
 	// no time passes (nor a random number drawn): what follows is the same however long the compile took
@@ -1704,6 +1713,7 @@ void _Host_Frame (double time)
 			VR_ProfileBegin ("server"); // QVR: profile
 			Host_ServerFrame ();
 			VR_ProfileEnd (); // QVR
+			VR_BenchStateTraceTick (); // QVR: vr_bench_statetrace's record of the tick (vr/vr_bench.cpp)
 			PR_SwitchQCVM(NULL);
 		}
 		host_frametime = realframetime;

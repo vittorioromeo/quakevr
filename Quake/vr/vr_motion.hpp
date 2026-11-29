@@ -64,6 +64,10 @@ void hostFrameEnd();
 [[nodiscard]] bool displayClocked();
 [[nodiscard]] double displayTimeFor(double time);
 [[nodiscard]] double wallFrameTime();
+// True once, on the process's first vr_fixed_frames frame (hostFrameTime's): host.c starts its clocks there from the same
+// values every run (realtime, the server's tick accumulator), not from the wall-clock frames before the script's
+// settings were read (qcleak, ROUND26).
+[[nodiscard]] bool fixedClockStarts();
 [[nodiscard]] bool gameClockFixed(); // hostFrameTime ignores the wall clock (vr_fixed_frames, a take's playback not in watch mode)
 [[nodiscard]] int serverFrameOverride(double& frametime);
 [[nodiscard]] bool playing();
