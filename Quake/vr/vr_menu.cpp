@@ -7007,8 +7007,7 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
     }
     if(ui().page == pageIndex(pageConsole))
     {
-        consoleMouse(cx, cy);
-        return;
+        return; // (no buttons: typed with the floating keyboard)
     }
     if(ui().page == pageIndex(pageMaps))
     {

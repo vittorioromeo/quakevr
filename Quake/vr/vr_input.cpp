@@ -26,6 +26,7 @@
 #include "vr_doom.hpp"
 #include "vr_main.hpp"
 #include "vr_menuui.hpp"
+#include "vr_vkeyboard.hpp"
 #include "vr_motion.hpp"
 #include "vr_holstersetup.hpp"
 #include "vr_barrelmask.hpp"
@@ -2473,6 +2474,12 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
             return;
         }
     }
+    // The floating keyboard's: a key pressed, its bar dragged or its corner resized with the trigger, a grip on it drags it.
+    if((b.button == &HandInput::trigger && vkeyboard::trigger(h, now)) || (b.button == &HandInput::grip && vkeyboard::grip(h, now)))
+    {
+        logButton(h, b, now, b.key[h], "the floating keyboard");
+        return;
+    }
     // A grip on the menu panel's frame takes hold of it (vr_menu_grab).
     if(b.button == &HandInput::grip && menuui::gripButton(h, now))
     {
@@ -2751,6 +2758,7 @@ void update(const InputState& tracked)
     const HandInput& main = in.hands[1 - hands::moveHand()];
 
     // Where the hands point at the menu, before the trigger clicks there.
+    vkeyboard::update(hands::current()); // (first: a laser on the keyboard is not the menu's)
     menuui::update(hands::current());
 
     // vr_menu_button's ways to the menu: Y or B held (the stick chord and Y pressed: with the buttons, below).

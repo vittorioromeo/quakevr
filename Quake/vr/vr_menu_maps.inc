@@ -23,8 +23,8 @@ constexpr int mapsMaxQuery = 48;                 // (the longest titles and auth
 constexpr float mapsRowHeight = 18.f;            // a package's two lines (menu y), as Search's results
 constexpr int mapsDetailChars = 640;             // a description's length shown
 constexpr float mapsPageWidth = 490.f;           // the page across (Search caps its own at 440)
-constexpr float mapsKeySplit = 0.53f;            // the keyboard's share (the list gets the rest: as wide as at 460 and 0.5,
-                                                 // the keys 13% wider than there, easier to hit with the laser)
+constexpr float mapsKeySplit = 0.42f;            // the left column's share (the text box, the picked package's detail;
+                                                 // the list the rest: wider since the floating keyboard took the keys')
 constexpr double mapsConfirmSeconds = 5.0;       // Uninstall / Reinstall: the second press's time to confirm
 
 // The bottom bar's buttons, in order.
@@ -115,8 +115,8 @@ struct MapsPage
     int hiddenProgs{0}; // packages left out for carrying their own progs.dat
 
     int resultScroll{0};
-    int hoverKey{-1}, hoverResult{-1}, hoverButton{-1};  // under the laser
-    int focusKey{-1}, focusResult{-1}, focusButton{-1};  // the sticks' selection
+    int hoverResult{-1}, hoverButton{-1};  // under the laser
+    int focusResult{-1}, focusButton{-1};  // the sticks' selection
     // The package picked (a click on its row, or the sticks on it): the detail and Install / Play are its until another
     // is picked, wherever the mouse or the selection goes then (to the button). Kept by its sha256 (the list is built
     // again as the text or a filter changes, the index itself when it is fetched again), its row found again then.
@@ -328,9 +328,9 @@ struct MapsBar
 
 struct MapsLayout
 {
-    SearchLayout s; // the text box, the keys, the page's left and right edges (vr_menu_search.inc)
+    SearchLayout s; // the text box, the page's left and right edges (vr_menu_search.inc)
     MapsBar bar;
-    float detailTop; // the picked package, under the keys
+    float detailTop; // the picked package, under the text box
     float listBottom; // both columns stop above the bar
     float manageYc;   // Uninstall and Reinstall's middle: the detail's foot, for an installed package
     float continueYc; // Continue's middle: above them, for one with an autosave
@@ -340,24 +340,15 @@ struct MapsLayout
 {
     const Layout l = layout();
     MapsLayout m;
-    // The keys as large as fit (easier to hit with the laser), with more room between them, above the picked package's
-    // detail (a few lines kept for it) and the bar.
-    constexpr float detailRoom = 30.f;
-    for(float half = 9.f;; half -= 0.5f)
-    {
-        m.s = searchLayout(mapsPageWidth, mapsKeySplit, half, half > 7.f ? 1.5f : 1.f);
-        const float keysBottom = m.s.keys.empty() ? m.s.boxY : m.s.keys.back().yc + m.s.half / m.s.k;
-        if(half <= 7.f || keysBottom + detailRoom <= static_cast<float>(l.helpTop))
-        {
-            break;
-        }
-    }
+    // The text box, the picked package's detail right under it (the column's height its since the floating keyboard took
+    // the page's keys: vrkeyboard), the list right of them.
+    m.s = searchLayout(mapsPageWidth, mapsKeySplit, 8.5f, 1.5f);
     m.bar.half = 7.f; // (the bar's buttons as before)
     // At the page's foot (its status line just under it), well clear of the columns' last lines above.
     m.bar.yc = static_cast<float>(l.bottom) - m.bar.half - 10.f;
     m.listBottom = static_cast<float>(l.helpTop) - 6.f;
     const float rowStep = (2.f * m.s.half + 3.f) / m.s.k;
-    m.detailTop = m.s.keys.empty() ? m.s.boxY + rowStep : m.s.keys.back().yc + rowStep;
+    m.detailTop = m.s.boxY + rowStep;
 
     // Five filters across the left, the action (Install / Play) at the right end of the bar.
     const float total = m.s.right - m.s.left;
@@ -682,7 +673,7 @@ void mapsTypeIn(char ch)
 // The page: input
 // ----------------------------------------------------------------------------
 
-// The sticks' selection: the keys (left), the packages (right), the bar (bottom).
+// The sticks' selection: the detail's buttons (left), the packages (right), the bar (bottom).
 void mapsMoveImpl(int dx, int dy);
 
 // The sticks' selection moved; a package it lands on is picked (it stays the detail's as the selection moves on to the
@@ -698,13 +689,11 @@ void mapsMove(int dx, int dy)
 
 void mapsMoveImpl(int dx, int dy)
 {
-    const MapsLayout m = mapsLayout();
-    const int keys = static_cast<int>(m.s.keys.size());
     const int results = static_cast<int>(mapPage.results.size());
 
     if(mapPage.focusButton == MapButtonContinue)
     {
-        // Above Uninstall and Reinstall: down to them (or the bar), up to the keyboard's bottom row, right to the list.
+        // Above Uninstall and Reinstall: down to them (or the bar), up to the corner's buttons, right to the list.
         if(dy > 0)
         {
             mapPage.focusButton = mapsManageShown() ? MapButtonUninstall : 0;
@@ -712,7 +701,7 @@ void mapsMoveImpl(int dx, int dy)
         else if(dy < 0)
         {
             mapPage.focusButton = -1;
-            mapPage.focusKey = keys - 3; // (Space)
+            menuui::focusToolbar(-1); // (up: the corner's buttons)
         }
         else if(dx > 0 && results > 0)
         {
@@ -724,7 +713,7 @@ void mapsMoveImpl(int dx, int dy)
     if(mapPage.focusButton == MapButtonUninstall || mapPage.focusButton == MapButtonReinstall)
     {
         // Under the detail: left and right between the two (right of Reinstall: the list), down to the bar, up to
-        // Continue when shown, else the keyboard's bottom row.
+        // Continue when shown, else the corner's buttons.
         if(dy > 0)
         {
             mapPage.focusButton = 0;
@@ -736,7 +725,7 @@ void mapsMoveImpl(int dx, int dy)
         else if(dy < 0)
         {
             mapPage.focusButton = -1;
-            mapPage.focusKey = keys - 3; // (Space)
+            menuui::focusToolbar(-1); // (up: the corner's buttons)
         }
         else if(dx < 0)
         {
@@ -773,10 +762,16 @@ void mapsMoveImpl(int dx, int dy)
     }
     if(mapPage.focusResult >= 0)
     {
-        if(dx < 0)
+        if(dx < 0 && (mapsContinueShown() || mapsManageShown()))
         {
             mapPage.focusResult = -1;
-            mapPage.focusKey = 9; // the end of the keyboard's top row
+            mapPage.focusButton = mapsContinueShown() ? MapButtonContinue : MapButtonUninstall; // the detail's buttons
+            return;
+        }
+        if(dy < 0 && mapPage.focusResult == 0)
+        {
+            mapPage.focusResult = -1;
+            menuui::focusToolbar(-1);
             return;
         }
         if(dx > 0)
@@ -789,92 +784,14 @@ void mapsMoveImpl(int dx, int dy)
         mapsScrollTo(mapPage.focusResult);
         return;
     }
-    if(mapPage.focusKey < 0)
+    // Nothing selected yet: the list's first shown, else the bar.
+    if(results > 0)
     {
-        mapPage.focusKey = 0;
-        return;
-    }
-    const SearchKey& at = m.s.keys[mapPage.focusKey];
-    const float xc = (at.x0 + at.x1) * 0.5f;
-    if(dx != 0)
-    {
-        const int next = mapPage.focusKey + dx;
-        if(next < 0 || next >= keys || m.s.keys[next].yc != at.yc)
-        {
-            if(dx > 0 && results > 0)
-            {
-                mapPage.focusKey = -1;
-                mapPage.focusResult = mapPage.resultScroll;
-            }
-            return;
-        }
-        mapPage.focusKey = next;
-        return;
-    }
-    if(dy > 0)
-    {
-        // Past the keyboard's last row: the bar.
-        bool below = false;
-        for(const SearchKey& key : m.s.keys)
-        {
-            below = below || key.yc > at.yc;
-        }
-        if(below)
-        {
-            int best = -1;
-            float bestRow = 1e9f, bestDx = 1e9f;
-            for(int i = 0; i < keys; i++)
-            {
-                const float row = (m.s.keys[i].yc - at.yc) * static_cast<float>(dy);
-                if(row <= 0.f)
-                {
-                    continue;
-                }
-                const float d = za::fabs((m.s.keys[i].x0 + m.s.keys[i].x1) * 0.5f - xc);
-                if(row < bestRow - 0.5f || (row < bestRow + 0.5f && d < bestDx))
-                {
-                    best = i;
-                    bestRow = row;
-                    bestDx = d;
-                }
-            }
-            if(best >= 0)
-            {
-                mapPage.focusKey = best;
-                return;
-            }
-        }
-        mapPage.focusKey = -1;
-        // (the detail's buttons first, when shown: Continue, then Uninstall and Reinstall)
-        mapPage.focusButton = mapsContinueShown() ? MapButtonContinue : mapsManageShown() ? MapButtonUninstall : 0;
-        return;
-    }
-    // Up: the row above, or the corner's buttons from the top row.
-    int best = -1;
-    float bestRow = 1e9f, bestDx = 1e9f;
-    for(int i = 0; i < keys; i++)
-    {
-        const float row = (m.s.keys[i].yc - at.yc) * static_cast<float>(dy);
-        if(row <= 0.f)
-        {
-            continue;
-        }
-        const float d = za::fabs((m.s.keys[i].x0 + m.s.keys[i].x1) * 0.5f - xc);
-        if(row < bestRow - 0.5f || (row < bestRow + 0.5f && d < bestDx))
-        {
-            best = i;
-            bestRow = row;
-            bestDx = d;
-        }
-    }
-    if(best >= 0)
-    {
-        mapPage.focusKey = best;
+        mapPage.focusResult = mapPage.resultScroll;
     }
     else
     {
-        mapPage.focusKey = -1;
-        menuui::focusToolbar(-1);
+        mapPage.focusButton = 0;
     }
 }
 
@@ -909,11 +826,6 @@ void mapsKey(int key)
             {
                 mapsPrimaryAt(mapPage.focusResult);
             }
-            else if(mapPage.focusKey >= 0)
-            {
-                mapsTypeIn(m.s.keys[mapPage.focusKey].ch);
-                S_LocalSound("misc/menu1.wav");
-            }
             else
             {
                 mapsPrimaryAt(mapsSelected());
@@ -928,22 +840,8 @@ void mapsKey(int key)
             {
                 mapsPrimaryAt(mapPage.focusResult);
             }
-            else if(mapPage.focusKey >= 0)
-            {
-                mapsTypeIn(m.s.keys[mapPage.focusKey].ch);
-                S_LocalSound("misc/menu1.wav");
-            }
             return;
         case K_MOUSE1:
-            for(int i = 0; i < static_cast<int>(m.s.keys.size()); i++)
-            {
-                if(keyHit(m.s, m.s.keys[i], m_mousex, m_mousey))
-                {
-                    mapsTypeIn(m.s.keys[i].ch);
-                    S_LocalSound("misc/menu1.wav");
-                    return;
-                }
-            }
             for(int b = 0; b < MapButtonCount; b++)
             {
                 if(mapsButtonHit(m, b, m_mousex, m_mousey))
@@ -973,27 +871,21 @@ void mapsMouse(float x, float y)
 {
     mapsShown(); // (as mapsKey)
     const MapsLayout m = mapsLayout();
-    int key = -1;
-    for(int i = 0; i < static_cast<int>(m.s.keys.size()) && key < 0; i++)
-    {
-        key = keyHit(m.s, m.s.keys[i], x, y) ? i : -1;
-    }
     int button = -1;
-    for(int b = 0; b < MapButtonCount && key < 0 && button < 0; b++)
+    for(int b = 0; b < MapButtonCount && button < 0; b++)
     {
         button = mapsButtonHit(m, b, x, y) ? b : -1;
     }
-    const int result = key >= 0 || button >= 0 ? -1 : mapsResultAt(m, x, y);
-    if((key >= 0 && key != mapPage.hoverKey) || (result >= 0 && result != mapPage.hoverResult) ||
+    const int result = button >= 0 ? -1 : mapsResultAt(m, x, y);
+    if((result >= 0 && result != mapPage.hoverResult) ||
         (button >= 0 && button != mapPage.hoverButton))
     {
-        mapPage.focusKey = mapPage.focusResult = mapPage.focusButton = -1; // the laser's now
+        mapPage.focusResult = mapPage.focusButton = -1; // the laser's now
         if(ui_mouse_sound.value)
         {
             S_LocalSound("misc/menu1.wav");
         }
     }
-    mapPage.hoverKey = key;
     mapPage.hoverResult = result;
     mapPage.hoverButton = button;
 }
@@ -1008,8 +900,8 @@ void openMapsPage()
         return;
     }
     mapsShown();
-    mapPage.hoverKey = mapPage.hoverResult = mapPage.hoverButton = -1;
-    mapPage.focusKey = 0;
+    mapPage.hoverResult = mapPage.hoverButton = -1;
+    mapPage.focusResult = mapPage.focusButton = -1;
     openFromAnywhere(target); // (Back: where it was opened from)
 }
 
@@ -1099,7 +991,7 @@ void drawMapsButton(const menupaint::Painter& p, const MapsLayout& m, int button
     }
 }
 
-// The picked package: its description, file count and size (the left column, under the keys).
+// The picked package: its description, file count and size (the left column, under the text box).
 void drawMapsDetail(const MapsLayout& m, const menupaint::Painter& p)
 {
     namespace colors = menupaint::colors;
@@ -1113,7 +1005,7 @@ void drawMapsDetail(const MapsLayout& m, const menupaint::Painter& p)
     if(r < 0)
     {
         const char* help = mapPage.results.empty()
-                               ? "Type with the keys (or a keyboard). The filters along the bottom choose what kind of "
+                               ? "Type with the floating keyboard (or a keyboard). The filters along the bottom choose what kind of "
                                  "package is listed and the order. Packages that bring their own progs.dat are left out "
                                  "(vr_maps_allow_progs, Debug > Tools)."
                                : "Pick a map (point and click, or the sticks) to read it here: its author, where it is "
@@ -1300,33 +1192,6 @@ void drawMapsPage()
         {
             Draw_CharacterEx(m.s.left + 5.f + 8.f * static_cast<float>(strlen(shown)), m.s.boxY - 4.f, 8.f, 8.f, 11);
         }
-    }
-
-    // The keys (the Search page's).
-    for(int i = 0; i < static_cast<int>(m.s.keys.size()); i++)
-    {
-        const SearchKey& key = m.s.keys[i];
-        const bool hot = mapPage.hoverKey == i || mapPage.focusKey == i;
-        p.rounded(key.x0, key.x1, key.yc, m.s.half, 3.f, hot ? colors::highlightEdge : colors::boxBorder);
-        p.rounded(key.x0 + 1.f, key.x1 - 1.f, key.yc, m.s.half - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
-        // A key's letters, shrunk to its width (the page is narrower than Search's, so the wide keys are named short).
-        const char* label = key.label;
-        if(key.ch == ' ')
-        {
-            label = "SPC";
-        }
-        else if(key.ch == keyBackspace)
-        {
-            label = "DEL";
-        }
-        else if(key.ch == keyClear)
-        {
-            label = "CLR";
-        }
-        const float keyWidth = key.x1 - key.x0 - 2.f;
-        const float labelSize = za::fmax(5.f, za::fmin(8.f, keyWidth / q_max(static_cast<float>(strlen(label)), 1.f)));
-        const float w = labelSize * static_cast<float>(strlen(label));
-        searchText((key.x0 + key.x1 - w) * 0.5f, key.yc - labelSize * 0.5f, labelSize, keyWidth, label, hot); // (centred)
     }
 
     drawMapsDetail(m, p);
