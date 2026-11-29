@@ -286,3 +286,77 @@ and the function table list them), mostly from the embedded mods; (2) builtins c
 ~40 global bindings become direct C++ references; (4) the edict index hooks folded into field setters; (5) hand ports
 of hot paths where profiles say so (agpose-style); (6) a C++ test registry beside the impulses; (7) the game code as a
 hot-reloadable module (a DLL on PC: the state lives in the engine's globals and edicts, so a reload swaps code only).
+
+## 7. Tonight's runbook (qcprep, 2026-11-29)
+
+Everything below runs from a frozen tree on one branch; each line is one call (`<a>` the kit worktree's name; the
+driver is `Misc/quakevr/qc_convert/qc_convert.py`, its stages print `qc_convert <stage>: PASS|FAIL (why)`). Builds and
+suite chunks go in the background (`nohup timeout 1500 ...`, poll); everything else stays under 13 min a call.
+Rollback for every step: the step's commit is the unit; `git revert` it (or reset the branch to the step before:
+the generated output is a build output until step 3, so steps 0-2 never touch the committed game code).
+
+**Tools ready (agent/qcprep):**
+- `qc_convert.py <a> gen [--passes flow]`: FTEQCC `-cppout` with the vcxproj's own flags into build/qccpp (raw copy
+  in build/qccpp_raw), then the readable passes, then `test_registry.py` (fails if a test lacks its C++). ~10 s.
+- `qc_convert.py <a> build`: `QVR_QC_CPP=1` kit build (Release): the QuakeC compile, the image (qc_image.cpp), and
+  the generated files (a whole recompile after a pass: ~4-6 min with other workers running).
+- `qc_convert.py <a> compare [scene...] [--no-profile]`, or `qc_cpp_compare.py <a> [scenes] [--builtin]
+  [--no-profile] [--control]` direct (6 scenes ~15 min: split in two calls of 3).
+- `qc_convert.py <a> smoke`: 41 run_baseline cases (agrunt 1-32, arena 1-6, arena_perks 1-3) in both modes,
+  compared case by case (~4 min a mode at 2 lanes).
+- `qc_convert.py <a> suite suite|agrunt1|agrunt2|consc --mode 0|1`: one chunk (27-34, 8-10, 11-12, 13-17 min), the
+  results in scratch/qc_convert/results/<chunk>_<mode>/results.tsv; `qc_convert.py <a> verdict` compares every chunk
+  in both modes and writes scratch/qc_convert/verdict.txt.
+- `qc_convert.py <a> fast --passes <list>`: gen + build + compare (e1m1, hip1m1, arena_wave6) + smoke: the check after
+  each readable sub-step (~25-30 min).
+- `qc_passes.py <dir> --passes flow|nocount [--check]`: the readable passes over generated C++ (section 6 step 1).
+- `qc_image.py`, `vr_qc_builtin_progs`: the built-in progs image (step 2). `test_registry.py`: step 4's registry.
+- `qc_switch.py <tree> [--apply]`: step 3's file moves and edit list (prints the plan without --apply).
+
+**Step 0, freeze and re-prove (~2 h machine).** After his last QuakeC push: merge next, then
+`qc_convert.py <a> gen` (no passes) -> `build` -> `compare e1m1 hip1m1 saveload`, `compare combat_48 arena_wave6
+bots_dm4` -> `suite suite --mode 1`, `--mode 0`, then agrunt1, agrunt2, consc each in both modes -> `verdict`.
+Pass: compare 6/0; verdict 0 differences, or only the known flaky cases (section 4: flash_grab, reload's count,
+agrunt_206, ragdoll_guard; bots_dm4/combat_48 rerun with `--control` first: below), each rerun 3 times per mode.
+Then `git tag qc-final`.
+
+**Step 1, readable pass (machine ~30 min a sub-step with `fast`).** Ready and proven on today's output:
+- 1.1 `flow`: 24,794 functions structured (for/if/else/else if, break/continue); 933 jumps fit no pattern and stay
+  gotos (0.6% of the ~150,000); every QCPP_COUNT kept, so the `profile` totals stay exact. 3 s over 821 files; the
+  engine built warning-free with it; compare e1m1, hip1m1, saveload equal including the profile totals (3/0).
+  Run: `qc_convert.py <a> fast --passes flow`.
+- 1.5 `nocount`: drops QCPP_COUNT (no runaway limit, `profile` and thinkcost() read 0: vr_armedgrunt_lod_test reads
+  thinkcost, so it fails by design); compare with `--no-profile`. Written, not yet built: run it after 1.2-1.4 or
+  decide the runaway guard first.
+- Not written: 1.2 temps to C++ locals, 1.3 locals/parameters as C++ (thunks in the function table), 1.4 typed
+  fields/globals/vec3, 1.6 bool/int. They need the macros in qccpp_rt.h to take values instead of global offsets
+  (QCPP_VADD(c,a,b) indexes qg[]), so they belong in the generator (qcc_cpp.c: it knows each temp's type and
+  lifetime) rather than in a text pass; qc_passes.py's tree (nodes, labels, refs) is where a text pass would go.
+Pass for each: `fast` PASS (compare 3/0, smoke 0 differ); at the end the whole compare 6/0.
+
+**Step 2, the built-in image (minutes).** Ready behind a flag: the QvrQcCpp build writes qc_image.cpp (progs.dat's
+16.5 MB as words, `QvrQcCppImage`, python), `vr_qc_builtin_progs 1` (or `QVR_QC_BUILTIN_PROGS=1`; Debug > Profiling)
+makes PR_LoadProgs take the server's progs.dat for the quakevr game from it (not CSQC, not a -game folder); the bytes
+and CRC are progs.dat's, so saves, MP and name lookups are unchanged; `vr_qc_cpp_info` says which. Proof:
+`qc_cpp_compare.py <a> e1m1 saveload bots_dm4 --builtin` (the C++ side loads the image). At the switch: default 1 and
+the file path only for a foreign progs; later the image can drop the statements (only the interpreter needs them).
+
+**Step 3, the source switch (~30 min).** `qc_switch.py <tree>` (plan), then `--apply` (copies build/qccpp to
+Quake/game/<qc path>.cpp, qccpp_rt.h -> Quake/game/game_rt.h, test_numbers.txt -> Quake/game; QC/, QuakeC.cmake,
+fteqcc.json and progs.dat moved to F:/QVR-Parked/qc-final/<tree>, the removals staged with git add -A: nothing
+deleted), then the 23 listed edits by hand (vcxproj targets and items, CMake, vr.cmake, Android, flatpak, tarball,
+release scripts, qvr_checks, fgdgen, tests_for, vr_qccpp.cpp). Pass: build, compare's state hashes against the
+step-2 build (vr_bench_statehash scenes; the `profile` totals if nocount was not applied), smoke.
+
+**Step 4, tests and tools (~1 h machine).** `test_registry.py <tree>`: 766 numbered tests over 62 dispatchers, the
+192 *_test.qc files each mapped to its generated .cpp, 47 impulse tests, 0 missing: the tests convert with the rest and
+keep their impulses, cvars and verdict lines (proof: the smoke set, 41 of them, equal in both modes). The registry
+(qc_tests.inc, QVR_QC_TEST/QVR_QC_IMPULSE_TEST rows) is generated, not yet wired into an engine command: tonight, a
+`vr_tests [filter]` list in vr_qccpp.cpp (Debug > Tests) from it. qvr_checks re-pointing: qc_switch.py's edit list.
+
+**Step 5, packaging (~1 h).** The edit list's Android/flatpak/tarball/release lines; proof a Quest APK boots e1m1 and
+a beta save loads; the release smoke tests.
+
+**The bots_dm4/combat_48 flake.** Not found tonight: both passed `--control` 2/2 here (the interpreter against
+itself, full-priority runs); the qc2cpp4 failures were in low-impact runs. Rerun a failing scene with `--control`
+before blaming a step; if the interpreter differs from itself, it is the scene.

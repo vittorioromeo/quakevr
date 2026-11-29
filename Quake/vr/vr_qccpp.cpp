@@ -16,10 +16,14 @@
 
 #ifdef QVR_QC_CPP
 extern const QCppProgs qcpp_progs;
+extern const unsigned qcpp_image_size;	   // qc_image.cpp (Misc/quakevr/qc_convert/qc_image.py): progs.dat's bytes
+extern const unsigned qcpp_image_words[]; // (as words: 4-aligned, as the hunk's copy)
 #endif
 
 extern "C" {
 cvar_t vr_qc_cpp = {"vr_qc_cpp", "0", CVAR_NONE};
+// QC_TO_CPP.md section 6, step 2: 1 the server's progs.dat from the engine itself (the built-in image), not the file
+cvar_t vr_qc_builtin_progs = {"vr_qc_builtin_progs", "0", CVAR_NONE};
 }
 
 namespace
@@ -29,6 +33,7 @@ struct
 {
 	const QCppProgs *progs; // the generated progs when it matches the loaded one, else nullptr
 	bool checked;			// the match was checked since the last progs load
+	bool builtinLoaded;		// the last server progs came from the built-in image (vr_qc_builtin_progs)
 } qccpp; // seat-shared: the QC VM's generated progs (one VM)
 
 #ifdef QVR_QC_CPP
@@ -170,6 +175,31 @@ void VR_QCCpp_ProgsLoaded (void)
 	qccpp.progs = nullptr;
 }
 
+// PR_LoadProgs's source (step 2): with vr_qc_builtin_progs 1, the server's progs.dat for the quakevr game is the
+// built-in image, copied to the hunk as COM_LoadHunkFile would (PR_LoadProgs swaps and points into it), *size its
+// bytes; nullptr: the file as before (vr_qc_builtin_progs 0, CSQC's VM, csprogs.dat, a -game mod's folder above
+// quakevr, an engine built without the C++ QuakeC). The bytes are progs.dat's own, so the CRC, saves and MP match.
+byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size)
+{
+	if (qcvm == &sv.qcvm)
+		qccpp.builtinLoaded = false;
+#ifdef QVR_QC_CPP
+	if (vr_qc_builtin_progs.value < 1.f || qcvm != &sv.qcvm || q_strcasecmp (filename, "progs.dat") ||
+		q_strcasecmp (COM_SkipPath (com_gamedir), "quakevr"))
+		return nullptr;
+	byte *const p = (byte *)Hunk_AllocName ((int)qcpp_image_size + 1, "progs");
+	memcpy (p, qcpp_image_words, qcpp_image_size);
+	p[qcpp_image_size] = 0;
+	*size = qcpp_image_size;
+	qccpp.builtinLoaded = true;
+	return p;
+#else
+	(void)filename;
+	(void)size;
+	return nullptr;
+#endif
+}
+
 static void QCCpp_Info_f (void)
 {
 #ifdef QVR_QC_CPP
@@ -177,6 +207,8 @@ static void QCCpp_Info_f (void)
 	Con_Printf ("vr_qc_cpp %d: built-in C++ QuakeC %08x (%d functions, %d statements): %s\n", (int)vr_qc_cpp.value,
 				qcpp_progs.hash, qcpp_progs.numfunctions, qcpp_progs.numstatements,
 				!sv.active ? "no server" : p ? "matches the loaded progs" : "does not match the loaded progs");
+	Con_Printf ("vr_qc_builtin_progs %d: the server's progs %s\n", (int)vr_qc_builtin_progs.value,
+				qccpp.builtinLoaded ? "from the built-in image (no progs.dat read)" : "from progs.dat");
 #else
 	Con_Printf ("vr_qc_cpp: this engine was built without the C++ QuakeC (QVR_QC_CPP)\n");
 #endif
@@ -190,6 +222,10 @@ void VR_QCCpp_Init (void)
 	// launcher passes its environment on to the game)
 	if (const char *const env = getenv ("QVR_QC_CPP_RUN"))
 		Cvar_SetQuick (&vr_qc_cpp, env);
+	Cvar_RegisterVariable (&vr_qc_builtin_progs);
+	// QVR_QC_BUILTIN_PROGS=1: the same for vr_qc_builtin_progs (a suite on the built-in image)
+	if (const char *const env = getenv ("QVR_QC_BUILTIN_PROGS"))
+		Cvar_SetQuick (&vr_qc_builtin_progs, env);
 }
 
 } // extern "C"
