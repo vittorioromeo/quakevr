@@ -176,3 +176,123 @@ measured above as C, it is most of the gain: no-op 23-28 s -> 5.5-9 s, a one-fil
 - **The version step without git** when HEAD and the index haven't changed (reading `.git` files from MSBuild): saves
   the remaining ~1-2 s, but "dirty" still needs `git status`; small gain, more fragile. Not proposed.
 - lld-link's `/DEBUG:GHASH` (with `-gcodeview-ghash`): the link is 1-2 s; small gain.
+
+## Unity builds, compile caches and linting (branch agent/buildspeed, 2026-11-29)
+
+Since the C++ QuakeC became the default build (QC_TO_CPP.md), every build also compiles `build/qccpp`: FTEQCC's
+`-cppout` writes **823 .cpp files (48 MB)**, and each one parses the same ~2.5 MB of generated headers (`qc_funcs.h`
+1.3 MB, `qc_globals.h` 1.1 MB, `qc_fields.h`). That, not the engine, is now the big cost of a clean build and of a QC
+edit.
+
+### Measured (2026-11-29, tree posebake, Release no-LTO)
+
+Wall times from one run each, with other workers building and testing (Windows CPU load 2-99% from run to run: read
+the ranges, not the digits). build.sh rows are the full kit `build.sh`; "rebuild" is MSBuild `-t:Rebuild` of the sln
+with build.sh's arguments.
+
+| change | default | `QvrQcCppKeepTimes=1` | `QvrQcCppUnity=32` (+ keep-times) |
+|---|---|---|---|
+| clean rebuild (whole sln) | **227 s** | (same as default) | **86 s** |
+| first build.sh after a branch switch (everything stale) | 158 s | | |
+| no-op build.sh | 9-27 s | | 9 s |
+| `vr_held.cpp` touched | 10 s | | |
+| `vr_hands.hpp` touched (81 including files) | 37 s | | |
+| QC edit inside one function (no new constant or local) | **96-148 s** (all 823 generated files recompile) | **26 s** (3 files) | 36 s (one group of ~26 files) |
+| QC edit adding a local and a new constant | 102-104 s | 100-103 s (736 files: the globals shift) | **49 s** (all 32 groups) |
+
+- **Why a QC edit recompiled everything (a bug, fixed behind the switch):** FTEQCC's `-cppout` keeps a file untouched
+  when its text is unchanged (`cg_writefile`), but it compares its raw output with the file on disk, which
+  `qc_passes.py flow` rewrote last time: so every file the pass changes is written twice on every QC compile and gets a
+  new time, and MSBuild compiles all 823. `qc_passes.py --keep-times` (`/p:QvrQcCppKeepTimes=1`) gives a file whose
+  final text equals the last run's its old time back (`build/qccpp/.qc_passes_times.json`: name -> hash, time).
+- **What still recompiles everything:** a QC edit that adds a local, a parameter or a new constant value shifts the
+  global offsets: `qc_globals.h` (included by every generated file) changes, and ~90% of the files' own text too. Only
+  the unity build helps there (32 large compiles instead of 823 small ones).
+- **Unity (`/p:QvrQcCppUnity=N`):** `Misc/quakevr/qc_convert/qc_unity.py` joins the generated files into N files
+  `build/qccpp/qcu_NN.cpp` (the includes once, the union of the files' `constexpr int` constants, then each file's code
+  behind a `#line`, so errors name the original file). A file's group is a hash of its name, so a QC edit rewrites only
+  the groups whose members changed. qc_table.cpp and qc_image.cpp stay separate. Nothing had to change in the
+  generated code: the only file-local names are the anonymous namespace's constants (sub-namespaces g, fld, qb), and
+  across all 823 files no name has two values (checked by the script on every run: the build fails if one does).
+  Group sizes with N=32: 0.3-1.9 MB (mean 1.1 MB); the largest group sets the floor of a full QC recompile. Checked:
+  `qc_convert.py posebake smoke` on the unity exe, both modes: 38 cases, 0 differ (PASS).
+- **Engine unity (Quake/vr, 513 files): not tried.** A rough count (`file-scope static` and anonymous-namespace names):
+  1,243 names are defined in 2 or more files, touching 445 of the 513 (the test files' `test_f`, `info_f`,
+  `clientStateReset` and `scratch` patterns alone are 40+ each). Quake/ (88 C files): 26 names in 11 files. Making
+  Quake/vr unity-safe means renaming file-local names across most of the module; the engine's clean compile is the
+  smaller half now (227 - 86 s), and its incremental builds (10-37 s) are already per file. An automatic grouping that
+  only joins files without shared names is possible (the count above as input) but not done. MSBuild's own
+  `EnableUnitySupport` is not used: the QC files are generated at build time and need the constants merged.
+
+### Compile caches across the worktrees (not installed: needs his approval)
+
+No ccache, sccache or buildcache is on the PC (cargo is, but `cargo install` is an install); nothing was downloaded.
+What was checked without one:
+- **MSBuild's ClangCL toolset runs one clang-cl per source file** (the tracking log has one command per file) and the
+  project already uses `/Z7` (debug info in the object, no PDB server): both are what sccache/ccache need. The
+  precompiled header (`/Yc`/`/Yu`, vr_pch.hpp) is not cacheable by sccache (it skips /Yu compiles); ccache 4.6+ supports
+  MSVC-style PCH only in its own modes. With a cache, `/p:QvrNoPch=1` is likely the better setting (its own folders).
+- **Are objects interchangeable between trees?** One TU (vr_held.cpp) compiled in this tree and in a copy at another
+  path (`scratch/bs_tree2`): the objects differ in the default build, because the MSVC ABI names anonymous namespaces
+  by a hash of the main file's path (`?A0x60F3AE32` vs `?A0xB98A0057`) and the debug info records the paths and the
+  `-cc1` command line. **Byte-identical** objects need all of: the source passed by a relative path (MSBuild passes
+  absolute ones), `/clang:-ffile-prefix-map=<tree>=.`, `-fdebug-compilation-dir=.`, `/clang:-gno-codeview-command-line`
+  and `/Brepro` (no time stamp). The preprocessed text is identical only with the relative source path.
+- **So:** a cache keyed on the preprocessed text and the command line (sccache) misses across trees unless it rewrites
+  the tree's base path (sccache's base-directory option in its newer releases; ccache's `base_dir`). A hit from
+  another tree is still a correct object (the anonymous-namespace hash only has to be consistent inside one object);
+  the debug info then points at the other tree's paths unless the prefix-map flags above are used.
+- **Setup to try (after approval):** a portable sccache or ccache under `C:\OHWorkspace\tools\`, copied as
+  `clang-cl.exe` into a folder of its own (masquerade mode) and that folder passed as `/p:CLToolPath=<folder>`
+  (`CLToolExe` stays clang-cl.exe); the real clang-cl found by the tool, a cache directory shared by every tree
+  (`SCCACHE_DIR` / `CCACHE_DIR`), base directory `C:\OHWorkspace` (both trees and his checkout under it). Android: CMake
+  3.22's `-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache` in `Android/build_native.sh` (NDK
+  clang with Ninja: ccache's best-supported case). Expected gain: the first build after a branch switch (158 s here;
+  5 min under load) towards the no-op cost, for every worker task; each cache hit still costs one process start (the
+  wrapper), which on this PC is the expensive thing (section "Measurements" above).
+
+### Linting and dead code
+
+- **`Misc/quakevr/compile_db.py`** writes `compile_commands.json` (git-ignored) from the last MSBuild build's own
+  command lines (the clang-cl tracking log: MSBuild has no export), without the PCH, `/c` and `/WX` options. It is the
+  input for clang-tidy, clangd and clang-include-cleaner, which are already in VS 2026's LLVM (22.1.3:
+  `F:\VS2026\VC\Tools\Llvm\x64\bin`).
+- **clang-tidy over 12 Quake/vr files** (vr_held, vr_hands, vr_menu_pages_debug, vr_nav, vr_ragdoll, vr_view,
+  vr_avatar, vr_hull, vr_rigstudio, vr_motion_review, vr_agarmor, vr_flatplay; 8 in parallel: 4 s): 317 warnings with
+  misc-unused-*, bugprone-* (minus the three noisiest), readability-redundant-*, plus `-Wunused`, `-Wunused-member-
+  function`, `-Wunused-template`, `-Wunreachable-code`, `-Wunused-macros`. The `-Wunused*` family found nothing: clang-cl
+  `/W3` is `-Wall` and the build has `/WX`, so unused locals and file-local functions are already errors. The rest is
+  mostly noise or style: readability-redundant-declaration 178 (repeated extern declarations in vr_engine.hpp and
+  friends), bugprone-misplaced-widening-cast 49 (`static_cast<za::SizeT>(int)` loops), unchecked atof 22, `+ 0.5`
+  roundings 15, redundant casts 15, sizeof on pointers 9 (all deliberate: hashing a pointer value, byte pointers), 2
+  unused parameters. No real bug in the sample.
+- **Linker report (`lld-link /VERBOSE`, the Release objects relinked into scratch):** 4,220 functions discarded by
+  `/OPT:REF`; 420 are defined in Quake/vr and 291 in Quake/, but nearly all were discarded because every call was
+  inlined (`/Ob3`), not because they are unused. Filtered by a source search (the name appears no more often than its
+  declarations), **4 are really dead**: `qvr::gfxpresets::applyStandalone`, `qvr::ragactive::clearGoals`,
+  `qvr::imgui::idCheck` (a test aid, named in its header's comments) and `qvr::weaponwheel::setProvider`. The filter
+  misses names shared with other uses (`add`, `reset`), so it under-reports.
+- **Proposed kit check (not added):** a weekly, not per-build, `compile_db.py` + clang-tidy run with a small check
+  list that found real issues elsewhere (`bugprone-use-after-move`, `bugprone-dangling-handle`,
+  `bugprone-undefined-memory-manipulation`, `misc-unused-using-decls`, `misc-unused-alias-decls`) reporting only new
+  findings against a committed baseline; and the linker dead-function list from a `/Ob0` link (the Debug configuration's
+  objects relinked with `/OPT:REF /VERBOSE`), which would remove the inlining noise. clang-include-cleaner (unused includes) is
+  the zancle/include-trimming job's tool.
+
+### Recommendation
+
+1. **Turn on `QvrQcCppKeepTimes=1` by default** (no risk: a timestamp kept only for byte-identical files; a QC body
+   edit 96-148 s -> 26 s).
+2. **Turn on `QvrQcCppUnity=32` by default** (clean build 227 -> 86 s, a QC edit that shifts globals 103 -> 49 s; a
+   body edit 26 -> 36 s, the price of a 26-file group). Before that: rerun the full QC compare/suite in both modes
+   once (only the smoke set ran), and the Android build (vr.cmake still compiles the 823 files: an
+   `option(QVR_QC_CPP_UNITY)` reading `qcu_sources.txt` is the matching change, not done).
+3. **A compile cache**: approve a portable sccache or ccache in `C:\OHWorkspace\tools`; then measure a second tree's
+   first build with a warm cache (the setup above). Biggest win for workers (every task starts with a branch switch).
+4. **Engine unity: no** for now (1,243 clashing names); revisit only with an automatic clash-free grouping.
+5. **Linting**: compile_db.py + an occasional clang-tidy sweep with a short check list and a baseline; delete the 4
+   dead functions after a look.
+
+Switches: `QvrQcCppKeepTimes` and `QvrQcCppUnity` are MSBuild properties, so `/p:` or the environment: e.g.
+`QvrQcCppUnity=32 QvrQcCppKeepTimes=1 bash <kit>/build.sh <tree>`. Pitfall seen: `-t:Rebuild` with
+`/p:QvrSkipQcCompile=1` deletes `quakevr/progs.dat` (its tracking log names it an output) and does not make it again.

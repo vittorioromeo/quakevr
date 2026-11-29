@@ -8,6 +8,8 @@ Quake/*.exe
 Quake/ironwail
 build/
 /build-debug/
+# QVR: Misc/quakevr/compile_db.py's output (clang-tidy, clangd)
+/compile_commands.json
 /.vs
 /out/
 # QVR: the Android build's output (Android/README.md)
