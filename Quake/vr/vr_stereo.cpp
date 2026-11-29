@@ -117,7 +117,7 @@ bool creatingFoveated = false; // VR_SceneAttachmentFoveation: the eyes' scene c
 int creatingFoveatedParts = 0;  // and which attachments (vr_gl_foveation_parts)
 GLenum foveationIncomplete = 0; // VR_SceneFoveationIncomplete: a foveated eye framebuffer's status while they are made
 GLuint targetFbo = 0;
-// vr_xr_direct 2 (C5's probe, QUEST_PLAN.md 6w; qfov2): the eye image with a depth/stencil renderbuffer of its own (no
+// Form 2 (C5, QUEST_PLAN.md 6w; qfov2): the eye image with a depth/stencil renderbuffer of its own (no
 // texture: a foveated colour beside an unfoveated depth texture keeps the driver from foveating), as Meta's GLES samples
 // make it: a framebuffer per swapchain image, made once with the image attached for good (never attached and detached
 // each frame), and the depth at the image's own size. qfov's form 2 had one framebuffer whose colour was swapped every
@@ -1406,7 +1406,7 @@ void releaseTargets()
         GL_DeleteFramebuffersFunc(1, &targetFbo);
         targetFbo = 0;
     }
-    deleteDirectTargets(); // (vr_xr_direct 2's)
+    deleteDirectTargets(); // (form 2's)
     previewState.target.destroy();
     previewState.made = -1;
     spectatorPace.shown = false;
@@ -1694,7 +1694,7 @@ extern "C" int VR_RenderView()
         profile::begin("xr acquire", true); // xrWaitSwapchainImage
         const unsigned image = be->acquireEyeImage(eye);
         profile::end();
-        if(image && attach) // (not for an image with framebuffers of its own: vr_xr_direct 2)
+        if(image && attach) // (not for an image with framebuffers of its own: form 2)
         {
             // The engine's own record of the binding, not glGetIntegerv: a glGet waits for NVIDIA's threaded driver to
             // run all queued so far, 0.2-0.3 ms of the CPU an eye (VRTRACE 2026-10-16, B7).
@@ -1719,7 +1719,7 @@ extern "C" int VR_RenderView()
     // Single-pass stereo (vr_stereo_single.cpp, vr_stereo_single): both eyes' views set up first and the passes ported so
     // far drawn once into both; each eye below draws the rest of its scene from its layer.
     const bool singlePass = stereosingle::wanted(stereo::eyeTargets.fb.scene.samples);
-    // C5's first path (vr_xr_direct, QUEST_PLAN.md 6w; a probe, the ES profile only): the eye's scene drawn straight
+    // C5's first path (QUEST_PLAN.md 6w; the ES profile only): the eye's scene drawn straight
     // into its swapchain image, the image in place of the composite target's colour, no post-process (no tone curve:
     // colours over 1 clip). Only where the eye is drawn at the image's size or into its lower left part (vr_eye_subimage),
     // one pass an eye (not single-pass stereo), and the image acquired before the scene.
@@ -1740,13 +1740,11 @@ extern "C" int VR_RenderView()
     const bool xrEarlyOrder = VR_Android() && !(fovProbe & 1);
     // qfov: the runtime's foveation reaches the scene only drawn straight into the images, so with it the eyes are, with
     // framebuffers of each image's own and its depth renderbuffer (2; the tiler keeps it on chip, as Meta's samples do;
-    // form 1's unfoveated depth texture keeps the driver from foveating), unless vr_xr_direct says
-    // otherwise. Drawn there the scene's shaders roll their colours off themselves (VR_SceneTone) and the in-tile pass
+    // form 1's unfoveated depth texture keeps the driver from foveating; form 1 only when no image slot is free). Drawn there the scene's shaders roll their colours off themselves (VR_SceneTone) and the in-tile pass
     // grades and dithers (tonemap::drawInTile): only while that is all the post-process would do (tonemap::postInScene;
     // no bloom, no OIT, not under water) and the eye fits in its image (at its size, or its lower left part:
     // vr_eye_subimage, dynamic resolution's buckets).
-    const int directWanted = vr_xr_direct.value < 0.f ? 0 // (-1: never, foveation or not: the post-process path's A/B)
-                             : vr_xr_direct.value != 0.f ? (vr_xr_direct.value >= 2.f ? 2 : 1) : xrFoveation ? 2 : 0;
+    const int directWanted = xrFoveation ? 2 : 0;
     const glm::vec3 wobble = water::viewWobble(); // (the last frame's liquid: the eye's own is known in its view)
     const char* const notDirect = directWanted <= 0                       ? ""
                                   : !VR_GLESForm(VR_GLES_FORM_GLSL)       ? "not OpenGL ES"
@@ -1785,7 +1783,7 @@ extern "C" int VR_RenderView()
         Con_DPrintf("VR: the eyes' %dx%d part at %d %d of their %dx%d images (vr_eye_rect_place)\n", drawnWidth, drawnHeight,
             partX, partY, imageWidth, imageHeight);
     }
-    // The images' own framebuffers (vr_xr_direct 2) let go as soon as their images are gone (new swapchains: a level
+    // The images' own framebuffers (form 2) let go as soon as their images are gone (new swapchains: a level
     // changed) or the eyes no longer use them: a framebuffer kept with a destroyed foveated image attached crashed the
     // driver in xrEndFrame (qfov2: the post-process path after foveation was turned off mid-game).
     if(stereo::directTargets.made &&
@@ -1824,7 +1822,7 @@ extern "C" int VR_RenderView()
         {
             continue;
         }
-        // vr_xr_direct 2: the image's own framebuffers (the scene's with the eye's depth; the UI's), for the eye
+        // Form 2: the image's own framebuffers (the scene's with the eye's depth; the UI's), for the eye
         const stereo::DirectImage* const own =
             ownWanted ? stereo::directImage(eye, eyeImage, imageWidth, imageHeight, be->eyeImagesSerial()) : nullptr;
         if(ownWanted && !own) // (no free slot: the shared framebuffers, form 1)
@@ -1881,7 +1879,7 @@ extern "C" int VR_RenderView()
         temporal::endEye();
         stereosingle::endEye();
         R_AliasEyeCacheBegin(0);
-        // vr_xr_direct: the scene is in the image either way: drawn there when it needed no scene target (R_SetupGL),
+        // Drawn straight: the scene is in the image either way: drawn there when it needed no scene target (R_SetupGL),
         // else put there by R_WarpScaleView (its target, the composite's framebuffer, has the image attached: an eye
         // always post-processes, GL_NeedsPostprocess). Neither is post-processed (direct's design); the composite's
         // own colour wasn't drawn this frame, so the post-process reading it would put an old picture over the image.

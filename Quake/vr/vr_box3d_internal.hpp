@@ -1037,9 +1037,8 @@ inline int frameLastHostFrame = 0;      // and at which host frame
 void* enqueueStepTask(b3TaskCallback* fn, void* context, void* user, b3TaskType /*type*/);
 void finishStepTask(void* task, void* /*user*/);
 
-// Box3D's wide kernels (the contact solver, hull-hull manifolds; external/box3d/README.md): AVX2's 8 lanes where the
-// CPU has AVX2 and vr_box3d_avx2 is on, SSE2's 4 otherwise. Set on a world before each step (it may change between two).
-inline const bool cpuHasAvx2 = b3IsAVX2Available(); // (a CPUID: once, before main)
+// Box3D's wide kernels (the contact solver, hull-hull manifolds; external/box3d/README.md): SSE2's 4 lanes (AVX2's 8
+// measured no faster in the game). Set on a world before each step, with the mesh ghost handling (vr_box3d_mesh_ghosts).
 void applySimdWidth(b3WorldId id);
 [[nodiscard]] glm::quat turnOf(const float* angles, bool brush);
 [[nodiscard]] void* userOf(int num);

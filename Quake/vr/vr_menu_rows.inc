@@ -6523,10 +6523,6 @@ QVR_TOGGLE(vr_gl_world_dlmap_batch, "Batch Lightmap Uploads (Quest)",
 QVR_TOGGLE(vr_gl_world_dlmap_reach, "Lightmap Lights Only Where They Reach (Quest)",
     "vr_gl_world_dlmap_reach: with Dynamic Lights in the Lightmap, a surface's light summed only from the lights that "
     "reach its texels (On; the same picture), not every light whose sphere crosses its plane somewhere (Off, as before).")
-QVR_TOGGLE(vr_gl_world_dlmap_keep, "Keep Unchanged Lightmap Light (Quest)",
-    "vr_gl_world_dlmap_keep: with Dynamic Lights in the Lightmap, a surface lit by the same lights as the frame before "
-    "keeps the light it has (not summed nor sent again: the same picture, bit for bit). Off: every lit surface made "
-    "again every frame, as before. (2, by console: the check, made again and compared: vr_gl_world_dlmap_info)")
 QVR_CYCLE(vr_shadow_setup_share, "Shadow Caster Set-up Shared",
     "vr_shadow_setup_share: each animated shadow caster set up once for all the frame's shadow lights (its "
     "whole instance copied into each light's draw, drawn without textures) and the first eye taking the "
@@ -6634,11 +6630,6 @@ QVR_CYCLE(vr_box3d_workers, "Physics Threads",
     "leaves cores to the render thread and the headset's runtime); 8 gains another 20% only from ~1000. "
     "All is slower than 8.",
     {0.f, "All"}, {2.f, "2"}, {3.f, "3"}, {4.f, "4"}, {6.f, "6"}, {8.f, "8"})
-QVR_TOGGLE(vr_box3d_avx2, "Physics AVX2",
-    "vr_box3d_avx2: Box3D's contact solver and hull contacts 8 at a time with AVX2, where the CPU has it "
-    "(the console says which at the first map). Off (the default): 4 at a time with SSE2. The same results "
-    "either way; measured in the game (an i9-13900K), AVX2 was no faster with 500 props and a little slower "
-    "with 40 (Box3D alone, a box pile on a box floor, it is 20% faster). Takes effect at the next physics step.")
 QVR_TOGGLE(vr_box3d_mesh_ghosts, "Physics Mesh Ghost Handling",
     "vr_box3d_mesh_ghosts: Box3D's handling of ghost collisions (a body sliding over the world's triangles catching on "
     "their inner edges) as upstream does it since its #212 (the default). Off: none, as with Box3D's own switch: the "

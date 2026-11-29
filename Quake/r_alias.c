@@ -504,7 +504,6 @@ void R_FlushAliasInstances (qboolean showtris)
 	int			draws0;		// QVR: the draw count before the batch (vr_gl_passes)
 	int			lrzflags;	// QVR: VR_LRZ_* states drawn with (vr_gl_passes; qlrz2)
 	int			dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
-	qboolean	hasblended;	// QVR: a surface with blended texels drawn by the transparent state (questperf2)
 
 	if (!ibuf.count)
 		return;
@@ -894,17 +893,7 @@ void R_FlushAliasInstances (qboolean showtris)
 		glDisable (GL_SAMPLE_ALPHA_TO_ONE);
 	}
 
-	hasblended = false; // QVR (questperf2): the transparent state set only for a skin with blended texels (vr_gl_alias_lazy_blend)
-	if (!translucent && !aliasxray && VR_GLAliasLazyBlend ())
-		for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr && !hasblended; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr))
-		{
-			skinnum = ibuf.ent->skinnum;
-			if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
-			hasblended = hdr->gltextures[skinnum][anim] && (hdr->gltextures[skinnum][anim]->flags & TEXPREF_ALPHAPIXELS);
-		}
-	else
-		hasblended = true;
-	if (!translucent && !aliasxray && hasblended) // QVR: (an outline through walls: the opaque skins' only)
+	if (!translucent && !aliasxray) // QVR: (an outline through walls: the opaque skins' only)
 	{
 		GL_SetState (transparent_state);
 

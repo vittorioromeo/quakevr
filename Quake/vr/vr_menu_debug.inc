@@ -549,12 +549,6 @@ za::Vector<Item> pageDebugProfiling()
         command("One Render Pass an Eye (Quest)", "vr_gl_one_pass 1")
             .help("vr_gl_one_pass 1: the brush models drawn from the cull's commands, the arrays' merges dispatched before "
                   "the eye's clear (the default); 2 the same, never merged (twice the draws)."),
-        command("Opaque Draws Blended (Default)", "vr_gl_opaque_noblend 0")
-            .help("vr_gl_opaque_noblend 0: GL_BLEND left on for opaque draws, as Ironwail has it. On the Quest the first "
-                  "such draw ends the low-resolution depth (LRZ) for the pass: hidden pixels are not rejected early."),
-        command("Opaque Draws Unblended (Quest LRZ)", "vr_gl_opaque_noblend 1")
-            .help("vr_gl_opaque_noblend 1 (an A/B): opaque draws with GL_BLEND off (-1: under OpenGL ES only). The same "
-                  "pixels; on the Quest LRZ then lives until some models end it."),
         command("LRZ Probe: After the Clear", "vr_debug_lrz_probe 1")
             .help("vr_debug_lrz_probe n: at point n of each eye's scene (1 after the clear, 2 after the lenses' hidden "
                   "area, 3 after the opaque world and models, 4 after the sky, 5 at the end) a near magenta quad, then a "
@@ -598,10 +592,6 @@ za::Vector<Item> pageDebugProfiling()
         command("Foveate Scene Colours and Depth", "vr_gl_foveation_parts 3")
             .help("vr_gl_foveation_parts 3: Scene Foveation on the eyes' colours and their depth/stencil (and 7: the "
                   "order-independent transparency targets too). A framebuffer the driver won't take turns it off."),
-        command("Scene Straight into the Headset's Images", "vr_xr_direct 1; vr_stereo_single 0")
-            .help("vr_xr_direct 1 (a probe, the Quest only): each eye's scene drawn straight into the headset's image, no "
-                  "post-process (no tone curve: bright colours clip), single-pass stereo off; vr_xr_foveation then reaches "
-                  "the scene. vr_xr_direct 0 and vr_stereo_single 1 undo it."),
         command("Rig Lights Off the Walls (Quest)", "vr_rig_lights_world 0")
             .help("vr_rig_lights_world 0: under the ES profile's plain lights' loop (the Quest), the small lights of your "
                   "own gear (the guns' screens, the wrist gadget) light your hands and gear only, not the walls: cheaper "
@@ -614,7 +604,6 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_gl_world_dlmap),
         row(opt::vr_gl_world_dlmap_batch),
         row(opt::vr_gl_world_dlmap_reach),
-        row(opt::vr_gl_world_dlmap_keep),
         command("Print Dynamic Lightmap Info (Quest)", "vr_gl_world_dlmap_info")
             .help("vr_gl_world_dlmap_info: whether the dynamic lights are in the lightmap this frame, how many lights and "
                   "texel blocks, and the CPU time of the last build."),
@@ -913,7 +902,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_physics_hull_stats: the props' and actors' hulls made this session, their main thread time, the "
                   "slowest, how many were built ahead on the thread pool and taken (console)."),
         row(opt::vr_box3d_workers),
-        row(opt::vr_box3d_avx2),
         row(opt::vr_box3d_threads_bodies),
         row(opt::vr_ragdoll_self_pairs),
         row(opt::vr_box3d_mesh_ghosts),

@@ -309,12 +309,6 @@ extern "C" int VR_AliasDepthPrepass(const entity_t* e)
     return ve && ve->morph == 0.f;
 }
 
-// qlrz: GL_SetState's opaque state with GL_BLEND off (vr_gl_opaque_noblend: -1 under OpenGL ES, the Quest; 1 always).
-extern "C" int VR_GLOpaqueNoBlend(void)
-{
-    const float v = vr_gl_opaque_noblend.value;
-    return v < 0.f ? VR_GLESCompat() : (v != 0.f ? 1 : 0);
-}
 
 // questperf2: the opaque pass's alias batches numbered in each eye's scene (vr_debug_alias_first/_count/_probe_at).
 int debugAliasBatch = 0; // seat-shared: a debug probe's count
@@ -382,11 +376,6 @@ extern "C" int VR_AliasFrameCacheMode(void)
     return v == 1 || v == 2 ? v : 0;
 }
 
-// questperf2: an opaque alias batch sets the blended state only for skins with blended texels (vr_gl_alias_lazy_blend).
-extern "C" int VR_GLAliasLazyBlend(void)
-{
-    return vr_gl_alias_lazy_blend.value != 0.f ? 1 : 0;
-}
 
 // qlrz: GL_SAMPLE_SHADING on as Ironwail has it, unless vr_gl_sample_shading is 0.
 extern "C" int VR_GLSampleShading(void)

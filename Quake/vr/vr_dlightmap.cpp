@@ -72,11 +72,7 @@ struct Written
     // the frame's writes gathered here and sent in one upload per band of bandRows rows, not one per surface: a tiler's
     // driver copies or waits for a texture a frame in flight still reads at every upload.
     za::Vector<unsigned> atlas;
-    // questopt (vr_gl_world_dlmap_keep): per surface the hash of the lights it was lit with last (their place, size,
-    // colour, minlight, spot, in order; the falloff's choices), 0 none: lit again with the same lights the frame after,
-    // its block in the texture is what it would be made again (the same sums, bit for bit), so neither summed nor sent
-    za::Vector<za::U64> surfHash;
-    auto members() { return mem::list(blocks, surfStamp, atlas, surfHash); }
+    auto members() { return mem::list(blocks, surfStamp, atlas); }
 };
 mem::Cache<Written> written{"dlightmap blocks", mem::MapChange};
 
@@ -99,14 +95,6 @@ bool frameActive = false; // this frame's lights are in the lightmap (the views 
 int frameStamp = 0;       // counts the builds (surfStamp's values)
 const gltexture_t* madeFor = nullptr; // the lightmap texture the blocks were written into
 double lastMs = 0.0;      // the last build's CPU time (vr_gl_world_dlmap_info)
-bool keepValid = false; // seat-shared: the renderer's lit-world cache (this frame may keep last frame's blocks (the atlas, when batching, mirrors the texture))
-// vr_gl_world_dlmap_keep's counts (vr_gl_world_dlmap_info; 2: the check, the kept blocks made again and compared)
-struct KeepStats
-{
-    int kept = 0, lit = 0, added = 0; // the last build's surfaces kept / summed / of those, given light
-    long long checked = 0, differed = 0;
-};
-KeepStats keepStats; // seat-shared: the renderer's lit-world cache's stats
 // vr_gl_world_dlmap_reach's counts since the map began (vr_gl_world_dlmap_info): (surface, light) pairs, those kept
 struct ReachStats
 {
@@ -115,44 +103,7 @@ struct ReachStats
 };
 ReachStats reachStats; // seat-shared: the renderer's lit-world cache's stats
 
-void forgetKept()
-{
-    for(za::U64& h : written.surfHash)
-    {
-        h = 0;
-    }
-}
 
-[[nodiscard]] za::U64 hashLights(const Light* lights, const glm::ivec2* first, const glm::ivec2* last, bool darkplaces, float angle)
-{
-    za::U64 h = 1469598103934665603ull;
-    const auto mix = [&h](float f) {
-        za::U32 u = 0;
-        ZA_MEMCPY(&u, &f, sizeof(u));
-        for(int i = 0; i < 4; i++)
-        {
-            h = (h ^ ((u >> (8 * i)) & 0xffu)) * 1099511628211ull;
-        }
-    };
-    mix(darkplaces ? 1.f : 0.f);
-    mix(angle);
-    for(const glm::ivec2* pr = first; pr != last; pr++)
-    {
-        const Light& l = lights[pr->y];
-        for(int i = 0; i < 3; i++)
-        {
-            mix(l.pos[i]);
-            mix(l.color[i]);
-        }
-        mix(l.radius);
-        mix(l.minlight);
-        for(int i = 0; i < 4; i++)
-        {
-            mix(l.spot[i]);
-        }
-    }
-    return h != 0 ? h : 1;
-}
 
 [[nodiscard]] bool wanted()
 {
@@ -323,7 +274,6 @@ void restoreAll()
         endUploads();
     }
     written.blocks.clear();
-    forgetKept();
 }
 
 // The surfaces of the world's BSP the sphere's box touches (walked as Quake's R_MarkLights).
@@ -456,7 +406,6 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
         reachStats.kept += static_cast<long long>(reach.size());
         if(reach.empty() && vr_gl_world_dlmap_reach.value != 2.f)
         {
-            written.surfHash[static_cast<za::SizeT>(s - cl.worldmodel->surfaces)] = 0;
             return;
         }
         reachSkipped = reach.empty(); // (2: the check: such a surface summed all the same; it must add nothing)
@@ -468,20 +417,6 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
     }
     first = reachFirst;
     last = reachLast;
-    // vr_gl_world_dlmap_keep: the same lights as last frame on a block still in the texture: kept as it is
-    const float keepMode = vr_gl_world_dlmap_keep.value;
-    za::U64& lastHash = written.surfHash[static_cast<za::SizeT>(index)];
-    const za::U64 hash = keepMode != 0.f && keepValid ? hashLights(lights, first, last, darkplaces, angle) : 0;
-    const bool same = hash != 0 && hash == lastHash && written.surfStamp[static_cast<za::SizeT>(index)] == frameStamp - 1;
-    if(same && keepMode != 2.f)
-    {
-        scratch.keep.pushBack({index, x0, y0, smax, tmax});
-        written.surfStamp[static_cast<za::SizeT>(index)] = frameStamp;
-        keepStats.kept++;
-        return;
-    }
-    keepStats.lit++;
-    lastHash = 0;
 
     za::Vector<glm::vec3>& sums = scratch.sums;
     sums.assign(static_cast<za::SizeT>(smax) * static_cast<za::SizeT>(tmax), glm::vec3(0.f));
@@ -544,7 +479,6 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
     {
         return;
     }
-    keepStats.added++;
 
     // C5g: the block in the light texture, at the surface's first style's place in the lightmap (the shader reads it
     // where it reads that style), the light as the per-pixel loop's dynamic_light, packed (packLight).
@@ -555,21 +489,9 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
     {
         texels[i] = packLight(sums[i]);
     }
-    if(same && batching) // (keep 2: the block kept would be these texels: the texture's copy compared)
-    {
-        bool differs = false;
-        for(int r = 0; r < tmax && !differs; r++)
-        {
-            differs = ZA_MEMCMP(written.atlas.data() + static_cast<za::SizeT>(y0 + r) * lightmap_width + x0,
-                          texels.data() + static_cast<za::SizeT>(r) * w, static_cast<za::SizeT>(w) * sizeof(unsigned)) != 0;
-        }
-        keepStats.checked++;
-        keepStats.differed += differs ? 1 : 0;
-    }
     upload(x0, y0, w, tmax, texels.data());
     scratch.keep.pushBack({index, x0, y0, w, tmax});
     written.surfStamp[static_cast<za::SizeT>(index)] = frameStamp;
-    lastHash = hash;
 }
 
 // The pairs sorted by surface, each surface lit once with its lights.
@@ -603,22 +525,12 @@ void build()
         atlasValid = false;
         madeFor = lightmap_texture;
         makeTexture();
-        forgetKept();
     }
-    // (kept blocks: the texture holds them; batched, the atlas too, unless it is made afresh (dark) this frame: then
-    // its bands would send the dark copy over them)
-    const bool atlasWas = atlasValid;
     beginUploads();
-    keepValid = !batching || atlasWas;
-    keepStats.kept = keepStats.lit = keepStats.added = 0;
     za::Vector<int>& stamps = written.surfStamp;
     if(stamps.size() != static_cast<za::SizeT>(cl.worldmodel->numsurfaces))
     {
         stamps.assign(static_cast<za::SizeT>(cl.worldmodel->numsurfaces), 0);
-    }
-    if(written.surfHash.size() != stamps.size())
-    {
-        written.surfHash.assign(stamps.size(), 0);
     }
     const bool darkplaces = vr_dlight_falloff.value != 0.f;
     const float angle = za::clamp(vr_dlight_angle.value, 0.f, 1.f);
@@ -767,9 +679,6 @@ void info_f()
         glprogs.world_unlit[0][0] ? "" : " (no unlit world form: the ES profile only)");
     Con_Printf("vr_gl_world_dlmap: %d uploads, %d texels (vr_gl_world_dlmap_batch %g)\n", uploadsLast, uploadedTexels,
         vr_gl_world_dlmap_batch.value);
-    Con_Printf("vr_gl_world_dlmap_keep %g: last build %d surfaces kept, %d summed (%d of them given light); check: %lld "
-               "compared, %lld differed\n",
-        vr_gl_world_dlmap_keep.value, keepStats.kept, keepStats.lit, keepStats.added, keepStats.checked, keepStats.differed);
     Con_Printf("vr_gl_world_dlmap_reach %g: %lld of %lld surface-light pairs reach the texels; check: %lld skipped surfaces "
                "summed, %lld took light\n",
         vr_gl_world_dlmap_reach.value, reachStats.kept, reachStats.pairs, reachStats.checked, reachStats.differed);

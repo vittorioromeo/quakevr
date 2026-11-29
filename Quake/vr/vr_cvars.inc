@@ -321,7 +321,6 @@ QVR_CVAR(vr_box3d_gibs_awake_speed, "1", CVAR_NONE)
 QVR_CVAR(vr_box3d_threads_bodies, "300", CVAR_ARCHIVE) // with it: only while at least this many bodies are awake (fewer: the main thread alone, which is faster then; 0: always; 2026-10-20 whole-frame benches: 150 cost play_gore_fight 0.08 ms and its p99 spikes, 300 the fastest in props_500/ragdolls_32, gore_blast within the noise; ROUND22.md, "play_gore_fight's cost")
 QVR_CVAR(vr_box3d_workers, "4", CVAR_ARCHIVE)        // with it: at most this many threads step Box3D, the main thread one of them (0: as many as the pool has, up to 32; measured: 4 as fast as 8 up to ~500 awake, leaving cores to the render thread)
 QVR_CVAR(vr_box3d_mesh_ghosts, "1", CVAR_NONE)     // 1: Box3D's ghost collision handling on the world mesh (upstream's since #212); 0 off: ragdoll climbs held ledges' lips better, but a crawling ogre jittered on the floor (ROUND25.md "box3dup"). Debug menu
-QVR_CVAR(vr_box3d_avx2, "0", CVAR_NONE)             // 1: Box3D's AVX2 kernels (8 lanes) where the CPU has AVX2; 0: its SSE2 ones (4 lanes). The same results; in the game AVX2 measured no faster (ROUND22.md, "Box3D updated"). Debug menu
 QVR_CVAR(vr_box3d_hand_push, "1", CVAR_ARCHIVE)      // the players' hands push solid props (an explosive box) as bodies: a sphere at each fist, one way (vr_box3d.cpp syncHands)
 QVR_CVAR(vr_box3d_hand_props, "1", CVAR_ARCHIVE | QVR_RULE)     // the players' empty hands are bodies (the open hand, or the fist) at full speed: they push loose props (not solid ones, not grenades) and hold them up (vr_box3d.cpp syncReach)
 QVR_CVAR(vr_box3d_weapon_push, "1", CVAR_ARCHIVE | QVR_RULE)    // the players' held weapons are bodies (the drawn model's hull) at full speed: they push loose props (grenades too: batted) and hold them up
@@ -768,18 +767,6 @@ QVR_CVAR(vr_xr_foveation_flags, "1", CVAR_NONE)
 // from the engine's framebuffer (the order before C4q), 4 the eyes' path read from vr_xr_foveation itself, not from the
 // images' level (before qfovcrash: Off after High mid-game crashed in xrEndFrame).
 QVR_CVAR(vr_xr_foveation_probe, "0", CVAR_NONE)
-// C5's first path (QUEST_PLAN.md 6w; the ES profile only): 1 draws each eye's scene straight into its swapchain image
-// with the composite's depth texture, 2 with a depth renderbuffer of its own (what vr_xr_foveation uses when this is 0);
-// no post-process: the scene's shaders roll colours off with the tone curve, the in-tile pass grades and dithers (qfov,
-// vr_tonemap.cpp); one pass an eye (not single-pass stereo). -1: never (the post-process path even with foveation). On the
-// Quest 3 qfov's form 2 (one framebuffer, its colour swapped each eye, the depth at the drawn size) with foveated images
-// crashed the runtime in xrEndFrame at once; qfov2's (a framebuffer per image, the image attached for good, the depth at
-// the image's size: Meta's samples') is what foveation takes (form 1's unfoveated depth texture keeps it from foveating).
-// The runtime centres its foveation on the part of the image submitted (the eye's rect: qfov4's traces at 0.65 and 0.9),
-// and the driver foveates by whole bins (864 x 448 of a 1680 x 1760 image: full, half across, or a quarter): the levels
-// differ by a bin or two. The game never sets the images' focal points (qfov2's vr_xr_foveation_refocus did: 2-3 ms
-// slower at every level, and its points stayed on the images after it was turned off).
-QVR_CVAR(vr_xr_direct, "0", CVAR_NONE)
 // The headset panel's pixels per eye, "WxH", for the menu's status box (the runtime's resolution and the eyes' as a
 // share of it, and its warning); "" looked up by the headset's name (Quest 2, 3, 3S, Pro, Index, Vive, Reverb G2,
 // Pico 4...: SteamVR names none, Virtual Desktop and Meta do).
@@ -872,12 +859,6 @@ QVR_CVAR(vr_world_prepass, "1", CVAR_NONE)
 // frame's plans); 2 the same, the arrays' calls never merged (an A/B switch: twice the draws); 0 gathered and merged
 // between the draws as before. No effect on the PC.
 QVR_CVAR(vr_gl_one_pass, "1", CVAR_NONE)
-// qlrz: opaque draws with GL_BLEND off (GL_SetState, gl_vidsdl.c): 0 never (Ironwail's: blending left on, opaque being
-// glBlendFunc(GL_ONE, GL_ZERO); on the Quest a depth-writing draw with blending on ends Adreno's low-resolution depth,
-// LRZ, for the rest of the pass, so no hidden pixel is rejected early), 1 always, -1 under OpenGL ES. The same pixels.
-// Default 0 for now: with 1 the Quest's LRZ lives until the first id model (progs/) other than a grunt is drawn, which
-// ends it again (cause open), and the gib fight measures the same (ROUND25, qlrz).
-QVR_CVAR(vr_gl_opaque_noblend, "0", CVAR_NONE)
 // qlrz, a probe: 0 GL_SAMPLE_SHADING never enabled (Ironwail enables it throughout; its rate is vid_fsaamode's).
 QVR_CVAR(vr_gl_sample_shading, "1", CVAR_NONE)
 // Debug > Profiling > LRZ Probe (qlrz): is the tiler's early depth rejection (Adreno's LRZ) alive at a point of the
@@ -898,9 +879,6 @@ QVR_CVAR(vr_debug_alias_first, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_alias_count, "-1", CVAR_NONE)
 QVR_CVAR(vr_debug_alias_probe_at, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_alias_lrz, "0", CVAR_NONE)
-// questperf2: an opaque alias batch sets the blended state (GL_BLEND on) only when one of its skins has blended texels
-// (R_FlushAliasInstances); 0 every batch sets it after its opaque draws, as Ironwail. The same pixels.
-QVR_CVAR(vr_gl_alias_lazy_blend, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_hide_models, "", CVAR_NONE)   // alias models whose name holds any of these comma-separated parts are not drawn in the eyes (vr_render.cpp VR_AliasDebugHidden; questperf)
 QVR_CVAR(vr_gl_passes, "0", CVAR_NONE)            // 1: the next frame's draw framebuffer binds and alias batches listed in the console (vr_profile.cpp; back to 0 after)
 QVR_CVAR(vr_perf_record, "0", CVAR_NONE)
@@ -2454,7 +2432,6 @@ QVR_CVAR(vr_gl_quake_dlights, "0", CVAR_ARCHIVE)
 // surface, as C5b (the A/B). The same picture.
 QVR_CVAR(vr_gl_world_dlmap_batch, "1", CVAR_NONE)
 QVR_CVAR(vr_gl_world_dlmap_reach, "1", CVAR_NONE) // (questopt) a surface's lights whose sphere misses its texels' box are left out of its sums (they add nothing: exact); 0 every light collectWorld paired with it summed, as before
-QVR_CVAR(vr_gl_world_dlmap_keep, "0", CVAR_NONE) // (questopt; off: no surface kept in hip1m1, its lights change every frame) 1: a surface lit by the same lights as last frame keeps its block (vr_dlightmap.cpp); 0 every lit surface made again every frame; 2 the check (made again, compared: vr_gl_world_dlmap_info)
 QVR_CVAR(vr_explosion_debris_light_radius, "48", CVAR_ARCHIVE) // units at world scale 1
 
 QVR_CVAR(vr_particle_mult, "1", CVAR_ARCHIVE)         // how many of them
