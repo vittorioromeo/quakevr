@@ -14,7 +14,7 @@ What exists now:
   (`QVR_QC_CPP`). Without it, nothing changes (vr_qccpp.cpp is a stub that never runs C++).
 - **The switch:** `vr_qc_cpp 0` (default) the interpreter, `1` the C++ for every server QuakeC call;
   `vr_qc_cpp_info` says whether the built-in C++ matches the loaded progs (Debug > Profiling).
-- **The check:** `Misc/quakevr/qc_cpp_compare.py <tree>`: seeded scenarios run with 0 and with 1, their
+- **The check:** `Misc/quakevr/qc_cpp_compare.py <agent>`: seeded scenarios run with 0 and with 1, their
   `vr_bench_statehash` and `profile` totals compared.
 
 ## 1. Does anything load a progs other than ours? (the check, part a)
@@ -90,7 +90,9 @@ readable rewrite (section 5) must keep by hand.
   direct `qc::monster_use()` calls, builtins by number with their name in a comment; temps stay numbered. Each line of
   QuakeC is a comment above its C++ (the source files are read again for that).
 - **Control flow** is labels and gotos (each jump target `s<statement>:`), counted per basic block for the runaway
-  limit and `profile` (blocks end at jumps, calls and returns, so the counts are the VM's exactly).
+  limit and `profile` (blocks end at jumps, calls and returns, so the counts are the VM's exactly). Only statements
+  some path from the entry reaches are written (qc2cpp4: QuakeC's implicit `return` after an explicit one was MSVC
+  /W4's one warning, C4702), and labels only for jumps from those.
 - **Gating:** `qc_table.cpp` carries an FNV-1a hash of the statements and every function's first statement, and the
   function and field tables (names, offsets). At each progs load (`VR_QCCpp_ProgsLoaded`) the engine checks them on
   the first call; a mismatch (a QuakeC edit without regenerating, a `-game` mod's progs) prints why and keeps the
@@ -105,7 +107,7 @@ readable rewrite (section 5) must keep by hand.
   compile; the build compiles those, never a stale `.cpp` in the folder) and rewrites only changed files, with
   stable names (`qc_<qcfile>.cpp`), so a QuakeC edit recompiles its own files and `qc_table.cpp`. A whole first
   build adds ~2-3 min (817 files, 58 MB, compiled once each).
-- **Compare** (`qc_cpp_compare.py <tree>`, 2026-11-28): e1m1, combat_48, hip1m1 (69 monsters woken, skill 2),
+- **Compare** (`qc_cpp_compare.py <agent>`, 2026-11-28): e1m1, combat_48, hip1m1 (69 monsters woken, skill 2),
   arena_wave6, bots_dm4 (3 bots), saveload: every QuakeC field's hash over every edict at 3-4 checkpoints 300 frames
   apart, and the `profile` total (up to 122 M statements), equal between `vr_qc_cpp 0` and `1`. Left out: fields fed
   from the real clock (`vr_posetime`, the hands' motion history `mh_*`), which differ between two interpreter runs
@@ -123,6 +125,10 @@ readable rewrite (section 5) must keep by hand.
   server's QuakeC runs in the interpreter's counting loop (the same statements: the compare), and "start" says so.
 - **Whole suites in C++:** `QVR_QC_CPP_RUN=1` in the environment starts the game with `vr_qc_cpp 1` (every test
   launcher passes its environment on), e.g. `QVR_QC_CPP_RUN=1 python <kit>/scratch/refactor/run_baseline.py ...`.
+- **Whole suite** (qc2cpp4, 2026-11-29; run_baseline, 2 lanes, all 321 verdict cases: suite 47, agrunt 228,
+  console+scripts 46): 317 the same with `vr_qc_cpp 0` and `1` on the first pass; the 4 others (flash_grab, reload's
+  failure count, agrunt_206, ragdoll_guard), each rerun 3 more times in both modes, vary run to run within a mode (the
+  interpreter's included): flaky, not the C++ (ROUND26 "qc2cpp4" has the counts).
 - **Speed** (PC, Release without LTO, low-impact runs beside his game, so rough): `vr_qcexec_time` (QuakeC's time a
   frame, builtins included) interleaved 0/1 in one run: hip1m1's fight 2.00 -> 1.76 ms a frame (x1.13), combat_48
   2.13 -> 1.86 ms (x1.15), against the interpreter before origin/next's combined instructions. Builtins (traces,
@@ -140,6 +146,9 @@ readable rewrite (section 5) must keep by hand.
   step that could change that.
 
 ## 5. The switch (after splitscreen merges)
+
+His decision (2026-11-28): convert anyway, for maintainability, although the Quest gains nothing against the fused VM
+(section 4). The plan (qc2cpp4) is section 6; the outline below is the earlier sketch it details.
 
 1. **Freeze:** announce a QC freeze; merge every QC branch; regenerate with `-cppout`; run qc_cpp_compare and the
    full suites with `vr_qc_cpp 1` against the VM baseline.
@@ -164,3 +173,116 @@ readable rewrite (section 5) must keep by hand.
    static link for release). The interpreter can stay for a release or two for `-game` mods (section 1), then go.
 7. **Cleanup passes after:** hand ports of hot paths (agpose-style), dead code from the mods we embed, the builtins
    called as plain C++ functions, the edict index hooks folded into field setters.
+
+## 6. The conversion plan (qc2cpp4, 2026-11-28): the one-time switch, step by step
+
+Starts when agent/split (splitscreen) is in next. Times: machine time measured in qc2cpp4 (PC, Release without LTO,
+2 test lanes) and worker time estimated; one worker does it on one branch, each step a commit that builds and passes.
+
+**State going in (qc2cpp4):** the whole run_baseline suite gives the same verdicts and counts with `vr_qc_cpp 1` and
+`0` (section 4, "Whole suite"); the generated C++ (our progs: 24,778 functions, 820 files) builds warning-free with
+the engine's clang-cl Release flags (/W3 /WX, as every build since qc2cpp) and with MSVC's own compiler at /W4
+(cl.exe 14.52, `/O2 /W4`, every file: 0 warnings; the engine headers' nameless unions, C4201, aside), and the
+generator leaves out statements no path reaches (they were MSVC /W4's only warning, C4702).
+
+| Step | What | Machine | Worker |
+|---|---|---|---|
+| 0 | Freeze and re-prove | ~2 h | 0.5 day |
+| 1 | Readable pass in the generator (6 sub-steps) | ~1 h each | 4-6 days |
+| 2 | The built-in progs image | minutes | 1-2 days |
+| 3 | The source switch: QC leaves the tree | ~30 min | 1 day |
+| 4 | QC-only tools and tests | ~1 h | 2-3 days |
+| 5 | Packaging, Android, Linux | ~1 h | 0.5-1 day |
+| 6 | Cleanup passes (open-ended, each its own job) | - | days each |
+
+**0. Freeze and re-prove** (0.5 day). Announce the QC freeze; every QC branch merged or parked (agent/split first).
+`QVR_QC_CPP=1 bash build.sh <tree>` (generation ~7 s with the QC compile; a first build of the 821 files ~3 min);
+`qc_cpp_compare.py <agent>` (6 scenes, ~15 min) and the whole run_baseline suite in both modes (`QVR_QC_CPP_RUN`,
+2 lanes; ~60 min a mode in C++, ~72 with the interpreter, in chunks under 40 min: suite / agrunt 1-99 / agrunt
+100+ / console+scripts). 0 differences, or fix the
+generator first. Tag the last QuakeC commit `qc-final` (the history keeps QC/).
+
+**1. Readable pass, still generated and re-provable** (4-6 worker days). The generator keeps writing the C++, from the
+same compile, so every sub-step is checked by regenerating and running qc_cpp_compare (0 differences) and the
+suite's QuakeC-heavy groups. In this order (each relies on the one before):
+1. Structured control flow: `if`/`else`/`while`/`do`/`break`/`continue` from the gotos (FTEQCC emits the jumps from
+   QuakeC's own statements, so they are structured; a jump that fits no pattern stays a goto). Keep `QCPP_COUNT`
+   per block for now (profile and runaway counts stay exact). ~1-1.5 days.
+2. Temps to C++ locals: each of a function's temps becomes a typed local (the generator knows each temp's type and
+   its uses; a temp whose value must survive a call into code that shares its slot keeps the slot, checked by the
+   compare). ~0.5 day.
+3. Locals and parameters to C++: parameters as C++ parameters (`OFS_PARM*` only at builtins and at calls from the
+   engine through the function table, which gets a generated thunk per function), locals as C++ locals, except the
+   functions whose locals keep values between calls (read before written on some path: they keep their global
+   slots, named). Recursion then needs no locals stack; `-Olo`'s shared slots go away. ~1-1.5 days.
+4. Typed access: fields through a generated edict struct (`ent->v.health`-style, the offsets the field table already
+   has), globals as named references (`g::time`), vectors as `vec3` (element order and `OP_MUL_V`'s
+   `(a0*b0 + a1*b1) + a2*b2` kept), strings as `string_t` with the helpers. ~1 day.
+5. Counting: `QCPP_COUNT` per block goes; `profile` counts per call and time (vr_qcprofile) stay; the runaway limit
+   becomes a call-depth and loop-iteration guard. qc_cpp_compare then drops the `profile` total and keeps the state
+   hashes. ~0.5 day.
+6. Types where provable: `bool` for comparisons that only feed a branch, `int` for whole-number flags and counters
+   only where the compare stays 0. Optional; can trail into step 6. ~1 day.
+
+**2. The built-in progs image** (1-2 days). The engine stops reading progs.dat: the generator also writes the image
+progs.dat holds (the globals' initial values, the string table, the function, field and global definition tables,
+the CRC-equivalent build hash) as C++ data, and `PR_LoadProgs` builds `qcvm` from it (the same structures, so
+`ED_ParseEpair`, spawn by classname, `findFunction`, `QVR_FIELD`, saves and MP name lookups work unchanged). Function
+table entries call the C++ (today's `qc_table.cpp` binding, without the hash check: there is nothing to mismatch).
+The interpreter stays only for a foreign progs (below). Proof: qc_cpp_compare's scenes and saveload.
+
+**3. The source switch** (1 day, ~30 min machine). Commit the generated C++ as source in `Quake/game/` (one file per
+old .qc, the same folders: `ad/`, `copper/`, `dwell/`, the hip/rogue/honey files; `qc_funcs.h`, the tables), with
+the QuakeC line comments kept above each statement as the history's pointer. What leaves the tree: `QC/` (724 .qc
+files, `progs.src`, `QC/build.sh`/`build.bat`), `quakevr/progs.dat`, the vcxproj's `QvrCompileQC` and
+`QvrQcCppGenerate` targets and `QvrQcCpp` option, `Misc/cmake/QuakeC.cmake`, the flatpak's fteqcc module,
+`vr_qccpp.cpp`'s stub/switch (`vr_qc_cpp`, `vr_qc_cpp_info`, `QVR_QC_CPP_RUN`) and `Quake/vr/qccpp/` (its macros
+inlined by step 1 or kept as `Quake/game/game_rt.h`). `Tools/fteqcc/` stays (a foreign mod's progs, the
+`qc-final` checkout) but is no longer part of any build. From here a game-code edit is a C++ edit; the generator is
+retired (kept in history).
+
+**Saves and progs.dat compatibility.** Saves are by name already (fields, globals and function values: `ED_WriteGlobals`,
+`ED_Write`, `ED_ParseEpair`), and the built-in image keeps every name, so saves made before the switch load after it,
+and saves made after it load in older builds while the names exist. The save header's `// qvr_save ... progs %04x`
+(informational: vr_progs.cpp reads it for the save menu) carries the image's build hash instead of the progs CRC.
+progs.dat is no longer shipped (package-quakevr.ps1's allowlist, make_shipped_cache.py); a stale `quakevr/progs.dat`
+in a player's folder is ignored (the built-in image is the server progs for the quakevr game). Renaming a QuakeC
+field, global or function in C++ later breaks old saves exactly as it would have in QuakeC: renames that matter get
+an alias in the name tables.
+
+**Mods.** AD, Copper, Dwell, Quoth and the mission packs are compiled into our progs today, so they convert with it
+(their spawn remaps, `ad_`/`cu_`/`dw_`, stay in the tables). Their folders already refuse a progs.dat/csprogs.dat; map
+packages with a progs stay refused. A different progs (`-game <mod>`, the `game` command, a folder with its own
+progs.dat above quakevr) keeps the interpreter for a release or two, VR gameplay off as today (checkGameCode's
+warning), then the interpreter goes (decision for him then). CSQC: unchanged (the client VM stays for a mod's
+csprogs.dat; ours has none).
+
+**4. QC-only tools and tests** (2-3 days). By kind:
+- *The QC tests* (191 `*_test.qc`): converted with the rest (they are QuakeC); they stay started by the same impulses
+  and console commands and print the same verdicts, so the ~100 test scripts under `Misc/quakevr` and the suites run
+  unchanged. `QC/test_numbers.txt` moves to `Quake/game/test_numbers.txt` (qvr_checks test_numbers, TESTING.md).
+- *Source checks* (Tools/qvr_checks): `qc_compiles`, `progs_format` and the QC precedence check retire (no QuakeC);
+  `cvars_qc`, `test_numbers`, `canonical` (the QC helper rules) re-pointed at `Quake/game/` (the generated names keep
+  QuakeC's identifiers, so their patterns mostly carry over).
+- *Generators that read QuakeC:* `Misc/trenchbroom/fgdgen.py` (spawn functions and their comments) reads the C++
+  files or the function table; data scripts that read QC constants or tables (agammo_table.py, monsters_data.py,
+  groups_data.py, cvar_inventory.py, the check_*_entities.py, dwell_data.py) get their regexes re-pointed; each is
+  checked by running it once.
+- *Importers that write QuakeC* (ad_import.py, copper_import.py, qc_import.py, ad_monsters_gen.py): their imports
+  are done; retired (kept in history) unless a mod update needs one, then it writes C++.
+- *Engine bytecode tools:* `vr_qcexec_bench`/`_run`/`_stats`/`_fuse`, `traceon`, `vr_blowline_dump` and the
+  interpreter's fused instructions leave with the interpreter (or stay for foreign progs until it goes); `profile`,
+  `vr_qcprofile`/`profile_qc` and `vr_qcexec_time` keep working on the C++ (they already measure it).
+
+**5. Packaging, Android, Linux** (0.5-1 day). Android builds the game files into libquakevr.so (today's CMake
+`QVR_QC_CPP` path becomes the default; no staged progs.dat); the Linux CMake and the flatpak lose the QuakeC step;
+the release scripts drop progs.dat. Proof: a Quest release APK boots e1m1 and a save from beta6 loads; the release
+smoke tests.
+
+**6. Cleanup passes, after the switch, one job each, in this order** (each kept exact by the suite and
+`vr_bench_statehash` scenes while it can be): (1) dead code: functions no table, map or call reaches (the spawn census
+and the function table list them), mostly from the embedded mods; (2) builtins called as plain C++ functions (no
+`OFS_PARM` marshalling, `G_FLOAT` reads gone); (3) the ~138 `findFunction` call sites, 398 `QVR_FIELD` bindings and
+~40 global bindings become direct C++ references; (4) the edict index hooks folded into field setters; (5) hand ports
+of hot paths where profiles say so (agpose-style); (6) a C++ test registry beside the impulses; (7) the game code as a
+hot-reloadable module (a DLL on PC: the state lives in the engine's globals and edicts, so a reload swaps code only).
