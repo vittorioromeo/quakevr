@@ -231,3 +231,4 @@ Takes: record a voice note, shoot a few takes with marks, rate some keep and may
 ## Studios and debug tools
 Start the Armour Studio near an armed grunt, then leave the menu (or close the studio's window): the grunt fights again and your blows hurt it. {tags:vr,enemies} {test:armourstudio_close}
 Debug > Embedded Blades: Why, in slow motion: each stab says why it stuck or not, why it came out and how far a miss was off, with a sound when a blade stays in or comes out. {tags:vr,weapons} {test:embed_stab}
+Flat-screen or VR: Debug > Checklist: pick the "[+] Tags" row, then quest and mods: only lines with either tag are listed (sections without one left out, the headers' counts follow), each tag row shows its open and total; restart the game: the filter is still on; Clear Tags lists everything again. {tags:vr,flatscreen} {test:hub_start}
