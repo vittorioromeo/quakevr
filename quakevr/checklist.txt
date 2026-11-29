@@ -31,6 +31,8 @@ VR: open the main menu: "VR Calibration" is there, and the rows read "Play Tutor
 Flat-screen or VR: the buttons at the menu's top left are named as the menu rows they open: "Advanced Options", "Play Custom Map" (Levels), "Download Maps" (Map Library), "Relighting"; their column is wide enough that no name is cut. {tags:vr,flatscreen} {test:vrstart}
 Flat-screen: the top-left buttons have no "Console" (the ~ key still opens it); in VR the Console button is there. {tags:vr,flatscreen} {test:vrstart}
 Flat-screen or VR: on a long settings page (Locomotion), the scrollbar right of the list is twice as wide, lights up when the laser or mouse is over it, brightest while dragged, and never pokes into the status box (frame times) in the top corner, even scrolled to the top. {tags:vr,flatscreen} {test:vrstart}
+Flat-screen or VR: with bracers off and no gloves, raise both bare forearms and turn and bend the wrists: no edge, colour step, lighting change or jagged line where the wrist meets the hand, and the forearm's muscle relief runs smoothly on to the wrist with no band mid-forearm. {tags:vr,flatscreen} {test:vrcalibration}
+Flat-screen or VR: with gloves (fingerless and full) and bracers off, look at the wrists from all sides: the cuff's leather carries on from the hand's with the same grain and colour, and the hand's creases fade out near the wrist instead of stopping at a line; try a dark and a light skin tone too. {tags:vr,flatscreen} {test:vrcalibration}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
