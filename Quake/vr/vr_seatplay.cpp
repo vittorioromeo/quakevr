@@ -18,6 +18,7 @@
 
 #include "vr_engine.hpp"
 #include "vr_api.h"
+#include "vr_flatfeet.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapon_ids.h"
@@ -713,6 +714,7 @@ extern "C" void CL_SeatFrame()
     }
     renderTestFrame();
     viewTestFrame(); // splitview
+    ::qvr::flatfeet::testFrame(); // flatfeet
     VR_MenuSeatNote(); // splitopts: a menu the frame's code opened is seat 1's (keys and commands note their own)
     menuTestFrame();
     bindTestFrame(); // split20
