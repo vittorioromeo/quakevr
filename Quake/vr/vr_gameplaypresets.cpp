@@ -113,7 +113,7 @@ constexpr presetcore::Row rows[] = {
 
 constexpr int rowCount = static_cast<int>(sizeof(rows) / sizeof(rows[0]));
 constexpr const char* levelNames[levelCount] = {"Classic", "Light", "Unleashed"};
-constexpr presetcore::Table table{"gameplay", "VR Settings > Gameplay Presets", rows, rowCount, levelNames, levelCount};
+constexpr presetcore::Table table{"gameplay", "Options > Gameplay Presets", rows, rowCount, levelNames, levelCount};
 presetcore::Kind presetKind{table};
 
 // A row Classic Quake's press set: its value before and the value Classic gave it.
@@ -576,16 +576,6 @@ bool classicActive()
 {
     return gfxpresets::matchingLevel() == 0 && gorepresets::matching() == gorepresets::choiceMinimal &&
            presetKind.matchingLevel() == levelClassic;
-}
-
-const char* classicLine()
-{
-    if(classic.line[0])
-    {
-        return classic.line;
-    }
-    return classicActive() ? "On: Graphics Off (Quake), Gore Minimal, Gameplay Classic."
-                           : "Sets Graphics Off (Quake), Gore Minimal and Gameplay Classic.";
 }
 
 void syncClassic()

@@ -35,12 +35,18 @@ else
 	config="${2:-Release}"
 	kind=(-DQVR_RELEASE=OFF -DQVR_ANDROID_LTO=OFF -DQVR_NO_TESTS=OFF)
 fi
+# QVR_SCCACHE=<sccache.exe>: a compile cache in front of the NDK's clang (CMake's compiler launcher; docs/vr-port/
+# BUILD_SPEED.md, "sccache"): its server's settings come from the environment (SCCACHE_DIR, SCCACHE_BASEDIRS=<repo> so
+# another tree's objects match). Off by default; QVR_SCCACHE= (empty) turns it off for a folder that had it.
+launcher=(-DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER=)
+[ -n "${QVR_SCCACHE:-}" ] && launcher=(-DCMAKE_C_COMPILER_LAUNCHER="$(win "$QVR_SCCACHE")" -DCMAKE_CXX_COMPILER_LAUNCHER="$(win "$QVR_SCCACHE")")
 "$cmakeDir/cmake$exe" -S "$(win "$repo")" -B "$(win "$out")" -G Ninja \
 	-DCMAKE_MAKE_PROGRAM="$(win "$cmakeDir/ninja$exe")" \
 	-DCMAKE_TOOLCHAIN_FILE="$(win "$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake")" \
 	-DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static \
 	-DCMAKE_BUILD_TYPE="$config" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-	-DQVR_SDL2_DIR="$(win "$QVR_SDL2_DIR")" "${kind[@]}"
+	-DQVR_SDL2_DIR="$(win "$QVR_SDL2_DIR")" "${kind[@]}" \
+	${launcher[@]+"${launcher[@]}"}
 keep=()
 [ "${QVR_ANDROID_KEEP_GOING:-0}" = "1" ] && keep=(-- -k 0)
 "$cmakeDir/cmake$exe" --build "$(win "$out")" --target ironwail SDL2 ${keep[@]+"${keep[@]}"}

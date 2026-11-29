@@ -3953,6 +3953,384 @@ constexpr float layFitMost = 1.f; // cm: the grasp's palm fit at most on a flat 
     return true;
 }
 
+// grabrepose (his flat note 2026-11-30: "as I drag or move objects around and they rotate or move as they're being grabbed, it
+// feels like my hands also rotate and move a little bit too much with them. So I think they should smoothly and periodically
+// find another pose which is the best for that particular object as it's being dragged, and try to keep the palms away from
+// the player."): layOnSurface kept the hand where it took hold, turned as the thing turned (the hold's turn, h.turn, goes
+// with it), so a crate tipping or a limb rolling took the wrist round with it and the palm off it. reposeOnSurface lays it
+// the same way, but turned from the hold pose's own turn (the controller's: the least turn putting the palm to the surface),
+// at a contact kept in the thing's frame that is weighed again every vr_flat_grab_repose_time, or as soon as the thing turns
+// vr_flat_grab_repose_angle seen from the player, against places round the hold (rays at it from about it: layContacts);
+// a better one by layMargin is eased to over vr_flat_grab_repose_ease (smoothstep; the point kept on the surface by a ray
+// along the eased normal), the hold's point (the server's) unchanged.
+constexpr float layReach = 40.f;     // cm: the farthest a laid hand's contact goes from where the hold has it
+constexpr float layTurnSpeed = 360.f; // degrees a second: the fastest a laid hand turns on what it holds
+constexpr float layDrawnSpeed = 1.5f; // m/s: the fastest a laid hand moves on what it holds
+constexpr float layMoveSpeed = 0.5f;  // m/s: a move to a new place takes at least its length at this (vr_flat_grab_repose_ease the least)
+constexpr float layPalmLeast = -0.2f; // a new place's palm facing away from the eyes at least this (-1 towards .. 1 away)
+constexpr float layRayFrom = 60.f;   // cm: the rays looking for places round the hold start this far out
+constexpr float layMargin = 0.12f;   // the cost a new place must save over the present one (no flip-flopping)
+constexpr float layWristWeight = 1.f; // the costs: per 90 degrees of the hand's turn off its hold pose,
+constexpr float layPalmWeight = 1.5f; // per the palm's facing towards the eyes (0 away .. 1 towards),
+constexpr float layMoveWeight = 0.3f; // per layReach from the present place,
+constexpr float layHandWeight = 0.2f; // per layReach from where the hold pose has the hand
+constexpr int layMostContacts = 18;
+constexpr float layForceMove = 3.f;   // (vr_flat_grab_repose_probe move) cm: the least a forced move goes,
+constexpr float layForceWorse = 0.3f; // and the most it may cost over the present place
+
+struct LayContact
+{
+    glm::vec3 at{0.f}, n{0.f}; // a surface point (world) and its outward normal
+};
+
+// The thing's turn from its frame (`toWorld`, the scale taken out).
+[[nodiscard]] glm::quat thingTurn(const glm::mat4& toWorld)
+{
+    glm::mat3 m{toWorld};
+    for(int i = 0; i < 3; i++)
+    {
+        m[i] = glm::length(m[i]) > 1e-6f ? glm::normalize(m[i]) : m[i];
+    }
+    return glm::normalize(glm::quat_cast(m));
+}
+
+// The way `hand`'s fingers point, in its frame (across the grip channel from the palm; the off hand's frame is mirrored).
+[[nodiscard]] glm::vec3 fingersWay(int hand, const grip::HandFrame& frame)
+{
+    const glm::vec3 f = glm::cross(frame.palmNormal, frame.channelDir);
+    return glm::length(f) > 1e-4f ? glm::normalize(f) * (hand == HAND_OFF ? -1.f : 1.f) : glm::vec3{1.f, 0.f, 0.f};
+}
+
+// A laid hand's turn on a surface of outward normal `n`: the hold pose's turn `controller` turned the least way to put the
+// palm to it, then about the normal so the fingers go on the way the arm reaches (`reach`, from the shoulder, across the
+// surface: the wrist least bent; as it reaches more straight into the surface, the hold pose's roll kept); on a limb
+// (`length` its length's way, non-zero) the grip channel then turned along it, the way `along` (kept unless the channel is
+// well past across it, then the nearer; 0: the nearer) and `along` set to the way taken.
+[[nodiscard]] glm::quat laidTurn(int hand, const grip::HandFrame& frame, const glm::quat& controller, const glm::vec3& n,
+    const glm::vec3& reach, const glm::vec3& length, glm::vec3& along)
+{
+    glm::quat q = glm::normalize(turnBetween(glm::normalize(glm::mat3_cast(controller) * frame.palmNormal), -n) * controller);
+    {
+        // (With half the hold pose's fingers' way: reaching straight into the surface, the reach's way across it is
+        // nothing, and wouldn't hold the roll still.)
+        const glm::vec3 hold = glm::mat3_cast(controller) * fingersWay(hand, frame);
+        glm::vec3 want = reach + hold * 0.5f;
+        want -= n * glm::dot(want, n);
+        glm::vec3 f = glm::mat3_cast(q) * fingersWay(hand, frame);
+        f -= n * glm::dot(f, n);
+        const float across = glm::length(want);
+        if(across > 0.1f && glm::length(f) > 0.1f)
+        {
+            const glm::vec3 w = want / across;
+            f = glm::normalize(f);
+            const float by = za::atan2(glm::dot(glm::cross(f, w), n), glm::dot(f, w));
+            const float k = za::clamp((across - 0.1f) / 0.3f, 0.f, 1.f);
+            q = glm::normalize(glm::angleAxis(by * k * k * (3.f - 2.f * k), n) * q);
+        }
+    }
+    glm::vec3 a = length - n * glm::dot(length, n);
+    glm::vec3 channel = glm::mat3_cast(q) * frame.channelDir;
+    channel -= n * glm::dot(channel, n);
+    if(glm::length(a) > 0.1f && glm::length(channel) > 0.1f)
+    {
+        a = glm::normalize(a);
+        channel = glm::normalize(channel);
+        if(glm::length(along) > 0.5f)
+        {
+            a = glm::dot(a, along) < 0.f ? -a : a;
+            a = glm::dot(channel, a) < -0.35f ? -a : a;
+        }
+        else
+        {
+            a = glm::dot(channel, a) < 0.f ? -a : a;
+        }
+        along = a;
+        q = glm::normalize(turnBetween(channel, a) * q);
+    }
+    return q;
+}
+
+// Degrees of the turn `q` (the shorter way).
+[[nodiscard]] float turnDegrees(glm::quat q)
+{
+    q = glm::normalize(q);
+    return glm::degrees(2.f * za::acos(za::fmin(1.f, za::fabs(q.w))));
+}
+
+// Where `hand`'s arm reaches from: its shoulder at rest (avatar::restShoulders; flat play stands the hands on these).
+[[nodiscard]] glm::vec3 handShoulder(int hand)
+{
+    glm::vec3 shoulders[2];
+    avatar::restShoulders(hands::current(), shoulders);
+    return shoulders[hand == HAND_OFF ? 0 : 1];
+}
+
+// Degrees `hand`'s wrist bends turned `q` (world) with its arm reaching the unit way `reach`: its fingers' way off the
+// forearm's (the shoulder's way to the hand standing for it). 0 straight; a palm flat on a wall ahead, fingers up: 90.
+[[nodiscard]] float wristBend(int hand, const grip::HandFrame& frame, const glm::quat& q, const glm::vec3& reach)
+{
+    return glm::degrees(za::acos(za::clamp(glm::dot(glm::mat3_cast(q) * fingersWay(hand, frame), reach), -1.f, 1.f)));
+}
+
+// Places on the held thing round where the hold has it (`h.pos`), seen from about it: rays at the hold's point from round it
+// (a limb: round its length `length`; else the world's axes and diagonals), from the eyes' side and from the hand's (`pos`),
+// each meeting the surface going in, within layReach of the hold. The count put in `out`.
+[[nodiscard]] int layContacts(const LimbHold& h, const glm::vec3& pos, const glm::vec3& eye, const glm::vec3& length,
+    LayContact (&out)[layMostContacts])
+{
+    const float cm = 0.01f * units::metresToUnits();
+    glm::vec3 ways[layMostContacts];
+    int count = 0;
+    const auto add = [&](const glm::vec3& w) {
+        if(count < layMostContacts && glm::length(w) > 1e-3f)
+        {
+            ways[count++] = glm::normalize(w);
+        }
+    };
+    add(eye - h.pos);
+    add(pos - h.pos);
+    if(glm::length(length) > 0.5f)
+    {
+        const glm::vec3 side = glm::normalize(glm::cross(length, za::fabs(length.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
+        const glm::vec3 up = glm::cross(length, side);
+        for(int i = 0; i < 8; i++)
+        {
+            const float a = static_cast<float>(i) * glm::two_pi<float>() / 8.f;
+            add(side * za::cos(a) + up * za::sin(a));
+        }
+    }
+    else
+    {
+        for(int i = 0; i < 3; i++)
+        {
+            glm::vec3 w{0.f};
+            w[i] = 1.f;
+            add(w);
+            add(-w);
+        }
+        for(int i = 0; i < 8; i++)
+        {
+            add(glm::vec3{(i & 1) ? 1.f : -1.f, (i & 2) ? 1.f : -1.f, (i & 4) ? 1.f : -1.f});
+        }
+    }
+    int found = 0;
+    for(int i = 0; i < count; i++)
+    {
+        glm::vec3 at, normal;
+        bool entering = false;
+        if(!grasp::rayHit(*h.shape, h.toWorld, h.pos + ways[i] * (layRayFrom * cm), h.pos - ways[i] * (15.f * cm), at, normal, entering) ||
+           !entering || glm::length(normal) < 0.5f || glm::distance(at, h.pos) > layReach * cm)
+        {
+            continue;
+        }
+        out[found++] = LayContact{at, glm::normalize(normal)};
+    }
+    return found;
+}
+
+[[nodiscard]] bool reposeOnSurface(int hand, const LimbHold& h, const glm::quat& controller, const glm::vec3& pos, float dt, LimbEase& e,
+    glm::quat& turn, glm::vec3& offset)
+{
+    const float cm = 0.01f * units::metresToUnits();
+    if(!h.shape)
+    {
+        e.laid = e.layHas = false;
+        return false;
+    }
+    const grip::HandFrame frame = grip::handFrame(hand, hand == HAND_OFF, true);
+    const glm::quat thing = thingTurn(h.toWorld);
+    const glm::mat4 toLocal = glm::inverse(h.toWorld);
+    glm::vec3 length{0.f};
+    if(h.drag || !shapeLength(*h.shape, h.toWorld, length))
+    {
+        length = glm::vec3{0.f};
+    }
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 shoulder = handShoulder(hand);
+    const auto reachTo = [&](const glm::vec3& p) {
+        return glm::length(p - shoulder) > 1e-3f ? glm::normalize(p - shoulder) : glm::vec3{0.f};
+    };
+    const glm::quat thingRel = glm::normalize(glm::inverse(glm::angleAxis(glm::radians(cl.viewangles[YAW]), glm::vec3{0.f, 0.f, 1.f})) * thing);
+    // (Taken: the contact as layOnSurface first finds it, the pose he liked.)
+    if(!e.laid || !e.layHas || e.layNum != h.num || e.layPart != h.part)
+    {
+        float dist = 0.f;
+        glm::vec3 at, n;
+        if(!grasp::signedDistance(*h.shape, h.toWorld, h.pos, 40.f * cm, dist, at, n) || glm::length(n) < 0.5f)
+        {
+            e.laid = e.layHas = false;
+            return false;
+        }
+        if(glm::vec3 hit, normal; !h.drag && glm::distance(pos, h.pos) > 1e-3f)
+        {
+            bool entering = false;
+            const glm::vec3 way = glm::normalize(h.pos - pos);
+            if(grasp::rayHit(*h.shape, h.toWorld, pos, h.pos + way * (30.f * cm), hit, normal, entering) && entering &&
+               glm::length(normal) > 0.5f)
+            {
+                at = hit;
+                n = glm::normalize(normal);
+                n = glm::dot(n, way) > 0.f ? -n : n;
+            }
+        }
+        e.laid = false;
+        e.layAt = e.layFromAt = glm::vec3{toLocal * glm::vec4{at, 1.f}};
+        e.layN = e.layFromN = glm::inverse(thing) * glm::normalize(n);
+        e.layEase = 1.f;
+        e.layCheck = cl.time;
+        e.layThingRel = thingRel;
+        e.layAlong = glm::vec3{0.f};
+        e.layNum = h.num;
+        e.layPart = h.part;
+        e.layHas = true;
+        e.layDrawnHas = false;
+    }
+    // The contact now, eased from the last towards the new one.
+    e.layEase = za::fmin(1.f, e.layEase + dt / za::fmax(e.layEaseTime, 0.01f));
+    const float s = e.layEase * e.layEase * (3.f - 2.f * e.layEase);
+    const glm::vec3 atLocal = glm::mix(e.layFromAt, e.layAt, s);
+    glm::vec3 nLocal = glm::mix(e.layFromN, e.layN, s);
+    nLocal = glm::length(nLocal) > 1e-3f ? glm::normalize(nLocal) : e.layN;
+    glm::vec3 at{h.toWorld * glm::vec4{atLocal, 1.f}};
+    const glm::vec3 n = glm::normalize(thing * nLocal);
+    if(e.layEase < 1.f)
+    {
+        // (Kept on the surface along the eased normal: round a corner the straight way cuts through it.)
+        glm::vec3 hit, normal;
+        bool entering = false;
+        float dist = 0.f;
+        if(grasp::rayHit(*h.shape, h.toWorld, at + n * (30.f * cm), at - n * (30.f * cm), hit, normal, entering) && entering)
+        {
+            at = hit;
+        }
+        else if(grasp::signedDistance(*h.shape, h.toWorld, at, 30.f * cm, dist, hit, normal))
+        {
+            at = hit; // (a thin limb the ray missed: its nearest point)
+        }
+    }
+    glm::vec3 along = glm::length(e.layAlong) > 0.5f ? glm::normalize(thing * e.layAlong) : glm::vec3{0.f};
+    // Weighed again: every vr_flat_grab_repose_time, or the thing turned vr_flat_grab_repose_angle seen from the player.
+    const float every = vr_flat_grab_repose_time.value, angle = vr_flat_grab_repose_angle.value;
+    if(e.layEase >= 1.f && (e.layForce || (every > 0.f && cl.time - e.layCheck >= every) ||
+                               (angle > 0.f && turnDegrees(glm::inverse(e.layThingRel) * thingRel) >= angle)))
+    {
+        const bool force = e.layForce;
+        e.layForce = false;
+        e.layCheck = cl.time;
+        e.layThingRel = thingRel;
+        const auto cost = [&](const LayContact& c) {
+            glm::vec3 a = along;
+            const glm::quat q = laidTurn(hand, frame, controller, c.n, reachTo(c.at), length, a);
+            const float wrist = wristBend(hand, frame, q, reachTo(c.at)) / 90.f;
+            const glm::vec3 away = glm::length(c.at - eye) > 1e-3f ? glm::normalize(c.at - eye) : n;
+            const float towards = (1.f - glm::dot(-c.n, away)) * 0.5f;
+            return layWristWeight * wrist + layPalmWeight * towards + layMoveWeight * glm::distance(c.at, at) / (layReach * cm) +
+                   layHandWeight * glm::distance(c.at, pos) / (layReach * cm);
+        };
+        LayContact found[layMostContacts];
+        const int count = layContacts(h, pos, eye, length, found);
+        const float now = cost(LayContact{at, n});
+        int best = -1;
+        // (A forced move: to the best place at least layForceMove off, if not much worse.)
+        float bestCost = force ? now + layForceWorse : now - layMargin;
+        for(int i = 0; i < count; i++)
+        {
+            // (Not a palm turned to the player: his "try to keep the palms away from the player".)
+            const glm::vec3 away = glm::length(found[i].at - eye) > 1e-3f ? glm::normalize(found[i].at - eye) : n;
+            if(const float c = cost(found[i]);
+               c < bestCost && glm::distance(found[i].at, at) > (force ? layForceMove : 1.f) * cm && glm::dot(-found[i].n, away) >= layPalmLeast)
+            {
+                best = i;
+                bestCost = c;
+            }
+        }
+        if(best >= 0)
+        {
+            e.layFromAt = atLocal;
+            e.layFromN = nLocal;
+            e.layAt = glm::vec3{toLocal * glm::vec4{found[best].at, 1.f}};
+            e.layN = glm::inverse(thing) * found[best].n;
+            e.layEase = 0.f;
+            e.layEaseTime = za::fmax(vr_flat_grab_repose_ease.value, glm::distance(found[best].at, at) / (layMoveSpeed * units::metresToUnits()));
+            e.probeMoves++;
+        }
+    }
+    glm::quat q = laidTurn(hand, frame, controller, n, reachTo(at), length, along);
+    e.layAlong = glm::length(along) > 0.5f ? glm::inverse(thing) * along : glm::vec3{0.f};
+    // (Eased in the thing's frame, as layOnSurface's, and no faster than layTurnSpeed on it: no snap.)
+    glm::quat local = glm::normalize(glm::inverse(thing) * q);
+    if(e.laid)
+    {
+        local = glm::normalize(glm::slerp(e.layLocal, local, 1.f - za::exp(-dt / 0.08f)));
+        const float step = turnDegrees(glm::inverse(e.layLocal) * local), most = layTurnSpeed * dt;
+        if(step > most)
+        {
+            local = glm::normalize(glm::slerp(e.layLocal, local, most / step));
+        }
+    }
+    e.layLocal = local;
+    e.laid = true;
+    q = glm::normalize(thing * local);
+    turn = glm::normalize(q * glm::inverse(controller));
+    e.layAxis = glm::length(length) > 0.5f
+                    ? glm::degrees(za::acos(za::fmin(1.f, za::fabs(glm::dot(glm::normalize(glm::mat3_cast(q) * frame.channelDir), length)))))
+                    : -1.f;
+    constexpr float skin = 0.3f; // cm: the palm's skin on it
+    offset = at + n * (skin * cm) - glm::mat3_cast(q) * frame.palm - pos;
+    // (And no faster than layDrawnSpeed on it: a limb's facets, a hold's part handed over: no pop.)
+    glm::vec3 drawnLocal{toLocal * glm::vec4{pos + offset, 1.f}};
+    if(e.layDrawnHas)
+    {
+        const glm::vec3 was{h.toWorld * glm::vec4{e.layDrawnLocal, 1.f}};
+        const glm::vec3 step = pos + offset - was;
+        const float most = layDrawnSpeed * units::metresToUnits() * dt;
+        if(glm::length(step) > most)
+        {
+            offset = was + step * (most / glm::length(step)) - pos;
+            drawnLocal = glm::vec3{toLocal * glm::vec4{pos + offset, 1.f}};
+        }
+    }
+    e.layDrawnLocal = drawnLocal;
+    e.layDrawnHas = true;
+    return true;
+}
+
+// vr_flat_grab_repose_probe's numbers (LimbEase::probe*): the hand drawn at `pos`, `angles` laid on what `h` holds.
+void reposeProbe(int hand, const LimbHold& h, const glm::vec3& pos, const glm::vec3& angles, LimbEase& e)
+{
+    const float cm = 0.01f * units::metresToUnits();
+    const grip::HandFrame frame = grip::handFrame(hand, hand == HAND_OFF, true);
+    const glm::quat drawn = glm::normalize(glm::quat_cast(anglesBasis(angles)));
+    const glm::quat thing = thingTurn(h.toWorld);
+    const glm::vec3 local{glm::inverse(h.toWorld) * glm::vec4{pos, 1.f}};
+    const glm::quat localTurn = glm::normalize(glm::inverse(thing) * drawn);
+    if(e.probeHas && !e.clamped)
+    {
+        e.probeJump = za::fmax(e.probeJump, glm::distance(glm::vec3{h.toWorld * glm::vec4{e.probeLocal, 1.f}}, pos) / cm);
+        e.probeJumpTurn = za::fmax(e.probeJumpTurn, turnDegrees(glm::inverse(e.probeLocalTurn) * localTurn));
+    }
+    e.probeLocal = local;
+    e.probeLocalTurn = localTurn;
+    e.probeHas = true;
+    e.probeFrames++;
+    if(const glm::vec3 shoulder = handShoulder(hand); glm::length(pos - shoulder) > 1e-3f)
+    {
+        e.probeWrist = za::fmax(e.probeWrist, wristBend(hand, frame, drawn, glm::normalize(pos - shoulder)));
+    }
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 palm = pos + glm::mat3_cast(drawn) * frame.palm;
+    if(glm::length(palm - eye) > 1e-3f)
+    {
+        const float away = glm::dot(glm::normalize(glm::mat3_cast(drawn) * frame.palmNormal), glm::normalize(palm - eye));
+        e.probePalm = za::fmin(e.probePalm, away);
+        e.probePalmSum += away;
+    }
+    if(e.gapAfter < 900.f)
+    {
+        e.probeGap = za::fmax(e.probeGap, za::fabs(e.gapAfter) / cm);
+    }
+}
+
 // `pos`, `angles` (the controller's pose of `hand`) moved onto the limb it holds, as if its controller were there.
 void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
 {
@@ -4007,12 +4385,16 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         const glm::vec3 contact = h.pos + glm::mat3_cast(h.turn) * channel;
         glm::vec3 offset = contact - glm::mat3_cast(turn * controller) * channel - pos;
         // (Flat play: laid on the surface, palm to it: layOnSurface.)
-        if(!flatplay::active() || tug || vr_flat_grab_lay.value == 0.f || !layOnSurface(hand, h, controller, pos, dt, e, turn, offset))
+        // (Re-found as the thing moves and turns: reposeOnSurface.)
+        if(!flatplay::active() || tug ||
+           !(vr_flat_grab_repose.value != 0.f ? reposeOnSurface(hand, h, controller, pos, dt, e, turn, offset)
+                                              : layOnSurface(hand, h, controller, pos, dt, e, turn, offset)))
         {
             e.laid = false;
         }
         const float length = glm::length(offset);
-        if(length > stick)
+        e.clamped = length > stick;
+        if(e.clamped)
         {
             offset *= stick / length;
         }
@@ -4067,6 +4449,10 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         e.offset += e.rest;
     }
     e.blend = on ? za::fmin(1.f, e.blend + dt / limbEaseTime) : za::fmax(0.f, e.blend - dt / limbEaseTime);
+    if(!on || !e.laid)
+    {
+        e.laid = e.layHas = e.layDrawnHas = e.probeHas = false;
+    }
     if(e.blend <= 0.f)
     {
         e.drawnPos = pos;
@@ -4076,6 +4462,14 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
     e.drawnPos = pos;
     const glm::quat turn = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, e.turn, e.blend);
     angles = basisAngles(glm::mat3_cast(turn) * anglesBasis(angles));
+    if(e.laid && e.blend >= 1.f)
+    {
+        reposeProbe(hand, h, pos, angles, e); // (grabrepose: vr_flat_grab_repose_probe)
+    }
+    else
+    {
+        e.probeHas = false;
+    }
 }
 // The hold-arm probe's frame (vr_hold_arm_probe): `hand` drawn on a held limb or dragged prop, pulled in `past` units to its arm.
 void noteHoldArm(int hand, float past, const glm::vec3& pos)
@@ -4951,8 +5345,8 @@ void setupHand(const hands::State& s, int hand)
         // (vr_flat_revgrip_pole_*), and the hand pinned on it, carried with that turn and turned by its own pose below, ended
         // off the drawn shaft. By the flip's share its grip channel goes onto the pole as drawn, the least turn and move
         // (alignChannel), so it closes round the shaft.)
-        // (flatembed3, his item 7: and in every other state too -- held upright, swung, thrust, guarding -- by
-        // vr_flat_pole_off_snap: the pole as drawn this frame, whatever turned it, poleShaftGrip.)
+        // (flatembed3, his item 7: and in every other state too -- held upright, swung, thrust, guarding -- fully:
+        // the pole as drawn this frame, whatever turned it, poleShaftGrip.)
         view::WeaponMount m;
         float shaftK = 0.f;
         // (The pole's drawn flip: flatparry3's vr_flat_revgrip_pole_off_* turn the hand on it held reversed, by its share.)
@@ -4967,7 +5361,7 @@ void setupHand(const hands::State& s, int hand)
         }
         if(holdsPole && view::weaponMount(other, m) && glm::distance(m.muzzle, m.pos) > 1.f)
         {
-            shaftK = za::max(za::clamp(vr_flat_pole_off_snap.value, 0.f, 1.f), poleFlip) * za::min(onPole, 1.f);
+            shaftK = za::min(onPole, 1.f);
         }
         float shaftPitch = 0.f;
         if(holdsPole)
@@ -5085,9 +5479,8 @@ void setupHand(const hands::State& s, int hand)
                 dir = lineAxis * za::max(glm::length(dir), 1.f);
             }
             const float w = pin.weight * pin.weight * (3.f - 2.f * pin.weight);
-            const float snap = flatplay::active() ? za::clamp(vr_flat_pole_off_snap.value, 0.f, 1.f) : 1.f;
             const glm::vec3 was = pos;
-            poleShaftGrip(hand, mirrored, on, dir, snap * w, pos, handRot, pin.spot >= 0 ? 0.f : -1.f, shaftRadius);
+            poleShaftGrip(hand, mirrored, on, dir, w, pos, handRot, pin.spot >= 0 ? 0.f : -1.f, shaftRadius);
             // (Flat play: a grip past the arm's reach, the hand slid down the shaft towards the shoulder until it reaches, on the
             // shaft all the way: keepOnArm between it and the same hand moved along the shaft to its point nearest the shoulder.
             // Before, the hand was drawn back off the hotspot towards its own place, short of the spear, in the air.)
@@ -5112,7 +5505,7 @@ void setupHand(const hands::State& s, int hand)
             const glm::vec3 slid = pos - gripped;
             const bool offLine =
                 glm::length(dir) > 1e-3f && glm::length(slid - glm::normalize(dir) * glm::dot(slid, glm::normalize(dir))) > 0.1f;
-            if(snap * w >= 0.999f && glm::length(dir) > 1e-3f && !offLine)
+            if(w >= 0.999f && glm::length(dir) > 1e-3f && !offLine)
             {
                 poleProbeLine[hand] = {true, on, glm::normalize(dir), &e, false};
             }
@@ -5165,7 +5558,8 @@ void drawHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool mir
 
 void setupGhostHands(const hands::State& s)
 {
-    const int mode = static_cast<int>(vr_ghost_hands.value);
+    // (Flat play: no real controller for a ghost to show, its hands posed by the game: none drawn. optfix, OPTIONS_AUDIT.md)
+    const int mode = flatplay::active() ? 0 : static_cast<int>(vr_ghost_hands.value);
     const float m2u = units::metresToUnits();
     for(int hand = 0; hand < 2; hand++)
     {

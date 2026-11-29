@@ -1344,6 +1344,28 @@ void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo
     }
 }
 
+// The Rig Studio's subject under the Pose Keys tool (rigqol: his 11-30 words, the overlays follow the pose): its bones as
+// this draw poses them (the frames' lerp, then the bone turns: a strike's body, the legs, kicks), handed to the studio.
+void studioDrawn(const entity_t* e, int pose1, int pose2, float blend)
+{
+    const ragdoll::Rig* rig = ragdoll::rigFor(e->model);
+    if(!rig || rig->numBones <= 0 || rig->numBones > ragdoll::maxBones || pose1 < 0 || pose2 < 0 || pose1 >= rig->numPoses ||
+        pose2 >= rig->numPoses)
+    {
+        return;
+    }
+    const float b = pose1 == pose2 ? 0.f : za::clamp(blend, 0.f, 1.f);
+    rigpose::Rigid posed[ragdoll::maxBones], kick[ragdoll::maxBones];
+    for(int i = 0; i < rig->numBones; i++)
+    {
+        const rigpose::Rigid k1 = rigpose::key(*rig, pose1, i), k2 = rigpose::key(*rig, pose2, i);
+        posed[i].rot = glm::slerp(k1.rot, k2.rot, b);
+        posed[i].pos = glm::mix(k1.pos, k2.pos, b);
+    }
+    const bool turned = hitreact::bonesWanted(e) && hitreact::boneTurns(e, *rig, posed, kick);
+    rigstudio::drawn(e, rig->numBones, posed, turned ? kick : nullptr);
+}
+
 // Hit reactions (vr_hitreact.cpp; vr_hit_react 1): a rigged monster's bones kicked, whatever Model Animation is: 3 rows a
 // bone after its swings, each the bone's kick less no kick (the delta its posed vertices take, from their rest places),
 // added whole by the shader (RigKick; Smooth.w 2 + their first row). Not smoothed (`on` 0), it is drawn on Quake's
@@ -1352,6 +1374,10 @@ void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo
     int channel, int on, int smooth[4], float weights[4])
 {
     const auto* hdr = static_cast<const aliashdr_t*>(aliashdr);
+    if(e->model && rigstudio::wantsDrawn(e))
+    {
+        studioDrawn(e, pose1, pose2, zeroblend ? 0.f : blend); // (the Rig Studio's overlays on the pose drawn: rigqol)
+    }
     // (an armed grunt's arms on its weapon's grips too: hitreact::armsWanted)
     if(zeroblend || !e->model || hdr->poseverttype != aliashdr_t::PV_QUAKE1 || VR_IsViewEntity(e) || pose1 < 0 ||
         pose1 >= hdr->numposes || pose2 < 0 || pose2 >= hdr->numposes || (!hitreact::bonesWanted(e) && !rigseq::wants(e)))

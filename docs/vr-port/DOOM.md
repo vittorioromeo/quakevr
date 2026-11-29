@@ -12,7 +12,7 @@ touchscreen), `Quake/vr/doom/` (the DLL's interface and glue), `Quake/vr/externa
 
 ## How to play
 
-1. VR Settings > *Doom on the Wrist Gadget* (or Wrist Gadget > *Doom*, or the console: `vr_doom`; bindable) > *Open or
+1. Options > *Doom on the Wrist Gadget* (or Wrist Gadget > *Doom*, or the console: `vr_doom`; bindable) > *Open or
    Close Doom*. The gadget's screen shows Doom instead of the HUD; Freedoom's title (or your own DOOM's) starts.
 2. Raise the gadget and look at it (half a second): Doom has the focus. The gadget hand's stick walks and turns,
    trigger fires (in Doom's menu: selects; a question: yes), grip opens doors (in the menu: back), X next weapon (a question: no), Y Doom's menu, stick

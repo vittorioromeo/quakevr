@@ -19,18 +19,18 @@
         row(opt::vr_menu_version),
         row(opt::vr_update_check),
         row(opt::vr_discord),
-        row(opt::vr_menu_flat_shortcuts),
         row(opt::vr_menu_flat_vr_style),
         row(opt::vr_menu_flat_scale),
         command("Reset Flat Menu Panel", "vr_menu_zoom reset flat")
             .help("The flat screen's VR menu panel back to its shipped size, in the window's middle."),
-        row(opt::vr_menu_main_mods),
+        // (Ironwail's niche desktop extras, from Options > HUD, Haptics and Sound: optfix)
+        classic("OPT_PIXELASPECT").flatOnly()
+            .help("Square pixels, or 5:6 tall ones as Quake's 320x200 screens had (menus and HUD only)."),
+        classic("OPT_SHOWSPEED").flatOnly().help("Your speed, under the crosshair."),
         row(opt::vr_menu_fine_step),
         row(opt::vr_menu_section_gap),
         open("Menu Look", pageIndex(pageMenuLook)).help("Headers, folding sections, footers, highlights and gaps."),
-        row(opt::vr_menu_vr_style),
         open("Laser Hue: Colours", pageIndex(pageColours)).help("Every hue is on HUD and Menus > Colours."),
-        row(opt::vr_menu_recolor),
         row(opt::vr_menu_recolor_strength),
         hueSlider("Red Hue", vr_menu_recolor_hue).help("With Blood Red Menus: the hue they turn to. 0 red, the banner's (as shipped); 345 crimson, 20 a fiery red-orange. Player's: the Player Effects Hue."),
         row(opt::vr_menu_recolor_saturation),
@@ -60,24 +60,18 @@
         header("Settings Pages"),
         row(opt::vr_menu_section_gap),
         row(opt::vr_menu_header_scale),
-        row(opt::vr_menu_fold),
         row(opt::vr_menu_fold_time),
         command("Unfold Every Section", "vr_menu_folded \"\"").help("Every page's folded sections open again."),
         row(opt::vr_menu_minor_scale),
         row(opt::vr_menu_minor_alpha),
-        row(opt::vr_menu_hl_fit),
         row(opt::vr_menu_wheel_scroll),
         row(opt::vr_menu_flash_time),
         row(opt::vr_menu_flash_strength),
         header("Main Menu"),
         row(opt::vr_menu_main_gap),
-        row(opt::vr_menu_big_hl),
-        row(opt::vr_menu_big_hl_scale),
         row(opt::vr_menu_big_hl_alpha),
         header("Run Setup"),
-        row(opt::vr_runsetup_groups),
         row(opt::vr_runsetup_big),
-        row(opt::vr_menu_icons),
         row(opt::vr_menu_icon_size),
         row(opt::vr_menu_icon_dim),
         row(opt::vr_menu_icon_gap),
@@ -86,7 +80,6 @@
         row(opt::vr_menu_group_scale),
         row(opt::vr_menu_group_gap),
         row(opt::vr_menu_group_indent),
-        row(opt::vr_menu_group_tags),
         header("Shortcut Buttons"),
         row(opt::vr_menu_toolbar_groups),
     };
@@ -314,6 +307,10 @@
                   "A key that is both a flat key and a bind is marked !: in flat play the flat key wins."),
         action("Reset Flat Keys", []() { VR_FlatKeysReset(); })
             .help("Every flat key (Options > Controls, the Quake VR (flat screen) group) back to its default."),
+        // (Ironwail's niche mouse rows, from Options > Keyboard, Mouse and Controller: optfix)
+        classic("OPT_ALWAYSMLOOK").flatOnly().help("The mouse looks around (off: it moves you forward and back)."),
+        classic("OPT_LOOKSTRAFE").flatOnly().help("With the mouse look key held, the mouse steps sideways."),
+        classic("OPT_LOOKSPRING").flatOnly().help("The view springs back to level when you let go of the mouse look key."),
         row(opt::vr_flat_aim_mode),
         row(opt::vr_flat_aim_zoom),
         row(opt::vr_flat_zoom_centre),
@@ -1339,7 +1336,7 @@ void resetHandMoves()
 
 [[nodiscard]] za::Vector<Item> pageGraphics();
 
-// VR Settings > Graphics Presets (vr_gfxpresets.cpp): the presets, My Settings, and which the settings match now.
+// Options > Graphics Presets (vr_gfxpresets.cpp): the presets, My Settings, and which the settings match now.
 [[nodiscard]] za::Vector<Item> pageGraphicsPresets()
 {
     return {
@@ -2002,6 +1999,11 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_particle_retro_halfres_pixels),
         open("Decals and Gib Blood: Gore", pageIndex(pageGore)).help("Decals and the gibs' blood are on Gore."),
         row(opt::vr_weapon_morph_time),
+        header("Quake Renderer"), // (Ironwail's niche renderer rows, from Options > Display and Graphics: optfix)
+        classic("OPT_SOFTEMU_MDL").bothModes()
+            .help("8-bit Mode only: models' vertices snapped and wobbling like the software renderer's."),
+        classic("OPT_FSAA_MODE").bothModes()
+            .help("How Antialiasing smooths edges: plain multisampling, or also the edges of see-through textures."),
     };
 }
 

@@ -367,11 +367,11 @@ board(N.join(["Stand in the middle of your play space", "and follow the words in
               "your height, then your body."]), 0, TEXT_Y, 122, 270, "0.33")
 MENU = menu_paths.load()
 board(N.join(["Again later, from the menus:",
-              "Height: " + menu_paths.board("VR Settings - Height and Hand Calibration", "Set Height Now", entries=MENU),
+              "Height: " + menu_paths.board("Options - Height and Hand Calibration", "Set Height Now", entries=MENU),
               "Body: " + menu_paths.board("Body Calibration", entries=MENU)]), 0, TEXT_Y, 100, 270, "0.28")
 board(N.join(["Hands: " + menu_paths.board("Hand/Gun Calibration", entries=MENU),
               "Seated? " + menu_paths.board("Body Calibration", cvar="vr_bodycal_seated", entries=MENU),
-              "Look: " + menu_paths.board("VR Settings - Player Appearance", entries=MENU)]),
+              "Look: " + menu_paths.board("Options - Player Appearance", entries=MENU)]),
       0, TEXT_Y, 78, 270, "0.28")
 board("Blood edge sizes: " + menu_paths.board("Blood Feedback", entries=MENU), 0, TEXT_Y, 60, 270, "0.23")
 # over the doorway, where it leads: "{calibration exit}" is VR TUTORIAL at a first start (QC changelevel_touch sends it

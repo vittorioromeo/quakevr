@@ -3,7 +3,7 @@
 build's own command lines (the clang-cl tracking log of ironwail.vcxproj), for clang-tidy, clangd and
 clang-include-cleaner (docs/vr-port/BUILD_SPEED.md, "Linting and dead code").
 
-MSBuild has no compile_commands.json export; its tracking log (Build-ironwail/x64/<config>/ironwail.tlog/
+MSBuild has no compile_commands.json export; its tracking log (Build-ironwail/x64/<config>/obj/ironwail.tlog/
 clang-cl.command.1.tlog) holds every file's exact clang-cl options. The precompiled header options (/Yu, /Yc, /Fp) are
 dropped (a tool parses the forced-include header instead of loading clang-cl's .pch), as are the object and PDB paths,
 /c and /WX (a tool's own warnings must not become errors that stop it).
@@ -29,7 +29,7 @@ def main():
     ap.add_argument('--out', default=os.path.join(REPO, 'compile_commands.json'))
     ap.add_argument('--clang-cl', default='F:/VS2026/VC/Tools/Llvm/x64/bin/clang-cl.exe')
     a = ap.parse_args()
-    tlog = os.path.join(VS, 'Build-ironwail', 'x64', a.config, 'ironwail.tlog', 'clang-cl.command.1.tlog')
+    tlog = os.path.join(VS, 'Build-ironwail', 'x64', a.config, 'obj', 'ironwail.tlog', 'clang-cl.command.1.tlog')
     if not os.path.isfile(tlog):
         sys.exit(f'compile_db: no {tlog}: build the {a.config} configuration first')
     entries = []

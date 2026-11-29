@@ -26,6 +26,7 @@
 #include "vr_mem.hpp"
 #include "vr_menu.hpp"
 #include "vr_menuui.hpp"
+#include "vr_vkeyboard.hpp"
 #include "vr_panel.hpp"
 #include "vr_body.hpp"
 #include "vr_profile.hpp"
@@ -539,6 +540,7 @@ void drawInEye(const hands::State& s, bool headText)
         drawCanvas(gfx::sceneViewProjection() * quad(corner, xAxis, yAxis), wholeCanvas, noMask, menuCanvas(order[k]));
     }
     panelInEyesTime = realtime;
+    vkeyboard::drawInEye(s); // the floating keyboard under the menu's panel
     menuui::drawInEye(s); // the laser pointer, over the panel
 }
 
@@ -822,6 +824,8 @@ extern "C" void VR_End2D(void (*windowHud)())
             visor::renderPanels(); // (flatscreen play's visor HUD: its panels' images, shown in the next frame's view)
             VR_FlatSeatPanels();   // (the toolgun's panel, the holster menu, the weapon wheel)
         }
+        vkeyboard::render();   // (the floating keyboard over the window's foot: a gamepad's, vr_keyboard_flat)
+        vkeyboard::drawFlat();
         menuui::drawPadCursor(); // (a gamepad's cursor over the menus: vr_menuui.cpp, padflat; seat 1's full menu)
         return;
     }
@@ -831,6 +835,7 @@ extern "C" void VR_End2D(void (*windowHud)())
     // Back to the window, with the HUD and the 2D layer over the mirrored eye.
     gfx::endCanvas();
     renderMenuPanels(); // (the menu panels after the first, MULTI_MENU.md)
+    vkeyboard::render(); // the floating keyboard's image, shown in the eyes next frame
     gadget::renderScreen(); // shown in the eyes next frame, as the canvas
     if(centerPanelOn()) // (the centre print's panel, likewise: while it is up or fading)
     {

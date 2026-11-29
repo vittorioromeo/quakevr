@@ -870,13 +870,20 @@ int VR_CenterPrintOnVisor (const char *text, float alpha);	// SCR_CheckDrawCente
 int VR_GameSound (int entnum, struct sfx_s *sfx);		// CL_ParseStartSoundPacket: nonzero when the wrist gadget plays it instead (its notification)
 
 // Menu (menu.c).
-void VR_Menu_Open (void);								// Options > VR Settings
+void VR_Menu_Open (void);								// Options (the merged Options: the VR menu's root page; menu.c M_Menu_Options_f)
+int M_Options_IdOf (const char *id);					// menu.c (menumerge): Ironwail's option "OPT_GAMMA"'s number, -1 none
+const char *M_Options_Name (int id);					// menu.c: its label in Ironwail's Options
+int M_Options_Value (int id, char *buf, int size, float *frac);	// menu.c: its value as drawn: 0 text, 1 bar (*frac), 2 switch
+void M_Options_Adjust (int id, int dir);				// menu.c: left (-1) or right (+1) on it
+qboolean M_SetSliderValue (int option, float f);		// menu.c: a bar's option set from where on the bar (0..1): the mouse's drag
+qboolean M_Options_Opens (int id);						// menu.c: it opens a screen or does something (enter: M_Options_Enter)
+void M_Options_Enter (int id);							// menu.c: enter on it
+qboolean M_Options_Enabled (int id);					// menu.c: it can be changed now (not a seat 2-4's machine setting...)
 void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced Options) row: Back returns there
 void VR_NavJump (int state);							// a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
 void VR_NavEntered (int state, int previous);			// M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in
 int VR_NavBack (int state);								// its Back: nonzero if it went back where the jump came from
-int VR_MenuMainShowsMods (void);
-int VR_MenuMouseOnButtons (float x, float y);			// M_Mousemove: the spot (menu x, y) on one of the corner's buttons (the menu's rows left alone)						// M_Main_Draw: the main menu's Mods row asked for (vr_menu_main_mods)
+int VR_MenuMouseOnButtons (float x, float y);			// M_Mousemove: the spot (menu x, y) on one of the corner's buttons (the menu's rows left alone)
 void VR_StartTutorial (void);							// the main menu's VR Tutorial, confirmed: as the Play page's Tutorial (its map's command queued)
 void VR_StartHub (void);								// the main menu's VR Hub, confirmed: as the Play page's VR Hub (vr_campaign_hub: vrstart)
 void VR_OpenMapLibrary (void);							// Single Player > Map Library: the map browser page (vr_menu_maps.inc)
@@ -923,7 +930,6 @@ void VR_MenuScrollbarState (int state, int trackTop, int trackBottom); // the ne
 int VR_MenuDrawTextBox (int x, int y, int width, int lines); // M_DrawTextBox: a panel
 int VR_MenuDrawHighlight (int cx, int cy);				// M_DrawArrowCursor: the selected row's highlight; nonzero: no cursor (the corner's buttons have the selection)
 void VR_MenuDrawBigHighlight (float x0, float x1, float yc, float half); // Menu Look: a big-letter menu's selected row's soft bar (vr_menu_big_hl)
-float VR_MenuBigGrow (void);								// Menu Look: the main menu's selected row's size (vr_menu_big_hl_scale)
 int VR_MenuWheelRows (int visible);						// the rows a wheel notch scrolls a list with a scroll bar (vr_menu_wheel_scroll; 0: off)
 float VR_MenuMainGap (void);								// Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
 int VR_MenuDrawButton (int x0, int x1, int y, int selected);	// M_Confirm's buttons (x0..x1 across, the label's row y): the VR menu style's; nonzero if drawn

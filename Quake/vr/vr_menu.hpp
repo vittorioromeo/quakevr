@@ -29,8 +29,6 @@ void selectInstance(int instance);
 bool openInstance();
 // A panel other than the first closed (its Close Panel button, Back from its first page); the first focused if it was.
 void closeInstance(int instance);
-// The panels other than the first closed, the first focused (Back to game, the menu closing any way).
-void closeExtraInstances();
 // Once a frame and before drawing: the panels put right after the menu closed, or a panel other than the first left the
 // VR pages for one of Quake's menus (that opens on the first panel).
 void tidyInstances();
@@ -40,7 +38,7 @@ void drawInstance(int instance);
 void panels_f();
 
 // The path to a VR Settings page from Quake's main menu, the fewest links from the VR Settings or the Advanced Options
-// by the labels the player reads on the way ("Options > VR Settings > ...", "Advanced Options > Movement > Locomotion"; the
+// by the labels the player reads on the way ("Options > Options > ...", "Advanced Options > Movement > Locomotion"; the
 // main menu's Advanced Options row and the corner's button open those); `spec` is the page's title,
 // or "<title> > <row label>" for a row on it. False when no page has that title, no link reaches it, or it has no row of
 // that label (the menus changed: the calibration room's boards, vr_setup.hpp).
@@ -81,7 +79,7 @@ void press_f();
 [[nodiscard]] int bodyCalibrationPage();
 [[nodiscard]] int appearancePage(); // Player Appearance's number (menu_vr <page>: vr_seat_opts_test)
 [[nodiscard]] int coloursPage();    // Colours' (the Player Effects Hue)
-[[nodiscard]] int hudPage();        // splitmenu2: VR Settings > HUD, Haptics and Sound's (its hue row too)
+[[nodiscard]] int hudPage();        // splitmenu2: Options > HUD, Haptics and Sound's (its hue row too)
 [[nodiscard]] int settingsPage();   // ... VR Settings' own (the corner's VR Settings button opens it)
 [[nodiscard]] int doomPage();       // ... Doom on the Wrist Gadget's (a link of the HUD page)
 // splitmenu2 (vr_seat_menupad_test): the current page's row of `var` (or labelled `label`) as shown: its index and its
@@ -164,8 +162,25 @@ void randomAppearance_f(); // vr_appearance_random: a random skin tone, gloves a
 void markSeatPrefPages();
 void sliderStep_f(); // vr_menu_slider_step <cvar> <steps> [fine]: steps a slider as the menu's keys do (tests)
 
-// Console (the corner's button): Quake's console with a keyboard, from any menu (vr_menu_console.inc).
+// Console (the corner's button): Quake's console in the menus, typed into with the floating keyboard, from any menu
+// (vr_menu_console.inc).
 void openConsole();
+
+// The VR pages' text fields the floating keyboard types into (vr_vkeyboard.cpp): the current page's (None: not a VR page,
+// or a page without one), a field's text, and its text set (the keyboard's history row: the results again). Console: the
+// console's own line (key_lines[edit_line], shared with the drop-down console).
+enum class TextField
+{
+    None,
+    Search,
+    Console,
+    Maps,
+};
+[[nodiscard]] TextField textField();
+[[nodiscard]] za::String fieldText(TextField field);
+void setFieldText(TextField field, const char* text);
+// A letter typed on the floating keyboard where no field takes it: the Search page, the letter typed into its box.
+void typeIntoSearch(char ch);
 
 // Map Library (the corner's Maps button, and Single Player > Map Library): the map browser page (vr_menu_maps.inc).
 void openMaps();

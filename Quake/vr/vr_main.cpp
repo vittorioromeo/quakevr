@@ -20,8 +20,7 @@
 #include "vr_armourdata.hpp"
 #include "vr_armourstudio.hpp"
 #include "vr_reloadstudio.hpp"
-#include "vr_dazzledata.hpp"
-#include "vr_dazzlestudio.hpp"
+#include "vr_dazzletest.hpp"
 #include "vr_humlook.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_mapstyle.hpp"
@@ -127,6 +126,7 @@
 #include "vr_scenario.hpp"
 #include "vr_lightstyle.hpp"
 #include "vr_menuui.hpp"
+#include "vr_vkeyboard.hpp"
 #include "vr_motion.hpp"
 #include "vr_zancle.hpp"
 #include "vr_holstersetup.hpp"
@@ -1604,6 +1604,12 @@ void haptics::pulse(int hand, float seconds, float amplitude, float hz)
     {
         be->haptic(hand, seconds, hz, amplitude);
     }
+    else if(!be && !vr_disablehaptics.value && hand >= 0 && hand < HAND_COUNT)
+    {
+        // No headset: a gamepad's motors (in_sdl.c), the off hand's the low one, scaled by Vibration Strength as the
+        // controllers are (optfix: one row for both modes)
+        IN_HapticPulse(hand == HAND_OFF ? 0 : 1, seconds, amplitude * za::max(vr_haptics_strength.value, 0.f));
+    }
 }
 
 void haptics::meet()
@@ -2343,8 +2349,7 @@ extern "C" void VR_Init()
     agarmor::init();   // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
     armourdata::init();   // the armour's hand tweaks, quakevr/data/armour.txt (vr_armourdata.cpp): read; vr_armour_reload, _print
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
-    dazzledata::init();   // the dazzle shield's per-kind tweaks, quakevr/data/dazzle.txt (vr_dazzledata.cpp): vr_dazzle_load, _save
-    dazzlestudio::init(); // the Dazzle Studio (vr_dazzlestudio.cpp): vr_dazzlestudio [open|close|toggle|test]
+    dazzletest::init();   // the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp): vr_rigstudio_test_dazzle, _dazzlesweep
     VR_RegisterPackStatus();
     VR_RegisterContinue();
     Cmd_AddCommand("vr_adgun_models", adguns::info_f); // AD support: the AD soldiers' gun models (vr_adguns.cpp)
@@ -2361,6 +2366,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_prop_heads", props::heads_f); // the monster heads' prop slots and their weights (vr_props.cpp)
     Cmd_AddCommand("vr_gloves_reload", render::glovesReload_f); // the gloves' painted leather read again (vr_render.cpp)
     VR_FileCacheRegisterCommands();
+    vkeyboard::registerCommands(); // vr_keyboard_test, _reset, _info (vr_vkeyboard.cpp)
     bindsetup::registerCommands(); // menu_bindsetup, vr_bindsetup_print/_test/_detect_test (vr_bindsetup.cpp)
     jobs::registerCommands();
     animsmooth::registerCommands();
@@ -2415,6 +2421,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_menu_preset_cycle_test", menu::presetCycleTest_f);
     Cmd_AddCommand("vr_menu_search_filter_test", menu::searchFilterTest_f);
     Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
+    Cmd_AddCommand("vr_menu_layout_test", menuui::layoutTest_f);
     Cmd_AddCommand("vr_menu_stop_test", menu::stopTest_f);
     Cmd_AddCommand("vr_tips_reset", tips::reset_f);
     Cmd_AddCommand("vr_tips_test", tips::test_f);
@@ -2641,7 +2648,7 @@ extern "C" void VR_Shutdown()
     waveeditor::shutdown();
     armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
     reloadstudio::shutdown(); // (likewise)
-    dazzlestudio::shutdown(); // (likewise; its subject removed)
+    dazzletest::shutdown(); // (a running Dazzle Shield test stopped: its subject removed, the pose keys put back)
     weaponstudio::shutdown(); // (its window closed, its preview humanoid let go)
     rigstudio::shutdown(); // (the studio closed: its settings put back; ImGui let go, the GL context still there)
     doom::shutdown(); // Doom's settings saved, qvr_doom.dll unloaded
@@ -2832,10 +2839,11 @@ extern "C" void VR_BeginFrame()
         ragtool::clientFrame(); // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
-        dazzlestudio::frame(); // vr_dazzlestudio: the dazzle shield's per-kind tweaks (vr_dazzlestudio.cpp; likewise)
+        dazzletest::frame(); // vr_rigstudio_test_dazzle, _dazzlesweep: a running Dazzle Shield test's step (vr_dazzletest.cpp; headless)
         rigstudio::clientFrame(); // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
         waveeditor::clientFrame(); // vr_waveeditor: likewise (never both: it won't open with the studio's up)
         weaponstudio::clientFrame(); // vr_weaponstudio: likewise (flat screen: its own window; never with the other two)
+        vkeyboard::frame(); // the floating keyboard: the field typed into followed, vr_keyboard_test's step
     }
 
     // Update the hands now, before the move is built (it carries the aim in the view angles).
@@ -3239,6 +3247,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::blender::frame(); // vr_blender_link: the Blender add-on's Show in Game (vr_blender.cpp)
     qvr::armourstudio::frame(); // armour.txt read again when it changed (vr_armour_watch); the Armour Studio's sliders and subject
     qvr::humlook::studioFrame(); // the Texture Studio: its sliders laid into the recolours' table, its strokes (vr_humstudio.cpp)
+    qvr::humlook::testFrame(); // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::mapinstall::poll(); // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::mpdownload::poll(); // a server's map package: mounted or installed, then joined again (vr_mpdownload.cpp)
     qvr::relight::poll(); // the in-game relighting's light process: its progress, its result (vr_relight.cpp)

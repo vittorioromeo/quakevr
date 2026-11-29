@@ -448,7 +448,5 @@ struct BotPoseOut
     int swingPhase{0}; // the main hand's swing: 0 none, 1 the windup (strikes nothing), 2 the strike and after it
 };
 void poseBot(const BotPoseIn& in, BotPoseOut& out);
-// The overhead swing's strike's middle, seconds from its start (vr_flat_swing_wind + _top + half of _strike).
-[[nodiscard]] float swingStrikeMiddle();
 
 } // namespace qvr::flatplay

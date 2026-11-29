@@ -444,6 +444,40 @@ za::Vector<HandPart> sinkParts; // seat-shared: likewise
     return worst;
 }
 
+// grabrepose: vr_flat_grab_repose_probe: each hand laid on what it holds with Grab / Pull, since this last ran (then cleared):
+// the frames and re-poses (vr_flat_grab_repose), its turn off the hold pose at most, its palm's facing away from the eyes
+// (1 away, -1 towards) at least and on average, its palm off the surface at most, and a frame's move and turn on the thing at
+// most (grabrepose_test.sh).
+void flatGrabReposeProbe_f()
+{
+    if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "move"))
+    {
+        // (A test aid: the next frame each laid hand moves to its best other place, whatever its margin.)
+        limbEase()[0].layForce = limbEase()[1].layForce = true;
+        Con_Printf("flat grab repose: moving\n");
+        return;
+    }
+    for(int hand = 0; hand < 2; hand++)
+    {
+        LimbEase& e = limbEase()[hand];
+        const char* name = hand == HAND_MAIN ? "main" : "off";
+        if(e.probeFrames <= 0)
+        {
+            Con_Printf("flat grab repose: %s hand: not laid\n", name);
+        }
+        else
+        {
+            Con_Printf("flat grab repose: %s hand: %d frames laid, %d re-poses; wrist %.1f deg; palm away %.2f (mean %.2f)\n",
+                name, e.probeFrames, e.probeMoves, e.probeWrist, e.probePalm, e.probePalmSum / e.probeFrames);
+            Con_Printf("flat grab repose: %s hand: gap %.2f cm; jump %.2f cm %.1f deg\n", name, e.probeGap, e.probeJump, e.probeJumpTurn);
+        }
+        e.probeFrames = e.probeMoves = 0;
+        e.probeWrist = e.probeGap = e.probeJump = e.probeJumpTurn = 0.f;
+        e.probePalm = 2.f;
+        e.probePalmSum = 0.0;
+    }
+}
+
 void ragdollHandProbe_f()
 {
     const float cm = 100.f / units::metresToUnits();
@@ -1869,6 +1903,7 @@ void qvr::view::registerDiagCommands()
     Cmd_AddCommand("vr_grasp_dump", graspDump_f);
     Cmd_AddCommand("vr_grasp_bench", graspBench_f);
     Cmd_AddCommand("vr_ragdoll_hand_probe", ragdollHandProbe_f);
+    Cmd_AddCommand("vr_flat_grab_repose_probe", flatGrabReposeProbe_f); // flat H hands re-posed on what they hold (grabrepose)
     Cmd_AddCommand("vr_hold_arm_probe", holdArmProbe_f); // hands on held limbs and dragged props kept on their arms (flathold3)
     Cmd_AddCommand("vr_agrunt_weapon_probe", agruntWeaponProbe_f);
     Cmd_AddCommand("vr_grasp_sweep", graspSweep_f);

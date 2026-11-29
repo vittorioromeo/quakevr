@@ -41,8 +41,6 @@ enum m_state_e {
 	m_keys,
 	m_calibration,
 	m_gamepad,
-	m_mods,
-	m_modinfo,
 	m_help,
 	m_quit,
 	m_lanconfig,
@@ -109,8 +107,6 @@ qboolean M_ForcedUnderwater (void);
 void M_ServerLost (const char *reason);	// QVR: (B16) the server browser opened with why the game ended (a vanished server: cl_main.c)
 void M_ToggleMenu_f (void);
 
-void M_RefreshMods (void);
-void M_OnModInstall (const char *name);
 
 void M_Menu_Main_f (void);
 void M_Menu_Autosaves_f (void);	// QVR: Load Autosave (menu_autosaves; "menu_autosaves death": the death menu)

@@ -295,6 +295,30 @@ static int Con_MaxBackscroll (void)
 	return q_max (0, con_used - q_max (con_layout.rows, 1));
 }
 
+// QVR (vrkeyboard): a headset's laser on the console's panel stands in for the desktop mouse (Con_VRPointer, from
+// vr/vr_menuui.cpp): its window position while on, else SDL's mouse.
+static qboolean	con_vrpointer;					// seat-shared: the one console's, the headset's laser
+static int		con_vrpointerx;					// seat-shared: as con_vrpointer
+static int		con_vrpointery;					// seat-shared: as con_vrpointer
+
+void Con_VRPointer (qboolean on, int x, int y)
+{
+	con_vrpointer = on;
+	con_vrpointerx = x;
+	con_vrpointery = y;
+}
+
+static void Con_PointerState (int *x, int *y)
+{
+	if (con_vrpointer)
+	{
+		*x = con_vrpointerx;
+		*y = con_vrpointery;
+		return;
+	}
+	SDL_GetMouseState (x, y);
+}
+
 static void Con_ScreenToCanvas (int x, int y, int *outx, int *outy)
 {
 	drawtransform_t	transform;
@@ -711,6 +735,29 @@ static void Con_ButtonRect (int b, int *x0, int *x1, int *y0, int *y1)
 	*y1 = con_layout.bartop + 12;
 }
 
+// QVR (vrkeyboard): button `arg`'s (con_buttonargs: "clear", "timestamps"...) middle in window pixels, for the
+// tests; false when the console is not down or there is no such button.
+qboolean Con_ButtonWindowCentre (const char *arg, int *x, int *y)
+{
+	drawtransform_t t;
+	int b, x0, x1, y0, y1;
+	float px, py;
+	Con_UpdateLayout ();
+	if (con_vislines <= 0)
+		return false;
+	for (b = 0; b < CB_COUNT && strcmp (con_buttonargs[b], arg); b++)
+		;
+	if (b >= CB_COUNT)
+		return false;
+	Con_ButtonRect (b, &x0, &x1, &y0, &y1);
+	Draw_GetCanvasTransform (CANVAS_CONSOLE, &t);
+	px = (x0 + x1) * 0.5f * t.scale[0] + t.offset[0];
+	py = (y0 + y1) * 0.5f * t.scale[1] + t.offset[1];
+	*x = glx + (int) ((px + 1.f) * 0.5f * glwidth);
+	*y = gly + (int) ((1.f - py) * 0.5f * glheight);
+	return true;
+}
+
 static int Con_ButtonsRight (void)
 {
 	int x0, x1, y0, y1;
@@ -802,7 +849,7 @@ static void Con_SetMouseState (conmouse_t state)
 	// on the button pressed runs it
 	if (state == CMS_PRESSED || con_uipress.kind != CUI_NONE)
 	{
-		SDL_GetMouseState (&x, &y);
+		Con_PointerState (&x, &y);
 		Con_ScreenToCanvas (x, y, &con_clickx, &con_clicky);
 		if (state == CMS_PRESSED)
 			con_uipress = Con_HitUI (con_clickx, con_clicky);
@@ -835,7 +882,7 @@ static void Con_SetMouseState (conmouse_t state)
 	switch (state)
 	{
 	case CMS_PRESSED:
-		SDL_GetMouseState (&x, &y);
+		Con_PointerState (&x, &y);
 		Con_ScreenToCanvas (x, y, &con_clickx, &con_clicky);
 		Con_CanvasToOffset (con_clickx, con_clicky, &pos, CT_NEAREST);
 
@@ -955,7 +1002,7 @@ Con_ForceMouseMove
 void Con_ForceMouseMove (void)
 {
 	int x, y;
-	SDL_GetMouseState (&x, &y);
+	Con_PointerState (&x, &y);
 	Con_Mousemove (x, y);
 }
 

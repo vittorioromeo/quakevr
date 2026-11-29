@@ -56,12 +56,12 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)Build-$(ProjectName)\bin\$(PlatformShortName)\$(Configuration)\</OutDir>
-    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\</IntDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="('$(Configuration)|$(Platform)'=='Release|x64' or '$(Configuration)|$(Platform)'=='Release-Tracy|x64' or '$(Configuration)|$(Platform)'=='Release-TracyFull|x64' or '$(Configuration)|$(Platform)'=='ReleaseLTO|x64')">
     <OutDir>$(SolutionDir)Build-$(ProjectName)\bin\$(PlatformShortName)\$(Configuration)\</OutDir>
-    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\</IntDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -377,6 +377,7 @@
     <ClInclude Include="..\..\Quake\thirdparty\imgui\imgui_impl_opengl3_loader.h" />
   </ItemGroup>
   <Import Project="quakevr.props" /><!-- QVR -->
+  <Import Project="quakevr.cache.props" /><!-- QVR: the opt-in compile cache (QvrSccache) -->
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
     <!-- QVR: qvr_checks (the source checks) -->
@@ -390,23 +391,7 @@
     <QvrQcNoTests Condition="'$(QvrQcNoTests)'=='' and '$(QvrReleaseVersion)'!=''">1</QvrQcNoTests>
     <QvrGameDefs Condition="'$(QvrQcNoTests)'=='1'">QVR_NO_TESTS;</QvrGameDefs>
   </PropertyGroup>
-  <ItemGroup>
-    <ClCompile Include="..\..\Quake\game\**\*.cpp">
-      <CompileAs>CompileAsCpp</CompileAs>
-      <AdditionalOptions>/clang:-std=c++23 -Wno-overriding-option -Wno-unused-command-line-argument /clang:-ffp-contract=off %(AdditionalOptions)</AdditionalOptions>
-      <LanguageStandard_C></LanguageStandard_C>
-      <AdditionalIncludeDirectories>..\..\Quake\game;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>$(QvrGameDefs)%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles></ForcedIncludeFiles>
-      <ExceptionHandling>false</ExceptionHandling>
-      <ObjectFileName>$(IntDir)game\</ObjectFileName>
-      <!-- (no /Fa: clang-cl writes an assembly listing for every file it is given, 12 GB for these, qcconv2) -->
-      <AssemblerListingLocation></AssemblerListingLocation>
-      <AssemblerOutput>NoListing</AssemblerOutput>
-    </ClCompile>
-    <ClInclude Include="..\..\Quake\game\*.h" />
-  </ItemGroup>
+  <!-- (the game code's items: quakevr.props, the qvr-items list of Quake/game) -->
   <Target Name="QvrGameObjDir" BeforeTargets="ClCompile">
     <MakeDir Directories="$(IntDir)game" />
   </Target>

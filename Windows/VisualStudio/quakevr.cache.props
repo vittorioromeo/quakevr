@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A compile cache for every project of the solution (docs/vr-port/BUILD_SPEED.md, "sccache"), off unless asked for:
+     /p:QvrSccache=<folder> where <folder>\clang-cl.exe is a copy of sccache.exe (its masquerade mode: it finds the real
+     clang-cl.exe on the toolset's PATH, VS 2026's LLVM, and asks its server for a cached object first). The kit's
+     build.sh sets it up when C:\OHWorkspace\tools\sccache has sccache.exe (and runs one server per tree); without the
+     folder, or without that file in it, nothing here applies and the build is the plain clang-cl one.
+     With it, the objects don't name the tree they were built in, so another tree (another worktree, his checkout) gets
+     a byte-identical object from the cache: the tree's path mapped to "." in the debug info, __FILE__ and the MSVC
+     anonymous-namespace names (-ffile-prefix-map), the debug compile folder ".", no command line in the CodeView
+     records, no time stamp in the object (/Brepro). The debugger then finds sources relative to the tree, which is why
+     this stays off for a Visual Studio build. Imported by each project after Microsoft.Cpp.props (the toolset sets
+     CLToolExe there; CLToolPath is left empty by it). -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Condition="'$(QvrSccache)'!='' and Exists('$(QvrSccache)\clang-cl.exe')">
+    <QvrSccacheOn>true</QvrSccacheOn>
+    <CLToolPath>$(QvrSccache)</CLToolPath>
+    <QvrTreeRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))</QvrTreeRoot>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(QvrSccacheOn)'=='true'">
+    <ClCompile>
+      <!-- one clang-cl per file (the ClangCL toolset otherwise compiles a library's files in one call, which a cache
+           can't split) -->
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>%(AdditionalOptions) /Brepro /clang:-ffile-prefix-map=$(QvrTreeRoot)=. /clang:-fdebug-compilation-dir=. /clang:-gno-codeview-command-line</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+</Project>

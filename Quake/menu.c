@@ -116,8 +116,6 @@ void M_Menu_Main_f (void);
 		void M_Menu_Keys_f (void);
 		void M_Menu_Video_f (void);
 		void M_Menu_Gamepad_f (void);
-	void M_Menu_Mods_f (void);
-		void M_Menu_ModInfo_f (const filelist_item_t *item);
 	void M_Menu_Help_f (void);
 	void M_Menu_Quit_f (void);
 
@@ -136,8 +134,6 @@ void M_Main_Draw (void);
 		void M_Keys_Draw (void);
 		//void M_Video_Draw (void);
 		//void M_Gamepad_Draw (void);
-	void M_Mods_Draw (void);
-		void M_ModInfo_Draw (void);
 	void M_Help_Draw (void);
 	void M_Quit_Draw (void);
 
@@ -156,8 +152,6 @@ void M_Main_Key (int key);
 		void M_Keys_Key (int key);
 		//void M_Video_Key (int key);
 		//void M_Gamepad_Key (int key);
-	void M_Mods_Key (int key);
-		void M_ModInfo_Key (int key);
 	void M_Help_Key (int key);
 	void M_Quit_Key (int key);
 
@@ -177,7 +171,6 @@ void M_Main_Mousemove (float cx, float cy);
 		void M_Keys_Mousemove (float cx, float cy);
 		//void M_Video_Mousemove (float cx, float cy);
 		//void M_Gamepad_Mousemove (float cx, float cy);
-	void M_Mods_Mousemove (float cx, float cy);
 	//void M_Help_Mousemove (float cx, float cy);
 	//void M_Quit_Mousemove (float cx, float cy);
 
@@ -197,7 +190,6 @@ char		m_return_reason [256]; // QVR: (netmismatch) 32 before: a refusal's whole 
 
 void M_ConfigureNetSubsystem(void);
 void M_SetSkillMenuMap (const char *name);
-void M_Options_SelectMods (void);
 void M_Menu_LevelsFrom (void); // QVR: Ironwail's Levels from another menu (the main menu's Play Custom Map)
 void M_Options_Init (enum m_state_e state);
 void M_ChooseQuitMessage (void);
@@ -3183,7 +3175,6 @@ void M_Menu_Gamepad_f (void)
 		item (OPT_SNDVOL,				"Sound Volume")					\
 		item (OPT_MUSICVOL,				"Music Volume")					\
 		item (OPT_GAME,					"Game")							\
-		item (OPT_MODS,					"Mods")							\
 		item (SPACER,					"")								\
 		item (OPT_CONSOLE,				"Console")						\
 		item (OPT_DEFAULTS,				"Reset All")					\
@@ -3390,15 +3381,6 @@ struct
 qboolean slider_grab;
 float target_scale_frac;
 
-void M_Options_SelectMods (void)
-{
-	SDL_assert (options_submenus[0].state == m_options);
-	if (m_state == m_options)
-		optionsmenu.list.cursor = OPT_MODS;
-	else
-		optionsmenu.submenu_cursors[0] = OPT_MODS;
-}
-
 static void M_Options_UpdateLayout (void)
 {
 	int height;
@@ -3434,8 +3416,14 @@ static void M_Options_UpdateLayout (void)
 	M_List_Rescroll (&optionsmenu.list);
 }
 
+// QVR: menumerge: the item an Options row of the merged Options adjusts or reads (M_Options_Adjust...), -1: the list's
+static int m_options_override = -1; // seat-shared: set only for one call (M_Options_Adjust, M_Options_Value)
+qboolean M_Options_Enabled (int index);
+
 static int M_Options_GetSelected (void)
 {
+	if (m_options_override >= 0) // QVR: menumerge
+		return m_options_override;
 	return optionsmenu.list.cursor + optionsmenu.first_item;
 }
 
@@ -3446,7 +3434,7 @@ static qboolean M_Options_IsWindows (int index)
 	switch (index)
 	{
 	case OPT_GAMMA: case OPT_CONTRAST: case OPT_VIDEO: case OPT_GRAPHICS: case OPT_MOUSESPEED: case OPT_INVMOUSE:
-	case OPT_SNDVOL: case OPT_MUSICVOL: case OPT_MODS: case OPT_CONSOLE: case OPT_DEFAULTS: case OPT_BUGREPORT:
+	case OPT_SNDVOL: case OPT_MUSICVOL: case OPT_CONSOLE: case OPT_DEFAULTS: case OPT_BUGREPORT:
 	case OPT_UISCALE: case OPT_PIXELASPECT: case OPT_UIMOUSE:
 		return true;
 	default:
@@ -3459,6 +3447,12 @@ static qboolean M_Options_IsEnabled (int index)
 	if ((unsigned int) index >= (unsigned int)optionsmenu.list.numitems)
 		return false;
 	index += optionsmenu.first_item;
+	return M_Options_Enabled (index);
+}
+
+// QVR: menumerge: item `index` (an OPT_* id) can be changed now (the merged Options' rows: vr_menu.cpp Item::Classic)
+qboolean M_Options_Enabled (int index)
+{
 	if ((unsigned int) index >= countof (options_names))
 		return false;
 	if (VR_MenuSeat () > 0 && M_Options_IsWindows (index)) // QVR: splitopts
@@ -3470,6 +3464,12 @@ static qboolean M_Options_IsEnabled (int index)
 	if (index == GPAD_OPT_RUMBLE && !IN_HasRumble ())
 		return false;
 	if (index == OPT_ALPHAMODE && map_checks.value)
+		return false;
+	// QVR: optfix: the status bar's rows do nothing while flatscreen play's visor is the HUD, the centre prints' box
+	// nothing while the visor's popup panel shows them
+	if ((index == OPT_HUDSTYLE || index == OPT_SBALPHA || index == OPT_HUDLEVEL) && VR_VisorOn ())
+		return false;
+	if (index == OPT_CENTERPRINTBG && VR_VisorOn () && Cvar_VariableValue ("vr_flat_visor_centerprint"))
 		return false;
 	if (M_Options_IsGyroId (index))
 	{
@@ -3637,9 +3637,12 @@ void M_Options_Init (enum m_state_e state)
 	M_Options_UpdateLayout ();
 }
 
+// QVR: menumerge (his words 2026-11-30, item 3): one Options, the VR menu's (its root page, vr_menu_settings.inc pageMain),
+// Ironwail's options its rows (M_Options_Value...) and its screens (Display, Key Setup, Controller) opened from there;
+// Back from them comes here. Ironwail's own Options list (m_options) is no longer shown; its submenus' Back comes here.
 void M_Menu_Options_f (void)
 {
-	M_Options_Init (m_options);
+	VR_Menu_Open ();
 }
 
 typedef enum
@@ -4288,6 +4291,59 @@ qboolean M_SliderClick (float cx, float cy)
 	return true;
 }
 
+// QVR: menumerge: Ironwail's options as rows of the merged Options (vr_menu.cpp Item::Classic; docs/vr-port/MENUS.md): an
+// item's value read by drawing it with its drawing caught (M_Options_Value), so the row shows what this menu would.
+static struct
+{
+	qboolean	on;
+	int			kind;	// 0 text, 1 a bar (frac), 2 a switch (frac 0 or 1)
+	float		frac;
+	char		text[64];
+} m_options_capture; // seat-shared: one read at a time, as a row is drawn (the one open menu)
+
+static void M_OptCap_Text (int kind, float frac, const char *str)
+{
+	m_options_capture.kind = kind;
+	m_options_capture.frac = frac;
+	q_strlcpy (m_options_capture.text, str ? str : "", sizeof (m_options_capture.text));
+}
+static void M_OptCap_Print (int x, int y, const char *str)
+{
+	if (m_options_capture.on) M_OptCap_Text (0, 0.f, str); else M_Print (x, y, str);
+}
+static void M_OptCap_PrintWhite (int x, int y, const char *str)
+{
+	if (m_options_capture.on) M_OptCap_Text (0, 0.f, str); else M_PrintWhite (x, y, str);
+}
+static void M_OptCap_PrintAligned (int x, int y, int align, const char *str)
+{
+	if (!m_options_capture.on) M_PrintAligned (x, y, align, str); // (the label: the row has its own)
+}
+static void M_OptCap_Slider (int x, int y, float range, const char *desc)
+{
+	if (m_options_capture.on) M_OptCap_Text (1, CLAMP (0.f, range, 1.f), desc); else M_DrawSlider (x, y, range, desc);
+}
+static void M_OptCap_Checkbox (int x, int y, float value)
+{
+	if (m_options_capture.on) M_OptCap_Text (2, value ? 1.f : 0.f, value ? "On" : "Off"); else M_DrawCheckbox (x, y, value);
+}
+static void M_OptCap_Threshold (int x, int y, float range, qboolean enabled, float live, const char *desc)
+{
+	if (m_options_capture.on) M_OptCap_Text (1, CLAMP (0.f, range, 1.f), desc); else M_DrawThresholdSlider (x, y, range, enabled, live, desc);
+}
+static int M_OptCap_WordWrap (int x, int y, const char *text, int width, int height, qboolean color)
+{
+	if (m_options_capture.on) { M_OptCap_Text (0, 0.f, text); return 0; }
+	return M_PrintWordWrap (x, y, text, width, height, color);
+}
+#define M_DrawThresholdSlider(x, y, r, e, l, s)	M_OptCap_Threshold (x, y, r, e, l, s)
+#define M_PrintWordWrap(x, y, t, w, h, c)		M_OptCap_WordWrap (x, y, t, w, h, c)
+#define M_Print(x, y, s)						M_OptCap_Print (x, y, s)
+#define M_PrintWhite(x, y, s)					M_OptCap_PrintWhite (x, y, s)
+#define M_PrintAligned(x, y, a, s)				M_OptCap_PrintAligned (x, y, a, s)
+#define M_DrawSlider(x, y, r, s)				M_OptCap_Slider (x, y, r, s)
+#define M_DrawCheckbox(x, y, v)					M_OptCap_Checkbox (x, y, v)
+
 static void M_Options_DrawItem (int y, int item)
 {
 	char		buf[256];
@@ -4313,7 +4369,6 @@ static void M_Options_DrawItem (int y, int item)
 	case OPT_GAMEPAD:
 	case OPT_CTRLBIND: // QVR
 	case OPT_VR: // QVR
-	case OPT_MODS:
 	case GPAD_OPT_CALIBRATE:
 		M_Print (x - 4, y, "...");
 		break;
@@ -4702,6 +4757,94 @@ static void M_Options_DrawItem (int y, int item)
 	}
 }
 
+#undef M_Print
+#undef M_PrintWhite
+#undef M_PrintAligned
+#undef M_DrawSlider
+#undef M_DrawCheckbox
+#undef M_DrawThresholdSlider
+#undef M_PrintWordWrap
+
+// QVR: menumerge: the merged Options' rows of Ironwail's options (vr_menu.cpp Item::Classic). The ids by their enum's
+// names ("OPT_GAMMA"), so the VR menu's pages name them without this file's enum.
+static const char *const options_ids[] =
+{
+	#define ADD_OPTION_ID(id, name) #id,
+	OPTIONS_LIST (PP_IGNORE_ARGS, ADD_OPTION_ID, PP_IGNORE_ARGS)
+	#undef ADD_OPTION_ID
+};
+
+int M_Options_IdOf (const char *id)
+{
+	int i;
+	for (i = 0; i < (int) countof (options_ids); i++)
+		if (!strcmp (options_ids[i], id))
+			return i;
+	return -1;
+}
+
+const char *M_Options_Name (int id)
+{
+	return (unsigned int) id < countof (options_names) ? options_names[id] : "";
+}
+
+// Its value as this menu draws it: the text, and 0 (text), 1 (a bar, *frac 0..1) or 2 (a switch, *frac 0 or 1).
+int M_Options_Value (int id, char *buf, int size, float *frac)
+{
+	m_options_capture.on = true;
+	M_OptCap_Text (0, 0.f, "");
+	m_options_override = id; // (its draw asks whether it is selected: never a grabbed slider)
+	M_Options_DrawItem (0, id);
+	m_options_override = -1;
+	m_options_capture.on = false;
+	q_strlcpy (buf, m_options_capture.text, size);
+	*frac = m_options_capture.frac;
+	return m_options_capture.kind;
+}
+
+// Left (-1) or right (+1) on it, as on this menu's row.
+void M_Options_Adjust (int id, int dir)
+{
+	if ((unsigned int) id >= countof (options_names))
+		return;
+	m_options_override = id;
+	M_AdjustSliders (dir);
+	m_options_override = -1;
+}
+
+// An item that opens a screen or does something (Key Setup, Display, Reset All...): its enter (M_Options_Enter)
+qboolean M_Options_Opens (int id)
+{
+	switch (id)
+	{
+	case OPT_VIDEO: case OPT_CUSTOMIZE: case OPT_GAMEPAD: case OPT_CTRLBIND: case OPT_CONSOLE:
+	case OPT_DEFAULTS: case OPT_BUGREPORT:
+		return true;
+	default:
+		return false;
+	}
+}
+
+static void M_Options_ResetDefaults (void);
+
+void M_Options_Enter (int id)
+{
+	m_entersound = true;
+	switch (id)
+	{
+	case OPT_CUSTOMIZE:		M_Menu_Keys_f (); break;
+	case OPT_CONSOLE:		m_state = m_none; Con_ToggleConsole_f (); break;
+	case OPT_BUGREPORT:		Cbuf_AddText ("bugreport\n"); break;
+	case OPT_DEFAULTS:
+		M_Confirm ("This will reset all controls\nand stored cvars. Continue?", "Reset", "Cancel", 15.f, M_Options_ResetDefaults);
+		break;
+	case OPT_VIDEO:			M_Menu_Video_f (); break;
+	case OPT_GAMEPAD:		M_Menu_Gamepad_f (); break;
+	case OPT_CTRLBIND:		VR_BindSetup_Open (); break;
+	default:				M_Options_Adjust (id, 1); break;
+	}
+}
+
 /*
 ================
 M_Options_UpdatePreview
@@ -4964,9 +5107,6 @@ void M_Options_Key (int k)
 			break;
 		case OPT_DEFAULTS: // QVR: asked over the menu (M_Confirm), Cancel by itself after 15 seconds as before
 			M_Confirm ("This will reset all controls\nand stored cvars. Continue?", "Reset", "Cancel", 15.f, M_Options_ResetDefaults);
-			break;
-		case OPT_MODS:
-			M_Menu_Mods_f ();
 			break;
 		case OPT_VIDEO:
 			M_Menu_Video_f ();
@@ -7121,633 +7261,6 @@ void M_ServerList_Mousemove (float cx, float cy)
 }
 
 //=============================================================================
-/* Mods menu */
-
-#define MODLIST_OFS				32
-#define MODLIST_MAXCOLS			56
-#define DOWNLOAD_FLASH_TIME		1.0
-
-typedef struct
-{
-	const char				*name;
-	const filelist_item_t	*source;
-	int						modidx;
-	qboolean				active;
-} moditem_t;
-
-static struct
-{
-	menulist_t			list;
-	menuticker_t		ticker;
-	int					x, y, cols;
-	int					modcount;
-	int					prev_cursor;
-	double				download_flash_time;
-	enum m_state_e		prev;
-	qboolean			scrollbar_grab;
-	moditem_t			*items;
-} modsmenu;
-
-static qboolean M_Mods_IsActive (const char *game)
-{
-	extern char com_gamenames[];
-	const char *list, *end, *p;
-
-	if (!q_strcasecmp (game, GAMENAME))
-		return !*com_gamenames;
-
-	list = com_gamenames;
-	while (*list)
-	{
-		end = list;
-		while (*end && *end != ';')
-			end++;
-
-		p = game;
-		while (*p && list != end)
-			if (q_tolower (*p) == q_tolower (*list))
-				p++, list++;
-			else
-				break;
-
-		if (!*p && list == end)
-			return true;
-
-		list = end;
-		if (*list)
-			list++;
-	}
-
-	return false;
-}
-
-static void M_Mods_AddDecoration (const char *text)
-{
-	moditem_t item;
-	memset (&item, 0, sizeof (item));
-	item.name = text;
-	VEC_PUSH (modsmenu.items, item);
-	modsmenu.list.numitems++;
-}
-
-static void M_Mods_AddSeparator (qboolean installed)
-{
-	#define QBAR "\35\36\37"
-
-	if (installed && !modsmenu.list.numitems)
-		return;
-
-	if (modsmenu.list.numitems)
-		M_Mods_AddDecoration ("");
-
-	if (installed)
-		M_Mods_AddDecoration (QBAR " Installed " QBAR);
-	else
-		M_Mods_AddDecoration (QBAR " Available for download " QBAR);
-
-	M_Mods_AddDecoration ("");
-
-	#undef QBAR
-}
-
-static void M_Mods_Add (const filelist_item_t *item)
-{
-	moditem_t mod;
-	memset (&mod, 0, sizeof (mod));
-	mod.name = item->name;
-	mod.source = item;
-	mod.active = M_Mods_IsActive (item->name);
-	mod.modidx = modsmenu.modcount++;
-	if (mod.active && modsmenu.list.cursor == -1)
-		modsmenu.list.cursor = modsmenu.list.numitems;
-	VEC_PUSH (modsmenu.items, mod);
-	modsmenu.list.numitems++;
-}
-
-static qboolean M_Mods_Match (int index)
-{
-	const filelist_item_t *source = modsmenu.items[index].source;
-	const char *fullname;
-	if (!source)
-		return false;
-
-	if (q_strcasestr (source->name, modsmenu.list.search.text))
-		return true;
-
-	fullname = Modlist_GetFullName (source);
-	return fullname && q_strcasestr (fullname, modsmenu.list.search.text);
-}
-
-static qboolean M_Mods_IsSelectable (int index)
-{
-	return modsmenu.items[index].source != NULL;
-}
-
-static void M_Mods_UpdateLayout (void)
-{
-	int height;
-
-	M_UpdateBounds ();
-
-	height = modsmenu.list.numitems * 8 + MODLIST_OFS + 16;
-	height = q_min (height, m_height);
-	modsmenu.cols = m_width / 8 - 2;
-	modsmenu.cols = q_min (modsmenu.cols, MODLIST_MAXCOLS);
-	modsmenu.x = m_left + (m_width - modsmenu.cols * 8) / 2;
-	modsmenu.y = m_top + (((m_height - height) / 2) & ~7);
-	modsmenu.list.viewsize = (height - MODLIST_OFS - 16) / 8;
-}
-
-static void M_Mods_Init (void)
-{
-	int pass, count;
-	filelist_item_t *item;
-
-	modsmenu.scrollbar_grab = false;
-	memset (&modsmenu.list.search, 0, sizeof (modsmenu.list.search));
-	modsmenu.list.search.match_fn = M_Mods_Match;
-	modsmenu.list.isactive_fn = M_Mods_IsSelectable;
-	modsmenu.list.cursor = -1;
-	modsmenu.list.scroll = 0;
-	modsmenu.list.numitems = 0;
-	modsmenu.modcount = 0;
-	VEC_CLEAR (modsmenu.items);
-
-	M_Ticker_Init (&modsmenu.ticker);
-
-	for (pass = 0; pass < 2; pass++)
-	{
-		count = 0;
-		for (item = modlist; item; item = item->next)
-		{
-			modstatus_t status = Modlist_GetStatus (item);
-			qboolean installed = status == MODSTATUS_INSTALLED;
-			if (installed != pass)
-				continue;
-			if (!count++)
-				M_Mods_AddSeparator (pass);
-			M_Mods_Add (item);
-
-			// always focus the add-on being downloaded, if any,
-			// since it will be activated automatically afterwards
-			if (status == MODSTATUS_INSTALLING)
-				modsmenu.list.cursor = modsmenu.list.numitems - 1;
-		}
-	}
-
-	if (modsmenu.list.cursor == -1)
-		M_List_SelectNextActive (&modsmenu.list, 0, 1, false);
-
-	M_Mods_UpdateLayout ();
-
-	M_List_CenterCursor (&modsmenu.list);
-}
-
-void M_Menu_Mods_f (void)
-{
-	IN_DeactivateForMenu();
-	key_dest = key_menu;
-	modsmenu.prev = m_state;
-	m_state = m_mods;
-	m_entersound = true;
-	M_Mods_Init ();
-}
-
-void M_Mods_Draw (void)
-{
-	const char *str;
-	int x, y, i, j, cols;
-	int firstvis, numvis;
-	int firstvismod, numvismods;
-	int namecols, desccols;
-	int flash;
-
-	if (!Key_Seat ()->down[K_MOUSE1])
-		modsmenu.scrollbar_grab = false;
-
-	M_Mods_UpdateLayout ();
-	M_List_Update (&modsmenu.list);
-
-	namecols = (int) CLAMP (16, modsmenu.cols * 0.4375f, 24) & ~1;
-	desccols = modsmenu.cols - 1 - namecols;
-
-	if (modsmenu.prev_cursor != modsmenu.list.cursor)
-	{
-		modsmenu.prev_cursor = modsmenu.list.cursor;
-		M_Ticker_Init (&modsmenu.ticker);
-	}
-	else
-		M_Ticker_Update (&modsmenu.ticker);
-
-	modsmenu.download_flash_time = q_max (0.0, modsmenu.download_flash_time - host_rawframetime);
-	flash = (int)(modsmenu.download_flash_time * 8.0) & 1;
-
-	x = modsmenu.x;
-	y = modsmenu.y;
-	cols = modsmenu.cols;
-
-	Draw_StringEx (x, y + 4, 12, "Mods");
-	M_DrawQuakeBar (x - 8, y + 16, namecols + 1);
-	M_DrawQuakeBar (x + namecols * 8, y + 16, cols + 1 - namecols);
-
-	y += MODLIST_OFS;
-
-	firstvismod = -1;
-	numvismods = 0;
-	M_List_GetVisibleRange (&modsmenu.list, &firstvis, &numvis);
-	for (i = 0; i < numvis; i++)
-	{
-		int idx = i + firstvis;
-		const moditem_t *item = &modsmenu.items[idx];
-		int mask = item->active ? 128 : 0;
-		const char *message = item->source ? Modlist_GetFullName (item->source) : NULL;
-		qboolean selected = (idx == modsmenu.list.cursor);
-
-		if (!item->source)
-		{
-			M_PrintWhite (x + (cols - strlen (item->name))/2*8, y + i*8, item->name);
-		}
-		else
-		{
-			char tinted[256], buf[256];
-			if (modsmenu.list.search.len > 0)
-				COM_TintSubstring (item->name, modsmenu.list.search.text, tinted, sizeof (tinted));
-			else
-				q_strlcpy (tinted, item->name, sizeof (tinted));
-			if (Modlist_GetStatus (item->source) == MODSTATUS_INSTALLING)
-			{
-				double progress = Modlist_GetDownloadProgress (item->source);
-				q_snprintf (buf, sizeof (buf), "\20%3.0f%%\21 %s", 100.0 * progress, item->name);
-				if (flash)
-					mask ^= 128;
-			}
-			else
-				q_strlcpy (buf, tinted, sizeof (buf));
-
-			if (firstvismod == -1)
-				firstvismod = item->modidx;
-			numvismods++;
-
-			for (j = 0; j < namecols - 2 && buf[j]; j++)
-				M_DrawCharacter (x + j*8, y + i*8, buf[j] ^ mask);
-
-			if (message && message[0])
-			{
-				if (modsmenu.list.search.len > 0)
-					COM_TintSubstring (message, modsmenu.list.search.text, buf, sizeof (buf));
-				else
-					q_strlcpy (buf, message, sizeof (buf));
-
-				GL_SetCanvasColor (1, 1, 1, 0.375f);
-				for (/**/; j < namecols; j++)
-					M_DrawCharacter (x + j*8, y + i*8, '.' | mask);
-				if (message)
-					GL_SetCanvasColor (1, 1, 1, 1);
-
-				M_PrintScroll (x + namecols*8, y + i*8, desccols*8, buf,
-					selected ? modsmenu.ticker.scroll_time : 0.0, true);
-
-				if (!message)
-					GL_SetCanvasColor (1, 1, 1, 1);
-			}
-		}
-
-		if (idx == modsmenu.list.cursor)
-			M_DrawArrowCursor (x - 8, y + i*8);
-	}
-
-	str = va("%d-%d of %d", firstvismod + 1, firstvismod + numvismods, modsmenu.modcount);
-	M_Print (x + (cols - strlen (str))*8, y - 24, str);
-
-	if (M_List_GetOverflow (&modsmenu.list) > 0)
-	{
-		if (modsmenu.scrollbar_grab) // QVR: the bar dragged looks so
-			VR_MenuScrollbarState (2, y, y + modsmenu.list.viewsize * 8);
-		M_List_DrawScrollbar (&modsmenu.list, x + cols*8 - 8, y);
-
-		if (modsmenu.list.scroll > 0)
-			M_DrawEllipsisBar (x, y - 8, cols);
-		if (modsmenu.list.scroll + modsmenu.list.viewsize < modsmenu.list.numitems)
-			M_DrawEllipsisBar (x, y + modsmenu.list.viewsize*8, cols);
-	}
-
-	i = q_min (modsmenu.list.viewsize, modsmenu.list.numitems);
-	M_List_DrawSearch (&modsmenu.list, x, y + i*8 + 4, namecols);
-}
-
-void M_Mods_Char (int key)
-{
-	M_List_Char (&modsmenu.list, key);
-}
-
-textmode_t M_Mods_TextEntry (void)
-{
-	return modsmenu.scrollbar_grab ? TEXTMODE_OFF : TEXTMODE_NOPOPUP;
-}
-
-void M_Mods_Key (int key)
-{
-	const filelist_item_t *item;
-	float x, y;
-
-	if (modsmenu.scrollbar_grab)
-	{
-		switch (key)
-		{
-		case K_ESCAPE:
-		case K_BBUTTON:
-		case K_MOUSE4:
-		case K_MOUSE2:
-			modsmenu.scrollbar_grab = false;
-			break;
-		}
-		return;
-	}
-
-	if (M_List_Key (&modsmenu.list, key))
-		return;
-
-	if (M_Ticker_Key (&modsmenu.ticker, key))
-	{
-		M_List_KeepSearchVisible (&modsmenu.list, 1.0);
-		return;
-	}
-
-	switch (key)
-	{
-	case K_ESCAPE:
-	case K_BBUTTON:
-	case K_MOUSE4:
-	case K_MOUSE2:
-		M_List_ClearSearch (&modsmenu.list);
-		m_state = modsmenu.prev;
-		if (m_state == m_none)
-		{
-			IN_Activate ();
-			key_dest = key_game;
-		}
-		M_ThrottledSound ("misc/menu2.wav");
-		break;
-
-	case K_ENTER:
-	case K_KP_ENTER:
-	case K_ABUTTON:
-	enter:
-		M_List_ClearSearch (&modsmenu.list);
-		item = modsmenu.items[modsmenu.list.cursor].source;
-		if (Modlist_GetStatus (item) == MODSTATUS_INSTALLED)
-		{
-			Cbuf_AddText (va ("game \"%s\"\n", item->name));
-			M_Menu_Main_f ();
-		}
-		else
-		{
-			M_Menu_ModInfo_f (item);
-		}
-		break;
-
-	case K_MOUSE1:
-		x = m_mousex - modsmenu.x - (modsmenu.cols - 1) * 8;
-		y = m_mousey - modsmenu.y - MODLIST_OFS;
-		if (x < -8 || !M_List_UseScrollbar (&modsmenu.list, y))
-			goto enter;
-		modsmenu.scrollbar_grab = true;
-		M_Mods_Mousemove (m_mousex, m_mousey);
-		break;
-
-	default:
-		break;
-	}
-}
-
-
-void M_Mods_Mousemove (float cx, float cy)
-{
-	cy -= modsmenu.y + MODLIST_OFS;
-
-	if (modsmenu.scrollbar_grab)
-	{
-		if (!Key_Seat ()->down[K_MOUSE1])
-		{
-			modsmenu.scrollbar_grab = false;
-			return;
-		}
-		M_List_UseScrollbar (&modsmenu.list, cy);
-		// Note: no return, we also update the cursor
-	}
-
-	M_List_Mousemove (&modsmenu.list, cy);
-}
-
-void M_OnModInstall (const char *name)
-{
-	if (key_dest != key_menu || (m_state != m_mods && m_state != m_modinfo))
-		return;
-	Cbuf_AddText (va ("game \"%s\"\n", name));
-	M_Menu_Main_f ();
-}
-
-void M_RefreshMods (void)
-{
-	if (key_dest != key_menu || m_state != m_mods)
-		return;
-	M_Mods_Init ();
-}
-
-//=============================================================================
-/* Mod info menu */
-
-#define MODINFO_HEADERCOLS			16
-#define MODINFO_INFOCOLS			(modinfomenu.cols - 2 - MODINFO_HEADERCOLS)
-#define MODINFO_MAXAUTHORLINES		11
-#define MODINFO_BOXMARGIN			1	// lines, not pixels
-
-static struct
-{
-	const filelist_item_t	*item;
-	int						x, y, cols, lines;
-	char					title[36];
-	char					author[256];
-} modinfomenu;
-
-static void M_ModInfo_UpdateLayout (void)
-{
-	int			width = strlen (modinfomenu.title) * 12 + 16;
-	int			height = 0;
-	const char	*str;
-
-	str = modinfomenu.author;
-	while (*str && height < MODINFO_MAXAUTHORLINES)
-	{
-		COM_AdvanceLineWrapped (&str, MODINFO_INFOCOLS);
-		height++;
-	}
-
-	if (height)
-		height = height * 8 + 8;
-	if (Modlist_GetDate (modinfomenu.item))
-		height += 16;
-	if (Modlist_GetDownloadSize (modinfomenu.item))
-		height += 16;
-
-	height += 12 + 8 + 8; // title + bar + spacing
-	height += 32; // download button
-	height += MODINFO_BOXMARGIN * 2;
-
-	modinfomenu.cols = CLAMP (320 - 32, width, m_width - 32) / 8;
-	modinfomenu.cols = (modinfomenu.cols + 1) & ~1;
-	modinfomenu.lines = (height + 7) / 8;
-	modinfomenu.x = m_left + (((m_width - modinfomenu.cols * 8) / 2) & ~7);
-	modinfomenu.y = m_top + (((m_height - height) / 2) & ~7) + MODINFO_BOXMARGIN * 8;
-}
-
-void M_Menu_ModInfo_f (const filelist_item_t *item)
-{
-	const char *str;
-	size_t i, j;
-
-	m_entersound = true;
-	if (Modlist_IsInstalling () || Modlist_GetStatus (item) != MODSTATUS_DOWNLOADABLE)
-	{
-		modsmenu.download_flash_time = DOWNLOAD_FLASH_TIME;
-		return;
-	}
-
-	IN_DeactivateForMenu();
-	key_dest = key_menu;
-	m_state = m_modinfo;
-	m_entersound = true;
-	modinfomenu.item = item;
-
-	str = Modlist_GetFullName (item);
-	if (!str)
-		str = item->name;
-	COM_TintString (str, modinfomenu.title, sizeof (modinfomenu.title));
-
-	str = Modlist_GetAuthor (item);
-	if (!str || !*str)
-		modinfomenu.author[0] = '\0';
-	else
-	{
-		UTF8_ToQuake (modinfomenu.author, sizeof (modinfomenu.author), str);
-
-		// clean up a bit
-		for (i = j = 0; modinfomenu.author[i]; i++)
-		{
-			char c = modinfomenu.author[i];
-			// replace newlines with spaces (since we're doing manual word wrapping)
-			if (c == '\n')
-				c = ' ';
-			// remove leading spaces, replace consecutive spaces with single one
-			if (c != ' ' || (j > 0 && modinfomenu.author[j - 1] != ' '))
-				modinfomenu.author[j++] = c;
-		}
-
-		// remove trailing spaces
-		while (j > 0 && modinfomenu.author[j] == ' ')
-			--j;
-
-		modinfomenu.author[j] = '\0';
-	}
-
-	M_ModInfo_UpdateLayout ();
-}
-
-void M_ModInfo_Draw (void)
-{
-	const char	*str;
-	double		size;
-	int			x, x2, y, namecols, len;
-
-	M_ModInfo_UpdateLayout ();
-
-	namecols = MODINFO_HEADERCOLS;
-	x = modinfomenu.x + 8;
-	x2 = x + namecols * 8;
-	y = modinfomenu.y;
-
-	M_DrawTextBox (x - 24, y - 12, modinfomenu.cols + 2, modinfomenu.lines - 4);
-
-	len = strlen (modinfomenu.title);
-	if (len * 10 + 16 > modinfomenu.cols * 8)
-		M_PrintSubstring (x, y + 2, modinfomenu.title, modinfomenu.cols - 2, false);
-	else if (len * 12 + 16 > modinfomenu.cols * 8)
-		Draw_StringEx (x, y, 10, modinfomenu.title);
-	else
-		Draw_StringEx (x, y, 12, modinfomenu.title);
-	y += 12;
-
-	M_DrawQuakeBar (x - 8, y, modinfomenu.cols);
-	y += 16;
-
-	str = modinfomenu.author;
-	if (*str)
-	{
-		int maxlines = MODINFO_MAXAUTHORLINES;
-		M_PrintDotFill (x, y, "Created by", namecols, false);
-		y += M_PrintWordWrap (x2, y, str, MODINFO_INFOCOLS * 8, maxlines * 8, false) * 8 + 8;
-	}
-
-	str = Modlist_GetDate (modinfomenu.item);
-	if (str)
-	{
-		M_PrintDotFill (x, y, "Release date", namecols, false);
-		M_PrintWhite (x2, y, str);
-		y += 16;
-	}
-
-	size = Modlist_GetDownloadSize (modinfomenu.item);
-	if (size)
-	{
-		M_PrintDotFill (x, y, "Download size", namecols, false);
-		M_PrintWhite (x2, y, va ("%.1f MB", size / (double) 0x100000));
-		y += 16;
-	}
-
-	str = "Download";
-	len = strlen (str);
-	x = 160 - (len / 2) * 8;
-	y = modinfomenu.y + modinfomenu.lines * 8 - 8;
-	M_DrawTextBox (x - 8, y - 8, len, 1);
-
-	M_Print (x, y, str);
-	M_DrawArrowCursor (x - 16, y);
-}
-
-void M_ModInfo_Key (int key)
-{
-	float dx, dy;
-
-	switch (key)
-	{
-	case K_MOUSE1:
-		dx = fabs (m_mousex - 160) / 8;
-		dy = fabs (m_mousey - modinfomenu.y - (modinfomenu.lines - 1) * 8 - 4) / 8;
-		if (dy > 0 || dx > 4)
-		{
-			m_entersound = true;
-			break;
-		}
-		/* fall-through */
-
-	case K_ENTER:
-	case K_KP_ENTER:
-	case K_ABUTTON:
-		Modlist_StartInstalling (modinfomenu.item);
-		/* fall-through */
-
-	case K_ESCAPE:
-	case K_BBUTTON:
-	case K_MOUSE4:
-	case K_MOUSE2:
-		m_state = m_mods;
-		m_entersound = true;
-		break;
-	}
-}
-
-
-//=============================================================================
 /* Credits menu -- used by the 2021 re-release */
 
 static int m_credits_cursor;
@@ -7859,7 +7372,6 @@ void M_Init (void)
 	Cmd_AddCommand ("help", M_Menu_Help_f);
 	Cmd_AddCommand ("menu_quit", M_Menu_Quit_f);
 	Cmd_AddCommand ("menu_credits", M_Menu_Credits_f); // needed by the 2021 re-release
-	Cmd_AddCommand ("menu_mods", M_Menu_Mods_f);
 	Cmd_AddCommand ("menu_maps", M_Menu_Maps_f);
 	Cmd_AddCommand ("menu_servers", M_Menu_Search_f); // QVR: (B13) the server browser, searching
 
@@ -7896,16 +7408,14 @@ static void M_UpdateBounds (void)
 	VR_MenuBounds (&m_left, &m_top, &m_width, &m_height); // QVR: beside the corner's buttons
 }
 
-// QVR: the left edge of what the menu shown draws (menu x): Ironwail's lists laid out from the canvas's width (levels,
-// mods and a mod's details) reach further left than Quake's 320 columns; the others stay within them. The VR menu
+// QVR: the left edge of what the menu shown draws (menu x): Ironwail's lists laid out from the canvas's width (levels)
+// reach further left than Quake's 320 columns; the others stay within them. The VR menu
 // style's corner buttons stand left of it (vr_menuui.cpp).
 int M_ContentLeft (void)
 {
 	switch (M_GetBaseState (m_state))
 	{
 	case m_maps:
-	case m_mods:
-	case m_modinfo:
 	case m_bindsetup: // QVR
 		return q_min (m_left, 0);
 	default:
@@ -7924,8 +7434,6 @@ void M_ContentExtent (float *right, float *bottom)
 	switch (M_GetBaseState (m_state))
 	{
 	case m_maps:
-	case m_mods:
-	case m_modinfo:
 	case m_bindsetup: // QVR
 		*right = (float) q_max (320, m_left + m_width);
 		*bottom = (float) q_max (200, m_top + m_height);
@@ -7987,10 +7495,6 @@ int M_TextLeft (void)
 	{
 	case m_maps:
 		return mapsmenu.x - 8;
-	case m_mods:
-		return modsmenu.x - 8;
-	case m_modinfo:
-		return modinfomenu.x - 8;
 	default:
 		return 320;
 	}
@@ -8115,14 +7619,6 @@ void M_DrawPanel (void)
 
 	case m_keys:
 		M_Keys_Draw ();
-		break;
-
-	case m_mods:
-		M_Mods_Draw ();
-		break;
-
-	case m_modinfo:
-		M_ModInfo_Draw ();
 		break;
 
 	case m_credits:
@@ -8292,14 +7788,6 @@ static void M_KeydownIn (int key, qboolean repeat)
 		M_Keys_Key (key);
 		return;
 
-	case m_mods:
-		M_Mods_Key (key);
-		return;
-
-	case m_modinfo:
-		M_ModInfo_Key (key);
-		return;
-
 	case m_credits:
         M_Credits_Key (key);
         return;
@@ -8439,10 +7927,6 @@ static void M_MousemoveIn (int screenx, int screeny, int px, int py)
 		M_Keys_Mousemove (x, y);
 		return;
 
-	case m_mods:
-		M_Mods_Mousemove (x, y);
-		return;
-
 	case m_credits:
         if (y >= 148 && y < 180) m_credits_cursor = y >= 164;
         return;
@@ -8507,7 +7991,6 @@ static menulist_t *M_CurrentList (void)
 	case m_maps:	return &mapsmenu.list;
 	case m_options:	return &optionsmenu.list;
 	case m_keys:	return &keysmenu.list;
-	case m_mods:	return &modsmenu.list;
 	default:		return NULL;
 	}
 }
@@ -8561,9 +8044,6 @@ void M_Charinput (int key)
 	case m_maps:
 		M_Maps_Char (key);
 		return;
-	case m_mods:
-		M_Mods_Char (key);
-		return;
 	case m_options:
 		M_Options_Char (key);
 		return;
@@ -8597,8 +8077,6 @@ textmode_t M_TextEntry (void)
 		return M_LanConfig_TextEntry ();
 	case m_maps:
 		return M_Maps_TextEntry ();
-	case m_mods:
-		return M_Mods_TextEntry ();
 	case m_options:
 		return M_Options_TextEntry ();
 	case m_keys:
@@ -8705,13 +8183,9 @@ static qboolean M_CheckCustomGfx (const char *custompath, const char *basepath, 
 void M_CheckMods (void)
 {
 	const unsigned int
-		main_hashes[] = {0x136bc7fd, 0x90555cb4},
 		sp_hashes[] = {0x86a6f086},
 		sgl_hashes[] = {0x7bba813d}
 	;
-
-	m_main_mods = M_CheckCustomGfx ("gfx/menumods.lmp",
-		"gfx/mainmenu.lmp", 26888, main_hashes, countof (main_hashes));
 
 	m_singleplayer_showlevels = M_CheckCustomGfx ("gfx/sp_maps.lmp",
 		"gfx/sp_menu.lmp", 14856, sp_hashes, countof (sp_hashes));

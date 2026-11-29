@@ -4576,11 +4576,6 @@ float revolverSwing(int hand)
                : 0.f;
 }
 
-glm::vec3 revolverTurned(const glm::vec3& p, float swing)
-{
-    return revolverCraneTurn(p, swing);
-}
-
 float ssgOpenAngle(int hand)
 {
     return hand >= 0 && hand < 2 && entities().weapon[hand].visible && ssgHands()[hand].gun == entities().weapon[hand].ent.model
@@ -4921,19 +4916,18 @@ bool skinTint(const entity_t* e, float tint[4], float range[4])
             // thumb's base) folded onto the wrist's middle line (the alias shader's QVR_ALIAS_VS_HANDFOLD): the bare
             // forearm fits the hand's wrist closely, and that end would come out through its skin as the wrist bends.
             // Its skin also fades out of the wrist's shared look (wristSkin, as the arm's lip has it over the hand: the
-            // two the same wherever either shows, no edge where the lip ends) along its palm's loft's rows
-            // (make_vrbody.py HAND_SEAM_*): tint.w -(1 + the loft's u limit); range.w the rows' start in 4096ths plus
-            // their end (the shader's QVR_ALIAS_FS_SKINTINT unpacks them).
+            // two the same wherever either shows, no edge where the lip ends) by how far past the wrist each point is
+            // in its rest pose (make_vrbody.py HAND_SEAM_*: rig x, the thumb's base with the palm round it: armseams2):
+            // tint.w -(1 + the fade's length); range.w where it starts (the shader's QVR_ALIAS_FS_SKINTINT).
             constexpr float foldBehind = 0.2f; // hand units behind the wrist
             tint[0] = wristSkin[0];
             tint[1] = wristSkin[1];
             tint[2] = wristSkin[2];
-            tint[3] = -1.f - bodybare::handSeamS;
+            tint[3] = -1.f - (bodybare::handSeamX1 - bodybare::handSeamX0);
             range[0] = handrig::data::wrist[0] - foldBehind;
             range[1] = handrig::data::wrist[1];
             range[2] = handrig::data::wrist[2];
-            constexpr float seamIn4096 = static_cast<float>(static_cast<int>(bodybare::handSeamIn * 4096.f));
-            range[3] = seamIn4096 + bodybare::handSeamOut;
+            range[3] = bodybare::handSeamX0;
             return true;
         }
     }
@@ -6423,8 +6417,8 @@ extern "C" void VR_SetupViewEntities()
         s.visualRot[hand] += turned;
     }
     // Flatscreen play: a prop held in one hand drawn in that hand as drawn here (made again from this view, its sway, bob
-    // and turn's lag in it), not where the frame's start placed it (vr_held.cpp followDrawnHands; vr_flat_carry_drawn).
-    if(flatplay::active() && !stereo::isRenderingEye() && !posingNow && vr_flat_carry_drawn.value != 0.f)
+    // and turn's lag in it), not where the frame's start placed it (vr_held.cpp followDrawnHands).
+    if(flatplay::active() && !stereo::isRenderingEye() && !posingNow)
     {
         held::followDrawnHands(s);
     }
@@ -6852,11 +6846,6 @@ extern "C" void VR_SetupViewEntities()
             const view::ViewEntity& body = clones[&entities().body - reinterpret_cast<view::ViewEntity*>(&entities())];
             bodyclone::noteDrawn(clonesDrawn, entities().body.visible, {body.ent.origin[0], body.ent.origin[1], body.ent.origin[2]});
         }
-    }
-
-    if(flatplay::active() && !stereo::isRenderingEye())
-    {
-        crosshair::queueFlat(s); // flatscreen play: the headset's crosshair (vr_crosshair), the weapons as just placed
     }
 
     if(!sharedOnce)

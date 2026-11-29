@@ -1,6 +1,6 @@
 # Blood feedback
 
-VR Settings > Blood Feedback exposes two independent, archived effects. They use the local player's
+Options > Blood Feedback exposes two independent, archived effects. They use the local player's
 STAT_HEALTH and the original svc_damage payload. They work in VR and flat-screen mode. They never change
 damage, aim, legacy view kicks, hand knocks, or haptics.
 

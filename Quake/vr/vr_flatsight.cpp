@@ -53,6 +53,7 @@
 // None of it runs outside flatscreen play: every entry point says so, and a headset run is untouched.
 
 #include "vr_flatsight.hpp"
+#include "vr_rigstudio.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatattach.hpp"
@@ -117,6 +118,7 @@ struct Sight
     double lastTime{-1e9};      // the eases below step once a frame (the pose is made several times a frame)
     bool gripWanted{false};     // what apply found last frame: a grip to hold, a weapon to centre
     bool carryToGrip{false};    // ... a grip a pose carries the free hand to (flatfix4: pinTakes), whatever holds it off now
+    int carryWhy{0};            // ... the grip's case behind it, as bits (statusLine's "grip case": carryBits)
     glm::vec3 pinPoint{0.f};    // the grip's point the pin takes the free hand to, this frame's pose (pinToGrip; pinPoint)
     bool pinPointOk{false};
     bool adsWanted{false};
@@ -1401,7 +1403,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
             st().swingPoseTime[h] = vr_gametime;
         }
         st().swingValid[h] = false;
-        if(flatplay::punching(h) && vr_flat_hand_collide.value != 0.f)
+        if(flatplay::punching(h))
         {
             // (A negative margin: that far into it, the swing's bite, as flatplay's handOffWall.)
             const float m = za::clamp(vr_flat_punch_wall_margin.value, -wallMarginMax, wallMarginMax);
@@ -1416,7 +1418,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
             const auto pathDepth = [&](const glm::vec3& p, const glm::vec3& r) {
                 return handpose::gunDepth(h, s.head, p, r, muzzleOff(s, h, r), 0.f, 0.f);
             };
-            const bool onPath = vr_flat_swing_path_stop.value != 0.f && st().swingPrevValid[h] &&
+            const bool onPath = st().swingPrevValid[h] &&
                                 pathDepth(s.pos[h], s.rot[h]) > pathBite &&
                                 pathDepth(st().swingPrevPos[h], st().swingPrevRot[h]) <= pathBite;
             if(onPath)
@@ -1441,7 +1443,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
                 s.pos[h] = p;
             }
         }
-        if(flatplay::punching(h) && vr_flat_hand_collide.value != 0.f && st().swingStop[h] <= 0.f)
+        if(flatplay::punching(h) && st().swingStop[h] <= 0.f)
         {
             // (A negative margin: that far into it, the swing's bite, as flatplay's handOffWall.)
             const float m = za::clamp(vr_flat_punch_wall_margin.value, -wallMarginMax, wallMarginMax);
@@ -1498,7 +1500,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
                     st().swingStop[h], handpose::gunDepth(h, s.head, now.pos, now.rot, now.muzzle, 0.f, 0.f));
             }
         }
-        if(flatplay::punching(h) && vr_flat_hand_collide.value != 0.f)
+        if(flatplay::punching(h))
         {
             st().swingPos[h] = s.pos[h];
             st().swingRot[h] = s.rot[h];
@@ -2194,6 +2196,10 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
                                                  (!s.grip2HCup[st().holding] || meleeCup) && !s.grip2HPalm[st().holding] &&
                                                  (st().gripFwd > vr_2h_angle_threshold.value * st().gripReach || meleeStance || poleGrip);
     st().carryToGrip = carryToGrip;
+    st().carryWhy = st().holding < 0 ? 0
+                                     : (s.grip2HValid[st().holding] ? 1 : 0) | (s.grip2HCup[st().holding] ? 2 : 0) |
+                                           (s.grip2HPalm[st().holding] ? 4 : 0) | (flatplay::oneHandOnly(st().holding) ? 8 : 0) |
+                                           (carryWas >= 0 ? 16 : 0);
     // A punch of the free hand takes it off the grip, as fast as it came (gripEase: done before the throw), and it goes back
     // when the punch is over; twohand lets go of the hold for as long (flatplay::punching there).
     // The gun's reload trip takes it off the grip the same way (vr_flatreload.cpp), and it goes back when the gun is back.
@@ -2215,8 +2221,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     // (his note 2026-11-10: "It should animate like when holding a gun with two hands"): gripT, all the way on while held
     // (frame), falls at gripEase from the let-go, and pinToGrip holds the pose that share of the way on the grip, so the
     // force grab's palm turn (vr_flat_fg_detach_time), the shove's, the grenade's and the swap's poses start from the grip.
-    // (vr_flat_melee_letgo 0: as before, the hand off the grip at once.)
-    const bool heldOffPose = vr_flat_melee_letgo.value != 0.f && st().holding >= 0 && st().helping >= 0 && !carryToGrip && s.grip2HValid[st().holding] &&
+    const bool heldOffPose = st().holding >= 0 && st().helping >= 0 && !carryToGrip && s.grip2HValid[st().holding] &&
                              !flatplay::oneHandOnly(st().holding) &&
                              flatplay::meleeIn(st().holding) && twohand::helping(st().helping) && emptyHand(st().helping) &&
                              !twohand::bladeGrip(st().holding) && flatplay::bladeShare(st().holding) <= 0.f;
@@ -2807,6 +2812,11 @@ void statusLine()
             st().pinned ? "on its grip hotspot" : "where the mode's pose puts it (no grip there a second hand can take)",
             twohand::helping(st().helping) ? "held" : "not held", twohand::helpKind(st().helping),
             twohand::transition(st().holding));
+        // Why the free hand is carried onto the grip or not (carryToGrip in apply): its hotspot, read as a cup or a palm
+        // grip (vr_view_weapon.cpp chooseGrip), a one-handed weapon, a reload's held answer, and where it stands ahead.
+        Con_Printf("  grip case: carried %d, hotspot %d cup %d palm %d one-handed %d reload's %d, ahead %.2f of %.2f (needs dot %.2f)\n",
+            st().carryToGrip ? 1 : 0, st().carryWhy & 1, (st().carryWhy >> 1) & 1, (st().carryWhy >> 2) & 1,
+            (st().carryWhy >> 3) & 1, (st().carryWhy >> 4) & 1, st().gripFwd, st().gripReach, vr_2h_angle_threshold.value);
         if(flatplay::meleeIn(st().holding))
         {
             // The melee weapon's two-handed grip: the hotspot the free hand takes (chooseGrip: the one lowest on the
@@ -3113,7 +3123,7 @@ bool rearSight(const hands::State& s, int h, glm::vec3& rear, const char** model
 // mode, it is the FOV asked for -- unchanged for a headset run and for plain flatscreen play.
 extern "C" float VR_FlatAdsFov(float basefov)
 {
-    return qvr::flatsight::fov(basefov);
+    return qvr::flatsight::fov(qvr::rigstudio::fov(basefov)); // (the Rig Studio's ortho view: rigqol)
 }
 
 // gl_screen.c (SCR_DrawCrosshair, vr_api.h): where the crosshair stands off the screen's centre, as fractions of the screen's

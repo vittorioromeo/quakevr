@@ -46,5 +46,13 @@ expect_verdict "$log" dwrifle "Dwell's Rifle in no random pool"
 check $(grep -q 'no entry labelled "Rifle"' <<<"$log" && echo 1 || echo 0) "the toolgun has no Rifle row"
 check $(grep -q 'no entry labelled "Crystal Lance"' <<<"$log" && echo 0 || echo 1) "the toolgun's Crystal Lance row still there"
 check $(grep -q "exit=quit-on" <<<"$log" && echo 1 || echo 0) "rifle: the run ended on the verdict"
+# vr_ad_test 226 (weaponfix, his words 2026-11-30): the toolgun's Crystal Lance and AD's Plasma Gun taken in either order,
+# each stays itself (taken, holstered and drawn, 4 frames on, its model). Needs AD's data too (the Plasma Gun's model).
+log=$(bash $KIT/run.sh $AGENT -Games "-game ad -game quakevr" -ExtraArgs "-nomapindex -noaddons" \
+    -Script "map e1m1;wait10;god;notarget;vr_ad_test 226" -QuitOn "dwcoexist: [0-9]+ passed" -Timeout 240 \
+    -Filter "dwcoexist|rror|exit=" 2>&1 | tr -d '\r')
+echo "$log" | grep -E "FAIL" | head -6
+expect_verdict "$log" dwcoexist "the Crystal Lance and AD's Plasma Gun side by side"
+check $(grep -q "exit=quit-on" <<<"$log" && echo 1 || echo 0) "coexist: the run ended on the verdict"
 verdict
 exit $fail
