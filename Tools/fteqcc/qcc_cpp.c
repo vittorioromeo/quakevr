@@ -591,7 +591,7 @@ static int cg_endsblock (int op) { return cg_isjump (op) || (op >= 51 && op <= 5
 // with its global slot's value, which is what the VM reads there (nothing writes it in C++ mode). Slots read or
 // written as a vector (3 at a time) are one glm::vec3. A function whose slots fit none of this keeps the global
 // slots (counted in the generator's last line).
-enum { K_F, K_I, K_V, K_ANY, K_ADDR }; // (K_ADDR: a folded ADDRESS, its arguments)
+enum { K_F, K_I, K_V, K_ANY, K_ADDR, K_B }; // (K_ADDR: a folded ADDRESS, its arguments; K_B: a bool temp)
 typedef struct
 {
 	char *name;
@@ -829,6 +829,7 @@ static int fr_build (int fn, int first, int end, const unsigned char *label)
 	for (i = 0; i < fr_nvars; i++)
 		if (fr_vars[i].kind == K_ANY)
 			fr_vars[i].kind = K_I;
+	// (bool temps: decided after the read-before-write flags, below)
 	// 4. reads before writes: a forward must-be-written analysis over the live statements (the parameters are
 	// written at entry)
 	nw = (fr_nslots + 31) / 32;
@@ -903,6 +904,40 @@ static int fr_build (int fn, int first, int end, const unsigned char *label)
 		}
 		free (bits);
 		free (in);
+	}
+	// bool temps (step 1.6): a float temp whose every write is a comparison (0 or 1) and every read a truth (IF and
+	// IFNOT on its bits, AND, OR, NOT: the same for 0 and 1) is a C++ bool
+	{
+		unsigned char *ok = (unsigned char *)malloc ((size_t)fr_nvars + 1);
+		for (i = 0; i < fr_nvars; i++)
+		{
+			const cgvar_t *v = &fr_vars[i];
+			ok[i] = v->kind == K_F && !v->init && !fr_def[v->base];
+		}
+		for (s = first; s < end; s++)
+		{
+			const int op = (int)cg_st[s].op;
+			const int isbool = (op >= 10 && op <= 16) || (op >= 18 && op <= 23) || (op >= 44 && op <= 48) || op == 62 || op == 63;
+			if (!(label[s] & CG_LIVE))
+				continue;
+			fr_access (op, retw, acc);
+			for (k = 0; k < 3; k++)
+			{
+				const unsigned o = cg_ofs (s, k);
+				if (!acc[k].w || !fr_isframe (o))
+					continue;
+				if (acc[k].rw == 2 && !isbool)
+					ok[fr_var[o]] = 0;
+				if (acc[k].rw == 1 && !(op == 49 || op == 50 || op == 62 || op == 63 || op == 44))
+					ok[fr_var[o]] = 0;
+				if (acc[k].w != 1)
+					ok[fr_var[o]] = 0;
+			}
+		}
+		for (i = 0; i < fr_nvars; i++)
+			if (ok[i])
+				fr_vars[i].kind = K_B;
+		free (ok);
 	}
 	// 5. names: the QuakeC def's, temps t0, t1... in slot order; vectors without a def v0, v1...
 	{
@@ -1446,7 +1481,7 @@ static void fr_slotexpr (cgbuf_t *b, unsigned o, int kind)
 {
 	cgvar_t *v = &fr_vars[fr_var[o]];
 	v->rused = 1;
-	const int vk = v->kind == K_V ? K_F : v->kind;
+	const int vk = v->kind == K_V ? K_F : v->kind == K_B ? kind : v->kind;
 	if (kind == K_I && vk == K_F)
 		cb_puts (b, "QI(");
 	else if (kind == K_F && vk == K_I)
@@ -1463,7 +1498,7 @@ static void fr_wslot (cgbuf_t *b, unsigned o, int ekind, const char *e)
 {
 	cgvar_t *v = &fr_vars[fr_var[o]];
 	v->wused = 1;
-	const int vk = v->kind == K_V ? K_F : v->kind;
+	const int vk = v->kind == K_V ? K_F : v->kind == K_B ? ekind : v->kind;
 	cb_puts (b, v->name);
 	if (v->kind == K_V)
 		cb_puts (b, fr_comps[fr_comp[o]]);
@@ -1881,10 +1916,16 @@ static void fr_statement (cgbuf_t *b, int s)
 		fr_w (b, s, 2, K_F, x->p);
 		cg_immcomment (b, s, 0, op);
 		break;
-	case 49: case 50: // IF IFNOT (on the bits, as the VM)
+	case 49: case 50: // IF IFNOT (on the bits, as the VM; a comparison's 0 or 1 is its truth: as it is)
+	{
+		const unsigned ao = cg_ofs (s, 0);
+		const int pb = fr_isframe (ao) && fr_pendk[fr_var[ao]] == K_F && fr_pendb[fr_var[ao]];
+		if (pb)
+			fr_pendk[fr_var[ao]] = K_I; // (read as the bits' kind: the expression as it is)
 		cb_printf (b, op == 49 ? "if (%s) goto s%d;" : "if (!%s) goto s%d;", op == 49 ? fr_op (0, s, 0, K_I) : fr_opp (0, s, 0, K_I),
 				   s + (int)cg_st[s].b);
 		break;
+	}
 	case 61: // GOTO
 		cb_printf (b, "goto s%d;", s + (int)cg_st[s].a);
 		break;
@@ -1937,11 +1978,13 @@ static void fr_parmname (cgbuf_t *b, int src)
 // The frame's declarations: parameters from OFS_PARM*, slots read before written from their global slots.
 static void fr_decls (cgbuf_t *out)
 {
-	static const char *const tn[3] = {"float", "int", "glm::vec3"};
-	int i, k, kind;
+	static const char *const tn[6] = {"float", "int", "glm::vec3", "", "", "bool"};
+	static const int kinds[4] = {K_F, K_I, K_V, K_B};
+	int i, k, kind, ki;
 	cgbuf_t later = {0}, pl = {0};
-	for (kind = 0; kind < 3; kind++)
+	for (ki = 0; ki < 4; ki++)
 	{
+		kind = kinds[ki];
 		int plain = 0;
 		for (i = 0; i < fr_nvars; i++)
 		{
