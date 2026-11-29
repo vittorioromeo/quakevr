@@ -7379,3 +7379,28 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+## grabfix: flat H grabs ragdolls again, by the limb on the crosshair (branch agent/grabfix, 2026-11-29)
+
+His words (flat feedback 2026-11-29, item 3): "The grab button (default H) functionality seems to have regressed. I am having
+trouble grabbing enemy ragdolls from their limbs, even if I crouch near them. Is there a problem with my config, or is this a
+real bug?" A real bug, two of them; not his config (it sets no grab cvar: his reach is the shipped 0.65 m, his own value promoted
+2026-11-26).
+- **Regression** (dualreload, fa8bc78ed, 2026-11-28): its test aid "impulse 96 empties every holster" (weapons.qc, inside
+  `#ifdef QVR_TESTS`, so in every build with the tests: his) sat before flat H's handler and took impulse 96, H's Toggle
+  press: H grabbed nothing and emptied his holsters. Now impulse 148 (free; dualreload_test.sh, dualreload_strip.sh,
+  mp_test.py's dual reload case follow). H's Hold mode (97/98) was never affected.
+- **The limb**: with the press reaching the grab again, the part taken was the one nearest the point where the crosshair
+  enters the ragdoll's box (flathold2), often the torso or an arm for a leg or the head aimed at. Now the crosshair's ray is
+  cast on beyond that point against the parts (the physgun's `physgunRay`, shared as `box3d::detail::rayPart`): the part it
+  meets first is the first hand's, the other hand takes the part nearest that point (not the same one). Missing every part,
+  as before. The reach is unchanged (the box's point within `vr_flat_grab_reach`, the part within it + 24 units).
+  QC `ragdollgrabreach` gets the aim (the builtin's 8th, optional argument; `VR_FlatGrab_TakeRagdoll`).
+- **Debug aid**: `vr_ragdoll_aim <part> [units]` (Debug > World and Physics: "Aim at the Nearest Ragdoll's Arm"): the view
+  turned at the middle of the nearest ragdoll's part named so, standing that far from it first; prints the part and the one
+  first on the crosshair.
+- **Test**: `Misc/quakevr/flatgrablimb_test.sh <tree>`: a dead grunt, standing and crouched 26 units level from the part
+  (just past the body box), H on an upper arm, a shin, the head, the chest, a forearm, a thigh: each takes the part aimed at or
+  the one first on the crosshair, the aimed one itself in at least 6 of 8. Before: 0 of 8 took anything (the impulse), then 1 of
+  8 the right part (the box's nearest). After: 10/0 (the part aimed at itself 6-8 of 8 between runs: the ragdoll lands a
+  little differently each run, and another part may lie over the middle of the one aimed at).
+- Open: the old ROUND26 dualreload section still says impulse 96 (left as written).
