@@ -8882,6 +8882,96 @@ His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details an
 - Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
   a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.
 
+## crouchlean: a crouched lean reads as a crouched lean, upright untouched (branch agent/crouchlean, 2026-11-30)
+
+His words (2026-11-30): "Leaning while crouched seems to put the player in a very extreme angle that looks bad both in
+first person and third person, please fix that without affecting upright leaning, as that one looks good."
+
+- Cause: `solveTorso` (vr_avatar.cpp) tilts the trunk sideways about the hips by `asin(reach / spine)`, where `spine` is
+  the neck-to-pelvis line before the turn. Crouched, the pelvis sits under the neck only the crouch's short drop (the
+  trunk's length goes into its forward lean, carried by the bones' axis), so the same reach (0.8 of the head's move off
+  the box, the flat lean's full 20 units) asked for asin(>=1) = 90 degrees: the forward-leant trunk was turned onto its
+  side, the head by the hip (his screenshot). The flat lean also moved the crouched eye the full standing 20 units and
+  rolled the view the full 20 degrees.
+- Fix: (1) by how deep the crouch is (`crouch`, the solver's own depth), the tilt is held to at most
+  `vr_body_crouch_lean_most` (tunable, 30 degrees in a full crouch); the limit is 90 degrees at crouch 0, past any asin,
+  so the upright lean is the same arithmetic. Every body: the flat one, a headset's crouch-and-lean, other players'
+  copies (the same solver, MP and splitscreen). The hips take the rest of the reach. (2) Flat lean: crouched, the eye
+  moves `vr_flat_lean_crouch_dist` (12 units) and the view rolls `vr_flat_lean_crouch_angle` (14 degrees), blended by
+  the crouch's ratio as the prone ones are (`leanFullDist` / `leanFullAngle`, vr_flatmove.cpp); the ratio is exactly 0
+  upright, so upright keeps `vr_flat_lean_dist` / `_angle`. Rows in Debug > Tunables > Flatscreen > Lean.
+- Numbers (vr_flatcrouchlean_test, full lean right; trunk = pelvis to neck, sideways tilt and degrees off straight up):
+  first person, crouched: before eye 20 / roll 20, trunk 54.5 sideways (90.0 off vertical, lying on its side), chest to
+  head 48.4 (90.0); after eye 12 / roll 14, trunk 26.6 (39.2 off vertical; crouched straight is 27.3 forward), chest to
+  head 23.4 (46.6). Third person (vr_flat_tp 1, the body seen from outside): before 49.0 (59.6), after 28.9 (33.1).
+  Upright leant, before and after to 4 decimals: eye 20.0000 / 7.6393 down / roll 20.0000, trunk 44.1154 (44.2231),
+  chest to head 41.8369, neck 10.7417 beside the pelvis, pelvis 7.2407 beside the box, neck 33.4490 over the floor:
+  identical (and the third-person upright lines identical too).
+- The old look exactly, for comparison: `vr_flat_lean_crouch_dist 20; vr_flat_lean_crouch_angle 20;
+  vr_body_crouch_lean_most 90` (the test reproduces the before numbers to 4 decimals with them).
+- Test: `vr_flatcrouchlean_test [shot]` (vr_avatar_lie.cpp, the lying probe's; Debug > Tests > Crouched Lean Test;
+  a case in `flatslide_test.sh`): upright straight, upright leant, crouched straight, crouched leant; checks upright =
+  the settings, crouched trunk tilt <= upright's, crouched eye and roll <= upright's. Prints "flatcrouchlean: N passed,
+  M failed". Pictures: scratch/crouchlean_{before,after}_{fp,tp}.png (each: the four stances in order).
+- Open: none known. `vr_body_crouch_lean_most` trades the trunk's tilt for the hips' shift (lower: the hips slide
+  further out under the neck; at 30 the crouched pelvis is 4.6 units off the box's middle, upright 7.2).
+- crouchads (his note 2026-11-30: "a regression in the flatscreen crouch ADS pose ... the elbow/arms are all crooked"):
+  REPRODUCED, NOT FIXED. `vr_flatcrouchads_test [seat] [shot]` (vr_avatar_lie.cpp; Debug > Tests > Crouched Sights Arms
+  Test; a flatslide_test.sh case, failing until fixed): a two-handed gun (impulse 154) on the sights upright then crouched;
+  each arm's elbow bend, height over the shoulder, upper arm off down and wrist off the shoulder. "seat": seat 2's player as
+  seat 1 poses him (`avatar::seatOtherSkeleton`). First person (his own eyes), crouched: the LEFT (support) arm's upper arm
+  points straight up, 174 deg off down, the elbow 8.6 over the shoulder (upright 59 deg, 4.4 under); the wrist target is
+  normal (7.2 ahead, 1.0 out, 4.2 up of the shoulder, within reach). Seen from outside (vr_flat_tp 1, vr_flat_orbit) and
+  seat 2 seen from seat 1 the arms measured natural (4/0) -- but seat 2's own view crouched on the sights shows the same
+  arm across its screen. Off one at a time: `vr_body_elbow_hand 0` fixes it (upper arm 66 deg), `vr_body_crouch_pose_strength
+  0` fixes it; wrist limits, spread, tuck, self-collision, crouch elbow out/back, crouch tilt, seen-ads: no. So the elbow's
+  pole term "away from the back of the hand" (solveArm: thumbAcross * vr_body_elbow_hand) turns the support elbow up with the
+  crouched pose's support-hand roll. Clamping the pole's up component (dot with the chest's up) did nothing: the flip is in
+  the pole's projection round the shoulder-to-wrist line, not its height. Not bisected (no commit since 11-27 touches
+  solveArm's pole; the crouched support hand's roll (vr_flat_crouch_*, the stance or pin turn, reloadfix7/8) is the next
+  suspect: print handPose.up for the off hand upright vs crouched).
+## dazzlerig: the dazzle shield a Rig Studio pose, "Dazzle Shield", per kind and weapon class (branch agent/dazzlerig, 2026-11-30)
+
+His words 2026-11-30: make the dazzle pose part of the Rig Studio as just another pose, then "completely get rid of the
+dazzle studio". Stage 1 done here (the pose, the conversion proven equal, the Rig Studio's tools); stage 2 (removing the
+Dazzle Studio, its file and its tests) NOT done in this branch: see Open. Engine only, QuakeC untouched.
+- **The pose** (`agpose::Dazzle` 5, `VR_AGK_DAZZLE` in vr_agpose_shared.h: a stance number, no strike, QC never reads it):
+  one key (phase 0: the hold; the shield's share eases it in and out as before) per kind and dazzle class. The classes
+  held alike share one key (`agpose::dazzleClass`, dazzle6's gun classes; `editTarget` maps the others onto it): Rifle,
+  Pistol, Shoulder Launcher (also Sprayer, Laser Cannon, Widowmaker), Melee (also Melee2, Saw, Pole), Fists, Two Guns,
+  Two Melee. Parts (its body's space): LPos the shielding hand, LTurn its turn (rotation vector), ElbowL added to its
+  elbow's way, `DazzleExtra` (GripPos) x the forearm's twist and y the shield's extra IK stretch (0..0.5), RPos / RTurn
+  the gun hand. Each kind its own (no shippedFrom follow for this pose, as dazzle.txt was per kind); a gun category with
+  no row follows its kind's Rifle row (as every pose). The runtime layers stay procedural on top (agShieldSend: the
+  body-space anchor, the gun aimed at its target, the head clearance; the client's head clearance).
+- **dazzletweak** (vr_dazzledata.cpp) answers QC's VR_AGP_Shield from the keys (`shieldOf`): the shielding arm from the
+  key of the pose class (`shieldClass`; a class the set and the melee flag can't be held with falls back to that set's
+  own: Rifle, Melee, Two Guns, Two Melee), the gun hand from its class's (`gunClass`); turns sent back as pitch yaw roll
+  (`pyrOf`, held::anglesFromAxes). agShieldSend's dazzle stretch from the same key (`stretchNow`).
+- **His dazzle.txt converted** (`vr_dazzle_rows <cfg>` wrote the keys at 4 decimals, then `pose_defaults.py --cfg ...
+  --in-place --write`): 20 shipped rows (grunt, enforcer, knight, death knight x Fists, Rifle, Melee, Two Guns, Two
+  Melee; Pistol and Launcher follow the Rifle row; AD's two knights have none, as before). pose_defaults.py knows pose 5
+  ("Dazzle Shield") and its no-follow rule, so the ship's auto-promote (pose_promote) covers his Dazzle Shield edits.
+- **Equality** (before anything is removed; `vr_dazzle_legacy 1` = the old path, dazzle.txt, kept for this compare):
+  `vr_dazzle_compare` (every kind, pose class and none, set, melee flag, field; 2688 answers): 2688/0, worst place 0.00008
+  units, turns 0.000 deg. Drawn: the full sweep run on each path (scratch/dzr_sweeps.sh), each weapon's drawn shielding
+  elbow, wrist, hand and hand turn, the gun and its line, two weapons' shielding weapon (the sweep's new "dzr" lines, 4
+  decimals) compared by Misc/quakevr/dazzlerig_compare.py: 449 weapon poses compared (6 kinds, one weapon and two, every weapon the picker lists), 449 equal: worst 0.0013 units (the death knight's shotgun), 0.023 deg (turns and weapon lines), the rest 0.0000-0.0012; 3 skipped and 1 unmatched: each kind's own first weapon, measured while still moving ("not quite still", or timed out) in one run of either path: the sweep's own restless first item, which also moves its reference and so its pass count (old path 1003/159 vs keys 946/217 over the six kinds: the same weapons pass and fail but for those references).
+- **Rig Studio** (Pose Studio Data > Pose Keys): Dazzle Shield in every class's Pose list; picked (the window or the Pose
+  Keys tool), the subject shields its eyes (.vr_ag_dazzle_hold, holdSubject); rows named for the shield (Hand Place, Hand
+  Turn, Elbow, Forearm Twist, Extra IK Stretch, Gun Place, Gun Turn) with undo; a note when the class shares another's
+  key; **Live** (rise and fall, 3 s: the Dazzle Studio's), **Subject Aims** (the aim target on: QC holds Aim, its gun on
+  the target). Subject > **Bayonet** (As Spawned / On / Off: the Dazzle Studio's tick; keepBayonet, weapons.txt att1_ok).
+  The Pose Keys tool's handles write the Dazzle key's parts as any key's (body-space moves): not tested here.
+- **Open (stage 2, for a follow-up)**: remove vr_dazzlestudio.cpp/.hpp, its menu entries and vr_dazzlestudio_* cvars,
+  dazzle.txt, dazzle_studiotest.txt, vr_dazzle_file/_load/_save, the legacy table and `vr_dazzle_legacy` / `vr_dazzle_rows`
+  / `vr_dazzle_compare`; move the sweep (vr_dazzlestudio_sweep.inc: aim error, forearm spread, head clips, class
+  isolation via `nudge`) into a headless Rig Studio test (its subject from QC VR_DazzleStudio_Spawn and the weapon lists
+  from VR_DazzleStudio_WeaponName, both QC and frozen, so they stay) with a Debug > Tests entry; port the studio test's key
+  checks (a hand offset moves the hand sent by exactly it, gun, elbow, stretch sent) onto agpose::set; the dazzlestudio
+  scene -> a Rig Studio one and the three checklist lines' {test:dazzlestudio}. Until then the Dazzle Studio still opens
+  but edits dazzle.txt, which the game no longer reads (only with vr_dazzle_legacy 1). Keyframes: the hold key only (raise
+  and lower are the shield's share ease, as before).
 ## armseams: seamless bare forearms, wrists and gloves' cuffs (branch agent/armseams, 2026-11-29)
 
 His screenshots (kit review/armseams) showed three seams: one where the wrist meets the hand (colour, lighting, a jagged
