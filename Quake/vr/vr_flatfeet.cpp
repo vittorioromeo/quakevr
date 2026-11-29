@@ -427,6 +427,10 @@ void testFrameOn()
                         return;
                     }
                     judge(c);
+                    if(c.strict)
+                    {
+                        Cbuf_AddText("screenshot\n"); // (standing and crouched: both tiles, each seat facing the other)
+                    }
                     t.index++;
                     if(t.index >= caseCount)
                     {
