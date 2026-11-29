@@ -55,6 +55,7 @@ struct FilterLayout
 struct FilterState
 {
     za::String query[pageCount]; // each page's text
+    textedit::StringField edit[pageCount]; // its caret and selection (vr_textedit.hpp)
     int version{1};              // any page's text changed
     int applied[pageCount]{};    // as applyFilter last marked the page: the version, its build, the mode (filterModeKey)
     int appliedBuild[pageCount]{};
@@ -323,21 +324,17 @@ void filterType(char ch)
     za::String text = filterPanel.query[page];
     if(ch == keyBackspace)
     {
-        if(text.empty())
+        if(textedit::key(text, filterPanel.edit[page], filterMaxQuery, K_BACKSPACE, true) != TEXTEDIT_CHANGED)
         {
             return;
         }
-        text = za::String{za::StringView{text}.substrByPosLen(0, text.size() - 1)};
     }
     else if(ch == keyClear)
     {
         text = za::String{};
+        filterPanel.edit[page] = textedit::StringField{};
     }
-    else if(ch >= 32 && ch < 127 && static_cast<int>(text.size()) < filterMaxQuery)
-    {
-        text += ch;
-    }
-    else
+    else if(textedit::typeChar(text, filterPanel.edit[page], filterMaxQuery, ch) != TEXTEDIT_CHANGED)
     {
         return;
     }
@@ -575,14 +572,7 @@ void drawFilterPanel()
     }
     else
     {
-        const int fit = static_cast<int>(textWidth / 7.f) - 1;
-        const int n = static_cast<int>(query.size());
-        const char* shown = query.cStr() + q_max(n - fit, 0);
-        searchText(f.x0 + 7.f, f.boxY - 3.5f, 7.f, textWidth, shown, true);
-        if(static_cast<int>(realtime * 2.0) % 2 == 0)
-        {
-            Draw_CharacterEx(f.x0 + 7.f + 7.f * static_cast<float>(strlen(shown)), f.boxY - 3.5f, 7.f, 7.f, 11);
-        }
+        textedit::drawString(query, filterPanel.edit[page], f.x0 + 7.f, f.boxY - 3.5f, 7.f, textWidth); // (textedit)
         searchText(f.x1 - 13.f, f.boxY - 3.5f, 7.f, 8.f, "x", hover == FilterClear);
     }
 
@@ -706,8 +696,28 @@ bool filterKey(int key)
         {
             return false;
         }
-        filterPress(filterHitAt(f, m_mousex, m_mousey));
+        const int hit = filterHitAt(f, m_mousex, m_mousey);
+        if(hit == FilterBox && !filterPanel.query[page].empty())
+        {
+            textedit::mouseDown(filterPanel.query[page], filterPanel.edit[page], filterMaxQuery, m_mousex, m_mousey);
+        }
+        filterPress(hit);
         return true;
+    }
+    if(!filterPanel.query[page].empty())
+    {
+        // The box's editing keys (textedit): Home, End, Delete, Shift's and Ctrl's (Left and Right alone: the rows').
+        za::String text = filterPanel.query[page];
+        const int r = key == K_BACKSPACE ? TEXTEDIT_IGNORED
+                                         : textedit::key(text, filterPanel.edit[page], filterMaxQuery, key, false);
+        if(r == TEXTEDIT_CHANGED)
+        {
+            filterSetQuery(page, text);
+        }
+        if(r != TEXTEDIT_IGNORED)
+        {
+            return true;
+        }
     }
     if(key == K_XBUTTON)
     {

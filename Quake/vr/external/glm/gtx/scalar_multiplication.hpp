@@ -29,7 +29,6 @@
 #include "../vec3.hpp"
 #include "../vec4.hpp"
 #include "../mat2x2.hpp"
-#include <type_traits>
 
 namespace glm
 {

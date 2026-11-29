@@ -1,7 +1,7 @@
 // qvr_checks: the build's source checks in one tool (Tools/qvr_checks/README.md).
 //
-//   qvr_checks [--tree DIR] [--fteqcc PATH] <check> [its arguments]
-//   qvr_checks [--tree DIR] [--fteqcc PATH] all [--qchash HASH] [--times]
+//   qvr_checks [--tree DIR] <check> [its arguments]
+//   qvr_checks [--tree DIR] all [--qchash HASH] [--times]
 //
 // `all` runs every check at once (a thread each) and prints each one's result as a block, in a fixed order, as the
 // kit's build.sh printed them: a passing check prints nothing (the FGD check prints its one line), a failing one its
@@ -219,7 +219,7 @@ int runAll(const Ctx& ctx, const Args& args)
 
 int usage()
 {
-    za::String s = "usage: qvr_checks [--tree DIR] [--fteqcc PATH] <check> [arguments]\n"
+    za::String s = "usage: qvr_checks [--tree DIR] <check> [arguments]\n"
                    "  all [--qchash HASH] [--times]   every check at once (the kit's build.sh)\n";
     for(const auto& c : checks)
     {
@@ -252,7 +252,7 @@ int main(int argc, char** argv)
         }
         else if(a == "--fteqcc" && i + 1 < argc)
         {
-            ctx.fteqcc = argv[++i];
+            ++i; // (no QuakeC compiler any more: the kit's build.sh still passes it; ignored)
         }
         else if(cmd.empty() && !a.startsWith('-'))
         {

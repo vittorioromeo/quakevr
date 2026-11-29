@@ -88,7 +88,6 @@ template <typename... Args>
 struct Ctx
 {
     fs::path tree;   // the repository's root (absolute)
-    fs::path fteqcc; // the QC compiler (--fteqcc), empty when not given
 };
 
 struct Out
@@ -233,21 +232,5 @@ struct ProcResult
 ProcResult runProcess(const za::Vector<za::String>& args, const fs::path& cwd, bool mergeStderr);
 // The program on PATH (as shutil.which), or empty.
 fs::path which(za::StringView name);
-
-// The fteqcc to run: --fteqcc, else $FTEQCC, else the given fallbacks, else fteqcc64/fteqcc on PATH.
-fs::path findFteqcc(const Ctx& ctx, const za::Vector<fs::path>& fallbacks);
-// QC/progs.src's entries relative to `work`, written to work/progs.src (+ fteqcc.ini): returns false on failure.
-bool writeWorkProgsSrc(const Ctx& ctx, const fs::path& work);
-// QC/build.sh's flags.
-extern const za::Vector<za::String> qcFlags;
-
-// --- progs.dat
-
-struct ProgsHeader
-{
-    za::I32 h[15]{};
-};
-// "id16", "fte16", "fte32" (+ " compressed"), another description; `ok` false when it isn't a progs.dat.
-za::String progsFormat(za::StringView data, ProgsHeader& hdr, bool& ok);
 
 } // namespace qvrc

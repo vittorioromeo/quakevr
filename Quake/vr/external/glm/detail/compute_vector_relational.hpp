@@ -2,7 +2,6 @@
 
 //#include "compute_common.hpp"
 #include "setup.hpp"
-#include <limits>
 
 namespace glm{
 namespace detail
@@ -21,8 +20,8 @@ namespace detail
 	{
 		GLM_FUNC_QUALIFIER GLM_CONSTEXPR static bool call(T a, T b)
 		{
-			return detail::compute_abs<T, std::numeric_limits<T>::is_signed>::call(b - a) <= static_cast<T>(0);
-			//return std::memcmp(&a, &b, sizeof(T)) == 0;
+			return detail::compute_abs<T, glm::qstd::numeric_limits<T>::is_signed>::call(b - a) <= static_cast<T>(0);
+			//return glm::qstd::memcmp(&a, &b, sizeof(T)) == 0;
 		}
 	};
 */
