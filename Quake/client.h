@@ -500,6 +500,7 @@ void VR_MenuSeatNote (void);				// after a key or a command: the menu just opene
 int VR_MenuDrawHere (void);					// M_Draw: the menu drawn here (the window's pass, or its seat's tile)
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
 void VR_SightsApply (void);					// the iron sights' colour the current seat's (vr_sights.cpp: before its view's drawn)
+void VR_FlatFeetSeatDrawn (int seat);		// a seat's view just drawn, its bodies posed (vr_flatfeet.cpp: vr_flat_feet_test's samples)
 int VR_SeatPrefsExchanging (void);			// a seat's preferences being swapped in or out (their callbacks run: vr_seatlook.cpp)
 int VR_SeatHueProbeOn (void);				// vr_seat_opts_test counts each tile's pixels by hue (SCR_SeatProbe's read-back)
 void VR_SeatHueProbe (const unsigned char *rgb, int w, int h); // ... the current seat's tile's view, read back

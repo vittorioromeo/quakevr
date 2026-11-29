@@ -89,6 +89,9 @@ struct Body
     float m2w{1.f};    // world units per metre of the modelled body
     float legM2w{1.f}; // ... of its legs, hip to ankle (m2w times the leg fit: legFit)
     float floorZ{0.f};
+    // The floor the feet stand on (the legs' targets): floorZ, but a flat-screen body's own box's floor (flatfeet: the
+    // local one's floorZ rides the view's bob and a step's easing with the drawn body, the feet stay on the floor).
+    float footFloorZ{0.f};
     glm::vec3 fwd{FWD};
     glm::vec3 left{0.f, 1.f, 0.f};
     float crouchPose{0.f}; // the crouched pose's share (crouchPoseWeight; solveArm's shoulders and elbows)
