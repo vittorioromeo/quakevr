@@ -52,6 +52,7 @@ Flat-screen or VR: with Show Hit Zones on, have another player lean, crouch and 
 Flat-screen or VR: Options > Keyboard, Mouse and Controller: change Mouse Speed (an Ironwail row): a * appears by it and it is listed on Changed Settings; Reset This Page (press twice) puts it back to 3 and the * goes {tags:vr,flatscreen} {test:menu_ironwail}
 Flat-screen or VR: Search "sensitivity" or "Field Of View": the Ironwail row is found and opening it lands on its row; the page's filter box finds it too {tags:vr,flatscreen} {test:menu_ironwail}
 Flat-screen or VR: after the QuakeC -> C++ switch, a campaign map, the arena and a save from 1.2 beta load and play as before; Debug > Profiling > Game Code Info prints the tests flavour {tags:vr,flatscreen} {test:saveload}
+Flat-screen or VR: Armed humanoids knocked down fire at their gun's own standing rate times 0.75 (Debug > Tunables > Ragfire: Fire Rate): a shotgun grunt a shot every 1.3 to 2.7 s, a nailgun grunt bursts of five {tags:vr,flatscreen,enemies,weapons} {test:agrunt_ragfire}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

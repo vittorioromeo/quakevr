@@ -68,26 +68,32 @@ float VR_AG_RagFireGun (int p)
 	return QRET(t0 || (wid == 16.0f));
 }
 
-// vr_armedgrunt_ragfire.qc:53
-float VR_AG_RagFireInterval (int p)
+// vr_armedgrunt_ragfire.qc:53 (ragrate: the held weapon's own standing rate, times vr_agrunt_ragfire_rate)
+// How long its gun waits after a shot as a ragdoll: what the standing armed humanoid waits, divided by the rate (0.75:
+// a bit slower than standing). A burst gun (the nailgun, the nail pistol: VR_AG_CLASS_AUTO) fires its animation's frames
+// (0.1 s, or the gun's own refire: the plasma gun) five to a burst, then pauses; any other gun one shot, then the pause.
+// The pause is the standing one: (1 + random()) / its fire rate (VR_AGAI_AttackFinished), jitter and all. `first`: the
+// shot after it became a ragdoll, one pause on.
+float VR_AG_RagFireInterval (int g_, int p, float first)
 {
 	QCPP_ENTERF(20313, 3);
-	float nails, iv, ternary, t0;
-	// float nails = (p.weapon == WID_NAILGUN || p.weapon == WID_NAILPISTOL);
-	nails = E(p)->weapon == 6.0f || E(p)->weapon == 29.0f;
-	// float iv = max(0.05, cvar_hget(nails ? cvarh_vr_agrunt_ragfire_nail_interval : cvarh_vr_agrunt_ragfire_interval));
-	if (nails != 0.0f)
+	float rate, iv, fr;
+	int oldself;
+	rate = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_rate));
+	if (first == 0.0f && qc::VR_AG_Class(E(p)->weapon) == 4.0f && (int)(E(g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
 	{
-		ternary = G->cvarh_vr_agrunt_ragfire_nail_interval;
+		iv = qc::VR_AG_FireInterval(p);
+		if (iv <= 0.0f)
+		{
+			iv = 0.100000001f;
+		}
+		return QRET(iv / rate);
 	}
-	else
-	{
-		ternary = G->cvarh_vr_agrunt_ragfire_interval;
-	}
-	iv = qbi::max_(0.0500000007f, qbi::cvar_hget(ternary));
-	// return iv * (1 + 0.5 * random());
-	t0 = 0.5f * qbi::random();
-	return QRET(iv * (1.0f + t0));
+	oldself = G->self;
+	G->self = g_;
+	fr = qc::VR_AGAI_FireRate();
+	G->self = oldself;
+	return QRET((1.0f + qbi::random()) / fr / rate);
 }
 
 // vr_armedgrunt_ragfire.qc:60
@@ -174,7 +180,7 @@ void VR_AG_RagFire (int g_, int p)
 		// g.vr_ag_rf_since = g.vr_kd_since; // (a new ragdoll: its first shot an interval on)
 		QSETF(g_, fld::vr_ag_rf_since, 675544, E(g_)->vr_kd_since);
 		// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
-		F(OFS_RETURN) = qc::VR_AG_RagFireInterval(p);
+		F(OFS_RETURN) = qc::VR_AG_RagFireInterval(g_, p, 1.0f);
 		QSETF(g_, fld::vr_ag_rf_next, 675549, G->time + F(OFS_RETURN));
 		// g.vr_ag_rf_corr = '0 0 0';
 		QSETV3(g_, fld::vr_ag_rf_corr, 675551, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -365,7 +371,7 @@ void VR_AG_RagFire (int g_, int p)
 	// vr_ag_rf_dir = '0 0 0';
 	G->vr_ag_rf_dir = glm::vec3(0.0f, 0.0f, 0.0f);
 	// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
-	F(OFS_RETURN) = qc::VR_AG_RagFireInterval(p);
+	F(OFS_RETURN) = qc::VR_AG_RagFireInterval(g_, p, 0.0f);
 	QSETF(g_, fld::vr_ag_rf_next, 675763, G->time + F(OFS_RETURN));
 	// if(vr_ag_shots_fired > before)
 	if (G->vr_ag_shots_fired > before)
@@ -413,7 +419,7 @@ void VR_AG_RagFireGun ()
 void VR_AG_RagFireInterval ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AG_RagFireInterval (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AG_RagFireInterval (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_AG_RagFire ()
 {
