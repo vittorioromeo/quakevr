@@ -63,6 +63,9 @@ Flat-screen: two players with two pads: Player 1 gets hit; only Player 1's pad r
 Flat-screen: two players: Player 1 slides or sprints fast; only his view widens. Then Player 2 slides or sprints: only Player 2's view widens. {test:split_coop}
 Flat-screen: two players: Player 2 gets hit by a monster or by Player 1; looking down in Player 2's tile, his own arms and body show the wounds (tell me if they don't, with what hit him). {test:split_coop}
 Flat-screen: kill a grunt, stand or crouch right next to its ragdoll and put the crosshair on an arm, a leg, the head or the chest, then press H: that limb is the one taken (the other hand takes a part beside it), and your holstered weapons stay in their holsters. {test:flat_grab_pull}
+Flat-screen or VR: AD's death guard and crossbow knight holding the same gun hold it the same way in each hand (the crossbow knight's right hand now holds as the death guard's, the death guard's left as the crossbow knight's); look at the second row, the death guard and crossbow knight with shotguns: same hold, off hand on the pump. {test:adrigs_twohand}
+Flat-screen or VR: every armed kind with a two-handed gun puts its off hand on the pump or fore-end, wrist straight, not cupping the handle (the regular knight still lets go: known); the death guard's left hand now takes it. {test:adrigs_twohand}
+Flat-screen or VR: in the Rig Studio's Grips tab, with a death guard holding a shotgun, Second Grip with Every Weapon checked: the Place and Angles sliders now move its off hand on the pump (and the crossbow knight's the same). {test:adrigs_twohand}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
