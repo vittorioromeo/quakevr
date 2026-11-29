@@ -1,4 +1,4 @@
-// vr_agarms.hpp -- armed humanoids' arms (ROUND22.md, "Armed humanoids' arms: posed and skinned"; vr_agarms 1): the arms
+// vr_agarms.hpp -- armed humanoids' arms (archive/ROUND22.md, "Armed humanoids' arms: posed and skinned"; vr_agarms 1): the arms
 // of an armed monster (vr_hitreact.cpp's armed rigs: the grunt, the enforcer) taken off its animation and posed by the
 // weapon it holds, then drawn skinned.
 //

@@ -1,6 +1,6 @@
 # Linux (native build)
 
-Status, 2026-10-17 (ROUND22.md, "Native Linux build"): the engine builds natively on x86-64 Linux with clang, runs
+Status, 2026-10-17 (archive/ROUND22.md, "Native Linux build"): the engine builds natively on x86-64 Linux with clang, runs
 flatscreen and on the mock headset, and runs VR through OpenXR with the GLX (Xlib) or the EGL (`XR_MNDX_egl_enable`)
 graphics binding (2026-10-19: EGL added for a player on WiVRn whose SDL made an EGL context). It was tested in WSL2 Arch
 Linux only, on software rendering (llvmpipe) and Monado's simulated headset with the null compositor: GLX on X11, EGL on
@@ -184,7 +184,7 @@ directory the action leaves (`flatpak_app/files`, the Flatpak's `/app`) and keep
   Steam library the sandbox can't see).
 - **The OpenXR runtime** is always the system's: the loader's ordinary search, `XR_RUNTIME_JSON`; no `XDG_CONFIG_DIRS`
   change. The game writes into the tarball's `quakevr/`.
-- **Tests**: `bash Misc/linux/tarball/quakevr_sh_test.sh [launcher] [work dir]` (the Quake search on fake homes, every
+- **Tests**: `quakevr_sh_test [launcher] [work dir]` (the Quake search on fake homes, every
   layout; a stub engine for the command line; prints `quakevr_sh_test: N passed, M failed`). The tarball was made from a
   local offline `flatpak-builder` build in WSL, unpacked in a clean folder and run with a fake Steam library (2026-11-27,
   ROUND26.md "linuxtar").

@@ -1,4 +1,4 @@
-// vr_deathview.hpp -- the death view (vr_death_view; ROUND21.md, "Player ragdolls"): dying (not gibbed), the player's
+// vr_deathview.hpp -- the death view (vr_death_view; archive/ROUND21.md, "Player ragdolls"): dying (not gibbed), the player's
 // body becomes a ragdoll (QC vr_deathdoll.qc spawns it: a body of its own with progs/player.mdl, rigged in
 // vr_ragdoll.cpp, ragdolled at once by vr_box3d.cpp as a dead monster's), and the view:
 // - 0 Off: as before (no body; the view where the eyes were).

@@ -358,7 +358,7 @@ void sweepWeaponInsts()
     }
 }
 
-// The unreliable broadcast's room (sv.datagram; ROUND21.md, "A full broadcast drops whole messages").
+// The unreliable broadcast's room (sv.datagram; archive/ROUND21.md, "A full broadcast drops whole messages").
 //
 // sv.datagram (particles, sounds, temp entities, QuakeC's MSG_BROADCAST writes, the VR events) goes to each client
 // after its entities. The engine's writers check its room and skip a message that does not fit; QuakeC's writes could
@@ -1452,7 +1452,7 @@ extern "C" void VR_ClearHeldBroadcast(int slot)
 
 // SV_SendClientMessages, before sv.reliable_datagram is copied to the clients (vr_debug_net 2).
 // ----------------------------------------------------------------------------
-// vr_net_stats: what each client's datagrams carry of the entities (the debris' cost in multiplayer: MP_DESIGN.md).
+// vr_net_stats: what each client's datagrams carry of the entities (the debris' cost in multiplayer: archive/MP_DESIGN.md).
 
 namespace
 {

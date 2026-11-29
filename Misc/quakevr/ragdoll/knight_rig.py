@@ -1,5 +1,5 @@
 # knight_rig.py -- the knight's motion clusters (as vr_ragdoll.cpp derives them), to write its seed table (vr_ragdoll.cpp
-# knightSeeds; ROUND21.md, "Ragdolls 3"). Needs numpy; the clusters are kept between runs in the temp folder
+# knightSeeds; archive/ROUND21.md, "Ragdolls 3"). Needs numpy; the clusters are kept between runs in the temp folder
 # (knight_labels.json):
 #   python knight_rig.py               the 18 motion clusters: each one's vertices, rest-pose middle, box and neighbours
 #   python knight_rig.py knight_bones_assign.json    with the clusters given to bones ({"bones": [[name, parent, [clusters]], ...]}):

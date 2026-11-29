@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // vr_saveload_test.qc -- a Test scene through a save and a load (vr_pickup_test 16; Misc/quakevr/saveload_test.sh;
-// ROUND25.md, "Save and load after a Test scene"). His report, 2026-11-15 (flat): TEST on the waterdrips item, then a
+// archive/ROUND25.md, "Save and load after a Test scene"). His report, 2026-11-15 (flat): TEST on the waterdrips item, then a
 // quicksave and a quickload: a toolgun in his off hand, the grunts' firing poses bent and one casting the death knight's
 // fireballs, and nothing wet any more. Run after `vr_scenario waterdrips` (the vrtesthall pool, two armed grunts, a
 // shotgun in the main hand); self-driven, its saved globals carry it across the load:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_pouch.py -- generates quakevr/progs/vrpouch.mdl, the grenade pouch on the belt at the small of the back (hand
-# grenades, vr_handgrenade: vr_view.cpp setupPouch; docs/vr-port/ROUND21.md, "Hand grenades from the back pouch").
+# grenades, vr_handgrenade: vr_view.cpp setupPouch; docs/vr-port/archive/ROUND21.md, "Hand grenades from the back pouch").
 #
 # A deep leather pouch, open at the top, its front rounded out by what is in it, with a strap over the top down to an
 # iron buckle on the front. Two grenades' iron heads (id's grenade: dark iron with a red band) stand out of it between

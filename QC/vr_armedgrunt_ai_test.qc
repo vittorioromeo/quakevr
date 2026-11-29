@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_armedgrunt_ai_test.qc -- armed humanoids' AI behaviour knobs (vr_armedgrunt_ai.qc; ROUND22.md, "Armed humanoids'
+// vr_armedgrunt_ai_test.qc -- armed humanoids' AI behaviour knobs (vr_armedgrunt_ai.qc; archive/ROUND22.md, "Armed humanoids'
 // AI behaviour"). `vr_agrunt_test 86` (Debug > Tests > Armed Grunts: AI Behaviour), vrtesthall from its start, the
 // player kept alive and still: case by case one armed humanoid ahead with the knobs set as the case has them (skill
 // set as the case has it, the map's back after), each printing its numbers (`agtest: ai: <case>: ...`); the checks

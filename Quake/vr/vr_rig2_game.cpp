@@ -1,4 +1,4 @@
-// vr_rig2_game.cpp -- the game on the authored rig (vr_rig2.hpp, "The game on the authored rig"; ROUND22.md, "Grunt rig,
+// vr_rig2_game.cpp -- the game on the authored rig (vr_rig2.hpp, "The game on the authored rig"; archive/ROUND22.md, "Grunt rig,
 // stage 2").
 //
 // The grunt's and the enforcer's ragdoll rig is the authored one (vr_ragdoll.cpp fromAuthored: its bones, joints and

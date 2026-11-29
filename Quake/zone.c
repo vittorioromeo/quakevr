@@ -31,7 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // QVR: vr_zone_threadcheck 1: the hunk, the cache and the zone used from any thread but the main one crash at once, with
 // that thread's stack (qvr_crash.txt). None of them is thread-safe: even Cache_Check (Mod_Extradata) relinks the cache's
 // LRU list, and a pool worker's (ragdoll rigs at a map load) corrupted it, and through it the map's data on the hunk
-// (ROUND21.md, "Map load crash: the cache's LRU list from the pool").
+// (archive/ROUND21.md, "Map load crash: the cache's LRU list from the pool").
 cvar_t vr_zone_threadcheck = {"vr_zone_threadcheck", "0", CVAR_NONE};
 static SDL_threadID zone_main_thread;
 static FUNC_NOINLINE void Zone_WrongThread (void)
@@ -55,10 +55,10 @@ void Memory_InitCvars (void)
 
 						ZONE MEMORY ALLOCATION
 
-QVR: the zone is the engine's heap now (ROUND25.md, "nozone"): Z_Malloc, Z_Free and Z_Strdup are thin wrappers over
+QVR: the zone is the engine's heap now (archive/ROUND25.md, "nozone"): Z_Malloc, Z_Free and Z_Strdup are thin wrappers over
 VR_HeapCalloc / VR_HeapFree (calloc and free, counted by vr_alloc_sites). The old zone was a first-fit allocator in a
 fixed block at the bottom of the hunk (32 MiB, -zone): it walked its free list from a rover, a full zone was a
-Sys_Error, and its Z_Realloc once corrupted a save (ROUND25.md, "Save crash: Z_Realloc").
+Sys_Error, and its Z_Realloc once corrupted a save (archive/ROUND25.md, "Save crash: Z_Realloc").
 
 Every block keeps a small header: its size (the bytes in use for vr_limits and Tracy) and ZONEID, checked on Z_Free (a
 pointer from elsewhere, a double free). Debug builds add a tail word after the caller's bytes, checked on Z_Free (an
@@ -85,7 +85,7 @@ typedef struct zblock_s
 #endif
 
 /*
-QVR: -memguard (a debugging aid, ROUND25.md "uafsweep"): every zone, hunk and cache block on pages of its own
+QVR: -memguard (a debugging aid, archive/ROUND25.md "uafsweep"): every zone, hunk and cache block on pages of its own
 (VR_PageGuardAlloc), its free decommitting them and never handing the address out again: a pointer kept past its
 block's free (a dangling cl_entities after Host_ClearMemory, a model's data after Cache_Flush) faults at its first use,
 and the crash report has that use's stack, instead of reading whatever reused the memory. Slow and address-hungry: test
@@ -229,7 +229,7 @@ char *Z_Strdup (const char *s)
 
 						HUNK AND CACHE MEMORY
 
-QVR: the hunk and the cache are the heap now (ROUND25.md, "nohunk"; vkQuake's route: its 85d526c replaced the zone, the
+QVR: the hunk and the cache are the heap now (archive/ROUND25.md, "nohunk"; vkQuake's route: its 85d526c replaced the zone, the
 hunk and the cache with plain allocation over mimalloc). There is no big block any more (-heapsize, -minmemory: gone),
 no segments, and the cache no longer lives in the hunk's free space (it never moves or evicts).
 
@@ -697,7 +697,7 @@ static void Cache_Link (memblock_t *b)
 
 /*
 ===================
-Hunk_MoveToCache -- QVR (ROUND25.md, "nohunk")
+Hunk_MoveToCache -- QVR (archive/ROUND25.md, "nohunk")
 
 What the loaders did as "Cache_Alloc (c, Hunk_LowMark () - start); memcpy (c->data, data, ...); Hunk_FreeToLowMark
 (start)", without the copy: every hunk block pushed since `start` goes to the cache entry, `data` (one of those blocks,
@@ -942,7 +942,7 @@ void Memory_Init (void)
 	Cache_Init ();
 	if (Mem_Guarded ())
 		Sys_Printf ("-memguard: every zone, hunk and cache block on its own pages, never reused (a use after free faults)\n");
-	// QVR: no big block any more: the zone, the hunk and the cache are the heap (ROUND25.md, "nozone", "nohunk")
+	// QVR: no big block any more: the zone, the hunk and the cache are the heap (archive/ROUND25.md, "nozone", "nohunk")
 
 	Cmd_AddCommand ("hunk_print", Hunk_Print_f); //johnfitz
 }

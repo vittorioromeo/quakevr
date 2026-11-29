@@ -339,7 +339,7 @@ QVR_FIELD(carry_letgo) // the player whose hand last let go of it (QC vr_carry.q
 QVR_FIELD(vr_throw_self) // 2: a hard throw past vr_throw_self_grace, its owner given up (QC VR_Throw_SelfFrame): still its thrower's (vr_axestick.cpp)
 QVR_FIELD(vr_headless) // its head cut off (QC vr_decap.qc): its ragdoll is made headless, a saved game's too (vr_box3d.cpp)
 QVR_FIELD(vr_necksnapped) // its ragdoll's neck snapped (vr_box3d_knockdown.cpp ragdollNeckSnapped): a saved game's made loose again
-QVR_FIELD(vr_limbcut) // the ragdoll bones cut off (bits; QC vr_limbs.qc, ROUND21.md "Limb gore"): made so again in a saved game (vr_box3d.cpp)
+QVR_FIELD(vr_limbcut) // the ragdoll bones cut off (bits; QC vr_limbs.qc, archive/ROUND21.md "Limb gore"): made so again in a saved game (vr_box3d.cpp)
 QVR_FIELD(mdl) // the model an Arcane Dimensions monster takes as it appears (QC defs.qc, ad_monsters.qc): its kind's limbs made as the map loads (vr_limbmodel.cpp prebuild)
 QVR_FIELD(vr_death_hit) // where the blow that killed a monster struck it (QC combat.qc VR_Ragdoll_NoteDeathHit: 1 head, 2 limb, 3 leg, 0 body, -1 unknown): an active death's collapse or held wound (vr_box3d.cpp, vr_ragactive.cpp)
 QVR_FIELD(vr_death_hitpos) // ... and the point, from its origin as it died ('0 0 0' unknown)

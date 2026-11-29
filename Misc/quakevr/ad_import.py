@@ -481,7 +481,7 @@ ARC_HITS = [
                       ("xmas_santa", "SANTA"), ("xmas_snowman", "SNOWMAN"))
 ]
 ARC_LAUNCHES = 21  # ai_checkattack.qc's `self.th_melee ();` calls, each behind VR_MeleeArc_Launch (it turns first)
-# The ogres' overhead smash comes down ahead, as id's ogre's (orig_mon_ogre.qc; ROUND22.md, "Melee arc: ... the ogre's
+# The ogres' overhead smash comes down ahead, as id's ogre's (orig_mon_ogre.qc; archive/ROUND22.md, "Melee arc: ... the ogre's
 # smash", "1.1 open issues"): (file, frame function prefix, first and last hit frame). On those frames, with the arc on,
 # ai_charge steps straight ahead (VR_MeleeArc_ChargeAhead), ai_face doesn't turn, and the chainsaw's blow is tested
 # with the normal arc, not the swing's wide one (vr_melee_ahead around the call: mon_ogre.qc's ARC_HITS side).
@@ -489,7 +489,7 @@ SMASH_AHEAD = [("mon_ogre.qc", "ogre_smash", 6, 11), ("mon_hogre.qc", "hogre_sma
 _SMASH = " // AD support: melee arc: the smash comes down ahead (fight.qc)"
 QVR_NAMES |= {"VR_MeleeArc_On", "VR_MeleeArc_ChargeAhead", "vr_melee_ahead"}
 
-# Ranged aim cone (vr_aimcone.qc; ROUND22.md, "Ranged aim cone"): AD's launchers bend a monster's shot toward the player
+# Ranged aim cone (vr_aimcone.qc; archive/ROUND22.md, "Ranged aim cone"): AD's launchers bend a monster's shot toward the player
 # at most its aim cone off its facing (VR_AimCone_Bend: its shooter's facing; the player's, traps' and monster-on-monster
 # shots untouched; bosses none by ad_bossflag), and its main ranged attacks wait, turning, with the player far off its
 # facing (AIM_WAITS: VR_AimCone_Wait at the start of the fire function or the shot's frame). Homing missiles
@@ -512,7 +512,7 @@ FUNC_PATCHES += [
 ]
 # A zombie's wake-up (getting off the floor: its fall's, or a map's dormant one's use) never on a dead one. AD's only
 # death for a zombie gibs it; Quake VR's beheading or cut limb kills it whole, for good (VR_AD_ZombieDie: not gibbed), and
-# a dormant one's trigger would raise the headless body, running (ROUND22.md, "A beheaded zombie knight ran again").
+# a dormant one's trigger would raise the headless body, running (archive/ROUND22.md, "A beheaded zombie knight ran again").
 _WAKE = "\tif (self.gibbed) return;\t\t\t// Do nothing dead\n"
 FUNC_PATCHES += [
     (f, func, _WAKE, "\tif (self.gibbed || self.deadflag) return;\t// Do nothing dead (QVR: or killed whole, beheaded)\n",
@@ -521,7 +521,7 @@ FUNC_PATCHES += [
 ]
 # AD's radius damage (every AD explosion: the Plasma Gun's, its rockets', grenades', mines', bosses'...) throws the
 # props and the ragdolls round it as Quake VR's T_RadiusDamage does (physicsblast; the author's 2026-10-22 note: the
-# Plasma Gun's blasts pushed no ragdolls; ROUND22.md, "Prop pushback, heavy throws, light ammo").
+# Plasma Gun's blasts pushed no ragdolls; archive/ROUND22.md, "Prop pushback, heavy throws, light ammo").
 FUNC_PATCHES += [
     ("ai_combat.qc", "T_RadiusDamage", "\thead = findradius(imporg, damage+40);\n",
      "\tphysicsblast(imporg, VR_ADGun_BlastPush(inflictor, damage)); // QVR: the props and ragdolls round it thrown (Box3D; a plasma blast harder)\n"

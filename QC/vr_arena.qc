@@ -168,7 +168,7 @@ float AR_HELD_GRACE  = 3;    // s a leftover a hand let go of lies on at least b
 float AR_DYING_MAX   = 10;   // s a body still dying is waited for at most (then it goes as any other)
 float AR_SPOILS_GUNS = 2;    // the Spoils perk: vr_arena_gun_max times this guns lie about
 
-// A wave's humanoids' armour (vr_agarmor.qc's plates; VR_ARENA_ArmourChance and the rest below; ROUND23.md's table).
+// A wave's humanoids' armour (vr_agarmor.qc's plates; VR_ARENA_ArmourChance and the rest below; archive/ROUND23.md's table).
 float AR_ARM_BASE     = 0.10; // the chance at the armour's first wave (Normal, vr_arena_foe_armor_scale 1)
 float AR_ARM_STEP     = 0.03; // and this much more each wave after it
 float AR_ARM_CAP      = 0.85; // never past this (a wave always has some bare foes)
@@ -1241,7 +1241,7 @@ void(float xWave) VR_ARENA_Plan =
 }
 
 // ---------------------------------------------------------------------------
-// A preset's waves (docs/vr-port/ROUND23.md, "Arena wave editor"; vr_arenawaves.cpp reads the file, arenawavesfield
+// A preset's waves (docs/vr-port/archive/ROUND23.md, "Arena wave editor"; vr_arenawaves.cpp reads the file, arenawavesfield
 // hands its fields here): each wave a list of entries (a kind, its weapons, armour, infection, count, delay, boss), each
 // entry that many foes in the wave's plan. An entry this game can't make (an unknown kind or weapon, a weapon its kind
 // can't hold, two that don't pair) is reported (arenawavesreport: the console, and the editor's line) and skipped.
@@ -2161,7 +2161,7 @@ void(float xWave) VR_ARENA_ClearField =
 }
 
 // ---------------------------------------------------------------------------
-// The cleanup: what the waves leave lying (ROUND23.md, "Survival Arena: the cleanup"). A fallen foe's body fades
+// The cleanup: what the waves leave lying (archive/ROUND23.md, "Survival Arena: the cleanup"). A fallen foe's body fades
 // out after vr_arena_corpse_fade (as the Horde's do, vr_mg_horde.qc MGH_corpse_expire) and at most
 // vr_arena_corpse_max of them lie (the oldest goes first); a wave clear's drops go vr_arena_item_waves clears later;
 // the guns the foes dropped are capped in vr_enemyguns.qc (VR_ARENA_GunMost). Nothing in a hand, pulled by a force

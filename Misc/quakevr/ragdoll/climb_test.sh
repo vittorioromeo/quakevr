@@ -1,5 +1,5 @@
 #!/bin/bash
-# climb_test.sh <agent> [cases] -- living ledge pull-ups (ROUND22.md, "Ledge pull-ups"; vr_ragdoll_active_pullup): a
+# climb_test.sh <agent> [cases] -- living ledge pull-ups (archive/ROUND22.md, "Ledge pull-ups"; vr_ragdoll_active_pullup): a
 # monster (MONS: vr_test_spawn's numbers, all six active classes by default) at vrtesthall's platform west lip (192
 # units up), its back to the drop, knocked down by a gentle push (vr_knockdown_test 0, vr_knockdown_push 0.15): it
 # topples over the lip, grabs it and (cases):

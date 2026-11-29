@@ -990,7 +990,7 @@ void roughTestFrame()
 // body share and the crouched trunk's squat floor switched: vr_avatar_pitch.cpp, solveTorso).
 // `vr_flatslide_ramp_test 1` prints every frame.
 constexpr float rampBendMost = 0.5f; // (the crouch and slide drop easing in bend the view by 0.3: smooth; a bounce off the ramp bends it by a unit and more)
-// (0.6: the slide's guns are the crouch's, riding the eye (ROUND24.md, "Flat slide: the arms ride the eye"), and the crouch
+// (0.6: the slide's guns are the crouch's, riding the eye (archive/ROUND24.md, "Flat slide: the arms ride the eye"), and the crouch
 // bends the gun 0.55 in the frame it arrives at its full depth: one kink, not a shake.)
 constexpr float rampGunBendMost = 0.6f;
 
@@ -1008,7 +1008,7 @@ struct RampRun
 // and the ramp under the bridge's buttons (x -185..128 at y 656..720, 14 degrees down south: met at speed off the level
 // floor, he flies off its lip and lands past it). Not up a ramp: a slide up 13 degrees ends at once ("slowed"). (The
 // spiral's second flight, down north from its landing, bent the gun 0.56 where a slide begins at the lip, in the air:
-// ROUND24.md, "Ramp slide jitter".)
+// archive/ROUND24.md, "Ramp slide jitter".)
 constexpr RampRun rampRuns[] = {
     {"spiral ramp, down east", {900.f, 2048.f, -150.f}, 0.f, 20.f, 200.f, true, false},
     {"button ramp, down south", {-50.f, 800.f, -198.f}, 270.f, 20.f, 220.f, false, false},

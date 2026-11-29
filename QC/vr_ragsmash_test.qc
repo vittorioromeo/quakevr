@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_ragsmash_test.qc -- the smash sound and blood's test (vr_ragimpact.qc VR_RagSmash, vr_ragsmash; ROUND23.md, "Smash
+// vr_ragsmash_test.qc -- the smash sound and blood's test (vr_ragimpact.qc VR_RagSmash, vr_ragsmash; archive/ROUND23.md, "Smash
 // sound and blood"). `vr_ragsmash_test 1` (vrfiringrange; god, notarget): a grunt spawned ahead, moved 48 units off
 // the nearest wall and killed whole (a corpse ragdoll), let settle; flung at the wall at 9 m/s as if you threw it: it
 // strikes, sounds and bleeds, the first smash at the wall (within 24 units of its plane); settled against it, flung
@@ -116,9 +116,9 @@ void(entity p) VR_RST_Begin =
 // Every shove a knockdown (vr_knockdown_chance 100 while it runs). Ends on `wallglue: <p> passed, <f> failed`.
 // (2026-11-24, vrfiringrange, sv_random_seed 1: against the wall every kind and variant lay propped on it for nearly its
 // whole knockdown, its middle 19-27 units up against 9-11 on the open floor, the active ragdoll off and the wiggle off
-// alike: the plain knockdown ragdoll leaning on the wall, not the active ragdoll's lean; ROUND25.md, "animfix2".)
+// alike: the plain knockdown ragdoll leaning on the wall, not the active ragdoll's lean; archive/ROUND25.md, "animfix2".)
 // (wallglue, 2026-11-24: the cause was the shove's drives pushing it on into the wall, held up by that much friction;
-// they now end where a wall stops it, vr_knockdown_wall_stop; ROUND25.md, "wallglue". `vr_ragsmash_test 3`: the dogs only.)
+// they now end where a wall stops it, vr_knockdown_wall_stop; archive/ROUND25.md, "wallglue". `vr_ragsmash_test 3`: the dogs only.)
 float vr_rwg_state;    // 0 idle, 1 spawned, 2 placed, 3 shoved (watching)
 float vr_rwg_trial;    // trial index: kind * 12 + variant * 3 + rep
 float vr_rwg_hsum;     // its middle's height over the floor, summed over its ragdoll frames

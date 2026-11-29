@@ -1,6 +1,6 @@
 #!/bin/bash
 # saveload_test.sh <agent> [flat|vr|both] -- a Test scene through a save and a load (vr_pickup_test 16,
-# QC/vr_saveload_test.qc; ROUND25.md, "Save and load after a Test scene"): the waterdrips scene (vrtesthall's pool, two
+# QC/vr_saveload_test.qc; archive/ROUND25.md, "Save and load after a Test scene"): the waterdrips scene (vrtesthall's pool, two
 # armed grunts, a shotgun in the main hand), everything near soaked, saved as qvr_saveload.sav and loaded. The QC
 # checks the hands (the off hand still empty: no holster drawn by the load's grip) and the armed grunts (their guns at
 # their hands, no other kind's spell); this script checks that what was wet before the save (vr_drips_info's "entity

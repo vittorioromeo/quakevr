@@ -1,5 +1,5 @@
 #!/bin/bash
-# dwell_monster_fixes_test.sh <agent> -- his notes 2026-11-21 on Dwell's monsters (ROUND25.md "expbugs"), headless:
+# dwell_monster_fixes_test.sh <agent> -- his notes 2026-11-21 on Dwell's monsters (archive/ROUND25.md "expbugs"), headless:
 # (1) the Kamikaze (vrfiringrange, vr_ad_test 215): it chases and bursts near the player, its explosion drawn (it burst
 # at once: EntitiesTouching on monsters' relative boxes; no TE_EXPLOSION); (2) the Brute's rig: no triangle across bones
 # not joined (vr_ragdoll_rig_spans: the cannon's piece split between his hands; quakevr/rigs/mon_brute.rig.txt);

@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_playerdisarm_test.qc -- the player disarmed (vr_playerdisarm.qc; ROUND25.md, "The player disarmed"), with the mock
+// vr_playerdisarm_test.qc -- the player disarmed (vr_playerdisarm.qc; archive/ROUND25.md, "The player disarmed"), with the mock
 // headset. `vr_pd_test 1`: the shotgun held out in the main hand (a fist in the other), vr_player_disarm_chance 100
 // (certain): a grunt's full blast across the gun (two jolts) knocks it out: it drops, settles on the floor, a world weapon
 // with its clip; a blast across the body: no disarm; an enforcer's laser across the gun: the warning (one jolt), a second

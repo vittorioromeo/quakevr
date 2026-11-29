@@ -7,7 +7,7 @@
 // player there. The aim is drawn as a line with a dot at the destination (vr_lines). The sweep
 // needs the local server's world, so it only works when hosting.
 //
-// Smooth + Teleport (vr_teleport_enabled 2; ROUND24.md "Teleport and smooth locomotion together"): the moving stick walks
+// Smooth + Teleport (vr_teleport_enabled 2; archive/ROUND24.md "Teleport and smooth locomotion together"): the moving stick walks
 // as ever and the turning stick's push forward aims with that stick's hand (vr_input.cpp routeSticks: back to the middle
 // lands, pulled back cancels; its left and right still turn, never while it aims). +teleport works too. Every teleport in
 // this mode is from the ground only (never in the air, hanging from a ledge or swimming: red), and arrives standing

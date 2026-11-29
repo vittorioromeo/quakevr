@@ -186,7 +186,7 @@ the walk now closes the level's exits while it runs: in round 2's first runs it 
 and the intermission put the player at its camera spot, in a ceiling (433 "stuck" frames that were not collision).
 
 **Method A, the compiled hull** (the only one since 2026-10-16: `vr_hull_method` and B's move path retired, B's sweep
-kept for the portals' clipping and `vr_hull_bench`; ROUND22.md, "A/B switches removed"): the same brushes as B (hull 0's, with Quake 2's
+kept for the portals' clipping and `vr_hull_bench`; archive/ROUND22.md, "A/B switches removed"): the same brushes as B (hull 0's, with Quake 2's
 bevels, and the recovered clip brushes), each grown by the box (its planes moved out by the box's reach: with the
 bevels, exactly the brush's Minkowski sum with the box), then compiled into a BSP tree of Quake's own clipnodes and
 planes, as qbsp compiles hull 1: the grown brushes' faces are the splitting planes (qbsp3's choice: the plane most
@@ -254,12 +254,12 @@ The world's compiled trees that took 25 ms or more to build (250 until loadprof)
 map in any session instead of being compiled: vrstart's (then vrstart2) cold start 10.4 s to 1.3 s (four trees of 1.2-1.4 million
 nodes, 24 ms each to read, 105 MB on disk). A file is checked as it is read (magic, version, world, box, sizes, every
 node's numbers, a sum of its bytes); one amiss is compiled again and written over. 1 GB budget, oldest files first.
-The build itself (2026-10-10, ROUND21.md "Map and game loading"): units of 512 pieces or more are split past the top's
+The build itself (2026-10-10, archive/ROUND21.md "Map and game loading"): units of 512 pieces or more are split past the top's
 10 levels (down to 24 more, keeping no input: a failed check redoes the nearest unit that kept one), a cut's faces are
 split once for both sides, pieces left whole by a split keep their bounds, a piece all on one side of an axial plane
 skips the per-point pass: vrstart's seven trees 10.5 s to 3.3 s waited (the same trees, hashed).
 `vr_hull_cache` (default 1; Debug > Tests, Hitboxes on Disk): 0 off, 2 read, then compiled anyway and compared
-(`vr_hull_stats` prints the counts). Details: ROUND21.md, "vrstart2's load".
+(`vr_hull_stats` prints the counts). Details: archive/ROUND21.md, "vrstart2's load".
 
 ## Numbers
 
@@ -483,7 +483,7 @@ Settings (Movement > Player Hitbox > Crouching):
 | Heights Above It | `vr_crouch_step` | 8 | 0 (that one only), 4, 8, 12 |
 | Crouch Status | `vr_crouch_status` | | your eyes' height, your box's (0 standing), whether you could stand |
 
-**Lying down** (`vr_prone`, 2026-11-07; ROUND24.md, "Lying down and crawling"): your eyes under `vr_prone_eye` (18)
+**Lying down** (`vr_prone`, 2026-11-07; archive/ROUND24.md, "Lying down and crawling"): your eyes under `vr_prone_eye` (18)
 over your feet, the box is `vr_prone_height` (24: the lowest the clip recovery is grown for) and stays so until your eyes
 are 2 over it *and* the lowest crouched box fits (then the crouch's own rise). The same `crouchBox` slot, so moveBox,
 entBox, touchBox, hitBox and the trees (an extra 16x24 one) follow; QC sees `.vr_prone` (no jumps). Settings: Player

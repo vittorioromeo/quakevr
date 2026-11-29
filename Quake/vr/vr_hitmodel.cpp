@@ -341,7 +341,7 @@ struct RagdollScratch
 mem::Scratch<RagdollScratch> ragdollScratch{"hit model ragdolls"};
 
 // Each armed humanoid's bounds, refit once a making of its mesh (drawnpose::armedMesh's build: a frame's shots and
-// blows share it; PERF_1102.md, "Follow-up: a triangle hierarchy").
+// blows share it; archive/PERF_1102.md, "Follow-up: a triangle hierarchy").
 struct SkinTree
 {
     int num{0};
@@ -670,7 +670,7 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
         d.blend = 0.f;
     }
     // An armed humanoid alive: its body as drawn on the authored rig (drawnpose::armedMesh: its posed arms, its takes,
-    // its hit reactions), not its animation frame: a shot at its drawn arm meets that arm (ROUND23.md, "Armed humanoids:
+    // its hit reactions), not its animation frame: a shot at its drawn arm meets that arm (archive/ROUND23.md, "Armed humanoids:
     // shots and grip spheres from the drawn pose"). Not for `asDrawn` false (vertexPoint: the frame's own vertices, its
     // arms' inputs) nor vr_hitmodel_check's frame comparison.
     else if(asDrawn && !checkNoLerp && drawnpose::armedMeshView(ent, skinPos, skinNor, skinCount, skinBuild) &&
@@ -748,7 +748,7 @@ bool firstCrossing(const Drawn& d, const glm::vec3& a, const glm::vec3& dir, flo
     };
     // A ragdoll, an armed humanoid as drawn: the hierarchy refit to its skinned vertices (world; its frames' bounds
     // don't hold them), each node's box grown by its normals' largest parts times `grow`, and a margin for the crossing's
-    // rounding (never a triangle missed: the same hits as testing every triangle, PERF_1102.md).
+    // rounding (never a triangle missed: the same hits as testing every triangle, archive/PERF_1102.md).
     const SkinBounds* sk = d.skinned ? skinBoundsOf(d) : nullptr;
     const glm::vec3 sb = sk ? a : d.Ainv * (a - d.b);
     const glm::vec3 db = sk ? dir : d.Ainv * dir;
@@ -2600,7 +2600,7 @@ extern "C" int VR_HitModelMoveFlags(edict_t* ent)
 }
 
 // ----------------------------------------------------------------------------
-// Small things shots set off (vr_grenade_shoot; QC vr_grenade.qc, "Shooting grenades"; ROUND21.md, "Shooting
+// Small things shots set off (vr_grenade_shoot; QC vr_grenade.qc, "Shooting grenades"; archive/ROUND21.md, "Shooting
 // grenades"): a grenade with .vr_shot_radius (and takedamage) is met by shots and missiles at a cube that big round its
 // middle (its model's half size and vr_grenade_shoot_pad; Quake's grenades are points, which a shot never meets), its
 // owner's own shots too once .vr_shot_ownfrom has passed (not as it leaves his launcher). Any other move (a body's, a

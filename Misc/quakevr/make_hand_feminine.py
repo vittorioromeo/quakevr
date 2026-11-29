@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_hand_feminine.py -- the jointed hand's second shape, "feminine" (vr_hand_shape 1; ROUND22.md, "Feminine hand"):
+# make_hand_feminine.py -- the jointed hand's second shape, "feminine" (vr_hand_shape 1; archive/ROUND22.md, "Feminine hand"):
 #   quakevr/progs/hand_rig_f.md5mesh, .md5anim   the hand, reshaped
 #   quakevr/progs/hand_rig_f.mdl                 its placeholder (Ironwail loads an MD5 only as an .mdl's replacement)
 #

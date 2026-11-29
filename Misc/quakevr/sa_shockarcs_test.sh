@@ -1,6 +1,6 @@
 #!/bin/bash
 # sa_shockarcs_test.sh <agent> [outdir] [--maps "a b"] [--modes "flat mock"] [--cases "1 2 3 4"] -- struck by lightning, the arcs
-# on your own arms are SEEN (docs/vr-port/ROUND24.md, "The arcs on your arms on a flat screen"). Each case (QC/vr_shockarcs_test.qc:
+# on your own arms are SEEN (docs/vr-port/archive/ROUND24.md, "The arcs on your arms on a flat screen"). Each case (QC/vr_shockarcs_test.qc:
 # a shambler's real bolts from behind: looking level, looking down, crouched, the look swinging) runs twice on the same frames,
 # the arcs on and off (vr_shock_self_time; the blue light off in both, only the arcs told apart), SHOTS screenshots each, since
 # they are reshaped every frame and some frames have few. PASS: in at least MIN_SHOTS of them at least MIN_BLUE pixels went

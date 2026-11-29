@@ -1,4 +1,4 @@
-// vr_agglitch.hpp -- the armed humanoids' glitch finder (ROUND22.md, "Armed humanoids in motion: the glitch finder and
+// vr_agglitch.hpp -- the armed humanoids' glitch finder (archive/ROUND22.md, "Armed humanoids in motion: the glitch finder and
 // a robust solve"; Debug > Tests > Armed Humanoids: Glitch Finder, test 46). QC's sweep (vr_armedgrunt_glitch_test.qc)
 // plays each kind with each weapon class through the real gameplay loops (aiming at a target moving all round, firing,
 // reloading, running, pain, its strikes, a pickup) and names its subject (vr_agglitch_ent, _subject, _state); the arms'
@@ -29,7 +29,7 @@ struct Arm
     float turned{0.f};                           // its hand turned back, its wrist past its most (degrees)
     float pen{0.f};                              // the most its elbow, forearm, wrist or hand is inside the body (units)
     int penPart{-1};                             // ... which proxy (agbody::Part)
-    // Its shoulder (ROUND22.md, "Armed humanoids' shoulders"): the most an upper arm's skin vertex is inside the torso
+    // Its shoulder (archive/ROUND22.md, "Armed humanoids' shoulders"): the most an upper arm's skin vertex is inside the torso
     // (units; armPenN of them over half a unit), its upper arm's angle off the shoulder's cone's axis and its twist from
     // its rest pose's (degrees: a glitch past the default limits, vr_agarms_shoulder_cone and _twist), the shoulder's
     // skin's most stretched or squashed edge (its length over its rest's, or the inverse, less 1).

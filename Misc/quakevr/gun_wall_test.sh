@@ -4,7 +4,7 @@
 # the floor anywhere on it, by a hotspot (a crowbar's blade, hotspot 1), and carried with both hands on it. After the
 # walk, `vr_gun_wall_depth` prints each hand's drawn weapon: its points in the level ("in", deepest "deep") and how far
 # the walls hold the hand out ("out"). PASS when no weapon goes more than 6 cm in (a weapon held by its handle has kept
-# up to 5 cm at a sample point since round 21; carried ones went 13-31 cm in before 2026-10-20: ROUND22.md, "Weapons
+# up to 5 cm at a sample point since round 21; carried ones went 13-31 cm in before 2026-10-20: archive/ROUND22.md, "Weapons
 # held off their handle collide with the level"). Carried weapons point back from the hand as taken here: their hand is
 # turned round (yaw 180) before the walk, so that they point into the wall.
 AGENT=$1; shift; KIT=${KIT:-C:/OHWorkspace/qvr-kit}; D=C:/OHWorkspace/qvr-agents/$AGENT/scratch/gunwall

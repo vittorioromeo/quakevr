@@ -1,5 +1,5 @@
 #!/bin/bash
-# axe_stick_rates.sh <agent> <out dir> [extra cmds] -- the thrown axe stick rates (ROUND21.md, "Thrown axes: the blade
+# axe_stick_rates.sh <agent> <out dir> [extra cmds] -- the thrown axe stick rates (archive/ROUND21.md, "Thrown axes: the blade
 # decides"): 60 synthetic hand throws (vr_test_axe 4 overhand, 5 sidearm, 6 sloppy, 8 upright, 9 knife-style, 10
 # spear-like, 11 flat, 12 handle first) at vrfiringrange's target wall, each kind one run, vr_debug_axestick 1; prints
 # each kind's stick rate and why the others bounced. The cfgs go to the agent's quakevr folder (axerate_<mode>.cfg).

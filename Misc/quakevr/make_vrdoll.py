@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_vrdoll.py -- the avatar's own ragdoll (docs/vr-port/MP_PLAN.md, "The avatar's own ragdoll"; ROUND25.md "avatardoll"):
+# make_vrdoll.py -- the avatar's own ragdoll (docs/vr-port/MP_PLAN.md, "The avatar's own ragdoll"; archive/ROUND25.md "avatardoll"):
 # a dead player's body made of the body he is drawn with (make_vrbody.py's skeletal model), not id's ranger.
 #
 # For each build (vr_body_build 0..3: lean, athletic, brawny, feminine) it writes

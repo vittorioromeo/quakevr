@@ -1,5 +1,5 @@
 #!/bin/bash
-# animsmooth_test.sh <agent> -- Model Animation Smooth (r_lerpmodels 3; vr_animsmooth.cpp, ROUND22.md "Smoother animations"),
+# animsmooth_test.sh <agent> -- Model Animation Smooth (r_lerpmodels 3; vr_animsmooth.cpp, archive/ROUND22.md "Smoother animations"),
 # headless on e1m1 with a grunt 96 units ahead (vr_fixed_frames 1):
 #   1. vr_anim_smooth_check: the spline's weights exact at the keys; every rigged model's shape 0.001 off a key within
 #      0.1 units of it (no pop entering or leaving a frame; 0.03-0.08 when written)

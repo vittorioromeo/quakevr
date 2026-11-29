@@ -1,4 +1,4 @@
-// vr_holsterzones.hpp -- the holsters' and pouches' zones (ROUND22.md, "Holster zones: boxes where they are drawn"):
+// vr_holsterzones.hpp -- the holsters' and pouches' zones (archive/ROUND22.md, "Holster zones: boxes where they are drawn"):
 // an oriented box for each holster and pouch, in the frame it is drawn in (vr_view.cpp publishes it each frame), at the
 // holster as drawn, sized from its reach (vr_*_holster_thresh, vr_ammo_pouch_thresh, vr_grenade_pouch_thresh) times
 // vr_holster_zone_<kind>_depth/width/height, stretched to take in both the holster as drawn and its reach point (the
@@ -81,7 +81,7 @@ void publish(int zone, const glm::vec3& pivot, const glm::vec3& out, const glm::
 // a sphere of vr_holster_zone_handle_radius round it is that holster's zone too, for a hand without a gun.
 void publishGrip(int zone, const glm::vec3& grip);
 
-// Dragging a zone by hand (vr_holster_zone_<kind>_drag; ROUND22.md, "Holster zones: dragged by hand, on the clone"):
+// Dragging a zone by hand (vr_holster_zone_<kind>_drag; archive/ROUND22.md, "Holster zones: dragged by hand, on the clone"):
 // a grip pressed with the hand inside a zone of a kind switched on takes hold of it (true: the press, and later its
 // release, are not the game's); the second hand on the same kind resizes it instead. dragFrame (once a frame, after
 // the buttons) moves the held kind's offsets (vr_holster_zone_<kind>_x/y/z) with the hand in the body's frame, or

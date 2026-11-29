@@ -173,7 +173,7 @@ void(entity targ, entity inflictor, entity attacker, float take) VR_Wound_Hit =
     else if((c == QVR_HITCLASS_BLUNT && !(inflictor.vr_deflect_time > 0)) ||
             (c == QVR_HITCLASS_BLADE && inflictor.classname != "buzzsaw"))
     {
-        // A thing thrown or flung (a brick, a rock, a crate, a gib, a weapon: ROUND22.md, "Every hit dents"): a blow as
+        // A thing thrown or flung (a brick, a rock, a crate, a gib, a weapon: archive/ROUND22.md, "Every hit dents"): a blow as
         // a hand's with it, not a nail's (a thrown blade cuts). (Rogue's buzzsaw: a nail's wound.)
         kind = QVR_WOUND_MELEE;
         extra = (c == QVR_HITCLASS_BLUNT);

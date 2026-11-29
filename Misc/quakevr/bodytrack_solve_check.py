@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # bodytrack_solve_check.py -- body tracking's solve over a recorded take against stored reference positions
-# (bodytrack_solve_test.sh; ROUND23.md, "FBT regression check").
+# (bodytrack_solve_test.sh; archive/ROUND23.md, "FBT regression check").
 #   trim <dump.csv> <take.csv> <rows>      a vr_bodytrack_dump capture cut to what vr_bodytrack_replay reads (no solve
 #                                          columns), its first <rows> frames
 #   ref <dump.csv> <ref.csv> <rows>        a replay's dump cut to the solve's columns (the reference)

@@ -1,4 +1,4 @@
-// vr_armedgrunt_lod_test.qc -- the armed grunts' QC cost by state (DWELL.md 9.7, "d2m8's cost"; ROUND25.md "Armed
+// vr_armedgrunt_lod_test.qc -- the armed grunts' QC cost by state (DWELL.md 9.7, "d2m8's cost"; archive/ROUND25.md "Armed
 // grunts' cost on crowded maps"). Each frame every entity's think statements (the engine's count, thinkcost: as
 // `profile` counts them, deterministic) go to the armed grunt they belong to (itself, its weapons, anything it owns),
 // by the state it is in that frame:

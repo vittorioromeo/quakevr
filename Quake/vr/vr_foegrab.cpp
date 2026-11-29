@@ -339,7 +339,7 @@ struct Search
 // The living monster the fist's spheres (`fist`, their bounds lo, hi) touch with the least gap (no more than `lenient`)
 // and where. Each model near is posed once for all the spheres (hitmodel::pose), and a sphere too far from its bounds to
 // touch it is passed over: the same result as `old`, the old way (each sphere against the model posed anew,
-// hitmodel::nearest: vr_foegrab_debug 2's check), at a fraction of its cost (ROUND22.md, "The grip's search").
+// hitmodel::nearest: vr_foegrab_debug 2's check), at a fraction of its cost (archive/ROUND22.md, "The grip's search").
 [[nodiscard]] Search search(const za::Vector<glm::vec4>& fist, const glm::vec3& lo, const glm::vec3& hi, float lenient, bool old)
 {
     const float maxInside = maxInsideCm * cm();
@@ -1067,7 +1067,7 @@ void breakFree(int c, edict_t* m)
     }
 }
 
-// A leg pull's hold firming up (ROUND22.md "Dragging by the legs"): pulled down, the hands still holding its legs hold
+// A leg pull's hold firming up (archive/ROUND22.md "Dragging by the legs"): pulled down, the hands still holding its legs hold
 // them softly (Pull Hold Strength, 0.1 of its weight a hand: held harder, it pivoted on its pinned shins and fell the
 // wrong way); lying, that soft a hold can't drag it (its weight on the floor holds it more than the hands' pull: it lay
 // still, the hold stretching until it let go). From legDragDelay after the hand-over (its fall over: it topples in about

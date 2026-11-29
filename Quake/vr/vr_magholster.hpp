@@ -1,4 +1,4 @@
-// vr_magholster.hpp -- magnetic holsters, as RE4VR's (ROUND22.md, "Magnetic holsters"): a weapon bound to a holster
+// vr_magholster.hpp -- magnetic holsters, as RE4VR's (archive/ROUND22.md, "Magnetic holsters"): a weapon bound to a holster
 // comes back to it on its own once it has been out of the hands long enough or is far enough from it (QC
 // vr_magholster.qc: the bindings, the return, the flight back). Here, the client's part:
 // - the bind button (vr_magholster_button) taken from the game while a hand is at a holster with a weapon in it, or one

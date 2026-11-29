@@ -1,5 +1,5 @@
 #!/bin/bash
-# parry_pose_test.sh <agent> [frames] [kinds...] -- parried monsters are never drawn squashed (ROUND21.md, "Parried monsters
+# parry_pose_test.sh <agent> [frames] [kinds...] -- parried monsters are never drawn squashed (archive/ROUND21.md, "Parried monsters
 # drawn squashed"). Each kind (vr_test_spawn: 1 ogre, 5 knight, 6 hell knight, 7 dog, 9 fiend, 15 phantom swordsman,
 # 17 overlord, 33 death knight; "dragon": Dissolution of Eternity's dragon, its own tail swing) is put ahead of you on vrcalibration and attacks you for real (god, the stealth meter off,
 # the crowbar held across: every blow parried by the guard (vr_parry_test_guard: this is about the stagger), vr_parry_stamina 0) while vr_debug_pose_check 1 watches how it is drawn.

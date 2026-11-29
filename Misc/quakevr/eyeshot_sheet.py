@@ -1,5 +1,5 @@
 # eyeshot_sheet.py -- a contact sheet of eyeshots (pure Python: no PIL or numpy needed), e.g. the shove test's (vr_agrunt_test
-# 84; ROUND22.md, "Armed humanoids' shove"): each image cropped (its middle cx,cy, side size px), shrunk k times. Usage:
+# 84; archive/ROUND22.md, "Armed humanoids' shove"): each image cropped (its middle cx,cy, side size px), shrunk k times. Usage:
 #   python Misc/quakevr/eyeshot_sheet.py <out.png> <cols> <k> <cx,cy,size> <img1.png> [<img2.png> ...]
 import struct, sys, zlib
 

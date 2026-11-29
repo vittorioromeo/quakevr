@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """monsters_data.py -- quakevr/data/monsters.txt, the monsters' per-class values as data (design review 3, step 3;
-ROUND23.md, "Monsters as data"). The monsters' twin of weapons_data.py and props_data.py.
+archive/ROUND23.md, "Monsters as data"). The monsters' twin of weapons_data.py and props_data.py.
 
   python Misc/quakevr/monsters_data.py convert
       Once (done 2026-11-01): took the per-monster cvar families out of vr_cvars.inc (vr_mhull_<m>,
@@ -70,7 +70,7 @@ ENTRY_RE = re.compile(r"^QVR_MONSTER_VALUE\((\w+), (\w+), (\w+)\)")
 VALUE_RE = re.compile(r'^(\s*)(\w+) "([^"]*)"(\s*//.*)?$')
 
 INC_HEADER = """\
-// vr_monsterdata.inc -- the monsters' per-class values (design review 3, step 3; ROUND23.md, "Monsters as data"):
+// vr_monsterdata.inc -- the monsters' per-class values (design review 3, step 3; archive/ROUND23.md, "Monsters as data"):
 // QVR_MONSTER_VALUE(name, classname, key), each a value of quakevr/data/monsters.txt's `monster <classname>` block (its
 // default there; the player's change in the config by `name`). `name` is its old cvar's: the C++ reads it as a cvar_t
 // by that name (a stand-in, vr_monsterdata.cpp: not in the cvar list), and the menus, the config, the console and the
@@ -86,7 +86,7 @@ INC_SECTIONS = {
                  "// gibbing's, and a head's bursts).",
     "ragdoll_": "// Ragdolls per monster class (Gibs and Corpses > Ragdolls > Grunt, ...; vr_box3d_internal.hpp ragdollClasses): -1\n"
                 "// (Global) is the vr_ragdoll_ setting, any other value replaces it for that class. Each class's mass is its own\n"
-                "// (kg; the author, 2026-10-03: ROUND21.md, \"Ragdoll masses per monster\").",
+                "// (kg; the author, 2026-10-03: archive/ROUND21.md, \"Ragdoll masses per monster\").",
 }
 
 DATA_HEADER = """\

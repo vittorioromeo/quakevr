@@ -2,7 +2,7 @@
 
 For Vittorio Romeo, Zancle's author. This recaps every Zancle bug, portability gap, missing feature and API proposal
 found while moving Quake VR's VR code (`Quake/vr`) to Zancle. Each item gives what it is, where it was found, the
-evidence, the proposed fix and its status. Sources: `docs/vr-port/ROUND21.md` (cited by section),
+evidence, the proposed fix and its status. Sources: `docs/vr-port/archive/ROUND21.md` (cited by section),
 `C:\OHWorkspace\qvr-kit\ZANCLE_MSVC.md` (cited as "MSVC audit, Rn"), `docs/vr-port/CODE_STYLE.md`,
 `Quake/vr/vr_zancle.hpp`, `Quake/vr/external/zancle/README.md` and `Misc/quakevr/zancle_vendor.py`.
 
@@ -29,7 +29,7 @@ upstream).
   `getOptimalThreadCount`, `Thread::usableHardwareConcurrency`). Open: M9 (a node-stable map), M12 (an ordered map),
   M16/M17 (async, a re-postable task), A1, the rest of A9 (worker names, a cap), P2-P13 but P8.
 - **On `zancle-concurrency-fixes` since 304ea6c3** (`7bd385db` is a format pass outside `Concurrency`): the five
-  defects of `ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md`, one commit each: `0e23061a5` (B9), `edf931db7` (B10),
+  defects of `archive/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md`, one commit each: `0e23061a5` (B9), `edf931db7` (B10),
   `95b4fe0e3` (B11), `1f86cc4c2` (B12), `2f8a1ca5b` (B13). Re-vendored: 5 files changed, none added.
 - **Scale** (ROUND21, "Zancle migration"): `std::` uses in `Quake/vr` went from 7454 to 60, and standard headers from
   708 to 16. After the follow-ups, 48 uses and 8 headers remain, and 19 `ZANCLE-TODO`s (ROUND21, "Zancle
@@ -167,7 +167,7 @@ upstream).
   notification bumps (notifications are size-specific now). The same commit makes `AtomicMutex` spin with backoff
   before it sleeps.
 
-B9-B13 come from `ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md` (its findings 1-5). All five are **fixed on the branch
+B9-B13 come from `archive/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md` (its findings 1-5). All five are **fixed on the branch
 `zancle-concurrency-fixes`** (one commit each, with a regression test each where one fits; QVR vendors its head).
 
 **B9. A task the pool fails to queue is lost silently in Release** (Concurrency; review finding 1, P2 for QVR)

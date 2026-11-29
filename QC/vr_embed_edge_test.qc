@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_embed_edge_test.qc -- Embedded blades, stage 4: the edges (ROUND23.md, "Embedded blades, stage 4"), by the mock hand's real blows.
+// vr_embed_edge_test.qc -- Embedded blades, stage 4: the edges (archive/ROUND23.md, "Embedded blades, stage 4"), by the mock hand's real blows.
 //
 // `vr_embed_test 13` (god, notarget, vrtesthall; ends `embededge: N passed, M failed`): vr_embed off during a hold; a body and its holder
 // through a teleporter; armed enemies and the drop cap; a body going; two hands; stabs on a knocked down body and an active ragdoll; the

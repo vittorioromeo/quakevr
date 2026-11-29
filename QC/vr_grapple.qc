@@ -1,5 +1,5 @@
 // Grappling hook: Rogue's (Jan '97 by ZOID <zoid@threewave.com>, under contract to id Software for Rogue
-// Entertainment), reworked for VR (docs/vr-port/ROUND21.md, "Grappling hook: rope, reel on demand, props and
+// Entertainment), reworked for VR (docs/vr-port/archive/ROUND21.md, "Grappling hook: rope, reel on demand, props and
 // monsters"; "Grapple: unreel; rope drawn in one piece"; "Grappling hook: one persistent system").
 //
 // The hook is its own entity, and its gun is found anew every frame, wherever it is: in a hand (either, passed from one
@@ -17,7 +17,7 @@
 //   | GS_LOOSE | a physics prop on the end of the rope (it can be carried) | reeled in to the gun (B/Y): back in the gun; the reel-in button: GS_RETRACT |
 //   | GS_RETRACT | flying straight back to the gun (the reel-in button on the gun, over vr_grapple_quick_time; a reel that can't bring it) | at the gun: back in the gun |
 //
-// The trigger fires a ready gun, and nothing else: let go, the hook stays in (docs/vr-port/ROUND21.md, "Grappling hook:
+// The trigger fires a ready gun, and nothing else: let go, the hook stays in (docs/vr-port/archive/ROUND21.md, "Grappling hook:
 // rope"). The gun's two buttons (the other hand's fingertip): the back one (over the grip) detaches the hook
 // (it comes loose, the rope a little slack: vr_grapple_loose_slack), the front one (near the muzzle) reels it in at
 // once (it flies straight back, through anything). A hook in the world or a door can be shot off (any weapon:
@@ -54,7 +54,7 @@
 // than 8 units shorter than it is far (vr_pmove.cpp grappleStall). The rope holds what it pulls too: a prop or a monster that goes farther than the
 // rope (pushed, walking away, you walking away) is pulled back to its length; a huge monster drags you.
 //
-// The unreel (docs/vr-port/ROUND21.md, "Grapple: unreel; rope drawn in one piece"): the hand's lower face button (A on
+// The unreel (docs/vr-port/archive/ROUND21.md, "Grapple: unreel; rope drawn in one piece"): the hand's lower face button (A on
 // the main hand, X on the off hand: QVR_VRBITS0_*HAND_PRIMARY) held in the air pays the rope out at
 // vr_grapple_unreel_speed, up to the rope's longest (vr_grapple_max_length): what pulls on it goes farther, no faster than that (you
 // let yourself down from a ceiling; a monster walks away, a prop hanging at the gun is lowered), and let go, the rope

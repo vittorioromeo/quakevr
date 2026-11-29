@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The VR menus' coverage check (ROUND21.md, "Menus reorganized").
+"""The VR menus' coverage check (archive/ROUND21.md, "Menus reorganized").
 
 `menu_vr dump` prints every page reached from the VR Settings through the pages' links: MDPAGE lines (number, depth,
 the page linking it first, title, rows, settings), MDROW lines (page, title, kind, header above, label, cvar, page

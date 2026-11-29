@@ -1,4 +1,4 @@
-// vr_screenstyle.hpp -- the weapons' ammo screens' look, per weapon (ROUND24.md, "Ammo screens as part of the gun").
+// vr_screenstyle.hpp -- the weapons' ammo screens' look, per weapon (archive/ROUND24.md, "Ammo screens as part of the gun").
 //
 // Every ammo screen is deep dark glass set in a thick dark frame: rounded (or chamfered) corners, an inner bevel and an
 // inset shadow under the top edge, a vignette, a faint sheen, pale glowing phosphor digits (Shade::Screen's State::frame and

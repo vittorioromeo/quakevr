@@ -1,4 +1,4 @@
-// vr_weapons_before79.inc -- frozen migration data (ROUND25.md, "onemodel"): the gun variants' slots' defaults
+// vr_weapons_before79.inc -- frozen migration data (archive/ROUND25.md, "onemodel"): the gun variants' slots' defaults
 // before vr_wofs_version 79 (11 v_lava, 12 v_lava2, 14 v_multi2, 15 v_light_plasma: full copies, written from
 // weapons.txt of 2026-11-21). A config's value still one of these is what was shipped, not a change of the player's:
 // takeGunVariants79 puts it back to today's default, so the slot takes its gun's (vr_gunvariants.inc).

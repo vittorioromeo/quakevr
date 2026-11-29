@@ -186,7 +186,7 @@ constexpr Spawnable spawnables[] = {
     {"Items", "Pentagram", "item_artifact_invulnerability", "progs/invulner.mdl", 24.f, nullptr, 0.f, 0, false},
     {"Items", "Ring of Shadows", "item_artifact_invisibility", "progs/invisibl.mdl", 24.f, nullptr, 0.f, 0, false},
     {"Items", "Biosuit", "item_artifact_envirosuit", "progs/suit.mdl", 24.f, nullptr, 0.f, 0, false},
-// The Fire tab (ROUND22.md, "Torches and fires from the toolgun"): the map's lights with a flame, made live as entities
+// The Fire tab (archive/ROUND22.md, "Torches and fires from the toolgun"): the map's lights with a flame, made live as entities
 // (QC vr_spawn_live): a wall torch hung on the wall aimed at, the free-standing flames props that hang where placed until
 // taken (QC VR_FlameProp_Setup); each with its light (vr_emissive.cpp's torch lights) and its crackle as on a map.
 #define QVR_FIRE(label, classname, model, lift, wall, needs) {"Fire", label, classname, model, lift, nullptr, 0.f, 0, false, false, false, -1, wall, needs},

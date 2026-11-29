@@ -502,7 +502,7 @@ bool weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm::vec3& butt, gl
 // (MakeThrown negates it back); `mirrored`: as the off hand holds it) and its tip (the muzzle's anchor: the melee's line, QC's throw from where it is). False if it carries none.
 [[nodiscard]] bool carriedWeaponPose(int hand, glm::vec3& pos, glm::vec3& rot, bool& mirrored, glm::vec3& tip);
 
-// The reverse grip (ROUND25.md, "revgrip"; QC weapondrawnpose 43): how the local player's `hand` takes the loose weapon drawn as
+// The reverse grip (archive/ROUND25.md, "revgrip"; QC weapondrawnpose 43): how the local player's `hand` takes the loose weapon drawn as
 // `e` (its model, origin, angles) now: -1 it is no weapon that may be held reversed (Weapon Offsets' Reverse Grip, vr_revgrip;
 // none in flat-screen play), 0 upright (its blade to the thumb's side), 1 reversed (to the little finger's); `cosine`: of the
 // blade's way and the thumb's side's (the normal grip's blade, at the hand's turn now).
@@ -515,13 +515,13 @@ bool weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm::vec3& butt, gl
 // The same in flat play too: the predicate of the eject button's flip (heldMayReverse is its VR half) and of the flat
 // holster menu's FLIP GRIP button (weapondrawnpose 46's z).
 [[nodiscard]] bool heldGripFlippable(int hand);
-// The flip grip's gate (ROUND25.md "flipgate"; vr_revgrip_2h_gate): the weapon in `hand` may be flipped but its other hand holds
+// The flip grip's gate (archive/ROUND25.md "flipgate"; vr_revgrip_2h_gate): the weapon in `hand` may be flipped but its other hand holds
 // it away from its handle (anywhere, or a sword's blade grip): the flip is refused (weapondrawnpose 46's z: -1).
 [[nodiscard]] bool gripFlipBlocked(int hand);
 // The weapon in `hand` as drawn last, in the hand's frame (forward, left, up): its axes (forward, up) and its share of the
 // reverse grip now (gripFlip). False: none drawn (tests: QC weapondrawnpose 44, 45).
 [[nodiscard]] bool heldWeaponAxes(int hand, glm::vec3& forward, glm::vec3& up, float& flip);
-// The flip grip (ROUND25.md, "flipgrip"): one pose for a blade held either way, through every way out of and into a hand.
+// The flip grip (archive/ROUND25.md, "flipgrip"): one pose for a blade held either way, through every way out of and into a hand.
 // The reverse grip's turn in `hand`'s frame for its weapon of `slot` as drawn now (the identity upright or carried): the two-handed
 // hold's blade line (vr_twohand.cpp bladeDirection) turns with it.
 [[nodiscard]] glm::mat3 heldReverseTurn(int slot, int hand);
@@ -530,7 +530,7 @@ bool weaponLocalGeometry(qmodel_t* model, glm::vec3& muzzle, glm::vec3& butt, gl
 // that aim turned by heldReverseTurn too (as vr_twohand's blade line): along its crystal head. The move's shots, your beam
 // as drawn, vr_status.
 [[nodiscard]] glm::vec3 heldShotAngles(const glm::vec3& rot, int hand);
-// The two-handed hold by the grip below the hand (ROUND25.md "flipgrip2"): held reversed and mirrored (vr_revgrip_2h_mirror), the
+// The two-handed hold by the grip below the hand (archive/ROUND25.md "flipgrip2"): held reversed and mirrored (vr_revgrip_2h_mirror), the
 // other hand's grip is not where the half turn takes it but mirrored along the handle; the turn Q in `hand`'s frame that takes the
 // upright hold's line to it (the least turn after the half turn): the hold worked out for the hand turned by Q holds the weapon by
 // the mirrored grip. heldReverseTurn otherwise.
@@ -921,7 +921,7 @@ void graspDump_f();
 void prepareModels();
 
 // A map's load (VR_NewMap's prewarm): the precached guns' button and screen anchors bound, as the
-// first gun lying near you would (~10 ms in that frame: ROUND22.md "Frame spikes").
+// first gun lying near you would (~10 ms in that frame: archive/ROUND22.md "Frame spikes").
 void prepareWorldWeapons();
 
 // Forgets every cache keyed by a model (the view models, clip sizes, the jointed hand's check, the grasp shapes): for

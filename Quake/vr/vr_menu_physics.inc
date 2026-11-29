@@ -262,7 +262,7 @@
     };
 }
 
-// Gibs and Corpses > Corpse Damage and Health (ROUND21.md, "Ragdolls on; corpse health and damage by kind"): how much
+// Gibs and Corpses > Corpse Damage and Health (archive/ROUND21.md, "Ragdolls on; corpse health and damage by kind"): how much
 // damage it takes to gib a corpse or a ragdoll: each kind of hit's share of its damage (VR_Corpse_DamageKind, QC), each
 // monster's corpse health (times Corpse Health, vr_corpse_health_mult).
 [[nodiscard]] za::Vector<Item> pageCorpseDamage()
@@ -272,7 +272,7 @@
     };
 }
 
-// Gibs and Corpses > Ragdoll Settings (ROUND21.md, "Ragdolls"): on or off, when they go limp and how many; their physics
+// Gibs and Corpses > Ragdoll Settings (archive/ROUND21.md, "Ragdolls"): on or off, when they go limp and how many; their physics
 // for all (each monster class may have its own: its page); taking them by hand and by force grab; their blood.
 [[nodiscard]] za::Vector<Item> pageRagdolls()
 {

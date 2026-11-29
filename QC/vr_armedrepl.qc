@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Armed humanoid replacements (docs/vr-port/ROUND22.md, "Armed humanoid replacements"; ARMED_MONSTERS.md)
+// Armed humanoid replacements (docs/vr-port/archive/ROUND22.md, "Armed humanoid replacements"; ARMED_MONSTERS.md)
 // ----------------------------------------------------------------------------
 //
 // vr_agrunt_repl 1: every grunt and enforcer a map spawns (its own entities, its spawners, MG's and AD's waiting ones)
@@ -606,7 +606,7 @@ float(float kind) VR_AGR_Replace =
     return TRUE;
 };
 
-// monster_knight, monster_hell_knight: its armed version in its place with a sword (vr_agknight, vr_agdknight; ROUND23.md,
+// monster_knight, monster_hell_knight: its armed version in its place with a sword (vr_agknight, vr_agdknight; archive/ROUND23.md,
 // "Knights as armed humanoids", "Death knights as armed humanoids"). FALSE: not replaced (off, VR_AM_Spawn's own call, a
 // statue, Honey's trigger-spawned copies' maker, a dummy, MG3's infected). Where: the grunts' rule (VR_AGR_InScope).
 float() VR_AKN_Replace =

@@ -1,6 +1,6 @@
 param(
     [string]$Name = 'adpbrload',
-    [string]$Report = 'docs/vr-port/pbr_stock_audit.json',
+    [string]$Report = 'docs/vr-port/archive/data/pbr_stock_audit.json',
     [string]$Tag = 'stock-fixed',
     [string]$ExtraArgs = '',
     [int]$Smooth = 1,

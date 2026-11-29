@@ -1,5 +1,5 @@
 #!/bin/bash
-# holsteritems_test.sh <agent> [case...] -- ROUND22.md, "Holsters: items' zones, the full cue, auto-collect, handle
+# holsteritems_test.sh <agent> [case...] -- archive/ROUND22.md, "Holsters: items' zones, the full cue, auto-collect, handle
 # spheres". e1m1, the mock hands; prints PASS/FAIL, exits 1 on a failure. Cases (all with none given):
 #   item    a shells box held 4.5 units out of the right hip zone's middle, sideways (its half depth 3.6): with
 #           vr_holster_zone_item_hip 1.5 the hand is at the zone (hotspot 6, "item 1") and the box is taken when let go;

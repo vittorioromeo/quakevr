@@ -1,5 +1,5 @@
 #!/bin/bash
-# limbs_test.sh <agent> [cases] -- limb gore (ROUND21.md, "Limb gore"; QC vr_limbs.qc, vr_limbs_test.qc): each case in
+# limbs_test.sh <agent> [cases] -- limb gore (archive/ROUND21.md, "Limb gore"; QC vr_limbs.qc, vr_limbs_test.qc): each case in
 # the firing range, `limbtest:` lines (vr_limb_test) and the engine's:
 #   models   vr_limb_models for every rigged monster's model: each limb's triangles, cap and size
 #   corpse   a dead grunt (MON=n: that Thing) cut apart, the ends first (vr_limb_test 2), and another whole limbs first

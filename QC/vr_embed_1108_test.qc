@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_embed_1108_test.qc -- `vr_embed_test 28` (embed1108): his notes of 2026-11-08 on embedded blades (ROUND24.md, "Embedded blades:
+// vr_embed_1108_test.qc -- `vr_embed_test 28` (embed1108): his notes of 2026-11-08 on embedded blades (archive/ROUND24.md, "Embedded blades:
 // his 11-08 notes"), by the mock hand's real stabs (vr_embed_test.qc's VR_EH_Blow):
 // 0  a stab that kills the grunt (17:16): the blade stays in its model (not its box) and, let go of, lies with the body as it falls,
 //    not floating where it stood.

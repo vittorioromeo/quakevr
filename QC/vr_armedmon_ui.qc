@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Armed monsters: the toolgun's spawn page (vr_toolgun.cpp `armed`, vr_toolgun_panel.cpp armedPage; ROUND22.md,
+// Armed monsters: the toolgun's spawn page (vr_toolgun.cpp `armed`, vr_toolgun_panel.cpp armedPage; archive/ROUND22.md,
 // "Armed monsters: the toolgun's spawn page"; docs/vr-port/ARMED_MONSTERS.md)
 // ----------------------------------------------------------------------------
 //

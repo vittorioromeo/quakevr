@@ -17,7 +17,7 @@
 // ...) is not mimalloc's: free, realloc, _msize and the rest send any block mimalloc does not own (mi_is_in_heap_region,
 // a page-map lookup) to the C runtime's own function, and count it (VR_CrtHeapForeignCalls, `vr_heap`). The other way,
 // a mimalloc block freed by a DLL, would corrupt its heap: the engine gives none of them a block to free (audited: SDL
-// memory is freed with SDL_free, curl's with its own calls, Steam Audio has no allocator callbacks set; ROUND21.md,
+// memory is freed with SDL_free, curl's with its own calls, Steam Audio has no allocator callbacks set; archive/ROUND21.md,
 // "mimalloc").
 //
 // No C runtime header here: they declare these functions dllimport, which their definitions here could not be.
@@ -157,7 +157,7 @@ static __declspec(noinline) int qvrHeapInit(void)
         VR_CrtHeapHooks(); // its messages and errors counted (vr_crtheap_info.c)
         // Freed memory goes back to the system at once (mimalloc's default: after a second, and only when some
         // thread next allocates: the pool's idle workers kept 0.3 to 1 GB after warden's load). The environment's
-        // MIMALLOC_PURGE_DELAY still wins; vr_heap_purge_delay changes it in game. ROUND21.md, "mimalloc".
+        // MIMALLOC_PURGE_DELAY still wins; vr_heap_purge_delay changes it in game. archive/ROUND21.md, "mimalloc".
         mi_option_set_default(mi_option_purge_delay, 0);
     }
     __atomic_store_n(&qvrHeapMode, mode, __ATOMIC_RELEASE);

@@ -4,7 +4,7 @@
 
 /*
 ================
-QVR: the server's tick (host_fixedtick; ROUND21.md, "Server tick rate")
+QVR: the server's tick (host_fixedtick; archive/ROUND21.md, "Server tick rate")
 ================
 */
 #define TICKSTATS_BINS 80	// the ticks' lengths in half milliseconds, up to 40 ms

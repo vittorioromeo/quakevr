@@ -1,4 +1,4 @@
-// vr_foegrab.hpp -- holding enemies (vr_foegrab, experimental, on; Combat > Holding Enemies; ROUND21.md, "Holding
+// vr_foegrab.hpp -- holding enemies (vr_foegrab, experimental, on; Combat > Holding Enemies; archive/ROUND21.md, "Holding
 // enemies"): an empty hand whose fist touches a living monster's model as drawn (precise hits' model, vr_hitmodel.cpp,
 // within vr_foegrab_leniency cm) as its grip is pressed takes hold of that spot of the model. While the grip stays pressed:
 // - the drawn hand stays on the spot as the model moves and animates (the palm where it was on it, in the frame of the

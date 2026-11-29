@@ -1,5 +1,5 @@
 #!/bin/bash
-# prop_climb_test.sh <agent> [case ...] (ROUND22.md, "Climbing props"): the headless climbs of physics props on vrclimb's
+# prop_climb_test.sh <agent> [case ...] (archive/ROUND22.md, "Climbing props"): the headless climbs of physics props on vrclimb's
 # open floor (setpos -300 -100 24 facing +y; the test crate 40 units ahead: vr_test_spawn 120..122), one game each, PASS or
 # FAIL per case:
 #   heavy  a large crate (65 kg: holds like the level): grabbed, mantled onto, standing on it (z 72)

@@ -1,4 +1,4 @@
-// vr_pouchitems.hpp -- what the ammo pouch holds (immersive reloading, vr_reload_mode 3; ROUND22.md, "Ammo pouch
+// vr_pouchitems.hpp -- what the ammo pouch holds (immersive reloading, vr_reload_mode 3; archive/ROUND22.md, "Ammo pouch
 // contents"): the rounds' own held models at their held sizes (props' Size: they match the ones in a hand), laid out in
 // the pouch's model space (make_ammo_pouch.py: +x out of the body, +y left, +z up, units at its scale 1) by what it gives
 // and how much is left, and wobbling as the pouch moves:

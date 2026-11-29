@@ -1,4 +1,4 @@
-# quest_gibfight: # see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". qworld (ROUND25.md, "qworld"): the Quest's close-up gib fight on e1m1 (six grunts cut apart in front of you, blood marks on the floor), as the GPU was measured.
+# quest_gibfight: # see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". qworld (archive/ROUND25.md, "qworld"): the Quest's close-up gib fight on e1m1 (six grunts cut apart in front of you, blood marks on the floor), as the GPU was measured.
 title Quest gib fight: six grunts cut apart close up on e1m1
 map e1m1
 god

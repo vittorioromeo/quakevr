@@ -413,7 +413,7 @@ bool primaryDown[HAND_COUNT] = {};
 glm::vec2 moveAxes{0.f};
 bool snapTurnArmed = true;
 
-// Smooth + Teleport (vr_teleport_enabled 2; vr_teleport.cpp; ROUND24.md "Teleport and smooth locomotion together"): the
+// Smooth + Teleport (vr_teleport_enabled 2; vr_teleport.cpp; archive/ROUND24.md "Teleport and smooth locomotion together"): the
 // turning stick pushed forward aims a teleport with its hand, back to the middle lands, pulled back cancels. Its left and
 // right still turn, never while it aims nor until it is back in the middle after a cancel; the moving stick doesn't walk
 // while it aims; a push that began as a turn never becomes an aim. Swimming, its forward swims up as ever (+moveup).
@@ -494,7 +494,7 @@ struct SeatHaptics
     return glm::length(stick) * glm::vec2{glm::sin(rad), glm::cos(rad)};
 }
 
-// Thumbstick locomotion (ROUND22.md "Thumbstick locomotion response"). The moving stick's radial deadzone: the push's
+// Thumbstick locomotion (archive/ROUND22.md "Thumbstick locomotion response"). The moving stick's radial deadzone: the push's
 // length past vr_deadzone (inner, %) up to 1 - vr_deadzone_outer (%) rescaled onto 0..1 (just past the inner one
 // starts from 0; the last outer % is full), its direction kept: a diagonal as a straight push, and a push longer than 1
 // (some sticks' corners) as 1. The menus' and turning's per-axis deadzone() stays.
@@ -819,7 +819,7 @@ void turn(float x)
 }
 
 // Once a frame, after the sticks: the comfort vignette's target (moving: the stick's push, or an enemy's shove sliding
-// you: ROUND22.md, "The vore shoves you"; turning: smooth turning's, or a snap's pulse, at once), eased in quickly and
+// you: archive/ROUND22.md, "The vore shoves you"; turning: smooth turning's, or a snap's pulse, at once), eased in quickly and
 // out more slowly.
 void updateComfort()
 {
@@ -871,7 +871,7 @@ void moveReport_f()
                glm::degrees(za::atan2(cl.velocity[1], cl.velocity[0])), za::sqrt(cl.velocity[0] * cl.velocity[0] + cl.velocity[1] * cl.velocity[1]));
 }
 
-// vr_doubletap_test (Misc/quakevr/doubletap_test.sh; ROUND25.md "comfort"): the double tap's steps (doubleTapStep) fed
+// vr_doubletap_test (Misc/quakevr/doubletap_test.sh; archive/ROUND25.md "comfort"): the double tap's steps (doubleTapStep) fed
 // pushes frame by frame at 72 a second, the window 0.3 s: two quick pushes the same way run, the stick let go ends it, a
 // thumb's dip doesn't; a slow first push, a slow gap, a push another way, a push never let go between, pushes too weak:
 // no run; the push another way begins a double tap of its own. Ends "vr_doubletap_test: N passed, M failed".
@@ -987,7 +987,7 @@ char bindingsRepair[256];
     return b && q_strcasestr(b, "grab");
 }
 
-// ---- vr_stick_curve_test [x y z]: the stick's locomotion response (ROUND22.md "Thumbstick locomotion response"). First
+// ---- vr_stick_curve_test [x y z]: the stick's locomotion response (archive/ROUND22.md "Thumbstick locomotion response"). First
 // the response itself (moveStick, moveSpeed) over a sweep of pushes and angles: a table of push -> speed, linear and
 // curved, and the checks (monotonic, nothing inside the deadzone, full at 80%, about half at 55% with 1.6, running's
 // top sv_maxspeed, diagonals as straight). Then, in a map (a listen server), each case below driven on the moving stick
@@ -1330,7 +1330,7 @@ void stickTest_f()
 
 // ---- vr_stick_run_test [x y z] [outer [snap [hold]]]: a run held at a full push (his voice notes of 2026-11-01: "once
 // every few steps, the player slows down a little bit ... like a hitch"; of 2026-11-02: hitches still, and "a bit
-// angled even if my thumbstick is completely straight"; ROUND23.md "Running hitch" and "Thumbstick walking"). Three runs
+// angled even if my thumbstick is completely straight"; archive/ROUND23.md "Running hitch" and "Thumbstick walking"). Three runs
 // of 10 s (720 frames) forward, running (320), the head steering, from x y z (default: where the player stands; flat floor
 // round it for 96 units): 0 the stick pushed fully forward, still; 1 a thumb held hard forward as it slips: the push's
 // length 0.82..1.0, its angle +-8 degrees; 2 his thumb as recorded (stickRunThumb, 0.61..0.91). Each: once the speed is
@@ -2195,7 +2195,7 @@ void init()
     Cmd_AddCommand("vr_doubletap_test", doubleTapTest_f);
 }
 
-// 1.0.1 (ROUND22.md "Controls as if another controller": a player's left trigger jumped, his grips grabbed nothing, A
+// 1.0.1 (archive/ROUND22.md "Controls as if another controller": a player's left trigger jumped, his grips grabbed nothing, A
 // did nothing: Ironwail's own gamepad bindings, LTRIGGER +jump, LSHOULDER/RSHOULDER "impulse 12"/"impulse 10", from a
 // config run after Quake VR's). A controller with a grab on none of its keys is never a VR player's choice (no weapon,
 // ladder or ledge can be taken in that hand; a config that rebinds only the left grip leaves the right one grabbing):

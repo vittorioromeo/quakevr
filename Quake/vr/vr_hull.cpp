@@ -74,7 +74,7 @@ constexpr float headTop = 5.f; // units: the top of a player's head over the hea
 // and gains one at most a cut; measured on warden, ad_grendel, e4m7 and e1m1: 4.1-4.6 points on average, 9 at the 99th
 // percentile, 24 at most). Over 5 they spill to the heap. It was 8 (98.5% of warden's and 99.97% of the others' fit), but
 // the pieces held at once are most of a big map's build memory, a face's in place points most of a piece's bytes:
-// vrstart's 7 trees' pieces at once 1.06 to 0.86 GB, no slower (ROUND21.md, "The hull build's memory").
+// vrstart's 7 trees' pieces at once 1.06 to 0.86 GB, no slower (archive/ROUND21.md, "The hull build's memory").
 constexpr za::SizeT windingInline = 5;
 using Winding = za::SmallVector<glm::dvec3, windingInline>;
 
@@ -2537,7 +2537,7 @@ private:
 //   (speculate).
 // - What is kept is packed (PackedFrags: about half a Face's bytes), and the pieces of all the trees compiled at once are
 //   held within a memory budget (gatedCompile): vrstart's first build peaked at 10.9 GB of working set, now about 3
-//   (ROUND21.md, "The hull build's memory").
+//   (archive/ROUND21.md, "The hull build's memory").
 constexpr int shareDepth = 10;         // the top's levels: up to 1024 subtrees
 constexpr za::SizeT shareMin = 48;   // fewer pieces: a subtree of their own (not split further here)
 constexpr za::SizeT shareBig = 512;  // below the top's levels: this many pieces or more split further
@@ -3446,12 +3446,12 @@ float crouchSlowShare[crouchSlots]{};
 bool crouchFlat[crouchSlots]{};
 bool crouchFlatHeld[crouchSlots]{};
 bool crouchFlatProne[crouchSlots]{}; // seat-shared: the server's, by client slot
-// Lying down (vr_prone; ROUND24.md, "Lying down and crawling"): per client, whether he lies -- the lying box's own
+// Lying down (vr_prone; archive/ROUND24.md, "Lying down and crawling"): per client, whether he lies -- the lying box's own
 // slot: his box is then proneHeight tall (crouchTopNum, so every box above follows), and crouchBox keeps the crouched
 // box he gets up into -- and the crawl's slowing share (eased like the crouch's); cleared at each map's load.
 bool proneNow[crouchSlots]{};
 float proneSlowShare[crouchSlots]{};
-// Standing up under a low ceiling (vr_lowceil; ROUND24.md, "Standing up under a low ceiling"): per client, whether a
+// Standing up under a low ceiling (vr_lowceil; archive/ROUND24.md, "Standing up under a low ceiling"): per client, whether a
 // headset player's real head asks for more room over him than there is where he lies or crouches (his eyes within
 // vr_lowceil_margin of the ceiling over his box, or past it): 0 no, 1 lying (lie back down), 2 crouched (crouch back
 // down); and whether his eyes are past that ceiling seen from his box (the view darkened: vr_lowceil.cpp), the
@@ -4471,7 +4471,7 @@ void brushesFromDiskOrBuild(Brushes& b, qmodel_t* world, za::U64 key, const Disk
 // ---------------------------------------------------------------------------------------------------------------
 // The world's trees compiled at once within a memory budget (vr_hull_build_mb). A compile holds its pieces while it
 // runs, about buildBytesPerBrush a brush of the world's at its peak (vrstart: 33k a tree, 300-400 MB; its seven trees
-// at once took 3.7 GB of working set, three at a time 2.9: ROUND21.md, "The hull build's memory"). A compile that would
+// at once took 3.7 GB of working set, three at a time 2.9: archive/ROUND21.md, "The hull build's memory"). A compile that would
 // pass the budget while others run is queued, not waited for on a thread: the compile that ends next runs it on its own
 // thread (its job, or its parallelFor chunk, ends after it), so the pool's workers keep working meanwhile. One always
 // runs, whatever its size. A tree is the same bytes whichever thread compiles it and when.
@@ -6357,7 +6357,7 @@ extern "C" int VR_HullMoveBox(edict_t* passedict, const float* mins, const float
 // called it a drop: a trace starting in solid goes nowhere). Stairs with a clip brush ramp laid over them (MG1's
 // start): the feet ride the ramp at the steps' noses (Quake's box exactly on them, a narrower box, standing lower on a
 // slope, under them), so that point was inside the next step: double friction every frame, walking up slowed to a crawl,
-// and a jump against the steps went nowhere (ROUND21.md, "Stuck on stairs, a fiend stuck on a bridge").
+// and a jump against the steps went nowhere (archive/ROUND21.md, "Stuck on stairs, a fiend stuck on a bridge").
 extern "C" int VR_HullOverDropoff(edict_t* ent, const float* origin, const float* vel, float speed)
 {
     const bool fix = qvr::vr_hull_edge_probe.value != 0.f;
@@ -6467,7 +6467,7 @@ extern "C" int VR_HullTouchBox(edict_t* touch, edict_t* mover, float* boxmins, f
 
 // Lying down (vr_prone), the lying box's top in the world (its origin plus mins plus the box's height), else the
 // absmax's: what SV_TouchLinks meets triggers, teleporters and pickups with (no trigger in the room over a vent he
-// crawls through; ROUND24.md, "A lower box for lying down").
+// crawls through; archive/ROUND24.md, "A lower box for lying down").
 extern "C" float VR_HullTouchTop(edict_t* ent)
 {
     if(!qvr::hull::hasLyingBox(ent))

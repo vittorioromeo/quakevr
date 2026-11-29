@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_debris.py -- generates the rocks and bricks that lie about the maps (Quake VR's debris: engine vr_debris.cpp,
-# QC vr_debris.qc; docs/vr-port/ROUND21.md, "Rocks and bricks"):
+# QC vr_debris.qc; docs/vr-port/archive/ROUND21.md, "Rocks and bricks"):
 #   quakevr/progs/vr_rock1..5.mdl    loose stones, 8 to 15 cm: chunky low-poly fractured shapes (a box cut by a dozen
 #                                    planes, each a flat facet), a flat side to rest on; six skins each (grey, beige,
 #                                    brown, mossy, red-brown, dark), painted from 3D noise (seamless over the facets)
@@ -469,7 +469,7 @@ DARKEN = 0.86  # the skins a little darker and duller than the ramps: weathered,
 
 # Relief depth (units) of the rocks' and the bricks' detail, at vr_normalmap_authored 1: matched by measurement to
 # the bumps the engine makes from the texture pack's walls (QRP's bricka2_1, rock1_2, rock3_8 at his
-# vr_normalmap_strength 1.5: mean tilt 0.6-1.1, the 90th percentile 1.2-2.1; ROUND21.md, "Grittier debris, crates
+# vr_normalmap_strength 1.5: mean tilt 0.6-1.1, the 90th percentile 1.2-2.1; archive/ROUND21.md, "Grittier debris, crates
 # and crowbar").
 ROCK_DEPTH = 1.7
 BRICK_DEPTH = 1.9

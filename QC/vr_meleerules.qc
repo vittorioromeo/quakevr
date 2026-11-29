@@ -1,4 +1,4 @@
-// vr_meleerules.qc -- enemy melee under one set of rules (ROUND24.md, "Melee rules"): each kind of blow's rule for
+// vr_meleerules.qc -- enemy melee under one set of rules (archive/ROUND24.md, "Melee rules"): each kind of blow's rule for
 // Show Melee Arcs (fight.qc VR_MeleeArc_ShowFrame; the engine draws it: vr_bodycontact.cpp meleeArcDraw). After every
 // monster's file: it names their attacks.
 

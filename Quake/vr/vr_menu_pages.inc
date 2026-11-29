@@ -53,7 +53,7 @@
     return items;
 }
 
-// Menu Look (ROUND25.md, "Menu look"): the menus' visual hierarchy, every part a setting.
+// Menu Look (archive/ROUND25.md, "Menu look"): the menus' visual hierarchy, every part a setting.
 [[nodiscard]] za::Vector<Item> pageMenuLook()
 {
     return {
@@ -2217,7 +2217,7 @@ int relightToolState = -1;
     return list;
 }
 
-// Graphics > Retro Lighting (vr_retrolight.cpp; ROUND21.md, "Retro lighting"): the light in Quake's coarse look, to go
+// Graphics > Retro Lighting (vr_retrolight.cpp; archive/ROUND21.md, "Retro lighting"): the light in Quake's coarse look, to go
 // with the retro textures. Every grid is fixed to the surfaces (the faces' texels, the skins'), never to the screen.
 [[nodiscard]] za::Vector<Item> pageGraphicsRetroLight()
 {

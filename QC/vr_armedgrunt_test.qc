@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_armedgrunt_test.qc -- the armed grunts' tests (vr_armedgrunt.qc; ROUND22.md, "Armed grunts"). `vr_agrunt_test N`
+// vr_armedgrunt_test.qc -- the armed grunts' tests (vr_armedgrunt.qc; archive/ROUND22.md, "Armed grunts"). `vr_agrunt_test N`
 // (Debug > Tests > Armed Grunts), in an open map (vrtesthall), the player kept alive (his health topped up):
 // - 1: every weapon in turn: an armed grunt with it ahead (a melee one at arm's length, an explosive one far), the
 //   player its enemy, for a few seconds: `agtest: <weapon>: <shots> shots, <dmg> damage to you, clip <c>, reserve <r>,
@@ -98,7 +98,7 @@ entity(float wid, float dist) VR_AGT_Spawn =
 
 // It sees the player (FoundTarget). A spawn's last step first if it is still pending (walkmonster_start_go, up to 0.5 s
 // after the spawn: its turning speed, eyes and takedamage): FoundTarget's run would replace that think, and the monster
-// would hunt with none of them, unlike any in a map (ROUND23.md, "Flaky tests, round 3").
+// would hunt with none of them, unlike any in a map (archive/ROUND23.md, "Flaky tests, round 3").
 void(entity g) VR_AGT_Hunt =
 {
     entity oldself = self;
@@ -174,7 +174,7 @@ void() VR_AGT_ClearGibs =
 
 // Tests 1 and 12: the player back at his first case's place before each case (a launcher's blasts pushed him into the
 // hall's south-east corner, where 240 units ahead went down a ledge into the pit below: test 12's eight AD guns after
-// its grenade launcher, 0 shots, 2026-11-13; the start mat's case: ROUND25.md, "agfails").
+// its grenade launcher, 0 shots, 2026-11-13; the start mat's case: archive/ROUND25.md, "agfails").
 vector vr_agt_start;
 float vr_agt_start_set;
 void() VR_AGT_HoldStart =
@@ -313,9 +313,9 @@ void() VR_AGTest_Sequence =
         // Struck on its gun hand.
         vr_agt_clip = g.vr_ag_prop.weaponinst.wi_clip;
         // (On its weapon as drawn: its volume's middle (disarmhull 20). Its server place, the old aim, lay within the old
-        // 10-unit grip sphere but off the drawn weapon's hull, and Body Blows 0 wants the weapon or hand itself: ROUND23.md,
+        // 10-unit grip sphere but off the drawn weapon's hull, and Body Blows 0 wants the weapon or hand itself: archive/ROUND23.md,
         // "Disarm volumes as hulls of the drawn triangles".) The point goes in the hit record as a blow's own finding writes
-        // it (VR_Hit_SetZone, as test 16's): since the hit record (ROUND23.md, "One hit record") hit_pos alone is read only
+        // it (VR_Hit_SetZone, as test 16's): since the hit record (archive/ROUND23.md, "One hit record") hit_pos alone is read only
         // with a zone found on it this frame.
         vector hat = g.vr_ag_prop.origin;
         vector hq = disarmhull(g.vr_ag_prop, 0, hat, hat, 0);
@@ -900,7 +900,7 @@ void() VR_AGTest_Sweep =
     cvar_set("vr_agrunt_ik_tag", ftos(tag));
 };
 
-// Test 42: dual-wielded guns (`vr_agrunt_test_kind` the kind; ROUND22.md "Armed monsters: dual-wielded guns"). A the
+// Test 42: dual-wielded guns (`vr_agrunt_test_kind` the kind; archive/ROUND22.md "Armed monsters: dual-wielded guns"). A the
 // pairs: gun pairs held, the big weapons and blade + gun refused (the left hand empty); B the penalty: a single shotgun
 // and two shotguns fire 40 shots each at you (its kick zeroed each: spread alone; vr_agrunt_aim_error 4 meanwhile), the
 // pellets' and the aims' mean angles off their lines (ratio ~ 1 / vr_2h_spread_reduction); C the kick: two nail guns and
@@ -1223,14 +1223,14 @@ void() VR_AGTest_DualGuns =
 // Test 44: a row of dual-gun humanoids ahead, 40 units apart, 300 off (the checklist scene agrunt_dual_guns): grunts with
 // two shotguns, two nail guns, a super shotgun and a grenade launcher, enforcers with two super nail guns and a shotgun
 // and a thunderbolt.
-// Test 45: the arms' contact sheet (vr_agarms; ROUND22.md, "Armed humanoids' arms: posed and skinned"). You unseen, one
+// Test 45: the arms' contact sheet (vr_agarms; archive/ROUND22.md, "Armed humanoids' arms: posed and skinned"). You unseen, one
 // armed monster (`vr_agrunt_test_kind`) `scratch4` units ahead (110), its AI held, through weapon sets scratch2 ..
 // scratch3 (VR_AGT_SheetSet: 0 fists .. 13 the chainsaw, 14 two swords, 15 two crowbars, 16 a nail pistol, 17 two)
 // and, for each, the poses (VR_AGT_SheetPose: idle, aiming ahead, up, down, left, right, running, taking a weapon up, a pain, a blow), each seen
 // from its front and its right side:
 // held temp1 seconds (0.7), then a screenshot (`agsheet:` its label), the engine's arm numbers counted under tag set * 20
 // + pose * 2 + view meanwhile (vr_agrunt_ik_err prints them at the end). Eyeshots: the run's script sets the camera
-// (scratch/ag_sheet.sh: vr_mock_camera, vr_eyeshot 1). `scratch1` N > 0: the strike sheet instead (ROUND22.md, "Armed
+// (scratch/ag_sheet.sh: vr_mock_camera, vr_eyeshot 1). `scratch1` N > 0: the strike sheet instead (archive/ROUND22.md, "Armed
 // humanoids: the body in their strikes"): each pose an eighth of attack kind N - 1 (a swing's, a punch's) at a target
 // ahead, side on, without its body's turn (view 0: vr_agrunt_strike_torso and _shoulder 0) and with it (view 1: theirs).
 float vr_agt_sheet_set;

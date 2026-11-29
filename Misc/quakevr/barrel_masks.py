@@ -1,4 +1,4 @@
-"""barrel_masks.py -- pre-marks each gun's barrel mask (weapons.txt's fx_gfx_mask; Quake/vr/vr_barrelmask.hpp; ROUND23.md,
+"""barrel_masks.py -- pre-marks each gun's barrel mask (weapons.txt's fx_gfx_mask; Quake/vr/vr_barrelmask.hpp; archive/ROUND23.md,
 "Barrel glow: the fire frames, the revolver, a painted barrel").
 
     python Misc/quakevr/barrel_masks.py [--write] [--preview out.png] [--only v_shot.mdl,...]

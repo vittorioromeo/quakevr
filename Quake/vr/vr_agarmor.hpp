@@ -1,12 +1,12 @@
 #pragma once
 
-// vr_agarmor.hpp -- armour for the armed humanoids, P0 (the spike; ROUND22.md, "Armour for armed humanoids, P0"): shells
+// vr_agarmor.hpp -- armour for the armed humanoids, P0 (the spike; archive/ROUND22.md, "Armour for armed humanoids, P0"): shells
 // made from the monster's own mesh on its authored rig (vr_rig2.hpp), drawn with the bones it is drawn with.
 //
 // The shells: Mod_LoadModel of "<model>#armor" (VR_SyntheticModel) makes a skeletal model of the .mdl's rest pose's
 // triangles of each piece (the cuirass: the spine's and chest's skin weights; the helmet: the head's, above the brow),
 // clipped where their weight crosses 0.5, subdivided, smoothed (Taubin; the edge along itself), never inside the body
-// where it was: that surface is where its plates go (platesOf; ROUND24.md, "The armour's look"): rows of separate bevelled
+// where it was: that surface is where its plates go (platesOf; archive/ROUND24.md, "The armour's look"): rows of separate bevelled
 // slabs, each riding the weights under its middle. Textures: quakevr/progs/vragarmor.mdl's skins and their full-colour
 // .png (0 green, 1 yellow, 2 red; made by Misc/quakevr/make_agarmor.py). Every piece's bones are its own slots of the model's
 // bone list, so a piece is hidden by collapsing its slots (the body's `hidden` bones' way): one draw per armoured body.
@@ -115,7 +115,7 @@ void relink();
 [[nodiscard]] const struct entity_s* sourceOf(const struct entity_s* e);
 // VR_Rig2Swap, before the authored rig's swaps: vr_agarmor_bend's pose on every armoured body (debug; the leather's look).
 void benchPose();
-// ---- The player's plates (vr_player_plates; ROUND24.md, "The player's armour plates") ----
+// ---- The player's plates (vr_player_plates; archive/ROUND24.md, "The player's armour plates") ----
 // The same generator on the player's body (progs/vrbody*: its own bones taken for a rig, the plates skinned on them, so they
 // follow its IK); a look alone (QC vr_playerplates.qc keeps .vr_pp_type and .vr_pp_mask by .armorvalue, sent as above; the
 // view's Entities::plate draw them and morph new ones in). The armour model over `body` ("<body>#armor", made when first
@@ -123,7 +123,7 @@ void benchPose();
 [[nodiscard]] qmodel_t* playerArmorModel(qmodel_t* body);
 // That model's bone slots: each one's bone (the body model's bone order) and piece. False: no shell yet.
 [[nodiscard]] bool playerSlots(const qmodel_t* body, int& numSlots, const int*& slotBone, const int*& slotPiece);
-// Its joints' leather (ROUND24.md, "Leather bridge at elbows and knees"): the model ("<body>#bridge";
+// Its joints' leather (archive/ROUND24.md, "Leather bridge at elbows and knees"): the model ("<body>#bridge";
 // null: none), and its bones for `pieces` worn from the body's `bones` (`have` of them; made once a frame): the count.
 [[nodiscard]] qmodel_t* playerBridgeModel(qmodel_t* body);
 int playerBridgePoses(const qmodel_t* body, int pieces, const float* bones, int have, const float** out);

@@ -20,7 +20,7 @@ void registerCommands();
 
 // The same in model units (poseVertex times the header's scale plus scale_origin), blended from `pose1` to `pose2` by
 // `blend`: the one decode for code that fits or solves on the drawn shape (the armed humanoids' arms and legs, their
-// grips and anchor: ROUND23.md, "Refactor C1"). prepare() first where it may run before the model's first upload.
+// grips and anchor: archive/ROUND23.md, "Refactor C1"). prepare() first where it may run before the model's first upload.
 [[nodiscard]] glm::vec3 modelVertex(const void* aliashdr, int pose1, int pose2, float blend, int vertex);
 
 // Mesh vertex `meshVertex` (of its numverts_vbo: an aliasmesh_t's) of a .mdl's rest pose (pose 0) as the alias renderer

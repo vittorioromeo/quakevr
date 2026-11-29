@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_burst_sounds.py -- cuts the grunts' burst rifles' rounds (QC vr_enemyguns.qc VR_BurstSound, orig_mon_soldier.qc
-# army_fire; docs/vr-port/ROUND21.md, "The grunts' burst rifles") out of a recording of an AK-47 from
+# army_fire; docs/vr-port/archive/ROUND21.md, "The grunts' burst rifles") out of a recording of an AK-47 from
 # The Free Firearm Sound Library (Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney), CC0 (public domain; see
 # docs/vr-port/CREDITS.md), into quakevr/sound/vr/burst1..3.wav:
 #

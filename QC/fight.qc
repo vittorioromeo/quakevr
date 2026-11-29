@@ -143,7 +143,7 @@ float (entity targ) visible;
 float(entity targ) infront;
 float(entity targ) range;
 
-// QVR: melee space (vr_enemy_melee_space; ROUND22.md, "Melee space"). The player's body is narrow (vr_hull_ent_width,
+// QVR: melee space (vr_enemy_melee_space; archive/ROUND22.md, "Melee space"). The player's body is narrow (vr_hull_ent_width,
 // vr_body_monster_inset) and a melee step goes until the bodies meet, or past him (the knight's flyby): the monster's
 // model then fills his head. A melee step (ai_charge, ai_charge_side; AD's ad_ai_charge and kin) is cut short where its
 // box would come nearer his head (level) than the space and nearer than it was; the engine (vr_bodycontact.cpp) pushes
@@ -204,14 +204,14 @@ void(vector before) VR_MeleeSpace_Step =
     setorigin(self, before + way * lo);
 };
 
-// QVR: melee arc (vr_enemy_melee_arc; ROUND22.md, "Melee arc"). id's blows (ai_melee, a bite, a claw) and AD's
+// QVR: melee arc (vr_enemy_melee_arc; archive/ROUND22.md, "Melee arc"). id's blows (ai_melee, a bite, a claw) and AD's
 // (ad_ai_checkmelee) check only reach, so a knight's sword struck a player behind it or beside it. Against a player a
 // blow now lands only inside the arc ahead of the monster's facing on its hit frame (vr_enemy_melee_arc_angle each
 // side; sweeping blows vr_enemy_melee_arc_wide more); a melee attack starts only facing him (else it turns first:
 // ai_run_melee, AD's ad_ai_run_melee); and while it swings (ai_charge and kin) it turns after him at most
 // vr_enemy_melee_turn degrees a frame, so stepping aside or behind it dodges the swing. Leaps (a fiend's, a dog's) hit
 // by touch and are left alone. Monsters fighting each other keep Quake's blows.
-// Size and kind (ROUND22.md, "Enemy Melee menu"): the arc and the reach grow with the monster's width against a grunt's
+// Size and kind (archive/ROUND22.md, "Enemy Melee menu"): the arc and the reach grow with the monster's width against a grunt's
 // 24 units (vr_enemy_melee_arc_size, vr_enemy_melee_reach_size: the share more per grunt width more; 0: the same for
 // all), times its kind's multipliers (VR_MeleeArc_Kind; vr_enemy_melee_kind). A grunt-sized monster's are as before.
 // Show Melee Arcs (vr_enemy_melee_arc_show): each frame VR_MeleeArc_ShowFrame sets the arc and reach of each melee
@@ -326,7 +326,7 @@ float(float wide) VR_MeleeArc_Hits =
     return vr_meleearc_last_hit;
 };
 
-// QVR: the one rule for a monster's blow on its hit frame (ROUND24.md, "Melee rules"): inside its reach (`inreach`: the
+// QVR: the one rule for a monster's blow on its hit frame (archive/ROUND24.md, "Melee rules"): inside its reach (`inreach`: the
 // caller's reach check, id's `vlen(delta) <= VR_MeleeReach(60)` or AD's ad_ai_checkmelee), then, against a player
 // with the melee arc on, inside its arc (wide: a sweeping blow's), then with `los` CanDamage. TRUE if it lands. The
 // blow's reach is kept on self for the parry's range (VR_Parry_Range); vr_enemy_melee_arc_debug prints every blow,

@@ -66,14 +66,14 @@ tip (a gun), a spear a pole with a blade tip (melee only), a staff a pole with t
   charges it over `vr_dw_lance_charge` s (1; QC `DW_LanceChargeFrame`), let go full it fires, let go sooner nothing (no
   cells). The clients draw the charge at the crystal tip (`vr_lancecharge.cpp`: sparks gathering in, a violet light
   growing, a rising hum) for the player and every other player's copy (`QVR_SVC_LANCECHARGE`), and keep its bolt
-  `vr_dw_lance_bolt` s (0.35). ROUND25.md "lancecharge" has the detail.
+  `vr_dw_lance_bolt` s (0.35). archive/ROUND25.md "lancecharge" has the detail.
 
 ## Built in spear (2026-11-24)
 
 - **The plain spear** (part 3 above): `progs/v_spear.mdl` (make_spear.py), the knight's sword of kind 13
   (`VR_SWORDKIND_SPEAR`), weapons.txt slot 57 (the Lance's hold: its model lies where the Lance's pole does). The blow is
   shared: `VR_PoleMelee` (QC/vr_poleweapon.qc, the Lance's former `DW_LanceMelee`), its head from the slot's `bl_from`.
-  Impale (part 1) is the sword's point embed with the head as the blade. ROUND25.md "spear".
+  Impale (part 1) is the sword's point embed with the head as the blade. archive/ROUND25.md "spear".
 
 ## The shaft (spearblunt, 2026-11-24)
 
@@ -84,4 +84,4 @@ tip (a gun), a spear a pole with a blade tip (melee only), a staff a pole with t
   the pommel kind at full weight), so `vr_melee_blunt` and every blunt rule (the hit's class, round wounds and dents, the
   knock, the knockdown rules' blunt blow, no stab and no embed); `VR_PoleMelee` deals it as a club (`vr_dmg_gun_bash`,
   the blunt layer). The engine's leg sweep (`vr_legsweep.cpp` `edgeShare`) has the same head: the shaft sweeps legs,
-  the head cuts. A staff (part 4) would be the shaft's rule at both ends. ROUND25.md "spearblunt".
+  the head cuts. A staff (part 4) would be the shaft's rule at both ends. archive/ROUND25.md "spearblunt".

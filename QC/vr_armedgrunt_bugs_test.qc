@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_armedgrunt_bugs_test.qc -- armed humanoids' tests of round 22's fixes (ROUND22.md, "Armed humanoids: the picked-up
+// vr_armedgrunt_bugs_test.qc -- armed humanoids' tests of round 22's fixes (archive/ROUND22.md, "Armed humanoids: the picked-up
 // sword, drops up close, friendly fire, test 2"). `vr_agrunt_test N` in vrtesthall (Debug > Tests > Armed Grunts):
 // - 61: each melee weapon (the dagger too: its code, VR_AG_CODE_DAGGER) picked up from the floor by a grunt and an enforcer, lying (another's drop), after its own
 //   disarm, thrown by you, and after a knockdown: `agtest: pickup <kind> <weapon> <source>: model <m> (index <i>,

@@ -1,6 +1,6 @@
 #!/bin/bash
 # menu_pagereset_test.sh <agent> -- Reset This Page and change tracking on the weapon pages (Quake/vr/vr_menu.cpp
-# pageResetTest, `menu_vr pageresettest`; ROUND25.md, "Reset This Page and changes on the weapon and prop pages"): the
+# pageResetTest, `menu_vr pageresettest`; archive/ROUND25.md, "Reset This Page and changes on the weapon and prop pages"): the
 # shotgun's hotspot 1 X changed -> its row marked (*) and on Changed Settings under the shotgun's name -> Reset This
 # Page on Weapon Offsets - Two-Handed (pressed twice) puts back its weapons.txt default, the shotgun's hotspot 2 X, its
 # Shot Pitch (another page) and the nailgun's hotspot kept. The weapon pages pinned to the shotgun's slot: no map needed.

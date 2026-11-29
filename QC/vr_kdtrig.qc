@@ -1,4 +1,4 @@
-// vr_kdtrig.qc -- ragdoll triggers (vr_kdtrig; Combat > Ragdoll Triggers; ROUND22.md, "The flinch
+// vr_kdtrig.qc -- ragdoll triggers (vr_kdtrig; Combat > Ragdoll Triggers; archive/ROUND22.md, "The flinch
 // removed; ragdoll triggers"): predefined situations in normal combat in which a hit knocks a living humanoid down as an active ragdoll,
 // besides the shove, the leg sweep, the leg pull and the lift. It goes down through the shove's knockdown
 // (VR_Knockdown_Start, ragdollshovetopple), so it lies, is held and gets up as any knockdown.
@@ -364,7 +364,7 @@ float(entity e, float i, float xPush) VR_KdTrig_Down =
     return TRUE;
 };
 
-// A parry's stagger as an active ragdoll (vr_parry_ragdoll; ROUND22.md, "Parried enemies stagger as ragdolls"; the
+// A parry's stagger as an active ragdoll (vr_parry_ragdoll; archive/ROUND22.md, "Parried enemies stagger as ragdolls"; the
 // author: the parried pain pose's stagger looked unnatural). `m`, parried by `p` (VR_Parry_Interrupt, combat.qc), a
 // humanoid whose monster group takes the ragdoll triggers (Combat > Monster Groups) staggers back as a shove's stagger
 // (ragdollstagger) for xHold s (vr_parry_stagger: the same recovery as the pose's), then is on its feet, fighting. On
@@ -572,7 +572,7 @@ float(entity targ, entity inflictor, entity attacker, float take) VR_KdTrig_Hit 
 };
 
 // ----------------------------------------------------------------------------
-// Thrown bodies and tackles (ROUND22.md, "Thrown bodies and tackles"): no damage dealt, so not VR_KdTrig_Hit's loop;
+// Thrown bodies and tackles (archive/ROUND22.md, "Thrown bodies and tackles"): no damage dealt, so not VR_KdTrig_Hit's loop;
 // their own entries, the table's last two (on, chance, push; its monster group's share at MGP_LEDGE + its index). By
 // weight: the monster's (vr_kdtrig_weight times its resistance) against the thrower's (the thrown body's mass, the
 // player's vr_kdtrig_tackle_weight): up to vr_kdtrig_weight_topple times it toppled the way it was struck, up to
@@ -810,7 +810,7 @@ float(entity m) VR_RagKnock_Stance =
     return s;
 };
 
-// The shoulder charge (the tackle's entry; ROUND22.md, "Shoulder charge" and "Shoulder charge tuning"): running at
+// The shoulder charge (the tackle's entry; archive/ROUND22.md, "Shoulder charge" and "Shoulder charge tuning"): running at
 // speed into a monster with a shoulder leading, the head tucked down, both hands low and close to the body (the
 // leading arm tucked, not reaching out). In the player's level frame along the run (his head looks the way he runs:
 // vr_movement_mode 1 runs where the head looks, so the head's yaw can't show the torso's turn; the hands can): the
@@ -824,7 +824,7 @@ float(entity m) VR_RagKnock_Stance =
 // author's charges keep the hands beside or behind the head's line; his runs with the hands up at 55-75 deg). A gun
 // carried two-handed low counts (one of his charge kinds); one aimed is held high and ahead. A running guard (hands
 // before the chest), a running shove, walking into one (too slow), a sidestep (not running the way he looks) don't.
-// vr_kdtrig_tackle_leniency scales all of these together (VR_KdTrig_ChargeStrict). (ROUND22.md, "Shoulder charge:
+// vr_kdtrig_tackle_leniency scales all of these together (VR_KdTrig_ChargeStrict). (archive/ROUND22.md, "Shoulder charge:
 // hands above the chest".)
 float VR_KDT_CHARGE_AHEAD = 0.4;  // a hand reaching ahead past this share of the reach: not tucked (a shove's, a guard's)
 float VR_KDT_CHARGE_UNDER = 2;    // the hands' middle within this of the head's line (level): under it, side-on enough
@@ -846,7 +846,7 @@ float vr_kdt_charge_sideon; // and whether he is side-on (the turn: asked for as
 // The charge's strictness from vr_kdtrig_tackle_leniency (0..1): its least thresholds (the turn, the hands' drop, the
 // head's tip, the hold) are times this, its most ones (the hands' reach, the facing, the speed's shortfall from
 // sv_maxspeed) divided by it. 0.5: 1 (the thresholds as set); 1: 0.5; 0: 1.5. (The author's takes of 2026-10-21 all
-// right from about 0.25 to 1; ROUND22.md, "Shoulder charge tuning".)
+// right from about 0.25 to 1; archive/ROUND22.md, "Shoulder charge tuning".)
 float() VR_KdTrig_ChargeStrict =
 {
     return 1.5 - clamp(cvar_hget(cvarh_vr_kdtrig_tackle_leniency), 0, 1);

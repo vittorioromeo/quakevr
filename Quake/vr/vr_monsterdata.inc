@@ -1,4 +1,4 @@
-// vr_monsterdata.inc -- the monsters' per-class values (design review 3, step 3; ROUND23.md, "Monsters as data"):
+// vr_monsterdata.inc -- the monsters' per-class values (design review 3, step 3; archive/ROUND23.md, "Monsters as data"):
 // QVR_MONSTER_VALUE(name, classname, key), each a value of quakevr/data/monsters.txt's `monster <classname>` block (its
 // default there; the player's change in the config by `name`). `name` is its old cvar's: the C++ reads it as a cvar_t
 // by that name (a stand-in, vr_monsterdata.cpp: not in the cvar list), and the menus, the config, the console and the
@@ -59,7 +59,7 @@ QVR_MONSTER_VALUE(vr_smallgibs_brains_mult_mummy, monster_mummy, smallgibs_brain
 
 // Ragdolls per monster class (Gibs and Corpses > Ragdolls > Grunt, ...; vr_box3d_internal.hpp ragdollClasses): -1
 // (Global) is the vr_ragdoll_ setting, any other value replaces it for that class. Each class's mass is its own
-// (kg; the author, 2026-10-03: ROUND21.md, "Ragdoll masses per monster").
+// (kg; the author, 2026-10-03: archive/ROUND21.md, "Ragdoll masses per monster").
 QVR_MONSTER_VALUE(vr_ragdoll_army_start, monster_army, ragdoll_start)
 QVR_MONSTER_VALUE(vr_ragdoll_army_mass, monster_army, ragdoll_mass)
 QVR_MONSTER_VALUE(vr_ragdoll_army_friction, monster_army, ragdoll_friction)

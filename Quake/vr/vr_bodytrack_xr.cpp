@@ -1,7 +1,7 @@
 // vr_bodytrack_xr.cpp -- the OpenXR body tracker: XR_FB_body_tracking's tracker made with Meta's full-body joint set
 // (XR_META_body_tracking_full_body: 84 joints, the legs too), high fidelity asked for (XR_META_body_tracking_fidelity:
 // Quest 3's inside-out upper body), the calibration's state read (XR_META_body_tracking_calibration). Located each frame
-// in the hands' space at the views' time; the joints go to vr_bodytrack.cpp. ROUND22.md, "Body tracking".
+// in the hands' space at the views' time; the joints go to vr_bodytrack.cpp. archive/ROUND22.md, "Body tracking".
 
 #ifdef QVR_HAVE_OPENXR
 
@@ -211,7 +211,7 @@ void frame(XrInstance instance, XrSystemId system, XrSession session, bool focus
         return;
     }
     // Made once the session first has the focus (the headset on, the game's frames shown): made with the session, before
-    // it ran, the tracking it gave through Virtual Desktop could start wrong (ROUND23.md, "Body tracking at start-up").
+    // it ran, the tracking it gave through Virtual Desktop could start wrong (archive/ROUND23.md, "Body tracking at start-up").
     if(!attempted && focused)
     {
 #ifdef __ANDROID__

@@ -1,5 +1,5 @@
 """toolgun_physgun_ragdoll_test.py <agent> [--parts <part>] [--knock] [--raw <file>] -- the physgun on a ragdoll
-(docs/vr-port/ROUND22.md, "The physgun on ragdolls").
+(docs/vr-port/archive/ROUND22.md, "The physgun on ragdolls").
 
 vrfiringrange, a grunt killed 110 units ahead (vr_test_kill; --knock: knocked down alive instead, vr_knockdown_test 0),
 the toolgun in the main hand on the physgun: the hand aimed at a part of the ragdoll (vr_mock_hand_aim ... ragdoll <part>),

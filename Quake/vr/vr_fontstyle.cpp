@@ -13,7 +13,7 @@
 // letter. Only the letters get them (32-127, 160-255, the arrows 13 and 141, the brackets and gold digits 16-28 and
 // 144-156), never the box, texture or slider pieces, which join up with their neighbours.
 //
-// The upscalers are those of the comparison sheets (ROUND23.md, "Font upscaling"): Scale4x (AdvMAME4x, EPX twice)
+// The upscalers are those of the comparison sheets (archive/ROUND23.md, "Font upscaling"): Scale4x (AdvMAME4x, EPX twice)
 // and Hyllian's 4xBR (FFmpeg vf_xbr's level-2 rules). Each cell is upscaled on its own, padded 2 source pixels: with
 // transparency, or with the pieces it is drawn against for the tiling ones (the slider 128-130, the lines 29-31 and
 // 157-159, the text box), so they join without a notch. The textured cells of conchars' rows 0 and 8 stay nearest.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Random walks with the shipped hitbox defaults (ROUND21.md, "Player hitbox defaults"): vr_hull_walktest on each map.
+# Random walks with the shipped hitbox defaults (archive/ROUND21.md, "Player hitbox defaults"): vr_hull_walktest on each map.
 # Usage: bash walk_test.sh <worktree> [seconds] [seed] [maps]
 # Each run ends at its walk's summary line (-QuitOn; the log flushed every frame). The summary is matched unanchored:
 # it can follow a console bar left open on the same log line, so "^hullwalk" missed it and the run waited out its

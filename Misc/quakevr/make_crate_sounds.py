@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_crate_sounds.py -- the wooden crates' sounds (QC vr_crates.qc; docs/vr-port/ROUND21.md, "Wooden crates"), made
+# make_crate_sounds.py -- the wooden crates' sounds (QC vr_crates.qc; docs/vr-port/archive/ROUND21.md, "Wooden crates"), made
 # from the physics sounds' wood knocks (quakevr/sound/vr/phys/wood_*.wav: Kenney's Impact Sounds, CC0; CREDITS.md)
 # and synthesised splintering:
 #   quakevr/sound/vr/crate_break1..3.wav   a crate breaking: two or three heavy wood knocks a few milliseconds apart,

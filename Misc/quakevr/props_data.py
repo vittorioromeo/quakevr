@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""props_data.py -- quakevr/data/props.txt, the held objects' settings as data (design review 3, step 2; ROUND23.md,
+"""props_data.py -- quakevr/data/props.txt, the held objects' settings as data (design review 3, step 2; archive/ROUND23.md,
 "Props as data"). The props' twin of weapons_data.py (whose parser and promote it uses).
 
   python Misc/quakevr/props_data.py convert

@@ -3,7 +3,7 @@
 // compiled right after it (progs.src).
 
 // ----------------------------------------------------------------------------
-// Swing sounds by speed (vr_melee_swish; docs/vr-port/ROUND22.md, "Swing sounds by speed")
+// Swing sounds by speed (vr_melee_swish; docs/vr-port/archive/ROUND22.md, "Swing sounds by speed")
 //
 // Any motion of a fist, an open hand or a melee weapon that moves air whooshes, by its speed as a share of the speed its
 // blow would land at (VR_Swish_Share: VR_Melee_LandNeed, the hand's and the blow's way; a weapon's far end, which the
@@ -246,7 +246,7 @@ void(float xHand, entity b) VR_Melee_Whoosh =
 };
 
 // ----------------------------------------------------------------------------
-// Parry stamina and counter-attacks (docs/vr-port/ROUND21.md, "Parry stamina and counter-attacks")
+// Parry stamina and counter-attacks (docs/vr-port/archive/ROUND21.md, "Parry stamina and counter-attacks")
 //
 // PARRY STAMINA (vr_parry_stamina; off as shipped): one pool for both hands -- your arms' and body's, not the
 // weapon's, so switching hands doesn't rest you. A weapon's parry costs vr_parry_stamina_cost, held in two hands
@@ -266,7 +266,7 @@ void(float xHand, entity b) VR_Melee_Whoosh =
 // drawn by the engine from the window's share left, vr_meleehud.cpp); a counter lands with a heavy strike over the
 // attack's own sound (vr_counter_sound).
 //
-// SHOVE AND STRIKE STAMINA (vr_shove_stamina, vr_strike_stamina; ROUND21.md, "Stamina for shoves and strikes; thrown
+// SHOVE AND STRIKE STAMINA (vr_shove_stamina, vr_strike_stamina; archive/ROUND21.md, "Stamina for shoves and strikes; thrown
 // damage on gibs"): the same pool pays for shoves and bashes that land (vr_shove_stamina_cost, two hands _2h) and for
 // blows that land on something that takes damage (vr_strike_stamina_punch; a weapon's vr_strike_stamina_cost, in two
 // hands _2h), once a motion however many things it goes through. Blows on walls cost nothing. What they can't pay they
@@ -984,7 +984,7 @@ void(float xBoth, float xArmed) VR_Bash_Pay =
     self.vr_bash_paid_push = vr_bash_exhaust_push;
 };
 
-// The way a bash sends a projectile it meets (ROUND21.md, "Catching versus deflecting; returned grenades; sword bash
+// The way a bash sends a projectile it meets (archive/ROUND21.md, "Catching versus deflecting; returned grenades; sword bash
 // direction"). Met by a weapon's line (`xHand`'s, `xT` along it from its near end): off the blade's face, the way the
 // blade's point moves across the blade (its velocity in the push, vr_bashdef_mvn/_mvf, mixed along the rigid line)
 // with its share along the blade taken off (it slides along a blade, which can't push it that way). The point: two
@@ -1036,7 +1036,7 @@ vector(float xHand, float xT, vector xPush, vector xForward) VR_Bash_Direction =
     return dir;
 };
 
-// Batting with a bash (vr_deflect; round 20, ROUND21.md "Deflection by blows and bashes"): for vr_bash_deflect_window
+// Batting with a bash (vr_deflect; round 20, archive/ROUND21.md "Deflection by blows and bashes"): for vr_bash_deflect_window
 // seconds from the push, a monster's projectile whose path this frame (from a little behind it to where it will be at
 // the frame's end) comes within vr_bash_deflect_radius of the guard -- each armed hand's weapon or club line
 // (VR_Melee_HoldsWeapon), and the line between the hands while they are together and both armed; never an empty

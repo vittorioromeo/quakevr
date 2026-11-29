@@ -105,7 +105,7 @@ struct Snapshot
     rig2::Pose romPose;
 };
 
-// Range of Motion (vr_rigstudio_rom.cpp; ROUND22.md, "Grunt rig rebuild, stage 1"): the authored rig's joints (vr_rig2.hpp)
+// Range of Motion (vr_rigstudio_rom.cpp; archive/ROUND22.md, "Grunt rig rebuild, stage 1"): the authored rig's joints (vr_rig2.hpp)
 // posed within their limits, by sliders or by dragging a limb, swept, randomised; the mesh drawn on the authored rig
 // (its blended weights, Game and Shaded). Its pivots and limits edited live, undoable, saved to
 // quakevr/rigs/<model>.rig2.txt.

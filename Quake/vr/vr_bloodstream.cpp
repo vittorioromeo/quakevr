@@ -475,7 +475,7 @@ int rebinds = 0, unbound = 0; // since the map began
     glm::vec3 p[3];
     float m[16]{};
     // A ragdoll now (its pelvis drawn): a wound on a part it doesn't draw (the gun he dropped, its head cut off) bound
-    // afresh to its body, or stopped. (It was posed as the animated corpse, left where he died: ROUND22.md, "Blood
+    // afresh to its body, or stopped. (It was posed as the animated corpse, left where he died: archive/ROUND22.md, "Blood
     // streams follow the ragdoll".)
     const ragdoll::Rig* rig = nullptr;
     glm::vec3 pos0;
@@ -1576,7 +1576,7 @@ void info_f()
     Con_Printf("vr_gore_streams_info: %d pouring; since the map began %d bound afresh to a ragdoll, %d stopped (no body "
                "near)\n",
         shown, rebinds, unbound);
-    // Since the last: the worst stretch drawn (ROUND22.md, "Blood streams: smoothed"), then counted afresh.
+    // Since the last: the worst stretch drawn (archive/ROUND22.md, "Blood streams: smoothed"), then counted afresh.
     Con_Printf("vr_gore_streams_info: stretch max %.2f (%.1f units at most) over %d pieces drawn; %d faded, %d broken, "
                "%d cuts at the wound's jumps\n",
         stretch.maxRatio, stretch.maxLength, stretch.segments, stretch.faded, stretch.broken, stretch.cuts);

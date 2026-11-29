@@ -1,4 +1,4 @@
-// vr_android.cpp -- the Android platform layer (QUEST_PLAN.md, C2c and C3): where the game's files are, the crash
+// vr_android.cpp -- the Android platform layer (QUEST_OPTIMISATIONS.md, C2c and C3): where the game's files are, the crash
 // reports' folder (the handler is vr_crash.cpp's POSIX one, shared with Linux: signals, the stack by unwinding on
 // Android, the report into the folder and logcat), the console's text in logcat, and no child processes. The layer's
 // logic is shared; the calls into Android go through `os` below, whose Android forms compile only in an Android build
@@ -307,7 +307,7 @@ void test_f()
 
 // vr_android_export <path> (Debug > Startup): a file or a folder's files under the game folder (eyeshots, a save,
 // a log) copied into the app's internal files folder's export/, which a debuggable APK's `adb shell run-as` reads
-// (what the game writes in its external folder is 0660 to adb's shell: section 6i of QUEST_PLAN.md). Also what the
+// (what the game writes in its external folder is 0660 to adb's shell: section 6i of QUEST_OPTIMISATIONS.md). Also what the
 // game writes in the app's own files (resolveExport: "perf", the perf recorder's CSVs).
 void export_f()
 {
@@ -510,7 +510,7 @@ extern "C" const char* VR_AndroidStart(int argc, char** argv)
     copyPath(quakevr, android.base, "/quakevr");
     copyPath(android.crashDir, quakevr, "/crash");
     // (not Sys_mkdir: its failure is a Sys_Error, before the crash handler and SDL are up: an adb-pushed quakevr folder
-    // the app can't write ended the start there, QUEST_PLAN.md 6i. Said in logcat; the missing pak's line or the
+    // the app can't write ended the start there, QUEST_OPTIMISATIONS.md 6i. Said in logcat; the missing pak's line or the
     // engine's own error follows with what to do.)
     if(!qvr::files::createDirectories(android.crashDir))
     {

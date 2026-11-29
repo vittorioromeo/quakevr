@@ -1,4 +1,4 @@
-// vr_weight.hpp -- how heavy what the hands hold feels (docs/vr-port/ROUND21.md, "Weight: spring model, stamina, held
+// vr_weight.hpp -- how heavy what the hands hold feels (docs/vr-port/archive/ROUND21.md, "Weight: spring model, stamina, held
 // object offsets; explosive boxes" and "Spring only; Weapon Weights and Held Object Weights; weight and damage").
 //
 // What a hand holds (a weapon, a carried prop, the flashlight) is a rigid body pulled to the tracked hand by a damped
@@ -96,7 +96,7 @@ void reset();
 // (vr_weight_lenient*: 1 up to vr_weight_lenient_from, lower for heavier things, at least vr_weight_lenient_min).
 [[nodiscard]] float leniency(float mass);
 
-// Throws by weight (ROUND21.md, "Throws by weight"): the velocity (m/s) a thing of `mass` kg
+// Throws by weight (archive/ROUND21.md, "Throws by weight"): the velocity (m/s) a thing of `mass` kg
 // thrown with `hands` hands (1 or 2) leaves them at, from the hand's estimate `vel` (m/s) and the part of it the wrist's
 // flick gives, `flick`: the flick kept by its mass (vr_throw_flick_mass), the gain of a real throw (vr_throw_gain_*), and
 // the speed limited by its mass (vr_throw_max_speed, _mass_light, _mass_exp, _mass_knee; two hands: vr_throw_2h_strength).
@@ -134,7 +134,7 @@ struct ThrowOut
 // The limit of a weapon of `mass` kg held `twoHanded` (0..1): degrees a second (0: it never falls). The menu's readout.
 [[nodiscard]] float dropLimit(float mass, float twoHanded);
 
-// Heavy handling (vr_heavy*; ROUND22.md, "Heavy weapons: struggle, droop, recoil, two-handed swings"): a weapon slot's
+// Heavy handling (vr_heavy*; archive/ROUND22.md, "Heavy weapons: struggle, droop, recoil, two-handed swings"): a weapon slot's
 // weight class, 0 (light, or vr_heavy 0) .. 1 (Weapon Weights' Heft; -1 there: from its mass, vr_heavy_auto_*).
 [[nodiscard]] float heft(int slot);
 // The degrees a weapon of `slot` held `twoHanded` (0..1) droops (its barrel down about the grip; 0: vr_heavy_droop off).

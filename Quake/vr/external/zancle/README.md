@@ -6,7 +6,7 @@ and the author's own (`license.md`); moodycamel's queue is under the simplified 
 
 - Upstream: https://github.com/vittorioromeo/zancle, branch `rebrand_to_zancle`
 - Commit: `2f8a1ca5b147019a9587e342107da167e48637ed` (2026-10-07, branch `zancle-concurrency-fixes` off `7bd385db`:
-  the five concurrency fixes of `docs/vr-port/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md`, for `rebrand_to_zancle`);
+  the five concurrency fixes of `docs/vr-port/archive/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md`, for `rebrand_to_zancle`);
   with the local changes listed under "Local changes" below (not upstream yet: an update must keep them).
 - Plus three commits on branch `qvr/zancle3` (off `2f8a1ca5`; made by the zancle3 job, 2026-11-23, not yet upstream):
   `db1a6af6` `Base/FwdStdNew.hpp` (`std::nothrow_t`/`nothrow` and the nothrow allocation functions without `<new>`;
@@ -14,7 +14,7 @@ and the author's own (`license.md`); moodycamel's queue is under the simplified 
   `Chrono/Clock.hpp`, `src/Zancle/Chrono/Clock.cpp`), `e1737e7a` (tests only: the math and algorithms against the
   standard library's, which replaced Quake VR's `vr_zancle_math_test`). The vendored files match `e1737e7a`.
 
-The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/ROUND21.md`, "Zancle
+The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/archive/ROUND21.md`, "Zancle
 migration"; `docs/vr-port/CODE_STYLE.md`, "Zancle, not the standard library"). Vendored: the headers the VR code
 includes and every header they reach, each reached header's source file, and moodycamel's three headers (upstream's
 `extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 188 files, about 1.5 MB.
@@ -74,7 +74,7 @@ Local changes (not upstream yet: `zancle_vendor.py --update` overwrites them; re
 
 Before those: none since 534219bf (and none at 304ea6c3 or 2f8a1ca5). The last ones went upstream at `fad225a4`: `MaxAlignT.hpp`'s `__float128` guard
 (`__SIZEOF_FLOAT128__`, for 32-bit clang-cl), `InitializerList.hpp`'s real `<initializer_list>` under `_MSC_VER` (two
-layouts of one type had corrupted memory: ROUND21.md, "Zancle update to 4ed9c3cc"), and the assert hook
+layouts of one type had corrupted memory: archive/ROUND21.md, "Zancle update to 4ed9c3cc"), and the assert hook
 (`za::setAssertHandler`, in place of QVR's edit to `Assert.cpp`). `Config.hpp`'s clang-cl C++23 check went upstream at
 4ed9c3cc.
 

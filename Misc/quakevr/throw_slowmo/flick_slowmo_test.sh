@@ -2,11 +2,11 @@
 # flick_slowmo_test.sh <agent> "<cvars>" [stretch] -- flick_plays.py's throws (three forward wrist flicks, three upward
 # ones, two upward with the hand drifting up, an overhand throw without and with its wrist) let go of with an empty
 # hand, vr_debug_throw 1; one line a throw: its speed, how far it would go at 45 degrees on level ground and, in slow
-# motion, the release's windows and the flick's share and factor. ROUND21.md, "Wrist flicks in bullet time" and "...:
+# motion, the release's windows and the flick's share and factor. archive/ROUND21.md, "Wrist flicks in bullet time" and "...:
 # the arm tells the tempo": run it with "" (full speed), with "vr_bullettime;wait10" (bullet time at 0.3x: every flick
 # as far as at full speed; the overhands as before) and with "vr_bullettime;wait10" 3.333 (made slowly with the world:
 # the overhands as at full speed; a flick as gently as it was made). flick_slowmo_compare.sh runs all three, one table.
-# (The older flick and nudge rules and their settings were removed: ROUND22.md, "Bullet-time throws: the stroke's tempo only".)
+# (The older flick and nudge rules and their settings were removed: archive/ROUND22.md, "Bullet-time throws: the stroke's tempo only".)
 NAME="$1"; ROOT="C:/OHWorkspace/qvr-agents/$NAME"; S="${3:-1}"; mkdir -p "$ROOT/scratch"
 TAG="${S}_$(echo "$2" | md5sum | cut -c1-6)" # runs in parallel don't share files
 OUT="$ROOT/scratch/flicks_$TAG.txt"; LOG="$ROOT/scratch/flicks_$TAG.log"

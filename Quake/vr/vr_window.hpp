@@ -1,7 +1,7 @@
 // vr_window.hpp -- what the desktop window shows while in VR, for recording (vr_window_view): both eyes, or the left
 // or the right eye, as they are; an eye's smoothed mirror (its image turned to a steadied head and cropped to the
 // window); or the spectator camera (the scene rendered a third time for the window from the head, steadied).
-// ROUND21.md, "Recording: smoothed mirror and spectator camera".
+// archive/ROUND21.md, "Recording: smoothed mirror and spectator camera".
 
 #pragma once
 

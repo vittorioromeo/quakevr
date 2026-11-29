@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// Test 18 (`vr_agrunt_test 18`; ROUND23.md, "Armed humanoids' melee spacing"; his voice note 2026-10-31 19:59): each
+// Test 18 (`vr_agrunt_test 18`; archive/ROUND23.md, "Armed humanoids' melee spacing"; his voice note 2026-10-31 19:59): each
 // kind (grunt, enforcer, knight, death knight) with fists, the axe, the sword, the hell knight's long sword, Mjolnir and
 // the chainsaw comes at you (standing still, your hands empty) from 160 units: its standoff (VR_AG_MeleeStandoff: 0
 // for a short weapon, which closes in as before), where it stands as its blows land (flat, its middle to yours) and

@@ -212,7 +212,7 @@ Our build: `-O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubsc
 ## Native prop think (worktree `qcvm`, branch `agent/fgnative`, 2026-10-15)
 
 (2026-10-16: the native is the only one. `forcegrabbable_think_qc`, `vr_prop_think_native` and `vr_propthink_check`
-below were removed (ROUND22.md, "A/B switches removed"); `forcegrabbable_think_impl` is `propthink(particles);`.)
+below were removed (archive/ROUND22.md, "A/B switches removed"); `forcegrabbable_think_impl` is `propthink(particles);`.)
 
 `forcegrabbable_think_impl` (QC/weapons.qc: water entry and exit, slowing in water, the dust puff, settling a thrown
 weapon) runs for every thrown or dropped weapon, pickup-as-object and bag, 50 times a second each. Its work is now the
@@ -245,7 +245,7 @@ QuakeC.
 - Seeded fights (scratch `ptfight.py`: sv_random_seed 7, 8 weapons and items spawned round the player, 24 monsters,
   impulse 232 flings thrice, a weapon change, 600 frames; `vr_bench_statehash` at 4 points): cvar 0, 0 again, 1, 1
   again all equal on e1m1, vrfiringrange and ad_crucial.
-- Force grab, catch and throw tests with the cvar 0 and 1: see ROUND22.md, "Native prop think".
+- Force grab, catch and throw tests with the cvar 0 and 1: see archive/ROUND22.md, "Native prop think".
 
 ### Numbers
 

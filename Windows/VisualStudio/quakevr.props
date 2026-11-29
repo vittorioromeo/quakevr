@@ -153,7 +153,7 @@
     </ClCompile>
     <!-- The menu (vr_menu.cpp and its page groups, vr_menu_pages_*.cpp): only what is marked inline is inlined (/Ob1,
          after the Release /Ob3). Its thousands of page builders and helpers were the inliner's work and the build's
-         long pole; it is UI code, built once a page is shown (docs/vr-port/ROUND22.md, "Build speed, round 2"). -->
+         long pole; it is UI code, built once a page is shown (docs/vr-port/archive/ROUND22.md, "Build speed, round 2"). -->
     <ClCompile Update="..\..\Quake\vr\vr_pch.cpp">
       <PrecompiledHeader Condition="'$(QvrPch)'=='true'">Create</PrecompiledHeader>
     </ClCompile>

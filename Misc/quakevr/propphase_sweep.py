@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The toppled-box phasing sweep (ROUND21.md, "Phasing through a toppled box").
+"""The toppled-box phasing sweep (archive/ROUND21.md, "Phasing through a toppled box").
 
 Writes quakevr/pp_sweep.cfg (--out): in vrfiringrange, the long explosive box (the map's 207) is laid on each of its
 long faces, dropped onto a long edge, and tipped past its balance to topple by itself, at many yaws; the player's feet

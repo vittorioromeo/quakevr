@@ -317,7 +317,7 @@ inline mem::Cache<MagShapeCache> magShapeCache{"magazine shapes", mem::GameDirCh
 constexpr int weaponFlagNoMag = 16; // QC's QVR_WPNFLAG_NOMAG (vr_defs.qc)
 constexpr int weaponFlagRevGrip = 8192; // QC's QVR_WPNFLAG_REVGRIP (vr_defs.qc): held reversed, blade down
 
-// A magazine drawn sliding along its well's line in the gun in a hand (ROUND24.md, "Magazines sliding home and out"): only the
+// A magazine drawn sliding along its well's line in the gun in a hand (archive/ROUND24.md, "Magazines sliding home and out"): only the
 // drawing, stepped by game time and worked out from the gun as drawn each frame (setMagazine), so it is right however the
 // gun moves. Seating: the gun's magazine in, without its gun changing (WEAPONUID): from vr_nailpistol_mag_travel out (the
 // nail pistol's) or vr_reload_mag_seat_travel out, home. Sliding out: while the server says (STAT_QVR_MAGOUT).
@@ -644,7 +644,7 @@ inline view::DrawnWeapon (&drawnWeapons())[2];
 // `flip`: the share of the reverse grip's half turn (0 the normal grip, 1 reversed: gripFlip; reverseTurn).
 [[nodiscard]] glm::vec3 weaponTurn(const glm::vec3& rot, int slot, bool mirrored, float flip = 0.f);
 [[nodiscard]] glm::vec3 handTurnOfWeapon(const glm::vec3& wt, int slot, bool mirrored, float flip = 0.f);
-// The reverse ("blade down") grip (ROUND25.md, "revgrip"): the weapon turned half round in the hand, about the palm's
+// The reverse ("blade down") grip (archive/ROUND25.md, "revgrip"): the weapon turned half round in the hand, about the palm's
 // normal square to its handle (its handle where it was, its blade to the little finger's side), plus its Reverse Grip
 // offsets (Key::RevPitch.., in the hand's frame), `flip` of the way (eased); its move in the hand's frame (Key::RevX..,
 // turned by the hand's angles `rot`). The identity and nothing at 0.
@@ -656,7 +656,7 @@ void reverseLearn(const qmodel_t* model, int slot);
 // The reverse grip's share eased as drawn (smoothstep of `flip`), and its per-weapon move alone (Key::RevX.., the hand's frame).
 [[nodiscard]] float reverseEased(float flip);
 [[nodiscard]] glm::vec3 reverseTweak(int slot, bool mirrored, float flip);
-// The flip grip's two-handed hold (ROUND25.md "flipgrip2"; vr_revgrip_2h_mirror): held reversed, the other hand on the grip
+// The flip grip's two-handed hold (archive/ROUND25.md "flipgrip2"; vr_revgrip_2h_mirror): held reversed, the other hand on the grip
 // hotspot `h` holds it as it did upright, turned as the holding hand (`hand`, holding slot `slot`'s `model`), its fist's place
 // mirrored along the handle about the holding fist's (the half turn's pivot). `qUp`: the hotspot's point in the holding hand's
 // frame (x forward, y left, z up, from its controller) upright; `delta`: its move along the handle, reversed (add the weapon's
@@ -686,7 +686,7 @@ inline FlipHold (&flipHolds())[2];
 // The same for the weapon as drawn in the hand: 0 for a weapon it carries off its handle (drawn as the hand that let it go held
 // it: twohand::carriedWeapon), which is drawn upright from that hand's pose (setupWeapon).
 [[nodiscard]] float drawnFlip(int hand);
-// The flip grip (ROUND25.md, "flipgrip"): the angles `rot` of a hand holding a weapon of `slot` `flip` reversed turned into those
+// The flip grip (archive/ROUND25.md, "flipgrip"): the angles `rot` of a hand holding a weapon of `slot` `flip` reversed turned into those
 // of a hand that holds it upright as it is drawn (rot Rev): what the weapon's pose is as it leaves that hand (a drop, a throw, the
 // hand-off's carry), so that the blade keeps its way. `rot` itself at 0.
 [[nodiscard]] glm::vec3 uprightTurnOf(const glm::vec3& rot, int slot, bool mirrored, float flip);
@@ -953,7 +953,7 @@ void updateFreeSpots(const hands::State& s);
 void drawHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool mirrored, bool hide, const Held& held,
     const glm::mat4& motion);
 
-// ---- A hand holding a ragdoll's limb (vr_ragdoll_grab; ROUND21.md, "Hands on held ragdolls") ----
+// ---- A hand holding a ragdoll's limb (vr_ragdoll_grab; archive/ROUND21.md, "Hands on held ragdolls") ----
 // The limb is held by a spring at the hand (vr_box3d.cpp): it lags the hand as it moves and sags under the body's
 // weight, and the hand, drawn at its controller with its fingers in their fist, came off the limb. Drawn on the limb
 // instead, where the hold has it (within vr_ragdoll_hand_stick of the controller), its fingers closed round the limb's

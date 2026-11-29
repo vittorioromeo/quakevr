@@ -1,5 +1,5 @@
 #!/bin/bash
-# hitreact_test.sh <agent> [cases] -- living hit reactions (ROUND22.md, "Active ragdolls: living hit reactions";
+# hitreact_test.sh <agent> [cases] -- living hit reactions (archive/ROUND22.md, "Active ragdolls: living hit reactions";
 # vr_hit_react). A grunt (MON=0; vr_test_spawn's numbers) on vrtesthall, 110 units ahead, struck by vr_test_hit.
 #   trace  a calm leg hit (vr_test_hit_calm: no pain frames), its bones' turns frame by frame (hittrace: the decay curve)
 #   eyes   body, head, arm and leg hits seen from his side, reaction on and off, the same frames (the kit's scratch:

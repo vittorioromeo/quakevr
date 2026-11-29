@@ -44,7 +44,7 @@ void() VR_RT_Store =
 
 // The verdict line seen with developer 0 too (echoed: the last step runs just after a load, before the client has begun,
 // when a broadcast is dropped). It was a dprint: at developer 0 the run never printed it, so run.sh's -QuitOn waited out
-// its timeout and the finished test looked like an engine hang at its last load (ROUND25.md, "loadhang"). The checks'
+// its timeout and the finished test looked like an engine hang at its last load (archive/ROUND25.md, "loadhang"). The checks'
 // lines stay developer 1's.
 void() VR_RT_End =
 {

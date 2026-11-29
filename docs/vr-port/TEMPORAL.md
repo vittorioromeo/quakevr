@@ -100,7 +100,7 @@ What landed, and where it departs from sections 5-7:
   MSAA is off under TAA), mip bias, the 2c render/display split, and the eyeshot of the MV/mask textures (the debug
   views show them in the eyes instead).
 
-Measurements (RTX 4090, mock eyes 2048², his cfg with MSAA off, `bench.sh` 2 x 600 frames paced 90 Hz; ROUND22.md has
+Measurements (RTX 4090, mock eyes 2048², his cfg with MSAA off, `bench.sh` 2 x 600 frames paced 90 Hz; archive/ROUND22.md has
 the details):
 
 | | e1m1_fight GPU 3D | combat_48 GPU 3D |

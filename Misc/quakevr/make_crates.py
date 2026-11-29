@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_crates.py -- generates the wooden crates and the pieces they break into (engine vr_crates.cpp, QC vr_crates.qc;
-# docs/vr-port/ROUND21.md, "Wooden crates" and "Crates: monsters, damage, held crates, texture"):
+# docs/vr-port/archive/ROUND21.md, "Wooden crates" and "Crates: monsters, damage, held crates, texture"):
 #   quakevr/progs/vr_crate1.mdl    the small crate, 32 x 32 x 32 units (the small explosive box's size): planks inside a
 #                                  frame of battens on every face, nailed; three skins (pine, brown, weathered)
 #   quakevr/progs/vr_crate2.mdl    the large crate, 40 x 40 x 48: the same, and a diagonal brace across each side
@@ -45,10 +45,10 @@ CHAMFER = 1.0  # units: the crate's worn edges
 HIRES = 4  # the full-colour skins' (and the relief's) texels per texel of the model's own skin
 # How deep the wood's grain is in the relief (its rings, fibres, pores, checks, scratches): matched by measurement to
 # the bumps the engine makes from the texture pack's wood (QRP's wood1_1, crate0_side at his vr_normalmap_strength 1.5:
-# mean tilt 0.6; ROUND21.md, "Grittier debris, crates and crowbar").
+# mean tilt 0.6; archive/ROUND21.md, "Grittier debris, crates and crowbar").
 WOOD_DEPTH = 5.5
 # The crates' structure in the relief (units), deepened against the pack's wood (NOTES.md
-# vrfiringrange_2026-10-02_15-27-29; ROUND21.md, "Crates: deeper gaps, edges and nails"): the planks sunk under the
+# vrfiringrange_2026-10-02_15-27-29; archive/ROUND21.md, "Crates: deeper gaps, edges and nails"): the planks sunk under the
 # battens, each up to PLANK_STEP proud of or below its neighbours and crowned PLANK_CROWN; their gaps GAP_W from each
 # plank's edge (twice that wide) and GAP_DEPTH deep; the planks' and the battens' edges rounded over that far in.
 PLANK_SINK = 1.2

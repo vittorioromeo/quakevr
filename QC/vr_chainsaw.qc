@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// The ogres' chainsaw (WID_CHAINSAW; docs/vr-port/ROUND21.md, "The ogres' chainsaw")
+// The ogres' chainsaw (WID_CHAINSAW; docs/vr-port/archive/ROUND21.md, "The ogres' chainsaw")
 // ----------------------------------------------------------------------------
 //
 // Every ogre drops its chainsaw when it dies (gibbed or not; its death frames are drawn without it:

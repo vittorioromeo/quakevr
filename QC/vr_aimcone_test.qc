@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// The aim cone test (vr_test_aimcone; Debug > Tests > Holding Enemies; Misc/quakevr/aim_cone_test.sh; ROUND22.md,
+// The aim cone test (vr_test_aimcone; Debug > Tests > Holding Enemies; Misc/quakevr/aim_cone_test.sh; archive/ROUND22.md,
 // "Ranged aim cone"): the request is D * 1000 + A (A alone: D 300). The nearest live monster is set D units from the
 // player, facing him and after him, and its ranged attack starts at once (its th_missile; AD's by AD's). Until it has
 // fought 2.5 seconds it is turned each frame so he is A degrees to its right, plus its own turn speed (yaw_speed: a

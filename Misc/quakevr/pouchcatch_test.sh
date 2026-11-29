@@ -1,6 +1,6 @@
 #!/bin/bash
 # pouchcatch_test.sh <agent>: a magazine out of a gun falling into the ammo pouch is collected, drawn going in
-# (vr_reload_pouch_catch; ROUND23.md, "Falling magazines into the pouch"; vr_reload_test 44): with rounds it goes in; empty,
+# (vr_reload_pouch_catch; archive/ROUND23.md, "Falling magazines into the pouch"; vr_reload_test 44): with rounds it goes in; empty,
 # with the option off, with the reserve full, to one side or taken by a hand it doesn't. Ends on "pouchcatch: N passed, M
 # failed". The put-away transition's line: "collect fx: progs/vr_mag_nail.mdl ... into hotspot 12".
 KIT=C:/OHWorkspace/qvr-kit

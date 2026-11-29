@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_v1116_test.qc -- his notes of 2026-11-16 (ROUND25.md, "vr1116a"): looping sounds that played on for ever, and the
+// vr_v1116_test.qc -- his notes of 2026-11-16 (archive/ROUND25.md, "vr1116a"): looping sounds that played on for ever, and the
 // wet shine on things never wet.
 // `vr_v1116_test 1` (any map with room ahead; god, notarget): a knight with a chainsaw, hunting you (its engine idling: a
 //   loop), five times: disarmed (its chainsaw dropped running), killed, gibbed, shoved down then killed, removed

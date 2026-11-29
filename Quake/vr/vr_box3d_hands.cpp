@@ -25,7 +25,7 @@ namespace box3d::detail
 namespace
 {
 // ---------------------------------------------------------------------------------------------------------------------
-// Throws (vr_box3d_throw_grace; ROUND21.md, "Throws leave the hand clean"): a thing thrown (a weapon, a prop let go of)
+// Throws (vr_box3d_throw_grace; archive/ROUND21.md, "Throws leave the hand clean"): a thing thrown (a weapon, a prop let go of)
 // left the hand's bodies (the open hand or fist it becomes, the fists' spheres) touching or sunk in them, and the hand,
 // still moving (a wrist snap turning it, the follow-through catching up), knocked it as it left: the wrong way, the
 // wrong spin. Thrown faster than vr_box3d_throw_grace_speed, it passes through both of its thrower's hands' bodies for
@@ -106,7 +106,7 @@ namespace
     return age >= 0.f && age < vr_smallgibs_blow_grace.value;
 }
 
-// vr_smallgibs_trace (tests; ROUND21.md, "Small gibs batted by the blade"): after each step, the bodies touching each small
+// vr_smallgibs_trace (tests; archive/ROUND21.md, "Small gibs batted by the blade"): after each step, the bodies touching each small
 // gib in its first second that aren't the world's or other props': a hand's or a weapon's reach body, a fist, a held
 // thing, a monster, a player.
 void traceGibContacts()
@@ -168,7 +168,7 @@ namespace
 // monster's or a player's body, or a hand's or held weapon's reach body (torn out where the blade or the chainsaw's
 // chain struck): it passes through each until clear of it, as a reach body passes through what was inside it as it was
 // made (ignoreInside). Box3D pushed it out at 2 to 3 m/s, many times what Melee and Chainsaw Speed gave it (NOTES.md
-// vrfiringrange_2026-10-02_19-11-19 and 19-18-12; ROUND21.md, "Small gibs pushed out of the body they came from").
+// vrfiringrange_2026-10-02_19-11-19 and 19-18-12; archive/ROUND21.md, "Small gibs pushed out of the body they came from").
 // A body its shape is sunk in (deeper than 1 cm, not one it is only touching: a gib made just outside a monster
 // meets it, Pass Through the Body 0); a reach body its box overlaps, a little grown (a blade a step away still passes).
 // A monster's drop (a weapon, a backpack) made inside the player standing on it, or the monster, likewise
@@ -317,7 +317,7 @@ void noteThrows()
         edict_t* ent = EDICT_NUM(num);
         // A monster's drop just made (as it died: not a body made again later, after a hold) inside a body (the player
         // standing on the monster, the monster): Box3D flung it out of him at 280 u/s and it hurt him
-        // (vr_prop_drop_pass_inside; ROUND21.md, "Monster drops flung into you").
+        // (vr_prop_drop_pass_inside; archive/ROUND21.md, "Monster drops flung into you").
         const float dropAge = monsterDropAge(ent);
         if((vr_smallgibs_pass_inside.value && isSmallGib(ent)) ||
             (vr_prop_drop_pass_inside.value && dropAge >= 0.f && dropAge < 0.1f))
@@ -577,7 +577,7 @@ void syncHands(float dt)
 namespace
 {
 // ---------------------------------------------------------------------------------------------------------------------
-// The reach bodies (ROUND21.md, "Hands and weapons as bodies"): each hand's own body besides the sphere above, following
+// The reach bodies (archive/ROUND21.md, "Hands and weapons as bodies"): each hand's own body besides the sphere above, following
 // the hand at full speed as a carried prop does. Empty (vr_box3d_hand_props), the open hand (a box: the palm and the
 // fingers) or the fist; holding a weapon (vr_box3d_weapon_push), the weapon's drawn hull (the local player's, as the
 // view draws it: view::drawnWeapon; another player's, a capsule from the hand to the muzzle). They push the loose props
@@ -1043,7 +1043,7 @@ struct ReachPose
     glm::quat rot;
 };
 
-// Pushes by mass (ROUND21.md, "Pushes by mass"): the hands, their weapons and what they carry are kinematic bodies (of
+// Pushes by mass (archive/ROUND21.md, "Pushes by mass"): the hands, their weapons and what they carry are kinematic bodies (of
 // no give), which knock whatever they meet as if it weighed nothing: a flick of the wrist sent a 40 kg box across the
 // room. Each is given a mass instead, what an arm puts behind it: an empty hand's vr_box3d_hand_mass, a held weapon's
 // own (Weapon Weights: Mass) and vr_box3d_weapon_arm_mass, a carried prop's own and each hand's holding it. A prop of mass `m` struck by `pusher` kg keeps
@@ -1375,7 +1375,7 @@ void syncReach(float dt)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Pressing on props (vr_box3d_press_back; ROUND22.md, "Pressing on props: the hand gives"): the hands' bodies are
+// Pressing on props (vr_box3d_press_back; archive/ROUND22.md, "Pressing on props: the hand gives"): the hands' bodies are
 // kinematic (of no give), so a hand, a gun or a plank pressed lightly down on a crate lying on the floor pushed it into
 // the floor, Box3D's contacts squeezing it between the two until it sank through, shot out sideways or broke. A prop
 // with nowhere to go along the push (braced: it rests against the level, a door or lift, a fixture, or a prop braced so,

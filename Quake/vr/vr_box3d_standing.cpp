@@ -73,7 +73,7 @@ void beforeStanding()
             // Off it with a jump (up at a jump's speed from standing on it last frame): the prop takes a share of the
             // push, down where the feet were. As a force over jumpPushTime (pressStanding), as legs push: a blow (an
             // impulse at once) was a hit on what the prop stands on, at the speed it gave the prop (a small explosive
-            // box, pushed at its edge, hit the floor at 12 m/s and blew up: ROUND21.md, "Standing on props 2").
+            // box, pushed at its edge, hit the floor at 12 m/s and blew up: archive/ROUND21.md, "Standing on props 2").
             const b3BodyId was = standBody(st.ground);
             if(live && B3_IS_NON_NULL(was) && player->v.velocity[2] > 100.f && vr_box3d_player_jump_push.value > 0.f &&
                mass > 0.f)
@@ -366,7 +366,7 @@ namespace
 // (local, in the prop's body): all of it while it holds (at rest, rocking, sinking under him), less as it gives way,
 // none once it drops at weightFadeSpeed (a box tipping over, or sliding off what held it, as a tilted box on a slope
 // or on another prop does). His feet don't push what falls away under them: his weight on a tipping box made it land
-// harder than it could by falling (a tall box's top lands at 11 m/s by itself, 14 blows it up; ROUND21.md, "Standing
+// harder than it could by falling (a tall box's top lands at 11 m/s by itself, 14 blows it up; archive/ROUND21.md, "Standing
 // on props 3").
 constexpr float weightFadeSpeed = 1.f; // m/s
 
@@ -687,7 +687,7 @@ namespace
 
 // A player inside a solid prop with his feet only a little into its top: the nearest way out is up, through a face he
 // would stand on, at most a step. He landed on it, or it rose or turned into his feet (rocking under him, woken by his
-// weight), and is on it, not under it (ROUND21.md, "Phasing through a toppled box").
+// weight), and is on it, not under it (archive/ROUND21.md, "Phasing through a toppled box").
 [[nodiscard]] bool feetInTop(edict_t* prop, const float* origin, const float* mins, const float* maxs, bool shaped)
 {
     glm::dvec3 out{0.0};
@@ -776,7 +776,7 @@ void watchInside()
 // SV_FlyMove: a solid prop is ground to a player (vr_box3d_player_stand) as a brush is, where its face (met at `normal`)
 // is no steeper than vr_box3d_player_slope. Steeper, he slides off it, not friction holding him: with Quake's limit (a
 // normal's z over 0.7, 45.6 degrees), on a box tilted 33 degrees he stood, creeping down at 7 units a second, its own
-// weight on it (ROUND21.md, "Sliding off steep boxes").
+// weight on it (archive/ROUND21.md, "Sliding off steep boxes").
 extern "C" int VR_Box3DSteps(void)
 {
     return world ? world->steps : 0;
@@ -934,7 +934,7 @@ extern "C" void VR_PlayerBumps(edict_t* ent, edict_t* other, const float* normal
 
 // A prop wedged in the level (its box still in it 2 units inside its surface: Box3D can't push it out, of the level nor
 // of a player in it). A player in one isn't held (VR_PropLetsOut): it would hold him for good. (The big box toppled
-// onto the player against a wall stayed 9 units in it a time in four, the player under it walking on the spot; ROUND21.md,
+// onto the player against a wall stayed 9 units in it a time in four, the player under it walking on the spot; archive/ROUND21.md,
 // "Props regressions".)
 [[nodiscard]] bool wedgedInLevel(int num)
 {
@@ -958,7 +958,7 @@ extern "C" void VR_PlayerBumps(edict_t* ent, edict_t* other, const float* normal
 // (feetInTop: landed on it, or it rocked up into him; he's held, and SV_CheckStuck puts him back on top); and only a
 // move that takes him no deeper into it (vr_box3d_player_hold). Letting every move through, he fell into a box that
 // rocked up into his feet, or a side that rocked into him, and went on through it: "Phasing through a toppled box",
-// ROUND21.md.
+// archive/ROUND21.md.
 extern "C" int VR_PropLetsOut(edict_t* mover, edict_t* touch, const float* start, const float* mins, const float* maxs,
     const float* end, int shaped)
 {
@@ -1131,7 +1131,7 @@ namespace
 // SV_ClipToLinks: a shot or a missile (shotMove: rockets, nails, grenades, lasers, Vore pods, the grappling hook; the
 // guns' traces) against a solid prop (an explosive box) meets its drawn box as it is turned, not Quake's box round it: a
 // turned box's empty corners let it by, and it is met at its real surface (vr_box3d_shot_shape; the flying hook always,
-// as before it: ROUND21.md, the grapple5 section).
+// as before it: archive/ROUND21.md, the grapple5 section).
 extern "C" int VR_PropShotClip(edict_t* mover, edict_t* touch, const float* start, const float* mins, const float* maxs,
     const float* end, int type, trace_t* trace)
 {

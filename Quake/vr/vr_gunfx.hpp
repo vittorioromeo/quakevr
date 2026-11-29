@@ -1,4 +1,4 @@
-// vr_gunfx.hpp -- gunfire particles (docs/vr-port/ROUND23.md, "Punchier gunfire"): per shot, by the weapon's id
+// vr_gunfx.hpp -- gunfire particles (docs/vr-port/archive/ROUND23.md, "Punchier gunfire"): per shot, by the weapon's id
 // (vr_weapon_ids.h), one path for your guns, the armed grunts' held weapons and the grunts' and enforcers' own guns:
 // - a cone of sparks out of the muzzle (each barrel of the super shotgun's; few for the launchers, small for the
 //   nailguns; the energy guns throw electric arcs instead);

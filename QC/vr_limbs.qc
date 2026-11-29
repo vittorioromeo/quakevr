@@ -1,4 +1,4 @@
-// vr_limbs.qc -- limb gore (docs/vr-port/ROUND21.md, "Limb gore"; the engine's vr_box3d.cpp "Limb gore",
+// vr_limbs.qc -- limb gore (docs/vr-port/archive/ROUND21.md, "Limb gore"; the engine's vr_box3d.cpp "Limb gore",
 // vr_limbmodel.cpp). Every limb of a monster with a ragdoll rig as its head is (vr_decap.qc): a blade cuts it off, a
 // bullet, a blunt blow or a bolt pops it, by the head's chance rules (each weapon's, times vr_limbs_chance_scale;
 // Quad Damage always). On the living only the killing blow: no death animation, the ragdoll at once with

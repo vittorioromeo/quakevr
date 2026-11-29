@@ -1,4 +1,4 @@
-"""Parry balance (ROUND22.md, "Parry balance"): headless checks of a parry's outcome by its strength over the monster's
+"""Parry balance (archive/ROUND22.md, "Parry balance"): headless checks of a parry's outcome by its strength over the monster's
 Parry Poise. Run: python Misc/quakevr/parrybalance/test.py <worktree name> [examples|pose|repeat|chances].
 
 examples: forced parries (vr_kdtrig_test_parry: the tool, the grip, the timing; the pose not looked at) on a fresh

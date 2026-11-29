@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_waterzap_test.qc -- lightning into water, as a player sees it (ROUND24.md, "Lightning on water"). This only sets the
+// vr_waterzap_test.qc -- lightning into water, as a player sees it (archive/ROUND24.md, "Lightning on water"). This only sets the
 // stage; the verdict is Misc/quakevr/waterzap_test.sh's, from pictures: each case runs twice, vr_lg_water_arcs 1 and 0, on the
 // same frames, and the changed pixels of the two screenshots are the effect (waterzap_diff.py).
 //

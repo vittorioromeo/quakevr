@@ -1,6 +1,6 @@
 # Quake VR on Android (the Quest)
 
-Status and plan: `docs/vr-port/QUEST_PLAN.md` (C3: this build; C4: OpenXR on the headset). With Khronos' loader
+Status and plan: `docs/vr-port/QUEST_OPTIMISATIONS.md` (C3: this build; C4: OpenXR on the headset). With Khronos' loader
 (`QVR_OPENXR_ANDROID_DIR`) the APK is an immersive OpenXR app (C4a: the ES binding, the loader's Android init, the
 Quest's extensions; not booted yet); `QVR_ANDROID_FLAT=1` packages the flat-panel APK (no VR category: a 2D window on
 the headset, for the first boot's files, logcat and crash checks).
@@ -22,7 +22,7 @@ the headset, for the first boot's files, logcat and crash checks).
 
 ## Build
 
-The tools (QUEST_PLAN.md section 7): JDK 17, the Android SDK (platform 34, build-tools 34.0.0, CMake 3.22.1), NDK
+The tools (QUEST_OPTIMISATIONS.md section 7): JDK 17, the Android SDK (platform 34, build-tools 34.0.0, CMake 3.22.1), NDK
 27.2, SDL2 2.30.x source; optionally Steam Audio's release (its `lib/android-armv8/libphonon.so`).
 
     source F:/QuakeVRDev/env.sh                 # JAVA_HOME, ANDROID_HOME, ANDROID_NDK_HOME, PATH

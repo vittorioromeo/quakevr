@@ -93,7 +93,7 @@ enum class Button
 [[nodiscard]] bool tookGrip(int hand);
 
 // Once a frame (vr_input.cpp, after the buttons): a grip pressed before the hand reached the lamp takes it with the grip
-// still held, on the head only, as the hand comes to rest at it (the late grip, ROUND21.md "Flashlight: lit, gripped,
+// still held, on the head only, as the hand comes to rest at it (the late grip, archive/ROUND21.md "Flashlight: lit, gripped,
 // nothing"; on the belt a hand arriving closed takes nothing, round 26). Then tookGrip(hand) is true: the game saw that press and must see it let go.
 void lateGrips();
 

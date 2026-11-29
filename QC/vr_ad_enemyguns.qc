@@ -1665,7 +1665,7 @@ void(vector org, vector dir, float poison, float water) VR_ADGun_StreamMuzzle =
 // A flame's or puff's flight: AD's flames' (ad_pyroflame_think: a tenth of a second a frame, drifting up, an eighth of
 // its speed lost a frame, gone after seven), at twice their thinks (the fire carried with it: VR_ADGun_StreamFx), so
 // each think half of theirs. (It once took a whole frame's slowing and a frame a think: it died at half AD's reach, a
-// third of the range set, short of a big monster held off at a distance, the minotaur: ROUND22.md.)
+// third of the range set, short of a big monster held off at a distance, the minotaur: archive/ROUND22.md.)
 // A flame (AD's fire sprite: the player's, a pyro's) each think, `xStep` s since its last: gone into water or slime, out
 // at the surface in a puff of steam with a hiss (vr_burn_water_douse; vr_burning.qc VR_Burn_Doused): TRUE, its caller
 // removes it. Its last think's place is its oldorigin (a pyro's first think: where its speed had it a step before).
@@ -1692,7 +1692,7 @@ float(entity flame, float xStep) VR_ADGun_FlameDoused =
 };
 
 // A flame spent on a wall, the floor or a brush: a scorch where it struck (vr_decals.cpp fromEffect: as
-// vr_adgun_fx_scorch says) and a tongue of fire licking over it (ROUND22.md, "Flamethrower scorches on every hit"). Once
+// vr_adgun_fx_scorch says) and a tongue of fire licking over it (archive/ROUND22.md, "Flamethrower scorches on every hit"). Once
 // a flame (a pyro's slides along the wall, touching it each frame). Fire only (not poison, not smoke).
 void(entity flame) VR_ADGun_FlameScorch =
 {
@@ -1960,7 +1960,7 @@ float vr_adgun_t90_gfuncs;
 #endif
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AD's weapons in any map (vr_ad_test 81..84; ROUND22.md "AD weapons everywhere"): the debug spawner's 309..319 (the
+// AD's weapons in any map (vr_ad_test 81..84; archive/ROUND22.md "AD weapons everywhere"): the debug spawner's 309..319 (the
 // three upgrades' pickups, the eight soldiers' guns as func_weapon_grabbable), as the toolgun and the Debug menu make
 // them.
 

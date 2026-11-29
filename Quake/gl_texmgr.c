@@ -1549,7 +1549,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 		internalformat.ratio = heights ? 1 : 2;
 	}
 	// QVR: OpenGL ES takes RGBA bytes only into an RGBA format (GL_RGB, GL_RG8 from GL_RGBA data: GL_INVALID_OPERATION,
-	// no texture: QUEST_PLAN.md C4c). RGBA8 there, its texels made what GL_RGB's and GL_RG8's reads give (alpha 1; RG8:
+	// no texture: QUEST_OPTIMISATIONS.md C4c). RGBA8 there, its texels made what GL_RGB's and GL_RG8's reads give (alpha 1; RG8:
 	// blue 0), so the ES textures read back as the PC's (the mips are made from this buffer).
 	if (VR_GLESForm (VR_GLES_FORM_GLSL) && (internalformat.id == GL_RGB || internalformat.id == GL_RG8))
 	{

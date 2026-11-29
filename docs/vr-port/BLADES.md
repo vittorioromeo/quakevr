@@ -1,7 +1,7 @@
 # Blades: one drawn shape for every system
 
 His words (2026-11-21): "Cuts should definitely follow the drawn blade shape. Why do we have multiple systems? Isn't the
-drawn blade shape enough for everything?" It is: since bladeone (ROUND25.md, 2026-11-22) every QC system that asks where a
+drawn blade shape enough for everything?" It is: since bladeone (archive/ROUND25.md, 2026-11-22) every QC system that asks where a
 blade is reads the shape drawn in Edit Blade Shape (vr_bladeedit.cpp; keys `bl_*` in quakevr/data/weapons.txt,
 vr_weapons.inc "The blade's shape"; QC reads them through `weapondrawnpose 7`, `admeleehead`, `admeleebend`).
 

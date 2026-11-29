@@ -1,6 +1,6 @@
 #!/bin/bash
 # taaparticles_test.sh <agent> -- particles at half size under TAA (his note 2026-11-12: a popped limb's blood stream
-# not seen until he moved or turned; ROUND24.md, "A limb's fountain hidden by the TAA"). Flat-screen play, vrfiringrange,
+# not seen until he moved or turned; archive/ROUND24.md, "A limb's fountain hidden by the TAA"). Flat-screen play, vrfiringrange,
 # the view still: a screenshot, a blood spray 24 units ahead (vr_water_blood_spray 24 400: some 10000 particles, the
 # large ones at half size: vr_particle_halfres_force 1), 22 frames, a screenshot; once with vr_flat_taa 0, once with 1.
 # The share of the view's lower half the blood changed (taaparticles_check.py): with TAA at least 3/4 of without it.

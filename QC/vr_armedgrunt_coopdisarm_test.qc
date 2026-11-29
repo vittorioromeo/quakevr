@@ -1,7 +1,7 @@
 #ifdef QVR_TESTS
 // ----------------------------------------------------------------------------
 // vr_armedgrunt_coopdisarm_test.qc -- `vr_agrunt_test 215`: a grunt disarmed by shooting its gun can still be killed
-// (ROUND25.md, "coopdisarm": in a coop listen game it could not). A shotgun grunt 200 units ahead hunting the player; the
+// (archive/ROUND25.md, "coopdisarm": in a coop listen game it could not). A shotgun grunt 200 units ahead hunting the player; the
 // player's shotgun blasts (FireBulletsImpl, as his) at its gun until it is knocked out; a while later (scratch4 seconds,
 // at least 1: its fists, its seek for a weapon), blasts at its body until it dies. scratch3 1: the map's own nearest armed
 // grunt (e1m1's: a replacement) brought ahead instead of a spawned one. Checks `agtest: PASS|FAIL coopdisarm ...`; ends on

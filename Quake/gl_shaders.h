@@ -300,7 +300,7 @@ SOFTWARE.*/\
 "}\n"\
 "\n"\
 "#define DITHER_NOISE(uv) tri(bayer01(ivec2(uv)))\n"\
-"// QVR: functions, not macros without parameters: the Quest's Adreno compiler refuses those (QUEST_PLAN.md, C4b)\n"\
+"// QVR: functions, not macros without parameters: the Quest's Adreno compiler refuses those (QUEST_OPTIMISATIONS.md, C4b)\n"\
 "float SCREEN_SPACE_NOISE() { return DITHER_NOISE(floor(gl_FragCoord.xy)+0.5); }\n"\
 "float SUPPRESS_BANDING() { return bayer(ivec2(gl_FragCoord.xy)); }\n"\
 "// QVR: the screen dither added to c: Ironwail's ordered one (sd > 0, its amplitude), or (sd < 0) the eyes' last one drawn by\n"\
@@ -879,7 +879,7 @@ QVR_TEMPORAL_FS_OUTPUT
 "\n"
 QVR_WORLD_FS_FUNCTIONS // QVR: detail, parallax, specular anti-aliasing, the baked light's bumps
 QVR_PARALLAX_DEPTH_OUT // QVR: pixel depth offset (vr_parallax_depth_write): PDO 1 in glprogs.world_pdo only (solid, not OIT)
-QVR_WORLD_FS_LITE // QVR: the ES lite world's features compiled out of main (VR_GLESWorldLite; QUEST_PLAN.md 6p)
+QVR_WORLD_FS_LITE // QVR: the ES lite world's features compiled out of main (VR_GLESWorldLite; QUEST_OPTIMISATIONS.md 6p)
 "void main()\n"
 "{\n"
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_WATER) "\n" // QVR: first (before any early return)
@@ -1104,7 +1104,7 @@ QVR_WORLD_FS_LIGHT // QVR: light contrast, normal maps in the baked light, specu
 "	}\n"
 "#endif\n"
 "#ifdef QVR_NOLIGHTS\n" // QVR: glprogs.world_unlit (C4t): the cluster's inputs still read, under a branch never taken (Adreno's
-"	if (NumLights > 0x7fffffffu)\n" // compiler: its picture broke with them unread, QUEST_PLAN.md 6z)
+"	if (NumLights > 0x7fffffffu)\n" // compiler: its picture broke with them unread, QUEST_OPTIMISATIONS.md 6z)
 "		result.rgb += vec3(in_coord, in_depth);\n"
 "	dynamic_light = textureLod(DlightTex, lmuv, 0.).rgb * 4.0;\n" // QVR: C5g, vr_gl_world_dlmap's lights (vr_dlightmap.cpp: lightScale; black when off), as the loop's
 "#endif\n"
@@ -1144,7 +1144,7 @@ QVR_WORLD_FS_LIGHT // QVR: light contrast, normal maps in the baked light, specu
 "#ifdef QVR_PROBE_SIMPLELOOP\n" // QVR: vr_gles_define's probe (C4e): a plain point light, its members read in place
 "					{ uint k = ofs + uint(j); float dd = length(Lights[k].origin - in_pos); dynamic_light += max(0., Lights[k].radius - dd) / 256. * Lights[k].color; continue; }\n"
 "#endif\n"
-"#if defined(QVR_LITE_PLAINLIGHT) || defined(QVR_PROBE_PLAINLIGHT)\n" // QVR: the ES lite form (C4p, QUEST_PLAN.md 6w): plain lights alone
+"#if defined(QVR_LITE_PLAINLIGHT) || defined(QVR_PROBE_PLAINLIGHT)\n" // QVR: the ES lite form (C4p, QUEST_OPTIMISATIONS.md 6w): plain lights alone
 "					{\n" // (no dynamic lights' or map lights' shadows, portal lights: their code out of the loop; a spot's cone kept; C4q: DarkPlaces' falloff kept, the Quest preset has it)
 "						uint pk = ofs + uint(j);\n"
 "#ifdef QVR_LITE_RIGNOWORLD\n" // QVR: C4v, the rig's small lights (VR_DlightShadow's mark) on the player's models only
@@ -1930,7 +1930,7 @@ QVR_TEMPORAL_FS_OUTPUT
 QVR_ALIAS_FS_FUNCTIONS // QVR: per-pixel lights, normal maps, ambient, wounds, morphs
 QVR_ALIAS_FS_RECOLOR_FUNCTIONS // QVR: HSL for the armed humanoids' recolours (vr/vr_humlook.cpp)
 QVR_BEHIND_SHOWN_GATE_ALIAS // QVR: see-through models behind a teleporter shown in this view (QVR_ALIAS_FS_GLOW)
-QVR_ALIAS_FS_LITE // QVR: the ES lite form's switches compiled out of main (GL_AliasLiteDefines; QUEST_PLAN.md 6q)
+QVR_ALIAS_FS_LITE // QVR: the ES lite form's switches compiled out of main (GL_AliasLiteDefines; QUEST_OPTIMISATIONS.md 6q)
 "#ifdef QVR_PROBE_AMEDIUMP\n" // QVR: vr_gles_define's probe (C5f): main's own floats at medium precision (the functions above keep highp)
 "precision mediump float;\n"
 "#endif\n"
@@ -1971,7 +1971,7 @@ QVR_ALIAS_FS_LITE // QVR: the ES lite form's switches compiled out of main (GL_A
 // guns map most faces to a line or a point of the skin (1021 of the shotgun's 1576 triangles), so with the shift every
 // sample sat exactly on a texel boundary and rounding read the texels either side of it: the glow strips next to
 // them showed as red, orange and white specks over the shotgun and the super shotgun (r_softemu_mdl_warp 1;
-// ROUND22.md, "Glowing specks, part 3"). A linear gl_texturemode blended them in half.
+// archive/ROUND22.md, "Glowing specks, part 3"). A linear gl_texturemode blended them in half.
 "	QVR_MP vec4 result = textureLod(Tex, uv, 0.);\n"
 "#else\n"
 QVR_ALIAS_FS_PARALLAX // QVR: parallax occlusion mapping on the skin's heights

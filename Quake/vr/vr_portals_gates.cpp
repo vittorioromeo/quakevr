@@ -207,7 +207,7 @@ ClientState& crossingState(edict_t* ent)
 // Whether the body at `origin` may go through `sd`: its box fits the opening (a gate in a wall: the split body carries
 // it past the plane), or the gate stands free where it passes, the box clear of the world both where it is and carried
 // to the exit (dm5's sheets: 4 units thick, a 48-wide opening, its bottom 4 units over the plinth; the box needn't fit an
-// opening nothing frames: it went past the sheet uncarried, ROUND25.md "Seamless teleporters: dm5, monsters").
+// opening nothing frames: it went past the sheet uncarried, archive/ROUND25.md "Seamless teleporters: dm5, monsters").
 [[nodiscard]] bool crossFits(edict_t* ent, const Side& sd, const glm::vec3& origin)
 {
     return bodyFitsGateAt(ent, sd, origin) || (clearOfWorld(ent, origin) && clearOfWorld(ent, carried(sd, origin)));
@@ -215,7 +215,7 @@ ClientState& crossingState(edict_t* ent)
 
 // Whether a monster's box can walk into an upright gate's opening: its bottom at most a step (Quake's STEPSIZE) over the
 // floor just in front of it, and the opening as tall as the box from there. e1m1's teleporter (unpaired) has its opening
-// on a bar 23 units over the floor: a walker pressed against the bar, never got in, and stood there (ROUND25.md
+// on a bar 23 units over the floor: a walker pressed against the bar, never got in, and stood there (archive/ROUND25.md
 // "onewaytele"). Monsters walk through every gate (paired or not, as a player); this decides which they step into. A gate in the floor or the ceiling, or one standing free
 // where the box would pass it a step up (`atPlane`: its origin carried onto the plane; dm5's sheets): yes (as before).
 [[nodiscard]] bool monsterCanStepIn(edict_t* ent, const Side& sd, const glm::vec3& atPlane)
@@ -505,7 +505,7 @@ extern "C" int VR_PortalBodyMove(edict_t* ent, const float* start, const float* 
         // Do not enter a sheet's opposite face while leaving it: the body in front of the sheet's other face (the same
         // gate's side turned the other way) walking into that face. (Any torso behind a plane walking back out of it
         // was taken for that, and a player half through a gate in a wall, not carried yet, could not back out of it:
-        // he stood frozen in the wall, ROUND21.md "Teleporters: shooting yourself, stuck behind a gate".)
+        // he stood frozen in the wall, archive/ROUND21.md "Teleporters: shooting yourself, stuck behind a gate".)
         if(d < 0.f && glm::dot(sd.normal, b - a) > 0.f && inFrontOfOpposite(sd, torso)) { continue; }
         nearest = za::fabs(d);
         gate = &sd;
@@ -744,7 +744,7 @@ void monsterCrossings(int& walked, int& teleported)
 // `speeds` speeds (120..450 units a second), from 64 units out (a start in a wall or with no floor skipped). Each trial
 // ends as he is carried through (passed), his torso 40 units past the plane uncarried (walked through: failed) or 3 s
 // gone (blocked: failed if his line left his box room in the opening, else the frame stopped it: not counted). A
-// `pwt|...` line a trial, a summary, the verdict line (ROUND25.md, "Seamless teleporters: dm5, monsters").
+// `pwt|...` line a trial, a summary, the verdict line (archive/ROUND25.md, "Seamless teleporters: dm5, monsters").
 struct WalkTest
 {
     za::String name;

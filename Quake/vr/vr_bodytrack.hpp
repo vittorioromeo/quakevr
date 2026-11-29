@@ -1,6 +1,6 @@
 // vr_bodytrack.hpp -- body tracking (XR_FB_body_tracking with XR_META_body_tracking_full_body / _fidelity /
 // _calibration: Quest 3's inside-out upper body and generated legs, through Virtual Desktop's VDXR), blended into the
-// avatar's guessed pose (ROUND22.md, "Body tracking").
+// avatar's guessed pose (archive/ROUND22.md, "Body tracking").
 //
 // A source (the OpenXR backend, or the mock's synthetic body: vr_bodytrack_synth) submits the joints in the tracking
 // space each frame; hands.cpp places them in the world with the head and the hands (place()); the avatar, the torso

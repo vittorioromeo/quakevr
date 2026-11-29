@@ -1,7 +1,7 @@
 #!/bin/bash
 # flick_slowmo_compare.sh <agent> ["<cvars>"] -- flick_slowmo_test.sh three times, one after another (runs in one worktree share its console log) (full speed; bullet time at
 # 0.3x made at real speed; bullet time made slowly with the world, stretch 3.333), the cvars before each, and one table:
-# metres at 45 degrees and each bullet-time column over full speed. ROUND21.md, "Wrist flicks in bullet time: the arm
+# metres at 45 degrees and each bullet-time column over full speed. archive/ROUND21.md, "Wrist flicks in bullet time: the arm
 # tells the tempo": every flick in bullet time within 1.3 times its full-speed distance, the arm throws as before.
 # "Nudges in bullet time: the hand's travel tells": the nudges too (bullet within 1.3x), the lobs made slowly as at
 # full speed. "vr_throw_slowmo_real_strength 1": every bullet-time column 1.00, made slowly 0.09 (0.3 squared).

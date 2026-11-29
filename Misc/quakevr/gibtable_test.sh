@@ -1,5 +1,5 @@
 #!/bin/bash
-# gibtable_test.sh <agent>: what gibs a grunt, a table of blows and props (vr_prop_impact_test 7; ROUND23.md, "Gibbing:
+# gibtable_test.sh <agent>: what gibs a grunt, a table of blows and props (vr_prop_impact_test 7; archive/ROUND23.md, "Gibbing:
 # overkill by blows and props"), on vrarena's flat floor, no sneak attack bonus (vr_stealth_sneak 1). Ends on "gibtable: N passed, M failed". GTS="cmd;" runs cmd first. GTF=regex: the lines kept
 # (all rows by default).
 KIT=C:/OHWorkspace/qvr-kit

@@ -1,6 +1,6 @@
 // vr_box3d.hpp -- the rigid bodies in Box3D: thrown weapons, boxes, backpacks, armour, gibs and heads (the
 // entities whose QC sets .vr_rigid), which also collide with each other (stacks, piles). See vr_box3d.cpp and
-// docs/vr-port/ROUND21.md, "Box3D physics".
+// docs/vr-port/archive/ROUND21.md, "Box3D physics".
 
 #pragma once
 
@@ -348,7 +348,7 @@ struct PropDragHold
 bool ragdollKnockdown(edict_t* ent);
 int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, const glm::vec3& maxs, float range,
     bool anywhere = false);
-// Active staggers (vr_ragdoll_active_stagger; ROUND22.md, "Active ragdolls: stagger, judo, get-up"). Whether a shove
+// Active staggers (vr_ragdoll_active_stagger; archive/ROUND22.md, "Active ragdolls: stagger, judo, get-up"). Whether a shove
 // makes `ent` stagger (its kind's, ragdolls on); its stagger begun (its ragdoll just made by ragdollKnockdown: shoved
 // along level `dir` with `push`, its `balance` 0..1, carried `reach` units by the shove standing); how it goes: 1
 // staggering, 0 fallen (a knockdown now; or no ragdoll), 2 recovered (handed back to the animated monster standing, box
@@ -406,7 +406,7 @@ bool ragdollMarkThrown(edict_t* ent, const glm::vec3* velocity = nullptr);
 // for `seconds` from now at least (a throw's grace, as a thrown prop's: vr_box3d_throw_grace; a later call may lengthen
 // it, never shorten it). False: no ragdoll.
 bool ragdollGrace(edict_t* ent, int player, float seconds);
-// The two-hand throw's topple (vr_foegrab_throw_topple; ROUND21.md, "Holding enemies"): `ent`'s ragdoll (just made by
+// The two-hand throw's topple (vr_foegrab_throw_topple; archive/ROUND21.md, "Holding enemies"): `ent`'s ragdoll (just made by
 // ragdollKnockdown) turned over about its feet towards level `dir`, a sweep: its parts' shared launch (the throw's push and
 // lift) shared out by height (the feet none, the top all), `topple` rad/s about the level axis through its feet across
 // `dir` (its top's speed), `spin` rad/s about the vertical through its middle. Its feet (its lowest parts) are swept
@@ -421,7 +421,7 @@ bool ragdollGrace(edict_t* ent, int player, float seconds);
 // ragdollShove).
 bool ragdollTopple(edict_t* ent, const glm::vec3& dir, float topple, float spin, float feet, float hold = 0.5f,
     float launch = 1.f, bool whole = false);
-// A shove's knockdown (vr_knockdown_shove_*; ROUND21.md, "A shove's knockdown: travel and a quarter turn"): `ent`'s
+// A shove's knockdown (vr_knockdown_shove_*; archive/ROUND21.md, "A shove's knockdown: travel and a quarter turn"): `ent`'s
 // ragdoll (just made by ragdollKnockdown) driven for the shove's length (box3d's driveShove), its travel apart from its
 // turn: its middle carried `travel` units along level `dir` (the turn about its feet's own share of that included),
 // slowing evenly from at most the launch's speed; turned `angle` rad about its feet towards `dir` over `time` s (a
@@ -547,7 +547,7 @@ int ragdollPartCentre(const glm::vec3& from, int part, glm::vec3& out, const cha
 // That part's middle (its mass centre) in the world (units); '0 0 0' none.
 [[nodiscard]] glm::vec3 ragdollPartMiddle(int num, int bone);
 
-// Decapitation (ROUND21.md, "Decapitation"; QC vr_decap.qc). `ent`'s ragdoll loses its head (its rig's head bone and the
+// Decapitation (archive/ROUND21.md, "Decapitation"; QC vr_decap.qc). `ent`'s ragdoll loses its head (its rig's head bone and the
 // bones on it: their bodies and joints go, the mesh's head is drawn at the neck); a dead monster with a rig and no
 // ragdoll yet (a live one just killed, a dying or lying corpse) gets one now from the frame it is in, whatever Most
 // Ragdolls. `blade`: the blade's velocity at the cut (units/s): the head is launched with vr_decap_head_speed of it and
@@ -555,7 +555,7 @@ int ragdollPartCentre(const glm::vec3& from, int part, glm::vec3& out, const cha
 // or already headless. `settle`: its parts' motion (linear and turning) times this at its next step, after this frame's
 // knocks and pushes have reached them (a head pop's: vr_decap_pop_body_speed; 1 as it is).
 bool ragdollDecap(edict_t* ent, const glm::vec3& blade, float settle = 1.f);
-// Limb gore (ROUND21.md, "Limb gore"; QC vr_limbs.qc): as ragdollDecap, the limb at joint `bone` (ragdoll::limbJoint;
+// Limb gore (archive/ROUND21.md, "Limb gore"; QC vr_limbs.qc): as ragdollDecap, the limb at joint `bone` (ragdoll::limbJoint;
 // -1 the head) and the bones on it not cut yet.
 bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle = 1.f);
 // After a cut: 0 the piece's middle then (a limb's: its model's origin), 1 its angles (an alias model's), 2 its launch

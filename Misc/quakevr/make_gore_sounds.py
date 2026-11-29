@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_gore_sounds.py -- the gore's sounds (vr_goresound.cpp; docs/vr-port/ROUND22.md, "Gore sounds"), cut from CC0
+# make_gore_sounds.py -- the gore's sounds (vr_goresound.cpp; docs/vr-port/archive/ROUND22.md, "Gore sounds"), cut from CC0
 # recordings (public domain; credited in docs/vr-port/CREDITS.md, "Gore sounds") into quakevr/sound/vr/gore/
 # (22050 Hz, mono, 16-bit PCM). Each source's page was checked to say Creative Commons 0 before it was used.
 #

@@ -1,5 +1,5 @@
 #!/bin/bash
-# flatzoom_test.sh <agent> -- flat-screen aim per weapon (ROUND25.md, "flat1115b"): a gun's own ironsight placing (weapons.txt
+# flatzoom_test.sh <agent> -- flat-screen aim per weapon (archive/ROUND25.md, "flat1115b"): a gun's own ironsight placing (weapons.txt
 # fsight_fwd / _right / _up / _pitch, live as vr_wofs_fsight_*_NN) and its zoom-only aim (fsight_mode 1, or vr_flat_aim_zoom
 # for every gun). Reads vr_flat_sight_check (the weapon as drawn against the crosshair's ray). Fast mode; one run, its
 # script quits; the aim's travel is 18 frames (vr_flat_aim_time 0.25), each read 30 frames after a change.

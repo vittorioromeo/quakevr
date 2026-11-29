@@ -345,7 +345,7 @@ void PF_weapondrawnpose()
     }
     if(what == 43)
     {
-        // weapondrawnpose(w, hand, 43[, p]): the reverse grip (ROUND25.md "revgrip"; QC VR_RevGrip_Choose): how player `p`'s
+        // weapondrawnpose(w, hand, 43[, p]): the reverse grip (archive/ROUND25.md "revgrip"; QC VR_RevGrip_Choose): how player `p`'s
         // `hand` (QC's; without `p` this listen server's own) takes the loose weapon `w` now: '<1 reversed, 0 upright> <1 it may
         // be held reversed, else 0> <the cosine of its blade's way and the thumb's side's>' (view::reverseGripChoice; another
         // player's by his move's hand and his own vr_revgrip: heldpose::reverseGrip, B3f).
@@ -367,7 +367,7 @@ void PF_weapondrawnpose()
     {
         // weapondrawnpose(player, hand, 46): '<its share of the reverse grip as drawn (0..1: tests)> <1: the weapon held may be
         // held reversed (QC VR_RevGrip_HandFrame: its eject button flips it)> <1 its grip may be flipped now, -1 not while the other
-        // hand holds it away from its handle (view::gripFlipBlocked, ROUND25.md "flipgate"), 0 none>'.
+        // hand holds it away from its handle (view::gripFlipBlocked, archive/ROUND25.md "flipgate"), 0 none>'.
         // (z: 1 in flat play too, the flat holster menu's FLIP GRIP button's: view::heldGripFlippable; every player's from
         // his slot: B11a)
         const heldpose::Hand* r = heldpose::slotHand(player, hand);
@@ -377,7 +377,7 @@ void PF_weapondrawnpose()
     }
     if(what == 47)
     {
-        // weapondrawnpose(player, hand, 47): the flip grip (ROUND25.md "flipgrip"): how this listen server's own `hand` takes the
+        // weapondrawnpose(player, hand, 47): the flip grip (archive/ROUND25.md "flipgrip"): how this listen server's own `hand` takes the
         // weapon its other hand carries off its handle now (QC VRTakeCarriedWeapon), as 43 (view::carriedGripChoice).
         // (every player's from his slot: B11c)
         const heldpose::Hand* r = heldpose::slotHand(player, hand);
@@ -452,7 +452,7 @@ void PF_weapondrawnpose()
     {
         // weapondrawnpose(player, hand, 51 / 52): this listen server's own `hand` as drawn last (view::drawnHandPose), world axes:
         // 51 its forward (from the wrist to the knuckles), 52 its up (the back of the hand); '0 0 0' not drawn. Tests: QC
-        // vr_flipgrip_test.qc (the flip grip's helping hand, ROUND25.md "flipgrip2").
+        // vr_flipgrip_test.qc (the flip grip's helping hand, archive/ROUND25.md "flipgrip2").
         // (the slot's: this game's own player's placed by heldpose::publishOwn, B11c; a remote player's not sent)
         const heldpose::Hand* r = heldpose::slotHand(player, hand);
         progs::returnVec(!r || !r->handKnown ? glm::vec3{0.f} : what == 51 ? r->handForward : r->handUp);
@@ -667,7 +667,7 @@ void PF_weapondrawnpose()
     }
 }
 
-// The armed humanoids' lookups in one call each (PERF_1102.md, "Follow-up": weapondrawnpose's ~30 calls a humanoid a frame),
+// The armed humanoids' lookups in one call each (archive/PERF_1102.md, "Follow-up": weapondrawnpose's ~30 calls a humanoid a frame),
 // their results in QC globals (Bindings::agkPart, agDrawn, agExtent; QC builtins.qc) as traceline's in trace_*.
 static void setGlobalVec(float* g, const glm::vec3& v)
 {

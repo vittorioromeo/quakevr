@@ -161,7 +161,7 @@ void() VR_E9_Step =
         else
         {
             float did = vr_et_case == 2 ? moved > 32 : turned > 30;
-            // (The gib's place in the server's hand steady too: ROUND24.md, "VR: gibs on a blade through a snap turn".)
+            // (The gib's place in the server's hand steady too: archive/ROUND24.md, "VR: gibs on a blade through a snap turn".)
             float most = vr_e9_flat ? VR_E9_JITTER : (vr_et_case == 1 ? VR_E9_JITTER_SNAP : VR_E9_JITTER_TURN);
             VR_Test_Check(did && n > 10 && off >= 0 && off <= VR_E9_MOST && jit <= most,
                 sprintf("case %g (%s): the drawn gib stays on the drawn blade %s", vr_et_case,

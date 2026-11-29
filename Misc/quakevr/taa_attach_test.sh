@@ -1,6 +1,6 @@
 #!/bin/bash
 # taa_attach_test.sh -- the TAA motion target stays attached to the eyes' scene and composite framebuffers when the eye
-# targets are made anew (vr_temporal.cpp attach, vr_temporal_attachcheck; REVIEW_NEXT_2026-11-18.md finding 14's note):
+# targets are made anew (vr_temporal.cpp attach, vr_temporal_attachcheck; archive/REVIEW_NEXT_2026-11-18.md finding 14's note):
 # its cache was keyed by GL names alone, and a remade set given back the same framebuffer and texture names (as this
 # Mesa does) kept none after the first remake, TAA without motion for the rest of the session. Now keyed by the eye
 # targets' generation too. With the mock headset, TAA on (vr_taa 1, no MSAA): GL asked after the first map, after Render

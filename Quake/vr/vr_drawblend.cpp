@@ -1,5 +1,5 @@
 // vr_drawblend.cpp -- a gun drawn from a holster eases from its holstered pose into the hand, and one holstered eases
-// from the hand into the holster (ROUND21.md, "Holster draw blend; holster defaults; body calibration kept"). A weapon
+// from the hand into the holster (archive/ROUND21.md, "Holster draw blend; holster defaults; body calibration kept"). A weapon
 // caught from a force grab eases in the same way from where it flew (QVR_SVC_CATCHBLEND, vr_forcegrab_catch_blend), and
 // one passed from the other hand from where that hand held it (the hand switch, vr_weapon_pass_blend).
 //

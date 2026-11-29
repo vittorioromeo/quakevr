@@ -2674,7 +2674,7 @@ void SCR_UpdateScreen (void)
 	}
 
 	GL_WorldLiteCheck (); // QVR: the ES lite world's programs made again if a setting changed what they leave out
-	if (GL_ShadersPending ()) // QVR: queued (gl_shaders.c, QUEST_PLAN.md 6zi): nothing drawn with them until done, the loading panel instead
+	if (GL_ShadersPending ()) // QVR: queued (gl_shaders.c, QUEST_OPTIMISATIONS.md 6zi): nothing drawn with them until done, the loading panel instead
 	{
 		VR_ShadersLoadingFrame ();
 		return;

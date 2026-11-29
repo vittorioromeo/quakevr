@@ -185,10 +185,10 @@ void(entity attacker, float damage)    army_pain =
 };
 
 
-// VR: the grunt's gun is a burst rifle (vr_grunt_burst 1, the default; docs/vr-port/ROUND21.md, "The grunts' burst
+// VR: the grunt's gun is a burst rifle (vr_grunt_burst 1, the default; docs/vr-port/archive/ROUND21.md, "The grunts' burst
 // rifles"): three rounds, one in each of its fire frames (army_atk5..7, 0.1 s apart), each a single bullet
 // (vr_grunt_burst_damage) aimed anew, tighter than the shotgun's pellets (VR_GRUNT_BURST_SPREAD). Its damage over time
-// is about the shotgun's (ROUND21.md has the numbers). vr_grunt_burst 0: id's shotgun (army_fire's 4 pellets of 4).
+// is about the shotgun's (archive/ROUND21.md has the numbers). vr_grunt_burst 0: id's shotgun (army_fire's 4 pellets of 4).
 vector VR_GRUNT_BURST_SPREAD = '0.07 0.07 0'; // (the shotgun's pellets: 0.1)
 
 void() army_burst_round =

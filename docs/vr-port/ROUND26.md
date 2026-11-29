@@ -1,9 +1,9 @@
 # Round 26: from 2026-11-24, towards 1.2
 
-A per-feature reference: current behaviour only. Round 25 (2026-11-12 to 11-24, 12,400 lines) is history: `ROUND25.md`;
-earlier: `ROUND24.md` to `ROUND22.md`. Grep them; never read one whole.
+A per-feature reference: current behaviour only. Round 25 (2026-11-12 to 11-24, 12,400 lines) is history: `archive/ROUND25.md`;
+earlier: `archive/ROUND24.md` to `archive/ROUND22.md`. Grep them; never read one whole.
 
-Open work and bugs: BACKLOG.md (section 1, headed "Open on 2026-11-24", names the ROUND25.md sections that hold the notes).
+Open work and bugs: BACKLOG.md (section 1, headed "Open on 2026-11-24", names the archive/ROUND25.md sections that hold the notes).
 
 ## Adding a section
 
@@ -71,7 +71,7 @@ this file passes about 2,000 lines.
 ## spearfix: a thrown spear sticks in grunts; armed grunts hold the spear as a spear (branch agent/spearfix, 2026-11-24)
 
 - **Thrown pole weapons stick in bodies** (engine `vr_axestick.cpp` `stickByPoint`): before, a spear thrown at a grunt stayed
-  in about 1 run in 3 (ROUND25.md "spear", open): the moving model's surface met the point up to 70+ degrees off straight in
+  in about 1 run in 3 (archive/ROUND25.md "spear", open): the moving model's surface met the point up to 70+ degrees off straight in
   and it skidded by the sword's rule (`vr_embed_sword_incidence` 65). Now a pole weapon's blade (`Blade::pole`, from
   `twohand::poleWeapon(slot)`: its slot's Other Hand Anywhere 3, data, not the spear by name) thrown into a body (a model or
   a monster's box) judges its glance as the lesser of the surface's and the body's (its flight against the level way to the
@@ -172,7 +172,7 @@ Test/tooling only. vr_recoil_test: the "his 27 slots" expectation is 31 now (4 m
   Buttons for left-handed players first (lefthandbuttons), then flat play (flatembed/embedregress: blades stick again,
   fire pulls out; flatthrust: V stabs with stabbing blades; flatads: zoom aim to the middle + visor; lanceoffhand/polewall),
   weapons (spear/spearfix/spearblunt, flipgrip, sighthue, plasmabolt), monsters (meleearcs, agfix1125's unarmed-grunt fix).
-  Network version 46 unchanged. PATCH_NOTES_1.1.1.md the same by area (Weapons, Movement, Monsters); its older "a flat stab
+  Network version 46 unchanged. archive/PATCH_NOTES_1.1.1.md the same by area (Weapons, Movement, Monsters); its older "a flat stab
   never leaves a weapon stuck" line reworded (flatembed reversed it).
 - **APK:** `Android/release_apk.sh build`: release, 1.2.0-beta5, version code 1020005; check_apk 28/0; apksigner: CN=Quake
   VR, SHA-256 504ff939...9119c0 = Android/release-cert.sha256.
@@ -543,7 +543,7 @@ His flat notes 6-9 (2026-11-25). One path for every pole weapon (twohand::poleWe
   parries) and no ironsight (flatsight adsApplies). Its pose is the spear's (pole left 94.7 against 94.4, the other hand along
   3.2 against 3.1). The Lance's other buttons are unchanged: LMB its charge and shot, V the thrust, N (next ammo: none, so) flips the grip (B throws since flatkeys2).
   Shot qvr-kit/scratch/polepose_lance_parry.png.
-- Tests: new `polepose_test.sh` 19/0 (both weapons: the grip closed held, in the thrust and the guard; the tip's miss < 1 at
+- Tests: new `polepose_test` 19/0 (both weapons: the grip closed held, in the thrust and the guard; the tip's miss < 1 at
   200 held and in the thrust; the guard across, the other hand on the shaft; QC's parry probe PARRIES; no ironsight in the
   Lance's guard); new scene flat_spear. flatlance_test 30/0 (three checks brought to cltidy7's promoted defaults: off_along 8,
   off_pitch -40, thrust slide 2; and the flip on N, flatkeys2), spear_test 4/0, flatthrust 12/0 + 7/0, flatparry 43/0. Aiming in polePose while held too
@@ -648,7 +648,7 @@ His items 3, 5, 12 (2026-11-25).
 - Before/after, `vr_flat_embed_arm 1`: 32 passed / 3 failed -> **45 passed / 0 failed**; off: 32/2 -> **45/0**. The standing-still numbers
   (cm past the most the arm reaches, and units the blade crept out): ragdoll the hold ended and 8.0 out, ogre 7.3 out, grunt 2.1-2.5 out
   -> all six cases 0.0 out, the hold on, the blade 13.4-14.7 units in and the hand -52 to -0 cm past its reach.
-- New committed test `Misc/quakevr/embedhold_test.sh` (two runs, the defaults and the rule off, ends `embedhold: N passed, M failed`):
+- New committed test `embedhold_test` (two runs, the defaults and the rule off, ends `embedhold: N passed, M failed`):
   **90 passed, 0 failed**; found by `Misc/quakevr/tests_for.py` on its own. embeddual_test.sh 16/0, embed1108b (vr_embed_test 29) 10/0.
   Still red around this branch (not flat play, and the same with the two rules off): embed_blood_test.sh `embed1108: 20-21 passed,
   3-4 failed` (the axe/sword "stays in" cases), embededge (vr_embed_test 13) 64/4, embeddagger (40) 23/1 ("the dagger's blade ... a
@@ -716,7 +716,7 @@ His items 3, 5, 12 (2026-11-25).
 - **Test**: `vr_embed_test 64` (`QC/vr_flatembedwalk_test.qc`) gained case 6 "axe": the axe V'd at a grunt 28 ahead (its swing
   reaches shorter than a thrust: at 40 flat play's axe V meets nothing, in `vr_embed_test 58` too), it goes in by its edge
   (2.8 units), standing still nothing moves it, walking away 601 units in 217 frames leaves it **still held**, with
-  `vr_flat_embed_arm` 1 and 0 alike (9 passed 0 failed, six runs, both arms). `Misc/quakevr/embedhold_test.sh` runs all seven
+  `vr_flat_embed_arm` 1 and 0 alike (9 passed 0 failed, six runs, both arms). `embedhold_test` runs all seven
   cases both ways.
 - **Not ours, closed**: `embed1108` is 21 passed 3 failed with the promoted defaults, the same three FAIL lines (all three the
   axe's: "the axe stays in it held", "case 7 an axe swung stays in the dummy", "case 9 an axe swung stays in the grunt") as
@@ -750,13 +750,13 @@ His items 3, 5, 12 (2026-11-25).
   so the blade stays embedded; yielding point embeds draw out smoothly along the axis into the hand; partial drag (`walk * 0.4`)
   when `vr_flat_embed_arm 1` prevents dragging a grunt 600 u indefinitely. Gated `vr_flat_embed_other_hand` on `vr_flat_embed_arm != 0 && most > 0`,
   and fixed `VR_Forcegrab_FlatDropHand` (`H`) so dropping a 2H-held stuck blade (spear/Lance) releases both hands together like 2H props.
-- **Tests** (`QC/vr_flatembedwalk_test.qc`, `Misc/quakevr/embedhold_test.sh`, `QC/test_numbers.txt`): `vr_embed_test 64` now
+- **Tests** (`QC/vr_flatembedwalk_test.qc`, `embedhold_test`, `QC/test_numbers.txt`): `vr_embed_test 64` now
   strictly asserts `ogre` -> let go (`vr_fw_end == 2`), `ragdoll`/`grunt`/`spear`/`sword+off` -> pulled out (`1`), `axe` -> let go
   cleanly (`2`, walked < 150 u, never drawn into hand), weapon+hand release-ease lock (`vr_embed_probe_grip <= 0.5 cm`, measured 0.00 cm),
   standing-still `armgap` & no creep, non-vacuous `.vr_embed_armpast > 0`, `vr_flat_embed_arm 0` off-hand gating, and restores
-  `vr_knockdown`/`vr_hit_stagger`/`vr_melee_push`. `embedhold_test.sh` now sources `qvrtest.sh`, passes `-Clean`, and exits non-zero
+  `vr_knockdown`/`vr_hit_stagger`/`vr_melee_push`. `embedhold_test` now sources `qvrtest.sh`, passes `-Clean`, and exits non-zero
   on any failure/missing verdict.
-- **Verdicts** (Release no-LTO, 0 QC warnings): `embedhold_test.sh mp` 2/0 x3 (61/0 arm 1, 58/0 arm 0), `flatthrust_test.sh mp`
+- **Verdicts** (Release no-LTO, 0 QC warnings): `embedhold_test mp` 2/0 x3 (61/0 arm 1, 58/0 arm 0), `flatthrust_test.sh mp`
   7/0 (blades 12/0, Lance 7/0), `embeddual_test.sh mp` 16/0, `spear_test.sh mp` 4/0 (VR 25/0, flat 6/0), `vr_embed_test 24`
   (`embedfeel`) 22/0, `vr_embed_test 33` (`embedgrip`) 15/0, `vr_embed_test 29` (`embed1108b`) 10/0.
 ## agspearfix: VR_AGK_POLE / Pose Studio sync and generalized flatads section f (branch agent/agspearfix, 2026-11-26)
@@ -786,7 +786,7 @@ His items 3, 5, 12 (2026-11-25).
   - `QC/vr_melee.qc`: added `vr_mclose_blade` target-side check in `VR_Melee_DecideOn`. For non-free-grip sword/pole weapons, promotes forward close-range shaft thrusts (`VR_MPT_BLUNT`, `along >= 0.7`) to `VR_MKIND_STAB` (`f = 1`, `"the tip"`) and blade-side / forward / flatscreen close-range hilt overlaps (`VR_MPT_NEAR`) to `VR_MKIND_STAB` or `VR_MKIND_SLASH` (`f = 1`, `"the tip"`), landing immediately in `VR_Melee_SweepNow` while preserving sideways/diagonal shaft swings (`spear_test.sh`) and intentional VR pommel strikes.
 - **Tests (`QC/vr_flatthrust_test.qc`, `vr_embed_test.qc`, `test_numbers.txt`, `Misc/quakevr/flatthrust_test.sh`, `flatthrow_check.py`):**
   - Added `vr_embed_test 60` (`flatmelee5`, 24 checks covering all 4 acceptance items) and Lance immediate-2H equip check in `vr_embed_test 59`; rejoined console-wrapped continuation lines in `flatthrow_check.py`.
-  - Verdicts (Release no-LTO, 0 QC warnings): `flatthrust_test.sh` 8/0 (blades 12/0, Lance 8/0, flatmelee5 24/0), `spear_test.sh` 4/0 (VR 25/0, flat 6/0), `embedhold_test.sh` 2/0 (arm 1: 61/0, arm 0: 58/0), `flatthrow_test.sh` 38/0, `flatmelee2h_test.sh` 16/0, `flatmelee4_test.sh` 9/0, `flatfg2h_test.sh` 11/0, `flatlance_test.sh` 30/0, `tunables_test.sh` 13/0, `vr_embed_test 42` (`revgrip`) 24/0, `vr_embed_test 44` (`flipgrip`) 37/0.
+  - Verdicts (Release no-LTO, 0 QC warnings): `flatthrust_test.sh` 8/0 (blades 12/0, Lance 8/0, flatmelee5 24/0), `spear_test.sh` 4/0 (VR 25/0, flat 6/0), `embedhold_test` 2/0 (arm 1: 61/0, arm 0: 58/0), `flatthrow_test.sh` 38/0, `flatmelee2h_test` 16/0, `flatmelee4_test.sh` 9/0, `flatfg2h_test.sh` 11/0, `flatlance_test.sh` 30/0, `tunables_test.sh` 13/0, `vr_embed_test 42` (`revgrip`) 24/0, `vr_embed_test 44` (`flipgrip`) 37/0.
 
 ## flatgrabthrow: unified Throw/drop on B and Grab/pull on H (branch agent/flatgrabthrow, 2026-11-26)
 
@@ -812,7 +812,7 @@ His items 3, 5, 12 (2026-11-25).
   - Separated flatscreen prone from `moveFlatCrouchBit` via client->server `protocol::moveFlatProneBit` (`1 << 13`, stripped before server-side `withPreviousBits`, zero wire change; `vr_protocol.hpp`, `vr_client.cpp`, `vr_server.cpp`, `vr_hull.hpp/cpp`). `flatplay::crouchHeld()` / `hull::flatCrouchHeld()` is now strictly the crouch key (never prone), so pressing prone at full running speed never starts a slide (`vr_slide.cpp`), while crouching at speed still slides.
   - Underwater (`waterlevel >= 2` / `cl.inwater`): flatscreen crouch with `vr_flat_crouch_swim 1` swims down only without lowering the eye, crouch box, or crouch pose (`vr_flatplay.cpp`); `vr_avatar.cpp` also suppresses `b.crouchPose` by `(1 - detail::water.swim)` for VR + flatscreen consistency.
   - Underwater prone is auto-exited on entering `waterlevel >= 2` and ignored while underwater across both flatscreen and VR (`vr_hull.cpp`, `vr_flatplay.cpp`, `vr_avatar_pitch.cpp`).
-- **Tests:** Release no-LTO `build.sh dagger` -> `built` (0 QC warnings, all `qvr_checks` pass). New `Misc/quakevr/flatwaterclimb_test.sh`: `10/0` (covers all 5 items across flatscreen & VR, including `vr_flatslide_test` `10/0`, `vr_rope_flat_test rope` `10/0`, `vr_rope_flat_test pole` `9/0`). Regression suite: `flatswim_test.sh` `48/0`, `flatcrouch_test.sh` `3/0`, `vr_flatprone_test` `7/0`, `prone_vent_test.sh` `11/0`, `vr_slide_test` `40/0`, `swimtilt_test.py` `12/0`, `crouch_speed_test.sh` `4/0`, `rope_flat_test.sh poleslide/slide/strung` `10/0`, `9/0`, `5/0`, `rope_climb_test.sh rope_climb/pole_wood` `13/0` each, `rope_hands_test.sh` `6/0`, MP `mp_netsafe/mp_coop/mp_version/mp_slide` `14/0`, `12/0`, `7/0`, `9/0`.
+- **Tests:** Release no-LTO `build.sh dagger` -> `built` (0 QC warnings, all `qvr_checks` pass). New `flatwaterclimb_test`: `10/0` (covers all 5 items across flatscreen & VR, including `vr_flatslide_test` `10/0`, `vr_rope_flat_test rope` `10/0`, `vr_rope_flat_test pole` `9/0`). Regression suite: `flatswim_test.sh` `48/0`, `flatcrouch_test` `3/0`, `vr_flatprone_test` `7/0`, `prone_vent_test.sh` `11/0`, `vr_slide_test` `40/0`, `swimtilt_test` `12/0`, `crouch_speed_test` `4/0`, `rope_flat_test poleslide/slide/strung` `10/0`, `9/0`, `5/0`, `rope_climb_test.sh rope_climb/pole_wood` `13/0` each, `rope_hands_test` `6/0`, MP `mp_netsafe/mp_coop/mp_version/mp_slide` `14/0`, `12/0`, `7/0`, `9/0`.
 ## flatammoswitch: systemic ammo-switch magazine ejection before flag/model flip (branch agent/flatammoswitch, 2026-11-26)
 
 - **Diagnosis:** In `ToggleSecondaryAmmo` (`QC/weapons.qc`), `VR_Reload_MagIn` returns `FALSE` for flat-screen play (`!VR_FlatPlay`), so pressing `N` fell into `VRTryUnloadWeapon`, which refunded the clip into reserve without setting `QVR_WPNFLAG_NOMAG` or ejecting the magazine. `QVR_WPNFLAG_USE_SECONDARY_AMMO` then flipped immediately, switching `.weaponmodel` to the alternate model (`v_lava.mdl` / `v_lava2.mdl` / `v_light_plasma.mdl`) while the magazine was still drawn attached (`vr_mag_on_v_lava.mdl`, etc.) until `VR_FlatReload_EjectFrame` fired `vr_flat_mag_eject_delay` later and ejected a magazine with the *new* ammo type/skin.
@@ -823,7 +823,7 @@ His items 3, 5, 12 (2026-11-25).
 - **Tests & verdicts:**
   - `vr_reload_test 50` (`QC/vr_holsterammo_test.qc` `VR_AmmoSwitch_Test`, `QC/vr_reload_test.qc`, `QC/test_numbers.txt`): **54 passed, 0 failed** (both VR and flatscreen runs; Nailgun, Super Nailgun, Thunderbolt own<->alt with 0 target ammo, dry-fire check, switch-back check, pending empty-eject flush, mid-reload cancel, Rocket/Grenade Launchers).
   - `Misc/quakevr/flat_ammo_key_test.sh`: **13 passed, 0 failed** (verifies `N` on Nailgun, Super Nailgun, Thunderbolt with 0 alternate ammo never shows the new attached magazine on the client and ejects the old magazine at switch).
-  - `Misc/quakevr/flatreload_test.sh`: **54 passed, 0 failed**; `Misc/quakevr/holsterammo_test.sh` (VR & flat): **28 passed, 0 failed** each; `vr_flatswap_test 5`: **46 passed, 0 failed**; `Misc/quakevr/emptyreload_test.sh`: **4 passed, 0 failed**.
+  - `Misc/quakevr/flatreload_test.sh`: **54 passed, 0 failed**; `Misc/quakevr/holsterammo_test.sh` (VR & flat): **28 passed, 0 failed** each; `vr_flatswap_test 5`: **46 passed, 0 failed**; `emptyreload_test`: **4 passed, 0 failed**.
 
 ## shiprelax: ships no longer wait for his game; his tunables and ticked checklist lines go in with every ship (kit, 2026-11-26)
 
@@ -901,7 +901,7 @@ about 5 % of the faces is lost in qbsp's noise: any edit moves the leaf count by
 
 **Ranked, for him to decide** (none done):
 1. The island's open ground at 128 units instead of 64 (visible: facets twice as wide on the grass, grass patch outlines
-   coarser, walkable heights move by a few units, so vrstart_walktest.py would need rechecking for snags): about -14 % of
+   coarser, walkable heights move by a few units, so vrstart_walktest would need rechecking for snags): about -14 % of
    leaves and clipnodes, and the trees probably about the same.
 2. Fewer points in the cliff-face rings (260 to 180: facets about 80 to 115 units wide along the shore): with 1, -23 %.
 3. Engine side (agent/hullspeed's area, untested idea): most recovered terrain brushes are slanted slices with ~14 bevels;
@@ -952,7 +952,7 @@ His items 3, 7 and 10 (flat notes 2026-11-25/26).
   the stab (`VR_Embed_Try`) and every hold think while one hand holds it (`VR_Embed_HoldThink`, not during a pull), so a
   one-handed stab or a later regrab gets the second hand too. A hand `VR_Embed_FlatArm` dropped for reach waits 0.4 s and
   then needs 85% of the reach (`vr_hold_flatdrop_*`). Both hands' flat anchors are the handle (`VR_Embed_SetG0`). H drops both.
-  Test: vr_embed_test 64 (`embedhold_test.sh`): the spear, the sword stabbed one-handed and the swung axe all assert the
+  Test: vr_embed_test 64 (`embedhold_test`): the spear, the sword stabbed one-handed and the swung axe all assert the
   other hand on it the whole hold with vr_flat_embed_arm 1, none with 0.
 - **Pole shaft grip (item 7):** one helper, `poleShaftGrip` (vr_view_hands.cpp, on `alignChannel`): the hand's grip channel
   turned and moved the least onto the pole's line. Held (flat): every state now, by `vr_flat_pole_off_snap` (default 1;
@@ -981,7 +981,7 @@ His items 3, 7 and 10 (flat notes 2026-11-25/26).
   arm's reach the stuck shaft's hand went back to its own place, the spear's shaft 38 cm away; now it is pulled from the shaft's
   nearest point straight towards the shoulder (13 cm off at 42 units, on it when in reach). Probes: `_pdist` / `_pturn` are taken
   after every placement (`poleProbeNote`), `_hoff` skips frames the flat arm holds the hand short of the handle (pin.lead).
-  Tests: `poleembed_test.sh`: vr_embed_test 71 (spear and Lance, upright, flipped, guarding, stuck: 0.00 cm, 0.0 degrees, 16/0;
+  Tests: `poleembed_test`: vr_embed_test 71 (spear and Lance, upright, flipped, guarding, stuck: 0.00 cm, 0.0 degrees, 16/0;
   the spear's grunt at 32, its shaft in reach) and 72 (a sword in a falling ragdoll: smoothed 0.41 of 0.60 jitter drawn, lag 2.00
   cm = max_pos, hand 0.00 cm off the handle; smoothing 0: the same jitter, no lag; 13/0).
 - Open: the parry pose and the smoothing were not checked visually; at 42 units the stuck spear's hands are drawn short of it
@@ -1130,10 +1130,10 @@ of 255; the arrival's hillside shading moved most). Pairs and montage in the wor
 the hub as start map (`QVR_MP_STARTMAP=1`) 12/0, `vr_hull_keeptest` PASS (8 trees). Navmesh (a grunt spawned): class 0
 builds, 1,024 tiles, 16,534 polygons (the old map 256 tiles, 1,279: not looked into); `vr_nav_cliptest` and
 `vr_nav_toptest` check 0 polygons on vrstart before and after (they report FAIL on both maps). Walks: the hub's path
-(`vrstart_walktest.py`) 18/18 before and after; 113 legs of 256 units over the open ground (a 256 grid more than 250
+(`vrstart_walktest`) 18/18 before and after; 113 legs of 256 units over the open ground (a 256 grid more than 250
 units inland): reached 36 before, 41 after, stopped short (obstacles, slopes) 62 before, 52 after. One point snag after
 at (-2, 371) on a 1:4 slope (16 units either side walks through); the old map had one at (31, 267) instead.
-`vrstart_walktest.py` now sets `cl_alwaysrun 1` (its frames assume running; walking, 16 of 18 legs fell short).
+`vrstart_walktest` now sets `cl_alwaysrun 1` (its frames assume running; walking, 16 of 18 legs fell short).
 
 After the ship: the relit copy and the shipped cache need regenerating (and his `quakevr/relit`).
 
@@ -1795,8 +1795,8 @@ His flat items 7 and 8 (2026-11-26).
   placement the new probe read 0 of 4 fingers in every held state (spear and Lance) and the Lance's hand 5.8-9.9 cm and 23.6
   degrees off its shaft (the spear's numbers of that run came before the shaft fit's scale fix: not quoted); now 0.00-0.28 cm, 0 degrees, 4 of 4 fingers in every state. `vr_embed_probe_shots 1`: a screenshot
   of each state the test measures.
-- Tests: `poleembed_test.sh` (vr_embed_test 71 16/0, 72 13/0, with his promoted pole tunables of origin/next 363f0b1ab);
-  `flatgrip1h_test.sh` (new, 9/0: axe, super axe, dagger one-handed held and in the guard; the sword and `vr_flat_1h_axe 0` the
+- Tests: `poleembed_test` (vr_embed_test 71 16/0, 72 13/0, with his promoted pole tunables of origin/next 363f0b1ab);
+  `flatgrip1h_test` (new, 9/0: axe, super axe, dagger one-handed held and in the guard; the sword and `vr_flat_1h_axe 0` the
   controls); flatmelee2h_test 16/0. embedhold_test: its ogre case fails one check (`.vr_embed_armpast` -2.0 cm "while clamped";
   a sword, no code of this branch on its path; not investigated: possibly the 2H stance tunables promoted in 363f0b1ab).
 ## flatxhair: the flipped spear's crosshair on where its thrust lands; melee blows widen the crosshair (branch agent/flatxhair, 2026-11-26)
@@ -1828,7 +1828,7 @@ His flat notes 2026-11-26, items 9 and 10.
   There is no light/heavy attack in flat play: the weight and the fist share are the scale.
 - Probe: `vr_flat_xhair_probe` prints each hand's `melee kick ... blows ... path`, the path's ends, and after a blow on
   the world `melee landed` / `melee said <known> ... apart <units> px <px>`.
-- Tests: new `Misc/quakevr/flatxhair_melee_test.sh` 9/0 (flipped 16/24 lands on the crosshair, old line far off, out of
+- Tests: new `flatxhair_melee_test` 9/0 (flipped 16/24 lands on the crosshair, old line far off, out of
   reach on the tip's end, upright lands on it, the bloom rises and eases back for the spear, upright and fist, the fist's
   less). flatmelee4 9/0, tunables_test 13/0. Pre-existing on origin/next (same with my engine files reverted, merge base
   3836fa187^2): `flatxhair_test.sh` 28/3 (its `flush` case: wall share 0.0 at the first probe) and `flatthrust_test.sh`
@@ -1875,7 +1875,7 @@ His VR notes 2026-11-26 20:07-20:10 (vrtesthall).
   slot's Grip Overlap (`heldBy`): with the default the Lance's palm was drawn 2.6 cm off its shaft. Both settings of the option.
   The server never let go in the mock (hands 3 the whole measure); his "detaches" was the drawn jump, as far as the mock shows.
 - **Probe:** `vr_embed_probe_palong` (cm along the shaft from its middle, last frame), `_pslide` (most minus least since reset).
-- **Tests:** `vrspear_test.sh`: vr_embed_test 75 (the Lance with the main grip loose, so the main hand slides; the spear with
+- **Tests:** `vrspear_test`: vr_embed_test 75 (the Lance with the main grip loose, so the main hand slides; the spear with
   `vr_pole_grip_fixed 0`) 18/0, 76 (the spear fixed, main grip closed) 9/0: the hand put 1-2 cm over the shaft takes it, 0.00 cm
   off the shaft line, 0 degrees, 4 of 4 fingers; moved 15% of the pole along it, the drawn hand moved 0.00 cm (fixed) or
   10.2 cm (0); the stab sticks, hands 3 for 0.6 s, round the stuck shaft, 0.1 cm from where it was held. (76 is its own run: a
@@ -2087,7 +2087,7 @@ before the stab or after it; not a Lance special case, a system for every weapon
   a charge whose Lance is found nowhere for 0.25 s (the frame between hand and prop), and draws a stuck Lance's bolt from
   its tip (`boltStart` for a prop your hand holds). Other players' stuck Lance: no charge look (their hands' blades are not
   sent to other clients); their bolt is drawn from the server's muzzle (4 units off the tip).
-- **Tests:** `embedfire_test.sh`: vr_embed_test 77 (VR) 29/0, 78 (flat) 22/0, script 5/0 (the charge never lost on the
+- **Tests:** `embedfire_test`: vr_embed_test 77 (VR) 29/0, 78 (flat) 22/0, script 5/0 (the charge never lost on the
   client, the stuck bolt from its tip). Regressions: dwell_lance_test 51/0, vrspear 18/0 9/0, poleembed 16/0 13/0,
   spear_test (embedspear 25/0 6/0, spear 4/0), flatthrust_test 8/0 (the Lance's press-pull, now a tap: 8/0; flatmelee5
   24/0), embedhold_test (flatembedwalk 63/0 60/0) 2/0. Debug > Tests: "Crystal Lance Fired While Stuck Check". Scene
@@ -2203,7 +2203,7 @@ dragged prop shoved it off the hands).
   naming any of fov, fov_adapt, vr_flat_body_height, vr_world_scale, vr_gunmodelscale off default (with a note over fov
   110). It is in every run's `quakevr/logs/<date>/console.log` and in `vr_flatplay_status` (Debug menu: Flatscreen Play
   Status). `Quake/vr/vr_flatplay.cpp` `viewSizeReport`.
-- Tests: flatkeys_test.sh 36/0 (smoke); the line checked by hand at the defaults and at `fov 120` / `130`.
+- Tests: flatkeys_test 36/0 (smoke); the line checked by hand at the defaults and at `fov 120` / `130`.
 - Open: what to ask the player for: his `quakevr/logs/<newest>/console.log` (the `flatscreen view:` line), his
   `quakevr/ironwail.cfg`, his screen resolution, and whether he changed Options > Field of View.
 
@@ -2471,7 +2471,7 @@ His flat notes 2026-11-26, items 1 and 6.
   gravity 312), but the thrown axe's origin flies about 10 units over the hand's arc from the start (where the thrown
   body is placed off the hand: not chased). Open: start the arc from the thrown thing's own place (CreateThrownWeapon's /
   the rigid body's), not the hand's.
-- Tests: `flatxhair_melee_test.sh` 21/1: new per weapon and grip (11) and the two throws; the one fail is the old `flip24`
+- Tests: `flatxhair_melee_test` 21/1: new per weapon and grip (11) and the two throws; the one fail is the old `flip24`
   case, 7.3 units apart (was 2.0 when flatxhair landed): the flipped pole's tunables were promoted since
   (vr_flat_revgrip_pole_out -2, _roll 0, _down 0); the rehearsal gives the same said point as the old sums did. The flipped
   dagger's swing at a wall leaves no melee mark (no landing to compare): left out. Not run: the full flat suite.
@@ -2495,7 +2495,7 @@ His flat notes 2026-11-26, items 1 and 6.
     stick point (else the old arc on to the wall): axe 1.0 units apart (was 2.3 by its stick point), sword 4.1 (was 9.6;
     its release velocity still differs by 1 degree up: the throw assist, not chased), the quick grenades 0.3-0.5 (were
     1.8-2.6: the release shift alone).
-  - `flatxhair_melee_test.sh` 25/0 (tolerances unchanged). Not run: flatthrow_test (the release itself is unchanged; only
+  - `flatxhair_melee_test` 25/0 (tolerances unchanged). Not run: flatthrow_test (the release itself is unchanged; only
     the aim and a debug line).
 
 
@@ -2522,7 +2522,7 @@ enforcer and gun spawned on vrragtriggers was right.
   within 1.5 units of it (before the fix about 10 units off). 2/0.
 - Kit: Quoth was missing from the kit's bases; `qvr-kit/links.ps1` now mirrors his Steam `quoth` as it does `ad`
   (hard links for the paks and txt, no .cfg or .bat) into `qbase/quoth` and links it into each agent's bases.
-- Known, not mine: `reload/pouch_test.sh` fails "super shotgun (main hand, dual-wielded): fills too" with or without
+- Known, not mine: `pouch_test` fails "super shotgun (main hand, dual-wielded): fills too" with or without
   this change.
 ## flathold3: hands drawn on what they hold never leave the wrists (branch agent/flathold3, 2026-11-26)
 
@@ -2686,7 +2686,7 @@ but not with the attack button"), folded into flatxhair2's throw aim:
   "flat throw: first hit at" / "landed: grenade" lines, as the throw key's things (the globals moved up the file). Each
   throw resets the watched one (`vr_flatthrow_hitwho`): a grenade gone off frees its slot, and the next throw reusing it
   was taken for the one already printed (no "first hit" at all).
-- Tests: `flatxhair_melee_test.sh` 24/1 (new: grenb, grenatk, grenoff from 294 units: the crosshair 1.8, 2.6 and 2.6 units
+- Tests: `flatxhair_melee_test` 24/1 (new: grenb, grenatk, grenoff from 294 units: the crosshair 1.8, 2.6 and 2.6 units
   from where the grenade first meets the wall, under the axe's 12; 6.5-7.9 before origin/next's release time 0.025; the
   one fail is the known `flip24`). `flatthrow_test.sh` 54/0, after fitting it to his promoted defaults
   (vr_flat_throw_speed_min/max 8/16, vr_flat_grab_catch_window 0.1, _reach 0.3; his values kept):
@@ -2702,7 +2702,7 @@ but not with the attack button"), folded into flatxhair2's throw aim:
 
 ## cltidy9: checklist sub-headings (2026-11-27)
 
-The checklist file gained "## Name" sub-headings (parser: vr_checklist.cpp `subheading`, drawn as "> Name" headers by pageChecklist); every section is split into categories and [New] sorted. Details in CHECKLIST_REORG.md, ninth pass.
+The checklist file gained "## Name" sub-headings (parser: vr_checklist.cpp `subheading`, drawn as "> Name" headers by pageChecklist); every section is split into categories and [New] sorted. Details in archive/CHECKLIST_REORG.md, ninth pass.
 
 ## split18: splitscreen fixes from his test: own flashlights, no monster pose flicker, the same gun in both seats (branch agent/split, 2026-11-27)
 
@@ -2719,7 +2719,7 @@ and `guns` runs at 144 frames a second. Details, how to try it and what's left: 
   standalone (crash fixes, first hub load ~17 s, presets within the Quest's limits, relaunch, app name), loading (panel,
   shipped cache), flat play, VR (pole grip, reverse-grip throws, belt flashlight, rungs), weapons (bayonet, Lance firing
   embedded), physics and monsters (Box3D, lift shafts), AD/Quoth/Dwell, Setup, network version 48 (everyone updates).
-  PATCH_NOTES_1.1.1.md the same by area (Campaigns, Multiplayer beta, Weapons, Movement, Monsters, Performance, Quest,
+  archive/PATCH_NOTES_1.1.1.md the same by area (Campaigns, Multiplayer beta, Weapons, Movement, Monsters, Performance, Quest,
   Installer).
 - **APK:** `Android/release_apk.sh build` after "Version 1.2.0-beta6": release, version code 1020006; check_apk 29/0;
   apksigner CN=Quake VR, SHA-256 504ff939...9119c0 = Android/release-cert.sha256.
@@ -2871,7 +2871,7 @@ His words: "Performance is OK but still not smooth enough ... I think it's time 
   (15e03c5b).
 ## testfails: four known test failures on next, each a stale test (branch agent/testfails, 2026-11-27)
 
-- `reload/pouch_test.sh` "super shotgun (main hand, dual-wielded): fills too": the off hand stayed at the pouch with its
+- `pouch_test` "super shotgun (main hand, dual-wielded): fills too": the off hand stayed at the pouch with its
   gun, so the main gun's one-frame jump there (about 10 m/s) hit the off gun's line from below and snapped its open
   barrels shut (`vr_reload_ssg_close_hit`, as designed: "closed by a hit from below ... 0 loaded"). Fix: the off hand
   goes away first. 29/0.
@@ -2913,7 +2913,7 @@ His words: "Performance is OK but still not smooth enough ... I think it's time 
   eye too (view_ofs 22, e1m1's start). With the data missing he had no hands, weapons as 0-valued props and id's game
   code: the fix gives him Quake VR's.
 - Docs: INSTALL.md (zip: ironwail.exe or an own shortcut works too), the zip's README-QuakeVR.txt (package-quakevr.ps1).
-- Tests: `python Misc/quakevr/nogamedir_test.py <agent>` (the exe started directly, the player's flags, an install-like
+- Tests: `nogamedir_test` (the exe started directly, the player's flags, an install-like
   layout in scratch: id1 paks copied from the kit's qbase): missing / nogame / testmod / testmod_explicit 4/0. run.sh
   `-Games "-game ad"` (game dirs ..;ad;quakevr) and `-Games "-game hipnotic"` (active campaign hipnotic) by hand;
   tutorial_start_test 8/0.
@@ -2990,7 +2990,7 @@ music doesn't seem to play ... the Quake music is played instead."
   *.sh/*.py, continued lines joined) that walks (+forward/+back/+moveleft/+moveright) after a setpos with no `noclip 0`
   (or the toggle `noclip`) between; opt-out word `setpos-noclip-walk`. TESTING.md, "Writing a test", says it.
 - Fixed: flatgrabthrow (5 runs), flatinput wall, flatwall b, flatgate fg_level now walk with noclip off.
-- Tests: flatsink_test.sh 8/0 (new); flatinput 19/0; flatgate 5/0.
+- Tests: flatsink_test 8/0 (new); flatinput 19/0; flatgate 5/0.
 - Open, real play now measured (those walks had been flown in noclip): flatgrabthrow push: walking into a held 40 kg crate
   is blocked by it (Quake's hull hits the crate; dragsProp lets only the Box3D capsule through): y -172 -> -172. ragpush:
   the ogre run into at the real pace (32 units in 20 frames) is not let go of "too heavy for that pace". flatwall b:
@@ -3052,7 +3052,7 @@ similar enemies' poses, any weapon, infection, dynamic armour; then replace them
   `startKind`): all 13 limbs of each build. Guards, so an unmade one never stops a map again: the prebuild precaches only a
   limb built just now or already precached, and `VR_LatePrecacheModel` loads a `#` model without crashing (none, index 0,
   a developer line). The rows without AD were already the knight (`VR_AM_Row`/`VR_AM_Resolve`), nothing precached of
-  theirs. Test `Misc/quakevr/limbs/adlimbs_test.sh` (needs AD): ad_azad loads, 26 of 26 limbs: 3/0. scenario_check: 215
+  theirs. Test `adlimbs_test` (needs AD): ad_azad loads, 26 of 26 limbs: 3/0. scenario_check: 215
   run, every scene OK (ad_azad_grates, ad_tears_window, run_enemyrandom, ad_knights_armed); its 1 "failed" is
   quest_foveation's SCNLEAK of `vr_foveated_debug` (not this). humrepl 65/0; limbs_test models, corpse clean; e1m1 loads.
 ## questperf: the Quest's remaining costs ranked; the lit textures' walk made fast (branch agent/questperf, 2026-11-27)
@@ -3608,7 +3608,7 @@ from the skill's roll; the Armour/Pieces choices were only on the Armed Humanoid
   scrag, fiend, each By Skill (skill chances at 1: rolled, armoured), None (bare, roll held), Red Full (every slot), Green
   Core (cuirass group + helmet), Random x4 (subset, core kept), roll held (`vr_ar_beast_rolls` unmoved) in every toolgun
   case; one Random set strictly between core and full; defaults back. **70/0**. `vr_agarmor_test 15` 55/0.
-  `toolgun_panel_test.sh` FAILs only on its stick-press tool cycle (`Remove` every press: not this change; Spawn/Props tile
+  `toolgun_panel_test` FAILs only on its stick-press tool cycle (`Remove` every press: not this change; Spawn/Props tile
   steps pass).
 - Scene: `toolgun_beasts` (vrtesthall, the toolgun, Red Full set).
 ## revreload: the heavy revolver's VR reload: spent shells out first, slugs two at a time (branch agent/revreload, 2026-11-27)
@@ -3835,7 +3835,7 @@ His flat note 2026-11-27: "Hands/arms jitter/shake a lot when dragging a crate w
   angles), `holdjit2:` (the drawn hand, the eye), `holdjit3:` (the server's origin, angles, time), `holdjit4:` (the hold's point).
 - **Seen, not changed:** with his default reach (0.65 m) the hands are held back on their arms (keepOnArm, flathold3) on most
   frames while walking with a crate (it lags its spring up to ~0.5 m behind them); that is flathold3's full stretch, not a shake.
-- **Test:** `Misc/quakevr/flatdrag_test.sh` (14/0; with the fix disabled 8/6): a crate grabbed with both hands, walked back,
+- **Test:** `flatdrag_test` (14/0; with the fix disabled 8/6): a crate grabbed with both hands, walked back,
   forward, strafed and turned with at 144 and 90 fps (`vr_fixed_frames_rate`): the hand off its path under 0.4 cm on average and
   2 at most, slid under 1.5 cm a frame. `flatgrabthrow_test.sh` 64/0.
 ## flatfists: flat empty hands' alternating jabs and crossed-arms guard; V melees with a lone weapon in either hand (branch agent/flatfists, 2026-11-27)
@@ -4421,7 +4421,7 @@ options: LINUX.md, "The Flatpak and glibc" and "Linux tarball".
   access": hint added, cause not found).
 - **Flatpak runtime bump: not done** (decision): 26.08 can't be built here offline, and a newer runtime only helps until
   the host's glibc moves again. Three lines to try with one CI run (LINUX.md).
-- **Tests** (WSL Arch, glibc 2.44): `quakevr_sh_test.sh` 22/0 (fake homes: every Steam layout, rerelease, GOG/Heroic,
+- **Tests** (WSL Arch, glibc 2.44): `quakevr_sh_test` 22/0 (fake homes: every Steam layout, rerelease, GOG/Heroic,
   overrides, remembered folder, stub engine's command line and LD_LIBRARY_PATH, --flat, a link, the Flatpak's override
   hint). An offline `flatpak-builder` build (cached sources), the tarball made, unpacked clean, run with a fake Steam
   library from `libraryfolders.vdf`: e1m1 on the mock headset and with `--flat`, exit 0; then against the kit's
@@ -4932,7 +4932,7 @@ Ironwail's files: 25,391 -> 20,958 (hunks 3,246 -> 3,224). The table, file by fi
 | Release build (Windows), Android native build (arm64, Release) | built, 0 warnings / built |
 | physics hash, before and after | identical (above) |
 | vr_menu_path_check maps/vrcalibration.map | 6 found, 0 missing |
-| menu_shortcuts_test.py, menu_flat_panel_test.py | 14/0, 31/0 |
+| menu_shortcuts_test, menu_flat_panel_test.py | 14/0, 31/0 |
 | smoke: vr_campaign_hub, e1m1 (600 frames each) | no errors |
 | eval.sh | canary 37/42 (the preprocessed code is origin/next's: the same as there) |
 ## prlfix: the procedural reload's gun without the jolt, and a key-pose lock to tune it (branch agent/prlfix, 2026-11-28)
@@ -6087,7 +6087,7 @@ to RT/LT/A; new `seat_padlabels_test.sh` 4/0, seat_bind 14/0, seat_menu 62/0, sp
   (the scenes), `qcvm_parse.py`, `qcvm_hash.sh`.
 ## qcjit: is a QuakeC JIT or AOT worth it on the Quest and PC? (research; branch agent/qcjit, 2026-11-28)
 
-- Research and a doc only, no engine change: `docs/vr-port/QC_JIT.md` (existing work, libraries, platforms' JIT rules,
+- Research and a doc only, no engine change: `docs/vr-port/archive/QC_JIT.md` (existing work, libraries, platforms' JIT rules,
   AOT design, gain estimate, sources).
 - Measured (PC, hip1m1 fight of questopt2: 69 woken, 720 frames): 96,700 QC statements a frame; the 25 hottest functions
   run 55% of them; `vr_qcprofile` QuakeC 1.81 ms of which builtins ~1.0. Our progs: 24,910 functions, 822 k statements,
@@ -6379,7 +6379,7 @@ His words 2026-11-28, items 2, 7, 8.
     vr_log_flush_frames, vr_gameplayfix_*, vr_pickup_scale), the old table's prop ids 72-80 (as promote1127), float noise
     (`att2_pitch` -0.743 / 0.757 from the version-80 conversion).
 - **Tests**: new `flatholsterbob_test.sh` 14/0 (four walks: 1 1, 0 0, 1 0, 0 1; each of lhip, rhip, pouch), new
-  `flatpunchfloor_test.sh` 6/0 (crouched, 70 down: each jab's pose 1.9 into the floor, stops 0.4 in, the world blow; level
+  `flatpunchfloor_test` 6/0 (crouched, 70 down: each jab's pose 1.9 into the floor, stops 0.4 in, the world blow; level
   jabs meet nothing); flatfists_test 21/0. Scene `flat_holster_bob`.
 ## diskclean (2026-11-28)
 
@@ -6600,7 +6600,7 @@ speed). His reloads.txt values are untouched (no frame change forced a conversio
   give-up stretches under 1. Movement is never slowed by a reload (nothing did, nothing does).
 - **Debug** (Debug > Flatscreen): Procedural Reload: Hold Real Reload at Key (`vr_flat_prl_hold`), Pose Print
   (`vr_flatprocreload_pose`).
-- **Tests**: `Misc/quakevr/reloadstudio_pose_test.sh <tree>` (`vr_reloadstudio posetest` per gun: the lock before any real
+- **Tests**: `reloadstudio_pose_test <tree>` (`vr_reloadstudio posetest` per gun: the lock before any real
   reload vs a held real reload, the take key and the carry after it; plus the speed runs 1x / 2x / gun 0.5: 0.82 / 0.44 / 1.60 s,
   full). Matrix `flatprocreload_test.sh matrix-<gun>`: see the report. `vr_reloadstudio test` 15/0.
 - **Open**: the grasp on a taped pair (super shotgun, revolver) and on the thunderbolt's and nail pistol's magazines still
@@ -6613,7 +6613,7 @@ speed). His reloads.txt values are untouched (no frame change forced a conversio
 ## reloadstudio3: every gun's studio lock matches the game's real reload; the lock draws the gun open / magazine out; frame strips (branch agent/reloadstudio3, 2026-11-28)
 
 Follow-up to "reloadstudio2" (his notes 2026-11-28, kit `scratch/fb1127n/words_1128b.md` items 9-12). His reloads.txt values
-are untouched. `reloadstudio_pose_test.sh` now passes for all 10 guns (it was 5 of 10).
+are untouched. `reloadstudio_pose_test` now passes for all 10 guns (it was 5 of 10).
 - **Two grips for one place** (the super shotgun's and the revolver's taped pairs, the thunderbolt's and nail pistol's
   magazines): the grasp solve is not continuous there: two solves afresh at rest a few thousandths of a unit apart gave the
   palm turned 20 or 0 degrees (or moved 1.0 / 0.5 units). The finger input was not the cause (the solve never reads the curls).
@@ -6639,7 +6639,7 @@ are untouched. `reloadstudio_pose_test.sh` now passes for all 10 guns (it was 5 
   skips is noted (the super shotgun's "break open": already open; "reach again": full after one pair). Studio and game differ
   by 0.3-2.3 grey levels a pixel on every shot key (scratch/rs3_diff.py).
 - **Diag**: the pose test also prints the gun hand and the free hand off the player's origin (PoseSample gunAt / freeAt).
-- **Tests**: `reloadstudio_pose_test.sh` 14/0 (10 guns 18/0 each; speed 0.82 / 0.44 / 1.60 s); `flatprocreload_test.sh
+- **Tests**: `reloadstudio_pose_test` 14/0 (10 guns 18/0 each; speed 0.82 / 0.44 / 1.60 s); `flatprocreload_test.sh
   matrix-<gun>` all 100% (sg ssg gl px rl rv 10/0, ng sng lg np 40/0); `reloadstudio_strip.sh` 4/0; `vr_reloadstudio test`
   15/0; held_over_props_test PASS.
 - **Open**: the rest-grip memo keeps the first grip found at a place: in play without the studio the grip at a two-grip place is
@@ -7076,7 +7076,7 @@ preserved, always one free holster; his decision the same day: reloading needs a
   shotgun + nailgun; stand, run, crouch; one gun full either side) 14/0, cuts 18/0 (fire in the put, fire in the first
   reload, cut at steps 3-7, swap, pick-up, holster menu draw / busy / drop, main menu, level change, death, save+load, no
   free holster, setting off); every end line: each gun in a hand or a holster, the rounds the same. `mp_test.py dualreload`
-  9/0 (B remote flat: done, both full in their hands, 2 puts, B's client drew the trip). Strip: `dualreload_strip.sh`
+  9/0 (B remote flat: done, both full in their hands, 2 puts, B's client drew the trip). Strip: `dualreload_strip`
   (scratch/dualreload_strip.png).
 - **Open**: at the default level view the hips are below the screen (the trips read as hands dipping out of view; the strip
   shows the reloads); VR is unchanged (a headset player holsters by hand; the reload system drives only flat hands);
@@ -7144,7 +7144,7 @@ itself waits for splitscreen (agent/split). Nothing converted here.
 
 ## notes12: the 1.2 patch notes draft and the devlog picks (branch agent/notes12, 2026-11-28)
 
-His ask: a devlog showcase list and a comprehensive 1.1 to 1.2 patch notes draft. New docs/vr-port/PATCH_NOTES_1.2.md (built from PATCH_NOTES_1.1.1.md, RELEASE_NOTES_1.2.md, ROUND26.md, the checklist and agent/split SPLITSCREEN.md; replaces 1.1.1 at the release) and docs/vr-port/DEVLOG_1_2.md (ten ranked picks with scenes, QoL list, post outline, what was left out, a verify list). Docs only, nothing built.
+His ask: a devlog showcase list and a comprehensive 1.1 to 1.2 patch notes draft. New docs/vr-port/PATCH_NOTES_1.2.md (built from archive/PATCH_NOTES_1.1.1.md, RELEASE_NOTES_1.2.md, ROUND26.md, the checklist and agent/split SPLITSCREEN.md; replaces 1.1.1 at the release) and docs/vr-port/archive/DEVLOG_1_2.md (ten ranked picks with scenes, QoL list, post outline, what was left out, a verify list). Docs only, nothing built.
 
 
 ## agbayonet: armed humanoids spawn with bayonets, thrust with them up close, drop the gun with it on (branch agent/agbayonet, 2026-11-29)
@@ -7343,7 +7343,7 @@ keys set in the Reload Studio). His reloads.txt (his checkout's equals the tree'
   the reload at the pitch he is looking at. Euler blends are slerps already.
 - **Measured** (`vr_reloadstudio matchtest`: worst turn gap studio vs game, free hand and gun, body frame): before shotgun 51,
   super shotgun 57, nailgun 45 degrees; after shotgun 0.96, nailgun 0.35, super nailgun 0.43, thunderbolt 0.51.
-- **Test** `Misc/quakevr/reloadstudio_match_test.sh <tree> [guns] [reloads file]`: a real reload at speed, unheld, sampled as
+- **Test** `reloadstudio_match_test <tree> [guns] [reloads file]`: a real reload at speed, unheld, sampled as
   drawn on each key's first pass midway and at its end (the trip's own sample, `flatprocreload::tripSampleAt`, at each frame's
   start: drawn and share in step); then the lock at the very share (`vr_flat_prl_lock_t`); turns within 2 degrees everywhere,
   the free hand's place within 0.3 units at key ends. Skipped: keys started elsewhere than the lock starts them, a hand on
@@ -7474,7 +7474,7 @@ real bug?" A real bug, two of them; not his config (it sets no grab cvar: his re
 2026-11-26).
 - **Regression** (dualreload, fa8bc78ed, 2026-11-28): its test aid "impulse 96 empties every holster" (weapons.qc, inside
   `#ifdef QVR_TESTS`, so in every build with the tests: his) sat before flat H's handler and took impulse 96, H's Toggle
-  press: H grabbed nothing and emptied his holsters. Now impulse 148 (free; dualreload_test.sh, dualreload_strip.sh,
+  press: H grabbed nothing and emptied his holsters. Now impulse 148 (free; dualreload_test.sh, dualreload_strip,
   mp_test.py's dual reload case follow). H's Hold mode (97/98) was never affected.
 - **The limb**: with the press reaching the grab again, the part taken was the one nearest the point where the crosshair
   enters the ragdoll's box (flathold2), often the torso or an arm for a leg or the head aimed at. Now the crosshair's ray is
@@ -7944,7 +7944,7 @@ His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 1, 2, 3, 
   flat play's pin turns the hand onto the grip with it (vr_view_hands.cpp, after easeGripSwitch: helpingTurn by the pin's share
   past twohand's; its place as before). Every two-handed gun: game end and studio end within 0.17 u / 0.1 deg of the hold at rest.
 - **Proximity launcher (6)**: its reloads.txt block is now the grenade launcher's (his tweaks), his to tweak.
-- **Test**: `Misc/quakevr/reloadstudio_return_test.sh <tree> [guns]` (`vr_reloadstudio returntest`): the hold at rest, a real
+- **Test**: `reloadstudio_return_test <tree> [guns]` (`vr_reloadstudio returntest`): the hold at rest, a real
   reload recorded every frame, no snap (a hand's change of velocity past its neighbours' median by 1.5 u/frame, a turn in a frame
   by 10 deg), the reload's end and the lock on the return key's end on the hold at rest (0.5 u, 3 deg). Results: sg ng sng lg np
   gl px rl rv PASS (sng worst 0.97 u, gl 1.38 u: was 4.4 and 5.7); ssg FAIL on a 40.7 deg turn in one frame from its present key
@@ -8040,7 +8040,7 @@ Dwell rotary shotgun, AD widowmaker, AD plasma gun. Please add them and create i
   impulse 149's new `vr_test_give_variant` (1 AD's upgrade on it, 2 Dwell's Rotary; filled to its own size).
 - **Studio**: the Gun combo lists the three; Hold This Gun gives each (impulse 149 with the variant); `vr_reloadstudio test`
   checks the tube shotguns' loops, the Plasma Gun as a magazine gun and the model-to-ID mapping (19/0).
-- **Tests**: `reloadstudio_match_test.sh <tree> "widow plasma rotary"` (widow and plasma with -game ad, rotary with Dwell in the
+- **Tests**: `reloadstudio_match_test <tree> "widow plasma rotary"` (widow and plasma with -game ad, rotary with Dwell in the
   base dir): widow 13/0 (worst 0.03 u), plasma 23/0 (0.12 u), rotary 12/1: its carry's end 0.65-0.83 units apart studio vs game
   (turns within 0.34 degrees; the same as a gauntlet or not, approach 1.5 or 3; the Widowmaker's identical keys pass): not
   found, open. sg ssg lg 3/0 after the change. `reloadstudio_strip.sh <tree> "widow plasma rotary" motion` 3/0. New scenario
@@ -8491,7 +8491,7 @@ His words 2026-11-30 (kit `scratch/fb1127n/words_1130a.md`) items 2 and 4.
   clash. Not reached: tabs not selected by default (the Rig Studio's Grips: its labels read, no clash) and rows only some keys
   or tools show. The Pose Studio is a menu page, not ImGui.
 - **Tests**: `Misc/quakevr/dualreload_test.sh` (dualreload_check.py) 32 cases plus 30 one-handed checks, 0 failed (before
-  the fix: 347 frames on a grip in m_sg_stand); `Misc/quakevr/imgui_idsweep.sh <tree>` (new) 6/0 ("imgui_idsweep: N passed,
+  the fix: 347 frames on a grip in m_sg_stand); `imgui_idsweep <tree>` (new) 6/0 ("imgui_idsweep: N passed,
   M failed"; before the fix the Reload Studio's Speed named).
 
 
@@ -8521,7 +8521,7 @@ His words 2026-11-30 (kit `scratch/fb1127n/words_1130a.md`) items 2 and 4.
 - **Kit:** cl_ship_insert.py gives a ship's line without `{tags:}` tags from its prefix (vr,flatscreen / flatscreen /
   quest,vr / vr) and matches already-present lines without their tags; cl_retire_ticks.py ignores `{tags:}` when
   matching ticks; brief_rules.md's and cl_format_note.txt's line format name the tags.
-- **Tidy (eleventh pass, CHECKLIST_REORG.md):** 199 item lines to 169: 21 ticks retired, [New] sorted, 9 merged.
+- **Tidy (eleventh pass, archive/CHECKLIST_REORG.md):** 199 item lines to 169: 21 ticks retired, [New] sorted, 9 merged.
 - **Tests:** checklist_tests_check 124/0; checklist_fold_check 38/0.
 
 ## dazzle4: the dazzle shield the same with every weapon; its IK stretch works; weapons out of its head; a melee set (branch agent/dazzle4, 2026-11-30)
@@ -8604,7 +8604,7 @@ significantly." and "handslot: mismatch: off hand holds monster_knight, kind 2, 
   saw a monster that is no ragdoll (VR_HOLD_PROP 1): the line, both hands, VR and flat alike. handBack now clears the slots
   holding it as VR_Hand_Release writes them (`releaseHandSlots`; fields vr_hold_kind_main/off added to vr_fields.inc). Engine
   only: QC untouched.
-- **Test**: `Misc/quakevr/flatgrabhands_test.sh <tree>`: crate, barrel, grunt's arm held with H, each measured laid and as before
+- **Test**: `flatgrabhands_test <tree>`: crate, barrel, grunt's arm held with H, each measured laid and as before
   (vr_flat_grab_lay 0/1 in one run), the knight held until it rises; 13/0 (before the handslot fix: the mismatch both hands).
   flatgrabthrow 64/0, flatgrablimb 10/0 (one run 9/1: the chest case took the upper arm, the server's part pick, unrelated),
   flatdrag 14/0. Screenshots: scratch/flatgrabhands_a.png (each case before, then laid), scratch/flatgrabhands_b.png.
@@ -8663,7 +8663,7 @@ His question: "Why does the test suite take 2hrs? Any possible speedup?" The kit
   script "drawn" (4 at once) and the batched suites one at a time.
 - **Cases idling to their timeouts:** `vr_agrunt_test 231` (needs AD, and ends on "adpose: test 231 over", not
   "agtest: ...") and 243/244 (thrusttune's endless loops, aids) waited out 1200 s each, every run.
-- **Exclusive timing runs inside verdict tests:** ragdoll stagger_test.sh and liquid_active_test.sh's `cost` sections
+- **Exclusive timing runs inside verdict tests:** ragdoll stagger_test and liquid_active_test.sh's `cost` sections
   (numbers only) ran `run.sh --exclusive`, which waits for every game on the machine to end (other agents' too) while
   the suite's lanes stand idle: 15+ min here.
 - **Per case** (unloaded): a game's start and quit 1.8 s, vrtesthall's load 2.6 s, an agrunt case's work ~1.6 s: alone
@@ -8752,6 +8752,9 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 
 Audit only, no deletions: [AUDIT_FILES.md](AUDIT_FILES.md) (assets: 1 unused sound; branches: 147 merged remote agent branches plus 9, 22 unmerged to decide; scripts: 228 docs-only one-offs; docs: index misses 80 docs, 5 round logs and 17 docs archivable).
 
+## cleanup2 (branch agent/cleanup2, 2026-11-30)
+
+Removed 184 one-off test scripts that only documents named (history keeps them) and reduced their doc mentions to the test name; 45 candidates were kept on purpose (tools, generators, imported modules, splitscreen drivers: AUDIT_FILES.md section 1). Docs: ROUND21-25 and 21 finished or superseded documents moved to `archive/` (index: `archive/README.md`; data files in `archive/data/`), QUEST_PLAN merged into QUEST_OPTIMISATIONS (Part 1 the plan, Part 2 the ledger), `docs/README.md` regenerated as a full index, 29 broken links fixed, every reference to a moved file rewritten (also in code comments, scenarios and `.gitattributes`: `archive/ROUND2x.md`).
 ## branches (2026-11-30)
 
 Deleted 165 obsolete remote branches and 420 local ones (merged into next, or tagged first); 13 archive/* tags pushed to origin keep the unmerged ones. Kept: next, master, vr-ironwail, agent/integ, v004-v006 records, xinstaller, linuxtest, old-solver-stacking, worktree branches, pr75 (open draft PR #75 from an outside contributor, Steam Frame ARM64/Linux port, backed up as tag archive/pr75; needs his decision). AUDIT_FILES.md section 2 updated.

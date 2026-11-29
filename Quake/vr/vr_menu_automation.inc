@@ -1,6 +1,6 @@
 // vr_menu_automation.inc -- Debug > Automation & Self-Tests: the debug tests meant mostly for headless agent runs
 // (scripted scenarios, vr_*_test modes, self-tests, benchmarks, acceptance checks, crash tests), moved off the
-// human-oriented Debug pages (ROUND22.md, "Debug > Automation & Self-Tests"). Included by vr_menu.cpp (inside its
+// human-oriented Debug pages (archive/ROUND22.md, "Debug > Automation & Self-Tests"). Included by vr_menu.cpp (inside its
 // namespace) after pageDebugTests, whose symbols the moved rows use.
 
 za::Vector<Item> pageDebugAutomation()
@@ -136,7 +136,7 @@ za::Vector<Item> pageDebugAutomation()
                   "explosions' sounds round you (8 a second) while the listener goes round a circle (every voice moving "
                   "against it); then each stage of the mix's time a frame (median, 95th and 99th percentiles, worst, ms per "
                   "second of sound), the simulations' runs and the sounds' memory, in the console and sound_tests/bench.csv. "
-                  "32 Sounds Around You first for more voices (ROUND21.md, \"Spatial audio: optimised\")."),
+                  "32 Sounds Around You first for more voices (archive/ROUND21.md, \"Spatial audio: optimised\")."),
         command("Record the Mix (2 s)", "vr_snd_capture 2 menu")
             .help("vr_snd_capture: the next 2 seconds of the final mix to the game folder's sound_tests (capture_menu.wav), and its levels "
                   "in the console."),

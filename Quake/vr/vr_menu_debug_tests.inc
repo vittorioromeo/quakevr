@@ -558,7 +558,7 @@ za::Vector<Item> pageDebugTests()
                   "Your Sounds' Reverb; with Record the Mix (ROUND26.md, \"muffled\")."),
         command("A Sound 45 Degrees Right", "vr_snd_play_dir misc/r_tele1.wav 45")
             .help("vr_snd_play_dir <sample> <azimuth> [elevation] [metres]: a sound from that direction of your head, 2 m "
-                  "away (here the teleport's, 45 degrees right). With Record the Mix: its left/right balance (ROUND21.md, "
+                  "away (here the teleport's, 45 degrees right). With Record the Mix: its left/right balance (archive/ROUND21.md, "
                   "HRTF balance)."),
         command("A Sound 45 Degrees Left", "vr_snd_play_dir misc/r_tele1.wav -45")
             .help("vr_snd_play_dir: the same sound 45 degrees left: it should sound as far to the left as the other did to "
@@ -566,7 +566,7 @@ za::Vector<Item> pageDebugTests()
         command("A 22 kHz Sound Behind You", "vr_snd_play_dir vr/torch_out.wav 180")
             .help("vr_snd_play_dir: the torch going out (a 22 kHz sound, with highs) behind your head. With Sound > "
                   "Full-Band Sound on it should sound behind, and duller than ahead; off (Quake's 11 kHz low-pass) it "
-                  "loses the highs that tell (ROUND21.md, \"Full-band sound\")."),
+                  "loses the highs that tell (archive/ROUND21.md, \"Full-band sound\")."),
         command("A 22 kHz Sound Ahead", "vr_snd_play_dir vr/torch_out.wav 0")
             .help("vr_snd_play_dir: the same sound straight ahead, to compare."),
         header("Ahead of You"),

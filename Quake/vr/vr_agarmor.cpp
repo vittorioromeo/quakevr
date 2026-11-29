@@ -1,5 +1,5 @@
 // vr_agarmor.cpp -- armour for the armed humanoids, P0: shells made from the monster's own mesh, drawn on its authored
-// rig (vr_agarmor.hpp has the method; ROUND22.md, "Armour for armed humanoids, P0").
+// rig (vr_agarmor.hpp has the method; archive/ROUND22.md, "Armour for armed humanoids, P0").
 //
 // The self-check (vr_agarmor_check) is vr_agarmor_check.cpp; what the two share is vr_agarmor_internal.hpp.
 
@@ -917,7 +917,7 @@ void addTri(Shell& s, int a, int b, int c)
     s.tris.pushBack(c);
 }
 
-// ---- The plates (ROUND24.md, "The armour's look") ----
+// ---- The plates (archive/ROUND24.md, "The armour's look") ----
 // A piece is an organised set of lames: straight, short rows round its axis, in columns mirrored left and right about the body's
 // centre line (a seam down the middle of the chest), each row's cross-section the body's own outline at that height, a small even gap
 // off the skin. Each plate is a shingle: its top lies on the skin under the row above, its lower edge stands proud and laps over
@@ -925,14 +925,14 @@ void addTri(Shell& s, int a, int b, int c)
 // between plates in any pose. 12 triangles a plate (no top edge to bevel: it's under the lip): the detail is in the paint and relief.
 constexpr int plateTilesX = 5, plateTilesY = 6; // (make_agarmor.py's TILES_X, TILES_Y)
 constexpr float plateBevelUv = 0.12f;           // (its BEVEL)
-// The tiles' kinds (make_agarmor.py's TILE_*; ROUND24.md, "Armour look: fewer, bigger plates"): the plain ones by chance, the
+// The tiles' kinds (make_agarmor.py's TILE_*; archive/ROUND24.md, "Armour look: fewer, bigger plates"): the plain ones by chance, the
 // details by place (vr_agarmor_details): the chest's recessed panel either side of the seam, ribs down the belly, vents on the
 // forearms' cuffs and the shins, a cop on each elbow and knee (raised), the emblem on an upper arm's top plate (vr_agarmor_emblem).
 constexpr int tilePanel = 20, tilePanels = 3, tileVent = 23, tileVents = 3, tileRib = 26, tileRibs = 2, tileEmblem = 28, tileCop = 29;
 // The plain tiles (rows 2 and 3 of the atlas hold the hero plates' wide tiles besides; 0-19 all plain till 2026-11-08).
 constexpr int plainTiles[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 19};
 constexpr int tilePlains = static_cast<int>(sizeof(plainTiles) / sizeof(plainTiles[0]));
-// The hero plates' tiles (ROUND24.md, "Armour look: hero plates"; make_agarmor.py's TILE_WIDE_*): heroSpan atlas tiles wide each,
+// The hero plates' tiles (archive/ROUND24.md, "Armour look: hero plates"; make_agarmor.py's TILE_WIDE_*): heroSpan atlas tiles wide each,
 // named by their first: the breastplate (its recessed panel in the middle), a plain one (a pauldron's), the emblem's, a cop's.
 constexpr int heroSpan = 2, tileWideBreast = 10, tileWidePlain = 12, tileWideEmblem = 15, tileWideCop = 17;
 constexpr float heroChestFront = 0.6f; // the breastplate: the chest row's plates facing at least this far forward (their way out's x)
@@ -1002,7 +1002,7 @@ constexpr float planAxisJumpLeast = 0.5f;  // ... or this far (units), whichever
 // skin's slice near an elbow bent at the bind pose (the enforcer's gun arm) cut into the upper arm and the bicep: his right
 // forearm's first ring sat 3.7 units off his arm, its radii 1.45 to 9.12, and the elbow leather's end ring there crossed itself
 // (holes with the arm straight); the grunt's left forearm's middle ring 2.6 off, one corner of its first row sunk (his notes,
-// 2026-11-09; ROUND24.md, "Elbow leather at rest").
+// 2026-11-09; archive/ROUND24.md, "Elbow leather at rest").
 void smoothAxis(PlateGrid& g, const float* reachOf)
 {
     const int n = za::min(g.rows + 1, planMostRings);
@@ -1713,7 +1713,7 @@ template <typename DirAt>
     return k;
 }
 
-// A hero plate (vr_agarmor_hero, armour.txt's `hero`; ROUND24.md, "Armour look: hero plates"): `len` columns of a row from `first`
+// A hero plate (vr_agarmor_hero, armour.txt's `hero`; archive/ROUND24.md, "Armour look: hero plates"): `len` columns of a row from `first`
 // (round the piece) drawn as one plate on one wide tile, every column's step `raise` times the first's.
 struct HeroRun
 {
@@ -2448,7 +2448,7 @@ void tweakVerts(Shell& s, int from, int to, const armourdata::Override& o, bool 
     }
 }
 
-// ---- The joints' bridges (vr_agarmor_bridge.cpp makes them each frame; ROUND24.md, "Leather bridge at elbows and knees") ----
+// ---- The joints' bridges (vr_agarmor_bridge.cpp makes them each frame; archive/ROUND24.md, "Leather bridge at elbows and knees") ----
 constexpr float bridgeSkinFit = 0.25f;   // units off the skin: a bridge's end where its part isn't worn
 constexpr float bridgeUnderReach = 1.35f; // the skin kept under a bridge: within this many of its rows' mean radius of their line
                                           // (further out: a held gun's stock, a pad, not the limb's skin)
@@ -3565,7 +3565,7 @@ void headcam_f()
             n += at(s->verts, v).piece == Helmet ? 1 : 0;
         }
         // (`elbow` 1 or 2: the eyes on that body's left or right elbow instead, its joint's rest place, `drop` ignored:
-        // vr_pp_test 17's elbows, the head's cameras sat too high and far for them; ROUND24.md, "Elbow leather at rest")
+        // vr_pp_test 17's elbows, the head's cameras sat too high and far for them; archive/ROUND24.md, "Elbow leather at rest")
         const int joint = elbow == 1 ? ElbowL : elbow == 2 ? ElbowR : -1;
         mid = s && joint >= 0 && s->bridges[joint].ok ? s->bridges[joint].pivot : mid;
         // (the pivot is one point: it was divided by the helmet's vertex count below, the camera put near the feet)
@@ -3883,7 +3883,7 @@ bool makeModel(qmodel_t* mod)
         mod->mins[i] = mod->ymins[i] = mod->rmins[i] = -box;
         mod->maxs[i] = mod->ymaxs[i] = mod->rmaxs[i] = box;
     }
-    Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (ROUND25.md, "nohunk")
+    Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
     Con_DPrintf("agarmor: %s made (%d vertices, %d triangles, %d bones)\n", mod->name, numVerts, numIndexes / 3, numBones);
     return true;
 }
@@ -4595,7 +4595,7 @@ int plateNear(edict_t* ent, const Shell& s, const float* p, float reach, float& 
     return best;
 }
 
-// ---- What a shot meets first (ROUND23.md, "Armour: the plate a shot meets") ----
+// ---- What a shot meets first (archive/ROUND23.md, "Armour: the plate a shot meets") ----
 inline constexpr float shotBack = 64.f;      // units of its line looked along before where it met the model
 inline constexpr float shotOn = 4.f;         // and past it (beyond the guns' tolerance), unless it crosses the skin first
 inline constexpr float shotPastSkin = 0.05f; // (a plate on the skin's surface counts)
@@ -5001,7 +5001,7 @@ uint32_t pieceBones(edict_t* ent, int piece)
 
 namespace
 {
-// ---- A broken plate in two halves (vr_agarmor_split; ROUND24.md, "Broken armour splits in two") ----
+// ---- A broken plate in two halves (vr_agarmor_split; archive/ROUND24.md, "Broken armour splits in two") ----
 // Its line across its length (its vertices' longest spread: two shorter halves) or down it (the second longest: two long
 // halves, the cuirass's left and right), by its kind (vr_agarmor_split_<kind>). Each small plate (a tile, its rims, a hero
 // plate's columns each) goes whole to one side, so the seam follows the plates' edges; the line zigzags (splitJag,
@@ -5517,7 +5517,7 @@ void packModelBox(edict_t* ent, glm::vec3& mid, glm::vec3& half)
 namespace
 {
 // packRest's answer for a shell (by its address, checked against its make: generation, tweaks, hash, vertices) and the
-// fit's cvars it was made with (ROUND24.md, "Tracy session 11-07": the worn packs' place asked for it for every wearer a frame).
+// fit's cvars it was made with (archive/ROUND24.md, "Tracy session 11-07": the worn packs' place asked for it for every wearer a frame).
 struct PackRestCached
 {
     const Shell* shell{nullptr};
@@ -5980,7 +5980,7 @@ unsigned char* derivedFile(const char* name, unsigned int* path_id)
 
 namespace
 {
-// ---- vr_agarmor_split_check: every split half's geometry as its model has it (ROUND24.md, "Armour halves' geometry") ----
+// ---- vr_agarmor_split_check: every split half's geometry as its model has it (archive/ROUND24.md, "Armour halves' geometry") ----
 // Each half model derivedFile makes, read back: its edges (by place, as quantised) each used twice and wound against each
 // other (closed, no face turned in), one island (its plates no further apart than splitCheckNear), no triangle (but those
 // no higher than its step, drawn as lines) thinner than splitCheckLeast (4 sqrt3 area over the squared edges summed: 1

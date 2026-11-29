@@ -1,9 +1,9 @@
 # make_prop_area.py -- builds vrfiringrange's prop area: a table with every rock and brick on it, a wall with wall
 # torches, and the two explosive boxes, for trying the held props and tuning them (Held Object Offsets) in the map
-# where everything else is tested (NOTES.md start_2026-09-29_23-01-20; docs/vr-port/ROUND21.md, "Bricks in the palm;
+# where everything else is tested (NOTES.md start_2026-09-29_23-01-20; docs/vr-port/archive/ROUND21.md, "Bricks in the palm;
 # the grenade pouch's turn; the firing range's prop area"); and an ogre's chainsaw, full, on the floor past the boxes
 # (NOTES.md vrfiringrange_2026-09-30_10-57-41), and a crowbar beside it (a weapon_crowbar: QC vr_crowbar.qc); and, last,
-# Dawn of the Machine's Super Axe on the floor between the axe's and Mjolnir's weapon pads (ROUND21.md, "The Super Axe
+# Dawn of the Machine's Super Axe on the floor between the axe's and Mjolnir's weapon pads (archive/ROUND21.md, "The Super Axe
 # in the firing range"): a func_weapon_grabbable with weapon 18 (WID_SUPERAXE), which makes nothing without the owned
 # MG3 data (CreateThrownWeapon: VR_Pack_WeaponAvailable), as no weapon pad is labelled; and the toolgun north of the crowbar
 # (weapon_toolgun, labelled; docs/vr-port/TOOLGUN.md).

@@ -501,7 +501,7 @@ def g9_weapons():
     c("vr_mock_turn_to 90")
     w(100)
     grab_item("main", "weapon_shotgun")
-    # (OPEN, ROUND25.md "testfix": the main hand's grip misses the gun on the bench: the hand stops 25 units short and
+    # (OPEN, archive/ROUND25.md "testfix": the main hand's grip misses the gun on the bench: the hand stops 25 units short and
     # the gun only comes by the 9 s force grab, so the shells below are taken for a hand with no gun)
     walk(4980, 337, 3, 150)          # by the shells
     take_to_holster("off", "item_shells", 2, lift=30)

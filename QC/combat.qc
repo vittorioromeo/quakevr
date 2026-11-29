@@ -19,7 +19,7 @@ float QVR_HITKIND_BLEED    = 7; // a thrown axe stuck in it bleeding it (vr_axes
 
 float hit_kind;     // QVR_HITKIND_*
 
-// The blow being dealt draws no blood (ROUND22.md, "Shoves, slaps and bashes draw no blood"): a shove, a weapon's bash
+// The blow being dealt draws no blood (archive/ROUND22.md, "Shoves, slaps and bashes draw no blood"): a shove, a weapon's bash
 // (a parry bash) or a slap keep their damage, knockback and stagger, but spray no blood, paint no wound, send no gore
 // and tear no small gibs (VR_Gore_Hit, VR_Wound_Hit, VR_SmallGib_Hit, VR_Bash_Hit).
 // hit_nobleed: set around a flame's, a poison's or a fire's T_Damage (the AD flamethrower's and poison sprayer's
@@ -39,7 +39,7 @@ vector hit_dir;     // and going which way
 // A melee blow's positional damage (weapons.qc): its damage times the zone the blow landed on.
 float(entity xTarget, vector xTo, vector xDir) VR_Melee_Positional;
 
-// The hit record (design review 6; ROUND23.md, "One hit record"): where the hit being dealt struck, written once by
+// The hit record (design review 6; archive/ROUND23.md, "One hit record"): where the hit being dealt struck, written once by
 // its source and read by T_DamageDeal's consumers, in one vocabulary: the part positional damage has always used
 // (PositionalRegion: a VR_REGION_*, Quake/vr/vr_region_shared.h, the engine hit reaction regions too; -1 none).
 // A shot's or a blow's zone (VR_Hit_SetZone: PositionalDamage, VR_Melee_Positional): good for `hit_targ` this frame.
@@ -1014,7 +1014,7 @@ float QVR_CDMG_BASH = 11;      // bashes, shoves, headbutts
 float(entity inflictor, entity attacker) VR_Corpse_DamageKind;
 string(float xKind) VR_Corpse_DamageKindName;
 
-// The hit record's class (design review 6; ROUND23.md, "One hit record, part 4"): what the hit being dealt is, in one
+// The hit record's class (design review 6; archive/ROUND23.md, "One hit record, part 4"): what the hit being dealt is, in one
 // vocabulary, for the consumers that ask what struck (the gib speed, the knockdown's blow, the wounds, the bleeding);
 // each keeps its own exceptions on top (ROUND23's disagreement list). How it came (a hand's blow, a shot, a blast's
 // splash, a thrown thing) is the record's kind (hit_kind) and VR_Hit_Hitscan, apart.
@@ -1132,7 +1132,7 @@ float(entity targ, entity inflictor, entity attacker, float damage) VR_Corpse_Da
     {
         damage = damage * 4;
     }
-    // Painted and dented where it struck as the same blow on the living (vr_wounds.qc; ROUND22.md, "Every hit dents"):
+    // Painted and dented where it struck as the same blow on the living (vr_wounds.qc; archive/ROUND22.md, "Every hit dents"):
     // T_DamageImpl hands a corpse's hits here before its own VR_Wound_Hit, so a blade's, a blunt blow's, a nail's or a
     // thrown brick's hit on a ragdoll left no wound and no dent (a shotgun's pellets paint their own: VR_Wound_Pellet).
     VR_Wound_Hit(targ, inflictor, attacker, ceil(damage));
@@ -1317,7 +1317,7 @@ void(float xHand, entity c, vector at, vector dir, float speed, float xBlunt) VR
         return;
     }
     // Not a ragdoll this hand holds or just let go of, nor one just thrown with both hands (a throw is not a blow:
-    // ROUND21.md, "Two-handed ragdoll throws").
+    // archive/ROUND21.md, "Two-handed ragdoll throws").
     if(VR_Ragdoll_HandSpares(c, self, xHand) || VR_Throw_SparedBlows(c, self) || !VR_Throw_HandMayStrike(self, xHand))
     {
         return;
@@ -1674,7 +1674,7 @@ void(entity e, vector dir, float speed, float up) VR_Push =
 //MED 01/10/97 added empathyused variable
 float empathyused;
 
-// VR: gib speed by what gibbed it (vrfiringrange_2026-10-01_11-35-41; ROUND21.md, "Gib speed by what gibbed it"): a melee
+// VR: gib speed by what gibbed it (vrfiringrange_2026-10-01_11-35-41; archive/ROUND21.md, "Gib speed by what gibbed it"): a melee
 // blow (vr_gib_speed_melee), a thrown thing or a light weapon (vr_gib_speed_light: the shotguns, nails, an enforcer's
 // laser, a stuck axe bleeding it), or the rest (vr_gib_speed_heavy: explosions, rockets, grenades, lightning, plasma,
 // monsters' blows: Quake's). Set for the length of each T_DamageImpl, so every gibbing it causes (a monster's death, a
@@ -1726,7 +1726,7 @@ float(entity inflictor, entity attacker, float isVRMelee) VR_GibKind =
 };
 
 // A monster's death code gibs it under some health (a grunt -35, most -40: its overkill), and the damage a hand's blow or a
-// heavy prop deals is far past what its health asks for (ROUND23.md, "Gibbing: overkill by blows and props": a 40 kg crate
+// heavy prop deals is far past what its health asks for (archive/ROUND23.md, "Gibbing: overkill by blows and props": a 40 kg crate
 // thrown at 5 m/s deals 100, a barrel 67; his notes 2026-11-02): only a share of that overkill counts: a blow's (or a prop
 // swung, still in the hand) vr_gib_overkill_melee, a thrown, flung or fallen prop's vr_gib_overkill_prop; a slap's none
 // (vr_melee_slap: it kills, never gibs); all of it under Quad and for everything else. Its limb or head still pops
@@ -1800,7 +1800,7 @@ float(entity inflictor, entity attacker, float isVRMelee) VR_GibSpeedScale =
     return min(3, max(0.05, cvar_hget(h)));
 };
 
-// Knocked off a hold (ROUND21.md, "Enemy shoves: parry, enforcers, knocked off a hold"): set on a player to make the
+// Knocked off a hold (archive/ROUND21.md, "Enemy shoves: parry, enforcers, knocked off a hold"): set on a player to make the
 // hands let go of a ledge or a rung (or stop pulling up onto one) at the start of the player's next frame, the
 // velocity a blast or a shove gave it kept (the engine's vr_climb.cpp reads it and clears it every frame; hanging, the
 // climb owns the body's move and a blast's push was lost).
@@ -1822,7 +1822,7 @@ void(entity p, string xWhy) VR_Climb_KnockOff =
 };
 
 // The damage itself (T_DamageImpl's).
-// VR: active ragdolls (vr_ragdoll_active; the engine's vr_ragactive.cpp, ROUND22.md "Active ragdolls: core and deaths"):
+// VR: active ragdolls (vr_ragdoll_active; the engine's vr_ragactive.cpp, archive/ROUND22.md "Active ragdolls: core and deaths"):
 // the blow that killed a monster, kept for its ragdoll (made a few frames later, at its first frame not solid): where on
 // it the blow struck (PositionalRegion's: 1 the head, 2 a limb, 3 a leg, 0 the body; a shotgun's pellets: the head if
 // half of them, else the legs if most, else the body; -1 unknown) and the point, from its origin as it died ('0 0 0':
@@ -1860,13 +1860,13 @@ void(entity targ) VR_Ragdoll_NoteDeathHit =
     }
 };
 
-// VR: living hit reactions (vr_hitreact.qc; ROUND22.md, "Active ragdolls: living hit reactions"): a living monster's
+// VR: living hit reactions (vr_hitreact.qc; archive/ROUND22.md, "Active ragdolls: living hit reactions"): a living monster's
 // blow sent to the clients (they draw its flinch) and its steps slowed a moment; a shotgun blast's pellets' points
 // gathered for it (TraceAttack).
 void(entity targ, entity inflictor, entity attacker, float take) VR_HitReact_Hit;
 void(entity e, vector at, vector dir) VR_HitReact_Pellet;
 
-// VR: earned bullet time (vr_bullettime_meter_mode 1; vr_bullettime.cpp, ROUND22.md "Earned bullet time"): the damage
+// VR: earned bullet time (vr_bullettime_meter_mode 1; vr_bullettime.cpp, archive/ROUND22.md "Earned bullet time"): the damage
 // the player deals a living monster, at most the health it had (no overkill), goes to his .vr_bullettime_earned for the
 // engine to turn into meter (vr_bullettime_earn_damage fills it). His own missiles' and thrown things' count (their
 // owner); never a corpse's, a dying one's, a prop's, a monster's to another; single player only. Called by
@@ -2694,7 +2694,7 @@ void() VR_Parry_Recover =
 void() VR_Dragon_ParryInterrupt;
 
 // ----------------------------------------------------------------------------
-// Parry balance (vr_parry_balance; ROUND22.md, "Parry balance"): a parry's strength is its tool (bare hands
+// Parry balance (vr_parry_balance; archive/ROUND22.md, "Parry balance"): a parry's strength is its tool (bare hands
 // vr_parry_tool_hand, any weapon vr_parry_tool_weapon, a heavy one up to vr_parry_tool_heavy by its Heft) times its grip
 // (two hands, the arms crossed too, vr_parry_grip_2h; one hand 1) times its timing (well timed: vr_parry_timed). Well
 // timed: the parry's window runs from raising the guard to the blow, and its best part is its start: the guard came up
@@ -3464,7 +3464,7 @@ float(entity targ, entity inflictor, entity attacker, float damage) T_Damage =
 };
 
 // Quad Damage's sound (items/damage3.wav, at most once a second) plays when you deal damage, not when you press a
-// trigger (ROUND21.md, "Debug menu; quad sound; grenade catch default; no empty-hand deflection"): a gun's shot
+// trigger (archive/ROUND21.md, "Debug menu; quad sound; grenade catch default; no empty-hand deflection"): a gun's shot
 // (SuperDamageSound in the guns' firing, as in id's game), a blow landing on something that takes it
 // (T_Damage_VRMelee: a weapon's, a fist's, a club's, the headbutt), a bash or shove that hurts, the grappling hook
 // biting. The trigger alone (a melee weapon, the fist, something held, the hook fired) is silent. vr_debug_shots

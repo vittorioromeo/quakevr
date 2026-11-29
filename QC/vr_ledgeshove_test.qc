@@ -1,5 +1,5 @@
 // vr_ledgeshove_test.qc -- vr_agrunt_test 210, on vrclimb: humanoids shoved off a ledge backpedal on their feet to the edge
-// and go over it (vr_knockdown.qc VR_Knockdown_LedgeBackpedal; ROUND24.md, "Shoves off ledges"). A real shove
+// and go over it (vr_knockdown.qc VR_Knockdown_LedgeBackpedal; archive/ROUND24.md, "Shoves off ledges"). A real shove
 // (VR_Bash_Hit) of a grunt on the long ledge (its lip at x 96, its top at z 48, a 240-unit drop into the trench), its back
 // to the lip, at the cells below: one hand, two hands, two hands running into it, each from two distances in the
 // backpedal zone (48, 72: within vr_knockdown_ledge_backpedal_reach 80, which the test sets); then each from 24 (within

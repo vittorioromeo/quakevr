@@ -2,7 +2,7 @@
 """flash_grab_test.py <agent> [mounted|returning|timing|moving|options|gunzone|pergun|clipon|otherweapon|all, comma-separated;
 mounted:A-B the torso turns A..B only, timing:1+timescale0.3 those time scales only]
 
-"Highlighted implies grabbable" for the flashlight (ROUND21.md, "Flashlight: lit but not taken"): in the mock, with
+"Highlighted implies grabbable" for the flashlight (archive/ROUND21.md, "Flashlight: lit but not taken"): in the mock, with
 the torso turned several ways (the head's yaw, the main hand held out or across: the torso faces between the head and
 the hands), the off hand is swept round the lamp and at each spot `vr_flashlight_probe pre` records whether the lamp is
 lit for it; the grip is then pressed from an open, still hand and `vr_flashlight_probe post` records whether it took
@@ -299,7 +299,7 @@ def timing(agent, only=None):
     return ok
 
 
-# Thumbstick locomotion during a trial (ROUND21.md, "Flashlight: grabbing on the move"): the off stick moves (walk,
+# Thumbstick locomotion during a trial (archive/ROUND21.md, "Flashlight: grabbing on the move"): the off stick moves (walk,
 # run, strafe, backwards), the main stick turns (smooth, vr_snap_turn 0). Each trial reverses the move of the one
 # before (facing the other way), so that the player goes back and forth.
 # Each trial starts at vrfiringrange's start (open floor some 300 units round it; setpos turns noclip on, noclip then
@@ -395,7 +395,7 @@ def moving(agent):
 
 
 def options(agent):
-    """The flashlight's leniency settings and its clipping on when let go (ROUND21.md, "grabbing on the move"):
+    """The flashlight's leniency settings and its clipping on when let go (archive/ROUND21.md, "grabbing on the move"):
     vr_flashlight_grab_range (the off hand 6, 12 and 15 cm in front of the lamp (inwards, a hotspot of the game's is nearer), gripped: at 1 only the first is taken, at 2
     all); vr_flashlight_head_range (the held torch moved out from the left temple: the reach that lights the head's zone
     grows with it) and vr_flashlight_auto_head (let go in the zone: on the head with it, home without); the same with

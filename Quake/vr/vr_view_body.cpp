@@ -88,7 +88,7 @@ void dripBlood(const hands::State& s)
 }
 
 // ----------------------------------------------------------------------------
-// The armour's plates on your body (vr_player_plates; ROUND24.md, "The player's armour plates"). The server's word on them
+// The armour's plates on your body (vr_player_plates; archive/ROUND24.md, "The player's armour plates"). The server's word on them
 // (QC vr_playerplates.qc, by QVR_SVC_ARMOR) says which pieces and what colour; here is how they come and go: a piece lost is
 // gone at once (its debris flies from QC), a piece gained comes in over vr_player_plates_morph_time as a gun's other ammo's
 // model does (the alias shader's dissolve, each entity its own morph: plate[0] the settled pieces, the others one change

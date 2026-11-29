@@ -1,6 +1,6 @@
 #pragma once
 
-// vr_selfshot.hpp -- shooting yourself in VR (vr_selfshot; ROUND24.md, "Shooting yourself"). The player's own drawn
+// vr_selfshot.hpp -- shooting yourself in VR (vr_selfshot; archive/ROUND24.md, "Shooting yourself"). The player's own drawn
 // body and hands as capsules (the wounds' hit geometry, vr_wounds.cpp: where an enemy's hit is painted on you), and a
 // segment's first meeting with them: a hand's shots (QC selfhit_segment) and its missiles' flights (SV_PushEntity:
 // VR_SelfShotMove) meet the shooter's own torso, legs, forearms and hands, and his head (round the eyes, current()).

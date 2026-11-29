@@ -1,6 +1,6 @@
 #pragma once
 
-// vr_gunsfx.hpp -- punchier gunfire (ROUND23.md, "Punchier gunfire"; Sound > Gunfire; every part off with vr_gunsfx 0):
+// vr_gunsfx.hpp -- punchier gunfire (archive/ROUND23.md, "Punchier gunfire"; Sound > Gunfire; every part off with vr_gunsfx 0):
 // - A shot (a gun's sound on a weapon channel, the player's or anyone's: S_StartSoundPitch's VR_SndShot) plays layers
 //   with it: a close mechanical one (a hammer, a bolt's tick, a launcher's clunk) and a low thump (vr_gunsfx_layers),
 //   and a tail sized to the room it is fired in (vr_gunsfx_tail: a few rays round it, cached a moment: short and tight

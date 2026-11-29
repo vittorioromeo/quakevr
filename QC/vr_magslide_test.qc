@@ -4,7 +4,7 @@
 //
 // ----------------------------------------------------------------------------
 // Magazines sliding home and out (vr_magslide_test 1; Debug > Tests > Nail Pistol; vr_reload.qc VR_Reload_MagOut*,
-// vr_view.cpp MagSlide, ROUND24.md)
+// vr_view.cpp MagSlide, archive/ROUND24.md)
 // ----------------------------------------------------------------------------
 //
 // Headless, fast mode, a definite end: every check prints "magslide: PASS|FAIL <what>", the run ends on

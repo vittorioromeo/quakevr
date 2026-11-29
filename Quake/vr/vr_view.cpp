@@ -2283,7 +2283,7 @@ void setupHolsters(const hands::State& s, bool queueTexts)
     }
 }
 
-// The grenade pouch (vr_handgrenade; ROUND21.md, "Hand grenades from the back pouch"): vrpouch.mdl (make_pouch.py: +x out
+// The grenade pouch (vr_handgrenade; archive/ROUND21.md, "Hand grenades from the back pouch"): vrpouch.mdl (make_pouch.py: +x out
 // of the body, +z up, its back against the body at the origin) on the belt at the small of the back, facing the body's
 // surface there (straight back without the body), turned by vr_grenade_pouch_pitch/yaw/roll about where the hand
 // reaches for it (the holsters' axes: out, up, and the body's right as "outwards"). Frame 0 full (you have rockets),
@@ -3152,7 +3152,7 @@ void copyLerp(entity_t& to, const entity_t& from)
 void setGunPart(view::ViewEntity& part, const view::ViewEntity& gun, qmodel_t* model, float back)
 {
     // Drawn at the gun's firing frames: their baked kick taken out as the gun's is (else the gun lurched in the hand
-    // mid-stroke, against the programmatic recoil: ROUND23.md, "Starter shotgun: the auto pump's pieces kicked").
+    // mid-stroke, against the programmatic recoil: archive/ROUND23.md, "Starter shotgun: the auto pump's pieces kicked").
     kickcancel::preparePart(model, gun.ent.model);
     part = gun;
     part.ent.model = model;
@@ -6327,7 +6327,7 @@ extern "C" void VR_SetupViewEntities()
         return;
     }
 
-    // (The steps' zones, "view ...": docs/vr-port/ROUND22.md, "View entities: zones and trims".)
+    // (The steps' zones, "view ...": docs/vr-port/archive/ROUND22.md, "View entities: zones and trims".)
     {
         QVR_PROFILE("view finger frames");
         updateFingerFrames();
@@ -6702,7 +6702,7 @@ extern "C" void VR_SetupViewEntities()
         {
             // Nor held back on a prop (vr_box3d_press_back): the game's muzzle is the far end of a melee weapon's line
             // (QC VR_Blow_Points). Held back, it lagged the hand and then caught up at once as the press let go: a blow
-            // at two or three times the hand's speed, a crate broken by one (ROUND22.md, "Crates break from fewer blows").
+            // at two or three times the hand's speed, a crate broken by one (archive/ROUND22.md, "Crates break from fewer blows").
             s.muzzle[hand] -= pressPos[hand];
         }
     }

@@ -7,7 +7,7 @@ per-page view state (cursor, scroll, expanded or collapsed, drafts, which rows a
 
 ## Status (2026-10-15, worktree `bloodfx`, branch `agent/multimenu`)
 
-- **Stage 1 done**: the panel can be grabbed (ROUND22.md, "Moving the menu panel"): a grip with the laser on its frame
+- **Stage 1 done**: the panel can be grabbed (archive/ROUND22.md, "Moving the menu panel"): a grip with the laser on its frame
   (a band just outside it, lit under the laser) takes it at once; on its face (`vr_menu_grab 2`, the default) once the
   hand moves `vr_menu_grab_deadzone` (4 cm) with the grip held, not after a stick push or with the trigger held (the
   sliders' fine modifier, as before). Held, it keeps its place in the laser's frame (kept upright); let go, it stays in
@@ -20,16 +20,16 @@ per-page view state (cursor, scroll, expanded or collapsed, drafts, which rows a
   appeared, its canvas handle: the 2D layer's canvas for now); the grab records the menu it holds. Proven unchanged:
   `menu_vr dump` byte-identical (182 pages, 4719 rows), `menu_coverage.py` PASS, the VR and flat navigation logs
   (keys, laser, mouse, drop-down steps, scroll) identical but the build hash.
-- **Stage 3 done** (branch `agent/multimenu2`; ROUND22.md, "Several menu panels at once"): `instanceCount` 3; the
+- **Stage 3 done** (branch `agent/multimenu2`; archive/ROUND22.md, "Several menu panels at once"): `instanceCount` 3; the
   corner's New Panel (headset only) opens another panel beside the first on the current page; Close Panel (the others'
-  top button) or Back out of a panel's first page closes it; Back to game hides all (shown again as left when the menu opens, also after a map change; only Close Panel closes one; ROUND22.md, "Menu panels kept"). `selectInstance` swaps `m_state`
+  top button) or Back out of a panel's first page closes it; Back to game hides all (shown again as left when the menu opens, also after a map change; only Close Panel closes one; archive/ROUND22.md, "Menu panels kept"). `selectInstance` swaps `m_state`
   and `m_mousex/y` with the instance (the current one is the focused panel); the first panel is the 2D layer's canvas
   (M_Draw draws it whichever is focused), the others draw into their own canvases after the 2D pass (VR_End2D, GPU scope
   "menu panels"), each through `items()` and `VR_Menu_Draw` (wrappers and presets refreshed per panel). The laser tests
   every panel; the nearest it is on is focused (keys, sticks, Back). Quake's menus opened from another panel open on the
   first (`tidyInstances`). One panel at a time (refused elsewhere, title note): Weapon Offsets and parts (Align Sights),
   Body Calibration, Checklist, Retro All Categories, Review Takes/Take, Search, Console, Map Library. `vr_menu_panels`,
-  Debug rows, `Misc/quakevr/menu_panels_test.py`.
+  Debug rows, `menu_panels_test`.
 - **Stage 4 done**: both hands at once (each hand's laser moves the mouse of the panel it is on; one mouse button: a
   second hand's click lets go of the first's), each panel's place remembered for the session from the first panel
   (`vr_menu_panel_remember`, on; the first still opens in front of the head), the first kept placed while others are
@@ -70,7 +70,7 @@ Not settings, so not synced (his scope): cursors, scrolls, drop-downs, help pagi
 into VR Settings' built rows: both panels show it armed), Search's query, the Map Library's filters and picks.
 A page's rows are shared, so a rebuild one panel asks for (Menu Detail, Changed Settings or Search building every
 page) moves every open panel's cursor on that page to its row again, by its label, scroll included (items(); since
-2026-11-19, REVIEW_NEXT_2026-11-18.md finding 12: before, only the asking panel's, and another's cursor kept its index,
+2026-11-19, archive/REVIEW_NEXT_2026-11-18.md finding 12: before, only the asking panel's, and another's cursor kept its index,
 on another setting when rows came or went above it; `Misc/quakevr/menu_anchor_test.sh`).
 
 ## How the menu is held today

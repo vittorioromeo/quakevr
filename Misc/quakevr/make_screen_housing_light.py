@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_screen_housing_light.py -- the lightning gun's ammo screen housing, modelled on v_light.blend (ROUND24.md, "The
+# make_screen_housing_light.py -- the lightning gun's ammo screen housing, modelled on v_light.blend (archive/ROUND24.md, "The
 # lightning gun's ammo screen housing" and its second pass, "trapezoids"; his mockup, kit
 # scratch/mockups/light_housing.webp, and markup, light_trapezoid.webp: a flat bronze plate over the receiver's whole
 # rear end face, the screen a trapezoid slightly sunk into it, two rivets on each side between the window and the

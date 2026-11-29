@@ -2,7 +2,7 @@
 // thing a hand carries weighs and how it is held, keyed by the model it is drawn with (a box's "maps/b_explob.bsp", a
 // gib's "progs/gib1.mdl"). Stored as the weapons' are (a data table; the stand-ins vr_prop_<key>_NN, the player's
 // changes saved in the config; vr_props_version for changes to the shipped defaults) and edited on the
-// Held Object Offsets and Held Object Weights pages (vr_menu_props.inc). See docs/vr-port/ROUND21.md, "Weight: spring
+// Held Object Offsets and Held Object Weights pages (vr_menu_props.inc). See docs/vr-port/archive/ROUND21.md, "Weight: spring
 // model, stamina, held object offsets; explosive boxes" and "Spring only; Weapon Weights and Held Object Weights".
 //
 // Who reads what:
@@ -34,7 +34,7 @@ enum class Key : int
     Count
 };
 
-// Reads quakevr/data/props.txt into the table (every slot's values: the defaults; design review 3, ROUND23.md "Props
+// Reads quakevr/data/props.txt into the table (every slot's values: the defaults; design review 3, archive/ROUND23.md "Props
 // as data"). No cvars: each value has a stand-in cvar_t named vr_prop_<key>_NN (NN = slot + 1) that the menus bind and
 // the config, the console and the QC reach by that name (VR_CvarStandIn, VR_StandInSet; vr_cvars.cpp).
 void registerCvars();

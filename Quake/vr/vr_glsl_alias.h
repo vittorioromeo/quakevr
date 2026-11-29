@@ -454,7 +454,7 @@
 "	}\n" \
 "#endif\n"
 
-// C4y (QUEST_PLAN.md 6ze): the models' plain forms lit at their vertices (QVR_APLAIN_VLIGHT, vr_gl_alias_vlight; the ES
+// C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (QVR_APLAIN_VLIGHT, vr_gl_alias_vlight; the ES
 // profile only, with no shadows or dynamic occlusion; retro lighting keeps its levels, not its blocks): the model's own light times its ambient cube and
 // its occlusion, plus the dynamic lights (the plain loop's falloff and angle, every light tested by its reach; no
 // sheen), worked out per vertex as Quake lit its models, not per pixel. A probe (vr_gl_alias_vlight 0): the early-return
@@ -832,7 +832,7 @@ SPECULAR_AA_FUNCTIONS
 "		{\n" \
 "			int j = findLSB(mask);\n" \
 "			mask ^= 1u << j;\n" \
-"#if defined(QVR_LITE_PLAINLIGHT) && !defined(QVR_PROBE_NOAPLAIN)\n" /* the ES lite form (C4q, QUEST_PLAN.md 6x): plain lights alone */ \
+"#if defined(QVR_LITE_PLAINLIGHT) && !defined(QVR_PROBE_NOAPLAIN)\n" /* the ES lite form (C4q, QUEST_OPTIMISATIONS.md 6x): plain lights alone */ \
 "			{\n" /* (no shadow maps: their code out of the loop, the light's members read one by one; a spot's cone, DarkPlaces' falloff kept) */ \
 "				uint pk = ofs + uint(j);\n" \
 "				if (Lights[pk].shadow.w != 0.)\n" \
@@ -1427,10 +1427,10 @@ QVR_DENT_FUNCTIONS \
 "	}\n" \
 "#endif\n"
 
-// The ES lite form (GL_AliasLiteDefines, C4j; QUEST_PLAN.md 6q): retro lighting (vr_retrolight 0: its frame data all
+// The ES lite form (GL_AliasLiteDefines, C4j; QUEST_OPTIMISATIONS.md 6q): retro lighting (vr_retrolight 0: its frame data all
 // 0, so RetroLight[5].z 0) taken out of main() as constants, as the world's QVR_WORLD_FS_LITE; after every function.
 #define QVR_ALIAS_FS_LITE \
-"#ifdef QVR_ALITE_NORETRO\n" /* vr_gles_define's probe (C4l): the models' retro textures' code out (vr_retro 0; C4m: no safe cut, QUEST_PLAN.md 6t) */ \
+"#ifdef QVR_ALITE_NORETRO\n" /* vr_gles_define's probe (C4l): the models' retro textures' code out (vr_retro 0; C4m: no safe cut, QUEST_OPTIMISATIONS.md 6t) */ \
 "#define RetroBegin(a, b, c, d, e, f, g) Retro = 0\n" \
 "#endif\n" \
 "#ifdef QVR_LITE_NORETROLIGHT\n" \
@@ -1439,7 +1439,7 @@ QVR_DENT_FUNCTIONS \
 "#endif\n" \
 QVR_ALIAS_FS_PLAIN
 
-// The models' plain form (glprogs.alias_plain, C4k; QUEST_PLAN.md 6r): a batch whose every instance leaves a feature off
+// The models' plain form (glprogs.alias_plain, C4k; QUEST_OPTIMISATIONS.md 6r): a batch whose every instance leaves a feature off
 // (vr_render.cpp VR_AliasPlainNeeds: its instance data's switch 0) is drawn by a program without that feature's code, as
 // the lite form does for the settings; Adreno pays for an untaken branch's registers. Each QVR_APLAIN_* one feature:
 // NOSKIN skin tone, gloves, nails, glove shells, forearm tint; NOGLOW hot blades and barrels, power-up and force grab

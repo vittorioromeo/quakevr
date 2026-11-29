@@ -1,4 +1,4 @@
-// vr_teeth.qc -- teeth knocked out (docs/vr-port/ROUND22.md, "More gore"): a hard punch to a humanoid's face (a grunt,
+// vr_teeth.qc -- teeth knocked out (docs/vr-port/archive/ROUND22.md, "More gore"): a hard punch to a humanoid's face (a grunt,
 // an enforcer, a knight or a hell knight, a zombie, Arcane Dimensions' humanoids: VR_Teeth_Humanoid) knocks out small
 // tooth gibs (make_teeth.py's vr_tooth.mdl), more the harder the blow. They are small gibs (vr_smallgibs.qc,
 // VR_SmallGib_SpawnAs's xBrain 2: counted in Most Small Gibs, carried, thrown, fading as the others), but they do not
@@ -8,7 +8,7 @@
 // from the front) with a fist (or with vr_teeth_blunt a blunt thing: a gun's butt, a crowbar, a club, a pommel; never a
 // slap), as hard as vr_teeth_hardness at least (Decapitation's blunt hardness: the hand's speed and the damage,
 // VR_Decap_BluntHardness): up to vr_teeth_per_hit for the hardest, at most vr_teeth_per_enemy from one. A dead one's
-// ragdoll as well (ROUND22.md, "Teeth from ragdolls"): a corpse blow (VR_Corpse_Struck: VR_Teeth_CorpseBlow) on its head
+// ragdoll as well (archive/ROUND22.md, "Teeth from ragdolls"): a corpse blow (VR_Corpse_Struck: VR_Teeth_CorpseBlow) on its head
 // part's face, from the teeth the living one had left (the same entity's .vr_teeth_lost, kept in a saved game).
 // Test: impulse 198 punches the monster spawned last (impulse 241) in the face, as hard as can be; dead, its ragdoll
 // through a corpse blow of the main hand (vr_teeth_blunt 1 if it holds a gun).

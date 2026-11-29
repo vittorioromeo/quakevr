@@ -1380,7 +1380,7 @@ int teleEnds(const Settings& s, const NavClass& c, const dtNavMeshQuery& query, 
     // box's height over that, its wide side the box's width (a crate hatch, a gate over a jump: not for monsters; a
     // gate's trigger is its aperture). An unpaired one that doesn't is a touch link still:
     // the engine leaves the monster to Quake's teleport there (portals' monsterCanStepIn; e1m1's opening is 23 units
-    // over the floor, ROUND25.md "onewaytele").
+    // over the floor, archive/ROUND25.md "onewaytele").
     const glm::vec3 iq = fromRc(in);
     const float slack = r + 8.f;
     if(iq.x < gate.lo.x - slack || iq.x > gate.hi.x + slack || iq.y < gate.lo.y - slack || iq.y > gate.hi.y + slack ||
@@ -4315,7 +4315,7 @@ glm::vec3 approach(edict_t* ent, const NavClass& c, Agent& a, int num, int goalN
     // straight line to him, which through a teleporter points back at the gate: with him just past its exit, that slot
     // lay behind the exit's face, in the wall, and the path's end rounded to the mesh on the walker's own side of the
     // gate: a melee walker (a fist grunt, a dog) seeing him through the gate walked up to it and stood there facing him,
-    // its run in place, for good (ROUND25.md "telesight"). A slot in a wall he stands by does the same.
+    // its run in place, for good (archive/ROUND25.md "telesight"). A slot in a wall he stands by does the same.
     const glm::vec3 goalRc = toRc(goalPos), atRc = toRc(at);
     const float ext[3] = {c.radius + 16.f, 32.f, c.radius + 16.f};
     dtPolyRef ref = 0;

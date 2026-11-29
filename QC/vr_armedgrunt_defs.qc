@@ -269,7 +269,7 @@ void(float d) VR_AGR_GunAxe;                                               // VR
 // Held still (vr_agrunt_freeze: the Grip Editor, the Pose Studio; not the studio's Live subject): no AI, no tug, no blow.
 float(entity g) VR_AG_Still = { return cvar_hget(cvarh_vr_agrunt_freeze) && g.health > 0 && !g.vr_agk_live; };
 
-// Armour for armed humanoids (vr_agarmor.qc; ROUND23.md, "Armour for armed humanoids, P1"): the fields (the engine sends
+// Armour for armed humanoids (vr_agarmor.qc; archive/ROUND23.md, "Armour for armed humanoids, P1"): the fields (the engine sends
 // .vr_ar_type and .vr_ar_mask to the clients: vr_agarmor.cpp) and the hooks combat.qc, weapons.qc and player.qc call.
 .float vr_ar_type;     // 0 none, 1 green, 2 yellow, 3 red
 .float vr_ar_mask;     // the pieces still on (bits: 1 the cuirass, 2 the helmet, 4/8 pauldrons, 16/32 bracers, 64/128 thighs, 256/512 shins; 1024-16384 a beast's own parts, VR_AR_SLOTS)
@@ -292,7 +292,7 @@ float(entity e, float joint) VR_AgArmor_Holds;            // VR_Limb_WearInto: a
 void(entity h) VR_AgArmor_DebrisGrabbed;                  // VR_Carry_Start: a plate's debris taken, its fade put off
 
 #define VR_WP_RIP_SOUND_FILE "vr/pack_rip.wav"
-// Worn backpacks (vr_wornpack.qc; ROUND23.md, "Worn backpacks"; armed ones with a ranged weapon): the fields and the hooks.
+// Worn backpacks (vr_wornpack.qc; archive/ROUND23.md, "Worn backpacks"; armed ones with a ranged weapon): the fields and the hooks.
 .float vr_wp_worn;    // a wearer's: 1 its pack on its back (the engine reads it: its ragdoll made with the pack on its chest)
 .entity vr_wp_pack;   // a wearer's pack (on it or torn off; world: none)
 .float vr_wp_had;     // a wearer's: it was given one (it drops no backpack as it dies)

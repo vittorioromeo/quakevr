@@ -380,7 +380,7 @@ if [ "$mid" -eq $((before + 1)) ] && [ "$after" -eq "$mid" ]; then echo "PASS: d
 else echo "FAIL: diagnostics folders: $before -> $mid -> $after"; fails=$((fails + 1)); fi
 fi
 if want 9; then
-# 9. The vendors' controller profiles (vr_xr_vendor_profiles, ROUND22.md "Menu on any controller"): offered, each
+# 9. The vendors' controller profiles (vr_xr_vendor_profiles, archive/ROUND22.md "Menu on any controller"): offered, each
 # extension enabled and its profile's bindings suggested (with its menu button); vr_xr_vendor_profiles 0: none asked;
 # a runtime turning a path down (FAKEXR_REJECT_PATH): the profile's basic bindings, without the menu button.
 VEXT="XR_BD_controller_interaction,XR_HTC_vive_cosmos_controller_interaction,XR_HTC_vive_focus3_controller_interaction"
@@ -424,7 +424,7 @@ check "$OUT/vendorreject_openxr.txt" "vendor profiles: a path turned down, only 
 check "$LOG" "vendor profiles: every binding but the menu button" "pico_neo3_controller: /user/hand/left/input/menu/click turned down" \
     "pico_neo3_controller: 28 bindings"
 unset FAKEXR_EXTENSIONS
-# 9b. A runtime turning down some of Touch's paths (1.0.1, ROUND22.md "Controls as if another controller": one bad path
+# 9b. A runtime turning down some of Touch's paths (1.0.1, archive/ROUND22.md "Controls as if another controller": one bad path
 # lost the whole profile, and the runtime played Quest controllers as another): the finger sensors turned down, the
 # rest of Touch kept (grips, A/B/X/Y, triggers), the runtime plays the hands as Touch, the game logs the profile and the
 # controller keys. Then every full profile turned down: the simple controller, and the limited-controls warning.
@@ -458,7 +458,7 @@ check "$OUT/guard.log" "gamepad bindings: the VR ones set again" "no grab on (an
     "\"LSHOULDER\" = \"\+graboff\"" "\"RSHOULDER\" = \"\+grabmain\"" "\"LTRIGGER\" = \"\+offhandattack\""
 fi
 if want 10; then
-# 10. The runtime ending the session (FAKEXR_END at xrWaitFrame 150, ROUND22.md "Exit from the runtime's menu"): exit (the
+# 10. The runtime ending the session (FAKEXR_END at xrWaitFrame 150, archive/ROUND22.md "Exit from the runtime's menu"): exit (the
 # player quit the game from SteamVR's dashboard: STOPPING, then EXITING after xrEndSession): the game quits at once
 # (vr_xr_exit_quits 1; the script's own echo never comes), the session and instance destroyed; vr_xr_exit_quits 0: flat;
 # restart (READY again after IDLE): the session begun again, the game in VR; loss and instanceloss: flat, said why.

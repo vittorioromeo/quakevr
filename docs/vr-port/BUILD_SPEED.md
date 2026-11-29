@@ -2,7 +2,7 @@
 
 What a Quake VR build costs on the development PC, where the time goes, what has been done about it and what is left.
 Earlier rounds (the no-LTO dev build, the VR precompiled header, vr_menu.cpp split into page groups, the hot headers
-split): ROUND22.md "Build speed" (three sections) and ROUND24.md "Build speed: the hot headers split". Grep them.
+split): archive/ROUND22.md "Build speed" (three sections) and archive/ROUND24.md "Build speed: the hot headers split". Grep them.
 
 ## The build
 

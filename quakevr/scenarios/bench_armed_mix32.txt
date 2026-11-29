@@ -1,5 +1,5 @@
 # Benchmark scene (Misc/quakevr/bench/qvrbench.py, BENCHMARKS.md): not a checklist test; places only.
-# bench_armed_mix16's 16 (two rows nearer) and 16 more behind them (PERF_1102.md: the cost of each extra one).
+# bench_armed_mix16's 16 (two rows nearer) and 16 more behind them (archive/PERF_1102.md: the cost of each extra one).
 title Benchmark: 32 armed humanoids, mixed loadouts (knights, death knights, three disarmed)
 map vrtesthall
 god
