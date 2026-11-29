@@ -211,6 +211,11 @@ void restartVr()
     {
         i.info = []() -> const char* { return "(missing Ironwail option)"; };
     }
+    // Its own setting (ironwailrows; menu.c M_Options_Cvars): the row's cvar as on our rows (its changed mark, Reset This
+    // Page, Changed Settings, Search by the cvar's name, its mode by the cvar), the others its row sets with it: rowCvars.
+    // None: a screen's link or an action (Display, Key Setup, Reset Controls...), its help saying what it opens or does.
+    cvar_t* vars[rowCvarsMax];
+    i.cvar = n >= 0 && M_Options_Cvars(n, vars, rowCvarsMax) > 0 ? vars[0] : nullptr;
     return i;
 }
 
@@ -2176,6 +2181,48 @@ bool changedSetting(const cvar_t& var)
     return !sameSettingValue(var.string, var.default_string); // (the config's test: changed here is a line there)
 }
 
+// The settings a row changes (ironwailrows): its cvar; one of Ironwail's options (Item::Classic) every cvar its row sets
+// (menu.c M_Options_Cvars: Always Run's three, Menu and HUD Scale's four...), its own first (its item.cvar); none for an
+// action, a screen's link or a key's row.
+[[nodiscard]] int rowCvars(const Item& item, cvar_t* (&out)[rowCvarsMax])
+{
+    if(item.kind == Item::Classic)
+    {
+        return item.arg >= 0 ? M_Options_Cvars(item.arg, out, rowCvarsMax) : 0;
+    }
+    if(!item.cvar || item.kind == Item::Action)
+    {
+        return 0;
+    }
+    out[0] = item.cvar;
+    return 1;
+}
+
+// A row's "changed" mark (a * by its label), Changed Settings' and Reset This Page's test: one of its settings changed.
+bool rowChanged(const Item& item)
+{
+    cvar_t* vars[rowCvarsMax];
+    const int n = rowCvars(item, vars);
+    return za::anyOf(vars, vars + n, [](const cvar_t* v) { return changedSetting(*v); });
+}
+
+// Reset This Page on one row: its changed settings back to their defaults (not a remote server's rule); the count reset.
+int resetRow(const Item& item)
+{
+    cvar_t* vars[rowCvarsMax];
+    const int n = rowCvars(item, vars);
+    int reset = 0;
+    for(int k = 0; k < n; k++)
+    {
+        if(changedSetting(*vars[k]) && !serverrules::locked(vars[k]))
+        {
+            Cvar_SetQuick(vars[k], vars[k]->default_string);
+            reset++;
+        }
+    }
+    return reset;
+}
+
 // Reset This Page (the footer): armed by a first press, done by a second within 3 seconds (MenuInstance::resetArmed*).
 
 // The pages of one weapon's or prop's settings (the held one's values; their own resets too, Reset This Weapon...):
@@ -3231,9 +3278,14 @@ void resetAll()
         }
         for(const Item& item : items(p))
         {
-            if(item.cvar && item.kind != Item::Action && !wrapperCvar(*item.cvar))
+            cvar_t* vars[rowCvarsMax];
+            const int nv = rowCvars(item, vars); // (one of Ironwail's options on these pages: every setting its row sets)
+            for(int k = 0; k < nv; k++)
             {
-                reset.pushBack(item.cvar);
+                if(!wrapperCvar(*vars[k]))
+                {
+                    reset.pushBack(vars[k]);
+                }
             }
         }
     }
@@ -3272,11 +3324,7 @@ void resetThisPage()
     int n = 0;
     for(const Item& item : items(ui().page))
     {
-        if(item.cvar && item.kind != Item::Action && changedSetting(*item.cvar) && !serverrules::locked(item.cvar))
-        {
-            Cvar_SetQuick(item.cvar, item.cvar->default_string);
-            n++;
-        }
+        n += resetRow(item); // (one of Ironwail's options: every setting its row changes)
     }
     Con_Printf("VR: %s: %d setting%s back to %s default\n", pages[ui().page].title, n, n == 1 ? "" : "s", n == 1 ? "its" : "their");
     if(slotPage(PageRef::at(ui().page)))
@@ -3309,7 +3357,7 @@ za::Vector<Item> pageChanged()
         for(const Item& item : items(p))
         {
             // (A weapon's or prop's value: under its name, below.)
-            if(!item.cvar || item.kind == Item::Action || !changedSetting(*item.cvar) || wrapperCvar(*item.cvar) ||
+            if(!item.cvar || item.kind == Item::Action || !rowChanged(item) || wrapperCvar(*item.cvar) ||
                 slotValue(*item.cvar) ||
                 za::anyOf(seen.begin(), seen.end(), [&](const cvar_t* v) { return v == item.cvar; }))
             {
@@ -4863,7 +4911,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     // unfolded; the selected row's bar from its label to its value's end.
     const int dim = item.look == Item::Normal ? 8 : letterSize(item);
     const int labelX = midPos - 28 - dim * static_cast<int>(ZA_STRLEN(item.label));
-    const bool marked = item.cvar && item.kind != Item::Action && changedSetting(*item.cvar);
+    const bool marked = rowChanged(item);
     const int y8 = y + (fullHeight(item) - 8) / 2; // (the widgets' own size: sliders, switches, key rows)
     y += (fullHeight(item) - dim) / 2;
     int right = midPos;

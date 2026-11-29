@@ -198,6 +198,7 @@ void continueRowsTest_f();   // vr_continue_rows_test: Continue on Select Campai
 void flashTest_f();          // vr_menu_flash_test: a Search result's row flashed and centred
 void presetCycleTest_f();    // vr_menu_preset_cycle_test: the preset rows (Comfort, Handedness, Gore) step both ways, never stuck on Custom
 void filterTest_f();         // vr_menu_filter_test: the settings pages' filter panel (vr_menu_filter.inc)
+void ironwailTest_f();       // vr_menu_ironwail_test: Ironwail's options as our rows (changed mark, Reset This Page, Search)
 void filter_f();             // vr_menu_filter [text]: the page shown filtered (none: cleared), FILTER| line
 void searchFilterTest_f();   // vr_menu_search_filter_test: Search's filter row (Both, Cvars, Tunables)
 void quickMenuTest_f();      // vr_menu_quick_test: the main menu's rows, the corner's names, the scrollbar (menuquick)
