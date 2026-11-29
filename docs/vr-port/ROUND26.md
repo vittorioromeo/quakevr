@@ -9366,6 +9366,39 @@ openFromAnywhere(PageMain); the bind setup's Back with a pad: openMenu(m_vr) fal
 rows step +1 on a click, Item::Classic has no range to drag), lists what removing the Mods screen touches, and has a table of
 all 387 rows (2 remove, 7 to Advanced, 27 retag, 20 merge, 1 to check, 41 tooltips missing, each with a one-line proposal).
 Evidence: each cvar's readers, and a flat run's menu_vr dump / menu_vr modes. Open: his decisions on the merges, then a fixes worker.
+
+## weaponfix: the Crystal Lance beside AD's Plasma Gun; the Defender's shotgun checked (branch agent/weaponfix, 2026-11-30)
+
+His words (2026-11-30): "spawning both a crystal lance and an AD plasma gun with the toolgun in the same map results in the AD
+plasma gun becoming a crystal lance upon pickup. They should act as independent weapons"; "the defender shotgun doesn't have
+a 2H grip pose and RMB doesn't trigger the zoom mode that other similar weapons support".
+
+- **Cause (Lance vs Plasma Gun):** both are the lightning gun (WID_LIGHTNING) with a tag on the weapon's record: the Lance
+  `wi_dwvar` 2 (Dwell), the Plasma Gun `wi_adup` ad_IT_UPGRADE_LG (AD). Since variantowned (2026-11-24) a player who owns the
+  Lance has every lightning gun record he holds made the Lance (vr_weaponinst.qc `WeaponInst_Owned`: every hand/holster path
+  and PlayerPostThink's per-frame `WeaponInst_OwnedSync`), clearing the record's AD upgrade ("one or the other"). The
+  toolgun's Plasma Gun is a prop (`AD_UpgradeProp`), taken by the hand: no `AD_UpgradeGiven` (which disowns the variant), so
+  the owned Lance won and the Plasma Gun became a Lance. The Rotary Shotgun vs the Widowmaker (both the super shotgun) had
+  the same clash.
+- **Fix (QC, held back: branch `agent/weaponfix-qc`):** `WeaponInst_Owned` leaves a record carrying its kind's AD upgrade
+  (`wi_adup & AD_UpgradeFor(wid)`) as it is: its own weapon, never the variant. Plain lightning guns still become the owned
+  Lance (his variantowned decision); a Plasma Gun pickup still disowns the Lance for later plain guns (newest wins), and a
+  Lance still carried owns it back. Saves, level changes and MP need nothing new: both tags already ride on the record
+  (parm64/parm76, the record's fields). Held on its own branch by the brief's QuakeC switch rule (qcswitch had not landed on
+  origin/next): after the switch the same one-line guard goes into the C++ `WeaponInst_Owned` under Quake/game/.
+- **Test:** vr_ad_test 226 (dw_test.qc `DW_CoexistTest`, "dwcoexist: N passed, M failed"; in dwell_weapons_test.sh): the
+  toolgun's Lance and Plasma Gun laid as props and taken by the hands in either order, the Plasma Gun holstered (immersive)
+  and drawn back, each record checked as taken and 4 frames on with its drawn model. Needs Dwell's data in the base dir and
+  `-game ad`. 20/0 with the fix; 13/7 without it (the bug reproduced). vr_ad_test 231 (dwowned) 18/0.
+- **Defender's shotgun (not reproduced, nothing changed):** its rows match the other AD soldiers' guns everywhere: weapons.txt
+  slot 28 (`#adv34`) holds the same hotspots (hs1 a grip, hs2 the cup), 2H keys and `fsight_mode 1` as slots 27 (rocket,
+  grenade, plasma rifle) and 29 (centurion); the armed holds (vr_agholds.inc: two-handed, the rifle's pose), the gun table
+  and the sight line (learnt from its mesh, like the others) too. Probes, AD's data on `start`: flat-screen, RMB
+  (`vr_flat_aim 1`) zooms the Defender's gun exactly as the rocket launcher's and the centurion's (fov 59.34, `flatsightcheck
+  ... zoom t 1.00`); VR mock, the off hand put on hotspot 0 or 1 and gripping takes the two-handed grip on all three
+  (`vr_debug_2h_grip 2`: "off hand took it"). One difference seen, common to every AD soldier's gun and not the Defender's
+  alone: in flat-screen play the stance's free hand never goes onto them (`flatsight: ... grip none held 0`), where our
+  rocket launcher's does (`grip hotspot held 1`). Needs his exact steps (how the gun came to him, VR or flat, which hand).
 ## elitefade: dead elites lose their marker and dye pulse over 1.5 s (branch agent/elitefade, 2026-11-29)
 
 His words 2026-11-30: dead elite enemies should lose their glow and marker effects, smoothly, over 1.5 s after death.
