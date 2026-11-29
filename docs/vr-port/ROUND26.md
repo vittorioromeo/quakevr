@@ -9038,3 +9038,34 @@ His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus
   re-wrap at 320 wide and back): 31/0 in VR and flatscreen (`-flatscreenmode`), ends on its verdict line.
 - **Open**: a Debug menu entry for `con_view test` (left out: menu pages are other workers' this round); the laser on
   the drop-down console in VR (vr_menuui.cpp's pointer drives only the menus).
+
+## crouchads: crouched on the sights, the support arm hangs down again, upright untouched (branch agent/crouchads, 2026-11-30)
+
+His words (2026-11-30): "a regression in the flatscreen crouch ADS pose ... the elbow/arms are all crooked and in unnatural
+positions." Found by crouchlean (its section, "crouchads"): first person crouched on the sights, the left (support) upper
+arm pointed straight up, 174 deg off down, the elbow 8.6 units over the shoulder.
+- Cause: not the hand. The off hand's up is the same upright and crouched (-0.88 0.44 0.18). solveArm builds the elbow's
+  pole (down, out, back; the tuck, the spread, the wrist's ease) in the chest's axes, and crouched the trunk leans 46 deg
+  forward (solveTorso's `axis`: vr_body_crouch_tilt and the squat's floor; upright 11 deg, the look's share and the
+  stance lean). The chest's down then points down and back and its back up: both nearly along an arm reaching forward and
+  up to the sights. Projected across that arm (twoBone), the body's pole left only a little up and out, and the hand's
+  term (vr_body_elbow_hand) turned what was left over the shoulder. Hence "elbow_hand 0 fixes it" (66 deg) and "crouch
+  pose strength 0 fixes it" (a shallower lean). Seen from outside the sights pose (seenAds) replaces the pole: natural,
+  and unchanged by this.
+- Fix (vr_avatar.cpp): solveTorso keeps the turn that takes the crouched trunk's lean back out (`Body::unlean`: about
+  the hips' sideways tilt, as deep as the crouch, `depthUnder(top)`), and solveArm's elbow axes are the chest's with it
+  taken out; the clavicle still follows the chest. Crouched, the elbow's axes are the upright chest's exactly (0.09 0.15
+  0.98 both ways): the upright arm, lower. Every body (the shared solver): the flat one, a headset's crouch, seats,
+  other players' copies. Lying and sliding have no lean (`lean` times 1 - lying): untouched.
+- Numbers (vr_flatcrouchads_test, first person; bend / elbow over the shoulder / upper arm off down): crouched left before
+  118.4 / +8.56 / 174.2, after 118.4 / -3.39 / 66.8 (upright 106.8 / -4.40 / 59.2); crouched right 136.8 / +0.19 / 91.3
+  before, 136.8 / +0.13 / 90.9 after. Upright before and after: 106.78 / -4.40 / 59.24 and 141.01 / -2.26 / 74.75,
+  identical (the poles to 2 decimals too). Third person (vr_flat_tp 1): every line identical, the pictures 0 pixels apart.
+  Seat 2 (coop, seat_join 0; `vr_flatcrouchads_test seat`): 4/0, and seat 2's own tile crouched no longer has the arm
+  across it.
+- Tests: vr_flatcrouchads_test 4/0 (was 2/2), seat 4/0, vr_flat_tp 1 4/0; flatslide_test.sh 24/4 (the known 4: the lean
+  head shot, the three keys); flatgrablimb 10/0 (one run 9/1, its known chest-case part pick).
+- Pictures: scratch/crouchads_fp_before_after.png (top before, bottom after; each upright then crouched),
+  crouchads_{before,after}_tp.png, crouchads_seat_before_after.png.
+- Open: a headset player crouched with the hands up at the face now gets the upright elbow axes too (elbows down, not
+  back and up); no VR test measures crouched arms.
