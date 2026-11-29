@@ -102,13 +102,13 @@ def main():
                    key=os.path.getmtime) if os.path.isdir(shots_dir) else []
     if len(files) != 6:
         print("flatscale: %d shots, 6 expected: FAIL" % len(files))
-        print("flatscale: 0 passed, 1 failed")
+        print("flatscale_check: 0 passed, 1 failed")
         return 1
     shots = [load(f) for f in files]
     w, h = shots[0][0], shots[0][1]
     if any(s[0] != w or s[1] != h for s in shots):
         print("flatscale: the shots' sizes differ: FAIL")
-        print("flatscale: 0 passed, 1 failed")
+        print("flatscale_check: 0 passed, 1 failed")
         return 1
     if len(sys.argv) > 2:
         crops(sys.argv[2], shots)
@@ -137,7 +137,7 @@ def main():
     check("NIS sharper than Bilinear", sharp[4] > sharp[2] * 1.04, "%.2f vs %.2f" % (sharp[4], sharp[2]))
     check("1.5 sharper than 0.5 Bilinear", sharp[5] > sharp[2], "%.2f vs %.2f" % (sharp[5], sharp[2]))
     passed = sum(1 for r in results if r)
-    print("flatscale: %d passed, %d failed" % (passed, len(results) - passed))
+    print("flatscale_check: %d passed, %d failed" % (passed, len(results) - passed))
     return 0 if passed == len(results) else 1
 
 

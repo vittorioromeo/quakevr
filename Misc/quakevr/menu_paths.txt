@@ -233,17 +233,16 @@ contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphic
 |0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
 |0|Options - Display and Graphics|View Bob|Options > Display and Graphics > View Bob
 |0|Options - Display and Graphics|Recoil|Options > Display and Graphics > Recoil
-|0|Options - Display and Graphics|Desktop Render Scale|Options > Display and Graphics > Desktop Render Scale
 vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
 vr_light_contrast|0|Options - Display and Graphics|Light Contrast|Options > Display and Graphics > Light Contrast
-vr_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
+vr_flat_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
 vr_dynres|0|Options - Display and Graphics|Dynamic Resolution|Options > Display and Graphics > Dynamic Resolution
 vr_dynres_target|1|Options - Display and Graphics|Dynamic GPU Budget|Options > Display and Graphics > Dynamic GPU Budget
 vr_dynres_min|0|Options - Display and Graphics|Dynamic Lowest Scale|Options > Display and Graphics > Dynamic Lowest Scale
 vr_dynres_min_fight|1|Options - Display and Graphics|Dynamic Lowest in Fights|Options > Display and Graphics > Dynamic Lowest in Fights
 vr_dynres_max|1|Options - Display and Graphics|Dynamic Highest Scale|Options > Display and Graphics > Dynamic Highest Scale
-vr_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
-vr_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
+vr_flat_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
+vr_flat_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
 vr_foveated|0|Options - Display and Graphics|Foveated Rendering|Options > Display and Graphics > Foveated Rendering
 vr_foveated_gaze|1|Options - Display and Graphics|Eye-Tracked Foveation|Options > Display and Graphics > Eye-Tracked Foveation
 vr_xr_foveation|0|Options - Display and Graphics|Quest Foveation|Options > Display and Graphics > Quest Foveation
@@ -6302,6 +6301,8 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Options > Deb
 |2|Debug - Tools|Pick the First Map|Advanced Options > Debug > Tools > Pick the First Map
 |2|Debug - Tools|Search Flash Test|Advanced Options > Debug > Tools > Search Flash Test
 |2|Debug - Tools|Preset Row Cycle Test|Advanced Options > Debug > Tools > Preset Row Cycle Test
+|2|Debug - Tools|Floating Keyboard Test|Advanced Options > Debug > Tools > Floating Keyboard Test
+|2|Debug - Tools|Reset Keyboard Place|Advanced Options > Debug > Tools > Reset Keyboard Place
 |2|Debug - Tools|Search Filter Test|Advanced Options > Debug > Tools > Search Filter Test
 |2|Debug - Tools|Main Menu, Corner and Scrollbar Test|Advanced Options > Debug > Tools > Main Menu, Corner and Scrollbar Test
 |2|Debug - Tools|Menu Layout Test|Advanced Options > Debug > Tools > Menu Layout Test
