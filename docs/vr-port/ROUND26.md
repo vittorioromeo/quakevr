@@ -9521,6 +9521,48 @@ Follows "elite2", "elite3", "elitefix".
 - The "overkilled" grunt was not gibbed (its health -1 and its whole body after 400-point world hits and two corpse hits):
   a head gib keeps its edict and look, so it fades the same way, but no run here showed one.
 - Files: vr_humlook.cpp/.hpp, vr_main.cpp (testFrame), vr_tunables*.inc, vr_menu_debug.inc, Misc/quakevr/elitefade_test.sh.
+
+## menusearch: a filter panel right of the scrollbar on every settings page; suggestions, Expand/Collapse All, Grey/Hide the other mode (branch agent/menusearch, 2026-11-29)
+
+His items 5 and 6 (kit fb1127n/words_1130e.md). New `Quake/vr/vr_menu_filter.inc` (included by vr_menu_help.inc after the
+Map Library's), on every VR settings page (not Search, the Console page or the Map Library, which have their own boxes),
+in the headset and on the flat screen's VR-style panel:
+- **The panel**: a box right of the scrollbar's column (menu x 412, 150 wide where the canvas has room, 104 at least; else
+  none and the page's text is dropped), from the rows' top, under the status box, above the zoom buttons, no taller than it
+  needs; `menu::contentRightBelow` covers it, so the logo keeps clear (narrower where needed). vr_menu_filter_panel 1
+  (archived; 0: no panel, a letter opens Search as before).
+- **Typing**: the floating keyboard (its bar says "Filter: ..."; Search's history row shared), a desktop keyboard (the
+  page takes text: VR_Menu_TextEntry NOPOPUP) or the flat gamepad's keyboard (shown on these pages only after X or a
+  click on the box: vr_keyboard_flat 1 would otherwise cover every page). Backspace takes a letter off, Escape clears the
+  text first (flat too: `menu::escapeLocal`), the box's x clears it. Each page keeps its own text while the game runs.
+- **Filtering**: Search's match (`searchScore`, now with `byPath` false here: the label, the help, the cvar's name, fuzzy;
+  not the pages above, which every row of a page shares). Rows that do not match get `Item::hidden` (no height, no gap, not
+  stepped to, not drawn); a header stays while a row of its section is shown, and shows its whole section when it matches
+  itself; a row of buttons is shown whole; a folded section's matches are shown (the folds come back with the text
+  cleared). The best row here is selected as you type. A row put under the cursor from elsewhere (a path, Search) is kept
+  shown (`filterKeepCursor`).
+- **Suggestions** (item 6): under the box, "N here, M in submenus", then the best matches here and in the pages below this
+  one (Search's index, built on the first letter; the pages below by `homeOf`), best first, the first lit; each with "on
+  this page" or its path. A click: a row here selected (flashed, centred); a submenu's opens its page on its row (Search's
+  `openEntry`, Back goes up the tree). Enter with nothing matched here opens the best.
+- **Expand all / Collapse all**: every section of the page (vr_menu_folded). **Flat only: / VR only: Grey | Hide**: the
+  other mode's rows (menumerge's tags) greyed as before or left out (vr_menu_other_mode 0/1, archived); a header whose
+  rows are all left out goes too.
+- Debug: `vr_menu_filter [text]` (the page shown filtered, a FILTER| line), Debug > Tests > Filter Panel Test.
+- **Test**: `vr_menu_filter_test` (Debug > Tests): Menu Look filtered by "gap" typed as a keyboard types (every shown row
+  matches, every hidden one does not, no lonely header, the best row selected, suggestions sorted, an exact label first),
+  Backspace, Escape, Collapse All (mouse), Expand All (the laser in the headset), Options' root: Hide / Grey, "fold anim":
+  the best suggestion in a submenu (Fold Animation Time, under Advanced Options > HUD and Menus > Menu Look) clicked opens
+  its page on its row, back on the root its text kept, Enter opens the best. VR 23/0, flat 23/0. Also run: vr_keyboard_test
+  VR 41/0, flat (vr_keyboard_flat 2) 30/0; menu_layout_test VR 23/0, flat 24/0; menu_quick VR 17/0, flat 17/0;
+  vr_menu_search_filter_test 11/0; menu_flat_panel_test 30/1: its "vr: RESET back to the shipped size" fails with or
+  without this branch's panel (the main menu, no panel): with vr_keyboard 0 the laser's zoom reset works, so the floating
+  keyboard below the panel at vr_menu_scale 0.4 takes the laser aimed at RESET (vrkeyboard's; not fixed here).
+- Pictures: scratch/menusearch_vr.png (headset: Options' root filtered by "turn", Menu Look by "gap"),
+  scratch/menusearch_flat.png (flat: the root by "turn", Menu Look with the other mode hidden).
+- Open: the sticks do not reach the panel (laser, mouse, keyboard and X only); submenu suggestions do not honour Hide
+  (Search's index has no mode tags); the panel's state is shared by every menu panel (New Panel); with many matches the
+  count says so ("578 in submenus" for "turn": Search's fuzzy help match).
 ## adflatgrip: flat play's free hand holds every AD soldier's gun two-handed (branch agent/adflatgrip, 2026-11-30)
 
 His words (2026-11-30): "the defender shotgun doesn't have a 2H grip pose and RMB doesn't trigger the zoom mode that other

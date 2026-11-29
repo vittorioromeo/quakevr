@@ -261,6 +261,10 @@ struct Item
     // In a folded section (vr_menu_fold; set on the built page by applyFolds, vr_menu.cpp): no height, not reached by
     // the cursor's steps; selected anyway (a path, Search, menu_vr), its section unfolds.
     bool folded{false};
+    // Left out by the page's filter panel (its text matches nothing of it, or the other mode's rows hidden:
+    // vr_menu_other_mode; set on the built page by applyFilter, vr_menu_filter.inc): no height, no gap, not reached by
+    // the cursor's steps, not drawn. A header too, when nothing of its section is shown.
+    bool hidden{false};
 
     // An icon picker (iconPicker(): a cycle; vr_menu_icons.inc; archive/ROUND25.md, "iconpick"): one picture a choice (`icons`,
     // as many as `choices`), side by side under the label, each choice's name under its picture; the picked one lit,

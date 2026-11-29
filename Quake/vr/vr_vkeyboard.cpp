@@ -276,12 +276,16 @@ void layoutKeys()
     {
         case menu::TextField::Console: return KindConsole;
         case menu::TextField::Maps: return KindMaps;
-        default: return KindSearch; // (a page without a field: a letter opens Search)
+        default: return KindSearch; // (a page without a field: a letter opens Search; a filter panel's box: Search's history)
     }
 }
 
 [[nodiscard]] menu::TextField kindField(int kind)
 {
+    if(kind == KindSearch && menu::textField() == menu::TextField::Filter)
+    {
+        return menu::TextField::Filter; // (a settings page's filter panel: Search's kind, its history shared)
+    }
     return kind == KindConsole ? menu::TextField::Console : kind == KindMaps ? menu::TextField::Maps : menu::TextField::Search;
 }
 
@@ -422,7 +426,7 @@ void trackField()
 {
     const bool console = consoleDown();
     const menu::TextField field = console ? menu::TextField::None : menu::textField();
-    const bool hasField = field == menu::TextField::Search || field == menu::TextField::Maps;
+    const bool hasField = field == menu::TextField::Search || field == menu::TextField::Maps || field == menu::TextField::Filter;
     const int kind = hasField ? (field == menu::TextField::Maps ? KindMaps : KindSearch) : -1;
     if(kind != kb.lastKind)
     {
@@ -872,7 +876,9 @@ void drawImage()
         const za::String text = menu::fieldText(kindField(kind));
         const int fit = 32; // (clear of the grip mark and the minimize toggle)
         const int n = static_cast<int>(text.size());
-        q_snprintf(title, sizeof(title), "%s: %s%s", kind == KindConsole ? "Console" : kind == KindMaps ? "Maps" : "Search",
+        const bool filter = !consoleDown() && menu::textField() == menu::TextField::Filter;
+        q_snprintf(title, sizeof(title), "%s: %s%s",
+            kind == KindConsole ? "Console" : kind == KindMaps ? "Maps" : filter ? "Filter" : "Search",
             n > fit ? ".." : "", text.cStr() + (n > fit ? n - fit : 0));
     }
     else
@@ -968,7 +974,8 @@ void drawImage()
 {
     const int mode = static_cast<int>(vr_keyboard_flat.value);
     return vr_keyboard.value != 0.f && !VR_IsActive() && key_dest == key_menu && m_state != m_none &&
-           menu::textField() != menu::TextField::None && (mode >= 2 || (mode == 1 && IN_GamepadLastUsed()));
+           menu::textField() != menu::TextField::None && (mode >= 2 || (mode == 1 && IN_GamepadLastUsed())) &&
+           (menu::textField() != menu::TextField::Filter || menu::filterKeyboardWanted()); // (a filter panel: X shows it)
 }
 
 // Flat: vr_keyboard_flat_size of the window's width (no taller than 40% of it), centred at its foot, moved by

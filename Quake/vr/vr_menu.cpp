@@ -229,6 +229,7 @@ void restartVr()
 }
 
 void stampMode(Item& item, int page); // (below rowMode: a built row's mode tag)
+void applyFilter(int page, za::Vector<Item>& list); // (vr_menu_filter.inc: the filter panel's rows left out)
 void navSyncTop();
 
 [[nodiscard]] Item cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices)
@@ -2361,7 +2362,7 @@ void applyFolds(int page, za::Vector<Item>& list)
 // section's header while sections fold.
 [[nodiscard]] bool navigable(const Item& item)
 {
-    return item.kind == Item::Header ? foldsOn(ui().page) : selectable(item) && !item.folded;
+    return !item.hidden && (item.kind == Item::Header ? foldsOn(ui().page) : selectable(item) && !item.folded);
 }
 
 // The header above row `i` (-1: none).
@@ -2611,6 +2612,7 @@ void applyFolds(int page, za::Vector<Item>& list)
         }
     }
     applyFolds(page, built[page]);
+    applyFilter(page, built[page]);
     // Once the page is shown again (the menu reopened on it, its cursor restored): the cursor on Apply or Undo.
     if(page == pageIndex(pageWofsSights) && weaponOffsetsSightFocus && key_dest == key_menu && m_state == m_vr &&
         page == qvr::menu::currentPage())
@@ -2868,6 +2870,10 @@ void consoleEdges(float& left, float& right);
 
 [[nodiscard]] int rowHeight(const za::Vector<Item>& list, int i)
 {
+    if(list[i].hidden)
+    {
+        return 0; // (left out by the filter panel)
+    }
     const float open = list[i].kind == Item::Header ? 1.f : rowOpen(list, i);
     return open >= 1.f ? fullHeight(list[i]) : static_cast<int>(za::round(static_cast<float>(fullHeight(list[i])) * open));
 }
@@ -2877,6 +2883,10 @@ void consoleEdges(float& left, float& right);
 [[nodiscard]] int rowGap(const za::Vector<Item>& list, int i)
 {
     const Item& item = list[i];
+    if(item.hidden)
+    {
+        return 0;
+    }
     if(item.kind == Item::Header)
     {
         return item.look == Item::Minor ? static_cast<int>(za::round(static_cast<float>(sectionGap()) * lookScale(item)))
@@ -3021,7 +3031,7 @@ void stepFolds(int page, const za::Vector<Item>& list)
 {
     for(int i = 0; i < static_cast<int>(list.size()); i++)
     {
-        if(selectable(list[i]) && !list[i].folded)
+        if(selectable(list[i]) && !list[i].folded && !list[i].hidden)
         {
             return i;
         }
@@ -3077,7 +3087,7 @@ bool wheelScroll(const za::Vector<Item>& list, int dir)
             break;
         }
         s = t;
-        if(list[s].kind == Item::Header || rowHeight(list, s) > 0)
+        if((list[s].kind == Item::Header && !list[s].hidden) || rowHeight(list, s) > 0)
         {
             moved++;
         }
@@ -6713,6 +6723,11 @@ extern "C" void VR_Menu_Draw()
     int& cursor = ui().cursors[ui().page];
     int& scroll = ui().scrolls[ui().page];
 
+    // A row the filter panel leaves out selected (a menu path, Search, menu_vr <page> <row>): kept shown.
+    if(filterKeepCursor(list, cursor))
+    {
+        (void)items(ui().page); // (the rows marked again)
+    }
     // A setting selected in a folded section (a menu path, Search, menu_vr <page> <row>): its section unfolds.
     if(cursor < static_cast<int>(list.size()) && list[cursor].folded && list[cursor].kind != Item::Header)
     {
@@ -6794,9 +6809,9 @@ extern "C" void VR_Menu_Draw()
     const bool rowSelected = !menuui::toolbarFocused();
     for(int i = scroll; i < n && i < scroll + rows; i++)
     {
-        if(list[i].kind != Item::Header && rowHeight(list, i) <= 0)
+        if(list[i].hidden || (list[i].kind != Item::Header && rowHeight(list, i) <= 0))
         {
-            continue; // (folded)
+            continue; // (folded, or left out by the filter panel)
         }
         if(i == ui().flashRow && ui().flashPage == ui().page)
         {
@@ -6810,7 +6825,7 @@ extern "C" void VR_Menu_Draw()
         ui().scrollbarX = q_min(midPos + 188, static_cast<int>(glcanvas.right) - 16);
         // Hovered (the laser or the mouse in its column, as a click takes it) or dragged: it looks so (VR_MenuDrawTextBox).
         const int trackBottom = l.listTop + 8 * trackRows(list);
-        const bool hovered = m_mousex >= ui().scrollbarX - 8 && m_mousey >= l.listTop && m_mousey < trackBottom;
+        const bool hovered = onScrollColumn(m_mousex) && m_mousey >= l.listTop && m_mousey < trackBottom;
         VR_MenuScrollbarState(ui().scrollGrab ? 2 : hovered ? 1 : 0, l.listTop, trackBottom);
         M_DrawTextBox(ui().scrollbarX - 4, l.listTop + y - 4, 0, height - 1);
     }
@@ -6828,7 +6843,8 @@ extern "C" void VR_Menu_Draw()
         }
     }
 
-    drawDropDown(); // over the rows and the help
+    drawFilterPanel(); // right of the scrollbar (vr_menu_filter.inc)
+    drawDropDown(); // over the rows, the help and the filter panel
 
     if(cursor < n && list[cursor].cvar)
     {
@@ -6883,13 +6899,17 @@ extern "C" void VR_Menu_Key(int key, int repeat)
     {
         return;
     }
+    if(filterKey(key))
+    {
+        return; // (the filter panel's: vr_menu_filter.inc)
+    }
 
     // A section's header while sections fold: Enter, a click or the trigger folds or unfolds it; left folds, right
     // unfolds.
     if(cursor < static_cast<int>(list.size()) && list[cursor].kind == Item::Header && foldsOn(ui().page))
     {
         int barY, barHeight;
-        const bool onBar = m_mousex >= ui().scrollbarX - 8 && scrollbar(list, barY, barHeight);
+        const bool onBar = onScrollColumn(m_mousex) && scrollbar(list, barY, barHeight);
         const bool click = key == K_MOUSE1 && !onBar && rowAt(m_mousey) == cursor;
         if(click || key == K_LEFTARROW || key == K_RIGHTARROW || key == K_ENTER || key == K_KP_ENTER || key == K_ABUTTON)
         {
@@ -6978,7 +6998,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
 
         case K_MOUSE1:
             // On the scrollbar: it is dragged.
-            if(int y, height; m_mousex >= ui().scrollbarX - 8 && scrollbar(list, y, height))
+            if(int y, height; onScrollColumn(m_mousex) && scrollbar(list, y, height))
             {
                 ui().scrollGrab = true;
                 scrollTo(m_mousey);
@@ -7077,11 +7097,16 @@ extern "C" void VR_Menu_Char(int key)
     {
         mapsTypeIn(static_cast<char>(key));
     }
+    if(key >= 32 && key < 127 && filterActive())
+    {
+        filterType(static_cast<char>(key)); // (the filter panel's box)
+    }
 }
 
 extern "C" int VR_Menu_TextEntry()
 {
-    return ui().page == pageIndex(pageSearch) || ui().page == pageIndex(pageConsole) || ui().page == pageIndex(pageMaps)
+    const bool filter = filterActive();
+    return ui().page == pageIndex(pageSearch) || ui().page == pageIndex(pageConsole) || ui().page == pageIndex(pageMaps) || filter
                ? TEXTMODE_NOPOPUP
                : TEXTMODE_OFF; // (the page's own keyboard)
 }
@@ -7127,6 +7152,11 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
             setSliderAt(list[cursor], cx);
         }
         return;
+    }
+
+    if(filterMouse(cx, cy))
+    {
+        return; // (over the filter panel: its part lit, the rows left alone)
     }
 
     iconRowMouse(list, cx, cy); // (over an icon picker: the picture under it outlined)
