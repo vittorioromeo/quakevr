@@ -2544,6 +2544,7 @@ extern "C" void VR_Init()
     seat::registerViewCommands(); // vr_seat_view_test (splitview: what each seat draws of the others)
     seat::registerMenuCommands();   // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerSyncCommands();   // vr_seat_sync_test (splitsync)
+    seat::registerLocalCommands();  // vr_seat_local_test (seatlocal: the seat matrix)
     seat::registerJoinCommands();   // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);

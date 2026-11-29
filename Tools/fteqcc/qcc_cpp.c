@@ -420,7 +420,9 @@ static int cg_callee (int s)
 
 static const char *cg_fnname (int fn)
 {
-	return strings + cg_df[fn].s_name;
+	// (builtins have no name in the progs' function table with -O3: the compiler's own name then)
+	const char *n = strings + cg_df[fn].s_name;
+	return *n || !functions[fn].name ? n : functions[fn].name;
 }
 
 // ---- one statement ----
@@ -556,6 +558,7 @@ static void cg_statement (cgbuf_t *b, int s)
 	cb_puts (b, "\n");
 }
 
+enum { CG_TARGET = 1, CG_LIVE = 2 }; // (cg_function's per-statement flags)
 static int cg_isjump (int op) { return op == 49 || op == 50 || op == 61; }
 static int cg_endsblock (int op) { return cg_isjump (op) || (op >= 51 && op <= 59) || op == 0 || op == 43; }
 
@@ -572,32 +575,66 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 	if (cg_ldecl.p)
 		cg_ldecl.p[0] = 0;
 
+	// Which statements run (CG_LIVE: reached from the entry by falling through or a jump) and which are jump targets
+	// of those (CG_TARGET: a label). Statements no path reaches (QuakeC's implicit `return` after an explicit one,
+	// code after a `return` in a block, and jumps out of such code) are left out, so the C++ has no unreachable code
+	// (MSVC C4702) and no unused labels; they never run, so nothing the VM does changes.
 	for (s = first; s < end; s++)
 		label[s] = 0;
-	for (s = first; s < end; s++)
 	{
-		const int op = (int)cg_st[s].op;
-		int t = -1;
-		if (op == 49 || op == 50)
-			t = s + (int)cg_st[s].b;
-		else if (op == 61)
-			t = s + (int)cg_st[s].a;
-		if (t >= 0)
+		int *stack = (int *)malloc (sizeof (int) * (size_t)(end - first + 1)), sp = 0;
+		label[first] |= CG_LIVE;
+		stack[sp++] = first;
+		while (sp)
 		{
-			if (t < first || t >= end)
+			const int at = stack[--sp];
+			const int op = (int)cg_st[at].op;
+			int next[2], nn = 0, k;
+			if (op == 49 || op == 50)
 			{
-				externs->Printf ("qcc_cpp: %s: jump out of the function at statement %d\n", cg_fnname (fn), s);
-				cg_errors++;
+				next[nn++] = at + 1;
+				next[nn++] = at + (int)cg_st[at].b;
 			}
-			else
-				label[t] = 1;
+			else if (op == 61)
+				next[nn++] = at + (int)cg_st[at].a;
+			else if (op != 0 && op != 43)
+				next[nn++] = at + 1;
+			for (k = 0; k < nn; k++)
+			{
+				const int t = next[k];
+				const int jump = (op == 49 || op == 50) ? k == 1 : op == 61;
+				if (t < first || t >= end)
+				{
+					if (jump || t != end) // (falling off the end: the next function's code, an error below)
+					{
+						externs->Printf ("qcc_cpp: %s: jump out of the function at statement %d\n", cg_fnname (fn), at);
+						cg_errors++;
+					}
+					else
+					{
+						externs->Printf ("qcc_cpp: %s: runs past its last statement\n", cg_fnname (fn));
+						cg_errors++;
+					}
+					continue;
+				}
+				if (jump)
+					label[t] |= CG_TARGET;
+				if (!(label[t] & CG_LIVE))
+				{
+					label[t] |= CG_LIVE;
+					stack[sp++] = t;
+				}
+			}
 		}
+		free (stack);
 	}
 	cg_loadsrc (fname);
 	blockstart = 1;
 	for (s = first; s < end; s++)
 	{
 		const int line = (int)statements[s].linenum;
+		if (!(label[s] & CG_LIVE))
+			continue;
 		if (line != lastline && line > 0)
 		{
 			lastline = line;
@@ -608,7 +645,7 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 				cb_puts (&body, "\n");
 			}
 		}
-		if (label[s])
+		if (label[s] & CG_TARGET)
 		{
 			cb_printf (&body, "s%d:\n", s);
 			blockstart = 1;
@@ -616,7 +653,7 @@ static void cg_function (cgbuf_t *out, int fn, int first, int end, unsigned char
 		if (blockstart)
 		{
 			int e = s + 1;
-			while (e < end && !label[e] && !cg_endsblock ((int)cg_st[e - 1].op))
+			while (e < end && !(label[e] & CG_TARGET) && !cg_endsblock ((int)cg_st[e - 1].op))
 				e++;
 			cb_printf (&body, "\tQCPP_COUNT(%d, %d);\n", e - s, s);
 			blockstart = 0;

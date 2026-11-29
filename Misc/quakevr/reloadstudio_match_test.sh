@@ -25,7 +25,7 @@ for GUN in $GUNS; do
         gl) GIVE="impulse 158; give r 50; wait20; +attack; wait300; -attack; wait20" ;;
         px) GIVE="impulse 159; give r 50; wait20; +attack; wait300; -attack; wait20" ;;
         rl) GIVE="impulse 160; give r 50; wait20; +attack; wait400; -attack; wait20" ;;
-        rv) GIVE="vr_test_give_wid 31; impulse 149; give s 50; wait80; $SHOT; $SHOT" ;;
+        rv) GIVE="vr_test_give_wid 31; impulse 149; give s 50; wait80; $SHOT; $SHOT; $SHOT; $SHOT; $SHOT; $SHOT" ;; # (all six spent: the lock shows a full cylinder emptied)
     esac
     bash $KIT/run.sh $AGENT -ExtraArgs -flatscreenmode -Script "$BASE; $GIVE; vr_reloadstudio matchtest" \
         -QuitOn "^reloadstudio_match: [0-9]+ passed" -Timeout 150 -Filter "^reloadstudio_match" > "$S/$GUN.log" 2>&1
