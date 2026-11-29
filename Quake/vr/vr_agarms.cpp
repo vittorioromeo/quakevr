@@ -905,7 +905,7 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
             return nullptr;
         }
         sd.grip.pos = handMid[s] / static_cast<float>(sd.hand.size());
-        sd.grip.rot = spec.gunRot;
+        sd.grip.rot = spec.gripRot[s];
         sd.handBone = 0;
         for(int b = 1; b < ragdoll::maxBones; b++)
         {

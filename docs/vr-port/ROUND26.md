@@ -7426,7 +7426,45 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+## grabfix: flat H grabs ragdolls again, by the limb on the crosshair (branch agent/grabfix, 2026-11-29)
 
+His words (flat feedback 2026-11-29, item 3): "The grab button (default H) functionality seems to have regressed. I am having
+trouble grabbing enemy ragdolls from their limbs, even if I crouch near them. Is there a problem with my config, or is this a
+real bug?" A real bug, two of them; not his config (it sets no grab cvar: his reach is the shipped 0.65 m, his own value promoted
+2026-11-26).
+- **Regression** (dualreload, fa8bc78ed, 2026-11-28): its test aid "impulse 96 empties every holster" (weapons.qc, inside
+  `#ifdef QVR_TESTS`, so in every build with the tests: his) sat before flat H's handler and took impulse 96, H's Toggle
+  press: H grabbed nothing and emptied his holsters. Now impulse 148 (free; dualreload_test.sh, dualreload_strip.sh,
+  mp_test.py's dual reload case follow). H's Hold mode (97/98) was never affected.
+- **The limb**: with the press reaching the grab again, the part taken was the one nearest the point where the crosshair
+  enters the ragdoll's box (flathold2), often the torso or an arm for a leg or the head aimed at. Now the crosshair's ray is
+  cast on beyond that point against the parts (the physgun's `physgunRay`, shared as `box3d::detail::rayPart`): the part it
+  meets first is the first hand's, the other hand takes the part nearest that point (not the same one). Missing every part,
+  as before. The reach is unchanged (the box's point within `vr_flat_grab_reach`, the part within it + 24 units).
+  QC `ragdollgrabreach` gets the aim (the builtin's 8th, optional argument; `VR_FlatGrab_TakeRagdoll`).
+- **Debug aid**: `vr_ragdoll_aim <part> [units]` (Debug > World and Physics: "Aim at the Nearest Ragdoll's Arm"): the view
+  turned at the middle of the nearest ragdoll's part named so, standing that far from it first; prints the part and the one
+  first on the crosshair.
+- **Test**: `Misc/quakevr/flatgrablimb_test.sh <tree>`: a dead grunt, standing and crouched 26 units level from the part
+  (just past the body box), H on an upper arm, a shin, the head, the chest, a forearm, a thigh: each takes the part aimed at or
+  the one first on the crosshair, the aimed one itself in at least 4 of 8. Before: 0 of 8 took anything (the impulse), then 1 of
+  8 the right part (the box's nearest). After: 10/0, merged 10/0 (the part aimed at itself 4-8 of 8 between runs: the ragdoll lands a
+  little differently each run, and another part may lie over the middle of the one aimed at).
+- Open: the old ROUND26 dualreload section still says impulse 96 (left as written).
+
+## splitopts: splitscreen players use the game's own menus; per-player preferences by one flag (branch agent/splitopts, 2026-11-29)
+
+His splitscreen items 2 and 5 (and 7) of 2026-11-29; details in SPLITSCREEN.md section 41.
+
+- The bespoke seat menu is gone: the seat that opens the menu owns it (its tile, its pad, its preferences current);
+  window/machine rows greyed for seats 2-4; Quit leaves the seat; one menu at a time.
+- CVAR_SEATPREF: QVR_PREF and QVR_OWN imply it, plus the engine's player settings and the player's own menu pages; the
+  player effects hue (and every effect it tints) is each player's. The swap runs differing callbacks; sights reload per
+  tile lazily.
+- Tests: seat_opts_test 39/0 (N = 2, 3, 4), seat_menu_test 52/0, seat_look_test 19/0, seat_bind_test 14/0,
+  seat_padlabels_test 4/0, split_join_test 113/0.
+- Open: with 4 seats a tile also gains some of another seat's hue (that player in view with his effects, probably;
+  not chased). The flat sights reload their skins per tile when two seats' sight colours differ (a few small skins).
 ## seatlocal: "the local player" per seat in splitscreen (branch agent/seatlocal, 2026-11-29)
 
 His splitscreen items 1, 3, 4, 6 (and 7: "fix them systematically"). One class: code meaning "the local player" read one
@@ -7540,6 +7578,53 @@ the current IK offers"); change the subject's wielded weapon (poses that suit on
   of it. New QC `VR_DazzleStudio_Held` (its test).
 - **Open**: `vr_agrunt_test 232` is 19/4 with the shipped dazzle.txt (his promoted tweaks move the hands from where the
   test expects them; 23/0 with an empty dazzle file, so not this branch's): the test should run on zero tweaks.
+## adrigs: AD's death guard and crossbow knight in the Rig Studio: one hand frame per hand, the death guard's pump grip, the Grips tab's Second Grip (branch agent/adrigs, 2026-11-29)
+
+His words (2026-11-29): tweaks on one AD knight's rig didn't give the same pose on the other; the death guard's off hand
+didn't take the shotgun's pump (On the Gun put it on the handle); the Grips tab's global Second Grip tweaks did nothing
+on the death guard. His log: he was editing the AD Knight kind's Pose Studio keys (401000, 401010, 417xxx, 418xxx) in
+the Rig Studio, and its Main grip (`vr_agrunt_grips "4 * 0 ..."`); his rig2anim is empty (no Rig Studio poses).
+- **Rig differences found** (`quakevr/rigs/vrdguard.rig2.txt` vs `vrdcrossbow.rig2.txt`; QC rows 4/5): same 20 bones,
+  names, parents, joint types and limits; the bodies are one mesh vertex for vertex (the first 544 vertices; edge lengths
+  within a median 0.91-1.03, AD's re-pose is not rigid: its arms squashed up to 20-30%). Different: (1) **each hand's
+  grip frame**: agarms turned both hands' grip frames as the model's own rest weapon (Spec::gunRot): the death guard's
+  sword, the crossbow knight's crossbow, so one shared grip (the kind's) turned a gun differently in each one's hand
+  (and on the death guard's hanging left hand the sword's turn was no grip at all: the pump wanted a 91-degree wrist);
+  (2) **arm bones** from AD's ragdoll seeds: death guard upper arm/forearm 6.5/11.1 (right), 6.4/11.2 (left); crossbow
+  knight 10.1/4.9 (right: its elbow joint sits mid-forearm) and 8.6/12.0 (left); the mesh's own joints there (each joint
+  by the rigid fit of the body's vertices round it, `scratch/adrigs_map.py`): right 5.9/7.9, left 5.8/11.8; (3) rest
+  poses: the crossbow knight's torso twisted (its head 1.8 units further left of its shoulders' middle, its rest 40 degrees
+  side-on turned square), its shoulders 1 back and 1.6 left (QC's fit_shift already lands the poses' shoulders on each);
+  (4) bone frames (neutral/fwd/side) the same construction on both, the hinge axes from each one's rest bend. The Rig
+  Studio's own keys (rig2anim, Swing/Twist in each bone's frame) are shared already (adrigshare).
+- **Fixed (1), shared path**: `ArmedRig::handFrom` / `handTurn` and `agarms::Spec::gripRot[2]` (vr_hitreact_internal.hpp,
+  vr_hitreact_arms.cpp specOf, vr_agarms.cpp): a hand's grip frame may be carried from another row's model through the
+  hand's vertices (rigid fit, rms 0.25-0.29). Each hand from the rest pose where that hand truly holds a weapon: the right
+  from the death guard's sword (the crossbow knight's right takes it), the left from the crossbow knight's crossbow front
+  (the death guard's left takes it). New dev command `vr_agarms_handframes` measures them (both models in the map) and
+  prints the numbers to paste. Now one gun sits in either one's hand exactly alike (0.0 degrees apart, every gun), so his
+  Main grip tweak and every AD Knight key mean the same on both.
+- **Item 2** (the pump): cause (1): the death guard's left grip frame. With the left frame from the crossbow knight's
+  crossbow front, the death guard's wrist on the pump is 34-49 degrees (was 91-100) and with his keys it takes the pump on
+  every gun (reach 0.33 of his arm). The shipped AD Knight keys hold the gun further out than the death guard's left arm
+  reaches (reach 1.12 of his arm with the stretch, limit 0.97): his own keys bring it in. Every kind x every 2H gun
+  (shotgun, super shotgun, nailgun, super nailgun, laser rifle, grenade launcher): grunt, enforcer, death knight, death
+  guard, crossbow knight on the second grip; **the knight is not** (his wrist 92-107 degrees past the 90 limit with his
+  Second row: open, his kind's Second row needs a new search).
+- **Item 3** (Grips tab Second Grip): applied correctly (gripRigidOf -> secondAt), but only while the off hand holds the
+  second grip; on the death guard it never did (item 2), so nothing moved. Now it moves both AD knights' off hands by the
+  amount set (test: 2 units forward, every AD hand moved 2.0).
+- **Not done (item 1's arms)**: the elbows still differ (right 66 vs 145 degrees, left 34 vs 83 on the same key): the
+  crossbow knight's arm bones (above, (2)). Fix proposal: rebuild `vrdcrossbow.rig2.txt` with its arm joints at the mesh's
+  own joints (make_rig2.py DCROSSBOW_SKELETON; mapped values from `scratch/adrigs_map.py`), then retarget the poses' hand
+  places by arm length (its QC fit_scale against the death guard's) so one key gives the same angles; its right forearm is
+  shorter in AD's mesh (7.9 vs 11.1), so exact angles need that scale per arm. Not built (budget; a regen changes its
+  weights and vr_rig2_check numbers: wants its own run).
+- **Test**: new `vr_adrigs_test` / `vr_adrigs_test check`, `Misc/quakevr/adrigs_test.sh <tree>` (needs AD; scene
+  `adrigs_twohand`: every armed kind with each 2H gun; fixture `quakevr/adrigs_test_poses.cfg`: his AD Knight keys):
+  the hands' turns death guard vs crossbow knight, each off hand on its second grip (the knight printed, not counted),
+  the Second Grip global moving the AD off hands: `adrigs: 59 passed, 0 failed`; the elbows printed (open).
+- Screenshot (low-res: his game was up): `scratch/adrigs_dguard_shotgun_after.png` (the scene's AD knights with guns).
 ## qcprep: tonight's QuakeC -> C++ conversion prepared, nothing converted (branch agent/qcprep, 2026-11-29)
 
 His words (2026-11-29): a complete QuakeC removal and C++ conversion overnight; prepare as much as possible while he

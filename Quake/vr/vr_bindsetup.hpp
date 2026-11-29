@@ -6,7 +6,7 @@
 // vr_input.cpp, in_sdl.c), so configs keep working. Pictures and anchors: Misc/quakevr/make_controller_art.py.
 // Splitscreen (split20, docs/vr-port/SPLITSCREEN.md): each seat's screen is its own and edits its own bindings (Key_Seat:
 // a seat 2-4's pad has its own bind table, saved per seat by vr_seat.cpp's seat_bind lines); seat 1 opens it from the
-// full menu, a seat 2-4 from its own seat menu (openInSeat: drawn in its tile, its pad's picture, "Player N").
+// menu, a seat 2-4 from the menu it opened (splitopts: the same screen in its tile, its pad's picture, "Player N").
 
 #pragma once
 
@@ -57,12 +57,6 @@ enum class Model : unsigned char
 // mouse: no controller in use): the caller opens the keyboard's page instead (VR_BindSetup_Open: Options > Controls).
 [[nodiscard]] bool open(Model model = Model::Count);
 
-// split20: a seat 2-4's own screen (the current seat's), opened from its seat menu (vr_seatmenu.cpp): drawn in its tile
-// over the seat menu (seatDraw, the seat's pass) and driven by its pad (seatKey: false once Back shut it). False for seat 1.
-[[nodiscard]] bool openInSeat();
-[[nodiscard]] bool seatScreenOpen();
-void seatDraw();
-[[nodiscard]] bool seatKey(int key);
 [[nodiscard]] int cursorKey(); // the current seat's screen: the selected button's key (-1: none; vr_seat_bind_test)
 
 // split21 labels: what gamepad button `key` does for the current seat, named as this screen names it with a gamepad shown

@@ -5547,7 +5547,7 @@ def mpsync_hands(s, a, eb):
 
 def dualreload(s):
     """(dualreload, 2026-11-28) The dual reload as a remote flat-screen client: a listen host A, B (flat-screen) remote
-    through the proxy, every holster of B emptied (impulse 96), a shotgun in each hand fired empty, R: the server holsters
+    through the proxy, every holster of B emptied (impulse 148), a shotgun in each hand fired empty, R: the server holsters
     one, reloads the other by the procedural reload, trades them, reloads the second and draws the first back (`flat dual
     reload: end (done ...)`: each gun in its own hand, full, the rounds the same), and B's own client drew the trips to the
     holsters from the server's bits (`flatreload: off hand at the hip`)."""
@@ -5558,7 +5558,7 @@ def dualreload(s):
     srv.cmd("developer 1; vr_flat_proc_reload 1; vr_flat_dual_reload 1; vr_flat_autoreload 0")
     b.cmd("vr_flat_autoreload 0; vr_flat_holsters 1; vr_flat_reload_debug 1")
     put_at(srv, b, eb, OPEN_SPOT, 90)
-    b.cmd("impulse 96")
+    b.cmd("impulse 148")
     server_time_past(srv, server_time(srv) + 0.1)
     b.cmd("impulse 174")
     server_time_past(srv, server_time(srv) + 0.1)

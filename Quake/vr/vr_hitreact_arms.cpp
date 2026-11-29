@@ -378,12 +378,122 @@ bool specOf(const ArmedRig& a, const ragdoll::Rig& rig, const aliashdr_t* hdr, a
     const glm::vec3 rear = (mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunRear[0]) + mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunRear[1])) * 0.5f;
     const glm::vec3 muzzle = (mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunMuzzle[0]) + mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunMuzzle[1])) * 0.5f;
     s.gunRot = frameRot(muzzle - rear, mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunTop) - mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunBottom));
+    for(int side = 0; side < 2; side++)
+    {
+        // (a hand's frame carried from another row's model: vr_agarms_handframes' numbers; an identity left there means
+        // none measured yet: its own rest gun's)
+        const float* q = a.handTurn[side];
+        const bool carried = a.handFrom[side] >= 0 && !(q[0] == 1.f && q[1] == 0.f && q[2] == 0.f && q[3] == 0.f);
+        s.gripRot[side] = carried ? glm::normalize(glm::quat{q[0], q[1], q[2], q[3]}) : s.gunRot;
+    }
     s.isGun = isGunOf;
     s.row = &a;
     s.torsoSides = a.torsoSides;
     s.twistShare = a.twistShare;
     s.wristMore = a.wristMore;
     return true;
+}
+
+namespace
+{
+// The rotation r with b - cb ~ r (a - ca) over matched points (the polar factor of their cross-covariance, by Higham's
+// iteration: no SVD at hand); rms its fit's.
+[[nodiscard]] glm::quat rigidTurn(const glm::vec3* a, const glm::vec3* b, int n, float& rms)
+{
+    glm::vec3 ca{0.f}, cb{0.f};
+    for(int i = 0; i < n; i++)
+    {
+        ca += a[i];
+        cb += b[i];
+    }
+    ca /= static_cast<float>(za::max(n, 1));
+    cb /= static_cast<float>(za::max(n, 1));
+    glm::mat3 m{0.f};
+    for(int i = 0; i < n; i++)
+    {
+        m += glm::outerProduct(b[i] - cb, a[i] - ca);
+    }
+    for(int k = 0; k < 60 && glm::abs(glm::determinant(m)) > 1e-9f; k++)
+    {
+        m = 0.5f * (m + glm::inverse(glm::transpose(m)));
+    }
+    const glm::quat r = glm::normalize(glm::quat_cast(m));
+    float sum = 0.f;
+    for(int i = 0; i < n; i++)
+    {
+        const glm::vec3 d = r * (a[i] - ca) + cb - b[i];
+        sum += glm::dot(d, d);
+    }
+    rms = za::sqrt(sum / static_cast<float>(za::max(n, 1)));
+    return r;
+}
+} // namespace
+
+// vr_agarms_handframes (adrigs): each row's hand frames carried from another row's model (ArmedRig::handFrom), measured
+// with both models in the map: that model's rest gun's turn (its Spec::gunRot) carried by the rigid fit of this hand's
+// vertices (its rig's hand bone's, the same vertices on both: one body) from that model's rest to this one's; prints the
+// handTurn numbers to paste into armedRigs and the fit's rms.
+void handFrames_f()
+{
+    const auto modelOfRow = [](int row) -> qmodel_t* {
+        for(int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
+        {
+            if(armedRigOf(cl.model_precache[i]) == &armedRigs[row])
+            {
+                return cl.model_precache[i];
+            }
+        }
+        return nullptr;
+    };
+    for(const ArmedRig& a : armedRigs)
+    {
+        const int row = static_cast<int>(&a - armedRigs);
+        for(int side = 0; side < 2; side++)
+        {
+            if(a.handFrom[side] < 0)
+            {
+                continue;
+            }
+            qmodel_t* to = modelOfRow(row);
+            qmodel_t* from = modelOfRow(a.handFrom[side]);
+            const ragdoll::Rig* rigTo = to ? ragdoll::rigFor(to) : nullptr;
+            const ragdoll::Rig* rigFrom = from ? ragdoll::rigFor(from) : nullptr;
+            const auto* hTo = to ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(to))) : nullptr;
+            const auto* hFrom = from ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(from))) : nullptr;
+            agarms::Spec sFrom;
+            if(!rigTo || !rigFrom || !hTo || !hFrom || !specOf(armedRigs[a.handFrom[side]], *rigFrom, hFrom, sFrom))
+            {
+                Con_Printf("agarms handframes: row %d %s hand: its model or row %d's not in this map\n", row,
+                    side ? "left" : "right", a.handFrom[side]);
+                continue;
+            }
+            mdldequant::prepare(to);
+            mdldequant::prepare(from);
+            const int hand = boneNamed(*rigTo, side ? "hand_l" : "hand_r");
+            constexpr int maxPts = 256;
+            glm::vec3 pa[maxPts], pb[maxPts];
+            int n = 0;
+            for(int v = 0; v < rigTo->numVerts && v < hFrom->numverts && n < maxPts; v++)
+            {
+                if(hand >= 0 && rigTo->vertBone[static_cast<za::SizeT>(v)] == hand)
+                {
+                    pa[n] = mdldequant::modelVertex(hFrom, 0, 0, 0.f, v);
+                    pb[n] = mdldequant::modelVertex(hTo, 0, 0, 0.f, v);
+                    n++;
+                }
+            }
+            if(n < 4)
+            {
+                Con_Printf("agarms handframes: row %d %s hand: %d vertices on its hand bone\n", row, side ? "left" : "right", n);
+                continue;
+            }
+            float rms = 0.f;
+            const glm::quat r = rigidTurn(pa, pb, n, rms);
+            const glm::quat q = glm::normalize(r * sFrom.gripRot[side]);
+            Con_Printf("agarms handframes: row %d %s hand from row %d (%d vertices, rms %.2f): {%.4ff, %.4ff, %.4ff, %.4ff}\n",
+                row, side ? "left" : "right", a.handFrom[side], n, rms, q.w, q.x, q.y, q.z);
+        }
+    }
 }
 
 } // namespace hitreact_detail

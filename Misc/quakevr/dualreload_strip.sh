@@ -6,7 +6,7 @@
 # Composed 2 a row into <worktree>/scratch/dualreload_strip.png; ends on the dual reload's end line.
 AGENT=${1:?agent}
 source "$(dirname "$0")/qvrtest.sh"
-BASE="map vrtesthall; god; notarget; developer 1; vr_flat_autoreload 0; vr_flat_proc_reload 1; vr_flat_holsters 1; vr_flat_dual_reload 1; crosshair 0; wait5; setpos 0 300 25 0 90 0; wait5; impulse 96; wait2"
+BASE="map vrtesthall; god; notarget; developer 1; vr_flat_autoreload 0; vr_flat_proc_reload 1; vr_flat_holsters 1; vr_flat_dual_reload 1; crosshair 0; wait5; setpos 0 300 25 0 90 0; wait5; impulse 148; wait2"
 GIVE="impulse 174; wait5; impulse 154; wait5; give s 100; wait10; +attack; +offhandattack; wait300; -attack; -offhandattack; wait20; setpos 0 300 25 35 90 0; wait10"
 R="vr_mock_key r down; wait2; vr_mock_key r up"
 # (frames after R: put 0-18, first reload 18-157, pause 157-179, swap 179-197, second reload 197-336, pause 336-358, draw

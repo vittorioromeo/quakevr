@@ -15,6 +15,9 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
@@ -227,6 +230,90 @@ void ragdollActiveList_f()
                "ragdoll-frames, %.4f ms each)\n",
         driven, static_cast<double>(vr_ragdoll_active.value), frames ? ms / frames : 0.0, frames, calls,
         calls ? ms / calls : 0.0);
+}
+
+// vr_ragdoll_aim <part> [units]: turns player 1's view (flat play's crosshair) at the middle of the part of the nearest
+// ragdoll whose name holds <part> (arm, forearm, leg, head, chest...), first standing him `units` from it level if given,
+// and prints the part, where it is and how far from the eye (Debug > World and Physics; flatgrablimb_test.sh).
+void ragdollAim_f()
+{
+    if(!sv.active || !world || Cmd_Argc() < 2)
+    {
+        Con_Printf("vr_ragdoll_aim <part>: no Box3D world or no part named\n");
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t* player = progs::localPlayer();
+    if(!player)
+    {
+        return;
+    }
+    glm::vec3 eye = vec(player->v.origin) + vec(player->v.view_ofs);
+    if(const int f = progs::fields().headpos; f >= 0 && progs::fieldVec(player, f) != glm::vec3{0.f})
+    {
+        eye = progs::fieldVec(player, f);
+    }
+    const char* want = Cmd_Argv(1);
+    int bestNum = -1, bestPart = -1;
+    float bestD = 1e30f;
+    glm::vec3 bestAt{0.f};
+    const char* bestName = "";
+    const RagdollBodies* bestRag = nullptr;
+    for(const RagdollBodies& r : world->ragdolls)
+    {
+        if(r.num <= 0 || !r.rig)
+        {
+            continue;
+        }
+        for(int b = 0; b < r.count; b++)
+        {
+            if(partCut(r, b) || !ZA_STRSTR(r.rig->bones[b].name, want))
+            {
+                continue;
+            }
+            const glm::vec3 c = world->toU(b3Body_GetWorldCenter(r.body[static_cast<za::SizeT>(b)]));
+            if(const float d = glm::distance(c, eye); d < bestD)
+            {
+                bestD = d;
+                bestNum = r.num;
+                bestPart = b;
+                bestAt = c;
+                bestName = r.rig->bones[b].name;
+                bestRag = &r;
+            }
+        }
+    }
+    if(bestNum < 0)
+    {
+        Con_Printf("ragdoll aim: no ragdoll part named *%s*\n", want);
+        return;
+    }
+    if(Cmd_Argc() > 2)
+    {
+        // (vr_ragdoll_aim <part> <units>: first stand him that far from it, level, on his side of it.)
+        const float standOff = Q_atof(Cmd_Argv(2));
+        glm::vec3 away = vec(player->v.origin) - bestAt;
+        away.z = 0.f;
+        const float len = glm::length(away);
+        away = len > 0.01f ? away / len : glm::vec3{0.f, -1.f, 0.f};
+        const glm::vec3 shift = glm::vec3{bestAt.x + away.x * standOff, bestAt.y + away.y * standOff, player->v.origin[2]} -
+                                vec(player->v.origin);
+        player->v.origin[0] += shift.x;
+        player->v.origin[1] += shift.y;
+        SV_LinkEdict(player, false);
+        eye += shift;
+    }
+    const glm::vec3 d = bestAt - eye;
+    const float level = za::sqrt(d.x * d.x + d.y * d.y);
+    cl.viewangles[YAW] = za::atan2(d.y, d.x) / geom::deg;
+    cl.viewangles[PITCH] = -za::atan2(d.z, za::max(level, 1e-3f)) / geom::deg;
+    cl.viewangles[ROLL] = 0.f;
+    // (What the crosshair meets first: another part lying over the one aimed at, sometimes.)
+    b3Vec3 hit;
+    const float len = glm::length(d);
+    const int first = len > 0.01f ? rayPart(*bestRag, eye, d / len, len + 64.f, hit) : -1;
+    Con_Printf("ragdoll aim: %d part %d %s (first on the crosshair %s), %.1f u from the eye, %.1f level, %.1f below\n", bestNum,
+        bestPart, bestName, first >= 0 ? bestRag->rig->bones[first].name : "none", len, level, -d.z);
 }
 
 // vr_ragdoll_env_hit [speed]: each dying hand holding on (a wall, a ledge: vr_ragdoll_active_env) struck as a shot strikes
