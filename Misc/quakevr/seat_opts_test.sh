@@ -1,5 +1,5 @@
 #!/bin/bash
-# seat_opts_test.sh <agent> [seat counts] -- splitopts (docs/vr-port/SPLITSCREEN.md section 40; Quake/vr/vr_seatopts_test.cpp
+# seat_opts_test.sh <agent> [seat counts] -- splitopts (docs/vr-port/SPLITSCREEN.md section 41; Quake/vr/vr_seatopts_test.cpp
 # vr_seat_opts_test): his splitscreen items 2 and 5 of 2026-11-29, headless, fast mode, flatscreen, coop e1m1, maxplayers
 # 4, for each seat count (default "2 3 4"): seat 2 opens the game's own Player Appearance and Colours pages (its tile, its
 # pad) and changes Body Build and the Player Effects Hue: seat 2's alone; every seat its own hue, each tile drawn in it.

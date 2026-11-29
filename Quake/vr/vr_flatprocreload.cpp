@@ -47,6 +47,7 @@
 #include "vr_cvars.hpp"
 #include "vr_engine.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatreload.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_geom.hpp"
 #include "vr_held.hpp"
@@ -107,6 +108,9 @@ struct Trip
     bool fromAsLock{false};      // reloadstudio4: the key's start is the lock's (the keys before it played to their ends, in order)
     int prevKey{-1};             // reloadstudio4: the key before (-1: none, or never applied) and the shares it got to
     float prevT{0.f}, prevGt{0.f};
+    float startOpen{0.f};        // reloadstudio5: the gun's open pose share (before its ease) taken over at the trip's start
+    bool firstKey{false};        // reloadstudio5: the key playing is the trip's first (the grip's let-go goes with it)
+    float attachFrom{0.f};       // reloadstudio5: the drawn free hand's share on the drawn gun at the key's start (attachAt)
     Offsets from;                // the key's start
     Offsets last;                // the hands as applied last
     bool takeSent{false};        // impulse 99 went for this key
@@ -134,6 +138,7 @@ struct ProcState
     bool bitUp[2]{false, false}; // the server's procedural bit for each hand's gun, last frame
     int gunHand{HAND_MAIN};      // the hand whose gun is posed (the trip's, the lock's)
     Offsets gunNow;              // the gun as posed this frame (apply; the report)
+    glm::vec3 tracePouch{0.f};   // reloadstudio5: the pouch off the player as a Pouch key last targeted it (body frame; posetrace)
     double lastTime{-1e9};
     // The port as last measured (the gun hand's frame: forward, left, up), and its opening's way.
     glm::vec3 portIn{0.f};
@@ -500,6 +505,9 @@ void keyGun(const Key& k, int g, glm::vec3& rot, glm::vec3& ofs)
     return r && key >= 0 && key < r->keyCount ? r->keys[key].name : "none";
 }
 
+[[nodiscard]] float attachAt(const Reload& r, int k, float t, float from, bool pair); // (below)
+[[nodiscard]] bool itemKey(const Reload& r, int k);
+
 void startKey(int key, const char* why)
 {
     Trip& t = ps().trip;
@@ -514,6 +522,10 @@ void startKey(int key, const char* why)
     t.prevKey = t.on && !t.snap ? t.key : -1;
     t.prevT = t.t;
     t.prevGt = t.gt;
+    t.firstKey = false;
+    // (reloadstudio5: the attach's share where the key before got to, by its own clock; none: as drawn now.)
+    t.attachFrom = r && t.prevKey >= 0 && t.prevKey < r->keyCount ? attachAt(*r, t.prevKey, t.prevT, t.attachFrom, itemKey(*r, t.prevKey))
+                                                                   : dg().share;
     t.key = key;
     t.keyAt = vr_gametime;
     t.t = 0.f;
@@ -1035,6 +1047,7 @@ void target(const hands::State& s, int f, int g, const Reload& r, const Key& k, 
             return;
         case Target::Pouch:
             pos = body::ammoPouchPosition(s) + fromBody({k.handOfs.x, side * k.handOfs.y, k.handOfs.z}, s.bodyYaw);
+            ps().tracePouch = toBody(body::ammoPouchPosition(s) - s.playerOrigin, s.bodyYaw); // (the posetrace's)
             rot = glm::vec3{0.f, s.bodyYaw, 0.f} + mirrorRot(k.handRot, side);
             return;
         case Target::Mouth:
@@ -1118,9 +1131,52 @@ void playKey(hands::State& s, int f, int g, const Reload& r, int k, const Offset
 
 // The end pose of key `k` (its targets reached), from the end of the keys before it (the lock: each key's pose made from
 // the data each frame). The hands of `s` are left as they were.
-void keyEnd(const hands::State& s, int f, int g, const Reload& r, int k, Offsets& out)
+// reloadstudio5: the keys' start (the hands at their own before the first key) for the gun in `g` of weapon `weapon`, `open`
+// (the super shotgun broken open, the revolver swung out): its open pose all on, which the first key eases out
+// (flatreload::openPoseOf; a real trip takes it over as drawn: frame).
+[[nodiscard]] Offsets startOf(int g, int weapon, bool open)
 {
-    Offsets o; // (the hands at their own before the first key)
+    Offsets o;
+    const int kind = !open ? 0 : weapon == WID_SUPER_SHOTGUN ? 1 : weapon == WID_REVOLVER ? 2 : 0;
+    flatreload::openPoseOf(g, kind, 1.f, o.gunRot, o.gunOfs);
+    return o;
+}
+
+[[nodiscard]] bool lockStartOpen(int g); // (below)
+
+// reloadstudio5: the drawn free hand's share on the drawn gun (attachDrawn) on key `k` of `r` at share `t` (before its ease),
+// `from` at the key's start: eased in over attachTime by a key that takes the item to its destination (a Mouth or Dest key;
+// `pair`: the item in the hand), out by any other, on the key's own clock. A real trip and the lock alike: before, a trip's
+// eased on the clock from the key's start while the lock's had long settled (5 units off midway through the carry).
+[[nodiscard]] float attachAt(const Reload& r, int k, float t, float from, bool pair)
+{
+    const Key& key = r.keys[k];
+    const bool toPort = pair && (key.target == Target::Mouth || key.target == Target::Dest);
+    const float d = za::clamp(t, 0.f, 1.f) * reloadsys::handTime(key) / reloadsys::playSpeed(r) / attachTime;
+    return za::clamp(from + (toPort ? d : -d), 0.f, 1.f);
+}
+
+// Whether key `k` of `r` has the item in the hand: from the take key to the insert key (the lock's pair, lockFrame).
+[[nodiscard]] bool itemKey(const Reload& r, int k)
+{
+    const int take = reloadsys::takeKey(r), insert = reloadsys::insertKey(r);
+    return take >= 0 && insert >= take && k >= take && k <= insert;
+}
+
+// The lock's on key `k` at share `t`: the keys before it played from none, each to its end.
+[[nodiscard]] float lockAttachAt(const Reload& r, int k, float t)
+{
+    float from = 0.f;
+    for(int i = 0; i < k && i < r.keyCount; i++)
+    {
+        from = attachAt(r, i, 1.f, from, itemKey(r, i));
+    }
+    return attachAt(r, k, t, from, itemKey(r, k));
+}
+
+void keyEnd(const hands::State& s, int f, int g, const Reload& r, int k, const Offsets& start, Offsets& out)
+{
+    Offsets o = start;
     for(int i = 0; i <= k && i < r.keyCount; i++)
     {
         hands::State tmp = s;
@@ -1204,13 +1260,14 @@ void applyLock(hands::State& s)
     {
         return;
     }
-    Offsets from;
+    Offsets from = startOf(lk().gun, r->weapon, lockStartOpen(lk().gun));
     if(lk().key > 0)
     {
-        keyEnd(s, lk().free, lk().gun, *r, lk().key - 1, from);
+        keyEnd(s, lk().free, lk().gun, *r, lk().key - 1, from, from);
     }
     const float gt = za::clamp(lk().t * reloadsys::handTime(r->keys[lk().key]) / reloadsys::gunTime(r->keys[lk().key]), 0.f, 1.f);
     playKey(s, lk().free, lk().gun, *r, lk().key, from, lk().t, gt, lk().last);
+    dg().share = lockAttachAt(*r, lk().key, lk().t);
     ps().appliedPos = s.pos[lk().free];
     ps().appliedRot = s.rot[lk().free];
     if(!lk().pair)
@@ -1300,6 +1357,13 @@ void frame(bool on)
             Con_Printf("fprl_trace2: d %.1f %.1f %.1f p %.1f b %.1f %.1f %.1f g %.1f %.1f %.1f q %.2f %.1f\n", p.drawnRot.x, p.drawnRot.y,
                 p.drawnRot.z, p.palmTurn, p.freeBodyRot.x, p.freeBodyRot.y, p.freeBodyRot.z, p.gunBodyRot.x, p.gunBodyRot.y, p.gunBodyRot.z,
                 qPos, qTurn);
+            // (reloadstudio5: the eases on top of the keys: the free hand on the drawn gun, the stance's look, the grip's pin, the
+            // two-handed aim, the gun's open pose)
+            const int tf = p.lock ? lk().free : ps().trip.free;
+            Con_Printf("fprl_trace4: attach %.2f look %.2f pin %.2f two %.2f open %.2f\n", dg().share, flatsight::lookShare(tf),
+                flatsight::pinShare(tf), twohand::transition(1 - tf), flatreload::openShare(1 - tf));
+            Con_Printf("fprl_trace5: free %.2f %.2f %.2f gun %.2f %.2f %.2f pouch %.2f %.2f %.2f\n", p.freeBodyPos.x, p.freeBodyPos.y, p.freeBodyPos.z,
+                p.gunBodyPos.x, p.gunBodyPos.y, p.gunBodyPos.z, ps().tracePouch.x, ps().tracePouch.y, ps().tracePouch.z);
         }
     }
     if(!on)
@@ -1315,12 +1379,10 @@ void frame(bool on)
     const Key* key = r && t.key >= 0 ? &r->keys[t.key] : nullptr;
     // The drawn free hand on the drawn gun: eased in as the item sets off for its destination, out as the hand leaves it.
     {
-        const Reload* lr = lk().on ? reloadOf(lk().weapon) : nullptr;
-        const Key* lkey = lr ? &lr->keys[lk().key] : nullptr;
-        const bool toPort = lk().on ? (lk().pair && lkey && (lkey->target == Target::Mouth || lkey->target == Target::Dest))
-                                  : (key && (key->target == Target::Mouth || key->target == Target::Dest));
+        // (reloadstudio5: by the keys' own time under a trip or the lock, in step with them: apply, attachAt. Here only with
+        // neither: eased off.)
         const float rate = step / attachTime;
-        dg().share = toPort ? za::min(1.f, dg().share + rate) : za::max(0.f, dg().share - rate);
+        dg().share = lk().on || (t.on && key) ? dg().share : za::max(0.f, dg().share - rate);
         // The free hand's fingers: a headset's grip on the item while it holds one (gripShare), eased in and out.
         const bool holds = lk().on ? lk().pair : (t.on && carriedEnt(t.free) > 0);
         const float grip = step / gripTime;
@@ -1374,9 +1436,19 @@ void frame(bool on)
         const Reload* nr = reloadOf(weaponOf(upHand));
         if(nr)
         {
+            t.startOpen = 0.f;
             if(!t.on)
             {
+                // reloadstudio5: a gun drawn open (the super shotgun broken open after its shots, the revolver swung out): its
+                // open pose becomes the first key's start, eased out by that key, as the Reload Studio's lock plays it (before,
+                // it eased out on its own clock on top of the keys: 25 degrees off the studio's midway through the present key).
                 t.last = Offsets{};
+                float amount = 0.f;
+                if(const int kind = flatreload::openPoseNow(upHand, amount); kind != 0)
+                {
+                    flatreload::openPoseOf(upHand, kind, amount, t.last.gunRot, t.last.gunOfs);
+                    t.startOpen = amount;
+                }
             }
             t.on = true;
             t.ending = false;
@@ -1390,6 +1462,7 @@ void frame(bool on)
             if(first >= 0)
             {
                 startKey(first, "the server's reload starts");
+                t.firstKey = true;
             }
             else
             {
@@ -1592,10 +1665,10 @@ void apply(hands::State& s)
         }
         t.from = t.last;
         // reloadstudio4 (the match test): whether the key starts where the lock starts it (the keys before it at their ends).
-        Offsets lockFrom;
+        Offsets lockFrom = startOf(t.gun, r->weapon, t.startOpen > 0.f);
         if(t.key > 0)
         {
-            keyEnd(s, t.free, t.gun, *r, t.key - 1, lockFrom);
+            keyEnd(s, t.free, t.gun, *r, t.key - 1, lockFrom, lockFrom);
         }
         const auto turnGap = [](const glm::vec3& a, const glm::vec3& b) {
             const glm::mat3 m = glm::transpose(held::axesFromAngles(&a[0], true)) * held::axesFromAngles(&b[0], true);
@@ -1606,7 +1679,8 @@ void apply(hands::State& s)
         t.fromAsLock = handAlike && glm::distance(t.from.gunOfs, lockFrom.gunOfs) < 0.3f && turnGap(t.from.gunRot, lockFrom.gunRot) < 1.f;
     }
     playKey(s, t.free, t.gun, *r, t.key, t.from, t.t, t.gt, t.last);
-    t.placed = {s.pos[t.free], s.rot[t.free], s.pos[t.gun], s.rot[t.gun], true};
+    dg().share = attachAt(*r, t.key, t.t, t.attachFrom, itemKey(*r, t.key));
+    t.placed ={s.pos[t.free], s.rot[t.free], s.pos[t.gun], s.rot[t.gun], true};
     ps().appliedPos = s.pos[t.free];
     ps().appliedRot = s.rot[t.free];
     if(carriedEnt(t.free) <= 0)
@@ -1667,6 +1741,17 @@ bool posesGun(int h)
 
 namespace
 {
+bool lockStartOpen(int g)
+{
+    // (vr_flat_prl_lock_open: the studio's preview of either start; the match test's, as the real reload started.)
+    const int want = static_cast<int>(vr_flat_prl_lock_open.value);
+    if(want >= 0)
+    {
+        return want > 0;
+    }
+    return weaponOf(g) == WID_REVOLVER ? (revolverBits(g) & rvOpenBit) != 0 : (flagsOf(g) & ssgOpenFlag) != 0;
+}
+
 // The lock's gun in hand `h` as a real reload has it on the locked key: from the gun as the server has it, the keys played to
 // it (a key played once at its end: the lock's own key at its end, the scrub's before it): open from an Open key to a Close
 // key (the super shotgun broken open, the revolver swung out), its magazine out from an Eject key to an Insert key. False:
@@ -1678,7 +1763,7 @@ namespace
     {
         return false;
     }
-    open = weaponOf(h) == WID_REVOLVER ? (revolverBits(h) & rvOpenBit) != 0 : (flagsOf(h) & ssgOpenFlag) != 0;
+    open = lockStartOpen(h);
     magOut = (flagsOf(h) & noMagFlag) != 0;
     const int played = lk().t >= 1.f ? lk().key : lk().key - 1;
     for(int i = 0; i <= played && i < r->keyCount; i++)
@@ -1719,6 +1804,14 @@ int lockRevolverBits(int h, int bits)
     {
         bits = ((bits >> (2 * i)) & 3) == 2 ? bits & ~(3 << (2 * i)) : bits;
     }
+    // reloadstudio5: a full cylinder (as after a reload) shown emptied, every shell spent and out: the keys' item goes into
+    // the chambers a real reload fills first (measureDest), not the face's middle, turned another way (55 degrees off).
+    bool anyEmpty = false;
+    for(int i = 0; i < rvChambers; i++)
+    {
+        anyEmpty = anyEmpty || ((bits >> (2 * i)) & 3) == 0;
+    }
+    bits = anyEmpty ? bits : bits & ~((1 << (2 * rvChambers)) - 1);
     return bits | rvOpenBit;
 }
 
@@ -1801,6 +1894,7 @@ Status status()
     st.tripKey = ps().trip.key;
     st.tripShare = ps().trip.t;
     st.tripFromAsLock = ps().trip.fromAsLock;
+    st.tripStartedOpen = ps().trip.startOpen > 0.f;
     st.tripEnding = ps().trip.ending;
     st.portGap = ps().portGap;
     st.insertGap = ps().insertGap;

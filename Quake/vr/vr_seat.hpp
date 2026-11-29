@@ -135,6 +135,9 @@ enum class Part
     AttachSeen,    // vr_view.cpp: the attachments the seat drew last frame (vr_attach_report: "yours" are its own hands')
     // armfloat2:
     GruntArmour,   // vr_agarmor.cpp: the plates (and joints' leather) the seat's relink added
+    // seatlocal: what the server sent the seat's own player (SPLITSCREEN.md section 40).
+    HandImpact,    // vr_view.cpp: the knocks on the seat's own hands (a parried blow, QVR_SVC_HANDIMPACT)
+    Haptics,       // vr_input.cpp: the buzzes due on the seat's own controllers (QVR_SVC_HAPTIC, the hands' touches)
     Count
 };
 
@@ -306,5 +309,7 @@ void optsTestFrame();
 // splitsync (vr_seatsync.cpp): vr_seat_sync_test (the other players' wounds, armour and rope climb in every seat)
 void registerSyncCommands();
 void syncTestFrame();
+void registerLocalCommands(); // seatlocal: vr_seat_local_test (vr_seatlocal.cpp)
+void localTestFrame();
 
 } // namespace qvr::seat

@@ -466,7 +466,7 @@ enum { SEATFX_EXPLOSION, SEATFX_EXPLOSION2, SEATFX_BLOB, SEATFX_EFFECT, SEATFX_L
 qboolean CL_SeatEffectFirst (int kind, int key, const float *org);
 // Phase 7 part 3: the drawn seats' listeners for the sounds (snd_dma.c; seatview_t's drawnorg and drawnright, the seat's
 // player's entity): their count, 0 unless seats are drawn in tiles (the one listener, as before).
-int CL_SeatListeners (vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPLITSEATS], int ent[MAX_SPLITSEATS]);
+int CL_SeatListeners (vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPLITSEATS], int ent[MAX_SPLITSEATS], int seat[MAX_SPLITSEATS]);
 // Phase 7 part 3: a server event's effects fed once (Quake VR's spawners: gore, impacts, the gun effects, ...). Around a
 // temporary entity's or a Quake VR message's parse (cl_parse.c, vr_client.cpp): the bytes read are the event (the same in
 // every seat's client that reads it); a later seat's identical one this frame has the particles it spawned (both pools)

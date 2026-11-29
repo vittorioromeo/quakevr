@@ -4155,6 +4155,45 @@ int shownMask(const entity_t* e)
     return e && array && !maskOf.empty() ? aliasMask(e, key, gun) : -1;
 }
 
+namespace
+{
+// seat-shared: a test's probe of every seat's own drawn body and hands, indexed by seat
+struct OwnDrawn
+{
+    int layer[MAX_SPLITSEATS][3];
+} ownDrawnProbe = {{{-2, -2, -2}, {-2, -2, -2}, {-2, -2, -2}, {-2, -2, -2}}};
+
+void noteOwnDrawn(const entity_t* e, int layer)
+{
+    entity_t* own[3]{};
+    view::woundTargets(own);
+    const int s = za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1);
+    for(int i = 0; i < 3; i++)
+    {
+        if(own[i] == e)
+        {
+            ownDrawnProbe.layer[s][i] = za::max(ownDrawnProbe.layer[s][i], layer);
+        }
+    }
+}
+} // namespace
+
+void clearOwnDrawn()
+{
+    for(auto& seatLayers : ownDrawnProbe.layer)
+    {
+        for(int& l : seatLayers)
+        {
+            l = -2;
+        }
+    }
+}
+
+int ownDrawn(int seat, int part)
+{
+    return ownDrawnProbe.layer[za::clamp(seat, 0, MAX_SPLITSEATS - 1)][za::clamp(part, 0, 2)];
+}
+
 } // namespace qvr::wounds
 
 extern "C" void VR_AliasWound(const entity_t* e, float out[4], float side[4])
@@ -4171,6 +4210,7 @@ extern "C" void VR_AliasWound(const entity_t* e, float out[4], float side[4])
     const entity_t* gun = nullptr;
     const int layer = aliasMask(e, key, gun);
     logDrawn(e, key, layer);
+    noteOwnDrawn(e, layer);
     if(layer < 0)
     {
         return;

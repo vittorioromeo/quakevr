@@ -4,6 +4,12 @@
 // parts share. Internal: included by vr_backend_openxr.cpp, vr_backend_openxr_actions.cpp, vr_backend_openxr_frame.cpp
 // and vr_backend_openxr_panel.cpp alone.
 
+// jni.h first: its JNIEnv methods name a parameter `cls`, which client.h's splitscreen macro (`cls` = the seat's client
+// static) would rewrite once any engine header is in (the Android build failed in jni.h after the split merge).
+#if defined(QVR_HAVE_OPENXR) && defined(__ANDROID__)
+#include <jni.h>
+#endif
+
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_api.h"

@@ -4856,7 +4856,7 @@ constexpr Extent noExt{0, 0.f, 0.f};
     return header("?");
 }
 
-// splitopts (SPLITSCREEN.md section 40): the player's own pages -- Player Appearance and its Ranger Head page, Colours
+// splitopts (SPLITSCREEN.md section 41): the player's own pages -- Player Appearance and its Ranger Head page, Colours
 // (the player effects hue and every effect it tints), the flat Visor -- each a splitscreen player's own: their settings
 // flagged CVAR_SEATPREF (vr_seatlook.cpp swaps them per seat). Not the voice (its sounds are made once, the window's:
 // vr_voice.cpp), the ghost hands (the headset's) nor the menu's own aids (the mirror's place).

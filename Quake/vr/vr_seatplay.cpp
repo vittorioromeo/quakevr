@@ -721,5 +721,6 @@ extern "C" void CL_SeatFrame()
     lookTestFrame(); // splitmenu
     optsTestFrame(); // splitopts
     syncTestFrame(); // splitsync
+    localTestFrame(); // seatlocal
     joinTestFrame();
 }

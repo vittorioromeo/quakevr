@@ -1376,8 +1376,10 @@ static void IN_PadPoll (joypad_t *pad)
 	if (pad->controller && pad->has_rumble && !IN_IsCalibratingGyro () && joy_rumble.value > 0.f && IN_JoyActive (pad))
 	{
 		float strength = CLAMP (0.f, joy_rumble.value, 1.f) * 0xffff;
-		float lofreq = GetClampedFraction (S_GetLoFreqLevel (), 0.067f, 0.45f);
-		float hifreq = GetClampedFraction (S_GetHiFreqLevel (), 0.061f, 0.45f);
+		float lolevel, hilevel, lofreq, hifreq;
+		S_GetSeatFreqLevels (IN_PadSeat (IN_PadIndex (pad)), &lolevel, &hilevel); // QVR: seatlocal: what its own seat hears (one seat: the mix)
+		lofreq = GetClampedFraction (lolevel, 0.067f, 0.45f);
+		hifreq = GetClampedFraction (hilevel, 0.061f, 0.45f);
 		hifreq *= hifreq;
 		SDL_GameControllerRumble (pad->controller, lofreq * strength, hifreq * strength, 100);
 	}

@@ -1,5 +1,5 @@
 // vr_seatlook.cpp -- splitscreen (splitmenu, item 11; SPLITSCREEN.md section 38): each seat's own look; splitopts
-// (section 40): each seat's own preferences, generically.
+// (section 41): each seat's own preferences, generically.
 //
 // splitopts (his words 2026-11-29: the player effects hue each player's; "fix these issues systematically ... scales to
 // any number of players"): what was the look's list is now one flag, CVAR_SEATPREF (cvar.h), a per-player preference:

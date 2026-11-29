@@ -35,7 +35,9 @@ and `QC/build.sh` on Windows). It is FTEQCC with a few speed patches: on Quake V
   `clang-cl /O2 /w /DNDEBUG /D_CRT_SECURE_NO_WARNINGS /DNO_ZLIB /DSVNREVISION=git-6729-f937b9d88 /DSVNDATE=2026-06-04
   qcctui.c comprout.c hash.c qcc_cmdlib.c qcc_pr_comp.c qcc_pr_lex.c qccmain.c qcd_main.c decomp.c packager.c
   /Fe:fteqcc64.exe /link /OPT:REF /OPT:ICF`
-- SHA-256: `1a5e29d1b7e33ee6c9186351060d532bebf2a3a4294c57f0d6d43507325b4665` (with `-cppout`; before it:
+- SHA-256: `9126183f0fe7e3eab368f277f5770fd9c07d8a5eab8e046cbe2b837f03e9748c` (qc2cpp4, 2026-11-28: statements no
+  path reaches left out of the C++, so it builds warning-free with MSVC /W4 too; builtin names in the call comments;
+  the first `-cppout`: `1a5e29d1b7e33ee6c9186351060d532bebf2a3a4294c57f0d6d43507325b4665`; before it:
   `b1d7613c7f0459945e78425c70309873fa8947a400f36fbae2f3647b1f3df875`; before `fte32.patch`:
   `923ac7474c35fa8552ad3ac4ddab98662e76f9acdb0567ce916feaf9acaa5a48`)
 

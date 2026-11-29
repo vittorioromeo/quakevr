@@ -1,4 +1,4 @@
-// vr_seatopts_test.cpp -- splitopts (docs/vr-port/SPLITSCREEN.md section 40): vr_seat_opts_test <2-4>.
+// vr_seatopts_test.cpp -- splitopts (docs/vr-port/SPLITSCREEN.md section 41): vr_seat_opts_test <2-4>.
 //
 // His items 2 and 5 of 2026-11-29 (the game's own menus for every player; the player effects hue each player's), with N
 // seats (seat 1 and N - 1 mock pads joined), flatscreen, coop e1m1:

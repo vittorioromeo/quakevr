@@ -1798,7 +1798,63 @@ mean). seat_render, seat_play and mp_test `ropeclimb` as smoke (ROUND26 "splitsy
   before any is drawn: seat 1 drew seat 2's (past its count unposed, the suit standing at the body's origin). Now a set a
   seat (Part::GruntArmour). Test parts armseat (the cause, fails before), armdebris, seatfire (ROUND26 "armfloat2").
 
-## 40. Splitopts (2026-11-29): every player uses the game's own menus; per-player preferences, generically
+## 40. Seatlocal (2026-11-29): "the local player" per seat (his items 1, 3, 4, 6, 7)
+
+His words (2026-11-29): Player 1's parry moved Player 2's fists; Player 2's own body showed no wounds from his view; Player
+1 getting hit buzzed Player 2's controller; Player 1's slide or speed widened every player's view, the others' nothing.
+"Please fix these issues systematically ... in such a way that the fix scales to any number of players."
+
+### The class
+
+Code that means "the local player" read one thing for every seat: a file-scope state the server's message for one player
+wrote (any seat's client reading it wrote the same global), a source made once for all (the one sound mix's level), or the
+player's entity number written as `1` (seat 1's). The rule now: what belongs to one player is reached through the current
+seat (`seat::part`, `cl` and `cl.viewentity` of the seat whose code runs); a shared source is shared out per seat at its owner.
+
+- **Item 1 (the parry's knock)**: `vr_view.cpp handImpacts` was one array: the server sends QVR_SVC_HANDIMPACT to the
+  parrying player only, but every seat's drawn hands read the array (the seats' clocks are one since splitrender), so
+  seat 2's fists wobbled. Now the seat's `Part::HandImpact`. The buzzes due (`vr_input.cpp pendingHaptics`,
+  QVR_SVC_HAPTIC) the same way: `Part::Haptics` (played by a headset: seat 1).
+- **Item 4 (the rumble)**: a flatscreen pad's rumble is Ironwail's, from the sound mix's level (in_sdl.c, `joy_rumble`),
+  and the mix is one for all seats: Player 1's pain shook every pad. Now each channel knows the seat that hears it best
+  (`channel_t::seat`: a seat's own player's sounds are his, the others' the nearest seat's, the place's ambience none),
+  each painted stretch's level is shared out by its channels' volumes (snd_mix.c `S_SeatShares`, `S_SeatLevels`) and a
+  pad rumbles with its own seat's (`S_GetSeatFreqLevels`). One seat: the whole mix, as before.
+- **Item 6 (the speed FOV)**: the FOV's ease was each seat's already (`Part::SpeedFov`); its slide bonus asked
+  `flatmove::sliding()`, which read `slide::state(1)`: entity 1's slide, seat 1's player, for every seat. Now
+  `slide::state(cl.viewentity)` (all seven reads in vr_flatmove.cpp: the slide's view, pose, turn and sounds too).
+- **Item 3 (his own wounds)**: not reproduced headless. The matrix test's probe of the real draw (`wounds::ownDrawn`,
+  noted in `VR_AliasWound` in each seat's pass) shows seat 2-4's own body and both hands drawn with their masks after a
+  hit, in every seat count. Left: his exact case (what hit him, whether he was looking at his arms or body).
+
+### The guard (qvr_checks seat_state, every build)
+
+1. A legacy (allowlisted) client file-scope variable whose name reads like a player's own state (haptic, rumble,
+   impact, punch, kick, flash, fov, wound, hurt, pain, damage, parry, guard, velocity, speed, health, blend, shake,
+   cshift, bonus, torch, gadget...) needs its verdict in `Misc/quakevr/seat_local_reviewed.txt` (57 reviewed) or a move
+   into the seat. 2. The one mix's levels (`S_GetLoFreqLevel`, `S_GetHiFreqLevel`) are read only in snd_mix.c.
+
+### The "local player" sources (reviewed)
+
+Already each seat's before: `cl` (stats, items, health, velocity, viewentity, cshifts: damage and bonus flashes),
+the view's punch, kick and blend (`seatview_t`), the speed FOV's ease, the melee HUD, the death view, flat play's hands,
+guard and parry, the flashlight, the visor, the weapon wheel, the body (`AvatarSelf`), the wounds' masks on a seat 2-4's
+own body (splitsync). Made each seat's here: the hand knocks, the buzzes, the pad's rumble, the slide's state.
+Seat 1's only (nothing leaks; seats 2-4 lack them): your own body's bleeding spots and drops (vr_playergore.cpp,
+vr_bodyblood.cpp), your wounds' healing and re-opening by health (vr_wounds.cpp `playerWounds`, `playerHealth`), the
+headset's own (teleport aim, wrist gadget, foveation, stick). Server-side `progs::playerEdict()` (slot 0) is still read
+by some client tools and tests (the toolgun, studios, nav debug): one player's tools; left as they are.
+
+### Tests
+
+New `Misc/quakevr/seat_local_test.sh` (`vr_seat_local_test <seats> [sound]`, Quake/vr/vr_seatlocal.cpp): for 2, 3 and 4
+seats, each seat in turn takes a hand knock, a buzz, a hit (damage flash, view kick, own body's wounds, pad rumble: the
+mix on SDL's dummy driver, no sound out), a sprint's speed, its torch key and a pickup flash; every other seat must stay
+unchanged. Results: 2 seats 24/1, 3 seats 55/0, 4 seats 97/0. Open: with 2 seats and seat 2 sprinting in place, seat 1's speed
+FOV eases to x1.011 (its own speed 0, no slide; with 3 and 4 seats none does): the one
+failing check, source not found yet.
+
+## 41. Splitopts (2026-11-29): every player uses the game's own menus; per-player preferences, generically
 
 His items 2 and 5 of 2026-11-29 (and 7: systematic, any number of players, no ad-hoc fixes).
 

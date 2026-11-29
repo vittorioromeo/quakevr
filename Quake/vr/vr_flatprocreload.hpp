@@ -101,6 +101,7 @@ struct Status
     int tripKey{-1};
     float tripShare{0.f};
     bool tripFromAsLock{false}; // reloadstudio4: the trip's key starts where the lock starts it
+    bool tripStartedOpen{false}; // reloadstudio5: the trip took an open pose over at its start (the gun broken open, swung out)
     bool tripEnding{false};
     float portGap{-1.f};
     float insertGap{-1.f};

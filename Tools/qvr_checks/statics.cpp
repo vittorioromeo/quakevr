@@ -738,6 +738,108 @@ int checkStatics(const Ctx& ctx, const Args& args, Out& out)
     return 0;
 }
 
+// seat_state's "local player" half (seatlocal, docs/vr-port/SPLITSCREEN.md section 40, "The local player"). Splitscreen
+// bugs of one class: code meaning "the local player" kept one state for every seat (a knock on the hands, the buzzes due)
+// or read one source for every seat (the one sound mix's level for every pad's rumble). Two rules:
+//  1. An allowlisted (legacy, unmarked) client file-scope variable whose name looks like a player's own state (a hit, a
+//     buzz, a flash, a view effect, his speed or health...) is reviewed one by one: Misc/quakevr/seat_local_reviewed.txt
+//     lists each with its verdict (`path|name  why it is shared`); a new one fails until it is moved into a seat or
+//     reviewed there. (Marked `seat-shared: <why>` ones carry their verdict already.)
+//  2. A source that is one for every seat although it reads as "the player's" is read only where it is made into each
+//     seat's (localSources: the file that owns it); anywhere else fails.
+namespace
+{
+constexpr za::Array<za::StringView, 23> localNameParts = {"haptic", "rumble", "impact", "punch", "kick", "recoil", "flash",
+    "fov", "wound", "hurt", "pain", "damage", "parry", "guard", "veloc", "speed", "health", "blend", "shake", "cshift",
+    "bonus", "torch", "gadget"};
+
+struct LocalSource
+{
+    za::StringView token;
+    za::StringView why;
+    za::Array<za::StringView, 2> owners; // the files that may read it (its own, and its header)
+};
+constexpr za::Array<LocalSource, 2> localSources = {{
+    {"S_GetLoFreqLevel", "the one sound mix's level: S_GetSeatFreqLevels gives each seat's (a pad's rumble)", {"Quake/snd_mix.c", "Quake/q_sound.h"}},
+    {"S_GetHiFreqLevel", "the one sound mix's level: S_GetSeatFreqLevels gives each seat's (a pad's rumble)", {"Quake/snd_mix.c", "Quake/q_sound.h"}},
+}};
+
+[[nodiscard]] bool looksLocal(za::StringView name)
+{
+    char low[256];
+    const za::SizeT n = za::min(name.size(), sizeof(low) - 1);
+    for(za::SizeT i = 0; i < n; i++)
+    {
+        const char c = name[i];
+        low[i] = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    }
+    const za::StringView l{low, n};
+    for(const auto part : localNameParts)
+    {
+        if(l.find(part) != npos)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The problems of the two rules (printed), their count.
+int seatLocalReview(const Ctx& ctx, const Set<za::String>& legacy, const za::Vector<fs::path>& files, Out& out)
+{
+    const fs::path reviewedPath = ctx.tree / "Misc" / "quakevr" / "seat_local_reviewed.txt";
+    Set<za::String> reviewed;
+    for(const auto line : splitLines(readText(reviewedPath)))
+    {
+        const auto l = trim(line);
+        if(l.empty() || startsWith(l, "#"))
+        {
+            continue;
+        }
+        za::SizeT end = 0;
+        while(end < l.size() && l[end] != ' ' && l[end] != '\t')
+        {
+            ++end;
+        }
+        reviewed.insert(za::String{l.substrByPosLen(0, end)});
+    }
+    int problems = 0;
+    for(const auto& key : sortedItems(legacy))
+    {
+        const za::StringView k{key};
+        const za::SizeT bar = k.find('|');
+        if(bar != npos && looksLocal(k.substrByPosLen(bar + 1, k.size() - bar - 1)) && !reviewed.contains(key))
+        {
+            out.raw(fmt("{}: looks like a player's own state (a seat's?): move it into the seat (vr_seat.hpp) or give it its "
+                        "verdict in Misc/quakevr/seat_local_reviewed.txt",
+                key));
+            ++problems;
+        }
+    }
+    for(const auto& path : files)
+    {
+        const za::String rel = relPosix(path, ctx.tree);
+        const za::String text = stripCode(readText(path));
+        for(const auto& src : localSources)
+        {
+            if(has(src.owners, za::StringView{rel}) || za::StringView{text}.find(src.token) == npos)
+            {
+                continue;
+            }
+            out.raw(fmt("{}: reads {}, {}", rel, src.token, src.why));
+            ++problems;
+        }
+    }
+    if(problems > 0)
+    {
+        out.line("seat_state: {} \"local player\" problem(s): each seat's own state in its seat, each seat's own source read "
+                 "(docs/vr-port/SPLITSCREEN.md section 40)",
+            problems);
+    }
+    return problems;
+}
+} // namespace
+
 int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
 {
     const bool accept = has(args, za::StringView{"--accept"});
@@ -845,6 +947,18 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
         out.line("{} new mutable file-scope variable(s) in client-side code: make it a seat's (vr_seat.hpp) or mark it "
                  "`// seat-shared: <why>` (see docs/vr-port/SPLITSCREEN.md, 'The seat_state check')",
                  fresh.size());
+        return 1;
+    }
+    Set<za::String> legacy; // (the allowlisted ones still there)
+    for(const auto& k : listed)
+    {
+        if(seen.contains(k))
+        {
+            legacy.insert(k);
+        }
+    }
+    if(seatLocalReview(ctx, legacy, files, out) > 0)
+    {
         return 1;
     }
     out.line("seat_state: {} allowlisted, {} marked seat-shared", listed.size(), marked);

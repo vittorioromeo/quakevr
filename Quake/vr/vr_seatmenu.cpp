@@ -1,4 +1,4 @@
-// vr_seatmenu.cpp -- splitscreen: every seat's menus (phase 9; splitopts, docs/vr-port/SPLITSCREEN.md section 40).
+// vr_seatmenu.cpp -- splitscreen: every seat's menus (phase 9; splitopts, docs/vr-port/SPLITSCREEN.md section 41).
 //
 // His words (2026-11-29, item 2): "Instead of a completely bespoke menu for other players, would it be possible to reuse
 // the menu screens we already have, perhaps cropped? E.g. the player customization menu could be used as is". So there
